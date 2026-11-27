@@ -68,6 +68,10 @@ Toda mudança na geração topológica de `vao` será validada primeiro nessas t
 
 Se o anel intermediário morfado aproximar demais os cantos superiores quando a folga entre o arco e o topo do vão for menor que `35 mm`, degradar automaticamente para costura direta sem anel morfado e emitir aviso estruturado `vaoSemFolgaParaAnelMorfado`.
 
+## Andamento
+
+Em 2026-11-27 o estudo `carro-quadrado/estudo-arcos` mostrou, na luz rasante e no arame, uma coluna de quadriláteros estreitos em cada pé do arco e uma faixa horizontal espremida no topo. A medida confirmou a causa em `faixaDeContornoNaRede` (modo `vao`): `divisoesRadiais: 3` vira quatro divisões iguais nos lados radiais, de modo que o lado do pé (soleira até o último anel, 60 a 114 mm no total) ficava com passo de 15 a 28,5 mm, enquanto o lado de cima (último anel até o topo do vão, 237 a 269 mm) ficava com 53 a 80 mm; a menor largura de quadrilátero da transição era 26,2 mm no ombro vincado, 22,5 mm no bojo suave e 25,8 mm no chanfro com aba, e o aviso `vaoEstreito` só disparava acima de razão 8, quando a razão real era de 2,9 a 4,3. A ferramenta passou a tratar `divisoesRadiais` como teto: o número cai, sempre em par porque a rede só fecha com par, até o passo do lado radial mais curto chegar à fração `larguraMinimaDoQuadFracao` (0,5 por padrão, 0 desliga) do `passoTransicaoMm`, com o aviso `divisoesRadiaisReduzidas`; se ainda assim o pé fica abaixo da fração, vem `quadEstreitoNoVao`, e o limiar de `vaoEstreito` desceu para razão 2,5. Depois disso as menores larguras passaram a 32,5, 34,4 e 30,8 mm. A borda de baixo tem um degrau, mas ele vem das estações da própria receita (soleira em 255 mm até a estação central e 260 mm na estação de trás), com só 0,3 mm de afundamento junto ao pé que vem da costura, e por isso não foi mexido na ferramenta. A lataria usa a mesma costura e teve a transição dos arcos refeita pelo mesmo teto; a guarda dela reprovava antes e continua reprovando pelas mesmas categorias (contatos declarados e vãos sem declaração), com os números de contato mudando na quarta casa.
+
 ## Fechamento
 
 Preencher ao concluir ou cancelar.

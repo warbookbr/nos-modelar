@@ -443,6 +443,56 @@ describe('faixaDeContornoNaRede', () => {
     expect(faixa.avisos.some((a) => a.ref === 'vaoEstreito')).toBe(true);
   });
 
+  it('limita as divisões radiais pelo lado curto do vão e avisa o afunilamento, e deixa o vão equilibrado como estava', () => {
+    const P = (x, z) => [x, alturaSuperficie(x, z), z];
+    const montar = (larguraVao, extra = {}) => {
+      const nosBase = { E0: P(0, 0), E1: P(0, ALTURA), D1: P(larguraVao, ALTURA), D0: P(larguraVao, 0) };
+      return faixaDeContornoNaRede({
+        nome: 'pe',
+        contorno: pontosDoArco(13),
+        fora: [0, 1, 0],
+        projetar: projetarNaChapa,
+        lado: 'dentro',
+        deslocamentoBaseMm: 8,
+        faixas: [{ larguraMm: 18, deslocamentoMm: 12 }, { larguraMm: 22, deslocamentoMm: 0, vinco: 0.65 }],
+        ancoras: [0, 3, 9, 12],
+        vao: {
+          baseFrente: 'E0', topoFrente: 'E1', topoTras: 'D1', baseTras: 'D0',
+          curvaFrente: 'esq', curvaTopo: 'topo', curvaTras: 'dir',
+          nosDoVao: nosBase, passoTransicaoMm: 60, divisoesRadiais: 6, ...extra,
+        },
+      });
+    };
+    const divisoesDoPe = (faixa) => {
+      const c = faixa.curvas.find((k) => k.nome === 'pe_solF');
+      return c.pontos.length - 1;
+    };
+    const passoDoPe = (faixa) => faixa.curvas.find((k) => k.nome === 'pe_solF').passo;
+    const refs = (faixa) => faixa.avisos.map((a) => a.ref);
+
+    /* vão largo: o pé ganha folga, as seis divisões ficam e o passo do pé não cai abaixo da fração do passo */
+    const largo = montar(LARGURA);
+    expect(refs(largo)).not.toContain('divisoesRadiaisReduzidas');
+    expect(refs(largo)).not.toContain('quadEstreitoNoVao');
+    expect(refs(largo)).not.toContain('vaoEstreito');
+    expect(JSON.stringify(largo)).toBe(JSON.stringify(montar(LARGURA, { larguraMinimaDoQuadFracao: 0 })));
+    /* vão estreito: o pé fica curto, as divisões caem e o quad do pé respeita 0,5 do passo, ou o aviso diz que não deu */
+    const estreito = montar(LARGURA * 0.8);
+    const aviso = estreito.avisos.find((a) => a.ref === 'divisoesRadiaisReduzidas');
+    expect(aviso).toBeDefined();
+    expect(aviso.usadas).toBeLessThan(aviso.pedidas);
+    expect(aviso.usadas % 2).toBe(0);
+    expect(passoDoPe(estreito)).toBeGreaterThanOrEqual(1);
+    expect(divisoesDoPe(estreito)).toBeGreaterThanOrEqual(1);
+    const semLimite = montar(LARGURA * 0.8, { larguraMinimaDoQuadFracao: 0 });
+    expect(refs(semLimite)).not.toContain('divisoesRadiaisReduzidas');
+    expect(passoDoPe(semLimite)).toBeLessThan(passoDoPe(estreito));
+    /* a fração fora de 0..1 é recusada com o valor recebido */
+    expect(() => montar(LARGURA, { larguraMinimaDoQuadFracao: 2 })).toThrow(/larguraMinimaDoQuadFracao/);
+    /* determinismo */
+    expect(JSON.stringify(montar(LARGURA * 0.8))).toBe(JSON.stringify(estreito));
+  });
+
   it('gaiolaPorRede propaga gradação entre curvas colineares com alinharSuperficie e acusa gradacaoBrusca sem ela', () => {
     const sup = ([x, , z]) => [x, 0, z];
     const cfgBase = {
