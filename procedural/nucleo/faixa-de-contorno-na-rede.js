@@ -21,7 +21,7 @@
  *   passoDaModulacaoMm?: número > 0 (padrão 25) — espaçamento máximo, em mm, entre os pontos em que a modulação é avaliada; só vale com `modulacao`.
  *   abaInterna?: { profundidadeMm, anguloGraus?, vinco? } — aba dobrada para o lado interno a partir da curva base.
  *   anelDeAmortecimentoMm?: número — largura em mm de um anel externo neutro (deslocamento 0, sem vinco) isolando o estêncil da subdivisão.
- *   vao?: { baseFrente, topoFrente, topoTras, baseTras, curvaFrente, curvaTopo, curvaTras, nosDoVao, passoTransicaoMm?, divisoesRadiais?, larguraMinimaDoQuadFracao?, passoDoAnelMorfadoMm?, topoTemVinco? } — costura automática da faixa num vão retangular de 4 lados sem travamento em divisoes=1. divisoesRadiais é teto: o número cai (em pares) até o passo do lado radial mais curto chegar a larguraMinimaDoQuadFracao (0,5 por padrão; 0 desliga) do passoTransicaoMm, com o aviso divisoesRadiaisReduzidas; passoDoAnelMorfadoMm (padrão: metade do passoTransicaoMm) é o passo do anel intermediário morfado, que sem ele cairia no passo da rede e ondularia a superfície; abaixo disso com 2 divisões vem quadEstreitoNoVao, e razão acima de 2,5 entre lado longo e curto vem vaoEstreito.
+ *   vao?: { baseFrente, topoFrente, topoTras, baseTras, curvaFrente, curvaTopo, curvaTras, nosDoVao, passoTransicaoMm?, divisoesRadiais?, larguraMinimaDoQuadFracao?, passoDoAnelMorfadoMm?, divisoesMinimasDaFaixaInterna?, topoTemVinco? } — costura automática da faixa num vão retangular de 4 lados sem travamento em divisoes=1. divisoesRadiais é teto: o número cai (em pares) até o passo do lado radial mais curto chegar a larguraMinimaDoQuadFracao (0,5 por padrão; 0 desliga) do passoTransicaoMm, com o aviso divisoesRadiaisReduzidas; passoDoAnelMorfadoMm (padrão: metade do passoTransicaoMm) é o passo do anel intermediário morfado, que sem ele cairia no passo da rede e ondularia a superfície; abaixo disso com 2 divisões vem quadEstreitoNoVao, e razão acima de 2,5 entre lado longo e curto vem vaoEstreito. divisoesMinimasDaFaixaInterna (1 por padrão) é o mínimo de divisões da faixa entre o anel morfado e a borda do vão: com 2 a superfície perde o vale de décimos de grau que a luz rasante mostra como listra ao longo da borda, ao preço de uma linha de vértices a mais na faixa, que numa chapa de espessura grande pode passar do raio de curvatura local e ser recusada pela subdivisão.
  *   ancoras?: [indice, ...] — índices de `contorno` onde se criam nós e ligações radiais (padrão: pontas na aberta; 4 quadrantes na fechada).
  * devolve: { nos, curvas, retalhos, cantos, curvaBase, curvaExterna, curvaAba, nosExternos, estatisticas, avisos }.
  * exemplo:
@@ -58,6 +58,8 @@ const RAZAO_MAXIMA_DO_LADO_DO_VAO = 2.5;
 /* vão: o anel morfado sem `passo` caía no passo da rede (centenas de mm) e a superfície se afastava dele entre os pontos (a curva vira 30 a 40 graus numa só divisão),
  * criando rugas em leque na luz rasante; medido em 1,9 graus (p90) e 4,8 graus (máximo) de diedro na região do pé, 1,1 e 2,6 com meio passo de transição */
 const FRACAO_DO_PASSO_DE_TRANSICAO_NO_ANEL_MORFADO = 0.5;
+/** Divisões mínimas, entre o anel morfado e a borda do vão, da faixa que costura a faixa de contorno à grade vizinha. O padrão (1) é o do anel sem divisão a mais; a receita com `alinharSuperficie` e chapa fina declara 2 para fechar o vale ao longo da borda (ver o comentário do cálculo em `faixaDeContornoNaRede`). */
+const DIVISOES_MINIMAS_DA_FAIXA_INTERNA = 1;
 const finito = (x) => typeof x === 'number' && Number.isFinite(x);
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const soma = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
@@ -480,7 +482,11 @@ export function faixaDeContornoNaRede({
       divisoesRadiais = null,
       larguraMinimaDoQuadFracao = FRACAO_MINIMA_DO_QUAD_NO_VAO,
       passoDoAnelMorfadoMm = passoTransicaoMm * FRACAO_DO_PASSO_DE_TRANSICAO_NO_ANEL_MORFADO,
+      divisoesMinimasDaFaixaInterna = DIVISOES_MINIMAS_DA_FAIXA_INTERNA,
     } = vao;
+    if (!(Number.isInteger(divisoesMinimasDaFaixaInterna) && divisoesMinimasDaFaixaInterna >= 1)) {
+      throw new ErroFaixaDeContorno(`vao.divisoesMinimasDaFaixaInterna deve ser inteiro >= 1 (recebeu ${divisoesMinimasDaFaixaInterna})`, { motivo: 'vao-divisoes-internas-invalidas', recebido: divisoesMinimasDaFaixaInterna });
+    }
     if (!(finito(passoDoAnelMorfadoMm) && passoDoAnelMorfadoMm > 0)) {
       throw new ErroFaixaDeContorno(`vao.passoDoAnelMorfadoMm deve ser número > 0 (recebeu ${passoDoAnelMorfadoMm})`, { motivo: 'vao-passo-morfado-invalido', recebido: passoDoAnelMorfadoMm });
     }
@@ -556,7 +562,17 @@ export function faixaDeContornoNaRede({
         texto: `divisoesRadiais ${nRadPedido} reduzidas para ${nRad}: o lado radial mais curto do vão (${menorLadoRadial.toFixed(1)} mm) daria quad mais estreito que ${(larguraMinimaDoQuadFracao * 100).toFixed(0)}% do passoTransicaoMm (${passoTransicaoMm} mm)`,
       });
     }
-    const passoMinimoDoLado = menorLadoRadial / (nRad + (nRad % 2));
+    /* o anel morfado divide a distância entre o contorno e a borda do vão em duas faixas: a externa, junto do contorno, com a metade das divisões (arredondada
+     * para cima), e a interna, junto da borda do vão, com a outra metade e no mínimo divisoesMinimasDaFaixaInterna. Com uma só célula entre o anel e a borda
+     * do vão a superfície abre um vale de décimos de grau ao longo da borda, onde a grade vizinha tem célula bem mais larga (a luz rasante o mostra como
+     * listra); com duas, o ripple medido no erro de normal cai de 0,43 para 0,29 graus pico a pico na média (estudo-arcos). O anel fica no meio do caminho
+     * em qualquer divisão: levá-lo para perto do contorno aproxima o relevo da espessura da chapa e a faz inverter faces */
+    const usarAnelMorfado = menorLadoRadial >= 35 && (divisoesRadiais === null || divisoesRadiais >= 3);
+    const nRadIntBase = Math.max(1, Math.floor(nRad / 2));
+    const nRadInt = Math.max(divisoesMinimasDaFaixaInterna, nRadIntBase);
+    const nRadExt = Math.max(1, nRad - nRadIntBase);
+    const celulasNoLado = usarAnelMorfado ? nRadInt + nRadExt : nRad + (nRad % 2);
+    const passoMinimoDoLado = menorLadoRadial / celulasNoLado;
     if (larguraMinimaDoQuadFracao > 0 && passoMinimoDoLado < larguraMinimaDoQuadFracao * passoTransicaoMm - 1e-6) {
       avisos.push({
         ref: 'quadEstreitoNoVao',
@@ -596,7 +612,6 @@ export function faixaDeContornoNaRede({
 
     /* passo calibrado em solF/solT/ligF/ligT para o sistema inteiro escolher divisoes = nRad nos lados radiais */
     const folgaMinMm = Math.min(lenLigF, lenLigT, lenSolF, lenSolT);
-    const usarAnelMorfado = folgaMinMm >= 35 && (divisoesRadiais === null || divisoesRadiais >= 3);
     if (!usarAnelMorfado) {
       avisos.push({
         ref: 'vaoSemFolgaParaAnelMorfado',
@@ -686,20 +701,21 @@ export function faixaDeContornoNaRede({
         curvas.push({ nome: `${anelMorfadoNome}_${sufixo}`, pontos: ptsMorf.slice(ini, fim + 1), passo: arred(passoDoAnelMorfadoMm) });
       }
 
-      const nRadInt = Math.max(1, Math.floor(nRad / 2));
-      const nRadExt = Math.max(1, nRad - nRadInt);
       const passoSolF = Math.max(1, lenSolF / nRad);
       const passoSolT = Math.max(1, lenSolT / nRad);
       const passoLigF = Math.max(1, lenLigF / nRad);
       const passoLigT = Math.max(1, lenLigT / nRad);
+      /* a faixa interna com divisões a mais que o padrão tem passo próprio (o comprimento dela dividido pelas divisões); sem elas o passo é o de sempre */
+      const dividida = nRadInt > nRadIntBase;
+      const passoInterno = (u, v, padrao) => (dividida ? arred(Math.max(1, norm(sub(coord(u), coord(v))) / nRadInt)) : arred(padrao));
 
-      curvas.push({ nome: `${nome}_solF`, pontos: amostrarNaSuperficie(baseFrente, m0, Math.max(0, nRadInt - 1)), passo: arred(passoSolF) });
+      curvas.push({ nome: `${nome}_solF`, pontos: amostrarNaSuperficie(baseFrente, m0, Math.max(0, nRadInt - 1)), passo: passoInterno(baseFrente, m0, passoSolF) });
       curvas.push({ nome: `${nome}_solF_ext`, pontos: amostrarNaSuperficie(m0, n0, Math.max(0, nRadExt - 1)), passo: arred(passoSolF) });
-      curvas.push({ nome: `${nome}_solT`, pontos: amostrarNaSuperficie(m3, baseTras, Math.max(0, nRadInt - 1)), passo: arred(passoSolT) });
+      curvas.push({ nome: `${nome}_solT`, pontos: amostrarNaSuperficie(m3, baseTras, Math.max(0, nRadInt - 1)), passo: passoInterno(m3, baseTras, passoSolT) });
       curvas.push({ nome: `${nome}_solT_ext`, pontos: amostrarNaSuperficie(n3, m3, Math.max(0, nRadExt - 1)), passo: arred(passoSolT) });
-      curvas.push({ nome: `${nome}_ligF`, pontos: amostrarNaSuperficie(m1, topoFrente, Math.max(0, nRadInt - 1)), passo: arred(passoLigF) });
+      curvas.push({ nome: `${nome}_ligF`, pontos: amostrarNaSuperficie(m1, topoFrente, Math.max(0, nRadInt - 1)), passo: passoInterno(m1, topoFrente, passoLigF) });
       curvas.push({ nome: `${nome}_ligF_ext`, pontos: amostrarNaSuperficie(n1, m1, Math.max(0, nRadExt - 1)), passo: arred(passoLigF) });
-      curvas.push({ nome: `${nome}_ligT`, pontos: amostrarNaSuperficie(m2, topoTras, Math.max(0, nRadInt - 1)), passo: arred(passoLigT) });
+      curvas.push({ nome: `${nome}_ligT`, pontos: amostrarNaSuperficie(m2, topoTras, Math.max(0, nRadInt - 1)), passo: passoInterno(m2, topoTras, passoLigT) });
       curvas.push({ nome: `${nome}_ligT_ext`, pontos: amostrarNaSuperficie(n2, m2, Math.max(0, nRadExt - 1)), passo: arred(passoLigT) });
 
       retalhos.push({

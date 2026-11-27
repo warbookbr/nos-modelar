@@ -493,6 +493,69 @@ describe('faixaDeContornoNaRede', () => {
     expect(JSON.stringify(montar(LARGURA * 0.8))).toBe(JSON.stringify(estreito));
   });
 
+  it('divisoesMinimasDaFaixaInterna divide a faixa junto da borda do vão sem mexer no resto, e o padrão devolve o anel como era', () => {
+    const P = (x, z) => [x, alturaSuperficie(x, z), z];
+    const montar = (extra = {}, divisoesRadiais = 3) => {
+      const nosBase = { E0: P(0, 0), E1: P(0, ALTURA), D1: P(LARGURA, ALTURA), D0: P(LARGURA, 0) };
+      return faixaDeContornoNaRede({
+        nome: 'fi',
+        contorno: pontosDoArco(13),
+        fora: [0, 1, 0],
+        projetar: projetarNaChapa,
+        lado: 'dentro',
+        deslocamentoBaseMm: 8,
+        faixas: [{ larguraMm: 18, deslocamentoMm: 12 }, { larguraMm: 22, deslocamentoMm: 0, vinco: 0.65 }],
+        ancoras: [0, 3, 9, 12],
+        vao: {
+          baseFrente: 'E0', topoFrente: 'E1', topoTras: 'D1', baseTras: 'D0',
+          curvaFrente: 'esq', curvaTopo: 'topo', curvaTras: 'dir',
+          nosDoVao: nosBase, passoTransicaoMm: 60, divisoesRadiais, ...extra,
+        },
+      });
+    };
+    const divisoes = (faixa, nome) => faixa.curvas.find((c) => c.nome === nome).pontos.length - 1;
+    const padrao = montar();
+    /* o padrão é a faixa interna de sempre: floor(nRad / 2) divisões, e declarar 1 é a mesma saída bit a bit */
+    expect(JSON.stringify(montar({ divisoesMinimasDaFaixaInterna: 1 }))).toBe(JSON.stringify(padrao));
+    const base = divisoes(padrao, 'fi_solF');
+    expect(base).toBe(1);
+    /* com 2, as quatro curvas da faixa interna (pé e ligação, dos dois lados) passam a ter 2 divisões e passo próprio, e as externas ficam como estavam */
+    const dividida = montar({ divisoesMinimasDaFaixaInterna: 2 });
+    for (const n of ['fi_solF', 'fi_solT', 'fi_ligF', 'fi_ligT']) {
+      expect(divisoes(dividida, n)).toBe(2);
+      expect(dividida.curvas.find((c) => c.nome === n).passo).toBeLessThan(padrao.curvas.find((c) => c.nome === n).passo);
+    }
+    for (const n of ['fi_solF_ext', 'fi_solT_ext', 'fi_ligF_ext', 'fi_ligT_ext']) {
+      expect(JSON.stringify(dividida.curvas.find((c) => c.nome === n))).toBe(JSON.stringify(padrao.curvas.find((c) => c.nome === n)));
+    }
+    expect(dividida.nos.fi_m0).toEqual(padrao.nos.fi_m0);
+    expect(dividida.curvas.find((c) => c.nome === 'fi_anelMorfado_T').pontos).toEqual(padrao.curvas.find((c) => c.nome === 'fi_anelMorfado_T').pontos);
+    /* a faixa interna que já tem divisões de sobra não muda: 6 radiais dão 3 por faixa, acima do mínimo */
+    expect(JSON.stringify(montar({ divisoesMinimasDaFaixaInterna: 2 }, 6))).toBe(JSON.stringify(montar({}, 6)));
+    /* o mínimo inválido é recusado com o valor recebido */
+    for (const ruim of [0, 1.5, '2', -1]) expect(() => montar({ divisoesMinimasDaFaixaInterna: ruim })).toThrow(/divisoesMinimasDaFaixaInterna/);
+    /* a gaiola aceita as duas e a superfície limite fica dentro da tolerância da guia */
+    const nosDe = (faixa) => ({ E0: P(0, 0), E1: P(0, ALTURA), D1: P(LARGURA, ALTURA), D0: P(LARGURA, 0), ...faixa.nos });
+    for (const faixa of [padrao, dividida]) {
+      const rede = gaiolaPorRede({
+        passo: 90,
+        fora: [0, 1, 0],
+        nos: nosDe(faixa),
+        curvas: [
+          ...faixa.curvas,
+          { nome: 'esq', pontos: ['E0', P(0, 225), 'E1'] },
+          { nome: 'dir', pontos: ['D0', P(LARGURA, 225), 'D1'] },
+          { nome: 'topo', pontos: ['E1', P(400, ALTURA), 'D1'] },
+        ],
+        retalhos: faixa.retalhos,
+        cantos: faixa.cantos,
+        alinharSuperficie: true,
+      });
+      expect(rede.passo.faces.length).toBeGreaterThan(0);
+      expect(rede.avisos.some((a) => a.ref === 'desvioDeSuperficie')).toBe(false);
+    }
+  });
+
   it('gaiolaPorRede propaga gradação entre curvas colineares com alinharSuperficie e acusa gradacaoBrusca sem ela', () => {
     const sup = ([x, , z]) => [x, 0, z];
     const cfgBase = {

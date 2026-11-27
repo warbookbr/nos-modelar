@@ -88,7 +88,8 @@ function criarAvaliador() {
   return { xPele, normalPele, nivelEmZ: (j, z) => nivelEmZ(curvasLong[j], z) };
 }
 
-function montarPainel({ prefixo, zOffset, opcoesFaixa }) {
+/* divisoesDaFaixaInterna: 2 fecha o vale ao longo das colunas laterais do vão, mas pede uma linha de vértices a mais na faixa do topo, que no bojo suave (faixas largas, 20 mm entre o anel e o topo do vão) cai a raio de 2,85 mm e a chapa de 3 mm é recusada; por isso só os outros dois painéis o declaram */
+function montarPainel({ prefixo, zOffset, opcoesFaixa, divisoesDaFaixaInterna = 1 }) {
   const { xPele, normalPele, nivelEmZ } = criarAvaliador();
   const estacoes = [700, 500, -500, -700]; // 2 faixas externas (200 mm) + vão central do arco (1000 mm)
   const nos = {};
@@ -190,6 +191,7 @@ function montarPainel({ prefixo, zOffset, opcoesFaixa }) {
       nosDoVao: nos,
       passoTransicaoMm: 65,
       divisoesRadiais: 3,
+      divisoesMinimasDaFaixaInterna: divisoesDaFaixaInterna,
     },
   });
 
@@ -217,6 +219,7 @@ const OPCOES = [
     nome: 'painelOmbroVincado',
     prefixo: 'vinc_',
     zOffset: 1700,
+    divisoesDaFaixaInterna: 2,
     opcoesFaixa: {
       deslocamentoBaseMm: 8,
       vincoBase: 0.35,
@@ -246,6 +249,7 @@ const OPCOES = [
     nome: 'painelChanfroAba',
     prefixo: 'chan_',
     zOffset: -1700,
+    divisoesDaFaixaInterna: 2,
     opcoesFaixa: {
       deslocamentoBaseMm: -6,
       vincoBase: 0.60,
