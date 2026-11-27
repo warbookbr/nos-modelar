@@ -17,7 +17,8 @@
  *   faixas: [{ larguraMm, deslocamentoMm, vinco?, continuidade?, passo? }, ...] — estações do perfil transversal da borda para fora.
  *   deslocamentoBaseMm?: número (padrão 0) — deslocamento normal na própria curva base (multiplicado por `modulacao`).
  *   vincoBase?: número | 'viva' — nitidez de vinco opcional na curva base.
- *   modulacao?: (s) => fator | [[s, fator], ...] — modulação longitudinal do deslocamento normal ao longo de s em [0, 1].
+ *   modulacao?: (s) => fator | [[s, fator], ...] — modulação longitudinal do deslocamento normal ao longo de s em [0, 1], em comprimento de arco, avaliada em todo ponto que a faixa gera: com modulação, o contorno é adensado sobre a própria curva centrípeta dele (um ponto a cada `passoDaModulacaoMm`, no máximo), e a lista interpola por trecho com derivada contínua.
+ *   passoDaModulacaoMm?: número > 0 (padrão 25) — espaçamento máximo, em mm, entre os pontos em que a modulação é avaliada; só vale com `modulacao`.
  *   abaInterna?: { profundidadeMm, anguloGraus?, vinco? } — aba dobrada para o lado interno a partir da curva base.
  *   anelDeAmortecimentoMm?: número — largura em mm de um anel externo neutro (deslocamento 0, sem vinco) isolando o estêncil da subdivisão.
  *   vao?: { baseFrente, topoFrente, topoTras, baseTras, curvaFrente, curvaTopo, curvaTras, nosDoVao, passoTransicaoMm?, divisoesRadiais?, larguraMinimaDoQuadFracao?, passoDoAnelMorfadoMm?, topoTemVinco? } — costura automática da faixa num vão retangular de 4 lados sem travamento em divisoes=1. divisoesRadiais é teto: o número cai (em pares) até o passo do lado radial mais curto chegar a larguraMinimaDoQuadFracao (0,5 por padrão; 0 desliga) do passoTransicaoMm, com o aviso divisoesRadiaisReduzidas; passoDoAnelMorfadoMm (padrão: metade do passoTransicaoMm) é o passo do anel intermediário morfado, que sem ele cairia no passo da rede e ondularia a superfície; abaixo disso com 2 divisões vem quadEstreitoNoVao, e razão acima de 2,5 entre lado longo e curto vem vaoEstreito.
@@ -29,12 +30,16 @@
  * FIM DA FICHA
  */
 
+import { curvaCentripeta } from './gaiola-interpolada.js';
+
+const PASSO_DA_MODULACAO_MM = 25;
+
 export const FICHA = Object.freeze({
   nome: 'faixaDeContornoNaRede',
   serve: 'gera anéis concêntricos de quadriláteros com perfil transversal livre, vincos, modulação longitudinal, aba interna e costura opcional de vão para composição em gaiolaPorRede',
   quando: 'relevos estampados ou moldados na própria chapa em volta de aberturas ou curvas de caráter antes do corte de painéis',
   unidades: 'mm (entrada e saída compatíveis com gaiolaPorRede)',
-  campos: ['nome', 'contorno', 'fechada', 'fora', 'projetar', 'lado', 'faixas', 'deslocamentoBaseMm', 'vincoBase', 'modulacao', 'abaInterna', 'anelDeAmortecimentoMm', 'vao', 'ancoras'],
+  campos: ['nome', 'contorno', 'fechada', 'fora', 'projetar', 'lado', 'faixas', 'deslocamentoBaseMm', 'vincoBase', 'modulacao', 'passoDaModulacaoMm', 'abaInterna', 'anelDeAmortecimentoMm', 'vao', 'ancoras'],
   devolve: '{ nos, curvas, retalhos, cantos, curvaBase, curvaExterna, curvaAba, nosExternos, estatisticas, avisos }',
 });
 
@@ -87,6 +92,36 @@ function avaliarModulacao(modulacao, s) {
     }
   }
   return ult[1];
+}
+
+/** Adensa o contorno sobre a curva centrípeta que a gaiola vai traçar por ele, para a modulação ser avaliada contínua e não só nos pontos-chave. */
+function adensarContorno(contorno, fechada, passoMm) {
+  const n = contorno.length;
+  let ponto;
+  try {
+    if (fechada) {
+      const curva = curvaCentripeta([contorno[n - 1], ...contorno, contorno[0], contorno[1]]);
+      ponto = (k, u) => curva.ponto(k + 1, u);
+    } else {
+      const curva = curvaCentripeta(contorno);
+      ponto = (k, u) => curva.ponto(k, u);
+    }
+  } catch {
+    return null;
+  }
+  const pontos = [];
+  const origem = [];
+  const trechos = fechada ? n : n - 1;
+  for (let k = 0; k < trechos; k += 1) {
+    const comp = norm(sub(contorno[(k + 1) % n], contorno[k]));
+    const nSub = Math.max(1, Math.ceil(comp / passoMm));
+    origem.push(pontos.length);
+    pontos.push(contorno[k]);
+    for (let q = 1; q < nSub; q += 1) pontos.push(ponto(k, q / nSub).map(arred));
+  }
+  origem.push(pontos.length);
+  if (!fechada) pontos.push(contorno[n - 1]);
+  return { pontos, origem };
 }
 
 function normalLocal(ponto, foraUnit, projetar) {
@@ -177,6 +212,7 @@ export function faixaDeContornoNaRede({
   deslocamentoBaseMm = 0,
   vincoBase = undefined,
   modulacao = null,
+  passoDaModulacaoMm = PASSO_DA_MODULACAO_MM,
   abaInterna = null,
   anelDeAmortecimentoMm = undefined,
   vao = null,
@@ -223,6 +259,26 @@ export function faixaDeContornoNaRede({
     }
   }
 
+  if (!(finito(passoDaModulacaoMm) && passoDaModulacaoMm > 0)) {
+    throw new ErroFaixaDeContorno('passoDaModulacaoMm deve ser número > 0', { motivo: 'modulacao-passo-invalido' });
+  }
+  const nOriginal = contorno.length;
+  const ancorasOriginais = normalizarAncoras(nOriginal, fechada, ancoras);
+  let indiceOriginal = (k) => k;
+  let indiceDenso = (k) => k;
+  if (modulacao !== null && modulacao !== undefined) {
+    const denso = adensarContorno(contorno, fechada, passoDaModulacaoMm);
+    if (denso) {
+      contorno = denso.pontos;
+      const origem = denso.origem;
+      indiceDenso = (k) => origem[k];
+      indiceOriginal = (k) => {
+        let i = 0;
+        while (i + 1 < nOriginal && origem[i + 1] <= k) i += 1;
+        return i;
+      };
+    }
+  }
   const n = contorno.length;
   const avisos = [];
 
@@ -246,7 +302,7 @@ export function faixaDeContornoNaRede({
     const uBruto = cruz(base.normal, tang);
     const dirOff = unit(esc(uBruto, sinalLado));
     if (!dirOff) {
-      throw new ErroFaixaDeContorno(`tangente paralela à normal no ponto ${k}`, { motivo: 'tangente-paralela', indice: k });
+      throw new ErroFaixaDeContorno(`tangente paralela à normal no ponto ${indiceOriginal(k)}`, { motivo: 'tangente-paralela', indice: indiceOriginal(k) });
     }
     const s = acum[k] / compTotal;
     const fator = avaliarModulacao(modulacao, s);
@@ -260,10 +316,10 @@ export function faixaDeContornoNaRede({
 
   if (larguraTotalMm >= raioMinimoConcavoMm) {
     throw new ErroFaixaDeContorno(
-      `largura total (${larguraTotalMm.toFixed(1)} mm) atinge ou excede o raio côncavo mínimo (${raioMinimoConcavoMm.toFixed(1)} mm) no índice ${indiceRaioMin}; reduzir larguraMm ou suavizar o contorno`,
+      `largura total (${larguraTotalMm.toFixed(1)} mm) atinge ou excede o raio côncavo mínimo (${raioMinimoConcavoMm.toFixed(1)} mm) no índice ${indiceOriginal(indiceRaioMin)}; reduzir larguraMm ou suavizar o contorno`,
       {
         motivo: 'auto-intersecao-por-raio',
-        indice: indiceRaioMin,
+        indice: indiceOriginal(indiceRaioMin),
         ponto: arredP(contorno[indiceRaioMin]),
         raioMinimoMm: arred(raioMinimoConcavoMm),
         larguraTotalMm: arred(larguraTotalMm),
@@ -331,7 +387,7 @@ export function faixaDeContornoNaRede({
   }
 
   /* montar nós, curvas e retalhos de quadriláteros para gaiolaPorRede */
-  const listaAncoras = normalizarAncoras(n, fechada, ancoras);
+  const listaAncoras = ancorasOriginais.map(indiceDenso);
   const todosAneis = anelAba ? [anelAba, ...aneis] : aneis;
   const nos = {};
   const curvas = [];

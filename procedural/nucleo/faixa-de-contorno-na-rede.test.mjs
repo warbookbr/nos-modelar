@@ -751,4 +751,51 @@ describe('faixaDeContornoNaRede', () => {
     expect(faixa.avisos.some((a) => a.ref === 'vaoSemFolgaParaAnelMorfado')).toBe(true);
     expect(faixa.curvas.some((c) => c.nome.startsWith('semFolga_anelMorfado'))).toBe(false);
   });
+
+  describe('modulação avaliada contínua em comprimento de arco', () => {
+    /* contorno reto de 3 pontos a 400 mm um do outro e modulação que só sobe entre eles (pico em s = 0,25) */
+    const contornoReto = [[0, 0, 0], [400, 0, 0], [800, 0, 0]];
+    const pico = (s) => Math.exp(-(((s - 0.25) / 0.06) ** 2));
+    const chamar = (extra) => faixaDeContornoNaRede({
+      nome: 'mod', contorno: contornoReto, fora: [0, 1, 0], lado: 'dentro', faixas: [{ larguraMm: 20, deslocamentoMm: 5 }],
+      deslocamentoBaseMm: 10, modulacao: pico, ...extra,
+    });
+
+    it('avalia a modulação entre os pontos-chave do contorno, sem perder o pico que cai entre eles', () => {
+      const faixa = chamar({});
+      expect(faixa.estatisticas.deslocamentoMaximoMm).toBeGreaterThan(9.9);
+      const base = faixa.curvas.find((c) => c.nome === 'mod_anel0');
+      expect(base.pontos.length).toBeGreaterThan(contornoReto.length * 4);
+      /* com o passo gigante (sem adensar) a modulação só vê s = 0, 0,5 e 1 e o pico some: é o comportamento antigo */
+      const sem = chamar({ passoDaModulacaoMm: 1e9 });
+      expect(sem.estatisticas.deslocamentoMaximoMm).toBeLessThan(0.1);
+      expect(sem.curvas.find((c) => c.nome === 'mod_anel0').pontos.length).toBe(contornoReto.length);
+    });
+
+    it('mantém os cantos e as âncoras nos pontos originais do contorno e é determinística', () => {
+      const a = chamar({ ancoras: [0, 1, 2] });
+      const b = chamar({ ancoras: [0, 1, 2] });
+      expect(JSON.stringify(a)).toBe(JSON.stringify(b));
+      expect(a.nos.mod_a0_n0[0]).toBe(0);
+      expect(a.nos.mod_a0_n1[0]).toBe(400);
+      expect(a.nos.mod_a0_n2[0]).toBe(800);
+      expect(a.cantos).toEqual(['mod_a0_n0', 'mod_a0_n2']);
+    });
+
+    it('sem modulação o contorno não é adensado, e o passo inválido é recusado', () => {
+      const sem = faixaDeContornoNaRede({ nome: 'sm', contorno: contornoReto, fora: [0, 1, 0], faixas: [{ larguraMm: 20, deslocamentoMm: 5 }] });
+      expect(sem.curvas.find((c) => c.nome === 'sm_anel0').pontos.length).toBe(3);
+      expect(() => chamar({ passoDaModulacaoMm: 0 })).toThrow(ErroFaixaDeContorno);
+      expect(FICHA.campos).toContain('passoDaModulacaoMm');
+    });
+
+    it('com o contorno fechado adensa também o trecho de volta ao primeiro ponto', () => {
+      const quadrado = [[0, 0, 0], [300, 0, 0], [300, 0, 300], [0, 0, 300]];
+      const f = faixaDeContornoNaRede({
+        nome: 'fe', contorno: quadrado, fechada: true, fora: [0, 1, 0], lado: 'dentro', faixas: [{ larguraMm: 10, deslocamentoMm: 0 }],
+        modulacao: [[0, 1], [1, 1]], passoDaModulacaoMm: 50, ancoras: [0, 2],
+      });
+      expect(f.curvas.find((c) => c.nome === 'fe_anel0').pontos.length).toBeGreaterThanOrEqual(4 * 6);
+    });
+  });
 });
