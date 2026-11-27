@@ -640,6 +640,28 @@ describe('faixaDeContornoNaRede', () => {
     expect(desvioMaxMm).toBeLessThan(1.0);
   });
 
+  it('dá ao anelMorfado um passo próprio (metade do passoTransicaoMm por padrão, ou passoDoAnelMorfadoMm) e recusa passo inválido', () => {
+    const P = (x, z) => [x, alturaSuperficie(x, z), z];
+    const nosBase = { E0: P(0, 0), E1: P(0, ALTURA), D1: P(LARGURA, ALTURA), D0: P(LARGURA, 0) };
+    const montar = (extra = {}) => faixaDeContornoNaRede({
+      nome: 'morf',
+      contorno: pontosDoArco(13),
+      fora: [0, 1, 0],
+      projetar: projetarNaChapa,
+      lado: 'dentro',
+      deslocamentoBaseMm: 8,
+      faixas: [{ larguraMm: 18, deslocamentoMm: 12 }, { larguraMm: 22, deslocamentoMm: 0, vinco: 0.65 }],
+      ancoras: [0, 3, 9, 12],
+      vao: {
+        baseFrente: 'E0', topoFrente: 'E1', topoTras: 'D1', baseTras: 'D0', curvaFrente: 'esq', curvaTopo: 'topo', curvaTras: 'dir', nosDoVao: nosBase, passoTransicaoMm: 80, ...extra,
+      },
+    });
+    const morfado = (faixa) => faixa.curvas.find((c) => c.nome === 'morf_anelMorfado');
+    expect(morfado(montar()).passo).toBe(40);
+    expect(morfado(montar({ passoDoAnelMorfadoMm: 25 })).passo).toBe(25);
+    expect(() => montar({ passoDoAnelMorfadoMm: 0 })).toThrow(/passoDoAnelMorfadoMm/);
+  });
+
   it('emite aviso vaoSemFolgaParaAnelMorfado e omite anelMorfado quando a folga é menor que 35 mm', () => {
     const P = (x, z) => [x, alturaSuperficie(x, z), z];
     const nosBase = {

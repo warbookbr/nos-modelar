@@ -20,7 +20,7 @@
  *   modulacao?: (s) => fator | [[s, fator], ...] — modulação longitudinal do deslocamento normal ao longo de s em [0, 1].
  *   abaInterna?: { profundidadeMm, anguloGraus?, vinco? } — aba dobrada para o lado interno a partir da curva base.
  *   anelDeAmortecimentoMm?: número — largura em mm de um anel externo neutro (deslocamento 0, sem vinco) isolando o estêncil da subdivisão.
- *   vao?: { baseFrente, topoFrente, topoTras, baseTras, curvaFrente, curvaTopo, curvaTras, nosDoVao, passoTransicaoMm?, divisoesRadiais?, larguraMinimaDoQuadFracao?, topoTemVinco? } — costura automática da faixa num vão retangular de 4 lados sem travamento em divisoes=1. divisoesRadiais é teto: o número cai (em pares) até o passo do lado radial mais curto chegar a larguraMinimaDoQuadFracao (0,5 por padrão; 0 desliga) do passoTransicaoMm, com o aviso divisoesRadiaisReduzidas; abaixo disso com 2 divisões vem quadEstreitoNoVao, e razão acima de 2,5 entre lado longo e curto vem vaoEstreito.
+ *   vao?: { baseFrente, topoFrente, topoTras, baseTras, curvaFrente, curvaTopo, curvaTras, nosDoVao, passoTransicaoMm?, divisoesRadiais?, larguraMinimaDoQuadFracao?, passoDoAnelMorfadoMm?, topoTemVinco? } — costura automática da faixa num vão retangular de 4 lados sem travamento em divisoes=1. divisoesRadiais é teto: o número cai (em pares) até o passo do lado radial mais curto chegar a larguraMinimaDoQuadFracao (0,5 por padrão; 0 desliga) do passoTransicaoMm, com o aviso divisoesRadiaisReduzidas; passoDoAnelMorfadoMm (padrão: metade do passoTransicaoMm) é o passo do anel intermediário morfado, que sem ele cairia no passo da rede e ondularia a superfície; abaixo disso com 2 divisões vem quadEstreitoNoVao, e razão acima de 2,5 entre lado longo e curto vem vaoEstreito.
  *   ancoras?: [indice, ...] — índices de `contorno` onde se criam nós e ligações radiais (padrão: pontas na aberta; 4 quadrantes na fechada).
  * devolve: { nos, curvas, retalhos, cantos, curvaBase, curvaExterna, curvaAba, nosExternos, estatisticas, avisos }.
  * exemplo:
@@ -50,6 +50,9 @@ const EPS = 1e-9;
 /* vão: fração do passoTransicaoMm abaixo da qual o quad do pé não desce, e razão entre lado longo e curto acima da qual o vão avisa */
 const FRACAO_MINIMA_DO_QUAD_NO_VAO = 0.5;
 const RAZAO_MAXIMA_DO_LADO_DO_VAO = 2.5;
+/* vão: o anel morfado sem `passo` caía no passo da rede (centenas de mm) e a superfície se afastava dele entre os pontos (a curva vira 30 a 40 graus numa só divisão),
+ * criando rugas em leque na luz rasante; medido em 1,9 graus (p90) e 4,8 graus (máximo) de diedro na região do pé, 1,1 e 2,6 com meio passo de transição */
+const FRACAO_DO_PASSO_DE_TRANSICAO_NO_ANEL_MORFADO = 0.5;
 const finito = (x) => typeof x === 'number' && Number.isFinite(x);
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const soma = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
@@ -420,7 +423,11 @@ export function faixaDeContornoNaRede({
       passoTransicaoMm = 85,
       divisoesRadiais = null,
       larguraMinimaDoQuadFracao = FRACAO_MINIMA_DO_QUAD_NO_VAO,
+      passoDoAnelMorfadoMm = passoTransicaoMm * FRACAO_DO_PASSO_DE_TRANSICAO_NO_ANEL_MORFADO,
     } = vao;
+    if (!(finito(passoDoAnelMorfadoMm) && passoDoAnelMorfadoMm > 0)) {
+      throw new ErroFaixaDeContorno(`vao.passoDoAnelMorfadoMm deve ser número > 0 (recebeu ${passoDoAnelMorfadoMm})`, { motivo: 'vao-passo-morfado-invalido', recebido: passoDoAnelMorfadoMm });
+    }
     if (!(larguraMinimaDoQuadFracao >= 0 && larguraMinimaDoQuadFracao <= 1)) {
       throw new ErroFaixaDeContorno(
         `vao.larguraMinimaDoQuadFracao deve estar entre 0 e 1 (recebeu ${larguraMinimaDoQuadFracao})`,
@@ -613,7 +620,7 @@ export function faixaDeContornoNaRede({
         ...morfarTrecho(ptsExt.slice(idxN2), coord(topoTras), coord(baseTras), nos[m2], nos[m3]),
         m3,
       ];
-      curvas.push({ nome: anelMorfadoNome, pontos: ptsMorf });
+      curvas.push({ nome: anelMorfadoNome, pontos: ptsMorf, passo: arred(passoDoAnelMorfadoMm) });
 
       const nRadInt = Math.max(1, Math.floor(nRad / 2));
       const nRadExt = Math.max(1, nRad - nRadInt);

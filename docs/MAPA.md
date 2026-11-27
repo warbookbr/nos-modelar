@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2166 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2185 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -1687,6 +1687,82 @@
 
 - `ALINHAMENTO.md` — Carro quadrado: alinhamento
 - `GUIA-DE-MODELAGEM.md` — Guia de Modelagem — `carro-quadrado/lataria` (Referência Otimizada para Agentes)
+
+## procedural/pecas/carro-quadrado/partes/ens-alinharfalso/
+
+- `receita.js` — carro-quadrado/estudo-arcos — chapa curva isolada (perfil da lateral traseira com abaulamento vertical, afunilamento longitudinal e vinco de ombro) comparand…
+
+## procedural/pecas/carro-quadrado/partes/ens-amort0/
+
+- `receita.js` — carro-quadrado/estudo-arcos — chapa curva isolada (perfil da lateral traseira com abaulamento vertical, afunilamento longitudinal e vinco de ombro) comparand…
+
+## procedural/pecas/carro-quadrado/partes/ens-amort40/
+
+- `receita.js` — carro-quadrado/estudo-arcos — chapa curva isolada (perfil da lateral traseira com abaulamento vertical, afunilamento longitudinal e vinco de ombro) comparand…
+
+## procedural/pecas/carro-quadrado/partes/ens-amort56/
+
+- `receita.js` — carro-quadrado/estudo-arcos — chapa curva isolada (perfil da lateral traseira com abaulamento vertical, afunilamento longitudinal e vinco de ombro) comparand…
+
+## procedural/pecas/carro-quadrado/partes/ens-base/
+
+- `receita.js` — carro-quadrado/estudo-arcos — chapa curva isolada (perfil da lateral traseira com abaulamento vertical, afunilamento longitudinal e vinco de ombro) comparand…
+
+## procedural/pecas/carro-quadrado/partes/ens-contorno25/
+
+- `receita.js` — carro-quadrado/estudo-arcos — chapa curva isolada (perfil da lateral traseira com abaulamento vertical, afunilamento longitudinal e vinco de ombro) comparand…
+
+## procedural/pecas/carro-quadrado/partes/ens-contorno49/
+
+- `receita.js` — carro-quadrado/estudo-arcos — chapa curva isolada (perfil da lateral traseira com abaulamento vertical, afunilamento longitudinal e vinco de ombro) comparand…
+
+## procedural/pecas/carro-quadrado/partes/ens-contorno97/
+
+- `receita.js` — carro-quadrado/estudo-arcos — chapa curva isolada (perfil da lateral traseira com abaulamento vertical, afunilamento longitudinal e vinco de ombro) comparand…
+
+## procedural/pecas/carro-quadrado/partes/ens-niveis3/
+
+- `receita.js` — carro-quadrado/estudo-arcos — chapa curva isolada (perfil da lateral traseira com abaulamento vertical, afunilamento longitudinal e vinco de ombro) comparand…
+
+## procedural/pecas/carro-quadrado/partes/ens-passo100/
+
+- `receita.js` — carro-quadrado/estudo-arcos — chapa curva isolada (perfil da lateral traseira com abaulamento vertical, afunilamento longitudinal e vinco de ombro) comparand…
+
+## procedural/pecas/carro-quadrado/partes/ens-pt40/
+
+- `receita.js` — carro-quadrado/estudo-arcos — chapa curva isolada (perfil da lateral traseira com abaulamento vertical, afunilamento longitudinal e vinco de ombro) comparand…
+
+## procedural/pecas/carro-quadrado/partes/ens-rad2/
+
+- `receita.js` — carro-quadrado/estudo-arcos — chapa curva isolada (perfil da lateral traseira com abaulamento vertical, afunilamento longitudinal e vinco de ombro) comparand…
+
+## procedural/pecas/carro-quadrado/partes/ens-rad4/
+
+- `receita.js` — carro-quadrado/estudo-arcos — chapa curva isolada (perfil da lateral traseira com abaulamento vertical, afunilamento longitudinal e vinco de ombro) comparand…
+
+## procedural/pecas/carro-quadrado/partes/ens-rad6/
+
+- `receita.js` — carro-quadrado/estudo-arcos — chapa curva isolada (perfil da lateral traseira com abaulamento vertical, afunilamento longitudinal e vinco de ombro) comparand…
+
+## procedural/pecas/carro-quadrado/partes/ens-sd49/
+
+- `receita.js` — carro-quadrado/estudo-arcos — chapa curva isolada (perfil da lateral traseira com abaulamento vertical, afunilamento longitudinal e vinco de ombro) comparand…
+
+## procedural/pecas/carro-quadrado/partes/ens-semdesloc/
+
+- `receita.js` — carro-quadrado/estudo-arcos — chapa curva isolada (perfil da lateral traseira com abaulamento vertical, afunilamento longitudinal e vinco de ombro) comparand…
+
+## procedural/pecas/carro-quadrado/partes/ens-semfaixaburaco/
+
+- `receita.js` — carro-quadrado/estudo-arcos — chapa curva isolada (perfil da lateral traseira com abaulamento vertical, afunilamento longitudinal e vinco de ombro) comparand…
+
+## procedural/pecas/carro-quadrado/partes/ens-semfaixacheio/
+
+- `receita.js` — carro-quadrado/estudo-arcos — chapa curva isolada (perfil da lateral traseira com abaulamento vertical, afunilamento longitudinal e vinco de ombro) comparand…
+
+## procedural/pecas/carro-quadrado/partes/ens-semmodulacao/
+
+- `receita.js` — carro-quadrado/estudo-arcos — chapa curva isolada (perfil da lateral traseira com abaulamento vertical, afunilamento longitudinal e vinco de ombro) comparand…
 
 ## procedural/pecas/carro-quadrado/partes/estudo-arcos/
 
