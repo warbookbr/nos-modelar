@@ -620,7 +620,15 @@ export function faixaDeContornoNaRede({
         ...morfarTrecho(ptsExt.slice(idxN2), coord(topoTras), coord(baseTras), nos[m2], nos[m3]),
         m3,
       ];
-      curvas.push({ nome: anelMorfadoNome, pontos: ptsMorf, passo: arred(passoDoAnelMorfadoMm) });
+      /* o anel é uma curva por trecho (frente, topo e trás), com o canto do vão no nó entre elas: numa curva só, a Catmull-Rom passa por m1 e m2 com a
+       * poligonal virando 64 graus (contra 5 a 10 nos outros vértices), e a divisão que contém o nó vira 33 a 40 graus de uma vez (o limite da gaiola é
+       * 1,5 anguloMax); a rede não tem divisões para isso (precisaria de 19 ou mais, contra 7 e 11), a superfície se afasta da curva entre os pontos e o
+       * pé do arco ganha ondulação na luz rasante. Cada trecho é uma curva aberta de tangente própria na ponta, e o canto fica entre curvas, como o do vão */
+      const iM1 = ptsMorf.indexOf(m1);
+      const iM2 = ptsMorf.indexOf(m2);
+      for (const [sufixo, ini, fim] of [['F', 0, iM1], ['T', iM1, iM2], ['R', iM2, ptsMorf.length - 1]]) {
+        curvas.push({ nome: `${anelMorfadoNome}_${sufixo}`, pontos: ptsMorf.slice(ini, fim + 1), passo: arred(passoDoAnelMorfadoMm) });
+      }
 
       const nRadInt = Math.max(1, Math.floor(nRad / 2));
       const nRadExt = Math.max(1, nRad - nRadInt);
@@ -640,32 +648,32 @@ export function faixaDeContornoNaRede({
 
       retalhos.push({
         nome: `${nome}_pFrenteExt`,
-        borda: [`${nome}_solF_ext`, { curva: curvaExterna, de: n0, ate: n1 }, `${nome}_ligF_ext`, { curva: anelMorfadoNome, de: m0, ate: m1 }],
+        borda: [`${nome}_solF_ext`, { curva: curvaExterna, de: n0, ate: n1 }, `${nome}_ligF_ext`, `${anelMorfadoNome}_F`],
         ...(superficieRetalho ? { superficie: superficieRetalho } : {}),
       });
       retalhos.push({
         nome: `${nome}_pTopoExt`,
-        borda: [{ curva: curvaExterna, de: n1, ate: n2 }, `${nome}_ligT_ext`, { curva: anelMorfadoNome, de: m1, ate: m2 }, `${nome}_ligF_ext`],
+        borda: [{ curva: curvaExterna, de: n1, ate: n2 }, `${nome}_ligT_ext`, `${anelMorfadoNome}_T`, `${nome}_ligF_ext`],
         ...(superficieRetalho ? { superficie: superficieRetalho } : {}),
       });
       retalhos.push({
         nome: `${nome}_pTrasExt`,
-        borda: [{ curva: curvaExterna, de: n2, ate: n3 }, `${nome}_solT_ext`, { curva: anelMorfadoNome, de: m2, ate: m3 }, `${nome}_ligT_ext`],
+        borda: [{ curva: curvaExterna, de: n2, ate: n3 }, `${nome}_solT_ext`, `${anelMorfadoNome}_R`, `${nome}_ligT_ext`],
         ...(superficieRetalho ? { superficie: superficieRetalho } : {}),
       });
       retalhos.push({
         nome: `${nome}_pFrente`,
-        borda: [`${nome}_solF`, { curva: anelMorfadoNome, de: m0, ate: m1 }, `${nome}_ligF`, curvaFrente],
+        borda: [`${nome}_solF`, `${anelMorfadoNome}_F`, `${nome}_ligF`, curvaFrente],
         ...(superficieRetalho ? { superficie: superficieRetalho } : {}),
       });
       retalhos.push({
         nome: `${nome}_pTopo`,
-        borda: [{ curva: anelMorfadoNome, de: m1, ate: m2 }, `${nome}_ligT`, curvaTopo, `${nome}_ligF`],
+        borda: [`${anelMorfadoNome}_T`, `${nome}_ligT`, curvaTopo, `${nome}_ligF`],
         ...(superficieRetalho ? { superficie: superficieRetalho } : {}),
       });
       retalhos.push({
         nome: `${nome}_pTras`,
-        borda: [{ curva: anelMorfadoNome, de: m2, ate: m3 }, `${nome}_solT`, curvaTras, `${nome}_ligT`],
+        borda: [`${anelMorfadoNome}_R`, `${nome}_solT`, curvaTras, `${nome}_ligT`],
         ...(superficieRetalho ? { superficie: superficieRetalho } : {}),
       });
     } else {
@@ -699,7 +707,7 @@ export function faixaDeContornoNaRede({
 
   return {
     nos,
-    curvas,
+    curvas: curvas.map((c) => (c.gerada ? c : { ...c, gerada: 'faixaDeContornoNaRede' })),
     retalhos,
     cantos,
     curvaBase: `${nome}_anel0`,

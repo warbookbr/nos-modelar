@@ -52,7 +52,7 @@
  *
  * UNIDADES. As curvas e os nós entram em mm, como a `TABELA`; `pontos` sai em metro, como `TOPO`.
  *
- * curvas: [{ nome, pontos, fechada?, poligonal?, vinco?, peso?, exata?, passo?, continuidade? }]
+ * curvas: [{ nome, pontos, fechada?, poligonal?, vinco?, peso?, exata?, passo?, continuidade?, gerada? }]
  *   pontos: os pontos-chave da curva, cada um [x, y, z] em mm ou o NOME de um nó (texto). A curva é a Catmull-Rom centrípeta por eles
  *     (a mesma de `gaiola-interpolada.js`: passa por todos os pontos-chave e não faz laço nem bico dentro de um trecho), medida pelo
  *     comprimento de arco: toda fração de curva neste arquivo é fração do comprimento, de 0 a 1. `fechada: true` fecha a volta (na
@@ -65,6 +65,7 @@
  *     No nó em que duas curvas se encontram vale o maior peso, e a cota exata vence.
  *   passo: o espaçamento alvo (mm) desta curva, no lugar do `passo` da rede.
  *   continuidade: 'G1' ou 'G2', a emenda declarada, descrita em A EMENDA DECLARADA. Não vale com vinco.
+ *   gerada: o nome (texto) da operação da ferramenta que gerou a curva. Curva gerada que vira mais que o limite numa só divisão (`curvaturaConcentrada`) REPROVA a chamada, porque a ferramenta tem o passo e os nós para evitá-lo; a curva escrita pela receita só avisa.
  * nos: { nome: [x, y, z] | { curva, fracao } }
  *   Um nó é um ponto nomeado onde curvas se encontram. O nó dado por coordenada é o ponto-chave de toda curva que o cita pelo nome; o nó
  *   dado por { curva, fracao } fica sobre essa curva, à fração do comprimento, e as outras curvas o citam como ponto-chave (é o
@@ -505,7 +506,8 @@ function lerCurvasDeclaradas(curvas) {
   if (!Array.isArray(curvas) || !curvas.length) falha('curvas precisa ser lista não vazia de { nome, pontos }');
   const porNome = new Map();
   for (const [k, c] of curvas.entries()) {
-    exigirCampos(c, ['nome', 'pontos', 'fechada', 'poligonal', 'vinco', 'peso', 'exata', 'passo', 'continuidade'], `a curva ${k}`);
+    exigirCampos(c, ['nome', 'pontos', 'fechada', 'poligonal', 'vinco', 'peso', 'exata', 'passo', 'continuidade', 'gerada'], `a curva ${k}`);
+    if (c.gerada != null && !(typeof c.gerada === 'string' && c.gerada)) falha(`a curva ${citar(c.nome)} aceita gerada só como o nome (texto) da operação que a gerou`);
     if (typeof c.nome !== 'string' || !c.nome) falha(`a curva ${k} precisa de nome (texto não vazio)`);
     if (porNome.has(c.nome)) falha(`o nome de curva ${citar(c.nome)} aparece mais de uma vez`);
     if (!Array.isArray(c.pontos) || c.pontos.length < 2) falha(`a curva ${citar(c.nome)} precisa de dois ou mais pontos-chave: [x, y, z] em mm ou o nome de um nó`);
@@ -2269,6 +2271,11 @@ export function gaiolaPorRede(definicaoDada) {
       const giro = giroDoArco(c, f0, f1);
       if (giro > limiteDeGiro) {
         const meio = c.em((f0 + f1) / 2).map((x) => Math.round(x * 10) / 10);
+        const geradora = declaradas.get(a.curva)?.gerada;
+        if (geradora) {
+          const passoDaCurva = declaradas.get(a.curva).passo;
+          falha(`a operação ${citar(geradora)} gerou ${nomeDoArco(a)} com ${passoDaCurva != null ? `passo de ${br(passoDaCurva)} mm` : `o passo da rede (${br(passoDaRede)} mm), porque não lhe deu passo`}, e ela vira ${br(giro)} graus dentro de uma só divisão, perto de [${meio.map((x) => br(x)).join(', ')}] mm, acima do limite de ${br(limiteDeGiro)} graus: a superfície se afastaria da curva entre os pontos e ondularia; a operação deve dar passo a essa curva (ou nós onde a curvatura muda)`);
+        }
         avisos.push({
           ref: 'curvaturaConcentrada', curva: a.curva, de: a.de, ate: a.ate, giroGraus: Math.round(giro * 10) / 10, perto: meio,
           texto: `${nomeDoArco(a)} vira ${br(giro)} graus dentro de uma só divisão, perto de [${meio.map((x) => br(x)).join(', ')}] mm (o limite é ${br(limiteDeGiro)}): a superfície passa pelos pontos da curva mas se afasta dela entre eles; ponha um nó onde a curvatura muda (a emenda de um arco com uma reta, por exemplo) para o arco ganhar divisões só no trecho que vira`,

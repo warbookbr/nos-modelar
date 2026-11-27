@@ -355,7 +355,7 @@ describe('faixaDeContornoNaRede', () => {
       return { ponto: [x, yCil(x, z), z], normal: [0, 1 / l, -dz / l] };
     };
     const ptsArco = Array.from({ length: 13 }, (_, k) => {
-      const ang = (Math.PI * k) / 12;
+      const ang = Math.PI * (1 - k / 12); /* da esquerda para a direita, como o contorno da chapa de prova */
       const x = 400 + 180 * Math.cos(ang);
       const z = 180 * Math.sin(ang);
       return P(x, z);
@@ -560,7 +560,7 @@ describe('faixaDeContornoNaRede', () => {
       },
     });
 
-    expect(faixa.curvas.some((c) => c.nome === 'ortog_anelMorfado')).toBe(true);
+    expect(faixa.curvas.some((c) => c.nome.startsWith('ortog_anelMorfado_'))).toBe(true);
     expect(faixa.avisos.some((a) => a.ref === 'vaoSemFolgaParaAnelMorfado')).toBe(false);
 
     const rede = gaiolaPorRede({
@@ -656,10 +656,67 @@ describe('faixaDeContornoNaRede', () => {
         baseFrente: 'E0', topoFrente: 'E1', topoTras: 'D1', baseTras: 'D0', curvaFrente: 'esq', curvaTopo: 'topo', curvaTras: 'dir', nosDoVao: nosBase, passoTransicaoMm: 80, ...extra,
       },
     });
-    const morfado = (faixa) => faixa.curvas.find((c) => c.nome === 'morf_anelMorfado');
+    const morfado = (faixa) => faixa.curvas.find((c) => c.nome === 'morf_anelMorfado_F');
     expect(morfado(montar()).passo).toBe(40);
     expect(morfado(montar({ passoDoAnelMorfadoMm: 25 })).passo).toBe(25);
     expect(() => montar({ passoDoAnelMorfadoMm: 0 })).toThrow(/passoDoAnelMorfadoMm/);
+  });
+
+  it('reprova curva gerada pela ferramenta com curvatura concentrada (dizendo passo, operação, curva, giro e limite) e só avisa na curva escrita pela receita', () => {
+    /* uma chapa de 400 mm cuja borda de baixo dobra 90 graus numa divisão só (passo da rede de 400 mm) */
+    const base = (marca) => ({
+      passo: 400,
+      fora: [0, 1, 0],
+      nos: { A: [0, 0, 0], B: [400, 0, 0], C: [400, 0, 400], D: [0, 0, 400] },
+      curvas: [
+        { nome: 'baixo', pontos: ['A', [300, 0, 20], [380, 0, 100], 'B'], ...marca },
+        { nome: 'direita', pontos: ['B', 'C'] },
+        { nome: 'cima', pontos: ['C', 'D'] },
+        { nome: 'esquerda', pontos: ['D', 'A'] },
+      ],
+      retalhos: [{ nome: 'placa', borda: ['baixo', 'direita', 'cima', 'esquerda'] }],
+      interior: false,
+      liso: false,
+    });
+    /* a curva escrita pela receita só avisa */
+    const avisado = gaiolaPorRede(base({}));
+    expect(avisado.avisos.some((a) => a.ref === 'curvaturaConcentrada' && a.curva === 'baixo')).toBe(true);
+    /* a mesma curva marcada como gerada pela ferramenta reprova, com operação, curva, passo, giro e limite no texto */
+    expect(() => gaiolaPorRede(base({ gerada: 'faixaDeContornoNaRede' }))).toThrow(/a operação 'faixaDeContornoNaRede' gerou .*'baixo'.*o passo da rede \(400 mm\).*vira [\d,]+ graus dentro de uma só divisão.*limite de 22,5 graus/s);
+    expect(() => gaiolaPorRede(base({ gerada: 'faixaDeContornoNaRede', passo: 300 }))).toThrow(/passo de 300 mm/);
+    expect(() => gaiolaPorRede(base({ gerada: '' }))).toThrow(/gerada só como o nome/);
+  });
+
+  it('o anel morfado do vão é gerado sem curvatura concentrada: a faixa marca todas as curvas como geradas e a gaiola as aceita', () => {
+    const P = (x, z) => [x, alturaSuperficie(x, z), z];
+    const nosBase = { E0: P(0, 0), E1: P(0, ALTURA), D1: P(LARGURA, ALTURA), D0: P(LARGURA, 0) };
+    const faixa = faixaDeContornoNaRede({
+      nome: 'conc',
+      contorno: pontosDoArco(13),
+      fora: [0, 1, 0],
+      projetar: projetarNaChapa,
+      lado: 'dentro',
+      deslocamentoBaseMm: 8,
+      faixas: [{ larguraMm: 18, deslocamentoMm: 12 }, { larguraMm: 22, deslocamentoMm: 0, vinco: 0.65 }],
+      ancoras: [0, 3, 9, 12],
+      vao: { baseFrente: 'E0', topoFrente: 'E1', topoTras: 'D1', baseTras: 'D0', curvaFrente: 'esq', curvaTopo: 'topo', curvaTras: 'dir', nosDoVao: nosBase, passoTransicaoMm: 85 },
+    });
+    expect(faixa.curvas.every((c) => c.gerada === 'faixaDeContornoNaRede')).toBe(true);
+    const rede = gaiolaPorRede({
+      passo: 90,
+      fora: [0, 1, 0],
+      nos: { ...nosBase, ...faixa.nos },
+      curvas: [
+        ...faixa.curvas,
+        { nome: 'esq', pontos: ['E0', P(0, 225), 'E1'] },
+        { nome: 'dir', pontos: ['D0', P(LARGURA, 225), 'D1'] },
+        { nome: 'topo', pontos: ['E1', P(400, ALTURA), 'D1'] },
+      ],
+      retalhos: faixa.retalhos,
+      cantos: faixa.cantos,
+      alinharSuperficie: true,
+    });
+    expect(rede.avisos.some((a) => a.ref === 'curvaturaConcentrada')).toBe(false);
   });
 
   it('emite aviso vaoSemFolgaParaAnelMorfado e omite anelMorfado quando a folga é menor que 35 mm', () => {
@@ -692,6 +749,6 @@ describe('faixaDeContornoNaRede', () => {
     });
 
     expect(faixa.avisos.some((a) => a.ref === 'vaoSemFolgaParaAnelMorfado')).toBe(true);
-    expect(faixa.curvas.some((c) => c.nome === 'semFolga_anelMorfado')).toBe(false);
+    expect(faixa.curvas.some((c) => c.nome.startsWith('semFolga_anelMorfado'))).toBe(false);
   });
 });
