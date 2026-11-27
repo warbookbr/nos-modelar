@@ -81,4 +81,5 @@ Evidência não governa trabalho novo. Cada linha do índice é o documento de e
 - [Sólido por laços — provas das fatias 1 a 3](solido-por-lacos-2026-11-05/README.md) — `solido-por-lacos-2026-11-05`
 - [Suporte de tubo sem identificador numérico](suporte-tubo-2026-10-10/README.md) — `suporte-tubo-2026-10-10`
 - [Madeira em Node ao lado da do Blender (2026-10-19)](textura-2026-10-19/README.md) — `textura-2026-10-19`
+- [Topologia de vão: as tentativas no estudo dos arcos do carro quadrado](topologia-de-vao-2026-11-27/README.md) — `topologia-de-vao-2026-11-27`
 <!-- indice-do-banco:fim -->

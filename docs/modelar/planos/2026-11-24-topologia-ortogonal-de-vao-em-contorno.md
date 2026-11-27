@@ -4,7 +4,7 @@
 
 **Núcleo:** sim
 
-**Território:** `procedural/nucleo/faixa-de-contorno-na-rede.js`, `procedural/nucleo/faixa-de-contorno-na-rede.test.mjs`, `procedural/nucleo/fixtures/faixa-de-contorno-prova.js`, `procedural/pecas/carro-quadrado/`, `procedural/nucleo/gaiola-por-rede.js`, `procedural/nucleo/gaiola-por-rede.test.mjs`, `docs/modelar/guias/modelar-carroceria.md`
+**Território:** `procedural/nucleo/faixa-de-contorno-na-rede.js`, `procedural/nucleo/faixa-de-contorno-na-rede.test.mjs`, `procedural/nucleo/fixtures/faixa-de-contorno-prova.js`, `procedural/pecas/carro-quadrado/`, `procedural/nucleo/gaiola-por-rede.js`, `procedural/nucleo/gaiola-por-rede.test.mjs`, `docs/modelar/guias/modelar-carroceria.md`, `docs/modelar/banco-de-provas/topologia-de-vao-2026-11-27/`
 
 **Responsável:** IA implementa, mede a ortogonalidade/distribuição de faces e inspeciona em arame ortográfico e luz rasante; a pessoa valida nas chapas de estudo e na carroceria.
 
