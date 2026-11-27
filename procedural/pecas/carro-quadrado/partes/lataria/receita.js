@@ -47,6 +47,8 @@ export const TABELA = {
   ],
   /* o teto (quina e eixo) é uma curva monótona a partir desta estação (índice em `estacoes`: a dobra do para-brisa) */
   tetoMonotono: { de: 3 },
+  /* estações (índices de `estacoes`) cuja seção do teto chega horizontal ao plano de simetria */
+  coroaDoTeto: { de: 3, ate: 7 },
   vincos: { lateral: 0.85, cintura: 0.28, quina: 0.14 },
   arcos: {
     dianteiro: { z: 1235, y: 290, raio: 350, lados: 32 },
@@ -64,8 +66,8 @@ export const TABELA = {
   aberturas: {
     /* contorno real da porta (vista x): soleira contínua em y = 255..328, coluna A fixa na frente com curva ampla (r = 135 mm concêntrica ao vidro), calha do teto em y = 1342 e coluna B fixa atrás */
     porta: [[820, 338, 16], [818, 918, 18], [745, 938, 18], [280, 1342, 135], [-388, 1342, 16], [-398, 945, 14], [-390, 338, 16]],
-    /* contorno real do porta-malas (vista z '-'): acima do para-choque, acompanhando Curva 4 interna das lanternas e preservando colunas D fixas */
-    tampaTraseira: [[-628, 524, 14], [628, 524, 14], [656, 842, 18], [570, 1348, 28], [-570, 1348, 28], [-656, 842, 18]],
+    /* contorno real do porta-malas (vista z '-'): a aresta de cima acompanha a coroa do teto (1.348 mm no centro, 1.333 mm em x = 570: a coroa mede 15 mm nesse trecho), para ficar em z quase constante de cima, acima do para-choque, acompanhando Curva 4 interna das lanternas e preservando colunas D fixas */
+    tampaTraseira: [[-628, 524, 14], [628, 524, 14], [656, 842, 18], [570, 1333, 28], [380, 1340, 0], [190, 1345.5, 0], [0, 1348, 0], [-190, 1345.5, 0], [-380, 1340, 0], [-570, 1333, 28], [-656, 842, 18]],
     /* vão frontal para grade + faróis; o recorte do capô (topo + lábio até y = 700) entra via subtrair dedicado */
     frontal: [[-742, 568, 12], [742, 568, 12], [742, 700, 12], [-742, 700, 12]],
     /* Curva 4: borda interna acompanha o trapézio da tampa (634 embaixo subindo para 664 em cima) */

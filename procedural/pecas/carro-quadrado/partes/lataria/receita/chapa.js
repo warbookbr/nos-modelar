@@ -161,7 +161,9 @@ function calcularChapa(T) {
     const p = i === 0 || i === iJ ? { peso: 0.05 } : {};
     curvas.push({ nome: `S${i}_baixo`, pontos: [0, 1, 2, 3, 4, 5].map((j) => nome(i, j)), passo: PASSO_VERTICAL, ...p });
     curvas.push({ nome: `S${i}_pilar`, pontos: [nome(i, 5), nome(i, 6)], ...p });
-    curvas.push({ nome: `S${i}_teto`, pontos: [nome(i, 6), nome(i, 7)], ...p });
+    /* a seção do teto chega horizontal ao plano de simetria nas estações da coroa: reta, ela dobrava o teto numa cumeeira de 3 graus em x = 0 */
+    const coroa = T.coroaDoTeto && i >= T.coroaDoTeto.de && i <= T.coroaDoTeto.ate;
+    curvas.push({ nome: `S${i}_teto`, pontos: [nome(i, 6), nome(i, 7)], ...p, ...(coroa ? { tangenteNoPlano: true } : {}) });
   });
   const curvaS = (i, j) => (j < 5 ? `S${i}_baixo` : j === 5 ? `S${i}_pilar` : `S${i}_teto`);
 

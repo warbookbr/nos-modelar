@@ -533,3 +533,40 @@ describe('curva monótona declarada na rede', () => {
     expect(maxY(com(false))).toBeGreaterThan(0.420 + 0.003);
   });
 });
+
+describe('tangente horizontal no plano de simetria (tangenteNoPlano)', () => {
+  /* uma seção de teto da quina (x 600, y 380) ao eixo (x 0, y 400), numa chapa de metade x >= 0 */
+  const rede = (extra) => gaiolaPorRede({
+    passo: 100,
+    fora: [0, 1, 0],
+    simetria: 'x',
+    nos: { q0: [600, 380, 0], e0: [0, 400, 0], q1: [600, 380, 400], e1: [0, 400, 400] },
+    curvas: [
+      { nome: 'secao0', pontos: ['q0', 'e0'], ...extra },
+      { nome: 'secao1', pontos: ['q1', 'e1'], ...extra },
+      { nome: 'quina', pontos: ['q0', 'q1'] },
+      { nome: 'eixo', pontos: ['e0', 'e1'] },
+    ],
+    retalhos: [{ nome: 'r', borda: ['secao0', 'eixo', 'secao1', 'quina'] }],
+  });
+  const inclinacaoNoEixo = (r) => {
+    const linha = r.linha('secao0');
+    const [a, b] = linha.slice(-2).map((id) => r.pontos[id]);
+    return Math.abs((b[1] - a[1]) / (b[0] - a[0]));
+  };
+  it('sem a declaração a seção chega ao plano inclinada (cumeeira); com ela chega horizontal', () => {
+    /* a inclinação da última corda, de 100 mm: a da curva sem a declaração é a da corda da seção (0,033), e com ela a tangente é nula no plano */
+    const sem = inclinacaoNoEixo(rede({}));
+    const com = inclinacaoNoEixo(rede({ tangenteNoPlano: true }));
+    expect(sem).toBeGreaterThan(0.02);
+    expect(com).toBeLessThan(sem / 2);
+  });
+  it('recusa a declaração sem simetria x e fora da curva aberta de Catmull-Rom', () => {
+    const base = { passo: 100, fora: [0, 1, 0], nos: { a: [0, 0, 0], b: [600, 0, 0], c: [600, 0, 600], d: [0, 0, 600] } };
+    const curvas = (extra) => [{ nome: 'ab', pontos: ['a', 'b'], ...extra }, { nome: 'bc', pontos: ['b', 'c'] }, { nome: 'cd', pontos: ['c', 'd'] }, { nome: 'da', pontos: ['d', 'a'] }];
+    const ret = [{ nome: 'r', borda: ['ab', 'bc', 'cd', 'da'] }];
+    expect(() => gaiolaPorRede({ ...base, curvas: curvas({ tangenteNoPlano: true }), retalhos: ret })).toThrow(/não declara simetria/);
+    expect(() => gaiolaPorRede({ ...base, simetria: 'x', curvas: curvas({ tangenteNoPlano: true, monotona: true }), retalhos: ret })).toThrow(/tangenteNoPlano junto com monotona/);
+    expect(() => gaiolaPorRede({ ...base, simetria: 'x', curvas: curvas({ tangenteNoPlano: 1 }), retalhos: ret })).toThrow(/só como true ou false/);
+  });
+});

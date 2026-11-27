@@ -62,7 +62,7 @@
  *
  * UNIDADES. As curvas e os nós entram em mm, como a `TABELA`; `pontos` sai em metro, como `TOPO`.
  *
- * curvas: [{ nome, pontos, fechada?, poligonal?, vinco?, peso?, exata?, passo?, continuidade?, gerada?, monotona? }]
+ * curvas: [{ nome, pontos, fechada?, poligonal?, vinco?, peso?, exata?, passo?, continuidade?, gerada?, monotona?, tangenteNoPlano? }]
  *   pontos: os pontos-chave da curva, cada um [x, y, z] em mm ou o NOME de um nó (texto). A curva é a Catmull-Rom centrípeta por eles
  *     (a mesma de `gaiola-interpolada.js`: passa por todos os pontos-chave e não faz laço nem bico dentro de um trecho), medida pelo
  *     comprimento de arco: toda fração de curva neste arquivo é fração do comprimento, de 0 a 1. `fechada: true` fecha a volta (na
@@ -76,6 +76,7 @@
  *   passo: o espaçamento alvo (mm) desta curva, no lugar do `passo` da rede.
  *   continuidade: 'G1' ou 'G2', a emenda declarada, descrita em A EMENDA DECLARADA. Não vale com vinco.
  *   monotona: true troca a Catmull-Rom da curva aberta pela PCHIP (`curvaMonotona`): cada coordenada fica entre as dos dois pontos-chave vizinhos, sem a lombada que a Catmull-Rom faz onde a curva passa de um trecho muito inclinado a um plano (o teto depois do para-brisa). Não vale com fechada, poligonal nem continuidade.
+ *   tangenteNoPlano: true (com `simetria: 'x'`) faz a ponta da curva que está em x = 0 chegar ao plano horizontal, pelo espelho do ponto-chave vizinho. Sem ela a Catmull-Rom segue a corda do último trecho e o teto de duas metades sai com cumeeira no plano. Não vale com fechada, poligonal, monotona nem continuidade.
  *   gerada: o nome (texto) da operação da ferramenta que gerou a curva. Curva gerada que vira mais que o limite numa só divisão (`curvaturaConcentrada`) REPROVA a chamada, porque a ferramenta tem o passo e os nós para evitá-lo; a curva escrita pela receita só avisa.
  * nos: { nome: [x, y, z] | { curva, fracao } }
  *   Um nó é um ponto nomeado onde curvas se encontram. O nó dado por coordenada é o ponto-chave de toda curva que o cita pelo nome; o nó
@@ -523,7 +524,7 @@ function lerCurvasDeclaradas(curvas) {
   if (!Array.isArray(curvas) || !curvas.length) falha('curvas precisa ser lista não vazia de { nome, pontos }');
   const porNome = new Map();
   for (const [k, c] of curvas.entries()) {
-    exigirCampos(c, ['nome', 'pontos', 'fechada', 'poligonal', 'vinco', 'peso', 'exata', 'passo', 'continuidade', 'gerada', 'monotona'], `a curva ${k}`);
+    exigirCampos(c, ['nome', 'pontos', 'fechada', 'poligonal', 'vinco', 'peso', 'exata', 'passo', 'continuidade', 'gerada', 'monotona', 'tangenteNoPlano'], `a curva ${k}`);
     if (c.gerada != null && !(typeof c.gerada === 'string' && c.gerada)) falha(`a curva ${citar(c.nome)} aceita gerada só como o nome (texto) da operação que a gerou`);
     if (typeof c.nome !== 'string' || !c.nome) falha(`a curva ${k} precisa de nome (texto não vazio)`);
     if (porNome.has(c.nome)) falha(`o nome de curva ${citar(c.nome)} aparece mais de uma vez`);
@@ -546,6 +547,10 @@ function lerCurvasDeclaradas(curvas) {
     if (c.monotona != null) {
       if (typeof c.monotona !== 'boolean') falha(`a curva ${citar(c.nome)} aceita monotona só como true ou false`);
       if (c.monotona && (fechada || c.poligonal || c.continuidade != null)) falha(`a curva ${citar(c.nome)} declara monotona junto com ${fechada ? 'fechada' : c.poligonal ? 'poligonal' : 'continuidade'}; a monótona é a curva aberta de Catmull-Rom trocada por PCHIP, e não se combina com essas`);
+    }
+    if (c.tangenteNoPlano != null) {
+      if (typeof c.tangenteNoPlano !== 'boolean') falha(`a curva ${citar(c.nome)} aceita tangenteNoPlano só como true ou false`);
+      if (c.tangenteNoPlano && (fechada || c.poligonal || c.monotona || c.continuidade != null)) falha(`a curva ${citar(c.nome)} declara tangenteNoPlano junto com ${fechada ? 'fechada' : c.poligonal ? 'poligonal' : c.monotona ? 'monotona' : 'continuidade'}; a tangente no plano vale na curva aberta de Catmull-Rom`);
     }
     porNome.set(c.nome, { ...c, fechada, poligonal: c.poligonal === true });
   }
@@ -1112,7 +1117,17 @@ export function gaiolaPorRede(definicaoDada) {
     /* a ponta emendada: o trecho da ponta usa o ponto-chave vizinho do nó na curva do outro lado, e as duas saem do nó com a mesma tangente */
     const ponta = juncoes.pontas.get(nome);
     const vizinhoDe = (j) => { if (!j) return null; const k = chavesDe(j.curva); return j.inicio ? k[1] : k[k.length - 2]; };
-    const c = criarCurva(nome, chaves, d.fechada, d.poligonal, vizinhoDe(ponta?.inicio), vizinhoDe(ponta?.fim), d.monotona === true);
+    /* tangenteNoPlano: a ponta em x = 0 usa o espelho do ponto-chave vizinho como o que vem depois do nó, e a curva chega ao plano de simetria horizontal,
+       como a curva única pelas duas metades faria (sem ela a Catmull-Rom segue a corda do último trecho e deixa uma cumeeira no plano) */
+    const espelho = (q) => [-q[0], q[1], q[2]];
+    const noPlano = (q) => Math.abs(q[0]) < 1e-9;
+    let antes = vizinhoDe(ponta?.inicio); let depois = vizinhoDe(ponta?.fim);
+    if (d.tangenteNoPlano === true) {
+      if (simetria !== 'x') falha(`a curva ${citar(nome)} declara tangenteNoPlano, e a rede não declara simetria: 'x'`);
+      if (!antes && chaves.length >= 2 && noPlano(chaves[0])) antes = espelho(chaves[1]);
+      if (!depois && chaves.length >= 2 && noPlano(chaves[chaves.length - 1])) depois = espelho(chaves[chaves.length - 2]);
+    }
+    const c = criarCurva(nome, chaves, d.fechada, d.poligonal, antes, depois, d.monotona === true);
     c.decl = d;
     andando.delete(`c:${nome}`);
     curvas.set(nome, c);
