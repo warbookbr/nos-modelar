@@ -111,7 +111,19 @@ function criarAvaliadorLateral(T) {
   return { xPele, normalPele, nivelEmZPorIndice };
 }
 
+/* A gaiola da chapa é função pura da tabela, e a receita a pede de vários lados (os passos, o TOPO, as partes): com o alinhamento refinado cada
+   cálculo leva uns 9 s, e a memória por tabela evita repeti-lo. Quem recebe o resultado só o lê. */
+const MEMORIA_DA_CHAPA = new Map();
 export function derivarChapa(T) {
+  const chave = JSON.stringify(T);
+  if (!MEMORIA_DA_CHAPA.has(chave)) {
+    if (MEMORIA_DA_CHAPA.size >= 4) MEMORIA_DA_CHAPA.delete(MEMORIA_DA_CHAPA.keys().next().value);
+    MEMORIA_DA_CHAPA.set(chave, calcularChapa(T));
+  }
+  return MEMORIA_DA_CHAPA.get(chave);
+}
+
+function calcularChapa(T) {
   const zs = T.estacoes;
   const iJ = zs.length - 1;
   const nos = {};
@@ -330,6 +342,7 @@ export function derivarChapa(T) {
         nosDoVao: nos,
         passoTransicaoMm: 65,
         divisoesRadiais: 3,
+        divisoesMinimasDaFaixaInterna: T.chapa.divisoesDaFaixaInterna ?? 1,
       },
     });
 
@@ -388,9 +401,12 @@ export function derivarChapa(T) {
     curvas,
     retalhos,
     cantos: cantosArcos,
+    /* os dois nós de cintura da frente e da traseira (o capô e a tampa) ficam suaves: o canto de borda que o ângulo acharia deixa o losango */
+    cantosSuaves: ['f_cintura', 't_cintura'],
     interior: false,
     liso: T.chapa.liso,
-    alinharSuperficie: true,
+    /* refinos: 1 alinha a superfície à pele também entre os vértices da gaiola; a gaiola sai refinada e a receita subdivide um nível a menos */
+    alinharSuperficie: { refinos: T.chapa.refinos ?? 0 },
   });
   return { rede, zs };
 }

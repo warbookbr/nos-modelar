@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { nucleo } from './nucleo.js';
 import { gaiolaPorRede } from './gaiola-por-rede.js';
-import { subdividirCatmullClark, refinarGaiola, limitesDaGaiola, nitidezDoVinco } from './subdivisao.js';
+import { subdividirCatmullClark, refinarGaiola, espelharGaiolaEmX, limitesDaGaiola, nitidezDoVinco } from './subdivisao.js';
 import { faixaDeContornoNaRede, ErroFaixaDeContorno, FICHA } from './faixa-de-contorno-na-rede.js';
 import {
   montarChapaDeProva,
@@ -1018,10 +1018,85 @@ describe('alinharSuperficie: o desvio entre os vértices e o alinhamento no refi
     }
   });
 
-  it('recusa refinos inválido, com simetria ou com vinco por nome de PARAMS', () => {
+  it('recusa refinos inválido e com alisarSuperficie', () => {
     expect(() => redeDoVao({ refinos: 3 })).toThrow(/refinos é 3; precisa ser inteiro de 0 a 2/);
     expect(() => redeDoVao({ refinos: 1.5 })).toThrow(/refinos/);
     expect(() => redeDoVao({ toleranciaEntreVerticesMm: 0 })).toThrow(/toleranciaEntreVerticesMm/);
-    expect(() => redeDoVao({ refinos: 1 }, { simetria: 'x' })).toThrow(/refinos não vale com simetria/);
+  });
+
+  /* A metade x >= 0 de uma chapa de superfície par em x, com o plano de simetria como borda do retalho: o refino corre na gaiola espelhada
+     (a do passo), e a saída volta à metade, com o plano em x = 0 exato e sem os pontos da imagem. */
+  describe('com simetria em x', () => {
+    const sup = ([x, , z]) => [x, 6 + 40 * Math.cos(x / 100) * Math.sin(z / 120 + 0.4), z];
+    const P2 = (x, z) => sup([x, 0, z]);
+    const nos = { A: P2(0, 0), B: P2(400, 0), C: P2(400, 400), D: P2(0, 400), M0: P2(200, 0), M1: P2(200, 400) };
+    const reta = (nome, a, b, n) => ({ nome, pontos: [a, ...Array.from({ length: n - 1 }, (_, k) => { const t = (k + 1) / n; return P2(nos[a][0] + (nos[b][0] - nos[a][0]) * t, nos[a][2] + (nos[b][2] - nos[a][2]) * t); }), b] });
+    const meia = (alinharSuperficie) => gaiolaPorRede({
+      passo: 50, fora: [0, 1, 0], simetria: 'x', nos,
+      curvas: [reta('ab', 'A', 'M0', 2), reta('bb', 'M0', 'B', 2), reta('dir', 'B', 'C', 4), reta('cc', 'C', 'M1', 2), reta('dd', 'M1', 'D', 2), reta('plano', 'D', 'A', 4), { ...reta('meio', 'M0', 'M1', 4), vinco: 0.5 }],
+      retalhos: [
+        { nome: 'r1', borda: ['ab', 'meio', 'dd', 'plano'], superficie: sup },
+        { nome: 'r2', borda: ['bb', 'dir', 'cc', 'meio'], superficie: sup },
+      ],
+      alinharSuperficie,
+    });
+    const erro = (rede, niveis) => {
+      const nomes = rede.passo.vertices; const ind = new Map(nomes.map((n, i) => [n, i]));
+      const vincos = rede.passo.vincos.flatMap((v) => v.pontos.slice(1).map((p, k) => [ind.get(v.pontos[k]), ind.get(p), nitidezDoVinco(v.nitidez)]));
+      const cheia = espelharGaiolaEmX({ vertices: nomes.map((n) => rede.pontos[n].map((c) => c * 1000)), faces: rede.passo.faces.map((f) => f.map((n) => ind.get(n))), vincos, cantos: [] });
+      const s = subdividirCatmullClark({ ...cheia, niveis });
+      let soma = 0; let n = 0;
+      for (const v of s.vertices) {
+        if (v[0] < 55 || v[0] > 145 || v[2] < 140 || v[2] > 260) continue; /* as células alinhadas entre o plano e o vinco, longe das bordas livres */
+        soma += (v[1] - sup(v)[1]) ** 2; n += 1;
+      }
+      return Math.sqrt(soma / n);
+    };
+
+    it('refinos: 1 devolve a metade refinada, com o plano em x = 0 exato e sem pontos da imagem', () => {
+      const base = meia(true);
+      const fina = meia({ refinos: 1 });
+      expect(fina.passo.simetria).toBe('x');
+      expect(fina.superficies.refinos).toBe(1);
+      expect(fina.passo.faces.length).toBe(base.passo.faces.length * 4);
+      expect(fina.passo.faces.every((f) => f.length === 4)).toBe(true);
+      expect(fina.passo.vertices.every((n) => !n.includes('espelho') && Array.isArray(fina.pontos[n]) && fina.pontos[n][0] >= 0)).toBe(true);
+      expect(new Set(fina.passo.vertices).size).toBe(fina.passo.vertices.length);
+      /* todo vértice usado por uma face está na lista, e todo da lista é usado */
+      const usados = new Set(fina.passo.faces.flat());
+      expect(usados.size).toBe(fina.passo.vertices.length);
+      /* o plano: os pontos da rede em x = 0 seguem em x = 0 exato, e os pontos novos do plano também */
+      const noPlano = fina.passo.vertices.filter((n) => Math.abs(fina.pontos[n][0]) < 1e-9);
+      expect(noPlano.length).toBeGreaterThan(base.passo.vertices.filter((n) => Math.abs(base.pontos[n][0]) < 1e-9).length);
+      expect(noPlano.every((n) => fina.pontos[n][0] === 0)).toBe(true);
+      expect(fina.superficies.desvioEntreVerticesMm).toBeLessThan(0.15);
+      expect(fina.avisos.some((a) => a.ref === 'desvioEntreVertices')).toBe(false);
+    });
+
+    it('o refino do plano é o da gaiola espelhada (regra interna), e não o da borda livre da metade', () => {
+      const base = meia(true);
+      const fina = meia({ refinos: 1 });
+      const nomes = base.passo.vertices; const ind = new Map(nomes.map((n, i) => [n, i]));
+      const vincos = base.passo.vincos.flatMap((v) => v.pontos.slice(1).map((p, k) => [ind.get(v.pontos[k]), ind.get(p), nitidezDoVinco(v.nitidez)]));
+      const cheia = espelharGaiolaEmX({ vertices: nomes.map((n) => base.pontos[n].map((c) => c * 1000)), faces: base.passo.faces.map((f) => f.map((n) => ind.get(n))), vincos, cantos: (base.passo.cantos ?? []).map((n) => ind.get(n)) });
+      const refinada = refinarGaiola(cheia);
+      const noPlano = nomes.filter((n) => Math.abs(base.pontos[n][0]) < 1e-9);
+      expect(noPlano.length).toBeGreaterThan(3);
+      for (const n of noPlano) {
+        const q = fina.pontos[n].map((c) => c * 1000); const r = refinada.vertices[ind.get(n)];
+        expect(Math.hypot(q[0] - r[0], q[1] - r[1], q[2] - r[2])).toBeLessThan(1e-9);
+      }
+      /* a regra de borda daria outro ponto: a metade refinada sozinha, como borda livre */
+      const livre = refinarGaiola({ vertices: nomes.map((n) => base.pontos[n].map((c) => c * 1000)), faces: base.passo.faces.map((f) => f.map((n) => ind.get(n))), vincos, cantos: (base.passo.cantos ?? []).map((n) => ind.get(n)) });
+      const diferenca = Math.max(...noPlano.map((n) => Math.hypot(...livre.vertices[ind.get(n)].map((c, k) => c - refinada.vertices[ind.get(n)][k]))));
+      expect(diferenca).toBeGreaterThan(0.05);
+    });
+
+    it('o erro da superfície subdividida cai com o refino (um nível a menos de subdivisão)', () => {
+      const antes = erro(meia(true), 3);
+      const depois = erro(meia({ refinos: 1 }), 2);
+      expect(antes).toBeGreaterThan(0.1);
+      expect(depois).toBeLessThan(antes / 3);
+    });
   });
 });

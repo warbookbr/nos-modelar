@@ -29,6 +29,8 @@
  *   liso: true (padrão), false ou { iteracoes, energia, ancora } alisa o miolo para a tangente não quebrar entre retalhos.
  *   anguloDeCanto: desvio em graus a partir do qual o encontro de duas arestas de borda é canto vivo (35 por padrão).
  *   cantos: nomes de nós que ficam canto vivo além dos achados.
+ *   cantosSuaves: nomes de nós que o `anguloDeCanto` acharia canto vivo e que a receita quer suaves; saem de `cantos` e do passo, e por isso o refino de
+ *     `alinharSuperficie.refinos` e a subdivisão tratam o nó do mesmo jeito (tirar o canto do passo depois, na receita, deixaria o refino com o canto).
  *   simetria: 'x' declara a metade x >= 0, que o passo espelha.
  *   prefixo: texto posto na frente do nome de todo ponto.
  *   alisarCurvas: true | { energia?, rigidez?, tolerancia?, toleranciaPorCurva?, silhueta?, iteracoes?, curvas?, pontosDuros? } tira o ruído
@@ -281,7 +283,7 @@ import { curvaCentripeta } from './gaiola-interpolada.js';
 import { extraordinarios as extraordinariosDa } from './gaiola-aneis.js';
 import { alisarMioloNaNormal, LONGE_DA_FILEIRA, INCLINACAO_DA_FILEIRA } from './gaiola-por-rede-liso.js';
 import { alisarPontosDaCurva, conferirTolerancia, lerOpcoesDoAlisamento } from './alisar-curvas.js';
-import { REGULARIZACAO_DE_CURVATURA, ONDA_MINIMA_EM_PASSOS, ONDA_MAXIMA_EM_PASSOS, passoDaGaiola, limitesDaGaiola, refinarGaiola, nitidezDoVinco, NITIDEZ_VIVA, NITIDEZ_INFINITA } from './subdivisao.js';
+import { REGULARIZACAO_DE_CURVATURA, ONDA_MINIMA_EM_PASSOS, ONDA_MAXIMA_EM_PASSOS, passoDaGaiola, limitesDaGaiola, refinarGaiola, espelharGaiolaEmX, nitidezDoVinco, NITIDEZ_VIVA, NITIDEZ_INFINITA } from './subdivisao.js';
 
 const MM = 1000;
 const AMOSTRAS_POR_TRECHO = 96;
@@ -989,7 +991,7 @@ export function gaiolaPorRede(definicaoDada) {
       retalhos: definicaoDada.retalhos.flatMap((r) => (r && alt.acrescentar?.retalhos?.[r.nome] ? alt.acrescentar.retalhos[r.nome] : [r])),
     }
     : definicaoDada;
-  exigirCampos(definicao, ['curvas', 'nos', 'retalhos', 'passo', 'anguloMax', 'fora', 'leitura', 'interior', 'liso', 'anguloDeCanto', 'cantos', 'simetria', 'prefixo', 'alisarCurvas', 'limitesDaEmenda', 'marcarCurvas', 'alisarSuperficie', 'alinharSuperficie'], 'a definição da rede');
+  exigirCampos(definicao, ['curvas', 'nos', 'retalhos', 'passo', 'anguloMax', 'fora', 'leitura', 'interior', 'liso', 'anguloDeCanto', 'cantos', 'cantosSuaves', 'simetria', 'prefixo', 'alisarCurvas', 'limitesDaEmenda', 'marcarCurvas', 'alisarSuperficie', 'alinharSuperficie'], 'a definição da rede');
   const marcarCurvas = definicao.marcarCurvas ?? false;
   if (marcarCurvas !== true && marcarCurvas !== false) falha(`marcarCurvas é ${JSON.stringify(marcarCurvas)}; precisa ser true (as curvas vão ao passo e o neutro marca as arestas que descendem delas) ou false`);
   const { simetria = null, prefixo = '' } = definicao;
@@ -1030,7 +1032,6 @@ export function gaiolaPorRede(definicaoDada) {
     const toleranciaEntreVerticesMm = x.toleranciaEntreVerticesMm ?? TOLERANCIA_ENTRE_VERTICES;
     if (!Number.isInteger(refinos) || refinos < 0 || refinos > 2) falha(`alinharSuperficie.refinos é ${JSON.stringify(refinos)}; precisa ser inteiro de 0 a 2`);
     if (typeof toleranciaEntreVerticesMm !== 'number' || !Number.isFinite(toleranciaEntreVerticesMm) || !(toleranciaEntreVerticesMm > 0)) falha(`alinharSuperficie.toleranciaEntreVerticesMm é ${JSON.stringify(toleranciaEntreVerticesMm)}; precisa ser número > 0`);
-    if (refinos > 0 && definicao.simetria != null) falha('alinharSuperficie.refinos não vale com simetria: o refino da metade trataria o plano de simetria como borda livre');
     if (refinos > 0 && definicao.alisarSuperficie != null && definicao.alisarSuperficie !== false) falha('alinharSuperficie.refinos não vale com alisarSuperficie: o passo refinado sai sem medidas, e a energia de curvatura age no ajuste delas');
     alinharSuperficie = { iteracoes, fator, toleranciaMm, limiteDeslocamentoMm, refinos, toleranciaEntreVerticesMm };
   }
@@ -1789,6 +1790,16 @@ export function gaiolaPorRede(definicaoDada) {
     }
   }
 
+  for (const n of definicao.cantosSuaves ?? []) {
+    if (!nos.has(n) || !posicao.has(nomeDoNo(n))) falha(`cantosSuaves cita o nó ${citar(n)}, que não é nó da rede`);
+    const v = nomeDoNo(n);
+    if (!cantos.has(v)) falha(`cantosSuaves cita o nó ${citar(n)}, que não é canto da rede (nem declarado em cantos nem achado pelo anguloDeCanto): tire-o de cantosSuaves`);
+    if ((definicao.cantos ?? []).includes(n)) falha(`o nó ${citar(n)} está em cantos e em cantosSuaves ao mesmo tempo`);
+    cantos.delete(v);
+    const k = cantosAchados.findIndex((c) => c.ponto === v);
+    if (k >= 0) cantosAchados.splice(k, 1);
+  }
+
   /* ---- as emendas declaradas (`continuidade`): a curva, os dois lados, as fileiras que a atravessam e a faixa ---- */
   const emendasDeclaradas = [];
   for (const [nome, c] of curvas) {
@@ -2093,8 +2104,30 @@ export function gaiolaPorRede(definicaoDada) {
       fnDaFace: fnDaFaceDaBase, donoDaFace: [...retalhoDaFace], elegivel: elegivelDaBase,
       presa: ordemDosVertices.map((id, i) => { if (elegivelDaBase[i]) return true; const fs = facesPorVertice.get(id); return foraDaFileira.has(id) && Boolean(fs && fs.length) && fs.every((fi) => fnDaFaceDaBase[fi] != null); }),
     };
+    /* Com `simetria`, a gaiola é a metade x >= 0, e o refino dela trataria o plano x = 0 como borda livre (regra de borda nos pontos de aresta e de
+       vértice do plano, que a subdivisão da gaiola espelhada não usa). O refino e o alinhamento correm então na gaiola espelhada (a mesma
+       `espelharGaiolaEmX` do passo), a superfície das células espelhadas é a `superficie` refletida, e a saída volta à metade. `situacao`:
+       0 é da metade, 1 está no plano, 2 é da imagem espelhada (descartada na saída). */
+    let situacaoDoVertice = null; let facesDaMetade = null;
+    if (alinharSuperficie?.refinos && simetria === 'x') {
+      const nMeia = modelo.vertices.length; const nFacesMeia = modelo.faces.length;
+      const e = espelharGaiolaEmX({ vertices: modelo.vertices, faces: modelo.faces, vincos: modelo.vincos, cantos: modelo.cantos });
+      const imagemDe = e.imagem;
+      const refletida = new Map();
+      const refletir = (fn) => { if (!refletida.has(fn)) refletida.set(fn, (q) => { const r = fn([-q[0], q[1], q[2]]); return finito3(r) ? [-r[0], r[1], r[2]] : r; }); return refletida.get(fn); };
+      const copiaDe = (lista, padrao) => { const out = new Array(e.vertices.length).fill(padrao); lista.forEach((x, i) => { out[i] = x; if (imagemDe[i] !== i) out[imagemDe[i]] = x; }); return out; };
+      situacaoDoVertice = e.vertices.map((_, i) => (i >= nMeia ? 2 : (imagemDe[i] === i ? 1 : 0)));
+      facesDaMetade = nFacesMeia;
+      modelo = {
+        vertices: e.vertices, faces: e.faces, vincos: e.vincos, cantos: e.cantos,
+        fnDaFace: [...modelo.fnDaFace, ...modelo.fnDaFace.map((fn) => (fn ? refletir(fn) : fn))],
+        donoDaFace: [...modelo.donoDaFace, ...modelo.donoDaFace],
+        elegivel: copiaDe(modelo.elegivel, false), presa: copiaDe(modelo.presa, false),
+      };
+    }
     if (alinharSuperficie?.refinos && elegiveis.length) {
       const nomes = [...ordemDosVertices];
+      if (situacaoDoVertice) for (let i = ordemDosVertices.length; i < modelo.vertices.length; i++) nomes.push(`\u0000espelho.${i}`);
       const usadosNosNomes = new Set(nomes);
       const pais = new Map();
       let vincosNomeados = vincos.map((v) => ({ nome: v.nome, pontos: [...v.pontos], nitidez: v.nitidez }));
@@ -2103,8 +2136,12 @@ export function gaiolaPorRede(definicaoDada) {
         const r = refinarComAlvos(modelo);
         const nomeDaAresta = new Map();
         const novo = (nome, de) => { if (usadosNosNomes.has(nome)) falha(`alinharSuperficie.refinos: o nome ${citar(nome)} do ponto do refino já é de outro ponto da gaiola; troque o prefixo`); usadosNosNomes.add(nome); nomes.push(nome); pais.set(nome, { nivel, de }); };
-        r.arestas.forEach((e, k) => { const nome = pref(`ref${nivel}.a${k}`); nomeDaAresta.set(chaveDeAresta(nomes[e.a], nomes[e.b]), nome); novo(nome, [nomes[e.a], nomes[e.b]]); });
-        modelo.faces.forEach((f, fi) => novo(pref(`ref${nivel}.f${fi}`), f.map((i) => nomes[i])));
+        r.arestas.forEach((e, k) => {
+          const nome = pref(`ref${nivel}.a${k}`); nomeDaAresta.set(chaveDeAresta(nomes[e.a], nomes[e.b]), nome); novo(nome, [nomes[e.a], nomes[e.b]]);
+          if (situacaoDoVertice) situacaoDoVertice.push(situacaoDoVertice[e.a] === 2 || situacaoDoVertice[e.b] === 2 ? 2 : (situacaoDoVertice[e.a] === 1 && situacaoDoVertice[e.b] === 1 ? 1 : 0));
+        });
+        modelo.faces.forEach((f, fi) => { novo(pref(`ref${nivel}.f${fi}`), f.map((i) => nomes[i])); if (situacaoDoVertice) situacaoDoVertice.push(fi < facesDaMetade ? 0 : 2); });
+        if (situacaoDoVertice) facesDaMetade = modelo.faces.slice(0, facesDaMetade).reduce((t, f) => t + f.length, 0);
         const intercalar = (pontosDaLinha) => {
           const saida2 = [pontosDaLinha[0]];
           for (let k = 1; k < pontosDaLinha.length; k++) { const m = nomeDaAresta.get(chaveDeAresta(pontosDaLinha[k - 1], pontosDaLinha[k])); if (m) saida2.push(m); saida2.push(pontosDaLinha[k]); }
@@ -2144,8 +2181,13 @@ export function gaiolaPorRede(definicaoDada) {
         if (niveis === NITIDEZ_INFINITA) return c;
         return Math.sqrt(Math.max(0, niveis - alinharSuperficie.refinos) / NITIDEZ_VIVA);
       };
+      /* na simetria, a saída é a metade: sem os pontos da imagem, e o plano em x = 0 exato */
+      const naMetade = (i) => !situacaoDoVertice || situacaoDoVertice[i] !== 2;
+      const indicesDaMetade = nomes.map((_, i) => i).filter(naMetade);
+      if (situacaoDoVertice) for (const i of indicesDaMetade) if (situacaoDoVertice[i] === 1) modelo.vertices[i][0] = 0;
       refinada = {
-        nomes, pais, posicoes: modelo.vertices, faces: modelo.faces.map((f) => f.map((i) => nomes[i])),
+        nomes: indicesDaMetade.map((i) => nomes[i]), pais, posicoes: indicesDaMetade.map((i) => modelo.vertices[i]),
+        faces: modelo.faces.slice(0, facesDaMetade ?? modelo.faces.length).map((f) => f.map((i) => nomes[i])),
         vincos: vincosNomeados.map((v) => ({ nome: v.nome, pontos: v.pontos, nitidez: nitidezQueSobra(v.nitidez) })), curvas: curvasNomeadas,
       };
     }

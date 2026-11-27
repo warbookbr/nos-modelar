@@ -291,6 +291,15 @@ describe('a curva, o vinco, a linha e o peso', () => {
     expect(gaiolaPorRede(duasFaixas({ anguloDeCanto: false })).passo.cantos).toBeUndefined();
   });
 
+  it('cantosSuaves tira do passo o canto que o ângulo acharia, e recusa o nó que não é canto nem nó', () => {
+    const g = gaiolaPorRede(duasFaixas({ cantosSuaves: ['D'] }));
+    expect(g.passo.cantos).not.toContain('D');
+    expect(g.passo.cantos).toEqual(expect.arrayContaining(['A', 'E', 'F']));
+    expect(grito(() => gaiolaPorRede(duasFaixas({ cantosSuaves: ['B'] })))).toMatch(/cantosSuaves cita o nó 'B', que não é canto da rede/);
+    expect(grito(() => gaiolaPorRede(duasFaixas({ cantosSuaves: ['Z'] })))).toMatch(/cantosSuaves cita o nó 'Z', que não é nó da rede/);
+    expect(grito(() => gaiolaPorRede(duasFaixas({ cantos: ['D'], cantosSuaves: ['D'] })))).toMatch(/está em cantos e em cantosSuaves/);
+  });
+
   it('a simetria em x passa ao passo, e ponto com x negativo grita', () => {
     expect(gaiolaPorRede(duasFaixas({ simetria: 'x' })).passo.simetria).toBe('x');
     const negativo = duasFaixas({ simetria: 'x', nos: { ...duasFaixas().nos, A: [-5, 0, 0] } });

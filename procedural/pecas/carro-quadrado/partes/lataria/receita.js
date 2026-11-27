@@ -10,7 +10,7 @@ import { passosAcabamentos } from './receita/acabamentos.js';
 import { passosRetrovisores } from './receita/retrovisor.js';
 
 export const TABELA = {
-  chapa: { espessura: 8, passo: 200, niveis: 2, anguloMax: 20, liso: false },
+  chapa: { espessura: 8, passo: 200, niveis: 1, refinos: 1, anguloMax: 20, liso: false },
   estacoes: [1910, 1720, 832, 310, -300, -620, -1620, -1730, -1935],
   /* cada seção tem 7 níveis: soleira, baixo, meio (Curva 3), vinco (lateral), cintura (topo do chanfro), quina (coluna A / borda do teto), eixo */
   secoes: {
@@ -162,8 +162,7 @@ export const ALIASES = [...ALIASES_FRENTE_TRASEIRA];
 
 export function gerarPassos(T) {
   const { rede, varridos, capo } = derivar(T);
-  const { medidas: _, cantos: cantosRede, ...passoRede } = rede.passo;
-  const cantosChapa = (cantosRede ?? []).filter((c) => c !== 'f_cintura' && c !== 't_cintura');
+  const { medidas: _, cantos: cantosChapa, ...passoRede } = rede.passo;
 
   let nid = 16;
   const proxId = () => { const atual = nid; nid += 1; return atual; };
