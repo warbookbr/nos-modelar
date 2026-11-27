@@ -148,8 +148,31 @@ export function passosParachoques(T, varridos, proxId, passosChapa, pontosChapa,
     return { op: 'subdivisao', id };
   };
 
-  const oPcD = sub(varridos.pcD, 1);
-  const oPcDFriso = sub(varridos.pcDFriso, 1);
+  let oPcD = sub(varridos.pcD, 1);
+  let oPcDFriso = sub(varridos.pcDFriso, 1);
+  /* o para-choque corre pela lateral até dentro do arco e é cortado pelo cilindro do arco com a folga declarada (`corteDoArco`): a ponta segue a
+     borda do arco, e não termina numa tampa reta a 56 a 140 mm dela */
+  const corte = T.parachoqueDianteiro.corteDoArco;
+  if (corte) {
+    const { z: zC, y: yC, raio } = T.arcos.dianteiro;
+    const R = raio + corte.folgaMm;
+    const N = 48;
+    const xA = 900;
+    const vF = [];
+    for (const x of [-xA, xA]) for (let k = 0; k < N; k += 1) { const a = (2 * Math.PI * k) / N; vF.push([m(x), m(yC + R * Math.sin(a)), m(zC + R * Math.cos(a))]); }
+    const lados = [];
+    for (let k = 0; k < N; k += 1) lados.push([N + k, N + ((k + 1) % N), (k + 1) % N, k]);
+    const tampaA = Array.from({ length: N }, (_, k) => k);
+    const tampaB = Array.from({ length: N }, (_, k) => 2 * N - 1 - k);
+    /* o corte consome as faces da ferramenta: cada corpo leva a sua cópia do cilindro */
+    for (const quem of ['corpo', 'friso']) {
+      const idFerr = proxId();
+      passos.push(['subdivisao', { origemId: idFerr, niveis: 0, vertices: vF, faces: [...lados, tampaA, tampaB] }]);
+      const id = proxId();
+      passos.push(['subtrair', { origemId: id, solidos: [{ origem: quem === 'corpo' ? oPcD : oPcDFriso }, { origem: { op: 'subdivisao', id: idFerr } }] }]);
+      if (quem === 'corpo') oPcD = { op: 'subtrair', id }; else oPcDFriso = { op: 'subtrair', id };
+    }
+  }
   passos.push(['parte', { nome: 'parachoqueDianteiro', sel: { origem: oPcD }, material: 'plasticoPreto' }]);
   passos.push(['parte', { nome: 'parachoqueDianteiro', sel: { origem: oPcDFriso }, material: 'frisoClaro' }]);
 

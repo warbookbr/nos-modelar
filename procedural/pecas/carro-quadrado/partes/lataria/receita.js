@@ -76,7 +76,9 @@ export const TABELA = {
     tampaTanque: [[-1346, 655, 16], [-1496, 655, 16], [-1496, 795, 16], [-1346, 795, 16]],
   },
   parachoqueDianteiro: {
-    y0: 282, y1: 524, xTrilho: 785, zFrente: 2022, zLateral: 1635, raioCanto: 98,
+    y0: 282, y1: 524, xTrilho: 785, zFrente: 2022, zLateral: 1480, raioCanto: 98,
+    /* o corpo corre até z 1480 e o cilindro do arco (raio + folga) o corta; a ponta antes era uma tampa reta em z 1635 */
+    corteDoArco: { folgaMm: 4 },
     avanco: 46, saia: 4, recuo: 25, frisoY: 484, frisoAlt: 7, frisoSaida: 3.5,
   },
   parachoqueTraseiro: {
