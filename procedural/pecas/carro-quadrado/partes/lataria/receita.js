@@ -100,6 +100,8 @@ export const TABELA = {
   traseiraPecas: {
     lanterna: { x0: 655, x1: 776, yRe: [540, 610], yFreio: [610, 735], ySeta: [735, 810], zCarc0: -2008, zCarc1: -1918, zFrente: -2020, zTras: -1924 },
     placa: { larg: 340, alt: 135, yCentro: 695, z0: -2026, z1: -2008 },
+    /* tira atrás da fenda de 4 mm (chapa até y 524, tampa a partir de y 528): cobre a fenda em x ±631 (de 8 mm abaixo da borda da chapa a 10 mm acima da tampa) e entra 1 mm na parede da chapa; fecha a vista pela fenda até 31 graus de cima */
+    vedacaoTampa: { meiaLarg: 631, y0: 516, y1: 534, z0: -1985, z1: -1930 },
     puxador: { larg: 460, alt: 30, yCentro: 795, z0: -2030, z1: -1998 },
     fechadura: { yCentro: 580, raio: 18, z0: -2016, z1: -1990 },
     escapamento: { x: 540, y: 236, raio: 26, z0: -2062, z1: -1880 },

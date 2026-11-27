@@ -691,6 +691,12 @@ export function passosFrenteTraseira(T, proxId) {
   passos.push(caixa('chamferBox', idPlacaT, -pT.larg / 2, pT.larg / 2, pT.yCentro - pT.alt / 2, pT.yCentro + pT.alt / 2, pT.z0, pT.z1, 3));
   marcar('placaTraseira', 'placa', { origem: { op: 'chamferBox', id: idPlacaT } });
 
+  // --- VEDAÇÃO DA FENDA DA TAMPA: tira preta atrás da fenda de 4 mm entre a tampa e a chapa, que de cima deixava ver o chão pelo vão do carro oco ---
+  const idVed = proxId();
+  const ved = t.vedacaoTampa;
+  passos.push(caixa('cubo', idVed, -ved.meiaLarg, ved.meiaLarg, ved.y0, ved.y1, ved.z0, ved.z1));
+  marcar('tampaTraseira', 'plasticoPreto', { origem: { op: 'cubo', id: idVed } });
+
   // --- PUXADOR DA TAMPA ---
   const idPux = proxId();
   const pux = t.puxador;
