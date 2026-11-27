@@ -62,7 +62,7 @@
  *
  * UNIDADES. As curvas e os nós entram em mm, como a `TABELA`; `pontos` sai em metro, como `TOPO`.
  *
- * curvas: [{ nome, pontos, fechada?, poligonal?, vinco?, peso?, exata?, passo?, continuidade?, gerada? }]
+ * curvas: [{ nome, pontos, fechada?, poligonal?, vinco?, peso?, exata?, passo?, continuidade?, gerada?, monotona? }]
  *   pontos: os pontos-chave da curva, cada um [x, y, z] em mm ou o NOME de um nó (texto). A curva é a Catmull-Rom centrípeta por eles
  *     (a mesma de `gaiola-interpolada.js`: passa por todos os pontos-chave e não faz laço nem bico dentro de um trecho), medida pelo
  *     comprimento de arco: toda fração de curva neste arquivo é fração do comprimento, de 0 a 1. `fechada: true` fecha a volta (na
@@ -75,6 +75,7 @@
  *     No nó em que duas curvas se encontram vale o maior peso, e a cota exata vence.
  *   passo: o espaçamento alvo (mm) desta curva, no lugar do `passo` da rede.
  *   continuidade: 'G1' ou 'G2', a emenda declarada, descrita em A EMENDA DECLARADA. Não vale com vinco.
+ *   monotona: true troca a Catmull-Rom da curva aberta pela PCHIP (`curvaMonotona`): cada coordenada fica entre as dos dois pontos-chave vizinhos, sem a lombada que a Catmull-Rom faz onde a curva passa de um trecho muito inclinado a um plano (o teto depois do para-brisa). Não vale com fechada, poligonal nem continuidade.
  *   gerada: o nome (texto) da operação da ferramenta que gerou a curva. Curva gerada que vira mais que o limite numa só divisão (`curvaturaConcentrada`) REPROVA a chamada, porque a ferramenta tem o passo e os nós para evitá-lo; a curva escrita pela receita só avisa.
  * nos: { nome: [x, y, z] | { curva, fracao } }
  *   Um nó é um ponto nomeado onde curvas se encontram. O nó dado por coordenada é o ponto-chave de toda curva que o cita pelo nome; o nó
@@ -281,7 +282,7 @@
  * dependem da densidade, e por isso a receita não os cita: cita a curva, o nó ou o retalho. */
 
 import { alteracoesDaRede, assinaturaDaRede, capturarGaiolas, comAlteracoesNaRede, comDivisoesFixas, divisoesFixadas, registrarGaiola } from './gaiola-captura.js';
-import { curvaCentripeta } from './gaiola-interpolada.js';
+import { curvaCentripeta, curvaMonotona } from './gaiola-interpolada.js';
 import { extraordinarios as extraordinariosDa } from './gaiola-aneis.js';
 import { alisarMioloNaNormal, LONGE_DA_FILEIRA, INCLINACAO_DA_FILEIRA } from './gaiola-por-rede-liso.js';
 import { alisarPontosDaCurva, conferirTolerancia, lerOpcoesDoAlisamento } from './alisar-curvas.js';
@@ -368,14 +369,14 @@ function exigirCampos(objeto, permitidos, onde) {
    não mudam depois de prontas); cada chamada devolve um objeto novo, porque quem chama grava `decl` e `monitor` nele. */
 const curvasFeitas = new Map();
 const CURVAS_GUARDADAS = 512;
-const chaveDaCurva = (nome, chaves, fechada, poligonal) => `${nome}|${fechada ? 1 : 0}${poligonal ? 1 : 0}|${chaves.map((p) => p.map((x) => (Object.is(x, -0) ? '-0' : String(x))).join(',')).join(';')}`;
+const chaveDaCurva = (nome, chaves, fechada, poligonal, monotona = false) => `${nome}|${fechada ? 1 : 0}${poligonal ? 1 : 0}${monotona ? 'm' : ''}|${chaves.map((p) => p.map((x) => (Object.is(x, -0) ? '-0' : String(x))).join(',')).join(';')}`;
 
-function criarCurva(nome, chaves, fechada, poligonal = false, antes = null, depois = null) {
+function criarCurva(nome, chaves, fechada, poligonal = false, antes = null, depois = null, monotona = false) {
   const vizinhos = antes || depois ? `|${[antes, depois].map((p) => (p ? p.map(String).join(',') : '-')).join(';')}` : '';
-  const chave = chaveDaCurva(nome, chaves, fechada, poligonal) + vizinhos;
+  const chave = chaveDaCurva(nome, chaves, fechada, poligonal, monotona) + vizinhos;
   let feita = curvasFeitas.get(chave);
   if (!feita) {
-    feita = criarCurvaSemMemoria(nome, chaves, fechada, poligonal, antes, depois);
+    feita = criarCurvaSemMemoria(nome, chaves, fechada, poligonal, antes, depois, monotona);
     curvasFeitas.set(chave, feita);
     if (curvasFeitas.size > CURVAS_GUARDADAS) curvasFeitas.delete(curvasFeitas.keys().next().value);
   }
@@ -385,13 +386,16 @@ function criarCurva(nome, chaves, fechada, poligonal = false, antes = null, depo
 /* `antes` e `depois`: na curva aberta, o ponto-chave que vem antes do primeiro e depois do último na curva emendada do outro lado do nó
    (`continuidade`). Sem eles o trecho da ponta usa o ponto refletido, como a Catmull-Rom de `gaiola-interpolada.js`; com eles, o mesmo
    trecho que a curva única pelos dois teria, e a tangente no nó é a mesma nas duas. */
-function criarCurvaSemMemoria(nome, chaves, fechada, poligonal = false, antes = null, depois = null) {
+function criarCurvaSemMemoria(nome, chaves, fechada, poligonal = false, antes = null, depois = null, monotona = false) {
   const n = chaves.length;
   let base; let primeiro; let trechos;
   if (poligonal) {
     if (fechada && n < 3) falha(`a curva fechada ${citar(nome)} precisa de três pontos-chave ou mais`);
     base = { ponto: (i, t) => { const a = chaves[i % n]; const b = chaves[(i + 1) % n]; return [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1]), a[2] + t * (b[2] - a[2])]; } };
     primeiro = 0; trechos = fechada ? n : n - 1;
+  } else if (monotona) {
+    base = curvaMonotona(chaves, nome);
+    primeiro = 0; trechos = n - 1;
   } else if (fechada) {
     if (n < 3) falha(`a curva fechada ${citar(nome)} precisa de três pontos-chave ou mais`);
     base = curvaCentripeta([chaves[n - 1], ...chaves, chaves[0], chaves[1]], nome);
@@ -519,7 +523,7 @@ function lerCurvasDeclaradas(curvas) {
   if (!Array.isArray(curvas) || !curvas.length) falha('curvas precisa ser lista não vazia de { nome, pontos }');
   const porNome = new Map();
   for (const [k, c] of curvas.entries()) {
-    exigirCampos(c, ['nome', 'pontos', 'fechada', 'poligonal', 'vinco', 'peso', 'exata', 'passo', 'continuidade', 'gerada'], `a curva ${k}`);
+    exigirCampos(c, ['nome', 'pontos', 'fechada', 'poligonal', 'vinco', 'peso', 'exata', 'passo', 'continuidade', 'gerada', 'monotona'], `a curva ${k}`);
     if (c.gerada != null && !(typeof c.gerada === 'string' && c.gerada)) falha(`a curva ${citar(c.nome)} aceita gerada só como o nome (texto) da operação que a gerou`);
     if (typeof c.nome !== 'string' || !c.nome) falha(`a curva ${k} precisa de nome (texto não vazio)`);
     if (porNome.has(c.nome)) falha(`o nome de curva ${citar(c.nome)} aparece mais de uma vez`);
@@ -538,6 +542,10 @@ function lerCurvasDeclaradas(curvas) {
     if (c.continuidade != null) {
       if (!CONTINUIDADES.includes(c.continuidade)) falha(`a curva ${citar(c.nome)} tem continuidade ${JSON.stringify(c.continuidade)}; a emenda declarada é ${CONTINUIDADES.map(citar).join(' ou ')} (a dobra é vinco)`);
       if (c.vinco != null) falha(`a curva ${citar(c.nome)} declara vinco e continuidade ${citar(c.continuidade)}; o vinco é a dobra, e a emenda lisa não tem vinco: escolha um dos dois`);
+    }
+    if (c.monotona != null) {
+      if (typeof c.monotona !== 'boolean') falha(`a curva ${citar(c.nome)} aceita monotona só como true ou false`);
+      if (c.monotona && (fechada || c.poligonal || c.continuidade != null)) falha(`a curva ${citar(c.nome)} declara monotona junto com ${fechada ? 'fechada' : c.poligonal ? 'poligonal' : 'continuidade'}; a monótona é a curva aberta de Catmull-Rom trocada por PCHIP, e não se combina com essas`);
     }
     porNome.set(c.nome, { ...c, fechada, poligonal: c.poligonal === true });
   }
@@ -573,7 +581,7 @@ function juncoesDasEmendas(declaradas, nosDeclarados, cantosDeclarados, anguloDe
       const c = declaradas.get(d.curva);
       const chaves = c.pontos.map(posicao);
       andando.delete(p);
-      if (chaves.every((q) => q !== null)) { try { r = criarCurva(d.curva, chaves, c.fechada, c.poligonal).em(d.fracao); } catch { r = null; } }
+      if (chaves.every((q) => q !== null)) { try { r = criarCurva(d.curva, chaves, c.fechada, c.poligonal, null, null, c.monotona === true).em(d.fracao); } catch { r = null; } }
     }
     provisorias.set(p, r);
     return r;
@@ -1104,7 +1112,7 @@ export function gaiolaPorRede(definicaoDada) {
     /* a ponta emendada: o trecho da ponta usa o ponto-chave vizinho do nó na curva do outro lado, e as duas saem do nó com a mesma tangente */
     const ponta = juncoes.pontas.get(nome);
     const vizinhoDe = (j) => { if (!j) return null; const k = chavesDe(j.curva); return j.inicio ? k[1] : k[k.length - 2]; };
-    const c = criarCurva(nome, chaves, d.fechada, d.poligonal, vizinhoDe(ponta?.inicio), vizinhoDe(ponta?.fim));
+    const c = criarCurva(nome, chaves, d.fechada, d.poligonal, vizinhoDe(ponta?.inicio), vizinhoDe(ponta?.fim), d.monotona === true);
     c.decl = d;
     andando.delete(`c:${nome}`);
     curvas.set(nome, c);

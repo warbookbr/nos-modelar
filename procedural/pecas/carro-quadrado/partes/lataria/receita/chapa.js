@@ -219,7 +219,15 @@ function calcularChapa(T) {
           if (pi) pts.push(pi);
         }
       }
-      curvas.push({ nome: `L${j}`, pontos: pts, passo: 130, ...(vinco ? { vinco } : {}) });
+      if (j >= 6 && T.tetoMonotono) {
+        /* o teto (quina e eixo) parte-se na dobra do para-brisa (e3): a Catmull-Rom por todas as estações faz a lombada de 15 mm depois do
+           para-brisa e a de 6 mm antes do vidro traseiro; o trecho do teto é monótono (PCHIP). A curva do capô ao para-brisa leva a estação seguinte como ponto-chave a mais (o arco que passa de e3 não entra em retalho nenhum), para que o para-brisa mantenha a tangente de antes */
+        const iCorte = pts.indexOf(nome(T.tetoMonotono.de, j));
+        curvas.push({ nome: `L${j}_p`, pontos: pts.slice(0, iCorte + 2), passo: 130, ...(vinco ? { vinco } : {}) });
+        curvas.push({ nome: `L${j}_r`, pontos: pts.slice(iCorte), passo: 130, ...(vinco ? { vinco } : {}), monotona: true });
+      } else {
+        curvas.push({ nome: `L${j}`, pontos: pts, passo: 130, ...(vinco ? { vinco } : {}) });
+      }
     } else {
       /* níveis inferiores (soleira, baixo, meio) são divididos em 3 trechos contínuos fora dos dois arcos */
       curvas.push({ nome: `L${j}_f`, pontos: amostrarLongitudinal(nome(0, j), nome(1, j), j, 2) });
@@ -234,6 +242,7 @@ function calcularChapa(T) {
     }
   });
   const curvaL = (i, j) => {
+    if (j >= 6 && T.tetoMonotono) return i < T.tetoMonotono.de ? `L${j}_p` : `L${j}_r`;
     if (j >= 3) return `L${j}`;
     if (i < VAO_ARCO_D) return `L${j}_f`;
     if (i < VAO_ARCO_T) return `L${j}_m`;

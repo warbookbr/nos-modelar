@@ -166,6 +166,59 @@ export function curvaCentripeta(pontos, nome = 'curva') {
   return { ponto, comprimento, naFracao, trechos };
 }
 
+/* ------------------------------------------------------------- curva monótona */
+
+/**
+ * curvaMonotona(pontos, nome?) -> o mesmo que `curvaCentripeta` ({ ponto(trecho, s), comprimento, naFracao, trechos }), mas cada coordenada
+ * é a interpolação monótona de Fritsch e Carlson (PCHIP) pelo comprimento de corda acumulado: entre dois pontos-chave a coordenada não sai
+ * do intervalo dos dois, e num máximo ou mínimo local a tangente é nula. A Catmull-Rom estoura o ponto de uma quina suave entre trechos
+ * muito inclinados e muito planos (a lombada de um teto depois de um para-brisa), e um perfil que não pode estourar pede esta.
+ */
+export function curvaMonotona(pontos, nome = 'curva') {
+  if (!Array.isArray(pontos) || pontos.length < 2) falha(`a curva ${citar(nome)} precisa de dois ou mais pontos-chave`);
+  const P = pontos.map((p, i) => {
+    if (!Array.isArray(p) || (p.length !== 2 && p.length !== 3) || p.some((x) => typeof x !== 'number' || !Number.isFinite(x))) falha(`o ${i + 1}º ponto-chave da curva ${citar(nome)} precisa ser [u, v] ou [u, v, w] finitos`);
+    return [p[0], p[1], p[2] ?? 0];
+  });
+  const n = P.length;
+  const t = [0];
+  for (let i = 1; i < n; i++) {
+    const d = norma(sub(P[i], P[i - 1]));
+    if (!(d > 0)) falha(`a curva ${citar(nome)} repete o ponto-chave: o ${i}º e o ${i + 1}º são iguais`);
+    t.push(t[i - 1] + d);
+  }
+  const D = [0, 1, 2].map((c) => derivadasPchip(t, P.map((p) => p[c])));
+  const ponto = (i, s) => {
+    if (s <= 0) return [...P[i]];
+    if (s >= 1) return [...P[i + 1]];
+    const h = t[i + 1] - t[i];
+    const h10 = s * (1 - s) * (1 - s), h01 = s * s * (3 - 2 * s), h11 = s * s * (s - 1);
+    return [0, 1, 2].map((c) => P[i][c] + (P[i + 1][c] - P[i][c]) * h01 + h * (D[c][i] * h10 + D[c][i + 1] * h11));
+  };
+  const trechos = n - 1;
+  const acum = [0]; const params = [[0, 0]];
+  let anterior = P[0];
+  for (let i = 0; i < trechos; i++) {
+    for (let k = 1; k <= AMOSTRAS_POR_TRECHO; k++) {
+      const q = ponto(i, k / AMOSTRAS_POR_TRECHO);
+      acum.push(acum[acum.length - 1] + norma(sub(q, anterior))); params.push([i, k / AMOSTRAS_POR_TRECHO]);
+      anterior = q;
+    }
+  }
+  const comprimento = acum[acum.length - 1];
+  const naFracao = (f) => {
+    if (f <= 0) return [...P[0]];
+    if (f >= 1) return [...P[n - 1]];
+    const alvo = f * comprimento;
+    let lo = 0, hi = acum.length - 1;
+    while (hi - lo > 1) { const meio = (lo + hi) >> 1; if (acum[meio] < alvo) lo = meio; else hi = meio; }
+    const a = (alvo - acum[lo]) / (acum[hi] - acum[lo]);
+    const [i1, s1] = params[hi]; const s0 = params[lo][0] === i1 ? params[lo][1] : 0;
+    return ponto(i1, s0 + a * (s1 - s0));
+  };
+  return { ponto, comprimento, naFracao, trechos };
+}
+
 /* ------------------------------------------------------------- curvas */
 
 function lerCurvas(curvas) {

@@ -4,7 +4,7 @@
    medidas marcam só as chaves, e os gritos dizem os nomes. */
 import { describe, expect, it } from 'vitest';
 import { gaiolaPorEstacoes } from './gaiola-por-estacoes.js';
-import { curvaCentripeta, pchip } from './gaiola-interpolada.js';
+import { curvaCentripeta, curvaMonotona, pchip } from './gaiola-interpolada.js';
 import { CHAVES, COLUNAS, angulo, chavesExplicitas, chavesPorCurva, curvaDaSecao, nomeDaColuna, superficie } from './fixtures/gaiola-interpolada-prova.js';
 import { nucleo, neutroCanonico } from './entrada.js';
 import { sha256Hex } from './sha256.js';
@@ -232,5 +232,28 @@ describe('colunas a frações de uma curva de seção', () => {
     expect(grito({ eixo: 'z', curvas: [curvaDaSecao], estacoes: [{ nome: 'p', em: 0, colunas: [{ curva: 'outra', pontos: [[0, 0], [1, 1]] }] }, chavesPorCurva()[1]] })).toMatch(/a estação 'p' usa a curva 'outra', que não está em curvas/);
     expect(grito({ eixo: 'z', curvas: [{ nome: 'c', colunas: [{ nome: 'a', fracao: 0.5 }, { nome: 'b', fracao: 0.5 }] }], estacoes: chavesPorCurva() })).toMatch(/as colunas da curva 'c' vêm em fração crescente, e 'b' \(0.5\) não passa da anterior/);
     expect(grito({ eixo: 'z', curvas: [curvaDaSecao], estacoes: [{ nome: 'p', em: 0, colunas: [{ curva: 'secao', pontos: [[0, 0], [0, 0], [1, 1]] }] }, chavesPorCurva()[1]] })).toMatch(/a curva 'secao' da estação 'p' repete o ponto-chave: o 1º e o 2º são iguais/);
+  });
+});
+
+describe('curva monótona (PCHIP pelo comprimento de corda)', () => {
+  /* o perfil de um teto: sobe 446 mm em 522 de para-brisa e fica plano, e a Catmull-Rom estoura o ponto da dobra */
+  const perfil = [[0, 934, 832], [0, 1380, 310], [0, 1398, -300], [0, 1397, -620], [0, 1396, -1125], [0, 1295, -1620]];
+  const maximoY = (C) => Math.max(...Array.from({ length: 2001 }, (_, k) => C.naFracao(k / 2000)[1]));
+
+  it('passa pelos pontos-chave e não estoura o maior deles, ao contrário da Catmull-Rom (que o passa em mais de 10 mm)', () => {
+    const M = curvaMonotona(perfil, 'teto');
+    perfil.forEach((p, i) => { const q = M.ponto(i, 0); expect(q.every((c, k) => Math.abs(c - p[k]) < 1e-9)).toBe(true); });
+    expect(maximoY(M)).toBeLessThanOrEqual(1398 + 1e-6);
+    expect(maximoY(curvaCentripeta(perfil, 'teto'))).toBeGreaterThan(1398 + 10);
+  });
+
+  it('é monótona em cada coordenada entre dois pontos-chave e tem o mesmo contrato da Catmull-Rom', () => {
+    const M = curvaMonotona(perfil, 'teto');
+    expect(M.trechos).toBe(5);
+    expect(M.comprimento).toBeGreaterThan(0);
+    const ys = Array.from({ length: 401 }, (_, k) => M.naFracao(k / 400)[1]);
+    for (let i = 1; i < ys.length; i += 1) { if (ys[i] > ys[i - 1] + 1e-9) { expect(ys[i]).toBeLessThanOrEqual(1398 + 1e-6); } }
+    expect(() => curvaMonotona([[0, 0, 0]], 'x')).toThrow(/dois ou mais/);
+    expect(() => curvaMonotona([[0, 0, 0], [0, 0, 0]], 'x')).toThrow(/repete/);
   });
 });

@@ -498,3 +498,38 @@ describe('com alisarSuperficie, o vizinho estreito não entra no miolo, e as rec
     expect(grito(() => gaiolaPorRede({ ...d, alisarSuperficie: true }))).toMatch(/o preenchimento pelas curvas vizinhas \(alisarSuperficie\) deu o ponto 'q1\.1\.1' sem posição finita/);
   });
 });
+
+describe('curva monótona declarada na rede', () => {
+  it('recusa monotona que não seja booleano e a combinada com poligonal', () => {
+    const com = (extra) => gaiolaPorRede({
+      passo: 200,
+      fora: [0, 1, 0],
+      nos: { a: [0, 0, 0], b: [600, 0, 0], c: [600, 0, 600], d: [0, 0, 600] },
+      curvas: [{ nome: 'ab', pontos: ['a', 'b'], ...extra }, { nome: 'bc', pontos: ['b', 'c'] }, { nome: 'cd', pontos: ['c', 'd'] }, { nome: 'da', pontos: ['d', 'a'] }],
+      retalhos: [{ nome: 'r', borda: ['ab', 'bc', 'cd', 'da'] }],
+    });
+    expect(() => com({ monotona: 'sim' })).toThrow(/monotona só como true ou false/);
+    expect(() => com({ monotona: true, poligonal: true })).toThrow(/monotona junto com poligonal/);
+    expect(() => com({ monotona: true })).not.toThrow();
+  });
+
+  it('com monotona a curva da gaiola não passa do intervalo dos pontos-chave que a Catmull-Rom estoura', () => {
+    const perfil = [[0, 0, 0], [0, 400, 100], [0, 420, 700], [0, 419, 1000]];
+    const com = (monotona) => gaiolaPorRede({
+      passo: 100,
+      fora: [1, 0, 0],
+      nos: { a: [0, 0, 0], b: [0, 419, 1000], c: [300, 419, 1000], d: [300, 0, 0] },
+      curvas: [
+        { nome: 'perfil', pontos: ['a', perfil[1], perfil[2], 'b'], ...(monotona ? { monotona: true } : {}) },
+        { nome: 'topo', pontos: ['b', 'c'] },
+        { nome: 'perfil2', pontos: ['d', [300, 400, 100], [300, 420, 700], 'c'], ...(monotona ? { monotona: true } : {}) },
+        { nome: 'base', pontos: ['d', 'a'] },
+      ],
+      retalhos: [{ nome: 'r', borda: ['perfil', 'topo', 'perfil2', 'base'] }],
+    });
+    /* a saída vem em metro */
+    const maxY = (r) => Math.max(...Object.entries(r.pontos).filter(([k]) => k.startsWith('perfil.') || k === 'b').map(([, p]) => p[1]));
+    expect(maxY(com(true))).toBeLessThanOrEqual(0.420 + 1e-9);
+    expect(maxY(com(false))).toBeGreaterThan(0.420 + 0.003);
+  });
+});

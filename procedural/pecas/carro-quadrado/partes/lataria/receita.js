@@ -45,6 +45,8 @@ export const TABELA = {
     [0, 800, -2022],
     [0, 930, -2008],
   ],
+  /* o teto (quina e eixo) é uma curva monótona a partir desta estação (índice em `estacoes`: a dobra do para-brisa) */
+  tetoMonotono: { de: 3 },
   vincos: { lateral: 0.85, cintura: 0.28, quina: 0.14 },
   arcos: {
     dianteiro: { z: 1235, y: 290, raio: 350, lados: 32 },
