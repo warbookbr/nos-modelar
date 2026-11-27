@@ -2,7 +2,9 @@
 
 **Estado:** ativo
 
-**Território:** `procedural/nucleo/faixa-de-contorno-na-rede.js`, `procedural/nucleo/faixa-de-contorno-na-rede.test.mjs`, `procedural/nucleo/fixtures/faixa-de-contorno-prova.js`, `procedural/pecas/carro-quadrado/`
+**Núcleo:** sim
+
+**Território:** `procedural/nucleo/faixa-de-contorno-na-rede.js`, `procedural/nucleo/faixa-de-contorno-na-rede.test.mjs`, `procedural/nucleo/fixtures/faixa-de-contorno-prova.js`, `procedural/pecas/carro-quadrado/`, `procedural/nucleo/gaiola-por-rede.js`, `procedural/nucleo/gaiola-por-rede.test.mjs`, `docs/modelar/guias/modelar-carroceria.md`
 
 **Responsável:** IA implementa, mede a ortogonalidade/distribuição de faces e inspeciona em arame ortográfico e luz rasante; a pessoa valida nas chapas de estudo e na carroceria.
 
@@ -41,6 +43,8 @@ Toda mudança na geração topológica de `vao` será validada primeiro nessas t
 - validação comparativa nas três chapas isoladas de `procedural/pecas/carro-quadrado/partes/estudo-arcos/receita.js`;
 - aplicação final em `procedural/pecas/carro-quadrado/partes/lataria/`.
 
+- os defeitos da lataria do carro quadrado vistos nas seis vistas da bancada em 2026-11-27, cada um com a imagem antes e depois levada à pessoa: o teto que ondula na lateral e mancha na luz; o vinco em V no teto antes do vidro traseiro; as caixas pretas chapadas dentro dos quatro arcos; o vão entre o para-choque dianteiro e o arco; o escapamento solto abaixo e atrás do para-choque; as frestas entre a tampa traseira e o para-choque; e os 28 retalhos da chapa que o desvio entre vértices acusa acima de 0,15 mm (até 0,475 mm em `arcoD_pFrente`).
+
 ## Excluído
 
 - qualquer conceito específico de veículo dentro de `procedural/nucleo/`;
@@ -64,6 +68,8 @@ Toda mudança na geração topológica de `vao` será validada primeiro nessas t
 2. Atualizar e inspecionar `carro-quadrado/estudo-arcos` (as 3 chapas isoladas de estudo e teste) em arame ortográfico, sólida, pintura e zebra, colhendo validação da pessoa.
 3. Aplicar em `carro-quadrado/lataria`, validar `0` contatos / `0` faces órfãs e fechar o plano após aprovação visual final.
 
+4. Os defeitos da lataria listados no Incluído, um por vez, cada um com a causa medida e a imagem antes e depois aprovada pela pessoa, e o fechamento.
+
 ## Riscos e parada
 
 Se o anel intermediário morfado aproximar demais os cantos superiores quando a folga entre o arco e o topo do vão for menor que `35 mm`, degradar automaticamente para costura direta sem anel morfado e emitir aviso estruturado `vaoSemFolgaParaAnelMorfado`.
@@ -71,6 +77,8 @@ Se o anel intermediário morfado aproximar demais os cantos superiores quando a 
 ## Decisão da pessoa
 
 Decidido pela pessoa em 2026-11-27 ("Nao vejo mais o defeito na imagem, está perfeita. O carro esta liberado pode corrigir."), sobre a folha da luz rasante dos três painéis do estudo dos arcos depois do alinhamento entre os vértices (`alinharSuperficie.refinos`): o estudo fica aprovado como está, e a correção passa à lataria do carro quadrado.
+
+Decidido pela pessoa em 2026-11-27 ("Tem bastante defeitos no carro, podemos pegar o plano dele? Alem de concertar oque voce tinha comentado que iamos concertar nele agora que a ferramenta esta ajustar"): a IA desta sessão assume o plano, aplica na lataria a correção da costura e do alinhamento entre os vértices, e o plano passa a incluir os defeitos da lataria vistos nas seis vistas.
 
 ## Andamento
 
