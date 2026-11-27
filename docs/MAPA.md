@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2166 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2167 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -547,6 +547,10 @@
 ## docs/modelar/banco-de-provas/textura-2026-10-19/
 
 - `README.md` — Madeira em Node ao lado da do Blender (2026-10-19)
+
+## docs/modelar/banco-de-provas/topologia-de-vao-2026-11-27/
+
+- `README.md` — Topologia de vão: as tentativas no estudo dos arcos do carro quadrado
 
 ## docs/modelar/blender/
 

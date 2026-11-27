@@ -19,8 +19,10 @@
  *     refino seguinte, e acima de `toleranciaEntreVerticesMm` (0,15 mm) sai o aviso `desvioEntreVertices`, porque onde a malha muda de arranjo esse desvio
  *     vira vale ao longo da curva entre os retalhos. `refinos: 1 | 2` refina a gaiola por Catmull-Clark e alinha também os pontos novos das células
  *     inteiras da `superficie`: `pontos` e `passo` saem com a gaiola refinada (os pontos da rede com o mesmo nome, os novos como `ref<nível>.a<k>` e
- *     `ref<nível>.f<k>`, os vincos com a nitidez que sobra, sem `medidas`), e a receita subdivide esse tanto de níveis a menos; não vale com `simetria`,
- *     com `alisarSuperficie` nem com vinco por nome de PARAMS. Sem `refinos` a gaiola sai como sempre.
+ *     `ref<nível>.f<k>`, os vincos com a nitidez que sobra, sem `medidas`), e a receita subdivide esse tanto de níveis a menos; não vale com `alisarSuperficie`
+ *     nem com vinco por nome de PARAMS. Com `simetria: 'x'` o refino e o alinhamento correm na gaiola espelhada (a do passo) e a saída volta à metade,
+ *     com o plano em x = 0 exato; os nós do plano ficam como estão (não são alinhados) e a `superficie` precisa ser par em x. O refino leva os cantos e
+ *     os vincos da rede: o canto que a receita não quer deve sair por `cantosSuaves` da rede, e não do passo depois. Sem `refinos` a gaiola sai como sempre.
  *   passo: espaçamento alvo da rede em mm, de onde saem as divisões que o retalho não declara.
  *   anguloMax: maior desvio de direção, em graus, entre duas arestas seguidas de uma curva (15 por padrão).
  *   fora: [x, y, z] o sentido para onde a chapa olha, que vira as faces.
