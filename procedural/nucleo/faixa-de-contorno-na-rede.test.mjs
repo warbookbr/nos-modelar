@@ -2,6 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { nucleo } from './nucleo.js';
 import { gaiolaPorRede } from './gaiola-por-rede.js';
+import { subdividirCatmullClark, refinarGaiola, nitidezDoVinco } from './subdivisao.js';
 import { faixaDeContornoNaRede, ErroFaixaDeContorno, FICHA } from './faixa-de-contorno-na-rede.js';
 import {
   montarChapaDeProva,
@@ -860,5 +861,128 @@ describe('faixaDeContornoNaRede', () => {
       });
       expect(f.curvas.find((c) => c.nome === 'fe_anel0').pontos.length).toBeGreaterThanOrEqual(4 * 6);
     });
+  });
+});
+
+/* O alinhamento prende a superfície limite à `superficie` só nos vértices da gaiola, e o desvio medido nesses pontos é zero por construção.
+   Entre eles a superfície se afasta num desenho preso às células, e onde a malha muda de arranjo (a coluna do vão, entre a grade e a faixa
+   de transição) a diferença vira um vale ao longo da curva. A medida é a do refino seguinte, e `refinos` alinha também esses pontos. */
+describe('alinharSuperficie: o desvio entre os vértices e o alinhamento no refino', () => {
+  const P = (x, z) => [x, alturaSuperficie(x, z), z];
+  const nosBase = { E0: P(0, 0), E1: P(0, ALTURA), D1: P(LARGURA, ALTURA), D0: P(LARGURA, 0) };
+  const redeDoVao = (alinharSuperficie, extras = {}) => {
+    const faixa = faixaDeContornoNaRede({
+      nome: 'v', contorno: pontosDoArco(13), fora: [0, 1, 0], projetar: projetarNaChapa, lado: 'dentro', deslocamentoBaseMm: 8,
+      faixas: [{ larguraMm: 18, deslocamentoMm: 12 }, { larguraMm: 22, deslocamentoMm: 0, vinco: 0.65 }], ancoras: [0, 3, 9, 12],
+      vao: { baseFrente: 'E0', topoFrente: 'E1', topoTras: 'D1', baseTras: 'D0', curvaFrente: 'esq', curvaTopo: 'topo', curvaTras: 'dir', nosDoVao: nosBase, passoTransicaoMm: 85 },
+    });
+    return gaiolaPorRede({
+      passo: 90, fora: [0, 1, 0], nos: { ...nosBase, ...faixa.nos },
+      curvas: [...faixa.curvas, { nome: 'esq', pontos: ['E0', P(0, 225), 'E1'] }, { nome: 'dir', pontos: ['D0', P(LARGURA, 225), 'D1'] }, { nome: 'topo', pontos: ['E1', P(400, ALTURA), 'D1'] }],
+      retalhos: faixa.retalhos, cantos: faixa.cantos, alinharSuperficie, ...extras,
+    });
+  };
+  /* o erro de normal (graus) da malha subdividida contra a chapa analítica, na zona neutra: fora do relevo do arco e longe da borda */
+  const erroDeNormal = (rede, niveis) => {
+    const nomes = rede.passo.vertices; const ind = new Map(nomes.map((n, i) => [n, i]));
+    const vincos = rede.passo.vincos.flatMap((v) => v.pontos.slice(1).map((p, k) => [ind.get(v.pontos[k]), ind.get(p), nitidezDoVinco(v.nitidez)]));
+    const s = subdividirCatmullClark({ vertices: nomes.map((n) => rede.pontos[n].map((c) => c * 1000)), faces: rede.passo.faces.map((f) => f.map((n) => ind.get(n))), vincos, cantos: (rede.passo.cantos ?? []).map((n) => ind.get(n)), niveis });
+    let soma = 0; let n = 0; let maior = 0;
+    for (const f of s.faces) {
+      const p = f.map((i) => s.vertices[i]); const c = [0, 1, 2].map((k) => p.reduce((t, q) => t + q[k], 0) / p.length);
+      if (Math.hypot(c[0] - ARCO.cx, c[2]) < ARCO.r + 18 + 22 + 45 || c[0] < 30 || c[0] > LARGURA - 30 || c[2] > ALTURA - 30 || c[2] < 20) continue;
+      let nn = [0, 0, 0];
+      for (let i = 0; i < p.length; i++) { const a = p[i]; const b = p[(i + 1) % p.length]; nn = [nn[0] + (a[1] - b[1]) * (a[2] + b[2]), nn[1] + (a[2] - b[2]) * (a[0] + b[0]), nn[2] + (a[0] - b[0]) * (a[1] + b[1])]; }
+      const l = Math.hypot(...nn); nn = nn.map((x) => x / l); if (nn[1] < 0) nn = nn.map((x) => -x);
+      const ni = normalSuperficie(c[0], c[2]);
+      const g = Math.acos(Math.min(1, nn[0] * ni[0] + nn[1] * ni[1] + nn[2] * ni[2])) * 180 / Math.PI;
+      soma += g * g; n += 1; maior = Math.max(maior, g);
+    }
+    return { rms: Math.sqrt(soma / n), maior, faces: n };
+  };
+
+  it('sem refinos o desvio nos vértices é quase zero e o desvio entre eles passa da tolerância e avisa', () => {
+    const rede = redeDoVao(true);
+    const s = rede.superficies;
+    expect(s.refinos).toBe(0);
+    expect(s.desvioMaximoMm).toBeLessThan(0.01);
+    expect(s.desvioEntreVerticesMm).toBeGreaterThan(0.2);
+    expect(s.inclinacaoDoDesvioGraus).toBeGreaterThan(0.25);
+    expect(Object.keys(s.entreVerticesPorRetalho)).toContain(s.retalhoDoDesvioEntreVertices);
+    const aviso = rede.avisos.find((a) => a.ref === 'desvioEntreVertices');
+    expect(aviso).toBeTruthy();
+    expect(aviso.desvioEntreVerticesMm).toBe(s.desvioEntreVerticesMm);
+    expect(aviso.retalhos).toContain(s.retalhoDoDesvioEntreVertices);
+    expect(aviso.texto).toContain('refinos: 1');
+    /* a tolerância declarada mais larga cala o aviso, e a medida continua na saída */
+    const larga = redeDoVao({ toleranciaEntreVerticesMm: 0.5 });
+    expect(larga.avisos.some((a) => a.ref === 'desvioEntreVertices')).toBe(false);
+    expect(larga.superficies.desvioEntreVerticesMm).toBe(s.desvioEntreVerticesMm);
+  });
+
+  it('refinos: 0 e o padrão devolvem a mesma gaiola, com as medidas e os vincos como eram', () => {
+    const padrao = redeDoVao(true);
+    const zero = redeDoVao({ refinos: 0 });
+    expect(JSON.stringify(zero.pontos)).toBe(JSON.stringify(padrao.pontos));
+    expect(JSON.stringify(zero.passo)).toBe(JSON.stringify(padrao.passo));
+    expect(padrao.passo.medidas.length).toBeGreaterThan(0);
+    expect(padrao.passo.vincos.find((v) => v.nome === 'v_anel2').nitidez).toBe(0.65);
+  });
+
+  it('refinos: 1 entrega a gaiola refinada e alinhada: o desvio entre os vértices e o erro de normal caem, e o aviso some', () => {
+    const base = redeDoVao(true);
+    const fina = redeDoVao({ refinos: 1 });
+    expect(JSON.stringify(redeDoVao({ refinos: 1 }).passo)).toBe(JSON.stringify(fina.passo));
+    expect(fina.superficies.refinos).toBe(1);
+    expect(fina.passo.faces.length).toBe(base.passo.faces.length * 4);
+    expect(fina.passo.faces.every((f) => f.length === 4)).toBe(true);
+    expect(fina.passo.vertices.slice(0, base.passo.vertices.length)).toEqual(base.passo.vertices);
+    expect(new Set(fina.passo.vertices).size).toBe(fina.passo.vertices.length);
+    expect(fina.passo.vertices.every((n) => Array.isArray(fina.pontos[n]) && fina.pontos[n].length === 3)).toBe(true);
+    expect(fina.passo.medidas).toBeUndefined();
+    expect(fina.passo.cantos).toEqual(base.passo.cantos);
+    /* o ponto novo diz de onde veio */
+    const novo = fina.passo.vertices[base.passo.vertices.length];
+    expect(fina.origens[novo].tipo).toBe('refino');
+    expect(fina.origens[novo].de.every((n) => base.passo.vertices.includes(n))).toBe(true);
+    /* o vinco segue as arestas refinadas, com a nitidez que sobra depois de um nível (10 c² - 1, de volta à escala de 0 a 1) */
+    const vincoBase = base.passo.vincos.find((v) => v.nome === 'v_anel2');
+    const vincoFino = fina.passo.vincos.find((v) => v.nome === 'v_anel2');
+    expect(vincoFino.pontos.length).toBe(vincoBase.pontos.length * 2 - 1);
+    expect(vincoFino.pontos.filter((_, k) => k % 2 === 0)).toEqual(vincoBase.pontos);
+    expect(vincoFino.nitidez).toBeCloseTo(Math.sqrt((10 * 0.65 * 0.65 - 1) / 10), 12);
+    const arestas = new Set(fina.passo.faces.flatMap((f) => f.map((a, k) => [a, f[(k + 1) % f.length]].sort().join('|'))));
+    expect(vincoFino.pontos.slice(1).every((p, k) => arestas.has([vincoFino.pontos[k], p].sort().join('|')))).toBe(true);
+    /* a medida: entre os vértices o desvio cai a menos da metade e fica dentro da tolerância */
+    expect(fina.superficies.desvioEntreVerticesMm).toBeLessThan(0.15);
+    expect(fina.superficies.desvioEntreVerticesMm).toBeLessThan(base.superficies.desvioEntreVerticesMm / 2);
+    expect(fina.avisos.some((a) => a.ref === 'desvioEntreVertices')).toBe(false);
+    /* e o erro de normal da malha final (três níveis sobre a gaiola da rede, dois sobre a refinada) cai a menos de um terço */
+    const antes = erroDeNormal(base, 3);
+    const depois = erroDeNormal(fina, 2);
+    expect(depois.faces).toBe(antes.faces);
+    expect(antes.rms).toBeGreaterThan(0.08);
+    expect(depois.rms).toBeLessThan(antes.rms / 3);
+    expect(depois.maior).toBeLessThan(antes.maior);
+  });
+
+  it('o relevo e o vinco ao lado não são desfeitos: o ponto novo só é alinhado na célula inteira da superficie', () => {
+    const base = redeDoVao(true);
+    const fina = redeDoVao({ refinos: 1 });
+    /* os pontos do vinco externo do relevo são os mesmos da gaiola da rede refinada sem alinhamento: o refino os leva à regra de vinco e o alinhamento não os toca */
+    const nomes = base.passo.vertices; const ind = new Map(nomes.map((n, i) => [n, i]));
+    const vincos = base.passo.vincos.flatMap((v) => v.pontos.slice(1).map((p, k) => [ind.get(v.pontos[k]), ind.get(p), nitidezDoVinco(v.nitidez)]));
+    const refinada = refinarGaiola({ vertices: nomes.map((n) => base.pontos[n].map((c) => c * 1000)), faces: base.passo.faces.map((f) => f.map((n) => ind.get(n))), vincos, cantos: (base.passo.cantos ?? []).map((n) => ind.get(n)) });
+    for (const p of base.passo.vincos.find((v) => v.nome === 'v_anel2').pontos) {
+      const q = fina.pontos[p].map((c) => c * 1000); const r = refinada.vertices[ind.get(p)];
+      expect(Math.hypot(q[0] - r[0], q[1] - r[1], q[2] - r[2])).toBeLessThan(1e-9);
+    }
+  });
+
+  it('recusa refinos inválido, com simetria ou com vinco por nome de PARAMS', () => {
+    expect(() => redeDoVao({ refinos: 3 })).toThrow(/refinos é 3; precisa ser inteiro de 0 a 2/);
+    expect(() => redeDoVao({ refinos: 1.5 })).toThrow(/refinos/);
+    expect(() => redeDoVao({ toleranciaEntreVerticesMm: 0 })).toThrow(/toleranciaEntreVerticesMm/);
+    expect(() => redeDoVao({ refinos: 1 }, { simetria: 'x' })).toThrow(/refinos não vale com simetria/);
   });
 });

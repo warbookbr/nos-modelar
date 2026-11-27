@@ -210,7 +210,8 @@ function montarPainel({ prefixo, zOffset, opcoesFaixa, divisoesDaFaixaInterna = 
     cantos: faixa.cantos,
     interior: false,
     liso: false,
-    alinharSuperficie: true,
+    /* refinos: 1 alinha a superfície à pele também entre os vértices da gaiola (nos pontos do primeiro refino); a gaiola sai refinada, e por isso o passo subdivide um nível só */
+    alinharSuperficie: { refinos: 1 },
   });
 }
 
@@ -274,7 +275,7 @@ export const PASSOS = REDES.flatMap(({ nome, rede }, idx) => {
   const id = idx + 1;
   const { medidas: _, ...passoRede } = rede.passo;
   return [
-    ['subdivisao', { origemId: id, ...passoRede, borda: 'cantos', niveis: 2, espessura: m(3) }],
+    ['subdivisao', { origemId: id, ...passoRede, borda: 'cantos', niveis: 1, espessura: m(3) }],
     ['parte', { nome, material: 'lataria', sel: { origem: { op: 'subdivisao', id } } }],
   ];
 });

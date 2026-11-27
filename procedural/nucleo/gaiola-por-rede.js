@@ -12,9 +12,15 @@
  *   nos: { nome: [x, y, z] | { curva, fracao } } ponto nomeado onde curvas se encontram; o nó { curva, fracao } fica sobre uma curva.
  *   retalhos: [{ nome, borda, divisoes?, superficie? }] borda são as curvas (ou { curva, de?, ate? }) que fecham o retalho, de três a oito lados;
  *     superficie: (pontoMm) => [x, y, z] projeta o miolo do retalho na superfície-guia real em vez do interpolador bilinear de Coons.
- *   alinharSuperficie: true | { iteracoes?, fator?, toleranciaMm?, limiteDeslocamentoMm? } aplica interpolação progressiva (PIA) nos vértices lisos
+ *   alinharSuperficie: true | { iteracoes?, fator?, toleranciaMm?, limiteDeslocamentoMm?, refinos?, toleranciaEntreVerticesMm? } aplica interpolação progressiva (PIA) nos vértices lisos
  *     pertencentes apenas a retalhos com `superficie` declarada (sem tocar vincos, cantos nem a simetria), compensando o encolhimento desigual de
  *     Catmull-Clark entre malhas de densidades diferentes; fora dela, `retalho.superficie` ainda mede o desvio na superfície limite e avisa em `desvioDeSuperficie`.
+ *     O alinhamento prende a superfície só nos vértices da gaiola; `superficies.desvioEntreVerticesMm` mede o desvio nos pontos de aresta e de face do
+ *     refino seguinte, e acima de `toleranciaEntreVerticesMm` (0,15 mm) sai o aviso `desvioEntreVertices`, porque onde a malha muda de arranjo esse desvio
+ *     vira vale ao longo da curva entre os retalhos. `refinos: 1 | 2` refina a gaiola por Catmull-Clark e alinha também os pontos novos das células
+ *     inteiras da `superficie`: `pontos` e `passo` saem com a gaiola refinada (os pontos da rede com o mesmo nome, os novos como `ref<nível>.a<k>` e
+ *     `ref<nível>.f<k>`, os vincos com a nitidez que sobra, sem `medidas`), e a receita subdivide esse tanto de níveis a menos; não vale com `simetria`,
+ *     com `alisarSuperficie` nem com vinco por nome de PARAMS. Sem `refinos` a gaiola sai como sempre.
  *   passo: espaçamento alvo da rede em mm, de onde saem as divisões que o retalho não declara.
  *   anguloMax: maior desvio de direção, em graus, entre duas arestas seguidas de uma curva (15 por padrão).
  *   fora: [x, y, z] o sentido para onde a chapa olha, que vira as faces.
@@ -275,7 +281,7 @@ import { curvaCentripeta } from './gaiola-interpolada.js';
 import { extraordinarios as extraordinariosDa } from './gaiola-aneis.js';
 import { alisarMioloNaNormal, LONGE_DA_FILEIRA, INCLINACAO_DA_FILEIRA } from './gaiola-por-rede-liso.js';
 import { alisarPontosDaCurva, conferirTolerancia, lerOpcoesDoAlisamento } from './alisar-curvas.js';
-import { REGULARIZACAO_DE_CURVATURA, ONDA_MINIMA_EM_PASSOS, ONDA_MAXIMA_EM_PASSOS, passoDaGaiola, limitesDaGaiola, NITIDEZ_VIVA } from './subdivisao.js';
+import { REGULARIZACAO_DE_CURVATURA, ONDA_MINIMA_EM_PASSOS, ONDA_MAXIMA_EM_PASSOS, passoDaGaiola, limitesDaGaiola, refinarGaiola, nitidezDoVinco, NITIDEZ_VIVA, NITIDEZ_INFINITA } from './subdivisao.js';
 
 const MM = 1000;
 const AMOSTRAS_POR_TRECHO = 96;
@@ -311,6 +317,9 @@ const FAIXA_DA_EMENDA = 2;
 /* o peso, contra o de uma aresta da variação do laplaciano, da tangente comum (G1) e da variação dentro da faixa (G2) no alisamento do miolo */
 const PESO_DA_TANGENTE = 100;
 const PESO_DA_CURVATURA = 1000;
+/* o maior desvio (mm) da superfície limite à `superficie` ENTRE os vértices da gaiola (nos pontos de aresta e de face do refino seguinte)
+   antes do aviso `desvioEntreVertices`: 0,15 mm em meia célula de 40 mm inclina a superfície 0,2 grau, o vale que a luz rasante já mostra */
+const TOLERANCIA_ENTRE_VERTICES = 0.15;
 /* o piso da curvatura (1/m) na razão da emenda medida na gaiola, o mesmo de `continuidade-nas-emendas.mjs` */
 const PISO_DA_RAZAO = 0.1;
 /* os limites da emenda declarada (`limitesDaEmenda`): o deslocamento da gaiola pela declaração (mm, o padrão de `alisarCurvas`), e o
@@ -1008,7 +1017,7 @@ export function gaiolaPorRede(definicaoDada) {
   if (definicao.alinharSuperficie != null && definicao.alinharSuperficie !== false) {
     const x = definicao.alinharSuperficie === true ? {} : definicao.alinharSuperficie;
     if (typeof x !== 'object' || Array.isArray(x)) falha(`alinharSuperficie é ${JSON.stringify(definicao.alinharSuperficie)}; use true ou { iteracoes, fator, toleranciaMm, limiteDeslocamentoMm }`);
-    exigirCampos(x, ['iteracoes', 'fator', 'toleranciaMm', 'limiteDeslocamentoMm'], 'alinharSuperficie');
+    exigirCampos(x, ['iteracoes', 'fator', 'toleranciaMm', 'limiteDeslocamentoMm', 'refinos', 'toleranciaEntreVerticesMm'], 'alinharSuperficie');
     const iteracoes = x.iteracoes ?? 10;
     const fator = x.fator ?? 1;
     const toleranciaMm = x.toleranciaMm ?? 0.5;
@@ -1017,7 +1026,13 @@ export function gaiolaPorRede(definicaoDada) {
     if (typeof fator !== 'number' || !Number.isFinite(fator) || !(fator > 0 && fator <= 1)) falha(`alinharSuperficie.fator é ${JSON.stringify(fator)}; precisa estar em (0, 1]`);
     if (typeof toleranciaMm !== 'number' || !Number.isFinite(toleranciaMm) || !(toleranciaMm > 0)) falha(`alinharSuperficie.toleranciaMm é ${JSON.stringify(toleranciaMm)}; precisa ser número > 0`);
     if (typeof limiteDeslocamentoMm !== 'number' || !Number.isFinite(limiteDeslocamentoMm) || !(limiteDeslocamentoMm > 0)) falha(`alinharSuperficie.limiteDeslocamentoMm é ${JSON.stringify(limiteDeslocamentoMm)}; precisa ser número > 0`);
-    alinharSuperficie = { iteracoes, fator, toleranciaMm, limiteDeslocamentoMm };
+    const refinos = x.refinos ?? 0;
+    const toleranciaEntreVerticesMm = x.toleranciaEntreVerticesMm ?? TOLERANCIA_ENTRE_VERTICES;
+    if (!Number.isInteger(refinos) || refinos < 0 || refinos > 2) falha(`alinharSuperficie.refinos é ${JSON.stringify(refinos)}; precisa ser inteiro de 0 a 2`);
+    if (typeof toleranciaEntreVerticesMm !== 'number' || !Number.isFinite(toleranciaEntreVerticesMm) || !(toleranciaEntreVerticesMm > 0)) falha(`alinharSuperficie.toleranciaEntreVerticesMm é ${JSON.stringify(toleranciaEntreVerticesMm)}; precisa ser número > 0`);
+    if (refinos > 0 && definicao.simetria != null) falha('alinharSuperficie.refinos não vale com simetria: o refino da metade trataria o plano de simetria como borda livre');
+    if (refinos > 0 && definicao.alisarSuperficie != null && definicao.alisarSuperficie !== false) falha('alinharSuperficie.refinos não vale com alisarSuperficie: o passo refinado sai sem medidas, e a energia de curvatura age no ajuste delas');
+    alinharSuperficie = { iteracoes, fator, toleranciaMm, limiteDeslocamentoMm, refinos, toleranciaEntreVerticesMm };
   }
   let interior = definicao.interior === undefined ? (alisarSuperficie ? INTERIOR_COM_ENERGIA : INTERIOR_PADRAO) : definicao.interior;
   if (interior === null || interior === false) interior = null;
@@ -1940,6 +1955,7 @@ export function gaiolaPorRede(definicaoDada) {
     falha('alinharSuperficie pede pelo menos um retalho com superficie declarada');
   }
   let superficiesSaida = null;
+  let refinada = null;
   if (retalhosComSuperficie.length) {
     const retalhoPorNome = new Map(retalhos.map((r) => [r.nome, r]));
     const idxDoVertice = new Map(ordemDosVertices.map((id, i) => [id, i]));
@@ -2010,8 +2026,158 @@ export function gaiolaPorRede(definicaoDada) {
       }
       for (const e of elegiveis) posicao.set(e.id, verts[e.idx]);
     }
-    const medidaDepois = (alinharSuperficie && elegiveis.length) ? medirDesvio(verts) : medidaAntes;
+    let medidaDepois = (alinharSuperficie && elegiveis.length) ? medirDesvio(verts) : medidaAntes;
     const toleranciaMm = alinharSuperficie?.toleranciaMm ?? 0.5;
+
+    /* ---- o desvio ENTRE os vértices e o alinhamento no refino ----
+     * O alinhamento acima prende a superfície limite à `superficie` só nos vértices da gaiola, e o desvio medido nesses mesmos pontos sai
+     * perto de zero por construção. Entre eles a superfície limite se afasta (curvatura que a célula não resolve, linhas da gaiola que
+     * mudam de direção de um retalho para o outro), num desenho preso às células: onde a malha muda de arranjo o desenho muda, e a
+     * diferença vira um vale ao longo da curva entre os dois retalhos, que a luz rasante mostra. A medida honesta é a do refino seguinte:
+     * os pontos de aresta e de face da gaiola refinada, levados ao limite, contra a `superficie`. `refinos` refina a gaiola (Catmull-Clark,
+     * com os vincos e os cantos) e alinha também esses pontos; o passo sai com a gaiola refinada, e a receita subdivide um nível a menos. */
+    const chaveIdx = (a, b) => (a < b ? `${a},${b}` : `${b},${a}`);
+    const refinarComAlvos = (G) => {
+      const r = refinarGaiola({ vertices: G.vertices, faces: G.faces, vincos: G.vincos, cantos: G.cantos });
+      const nV = G.vertices.length;
+      const arestas = []; const indice = new Map();
+      G.faces.forEach((f, fi) => {
+        for (let k = 0; k < f.length; k++) {
+          const a = f[k]; const b = f[(k + 1) % f.length]; const c = chaveIdx(a, b);
+          let e = indice.get(c);
+          if (e === undefined) { e = arestas.length; indice.set(c, e); arestas.push({ a, b, faces: [] }); }
+          arestas[e].faces.push(fi);
+        }
+      });
+      const nE = arestas.length;
+      const vivas = new Set(G.vincos.filter((v) => v[2] > 0).map((v) => chaveIdx(v[0], v[1])));
+      const fnDaFace = []; const donoDaFace = [];
+      G.faces.forEach((f, fi) => { for (let k = 0; k < f.length; k++) { fnDaFace.push(G.fnDaFace[fi]); donoDaFace.push(G.donoDaFace[fi]); } });
+      const elegivel = new Array(r.vertices.length).fill(false);
+      for (let i = 0; i < nV; i++) elegivel[i] = G.elegivel[i];
+      /* o ponto novo só é elegível na célula inteira da `superficie`: a face com `superficie` cujos cantos estão todos presos a ela
+         (alinhados, ou vinco e canto que só tocam faces com `superficie`). A célula que encosta num retalho sem `superficie` (o relevo ao
+         lado, o outro lado de um vinco) fica como o refino a deixou, e a concordância que a subdivisão faz ali não é desfeita */
+      const cheia = G.faces.map((f, fi) => G.fnDaFace[fi] != null && f.every((i) => G.presa[i]));
+      arestas.forEach((e, k) => { elegivel[nV + k] = e.faces.every((fi) => cheia[fi]) && !vivas.has(chaveIdx(e.a, e.b)); });
+      G.faces.forEach((f, fi) => { elegivel[nV + nE + fi] = cheia[fi]; });
+      const presa = elegivel.map((x, i) => x || (i < nV && G.presa[i]));
+      return { vertices: r.vertices, faces: r.faces, vincos: r.vincos, cantos: r.cantos, fnDaFace, donoDaFace, elegivel, presa, arestas, nV, nE };
+    };
+    const alvosDosVertices = (G) => {
+      const fns = G.vertices.map(() => null); const dono = G.vertices.map(() => null);
+      G.faces.forEach((f, fi) => { for (const i of f) { if (!G.elegivel[i]) continue; if (!fns[i]) { fns[i] = []; dono[i] = G.donoDaFace[fi]; } if (!fns[i].includes(G.fnDaFace[fi])) fns[i].push(G.fnDaFace[fi]); } });
+      return { fns, dono };
+    };
+    const limitesDe = (G) => limitesDaGaiola({ vertices: G.vertices, faces: G.faces, vincos: G.vincos, cantos: G.cantos });
+    /* o modelo da subdivisão com a nitidez em níveis que o passo `subdivisao` usa (10 c², `nitidezDoVinco`) */
+    const vincosEmNiveis = (estrito) => {
+      const lista2 = [];
+      for (const v of vincos) {
+        if (estrito && typeof v.nitidez !== 'number' && v.nitidez !== 'viva') falha(`alinharSuperficie.refinos não vale com o vinco ${citar(v.nome)} declarado por nome de PARAMS (${JSON.stringify(v.nitidez)}): a gaiola refinada leva a nitidez que sobra depois do refino, e ela precisa do número`);
+        /* o vinco por nome de PARAMS não tem número aqui: na medida vale o meio da escala (0,5), como no alinhamento */
+        const nit = nitidezDoVinco(typeof v.nitidez === 'number' || v.nitidez === 'viva' ? v.nitidez : 0.5);
+        for (let k = 0; k < v.pontos.length - 1; k++) {
+          if (!contagem.has(chaveDeAresta(v.pontos[k], v.pontos[k + 1]))) continue;
+          lista2.push([idxDoVertice.get(v.pontos[k]), idxDoVertice.get(v.pontos[k + 1]), nit]);
+        }
+      }
+      return lista2;
+    };
+    const elegivelDaBase = ordemDosVertices.map(() => false);
+    for (const e of elegiveis) elegivelDaBase[e.idx] = true;
+    const fnDaFaceDaBase = faces.map((_, fi) => retalhoPorNome.get(retalhoDaFace[fi])?.superficie ?? null);
+    let modelo = {
+      vertices: verts, faces: facesIdx, vincos: vincosEmNiveis(Boolean(alinharSuperficie?.refinos)), cantos: cantosIdx,
+      fnDaFace: fnDaFaceDaBase, donoDaFace: [...retalhoDaFace], elegivel: elegivelDaBase,
+      presa: ordemDosVertices.map((id, i) => { if (elegivelDaBase[i]) return true; const fs = facesPorVertice.get(id); return foraDaFileira.has(id) && Boolean(fs && fs.length) && fs.every((fi) => fnDaFaceDaBase[fi] != null); }),
+    };
+    if (alinharSuperficie?.refinos && elegiveis.length) {
+      const nomes = [...ordemDosVertices];
+      const usadosNosNomes = new Set(nomes);
+      const pais = new Map();
+      let vincosNomeados = vincos.map((v) => ({ nome: v.nome, pontos: [...v.pontos], nitidez: v.nitidez }));
+      let curvasNomeadas = marcarCurvas ? curvasMarcadas.map((c) => ({ ...c, pontos: [...c.pontos] })) : null;
+      for (let nivel = 1; nivel <= alinharSuperficie.refinos; nivel++) {
+        const r = refinarComAlvos(modelo);
+        const nomeDaAresta = new Map();
+        const novo = (nome, de) => { if (usadosNosNomes.has(nome)) falha(`alinharSuperficie.refinos: o nome ${citar(nome)} do ponto do refino já é de outro ponto da gaiola; troque o prefixo`); usadosNosNomes.add(nome); nomes.push(nome); pais.set(nome, { nivel, de }); };
+        r.arestas.forEach((e, k) => { const nome = pref(`ref${nivel}.a${k}`); nomeDaAresta.set(chaveDeAresta(nomes[e.a], nomes[e.b]), nome); novo(nome, [nomes[e.a], nomes[e.b]]); });
+        modelo.faces.forEach((f, fi) => novo(pref(`ref${nivel}.f${fi}`), f.map((i) => nomes[i])));
+        const intercalar = (pontosDaLinha) => {
+          const saida2 = [pontosDaLinha[0]];
+          for (let k = 1; k < pontosDaLinha.length; k++) { const m = nomeDaAresta.get(chaveDeAresta(pontosDaLinha[k - 1], pontosDaLinha[k])); if (m) saida2.push(m); saida2.push(pontosDaLinha[k]); }
+          return saida2;
+        };
+        vincosNomeados = vincosNomeados.map((v) => ({ ...v, pontos: intercalar(v.pontos) }));
+        if (curvasNomeadas) curvasNomeadas = curvasNomeadas.map((c) => ({ ...c, pontos: intercalar(c.pontos) }));
+        modelo = { vertices: r.vertices, faces: r.faces, vincos: r.vincos, cantos: r.cantos, fnDaFace: r.fnDaFace, donoDaFace: r.donoDaFace, elegivel: r.elegivel, presa: r.presa };
+        const { fns, dono } = alvosDosVertices(modelo);
+        const partida = modelo.vertices.map((q) => [...q]);
+        for (let it = 0; it < alinharSuperficie.iteracoes; it++) {
+          const lim = limitesDe(modelo);
+          for (let i = 0; i < lim.length; i++) {
+            if (!modelo.elegivel[i]) continue;
+            const delta = sub(avaliarAlvo(lim[i], fns[i], dono[i]), lim[i]);
+            let novoPonto = soma(modelo.vertices[i], vezes(delta, alinharSuperficie.fator));
+            const desloc = sub(novoPonto, partida[i]);
+            const dist = norma(desloc);
+            if (dist > alinharSuperficie.limiteDeslocamentoMm) novoPonto = soma(partida[i], vezes(desloc, alinharSuperficie.limiteDeslocamentoMm / dist));
+            modelo.vertices[i] = novoPonto;
+          }
+        }
+        if (nivel === alinharSuperficie.refinos) {
+          const lim = limitesDe(modelo);
+          let maior = 0; let ponto = null; let retalho = null; let coord = null;
+          for (let i = 0; i < lim.length; i++) {
+            if (!modelo.elegivel[i]) continue;
+            const d = norma(sub(avaliarAlvo(lim[i], fns[i], dono[i]), lim[i]));
+            if (d > maior) { maior = d; ponto = nomes[i]; retalho = dono[i]; coord = lim[i].map((c) => Math.round(c * 10) / 10); }
+          }
+          medidaDepois = { desvioMaximoMm: maior, ponto, retalho, coordenadaMm: coord };
+        }
+      }
+      /* a nitidez que sobra depois dos refinos, de volta à escala de 0 a 1 do passo (níveis = 10 c²) */
+      const nitidezQueSobra = (c) => {
+        const niveis = nitidezDoVinco(c);
+        if (niveis === NITIDEZ_INFINITA) return c;
+        return Math.sqrt(Math.max(0, niveis - alinharSuperficie.refinos) / NITIDEZ_VIVA);
+      };
+      refinada = {
+        nomes, pais, posicoes: modelo.vertices, faces: modelo.faces.map((f) => f.map((i) => nomes[i])),
+        vincos: vincosNomeados.map((v) => ({ nome: v.nome, pontos: v.pontos, nitidez: nitidezQueSobra(v.nitidez) })), curvas: curvasNomeadas,
+      };
+    }
+    /* a medida entre os vértices, na gaiola que sai (a da rede, ou a refinada) */
+    let entreVertices = null;
+    if (elegiveis.length) {
+      const r = refinarComAlvos(modelo);
+      const { fns, dono } = alvosDosVertices(r);
+      const lim = limitesDe(r);
+      const desvio = lim.map((lp, i) => (r.elegivel[i] ? sub(avaliarAlvo(lp, fns[i], dono[i]), lp) : null));
+      let maior = 0; let coordDoDesvio = null; let retalhoDoDesvio = null;
+      for (let i = r.nV; i < lim.length; i++) {
+        if (!desvio[i]) continue;
+        const d = norma(desvio[i]);
+        if (d > maior) { maior = d; coordDoDesvio = lim[i].map((c) => Math.round(c * 10) / 10); retalhoDoDesvio = dono[i]; }
+      }
+      let inclinacao = 0; let coordDaInclinacao = null; let retalhoDaInclinacao = null;
+      const porRetalho = new Map();
+      const doRetalho = (nome) => { if (!porRetalho.has(nome)) porRetalho.set(nome, { desvioMm: 0, inclinacaoGraus: 0 }); return porRetalho.get(nome); };
+      for (let i = r.nV; i < lim.length; i++) if (desvio[i]) { const o = doRetalho(dono[i]); o.desvioMm = Math.max(o.desvioMm, norma(desvio[i])); }
+      r.faces.forEach((f, fi) => {
+        for (let k = 0; k < f.length; k++) {
+          const a = f[k]; const b = f[(k + 1) % f.length];
+          if (a > b || !desvio[a] || !desvio[b]) continue;
+          const comprimento = norma(sub(lim[a], lim[b]));
+          if (!(comprimento > 1e-9)) continue;
+          const graus = Math.atan(norma(sub(desvio[a], desvio[b])) / comprimento) * 180 / Math.PI;
+          const o = doRetalho(r.donoDaFace[fi]); if (graus > o.inclinacaoGraus) o.inclinacaoGraus = graus;
+          if (graus > inclinacao) { inclinacao = graus; coordDaInclinacao = [0, 1, 2].map((c) => Math.round((lim[a][c] + lim[b][c]) * 5) / 10); retalhoDaInclinacao = r.donoDaFace[fi]; }
+        }
+      });
+      entreVertices = { desvioMm: maior, coordDoDesvio, retalhoDoDesvio, inclinacao, coordDaInclinacao, retalhoDaInclinacao, porRetalho };
+    }
     superficiesSaida = {
       alinhada: Boolean(alinharSuperficie),
       pontosElegiveis: elegiveis.length,
@@ -2021,7 +2187,30 @@ export function gaiolaPorRede(definicaoDada) {
       retalhoDoDesvio: medidaDepois.retalho,
       coordenadaMm: medidaDepois.coordenadaMm,
       toleranciaMm,
+      refinos: alinharSuperficie?.refinos ?? 0,
+      ...(entreVertices ? {
+        desvioEntreVerticesMm: Math.round(entreVertices.desvioMm * 1000) / 1000,
+        retalhoDoDesvioEntreVertices: entreVertices.retalhoDoDesvio,
+        coordenadaDoDesvioEntreVerticesMm: entreVertices.coordDoDesvio,
+        inclinacaoDoDesvioGraus: Math.round(entreVertices.inclinacao * 1000) / 1000,
+        retalhoDaInclinacao: entreVertices.retalhoDaInclinacao,
+        coordenadaDaInclinacaoMm: entreVertices.coordDaInclinacao,
+        entreVerticesPorRetalho: Object.fromEntries([...entreVertices.porRetalho].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([nome, o]) => [nome, { desvioMm: Math.round(o.desvioMm * 1000) / 1000, inclinacaoGraus: Math.round(o.inclinacaoGraus * 1000) / 1000 }])),
+      } : {}),
     };
+    if (alinharSuperficie && entreVertices && entreVertices.desvioMm > alinharSuperficie.toleranciaEntreVerticesMm) {
+      const acima = [...entreVertices.porRetalho].filter(([, o]) => o.desvioMm > alinharSuperficie.toleranciaEntreVerticesMm).map(([nome]) => nome).sort();
+      avisos.push({
+        ref: 'desvioEntreVertices',
+        retalho: entreVertices.retalhoDoDesvio,
+        retalhos: acima,
+        desvioEntreVerticesMm: superficiesSaida.desvioEntreVerticesMm,
+        toleranciaEntreVerticesMm: alinharSuperficie.toleranciaEntreVerticesMm,
+        inclinacaoGraus: superficiesSaida.inclinacaoDoDesvioGraus,
+        coordenadaMm: entreVertices.coordDoDesvio,
+        texto: `no retalho ${citar(entreVertices.retalhoDoDesvio)}, perto de [${entreVertices.coordDoDesvio.map((x) => br(x)).join(', ')}] mm, a superfície limite se afasta ${br(superficiesSaida.desvioEntreVerticesMm)} mm da superficie declarada ENTRE os vértices da gaiola (acima de ${br(alinharSuperficie.toleranciaEntreVerticesMm)} mm; ${acima.length} retalho(s) acima: ${lista(acima.slice(0, 8))}), com o desvio inclinando até ${br(superficiesSaida.inclinacaoDoDesvioGraus)} grau(s) em meia célula: o alinhamento só prende a superfície nos vértices, e onde a malha muda de arranjo esse desvio vira vale ao longo da curva entre os retalhos; declare alinharSuperficie: { refinos: ${alinharSuperficie.refinos + 1} } com um nível a menos na subdivisão, ou adense o passo das curvas desses retalhos`,
+      });
+    }
     if (elegiveis.length && medidaDepois.desvioMaximoMm > toleranciaMm) {
       avisos.push({
         ref: 'desvioDeSuperficie',
@@ -2044,6 +2233,16 @@ export function gaiolaPorRede(definicaoDada) {
   if (cantos.size) passo.cantos = vertices.filter((v) => cantos.has(v));
   if (medidas.length) passo.medidas = medidas;
   if (marcarCurvas) passo.curvas = curvasMarcadas;
+  if (refinada) {
+    /* a gaiola refinada e alinhada é a que vai ao passo: os pontos da rede continuam com o nome e ganham a posição do refino, e os pontos
+       novos entram depois deles; sem `medidas`, porque a cota de um ponto da rede resolvida na gaiola refinada desfaria o alinhamento em volta */
+    refinada.nomes.forEach((id, i) => { pontos[id] = refinada.posicoes[i].map((x) => x / MM); });
+    passo.vertices = [...refinada.nomes];
+    passo.faces = refinada.faces;
+    passo.vincos = refinada.vincos;
+    delete passo.medidas;
+    if (marcarCurvas) passo.curvas = refinada.curvas;
+  }
   if (alisarSuperficie && alisarSuperficie.onda !== null) {
     /* a mesma faixa que o ajuste cobra, dita aqui em mm e com o passo da rede (a metade declarada, na simetria) */
     const indiceDoPonto = new Map(vertices.map((id, k) => [id, k]));
@@ -2458,6 +2657,7 @@ export function gaiolaPorRede(definicaoDada) {
   }
   const ordenadas = {};
   for (const id of ordemDosVertices) ordenadas[id] = origens[id];
+  if (refinada) for (const [id, { nivel, de }] of refinada.pais) ordenadas[id] = { tipo: 'refino', nivel, de };
   const fixacao = { divisoes: Object.fromEntries(usados.map((a) => [chaveDoArco(a), a.n])), fracoes: Object.fromEntries([...fracaoDoVertice].map(([id, v]) => [id, v.noArco])) };
   const estrutura = {
     definicao: semCoordenadas,
