@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { nucleo } from './nucleo.js';
 import { gaiolaPorRede } from './gaiola-por-rede.js';
-import { subdividirCatmullClark, refinarGaiola, nitidezDoVinco } from './subdivisao.js';
+import { subdividirCatmullClark, refinarGaiola, limitesDaGaiola, nitidezDoVinco } from './subdivisao.js';
 import { faixaDeContornoNaRede, ErroFaixaDeContorno, FICHA } from './faixa-de-contorno-na-rede.js';
 import {
   montarChapaDeProva,
@@ -918,6 +918,45 @@ describe('alinharSuperficie: o desvio entre os vértices e o alinhamento no refi
     const larga = redeDoVao({ toleranciaEntreVerticesMm: 0.5 });
     expect(larga.avisos.some((a) => a.ref === 'desvioEntreVertices')).toBe(false);
     expect(larga.superficies.desvioEntreVerticesMm).toBe(s.desvioEntreVerticesMm);
+  });
+
+  it('sem refinos o alinhamento mira a superfície que a subdivisão entrega, com a nitidez do vinco em níveis (10 c²)', () => {
+    /* duas chapas lado a lado com um vinco de nitidez 0,5 entre elas e uma superfície curva. O ponto que o alinhamento prende não está no
+       vinco, e o limite dele não depende da nitidez dos vincos vizinhos (a estrela de um vértice liso só tem arestas lisas): a conversão em
+       níveis não muda a posição alinhada, e o teste prende as duas coisas, a conversão no modelo e a posição final na superfície declarada */
+    const sup = ([x, , z]) => [x, 6 + 12 * Math.sin(x / 90) * Math.cos(z / 110), z];
+    const P2 = (x, z) => sup([x, 0, z]);
+    const nos = { A: P2(0, 0), B: P2(400, 0), C: P2(400, 400), D: P2(0, 400), M0: P2(200, 0), M1: P2(200, 400) };
+    const reta = (nome, a, b, n) => ({ nome, pontos: [a, ...Array.from({ length: n - 1 }, (_, k) => { const t = (k + 1) / n; return P2(nos[a][0] + (nos[b][0] - nos[a][0]) * t, nos[a][2] + (nos[b][2] - nos[a][2]) * t); }), b] });
+    const montar = (vinco) => gaiolaPorRede({
+      passo: 100, fora: [0, 1, 0], nos,
+      curvas: [reta('ab', 'A', 'M0', 2), reta('bb', 'M0', 'B', 2), reta('dir', 'B', 'C', 4), reta('cc', 'C', 'M1', 2), reta('dd', 'M1', 'D', 2), reta('esq', 'D', 'A', 4), { ...reta('meio', 'M0', 'M1', 4), vinco }],
+      retalhos: [
+        { nome: 'r1', borda: ['ab', 'meio', 'dd', 'esq'], superficie: sup },
+        { nome: 'r2', borda: ['bb', 'dir', 'cc', 'meio'], superficie: sup },
+      ],
+      alinharSuperficie: true,
+    });
+    const limitesCom = (rede, nitidezDe) => {
+      const nomes = rede.passo.vertices; const ind = new Map(nomes.map((n, i) => [n, i]));
+      const vincos = rede.passo.vincos.flatMap((v) => v.pontos.slice(1).map((p, k) => [ind.get(v.pontos[k]), ind.get(p), nitidezDe(v.nitidez)]));
+      const lim = limitesDaGaiola({ vertices: nomes.map((n) => rede.pontos[n].map((c) => c * 1000)), faces: rede.passo.faces.map((f) => f.map((n) => ind.get(n))), vincos, cantos: (rede.passo.cantos ?? []).map((n) => ind.get(n)) });
+      return { lim, ind, nomes };
+    };
+    const rede = montar(0.5);
+    const { lim, ind, nomes } = limitesCom(rede, nitidezDoVinco);
+    const nosVinco = new Set(rede.passo.vincos.flatMap((v) => v.pontos));
+    const lisos = nomes.filter((n) => !nosVinco.has(n) && rede.pontos[n][0] * 1000 > 1 && rede.pontos[n][0] * 1000 < 399 && rede.pontos[n][2] * 1000 > 1 && rede.pontos[n][2] * 1000 < 399);
+    expect(lisos.length).toBeGreaterThan(5);
+    /* o modelo do alinhamento e o do passo dão o mesmo limite nos vértices lisos, com a nitidez crua, em níveis ou viva */
+    for (const nitidezDe of [(c) => c, () => Infinity]) {
+      const outro = limitesCom(rede, nitidezDe).lim;
+      for (const n of lisos) expect(Math.hypot(...lim[ind.get(n)].map((c, k) => c - outro[ind.get(n)][k]))).toBeLessThan(1e-9);
+    }
+    expect(rede.superficies.desvioMaximoMm).toBeLessThan(0.02);
+    /* a posição alinhada é a mesma com vinco 0,5 ou vivo: o vinco não entra na conta do vértice liso */
+    const viva = montar('viva');
+    for (const n of lisos) expect(Math.hypot(...rede.pontos[n].map((c, k) => (c - viva.pontos[n][k]) * 1000))).toBeLessThan(1e-6);
   });
 
   it('refinos: 0 e o padrão devolvem a mesma gaiola, com as medidas e os vincos como eram', () => {

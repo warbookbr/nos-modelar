@@ -1962,7 +1962,8 @@ export function gaiolaPorRede(definicaoDada) {
     const facesIdx = faces.map((f) => f.map((id) => idxDoVertice.get(id)));
     const vincosIdx = [];
     for (const v of vincos) {
-      const nit = v.nitidez === 'viva' ? NITIDEZ_VIVA : (typeof v.nitidez === 'number' ? v.nitidez : 0.5);
+      /* a nitidez em níveis que o passo `subdivisao` usa (10 c², `nitidezDoVinco`): o alinhamento mira a superfície que sai */
+      const nit = nitidezDoVinco(typeof v.nitidez === 'number' || v.nitidez === 'viva' ? v.nitidez : 0.5);
       for (let k = 0; k < v.pontos.length - 1; k++) {
         const a = v.pontos[k];
         const b = v.pontos[k + 1];
