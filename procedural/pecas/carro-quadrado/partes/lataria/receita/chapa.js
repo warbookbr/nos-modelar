@@ -38,7 +38,7 @@ function pontoFrenteOuTraseira(arr, j) {
 }
 
 /* interpola x(z, y) da pele externa da lateral como superfície suave C1 bicúbica (Catmull-Rom centrípeta em y e em z
-   sobre TODAS as estações, incluindo as intermediárias 1550, 1235 e -1125), zerando quebras de tangente nas fronteiras dos arcos */
+   sobre TODAS as estações, incluindo as intermediárias de secoesIntermediarias), zerando quebras de tangente nas fronteiras dos arcos */
 function criarAvaliadorLateral(T) {
   const todasSecoes = new Map();
   for (const z of T.estacoes) todasSecoes.set(z, T.secoes[String(z)]);
@@ -169,7 +169,7 @@ function calcularChapa(T) {
 
   /* níveis inferiores (soleira, baixo, meio) pulam os dois vãos de arco (i = 1 dianteiro, i = 5 traseiro);
      apoio (j = 3) forma a borda superior dos vãos de arco, mantendo vinco (j = 4) 100% em valência 4 com faixa uniforme de 40 mm;
-     nos vãos de arco, apoio..eixo preservam as estações intermediárias 1550, 1235 e -1125 como pontos-chave para zero afundamento do capô */
+     apoio..eixo passam por todas as estações intermediárias da TABELA (1550, 1235, 1000 e -1125) como pontos-chave para zero afundamento do capô */
   const VAO_ARCO_D = 1;
   const VAO_ARCO_T = 5;
   const vaosArco = new Set([VAO_ARCO_D, VAO_ARCO_T]);
@@ -211,14 +211,13 @@ function calcularChapa(T) {
       const pts = [];
       for (let i = 0; i < zs.length; i += 1) {
         pts.push(nome(i, j));
-        if (i === VAO_ARCO_D) {
-          for (const zStr of ['1550', '1235']) {
+        /* as estações intermediárias da TABELA que caem entre esta estação e a seguinte, da frente para trás */
+        if (i + 1 < T.estacoes.length) {
+          const entre = Object.keys(pontosIntermediarios).filter((zStr) => Number(zStr) < T.estacoes[i] && Number(zStr) > T.estacoes[i + 1]).sort((a, b) => Number(b) - Number(a));
+          for (const zStr of entre) {
             const pi = pontoIntermediario(zStr, j);
             if (pi) pts.push(pi);
           }
-        } else if (i === VAO_ARCO_T) {
-          const pi = pontoIntermediario('-1125', j);
-          if (pi) pts.push(pi);
         }
       }
       if (j >= 6 && T.tetoMonotono) {

@@ -28,6 +28,8 @@ export const TABELA = {
   secoesIntermediarias: {
     1550:    [[780, 255], [810, 425], [825, 615], [818, 732], [766, 794], [708, 804], 810],
     1235:    [[790, 255], [820, 425], [835, 620], [830, 750], [774, 846], [718, 856], 864],
+    /* na reta entre 1235 e 832: sem ela a curva longitudinal afundava o para-lama até 15 mm abaixo da borda reta do capô em z 1000, puxada pela subida da coluna A logo depois de 832 (medido em 2026-11-28) */
+    1000:    [[792.9, 255], [822.9, 425], [837.9, 622.9], [834.7, 761.7], [775.2, 882.7], [723.8, 895.7], 904.8],
     '-1125': [[795, 255], [825, 425], [840, 632], [838, 792], [775, 945], [612, 1380], 1396],
   },
   frente: [
@@ -66,8 +68,9 @@ export const TABELA = {
   aberturas: {
     /* contorno real da porta (vista x): soleira contínua em y = 255..328, coluna A fixa na frente com curva ampla (r = 135 mm concêntrica ao vidro), calha do teto em y = 1342 e coluna B fixa atrás */
     porta: [[820, 338, 16], [818, 918, 18], [745, 938, 18], [280, 1342, 135], [-388, 1342, 16], [-398, 945, 14], [-390, 338, 16]],
-    /* contorno real do porta-malas (vista z '-'): a aresta de cima acompanha a coroa do teto (1.348 mm no centro, 1.333 mm em x = 570: a coroa mede 15 mm nesse trecho), para ficar em z quase constante de cima, acima do para-choque, acompanhando Curva 4 interna das lanternas e preservando colunas D fixas */
-    tampaTraseira: [[-628, 524, 14], [628, 524, 14], [656, 842, 18], [570, 1333, 28], [380, 1340, 0], [190, 1345.5, 0], [0, 1348, 0], [-190, 1345.5, 0], [-380, 1340, 0], [-570, 1333, 28], [-656, 842, 18]],
+    /* contorno real do porta-malas, em pontos sobre a pele (x, y, z, raio do filete): a aresta de cima acompanha a coroa do teto (1.348 mm no centro, 1.333 mm em x = 570) e fica em z -1.462, onde o teto ainda sobe só 15 graus. O recorte olha de trás e de cima a 30 graus (tampaTraseiraVista): olhando só de trás (vista z) o teto ficava rasante ao corte, e os 4 mm de recuo viravam 15 mm de fenda sobre a pele, com a parede do corte numa cunha de 31 mm. Os z saem da pele medida em 2026-11-28 (raio por z na traseira, ajuste da altura do teto por z no topo). */
+    tampaTraseira: [[-628, 524, -1997.3, 14], [628, 524, -1997.3, 14], [656, 842, -2018.9, 18], [570, 1333, -1466, 28], [380, 1340, -1461.5, 0], [190, 1345.5, -1461.8, 0], [0, 1348, -1461.8, 0], [-190, 1345.5, -1461.8, 0], [-380, 1340, -1461.5, 0], [-570, 1333, -1466, 28], [-656, 842, -2018.9, 18]],
+    tampaTraseiraVista: [0, 0.5, -0.866],
     /* vão frontal para grade + faróis; o recorte do capô (topo + lábio até y = 700) entra via subtrair dedicado */
     frontal: [[-742, 568, 12], [742, 568, 12], [742, 700, 12], [-742, 700, 12]],
     /* Curva 4: borda interna acompanha o trapézio da tampa (634 embaixo subindo para 664 em cima) */
@@ -203,6 +206,7 @@ export function gerarPassos(T) {
   const idFrPd = proxId();
   const idFrPe = proxId();
   const idFrTr = proxId();
+  const idVedTampa = proxId();
 
   const passosChapa = [
     ['subdivisao', { origemId: 1, ...passoRede, cantos: cantosChapa, borda: 'cantos', niveis: T.chapa.niveis, espessura: m(T.chapa.espessura), costuraExata: true }],
@@ -214,7 +218,9 @@ export function gerarPassos(T) {
     ['aberturaPorContorno', { origemId: 9, chapa: { origem: { op: 'aberturaPorContorno', id: 8 } }, vista: T.vidros.paraBrisaVista, sentido: '+', lente: true, recuoDaLente: m(7), contorno: contornoComFilete(projetarVista(T.vidros.paraBrisaVista, T.vidros.paraBrisa)) }],
     /* gera a borracha do para-brisa logo após a abertura 9, antes de vaoCapo tocar as faces vizinhas */
     ['friso', { origemId: idFrPb, superficie: { op: 'aberturaPorContorno', id: 9 }, linha: { nome: 'borrachaParaBrisa' }, perfil: perfBorracha }],
-    ['aberturaPorContorno', { origemId: 10, chapa: { origem: { op: 'aberturaPorContorno', id: 9 } }, vista: 'z', sentido: '-', lente: true, recuoDaLente: m(4), contorno: contornoComFilete(T.aberturas.tampaTraseira) }],
+    ['aberturaPorContorno', { origemId: 10, chapa: { origem: { op: 'aberturaPorContorno', id: 9 } }, vista: T.aberturas.tampaTraseiraVista, sentido: '+', lente: true, recuoDaLente: m(4), contorno: contornoComFilete(projetarVista(T.aberturas.tampaTraseiraVista, T.aberturas.tampaTraseira)) }],
+    /* vedação da fenda da tampa: borracha dentro da fenda, rente à pele (0,2 mm acima dela) e 6 mm para dentro, ao longo da borda inteira do vão, que fecha a vista do interior oco pela fenda de 4 mm (de cima ela mostrava o fundo da cena) */
+    ['friso', { origemId: idVedTampa, superficie: { op: 'aberturaPorContorno', id: 10 }, linha: { nome: 'vedacaoTampaTraseira' }, perfil: { retangulo: { largura: m(4), profundidade: m(6.2), centro: [m(-2.3), m(-2.9)] } } }],
     ['aberturaPorContorno', { origemId: 11, chapa: { origem: { op: 'aberturaPorContorno', id: 10 } }, vista: 'z', sentido: '-', simetria: 'x', contorno: contornoComFilete(T.aberturas.lanternaTraseira) }],
     ['aberturaPorContorno', { origemId: 15, chapa: { origem: { op: 'aberturaPorContorno', id: 11 } }, vista: 'x', sentido: '+', lente: true, recuoDaLente: m(2.5), contorno: contornoComFilete(T.aberturas.tampaTanque) }],
     ...vaoCapo.passos,
@@ -250,6 +256,7 @@ export function gerarPassos(T) {
     ['friso', { origemId: idFrLat, superficie: { op: 'aberturaPorContorno', id: 8 }, linha: { nome: 'borrachaLateralTraseiro' }, perfil: perfBorracha }],
     ['parte', { nome: 'borrachaVidros', material: 'borrachaVidro', sel: { origem: { op: 'friso', id: idFrLat } } }],
     ['parte', { nome: 'borrachaVidros', material: 'borrachaVidro', sel: { origem: { op: 'friso', id: idFrPb } } }],
+    ['parte', { nome: 'tampaTraseira', material: 'borrachaVidro', sel: { origem: { op: 'friso', id: idVedTampa } } }],
   ];
 
   const aliasesChapa = [];
@@ -364,7 +371,7 @@ const receita = {
       { nome: 'vaoPortaEsquerda', superficie: { op: 'aberturaPorContorno', id: 7 }, semMoldura: { motivo: 'a porta esquerda separada fecha o vão com fenda física real de 4 mm' } },
       { nome: 'vidroLateralTraseiro', superficie: { op: 'aberturaPorContorno', id: 8 }, frisos: ['borrachaLateralTraseiro'] },
       { nome: 'paraBrisa', superficie: { op: 'aberturaPorContorno', id: 9 }, frisos: ['borrachaParaBrisa'] },
-      { nome: 'vaoTampaTraseira', superficie: { op: 'aberturaPorContorno', id: 10 }, semMoldura: { motivo: 'a tampa traseira separada fecha o vão com fenda física real de 4 mm' } },
+      { nome: 'vaoTampaTraseira', superficie: { op: 'aberturaPorContorno', id: 10 }, frisos: ['vedacaoTampaTraseira'] },
       { nome: 'vaoLanternaTraseira', superficie: { op: 'aberturaPorContorno', id: 11 }, semMoldura: { motivo: 'as lanternas traseiras fecham o vão diretamente' } },
       { nome: 'vidroPortaDireita', superficie: { op: 'aberturaPorContorno', id: 12 }, frisos: ['borrachaPortaDireita'] },
       { nome: 'vidroPortaEsquerda', superficie: { op: 'aberturaPorContorno', id: 13 }, frisos: ['borrachaPortaEsquerda'] },

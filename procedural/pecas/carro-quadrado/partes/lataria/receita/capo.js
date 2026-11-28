@@ -7,14 +7,14 @@ const NIVEIS_CAPO = ['borda', 'canal', 'vinco', 'eixo'];
 /* altura da superfície do capô alinhada com a chapa nos para-lamas, com ressalto central suave entre os 2 vincos longitudinais */
 export function derivarCapo() {
   /* estações longitudinais: 0 = lábio frontal (dobra de lombada), 1 = topo frontal, 2..5 = corpo do capô até a base do para-brisa.
-     borda externa segue reta exata de x = 694 (z = 2016) até x = 740 (z = 852), mantendo fenda física uniforme de 4 mm com a chapa. */
+     borda externa a 4 mm para dentro da parede do vão (x = 698 em z = 2040 a 744 em z = 848) em cada estação, e na altura da chapa medida junto à parede (2026-11-28): acima dela o capô fazia degrau de até 15 mm perto do para-brisa. */
   const est = [
-    { z: 2002, borda: [694, 704],   canal: [580, 706], vinco: [530, 708], eixo: 710 }, // lábio inferior frontal alinhado com a testa dos para-lamas
-    { z: 1994, borda: [694.5, 738], canal: [580, 742], vinco: [532, 748], eixo: 754 }, // dobra frontal de lombada
-    { z: 1910, borda: [698.2, 746], canal: [586, 750], vinco: [538, 758], eixo: 764 }, // início do plano do capô
-    { z: 1550, borda: [712.4, 804], canal: [612, 808], vinco: [564, 818], eixo: 825 },
-    { z: 1235, borda: [724.9, 856], canal: [634, 860], vinco: [590, 870], eixo: 878 },
-    { z: 852,  borda: [740, 922],   canal: [656, 925], vinco: [615, 932], eixo: 938 }, // borda traseira junto ao para-brisa
+    { z: 2002, borda: [695.5, 704],   canal: [580, 706], vinco: [530, 708], eixo: 710 }, // lábio inferior frontal alinhado com a testa dos para-lamas
+    { z: 1994, borda: [695.8, 738], canal: [580, 742], vinco: [532, 748], eixo: 754 }, // dobra frontal de lombada
+    { z: 1910, borda: [699, 746], canal: [586, 750], vinco: [538, 758], eixo: 764 }, // início do plano do capô
+    { z: 1550, borda: [712.9, 802.5], canal: [612, 808], vinco: [564, 818], eixo: 825 },
+    { z: 1235, borda: [725.1, 853.5], canal: [634, 860], vinco: [590, 870], eixo: 878 },
+    { z: 852,  borda: [740, 915.5],   canal: [656, 925], vinco: [615, 932], eixo: 938 }, // borda traseira junto ao para-brisa
   ];
 
   const nos = {};
