@@ -1,6 +1,6 @@
 # Mesma malha em qualquer motor: medir se a malha do acervo sai igual em outro motor de JavaScript e com outra versão da Manifold
 
-**Estado:** ativo
+**Estado:** concluído
 
 **Núcleo:** não
 
@@ -57,6 +57,12 @@ Se a outra versão do Node não puder ser instalada no ambiente, o ensaio fica c
 
 ## Decisão da pessoa
 
+Decidido pela pessoa em 2026-11-29 ("pode seguir com suas recomendações"), sobre a medida da fatia 1: a promessa de malha igual bit a bit vale dentro do mesmo motor (o Node dos gates e do CI), e entre motores diferentes aceita-se a diferença de último dígito; a Manifold 3.5.5 não muda nenhuma peça e não pede ação; as duas diferenças grandes do Chromium (o pneu da roda esportiva com 0,05 mm e a bicicleta urbana com duas faces a menos) vão a uma investigação por agente, sem plano, que diz se a correção precisa de plano.
+
 ## Andamento
 
+A fatia 1 foi feita em 2026-11-29 com `npm run malha:motores` sobre as 147 peças: Node 22 contra Node 20 e Manifold 3.5.4 contra 3.5.5 sem nenhuma diferença, Node 24 com 9 peças diferentes até 5,7e-11 m, e o Chromium com 88 de 142 peças diferentes, quase todas no último dígito, salvo o pneu da roda esportiva (4,98e-5 m) e a bicicleta urbana (59.261 contra 59.259 faces); cinco partes do sedã não abrem na página do ensaio porque a receita importa `node:url` ([banco de provas](../banco-de-provas/malha-entre-motores-2026-11-29/README.md)).
+
 ## Fechamento
+
+Concluído em 2026-11-29. Entregou a ferramenta `npm run malha:motores`, com teste de defeito plantado, e a tabela dos cinco ensaios no banco de provas. Gates verdes no envio. A decisão da pessoa fixa o critério da promessa por motor; a investigação do pneu e da bicicleta no Chromium segue fora de plano.

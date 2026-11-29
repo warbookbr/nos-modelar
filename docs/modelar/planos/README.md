@@ -10,8 +10,7 @@
 4. [ferramentas e documentação](2026-11-26-ferramentas-e-documentacao.md). Território: o registro de ferramentas, o `tools/README.md`, o roteador e os roteiros, a página de entrada, cinco agentes, `.claude/settings.json` e `.mcp.json`. Toda ferramenta registrada e o roteador cobrindo o trabalho inteiro.
 5. [reduzir polígonos](2026-11-27-reduzir-poligonos.md). Território: o redutor de malha novo, as duas exportações, o `descrever` e as peças do furgão realista. A malha exportada com menos faces e desvio medido, e as peças pequenas densas reduzidas na origem.
 6. [booleana conferida por volume](2026-11-29-booleana-conferida-por-volume.md). Território: a função de volume do núcleo, a ferramenta, os testes e o banco de provas. A booleana errada medida e recusada.
-7. [mesma malha em qualquer motor](2026-11-29-mesma-malha-em-qualquer-motor.md). Território: a ferramenta, o teste e o banco de provas. A malha do acervo medida em outro motor.
-8. [robô humanoide](2026-11-14-modelagem-de-robo.md). Território: o robô e o esqueleto.
+7. [robô humanoide](2026-11-14-modelagem-de-robo.md). Território: o robô e o esqueleto.
 
 A lista está em ordem de prioridade. A ordem desempata quando dois planos precisam do mesmo arquivo: o de menor prioridade espera ou pede à pessoa que mude o território.
 
