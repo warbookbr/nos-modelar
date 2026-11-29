@@ -71,9 +71,20 @@ export function derivarParachoques(T) {
     estacoes: { passo: 120, graus: 15, flecha: 1.5 },
   });
 
+  /* para-choque traseiro: faixa fina e baixa, com o topo em dois níveis (alto sob as lanternas, um degrau mais baixo entre elas) e a parte de baixo
+     recolhida para dentro; o degrau é o corte de uma caixa em `passosParachoques`, e o filete claro corre a volta toda em três trechos, cada um na
+     altura do topo do seu trecho */
   const pt = T.parachoqueTraseiro;
   const yt = (pt.y0 + pt.y1) / 2;
   const ht = (pt.y1 - pt.y0) / 2;
+  const secaoT = [
+    { u: -pt.recuo, v: -ht, nome: 'baseIn' },
+    { u: pt.saia, v: -ht, nome: 'baseOut' },
+    { u: pt.avanco - pt.recolhe, v: -ht * 0.25, nome: 'saiaMeio' },
+    { u: pt.avanco, v: ht * 0.35, nome: 'ombro' },
+    { u: pt.avanco - 8, v: ht, nome: 'topoOut' },
+    { u: -pt.recuo, v: ht, nome: 'topoIn' },
+  ];
   const pcT = gaiolaVarrida({
     nome: 'pcT',
     trilho: {
@@ -86,14 +97,7 @@ export function derivarParachoques(T) {
       raios: pt.raioCanto,
     },
     quadro: { v: [0, 1, 0], virar: true },
-    secao: [
-      { u: -pt.recuo, v: -ht, nome: 'baseIn' },
-      { u: pt.saia, v: -ht, nome: 'baseOut' },
-      { u: pt.avanco - 10, v: -ht * 0.42, nome: 'saiaMeio' },
-      { u: pt.avanco, v: ht * 0.78, nome: 'ombro' },
-      { u: pt.avanco - 10, v: ht, nome: 'topoOut' },
-      { u: -pt.recuo, v: ht, nome: 'topoIn' },
-    ],
+    secao: secaoT,
     fechada: true,
     tampas: true,
     vincos: [
@@ -106,36 +110,42 @@ export function derivarParachoques(T) {
     estacoes: { passo: 120, graus: 15, flecha: 1.5 },
   });
 
-  const yft = pt.frisoY;
+  /* u da superfície de fora na altura y (a lateral da seção entre o ombro e o topo, para o filete assentar nela) */
+  const uDeFora = (y) => {
+    const v = y - yt;
+    const [v0, u0] = [ht * 0.35, pt.avanco];
+    const [v1, u1] = [ht, pt.avanco - 8];
+    return v <= v0 ? u0 : u0 + ((u1 - u0) * (v - v0)) / (v1 - v0);
+  };
   const hft = pt.frisoAlt / 2;
-  const pcTFriso = gaiolaVarrida({
-    nome: 'pcTFriso',
-    trilho: {
-      pontos: [
-        [pt.xTrilho, yft, pt.zLateral - 6],
-        [pt.xTrilho, yft, pt.zTras],
-        [-pt.xTrilho, yft, pt.zTras],
-        [-pt.xTrilho, yft, pt.zLateral - 6],
+  const friso = (nome, yft, pontos) => {
+    const uf = uDeFora(yft);
+    return gaiolaVarrida({
+      nome,
+      trilho: { pontos, raios: pt.raioCanto },
+      quadro: { v: [0, 1, 0], virar: true },
+      secao: [
+        { u: uf - 4, v: -hft, nome: 'bIn' },
+        { u: uf + pt.frisoSaida, v: -hft, nome: 'bOut' },
+        { u: uf + pt.frisoSaida, v: hft, nome: 'tOut' },
+        { u: uf - 4, v: hft, nome: 'tIn' },
       ],
-      raios: pt.raioCanto,
-    },
-    quadro: { v: [0, 1, 0], virar: true },
-    secao: [
-      { u: pt.avanco - 8, v: -hft, nome: 'bIn' },
-      { u: pt.avanco + pt.frisoSaida, v: -hft, nome: 'bOut' },
-      { u: pt.avanco + pt.frisoSaida, v: hft, nome: 'tOut' },
-      { u: pt.avanco - 8, v: hft, nome: 'tIn' },
-    ],
-    fechada: true,
-    tampas: true,
-    vincos: [
-      { linha: 'bOut', nitidez: 0.8 },
-      { linha: 'tOut', nitidez: 0.8 },
-    ],
-    estacoes: { passo: 120, graus: 15, flecha: 1.5 },
-  });
+      fechada: true,
+      tampas: true,
+      vincos: [
+        { linha: 'bOut', nitidez: 0.8 },
+        { linha: 'tOut', nitidez: 0.8 },
+      ],
+      estacoes: { passo: 120, graus: 15, flecha: 1.5 },
+    });
+  };
+  const yAlto = pt.y1 - pt.frisoDoTopo;
+  const yBaixo = pt.yDegrau - pt.frisoDoTopo;
+  const pcTFrisoD = friso('pcTFrisoD', yAlto, [[pt.xTrilho, yAlto, pt.zLateral - 6], [pt.xTrilho, yAlto, pt.zTras], [pt.xDegrau, yAlto, pt.zTras]]);
+  const pcTFrisoM = friso('pcTFrisoM', yBaixo, [[pt.xDegrau, yBaixo, pt.zTras], [-pt.xDegrau, yBaixo, pt.zTras]]);
+  const pcTFrisoE = friso('pcTFrisoE', yAlto, [[-pt.xDegrau, yAlto, pt.zTras], [-pt.xTrilho, yAlto, pt.zTras], [-pt.xTrilho, yAlto, pt.zLateral - 6]]);
 
-  return { pcD, pcDFriso, pcT, pcTFriso };
+  return { pcD, pcDFriso, pcT, pcTFrisoD, pcTFrisoM, pcTFrisoE };
 }
 
 export function passosParachoques(T, varridos, proxId, passosChapa, pontosChapa, aliasesChapa = []) {
@@ -175,9 +185,23 @@ export function passosParachoques(T, varridos, proxId, passosChapa, pontosChapa,
   passos.push(['parte', { nome: 'parachoqueDianteiro', sel: { origem: oPcD }, material: 'plasticoPreto' }]);
   passos.push(['parte', { nome: 'parachoqueDianteiro', sel: { origem: oPcDFriso }, material: 'frisoClaro' }]);
 
-  const [oPcT, oPcTFriso] = cortarPeloArco(T.parachoqueTraseiro.corteDoArco, T.arcos.traseiro, [sub(varridos.pcT, 1), sub(varridos.pcTFriso, 1)]);
+  /* o degrau do topo: uma caixa subtraída do corpo e do filete do meio entre as lanternas (|x| < xDegrau), de yDegrau para cima */
+  const pt = T.parachoqueTraseiro;
+  const caixaDegrau = () => {
+    const id = proxId();
+    const [x, y0, y1, z0, z1] = [pt.xDegrau, pt.yDegrau, pt.y1 + 40, pt.zTras - 100, pt.zTras + 90];
+    passos.push(['subdivisao', { origemId: id, niveis: 0,
+      vertices: [[-x, y0, z0], [x, y0, z0], [x, y0, z1], [-x, y0, z1], [-x, y1, z0], [x, y1, z0], [x, y1, z1], [-x, y1, z1]].map(([a, b, c]) => [m(a), m(b), m(c)]),
+      faces: [[0, 1, 2, 3], [7, 6, 5, 4], [0, 4, 5, 1], [1, 5, 6, 2], [2, 6, 7, 3], [3, 7, 4, 0]] }]);
+    return { op: 'subdivisao', id };
+  };
+  const [oPcTAntes, oPcTFrisoD, oPcTFrisoE] = cortarPeloArco(T.parachoqueTraseiro.corteDoArco, T.arcos.traseiro, [sub(varridos.pcT, 1), sub(varridos.pcTFrisoD, 1), sub(varridos.pcTFrisoE, 1)]);
+  const oPcTFrisoM = sub(varridos.pcTFrisoM, 1);
+  const idDegrau = proxId();
+  passos.push(['subtrair', { origemId: idDegrau, solidos: [{ origem: oPcTAntes }, { origem: caixaDegrau() }] }]);
+  const oPcT = { op: 'subtrair', id: idDegrau };
   passos.push(['parte', { nome: 'parachoqueTraseiro', sel: { origem: oPcT }, material: 'plasticoPreto' }]);
-  passos.push(['parte', { nome: 'parachoqueTraseiro', sel: { origem: oPcTFriso }, material: 'frisoClaro' }]);
+  for (const o of [oPcTFrisoD, oPcTFrisoM, oPcTFrisoE]) passos.push(['parte', { nome: 'parachoqueTraseiro', sel: { origem: o }, material: 'frisoClaro' }]);
 
   const fl = T.frisoLateral;
   const secaoFriso = { largura: fl.largura, altura: fl.altura, chanfro: fl.chanfro };

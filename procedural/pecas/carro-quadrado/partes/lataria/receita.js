@@ -87,10 +87,12 @@ export const TABELA = {
     avanco: 46, saia: 4, recuo: 25, frisoY: 484, frisoAlt: 7, frisoSaida: 3.5,
   },
   parachoqueTraseiro: {
-    y0: 278, y1: 515, xTrilho: 790, zTras: -2025, zLateral: -1380, raioCanto: 90,
-    /* como o da frente: o corpo corre até z -1380, dentro do arco, e o cilindro do arco (raio + folga) o corta; a ponta antes era uma tampa reta em z -1525, a 50 mm da borda do arco */
+    /* faixa fina e baixa: 249 mm sob as lanternas (o topo em 541, a 1 mm dentro da base da lente em 540) e 208 mm entre elas (topo em 500, um degrau de 41 mm
+       de x -636 a 636, a borda de baixo da lanterna); a parte de baixo recolhe 36 mm da face de fora até a borda de baixo, em 0,75 da meia-altura; o filete claro fica a 30 mm do topo de cada trecho */
+    y0: 292, y1: 541, yDegrau: 500, xDegrau: 636, xTrilho: 790, zTras: -2025, zLateral: -1340, raioCanto: 150,
+    /* como o da frente: o corpo corre até z -1340, dentro do arco (o cilindro do arco passa em z -1375 na altura do topo, y 541), e o cilindro do arco (raio + folga) o corta; a ponta antes era uma tampa reta em z -1525, a 50 mm da borda do arco */
     corteDoArco: { folgaMm: 4 },
-    avanco: 50, saia: 10, recuo: 25, frisoY: 480, frisoAlt: 7, frisoSaida: 3.5,
+    avanco: 38, saia: 2, recuo: 25, recolhe: 4, frisoDoTopo: 30, frisoAlt: 7, frisoSaida: 3.5,
   },
   frisoLateral: {
     yCentro: 515, largura: 56, altura: 18, chanfro: 4, deslocamentoMm: -2,
@@ -111,7 +113,8 @@ export const TABELA = {
     vedacaoTampa: { meiaLarg: 631, y0: 516, y1: 534, z0: -1985, z1: -1930 },
     puxador: { larg: 460, alt: 30, yCentro: 795, z0: -2030, z1: -1998 },
     fechadura: { yCentro: 580, raio: 18, z0: -2016, z1: -1990 },
-    escapamento: { x: 540, y: 236, raio: 26, z0: -2062, z1: -1880 },
+    /* o tubo nasce dentro do para-choque (z1, o pivô) e sai por baixo dele, 14 graus para baixo, até z -2085 */
+    escapamento: { x: 540, y: 300, raio: 26, z0: -2090, z1: -1940, graus: 14 },
   },
 };
 
@@ -293,6 +296,8 @@ export const CONTATOS = [
   { par: ['borrachaVidros', 'vidros'], motivo: 'vidros fixos assentam dentro das guarnições de borracha preta' },
   { par: ['portaDireita', 'retrovisorDireito'], motivo: 'base triangular do retrovisor direito encaixa no canto dianteiro da janela da porta direita' },
   { par: ['portaEsquerda', 'retrovisorEsquerdo'], motivo: 'base triangular do retrovisor esquerdo encaixa no canto dianteiro da janela da porta esquerda' },
+  { par: ['parachoqueTraseiro', 'lanternaTraseira'], motivo: 'o topo do para-choque, mais alto sob as lanternas, encosta na base delas e entra 15 mm na carcaça', penetracaoMaxima: 0.016 },
+  { par: ['parachoqueTraseiro', 'escapamento'], motivo: 'o tubo do escapamento nasce dentro do para-choque e sai por baixo dele, inclinado para baixo', penetracaoMaxima: 0.05 },
   { par: ['tampaTraseira', 'placaTraseira'], motivo: 'placa traseira apoia no rebaixo da tampa traseira' },
   { par: ['tampaTraseira', 'puxadorTampa'], motivo: 'puxador apoia na tampa traseira acima da placa' },
   { par: ['tampaTraseira', 'fechaduraTampa'], motivo: 'fechadura embute na tampa traseira abaixo da placa' },
@@ -317,7 +322,9 @@ const receita = {
       ...d.varridos.pcD.pontos,
       ...d.varridos.pcDFriso.pontos,
       ...d.varridos.pcT.pontos,
-      ...d.varridos.pcTFriso.pontos,
+      ...d.varridos.pcTFrisoD.pontos,
+      ...d.varridos.pcTFrisoM.pontos,
+      ...d.varridos.pcTFrisoE.pontos,
     };
   },
   PLANO: {
@@ -341,7 +348,7 @@ const receita = {
       { nome: 'retrovisorEsquerdo', forma: 'Retrovisor externo esquerdo espelhado com base triangular, pedestal curto, concha aerodinâmica oca varrida e espelho embutido', tecnica: 'Espelho em x do retrovisorDireito' },
       { nome: 'capo', forma: 'Capô como peça separada com dois vincos longitudinais, dobra frontal de lombada e 24 rasgos reais de respiro', tecnica: 'Subdivisão própria de gaiolaPorRede com espessura e subtrair dos rasgos de ventilação' },
       { nome: 'parachoqueDianteiro', forma: 'Corpo envolvente preto na frente com friso claro horizontal', tecnica: 'Subdivisão de gaiolaVarrida fechada contornando a frente até o arco dianteiro' },
-      { nome: 'parachoqueTraseiro', forma: 'Corpo envolvente preto na traseira com friso claro horizontal', tecnica: 'Subdivisão de gaiolaVarrida fechada contornando a traseira até o arco traseiro' },
+      { nome: 'parachoqueTraseiro', forma: 'Faixa preta fina na traseira, alta sob as lanternas e com um degrau mais baixo entre elas, parte de baixo recolhida, cantos redondos até o arco, com filete claro perto do topo a volta toda', tecnica: 'Subdivisão de gaiolaVarrida fechada contornando a traseira até o arco traseiro, degrau subtraído por uma caixa e filete em três trechos' },
       { nome: 'frisoLateral', forma: 'Barras pretas laterais em y 515 entre os arcos', tecnica: 'conformarNaChapa em trilho sobre a chapa com simetria em x' },
       { nome: 'gradeFrontal', forma: 'Caixa escura recuada com 7 lâminas horizontais no centro do vão frontal', tecnica: 'Subdivisão trapezoidal acompanhando a inclinação dos faróis' },
       { nome: 'farol', forma: 'Par de faróis trapezoidais com máscara prata, parábola refletora 3D e lente estriada vertical', tecnica: 'Subdivisão espelhada em x com lente transparente estriada' },
@@ -352,7 +359,7 @@ const receita = {
       { nome: 'placaTraseira', forma: 'Placa retangular clara de 340 por 135 mm na tampa traseira', tecnica: 'chamferBox centrada em y 695' },
       { nome: 'puxadorTampa', forma: 'Barra preta horizontal acima da placa traseira em y 795', tecnica: 'chamferBox centrada acima da placa' },
       { nome: 'fechaduraTampa', forma: 'Cilindro pequeno preto abaixo da placa traseira em y 580', tecnica: 'Cilindro em z com tampas' },
-      { nome: 'escapamento', forma: 'Tubo metálico sob o para-choque traseiro no lado esquerdo', tecnica: 'Cilindro em z em x +540 e y 215' },
+      { nome: 'escapamento', forma: 'Tubo metálico que sai por baixo do para-choque traseiro, inclinado 14 graus para baixo, no lado esquerdo', tecnica: 'Cilindro em z em x +540, girado em x a partir de dentro do para-choque' },
     ],
     criteriosDeReprovacao: [
       'Dimensões da chapa fora de 4050 x 1670 x 1390 mm além da tolerância',
@@ -366,7 +373,6 @@ const receita = {
     { contem: 'tampaTraseira', motivo: 'tampa traseira é peça móvel separada com fenda física real de 4 mm em relação à carroceria' },
     { contem: 'tampaTanque', motivo: 'portinhola do tanque é peça móvel separada com fenda física real de 2,5 mm no lado direito' },
     { contem: 'capo', motivo: 'capô é peça móvel separada com fenda física real de 4 mm em relação à lataria' },
-    { contem: 'escapamento', motivo: 'tubo do escapamento fica sob o para-choque traseiro e liga ao chassi em etapa futura' },
   ],
   PONTOS,
   get vaos() {

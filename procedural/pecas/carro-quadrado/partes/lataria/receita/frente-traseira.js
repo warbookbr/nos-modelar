@@ -740,13 +740,13 @@ export function passosFrenteTraseira(T, proxId) {
   passos.push(['subdivisao', { origemId: idMiolo, niveis: 0, vertices: vM, faces: fM }]);
   marcar('fechaduraTampa', 'frisoClaro', { origem: { op: 'subdivisao', id: idMiolo } });
 
-  // --- ESCAPAMENTO (ponteira metálica levemente inclinada para baixo) ---
+  // --- ESCAPAMENTO (sai por baixo do para-choque, inclinado para baixo) ---
   const esc = t.escapamento;
   passos.push(['cilindro', {
     origemId: ID_ESCAPAMENTO, raio: m(esc.raio), altura: m(esc.z1 - esc.z0), lados: 20, eixo: 'z',
     em: [m(esc.x), m(esc.y), m(esc.z0)],
   }]);
-  passos.push(['rotaciona', { eixo: 'x', graus: -5, pivo: [m(esc.x), m(esc.y), m(esc.z1)], sel: { alias: 'escapamentoInteiro' } }]);
+  passos.push(['rotaciona', { eixo: 'x', graus: -esc.graus, pivo: [m(esc.x), m(esc.y), m(esc.z1)], sel: { alias: 'escapamentoInteiro' } }]);
   marcar('escapamento', 'escapamento', { alias: 'escapamentoInteiro' });
 
   return passos;
