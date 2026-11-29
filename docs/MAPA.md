@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2167 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2168 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -1708,6 +1708,7 @@
 - `frente-traseira.js` — carro-quadrado/lataria/receita/frente-traseira.js — grade, faróis, setas, lanternas, placas, puxador, fechadura e escapamento.
 - `parachoques.js` — carro-quadrado/lataria/receita/parachoques.js — para-choques envolventes com friso claro e frisos laterais conformados na chapa.
 - `retrovisor.js` — carro-quadrado/lataria/receita/retrovisor.js — retrovisores externos realistas (base triangular, pedestal curto encorpado, concha aerodinâmica oca varrida e …
+- `rodas.js` — carro-quadrado/lataria/receita/rodas.js — a roda com pneu, aro e calota nas quatro posições do andaime e o forro preto de cada arco.
 
 ## procedural/pecas/carro-quadrado/referencias/
 

@@ -8,6 +8,7 @@ import { ALIASES_FRENTE_TRASEIRA, passosFrenteTraseira } from './receita/frente-
 import { derivarCapo, passosCapo, passoVaoCapoNaChapa } from './receita/capo.js';
 import { passosAcabamentos } from './receita/acabamentos.js';
 import { passosRetrovisores } from './receita/retrovisor.js';
+import { derivarForros, passosRodas } from './receita/rodas.js';
 
 export const TABELA = {
   chapa: { espessura: 8, passo: 200, niveis: 1, refinos: 1, anguloMax: 20, liso: false },
@@ -55,8 +56,15 @@ export const TABELA = {
   coroaDoTeto: { de: 3, ate: 7 },
   vincos: { lateral: 0.85, cintura: 0.28, quina: 0.14 },
   arcos: {
-    dianteiro: { z: 1235, y: 290, raio: 350, lados: 32 },
-    traseiro: { z: -1125, y: 290, raio: 350, lados: 32 },
+    /* o ombro: a chapa alarga em volta do arco (o deslocamento para fora, em mm, na borda e em cada faixa), com a aba dobrada para dentro */
+    ombro: { baseMm: 12, faixas: [{ larguraMm: 24, deslocamentoMm: 20 }, { larguraMm: 30, deslocamentoMm: 0, vinco: 0.5 }], aba: { profundidadeMm: 26, anguloGraus: 60, vinco: 0.6 } },
+    dianteiro: { z: 1235, y: 290, raio: 320, lados: 32 },
+    traseiro: { z: -1125, y: 290, raio: 320, lados: 32 },
+  },
+  /* as quatro rodas do `andaime.json` (centro em x ±682,5, raio 290 e largura 205 mm, nos centros dos arcos) e o forro preto de cada arco, entre o pneu e a aba da chapa */
+  rodas: {
+    x: 682.5, raio: 290, largura: 205, assento: 207, calota: 52,
+    forro: { raioMedio: 306, espessura: 10, xDentro: 575, xFora: 828, yDoChao: 255 },
   },
   vidros: {
     /* Coluna A fixa intacta no para-brisa + quadro completo da porta + coluna do meio fina e quase em pé (a borda de trás do vidro da porta e a de frente do vidro traseiro ficam a uns 52 mm uma da outra; eram 110 a 120 mm) */
@@ -81,17 +89,17 @@ export const TABELA = {
     tampaTanque: [[-1346, 655, 16], [-1496, 655, 16], [-1496, 795, 16], [-1346, 795, 16]],
   },
   parachoqueDianteiro: {
-    y0: 282, y1: 524, xTrilho: 785, zFrente: 2022, zLateral: 1480, raioCanto: 98,
-    /* o corpo corre até z 1480 e o cilindro do arco (raio + folga) o corta; a ponta antes era uma tampa reta em z 1635 */
-    corteDoArco: { folgaMm: 4 },
+    y0: 282, y1: 524, xTrilho: 785, zFrente: 2022, zLateral: 1400, raioCanto: 98,
+    /* o corpo corre até z 1400, dentro do arco, e o cilindro do arco (raio + folga) o corta; a folga de 20 mm leva a ponta até a crista do ombro do arco; a ponta era uma tampa reta em z 1635 */
+    corteDoArco: { folgaMm: 20 },
     avanco: 46, saia: 4, recuo: 25, frisoY: 484, frisoAlt: 7, frisoSaida: 3.5,
   },
   parachoqueTraseiro: {
     /* faixa fina e baixa: 249 mm sob as lanternas (o topo em 541, a 1 mm dentro da base da lente em 540) e 208 mm entre elas (topo em 500, um degrau de 41 mm
        de x -636 a 636, a borda de baixo da lanterna); a parte de baixo recolhe 36 mm da face de fora até a borda de baixo, em 0,75 da meia-altura; o filete claro fica a 30 mm do topo de cada trecho */
-    y0: 292, y1: 541, yDegrau: 500, xDegrau: 636, xTrilho: 790, zTras: -2025, zLateral: -1340, raioCanto: 150,
-    /* como o da frente: o corpo corre até z -1340, dentro do arco (o cilindro do arco passa em z -1375 na altura do topo, y 541), e o cilindro do arco (raio + folga) o corta; a ponta antes era uma tampa reta em z -1525, a 50 mm da borda do arco */
-    corteDoArco: { folgaMm: 4 },
+    y0: 292, y1: 541, yDegrau: 500, xDegrau: 636, xTrilho: 790, zTras: -2025, zLateral: -1260, raioCanto: 150,
+    /* como o da frente: o corpo corre até z -1260, dentro do arco, e o cilindro do arco (raio + folga de 20 mm, até a crista do ombro) o corta; a ponta era uma tampa reta em z -1525, a 50 mm da borda do arco */
+    corteDoArco: { folgaMm: 20 },
     avanco: 38, saia: 2, recuo: 25, recolhe: 4, frisoDoTopo: 30, frisoAlt: 7, frisoSaida: 3.5,
   },
   frisoLateral: {
@@ -173,13 +181,14 @@ export function derivar(T) {
   const { rede, zs } = derivarChapa(T);
   const varridos = derivarParachoques(T);
   const capo = derivarCapo();
-  return { rede, zs, varridos, capo };
+  const forros = derivarForros(T);
+  return { rede, zs, varridos, capo, forros };
 }
 
 export const ALIASES = [...ALIASES_FRENTE_TRASEIRA];
 
 export function gerarPassos(T) {
-  const { rede, varridos, capo } = derivar(T);
+  const { rede, varridos, capo, forros } = derivar(T);
   const { medidas: _, cantos: cantosChapa, ...passoRede } = rede.passo;
 
   let nid = 16;
@@ -276,6 +285,7 @@ export function gerarPassos(T) {
     ...passosCapo(capo, proxId),
     ...passosParachoques(T, varridos, proxId, passosChapa, rede.pontos, aliasesChapa),
     ...passosFrenteTraseira(T, proxId),
+    ...passosRodas(T, forros, proxId),
     ...passosAcabamentos(T, proxId),
     ...passosRetrovisores(proxId),
   ];
@@ -284,6 +294,7 @@ export function gerarPassos(T) {
 export const CONTATOS = [
   { par: ['chapa', 'parachoqueDianteiro'], motivo: 'para-choque dianteiro envolve e apoia na chapa frontal e lateral' },
   { par: ['chapa', 'parachoqueTraseiro'], motivo: 'para-choque traseiro envolve e apoia na chapa traseira e lateral' },
+  { par: ['chapa', 'forroDosArcos'], motivo: 'o forro preto de cada arco encosta na aba da chapa em volta do arco' },
   { par: ['chapa', 'frisoLateral'], motivo: 'friso lateral embute na chapa da lateral' },
   { par: ['chapa', 'gradeFrontal'], motivo: 'fundo da grade encosta na borda interna do vão frontal' },
   { par: ['chapa', 'farol'], motivo: 'carcaça do farol encosta na borda interna do vão frontal' },
@@ -325,6 +336,7 @@ const receita = {
       ...d.varridos.pcTFrisoD.pontos,
       ...d.varridos.pcTFrisoM.pontos,
       ...d.varridos.pcTFrisoE.pontos,
+      ...Object.assign({}, ...Object.values(d.forros).map((f) => f.pontos)),
     };
   },
   PLANO: {
@@ -349,6 +361,8 @@ const receita = {
       { nome: 'capo', forma: 'Capô como peça separada com dois vincos longitudinais, dobra frontal de lombada e 24 rasgos reais de respiro', tecnica: 'Subdivisão própria de gaiolaPorRede com espessura e subtrair dos rasgos de ventilação' },
       { nome: 'parachoqueDianteiro', forma: 'Corpo envolvente preto na frente com friso claro horizontal', tecnica: 'Subdivisão de gaiolaVarrida fechada contornando a frente até o arco dianteiro' },
       { nome: 'parachoqueTraseiro', forma: 'Faixa preta fina na traseira, alta sob as lanternas e com um degrau mais baixo entre elas, parte de baixo recolhida, cantos redondos até o arco, com filete claro perto do topo a volta toda', tecnica: 'Subdivisão de gaiolaVarrida fechada contornando a traseira até o arco traseiro, degrau subtraído por uma caixa e filete em três trechos' },
+      { nome: 'forroDosArcos', forma: 'Forro preto de cada um dos quatro arcos: uma casca de revolução em volta do eixo da roda, só na metade de cima, entre o pneu e a aba da chapa', tecnica: 'gaiolaVarrida fechada com trilho em arco em volta do eixo x' },
+      { nome: 'rodas', forma: 'As quatro rodas do andaime (raio 290, largura 205 mm): pneu com ombro redondo, aro de prato rebaixado e calota', tecnica: 'lathe em x com três perfis por roda, em materiais da receita' },
       { nome: 'frisoLateral', forma: 'Barras pretas laterais em y 515 entre os arcos', tecnica: 'conformarNaChapa em trilho sobre a chapa com simetria em x' },
       { nome: 'gradeFrontal', forma: 'Caixa escura recuada com 7 lâminas horizontais no centro do vão frontal', tecnica: 'Subdivisão trapezoidal acompanhando a inclinação dos faróis' },
       { nome: 'farol', forma: 'Par de faróis trapezoidais com máscara prata, parábola refletora 3D e lente estriada vertical', tecnica: 'Subdivisão espelhada em x com lente transparente estriada' },
@@ -372,6 +386,7 @@ const receita = {
     { contem: 'portaEsquerda', motivo: 'porta esquerda é peça móvel separada com fenda física real de 4 mm em relação à carroceria' },
     { contem: 'tampaTraseira', motivo: 'tampa traseira é peça móvel separada com fenda física real de 4 mm em relação à carroceria' },
     { contem: 'tampaTanque', motivo: 'portinhola do tanque é peça móvel separada com fenda física real de 2,5 mm no lado direito' },
+    { contem: 'rodas', motivo: 'as quatro rodas ficam dentro dos arcos, rente ao forro, e assentam no eixo e no chão, que são de outras peças' },
     { contem: 'capo', motivo: 'capô é peça móvel separada com fenda física real de 4 mm em relação à lataria' },
   ],
   PONTOS,
