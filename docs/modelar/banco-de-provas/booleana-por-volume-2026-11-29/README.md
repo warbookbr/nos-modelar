@@ -1,6 +1,6 @@
 # Booleana conferida por volume: a medida (fatia 1)
 
-Plano: [booleana conferida por volume](../../planos/2026-11-29-booleana-conferida-por-volume.md). Esta pasta guarda a medida da fatia 1: o volume do que o núcleo entrega em cada passo de booleana do acervo e nos três casos do backlog, contra o volume da Manifold direta sobre os mesmos operandos. A medida não recusa nada nem muda a malha de peça alguma. A tabela completa, uma linha por passo, está em [tabela-completa.md](tabela-completa.md).
+Plano: [booleana conferida por volume](../../decisoes/PLANOS-ENCERRADOS.md). Esta pasta guarda a medida da fatia 1: o volume do que o núcleo entrega em cada passo de booleana do acervo e nos três casos do backlog, contra o volume da Manifold direta sobre os mesmos operandos. A medida não recusa nada nem muda a malha de peça alguma. A tabela completa, uma linha por passo, está em [tabela-completa.md](tabela-completa.md).
 
 ## Como reproduzir
 
