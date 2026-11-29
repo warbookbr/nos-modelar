@@ -286,6 +286,7 @@ describe('guarda-acervo --ajuda', () => {
     expect(r.stdout).toContain('--ajuda');
     expect(r.stdout).toContain('--sem-cache');
     expect(r.stdout).toContain('--com-cache');
+    expect(r.stdout).toMatch(/sempre do zero, a não ser com --com-cache/);
     expect(r.stderr).toBe('');
   });
 
@@ -296,10 +297,17 @@ describe('guarda-acervo --ajuda', () => {
     for (const valida of ['--ajuda', '--sem-cache', '--com-cache']) expect(r.stderr).toContain(valida);
   });
 
+  it('recusa --com-cache sem nome de peça com código 2, e não o ignora em silêncio', () => {
+    const r = spawnSync(process.execPath, [fileURLToPath(new URL('./guarda-acervo.mjs', import.meta.url)), '--com-cache'], { encoding: 'utf8', timeout: 20000 });
+    expect(r.status).toBe(2);
+    expect(r.stderr).toMatch(/--com-cache só vale com nomes de peça/);
+  });
+
   it('lê as bandeiras: --sem-cache é o padrão do zero, --com-cache liga o cache, e as duas juntas se contradizem', () => {
     expect(lerArgumentosDaGuarda(['a/b', '--sem-cache'])).toEqual({ pedidas: ['a/b'], ajuda: false, comCache: false });
     expect(lerArgumentosDaGuarda(['a/b', '--com-cache'])).toEqual({ pedidas: ['a/b'], ajuda: false, comCache: true });
     expect(() => lerArgumentosDaGuarda(['--sem-cache', '--com-cache'])).toThrow(/se contradizem/);
+    expect(() => lerArgumentosDaGuarda(['--com-cache'])).toThrow(/só vale com nomes de peça/);
     expect(() => lerArgumentosDaGuarda(['--nada'])).toThrow(/bandeira desconhecida: --nada/);
   });
 });

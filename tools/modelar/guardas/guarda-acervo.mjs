@@ -396,7 +396,9 @@ export function lerArgumentosDaGuarda(argumentos) {
     throw new Error(`guarda:acervo — bandeira desconhecida: ${desconhecidas.join(', ')}.\n  As válidas são:\n${Object.entries(BANDEIRAS_DA_GUARDA).map(([b, d]) => `    ${b}  ${d}`).join('\n')}`);
   }
   if (bandeiras.includes('--sem-cache') && bandeiras.includes('--com-cache')) throw new Error('guarda:acervo — --sem-cache e --com-cache se contradizem; peça uma só.');
-  return { pedidas: argumentos.filter((a) => !a.startsWith('-')), ajuda: bandeiras.includes('--ajuda'), comCache: bandeiras.includes('--com-cache') };
+  const pedidas = argumentos.filter((a) => !a.startsWith('-'));
+  if (bandeiras.includes('--com-cache') && !pedidas.length && !bandeiras.includes('--ajuda')) throw new Error('guarda:acervo — --com-cache só vale com nomes de peça (a varredura do acervo inteiro roda sempre do zero); passe o nome da peça, como carro-quadrado/lataria.');
+  return { pedidas, ajuda: bandeiras.includes('--ajuda'), comCache: bandeiras.includes('--com-cache') };
 }
 
 if (isMainThread && process.argv[1] && process.argv[1].endsWith('guarda-acervo.mjs')) {
@@ -405,8 +407,8 @@ if (isMainThread && process.argv[1] && process.argv[1].endsWith('guarda-acervo.m
   if (lidos.ajuda) {
     console.log('Uso: npm run guarda:acervo [-- <peça>... [--com-cache|--sem-cache]]   (node tools/modelar/guardas/guarda-acervo.mjs [<peça>...] [--com-cache|--sem-cache] [--ajuda])\n'
       + '  Sem nome, mede o acervo inteiro de procedural/pecas/ e sai com código 1 se alguma peça reprovar (os gates rodam assim, sempre do zero).\n'
-      + "  Com nomes, confere só essas peças, pelo nome da pasta, como 'furgao-realista' ou 'braco-robotico/ombro'; a execução recomeça do estado\n"
-      + '  que o comando anterior guardou em tmp/cache-por-prefixo/ (o resultado é o mesmo da execução inteira, aberturas e órfãos incluídos).\n'
+      + "  Com nomes, confere só essas peças, pelo nome da pasta, como 'furgao-realista' ou 'braco-robotico/ombro'.\n"
+      + '  A execução é sempre do zero, a não ser com --com-cache (só com nomes de peça), que recomeça do estado guardado em tmp/cache-por-prefixo/; o resultado é o mesmo, aberturas e órfãos incluídos.\n'
       + `${Object.entries(BANDEIRAS_DA_GUARDA).map(([b, d]) => `  ${b}  ${d}`).join('\n')}\n`
       + '  Bandeira desconhecida sai com código 2 e a lista das válidas.\n'
       + '  Cada recusa sai no stderr com a peça e o motivo; peça planejada sem geometria sai no stdout como esperando a etapa.');
