@@ -1,9 +1,12 @@
 /* reduzir-malha.test.mjs — o redutor de malha, nos dois sentidos: o que ele reduz e o que ele recusa, medido pela conferência independente. */
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { conferirReducao } from '../../docs/modelar/banco-de-provas/reduzir-poligonos-2026-11-27/conferir-reducao.mjs';
+import { exportarArquivoObj, parseArgs } from './exportar-obj.mjs';
 import { reduzirMalha } from './reduzir-malha.mjs';
 
 /* A malha de prova: uma grade de (nx x ny) quadriláteros; `pos(i, j)` dá o canto em milímetro, `parteDe(i, j)` a parte do quadrilátero. */
@@ -160,5 +163,58 @@ describe('o redutor de malha', () => {
 
   it('recusa parâmetro inválido', () => {
     expect(() => reduzirMalha(cubo(2), { toleranciaMm: 0 })).toThrow(/positivos/);
+  });
+});
+
+describe('o redutor na exportação OBJ', () => {
+  const bytesDe = (caminho) => readFileSync(caminho);
+  const sha = (b) => createHash('sha256').update(b).digest('hex');
+  /* os sha256 do .obj que a exportação gravava ANTES da opção (commit 2ed82fe e anteriores), por receita */
+  const ANTES = {
+    'tools/modelar/fixtures/fixture-cubo.js': '3cedc3e34756f9aebd6d05f6abc8d44d20e90854fd0f3fd1fa73fc194eba62ab',
+  };
+  let pasta;
+  const exporta = async (arquivo, extra = {}) => {
+    pasta ??= mkdtempSync(join(tmpdir(), 'reduzir-obj-'));
+    const saida = join(pasta, `${sha(arquivo + JSON.stringify(extra)).slice(0, 8)}.obj`);
+    const res = await exportarArquivoObj({ arquivo, saida, sobrescrever: true, ...extra });
+    return { ...res, bytes: bytesDe(saida) };
+  };
+  it('sem a opção a saída é igual byte a byte à de antes, e com `reduzir: false` também', async () => {
+    for (const [arquivo, esperado] of Object.entries(ANTES)) {
+      const a = await exporta(arquivo);
+      expect(sha(a.bytes)).toBe(esperado);
+      expect(a.reducao).toBeNull();
+      expect(sha((await exporta(arquivo, { reduzir: false })).bytes)).toBe(esperado);
+    }
+    rmSync(pasta, { recursive: true, force: true }); pasta = undefined;
+  });
+
+  it('a opção grava menos triângulos, repete o mesmo arquivo e não toca a malha que o núcleo mede', async () => {
+    const g = grade({ nx: 20, ny: 20, pos: (i, j) => [i, j, 0] });
+    /* a exportação pede id inteiro */
+    const num = new Map([...g.V.keys()].map((k, i) => [k, i + 1]));
+    const m = { V: new Map([...g.V].map(([k, p]) => [num.get(k), p])), F: new Map([...g.F].map(([k, f], i) => [i + 1, { ...f, id: i + 1, vs: f.vs.map((v) => num.get(v)) }])) };
+    const antes = JSON.stringify([[...m.V], [...m.F]]);
+    const carregada = { receita: {}, nome: 'chapa', neutro: m };
+    const sem = await exporta('x', { carregada });
+    const com = await exporta('x', { carregada, reduzir: true });
+    const outra = await exporta('x', { carregada, reduzir: true });
+    expect(sem.diagnostico.totalTriangulos).toBe(800);
+    expect(com.diagnostico.totalTriangulos).toBeLessThanOrEqual(8);
+    expect(com.reducao.triangulosAntes).toBe(800);
+    expect(com.reducao.triangulosDepois).toBe(com.diagnostico.totalTriangulos);
+    expect(sha(com.bytes)).toBe(sha(outra.bytes));
+    expect(sha((await exporta('x', { carregada, reduzir: false })).bytes)).toBe(sha(sem.bytes));
+    expect(JSON.stringify([[...m.V], [...m.F]])).toBe(antes);
+    rmSync(pasta, { recursive: true, force: true }); pasta = undefined;
+  });
+
+  it('o teto vem do comando e a opção recusa teto que não é número positivo', async () => {
+    const o = parseArgs(['--arquivo=a.js', '--reduzir', '--tolerancia-mm=0.02', '--normal-graus=1.5']);
+    expect([o.reduzir, o.toleranciaMm, o.normalGraus]).toEqual([true, 0.02, 1.5]);
+    expect(parseArgs(['--arquivo=a.js']).reduzir).toBe(false);
+    const m = grade({ nx: 4, ny: 4, pos: (i, j) => [i, j, 0] });
+    await expect(exportarArquivoObj({ carregada: { receita: {}, nome: 'chapa', neutro: m }, reduzir: true, toleranciaMm: -1, saida: join(tmpdir(), 'nao-grava.obj') })).rejects.toThrow(/positivos/);
   });
 });
