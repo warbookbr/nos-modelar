@@ -76,7 +76,7 @@ import { moldeDeDentro, ErroDoMolde } from '../molde-de-dentro.js';
 import { refinarFaixaDaCostura } from './refino-da-costura.js';
 import { memoizarPura } from '../memoria-de-pura.js';
 import { areaMinimaDe, limparNoEstado } from './limpar-lascas.js';
-import { diferencaDeVolume, volumeDePoligonos } from '../volume-da-booleana.js';
+import { OPERACOES_DA_BOOLEANA, diferencaDeVolume, volumeDePoligonos } from '../volume-da-booleana.js';
 import { comOsPedacosDaDivisao, tirarDosPedacosDaDivisao } from '../pedacos-da-divisao.js';
 
 /* Fusão dos pedaços coplanares da booleana comum: o quanto, em fração do tamanho da peça, o polígono fundido pode sair do
@@ -89,10 +89,13 @@ const SENO_DA_FUSAO = 1e-9;
    ruído medido no acervo (até 1,8e-3 num passo, o resto abaixo de 1e-4) e abaixo dos erros dos casos conhecidos (a parede fina e o contato
    quase coincidente, acima de 1%). Acima dela o passo é recusado. */
 const TOLERANCIA_DE_VOLUME = 0.005;
-/* Piso absoluto, em fração do cubo da caixa dos operandos: quando o volume esperado é minúsculo, 0,5% dele fica abaixo do ruído de
-   arredondamento da grade de 2^-20 da Manifold, e a razão não diz nada. Abaixo de 1e-9 do cubo da caixa a diferença não recusa; é um
-   piso três ordens acima do que o portão de volume nulo já recusa (1e-12) e muito abaixo do volume de uma parede de 5 µm numa caixa de
-   1 (da ordem de 1e-5), o menor erro conhecido que a conferência tem de pegar. */
+/* Piso absoluto, em fração do volume da caixa dos operandos (o produto das três extensões, e não o cubo da maior: o cubo incharia com o
+   alongamento e deixaria passar erro de 1,6% num tubo de 2000 x 0,5 x 0,5 mm): quando o volume esperado é minúsculo, 0,5% dele fica abaixo do
+   ruído de arredondamento da grade de 2^-20 da Manifold, e a razão não diz nada. Abaixo de 1e-9 do volume da caixa a diferença não recusa;
+   é um piso três ordens acima do que o portão de volume nulo já recusa (1e-12, que usa o cubo) e muito abaixo do volume de uma parede de
+   5 µm numa caixa de 1 (da ordem de 1e-5), o menor erro conhecido que a conferência tem de pegar. A conferência cobre só as operações de
+   `OPERACOES_DA_BOOLEANA` (unir, subtrair, intersectar): o `aparar` chama o mesmo caminho com um molde dentro da caixa e outro significado
+   de resultado, e fica de fora. */
 const PISO_DE_VOLUME_DA_CAIXA = 1e-9;
 
 export function criarOperacoesBooleanas(servicos) {
@@ -1228,10 +1231,10 @@ export function criarOperacoesBooleanas(servicos) {
       if (extra?.tentativa && casca.some((P) => areaDe(pos, P) < piso)) return { falhouCasca: 'com pedaço sem área' };
       if (falha) return grita(st, i, op, extra ? extra.ref : 'solidos', `o resultado sairia ${falha}; é defeito do cálculo, não da receita, e nada foi alterado`);
       /* ---- CONFERÊNCIA POR VOLUME ---- (só a booleana comum: o arredondamento tem o material auxiliar e seu próprio volume) */
-      if (!extra) {
+      if (!extra && op in OPERACOES_DA_BOOLEANA) {
         const d = diferencaDeVolume(volumeDePoligonos(porIdEscrito, pos), volumeEsperado);
-        const limite = Math.max(TOLERANCIA_DE_VOLUME * Math.abs(volumeEsperado), PISO_DE_VOLUME_DA_CAIXA * (2 * meiaCaixa) ** 3);
-        if (!(d.diferencaAbsoluta <= limite)) return grita(st, i, op, 'solidos', `o volume do resultado difere do da Manifold direta: entregue ${d.entregue}, esperado ${d.esperado}, diferença ${d.diferencaAbsoluta} (${(d.diferencaRelativa * 100).toPrecision(3) + '%'}), acima do limite ${limite} (${TOLERANCIA_DE_VOLUME * 100}% do esperado, ou o piso de ${PISO_DE_VOLUME_DA_CAIXA} do cubo da caixa, o que for maior); é defeito do cálculo (parede ou folga fina demais para a precisão da Manifold), não da receita; engrosse a parede ou a folga, e nada foi alterado`);
+        const limite = Math.max(TOLERANCIA_DE_VOLUME * Math.abs(volumeEsperado), PISO_DE_VOLUME_DA_CAIXA * (max[0] - min[0]) * (max[1] - min[1]) * (max[2] - min[2]));
+        if (!(d.diferencaAbsoluta <= limite)) return grita(st, i, op, 'solidos', `o volume do resultado difere do da Manifold direta: entregue ${d.entregue}, esperado ${d.esperado}, diferença ${d.diferencaAbsoluta} (${(d.diferencaRelativa * 100).toPrecision(3) + '%'}), acima do limite ${limite} (${TOLERANCIA_DE_VOLUME * 100}% do esperado, ou o piso de ${PISO_DE_VOLUME_DA_CAIXA} do volume da caixa, o que for maior); é defeito do cálculo (parede ou folga fina demais para a precisão da Manifold), não da receita; engrosse a parede ou a folga, e nada foi alterado`);
       }
     }
 

@@ -62,8 +62,8 @@ describe('a medida de cada passo de booleana', () => {
 describe('os casos do backlog em tools/fixtures/booleana-por-volume/', () => {
   const casos = Object.fromEntries(lerCasos().map((c) => [c.nome.replace('caso/', ''), c]));
 
-  it('as três fixtures existem', () => {
-    expect(Object.keys(casos).sort()).toEqual(['contato-por-aresta-parcial', 'contato-quase-coincidente-no-intersectar', 'parede-abaixo-de-15-um-no-subtrair']);
+  it('as quatro fixtures existem', () => {
+    expect(Object.keys(casos).sort()).toEqual(['caixa-esguia-oca-no-subtrair', 'contato-por-aresta-parcial', 'contato-quase-coincidente-no-intersectar', 'parede-abaixo-de-15-um-no-subtrair']);
   });
 
   it('defeito reproduzido: a parede de 10 µm no subtrair entregaria a metade do volume da Manifold direta, e o núcleo a recusa pela conferência de volume (fatia 2)', () => {
