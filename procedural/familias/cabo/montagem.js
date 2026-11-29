@@ -5,7 +5,7 @@
    desvio, orçamento, terminais) segue como está. As passagens e o feixe ficam de fora desta versão: o ponto de uma passagem é absoluto e não acompanha peça nenhuma.
 
    O CURSO. A junta é a declaração de articulação da montagem (`procedural/extensoes/articulacao/`). Em cada passo do curso as peças que a junta move (`movel` e `acompanham`) são levadas à pose do passo, em torno do eixo da porta da peça fixa (ou ao longo
-   dele, numa prismática), com a mesma conta de `conferirArticulacao`; as portas são resolvidas nessa pose e o cabo é pedido de novo pela `cabo()`, com o mesmo comprimento. A conta do giro está aqui porque `conferirArticulacao` não devolve a pose do passo.
+   dele, numa prismática), pela conta de pose única de `src/autoria/pose-de-montagem.js`, a mesma de `conferirArticulacao`; as portas são resolvidas nessa pose e o cabo é pedido de novo pela `cabo()`, com o mesmo comprimento.
 
    A CONFERÊNCIA diz, por passo, o que o cabo faz. Os motivos são `estica` (as pontas passam do que o comprimento permite, ou a curva de menor energia não fecha com esse comprimento e essas direções), `dobra` (o menor raio de dobra fica abaixo do mínimo),
    `autocontato` (dois trechos do cabo a menos de um diâmetro), `pontas-coladas`, `atravessa` (o tubo do cabo invade um sólido da montagem acima da folga, pela mesma régua de `conferirArticulacao`) e `inconclusivo` (malha aberta). Só se mede o passo amostrado:
@@ -16,6 +16,7 @@ import { auditarParDeSolidos, prepararSolido, profundidadeDeInterpenetracao, TOL
 import { executarReceita } from '../../../src/autoria/executar-receita.js';
 import { interfaceNoMundo } from '../../../src/autoria/posicao-por-porta.js';
 import { resolverPortasDeMontagem } from '../../../src/autoria/interfaces-montagem.js';
+import { posarMontagem } from '../../../src/autoria/pose-de-montagem.js';
 import { cabo, medidasDoPedido } from './pedido.js';
 import { TOLERANCIA_DE_ALINHAMENTO, amostrarLinha, folgaAoSolido, pontoMaisFundo, pousoDaPonta } from './proximidade.js';
 
@@ -31,22 +32,11 @@ const soma = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 const mult = (a, n) => [a[0] * n, a[1] * n, a[2] * n];
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const norma = (a) => Math.hypot(a[0], a[1], a[2]);
-const aplicar = (m, v) => [dot(m[0], v), dot(m[1], v), dot(m[2], v)];
-const multiplicar = (a, b) => [0, 1, 2].map((i) => [0, 1, 2].map((j) => a[i][0] * b[0][j] + a[i][1] * b[1][j] + a[i][2] * b[2][j]));
 const mm = (x) => `${Number(x.toFixed(2))} mm`;
 const plano = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const mesmoCaminho = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
 const comecaCom = (caminho, prefixo) => prefixo.length <= caminho.length && prefixo.every((x, i) => x === caminho[i]);
 const recusar = (campo, valor, aceito) => { throw new ErroChamadaDeFamilia({ familia: 'cabo', campo, valor, aceito }); };
-
-function rotacaoEmTorno(k, angulo) {
-  const c = Math.cos(angulo); const s = Math.sin(angulo); const t = 1 - c;
-  return [
-    [t * k[0] * k[0] + c, t * k[0] * k[1] - s * k[2], t * k[0] * k[2] + s * k[1]],
-    [t * k[0] * k[1] + s * k[2], t * k[1] * k[1] + c, t * k[1] * k[2] - s * k[0]],
-    [t * k[0] * k[2] - s * k[1], t * k[1] * k[2] + s * k[0], t * k[2] * k[2] + c],
-  ];
-}
 
 const CAMPOS_DO_PEDIDO_POR_PORTAS = Object.freeze(['id', 'de', 'para', 'comprimento', 'folga', 'diametro', 'raioMinimo', 'caimento', 'lados', 'desvioMaximo', 'orcamentoDeFaces', 'terminais']);
 
@@ -116,18 +106,7 @@ export function cursoDaJunta(resolvida, declaracao, { passos } = {}) {
 
 /** A montagem resolvida com a junta no valor `valorSI` (radiano ou metro): as instâncias que ela move levadas à pose do passo. */
 export function resolvidaNoValor(resolvida, curso, valorSI) {
-  const giro = curso.tipo === 'prismatica' ? null : rotacaoEmTorno(curso.eixo, valorSI);
-  return {
-    ...resolvida,
-    instancias: resolvida.instancias.map((i) => {
-      if (!curso.moveis.includes(i.id)) return i;
-      const { rotacao, deslocamento } = i.poseMundo;
-      const nova = giro
-        ? { rotacao: multiplicar(giro, rotacao), deslocamento: soma(aplicar(giro, sub(deslocamento, curso.centro)), curso.centro) }
-        : { rotacao, deslocamento: soma(deslocamento, mult(curso.eixo, valorSI)) };
-      return { ...i, poseMundo: { ...i.poseMundo, ...nova } };
-    }),
-  };
+  return posarMontagem(resolvida, [curso], { [curso.id]: valorSI });
 }
 
 /**

@@ -13,6 +13,7 @@
 import { criarRegistroDeFamilias } from '../../../procedural/familias/index.js';
 import { chamar } from '../../../src/autoria/chamar-familia.js';
 import { resolverPortasDeMontagem } from '../../../src/autoria/interfaces-montagem.js';
+import { posarMontagem } from '../../../src/autoria/pose-de-montagem.js';
 import { resolverMontagemDaFamilia } from '../../modelar/montagem-da-familia.mjs';
 import { declaracaoDaJunta, pecasDoAtuador } from '../../../procedural/familias/atuador-de-junta/montagem.js';
 import { derivar } from '../../../procedural/familias/elo-entre-juntas/derivar.js';
@@ -109,30 +110,17 @@ export function paraOEsqueleto(portas, resolvida = null, folga = FOLGA_DA_LINHA_
   return monta(alvo[0] + folga - minimo);
 }
 
-const matMat = (a, b) => a.map((l) => [0, 1, 2].map((j) => l[0] * b[0][j] + l[1] * b[1][j] + l[2] * b[2][j]));
-function giroEmTorno(k, graus) {
-  const a = (graus * Math.PI) / 180; const c = Math.cos(a); const s = Math.sin(a); const [x, y, z] = k; const t = 1 - c;
-  return [[t * x * x + c, t * x * y - s * z, t * x * z + s * y], [t * x * y + s * z, t * y * y + c, t * y * z - s * x], [t * x * z - s * y, t * y * z + s * x, t * z * z + c]];
-}
 /* as instâncias que cada junta leva consigo, da fixa para a ponta */
 const MOVEIS = { quadril: ['saidaQuadril', 'coxa', 'carcacaJoelho', 'saidaJoelho', 'canela', 'carcacaTornozelo', 'saidaTornozelo'], joelho: ['saidaJoelho', 'canela', 'carcacaTornozelo', 'saidaTornozelo'], tornozelo: ['saidaTornozelo'] };
 
 /**
- * A montagem resolvida com cada junta girada `graus` (do quadril, do joelho e do tornozelo, a pose zero é 0), pelo mesmo giro em torno do eixo da
- * porta `eixo` do atuador que a conferência do curso usa: a junta de fora gira primeiro (em torno do eixo da pose zero) e a de dentro depois, sobre o
- * que a de fora já moveu. `portas` são as portas da montagem na pose zero (`resolverPortasDeMontagem`); o resultado serve a `auditarIntersecoesMontagem`.
+ * A montagem resolvida com cada junta girada `graus` (do quadril, do joelho e do tornozelo, a pose zero é 0), pela conta de pose única de `src/autoria/pose-de-montagem.js`
+ * (a mesma que a conferência do curso usa): a junta de fora gira primeiro (em torno do eixo da pose zero) e a de dentro depois, sobre o que a de fora já moveu.
+ * `portas` são as portas da montagem na pose zero (`resolverPortasDeMontagem`); o resultado serve a `auditarIntersecoesMontagem`.
  */
 export function resolvidaNaPose(resolvida, portas, graus) {
-  const poses = new Map(resolvida.instancias.map((i) => [i.id, { rotacao: i.poseMundo.rotacao.map((l) => [...l]), deslocamento: [...i.poseMundo.deslocamento] }]));
-  const eixos = { quadril: portas.get('carcacaQuadril.eixo'), joelho: portas.get('carcacaJoelho.eixo'), tornozelo: portas.get('carcacaTornozelo.eixo') };
-  for (const junta of ['tornozelo', 'joelho', 'quadril']) {
-    const G = giroEmTorno(eixos[junta].eixo, graus[junta] ?? 0); const c = eixos[junta].centro;
-    for (const id of MOVEIS[junta]) {
-      const p = poses.get(id);
-      poses.set(id, { rotacao: matMat(G, p.rotacao), deslocamento: matVec(G, sub(p.deslocamento, c)).map((v, i) => v + c[i]) });
-    }
-  }
-  return { ...resolvida, instancias: resolvida.instancias.map((i) => ({ ...i, poseMundo: { ...i.poseMundo, ...poses.get(i.id) } })) };
+  const juntas = ['quadril', 'joelho', 'tornozelo'].map((id) => { const p = portas.get(`${id === 'quadril' ? 'carcacaQuadril' : id === 'joelho' ? 'carcacaJoelho' : 'carcacaTornozelo'}.eixo`); return { id, tipo: 'revolucao', eixo: p.eixo, centro: p.centro, moveis: MOVEIS[id] }; });
+  return posarMontagem(resolvida, juntas, Object.fromEntries(juntas.map((j) => [j.id, ((graus[j.id] ?? 0) * Math.PI) / 180])));
 }
 
 /**
