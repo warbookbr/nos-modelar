@@ -124,24 +124,31 @@ export function conferirReducao(original, reduzida, { unidade = 0.001, divisoesO
     const iO = criarIndice(o, celula), iR = criarIndice(r.length ? r : [], celula);
     let ida = 0, volta = 0, nAmostras = 0; const nIda = [], nVolta = []; let acimaIda = 0, acimaVolta = 0;
     const pior = { graus: 0, triangulo: null };
-    const normais = (ts, outro, indice, n, lista, divisoes) => {
+    const chave = (t) => [...t.vs].sort().join('|');
+    const chavesO = new Set(o.map(chave)), chavesR = new Set(r.map(chave));
+    const normais = (ts, outro, indice, n, lista, divisoes, chavesDoOutro, nasAmostras) => {
       let max = 0, acima = 0;
       for (const t of ts) {
+        if (chavesDoOutro.has(chave(t))) { nAmostras += 1; continue; } /* o triângulo que a outra malha tem igual (mesmos vértices) está a distância 0 e com a mesma normal */
         for (const q of amostras(t, divisoes)) { const { d } = indice(q); if (d > max) max = d; if (d > toleranciaMm * (1 + 1e-9) + 1e-9) acima++; nAmostras++; }
         if (t.nea.area > 0) {
-          /* a normal na mesma família de amostras da posição, contra o triângulo MAIS PERTO do ponto (os empatados a 1e-6 mm entram, e vale o de menor ângulo): o centro e a grade baricêntrica de `divisoesNormal` divisões (a normal perto da aresta chega a 2,6 vezes a do centro) */
+          /* A normal da volta (cada triângulo ORIGINAL contra a malha reduzida) é medida no centro e na grade baricêntrica de `divisoesNormal` divisões, contra o
+             triângulo MAIS PERTO do ponto (os empatados a 1e-6 mm entram, e vale o de menor ângulo; só contam os que olham para o mesmo lado, porque numa casca
+             fina o mais perto pode ser a parede de trás, e o enrolamento invertido é conferido à parte): perto da aresta o desvio chega a 2,6 vezes o do centro.
+             A normal da ida (cada triângulo REDUZIDO contra a original) fica só no centro e contra os triângulos a até `toleranciaMm` do ponto: numa quina
+             a menos de 0,05 mm a normal do mais perto não está definida. */
           const cen = [0, 1, 2].map((k) => (t.p[0][k] + t.p[1][k] + t.p[2][k]) / 3);
-          for (const q of [cen, ...amostrasInteriores(t, divisoesNormal)]) {
+          for (const q of nasAmostras ? [cen, ...amostrasInteriores(t, divisoesNormal)] : [cen]) {
             const { d } = indice(q);
-            let melhor = Infinity; for (const idx of indice.em(q, d + 1e-6)) { const al = outro[idx]; if (al.nea.area > 0) melhor = Math.min(melhor, Math.acos(Math.max(-1, Math.min(1, dot(t.nea.n, al.nea.n)))) * RAD); }
+            let melhor = Infinity; for (const idx of indice.em(q, nasAmostras ? d + 1e-6 : d + toleranciaMm)) { const al = outro[idx]; const cos = dot(t.nea.n, al.nea.n); if (al.nea.area > 0 && cos > 0) melhor = Math.min(melhor, Math.acos(Math.min(1, cos)) * RAD); }
             if (melhor < Infinity) { lista.push(melhor); if (melhor > pior.graus) { pior.graus = melhor; pior.triangulo = t.id; pior.vs = t.vs; pior.centroMm = q.map((x) => +x.toFixed(3)); } }
           }
         }
       }
       return { max, acima };
     };
-    const a = r.length ? normais(r, o, iO, 0, nIda, divisoesReduzida) : { max: Infinity, acima: 0 };
-    const b = r.length ? normais(o, r, iR, 0, nVolta, divisoesOriginal) : { max: Infinity, acima: 0 };
+    const a = r.length ? normais(r, o, iO, 0, nIda, divisoesReduzida, chavesO, false) : { max: Infinity, acima: 0 };
+    const b = r.length ? normais(o, r, iR, 0, nVolta, divisoesOriginal, chavesR, true) : { max: Infinity, acima: 0 };
     ida = a.max; volta = b.max; acimaIda = a.acima; acimaVolta = b.acima;
     const eO = contagemDeArestas(o), eR = contagemDeArestas(r);
     const degenerados = r.filter((t) => !(t.nea.area > 0)).length;
