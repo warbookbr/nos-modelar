@@ -159,13 +159,15 @@ function calcularChapa(T) {
   const curvas = [];
   zs.forEach((z, i) => {
     const p = i === 0 || i === iJ ? { peso: 0.05 } : {};
-    curvas.push({ nome: `S${i}_baixo`, pontos: [0, 1, 2, 3, 4, 5].map((j) => nome(i, j)), passo: PASSO_VERTICAL, ...p });
+    /* a seção sobe em duas curvas, de soleira a vinco e de vinco a cintura: uma só Catmull-Rom por vinco e cintura arredondava o vinco (a tangente passava contínua por ele e a quebra de 33 graus virava uma curva de 40 mm de largura) */
+    curvas.push({ nome: `S${i}_baixo`, pontos: [0, 1, 2, 3, 4].map((j) => nome(i, j)), passo: PASSO_VERTICAL, ...p });
+    curvas.push({ nome: `S${i}_alto`, pontos: [nome(i, 4), nome(i, 5)], ...p });
     curvas.push({ nome: `S${i}_pilar`, pontos: [nome(i, 5), nome(i, 6)], ...p });
     /* a seção do teto chega horizontal ao plano de simetria nas estações da coroa: reta, ela dobrava o teto numa cumeeira de 3 graus em x = 0 */
     const coroa = T.coroaDoTeto && i >= T.coroaDoTeto.de && i <= T.coroaDoTeto.ate;
     curvas.push({ nome: `S${i}_teto`, pontos: [nome(i, 6), nome(i, 7)], ...p, ...(coroa ? { tangenteNoPlano: true } : {}) });
   });
-  const curvaS = (i, j) => (j < 5 ? `S${i}_baixo` : j === 5 ? `S${i}_pilar` : `S${i}_teto`);
+  const curvaS = (i, j) => (j < 4 ? `S${i}_baixo` : j === 4 ? `S${i}_alto` : j === 5 ? `S${i}_pilar` : `S${i}_teto`);
 
   /* níveis inferiores (soleira, baixo, meio) pulam os dois vãos de arco (i = 1 dianteiro, i = 5 traseiro);
      apoio (j = 3) forma a borda superior dos vãos de arco, mantendo vinco (j = 4) 100% em valência 4 com faixa uniforme de 40 mm;
@@ -369,7 +371,7 @@ function calcularChapa(T) {
         lado(`F${j}`, nome(0, j), `f_${NIVEIS[j]}`),
         lado('perfilFrente', `f_${NIVEIS[j]}`, `f_${NIVEIS[j + 1]}`),
         lado(`F${j + 1}`, `f_${NIVEIS[j + 1]}`, nome(0, j + 1)),
-        lado('S0_baixo', nome(0, j + 1), nome(0, j)),
+        lado(curvaS(0, j), nome(0, j + 1), nome(0, j)),
       ],
     });
     retalhos.push({
@@ -378,7 +380,7 @@ function calcularChapa(T) {
         lado(`Q${j}`, nome(iJ, j), `t_${NIVEIS[j]}`),
         lado('perfilTraseira', `t_${NIVEIS[j]}`, `t_${NIVEIS[j + 1]}`),
         lado(`Q${j + 1}`, `t_${NIVEIS[j + 1]}`, nome(iJ, j + 1)),
-        lado(`S${iJ}_baixo`, nome(iJ, j + 1), nome(iJ, j)),
+        lado(curvaS(iJ, j), nome(iJ, j + 1), nome(iJ, j)),
       ],
     });
   }
