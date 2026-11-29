@@ -1,12 +1,15 @@
 /* caminho.js — do cabo como haste de nós à linha de estações do tubo, em milímetro.
 
-   O caminho é a haste que `curva.js` resolveu, passada a uma curva lisa: um trecho reto em cada ponta (os dois primeiros e os dois
-   últimos nós) e, entre eles, a Hermite cúbica de classe C¹ pelos nós, com as tangentes das pontas. As estações do
+   O caminho é a haste que `curva.js` resolveu, passada a uma curva lisa: um trecho reto curto em cada ponta (o cilindro da porta) e, entre eles,
+   a spline cúbica de classe C² pelos nós da haste, engastada na direção de cada ponta. As estações do
    tubo são pontos dessa curva escolhidos pelo desvio máximo da corda: onde a curva é reta as estações são esparsas, onde ela dobra
    são densas, e nenhum trecho passa de 98% do que o `friso` aceita sem dividir. O número de estações vem de uma escada fixa
    (`ESCADA_DE_ESTACOES`), porque a composição tem um número fixo de pontos; o menor degrau que cumpre o desvio é o que vale.
 
-   O quadro do tubo é o transporte paralelo da normal ao longo da curva, que não gira em torno da tangente. */
+   O quadro do tubo é o transporte paralelo da normal ao longo da curva, que não gira em torno da tangente.
+
+   Lição do plano dos cabos: o raio mínimo se mede e se recusa na curva que vira malha, e não na haste que a gera; uma interpolação
+   entre nós (a Hermite antiga) dobrou até um terço do raio da haste nas pontas sem que nenhuma medida da haste acusasse. */
 import { TRECHO_MAXIMO_EM_ARESTAS } from '../../nucleo/friso.js';
 
 const soma = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
@@ -20,59 +23,91 @@ const unitario = (a) => mult(a, 1 / norma(a));
 /** Os números de estações que as composições aceitam (uma composição por degrau). */
 export const ESCADA_DE_ESTACOES = Object.freeze([6, 8, 10, 13, 17, 22, 29, 38, 50, 66, 87, 115, 152, 200, 265, 350, 460]);
 const SUBPASSOS = 32;
+const SUBPASSOS_DA_CURVATURA = 24;
 
-/* A curva lisa pelos nós: Hermite cúbica de classe C¹, de tangente unitária em cada nó (o vetor do nó anterior ao seguinte, e a direção
-   pedida nas duas pontas do miolo), com o comprimento da corda como escala de cada trecho. A spline de classe C² oscila junto do trecho reto da ponta e
-   mede ali uma curvatura três vezes a da haste; a Hermite não oscila, e a curvatura que ela dá a cada trecho é a da haste. */
-function hermite(nos, tA, tB) {
+/* A curva lisa pelos nós: a spline cúbica de classe C² de cada perna, parametrizada pelo índice do nó (os trechos da perna são iguais) e engastada nas duas pontas dela, com a derivada
+   `corda × tangente` (a direção pedida na ponta, a direção de passagem num nó de tangente fixa). A haste já sai da ponta com a curvatura do engaste, sem trecho reto fixo de nós, e por isso a
+   spline pelos nós segue a haste: o defeito que a spline e a Hermite tinham, de dobrar três vezes mais fechado na emenda do trecho reto fixo com o primeiro trecho livre, não existe mais.
+   Uma perna termina num nó de passagem, em que a tangente é a mesma dos dois lados (C¹) e a curvatura pode saltar. */
+function hermite(nos, tA, tB, fixas) {
   const n = nos.length - 1;
   const hh = Array.from({ length: n }, (_, i) => norma(sub(nos[i + 1], nos[i])));
-  const T = nos.map((_, i) => (i === 0 ? tA : i === n ? tB : unitario(sub(nos[i + 1], nos[i - 1]))));
-  return { n, hh, nos, T };
+  const fronteiras = [0, ...[...fixas.keys()].filter((j) => j > 0 && j < n).sort((x, y) => x - y), n];
+  const m = nos.map(() => [0, 0, 0]);
+  const T = nos.map((_, j) => fixas.get(j) ?? (j === 0 ? tA : j === n ? tB : null));
+  for (let g = 0; g + 1 < fronteiras.length; g += 1) {
+    const j0 = fronteiras[g]; const j1 = fronteiras[g + 1]; const k = j1 - j0;
+    const corda = hh.slice(j0, j1).reduce((x, y) => x + y, 0) / k;
+    const d0 = mult(T[j0], corda); const d1 = mult(T[j1], corda);
+    /* o sistema tridiagonal das segundas derivadas (Thomas), por componente: m[i−1] + 4 m[i] + m[i+1] = 6 Δ²P; nas pontas 2 m[0] + m[1] = 6 (P1 − P0 − d0) */
+    const baixa = []; const diag = []; const alta = []; const rhs = [];
+    for (let i = 0; i <= k; i += 1) {
+      baixa.push(i === 0 ? 0 : 1); alta.push(i === k ? 0 : 1);
+      diag.push(i === 0 || i === k ? 2 : 4);
+      if (i === 0) rhs.push(mult(sub(sub(nos[j0 + 1], nos[j0]), d0), 6));
+      else if (i === k) rhs.push(mult(sub(d1, sub(nos[j1], nos[j1 - 1])), 6));
+      else rhs.push(mult(sub(soma(nos[j0 + i + 1], nos[j0 + i - 1]), mult(nos[j0 + i], 2)), 6));
+    }
+    const c = []; const r = [];
+    for (let i = 0; i <= k; i += 1) {
+      const den = diag[i] - (i === 0 ? 0 : baixa[i] * c[i - 1]);
+      c.push(alta[i] / den);
+      r.push(mult(sub(rhs[i], i === 0 ? [0, 0, 0] : mult(r[i - 1], baixa[i])), 1 / den));
+    }
+    for (let i = k; i >= 0; i -= 1) m[j0 + i] = i === k ? r[i] : sub(r[i], mult(m[j0 + i + 1], c[i]));
+  }
+  return { n, hh, nos, T, m };
 }
 /* posição, primeira e segunda derivada (em relação ao comprimento de arco aproximado) no trecho i, em u de 0 a 1 */
 function avaliarSpline(S, i, u) {
-  const { hh, nos, T } = S; const h = hh[i];
-  const u2 = u * u; const u3 = u2 * u;
-  const h00 = 2 * u3 - 3 * u2 + 1; const h10 = u3 - 2 * u2 + u; const h01 = -2 * u3 + 3 * u2; const h11 = u3 - u2;
-  const d00 = 6 * u2 - 6 * u; const d10 = 3 * u2 - 4 * u + 1; const d01 = -6 * u2 + 6 * u; const d11 = 3 * u2 - 2 * u;
-  const e00 = 12 * u - 6; const e10 = 6 * u - 4; const e01 = -12 * u + 6; const e11 = 6 * u - 2;
+  const { hh, nos, m } = S; const h = hh[i]; const w = 1 - u;
   const p = []; const d1 = []; const d2 = [];
   for (let q = 0; q < 3; q += 1) {
-    const y0 = nos[i][q]; const y1 = nos[i + 1][q]; const m0 = T[i][q] * h; const m1 = T[i + 1][q] * h;
-    p.push(h00 * y0 + h10 * m0 + h01 * y1 + h11 * m1);
-    d1.push((d00 * y0 + d10 * m0 + d01 * y1 + d11 * m1) / h);
-    d2.push((e00 * y0 + e10 * m0 + e01 * y1 + e11 * m1) / (h * h));
+    const y0 = nos[i][q]; const y1 = nos[i + 1][q]; const m0 = m[i][q]; const m1 = m[i + 1][q];
+    p.push(w * y0 + u * y1 + ((w ** 3 - w) * m0 + (u ** 3 - u) * m1) / 6);
+    d1.push((y1 - y0 - ((3 * w * w - 1) * m0 - (3 * u * u - 1) * m1) / 6) / h);
+    d2.push((w * m0 + u * m1) / (h * h));
   }
   return { p, d1, d2 };
 }
 
-/** O caminho de uma haste resolvida: posição, tangente e curvatura por comprimento de arco. `nos` são os M nós; `dA` e `dB` as direções de saída. */
-export function criarCaminho({ nos, dA, dB }) {
+/** O caminho de uma haste resolvida: posição, tangente e curvatura por comprimento de arco. `nos` são os M nós da haste, de `ponta A + trechoA·dA` a `ponta B + trechoB·dB`;
+    `dA` e `dB` as direções de saída; `trechoA` e `trechoB` os trechos retos de cada ponta (0 sem eles); `tangentesFixas` os nós (índice e direção unitária de passagem) em que o cabo passa numa direção dada. */
+export function criarCaminho({ nos, dA, dB, trechoA = 0, trechoB = 0, tangentesFixas = [] }) {
   const M = nos.length;
-  const trechoA = norma(sub(nos[1], nos[0])); const trechoB = norma(sub(nos[M - 1], nos[M - 2]));
-  const miolo = nos.slice(1, M - 1);
-  const S = hermite(miolo, unitario(dA), mult(unitario(dB), -1));
-  /* a tabela de comprimento de arco do miolo */
-  /* a curvatura de cada nó da haste, do ângulo entre os dois trechos que ele une (o que a haste dobra, sem a oscilação da interpolação) */
+  const tA = unitario(dA); const tB = mult(unitario(dB), -1);
+  const S = hermite(nos, tA, tB, new Map(tangentesFixas.map(({ indice, t }) => [indice, unitario(t)])));
+  /* a curvatura de cada nó da haste, do ângulo entre os dois trechos que ele une; nas pontas e nas passagens, a do engaste (o desvio do trecho para a tangente, que o nó fantasma mede em dobro) */
   const curvaturaDoNo = nos.map((q, j) => {
-    if (j === 0 || j === M - 1) return 0;
+    const engaste = (e, t) => (4 * Math.sin(Math.atan2(norma(cruz(t, e)), dot(t, e)) / 2)) / norma(e);
+    if (j === 0) return engaste(sub(nos[1], q), tA);
+    if (j === M - 1) return engaste(sub(q, nos[M - 2]), tB);
+    if (S.T[j]) return Math.max(engaste(sub(nos[j + 1], q), S.T[j]), engaste(sub(q, nos[j - 1]), S.T[j]));
     const a = sub(q, nos[j - 1]); const b = sub(nos[j + 1], q);
     const giro = Math.atan2(norma(cruz(a, b)), dot(a, b));
     return (2 * Math.sin(giro / 2)) / (0.5 * (norma(a) + norma(b)));
   });
   const curvaturaMaxima = Math.max(...curvaturaDoNo);
-  const tabela = [{ s: 0, tau: 0, p: miolo[0], k: curvaturaDoNo[1] }];
-  let acumulado = 0; let anterior = miolo[0];
+  /* a curvatura analítica da curva lisa que vira malha, amostrada em cada trecho da Hermite (a da haste mede o ângulo entre os trechos e não a vê) */
+  let curvaturaLisaMaxima = 0;
+  for (let i = 0; i < S.n; i += 1) {
+    for (let j = 0; j <= SUBPASSOS_DA_CURVATURA; j += 1) {
+      const { d1, d2 } = avaliarSpline(S, i, j / SUBPASSOS_DA_CURVATURA);
+      curvaturaLisaMaxima = Math.max(curvaturaLisaMaxima, norma(cruz(d1, d2)) / (norma(d1) ** 3));
+    }
+  }
+  const tabela = [{ s: 0, tau: 0, p: nos[0], k: curvaturaDoNo[0] }];
+  let acumulado = 0; let anterior = nos[0];
   for (let i = 0; i < S.n; i += 1) {
     for (let j = 1; j <= SUBPASSOS; j += 1) {
       const u = j / SUBPASSOS; const { p } = avaliarSpline(S, i, u);
       acumulado += norma(sub(p, anterior)); anterior = p;
-      tabela.push({ s: acumulado, tau: i + u, p, k: (1 - u) * curvaturaDoNo[i + 1] + u * curvaturaDoNo[i + 2] });
+      tabela.push({ s: acumulado, tau: i + u, p, k: (1 - u) * curvaturaDoNo[i] + u * curvaturaDoNo[i + 1] });
     }
   }
   const comprimentoDoMiolo = acumulado;
   const comprimento = trechoA + comprimentoDoMiolo + trechoB;
+  const pontaA = sub(nos[0], mult(tA, trechoA)); const pontaB = sub(nos[M - 1], mult(tB, -trechoB));
 
   function noMiolo(s) {
     let a = 0; let b = tabela.length - 1;
@@ -85,13 +120,13 @@ export function criarCaminho({ nos, dA, dB }) {
   }
   /** Posição e tangente unitária na distância `s` desde a ponta A. */
   function em(s) {
-    if (s <= trechoA) return { p: soma(nos[0], mult(unitario(dA), s)), t: unitario(dA), k: 0 };
-    if (s >= comprimento - trechoB) { const resto = comprimento - s; return { p: soma(nos[M - 1], mult(unitario(dB), resto)), t: mult(unitario(dB), -1), k: 0 }; }
-    const { p, d1, d2 } = noMiolo(s - trechoA);
+    if (trechoA > 0 && s <= trechoA) return { p: soma(pontaA, mult(tA, s)), t: tA, k: 0 };
+    if (trechoB > 0 && s >= comprimento - trechoB) { const resto = comprimento - s; return { p: soma(pontaB, mult(mult(tB, -1), resto)), t: tB, k: 0 }; }
+    const { p, d1, d2 } = noMiolo(Math.max(0, Math.min(comprimentoDoMiolo, s - trechoA)));
     const v = norma(d1);
     return { p, t: mult(d1, 1 / v), k: norma(cruz(d1, d2)) / (v ** 3) };
   }
-  return { comprimento, trechoA, trechoB, comprimentoDoMiolo, curvaturaMaxima, raioMinimo: curvaturaMaxima > 0 ? 1 / curvaturaMaxima : Infinity, tabela, em };
+  return { comprimento, trechoA, trechoB, comprimentoDoMiolo, curvaturaMaxima, raioMinimo: curvaturaMaxima > 0 ? 1 / curvaturaMaxima : Infinity, curvaturaLisaMaxima, raioLiso: curvaturaLisaMaxima > 0 ? 1 / curvaturaLisaMaxima : Infinity, tabela, em };
 }
 
 /** Distância do ponto ao segmento. */
