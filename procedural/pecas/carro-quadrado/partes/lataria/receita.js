@@ -87,7 +87,9 @@ export const TABELA = {
     avanco: 46, saia: 4, recuo: 25, frisoY: 484, frisoAlt: 7, frisoSaida: 3.5,
   },
   parachoqueTraseiro: {
-    y0: 278, y1: 515, xTrilho: 790, zTras: -2025, zLateral: -1525, raioCanto: 90,
+    y0: 278, y1: 515, xTrilho: 790, zTras: -2025, zLateral: -1380, raioCanto: 90,
+    /* como o da frente: o corpo corre até z -1380, dentro do arco, e o cilindro do arco (raio + folga) o corta; a ponta antes era uma tampa reta em z -1525, a 50 mm da borda do arco */
+    corteDoArco: { folgaMm: 4 },
     avanco: 50, saia: 10, recuo: 25, frisoY: 480, frisoAlt: 7, frisoSaida: 3.5,
   },
   frisoLateral: {
