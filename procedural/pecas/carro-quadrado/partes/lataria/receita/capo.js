@@ -10,11 +10,11 @@ export function derivarCapo() {
      borda externa a 4 mm para dentro da parede do vão (x = 698 em z = 2040 a 744 em z = 848) em cada estação, e na altura da chapa medida junto à parede (2026-11-28): acima dela o capô fazia degrau de até 15 mm perto do para-brisa. */
   const est = [
     { z: 1998, borda: [695.5, 736],   canal: [580, 738], vinco: [530, 740], eixo: 742 }, // lábio inferior frontal alinhado com a testa dos para-lamas
-    { z: 1990, borda: [695.8, 770], canal: [580, 774], vinco: [532, 780], eixo: 786 }, // dobra frontal de lombada
-    { z: 1910, borda: [699, 782], canal: [586, 786], vinco: [538, 794], eixo: 800 }, // início do plano do capô
-    { z: 1550, borda: [712.9, 826.5], canal: [612, 832], vinco: [564, 842], eixo: 849 },
-    { z: 1235, borda: [725.1, 865.5], canal: [634, 872], vinco: [590, 882], eixo: 890 },
-    { z: 852,  borda: [740, 915.5],   canal: [656, 925], vinco: [615, 932], eixo: 938 }, // borda traseira junto ao para-brisa
+    { z: 1990, borda: [695.8, 770], canal: [615, 777.7], vinco: [534, 785.5], eixo: 786 }, // dobra frontal de lombada
+    { z: 1910, borda: [699, 782], canal: [620, 790.8], vinco: [542, 799.5], eixo: 800 }, // início do plano do capô
+    { z: 1550, borda: [712.9, 826.5], canal: [649, 837.5], vinco: [585, 848.5], eixo: 849 },
+    { z: 1235, borda: [725.1, 865.5], canal: [675, 877.5], vinco: [625, 889.5], eixo: 890 },
+    { z: 852,  borda: [740, 915.5],   canal: [702.5, 926.5], vinco: [665, 937.5], eixo: 938 }, // borda traseira junto ao para-brisa
   ];
 
   const nos = {};
@@ -36,8 +36,8 @@ export function derivarCapo() {
   });
   NIVEIS_CAPO.forEach((_, j) => {
     const pts = est.map((_, i) => nome(i, j));
-    /* vinco longitudinal suave no nível 2 ('vinco') cria o relevo real do capô (linhas laranjas) */
-    const vinco = j === 2 ? 0.42 : undefined;
+    /* vinco longitudinal no nível 2 ('vinco'): sai do canto do para-brisa (x 665) e vai para o farol (x 534), com a inclinação do ombro de 17 graus no para-brisa e 5,5 na frente; o centro do capô fica plano */
+    const vinco = j === 2 ? 0.8 : undefined;
     curvas.push({ nome: `CL${j}`, pontos: pts, ...(vinco ? { vinco } : {}) });
   });
 
