@@ -5,8 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2550 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
-2545 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2553 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -785,6 +784,8 @@
 - `2026-11-26-operacoes-repartidas-entre-nucleos.md` — Operações repartidas entre núcleos: o corte das aberturas, a subtração e a divisão usando mais de um núcleo, com a mesma malha
 - `2026-11-26-processo-e-ci.md` — Processo e CI: o envio entra na main sem vermelho falso, e as regras de texto viram régua
 - `2026-11-27-reduzir-poligonos.md` — Reduzir polígonos: a malha exportada com menos faces e desvio medido, e as peças pequenas densas na origem
+- `2026-11-29-booleana-conferida-por-volume.md` — Booleana conferida por volume: o resultado errado da booleana medido e recusado, e as tolerâncias numa tabela só
+- `2026-11-29-mesma-malha-em-qualquer-motor.md` — Mesma malha em qualquer motor: medir se a malha do acervo sai igual em outro motor de JavaScript e com outra versão da Manifold
 - `BACKLOG.md` — Backlog aberto
 - `MODELO.md` — [ID] — resultado curto
 - `README.md` — Planos do Modelar

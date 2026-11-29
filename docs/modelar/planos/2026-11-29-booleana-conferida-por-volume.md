@@ -1,0 +1,67 @@
+# Booleana conferida por volume: o resultado errado da booleana medido e recusado, e as tolerâncias numa tabela só
+
+**Estado:** ativo
+
+**Núcleo:** sim
+
+**Território:** `procedural/nucleo/volume-da-booleana.js`, `procedural/nucleo/volume-da-booleana.test.mjs`, `tools/modelar/volume-das-booleanas.mjs`, `tools/modelar/volume-das-booleanas.test.mjs`, `tools/fixtures/booleana-por-volume/`, `docs/modelar/banco-de-provas/booleana-por-volume-2026-11-29/`. O arquivo das booleanas do núcleo e os testes dele são do plano das operações repartidas; as fatias 2 e 3 os pedem emprestados a esse plano ou esperam o fechamento dele.
+
+Ativado pela pessoa em 2026-11-29 ("pode escrever e ativar"), sobre a recomendação de uma análise independente do núcleo de pôr um gate de volume na booleana antes de seguir otimizando o caminho dela.
+
+**Responsável:** a IA da sessão mede e implementa; a conferência dentro da booleana e a tabela de tolerâncias passam por revisão adversarial.
+
+**Repositório e base:** `warbookbr/nos-modelar`, main de 2026-11-29 (463a97f).
+
+## Problema observado
+
+A booleana do núcleo envolve a Manifold e corrige a saída dela com cerca de 2.700 linhas de pós-processamento (`procedural/nucleo/operacoes/booleanas.js`), com tolerâncias fixas espalhadas (1e-9, 2^-15, 2^-19, 1e-6), cada uma calibrada numa peça. A revisão adversarial da fatia 6 do cordão, em 2026-11-16, achou forma errada aceita sem recusa: o `subtrair` que deixa parede abaixo de cerca de 15 µm devolve uma pirâmide com um terço do volume, 12 de 1.500 contatos quase coincidentes no `intersectar` saem com erro de volume acima de 1%, e o contato por aresta parcial passa como dois sólidos separados (linha "Booleana que aceita forma errada sem recusa" do [backlog](BACKLOG.md)). Nenhum teste confere o volume do que a booleana aceita, e o plano das operações repartidas mexe agora nesse mesmo caminho para ganhar tempo.
+
+## Resultado
+
+Toda booleana do acervo e dos casos conhecidos tem o volume medido contra o da Manifold direta; a booleana recusa, dizendo o passo, a operação, o volume entregue e o esperado, quando a diferença passa da tolerância; e as tolerâncias dela saem de uma tabela só, proporcional à escala da peça.
+
+## Filtro Agent-First
+
+ENVOLVER: a Manifold continua fazendo o corte; o núcleo passa a conferir o volume do que entrega contra o cálculo direto dela, porque hoje o agente recebe forma errada com todas as medidas verdes e só a vê na imagem, quando vê.
+
+## Incluído
+
+- a função pura do núcleo que mede o volume de uma malha fechada e o compara com o da Manifold direta sobre os mesmos operandos (`volume-da-booleana.js`);
+- a ferramenta que roda cada booleana do acervo e os casos do backlog e grava a tabela de divergências no banco de provas, com teste de defeito plantado;
+- a conferência dentro da booleana, com recusa que diz onde, por empréstimo do arquivo das booleanas;
+- a tabela única de tolerâncias, derivada da escala da peça, com teste de propriedade em geometria gerada por sementes fixas e a igualdade da malha no acervo, ou cada mudança medida e levada à pessoa;
+- a tabela de tentativas no banco de provas, pelo modelo de `../banco-de-provas/MODELO-DE-TENTATIVAS.md`.
+
+## Excluído
+
+- trocar a Manifold, mudar a versão dela ou o modo como a identidade dos pedaços é numerada;
+- otimização de tempo da booleana, que é do plano das operações repartidas;
+- a reprodução da malha entre motores e versões, que é do plano [mesma malha em qualquer motor](2026-11-29-mesma-malha-em-qualquer-motor.md).
+
+## Invariantes
+
+A malha das peças do acervo que já está certa não muda, bit a bit; a conferência é determinística e não depende de relógio; o núcleo não importa nada de fora dele.
+
+## Gate de saída
+
+1. A tabela de divergências de volume do acervo e dos casos conhecidos no banco de provas, com o comando que a reproduz.
+2. A booleana recusando os três casos do backlog, com teste que falha antes e passa depois, e nenhuma peça do acervo recusada sem a pessoa saber qual e por quê.
+3. As tolerâncias numa tabela só, com o teste de propriedade e a guarda do acervo verde.
+4. O tempo do acervo antes e depois da conferência, no banco de provas.
+5. Revisão adversarial sem bloqueio; `npm run gates` verde e o CI verde.
+
+## Fatias
+
+1. A medida: a função de volume no núcleo, a ferramenta sobre o acervo e os casos do backlog, e a tabela de divergências levada à pessoa.
+2. A conferência dentro da booleana, com a recusa, por empréstimo do arquivo das booleanas ou depois do fechamento das operações repartidas.
+3. A tabela única de tolerâncias, com o teste de propriedade, e o fechamento.
+
+## Riscos e parada
+
+Se a conferência custar mais de 10% do tempo do acervo, parar e levar à pessoa a escolha entre conferir sempre ou só nos gates. Se a fatia 1 achar peças aprovadas com volume divergente, parar antes da recusa e levar a lista à pessoa, porque a recusa quebraria peças que ela aprovou.
+
+## Decisão da pessoa
+
+## Andamento
+
+## Fechamento
