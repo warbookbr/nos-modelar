@@ -38,6 +38,7 @@ Uso: node tools/modelar/volume-das-booleanas.mjs [opções]
   --peca=<nome>      só a peça do acervo com este nome (o caminho sob procedural/pecas, como em "furgao" ou "braco-robotico/partes/ombro")
   --casos            só os casos de tools/fixtures/booleana-por-volume/
   --exceto=<a,b>     pula estas peças do acervo (nomes separados por vírgula)
+  --passo=<n,m>      só estes passos da lista (exige --peca); cada um roda a receita só até ele, sem passar pelas outras booleanas, e é a conferência por prefixo de um passo do --final
   --final            mede cada peça com UMA execução só: o entregue é lido do estado final da peça (as faces que o passo publicou e que ainda existem), o que é aproximado quando um passo seguinte corta ou move essas faces; serve às peças em que o prefixo por passo é caro demais
   --sem-acervo       não mede o acervo (mede só os casos)
   --so-divergentes   imprime só os passos acima do limite, recusados ou sem captura
@@ -112,7 +113,7 @@ export function instalarCaptura(wasm = manifoldCarregada()) {
 
 /* ---- a medida de uma lista de passos ---- */
 /* Mede cada passo de booleana de `modulo` (`{ PASSOS, PARAMS, ... }`): uma linha por passo. `aoMedir(linha)` recebe cada uma. */
-export function medirBooleanasDoModulo(modulo, { limite = LIMITE_PADRAO, aoMedir = null, modo = 'prefixo' } = {}) {
+export function medirBooleanasDoModulo(modulo, { limite = LIMITE_PADRAO, aoMedir = null, modo = 'prefixo', soPassos = null } = {}) {
   if (modo === 'final') return medirNoEstadoFinal(modulo, { limite, aoMedir });
   const passos = modulo.PASSOS;
   const linhas = [];
@@ -123,6 +124,7 @@ export function medirBooleanasDoModulo(modulo, { limite = LIMITE_PADRAO, aoMedir
   for (let i = 0; i < passos.length; i++) {
     const op = passos[i][0];
     if (!OPERACOES_DA_BOOLEANA[op]) continue;
+    if (soPassos && !soPassos.includes(i)) continue;
     const origemId = passos[i][1]?.origemId;
     const captura = instalarCaptura();
     let neutro, ms;
@@ -200,7 +202,7 @@ export function lerCasos(pasta = FIXTURES) {
   });
 }
 
-export async function medirAcervo({ peca = null, limite = LIMITE_PADRAO, aoMedir = null, aoTerminarPeca = null, exceto = [], final = false } = {}) {
+export async function medirAcervo({ peca = null, limite = LIMITE_PADRAO, aoMedir = null, aoTerminarPeca = null, exceto = [], final = false, soPassos = null } = {}) {
   const saida = [];
   for (const { nome, arquivo } of receitasDoAcervo()) {
     if (peca && nome !== peca) continue;
@@ -209,7 +211,7 @@ export async function medirAcervo({ peca = null, limite = LIMITE_PADRAO, aoMedir
     try { const m = await import(pathToFileURL(arquivo).href); modulo = m.default ?? m; } catch (erro) { saida.push({ peca: nome, linhas: [{ passo: -1, op: '-', situacao: 'erro', motivo: `a receita não importou: ${String(erro?.message ?? erro).slice(0, 160)}` }] }); continue; }
     if (!Array.isArray(modulo?.PASSOS)) continue;
     const t0 = performance.now();
-    const linhas = medirBooleanasDoModulo(modulo, { limite, modo: final ? 'final' : 'prefixo', aoMedir: aoMedir ? (l) => aoMedir(nome, l) : null });
+    const linhas = medirBooleanasDoModulo(modulo, { limite, modo: final ? 'final' : 'prefixo', soPassos, aoMedir: aoMedir ? (l) => aoMedir(nome, l) : null });
     if (linhas.length) saida.push({ peca: nome, linhas, ms: Math.round(performance.now() - t0) });
     aoTerminarPeca?.(nome, linhas.length, performance.now() - t0);
   }
@@ -261,12 +263,13 @@ export function tabela(grupos, { soDivergentes = false } = {}) {
 
 /* ---- a linha de comando ---- */
 export function lerArgumentos(argv) {
-  const o = { peca: null, casos: false, semAcervo: false, exceto: [], final: false, soDivergentes: false, progresso: false, json: false, saida: null, limite: LIMITE_PADRAO, ajuda: false };
+  const o = { peca: null, casos: false, semAcervo: false, exceto: [], passos: null, final: false, soDivergentes: false, progresso: false, json: false, saida: null, limite: LIMITE_PADRAO, ajuda: false };
   for (const a of argv) {
     if (a === '--ajuda' || a === '-h') o.ajuda = true;
     else if (a === '--casos') o.casos = true;
     else if (a === '--sem-acervo') o.semAcervo = true;
     else if (a === '--so-divergentes') o.soDivergentes = true;
+    else if (a.startsWith('--passo=')) { o.passos = a.slice(8).split(',').map(Number); if (o.passos.some((n) => !Number.isInteger(n) || n < 0)) throw new Error(`--passo pede inteiros não negativos separados por vírgula, e veio '${a.slice(8)}'`); }
     else if (a === '--final') o.final = true;
     else if (a.startsWith('--exceto=')) o.exceto = a.slice(9).split(',').filter(Boolean);
     else if (a === '--progresso') o.progresso = true;
@@ -282,10 +285,12 @@ export function lerArgumentos(argv) {
 async function principal() {
   let o;
   try { o = lerArgumentos(process.argv.slice(2)); } catch (e) { console.error(e.message); process.exit(2); }
+  if (o.passos && !o.peca) { console.error('--passo exige --peca=<nome>; use --ajuda'); process.exit(2); }
+  if (o.passos && o.final) { console.error('--passo e --final não se combinam: --passo é o modo por prefixo; use --ajuda'); process.exit(2); }
   if (o.ajuda) { console.log(AJUDA); return; }
   const t0 = performance.now();
   const grupos = [];
-  if (!o.casos && !o.semAcervo) grupos.push(...await medirAcervo({ peca: o.peca, limite: o.limite, exceto: o.exceto, final: o.final, aoTerminarPeca: o.progresso ? (n, k, ms) => console.error(`${n}: ${k} passos, ${(ms / 1000).toFixed(1)} s`) : null }));
+  if (!o.casos && !o.semAcervo) grupos.push(...await medirAcervo({ peca: o.peca, limite: o.limite, exceto: o.exceto, final: o.final, soPassos: o.passos, aoTerminarPeca: o.progresso ? (n, k, ms) => console.error(`${n}: ${k} passos, ${(ms / 1000).toFixed(1)} s`) : null }));
   if (!o.peca) grupos.push(...medirCasos({ limite: o.limite }));
   const tempo = (performance.now() - t0) / 1000;
   const r = resumo(grupos, o.limite);

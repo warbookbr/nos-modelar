@@ -10,6 +10,8 @@ A ferramenta é `tools/modelar/volume-das-booleanas.mjs` (`npm run volume:boolea
 node tools/modelar/volume-das-booleanas.mjs --progresso --exceto=furgao-realista,sedan-chassi-e-lataria/carroceria
 node tools/modelar/volume-das-booleanas.mjs --peca=furgao-realista --final
 node tools/modelar/volume-das-booleanas.mjs --peca=sedan-chassi-e-lataria/carroceria --final
+node tools/modelar/volume-das-booleanas.mjs --peca=furgao-realista --passo=654,657,703,706
+node tools/modelar/volume-das-booleanas.mjs --peca=sedan-chassi-e-lataria/carroceria --passo=145,192
 ```
 
 O primeiro comando mede o acervo inteiro menos duas peças, mais os três casos do backlog (`tools/fixtures/booleana-por-volume/`), com uma execução da receita por passo de booleana (o prefixo da lista de passos, recomeçando do estado que a memória de execução do núcleo guarda depois de cada booleana). As duas peças ficam de fora porque o prefixo por passo não termina nelas em tempo razoável (a de 739 passos e 28 booleanas passou de 25 minutos e 6 GB sem fechar a primeira volta), e o modo `--final` as mede com uma execução só, lendo o entregue do estado final.
@@ -28,11 +30,22 @@ Foram 601 passos de booleana em 101 peças do acervo (533 no modo por prefixo, 2
 | 1e-5 | 183 |
 | 1e-4 | 41 |
 | 1e-3 | 7 |
-| 1% | 6 |
+| 1% | 6 (os seis do modo `--final`, todos descartados na medida isolada abaixo) |
 
 No modo por prefixo (533 passos, a medida que vale como prova) 429 passam de 1e-6, 29 passam de 1e-4, só um passa de 1e-3 e nenhum passa de 1%. O passo de 1e-3 é `aviao/fuselagem`, passo 123, `subtrair`, entregue 0,021917 contra 0,021877 esperado (1,8e-3). As peças com passo acima de 1e-4 nesse modo são `aviao/fuselagem` (6 passos), `carro-suv` (3), `picape-compacta` (3), `carro-esportivo-sedan`, `carro-taxi`, `picape-plataforma`, `radiador` e `trator-pa` (2 cada), e `caminhao-entrega`, `carro-esportivo-hatch`, `carro-sedan-classico`, `carro-suv-luxo`, `furgao`, `jipe-aberto` e `junta-do-cabecote` (1 cada). A maior parte dos passos acima de 1e-6 fica entre 1e-6 e 1e-4 e vem de a Manifold calcular sobre a grade de 2^-20 da caixa dos operandos em Float32 enquanto o núcleo entrega os cantos que sobraram em precisão dupla: o piso de ruído da comparação nas peças pequenas é desta ordem, e um limite de 1e-6 acusaria quase metade do acervo sem que haja forma errada.
 
-Os seis passos acima de 1% saíram todos do modo `--final`, que lê o estado final e é aproximado: `furgao-realista` passos 654 e 703 (`subtrair`, 19% a menos que o esperado), 657 e 706 (`subtrair`, 3,8%), e `sedan-chassi-e-lataria/carroceria` passos 145 (`intersectar`, 8,3%) e 192 (`intersectar`, 5,7%). Eles não estão confirmados: um passo posterior pode ter alterado essas faces sem sumir com nenhuma, e a confirmação pede o modo por prefixo nesses passos, que a ferramenta ainda não faz por passo isolado. A decisão sobre o que fazer com estas peças é da pessoa; a ferramenta só mediu.
+Os seis passos que o modo `--final` deu acima de 1% (`furgao-realista` 654, 657, 703 e 706, `subtrair`; `sedan-chassi-e-lataria/carroceria` 145 e 192, `intersectar`) foram medidos de novo, cada um isolado, com `--passo=<n>`: a receita roda só até o passo, sem passar pelas outras booleanas. Nenhum se confirmou. O desvio do `--final` vinha de passos posteriores que mudam as faces que o passo publicou, e o modo por prefixo mede o passo no estado em que ele terminou.
+
+| Peça | Passo | Entregue | Esperado | Diferença absoluta | Diferença relativa | Tempo |
+| --- | --- | --- | --- | --- | --- | --- |
+| `furgao-realista` | 654 `subtrair` | 0,005603908 | 0,005603909 | 1,32e-9 | 2,35e-7 | 78 s |
+| `furgao-realista` | 657 `subtrair` | 0,005194936 | 0,005194936 | 6,15e-11 | 1,18e-8 | 84 s |
+| `furgao-realista` | 703 `subtrair` | 0,005603908 | 0,005603909 | 1,40e-9 | 2,50e-7 | 105 s |
+| `furgao-realista` | 706 `subtrair` | 0,005194936 | 0,005194936 | 1,95e-10 | 3,76e-8 | 108 s |
+| `sedan-chassi-e-lataria/carroceria` | 145 `intersectar` | 0,008789936 | 0,008790338 | 4,02e-7 | 4,57e-5 | 135 s |
+| `sedan-chassi-e-lataria/carroceria` | 192 `intersectar` | 0,008789936 | 0,008790338 | 4,02e-7 | 4,57e-5 | 195 s |
+
+Nos quatro do `furgao-realista` a diferença fica abaixo de 1e-6 (ok). Nos dois da carroceria é 4,6e-5, no piso de ruído da grade descrito acima, e longe de 1%. Com isso, nenhum passo medido por prefixo no acervo passa de 1%, e o único acima de 1e-3 continua sendo `aviao/fuselagem` 123 (1,8e-3). O modo `--final` serve só de alerta e dá falso positivo quando um passo seguinte altera as faces do passo; não deve ser citado como prova.
 
 ## Os três casos do backlog
 
@@ -53,7 +66,8 @@ Dois dos três reproduzem a descrição do backlog: a parede fina do `subtrair` 
 | a malha lida de volta da Manifold (`getMesh`) serve como operando | reconstruir a Manifold com os vértices do `getMesh` | `Not manifold`, porque o vértice sai duplicado quando a propriedade extra difere | descartada; os vértices de mesma posição voltam a ser um só (ficou) |
 | rodar o prefixo da receita a cada booleana é viável no acervo | `node tools/modelar/volume-das-booleanas.mjs` sem memória, no acervo inteiro | mais de 590 s sem terminar, parado em `furgao-realista` | descartada |
 | a memória de execução do núcleo reduz o custo do prefixo | `criarMemoriaDeExecucao` guardando o estado depois de cada booleana | acervo menos duas peças em 9 min 6 s; `furgao-realista` ainda passou de 25 min e 6 GB, e a carroceria do sedã travou por mais de 20 min | ficou (parcial); as duas peças vão pelo modo `--final` |
-| uma execução só, lendo o estado final, mede as peças caras | `--peca=furgao-realista --final` e `--peca=sedan-chassi-e-lataria/carroceria --final` | 41 s e 159 s, com 8 e 29 passos `final-parcial` (faces cortadas por passo seguinte) | ficou (parcial); só vale como alerta, e os seis passos acima de 1% que ele deu precisam de confirmação por prefixo |
+| uma execução só, lendo o estado final, mede as peças caras | `--peca=furgao-realista --final` e `--peca=sedan-chassi-e-lataria/carroceria --final` | 41 s e 159 s, com 8 e 29 passos `final-parcial` (faces cortadas por passo seguinte) | ficou (parcial); só vale como alerta: os seis passos acima de 1% que ele deu não se confirmaram na medida isolada |
+| os seis passos acima de 1% do `--final` são desvio real | `--peca=<peça> --passo=<n>` (roda a receita só até o passo) nos passos 654, 657, 703 e 706 do `furgao-realista` e 145 e 192 da carroceria | `furgao-realista`: 2,35e-7, 1,18e-8, 2,50e-7 e 3,76e-8; carroceria: 4,57e-5 nos dois; 78 a 195 s por passo | descartada: o `--final` lê faces que passos posteriores mudaram; `--passo` ficou na ferramenta |
 | a parede abaixo de ~15 µm entrega volume errado | fixture `parede-abaixo-de-15-um-no-subtrair`, cinco paredes | 10 µm e 5 µm entregam 52% do volume esperado (diferença de 0,476); 100 µm erra 1,4e-3 | ficou |
 | o contato quase coincidente do `intersectar` entrega volume errado sem recusa | fixture `contato-quase-coincidente-no-intersectar`, 200 passos | 15 acima de 1% (até 0,73), 50 recusados pelo núcleo | ficou |
 | o contato por aresta parcial aparece no volume | fixture `contato-por-aresta-parcial`, quatro posições | diferença 0 nos quatro: o volume não o acusa | ficou como limite da medida; pede conferência de topologia |

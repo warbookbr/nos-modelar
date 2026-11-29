@@ -37,6 +37,16 @@ describe('a medida de cada passo de booleana', () => {
     expect(linhas.map((l) => l.passo)).toEqual([2]);
   });
 
+  it('soPassos mede só os passos pedidos, com o mesmo número que a medida de todos', () => {
+    const m = doisCubos('unir', [0.5, 0.5, 0.5]);
+    const dois = { ...m, PASSOS: [...m.PASSOS, ['subtrair', { origemId: 10, solidos: [sel(9), sel(2)] }]] };
+    const todos = medirBooleanasDoModulo(dois);
+    const so = medirBooleanasDoModulo(dois, { soPassos: [2] });
+    expect(so.map((l) => l.passo)).toEqual([2]);
+    expect(so[0].entregue).toBe(todos.find((l) => l.passo === 2).entregue);
+    expect(medirBooleanasDoModulo(dois, { soPassos: [0, 1] })).toEqual([]);
+  });
+
   it('a captura devolve a Manifold como a encontrou', () => {
     const wasm = manifoldCarregada();
     const antes = [wasm.Manifold.union, wasm.Manifold.difference, wasm.Manifold.intersection];
@@ -100,6 +110,8 @@ describe('a tabela e a linha de comando', () => {
     expect(lerArgumentos(['--peca=furgao', '--limite=0.01', '--casos'])).toMatchObject({ peca: 'furgao', limite: 0.01, casos: true });
     expect(() => lerArgumentos(['--nada'])).toThrow(/--ajuda/);
     expect(() => lerArgumentos(['--limite=abc'])).toThrow(/--limite/);
+    expect(lerArgumentos(['--peca=x', '--passo=654,657']).passos).toEqual([654, 657]);
+    expect(() => lerArgumentos(['--passo=a'])).toThrow(/--passo/);
   });
 
   it('o acervo tem receitas para medir', () => {
