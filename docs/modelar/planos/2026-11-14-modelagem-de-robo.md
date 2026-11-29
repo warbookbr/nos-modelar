@@ -6,7 +6,7 @@
 
 Congelado pela pessoa em 2026-11-16, parado e sem trabalho em curso, para dar o lugar de plano ativo às ferramentas de correção de superfície. Reativado pela pessoa em 2026-11-29 ("pode reativar, e dela pra ca criamos coisas novas para ajudar, tipo o esqueleto e mais algumas outras coisas"), do ponto em que estava, como sexto na ordem de prioridade; o primeiro passo é o inventário do que entrou no repositório desde 2026-11-16 e serve ao robô, antes de qualquer fatia nova.
 
-**Território:** `procedural/pecas/robo-humanoide/`, `docs/modelar/banco-de-provas/robo-humanoide-2026-11-14/`, `tools/modelar/planejado-contra-executado.mjs`, `tools/modelar/esqueleto.mjs`, `tools/modelar/esqueleto.test.mjs`, `src/autoria/esqueleto-de-bolas.js`, `src/autoria/pose-de-montagem.js`, `src/autoria/pose-de-montagem.test.js`, `src/autoria/conferir-articulacao.js`, `procedural/familias/cabo/montagem.js`, `tools/fixtures/elo-entre-juntas/`, `tools/fixtures/esqueleto/`, `tools/modelar/montagem-da-familia.mjs`, `procedural/pecas/esqueleto-humanoide/`, `src/autoria/posicao-por-porta.js`, `src/autoria/ler-montagem-persistida.js`, `src/autoria/resolver-montagem-persistida.js`, `src/autoria/portas-estendidas.test.js`
+**Território:** `procedural/pecas/robo-humanoide/`, `docs/modelar/banco-de-provas/robo-humanoide-2026-11-14/`, `tools/modelar/planejado-contra-executado.mjs`, `tools/modelar/esqueleto.mjs`, `tools/modelar/esqueleto.test.mjs`, `src/autoria/esqueleto-de-bolas.js`, `src/autoria/pose-de-montagem.js`, `src/autoria/pose-de-montagem.test.js`, `src/autoria/conferir-articulacao.js`, `procedural/familias/cabo/montagem.js`, `tools/fixtures/elo-entre-juntas/`, `tools/fixtures/esqueleto/`, `tools/modelar/montagem-da-familia.mjs`, `procedural/pecas/esqueleto-humanoide/`, `src/autoria/posicao-por-porta.js`, `src/autoria/ler-montagem-persistida.js`, `src/autoria/resolver-montagem-persistida.js`, `src/autoria/portas-estendidas.test.js`, `docs/modelar/usar/MONTAGENS-SEMANTICAS.md`
 
 Emenda de território de 2026-11-14, para a fonte única de proporção, a pedido de quem conduz o plano: `tools/modelar/proporcoes.mjs` e `tools/modelar/proporcoes.test.mjs`, `tools/fixtures/proporcoes/`, a linha `proporcoes` do `package.json` e as marcas `// @proporcao` nas TABELAs das receitas do robô. A emenda não toca em `src/autoria/` nem no núcleo.
 
@@ -142,6 +142,9 @@ Decidido pela pessoa em 2026-11-29 ("1 sim, aprovado"), sobre a saída do cabo d
 
 
 Decidido pela pessoa em 2026-11-29 ("sim, registra na lista de lentos"): os dois testes da fatia 2 que passam do teto de 12 s dos testes rápidos, `tools/fixtures/elo-entre-juntas/perna-gerada.test.mjs` e `tools/fixtures/esqueleto/encaixes-em-arvore.test.mjs`, entram em `tools/testes-lentos.mjs`, em vez de subir o teto para todos; o arquivo é do território do plano de processo e CI, e a linha entrou com a autorização da pessoa, sem tomá-lo para este plano.
+
+
+Decidido pela pessoa em 2026-11-29 ("pode ser sim, aprovado"): o guia do formato das montagens, `docs/modelar/usar/MONTAGENS-SEMANTICAS.md`, entra no território para documentar o campo `giro` da posição por porta.
 
 ## Andamento
 
