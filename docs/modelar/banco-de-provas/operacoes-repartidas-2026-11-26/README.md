@@ -1,6 +1,6 @@
 # Operações repartidas entre núcleos: onde vai o tempo dentro do corte das aberturas
 
-Pasta do plano [operações repartidas entre núcleos](../../planos/2026-11-26-operacoes-repartidas-entre-nucleos.md), fatia 1, medida em 2026-11-26 numa máquina de quatro núcleos e 16 GB. O perfil de CPU do Node pesa um pouco a execução: a lataria passou de 51 s para 66 s com ele ligado, e as frações abaixo valem para a execução sem o perfil.
+Pasta do plano [operações repartidas entre núcleos](../../decisoes/PLANOS-ENCERRADOS.md), fatia 1, medida em 2026-11-26 numa máquina de quatro núcleos e 16 GB. O perfil de CPU do Node pesa um pouco a execução: a lataria passou de 51 s para 66 s com ele ligado, e as frações abaixo valem para a execução sem o perfil.
 
 ## Como se refaz
 
@@ -103,3 +103,13 @@ node docs/modelar/banco-de-provas/operacoes-repartidas-2026-11-26/perfil.mjs tmp
 ```
 
 No furgão depois, `nucleoBooleano` leva 7,6 s, dos quais 3,95 s de tempo próprio, e a varredura dos vértices soltos continua sendo a linha mais quente (1767 amostras), seguida de `cascaAberta` e do cálculo da posição dos vértices. A igualdade do acervo se refaz com `medir.mjs partes <receitas separadas por vírgula> --processos=1` na árvore antes e depois e a comparação das impressões.
+
+## Tentativas
+
+| Hipótese | Ensaio | Resultado medido | Destino |
+| --- | --- | --- | --- |
+| o corte das aberturas é lento porque a conta geométrica roda num núcleo só | perfil de CPU de `abrir` na lataria do carro e no furgão, com `perfil.mjs` | a biblioteca da conta geométrica fica com menos de 10% do tempo; o resto são varreduras da malha inteira repetidas a cada corte | descartada: repartir entre fios não paga a serialização da chapa (0,4 s mais 1,2 s por corte) |
+| as varreduras da chapa inteira dentro do corte das aberturas somem com um índice da chapa reaproveitado entre cortes | `indiceDaChapa` sob `GUARDA_DA_CHAPA`, impressão do neutro antes e depois com `medir.mjs` | furgão de 56,2 s para 43,9 s, a mesma impressão nas três peças | ficou |
+| as varreduras da booleana (vértices soltos, chaves de texto por aresta, conferência coplanar contra todas as faces) pesam no carro | vértices soltos pelas faces escritas, chaves numéricas, faces de mesma normal, impressão antes e depois em 89 receitas | `nucleoBooleano` de 11,1 s para 7,6 s no furgão e de 16,6 s para 14,3 s no carro quadrado, tempo de parede dentro do ruído; 0 receitas diferentes | ficou (parcial): a varredura de vértices soltos caiu à metade e continua a mais quente |
+
+A lição para quem otimiza uma operação do núcleo: medir antes de repartir, porque o tempo das operações de malha deste núcleo está em varreduras repetidas da peça inteira e não na conta geométrica, e a retirada delas com a igualdade da impressão do neutro em todo o acervo vale mais que fios.
