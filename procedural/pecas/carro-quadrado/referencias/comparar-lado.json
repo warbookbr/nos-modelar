@@ -696,8 +696,8 @@
         ],
         [
           775,
-          842,
-          -1902
+          900,
+          -1901
         ]
       ],
       "nota": "a olho na foto, a 1 px de erro (3,2 mm); canto de trás da lanterna visto de lado"
@@ -724,8 +724,8 @@
         ],
         [
           793,
-          530,
-          -1909
+          590,
+          -1875
         ]
       ],
       "nota": "a olho na foto, a 1 px de erro (3,2 mm); canto de trás da lanterna visto de lado"
@@ -752,7 +752,7 @@
         ],
         [
           800,
-          541,
+          599,
           -1970
         ]
       ],
@@ -776,13 +776,13 @@
       "modelo": [
         [
           775,
-          842,
-          -1902
+          900,
+          -1901
         ],
         [
           793,
-          530,
-          -1909
+          590,
+          -1875
         ]
       ],
       "nota": "a borda de trás da lanterna, que na foto segue a da lateral até o para-choque"
@@ -804,13 +804,13 @@
       "modelo": [
         [
           775,
-          530,
-          -1902
+          590,
+          -1901
         ],
         [
           793,
-          530,
-          -1909
+          590,
+          -1875
         ]
       ],
       "nota": "quanto a base da lanterna fica mais à frente que o topo dela"

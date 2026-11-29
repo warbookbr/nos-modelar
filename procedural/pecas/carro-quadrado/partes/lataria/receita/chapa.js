@@ -145,6 +145,11 @@ function calcularChapa(T) {
         const zAlvo = Z_E2_INFERIOR[j];
         const [xC, yC] = nivelEmZPorIndice(j, zAlvo);
         nos[nome(i, j)] = fixo([xC, yC, zAlvo]);
+      } else if (i === iJ && T.zEstacaoFinalInferior && j < T.zEstacaoFinalInferior.length) {
+        /* a traseira inclinada passa à frente da estação de trás nos níveis de baixo: o nó do nível anda para a frente pela curva do nível, para a distância até a face (e o raio do canto em planta) ficar a de antes */
+        const zAlvo = T.zEstacaoFinalInferior[j];
+        const [xC, yC] = nivelEmZPorIndice(j, zAlvo);
+        nos[nome(i, j)] = fixo([xC, yC, zAlvo]);
       } else {
         nos[nome(i, j)] = fixo(pontoSecao(T, z, j));
       }

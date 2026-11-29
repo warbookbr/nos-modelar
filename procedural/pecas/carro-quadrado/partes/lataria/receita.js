@@ -43,14 +43,16 @@ export const TABELA = {
     [0, 738, 1928],
     [0, 780, 1910],
   ],
-  /* a face de trás: uma reta de 1,3 grau (z -1905 em y 625 a -1897 em y 919) sem barriga, até a dobra com a rampa do vidro, que fica em y 919 (a borda de baixo do vidro traseiro cai nela); abaixo de y 541 o para-choque a esconde */
+  /* a face de trás: uma reta inclinada 5 graus da vertical (a base 26 mm à frente do topo, como a borda de trás da lanterna na foto de lado), com o topo fixo na dobra com a rampa do vidro, que fica em y 919 (z -1897; a borda de baixo do vidro traseiro cai nela), sem barriga; abaixo de y 599 o para-choque a esconde, e o recuo dele (68 mm) leva a borda de dentro até ela */
   traseira: [
-    [0, 295, -1855],
-    [0, 430, -1899],
-    [0, 625, -1905],
-    [0, 848, -1898],
+    [0, 295, -1842.4],
+    [0, 430, -1854.2],
+    [0, 625, -1871.3],
+    [0, 848, -1890.8],
     [0, 919, -1897],
   ],
+  /* os níveis de baixo da estação de trás (soleira, baixo e meio) andam para a frente com a face: a distância até ela fica 5, 49 e 55 mm, a de antes */
+  zEstacaoFinalInferior: [-1837.4, -1805.2, -1816.3],
   /* o teto (quina e eixo) é uma curva monótona a partir desta estação (índice em `estacoes`: a dobra do para-brisa) */
   tetoMonotono: { de: 3 },
   /* estações (índices de `estacoes`) cuja seção do teto chega horizontal ao plano de simetria */
@@ -83,12 +85,12 @@ export const TABELA = {
     /* contorno real da porta (vista x): soleira contínua em y = 255..328, a borda da frente sobe reta e em pé até a linha da janela (y = 936), onde vira a coluna do para-brisa, e esta segue reta até o teto, com o quadro de cima reto na calha do teto e os cantos de cima quase vivos (r = 10 mm; eram 135 mm na frente), calha do teto em y = 1342 e coluna B fixa atrás */
     porta: [[820, 338, 16], [818, 920, 5], [786, 942, 5], [280, 1342, 10], [-388, 1342, 10], [-398, 945, 14], [-390, 338, 16]],
     /* contorno real do porta-malas, em pontos sobre a pele (x, y, z, raio do filete): a aresta de cima acompanha a coroa do teto (1.372 mm no centro, 1.357 mm em x = 570) e fica em z -1.522, no começo da dobra do teto para a traseira (29 graus). O recorte olha de trás e de cima a 30 graus (tampaTraseiraVista): olhando só de trás (vista z) o teto ficava rasante ao corte, e os 4 mm de recuo viravam 15 mm de fenda sobre a pele, com a parede do corte numa cunha de 31 mm. Os z saem da pele medida em 2026-11-29 (raio por z na traseira, ajuste da altura do teto por z no topo). */
-    tampaTraseira: [[-631.5, 498, -1901, 12], [631.5, 498, -1901, 12], [631.5, 530, -1902, 0], [661.5, 842, -1898.5, 18], [570, 1357, -1522.2, 28], [380, 1364, -1522, 0], [190, 1369.5, -1522.1, 0], [0, 1372, -1522.2, 0], [-190, 1369.5, -1522.1, 0], [-380, 1364, -1522, 0], [-570, 1357, -1522.2, 28], [-661.5, 842, -1898.5, 18], [-631.5, 530, -1902, 0]],
+    tampaTraseira: [[-631.5, 556, -1861, 12], [631.5, 556, -1861, 12], [631.5, 588, -1864, 0], [661.5, 900, -1895.5, 18], [570, 1357, -1522.2, 28], [380, 1364, -1522, 0], [190, 1369.5, -1522.1, 0], [0, 1372, -1522.2, 0], [-190, 1369.5, -1522.1, 0], [-380, 1364, -1522, 0], [-570, 1357, -1522.2, 28], [-661.5, 900, -1895.5, 18], [-631.5, 588, -1864, 0]],
     tampaTraseiraVista: [0, 0.5, -0.866],
     /* vão frontal para grade + faróis; o recorte do capô (topo + lábio até y = 732) entra via subtrair dedicado */
     frontal: [[-742, 590, 12], [742, 590, 12], [742, 732, 12], [-742, 732, 12]],
     /* Curva 4: borda interna acompanha o trapézio da tampa (634 embaixo subindo para 664 em cima) */
-    lanternaTraseira: [[634, 530, 8], [756, 530, 10], [728, 842, 16], [664, 842, 10]],
+    lanternaTraseira: [[634, 588, 8], [756, 588, 10], [733, 870, 16], [661, 870, 10]],
     /* portinhola real do tanque de combustível na lateral traseira direita (+x) com cantos arredondados */
     tampaTanque: [[-1436, 600, 16], [-1586, 600, 16], [-1586, 740, 16], [-1436, 740, 16]],
   },
@@ -99,12 +101,12 @@ export const TABELA = {
     avanco: 46, saia: 4, recuo: 25, frisoY: 484, frisoAlt: 7, frisoSaida: 3.5,
   },
   parachoqueTraseiro: {
-    /* faixa fina e baixa: 249 mm sob as lanternas (o topo em 541, a 1 mm dentro da base da lente em 540) e 208 mm entre elas (topo em 500, um degrau de 41 mm
+    /* faixa fina e baixa: 249 mm sob as lanternas (o topo em 599, a 1 mm dentro da base da lente em 598) e 208 mm entre elas (topo em 558, um degrau de 41 mm
        de x -636 a 636, a borda de baixo da lanterna); a parte de baixo recolhe 36 mm da face de fora até a borda de baixo, em 0,75 da meia-altura; o filete claro fica a 30 mm do topo de cada trecho */
-    y0: 292, y1: 541, yDegrau: 500, xDegrau: 636, xTrilho: 802, zTras: -1940, zLateral: -1260, raioCanto: 150,
+    y0: 350, y1: 599, yDegrau: 558, xDegrau: 636, xTrilho: 802, zTras: -1940, zLateral: -1260, raioCanto: 150,
     /* como o da frente: o corpo corre até z -1260, dentro do arco, e o cilindro do arco (raio + folga de 20 mm, até a crista do ombro) o corta; a ponta era uma tampa reta em z -1525, a 50 mm da borda do arco */
     corteDoArco: { folgaMm: 20 },
-    avanco: 38, saia: 2, recuo: 25, recolhe: 4, frisoDoTopo: 30, frisoAlt: 7, frisoSaida: 3.5,
+    avanco: 38, saia: 2, recuo: 68, recolhe: 4, frisoDoTopo: 30, frisoAlt: 7, frisoSaida: 3.5,
   },
   frisoLateral: {
     /* faixa de 62,5 mm em y 493 a 555, no terço de baixo da porta com 150 mm de lataria até a soleira (era uma faixa larga em y 390 a 524, 134 mm); as pontas ficam em z 960 na frente e -850 atrás, que é até onde a seção cabe antes do ombro do arco (mais perto o raio local passa a ser de 10 mm, menor que a meia-largura), e o cilindro do arco com 20 mm de folga as corta onde alcança */
@@ -139,18 +141,18 @@ export const TABELA = {
     travessas: { largura: 30, altura: 12, chanfro: 3, deslocamentoMm: 22, z: [-80, -520, -960] },
   },
   traseiraPecas: {
-    lanterna: { x0: 655, x1: 776, yRe: [540, 610], yFreio: [610, 735], ySeta: [735, 810], zCarc0: -1923, zCarc1: -1833, zFrente: -1935, zTras: -1839 },
-    /* a região da placa, de cima para baixo: a faixa preta de lanterna a lanterna (y 830 a 846, o topo das lanternas), o puxador largo de pontas redondas pendurado nela
-       (y 808 a 846), que é a borda de cima do rebaixo; o rebaixo em trapézio mais estreito embaixo (y 650 a 812), com a placa na metade de cima das lanternas (y 675 a 795),
-       e a fechadura retangular logo abaixo do rebaixo (y 601 a 635) */
-    placa: { larg: 420, alt: 120, yCentro: 735, z0: -1913, z1: -1895 },
-    rebaixo: { y0: 650, y1: 812, meiaLarg0: 300, meiaLarg1: 350, raio: 14 },
-    /* tira atrás da fenda de 4 mm (chapa até y 524, tampa a partir de y 528): cobre a fenda em x ±631 (de 8 mm abaixo da borda da chapa a 10 mm acima da tampa) e entra 1 mm na parede da chapa; fecha a vista pela fenda até 31 graus de cima */
-    vedacaoTampa: { meiaLarg: 629, y0: 500.2, y1: 510, z0: -1889, z1: -1835 },
-    puxador: { meiaLarg: 372, y0: 808, y1: 846, raioPonta: 16, faixaMeiaLarg: 652, faixaY0: 830, z0: -1904, z1: -1876, bisel: 2 },
-    fechadura: { larg: 74, alt: 34, yCentro: 618, z0: -1911, z1: -1891, chanfro: 4 },
+    lanterna: { x0: 655, x1: 776, yRe: [598, 668], yFreio: [668, 793], ySeta: [793, 868], zCarc0: -1923, zCarc1: -1833, zFrente: -1935, zTras: -1839 },
+    /* a região da placa, de cima para baixo: a faixa preta de lanterna a lanterna (y 888 a 904, o topo das lanternas), o puxador largo de pontas redondas pendurado nela
+       (y 866 a 904), que é a borda de cima do rebaixo; o rebaixo em trapézio mais estreito embaixo (y 708 a 870), com a placa na metade de cima das lanternas (y 733 a 853),
+       e a fechadura retangular logo abaixo do rebaixo (y 659 a 693); tudo isso sobe 58 mm e acompanha a face de trás inclinada 5 graus (a foto de lado tem a lanterna 55 a 72 mm mais alta) */
+    placa: { larg: 420, alt: 120, yCentro: 793, z0: -1899.2, z1: -1881.2 },
+    rebaixo: { y0: 708, y1: 870, meiaLarg0: 300, meiaLarg1: 350, raio: 14 },
+    /* tira atrás da fenda de 4 mm (chapa até y 582, tampa a partir de y 586): cobre a fenda em x ±631 (de 8 mm abaixo da borda da chapa a 10 mm acima da tampa) e entra 1 mm na parede da chapa; fecha a vista pela fenda até 31 graus de cima */
+    vedacaoTampa: { meiaLarg: 629, y0: 558.2, y1: 568, z0: -1850.3, z1: -1796.3 },
+    puxador: { meiaLarg: 372, y0: 866, y1: 904, raioPonta: 16, faixaMeiaLarg: 652, faixaY0: 888, z0: -1898.2, z1: -1870.2, bisel: 2 },
+    fechadura: { larg: 74, alt: 34, yCentro: 676, z0: -1883.8, z1: -1863.8, chanfro: 4 },
     /* o tubo nasce dentro do para-choque (z1, o pivô) e sai por baixo dele, 14 graus para baixo, até z -2085 */
-    escapamento: { x: 540, y: 300, raio: 26, z0: -2012, z1: -1862, graus: 14 },
+    escapamento: { x: 540, y: 358, raio: 26, z0: -2012, z1: -1862, graus: 14 },
   },
 };
 
@@ -232,7 +234,7 @@ export function gerarPassos(T) {
     vista: 'z',
     sentido: '-',
     profundidade: 5.5,
-    centroDaVista: -1887,
+    centroDaVista: -1873.2,
     comprimento: 600,
     contorno: contornoComFilete([
       [-rb.meiaLarg0, rb.y0, rb.raio],
