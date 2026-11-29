@@ -1,8 +1,4 @@
-import {
-  ErroArticulacao,
-  lerArticulacao,
-  UNIDADES_DO_CURSO,
-} from '../../procedural/extensoes/articulacao/declaracao.js';
+import { ErroArticulacao, lerArticulacao, UNIDADES_DO_CURSO } from '../../procedural/extensoes/articulacao/declaracao.js';
 import {
   TOLERANCIA_CONTATO_SOLIDO,
   auditarParDeSolidos,

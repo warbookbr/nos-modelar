@@ -1,3 +1,4 @@
+/* pose-de-montagem.test.js — a conta de pose única: a rotação de Rodrigues, a junta de revolução e a prismática, as juntas em cadeia e as de centro coincidente e eixos diferentes. */
 import { describe, expect, it } from 'vitest';
 import { poseNoValor, posarMontagem, rotacaoEmTorno } from './pose-de-montagem.js';
 
