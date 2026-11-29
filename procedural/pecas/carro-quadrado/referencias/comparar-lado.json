@@ -332,7 +332,7 @@
         ],
         [
           797,
-          845,
+          835.5,
           -1790
         ]
       ]
@@ -561,6 +561,118 @@
         ]
       ],
       "nota": "na horizontal, na altura do centro da roda"
+    },
+    {
+      "item": 5,
+      "nome": "altura do vinco no farol, em relação ao centro da roda da frente",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          234,
+          416.5
+        ],
+        [
+          120,
+          270
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          290,
+          1235
+        ],
+        [
+          813.6,
+          759.5,
+          1600
+        ]
+      ],
+      "nota": "a linha do vinco, a olho na foto (o realce claro), a 1 px de erro (3,2 mm)"
+    },
+    {
+      "item": 5,
+      "nome": "altura do vinco na lateral de trás, em relação ao centro da roda de trás",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          972,
+          414.5
+        ],
+        [
+          850,
+          249.5
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          290,
+          -1125
+        ],
+        [
+          811.5,
+          817.9,
+          -735
+        ]
+      ],
+      "nota": "a linha do vinco, a olho na foto (o realce claro), a 1 px de erro (3,2 mm)"
+    },
+    {
+      "item": 5,
+      "nome": "altura do vinco atrás da porta, em relação ao centro da roda de trás",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          972,
+          414.5
+        ],
+        [
+          1000,
+          246.5
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          290,
+          -1125
+        ],
+        [
+          809,
+          827.5,
+          -1214.5
+        ]
+      ],
+      "nota": "a linha do vinco, a olho na foto (o realce claro), a 1 px de erro (3,2 mm)"
+    },
+    {
+      "item": 5,
+      "nome": "altura do vinco junto da lanterna, em relação ao centro da roda de trás",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          972,
+          414.5
+        ],
+        [
+          1160,
+          245
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          290,
+          -1125
+        ],
+        [
+          800,
+          835.0,
+          -1740
+        ]
+      ],
+      "nota": "a linha do vinco, a olho na foto (o realce claro), a 1 px de erro (3,2 mm)"
     }
   ]
 }
