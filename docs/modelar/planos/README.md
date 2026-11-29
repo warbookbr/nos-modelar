@@ -9,6 +9,8 @@
 3. [laço de modelagem mais rápido](2026-11-26-laco-de-modelagem-mais-rapido.md). Território: a dobra, o vinco oculto, a ferramenta das rodadas, o laço, a calibração do crítico, o navegador e a skill do laço. A rodada em minutos, com a decisão da pessoa gravada.
 4. [ferramentas e documentação](2026-11-26-ferramentas-e-documentacao.md). Território: o registro de ferramentas, o `tools/README.md`, o roteador e os roteiros, a página de entrada, cinco agentes, `.claude/settings.json` e `.mcp.json`. Toda ferramenta registrada e o roteador cobrindo o trabalho inteiro.
 5. [reduzir polígonos](2026-11-27-reduzir-poligonos.md). Território: o redutor de malha novo, as duas exportações, o `descrever` e as peças do furgão realista. A malha exportada com menos faces e desvio medido, e as peças pequenas densas reduzidas na origem.
+6. [booleana conferida por volume](2026-11-29-booleana-conferida-por-volume.md). Território: a função de volume do núcleo, a ferramenta que a roda no acervo e os testes, a fixture e o banco de provas; o arquivo das booleanas vem por empréstimo das operações repartidas. O resultado errado da booleana medido e recusado, e as tolerâncias numa tabela só.
+7. [mesma malha em qualquer motor](2026-11-29-mesma-malha-em-qualquer-motor.md). Território: a ferramenta que compara as impressões das malhas, o teste e o banco de provas. A medida de se a malha do acervo sai igual em outro motor e com outra versão da Manifold.
 
 A lista está em ordem de prioridade. A ordem desempata quando dois planos precisam do mesmo arquivo: o de menor prioridade espera ou pede à pessoa que mude o território.
 
