@@ -101,7 +101,7 @@ export const TABELA = {
   parachoqueTraseiro: {
     /* faixa fina e baixa: 249 mm sob as lanternas (o topo em 541, a 1 mm dentro da base da lente em 540) e 208 mm entre elas (topo em 500, um degrau de 41 mm
        de x -636 a 636, a borda de baixo da lanterna); a parte de baixo recolhe 36 mm da face de fora até a borda de baixo, em 0,75 da meia-altura; o filete claro fica a 30 mm do topo de cada trecho */
-    y0: 292, y1: 541, yDegrau: 500, xDegrau: 636, xTrilho: 790, zTras: -1940, zLateral: -1260, raioCanto: 150,
+    y0: 292, y1: 541, yDegrau: 500, xDegrau: 636, xTrilho: 802, zTras: -1940, zLateral: -1260, raioCanto: 150,
     /* como o da frente: o corpo corre até z -1260, dentro do arco, e o cilindro do arco (raio + folga de 20 mm, até a crista do ombro) o corta; a ponta era uma tampa reta em z -1525, a 50 mm da borda do arco */
     corteDoArco: { folgaMm: 20 },
     avanco: 38, saia: 2, recuo: 25, recolhe: 4, frisoDoTopo: 30, frisoAlt: 7, frisoSaida: 3.5,
