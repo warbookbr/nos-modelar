@@ -117,12 +117,12 @@ export function passoVaoCapoNaChapa(proxId, origemChapa) {
     [0, 1, 2, 3], [7, 6, 5, 4],
     [0, 4, 5, 1], [1, 5, 6, 2], [2, 6, 7, 3], [3, 7, 4, 0],
   ];
-  /* 1) vão frontal completo (grade + faróis + alojamento envolvente das setas nos cantos: x = ±778, y = 587..737, z = 1946..2040) */
+  /* 1) vão frontal completo (grade + faróis + alojamento envolvente das setas nos cantos: x = ±778, y = 590..734, z = 1946..2040) */
   const idFerrF = proxId();
   const idSubF = proxId();
   const vF = [
-    [m(-778), m(587), m(1946)], [m(778), m(587), m(1946)], [m(778), m(587), m(2040)], [m(-778), m(587), m(2040)],
-    [m(-778), m(737), m(1946)], [m(778), m(737), m(1946)], [m(778), m(737), m(2040)], [m(-778), m(737), m(2040)],
+    [m(-778), m(590), m(1946)], [m(778), m(590), m(1946)], [m(778), m(590), m(2040)], [m(-778), m(590), m(2040)],
+    [m(-778), m(734), m(1946)], [m(778), m(734), m(1946)], [m(778), m(734), m(2040)], [m(-778), m(734), m(2040)],
   ];
   /* 2) vão real do capô (topo + lábio frontal até y = 732, fenda física de 4 mm em volta de `capo`) */
   const idFerrC = proxId();

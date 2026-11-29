@@ -321,12 +321,12 @@ export function passosFrenteTraseira(T, proxId) {
     const curvY = Math.sin(Math.PI * tY); // 0 nos extremos, 1 no meio
     /* casa rente sob a nova aba superior quadrada do para-lama (vista de cima sem saliência laranja) */
     const zF = 2004 - 5.5 * tY;
-    /* pisca estreito e rente à face da frente: a lente vai reta até um canto curto e dobra só uns 16 mm para o lado */
+    /* pisca estreito e rente à face da frente: a lente vai reta até um canto de raio 14 mm e dobra só uns 24 mm para o lado (o fundo da carcaça recua menos que esse raio, senão a curva deslocada dobra sobre si mesma e a malha acusa contato com o farol) */
     const xS = 776 + 2.5 * curvY - 3.0 * tY;
     const x0 = stD.x0;
-    const xC = xS - 20;
-    const zC = zF - 16;
-    const zS = zC - 8;
+    const xC = xS - 14;
+    const zC = zF - 22;
+    const zS = zC - 2;
     let x; let z; let nx; let nz;
     if (u <= 0.30) {
       const s = u / 0.30;
@@ -403,15 +403,15 @@ export function passosFrenteTraseira(T, proxId) {
   };
 
   /* 1. Carcaça preta interna do pisca (100% contida atrás e dentro da altura da lente âmbar, nunca vaza por cima) */
-  emitirParFrente('setaDianteira', (id) => faixaCurvaFrente(id, 0.0, 0.99, stD.y0 + 3.0, stD.y1 - 3.0, -3.0, -28, 0.01, 1.0, 10, 6), 'plasticoFosco');
+  emitirParFrente('setaDianteira', (id) => faixaCurvaFrente(id, 0.0, 0.99, stD.y0 + 3.0, stD.y1 - 3.0, -3.0, -9, 0.01, 1.0, 10, 6), 'plasticoFosco');
   /* 2. Refletor cromado brilhante atrás da lente transparente âmbar + bulbo central luminoso */
-  emitirParFrente('setaDianteira', (id) => faixaCurvaFrente(id, 0.03, 0.90, stD.y0 + 4, stD.y1 - 4, 1.4, -8, 0.015, 1.0, 10, 6), 'refletorFarol');
+  emitirParFrente('setaDianteira', (id) => faixaCurvaFrente(id, 0.03, 0.90, stD.y0 + 4, stD.y1 - 4, 1.4, -6, 0.015, 1.0, 10, 6), 'refletorFarol');
   emitirParFrente('setaDianteira', (id) => faixaCurvaFrente(id, 0.18, 0.54, stD.y0 + 42, stD.y1 - 42, 2.2, -3, 0.02, 4.0, 6, 4), 'refletorNucleo');
   /* moldura fina clara acima e abaixo da lente (duas tiras de 2,3 mm; uma folha inteira atrás da lente transparente apareceria através dela) */
   emitirParFrente('setaDianteira', (id) => faixaCurvaFrente(id, 0.0, 1.0, stD.y0 - 1.8, stD.y0 + 0.5, 2.4, -6, 0.012, 0.4, 12, 2), 'bordaVidroFarol');
   emitirParFrente('setaDianteira', (id) => faixaCurvaFrente(id, 0.0, 1.0, stD.y1 - 0.5, stD.y1 + 1.8, 2.4, -6, 0.012, 0.4, 12, 2), 'bordaVidroFarol');
   /* 3. Lente âmbar transparente com ESTRIAS HORIZONTAIS reais revelando o brilho interno do refletor */
-  emitirParFrente('setaDianteira', (id) => faixaCurvaFrente(id, 0.012, 1.0, stD.y0 + 0.5, stD.y1 - 0.5, 3.2, -5, 0.018, 2.5, 12, 16), 'setaAmbar');
+  emitirParFrente('setaDianteira', (id) => faixaCurvaFrente(id, 0.012, 1.0, stD.y0 + 0.5, stD.y1 - 0.5, 3.2, -4, 0.018, 2.5, 12, 16), 'setaAmbar');
 
   // --- PLACA DIANTEIRA (mais alta sob o friso claro, cantos arredondados e moldura preta fina) ---
   const pD = f.placa;
