@@ -1,4 +1,4 @@
-/* carro-quadrado/lataria/receita/teto.js — calha preta do teto, conformados na chapa (peças a mais, sem mudar a forma da chapa). */
+/* carro-quadrado/lataria/receita/teto.js — calha preta e bagageiro do teto, conformados na chapa (peças a mais, sem mudar a forma da chapa). */
 import { m, projetarVista } from './chapa.js';
 import { nucleo } from '../../../../../nucleo/nucleo.js';
 import { conformarNaChapa } from '../../../../../nucleo/conformar-na-chapa.js';
@@ -23,5 +23,22 @@ export function passosTeto(T, passosChapa, pontosChapa, proxId) {
     origemId: proxId(),
   }).passos);
 
+  /* bagageiro: duas barras longitudinais erguidas sobre o teto, presas em pés, com travessas entre elas; tudo é a parte bagageiroTeto */
+  const b = T.bagageiroTeto;
+  const peca = (nome, trilho, secao, deslocamentoMm, extra = {}) => conformarNaChapa({
+    ...base,
+    vista: 'y',
+    secao,
+    deslocamentoMm,
+    trilho: trilho.map(([x, z]) => [m(x), m(z)]),
+    nome,
+    parte: 'bagageiroTeto',
+    material: 'plasticoPreto',
+    origemId: proxId(),
+    ...extra,
+  }).passos;
+  passos.push(...peca('barraBagageiro', [[b.x, b.z0], [b.x, b.z1]], b.barra, b.barra.deslocamentoMm, { suavizarNormal: b.suavizarNormal }));
+  for (const z of b.pes.z) passos.push(...peca(`peBagageiro${Math.abs(z)}`, [[b.x, z + b.pes.comp / 2], [b.x, z - b.pes.comp / 2]], b.pes, b.pes.deslocamentoMm, { suavizarNormal: 0 }));
+  for (const z of b.travessas.z) passos.push(...peca(`travessaBagageiro${Math.abs(z)}`, [[-b.x, z], [0, z], [b.x, z]], b.travessas, b.travessas.deslocamentoMm, { suavizarNormal: 0, simetria: undefined }));
   return passos;
 }

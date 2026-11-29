@@ -127,6 +127,13 @@ export const TABELA = {
     vista: [1, 1, 0], largura: 16, altura: 6, chanfro: 2, deslocamentoMm: -2, suavizarNormal: 3,
     pontos: [[685, 1027, 700], [672, 1101, 620], [666, 1162, 540], [652, 1222, 460], [632, 1277, 400], [620, 1306, 365], [610, 1328, 330], [604, 1341, 300], [604, 1357, 100], [604, 1366, -300], [604, 1365, -700], [604, 1364, -1100], [604, 1359, -1480]],
   },
+  /* o bagageiro: duas barras longitudinais em x ±440, erguidas 16 mm sobre o teto, quatro pés que entram 4 mm na barra e três travessas entre elas */
+  bagageiroTeto: {
+    x: 440, z0: 190, z1: -1230, suavizarNormal: 3,
+    barra: { largura: 26, altura: 18, chanfro: 4, deslocamentoMm: 16 },
+    pes: { largura: 28, altura: 24, chanfro: 4, deslocamentoMm: -4, comp: 44, z: [140, -300, -740, -1180] },
+    travessas: { largura: 30, altura: 12, chanfro: 3, deslocamentoMm: 22, z: [-80, -520, -960] },
+  },
   traseiraPecas: {
     lanterna: { x0: 655, x1: 776, yRe: [540, 610], yFreio: [610, 735], ySeta: [735, 810], zCarc0: -2008, zCarc1: -1918, zFrente: -2020, zTras: -1924 },
     /* a região da placa, de cima para baixo: a faixa preta de lanterna a lanterna (y 830 a 846, o topo das lanternas), o puxador largo de pontas redondas pendurado nela
@@ -316,6 +323,7 @@ export const CONTATOS = [
   { par: ['chapa', 'frisoLateral'], motivo: 'friso lateral embute na chapa da lateral' },
   { par: ['chapa', 'saiaLateral'], motivo: 'a saia plástica de baixo embute na soleira da chapa, de um arco ao outro' },
   { par: ['chapa', 'calhaTeto'], motivo: 'a calha preta embute 2 mm na chapa, da coluna do para-brisa à beira do teto' },
+  { par: ['chapa', 'bagageiroTeto'], motivo: 'os pés do bagageiro entram 4 mm na chapa do teto e as barras e travessas correm erguidas sobre ela' },
   { par: ['chapa', 'gradeFrontal'], motivo: 'fundo da grade encosta na borda interna do vão frontal' },
   { par: ['chapa', 'farol'], motivo: 'carcaça do farol encosta na borda interna do vão frontal' },
   { par: ['gradeFrontal', 'farol'], motivo: 'a grade frontal encosta na borda interna inclinada dos faróis' },
@@ -386,6 +394,7 @@ const receita = {
       { nome: 'saiaLateral', forma: 'Faixa plástica preta na parte de baixo da lateral, entre os arcos, y 258 a 330, com as pontas cortadas pelos arcos', tecnica: 'conformarNaChapa em trilho sobre a soleira da chapa, com simetria em x, e subtrair pelo cilindro de cada arco' },
       { nome: 'frisoLateral', forma: 'Barras pretas laterais em y 515 entre os arcos', tecnica: 'conformarNaChapa em trilho sobre a chapa com simetria em x' },
       { nome: 'calhaTeto', forma: 'Calha preta de 16 mm que começa na coluna do para-brisa, logo atrás do retrovisor, e corre pela beira do teto até o começo da dobra para a traseira', tecnica: 'conformarNaChapa em trilho sobre a chapa, com simetria em x, vista de fora e de cima a 45 graus' },
+      { nome: 'bagageiroTeto', forma: 'Duas barras pretas longitudinais em x ±440 sobre o teto, presas em quatro pés cada uma, com três travessas entre elas', tecnica: 'conformarNaChapa em trilho sobre a chapa (vista y): barras e pés com simetria em x, travessas de um lado ao outro' },
       { nome: 'gradeFrontal', forma: 'Caixa escura recuada com 7 lâminas horizontais no centro do vão frontal', tecnica: 'Subdivisão trapezoidal acompanhando a inclinação dos faróis' },
       { nome: 'farol', forma: 'Par de faróis trapezoidais com máscara prata, parábola refletora 3D e lente estriada vertical', tecnica: 'Subdivisão espelhada em x com lente transparente estriada' },
       { nome: 'setaDianteira', forma: 'Par de setas âmbar curvas nos cantos externos da frente com estrias horizontais', tecnica: 'Subdivisão curva envolvente espelhada em x' },
