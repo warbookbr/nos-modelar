@@ -4,7 +4,7 @@
 
 **Núcleo:** sim
 
-**Território:** `procedural/nucleo/volume-da-booleana.js`, `procedural/nucleo/volume-da-booleana.test.mjs`, `tools/modelar/volume-das-booleanas.mjs`, `tools/modelar/volume-das-booleanas.test.mjs`, `tools/fixtures/booleana-por-volume/`, `docs/modelar/banco-de-provas/booleana-por-volume-2026-11-29/`. O arquivo das booleanas do núcleo e os testes dele são do plano das operações repartidas; as fatias 2 e 3 os pedem emprestados a esse plano ou esperam o fechamento dele.
+**Território:** `procedural/nucleo/volume-da-booleana.js`, `procedural/nucleo/volume-da-booleana.test.mjs`, `tools/modelar/volume-das-booleanas.mjs`, `tools/modelar/volume-das-booleanas.test.mjs`, `tools/fixtures/booleana-por-volume/`, `docs/modelar/banco-de-provas/booleana-por-volume-2026-11-29/`, `procedural/nucleo/operacoes/booleanas.js`, `procedural/nucleo/operacoes/booleanas.test.ts`, `procedural/nucleo/operacoes/booleanas-revisao-2.test.ts`, `procedural/nucleo/operacoes/booleanas-carga.test.ts`, `procedural/nucleo/operacoes/booleanas-varreduras.test.ts`. O arquivo das booleanas e os testes dele vieram emprestados do plano das operações repartidas em 2026-11-29 (commit 9922946).
 
 Ativado pela pessoa em 2026-11-29 ("pode escrever e ativar"), sobre a recomendação de uma análise independente do núcleo de pôr um gate de volume na booleana antes de seguir otimizando o caminho dela.
 
