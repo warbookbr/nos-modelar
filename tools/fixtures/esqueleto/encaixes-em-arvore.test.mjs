@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { posarEsqueleto } from '../../../src/autoria/esqueleto-de-bolas.js';
 import { resolverPortasDeMontagem } from '../../../src/autoria/interfaces-montagem.js';
 import { posarMontagem } from '../../../src/autoria/pose-de-montagem.js';
-import { gerarEsqueleto, lerMontagemDoEsqueleto } from '../../modelar/esqueleto.mjs';
+import { gerarEsqueleto, lerMontagemDoEsqueleto, valoresDaPose } from '../../modelar/esqueleto.mjs';
 
 const BASE = 'procedural/pecas/esqueleto-humanoide/proporcoes.json';
 const at = () => ({ familia: 'atuador-de-junta', parametros: { diametro: 100 } });
@@ -98,3 +98,34 @@ describe('nits da revisão', () => {
     expect(() => gerarEsqueleto(copia((d) => { for (const k of Object.keys(d.esqueleto.encaixes.segmentos)) d.esqueleto.encaixes.segmentos[k].parametros.forma = 1; }))).toThrow(/última junta sobre o eixo executado da primeira/);
   });
 });
+
+/* o braço direito com atuador no ombro, no cotovelo e no punho, os três eixos em −x no esqueleto: a cadeia de atuadores e elos de chapa gira o cotovelo ao contrário do ombro */
+const braco = (d, sentido = true) => {
+  Object.assign(d.esqueleto.encaixes.juntas, { 'ombro-direito': at(), 'cotovelo-direito': { ...at(), ...(sentido ? { sentido: -1 } : {}) }, 'punho-direito': at() });
+  Object.assign(d.esqueleto.encaixes.segmentos, { 'cotovelo-direito': ch(), 'punho-direito': ch() });
+};
+describe('o braço com o cotovelo em −x', () => {
+  it('sem o sentido declarado o eixo oposto do cotovelo é recusado, dizendo o que declarar', () => {
+    expect(() => gerarEsqueleto(copia((d) => braco(d, false)))).toThrow(/o eixo executado da junta 'cotovelo-direito'.*a 180 graus.*declare "sentido": -1 em esqueleto\.encaixes\.juntas\.cotovelo-direito/s);
+  });
+  const g = gerarEsqueleto(copia(braco));
+  it('com o sentido -1 no cotovelo é aceito, e o lado espelhado herda o sinal trocado (ombro e punho -1, cotovelo +1)', () => {
+    const c = g.montagem.arquivo.conferencia.cadeias.filter((x) => x.id.includes('ombro'));
+    expect(c.map((x) => x.juntas.map((j) => j.sentido))).toEqual([[1, -1, 1], [-1, 1, -1]]);
+    expect(c.flatMap((x) => x.juntas).every((j) => j.foraDoEixoMm === 0 && j.anguloDoEixoGraus < 1e-4)).toBe(true);
+  });
+  it('a pose braço erguido (150° no ombro) das duas pernas e braços fica onde posarEsqueleto põe as juntas, em y e z', () => {
+    const { arquivo, resolvida } = g.montagem;
+    const p0 = portasDe(resolvida);
+    const juntas = arquivo.juntas.map((j) => { const p = p0.get(`${j.carcaca}.eixo`); return { id: j.id, tipo: 'revolucao', eixo: p.eixo, centro: p.centro, moveis: j.moveis }; });
+    const angulos = { 'ombro-direito': 150, 'ombro-esquerdo': 150, 'cotovelo-direito': 40, 'cotovelo-esquerdo': 40 };
+    const p1 = portasDe(posarMontagem(resolvida, juntas, valoresDaPose(arquivo.juntas, angulos)));
+    const alvo = posarEsqueleto(g.arvore, angulos);
+    for (const lado of ['direito', 'esquerdo']) for (const id of ['ombro', 'cotovelo', 'punho']) {
+      const c = p1.get(`carcaca-${id}-${lado}.eixo`).centro.map((v) => v * 1000);
+      const e = alvo.get(`${id}-${lado}`);
+      expect(Math.abs(c[1] - e[1]), `${id}-${lado} y`).toBeLessThanOrEqual(0.01);
+      expect(Math.abs(c[2] - e[2]), `${id}-${lado} z`).toBeLessThanOrEqual(0.01);
+    }
+  });
+}, 120000);

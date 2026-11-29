@@ -10,7 +10,7 @@ import { conferirArticulacao } from '../../../src/autoria/conferir-articulacao.j
 import { posarEsqueleto } from '../../../src/autoria/esqueleto-de-bolas.js';
 import { resolverPortasDeMontagem } from '../../../src/autoria/interfaces-montagem.js';
 import { posarMontagem } from '../../../src/autoria/pose-de-montagem.js';
-import { conferirEsqueleto, escreverEsqueleto, gerarEsqueleto, hashDaMalha, pecasForaDoReflexoComARotacao, limparCacheDosEncaixes } from '../../modelar/esqueleto.mjs';
+import { conferirEsqueleto, escreverEsqueleto, gerarEsqueleto, hashDaMalha, limparCacheDosEncaixes, pecasForaDoReflexoComARotacao, valoresDaPose } from '../../modelar/esqueleto.mjs';
 import { FOLGA_MINIMA, LARGURA_MAXIMA, resolverPernaEstreita } from './perna-estreita.mjs';
 
 const BASE = 'procedural/pecas/esqueleto-humanoide/proporcoes.json';
@@ -46,7 +46,10 @@ describe('a perna direita gerada dos encaixes', () => {
   it('o eixo executado cai sobre a junta do esqueleto, e o joelho desliza 57 mm em x (o relato, que não se esconde)', () => {
     const ao = (c) => c.juntas.map((j) => [j.junta, j.aoLongoDoEixoMm, j.foraDoEixoMm]);
     expect(ao(conferencia[0])).toEqual([['quadril-direito', 0, 0], ['joelho-direito', 57, 0], ['tornozelo-direito', 0, 0]]);
-    expect(ao(conferencia[1])).toEqual([['quadril-esquerdo', 0, 0], ['joelho-esquerdo', 57, 0], ['tornozelo-esquerdo', 0, 0]]);
+    /* a junta espelhada tem o eixo executado ao contrário do eixo dela no esqueleto (sentido -1), e o deslize ao longo do eixo do esqueleto sai com o sinal trocado */
+    expect(ao(conferencia[1])).toEqual([['quadril-esquerdo', 0, 0], ['joelho-esquerdo', -57, 0], ['tornozelo-esquerdo', 0, 0]]);
+    expect(conferencia[0].juntas.map((j) => j.sentido)).toEqual([1, 1, 1]);
+    expect(conferencia[1].juntas.map((j) => j.sentido)).toEqual([-1, -1, -1]);
     for (const j of conferencia.flatMap((c) => c.juntas)) expect(j.anguloDoEixoGraus).toBeLessThan(1e-4);
   });
 
@@ -64,7 +67,7 @@ describe('a perna direita gerada dos encaixes', () => {
     expect(montagem.instancias).toHaveLength(16);
     expect(montagem.instancias.filter((i) => i.pose).map((i) => i.id)).toEqual(['carcaca-quadril-direito', 'carcaca-quadril-esquerdo']);
     expect(montagem.posicoes).toHaveLength(14);
-    expect(articulacoes.map((a) => [a.id, a.curso.minimo, a.curso.maximo])).toEqual([['quadril-direito', -30, 125], ['joelho-direito', 0, 140], ['tornozelo-direito', -45, 25], ['quadril-esquerdo', -30, 125], ['joelho-esquerdo', 0, 140], ['tornozelo-esquerdo', -45, 25]]);
+    expect(articulacoes.map((a) => [a.id, a.curso.minimo, a.curso.maximo])).toEqual([['quadril-direito', -30, 125], ['joelho-direito', 0, 140], ['tornozelo-direito', -45, 25], ['quadril-esquerdo', -125, 30], ['joelho-esquerdo', -140, 0], ['tornozelo-esquerdo', -25, 45]]);
   });
 });
 
@@ -77,25 +80,53 @@ describe('o lado esquerdo sai do espelho do esqueleto', () => {
     recusa((d) => { d.esqueleto.encaixes.juntas['quadril-esquerdo'] = { familia: 'atuador-de-junta', parametros: { diametro: 100 } }; }, /encaixes\.juntas\.quadril-esquerdo, uma junta espelhada de 'quadril-direito'/);
   });
 
-  it('sai só com rotação própria, sem instância espelhada: toda pose tem determinante +1 e é a mesma rotação da direita', () => {
+  it('sai só com rotação própria, sem instância espelhada: toda pose tem determinante +1, e a rotação da esquerda é a da direita girada meia volta em torno de y', () => {
     const det = (m) => m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0]) + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]);
-    for (const i of [...direita.instancias, ...esquerda.instancias]) expect(det(i.poseMundo.rotacao)).toBeCloseTo(1, 9);
-    expect(esquerda.pose.rotacao).toEqual(direita.pose.rotacao);
-    expect(conferencia[1].espelho).toMatchObject({ de: 'cadeia-quadril-direito', plano: 'x', rotacaoIgualAOrigem: true });
+    for (const i of [...direita.instancias, ...esquerda.instancias]) expect(det(i.poseMundo.rotacao), i.id).toBeCloseTo(1, 9);
+    const meiaVoltaEmY = [[-1, 0, 0], [0, 1, 0], [0, 0, -1]];
+    const produto = (a, b) => a.map((l) => [0, 1, 2].map((j) => l[0] * b[0][j] + l[1] * b[1][j] + l[2] * b[2][j]));
+    produto(meiaVoltaEmY, direita.pose.rotacao).forEach((linha, i) => linha.forEach((v, j) => expect(v).toBeCloseTo(esquerda.pose.rotacao[i][j], 9)));
+    expect(conferencia[1].espelho).toMatchObject({ de: 'cadeia-quadril-direito', plano: 'x' });
   });
 
-  it('diz que a perna esquerda não é o reflexo exato e quais peças nem o deslize em x leva ao reflexo com a mesma rotação: os atuadores, e não as chapas', () => {
+  const mundo = (i) => [...i.definicao.neutro.V.values()].map((p) => i.poseMundo.rotacao.map((l) => (l[0] * p[0] + l[1] * p[1] + l[2] * p[2] + i.poseMundo.deslocamento[i.poseMundo.rotacao.indexOf(l)]) * 1000));
+
+  it('a perna esquerda é o reflexo exato da direita pelo plano x = 0: os centros dos eixos e as folgas, e os vértices de cinco das oito peças (as três carcaças só diferem na saída do cabo)', () => {
     const e = conferencia[1].espelho;
-    expect(e.reflexoExato).toBe(false);
-    expect(e.pecasForaDoReflexoComDeslize).toEqual(['carcaca-quadril-esquerdo', 'saida-quadril-esquerdo', 'carcaca-joelho-esquerdo', 'saida-joelho-esquerdo', 'carcaca-tornozelo-esquerdo', 'saida-tornozelo-esquerdo']);
-    expect(e.pecasForaDoReflexo.map((p) => p.id)).toContain('elo-joelho-esquerdo');
+    expect(conferencia[1].folgaDaLinhaDoMeioMm).toBe(conferencia[0].folgaDaLinhaDoMeioMm);
+    expect(conferencia[1].larguraEmXMm).toBe(conferencia[0].larguraEmXMm);
+    expect(e.pecasForaDoReflexoComDeslize).toEqual(['carcaca-quadril-esquerdo', 'carcaca-joelho-esquerdo', 'carcaca-tornozelo-esquerdo']);
+    expect(e.pecasForaDoReflexo.map((p) => p.id)).toEqual(e.pecasForaDoReflexoComDeslize);
+    /* as peças fora do reflexo têm o mesmo número de vértices sem par, e todos eles ficam do lado do cabo (|z| acima de 45 mm), que o giro em torno de y não leva ao lado espelhado */
+    const refletidos = (id) => mundo(direita.instancias.find((i) => i.id === id.replace('esquerdo', 'direito'))).map(([x, y, z]) => [-x, y, z]);
+    const proprios = (id) => mundo(esquerda.instancias.find((i) => i.id === id));
+    for (const id of e.pecasForaDoReflexoComDeslize) {
+      const alvo = proprios(id);
+      const sem = refletidos(id).filter((p) => !alvo.some((q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) < 0.01));
+      expect(sem.length, id).toBeGreaterThan(0);
+      expect(sem.every((p) => Math.abs(p[2]) > 45), id).toBe(true);
+    }
+    const centrosEsq = centros(real.montagem.resolvida, 'esquerdo'); const centrosDir = centros(real.montagem.resolvida, 'direito');
+    for (const n of ['quadril', 'joelho', 'tornozelo']) {
+      expect(centrosEsq[n][0], n).toBeCloseTo(-centrosDir[n][0], 3);
+      expect(centrosEsq[n][1], n).toBeCloseTo(centrosDir[n][1], 3);
+      expect(centrosEsq[n][2], n).toBeCloseTo(centrosDir[n][2], 3);
+    }
     expect(JSON.stringify(real.montagem.arquivo)).not.toMatch(/quira|pedem? reflex|pediriam/);
   });
 
-  it('o joelho desliza 57 mm para fora na perna direita e para o meio na esquerda, e o comando diz o sentido', () => {
+  it('o joelho desliza 57 mm para fora nas duas pernas, e o comando diz o sentido', () => {
     const joelho = (c) => c.juntas.find((j) => j.junta.startsWith('joelho'));
     expect(joelho(conferencia[0]).sentidoDoDeslizeEmX).toBe('para-fora');
-    expect(joelho(conferencia[1]).sentidoDoDeslizeEmX).toBe('para-o-meio');
+    expect(joelho(conferencia[1]).sentidoDoDeslizeEmX).toBe('para-fora');
+  });
+
+  it('o sentido -1 declarado numa junta sem relação de espelho aceita o eixo ao contrário, e sem ele o eixo oposto continua recusado', () => {
+    const contra = (d) => { d.esqueleto.juntas.find((j) => j.id === 'joelho-direito').eixo = [-1, 0, 0]; };
+    recusa(contra, /o eixo executado da junta 'joelho-direito' a 0 mm da junta do esqueleto e a 180 graus.*declare "sentido": -1 em esqueleto\.encaixes\.juntas\.joelho-direito/);
+    const g = gerarEsqueleto(copia((d) => { contra(d); d.esqueleto.encaixes.juntas['joelho-direito'].sentido = -1; }));
+    expect(g.montagem.arquivo.conferencia.cadeias[0].juntas.map((j) => j.sentido)).toEqual([1, -1, 1]);
+    expect(g.montagem.arquivo.conferencia.cadeias[1].juntas.map((j) => j.sentido)).toEqual([-1, 1, -1]);
   });
 
   it('a medida do reflexo mede o que diz: o deslize em x e a mesma rotação, e não a quiralidade (o tetraedro aquiral deslocado também sai marcado)', () => {
@@ -195,7 +226,7 @@ describe('a conta de pose única aceita as juntas geradas, nas duas pernas', () 
   for (const lado of ['direito', 'esquerdo']) {
     it(`a perna ${lado} sentada fica onde posarEsqueleto põe as juntas, a menos de 0,01 mm em y e z`, () => {
       const juntas = juntasDe(lado);
-      const valores = Object.fromEntries(juntas.map((j) => [j.id, ((sentado.angulos[j.id] ?? 0) * Math.PI) / 180]));
+      const valores = valoresDaPose(montagem.arquivo.juntas.filter((j) => j.id.endsWith(lado)), sentado.angulos);
       const posada = posarMontagem(montagem.resolvida, juntas, valores);
       const alvo = posarEsqueleto(arvore, sentado.angulos);
       for (const j of juntas) {

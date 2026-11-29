@@ -54,11 +54,13 @@
  * até a junta que o nomeia), a família que o ocupa ou nada, e `esqueleto.saidas.montagem` o arquivo da montagem gerada:
  *
  *   "encaixes": {
- *     "juntas":    { "quadril-direito": { "familia": "atuador-de-junta", "parametros": { "diametro": 100 } }, "tronco": null },
+ *     "juntas":    { "quadril-direito": { "familia": "atuador-de-junta", "parametros": { "diametro": 100 }, "sentido": 1 }, "tronco": null },   "sentido" (1 ou -1, padrão 1): o eixo executado contra o do esqueleto
  *     "segmentos": { "joelho-direito": { "familia": "elo-entre-juntas", "parametros": { "forma": 2 } } },   o comprimento é o do segmento no esqueleto
  *     "limites":   { "larguraMaxima": 180, "folgaDaLinhaDoMeio": 20 }                                      opcional: mm; o comando reprova a cadeia que passar
  *   }
  *
+ * O sentido -1 aceita o eixo executado ao contrário do da junta no esqueleto, com o ângulo e o curso da articulação gerada de sinal trocado (`valoresDaPose`); o lado espelhado o herda com o sinal
+ * trocado, e é assim que a perna esquerda sai como reflexo da direita, só com rotação própria. O eixo oposto sem o sentido declarado é recusado.
  * O lado espelhado herda o encaixe da junta de origem (declarar o encaixe numa junta espelhada é recusado) e a família se deriva sobre a junta espelhada, sem instância
  * espelhada: as mesmas receitas, uma cadeia própria posta com a rotação dela. Cada cadeia (juntas com atuador ligadas por elo) vira instâncias postas pelas portas, uma
  * articulação por junta (com `acompanham` e `moveis`, para a conta de pose única de `src/autoria/pose-de-montagem.js`) e a pose da primeira peça, que leva o eixo da primeira junta e
@@ -166,12 +168,13 @@ function lerEncaixes(e, juntas, medidas, ctx) {
       if (j.espelhoDe) throw new ErroDasProporcoes(`${campo}, uma junta espelhada de '${j.espelhoDe.id}'`, `o encaixe declarado só em '${j.espelhoDe.id}': o lado espelhado o herda, sem medida escrita duas vezes`, ctx.conserto(campo));
       if (enc === null) continue;
       if (!objeto(enc) || FAMILIAS_DE_ENCAIXE[enc.familia] !== papel) throw new ErroDasProporcoes(`${campo} = ${mostrar(enc)}`, `null (nada) ou { "familia": ${Object.entries(FAMILIAS_DE_ENCAIXE).filter(([, p]) => p === papel).map(([f]) => `"${f}"`).join(' ou ')}, "parametros": { ... } }`, ctx.conserto(campo));
-      const extras = Object.keys(enc).filter((k) => !['familia', 'parametros'].includes(k));
-      if (extras.length || (enc.parametros !== undefined && !objeto(enc.parametros))) throw new ErroDasProporcoes(`${campo} = ${mostrar(enc)}`, 'só "familia" e "parametros" (um objeto)', ctx.conserto(campo));
-      fontes[jid] = { familia: enc.familia, parametros: enc.parametros ?? {} };
+      const extras = Object.keys(enc).filter((k) => !['familia', 'parametros', ...(papel === 'junta' ? ['sentido'] : [])].includes(k));
+      if (extras.length || (enc.parametros !== undefined && !objeto(enc.parametros))) throw new ErroDasProporcoes(`${campo} = ${mostrar(enc)}`, `só "familia", "parametros" (um objeto)${papel === 'junta' ? ' e "sentido" (1 ou -1)' : ''}`, ctx.conserto(campo));
+      if (enc.sentido !== undefined && enc.sentido !== 1 && enc.sentido !== -1) throw new ErroDasProporcoes(`${campo}.sentido = ${mostrar(enc.sentido)}`, '1 (o eixo executado no sentido do eixo da junta do esqueleto, o padrão) ou -1 (no sentido oposto, com o ângulo negado)', ctx.conserto(`${campo}.sentido`));
+      fontes[jid] = { familia: enc.familia, parametros: enc.parametros ?? {}, sentido: enc.sentido ?? 1 };
     }
     const todas = {};
-    for (const j of juntas) { const fonte = j.espelhoDe?.id ?? j.id; if (fontes[fonte]) todas[j.id] = { ...fontes[fonte], fonte }; }
+    for (const j of juntas) { const fonte = j.espelhoDe?.id ?? j.id; if (fontes[fonte]) todas[j.id] = { ...fontes[fonte], fonte, ...(papel === 'junta' ? { sentido: fontes[fonte].sentido * (j.espelhoDe ? -1 : 1) } : {}) }; }
     return todas;
   };
   const lim = e.encaixes.limites;
@@ -568,9 +571,11 @@ function montarCadeia(arvore, cadeia, ctx) {
     const saida = `saida-${junta.id}`;
     const depois = etapas.slice(etapas.indexOf(saida) + 1);
     const declaracao = declaracaoDaJunta(junta.id, `carcaca-${junta.id}`, saida, depois);
-    return { ...declaracao, curso: { ...junta.curso } };
+    /* o curso da articulação é no sentido do eixo executado: no sentido oposto ao do esqueleto o intervalo troca de sinal */
+    const sentido = porJunta[junta.id].sentido;
+    return { ...declaracao, curso: sentido === 1 ? { ...junta.curso } : { minimo: 0 - junta.curso.maximo, maximo: 0 - junta.curso.minimo } };
   });
-  const juntas = cadeia.elos.filter(({ junta }) => junta.curso).map(({ junta }) => { const saida = `saida-${junta.id}`; return { id: junta.id, carcaca: `carcaca-${junta.id}`, saida, moveis: etapas.slice(etapas.indexOf(saida)) }; });
+  const juntas = cadeia.elos.filter(({ junta }) => junta.curso).map(({ junta }) => { const saida = `saida-${junta.id}`; return { id: junta.id, sentido: porJunta[junta.id].sentido, carcaca: `carcaca-${junta.id}`, saida, moveis: etapas.slice(etapas.indexOf(saida)) }; });
   const gerada = { montagem: { formato: 'mecanifica.montagem', versao: 5, id: `${arvore.id}-${cadeia.id}`, instancias, relacoes: [], etapas, vinculos: [], posicoes }, receitas, articulacoes };
   const chave = JSON.stringify({ m: gerada.montagem, r: gerada.receitas });
   if (!LOCAL.has(chave)) LOCAL.set(chave, resolverMontagemDaFamilia({ montar: () => gerada }, {}, fam.execucao));
@@ -600,7 +605,10 @@ function colocarCadeia(arvore, cadeia, montada, ctx) {
   for (const j of juntas) if (!j.eixo) throw new ErroDasProporcoes(`a junta '${j.id}' com atuador e sem eixo`, 'o eixo de giro da junta que leva um atuador', ctx.conserto(`esqueleto.juntas ${j.id}.eixo`));
   const eixos = juntas.map((j) => { const p = portas.get(`carcaca-${j.id}.eixo`); return { direcao: unitario(p.eixo), centro: p.centro.map((v) => v * 1000) }; });
   const ultimo = juntas.length - 1;
-  const fEsq = referencialDe(juntas[0].eixo, juntas[ultimo].posicao.map((v, i) => v - juntas[0].posicao[i]));
+  /* o eixo que o esqueleto espera do executado em cada junta: o dela, vezes o sentido declarado (-1 no lado espelhado cujo reflexo vira o eixo ao contrário) */
+  const sentidos = juntas.map((j) => arvore.encaixes.porJunta[j.id].sentido);
+  const alvos = juntas.map((j, k) => j.eixo.map((v) => v * sentidos[k]));
+  const fEsq = referencialDe(alvos[0], juntas[ultimo].posicao.map((v, i) => v - juntas[0].posicao[i]));
   const fLoc = referencialDe(eixos[0].direcao, eixos[ultimo].centro.map((v, i) => v - eixos[0].centro[i]));
   if (!fEsq || !fLoc) throw new ErroDasProporcoes(`a cadeia '${cadeia.id}' com a última junta sobre o eixo executado da primeira (os elos põem as juntas em linha com o eixo, como o elo reto de forma 1 entre eixos coaxiais)`, 'as juntas da cadeia fora do eixo da primeira, como no elo de chapa (forma 2) ou no elo com desvio, para a pose da cadeia ficar definida', ctx.conserto('esqueleto.encaixes.segmentos'));
   const R = [0, 1, 2].map((r) => [0, 1, 2].map((c) => R12(fEsq[0][r] * fLoc[0][c] + fEsq[1][r] * fLoc[1][c] + fEsq[2][r] * fLoc[2][c])));
@@ -610,14 +618,14 @@ function colocarCadeia(arvore, cadeia, montada, ctx) {
     const v = centro.map((x, i) => x - j.posicao[i]);
     const ao = ponto3(v, j.eixo);
     const fora = norma(v.map((x, i) => x - ao * j.eixo[i]));
-    const angulo = (Math.acos(Math.max(-1, Math.min(1, ponto3(matVec(R, eixos[k].direcao), j.eixo)))) * 180) / Math.PI;
+    const angulo = (Math.acos(Math.max(-1, Math.min(1, ponto3(matVec(R, eixos[k].direcao), alvos[k])))) * 180) / Math.PI;
     if (fora > TOLERANCIA_DO_EIXO_MM || angulo > TOLERANCIA_ANGULAR_GRAUS) {
-      throw new ErroDasProporcoes(`o eixo executado da junta '${j.id}' a ${R6(fora)} mm da junta do esqueleto e a ${R6(angulo)} graus do eixo dela`, `o eixo da junta sobre o ponto do esqueleto (até ${TOLERANCIA_DO_EIXO_MM} mm) e no mesmo sentido (até ${TOLERANCIA_ANGULAR_GRAUS} graus)`, ctx.conserto('esqueleto.encaixes'));
+      throw new ErroDasProporcoes(`o eixo executado da junta '${j.id}' a ${R6(fora)} mm da junta do esqueleto e a ${R6(angulo)} graus do eixo dela`, `o eixo da junta sobre o ponto do esqueleto (até ${TOLERANCIA_DO_EIXO_MM} mm) e no sentido ${sentidos[k] === 1 ? 'do eixo dela' : 'oposto ao do eixo dela, o que o sentido -1 declara'} (até ${TOLERANCIA_ANGULAR_GRAUS} graus)${angulo > 179.99 ? `; se o atuador gira ao contrário do eixo do esqueleto, declare "sentido": ${-sentidos[k]} em esqueleto.encaixes.juntas.${arvore.encaixes.porJunta[j.id].fonte} (o lado espelhado o herda com o sinal trocado)` : ''}`, ctx.conserto('esqueleto.encaixes'));
     }
     /* o sentido do deslize em relação ao plano do espelho (x pela raiz): a mesma junta desliza para fora numa perna e para o meio na outra */
     const lado = Math.sign(j.posicao[0] - arvore.raiz.posicao[0]);
     const sentido = lado === 0 || Math.abs(v[0]) < 1e-6 ? null : v[0] * lado > 0 ? 'para-fora' : 'para-o-meio';
-    return { junta: j.id, aoLongoDoEixoMm: R6(ao), foraDoEixoMm: R6(fora), anguloDoEixoGraus: R6(angulo), sentidoDoDeslizeEmX: sentido };
+    return { junta: j.id, sentido: sentidos[k], aoLongoDoEixoMm: R6(ao), foraDoEixoMm: R6(fora), anguloDoEixoGraus: R6(angulo), sentidoDoDeslizeEmX: sentido };
   });
   const instancias = local.resolvida.instancias.map((i) => ({
     ...i, poseMundo: { rotacao: matMat(R, i.poseMundo.rotacao), deslocamento: matVec(R, i.poseMundo.deslocamento).map((v, k) => v + t[k]) },
@@ -678,7 +686,7 @@ export function montagemDosEncaixes(arvore, caminho = '<proporcoes.json>') {
     const origem = resultado.find((o) => o.elos[0].junta.id === cabeca.espelhoDe.id);
     if (!origem) continue;
     const pares = pecasForaDoReflexoComARotacao(origem.instancias.map((i) => ({ id: i.id, pontos: pontosNoMundoMm(i) })), c.instancias.map((i) => ({ id: i.id, pontos: pontosNoMundoMm(i) })), { plano: cabeca.espelhoDe.plano, centro: arvore.raiz.posicao[INDICE[cabeca.espelhoDe.plano]] });
-    c.espelho = { de: origem.id, plano: cabeca.espelhoDe.plano, rotacaoIgualAOrigem: JSON.stringify(c.pose.rotacao) === JSON.stringify(origem.pose.rotacao), reflexoExato: pares.every((p) => p.semPar === 0), pecasForaDoReflexoComDeslize: pares.filter((p) => p.foraDoReflexoComDeslize).map((p) => p.id), pecasForaDoReflexo: pares.filter((p) => p.foraDoReflexo).map((p) => ({ id: p.id, deslizeMm: R6(p.deslizeMm) })) };
+    c.espelho = { de: origem.id, plano: cabeca.espelhoDe.plano, reflexoExato: pares.every((p) => p.semPar === 0), pecasForaDoReflexoComDeslize: pares.filter((p) => p.foraDoReflexoComDeslize).map((p) => p.id), pecasForaDoReflexo: pares.filter((p) => p.foraDoReflexo).map((p) => ({ id: p.id, deslizeMm: R6(p.deslizeMm) })) };
   }
   const montagem = {
     formato: 'mecanifica.montagem', versao: 5, id: `${arvore.id}-encaixes`,
@@ -708,6 +716,11 @@ export function montagemDosEncaixes(arvore, caminho = '<proporcoes.json>') {
   const saida = Object.freeze({ arquivo, resolvida: Object.freeze(resolvida), cadeias: resultado });
   MONTAGENS.set(memo, saida);
   return saida;
+}
+
+/** Os valores de pose em radiano por id de junta (o que `posarMontagem` pede) a partir dos ângulos em graus do esqueleto por id: o ângulo da junta de sentido -1 muda de sinal, porque o eixo executado está ao contrário do do esqueleto. `juntas` é a lista do pacote (`juntas` com `sentido`). */
+export function valoresDaPose(juntas, angulosEmGraus) {
+  return Object.fromEntries(juntas.map((j) => [j.id, (((angulosEmGraus[j.id] ?? 0) * (j.sentido ?? 1)) * Math.PI) / 180]));
 }
 
 /** Esvazia o cache da montagem gerada e o das cadeias resolvidas: a geração seguinte refaz tudo (o teste de determinismo a usa). */
@@ -741,10 +754,10 @@ export function linhasDaMontagem(montagem) {
   const linhas = [];
   for (const c of montagem.arquivo.conferencia.cadeias) {
     linhas.push(`cadeia ${c.id}: malha no referencial da cadeia ${c.malhaLocal}, largura em x ${mm(c.larguraEmXMm)}${c.folgaDaLinhaDoMeioMm === null ? '' : `, folga da linha do meio ${mm(c.folgaDaLinhaDoMeioMm)}`}`);
-    for (const j of c.juntas) linhas.push(`  desvio de ${j.junta}: ${mm(j.aoLongoDoEixoMm)} ao longo do eixo, ${mm(j.foraDoEixoMm)} fora dele, ${j.anguloDoEixoGraus.toFixed(4).replace('.', ',')} graus de diferença no eixo${j.sentidoDoDeslizeEmX ? `; o deslize em x vai ${j.sentidoDoDeslizeEmX.replaceAll('-', ' ')}` : ''}`);
+    for (const j of c.juntas) linhas.push(`  desvio de ${j.junta}: ${mm(j.aoLongoDoEixoMm)} ao longo do eixo, ${mm(j.foraDoEixoMm)} fora dele, ${j.anguloDoEixoGraus.toFixed(4).replace('.', ',')} graus de diferença no eixo${j.sentido === -1 ? ' (sentido -1)' : ''}${j.sentidoDoDeslizeEmX ? `; o deslize em x vai ${j.sentidoDoDeslizeEmX.replaceAll('-', ' ')}` : ''}`);
     if (c.espelho) {
       const e = c.espelho;
-      linhas.push(`  espelho de ${e.de} (plano ${e.plano}), por rotação própria${e.rotacaoIgualAOrigem ? ' (a mesma da origem)' : ''}: ${e.reflexoExato ? 'é o reflexo exato da origem' : 'não é o reflexo exato da origem'}; ${e.pecasForaDoReflexoComDeslize.length ? `nem o deslize ao longo da normal leva ao reflexo (com a mesma rotação): ${e.pecasForaDoReflexoComDeslize.join(', ')}` : 'o deslize ao longo da normal leva cada peça ao reflexo dela'}`);
+      linhas.push(`  espelho de ${e.de} (plano ${e.plano}), por rotação própria, com o eixo executado no sentido oposto e o ângulo negado: ${e.reflexoExato ? 'é o reflexo exato da origem' : 'não é o reflexo exato da origem'}; ${e.pecasForaDoReflexoComDeslize.length ? `nem o deslize ao longo da normal leva ao reflexo (com a mesma rotação): ${e.pecasForaDoReflexoComDeslize.join(', ')}` : 'o deslize ao longo da normal leva cada peça ao reflexo dela'}`);
       if (e.pecasForaDoReflexo.length) linhas.push(`  fora do reflexo, em mm de deslize ao longo da normal do plano: ${e.pecasForaDoReflexo.map((p) => `${p.id} ${p.deslizeMm.toFixed(3).replace('.', ',')}`).join(', ')}`);
     }
   }

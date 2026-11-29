@@ -96,7 +96,7 @@
           "rotacao": [
             [
               0,
-              -1,
+              1,
               0
             ],
             [
@@ -105,13 +105,13 @@
               -1
             ],
             [
-              1,
+              -1,
               0,
               0
             ]
           ],
           "deslocamento": [
-            -0.035,
+            -0.165,
             0.93,
             0
           ]
@@ -1329,8 +1329,8 @@
       ],
       "unidade": "graus",
       "curso": {
-        "minimo": -30,
-        "maximo": 125
+        "minimo": -125,
+        "maximo": 30
       },
       "passos": 24,
       "folga": {
@@ -1366,8 +1366,8 @@
       ],
       "unidade": "graus",
       "curso": {
-        "minimo": 0,
-        "maximo": 140
+        "minimo": -140,
+        "maximo": 0
       },
       "passos": 24,
       "folga": {
@@ -1392,8 +1392,8 @@
       },
       "unidade": "graus",
       "curso": {
-        "minimo": -45,
-        "maximo": 25
+        "minimo": -25,
+        "maximo": 45
       },
       "passos": 24,
       "folga": {
@@ -1405,6 +1405,7 @@
   "juntas": [
     {
       "id": "quadril-direito",
+      "sentido": 1,
       "carcaca": "carcaca-quadril-direito",
       "saida": "saida-quadril-direito",
       "moveis": [
@@ -1419,6 +1420,7 @@
     },
     {
       "id": "joelho-direito",
+      "sentido": 1,
       "carcaca": "carcaca-joelho-direito",
       "saida": "saida-joelho-direito",
       "moveis": [
@@ -1430,6 +1432,7 @@
     },
     {
       "id": "tornozelo-direito",
+      "sentido": 1,
       "carcaca": "carcaca-tornozelo-direito",
       "saida": "saida-tornozelo-direito",
       "moveis": [
@@ -1438,6 +1441,7 @@
     },
     {
       "id": "quadril-esquerdo",
+      "sentido": -1,
       "carcaca": "carcaca-quadril-esquerdo",
       "saida": "saida-quadril-esquerdo",
       "moveis": [
@@ -1452,6 +1456,7 @@
     },
     {
       "id": "joelho-esquerdo",
+      "sentido": -1,
       "carcaca": "carcaca-joelho-esquerdo",
       "saida": "saida-joelho-esquerdo",
       "moveis": [
@@ -1463,6 +1468,7 @@
     },
     {
       "id": "tornozelo-esquerdo",
+      "sentido": -1,
       "carcaca": "carcaca-tornozelo-esquerdo",
       "saida": "saida-tornozelo-esquerdo",
       "moveis": [
@@ -1477,6 +1483,7 @@
         "juntas": [
           {
             "junta": "quadril-direito",
+            "sentido": 1,
             "aoLongoDoEixoMm": 0,
             "foraDoEixoMm": 0,
             "anguloDoEixoGraus": 0,
@@ -1484,6 +1491,7 @@
           },
           {
             "junta": "joelho-direito",
+            "sentido": 1,
             "aoLongoDoEixoMm": 57,
             "foraDoEixoMm": 0,
             "anguloDoEixoGraus": 0,
@@ -1491,6 +1499,7 @@
           },
           {
             "junta": "tornozelo-direito",
+            "sentido": 1,
             "aoLongoDoEixoMm": 0,
             "foraDoEixoMm": 0,
             "anguloDoEixoGraus": 0,
@@ -1506,6 +1515,7 @@
         "juntas": [
           {
             "junta": "quadril-esquerdo",
+            "sentido": -1,
             "aoLongoDoEixoMm": 0,
             "foraDoEixoMm": 0,
             "anguloDoEixoGraus": 0,
@@ -1513,13 +1523,15 @@
           },
           {
             "junta": "joelho-esquerdo",
-            "aoLongoDoEixoMm": 57,
+            "sentido": -1,
+            "aoLongoDoEixoMm": -57,
             "foraDoEixoMm": 0,
             "anguloDoEixoGraus": 0,
-            "sentidoDoDeslizeEmX": "para-o-meio"
+            "sentidoDoDeslizeEmX": "para-fora"
           },
           {
             "junta": "tornozelo-esquerdo",
+            "sentido": -1,
             "aoLongoDoEixoMm": 0,
             "foraDoEixoMm": 0,
             "anguloDoEixoGraus": 0,
@@ -1528,52 +1540,28 @@
         ],
         "malhaLocal": "sha256:68fbc179b48176f17f580c31a3acdd5cc9ac1027f9d1c3f70ad1f4cbee7278f5",
         "larguraEmXMm": 85,
-        "folgaDaLinhaDoMeioMm": 29,
+        "folgaDaLinhaDoMeioMm": 86,
         "espelho": {
           "de": "cadeia-quadril-direito",
           "plano": "x",
-          "rotacaoIgualAOrigem": true,
           "reflexoExato": false,
           "pecasForaDoReflexoComDeslize": [
             "carcaca-quadril-esquerdo",
-            "saida-quadril-esquerdo",
             "carcaca-joelho-esquerdo",
-            "saida-joelho-esquerdo",
-            "carcaca-tornozelo-esquerdo",
-            "saida-tornozelo-esquerdo"
+            "carcaca-tornozelo-esquerdo"
           ],
           "pecasForaDoReflexo": [
             {
               "id": "carcaca-quadril-esquerdo",
-              "deslizeMm": 65
-            },
-            {
-              "id": "saida-quadril-esquerdo",
-              "deslizeMm": -8
-            },
-            {
-              "id": "elo-joelho-esquerdo",
-              "deslizeMm": -22
+              "deslizeMm": 0
             },
             {
               "id": "carcaca-joelho-esquerdo",
-              "deslizeMm": 49
-            },
-            {
-              "id": "saida-joelho-esquerdo",
-              "deslizeMm": 122
-            },
-            {
-              "id": "elo-tornozelo-esquerdo",
-              "deslizeMm": 136
+              "deslizeMm": 0
             },
             {
               "id": "carcaca-tornozelo-esquerdo",
-              "deslizeMm": 65
-            },
-            {
-              "id": "saida-tornozelo-esquerdo",
-              "deslizeMm": -8
+              "deslizeMm": 0
             }
           ]
         }

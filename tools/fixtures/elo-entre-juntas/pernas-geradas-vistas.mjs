@@ -10,7 +10,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FUNDO_DO_PAINEL, imagem, paraPng } from '../../modelar/leitura-por-regioes.mjs';
 import { rasterSombreado } from '../../modelar/vista-rapida.mjs';
-import { gerarEsqueleto } from '../../modelar/esqueleto.mjs';
+import { gerarEsqueleto, valoresDaPose } from '../../modelar/esqueleto.mjs';
 import { elementosDaPose } from '../../../src/autoria/esqueleto-de-bolas.js';
 import { resolverPortasDeMontagem } from '../../../src/autoria/interfaces-montagem.js';
 import { posarMontagem } from '../../../src/autoria/pose-de-montagem.js';
@@ -33,14 +33,14 @@ const matVec = (m, v) => m.map((l) => l[0] * v[0] + l[1] * v[1] + l[2] * v[2]);
 function variante(caminho) {
   const { arvore, montagem } = gerarEsqueleto(caminho);
   const portas = resolverPortasDeMontagem(montagem.resolvida.instancias.map((i) => ({ id: i.id, neutro: i.definicao.neutro, escala: 1, rotacao: i.poseMundo.rotacao, deslocamento: i.poseMundo.deslocamento })));
-  const juntas = montagem.arquivo.juntas.map((j) => { const p = portas.get(`${j.carcaca}.eixo`); return { id: j.id, tipo: 'revolucao', eixo: p.eixo, centro: p.centro, moveis: j.moveis }; });
+  const juntas = montagem.arquivo.juntas.map((j) => { const p = portas.get(`${j.carcaca}.eixo`); return { id: j.id, sentido: j.sentido, tipo: 'revolucao', eixo: p.eixo, centro: p.centro, moveis: j.moveis }; });
   const coxa = arvore.juntas.find((j) => j.id === 'joelho-direito').comprimento;
   const sentado = arvore.poses.find((p) => p.nome === 'sentado');
   return { arvore, montagem, juntas, sentado, baixa: sentado.deslocamentoDaRaiz ?? [0, -coxa, 0] };
 }
 
 function facesDasPernas(v, sentado) {
-  const valores = sentado ? Object.fromEntries(v.juntas.map((j) => [j.id, ((v.sentado.angulos[j.id] ?? 0) * Math.PI) / 180])) : {};
+  const valores = sentado ? valoresDaPose(v.montagem.arquivo.juntas, v.sentado.angulos) : {};
   const resolvida = posarMontagem(v.montagem.resolvida, v.juntas, valores);
   const desloca = sentado ? v.baixa : [0, 0, 0];
   const faces = [];
