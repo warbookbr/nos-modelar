@@ -72,6 +72,8 @@ export const TABELA = {
     x: 682.5, raio: 290, largura: 205, assento: 207, calota: 52,
     forro: { raioMedio: 306, espessura: 10, xDentro: 575, xFora: 828, yDoChao: 255 },
   },
+  /* a coluna do para-brisa: sobe reta de 832 a 310; as estações de 690, 560 e 430 são a interpolação linear das duas (a aresta da coluna era uma curva em S de uns 25 mm vista de lado) */
+  coluna: { entre: [832, 310], estacoes: [690, 560, 430] },
   vidros: {
     /* Coluna A fixa intacta no para-brisa + quadro completo da porta + coluna do meio fina e quase em pé (a borda de trás do vidro da porta e a de frente do vidro traseiro ficam a uns 52 mm uma da outra; eram 110 a 120 mm) */
     porta: [[688, 962, 18], [252, 1312, 18], [-360, 1312, 10], [-370, 962, 16]],

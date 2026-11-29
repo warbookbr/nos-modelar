@@ -119,11 +119,26 @@ function criarAvaliadorLateral(T) {
 /* A gaiola da chapa é função pura da tabela, e a receita a pede de vários lados (os passos, o TOPO, as partes): com o alinhamento refinado cada
    cálculo leva uns 9 s, e a memória por tabela evita repeti-lo. Quem recebe o resultado só o lê. */
 const MEMORIA_DA_CHAPA = new Map();
+/* a coluna do para-brisa sobe reta: entre a estação da dobra do capô e a do teto (`T.coluna.entre`), as estações de `T.coluna.estacoes` valem a interpolação linear das duas, em todos os níveis; a Catmull-Rom por duas estações só, com as vizinhas de fora, fazia a aresta da coluna (a quina) uma curva em S de uns 25 mm vista de lado */
+function comEstacoesDaColuna(T) {
+  if (!T.coluna?.estacoes?.length) return T;
+  const [zA, zB] = T.coluna.entre;
+  const a = T.secoes[String(zA)];
+  const b = T.secoes[String(zB)];
+  const intermediarias = { ...(T.secoesIntermediarias ?? {}) };
+  for (const z of T.coluna.estacoes) {
+    const t = (zA - z) / (zA - zB);
+    const mistura = (p, q) => p + (q - p) * t;
+    intermediarias[String(z)] = a.map((p, i) => (Array.isArray(p) ? [mistura(p[0], b[i][0]), mistura(p[1], b[i][1])] : mistura(p, b[i])));
+  }
+  return { ...T, secoesIntermediarias: intermediarias };
+}
+
 export function derivarChapa(T) {
   const chave = JSON.stringify(T);
   if (!MEMORIA_DA_CHAPA.has(chave)) {
     if (MEMORIA_DA_CHAPA.size >= 4) MEMORIA_DA_CHAPA.delete(MEMORIA_DA_CHAPA.keys().next().value);
-    MEMORIA_DA_CHAPA.set(chave, calcularChapa(T));
+    MEMORIA_DA_CHAPA.set(chave, calcularChapa(comEstacoesDaColuna(T)));
   }
   return MEMORIA_DA_CHAPA.get(chave);
 }
@@ -439,7 +454,8 @@ function calcularChapa(T) {
   return { rede, zs };
 }
 
-export function projetarVista(vista, pontos) {
+/* a base da vista por vetor, a mesma do vão: d é a direção de onde se olha, u é horizontal (perpendicular a y e a d) e v = d x u */
+export function baseDaVista(vista) {
   const l = Math.hypot(...vista);
   const d = vista.map((c) => c / l);
   let u = [d[2], 0, -d[0]];
@@ -450,6 +466,11 @@ export function projetarVista(vista, pontos) {
     d[2] * u[0] - d[0] * u[2],
     d[0] * u[1] - d[1] * u[0],
   ];
+  return { d, u, v };
+}
+
+export function projetarVista(vista, pontos) {
+  const { u, v } = baseDaVista(vista);
   const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
   return pontos.map(([x, y, z, r]) => [dot([x, y, z], u), dot([x, y, z], v), r]);
 }
