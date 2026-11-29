@@ -308,8 +308,9 @@ function conferirProjecao(Vmundo, faces, poligono, q, sentido = null) {
   for (let k = 0; k < n; k++) doContorno.push(poligono[k], [(poligono[k][0] + poligono[(k + 1) % n][0]) / 2, (poligono[k][1] + poligono[(k + 1) % n][1]) / 2]);
   /* ATÉ ONDE O PONTO PODE IR: do ponto medido que a chapa cobre e fica mais perto do que falhou, anda em linha reta até ele e acha, por bissecção,
      onde a chapa vista do eixo deixa de cobrir; a frase diz esse limite e quantos milímetros o ponto passa dele. Sem ponto coberto, diz isso. */
-  const cobertos = [...doContorno, ...pontosDeDentro(poligono)].filter((q) => camadas(q).length > 0);
+  let cobertos = null;
   const limiteDe = (p) => {
+    cobertos ??= [...doContorno, ...pontosDeDentro(poligono)].filter((q) => camadas(q).length > 0);
     if (!cobertos.length) return 'nenhum ponto medido do contorno cai sobre a chapa nesta vista; o contorno inteiro está fora dela';
     const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
     const dentro = cobertos.reduce((m, q) => (dist(q, p) < dist(m, p) ? q : m));

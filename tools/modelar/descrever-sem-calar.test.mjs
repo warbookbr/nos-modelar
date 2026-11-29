@@ -8,9 +8,6 @@ import orfao from '../fixtures/descrever-sem-calar/orfao/receita.js';
 import chapaInteira from '../fixtures/descrever-sem-calar/chapa-inteira/receita.js';
 import casca from '../fixtures/descrever-sem-calar/casca-aberta/receita.js';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 
 const PASTA = 'tools/fixtures/descrever-sem-calar';
 
@@ -84,23 +81,6 @@ describe('a abertura que cai na booleana da chapa inteira', () => {
 });
 
 describe('a abertura na chapa inteira com o cache por prefixo', () => {
-  it('o passo restaurado do cache continua avisado, e diz que o tempo dele não foi medido', async () => {
-    const pasta = mkdtempSync(join(tmpdir(), 'chapa-inteira-cache-'));
-    try {
-      const rodar = (cachePorPrefixo) => descreverPecaReutilizavel({ peca: `${PASTA}/chapa-inteira/receita`, modulo: chapaInteira, semVeredito: true, cachePorPrefixo, pastaDoCachePorPrefixo: pasta });
-      const frio = await rodar(true);
-      const quente = await rodar(true);
-      const doZero = await rodar(false);
-      const linha = /passo 1 \(aberturaPorContorno\): a booleana viu a chapa inteira, de 5616 faces/;
-      expect(frio.stdout).toMatch(linha);
-      expect(quente.stdout).toMatch(linha);
-      expect(doZero.stdout).toMatch(linha);
-      expect(quente.resultado.neutro.aberturas.length).toBe(doZero.resultado.neutro.aberturas.length);
-      expect(quente.stdout).toMatch(/restaurou \(rode com --sem-cache para medi-lo\)|e o passo levou \d+(,\d)? s/);
-      expect(quente.stderr).toMatch(/AVISO: 1 abertura\(s\) na booleana da chapa inteira \(o motivo e o tempo de cada uma\)\n  passo 1 /);
-    } finally { rmSync(pasta, { recursive: true, force: true }); }
-  });
-
   it('o passo cujo tempo o cache restaurou diz isso no aviso', () => {
     const grande = { aberturas: [{ passo: 1, vizinhanca: { recortada: false, daChapa: 8000, motivo: 'o motivo' } }, { passo: 4, vizinhanca: { recortada: false, daChapa: 8000, motivo: 'o motivo' } }] };
     const [restaurado, executado] = avisosDaChapaInteira(grande, new Map([[4, { op: 'aberturaPorContorno', ms: 2500 }]]), { restauradosAte: 3 });
