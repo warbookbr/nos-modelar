@@ -206,15 +206,23 @@ export function criarOperacoesBooleanas(servicos) {
      do defeito */
   function cascaAberta(poligonos, pos) {
     if (!poligonos.length) return 'sem nenhuma face (casca vazia)';
-    const dirigidas = new Map(), vinculo = new Map();
+    /* a aresta dirigida tem chave numérica (códigos pequenos dos ids, sem montar texto); o Map guarda a ordem de inserção, a mesma da chave de texto */
+    const dirigidas = new Map(), vinculo = new Map(), codigos = new Map(), ids = [];
+    const codigo = (v) => { let c = codigos.get(v); if (c === undefined) { c = ids.length; codigos.set(v, c); ids.push(v); } return c; };
+    const POR = 2 ** 26;
     for (const P of poligonos) for (let k = 0; k < P.length; k++) {
       const a = P[k], b = P[(k + 1) % P.length], ant = P[(k + P.length - 1) % P.length];
-      dirigidas.set(`${a}>${b}`, (dirigidas.get(`${a}>${b}`) ?? 0) + 1);
-      if (!vinculo.has(a)) vinculo.set(a, []);
-      vinculo.get(a).push([ant, b]);
+      const chave = codigo(a) * POR + codigo(b);
+      dirigidas.set(chave, (dirigidas.get(chave) ?? 0) + 1);
+      let lista = vinculo.get(a);
+      if (lista === undefined) { lista = []; vinculo.set(a, lista); }
+      lista.push([ant, b]);
     }
     let semPar = 0, onde = null;
-    for (const [c, n] of dirigidas) { const [a, b] = c.split('>'); if (n !== 1 || dirigidas.get(`${b}>${a}`) !== 1) { semPar++; onde ??= a; } }
+    for (const [c, n] of dirigidas) {
+      const ca = Math.floor(c / POR), cb = c - ca * POR;
+      if (n !== 1 || dirigidas.get(cb * POR + ca) !== 1) { semPar++; onde ??= ids[ca]; }
+    }
     let naoManifold = 0;
     for (const [v, lista] of vinculo) {
       const prox = new Map(lista.map(([p, q]) => [q, p]));
@@ -377,7 +385,7 @@ export function criarOperacoesBooleanas(servicos) {
         const c = cicloRep(st.F.get(fid).vs);
         if (new Set(c).size < 3) { degeneradas.push(fid); continue; }
         for (let e = 0; e < c.length; e++) {
-          const chave = `${c[e]}>${c[(e + 1) % c.length]}`;
+          const chave = indiceDoRep.get(c[e]) * reps.length + indiceDoRep.get(c[(e + 1) % c.length]);   // os representantes têm índice em `reps`: chave numérica, na ordem de inserção da de texto
           dirigidas.set(chave, (dirigidas.get(chave) ?? 0) + 1);
         }
         const faceID = entradas.length;
@@ -386,8 +394,8 @@ export function criarOperacoesBooleanas(servicos) {
       }
       let abertas = 0;
       for (const [chave, n] of dirigidas) {
-        const [x, y] = chave.split('>');
-        if (n !== 1 || dirigidas.get(`${y}>${x}`) !== 1) abertas++;
+        const x = Math.floor(chave / reps.length), y = chave - x * reps.length;
+        if (n !== 1 || dirigidas.get(y * reps.length + x) !== 1) abertas++;
       }
       if (abertas) { liberar(); return grita(st, i, op, `solidos[${k}]`, `o sólido ${k} não é fechado: ${abertas} aresta(s) dirigida(s) sem par oposto depois de soldar os cantos coincidentes; ${op} só aceita superfície fechada e orientada.${extra ? '' : " Confira se a seleção cobre o sólido inteiro: {op:'cilindro',id} sem eixo resolve só as laterais (una laterais e tampas num alias), e loft ou lathe só fecham com as pontas em raio 0"}`); }
       // vértices deste sólido em coordenada local, com o índice do representante como 4ª propriedade
@@ -507,17 +515,25 @@ export function criarOperacoesBooleanas(servicos) {
       }
       return dentro;
     };
-    const faceDoTri = [];
+    const faceDoTri = [], mesmaNormal = new Map();
     for (let t = 0; t < nTri; t++) {
       let e = FID[t];
       const k = operandoDe(e);
       if (k > 0 && e < E) {
         const tri = triDe(t).map(pos);
         const c = [0, 1, 2].map((x) => (tri[0][x] + tri[1][x] + tri[2][x]) / 3);
-        const n = planos[e].n;
-        for (let e2 = 0; e2 < entradas.length && operandoDaEntrada[e2] < k; e2++) {
+        /* as faces de operandos anteriores com a mesma normal que a da face `e`, achadas uma vez por face e na ordem de `entradas`: a
+           conferência do plano e do polígono roda só nelas, e a primeira que passa vence, como quando todas eram percorridas */
+        let candidatas = mesmaNormal.get(e);
+        if (candidatas === undefined) {
+          candidatas = [];
+          const n = planos[e].n;
+          for (let e2 = 0; e2 < entradas.length && operandoDaEntrada[e2] < k; e2++) if (ponto(planos[e2].n, n) > 1 - 1e-9) candidatas.push(e2);
+          mesmaNormal.set(e, candidatas);
+        }
+        for (const e2 of candidatas) {
           const pl = planos[e2];
-          if (ponto(pl.n, n) > 1 - 1e-9 && Math.abs(ponto(pl.n, c) - pl.d) < escalaTol && dentroDoPoligono(c, pl)) { e = e2; break; }
+          if (Math.abs(ponto(pl.n, c) - pl.d) < escalaTol && dentroDoPoligono(c, pl)) { e = e2; break; }
         }
       }
       faceDoTri.push(e);
@@ -681,13 +697,29 @@ export function criarOperacoesBooleanas(servicos) {
        deslocada). */
     const escalaDaPeca = Math.max(1e-9, 2 * meiaCaixa);
     const piso = 2e-9 * escalaDaPeca * escalaDaPeca;
+    /* os ids finais dos três cantos de cada triângulo (o `apelido` da solda já não muda) e o código pequeno de cada id, para a
+       chave numérica da aresta: o mesmo agrupamento que a chave de texto `x_y` dava, sem montar texto. Os Map guardam a ordem
+       de inserção qualquer que seja o tipo da chave, então a ordem de iteração não muda. */
+    const TID = new Float64Array(nTri * 3);
+    const codigoDe = new Map();
+    const TC = new Int32Array(nTri * 3);
+    for (let t = 0; t < nTri; t++) {
+      for (let k = 0; k < 3; k++) {
+        const v = idDe(TV[3 * t + k]);
+        TID[3 * t + k] = v;
+        let c = codigoDe.get(v);
+        if (c === undefined) { c = codigoDe.size; codigoDe.set(v, c); }
+        TC[3 * t + k] = c;
+      }
+    }
+    const POR_CODIGO = 2 ** 26;
+    const chaveDaAresta = (a, b) => (a < b ? a * POR_CODIGO + b : b * POR_CODIGO + a);
     const triPorAresta = new Map();
     for (let t = 0; t < nTri; t++) {
-      const tri = triDe(t);
       for (let k = 0; k < 3; k++) {
-        const x = tri[k], y = tri[(k + 1) % 3], chave = x < y ? `${x}_${y}` : `${y}_${x}`;
-        if (!triPorAresta.has(chave)) triPorAresta.set(chave, []);
-        triPorAresta.get(chave).push(t);
+        const chave = chaveDaAresta(TC[3 * t + k], TC[3 * t + (k + 1) % 3]);
+        const lista = triPorAresta.get(chave);
+        if (lista === undefined) triPorAresta.set(chave, [t]); else lista.push(t);
       }
     }
     const areaDoTri = (t) => { const [p0, p1, p2] = triDe(t).map(pos); return tamanho(cruz(sub(p1, p0), sub(p2, p0))) / 2; };
@@ -699,7 +731,7 @@ export function criarOperacoesBooleanas(servicos) {
         let longa = 0, maior = -1;
         for (let k = 0; k < 3; k++) { const l = tamanho(sub(pos(tri[(k + 1) % 3]), pos(tri[k]))); if (l > maior) { maior = l; longa = k; } }
         const x = tri[longa], y = tri[(longa + 1) % 3];
-        const vizinho = (triPorAresta.get(x < y ? `${x}_${y}` : `${y}_${x}`) ?? []).find((o) => o !== t);
+        const vizinho = (triPorAresta.get(chaveDaAresta(codigoDe.get(x), codigoDe.get(y))) ?? []).find((o) => o !== t);
         if (vizinho != null && faceDoTri[vizinho] !== faceDoTri[t]) { faceDoTri[t] = faceDoTri[vizinho]; mudou = true; }
       }
       if (!mudou) break;
@@ -788,14 +820,13 @@ export function criarOperacoesBooleanas(servicos) {
     // ---- costura: aresta entre triângulos de sólidos diferentes ----
     const donoDaAresta = new Map(), costura = new Set();
     for (let t = 0; t < nTri; t++) {
-      const tri = triDe(t);
       for (let e = 0; e < 3; e++) {
-        const x = tri[e], y = tri[(e + 1) % 3];
+        const x = TID[3 * t + e], y = TID[3 * t + (e + 1) % 3];
         if (x === y) continue;
-        const chave = x < y ? `${x}_${y}` : `${y}_${x}`;
+        const chave = chaveDaAresta(TC[3 * t + e], TC[3 * t + (e + 1) % 3]);
         const outro = donoDaAresta.get(chave);
         if (outro == null) donoDaAresta.set(chave, operandoDoTri[t]);
-        else if (outro !== operandoDoTri[t]) costura.add(chave);
+        else if (outro !== operandoDoTri[t]) costura.add(x < y ? `${x}_${y}` : `${y}_${x}`);
       }
     }
 
@@ -1116,15 +1147,17 @@ export function criarOperacoesBooleanas(servicos) {
     const trocaDeCanto = new Map(), vsDaMantida = new Map();
     {
       const abertos = (listas) => {
-        const dirigidas = new Map();
+        const dirigidas = new Map(), codigos = new Map(), ids = [];   // chave numérica pelos códigos dos ids; a ordem de inserção é a da chave de texto
+        const codigo = (v) => { let c = codigos.get(v); if (c === undefined) { c = ids.length; codigos.set(v, c); ids.push(v); } return c; };
+        const POR = 2 ** 26;
         for (const P of listas) for (let k = 0; k < P.length; k++) {
           const x = P[k], y = P[(k + 1) % P.length];
-          if (x !== y) dirigidas.set(`${x}>${y}`, (dirigidas.get(`${x}>${y}`) ?? 0) + 1);
+          if (x !== y) { const chave = codigo(x) * POR + codigo(y); dirigidas.set(chave, (dirigidas.get(chave) ?? 0) + 1); }
         }
         const vs = new Set();
         for (const [chave, n] of dirigidas) {
-          const [x, y] = chave.split('>');
-          if (n !== 1 || dirigidas.get(`${y}>${x}`) !== 1) { vs.add(Number(x)); vs.add(Number(y)); }
+          const x = Math.floor(chave / POR), y = chave - x * POR;
+          if (n !== 1 || dirigidas.get(y * POR + x) !== 1) { vs.add(ids[x]); vs.add(ids[y]); }
         }
         return vs;
       };
@@ -1259,8 +1292,19 @@ export function criarOperacoesBooleanas(servicos) {
       if (aux) facesAux.push(id); else pedacosDeEntrada.push(id);
     });
     for (const fid of consumidas) { st.F.delete(fid); st.consumidas.set(fid, { passo: i, op }); }
+    /* os vértices que a booleana deixa soltos: só os das entradas podem ficar sem face. Os usados pelas faces que ela escreveu (as dos operandos
+       e os pedaços novos) saem das próprias faces; a varredura das faces da peça inteira só roda para os que sobraram, e só testa a pertinência
+       neles, parando quando todos já foram achados. O resultado é o mesmo do conjunto de todos os vértices de `st.F`. */
     const usados = new Set();
-    for (const f of st.F.values()) for (const v of f.vs) usados.add(v);
+    for (const fid of new Set([...operandos.flat(), ...faces])) { const f = st.F.get(fid); if (f) for (const v of f.vs) usados.add(v); }
+    const sobrando = new Set();
+    for (const v of idsDasEntradas) if (!usados.has(v)) sobrando.add(v);
+    if (sobrando.size) {
+      for (const f of st.F.values()) {
+        for (const v of f.vs) if (sobrando.delete(v)) usados.add(v);
+        if (!sobrando.size) break;
+      }
+    }
     for (const v of idsDasEntradas) if (!usados.has(v)) st.V.delete(v);
 
     const arestas = [];

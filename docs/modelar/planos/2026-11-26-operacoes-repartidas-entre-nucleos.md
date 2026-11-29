@@ -4,7 +4,7 @@
 
 **Núcleo:** sim
 
-**Território:** `docs/modelar/banco-de-provas/operacoes-repartidas-2026-11-26/`, `procedural/nucleo/operacoes/abertura-por-contorno.js`, `procedural/nucleo/operacoes/abertura-por-contorno.test.ts`, `procedural/nucleo/operacoes/abertura-por-contorno-simetria.test.ts`, `procedural/nucleo/operacoes/abertura-por-contorno-guarda.test.ts`, `procedural/nucleo/operacoes/abertura-por-contorno-guarda-chapa-mudada.test.ts`, `procedural/nucleo/operacoes/abertura-por-contorno-guarda-conferida.test.ts`, `tools/fixtures/corte-das-aberturas/`. O arquivo das booleanas do núcleo é do plano do resgate dos ramos antigos; se a repartição precisar mudá-la, é empréstimo pedido a esse plano.
+**Território:** `docs/modelar/banco-de-provas/operacoes-repartidas-2026-11-26/`, `procedural/nucleo/operacoes/abertura-por-contorno.js`, `procedural/nucleo/operacoes/abertura-por-contorno.test.ts`, `procedural/nucleo/operacoes/abertura-por-contorno-simetria.test.ts`, `procedural/nucleo/operacoes/abertura-por-contorno-guarda.test.ts`, `procedural/nucleo/operacoes/abertura-por-contorno-guarda-chapa-mudada.test.ts`, `procedural/nucleo/operacoes/abertura-por-contorno-guarda-conferida.test.ts`, `tools/fixtures/corte-das-aberturas/`, `procedural/nucleo/operacoes/booleanas.js`, `procedural/nucleo/operacoes/booleanas.test.ts`, `procedural/nucleo/operacoes/booleanas-revisao-2.test.ts`, `procedural/nucleo/operacoes/booleanas-carga.test.ts`, `procedural/nucleo/operacoes/booleanas-varreduras.test.ts`. O arquivo das booleanas do núcleo entrou no território para a fatia 3 depois que o plano do resgate dos ramos antigos, dono dele, fechou em 2026-11-26.
 
 Ativado pela pessoa em 2026-11-26 ("ativar o plano de repartir as operações mais caras entre os núcleos, começando pelo corte das aberturas e pode prosseguir").
 
@@ -58,6 +58,8 @@ Decidido pela pessoa em 2026-11-26 ("pode seguir com suas recomendações"), dep
 ## Andamento
 
 A fatia 2 foi feita em 2026-11-26, com duas revisões adversariais sem bloqueio e as correções delas: o furgão caiu de 56,2 s para 43,9 s com a mesma malha nas três peças que usam o corte das aberturas ([banco de provas](../banco-de-provas/operacoes-repartidas-2026-11-26/README.md)).
+
+A fatia 3 foi feita em 2026-11-29 no arquivo das booleanas, agora do território deste plano: os vértices soltos achados pelas faces que a operação escreveu, as chaves numéricas por aresta e a conferência coplanar por faces de mesma normal, com a mesma impressão do neutro nas 89 receitas do acervo que usam booleana e nas três peças medidas; o ganho medido pelo perfil é de até 3,5 s no furgão e 2,3 s na lataria do carro quadrado, e o tempo de parede ficou dentro do ruído de uma máquina com carga ([banco de provas](../banco-de-provas/operacoes-repartidas-2026-11-26/README.md)). O plano segue ativo: o fechamento depende da revisão adversarial, dos gates e do CI.
 
 ## Riscos e parada
 
