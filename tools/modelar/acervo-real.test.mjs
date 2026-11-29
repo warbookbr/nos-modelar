@@ -12,8 +12,9 @@
  * 1,5 × parâmetros vezes por peça, o que dava uns 1.100 s em que as sondas eram
  * 98% do custo e nenhuma asserção as olhava. O custo de uma execução por peça é
  * impresso, do mais caro ao mais barato, com os declarados, para a regressão
- * aparecer em quem a causou; o teto cresce com o número de alvos
- * (SEGUNDOS_POR_ALVO, quatro vezes a média medida das duas execuções). Está em
+ * aparecer em quem a causou; o limiar de aviso das peças comuns cresce com o
+ * número de alvos (SEGUNDOS_POR_ALVO, quatro vezes a média medida das duas
+ * execuções), e desde 2026-11-29 avisa em vez de reprovar. Está em
  * `TESTES_LENTOS`: roda com `npm run test:lentos` quando algo que ele importa
  * muda, e sempre no `--completo` e no CI. */
 import { describe, expect, it } from 'vitest';
@@ -93,10 +94,12 @@ describe('acervo real, inteiro', () => {
     const comuns = custos.filter(([alvo]) => !(alvo in PECAS_PESADAS));
     const somaDosComuns = comuns.reduce((soma, [, s]) => soma + s, 0);
     /* AVISO, DESDE 2026-11-29. A soma das peças comuns reprovava contra SEGUNDOS_POR_ALVO vezes o número delas (152 s com 76
-       peças), e no CI desse dia mediu 158, 166, 168 e 174 s em envios que não mudavam receita nem núcleo, um deles só de uma
+       peças), e no CI desse dia mediu 157, 164, 166, 168 e 174 s em envios que não mudavam receita nem núcleo, um deles só de uma
        linha do backlog: é o teto em segundos que reprovava ao acaso, o mesmo defeito que a peça pesada teve em 2026-11-12. Pela
-       regra de `tools/CLAUDE.md`, o teto fixo é guarda contra travamento (o prazo do teste) e a lentidão é julgada pelo teto
-       relativo à mediana de `tools/testes-lentos.mjs`; a soma passa a AVISAR, com o número, como a razão da peça pesada. */
+       regra de `tools/CLAUDE.md`, o teto fixo é guarda contra travamento (o prazo do teste); a soma passa a AVISAR, com o
+       número, como a razão da peça pesada. O teto relativo à mediana de `tools/testes-lentos.mjs` só reprova na máquina
+       local (no CI ele avisa, por `tetoReprova`), e a peça pesada dilui nele as comuns: no CI, uma peça comum mais lenta
+       aparece só no aviso, e a guarda que reprove isso no CI é pendência do plano do processo e do CI. */
     const tetoDosComuns = SEGUNDOS_POR_ALVO * comuns.length;
     console.log(`peças comuns: ${somaDosComuns.toFixed(0)} s nas duas execuções de ${comuns.length} peças; aviso acima de ${tetoDosComuns} s`);
     if (somaDosComuns >= tetoDosComuns) console.warn(`aviso: as ${comuns.length} peças comuns levaram ${somaDosComuns.toFixed(0)} s nas duas execuções, acima de ${tetoDosComuns} s (${SEGUNDOS_POR_ALVO} s por peça); a lentidão é julgada pelo teto relativo à mediana do arquivo, e esta soma só avisa`);
