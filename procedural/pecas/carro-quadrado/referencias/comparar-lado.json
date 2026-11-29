@@ -1,15 +1,530 @@
 {
-  "versao": 1,
-  "vista": "esquerda",
-  "espelhar": "modelo",
-  "regiao": [0, 0, 1840, 520],
+  "versao": 2,
+  "vista": "direita",
+  "regiao": [
+    0,
+    0,
+    1840,
+    520
+  ],
   "resolucao": 2400,
-  "regua": {
-    "referencia": [[237, 395], [970, 395]],
-    "modelo": [[0, 290, 1235], [0, 290, -1125]]
+  "imagem": {
+    "sha256": "834c89c8e6551346de0bedf7e92fe5f2fb93abd91cc6c90daec340c995d816b9"
   },
+  "conferidoPelaPessoa": false,
+  "distanciaDaCamera": [
+    8,
+    25
+  ],
+  "ancoras": [
+    {
+      "nome": "centro da roda da frente",
+      "referencia": [
+        234,
+        416.5
+      ],
+      "modelo": [
+        766,
+        290,
+        1235
+      ]
+    },
+    {
+      "nome": "centro da roda de trás",
+      "referencia": [
+        972,
+        414.5
+      ],
+      "modelo": [
+        766,
+        290,
+        -1125
+      ]
+    },
+    {
+      "nome": "topo do teto sobre o eixo de trás",
+      "referencia": [
+        972,
+        51.5
+      ],
+      "modelo": [
+        19.1,
+        1395.6,
+        -1125
+      ]
+    }
+  ],
   "pontos": [
-    { "nome": "centro da roda da frente", "referencia": [237, 395], "modelo": [0, 290, 1235] },
-    { "nome": "centro da roda de trás", "referencia": [970, 395], "modelo": [0, 290, -1125] }
+    {
+      "nome": "centro da roda da frente",
+      "referencia": [
+        234,
+        416.5
+      ],
+      "modelo": [
+        766,
+        290,
+        1235
+      ]
+    },
+    {
+      "nome": "centro da roda de trás",
+      "referencia": [
+        972,
+        414.5
+      ],
+      "modelo": [
+        766,
+        290,
+        -1125
+      ]
+    }
+  ],
+  "medidas": [
+    {
+      "item": "F6-1",
+      "nome": "altura do teto sobre a porta, em relação ao centro da roda da frente",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          234,
+          416.5
+        ],
+        [
+          640,
+          52.5
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          290,
+          1235
+        ],
+        [
+          19.1,
+          1394.4,
+          -63
+        ]
+      ],
+      "nota": "silhueta do teto sem o bagageiro"
+    },
+    {
+      "item": "F6-1",
+      "nome": "altura do topo do bagageiro, em relação ao centro da roda de trás",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          972,
+          414.5
+        ],
+        [
+          972,
+          21.5
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          290,
+          -1125
+        ],
+        [
+          432.2,
+          1419.5,
+          -1125
+        ]
+      ],
+      "nota": "o trilho de cima do bagageiro; o modelo tem o bagageiro mais baixo"
+    },
+    {
+      "item": 13,
+      "nome": "altura da faixa preta lateral, no meio da porta",
+      "tipo": "distancia",
+      "referencia": [
+        [
+          560,
+          331
+        ],
+        [
+          560,
+          350.5
+        ]
+      ],
+      "modelo": [
+        [
+          847.3,
+          389.4,
+          199
+        ],
+        [
+          847.3,
+          523.5,
+          199
+        ]
+      ]
+    },
+    {
+      "item": 13,
+      "nome": "posição da faixa preta: do centro da roda de trás à borda de cima dela",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          972,
+          414.5
+        ],
+        [
+          560,
+          331
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          290,
+          -1125
+        ],
+        [
+          847.3,
+          523.5,
+          199
+        ]
+      ]
+    },
+    {
+      "item": 13,
+      "nome": "lataria entre a faixa preta e a soleira, no meio da porta",
+      "tipo": "distancia",
+      "referencia": [
+        [
+          560,
+          350.5
+        ],
+        [
+          560,
+          397.2
+        ]
+      ],
+      "modelo": [
+        [
+          847.3,
+          389.4,
+          199
+        ],
+        [
+          800,
+          342,
+          199
+        ]
+      ],
+      "nota": "a borda de baixo da porta faz de soleira"
+    },
+    {
+      "item": 5,
+      "nome": "altura do vinco na porta, em relação ao centro da roda de trás",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          972,
+          414.5
+        ],
+        [
+          560,
+          256
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          290,
+          -1125
+        ],
+        [
+          836,
+          843.1,
+          199
+        ]
+      ]
+    },
+    {
+      "item": 5,
+      "nome": "altura do vinco no para-lama, em relação ao centro da roda da frente",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          234,
+          416.5
+        ],
+        [
+          234,
+          265.1
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          290,
+          1235
+        ],
+        [
+          832,
+          790,
+          1235
+        ]
+      ]
+    },
+    {
+      "item": 5,
+      "nome": "inclinação do vinco ao longo do comprimento",
+      "tipo": "angulo",
+      "desde": "horizontal",
+      "referencia": [
+        [
+          120,
+          270
+        ],
+        [
+          1180,
+          244.5
+        ]
+      ],
+      "modelo": [
+        [
+          817.6,
+          759.9,
+          1600
+        ],
+        [
+          808.8,
+          849.4,
+          -1790
+        ]
+      ]
+    },
+    {
+      "item": 5,
+      "nome": "distância do vinco à maçaneta (maçaneta acima do vinco)",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          694,
+          253.4
+        ],
+        [
+          694,
+          226.5
+        ]
+      ],
+      "modelo": [
+        [
+          836,
+          847.9,
+          -285
+        ],
+        [
+          840,
+          875,
+          -285
+        ]
+      ],
+      "nota": "o centro da barra da maçaneta"
+    },
+    {
+      "item": 2,
+      "nome": "coluna do meio, de vidro a vidro, a meia altura da janela",
+      "tipo": "distancia",
+      "referencia": [
+        [
+          716.5,
+          140
+        ],
+        [
+          773,
+          140
+        ]
+      ],
+      "modelo": [
+        [
+          691.8,
+          1168,
+          -361.1
+        ],
+        [
+          683.2,
+          1168,
+          -417.1
+        ]
+      ],
+      "nota": "da borda de dentro do quadro do vidro da porta ao começo do vidro traseiro"
+    },
+    {
+      "item": 2,
+      "nome": "coluna do meio, até onde o vidro da porta aparece claro, a meia altura da janela",
+      "tipo": "distancia",
+      "referencia": [
+        [
+          696.5,
+          140
+        ],
+        [
+          773,
+          140
+        ]
+      ],
+      "modelo": [
+        [
+          691.8,
+          1168,
+          -361.1
+        ],
+        [
+          683.2,
+          1168,
+          -417.1
+        ]
+      ],
+      "nota": "na referência o forro interno aparece atrás do vidro, de x 697 a 716, e lê como quadro; é a leitura a olho da coluna, uns 25 cm, e a medida acima é a do vidro de verdade"
+    },
+    {
+      "item": 1,
+      "nome": "inclinação da borda de trás do vidro lateral traseiro",
+      "tipo": "angulo",
+      "desde": "vertical",
+      "referencia": [
+        [
+          1064,
+          100
+        ],
+        [
+          1131,
+          160
+        ]
+      ],
+      "modelo": [
+        [
+          738.4,
+          1000,
+          -1635.8
+        ],
+        [
+          689.9,
+          1150,
+          -1595.9
+        ]
+      ],
+      "nota": "a borda do vidro, por dentro da borracha"
+    },
+    {
+      "item": "F6-2",
+      "nome": "largura da coluna do para-brisa na metade da altura",
+      "tipo": "distancia",
+      "referencia": [
+        [
+          451.5,
+          125
+        ],
+        [
+          502,
+          125
+        ]
+      ],
+      "modelo": [
+        [
+          652.4,
+          1216,
+          481.3
+        ],
+        [
+          656.9,
+          1216,
+          366.8
+        ]
+      ],
+      "nota": "da borda de fora da coluna (a calha, no modelo) à borda da frente do vidro da porta, na horizontal"
+    },
+    {
+      "item": "F6-2",
+      "nome": "largura da coluna do para-brisa perto do retrovisor",
+      "tipo": "distancia",
+      "referencia": [
+        [
+          407.5,
+          160
+        ],
+        [
+          470,
+          160
+        ]
+      ],
+      "modelo": [
+        [
+          668.6,
+          1104,
+          625.9
+        ],
+        [
+          700.4,
+          1104,
+          506.3
+        ]
+      ],
+      "nota": "mesmo critério, a 1.104 mm de altura"
+    },
+    {
+      "item": "F6-1",
+      "nome": "balanço da frente, do centro da roda ao para-choque",
+      "tipo": "distancia",
+      "referencia": [
+        [
+          234,
+          416.5
+        ],
+        [
+          1.5,
+          416.5
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          290,
+          1235
+        ],
+        [
+          0,
+          290,
+          2071.5
+        ]
+      ],
+      "nota": "na horizontal, na altura do centro da roda; a ponta do para-choque é o ponto mais à frente"
+    },
+    {
+      "item": "F6-1",
+      "nome": "balanço de trás, do centro da roda ao para-choque",
+      "tipo": "distancia",
+      "referencia": [
+        [
+          972,
+          414.5
+        ],
+        [
+          1239,
+          414.5
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          290,
+          -1125
+        ],
+        [
+          520.4,
+          290,
+          -2065.5
+        ]
+      ],
+      "nota": "na horizontal, na altura do centro da roda"
+    }
   ]
 }

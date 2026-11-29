@@ -17,14 +17,21 @@
  * terceiro; por isso a saída dentro do repositório é recusada, a não ser em caminho que o git ignora (tmp/, tools/bancadas/out/).
  * A configuração não leva imagem.
  *
- * Uso: node tools/modelar/comparar-lado.mjs <peça> --config=<json> --foto=<imagem> --saida=<png> [--sobreposto=<png>]; `--ajuda` explica o JSON. */
+ * AS MEDIDAS NOMEADAS. A mesma configuração pode declarar `ancoras` (a calibração por mínimos quadrados, com resíduo), `distanciaDaCamera` e `medidas`
+ * (distância, desnível e ângulo entre dois pontos, um par em px na referência e outro em mm no modelo). A conta vive em `medidas-nomeadas.mjs`, sem imagem
+ * e sem bancada, e `--so-medidas` a roda sozinha; na comparação de imagem a tabela sai ao fim do relato.
+ *
+ * Uso: node tools/modelar/comparar-lado.mjs <peça> --config=<json> --foto=<imagem> --saida=<png> [--sobreposto=<png>]
+ *      node tools/modelar/comparar-lado.mjs --so-medidas --config=<json> [--json]; `--ajuda` explica o JSON. */
 import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { dirname, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import sharp from 'sharp';
 import { lerArgumentos } from './argumentos.mjs';
 import { iniciarRegistro } from './diario.mjs';
+import { ANGULO_DESDE, TIPOS_DE_MEDIDA, ErroDeMedida, calcularMedidas, relatoDeMedidas } from './medidas-nomeadas.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(HERE, '../..');
@@ -53,9 +60,23 @@ export function lerConfiguracao(bruto, nome = 'configuração') {
   if (!VISTAS_ORTOGRAFICAS.includes(vista)) recusar(`${nome}: "vista" ${JSON.stringify(vista)} não serve; use uma vista ortográfica de eixo: ${VISTAS_ORTOGRAFICAS.join(', ')}.`);
   const espelhar = c.espelhar ?? null;
   if (espelhar !== null && !ESPELHOS.includes(espelhar)) recusar(`${nome}: "espelhar" ${JSON.stringify(espelhar)} não existe; use "modelo", "referencia" ou omita.`);
-  const regua = c.regua;
+  const ancorasBrutas = c.ancoras;
+  if (ancorasBrutas !== undefined && (!Array.isArray(ancorasBrutas) || ancorasBrutas.length < 2)) recusar(`${nome}: "ancoras" é uma lista de duas ou mais âncoras { nome, referencia: [x, y] em px, modelo: [x, y, z] em mm }; veio ${JSON.stringify(ancorasBrutas)}.`);
+  const ancoras = [];
+  const nomesDasAncoras = new Set();
+  for (const [i, a] of (ancorasBrutas ?? []).entries()) {
+    const rotulo = `${nome}: ancoras[${i}]`;
+    if (!a || typeof a !== 'object' || typeof a.nome !== 'string' || !a.nome.trim()) recusar(`${rotulo} precisa de "nome".`);
+    if (nomesDasAncoras.has(a.nome)) recusar(`${rotulo}: o nome "${a.nome}" se repete.`);
+    nomesDasAncoras.add(a.nome);
+    if (!ehPar(a.referencia)) recusar(`${rotulo} ("${a.nome}"): "referencia" são dois números [x, y] em px da referência.`);
+    if (!ehTerno(a.modelo)) recusar(`${rotulo} ("${a.nome}"): "modelo" são três números [x, y, z] em mm do referencial da peça.`);
+    ancoras.push({ nome: a.nome, referencia: a.referencia, modelo: a.modelo });
+  }
+  let regua = c.regua;
+  if (regua === undefined && ancoras.length) regua = { referencia: [ancoras[0].referencia, ancoras[1].referencia], modelo: [ancoras[0].modelo, ancoras[1].modelo] };
   if (!regua || !Array.isArray(regua.referencia) || regua.referencia.length !== 2 || !regua.referencia.every(ehPar)) {
-    recusar(`${nome}: "regua.referencia" são dois pontos [x, y] em px da referência, por exemplo [[237,395],[970,395]].`);
+    recusar(`${nome}: "regua.referencia" são dois pontos [x, y] em px da referência, por exemplo [[237,395],[970,395]]; ou declare "ancoras", e a régua da montagem passa a ser as duas primeiras.`);
   }
   if (!Array.isArray(regua.modelo) || regua.modelo.length !== 2 || !regua.modelo.every(ehTerno)) {
     recusar(`${nome}: "regua.modelo" são dois pontos [x, y, z] em mm do referencial da peça, os mesmos pontos da régua da referência, na mesma ordem.`);
@@ -64,6 +85,37 @@ export function lerConfiguracao(bruto, nome = 'configuração') {
   if (!(Math.hypot(r1[0] - r0[0], r1[1] - r0[1]) > 0)) recusar(`${nome}: os dois pontos de "regua.referencia" são o mesmo; a escala sairia nula.`);
   const [m0, m1] = regua.modelo;
   if (!(Math.hypot(m1[0] - m0[0], m1[1] - m0[1], m1[2] - m0[2]) > 0)) recusar(`${nome}: os dois pontos de "regua.modelo" são o mesmo; a escala sairia nula.`);
+  /* sem âncoras, a régua de dois pontos é a calibração (com o aviso de que não prende a escala na perpendicular) */
+  const calibracao = ancoras.length ? ancoras : [{ nome: 'régua 1', referencia: regua.referencia[0], modelo: regua.modelo[0] }, { nome: 'régua 2', referencia: regua.referencia[1], modelo: regua.modelo[1] }];
+  let distanciaDaCamera = null;
+  if (c.distanciaDaCamera !== undefined && c.distanciaDaCamera !== null) {
+    const d = c.distanciaDaCamera;
+    if (!Array.isArray(d) || d.length !== 2 || !d.every(ehNumero) || !(d[0] > 0) || d[1] < d[0]) recusar(`${nome}: "distanciaDaCamera" são dois números [mínimo, máximo] em metros, com 0 < mínimo <= máximo, por exemplo [8, 25]; veio ${JSON.stringify(d)}.`);
+    distanciaDaCamera = [d[0], d[1]];
+  }
+  if (c.centroDaImagem !== undefined && c.centroDaImagem !== null && !ehPar(c.centroDaImagem)) recusar(`${nome}: "centroDaImagem" são dois números [x, y] em px da referência.`);
+  if (c.escalaPorEixo !== undefined && typeof c.escalaPorEixo !== 'boolean') recusar(`${nome}: "escalaPorEixo" é verdadeiro ou falso.`);
+  if (c.imagem !== undefined && c.imagem !== null && !(typeof c.imagem === 'object' && /^[0-9a-f]{64}$/.test(c.imagem.sha256 ?? ''))) recusar(`${nome}: "imagem" é { "sha256": "<64 hexadecimais>" }, o hash do arquivo da referência; a configuração não leva pixel.`);
+  const medidas = [];
+  const nomesDasMedidas = new Set();
+  for (const [i, m] of (c.medidas ?? []).entries()) {
+    const rotulo = `${nome}: medidas[${i}]`;
+    if (!m || typeof m !== 'object') recusar(`${rotulo} precisa ser um objeto { item, nome, tipo, referencia, modelo }.`);
+    if (!(ehNumero(m.item) || (typeof m.item === 'string' && m.item.trim()))) recusar(`${rotulo} precisa de "item", o número do item no mapa (ou um rótulo como "F6-1").`);
+    if (typeof m.nome !== 'string' || !m.nome.trim()) recusar(`${rotulo} precisa de "nome".`);
+    if (nomesDasMedidas.has(m.nome)) recusar(`${rotulo}: o nome "${m.nome}" se repete.`);
+    nomesDasMedidas.add(m.nome);
+    if (!TIPOS_DE_MEDIDA.includes(m.tipo)) recusar(`${rotulo} ("${m.nome}"): "tipo" ${JSON.stringify(m.tipo)} não existe; use ${TIPOS_DE_MEDIDA.join(', ')}.`);
+    let desde = null;
+    if (m.tipo === 'angulo') {
+      if (!ANGULO_DESDE.includes(m.desde)) recusar(`${rotulo} ("${m.nome}"): "desde" ${JSON.stringify(m.desde)} não serve; o ângulo se conta a partir da "vertical" (positivo se o alto pende para a direita da vista) ou da "horizontal" (positivo se a reta sobe para a direita).`);
+      desde = m.desde;
+    }
+    if (!Array.isArray(m.referencia) || m.referencia.length !== 2 || !m.referencia.every(ehPar)) recusar(`${rotulo} ("${m.nome}"): "referencia" são dois pontos [x, y] em px da referência.`);
+    if (!Array.isArray(m.modelo) || m.modelo.length !== 2 || !m.modelo.every(ehTerno)) recusar(`${rotulo} ("${m.nome}"): "modelo" são dois pontos [x, y, z] em mm do referencial da peça.`);
+    if (m.tipo !== 'desnivel' && m.referencia[0][0] === m.referencia[1][0] && m.referencia[0][1] === m.referencia[1][1]) recusar(`${rotulo} ("${m.nome}"): os dois pontos da referência são o mesmo.`);
+    medidas.push({ item: m.item, nome: m.nome, tipo: m.tipo, desde, referencia: m.referencia, modelo: m.modelo, nota: typeof m.nota === 'string' ? m.nota : null });
+  }
   let regiao = null;
   if (c.regiao !== undefined && c.regiao !== null) {
     if (!Array.isArray(c.regiao) || c.regiao.length !== 4 || !c.regiao.every(ehNumero)) recusar(`${nome}: "regiao" são quatro números [x0, y0, x1, y1] em px da referência.`);
@@ -90,7 +142,11 @@ export function lerConfiguracao(bruto, nome = 'configuração') {
     if (temMod && !ehTerno(p.modelo)) recusar(`${rotulo} ("${p.nome}"): "modelo" são três números [x, y, z] em mm do referencial da peça.`);
     pontos.push({ nome: p.nome, referencia: temRef ? p.referencia : null, modelo: temMod ? p.modelo : null });
   }
-  return { vista, espelhar, regua: { referencia: regua.referencia, modelo: regua.modelo }, regiao, resolucao, projecao, pontos };
+  return {
+    vista, espelhar, regua: { referencia: regua.referencia, modelo: regua.modelo }, regiao, resolucao, projecao, pontos,
+    ancoras: calibracao, escalaPorEixo: c.escalaPorEixo === true, distanciaDaCamera, centroDaImagem: c.centroDaImagem ?? null, medidas,
+    imagem: c.imagem ? { sha256: c.imagem.sha256 } : null, conferidoPelaPessoa: c.conferidoPelaPessoa === true,
+  };
 }
 
 /** Os pontos em mm a projetar na captura: os dois da régua e depois os dos pares que têm lado de modelo. */
@@ -248,6 +304,26 @@ export function conferirSaida(caminho, { repo = REPO, ignorado = null } = {}) {
   return abs;
 }
 
+/** O hash da referência confere com o da configuração (se ela o traz); a configuração não leva pixel, só o hash do arquivo. */
+export function conferirHashDaReferencia(config, bytes) {
+  if (!config.imagem) return;
+  const hash = createHash('sha256').update(bytes).digest('hex');
+  if (hash !== config.imagem.sha256) recusar(`a imagem de --foto tem sha256 ${hash}, e a configuração foi marcada sobre ${config.imagem.sha256}; as coordenadas em px não valem para outra imagem. Use a imagem certa, ou marque de novo e grave o hash novo.`);
+}
+
+/** Só as medidas nomeadas: a conta sem foto e sem bancada. `foto`, se vier, só confere o hash. Devolve o resultado de `calcularMedidas`. */
+export function medirSemImagem({ config: configBruta, foto = null }) {
+  if (!configBruta) recusar('falta --config=<json> com as âncoras e as medidas (veja --ajuda).');
+  const config = lerConfiguracao(configBruta);
+  if (!config.medidas.length) recusar('a configuração não declara "medidas"; o modo só de medidas não teria o que calcular.');
+  if (foto) {
+    const abs = resolve(foto);
+    if (!existsSync(abs)) recusar(`--foto: '${foto}' não existe.`);
+    conferirHashDaReferencia(config, readFileSync(abs));
+  }
+  return { ...calcularMedidas(config), conferidoPelaPessoa: config.conferidoPelaPessoa };
+}
+
 /**
  * O comando inteiro: lê a configuração, captura a vista na bancada (`olhar` injetável), projeta os pontos, monta e grava.
  * Devolve `{ saida, sobreposto, medidas }`; a referência só é lida.
@@ -263,6 +339,8 @@ export async function compararLado({ peca, config: configBruta, foto, saida, sob
   const saidaAbs = conferirSaida(saida);
   const sobrepostoAbs = sobreposto ? conferirSaida(sobreposto) : null;
   const referenciaImagem = readFileSync(fotoAbs);
+  conferirHashDaReferencia(config, referenciaImagem);
+  const nomeadas = config.medidas.length ? calcularMedidas(config) : null;
   const olharBancada = olhar ?? (await import('./olhar-bancada.mjs')).olharBancada;
   const paraProjetar = pontosParaProjetar(config);
   logger(`comparar-lado: capturando ${peca} na vista ${config.vista}, ${config.projecao}, ${config.resolucao} px`);
@@ -280,47 +358,78 @@ export async function compararLado({ peca, config: configBruta, foto, saida, sob
   mkdirSync(dirname(saidaAbs), { recursive: true });
   writeFileSync(saidaAbs, out.png);
   if (sobrepostoAbs && out.sobreposto) { mkdirSync(dirname(sobrepostoAbs), { recursive: true }); writeFileSync(sobrepostoAbs, out.sobreposto); }
-  return { saida: saidaAbs, sobreposto: sobrepostoAbs, medidas: { peca, vista: config.vista, espelhar: config.espelhar, tamanho: out.tamanho, ...out.geometria } };
+  return { saida: saidaAbs, sobreposto: sobrepostoAbs, nomeadas, medidas: { peca, vista: config.vista, espelhar: config.espelhar, tamanho: out.tamanho, ...out.geometria } };
 }
 
 export const OPCOES_DA_CLI = ['config', 'foto', 'saida', 'sobreposto'];
+export const BANDEIRAS_DA_CLI = ['so-medidas', 'json'];
 export const AJUDA = `node tools/modelar/comparar-lado.mjs <peça> --config=<json> --foto=<imagem> --saida=<png> [--sobreposto=<png>]
+node tools/modelar/comparar-lado.mjs --so-medidas --config=<json> [--json] [--foto=<imagem>]
 Põe a imagem de referência em cima e a vista ortográfica do modelo embaixo, na mesma escala, alinhadas por uma régua de dois pontos, com
-pontos numerados nas duas metades. Serve a qualquer objeto: a régua e os pontos são coordenadas, não nomes de parte.
+pontos numerados nas duas metades; e, se a configuração declara "medidas", dá por item uma medida nomeada com o valor da referência e o do
+modelo na mesma unidade. Serve a qualquer objeto: âncoras, pontos e medidas são coordenadas, não nomes de parte.
 
-  --config=<json>      a configuração, ao lado da peça (ex.: procedural/pecas/<objeto>/referencias/comparar-lado.json); não leva a imagem
-  --foto=<imagem>      a referência, jpg, png ou webp; é lida e nunca copiada; fora do repositório, se for de terceiro
+  --config=<json>      a configuração, ao lado da peça (ex.: procedural/pecas/<objeto>/referencias/comparar-lado.json); não leva pixel
+  --foto=<imagem>      a referência, jpg, png ou webp; é lida e nunca copiada; fora do repositório, se for de terceiro; com "imagem.sha256" na configuração, o hash tem de bater
   --saida=<png>        a comparação; recusada dentro do repositório, salvo em caminho que o git ignora (tmp/, tools/bancadas/out/)
   --sobreposto=<png>   opcional: o modelo a 50% sobre a referência, na mesma janela, com as mesmas marcas; mesma regra de saída
+  --so-medidas         só a conta das medidas nomeadas: sem foto, sem bancada, em milissegundos; uma linha por medida
+  --json               com --so-medidas, a saída em JSON (calibração, resíduos, medidas e faixa de perspectiva)
 
 A configuração:
   {
-    "versao": 1,
-    "vista": "esquerda",                 vista ortográfica da bancada: ${VISTAS_ORTOGRAFICAS.join(', ')}
-    "espelhar": "modelo",                "modelo" ou "referencia", para os dois olharem para o mesmo lado; omita se já olham
+    "versao": 2,
+    "vista": "direita",                  vista ortográfica da bancada: ${VISTAS_ORTOGRAFICAS.join(', ')}; escolha a que já olha como a referência
+    "espelhar": "modelo",                só se nenhuma vista olha como a referência ("modelo" ou "referencia"); a conta avisa quando a vista oposta serve
     "regiao": [0, 0, 1840, 520],         opcional: a janela da referência em px [x0, y0, x1, y1]; padrão a imagem inteira
     "resolucao": 2400,                   opcional: largura da captura em px (padrão ${RESOLUCAO_PADRAO})
     "projecao": "ortografica",           opcional: "ortografica" (padrão) ou "perspectiva"
-    "regua": {
+    "imagem": { "sha256": "<hash>" },    opcional: o hash do arquivo da referência (nenhum pixel entra aqui)
+    "conferidoPelaPessoa": false,        a pessoa o assina depois de conferir uma vez a folha com os pontos marcados
+    "distanciaDaCamera": [8, 25],        opcional: faixa da distância da câmera da foto ao plano das âncoras, em m; liga a faixa por perspectiva
+    "centroDaImagem": [620, 260],        opcional: o eixo óptico em px; padrão o centro das âncoras
+    "escalaPorEixo": false,              opcional: uma escala para x e outra para y (imagem gerada por IA); pede âncoras espalhadas nos dois eixos
+    "ancoras": [                         três ou mais: escala e origem por mínimos quadrados, com o resíduo de cada uma
+      { "nome": "centro da roda da frente", "referencia": [237, 395], "modelo": [700, 290, 1235] },
+      { "nome": "centro da roda de trás", "referencia": [970, 395], "modelo": [700, 290, -1125] },
+      { "nome": "topo do teto", "referencia": [970, 52], "modelo": [0, 1396, -1125] }
+    ],
+    "regua": {                           opcional se há "ancoras" (a montagem usa as duas primeiras); sozinha, é a calibração de dois pontos, com aviso
       "referencia": [[237, 395], [970, 395]],       dois pontos em px da imagem de referência
       "modelo": [[0, 290, 1235], [0, 290, -1125]]   os mesmos dois pontos em mm [x, y, z] do referencial da peça, na mesma ordem
     },
     "pontos": [                          opcional: pares numerados na ordem da lista; um dos lados pode faltar
       { "nome": "retrovisor", "referencia": [432, 167], "modelo": [900, 790, 700] },
       { "nome": "so-no-modelo", "modelo": [900, 100, 0] }
+    ],
+    "medidas": [                         opcional: uma por item do mapa
+      { "item": 2, "nome": "coluna do meio, vidro a vidro", "tipo": "distancia", "referencia": [[716, 140], [773, 140]], "modelo": [[692, 1168, -361], [683, 1168, -417]] },
+      { "item": 5, "nome": "inclinação do vinco", "tipo": "angulo", "desde": "horizontal", "referencia": [[120, 270], [1180, 244]], "modelo": [[818, 760, 1600], [809, 849, -1790]] },
+      { "item": 5, "nome": "altura do vinco", "tipo": "desnivel", "referencia": [[972, 414], [560, 256]], "modelo": [[766, 290, -1125], [836, 843, 199]] }
     ]
   }
-O modelo é escalado até a distância entre R1 e R2 igualar a da referência e deslocado para que o R1 dele caia no R1 da referência; a
+Medidas: "distancia" em mm entre os dois pontos; "desnivel" em mm, segundo ponto menos primeiro (positivo se o segundo está mais alto); "angulo" em graus,
+com "desde": "horizontal" (positivo se a reta sobe para a direita da vista) ou "vertical" (positivo se o alto pende para a direita da vista). A diferença é
+modelo menos referência, com a palavra do crítico (maior, menor, alta, baixa, mais em pé, mais deitada). Com "distanciaDaCamera", cada medida traz a
+faixa da diferença que a perspectiva sozinha produziria e diz "não dá para distinguir" quando o zero cabe nela.
+Na montagem de imagem, o modelo é escalado até a distância entre R1 e R2 igualar a da referência e deslocado para que o R1 dele caia no R1 da referência; a
 rotação não é corrigida e a diferença de ângulo entre as duas réguas sai no relato. Os pontos de régua aparecem em azul (R1, R2) e os pares em vermelho.`;
 
 export async function comoCLI(argv, { logger = (l) => process.stderr.write(`${l}\n`), ...injetar } = {}) {
   if (argv.includes('--ajuda') || argv.includes('--help') || argv.includes('-h')) return { codigo: 0, stdout: `${AJUDA}\n`, stderr: '' };
   try {
-    const lido = lerArgumentos(argv, { opcoes: OPCOES_DA_CLI, bandeiras: [], posicional: { nome: 'a peça', obrigatorio: false } });
+    const lido = lerArgumentos(argv, { opcoes: OPCOES_DA_CLI, bandeiras: BANDEIRAS_DA_CLI, posicional: { nome: 'a peça', obrigatorio: false } });
     const caminhoDaConfig = lido.opcao('config');
     if (!caminhoDaConfig) recusar('falta --config=<json>.');
     let config;
     try { config = JSON.parse(readFileSync(resolve(caminhoDaConfig), 'utf8')); } catch (erro) { recusar(`--config '${caminhoDaConfig}' não se lê como JSON: ${erro.message}`); }
+    const soMedidas = lido.bandeira('so-medidas');
+    if (lido.bandeira('json') && !soMedidas) recusar('--json só vale com --so-medidas; a comparação de imagem não tem saída em JSON.');
+    if (soMedidas) {
+      if (lido.opcao('saida') || lido.opcao('sobreposto')) recusar('--so-medidas não grava imagem; tire --saida e --sobreposto, ou tire --so-medidas.');
+      const r = medirSemImagem({ config, foto: lido.opcao('foto') });
+      return { codigo: 0, stdout: lido.bandeira('json') ? `${JSON.stringify(r, null, 2)}\n` : `${relatoDeMedidas(r)}\n`, stderr: '' };
+    }
     const r = await compararLado({ peca: lido.posicional, config, foto: lido.opcao('foto'), saida: lido.opcao('saida'), sobreposto: lido.opcao('sobreposto') }, { logger, ...injetar });
     const m = r.medidas;
     const linhas = [
@@ -329,10 +438,11 @@ export async function comoCLI(argv, { logger = (l) => process.stderr.write(`${l}
       `imagem: ${m.tamanho.join(' x ')} px; janela de cada metade: ${m.janela.join(' x ')} px`,
       `escala do modelo: ${m.escala.toFixed(4)} (deslocamento ${m.deslocamento.join(', ')} px); diferença de ângulo entre as réguas: ${m.diferencaDeAnguloGraus} graus`,
       ...m.pontos.map((p, i) => `  ${i + 1} ${p.nome}: referência ${p.referencia ? p.referencia.map((v) => v.toFixed(1)).join(', ') : '-'}; modelo ${p.modelo ? p.modelo.map((v) => v.toFixed(1)).join(', ') : '-'}`),
+      ...(r.nomeadas ? [relatoDeMedidas(r.nomeadas)] : []),
     ];
     return { codigo: 0, stdout: `${linhas.join('\n')}\n`, stderr: '' };
   } catch (erro) {
-    return { codigo: erro instanceof ErroDeComparacao || /argumento|opção|bandeira/i.test(erro.message) ? 2 : 1, stdout: '', stderr: `comparar-lado: ${erro.message}\n` };
+    return { codigo: erro instanceof ErroDeComparacao || erro instanceof ErroDeMedida || /argumento|opção|bandeira/i.test(erro.message) ? 2 : 1, stdout: '', stderr: `comparar-lado: ${erro.message}\n` };
   }
 }
 

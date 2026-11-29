@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2173 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2175 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -3630,6 +3630,8 @@
 - `mcp-degrau-1-preparacao.test.mjs` — Provas da fatia preparatória: importação silenciosa, serviço estruturado e limpeza.
 - `medidas-da-fonte.mjs` — medidas-da-fonte.mjs — tira de `fonte-partes.json`, em milímetro, o ponto de partida das três vistas da carroceria: o perfil lateral, a planta, a seção front…
 - `medidas-da-fonte.test.mjs` — Testes de medidas-da-fonte.mjs sobre a fonte sintética da fixture de caixas: perfil, seção, planta, rodas, o trecho de receita que o núcleo executa e a recus…
+- `medidas-nomeadas.mjs` — medidas-nomeadas.mjs — a conta de medidas nomeadas entre uma referência e o modelo, sem imagem e sem bancada.
+- `medidas-nomeadas.test.mjs` — Testes de medidas-nomeadas: a conta das medidas, a calibração por âncoras com resíduo, a escala por eixo, a faixa de perspectiva e o aviso do espelho, tudo c…
 - `medir-arvore-para-migracao.mjs` — medir-arvore-para-migracao.mjs — o filho da migração dos registros de etapas: mede a montagem na árvore onde está (a de um commit antigo, extraída numa pasta…
 - `medir-importar-receita.mjs` — medir-importar-receita.mjs — o tempo de importar cada receita e gerar os passos dela, num processo novo.
 - `medir-transcricao.mjs` — medir-transcricao.mjs — onde vão os tokens de um agente: `npm run medir:transcricao -- <transcrição.jsonl> [...]`.
