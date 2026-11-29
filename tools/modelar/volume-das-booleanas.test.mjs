@@ -66,12 +66,11 @@ describe('os casos do backlog em tools/fixtures/booleana-por-volume/', () => {
     expect(Object.keys(casos).sort()).toEqual(['contato-por-aresta-parcial', 'contato-quase-coincidente-no-intersectar', 'parede-abaixo-de-15-um-no-subtrair']);
   });
 
-  it('defeito reproduzido: a parede de 10 µm no subtrair entrega a metade do volume da Manifold direta, e é acusada acima de 1%', () => {
+  it('defeito reproduzido: a parede de 10 µm no subtrair entregaria a metade do volume da Manifold direta, e o núcleo a recusa pela conferência de volume (fatia 2)', () => {
     const grupos = medirCasos().filter((g) => g.peca.startsWith('caso/parede-abaixo-de-15-um-no-subtrair/'));
     const dezUm = grupos.find((g) => g.peca.endsWith('parede-10um')).linhas[0];
-    expect(dezUm.situacao).toBe('divergente');
-    expect(dezUm.diferencaRelativa).toBeGreaterThan(0.01);
-    expect(dezUm.entregue).toBeLessThan(0.6 * dezUm.esperado);
+    expect(dezUm.situacao).toBe('recusada');
+    expect(dezUm.motivo).toMatch(/o volume do resultado difere do da Manifold direta/);
   });
 
   it('controle: a parede de 100 µm, que o núcleo corta certo, fica abaixo de 1% e a medida a enxerga como mais próxima da Manifold', () => {
