@@ -1,6 +1,6 @@
 # Operações repartidas entre núcleos: o corte das aberturas, a subtração e a divisão usando mais de um núcleo, com a mesma malha
 
-**Estado:** ativo
+**Estado:** concluído
 
 **Núcleo:** sim
 
@@ -61,6 +61,14 @@ A fatia 2 foi feita em 2026-11-26, com duas revisões adversariais sem bloqueio 
 
 A fatia 3 foi feita em 2026-11-29 no arquivo das booleanas, agora do território deste plano: os vértices soltos achados pelas faces que a operação escreveu, as chaves numéricas por aresta e a conferência coplanar por faces de mesma normal, com a mesma impressão do neutro nas 89 receitas do acervo que usam booleana e nas três peças medidas; o ganho medido pelo perfil é de até 3,5 s no furgão e 2,3 s na lataria do carro quadrado, e o tempo de parede ficou dentro do ruído de uma máquina com carga ([banco de provas](../banco-de-provas/operacoes-repartidas-2026-11-26/README.md)). O plano segue ativo: o fechamento depende da revisão adversarial, dos gates e do CI.
 
+## Decisão de fechamento
+
+Decidido pela pessoa em 2026-11-29 ("pode seguir com suas recomendações"): o plano fecha com o ganho da fatia 3 como medido, sem abrir o índice de faces por vértice mantido entre passos, cujo risco de invalidação é maior que os 2 a 3 s que renderia por peça.
+
 ## Riscos e parada
 
 A repartição só vale se o resultado for o mesmo em qualquer número de processos: a ordem em que os pedaços se juntam é fixa pelo índice da face, nunca pela ordem em que os fios terminam. Se a igualdade falhar em alguma peça do acervo, a fatia para e volta à pessoa com a peça. A placa de vídeo fica fora, pela mesma razão.
+
+## Fechamento
+
+Concluído em 2026-11-29. A fatia 1 mediu que a conta geométrica é menos de 10% do corte das aberturas, e a pessoa trocou a repartição entre fios pela retirada das varreduras repetidas. A fatia 2 levou o furgão de 56,2 s para 43,9 s e a fatia 3 tirou de 2 a 3,5 s da booleana por peça, as duas com a mesma impressão do neutro em todo o acervo medido, revisão adversarial sem bloqueio e CI verde (fatia 3 na main em d02fb92). A tabela de tentativas está no [banco de provas](../banco-de-provas/operacoes-repartidas-2026-11-26/README.md#tentativas). O arquivo das booleanas saiu do território em 2026-11-29, emprestado ao plano da booleana conferida por volume.
