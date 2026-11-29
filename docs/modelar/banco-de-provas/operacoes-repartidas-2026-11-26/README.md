@@ -1,6 +1,6 @@
 # Operações repartidas entre núcleos: onde vai o tempo dentro do corte das aberturas
 
-Pasta do plano [operações repartidas entre núcleos](../../planos/2026-11-26-operacoes-repartidas-entre-nucleos.md), fatia 1, medida em 2026-11-26 numa máquina de quatro núcleos e 16 GB. O perfil de CPU do Node pesa um pouco a execução: a lataria passou de 51 s para 66 s com ele ligado, e as frações abaixo valem para a execução sem o perfil.
+Pasta do plano [operações repartidas entre núcleos](../../decisoes/PLANOS-ENCERRADOS.md), fatia 1, medida em 2026-11-26 numa máquina de quatro núcleos e 16 GB. O perfil de CPU do Node pesa um pouco a execução: a lataria passou de 51 s para 66 s com ele ligado, e as frações abaixo valem para a execução sem o perfil.
 
 ## Como se refaz
 
