@@ -61,6 +61,8 @@
  *
  * O sentido -1 aceita o eixo executado ao contrário do da junta no esqueleto, com o ângulo e o curso da articulação gerada de sinal trocado (`valoresDaPose`); o lado espelhado o herda com o sinal
  * trocado, e é assim que a perna esquerda sai como reflexo da direita, só com rotação própria. O eixo oposto sem o sentido declarado é recusado.
+ * A montagem gerada fixa o giro de cada peça em torno do eixo da porta com o campo `giro` da posição por porta (a porta cilíndrica da carcaça e da saída não define esse giro, e o resolvedor o escolheria
+ * pelo referencial), e a carcaça do lado espelhado leva a meia volta que leva a saída do cabo ao reflexo; o comando confere que a montagem gravada resolve para as poses calculadas.
  * O lado espelhado herda o encaixe da junta de origem (declarar o encaixe numa junta espelhada é recusado) e a família se deriva sobre a junta espelhada, sem instância
  * espelhada: as mesmas receitas, uma cadeia própria posta com a rotação dela. Cada cadeia (juntas com atuador ligadas por elo) vira instâncias postas pelas portas, uma
  * articulação por junta (com `acompanham` e `moveis`, para a conta de pose única de `src/autoria/pose-de-montagem.js`) e a pose da primeira peça, que leva o eixo da primeira junta e
@@ -83,6 +85,8 @@ import { parametrosDoElo } from '../../procedural/familias/elo-entre-juntas/tabe
 import { chamar } from '../../src/autoria/chamar-familia.js';
 import { normalizarAndaimeGlobal } from '../../src/autoria/forma-global.js';
 import { resolverPortasDeMontagem } from '../../src/autoria/interfaces-montagem.js';
+import { interfaceNoMundo, poseQueEncaixa } from '../../src/autoria/posicao-por-porta.js';
+import { poseNoValor } from '../../src/autoria/pose-de-montagem.js';
 import { lerMontagemPersistida } from '../../src/autoria/ler-montagem-persistida.js';
 import { avisosDaPose, posesDoEsqueleto, textoDoAviso } from '../../src/autoria/esqueleto-de-bolas.js';
 import { lerArgumentos } from './argumentos.mjs';
@@ -495,6 +499,7 @@ const familias = () => {
   return REGISTRO;
 };
 const LOCAL = new Map();
+const NEUTROS = new Map();
 const MONTAGENS = new Map();
 
 /* as cadeias: cada junta com atuador começa uma, a menos que um elo a ligue ao pai, que também tem atuador */
@@ -578,7 +583,7 @@ function montarCadeia(arvore, cadeia, ctx) {
   const juntas = cadeia.elos.filter(({ junta }) => junta.curso).map(({ junta }) => { const saida = `saida-${junta.id}`; return { id: junta.id, sentido: porJunta[junta.id].sentido, carcaca: `carcaca-${junta.id}`, saida, moveis: etapas.slice(etapas.indexOf(saida)) }; });
   const gerada = { montagem: { formato: 'mecanifica.montagem', versao: 5, id: `${arvore.id}-${cadeia.id}`, instancias, relacoes: [], etapas, vinculos: [], posicoes }, receitas, articulacoes };
   const chave = JSON.stringify({ m: gerada.montagem, r: gerada.receitas });
-  if (!LOCAL.has(chave)) LOCAL.set(chave, resolverMontagemDaFamilia({ montar: () => gerada }, {}, fam.execucao));
+  if (!LOCAL.has(chave)) LOCAL.set(chave, resolverMontagemDaFamilia({ montar: () => gerada }, {}, fam.execucao, { neutros: NEUTROS }));
   const local = LOCAL.get(chave);
   if (!local.resolvida) throw new ErroDasProporcoes(`a cadeia '${cadeia.id}' não montou: ${local.problemas.map((p) => p.mensagem).join(' | ')}`, 'a montagem v5 gerada dos encaixes válida e resolvida pelas portas', ctx.conserto('esqueleto.encaixes'));
   if (local.problemas.length) throw new ErroDasProporcoes(`a cadeia '${cadeia.id}' montou com problema: ${local.problemas.map((p) => p.mensagem).join(' | ')}`, 'nenhum problema', ctx.conserto('esqueleto.encaixes'));
@@ -593,6 +598,8 @@ function referencialDe(eixo, direcao) {
   return [eixo, f2, cruz3(eixo, f2)];
 }
 
+/** O giro, em graus, que a carcaça do lado espelhado leva em torno do eixo dela para o reflexo coincidir (a saída do cabo). */
+const GIRO_DA_CARCACA_ESPELHADA = 180;
 const TOLERANCIA_DO_EIXO_MM = 0.01;
 const TOLERANCIA_ANGULAR_GRAUS = 1e-4;
 
@@ -627,10 +634,48 @@ function colocarCadeia(arvore, cadeia, montada, ctx) {
     const sentido = lado === 0 || Math.abs(v[0]) < 1e-6 ? null : v[0] * lado > 0 ? 'para-fora' : 'para-o-meio';
     return { junta: j.id, sentido: sentidos[k], aoLongoDoEixoMm: R6(ao), foraDoEixoMm: R6(fora), anguloDoEixoGraus: R6(angulo), sentidoDoDeslizeEmX: sentido };
   });
-  const instancias = local.resolvida.instancias.map((i) => ({
-    ...i, poseMundo: { rotacao: matMat(R, i.poseMundo.rotacao), deslocamento: matVec(R, i.poseMundo.deslocamento).map((v, k) => v + t[k]) },
-  }));
-  return { pose: { rotacao: R, deslocamento: t }, desvios, instancias };
+  /* as poses que a cadeia deve ter no esqueleto: a local levada por T */
+  const posesAlvo = new Map(local.resolvida.instancias.map((i) => [i.id, { rotacao: matMat(R, i.poseMundo.rotacao), deslocamento: matVec(R, i.poseMundo.deslocamento).map((v, k) => v + t[k]) }]));
+  /* a cadeia espelhada (as juntas com eixo perpendicular ao plano do espelho): o reflexo da carcaça é a carcaça girada meia volta em torno do eixo dela, porque a saída do cabo fica de um lado, e a cadeia só
+     gira por inteiro; a carcaça de cada junta leva essa meia volta, e a saída, o elo e o resto ficam onde estavam */
+  const plano = juntas[0].espelhoDe?.plano;
+  const giroDaCarcaca = plano && juntas.every((j) => Math.abs(j.eixo[INDICE[plano]]) > 0.999) ? GIRO_DA_CARCACA_ESPELHADA : 0;
+  if (giroDaCarcaca) {
+    juntas.forEach((j, k) => {
+      const eixo = unitario(matVec(R, eixos[k].direcao));
+      const centro = matVec(R, eixos[k].centro).map((v, m) => (v + t[m] * 1000) / 1000);
+      posesAlvo.set(`carcaca-${j.id}`, poseNoValor(posesAlvo.get(`carcaca-${j.id}`), { id: j.id, tipo: 'revolucao', eixo, centro }, (giroDaCarcaca * Math.PI) / 180));
+    });
+  }
+  const primeira = montada.gerada.montagem.instancias[0].id;
+  const pose = { rotacao: posesAlvo.get(primeira).rotacao.map((l) => l.map(R12)), deslocamento: posesAlvo.get(primeira).deslocamento.map(R9) };
+  /* a posição por porta sem referência na porta (o eixo cilíndrico da carcaça e da saída) deixa o giro em torno do eixo livre, e o que ela escolhe depende do referencial; o `giro` de cada posição o fixa no
+     valor que põe a peça na pose do alvo, de modo que a montagem gravada resolve, em qualquer resolvedor, para as poses calculadas aqui */
+  const neutroDe = (id) => local.resolvida.instancias.find((i) => i.id === id).definicao.neutro;
+  const posicoes = montada.gerada.montagem.posicoes.map((p) => {
+    const vizinhaNoMundo = interfaceNoMundo(neutroDe(p.em.instancia).portas.get(p.em.porta).interface, posesAlvo.get(p.em.instancia));
+    const { pose: sem } = poseQueEncaixa(neutroDe(p.instancia).portas.get(p.porta).interface, vizinhaNoMundo, p.afastamento / 1000, 0);
+    const alvo = posesAlvo.get(p.instancia).rotacao;
+    const delta = matMat(alvo, sem.rotacao[0].map((_, c) => sem.rotacao.map((l) => l[c])));
+    const k = unitario(vizinhaNoMundo.normal ?? vizinhaNoMundo.eixo);
+    const seno = 0.5 * ponto3(k, [delta[2][1] - delta[1][2], delta[0][2] - delta[2][0], delta[1][0] - delta[0][1]]);
+    const cosseno = (delta[0][0] + delta[1][1] + delta[2][2] - 1) / 2;
+    const giro = R9((Math.atan2(seno, cosseno) * 180) / Math.PI);
+    return Math.abs(giro) < 1e-9 ? p : { ...p, giro };
+  });
+  const montagem = {
+    ...montada.gerada.montagem,
+    instancias: montada.gerada.montagem.instancias.map((i, k) => (k === 0 ? { ...i, pose } : i)),
+    posicoes,
+  };
+  const final = resolverMontagemDaFamilia({ montar: () => ({ ...montada.gerada, montagem }) }, {}, familias().execucao, { neutros: NEUTROS });
+  if (!final.resolvida || final.problemas.length) throw new ErroDasProporcoes(`a cadeia '${cadeia.id}' não resolveu no esqueleto: ${final.problemas.map((p) => p.mensagem).join(' | ')}`, 'a montagem v5 da cadeia, com a pose e o giro, resolvida pelas portas', ctx.conserto('esqueleto.encaixes'));
+  for (const i of final.resolvida.instancias) {
+    const esperado = posesAlvo.get(i.id);
+    const erro = Math.max(...i.poseMundo.rotacao.flat().map((v, m) => Math.abs(v - esperado.rotacao.flat()[m])), ...i.poseMundo.deslocamento.map((v, m) => Math.abs(v - esperado.deslocamento[m])));
+    if (erro > 1e-6) throw new ErroDasProporcoes(`a instância '${i.id}' resolvida a ${erro} (rotação e metro) da pose calculada para a cadeia '${cadeia.id}'`, 'a montagem gravada resolvendo para a pose calculada (até 1e-6)', ctx.conserto('esqueleto.encaixes'));
+  }
+  return { pose, desvios, instancias: final.resolvida.instancias, giroDaCarcaca, montagem };
 }
 
 const pontosNoMundoMm = (i) => [...i.definicao.neutro.V.values()].map((p) => matVec(i.poseMundo.rotacao, p).map((v, k) => (v + i.poseMundo.deslocamento[k]) * 1000));
@@ -649,7 +694,7 @@ export function montagemDosEncaixes(arvore, caminho = '<proporcoes.json>') {
   const cadeias = lista.map((cadeia) => {
     const montada = montarCadeia(arvore, cadeia, ctx);
     const colocada = colocarCadeia(arvore, cadeia, montada, ctx);
-    return { ...cadeia, ...montada, ...colocada };
+    return { ...cadeia, ...montada, ...colocada, gerada: { ...montada.gerada, montagem: colocada.montagem } };
   });
   /* da raiz para a ponta: a cadeia mais perto da raiz primeiro, que é a ordem que `posarMontagem` pede */
   const porIdDaArvore = new Map(arvore.juntas.map((j) => [j.id, j]));
@@ -724,7 +769,7 @@ export function valoresDaPose(juntas, angulosEmGraus) {
 }
 
 /** Esvazia o cache da montagem gerada e o das cadeias resolvidas: a geração seguinte refaz tudo (o teste de determinismo a usa). */
-export function limparCacheDosEncaixes() { LOCAL.clear(); MONTAGENS.clear(); }
+export function limparCacheDosEncaixes() { LOCAL.clear(); MONTAGENS.clear(); NEUTROS.clear(); }
 
 const congelar = (v) => { if (v && typeof v === 'object' && !(v instanceof Map) && !(v instanceof Set) && !Object.isFrozen(v)) { Object.freeze(v); for (const x of Object.values(v)) congelar(x); } return v; };
 

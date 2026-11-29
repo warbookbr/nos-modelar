@@ -14,7 +14,7 @@ import {
 } from './interfaces-montagem.js';
 import { conferirPortasNaForma } from './porta-confere-forma.js';
 import { MEDIDAS_DE_PORTA, lerVinculos, valorDoVinculo } from './vinculos-de-medida.js';
-import { poseQueEncaixa, interfaceNoMundo, ErroPosicaoPorPorta } from './posicao-por-porta.js';
+import { poseQueEncaixa, interfaceNoMundo, ErroPosicaoPorPorta, LIMITE_DO_GIRO, lerPosicoes } from './posicao-por-porta.js';
 
 describe('Tabela e cálculo de classes de ajuste (ISO 286)', () => {
   it('exporta as três classes padronizadas', () => {
@@ -828,5 +828,42 @@ describe('Transformação de novas interfaces de portas no núcleo (espelha e ar
     expect(portaCopia1.interface.ponto[1]).toBeCloseTo(0.05, 5);
     expect(portaCopia1.interface.normal[0]).toBeCloseTo(0, 5);
     expect(portaCopia1.interface.normal[1]).toBeCloseTo(1, 5);
+  });
+});
+
+describe('Giro da peça em torno do eixo da porta (campo `giro` da posição por porta)', () => {
+  const propria = { forma: 'padraoFuros', normal: [0, -1, 0], centro: [0, 0, 0], referencia: [1, 0, 0] };
+  const vizinha = { forma: 'padraoFuros', normal: [0, 1, 0], centro: [0.5, 0.1, 0.2], referencia: [0, 0, 1] };
+  const aplicar = (m, v) => m.map((l) => l[0] * v[0] + l[1] * v[1] + l[2] * v[2]);
+
+  it('sem giro, e com giro 0, a pose é a de antes, bit a bit', () => {
+    const antes = poseQueEncaixa(propria, vizinha, 0.01);
+    expect(poseQueEncaixa(propria, vizinha, 0.01, 0)).toEqual(antes);
+    expect(poseQueEncaixa(propria, vizinha, 0.01, -0)).toEqual(antes);
+  });
+
+  it('o giro gira a peça em torno do eixo da porta vizinha e o centro da porta própria fica onde estava', () => {
+    const base = poseQueEncaixa(propria, vizinha, 0.01).pose;
+    for (const graus of [90, 180, -30]) {
+      const { pose } = poseQueEncaixa(propria, vizinha, 0.01, graus);
+      expect(aplicar(pose.rotacao, propria.centro).map((v, i) => v + pose.deslocamento[i])).toEqual(aplicar(base.rotacao, propria.centro).map((v, i) => v + base.deslocamento[i]).map((v, i) => expect.closeTo(v, 12)));
+      /* a referência da peça, que o encaixe alinhou à da vizinha, gira o ângulo dado em torno do eixo (y): 180 graus a inverte */
+      const antes = aplicar(base.rotacao, propria.referencia); const depois = aplicar(pose.rotacao, propria.referencia);
+      const angulo = Math.atan2(antes[2] * depois[0] - antes[0] * depois[2], antes[0] * depois[0] + antes[2] * depois[2]);
+      expect((angulo * 180) / Math.PI).toBeCloseTo(graus, 6);
+      expect(depois[1]).toBeCloseTo(antes[1], 12);
+    }
+  });
+
+  it('lê o giro na posição, sem trazê-lo quando não vem, e recusa o inválido com o campo', () => {
+    const instancias = [{ id: 'a', alvo: { tipo: 'peca', ref: 'x' } }, { id: 'b', alvo: { tipo: 'peca', ref: 'y' } }];
+    const posicao = (extra = {}) => ({ id: 'p', instancia: 'b', porta: 'f', em: { instancia: 'a', porta: 'e' }, unidade: 'mm', afastamento: 0, ...extra });
+    expect(lerPosicoes([posicao()], instancias, new Set())[0]).not.toHaveProperty('giro');
+    expect(lerPosicoes([posicao({ giro: 180 })], instancias, new Set())[0].giro).toBe(180);
+    expect(lerPosicoes([posicao({ giro: -0 })], instancias, new Set())[0].giro).toBe(0);
+    for (const giro of ['180', Number.NaN, Infinity, LIMITE_DO_GIRO + 1, -LIMITE_DO_GIRO - 0.5, null]) {
+      expect(() => lerPosicoes([posicao({ giro })], instancias, new Set()), String(giro)).toThrow(/posicoes\[0\]\.giro: precisa ser número finito de graus entre -360 e 360/);
+    }
+    expect(() => lerPosicoes([posicao({ giros: 1 })], instancias, new Set())).toThrow(/chave\(s\) desconhecida\(s\): giros/);
   });
 });

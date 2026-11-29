@@ -15,6 +15,9 @@
 
 import { UNIDADES_DE_PARAMETRO } from './vinculos-de-medida.js';
 
+/** O maior giro, em graus, que uma posição por porta aceita (para os dois lados). */
+export const LIMITE_DO_GIRO = 360;
+
 export class ErroPosicaoPorPorta extends Error {
   constructor(codigo, caminho, mensagem) {
     super(`${caminho}: ${mensagem}`);
@@ -61,7 +64,7 @@ export function lerPosicoes(valor, instancias, posesDeclaradas) {
   const posicoes = valor.map((item, indice) => {
     const caminho = `posicoes[${indice}]`;
     if (!objetoSimples(item)) falhar('posicao-invalida', caminho, 'precisa ser objeto simples.');
-    chavesExatas(item, ['id', 'instancia', 'porta', 'em', 'unidade', 'afastamento'], caminho);
+    chavesExatas(item, ['id', 'instancia', 'porta', 'em', 'unidade', 'afastamento', 'giro'], caminho);
     const id = texto(item.id, `${caminho}.id`);
     if (ids.has(id)) falhar('posicao-duplicada', `${caminho}.id`, `ID '${id}' duplicado.`);
     ids.add(id);
@@ -87,7 +90,12 @@ export function lerPosicoes(valor, instancias, posesDeclaradas) {
     }
     if (!Number.isFinite(item.afastamento)) falhar('posicao-invalida', `${caminho}.afastamento`, 'precisa ser número finito, mesmo que zero.');
     const afastamento = Object.is(item.afastamento, -0) ? 0 : item.afastamento;
-    return { id, instancia, porta, em: { instancia: emInstancia, porta: emPorta }, unidade: item.unidade, afastamento };
+    /* `giro` (graus, opcional, 0 se ausente): a peça gira em torno do eixo da porta vizinha depois do encaixe, sem sair do lugar; o campo só entra no resultado quando declarado, e a montagem sem ele é lida igual */
+    if (item.giro !== undefined && (!Number.isFinite(item.giro) || Math.abs(item.giro) > LIMITE_DO_GIRO)) {
+      falhar('posicao-invalida', `${caminho}.giro`, `precisa ser número finito de graus entre -${LIMITE_DO_GIRO} e ${LIMITE_DO_GIRO}.`);
+    }
+    const giro = Object.is(item.giro, -0) ? 0 : item.giro;
+    return { id, instancia, porta, em: { instancia: emInstancia, porta: emPorta }, unidade: item.unidade, afastamento, ...(giro !== undefined ? { giro } : {}) };
   });
   return posicoes.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 }
@@ -135,7 +143,7 @@ const projetarNoPlano = (v, k) => { const d = escalar(v, k); return [v[0] - d * 
    `propria` é a interface da porta na peça, em coordenada local;
    `vizinha` é a interface da porta vizinha JÁ no mundo;
    `afastamento` está em metro, ao longo do eixo da vizinha. */
-export function poseQueEncaixa(propria, vizinha, afastamento) {
+export function poseQueEncaixa(propria, vizinha, afastamento, giroEmGraus = 0) {
   if (propria.forma && vizinha.forma && propria.forma !== vizinha.forma) {
     falhar('portas-incompativeis', 'poseQueEncaixa', `não é possível encaixar porta '${propria.forma}' em porta '${vizinha.forma}'.`);
   }
@@ -174,6 +182,8 @@ export function poseQueEncaixa(propria, vizinha, afastamento) {
     rotacao = multiplicar(rotacaoEmTorno(eixoVizinho, angulo), rotacao);
     giroDefinido = true;
   }
+  /* o giro declarado na posição: em torno do eixo da vizinha, por cima do que o encaixe definiu, e o centro próprio fica no eixo; sem giro a conta é a de antes, bit a bit */
+  if (giroEmGraus) rotacao = multiplicar(rotacaoEmTorno(eixoVizinho, (giroEmGraus * Math.PI) / 180), rotacao);
   const centroVizinho = vizinha.centro ?? vizinha.ponto;
   const centroProprio = propria.centro ?? propria.ponto;
   const alvo = centroVizinho.map((c, i) => c + eixoVizinho[i] * afastamento);

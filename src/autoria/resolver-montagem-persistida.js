@@ -425,6 +425,7 @@ export async function resolverMontagemPersistida(dado, { carregarPeca, carregarM
             propria.interface,
             interfaceNoMundo(portaVizinha.interface, vizinha.poseMundo),
             afastamento,
+            posicao.giro ?? 0,
           );
           poseMundoCompleta = pose;
           poseLocalCompleta = localDaTransformacaoRigida(posePai, pose);

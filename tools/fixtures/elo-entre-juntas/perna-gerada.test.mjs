@@ -6,6 +6,8 @@ import { cpSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { criarRegistroDeFamilias } from '../../../procedural/familias/index.js';
+import { resolverMontagemDaFamilia } from '../../modelar/montagem-da-familia.mjs';
 import { conferirArticulacao } from '../../../src/autoria/conferir-articulacao.js';
 import { posarEsqueleto } from '../../../src/autoria/esqueleto-de-bolas.js';
 import { resolverPortasDeMontagem } from '../../../src/autoria/interfaces-montagem.js';
@@ -15,6 +17,7 @@ import { FOLGA_MINIMA, LARGURA_MAXIMA, resolverPernaEstreita } from './perna-est
 
 const BASE = 'procedural/pecas/esqueleto-humanoide/proporcoes.json';
 const LONGAS = 'procedural/pecas/esqueleto-humanoide/variantes/pernas-longas/proporcoes.json';
+const execucaoDoTeste = () => { const r = criarRegistroDeFamilias(); return { registroOperacoes: r.registroOperacoes, registroComposicoes: r.registroComposicoes }; };
 const real = gerarEsqueleto(BASE);
 const coxaLonga = () => gerarEsqueleto(copia((d) => { d.medidas.comprimentoDaCoxa = 450; }));
 const [direita, esquerda] = real.montagem.cadeias;
@@ -80,31 +83,30 @@ describe('o lado esquerdo sai do espelho do esqueleto', () => {
     recusa((d) => { d.esqueleto.encaixes.juntas['quadril-esquerdo'] = { familia: 'atuador-de-junta', parametros: { diametro: 100 } }; }, /encaixes\.juntas\.quadril-esquerdo, uma junta espelhada de 'quadril-direito'/);
   });
 
-  it('sai só com rotação própria, sem instância espelhada: toda pose tem determinante +1, e a rotação da esquerda é a da direita girada meia volta em torno de y', () => {
+  it('sai só com rotação própria, sem instância espelhada: toda pose tem determinante +1, e o elo da esquerda é o da direita girado meia volta em torno de y', () => {
     const det = (m) => m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0]) + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]);
     for (const i of [...direita.instancias, ...esquerda.instancias]) expect(det(i.poseMundo.rotacao), i.id).toBeCloseTo(1, 9);
     const meiaVoltaEmY = [[-1, 0, 0], [0, 1, 0], [0, 0, -1]];
     const produto = (a, b) => a.map((l) => [0, 1, 2].map((j) => l[0] * b[0][j] + l[1] * b[1][j] + l[2] * b[2][j]));
-    produto(meiaVoltaEmY, direita.pose.rotacao).forEach((linha, i) => linha.forEach((v, j) => expect(v).toBeCloseTo(esquerda.pose.rotacao[i][j], 9)));
+    const elo = (c) => c.instancias.find((i) => i.id.startsWith('elo-joelho')).poseMundo.rotacao;
+    produto(meiaVoltaEmY, elo(direita)).forEach((linha, i) => linha.forEach((v, j) => expect(v).toBeCloseTo(elo(esquerda)[i][j], 9)));
     expect(conferencia[1].espelho).toMatchObject({ de: 'cadeia-quadril-direito', plano: 'x' });
   });
 
   const mundo = (i) => [...i.definicao.neutro.V.values()].map((p) => i.poseMundo.rotacao.map((l) => (l[0] * p[0] + l[1] * p[1] + l[2] * p[2] + i.poseMundo.deslocamento[i.poseMundo.rotacao.indexOf(l)]) * 1000));
 
-  it('a perna esquerda é o reflexo exato da direita pelo plano x = 0: os centros dos eixos e as folgas, e os vértices de cinco das oito peças (as três carcaças só diferem na saída do cabo)', () => {
+  it('a perna esquerda é o reflexo exato da direita pelo plano x = 0: os vértices no mundo das oito peças coincidem com os da direita refletidos, a menos de 0,01 mm, e as folgas são iguais', () => {
     const e = conferencia[1].espelho;
     expect(conferencia[1].folgaDaLinhaDoMeioMm).toBe(conferencia[0].folgaDaLinhaDoMeioMm);
     expect(conferencia[1].larguraEmXMm).toBe(conferencia[0].larguraEmXMm);
-    expect(e.pecasForaDoReflexoComDeslize).toEqual(['carcaca-quadril-esquerdo', 'carcaca-joelho-esquerdo', 'carcaca-tornozelo-esquerdo']);
-    expect(e.pecasForaDoReflexo.map((p) => p.id)).toEqual(e.pecasForaDoReflexoComDeslize);
-    /* as peças fora do reflexo têm o mesmo número de vértices sem par, e todos eles ficam do lado do cabo (|z| acima de 45 mm), que o giro em torno de y não leva ao lado espelhado */
-    const refletidos = (id) => mundo(direita.instancias.find((i) => i.id === id.replace('esquerdo', 'direito'))).map(([x, y, z]) => [-x, y, z]);
-    const proprios = (id) => mundo(esquerda.instancias.find((i) => i.id === id));
-    for (const id of e.pecasForaDoReflexoComDeslize) {
-      const alvo = proprios(id);
-      const sem = refletidos(id).filter((p) => !alvo.some((q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) < 0.01));
-      expect(sem.length, id).toBeGreaterThan(0);
-      expect(sem.every((p) => Math.abs(p[2]) > 45), id).toBe(true);
+    expect(e.reflexoExato).toBe(true);
+    expect(e.pecasForaDoReflexo).toEqual([]);
+    expect(esquerda.instancias).toHaveLength(8);
+    const near = (p, L) => L.some((q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) < 0.01);
+    for (const [k, inst] of esquerda.instancias.entries()) {
+      const alvo = mundo(inst); const refletidos = mundo(direita.instancias[k]).map(([x, y, z]) => [-x, y, z]);
+      expect(refletidos.length, inst.id).toBe(alvo.length);
+      expect(refletidos.filter((p) => !near(p, alvo)).length, inst.id).toBe(0);
     }
     const centrosEsq = centros(real.montagem.resolvida, 'esquerdo'); const centrosDir = centros(real.montagem.resolvida, 'direito');
     for (const n of ['quadril', 'joelho', 'tornozelo']) {
@@ -113,6 +115,36 @@ describe('o lado esquerdo sai do espelho do esqueleto', () => {
       expect(centrosEsq[n][2], n).toBeCloseTo(centrosDir[n][2], 3);
     }
     expect(JSON.stringify(real.montagem.arquivo)).not.toMatch(/quira|pedem? reflex|pediriam/);
+  });
+
+  it('sem o giro das carcaças o reflexo não fecha: o defeito plantado que a medida acusa (as carcaças da esquerda, na saída do cabo)', () => {
+    const { montagem, receitas, articulacoes } = JSON.parse(JSON.stringify(real.montagem.arquivo));
+    for (const p of montagem.posicoes) delete p.giro;
+    /* a pose da primeira carcaça da esquerda também perde o giro: refaz a partir da direita girada meia volta em y, como era antes */
+    const semGiro = resolverMontagemDaFamilia({ montar: () => ({ montagem, receitas, articulacoes }) }, {}, execucaoDoTeste());
+    expect(semGiro.problemas).toEqual([]);
+    const carcacas = ['carcaca-joelho-esquerdo', 'carcaca-tornozelo-esquerdo'];
+    const [d, e] = [semGiro.resolvida.instancias, real.montagem.resolvida.instancias];
+    for (const id of carcacas) {
+      const a = d.find((i) => i.id === id); const b = e.find((i) => i.id === id);
+      const diferenca = Math.max(...a.poseMundo.rotacao.flat().map((v, k) => Math.abs(v - b.poseMundo.rotacao.flat()[k])));
+      expect(diferenca, id).toBeGreaterThan(0.5);
+    }
+  });
+
+  it('a montagem gravada, resolvida do zero pela posição por porta com o giro, dá as poses que a geração calculou (a prova independente do giro)', () => {
+    const { montagem, receitas, articulacoes } = real.montagem.arquivo;
+    /* as carcaças da esquerda levam a meia volta (a primeira, no pose), as da direita nenhuma, e as saídas o giro que fixa o que a porta cilíndrica deixa livre */
+    expect(montagem.posicoes.filter((p) => p.instancia.startsWith('carcaca-')).map((p) => [p.instancia, p.giro ?? 0])).toEqual([['carcaca-joelho-direito', 0], ['carcaca-tornozelo-direito', 0], ['carcaca-joelho-esquerdo', 180], ['carcaca-tornozelo-esquerdo', 180]]);
+    expect(montagem.posicoes.filter((p) => p.instancia.startsWith('saida-')).every((p) => Math.abs(p.giro) === 90)).toBe(true);
+    const r = resolverMontagemDaFamilia({ montar: () => ({ montagem, receitas, articulacoes }) }, {}, execucaoDoTeste());
+    expect(r.problemas).toEqual([]);
+    for (const [k, i] of r.resolvida.instancias.entries()) {
+      const esperado = real.montagem.resolvida.instancias[k];
+      expect(i.id).toBe(esperado.id);
+      i.poseMundo.rotacao.flat().forEach((v, m) => expect(Math.abs(v - esperado.poseMundo.rotacao.flat()[m]), i.id).toBeLessThan(1e-8));
+      i.poseMundo.deslocamento.forEach((v, m) => expect(Math.abs(v - esperado.poseMundo.deslocamento[m]), i.id).toBeLessThan(1e-8));
+    }
   });
 
   it('o joelho desliza 57 mm para fora nas duas pernas, e o comando diz o sentido', () => {

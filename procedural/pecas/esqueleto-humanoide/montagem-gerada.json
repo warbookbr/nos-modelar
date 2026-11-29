@@ -102,10 +102,10 @@
             [
               0,
               0,
-              -1
+              1
             ],
             [
-              -1,
+              1,
               0,
               0
             ]
@@ -197,7 +197,8 @@
           "porta": "eixo"
         },
         "unidade": "mm",
-        "afastamento": 0
+        "afastamento": 0,
+        "giro": -90
       },
       {
         "id": "elo-joelho-direito-na-saida",
@@ -230,7 +231,8 @@
           "porta": "eixo"
         },
         "unidade": "mm",
-        "afastamento": 0
+        "afastamento": 0,
+        "giro": 90
       },
       {
         "id": "elo-tornozelo-direito-na-saida",
@@ -263,7 +265,8 @@
           "porta": "eixo"
         },
         "unidade": "mm",
-        "afastamento": 0
+        "afastamento": 0,
+        "giro": -90
       },
       {
         "id": "saida-quadril-esquerdo-no-eixo",
@@ -274,7 +277,8 @@
           "porta": "eixo"
         },
         "unidade": "mm",
-        "afastamento": 0
+        "afastamento": 0,
+        "giro": 90
       },
       {
         "id": "elo-joelho-esquerdo-na-saida",
@@ -296,7 +300,8 @@
           "porta": "boca-b"
         },
         "unidade": "mm",
-        "afastamento": 0
+        "afastamento": 0,
+        "giro": 180
       },
       {
         "id": "saida-joelho-esquerdo-no-eixo",
@@ -307,7 +312,8 @@
           "porta": "eixo"
         },
         "unidade": "mm",
-        "afastamento": 0
+        "afastamento": 0,
+        "giro": -90
       },
       {
         "id": "elo-tornozelo-esquerdo-na-saida",
@@ -329,7 +335,8 @@
           "porta": "boca-b"
         },
         "unidade": "mm",
-        "afastamento": 0
+        "afastamento": 0,
+        "giro": 180
       },
       {
         "id": "saida-tornozelo-esquerdo-no-eixo",
@@ -340,7 +347,8 @@
           "porta": "eixo"
         },
         "unidade": "mm",
-        "afastamento": 0
+        "afastamento": 0,
+        "giro": 90
       }
     ]
   },
@@ -1544,26 +1552,9 @@
         "espelho": {
           "de": "cadeia-quadril-direito",
           "plano": "x",
-          "reflexoExato": false,
-          "pecasForaDoReflexoComDeslize": [
-            "carcaca-quadril-esquerdo",
-            "carcaca-joelho-esquerdo",
-            "carcaca-tornozelo-esquerdo"
-          ],
-          "pecasForaDoReflexo": [
-            {
-              "id": "carcaca-quadril-esquerdo",
-              "deslizeMm": 0
-            },
-            {
-              "id": "carcaca-joelho-esquerdo",
-              "deslizeMm": 0
-            },
-            {
-              "id": "carcaca-tornozelo-esquerdo",
-              "deslizeMm": 0
-            }
-          ]
+          "reflexoExato": true,
+          "pecasForaDoReflexoComDeslize": [],
+          "pecasForaDoReflexo": []
         }
       }
     ]
