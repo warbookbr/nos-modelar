@@ -32,6 +32,23 @@ vista (na `direita`, +z fica à esquerda); quando a foto mostra a frente do outr
 inversão que a sessão da bicicleta cometeu à mão no contorno do selim. Com mais de uma vista, foto, régua e região levam um valor
 por vista separado por `;`.
 
+## A referência em cima e o modelo embaixo, pela régua de dois pontos
+
+```bash
+node tools/modelar/comparar-lado.mjs <peça> --config=procedural/pecas/<objeto>/referencias/comparar-lado.json \
+  --foto=<imagem fora do repositório> --saida=<png fora do repositório> [--sobreposto=<png>]
+```
+
+Serve quando a referência não tem medida em mm e o que se quer ver é onde a linha do modelo cai em relação à da imagem. A configuração
+(`npm run comparar:lado -- --ajuda` mostra o formato) guarda a vista ortográfica, o espelho, a janela da imagem, a régua e os pontos, e
+nunca a imagem. A régua são dois pontos na imagem, em px, e os mesmos dois no modelo, em mm do referencial da peça (por exemplo os
+centros das duas rodas); o modelo é capturado enquadrado, espelhado se pedido, escalado até a mesma distância entre os dois pontos e
+deslocado para que o primeiro caia sobre o primeiro da imagem. Cada par de `pontos` ganha o mesmo número nas duas metades, e um ponto
+pode ter só um lado. A rotação não se corrige: a diferença de ângulo entre as réguas sai no relato. A saída leva pixels da imagem, e
+por isso o comando recusa gravá-la dentro do repositório, salvo em caminho que o git ignora; a imagem só é lida, nunca copiada. Escolha
+os pontos da régua longe um do outro e sobre feições que a referência mostra com nitidez, porque o erro de um pixel nela vira erro
+proporcional em toda a comparação.
+
 ## A cópia de uma parte repetida
 
 A parte que tem várias cópias (os dois pedais) isola-se inteira. `--copia=<eixo><+|->`, com `--selecionadas` na bancada ou com

@@ -1,0 +1,15 @@
+{
+  "versao": 1,
+  "vista": "esquerda",
+  "espelhar": "modelo",
+  "regiao": [0, 0, 1840, 520],
+  "resolucao": 2400,
+  "regua": {
+    "referencia": [[237, 395], [970, 395]],
+    "modelo": [[0, 290, 1235], [0, 290, -1125]]
+  },
+  "pontos": [
+    { "nome": "centro da roda da frente", "referencia": [237, 395], "modelo": [0, 290, 1235] },
+    { "nome": "centro da roda de trás", "referencia": [970, 395], "modelo": [0, 290, -1125] }
+  ]
+}

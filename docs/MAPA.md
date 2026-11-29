@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2170 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2173 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -3510,6 +3510,8 @@
 - `comecar.mjs` — comecar.mjs — a entrada por intenção: `npm run comecar -- [roteiro]`.
 - `comecar.test.mjs` — comecar.test.mjs — a entrada por intenção: a pergunta inicial com o estado, a pergunta de cada grupo da árvore, cada folha com a sua leitura, as seções entre…
 - `comparar-contornos.mjs` — comparar-contornos.mjs — o comparador de contornos: a silhueta e cada parte da peça contra o contorno de uma imagem de referência.
+- `comparar-lado.mjs` — comparar-lado.mjs — a imagem de referência em cima e a vista do modelo embaixo, na mesma escala e alinhadas por uma régua de dois pontos, com pontos numerado…
+- `comparar-lado.test.mjs` — Testes de comparar-lado: escala, espelho, alinhamento e posição dos pontos, conferidos em pixel com imagens sintéticas.
 - `comparar-silhueta.mjs` — comparar-silhueta.mjs — compara a silhueta de uma receita do acervo com a de um modelo de referência medido por `modelo-de-referencia.mjs`.
 - `comparar-silhueta.test.mjs` — Cabine mais estreita que a da fonte (600 contra 900 de meia largura): o perfil lateral e a planta do corpo não mudam, só a seção da estufa.
 - `composicao-na-varredura.test.mjs` — A varredura de parâmetros e o `descrever` enxergam o registro de composições. (O Envelope do Condutor do esboço antigo também o recebia, e o teste dele saiu …
@@ -3539,6 +3541,7 @@
 - `derivar-catalogo-montagens.test.ts` — Prova catálogo global confinado às raízes explicitamente resolvidas.
 - `derivar-impacto-montagem.test.ts` — Prova mapa de impacto local, direto, indireto e determinístico.
 - `derivar-roteiro-revalidacao.test.ts` — Prova roteiro de revalidação assistida, sem correção ou veredito global.
+- `descrever-chapa-inteira-cache.test.mjs` — descrever-chapa-inteira-cache.test.mjs — a abertura que cai na booleana da chapa inteira, num passo restaurado do cache por prefixo, segue avisada (stdout e …
 - `descrever-composicoes.test.mjs` — descrever-composicoes.test.mjs — a porta de avisos das operações de composição no `descrever`: o que o resultado da operação traz e o que a conferência dela …
 - `descrever-gesto.mjs` — descrever-gesto.mjs — ler a edição da bancada em palavras, antes de reescrever.
 - `descrever-montagem-persistida.mjs` — descrever-montagem-persistida.mjs — CLI confinada do contexto JSON para IA.
