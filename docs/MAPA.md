@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2559 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2562 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -2432,6 +2432,7 @@
 
 ## procedural/pecas/esqueleto-humanoide/
 
+- `DOSSIE.md` — Dossiê: esqueleto-humanoide
 - `receita.js` — receita.js — a peça de bolas e bastões do esqueleto humanoide, na pose zero. Lê o esqueleto resolvido que `npm run esqueleto -- --proporcoes=procedural/pecas…
 
 ## procedural/pecas/esqueleto-humanoide/referencias/
@@ -3768,6 +3769,8 @@
 - `perna-estreita-vistas.mjs` — perna-estreita-vistas.mjs — as vistas da perna estreita (a de `perna-estreita.mjs`) no referencial do esqueleto (y para cima, o membro em −y, o corpo para −x…
 - `perna-estreita.mjs` — perna-estreita.mjs — a perna estreita do plano perna estreita: a mesma perna de `perna-de-prova.mjs` (o quadril, o joelho e o tornozelo, três atuadores de ju…
 - `perna-estreita.test.mjs` — perna-estreita.test.mjs — o gate de saída 1 e 2 do plano perna estreita: a perna com a coxa e a canela em chapa (431 mm cada, do esqueleto humanoide aprovado…
+- `perna-gerada.test.mjs` — perna-gerada.test.mjs — a fatia 2 do método dos encaixes: as duas pernas do esqueleto humanoide saem da seção `esqueleto.encaixes` de proporcoes.json, e a pe…
+- `pernas-geradas-vistas.mjs` — pernas-geradas-vistas.mjs — a bacia e as duas pernas geradas dos encaixes do esqueleto (`montagem-gerada.json`), com o resto do esqueleto de bolas e bastões …
 
 ## tools/fixtures/esqueleto/
 
