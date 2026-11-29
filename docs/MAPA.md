@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2544 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2550 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -629,6 +629,10 @@
 - `pergunta-5-tempo-por-operacao.md` — Pergunta 5: tempo por operação nas peças mais pesadas
 - `pergunta-7-para-quem-o-projeto-serve.md` — Pergunta 7: para quem o projeto serve (primeiro levantamento)
 - `proposta-de-organizacao-dos-documentos.md` — Proposta de organização dos documentos, para a decisão da pessoa
+
+## docs/modelar/banco-de-provas/robo-humanoide-2026-11-14/
+
+- `README.md` — Robô humanoide: as provas
 
 ## docs/modelar/banco-de-provas/saida-de-manual-2026-11-13/
 
@@ -2713,6 +2717,7 @@
 ## procedural/pecas/robo-humanoide/
 
 - `ALINHAMENTO.md` — Robô humanoide, braço direito: rodada de alinhamento
+- `DOSSIE.md` — Dossiê: robo-humanoide
 
 ## procedural/pecas/robo-humanoide/partes/antebraco/
 
@@ -3036,6 +3041,8 @@
 - `porta-confere-forma.test.js` — porta-confere-forma.test.js — a porta no lugar passa, a porta deslocada do plano e a de raio errado reprovam, e as portas das partes fixas do braço passam.
 - `porta-na-chapa-dobrada.test.js` — porta-na-chapa-dobrada.test.js — a porta de uma peça de chapa dobrada sai da origem da chapa: o plano sobre uma aba e o anel e o cilindro sobre um rolo de 27…
 - `portas-estendidas.test.js` — portas-estendidas.test.js — suíte de testes completa para portas estendidas do núcleo: plano de apoio, padrão de furos, trilho e classes de ajuste.
+- `pose-de-montagem.js` — pose-de-montagem.js — a conta de pose única: a montagem resolvida levada a uma pose, juntas em cadeia incluídas.
+- `pose-de-montagem.test.js` — pose-de-montagem.test.js — a conta de pose única: a rotação de Rodrigues, a junta de revolução e a prismática, as juntas em cadeia e as de centro coincidente…
 - `posicao-por-porta.js` — posicao-por-porta.js — a pose de uma instância derivada do encaixe de uma porta dela numa porta de outra instância já construída.
 - `primitivas-forma-global.js` — Primitivas do nível zero na forma global N2: cone (com tronco), esfera, anel, revolução de perfil, extrusão de perfil côncavo e tubo por pontos com raio de c…
 - `protocolo-revalidacao.js` — protocolo-revalidacao.js — contrato puro da R00, sem persistência ou efeitos.
@@ -3745,7 +3752,9 @@
 - `perna-de-prova-exportacao.test.mjs` — perna-de-prova-exportacao.test.mjs — o gate 4 do plano elo entre juntas: a perna de prova, no referencial do esqueleto, exportada em STEP e em OBJ com as oit…
 - `perna-de-prova.mjs` — perna-de-prova.mjs — a perna de prova do plano elo entre juntas: o quadril, o joelho e o tornozelo (três atuadores de junta de 100 mm) e os dois elos em U, a…
 - `perna-de-prova.test.mjs` — perna-de-prova.test.mjs — o gate 3 e a montagem do gate 4 do plano elo entre juntas: a perna de prova (quadril, joelho, tornozelo, a coxa e a canela em U, de…
+- `perna-estreita-contra-esqueleto-vistas.mjs` — perna-estreita-contra-esqueleto-vistas.mjs — a perna estreita e as bolas e bastões do esqueleto humanoide, na pose zero e na pose "sentado", lado a lado, vis…
 - `perna-estreita-exportacao.test.mjs` — perna-estreita-exportacao.test.mjs — o gate de saída 2 do plano perna estreita: a perna estreita, no referencial do esqueleto, exportada em STEP e em OBJ com…
+- `perna-estreita-pose.test.mjs` — perna-estreita-pose.test.mjs — a conta de pose única (src/autoria/pose-de-montagem.js) contra a do esqueleto de bolas: a posição do eixo de cada junta da per…
 - `perna-estreita-vistas.mjs` — perna-estreita-vistas.mjs — as vistas da perna estreita (a de `perna-estreita.mjs`) no referencial do esqueleto (y para cima, o membro em −y, o corpo para −x…
 - `perna-estreita.mjs` — perna-estreita.mjs — a perna estreita do plano perna estreita: a mesma perna de `perna-de-prova.mjs` (o quadril, o joelho e o tornozelo, três atuadores de ju…
 - `perna-estreita.test.mjs` — perna-estreita.test.mjs — o gate de saída 1 e 2 do plano perna estreita: a perna com a coxa e a canela em chapa (431 mm cada, do esqueleto humanoide aprovado…

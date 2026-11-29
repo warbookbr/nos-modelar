@@ -10,7 +10,11 @@ Gerado por `npm run dossie -- robo-humanoide` do que já está gravado; não edi
 ## Planos que cobrem a pasta
 
 - [Modelagem de robô humanoide: o que já serve, o que falta na montagem e por onde começar](../../../docs/modelar/planos/2026-11-14-modelagem-de-robo.md) (ativo)
-  - banco de provas: [robo-humanoide-2026-11-14](../../../docs/modelar/banco-de-provas/robo-humanoide-2026-11-14); sem tabela de tentativas; sem ATRITOS.md
+  - banco de provas: [robo-humanoide-2026-11-14](../../../docs/modelar/banco-de-provas/robo-humanoide-2026-11-14); tabela de tentativas: [README.md](../../../docs/modelar/banco-de-provas/robo-humanoide-2026-11-14/README.md); sem ATRITOS.md
+    - as quatro contas de pose dão a mesma pose | ensaio: os testes que já existiam da perna de prova, da perna estreita, do cabo e da articulação, rodados sobre o módulo novo:… | resultado: 212 testes passam sem mudar o esperado, e `npm run familias:check` confere os hashes aprovados de atuador-de-junta, elo-entre-juntas e cabo… | destino: ficou
+    - a perna na pose sentado bate com as bolas do esqueleto | ensaio: `npx vitest run tools/fixtures/elo-entre-juntas/perna-estreita-pose.test.mjs` | resultado: seis testes passam; diferença menor que 0,0001 mm em y e z nas quatro poses; joelho a 80° passa de 10 vezes a tolerância | destino: ficou
+    - a composição não supõe um eixo por ponto | ensaio: `npx vitest run src/autoria/pose-de-montagem.test.js`, com duas juntas de centro coincidente (eixos x e z) | resultado: a ordem declarada decide o resultado e as duas ordens diferem em mais de 0,3 m no ponto medido | destino: ficou
+    - o esqueleto aceita junta de comprimento zero | ensaio: leitura de `tools/modelar/esqueleto.mjs` (`numeroDe(..., { positivo: true })` no comprimento da junta) | resultado: recusa: o comprimento tem de ser maior que zero, então um ombro de dois eixos no mesmo ponto não se declara hoje como duas juntas | destino: ficou (relatado, o esqueleto não foi mudado)
 
 ## Parte `antebraco`
 
