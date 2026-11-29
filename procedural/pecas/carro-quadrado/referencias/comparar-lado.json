@@ -673,6 +673,147 @@
         ]
       ],
       "nota": "a linha do vinco, a olho na foto (o realce claro), a 1 px de erro (3,2 mm)"
+    },
+    {
+      "item": 3,
+      "nome": "altura do topo da lanterna de trás, em relação ao centro da roda de trás",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          972,
+          414.5
+        ],
+        [
+          1226,
+          225
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          290,
+          -1125
+        ],
+        [
+          775,
+          842,
+          -1902
+        ]
+      ],
+      "nota": "a olho na foto, a 1 px de erro (3,2 mm); canto de trás da lanterna visto de lado"
+    },
+    {
+      "item": 3,
+      "nome": "altura da base da lanterna de trás, em relação ao centro da roda de trás",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          972,
+          414.5
+        ],
+        [
+          1218,
+          317
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          290,
+          -1125
+        ],
+        [
+          793,
+          530,
+          -1909
+        ]
+      ],
+      "nota": "a olho na foto, a 1 px de erro (3,2 mm); canto de trás da lanterna visto de lado"
+    },
+    {
+      "item": 3,
+      "nome": "altura do topo do para-choque de trás na ponta, em relação ao centro da roda de trás",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          972,
+          414.5
+        ],
+        [
+          1239,
+          321
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          290,
+          -1125
+        ],
+        [
+          800,
+          541,
+          -1970
+        ]
+      ],
+      "nota": "a ponta de trás do topo do para-choque, vista de lado"
+    },
+    {
+      "item": 3,
+      "nome": "inclinação da borda de trás da lanterna, do topo à base",
+      "tipo": "angulo",
+      "desde": "vertical",
+      "referencia": [
+        [
+          1226,
+          225
+        ],
+        [
+          1218,
+          317
+        ]
+      ],
+      "modelo": [
+        [
+          775,
+          842,
+          -1902
+        ],
+        [
+          793,
+          530,
+          -1909
+        ]
+      ],
+      "nota": "a borda de trás da lanterna, que na foto segue a da lateral até o para-choque"
+    },
+    {
+      "item": 3,
+      "nome": "recuo da base da lanterna em relação ao topo, na horizontal",
+      "tipo": "distancia",
+      "referencia": [
+        [
+          1226,
+          317
+        ],
+        [
+          1218,
+          317
+        ]
+      ],
+      "modelo": [
+        [
+          775,
+          530,
+          -1902
+        ],
+        [
+          793,
+          530,
+          -1909
+        ]
+      ],
+      "nota": "quanto a base da lanterna fica mais à frente que o topo dela"
     }
   ]
 }
