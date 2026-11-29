@@ -13,17 +13,57 @@ function caixa(op, id, x0, x1, y0, y1, z0, z1, chanfro) {
   return [op, args];
 }
 
-export const ID_FECHADURA = 900;
+/* prisma de contorno arredondado: o contorno (x, y em mm, anti-horário visto de +z, em estrela em torno de `centro`) extrudado de z1 (dentro) a z0 (fora, z0 < z1),
+   com um bisel de `bisel` mm na borda de fora; faces só de quatro ou três lados, fechado e orientado para fora */
+function prismaDeContorno(id, pts, centro, z0, z1, bisel) {
+  const n = pts.length;
+  const area = pts.reduce((a, p, i) => { const q = pts[(i + 1) % n]; return a + (p[0] * q[1] - q[0] * p[1]); }, 0);
+  const lado = area > 0 ? 1 : -1;
+  const dentro = pts.map((p, i) => {
+    const a = pts[(i + n - 1) % n];
+    const b = pts[(i + 1) % n];
+    const n1 = [(p[1] - a[1]), -(p[0] - a[0])];
+    const n2 = [(b[1] - p[1]), -(b[0] - p[0])];
+    const l1 = Math.hypot(...n1) || 1;
+    const l2 = Math.hypot(...n2) || 1;
+    const nx = n1[0] / l1 + n2[0] / l2;
+    const ny = n1[1] / l1 + n2[1] / l2;
+    const ln = Math.hypot(nx, ny) || 1;
+    const k = bisel / Math.max(0.2, (nx * n1[0] / l1 + ny * n1[1] / l1) / ln);
+    return [p[0] - lado * (nx / ln) * k, p[1] - lado * (ny / ln) * k];
+  });
+  const anel = (ps, z) => ps.map((p) => [m(p[0]), m(p[1]), m(z)]);
+  const verts = [...anel(pts, z1), ...anel(pts, z0 + bisel), ...anel(dentro, z0), [m(centro[0]), m(centro[1]), m(z1)], [m(centro[0]), m(centro[1]), m(z0)]];
+  const cT = 3 * n;
+  const cF = 3 * n + 1;
+  const faces = [];
+  for (let i = 0; i < n; i += 1) {
+    const j = (i + 1) % n;
+    faces.push([i, n + i, n + j, j]);
+    faces.push([n + i, 2 * n + i, 2 * n + j, n + j]);
+    faces.push([i, j, cT]);
+    faces.push([2 * n + j, 2 * n + i, cF]);
+  }
+  return ['subdivisao', { origemId: id, niveis: 0, vertices: verts, faces }];
+}
+
+/* contorno da faixa e do puxador, anti-horário visto de +z: o puxador de pontas redondas (raio `raioPonta` nos cantos de baixo) pendurado na faixa fina de lanterna a lanterna (pontas de meia altura) */
+function contornoFaixaEPuxador(p) {
+  const arco = (cx, cy, a0, a1, r, k) => Array.from({ length: k + 1 }, (_, i) => { const a = ((a0 + (a1 - a0) * i / k) * Math.PI) / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; });
+  const rf = (p.y1 - p.faixaY0) / 2;
+  const yf = p.faixaY0 + rf;
+  const direita = [
+    ...arco(p.meiaLarg - p.raioPonta, p.y0 + p.raioPonta, -90, 0, p.raioPonta, 6),
+    [p.meiaLarg, p.faixaY0],
+    ...arco(p.faixaMeiaLarg - rf, yf, -90, 90, rf, 8),
+  ];
+  const esquerda = direita.map(([x, y]) => [-x, y]).reverse();
+  return [...direita, ...esquerda];
+}
+
 export const ID_ESCAPAMENTO = 901;
 
 export const ALIASES_FRENTE_TRASEIRA = [
-  ['fechaduraTampaInteiro', {
-    unir: [
-      { origem: { op: 'cilindro', id: ID_FECHADURA } },
-      { origem: { op: 'cilindro', id: ID_FECHADURA, tampa: 'fundo' } },
-      { origem: { op: 'cilindro', id: ID_FECHADURA, tampa: 'topo' } },
-    ],
-  }],
   ['escapamentoInteiro', {
     unir: [
       { origem: { op: 'cilindro', id: ID_ESCAPAMENTO } },
@@ -706,16 +746,14 @@ export function passosFrenteTraseira(T, proxId) {
   // --- PUXADOR DA TAMPA ---
   const idPux = proxId();
   const pux = t.puxador;
-  passos.push(caixa('chamferBox', idPux, -pux.larg / 2, pux.larg / 2, pux.yCentro - pux.alt / 2, pux.yCentro + pux.alt / 2, pux.z0, pux.z1, 4));
-  marcar('puxadorTampa', 'plasticoPreto', { origem: { op: 'chamferBox', id: idPux } });
+  passos.push(prismaDeContorno(idPux, contornoFaixaEPuxador(pux), [0, pux.faixaY0 + (pux.y1 - pux.faixaY0) / 2], pux.z0, pux.z1, pux.bisel));
+  marcar('puxadorTampa', 'plasticoPreto', { origem: { op: 'subdivisao', id: idPux } });
 
-  // --- FECHADURA DA TAMPA (aro preto fosco + miolo metálico prateado) ---
+  // --- FECHADURA DA TAMPA (caixa preta fosca retangular + miolo metálico prateado) ---
   const fech = t.fechadura;
-  passos.push(['cilindro', {
-    origemId: ID_FECHADURA, raio: m(fech.raio), altura: m(fech.z1 - fech.z0), lados: 20, eixo: 'z',
-    em: [0, m(fech.yCentro), m(fech.z0)],
-  }]);
-  marcar('fechaduraTampa', 'plasticoFosco', { alias: 'fechaduraTampaInteiro' });
+  const idFech = proxId();
+  passos.push(caixa('chamferBox', idFech, -fech.larg / 2, fech.larg / 2, fech.yCentro - fech.alt / 2, fech.yCentro + fech.alt / 2, fech.z0, fech.z1, fech.chanfro));
+  marcar('fechaduraTampa', 'plasticoFosco', { origem: { op: 'chamferBox', id: idFech } });
   const idMiolo = proxId();
   const N_M = 12;
   const rM = 9.5;

@@ -123,11 +123,15 @@ export const TABELA = {
   },
   traseiraPecas: {
     lanterna: { x0: 655, x1: 776, yRe: [540, 610], yFreio: [610, 735], ySeta: [735, 810], zCarc0: -2008, zCarc1: -1918, zFrente: -2020, zTras: -1924 },
-    placa: { larg: 340, alt: 135, yCentro: 695, z0: -1998, z1: -1980 },
+    /* a região da placa, de cima para baixo: a faixa preta de lanterna a lanterna (y 830 a 846, o topo das lanternas), o puxador largo de pontas redondas pendurado nela
+       (y 808 a 846), que é a borda de cima do rebaixo; o rebaixo em trapézio mais estreito embaixo (y 650 a 812), com a placa na metade de cima das lanternas (y 675 a 795),
+       e a fechadura retangular logo abaixo do rebaixo (y 601 a 635) */
+    placa: { larg: 420, alt: 120, yCentro: 735, z0: -1998, z1: -1980 },
+    rebaixo: { y0: 650, y1: 812, meiaLarg0: 300, meiaLarg1: 350, raio: 14 },
     /* tira atrás da fenda de 4 mm (chapa até y 524, tampa a partir de y 528): cobre a fenda em x ±631 (de 8 mm abaixo da borda da chapa a 10 mm acima da tampa) e entra 1 mm na parede da chapa; fecha a vista pela fenda até 31 graus de cima */
     vedacaoTampa: { meiaLarg: 629, y0: 500.2, y1: 510, z0: -1974, z1: -1920 },
-    puxador: { larg: 460, alt: 30, yCentro: 795, z0: -1993, z1: -1961 },
-    fechadura: { yCentro: 580, raio: 18, z0: -2002, z1: -1976 },
+    puxador: { meiaLarg: 372, y0: 808, y1: 846, raioPonta: 16, faixaMeiaLarg: 652, faixaY0: 830, z0: -1989, z1: -1961, bisel: 2 },
+    fechadura: { larg: 74, alt: 34, yCentro: 618, z0: -1996, z1: -1976, chanfro: 4 },
     /* o tubo nasce dentro do para-choque (z1, o pivô) e sai por baixo dele, 14 graus para baixo, até z -2085 */
     escapamento: { x: 540, y: 300, raio: 26, z0: -2090, z1: -1940, graus: 14 },
   },
@@ -204,7 +208,7 @@ export function gerarPassos(T) {
   const vaoCapo = passoVaoCapoNaChapa(proxId, { op: 'aberturaPorContorno', id: 15 });
   const selFinal = { origem: vaoCapo.origem };
 
-  const plT = T.traseiraPecas.placa;
+  const rb = T.traseiraPecas.rebaixo;
   const rebaixoPlaca = rebaixoPorContorno({
     corpo: { origem: { op: 'aberturaPorContorno', id: 14 } },
     vista: 'z',
@@ -213,10 +217,10 @@ export function gerarPassos(T) {
     centroDaVista: -1972,
     comprimento: 600,
     contorno: contornoComFilete([
-      [-232, plT.yCentro - plT.alt / 2 - 20, 14],
-      [232, plT.yCentro - plT.alt / 2 - 20, 14],
-      [252, plT.yCentro + plT.alt / 2 + 24, 14],
-      [-252, plT.yCentro + plT.alt / 2 + 24, 14],
+      [-rb.meiaLarg0, rb.y0, rb.raio],
+      [rb.meiaLarg0, rb.y0, rb.raio],
+      [rb.meiaLarg1, rb.y1, rb.raio],
+      [-rb.meiaLarg1, rb.y1, rb.raio],
     ]),
     ids: { copia: proxId(), prisma: proxId(), ferramenta: proxId(), subtrair: proxId() },
   });
@@ -318,8 +322,8 @@ export const CONTATOS = [
   { par: ['parachoqueTraseiro', 'lanternaTraseira'], motivo: 'o topo do para-choque, mais alto sob as lanternas, encosta na base delas e entra 15 mm na carcaça', penetracaoMaxima: 0.016 },
   { par: ['parachoqueTraseiro', 'escapamento'], motivo: 'o tubo do escapamento nasce dentro do para-choque e sai por baixo dele, inclinado para baixo', penetracaoMaxima: 0.05 },
   { par: ['tampaTraseira', 'placaTraseira'], motivo: 'placa traseira apoia no rebaixo da tampa traseira' },
-  { par: ['tampaTraseira', 'puxadorTampa'], motivo: 'puxador apoia na tampa traseira acima da placa' },
-  { par: ['tampaTraseira', 'fechaduraTampa'], motivo: 'fechadura embute na tampa traseira abaixo da placa' },
+  { par: ['tampaTraseira', 'puxadorTampa'], motivo: 'faixa e puxador apoiam na tampa traseira, o puxador na borda de cima do rebaixo da placa' },
+  { par: ['tampaTraseira', 'fechaduraTampa'], motivo: 'fechadura embute na tampa traseira abaixo do rebaixo da placa' },
 ];
 
 export const PONTOS = [
@@ -379,9 +383,9 @@ const receita = {
       { nome: 'placaDianteira', forma: 'Placa retangular clara com cantos arredondados apoiada no para-choque dianteiro', tecnica: 'Subdivisão com cantos arredondados e moldura preta fina' },
       { nome: 'farolNeblina', forma: 'Par de faróis de neblina trapezoidais com bacia refletora 3D e lente estriada', tecnica: 'Subdivisão trapezoidal espelhada em x' },
       { nome: 'lanternaTraseira', forma: 'Par de lanternas envolventes de faixas empilhadas nos cantos traseiros', tecnica: 'Subdivisão curva envolvente 3D com lentes prismáticas translúcidas' },
-      { nome: 'placaTraseira', forma: 'Placa retangular clara de 340 por 135 mm na tampa traseira', tecnica: 'chamferBox centrada em y 695' },
-      { nome: 'puxadorTampa', forma: 'Barra preta horizontal acima da placa traseira em y 795', tecnica: 'chamferBox centrada acima da placa' },
-      { nome: 'fechaduraTampa', forma: 'Cilindro pequeno preto abaixo da placa traseira em y 580', tecnica: 'Cilindro em z com tampas' },
+      { nome: 'placaTraseira', forma: 'Placa retangular clara de 420 por 120 mm no rebaixo da tampa traseira, na altura da metade de cima das lanternas', tecnica: 'chamferBox centrada em y 735' },
+      { nome: 'puxadorTampa', forma: 'Faixa preta de lanterna a lanterna no topo das lanternas, com o puxador largo de pontas redondas pendurado nela, borda de cima do rebaixo da placa', tecnica: 'prisma de contorno arredondado com bisel, em subdivisao' },
+      { nome: 'fechaduraTampa', forma: 'Peça preta retangular com o miolo da chave, logo abaixo do rebaixo da placa', tecnica: 'chamferBox com miolo de 12 lados' },
       { nome: 'escapamento', forma: 'Tubo metálico que sai por baixo do para-choque traseiro, inclinado 14 graus para baixo, no lado esquerdo', tecnica: 'Cilindro em z em x +540, girado em x a partir de dentro do para-choque' },
     ],
     criteriosDeReprovacao: [
