@@ -11,6 +11,7 @@ import {
   profundidadeDeInterpenetracao,
 } from './contato-de-solidos.js';
 import { interfaceNoMundo } from './posicao-por-porta.js';
+import { poseNoValor as poseDaJuntaNoValor } from './pose-de-montagem.js';
 
 /* conferir-articulacao — o curso de uma articulação declarada, conferido contra
    as malhas de uma montagem resolvida. Serviço neutro, sem Three.js.
@@ -47,13 +48,10 @@ const ITERACOES_DA_BISSECAO = 30;
 
 const IDENTIDADE = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-const soma = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 const mult = (a, n) => [a[0] * n, a[1] * n, a[2] * n];
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const norma = (a) => Math.hypot(a[0], a[1], a[2]);
-const aplicar = (m, v) => [dot(m[0], v), dot(m[1], v), dot(m[2], v)];
-const multiplicar = (a, b) => [0, 1, 2].map((i) => [0, 1, 2].map((j) => a[i][0] * b[0][j] + a[i][1] * b[1][j] + a[i][2] * b[2][j]));
 const limpo = (n) => (Object.is(n, -0) ? 0 : n);
 const compararTexto = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 const mesmoCaminho = (a, b) => a.length === b.length && a.every((item, i) => item === b[i]);
@@ -69,15 +67,6 @@ function compararCaminho(a, b) {
 }
 
 function falhar(codigo, caminho, mensagem) { throw new ErroArticulacao(codigo, caminho, mensagem); }
-
-function rotacaoEmTorno(k, angulo) {
-  const c = Math.cos(angulo); const s = Math.sin(angulo); const t = 1 - c;
-  return [
-    [t * k[0] * k[0] + c, t * k[0] * k[1] - s * k[2], t * k[0] * k[2] + s * k[1]],
-    [t * k[0] * k[1] + s * k[2], t * k[1] * k[1] + c, t * k[1] * k[2] - s * k[0]],
-    [t * k[0] * k[2] - s * k[1], t * k[1] * k[2] + s * k[0], t * k[2] * k[2] + c],
-  ];
-}
 
 function folhasDaMontagem(montagem, saida = []) {
   for (const instancia of montagem.instancias) {
@@ -182,18 +171,8 @@ export function conferirArticulacao(montagemResolvida, declaracao, opcoes = {}) 
     i === articulacao.passos ? si.curso.maximo : si.curso.minimo + ((si.curso.maximo - si.curso.minimo) * i) / articulacao.passos));
   const centroDoEixo = portaFixa.centro;
 
-  function poseNoValor(folha, valor) {
-    const base = poseBase(folha);
-    if (articulacao.tipo === 'prismatica') {
-      return { escala: 1, rotacao: base.rotacao, deslocamento: soma(base.deslocamento, mult(direcao, valor)) };
-    }
-    const giro = rotacaoEmTorno(direcao, valor);
-    return {
-      escala: 1,
-      rotacao: multiplicar(giro, base.rotacao),
-      deslocamento: soma(aplicar(giro, sub(base.deslocamento, centroDoEixo)), centroDoEixo),
-    };
-  }
+  const juntaDaPose = { tipo: articulacao.tipo, eixo: direcao, centro: centroDoEixo };
+  const poseNoValor = (folha, valor) => ({ escala: 1, ...poseDaJuntaNoValor(poseBase(folha), juntaDaPose, valor) });
 
   const solidosFixos = fixos.map((folha) => prepararSolido(folha.definicao?.neutro, poseBase(folha), folha.caminho));
   const memoriaMoveis = new Map();
@@ -391,12 +370,7 @@ export function conferirAberturasSimultaneas(montagemResolvida, declaracoes, opc
     if (!memoria.has(k)) {
       const { articulacao, direcao, centro } = preparadas[indice];
       const base = poseBase(folha);
-      let pose;
-      if (articulacao.tipo === 'prismatica') pose = { escala: 1, rotacao: base.rotacao, deslocamento: soma(base.deslocamento, mult(direcao, valor)) };
-      else {
-        const giro = rotacaoEmTorno(direcao, valor);
-        pose = { escala: 1, rotacao: multiplicar(giro, base.rotacao), deslocamento: soma(aplicar(giro, sub(base.deslocamento, centro)), centro) };
-      }
+      const pose = { escala: 1, ...poseDaJuntaNoValor(base, { tipo: articulacao.tipo, eixo: direcao, centro }, valor) };
       memoria.set(k, prepararSolido(folha.definicao?.neutro, pose, folha.caminho));
     }
     return memoria.get(k);

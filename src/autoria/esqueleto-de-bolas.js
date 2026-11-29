@@ -18,6 +18,8 @@
  *                      nomeada com o id do andaime em camelCase (`bola-ombro-direito` vira `bolaOmbroDireito`), na pose pedida.
  */
 
+import { rotacaoEmTorno } from './pose-de-montagem.js';
+
 export /* Folga acima do chão a partir da qual a pose está sem apoio: os pés de um humanoide encostam a menos disso. */
 const FOLGA_DE_APOIO_MM = 10;
 const TOLERANCIA_DO_CONTATO_MM = 0.01;
@@ -39,16 +41,8 @@ const IDENTIDADE = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
 const aplicar = (R, v) => R.map((linha) => ponto(linha, v));
 const multiplicar = (A, B) => A.map((linha) => [0, 1, 2].map((j) => linha[0] * B[0][j] + linha[1] * B[1][j] + linha[2] * B[2][j]));
 
-/** Matriz de rotação (regra da mão direita) de `graus` em torno do eixo unitário `e`, pela fórmula de Rodrigues. */
-export function rotacao(e, graus) {
-  const t = (graus * Math.PI) / 180, c = Math.cos(t), s = Math.sin(t), k = 1 - c;
-  const [x, y, z] = e;
-  return [
-    [c + x * x * k, x * y * k - z * s, x * z * k + y * s],
-    [y * x * k + z * s, c + y * y * k, y * z * k - x * s],
-    [z * x * k - y * s, z * y * k + x * s, c + z * z * k],
-  ];
-}
+/** Matriz de rotação (regra da mão direita) de `graus` em torno do eixo unitário `e`: a conta única de `pose-de-montagem.js`, com o ângulo em graus. */
+export const rotacao = (e, graus) => rotacaoEmTorno(e, (graus * Math.PI) / 180);
 
 /** O nome da parte de um elemento (`bola-ombro-direito` vira `bolaOmbroDireito`): o PLANO só aceita letras e dígitos. */
 export const nomeDaParte = (idDoElemento) => idDoElemento.split('-').map((t, i) => (i ? t[0].toUpperCase() + t.slice(1) : t)).join('');
