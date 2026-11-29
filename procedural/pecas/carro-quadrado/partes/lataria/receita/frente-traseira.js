@@ -568,9 +568,9 @@ export function passosFrenteTraseira(T, proxId) {
     return tab[tab.length - 1][1];
   };
   /* curvas reais medidas na pele da chapa (Curva 1 traseira, Curva 3 bojo lateral, Curva 4 inclinação interna) */
-  const tabZRear = [[526, -1996.5], [620, -2011.6], [735, -2020.5], [795, -2021.0], [848, -2014.0]];
-  const tabXSide = [[526, 789.0], [620, 796.0], [735, 796.0], [795, 786.0], [848, 770.0]];
-  const tabZSide = [[526, -1928.0], [620, -1941.0], [735, -1954.0], [795, -1961.0], [848, -1968.0]];
+  const tabZRear = [[526, -1992.5], [620, -1989.0], [735, -1984.5], [795, -1982.0], [848, -1982.0]];
+  const tabXSide = [[526, 797.0], [620, 803.0], [735, 803.0], [795, 801.0], [848, 779.0]];
+  const tabZSide = [[526, -1924.0], [620, -1918.4], [735, -1918.0], [795, -1922.0], [848, -1936.0]];
   const xInt = (y) => 632 + 32 * Math.max(0, Math.min(1, (y - 526) / (848 - 526)));
 
   const amostrarPele = (u, y, offsetMm = 0) => {
@@ -672,7 +672,7 @@ export function passosFrenteTraseira(T, proxId) {
   };
 
   /* 1. Carcaça interna preta e vedação perimetral ultrafina (sem moldura grossa na lateral) */
-  emitirPar((id) => faixaCurva(id, 0.0, 0.995, 526, 847, 1.8, -24, 0.008, 1.0, 10, true), 'plasticoPreto');
+  emitirPar((id) => faixaCurva(id, 0.0, 0.995, 528, 847, 1.8, -24, 0.008, 1.0, 10, true), 'plasticoPreto');
 
   /* 2. Refletor metálico cromado atrás das lentes translúcidas (dá profundidade óptica real através dos prismas) */
   emitirPar((id) => faixaCurva(id, 0.04, 0.72, 534, 839, 1.9, -4, 0.01, 1.0, 6, true), 'refletorLanterna');
@@ -686,7 +686,7 @@ export function passosFrenteTraseira(T, proxId) {
   emitirPar((id) => faixaCurva(id, 0.012, 1.0, 621, 734, 5.2, -6, 0.014, 2.0, 10, false), 'lanternaFreio');
 
   /* 5. Faixa inferior: vermelho envolvendo a lateral, a base sob a ré e a borda interna, com a luz de ré cristal embutida */
-  emitirPar((id) => faixaCurva(id, 0.012, 1.0, 528, 543, 5.2, -6, 0.014, 1.6, 10, false), 'lanternaFreio');
+  emitirPar((id) => faixaCurva(id, 0.012, 1.0, 530, 543, 5.2, -6, 0.014, 1.6, 10, false), 'lanternaFreio');
   emitirPar((id) => faixaCurva(id, 0.012, 0.095, 542, 619, 5.2, -6, 0.008, 1.6, 2, false), 'lanternaFreio');
   emitirPar((id) => faixaCurva(id, 0.44, 1.0, 542, 619, 5.2, -6, 0.014, 1.8, 7, false), 'lanternaFreio');
   emitirPar((id) => faixaCurva(id, 0.10, 0.435, 544, 617, 5.1, -6, 0.010, 1.8, 4, false), 'lanternaRe');

@@ -23,7 +23,7 @@ export const TABELA = {
     '-620':  [[795, 255], [825, 425], [840, 632], [838, 788], [775, 945], [612, 1381], 1397],
     '-1620': [[785, 258], [815, 426], [830, 630], [828, 797], [772, 944], [634, 1280], 1295],
     '-1730': [[778, 265], [808, 428], [824, 628], [822, 798], [768, 942], [664, 1170], 1180],
-    '-1935': [[762, 285], [792, 430], [810, 625], [808, 800], [755, 932], [714, 962], 968],
+    '-1935': [[762, 285], [792, 430], [810, 625], [808, 800], [755, 931], [714, 962], 968],
   },
   /* estações intermediárias preservadas nas curvas superiores (apoio..eixo) acima dos vãos dos arcos para manter alinhamento exato com o capô */
   secoesIntermediarias: {
@@ -42,13 +42,13 @@ export const TABELA = {
     [0, 738, 2018],
     [0, 780, 2000],
   ],
-  /* Curva 1 (tuck-under traseiro): vertical no âmbar/vinco (-2022) e tombando para frente em direção ao para-choque (-1982) */
+  /* a face de trás: uma reta de 1,3 grau (z -1990 em y 625 a -1982 em y 919) sem barriga, até a dobra com a rampa do vidro, que fica em y 919 (a borda de baixo do vidro traseiro cai nela); abaixo de y 541 o para-choque a esconde */
   traseira: [
     [0, 295, -1940],
-    [0, 430, -1982],
-    [0, 625, -2012],
-    [0, 800, -2022],
-    [0, 930, -2008],
+    [0, 430, -1984],
+    [0, 625, -1990],
+    [0, 800, -1984],
+    [0, 919, -1982],
   ],
   /* o teto (quina e eixo) é uma curva monótona a partir desta estação (índice em `estacoes`: a dobra do para-brisa) */
   tetoMonotono: { de: 3 },
@@ -73,13 +73,13 @@ export const TABELA = {
     paraBrisaVista: [0, 0.77, 0.63],
     paraBrisa: [[-678, 948, 830, 34], [678, 948, 830, 34], [548, 1344, 365, 38], [-548, 1344, 365, 38]],
     traseiroVista: [0, 0.70, -0.71],
-    traseiro: [[-516, 1312, -1605, 26], [516, 1312, -1605, 26], [586, 985, -1945, 24], [-586, 985, -1945, 24]],
+    traseiro: [[-516, 1312, -1605, 26], [516, 1312, -1605, 26], [586, 935, -1967, 24], [-586, 935, -1967, 24]],
   },
   aberturas: {
     /* contorno real da porta (vista x): soleira contínua em y = 255..328, a borda da frente sobe reta e em pé até a linha da janela (y = 936), onde vira a coluna do para-brisa, e esta segue reta até o teto, com o quadro de cima reto na calha do teto e os cantos de cima quase vivos (r = 10 mm; eram 135 mm na frente), calha do teto em y = 1342 e coluna B fixa atrás */
     porta: [[820, 338, 16], [818, 920, 5], [786, 942, 5], [280, 1342, 10], [-388, 1342, 10], [-398, 945, 14], [-390, 338, 16]],
     /* contorno real do porta-malas, em pontos sobre a pele (x, y, z, raio do filete): a aresta de cima acompanha a coroa do teto (1.372 mm no centro, 1.357 mm em x = 570) e fica em z -1.522, no começo da dobra do teto para a traseira (29 graus). O recorte olha de trás e de cima a 30 graus (tampaTraseiraVista): olhando só de trás (vista z) o teto ficava rasante ao corte, e os 4 mm de recuo viravam 15 mm de fenda sobre a pele, com a parede do corte numa cunha de 31 mm. Os z saem da pele medida em 2026-11-29 (raio por z na traseira, ajuste da altura do teto por z no topo). */
-    tampaTraseira: [[-628, 524, -1997.3, 14], [628, 524, -1997.3, 14], [656, 842, -2018.9, 18], [570, 1357, -1522.2, 28], [380, 1364, -1522, 0], [190, 1369.5, -1522.1, 0], [0, 1372, -1522.2, 0], [-190, 1369.5, -1522.1, 0], [-380, 1364, -1522, 0], [-570, 1357, -1522.2, 28], [-656, 842, -2018.9, 18]],
+    tampaTraseira: [[-628, 524, -1992.5, 14], [628, 524, -1992.5, 14], [656, 842, -1983.5, 18], [570, 1357, -1522.2, 28], [380, 1364, -1522, 0], [190, 1369.5, -1522.1, 0], [0, 1372, -1522.2, 0], [-190, 1369.5, -1522.1, 0], [-380, 1364, -1522, 0], [-570, 1357, -1522.2, 28], [-656, 842, -1983.5, 18]],
     tampaTraseiraVista: [0, 0.5, -0.866],
     /* vão frontal para grade + faróis; o recorte do capô (topo + lábio até y = 732) entra via subtrair dedicado */
     frontal: [[-742, 590, 12], [742, 590, 12], [742, 732, 12], [-742, 732, 12]],
@@ -123,11 +123,11 @@ export const TABELA = {
   },
   traseiraPecas: {
     lanterna: { x0: 655, x1: 776, yRe: [540, 610], yFreio: [610, 735], ySeta: [735, 810], zCarc0: -2008, zCarc1: -1918, zFrente: -2020, zTras: -1924 },
-    placa: { larg: 340, alt: 135, yCentro: 695, z0: -2026, z1: -2008 },
+    placa: { larg: 340, alt: 135, yCentro: 695, z0: -1998, z1: -1980 },
     /* tira atrás da fenda de 4 mm (chapa até y 524, tampa a partir de y 528): cobre a fenda em x ±631 (de 8 mm abaixo da borda da chapa a 10 mm acima da tampa) e entra 1 mm na parede da chapa; fecha a vista pela fenda até 31 graus de cima */
-    vedacaoTampa: { meiaLarg: 631, y0: 516, y1: 534, z0: -1985, z1: -1930 },
-    puxador: { larg: 460, alt: 30, yCentro: 795, z0: -2030, z1: -1998 },
-    fechadura: { yCentro: 580, raio: 18, z0: -2016, z1: -1990 },
+    vedacaoTampa: { meiaLarg: 631, y0: 516, y1: 534, z0: -1974, z1: -1920 },
+    puxador: { larg: 460, alt: 30, yCentro: 795, z0: -1993, z1: -1961 },
+    fechadura: { yCentro: 580, raio: 18, z0: -2002, z1: -1976 },
     /* o tubo nasce dentro do para-choque (z1, o pivô) e sai por baixo dele, 14 graus para baixo, até z -2085 */
     escapamento: { x: 540, y: 300, raio: 26, z0: -2090, z1: -1940, graus: 14 },
   },
@@ -210,7 +210,7 @@ export function gerarPassos(T) {
     vista: 'z',
     sentido: '-',
     profundidade: 5.5,
-    centroDaVista: -2000,
+    centroDaVista: -1972,
     comprimento: 600,
     contorno: contornoComFilete([
       [-232, plT.yCentro - plT.alt / 2 - 20, 14],

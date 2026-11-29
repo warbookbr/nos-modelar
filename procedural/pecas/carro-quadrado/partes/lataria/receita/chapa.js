@@ -152,8 +152,8 @@ function calcularChapa(T) {
   /* quinas quad sem retalho triangular: f_canto/f_quina na frente (canto quase quadrado visto de cima cobrindo o pisca) */
   nos.f_canto = fixo([760, 770, 1982]);
   nos.f_quina = fixo([694, 774, 1998]);
-  nos.t_canto = fixo([742, 926, -1968]);
-  nos.t_quina = fixo([680, 928, -2002]);
+  nos.t_canto = fixo([742, 921, -1948]);
+  nos.t_quina = fixo([680, 921, -1976]);
 
   const PASSO_VERTICAL = 85;
   const curvas = [];
