@@ -180,6 +180,71 @@ export function avisosDaChapaInteira(neutro, tempos = new Map()) {
     });
 }
 
+/* A DENSIDADE DE FACES POR PARTE, COMO AVISO. Cada parte tem as faces dela, a área (soma das faces, em decímetros quadrados) e a fração plana: a fração da área
+   em faces cujas vizinhas pela aresta (da mesma parte) têm a normal a no máximo `PLANO_GRAUS` da dela. Há dois achados. Parte DENSA: pelo menos `FACES_MINIMAS_DENSA`
+   faces e mais de `FACES_POR_DM2_DENSA` faces por dm², peça pequena com subdivisão demais, que se corrige na receita. Parte de PLANO SUBDIVIDIDO: pelo menos
+   `FACES_MINIMAS_PLANO` faces e `FRACAO_PLANA_SUBDIVIDIDA` da área plana, chapa grande que o redutor da exportação encolhe. Os limiares saíram do acervo medido
+   (docs/modelar/banco-de-provas/reduzir-poligonos-2026-11-27/README.md, "O limiar da densidade"). É aviso e não reprova, e o retrato do acervo não o lê. */
+export const PLANO_GRAUS = 1;
+export const FACES_POR_DM2_DENSA = 1000;
+export const FACES_MINIMAS_DENSA = 500;
+export const FACES_MINIMAS_PLANO = 5000;
+export const FRACAO_PLANA_SUBDIVIDIDA = 0.4;
+export function densidadePorParte(neutro) {
+  const cosPlano = Math.cos((PLANO_GRAUS * Math.PI) / 180);
+  const porParte = new Map();
+  const faces = [];
+  for (const [id, f] of neutro.F) {
+    if (!f.vs || f.vs.length < 3) continue;
+    let nx = 0, ny = 0, nz = 0;
+    for (let i = 0; i < f.vs.length; i++) {
+      const a = neutro.V.get(f.vs[i]), b = neutro.V.get(f.vs[(i + 1) % f.vs.length]);
+      if (!a || !b) { nx = NaN; break; }
+      nx += (a[1] - b[1]) * (a[2] + b[2]); ny += (a[2] - b[2]) * (a[0] + b[0]); nz += (a[0] - b[0]) * (a[1] + b[1]);
+    }
+    const l = Math.hypot(nx, ny, nz);
+    if (!(l > 0)) continue;
+    faces.push({ id, parte: f.parte ?? '(sem parte)', vs: f.vs, n: [nx / l, ny / l, nz / l], area: l / 2 });
+  }
+  const arestas = new Map();
+  for (const t of faces) for (let i = 0; i < t.vs.length; i++) {
+    const a = t.vs[i], b = t.vs[(i + 1) % t.vs.length];
+    const chave = `${t.parte}\u0000${a < b ? a : b}|${a < b ? b : a}`;
+    const l = arestas.get(chave); if (l) l.push(t); else arestas.set(chave, [t]);
+  }
+  const naoPlana = new Set();
+  for (const l of arestas.values()) for (let i = 0; i < l.length; i++) for (let j = i + 1; j < l.length; j++) {
+    if (l[i].n[0] * l[j].n[0] + l[i].n[1] * l[j].n[1] + l[i].n[2] * l[j].n[2] < cosPlano) { naoPlana.add(l[i]); naoPlana.add(l[j]); }
+  }
+  for (const t of faces) {
+    const p = porParte.get(t.parte) ?? { parte: t.parte, faces: 0, area: 0, areaPlana: 0 };
+    p.faces++; p.area += t.area; if (!naoPlana.has(t)) p.areaPlana += t.area;
+    porParte.set(t.parte, p);
+  }
+  return [...porParte.values()].map((p) => {
+    const areaDm2 = p.area * 100;
+    const facesPorDm2 = areaDm2 > 0 ? p.faces / areaDm2 : 0;
+    const fracaoPlana = p.area > 0 ? p.areaPlana / p.area : 0;
+    return { parte: p.parte, faces: p.faces, areaDm2, facesPorDm2, fracaoPlana, densa: p.faces >= FACES_MINIMAS_DENSA && facesPorDm2 > FACES_POR_DM2_DENSA, planoSubdividido: p.faces >= FACES_MINIMAS_PLANO && fracaoPlana >= FRACAO_PLANA_SUBDIVIDIDA };
+  }).sort((a, b) => (a.parte < b.parte ? -1 : a.parte > b.parte ? 1 : 0));
+}
+
+export function avisosDeDensidade(neutro, { limite = 12 } = {}) {
+  const partes = densidadePorParte(neutro);
+  const num = (n, c = 1) => String(Math.round(n * 10 ** c) / 10 ** c).replace('.', ',');
+  const lista = (achados) => achados.sort((a, b) => b.faces - a.faces || (a.parte < b.parte ? -1 : 1)).slice(0, limite)
+    .map((p) => `${p.parte}: ${p.faces} faces em ${String(Number(p.areaDm2.toPrecision(2))).replace('.', ',')} dm² (${num(p.facesPorDm2, 0)} faces/dm²), ${num(p.fracaoPlana * 100, 0)}% da área plana`);
+  const densas = partes.filter((p) => p.densa), planas = partes.filter((p) => p.planoSubdividido && !p.densa);
+  const resto = (n) => (n > limite ? [`... e mais ${n - limite} parte(s)`] : []);
+  return {
+    partes,
+    densas: densas.map((p) => p.parte),
+    planasSubdivididas: planas.map((p) => p.parte),
+    linhasDensas: [...lista(densas.slice()), ...resto(densas.length)],
+    linhasPlanas: [...lista(planas.slice()), ...resto(planas.length)],
+  };
+}
+
 /**
  * Mede uma peça sem depender de CLI, stdout, stderr ou estado global de
  * processo. `partes` é uma lista explícita; `subarvore`, quando presente,
@@ -583,6 +648,15 @@ export async function descreverPecaReutilizavel({
       + '  Defeito de malha da operação que fez a costura ou o furo, e não da receita: a correção vai para a operação.\n';
     stderr += `\nAVISO: ${malha.linhas.length} régua(s) de malha com achado; o número e onde olhar estão na seção RÉGUA(S) DE MALHA COM ACHADO acima\n`;
   }
+  const densidade = avisosDeDensidade(neutro);
+  if (densidade.linhasDensas.length) {
+    stdout += `\n${densidade.densas.length} PARTE(S) DENSA(S) (aviso; não reprova)\n${densidade.linhasDensas.map((t) => `  ${t}`).join('\n')}\n`
+      + `  Mais de ${FACES_POR_DM2_DENSA} faces por dm² em parte de ${FACES_MINIMAS_DENSA} faces ou mais: o redutor da exportação quase não encolhe peça curva, e a correção é baixar a subdivisão da parte na receita.\n`;
+  }
+  if (densidade.linhasPlanas.length) {
+    stdout += `\n${densidade.planasSubdivididas.length} PARTE(S) COM PLANO SUBDIVIDIDO (aviso; não reprova)\n${densidade.linhasPlanas.map((t) => `  ${t}`).join('\n')}\n`
+      + `  ${FRACAO_PLANA_SUBDIVIDIDA * 100}% ou mais da área é plana e subdividida como a curva: o redutor da exportação (exportar:obj --reduzir) tira essas faces.\n`;
+  }
   if (descricao.totais.orfaos) {
     stderr += `\n${descricao.totais.orfaos} ÓRFÃO(S): a peça tem referência inválida e as medidas acima`
       + ' descrevem uma peça incompleta.\n  ' + amostraDeOrfaos(neutro).join('\n  ') + '\n';
@@ -961,6 +1035,7 @@ export async function descreverPecaReutilizavel({
       intencao: entrada.INTENCAO ?? null,
       avisos,
       reguasDeMalha: malha.medidas,
+      densidade: { partes: densidade.partes, densas: densidade.densas, planasSubdivididas: densidade.planasSubdivididas },
       avisosDeComposicao: deComposicao.linhas,
       contatos,
       molduras,
