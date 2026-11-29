@@ -10,11 +10,12 @@ export function derivarCapo() {
      borda externa a 4 mm para dentro da parede do vão (x = 698 em z = 2040 a 744 em z = 848) em cada estação, e na altura da chapa medida junto à parede (2026-11-28): acima dela o capô fazia degrau de até 15 mm perto do para-brisa. */
   const est = [
     { z: 1998, borda: [695.5, 736],   canal: [580, 738], vinco: [530, 740], eixo: 742 }, // lábio inferior frontal alinhado com a testa dos para-lamas
-    { z: 1990, borda: [695.8, 770], canal: [615, 777.7], vinco: [534, 785.5], eixo: 786 }, // dobra frontal de lombada
-    { z: 1910, borda: [699, 782], canal: [620, 790.8], vinco: [542, 799.5], eixo: 800 }, // início do plano do capô
-    { z: 1550, borda: [712.9, 826.5], canal: [649, 837.5], vinco: [585, 848.5], eixo: 849 },
-    { z: 1235, borda: [725.1, 865.5], canal: [675, 877.5], vinco: [625, 889.5], eixo: 890 },
-    { z: 852,  borda: [740, 915.5],   canal: [702.5, 926.5], vinco: [665, 937.5], eixo: 938 }, // borda traseira junto ao para-brisa
+    { z: 1990, borda: [695.8, 770], canal: [615, 776.7], vinco: [534, 783.5], eixo: 786 }, // dobra frontal de lombada
+    { z: 1910, borda: [699, 782], canal: [620, 789.7], vinco: [542, 797.5], eixo: 800 }, // início do plano do capô
+    { z: 1550, borda: [712.9, 826.5], canal: [649, 836.2], vinco: [585, 846], eixo: 849 },
+    { z: 1235, borda: [725.1, 865.5], canal: [675, 876.3], vinco: [625, 887], eixo: 890 },
+    { z: 1000, borda: [734.1, 896.4], canal: [690, 906.6], vinco: [645, 916.9], eixo: 919.5 },
+    { z: 852,  borda: [740, 917.2],   canal: [702, 921.6], vinco: [665, 923.8], eixo: 932.3 }, // borda traseira junto ao para-brisa
   ];
 
   const nos = {};
@@ -36,8 +37,8 @@ export function derivarCapo() {
   });
   NIVEIS_CAPO.forEach((_, j) => {
     const pts = est.map((_, i) => nome(i, j));
-    /* vinco longitudinal no nível 2 ('vinco'): sai do canto do para-brisa (x 665) e vai para o farol (x 534), com a inclinação do ombro de 17 graus no para-brisa e 5,5 na frente; o centro do capô fica plano */
-    const vinco = j === 2 ? 0.8 : undefined;
+    /* vinco longitudinal no nível 2 ('vinco'): sai do canto do para-brisa (x 665) e vai para o farol (x 534), com o ombro de fora a 12 graus entre z 1000 e 1235 e 5,7 na frente; o centro do capô fica quase plano (a seção passa por quatro pontos, e o vinco abaixo do centro evita a lombada que um vinco no mesmo nível do centro fazia em x 400 a 500). Em z 852 a borda de trás segue a chapa atrás da parede do vão (degrau de 1 a 2 mm), e não o plano do capô: com 7 a 18 mm de degrau a parede escura formava uma cunha que se fechava no canto com o para-lama */
+    const vinco = j === 2 ? 1 : undefined;
     curvas.push({ nome: `CL${j}`, pontos: pts, ...(vinco ? { vinco } : {}) });
   });
 
