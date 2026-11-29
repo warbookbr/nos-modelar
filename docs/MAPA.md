@@ -6,6 +6,7 @@
 > algum arquivo-fonte estiver sem cabeçalho.
 
 2563 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2561 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -488,6 +489,10 @@
 
 - `README.md` — Limites do sólido por laços — provas das fatias 1 a 3
 
+## docs/modelar/banco-de-provas/malha-entre-motores-2026-11-29/
+
+- `README.md` — Mesma malha em qualquer motor: a medida (fatia 1)
+
 ## docs/modelar/banco-de-provas/navegacao-de-receitas-2026-11-05/
 
 - `README.md` — Navegação de receitas, 2026-11-05
@@ -790,7 +795,6 @@
 - `2026-11-26-processo-e-ci.md` — Processo e CI: o envio entra na main sem vermelho falso, e as regras de texto viram régua
 - `2026-11-27-reduzir-poligonos.md` — Reduzir polígonos: a malha exportada com menos faces e desvio medido, e as peças pequenas densas na origem
 - `2026-11-29-booleana-conferida-por-volume.md` — Booleana conferida por volume: o resultado errado da booleana medido e recusado, e as tolerâncias numa tabela só
-- `2026-11-29-mesma-malha-em-qualquer-motor.md` — Mesma malha em qualquer motor: medir se a malha do acervo sai igual em outro motor de JavaScript e com outra versão da Manifold
 - `BACKLOG.md` — Backlog aberto
 - `MODELO.md` — [ID] — resultado curto
 - `README.md` — Planos do Modelar
@@ -4373,6 +4377,8 @@
 - `ler-montagem-persistida-v3.test.ts` — Prova o contrato estrutural v3 sem alterar a leitura fechada de v1/v2.
 - `linhas-do-modelo.mjs` — linhas-do-modelo.mjs — as linhas que o modelo tem numa vista, tiradas da malha e não de uma imagem com luz.
 - `linhas-do-modelo.test.mjs` — linhas-do-modelo.test.mjs — as linhas tiradas da malha: o contorno, a divisa entre partes, a quina do degrau e a dobra fechada saem; a curva larga não sai.
+- `malha-entre-motores.mjs` — malha-entre-motores.mjs — a impressão sha256 da malha neutra canônica de cada peça do acervo, gerada num motor e comparada com a de outro.
+- `malha-entre-motores.test.mjs` — Teste da malha-entre-motores: o sha256 confere com o do Node, a mesma entrada dá a mesma saída, e uma malha com um vértice mudado no último bit é acusada.
 - `mapa-da-receita.mjs` — mapa-da-receita.mjs — o mapa de uma receita do acervo, para ler só o trecho que se precisa.
 - `mapa-da-receita.test.mjs` — mapa-da-receita.test.mjs — o mapa de toda receita do acervo sai sem erro, cada linha citada tem o nome dito e a saída cabe numa tela
 - `mapa-de-desvio.mjs` — mapa-de-desvio.mjs — pinta uma peça pela distância, com sinal e em milímetro, a uma superfície lisa ajustada a ela.

@@ -13,6 +13,7 @@ Nenhum plano na árvore cobre a pasta deste objeto.
 
 Planos encerrados que citam o objeto (o texto está no git, no commit que a crônica indica):
 
+- `2026-11-29-mesma-malha-em-qualquer-motor.md`: Mesma malha em qualquer motor (2026-11-29): a ferramenta npm run malha:motores e os cinco ensaios; a malha é igual entre Node 20 e 22 e entre Manifold 3.5.4 e 3.5.5, e no Chromium difere no último dígito salvo o pneu da roda esportiva e a bicicleta urbana, levados a investigação (commit `da019f9a`)
 - `2026-11-25-resgate-dos-ramos-antigos.md`: Resgate dos ramos antigos (2026-11-26): catorze peças, a roda esportiva pausada, a análise da bancada, as armadilhas, a confirmação corpo a corpo, melhorias do arredondamento de costura, referenciasNaoConstruidas e ramos:parados na main; a origem dos pedaços refeitos foi ao backlog pela revisão adv… (commit `f581bc872`)
 
 ## O alvo

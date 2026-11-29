@@ -60,6 +60,22 @@ export function triangulosDaMalha(malha, faces = null) {
   return { vertices, triangulos };
 }
 
+/** O volume com sinal de uma lista de polígonos (cada um, uma lista de ids de vértice) cujas posições `pos(id)` devolve: o das faces que uma booleana vai escrever, antes de escrevê-las. */
+export function volumeDePoligonos(poligonos, pos) {
+  const indice = new Map(), vertices = [], triangulos = [];
+  for (const vs of poligonos) {
+    if (vs.length < 3) continue;
+    for (const t of triangularFace(vs.map((v) => pos(v)))) {
+      triangulos.push(t.map((k) => {
+        const v = vs[k];
+        if (!indice.has(v)) { indice.set(v, vertices.length); vertices.push(pos(v)); }
+        return indice.get(v);
+      }));
+    }
+  }
+  return volumeDeTriangulos(vertices, triangulos);
+}
+
 /** O volume com sinal da malha neutra (ou só das `faces` dadas). */
 export function volumeDaMalha(malha, faces = null) {
   const { vertices, triangulos } = triangulosDaMalha(malha, faces);

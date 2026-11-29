@@ -4,7 +4,7 @@
 
 **Núcleo:** sim
 
-**Território:** `procedural/nucleo/volume-da-booleana.js`, `procedural/nucleo/volume-da-booleana.test.mjs`, `tools/modelar/volume-das-booleanas.mjs`, `tools/modelar/volume-das-booleanas.test.mjs`, `tools/fixtures/booleana-por-volume/`, `docs/modelar/banco-de-provas/booleana-por-volume-2026-11-29/`. O arquivo das booleanas do núcleo e os testes dele são do plano das operações repartidas; as fatias 2 e 3 os pedem emprestados a esse plano ou esperam o fechamento dele.
+**Território:** `procedural/nucleo/volume-da-booleana.js`, `procedural/nucleo/volume-da-booleana.test.mjs`, `tools/modelar/volume-das-booleanas.mjs`, `tools/modelar/volume-das-booleanas.test.mjs`, `tools/fixtures/booleana-por-volume/`, `docs/modelar/banco-de-provas/booleana-por-volume-2026-11-29/`, `procedural/nucleo/operacoes/booleanas.js`, `procedural/nucleo/operacoes/booleanas.test.ts`, `procedural/nucleo/operacoes/booleanas-revisao-2.test.ts`, `procedural/nucleo/operacoes/booleanas-carga.test.ts`, `procedural/nucleo/operacoes/booleanas-varreduras.test.ts`. O arquivo das booleanas e os testes dele vieram emprestados do plano das operações repartidas em 2026-11-29 (commit 9922946).
 
 Ativado pela pessoa em 2026-11-29 ("pode escrever e ativar"), sobre a recomendação de uma análise independente do núcleo de pôr um gate de volume na booleana antes de seguir otimizando o caminho dela.
 
@@ -36,7 +36,7 @@ ENVOLVER: a Manifold continua fazendo o corte; o núcleo passa a conferir o volu
 
 - trocar a Manifold, mudar a versão dela ou o modo como a identidade dos pedaços é numerada;
 - otimização de tempo da booleana, que é do plano das operações repartidas;
-- a reprodução da malha entre motores e versões, que é do plano [mesma malha em qualquer motor](2026-11-29-mesma-malha-em-qualquer-motor.md).
+- a reprodução da malha entre motores e versões, que é do plano [mesma malha em qualquer motor](../decisoes/PLANOS-ENCERRADOS.md).
 
 ## Invariantes
 
@@ -67,5 +67,7 @@ Decidido pela pessoa em 2026-11-29 ("pode seguir com suas recomendações"), dep
 ## Andamento
 
 A fatia 1 foi feita em 2026-11-29: `npm run volume:booleanas` mediu 601 booleanas em 101 peças, e nenhuma medida por passo isolado passa de 1% (a maior é 1,8e-3 no passo 123 da fuselagem do avião). Os seis passos acima de 1% que a leitura pelo estado final apontou no furgão realista e na carroceria do sedã ficaram abaixo de 1e-4 medidos um a um, e a leitura final ficou como alerta só. A parede fina e o contato quase coincidente do backlog foram reproduzidos; o contato por aresta parcial não aparece pelo volume e fica para a fatia 2. O piso de ruído da Manifold fica entre 1e-6 e 1e-4 ([banco de provas](../banco-de-provas/booleana-por-volume-2026-11-29/README.md)).
+
+A fatia 2 foi feita em 2026-11-29: `unir`, `subtrair` e `intersectar` recusam quando o volume do que escrevem difere do da Manifold em mais de 0,5% (`TOLERANCIA_DE_VOLUME`), com piso absoluto de 1e-9 do cubo da caixa dos operandos. As paredes de 30 a 5 µm e 34 das 200 lâminas quase coincidentes passaram a ser recusadas, e os controles legítimos passam; os cinco testes de recusa falham com a tolerância desligada. Nenhuma peça do acervo é recusada, a malha do acervo ficou igual (mesma impressão com e sem a conferência) e o tempo do acervo não mudou (347,8 s contra 349,6 s), porque a conferência reaproveita o volume que a Manifold já calcula. O contato por aresta parcial não foi recusado: a Manifold dá o mesmo volume e o mesmo número de componentes, e recusá-lo pelos operandos recusaria peças legítimas que se encostam por aresta.
 
 ## Fechamento
