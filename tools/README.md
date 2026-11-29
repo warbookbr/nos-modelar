@@ -172,6 +172,7 @@ Outra ferramenta chama, ou é ferramenta de manutenção, que ninguém chama ao 
 - `modelar/fixtures/contorno-da-imagem/braco-sintetico.mjs`
 - `modelar/folha-comparativa.mjs`
 - `modelar/guardas/etapas-do-acervo.mjs`
+- `modelar/malha-entre-motores.mjs`
 - `modelar/medidas-da-fonte.mjs`
 - `modelar/medir-transcricao.mjs`
 - `modelar/pedidos-da-pessoa.mjs`
