@@ -612,7 +612,7 @@ export async function descreverPecaReutilizavel({
   const outros = comVeredito ? avisos.filter((a) => a.ref !== 'degrau') : avisos;
   if (outros.length) {
     stderr += `\n${outros.length} AVISO(S) DO NÚCLEO\n`
-      + outros.map((a) => `  passo ${a.passo} (${a.op}, ${a.ref})${a.texto ? `: ${a.texto}` : ''}`).join('\n')
+      + outros.map((a) => `  passo ${a.passo} (${a.op}, ${a.ref})${a.texto ?? a.motivo ? `: ${a.texto ?? a.motivo}` : ''}`).join('\n')
       + '\n';
   }
   if (descricao.totais.facesSemParte && comVeredito) {
