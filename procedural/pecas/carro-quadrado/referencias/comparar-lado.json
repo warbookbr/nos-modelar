@@ -466,17 +466,17 @@
       ],
       "modelo": [
         [
-          652.4,
+          592.8,
           1216,
-          481.3
+          476.9
         ],
         [
-          656.9,
+          666.1,
           1216,
-          366.8
+          355.5
         ]
       ],
-      "nota": "da borda de fora da coluna (a calha, no modelo) à borda da frente do vidro da porta, na horizontal"
+      "nota": "da borda de fora da coluna (a de trás da borracha do para-brisa, que a calha acompanha por dentro) à borda da frente do vidro da porta, na horizontal; até 2026-11-29 o ponto de fora era a borda de fora da calha, que então corria sobre a borracha"
     },
     {
       "item": "F6-2",
@@ -494,14 +494,14 @@
       ],
       "modelo": [
         [
-          668.6,
+          629.5,
           1104,
-          625.9
+          608.6
         ],
         [
-          700.4,
+          699.4,
           1104,
-          506.3
+          500.0
         ]
       ],
       "nota": "mesmo critério, a 1.104 mm de altura"

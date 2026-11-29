@@ -75,9 +75,9 @@ export const TABELA = {
   /* a coluna do para-brisa: sobe reta de 832 a 310; as estações de 690, 560 e 430 são a interpolação linear das duas (a aresta da coluna era uma curva em S de uns 25 mm vista de lado) */
   coluna: { entre: [832, 310], estacoes: [690, 560, 430] },
   vidros: {
-    /* Coluna A fixa intacta no para-brisa + quadro completo da porta + coluna do meio fina e quase em pé (a borda de trás do vidro da porta e a de frente do vidro traseiro ficam a uns 52 mm uma da outra; eram 110 a 120 mm) */
-    porta: [[688, 962, 18], [252, 1312, 18], [-360, 1312, 10], [-370, 962, 16]],
-    lateralTraseiro: [[-406, 1312, 18], [-1560, 1312, 110], [-1650, 974, 30], [-1640, 960, 18], [-416, 960, 24]],
+    /* A borda de cima do vidro da porta sobe 18 mm da frente para trás (1300 a 1318), a do quadro (o topo da porta) também (1328 a 1346) e a do vidro traseiro desce 9 mm de z -900 a -1560 (1312 a 1303), para a faixa de lataria acima dos vidros laterais, até a calha, ter a mesma espessura (52 a 57 mm, era de 44 a 58) ao longo da porta e do vidro traseiro; Coluna A fixa intacta no para-brisa + quadro completo da porta + coluna do meio fina e quase em pé (a borda de trás do vidro da porta e a de frente do vidro traseiro ficam a uns 52 mm uma da outra; eram 110 a 120 mm) */
+    porta: [[688, 962, 18], [252, 1300, 18], [-360, 1318, 10], [-370, 962, 16]],
+    lateralTraseiro: [[-406, 1312, 18], [-900, 1312, 0], [-1560, 1303, 110], [-1650, 974, 30], [-1640, 960, 18], [-416, 960, 24]],
     paraBrisaVista: [0, 0.77, 0.63],
     paraBrisa: [[-678, 948, 830, 34], [678, 948, 830, 34], [548, 1344, 365, 38], [-548, 1344, 365, 38]],
     traseiroVista: [0, 0.590, -0.808],
@@ -85,7 +85,7 @@ export const TABELA = {
   },
   aberturas: {
     /* contorno real da porta (vista x): soleira contínua em y = 255..328, a borda da frente sobe reta e em pé até a linha da janela (y = 936), onde vira a coluna do para-brisa, e esta segue reta até o teto, com o quadro de cima reto na calha do teto e os cantos de cima quase vivos (r = 10 mm; eram 135 mm na frente), calha do teto em y = 1342 e coluna B fixa atrás */
-    porta: [[820, 338, 16], [818, 920, 5], [786, 942, 5], [280, 1342, 10], [-388, 1342, 10], [-398, 945, 14], [-390, 338, 16]],
+    porta: [[820, 338, 16], [818, 920, 5], [786, 942, 5], [280, 1328, 10], [-388, 1346, 10], [-398, 945, 14], [-390, 338, 16]],
     /* contorno real do porta-malas, em pontos sobre a pele (x, y, z, raio do filete): a aresta de cima acompanha a coroa do teto (1.372 mm no centro, 1.357 mm em x = 570) e fica em z -1.522, no começo da dobra do teto para a traseira (29 graus). O recorte olha de trás e de cima a 30 graus (tampaTraseiraVista): olhando só de trás (vista z) o teto ficava rasante ao corte, e os 4 mm de recuo viravam 15 mm de fenda sobre a pele, com a parede do corte numa cunha de 31 mm. Os z saem da pele medida em 2026-11-29 (raio por z na traseira, ajuste da altura do teto por z no topo). */
     tampaTraseira: [[-631.5, 556, -1861, 12], [631.5, 556, -1861, 12], [631.5, 588, -1864, 0], [661.5, 900, -1895.5, 18], [570, 1357, -1522.2, 28], [380, 1364, -1522, 0], [190, 1369.5, -1522.1, 0], [0, 1372, -1522.2, 0], [-190, 1369.5, -1522.1, 0], [-380, 1364, -1522, 0], [-570, 1357, -1522.2, 28], [-661.5, 900, -1895.5, 18], [-631.5, 588, -1864, 0]],
     tampaTraseiraVista: [0, 0.5, -0.866],
