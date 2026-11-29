@@ -15,7 +15,7 @@
  * (2) as amostras de cada triângulo novo (uma grade baricêntrica de três divisões) ficam a no máximo o teto interno da malha original,
  * medidas numa grade espacial sobre os triângulos originais, (3) a normal do triângulo novo fica a no máximo `normalGraus` x `margemNormal`
  * (0,5) da normal de cada triângulo original ao redor de um vértice liso que ele absorveu (o vértice de uma linha de feição pede um
- * triângulo novo perto de cada face original dele, do lado dela), e a mesma normal vale para o triângulo novo mais perto do CENTRO e de cada amostra de uma grade baricêntrica de oito divisões de cada face original do vértice (faixa estreita entre faixas de normais diferentes, e o desvio perto da aresta chega a 2,6 vezes o do centro), conferidas só quando algum triângulo novo passa do teto; e, no sentido da ida, a normal de cada triângulo novo (centro e três amostras de dentro) contra a do triângulo original mais perto, sem contar a amostra em que dois originais de normais diferentes (mais de 0,5 grau) empatam em distância (a 0,0001 mm), e (4) o triângulo novo não vira de lado (a normal fica a `normalGraus` x `margemNormal` da que ele substitui e da dos triângulos que somem) nem vira lasca (qualidade mínima `QUALIDADE_MINIMA`, ou a que o triângulo já tinha). O colapso que não passa é recusado.
+ * triângulo novo perto de cada face original dele, do lado dela), e a mesma normal vale para o triângulo novo mais perto do CENTRO e de cada amostra de uma grade baricêntrica de oito divisões de cada face original do vértice (faixa estreita entre faixas de normais diferentes, e o desvio perto da aresta chega a 2,6 vezes o do centro), conferidas só quando algum triângulo novo passa do teto; e, no sentido da ida, a normal de cada triângulo novo (centro e as amostras de dentro de uma grade de oito divisões, a mesma da conferência) contra a do triângulo original mais perto, sem contar a amostra em que dois originais de normais diferentes (mais de 0,5 grau) empatam em distância (a 0,0001 mm), e (4) o triângulo novo não vira de lado (a normal fica a `normalGraus` x `margemNormal` da que ele substitui e da dos triângulos que somem) nem vira lasca (qualidade mínima `QUALIDADE_MINIMA`, ou a que o triângulo já tinha). O colapso que não passa é recusado.
  * O teto interno é `toleranciaMm` x `margem` (0,65), porque o redutor mede vértices e amostras e o desvio verdadeiro passa por pontos entre
  * elas: nas partes curvas do furgão o desvio medido por amostragem fina foi até 1,45 vez o dos vértices. A conferência de que o teto declarado
  * valeu é de outro código: `docs/modelar/banco-de-provas/reduzir-poligonos-2026-11-27/conferir-reducao.mjs`.
@@ -40,7 +40,7 @@ const RAD = 180 / Math.PI;
 const MAX_ANEL = 120;
 const DEGRAUS = 8;
 const GRADE_NORMAL = 8;
-const GRADE_IDA = 4;
+const GRADE_IDA = 8;
 const EMPATE_MM = 1e-4;
 const ANGULO_DO_EMPATE = 0.5;
 const M = 131072;
@@ -185,7 +185,7 @@ function criarFila() {
  *  `celulaMm` (a da grade; padrão pelo comprimento médio de aresta). Devolve `{ V, F, mapa, estatisticas }`. */
 export function reduzirMalha(neutro, opcoes = {}) {
   const { toleranciaMm = TOLERANCIA_MM, normalGraus = NORMAL_GRAUS, quinaGraus = QUINA_GRAUS, unidade = 0.001, celulaMm = null, margem = MARGEM, margemNormal = MARGEM_NORMAL } = opcoes;
-  if (!(toleranciaMm > 0) || !(normalGraus > 0) || !(quinaGraus > 0)) throw new Error('reduzirMalha: toleranciaMm, normalGraus e quinaGraus precisam ser positivos.');
+  if (![toleranciaMm, normalGraus, quinaGraus].every((x) => Number.isFinite(x) && x > 0)) throw new Error(`reduzirMalha: toleranciaMm, normalGraus e quinaGraus precisam ser números finitos e positivos; recebeu ${toleranciaMm}, ${normalGraus} e ${quinaGraus}.`);
   const teto = toleranciaMm * margem;
   const cosQuina = Math.cos(quinaGraus / RAD);
 
@@ -371,14 +371,14 @@ export function reduzirMalha(neutro, opcoes = {}) {
         const a = nvA[i], b = nvB[i], c = nvC[i];
         const px = x * P[3 * a] + y * P[3 * b] + z * P[3 * c], py = x * P[3 * a + 1] + y * P[3 * b + 1] + z * P[3 * c + 1], pz = x * P[3 * a + 2] + y * P[3 * b + 2] + z * P[3 * c + 2];
         if (grade.maisPerto(px, py, pz, teto, EMPATE_MM, perto) === Infinity) continue;
-        let max = -2, min = 2, n = 0;
+        let max = -2, min = 2, n = 0, opostos = 0;
         for (const t0 of perto) {
           if (!(N0[4 * t0 + 3] > 0)) continue;
           const cs = nvN[4 * i] * N0[4 * t0] + nvN[4 * i + 1] * N0[4 * t0 + 1] + nvN[4 * i + 2] * N0[4 * t0 + 2];
-          if (cs <= 0) continue;
+          if (cs <= 0) { opostos++; continue; }
           n++; if (cs > max) max = cs; if (cs < min) min = cs;
         }
-        if (!n) continue;
+        if (!n) { if (opostos) return Infinity; continue; } /* o mais perto só tem a normal oposta: o triângulo novo está virado */
         /* a amostra em que dois originais empatam em distância e têm normais que diferem mais de ANGULO_DO_EMPATE graus fica de fora: no pé de uma quina a normal do mais perto não está definida */
         if (Math.acos(Math.min(1, min)) - Math.acos(Math.min(1, max)) > ANGULO_DO_EMPATE / RAD) continue;
         if (max < cosNormal) return Infinity;

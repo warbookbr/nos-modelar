@@ -208,8 +208,36 @@ describe('o redutor de malha', () => {
     expect(c.ok).toBe(true);
   });
 
+  it('o enrolamento trocado numa malha aberta é reprovado (a casca aberta não tem aresta inconsistente a contar)', () => {
+    const V = new Map([[1, [0, 0, 0]], [2, [0.01, 0, 0]], [3, [0.01, 0.01, 0]], [4, [0, 0.01, 0]]]);
+    const F = (a, b) => new Map([[1, { id: 1, vs: a, parte: 'q', material: 'a', origem: 1 }], [2, { id: 2, vs: b, parte: 'q', material: 'a', origem: 2 }]]);
+    const o = { V, F: F([1, 2, 3], [1, 3, 4]) };
+    const igual = conferirReducao(o, { V, F: F([1, 2, 3], [1, 3, 4]), mapa: new Map() });
+    expect(igual.ok).toBe(true);
+    const trocada = conferirReducao(o, { V, F: F([1, 4, 3], [1, 3, 2]), mapa: new Map() });
+    expect(trocada.todos.normalMaxGraus).toBe(180);
+    expect(trocada.ok).toBe(false);
+    const uma = conferirReducao(o, { V, F: F([1, 2, 3], [1, 4, 3]), mapa: new Map() });
+    expect(uma.partes[0].invertidasReduzida).toBeGreaterThan(0);
+    expect(uma.ok).toBe(false);
+  });
+
+  it('o teto vale entre as amostras da ida do redutor e as da conferência: o recorte do retrovisor a 0,2 mm e 2 graus', () => {
+    const j = JSON.parse(gunzipSync(readFileSync(new URL('../../docs/modelar/banco-de-provas/reduzir-poligonos-2026-11-27/recorte-retrovisor-direito.json.gz', import.meta.url))).toString());
+    const m = { V: new Map(j.V), F: new Map(j.F) };
+    const r = reduzirMalha(m, { toleranciaMm: 0.2, normalGraus: 2 });
+    const c = conferirReducao(m, r, { toleranciaMm: 0.2, normalGraus: 2 });
+    expect(c.todos.normalMaxGraus).toBeLessThanOrEqual(2);
+    expect(c.todos.desvioMaxMm).toBeLessThanOrEqual(0.2);
+    expect(c.ok).toBe(true);
+  });
+
+  it('recusa teto que não é número finito (Infinity, NaN) chamando o redutor direto', () => {
+    for (const opcoes of [{ toleranciaMm: Infinity }, { normalGraus: Infinity }, { quinaGraus: Infinity }, { toleranciaMm: NaN }]) expect(() => reduzirMalha(cubo(2), opcoes)).toThrow(/finitos e positivos/);
+  });
+
   it('recusa parâmetro inválido', () => {
-    expect(() => reduzirMalha(cubo(2), { toleranciaMm: 0 })).toThrow(/positivos/);
+    expect(() => reduzirMalha(cubo(2), { toleranciaMm: 0 })).toThrow(/finitos e positivos/);
   });
 
   it('o teto vem como número inteiro do texto: `0.05abc`, vazio e Infinity são recusados', async () => {
@@ -283,6 +311,6 @@ describe('o redutor na exportação OBJ', () => {
     expect([o.reduzir, o.toleranciaMm, o.normalGraus]).toEqual([true, 0.02, 1.5]);
     expect(parseArgs(['--arquivo=a.js']).reduzir).toBe(false);
     const m = grade({ nx: 4, ny: 4, pos: (i, j) => [i, j, 0] });
-    await expect(exportarArquivoObj({ carregada: { receita: {}, nome: 'chapa', neutro: m }, reduzir: true, toleranciaMm: -1, saida: join(tmpdir(), 'nao-grava.obj') })).rejects.toThrow(/positivos/);
+    await expect(exportarArquivoObj({ carregada: { receita: {}, nome: 'chapa', neutro: m }, reduzir: true, toleranciaMm: -1, saida: join(tmpdir(), 'nao-grava.obj') })).rejects.toThrow(/finitos e positivos/);
   });
 });

@@ -125,7 +125,7 @@ export function conferirReducao(original, reduzida, { unidade = 0.001, divisoesO
     const iO = criarIndice(o, celula), iR = criarIndice(r.length ? r : [], celula);
     let ida = 0, volta = 0, nAmostras = 0; const nIda = [], nVolta = []; let acimaIda = 0, acimaVolta = 0;
     const pior = { graus: 0, triangulo: null }; let empatesDescartados = 0;
-    const chave = (t) => [...t.vs].sort().join('|');
+    const chave = (t) => { const v = t.vs.map(String); const i = v.indexOf([...v].sort()[0]); return [v[i], v[(i + 1) % 3], v[(i + 2) % 3]].join('|'); }; /* a ordem dos vértices (o enrolamento) conta: o triângulo de volta trocada não é o igual */
     const chavesO = new Set(o.map(chave)), chavesR = new Set(r.map(chave));
     const normais = (ts, outro, indice, n, lista, divisoes, chavesDoOutro, descartaEmpate) => {
       let max = 0, acima = 0;
@@ -142,8 +142,10 @@ export function conferirReducao(original, reduzida, { unidade = 0.001, divisoesO
           const cen = [0, 1, 2].map((k) => (t.p[0][k] + t.p[1][k] + t.p[2][k]) / 3);
           for (const q of [cen, ...amostrasInteriores(t, divisoesNormal)]) {
             const { d } = indice(q);
-            const angulos = [];
-            for (const idx of indice.em(q, d + (descartaEmpate ? empateMm : 1e-6))) { const al = outro[idx]; const cos = dot(t.nea.n, al.nea.n); if (al.nea.area > 0 && cos > 0) angulos.push(Math.acos(Math.min(1, cos)) * RAD); }
+            const angulos = []; let opostos = 0;
+            for (const idx of indice.em(q, d + (descartaEmpate ? empateMm : 1e-6))) { const al = outro[idx]; if (!(al.nea.area > 0)) continue; const cos = dot(t.nea.n, al.nea.n); if (cos > 0) angulos.push(Math.acos(Math.min(1, cos)) * RAD); else opostos++; }
+            /* o mais perto só tem a normal oposta (a parede de trás de uma casca fina fica mais longe e não cai aqui): o triângulo está virado, 180 graus */
+            if (!angulos.length && opostos && d <= toleranciaMm * (1 + 1e-9) + 1e-9) angulos.push(180);
             if (!angulos.length) continue;
             const melhor = Math.min(...angulos);
             if (descartaEmpate && Math.max(...angulos) - melhor > ANGULO_DO_EMPATE) { empatesDescartados++; continue; }
@@ -192,6 +194,6 @@ export function conferirReducao(original, reduzida, { unidade = 0.001, divisoesO
     bordaOriginal: contagemDeArestas(O).borda, lacosOriginal: contagemDeArestas(O).lacos,
   };
   const ok = todos.desvioMaxMm <= toleranciaMm * (1 + 1e-9) + 1e-9 && todos.normalMaxGraus <= normalGraus + 1e-9 && !problemas.length
-    && partes.every((p) => p.lacosOriginal === p.lacosReduzida && p.multiplasOriginal === p.multiplasReduzida && p.fechadaOriginal === p.fechadaReduzida && p.degeneradosReduzida <= p.degeneradosOriginal);
+    && partes.every((p) => p.lacosOriginal === p.lacosReduzida && p.multiplasOriginal === p.multiplasReduzida && p.invertidasReduzida <= p.invertidasOriginal && p.fechadaOriginal === p.fechadaReduzida && p.degeneradosReduzida <= p.degeneradosOriginal);
   return { ok, toleranciaMm, normalGraus, partes, todos, problemas };
 }
