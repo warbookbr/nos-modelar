@@ -182,6 +182,7 @@ Outra ferramenta chama, ou é ferramenta de manutenção, que ninguém chama ao 
 - `modelar/vinco-oculto.mjs`
 - `modelar/vistas-da-receita.mjs`
 - `modelar/vistas-texturizadas.mjs`
+- `modelar/volume-das-booleanas.mjs`
 
 ## Apoio de teste
 

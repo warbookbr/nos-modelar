@@ -6,6 +6,7 @@
 > algum arquivo-fonte estiver sem cabeçalho.
 
 2547 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2552 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -253,6 +254,11 @@
 ## docs/modelar/banco-de-provas/aviao-receita-2026-10-15/
 
 - `TRADUCAO.md` — O esboço do avião traduzido para o andaime
+
+## docs/modelar/banco-de-provas/booleana-por-volume-2026-11-29/
+
+- `README.md` — Booleana conferida por volume: a medida (fatia 1)
+- `tabela-completa.md` — Tabela completa de volume das booleanas (2026-11-29)
 
 ## docs/modelar/banco-de-provas/braco-de-prova-2026-11-23/
 
@@ -1531,6 +1537,8 @@
 - `triangulacao-colinear.test.mjs` — triangulacao-colinear.test.mjs — face com canto colinear não sai em triângulo de área nula. O polígono com um canto no meio de uma aresta é válido (a boolean…
 - `triangulacao-face.js` — triangulacao-face.js — triangulação dos triângulos de UMA face plana. O leque a partir do canto 0 põe dezenas de triângulos longos e finos num único vértice …
 - `uso-operacoes.js` — uso-operacoes.js — contratos Agent-First executáveis das operações nativas. A tabela descreve como chamar a capacidade; o executor continua decidindo a geome…
+- `volume-da-booleana.js` — volume-da-booleana.js — a medida que confere o que uma booleana entregou: o volume com sinal da malha fechada que o núcleo devolveu, contra o volume que a Ma…
+- `volume-da-booleana.test.mjs` — volume-da-booleana.test.mjs — a medida de volume da booleana nos dois sentidos: acerta onde o volume é conhecido e acusa o defeito plantado (malha de volume …
 
 ## procedural/nucleo/auxiliares/
 
@@ -4511,6 +4519,8 @@
 - `vistas-para-critica.mjs` — vistas-para-critica.mjs — monta, numa chamada, o pacote que a crítica visual precisa receber: as imagens e o pedido pronto.
 - `vistas-para-critica.test.mjs` — vistas-para-critica.test.mjs — o pacote que a crítica visual recebe: o prefixo que apaga as imagens velhas pega só as da peça pedida, a unidade do alvo sai d…
 - `vistas-texturizadas.mjs` — vistas-texturizadas.mjs — três vistas de uma peça do acervo COM a textura que a exportação OBJ gera, para quem precisa julgar o acabamento (eletrodoméstico, …
+- `volume-das-booleanas.mjs` — volume-das-booleanas.mjs — o volume do que cada booleana entrega, contra o da Manifold direta sobre os mesmos operandos.
+- `volume-das-booleanas.test.mjs` — volume-das-booleanas.test.mjs — a ferramenta que mede o volume de cada booleana, nos dois sentidos: mede certo onde o volume é conhecido, acusa o caso do bac…
 - `zebra-numerica.mjs` — zebra-numerica.mjs — a zebra da bancada contada em número: quantas ilhas de reflexo, e quantos laços fechados de listra, a superfície limite da chapa tem em …
 - `zebra-numerica.test.mjs` — zebra-numerica.test.mjs — a zebra numérica nas chapas de prova da correção de superfície: o controle sem ruído não tem laço fechado e o com ruído tem, o núme…
 
