@@ -25,30 +25,30 @@ export function passosRetrovisores(proxId) {
     passos.push(['parte', { nome: 'retrovisorEsquerdo', material: mat, sel: { origem: { op: 'espelha', id: idE, de: oD } } }]);
   };
 
-  /* 1. Base triangular encaixada na coluna A da porta (com folga zero na borracha) */
+  /* 1. Base triangular preta, baixa, no canto de baixo da frente da janela: assenta na borda da porta, à frente do vidro, com a ponta de cima escondida atrás da caixa e antes da diagonal da frente do vidro (o vidro começa em z 688 em y 962 e a diagonal sobe para trás) e a frente dentro da borda da porta */
   emitirPar((id) => {
-    const ty0 = 956; const ty1 = 1062;
-    const tzF = 636; const tzT = 528;
+    const ty0 = 950; const ty1 = 1016;
+    const tzTras0 = 700; const tzFrente0 = 768; const tzPonta = 656;
     const x0Out = xVidroPorta(ty0) + 5; const x0In = xVidroPorta(ty0) - 9;
     const x1Out = xVidroPorta(ty1) + 5; const x1In = xVidroPorta(ty1) - 9;
     const verts = [
-      [m(x0In), m(ty0), m(tzT)], [m(x0Out), m(ty0), m(tzT)],
-      [m(x0Out), m(ty0), m(tzF)], [m(x0In), m(ty0), m(tzF)],
-      [m(x1In), m(ty1), m(tzT)], [m(x1Out), m(ty1), m(tzT)],
+      [m(x0In), m(ty0), m(tzTras0)], [m(x0Out), m(ty0), m(tzTras0)],
+      [m(x0Out), m(ty0), m(tzFrente0)], [m(x0In), m(ty0), m(tzFrente0)],
+      [m(x1In), m(ty1), m(tzPonta)], [m(x1Out), m(ty1), m(tzPonta)],
     ];
     const faces = [[0, 1, 2, 3], [0, 4, 5, 1], [1, 5, 2], [2, 5, 4, 3], [3, 4, 0]];
     return ['subdivisao', { origemId: id, niveis: 0, vertices: verts, faces }];
-  }, 'borrachaVidro');
+  }, 'plasticoPreto');
 
   /* 2. Pedestal articulado curto e encorpado (4 anéis elípticos suaves de x = 754 até x = 808) */
   emitirPar((id) => {
     const N = 16;
     /* estações [x, yCentro, zCentro, ry, rz] em mm — 100% contido dentro da face externa do triângulo (nunca vaza atrás nem na borda inclinada) */
     const est = [
-      [760, 982, 558, 20, 22],
-      [774, 988, 562, 20, 22],
-      [790, 994, 566, 21, 23],
-      [806, 998, 570, 22, 24],
+      [760, 982, 705, 20, 22],
+      [774, 988, 707, 20, 22],
+      [790, 994, 709, 21, 23],
+      [806, 998, 711, 22, 24],
     ];
     const verts = [];
     for (const [x, yc, zc, ry, rz] of est) {
@@ -78,7 +78,7 @@ export function passosRetrovisores(proxId) {
   /* 3. Carcaça aerodinâmica OCA varrida para trás (~15°), com borda de 6 mm e cavidade real de 14 mm */
   const xMin = 796; const xMax = 938;
   const xMid = (xMin + xMax) / 2; const rxBase = (xMax - xMin) / 2; // 71 mm -> 142 mm largura
-  const zBoca = (u) => 562 - 28 * ((u + 1) / 2); // alinhado à base triangular (528..636): boca em 562..534 e nariz em 636..584!
+  const zBoca = (u) => 680 - 28 * ((u + 1) / 2); // sobre a base triangular (z 656 a 768): boca em 680..652 e nariz em 754..702
   const yCentro = (u) => 1004 + 1 * ((u + 1) / 2); // base da concha em y = 958 alinhada à base triangular (y = 956)
   const ryLocal = (u) => 46 - 4 * ((u + 1) / 2); // altura 92 mm interno -> 84 mm na ponta externa
   const profLocal = (u) => 74 - 24 * ((u + 1) / 2); // gota aerodinâmica: 74 mm interno -> 50 mm na ponta externa
