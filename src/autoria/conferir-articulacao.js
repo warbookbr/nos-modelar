@@ -168,7 +168,7 @@ export function conferirArticulacao(montagemResolvida, declaracao, opcoes = {}) 
   const centroDoEixo = portaFixa.centro;
 
   const juntaDaPose = { tipo: articulacao.tipo, eixo: direcao, centro: centroDoEixo };
-  const poseNoValor = (folha, valor) => ({ escala: 1, ...poseDaJuntaNoValor(poseBase(folha), juntaDaPose, valor) });
+  const poseNoValor = (folha, valor) => ({ ...poseDaJuntaNoValor(poseBase(folha), juntaDaPose, valor), escala: 1 });
 
   const solidosFixos = fixos.map((folha) => prepararSolido(folha.definicao?.neutro, poseBase(folha), folha.caminho));
   const memoriaMoveis = new Map();
@@ -366,7 +366,7 @@ export function conferirAberturasSimultaneas(montagemResolvida, declaracoes, opc
     if (!memoria.has(k)) {
       const { articulacao, direcao, centro } = preparadas[indice];
       const base = poseBase(folha);
-      const pose = { escala: 1, ...poseDaJuntaNoValor(base, { tipo: articulacao.tipo, eixo: direcao, centro }, valor) };
+      const pose = { ...poseDaJuntaNoValor(base, { tipo: articulacao.tipo, eixo: direcao, centro }, valor), escala: 1 };
       memoria.set(k, prepararSolido(folha.definicao?.neutro, pose, folha.caminho));
     }
     return memoria.get(k);
