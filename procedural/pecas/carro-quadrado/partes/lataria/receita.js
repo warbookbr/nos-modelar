@@ -90,7 +90,7 @@ export const TABELA = {
     /* Curva 4: borda interna acompanha o trapézio da tampa (634 embaixo subindo para 664 em cima) */
     lanternaTraseira: [[634, 530, 8], [756, 530, 10], [728, 842, 16], [664, 842, 10]],
     /* portinhola real do tanque de combustível na lateral traseira direita (+x) com cantos arredondados */
-    tampaTanque: [[-1346, 655, 16], [-1496, 655, 16], [-1496, 795, 16], [-1346, 795, 16]],
+    tampaTanque: [[-1436, 600, 16], [-1586, 600, 16], [-1586, 740, 16], [-1436, 740, 16]],
   },
   parachoqueDianteiro: {
     y0: 282, y1: 524, xTrilho: 785, zFrente: 1932, zLateral: 1400, raioCanto: 98,
