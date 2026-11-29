@@ -7,6 +7,7 @@ import { derivarParachoques, passosParachoques } from './receita/parachoques.js'
 import { ALIASES_FRENTE_TRASEIRA, passosFrenteTraseira } from './receita/frente-traseira.js';
 import { derivarCapo, passosCapo, passoVaoCapoNaChapa } from './receita/capo.js';
 import { passosAcabamentos } from './receita/acabamentos.js';
+import { passosTeto } from './receita/teto.js';
 import { passosRetrovisores } from './receita/retrovisor.js';
 import { derivarForros, passosRodas } from './receita/rodas.js';
 
@@ -120,6 +121,11 @@ export const TABELA = {
     seta: { x0: 704, x1: 780, y0: 592.3, y1: 731.7, z0: 1924, z1: 2002 },
     placa: { larg: 356, alt: 120, yCentro: 394, z0: 2054, z1: 2070 },
     neblina: { xCentro: 510, yCentro: 332, larg: 158, alt: 44, z0: 2024, z1: 2058 },
+  },
+  /* a calha preta: da coluna do para-brisa, logo atrás do retrovisor, até o fim do teto; pontos (x, y, z) sobre a pele, vistos de fora e de cima a 45 graus */
+  calhaTeto: {
+    vista: [1, 1, 0], largura: 16, altura: 6, chanfro: 2, deslocamentoMm: -2, suavizarNormal: 3,
+    pontos: [[685, 1027, 700], [672, 1101, 620], [666, 1162, 540], [652, 1222, 460], [632, 1277, 400], [620, 1306, 365], [610, 1328, 330], [604, 1341, 300], [604, 1357, 100], [604, 1366, -300], [604, 1365, -700], [604, 1364, -1100], [604, 1359, -1480]],
   },
   traseiraPecas: {
     lanterna: { x0: 655, x1: 776, yRe: [540, 610], yFreio: [610, 735], ySeta: [735, 810], zCarc0: -2008, zCarc1: -1918, zFrente: -2020, zTras: -1924 },
@@ -298,6 +304,7 @@ export function gerarPassos(T) {
     ...passosFrenteTraseira(T, proxId),
     ...passosRodas(T, forros, proxId),
     ...passosAcabamentos(T, proxId),
+    ...passosTeto(T, passosChapa, rede.pontos, proxId),
     ...passosRetrovisores(proxId),
   ];
 }
@@ -308,6 +315,7 @@ export const CONTATOS = [
   { par: ['chapa', 'forroDosArcos'], motivo: 'o forro preto de cada arco encosta na aba da chapa em volta do arco' },
   { par: ['chapa', 'frisoLateral'], motivo: 'friso lateral embute na chapa da lateral' },
   { par: ['chapa', 'saiaLateral'], motivo: 'a saia plástica de baixo embute na soleira da chapa, de um arco ao outro' },
+  { par: ['chapa', 'calhaTeto'], motivo: 'a calha preta embute 2 mm na chapa, da coluna do para-brisa à beira do teto' },
   { par: ['chapa', 'gradeFrontal'], motivo: 'fundo da grade encosta na borda interna do vão frontal' },
   { par: ['chapa', 'farol'], motivo: 'carcaça do farol encosta na borda interna do vão frontal' },
   { par: ['gradeFrontal', 'farol'], motivo: 'a grade frontal encosta na borda interna inclinada dos faróis' },
@@ -377,6 +385,7 @@ const receita = {
       { nome: 'rodas', forma: 'As quatro rodas do andaime (raio 290, largura 205 mm): pneu com ombro redondo, aro de prato rebaixado e calota', tecnica: 'lathe em x com três perfis por roda, em materiais da receita' },
       { nome: 'saiaLateral', forma: 'Faixa plástica preta na parte de baixo da lateral, entre os arcos, y 258 a 330, com as pontas cortadas pelos arcos', tecnica: 'conformarNaChapa em trilho sobre a soleira da chapa, com simetria em x, e subtrair pelo cilindro de cada arco' },
       { nome: 'frisoLateral', forma: 'Barras pretas laterais em y 515 entre os arcos', tecnica: 'conformarNaChapa em trilho sobre a chapa com simetria em x' },
+      { nome: 'calhaTeto', forma: 'Calha preta de 16 mm que começa na coluna do para-brisa, logo atrás do retrovisor, e corre pela beira do teto até o começo da dobra para a traseira', tecnica: 'conformarNaChapa em trilho sobre a chapa, com simetria em x, vista de fora e de cima a 45 graus' },
       { nome: 'gradeFrontal', forma: 'Caixa escura recuada com 7 lâminas horizontais no centro do vão frontal', tecnica: 'Subdivisão trapezoidal acompanhando a inclinação dos faróis' },
       { nome: 'farol', forma: 'Par de faróis trapezoidais com máscara prata, parábola refletora 3D e lente estriada vertical', tecnica: 'Subdivisão espelhada em x com lente transparente estriada' },
       { nome: 'setaDianteira', forma: 'Par de setas âmbar curvas nos cantos externos da frente com estrias horizontais', tecnica: 'Subdivisão curva envolvente espelhada em x' },
