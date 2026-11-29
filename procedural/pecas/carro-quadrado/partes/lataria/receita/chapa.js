@@ -8,6 +8,9 @@ export const m = (mm) => mm / 1000;
 const NIVEIS = ['soleira', 'baixo', 'meio', 'apoio', 'vinco', 'cintura', 'quina', 'eixo'];
 const LADO = 6; // soleira..cintura (0..5) fecham a frente e a traseira; quina (6) e eixo (7) formam teto/capô/vidro traseiro
 
+/* o nível 'apoio' abaixo do vinco: `T.apoio.abaixoMm` (40 mm se a tabela não diz) é a largura da faixa de faces entre ele e o vinco, e `T.apoio.foraMm` (0 se não diz, ou o de `foraPorEstacao` na estação) o leva para fora da reta que vai do meio ao vinco, o que faz da faixa uma faceta inclinada para dentro, mais que a pele de baixo e a de cima */
+const apoioDe = (T, z) => ({ abaixoMm: T.apoio?.abaixoMm ?? 40, foraMm: T.apoio?.foraPorEstacao?.[String(z)] ?? T.apoio?.foraMm ?? 0 });
+
 /* deriva o nível auxiliar 'apoio' (~38 mm abaixo de 'vinco') a partir da seção de 7 níveis de TABELA.secoes,
    garantindo faixa uniforme em valência 4 ao longo de todo o vinco L4 */
 function pontoSecao(T, z, j) {
@@ -17,9 +20,10 @@ function pontoSecao(T, z, j) {
     /* apoio: 38 mm abaixo de vinco (s[3]), interpolado na superfície entre meio (s[2]) e vinco (s[3]) */
     const [x2, y2] = s[2];
     const [x3, y3] = s[3];
-    const yAp = y3 - 40;
+    const ap = apoioDe(T, z);
+    const yAp = y3 - ap.abaixoMm;
     const t = y3 === y2 ? 1 : Math.max(0, Math.min(1, (yAp - y2) / (y3 - y2)));
-    return [x2 + (x3 - x2) * t, yAp, z];
+    return [x2 + (x3 - x2) * t + ap.foraMm, yAp, z];
   }
   if (j < 7) return [s[j - 1][0], s[j - 1][1], z];
   return [0, s[6], z];
@@ -52,9 +56,10 @@ function criarAvaliadorLateral(T) {
     if (j === 3) {
       const [x2, y2] = sec[2];
       const [x3, y3] = sec[3];
-      const yAp = y3 - 40;
+      const ap = apoioDe(T, z);
+      const yAp = y3 - ap.abaixoMm;
       const t = y3 === y2 ? 1 : Math.max(0, Math.min(1, (yAp - y2) / (y3 - y2)));
-      return [x2 + (x3 - x2) * t, yAp];
+      return [x2 + (x3 - x2) * t + ap.foraMm, yAp];
     }
     return [sec[j - 1][0], sec[j - 1][1]];
   };
@@ -160,14 +165,20 @@ function calcularChapa(T) {
   zs.forEach((z, i) => {
     const p = i === 0 || i === iJ ? { peso: 0.05 } : {};
     /* a seção sobe em duas curvas, de soleira a vinco e de vinco a cintura: uma só Catmull-Rom por vinco e cintura arredondava o vinco (a tangente passava contínua por ele e a quebra de 33 graus virava uma curva de 40 mm de largura) */
-    curvas.push({ nome: `S${i}_baixo`, pontos: [0, 1, 2, 3, 4].map((j) => nome(i, j)), passo: PASSO_VERTICAL, ...p });
+    /* com `T.apoio.faceta`, a faixa de faces entre o apoio e o vinco é uma faceta reta, em curva própria, e não o fim da curva suave de baixo */
+    if (T.apoio?.faceta) {
+      curvas.push({ nome: `S${i}_baixo`, pontos: [0, 1, 2, 3].map((j) => nome(i, j)), passo: PASSO_VERTICAL, ...p });
+      curvas.push({ nome: `S${i}_faceta`, pontos: [nome(i, 3), nome(i, 4)], ...p });
+    } else {
+      curvas.push({ nome: `S${i}_baixo`, pontos: [0, 1, 2, 3, 4].map((j) => nome(i, j)), passo: PASSO_VERTICAL, ...p });
+    }
     curvas.push({ nome: `S${i}_alto`, pontos: [nome(i, 4), nome(i, 5)], ...p });
     curvas.push({ nome: `S${i}_pilar`, pontos: [nome(i, 5), nome(i, 6)], ...p });
     /* a seção do teto chega horizontal ao plano de simetria nas estações da coroa: reta, ela dobrava o teto numa cumeeira de 3 graus em x = 0 */
     const coroa = T.coroaDoTeto && i >= T.coroaDoTeto.de && i <= T.coroaDoTeto.ate;
     curvas.push({ nome: `S${i}_teto`, pontos: [nome(i, 6), nome(i, 7)], ...p, ...(coroa ? { tangenteNoPlano: true } : {}) });
   });
-  const curvaS = (i, j) => (j < 4 ? `S${i}_baixo` : j === 4 ? `S${i}_alto` : j === 5 ? `S${i}_pilar` : `S${i}_teto`);
+  const curvaS = (i, j) => (j < 4 && !(j === 3 && T.apoio?.faceta) ? `S${i}_baixo` : j === 3 ? `S${i}_faceta` : j === 4 ? `S${i}_alto` : j === 5 ? `S${i}_pilar` : `S${i}_teto`);
 
   /* níveis inferiores (soleira, baixo, meio) pulam os dois vãos de arco (i = 1 dianteiro, i = 5 traseiro);
      apoio (j = 3) forma a borda superior dos vãos de arco, mantendo vinco (j = 4) 100% em valência 4 com faixa uniforme de 40 mm;
@@ -184,9 +195,10 @@ function calcularChapa(T) {
     if (j === 3) {
       const [x2, y2] = s[2];
       const [x3, y3] = s[3];
-      const yAp = y3 - 40;
+      const ap = apoioDe(T, z);
+      const yAp = y3 - ap.abaixoMm;
       const t = y3 === y2 ? 1 : Math.max(0, Math.min(1, (yAp - y2) / (y3 - y2)));
-      return fixo([x2 + (x3 - x2) * t, yAp, z]);
+      return fixo([x2 + (x3 - x2) * t + ap.foraMm, yAp, z]);
     }
     if (j < 7) return fixo([s[j - 1][0], s[j - 1][1], z]);
     return fixo([0, s[6], z]);
@@ -208,7 +220,7 @@ function calcularChapa(T) {
   };
 
   NIVEIS.forEach((_, j) => {
-    const vinco = j === 4 ? T.vincos.lateral : j === 5 ? T.vincos.cintura : j === 6 ? T.vincos.quina : undefined;
+    const vinco = j === 3 ? T.vincos.apoio : j === 4 ? T.vincos.lateral : j === 5 ? T.vincos.cintura : j === 6 ? T.vincos.quina : undefined;
     if (j >= 3) {
       const pts = [];
       for (let i = 0; i < zs.length; i += 1) {

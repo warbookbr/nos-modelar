@@ -18,23 +18,23 @@ export const TABELA = {
   secoes: {
     1820:    [[760, 290], [795, 425], [810, 610], [806, 736], [768, 774], [696, 782], 786],
     1720:    [[771, 263], [803, 425], [818, 613], [812, 750], [767, 798], [702, 807], 812],
-    832:     [[795, 255], [825, 425], [840, 625], [836, 782], [776, 909], [728, 924], 934],
-    310:     [[795, 255], [825, 425], [840, 630], [836, 794], [775, 945], [612, 1422], 1440],
-    '-300':  [[795, 255], [825, 425], [840, 632], [836, 809], [775, 945], [612, 1442], 1458],
-    '-620':  [[795, 255], [825, 425], [840, 632], [836, 817], [775, 945], [612, 1441], 1457],
-    '-1620': [[785, 258], [815, 426], [830, 630], [833, 841], [772, 944], [634, 1340], 1355],
+    832:     [[795, 255], [825, 425], [840, 625], [816, 782], [776, 909], [728, 924], 934],
+    310:     [[795, 255], [825, 425], [840, 630], [816, 794], [775, 945], [612, 1422], 1440],
+    '-300':  [[795, 255], [825, 425], [840, 632], [814, 809], [775, 945], [612, 1442], 1458],
+    '-620':  [[795, 255], [825, 425], [840, 632], [812, 817], [775, 945], [612, 1441], 1457],
+    '-1620': [[785, 258], [815, 426], [830, 630], [826, 841], [772, 944], [634, 1340], 1355],
     '-1700': [[778, 265], [806, 428], [821, 628], [822, 844], [764, 942], [664, 1215], 1225],
     '-1850': [[762, 285], [789, 430], [799, 625], [777, 848], [748, 931], [708, 962], 968],
   },
   /* estações intermediárias preservadas nas curvas superiores (apoio..eixo) acima dos vãos dos arcos para manter alinhamento exato com o capô */
   secoesIntermediarias: {
-    1550:    [[780, 255], [810, 425], [825, 615], [820, 762], [766, 818], [708, 828], 834],
-    1235:    [[790, 255], [820, 425], [835, 620], [832, 772], [774, 858], [718, 868], 876],
+    1550:    [[780, 255], [810, 425], [825, 615], [814, 762], [766, 818], [708, 828], 834],
+    1235:    [[790, 255], [820, 425], [835, 620], [818, 772], [774, 858], [718, 868], 876],
     /* na reta entre 1235 e 832: sem ela a curva longitudinal afundava o para-lama até 15 mm abaixo da borda reta do capô em z 1000, puxada pela subida da coluna A logo depois de 832 (medido em 2026-11-28) */
-    1000:    [[792.9, 255], [822.9, 425], [837.9, 622.9], [834, 778], [775.2, 887.7], [723.8, 900.7], 909.8],
-    '-1125': [[795, 255], [825, 425], [840, 632], [836, 829], [775, 945], [612, 1440], 1456],
+    1000:    [[792.9, 255], [822.9, 425], [837.9, 622.9], [814, 778], [775.2, 887.7], [723.8, 900.7], 909.8],
+    '-1125': [[795, 255], [825, 425], [840, 632], [810, 829], [775, 945], [612, 1440], 1456],
     /* o teto fica alto até aqui e a dobra para a traseira e para a coluna D fica entre esta estação e -1620: sem ela o teto descia 100 mm desde -1125, numa rampa larga acima do vidro traseiro, e a borda do teto deixava de correr paralela ao topo do vidro lateral antes do canto dele (z -1435) */
-    '-1480': [[787.8, 257.2], [817.8, 425.7], [832.8, 630.6], [835, 838], [773, 944.3], [618, 1432], 1448],
+    '-1480': [[787.8, 257.2], [817.8, 425.7], [832.8, 630.6], [822, 838], [773, 944.3], [618, 1432], 1448],
   },
   frente: [
     [0, 290, 1855],
@@ -55,8 +55,10 @@ export const TABELA = {
   tetoMonotono: { de: 3 },
   /* estações (índices de `estacoes`) cuja seção do teto chega horizontal ao plano de simetria */
   coroaDoTeto: { de: 3, ate: 7 },
-  /* o vinco lateral (o nível `vinco` das seções, y do terceiro ponto de cada uma) é uma reta que sobe 1,4 grau para trás: y 797 em z 199 (a porta) e 772 em z 1.235 (o para-lama), do topo do farol (y 736) ao topo da lanterna (y 848), uns 85 mm abaixo da maçaneta; a seção sobe em duas curvas (soleira a vinco, vinco a cintura) com vinco vivo, e o ombro de vinco a cintura é reta de 24 graus, que põe a pele em x 818 em y 850 (era 836) */
-  vincos: { lateral: 1, cintura: 0.28, quina: 0.14 },
+  /* o vinco lateral (o nível `vinco` das seções, y do terceiro ponto de cada uma) é uma reta que sobe 1,4 grau para trás: y 797 em z 199 (a porta) e 772 em z 1.235 (o para-lama), do topo do farol (y 736) ao topo da lanterna (y 848), uns 85 mm abaixo da maçaneta; a seção sobe em três curvas (soleira a apoio, a faceta do apoio ao vinco e vinco a cintura) com dobra viva no apoio e no vinco; a quebra de uns 21 graus virou uma faceta de 24 mm a uns 29 graus para dentro (`T.apoio`) entre a pele de baixo (uns 6 graus) e a de cima (uns 15), e o nível `vinco` entra até 26 mm (x 810 a 818 na porta e no para-lama, era 832 a 836) para que a pele em y 850 fique em x 795 a 803 e não passe da de antes (809 a 824) */
+  vincos: { lateral: 1, cintura: 0.28, quina: 0.14, apoio: 1 },
+  /* o vinco lateral é uma faceta de 24 mm (do apoio ao vinco), reta e inclinada uns 30 graus para dentro, com a pele de baixo e a de cima quase no mesmo plano: o apoio sai 10 mm para fora da reta do meio ao vinco e é uma dobra viva, como o vinco; abaixo de uns 20 mm a espessura de 8 mm inverte as faces da faixa (o raio local no vinco vivo é a largura da faixa e cai pela metade a cada nível) */
+  apoio: { abaixoMm: 24, foraMm: 10, faceta: true, foraPorEstacao: { 1820: 0, 1720: 0, 1550: 3, 1235: 8, '-1480': 6, '-1620': 3, '-1700': 0, '-1850': 0 } },
   arcos: {
     /* o ombro: a chapa alarga em volta do arco (o deslocamento para fora, em mm, na borda e em cada faixa), com a aba dobrada para dentro */
     ombro: { baseMm: 12, faixas: [{ larguraMm: 24, deslocamentoMm: 20 }, { larguraMm: 30, deslocamentoMm: 0, vinco: 0.5 }], aba: { profundidadeMm: 26, anguloGraus: 60, vinco: 0.6 } },

@@ -291,13 +291,13 @@ export function passosParachoques(T, varridos, proxId, passosChapa, pontosChapa,
   /* maçanetas de puxar em cada porta (logo à frente da fenda traseira e abaixo da cintura): a barra de puxar sobre uma placa escura rebaixada, mais alta e mais comprida que ela, e a fechadura, um bloco pequeno acima da barra, perto da fenda de trás */
   for (const [sinal, partePorta] of [[1, 'portaDireita'], [-1, 'portaEsquerda']]) {
     const idPlaca = proxId();
-    passos.push(['chamferBox', { origemId: idPlaca, larg: m(10), alt: m(50), prof: m(176), chanfro: m(3), em: [m(sinal * 820.5), m(850), m(-285)] }]);
+    passos.push(['chamferBox', { origemId: idPlaca, larg: m(10), alt: m(50), prof: m(176), chanfro: m(3), em: [m(sinal * 805.2), m(850), m(-285)] }]);
     passos.push(['parte', { nome: partePorta, material: 'plasticoPreto', sel: { origem: { op: 'chamferBox', id: idPlaca } } }]);
     const idMac = proxId();
-    passos.push(['chamferBox', { origemId: idMac, larg: m(26), alt: m(18), prof: m(148), chanfro: m(5), em: [m(sinal * 821.5), m(848), m(-285)] }]);
+    passos.push(['chamferBox', { origemId: idMac, larg: m(26), alt: m(18), prof: m(148), chanfro: m(5), em: [m(sinal * 805.9), m(848), m(-285)] }]);
     passos.push(['parte', { nome: partePorta, material: 'plasticoFosco', sel: { origem: { op: 'chamferBox', id: idMac } } }]);
     const idFech = proxId();
-    passos.push(['chamferBox', { origemId: idFech, larg: m(16), alt: m(20), prof: m(20), chanfro: m(5), em: [m(sinal * 812), m(884), m(-335)] }]);
+    passos.push(['chamferBox', { origemId: idFech, larg: m(16), alt: m(20), prof: m(20), chanfro: m(5), em: [m(sinal * 802), m(884), m(-335)] }]);
     passos.push(['parte', { nome: partePorta, material: 'plasticoFosco', sel: { origem: { op: 'chamferBox', id: idFech } } }]);
   }
 
