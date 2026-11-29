@@ -190,6 +190,17 @@ describe('o redutor na exportação OBJ', () => {
     rmSync(pasta, { recursive: true, force: true }); pasta = undefined;
   });
 
+  it('o triângulo que sobra de uma face de quatro lados (id `n#1`) também se exporta', async () => {
+    const g = grade({ nx: 8, ny: 8, pos: (i, j) => [i, j, i === 4 && j === 4 ? 0.2 : 0] });
+    const num = new Map([...g.V.keys()].map((k, i) => [k, i + 1]));
+    const m = { V: new Map([...g.V].map(([k, p]) => [num.get(k), p])), F: new Map([...g.F].map(([k, f], i) => [i + 1, { ...f, id: i + 1, vs: f.vs.map((v) => num.get(v)) }])) };
+    expect([...reduzirMalha(m).F.keys()].some((id) => String(id).includes('#'))).toBe(true);
+    const r = await exporta('x', { carregada: { receita: {}, nome: 'chapa', neutro: m }, reduzir: true });
+    expect(r.reducao.triangulosDepois).toBe(r.diagnostico.totalTriangulos);
+    expect(r.reducao.triangulosDepois).toBeLessThan(128);
+    rmSync(pasta, { recursive: true, force: true }); pasta = undefined;
+  });
+
   it('a opção grava menos triângulos, repete o mesmo arquivo e não toca a malha que o núcleo mede', async () => {
     const g = grade({ nx: 20, ny: 20, pos: (i, j) => [i, j, 0] });
     /* a exportação pede id inteiro */

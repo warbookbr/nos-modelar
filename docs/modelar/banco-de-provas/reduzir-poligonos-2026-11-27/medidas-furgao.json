@@ -1,7 +1,7 @@
 {
- "executarReceitaMs": 66391,
+ "executarReceitaMs": 51160,
  "facesDaMalha": 262947,
- "reduzirMs": 63228,
+ "reduzirMs": 36443,
  "estatisticas": {
   "triangulosAntes": 521976,
   "triangulosDepois": 369360,
@@ -15,9 +15,9 @@
  },
  "sha256": "f15ff34a99edd6373baf75aea1776201a600b217f3917ab17118ecc857a3d49a",
  "sha256DaSegundaExecucao": "f15ff34a99edd6373baf75aea1776201a600b217f3917ab17118ecc857a3d49a",
- "segundaExecucaoMs": 66480,
+ "segundaExecucaoMs": 40135,
  "repete": true,
- "conferirMs": 252923,
+ "conferirMs": 220524,
  "conferencia": {
   "ok": true,
   "todos": {

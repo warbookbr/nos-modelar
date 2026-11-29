@@ -268,7 +268,9 @@ export async function exportarArquivoObj(opcoesArg) {
     const inicio = performance.now();
     const reduzida = reduzirMalha(neutro, { toleranciaMm, normalGraus });
     reducao = { ...reduzida.estatisticas, ms: Math.round(performance.now() - inicio) };
-    neutro = { V: reduzida.V, F: reduzida.F };
+    /* a exportação pede id de face inteiro, e o redutor nomeia o segundo triângulo de uma face `${id}#1`: os triângulos ganham o número da ordem */
+    let proximo = 1;
+    neutro = { V: reduzida.V, F: new Map([...reduzida.F.values()].map((f) => { const id = proximo++; return [id, { ...f, id }]; })) };
   }
 
   const nomeNormalizado = nome.replace(/[^a-zA-Z0-9_-]/g, '_');
