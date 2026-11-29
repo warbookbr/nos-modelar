@@ -310,3 +310,57 @@ describe('revisão adversarial', () => {
     for (let id = 0; id < 8; id++) expect(r.F.get(id)?.vs).toEqual(antes.F.get(id).vs);
   });
 });
+
+/* ---- a conferência por volume (plano da booleana conferida por volume, fatia 2) ---- */
+import { readFileSync } from 'node:fs';
+// @ts-expect-error — núcleo herdado em JavaScript.
+import { volumeDePoligonos } from '../volume-da-booleana.js';
+
+const fixtureDeVolume = (nome: string) => JSON.parse(readFileSync(new URL(`../../../tools/fixtures/booleana-por-volume/${nome}.json`, import.meta.url), 'utf8')).variantes as { nome: string; passos: any[] }[];
+const motivos = (n: N) => n.orfaos.map((o: any) => o.motivo).join('\n');
+const recusadaPorVolume = (n: N) => /o volume do resultado difere do da Manifold direta/.test(motivos(n));
+
+describe('conferência por volume: a booleana recusa o resultado que perdeu ou inventou matéria', () => {
+  /* defeito plantado: a parede fina do subtrair (backlog). O dado é da fixture da fatia 1, não do teste: o teste só roda os passos. */
+  const paredes = fixtureDeVolume('parede-abaixo-de-15-um-no-subtrair');
+  for (const nome of ['parede-30um', 'parede-15um', 'parede-10um', 'parede-5um']) {
+    it(`${nome}: recusa dizendo passo, operação, volume entregue, esperado, diferença e limite`, () => {
+      const n = nucleo(paredes.find((v) => v.nome === nome)!.passos);
+      expect(recusadaPorVolume(n)).toBe(true);
+      const o = n.orfaos.find((x: any) => /volume do resultado/.test(x.motivo));
+      expect(o.passo).toBe(2);
+      expect(o.op).toBe('subtrair');
+      expect(o.motivo).toMatch(/entregue [\d.e-]+, esperado [\d.e-]+, diferença [\d.e-]+ \([\d.]+%\), acima do limite [\d.e-]+/);
+    });
+  }
+  it('controle: a parede de 100 µm (erro de 0,14%, abaixo do limite) passa', () => {
+    expect(nucleo(paredes.find((v) => v.nome === 'parede-100um')!.passos).orfaos).toEqual([]);
+  });
+
+  /* defeito plantado: lâminas finas do intersectar, de 5 a 100 µm. Algumas já eram recusadas pelo portão de casca; a conferência acrescenta
+     o volume errado acima de 0,5% que antes passava. */
+  const quase = fixtureDeVolume('contato-quase-coincidente-no-intersectar');
+  const resultados = quase.map((v) => ({ nome: v.nome, n: nucleo(v.passos) }));
+  it('as lâminas de volume errado são recusadas dizendo o volume', () => {
+    expect(resultados.filter((r) => recusadaPorVolume(r.n)).length).toBeGreaterThanOrEqual(15);
+  });
+  it('controle: o contato quase coincidente de erro pequeno (quase-1, 1e-6) passa', () => {
+    expect(resultados.find((r) => r.nome === 'quase-1')!.n.orfaos).toEqual([]);
+  });
+  it('controle: booleana legítima de cada tipo segue passando', () => {
+    for (const op of ['unir', 'subtrair', 'intersectar']) expect(nucleo(com(op)).orfaos).toEqual([]);
+  });
+  it('a medida de polígonos dá um terço para a pirâmide de base 1 e altura 1', () => {
+    const V = new Map<number, number[]>([[1, [0, 0, 0]], [2, [1, 0, 0]], [3, [1, 1, 0]], [4, [0, 1, 0]], [5, [0.5, 0.5, 1]]]);
+    const piramide = [[1, 4, 3, 2], [1, 2, 5], [2, 3, 5], [3, 4, 5], [4, 1, 5]];
+    expect(volumeDePoligonos(piramide, (v: number) => V.get(v))).toBeCloseTo(1 / 3, 12);
+  });
+});
+
+/* a aresta parcial fica de fora da conferência: a Manifold devolve também dois sólidos separados (2 componentes, volume 2), e a topologia
+   do resultado não a distingue da união de dois sólidos afastados. Registrado no banco de provas da booleana por volume. */
+describe('conferência por volume: o contato por aresta parcial não é pego por ela', () => {
+  for (const v of fixtureDeVolume('contato-por-aresta-parcial')) it(`${v.nome} segue aceito, como a Manifold`, () => {
+    expect(nucleo(v.passos).orfaos).toEqual([]);
+  });
+});
