@@ -4,7 +4,7 @@
 
 **Núcleo:** sim
 
-**Território:** `docs/modelar/banco-de-provas/operacoes-repartidas-2026-11-26/`, `procedural/nucleo/operacoes/abertura-por-contorno.js`, `procedural/nucleo/operacoes/abertura-por-contorno.test.ts`, `procedural/nucleo/operacoes/abertura-por-contorno-simetria.test.ts`, `procedural/nucleo/operacoes/abertura-por-contorno-guarda.test.ts`, `procedural/nucleo/operacoes/abertura-por-contorno-guarda-chapa-mudada.test.ts`, `procedural/nucleo/operacoes/abertura-por-contorno-guarda-conferida.test.ts`, `tools/fixtures/corte-das-aberturas/`. O arquivo das booleanas do núcleo é do plano do resgate dos ramos antigos; se a repartição precisar mudá-la, é empréstimo pedido a esse plano.
+**Território:** `docs/modelar/banco-de-provas/operacoes-repartidas-2026-11-26/`, `procedural/nucleo/operacoes/abertura-por-contorno.js`, `procedural/nucleo/operacoes/abertura-por-contorno.test.ts`, `procedural/nucleo/operacoes/abertura-por-contorno-simetria.test.ts`, `procedural/nucleo/operacoes/abertura-por-contorno-guarda.test.ts`, `procedural/nucleo/operacoes/abertura-por-contorno-guarda-chapa-mudada.test.ts`, `procedural/nucleo/operacoes/abertura-por-contorno-guarda-conferida.test.ts`, `tools/fixtures/corte-das-aberturas/`, `procedural/nucleo/operacoes/booleanas.js`, `procedural/nucleo/operacoes/booleanas.test.ts`, `procedural/nucleo/operacoes/booleanas-revisao-2.test.ts`, `procedural/nucleo/operacoes/booleanas-carga.test.ts`. O arquivo das booleanas do núcleo entrou no território para a fatia 3 depois que o plano do resgate dos ramos antigos, dono dele, fechou em 2026-11-26.
 
 Ativado pela pessoa em 2026-11-26 ("ativar o plano de repartir as operações mais caras entre os núcleos, começando pelo corte das aberturas e pode prosseguir").
 
