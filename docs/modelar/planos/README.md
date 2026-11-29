@@ -4,7 +4,7 @@
 
 **Planos ativos:**
 
-1. [operações repartidas entre núcleos](2026-11-26-operacoes-repartidas-entre-nucleos.md). Território: `docs/modelar/banco-de-provas/operacoes-repartidas-2026-11-26/`, `procedural/nucleo/operacoes/abertura-por-contorno.js` e os testes dela, `procedural/nucleo/operacoes/booleanas.js` e os testes dela. O corte das aberturas e a booleana sem as varreduras repetidas da malha inteira, com a mesma malha.
+1. [operações repartidas entre núcleos](2026-11-26-operacoes-repartidas-entre-nucleos.md). Território: `docs/modelar/banco-de-provas/operacoes-repartidas-2026-11-26/`, `procedural/nucleo/operacoes/abertura-por-contorno.js` e os testes dela. O corte das aberturas e a booleana sem as varreduras repetidas da malha inteira, com a mesma malha.
 2. [processo e CI](2026-11-26-processo-e-ci.md). Território: `.github/workflows/`, `tools/gates.mjs`, `tools/mapa/planos.mjs`, `tools/mapa/mapa.mjs`, `docs/MAPA.md`, `tools/reguas-de-texto/` e os testes. O envio sem vermelho falso, as regras de texto como régua e o limite de planos de núcleo.
 3. [laço de modelagem mais rápido](2026-11-26-laco-de-modelagem-mais-rapido.md). Território: a dobra, o vinco oculto, a ferramenta das rodadas, o laço, a calibração do crítico, o navegador e a skill do laço. A rodada em minutos, com a decisão da pessoa gravada.
 4. [ferramentas e documentação](2026-11-26-ferramentas-e-documentacao.md). Território: o registro de ferramentas, o `tools/README.md`, o roteador e os roteiros, a página de entrada, cinco agentes, `.claude/settings.json` e `.mcp.json`. Toda ferramenta registrada e o roteador cobrindo o trabalho inteiro.
