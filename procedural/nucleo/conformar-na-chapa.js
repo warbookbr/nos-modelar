@@ -471,7 +471,8 @@ function conferirCurvaturaEAbaixoDaMeiaSecao(estacoes, secao, deslocamentoMm) {
     if (angN > 1e-4) {
       const raioNormal = ds / angN;
       if (convN > EPS && raioNormal < meiaAltura && (ds + dot(dn, esc(T, dMax))) <= 0) {
-        falha(`raio local de curvatura normal (${br(raioNormal)} mm) menor que a meia-seção (${br(meiaAltura)} mm) causa dobra/auto-interseção no ponto [${br(a.q[0])}, ${br(a.q[1])}] (${ondeNoTrilho(i)}); ali cabe uma meia-seção de até ${br(raioNormal)} mm, isto é, altura da seção de até ${br(2 * raioNormal)} mm, ou um trilho que passe mais longe desse ponto`);
+        const limiteDoAfastamento = ds / Math.abs(dot(dn, T));
+        falha(`raio local de curvatura normal (${br(raioNormal)} mm) menor que a meia-seção (${br(meiaAltura)} mm) causa dobra/auto-interseção no ponto [${br(a.q[0])}, ${br(a.q[1])}] (${ondeNoTrilho(i)}); a dobra exige as duas condições juntas, e basta desfazer uma: meia-seção de até ${br(raioNormal)} mm (altura da seção de até ${br(2 * raioNormal)} mm), ou o maior afastamento da seção (${br(dMax)} mm, contando o deslocamento) abaixo de ${br(limiteDoAfastamento)} mm do trilho`);
       }
       for (const off of [deslocamentoMm, deslocamentoMm + altura]) {
         const pA = soma(a.c, esc(a.n, off));

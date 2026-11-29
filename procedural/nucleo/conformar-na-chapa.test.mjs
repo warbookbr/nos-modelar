@@ -531,7 +531,7 @@ describe('conformarNaChapa — modo contorno fechado', () => {
       conformarNaChapa({ malha: chapaConcava, vista: 'z', sentido: '+', trilho: [[-60, 0], [60, 0]], secao: { largura: 12, altura: 30 }, deslocamentoMm: 2, amostragemMm: 10, suavizarNormal: false });
     } catch (e) { mensagem = e.message; }
     expect(mensagem).toMatch(/estação \d+ de \d+ do trilho, a [\d,]+ mm dos [\d,]+ mm de percurso/);
-    expect(mensagem).toMatch(/(ali cabe uma meia-seção de até [\d,]+ mm, isto é, altura da seção de até [\d,]+ mm|ali o deslocamento só cabe até [\d,]+ mm do trilho)/);
+    expect(mensagem).toMatch(/a dobra exige as duas condições juntas, e basta desfazer uma: meia-seção de até [\d,]+ mm \(altura da seção de até [\d,]+ mm\), ou o maior afastamento da seção \([\d,]+ mm, contando o deslocamento\) abaixo de [\d,]+ mm do trilho/);
   });
 
   it('a malha já executada com passo recusado leva o motivo do núcleo, e não só a falta de face', () => {
