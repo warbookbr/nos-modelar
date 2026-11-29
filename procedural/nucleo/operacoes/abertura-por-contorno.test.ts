@@ -251,6 +251,12 @@ describe('aberturaPorContorno: as recusas dizem o que fazer', () => {
     expect(recusa({ contorno: fora })).toMatch(/fora da chapa vista do eixo y|cruza a borda da chapa vista do eixo y/);
     const longe = { inicio: mmP([900, 900]), trechos: [{ reto: mmP([950, 900]) }, { reto: mmP([920, 950]) }, { reto: mmP([900, 900]) }] };
     expect(recusa({ contorno: longe })).toMatch(/o ponto \[900, 900\] mm do contorno fica fora da chapa vista do eixo y/);
+    expect(recusa({ contorno: longe })).toMatch(/nenhum ponto medido do contorno cai sobre a chapa nesta vista/);
+  });
+
+  it('contorno que passa da borda da chapa diz até onde a chapa vai', () => {
+    const fora = { inicio: mmP([700, 400]), trechos: [{ reto: mmP([900, 420]) }, { reto: mmP([720, 500]) }, { reto: mmP([700, 400]) }] };
+    expect(recusa({ contorno: fora })).toMatch(/o ponto \[800, 410\] mm do contorno fica fora da chapa vista do eixo y: .*na reta de \[800, 425\] mm até ele, a chapa cobre até \[800, 425\] mm; o ponto passa 15 mm desse limite/);
   });
 
   it('segmentos abaixo do piso do bico, com o piso na mensagem', () => {

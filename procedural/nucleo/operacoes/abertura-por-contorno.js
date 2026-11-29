@@ -306,13 +306,24 @@ function conferirProjecao(Vmundo, faces, poligono, q, sentido = null) {
   const n = poligono.length;
   const doContorno = [];
   for (let k = 0; k < n; k++) doContorno.push(poligono[k], [(poligono[k][0] + poligono[(k + 1) % n][0]) / 2, (poligono[k][1] + poligono[(k + 1) % n][1]) / 2]);
+  /* ATÉ ONDE O PONTO PODE IR: do ponto medido que a chapa cobre e fica mais perto do que falhou, anda em linha reta até ele e acha, por bissecção,
+     onde a chapa vista do eixo deixa de cobrir; a frase diz esse limite e quantos milímetros o ponto passa dele. Sem ponto coberto, diz isso. */
+  const cobertos = [...doContorno, ...pontosDeDentro(poligono)].filter((q) => camadas(q).length > 0);
+  const limiteDe = (p) => {
+    if (!cobertos.length) return 'nenhum ponto medido do contorno cai sobre a chapa nesta vista; o contorno inteiro está fora dela';
+    const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+    const dentro = cobertos.reduce((m, q) => (dist(q, p) < dist(m, p) ? q : m));
+    let bom = dentro; let mau = p;
+    for (let k = 0; k < 40; k += 1) { const meio = [(bom[0] + mau[0]) / 2, (bom[1] + mau[1]) / 2]; if (camadas(meio).length > 0) bom = meio; else mau = meio; }
+    return `na reta de ${texto2(dentro)} até ele, a chapa cobre até ${texto2(bom)}; o ponto passa ${mm(dist(bom, p))} mm desse limite`;
+  };
   let corte = null;
   const prevista = [];
   if (!sentido) {
     for (const p of doContorno) {
       const ws = camadas(p); const c = ws.length;
       for (const w of ws) prevista.push([p[0], p[1], w]);
-      if (c === 0) return { recusa: `o ponto ${texto2(p)} do contorno fica fora da chapa vista ${vista}: o vão precisa caber inteiro dentro dela; traga o contorno para dentro ou troque a vista` };
+      if (c === 0) return { recusa: `o ponto ${texto2(p)} do contorno fica fora da chapa vista ${vista}: o vão precisa caber inteiro dentro dela (${limiteDe(p)}); traga o contorno para dentro ou troque a vista` };
       if (c > 2) return { recusa: `no ponto ${texto2(p)} do contorno a reta ${vista} atravessa a chapa ${Math.floor(c / 2)} vezes: a chapa se dobra sobre si nesta vista e o corte abriria mais de uma camada; desenhe o contorno numa vista em que a chapa passa uma vez só, ou declare sentido ('+' ou '-') para cortar só a camada vista desse lado do eixo` };
     }
   } else {
@@ -323,7 +334,7 @@ function conferirProjecao(Vmundo, faces, poligono, q, sentido = null) {
     for (const p of medidos) {
       const ds = camadas(p).map((w) => sinal * w).sort((a, b) => b - a); // do mais perto de quem olha ao mais longe
       if (ds.length === 0) {
-        if (medidos.indexOf(p) < doContorno.length) return { recusa: `o ponto ${texto2(p)} do contorno fica fora da chapa vista ${vista}: o vão precisa caber inteiro dentro dela; traga o contorno para dentro ou troque a vista` };
+        if (medidos.indexOf(p) < doContorno.length) return { recusa: `o ponto ${texto2(p)} do contorno fica fora da chapa vista ${vista}: o vão precisa caber inteiro dentro dela (${limiteDe(p)}); traga o contorno para dentro ou troque a vista` };
         continue;
       }
       const dentro = ds[Math.min(1, ds.length - 1)];
@@ -333,7 +344,7 @@ function conferirProjecao(Vmundo, faces, poligono, q, sentido = null) {
     }
     if (ondeSeguinte) {
       if (seguinteMaisPerto >= dentroMaisFundo - 1e-6) {
-        return { recusa: `com sentido '${sentido}' a primeira camada da chapa e a seguinte se sobrepõem em profundidade: a face de dentro da primeira chega a ${mm(sinal * dentroMaisFundo)} mm na vista ${vista} no ponto ${texto2(ondeDentro)}, e a de fora da seguinte a ${mm(sinal * seguinteMaisPerto)} mm no ponto ${texto2(ondeSeguinte)}, de modo que nenhum plano passa entre elas no vão inteiro; desenhe o contorno onde as camadas ficam separadas ou troque a vista` };
+        return { recusa: `com sentido '${sentido}' a primeira camada da chapa e a seguinte se sobrepõem em profundidade: a face de dentro da primeira chega a ${mm(sinal * dentroMaisFundo)} mm na vista ${vista} no ponto ${texto2(ondeDentro)}, e a de fora da seguinte a ${mm(sinal * seguinteMaisPerto)} mm no ponto ${texto2(ondeSeguinte)}, de modo que nenhum plano passa entre elas no vão inteiro (elas se sobrepõem em ${mm(seguinteMaisPerto - dentroMaisFundo)} mm no pior ponto: o contorno só cabe onde a face de fora da seguinte fica abaixo da de dentro da primeira); desenhe o contorno onde as camadas ficam separadas ou troque a vista` };
       }
       corte = sinal * (dentroMaisFundo + seguinteMaisPerto) / 2;
     }
@@ -354,7 +365,10 @@ function conferirProjecao(Vmundo, faces, poligono, q, sentido = null) {
     for (let k = 0; k < n; k++) {
       const c = poligono[k], d = poligono[(k + 1) % n];
       if (orient(pa, pb, c) !== orient(pa, pb, d) && orient(c, d, pa) !== orient(c, d, pb)) {
-        return { recusa: `o lado do contorno de ${texto2(c)} a ${texto2(d)} cruza a borda da chapa vista ${vista}: o vão precisa caber inteiro dentro dela (a borda de um vão aberto antes conta: a chapa não tem material dentro dele, e dois vãos vistos do mesmo eixo precisam de folga entre os contornos); traga o contorno para dentro, afastado da borda e dos vãos vizinhos nesta vista${corte == null ? '' : `; com sentido, a camada é o que fica ${sentido === '+' ? 'acima' : 'abaixo'} do plano a ${mm(corte)} mm no eixo, e uma face da outra camada que passe desse plano fora do contorno também conta como borda: aproxime as camadas do contorno ou desenhe-o onde a outra camada não chega ao plano`}` };
+        const cruz = (pb[0] - pa[0]) * (d[1] - c[1]) - (pb[1] - pa[1]) * (d[0] - c[0]);
+        const tt = cruz === 0 ? 0 : ((c[0] - pa[0]) * (d[1] - c[1]) - (c[1] - pa[1]) * (d[0] - c[0])) / cruz;
+        const onde = [pa[0] + tt * (pb[0] - pa[0]), pa[1] + tt * (pb[1] - pa[1])];
+        return { recusa: `o lado do contorno de ${texto2(c)} a ${texto2(d)} cruza a borda da chapa vista ${vista} em ${texto2(onde)}, a borda que anda de ${texto2(pa)} a ${texto2(pb)}: o vão precisa caber inteiro dentro dela (a borda de um vão aberto antes conta: a chapa não tem material dentro dele, e dois vãos vistos do mesmo eixo precisam de folga entre os contornos); traga o contorno para dentro, afastado da borda e dos vãos vizinhos nesta vista${corte == null ? '' : `; com sentido, a camada é o que fica ${sentido === '+' ? 'acima' : 'abaixo'} do plano a ${mm(corte)} mm no eixo, e uma face da outra camada que passe desse plano fora do contorno também conta como borda: aproxime as camadas do contorno ou desenhe-o onde a outra camada não chega ao plano`}` };
       }
     }
   }
