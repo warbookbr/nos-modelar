@@ -91,6 +91,8 @@ Decidido pela pessoa em 2026-11-29 ("atualiza o plano antes sim, mas tem mais al
 
 Decidido pela pessoa em 2026-11-29 ("o mapa está fechado, pode seguir na ordem recomendada, porém, antes de tudo quero combinar contigo algo. Você tem um monte de alterações para fazer, então eu peço que faça todas elas e eu só reviso no fim, depois que entregar todas."), depois de incluir o bagageiro como adicional para o final: o mapa fecha com 26 itens, a fatia 5 segue na ordem recomendada sem parar para aprovação a cada item, e a pessoa aprova a forma de tudo por imagem no fim.
 
+Decidido pela pessoa em 2026-11-29 ("esse vamos seguir suas recomendações"), sobre o que preenche os arcos: um forro preto dentro de cada arco e a roda com pneu nas quatro posições do andaime (`andaime.json`, raio 290 mm e largura 205 mm), no grupo dos arcos da fatia 5.
+
 Decidido pela pessoa em 2026-11-29 ("E sim, aprovo o ajuste que você fez."), sobre o antes e depois da dobra traseira do teto (`lataria-d9-dobra-traseira-do-teto-antes-depois.png` e `lataria-d9-dobra-traseira-do-teto-lado-antes-depois.png`): a estação em z -1.480 e a aresta da tampa no começo da dobra ficam aprovadas.
 
 ## Andamento
