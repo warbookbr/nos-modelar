@@ -98,7 +98,7 @@ export const TABELA = {
   frentePecas: {
     grade: { meiaLarg: 446, y0: 590, y1: 734, zFundo0: 1950, zFundo1: 1988, zMoldura: 2009, zLamina: 2012, laminas: 7, lamY0: 600, lamY1: 720, lamAlt: 4.8 },
     farol: { x0Base: 432, x0Topo: 444, x1: 696, y0: 590, y1: 734, zCarc0: 1948, zCarc1: 1998, zLente0: 1994, zLente1: 2008 },
-    seta: { x0: 700, x1: 792, y0: 589.5, y1: 734.5, z0: 1924, z1: 2002 },
+    seta: { x0: 704, x1: 780, y0: 589.5, y1: 734.5, z0: 1924, z1: 2002 },
     placa: { larg: 356, alt: 120, yCentro: 394, z0: 2054, z1: 2070 },
     neblina: { xCentro: 510, yCentro: 332, larg: 158, alt: 44, z0: 2024, z1: 2058 },
   },
