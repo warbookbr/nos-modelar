@@ -16,7 +16,7 @@ import { normalizarEsbocoDoRefinamento } from '../../src/autoria/refinamento-glo
 import { receitaDoBloco } from '../fixtures/forma-do-esboco/suporte.js';
 
 /* os suportes têm triângulos finos, que a régua de malha avisa; o aviso não é desta conferência */
-const semAvisoDeMalha = (texto) => texto.replace(/\nAVISO: \d+ régua\(s\) de malha com achado[^\n]*\n/, '');
+const semAvisoDeMalha = (texto) => texto.replace(/\nAVISO: \d+ régua\(s\) de malha com achado[^\n]*\n(  [^\n]*\n)*/, '');
 
 const PASTA = 'tools/fixtures/forma-do-esboco';
 const ESBOCO = `${PASTA}/bloco.formas.json`;

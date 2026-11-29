@@ -17,6 +17,8 @@ describe('os avisos das operações de composição no descrever', () => {
     expect(r.stdout).toMatch(SECAO);
     expect(r.stdout).toMatch(/corpoPorFatias \(parte corpo\): na fatia 'f0' \(em 0 mm\), \d+ de 40 pontos dados ficam a mais de 0,1 mm da volta reamostrada em 8 pontos/);
     expect(r.stderr).toMatch(/AVISO: \d+ aviso\(s\) de operação de composição/);
+    expect(r.stderr).toMatch(/AVISO: \d+ aviso\(s\) de operação de composição\n  corpoPorFatias/);
+    expect(r.stderr).not.toMatch(/na seção .* acima/);
     expect(r.resultado.avisosDeComposicao.length).toBeGreaterThanOrEqual(2);
   });
 

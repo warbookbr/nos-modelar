@@ -13,7 +13,7 @@ const SEM_CONTORNO = 'contorno por parte: não conferido: sem referência (nenhu
 const SEM_RAZAO = 'razões: não conferido: sem referência (a receita não exporta RAZOES)';
 
 /* o suporte tem triângulos finos, que a régua de malha avisa; o aviso não é desta conferência */
-const semAvisoDeMalha = (texto) => texto.replace(/\nAVISO: \d+ régua\(s\) de malha com achado[^\n]*\n/, '');
+const semAvisoDeMalha = (texto) => texto.replace(/\nAVISO: \d+ régua\(s\) de malha com achado[^\n]*\n(  [^\n]*\n)*/, '');
 
 describe('sem referência nenhuma o veredito diz que não conferiu, e não aprova nem barra', () => {
   it('a peça sem alvo, sem contorno e sem razão passa como passava, e os três itens ficam "não conferido"', async () => {

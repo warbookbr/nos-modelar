@@ -7,7 +7,7 @@ import { descreverPecaReutilizavel } from './descrever-peca.mjs';
 import { receitaDoSuporte } from '../fixtures/refina-forma-global/suporte.js';
 
 /* os suportes têm triângulos finos, que a régua de malha avisa; o aviso não é desta conferência */
-const semAvisoDeMalha = (texto) => texto.replace(/\nAVISO: \d+ régua\(s\) de malha com achado[^\n]*\n/, '');
+const semAvisoDeMalha = (texto) => texto.replace(/\nAVISO: \d+ régua\(s\) de malha com achado[^\n]*\n(  [^\n]*\n)*/, '');
 
 const PASTA = 'tools/fixtures/refina-forma-global';
 const medir = (variante) => descreverPecaReutilizavel({ peca: `${PASTA}/${variante}/receita.js` });

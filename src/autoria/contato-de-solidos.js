@@ -786,14 +786,17 @@ function pontosDeAmostragem(solido) {
 
 /* O maior afundamento, na superfície de `malha`, dos pontos que a contenção já
    acusou dentro dela. Quem já tem os estados da contenção não a refaz. */
-function maiorAfundamento(pontos, estados, malha) {
+function maiorAfundamento(pontos, estados, malha) { return maiorAfundamentoComPonto(pontos, estados, malha)?.profundidade ?? null; }
+
+/* O mesmo afundamento, com o ponto de amostragem em que ele acontece: `{ profundidade, ponto }`, ou null quando nenhum ponto está dentro. */
+function maiorAfundamentoComPonto(pontos, estados, malha) {
   let maior = null;
   pontos.forEach((ponto, indice) => {
     if (estados[indice] !== true) return;
     let menor = Infinity;
     for (const triangulo of malha.triangulos) menor = Math.min(menor, distancia2PontoTriangulo(ponto, triangulo));
     const profundidade = Math.sqrt(menor);
-    if (maior === null || profundidade > maior) maior = profundidade;
+    if (maior === null || profundidade > maior.profundidade) maior = { profundidade, ponto };
   });
   return maior;
 }
@@ -1088,7 +1091,14 @@ export function atravessamentoDeSolidos(a, b, tolerancia) {
       iA.caixas[k + 3] + margem, iA.caixas[k + 4] + margem, iA.caixas[k + 5] + margem, (j) => cruzar(i, j));
   }
   /* sem cruzamento a parte pode estar inteira dentro da outra: a profundidade sai da contenção dos vértices */
-  if (segmentos === 0) return { ...vazio, profundidade: profundidadeDeInterpenetracao(a, b, tolerancia) ?? 0 };
+  if (segmentos === 0) {
+    const maiorDentro = (de, em) => { const pontos = pontosDeAmostragem(de); return maiorAfundamentoComPonto(pontos, pontos.map((ponto) => pontoDentroMalha(ponto, em, tolerancia)), em); };
+    const dosDois = [{ dentro: maiorDentro(a, b), em: b }, { dentro: maiorDentro(b, a), em: a }].filter((x) => x.dentro);
+    if (!dosDois.length) return { ...vazio, profundidade: 0 };
+    const pior = dosDois.reduce((x, y) => (y.dentro.profundidade > x.dentro.profundidade ? y : x));
+    return { ...vazio, profundidade: pior.dentro.profundidade, onde: { ponto: [...pior.dentro.ponto], dentroDe: pior.em.nome ?? null } };
+  }
+  let ondeMaior = null;
   const afundamento = (pontosPorTriangulo, malhaDe, malhaEm) => {
     let maior = 0;
     for (const [i, pontos] of pontosPorTriangulo) {
@@ -1098,10 +1108,11 @@ export function atravessamentoDeSolidos(a, b, tolerancia) {
       for (const ponto of candidatos) {
         if (pontoDentroMalha(ponto, malhaEm, tolerancia) !== true) continue;
         const dist = distanciaDoPontoAMalha(ponto, malhaEm);
-        if (dist > maior) maior = dist;
+        if (dist > maior) { maior = dist; if (ondeMaior === null || dist > ondeMaior.profundidade) ondeMaior = { profundidade: dist, ponto: [...ponto], dentroDe: malhaEm.nome ?? null }; }
       }
     }
     return maior;
   };
-  return { profundidade: Math.max(afundamento(pontosDeA, a, b), afundamento(pontosDeB, b, a)), comprimento, segmentos };
+  const profundidade = Math.max(afundamento(pontosDeA, a, b), afundamento(pontosDeB, b, a));
+  return { profundidade, comprimento, segmentos, ...(ondeMaior ? { onde: { ponto: ondeMaior.ponto, dentroDe: ondeMaior.dentroDe } } : {}) };
 }
