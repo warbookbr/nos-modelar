@@ -1479,22 +1479,25 @@
             "junta": "quadril-direito",
             "aoLongoDoEixoMm": 0,
             "foraDoEixoMm": 0,
-            "anguloDoEixoGraus": 0
+            "anguloDoEixoGraus": 0,
+            "sentidoDoDeslizeEmX": null
           },
           {
             "junta": "joelho-direito",
             "aoLongoDoEixoMm": 57,
             "foraDoEixoMm": 0,
-            "anguloDoEixoGraus": 0
+            "anguloDoEixoGraus": 0,
+            "sentidoDoDeslizeEmX": "para-fora"
           },
           {
             "junta": "tornozelo-direito",
             "aoLongoDoEixoMm": 0,
             "foraDoEixoMm": 0,
-            "anguloDoEixoGraus": 0
+            "anguloDoEixoGraus": 0,
+            "sentidoDoDeslizeEmX": null
           }
         ],
-        "malha": "sha256:68fbc179b48176f17f580c31a3acdd5cc9ac1027f9d1c3f70ad1f4cbee7278f5",
+        "malhaLocal": "sha256:68fbc179b48176f17f580c31a3acdd5cc9ac1027f9d1c3f70ad1f4cbee7278f5",
         "larguraEmXMm": 85,
         "folgaDaLinhaDoMeioMm": 86
       },
@@ -1505,22 +1508,25 @@
             "junta": "quadril-esquerdo",
             "aoLongoDoEixoMm": 0,
             "foraDoEixoMm": 0,
-            "anguloDoEixoGraus": 0
+            "anguloDoEixoGraus": 0,
+            "sentidoDoDeslizeEmX": null
           },
           {
             "junta": "joelho-esquerdo",
             "aoLongoDoEixoMm": 57,
             "foraDoEixoMm": 0,
-            "anguloDoEixoGraus": 0
+            "anguloDoEixoGraus": 0,
+            "sentidoDoDeslizeEmX": "para-o-meio"
           },
           {
             "junta": "tornozelo-esquerdo",
             "aoLongoDoEixoMm": 0,
             "foraDoEixoMm": 0,
-            "anguloDoEixoGraus": 0
+            "anguloDoEixoGraus": 0,
+            "sentidoDoDeslizeEmX": null
           }
         ],
-        "malha": "sha256:68fbc179b48176f17f580c31a3acdd5cc9ac1027f9d1c3f70ad1f4cbee7278f5",
+        "malhaLocal": "sha256:68fbc179b48176f17f580c31a3acdd5cc9ac1027f9d1c3f70ad1f4cbee7278f5",
         "larguraEmXMm": 85,
         "folgaDaLinhaDoMeioMm": 29,
         "espelho": {
@@ -1528,7 +1534,7 @@
           "plano": "x",
           "rotacaoIgualAOrigem": true,
           "reflexoExato": false,
-          "pecasQuePedemReflexao": [
+          "pecasForaDoReflexoComDeslize": [
             "carcaca-quadril-esquerdo",
             "saida-quadril-esquerdo",
             "carcaca-joelho-esquerdo",

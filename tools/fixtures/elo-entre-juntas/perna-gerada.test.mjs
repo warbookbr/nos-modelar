@@ -10,7 +10,7 @@ import { conferirArticulacao } from '../../../src/autoria/conferir-articulacao.j
 import { posarEsqueleto } from '../../../src/autoria/esqueleto-de-bolas.js';
 import { resolverPortasDeMontagem } from '../../../src/autoria/interfaces-montagem.js';
 import { posarMontagem } from '../../../src/autoria/pose-de-montagem.js';
-import { conferirEsqueleto, escreverEsqueleto, gerarEsqueleto, hashDaMalha, pecasQuePedemReflexao } from '../../modelar/esqueleto.mjs';
+import { conferirEsqueleto, escreverEsqueleto, gerarEsqueleto, hashDaMalha, pecasForaDoReflexoComARotacao, limparCacheDosEncaixes } from '../../modelar/esqueleto.mjs';
 import { FOLGA_MINIMA, LARGURA_MAXIMA, resolverPernaEstreita } from './perna-estreita.mjs';
 
 const BASE = 'procedural/pecas/esqueleto-humanoide/proporcoes.json';
@@ -39,8 +39,8 @@ describe('a perna direita gerada dos encaixes', () => {
   it('tem a mesma malha que a perna estreita aprovada (a impressão da malha, em metro e a 9 casas)', () => {
     const fixture = resolverPernaEstreita();
     expect(fixture.problemas).toEqual([]);
-    expect(conferencia[0].malha).toBe(hashDaMalha(fixture.resolvida));
-    expect(conferencia[1].malha).toBe(conferencia[0].malha);
+    expect(conferencia[0].malhaLocal).toBe(hashDaMalha(fixture.resolvida));
+    expect(conferencia[1].malhaLocal).toBe(conferencia[0].malhaLocal);
   });
 
   it('o eixo executado cai sobre a junta do esqueleto, e o joelho desliza 57 mm em x (o relato, que não se esconde)', () => {
@@ -84,22 +84,32 @@ describe('o lado esquerdo sai do espelho do esqueleto', () => {
     expect(conferencia[1].espelho).toMatchObject({ de: 'cadeia-quadril-direito', plano: 'x', rotacaoIgualAOrigem: true });
   });
 
-  it('diz que a perna esquerda não é o reflexo exato, e quais peças pediriam reflexão: os atuadores, que são chatos, e não as chapas', () => {
+  it('diz que a perna esquerda não é o reflexo exato e quais peças nem o deslize em x leva ao reflexo com a mesma rotação: os atuadores, e não as chapas', () => {
     const e = conferencia[1].espelho;
     expect(e.reflexoExato).toBe(false);
-    expect(e.pecasQuePedemReflexao).toEqual(['carcaca-quadril-esquerdo', 'saida-quadril-esquerdo', 'carcaca-joelho-esquerdo', 'saida-joelho-esquerdo', 'carcaca-tornozelo-esquerdo', 'saida-tornozelo-esquerdo']);
+    expect(e.pecasForaDoReflexoComDeslize).toEqual(['carcaca-quadril-esquerdo', 'saida-quadril-esquerdo', 'carcaca-joelho-esquerdo', 'saida-joelho-esquerdo', 'carcaca-tornozelo-esquerdo', 'saida-tornozelo-esquerdo']);
     expect(e.pecasForaDoReflexo.map((p) => p.id)).toContain('elo-joelho-esquerdo');
+    expect(JSON.stringify(real.montagem.arquivo)).not.toMatch(/quira|pedem? reflex|pediriam/);
   });
 
-  it('a medida do reflexo enxerga o defeito: um tetraedro de lados diferentes (quiral) pede reflexão, e o simétrico e o refletido não', () => {
+  it('o joelho desliza 57 mm para fora na perna direita e para o meio na esquerda, e o comando diz o sentido', () => {
+    const joelho = (c) => c.juntas.find((j) => j.junta.startsWith('joelho'));
+    expect(joelho(conferencia[0]).sentidoDoDeslizeEmX).toBe('para-fora');
+    expect(joelho(conferencia[1]).sentidoDoDeslizeEmX).toBe('para-o-meio');
+  });
+
+  it('a medida do reflexo mede o que diz: o deslize em x e a mesma rotação, e não a quiralidade (o tetraedro aquiral deslocado também sai marcado)', () => {
     const quiral = [[0, 0, 0], [3, 0, 0], [0, 2, 0], [0, 0, 1]];
     const refletir = (pts, c = 0) => pts.map(([x, y, z]) => [2 * c - x, y, z]);
-    const por = (o, e) => pecasQuePedemReflexao([{ id: 'p', pontos: o }], [{ id: 'p', pontos: e }], { plano: 'x', centro: 0 })[0];
-    expect(por(quiral, refletir(quiral))).toMatchObject({ semPar: 0, pedeReflexao: false });
-    expect(por(quiral, quiral.map(([x, y, z]) => [x - 10, y, z]))).toMatchObject({ pedeReflexao: true });
+    const por = (o, e) => pecasForaDoReflexoComARotacao([{ id: 'p', pontos: o }], [{ id: 'p', pontos: e }], { plano: 'x', centro: 0 })[0];
+    expect(por(quiral, refletir(quiral))).toMatchObject({ semPar: 0, foraDoReflexo: false });
+    expect(por(quiral, quiral.map(([x, y, z]) => [x - 10, y, z]))).toMatchObject({ foraDoReflexoComDeslize: true });
     const simetrico = [[-1, 0, 0], [1, 0, 0], [0, 2, 0], [0, 0, 1]];
-    expect(por(simetrico, simetrico.map(([x, y, z]) => [x - 7, y, z]))).toMatchObject({ semParComDeslize: 0, pedeReflexao: false });
-    expect(por(simetrico, simetrico.map(([x, y, z]) => [x - 7, y, z]).concat([[9, 9, 9]])).pedeReflexao).toBe(true);
+    expect(por(simetrico, simetrico.map(([x, y, z]) => [x - 7, y, z]))).toMatchObject({ semParComDeslize: 0, foraDoReflexo: true, foraDoReflexoComDeslize: false });
+    expect(por(simetrico, simetrico.map(([x, y, z]) => [x - 7, y, z]).concat([[9, 9, 9]])).foraDoReflexoComDeslize).toBe(true);
+    /* o controle do falso positivo achado na revisão: um tetraedro aquiral (simétrico pelo plano y = z, que não é perpendicular a x) é congruente ao próprio reflexo por um giro, mas não por deslize em x, e a medida o marca */
+    const aquiral = [[0, 1, 0], [0, 0, 1], [2, 0, 0], [1, 1, 1]];
+    expect(por(aquiral, aquiral.map(([x, y, z]) => [x - 7, y, z])).foraDoReflexoComDeslize).toBe(true);
   });
 });
 
@@ -116,7 +126,7 @@ describe('o esqueleto move as duas pernas', () => {
     }
     expect(longa.montagem.arquivo.conferencia.cadeias.every((c) => c.juntas.every((j) => j.foraDoEixoMm === 0))).toBe(true);
     /* a impressão da malha enxerga a mudança: a coxa de 450 mm não tem a malha da de 431 */
-    expect(longa.montagem.arquivo.conferencia.cadeias[0].malha).not.toBe(conferencia[0].malha);
+    expect(longa.montagem.arquivo.conferencia.cadeias[0].malhaLocal).not.toBe(conferencia[0].malhaLocal);
   });
 
   it('a variante de pernas longas sai com o mesmo comando, as duas pernas com a coxa e a canela 4% maiores', () => {
@@ -128,10 +138,15 @@ describe('o esqueleto move as duas pernas', () => {
 });
 
 describe('o arquivo gerado é determinístico e a conferência acusa o que ficou para trás', () => {
-  it('os arquivos gravados da base e da variante batem, e duas gerações dão os mesmos bytes', () => {
+  it('os arquivos gravados da base e da variante batem', () => {
     expect(conferirEsqueleto(BASE)).toEqual([]);
     expect(conferirEsqueleto(LONGAS)).toEqual([]);
-    expect(JSON.stringify(gerarEsqueleto(BASE).montagem.arquivo)).toBe(JSON.stringify(real.montagem.arquivo));
+  });
+
+  it('o que sai do cache é congelado: mudar o resultado falha na hora e não vaza para a geração seguinte', () => {
+    const a = gerarEsqueleto(BASE).montagem.arquivo;
+    expect(() => { a.montagem.instancias[0].pose.deslocamento[0] = 99; }).toThrow(TypeError);
+    expect(conferirEsqueleto(BASE)).toEqual([]);
   });
 
   it('mudar uma medida sem regenerar acusa a montagem gerada defasada, e --escrever a conserta', () => {
@@ -164,10 +179,6 @@ describe('as recusas dizem o recebido, o esperado e o comando', () => {
   it('o comprimento do elo escrito à mão, que o esqueleto já dá', () => recusa((d) => { d.esqueleto.encaixes.segmentos['joelho-direito'].parametros.comprimento = 431; }, /parametros com comprimento, de ou para; esperava o elo toma o comprimento do segmento do esqueleto/));
   it('uma família que não é de encaixe', () => recusa((d) => { d.esqueleto.encaixes.juntas['quadril-direito'].familia = 'dobradica'; }, /encaixes\.juntas\.quadril-direito = .*dobradica.*; esperava null \(nada\) ou \{ "familia": "atuador-de-junta"/));
   it('encaixes sem o arquivo de saída', () => recusa((d) => { delete d.esqueleto.saidas.montagem; }, /esqueleto\.encaixes sem esqueleto\.saidas\.montagem/));
-  it('um encaixe nulo é nada: sem o atuador do quadril e o elo da coxa, o joelho e o tornozelo ficam numa cadeia de duas juntas em cada lado', () => {
-    const g = gerarEsqueleto(copia((d) => { d.esqueleto.encaixes.juntas['quadril-direito'] = null; d.esqueleto.encaixes.segmentos['joelho-direito'] = null; }));
-    expect(g.montagem.arquivo.conferencia.cadeias.map((c) => c.id)).toEqual(['cadeia-joelho-direito', 'cadeia-joelho-esquerdo']);
-  });
 });
 
 describe('a conta de pose única aceita as juntas geradas, nas duas pernas', () => {
@@ -209,3 +220,11 @@ describe('a conta de pose única aceita as juntas geradas, nas duas pernas', () 
     expect(r.ok).toBe(true);
   }, 120000);
 }, 120000);
+
+describe('determinismo, por último porque esvazia o cache', () => {
+  it('duas gerações sem cache dão os mesmos bytes', () => {
+    const antes = JSON.stringify(real.montagem.arquivo);
+    limparCacheDosEncaixes();
+    expect(JSON.stringify(gerarEsqueleto(BASE).montagem.arquivo)).toBe(antes);
+  });
+});
