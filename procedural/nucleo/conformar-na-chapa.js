@@ -185,7 +185,13 @@ function prepararAmostrador(malha, base, sentido, escala) {
       ids = [...st.F.keys()];
     }
   }
-  if (!ids.length) falha('malha-alvo não possui nenhuma face selecionada');
+  if (!ids.length) {
+    /* a malha entregue já executada (`{ st }`) com passos recusados fica sem a chapa, e o motivo real está nos órfãos dela: o relato os traz, em vez de só dizer que não há face */
+    const recusados = Array.isArray(st?.orfaos) ? st.orfaos : [];
+    falha(recusados.length
+      ? `malha-alvo não possui nenhuma face selecionada porque o núcleo recusou ${recusados.length} passo(s) dela: ${recusados.slice(0, 3).map((x) => `passo ${x.passo} (${x.op}): ${x.motivo}`).join('; ')}${recusados.length > 3 ? `; e mais ${recusados.length - 3}` : ''}`
+      : 'malha-alvo não possui nenhuma face selecionada');
+  }
 
   const raios = prepararRaios(st.V, st.F, ids);
   const grade = prepararPontoNaMalha(st.V, st.F, ids);
@@ -445,6 +451,10 @@ function conferirCurvaturaEAbaixoDaMeiaSecao(estacoes, secao, deslocamentoMm) {
   const meiaLargura = largura / 2;
   const meiaAltura = altura / 2;
   const dMax = Math.max(Math.abs(deslocamentoMm), Math.abs(deslocamentoMm + altura), meiaAltura);
+  /* ONDE NO TRILHO: a estação e a distância percorrida (em mm, sobre a malha) até ela, para a recusa dizer o ponto do trilho e não só o da vista */
+  const percorrido = [0];
+  for (let i = 1; i < estacoes.length; i += 1) percorrido.push(percorrido[i - 1] + norma(sub(estacoes[i].c, estacoes[i - 1].c)));
+  const ondeNoTrilho = (i) => `estação ${i} de ${estacoes.length - 1} do trilho, a ${br(percorrido[i])} mm dos ${br(percorrido[estacoes.length - 1])} mm de percurso`;
 
   for (let i = 0; i + 1 < estacoes.length; i += 1) {
     const a = estacoes[i];
@@ -461,13 +471,14 @@ function conferirCurvaturaEAbaixoDaMeiaSecao(estacoes, secao, deslocamentoMm) {
     if (angN > 1e-4) {
       const raioNormal = ds / angN;
       if (convN > EPS && raioNormal < meiaAltura && (ds + dot(dn, esc(T, dMax))) <= 0) {
-        falha(`raio local de curvatura normal (${br(raioNormal)} mm) menor que a meia-seção (${br(meiaAltura)} mm) causa dobra/auto-interseção no ponto [${br(a.q[0])}, ${br(a.q[1])}]`);
+        falha(`raio local de curvatura normal (${br(raioNormal)} mm) menor que a meia-seção (${br(meiaAltura)} mm) causa dobra/auto-interseção no ponto [${br(a.q[0])}, ${br(a.q[1])}] (${ondeNoTrilho(i)}); ali cabe uma meia-seção de até ${br(raioNormal)} mm, isto é, altura da seção de até ${br(2 * raioNormal)} mm, ou um trilho que passe mais longe desse ponto`);
       }
       for (const off of [deslocamentoMm, deslocamentoMm + altura]) {
         const pA = soma(a.c, esc(a.n, off));
         const pB = soma(b.c, esc(b.n, off));
         if (dot(sub(pB, pA), T) <= 0) {
-          falha(`dobra/auto-interseção na seção (deslocamento ${br(off)} mm) no ponto [${br(a.q[0])}, ${br(a.q[1])}] (raio ${br(raioNormal)} mm para meia-seção ${br(meiaAltura)} mm)`);
+          const folgaDoDeslocamento = Math.abs(dot(dn, T)) > EPS ? ds / Math.abs(dot(dn, T)) : null;
+          falha(`dobra/auto-interseção na seção (deslocamento ${br(off)} mm) no ponto [${br(a.q[0])}, ${br(a.q[1])}] (${ondeNoTrilho(i)}; raio ${br(raioNormal)} mm para meia-seção ${br(meiaAltura)} mm)${folgaDoDeslocamento === null ? '' : `; ali o deslocamento só cabe até ${br(folgaDoDeslocamento)} mm do trilho (a face da seção, de ${br(deslocamentoMm)} a ${br(deslocamentoMm + altura)} mm, precisa ficar dentro disso)`}`);
         }
       }
     }
@@ -487,7 +498,7 @@ function conferirCurvaturaEAbaixoDaMeiaSecao(estacoes, secao, deslocamentoMm) {
             const dsMed = (dsPrev + ds) / 2;
             const raioLat = dsMed / angLat;
             if (raioLat < meiaLargura) {
-              falha(`raio local de curvatura lateral (${br(raioLat)} mm) menor que a meia-largura da seção (${br(meiaLargura)} mm) causa dobra/auto-interseção no ponto [${br(a.q[0])}, ${br(a.q[1])}]`);
+              falha(`raio local de curvatura lateral (${br(raioLat)} mm) menor que a meia-largura da seção (${br(meiaLargura)} mm) causa dobra/auto-interseção no ponto [${br(a.q[0])}, ${br(a.q[1])}] (${ondeNoTrilho(i)}); ali cabe uma meia-largura de até ${br(raioLat)} mm, isto é, largura da seção de até ${br(2 * raioLat)} mm`);
             }
           }
         }

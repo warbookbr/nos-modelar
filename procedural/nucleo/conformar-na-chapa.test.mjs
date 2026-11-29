@@ -521,4 +521,24 @@ describe('conformarNaChapa — modo contorno fechado', () => {
       nome: 'molduraFrestaGrande',
     })).toThrow(/frestaMaximaMm/);
   });
+  it('a recusa pela curvatura diz a estação do trilho e o que caberia ali', () => {
+    const chapaConcava = {
+      passos: [['subdivisao', { origemId: 1, vertices: [[-100, -100, 100], [0, -100, 0], [100, -100, 100], [-100, 100, 100], [0, 100, 0], [100, 100, 100]], faces: [[0, 1, 4, 3], [1, 2, 5, 4]], niveis: 0 }]],
+      origem: { op: 'subdivisao', id: 1 },
+    };
+    let mensagem = '';
+    try {
+      conformarNaChapa({ malha: chapaConcava, vista: 'z', sentido: '+', trilho: [[-60, 0], [60, 0]], secao: { largura: 12, altura: 30 }, deslocamentoMm: 2, amostragemMm: 10, suavizarNormal: false });
+    } catch (e) { mensagem = e.message; }
+    expect(mensagem).toMatch(/estação \d+ de \d+ do trilho, a [\d,]+ mm dos [\d,]+ mm de percurso/);
+    expect(mensagem).toMatch(/(ali cabe uma meia-seção de até [\d,]+ mm, isto é, altura da seção de até [\d,]+ mm|ali o deslocamento só cabe até [\d,]+ mm do trilho)/);
+  });
+
+  it('a malha já executada com passo recusado leva o motivo do núcleo, e não só a falta de face', () => {
+    const st = nucleo([['subdivisao', { origemId: 1, vertices: [[0, 0, 0], [10, 0, 0], [10, 10, 0], [0, 10, 0]], faces: [[0, 1, 2, 3]], niveis: 0, espessura: -3 }]], {}, {}, {}, null, []);
+    expect(st.orfaos.length).toBeGreaterThan(0);
+    let mensagem = '';
+    try { conformarNaChapa({ malha: { st }, vista: 'z', sentido: '+', trilho: [[2, 2], [8, 8]], secao: { largura: 2, altura: 2 }, deslocamentoMm: 1 }); } catch (e) { mensagem = e.message; }
+    expect(mensagem).toMatch(/nenhuma face selecionada porque o núcleo recusou \d+ passo\(s\) dela: passo 0 \(subdivisao\): a espessura precisa ser maior que zero/);
+  });
 });
