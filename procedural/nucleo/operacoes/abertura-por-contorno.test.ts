@@ -256,7 +256,11 @@ describe('aberturaPorContorno: as recusas dizem o que fazer', () => {
 
   it('contorno que passa da borda da chapa diz até onde a chapa vai', () => {
     const fora = { inicio: mmP([700, 400]), trechos: [{ reto: mmP([900, 420]) }, { reto: mmP([720, 500]) }, { reto: mmP([700, 400]) }] };
-    expect(recusa({ contorno: fora })).toMatch(/o ponto \[800, 410\] mm do contorno fica fora da chapa vista do eixo y: .*na reta de \[800, 425\] mm até ele, a chapa cobre até \[800, 425\] mm; o ponto passa 15 mm desse limite/);
+    /* o ponto de partida [850, 400] está a 50 mm da borda x = 800: o limite vem da bissecção, e não do ponto coberto de partida */
+    const alem = { inicio: mmP([850, 400]), trechos: [{ reto: mmP([700, 420]) }, { reto: mmP([720, 380]) }, { reto: mmP([850, 400]) }] };
+    expect(recusa({ contorno: alem })).toMatch(/o ponto \[850, 400\] mm do contorno fica fora da chapa vista do eixo y: .*a chapa cobre até \[800, [\d.]+\] mm; o ponto passa 50(\.\d+)? mm desse limite/);
+    /* o ponto sobre a borda diz que está sobre a borda, e não uma distância de partida falsa */
+    expect(recusa({ contorno: fora })).toMatch(/o ponto \[800, 410\] mm do contorno fica fora da chapa vista do eixo y: .*já está sobre a borda da chapa, e o ponto fica a 15 mm dela/);
   });
 
   it('segmentos abaixo do piso do bico, com o piso na mensagem', () => {

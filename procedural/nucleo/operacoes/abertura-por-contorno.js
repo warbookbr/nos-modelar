@@ -316,6 +316,7 @@ function conferirProjecao(Vmundo, faces, poligono, q, sentido = null) {
     const dentro = cobertos.reduce((m, q) => (dist(q, p) < dist(m, p) ? q : m));
     let bom = dentro; let mau = p;
     for (let k = 0; k < 40; k += 1) { const meio = [(bom[0] + mau[0]) / 2, (bom[1] + mau[1]) / 2]; if (camadas(meio).length > 0) bom = meio; else mau = meio; }
+    if (dist(bom, dentro) < 1e-6) return `o ponto coberto mais próximo, ${texto2(dentro)}, já está sobre a borda da chapa, e o ponto fica a ${mm(dist(dentro, p))} mm dela`;
     return `na reta de ${texto2(dentro)} até ele, a chapa cobre até ${texto2(bom)}; o ponto passa ${mm(dist(bom, p))} mm desse limite`;
   };
   let corte = null;
@@ -345,7 +346,7 @@ function conferirProjecao(Vmundo, faces, poligono, q, sentido = null) {
     }
     if (ondeSeguinte) {
       if (seguinteMaisPerto >= dentroMaisFundo - 1e-6) {
-        return { recusa: `com sentido '${sentido}' a primeira camada da chapa e a seguinte se sobrepõem em profundidade: a face de dentro da primeira chega a ${mm(sinal * dentroMaisFundo)} mm na vista ${vista} no ponto ${texto2(ondeDentro)}, e a de fora da seguinte a ${mm(sinal * seguinteMaisPerto)} mm no ponto ${texto2(ondeSeguinte)}, de modo que nenhum plano passa entre elas no vão inteiro (elas se sobrepõem em ${mm(seguinteMaisPerto - dentroMaisFundo)} mm no pior ponto: o contorno só cabe onde a face de fora da seguinte fica abaixo da de dentro da primeira); desenhe o contorno onde as camadas ficam separadas ou troque a vista` };
+        return { recusa: `com sentido '${sentido}' a primeira camada da chapa e a seguinte se sobrepõem em profundidade: a face de dentro da primeira chega a ${mm(sinal * dentroMaisFundo)} mm na vista ${vista} no ponto ${texto2(ondeDentro)}, e a de fora da seguinte a ${mm(sinal * seguinteMaisPerto)} mm no ponto ${texto2(ondeSeguinte)}, de modo que nenhum plano passa entre elas no vão inteiro (entre os dois pontos citados a profundidade da face de fora da seguinte passa a da face de dentro da primeira em ${mm(seguinteMaisPerto - dentroMaisFundo)} mm: o contorno só cabe onde a face de fora da seguinte fica abaixo da de dentro da primeira); desenhe o contorno onde as camadas ficam separadas ou troque a vista` };
       }
       corte = sinal * (dentroMaisFundo + seguinteMaisPerto) / 2;
     }
