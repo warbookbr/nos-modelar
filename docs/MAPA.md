@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2553 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2556 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -487,6 +487,10 @@
 ## docs/modelar/banco-de-provas/limites-do-solido-por-lacos-2026-11-05/
 
 - `README.md` — Limites do sólido por laços — provas das fatias 1 a 3
+
+## docs/modelar/banco-de-provas/malha-entre-motores-2026-11-29/
+
+- `README.md` — Mesma malha em qualquer motor: a medida (fatia 1)
 
 ## docs/modelar/banco-de-provas/navegacao-de-receitas-2026-11-05/
 
@@ -4360,6 +4364,8 @@
 - `ler-montagem-persistida-v3.test.ts` — Prova o contrato estrutural v3 sem alterar a leitura fechada de v1/v2.
 - `linhas-do-modelo.mjs` — linhas-do-modelo.mjs — as linhas que o modelo tem numa vista, tiradas da malha e não de uma imagem com luz.
 - `linhas-do-modelo.test.mjs` — linhas-do-modelo.test.mjs — as linhas tiradas da malha: o contorno, a divisa entre partes, a quina do degrau e a dobra fechada saem; a curva larga não sai.
+- `malha-entre-motores.mjs` — malha-entre-motores.mjs — a impressão sha256 da malha neutra canônica de cada peça do acervo, gerada num motor e comparada com a de outro.
+- `malha-entre-motores.test.mjs` — Teste da malha-entre-motores: o sha256 confere com o do Node, a mesma entrada dá a mesma saída, e uma malha com um vértice mudado no último bit é acusada.
 - `mapa-da-receita.mjs` — mapa-da-receita.mjs — o mapa de uma receita do acervo, para ler só o trecho que se precisa.
 - `mapa-da-receita.test.mjs` — mapa-da-receita.test.mjs — o mapa de toda receita do acervo sai sem erro, cada linha citada tem o nome dito e a saída cabe numa tela
 - `mapa-de-desvio.mjs` — mapa-de-desvio.mjs — pinta uma peça pela distância, com sinal e em milímetro, a uma superfície lisa ajustada a ela.

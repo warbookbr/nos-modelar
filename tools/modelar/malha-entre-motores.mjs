@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 /* malha-entre-motores.mjs — a impressão sha256 da malha neutra canônica de cada peça do acervo, gerada num motor e comparada com a de outro.
  *
  * POR QUE EXISTE. O núcleo promete a mesma malha para a mesma receita, mas usa `Math.sin` e `Math.cos` (último dígito livre na
@@ -281,7 +280,7 @@ async function gerarNoNode(o) {
   const lista = filtrar(await receitasDoAcervo(), o);
   const t0 = Date.now();
   const pecas = await imprimirPecas(
-    lista.map((r) => ({ nome: r.nome, carregar: () => import(pathToFileURL(r.arquivo).href) })),
+    lista.map((r) => ({ nome: r.nome, carregar: () => import(/* @vite-ignore */ pathToFileURL(r.arquivo).href) })),
     { posicoes: o.posicoes, aoMedir: (nome, ms) => process.stderr.write(`${nome} ${ms} ms\n`) },
   );
   return { ...cabecalho({ manifold: await versaoDaManifold().catch(() => null) }), tempoMs: Date.now() - t0, pecas };
@@ -296,7 +295,7 @@ async function gerarNoChromium(o) {
   const { createServer } = await import('vite');
   const { chromium } = createRequire(import.meta.url)('playwright');
   const { lancarChromium } = await import('./navegador.mjs');
-  const servidor = await createServer({ root: raiz, logLevel: 'error', server: { port: 0, host: '127.0.0.1' } });
+  const servidor = await createServer({ root: raiz, base: '/', logLevel: 'error', server: { port: 0, host: '127.0.0.1' } });
   await servidor.listen();
   const porta = servidor.httpServer.address().port;
   const navegador = await lancarChromium(chromium);
@@ -306,10 +305,13 @@ async function gerarNoChromium(o) {
     await pagina.goto(`http://127.0.0.1:${porta}/LICENSE`);
     const t0 = Date.now();
     const entradas = lista.map((r) => ({ nome: r.nome, url: `/${relative(raiz, r.arquivo).replaceAll('\\', '/')}` }));
-    const pecas = await pagina.evaluate(async ({ entradas: es, posicoes }) => {
+    /* o texto roda como módulo na página; assim o `import` dinâmico não passa pelo empacotamento da função do Playwright */
+    const roteiro = `(async () => {
       const ferramenta = await import('/tools/modelar/malha-entre-motores.mjs');
-      return { pecas: await ferramenta.imprimirPecas(es.map((e) => ({ nome: e.nome, carregar: () => import(e.url) })), { posicoes }), cab: ferramenta.cabecalho() };
-    }, { entradas, posicoes: o.posicoes });
+      const es = ${JSON.stringify(entradas)};
+      return { pecas: await ferramenta.imprimirPecas(es.map((e) => ({ nome: e.nome, carregar: () => import(e.url) })), { posicoes: ${o.posicoes ? 'true' : 'false'} }), cab: ferramenta.cabecalho() };
+    })()`;
+    const pecas = await pagina.evaluate(roteiro);
     return { ...pecas.cab, tempoMs: Date.now() - t0, manifold: await versaoDaManifold().catch(() => null), pecas: pecas.pecas };
   } finally {
     await navegador.close();
