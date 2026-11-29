@@ -19,21 +19,21 @@ const descrever = (modulo) => descreverPecaReutilizavel({ peca: 'tools/fixtures/
 
 describe('onde o par se atravessa', () => {
   it('formata o ponto em mm e a parte', () => {
-    expect(ondeDoAfundamento({ profundidade: 0.002, ponto: [0.001, -0.0025, 0.005], dentroDe: 'b' })).toBe("ponto mais fundo em [1, -2,5, 5] mm, dentro de 'b', a 2 mm da superfície");
+    expect(ondeDoAfundamento({ profundidade: 0.002, ponto: [0.001, -0.0025, 0.005], dentroDe: 'b' })).toBe("ponto mais fundo em [1, -2,5, 5] mm, dentro de 'b', a 2,00 mm da superfície");
   });
 
   it('o contato não declarado traz o ponto mais fundo', async () => {
     const r = await descrever(receita(null));
     expect(r.ok).toBe(false);
     expect(r.stderr).toMatch(/1 CONTATO\(S\) NÃO DECLARADO\(S\)/);
-    expect(r.stderr).toMatch(/a ↔ b: interpenetram \([^)]*\); ponto mais fundo em \[[-\d, ]+\] mm, dentro de '[ab]', a [\d,]+ mm da superfície/);
+    expect(r.stderr).toMatch(/a ↔ b: interpenetram \([^)]*\); ponto mais fundo em \[[-\d, ]+\] mm, dentro de '[ab]', a [\d]+,\d\d mm da superfície/);
   });
 
   it('o atravessamento declarado acima do limite traz o ponto mais fundo', async () => {
     const r = await descrever(receita([{ par: ['a', 'b'], motivo: 'encaixe de prova', penetracaoMaxima: 0.001 }]));
     expect(r.ok).toBe(false);
     expect(r.stderr).toMatch(/CONTATO\(S\) DECLARADO\(S\) EM QUE UMA PARTE ATRAVESSA A OUTRA/);
-    expect(r.stderr).toMatch(/a ↔ b: entra .*; ponto mais fundo em \[[-\d, ]+\] mm, dentro de '[ab]', a [\d,]+ mm da superfície/);
+    expect(r.stderr).toMatch(/a ↔ b: entra [\d]+,\d\d mm contra o limite de [\d]+,\d\d mm .*; ponto mais fundo em \[[-\d, ]+\] mm, dentro de '[ab]', a [\d]+,\d\d mm da superfície/);
   });
 
   it('a medida do ponto só roda quando pedida: a bancada, que chama contatosDaPeca sem opção, não a paga', () => {

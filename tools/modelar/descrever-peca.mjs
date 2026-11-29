@@ -165,9 +165,10 @@ export function registroCronometrado(base, { total, tempos, aoPasso, deslocament
 }
 
 /* ONDE O PAR SE ATRAVESSA: o ponto de amostragem mais fundo, em mm (a unidade do núcleo é o metro), e de qual parte ele está dentro. */
+const mmComDuasCasas = (metros) => (metros * 1000).toFixed(2).replace('.', ',');
 export function ondeDoAfundamento({ profundidade, ponto, dentroDe }) {
   const mm = (v) => String(Math.round(v * 10000) / 10).replace('.', ',');
-  return `ponto mais fundo em [${ponto.map(mm).join(', ')}] mm${dentroDe ? `, dentro de '${dentroDe}'` : ''}, a ${mm(profundidade)} mm da superfície`;
+  return `ponto mais fundo em [${ponto.map(mm).join(', ')}] mm${dentroDe ? `, dentro de '${dentroDe}'` : ''}, a ${mmComDuasCasas(profundidade)} mm da superfície`;
 }
 
 const segundos = (ms) => String(Math.round(ms / 100) / 10).replace('.', ',');
@@ -732,11 +733,10 @@ export async function descreverPecaReutilizavel({
       falhou = true;
     }
     if (contatos.atravessados.length) {
-      const unidade = (v) => (v >= 1e-3 ? v.toFixed(4) : v.toExponential(2));
       stderr += `\n${contatos.atravessados.length} CONTATO(S) DECLARADO(S) EM QUE UMA PARTE ATRAVESSA A OUTRA`
         + '\n  O par está declarado, mas uma parte entra na outra além do limite (profundidade medida triângulo contra triângulo, e não pela caixa):\n'
         + contatos.atravessados
-          .map(({ par, penetracao: p }) => `    ${par[0]} ↔ ${par[1]}: entra ${unidade(p.profundidade)} contra o limite de ${unidade(p.limite)}${p.limiteDeclarado ? ' (penetracaoMaxima declarada)' : ' (padrão: 0,5% da diagonal da menor parte)'}; cruzamento de ${unidade(p.comprimento)} de comprimento${p.onde ? `; ${ondeDoAfundamento({ profundidade: p.profundidade, ...p.onde })}` : ''}`)
+          .map(({ par, penetracao: p }) => `    ${par[0]} ↔ ${par[1]}: entra ${mmComDuasCasas(p.profundidade)} mm contra o limite de ${mmComDuasCasas(p.limite)} mm${p.limiteDeclarado ? ' (penetracaoMaxima declarada)' : ' (padrão: 0,5% da diagonal da menor parte)'}; cruzamento de ${mmComDuasCasas(p.comprimento)} mm de comprimento${p.onde ? `; ${ondeDoAfundamento({ profundidade: p.profundidade, ...p.onde })}` : ''}`)
           .join('\n')
         + '\n  Se a parte deve só encostar, a geometria está errada (a alça, o pino ou o tubo passa da face). Se ela entra de propósito (puxador cravado na porta),'
         + '\n  declare `penetracaoMaxima` no contato, na unidade da peça, com o motivo dizendo quanto entra e por quê.\n';
