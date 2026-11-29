@@ -22,8 +22,8 @@ export const TABELA = {
     '-300':  [[795, 255], [825, 425], [840, 632], [838, 785], [775, 945], [612, 1382], 1398],
     '-620':  [[795, 255], [825, 425], [840, 632], [838, 788], [775, 945], [612, 1381], 1397],
     '-1620': [[785, 258], [815, 426], [830, 630], [828, 797], [772, 944], [634, 1280], 1295],
-    '-1730': [[778, 265], [808, 428], [824, 628], [822, 798], [768, 942], [664, 1170], 1180],
-    '-1935': [[762, 285], [792, 430], [810, 625], [808, 800], [755, 931], [714, 962], 968],
+    '-1730': [[778, 265], [806, 428], [821, 628], [816, 798], [764, 942], [664, 1170], 1180],
+    '-1935': [[762, 285], [789, 430], [799, 625], [782, 800], [748, 931], [708, 962], 968],
   },
   /* estações intermediárias preservadas nas curvas superiores (apoio..eixo) acima dos vãos dos arcos para manter alinhamento exato com o capô */
   secoesIntermediarias: {
@@ -84,7 +84,7 @@ export const TABELA = {
     /* vão frontal para grade + faróis; o recorte do capô (topo + lábio até y = 732) entra via subtrair dedicado */
     frontal: [[-742, 590, 12], [742, 590, 12], [742, 732, 12], [-742, 732, 12]],
     /* Curva 4: borda interna acompanha o trapézio da tampa (634 embaixo subindo para 664 em cima) */
-    lanternaTraseira: [[634, 530, 8], [776, 530, 10], [758, 842, 16], [664, 842, 10]],
+    lanternaTraseira: [[634, 530, 8], [756, 530, 10], [728, 842, 16], [664, 842, 10]],
     /* portinhola real do tanque de combustível na lateral traseira direita (+x) com cantos arredondados */
     tampaTanque: [[-1346, 655, 16], [-1496, 655, 16], [-1496, 795, 16], [-1346, 795, 16]],
   },

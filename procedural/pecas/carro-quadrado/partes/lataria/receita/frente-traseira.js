@@ -569,7 +569,7 @@ export function passosFrenteTraseira(T, proxId) {
   };
   /* curvas reais medidas na pele da chapa (Curva 1 traseira, Curva 3 bojo lateral, Curva 4 inclinação interna) */
   const tabZRear = [[526, -1992.5], [620, -1989.0], [735, -1984.5], [795, -1982.0], [848, -1982.0]];
-  const tabXSide = [[526, 797.0], [620, 803.0], [735, 803.0], [795, 801.0], [848, 779.0]];
+  const tabXSide = [[526, 793.0], [620, 786.0], [735, 777.0], [795, 774.0], [848, 754.0]];
   const tabZSide = [[526, -1924.0], [620, -1918.4], [735, -1918.0], [795, -1922.0], [848, -1936.0]];
   const xInt = (y) => 632 + 32 * Math.max(0, Math.min(1, (y - 526) / (848 - 526)));
 
