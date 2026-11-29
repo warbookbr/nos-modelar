@@ -9,9 +9,9 @@ export function derivarCapo() {
   /* estações longitudinais: 0 = lábio frontal (dobra de lombada), 1 = topo frontal, 2..5 = corpo do capô até a base do para-brisa.
      borda externa a 4 mm para dentro da parede do vão (x = 698 em z = 2040 a 744 em z = 848) em cada estação, e na altura da chapa medida junto à parede (2026-11-28): acima dela o capô fazia degrau de até 15 mm perto do para-brisa. */
   const est = [
-    { z: 1998, borda: [695.5, 736],   canal: [580, 738], vinco: [530, 740], eixo: 742 }, // lábio inferior frontal alinhado com a testa dos para-lamas
-    { z: 1990, borda: [695.8, 770], canal: [615, 776.7], vinco: [534, 783.5], eixo: 786 }, // dobra frontal de lombada
-    { z: 1910, borda: [699, 782], canal: [620, 789.7], vinco: [542, 797.5], eixo: 800 }, // início do plano do capô
+    { z: 1908, borda: [699.1, 736],   canal: [580, 738], vinco: [530, 740], eixo: 742 }, // lábio inferior frontal alinhado com a testa dos para-lamas
+    { z: 1900, borda: [699.4, 770], canal: [615, 776.7], vinco: [534, 783.5], eixo: 786 }, // dobra frontal de lombada
+    { z: 1820, borda: [702.5, 782], canal: [620, 789.7], vinco: [542, 797.5], eixo: 800 }, // início do plano do capô
     { z: 1550, borda: [712.9, 826.5], canal: [649, 836.2], vinco: [585, 846], eixo: 849 },
     { z: 1235, borda: [725.1, 865.5], canal: [675, 876.3], vinco: [625, 887], eixo: 890 },
     { z: 1000, borda: [734.1, 896.4], canal: [690, 906.6], vinco: [645, 916.9], eixo: 919.5 },
@@ -23,7 +23,7 @@ export function derivarCapo() {
   const fixo = (p) => p.map((c) => +c.toFixed(3));
 
   est.forEach((s, i) => {
-    /* flecha frontal convexa no centro (+10 mm no lábio, +9 mm na dobra: o nariz do capô não passa à frente do farol e da grade, que ficam em z 2.006 a 2.012) igual ao contorno frontal da chapa */
+    /* flecha frontal convexa no centro (+10 mm no lábio, +9 mm na dobra: o nariz do capô não passa à frente do farol e da grade, que ficam em z 1.916 a 1.922) igual ao contorno frontal da chapa */
     const flecha = i === 0 ? 10 : i === 1 ? 9 : i === 2 ? 6 : 0;
     nos[nome(i, 0)] = fixo([s.borda[0], s.borda[1], s.z]);
     nos[nome(i, 1)] = fixo([s.canal[0], s.canal[1], s.z + flecha * 0.35]);
@@ -121,17 +121,17 @@ export function passoVaoCapoNaChapa(proxId, origemChapa) {
   const idFerrF = proxId();
   const idSubF = proxId();
   const vF = [
-    [m(-778), m(590), m(1946)], [m(778), m(590), m(1946)], [m(778), m(590), m(2040)], [m(-778), m(590), m(2040)],
-    [m(-778), m(734), m(1946)], [m(778), m(734), m(1946)], [m(778), m(734), m(2040)], [m(-778), m(734), m(2040)],
+    [m(-778), m(590), m(1856)], [m(778), m(590), m(1856)], [m(778), m(590), m(1950)], [m(-778), m(590), m(1950)],
+    [m(-778), m(734), m(1856)], [m(778), m(734), m(1856)], [m(778), m(734), m(1950)], [m(-778), m(734), m(1950)],
   ];
   /* 2) vão real do capô (topo + lábio frontal até y = 732, fenda física de 4 mm em volta de `capo`) */
   const idFerrC = proxId();
   const idSubC = proxId();
-  const xF = 698; // em z = 2040 (alinhado com x = 694 do capô + 4 mm de fenda)
+  const xF = 701.5; // em z = 1950 (a reta de x 744 em z 848 a 698 em z 2040, a mesma de antes: capô + 4 mm de fenda)
   const xT = 744; // em z = 848  (alinhado com x = 740 do capô + 4 mm de fenda)
   const vC = [
-    [m(-xT), m(732), m(848)], [m(xT), m(732), m(848)], [m(xF), m(732), m(2040)], [m(-xF), m(732), m(2040)],
-    [m(-xT), m(990), m(848)], [m(xT), m(990), m(848)], [m(xF), m(990), m(2040)], [m(-xF), m(990), m(2040)],
+    [m(-xT), m(732), m(848)], [m(xT), m(732), m(848)], [m(xF), m(732), m(1950)], [m(-xF), m(732), m(1950)],
+    [m(-xT), m(990), m(848)], [m(xT), m(990), m(848)], [m(xF), m(990), m(1950)], [m(-xF), m(990), m(1950)],
   ];
   return {
     passos: [

@@ -150,10 +150,10 @@ function calcularChapa(T) {
     nos[`t_${NIVEIS[j]}`] = fixo(pontoFrenteOuTraseira(T.traseira, j));
   }
   /* quinas quad sem retalho triangular: f_canto/f_quina na frente (canto quase quadrado visto de cima cobrindo o pisca) */
-  nos.f_canto = fixo([760, 770, 1982]);
-  nos.f_quina = fixo([694, 774, 1998]);
-  nos.t_canto = fixo([738, 921, -1948]);
-  nos.t_quina = fixo([680, 921, -1976]);
+  nos.f_canto = fixo([760, 770, 1892]);
+  nos.f_quina = fixo([694, 774, 1908]);
+  nos.t_canto = fixo([738, 921, -1863]);
+  nos.t_quina = fixo([680, 921, -1891]);
 
   const PASSO_VERTICAL = 85;
   const curvas = [];
@@ -271,7 +271,8 @@ function calcularChapa(T) {
   for (let j = 0; j < LADO - 1; j += 1) {
     const a = nos[nome(iJ, j)];
     const b = nos[`t_${NIVEIS[j]}`];
-    const p1 = fixo([a[0] * 0.94, a[1] + (b[1] - a[1]) * 0.45, b[2] + 15]);
+    /* o gancho de 10 mm (era 15): com a traseira 85 mm mais curta o raio local no canto de baixo da estação de trás caía a menos de 10 mm e a espessura de 8 mm invertia 2 faces */
+    const p1 = fixo([a[0] * 0.94, a[1] + (b[1] - a[1]) * 0.45, b[2] + 10]);
     const p2 = fixo([a[0] * 0.52, a[1] + (b[1] - a[1]) * 0.9, b[2] + 2]);
     curvas.push({ nome: `Q${j}`, pontos: [nome(iJ, j), p1, p2, `t_${NIVEIS[j]}`], peso: 0.05 });
   }

@@ -360,7 +360,7 @@ export function passosFrenteTraseira(T, proxId) {
     const tY = Math.max(0, Math.min(1, (y - stD.y0) / (stD.y1 - stD.y0)));
     const curvY = Math.sin(Math.PI * tY); // 0 nos extremos, 1 no meio
     /* casa rente sob a nova aba superior quadrada do para-lama (vista de cima sem saliência laranja) */
-    const zF = 2004 - 5.5 * tY;
+    const zF = 1914 - 5.5 * tY;
     /* pisca estreito e rente à face da frente: a lente vai reta até um canto de raio 14 mm e dobra só uns 24 mm para o lado (o fundo da carcaça recua menos que esse raio, senão a curva deslocada dobra sobre si mesma e a malha acusa contato com o farol) */
     const xS = 776 + 2.5 * curvY - 3.0 * tY;
     const x0 = stD.x0;
@@ -608,9 +608,9 @@ export function passosFrenteTraseira(T, proxId) {
     return tab[tab.length - 1][1];
   };
   /* curvas reais medidas na pele da chapa (Curva 1 traseira, Curva 3 bojo lateral, Curva 4 inclinação interna) */
-  const tabZRear = [[526, -1992.5], [620, -1989.0], [735, -1984.5], [795, -1982.0], [848, -1982.0]];
+  const tabZRear = [[526, -1907.5], [620, -1904.0], [735, -1899.5], [795, -1897.0], [848, -1897.0]];
   const tabXSide = [[526, 793.0], [620, 786.0], [735, 777.0], [795, 774.0], [848, 754.0]];
-  const tabZSide = [[526, -1924.0], [620, -1918.4], [735, -1918.0], [795, -1922.0], [848, -1936.0]];
+  const tabZSide = [[526, -1839.0], [620, -1833.4], [735, -1833.0], [795, -1837.0], [848, -1851.0]];
   const xInt = (y) => 632 + 32 * Math.max(0, Math.min(1, (y - 526) / (848 - 526)));
 
   const amostrarPele = (u, y, offsetMm = 0) => {
