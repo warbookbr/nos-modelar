@@ -85,4 +85,72 @@ describe('posarMontagem', () => {
     expect(() => posarMontagem(perna, [{ ...quadril, moveis: ['fantasma'] }], {})).toThrow(/move 'fantasma'.*instâncias: base, coxa/);
     expect(() => posarMontagem(perna, [quadril], { punho: 1 })).toThrow(/'punho'.*juntas: quadril/);
   });
+
+  it('recusa a lista fora da ordem raiz-para-ponta, a sobreposição parcial e a instância repetida em moveis, dizendo qual junta vai antes', () => {
+    expect(() => posarMontagem(perna, [joelho, quadril], { quadril: 1 })).toThrow(/'quadril'.*vem depois de 'joelho'.*ponha 'quadril' antes/);
+    const lateral = { ...joelho, id: 'lateral', moveis: ['canela', 'base'] };
+    expect(() => posarMontagem(perna, [joelho, lateral], {})).toThrow(/'lateral'.*nem separada/);
+    expect(() => posarMontagem(perna, [{ ...joelho, moveis: ['canela', 'canela'] }], { joelho: 1 })).toThrow(/mais de uma vez em moveis \(canela, canela\)/);
+    /* ramos irmãos (nada em comum) e conjuntos iguais seguem aceitos */
+    const irma = { ...joelho, id: 'irma', moveis: ['base'] };
+    expect(() => posarMontagem(perna, [quadril, joelho, irma], {})).not.toThrow();
+  });
+
+  it('valida o valor de cada junta: só número finito, e só de junta declarada, sem ler o protótipo', () => {
+    for (const v of [NaN, Infinity, -Infinity, null, undefined, '0.5', true]) expect(() => posarMontagem(perna, [quadril], { quadril: v }), String(v)).toThrow(/valor da junta 'quadril'.*número finito/);
+    expect(() => posarMontagem(perna, [quadril], { constructor: 1 })).toThrow(/'constructor', que não foi declarada/);
+    const construtor = { ...quadril, id: 'constructor' };
+    quase(em(posarMontagem(perna, [construtor], {}), 'coxa'), [0, -0.2, 0]);
+  });
+
+  it('recusa tipo fora de revolucao e prismatica e eixo que não é unitário', () => {
+    expect(() => posarMontagem(perna, [{ ...joelho, tipo: 'prismática' }], {})).toThrow(/tipo "prismática".*'revolucao' ou 'prismatica'/);
+    expect(() => posarMontagem(perna, [{ ...joelho, eixo: [0, 0, 2] }], {})).toThrow(/eixo da junta 'joelho' é \[0,0,2\].*norma 1/);
+    expect(() => posarMontagem(perna, [{ ...joelho, eixo: [1, 0] }], {})).toThrow(/eixo da junta 'joelho'/);
+    expect(() => poseNoValor({ rotacao: I, deslocamento: [0, 0, 0] }, { id: 'x', tipo: 'giro', eixo: [1, 0, 0], centro: [0, 0, 0] }, 1)).toThrow(/tipo "giro"/);
+  });
 });
+
+/* Conta independente: o elo k tem a pose zero (identidade, p_k); cada junta gira em torno do eixo e do centro como estão DEPOIS das juntas de fora (T aplicada à pose zero), e
+   T acumula os giros da raiz para a ponta. O giro usa Rodrigues por I + sen·K + (1 − cos)·K², outra forma que a do módulo. */
+describe('posarMontagem contra uma conta independente', () => {
+  const mm = (a, b) => [0, 1, 2].map((i) => [0, 1, 2].map((j) => a[i][0] * b[0][j] + a[i][1] * b[1][j] + a[i][2] * b[2][j]));
+  const soma3 = (a, b) => a.map((x, i) => x + b[i]);
+  const unit = (v) => { const n = Math.hypot(...v); return v.map((x) => x / n); };
+  const rodrigues = (k, t) => { const K = [[0, -k[2], k[1]], [k[2], 0, -k[0]], [-k[1], k[0], 0]]; const K2 = mm(K, K); return [0, 1, 2].map((i) => [0, 1, 2].map((j) => (i === j ? 1 : 0) + Math.sin(t) * K[i][j] + (1 - Math.cos(t)) * K2[i][j])); };
+  const compor = (A, B) => ({ R: mm(A.R, B.R), p: soma3(vezes(A.R, B.p), A.p) });
+  const eixos = [unit([0, 0, 1]), unit([1, 0.3, 0]), unit([0.2, 1, 0.5])];
+  const centros = [[0.1, 0, 0], [0.1, -0.3, 0.05], [0.15, -0.6, 0.1]];
+  const elos = [['e1', [0.1, -0.15, 0]], ['e2', [0.12, -0.45, 0.07]], ['e3', [0.2, -0.8, 0.12]]];
+  const juntas = eixos.map((eixo, i) => ({ id: `j${i + 1}`, tipo: 'revolucao', eixo, centro: centros[i], moveis: elos.slice(i).map(([id]) => id) }));
+  const resolvida = montagem(...elos.map(([id, d]) => instancia(id, d)));
+
+  it('três juntas não paralelas, de centros distintos, em cadeia, batem com a composição local (deslocamento e rotação, 1e-12)', () => {
+    const t = { j1: 1.1, j2: -2.3, j3: 2.9 };
+    const r = posarMontagem(resolvida, juntas, t);
+    let T = { R: I, p: [0, 0, 0] };
+    elos.forEach(([id, d], i) => {
+      const a = vezes(T.R, eixos[i]); const c = soma3(vezes(T.R, centros[i]), T.p);
+      const G = rodrigues(a, t[`j${i + 1}`]);
+      T = compor({ R: G, p: c.map((x, k) => x - vezes(G, c)[k]) }, T);
+      const dado = r.instancias.find((x) => x.id === id).poseMundo;
+      const esperado = soma3(vezes(T.R, d), T.p);
+      dado.deslocamento.forEach((v, k) => expect(Math.abs(v - esperado[k]), `${id} ${k}`).toBeLessThan(1e-12));
+      dado.rotacao.flat().forEach((v, k) => expect(Math.abs(v - T.R.flat()[k]), `${id} R${k}`).toBeLessThan(1e-12));
+    });
+  });
+
+  it('a lista invertida é recusada, em vez de dar outro ponto sem aviso', () => {
+    expect(() => posarMontagem(resolvida, [...juntas].reverse(), { j1: 1.1, j2: -2.3, j3: 2.9 })).toThrow(/vem depois de/);
+  });
+
+  it('uma prismática na cadeia desliza ao longo do eixo da pose zero e gira junto com a revolução de fora', () => {
+    const giro = { id: 'r', tipo: 'revolucao', eixo: [0, 0, 1], centro: [0, 0, 0], moveis: ['e1', 'e2', 'e3'] };
+    const desliza = { id: 'p', tipo: 'prismatica', eixo: [0, -1, 0], centro: [0, 0, 0], moveis: ['e2', 'e3'] };
+    const r = posarMontagem(resolvida, [giro, desliza], { r: Math.PI / 2, p: 0.1 });
+    /* e2: desliza 0,1 em -y de (0.12,-0.45,0.07) a (0.12,-0.55,0.07) e gira 90° em z, (x,y) -> (-y,x) */
+    quase(em(r, 'e2'), [0.55, 0.12, 0.07]);
+    quase(em(r, 'e1'), [0.15, 0.1, 0]);
+  });
+});
+
