@@ -1,31 +1,31 @@
 {
- "executarReceitaMs": 43107,
+ "executarReceitaMs": 66391,
  "facesDaMalha": 262947,
- "reduzirMs": 30317,
+ "reduzirMs": 63228,
  "estatisticas": {
   "triangulosAntes": 521976,
-  "triangulosDepois": 369202,
-  "colapsos": 76387,
-  "recusas": 2866,
+  "triangulosDepois": 369360,
+  "colapsos": 76308,
+  "recusas": 2847,
   "verticesAntes": 261060,
-  "verticesDepois": 184673,
+  "verticesDepois": 184752,
   "toleranciaMm": 0.05,
   "normalGraus": 2,
   "quinaGraus": 30
  },
- "sha256": "2e6514697264f53b0775052cb8ec0f146519eacf1dfd7776ae61b260a24e8001",
- "sha256DaSegundaExecucao": "2e6514697264f53b0775052cb8ec0f146519eacf1dfd7776ae61b260a24e8001",
- "segundaExecucaoMs": 34331,
+ "sha256": "f15ff34a99edd6373baf75aea1776201a600b217f3917ab17118ecc857a3d49a",
+ "sha256DaSegundaExecucao": "f15ff34a99edd6373baf75aea1776201a600b217f3917ab17118ecc857a3d49a",
+ "segundaExecucaoMs": 66480,
  "repete": true,
- "conferirMs": 169294,
+ "conferirMs": 252923,
  "conferencia": {
-  "ok": false,
+  "ok": true,
   "todos": {
    "desvioMaxMm": 0.048414358193438645,
-   "normalMaxGraus": 3.9017063657585256,
+   "normalMaxGraus": 1.5507834864502221,
    "triangulosOriginal": 521976,
-   "triangulosReduzida": 369202,
-   "arestas": 553803,
+   "triangulosReduzida": 369360,
+   "arestas": 554040,
    "borda": 0,
    "lacos": 0,
    "multiplas": 0,
@@ -40,7 +40,7 @@
   {
    "parte": "carroceria",
    "antes": 201962,
-   "depois": 96096,
+   "depois": 96102,
    "desvioMaxMm": 0.0446,
    "idaMm": 0.0323,
    "voltaMm": 0.0446,
@@ -91,11 +91,11 @@
   {
    "parte": "saiaPresaEsquerda",
    "antes": 9992,
-   "depois": 8078,
-   "desvioMaxMm": 0.0333,
+   "depois": 8092,
+   "desvioMaxMm": 0.0321,
    "idaMm": 0.0303,
-   "voltaMm": 0.0333,
-   "normalMaxGraus": 1.49,
+   "voltaMm": 0.0321,
+   "normalMaxGraus": 1.13,
    "lacosDeBorda": [
     0,
     0
@@ -125,11 +125,11 @@
   {
    "parte": "saiaPresaDireita",
    "antes": 9216,
-   "depois": 7610,
-   "desvioMaxMm": 0.0333,
+   "depois": 7624,
+   "desvioMaxMm": 0.0319,
    "idaMm": 0.0303,
-   "voltaMm": 0.0333,
-   "normalMaxGraus": 1.49,
+   "voltaMm": 0.0319,
+   "normalMaxGraus": 1.13,
    "lacosDeBorda": [
     0,
     0
@@ -142,11 +142,11 @@
   {
    "parte": "refletorLanternaDireita",
    "antes": 7912,
-   "depois": 7766,
+   "depois": 7772,
    "desvioMaxMm": 0.0168,
    "idaMm": 0.0158,
    "voltaMm": 0.0168,
-   "normalMaxGraus": 0.66,
+   "normalMaxGraus": 0.46,
    "lacosDeBorda": [
     0,
     0
@@ -159,11 +159,11 @@
   {
    "parte": "refletorLanternaEsquerda",
    "antes": 7912,
-   "depois": 7760,
+   "depois": 7768,
    "desvioMaxMm": 0.0168,
    "idaMm": 0.0158,
    "voltaMm": 0.0168,
-   "normalMaxGraus": 3.9,
+   "normalMaxGraus": 0.54,
    "lacosDeBorda": [
     0,
     0
@@ -176,11 +176,11 @@
   {
    "parte": "refletorLuzDeCantoDireita",
    "antes": 7344,
-   "depois": 6168,
+   "depois": 6184,
    "desvioMaxMm": 0.0445,
    "idaMm": 0.0324,
    "voltaMm": 0.0445,
-   "normalMaxGraus": 1.51,
+   "normalMaxGraus": 1.39,
    "lacosDeBorda": [
     0,
     0
@@ -193,11 +193,11 @@
   {
    "parte": "refletorLuzDeCantoEsquerda",
    "antes": 7344,
-   "depois": 6172,
+   "depois": 6188,
    "desvioMaxMm": 0.0445,
    "idaMm": 0.0324,
    "voltaMm": 0.0445,
-   "normalMaxGraus": 1.51,
+   "normalMaxGraus": 1.39,
    "lacosDeBorda": [
     0,
     0
@@ -346,7 +346,7 @@
   {
    "parte": "refletorPiscaLateralDireito",
    "antes": 5440,
-   "depois": 5168,
+   "depois": 5178,
    "desvioMaxMm": 0.0269,
    "idaMm": 0.0131,
    "voltaMm": 0.0269,
@@ -363,7 +363,7 @@
   {
    "parte": "refletorPiscaLateralEsquerdo",
    "antes": 5440,
-   "depois": 5162,
+   "depois": 5172,
    "desvioMaxMm": 0.0224,
    "idaMm": 0.0132,
    "voltaMm": 0.0224,
@@ -652,7 +652,7 @@
   {
    "parte": "retrovisorDireito",
    "antes": 3096,
-   "depois": 2756,
+   "depois": 2774,
    "desvioMaxMm": 0.0257,
    "idaMm": 0.0257,
    "voltaMm": 0.0154,
@@ -669,7 +669,7 @@
   {
    "parte": "retrovisorEsquerdo",
    "antes": 3084,
-   "depois": 2752,
+   "depois": 2780,
    "desvioMaxMm": 0.0219,
    "idaMm": 0.0201,
    "voltaMm": 0.0219,
@@ -720,11 +720,11 @@
   {
    "parte": "lanternaFreioDireita",
    "antes": 2456,
-   "depois": 2334,
+   "depois": 2338,
    "desvioMaxMm": 0.0299,
    "idaMm": 0.0299,
-   "voltaMm": 0.0246,
-   "normalMaxGraus": 1.51,
+   "voltaMm": 0.0235,
+   "normalMaxGraus": 1,
    "lacosDeBorda": [
     0,
     0
@@ -805,10 +805,10 @@
   {
    "parte": "vidroPortaCabineEsquerda",
    "antes": 1924,
-   "depois": 286,
-   "desvioMaxMm": 0.003,
+   "depois": 290,
+   "desvioMaxMm": 0.0035,
    "idaMm": 0.0026,
-   "voltaMm": 0.003,
+   "voltaMm": 0.0035,
    "normalMaxGraus": 0.19,
    "lacosDeBorda": [
     0,
@@ -1060,11 +1060,11 @@
   {
    "parte": "carcacaFarolDireito",
    "antes": 1456,
-   "depois": 964,
+   "depois": 966,
    "desvioMaxMm": 0.02,
    "idaMm": 0.0136,
    "voltaMm": 0.02,
-   "normalMaxGraus": 1.15,
+   "normalMaxGraus": 0.58,
    "lacosDeBorda": [
     0,
     0
@@ -1094,7 +1094,7 @@
   {
    "parte": "lanternaReEsquerda",
    "antes": 1448,
-   "depois": 1426,
+   "depois": 1428,
    "desvioMaxMm": 0.031,
    "idaMm": 0.031,
    "voltaMm": 0.0288,
@@ -2245,20 +2245,6 @@
    "acima16Pct": 0.0039,
    "maior255": 127,
    "pixelsDeSilhuetaDiferente": 0
-  }
- ],
- "sensibilidade": [
-  {
-   "normalGraus": 4,
-   "triangulosDepois": 357348,
-   "ms": 37534,
-   "conferido": false
-  },
-  {
-   "normalGraus": 6,
-   "triangulosDepois": 340748,
-   "ms": 43314,
-   "conferido": false
   }
  ]
 }

@@ -306,6 +306,9 @@ export function reduzirMalha(neutro, opcoes = {}) {
         if (melhor < cosNormal) return false;
         /* o centro da face original fica mais perto de outro triângulo novo, de normal diferente, quando a face é uma faixa estreita entre
            faixas de normais diferentes: a conferência acha o desvio de normal nesse ponto */
+        let todosPerto = true;
+        for (let k = 0; k < fica.length && todosPerto; k++) if (nvN[4 * k] * n0x + nvN[4 * k + 1] * n0y + nvN[4 * k + 2] * n0z < cosNormal) todosPerto = false;
+        if (todosPerto) continue; /* qualquer que seja o mais perto do centro, a normal passa */
         let mc = Infinity, qc = -1;
         for (let k = 0; k < fica.length; k++) { const d = distTri2(P, C0[3 * t0], C0[3 * t0 + 1], C0[3 * t0 + 2], nvA[k], nvB[k], nvC[k]); if (d < mc) { mc = d; qc = k; } }
         if (nvN[4 * qc] * n0x + nvN[4 * qc + 1] * n0y + nvN[4 * qc + 2] * n0z < cosNormal) return false;
