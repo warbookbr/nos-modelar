@@ -133,7 +133,9 @@ export const TABELA = {
   /* a calha preta: da coluna do para-brisa, logo atrás do retrovisor, até o fim do teto; pontos (x, y, z) sobre a pele, vistos de fora e de cima a 45 graus */
   calhaTeto: {
     vista: [1, 1, 0], largura: 16, altura: 6, chanfro: 2, deslocamentoMm: -2, suavizarNormal: 3,
-    pontos: [[685, 1027, 700], [672, 1101, 620], [666, 1162, 540], [652, 1222, 460], [632, 1277, 400], [620, 1306, 365], [610, 1328, 330], [604, 1341, 300], [604, 1357, 100], [604, 1366, -300], [604, 1365, -700], [604, 1364, -1100], [604, 1359, -1480]],
+    /* a parte da coluna: da altura yDe à yAte, `pontos` pontos sobre a pele, recuados `recuoMm` para trás da borda de fora do vão do para-brisa (calculados na pele, e não digitados), de modo que a calha sobe reta e a uma distância constante da borracha; `pontos` abaixo vêm depois, no teto */
+    coluna: { yDe: 1090, yAte: 1318, pontos: 6, recuoMm: 28 },
+    pontos: [[604, 1341, 300], [604, 1357, 100], [604, 1366, -300], [604, 1365, -700], [604, 1364, -1100], [604, 1359, -1480]],
   },
   /* o bagageiro: duas barras longitudinais em x ±440, erguidas 16 mm sobre o teto, quatro pés que entram 4 mm na barra e três travessas entre elas */
   bagageiroTeto: {
