@@ -234,7 +234,7 @@ porta não publica, parâmetro com duas origens e unidade ausente. O resolvedor
 constrói na ordem das etapas, executa a receita com os parâmetros derivados e
 recusa porta ausente e parâmetro que a receita não declara. O giro em torno do
 eixo só fica definido quando as duas portas publicam `referencia`; sem ela o
-resultado diz `giroDefinido: false`. O registro de etapas (abaixo) põe cada
+resultado diz `giroDefinido: false`, e o `giro` o fixa. O registro de etapas (abaixo) põe cada
 junta na etapa em que a segunda parte entra e só fixa etapa em ordem, com
 juntas passando e com o aceite da pessoa. A prova mínima está em
 `tools/fixtures/tres-blocos-vinculados/`.

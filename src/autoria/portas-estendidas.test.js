@@ -14,7 +14,7 @@ import {
 } from './interfaces-montagem.js';
 import { conferirPortasNaForma } from './porta-confere-forma.js';
 import { MEDIDAS_DE_PORTA, lerVinculos, valorDoVinculo } from './vinculos-de-medida.js';
-import { poseQueEncaixa, interfaceNoMundo, ErroPosicaoPorPorta } from './posicao-por-porta.js';
+import { poseQueEncaixa, interfaceNoMundo, ErroPosicaoPorPorta, LIMITE_DO_GIRO, lerPosicoes } from './posicao-por-porta.js';
 
 describe('Tabela e cálculo de classes de ajuste (ISO 286)', () => {
   it('exporta as três classes padronizadas', () => {
@@ -828,5 +828,70 @@ describe('Transformação de novas interfaces de portas no núcleo (espelha e ar
     expect(portaCopia1.interface.ponto[1]).toBeCloseTo(0.05, 5);
     expect(portaCopia1.interface.normal[0]).toBeCloseTo(0, 5);
     expect(portaCopia1.interface.normal[1]).toBeCloseTo(1, 5);
+  });
+});
+
+describe('Giro da peça em torno do eixo da porta (campo `giro` da posição por porta)', () => {
+  const aplicar = (m, v) => m.map((l) => l[0] * v[0] + l[1] * v[1] + l[2] * v[2]);
+  const transpor = (m) => m[0].map((_, k) => m.map((l) => l[k]));
+  const multiplicar = (a, b) => a.map((l) => [0, 1, 2].map((j) => l[0] * b[0][j] + l[1] * b[1][j] + l[2] * b[2][j]));
+  /* portas sem referência (o eixo cilíndrico): o giro em torno do eixo fica livre */
+  const livrePropria = { forma: 'anel', eixo: [0, -1, 0], centro: [0.01, 0, 0] };
+  const livreVizinha = { forma: 'anel', eixo: [0, 1, 0], centro: [0.5, 0.1, 0.2] };
+  /* padrão de oito furos em círculo, com referência nas duas portas */
+  const furos = (n) => Array.from({ length: n }, (_, i) => [0.05 * Math.cos((2 * Math.PI * i) / n), 0, 0.05 * Math.sin((2 * Math.PI * i) / n)]);
+  const comFuros = (normal, n = 8) => ({ forma: 'padraoFuros', normal, centro: [0, 0, 0], referencia: [1, 0, 0], centros: furos(n), quantidade: n, diametro: 0.005 });
+
+  it('sem giro, e com giro 0 na chamada, a pose é a de antes, bit a bit', () => {
+    const antes = poseQueEncaixa(livrePropria, livreVizinha, 0.01);
+    expect(poseQueEncaixa(livrePropria, livreVizinha, 0.01, 0)).toEqual(antes);
+    expect(antes.giroDefinido).toBe(false);
+  });
+
+  it('o giro gira a peça em torno do eixo da porta vizinha (regra da mão direita), o centro da porta própria fica onde estava e o giro passa a definido', () => {
+    const base = poseQueEncaixa(livrePropria, livreVizinha, 0.01);
+    const alvo = (pose) => aplicar(pose.rotacao, livrePropria.centro).map((v, i) => v + pose.deslocamento[i]);
+    for (const graus of [90, 180, -30]) {
+      const girada = poseQueEncaixa(livrePropria, livreVizinha, 0.01, graus);
+      expect(girada.giroDefinido).toBe(true);
+      alvo(girada.pose).forEach((v, i) => expect(v).toBeCloseTo(alvo(base.pose)[i], 12));
+      /* a rotação a mais é a de `graus` em torno do eixo da vizinha (+y): para 90 graus, +x vai a −z */
+      const delta = multiplicar(girada.pose.rotacao, transpor(base.pose.rotacao));
+      const rad = (graus * Math.PI) / 180;
+      const esperado = [[Math.cos(rad), 0, Math.sin(rad)], [0, 1, 0], [-Math.sin(rad), 0, Math.cos(rad)]];
+      delta.flat().forEach((v, i) => expect(v).toBeCloseTo(esperado.flat()[i], 9));
+    }
+  });
+
+  it('com referência nas duas portas o giro só vale em passos de simetria da furação, e recusa o resto dizendo os passos', () => {
+    const propria = comFuros([0, -1, 0]); const vizinha = comFuros([0, 1, 0]);
+    expect(poseQueEncaixa(propria, vizinha, 0, 0).giroDefinido).toBe(true);
+    for (const graus of [45, 90, 180, -135]) expect(() => poseQueEncaixa(propria, vizinha, 0, graus), String(graus)).not.toThrow();
+    for (const graus of [20, 44, 100]) expect(() => poseQueEncaixa(propria, vizinha, 0, graus), String(graus)).toThrow(/giro de .* graus numa posição cujas portas definem a orientação por 'referencia'.*passos 45 e 45/);
+    /* furação de seis furos contra a de oito: só o que serve às duas (múltiplo de 45 e de 60) */
+    expect(() => poseQueEncaixa(comFuros([0, -1, 0], 6), vizinha, 0, 60)).toThrow(/passos 60 e 45/);
+    expect(() => poseQueEncaixa(comFuros([0, -1, 0], 6), vizinha, 0, 180)).not.toThrow();
+    /* plano e furação sem passo declarado, com referência, não aceitam giro nenhum */
+    const plano = (normal) => ({ forma: 'plano', normal, centro: [0, 0, 0], referencia: [1, 0, 0], extensao: [0.1, 0.1] });
+    expect(() => poseQueEncaixa(plano([0, -1, 0]), plano([0, 1, 0]), 0, 90)).toThrow(/passos nenhum e nenhum/);
+    const irregular = (normal) => ({ ...comFuros(normal, 4), centros: [[0.05, 0, 0], [0, 0, 0.02], [-0.05, 0, 0], [0, 0, -0.02]] });
+    expect(() => poseQueEncaixa(irregular([0, -1, 0]), irregular([0, 1, 0]), 0, 90)).toThrow(/passos nenhum e nenhum/);
+  });
+
+  it('lê o giro na posição, normaliza para (-180, 180], não o traz quando não vem e recusa o inválido e o sem efeito com o campo', () => {
+    const instancias = [{ id: 'a', alvo: { tipo: 'peca', ref: 'x' } }, { id: 'b', alvo: { tipo: 'peca', ref: 'y' } }];
+    const posicao = (extra = {}) => ({ id: 'p', instancia: 'b', porta: 'f', em: { instancia: 'a', porta: 'e' }, unidade: 'mm', afastamento: 0, ...extra });
+    const ler = (giro) => lerPosicoes([posicao({ giro })], instancias, new Set())[0].giro;
+    expect(lerPosicoes([posicao()], instancias, new Set())[0]).not.toHaveProperty('giro');
+    expect(ler(180)).toBe(180);
+    expect(ler(-180)).toBe(180);
+    expect(ler(270)).toBe(-90);
+    expect(ler(-270)).toBe(90);
+    expect(ler(90.5)).toBe(90.5);
+    for (const giro of ['180', Number.NaN, Infinity, LIMITE_DO_GIRO + 1, -LIMITE_DO_GIRO - 0.5, null]) {
+      expect(() => lerPosicoes([posicao({ giro })], instancias, new Set()), String(giro)).toThrow(/posicoes\[0\]\.giro: precisa ser número finito de graus entre -360 e 360/);
+    }
+    for (const giro of [0, -0, 360, -360]) expect(() => lerPosicoes([posicao({ giro })], instancias, new Set()), String(giro)).toThrow(/posicoes\[0\]\.giro: .* grau\(s\) é um giro sem efeito; omita o campo/);
+    expect(() => lerPosicoes([posicao({ giros: 1 })], instancias, new Set())).toThrow(/chave\(s\) desconhecida\(s\): giros/);
   });
 });

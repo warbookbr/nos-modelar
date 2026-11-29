@@ -22,6 +22,12 @@ function falhar(codigo, caminho, mensagem, trilha) {
   throw new ErroResolucaoMontagemPersistida(codigo, caminho, mensagem, trilha);
 }
 
+/* O referencial do pai na identidade (o nível de cima da montagem): a composição seria a mesma conta com zeros, e fica de fora para o resultado ser bit a bit o de antes. */
+function ehIdentidade(pose) {
+  return pose.escala === 1 && pose.deslocamento.every((v) => v === 0)
+    && pose.rotacao.every((linha, i) => linha.every((v, j) => v === (i === j ? 1 : 0)));
+}
+
 function poseSemEscala(pose) {
   return {
     rotacao: pose.rotacao.map((linha) => linha.slice()),
@@ -421,13 +427,15 @@ export async function resolverMontagemPersistida(dado, { carregarPeca, carregarM
           const portaVizinha = vizinha?.definicao?.neutro?.portas?.get(posicao.em.porta);
           if (!portaVizinha) falhar('posicao-porta-ausente', caminhoPosicao, `a peça '${posicao.em.instancia}' não publica a porta '${posicao.em.porta}'.`, trilha);
           const afastamento = posicao.afastamento / UNIDADES_DE_PARAMETRO[posicao.unidade];
+          /* o encaixe se faz no referencial do pai (a vizinha na pose local dela) e só depois se compõe com a pose do pai: o giro em torno do eixo que a porta sem referência deixa livre vale no referencial da montagem, e a montagem posta como submontagem de um pai girado mantém as poses relativas */
           const { pose, giroDefinido } = poseQueEncaixa(
             propria.interface,
-            interfaceNoMundo(portaVizinha.interface, vizinha.poseMundo),
+            interfaceNoMundo(portaVizinha.interface, vizinha.poseLocal),
             afastamento,
+            posicao.giro ?? 0,
           );
-          poseMundoCompleta = pose;
-          poseLocalCompleta = localDaTransformacaoRigida(posePai, pose);
+          poseLocalCompleta = pose;
+          poseMundoCompleta = ehIdentidade(posePai) ? pose : comporTransformacoesRigidas(posePai, pose);
           poseLocal = poseSemEscala(poseLocalCompleta);
           poseMundo = poseSemEscala(poseMundoCompleta);
           posicaoDerivada = { posicao: posicao.id, em: { ...posicao.em }, porta: posicao.porta, giroDefinido };

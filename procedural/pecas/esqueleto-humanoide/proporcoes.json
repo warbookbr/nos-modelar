@@ -51,7 +51,8 @@
     "saidas": {
       "andaime": "andaime.json",
       "articulacoes": "articulacoes.json",
-      "esqueleto": "esqueleto.json"
+      "esqueleto": "esqueleto.json",
+      "montagem": "montagem-gerada.json"
     },
     "chao": 0,
     "raiz": {
@@ -311,6 +312,46 @@
         "angulos": {
           "ombro-direito": 150
         }
+      }
+    },
+    "encaixes": {
+      "juntas": {
+        "quadril-direito": {
+          "familia": "atuador-de-junta",
+          "parametros": {
+            "diametro": 100
+          }
+        },
+        "joelho-direito": {
+          "familia": "atuador-de-junta",
+          "parametros": {
+            "diametro": 100
+          }
+        },
+        "tornozelo-direito": {
+          "familia": "atuador-de-junta",
+          "parametros": {
+            "diametro": 100
+          }
+        }
+      },
+      "segmentos": {
+        "joelho-direito": {
+          "familia": "elo-entre-juntas",
+          "parametros": {
+            "forma": 2
+          }
+        },
+        "tornozelo-direito": {
+          "familia": "elo-entre-juntas",
+          "parametros": {
+            "forma": 2
+          }
+        }
+      },
+      "limites": {
+        "larguraMaxima": 180,
+        "folgaDaLinhaDoMeio": 20
       }
     }
   }

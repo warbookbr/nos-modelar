@@ -17,6 +17,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { lerHistorico } from './vitest-duracoes.mjs';
 
 export const TESTES_LENTOS = [
+  /* 2026-11-29: as pernas e os braços gerados do esqueleto pelos encaixes, com o reflexo e as poses; uns 16 a 19 s, 8,5 s deles importando as famílias (plano do robô humanoide, fatia 2) */
+  'tools/fixtures/elo-entre-juntas/perna-gerada.test.mjs',
+  'tools/fixtures/esqueleto/encaixes-em-arvore.test.mjs',
   /* 2026-11-24: os 14 perfis de polia, engrenagem e cremalheira exportados em STEP e OBJ; uns 27 s sozinho (plano de engrenagem, polia e correia, fatia 6) */
   'tools/fixtures/transmissao/exportacao.test.mjs',
   'tools/fixtures/tubulacao/exportacao.test.mjs',
