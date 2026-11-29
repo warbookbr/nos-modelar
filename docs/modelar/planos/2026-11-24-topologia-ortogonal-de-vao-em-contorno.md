@@ -4,7 +4,7 @@
 
 **Núcleo:** sim
 
-**Território:** `procedural/nucleo/faixa-de-contorno-na-rede.js`, `procedural/nucleo/faixa-de-contorno-na-rede.test.mjs`, `procedural/nucleo/fixtures/faixa-de-contorno-prova.js`, `procedural/pecas/carro-quadrado/`, `procedural/nucleo/gaiola-por-rede.js`, `procedural/nucleo/gaiola-por-rede.test.mjs`, `docs/modelar/guias/modelar-carroceria.md`, `docs/modelar/banco-de-provas/topologia-de-vao-2026-11-27/`
+**Território:** `procedural/nucleo/faixa-de-contorno-na-rede.js`, `procedural/nucleo/faixa-de-contorno-na-rede.test.mjs`, `procedural/nucleo/fixtures/faixa-de-contorno-prova.js`, `procedural/pecas/carro-quadrado/`, `procedural/nucleo/gaiola-por-rede.js`, `procedural/nucleo/gaiola-por-rede.test.mjs`, `docs/modelar/guias/modelar-carroceria.md`, `docs/modelar/banco-de-provas/topologia-de-vao-2026-11-27/`, `procedural/nucleo/operacoes/abertura-por-contorno.js`, `procedural/nucleo/operacoes/abertura-por-contorno.test.ts`, `procedural/nucleo/operacoes/abertura-por-contorno-simetria.test.ts`
 
 **Responsável:** IA implementa, mede a ortogonalidade/distribuição de faces e inspeciona em arame ortográfico e luz rasante; a pessoa valida nas chapas de estudo e na carroceria.
 
@@ -107,6 +107,8 @@ Decidido pela pessoa em 2026-11-29 ("aprovo todas as recomendações, pode segui
 Decidido pela pessoa em 2026-11-29 ("sim pode incluir os balanços"): a fatia 6 inclui reduzir o balanço da frente e o de trás, que pela tabela de medidas nomeadas passam uns 93 e 87 mm do da referência depois de subir o teto, como item seguinte ao da altura, da faixa e do vinco.
 
 Decidido pela pessoa em 2026-11-29 ("sim, pode subir o conjunto e inclinar"), sobre a traseira medida contra a foto de lado: as lanternas, o para-choque traseiro, a placa, a fechadura, o puxador e o recorte da tampa sobem uns 60 mm (a foto os mostra 48 a 72 mm acima do modelo em relação ao centro da roda de trás), e a borda de trás da lateral passa a descer inclinada uns 5 graus da vertical, como na foto, em vez das alturas da prancha traseira; é um item próprio da fatia 6.
+
+Decidido pela pessoa em 2026-11-29 ("Entendido, pode seguir com suas recomendações"), sobre o que falta ao carro: a comparação de lado com a foto usa escala uniforme, a mesma na horizontal e na vertical, porque a foto é real e a escala por eixo só serve a imagem gerada por IA; `procedural/nucleo/operacoes/abertura-por-contorno.js` e os testes dele entram no território deste plano, porque ficaram sem plano dono quando as operações repartidas encerraram; a prateleira de uns 100 mm entre a lanterna e a ponta do para-choque traseiro (65 mm na foto) e a lente da lanterna que passa do vão ficam para uma passada final na traseira, depois do pisca; e a sonda de borda com a folha de evidência e o `descrever` lendo as comparações ficam para depois do carro, sem segurar o fechamento deste plano.
 
 ## Andamento
 
