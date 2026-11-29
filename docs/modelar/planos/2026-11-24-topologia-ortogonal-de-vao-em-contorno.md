@@ -45,6 +45,8 @@ Toda mudança na geração topológica de `vao` será validada primeiro nessas t
 
 - os defeitos da lataria do carro quadrado vistos nas seis vistas da bancada em 2026-11-27, cada um com a imagem antes e depois levada à pessoa: o teto que ondula na lateral e mancha na luz; o vinco em V no teto antes do vidro traseiro; as caixas pretas chapadas dentro dos quatro arcos; o vão entre o para-choque dianteiro e o arco; o escapamento solto abaixo e atrás do para-choque; as frestas entre a tampa traseira e o para-choque; e os 28 retalhos da chapa que o desvio entre vértices acusa acima de 0,15 mm (até 0,475 mm em `arcoD_pFrente`).
 
+- o mapa das diferenças entre a lataria e as seis imagens de referência que a pessoa mandou em 2026-11-29 (geradas por IA, sem marca: valem como caráter da forma, nunca como medida, e ficam fora do repositório), região por região (frente: capô, laterais da frente, faróis, piscas, grade e para-choque; lado: vidros, colunas, vinco, frisos e arcos; traseira: vidro, colunas, tampa e lanternas; teto), cada diferença com o recorte da imagem e do modelo lado a lado e a causa na receita; a correção vem depois do mapa, na ordem que a pessoa escolher, cada uma com o antes e depois aprovado por ela.
+
 ## Excluído
 
 - qualquer conceito específico de veículo dentro de `procedural/nucleo/`;
@@ -69,6 +71,7 @@ Toda mudança na geração topológica de `vao` será validada primeiro nessas t
 3. Aplicar em `carro-quadrado/lataria`, validar `0` contatos / `0` faces órfãs e fechar o plano após aprovação visual final.
 
 4. Os defeitos da lataria listados no Incluído, um por vez, cada um com a causa medida e a imagem antes e depois aprovada pela pessoa, e o fechamento.
+5. O mapa das diferenças contra as imagens de referência, levado à pessoa antes de qualquer correção; depois, as correções na ordem que ela escolher.
 
 ## Riscos e parada
 
@@ -81,6 +84,8 @@ Decidido pela pessoa em 2026-11-27 ("Nao vejo mais o defeito na imagem, está pe
 Decidido pela pessoa em 2026-11-27 ("Tem bastante defeitos no carro, podemos pegar o plano dele? Alem de concertar oque voce tinha comentado que iamos concertar nele agora que a ferramenta esta ajustar"): a IA desta sessão assume o plano, aplica na lataria a correção da costura e do alinhamento entre os vértices, e o plano passa a incluir os defeitos da lataria vistos nas seis vistas.
 
 Decidido pela pessoa em 2026-11-27 ("Aprovo os arcos da lataria sim, e não vamos aplicar a outra entao, que você recomendou não aplicar"), sobre a folha dos arcos da lataria na luz rasante antes e depois do alinhamento entre os vértices: os arcos da lataria ficam aprovados, a fatia 3 fecha, e `divisoesMinimasDaFaixaInterna` não se aplica à lataria, porque move a forma até 2,05 mm no pé do para-brisa.
+
+Decidido pela pessoa em 2026-11-29 ("atualiza o plano, vamos identificar e mapear antes as diferenças. Por exemplo essa parte ai da frente, tamto o cabo, como as laterais e os proprios farois tem diferença, os piscas também principalmente os piscas"): antes de corrigir, o plano mapeia as diferenças entre a lataria e as imagens de referência (fatia 5), começando pela frente.
 
 Decidido pela pessoa em 2026-11-29 ("E sim, aprovo o ajuste que você fez."), sobre o antes e depois da dobra traseira do teto (`lataria-d9-dobra-traseira-do-teto-antes-depois.png` e `lataria-d9-dobra-traseira-do-teto-lado-antes-depois.png`): a estação em z -1.480 e a aresta da tampa no começo da dobra ficam aprovadas.
 
