@@ -161,6 +161,7 @@
     "casamento:vista": "node tools/modelar/casamento-da-vista.mjs",
     "conferir:vistas": "node tools/modelar/conferir-vistas.mjs",
     "custo:peca": "node tools/modelar/custo-por-peca.mjs",
+    "volume:booleanas": "node tools/modelar/volume-das-booleanas.mjs",
     "fluxo:objeto": "node tools/modelar/fluxo-do-objeto.mjs",
     "rodadas:check": "node tools/modelar/fluxo-do-objeto.mjs --rodadas-do-envio",
     "vista:rapida": "node tools/modelar/vista-rapida.mjs",

@@ -62,6 +62,10 @@ Se a conferência custar mais de 10% do tempo do acervo, parar e levar à pessoa
 
 ## Decisão da pessoa
 
+Decidido pela pessoa em 2026-11-29 ("pode seguir com suas recomendações"), depois da fatia 1: a booleana recusa quando o volume entregue difere do da Manifold direta em mais de 0,5% relativo, acima do piso de ruído medido (até 1e-4) e abaixo dos erros dos casos conhecidos (acima de 1%), e o arquivo das booleanas é pedido emprestado ao plano das operações repartidas.
+
 ## Andamento
+
+A fatia 1 foi feita em 2026-11-29: `npm run volume:booleanas` mediu 601 booleanas em 101 peças, e nenhuma medida por passo isolado passa de 1% (a maior é 1,8e-3 no passo 123 da fuselagem do avião). Os seis passos acima de 1% que a leitura pelo estado final apontou no furgão realista e na carroceria do sedã ficaram abaixo de 1e-4 medidos um a um, e a leitura final ficou como alerta só. A parede fina e o contato quase coincidente do backlog foram reproduzidos; o contato por aresta parcial não aparece pelo volume e fica para a fatia 2. O piso de ruído da Manifold fica entre 1e-6 e 1e-4 ([banco de provas](../banco-de-provas/booleana-por-volume-2026-11-29/README.md)).
 
 ## Fechamento
