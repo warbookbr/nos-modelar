@@ -15,7 +15,7 @@
  * (2) as amostras de cada triângulo novo (uma grade baricêntrica de três divisões) ficam a no máximo o teto interno da malha original,
  * medidas numa grade espacial sobre os triângulos originais, (3) a normal do triângulo novo fica a no máximo `normalGraus` x `margemNormal`
  * (0,5) da normal de cada triângulo original ao redor de um vértice liso que ele absorveu (o vértice de uma linha de feição pede um
- * triângulo novo perto de cada face original dele, do lado dela), e a mesma normal vale para o triângulo novo mais perto do CENTRO de cada face original do vértice (faixa estreita entre faixas de normais diferentes), e (4) o triângulo novo não vira de lado (a normal fica a `normalGraus` x `margemNormal` da que ele substitui e da dos triângulos que somem) nem vira lasca (qualidade mínima `QUALIDADE_MINIMA`, ou a que o triângulo já tinha). O colapso que não passa é recusado.
+ * triângulo novo perto de cada face original dele, do lado dela), e a mesma normal vale para o triângulo novo mais perto do CENTRO e de cada amostra de uma grade baricêntrica de oito divisões de cada face original do vértice (faixa estreita entre faixas de normais diferentes, e o desvio perto da aresta chega a 2,6 vezes o do centro), conferidas só quando algum triângulo novo passa do teto, e (4) o triângulo novo não vira de lado (a normal fica a `normalGraus` x `margemNormal` da que ele substitui e da dos triângulos que somem) nem vira lasca (qualidade mínima `QUALIDADE_MINIMA`, ou a que o triângulo já tinha). O colapso que não passa é recusado.
  * O teto interno é `toleranciaMm` x `margem` (0,65), porque o redutor mede vértices e amostras e o desvio verdadeiro passa por pontos entre
  * elas: nas partes curvas do furgão o desvio medido por amostragem fina foi até 1,45 vez o dos vértices. A conferência de que o teto declarado
  * valeu é de outro código: `docs/modelar/banco-de-provas/reduzir-poligonos-2026-11-27/conferir-reducao.mjs`.
@@ -39,6 +39,7 @@ export const MARGEM_NORMAL = 0.5;
 const RAD = 180 / Math.PI;
 const MAX_ANEL = 120;
 const DEGRAUS = 8;
+const GRADE_NORMAL = 8;
 const M = 131072;
 
 /* ---- geometria ---- */
@@ -312,6 +313,15 @@ export function reduzirMalha(neutro, opcoes = {}) {
         let mc = Infinity, qc = -1;
         for (let k = 0; k < fica.length; k++) { const d = distTri2(P, C0[3 * t0], C0[3 * t0 + 1], C0[3 * t0 + 2], nvA[k], nvB[k], nvC[k]); if (d < mc) { mc = d; qc = k; } }
         if (nvN[4 * qc] * n0x + nvN[4 * qc + 1] * n0y + nvN[4 * qc + 2] * n0z < cosNormal) return false;
+        /* e o mesmo nas amostras de dentro da face (grade de GRADE_NORMAL divisões): perto da aresta o desvio de normal chega a 2,6 vezes o do centro */
+        const a0 = T0[3 * t0], b0 = T0[3 * t0 + 1], c0 = T0[3 * t0 + 2];
+        for (let i = 1; i < GRADE_NORMAL; i++) for (let j = 1; i + j < GRADE_NORMAL; j++) {
+          const u = i / GRADE_NORMAL, v = j / GRADE_NORMAL, w = 1 - u - v;
+          const sx = w * P[3 * a0] + u * P[3 * b0] + v * P[3 * c0], sy = w * P[3 * a0 + 1] + u * P[3 * b0 + 1] + v * P[3 * c0 + 1], sz = w * P[3 * a0 + 2] + u * P[3 * b0 + 2] + v * P[3 * c0 + 2];
+          let ms = Infinity, qs = -1;
+          for (let k = 0; k < fica.length; k++) { const d = distTri2(P, sx, sy, sz, nvA[k], nvB[k], nvC[k]); if (d < ms) { ms = d; qs = k; } }
+          if (nvN[4 * qs] * n0x + nvN[4 * qs + 1] * n0y + nvN[4 * qs + 2] * n0z < cosNormal) return false;
+        }
       }
       destino.push(q); return true;
     };

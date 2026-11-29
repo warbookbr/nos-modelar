@@ -161,8 +161,36 @@ describe('o redutor de malha', () => {
     expect(c.ok).toBe(true);
   });
 
+  it.each([2, 3, 4, 6])('o teto de normal vale também perto da aresta, com %i graus: o recorte do refletor, conferido pelas amostras de dentro das faces', (normalGraus) => {
+    const j = JSON.parse(gunzipSync(readFileSync(new URL('../../docs/modelar/banco-de-provas/reduzir-poligonos-2026-11-27/recorte-refletor-esquerdo.json.gz', import.meta.url))).toString());
+    const m = { V: new Map(j.V), F: new Map(j.F) };
+    const r = reduzirMalha(m, { normalGraus });
+    const c = conferirReducao(m, r, { normalGraus });
+    expect(c.todos.normalMaxGraus).toBeLessThanOrEqual(normalGraus);
+    expect(c.ok).toBe(true);
+  });
+
+  it('a conferência mede a normal perto da aresta e reprova o derivado que passa do teto', () => {
+    const j = JSON.parse(gunzipSync(readFileSync(new URL('../../docs/modelar/banco-de-provas/reduzir-poligonos-2026-11-27/recorte-refletor-esquerdo.json.gz', import.meta.url))).toString());
+    const m = { V: new Map(j.V), F: new Map(j.F) };
+    const frouxo = reduzirMalha(m, { normalGraus: 6 }); /* o derivado de 6 graus, medido contra o teto de 2 */
+    const c = conferirReducao(m, frouxo, { normalGraus: 2 });
+    expect(c.todos.normalMaxGraus).toBeGreaterThan(2);
+    expect(c.ok).toBe(false);
+  });
+
   it('recusa parâmetro inválido', () => {
     expect(() => reduzirMalha(cubo(2), { toleranciaMm: 0 })).toThrow(/positivos/);
+  });
+
+  it('o teto vem como número inteiro do texto: `0.05abc`, vazio e Infinity são recusados', async () => {
+    const m = grade({ nx: 4, ny: 4, pos: (i, j) => [i, j, 0] });
+    const carregada = { receita: {}, nome: 'chapa', neutro: m };
+    for (const texto of ['0.05abc', '', 'Infinity', '-1', 'abc']) {
+      const o = parseArgs(['--arquivo=a.js', '--reduzir', `--tolerancia-mm=${texto}`, `--normal-graus=${texto}`]);
+      await expect(exportarArquivoObj({ carregada, saida: join(tmpdir(), 'nao-grava.obj'), reduzir: true, toleranciaMm: o.toleranciaMm, normalGraus: 2 })).rejects.toThrow(/finitos e positivos/);
+      await expect(exportarArquivoObj({ carregada, saida: join(tmpdir(), 'nao-grava.obj'), reduzir: true, toleranciaMm: 0.05, normalGraus: o.normalGraus })).rejects.toThrow(/finitos e positivos/);
+    }
   });
 });
 

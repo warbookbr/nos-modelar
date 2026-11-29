@@ -88,6 +88,13 @@ function amostras(tri, n) {
   return s;
 }
 
+/* as amostras de dentro do triângulo (as três coordenadas baricêntricas positivas): na aresta e no vértice a normal mais perto é a do vizinho */
+function amostrasInteriores(tri, n) {
+  const [a, b, c] = tri.p; const s = [];
+  for (let i = 1; i < n; i++) for (let j = 1; i + j < n; j++) { const u = i / n, v = j / n, w = 1 - u - v; s.push([w * a[0] + u * b[0] + v * c[0], w * a[1] + u * b[1] + v * c[1], w * a[2] + u * b[2] + v * c[2]]); }
+  return s;
+}
+
 function contagemDeArestas(tris) {
   const m = new Map();
   for (const t of tris) for (let k = 0; k < 3; k++) {
@@ -106,7 +113,7 @@ function contagemDeArestas(tris) {
 const pct = (v, q) => { if (!v.length) return 0; const s = Float64Array.from(v).sort(); return s[Math.min(s.length - 1, Math.floor(q * s.length))]; };
 
 /** Confere a redução. `original` e `reduzida` são as malhas neutras (`{ V, F }`); `reduzida.mapa` o mapa do redutor. */
-export function conferirReducao(original, reduzida, { unidade = 0.001, divisoesOriginal = 2, divisoesReduzida = 3, toleranciaMm = 0.05, normalGraus = 2 } = {}) {
+export function conferirReducao(original, reduzida, { unidade = 0.001, divisoesOriginal = 2, divisoesReduzida = 3, divisoesNormal = 8, toleranciaMm = 0.05, normalGraus = 2 } = {}) {
   const O = triangulosOriginais(original, unidade), R = triangulosReduzidos(reduzida, unidade);
   const nomes = [...new Set([...O.map((t) => t.parte), ...R.map((t) => t.parte)])].sort();
   const partes = [];
@@ -122,9 +129,13 @@ export function conferirReducao(original, reduzida, { unidade = 0.001, divisoesO
       for (const t of ts) {
         for (const q of amostras(t, divisoes)) { const { d } = indice(q); if (d > max) max = d; if (d > toleranciaMm * (1 + 1e-9) + 1e-9) acima++; nAmostras++; }
         if (t.nea.area > 0) {
-          const cen = [0, 1, 2].map((k) => (t.p[0][k] + t.p[1][k] + t.p[2][k]) / 3); const { d } = indice(cen);
-          let melhor = Infinity; for (const idx of indice.em(cen, d + toleranciaMm)) { const al = outro[idx]; if (al.nea.area > 0) melhor = Math.min(melhor, Math.acos(Math.max(-1, Math.min(1, dot(t.nea.n, al.nea.n)))) * RAD); }
-          if (melhor < Infinity) { lista.push(melhor); if (melhor > pior.graus) { pior.graus = melhor; pior.triangulo = t.id; pior.vs = t.vs; pior.centroMm = cen.map((x) => +x.toFixed(3)); } }
+          /* a normal na mesma família de amostras da posição, contra o triângulo MAIS PERTO do ponto (os empatados a 1e-6 mm entram, e vale o de menor ângulo): o centro e a grade baricêntrica de `divisoesNormal` divisões (a normal perto da aresta chega a 2,6 vezes a do centro) */
+          const cen = [0, 1, 2].map((k) => (t.p[0][k] + t.p[1][k] + t.p[2][k]) / 3);
+          for (const q of [cen, ...amostrasInteriores(t, divisoesNormal)]) {
+            const { d } = indice(q);
+            let melhor = Infinity; for (const idx of indice.em(q, d + 1e-6)) { const al = outro[idx]; if (al.nea.area > 0) melhor = Math.min(melhor, Math.acos(Math.max(-1, Math.min(1, dot(t.nea.n, al.nea.n)))) * RAD); }
+            if (melhor < Infinity) { lista.push(melhor); if (melhor > pior.graus) { pior.graus = melhor; pior.triangulo = t.id; pior.vs = t.vs; pior.centroMm = q.map((x) => +x.toFixed(3)); } }
+          }
         }
       }
       return { max, acima };

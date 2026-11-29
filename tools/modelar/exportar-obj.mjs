@@ -135,9 +135,9 @@ export function parseArgs(args = process.argv.slice(2)) {
     } else if (arg === '--reduzir') {
       opcoes.reduzir = true;
     } else if (arg.startsWith('--tolerancia-mm=')) {
-      opcoes.toleranciaMm = parseFloat(arg.slice('--tolerancia-mm='.length));
+      opcoes.toleranciaMm = Number(arg.slice('--tolerancia-mm='.length));
     } else if (arg.startsWith('--normal-graus=')) {
-      opcoes.normalGraus = parseFloat(arg.slice('--normal-graus='.length));
+      opcoes.normalGraus = Number(arg.slice('--normal-graus='.length));
     } else if (arg.startsWith('--opcao=')) {
       opcoes.opcao = opcaoDaLinha(arg.slice('--opcao='.length).trim());
     } else if (arg === '--diagnostico=json') {
@@ -262,8 +262,8 @@ export async function exportarArquivoObj(opcoesArg) {
   /* O redutor devolve um derivado em triângulos, e o `neutro` que o núcleo mede e recorta não é tocado: a exportação grava o derivado. */
   let reducao = null;
   if (reduzir) {
-    if (!(toleranciaMm > 0) || !(normalGraus > 0)) {
-      throw new Error(`exportar-obj: --tolerancia-mm=${toleranciaMm} e --normal-graus=${normalGraus} precisam ser números positivos (padrão ${TOLERANCIA_MM} mm e ${NORMAL_GRAUS} graus).`);
+    if (!(Number.isFinite(toleranciaMm) && toleranciaMm > 0) || !(Number.isFinite(normalGraus) && normalGraus > 0)) {
+      throw new Error(`exportar-obj: --tolerancia-mm=${toleranciaMm} e --normal-graus=${normalGraus} precisam ser números finitos e positivos (padrão ${TOLERANCIA_MM} mm e ${NORMAL_GRAUS} graus).`);
     }
     const inicio = performance.now();
     const reduzida = reduzirMalha(neutro, { toleranciaMm, normalGraus });
