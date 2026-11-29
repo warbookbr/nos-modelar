@@ -126,6 +126,9 @@ Esse atrito foi resolvido em 2026-11-14 por uma ferramenta geral, `npm run propo
 
 Reativado pela pessoa em 2026-11-29 ("pode reativar, e dela pra ca criamos coisas novas para ajudar, tipo o esqueleto e mais algumas outras coisas"): o plano volta a ativo do ponto em que parou, e antes da próxima fatia o inventário é refeito com o que entrou desde o congelamento, a começar pelo esqueleto.
 
+
+Decidido pela pessoa em 2026-11-29 ("aprovo todas as recomendações"), sobre as seis recomendações da análise de método levadas a ela depois do inventário: o método é o gabarito por encaixes sobre o esqueleto, em que cada junta e cada trecho do esqueleto recebe uma peça de família, uma receita livre ou nada, e o esqueleto gera a montagem, o lado espelhado e as poses; a conta de pose única (fatia 1) e a montagem gerada do esqueleto só com família, provada nas duas pernas (fatia 2), correm num plano novo e curto de ferramenta geral, e o braço direito com encaixe de receita livre (fatia 3) fica neste plano; a perna esquerda sai pela própria família, e a instância espelhada fica adiada até uma casca com lado ter geometria; o ombro, o cotovelo, o punho, o braço e o antebraço passam de receitas próprias a atuador e elo de família, e a palma e os dedos seguem como receita; o `proporcoes.json` do robô passa a ler o do esqueleto como base em vez de copiar medidas; e a decisão sobre as carenagens espera a imagem da fatia 3.
+
 ## Fechamento
 
 Preencher somente ao concluir ou cancelar.
