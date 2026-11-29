@@ -175,14 +175,14 @@ const segundos = (ms) => String(Math.round(ms / 100) / 10).replace('.', ',');
 /* A ABERTURA QUE CAI NA BOOLEANA DA CHAPA INTEIRA, COMO AVISO. O recorte da vizinhança do vão deixa a booleana ver só o trecho em volta dele; quando ele não
    recorta, a booleana vê a chapa inteira e o passo custa o tamanho dela. Só importa quando a chapa é grande (a de menos de FACES_MINIMAS_PARA_RECORTAR faces
    não recorta de propósito). O motivo é o `vizinhanca.motivo` do registro, e o tempo o do passo. Devolve as linhas, ou lista vazia. */
-export function avisosDaChapaInteira(neutro, tempos = new Map()) {
+export function avisosDaChapaInteira(neutro, tempos = new Map(), { restauradosAte = 0 } = {}) {
   const aberturas = Array.isArray(neutro?.aberturas) ? neutro.aberturas : [];
   return aberturas
     .filter((a) => a.vizinhanca && a.vizinhanca.recortada === false && a.vizinhanca.daChapa >= FACES_MINIMAS_PARA_RECORTAR)
     .map((a) => {
       const tempo = tempos.get(a.passo);
       return `passo ${a.passo} (aberturaPorContorno): a booleana viu a chapa inteira, de ${a.vizinhanca.daChapa} faces`
-        + `${tempo ? `, e o passo levou ${segundos(tempo.ms)} s` : ''}: ${a.vizinhanca.motivo}`;
+        + `${tempo ? `, e o passo levou ${segundos(tempo.ms)} s` : a.passo < restauradosAte ? ', e o tempo do passo não foi medido porque o cache por prefixo o restaurou (rode com --sem-cache para medi-lo)' : ''}: ${a.vizinhanca.motivo}`;
     });
 }
 
@@ -561,7 +561,7 @@ export async function descreverPecaReutilizavel({
 
   let stderr = '';
   let falhou = false;
-  const chapaInteira = avisosDaChapaInteira(neutro, tempos);
+  const chapaInteira = avisosDaChapaInteira(neutro, tempos, { restauradosAte: cache?.memoria.estatisticas.recomecouDoPasso ?? 0 });
   if (chapaInteira.length) {
     stdout += `\n${chapaInteira.length} ABERTURA(S) NA BOOLEANA DA CHAPA INTEIRA (aviso; não reprova)\n${chapaInteira.map((t) => `  ${t}`).join('\n')}\n`
       + '  O recorte da vizinhança do vão não valeu, e a booleana refez a chapa toda: o tempo da receita cresce com o tamanho dela.\n';

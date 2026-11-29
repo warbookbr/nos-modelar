@@ -381,17 +381,40 @@ if (!isMainThread && workerData?.fioDaGuarda) {
   });
 }
 
+/* As bandeiras que a guarda conhece. A que ela não conhece é recusada com a lista das válidas: `--sem-cache` passou em silêncio quando a guarda ainda
+   não a lia, e quem a digitou achou que rodava do zero. */
+export const BANDEIRAS_DA_GUARDA = {
+  '--ajuda': 'mostra este uso e sai',
+  '--sem-cache': 'confere executando a receita do zero, sem recomeçar do estado guardado em tmp/cache-por-prefixo/ (é o que a guarda faz quando nada é pedido)',
+  '--com-cache': 'só com nomes de peça: recomeça do estado que o comando anterior guardou em tmp/cache-por-prefixo/, como a rodada de modelagem; o resultado é o mesmo da execução do zero',
+};
+
+export function lerArgumentosDaGuarda(argumentos) {
+  const bandeiras = argumentos.filter((a) => a.startsWith('-'));
+  const desconhecidas = bandeiras.filter((b) => !(b in BANDEIRAS_DA_GUARDA));
+  if (desconhecidas.length) {
+    throw new Error(`guarda:acervo — bandeira desconhecida: ${desconhecidas.join(', ')}.\n  As válidas são:\n${Object.entries(BANDEIRAS_DA_GUARDA).map(([b, d]) => `    ${b}  ${d}`).join('\n')}`);
+  }
+  if (bandeiras.includes('--sem-cache') && bandeiras.includes('--com-cache')) throw new Error('guarda:acervo — --sem-cache e --com-cache se contradizem; peça uma só.');
+  return { pedidas: argumentos.filter((a) => !a.startsWith('-')), ajuda: bandeiras.includes('--ajuda'), comCache: bandeiras.includes('--com-cache') };
+}
+
 if (isMainThread && process.argv[1] && process.argv[1].endsWith('guarda-acervo.mjs')) {
-  if (process.argv.slice(2).includes('--ajuda')) {
-    console.log('Uso: npm run guarda:acervo [-- <peça>...]   (node tools/modelar/guardas/guarda-acervo.mjs [<peça>...] [--ajuda])\n'
-      + '  Sem nome, mede o acervo inteiro de procedural/pecas/ e sai com código 1 se alguma peça reprovar (os gates rodam assim).\n'
-      + "  Com nomes, confere só essas peças, pelo nome da pasta, como 'furgao-realista' ou 'braco-robotico/ombro'.\n"
+  let lidos;
+  try { lidos = lerArgumentosDaGuarda(process.argv.slice(2)); } catch (erro) { console.error(erro.message); process.exit(2); }
+  if (lidos.ajuda) {
+    console.log('Uso: npm run guarda:acervo [-- <peça>... [--com-cache|--sem-cache]]   (node tools/modelar/guardas/guarda-acervo.mjs [<peça>...] [--com-cache|--sem-cache] [--ajuda])\n'
+      + '  Sem nome, mede o acervo inteiro de procedural/pecas/ e sai com código 1 se alguma peça reprovar (os gates rodam assim, sempre do zero).\n'
+      + "  Com nomes, confere só essas peças, pelo nome da pasta, como 'furgao-realista' ou 'braco-robotico/ombro'; a execução recomeça do estado\n"
+      + '  que o comando anterior guardou em tmp/cache-por-prefixo/ (o resultado é o mesmo da execução inteira, aberturas e órfãos incluídos).\n'
+      + `${Object.entries(BANDEIRAS_DA_GUARDA).map(([b, d]) => `  ${b}  ${d}`).join('\n')}\n`
+      + '  Bandeira desconhecida sai com código 2 e a lista das válidas.\n'
       + '  Cada recusa sai no stderr com a peça e o motivo; peça planejada sem geometria sai no stdout como esperando a etapa.');
     process.exit(0);
   }
   /* Com nomes de peça, a guarda confere só elas. Quem modela uma peça pagava a varredura do acervo inteiro (110 s, 56 peças)
      a cada medida, para saber da sua (achado de 2026-11-05). Sem nome, é a varredura inteira, que os gates rodam. */
-  const pedidas = process.argv.slice(2).filter((a) => !a.startsWith('-'));
+  const { pedidas } = lidos;
   if (pedidas.length) {
     const todas = pecasDoAcervo();
     const desconhecidas = pedidas.filter((p) => !todas.includes(p));
@@ -399,7 +422,7 @@ if (isMainThread && process.argv[1] && process.argv[1].endsWith('guarda-acervo.m
       console.error(`guarda:acervo — não conheço ${desconhecidas.join(', ')}. As peças têm o nome da pasta em procedural/pecas/, como furgao-realista ou braco-robotico/ombro.`);
       process.exit(1);
     }
-    const { reprovadas, esperando, avisos } = await conferirAcervo(pedidas);
+    const { reprovadas, esperando, avisos } = await conferirAcervo(pedidas, { cachePorPrefixo: lidos.comCache });
     /* O contorno que não diz de onde veio a imagem (origem-dos-contornos.mjs) reprova junto, só o dos objetos pedidos. */
     const objetos = new Set(pedidas.map((p) => `procedural/pecas/${p.split('/')[0]}/`));
     for (const { arquivo, motivo } of contornosSemOrigem()) if ([...objetos].some((o) => arquivo.startsWith(o))) reprovadas.push({ peca: arquivo, motivo: `  ${motivo}` });

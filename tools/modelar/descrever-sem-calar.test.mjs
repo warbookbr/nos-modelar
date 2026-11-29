@@ -8,6 +8,9 @@ import orfao from '../fixtures/descrever-sem-calar/orfao/receita.js';
 import chapaInteira from '../fixtures/descrever-sem-calar/chapa-inteira/receita.js';
 import casca from '../fixtures/descrever-sem-calar/casca-aberta/receita.js';
 import { spawnSync } from 'node:child_process';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 const PASTA = 'tools/fixtures/descrever-sem-calar';
 
@@ -48,6 +51,18 @@ describe('o órfão de um passo', () => {
   });
 });
 
+describe('a guarda do acervo com e sem o cache por prefixo', () => {
+  it('dá a mesma recusa, com o órfão, na execução do zero, na que guarda o estado e na que recomeça dele', async () => {
+    const doZero = await conferirAcervo([`${PASTA}/orfao/receita`]);
+    const guardando = await conferirAcervo([`${PASTA}/orfao/receita`], { cachePorPrefixo: true });
+    const recomecando = await conferirAcervo([`${PASTA}/orfao/receita`], { cachePorPrefixo: true });
+    expect(doZero.reprovadas).toHaveLength(1);
+    expect(guardando.reprovadas).toEqual(doZero.reprovadas);
+    expect(recomecando.reprovadas).toEqual(doZero.reprovadas);
+    expect(recomecando.avisos).toEqual(doZero.avisos);
+  });
+});
+
 describe('a abertura que cai na booleana da chapa inteira', () => {
   it('avisa com o motivo do registro e o tempo do passo, e não reprova', async () => {
     const r = await descreverPecaReutilizavel({ peca: `${PASTA}/chapa-inteira/receita`, modulo: chapaInteira, semVeredito: true });
@@ -65,6 +80,32 @@ describe('a abertura que cai na booleana da chapa inteira', () => {
   it('diz sem tempo quando o passo não foi cronometrado', () => {
     const grande = { aberturas: [{ passo: 4, vizinhanca: { recortada: false, daChapa: 8000, motivo: 'o motivo' } }] };
     expect(avisosDaChapaInteira(grande)).toEqual(['passo 4 (aberturaPorContorno): a booleana viu a chapa inteira, de 8000 faces: o motivo']);
+  });
+});
+
+describe('a abertura na chapa inteira com o cache por prefixo', () => {
+  it('o passo restaurado do cache continua avisado, e diz que o tempo dele não foi medido', async () => {
+    const pasta = mkdtempSync(join(tmpdir(), 'chapa-inteira-cache-'));
+    try {
+      const rodar = (cachePorPrefixo) => descreverPecaReutilizavel({ peca: `${PASTA}/chapa-inteira/receita`, modulo: chapaInteira, semVeredito: true, cachePorPrefixo, pastaDoCachePorPrefixo: pasta });
+      const frio = await rodar(true);
+      const quente = await rodar(true);
+      const doZero = await rodar(false);
+      const linha = /passo 1 \(aberturaPorContorno\): a booleana viu a chapa inteira, de 5616 faces/;
+      expect(frio.stdout).toMatch(linha);
+      expect(quente.stdout).toMatch(linha);
+      expect(doZero.stdout).toMatch(linha);
+      expect(quente.resultado.neutro.aberturas.length).toBe(doZero.resultado.neutro.aberturas.length);
+      expect(quente.stdout).toMatch(/restaurou \(rode com --sem-cache para medi-lo\)|e o passo levou \d+(,\d)? s/);
+      expect(quente.stderr).toMatch(/AVISO: 1 abertura\(s\) na booleana da chapa inteira \(o motivo e o tempo de cada uma\)\n  passo 1 /);
+    } finally { rmSync(pasta, { recursive: true, force: true }); }
+  });
+
+  it('o passo cujo tempo o cache restaurou diz isso no aviso', () => {
+    const grande = { aberturas: [{ passo: 1, vizinhanca: { recortada: false, daChapa: 8000, motivo: 'o motivo' } }, { passo: 4, vizinhanca: { recortada: false, daChapa: 8000, motivo: 'o motivo' } }] };
+    const [restaurado, executado] = avisosDaChapaInteira(grande, new Map([[4, { op: 'aberturaPorContorno', ms: 2500 }]]), { restauradosAte: 3 });
+    expect(restaurado).toBe('passo 1 (aberturaPorContorno): a booleana viu a chapa inteira, de 8000 faces, e o tempo do passo não foi medido porque o cache por prefixo o restaurou (rode com --sem-cache para medi-lo): o motivo');
+    expect(executado).toBe('passo 4 (aberturaPorContorno): a booleana viu a chapa inteira, de 8000 faces, e o passo levou 2,5 s: o motivo');
   });
 });
 

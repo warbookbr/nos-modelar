@@ -25,7 +25,7 @@ import { describe, expect, it } from 'vitest';
 import { descreverPecaReutilizavel } from '../descrever-peca.mjs';
 import {
   conferirAcervo, DECLARACAO_DE_VAZIO, emArquivoSolto, pecasDoAcervo, vazioDeclarado,
-  faltasDaCadeia,
+  faltasDaCadeia, lerArgumentosDaGuarda,
 } from './guarda-acervo.mjs';
 
 const MOTIVO = 'as duas metades são soldadas uma na outra';
@@ -284,6 +284,22 @@ describe('guarda-acervo --ajuda', () => {
     expect(r.status).toBe(0);
     expect(r.stdout).toContain('npm run guarda:acervo');
     expect(r.stdout).toContain('--ajuda');
+    expect(r.stdout).toContain('--sem-cache');
+    expect(r.stdout).toContain('--com-cache');
     expect(r.stderr).toBe('');
+  });
+
+  it('recusa bandeira desconhecida com a lista das válidas, e não aceita em silêncio', () => {
+    const r = spawnSync(process.execPath, [fileURLToPath(new URL('./guarda-acervo.mjs', import.meta.url)), '--sem-cash', 'peca-que-nao-existe'], { encoding: 'utf8', timeout: 20000 });
+    expect(r.status).toBe(2);
+    expect(r.stderr).toMatch(/bandeira desconhecida: --sem-cash/);
+    for (const valida of ['--ajuda', '--sem-cache', '--com-cache']) expect(r.stderr).toContain(valida);
+  });
+
+  it('lê as bandeiras: --sem-cache é o padrão do zero, --com-cache liga o cache, e as duas juntas se contradizem', () => {
+    expect(lerArgumentosDaGuarda(['a/b', '--sem-cache'])).toEqual({ pedidas: ['a/b'], ajuda: false, comCache: false });
+    expect(lerArgumentosDaGuarda(['a/b', '--com-cache'])).toEqual({ pedidas: ['a/b'], ajuda: false, comCache: true });
+    expect(() => lerArgumentosDaGuarda(['--sem-cache', '--com-cache'])).toThrow(/se contradizem/);
+    expect(() => lerArgumentosDaGuarda(['--nada'])).toThrow(/bandeira desconhecida: --nada/);
   });
 });
