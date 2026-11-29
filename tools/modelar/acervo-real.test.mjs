@@ -91,8 +91,15 @@ describe('acervo real, inteiro', () => {
     const declarados = registros.reduce((soma, r) => soma + r.totais.declarados, 0);
     expect(declarados).toBeGreaterThan(0);
     const comuns = custos.filter(([alvo]) => !(alvo in PECAS_PESADAS));
-    expect(comuns.reduce((soma, [, s]) => soma + s, 0)).toBeLessThan(SEGUNDOS_POR_ALVO * comuns.length);
     const somaDosComuns = comuns.reduce((soma, [, s]) => soma + s, 0);
+    /* AVISO, DESDE 2026-11-29. A soma das peças comuns reprovava contra SEGUNDOS_POR_ALVO vezes o número delas (152 s com 76
+       peças), e no CI desse dia mediu 158, 166, 168 e 174 s em envios que não mudavam receita nem núcleo, um deles só de uma
+       linha do backlog: é o teto em segundos que reprovava ao acaso, o mesmo defeito que a peça pesada teve em 2026-11-12. Pela
+       regra de `tools/CLAUDE.md`, o teto fixo é guarda contra travamento (o prazo do teste) e a lentidão é julgada pelo teto
+       relativo à mediana de `tools/testes-lentos.mjs`; a soma passa a AVISAR, com o número, como a razão da peça pesada. */
+    const tetoDosComuns = SEGUNDOS_POR_ALVO * comuns.length;
+    console.log(`peças comuns: ${somaDosComuns.toFixed(0)} s nas duas execuções de ${comuns.length} peças; aviso acima de ${tetoDosComuns} s`);
+    if (somaDosComuns >= tetoDosComuns) console.warn(`aviso: as ${comuns.length} peças comuns levaram ${somaDosComuns.toFixed(0)} s nas duas execuções, acima de ${tetoDosComuns} s (${SEGUNDOS_POR_ALVO} s por peça); a lentidão é julgada pelo teto relativo à mediana do arquivo, e esta soma só avisa`);
     for (const [alvo, s] of custos.filter(([a]) => a in PECAS_PESADAS)) {
       const razao = s / somaDosComuns;
       console.log(`${alvo}: ${s.toFixed(0)} s nas duas execuções, ${razao.toFixed(1)} vez(es) a soma das outras peças (${somaDosComuns.toFixed(0)} s); razão de aviso ${PECAS_PESADAS[alvo]}`);
