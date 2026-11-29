@@ -6,7 +6,7 @@
 
 Congelado pela pessoa em 2026-11-16, parado e sem trabalho em curso, para dar o lugar de plano ativo às ferramentas de correção de superfície. Reativado pela pessoa em 2026-11-29 ("pode reativar, e dela pra ca criamos coisas novas para ajudar, tipo o esqueleto e mais algumas outras coisas"), do ponto em que estava, como sexto na ordem de prioridade; o primeiro passo é o inventário do que entrou no repositório desde 2026-11-16 e serve ao robô, antes de qualquer fatia nova.
 
-**Território:** `procedural/pecas/robo-humanoide/`, `docs/modelar/banco-de-provas/robo-humanoide-2026-11-14/`, `tools/modelar/planejado-contra-executado.mjs`, `tools/modelar/esqueleto.mjs`, `tools/modelar/esqueleto.test.mjs`, `src/autoria/esqueleto-de-bolas.js`, `src/autoria/pose-de-montagem.js`, `src/autoria/pose-de-montagem.test.js`, `src/autoria/conferir-articulacao.js`, `procedural/familias/cabo/montagem.js`, `tools/fixtures/elo-entre-juntas/`, `tools/fixtures/esqueleto/`, `tools/modelar/montagem-da-familia.mjs`, `procedural/pecas/esqueleto-humanoide/`
+**Território:** `procedural/pecas/robo-humanoide/`, `docs/modelar/banco-de-provas/robo-humanoide-2026-11-14/`, `tools/modelar/planejado-contra-executado.mjs`, `tools/modelar/esqueleto.mjs`, `tools/modelar/esqueleto.test.mjs`, `src/autoria/esqueleto-de-bolas.js`, `src/autoria/pose-de-montagem.js`, `src/autoria/pose-de-montagem.test.js`, `src/autoria/conferir-articulacao.js`, `procedural/familias/cabo/montagem.js`, `tools/fixtures/elo-entre-juntas/`, `tools/fixtures/esqueleto/`, `tools/modelar/montagem-da-familia.mjs`, `procedural/pecas/esqueleto-humanoide/`, `src/autoria/posicao-por-porta.js`, `src/autoria/ler-montagem-persistida.js`, `src/autoria/resolver-montagem-persistida.js`, `src/autoria/portas-estendidas.test.js`
 
 Emenda de território de 2026-11-14, para a fonte única de proporção, a pedido de quem conduz o plano: `tools/modelar/proporcoes.mjs` e `tools/modelar/proporcoes.test.mjs`, `tools/fixtures/proporcoes/`, a linha `proporcoes` do `package.json` e as marcas `// @proporcao` nas TABELAs das receitas do robô. A emenda não toca em `src/autoria/` nem no núcleo.
 
@@ -136,6 +136,9 @@ Decidido pela pessoa em 2026-11-29 ("Pode gravar sim, aprovado!"), depois de diz
 
 
 Decidido pela pessoa em 2026-11-29 ("sim para as duas, pode seguir"), sobre o espelho: ele se faz em duas etapas que se somam. Agora, a junta do lado espelhado aceita o eixo executado no sentido oposto ao do esqueleto, com o ângulo negado, para que as cadeias feitas de peças simétricas (atuador e elo) saiam como espelho exato com as mesmas receitas, nas pernas e nos braços, sem instância espelhada nem formato salvo novo. Depois, quando a primeira peça com lado tiver geometria (as carenagens das pernas, pela ordem decidida), a montagem passa a aceitar a instância refletida, com as normais e a mão das portas corrigidas. A opção de lado da chapa, que deixaria a perna com cara de simétrica sem ser espelho, fica recusada.
+
+
+Decidido pela pessoa em 2026-11-29 ("1 sim, aprovado"), sobre a saída do cabo dos atuadores na perna espelhada: a posição por porta da montagem ganha o giro da peça em torno do eixo da porta, um dado geral de montagem que serve a qualquer objeto, e não um parâmetro do atuador; o território inclui os arquivos da posição por porta e da leitura da montagem persistida, e a mudança passa por revisão adversarial, por mexer em formato salvo.
 
 ## Andamento
 
