@@ -31,6 +31,8 @@ export const TABELA = {
     /* na reta entre 1235 e 832: sem ela a curva longitudinal afundava o para-lama até 15 mm abaixo da borda reta do capô em z 1000, puxada pela subida da coluna A logo depois de 832 (medido em 2026-11-28) */
     1000:    [[792.9, 255], [822.9, 425], [837.9, 622.9], [834.7, 761.7], [775.2, 882.7], [723.8, 895.7], 904.8],
     '-1125': [[795, 255], [825, 425], [840, 632], [838, 792], [775, 945], [612, 1380], 1396],
+    /* o teto fica alto até aqui e a dobra para a traseira e para a coluna D fica entre esta estação e -1620: sem ela o teto descia 100 mm desde -1125, numa rampa larga acima do vidro traseiro, e a borda do teto deixava de correr paralela ao topo do vidro lateral antes do canto dele (z -1435) */
+    '-1480': [[787.8, 257.2], [817.8, 425.7], [832.8, 630.6], [830.8, 795.4], [773, 944.3], [618, 1372], 1388],
   },
   frente: [
     [0, 290, 1945],
@@ -68,8 +70,8 @@ export const TABELA = {
   aberturas: {
     /* contorno real da porta (vista x): soleira contínua em y = 255..328, coluna A fixa na frente com curva ampla (r = 135 mm concêntrica ao vidro), calha do teto em y = 1342 e coluna B fixa atrás */
     porta: [[820, 338, 16], [818, 918, 18], [745, 938, 18], [280, 1342, 135], [-388, 1342, 16], [-398, 945, 14], [-390, 338, 16]],
-    /* contorno real do porta-malas, em pontos sobre a pele (x, y, z, raio do filete): a aresta de cima acompanha a coroa do teto (1.348 mm no centro, 1.333 mm em x = 570) e fica em z -1.462, onde o teto ainda sobe só 15 graus. O recorte olha de trás e de cima a 30 graus (tampaTraseiraVista): olhando só de trás (vista z) o teto ficava rasante ao corte, e os 4 mm de recuo viravam 15 mm de fenda sobre a pele, com a parede do corte numa cunha de 31 mm. Os z saem da pele medida em 2026-11-28 (raio por z na traseira, ajuste da altura do teto por z no topo). */
-    tampaTraseira: [[-628, 524, -1997.3, 14], [628, 524, -1997.3, 14], [656, 842, -2018.9, 18], [570, 1333, -1466, 28], [380, 1340, -1461.5, 0], [190, 1345.5, -1461.8, 0], [0, 1348, -1461.8, 0], [-190, 1345.5, -1461.8, 0], [-380, 1340, -1461.5, 0], [-570, 1333, -1466, 28], [-656, 842, -2018.9, 18]],
+    /* contorno real do porta-malas, em pontos sobre a pele (x, y, z, raio do filete): a aresta de cima acompanha a coroa do teto (1.372 mm no centro, 1.357 mm em x = 570) e fica em z -1.522, no começo da dobra do teto para a traseira (29 graus). O recorte olha de trás e de cima a 30 graus (tampaTraseiraVista): olhando só de trás (vista z) o teto ficava rasante ao corte, e os 4 mm de recuo viravam 15 mm de fenda sobre a pele, com a parede do corte numa cunha de 31 mm. Os z saem da pele medida em 2026-11-29 (raio por z na traseira, ajuste da altura do teto por z no topo). */
+    tampaTraseira: [[-628, 524, -1997.3, 14], [628, 524, -1997.3, 14], [656, 842, -2018.9, 18], [570, 1357, -1522.2, 28], [380, 1364, -1522, 0], [190, 1369.5, -1522.1, 0], [0, 1372, -1522.2, 0], [-190, 1369.5, -1522.1, 0], [-380, 1364, -1522, 0], [-570, 1357, -1522.2, 28], [-656, 842, -2018.9, 18]],
     tampaTraseiraVista: [0, 0.5, -0.866],
     /* vão frontal para grade + faróis; o recorte do capô (topo + lábio até y = 700) entra via subtrair dedicado */
     frontal: [[-742, 568, 12], [742, 568, 12], [742, 700, 12], [-742, 700, 12]],
