@@ -1,6 +1,6 @@
 # Mesma malha em qualquer motor: a medida (fatia 1)
 
-Plano: [mesma malha em qualquer motor](../../planos/2026-11-29-mesma-malha-em-qualquer-motor.md). Esta pasta guarda a medida da fatia 1: a impressão sha256 da malha neutra canônica de cada peça do acervo, gerada em motores diferentes e comparada com a gerada no Node atual. Nada no núcleo, nas receitas ou nas dependências mudou.
+Plano: [mesma malha em qualquer motor](../../decisoes/PLANOS-ENCERRADOS.md). Esta pasta guarda a medida da fatia 1: a impressão sha256 da malha neutra canônica de cada peça do acervo, gerada em motores diferentes e comparada com a gerada no Node atual. Nada no núcleo, nas receitas ou nas dependências mudou.
 
 ## Como reproduzir
 

@@ -36,7 +36,7 @@ ENVOLVER: a Manifold continua fazendo o corte; o núcleo passa a conferir o volu
 
 - trocar a Manifold, mudar a versão dela ou o modo como a identidade dos pedaços é numerada;
 - otimização de tempo da booleana, que é do plano das operações repartidas;
-- a reprodução da malha entre motores e versões, que é do plano [mesma malha em qualquer motor](2026-11-29-mesma-malha-em-qualquer-motor.md).
+- a reprodução da malha entre motores e versões, que é do plano [mesma malha em qualquer motor](../decisoes/PLANOS-ENCERRADOS.md).
 
 ## Invariantes
 
