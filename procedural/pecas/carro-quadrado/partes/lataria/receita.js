@@ -73,7 +73,7 @@ export const TABELA = {
     paraBrisaVista: [0, 0.77, 0.63],
     paraBrisa: [[-678, 948, 830, 34], [678, 948, 830, 34], [548, 1344, 365, 38], [-548, 1344, 365, 38]],
     traseiroVista: [0, 0.70, -0.71],
-    traseiro: [[-516, 1312, -1605, 26], [516, 1312, -1605, 26], [586, 941, -1961, 24], [-586, 941, -1961, 24]],
+    traseiro: [[-548, 1312, -1605, 110], [548, 1312, -1605, 110], [616, 941, -1961, 24], [-616, 941, -1961, 24]],
   },
   aberturas: {
     /* contorno real da porta (vista x): soleira contínua em y = 255..328, a borda da frente sobe reta e em pé até a linha da janela (y = 936), onde vira a coluna do para-brisa, e esta segue reta até o teto, com o quadro de cima reto na calha do teto e os cantos de cima quase vivos (r = 10 mm; eram 135 mm na frente), calha do teto em y = 1342 e coluna B fixa atrás */
