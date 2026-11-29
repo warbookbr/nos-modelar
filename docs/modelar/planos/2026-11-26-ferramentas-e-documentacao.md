@@ -65,6 +65,8 @@ Decidido pela pessoa em 2026-11-27 ("pode sim, inclui no plano e já usa no carr
 
 Decidido pela pessoa em 2026-11-27 ("sim, concordo, aprovado"), sobre a análise independente da estrutura de processo e documentação da modelagem: os itens 1, 2, 5 e 6 da análise entram agora como a fatia 6 deste plano, e os itens 3 (um formato só para os registros de erro) e 4 (uma morada só para a decisão da pessoa por objeto), que mudam arquivos já gravados e pedem migração, ficam para depois.
 
+Decidido pela pessoa em 2026-11-29 ("pode esperar o carro"): o plano espera o ramo do carro quadrado chegar à main para fazer a estreia da fatia 5 no carro e só então se encerra, em vez de passar essa parte ao plano do carro.
+
 ## Andamento
 
 Em 2026-11-26 a fatia 3 foi feita: os ramos `modelar/rodada`, `modelar/montar` e `modelar/exportar` no roteador, com a página `docs/modelar/usar/EXPORTACAO.md`; o orçamento de leitura somando a skill que o roteiro manda aplicar; o `comecar -- modelar/peca/nova --objeto=<tipo>` listando as ferramentas e as famílias do tipo; a vigia com `MODELAR_VIGIA=1`; o campo `aparece` no registro, com a ferramenta de uso que nada cita reprovada (12 citadas, a maioria na página nova `MEDIDAS-AVULSAS.md`, e 5 marcadas internas); e o `npm run pedido`. O orçamento da peça nova passou de 16.500 para 26.500 bytes sem que a leitura crescesse: os 10.007 bytes da skill de alinhamento, que o roteiro manda aplicar, já eram lidos e não eram contados, e a medida passou a contá-los; a partir daqui ele só desce.
