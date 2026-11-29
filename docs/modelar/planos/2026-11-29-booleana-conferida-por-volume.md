@@ -1,6 +1,6 @@
 # Booleana conferida por volume: o resultado errado da booleana medido e recusado, e as tolerâncias numa tabela só
 
-**Estado:** ativo
+**Estado:** concluído
 
 **Núcleo:** sim
 
@@ -73,3 +73,5 @@ A fatia 2 foi feita em 2026-11-29: `unir`, `subtrair` e `intersectar` recusam qu
 A fatia 3 foi feita em 2026-11-29: as 63 decisões de tolerância numérica de `booleanas.js`, uma linha por decisão, saíram dos literais para a tabela única `tolerancias-da-booleana.js` (valor, natureza, unidade e o que decide, com `derivarDaCaixa` para o que deriva da escala da peça), e um teste reprova literal em notação científica solto no arquivo. A malha das 147 peças do acervo, com posições, ficou igual antes e depois (147 iguais, 0 divergem, 0 em erro; a comparação mede só a malha, sem os avisos). Só uma tolerância mudou de absoluta para relativa, a escala do polígono coplanar (`max(meia caixa, 1) * 1e-6` virou `meia caixa * 1e-6`), sem peça do acervo que ela mexa; fica numa linha da tabela, reversível. O teste de propriedade `booleanas-por-escala.test.mjs` roda 144 booleanas de caixas e cilindros deslocados e coplanares, em sementes fixas e escalas de 1e-3, 1 e 1e3, todas fechadas e dentro de 1e-4 do volume da Manifold, com limite fixo no teste, e as quatro mudanças de tabela da revisão adversarial derrubam teste. O plano segue aberto: faltam `npm run gates` e o CI ([banco de provas](../banco-de-provas/booleana-por-volume-2026-11-29/README.md)).
 
 ## Fechamento
+
+Concluído em 2026-11-29. Entregou a medida de volume da booleana (`procedural/nucleo/volume-da-booleana.js` e `npm run volume:booleanas`), a recusa de `unir`, `subtrair` e `intersectar` acima de 0,5% do volume da Manifold e a tabela única de tolerâncias (`procedural/nucleo/operacoes/tolerancias-da-booleana.js`, 63 linhas, uma por decisão), com teste de propriedade em três escalas e o teste que reprova tolerância solta no código. A malha das 147 peças do acervo ficou igual bit a bit nas três fatias, e nenhuma peça é recusada. Cada fatia teve revisão adversarial sem bloqueio, com as correções dela. Gates verdes no envio. Volta ao backlog o contato por aresta parcial, que o volume não acusa.

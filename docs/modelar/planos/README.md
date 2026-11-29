@@ -8,8 +8,7 @@
 2. [laço de modelagem mais rápido](2026-11-26-laco-de-modelagem-mais-rapido.md). Território: a dobra, o vinco oculto, a ferramenta das rodadas, o laço, a calibração do crítico, o navegador e a skill do laço. A rodada em minutos, com a decisão da pessoa gravada.
 3. [ferramentas e documentação](2026-11-26-ferramentas-e-documentacao.md). Território: o registro de ferramentas, o `tools/README.md`, o roteador e os roteiros, a página de entrada, cinco agentes, `.claude/settings.json` e `.mcp.json`. Toda ferramenta registrada e o roteador cobrindo o trabalho inteiro.
 4. [reduzir polígonos](2026-11-27-reduzir-poligonos.md). Território: o redutor de malha novo, as duas exportações, o `descrever` e as peças do furgão realista. A malha exportada com menos faces e desvio medido, e as peças pequenas densas reduzidas na origem.
-5. [booleana conferida por volume](2026-11-29-booleana-conferida-por-volume.md). Território: a função de volume do núcleo, a ferramenta, os testes e o banco de provas. A booleana errada medida e recusada.
-6. [robô humanoide](2026-11-14-modelagem-de-robo.md). Território: o robô e o esqueleto.
+5. [robô humanoide](2026-11-14-modelagem-de-robo.md). Território: o robô e o esqueleto.
 
 A lista está em ordem de prioridade. A ordem desempata quando dois planos precisam do mesmo arquivo: o de menor prioridade espera ou pede à pessoa que mude o território.
 
