@@ -151,7 +151,8 @@ export const TABELA = {
 };
 
 export const MATERIAIS = {
-  lataria: { cor: '#4c5661', metalicidade: 0.35, aspereza: 0.4 },
+  /* cinza-grafite escuro, perto do neutro (era #4c5661, azulado), com a aspereza baixa que deixa o reflexo nítido nas dobras; só a cor e os valores que o material já tem */
+  lataria: { cor: '#585c61', metalicidade: 0.3, aspereza: 0.2 },
   plasticoFosco: { cor: '#1b1e22', metalicidade: 0.05, aspereza: 0.8 },
   plasticoPreto: { cor: '#22262b', metalicidade: 0.05, aspereza: 0.72 },
   frisoClaro: { cor: '#b8bec6', metalicidade: 0.55, aspereza: 0.35 },
