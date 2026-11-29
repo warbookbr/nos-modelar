@@ -4,11 +4,11 @@ import { m } from './chapa.js';
 export function passosAcabamentos(_T, proxId) {
   const passos = [];
 
-  /* coluna fina do quebra-vento (ventarola) acompanhando o tumblehome do vidro da porta, em z 338 a 354: o vidro pequeno da frente, de z 688 (embaixo) até ela, fica com um terço da largura da janela (de -362 a 688); a ponta de cima fica em y 1.276, onde a frente do vidro ainda passa de z 354 */
-  const xVidroPorta = (y) => 772 - ((y - 956) / (1372 - 956)) * (772 - 626);
+  /* coluna fina do quebra-vento (ventarola) acompanhando o tumblehome do vidro da porta, em z 338 a 354: o vidro pequeno da frente, de z 688 (embaixo) até ela, fica com um terço da largura da janela (de -362 a 688); a ponta de cima fica em y 1.226, onde a frente do vidro ainda passa de z 354 */
+  const xVidroPorta = (y) => 772 - ((y - 956) / (1312 - 956)) * (772 - 626);
   for (const [sinal, partePorta] of [[1, 'portaDireita'], [-1, 'portaEsquerda']]) {
     const idQV = proxId();
-    const y0 = 956; const y1 = 1276;
+    const y0 = 956; const y1 = 1226;
     const x0Out = xVidroPorta(y0) + 4; const x0In = xVidroPorta(y0) - 9;
     const x1Out = xVidroPorta(y1) + 4; const x1In = xVidroPorta(y1) - 9;
     const z0 = 338; const z1 = 354;

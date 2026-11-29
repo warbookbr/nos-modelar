@@ -139,7 +139,7 @@
         ],
         [
           19.1,
-          1454.4,
+          1394.4,
           -63
         ]
       ],
@@ -167,7 +167,7 @@
         ],
         [
           432.2,
-          1479.5,
+          1419.5,
           -1125
         ]
       ],
@@ -381,14 +381,14 @@
       ],
       "modelo": [
         [
-          693.4,
+          691.8,
           1168,
-          -362
+          -361.1
         ],
         [
-          701.8,
+          683.2,
           1168,
-          -418
+          -417.1
         ]
       ],
       "nota": "da borda de dentro do quadro do vidro da porta ao começo do vidro traseiro"
@@ -409,14 +409,14 @@
       ],
       "modelo": [
         [
-          693.4,
+          691.8,
           1168,
-          -362
+          -361.1
         ],
         [
-          701.8,
+          683.2,
           1168,
-          -418
+          -417.1
         ]
       ],
       "nota": "na referência o forro interno aparece atrás do vidro, de x 697 a 716, e lê como quadro; é a leitura a olho da coluna, uns 25 cm, e a medida acima é a do vidro de verdade"
@@ -438,14 +438,14 @@
       ],
       "modelo": [
         [
-          749.5,
+          738.4,
           1000,
-          -1651.8
+          -1635.8
         ],
         [
-          700.4,
+          689.9,
           1150,
-          -1611.9
+          -1595.9
         ]
       ],
       "nota": "a borda do vidro, por dentro da borracha"
@@ -466,14 +466,14 @@
       ],
       "modelo": [
         [
-          660.2,
+          652.4,
           1216,
-          528.6
+          481.3
         ],
         [
-          667.8,
+          656.9,
           1216,
-          413.5
+          366.8
         ]
       ],
       "nota": "da borda de fora da coluna (a calha, no modelo) à borda da frente do vidro da porta, na horizontal"
@@ -494,14 +494,14 @@
       ],
       "modelo": [
         [
-          671.4,
+          668.6,
           1104,
-          648.2
+          625.9
         ],
         [
-          706.9,
+          700.4,
           1104,
-          532.6
+          506.3
         ]
       ],
       "nota": "mesmo critério, a 1.104 mm de altura"

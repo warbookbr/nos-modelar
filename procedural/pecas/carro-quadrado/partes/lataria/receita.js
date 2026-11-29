@@ -1,4 +1,4 @@
-/* carro-quadrado/lataria — lataria completa da perua quadrada de duas portas (3.962 × 1.670 × 1.458 mm).
+/* carro-quadrado/lataria — lataria completa da perua quadrada de duas portas (3.962 × 1.670 × 1.390 mm).
  * As medidas vêm de `../../andaime.json` e das quatro fotos em `../../referencias/locais/`.
  * Referencial: x para a direita, y para cima com o chão em 0, z para a frente (-1980,5 a +1981,5: os balanços da frente e de trás são 90 e 85 mm menores que os de antes, que a foto de lado mostrava longos demais). */
 import { m, derivarChapa, projetarVista, contornoComFilete } from './receita/chapa.js';
@@ -19,11 +19,11 @@ export const TABELA = {
     1820:    [[760, 290], [795, 425], [810, 610], [806, 736], [768, 774], [696, 782], 786],
     1720:    [[771, 263], [803, 425], [818, 613], [812, 750], [767, 798], [702, 807], 812],
     832:     [[795, 255], [825, 425], [840, 625], [816, 782], [776, 909], [728, 924], 934],
-    310:     [[795, 255], [825, 425], [840, 630], [816, 794], [775, 945], [612, 1422], 1440],
-    '-300':  [[795, 255], [825, 425], [840, 632], [814, 809], [775, 945], [612, 1442], 1458],
-    '-620':  [[795, 255], [825, 425], [840, 632], [812, 817], [775, 945], [612, 1441], 1457],
-    '-1620': [[785, 258], [815, 426], [830, 630], [826, 841], [772, 944], [634, 1340], 1355],
-    '-1700': [[778, 265], [806, 428], [821, 628], [822, 844], [764, 942], [664, 1215], 1225],
+    310:     [[795, 255], [825, 425], [840, 630], [816, 794], [775, 945], [612, 1362], 1380],
+    '-300':  [[795, 255], [825, 425], [840, 632], [814, 809], [775, 945], [612, 1382], 1398],
+    '-620':  [[795, 255], [825, 425], [840, 632], [812, 817], [775, 945], [612, 1381], 1397],
+    '-1620': [[785, 258], [815, 426], [830, 630], [826, 841], [772, 944], [634, 1280], 1295],
+    '-1700': [[778, 265], [806, 428], [821, 628], [822, 844], [764, 942], [664, 1170], 1180],
     '-1850': [[762, 285], [789, 430], [799, 625], [777, 848], [748, 931], [708, 962], 968],
   },
   /* estações intermediárias preservadas nas curvas superiores (apoio..eixo) acima dos vãos dos arcos para manter alinhamento exato com o capô */
@@ -32,9 +32,9 @@ export const TABELA = {
     1235:    [[790, 255], [820, 425], [835, 620], [818, 772], [774, 858], [718, 868], 876],
     /* na reta entre 1235 e 832: sem ela a curva longitudinal afundava o para-lama até 15 mm abaixo da borda reta do capô em z 1000, puxada pela subida da coluna A logo depois de 832 (medido em 2026-11-28) */
     1000:    [[792.9, 255], [822.9, 425], [837.9, 622.9], [814, 778], [775.2, 887.7], [723.8, 900.7], 909.8],
-    '-1125': [[795, 255], [825, 425], [840, 632], [810, 829], [775, 945], [612, 1440], 1456],
+    '-1125': [[795, 255], [825, 425], [840, 632], [810, 829], [775, 945], [612, 1380], 1396],
     /* o teto fica alto até aqui e a dobra para a traseira e para a coluna D fica entre esta estação e -1620: sem ela o teto descia 100 mm desde -1125, numa rampa larga acima do vidro traseiro, e a borda do teto deixava de correr paralela ao topo do vidro lateral antes do canto dele (z -1435) */
-    '-1480': [[787.8, 257.2], [817.8, 425.7], [832.8, 630.6], [822, 838], [773, 944.3], [618, 1432], 1448],
+    '-1480': [[787.8, 257.2], [817.8, 425.7], [832.8, 630.6], [822, 838], [773, 944.3], [618, 1372], 1388],
   },
   frente: [
     [0, 290, 1855],
@@ -72,18 +72,18 @@ export const TABELA = {
   },
   vidros: {
     /* Coluna A fixa intacta no para-brisa + quadro completo da porta + coluna do meio fina e quase em pé (a borda de trás do vidro da porta e a de frente do vidro traseiro ficam a uns 52 mm uma da outra; eram 110 a 120 mm) */
-    porta: [[688, 962, 18], [252, 1372, 18], [-360, 1372, 10], [-370, 962, 16]],
-    lateralTraseiro: [[-406, 1372, 18], [-1560, 1372, 110], [-1666, 974, 30], [-1656, 960, 18], [-416, 960, 24]],
-    paraBrisaVista: [0, 0.714, 0.700],
-    paraBrisa: [[-678, 948, 830, 34], [678, 948, 830, 34], [548, 1404, 365, 38], [-548, 1404, 365, 38]],
-    traseiroVista: [0, 0.532, -0.847],
-    traseiro: [[-548, 1372, -1605, 110], [548, 1372, -1605, 110], [616, 941, -1876, 24], [-616, 941, -1876, 24]],
+    porta: [[688, 962, 18], [252, 1312, 18], [-360, 1312, 10], [-370, 962, 16]],
+    lateralTraseiro: [[-406, 1312, 18], [-1560, 1312, 110], [-1650, 974, 30], [-1640, 960, 18], [-416, 960, 24]],
+    paraBrisaVista: [0, 0.77, 0.63],
+    paraBrisa: [[-678, 948, 830, 34], [678, 948, 830, 34], [548, 1344, 365, 38], [-548, 1344, 365, 38]],
+    traseiroVista: [0, 0.590, -0.808],
+    traseiro: [[-548, 1312, -1605, 110], [548, 1312, -1605, 110], [616, 941, -1876, 24], [-616, 941, -1876, 24]],
   },
   aberturas: {
-    /* contorno real da porta (vista x): soleira contínua em y = 255..328, a borda da frente sobe reta e em pé até a linha da janela (y = 936), onde vira a coluna do para-brisa, e esta segue reta até o teto, com o quadro de cima reto na calha do teto e os cantos de cima quase vivos (r = 10 mm; eram 135 mm na frente), calha do teto em y = 1396 (o teto subiu 60 mm na fatia 6 e o quadro de cima ficou 6 mm abaixo da calha, que passou a tocar a porta com o quadro em 1402) e coluna B fixa atrás */
-    porta: [[820, 338, 16], [818, 920, 5], [786, 942, 5], [280, 1396, 10], [-388, 1396, 10], [-398, 945, 14], [-390, 338, 16]],
+    /* contorno real da porta (vista x): soleira contínua em y = 255..328, a borda da frente sobe reta e em pé até a linha da janela (y = 936), onde vira a coluna do para-brisa, e esta segue reta até o teto, com o quadro de cima reto na calha do teto e os cantos de cima quase vivos (r = 10 mm; eram 135 mm na frente), calha do teto em y = 1342 e coluna B fixa atrás */
+    porta: [[820, 338, 16], [818, 920, 5], [786, 942, 5], [280, 1342, 10], [-388, 1342, 10], [-398, 945, 14], [-390, 338, 16]],
     /* contorno real do porta-malas, em pontos sobre a pele (x, y, z, raio do filete): a aresta de cima acompanha a coroa do teto (1.372 mm no centro, 1.357 mm em x = 570) e fica em z -1.522, no começo da dobra do teto para a traseira (29 graus). O recorte olha de trás e de cima a 30 graus (tampaTraseiraVista): olhando só de trás (vista z) o teto ficava rasante ao corte, e os 4 mm de recuo viravam 15 mm de fenda sobre a pele, com a parede do corte numa cunha de 31 mm. Os z saem da pele medida em 2026-11-29 (raio por z na traseira, ajuste da altura do teto por z no topo). */
-    tampaTraseira: [[-631.5, 498, -1901, 12], [631.5, 498, -1901, 12], [631.5, 530, -1902, 0], [661.5, 842, -1898.5, 18], [570, 1417, -1522.2, 28], [380, 1424, -1522, 0], [190, 1429.5, -1522.1, 0], [0, 1432, -1522.2, 0], [-190, 1429.5, -1522.1, 0], [-380, 1424, -1522, 0], [-570, 1417, -1522.2, 28], [-661.5, 842, -1898.5, 18], [-631.5, 530, -1902, 0]],
+    tampaTraseira: [[-631.5, 498, -1901, 12], [631.5, 498, -1901, 12], [631.5, 530, -1902, 0], [661.5, 842, -1898.5, 18], [570, 1357, -1522.2, 28], [380, 1364, -1522, 0], [190, 1369.5, -1522.1, 0], [0, 1372, -1522.2, 0], [-190, 1369.5, -1522.1, 0], [-380, 1364, -1522, 0], [-570, 1357, -1522.2, 28], [-661.5, 842, -1898.5, 18], [-631.5, 530, -1902, 0]],
     tampaTraseiraVista: [0, 0.5, -0.866],
     /* vão frontal para grade + faróis; o recorte do capô (topo + lábio até y = 732) entra via subtrair dedicado */
     frontal: [[-742, 590, 12], [742, 590, 12], [742, 732, 12], [-742, 732, 12]],
@@ -129,7 +129,7 @@ export const TABELA = {
   /* a calha preta: da coluna do para-brisa, logo atrás do retrovisor, até o fim do teto; pontos (x, y, z) sobre a pele, vistos de fora e de cima a 45 graus */
   calhaTeto: {
     vista: [1, 1, 0], largura: 16, altura: 6, chanfro: 2, deslocamentoMm: -2, suavizarNormal: 3,
-    pontos: [[685, 1042, 700], [672, 1125, 620], [666, 1196, 540], [652, 1265, 460], [632, 1327, 400], [620, 1360, 365], [610, 1386, 330], [604, 1401, 300], [604, 1417, 100], [604, 1426, -300], [604, 1425, -700], [604, 1424, -1100], [604, 1419, -1480]],
+    pontos: [[685, 1027, 700], [672, 1101, 620], [666, 1162, 540], [652, 1222, 460], [632, 1277, 400], [620, 1306, 365], [610, 1328, 330], [604, 1341, 300], [604, 1357, 100], [604, 1366, -300], [604, 1365, -700], [604, 1364, -1100], [604, 1359, -1480]],
   },
   /* o bagageiro: duas barras longitudinais em x ±440, erguidas 16 mm sobre o teto, quatro pés que entram 4 mm na barra e três travessas entre elas */
   bagageiroTeto: {
@@ -348,7 +348,7 @@ export const CONTATOS = [
 ];
 
 export const PONTOS = [
-  { nome: 'nariz', parte: 'chapa', medida: 'maximo', em: [835, 1458, 1935], toleranciaMm: 20 },
+  { nome: 'nariz', parte: 'chapa', medida: 'maximo', em: [835, 1390, 1935], toleranciaMm: 20 },
   { nome: 'fundo-traseiro', parte: 'chapa', medida: 'minimo', em: [-835, 255, -1940], toleranciaMm: 20 },
 ];
 
@@ -373,7 +373,7 @@ const receita = {
     };
   },
   PLANO: {
-    objeto: 'Lataria, capô separado, frente, traseira, para-choques e friso lateral da perua quadrada (3962 x 1670 x 1458 mm)',
+    objeto: 'Lataria, capô separado, frente, traseira, para-choques e friso lateral da perua quadrada (3962 x 1670 x 1390 mm)',
     referencias: [
       '../../referencias/frontal.prancha.svg',
       '../../referencias/lateral.prancha.svg',
@@ -412,7 +412,7 @@ const receita = {
       { nome: 'escapamento', forma: 'Tubo metálico que sai por baixo do para-choque traseiro, inclinado 14 graus para baixo, no lado esquerdo', tecnica: 'Cilindro em z em x +540, girado em x a partir de dentro do para-choque' },
     ],
     criteriosDeReprovacao: [
-      'Dimensões da chapa fora de 3962 x 1670 x 1458 mm além da tolerância',
+      'Dimensões da chapa fora de 3962 x 1670 x 1390 mm além da tolerância',
       'Peças de frente, traseira, para-choques ou friso flutuando ou atravessando errado',
     ],
   },

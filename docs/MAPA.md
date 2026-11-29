@@ -1698,7 +1698,7 @@
 
 ## procedural/pecas/carro-quadrado/partes/lataria/
 
-- `receita.js` — carro-quadrado/lataria — lataria completa da perua quadrada de duas portas (3.962 × 1.670 × 1.458 mm). As medidas vêm de `../../andaime.json` e das quatro fo…
+- `receita.js` — carro-quadrado/lataria — lataria completa da perua quadrada de duas portas (3.962 × 1.670 × 1.390 mm). As medidas vêm de `../../andaime.json` e das quatro fo…
 
 ## procedural/pecas/carro-quadrado/partes/lataria/receita/
 
