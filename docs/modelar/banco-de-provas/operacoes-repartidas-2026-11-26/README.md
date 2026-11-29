@@ -64,3 +64,42 @@ Três arquivos de teste em `procedural/nucleo/operacoes/`, cada um abaixo de 5 s
 `abertura-por-contorno-guarda.test.ts` roda cortes em corrente com a guarda e sem ela e compara o neutro byte a byte, corta três chapas em alternância com as duas vagas, e trava o que vale dentro de um passo (o índice não é reaproveitado duas vezes no mesmo passo, nem depois de o passo escrever nos mapas, nem com um registro de outro passo ou um registro a mais na procedência) e o teto de faces. `abertura-por-contorno-guarda-chapa-mudada.test.ts` muda a chapa entre dois cortes de sete jeitos (vértices movidos no lugar, vetores dos vértices trocados, listas de vértices das faces giradas, a chapa inteira movida, um passo sem registro na procedência, a chapa transladada por um passo do núcleo, o mapa de vértices trocado por outro de mesmo conteúdo) e confere que o índice posto em dia é igual, registro a registro e célula a célula da grade, ao montado do zero, e que a receita dá o mesmo neutro que sem guarda. `abertura-por-contorno-guarda-conferida.test.ts` injeta a recusa da booleana no trecho recortado (o corte refeito no mesmo passo monta um índice novo) e desliga as somas do rastreio para mostrar a recusa na leitura conferida e no retrato conferido.
 
 Cada mutante abaixo, aplicado ao arquivo da operação pelos roteiros da revisão, reprova ao menos um teste: sem a identidade dos mapas de vértices e de faces; sem a conta das escritas do passo corrente; sem a exigência de ao menos um passo desde o corte anterior; com uma vaga só; sem a leitura dos vértices mudados; sem a das faces mudadas; sem a contagem dos registros; sem a conferência do passo de cada registro; sem o limite de um quarto da chapa; sem a ordem das faces de cada vértice; sem a retirada da face da grade; sem o corte das vagas pelo teto; sem a conferência da leitura conferida. Os nove cenários do roteiro de ataque da revisão dão as mesmas quatro impressões (neutro, vãos, origens, procedência) com o código anterior e com o novo, e o sorteio de mudanças da revisão passou em cinco sementes de 40 rodadas sem divergência.
+
+## Fatia 3
+
+Medida em 2026-11-29, na mesma máquina de quatro núcleos, com a carga média entre 5 e 11 por causa de outras execuções ao lado; os tempos de parede abaixo oscilam mais que o ganho e valem só como ordem de grandeza. A prova de que a malha não mudou é a impressão, que não depende de carga.
+
+### O que saiu da booleana
+
+Três varreduras de `nucleoBooleano` (`procedural/nucleo/operacoes/booleanas.js`) deixaram de ser repetidas sobre a malha inteira ou sobre texto. A primeira é a dos vértices que a booleana deixa soltos: antes o código juntava os vértices de todas as faces da peça (a linha que o perfil da fatia 1 apontava, 4,2 s dos 11,1 s dentro de `nucleoBooleano` no furgão); agora junta os das faces que a operação escreveu (as dos operandos e os pedaços novos) e só varre a peça inteira para os vértices das entradas que sobraram sem face, testando pertinência nesse conjunto pequeno e parando quando todos foram achados. Um vértice usado só por face fora dos operandos continua sendo achado por essa varredura, de modo que o conjunto final de `usados` é o de antes; no furgão a linha caiu de 4180 para 1767 amostras. A varredura não some quando há vértice realmente solto, porque achar que ele não tem face exige olhar a peça toda; um índice de faces por vértice mantido entre os passos seria o que a elimina, e ficou fora por pedir invalidação entre operações que este arquivo não controla.
+
+A segunda é a chave por aresta: os mapas de arestas dirigidas (conferência de sólido fechado, `abertos`, `cascaAberta`) e os de triângulos por aresta e dono da aresta (lascas e costura) passaram de texto `a>b` ou `a_b` para número, formado pelos índices pequenos dos vértices (`índice·2^26 + índice`). Os `Map` guardam a ordem de inserção qualquer que seja o tipo da chave, de modo que a ordem de iteração, da qual depende o primeiro defeito citado na mensagem de casca aberta e a ordem das arestas da costura, é a mesma. As arestas da costura continuam sendo texto `x_y`, mas só as que de fato cruzam operandos o formam.
+
+A terceira é a conferência do triângulo novo contra as faces de operandos anteriores (política de face coplanar): em vez de testar plano e polígono contra todas as faces anteriores a cada triângulo, a lista das faces de mesma normal é achada uma vez por face de entrada e na mesma ordem, e só nelas roda o teste do plano e do polígono. A primeira que passa continua vencendo. Foi o caminho mais simples que dá a mesma escolha que uma grade espacial; a grade não foi necessária.
+
+### Igualdade da malha
+
+A impressão do neutro canônico, com `node --max-old-space-size=8192 docs/modelar/banco-de-provas/execucao-paralela-2026-11-26/medir.mjs receita <peça>`, antes e depois, e o tempo de parede de cada medida (dia carregado):
+
+| peça | impressão antes | impressão depois | tempo antes | tempo depois |
+| --- | --- | --- | --- | --- |
+| `procedural/pecas/carro-fastback/partes/lataria/receita.js` | f80df9ac242c009a | f80df9ac242c009a | 80,7 s | 81,1 s |
+| `furgao-realista` | b9c5c24feeb3dfa2 | b9c5c24feeb3dfa2 | 58,1 s | 56,7 s |
+| `procedural/pecas/carro-quadrado/partes/lataria` | 6b4dbff12ba96e7c | 6b4dbff12ba96e7c | 37,2 s | 38,7 s |
+
+O tempo de parede não mostra ganho, dentro do ruído de uma máquina com carga de 9 a 11. Pelo perfil de CPU de cada execução, o tempo dentro de `nucleoBooleano` foi de 11,1 s para 7,6 s no furgão (o perfil inteiro de 76,7 s para 65,9 s) e de 16,6 s para 14,3 s na lataria do carro quadrado; na do carro fastback não se tirou perfil. O ganho da fatia 3 é, portanto, de até 3,5 s no furgão e 2,3 s no carro quadrado, e a lataria do carro fastback e o carro quadrado ficam com a subtração dominada pelo resto da booleana (`cascaAberta`, `pos`, a conferência de cada face e a própria Manifold), que a fatia não alcança.
+
+A igualdade foi provada em todas as peças do acervo com booleana: as 89 receitas de `procedural/pecas` cuja árvore usa `subtrair`, `unir`, `intersectar`, `aberturaPorContorno` ou `arredondarCostura` (fora as rodadas), rodadas com `medir.mjs partes <lista> --processos=1` na árvore de antes (o arquivo das booleanas do commit anterior) e na de depois, deram a mesma impressão nas 89, com 0 diferentes. Os testes `booleanas*.test.ts` e `abertura-por-contorno*.test.ts` passaram (97 testes mais os 12 novos).
+
+### Prova das conferências
+
+`procedural/nucleo/operacoes/booleanas-varreduras.test.ts` mede a malha que sai (nenhum vértice solto, nenhuma face com vértice ausente, a política de face coplanar, e as arestas da costura contra um oráculo geométrico que não passa pelas chaves) e prova a medida com defeito plantado. Mutantes aplicados ao arquivo da operação: sem apagar os vértices soltos reprova 8 testes; a chave por aresta trocada por soma (colisões) reprova 3; a chave de `cascaAberta` com uma ponta só reprova 28. Dois mutantes sobrevivem: a conferência coplanar sem o filtro de normal e com a ordem invertida dão a mesma malha em todas as cenas testadas, inclusive três cubos de topo coplanar; o primeiro é um filtro que o teste do plano e do polígono refaz, o segundo só importa com dois candidatos coplanares ao mesmo triângulo. A varredura de reserva (vértice de operando usado só por face de fora dos operandos) tem cena própria em `booleanas-varreduras.test.ts`: uma face de prova fora dos operandos cita o canto que o `subtrair` corta, e o canto fica no estado, com a mesma malha que o código de antes (o teste passa igual na árvore de `463a97f`); o mutante que remove a varredura reprova esse teste, e nenhuma operação do acervo cria o caso, que as peças e os cortes de abertura medidos não exercem.
+
+### Perfil depois e como se refaz
+
+```
+node --cpu-prof --cpu-prof-dir=tmp/prof --max-old-space-size=8192 docs/modelar/banco-de-provas/execucao-paralela-2026-11-26/medir.mjs receita furgao-realista
+node docs/modelar/banco-de-provas/operacoes-repartidas-2026-11-26/perfil.mjs tmp/prof/<arquivo>.cpuprofile --dentro=nucleoBooleano --arquivo=booleanas.js
+```
+
+No furgão depois, `nucleoBooleano` leva 7,6 s, dos quais 3,95 s de tempo próprio, e a varredura dos vértices soltos continua sendo a linha mais quente (1767 amostras), seguida de `cascaAberta` e do cálculo da posição dos vértices. A igualdade do acervo se refaz com `medir.mjs partes <receitas separadas por vírgula> --processos=1` na árvore antes e depois e a comparação das impressões.
