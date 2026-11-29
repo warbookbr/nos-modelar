@@ -85,7 +85,7 @@ import { parametrosDoElo } from '../../procedural/familias/elo-entre-juntas/tabe
 import { chamar } from '../../src/autoria/chamar-familia.js';
 import { normalizarAndaimeGlobal } from '../../src/autoria/forma-global.js';
 import { resolverPortasDeMontagem } from '../../src/autoria/interfaces-montagem.js';
-import { interfaceNoMundo, poseQueEncaixa } from '../../src/autoria/posicao-por-porta.js';
+import { interfaceNoMundo, normalizarGiro, poseQueEncaixa } from '../../src/autoria/posicao-por-porta.js';
 import { poseNoValor } from '../../src/autoria/pose-de-montagem.js';
 import { lerMontagemPersistida } from '../../src/autoria/ler-montagem-persistida.js';
 import { avisosDaPose, posesDoEsqueleto, textoDoAviso } from '../../src/autoria/esqueleto-de-bolas.js';
@@ -639,7 +639,11 @@ function colocarCadeia(arvore, cadeia, montada, ctx) {
   /* a cadeia espelhada (as juntas com eixo perpendicular ao plano do espelho): o reflexo da carcaça é a carcaça girada meia volta em torno do eixo dela, porque a saída do cabo fica de um lado, e a cadeia só
      gira por inteiro; a carcaça de cada junta leva essa meia volta, e a saída, o elo e o resto ficam onde estavam */
   const plano = juntas[0].espelhoDe?.plano;
-  const giroDaCarcaca = plano && juntas.every((j) => Math.abs(j.eixo[INDICE[plano]]) > 0.999) ? GIRO_DA_CARCACA_ESPELHADA : 0;
+  if (plano) {
+    const torto = juntas.find((j) => Math.abs(j.eixo[INDICE[plano]]) <= 0.999);
+    if (torto) throw new ErroDasProporcoes(`a cadeia espelhada '${cadeia.id}' com a junta '${torto.id}' de eixo ${JSON.stringify(torto.eixo.map(arred))}, que não é perpendicular ao plano ${plano} do espelho`, `eixos perpendiculares ao plano do espelho: a meia volta da carcaça em torno do eixo é o que leva a saída do cabo ao reflexo, e só vale assim`, ctx.conserto(`esqueleto.juntas ${torto.id}.eixo (ou tire o encaixe das juntas espelhadas dessa cadeia)`));
+  }
+  const giroDaCarcaca = plano ? GIRO_DA_CARCACA_ESPELHADA : 0;
   if (giroDaCarcaca) {
     juntas.forEach((j, k) => {
       const eixo = unitario(matVec(R, eixos[k].direcao));
@@ -660,7 +664,7 @@ function colocarCadeia(arvore, cadeia, montada, ctx) {
     const k = unitario(vizinhaNoMundo.normal ?? vizinhaNoMundo.eixo);
     const seno = 0.5 * ponto3(k, [delta[2][1] - delta[1][2], delta[0][2] - delta[2][0], delta[1][0] - delta[0][1]]);
     const cosseno = (delta[0][0] + delta[1][1] + delta[2][2] - 1) / 2;
-    const giro = R9((Math.atan2(seno, cosseno) * 180) / Math.PI);
+    const giro = R9(normalizarGiro((Math.atan2(seno, cosseno) * 180) / Math.PI));
     return Math.abs(giro) < 1e-9 ? p : { ...p, giro };
   });
   const montagem = {
@@ -765,6 +769,8 @@ export function montagemDosEncaixes(arvore, caminho = '<proporcoes.json>') {
 
 /** Os valores de pose em radiano por id de junta (o que `posarMontagem` pede) a partir dos ângulos em graus do esqueleto por id: o ângulo da junta de sentido -1 muda de sinal, porque o eixo executado está ao contrário do do esqueleto. `juntas` é a lista do pacote (`juntas` com `sentido`). */
 export function valoresDaPose(juntas, angulosEmGraus) {
+  const desconhecidas = Object.keys(angulosEmGraus).filter((id) => !juntas.some((j) => j.id === id));
+  if (desconhecidas.length) throw new ErroDasProporcoes(`valoresDaPose com ângulo para ${desconhecidas.map((id) => `'${id}'`).join(', ')}, que não ${desconhecidas.length > 1 ? 'estão' : 'está'} nas juntas da montagem gerada`, `ids de junta do pacote: ${juntas.map((j) => j.id).join(', ')}`, 'tire o ângulo, ou declare o encaixe da junta em esqueleto.encaixes.juntas e rode npm run esqueleto -- --proporcoes=<proporcoes.json> --escrever');
   return Object.fromEntries(juntas.map((j) => [j.id, (((angulosEmGraus[j.id] ?? 0) * (j.sentido ?? 1)) * Math.PI) / 180]));
 }
 
@@ -785,6 +791,7 @@ export function lerMontagemDoEsqueleto(dado) {
   lerMontagemPersistida(dado.montagem);
   const ids = new Set(dado.montagem.instancias.map((i) => i.id));
   for (const i of dado.montagem.instancias) if (!objeto(dado.receitas[i.alvo.ref])) falhar(`a instância '${i.id}' com a receita '${i.alvo.ref}', que o pacote não tem`);
+  for (const j of dado.juntas) if (j.sentido !== 1 && j.sentido !== -1) falhar(`a junta '${j.id}' com sentido ${mostrar(j.sentido)}`);
   const citadas = [
     ...dado.articulacoes.flatMap((a) => [a.fixo.caminho[0], a.movel.caminho[0], ...(a.acompanham ?? []).map((c) => c[0])].map((id) => [`a articulação '${a.id}'`, id])),
     ...dado.juntas.flatMap((j) => [j.carcaca, j.saida, ...j.moveis].map((id) => [`a junta '${j.id}'`, id])),

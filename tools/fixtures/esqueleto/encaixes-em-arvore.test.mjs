@@ -129,3 +129,26 @@ describe('o braço com o cotovelo em −x', () => {
     }
   });
 }, 120000);
+
+describe('o espelho só cobre eixos perpendiculares ao plano, e o pacote e a pose conferem o que recebem', () => {
+  it('a cadeia espelhada com os eixos em z (não perpendiculares ao plano x) é recusada com a mensagem, em vez de sair só relatada', () => {
+    const emZ = (d) => {
+      for (const id of ['ombro-direito', 'cotovelo-direito', 'punho-direito']) d.esqueleto.juntas.find((j) => j.id === id).eixo = [0, 0, 1];
+      Object.assign(d.esqueleto.encaixes.juntas, { 'ombro-direito': at(), 'cotovelo-direito': { ...at(), sentido: -1 }, 'punho-direito': at() });
+      Object.assign(d.esqueleto.encaixes.segmentos, { 'cotovelo-direito': ch(), 'punho-direito': ch() });
+    };
+    expect(() => gerarEsqueleto(copia(emZ))).toThrow(/a cadeia espelhada 'cadeia-ombro-esquerdo' com a junta 'ombro-esquerdo' de eixo .*, que não é perpendicular ao plano x do espelho/);
+  });
+  it('lerMontagemDoEsqueleto recusa o sentido que não é 1 nem -1', () => {
+    const pacote = JSON.parse(JSON.stringify(gerarEsqueleto(BASE).montagem.arquivo));
+    pacote.juntas[0].sentido = 2;
+    expect(() => lerMontagemDoEsqueleto(pacote)).toThrow(/a junta 'quadril-direito' com sentido 2/);
+    delete pacote.juntas[0].sentido;
+    expect(() => lerMontagemDoEsqueleto(pacote)).toThrow(/com sentido ausente/);
+  });
+  it('valoresDaPose recusa o ângulo de uma junta que não está na lista, em vez de ignorá-lo', () => {
+    const { juntas } = gerarEsqueleto(BASE).montagem.arquivo;
+    expect(valoresDaPose(juntas, { 'joelho-esquerdo': 90 })['joelho-esquerdo']).toBeCloseTo(-Math.PI / 2, 12);
+    expect(() => valoresDaPose(juntas, { 'joelho-esquerdo': 90, 'cotovelo-direito': 10 })).toThrow(/valoresDaPose com ângulo para 'cotovelo-direito', que não está nas juntas da montagem gerada/);
+  });
+});

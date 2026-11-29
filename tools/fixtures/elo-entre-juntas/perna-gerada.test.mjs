@@ -8,6 +8,10 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { criarRegistroDeFamilias } from '../../../procedural/familias/index.js';
 import { resolverMontagemDaFamilia } from '../../modelar/montagem-da-familia.mjs';
+import { neutroCanonico } from '../../../procedural/nucleo/entrada.js';
+import { executarReceita } from '../../../src/autoria/executar-receita.js';
+import { FORMATO, VERSAO, parteDaFace } from '../../../src/autoria/ler-peca-resolvida.js';
+import { resolverMontagemPersistida } from '../../../src/autoria/resolver-montagem-persistida.js';
 import { conferirArticulacao } from '../../../src/autoria/conferir-articulacao.js';
 import { posarEsqueleto } from '../../../src/autoria/esqueleto-de-bolas.js';
 import { resolverPortasDeMontagem } from '../../../src/autoria/interfaces-montagem.js';
@@ -19,6 +23,28 @@ const BASE = 'procedural/pecas/esqueleto-humanoide/proporcoes.json';
 const LONGAS = 'procedural/pecas/esqueleto-humanoide/variantes/pernas-longas/proporcoes.json';
 const execucaoDoTeste = () => { const r = criarRegistroDeFamilias(); return { registroOperacoes: r.registroOperacoes, registroComposicoes: r.registroComposicoes }; };
 const real = gerarEsqueleto(BASE);
+/* o caminho do produto: a montagem gravada resolvida por `resolverMontagemPersistida`, com as peças executadas das receitas do pacote (os neutros daqui são do teste, e não do gerador) */
+const brutos = new Map();
+const neutroDoTeste = (pacote, ref) => { if (!brutos.has(ref)) brutos.set(ref, executarReceita(pacote.receitas[ref], execucaoDoTeste()).neutro); return brutos.get(ref); };
+const carregadorDoPacote = (pacote) => async (ref) => {
+  const bruto = neutroDoTeste(pacote, ref); const neutro = neutroCanonico(bruto);
+  return { formato: FORMATO, versao: VERSAO, peca: ref, meta: { nome: ref }, materiais: pacote.receitas[ref].MATERIAIS, partes: [...new Set(neutro.F.map(parteDaFace).filter(Boolean))].sort(), portas: [...bruto.portas.values()], V: neutro.V, F: neutro.F };
+};
+const mundoDoProduto = (pacote, instancia) => {
+  const bruto = neutroDoTeste(pacote, instancia.alvo.ref); const { rotacao, deslocamento } = instancia.poseMundo;
+  return [...bruto.V.values()].map((p) => [0, 1, 2].map((r) => (rotacao[r][0] * p[0] + rotacao[r][1] * p[1] + rotacao[r][2] * p[2] + deslocamento[r]) * 1000));
+};
+const resolverPeloProduto = (pacote, montagem = pacote.montagem) => resolverMontagemPersistida(montagem, { carregarPeca: carregadorDoPacote(pacote) });
+const foraDoReflexo = (pacote, r) => {
+  const near = (p, L) => L.some((q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) < 0.01);
+  const porId = new Map(r.instancias.map((i) => [i.id, i]));
+  return pacote.montagem.instancias.filter((i) => i.id.endsWith('esquerdo')).map((e) => {
+    const alvo = mundoDoProduto(pacote, porId.get(e.id)); const refletidos = mundoDoProduto(pacote, porId.get(e.id.replace('esquerdo', 'direito'))).map(([x, y, z]) => [-x, y, z]);
+    return [e.id, refletidos.length === alvo.length ? refletidos.filter((p) => !near(p, alvo)).length : -1];
+  });
+};
+let produtoGuardado = null;
+const produto = () => { produtoGuardado ??= resolverPeloProduto(real.montagem.arquivo); return produtoGuardado; };
 const coxaLonga = () => gerarEsqueleto(copia((d) => { d.medidas.comprimentoDaCoxa = 450; }));
 const [direita, esquerda] = real.montagem.cadeias;
 const conferencia = real.montagem.arquivo.conferencia.cadeias;
@@ -95,57 +121,67 @@ describe('o lado esquerdo sai do espelho do esqueleto', () => {
 
   const mundo = (i) => [...i.definicao.neutro.V.values()].map((p) => i.poseMundo.rotacao.map((l) => (l[0] * p[0] + l[1] * p[1] + l[2] * p[2] + i.poseMundo.deslocamento[i.poseMundo.rotacao.indexOf(l)]) * 1000));
 
-  it('a perna esquerda é o reflexo exato da direita pelo plano x = 0: os vértices no mundo das oito peças coincidem com os da direita refletidos, a menos de 0,01 mm, e as folgas são iguais', () => {
-    const e = conferencia[1].espelho;
+  it('a perna esquerda é o reflexo exato da direita pelo plano x = 0 no caminho do produto: os vértices no mundo das oito peças, resolvidos por resolverMontagemPersistida, coincidem com os da direita refletidos a menos de 0,01 mm', async () => {
+    const r = await produto();
     expect(conferencia[1].folgaDaLinhaDoMeioMm).toBe(conferencia[0].folgaDaLinhaDoMeioMm);
-    expect(conferencia[1].larguraEmXMm).toBe(conferencia[0].larguraEmXMm);
-    expect(e.reflexoExato).toBe(true);
-    expect(e.pecasForaDoReflexo).toEqual([]);
-    expect(esquerda.instancias).toHaveLength(8);
-    const near = (p, L) => L.some((q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) < 0.01);
-    for (const [k, inst] of esquerda.instancias.entries()) {
-      const alvo = mundo(inst); const refletidos = mundo(direita.instancias[k]).map(([x, y, z]) => [-x, y, z]);
-      expect(refletidos.length, inst.id).toBe(alvo.length);
-      expect(refletidos.filter((p) => !near(p, alvo)).length, inst.id).toBe(0);
-    }
-    const centrosEsq = centros(real.montagem.resolvida, 'esquerdo'); const centrosDir = centros(real.montagem.resolvida, 'direito');
-    for (const n of ['quadril', 'joelho', 'tornozelo']) {
-      expect(centrosEsq[n][0], n).toBeCloseTo(-centrosDir[n][0], 3);
-      expect(centrosEsq[n][1], n).toBeCloseTo(centrosDir[n][1], 3);
-      expect(centrosEsq[n][2], n).toBeCloseTo(centrosDir[n][2], 3);
-    }
+    expect(conferencia[1].espelho.reflexoExato).toBe(true);
+    expect(r.instancias).toHaveLength(16);
+    expect(foraDoReflexo(real.montagem.arquivo, r)).toEqual(real.montagem.arquivo.montagem.instancias.filter((i) => i.id.endsWith('esquerdo')).map((i) => [i.id, 0]));
     expect(JSON.stringify(real.montagem.arquivo)).not.toMatch(/quira|pedem? reflex|pediriam/);
-  });
+  }, 60000);
 
-  it('sem o giro das carcaças o reflexo não fecha: o defeito plantado que a medida acusa (as carcaças da esquerda, na saída do cabo)', () => {
-    const { montagem, receitas, articulacoes } = JSON.parse(JSON.stringify(real.montagem.arquivo));
-    for (const p of montagem.posicoes) delete p.giro;
-    /* a pose da primeira carcaça da esquerda também perde o giro: refaz a partir da direita girada meia volta em y, como era antes */
-    const semGiro = resolverMontagemDaFamilia({ montar: () => ({ montagem, receitas, articulacoes }) }, {}, execucaoDoTeste());
-    expect(semGiro.problemas).toEqual([]);
-    const carcacas = ['carcaca-joelho-esquerdo', 'carcaca-tornozelo-esquerdo'];
-    const [d, e] = [semGiro.resolvida.instancias, real.montagem.resolvida.instancias];
-    for (const id of carcacas) {
-      const a = d.find((i) => i.id === id); const b = e.find((i) => i.id === id);
-      const diferenca = Math.max(...a.poseMundo.rotacao.flat().map((v, k) => Math.abs(v - b.poseMundo.rotacao.flat()[k])));
-      expect(diferenca, id).toBeGreaterThan(0.5);
-    }
-  });
+  it('sem o giro das carcaças da esquerda o reflexo não fecha no produto: o defeito plantado que a medida acusa (a saída do cabo)', async () => {
+    const pacote = JSON.parse(JSON.stringify(real.montagem.arquivo));
+    for (const p of pacote.montagem.posicoes) if (p.instancia.startsWith('carcaca-') && p.instancia.endsWith('esquerdo')) delete p.giro;
+    const r = await resolverPeloProduto(pacote);
+    const falhas = foraDoReflexo(pacote, r).filter(([, n]) => n !== 0).map(([id]) => id);
+    expect(falhas).toContain('carcaca-joelho-esquerdo');
+    expect(falhas).toContain('carcaca-tornozelo-esquerdo');
+  }, 60000);
 
-  it('a montagem gravada, resolvida do zero pela posição por porta com o giro, dá as poses que a geração calculou (a prova independente do giro)', () => {
-    const { montagem, receitas, articulacoes } = real.montagem.arquivo;
+  it('a montagem gravada, resolvida pelo produto (resolverMontagemPersistida), dá as poses que a geração calculou, a menos de 1e-8', async () => {
+    const r = await produto();
+    const { montagem } = real.montagem.arquivo;
     /* as carcaças da esquerda levam a meia volta (a primeira, no pose), as da direita nenhuma, e as saídas o giro que fixa o que a porta cilíndrica deixa livre */
     expect(montagem.posicoes.filter((p) => p.instancia.startsWith('carcaca-')).map((p) => [p.instancia, p.giro ?? 0])).toEqual([['carcaca-joelho-direito', 0], ['carcaca-tornozelo-direito', 0], ['carcaca-joelho-esquerdo', 180], ['carcaca-tornozelo-esquerdo', 180]]);
     expect(montagem.posicoes.filter((p) => p.instancia.startsWith('saida-')).every((p) => Math.abs(p.giro) === 90)).toBe(true);
-    const r = resolverMontagemDaFamilia({ montar: () => ({ montagem, receitas, articulacoes }) }, {}, execucaoDoTeste());
-    expect(r.problemas).toEqual([]);
-    for (const [k, i] of r.resolvida.instancias.entries()) {
-      const esperado = real.montagem.resolvida.instancias[k];
-      expect(i.id).toBe(esperado.id);
+    expect(r.instancias).toHaveLength(16);
+    for (const i of r.instancias) {
+      const esperado = real.montagem.resolvida.instancias.find((x) => x.id === i.id);
       i.poseMundo.rotacao.flat().forEach((v, m) => expect(Math.abs(v - esperado.poseMundo.rotacao.flat()[m]), i.id).toBeLessThan(1e-8));
       i.poseMundo.deslocamento.forEach((v, m) => expect(Math.abs(v - esperado.poseMundo.deslocamento[m]), i.id).toBeLessThan(1e-8));
     }
-  });
+  }, 60000);
+
+  it('as poses da perna direita no produto são as da perna estreita aprovada, montadas aqui da fixture e levadas ao esqueleto (a prova que o seno do giro e a conferência do gerador não alcançam)', async () => {
+    const r = await produto();
+    const fixture = resolverPernaEstreita();
+    const T = fixture.paraEsqueleto;
+    const ids = real.montagem.arquivo.montagem.instancias.slice(0, 8).map((i) => i.id);
+    expect(fixture.resolvida.instancias).toHaveLength(8);
+    const mul = (a, b) => a.map((l) => [0, 1, 2].map((j) => l[0] * b[0][j] + l[1] * b[1][j] + l[2] * b[2][j]));
+    fixture.resolvida.instancias.forEach((local, k) => {
+      const i = r.instancias.find((x) => x.id === ids[k]);
+      const rotacao = mul(T.rotacao, local.poseMundo.rotacao);
+      const deslocamento = T.rotacao.map((l, c) => (l[0] * local.poseMundo.deslocamento[0] * 1000 + l[1] * local.poseMundo.deslocamento[1] * 1000 + l[2] * local.poseMundo.deslocamento[2] * 1000 + T.deslocamento[c]) / 1000);
+      i.poseMundo.rotacao.flat().forEach((v, m) => expect(Math.abs(v - rotacao.flat()[m]), `${ids[k]} rotação`).toBeLessThan(1e-8));
+      i.poseMundo.deslocamento.forEach((v, m) => expect(Math.abs(v - deslocamento[m]), `${ids[k]} deslocamento`).toBeLessThan(1e-8));
+    });
+  }, 60000);
+
+  it('posta como submontagem de um pai girado (0,9 rad em [1, 2, 3]), a montagem mantém as poses relativas', async () => {
+    const k = [1, 2, 3].map((v) => v / Math.hypot(1, 2, 3)); const t = 0.9; const C = Math.cos(t); const S = Math.sin(t); const U = 1 - C;
+    const G = [[U * k[0] * k[0] + C, U * k[0] * k[1] - S * k[2], U * k[0] * k[2] + S * k[1]], [U * k[0] * k[1] + S * k[2], U * k[1] * k[1] + C, U * k[1] * k[2] - S * k[0]], [U * k[0] * k[2] - S * k[1], U * k[1] * k[2] + S * k[0], U * k[2] * k[2] + C]];
+    const pai = { formato: 'mecanifica.montagem', versao: 5, id: 'pai', instancias: [{ id: 'robo', alvo: { tipo: 'montagem', ref: 'esqueleto' }, pose: { rotacao: G, deslocamento: [0.3, -0.2, 0.1] } }], relacoes: [], etapas: ['robo'], vinculos: [], posicoes: [] };
+    const base = await produto();
+    const r = await resolverMontagemPersistida(pai, { carregarPeca: carregadorDoPacote(real.montagem.arquivo), carregarMontagem: async () => real.montagem.arquivo.montagem });
+    const Gt = G[0].map((_, c) => G.map((l) => l[c]));
+    for (const i of r.instancias[0].montagem.instancias) {
+      const n = base.instancias.findIndex((x) => x.id === i.id);
+      const rel = Gt.map((l) => [0, 1, 2].map((j) => l[0] * i.poseMundo.rotacao[0][j] + l[1] * i.poseMundo.rotacao[1][j] + l[2] * i.poseMundo.rotacao[2][j]));
+      rel.flat().forEach((v, m) => expect(Math.abs(v - base.instancias[n].poseMundo.rotacao.flat()[m]), i.id).toBeLessThan(1e-9));
+    }
+  }, 60000);
 
   it('o joelho desliza 57 mm para fora nas duas pernas, e o comando diz o sentido', () => {
     const joelho = (c) => c.juntas.find((j) => j.junta.startsWith('joelho'));
@@ -258,7 +294,7 @@ describe('a conta de pose única aceita as juntas geradas, nas duas pernas', () 
   for (const lado of ['direito', 'esquerdo']) {
     it(`a perna ${lado} sentada fica onde posarEsqueleto põe as juntas, a menos de 0,01 mm em y e z`, () => {
       const juntas = juntasDe(lado);
-      const valores = valoresDaPose(montagem.arquivo.juntas.filter((j) => j.id.endsWith(lado)), sentado.angulos);
+      const valores = valoresDaPose(montagem.arquivo.juntas.filter((j) => j.id.endsWith(lado)), Object.fromEntries(Object.entries(sentado.angulos).filter(([id]) => id.endsWith(lado))));
       const posada = posarMontagem(montagem.resolvida, juntas, valores);
       const alvo = posarEsqueleto(arvore, sentado.angulos);
       for (const j of juntas) {
