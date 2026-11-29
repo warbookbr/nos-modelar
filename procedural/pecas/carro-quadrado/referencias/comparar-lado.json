@@ -42,14 +42,50 @@
       ]
     },
     {
-      "nome": "topo do teto sobre o eixo de trás",
+      "nome": "base do pneu da frente no chão",
       "referencia": [
-        972,
-        51.5
+        234,
+        502.2
       ],
       "modelo": [
-        19.1,
-        1455.6,
+        766,
+        0,
+        1235
+      ]
+    },
+    {
+      "nome": "base do pneu de trás no chão",
+      "referencia": [
+        972,
+        501.2
+      ],
+      "modelo": [
+        766,
+        0,
+        -1125
+      ]
+    },
+    {
+      "nome": "topo do pneu da frente",
+      "referencia": [
+        234,
+        328
+      ],
+      "modelo": [
+        766,
+        580,
+        1235
+      ]
+    },
+    {
+      "nome": "topo do pneu de trás",
+      "referencia": [
+        972,
+        326
+      ],
+      "modelo": [
+        766,
+        580,
         -1125
       ]
     }
