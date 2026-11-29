@@ -1,0 +1,82 @@
+/* tolerancias-da-booleana.js: a tabela única das tolerâncias numéricas de `booleanas.js`.
+ *
+ * Cada linha diz o que a tolerância decide, a unidade e a natureza dela:
+ *  - `relativa`: o valor é uma fração de uma escala da peça (a meia caixa dos operandos, o tamanho do sólido, o volume ou a área);
+ *    a escala é fornecida por quem usa, na hora, e a mesma peça em outra escala dá o mesmo resultado.
+ *  - `adimensional`: razão, cosseno ou seno de vetores unitários; não depende da escala.
+ *  - `absoluta`: precisão numérica pura (arredondamento de ponto flutuante) ou piso que só vale quando a escala é minúscula; não se
+ *    deriva da peça e fica declarada como tal.
+ *  - `mista`: o valor é uma fração de uma escala, mas com um piso absoluto de unidade que a escala pequena não acompanha (documentado
+ *    na linha; hoje nenhuma linha é mista).
+ *
+ * O arquivo não importa nada: o núcleo o carrega como dado. Mudar um valor aqui muda a malha das peças que passam por ele; rode
+ * `npm run malha:motores -- gerar` antes e depois e `comparar`. */
+
+export const TOLERANCIAS = Object.freeze({
+  /* ---- a conferência por volume (decisão da pessoa, 2026-11-29) ---- */
+  volumeRelativo: { valor: 0.005, natureza: 'relativa', unidade: 'fração do volume esperado', decide: 'a diferença entre o volume entregue e o da Manifold direta acima da qual o passo é recusado' },
+  volumePisoDaCaixa: { valor: 1e-9, natureza: 'relativa', unidade: 'fração do volume da caixa (produto das três extensões)', decide: 'piso absoluto da conferência de volume quando o volume esperado é minúsculo' },
+  semVolume: { valor: 1e-12, natureza: 'relativa', unidade: 'fração do cubo da caixa dos operandos', decide: 'volume do resultado abaixo do qual a casca é tratada como sem volume' },
+  volumeDoSumico: { valor: 1e-6, natureza: 'relativa', unidade: 'fração do volume do operando', decide: 'diferença de volume que acusa operando que sumiu da união sem deixar face' },
+
+  /* ---- a precisão da Manifold (Float32) ---- */
+  fracaoDaGrade: { valor: 2 ** -20, natureza: 'relativa', unidade: 'fração do tamanho da caixa', decide: 'a grade de potência de dois em que a coordenada local entra na Manifold, e a razão máxima entre a caixa e a menor aresta' },
+  tamanhoMinimoDaGrade: { valor: 1e-12, natureza: 'absoluta', unidade: 'unidade do modelo', decide: 'piso do tamanho que escolhe a grade, só para o logaritmo não explodir num tamanho nulo' },
+  fracaoDoTetoDeCorrecao: { valor: 2 ** -15, natureza: 'relativa', unidade: 'fração da meia caixa', decide: 'quanto o vértice da costura pode andar para voltar aos planos das faces' },
+  fracaoDaSolda: { valor: 2 ** -15, natureza: 'relativa', unidade: 'fração da meia caixa', decide: 'distância abaixo da qual dois cantos novos são o mesmo' },
+  fracaoDaArestaCurta: { valor: 2 ** -19, natureza: 'relativa', unidade: 'fração da meia caixa', decide: 'aresta de canto novo abaixo da qual a união repete com reforço' },
+  pisoDaMeiaCaixa: { valor: 1e-9, natureza: 'absoluta', unidade: 'unidade do modelo', decide: 'piso da meia caixa nas três frações acima, só para uma caixa degenerada não zerar a tolerância' },
+  solda: { valor: 1e9, natureza: 'absoluta', unidade: 'divisões por unidade do modelo', decide: 'a grade de arredondamento da solda de cantos repetidos (1e-9 da unidade), precisão de ponto flutuante' },
+  paradaDaBissecao: { valor: 1e-9, natureza: 'adimensional', unidade: 'fração do intervalo', decide: 'parada da bisseção do amortecimento do ajuste dos vértices' },
+  direcaoIndependente: { valor: 1e-6, natureza: 'adimensional', unidade: 'comprimento de um vetor unitário', decide: 'resto abaixo do qual um plano não acrescenta direção nova ao ajuste do vértice' },
+  planoRepetido: { valor: 1e-9, natureza: 'adimensional', unidade: '1 menos o cosseno', decide: 'duas normais são o mesmo plano (cosseno acima de 1 menos isto); a distância entre os planos acompanha, relativa a max(1, |d|)' },
+  empateDeArea: { valor: 1e-9, natureza: 'relativa', unidade: 'fração da maior área', decide: 'áreas que empatam na escolha do pedaço que fica com o id da face cortada' },
+  escalaDoPoligono: { valor: 1e-6, natureza: 'relativa', unidade: 'fração da meia caixa', decide: 'tolerância do ponto dentro de polígono coplanar na atribuição de triângulos; tinha piso de 1 unidade (max(meia caixa, 1)), tirado na fatia 3 do plano da booleana por volume depois de medir 147 peças iguais bit a bit' },
+  sobreposicaoDeCaixas: { valor: 1e-12, natureza: 'relativa', unidade: 'fração da meia caixa', decide: 'sobreposição mínima das caixas de dois operandos para valerem como se cruzando' },
+
+  /* ---- lascas e áreas ---- */
+  escalaMinimaDaPeca: { valor: 1e-9, natureza: 'absoluta', unidade: 'unidade do modelo', decide: 'piso da escala do sólido (o dobro da meia caixa), só para uma caixa degenerada' },
+  pisoDaLasca: { valor: 2e-9, natureza: 'relativa', unidade: 'fração do quadrado da escala do sólido', decide: 'área abaixo da qual um triângulo é lasca, o dobro do piso da guarda de malha' },
+  pisoDaGuardaDeMalha: { valor: 1e-9, natureza: 'relativa', unidade: 'fração do quadrado da escala do sólido', decide: 'área do triângulo do leque abaixo da qual o portão de lasca grita nas classes do arredondamento' },
+  fracaoDaFaceSemArea: { valor: 0.2, natureza: 'adimensional', unidade: 'fração do piso da lasca', decide: 'face feita só de triângulos abaixo disto é degenerada' },
+  faceSemAreaAbsoluta: { valor: 1e-12, natureza: 'absoluta', unidade: 'quadrado da unidade do modelo', decide: 'piso de área da face sem área, quando o piso relativo é menor' },
+  fracaoDaFaceFundida: { valor: 1e-3, natureza: 'adimensional', unidade: 'fração do piso da lasca', decide: 'área do pedaço abaixo da qual ele não conta na fusão dos pedaços de uma face' },
+  planoDaFusao: { valor: 1e-9, natureza: 'relativa', unidade: 'fração da escala do sólido', decide: 'quanto o polígono fundido pode sair do próprio plano' },
+  senoDaFusao: { valor: 1e-9, natureza: 'adimensional', unidade: 'seno do ângulo', decide: 'curva para dentro que ainda se aceita num canto do polígono fundido' },
+
+  /* ---- a costura e o arredondamento (geometria de planos e arestas) ---- */
+  frenteDaAresta: { valor: 1e-9, natureza: 'adimensional', unidade: 'seno do ângulo diedro', decide: 'a aresta é plana, ou do outro tipo, abaixo disto' },
+  anguloMinimoDaAresta: { valor: 1e-6, natureza: 'adimensional', unidade: 'radiano', decide: 'ângulo diedro abaixo disto, ou acima de pi menos isto, não vira costura' },
+  cruzamentoDeEixos: { valor: 1e-6, natureza: 'adimensional', unidade: 'comprimento do produto vetorial de vetores unitários', decide: 'eixos paralelos nas arestas encontradas' },
+  encosto: { valor: 1e-6, natureza: 'relativa', unidade: 'fração da soma dos recuos', decide: 'folga do encosto de duas costuras' },
+  paraleloDaBissetriz: { valor: 1e-6, natureza: 'adimensional', unidade: 'razão entre componentes', decide: 'a bissetriz paralela ao eixo da costura' },
+  vetorNulo: { valor: 1e-9, natureza: 'absoluta', unidade: 'unidade do modelo', decide: 'comprimento abaixo do qual um vetor é nulo (bissetriz, normal da costura)' },
+  determinante: { valor: 1e-9, natureza: 'adimensional', unidade: 'determinante de vetores unitários', decide: 'cantos coplanares ou eixos paralelos na interseção de planos' },
+  parametroNoSegmento: { valor: 1e-9, natureza: 'adimensional', unidade: 'parâmetro de 0 a 1', decide: 'folga do parâmetro da interseção com um segmento' },
+  paradaDoNewton: { valor: 1e-12, natureza: 'relativa', unidade: 'fração da diagonal da superfície', decide: 'parada do Newton da concordância, que acompanha a precisão da coordenada' },
+  determinanteDoNewton: { valor: 1e-12, natureza: 'adimensional', unidade: 'determinante', decide: 'sistema singular no Newton da concordância' },
+  folgaDoPlano: { valor: 1e-9, natureza: 'relativa', unidade: 'fração da diagonal da superfície', decide: 'tolerância dos planos limitantes da concordância' },
+  mergulhoDoArco: { valor: 1e-3, natureza: 'relativa', unidade: 'fração do raio', decide: 'quanto o arco mergulha na parede, medido de 8 a 30 mm no ombro' },
+  planoDaFace: { valor: 1e-7, natureza: 'relativa', unidade: 'fração de max(1, |q|)', decide: 'ponto de tampa que ainda vale como dentro do plano da face' },
+  folgaDaTampa: { valor: 1e-9, natureza: 'relativa', unidade: 'fração de max(1, |v|)', decide: 'folga do ponto da tampa em relação à face' },
+  limparDoRaio: { valor: 0.005, natureza: 'relativa', unidade: 'fração do raio', decide: 'tolerância de limpeza de lascas do arredondar, quando `limpar` é true' },
+  limparDaDiagonal: { valor: 6e-6, natureza: 'relativa', unidade: 'fração da diagonal do sólido aparado', decide: 'tolerância de limpeza de lascas do aparar, quando `limpar` é true' },
+});
+
+/* O objeto de números, para quem só quer o valor; congelado como a tabela. */
+export const T = Object.freeze(Object.fromEntries(Object.entries(TOLERANCIAS).map(([k, v]) => [k, v.valor])));
+
+/** O que se deriva da escala da peça. `meiaCaixa` é a maior meia extensão da caixa dos operandos. As contas repetem as de
+ *  `booleanas.js` na mesma ordem, de modo que o resultado é bit a bit o mesmo. */
+export function derivarDaCaixa(meiaCaixa) {
+  const base = Math.max(meiaCaixa, T.pisoDaMeiaCaixa);
+  return {
+    razaoMaxima: meiaCaixa * T.fracaoDaGrade,
+    cuboSemVolume: (2 * meiaCaixa) ** 3 * T.semVolume,
+    tetoDaCorrecao: base * T.fracaoDoTetoDeCorrecao,
+    tolSolda: base * T.fracaoDaSolda,
+    pisoDePrecisao: base * T.fracaoDaArestaCurta,
+    escalaDoPoligono: meiaCaixa * T.escalaDoPoligono,
+    escalaDaPeca: Math.max(T.escalaMinimaDaPeca, 2 * meiaCaixa),
+  };
+}
