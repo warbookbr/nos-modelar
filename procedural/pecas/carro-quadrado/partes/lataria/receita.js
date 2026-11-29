@@ -103,9 +103,10 @@ export const TABELA = {
     avanco: 38, saia: 2, recuo: 25, recolhe: 4, frisoDoTopo: 30, frisoAlt: 7, frisoSaida: 3.5,
   },
   frisoLateral: {
-    yCentro: 515, largura: 56, altura: 18, chanfro: 4, deslocamentoMm: -2,
-    entreArcos: [-755, 865],
-    traseiro: [-1495, -1920],
+    /* faixa larga em y 390 a 524 (topo no topo do para-choque da frente, 524); as pontas entram no arco (z 960 na frente, -850 atrás, a 2 mm da borda do arco) e o cilindro do arco com 20 mm de folga as corta */
+    yCentro: 457, largura: 134, altura: 14, chanfro: 3, deslocamentoMm: -2,
+    pontaDianteira: 960, pontaTraseira: -850, suavizarNormalNasPontas: 12,
+    corteDoArco: { folgaMm: 20 },
   },
   frentePecas: {
     grade: { meiaLarg: 446, y0: 590, y1: 734, zFundo0: 1950, zFundo1: 1988, zMoldura: 2009, zLamina: 2012, laminas: 7, lamY0: 600, lamY1: 720, lamAlt: 4.8 },

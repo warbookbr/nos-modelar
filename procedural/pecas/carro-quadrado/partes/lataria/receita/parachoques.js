@@ -218,18 +218,29 @@ export function passosParachoques(T, varridos, proxId, passosChapa, pontosChapa,
     material: 'plasticoPreto',
   };
   /* friso lateral dividido nas fendas reais da porta: para-lama dianteiro (chapa), folha da porta (portaDireita/Esquerda) e lateral traseira (chapa) */
+  /* as duas pontas do friso entram no arco e são cortadas pelo mesmo cilindro (raio + folga) que corta os para-choques: a faixa termina acompanhando a borda do ombro */
   const frisoParalamaD = conformarNaChapa({
     ...baseFrisoChapa,
     nome: 'frisoParalamaD',
-    trilho: [[m(fl.yCentro), m(825)], [m(fl.yCentro), m(fl.entreArcos[1])]],
+    parte: false,
+    material: undefined,
+    suavizarNormal: fl.suavizarNormalNasPontas,
+    trilho: [[m(fl.yCentro), m(825)], [m(fl.yCentro), m(fl.pontaDianteira)]],
     origemId: proxId(),
   });
   const frisoLateralT = conformarNaChapa({
     ...baseFrisoChapa,
     nome: 'frisoLateralT',
-    trilho: [[m(fl.yCentro), m(fl.entreArcos[0])], [m(fl.yCentro), m(-396)]],
+    parte: false,
+    material: undefined,
+    suavizarNormal: fl.suavizarNormalNasPontas,
+    trilho: [[m(fl.yCentro), m(fl.pontaTraseira)], [m(fl.yCentro), m(-396)]],
     origemId: proxId(),
   });
+  passos.push(...frisoParalamaD.passos, ...frisoLateralT.passos);
+  const [oFrisoParalamaD] = cortarPeloArco(fl.corteDoArco, T.arcos.dianteiro, [frisoParalamaD.origem]);
+  const [oFrisoLateralT] = cortarPeloArco(fl.corteDoArco, T.arcos.traseiro, [frisoLateralT.origem]);
+  const parteFriso = (o) => ['parte', { nome: 'frisoLateral', sel: { origem: o }, material: 'plasticoPreto' }];
   const frisoPortaD = conformarNaChapa({
     malha: { st: stChapa },
     vista: 'x',
@@ -256,7 +267,8 @@ export function passosParachoques(T, varridos, proxId, passosChapa, pontosChapa,
     trilho: [[m(fl.yCentro), m(-384)], [m(fl.yCentro), m(814)]],
     origemId: proxId(),
   });
-  passos.push(...frisoParalamaD.passos, ...frisoLateralT.passos, ...frisoPortaD.passos, ...frisoPortaE.passos);
+  passos.push(parteFriso(oFrisoParalamaD), parteFriso(oFrisoLateralT));
+  passos.push(...frisoPortaD.passos, ...frisoPortaE.passos);
 
   /* maçanetas de puxar em cada porta (logo à frente da fenda traseira e abaixo da cintura): a barra de puxar sobre uma placa escura rebaixada, mais alta e mais comprida que ela, e a fechadura, um bloco pequeno acima da barra, perto da fenda de trás */
   for (const [sinal, partePorta] of [[1, 'portaDireita'], [-1, 'portaEsquerda']]) {
