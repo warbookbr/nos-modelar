@@ -108,6 +108,12 @@ export const TABELA = {
     pontaDianteira: 960, pontaTraseira: -850, suavizarNormalNasPontas: 12,
     corteDoArco: { folgaMm: 20 },
   },
+  /* saia plástica de baixo: y 258 a 330 (a soleira da chapa vai de 255 a 328), 72 mm de altura, de arco a arco; as pontas entram no arco (z 898 na frente, -790 atrás) e o cilindro com 20 mm de folga as corta */
+  saiaLateral: {
+    yCentro: 294, largura: 72, altura: 14, chanfro: 3, deslocamentoMm: -2,
+    pontaDianteira: 898, pontaTraseira: -790, suavizarNormal: 12,
+    corteDoArco: { folgaMm: 20 },
+  },
   frentePecas: {
     grade: { meiaLarg: 446, y0: 590, y1: 734, zFundo0: 1950, zFundo1: 1988, zMoldura: 2009, zLamina: 2012, laminas: 7, lamY0: 600, lamY1: 720, lamAlt: 4.8 },
     farol: { x0Base: 432, x0Topo: 444, x1: 696, y0: 590, y1: 734, zCarc0: 1948, zCarc1: 1998, zLente0: 1994, zLente1: 2008 },
@@ -297,6 +303,7 @@ export const CONTATOS = [
   { par: ['chapa', 'parachoqueTraseiro'], motivo: 'para-choque traseiro envolve e apoia na chapa traseira e lateral' },
   { par: ['chapa', 'forroDosArcos'], motivo: 'o forro preto de cada arco encosta na aba da chapa em volta do arco' },
   { par: ['chapa', 'frisoLateral'], motivo: 'friso lateral embute na chapa da lateral' },
+  { par: ['chapa', 'saiaLateral'], motivo: 'a saia plástica de baixo embute na soleira da chapa, de um arco ao outro' },
   { par: ['chapa', 'gradeFrontal'], motivo: 'fundo da grade encosta na borda interna do vão frontal' },
   { par: ['chapa', 'farol'], motivo: 'carcaça do farol encosta na borda interna do vão frontal' },
   { par: ['gradeFrontal', 'farol'], motivo: 'a grade frontal encosta na borda interna inclinada dos faróis' },
@@ -364,6 +371,7 @@ const receita = {
       { nome: 'parachoqueTraseiro', forma: 'Faixa preta fina na traseira, alta sob as lanternas e com um degrau mais baixo entre elas, parte de baixo recolhida, cantos redondos até o arco, com filete claro perto do topo a volta toda', tecnica: 'Subdivisão de gaiolaVarrida fechada contornando a traseira até o arco traseiro, degrau subtraído por uma caixa e filete em três trechos' },
       { nome: 'forroDosArcos', forma: 'Forro preto de cada um dos quatro arcos: uma casca de revolução em volta do eixo da roda, só na metade de cima, entre o pneu e a aba da chapa', tecnica: 'gaiolaVarrida fechada com trilho em arco em volta do eixo x' },
       { nome: 'rodas', forma: 'As quatro rodas do andaime (raio 290, largura 205 mm): pneu com ombro redondo, aro de prato rebaixado e calota', tecnica: 'lathe em x com três perfis por roda, em materiais da receita' },
+      { nome: 'saiaLateral', forma: 'Faixa plástica preta na parte de baixo da lateral, entre os arcos, y 258 a 330, com as pontas cortadas pelos arcos', tecnica: 'conformarNaChapa em trilho sobre a soleira da chapa, com simetria em x, e subtrair pelo cilindro de cada arco' },
       { nome: 'frisoLateral', forma: 'Barras pretas laterais em y 515 entre os arcos', tecnica: 'conformarNaChapa em trilho sobre a chapa com simetria em x' },
       { nome: 'gradeFrontal', forma: 'Caixa escura recuada com 7 lâminas horizontais no centro do vão frontal', tecnica: 'Subdivisão trapezoidal acompanhando a inclinação dos faróis' },
       { nome: 'farol', forma: 'Par de faróis trapezoidais com máscara prata, parábola refletora 3D e lente estriada vertical', tecnica: 'Subdivisão espelhada em x com lente transparente estriada' },

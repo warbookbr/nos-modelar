@@ -133,6 +133,8 @@ Ainda em 2026-11-29, o grupo 2 da fatia 5 corrigiu na lataria a porta (itens 2, 
 
 Ainda em 2026-11-29, o grupo 3 da fatia 5 corrigiu na lataria o item 1 do mapa, o vidro lateral traseiro, em um commit com a imagem antes e depois (`lataria-d18`) e a linha na tabela do README da pasta. A borda de trás era uma diagonal de uns 45 graus que levava o vidro até z -1.788, a 140 mm da lanterna; passou a descer quase em pé (z -1.637 embaixo e -1.596 em y 1.150), com canto de cima de r 110 mm, e o vidro acaba em -1.641, a 287 mm da lanterna. Mudou só `T.vidros.lateralTraseiro`, mantida a borda da frente do item 2. A aprovação da forma é da pessoa e não foi gravada.
 
+Ainda em 2026-11-29, a segunda metade do grupo 4 da fatia 5 tratou na lataria os itens 13 e 14 do mapa, em um commit cada, com a imagem antes e depois (`lataria-d22` e `lataria-d23`) e a linha na tabela do README da pasta. Item 13: a faixa plástica lateral, de 57 mm de altura e com as pontas retas a 142 mm do arco, passou a ter 135 mm (y 389 a 524, o topo no topo do para-choque da frente) e as pontas entram no arco e são cortadas pelo mesmo cilindro com 20 mm de folga, subindo pelo ombro. Item 14: a saia plástica de baixo é uma peça nova (`saiaLateral`, 72 mm de altura, de y 257 a 329, de um arco ao outro, em material plástico preto da receita), com o contato com a chapa declarado. A guarda do zero ficou em 2 aberturas na booleana da chapa, 10 contatos declarados com penetração, 1 problema de moldura e 565 dobras não declaradas (eram 581). A aprovação da forma é da pessoa e não foi gravada.
+
 ## Fechamento
 
 Preencher ao concluir ou cancelar.

@@ -270,6 +270,24 @@ export function passosParachoques(T, varridos, proxId, passosChapa, pontosChapa,
   passos.push(parteFriso(oFrisoParalamaD), parteFriso(oFrisoLateralT));
   passos.push(...frisoPortaD.passos, ...frisoPortaE.passos);
 
+  /* a saia plástica de baixo: uma faixa na horizontal rente à borda de baixo da lataria, de um arco ao outro, conformada na chapa (soleira contínua) e cortada nas duas pontas pelo cilindro do arco, como o friso e os para-choques */
+  const sl = T.saiaLateral;
+  const saia = conformarNaChapa({
+    ...baseFrisoChapa,
+    secao: { largura: sl.largura, altura: sl.altura, chanfro: sl.chanfro },
+    deslocamentoMm: sl.deslocamentoMm,
+    nome: 'saiaLateral',
+    parte: false,
+    material: undefined,
+    suavizarNormal: sl.suavizarNormal,
+    trilho: [[m(sl.yCentro), m(sl.pontaTraseira)], [m(sl.yCentro), m(sl.pontaDianteira)]],
+    origemId: proxId(),
+  });
+  passos.push(...saia.passos);
+  const [oSaiaF] = cortarPeloArco(sl.corteDoArco, T.arcos.dianteiro, [saia.origem]);
+  const [oSaia] = cortarPeloArco(sl.corteDoArco, T.arcos.traseiro, [oSaiaF]);
+  passos.push(['parte', { nome: 'saiaLateral', sel: { origem: oSaia }, material: 'plasticoPreto' }]);
+
   /* maçanetas de puxar em cada porta (logo à frente da fenda traseira e abaixo da cintura): a barra de puxar sobre uma placa escura rebaixada, mais alta e mais comprida que ela, e a fechadura, um bloco pequeno acima da barra, perto da fenda de trás */
   for (const [sinal, partePorta] of [[1, 'portaDireita'], [-1, 'portaEsquerda']]) {
     const idPlaca = proxId();
