@@ -179,6 +179,35 @@ describe('o redutor de malha', () => {
     expect(c.ok).toBe(false);
   });
 
+  it('a ida é medida na grade: o derivado que passa do teto de normal só entre a malha reduzida e a original é reprovado, e o que cabe passa', () => {
+    /* um quadrilátero de 1 mm com um canto 0,045 mm acima do plano; a malha reduzida traz a outra diagonal, com os mesmos vértices (a posição fica a menos de 0,05 mm) */
+    const mk = (h, tris) => {
+      const V = new Map([[1, [0, 0, 0]], [2, [0.001, 0, 0]], [3, [0.001, 0.001, h / 1000]], [4, [0, 0.001, 0]]]);
+      const F = new Map(); tris.forEach((vs, i) => F.set(i + 1, { id: i + 1, vs, parte: 'q', material: 'a' }));
+      return { V, F };
+    };
+    const original = (h) => mk(h, [[1, 2, 3, 4]]);
+    const mesma = [[1, 2, 3], [1, 3, 4]], outra = [[1, 2, 4], [2, 3, 4]];
+    expect(conferirReducao(original(0.045), mk(0.045, mesma)).todos.normalMaxGraus).toBeLessThan(1e-6);
+    const reprovado = conferirReducao(original(0.045), mk(0.045, outra));
+    expect(reprovado.todos.normalMaxGraus).toBeGreaterThan(2);
+    expect(reprovado.todos.desvioMaxMm).toBeLessThanOrEqual(0.05);
+    expect(reprovado.partes[0].piorNormal.sentido).toBe('ida');
+    expect(reprovado.ok).toBe(false);
+    expect(conferirReducao(original(0.02), mk(0.02, outra)).todos.normalMaxGraus).toBeLessThan(2);
+  });
+
+  it('o retrovisor direito do furgão não dá falso alarme na ida, e o redutor o mantém sob o teto nas amostras de dentro da face', () => {
+    /* recorte de 365 faces do retrovisor: uma faixa de 0,13 mm entre uma quina de 76,5 graus e uma face de 9,8 graus dava 9,85 graus na ida, em amostra a 0,007 mm do original */
+    const j = JSON.parse(gunzipSync(readFileSync(new URL('../../docs/modelar/banco-de-provas/reduzir-poligonos-2026-11-27/recorte-retrovisor-direito.json.gz', import.meta.url))).toString());
+    const m = { V: new Map(j.V), F: new Map(j.F) };
+    const r = reduzirMalha(m);
+    const c = conferirReducao(m, r);
+    expect(r.estatisticas.triangulosDepois).toBeLessThan(r.estatisticas.triangulosAntes);
+    expect(c.todos.normalMaxGraus).toBeLessThanOrEqual(2);
+    expect(c.ok).toBe(true);
+  });
+
   it('recusa parâmetro inválido', () => {
     expect(() => reduzirMalha(cubo(2), { toleranciaMm: 0 })).toThrow(/positivos/);
   });

@@ -15,7 +15,7 @@
  * (2) as amostras de cada triângulo novo (uma grade baricêntrica de três divisões) ficam a no máximo o teto interno da malha original,
  * medidas numa grade espacial sobre os triângulos originais, (3) a normal do triângulo novo fica a no máximo `normalGraus` x `margemNormal`
  * (0,5) da normal de cada triângulo original ao redor de um vértice liso que ele absorveu (o vértice de uma linha de feição pede um
- * triângulo novo perto de cada face original dele, do lado dela), e a mesma normal vale para o triângulo novo mais perto do CENTRO e de cada amostra de uma grade baricêntrica de oito divisões de cada face original do vértice (faixa estreita entre faixas de normais diferentes, e o desvio perto da aresta chega a 2,6 vezes o do centro), conferidas só quando algum triângulo novo passa do teto, e (4) o triângulo novo não vira de lado (a normal fica a `normalGraus` x `margemNormal` da que ele substitui e da dos triângulos que somem) nem vira lasca (qualidade mínima `QUALIDADE_MINIMA`, ou a que o triângulo já tinha). O colapso que não passa é recusado.
+ * triângulo novo perto de cada face original dele, do lado dela), e a mesma normal vale para o triângulo novo mais perto do CENTRO e de cada amostra de uma grade baricêntrica de oito divisões de cada face original do vértice (faixa estreita entre faixas de normais diferentes, e o desvio perto da aresta chega a 2,6 vezes o do centro), conferidas só quando algum triângulo novo passa do teto; e, no sentido da ida, a normal de cada triângulo novo (centro e três amostras de dentro) contra a do triângulo original mais perto, sem contar a amostra em que dois originais de normais diferentes (mais de 0,5 grau) empatam em distância (a 0,0001 mm), e (4) o triângulo novo não vira de lado (a normal fica a `normalGraus` x `margemNormal` da que ele substitui e da dos triângulos que somem) nem vira lasca (qualidade mínima `QUALIDADE_MINIMA`, ou a que o triângulo já tinha). O colapso que não passa é recusado.
  * O teto interno é `toleranciaMm` x `margem` (0,65), porque o redutor mede vértices e amostras e o desvio verdadeiro passa por pontos entre
  * elas: nas partes curvas do furgão o desvio medido por amostragem fina foi até 1,45 vez o dos vértices. A conferência de que o teto declarado
  * valeu é de outro código: `docs/modelar/banco-de-provas/reduzir-poligonos-2026-11-27/conferir-reducao.mjs`.
@@ -40,6 +40,9 @@ const RAD = 180 / Math.PI;
 const MAX_ANEL = 120;
 const DEGRAUS = 8;
 const GRADE_NORMAL = 8;
+const GRADE_IDA = 4;
+const EMPATE_MM = 1e-4;
+const ANGULO_DO_EMPATE = 0.5;
 const M = 131072;
 
 /* ---- geometria ---- */
@@ -114,6 +117,25 @@ function criarGrade(P, T, nT, celula) {
     }
   }
   return {
+    /* os triângulos originais mais perto do ponto (a até `r`): `saida` recebe os índices dos que estão a até `empate` do mais perto, e devolve a distância ao quadrado do mais perto (Infinity se nenhum) */
+    maisPerto(px, py, pz, r, empate, saida) {
+      saida.length = 0;
+      const cd = [], ct = [];
+      let melhor = Infinity;
+      const x = px - mn[0], y = py - mn[1], z = pz - mn[2];
+      for (const { s, cels } of niveis) {
+        if (!cels.size) continue;
+        const i1 = Math.floor((x + r) / s), j1 = Math.floor((y + r) / s), k1 = Math.floor((z + r) / s);
+        for (let i = Math.floor((x - r) / s); i <= i1; i++) for (let j = Math.floor((y - r) / s); j <= j1; j++) for (let k = Math.floor((z - r) / s); k <= k1; k++) {
+          const l = cels.get((i * M + j) * M + k); if (!l) continue;
+          for (let q = 0; q < l.length; q++) { const t = l[q]; const d = distTri2(P, px, py, pz, T[3 * t], T[3 * t + 1], T[3 * t + 2]); if (d <= r * r) { cd.push(d); ct.push(t); if (d < melhor) melhor = d; } }
+        }
+      }
+      if (melhor === Infinity) return Infinity;
+      const lim = (Math.sqrt(melhor) + empate) ** 2;
+      for (let q = 0; q < cd.length; q++) if (cd[q] <= lim && !saida.includes(ct[q])) saida.push(ct[q]);
+      return melhor;
+    },
     dentroDe(px, py, pz, r) {
       let melhor = Infinity;
       const x = px - mn[0], y = py - mn[1], z = pz - mn[2];
@@ -256,6 +278,8 @@ export function reduzirMalha(neutro, opcoes = {}) {
   const nvN = new Float64Array(4 * MAX_ANEL); const destino = [];
   const marcaU = new Int32Array(nV), marcaV = new Int32Array(nV); let carimbo = 0;
   const am = []; for (let i = 0; i <= 3; i++) for (let j = 0; i + j <= 3; j++) am.push([(3 - i - j) / 3, i / 3, j / 3]);
+  const amN = [[1 / 3, 1 / 3, 1 / 3]]; for (let i = 1; i < GRADE_IDA; i++) for (let j = 1; i + j < GRADE_IDA; j++) amN.push([(GRADE_IDA - i - j) / GRADE_IDA, i / GRADE_IDA, j / GRADE_IDA]);
+  const perto = [];
   let colapsos = 0, recusas = 0;
   const ehBordaAberta = (u, v) => { let n = 0; for (const t of vt[u]) if (contem(t, v)) n++; return n === 1; };
   const tetoQ = teto * teto;
@@ -340,6 +364,24 @@ export function reduzirMalha(neutro, opcoes = {}) {
         const a = nvA[i], b = nvB[i], c = nvC[i];
         const d = grade.dentroDe(x * P[3 * a] + y * P[3 * b] + z * P[3 * c], x * P[3 * a + 1] + y * P[3 * b + 1] + z * P[3 * c + 1], x * P[3 * a + 2] + y * P[3 * b + 2] + z * P[3 * c + 2], teto);
         if (d > tetoQ) return Infinity; if (d > custo2) custo2 = d;
+      }
+    }
+    if (cheio) { /* a normal do triângulo novo contra a do triângulo original mais perto de cada amostra (o lado da ida da conferência) */
+      for (let i = 0; i < fica.length; i++) for (const [x, y, z] of amN) {
+        const a = nvA[i], b = nvB[i], c = nvC[i];
+        const px = x * P[3 * a] + y * P[3 * b] + z * P[3 * c], py = x * P[3 * a + 1] + y * P[3 * b + 1] + z * P[3 * c + 1], pz = x * P[3 * a + 2] + y * P[3 * b + 2] + z * P[3 * c + 2];
+        if (grade.maisPerto(px, py, pz, teto, EMPATE_MM, perto) === Infinity) continue;
+        let max = -2, min = 2, n = 0;
+        for (const t0 of perto) {
+          if (!(N0[4 * t0 + 3] > 0)) continue;
+          const cs = nvN[4 * i] * N0[4 * t0] + nvN[4 * i + 1] * N0[4 * t0 + 1] + nvN[4 * i + 2] * N0[4 * t0 + 2];
+          if (cs <= 0) continue;
+          n++; if (cs > max) max = cs; if (cs < min) min = cs;
+        }
+        if (!n) continue;
+        /* a amostra em que dois originais empatam em distância e têm normais que diferem mais de ANGULO_DO_EMPATE graus fica de fora: no pé de uma quina a normal do mais perto não está definida */
+        if (Math.acos(Math.min(1, min)) - Math.acos(Math.min(1, max)) > ANGULO_DO_EMPATE / RAD) continue;
+        if (max < cosNormal) return Infinity;
       }
     }
     if (!aplicar) return Math.sqrt(custo2);

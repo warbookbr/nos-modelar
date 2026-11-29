@@ -110,10 +110,11 @@ function contagemDeArestas(tris) {
   return { arestas: m.size, borda, lacos, multiplas, invertidas, fechada: borda === 0 && multiplas === 0 && invertidas === 0 };
 }
 
+const ANGULO_DO_EMPATE = 0.5;
 const pct = (v, q) => { if (!v.length) return 0; const s = Float64Array.from(v).sort(); return s[Math.min(s.length - 1, Math.floor(q * s.length))]; };
 
 /** Confere a redução. `original` e `reduzida` são as malhas neutras (`{ V, F }`); `reduzida.mapa` o mapa do redutor. */
-export function conferirReducao(original, reduzida, { unidade = 0.001, divisoesOriginal = 2, divisoesReduzida = 3, divisoesNormal = 8, toleranciaMm = 0.05, normalGraus = 2 } = {}) {
+export function conferirReducao(original, reduzida, { unidade = 0.001, divisoesOriginal = 2, divisoesReduzida = 3, divisoesNormal = 8, empateMm = 1e-4, toleranciaMm = 0.05, normalGraus = 2 } = {}) {
   const O = triangulosOriginais(original, unidade), R = triangulosReduzidos(reduzida, unidade);
   const nomes = [...new Set([...O.map((t) => t.parte), ...R.map((t) => t.parte)])].sort();
   const partes = [];
@@ -123,32 +124,37 @@ export function conferirReducao(original, reduzida, { unidade = 0.001, divisoesO
     const celula = Math.max(2 * comprimento(o), 1);
     const iO = criarIndice(o, celula), iR = criarIndice(r.length ? r : [], celula);
     let ida = 0, volta = 0, nAmostras = 0; const nIda = [], nVolta = []; let acimaIda = 0, acimaVolta = 0;
-    const pior = { graus: 0, triangulo: null };
+    const pior = { graus: 0, triangulo: null }; let empatesDescartados = 0;
     const chave = (t) => [...t.vs].sort().join('|');
     const chavesO = new Set(o.map(chave)), chavesR = new Set(r.map(chave));
-    const normais = (ts, outro, indice, n, lista, divisoes, chavesDoOutro, nasAmostras) => {
+    const normais = (ts, outro, indice, n, lista, divisoes, chavesDoOutro, descartaEmpate) => {
       let max = 0, acima = 0;
       for (const t of ts) {
         if (chavesDoOutro.has(chave(t))) { nAmostras += 1; continue; } /* o triângulo que a outra malha tem igual (mesmos vértices) está a distância 0 e com a mesma normal */
         for (const q of amostras(t, divisoes)) { const { d } = indice(q); if (d > max) max = d; if (d > toleranciaMm * (1 + 1e-9) + 1e-9) acima++; nAmostras++; }
         if (t.nea.area > 0) {
-          /* A normal da volta (cada triângulo ORIGINAL contra a malha reduzida) é medida no centro e na grade baricêntrica de `divisoesNormal` divisões, contra o
-             triângulo MAIS PERTO do ponto (os empatados a 1e-6 mm entram, e vale o de menor ângulo; só contam os que olham para o mesmo lado, porque numa casca
-             fina o mais perto pode ser a parede de trás, e o enrolamento invertido é conferido à parte): perto da aresta o desvio chega a 2,6 vezes o do centro.
-             A normal da ida (cada triângulo REDUZIDO contra a original) fica só no centro e contra os triângulos a até `toleranciaMm` do ponto: numa quina
-             a menos de 0,05 mm a normal do mais perto não está definida. */
+          /* A normal é medida no centro e na grade baricêntrica de `divisoesNormal` divisões, contra o triângulo MAIS PERTO do ponto, nos dois sentidos (a da volta, cada
+             triângulo ORIGINAL contra a reduzida; a da ida, cada triângulo REDUZIDO contra a original); só contam os que olham para o mesmo lado, porque numa casca fina
+             o mais perto pode ser a parede de trás, e o enrolamento invertido é conferido à parte. Perto da aresta o desvio chega a 2,6 vezes o do centro. Na ida, a amostra
+             em que dois triângulos originais empatam em distância (a até `empateMm`) e têm normais que diferem mais de `ANGULO_DO_EMPATE` graus é descartada: no pé de uma
+             quina a normal do mais perto não está definida (o retrovisor direito tem um ponto a 0,0219 mm de dois triângulos de 76,5 e 9,8 graus). Na volta, os empatados
+             a 1e-6 mm entram e vale o de menor ângulo. */
           const cen = [0, 1, 2].map((k) => (t.p[0][k] + t.p[1][k] + t.p[2][k]) / 3);
-          for (const q of nasAmostras ? [cen, ...amostrasInteriores(t, divisoesNormal)] : [cen]) {
+          for (const q of [cen, ...amostrasInteriores(t, divisoesNormal)]) {
             const { d } = indice(q);
-            let melhor = Infinity; for (const idx of indice.em(q, nasAmostras ? d + 1e-6 : d + toleranciaMm)) { const al = outro[idx]; const cos = dot(t.nea.n, al.nea.n); if (al.nea.area > 0 && cos > 0) melhor = Math.min(melhor, Math.acos(Math.min(1, cos)) * RAD); }
-            if (melhor < Infinity) { lista.push(melhor); if (melhor > pior.graus) { pior.graus = melhor; pior.triangulo = t.id; pior.vs = t.vs; pior.centroMm = q.map((x) => +x.toFixed(3)); } }
+            const angulos = [];
+            for (const idx of indice.em(q, d + (descartaEmpate ? empateMm : 1e-6))) { const al = outro[idx]; const cos = dot(t.nea.n, al.nea.n); if (al.nea.area > 0 && cos > 0) angulos.push(Math.acos(Math.min(1, cos)) * RAD); }
+            if (!angulos.length) continue;
+            const melhor = Math.min(...angulos);
+            if (descartaEmpate && Math.max(...angulos) - melhor > ANGULO_DO_EMPATE) { empatesDescartados++; continue; }
+            lista.push(melhor); if (melhor > pior.graus) { pior.graus = melhor; pior.triangulo = t.id; pior.sentido = descartaEmpate ? 'ida' : 'volta'; pior.vs = t.vs; pior.centroMm = q.map((x) => +x.toFixed(3)); }
           }
         }
       }
       return { max, acima };
     };
-    const a = r.length ? normais(r, o, iO, 0, nIda, divisoesReduzida, chavesO, false) : { max: Infinity, acima: 0 };
-    const b = r.length ? normais(o, r, iR, 0, nVolta, divisoesOriginal, chavesR, true) : { max: Infinity, acima: 0 };
+    const a = r.length ? normais(r, o, iO, 0, nIda, divisoesReduzida, chavesO, true) : { max: Infinity, acima: 0 };
+    const b = r.length ? normais(o, r, iR, 0, nVolta, divisoesOriginal, chavesR, false) : { max: Infinity, acima: 0 };
     ida = a.max; volta = b.max; acimaIda = a.acima; acimaVolta = b.acima;
     const eO = contagemDeArestas(o), eR = contagemDeArestas(r);
     const degenerados = r.filter((t) => !(t.nea.area > 0)).length;
@@ -157,7 +163,7 @@ export function conferirReducao(original, reduzida, { unidade = 0.001, divisoesO
     partes.push({
       parte: nome, triangulosOriginal: o.length, triangulosReduzida: r.length,
       desvioIdaMm: ida, desvioVoltaMm: volta, desvioMaxMm: Math.max(ida, volta), amostrasAcimaDoTeto: acimaIda + acimaVolta,
-      normalMaxGraus: normalMax, piorNormal: pior, normalP99Graus: Math.max(pct(nIda, 0.99), pct(nVolta, 0.99)),
+      normalMaxGraus: normalMax, empatesDescartados, piorNormal: pior, normalP99Graus: Math.max(pct(nIda, 0.99), pct(nVolta, 0.99)),
       bordaOriginal: eO.borda, bordaReduzida: eR.borda, lacosOriginal: eO.lacos, lacosReduzida: eR.lacos, multiplasOriginal: eO.multiplas, multiplasReduzida: eR.multiplas,
       invertidasOriginal: eO.invertidas, invertidasReduzida: eR.invertidas, fechadaOriginal: eO.fechada, fechadaReduzida: eR.fechada,
       degeneradosOriginal, degeneradosReduzida: degenerados,
