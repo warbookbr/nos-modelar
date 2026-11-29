@@ -1,9 +1,6 @@
 /* carro-quadrado/lataria/receita/retrovisor.js — retrovisores externos realistas (base triangular, pedestal curto encorpado, concha aerodinâmica oca varrida e espelho embutido). */
 import { m } from './chapa.js';
 
-/* tumblehome do vidro da porta: x = 772 (y = 956) até x = 626 (y = 1312) */
-const xVidroPorta = (y) => 772 - ((y - 956) / (1312 - 956)) * (772 - 626);
-
 /* contorno superelíptico suave (n = 3.4) no plano (u ∈ [-1, 1], v ∈ [-1, 1]) para cantos automotivos arredondados */
 function superelipse(ang, n = 3.4) {
   const c = Math.cos(ang);
@@ -29,25 +26,25 @@ export function passosRetrovisores(proxId) {
   emitirPar((id) => {
     const ty0 = 950; const ty1 = 1016;
     const tzTras0 = 700; const tzFrente0 = 768; const tzPonta = 656;
-    const x0Out = xVidroPorta(ty0) + 5; const x0In = xVidroPorta(ty0) - 9;
-    const x1Out = xVidroPorta(ty1) + 5; const x1In = xVidroPorta(ty1) - 9;
+    /* a pele da porta aí é inclinada para dentro (tumblehome) e curva para a frente: medida na malha, a face de fora fica em x 756 (atrás, embaixo), 738 (na frente, embaixo) e 717 (na ponta de cima), e a base a atravessa 9 mm para dentro e a ultrapassa 5 mm para fora */
+    const xPele = { tras: 756, frente: 738, ponta: 717 };
     const verts = [
-      [m(x0In), m(ty0), m(tzTras0)], [m(x0Out), m(ty0), m(tzTras0)],
-      [m(x0Out), m(ty0), m(tzFrente0)], [m(x0In), m(ty0), m(tzFrente0)],
-      [m(x1In), m(ty1), m(tzPonta)], [m(x1Out), m(ty1), m(tzPonta)],
+      [m(xPele.tras - 9), m(ty0), m(tzTras0)], [m(xPele.tras + 5), m(ty0), m(tzTras0)],
+      [m(xPele.frente + 5), m(ty0), m(tzFrente0)], [m(xPele.frente - 9), m(ty0), m(tzFrente0)],
+      [m(xPele.ponta - 9), m(ty1), m(tzPonta)], [m(xPele.ponta + 5), m(ty1), m(tzPonta)],
     ];
     const faces = [[0, 1, 2, 3], [0, 4, 5, 1], [1, 5, 2], [2, 5, 4, 3], [3, 4, 0]];
     return ['subdivisao', { origemId: id, niveis: 0, vertices: verts, faces }];
   }, 'plasticoPreto');
 
-  /* 2. Pedestal articulado curto e encorpado (4 anéis elípticos suaves de x = 754 até x = 808) */
+  /* 2. Pedestal articulado curto e encorpado (4 anéis elípticos suaves de x = 736 até x = 806, do lado de fora da base até dentro da caixa) */
   emitirPar((id) => {
     const N = 16;
     /* estações [x, yCentro, zCentro, ry, rz] em mm — 100% contido dentro da face externa do triângulo (nunca vaza atrás nem na borda inclinada) */
     const est = [
-      [760, 982, 705, 20, 22],
-      [774, 988, 707, 20, 22],
-      [790, 994, 709, 21, 23],
+      [736, 982, 705, 20, 22],
+      [760, 988, 707, 20, 22],
+      [784, 994, 709, 21, 23],
       [806, 998, 711, 22, 24],
     ];
     const verts = [];
