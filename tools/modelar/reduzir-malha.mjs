@@ -378,7 +378,15 @@ export function reduzirMalha(neutro, opcoes = {}) {
           if (cs <= 0) { opostos++; continue; }
           n++; if (cs > max) max = cs; if (cs < min) min = cs;
         }
-        if (!n) { if (opostos) return Infinity; continue; } /* o mais perto só tem a normal oposta: o triângulo novo está virado */
+        if (!n) { /* o mais perto só tem a normal oposta: o triângulo novo está virado, a menos que haja original do mesmo lado a até o teto além dele (folha dupla de paredes coladas) */
+          if (opostos) {
+            grade.maisPerto(px, py, pz, teto, teto, perto);
+            let doMesmoLado = false;
+            for (const t0 of perto) if (N0[4 * t0 + 3] > 0 && nvN[4 * i] * N0[4 * t0] + nvN[4 * i + 1] * N0[4 * t0 + 1] + nvN[4 * i + 2] * N0[4 * t0 + 2] > 0) { doMesmoLado = true; break; }
+            if (!doMesmoLado) return Infinity;
+          }
+          continue;
+        }
         /* a amostra em que dois originais empatam em distância e têm normais que diferem mais de ANGULO_DO_EMPATE graus fica de fora: no pé de uma quina a normal do mais perto não está definida */
         if (Math.acos(Math.min(1, min)) - Math.acos(Math.min(1, max)) > ANGULO_DO_EMPATE / RAD) continue;
         if (max < cosNormal) return Infinity;

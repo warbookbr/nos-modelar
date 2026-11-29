@@ -145,7 +145,12 @@ export function conferirReducao(original, reduzida, { unidade = 0.001, divisoesO
             const angulos = []; let opostos = 0;
             for (const idx of indice.em(q, d + (descartaEmpate ? empateMm : 1e-6))) { const al = outro[idx]; if (!(al.nea.area > 0)) continue; const cos = dot(t.nea.n, al.nea.n); if (cos > 0) angulos.push(Math.acos(Math.min(1, cos)) * RAD); else opostos++; }
             /* o mais perto só tem a normal oposta (a parede de trás de uma casca fina fica mais longe e não cai aqui): o triângulo está virado, 180 graus */
-            if (!angulos.length && opostos && d <= toleranciaMm * (1 + 1e-9) + 1e-9) angulos.push(180);
+            if (!angulos.length && opostos && d <= toleranciaMm * (1 + 1e-9) + 1e-9) {
+              /* e que nenhum triângulo do mesmo lado fique a até `toleranciaMm` além do mais perto: a folha dupla (duas paredes quase coladas) tem os dois lados a micrômetros */
+              let doMesmoLado = false;
+              for (const idx of indice.em(q, d + toleranciaMm)) { const al = outro[idx]; if (al.nea.area > 0 && dot(t.nea.n, al.nea.n) > 0) { doMesmoLado = true; break; } }
+              if (!doMesmoLado) angulos.push(180);
+            }
             if (!angulos.length) continue;
             const melhor = Math.min(...angulos);
             if (descartaEmpate && Math.max(...angulos) - melhor > ANGULO_DO_EMPATE) { empatesDescartados++; continue; }
