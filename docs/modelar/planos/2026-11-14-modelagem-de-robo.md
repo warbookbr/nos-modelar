@@ -12,6 +12,8 @@ Emenda de território de 2026-11-14, para a fonte única de proporção, a pedid
 
 Os arquivos de montagem de `src/autoria/` só entram no território depois do ponto de decisão da fatia 3, por emenda aprovada pela pessoa.
 
+Emenda de território de 2026-11-29, aprovada pela pessoa ("sim, pode ampliar e começar o robô"), para as duas fatias de ferramenta do método dos encaixes sobre o esqueleto, que ficam neste plano em vez de num plano novo: `tools/modelar/esqueleto.mjs` e o teste dele, `src/autoria/esqueleto-de-bolas.js`, a conta de pose única que nasce em `src/autoria/` e o teste dela, `src/autoria/conferir-articulacao.js`, `procedural/familias/cabo/montagem.js`, `tools/fixtures/elo-entre-juntas/`, `tools/fixtures/esqueleto/`, `tools/modelar/montagem-da-familia.mjs` e `procedural/pecas/esqueleto-humanoide/`. A emenda não toca em `procedural/nucleo/`.
+
 **Responsável:** a IA da sessão conduz e mede, e a pessoa julga a forma por imagem. Ativado pela pessoa em 2026-11-14, numa vaga livre de plano ativo, como quarto na ordem de prioridade.
 
 **Repositório e base:** `warbookbr/nos-modelar`, main de 2026-11-14.

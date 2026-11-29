@@ -46,7 +46,7 @@ Nenhuma rodada registrada.
 <!-- dossie:a-mao:antebraco:inicio -->
 _Escolhas de técnica e o porquê. Um item por escolha, no modelo `escolha: porquê (a rodada, o plano ou a medida que a mostrou)`. Sem rodada nem medida que a sustente, a frase não entra._
 
-- a escrever
+- a parte passa de receita própria a instância da família `elo-entre-juntas`: decisão da pessoa de 2026-11-29 sobre o método dos encaixes sobre o esqueleto, no plano `docs/modelar/planos/2026-11-14-modelagem-de-robo.md`, depois de a perna estreita provar atuador e elo em membro
 <!-- dossie:a-mao:antebraco:fim -->
 
 ### Dívida conhecida, à mão (`antebraco`)
@@ -54,7 +54,7 @@ _Escolhas de técnica e o porquê. Um item por escolha, no modelo `escolha: porq
 <!-- dossie:a-mao:antebraco.divida:inicio -->
 _Dívida conhecida: o que a peça ainda não cumpre e foi aceito, e por quem. Um item por dívida, no modelo `defeito: por que ficou (a rodada, a decisão da pessoa ou a medida que o mostra)`. Sem dívida, escreva "nenhuma"._
 
-- a escrever
+- a receita ainda não tem passos (`PASSOS: []`): o plano parou na fatia 1 em 2026-11-16 e foi reativado em 2026-11-29, com a parte para a fatia 3
 <!-- dossie:a-mao:antebraco.divida:fim -->
 
 ## Parte `braco`
@@ -90,7 +90,7 @@ Nenhuma rodada registrada.
 <!-- dossie:a-mao:braco:inicio -->
 _Escolhas de técnica e o porquê. Um item por escolha, no modelo `escolha: porquê (a rodada, o plano ou a medida que a mostrou)`. Sem rodada nem medida que a sustente, a frase não entra._
 
-- a escrever
+- a parte passa de receita própria a instância da família `elo-entre-juntas`: decisão da pessoa de 2026-11-29 sobre o método dos encaixes sobre o esqueleto, no plano `docs/modelar/planos/2026-11-14-modelagem-de-robo.md`, depois de a perna estreita provar atuador e elo em membro
 <!-- dossie:a-mao:braco:fim -->
 
 ### Dívida conhecida, à mão (`braco`)
@@ -98,7 +98,7 @@ _Escolhas de técnica e o porquê. Um item por escolha, no modelo `escolha: porq
 <!-- dossie:a-mao:braco.divida:inicio -->
 _Dívida conhecida: o que a peça ainda não cumpre e foi aceito, e por quem. Um item por dívida, no modelo `defeito: por que ficou (a rodada, a decisão da pessoa ou a medida que o mostra)`. Sem dívida, escreva "nenhuma"._
 
-- a escrever
+- a receita ainda não tem passos (`PASSOS: []`): o plano parou na fatia 1 em 2026-11-16 e foi reativado em 2026-11-29, com a parte para a fatia 3
 <!-- dossie:a-mao:braco.divida:fim -->
 
 ## Parte `cotovelo`
@@ -131,7 +131,7 @@ Nenhuma rodada registrada.
 <!-- dossie:a-mao:cotovelo:inicio -->
 _Escolhas de técnica e o porquê. Um item por escolha, no modelo `escolha: porquê (a rodada, o plano ou a medida que a mostrou)`. Sem rodada nem medida que a sustente, a frase não entra._
 
-- a escrever
+- a parte passa de receita própria a instância da família `atuador-de-junta`: decisão da pessoa de 2026-11-29 sobre o método dos encaixes sobre o esqueleto, no plano `docs/modelar/planos/2026-11-14-modelagem-de-robo.md`, depois de a perna estreita provar atuador e elo em membro
 <!-- dossie:a-mao:cotovelo:fim -->
 
 ### Dívida conhecida, à mão (`cotovelo`)
@@ -139,7 +139,7 @@ _Escolhas de técnica e o porquê. Um item por escolha, no modelo `escolha: porq
 <!-- dossie:a-mao:cotovelo.divida:inicio -->
 _Dívida conhecida: o que a peça ainda não cumpre e foi aceito, e por quem. Um item por dívida, no modelo `defeito: por que ficou (a rodada, a decisão da pessoa ou a medida que o mostra)`. Sem dívida, escreva "nenhuma"._
 
-- a escrever
+- a receita ainda não tem passos (`PASSOS: []`): o plano parou na fatia 1 em 2026-11-16 e foi reativado em 2026-11-29, com a parte para a fatia 3
 <!-- dossie:a-mao:cotovelo.divida:fim -->
 
 ## Parte `falange-distal`
@@ -172,7 +172,7 @@ Nenhuma rodada registrada.
 <!-- dossie:a-mao:falange-distal:inicio -->
 _Escolhas de técnica e o porquê. Um item por escolha, no modelo `escolha: porquê (a rodada, o plano ou a medida que a mostrou)`. Sem rodada nem medida que a sustente, a frase não entra._
 
-- a escrever
+- a parte segue como receita livre do robô, presa a um encaixe do esqueleto: decisão da pessoa de 2026-11-29 no plano `docs/modelar/planos/2026-11-14-modelagem-de-robo.md`, porque nenhuma família cobre a mão
 <!-- dossie:a-mao:falange-distal:fim -->
 
 ### Dívida conhecida, à mão (`falange-distal`)
@@ -180,7 +180,7 @@ _Escolhas de técnica e o porquê. Um item por escolha, no modelo `escolha: porq
 <!-- dossie:a-mao:falange-distal.divida:inicio -->
 _Dívida conhecida: o que a peça ainda não cumpre e foi aceito, e por quem. Um item por dívida, no modelo `defeito: por que ficou (a rodada, a decisão da pessoa ou a medida que o mostra)`. Sem dívida, escreva "nenhuma"._
 
-- a escrever
+- a receita ainda não tem passos (`PASSOS: []`): o plano parou na fatia 1 em 2026-11-16 e foi reativado em 2026-11-29, com a parte para a fatia 3
 <!-- dossie:a-mao:falange-distal.divida:fim -->
 
 ## Parte `falange-media`
@@ -213,7 +213,7 @@ Nenhuma rodada registrada.
 <!-- dossie:a-mao:falange-media:inicio -->
 _Escolhas de técnica e o porquê. Um item por escolha, no modelo `escolha: porquê (a rodada, o plano ou a medida que a mostrou)`. Sem rodada nem medida que a sustente, a frase não entra._
 
-- a escrever
+- a parte segue como receita livre do robô, presa a um encaixe do esqueleto: decisão da pessoa de 2026-11-29 no plano `docs/modelar/planos/2026-11-14-modelagem-de-robo.md`, porque nenhuma família cobre a mão
 <!-- dossie:a-mao:falange-media:fim -->
 
 ### Dívida conhecida, à mão (`falange-media`)
@@ -221,7 +221,7 @@ _Escolhas de técnica e o porquê. Um item por escolha, no modelo `escolha: porq
 <!-- dossie:a-mao:falange-media.divida:inicio -->
 _Dívida conhecida: o que a peça ainda não cumpre e foi aceito, e por quem. Um item por dívida, no modelo `defeito: por que ficou (a rodada, a decisão da pessoa ou a medida que o mostra)`. Sem dívida, escreva "nenhuma"._
 
-- a escrever
+- a receita ainda não tem passos (`PASSOS: []`): o plano parou na fatia 1 em 2026-11-16 e foi reativado em 2026-11-29, com a parte para a fatia 3
 <!-- dossie:a-mao:falange-media.divida:fim -->
 
 ## Parte `falange-proximal`
@@ -254,7 +254,7 @@ Nenhuma rodada registrada.
 <!-- dossie:a-mao:falange-proximal:inicio -->
 _Escolhas de técnica e o porquê. Um item por escolha, no modelo `escolha: porquê (a rodada, o plano ou a medida que a mostrou)`. Sem rodada nem medida que a sustente, a frase não entra._
 
-- a escrever
+- a parte segue como receita livre do robô, presa a um encaixe do esqueleto: decisão da pessoa de 2026-11-29 no plano `docs/modelar/planos/2026-11-14-modelagem-de-robo.md`, porque nenhuma família cobre a mão
 <!-- dossie:a-mao:falange-proximal:fim -->
 
 ### Dívida conhecida, à mão (`falange-proximal`)
@@ -262,7 +262,7 @@ _Escolhas de técnica e o porquê. Um item por escolha, no modelo `escolha: porq
 <!-- dossie:a-mao:falange-proximal.divida:inicio -->
 _Dívida conhecida: o que a peça ainda não cumpre e foi aceito, e por quem. Um item por dívida, no modelo `defeito: por que ficou (a rodada, a decisão da pessoa ou a medida que o mostra)`. Sem dívida, escreva "nenhuma"._
 
-- a escrever
+- a receita ainda não tem passos (`PASSOS: []`): o plano parou na fatia 1 em 2026-11-16 e foi reativado em 2026-11-29, com a parte para a fatia 3
 <!-- dossie:a-mao:falange-proximal.divida:fim -->
 
 ## Parte `ombro`
@@ -295,7 +295,7 @@ Nenhuma rodada registrada.
 <!-- dossie:a-mao:ombro:inicio -->
 _Escolhas de técnica e o porquê. Um item por escolha, no modelo `escolha: porquê (a rodada, o plano ou a medida que a mostrou)`. Sem rodada nem medida que a sustente, a frase não entra._
 
-- a escrever
+- a parte passa de receita própria a instância da família `atuador-de-junta`: decisão da pessoa de 2026-11-29 sobre o método dos encaixes sobre o esqueleto, no plano `docs/modelar/planos/2026-11-14-modelagem-de-robo.md`, depois de a perna estreita provar atuador e elo em membro
 <!-- dossie:a-mao:ombro:fim -->
 
 ### Dívida conhecida, à mão (`ombro`)
@@ -303,7 +303,7 @@ _Escolhas de técnica e o porquê. Um item por escolha, no modelo `escolha: porq
 <!-- dossie:a-mao:ombro.divida:inicio -->
 _Dívida conhecida: o que a peça ainda não cumpre e foi aceito, e por quem. Um item por dívida, no modelo `defeito: por que ficou (a rodada, a decisão da pessoa ou a medida que o mostra)`. Sem dívida, escreva "nenhuma"._
 
-- a escrever
+- a receita ainda não tem passos (`PASSOS: []`): o plano parou na fatia 1 em 2026-11-16 e foi reativado em 2026-11-29, com a parte para a fatia 3
 <!-- dossie:a-mao:ombro.divida:fim -->
 
 ## Parte `palma`
@@ -337,7 +337,7 @@ Nenhuma rodada registrada.
 <!-- dossie:a-mao:palma:inicio -->
 _Escolhas de técnica e o porquê. Um item por escolha, no modelo `escolha: porquê (a rodada, o plano ou a medida que a mostrou)`. Sem rodada nem medida que a sustente, a frase não entra._
 
-- a escrever
+- a parte segue como receita livre do robô, presa a um encaixe do esqueleto: decisão da pessoa de 2026-11-29 no plano `docs/modelar/planos/2026-11-14-modelagem-de-robo.md`, porque nenhuma família cobre a mão
 <!-- dossie:a-mao:palma:fim -->
 
 ### Dívida conhecida, à mão (`palma`)
@@ -345,7 +345,7 @@ _Escolhas de técnica e o porquê. Um item por escolha, no modelo `escolha: porq
 <!-- dossie:a-mao:palma.divida:inicio -->
 _Dívida conhecida: o que a peça ainda não cumpre e foi aceito, e por quem. Um item por dívida, no modelo `defeito: por que ficou (a rodada, a decisão da pessoa ou a medida que o mostra)`. Sem dívida, escreva "nenhuma"._
 
-- a escrever
+- a receita ainda não tem passos (`PASSOS: []`): o plano parou na fatia 1 em 2026-11-16 e foi reativado em 2026-11-29, com a parte para a fatia 3
 <!-- dossie:a-mao:palma.divida:fim -->
 
 ## Parte `polegar-base`
@@ -376,7 +376,7 @@ Nenhuma rodada registrada.
 <!-- dossie:a-mao:polegar-base:inicio -->
 _Escolhas de técnica e o porquê. Um item por escolha, no modelo `escolha: porquê (a rodada, o plano ou a medida que a mostrou)`. Sem rodada nem medida que a sustente, a frase não entra._
 
-- a escrever
+- a parte segue como receita livre do robô, presa a um encaixe do esqueleto: decisão da pessoa de 2026-11-29 no plano `docs/modelar/planos/2026-11-14-modelagem-de-robo.md`, porque nenhuma família cobre a mão
 <!-- dossie:a-mao:polegar-base:fim -->
 
 ### Dívida conhecida, à mão (`polegar-base`)
@@ -384,7 +384,7 @@ _Escolhas de técnica e o porquê. Um item por escolha, no modelo `escolha: porq
 <!-- dossie:a-mao:polegar-base.divida:inicio -->
 _Dívida conhecida: o que a peça ainda não cumpre e foi aceito, e por quem. Um item por dívida, no modelo `defeito: por que ficou (a rodada, a decisão da pessoa ou a medida que o mostra)`. Sem dívida, escreva "nenhuma"._
 
-- a escrever
+- a receita ainda não tem passos (`PASSOS: []`): o plano parou na fatia 1 em 2026-11-16 e foi reativado em 2026-11-29, com a parte para a fatia 3
 <!-- dossie:a-mao:polegar-base.divida:fim -->
 
 ## Parte `punho`
@@ -416,7 +416,7 @@ Nenhuma rodada registrada.
 <!-- dossie:a-mao:punho:inicio -->
 _Escolhas de técnica e o porquê. Um item por escolha, no modelo `escolha: porquê (a rodada, o plano ou a medida que a mostrou)`. Sem rodada nem medida que a sustente, a frase não entra._
 
-- a escrever
+- a parte passa de receita própria a instância da família `atuador-de-junta`: decisão da pessoa de 2026-11-29 sobre o método dos encaixes sobre o esqueleto, no plano `docs/modelar/planos/2026-11-14-modelagem-de-robo.md`, depois de a perna estreita provar atuador e elo em membro
 <!-- dossie:a-mao:punho:fim -->
 
 ### Dívida conhecida, à mão (`punho`)
@@ -424,5 +424,5 @@ _Escolhas de técnica e o porquê. Um item por escolha, no modelo `escolha: porq
 <!-- dossie:a-mao:punho.divida:inicio -->
 _Dívida conhecida: o que a peça ainda não cumpre e foi aceito, e por quem. Um item por dívida, no modelo `defeito: por que ficou (a rodada, a decisão da pessoa ou a medida que o mostra)`. Sem dívida, escreva "nenhuma"._
 
-- a escrever
+- a receita ainda não tem passos (`PASSOS: []`): o plano parou na fatia 1 em 2026-11-16 e foi reativado em 2026-11-29, com a parte para a fatia 3
 <!-- dossie:a-mao:punho.divida:fim -->
