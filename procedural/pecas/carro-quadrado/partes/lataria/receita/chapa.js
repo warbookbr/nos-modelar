@@ -150,8 +150,8 @@ function calcularChapa(T) {
     nos[`t_${NIVEIS[j]}`] = fixo(pontoFrenteOuTraseira(T.traseira, j));
   }
   /* quinas quad sem retalho triangular: f_canto/f_quina na frente (canto quase quadrado visto de cima cobrindo o pisca) */
-  nos.f_canto = fixo([760, 738, 1982]);
-  nos.f_quina = fixo([694, 742, 1998]);
+  nos.f_canto = fixo([760, 770, 1982]);
+  nos.f_quina = fixo([694, 774, 1998]);
   nos.t_canto = fixo([742, 926, -1968]);
   nos.t_quina = fixo([680, 928, -2002]);
 

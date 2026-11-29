@@ -14,8 +14,8 @@ export const TABELA = {
   estacoes: [1910, 1720, 832, 310, -300, -620, -1620, -1730, -1935],
   /* cada seção tem 7 níveis: soleira, baixo, meio (Curva 3), vinco (lateral), cintura (topo do chanfro), quina (coluna A / borda do teto), eixo */
   secoes: {
-    1910:    [[760, 290], [795, 425], [810, 610], [804, 708], [768, 738], [696, 746], 750],
-    1720:    [[771, 263], [803, 425], [818, 613], [811, 721], [767, 768], [702, 777], 782],
+    1910:    [[760, 290], [795, 425], [810, 610], [804, 730], [768, 774], [696, 782], 786],
+    1720:    [[771, 263], [803, 425], [818, 613], [811, 742], [767, 798], [702, 807], 812],
     832:     [[795, 255], [825, 425], [840, 625], [838, 770], [776, 909], [728, 924], 934],
     310:     [[795, 255], [825, 425], [840, 630], [838, 778], [775, 945], [612, 1362], 1380],
     '-300':  [[795, 255], [825, 425], [840, 632], [838, 785], [775, 945], [612, 1382], 1398],
@@ -26,10 +26,10 @@ export const TABELA = {
   },
   /* estações intermediárias preservadas nas curvas superiores (apoio..eixo) acima dos vãos dos arcos para manter alinhamento exato com o capô */
   secoesIntermediarias: {
-    1550:    [[780, 255], [810, 425], [825, 615], [818, 732], [766, 794], [708, 804], 810],
-    1235:    [[790, 255], [820, 425], [835, 620], [830, 750], [774, 846], [718, 856], 864],
+    1550:    [[780, 255], [810, 425], [825, 615], [818, 746], [766, 818], [708, 828], 834],
+    1235:    [[790, 255], [820, 425], [835, 620], [830, 756], [774, 858], [718, 868], 876],
     /* na reta entre 1235 e 832: sem ela a curva longitudinal afundava o para-lama até 15 mm abaixo da borda reta do capô em z 1000, puxada pela subida da coluna A logo depois de 832 (medido em 2026-11-28) */
-    1000:    [[792.9, 255], [822.9, 425], [837.9, 622.9], [834.7, 761.7], [775.2, 882.7], [723.8, 895.7], 904.8],
+    1000:    [[792.9, 255], [822.9, 425], [837.9, 622.9], [834.7, 764.7], [775.2, 887.7], [723.8, 900.7], 909.8],
     '-1125': [[795, 255], [825, 425], [840, 632], [838, 792], [775, 945], [612, 1380], 1396],
     /* o teto fica alto até aqui e a dobra para a traseira e para a coluna D fica entre esta estação e -1620: sem ela o teto descia 100 mm desde -1125, numa rampa larga acima do vidro traseiro, e a borda do teto deixava de correr paralela ao topo do vidro lateral antes do canto dele (z -1435) */
     '-1480': [[787.8, 257.2], [817.8, 425.7], [832.8, 630.6], [830.8, 795.4], [773, 944.3], [618, 1372], 1388],
@@ -38,8 +38,8 @@ export const TABELA = {
     [0, 290, 1945],
     [0, 425, 2000],
     [0, 610, 2018],
-    [0, 712, 2018],
-    [0, 744, 2000],
+    [0, 738, 2018],
+    [0, 780, 2000],
   ],
   /* Curva 1 (tuck-under traseiro): vertical no âmbar/vinco (-2022) e tombando para frente em direção ao para-choque (-1982) */
   traseira: [
@@ -73,8 +73,8 @@ export const TABELA = {
     /* contorno real do porta-malas, em pontos sobre a pele (x, y, z, raio do filete): a aresta de cima acompanha a coroa do teto (1.372 mm no centro, 1.357 mm em x = 570) e fica em z -1.522, no começo da dobra do teto para a traseira (29 graus). O recorte olha de trás e de cima a 30 graus (tampaTraseiraVista): olhando só de trás (vista z) o teto ficava rasante ao corte, e os 4 mm de recuo viravam 15 mm de fenda sobre a pele, com a parede do corte numa cunha de 31 mm. Os z saem da pele medida em 2026-11-29 (raio por z na traseira, ajuste da altura do teto por z no topo). */
     tampaTraseira: [[-628, 524, -1997.3, 14], [628, 524, -1997.3, 14], [656, 842, -2018.9, 18], [570, 1357, -1522.2, 28], [380, 1364, -1522, 0], [190, 1369.5, -1522.1, 0], [0, 1372, -1522.2, 0], [-190, 1369.5, -1522.1, 0], [-380, 1364, -1522, 0], [-570, 1357, -1522.2, 28], [-656, 842, -2018.9, 18]],
     tampaTraseiraVista: [0, 0.5, -0.866],
-    /* vão frontal para grade + faróis; o recorte do capô (topo + lábio até y = 700) entra via subtrair dedicado */
-    frontal: [[-742, 568, 12], [742, 568, 12], [742, 700, 12], [-742, 700, 12]],
+    /* vão frontal para grade + faróis; o recorte do capô (topo + lábio até y = 732) entra via subtrair dedicado */
+    frontal: [[-742, 590, 12], [742, 590, 12], [742, 732, 12], [-742, 732, 12]],
     /* Curva 4: borda interna acompanha o trapézio da tampa (634 embaixo subindo para 664 em cima) */
     lanternaTraseira: [[634, 530, 8], [776, 530, 10], [758, 842, 16], [664, 842, 10]],
     /* portinhola real do tanque de combustível na lateral traseira direita (+x) com cantos arredondados */
@@ -96,9 +96,9 @@ export const TABELA = {
     traseiro: [-1495, -1920],
   },
   frentePecas: {
-    grade: { meiaLarg: 446, y0: 568, y1: 702, zFundo0: 1950, zFundo1: 1988, zMoldura: 2009, zLamina: 2012, laminas: 7, lamY0: 578, lamY1: 688, lamAlt: 4.8 },
-    farol: { x0Base: 432, x0Topo: 444, x1: 696, y0: 568, y1: 702, zCarc0: 1948, zCarc1: 1998, zLente0: 1994, zLente1: 2008 },
-    seta: { x0: 700, x1: 792, y0: 567.5, y1: 702.5, z0: 1924, z1: 2002 },
+    grade: { meiaLarg: 446, y0: 590, y1: 734, zFundo0: 1950, zFundo1: 1988, zMoldura: 2009, zLamina: 2012, laminas: 7, lamY0: 600, lamY1: 720, lamAlt: 4.8 },
+    farol: { x0Base: 432, x0Topo: 444, x1: 696, y0: 590, y1: 734, zCarc0: 1948, zCarc1: 1998, zLente0: 1994, zLente1: 2008 },
+    seta: { x0: 700, x1: 792, y0: 589.5, y1: 734.5, z0: 1924, z1: 2002 },
     placa: { larg: 356, alt: 120, yCentro: 394, z0: 2054, z1: 2070 },
     neblina: { xCentro: 510, yCentro: 332, larg: 158, alt: 44, z0: 2024, z1: 2058 },
   },
