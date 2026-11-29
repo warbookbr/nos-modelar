@@ -104,10 +104,11 @@ export const TABELA = {
     avanco: 38, saia: 2, recuo: 25, recolhe: 4, frisoDoTopo: 30, frisoAlt: 7, frisoSaida: 3.5,
   },
   frisoLateral: {
-    /* faixa larga em y 390 a 524 (topo no topo do para-choque da frente, 524); as pontas entram no arco (z 960 na frente, -850 atrás, a 2 mm da borda do arco) e o cilindro do arco com 20 mm de folga as corta */
-    yCentro: 457, largura: 134, altura: 14, chanfro: 3, deslocamentoMm: -2,
+    /* faixa de 62,5 mm em y 493 a 555, no terço de baixo da porta com 150 mm de lataria até a soleira (era uma faixa larga em y 390 a 524, 134 mm); as pontas ficam em z 960 na frente e -850 atrás, que é até onde a seção cabe antes do ombro do arco (mais perto o raio local passa a ser de 10 mm, menor que a meia-largura), e o cilindro do arco com 20 mm de folga as corta onde alcança */
+    yCentro: 524, largura: 62.5, altura: 14, chanfro: 3, deslocamentoMm: -2,
     pontaDianteira: 960, pontaTraseira: -850, suavizarNormalNasPontas: 12,
-    corteDoArco: { folgaMm: 20 },
+    /* com a faixa em y 493 a 555 o cilindro de folga 20 mm (raio 340) já não alcança as pontas, que ficam retas (o corte ficava sem efeito, e o núcleo avisa); com 50 mm (raio 370, o pé do ombro) ele corta a quina de baixo de cada ponta em arco */
+    corteDoArco: { folgaMm: 50 },
   },
   /* saia plástica de baixo: y 258 a 330 (a soleira da chapa vai de 255 a 328), 72 mm de altura, de arco a arco; as pontas entram no arco (z 898 na frente, -790 atrás) e o cilindro com 20 mm de folga as corta */
   saiaLateral: {
