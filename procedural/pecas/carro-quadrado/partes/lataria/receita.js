@@ -18,23 +18,23 @@ export const TABELA = {
   secoes: {
     1910:    [[760, 290], [795, 425], [810, 610], [806, 736], [768, 774], [696, 782], 786],
     1720:    [[771, 263], [803, 425], [818, 613], [812, 750], [767, 798], [702, 807], 812],
-    832:     [[795, 255], [825, 425], [840, 625], [836, 820], [776, 909], [728, 924], 934],
-    310:     [[795, 255], [825, 425], [840, 630], [836, 842], [775, 945], [612, 1422], 1440],
-    '-300':  [[795, 255], [825, 425], [840, 632], [836, 848], [775, 945], [612, 1442], 1458],
-    '-620':  [[795, 255], [825, 425], [840, 632], [836, 850], [775, 945], [612, 1441], 1457],
-    '-1620': [[785, 258], [815, 426], [830, 630], [833, 850], [772, 944], [634, 1340], 1355],
-    '-1730': [[778, 265], [806, 428], [821, 628], [822, 850], [764, 942], [664, 1215], 1225],
+    832:     [[795, 255], [825, 425], [840, 625], [836, 782], [776, 909], [728, 924], 934],
+    310:     [[795, 255], [825, 425], [840, 630], [836, 794], [775, 945], [612, 1422], 1440],
+    '-300':  [[795, 255], [825, 425], [840, 632], [836, 809], [775, 945], [612, 1442], 1458],
+    '-620':  [[795, 255], [825, 425], [840, 632], [836, 817], [775, 945], [612, 1441], 1457],
+    '-1620': [[785, 258], [815, 426], [830, 630], [833, 841], [772, 944], [634, 1340], 1355],
+    '-1730': [[778, 265], [806, 428], [821, 628], [822, 844], [764, 942], [664, 1215], 1225],
     '-1935': [[762, 285], [789, 430], [799, 625], [777, 848], [748, 931], [708, 962], 968],
   },
   /* estações intermediárias preservadas nas curvas superiores (apoio..eixo) acima dos vãos dos arcos para manter alinhamento exato com o capô */
   secoesIntermediarias: {
-    1550:    [[780, 255], [810, 425], [825, 615], [820, 764], [766, 818], [708, 828], 834],
-    1235:    [[790, 255], [820, 425], [835, 620], [832, 790], [774, 858], [718, 868], 876],
+    1550:    [[780, 255], [810, 425], [825, 615], [820, 762], [766, 818], [708, 828], 834],
+    1235:    [[790, 255], [820, 425], [835, 620], [832, 772], [774, 858], [718, 868], 876],
     /* na reta entre 1235 e 832: sem ela a curva longitudinal afundava o para-lama até 15 mm abaixo da borda reta do capô em z 1000, puxada pela subida da coluna A logo depois de 832 (medido em 2026-11-28) */
-    1000:    [[792.9, 255], [822.9, 425], [837.9, 622.9], [834, 808], [775.2, 887.7], [723.8, 900.7], 909.8],
-    '-1125': [[795, 255], [825, 425], [840, 632], [836, 850], [775, 945], [612, 1440], 1456],
+    1000:    [[792.9, 255], [822.9, 425], [837.9, 622.9], [834, 778], [775.2, 887.7], [723.8, 900.7], 909.8],
+    '-1125': [[795, 255], [825, 425], [840, 632], [836, 829], [775, 945], [612, 1440], 1456],
     /* o teto fica alto até aqui e a dobra para a traseira e para a coluna D fica entre esta estação e -1620: sem ela o teto descia 100 mm desde -1125, numa rampa larga acima do vidro traseiro, e a borda do teto deixava de correr paralela ao topo do vidro lateral antes do canto dele (z -1435) */
-    '-1480': [[787.8, 257.2], [817.8, 425.7], [832.8, 630.6], [835, 850], [773, 944.3], [618, 1432], 1448],
+    '-1480': [[787.8, 257.2], [817.8, 425.7], [832.8, 630.6], [835, 838], [773, 944.3], [618, 1432], 1448],
   },
   frente: [
     [0, 290, 1945],
@@ -55,6 +55,7 @@ export const TABELA = {
   tetoMonotono: { de: 3 },
   /* estações (índices de `estacoes`) cuja seção do teto chega horizontal ao plano de simetria */
   coroaDoTeto: { de: 3, ate: 7 },
+  /* o vinco lateral (o nível `vinco` das seções, y do terceiro ponto de cada uma) é uma reta que sobe 1,4 grau para trás: y 797 em z 199 (a porta) e 772 em z 1.235 (o para-lama), do topo do farol (y 736) ao topo da lanterna (y 848), uns 85 mm abaixo da maçaneta; a seção sobe em duas curvas (soleira a vinco, vinco a cintura) com vinco vivo, e o ombro de vinco a cintura é reta de 24 graus, que põe a pele em x 818 em y 850 (era 836) */
   vincos: { lateral: 1, cintura: 0.28, quina: 0.14 },
   arcos: {
     /* o ombro: a chapa alarga em volta do arco (o deslocamento para fora, em mm, na borda e em cada faixa), com a aba dobrada para dentro */
