@@ -1,5 +1,7 @@
 /* reduzir-malha.test.mjs — o redutor de malha, nos dois sentidos: o que ele reduz e o que ele recusa, medido pela conferência independente. */
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { conferirReducao } from '../../docs/modelar/banco-de-provas/reduzir-poligonos-2026-11-27/conferir-reducao.mjs';
 import { reduzirMalha } from './reduzir-malha.mjs';
@@ -138,6 +140,22 @@ describe('o redutor de malha', () => {
     const c = conferirReducao(m, frouxa, { toleranciaMm: 0.05 });
     expect(c.ok).toBe(false);
     expect(c.todos.desvioMaxMm).toBeGreaterThan(0.05);
+  });
+
+  it('o teto de normal vale para a face original que fica longe dos vértices absorvidos: o recorte do refletor da lanterna', () => {
+    /* Recorte (566 faces, a menos de 40 mm de um ponto) do refletor da lanterna esquerda do furgão, onde as faixas de 0,4 mm de largura
+       têm normais que diferem até 4 graus entre vizinhas. O colapso era aceito porque a normal do triângulo novo mais perto do VÉRTICE
+       absorvido ficava a 1 grau das faces dele, enquanto o centro de uma dessas faces ficava mais perto da faixa vizinha, 3,7 graus
+       adiante: a conferência independente media 3,9 graus. */
+    const j = JSON.parse(gunzipSync(readFileSync(new URL('../../docs/modelar/banco-de-provas/reduzir-poligonos-2026-11-27/recorte-refletor-esquerdo.json.gz', import.meta.url))).toString());
+    const m = { V: new Map(j.V), F: new Map(j.F) };
+    const r = reduzirMalha(m);
+    const c = conferirReducao(m, r);
+    expect(r.estatisticas.triangulosDepois).toBeLessThan(r.estatisticas.triangulosAntes);
+    expect(c.todos.normalMaxGraus).toBeLessThanOrEqual(2);
+    expect(c.todos.desvioMaxMm).toBeLessThanOrEqual(0.05);
+    expect(c.problemas).toEqual([]);
+    expect(c.ok).toBe(true);
   });
 
   it('recusa parâmetro inválido', () => {

@@ -15,7 +15,7 @@
  * (2) as amostras de cada triângulo novo (uma grade baricêntrica de três divisões) ficam a no máximo o teto interno da malha original,
  * medidas numa grade espacial sobre os triângulos originais, (3) a normal do triângulo novo fica a no máximo `normalGraus` x `margemNormal`
  * (0,5) da normal de cada triângulo original ao redor de um vértice liso que ele absorveu (o vértice de uma linha de feição pede um
- * triângulo novo perto de cada face original dele, do lado dela), e (4) o triângulo novo não vira de lado (a normal fica a `normalGraus` x `margemNormal` da que ele substitui e da dos triângulos que somem) nem vira lasca (qualidade mínima `QUALIDADE_MINIMA`, ou a que o triângulo já tinha). O colapso que não passa é recusado.
+ * triângulo novo perto de cada face original dele, do lado dela), e a mesma normal vale para o triângulo novo mais perto do CENTRO de cada face original do vértice (faixa estreita entre faixas de normais diferentes), e (4) o triângulo novo não vira de lado (a normal fica a `normalGraus` x `margemNormal` da que ele substitui e da dos triângulos que somem) nem vira lasca (qualidade mínima `QUALIDADE_MINIMA`, ou a que o triângulo já tinha). O colapso que não passa é recusado.
  * O teto interno é `toleranciaMm` x `margem` (0,65), porque o redutor mede vértices e amostras e o desvio verdadeiro passa por pontos entre
  * elas: nas partes curvas do furgão o desvio medido por amostragem fina foi até 1,45 vez o dos vértices. A conferência de que o teto declarado
  * valeu é de outro código: `docs/modelar/banco-de-provas/reduzir-poligonos-2026-11-27/conferir-reducao.mjs`.
@@ -27,7 +27,7 @@
  * primeiro triângulo de uma face guarda o id dela, os seguintes `${id}#${k}`; cada um leva os campos da face de origem (menos `vs`) e
  * `origem`, o id da face. `mapa` leva o id de cada triângulo removido ao do triângulo que o absorveu e sobrevive, com a mesma parte.
  *
- * É função pura; ainda não tem comando (o comando vem na fatia 2 do plano de reduzir polígonos). */
+ * É função pura; o comando é a opção `--reduzir` de `exportar:obj`. */
 import { triangularFace } from '../../procedural/nucleo/triangulacao-face.js';
 
 export const TOLERANCIA_MM = 0.05;
@@ -234,7 +234,11 @@ export function reduzirMalha(neutro, opcoes = {}) {
 
   /* os triângulos originais de cada vértice e as normais deles: o triângulo novo que absorve um vértice fica a no máximo `normalGraus` de todos */
   const eraFeicao = Uint8Array.from(feic, (l) => (l.length ? 1 : 0));
-  const N0 = Float64Array.from(N); const vt0 = vt.map((l) => l.slice()); const cosNormal = Math.cos((normalGraus * margemNormal) / RAD);
+  const N0 = Float64Array.from(N);
+  /* o centro de cada triângulo original: o triângulo novo mais perto do CENTRO tem de ter a normal dele, e não só o mais perto do vértice */
+  const C0 = new Float64Array(3 * nT);
+  for (let t = 0; t < nT; t++) for (let k = 0; k < 3; k++) C0[3 * t + k] = (P[3 * T[3 * t] + k] + P[3 * T[3 * t + 1] + k] + P[3 * T[3 * t + 2] + k]) / 3;
+  const vt0 = vt.map((l) => l.slice()); const cosNormal = Math.cos((normalGraus * margemNormal) / RAD);
 
   /* ---- a grade dos triângulos originais ---- */
   let celula = celulaMm;
@@ -300,6 +304,11 @@ export function reduzirMalha(neutro, opcoes = {}) {
         let melhor = nvN[4 * q] * n0x + nvN[4 * q + 1] * n0y + nvN[4 * q + 2] * n0z;
         if (eraFeicao[p]) for (let k = 0; k < fica.length; k++) { const c = nvN[4 * k] * n0x + nvN[4 * k + 1] * n0y + nvN[4 * k + 2] * n0z; if (c > melhor) melhor = c; }
         if (melhor < cosNormal) return false;
+        /* o centro da face original fica mais perto de outro triângulo novo, de normal diferente, quando a face é uma faixa estreita entre
+           faixas de normais diferentes: a conferência acha o desvio de normal nesse ponto */
+        let mc = Infinity, qc = -1;
+        for (let k = 0; k < fica.length; k++) { const d = distTri2(P, C0[3 * t0], C0[3 * t0 + 1], C0[3 * t0 + 2], nvA[k], nvB[k], nvC[k]); if (d < mc) { mc = d; qc = k; } }
+        if (nvN[4 * qc] * n0x + nvN[4 * qc + 1] * n0y + nvN[4 * qc + 2] * n0z < cosNormal) return false;
       }
       destino.push(q); return true;
     };
