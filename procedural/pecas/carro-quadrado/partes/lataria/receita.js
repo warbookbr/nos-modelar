@@ -60,7 +60,7 @@ export const TABELA = {
   },
   vidros: {
     /* Coluna A fixa intacta no para-brisa + quadro completo da porta + coluna do meio fina e quase em pé (a borda de trás do vidro da porta e a de frente do vidro traseiro ficam a uns 52 mm uma da outra; eram 110 a 120 mm) */
-    porta: [[688, 962, 18], [252, 1312, 105], [-360, 1312, 16], [-370, 962, 16]],
+    porta: [[688, 962, 18], [252, 1312, 18], [-360, 1312, 10], [-370, 962, 16]],
     lateralTraseiro: [[-406, 1312, 18], [-1435, 1312, 24], [-1805, 974, 18], [-1770, 960, 18], [-416, 960, 24]],
     paraBrisaVista: [0, 0.77, 0.63],
     paraBrisa: [[-678, 948, 830, 34], [678, 948, 830, 34], [548, 1344, 365, 38], [-548, 1344, 365, 38]],
@@ -68,8 +68,8 @@ export const TABELA = {
     traseiro: [[-516, 1312, -1605, 26], [516, 1312, -1605, 26], [586, 985, -1945, 24], [-586, 985, -1945, 24]],
   },
   aberturas: {
-    /* contorno real da porta (vista x): soleira contínua em y = 255..328, a borda da frente sobe reta e em pé até a linha da janela (y = 936), onde vira a coluna do para-brisa, e esta segue reta até o teto (curva ampla de r = 135 mm no canto de cima), calha do teto em y = 1342 e coluna B fixa atrás */
-    porta: [[820, 338, 16], [818, 920, 5], [786, 942, 5], [280, 1342, 135], [-388, 1342, 16], [-398, 945, 14], [-390, 338, 16]],
+    /* contorno real da porta (vista x): soleira contínua em y = 255..328, a borda da frente sobe reta e em pé até a linha da janela (y = 936), onde vira a coluna do para-brisa, e esta segue reta até o teto, com o quadro de cima reto na calha do teto e os cantos de cima quase vivos (r = 10 mm; eram 135 mm na frente), calha do teto em y = 1342 e coluna B fixa atrás */
+    porta: [[820, 338, 16], [818, 920, 5], [786, 942, 5], [280, 1342, 10], [-388, 1342, 10], [-398, 945, 14], [-390, 338, 16]],
     /* contorno real do porta-malas, em pontos sobre a pele (x, y, z, raio do filete): a aresta de cima acompanha a coroa do teto (1.372 mm no centro, 1.357 mm em x = 570) e fica em z -1.522, no começo da dobra do teto para a traseira (29 graus). O recorte olha de trás e de cima a 30 graus (tampaTraseiraVista): olhando só de trás (vista z) o teto ficava rasante ao corte, e os 4 mm de recuo viravam 15 mm de fenda sobre a pele, com a parede do corte numa cunha de 31 mm. Os z saem da pele medida em 2026-11-29 (raio por z na traseira, ajuste da altura do teto por z no topo). */
     tampaTraseira: [[-628, 524, -1997.3, 14], [628, 524, -1997.3, 14], [656, 842, -2018.9, 18], [570, 1357, -1522.2, 28], [380, 1364, -1522, 0], [190, 1369.5, -1522.1, 0], [0, 1372, -1522.2, 0], [-190, 1369.5, -1522.1, 0], [-380, 1364, -1522, 0], [-570, 1357, -1522.2, 28], [-656, 842, -2018.9, 18]],
     tampaTraseiraVista: [0, 0.5, -0.866],
