@@ -1,0 +1,60 @@
+# Booleana conferida por volume: a medida (fatia 1)
+
+Plano: [booleana conferida por volume](../../planos/2026-11-29-booleana-conferida-por-volume.md). Esta pasta guarda a medida da fatia 1: o volume do que o núcleo entrega em cada passo de booleana do acervo e nos três casos do backlog, contra o volume da Manifold direta sobre os mesmos operandos. A medida não recusa nada nem muda a malha de peça alguma. A tabela completa, uma linha por passo, está em [tabela-completa.md](tabela-completa.md).
+
+## Como reproduzir
+
+A ferramenta é `tools/modelar/volume-das-booleanas.mjs` (`npm run volume:booleanas -- --ajuda`). Os operandos vêm de embrulhar, só dentro da ferramenta, as funções estáticas `union`, `difference` e `intersection` da Manifold e rodar a receita até cada passo; `procedural/nucleo/operacoes/booleanas.js` e `nucleo.js` não foram tocados. O volume esperado é o da `volumeEsperadoPelaManifold` (`procedural/nucleo/volume-da-booleana.js`) sobre as malhas que o núcleo entregou à Manifold; o entregue é o volume com sinal das faces que o passo publicou na origem dele.
+
+```
+node tools/modelar/volume-das-booleanas.mjs --progresso --exceto=furgao-realista,sedan-chassi-e-lataria/carroceria
+node tools/modelar/volume-das-booleanas.mjs --peca=furgao-realista --final
+node tools/modelar/volume-das-booleanas.mjs --peca=sedan-chassi-e-lataria/carroceria --final
+```
+
+O primeiro comando mede o acervo inteiro menos duas peças, mais os três casos do backlog (`tools/fixtures/booleana-por-volume/`), com uma execução da receita por passo de booleana (o prefixo da lista de passos, recomeçando do estado que a memória de execução do núcleo guarda depois de cada booleana). As duas peças ficam de fora porque o prefixo por passo não termina nelas em tempo razoável (a de 739 passos e 28 booleanas passou de 25 minutos e 6 GB sem fechar a primeira volta), e o modo `--final` as mede com uma execução só, lendo o entregue do estado final.
+
+## Tempo da medida
+
+O primeiro comando levou 9 min 6 s (546 s dentro da ferramenta), o do `furgao-realista` 41 s e o da carroceria do sedã 159 s, ao todo cerca de 12,5 minutos numa máquina de quatro núcleos. As peças mais caras no primeiro comando foram `disco-de-embreagem` (179 s), `braco-robotico/base` (72 s), `bicicleta-urbana` (65 s), `carro-quadrado/lataria` (59 s) e `empilhadeira/carcaca` (40 s). O custo é de rodar a receita de novo a cada passo, e não da medida em si, que leva milissegundos.
+
+## Resultado no acervo
+
+Foram 601 passos de booleana em 101 peças do acervo (533 no modo por prefixo, 28 no `furgao-realista` e 40 na carroceria do sedã, estes dois no modo `--final`). Nenhum foi recusado pelo núcleo, e nenhum deu erro nem ficou sem captura. Dos 601, 37 saíram `final-parcial` (8 no `furgao-realista`, 29 na carroceria): faces do passo já não existem no estado final, porque um passo seguinte as cortou, e esses não valem como medida. Ficam 564 medidos.
+
+| Limite de diferença relativa | Passos acima dele |
+| --- | --- |
+| 1e-6 | 458 |
+| 1e-5 | 183 |
+| 1e-4 | 41 |
+| 1e-3 | 7 |
+| 1% | 6 |
+
+No modo por prefixo (533 passos, a medida que vale como prova) 429 passam de 1e-6, 29 passam de 1e-4, só um passa de 1e-3 e nenhum passa de 1%. O passo de 1e-3 é `aviao/fuselagem`, passo 123, `subtrair`, entregue 0,021917 contra 0,021877 esperado (1,8e-3). As peças com passo acima de 1e-4 nesse modo são `aviao/fuselagem` (6 passos), `carro-suv` (3), `picape-compacta` (3), `carro-esportivo-sedan`, `carro-taxi`, `picape-plataforma`, `radiador` e `trator-pa` (2 cada), e `caminhao-entrega`, `carro-esportivo-hatch`, `carro-sedan-classico`, `carro-suv-luxo`, `furgao`, `jipe-aberto` e `junta-do-cabecote` (1 cada). A maior parte dos passos acima de 1e-6 fica entre 1e-6 e 1e-4 e vem de a Manifold calcular sobre a grade de 2^-20 da caixa dos operandos em Float32 enquanto o núcleo entrega os cantos que sobraram em precisão dupla: o piso de ruído da comparação nas peças pequenas é desta ordem, e um limite de 1e-6 acusaria quase metade do acervo sem que haja forma errada.
+
+Os seis passos acima de 1% saíram todos do modo `--final`, que lê o estado final e é aproximado: `furgao-realista` passos 654 e 703 (`subtrair`, 19% a menos que o esperado), 657 e 706 (`subtrair`, 3,8%), e `sedan-chassi-e-lataria/carroceria` passos 145 (`intersectar`, 8,3%) e 192 (`intersectar`, 5,7%). Eles não estão confirmados: um passo posterior pode ter alterado essas faces sem sumir com nenhuma, e a confirmação pede o modo por prefixo nesses passos, que a ferramenta ainda não faz por passo isolado. A decisão sobre o que fazer com estas peças é da pessoa; a ferramenta só mediu.
+
+## Os três casos do backlog
+
+| Caso (fixture) | Passos | Resultado medido |
+| --- | --- | --- |
+| `parede-abaixo-de-15-um-no-subtrair` | 5 (parede de 100, 30, 15, 10 e 5 µm) | os cinco passam de 1e-6 e quatro de 1%: a de 10 µm e a de 5 µm entregam a metade do volume da Manifold (4,76e-1 de diferença); as de 30 e 15 µm erram 1,5% e 1,7% |
+| `contato-quase-coincidente-no-intersectar` | 200 (100 deslocamentos de até 100 µm e 100 lâminas de até 100 µm, sementes fixas) | 50 recusados pelo núcleo, 75 acima de 1e-6 e 15 acima de 1%; no grupo das lâminas finas aparecem os maiores erros (até 73%) |
+| `contato-por-aresta-parcial` | 4 | os quatro entregam dois sólidos separados com volume 2, igual ao da Manifold: a medida de volume não acusa este caso |
+
+Dois dos três reproduzem a descrição do backlog: a parede fina do `subtrair` e o contato quase coincidente do `intersectar` entregam volume errado acima de 1% sem recusa. A proporção do segundo (15 de 200, e 12 de 1.500 no backlog) não é a mesma porque a família de deslocamentos é outra; o que a fixture prova é que o erro acima de 1% existe e que a medida o enxerga. O contato por aresta parcial não aparece no volume, porque a Manifold devolve o mesmo volume para dois sólidos que só se tocam por uma aresta; para ele vale outra conferência (a topologia do que é entregue), e isso fica para quem decidir a fatia 2.
+
+## Tabela de tentativas
+
+| Hipótese | Ensaio | Resultado medido | Destino |
+| --- | --- | --- | --- |
+| a medida distingue a forma certa da errada | `npx vitest run procedural/nucleo/volume-da-booleana.test.mjs`: cubo (8), cubo menos canto (7), união e interseção de dois cubos que se cruzam, contra uma pirâmide com um terço do volume e um sólido virado do avesso | os casos certos dão diferença relativa abaixo de 1e-6; a pirâmide dá 0,83 e o sólido virado dá 2 | ficou |
+| obter os operandos exige mexer em `booleanas.js` ou `nucleo.js` | embrulhar `Manifold.union`, `difference` e `intersection` dentro da ferramenta e rodar o prefixo da receita com `aoRastrear` marcando o fim de cada passo | os operandos saem sem tocar nos dois arquivos | ficou |
+| a malha lida de volta da Manifold (`getMesh`) serve como operando | reconstruir a Manifold com os vértices do `getMesh` | `Not manifold`, porque o vértice sai duplicado quando a propriedade extra difere | descartada; os vértices de mesma posição voltam a ser um só (ficou) |
+| rodar o prefixo da receita a cada booleana é viável no acervo | `node tools/modelar/volume-das-booleanas.mjs` sem memória, no acervo inteiro | mais de 590 s sem terminar, parado em `furgao-realista` | descartada |
+| a memória de execução do núcleo reduz o custo do prefixo | `criarMemoriaDeExecucao` guardando o estado depois de cada booleana | acervo menos duas peças em 9 min 6 s; `furgao-realista` ainda passou de 25 min e 6 GB, e a carroceria do sedã travou por mais de 20 min | ficou (parcial); as duas peças vão pelo modo `--final` |
+| uma execução só, lendo o estado final, mede as peças caras | `--peca=furgao-realista --final` e `--peca=sedan-chassi-e-lataria/carroceria --final` | 41 s e 159 s, com 8 e 29 passos `final-parcial` (faces cortadas por passo seguinte) | ficou (parcial); só vale como alerta, e os seis passos acima de 1% que ele deu precisam de confirmação por prefixo |
+| a parede abaixo de ~15 µm entrega volume errado | fixture `parede-abaixo-de-15-um-no-subtrair`, cinco paredes | 10 µm e 5 µm entregam 52% do volume esperado (diferença de 0,476); 100 µm erra 1,4e-3 | ficou |
+| o contato quase coincidente do `intersectar` entrega volume errado sem recusa | fixture `contato-quase-coincidente-no-intersectar`, 200 passos | 15 acima de 1% (até 0,73), 50 recusados pelo núcleo | ficou |
+| o contato por aresta parcial aparece no volume | fixture `contato-por-aresta-parcial`, quatro posições | diferença 0 nos quatro: o volume não o acusa | ficou como limite da medida; pede conferência de topologia |
+| o limite de 1e-6 serve para recusar | tabela do acervo | 429 de 533 passos por prefixo passam de 1e-6, quase todos entre 1e-6 e 1e-4 (grade Float32) | descartada para a recusa; a escolha do limite fica para a fatia 2 e a tabela de tolerâncias da fatia 3 |

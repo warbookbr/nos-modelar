@@ -37,6 +37,8 @@ Uso: node tools/modelar/volume-das-booleanas.mjs [opções]
 
   --peca=<nome>      só a peça do acervo com este nome (o caminho sob procedural/pecas, como em "furgao" ou "braco-robotico/partes/ombro")
   --casos            só os casos de tools/fixtures/booleana-por-volume/
+  --exceto=<a,b>     pula estas peças do acervo (nomes separados por vírgula)
+  --final            mede cada peça com UMA execução só: o entregue é lido do estado final da peça (as faces que o passo publicou e que ainda existem), o que é aproximado quando um passo seguinte corta ou move essas faces; serve às peças em que o prefixo por passo é caro demais
   --sem-acervo       não mede o acervo (mede só os casos)
   --so-divergentes   imprime só os passos acima do limite, recusados ou sem captura
   --limite=<n>       limite de diferença relativa que marca divergência (padrão ${LIMITE_PADRAO})
@@ -110,7 +112,8 @@ export function instalarCaptura(wasm = manifoldCarregada()) {
 
 /* ---- a medida de uma lista de passos ---- */
 /* Mede cada passo de booleana de `modulo` (`{ PASSOS, PARAMS, ... }`): uma linha por passo. `aoMedir(linha)` recebe cada uma. */
-export function medirBooleanasDoModulo(modulo, { limite = LIMITE_PADRAO, aoMedir = null } = {}) {
+export function medirBooleanasDoModulo(modulo, { limite = LIMITE_PADRAO, aoMedir = null, modo = 'prefixo' } = {}) {
+  if (modo === 'final') return medirNoEstadoFinal(modulo, { limite, aoMedir });
   const passos = modulo.PASSOS;
   const linhas = [];
   /* a memória de execução do núcleo guarda o estado depois de cada booleana, e o prefixo seguinte recomeça dali em vez de refazer a
@@ -153,6 +156,41 @@ export function medirBooleanasDoModulo(modulo, { limite = LIMITE_PADRAO, aoMedir
   return linhas;
 }
 
+
+/* O modo `--final`: uma execução só, com a captura ligada do começo ao fim e a marca de cada passo; o entregue de cada booleana é lido
+   do estado final, nas faces que o passo publicou e que ainda existem. Se alguma sumiu (um passo seguinte as cortou ou consumiu), o
+   volume é de menos e a linha diz `final-parcial`: não vale como prova, só como alerta. */
+function medirNoEstadoFinal(modulo, { limite, aoMedir }) {
+  const passos = modulo.PASSOS;
+  const captura = instalarCaptura();
+  let neutro;
+  try { ({ neutro } = executarReceita(modulo, { aoRastrear: (j) => captura.marcar(j) })); }
+  finally { captura.restaurar(); }
+  const linhas = [];
+  for (let i = 0; i < passos.length; i++) {
+    const op = passos[i][0];
+    if (!OPERACOES_DA_BOOLEANA[op]) continue;
+    const origemId = passos[i][1]?.origemId;
+    const registros = (neutro.origens.get(origemId) ?? []).filter((r) => r.op === op && r.passo === i);
+    const doInicio = i > 0 ? (captura.marcas.get(i - 1) ?? 0) : 0;
+    const doPasso = captura.chamadas.slice(doInicio, captura.marcas.get(i) ?? undefined).find((c) => c.op === op) ?? null;
+    const base = { passo: i, op, origemId };
+    let linha;
+    if (!registros.length) linha = { ...base, situacao: 'recusada', motivo: 'sem registro de origem no estado final' };
+    else if (!doPasso) linha = { ...base, situacao: 'sem-captura', motivo: 'a Manifold não foi chamada pelo passo' };
+    else {
+      const todas = registros.flatMap((r) => r.faces);
+      const faces = todas.filter((f) => neutro.F.has(f));
+      const d = diferencaDeVolume(volumeDaMalha(neutro, faces), volumeEsperadoPelaManifold(op, doPasso.operandos));
+      const parcial = faces.length < todas.length;
+      linha = { ...base, ...d, faces: faces.length, situacao: parcial ? 'final-parcial' : d.diferencaRelativa > limite ? 'divergente' : 'ok', ...(parcial ? { motivo: `${todas.length - faces.length} de ${todas.length} faces do passo não existem mais no estado final` } : {}) };
+    }
+    linhas.push(linha);
+    aoMedir?.(linha);
+  }
+  return linhas;
+}
+
 /* ---- as linhas dos casos e do acervo ---- */
 export function lerCasos(pasta = FIXTURES) {
   if (!existsSync(pasta)) return [];
@@ -162,15 +200,16 @@ export function lerCasos(pasta = FIXTURES) {
   });
 }
 
-export async function medirAcervo({ peca = null, limite = LIMITE_PADRAO, aoMedir = null, aoTerminarPeca = null } = {}) {
+export async function medirAcervo({ peca = null, limite = LIMITE_PADRAO, aoMedir = null, aoTerminarPeca = null, exceto = [], final = false } = {}) {
   const saida = [];
   for (const { nome, arquivo } of receitasDoAcervo()) {
     if (peca && nome !== peca) continue;
+    if (exceto.includes(nome)) continue;
     let modulo;
     try { const m = await import(pathToFileURL(arquivo).href); modulo = m.default ?? m; } catch (erro) { saida.push({ peca: nome, linhas: [{ passo: -1, op: '-', situacao: 'erro', motivo: `a receita não importou: ${String(erro?.message ?? erro).slice(0, 160)}` }] }); continue; }
     if (!Array.isArray(modulo?.PASSOS)) continue;
     const t0 = performance.now();
-    const linhas = medirBooleanasDoModulo(modulo, { limite, aoMedir: aoMedir ? (l) => aoMedir(nome, l) : null });
+    const linhas = medirBooleanasDoModulo(modulo, { limite, modo: final ? 'final' : 'prefixo', aoMedir: aoMedir ? (l) => aoMedir(nome, l) : null });
     if (linhas.length) saida.push({ peca: nome, linhas, ms: Math.round(performance.now() - t0) });
     aoTerminarPeca?.(nome, linhas.length, performance.now() - t0);
   }
@@ -201,6 +240,7 @@ export function resumo(grupos, limite = LIMITE_PADRAO) {
     booleanas: todas.length,
     medidas: medidas.length,
     divergentes: medidas.filter((l) => l.diferencaRelativa > limite).length,
+    parciais: todas.filter((l) => l.situacao === 'final-parcial').length,
     acimaDe1Porcento: medidas.filter((l) => l.diferencaRelativa > DEGRAU_DO_PERCENTUAL).length,
     recusadas: todas.filter((l) => l.situacao === 'recusada').length,
     semCaptura: todas.filter((l) => l.situacao === 'sem-captura').length,
@@ -221,12 +261,14 @@ export function tabela(grupos, { soDivergentes = false } = {}) {
 
 /* ---- a linha de comando ---- */
 export function lerArgumentos(argv) {
-  const o = { peca: null, casos: false, semAcervo: false, soDivergentes: false, progresso: false, json: false, saida: null, limite: LIMITE_PADRAO, ajuda: false };
+  const o = { peca: null, casos: false, semAcervo: false, exceto: [], final: false, soDivergentes: false, progresso: false, json: false, saida: null, limite: LIMITE_PADRAO, ajuda: false };
   for (const a of argv) {
     if (a === '--ajuda' || a === '-h') o.ajuda = true;
     else if (a === '--casos') o.casos = true;
     else if (a === '--sem-acervo') o.semAcervo = true;
     else if (a === '--so-divergentes') o.soDivergentes = true;
+    else if (a === '--final') o.final = true;
+    else if (a.startsWith('--exceto=')) o.exceto = a.slice(9).split(',').filter(Boolean);
     else if (a === '--progresso') o.progresso = true;
     else if (a === '--json') o.json = true;
     else if (a.startsWith('--peca=')) o.peca = a.slice(7);
@@ -243,7 +285,7 @@ async function principal() {
   if (o.ajuda) { console.log(AJUDA); return; }
   const t0 = performance.now();
   const grupos = [];
-  if (!o.casos && !o.semAcervo) grupos.push(...await medirAcervo({ peca: o.peca, limite: o.limite, aoTerminarPeca: o.progresso ? (n, k, ms) => console.error(`${n}: ${k} passos, ${(ms / 1000).toFixed(1)} s`) : null }));
+  if (!o.casos && !o.semAcervo) grupos.push(...await medirAcervo({ peca: o.peca, limite: o.limite, exceto: o.exceto, final: o.final, aoTerminarPeca: o.progresso ? (n, k, ms) => console.error(`${n}: ${k} passos, ${(ms / 1000).toFixed(1)} s`) : null }));
   if (!o.peca) grupos.push(...medirCasos({ limite: o.limite }));
   const tempo = (performance.now() - t0) / 1000;
   const r = resumo(grupos, o.limite);
