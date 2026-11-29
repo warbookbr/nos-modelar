@@ -219,8 +219,7 @@ três campos à v3:
   e é obrigatória mesmo quando é zero.
 - `posicoes`: a porta de uma instância no eixo da porta de outra, com
   `afastamento` na `unidade` declarada. A pose da instância sai desse encaixe, e
-  instância com posição derivada não declara `pose`. O campo opcional `giro`, em graus, gira a peça em torno do eixo
-  da porta vizinha depois do encaixe (regra abaixo).
+  instância com posição derivada não declara `pose`.
 
 ```json
 { "id": "furoDoMeio", "alvo": { "instancia": "meio", "param": "raioDoFuro" },
@@ -235,7 +234,7 @@ porta não publica, parâmetro com duas origens e unidade ausente. O resolvedor
 constrói na ordem das etapas, executa a receita com os parâmetros derivados e
 recusa porta ausente e parâmetro que a receita não declara. O giro em torno do
 eixo só fica definido quando as duas portas publicam `referencia`; sem ela o
-resultado diz `giroDefinido: false`. O campo `giro` (de -360 a 360) gira a peça depois do encaixe em torno do eixo da porta vizinha, pela regra da mão direita, com o centro da porta própria parado; o leitor leva o valor a (-180, 180], com -180 virando 180, e recusa 0, 360 e -360, que não têm efeito. Sem `referencia` nas portas, o encaixe dá a menor rotação que alinha os eixos e o `giro` fixa o que ficou livre, com `giroDefinido: true`. Com `referencia` nas duas portas, o giro só vale em passos de simetria declarados das duas furações (padrão de furos em círculo a passos iguais, múltiplo de 360 / furos de cada uma); plano e trilho com referência, e furação sem passo regular, recusam qualquer giro. O encaixe é calculado no referencial da montagem pai, e uma montagem posta como submontagem de um pai girado mantém as poses relativas. O registro de etapas (abaixo) põe cada
+resultado diz `giroDefinido: false`, e o `giro` o fixa. O registro de etapas (abaixo) põe cada
 junta na etapa em que a segunda parte entra e só fixa etapa em ordem, com
 juntas passando e com o aceite da pessoa. A prova mínima está em
 `tools/fixtures/tres-blocos-vinculados/`.
