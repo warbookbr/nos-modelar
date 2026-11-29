@@ -82,7 +82,7 @@ import { T, derivarDaCaixa } from './tolerancias-da-booleana.js';
 
 /* TOLERÂNCIAS. Todas as tolerâncias numéricas deste arquivo vêm da tabela única `tolerancias-da-booleana.js` (`T` para o valor, `derivarDaCaixa` para o que
    se deriva da escala da peça), cada uma com o que decide, a unidade e se é relativa, adimensional, mista ou absoluta. Ficam como literais nas contas as
-   potências de dois e fatores de passo (0,5, 2, 1e3, 1e-18, 1e-30) que não são limite de precisão. */
+   potências de dois e fatores de passo (0,5, 2, 0,25, 0,15) que não são limite de precisão. */
 
 /* CONFERÊNCIA POR VOLUME. O volume do que o passo entrega (as faces mantidas, cortadas e os pedaços, antes de escrever) tem de bater com o
    volume que a Manifold deu direto sobre os mesmos sólidos. A tolerância relativa, 0,5%, é decisão da pessoa (2026-11-29): fica acima do
@@ -545,7 +545,7 @@ export function criarOperacoesBooleanas(servicos) {
         if (candidatas === undefined) {
           candidatas = [];
           const n = planos[e].n;
-          for (let e2 = 0; e2 < entradas.length && operandoDaEntrada[e2] < k; e2++) if (ponto(planos[e2].n, n) > 1 - T.planoRepetido) candidatas.push(e2);
+          for (let e2 = 0; e2 < entradas.length && operandoDaEntrada[e2] < k; e2++) if (ponto(planos[e2].n, n) > 1 - T.cossenoDoPlanoDoOperando) candidatas.push(e2);
           mesmaNormal.set(e, candidatas);
         }
         for (const e2 of candidatas) {
@@ -606,7 +606,7 @@ export function criarOperacoesBooleanas(servicos) {
       if (!(passoDe(A, lambda) <= tetoDaCorrecao)) {
         /* o passo cai com mu (cada direção própria de A anda a/(a+mu)): acha-se o menor mu que cabe no teto */
         let baixo = 0, alto = 1;
-        while (passoDe(A, resolverAmortecido(A, y, alto)) > tetoDaCorrecao && alto < 1e12) alto *= 10;
+        while (passoDe(A, resolverAmortecido(A, y, alto)) > tetoDaCorrecao && alto < T.amortecimentoMaximo) alto *= 10;
         for (let rodada = 0; rodada < 60 && alto - baixo > alto * T.paradaDaBissecao; rodada++) {
           const meio = (baixo + alto) / 2;
           if (passoDe(A, resolverAmortecido(A, y, meio)) > tetoDaCorrecao) baixo = meio; else alto = meio;
@@ -783,7 +783,7 @@ export function criarOperacoesBooleanas(servicos) {
       const comum = M.intersection([manifolds[k], outros]);
       const vk = manifolds[k].volume(), vc = comum.volume();
       outros.delete(); comum.delete();
-      if (Math.abs(vk - vc) > T.volumeDoSumico * Math.max(vk, 1e-30)) sumico = `o sólido ${k} não está contido nos outros e mesmo assim não deixou face nenhuma na união`;
+      if (Math.abs(vk - vc) > T.volumeDoSumico * Math.max(vk, T.volumeMinimoDoOperando)) sumico = `o sólido ${k} não está contido nos outros e mesmo assim não deixou face nenhuma na união`;
     }
     /* O subtrair (ou o intersectar) que não muda o sólido, pela topologia: nenhuma face da peça (sólido 0) foi cortada nem consumida e nenhum pedaço novo entrou (no
        subtrair, por ferramenta: a que não deixou face nenhuma no resultado não tocou a peça). Não depende do volume, que se perderia num corte pequeno e real. Aqui
@@ -1270,9 +1270,9 @@ export function criarOperacoesBooleanas(servicos) {
     }
     const sobreOTrecho = (p, [a, b]) => {
       const ab = sub(b, a), ap = sub(p, a), t = ponto(ap, ab) / (ponto(ab, ab) || 1);
-      if (t < -1e-9 || t > 1 + 1e-9) return false;
+      if (t < -T.parametroDoTrecho || t > 1 + T.parametroDoTrecho) return false;
       const d = sub(ap, [ab[0] * t, ab[1] * t, ab[2] * t]);
-      return ponto(d, d) <= 1e-14;
+      return ponto(d, d) <= T.distanciaAoTrecho2;
     };
     const quebrasDoPedaco = (fid, vs) => {
       const pontas = pontasDasQuebras.get(fid);
@@ -1676,7 +1676,7 @@ export function criarOperacoesBooleanas(servicos) {
       const theta = Math.acos(Math.max(-1, Math.min(1, ponto(dA, dB))));
       if (!(theta > T.anguloMinimoDaAresta && theta < Math.PI - T.anguloMinimoDaAresta)) return null;
       const nB = normalDaFace(st.V, st.F.get(fB).vs);
-      if (quina && !(ponto(nA, nB) <= Math.SQRT1_2 + T.planoRepetido)) return null;
+      if (quina && !(ponto(nA, nB) <= Math.SQRT1_2 + T.cossenoDaQuina)) return null;
       return { x, y, u, dA, dB, theta, nA, nB, pA: ponto(nA, P), pB: ponto(nB, P), sinal, fA, fB };
     };
     const arestasDaCostura = registro.arestas;
@@ -1692,7 +1692,7 @@ export function criarOperacoesBooleanas(servicos) {
         if (naCostura.has(chave) || fs.length !== 2) continue;
         const [d1, d2] = fs.map((f) => donos[f]);
         if (d1 == null || d1 !== d2 || d1 < 1) continue;
-        if (!(ponto(normalDaFace(st.V, st.F.get(fs[0]).vs), normalDaFace(st.V, st.F.get(fs[1]).vs)) <= Math.SQRT1_2 + T.planoRepetido)) continue;
+        if (!(ponto(normalDaFace(st.V, st.F.get(fs[0]).vs), normalDaFace(st.V, st.F.get(fs[1]).vs)) <= Math.SQRT1_2 + T.cossenoDaQuina)) continue;
         internas.push(chave.split('-').map(Number));
       }
       internas.sort((p, q) => p[0] - q[0] || p[1] - q[1]);
@@ -1723,7 +1723,7 @@ export function criarOperacoesBooleanas(servicos) {
         if (c.sinal === d.sinal) continue;
         /* a face em comum pode estar partida em pedaços de ids diferentes:
            vale o plano, e não o id */
-        const comum = [[c.nA, c.pA, c.fA], [c.nB, c.pB, c.fB]].find(([n1, p1]) => [[d.nA, d.pA], [d.nB, d.pB]].some(([n2, p2]) => ponto(n1, n2) > 1 - T.planoRepetido && Math.abs(p1 - p2) < T.planoRepetido * Math.max(1, Math.abs(p1))))?.[2];
+        const comum = [[c.nA, c.pA, c.fA], [c.nB, c.pB, c.fB]].find(([n1, p1]) => [[d.nA, d.pA], [d.nB, d.pB]].some(([n2, p2]) => ponto(n1, n2) > 1 - T.cossenoDoPlanoDaCostura && Math.abs(p1 - p2) < T.distanciaDoPlanoDaCostura * Math.max(1, Math.abs(p1))))?.[2];
         if (comum == null || tamanho(cruz(c.u, d.u)) > T.cruzamentoDeEixos) continue;
         const w = sub(st.V.get(d.x), st.V.get(c.x)), s0 = ponto(w, c.u);
         const dist = tamanho([w[0] - s0 * c.u[0], w[1] - s0 * c.u[1], w[2] - s0 * c.u[2]]);
@@ -1767,7 +1767,7 @@ export function criarOperacoesBooleanas(servicos) {
        2026-09-29). Nos dois cortes, o que não coincide entre as tampas dos
        dois prismas vizinhos é o vinco da limitação acima. Ponta solta, ou
        canto sem face comum, corta reto. */
-    const mesmoPlano = (n1, p1, n2, p2) => ponto(n1, n2) > 1 - T.planoRepetido && Math.abs(p1 - p2) < T.planoRepetido * Math.max(1, Math.abs(p1));
+    const mesmoPlano = (n1, p1, n2, p2) => ponto(n1, n2) > 1 - T.cossenoDoMesmoPlano && Math.abs(p1 - p2) < T.distanciaDoMesmoPlano * Math.max(1, Math.abs(p1));
     const corte = (c, v) => {
       const reto = { m: c.u, X: st.V.get(v) };
       const outras = vizinhas.get(v).filter((o) => o !== c && o.sinal === c.sinal);   // o corte é entre prismas da mesma classe: um enche e o outro tira
@@ -1784,13 +1784,13 @@ export function criarOperacoesBooleanas(servicos) {
            pela mudança de faceta, e o degrau entre as tampas é da ordem do
            facetamento. */
         const mm = [sai1c[0] - sai2c[0], sai1c[1] - sai2c[1], sai1c[2] - sai2c[2]], lm = tamanho(mm);
-        return lm > T.vetorNulo ? { m: mm.map((k) => k / lm), X: st.V.get(v) } : reto;
+        return lm > T.bissetrizNula ? { m: mm.map((k) => k / lm), X: st.V.get(v) } : reto;
       }
       const L = cruz(proprioC, proprioO);
       const sai1 = v === c.x ? c.u : c.u.map((k) => -k), sai2 = v === o.x ? o.u : o.u.map((k) => -k);
       const bis = [sai1[0] + sai2[0], sai1[1] + sai2[1], sai1[2] + sai2[2]];
       const m = cruz(L, bis), l = tamanho(m);
-      if (!(l > T.determinante * tamanho(L) * tamanho(bis)) || !(Math.abs(ponto(m, c.u)) > T.paraleloDaBissetriz * l)) return reto;
+      if (!(l > T.bissetrizCurta * tamanho(L) * tamanho(bis)) || !(Math.abs(ponto(m, c.u)) > T.paraleloDaBissetriz * l)) return reto;
       return { m: m.map((k) => k / l), X: st.V.get(v) };
     };
     /* seção do prisma no plano perpendicular à aresta, no canto P: [P,
@@ -1833,7 +1833,7 @@ export function criarOperacoesBooleanas(servicos) {
         for (const g of facesDaAresta.get(x < y ? `${x}-${y}` : `${y}-${x}`) ?? []) {
           if (g === fid) continue;
           const d = ponto(n, normalDaFace(st.V, st.F.get(g).vs));
-          if (d < 1 - T.planoRepetido && d > Math.cos(Math.PI / 4)) return true;
+          if (d < 1 - T.cossenoDaCurvaSuave && d > Math.cos(Math.PI / 4)) return true;
         }
       }
       return false;
@@ -1863,7 +1863,7 @@ export function criarOperacoesBooleanas(servicos) {
          da coordenada, que cresce com |P|. */
       const cxMin = [Infinity, Infinity, Infinity], cxMax = [-Infinity, -Infinity, -Infinity];
       for (const f of faces) for (const v of st.F.get(f).vs) st.V.get(v).forEach((c, k) => { cxMin[k] = Math.min(cxMin[k], c); cxMax[k] = Math.max(cxMax[k], c); });
-      const escalaP = Math.max(T.paradaDoNewton, tamanho(sub(cxMax, cxMin)));
+      const escalaP = Math.max(T.escalaMinimaDaSuperficie, tamanho(sub(cxMax, cxMin)));
       /* tudo em coordenada LOCAL, relativa ao centro da caixa: a conta dá o
          mesmo número com a peça em qualquer lugar, e transladar a peça não
          muda a topologia do arredondamento (achado da revisão: o ombro
@@ -1872,7 +1872,7 @@ export function criarOperacoesBooleanas(servicos) {
       const gradeT = gradeDoTamanho(2 * Math.max(...[0, 1, 2].map((k) => (cxMax[k] - cxMin[k]) / 2)));
       const pl = (v) => sub(st.V.get(v), centroT).map((c) => Math.round(c / gradeT) * gradeT);   // na grade da entrada: a mesma peça transladada entra com os mesmos números
       const eps = T.folgaDoPlano * escalaP;
-      const chaveP = (q) => q.map((c) => Math.round(c / (1e3 * eps))).join(',');   // em coordenada local: transladar não muda a chave
+      const chaveP = (q) => q.map((c) => Math.round(c / (T.multiploDaFolga * eps))).join(',');   // em coordenada local: transladar não muda a chave
       const vizinhosDaCostura = new Map();
       for (const [x, y] of lista) {
         if (!st.V.has(x) || !st.V.has(y)) continue;
@@ -1889,13 +1889,13 @@ export function criarOperacoesBooleanas(servicos) {
             if ((d[k] > eps && d[j] < -eps) || (d[k] < -eps && d[j] > eps)) { const t = d[k] / (d[k] - d[j]); cortes.push(pts[k].map((c, w) => c + (pts[j][w] - c) * t)); }
           }
           const unicos = [];
-          for (const q of cortes) if (!unicos.some((w) => tamanho(sub(w, q)) <= 1e3 * eps)) unicos.push(q);
+          for (const q of cortes) if (!unicos.some((w) => tamanho(sub(w, q)) <= T.multiploDaFolga * eps)) unicos.push(q);
           if (unicos.length === 2) segs.push({ a: unicos[0], b: unicos[1], n: normalDaFace(st.V, vs) });
         }
         const adj = new Map();
         for (const sgm of segs) for (const [x, y] of [[sgm.a, sgm.b], [sgm.b, sgm.a]]) {
           const k = chaveP(x); if (!adj.has(k)) adj.set(k, []);
-          if (!adj.get(k).some((o) => tamanho(sub(o.p, y)) <= 1e3 * eps)) adj.get(k).push({ p: y, n: sgm.n });
+          if (!adj.get(k).some((o) => tamanho(sub(o.p, y)) <= T.multiploDaFolga * eps)) adj.get(k).push({ p: y, n: sgm.n });
         }
         adj.segs = segs;
         return adj;
@@ -1907,9 +1907,9 @@ export function criarOperacoesBooleanas(servicos) {
         let menor = Infinity;
         for (const sg of adj.segs ?? []) {
           const e = sub(sg.b, sg.a), ap = sub(sg.a, P), nn = cruz(atras, e), n2 = ponto(nn, nn);
-          if (!(n2 > 1e-18 * ponto(e, e))) continue;
+          if (!(n2 > T.cruzamentoNulo * ponto(e, e))) continue;
           const sp = ponto(cruz(ap, e), nn) / n2, tp = ponto(cruz(ap, atras), nn) / n2;
-          if (tp >= -T.parametroNoSegmento && tp <= 1 + T.parametroNoSegmento && sp > 1e3 * eps && sp < menor) menor = sp;
+          if (tp >= -T.parametroDaVarredura && tp <= 1 + T.parametroDaVarredura && sp > T.multiploDaFolga * eps && sp < menor) menor = sp;
         }
         return menor;
       };
@@ -1921,10 +1921,10 @@ export function criarOperacoesBooleanas(servicos) {
       const planosLimitantes = [];
       const planoLimitante = (n, X) => {
         const d = ponto(n, X);
-        const conhecido = planosLimitantes.find((c) => ponto(c.n, n) > 1 - T.planoRepetido && Math.abs(c.d - d) <= 1e3 * eps);
+        const conhecido = planosLimitantes.find((c) => ponto(c.n, n) > 1 - T.cossenoDoPlanoLimitante && Math.abs(c.d - d) <= T.multiploDaFolga * eps);
         if (conhecido) return conhecido.limita;
         if (!locaisDoSolido) { const vistos = new Set(); for (const f of faces) for (const v of st.F.get(f).vs) vistos.add(v); locaisDoSolido = [...vistos].map((v) => pl(v)); }
-        const limita = !locaisDoSolido.some((q) => ponto(n, q) - d > 1e3 * eps);
+        const limita = !locaisDoSolido.some((q) => ponto(n, q) - d > T.multiploDaFolga * eps);
         planosLimitantes.push({ n, d, limita });
         return limita;
       };
@@ -1934,7 +1934,7 @@ export function criarOperacoesBooleanas(servicos) {
         let naFace = false;
         while (total < comprimento) {
           const cur = pts[pts.length - 1], ant = pts[pts.length - 2];
-          const prox = (adj.get(chaveP(cur)) ?? []).filter((o) => tamanho(sub(o.p, ant)) > 1e3 * eps);
+          const prox = (adj.get(chaveP(cur)) ?? []).filter((o) => tamanho(sub(o.p, ant)) > T.multiploDaFolga * eps);
           if (prox.length !== 1) break;
           if (!restrito && sinal > 0 && ponto(prox[0].n, normais[normais.length - 1]) < Math.cos(Math.PI / 4) && planoLimitante(prox[0].n, cur)) naFace = true;
           pts.push(prox[0].p); normais.push(prox[0].n);
@@ -1991,7 +1991,7 @@ export function criarOperacoesBooleanas(servicos) {
         if (ponto(cruz(dA, dB), u) < 0) { [A, B] = [B, A]; [dA, dB] = [dB, dA]; }
         const theta = Math.acos(Math.max(-1, Math.min(1, ponto(dA, dB))));
         const bis = [dA[0] + dB[0], dA[1] + dB[1], dA[2] + dB[2]];
-        if (!(tamanho(bis) > T.vetorNulo) || theta > Math.PI - Math.PI / 90) return { pula: true };   // acima de 178° o encontro é plano: a concordância termina ali, com recuo de 2% do raio
+        if (!(tamanho(bis) > T.bissetrizDaConcordanciaNula) || theta > Math.PI - Math.PI / 90) return { pula: true };   // acima de 178° o encontro é plano: a concordância termina ali, com recuo de 2% do raio
         const b = bis.map((c) => c / tamanho(bis));
         if (sinal > 0 ? !(ponto(b, A.n) > 0 && ponto(b, B.n) > 0) : !(ponto(b, A.n) < 0 && ponto(b, B.n) < 0)) return { pula: true };   // o bissetor entra no sólido (encontro convexo) ao arredondar côncavo, ou sai dele (encontro côncavo) ao arredondar convexo
         const recuo = raio / Math.tan(theta / 2);
@@ -2024,7 +2024,7 @@ export function criarOperacoesBooleanas(servicos) {
           return { erro: `o arredondamento de raio ${raio} não achou o círculo tangente às duas superfícies ${onde}` };
         }
         for (const [curva, perto] of [[cA, na], [cB, nb]]) {
-          if (perto.k === curva.pts.length - 2 && perto.t > 1 - T.parametroNoSegmento) return { erro: `o raio ${raio} não cabe ${onde}: a tangência passa do fim da superfície fatiada (${curva.total} percorridos); diminua o raio, declare raioMinimo para ele diminuir só onde não cabe, ou restrinja o trecho com regiao:{min,max}` };
+          if (perto.k === curva.pts.length - 2 && perto.t > 1 - T.parametroDoFimDaCurva) return { erro: `o raio ${raio} não cabe ${onde}: a tangência passa do fim da superfície fatiada (${curva.total} percorridos); diminua o raio, declare raioMinimo para ele diminuir só onde não cabe, ou restrinja o trecho com regiao:{min,max}` };
           for (let k = 1; k <= perto.k && k < curva.pts.length - 1; k++) {
             const e0 = sub(curva.pts[k], curva.pts[k - 1]), e1b = sub(curva.pts[k + 1], curva.pts[k]);
             if (ponto(e0, e1b) < Math.cos(Math.PI / 4) * tamanho(e0) * tamanho(e1b)) return { erro: `o raio ${raio} não cabe ${onde}: entre o canto e a tangência a superfície dobra mais de 45°, e a bola teria de passar por uma quina; restrinja o trecho com regiao:{min,max}, ou declare raioMinimo para o raio diminuir onde não cabe` };
@@ -2041,8 +2041,8 @@ export function criarOperacoesBooleanas(servicos) {
             const seg = (k) => sub(curva.pts[k + 1], curva.pts[k]);
             const cos45 = Math.cos(Math.PI / 4);
             const quina = (k) => ponto(seg(k - 1), seg(k)) < cos45 * tamanho(seg(k - 1)) * tamanho(seg(k));
-            const noFim = perto.t >= 1 - T.parametroNoSegmento && perto.k + 1 < curva.pts.length - 1 && quina(perto.k + 1);
-            const noComeco = perto.t <= T.parametroNoSegmento && perto.k > 0 && quina(perto.k);
+            const noFim = perto.t >= 1 - T.parametroDoFimDaCurva && perto.k + 1 < curva.pts.length - 1 && quina(perto.k + 1);
+            const noComeco = perto.t <= T.parametroDoFimDaCurva && perto.k > 0 && quina(perto.k);
             if (noFim || noComeco) {
               const k = noFim ? perto.k + 1 : perto.k;
               let dist = 0; for (let q = 0; q < k; q++) dist += tamanho(seg(q));
@@ -2056,7 +2056,7 @@ export function criarOperacoesBooleanas(servicos) {
            tangente nas duas fica longe do canto (recuo r/tan(θ/2)), e o Newton
            acaba num círculo que encosta no próprio canto, com as duas
            tangências no mesmo ponto: o arco sairia sem extensão */
-        if (!(sp > T.cruzamentoDeEixos) || (restrito && (tamanho(sub(na.q, P)) < 0.25 * recuo || tamanho(sub(nb.q, P)) < 0.25 * recuo))) {
+        if (!(sp > T.senoDoArcoMinimo) || (restrito && (tamanho(sub(na.q, P)) < 0.25 * recuo || tamanho(sub(nb.q, P)) < 0.25 * recuo))) {
           return { erro: `o raio ${raio} não cabe ${onde}: as duas superfícies se fecham em ${(theta * 180 / Math.PI).toFixed(1)}° (uma cunha), e o círculo tangente às duas pediria recuo de ${recuo} do canto; diminua o raio, declare raioMinimo, ou restrinja o trecho com regiao:{min,max}` };
         }
         /* o arco desce MERGULHO na direção do canto: a bola tangente só
@@ -2098,7 +2098,7 @@ export function criarOperacoesBooleanas(servicos) {
           /* o maior raio que cabe antes da borda da face plana: reduz pela metade até caber e refina por bisseção; sem raio que caiba, a estação sai
              (a costura chegou à borda) */
           let bom = null, ruim = raio;
-          for (let r = raio / 2; r >= raio * 1e-3; r /= 2) { const sec = secaoComRaio(P, u, onde, r); if (!sec.erro) { bom = { r, sec }; break; } ruim = r; }
+          for (let r = raio / 2; r >= raio * T.raioMinimoDaBusca; r /= 2) { const sec = secaoComRaio(P, u, onde, r); if (!sec.erro) { bom = { r, sec }; break; } ruim = r; }
           if (!bom) return { pula: true };
           for (let k = 0; k < 14; k++) {
             const meio = (bom.r + ruim) / 2, sec = secaoComRaio(P, u, onde, meio);
@@ -2157,7 +2157,7 @@ export function criarOperacoesBooleanas(servicos) {
             const P = pl(v), ds = viz(v).map((w) => { const d = sub(pl(w), P), l = tamanho(d) || 1; return d.map((c) => c / l); });
             const pares = [[[0, 1], [2, 3]], [[0, 2], [1, 3]], [[0, 3], [1, 2]]];
             let melhor = null, nota = Infinity;
-            for (const par of pares) { const n = par.reduce((t, [a, b]) => t + ponto(ds[a], ds[b]), 0); if (n < nota - 1e-12) { nota = n; melhor = par; } }
+            for (const par of pares) { const n = par.reduce((t, [a, b]) => t + ponto(ds[a], ds[b]), 0); if (n < nota - T.empateDaNota) { nota = n; melhor = par; } }
             const w = viz(v);
             for (const [a, b] of melhor) { reto.set(`${v}>${w[a]}`, w[b]); reto.set(`${v}>${w[b]}`, w[a]); }
           }
@@ -2246,7 +2246,7 @@ export function criarOperacoesBooleanas(servicos) {
          mesmo. */
       const deslizar = (sec, dir, plano) => {
         const den = ponto(plano.m, dir);
-        if (!(Math.abs(den) > T.determinante)) return null;
+        if (!(Math.abs(den) > T.denominadorNulo)) return null;
         const desloca = (q) => { const t = -ponto(plano.m, sub(q, plano.X)) / den; return q.map((c, j) => c + dir[j] * t); };
         return { anel: sec.anel.map(desloca), C: sec.C };
       };
@@ -2340,7 +2340,7 @@ export function criarOperacoesBooleanas(servicos) {
           const de = sec.estacao, u0 = de.u.map((c) => c / tamanho(de.u)), u1 = para.u.map((c) => c / tamanho(para.u));
           const eixo = cruz(u0, u1), s = tamanho(eixo), c = ponto(u0, u1);
           const girar = (v) => {
-            if (!(s > 1e-12)) return v;
+            if (!(s > T.senoDaRotacao)) return v;
             const k = eixo.map((w) => w / s), kv = cruz(k, v), kk = ponto(k, v);
             return v.map((w, j) => w * c + kv[j] * s + k[j] * kk * (1 - c));
           };
@@ -2431,7 +2431,7 @@ export function criarOperacoesBooleanas(servicos) {
       let melhor = Infinity;
       for (const fid of faces) {
         const vs = st.F.get(fid).vs, n = normalDaFace(st.V, vs);
-        if (ponto(n, nRef) < 1 - T.planoRepetido || Math.abs(ponto(n, st.V.get(vs[0])) - dRef) > T.planoDaFace * escala) continue;
+        if (ponto(n, nRef) < 1 - T.cossenoDaFace || Math.abs(ponto(n, st.V.get(vs[0])) - dRef) > T.planoDaFace * escala) continue;
         let fora = 0;
         for (let k = 0; k < vs.length; k++) {
           const p0 = st.V.get(vs[k]), p1 = st.V.get(vs[(k + 1) % vs.length]);

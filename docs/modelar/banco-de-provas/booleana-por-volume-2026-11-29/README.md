@@ -95,7 +95,7 @@ Se o processo teria pego cada achado sozinho:
 
 ## Fatia 3: a tabela única de tolerâncias
 
-O levantamento das tolerâncias numéricas de `procedural/nucleo/operacoes/booleanas.js` achou cerca de 50 limites de precisão espalhados em literais, cada um calibrado numa peça: 1e-9 (cosseno de plano repetido, seno e plano da fusão, empate de área, parada da bisseção, vetor nulo, folga da tampa, piso da guarda de malha), 2^-15 (teto da correção do vértice e solda de cantos novos), 2^-19 (aresta curta da união), 2^-20 (a grade da Manifold e a razão máxima entre a caixa e a menor aresta), 1e-6 (direção independente, ângulo diedro mínimo, encosto de costuras, eixos paralelos, operando sumido, escala do polígono coplanar), 1e-12 (volume nulo, sobreposição de caixas, parada do Newton, piso de área) e os do arredondamento (1e-7, 1e-3, 0,005, 6e-6). Todos agora moram em `procedural/nucleo/operacoes/tolerancias-da-booleana.js` (`TOLERANCIAS`, com o valor, a natureza, a unidade e o que cada um decide; `T`, com os números; `derivarDaCaixa(meiaCaixa)`, com o que deriva da escala da peça). O arquivo das booleanas só lê a tabela. Ficam como literais nas contas as potências de dois e os fatores de passo (0,5, 2, 1e3, 0,25, 0,15, 1e-18 e 1e-30), que não são limite de precisão.
+O levantamento das tolerâncias numéricas de `procedural/nucleo/operacoes/booleanas.js` achou 63 decisões de tolerância, uma linha por decisão (uma mesma constante usada em papéis de natureza diferente, como o cosseno de plano repetido, foi separada) de precisão espalhados em literais, cada um calibrado numa peça: 1e-9 (cosseno de plano repetido, seno e plano da fusão, empate de área, parada da bisseção, vetor nulo, folga da tampa, piso da guarda de malha), 2^-15 (teto da correção do vértice e solda de cantos novos), 2^-19 (aresta curta da união), 2^-20 (a grade da Manifold e a razão máxima entre a caixa e a menor aresta), 1e-6 (direção independente, ângulo diedro mínimo, encosto de costuras, eixos paralelos, operando sumido, escala do polígono coplanar), 1e-12 (volume nulo, sobreposição de caixas, parada do Newton, piso de área) e os do arredondamento (1e-7, 1e-3, 0,005, 6e-6). Todos agora moram em `procedural/nucleo/operacoes/tolerancias-da-booleana.js` (`TOLERANCIAS`, com o valor, a natureza, a unidade e o que cada um decide; `T`, com os números; `derivarDaCaixa(meiaCaixa)`, com o que deriva da escala da peça). O arquivo das booleanas só lê a tabela. Nenhum literal em notação científica fica em `booleanas.js` fora de comentário e de texto, e um teste o garante, com lista de exceções vazia; ficam nas contas só os fatores de passo (0,5, 2, 0,25, 0,15), que não são limite de precisão.
 
 A tabela, na ordem do arquivo. Natureza: relativa é fração de uma escala da peça (meia caixa, tamanho do sólido, volume ou área) dada na hora; adimensional é razão, cosseno ou seno; absoluta é precisão numérica pura ou piso que só vale com a escala minúscula.
 
@@ -112,9 +112,9 @@ A tabela, na ordem do arquivo. Natureza: relativa é fração de uma escala da p
 | `fracaoDaArestaCurta` | 2^-19 | relativa | fração da meia caixa | aresta de canto novo abaixo da qual a união repete com reforço |
 | `pisoDaMeiaCaixa` | 1e-9 | absoluta | unidade do modelo | piso da meia caixa nas três frações acima, só para uma caixa degenerada não zerar a tolerância |
 | `solda` | 1000000000 | absoluta | divisões por unidade do modelo | a grade de arredondamento da solda de cantos repetidos (1e-9 da unidade), precisão de ponto flutuante |
+| `amortecimentoMaximo` | 1000000000000 | adimensional | razão ao maior termo da matriz de planos | o amortecimento do ajuste dos vértices para de crescer aqui, quando nem assim o passo cabe no teto |
 | `paradaDaBissecao` | 1e-9 | adimensional | fração do intervalo | parada da bisseção do amortecimento do ajuste dos vértices |
 | `direcaoIndependente` | 0.000001 | adimensional | comprimento de um vetor unitário | resto abaixo do qual um plano não acrescenta direção nova ao ajuste do vértice |
-| `planoRepetido` | 1e-9 | adimensional | 1 menos o cosseno | duas normais são o mesmo plano (cosseno acima de 1 menos isto); a distância entre os planos acompanha, relativa a max(1, |d|) |
 | `empateDeArea` | 1e-9 | relativa | fração da maior área | áreas que empatam na escolha do pedaço que fica com o id da face cortada |
 | `escalaDoPoligono` | 0.000001 | relativa | fração da meia caixa | tolerância do ponto dentro de polígono coplanar na atribuição de triângulos; tinha piso de 1 unidade (max(meia caixa, 1)), tirado na fatia 3 do plano da booleana por volume depois de medir 147 peças iguais bit a bit |
 | `sobreposicaoDeCaixas` | 1e-12 | relativa | fração da meia caixa | sobreposição mínima das caixas de dois operandos para valerem como se cruzando |
@@ -126,14 +126,36 @@ A tabela, na ordem do arquivo. Natureza: relativa é fração de uma escala da p
 | `fracaoDaFaceFundida` | 0.001 | adimensional | fração do piso da lasca | área do pedaço abaixo da qual ele não conta na fusão dos pedaços de uma face |
 | `planoDaFusao` | 1e-9 | relativa | fração da escala do sólido | quanto o polígono fundido pode sair do próprio plano |
 | `senoDaFusao` | 1e-9 | adimensional | seno do ângulo | curva para dentro que ainda se aceita num canto do polígono fundido |
+| `cossenoDoPlanoDoOperando` | 1e-9 | adimensional | 1 menos o cosseno | duas normais de operandos são o mesmo plano ao escolher o plano candidato de um triângulo |
+| `cossenoDaQuina` | 1e-9 | adimensional | cosseno somado a raiz de 1/2 | folga do cosseno máximo de 45 graus que define a quina entre duas faces |
+| `cossenoDoPlanoDaCostura` | 1e-9 | adimensional | 1 menos o cosseno | duas arestas de costura têm a mesma normal ao procurar o plano que têm em comum |
+| `distanciaDoPlanoDaCostura` | 1e-9 | relativa | fração de max(1, |p|), p a posição do plano | duas arestas de costura têm o mesmo plano, na distância dele à origem |
+| `cossenoDoMesmoPlano` | 1e-9 | adimensional | 1 menos o cosseno | duas normais são o mesmo plano ao agrupar faces |
+| `distanciaDoMesmoPlano` | 1e-9 | relativa | fração de max(1, |p|), p a posição do plano | dois planos de mesma normal são o mesmo, na distância à origem |
+| `cossenoDaCurvaSuave` | 1e-9 | adimensional | 1 menos o cosseno | o encontro de duas faces é plano demais para pedir concordância |
+| `cossenoDoPlanoLimitante` | 1e-9 | adimensional | 1 menos o cosseno | um plano da concordância já é um dos planos limitantes |
+| `cossenoDaFace` | 1e-9 | adimensional | 1 menos o cosseno | uma face da tampa está no plano da face de referência |
+| `parametroDoTrecho` | 1e-9 | adimensional | parâmetro de 0 a 1 | folga do parâmetro de um ponto sobre o trecho de uma quebra |
+| `distanciaAoTrecho2` | 1e-14 | absoluta | quadrado da unidade do modelo (distância ao quadrado) | distância mínima de um ponto ao trecho da quebra para valer como sobre ele; absoluta, mantida como estava |
+| `parametroDaVarredura` | 1e-9 | adimensional | parâmetro de 0 a 1 | folga do parâmetro da interseção da varredura com um segmento |
+| `parametroDoFimDaCurva` | 1e-9 | adimensional | parâmetro de 0 a 1 | o ponto está no fim ou no começo de um segmento da curva da concordância |
+| `multiploDaFolga` | 1000 | adimensional | múltiplo de folgaDoPlano vezes a escala | quantas folgas separam dois pontos ou planos distintos na concordância |
+| `cruzamentoNulo` | 1e-18 | adimensional | fração do quadrado do comprimento do segmento | produto vetorial de segmento e direção abaixo disto: paralelos, sem interseção |
+| `bissetrizNula` | 1e-9 | absoluta | unidade do modelo | comprimento abaixo do qual a bissetriz de uma costura é nula |
+| `bissetrizDaConcordanciaNula` | 1e-9 | absoluta | unidade do modelo | comprimento abaixo do qual a bissetriz da concordância é nula |
+| `bissetrizCurta` | 1e-9 | adimensional | fração do produto dos comprimentos | o resto da bissetriz é curto demais para dar direção |
+| `denominadorNulo` | 1e-9 | adimensional | determinante de vetores unitários | denominador abaixo do qual dois eixos são paralelos na interseção de planos |
+| `senoDoArcoMinimo` | 0.000001 | adimensional | seno do ângulo | arco de concordância abaixo do qual a estação é pulada |
+| `escalaMinimaDaSuperficie` | 1e-12 | absoluta | unidade do modelo | piso da diagonal da caixa da superfície da concordância, só para a caixa degenerada |
+| `raioMinimoDaBusca` | 0.001 | relativa | fração do raio | o menor raio que a busca por bisseção do arredondamento tenta |
+| `volumeMinimoDoOperando` | 1e-30 | absoluta | unidade do modelo ao cubo | piso do volume do operando na razão do operando sumido, só contra divisão por zero |
+| `empateDaNota` | 1e-12 | adimensional | soma de produtos escalares de vetores unitários | a nota de um emparelhamento só ganha se for menor que a anterior por mais que isto |
+| `senoDaRotacao` | 1e-12 | adimensional | seno do ângulo | rotação abaixo da qual o vetor não gira |
 | `frenteDaAresta` | 1e-9 | adimensional | seno do ângulo diedro | a aresta é plana, ou do outro tipo, abaixo disto |
 | `anguloMinimoDaAresta` | 0.000001 | adimensional | radiano | ângulo diedro abaixo disto, ou acima de pi menos isto, não vira costura |
 | `cruzamentoDeEixos` | 0.000001 | adimensional | comprimento do produto vetorial de vetores unitários | eixos paralelos nas arestas encontradas |
 | `encosto` | 0.000001 | relativa | fração da soma dos recuos | folga do encosto de duas costuras |
 | `paraleloDaBissetriz` | 0.000001 | adimensional | razão entre componentes | a bissetriz paralela ao eixo da costura |
-| `vetorNulo` | 1e-9 | absoluta | unidade do modelo | comprimento abaixo do qual um vetor é nulo (bissetriz, normal da costura) |
-| `determinante` | 1e-9 | adimensional | determinante de vetores unitários | cantos coplanares ou eixos paralelos na interseção de planos |
-| `parametroNoSegmento` | 1e-9 | adimensional | parâmetro de 0 a 1 | folga do parâmetro da interseção com um segmento |
 | `paradaDoNewton` | 1e-12 | relativa | fração da diagonal da superfície | parada do Newton da concordância, que acompanha a precisão da coordenada |
 | `determinanteDoNewton` | 1e-12 | adimensional | determinante | sistema singular no Newton da concordância |
 | `folgaDoPlano` | 1e-9 | relativa | fração da diagonal da superfície | tolerância dos planos limitantes da concordância |
@@ -151,7 +173,7 @@ Ficaram como estavam, sem mudança de valor nem de conta: as relativas, que já 
 
 ### O teste de propriedade e o acervo
 
-`procedural/nucleo/operacoes/booleanas-por-escala.test.mjs` gera, por um mulberry32 de sementes fixas (11, 23, 37, 41, 59, 61, 73, 89), pares de caixas e cilindros deslocados em escalas de 1e-3, 1 e 1e3, e roda `unir`, `subtrair` e `intersectar`: 72 booleanas, todas aceitas, com casca fechada (nenhuma aresta dirigida sem par nas faces do passo) e volume dentro de 0,5% do da Manifold direta sobre os operandos (ou recusa com motivo, que não ocorreu). Os defeitos plantados são a casca com uma face a menos, que o teste acusa pelas arestas sem par, e o sólido com um vértice puxado, que acusa pelo volume. Os quatro arquivos `booleanas*`, `volume-da-booleana` e `volume-das-booleanas` passam (125 testes), com `npm run arquitetura:check`, `npm run catalogo:check` e a guarda de `carro-suv`, `aviao/fuselagem` e `radiador`. A malha das 147 peças do acervo, com posições, gerada antes e depois (cerca de 6 minutos cada), compara igual: 147 iguais, 0 divergem.
+`procedural/nucleo/operacoes/booleanas-por-escala.test.mjs` gera, por um mulberry32 de sementes fixas (11, 23, 37, 41, 59, 61, 73, 89), pares de caixas e cilindros deslocados em escalas de 1e-3, 1 e 1e3, e roda `unir`, `subtrair` e `intersectar`: 72 booleanas, todas aceitas, com casca fechada (nenhuma aresta dirigida sem par nas faces do passo) e volume dentro de 0,5% do da Manifold direta sobre os operandos (ou recusa com motivo, que não ocorreu). Os defeitos plantados são a casca com uma face a menos, que o teste acusa pelas arestas sem par, e o sólido com um vértice puxado, que acusa pelo volume. Os quatro arquivos `booleanas*`, `volume-da-booleana` e `volume-das-booleanas` passam (125 testes), com `npm run arquitetura:check`, `npm run catalogo:check` e a guarda de `carro-suv`, `aviao/fuselagem` e `radiador`. A malha das 147 peças do acervo, com posições, gerada antes e depois (cerca de 6 minutos cada), compara igual: 147 iguais, 0 divergem. A comparação mede só a malha neutra canônica (impressão sha256 e posições dos vértices), e não os avisos, as recusas ou as medidas de cada peça; e das 147 peças, 0 estão em erro na geração dos dois lados (a ferramenta imprime "147 peças impressas (0 com erro)").
 
 | Hipótese | Ensaio | Resultado medido | Destino |
 | --- | --- | --- | --- |
@@ -160,3 +182,17 @@ Ficaram como estavam, sem mudança de valor nem de conta: as relativas, que já 
 | a booleana de caixas e cilindros deslocados é fechada e dentro de 0,5% do volume da Manifold em qualquer escala | `booleanas-por-escala.test.mjs`, 72 casos, escalas 1e-3, 1 e 1e3 | 72 aceitas, 0 recusadas, nenhuma aresta sem par, todas dentro de 0,5% | ficou |
 | a medida pega casca aberta e volume torto | a casca sem uma face e um vértice puxado, no mesmo teste | as duas são acusadas | ficou |
 | o cilindro entra como sólido pela origem, sem alias | a primeira versão do teste | 36 arestas sem par, o `unir` recusa; os casos ficavam recusados e o teste passava vazio | descartada; alias de laterais e tampas, e o teste exige 90% de aceitas |
+
+### Revisão adversarial: o que mudou depois dela
+
+O teste de propriedade original não discriminava a tabela: `escalaDoPoligono` igual a 0, `fracaoDaSolda` 256 vezes maior, `volumeRelativo` igual a 0,5 e `pisoDaLasca` 1e6 vezes maior deixavam verdes os 9 casos de escala e operação, e o limite de volume do teste lia `T.volumeRelativo`. O teste agora tem um limite fixo de 1e-4 relativo (acima do piso de ruído medido, que fica abaixo de 1e-4 salvo um passo de 1,8e-3 em 601), uma família de pares coplanares (mesma altura e mesma base em y) além dos deslocados, nas três escalas (72 corridas deslocadas e 72 coplanares, todas aceitas), e a contagem de recusadas esperadas (lista vazia) num teste que roda sozinho com `-t`. Mudando uma linha por vez na tabela e rodando o arquivo, cada uma das quatro mudanças derruba pelo menos um teste: `escalaDoPoligono = 0` derruba quatro (os cubos idênticos unidos em 1e-3, 1 e 1e3, a proporção da escala, a tabela e as derivadas), `fracaoDaSolda` 256 vezes maior derruba três (a parede de 15 µm, que passa a ser aceita, as derivadas e os números fixos de 2^-15 e 2^-19), `volumeRelativo = 0,5` derruba a recusa da parede de 15 µm, e `pisoDaLasca` 1e6 vezes maior derruba os casos deslocados e coplanares. Com as quatro suítes das booleanas, as mesmas mudanças derrubam também a parede, as lâminas e os cubos idênticos de `booleanas.test.ts` e `booleanas-varreduras.test.ts`. Nenhuma das quatro derruba os casos coplanares pelo caminho geométrico da `escalaDoPoligono` ou da solda: a geometria gerada, sozinha, não os distingue, e quem os distingue é o par de cubos idênticos (coplanar em todas as faces) e a parede fina, que são casos construídos, não sorteados.
+
+Os literais que ainda tinham papel de tolerância (o parâmetro do trecho 1e-9 e a distância ao quadrado 1e-14 da quebra, o 1e-12 da nota do emparelhamento, o 1e-12 do seno da rotação, o 1e-18 do produto vetorial, o 1e-30 do volume do operando, o 1e12 do amortecimento, o 1e-3 do raio mínimo da busca e o 1e3 da folga) entraram na tabela, e as linhas que serviam a mais de uma decisão (`planoRepetido`, `parametroNoSegmento`, `vetorNulo`, `determinante`, `paradaDoNewton` e `cruzamentoDeEixos`) foram separadas, com o mesmo valor. A distância ao trecho (1e-14, absoluta, ao quadrado) fica como estava e declarada como absoluta: não a tornei relativa. A malha das 147 peças continua igual (147 iguais, 0 divergem, 0 em erro).
+
+Tentativas desta rodada:
+
+| Hipótese | Ensaio | Resultado medido | Destino |
+| --- | --- | --- | --- |
+| cada mudança de tabela da revisão derruba um teste | cada uma aplicada à tabela e o arquivo de propriedade rodado | as quatro derrubam (3, 4, 1 e 8 ou mais testes) | ficou |
+| separar as linhas reusadas e pôr os literais restantes na tabela não muda a malha | `malha:motores gerar --posicoes` e `comparar` | 147 iguais, 0 divergem | ficou |
+| um teste acha literal numérico solto em `booleanas.js` | regex sobre o código sem comentários nem texto, lista de exceções vazia | acha o `1e12` de uma primeira passada; sem achados depois de movido para a tabela | ficou |
