@@ -2,9 +2,28 @@
    os vértices soltos achados pelas faces que ela escreveu, as chaves numéricas por aresta e a conferência coplanar por faces de mesma normal.
    A medida de cada uma é a malha que sai: nenhum vértice solto fica no estado, nenhuma face cita vértice que sumiu, e a política de face coplanar
    continua dando a face do primeiro operando. A própria medida é provada com defeito plantado. */
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 // @ts-expect-error — núcleo herdado em JavaScript.
 import { nucleo } from '../entrada.js';
+
+/* a booleana do núcleo com uma face de prova fora dos operandos: `foraDosOperandos.vs`, quando posto, vira uma face solta (fora de todo
+   sólido) que usa vértices de um operando, posta antes do `subtrair`, que o seleciona só por inteiro: nenhuma operação do acervo cria essa
+   face, e o estado de entrada é o único jeito de ter vértice de operando usado só por face de fora */
+const foraDosOperandos: { vs: number[] | null } = { vs: null };
+vi.mock('./booleanas.js', async (original) => {
+  const modulo: any = await original();
+  return {
+    ...modulo,
+    criarOperacoesBooleanas(servicos: any) {
+      const ops = modulo.criarOperacoesBooleanas(servicos);
+      return { ...ops, subtrair(st: any, a: any, i: number) {
+        if (foraDosOperandos.vs) st.F.set(555555, { ...st.F.get(0), id: 555555, vs: foraDosOperandos.vs });
+        return ops.subtrair(st, a, i);
+      } };
+    },
+  };
+});
+afterEach(() => { foraDosOperandos.vs = null; });
 
 const A = { op: 'cubo', id: 1 }, B = { op: 'cubo', id: 2 };
 const com = (op: string, base: any[], solidos: any[] = [{ origem: A }, { origem: B }]) => [...base, [op, { origemId: 9, solidos }]];
@@ -86,5 +105,24 @@ describe('as arestas da costura (chave numérica por aresta)', () => {
       grau.set(a, (grau.get(a) ?? 0) + 1); grau.set(b, (grau.get(b) ?? 0) + 1);
     }
     for (const g of grau.values()) expect(g % 2).toBe(0);
+  });
+});
+
+describe('o vértice de operando usado só por face de fora dos operandos', () => {
+  /* o canto 6 do cubo A (0,5; 1; 0,5) cai dentro da ferramenta e some do sólido; uma face de fora dele ainda o cita */
+  const cena = () => nucleo(com('subtrair', cubos([0.5, 0.5, 0.5])));
+  it('fica no estado, com a mesma malha do código de antes (a varredura de reserva acha o uso)', () => {
+    foraDosOperandos.vs = [6, 5, 2];
+    const n = cena();
+    expect(n.F.get(555555).vs).toEqual([6, 5, 2]);
+    expect(n.V.has(6)).toBe(true);
+    expect(soltosEPendurados(n).pendurados).toEqual([]);
+    /* os vértices que a ferramenta cortou e nenhuma face de fora cita saem, como sempre: só o 6 foi guardado */
+    const sem = (() => { foraDosOperandos.vs = null; return cena(); })();
+    expect(sem.V.has(6)).toBe(false);
+    expect([...n.V.keys()].filter((v: number) => !sem.V.has(v))).toEqual([6]);
+    expect(JSON.stringify([...n.F.entries()].filter(([k]: any) => k !== 555555))).toBe(JSON.stringify([...sem.F.entries()]));
+    foraDosOperandos.vs = [6, 5, 2];
+    expect(JSON.stringify([[...cena().F.entries()], [...cena().V.entries()]])).toBe(JSON.stringify([[...n.F.entries()], [...n.V.entries()]]));
   });
 });
