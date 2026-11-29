@@ -50,15 +50,41 @@
  *
  *   npm run esqueleto -- --proporcoes=<proporcoes.json> --receita=<receita.js>  --vistas=<pasta>: frente, lado e de cima de cada pose
  *
+ * Encaixes (plano `2026-11-14-modelagem-de-robo`, fatia 2 do método dos encaixes): a seção `esqueleto.encaixes` diz, por junta e por segmento (o segmento é o trecho do pai
+ * até a junta que o nomeia), a família que o ocupa ou nada, e `esqueleto.saidas.montagem` o arquivo da montagem gerada:
+ *
+ *   "encaixes": {
+ *     "juntas":    { "quadril-direito": { "familia": "atuador-de-junta", "parametros": { "diametro": 100 } }, "tronco": null },
+ *     "segmentos": { "joelho-direito": { "familia": "elo-entre-juntas", "parametros": { "forma": 2 } } },   o comprimento é o do segmento no esqueleto
+ *     "limites":   { "larguraMaxima": 180, "folgaDaLinhaDoMeio": 20 }                                      opcional: mm; o comando reprova a cadeia que passar
+ *   }
+ *
+ * O lado espelhado herda o encaixe da junta de origem (declarar o encaixe numa junta espelhada é recusado) e a família se deriva sobre a junta espelhada, sem instância
+ * espelhada: as mesmas receitas, uma cadeia própria posta com a rotação dela. Cada cadeia (juntas com atuador ligadas por elo) vira instâncias postas pelas portas, uma
+ * articulação por junta (com `acompanham` e `moveis`, para a conta de pose única de `src/autoria/pose-de-montagem.js`) e a pose da primeira peça, que leva o eixo da primeira junta e
+ * a direção até a última ao que o esqueleto tem. O eixo executado de cada junta cai sobre o ponto do esqueleto (fora do eixo, até 0,01 mm) e no mesmo sentido; o deslize ao longo
+ * do eixo é relatado por junta, e não escondido.
+ *
  * `npm run proporcoes` sem --escrever também acusa o andaime e as articulações que ficaram para trás. Determinístico: a mesma
  * entrada dá os mesmos bytes. */
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { neutroCanonico } from '../../procedural/nucleo/entrada.js';
+import { sha256Hex } from '../../procedural/nucleo/sha256.js';
+import { criarRegistroDeFamilias } from '../../procedural/familias/index.js';
+import { declaracaoDaJunta, pecasDoAtuador } from '../../procedural/familias/atuador-de-junta/montagem.js';
+import { parametrosDoAtuador } from '../../procedural/familias/atuador-de-junta/tabela.js';
+import { derivar as derivarElo } from '../../procedural/familias/elo-entre-juntas/derivar.js';
+import { parametrosDoElo } from '../../procedural/familias/elo-entre-juntas/tabela.js';
+import { chamar } from '../../src/autoria/chamar-familia.js';
 import { normalizarAndaimeGlobal } from '../../src/autoria/forma-global.js';
+import { resolverPortasDeMontagem } from '../../src/autoria/interfaces-montagem.js';
+import { lerMontagemPersistida } from '../../src/autoria/ler-montagem-persistida.js';
 import { avisosDaPose, posesDoEsqueleto, textoDoAviso } from '../../src/autoria/esqueleto-de-bolas.js';
 import { lerArgumentos } from './argumentos.mjs';
+import { resolverMontagemDaFamilia } from './montagem-da-familia.mjs';
 import { avaliarFormula, ErroDasProporcoes, lerProporcoes, primeiraDiferenca, resolverMedidas } from './proporcoes.mjs';
 
 export const SEGMENTOS_DA_ESFERA = 16;
@@ -70,7 +96,6 @@ const FAMILIAS = ['peca-mecanica', 'veiculo', 'humanoide', 'sistema-articulado']
 const PLANOS = ['x', 'y', 'z'];
 const INDICE = { x: 0, y: 1, z: 2 };
 const ARQUIVOS = [['andaime', 'o andaime'], ['articulacoes', 'as articulações']];
-const OPCIONAIS = [['esqueleto', 'o esqueleto resolvido']];
 
 const objeto = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const arred = (n) => Number(n.toFixed(ARRED));
@@ -117,6 +142,45 @@ function slugDe(valor, campo, ctx) {
 
 const refletir = (v, plano) => v.map((x, i) => (i === INDICE[plano] ? -x : x));
 
+/* ---------- encaixes: a família de cada junta e de cada segmento ---------- */
+
+/** As famílias que um encaixe aceita e o papel de cada uma: a junta leva um atuador e o segmento (do pai até a junta) leva um elo. */
+export const FAMILIAS_DE_ENCAIXE = Object.freeze({ 'atuador-de-junta': 'junta', 'elo-entre-juntas': 'segmento' });
+
+/** Lê `esqueleto.encaixes`: por junta e por segmento, a família (e os parâmetros dela) ou nada. O lado espelhado herda o encaixe da junta de origem. */
+function lerEncaixes(e, juntas, medidas, ctx) {
+  if (e.encaixes === undefined) return null;
+  const onde = 'esqueleto.encaixes';
+  if (!objeto(e.encaixes)) throw new ErroDasProporcoes(`${onde} = ${mostrar(e.encaixes)}`, '{ "juntas": { id: encaixe }, "segmentos": { id: encaixe }, "limites": { ... } }', ctx.conserto(onde));
+  const sobra = Object.keys(e.encaixes).filter((k) => !['juntas', 'segmentos', 'limites'].includes(k));
+  if (sobra.length) throw new ErroDasProporcoes(`${onde} com '${sobra.join("', '")}'`, 'só "juntas", "segmentos" e "limites"', ctx.conserto(onde));
+  const porId = new Map(juntas.map((j) => [j.id, j]));
+  const ler = (secao, papel) => {
+    const dado = e.encaixes[secao] ?? {};
+    if (!objeto(dado)) throw new ErroDasProporcoes(`${onde}.${secao} = ${mostrar(dado)}`, '{ "id-da-junta": { "familia", "parametros" } ou null }', ctx.conserto(`${onde}.${secao}`));
+    const fontes = {};
+    for (const [jid, enc] of Object.entries(dado)) {
+      const campo = `${onde}.${secao}.${jid}`;
+      const j = porId.get(jid);
+      if (!j) throw new ErroDasProporcoes(`${campo}, um id que não existe`, `o id de uma junta: ${juntas.filter((x) => !x.espelhoDe).slice(0, 12).map((x) => x.id).join(', ')}`, ctx.conserto(campo));
+      if (j.espelhoDe) throw new ErroDasProporcoes(`${campo}, uma junta espelhada de '${j.espelhoDe.id}'`, `o encaixe declarado só em '${j.espelhoDe.id}': o lado espelhado o herda, sem medida escrita duas vezes`, ctx.conserto(campo));
+      if (enc === null) continue;
+      if (!objeto(enc) || FAMILIAS_DE_ENCAIXE[enc.familia] !== papel) throw new ErroDasProporcoes(`${campo} = ${mostrar(enc)}`, `null (nada) ou { "familia": ${Object.entries(FAMILIAS_DE_ENCAIXE).filter(([, p]) => p === papel).map(([f]) => `"${f}"`).join(' ou ')}, "parametros": { ... } }`, ctx.conserto(campo));
+      const extras = Object.keys(enc).filter((k) => !['familia', 'parametros'].includes(k));
+      if (extras.length || (enc.parametros !== undefined && !objeto(enc.parametros))) throw new ErroDasProporcoes(`${campo} = ${mostrar(enc)}`, 'só "familia" e "parametros" (um objeto)', ctx.conserto(campo));
+      fontes[jid] = { familia: enc.familia, parametros: enc.parametros ?? {} };
+    }
+    const todas = {};
+    for (const j of juntas) { const fonte = j.espelhoDe?.id ?? j.id; if (fontes[fonte]) todas[j.id] = { ...fontes[fonte], fonte }; }
+    return todas;
+  };
+  const lim = e.encaixes.limites;
+  if (lim !== undefined && (!objeto(lim) || Object.keys(lim).some((k) => !['larguraMaxima', 'folgaDaLinhaDoMeio'].includes(k)))) throw new ErroDasProporcoes(`${onde}.limites = ${mostrar(lim)}`, '{ "larguraMaxima": mm, "folgaDaLinhaDoMeio": mm }', ctx.conserto(`${onde}.limites`));
+  const limites = {};
+  for (const k of Object.keys(lim ?? {})) limites[k] = numeroDe(lim[k], `${onde}.limites.${k}`, medidas, ctx, { positivo: true });
+  return { porJunta: ler('juntas', 'junta'), porSegmento: ler('segmentos', 'segmento'), limites };
+}
+
 /** Lê a seção `esqueleto` e devolve a árvore concreta (espelhos expandidos, números resolvidos, posições em mm). */
 export function resolverEsqueleto(doc, medidas, caminho = '<proporcoes.json>') {
   const ctx = contexto(caminho);
@@ -129,6 +193,9 @@ export function resolverEsqueleto(doc, medidas, caminho = '<proporcoes.json>') {
   }
   if (e.saidas.esqueleto !== undefined && (typeof e.saidas.esqueleto !== 'string' || !e.saidas.esqueleto)) {
     throw new ErroDasProporcoes(`esqueleto.saidas.esqueleto = ${mostrar(e.saidas.esqueleto)}`, 'o caminho do arquivo da árvore resolvida, como "esqueleto.json", ou nenhum', ctx.conserto('esqueleto.saidas.esqueleto'));
+  }
+  if (e.saidas.montagem !== undefined && (typeof e.saidas.montagem !== 'string' || !e.saidas.montagem)) {
+    throw new ErroDasProporcoes(`esqueleto.saidas.montagem = ${mostrar(e.saidas.montagem)}`, 'o caminho do arquivo da montagem gerada dos encaixes, como "montagem-gerada.json", ou nenhum', ctx.conserto('esqueleto.saidas.montagem'));
   }
   if (doc.andaime && curto(doc.andaime.arquivo) === curto(e.saidas.andaime)) {
     throw new ErroDasProporcoes(`o andaime '${curto(e.saidas.andaime)}' declarado em "andaime" e em "esqueleto.saidas"`, 'cada arquivo gerado por uma só seção', ctx.conserto('esqueleto.saidas.andaime'));
@@ -272,12 +339,15 @@ export function resolverEsqueleto(doc, medidas, caminho = '<proporcoes.json>') {
     }
   }
 
+  const juntasResolvidas = juntas.map((j) => ({ ...j, posicao: posicoes.get(j.id) }));
+  const encaixes = lerEncaixes(e, juntasResolvidas, medidas, ctx);
+  if (encaixes && !e.saidas.montagem) throw new ErroDasProporcoes('esqueleto.encaixes sem esqueleto.saidas.montagem', 'o caminho do arquivo da montagem gerada, como { "montagem": "montagem-gerada.json" }', ctx.conserto('esqueleto.saidas'));
   return {
-    id, familia: e.familia, saidas: e.saidas, chao, poses,
+    id, familia: e.familia, saidas: e.saidas, chao, poses, ...(encaixes ? { encaixes } : {}),
     objetivo: e.objetivo ?? `esqueleto-${id}`, alvo: e.alvo ?? `alvo-${id}`,
     intencao: e.intencao ?? `Esqueleto de proporção ${id}: uma bola por junta e um bastão por membro, na pose zero.`,
     raiz,
-    juntas: juntas.map((j) => ({ ...j, posicao: posicoes.get(j.id) })),
+    juntas: juntasResolvidas,
   };
 }
 
@@ -354,6 +424,280 @@ export function esqueletoResolvido(arvore) {
   return json;
 }
 
+/* ---------- a montagem gerada dos encaixes ---------- */
+
+const R12 = (n) => Number(n.toFixed(12));
+const R9 = (n) => Number(n.toFixed(9));
+const R6 = (n) => Number(n.toFixed(6));
+const ponto3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cruz3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const matVec = (m, v) => m.map((l) => ponto3(l, v));
+const matMat = (a, b) => a.map((l) => [0, 1, 2].map((j) => l[0] * b[0][j] + l[1] * b[1][j] + l[2] * b[2][j]));
+const completar = (contrato, parametros) => Object.fromEntries(Object.entries(contrato.parametros).map(([nome, { padrao }]) => [nome, parametros[nome] ?? padrao]));
+const receitaDeComposicao = (ref, id, composicao, argumentos) => ({ meta: { nome: ref }, CHAMADAS_COMPOSICOES: [{ id, composicao, argumentos }], PARAMS: {}, TOPO: {}, ALIASES: [], MATERIAIS: {} });
+
+/** A impressão da malha de uma montagem resolvida: a malha de cada peça e a pose de cada instância (rotação a 12 casas, deslocamento a 9, em metro), na ordem das instâncias. */
+export function hashDaMalha(resolvida) {
+  const partes = resolvida.instancias.map((i) => ({ peca: sha256Hex(JSON.stringify(neutroCanonico(i.definicao.neutro))), rotacao: i.poseMundo.rotacao.map((l) => l.map(R12)), deslocamento: i.poseMundo.deslocamento.map(R9) }));
+  return `sha256:${sha256Hex(JSON.stringify(partes))}`;
+}
+
+/** Quantos pontos de `alvo` não têm, a menos de `tolerancia` mm, um ponto de `candidatos` (grade de células de duas tolerâncias, vizinhança de 27). */
+function pontosSemPar(alvo, candidatos, tolerancia) {
+  const celula = tolerancia * 2;
+  const chave = (p) => p.map((v) => Math.round(v / celula));
+  const grade = new Map();
+  for (const q of candidatos) { const k = chave(q).join(','); if (!grade.has(k)) grade.set(k, []); grade.get(k).push(q); }
+  let semPar = 0;
+  for (const p of alvo) {
+    const [a, b, c] = chave(p);
+    let achou = false;
+    for (let dx = -1; dx <= 1 && !achou; dx++) for (let dy = -1; dy <= 1 && !achou; dy++) for (let dz = -1; dz <= 1 && !achou; dz++) {
+      achou = (grade.get(`${a + dx},${b + dy},${c + dz}`) ?? []).some((q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) <= tolerancia);
+    }
+    if (!achou) semPar += 1;
+  }
+  return semPar;
+}
+
+/**
+ * Quais peças do lado espelhado não saem só com rotação própria: cada peça é `{ id, pontos }` (os vértices no mundo, em mm), `origem` e `espelhada` na mesma ordem, e o reflexo é
+ * pelo plano `plano` ("x", "y" ou "z") que passa por `centro` (mm). Para cada peça devolve `semPar` (os vértices do reflexo da origem sem par na espelhada, e o contrário, com a tolerância em mm),
+ * `deslizeMm` (o quanto a espelhada está deslocada do reflexo ao longo da normal do plano, pelo centro da caixa) e `semParComDeslize` (o mesmo depois de tirar o deslize). A peça com `semParComDeslize` maior que zero é
+ * quiral para esta conta: nenhum giro e deslize dá o reflexo dela, e a perna espelhada pede uma peça refletida (outra receita ou instância espelhada). A com `semPar` maior que zero e `semParComDeslize` zero é
+ * simétrica, mas está fora do reflexo: a rotação própria a põe do mesmo lado, e o arranjo da cadeia é que não é o espelho.
+ */
+export function pecasQuePedemReflexao(origem, espelhada, { plano = 'x', centro = 0, tolerancia = 0.01 } = {}) {
+  const k = INDICE[plano];
+  const meio = (pontos) => { const v = pontos.map((p) => p[k]); return (Math.min(...v) + Math.max(...v)) / 2; };
+  return origem.map((o, i) => {
+    const e = espelhada[i];
+    const refletidos = o.pontos.map((p) => p.map((v, c) => (c === k ? 2 * centro - v : v)));
+    const semPar = pontosSemPar(refletidos, e.pontos, tolerancia) + pontosSemPar(e.pontos, refletidos, tolerancia);
+    const deslize = meio(e.pontos) - meio(refletidos);
+    const deslocados = refletidos.map((p) => p.map((v, c) => (c === k ? v + deslize : v)));
+    const semParComDeslize = pontosSemPar(deslocados, e.pontos, tolerancia) + pontosSemPar(e.pontos, deslocados, tolerancia);
+    return { id: e.id, semPar, deslizeMm: deslize, semParComDeslize, pedeReflexao: semParComDeslize > 0 };
+  });
+}
+
+let REGISTRO = null;
+const familias = () => {
+  if (!REGISTRO) {
+    const registro = criarRegistroDeFamilias();
+    REGISTRO = { atuador: registro.obter('atuador-de-junta'), elo: registro.obter('elo-entre-juntas'), execucao: { registroOperacoes: registro.registroOperacoes, registroComposicoes: registro.registroComposicoes } };
+  }
+  return REGISTRO;
+};
+const LOCAL = new Map();
+const MONTAGENS = new Map();
+
+/* as cadeias: cada junta com atuador começa uma, a menos que um elo a ligue ao pai, que também tem atuador */
+function cadeiasDosEncaixes(arvore, ctx) {
+  const { porJunta, porSegmento } = arvore.encaixes;
+  const porId = new Map(arvore.juntas.map((j) => [j.id, j]));
+  for (const sid of Object.keys(porSegmento)) {
+    const j = porId.get(sid);
+    for (const alvo of [j.pai, sid]) {
+      if (!porJunta[alvo]) throw new ErroDasProporcoes(`esqueleto.encaixes.segmentos.${porSegmento[sid].fonte} com elo, e a junta '${alvo}' sem atuador`, 'um atuador em cada ponta do segmento que leva um elo', ctx.conserto(`esqueleto.encaixes.juntas.${alvo === sid ? porSegmento[sid].fonte : alvo}`));
+    }
+  }
+  const cadeias = [];
+  for (const j of arvore.juntas) {
+    if (!porJunta[j.id] || (porSegmento[j.id] && porJunta[j.pai])) continue;
+    const elos = [{ junta: j, segmento: false }];
+    for (let atual = j; ;) {
+      const filhas = arvore.juntas.filter((f) => f.pai === atual.id && porJunta[f.id] && porSegmento[f.id]);
+      if (filhas.length > 1) throw new ErroDasProporcoes(`a junta '${atual.id}' com ${filhas.length} segmentos de elo (${filhas.map((f) => f.id).join(', ')})`, 'uma cadeia sem ramo: ao máximo um segmento com elo sai de cada junta', ctx.conserto('esqueleto.encaixes.segmentos'));
+      if (!filhas.length) break;
+      elos.push({ junta: filhas[0], segmento: true });
+      atual = filhas[0];
+    }
+    if (elos.length < 2) throw new ErroDasProporcoes(`a cadeia que começa em '${j.id}' com uma junta só`, 'ao menos duas juntas ligadas por um elo, porque a pose da cadeia alinha o eixo da primeira e a direção até a última ao esqueleto', ctx.conserto(`esqueleto.encaixes.segmentos`));
+    cadeias.push({ id: `cadeia-${j.id}`, elos });
+  }
+  return cadeias;
+}
+
+function atuadorDe(enc, campo, ctx) {
+  const { diametro, ...resto } = enc.parametros;
+  try { return { ...parametrosDoAtuador(diametro), ...resto }; } catch (erro) { throw new ErroDasProporcoes(`${campo}.parametros.diametro = ${mostrar(diametro)}`, `um diâmetro da tabela do atuador de junta (${erro.message.split('aceitos: ')[1] ?? '40, 60, 80, 100 ou 120'})`, ctx.conserto(`${campo}.parametros`)); }
+}
+function recusaDaFamilia(campo, erro, ctx) {
+  return new ErroDasProporcoes(`${campo}: ${erro.message}`, 'parâmetros que a família aceita', ctx.conserto(`${campo}.parametros`));
+}
+
+/* a montagem de uma cadeia no referencial dela: a primeira carcaça na identidade e o resto pelas portas */
+function montarCadeia(arvore, cadeia, ctx) {
+  const { porJunta, porSegmento } = arvore.encaixes;
+  const fam = familias();
+  const instancias = []; const etapas = []; const posicoes = []; const receitas = {};
+  const nova = (id, ref) => { instancias.push({ id, alvo: { tipo: 'peca', ref } }); etapas.push(id); };
+  const posicao = (id, instancia, porta, emInstancia, emPorta) => posicoes.push({ id, instancia, porta, em: { instancia: emInstancia, porta: emPorta }, unidade: 'mm', afastamento: 0 });
+  let anterior = null;
+  for (const { junta, segmento } of cadeia.elos) {
+    const enc = porJunta[junta.id];
+    const campo = `esqueleto.encaixes.juntas.${enc.fonte}`;
+    const atuador = atuadorDe(enc, campo, ctx);
+    try { chamar(fam.atuador, 'atuador', atuador); } catch (erro) { throw recusaDaFamilia(campo, erro, ctx); }
+    const pecas = pecasDoAtuador(completar(fam.atuador.contrato, atuador), `${arvore.id}.${enc.fonte}`);
+    Object.assign(receitas, pecas.receitas);
+    const carcaca = `carcaca-${junta.id}`; const saida = `saida-${junta.id}`;
+    if (segmento) {
+      const seg = porSegmento[junta.id];
+      const campoS = `esqueleto.encaixes.segmentos.${seg.fonte}`;
+      if (['comprimento', 'de', 'para'].some((k) => k in seg.parametros)) throw new ErroDasProporcoes(`${campoS}.parametros com comprimento, de ou para`, 'o elo toma o comprimento do segmento do esqueleto e as flanges dos dois atuadores: nada disso se escreve duas vezes', ctx.conserto(`${campoS}.parametros`));
+      let elo;
+      try { elo = parametrosDoElo({ de: anterior.atuador, para: atuador, comprimento: junta.comprimento, ...seg.parametros }); chamar(fam.elo, 'elo', elo); } catch (erro) { throw recusaDaFamilia(campoS, erro, ctx); }
+      const ref = `${arvore.id}.${seg.fonte}.elo`;
+      const { composicao, argumentos } = derivarElo(completar(fam.elo.contrato, elo));
+      receitas[ref] = receitaDeComposicao(ref, 'elo', composicao, argumentos);
+      const idDoElo = `elo-${junta.id}`;
+      nova(idDoElo, ref); posicao(`${idDoElo}-na-saida`, idDoElo, 'boca-a', anterior.saida, 'saida');
+      nova(carcaca, pecas.refs.carcaca); posicao(`${carcaca}-no-elo`, carcaca, 'fixacao', idDoElo, 'boca-b');
+    } else nova(carcaca, pecas.refs.carcaca);
+    nova(saida, pecas.refs.saida); posicao(`${saida}-no-eixo`, saida, 'eixo-da-saida', carcaca, 'eixo');
+    anterior = { atuador, saida };
+  }
+  const articulacoes = cadeia.elos.map(({ junta }) => {
+    const saida = `saida-${junta.id}`;
+    const depois = etapas.slice(etapas.indexOf(saida) + 1);
+    const declaracao = declaracaoDaJunta(junta.id, `carcaca-${junta.id}`, saida, depois);
+    return junta.curso ? { ...declaracao, curso: { ...junta.curso } } : declaracao;
+  });
+  const juntas = cadeia.elos.map(({ junta }) => { const saida = `saida-${junta.id}`; return { id: junta.id, carcaca: `carcaca-${junta.id}`, saida, moveis: etapas.slice(etapas.indexOf(saida)) }; });
+  const gerada = { montagem: { formato: 'mecanifica.montagem', versao: 5, id: `${arvore.id}-${cadeia.id}`, instancias, relacoes: [], etapas, vinculos: [], posicoes }, receitas, articulacoes };
+  const chave = JSON.stringify({ m: gerada.montagem, r: gerada.receitas });
+  if (!LOCAL.has(chave)) LOCAL.set(chave, resolverMontagemDaFamilia({ montar: () => gerada }, {}, fam.execucao));
+  const local = LOCAL.get(chave);
+  if (!local.resolvida) throw new ErroDasProporcoes(`a cadeia '${cadeia.id}' não montou: ${local.problemas.map((p) => p.mensagem).join(' | ')}`, 'a montagem v5 gerada dos encaixes válida e resolvida pelas portas', ctx.conserto('esqueleto.encaixes'));
+  if (local.problemas.length) throw new ErroDasProporcoes(`a cadeia '${cadeia.id}' montou com problema: ${local.problemas.map((p) => p.mensagem).join(' | ')}`, 'nenhum problema', ctx.conserto('esqueleto.encaixes'));
+  return { gerada, local, juntas };
+}
+
+/* o referencial de um eixo e de uma direção: o eixo, a parte da direção perpendicular a ele e o terceiro vetor; nulo se a direção é paralela ao eixo */
+function referencialDe(eixo, direcao) {
+  const perp = direcao.map((v, i) => v - eixo[i] * ponto3(direcao, eixo));
+  if (norma(perp) < 1e-6 * Math.max(1, norma(direcao))) return null;
+  const f2 = unitario(perp);
+  return [eixo, f2, cruz3(eixo, f2)];
+}
+
+const TOLERANCIA_DO_EIXO_MM = 0.01;
+const TOLERANCIA_ANGULAR_GRAUS = 1e-4;
+
+/* a pose da cadeia no esqueleto: gira o eixo da primeira junta e a direção até a última ao que o esqueleto tem, e põe o centro da primeira junta no dela; confere o eixo de cada junta */
+function colocarCadeia(arvore, cadeia, montada, ctx) {
+  const { local } = montada;
+  const instanciasLocais = local.resolvida.instancias.map((i) => ({ id: i.id, neutro: i.definicao.neutro, escala: 1, rotacao: i.poseMundo.rotacao, deslocamento: i.poseMundo.deslocamento }));
+  const portas = resolverPortasDeMontagem(instanciasLocais);
+  const juntas = cadeia.elos.map((e) => e.junta);
+  for (const j of juntas) if (!j.eixo) throw new ErroDasProporcoes(`a junta '${j.id}' com atuador e sem eixo`, 'o eixo de giro da junta que leva um atuador', ctx.conserto(`esqueleto.juntas ${j.id}.eixo`));
+  const eixos = juntas.map((j) => { const p = portas.get(`carcaca-${j.id}.eixo`); return { direcao: unitario(p.eixo), centro: p.centro.map((v) => v * 1000) }; });
+  const ultimo = juntas.length - 1;
+  const fEsq = referencialDe(juntas[0].eixo, juntas[ultimo].posicao.map((v, i) => v - juntas[0].posicao[i]));
+  const fLoc = referencialDe(eixos[0].direcao, eixos[ultimo].centro.map((v, i) => v - eixos[0].centro[i]));
+  if (!fEsq || !fLoc) throw new ErroDasProporcoes(`a cadeia '${cadeia.id}' com a primeira e a última junta em linha com o eixo da primeira`, 'a direção da primeira à última junta fora do eixo da primeira, para a pose da cadeia ficar definida', ctx.conserto('esqueleto.encaixes'));
+  const R = [0, 1, 2].map((r) => [0, 1, 2].map((c) => R12(fEsq[0][r] * fLoc[0][c] + fEsq[1][r] * fLoc[1][c] + fEsq[2][r] * fLoc[2][c])));
+  const t = matVec(R, eixos[0].centro).map((v, i) => R9((juntas[0].posicao[i] - v) / 1000));
+  const desvios = juntas.map((j, k) => {
+    const centro = matVec(R, eixos[k].centro).map((v, i) => v + t[i] * 1000);
+    const v = centro.map((x, i) => x - j.posicao[i]);
+    const ao = ponto3(v, j.eixo);
+    const fora = norma(v.map((x, i) => x - ao * j.eixo[i]));
+    const angulo = (Math.acos(Math.max(-1, Math.min(1, ponto3(matVec(R, eixos[k].direcao), j.eixo)))) * 180) / Math.PI;
+    if (fora > TOLERANCIA_DO_EIXO_MM || angulo > TOLERANCIA_ANGULAR_GRAUS) {
+      throw new ErroDasProporcoes(`o eixo executado da junta '${j.id}' a ${R6(fora)} mm da junta do esqueleto e a ${R6(angulo)} graus do eixo dela`, `o eixo da junta sobre o ponto do esqueleto (até ${TOLERANCIA_DO_EIXO_MM} mm) e no mesmo sentido (até ${TOLERANCIA_ANGULAR_GRAUS} graus)`, ctx.conserto('esqueleto.encaixes'));
+    }
+    return { junta: j.id, aoLongoDoEixoMm: R6(ao), foraDoEixoMm: R6(fora), anguloDoEixoGraus: R6(angulo) };
+  });
+  const instancias = local.resolvida.instancias.map((i) => ({
+    ...i, poseMundo: { rotacao: matMat(R, i.poseMundo.rotacao), deslocamento: matVec(R, i.poseMundo.deslocamento).map((v, k) => v + t[k]) },
+  }));
+  return { pose: { rotacao: R, deslocamento: t }, desvios, instancias };
+}
+
+const pontosNoMundoMm = (i) => [...i.definicao.neutro.V.values()].map((p) => matVec(i.poseMundo.rotacao, p).map((v, k) => (v + i.poseMundo.deslocamento[k]) * 1000));
+
+/**
+ * A montagem v5 gerada dos encaixes do esqueleto: cada cadeia de juntas com atuador (ligadas por elo) posta pelas portas, a primeira peça dela com a pose que leva o eixo da primeira junta
+ * ao do esqueleto, as articulações com `acompanham` e as instâncias que cada junta move (`moveis`, na ordem da raiz para a ponta, para `posarMontagem`), e a conferência: o desvio do eixo
+ * executado contra a junta do esqueleto, a malha, a largura em x e a folga da linha do meio, e, na cadeia espelhada, as peças que pediriam reflexão. Devolve `{ arquivo, resolvida, cadeias }`.
+ */
+export function montagemDosEncaixes(arvore, caminho = '<proporcoes.json>') {
+  const ctx = contexto(caminho);
+  if (!arvore.encaixes) throw new ErroDasProporcoes('nenhuma seção "esqueleto.encaixes"', '"encaixes": { "juntas": { ... }, "segmentos": { ... } }', ctx.conserto('esqueleto.encaixes'));
+  const memo = JSON.stringify({ id: arvore.id, raiz: arvore.raiz, juntas: arvore.juntas.map((j) => ({ id: j.id, pai: j.pai, c: j.comprimento, e: j.eixo, p: j.posicao, k: j.curso, h: j.espelhoDe?.id })), enc: arvore.encaixes });
+  if (MONTAGENS.has(memo)) return MONTAGENS.get(memo);
+  const lista = cadeiasDosEncaixes(arvore, ctx);
+  const cadeias = lista.map((cadeia) => {
+    const montada = montarCadeia(arvore, cadeia, ctx);
+    const colocada = colocarCadeia(arvore, cadeia, montada, ctx);
+    return { ...cadeia, ...montada, ...colocada };
+  });
+  const xDoPlano = arvore.raiz.posicao[0];
+  const resultado = cadeias.map((c) => {
+    const xs = c.instancias.flatMap((i) => pontosNoMundoMm(i).map((p) => p[0]));
+    const minimo = Math.min(...xs); const maximo = Math.max(...xs);
+    const lado = Math.sign(c.elos[0].junta.posicao[0] - xDoPlano);
+    return { ...c, larguraEmX: maximo - minimo, folgaDaLinhaDoMeio: lado === 0 ? null : lado > 0 ? minimo - xDoPlano : xDoPlano - maximo, xMinimo: minimo, xMaximo: maximo };
+  });
+  const { limites } = arvore.encaixes;
+  for (const c of resultado) {
+    if (limites.larguraMaxima !== undefined && c.larguraEmX > limites.larguraMaxima) throw new ErroDasProporcoes(`a cadeia '${c.id}' com ${R6(c.larguraEmX)} mm de largura em x`, `no máximo ${limites.larguraMaxima} mm (esqueleto.encaixes.limites.larguraMaxima)`, ctx.conserto('esqueleto.encaixes'));
+    if (limites.folgaDaLinhaDoMeio !== undefined && c.folgaDaLinhaDoMeio !== null && c.folgaDaLinhaDoMeio < limites.folgaDaLinhaDoMeio) throw new ErroDasProporcoes(`a cadeia '${c.id}' a ${R6(c.folgaDaLinhaDoMeio)} mm da linha do meio`, `ao menos ${limites.folgaDaLinhaDoMeio} mm (esqueleto.encaixes.limites.folgaDaLinhaDoMeio)`, ctx.conserto('esqueleto.encaixes'));
+  }
+  /* o lado espelhado: a peça que só gira e desliza é o reflexo da de origem? */
+  for (const c of resultado) {
+    const cabeca = c.elos[0].junta;
+    if (!cabeca.espelhoDe) continue;
+    const origem = resultado.find((o) => o.elos[0].junta.id === cabeca.espelhoDe.id);
+    if (!origem) continue;
+    const pares = pecasQuePedemReflexao(origem.instancias.map((i) => ({ id: i.id, pontos: pontosNoMundoMm(i) })), c.instancias.map((i) => ({ id: i.id, pontos: pontosNoMundoMm(i) })), { plano: cabeca.espelhoDe.plano, centro: arvore.raiz.posicao[INDICE[cabeca.espelhoDe.plano]] });
+    c.espelho = { de: origem.id, plano: cabeca.espelhoDe.plano, rotacaoIgualAOrigem: JSON.stringify(c.pose.rotacao) === JSON.stringify(origem.pose.rotacao), reflexoExato: pares.every((p) => p.semPar === 0), pecasQuePedemReflexao: pares.filter((p) => p.pedeReflexao).map((p) => p.id), pecasForaDoReflexo: pares.filter((p) => p.semPar > 0).map((p) => ({ id: p.id, deslizeMm: R6(p.deslizeMm) })) };
+  }
+  const montagem = {
+    formato: 'mecanifica.montagem', versao: 5, id: `${arvore.id}-encaixes`,
+    instancias: resultado.flatMap((c) => c.gerada.montagem.instancias.map((i, k) => (k === 0 ? { ...i, pose: { rotacao: c.pose.rotacao, deslocamento: c.pose.deslocamento } } : i))),
+    relacoes: [], etapas: resultado.flatMap((c) => c.gerada.montagem.etapas), vinculos: [], posicoes: resultado.flatMap((c) => c.gerada.montagem.posicoes),
+  };
+  lerMontagemPersistida(montagem);
+  const arquivo = {
+    formato: 'mecanifica.montagem-do-esqueleto@1',
+    nota: `Gerado de esqueleto.encaixes em proporcoes.json por npm run esqueleto (${arvore.id}). Não edite à mão. Cada cadeia de juntas com atuador é posta pelas portas, e a primeira peça dela leva a pose que alinha o eixo da primeira junta e a direção até a última ao esqueleto; o lado espelhado usa as mesmas receitas, com rotação própria.`,
+    montagem,
+    receitas: Object.assign({}, ...resultado.map((c) => c.gerada.receitas)),
+    articulacoes: resultado.flatMap((c) => c.gerada.articulacoes),
+    juntas: resultado.flatMap((c) => c.juntas),
+    conferencia: {
+      cadeias: resultado.map((c) => ({
+        id: c.id, juntas: c.desvios, malha: hashDaMalha(c.local.resolvida), larguraEmXMm: R6(c.larguraEmX), folgaDaLinhaDoMeioMm: c.folgaDaLinhaDoMeio === null ? null : R6(c.folgaDaLinhaDoMeio),
+        ...(c.espelho ? { espelho: c.espelho } : {}),
+      })),
+    },
+  };
+  const resolvida = { instancias: resultado.flatMap((c) => c.instancias) };
+  const saida = { arquivo, resolvida, cadeias: resultado };
+  MONTAGENS.set(memo, saida);
+  return saida;
+}
+
+/** As linhas que o comando imprime sobre a montagem gerada: a malha, a largura e a folga de cada cadeia, o desvio de cada junta e o espelho. */
+export function linhasDaMontagem(montagem) {
+  const mm = (n) => `${n.toFixed(3).replace('.', ',')} mm`;
+  const linhas = [];
+  for (const c of montagem.arquivo.conferencia.cadeias) {
+    linhas.push(`cadeia ${c.id}: malha ${c.malha}, largura em x ${mm(c.larguraEmXMm)}${c.folgaDaLinhaDoMeioMm === null ? '' : `, folga da linha do meio ${mm(c.folgaDaLinhaDoMeioMm)}`}`);
+    for (const j of c.juntas) linhas.push(`  desvio de ${j.junta}: ${mm(j.aoLongoDoEixoMm)} ao longo do eixo, ${mm(j.foraDoEixoMm)} fora dele, ${j.anguloDoEixoGraus.toFixed(4).replace('.', ',')} graus de diferença no eixo`);
+    if (c.espelho) {
+      const e = c.espelho;
+      linhas.push(`  espelho de ${e.de} (plano ${e.plano}), por rotação própria${e.rotacaoIgualAOrigem ? ' (a mesma da origem)' : ''}: ${e.reflexoExato ? 'é o reflexo exato da origem' : 'não é o reflexo exato da origem'}; ${e.pecasQuePedemReflexao.length ? `pediriam reflexão (quirais): ${e.pecasQuePedemReflexao.join(', ')}` : 'nenhuma peça pede reflexão (cada uma é simétrica, a menos de um deslize)'}`);
+      if (e.pecasForaDoReflexo.length) linhas.push(`  fora do reflexo, em mm de deslize ao longo da normal do plano: ${e.pecasForaDoReflexo.map((p) => `${p.id} ${p.deslizeMm.toFixed(3).replace('.', ',')}`).join(', ')}`);
+    }
+  }
+  return linhas;
+}
+
 /** Os avisos de cada pose (a zero primeiro): [{ pose, avisos }]. */
 export function avisosDoEsqueleto(arvore) {
   return posesDoEsqueleto(arvore).map((p) => ({ pose: p.nome, avisos: avisosDaPose(arvore, p.angulos, p.deslocamentoDaRaiz) }));
@@ -372,7 +716,9 @@ export function gerarEsqueleto(caminho) {
     { chave: 'articulacoes', rotulo: 'as articulações', saida: arvore.saidas.articulacoes, caminho: resolve(base, arvore.saidas.articulacoes), json: gerarArticulacoesDoEsqueleto(arvore) },
   ];
   if (arvore.saidas.esqueleto) arquivos.push({ chave: 'esqueleto', rotulo: 'o esqueleto resolvido', saida: arvore.saidas.esqueleto, caminho: resolve(base, arvore.saidas.esqueleto), json: esqueletoResolvido(arvore) });
-  return { arvore, arquivos, base };
+  const montagem = arvore.encaixes ? montagemDosEncaixes(arvore, caminho) : null;
+  if (montagem) arquivos.push({ chave: 'montagem', rotulo: 'a montagem gerada dos encaixes', saida: arvore.saidas.montagem, caminho: resolve(base, arvore.saidas.montagem), json: montagem.arquivo });
+  return { arvore, arquivos, base, montagem };
 }
 
 /** Divergências entre os arquivos gravados e o que a árvore gera; vazia quando concordam. Sem seção "esqueleto", vazia. */
@@ -432,7 +778,8 @@ export function gerarVistasDoEsqueleto(caminho, pastaDeSaida = null) {
 
 const AJUDA = `uso: npm run esqueleto -- --proporcoes=<proporcoes.json> [--escrever] [--estrito] [--vistas=<pasta>] [--json]
   confere a árvore de juntas da seção "esqueleto" e, sem --escrever, que o andaime, as articulações e o esqueleto resolvido gravados batem com ela; sai com 1 se divergirem.
-  --escrever grava o andaime, as articulações e o esqueleto resolvido (se declarado) nos caminhos de "esqueleto.saidas".
+  --escrever grava o andaime, as articulações, o esqueleto resolvido e a montagem gerada dos encaixes (se declarados) nos caminhos de "esqueleto.saidas".
+  Com "esqueleto.encaixes" (a família de cada junta e de cada segmento) gera a montagem v5 das cadeias de juntas, confere que o eixo executado caiu sobre a junta do esqueleto, imprime o desvio por junta, a largura, a folga da linha do meio e, no lado espelhado, as peças que pediriam reflexão.
   Em cada pose (a zero e as de "esqueleto.poses") lista os pares de elementos, bola ou bastão, que se interpenetram (os vizinhos na árvore
   ficam fora da conta) e o elemento abaixo do chão declarado ("esqueleto.chao"). O aviso não reprova.
   --estrito  o aviso de qualquer pose faz o comando sair com 1.
@@ -452,16 +799,18 @@ export function comoCLI(argv, saida = (t) => process.stdout.write(`${t}\n`)) {
   let escrito = null;
   if (args.bandeira('escrever')) escrito = escreverEsqueleto(caminho, doc);
   else divergencias = conferirEsqueleto(caminho, doc);
-  const porPose = avisosDoEsqueleto(gerarEsqueleto(caminho).arvore);
+  const gerado = gerarEsqueleto(caminho);
+  const porPose = avisosDoEsqueleto(gerado.arvore);
   const total = porPose.reduce((n, p) => n + p.avisos.length, 0);
   const vistas = args.opcao('vistas') ? gerarVistasDoEsqueleto(caminho, args.opcao('vistas')) : null;
-  if (json) saida(JSON.stringify({ divergencias, avisos: porPose, ...(vistas ? { vistas } : {}) }, null, 2));
+  if (json) saida(JSON.stringify({ divergencias, avisos: porPose, ...(gerado.montagem ? { montagem: gerado.montagem.arquivo.conferencia } : {}), ...(vistas ? { vistas } : {}) }, null, 2));
   else {
     if (escrito) saida(escrito.length ? `escrito: ${escrito.join(', ')}` : 'nada a escrever: o andaime, as articulações e o esqueleto resolvido já concordam');
     else if (!divergencias.length) saida('esqueleto, andaime e articulações concordam');
     else { saida(`${divergencias.length} divergência(s):`); for (const d of divergencias) saida(`- ${d.mensagem}`); }
     saida(`poses: ${porPose.map((p) => `${p.pose} (${p.avisos.length ? `${p.avisos.length} aviso(s)` : 'sem aviso'})`).join(', ')}`);
     for (const p of porPose) for (const a of p.avisos) saida(`aviso: ${textoDoAviso(p.pose, a)}`);
+    if (gerado.montagem) for (const linha of linhasDaMontagem(gerado.montagem)) saida(linha);
     if (vistas) for (const v of vistas) saida(`vistas da pose '${v.pose}': ${v.imagens.join(', ') || v.pasta}`);
   }
   return divergencias.length || (args.bandeira('estrito') && total) ? 1 : 0;

@@ -1,0 +1,211 @@
+/* perna-gerada.test.mjs — a fatia 2 do método dos encaixes: as duas pernas do esqueleto humanoide saem da seção `esqueleto.encaixes` de proporcoes.json, e a perna direita tem a mesma malha que a
+ * perna estreita aprovada (perna-estreita.mjs). A medida: a impressão da malha (`hashDaMalha`) igual à da fixture, o desvio do eixo executado contra a junta do esqueleto (o joelho desliza 57 mm em x),
+ * a largura e a folga da linha do meio nos limites do gate da perna estreita, o lado esquerdo sem medida escrita duas vezes e trocar `comprimentoDaCoxa` movendo as duas pernas.
+ * Cada medida tem o defeito plantado que ela acusa. */
+import { cpSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { conferirArticulacao } from '../../../src/autoria/conferir-articulacao.js';
+import { posarEsqueleto } from '../../../src/autoria/esqueleto-de-bolas.js';
+import { resolverPortasDeMontagem } from '../../../src/autoria/interfaces-montagem.js';
+import { posarMontagem } from '../../../src/autoria/pose-de-montagem.js';
+import { conferirEsqueleto, escreverEsqueleto, gerarEsqueleto, hashDaMalha, pecasQuePedemReflexao } from '../../modelar/esqueleto.mjs';
+import { FOLGA_MINIMA, LARGURA_MAXIMA, resolverPernaEstreita } from './perna-estreita.mjs';
+
+const BASE = 'procedural/pecas/esqueleto-humanoide/proporcoes.json';
+const LONGAS = 'procedural/pecas/esqueleto-humanoide/variantes/pernas-longas/proporcoes.json';
+const real = gerarEsqueleto(BASE);
+const coxaLonga = () => gerarEsqueleto(copia((d) => { d.medidas.comprimentoDaCoxa = 450; }));
+const [direita, esquerda] = real.montagem.cadeias;
+const conferencia = real.montagem.arquivo.conferencia.cadeias;
+
+/** Uma cópia de proporcoes.json numa pasta temporária, com `mudar(doc)` aplicado. */
+function copia(mudar = () => {}, de = BASE) {
+  const pasta = mkdtempSync(join(tmpdir(), 'encaixes-'));
+  const doc = JSON.parse(readFileSync(de, 'utf8'));
+  mudar(doc);
+  const caminho = join(pasta, 'proporcoes.json');
+  writeFileSync(caminho, `${JSON.stringify(doc, null, 2)}\n`);
+  return caminho;
+}
+const recusa = (mudar, padrao) => expect(() => gerarEsqueleto(copia(mudar))).toThrow(padrao);
+const centros = (resolvida, prefixo) => {
+  const portas = resolverPortasDeMontagem(resolvida.instancias.map((i) => ({ id: i.id, neutro: i.definicao.neutro, escala: 1, rotacao: i.poseMundo.rotacao, deslocamento: i.poseMundo.deslocamento })));
+  return Object.fromEntries(['quadril', 'joelho', 'tornozelo'].map((n) => [n, portas.get(`carcaca-${n}-${prefixo}.eixo`).centro.map((v) => v * 1000)]));
+};
+
+describe('a perna direita gerada dos encaixes', () => {
+  it('tem a mesma malha que a perna estreita aprovada (a impressão da malha, em metro e a 9 casas)', () => {
+    const fixture = resolverPernaEstreita();
+    expect(fixture.problemas).toEqual([]);
+    expect(conferencia[0].malha).toBe(hashDaMalha(fixture.resolvida));
+    expect(conferencia[1].malha).toBe(conferencia[0].malha);
+  });
+
+  it('o eixo executado cai sobre a junta do esqueleto, e o joelho desliza 57 mm em x (o relato, que não se esconde)', () => {
+    const ao = (c) => c.juntas.map((j) => [j.junta, j.aoLongoDoEixoMm, j.foraDoEixoMm]);
+    expect(ao(conferencia[0])).toEqual([['quadril-direito', 0, 0], ['joelho-direito', 57, 0], ['tornozelo-direito', 0, 0]]);
+    expect(ao(conferencia[1])).toEqual([['quadril-esquerdo', 0, 0], ['joelho-esquerdo', 57, 0], ['tornozelo-esquerdo', 0, 0]]);
+    for (const j of conferencia.flatMap((c) => c.juntas)) expect(j.anguloDoEixoGraus).toBeLessThan(1e-4);
+  });
+
+  it('a largura fica abaixo de 180 mm e a folga da linha do meio acima de 20 mm, os limites do gate da perna estreita, nas duas pernas', () => {
+    expect(real.arvore.encaixes.limites).toEqual({ larguraMaxima: LARGURA_MAXIMA, folgaDaLinhaDoMeio: FOLGA_MINIMA });
+    for (const c of conferencia) {
+      expect(c.larguraEmXMm).toBeLessThan(LARGURA_MAXIMA);
+      expect(c.larguraEmXMm).toBeCloseTo(85, 3);
+      expect(c.folgaDaLinhaDoMeioMm).toBeGreaterThan(FOLGA_MINIMA);
+    }
+  });
+
+  it('a montagem v5 tem oito instâncias por perna, só a primeira de cada cadeia com pose, e as articulações com o curso do esqueleto', () => {
+    const { montagem, articulacoes } = real.montagem.arquivo;
+    expect(montagem.instancias).toHaveLength(16);
+    expect(montagem.instancias.filter((i) => i.pose).map((i) => i.id)).toEqual(['carcaca-quadril-direito', 'carcaca-quadril-esquerdo']);
+    expect(montagem.posicoes).toHaveLength(14);
+    expect(articulacoes.map((a) => [a.id, a.curso.minimo, a.curso.maximo])).toEqual([['quadril-direito', -30, 125], ['joelho-direito', 0, 140], ['tornozelo-direito', -45, 25], ['quadril-esquerdo', -30, 125], ['joelho-esquerdo', 0, 140], ['tornozelo-esquerdo', -45, 25]]);
+  });
+});
+
+describe('o lado esquerdo sai do espelho do esqueleto', () => {
+  it('não tem medida escrita duas vezes: o encaixe do lado esquerdo é recusado e as mesmas receitas servem às duas pernas', () => {
+    const { montagem, receitas } = real.montagem.arquivo;
+    expect(Object.keys(receitas)).toHaveLength(8);
+    const refs = (lado) => montagem.instancias.filter((i) => i.id.endsWith(lado)).map((i) => i.alvo.ref);
+    expect(refs('esquerdo')).toEqual(refs('direito'));
+    recusa((d) => { d.esqueleto.encaixes.juntas['quadril-esquerdo'] = { familia: 'atuador-de-junta', parametros: { diametro: 100 } }; }, /encaixes\.juntas\.quadril-esquerdo, uma junta espelhada de 'quadril-direito'/);
+  });
+
+  it('sai só com rotação própria, sem instância espelhada: toda pose tem determinante +1 e é a mesma rotação da direita', () => {
+    const det = (m) => m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0]) + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]);
+    for (const i of [...direita.instancias, ...esquerda.instancias]) expect(det(i.poseMundo.rotacao)).toBeCloseTo(1, 9);
+    expect(esquerda.pose.rotacao).toEqual(direita.pose.rotacao);
+    expect(conferencia[1].espelho).toMatchObject({ de: 'cadeia-quadril-direito', plano: 'x', rotacaoIgualAOrigem: true });
+  });
+
+  it('diz que a perna esquerda não é o reflexo exato, e quais peças pediriam reflexão: os atuadores, que são chatos, e não as chapas', () => {
+    const e = conferencia[1].espelho;
+    expect(e.reflexoExato).toBe(false);
+    expect(e.pecasQuePedemReflexao).toEqual(['carcaca-quadril-esquerdo', 'saida-quadril-esquerdo', 'carcaca-joelho-esquerdo', 'saida-joelho-esquerdo', 'carcaca-tornozelo-esquerdo', 'saida-tornozelo-esquerdo']);
+    expect(e.pecasForaDoReflexo.map((p) => p.id)).toContain('elo-joelho-esquerdo');
+  });
+
+  it('a medida do reflexo enxerga o defeito: um tetraedro de lados diferentes (quiral) pede reflexão, e o simétrico e o refletido não', () => {
+    const quiral = [[0, 0, 0], [3, 0, 0], [0, 2, 0], [0, 0, 1]];
+    const refletir = (pts, c = 0) => pts.map(([x, y, z]) => [2 * c - x, y, z]);
+    const por = (o, e) => pecasQuePedemReflexao([{ id: 'p', pontos: o }], [{ id: 'p', pontos: e }], { plano: 'x', centro: 0 })[0];
+    expect(por(quiral, refletir(quiral))).toMatchObject({ semPar: 0, pedeReflexao: false });
+    expect(por(quiral, quiral.map(([x, y, z]) => [x - 10, y, z]))).toMatchObject({ pedeReflexao: true });
+    const simetrico = [[-1, 0, 0], [1, 0, 0], [0, 2, 0], [0, 0, 1]];
+    expect(por(simetrico, simetrico.map(([x, y, z]) => [x - 7, y, z]))).toMatchObject({ semParComDeslize: 0, pedeReflexao: false });
+    expect(por(simetrico, simetrico.map(([x, y, z]) => [x - 7, y, z]).concat([[9, 9, 9]])).pedeReflexao).toBe(true);
+  });
+});
+
+describe('o esqueleto move as duas pernas', () => {
+  it('trocar comprimentoDaCoxa, e só ele, afasta o quadril do joelho nas duas pernas, e o resto do corpo sobe junto, com o eixo executado sobre a junta nova', () => {
+    const base = gerarEsqueleto(BASE);
+    const longa = coxaLonga();
+    for (const lado of ['direito', 'esquerdo']) {
+      const antes = centros(base.montagem.resolvida, lado); const depois = centros(longa.montagem.resolvida, lado);
+      expect(depois.quadril[1] - antes.quadril[1], `quadril ${lado}`).toBeCloseTo(19, 3);
+      expect(depois.joelho[1] - antes.joelho[1], `joelho ${lado}`).toBeCloseTo(0, 3);
+      expect(depois.tornozelo[1] - antes.tornozelo[1], `tornozelo ${lado}`).toBeCloseTo(0, 3);
+      expect(depois.quadril[1] - depois.joelho[1], `coxa ${lado}`).toBeCloseTo(450, 3);
+    }
+    expect(longa.montagem.arquivo.conferencia.cadeias.every((c) => c.juntas.every((j) => j.foraDoEixoMm === 0))).toBe(true);
+    /* a impressão da malha enxerga a mudança: a coxa de 450 mm não tem a malha da de 431 */
+    expect(longa.montagem.arquivo.conferencia.cadeias[0].malha).not.toBe(conferencia[0].malha);
+  });
+
+  it('a variante de pernas longas sai com o mesmo comando, as duas pernas com a coxa e a canela 4% maiores', () => {
+    const v = gerarEsqueleto(LONGAS);
+    const c = centros(v.montagem.resolvida, 'direito');
+    expect(c.quadril[1] - c.joelho[1]).toBeCloseTo(431 * 1.04, 3);
+    expect(c.joelho[1] - c.tornozelo[1]).toBeCloseTo(431 * 1.04, 3);
+  });
+});
+
+describe('o arquivo gerado é determinístico e a conferência acusa o que ficou para trás', () => {
+  it('os arquivos gravados da base e da variante batem, e duas gerações dão os mesmos bytes', () => {
+    expect(conferirEsqueleto(BASE)).toEqual([]);
+    expect(conferirEsqueleto(LONGAS)).toEqual([]);
+    expect(JSON.stringify(gerarEsqueleto(BASE).montagem.arquivo)).toBe(JSON.stringify(real.montagem.arquivo));
+  });
+
+  it('mudar uma medida sem regenerar acusa a montagem gerada defasada, e --escrever a conserta', () => {
+    const pasta = mkdtempSync(join(tmpdir(), 'encaixes-'));
+    cpSync('procedural/pecas/esqueleto-humanoide', pasta, { recursive: true, filter: (f) => !f.includes('variantes') });
+    const caminho = join(pasta, 'proporcoes.json');
+    const doc = JSON.parse(readFileSync(caminho, 'utf8'));
+    expect(conferirEsqueleto(caminho)).toEqual([]);
+    doc.medidas.comprimentoDaCoxa = 450;
+    writeFileSync(caminho, `${JSON.stringify(doc, null, 2)}\n`);
+    const divergencias = conferirEsqueleto(caminho);
+    expect(divergencias.map((d) => d.lugar.split(/[.\[]/)[0])).toContain('montagem-gerada');
+    expect(divergencias.find((d) => d.lugar.startsWith('montagem-gerada.json')).mensagem).toMatch(/npm run esqueleto -- --proporcoes=.* --escrever/);
+    expect(escreverEsqueleto(caminho)).toContain('montagem-gerada.json');
+    expect(conferirEsqueleto(caminho)).toEqual([]);
+  });
+});
+
+describe('as recusas dizem o recebido, o esperado e o comando', () => {
+  it('um eixo do esqueleto que o atuador não segue: o joelho em z em vez de x', () => {
+    recusa((d) => { d.esqueleto.juntas.find((j) => j.id === 'joelho-direito').eixo = [0, 0, 1]; }, /o eixo executado da junta 'joelho-direito' a .* mm da junta do esqueleto e a 90 graus do eixo dela; esperava o eixo da junta sobre o ponto do esqueleto/);
+  });
+  it('o sentido do giro invertido: o eixo do joelho em −x acusa 180 graus', () => {
+    recusa((d) => { d.esqueleto.juntas.find((j) => j.id === 'joelho-direito').eixo = [-1, 0, 0]; }, /o eixo executado da junta 'joelho-direito' a 0 mm da junta do esqueleto e a 180 graus/);
+  });
+  it('a largura acima do limite', () => recusa((d) => { d.esqueleto.encaixes.limites.larguraMaxima = 80; }, /a cadeia 'cadeia-quadril-direito' com 85 mm de largura em x; esperava no máximo 80 mm/));
+  it('a folga da linha do meio abaixo do limite: o quadril mais perto do meio', () => recusa((d) => { d.medidas.larguraDoQuadril = 20; d.esqueleto.encaixes.limites.folgaDaLinhaDoMeio = 20; }, /a cadeia 'cadeia-quadril-direito' a .* mm da linha do meio; esperava ao menos 20 mm/));
+  it('um diâmetro fora da tabela do atuador', () => recusa((d) => { d.esqueleto.encaixes.juntas['joelho-direito'].parametros.diametro = 90; }, /encaixes\.juntas\.joelho-direito\.parametros\.diametro = 90; esperava um diâmetro da tabela/));
+  it('um elo sem atuador numa ponta', () => recusa((d) => { delete d.esqueleto.encaixes.juntas['tornozelo-direito']; }, /encaixes\.segmentos\.tornozelo-direito com elo, e a junta 'tornozelo-direito' sem atuador/));
+  it('o comprimento do elo escrito à mão, que o esqueleto já dá', () => recusa((d) => { d.esqueleto.encaixes.segmentos['joelho-direito'].parametros.comprimento = 431; }, /parametros com comprimento, de ou para; esperava o elo toma o comprimento do segmento do esqueleto/));
+  it('uma família que não é de encaixe', () => recusa((d) => { d.esqueleto.encaixes.juntas['quadril-direito'].familia = 'dobradica'; }, /encaixes\.juntas\.quadril-direito = .*dobradica.*; esperava null \(nada\) ou \{ "familia": "atuador-de-junta"/));
+  it('encaixes sem o arquivo de saída', () => recusa((d) => { delete d.esqueleto.saidas.montagem; }, /esqueleto\.encaixes sem esqueleto\.saidas\.montagem/));
+  it('um encaixe nulo é nada: sem o atuador do quadril e o elo da coxa, o joelho e o tornozelo ficam numa cadeia de duas juntas em cada lado', () => {
+    const g = gerarEsqueleto(copia((d) => { d.esqueleto.encaixes.juntas['quadril-direito'] = null; d.esqueleto.encaixes.segmentos['joelho-direito'] = null; }));
+    expect(g.montagem.arquivo.conferencia.cadeias.map((c) => c.id)).toEqual(['cadeia-joelho-direito', 'cadeia-joelho-esquerdo']);
+  });
+});
+
+describe('a conta de pose única aceita as juntas geradas, nas duas pernas', () => {
+  const { arvore, montagem } = real;
+  const juntasDe = (lado) => {
+    const portas = resolverPortasDeMontagem(montagem.resolvida.instancias.map((i) => ({ id: i.id, neutro: i.definicao.neutro, escala: 1, rotacao: i.poseMundo.rotacao, deslocamento: i.poseMundo.deslocamento })));
+    return montagem.arquivo.juntas.filter((j) => j.id.endsWith(lado)).map((j) => { const p = portas.get(`${j.carcaca}.eixo`); return { id: j.id, tipo: 'revolucao', eixo: p.eixo, centro: p.centro, moveis: j.moveis }; });
+  };
+  const centroNaPose = (resolvida, id) => {
+    const portas = resolverPortasDeMontagem(resolvida.instancias.map((i) => ({ id: i.id, neutro: i.definicao.neutro, escala: 1, rotacao: i.poseMundo.rotacao, deslocamento: i.poseMundo.deslocamento })));
+    return portas.get(`carcaca-${id}.eixo`).centro.map((v) => v * 1000);
+  };
+  const sentado = arvore.poses.find((p) => p.nome === 'sentado');
+  for (const lado of ['direito', 'esquerdo']) {
+    it(`a perna ${lado} sentada fica onde posarEsqueleto põe as juntas, a menos de 0,01 mm em y e z`, () => {
+      const juntas = juntasDe(lado);
+      const valores = Object.fromEntries(juntas.map((j) => [j.id, ((sentado.angulos[j.id] ?? 0) * Math.PI) / 180]));
+      const posada = posarMontagem(montagem.resolvida, juntas, valores);
+      const alvo = posarEsqueleto(arvore, sentado.angulos);
+      for (const j of juntas) {
+        const c = centroNaPose(posada, j.id);
+        const antes = centroNaPose(montagem.resolvida, j.id);
+        const esperado = alvo.get(j.id);
+        /* y e z contra o esqueleto sem o deslocamento da raiz (a perna não tem corpo que baixar); x contra o que a junta já tinha */
+        expect(Math.abs(c[1] - esperado[1]), `${j.id} y`).toBeLessThanOrEqual(0.01);
+        expect(Math.abs(c[2] - esperado[2]), `${j.id} z`).toBeLessThanOrEqual(0.01);
+        expect(Math.abs(c[0] - antes[0]), `${j.id} x`).toBeLessThanOrEqual(0.01);
+      }
+    });
+  }
+  it('a conta recusa moveis incoerentes com a árvore: a ordem trocada da raiz para a ponta', () => {
+    const juntas = juntasDe('direito').reverse();
+    expect(() => posarMontagem(montagem.resolvida, juntas, {})).toThrow(/as juntas vão da raiz para a ponta/);
+  });
+  it('o curso do joelho esquerdo, gerado do espelho, passa sem colisão', () => {
+    const declaracao = montagem.arquivo.articulacoes.find((a) => a.id === 'joelho-esquerdo');
+    const r = conferirArticulacao(montagem.resolvida, declaracao);
+    expect(r.recusa).toEqual([]);
+    expect(r.ok).toBe(true);
+  }, 120000);
+}, 120000);
