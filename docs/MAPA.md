@@ -6,6 +6,7 @@
 > algum arquivo-fonte estiver sem cabeçalho.
 
 2560 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2546 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -589,8 +590,9 @@
 
 ## docs/modelar/banco-de-provas/reduzir-poligonos-2026-11-27/
 
-- `README.md` — Reduzir polígonos: o redutor de malha e a medida no furgão (fatia 1)
+- `README.md` — Reduzir polígonos: o redutor de malha, a exportação e o aviso de densidade (fatias 1 e 2)
 - `conferir-reducao.mjs` — conferir-reducao.mjs — a conferência independente do redutor de malha (tools/modelar/reduzir-malha.mjs).
+- `densidade-do-acervo.mjs` — densidade-do-acervo.mjs — mede faces por decímetro quadrado e fração plana por parte em todas as peças do acervo, para fixar o limiar do aviso de densidade d…
 - `luz-rasante.mjs` — luz-rasante.mjs — a luz rasante da malha original e da reduzida lado a lado, em software, com a diferença.
 - `medir-furgao.mjs` — medir-furgao.mjs — a medida do redutor no furgão realista: triângulos antes e depois por parte, desvio medido por código separado, tempo, repetição e a luz r…
 
@@ -4287,6 +4289,7 @@
 - `derivar-impacto-montagem.test.ts` — Prova mapa de impacto local, direto, indireto e determinístico.
 - `derivar-roteiro-revalidacao.test.ts` — Prova roteiro de revalidação assistida, sem correção ou veredito global.
 - `descrever-composicoes.test.mjs` — descrever-composicoes.test.mjs — a porta de avisos das operações de composição no `descrever`: o que o resultado da operação traz e o que a conferência dela …
+- `descrever-densidade.test.mjs` — descrever-densidade.test.mjs — o aviso de densidade do `descrever` (plano "reduzir polígonos", fatia 2): a parte densa é avisada, a normal não, e o aviso não…
 - `descrever-gesto.mjs` — descrever-gesto.mjs — ler a edição da bancada em palavras, antes de reescrever.
 - `descrever-montagem-persistida.mjs` — descrever-montagem-persistida.mjs — CLI confinada do contexto JSON para IA.
 - `descrever-montagem-persistida.test.ts` — Prova a CLI confinada que descreve montagem persistida arbitrária em JSON.

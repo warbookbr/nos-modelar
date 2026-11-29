@@ -7,6 +7,7 @@ import { separarCorpos } from '../../modulos/exportador-cad/src/separar-corpos.j
 import { normalizarMaterial } from '../../src/autoria/material-da-receita.js';
 import { executarReceita } from '../../src/autoria/executar-receita.js';
 import { importarReceita } from './importar-receita.mjs';
+import { reduzirMalha, TOLERANCIA_MM, NORMAL_GRAUS } from './reduzir-malha.mjs';
 import { avisoDeCache, lerEntradaDeMedida, opcaoDaLinha } from './entrada-de-medida.mjs';
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
@@ -105,6 +106,9 @@ export function parseArgs(args = process.argv.slice(2)) {
     comTextura: false,
     opcao: 1,
     pularFaceSemArea: false,
+    reduzir: false,
+    toleranciaMm: TOLERANCIA_MM,
+    normalGraus: NORMAL_GRAUS,
   };
 
   for (const arg of args) {
@@ -128,6 +132,12 @@ export function parseArgs(args = process.argv.slice(2)) {
       opcoes.comTextura = true;
     } else if (arg === '--pular-face-sem-area') {
       opcoes.pularFaceSemArea = true;
+    } else if (arg === '--reduzir') {
+      opcoes.reduzir = true;
+    } else if (arg.startsWith('--tolerancia-mm=')) {
+      opcoes.toleranciaMm = Number(arg.slice('--tolerancia-mm='.length));
+    } else if (arg.startsWith('--normal-graus=')) {
+      opcoes.normalGraus = Number(arg.slice('--normal-graus='.length));
     } else if (arg.startsWith('--opcao=')) {
       opcoes.opcao = opcaoDaLinha(arg.slice('--opcao='.length).trim());
     } else if (arg === '--diagnostico=json') {
@@ -236,6 +246,9 @@ export async function exportarArquivoObj(opcoesArg) {
     moduloTextura,
     opcao = 1,
     pularFaceSemArea = false,
+    reduzir = false,
+    toleranciaMm = TOLERANCIA_MM,
+    normalGraus = NORMAL_GRAUS,
     carregada = null,
   } = opcoesArg;
 
@@ -246,6 +259,19 @@ export async function exportarArquivoObj(opcoesArg) {
   conferirSemOrfaos(nome, neutro.orfaos);
   let facesPuladas = [];
   if (pularFaceSemArea) ({ neutro, puladas: facesPuladas } = semFaceSemArea(neutro, tolerancia));
+  /* O redutor devolve um derivado em triângulos, e o `neutro` que o núcleo mede e recorta não é tocado: a exportação grava o derivado. */
+  let reducao = null;
+  if (reduzir) {
+    if (!(Number.isFinite(toleranciaMm) && toleranciaMm > 0) || !(Number.isFinite(normalGraus) && normalGraus > 0)) {
+      throw new Error(`exportar-obj: --tolerancia-mm=${toleranciaMm} e --normal-graus=${normalGraus} precisam ser números finitos e positivos (padrão ${TOLERANCIA_MM} mm e ${NORMAL_GRAUS} graus).`);
+    }
+    const inicio = performance.now();
+    const reduzida = reduzirMalha(neutro, { toleranciaMm, normalGraus });
+    reducao = { ...reduzida.estatisticas, ms: Math.round(performance.now() - inicio) };
+    /* a exportação pede id de face inteiro, e o redutor nomeia o segundo triângulo de uma face `${id}#1`: os triângulos ganham o número da ordem */
+    let proximo = 1;
+    neutro = { V: reduzida.V, F: new Map([...reduzida.F.values()].map((f) => { const id = proximo++; return [id, { ...f, id }]; })) };
+  }
 
   const nomeNormalizado = nome.replace(/[^a-zA-Z0-9_-]/g, '_');
   const normalizadas = validarOpcoes({
@@ -332,6 +358,7 @@ export async function exportarArquivoObj(opcoesArg) {
     diagnostico: resultado.diagnostico,
     diagnosticoJson,
     facesPuladas,
+    reducao,
   };
 }
 
@@ -350,6 +377,9 @@ async function main() {
       process.stderr.write('  --opcao=<n>             Com um esboço 2.0 (.esboco.mjs ou .esboco.json), a opção a exportar (padrão 1)\n');
       process.stderr.write('  --sem-cache             Monta o esboço ou a receita de novo, sem ler a montagem guardada em tmp/cache-de-medida/\n');
       process.stderr.write('  --pular-face-sem-area   Pula, com aviso e a lista das faces, a face que não se triangula sem triângulo de área nula\n');
+      process.stderr.write('  --reduzir               Grava um derivado com menos triângulos (a malha que o núcleo mede não muda); sem a opção, a saída é a de sempre\n');
+      process.stderr.write('  --tolerancia-mm=<mm>    Com --reduzir, o teto de desvio de posição (padrão 0.05)\n');
+      process.stderr.write('  --normal-graus=<graus>  Com --reduzir, o teto de desvio de normal (padrão 2)\n');
       process.stderr.write('  --diagnostico=json      Emite diagnóstico detalhado em JSON no stdout\n');
       process.exit(1);
     }
@@ -376,6 +406,7 @@ async function main() {
         arquivo: res.caminhoRelativo,
         bytes: res.tamanhoBytes,
         diagnostico: res.diagnostico,
+        ...(res.reducao ? { reducao: res.reducao } : {}),
       }, null, 2) + '\n');
     } else {
       process.stdout.write(`Exportação Wavefront OBJ concluída com sucesso!\n`);
@@ -384,6 +415,9 @@ async function main() {
       process.stdout.write(`Corpos:   ${res.diagnostico.totalCorpos}\n`);
       process.stdout.write(`Vértices: ${res.diagnostico.totalVertices}\n`);
       process.stdout.write(`Faces:    ${res.diagnostico.totalTriangulos} triângulos\n`);
+      if (res.reducao) {
+        process.stdout.write(`Redução:  ${res.reducao.triangulosAntes} -> ${res.reducao.triangulosDepois} triângulos (teto ${res.reducao.toleranciaMm} mm e ${res.reducao.normalGraus} graus), em ${res.reducao.ms} ms\n`);
+      }
       for (const arquivo of res.arquivosTextura) {
         process.stdout.write(`Textura:  ${arquivo}\n`);
       }

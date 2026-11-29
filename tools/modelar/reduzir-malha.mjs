@@ -15,7 +15,7 @@
  * (2) as amostras de cada triângulo novo (uma grade baricêntrica de três divisões) ficam a no máximo o teto interno da malha original,
  * medidas numa grade espacial sobre os triângulos originais, (3) a normal do triângulo novo fica a no máximo `normalGraus` x `margemNormal`
  * (0,5) da normal de cada triângulo original ao redor de um vértice liso que ele absorveu (o vértice de uma linha de feição pede um
- * triângulo novo perto de cada face original dele, do lado dela), e (4) o triângulo novo não vira de lado (a normal fica a `normalGraus` x `margemNormal` da que ele substitui e da dos triângulos que somem) nem vira lasca (qualidade mínima `QUALIDADE_MINIMA`, ou a que o triângulo já tinha). O colapso que não passa é recusado.
+ * triângulo novo perto de cada face original dele, do lado dela), e a mesma normal vale para o triângulo novo mais perto do CENTRO e de cada amostra de uma grade baricêntrica de oito divisões de cada face original do vértice (faixa estreita entre faixas de normais diferentes, e o desvio perto da aresta chega a 2,6 vezes o do centro), conferidas só quando algum triângulo novo passa do teto; e, no sentido da ida, a normal de cada triângulo novo (centro e as amostras de dentro de uma grade de oito divisões, a mesma da conferência) contra a do triângulo original mais perto, sem contar a amostra em que dois originais de normais diferentes (mais de 0,5 grau) empatam em distância (a 0,0001 mm), e (4) o triângulo novo não vira de lado (a normal fica a `normalGraus` x `margemNormal` da que ele substitui e da dos triângulos que somem) nem vira lasca (qualidade mínima `QUALIDADE_MINIMA`, ou a que o triângulo já tinha). O colapso que não passa é recusado.
  * O teto interno é `toleranciaMm` x `margem` (0,65), porque o redutor mede vértices e amostras e o desvio verdadeiro passa por pontos entre
  * elas: nas partes curvas do furgão o desvio medido por amostragem fina foi até 1,45 vez o dos vértices. A conferência de que o teto declarado
  * valeu é de outro código: `docs/modelar/banco-de-provas/reduzir-poligonos-2026-11-27/conferir-reducao.mjs`.
@@ -27,7 +27,7 @@
  * primeiro triângulo de uma face guarda o id dela, os seguintes `${id}#${k}`; cada um leva os campos da face de origem (menos `vs`) e
  * `origem`, o id da face. `mapa` leva o id de cada triângulo removido ao do triângulo que o absorveu e sobrevive, com a mesma parte.
  *
- * É função pura; ainda não tem comando (o comando vem na fatia 2 do plano de reduzir polígonos). */
+ * É função pura; o comando é a opção `--reduzir` de `exportar:obj`. */
 import { triangularFace } from '../../procedural/nucleo/triangulacao-face.js';
 
 export const TOLERANCIA_MM = 0.05;
@@ -39,6 +39,10 @@ export const MARGEM_NORMAL = 0.5;
 const RAD = 180 / Math.PI;
 const MAX_ANEL = 120;
 const DEGRAUS = 8;
+const GRADE_NORMAL = 8;
+const GRADE_IDA = 8;
+const EMPATE_MM = 1e-4;
+const ANGULO_DO_EMPATE = 0.5;
 const M = 131072;
 
 /* ---- geometria ---- */
@@ -113,6 +117,25 @@ function criarGrade(P, T, nT, celula) {
     }
   }
   return {
+    /* os triângulos originais mais perto do ponto (a até `r`): `saida` recebe os índices dos que estão a até `empate` do mais perto, e devolve a distância ao quadrado do mais perto (Infinity se nenhum) */
+    maisPerto(px, py, pz, r, empate, saida) {
+      saida.length = 0;
+      const cd = [], ct = [];
+      let melhor = Infinity;
+      const x = px - mn[0], y = py - mn[1], z = pz - mn[2];
+      for (const { s, cels } of niveis) {
+        if (!cels.size) continue;
+        const i1 = Math.floor((x + r) / s), j1 = Math.floor((y + r) / s), k1 = Math.floor((z + r) / s);
+        for (let i = Math.floor((x - r) / s); i <= i1; i++) for (let j = Math.floor((y - r) / s); j <= j1; j++) for (let k = Math.floor((z - r) / s); k <= k1; k++) {
+          const l = cels.get((i * M + j) * M + k); if (!l) continue;
+          for (let q = 0; q < l.length; q++) { const t = l[q]; const d = distTri2(P, px, py, pz, T[3 * t], T[3 * t + 1], T[3 * t + 2]); if (d <= r * r) { cd.push(d); ct.push(t); if (d < melhor) melhor = d; } }
+        }
+      }
+      if (melhor === Infinity) return Infinity;
+      const lim = (Math.sqrt(melhor) + empate) ** 2;
+      for (let q = 0; q < cd.length; q++) if (cd[q] <= lim && !saida.includes(ct[q])) saida.push(ct[q]);
+      return melhor;
+    },
     dentroDe(px, py, pz, r) {
       let melhor = Infinity;
       const x = px - mn[0], y = py - mn[1], z = pz - mn[2];
@@ -162,7 +185,7 @@ function criarFila() {
  *  `celulaMm` (a da grade; padrão pelo comprimento médio de aresta). Devolve `{ V, F, mapa, estatisticas }`. */
 export function reduzirMalha(neutro, opcoes = {}) {
   const { toleranciaMm = TOLERANCIA_MM, normalGraus = NORMAL_GRAUS, quinaGraus = QUINA_GRAUS, unidade = 0.001, celulaMm = null, margem = MARGEM, margemNormal = MARGEM_NORMAL } = opcoes;
-  if (!(toleranciaMm > 0) || !(normalGraus > 0) || !(quinaGraus > 0)) throw new Error('reduzirMalha: toleranciaMm, normalGraus e quinaGraus precisam ser positivos.');
+  if (![toleranciaMm, normalGraus, quinaGraus].every((x) => Number.isFinite(x) && x > 0)) throw new Error(`reduzirMalha: toleranciaMm, normalGraus e quinaGraus precisam ser números finitos e positivos; recebeu ${toleranciaMm}, ${normalGraus} e ${quinaGraus}.`);
   const teto = toleranciaMm * margem;
   const cosQuina = Math.cos(quinaGraus / RAD);
 
@@ -234,7 +257,11 @@ export function reduzirMalha(neutro, opcoes = {}) {
 
   /* os triângulos originais de cada vértice e as normais deles: o triângulo novo que absorve um vértice fica a no máximo `normalGraus` de todos */
   const eraFeicao = Uint8Array.from(feic, (l) => (l.length ? 1 : 0));
-  const N0 = Float64Array.from(N); const vt0 = vt.map((l) => l.slice()); const cosNormal = Math.cos((normalGraus * margemNormal) / RAD);
+  const N0 = Float64Array.from(N);
+  /* o centro de cada triângulo original: o triângulo novo mais perto do CENTRO tem de ter a normal dele, e não só o mais perto do vértice */
+  const C0 = new Float64Array(3 * nT);
+  for (let t = 0; t < nT; t++) for (let k = 0; k < 3; k++) C0[3 * t + k] = (P[3 * T[3 * t] + k] + P[3 * T[3 * t + 1] + k] + P[3 * T[3 * t + 2] + k]) / 3;
+  const vt0 = vt.map((l) => l.slice()); const cosNormal = Math.cos((normalGraus * margemNormal) / RAD);
 
   /* ---- a grade dos triângulos originais ---- */
   let celula = celulaMm;
@@ -251,6 +278,8 @@ export function reduzirMalha(neutro, opcoes = {}) {
   const nvN = new Float64Array(4 * MAX_ANEL); const destino = [];
   const marcaU = new Int32Array(nV), marcaV = new Int32Array(nV); let carimbo = 0;
   const am = []; for (let i = 0; i <= 3; i++) for (let j = 0; i + j <= 3; j++) am.push([(3 - i - j) / 3, i / 3, j / 3]);
+  const amN = [[1 / 3, 1 / 3, 1 / 3]]; for (let i = 1; i < GRADE_IDA; i++) for (let j = 1; i + j < GRADE_IDA; j++) amN.push([(GRADE_IDA - i - j) / GRADE_IDA, i / GRADE_IDA, j / GRADE_IDA]);
+  const perto = [];
   let colapsos = 0, recusas = 0;
   const ehBordaAberta = (u, v) => { let n = 0; for (const t of vt[u]) if (contem(t, v)) n++; return n === 1; };
   const tetoQ = teto * teto;
@@ -300,6 +329,23 @@ export function reduzirMalha(neutro, opcoes = {}) {
         let melhor = nvN[4 * q] * n0x + nvN[4 * q + 1] * n0y + nvN[4 * q + 2] * n0z;
         if (eraFeicao[p]) for (let k = 0; k < fica.length; k++) { const c = nvN[4 * k] * n0x + nvN[4 * k + 1] * n0y + nvN[4 * k + 2] * n0z; if (c > melhor) melhor = c; }
         if (melhor < cosNormal) return false;
+        /* o centro da face original fica mais perto de outro triângulo novo, de normal diferente, quando a face é uma faixa estreita entre
+           faixas de normais diferentes: a conferência acha o desvio de normal nesse ponto */
+        let todosPerto = true;
+        for (let k = 0; k < fica.length && todosPerto; k++) if (nvN[4 * k] * n0x + nvN[4 * k + 1] * n0y + nvN[4 * k + 2] * n0z < cosNormal) todosPerto = false;
+        if (todosPerto) continue; /* qualquer que seja o mais perto do centro, a normal passa */
+        let mc = Infinity, qc = -1;
+        for (let k = 0; k < fica.length; k++) { const d = distTri2(P, C0[3 * t0], C0[3 * t0 + 1], C0[3 * t0 + 2], nvA[k], nvB[k], nvC[k]); if (d < mc) { mc = d; qc = k; } }
+        if (nvN[4 * qc] * n0x + nvN[4 * qc + 1] * n0y + nvN[4 * qc + 2] * n0z < cosNormal) return false;
+        /* e o mesmo nas amostras de dentro da face (grade de GRADE_NORMAL divisões): perto da aresta o desvio de normal chega a 2,6 vezes o do centro */
+        const a0 = T0[3 * t0], b0 = T0[3 * t0 + 1], c0 = T0[3 * t0 + 2];
+        for (let i = 1; i < GRADE_NORMAL; i++) for (let j = 1; i + j < GRADE_NORMAL; j++) {
+          const u = i / GRADE_NORMAL, v = j / GRADE_NORMAL, w = 1 - u - v;
+          const sx = w * P[3 * a0] + u * P[3 * b0] + v * P[3 * c0], sy = w * P[3 * a0 + 1] + u * P[3 * b0 + 1] + v * P[3 * c0 + 1], sz = w * P[3 * a0 + 2] + u * P[3 * b0 + 2] + v * P[3 * c0 + 2];
+          let ms = Infinity, qs = -1;
+          for (let k = 0; k < fica.length; k++) { const d = distTri2(P, sx, sy, sz, nvA[k], nvB[k], nvC[k]); if (d < ms) { ms = d; qs = k; } }
+          if (nvN[4 * qs] * n0x + nvN[4 * qs + 1] * n0y + nvN[4 * qs + 2] * n0z < cosNormal) return false;
+        }
       }
       destino.push(q); return true;
     };
@@ -318,6 +364,32 @@ export function reduzirMalha(neutro, opcoes = {}) {
         const a = nvA[i], b = nvB[i], c = nvC[i];
         const d = grade.dentroDe(x * P[3 * a] + y * P[3 * b] + z * P[3 * c], x * P[3 * a + 1] + y * P[3 * b + 1] + z * P[3 * c + 1], x * P[3 * a + 2] + y * P[3 * b + 2] + z * P[3 * c + 2], teto);
         if (d > tetoQ) return Infinity; if (d > custo2) custo2 = d;
+      }
+    }
+    if (cheio) { /* a normal do triângulo novo contra a do triângulo original mais perto de cada amostra (o lado da ida da conferência) */
+      for (let i = 0; i < fica.length; i++) for (const [x, y, z] of amN) {
+        const a = nvA[i], b = nvB[i], c = nvC[i];
+        const px = x * P[3 * a] + y * P[3 * b] + z * P[3 * c], py = x * P[3 * a + 1] + y * P[3 * b + 1] + z * P[3 * c + 1], pz = x * P[3 * a + 2] + y * P[3 * b + 2] + z * P[3 * c + 2];
+        if (grade.maisPerto(px, py, pz, teto, EMPATE_MM, perto) === Infinity) continue;
+        let max = -2, min = 2, n = 0, opostos = 0;
+        for (const t0 of perto) {
+          if (!(N0[4 * t0 + 3] > 0)) continue;
+          const cs = nvN[4 * i] * N0[4 * t0] + nvN[4 * i + 1] * N0[4 * t0 + 1] + nvN[4 * i + 2] * N0[4 * t0 + 2];
+          if (cs <= 0) { opostos++; continue; }
+          n++; if (cs > max) max = cs; if (cs < min) min = cs;
+        }
+        if (!n) { /* o mais perto só tem a normal oposta: o triângulo novo está virado, a menos que haja original do mesmo lado a até o teto além dele (folha dupla de paredes coladas) */
+          if (opostos) {
+            grade.maisPerto(px, py, pz, teto, teto, perto);
+            let doMesmoLado = false;
+            for (const t0 of perto) if (N0[4 * t0 + 3] > 0 && nvN[4 * i] * N0[4 * t0] + nvN[4 * i + 1] * N0[4 * t0 + 1] + nvN[4 * i + 2] * N0[4 * t0 + 2] > 0) { doMesmoLado = true; break; }
+            if (!doMesmoLado) return Infinity;
+          }
+          continue;
+        }
+        /* a amostra em que dois originais empatam em distância e têm normais que diferem mais de ANGULO_DO_EMPATE graus fica de fora: no pé de uma quina a normal do mais perto não está definida */
+        if (Math.acos(Math.min(1, min)) - Math.acos(Math.min(1, max)) > ANGULO_DO_EMPATE / RAD) continue;
+        if (max < cosNormal) return Infinity;
       }
     }
     if (!aplicar) return Math.sqrt(custo2);

@@ -1,7 +1,12 @@
 /* reduzir-malha.test.mjs — o redutor de malha, nos dois sentidos: o que ele reduz e o que ele recusa, medido pela conferência independente. */
 import { createHash } from 'node:crypto';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { gunzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { conferirReducao } from '../../docs/modelar/banco-de-provas/reduzir-poligonos-2026-11-27/conferir-reducao.mjs';
+import { exportarArquivoObj, parseArgs } from './exportar-obj.mjs';
 import { reduzirMalha } from './reduzir-malha.mjs';
 
 /* A malha de prova: uma grade de (nx x ny) quadriláteros; `pos(i, j)` dá o canto em milímetro, `parteDe(i, j)` a parte do quadrilátero. */
@@ -140,7 +145,172 @@ describe('o redutor de malha', () => {
     expect(c.todos.desvioMaxMm).toBeGreaterThan(0.05);
   });
 
+  it('o teto de normal vale para a face original que fica longe dos vértices absorvidos: o recorte do refletor da lanterna', () => {
+    /* Recorte (566 faces, a menos de 40 mm de um ponto) do refletor da lanterna esquerda do furgão, onde as faixas de 0,4 mm de largura
+       têm normais que diferem até 4 graus entre vizinhas. O colapso era aceito porque a normal do triângulo novo mais perto do VÉRTICE
+       absorvido ficava a 1 grau das faces dele, enquanto o centro de uma dessas faces ficava mais perto da faixa vizinha, 3,7 graus
+       adiante: a conferência independente media 3,9 graus. */
+    const j = JSON.parse(gunzipSync(readFileSync(new URL('../../docs/modelar/banco-de-provas/reduzir-poligonos-2026-11-27/recorte-refletor-esquerdo.json.gz', import.meta.url))).toString());
+    const m = { V: new Map(j.V), F: new Map(j.F) };
+    const r = reduzirMalha(m);
+    const c = conferirReducao(m, r);
+    expect(r.estatisticas.triangulosDepois).toBeLessThan(r.estatisticas.triangulosAntes);
+    expect(c.todos.normalMaxGraus).toBeLessThanOrEqual(2);
+    expect(c.todos.desvioMaxMm).toBeLessThanOrEqual(0.05);
+    expect(c.problemas).toEqual([]);
+    expect(c.ok).toBe(true);
+  });
+
+  it.each([2, 3, 4, 6])('o teto de normal vale também perto da aresta, com %i graus: o recorte do refletor, conferido pelas amostras de dentro das faces', (normalGraus) => {
+    const j = JSON.parse(gunzipSync(readFileSync(new URL('../../docs/modelar/banco-de-provas/reduzir-poligonos-2026-11-27/recorte-refletor-esquerdo.json.gz', import.meta.url))).toString());
+    const m = { V: new Map(j.V), F: new Map(j.F) };
+    const r = reduzirMalha(m, { normalGraus });
+    const c = conferirReducao(m, r, { normalGraus });
+    expect(c.todos.normalMaxGraus).toBeLessThanOrEqual(normalGraus);
+    expect(c.ok).toBe(true);
+  });
+
+  it('a conferência mede a normal perto da aresta e reprova o derivado que passa do teto', () => {
+    const j = JSON.parse(gunzipSync(readFileSync(new URL('../../docs/modelar/banco-de-provas/reduzir-poligonos-2026-11-27/recorte-refletor-esquerdo.json.gz', import.meta.url))).toString());
+    const m = { V: new Map(j.V), F: new Map(j.F) };
+    const frouxo = reduzirMalha(m, { normalGraus: 6 }); /* o derivado de 6 graus, medido contra o teto de 2 */
+    const c = conferirReducao(m, frouxo, { normalGraus: 2 });
+    expect(c.todos.normalMaxGraus).toBeGreaterThan(2);
+    expect(c.ok).toBe(false);
+  });
+
+  it('a ida é medida na grade: o derivado que passa do teto de normal só entre a malha reduzida e a original é reprovado, e o que cabe passa', () => {
+    /* um quadrilátero de 1 mm com um canto 0,045 mm acima do plano; a malha reduzida traz a outra diagonal, com os mesmos vértices (a posição fica a menos de 0,05 mm) */
+    const mk = (h, tris) => {
+      const V = new Map([[1, [0, 0, 0]], [2, [0.001, 0, 0]], [3, [0.001, 0.001, h / 1000]], [4, [0, 0.001, 0]]]);
+      const F = new Map(); tris.forEach((vs, i) => F.set(i + 1, { id: i + 1, vs, parte: 'q', material: 'a' }));
+      return { V, F };
+    };
+    const original = (h) => mk(h, [[1, 2, 3, 4]]);
+    const mesma = [[1, 2, 3], [1, 3, 4]], outra = [[1, 2, 4], [2, 3, 4]];
+    expect(conferirReducao(original(0.045), mk(0.045, mesma)).todos.normalMaxGraus).toBeLessThan(1e-6);
+    const reprovado = conferirReducao(original(0.045), mk(0.045, outra));
+    expect(reprovado.todos.normalMaxGraus).toBeGreaterThan(2);
+    expect(reprovado.todos.desvioMaxMm).toBeLessThanOrEqual(0.05);
+    expect(reprovado.partes[0].piorNormal.sentido).toBe('ida');
+    expect(reprovado.ok).toBe(false);
+    expect(conferirReducao(original(0.02), mk(0.02, outra)).todos.normalMaxGraus).toBeLessThan(2);
+  });
+
+  it('o retrovisor direito do furgão não dá falso alarme na ida, e o redutor o mantém sob o teto nas amostras de dentro da face', () => {
+    /* recorte de 365 faces do retrovisor: uma faixa de 0,13 mm entre uma quina de 76,5 graus e uma face de 9,8 graus dava 9,85 graus na ida, em amostra a 0,007 mm do original */
+    const j = JSON.parse(gunzipSync(readFileSync(new URL('../../docs/modelar/banco-de-provas/reduzir-poligonos-2026-11-27/recorte-retrovisor-direito.json.gz', import.meta.url))).toString());
+    const m = { V: new Map(j.V), F: new Map(j.F) };
+    const r = reduzirMalha(m);
+    const c = conferirReducao(m, r);
+    expect(r.estatisticas.triangulosDepois).toBeLessThan(r.estatisticas.triangulosAntes);
+    expect(c.todos.normalMaxGraus).toBeLessThanOrEqual(2);
+    expect(c.ok).toBe(true);
+  });
+
+  it('o enrolamento trocado numa malha aberta é reprovado (a casca aberta não tem aresta inconsistente a contar)', () => {
+    const V = new Map([[1, [0, 0, 0]], [2, [0.01, 0, 0]], [3, [0.01, 0.01, 0]], [4, [0, 0.01, 0]]]);
+    const F = (a, b) => new Map([[1, { id: 1, vs: a, parte: 'q', material: 'a', origem: 1 }], [2, { id: 2, vs: b, parte: 'q', material: 'a', origem: 2 }]]);
+    const o = { V, F: F([1, 2, 3], [1, 3, 4]) };
+    const igual = conferirReducao(o, { V, F: F([1, 2, 3], [1, 3, 4]), mapa: new Map() });
+    expect(igual.ok).toBe(true);
+    const trocada = conferirReducao(o, { V, F: F([1, 4, 3], [1, 3, 2]), mapa: new Map() });
+    expect(trocada.todos.normalMaxGraus).toBe(180);
+    expect(trocada.ok).toBe(false);
+    const uma = conferirReducao(o, { V, F: F([1, 2, 3], [1, 4, 3]), mapa: new Map() });
+    expect(uma.partes[0].invertidasReduzida).toBeGreaterThan(0);
+    expect(uma.ok).toBe(false);
+  });
+
+  it('o teto vale entre as amostras da ida do redutor e as da conferência: o recorte do retrovisor a 0,2 mm e 2 graus', () => {
+    const j = JSON.parse(gunzipSync(readFileSync(new URL('../../docs/modelar/banco-de-provas/reduzir-poligonos-2026-11-27/recorte-retrovisor-direito.json.gz', import.meta.url))).toString());
+    const m = { V: new Map(j.V), F: new Map(j.F) };
+    const r = reduzirMalha(m, { toleranciaMm: 0.2, normalGraus: 2 });
+    const c = conferirReducao(m, r, { toleranciaMm: 0.2, normalGraus: 2 });
+    expect(c.todos.normalMaxGraus).toBeLessThanOrEqual(2);
+    expect(c.todos.desvioMaxMm).toBeLessThanOrEqual(0.2);
+    expect(c.ok).toBe(true);
+  });
+
+  it('recusa teto que não é número finito (Infinity, NaN) chamando o redutor direto', () => {
+    for (const opcoes of [{ toleranciaMm: Infinity }, { normalGraus: Infinity }, { quinaGraus: Infinity }, { toleranciaMm: NaN }]) expect(() => reduzirMalha(cubo(2), opcoes)).toThrow(/finitos e positivos/);
+  });
+
   it('recusa parâmetro inválido', () => {
-    expect(() => reduzirMalha(cubo(2), { toleranciaMm: 0 })).toThrow(/positivos/);
+    expect(() => reduzirMalha(cubo(2), { toleranciaMm: 0 })).toThrow(/finitos e positivos/);
+  });
+
+  it('o teto vem como número inteiro do texto: `0.05abc`, vazio e Infinity são recusados', async () => {
+    const m = grade({ nx: 4, ny: 4, pos: (i, j) => [i, j, 0] });
+    const carregada = { receita: {}, nome: 'chapa', neutro: m };
+    for (const texto of ['0.05abc', '', 'Infinity', '-1', 'abc']) {
+      const o = parseArgs(['--arquivo=a.js', '--reduzir', `--tolerancia-mm=${texto}`, `--normal-graus=${texto}`]);
+      await expect(exportarArquivoObj({ carregada, saida: join(tmpdir(), 'nao-grava.obj'), reduzir: true, toleranciaMm: o.toleranciaMm, normalGraus: 2 })).rejects.toThrow(/finitos e positivos/);
+      await expect(exportarArquivoObj({ carregada, saida: join(tmpdir(), 'nao-grava.obj'), reduzir: true, toleranciaMm: 0.05, normalGraus: o.normalGraus })).rejects.toThrow(/finitos e positivos/);
+    }
+  });
+});
+
+describe('o redutor na exportação OBJ', () => {
+  const bytesDe = (caminho) => readFileSync(caminho);
+  const sha = (b) => createHash('sha256').update(b).digest('hex');
+  /* os sha256 do .obj que a exportação gravava ANTES da opção (commit 2ed82fe e anteriores), por receita */
+  const ANTES = {
+    'tools/modelar/fixtures/fixture-cubo.js': '3cedc3e34756f9aebd6d05f6abc8d44d20e90854fd0f3fd1fa73fc194eba62ab',
+  };
+  let pasta;
+  const exporta = async (arquivo, extra = {}) => {
+    pasta ??= mkdtempSync(join(tmpdir(), 'reduzir-obj-'));
+    const saida = join(pasta, `${sha(arquivo + JSON.stringify(extra)).slice(0, 8)}.obj`);
+    const res = await exportarArquivoObj({ arquivo, saida, sobrescrever: true, ...extra });
+    return { ...res, bytes: bytesDe(saida) };
+  };
+  it('sem a opção a saída é igual byte a byte à de antes, e com `reduzir: false` também', async () => {
+    for (const [arquivo, esperado] of Object.entries(ANTES)) {
+      const a = await exporta(arquivo);
+      expect(sha(a.bytes)).toBe(esperado);
+      expect(a.reducao).toBeNull();
+      expect(sha((await exporta(arquivo, { reduzir: false })).bytes)).toBe(esperado);
+    }
+    rmSync(pasta, { recursive: true, force: true }); pasta = undefined;
+  });
+
+  it('o triângulo que sobra de uma face de quatro lados (id `n#1`) também se exporta', async () => {
+    const g = grade({ nx: 8, ny: 8, pos: (i, j) => [i, j, i === 4 && j === 4 ? 0.2 : 0] });
+    const num = new Map([...g.V.keys()].map((k, i) => [k, i + 1]));
+    const m = { V: new Map([...g.V].map(([k, p]) => [num.get(k), p])), F: new Map([...g.F].map(([k, f], i) => [i + 1, { ...f, id: i + 1, vs: f.vs.map((v) => num.get(v)) }])) };
+    expect([...reduzirMalha(m).F.keys()].some((id) => String(id).includes('#'))).toBe(true);
+    const r = await exporta('x', { carregada: { receita: {}, nome: 'chapa', neutro: m }, reduzir: true });
+    expect(r.reducao.triangulosDepois).toBe(r.diagnostico.totalTriangulos);
+    expect(r.reducao.triangulosDepois).toBeLessThan(128);
+    rmSync(pasta, { recursive: true, force: true }); pasta = undefined;
+  });
+
+  it('a opção grava menos triângulos, repete o mesmo arquivo e não toca a malha que o núcleo mede', async () => {
+    const g = grade({ nx: 20, ny: 20, pos: (i, j) => [i, j, 0] });
+    /* a exportação pede id inteiro */
+    const num = new Map([...g.V.keys()].map((k, i) => [k, i + 1]));
+    const m = { V: new Map([...g.V].map(([k, p]) => [num.get(k), p])), F: new Map([...g.F].map(([k, f], i) => [i + 1, { ...f, id: i + 1, vs: f.vs.map((v) => num.get(v)) }])) };
+    const antes = JSON.stringify([[...m.V], [...m.F]]);
+    const carregada = { receita: {}, nome: 'chapa', neutro: m };
+    const sem = await exporta('x', { carregada });
+    const com = await exporta('x', { carregada, reduzir: true });
+    const outra = await exporta('x', { carregada, reduzir: true });
+    expect(sem.diagnostico.totalTriangulos).toBe(800);
+    expect(com.diagnostico.totalTriangulos).toBeLessThanOrEqual(8);
+    expect(com.reducao.triangulosAntes).toBe(800);
+    expect(com.reducao.triangulosDepois).toBe(com.diagnostico.totalTriangulos);
+    expect(sha(com.bytes)).toBe(sha(outra.bytes));
+    expect(sha((await exporta('x', { carregada, reduzir: false })).bytes)).toBe(sha(sem.bytes));
+    expect(JSON.stringify([[...m.V], [...m.F]])).toBe(antes);
+    rmSync(pasta, { recursive: true, force: true }); pasta = undefined;
+  });
+
+  it('o teto vem do comando e a opção recusa teto que não é número positivo', async () => {
+    const o = parseArgs(['--arquivo=a.js', '--reduzir', '--tolerancia-mm=0.02', '--normal-graus=1.5']);
+    expect([o.reduzir, o.toleranciaMm, o.normalGraus]).toEqual([true, 0.02, 1.5]);
+    expect(parseArgs(['--arquivo=a.js']).reduzir).toBe(false);
+    const m = grade({ nx: 4, ny: 4, pos: (i, j) => [i, j, 0] });
+    await expect(exportarArquivoObj({ carregada: { receita: {}, nome: 'chapa', neutro: m }, reduzir: true, toleranciaMm: -1, saida: join(tmpdir(), 'nao-grava.obj') })).rejects.toThrow(/finitos e positivos/);
   });
 });
