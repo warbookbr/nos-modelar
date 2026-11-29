@@ -717,7 +717,7 @@ export async function descreverPecaReutilizavel({
     }
     progresso('medindo os contatos entre as partes');
     try {
-      contatos = contatosDaPeca(neutro, receita, { memoria });
+      contatos = contatosDaPeca(neutro, receita, { memoria, comOnde: true });
     } catch (erro) {
       return falhaDepois(`NÃO CONSEGUI MEDIR OS CONTATOS\n  ${erro.message}`);
     }

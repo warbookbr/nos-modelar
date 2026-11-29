@@ -1,6 +1,8 @@
 /* descrever-onde-do-contato.test.mjs — o relato de contato não declarado e o de parte que atravessa a outra dizem ONDE: o ponto de amostragem mais fundo, em mm, e dentro de qual parte. */
 import { describe, expect, it } from 'vitest';
 import { descreverPecaReutilizavel, ondeDoAfundamento } from './descrever-peca.mjs';
+import { contatosDaPeca } from '../../src/autoria/contatos-da-peca.js';
+import { nucleo } from '../../procedural/nucleo/entrada.js';
 
 const cubo = (id, nome, em = [0, 0, 0]) => [
   ['cubo', { origemId: id, larg: 0.01, alt: 0.01, prof: 0.01 }],
@@ -32,5 +34,15 @@ describe('onde o par se atravessa', () => {
     expect(r.ok).toBe(false);
     expect(r.stderr).toMatch(/CONTATO\(S\) DECLARADO\(S\) EM QUE UMA PARTE ATRAVESSA A OUTRA/);
     expect(r.stderr).toMatch(/a ↔ b: entra .*; ponto mais fundo em \[[-\d, ]+\] mm, dentro de '[ab]', a [\d,]+ mm da superfície/);
+  });
+
+  it('a medida do ponto só roda quando pedida: a bancada, que chama contatosDaPeca sem opção, não a paga', () => {
+    const neutro = nucleo(receita(null).PASSOS, {}, {});
+    const sem = contatosDaPeca(neutro, receita(null));
+    expect(sem.naoDeclarados).toHaveLength(1);
+    expect(sem.naoDeclarados[0].afundamento).toBeUndefined();
+    const com = contatosDaPeca(neutro, receita(null), { comOnde: true });
+    expect(com.naoDeclarados[0].afundamento.ponto).toHaveLength(3);
+    expect(com.naoDeclarados[0].afundamento.profundidade).toBeGreaterThan(0);
   });
 });
