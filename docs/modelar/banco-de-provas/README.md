@@ -88,6 +88,7 @@ Evidência não governa trabalho novo. Cada linha do índice é o documento de e
 - [Resgate dos ramos antigos: o inventário de 2026-11-25](resgate-dos-ramos-2026-11-25/README.md) — `resgate-dos-ramos-2026-11-25`
 - [Revisão das verificações e dos testes: medidas e veredito](revisao-das-verificacoes-2026-11-13/README.md) — `revisao-das-verificacoes-2026-11-13`
 - [Revisão do projeto para o trabalho da IA: medidas e relatório](revisao-do-projeto-2026-11-13/README.md) — `revisao-do-projeto-2026-11-13`
+- [Robô humanoide: as provas](robo-humanoide-2026-11-14/README.md) — `robo-humanoide-2026-11-14`
 - `rodada-2026-10-08`
 - `rodada-2026-10-10`
 - `rodada-2026-10-11`
