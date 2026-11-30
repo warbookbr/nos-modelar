@@ -154,12 +154,13 @@ export const TABELA = {
     coluna: { yDe: 1010, afastamentoMm: 22, passoMm: 20, zAte: -150 },
     pontos: [[604, 1341, 300], [604, 1357, 100], [604, 1362, -300], [604, 1361, -700], [604, 1360, -1100], [604, 1357, -1400]],
   },
-  /* o bagageiro: duas barras longitudinais em x ±440, erguidas 16 mm sobre o teto, quatro pés que entram 4 mm na barra e três travessas entre elas */
+  /* o bagageiro, como nas fotos: em cada lado (x ±440) uma moldura de tubo com o trilho de cima 103 mm acima do teto e as pontas descendo em diagonal até os pés, um poste no meio, e entre os lados três travessas e quatro ripas longitudinais por cima delas, uns 40 mm abaixo do topo do trilho, como as barras de dentro que a foto de lado mostra sob ele; as posições em z saem da foto de lado pela comparação (`comparar-lado.json`, itens F6-B), cada uma a leitura ortográfica corrigida pelo meio da faixa de perspectiva (câmera de 8 a 25 m), porque o bagageiro fica entre o plano das rodas e o centro do carro: o pé da frente em z -164 (perto do meio da porta; era a barra a z 190), o fim do trilho em -1.258,5 e o pé de trás em -1.386 (era -1.230) */
   bagageiroTeto: {
-    x: 440, z0: 190, z1: -1230, suavizarNormal: 3,
-    barra: { largura: 26, altura: 18, chanfro: 4, deslocamentoMm: 16 },
-    pes: { largura: 28, altura: 24, chanfro: 4, deslocamentoMm: -4, comp: 44, z: [140, -300, -740, -1180] },
-    travessas: { largura: 30, altura: 12, chanfro: 3, deslocamentoMm: 22, z: [-80, -520, -960] },
+    x: 440,
+    trilho: { zFrente: -322, zTras: -1258.5, alturaMm: 103, largura: 24, altura: 22, chanfro: 4, raioCanto: 40 },
+    pes: { zFrente: -164, zMeio: -773, zTras: -1386, comp: 36, embutirMm: 4 },
+    travessas: { z: [-322, -773, -1258.5], abaixoMm: 52, largura: 22, altura: 14 },
+    ripas: { x: [-264, -88, 88, 264], largura: 30, altura: 10 },
   },
   traseiraPecas: {
     lanterna: { x0: 655, x1: 776, yRe: [598, 668], yFreio: [668, 793], ySeta: [793, 868], zCarc0: -1923, zCarc1: -1833, zFrente: -1935, zTras: -1839 },
@@ -375,7 +376,7 @@ export const CONTATOS = [
   { par: ['chapa', 'frisoLateral'], motivo: 'friso lateral embute na chapa da lateral' },
   { par: ['chapa', 'saiaLateral'], motivo: 'a saia plástica de baixo embute na soleira da chapa, de um arco ao outro' },
   { par: ['chapa', 'calhaTeto'], motivo: 'a calha preta embute 2 mm na chapa, da coluna do para-brisa à beira do teto' },
-  { par: ['chapa', 'bagageiroTeto'], motivo: 'os pés do bagageiro entram 4 mm na chapa do teto e as barras e travessas correm erguidas sobre ela' },
+  { par: ['chapa', 'bagageiroTeto'], motivo: 'os pés e os postes do bagageiro entram na chapa do teto (o centro do tubo 4 mm abaixo dela; no pé de trás, sobre o começo da curva da traseira, a ponta do tubo inclinado entra uns 9 mm) e o trilho, as travessas e as ripas correm erguidos sobre ela', penetracaoMaxima: 0.012 },
   { par: ['chapa', 'gradeFrontal'], motivo: 'fundo da grade encosta na borda interna do vão frontal' },
   { par: ['chapa', 'farol'], motivo: 'carcaça do farol encosta na borda interna do vão frontal' },
   { par: ['gradeFrontal', 'farol'], motivo: 'a grade frontal encosta na borda interna inclinada dos faróis' },
@@ -446,7 +447,7 @@ const receita = {
       { nome: 'saiaLateral', forma: 'Faixa plástica preta na parte de baixo da lateral, entre os arcos, y 258 a 330, com as pontas cortadas pelos arcos', tecnica: 'conformarNaChapa em trilho sobre a soleira da chapa, com simetria em x, e subtrair pelo cilindro de cada arco' },
       { nome: 'frisoLateral', forma: 'Barras pretas laterais em y 515 entre os arcos', tecnica: 'conformarNaChapa em trilho sobre a chapa com simetria em x' },
       { nome: 'calhaTeto', forma: 'Calha preta de 26 mm que começa na coluna do para-brisa, na altura do retrovisor, faz o canto paralela ao vão da porta e corre pela beira do teto até o começo da dobra para a traseira', tecnica: 'conformarNaChapa em trilho sobre a chapa, com simetria em x, vista de fora e de cima a 45 graus' },
-      { nome: 'bagageiroTeto', forma: 'Duas barras pretas longitudinais em x ±440 sobre o teto, presas em quatro pés cada uma, com três travessas entre elas', tecnica: 'conformarNaChapa em trilho sobre a chapa (vista y): barras e pés com simetria em x, travessas de um lado ao outro' },
+      { nome: 'bagageiroTeto', forma: 'Bagageiro preto em moldura: em cada lado um trilho 103 mm acima do teto, com as pontas em diagonal até os pés e um poste no meio, e entre os lados travessas e ripas longitudinais mais baixas, do meio da porta à traseira', tecnica: 'tubos de seção retangular chanfrada varridos por gaiolaVarrida (trilho com raio nos cantos), postos sobre a altura do teto tirada da pele' },
       { nome: 'gradeFrontal', forma: 'Caixa escura recuada com 7 lâminas horizontais no centro do vão frontal', tecnica: 'Subdivisão trapezoidal acompanhando a inclinação dos faróis' },
       { nome: 'farol', forma: 'Par de faróis trapezoidais com máscara prata, parábola refletora 3D e lente estriada vertical', tecnica: 'Subdivisão espelhada em x com lente transparente estriada' },
       { nome: 'setaDianteira', forma: 'Par de setas âmbar curvas nos cantos externos da frente com estrias horizontais', tecnica: 'Subdivisão curva envolvente espelhada em x' },

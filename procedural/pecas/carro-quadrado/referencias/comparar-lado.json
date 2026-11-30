@@ -166,12 +166,12 @@
           -1125
         ],
         [
-          432.2,
-          1419.5,
+          440,
+          1488.3,
           -1125
         ]
       ],
-      "nota": "o trilho de cima do bagageiro; o modelo tem o bagageiro mais baixo"
+      "nota": "o trilho de cima do bagageiro; o teto do modelo fica uns 61 mm abaixo do da foto em relação às rodas, por decisão da pessoa (2026-11-29), e a altura do bagageiro se compara sobre o teto, na medida F6-B"
     },
     {
       "item": 13,
@@ -899,6 +899,174 @@
         ]
       ],
       "nota": "a meia altura da borda de trás do vidro; na foto a faixa tem de 95 a 102 mm em cinco pontos dela, medida por script (fim do trecho escuro da borracha ao primeiro pixel de fundo, na normal à borda)"
+    },
+    {
+      "item": "F6-B",
+      "nome": "frente do bagageiro (o pé da frente, no teto), do centro da roda de trás, na horizontal",
+      "tipo": "distancia",
+      "referencia": [
+        [
+          972,
+          56
+        ],
+        [
+          670,
+          56
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          1386,
+          -1125
+        ],
+        [
+          440,
+          1386,
+          -164
+        ]
+      ],
+      "nota": "lida na foto de lado (3,20 mm/px); no modelo, o ponto do trilho do tubo ou o pé no teto, em x 440; a posição escolhida é a leitura ortográfica corrigida pelo meio da faixa de perspectiva"
+    },
+    {
+      "item": "F6-B",
+      "nome": "frente do trilho de cima do bagageiro, do centro da roda de trás, na horizontal",
+      "tipo": "distancia",
+      "referencia": [
+        [
+          972,
+          22
+        ],
+        [
+          718,
+          22
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          1490.3,
+          -1125
+        ],
+        [
+          440,
+          1490.3,
+          -322
+        ]
+      ],
+      "nota": "lida na foto de lado (3,20 mm/px); no modelo, o ponto do trilho do tubo ou o pé no teto, em x 440; a posição escolhida é a leitura ortográfica corrigida pelo meio da faixa de perspectiva"
+    },
+    {
+      "item": "F6-B",
+      "nome": "poste do meio do bagageiro, do centro da roda de trás, na horizontal",
+      "tipo": "distancia",
+      "referencia": [
+        [
+          972,
+          40
+        ],
+        [
+          855,
+          40
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          1440,
+          -1125
+        ],
+        [
+          440,
+          1440,
+          -773
+        ]
+      ],
+      "nota": "lida na foto de lado (3,20 mm/px); no modelo, o ponto do trilho do tubo ou o pé no teto, em x 440; a posição escolhida é a leitura ortográfica corrigida pelo meio da faixa de perspectiva"
+    },
+    {
+      "item": "F6-B",
+      "nome": "fim do trilho de cima do bagageiro, do centro da roda de trás, na horizontal",
+      "tipo": "distancia",
+      "referencia": [
+        [
+          972,
+          22
+        ],
+        [
+          1006,
+          22
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          1487,
+          -1125
+        ],
+        [
+          440,
+          1487,
+          -1258.5
+        ]
+      ],
+      "nota": "lida na foto de lado (3,20 mm/px); no modelo, o ponto do trilho do tubo ou o pé no teto, em x 440; a posição escolhida é a leitura ortográfica corrigida pelo meio da faixa de perspectiva"
+    },
+    {
+      "item": "F6-B",
+      "nome": "fim do bagageiro (o pé de trás, no teto), do centro da roda de trás, na horizontal",
+      "tipo": "distancia",
+      "referencia": [
+        [
+          972,
+          56
+        ],
+        [
+          1043,
+          56
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          1380,
+          -1125
+        ],
+        [
+          440,
+          1380,
+          -1386
+        ]
+      ],
+      "nota": "lida na foto de lado (3,20 mm/px); no modelo, o ponto do trilho do tubo ou o pé no teto, em x 440; a posição escolhida é a leitura ortográfica corrigida pelo meio da faixa de perspectiva"
+    },
+    {
+      "item": "F6-B",
+      "nome": "altura do topo do bagageiro sobre o teto, no poste do meio",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          855,
+          52.5
+        ],
+        [
+          855,
+          21
+        ]
+      ],
+      "modelo": [
+        [
+          440,
+          1386.2,
+          -773
+        ],
+        [
+          440,
+          1489.2,
+          -773
+        ]
+      ],
+      "nota": "na foto, do contorno do teto ao topo do trilho; no modelo, da pele em x 440 ao topo do tubo"
     }
   ]
 }
