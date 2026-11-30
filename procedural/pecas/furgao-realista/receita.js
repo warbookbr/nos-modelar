@@ -344,7 +344,7 @@ export const TABELA = {
   farol_carcaca_passo: 14, // os trechos das paredes em volta do contorno, em mm
   farol_carcaca_espessura: 6,
   farol_concha_lados: 48, // os lados da revolução das conchas
-  farol_concha_segmentos: 12, // os segmentos do perfil de cada parede da casca das conchas grandes, do eixo à borda
+  farol_concha_segmentos: 16, // os segmentos do perfil de cada parede da casca das conchas grandes, do eixo à borda
   farol_concha_espessura: 2.5, // a parede de metal das conchas e do copinho
   farol_copo_x: 796, // o copinho da lâmpada de posição, no canto de baixo de fora
   farol_copo_y: 880,

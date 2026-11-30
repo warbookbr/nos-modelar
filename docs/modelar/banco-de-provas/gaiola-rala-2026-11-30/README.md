@@ -86,6 +86,28 @@ O que a terminação de anel exige do núcleo: nada para a gaiola (o passo `subd
 
 `passos-do-gerador.mjs` mede a gaiola mais rala porque a receita pede menos anéis e colunas, sem raleação: com `passo_lado` 260 a gaiola fica com 10.018 faces e o refino desvia 4,0 mm; com `passo_anel` 300 e `passo_perfil` 280, 11.270 faces e 16,5 mm; os três dobrados, 9.090 faces (-27%) e 16,5 mm, no teto e na traseira. Esses desvios mudam a forma, e não servem sem uma rodada de forma.
 
+## 6. Etapa 1: a receita do furgão (fatia 2)
+
+Em 2026-11-30, na receita do furgão e com a tolerância que a pessoa decidiu (0,2 mm nas partes curvas e brilhantes, 0,5 mm nas demais), as partes cujo excesso vinha de como a receita usava a ferramenta foram reduzidas. O furgão vai de 518.520 a 492.320 triângulos (261.195 a 247.951 faces), -26.200. Cada parte mudada foi medida contra a malha de antes pela conferência independente (`reduzir-poligonos-2026-11-27/conferir-reducao.mjs`), com os ids de vértice distintos dos dois lados (a malha nova é triangulada e leva o prefixo `n:`; a conferência recusa ids repetidos em posições diferentes). Os scripts estão em `etapa1/`: `linha-de-base.mjs` (a contagem por parte e a malha original), `comparar.mjs` (a receita atual contra a original, por parte, com a tolerância de cada uma), `variantes.mjs` (valores da TABELA mudados em memória, uma execução por variante, para achar o piso de cada parte), `folhas.mjs` (as imagens) e `resultado.json` (a tabela final).
+
+| parte (por lado, onde houver) | antes | depois | desvio (tolerância) | o que mudou |
+| --- | --- | --- | --- | --- |
+| vidroPortaTraseira (2) | 3.480 | 108 | 0 mm (0,2) | o cristal plano vira um polígono só: a gaiola do cristal é refinada um nível com a função do núcleo, a volta sai sem os pontos colineares e o passo `subdivisao` roda com `niveis: 0` (`receita/vidro-plano.js`; recusa o cristal que não é plano) |
+| refletorFarolAlto (2) | 3.840 | 3.072 | 0,160 mm (0,2) | `lathe` de 48 lados (eram 60) |
+| refletorFarolBaixo (2) | 3.840 | 3.072 | 0,173 mm (0,2) | o mesmo |
+| copoPosicaoFarol (2) | 2.448 | 1.008 | 0,171 mm (0,2) | 24 lados e 7 segmentos de perfil (eram 48 e 11) |
+| refletorPiscaLateral (2) | 5.440 | 4.160 | 0,153 mm (0,2) | 6 anéis (eram 8), nível 1 |
+| refletorLuzDeCanto (2) | 7.344 | 6.480 | 0,185 mm (0,2) | 7 anéis (eram 8), nível 1 |
+| saiaPortaCorrer | 1.088 | 464 | 0 mm (0,5) | estações a 400 mm (eram 130) |
+| saiaPortaCabine (2) | 568 | 256 | 0,001 mm (0,5) | o mesmo |
+| molduraArcoDianteiro (2) | 5.672 | 4.640 | 0,496 e 0,439 mm (0,5) | 9 passos na descida da seção (eram 12) |
+| molduraArcoTraseiro (2) | 7.256 | 5.936 | 0,254 e 0,305 mm (0,5) | o mesmo |
+| forroArco (4) | 5.368 | 4.552 | 0,302 mm (0,5) | estações a 6 graus (eram 5) |
+
+O que ficou como estava, por medida: o para-brisa (9.408; o cristal é curvo, a 26 mm de um plano, e o nível 0 sobre a gaiola da chapa errou 4 mm), o vidro da porta da cabine e os da janela (são lentes da `aberturaPorContorno`, cuja densidade vem da chapa), as lanternas (7.912 cada; com menos anéis ou passo maior da borda o refletor desvia 1,3 a 8,4 mm), a saia presa (9.992 e 9.216; o passo de 200 mm já desvia 0,9 mm nos cortes das frestas) e os para-choques (26.256 e 19.480; as estações a 250 mm desviam 6,5 a 7,8 mm, e a descida do alargamento a 8 ou 9 passos, 0,6 a 7,4 mm: pedem a varredura com seção variável do backlog, e esta etapa não a faz). As medidas da rodada 24 (`descrever`, guardas de acervo e de referência, pontos, promessas) passam. As folhas de luz rasante, com a original e a nova e a diferença ampliada 8 vezes a 20° e a 160°, estão em `etapa1/folhas/`: `vidros-das-portas-traseiras.png`, `refletores-do-farol.png`, `refletores-da-luz-de-canto.png`, `refletores-do-pisca.png`, `saias-molduras-e-forros.png`, `furgao-lado.png` e `furgao-tresquartos.png`.
+
+A conferência acusa normal de até 73° no copo e de 25 a 44° nas molduras, e de 180° em nenhuma parte mudada; é a normal do triângulo mais perto numa casca fina, que o desvio de posição não confirma. A forma aguarda a pessoa.
+
 ## Tentativas
 
 | Hipótese | Ensaio | Resultado medido | Destino |
@@ -98,6 +120,15 @@ O que a terminação de anel exige do núcleo: nada para a gaiola (o passo `subd
 | a troca da gaiola na execução do passo da chapa basta para os passos seguintes | `medir-raleacao.mjs` com o registro de operações trocando `vertices` e `faces` | 77 recusas no `friso` do vão do para-brisa ("a face da chapa ... mudou depois do passo 0") | descartada: o `friso` relê a gaiola pelos argumentos do passo; a troca vai nos PASSOS |
 | os passos seguintes aceitam a gaiola raleada | `medir-raleacao.mjs` com a gaiola nos PASSOS | 0 recusas nas três; a conferência do furgão inteiro acha 4,8 a 8,2 mm de desvio na carroceria e na grade, e 178 faces da carroceria com canto alinhado | ficou (parcial): passam sem recusar, mas mudam a forma; a parada vale |
 | menos anéis e colunas na receita dão a gaiola rala sem raleação | `passos-do-gerador.mjs` | até -27% de faces, e 4,0 a 16,5 mm de desvio | descartada: muda a forma |
+| o cristal plano da porta traseira vira um polígono só e a forma não muda | `etapa1/comparar.mjs`: `receita/vidro-plano.js` (refino de um nível, volta sem colineares) com o passo `subdivisao` em `niveis: 0`; controle: o nível 0 sobre a gaiola da chapa | 3.480 para 108 triângulos a 0 mm; o controle errou 3,05 mm (porta traseira) e 3,99 mm (para-brisa) nos cantos, e a medida o enxergou | ficou (portas traseiras); o para-brisa não é plano (26 mm do plano) e a função recusa |
+| as conchas do farol aguentam menos lados e segmentos | `etapa1/variantes.mjs` com `farol_concha_lados` e `farol_concha_segmentos` | 48 lados e 10 segmentos: 0,201 e 0,211 mm; 48 e 12: 0,17 e 0,18 mm mas a lâmpada entra 5,5 mm no refletor (limite 2 e 3); 48 e 14: o refletor baixo 5,9 mm; 48 e 16: 0,160 e 0,173 mm e o contato passa | ficou: 48 lados e 16 segmentos (3.072); a medida da forma sozinha aceitava 12, e quem pegou foi o contato da lâmpada |
+| o copo e os refletores de revolução do farol aguentam metade dos lados | `variantes.mjs` com `farol_copo_lados` 24 e `farol_copo_segmentos` 6 e 7 | 6 segmentos: 0,182 mm; 7: 0,171 mm | ficou: 24 lados e 7 segmentos |
+| o refletor do pisca e o da luz de canto vão ao nível 0 com a mesma gaiola | `comparar.mjs` com `pisca_lateral_niveis` e `luz_canto_niveis` em 0 | pisca 0,233 mm e luz de canto 0,675 mm; com o arco de 6 graus (borda mais fiel) 0,316 e 1,26 mm: a borda do nível 0 não tem o encolhimento do nível 1, e o desvio contra a original cresce quando a borda fica mais fiel ao arco | descartada: nível 1 com menos anéis |
+| menos anéis no refletor do pisca e da luz de canto | `variantes.mjs` com `pisca_lateral_aneis` e `luz_canto_aneis` | pisca 6 anéis 0,153 mm (4.160), 5 anéis 0,44 mm; luz de canto 7 anéis 0,185 mm (6.480), 6 anéis 0,31 mm | ficou: 6 e 7 anéis |
+| as lanternas aguentam passo maior da borda ou menos anéis | `variantes.mjs` com `lanterna_refletor_passo` 50, 60, 80 e `lanterna_aneis` de 4 | 1,28 a 8,43 mm de desvio em todas | descartada: lanternas ficam como estão |
+| a saia aguenta estações mais largas | `variantes.mjs` com `saia_passo` 200 e 260, `saia_passo_porta` 400 | presa 0,895 mm (passo 200) e 1,1 mm (400); portas 0 a 0,001 mm | ficou só nas portas (400); a presa fica |
+| a moldura e o forro aguentam menos passos de seção e estações mais largas | `variantes.mjs` com `moldura_secao_passos` 8 a 12 e `moldura_passo_graus` 5, 6, 7 e 10 | 10 graus: 2,1 a 2,5 mm; 9 passos e 5 graus: 0,25 a 0,50 mm; 9 e 6: 0,416 e 0,5028 mm; 8 e 7: 0,88 a 1,04 mm; forro a 6 graus 0,302 mm | ficou: 9 passos e 5 graus nas molduras, 6 graus nos forros (parâmetro próprio `forro_passo_graus`) |
+| os para-choques aguentam estações mais largas | `variantes.mjs` com `parachoque_passo_x` 250 e `moldura_descida_passos` 8 e 9 | 250 mm: 7,75 e 6,48 mm; descida a 9: 0,63 e 7,42 mm | descartada: pedem a varredura com seção variável |
 
 A lição para o guia da técnica, na frase única que o fechamento pede: o ganho de uma gaiola nomeada que termina linhas é limitado pelo número de pontos de ponta de valência 4 e não pela tolerância, e o polígono com canto alinhado que ela deixa é o que a abertura por contorno e a booleana não tratam.
 

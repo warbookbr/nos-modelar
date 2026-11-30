@@ -1,8 +1,8 @@
 {
- "faces": 246415,
+ "faces": 247951,
  "triangulosAntes": 518520,
- "triangulosDepois": 489248,
- "conferirMs": 330560,
+ "triangulosDepois": 492320,
+ "conferirMs": 303813,
  "partes": [
   {
    "parte": "copoPosicaoFarolDireito",
@@ -137,9 +137,9 @@
   {
    "parte": "refletorFarolAltoDireito",
    "antes": 3840,
-   "depois": 2304,
+   "depois": 3072,
    "toleranciaMm": 0.2,
-   "desvioMm": 0.1726,
+   "desvioMm": 0.1603,
    "normalGraus": 5.25,
    "fechada": [
     true,
@@ -150,9 +150,9 @@
   {
    "parte": "refletorFarolAltoEsquerdo",
    "antes": 3840,
-   "depois": 2304,
+   "depois": 3072,
    "toleranciaMm": 0.2,
-   "desvioMm": 0.1726,
+   "desvioMm": 0.1603,
    "normalGraus": 5.25,
    "fechada": [
     true,
@@ -163,9 +163,9 @@
   {
    "parte": "refletorFarolBaixoDireito",
    "antes": 3840,
-   "depois": 2304,
+   "depois": 3072,
    "toleranciaMm": 0.2,
-   "desvioMm": 0.1806,
+   "desvioMm": 0.1727,
    "normalGraus": 5.25,
    "fechada": [
     true,
@@ -176,9 +176,9 @@
   {
    "parte": "refletorFarolBaixoEsquerdo",
    "antes": 3840,
-   "depois": 2304,
+   "depois": 3072,
    "toleranciaMm": 0.2,
-   "desvioMm": 0.1806,
+   "desvioMm": 0.1727,
    "normalGraus": 5.25,
    "fechada": [
     true,
