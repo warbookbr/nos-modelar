@@ -4,7 +4,7 @@
 import { m, derivarChapa, projetarVista, contornoComFilete } from './receita/chapa.js';
 import { rebaixoPorContorno } from '../../../../nucleo/rebaixo-por-contorno.js';
 import { derivarParachoques, passosParachoques } from './receita/parachoques.js';
-import { ALIASES_FRENTE_TRASEIRA, passosFrenteTraseira } from './receita/frente-traseira.js';
+import { ALIASES_FRENTE_TRASEIRA, passosFrenteTraseira, recortesDoPiscaNaChapa } from './receita/frente-traseira.js';
 import { derivarCapo, passosCapo, passoVaoCapoNaChapa } from './receita/capo.js';
 import { passosAcabamentos } from './receita/acabamentos.js';
 import { passosTeto } from './receita/teto.js';
@@ -139,7 +139,8 @@ export const TABELA = {
   frentePecas: {
     grade: { meiaLarg: 446, y0: 590, y1: 734, zFundo0: 1860, zFundo1: 1898, zMoldura: 1919, zLamina: 1922, laminas: 7, lamY0: 600, lamY1: 720, lamAlt: 4.8 },
     farol: { x0Base: 432, x0Topo: 444, x1: 696, y0: 590, y1: 734, zCarc0: 1858, zCarc1: 1908, zLente0: 1904, zLente1: 1918 },
-    seta: { x0: 704, x1: 780, y0: 592.3, y1: 731.7, z0: 1834, z1: 1912 },
+    /* o pisca: a lente vai de x0 na face da frente (em `zFrente`) até encontrar a pele, dobra o canto seguindo a pele `lado.recuoDaPeleMm` para dentro dela e corre pela lateral até `lado.comprimentoMm` atrás de `zFrente`, como na foto de lado (lente de 105,7 mm à vista, medida por `comparar-lado.json`, item F6-P; com a borda de trás uns 65 mm mais perto da câmera que a frente, a perspectiva encurta o modelo 5 a 16 mm com a câmera de 8 a 25 m, e o comprimento é a leitura ortográfica mais o meio dessa faixa, como no bagageiro); de lado, a borda de trás é reta e os cantos dela são arredondados com `lado.raioCimaMm` e `lado.raioBaixoMm`, e a chapa abre na lateral, com `lado.folgaMm` em volta da lente e das tiras da moldura; até 2026-11-30 a lente dobrava 31 mm num canto de raio 14 e a pele da chapa a escondia de lado, de modo que só uns 8 mm dela se viam */
+    seta: { x0: 704, y0: 592.3, y1: 731.7, zFrente: 1914, lado: { comprimentoMm: 117, recuoDaPeleMm: 3.5, raioCimaMm: 20, raioBaixoMm: 10, folgaMm: 2 } },
     placa: { larg: 356, alt: 120, yCentro: 394, z0: 1964, z1: 1980 },
     neblina: { xCentro: 510, yCentro: 332, larg: 158, alt: 44, z0: 1934, z1: 1968 },
   },
@@ -261,7 +262,7 @@ export function gerarPassos(T) {
   const vistaTraseiro = T.vidros.traseiroVista ?? [0, +Math.sin(angTras).toFixed(4), -(+Math.cos(angTras).toFixed(4))];
   const contornoTraseiro = naPeleDeTras(pele, T.vidros.traseiro);
 
-  const vaoCapo = passoVaoCapoNaChapa(proxId, { op: 'aberturaPorContorno', id: 15 });
+  const vaoCapo = passoVaoCapoNaChapa(proxId, { op: 'aberturaPorContorno', id: 15 }, recortesDoPiscaNaChapa(T, proxId));
   const selFinal = { origem: vaoCapo.origem };
 
   const rb = T.traseiraPecas.rebaixo;
@@ -363,7 +364,7 @@ export function gerarPassos(T) {
     ...passosPortas,
     ...passosCapo(capo, proxId),
     ...passosParachoques(T, varridos, proxId, passosChapa, rede.pontos, aliasesChapa),
-    ...passosFrenteTraseira(T, proxId),
+    ...passosFrenteTraseira(T, proxId, pele),
     ...passosRodas(T, forros, proxId),
     ...passosAcabamentos(T, porta, proxId, pele),
     ...passosTeto(T, passosChapa, rede.pontos, proxId),

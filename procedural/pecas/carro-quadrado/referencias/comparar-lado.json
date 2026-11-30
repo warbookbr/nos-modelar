@@ -1179,6 +1179,174 @@
         ]
       ],
       "nota": "lido num recorte da foto ampliado 8 vezes, com régua, e em perfis de tom por script, a 1 px de erro (3,2 mm); o canto é o encontro da borracha da frente com a de baixo; no modelo, o contorno do vidro 3,5 mm para dentro, debaixo da borracha; desde 2026-11-30 o ponto do modelo é medido na malha (o nariz é o z máximo da concha e a base, o y mínimo dela): os valores de antes eram os da tabela, e o nariz real ficava 74 mm atrás do canto e a base da concha 18,9 mm acima da borda, e não 58 e 16,5"
+    },
+    {
+      "item": "F6-P",
+      "nome": "pisca de lado: comprimento visível na meia altura, da frente da lente à borda de trás, na horizontal",
+      "tipo": "distancia",
+      "referencia": [
+        [
+          11.5,
+          285
+        ],
+        [
+          44.5,
+          285
+        ]
+      ],
+      "modelo": [
+        [
+          738.8,
+          660,
+          1912.7
+        ],
+        [
+          803.4,
+          660,
+          1796.5
+        ]
+      ],
+      "nota": "lido na foto de lado por perfis de tom em script, a 1 px de erro (3,2 mm): a lente vai da borda da frente (x 11,5, onde o branco do fundo acaba) à borda de trás (x 44,5, onde começa o contorno escuro), e de y 265,5 a 305,5 entre os contornos escuros de cima e de baixo; a parte da frente, de x 12 a 24, lê clara e a de trás, de 25 a 44, laranja, porque o canto da lente, visto rasante, reflete o fundo branco (na foto de frente a borda de fora do pisca lê clara do mesmo jeito); no modelo, a lente âmbar (setaAmbar) medida na malha, no corte y 660 da metade direita, só onde ela fica por fora da chapa"
+    },
+    {
+      "item": "F6-P",
+      "nome": "pisca de lado: borda de trás, do centro da roda da frente, na horizontal",
+      "tipo": "distancia",
+      "referencia": [
+        [
+          234,
+          285
+        ],
+        [
+          44.5,
+          285
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          660,
+          1235
+        ],
+        [
+          803.4,
+          660,
+          1796.5
+        ]
+      ],
+      "nota": "o centro da roda levado à meia altura da lente; mostra o efeito da perspectiva e do balanço da frente, que é decisão da pessoa"
+    },
+    {
+      "item": "F6-P",
+      "nome": "pisca de lado: frente da lente, do centro da roda da frente, na horizontal",
+      "tipo": "distancia",
+      "referencia": [
+        [
+          234,
+          285
+        ],
+        [
+          11.5,
+          285
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          660,
+          1235
+        ],
+        [
+          738.8,
+          660,
+          1912.7
+        ]
+      ],
+      "nota": "o centro da roda levado à meia altura da lente; a frente do pisca fica onde o farol e a grade estão, que esta medida não muda"
+    },
+    {
+      "item": "F6-P",
+      "nome": "altura da lente do pisca vista de lado",
+      "tipo": "distancia",
+      "referencia": [
+        [
+          30,
+          265.5
+        ],
+        [
+          30,
+          305.5
+        ]
+      ],
+      "modelo": [
+        [
+          791.5,
+          731.2,
+          1841.2
+        ],
+        [
+          794.5,
+          592.8,
+          1842.9
+        ]
+      ],
+      "nota": "na foto, a parte clara entre os contornos escuros; no modelo, a lente âmbar sem as tiras claras da moldura (com elas, 3,6 mm a mais); na foto de frente o pisca tem a altura do farol, e o modelo também"
+    },
+    {
+      "item": "F6-P",
+      "nome": "base da lente do pisca acima do topo do para-choque da frente",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          30,
+          329.5
+        ],
+        [
+          30,
+          305.5
+        ]
+      ],
+      "modelo": [
+        [
+          790,
+          524,
+          1900
+        ],
+        [
+          794.5,
+          592.8,
+          1842.9
+        ]
+      ],
+      "nota": "na foto, o topo do para-choque é o fim de baixo da fresta escura entre ele e a lataria; no modelo, o y máximo do para-choque perto do canto (x maior que 700)"
+    },
+    {
+      "item": "F6-P",
+      "nome": "topo da lente do pisca em relação ao vinco, junto da borda de trás do pisca",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          52,
+          275
+        ],
+        [
+          44.5,
+          265.5
+        ]
+      ],
+      "modelo": [
+        [
+          804,
+          733,
+          1820
+        ],
+        [
+          791.5,
+          731.2,
+          1841.2
+        ]
+      ],
+      "nota": "na foto, o realce claro do vinco em x 52; no modelo, a quebra da seção da chapa em z 1.820 (de x 804 em pé a uma faceta que entra); informa só: o farol, que dá a altura do pisca, não muda neste item"
     }
   ]
 }

@@ -1,5 +1,6 @@
 /* carro-quadrado/lataria/receita/frente-traseira.js — grade, faróis, setas, lanternas, placas, puxador, fechadura e escapamento. */
 import { m } from './chapa.js';
+import { prepararRaios } from '../../../../../nucleo/selecao-geometrica.js';
 
 function caixa(op, id, x0, x1, y0, y1, z0, z1, chanfro) {
   const args = {
@@ -61,6 +62,158 @@ function contornoFaixaEPuxador(p) {
   return [...direita, ...esquerda];
 }
 
+/* o caminho do pisca em planta, por altura y: a face da frente (z de `seta.zFrente`, com a queda de 8 mm para o canto que ela já tinha) até encontrar a pele da chapa
+   `lado.recuoDaPeleMm` para dentro, e daí a pele, que dobra o canto e corre pela lateral até `lado.comprimentoMm` atrás de `zFrente`; os cantos de trás, vistos de lado,
+   são arcos de `raioCimaMm` e `raioBaixoMm` na altura da moldura (y0 - 1,8 a y1 + 1,8); `alongarMm` leva o fim de trás esse tanto mais para trás. A pele vem de raios em planta que saem de (x0, 20 mm atrás do z de trás) e voltam de fora,
+   de 1,5 em 1,5 grau, de +z a +x, numa grade de alturas de 4 em 4 mm. Devolve (y, u, alongarMm) => [x, z, nx, nz], com u de 0 a 1 pelo comprimento do caminho e (nx, nz) a normal de fora em planta */
+const MOLDURA_DO_PISCA_MM = 1.8;
+function caminhoDoPisca(T, pele) {
+  const st = T.frentePecas.seta;
+  const ld = st.lado;
+  const zTras = st.zFrente - ld.comprimentoMm;
+  const yBaixo = st.y0 - MOLDURA_DO_PISCA_MM;
+  const yCima = st.y1 + MOLDURA_DO_PISCA_MM;
+  const memoria = new Map();
+  /* só as faces da pele no canto (o raio sai de fora e para no centro, em x0 e 20 mm atrás do z de trás): o lançador olha triângulo por triângulo */
+  const naRegiao = [...pele.st.F.keys()].filter((id) => pele.st.F.get(id).vs.some((v) => { const p = pele.st.V.get(v); return p && p[0] > (st.x0 - 20) / 1000 && p[2] > (zTras - 40) / 1000 && p[1] > (yBaixo - 30) / 1000 && p[1] < (yCima + 30) / 1000; }));
+  const raios = prepararRaios(pele.st.V, pele.st.F, naRegiao);
+  /* a pele em planta numa grade de alturas, de `PASSO_Y_MM` em `PASSO_Y_MM` a partir da moldura de baixo, com raios de 1,5 em 1,5 grau; entre duas alturas, linear */
+  const PASSO_Y_MM = 4;
+  const grade = new Map();
+  const cruaNaGrade = (iy) => {
+    if (grade.has(iy)) return grade.get(iy);
+    const yg = yBaixo + iy * PASSO_Y_MM;
+    const crua = [];
+    for (let g = 0; g <= 60; g += 1) {
+      const a = (g * 1.5 * Math.PI) / 180;
+      const d = [Math.sin(a), 0, Math.cos(a)];
+      const de = [st.x0 / 1000 + 2 * d[0], yg / 1000, (zTras - 20) / 1000 + 2 * d[2]];
+      const hit = raios.primeiro(de, d.map((c) => -c));
+      if (!hit) throw new Error(`o pisca não acha a pele em y ${yg.toFixed(1)}, ${g * 1.5} graus`);
+      crua.push([hit.ponto[0] * 1000, hit.ponto[2] * 1000]);
+    }
+    grade.set(iy, crua);
+    return crua;
+  };
+  const zDoFimDeTras = (y) => {
+    const canto = (r, d) => (d >= r ? 0 : r - Math.sqrt(Math.max(0, r * r - (r - Math.max(0, d)) ** 2)));
+    return zTras + Math.max(canto(ld.raioCimaMm, yCima - y), canto(ld.raioBaixoMm, y - yBaixo));
+  };
+  const linha = (y, alongarMm) => {
+    const chave = `${y.toFixed(3)} ${alongarMm}`;
+    if (memoria.has(chave)) return memoria.get(chave);
+    const tY = Math.max(0, Math.min(1, (y - st.y0) / (st.y1 - st.y0)));
+    const curvY = Math.sin(Math.PI * tY);
+    const zF = st.zFrente - 5.5 * tY;
+    const xC = 762 + 2.5 * curvY - 3.0 * tY;
+    const zFace = (x) => zF - 8 * ((x - st.x0) / (xC - st.x0)) ** 2;
+    /* a pele em planta nesta altura, de +z (a frente) a +x (a lateral), e a mesma pele recuada pela normal */
+    const iy = Math.floor((y - yBaixo) / PASSO_Y_MM);
+    const fy = (y - yBaixo) / PASSO_Y_MM - iy;
+    const ca = cruaNaGrade(iy);
+    const cb = cruaNaGrade(iy + 1);
+    const crua = ca.map((p, g) => [p[0] + (cb[g][0] - p[0]) * fy, p[1] + (cb[g][1] - p[1]) * fy]);
+    const normalEm = (pts, i) => {
+      const a = pts[Math.max(0, i - 1)];
+      const b = pts[Math.min(pts.length - 1, i + 1)];
+      const tx = b[0] - a[0];
+      const tz = b[1] - a[1];
+      const l = Math.hypot(tx, tz) || 1;
+      return [-tz / l, tx / l];
+    };
+    const recuada = crua.map((p, i) => { const [nx, nz] = normalEm(crua, i); return [p[0] - nx * ld.recuoDaPeleMm, p[1] - nz * ld.recuoDaPeleMm]; });
+    /* onde a pele recuada passa para trás da face da frente */
+    let k = recuada.findIndex((p) => p[1] <= zFace(p[0]));
+    if (k < 1) throw new Error(`a face do pisca não encontra a pele em y ${y.toFixed(1)}`);
+    const pa = recuada[k - 1];
+    const pb = recuada[k];
+    const da = pa[1] - zFace(pa[0]);
+    const db = pb[1] - zFace(pb[0]);
+    const t = da / (da - db);
+    const xJ = pa[0] + (pb[0] - pa[0]) * t;
+    const pts = [];
+    const nFace = 16;
+    for (let i = 0; i <= nFace; i += 1) { const x = st.x0 + ((xJ - st.x0) * i) / nFace; pts.push([x, zFace(x)]); }
+    const zFim = zDoFimDeTras(y) - alongarMm;
+    for (; k < recuada.length; k += 1) {
+      const p = recuada[k];
+      if (p[1] <= zFim) {
+        const q = pts[pts.length - 1];
+        const s = (q[1] - zFim) / (q[1] - p[1]);
+        pts.push([q[0] + (p[0] - q[0]) * s, zFim]);
+        break;
+      }
+      pts.push(p);
+    }
+    if (pts[pts.length - 1][1] > zFim + 0.01) throw new Error(`a pele do pisca não chega a z ${zFim.toFixed(1)} em y ${y.toFixed(1)}`);
+    const nrm = pts.map((_, i) => normalEm(pts, i));
+    const acum = [0];
+    for (let i = 1; i < pts.length; i += 1) acum.push(acum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    const r = { pts, nrm, acum };
+    memoria.set(chave, r);
+    return r;
+  };
+  return (y, u, alongarMm = 0) => {
+    const { pts, nrm, acum } = linha(y, alongarMm);
+    const alvo = Math.max(0, Math.min(1, u)) * acum[acum.length - 1];
+    let i = 1;
+    while (i < acum.length - 1 && acum[i] < alvo) i += 1;
+    const s = (alvo - acum[i - 1]) / ((acum[i] - acum[i - 1]) || 1);
+    const p = [0, 1].map((c) => pts[i - 1][c] + (pts[i][c] - pts[i - 1][c]) * s);
+    const n = [0, 1].map((c) => nrm[i - 1][c] + (nrm[i][c] - nrm[i - 1][c]) * s);
+    const l = Math.hypot(n[0], n[1]) || 1;
+    return [p[0], p[1], n[0] / l, n[1] / l];
+  };
+}
+
+/* a abertura do pisca na lateral da chapa, nos dois lados: vista de lado, o contorno da moldura com `lado.folgaMm` em volta (a borda de trás em z de trás menos a folga,
+   com os cantos arredondados), extrudado em x de dentro da face da frente até fora da pele; vai no mesmo subtrair do vão frontal */
+export function recortesDoPiscaNaChapa(T, proxId) {
+  const st = T.frentePecas.seta;
+  const ld = st.lado;
+  const zTras = st.zFrente - ld.comprimentoMm - ld.folgaMm;
+  const yB = st.y0 - MOLDURA_DO_PISCA_MM - ld.folgaMm;
+  const yC = st.y1 + MOLDURA_DO_PISCA_MM + ld.folgaMm;
+  const rC = ld.raioCimaMm + ld.folgaMm;
+  const rB = ld.raioBaixoMm + ld.folgaMm;
+  const zFora = st.zFrente + 60;
+  const arco = (cz, cy, a0, a1, r) => Array.from({ length: 9 }, (_, i) => { const a = ((a0 + ((a1 - a0) * i) / 8) * Math.PI) / 180; return [cz + r * Math.cos(a), cy + r * Math.sin(a)]; });
+  /* [z, y] */
+  const contorno = [[zFora, yB], [zFora, yC], ...arco(zTras + rC, yC - rC, 90, 180, rC), ...arco(zTras + rB, yB + rB, 180, 270, rB)];
+  const centro = [(zFora + zTras) / 2, (yB + yC) / 2];
+  const xDentro = st.x0 + 36;
+  const xFora = 900;
+  const prisma = (sinal) => {
+    const n = contorno.length;
+    const vs = [];
+    for (const x of [xDentro, xFora]) for (const [z, y] of contorno) vs.push([sinal * x, y, z]);
+    vs.push([sinal * xDentro, centro[1], centro[0]], [sinal * xFora, centro[1], centro[0]]);
+    const faces = [];
+    for (let i = 0; i < n; i += 1) {
+      const j = (i + 1) % n;
+      faces.push([i, j, n + j, n + i]);
+      faces.push([j, i, 2 * n]);
+      faces.push([n + i, n + j, 2 * n + 1]);
+    }
+    /* orientação para fora: volume assinado positivo */
+    let vol = 0;
+    for (const f of faces) for (let a = 1; a + 1 < f.length; a += 1) {
+      const [p, q, r] = [vs[f[0]], vs[f[a]], vs[f[a + 1]]];
+      vol += p[0] * (q[1] * r[2] - q[2] * r[1]) - p[1] * (q[0] * r[2] - q[2] * r[0]) + p[2] * (q[0] * r[1] - q[1] * r[0]);
+    }
+    const orientadas = vol > 0 ? faces : faces.map((f) => [...f].reverse());
+    return { vertices: vs.map((v) => v.map(m)), faces: orientadas };
+  };
+  const passos = [];
+  const solidos = [];
+  for (const sinal of [1, -1]) {
+    const id = proxId();
+    passos.push(['subdivisao', { origemId: id, niveis: 0, ...prisma(sinal) }]);
+    solidos.push({ origem: { op: 'subdivisao', id } });
+  }
+  return { passos, solidos };
+}
+
 export const ID_ESCAPAMENTO = 901;
 
 export const ALIASES_FRENTE_TRASEIRA = [
@@ -73,7 +226,7 @@ export const ALIASES_FRENTE_TRASEIRA = [
   }],
 ];
 
-export function passosFrenteTraseira(T, proxId) {
+export function passosFrenteTraseira(T, proxId, pele) {
   const passos = [];
   const f = T.frentePecas;
   const t = T.traseiraPecas;
@@ -354,47 +507,16 @@ export function passosFrenteTraseira(T, proxId) {
     return ['subdivisao', { origemId: id, niveis: 0, vertices: verts, faces }];
   }, 'lenteFarol');
 
-  // --- SETAS DIANTEIRAS (rentes à curvatura real do para-lama com perfil externo em "D", sem sobressair nem ser mordidas pela chapa) ---
+  // --- SETAS DIANTEIRAS (a lente vem da face da frente, dobra o canto seguindo a pele da chapa e corre pela lateral, como na foto de lado) ---
   const stD = f.seta;
-  const amostrarPeleFrente = (u, y, offsetMm = 0) => {
-    const tY = Math.max(0, Math.min(1, (y - stD.y0) / (stD.y1 - stD.y0)));
-    const curvY = Math.sin(Math.PI * tY); // 0 nos extremos, 1 no meio
-    /* casa rente sob a nova aba superior quadrada do para-lama (vista de cima sem saliência laranja) */
-    const zF = 1914 - 5.5 * tY;
-    /* pisca estreito e rente à face da frente: a lente vai reta até um canto de raio 14 mm e dobra só uns 24 mm para o lado (o fundo da carcaça recua menos que esse raio, senão a curva deslocada dobra sobre si mesma e a malha acusa contato com o farol) */
-    const xS = 776 + 2.5 * curvY - 3.0 * tY;
-    const x0 = stD.x0;
-    const xC = xS - 14;
-    const zC = zF - 22;
-    const zS = zC - 2;
-    let x; let z; let nx; let nz;
-    if (u <= 0.30) {
-      const s = u / 0.30;
-      x = x0 + (xC - x0) * s;
-      z = zF - 8 * s * s;
-      const len = Math.hypot(0.20 * s, 1);
-      nx = (0.20 * s) / len;
-      nz = 1 / len;
-    } else if (u <= 0.82) {
-      const a = ((u - 0.30) / 0.52) * (Math.PI / 2);
-      x = xC + (xS - xC) * Math.sin(a);
-      z = zC + (zF - 8 - zC) * Math.cos(a);
-      nx = Math.sin(a);
-      nz = Math.cos(a);
-    } else {
-      const s = (u - 0.82) / 0.18;
-      x = xS;
-      z = zC - (zC - zS) * s;
-      nx = 1;
-      nz = 0;
-    }
-    const taper = offsetMm > 0 && u > 0.78 ? 1 - 0.45 * ((u - 0.78) / 0.22) : 1;
-    const off = offsetMm * taper;
-    return [m(x + nx * off), m(y), m(z + nz * off)];
+  const caminho = caminhoDoPisca(T, pele);
+  const amostrarPeleFrente = (u, y, offsetMm = 0, alongarMm = 0) => {
+    const [x, z, nx, nz] = caminho(y, u, alongarMm);
+    return [m(x + nx * offsetMm), m(y), m(z + nz * offsetMm)];
   };
 
   /* gera a seta dianteira com 2 camadas limpas e cantos externos suavemente arredondados */
-  const faixaCurvaFrente = (id, u0, u1, y0, y1, offFora, offTras, chanfroU = 0.015, chanfroY = 2.2, cols = 12, rows = 8) => {
+  const faixaCurvaFrente = (id, u0, u1, y0, y1, offFora, offTras, chanfroU = 0.015, chanfroY = 2.2, cols = 12, rows = 8, alongarMm = 0) => {
     const verts = [];
     const arred = (u, dy) => {
       if (u <= 0.62) return 0;
@@ -420,7 +542,7 @@ export function passosFrenteTraseira(T, proxId) {
           const domo = Math.min(1, bordaU * 5) * Math.min(1, bordaV * 4);
           const estriaH = frente && rows >= 12 ? (r % 2 === 1 ? 0.85 : -0.3) * domo : 0;
           const off = frente ? (offFora * (0.65 + 0.35 * domo) + estriaH) : offTras;
-          verts.push(amostrarPeleFrente(u, y, off));
+          verts.push(amostrarPeleFrente(u, y, off, alongarMm));
         }
       }
     }
@@ -442,16 +564,16 @@ export function passosFrenteTraseira(T, proxId) {
     return ['subdivisao', { origemId: id, niveis: 0, vertices: verts, faces }];
   };
 
-  /* 1. Carcaça preta interna do pisca (100% contida atrás e dentro da altura da lente âmbar, nunca vaza por cima) */
-  emitirParFrente('setaDianteira', (id) => faixaCurvaFrente(id, 0.0, 0.99, stD.y0 + 3.0, stD.y1 - 3.0, -3.0, -9, 0.01, 1.0, 10, 6), 'plasticoFosco');
+  /* 1. Carcaça preta interna do pisca (100% contida atrás e dentro da altura da lente âmbar, nunca vaza por cima); atrás ela passa da lente a folga da abertura e mais 0,5 mm, e assenta na borda de trás da abertura da chapa */
+  emitirParFrente('setaDianteira', (id) => faixaCurvaFrente(id, 0.0, 1.0, stD.y0 + 3.0, stD.y1 - 3.0, -3.0, -9, 0.01, 1.0, 24, 6, stD.lado.folgaMm + 0.5), 'plasticoFosco');
   /* 2. Refletor cromado brilhante atrás da lente transparente âmbar + bulbo central luminoso */
-  emitirParFrente('setaDianteira', (id) => faixaCurvaFrente(id, 0.03, 0.90, stD.y0 + 4, stD.y1 - 4, 1.4, -6, 0.015, 1.0, 10, 6), 'refletorFarol');
+  emitirParFrente('setaDianteira', (id) => faixaCurvaFrente(id, 0.03, 0.90, stD.y0 + 4, stD.y1 - 4, 1.4, -6, 0.015, 1.0, 24, 6), 'refletorFarol');
   emitirParFrente('setaDianteira', (id) => faixaCurvaFrente(id, 0.18, 0.54, stD.y0 + 42, stD.y1 - 42, 2.2, -3, 0.02, 4.0, 6, 4), 'refletorNucleo');
   /* moldura fina clara acima e abaixo da lente (duas tiras de 2,3 mm; uma folha inteira atrás da lente transparente apareceria através dela) */
-  emitirParFrente('setaDianteira', (id) => faixaCurvaFrente(id, 0.0, 1.0, stD.y0 - 1.8, stD.y0 + 0.5, 2.4, -6, 0.012, 0.4, 12, 2), 'bordaVidroFarol');
-  emitirParFrente('setaDianteira', (id) => faixaCurvaFrente(id, 0.0, 1.0, stD.y1 - 0.5, stD.y1 + 1.8, 2.4, -6, 0.012, 0.4, 12, 2), 'bordaVidroFarol');
+  emitirParFrente('setaDianteira', (id) => faixaCurvaFrente(id, 0.0, 1.0, stD.y0 - 1.8, stD.y0 + 0.5, 2.4, -6, 0.012, 0.4, 28, 2), 'bordaVidroFarol');
+  emitirParFrente('setaDianteira', (id) => faixaCurvaFrente(id, 0.0, 1.0, stD.y1 - 0.5, stD.y1 + 1.8, 2.4, -6, 0.012, 0.4, 28, 2), 'bordaVidroFarol');
   /* 3. Lente âmbar transparente com ESTRIAS HORIZONTAIS reais revelando o brilho interno do refletor */
-  emitirParFrente('setaDianteira', (id) => faixaCurvaFrente(id, 0.012, 1.0, stD.y0 + 0.5, stD.y1 - 0.5, 3.2, -4, 0.018, 2.5, 12, 16), 'setaAmbar');
+  emitirParFrente('setaDianteira', (id) => faixaCurvaFrente(id, 0.012, 1.0, stD.y0 + 0.5, stD.y1 - 0.5, 3.2, -4, 0.018, 2.5, 28, 16), 'setaAmbar');
 
   // --- PLACA DIANTEIRA (mais alta sob o friso claro, cantos arredondados e moldura preta fina) ---
   const pD = f.placa;

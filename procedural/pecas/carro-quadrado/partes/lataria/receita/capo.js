@@ -111,8 +111,8 @@ function passosRasgosRespiro(proxId, origemCapo) {
 }
 
 /* recorta na chapa o vão frontal (grade/faróis) e o vão real do capô (topo + lábio frontal até y = 732),
-   deixando fenda física exata de 4 mm em volta da peça separada `capo` */
-export function passoVaoCapoNaChapa(proxId, origemChapa) {
+   deixando fenda física exata de 4 mm em volta da peça separada `capo`; `recortesExtras` são outros sólidos tirados da chapa no mesmo passo (a abertura do pisca na lateral) */
+export function passoVaoCapoNaChapa(proxId, origemChapa, recortesExtras = { passos: [], solidos: [] }) {
   const faces = [
     [0, 1, 2, 3], [7, 6, 5, 4],
     [0, 4, 5, 1], [1, 5, 6, 2], [2, 6, 7, 3], [3, 7, 4, 0],
@@ -136,7 +136,8 @@ export function passoVaoCapoNaChapa(proxId, origemChapa) {
   return {
     passos: [
       ['subdivisao', { origemId: idFerrF, niveis: 0, vertices: vF, faces }],
-      ['subtrair', { origemId: idSubF, solidos: [{ origem: origemChapa }, { origem: { op: 'subdivisao', id: idFerrF } }] }],
+      ...recortesExtras.passos,
+      ['subtrair', { origemId: idSubF, solidos: [{ origem: origemChapa }, { origem: { op: 'subdivisao', id: idFerrF } }, ...recortesExtras.solidos] }],
       ['subdivisao', { origemId: idFerrC, niveis: 0, vertices: vC, faces }],
       ['subtrair', { origemId: idSubC, solidos: [{ origem: { op: 'subtrair', id: idSubF } }, { origem: { op: 'subdivisao', id: idFerrC } }] }],
     ],
