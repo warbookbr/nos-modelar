@@ -418,7 +418,8 @@ describe('o que reprova um ponto', () => {
     let chamadas = 0;
     const instavel = comOutroDerivar(tubo, (derivado) => {
       chamadas += 1;
-      return chamadas % 2 ? { ...derivado, argumentos: { ...derivado.argumentos, comprimento: derivado.argumentos.comprimento + chamadas * 0.001 } } : derivado;
+      /* muda a cada derivação, e não só nas ímpares: quantas vezes uma execução lê os passos é detalhe do executor (a fatia 4 do laço mais rápido passou de duas leituras para uma) */
+      return { ...derivado, argumentos: { ...derivado.argumentos, comprimento: derivado.argumentos.comprimento + chamadas * 0.001 } };
     });
     const ponto = medirPonto(instavel, medio);
     expect(ponto.problemas.map(({ codigo }) => codigo)).toContain('nao-deterministico');
