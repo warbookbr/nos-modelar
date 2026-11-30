@@ -399,7 +399,8 @@ Observação do crítico: Silhueta, portas, vãos, luzes e rodas batem com a pra
 <!-- dossie:a-mao:peca:inicio -->
 _Escolhas de técnica e o porquê. Um item por escolha, no modelo `escolha: porquê (a rodada, o plano ou a medida que a mostrou)`. Sem rodada nem medida que a sustente, a frase não entra._
 
-- a escrever
+- copo de posição do farol em revolução de 48 lados e 11 segmentos: 40% menos faces a 0,0458 mm da forma de 60 e 16, e 10 segmentos passavam de 0,05 mm (rodada 23, plano de reduzir polígonos, aprovada pela pessoa em 2026-11-30)
+- refletor do pisca lateral mantido em 8 anéis com subdivisão de nível 1: nenhuma versão menor coube em 0,05 mm, o melhor foi 0,0507 mm com 7 anéis (rodada 23, plano de reduzir polígonos)
 <!-- dossie:a-mao:peca:fim -->
 
 ### Dívida conhecida, à mão
@@ -407,5 +408,6 @@ _Escolhas de técnica e o porquê. Um item por escolha, no modelo `escolha: porq
 <!-- dossie:a-mao:peca.divida:inicio -->
 _Dívida conhecida: o que a peça ainda não cumpre e foi aceito, e por quem. Um item por dívida, no modelo `defeito: por que ficou (a rodada, a decisão da pessoa ou a medida que o mostra)`. Sem dívida, escreva "nenhuma"._
 
-- a escrever
+- carroceria densa nas áreas planas, metade das faces do furgão: a subdivisão é uniforme e baixá-la deforma até 5,1 mm, fica para o plano da subdivisão que se adapta, pedido pela pessoa em 2026-11-30 (plano de reduzir polígonos)
+- refletor do pisca lateral acima do limiar de densidade (1.559 faces/dm²): aceito pela pessoa em 2026-11-30 (rodada 23)
 <!-- dossie:a-mao:peca.divida:fim -->
