@@ -8,8 +8,16 @@ Sem `ALINHAMENTO.md` na pasta: o aceite da pessoa ao alinhamento não está grav
 
 ## Planos que cobrem a pasta
 
-- [Gaiola rala na origem: a malha nasce com a densidade que a forma pede, por uma tolerância que a pessoa escolhe](../../../docs/modelar/planos/2026-11-30-gaiola-rala-na-origem.md) (ativo)
-  - banco de provas: [gaiola-rala-2026-11-30](../../../docs/modelar/banco-de-provas/gaiola-rala-2026-11-30); sem tabela de tentativas; sem ATRITOS.md
+- [Menos polígonos na origem: a receita do furgão, a tolerância nas ferramentas e a subdivisão que junta o plano](../../../docs/modelar/planos/2026-11-30-gaiola-rala-na-origem.md) (ativo)
+  - banco de provas: [gaiola-rala-2026-11-30](../../../docs/modelar/banco-de-provas/gaiola-rala-2026-11-30); tabela de tentativas: [README.md](../../../docs/modelar/banco-de-provas/gaiola-rala-2026-11-30/README.md); sem ATRITOS.md
+    - a medida da raleação enxerga o defeito e não inventa desvio | ensaio: `node docs/modelar/banco-de-provas/gaiola-rala-2026-11-30/autoteste.mjs`: controle (gaiola contra ela mesma), forma cer… | resultado: controle 8e-11 mm e 2e-6°; forma certa 0,336 mm; forma errada 49,98 mm e 87,9°, com o pior ponto a 14,4 mm do ponto tirado mais perto (dent… | destino: ficou
+    - o redutor chega ao alvo de 150 a 250 mil triângulos | ensaio: `orcamento.mjs --tol=<t> --graus=<g>` para 0,05/2, 0,2/5 e 0,5/10 | resultado: 366.130, 319.628 e 268.928 triângulos; 116.130, 69.628 e 18.928 acima do teto | destino: ficou (parcial): não fecha, os para-choques valem 29.012 a…
+    - o recorte de perto por face mostra a mesma região nas quatro imagens | ensaio: `orcamento.mjs` com `recortar` por centro de face | resultado: borda rasgada e cunhas cinzas na reduzida: o triângulo grande da reduzida cai dentro ou fora da caixa de outro jeito que as faces pequenas | destino: descartada: o recorte é por retângulo de pixels da malha in…
+    - terminar anéis e colunas de enchimento onde a superfície não muda tira muito da gaiola | ensaio: `ralear.mjs --tol=0.5 --graus=10`, medida pelo refino de um nível, aceite 0,8 | resultado: gaiola 12.514 para 10.996 faces (-12,1%); a chapa com espessura (`medir-raleacao.mjs --so-chapa`): 93.552 faces e 0,5948 mm pela conferênci… | destino: descartada: a medida de um nível não vê a pele de dentro
+    - medir a raleação sobre as duas peles da chapa e usar a recusa da operação como árbitro | ensaio: `medir-raleacao.mjs --tol=<t> --graus=<g>` | resultado: gaiola -16,7%, -20,7% e -17,5%; chapa -15,3%, -19,1% e -16,0%; desvio da chapa 0,0494, 0,2197 e 0,5439 mm | destino: ficou (parcial): aceite de 0,8 deixa passar 10% a mais a 0,…
+    - a troca da gaiola na execução do passo da chapa basta para os passos seguintes | ensaio: `medir-raleacao.mjs` com o registro de operações trocando `vertices` e `faces` | resultado: 77 recusas no `friso` do vão do para-brisa ("a face da chapa ... mudou depois do passo 0") | destino: descartada: o `friso` relê a gaiola pelos argumentos do pas…
+    - os passos seguintes aceitam a gaiola raleada | ensaio: `medir-raleacao.mjs` com a gaiola nos PASSOS | resultado: 0 recusas nas três; a conferência do furgão inteiro acha 4,8 a 8,2 mm de desvio na carroceria e na grade, e 178 faces da carroceria com can… | destino: ficou (parcial): passam sem recusar, mas mudam a forma; a p…
+    - menos anéis e colunas na receita dão a gaiola rala sem raleação | ensaio: `passos-do-gerador.mjs` | resultado: até -27% de faces, e 4,0 a 16,5 mm de desvio | destino: descartada: muda a forma
 
 ## O alvo
 

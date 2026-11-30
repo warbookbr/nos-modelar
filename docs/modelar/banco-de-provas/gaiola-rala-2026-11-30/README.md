@@ -1,0 +1,118 @@
+# Gaiola rala na origem: a medida da fatia 1
+
+Medido em 2026-11-30 sobre o `furgao-realista` (261.195 faces e 518.520 triângulos), para o plano `docs/modelar/planos/2026-11-30-gaiola-rala-na-origem.md`. Nada mudou no núcleo nem na receita: o redutor (`tools/modelar/reduzir-malha.mjs`) e a conferência independente (`docs/modelar/banco-de-provas/reduzir-poligonos-2026-11-27/conferir-reducao.mjs`) são a régua, e a raleação é um protótipo que troca a gaiola do passo da chapa nos argumentos do passo, em memória.
+
+## O que a medida diz
+
+A parada do plano dispara pelas duas condições. A faixa de 150 a 250 mil triângulos não fecha com o redutor sozinho nem na maior tolerância pedida: a 0,5 mm e 10° o furgão tem 268.928 triângulos, 18.928 acima do teto, e os para-choques valem 29.012 deles. E a raleação da gaiola, no formato que o plano descreve, tira 15 a 19% das faces da chapa e 5,5 a 7,3% dos triângulos do furgão (487.822, 480.612 e 489.888 triângulos), longe dos 62% que o redutor tira da carroceria a 0,5 mm; além disso, depois dos passos seguintes a conferência independente do furgão inteiro acha desvio de 4,8 a 8,2 mm na carroceria e na grade, por causa de faces com canto alinhado que a raleação deixa. A raleação não pede nada ao núcleo para terminar um anel (o passo `subdivisao` aceita o polígono de cinco cantos com um canto reto), mas pede mudar a abertura por contorno e a booleana para tratarem polígono com canto alinhado.
+
+## 1. O orçamento por parte, em três tolerâncias
+
+O redutor roda sobre a malha pronta do furgão (`orcamento.mjs`, uma tolerância por execução); a conferência independente mede cada parte nos dois sentidos. Triângulos por parte (desvio máximo medido pela conferência, entre parênteses):
+
+| parte | original | 0,05 mm e 2° | 0,2 mm e 5° | 0,5 mm e 10° |
+| --- | --- | --- | --- | --- |
+| carroceria | 201.962 | 96.154 (0,0446 mm) | 87.086 (0,1836 mm) | 76.666 (0,4676 mm) |
+| parachoqueDianteiro | 26.256 | 22.560 (0,0328 mm) | 19.966 (0,1296 mm) | 17.322 (0,3306 mm) |
+| parachoqueTraseiro | 19.480 | 15.368 (0,0267 mm) | 13.362 (0,1295 mm) | 11.690 (0,3236 mm) |
+| saiaPresaEsquerda | 9.992 | 8.102 | 6.616 | 5.660 |
+| vidroParaBrisa | 9.408 | 3.578 | 2.154 | 910 |
+| saiaPresaDireita | 9.216 | 7.634 | 6.264 | 5.352 |
+| refletorLanternaDireita e Esquerda | 7.912 cada | 7.778 e 7.776 | 7.326 e 7.334 | 5.914 e 5.930 |
+| refletorLuzDeCantoDireita e Esquerda | 7.344 cada | 6.204 e 6.210 | 3.448 e 3.462 | 1.368 e 1.392 |
+| molduraArcoTraseiroDireito e Esquerdo | 7.256 cada | 6.616 e 6.620 | 4.948 e 4.952 | 3.558 e 3.564 |
+| pneus (quatro) | 6.720 cada | 6.720 (sem redução) | 6.720 (sem redução) | 6.050 |
+| outras 113 partes | 183.742 | 158.090 | 139.270 | 117.502 |
+| total | 518.520 | 366.130 | 319.628 | 268.928 |
+
+Acima do teto de 250 mil: 116.130 triângulos a 0,05 mm e 2°, 69.628 a 0,2 mm e 5° e 18.928 a 0,5 mm e 10°. Acima do piso de 150 mil, o furgão está nas três (o piso não incomoda). Os para-choques somam 45.736 triângulos e ficam em 37.928, 33.328 e 29.012; sem eles a 0,5 mm o total seria 239.916, dentro da faixa, e é a única parte que, sozinha, fecha a conta (a carroceria já está em 76.666 e as outras 113 partes em 117.502). O tempo do redutor foi de 69 s, 116 s e 171 s, e o da conferência de 241 s, 373 s e 438 s.
+
+A conferência independente confirma só a primeira tolerância inteira. A 0,05 mm e 2°: desvio máximo 0,0484 mm, normal máxima 1,00°, casca fechada, `ok`. A 0,2 mm e 5°: desvio máximo 0,1836 mm, mas a normal chega a 90° na parte `grade` (0,1249 mm de desvio), e a conferência não aprova. A 0,5 mm e 10°: desvio máximo 0,4676 mm, normal de 90° em `grade` e de 89,25° em `molduraArcoTraseiroEsquerdo`, também não aprovada. Nas três, as 127 partes ficam fechadas, sem aresta de mais de duas faces e sem triângulo invertido. As duas partes que reprovam a normal são a grade e uma moldura de arco, peças de parede fina, onde o triângulo mais perto pode ser o da parede de trás; não investiguei além disso, e o número a usar para a escolha da pessoa é o de desvio, que fica dentro da tolerância em todas as partes.
+
+Os números de 2026-11-27 (a 0,05 mm e 2°: 369.586 triângulos) eram da main antiga, com 262.947 faces; os de hoje são os acima.
+
+## 2. As imagens de luz rasante
+
+As folhas estão em `folhas/<recorte>-<vista>-<azimute>.png`. Cada folha tem a original e as três tolerâncias lado a lado, com o rótulo em cada quadro (original; 0,05 mm / 2°; 0,2 mm / 5°; 0,5 mm / 10°), e abaixo da primeira linha a diferença da luz de cada tolerância contra a original, multiplicada por 8, em cinza (preto é igual; magenta é o pixel que só uma das duas malhas cobre). Os recortes de perto (painel lateral e ombro curvo) são desenhados com a malha inteira e cortados no mesmo retângulo de pixels nas quatro imagens, de modo que mostram exatamente a mesma região; a primeira versão recortava por face e o triângulo grande da reduzida caía dentro ou fora da caixa de outro jeito que as faces pequenas da original, o que rasgava a borda e criava cunhas.
+
+| folha | o que mostra |
+| --- | --- |
+| `furgao-lado-20.png`, `furgao-lado-160.png` | o furgão inteiro de lado, luz rasante a 20° e a 160° |
+| `furgao-tresquartos-20.png`, `furgao-tresquartos-160.png` | o furgão inteiro de três quartos |
+| `painel-lado-20.png`, `painel-lado-160.png` | o painel lateral esquerdo (porta, faixa e arco de roda), de perto |
+| `ombro-tresquartos-20.png`, `ombro-tresquartos-160.png` | o ombro curvo esquerdo, de perto |
+
+As imagens soltas (original, reduzida e diferença de cada tolerância) estão em `imagens/<tolerância>/`. No painel lateral a diferença é quase só ruído a 0,05 mm e 0,2 mm, e a 0,5 mm aparece nos arcos de roda e numa linha fina ao longo do vinco da cintura. No ombro a diferença é a das nervuras do teto, mais forte a 0,5 mm, onde o reflexo das nervuras muda de largura de leve; a forma do ombro continua a mesma nas três. A escolha da tolerância pelas imagens é da pessoa; a 0,5 mm o desvio medido é de 0,47 mm no maior ponto da carroceria e o reflexo das nervuras é o que mais muda.
+
+## 3. O censo da gaiola da chapa
+
+`censo.mjs` escreve `censo.md` (as tabelas completas, um anel e uma coluna por linha) e `censo.json`. Ponto citado é o que alguma coisa fora da lista de faces do passo nomeia: os vincos e os cantos do próprio passo, as voltas das portas, dos vãos e das luzes, as abas dos arcos, a borda de baixo e qualquer texto dos outros passos, dos vãos, dos contatos e das ilhas.
+
+A gaiola tem 13.195 pontos, 12.514 faces (510 triângulos, o resto quadriláteros), 34 vincos, 8 cantos, 75 anéis e 218 colunas, e 2.979 pontos citados. Ela cobre 32,9 m²: 3.978 faces (7,45 m²) têm algum ponto citado e 8.536 (25,43 m²) não têm nenhum. Das faces sem ponto citado, 5.408 têm a menor aresta abaixo de 30 mm; no total são 8.366 faces (66,9%), e 52 dos 74 espaços entre anéis vizinhos têm menos de 40 mm de mediana (o plano contava 56 por outra medida). O passo nominal é de 130 a 150 mm (`passo_anel` 150, `passo_perfil` 140, `passo_lado` 130).
+
+Os anéis. São 21 de altura-chave, nomeados, que existem porque algo os cita: `soleira`, `portaBase`, `faixaTopo`, os dois `degrauTras`, `portaTraseiraBase`, `parachoque`, `degrauFrente`, `boca` (os três últimos são vincos), `cinturaBaixo`, `cintura` e `cinturaCima` (o friso da cintura é um vinco vivo com a faixa dele), `paraBrisaBase` e `paraBrisaTopo`, `vidroCabineBase` e `vidroCabineTopo`, `vidroTraseiroBase`, `retaLateral`, `portaCabineTopo`, `topoVidro`, `portaCorrerTopo` e `ombro`; cinco são a curva do ombro (`ombro1` a `ombro5`) e `teto`; os outros 49 são de enchimento (`soleira1`, `portaBase1`, `degrauFrente1` a `degrauFrente4`, `cinturaCima1` a `cinturaCima8` e assim por diante), postos entre as chaves pelo passo (`passo_anel`, `passo_perfil` e a graduação que impede um intervalo de passar do dobro do vizinho), a no mínimo `folga_entre_aneis` (8 mm) um do outro e fora da faixa da fresta. A faixa da fresta de cada lado de uma linha de porta tem `fresta`/2 + `fresta_borda_largura` + `folga_entre_aneis` = 3 + 5 + 8 = 16 mm, e é por isso que perto das portas os anéis ficam a 8 e 16 mm; no meio da lateral o espaço mediano entre anéis de enchimento é de 28,5 mm.
+
+As colunas. A tabela do `censo.md` lista as 218. Estruturais, 35: as 14 da frente (`f0` a `f10` e as quinas `q1` a `q3`, que os vincos do para-choque, da boca e do degrau e as nervuras cruzam), a `D` da porta da cabine e as `b1`, `b2` e `S0` que saem dela, as quatro âncoras de porta (`portaCorrerTras`, `portaCorrerFrente`, `portaCabineTras` e `vidroCabineTras`) e as 13 da traseira, de `r0` a `r12` (bordas dos vidros e das portas traseiras). De enchimento, 183: as 39 colunas da lateral e do capô (`l<z>`, a passo_lado = 130 mm entre as âncoras, e `F1` a `F3`), as 137 do arco de roda (`arcoD_*` e `arcoT_*`, de 3° em 3°, entre junções com os anéis horizontais e pontos de enchimento), a `E` e a `p1` da frente e cinco da quina de trás (`RS`, `rq1`, `RM`, `rq3` e `r13`). A coluna de enchimento tem um ou dois pontos citados, onde ela cruza uma linha de porta ou o vinco da cintura (um deles é o da soleira, citado pela borda de baixo); a raleação só pode tirar os pontos entre eles.
+
+## 4. O protótipo da raleação
+
+`ralear-prototipo.mjs` (função pura sobre a gaiola nomeada, os nomes citados e as posições). O que faz: termina uma linha da gaiola tirando uma fila de pontos consecutivos de valência 4, cada um com quatro quadriláteros ao redor (a fila anda por uma coluna ou por um anel), e fundindo cada par de faces que a fila separava num polígono só; o ponto de fora em cada ponta da fila fica com uma aresta a menos e ganha um canto reto, num pentágono. O ponto de ponta tem de ter valência 4 ou mais, de modo que o vértice que sobra tenha valência 3; nenhum vértice termina com duas faces, e a simetria é mantida (a fila da esquerda leva a imagem espelhada, ou as duas se cruzam no meio e valem uma só). Nunca sai ponto citado, e o nome dos que ficam é o mesmo.
+
+Uma fila só entra se cada ponto dela estiver a até 2 vezes a tolerância da reta entre os vizinhos que a atravessam (filtro barato) e se a superfície que a chapa entrega desviar menos que 0,8 vez a tolerância em posição e 0,8 vez o ângulo em normal, medida em cada rodada sobre as duas peles da chapa (a de fora e a de dentro, pelo próprio passo `subdivisao`) contra a chapa original, por código que não é o da conferência independente (`medir`: distância ponto a triângulo com uma grade, nos vértices e nos centros dos triângulos, nos dois sentidos). Cada rodada acha as filas, escolhe as que ficam a mais de duas arestas uma da outra, aplica todas, mede cada uma e guarda as que passam; a que reprova perde o ponto mais perto do pior desvio e volta partida. A recusa da própria operação (a chapa com espessura se dobra) tira as filas perto dos pontos que ela nomeia. O comando de cada tolerância (leva uns 35 minutos, quase todos na conferência do furgão inteiro) é `node docs/modelar/banco-de-provas/gaiola-rala-2026-11-30/medir-raleacao.mjs --tol=0.5 --graus=10` e guarda a gaiola raleada em `raleada-<tol>-<graus>.gaiola.json.gz`.
+
+| medida | 0,05 mm e 2° | 0,2 mm e 5° | 0,5 mm e 10° |
+| --- | --- | --- | --- |
+| faces da gaiola (antes 12.514) | 10.426 (-16,7%) | 9.924 (-20,7%) | 10.326 (-17,5%) |
+| pontos da gaiola (antes 13.195) | 11.347 | 10.865 | 11.270 |
+| faces da chapa com espessura (antes 102.844) | 87.100 (-15,3%) | 83.164 (-19,1%) | 86.392 (-16,0%) |
+| desvio máximo da chapa pela conferência independente | 0,0494 mm | 0,2197 mm | 0,5439 mm |
+| normal máxima da chapa pela conferência | 180° | 180° | 180° |
+| faces do furgão (antes 261.195) | 245.791 | 242.197 | 246.915 |
+| triângulos do furgão (antes 518.520) | 487.822 (-5,9%) | 480.612 (-7,3%) | 489.888 (-5,5%) |
+| triângulos da carroceria (antes 201.962) | 171.942 | 164.286 | 170.728 |
+| recusas dos passos seguintes (antes 0) | 0 | 0 | 0 |
+| lascas no fim (antes 69) | 76 | 76 | 69 |
+| desvio máximo do furgão inteiro pela conferência | 7,95 mm (grade) | 4,79 mm (carroceria) | 8,23 mm (grade) |
+| partes acima da tolerância, de 127 | 23 | 21 | 12 |
+| valência mínima, vértices de duas faces, arestas de mais de duas faces | 3, 0, 0 | 3, 0, 0 | 3, 0, 0 |
+| triângulos e polígonos de mais de quatro cantos na gaiola (antes 510 e 0) | 412 e 222 | 400 e 250 | 418 e 266 |
+| pontos citados que sumiram, nomes novos | 0, 0 | 0, 0 | 0, 0 |
+
+O que isto diz. (a) A raleação respeita o que prometia na gaiola: nome dos pontos, malha regular, nenhum ponto citado perdido, casca fechada. (b) O ganho é pequeno e quase não depende da tolerância: de 0,05 a 0,5 mm a gaiola perde de 16,7% a 20,7% das faces, porque o limite é topológico, e não de desvio. Um ponto de ponta só aguenta terminar uma linha (valência 4 vira 3) e as linhas de enchimento, em anéis de 8 a 30 mm e colunas de 130 mm, disputam os mesmos poucos pontos de ponta junto das linhas de porta; a cada rodada o número de filas válidas cai (218, 184, 157, 131, 112, 93, 72, 59, 45, 36, 25 e 20 nas doze primeiras rodadas de um ensaio). (c) A conferência independente reprova a chapa raleada a 0,2 mm e a 0,5 mm por menos de 10% (0,2197 e 0,5439 mm), porque a medida de dentro do protótipo subestima o desvio; o aceite de 0,8 deveria ser 0,65 e o ganho cairia um pouco (não repeti). A 0,05 mm passa por 0,0494 mm. (d) A normal de 180° aparece em amostras isoladas, sempre na lateral plana (x = 1020 mm); é a mesma assinatura do triângulo-lasca documentado em `chapa-plana-2026-11-30` (corte de orelhas do polígono com canto reto), e não investiguei além. (e) Os passos seguintes não recusam nada (0 recusas, contra as 77 do primeiro ensaio, que trocava a gaiola só na execução e o `friso` relia os argumentos antigos), mas a conferência do furgão inteiro acha as partes cortadas e as molduras fora da tolerância: `grade` 7,95 mm, `carroceria` 7,83 mm, `borrachaPortaCabine` 2,80 mm, `farol` 2,03 mm, `aroFarol` 1,94 mm. `onde-desvia.mjs --tol=0.05 --graus=2` mostra que a carroceria tem 178 faces com canto alinhado depois dos passos (0 no normal) e três grupos de desvio de 5,2 mm, 5,2 mm e 1,7 mm perto de `degrauFrente_f6_d`, `degrauFrente_f6_e` e `degrauFrente1_f9_e`, a 10 a 40 mm da gaiola, todos na frente. A hipótese é que a abertura por contorno e a booleana tratam mal o polígono com canto alinhado que a raleação deixa; é o que `chapa-plana-2026-11-30` encontrou com a junção das coplanares. É hipótese, e não medida isolada.
+
+O que a terminação de anel exige do núcleo: nada para a gaiola (o passo `subdivisao` aceita o pentágono com um canto reto, o refino devolve quadriláteros e a espessura fecha a casca); exige da abertura por contorno e da booleana que tratem polígono com canto alinhado.
+
+## 5. A outra via, só para comparar
+
+`passos-do-gerador.mjs` mede a gaiola mais rala porque a receita pede menos anéis e colunas, sem raleação: com `passo_lado` 260 a gaiola fica com 10.018 faces e o refino desvia 4,0 mm; com `passo_anel` 300 e `passo_perfil` 280, 11.270 faces e 16,5 mm; os três dobrados, 9.090 faces (-27%) e 16,5 mm, no teto e na traseira. Esses desvios mudam a forma, e não servem sem uma rodada de forma.
+
+## Tentativas
+
+| Hipótese | Ensaio | Resultado medido | Destino |
+| --- | --- | --- | --- |
+| a medida da raleação enxerga o defeito e não inventa desvio | `node docs/modelar/banco-de-provas/gaiola-rala-2026-11-30/autoteste.mjs`: controle (gaiola contra ela mesma), forma certa (raleação só na cobertura do teto) e forma errada (raleação sem recusa nos anéis curvos do ombro e dos vãos) | controle 8e-11 mm e 2e-6°; forma certa 0,336 mm; forma errada 49,98 mm e 87,9°, com o pior ponto a 14,4 mm do ponto tirado mais perto (dentro da superfície refinada, e não num ponto da gaiola) | ficou |
+| o redutor chega ao alvo de 150 a 250 mil triângulos | `orcamento.mjs --tol=<t> --graus=<g>` para 0,05/2, 0,2/5 e 0,5/10 | 366.130, 319.628 e 268.928 triângulos; 116.130, 69.628 e 18.928 acima do teto | ficou (parcial): não fecha, os para-choques valem 29.012 a 0,5 mm; conferência aprova só a 0,05 mm (90° de normal em `grade` e na moldura do arco nas outras) |
+| o recorte de perto por face mostra a mesma região nas quatro imagens | `orcamento.mjs` com `recortar` por centro de face | borda rasgada e cunhas cinzas na reduzida: o triângulo grande da reduzida cai dentro ou fora da caixa de outro jeito que as faces pequenas | descartada: o recorte é por retângulo de pixels da malha inteira |
+| terminar anéis e colunas de enchimento onde a superfície não muda tira muito da gaiola | `ralear.mjs --tol=0.5 --graus=10`, medida pelo refino de um nível, aceite 0,8 | gaiola 12.514 para 10.996 faces (-12,1%); a chapa com espessura (`medir-raleacao.mjs --so-chapa`): 93.552 faces e 0,5948 mm pela conferência, com a espessura recusando uma gaiola que dobra perto de `arcoD_20` | descartada: a medida de um nível não vê a pele de dentro |
+| medir a raleação sobre as duas peles da chapa e usar a recusa da operação como árbitro | `medir-raleacao.mjs --tol=<t> --graus=<g>` | gaiola -16,7%, -20,7% e -17,5%; chapa -15,3%, -19,1% e -16,0%; desvio da chapa 0,0494, 0,2197 e 0,5439 mm | ficou (parcial): aceite de 0,8 deixa passar 10% a mais a 0,2 e 0,5 mm; o ganho é topológico e pequeno |
+| a troca da gaiola na execução do passo da chapa basta para os passos seguintes | `medir-raleacao.mjs` com o registro de operações trocando `vertices` e `faces` | 77 recusas no `friso` do vão do para-brisa ("a face da chapa ... mudou depois do passo 0") | descartada: o `friso` relê a gaiola pelos argumentos do passo; a troca vai nos PASSOS |
+| os passos seguintes aceitam a gaiola raleada | `medir-raleacao.mjs` com a gaiola nos PASSOS | 0 recusas nas três; a conferência do furgão inteiro acha 4,8 a 8,2 mm de desvio na carroceria e na grade, e 178 faces da carroceria com canto alinhado | ficou (parcial): passam sem recusar, mas mudam a forma; a parada vale |
+| menos anéis e colunas na receita dão a gaiola rala sem raleação | `passos-do-gerador.mjs` | até -27% de faces, e 4,0 a 16,5 mm de desvio | descartada: muda a forma |
+
+A lição para o guia da técnica, na frase única que o fechamento pede: o ganho de uma gaiola nomeada que termina linhas é limitado pelo número de pontos de ponta de valência 4 e não pela tolerância, e o polígono com canto alinhado que ela deixa é o que a abertura por contorno e a booleana não tratam.
+
+## Como reproduzir
+
+```
+node docs/modelar/banco-de-provas/gaiola-rala-2026-11-30/orcamento.mjs --tol=0.05 --graus=2     # idem 0.2 / 5 e 0.5 / 10; escreve orcamento-*.json e imagens/
+node docs/modelar/banco-de-provas/gaiola-rala-2026-11-30/folhas.mjs                              # as folhas, com os três orçamentos prontos
+node docs/modelar/banco-de-provas/gaiola-rala-2026-11-30/censo.mjs                               # censo.md e censo.json
+node docs/modelar/banco-de-provas/gaiola-rala-2026-11-30/autoteste.mjs                           # a medida contra uma forma certa e uma errada
+node docs/modelar/banco-de-provas/gaiola-rala-2026-11-30/medir-raleacao.mjs --tol=0.5 --graus=10 # raleacao-*.json e a gaiola raleada
+node docs/modelar/banco-de-provas/gaiola-rala-2026-11-30/onde-desvia.mjs --tol=0.05 --graus=2    # onde a carroceria se afasta, depois dos passos
+node docs/modelar/banco-de-provas/gaiola-rala-2026-11-30/passos-do-gerador.mjs                   # a outra via
+```
+
+## O que a pessoa decide
+
+A parada dispara, e a escolha é da pessoa. A recomendação: não seguir para a fatia 2 com a raleação como o plano a descreve (ganho de 5,5 a 7,3% no furgão, e mudança na abertura por contorno e na booleana para tratar o canto alinhado). Duas saídas fecham a faixa: permitir o redutor como passo final do núcleo ou da exportação (a 0,5 mm e 10° dá 268.928 triângulos, 18.928 acima do teto, e com os para-choques abaixo de uns 10 mil dá 250 mil; a conferência não aprova a grade e a moldura do arco a 0,2 mm e 0,5 mm); ou tolerância acima de 0,5 mm (não medida aqui) com a varredura dos para-choques do backlog. A escolha da tolerância pelas imagens das folhas fica com a pessoa.

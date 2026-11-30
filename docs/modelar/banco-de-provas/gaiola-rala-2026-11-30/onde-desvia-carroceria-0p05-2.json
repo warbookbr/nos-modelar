@@ -1,0 +1,54 @@
+{
+ "parte": "carroceria",
+ "tol": "0.05",
+ "graus": "2",
+ "trianguloNormal": 201962,
+ "trianguloRaleado": 171942,
+ "facesComCantoAlinhado": {
+  "normal": 0,
+  "raleado": 178
+ },
+ "pontosAcimaDe0_5mm": 25,
+ "grupos": 3,
+ "maiores": [
+  {
+   "desvioMm": 5.22,
+   "posicaoMm": [
+    -436,
+    765,
+    2665
+   ],
+   "pontosNoGrupo": 7,
+   "pontoDaGaiolaMaisPerto": {
+    "nome": "degrauFrente_f6_d",
+    "mm": 10.5
+   }
+  },
+  {
+   "desvioMm": 5.22,
+   "posicaoMm": [
+    428,
+    777,
+    2664
+   ],
+   "pontosNoGrupo": 9,
+   "pontoDaGaiolaMaisPerto": {
+    "nome": "degrauFrente_f6_e",
+    "mm": 23.4
+   }
+  },
+  {
+   "desvioMm": 1.7,
+   "posicaoMm": [
+    703,
+    840,
+    2651
+   ],
+   "pontosNoGrupo": 9,
+   "pontoDaGaiolaMaisPerto": {
+    "nome": "degrauFrente1_f9_e",
+    "mm": 38.3
+   }
+  }
+ ]
+}
