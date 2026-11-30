@@ -80,10 +80,11 @@ export const TABELA = {
     faixa: { yDe: 1000, yAte: 1300, vidroMm: 67.6, portaMm: 39.5 },
   },
   vidros: {
-    /* A borda de cima do vidro da porta sobe 18 mm da frente para trás (1300 a 1318), a do quadro (o topo da porta) também (1328 a 1346) e a do vidro traseiro desce 9 mm de z -900 a -1560 (1312 a 1303), para a faixa de lataria acima dos vidros laterais, até a calha, ter a mesma espessura (52 a 57 mm, era de 44 a 58) ao longo da porta e do vidro traseiro; Coluna A fixa intacta no para-brisa + quadro completo da porta + coluna do meio fina e quase em pé (a borda de trás do vidro da porta e a de frente do vidro traseiro ficam a uns 52 mm uma da outra; eram 110 a 120 mm) */
+    /* A borda de cima do vidro da porta sobe 18 mm da frente para trás (1300 a 1318), a do quadro (o topo da porta) também (1328 a 1346) e a do vidro traseiro desce 9 mm de z -900 a -1560 (1312 a 1303), para a faixa de lataria acima dos vidros laterais, até a calha, ter a mesma espessura (52 a 57 mm, era de 44 a 58) ao longo da porta e do vidro traseiro; Coluna A fixa intacta no para-brisa + quadro completo da porta + coluna do meio larga como na foto (179 mm de vidro a vidro a meia altura; era 56) */
     /* a frente do vidro sai de `coluna.faixa`: o pé em y `frente.yPe` e o canto no encontro com a reta de cima (`topo`, dois pontos dela); `tras` são os cantos de trás; o canto de cima da frente tem r 38 (era 18; a pessoa aprovou arredondá-lo uns 20 mm em 2026-11-30, para a faixa de lataria do canto ficar mais perto da da coluna e da de cima) */
     porta: { frente: { yPe: 962, raioPe: 18, raioCanto: 38 }, topo: [[252, 1300], [-360, 1318]], tras: [[-360, 1318, 10], [-370, 962, 16]] },
-    lateralTraseiro: [[-406, 1312, 18], [-900, 1312, 0], [-1560, 1303, 110], [-1650, 974, 30], [-1640, 960, 18], [-416, 960, 24]],
+    /* o vidro lateral traseiro, vista x, pela linha do meio da borracha: a frente fica a 181 mm de vidro a vidro do vidro da porta a meia altura (y 1168), como na foto de lado, e se inclina 11,7 graus para trás de cima para baixo (a coluna do meio alarga para baixo); a borda de trás desce a 48,5 graus da vertical (era 15), com o canto de cima numa curva larga de r 150 e o de baixo de r 30, e o ponto mais atrás dele fica em z -1702, 12 mm à frente de onde a foto o põe (presa pelas rodas), porque com o canto de baixo em z -1762,5 a booleana do vão via a chapa inteira (passa até -1755) */
+    lateralTraseiro: [[-507.7, 1312, 18], [-900, 1312, 0], [-1359.2, 1305.7, 150], [-1750, 960, 30], [-580.6, 960, 24]],
     paraBrisaVista: [0, 0.77, 0.63],
     paraBrisa: [[-678, 948, 830, 34], [678, 948, 830, 34], [548, 1344, 365, 38], [-548, 1344, 365, 38]],
     traseiroVista: [0, 0.590, -0.808],
@@ -268,6 +269,8 @@ export function gerarPassos(T) {
   /* borrachas de vedação (friso nativo sobre cada aberturaPorContorno) + vidros translúcidos (lente: true) */
   const perfBorracha = { retangulo: { largura: m(22), profundidade: m(9), centro: [0, m(-1.5)], cantos: m(2) } };
   const perfBorrachaPorta = { retangulo: { largura: m(9), profundidade: m(8.5), centro: [0, m(-1.5)], cantos: m(2) } };
+  /* a borracha do vidro lateral traseiro é fina como a do vidro da porta (era a de 22 mm do para-brisa); com ela o recuo do vidro fica em 3 mm, como na porta, para a borracha cobrir a fresta */
+  const perfBorrachaLateral = perfBorrachaPorta;
   const idFrLat = proxId();
   const idFrPb = proxId();
   const idFrPd = proxId();
@@ -289,7 +292,7 @@ export function gerarPassos(T) {
     ['aberturaPorContorno', { origemId: 7, chapa: { origem: { op: 'aberturaPorContorno', id: 6 } }, vista: 'x', sentido: '-', lente: true, recuoDaLente: m(4), contorno: contornoComFilete(porta.porta) }],
     ['friso', { origemId: idVedPe, superficie: { op: 'aberturaPorContorno', id: 7 }, linha: { nome: 'vedacaoPortaEsquerda' }, perfil: perfVedacaoEsq }],
     /* abre os demais vãos na carroceria fixa (chapa) + recorta o porta-malas como peça separada (id: 10) */
-    ['aberturaPorContorno', { origemId: 8, chapa: { origem: { op: 'aberturaPorContorno', id: 7 } }, vista: 'x', sentido: '+', simetria: 'x', lente: true, recuoDaLente: m(7), contorno: contornoComFilete(T.vidros.lateralTraseiro) }],
+    ['aberturaPorContorno', { origemId: 8, chapa: { origem: { op: 'aberturaPorContorno', id: 7 } }, vista: 'x', sentido: '+', simetria: 'x', lente: true, recuoDaLente: m(3), contorno: contornoComFilete(T.vidros.lateralTraseiro) }],
     ['aberturaPorContorno', { origemId: 9, chapa: { origem: { op: 'aberturaPorContorno', id: 8 } }, vista: T.vidros.paraBrisaVista, sentido: '+', lente: true, recuoDaLente: m(7), contorno: contornoComFilete(projetarVista(T.vidros.paraBrisaVista, T.vidros.paraBrisa)) }],
     /* gera a borracha do para-brisa logo após a abertura 9, antes de vaoCapo tocar as faces vizinhas */
     ['friso', { origemId: idFrPb, superficie: { op: 'aberturaPorContorno', id: 9 }, linha: { nome: 'borrachaParaBrisa' }, perfil: perfBorracha }],
@@ -328,7 +331,7 @@ export function gerarPassos(T) {
     /* vidros e borrachas fixos na carroceria (para-brisa e laterais traseiros) */
     ['parte', { nome: 'vidros', material: 'vidroAutomotivo', sel: { origem: { op: 'aberturaPorContorno', id: 8, parte: 'lente' } } }],
     ['parte', { nome: 'vidros', material: 'vidroAutomotivo', sel: { origem: { op: 'aberturaPorContorno', id: 9, parte: 'lente' } } }],
-    ['friso', { origemId: idFrLat, superficie: { op: 'aberturaPorContorno', id: 8 }, linha: { nome: 'borrachaLateralTraseiro' }, perfil: perfBorracha }],
+    ['friso', { origemId: idFrLat, superficie: { op: 'aberturaPorContorno', id: 8 }, linha: { nome: 'borrachaLateralTraseiro' }, perfil: perfBorrachaLateral }],
     ['parte', { nome: 'borrachaVidros', material: 'borrachaVidro', sel: { origem: { op: 'friso', id: idFrLat } } }],
     ['parte', { nome: 'borrachaVidros', material: 'borrachaVidro', sel: { origem: { op: 'friso', id: idFrPb } } }],
     ['parte', { nome: 'tampaTraseira', material: 'borrachaVidro', sel: { origem: { op: 'friso', id: idVedTampa } } }],

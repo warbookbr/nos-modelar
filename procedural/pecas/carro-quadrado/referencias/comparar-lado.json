@@ -386,9 +386,9 @@
           -361.1
         ],
         [
-          683.2,
+          683.1,
           1168,
-          -417.1
+          -540.6
         ]
       ],
       "nota": "da borda de dentro do quadro do vidro da porta ao começo do vidro traseiro"
@@ -414,9 +414,9 @@
           -361.1
         ],
         [
-          683.2,
+          683.1,
           1168,
-          -417.1
+          -540.6
         ]
       ],
       "nota": "na referência o forro interno aparece atrás do vidro, de x 697 a 716, e lê como quadro; é a leitura a olho da coluna, uns 25 cm, e a medida acima é a do vidro de verdade"
@@ -438,17 +438,45 @@
       ],
       "modelo": [
         [
-          738.4,
-          1000,
-          -1635.8
+          724.8,
+          1050,
+          -1643.7
         ],
         [
-          689.9,
-          1150,
-          -1595.9
+          679.5,
+          1200,
+          -1474.2
         ]
       ],
       "nota": "a borda do vidro, por dentro da borracha"
+    },
+    {
+      "item": 1,
+      "nome": "fim de trás do vidro lateral traseiro, do centro da roda de trás, na horizontal",
+      "tipo": "distancia",
+      "referencia": [
+        [
+          972,
+          181
+        ],
+        [
+          1155.5,
+          181
+        ]
+      ],
+      "modelo": [
+        [
+          745,
+          990,
+          -1125
+        ],
+        [
+          745,
+          990,
+          -1701.8
+        ]
+      ],
+      "nota": "o ponto mais atrás da linha do meio da borracha, no canto de baixo; o primeiro ponto é o centro da roda levado à mesma altura"
     },
     {
       "item": "F6-2",
