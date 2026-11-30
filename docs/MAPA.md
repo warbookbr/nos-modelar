@@ -819,7 +819,7 @@
 - `2026-11-26-ferramentas-e-documentacao.md` — Ferramentas e documentação: toda ferramenta registrada e achada, e o roteador cobrindo o trabalho inteiro
 - `2026-11-26-laco-de-modelagem-mais-rapido.md` — Laço de modelagem mais rápido: a rodada mede, mostra e registra em minutos, com a decisão da pessoa gravada
 - `2026-11-26-processo-e-ci.md` — Processo e CI: o envio entra na main sem vermelho falso, e as regras de texto viram régua
-- `2026-11-30-gaiola-rala-na-origem.md` — Gaiola rala na origem: a malha nasce com a densidade que a forma pede, por uma tolerância que a pessoa escolhe
+- `2026-11-30-gaiola-rala-na-origem.md` — Menos polígonos na origem: a receita do furgão, a tolerância nas ferramentas e a subdivisão que junta o plano
 - `BACKLOG.md` — Backlog aberto
 - `MODELO.md` — [ID] — resultado curto
 - `README.md` — Planos do Modelar

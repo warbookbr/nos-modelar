@@ -8,7 +8,7 @@ Sem `ALINHAMENTO.md` na pasta: o aceite da pessoa ao alinhamento não está grav
 
 ## Planos que cobrem a pasta
 
-- [Gaiola rala na origem: a malha nasce com a densidade que a forma pede, por uma tolerância que a pessoa escolhe](../../../docs/modelar/planos/2026-11-30-gaiola-rala-na-origem.md) (ativo)
+- [Menos polígonos na origem: a receita do furgão, a tolerância nas ferramentas e a subdivisão que junta o plano](../../../docs/modelar/planos/2026-11-30-gaiola-rala-na-origem.md) (ativo)
   - banco de provas: [gaiola-rala-2026-11-30](../../../docs/modelar/banco-de-provas/gaiola-rala-2026-11-30); tabela de tentativas: [README.md](../../../docs/modelar/banco-de-provas/gaiola-rala-2026-11-30/README.md); sem ATRITOS.md
     - a medida da raleação enxerga o defeito e não inventa desvio | ensaio: `node docs/modelar/banco-de-provas/gaiola-rala-2026-11-30/autoteste.mjs`: controle (gaiola contra ela mesma), forma cer… | resultado: controle 8e-11 mm e 2e-6°; forma certa 0,336 mm; forma errada 49,98 mm e 87,9°, com o pior ponto a 14,4 mm do ponto tirado mais perto (dent… | destino: ficou
     - o redutor chega ao alvo de 150 a 250 mil triângulos | ensaio: `orcamento.mjs --tol=<t> --graus=<g>` para 0,05/2, 0,2/5 e 0,5/10 | resultado: 366.130, 319.628 e 268.928 triângulos; 116.130, 69.628 e 18.928 acima do teto | destino: ficou (parcial): não fecha, os para-choques valem 29.012 a…
