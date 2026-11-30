@@ -81,8 +81,8 @@ export const TABELA = {
   },
   vidros: {
     /* A borda de cima do vidro da porta sobe 18 mm da frente para trás (1300 a 1318), a do quadro (o topo da porta) também (1328 a 1346) e a do vidro traseiro desce 9 mm de z -900 a -1560 (1312 a 1303), para a faixa de lataria acima dos vidros laterais, até a calha, ter a mesma espessura (52 a 57 mm, era de 44 a 58) ao longo da porta e do vidro traseiro; Coluna A fixa intacta no para-brisa + quadro completo da porta + coluna do meio fina e quase em pé (a borda de trás do vidro da porta e a de frente do vidro traseiro ficam a uns 52 mm uma da outra; eram 110 a 120 mm) */
-    /* a frente do vidro sai de `coluna.faixa`: o pé em y `frente.yPe` e o canto no encontro com a reta de cima (`topo`, dois pontos dela); `tras` são os cantos de trás */
-    porta: { frente: { yPe: 962, raioPe: 18, raioCanto: 18 }, topo: [[252, 1300], [-360, 1318]], tras: [[-360, 1318, 10], [-370, 962, 16]] },
+    /* a frente do vidro sai de `coluna.faixa`: o pé em y `frente.yPe` e o canto no encontro com a reta de cima (`topo`, dois pontos dela); `tras` são os cantos de trás; o canto de cima da frente tem r 38 (era 18; a pessoa aprovou arredondá-lo uns 20 mm em 2026-11-30, para a faixa de lataria do canto ficar mais perto da da coluna e da de cima) */
+    porta: { frente: { yPe: 962, raioPe: 18, raioCanto: 38 }, topo: [[252, 1300], [-360, 1318]], tras: [[-360, 1318, 10], [-370, 962, 16]] },
     lateralTraseiro: [[-406, 1312, 18], [-900, 1312, 0], [-1560, 1303, 110], [-1650, 974, 30], [-1640, 960, 18], [-416, 960, 24]],
     paraBrisaVista: [0, 0.77, 0.63],
     paraBrisa: [[-678, 948, 830, 34], [678, 948, 830, 34], [548, 1344, 365, 38], [-548, 1344, 365, 38]],
@@ -90,9 +90,9 @@ export const TABELA = {
     traseiro: [[-548, 1312, -1605, 110], [548, 1312, -1605, 110], [616, 941, -1876, 24], [-616, 941, -1876, 24]],
   },
   aberturas: {
-    /* contorno real da porta (vista x): soleira contínua em y = 255..328, a borda da frente sobe reta e em pé até a linha da janela (y = 936), onde vira a coluna do para-brisa, e esta segue reta até o teto, com o quadro de cima reto na calha do teto e os cantos de cima quase vivos (r = 10 mm; eram 135 mm na frente), calha do teto em y = 1342 e coluna B fixa atrás */
+    /* contorno real da porta (vista x): soleira contínua em y = 255..328, a borda da frente sobe reta e em pé até a linha da janela (y = 936), onde vira a coluna do para-brisa, e esta segue reta até o teto, com o quadro de cima reto na calha do teto e os cantos de cima quase vivos (r = 10 mm atrás; o da frente, junto do teto, tem r 30, arredondado uns 20 mm como o do vidro em 2026-11-30; eram 135 mm na frente), calha do teto em y = 1342 e coluna B fixa atrás */
     /* a frente do vão sobe pela coluna paralela à do vidro (`coluna.faixa`): o pé é o encontro com a reta da borda da frente (`frente`, dois pontos dela) e o canto o encontro com a reta de cima (`topo`) */
-    porta: { inicio: [820, 338, 16], frente: [[820, 338], [818, 920]], raioPe: 16, topo: [[280, 1328], [-388, 1346]], raioCanto: 10, tras: [[-388, 1346, 10], [-398, 945, 14], [-390, 338, 16]] },
+    porta: { inicio: [820, 338, 16], frente: [[820, 338], [818, 920]], raioPe: 16, topo: [[280, 1328], [-388, 1346]], raioCanto: 30, tras: [[-388, 1346, 10], [-398, 945, 14], [-390, 338, 16]] },
     /* contorno real do porta-malas, em pontos sobre a pele (x, y, z, raio do filete): a aresta de cima acompanha a coroa do teto (1.372 mm no centro, 1.357 mm em x = 570) e fica em z -1.522, no começo da dobra do teto para a traseira (29 graus). O recorte olha de trás e de cima a 30 graus (tampaTraseiraVista): olhando só de trás (vista z) o teto ficava rasante ao corte, e os 4 mm de recuo viravam 15 mm de fenda sobre a pele, com a parede do corte numa cunha de 31 mm. Os z saem da pele medida em 2026-11-29 (raio por z na traseira, ajuste da altura do teto por z no topo). */
     tampaTraseira: [[-631.5, 556, -1861, 12], [631.5, 556, -1861, 12], [631.5, 588, -1864, 0], [661.5, 900, -1895.5, 18], [570, 1357, -1522.2, 28], [380, 1364, -1522, 0], [190, 1369.5, -1522.1, 0], [0, 1372, -1522.2, 0], [-190, 1369.5, -1522.1, 0], [-380, 1364, -1522, 0], [-570, 1357, -1522.2, 28], [-661.5, 900, -1895.5, 18], [-631.5, 588, -1864, 0]],
     tampaTraseiraVista: [0, 0.5, -0.866],
