@@ -151,9 +151,9 @@ export function derivarLuzesPorDentro(T, f) {
     const e = T.farol_concha_espessura;
     const N = 16;
     /* o perfil [raio, ao longo de z] da casca, com o vértice em 0 e a borda em `fundura`: o fundo (atrás) de 0 a `raio` e a frente de volta, fechados no eixo */
-    const casca = (raio, fundura) => {
-      const ks = Array.from({ length: N + 1 }, (_, k) => k);
-      return [...ks.map((k) => [raio * (k / N), fundura * (k / N) ** 2 - e]), ...[...ks].reverse().map((k) => [raio * (k / N), fundura * (k / N) ** 2])];
+    const casca = (raio, fundura, n = N) => {
+      const ks = Array.from({ length: n + 1 }, (_, k) => k);
+      return [...ks.map((k) => [raio * (k / n), fundura * (k / n) ** 2 - e]), ...[...ks].reverse().map((k) => [raio * (k / n), fundura * (k / n) ** 2])];
     };
     /** O bulbo de revolução de raio `r` e comprimento `c` (a base em 0), como o do esboço: base estreita, ventre e cúpula. */
     const bulbo = (r, c) => [[0, 0], [r * 0.55, 0], [r * 0.55, c * 0.16], [r, c * 0.34], [r, c * 0.78], [r * 0.7, c * 0.94], [0, c]];
@@ -163,7 +163,7 @@ export function derivarLuzesPorDentro(T, f) {
     const conchas = [
       { id: 'Baixo', x: T.farol_baixo_x, y: yMeio, raio: T.farol_baixo_raio, fundura: T.farol_concha_fundura, soquete: T.farol_soquete_raio, atras: T.farol_soquete_atras, frente: T.farol_soquete_frente, lampada: [T.farol_lampada_raio, T.farol_lampada_comprimento] },
       { id: 'Alto', x: T.farol_alto_x, y: yMeio, raio: T.farol_alto_raio, fundura: T.farol_concha_fundura, soquete: T.farol_soquete_raio, atras: T.farol_soquete_atras, frente: T.farol_soquete_frente, lampada: [T.farol_lampada_raio, T.farol_lampada_comprimento] },
-      { id: 'Posicao', x: T.farol_copo_x, y: T.farol_copo_y, raio: T.farol_copo_raio, fundura: T.farol_copo_fundura, soquete: T.farol_soquete_posicao_raio, atras: T.farol_soquete_atras, frente: 2, lampada: [T.farol_lampada_posicao_raio, T.farol_lampada_posicao_comprimento] },
+      { id: 'Posicao', segmentos: T.farol_copo_segmentos, lados: T.farol_copo_lados, x: T.farol_copo_x, y: T.farol_copo_y, raio: T.farol_copo_raio, fundura: T.farol_copo_fundura, soquete: T.farol_soquete_posicao_raio, atras: T.farol_soquete_atras, frente: 2, lampada: [T.farol_lampada_posicao_raio, T.farol_lampada_posicao_comprimento] },
     ];
     /* a frente da lente: o plano da frente do farol em y (a coroa inclina a frente 6,7 graus) menos a queda da curva da quina em x (a tabela `farol_lente_queda_x`), que a malha da chapa começa em
        x 700 e que a superfície analítica só começa em x 740 (medido na malha da lente em 2026-11-12: 1,1 mm de diferença em x 720, 5 em 760, 12 em 800), e a malha da lente cai também junto da boca do capô, acima de y `farol_lente_y_curva` (0,34 mm em y 1040, 1,3 em 1065 e 1,9 em 1075) */
@@ -186,7 +186,7 @@ export function derivarLuzesPorDentro(T, f) {
       const graus = [(giroX * 180) / Math.PI, (giroY * 180) / Math.PI];
       const lamp = { soquete: cilindro(c.soquete, -c.atras, c.frente), bulbo: bulbo(...c.lampada).map(([r, h]) => [r, h + c.frente - 1]), base: [c.x, c.y, zV], pivo: [c.x, c.y, zBorda], graus };
       if (c.id !== 'Posicao') lamp.tampinha = tampinha(c.lampada[0], T.farol_tampinha_altura).map(([r, h]) => [r, h + c.frente + c.lampada[1] - 1]);
-      farol.push({ id: c.id, x: c.x, y: c.y, raio: c.raio, fundura: c.fundura, zBorda, zV, perfil: casca(c.raio, c.fundura), ...lamp });
+      farol.push({ id: c.id, x: c.x, y: c.y, raio: c.raio, fundura: c.fundura, zBorda, zV, perfil: casca(c.raio, c.fundura, c.segmentos), lados: c.lados, ...lamp });
     }
     /* o fundo escuro atrás das conchas (a carcaça do esboço, sem a parede): uma placa do contorno do farol encolhido `farol_carcaca_recuo`, com a mesma inclinação em y das conchas,
        cujo topo toca em 1 mm a ponta de trás do soquete que mais fundo vai, e que fecha o oco do furgão que se veria por entre as conchas */
@@ -254,13 +254,13 @@ export function derivarLuzesPorDentro(T, f) {
   {
     const vao = piscaE.contorno;
     const xL = f.xs((T.pisca_lateral_y[0] + T.pisca_lateral_y[1]) / 2);
-    const borda = concordar(encolher(vao, 4), piscaE.raios.map((r) => Math.max(0, r - 4)), 14);
+    const borda = concordar(encolher(vao, 4), piscaE.raios.map((r) => Math.max(0, r - 4)), T.pisca_lateral_passo);
     const centro = [(vao[0][0] + vao[1][0]) / 2 + 6, (T.pisca_lateral_y[0] + T.pisca_lateral_y[1]) / 2];
     const prof = (rho) => T.pisca_lateral_profundidade * (1 - rho ** 2);
     const posicao = (p, pr) => [xL - encosto - pr, p[1], -p[0]];
-    const capa = capaPolar({ prefixo: 'refletorPiscaLateralEsquerdo', borda, centro, raioFuro: 4.5, profundidade: prof, posicao, fora: [1, 0, 0], facetas: 0 });
-    refletores.push({ nome: 'refletorPiscaLateralEsquerdo', capa, espessura: T.refletor_espessura });
-    refletores.push({ nome: 'refletorPiscaLateralDireito', capa: espelhar(capa, 'Esquerdo', 'Direito'), espessura: T.refletor_espessura });
+    const capa = capaPolar({ prefixo: 'refletorPiscaLateralEsquerdo', borda, centro, raioFuro: 4.5, profundidade: prof, posicao, fora: [1, 0, 0], facetas: 0, aneis: T.pisca_lateral_aneis });
+    refletores.push({ nome: 'refletorPiscaLateralEsquerdo', capa, espessura: T.refletor_espessura, niveis: T.pisca_lateral_niveis });
+    refletores.push({ nome: 'refletorPiscaLateralDireito', capa: espelhar(capa, 'Esquerdo', 'Direito'), espessura: T.refletor_espessura, niveis: T.pisca_lateral_niveis });
     const base = posicao(centro, prof(4.5 / alcance(centro, [1, 0], borda)));
     const perfil = perfilDaLampada(5, 20, 9);
     lampadas.push({ nome: 'lampadaPiscaLateralEsquerdo', base, eixo: 'x', graus: 0, ...perfil });
