@@ -7,7 +7,6 @@ Candidatos ligados à direção de autoria precisam respeitar as invariantes de
 
 | Candidato | Próximo recorte |
 |---|---|
-| Gaiola rala nas áreas planas | a ferramenta que monta a gaiola de anéis de uma chapa raleia sozinha os painéis planos, para a receita nascer com menos faces; espera a medida da fatia 1 do plano da chapa plana (2026-11-30) |
 | Formato canônico de montagem recursiva | definir o menor formato que instancia peças e montagens, preserva identidade e não copia autoria geométrica |
 | Alteração semântica compacta | mudar por ID/campo, recompor documento completo e confirmar bytes finais |
 | Histórico operacional e variantes | comparar, reativar como nova transição e ramificar sem mover estado ativo implicitamente |

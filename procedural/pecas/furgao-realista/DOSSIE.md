@@ -8,8 +8,8 @@ Sem `ALINHAMENTO.md` na pasta: o aceite da pessoa ao alinhamento não está grav
 
 ## Planos que cobrem a pasta
 
-- [Chapa plana sem subdivisão a mais: a subdivisão junta os filhos coplanares, com a mesma superfície](../../../docs/modelar/planos/2026-11-30-chapa-plana-sem-subdivisao.md) (ativo)
-  - banco de provas: [chapa-plana-2026-11-30](../../../docs/modelar/banco-de-provas/chapa-plana-2026-11-30); sem tabela de tentativas; sem ATRITOS.md
+- [Gaiola rala na origem: a malha nasce com a densidade que a forma pede, por uma tolerância que a pessoa escolhe](../../../docs/modelar/planos/2026-11-30-gaiola-rala-na-origem.md) (ativo)
+  - banco de provas: [gaiola-rala-2026-11-30](../../../docs/modelar/banco-de-provas/gaiola-rala-2026-11-30); sem tabela de tentativas; sem ATRITOS.md
 
 ## O alvo
 
