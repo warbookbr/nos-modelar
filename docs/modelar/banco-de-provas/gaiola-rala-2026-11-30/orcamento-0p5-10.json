@@ -1,0 +1,1534 @@
+{
+ "toleranciaMm": 0.5,
+ "normalGraus": 10,
+ "executarReceitaMs": 36001,
+ "facesDaMalha": 261195,
+ "reduzirMs": 171119,
+ "estatisticas": {
+  "triangulosAntes": 518520,
+  "triangulosDepois": 268928,
+  "colapsos": 124796,
+  "recusas": 5568,
+  "verticesAntes": 259332,
+  "verticesDepois": 134536,
+  "toleranciaMm": 0.5,
+  "normalGraus": 10,
+  "quinaGraus": 30
+ },
+ "conferirMs": 437702,
+ "conferencia": {
+  "ok": false,
+  "todos": {
+   "desvioMaxMm": 0.4675930856579267,
+   "normalMaxGraus": 89.99989643205453,
+   "triangulosOriginal": 518520,
+   "triangulosReduzida": 268928,
+   "arestas": 403392,
+   "borda": 0,
+   "lacos": 0,
+   "multiplas": 0,
+   "invertidas": 0,
+   "fechada": true,
+   "bordaOriginal": 0,
+   "lacosOriginal": 0
+  },
+  "problemas": []
+ },
+ "partes": [
+  {
+   "parte": "carroceria",
+   "antes": 201962,
+   "depois": 76666,
+   "desvioMaxMm": 0.4676,
+   "normalMaxGraus": 4.96,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "parachoqueDianteiro",
+   "antes": 26256,
+   "depois": 17322,
+   "desvioMaxMm": 0.3306,
+   "normalMaxGraus": 4.99,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "parachoqueTraseiro",
+   "antes": 19480,
+   "depois": 11690,
+   "desvioMaxMm": 0.3236,
+   "normalMaxGraus": 4.96,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "saiaPresaEsquerda",
+   "antes": 9992,
+   "depois": 5660,
+   "desvioMaxMm": 0.3172,
+   "normalMaxGraus": 4.98,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "vidroParaBrisa",
+   "antes": 9408,
+   "depois": 910,
+   "desvioMaxMm": 0.3452,
+   "normalMaxGraus": 4.54,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "saiaPresaDireita",
+   "antes": 9216,
+   "depois": 5352,
+   "desvioMaxMm": 0.3172,
+   "normalMaxGraus": 4.98,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "refletorLanternaDireita",
+   "antes": 7912,
+   "depois": 5914,
+   "desvioMaxMm": 0.3927,
+   "normalMaxGraus": 4.99,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "refletorLanternaEsquerda",
+   "antes": 7912,
+   "depois": 5930,
+   "desvioMaxMm": 0.3927,
+   "normalMaxGraus": 4.99,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "refletorLuzDeCantoDireita",
+   "antes": 7344,
+   "depois": 1368,
+   "desvioMaxMm": 0.3346,
+   "normalMaxGraus": 5,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "refletorLuzDeCantoEsquerda",
+   "antes": 7344,
+   "depois": 1392,
+   "desvioMaxMm": 0.3589,
+   "normalMaxGraus": 5.14,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "molduraArcoTraseiroDireito",
+   "antes": 7256,
+   "depois": 3558,
+   "desvioMaxMm": 0.325,
+   "normalMaxGraus": 4.92,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "molduraArcoTraseiroEsquerdo",
+   "antes": 7256,
+   "depois": 3564,
+   "desvioMaxMm": 0.325,
+   "normalMaxGraus": 89.25,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "pneuDianteiroDireito",
+   "antes": 6720,
+   "depois": 6050,
+   "desvioMaxMm": 0.3197,
+   "normalMaxGraus": 3.22,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "pneuDianteiroEsquerdo",
+   "antes": 6720,
+   "depois": 6050,
+   "desvioMaxMm": 0.3197,
+   "normalMaxGraus": 3.22,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "pneuTraseiroDireito",
+   "antes": 6720,
+   "depois": 6050,
+   "desvioMaxMm": 0.3197,
+   "normalMaxGraus": 3.22,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "pneuTraseiroEsquerdo",
+   "antes": 6720,
+   "depois": 6050,
+   "desvioMaxMm": 0.3197,
+   "normalMaxGraus": 3.22,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "molduraArcoDianteiroDireito",
+   "antes": 5672,
+   "depois": 2866,
+   "desvioMaxMm": 0.3367,
+   "normalMaxGraus": 4.92,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "molduraArcoDianteiroEsquerdo",
+   "antes": 5672,
+   "depois": 2862,
+   "desvioMaxMm": 0.3367,
+   "normalMaxGraus": 4.92,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "refletorPiscaLateralDireito",
+   "antes": 5440,
+   "depois": 1766,
+   "desvioMaxMm": 0.2024,
+   "normalMaxGraus": 4.99,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "refletorPiscaLateralEsquerdo",
+   "antes": 5440,
+   "depois": 1802,
+   "desvioMaxMm": 0.267,
+   "normalMaxGraus": 4.97,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "forroArcoDianteiroDireito",
+   "antes": 5368,
+   "depois": 2468,
+   "desvioMaxMm": 0.1234,
+   "normalMaxGraus": 1.25,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "forroArcoDianteiroEsquerdo",
+   "antes": 5368,
+   "depois": 2530,
+   "desvioMaxMm": 0.1234,
+   "normalMaxGraus": 3.74,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "forroArcoTraseiroDireito",
+   "antes": 5368,
+   "depois": 2468,
+   "desvioMaxMm": 0.1234,
+   "normalMaxGraus": 1.25,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "forroArcoTraseiroEsquerdo",
+   "antes": 5368,
+   "depois": 2534,
+   "desvioMaxMm": 0.1234,
+   "normalMaxGraus": 3.74,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "abaVaoParaBrisa",
+   "antes": 4224,
+   "depois": 3792,
+   "desvioMaxMm": 0.2588,
+   "normalMaxGraus": 3.95,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "refletorFarolAltoDireito",
+   "antes": 3840,
+   "depois": 1944,
+   "desvioMaxMm": 0.3223,
+   "normalMaxGraus": 4.88,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "refletorFarolAltoEsquerdo",
+   "antes": 3840,
+   "depois": 1942,
+   "desvioMaxMm": 0.2999,
+   "normalMaxGraus": 4.88,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "refletorFarolBaixoDireito",
+   "antes": 3840,
+   "depois": 1506,
+   "desvioMaxMm": 0.3207,
+   "normalMaxGraus": 4.93,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "refletorFarolBaixoEsquerdo",
+   "antes": 3840,
+   "depois": 1530,
+   "desvioMaxMm": 0.3207,
+   "normalMaxGraus": 4.93,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "vidroPortaTraseiraDireita",
+   "antes": 3480,
+   "depois": 214,
+   "desvioMaxMm": 0,
+   "normalMaxGraus": 0,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "vidroPortaTraseiraEsquerda",
+   "antes": 3480,
+   "depois": 208,
+   "desvioMaxMm": 0,
+   "normalMaxGraus": 0,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "borrachaParaBrisa",
+   "antes": 3168,
+   "depois": 2036,
+   "desvioMaxMm": 0.2679,
+   "normalMaxGraus": 4.84,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "luzDeCantoDireita",
+   "antes": 3146,
+   "depois": 2814,
+   "desvioMaxMm": 0.2856,
+   "normalMaxGraus": 4.98,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "luzDeCantoEsquerda",
+   "antes": 3142,
+   "depois": 2814,
+   "desvioMaxMm": 0.3092,
+   "normalMaxGraus": 4.98,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "retrovisorDireito",
+   "antes": 3096,
+   "depois": 2634,
+   "desvioMaxMm": 0.3189,
+   "normalMaxGraus": 4.95,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "retrovisorEsquerdo",
+   "antes": 3084,
+   "depois": 2652,
+   "desvioMaxMm": 0.315,
+   "normalMaxGraus": 4.72,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "abaVaoPortaTraseiraDireita",
+   "antes": 2592,
+   "depois": 2266,
+   "desvioMaxMm": 0,
+   "normalMaxGraus": 0,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "abaVaoPortaTraseiraEsquerda",
+   "antes": 2592,
+   "depois": 2266,
+   "desvioMaxMm": 0,
+   "normalMaxGraus": 0,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "lanternaFreioDireita",
+   "antes": 2456,
+   "depois": 2160,
+   "desvioMaxMm": 0.2349,
+   "normalMaxGraus": 4.3,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "copoPosicaoFarolDireito",
+   "antes": 2448,
+   "depois": 1902,
+   "desvioMaxMm": 0.1436,
+   "normalMaxGraus": 4.8,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "copoPosicaoFarolEsquerdo",
+   "antes": 2448,
+   "depois": 1900,
+   "desvioMaxMm": 0.1436,
+   "normalMaxGraus": 4.8,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "lanternaFreioEsquerda",
+   "antes": 2438,
+   "depois": 2140,
+   "desvioMaxMm": 0.2349,
+   "normalMaxGraus": 4.69,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "grade",
+   "antes": 2120,
+   "depois": 1108,
+   "desvioMaxMm": 0.2342,
+   "normalMaxGraus": 90,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "borrachaPortaTraseiraDireita",
+   "antes": 1944,
+   "depois": 1316,
+   "desvioMaxMm": 0.2105,
+   "normalMaxGraus": 4.7,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "borrachaPortaTraseiraEsquerda",
+   "antes": 1944,
+   "depois": 1332,
+   "desvioMaxMm": 0.2105,
+   "normalMaxGraus": 4.7,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "vidroPortaCabineEsquerda",
+   "antes": 1924,
+   "depois": 292,
+   "desvioMaxMm": 0.0035,
+   "normalMaxGraus": 0.19,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "vidroPortaCabineDireita",
+   "antes": 1918,
+   "depois": 310,
+   "desvioMaxMm": 0.0032,
+   "normalMaxGraus": 0.08,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "abaArcoDianteiroDireito",
+   "antes": 1668,
+   "depois": 1288,
+   "desvioMaxMm": 0.3104,
+   "normalMaxGraus": 4.92,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "abaArcoDianteiroEsquerdo",
+   "antes": 1668,
+   "depois": 1300,
+   "desvioMaxMm": 0.2629,
+   "normalMaxGraus": 4.92,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "abaArcoTraseiroDireito",
+   "antes": 1668,
+   "depois": 1356,
+   "desvioMaxMm": 0.2537,
+   "normalMaxGraus": 4.92,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "abaArcoTraseiroEsquerdo",
+   "antes": 1668,
+   "depois": 1346,
+   "desvioMaxMm": 0.2537,
+   "normalMaxGraus": 4.92,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "lanternaReDireita",
+   "antes": 1502,
+   "depois": 1422,
+   "desvioMaxMm": 0.3527,
+   "normalMaxGraus": 4.62,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "discoDianteiroDireito",
+   "antes": 1484,
+   "depois": 1128,
+   "desvioMaxMm": 0.2431,
+   "normalMaxGraus": 4.4,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "discoDianteiroEsquerdo",
+   "antes": 1484,
+   "depois": 1128,
+   "desvioMaxMm": 0.2431,
+   "normalMaxGraus": 4.4,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "discoTraseiroDireito",
+   "antes": 1484,
+   "depois": 1128,
+   "desvioMaxMm": 0.2431,
+   "normalMaxGraus": 4.4,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "discoTraseiroEsquerdo",
+   "antes": 1484,
+   "depois": 1138,
+   "desvioMaxMm": 0.2427,
+   "normalMaxGraus": 4.4,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "cuboDianteiroDireito",
+   "antes": 1460,
+   "depois": 1018,
+   "desvioMaxMm": 0.1672,
+   "normalMaxGraus": 3.83,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "cuboDianteiroEsquerdo",
+   "antes": 1460,
+   "depois": 1018,
+   "desvioMaxMm": 0.1672,
+   "normalMaxGraus": 3.83,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "cuboTraseiroDireito",
+   "antes": 1460,
+   "depois": 1012,
+   "desvioMaxMm": 0.1672,
+   "normalMaxGraus": 3.83,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "cuboTraseiroEsquerdo",
+   "antes": 1460,
+   "depois": 1032,
+   "desvioMaxMm": 0.1672,
+   "normalMaxGraus": 3.83,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "carcacaFarolDireito",
+   "antes": 1456,
+   "depois": 898,
+   "desvioMaxMm": 0.2992,
+   "normalMaxGraus": 5,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "carcacaFarolEsquerdo",
+   "antes": 1456,
+   "depois": 882,
+   "desvioMaxMm": 0.2456,
+   "normalMaxGraus": 5,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "lanternaReEsquerda",
+   "antes": 1448,
+   "depois": 1364,
+   "desvioMaxMm": 0.2277,
+   "normalMaxGraus": 4.78,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "lanternaNeblinaDireita",
+   "antes": 1358,
+   "depois": 1294,
+   "desvioMaxMm": 0.2345,
+   "normalMaxGraus": 4.29,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "lanternaNeblinaEsquerda",
+   "antes": 1358,
+   "depois": 1300,
+   "desvioMaxMm": 0.2345,
+   "normalMaxGraus": 3.5,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "abaVaoPortaCabineEsquerda",
+   "antes": 1320,
+   "depois": 1300,
+   "desvioMaxMm": 0.1789,
+   "normalMaxGraus": 4.59,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "baseRetrovisorDireita",
+   "antes": 1320,
+   "depois": 78,
+   "desvioMaxMm": 0.0027,
+   "normalMaxGraus": 0.03,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "baseRetrovisorEsquerda",
+   "antes": 1320,
+   "depois": 72,
+   "desvioMaxMm": 0.0023,
+   "normalMaxGraus": 0.02,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "abaVaoPortaCabineDireita",
+   "antes": 1296,
+   "depois": 1280,
+   "desvioMaxMm": 0.1746,
+   "normalMaxGraus": 4.4,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "farolEsquerdo",
+   "antes": 1286,
+   "depois": 1094,
+   "desvioMaxMm": 0.2285,
+   "normalMaxGraus": 4.79,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "lanternaPiscaEsquerda",
+   "antes": 1272,
+   "depois": 1232,
+   "desvioMaxMm": 0.1351,
+   "normalMaxGraus": 4.21,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "lanternaPiscaDireita",
+   "antes": 1270,
+   "depois": 1230,
+   "desvioMaxMm": 0.3576,
+   "normalMaxGraus": 4.21,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "farolDireito",
+   "antes": 1264,
+   "depois": 1068,
+   "desvioMaxMm": 0.2253,
+   "normalMaxGraus": 2.3,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "colunaJanelaDireita",
+   "antes": 1184,
+   "depois": 114,
+   "desvioMaxMm": 0,
+   "normalMaxGraus": 0,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "colunaJanelaEsquerda",
+   "antes": 1184,
+   "depois": 104,
+   "desvioMaxMm": 0,
+   "normalMaxGraus": 0,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "saiaPortaCorrer",
+   "antes": 1088,
+   "depois": 696,
+   "desvioMaxMm": 0.3274,
+   "normalMaxGraus": 4.81,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "piscaLateralEsquerdo",
+   "antes": 1040,
+   "depois": 874,
+   "desvioMaxMm": 0.0133,
+   "normalMaxGraus": 0.4,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "lampadasFarolDireito",
+   "antes": 960,
+   "depois": 944,
+   "desvioMaxMm": 0,
+   "normalMaxGraus": 0,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "lampadasFarolEsquerdo",
+   "antes": 960,
+   "depois": 944,
+   "desvioMaxMm": 0,
+   "normalMaxGraus": 0,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "piscaLateralDireito",
+   "antes": 946,
+   "depois": 810,
+   "desvioMaxMm": 0.0132,
+   "normalMaxGraus": 0.13,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "aroDianteiroDireito",
+   "antes": 896,
+   "depois": 562,
+   "desvioMaxMm": 0.3197,
+   "normalMaxGraus": 3.22,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "aroDianteiroEsquerdo",
+   "antes": 896,
+   "depois": 562,
+   "desvioMaxMm": 0.3197,
+   "normalMaxGraus": 3.22,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "aroTraseiroDireito",
+   "antes": 896,
+   "depois": 562,
+   "desvioMaxMm": 0.3197,
+   "normalMaxGraus": 3.22,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "aroTraseiroEsquerdo",
+   "antes": 896,
+   "depois": 562,
+   "desvioMaxMm": 0.3197,
+   "normalMaxGraus": 3.22,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "borrachaPortaCabineEsquerda",
+   "antes": 846,
+   "depois": 638,
+   "desvioMaxMm": 0.1932,
+   "normalMaxGraus": 3.66,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "borrachaPortaCabineDireita",
+   "antes": 828,
+   "depois": 620,
+   "desvioMaxMm": 0.1932,
+   "normalMaxGraus": 3.75,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "luzDeFreio",
+   "antes": 824,
+   "depois": 678,
+   "desvioMaxMm": 0.2404,
+   "normalMaxGraus": 1.24,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "divisoria",
+   "antes": 752,
+   "depois": 468,
+   "desvioMaxMm": 0.2432,
+   "normalMaxGraus": 4.25,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "saiaPortaCabineDireita",
+   "antes": 568,
+   "depois": 370,
+   "desvioMaxMm": 0.3276,
+   "normalMaxGraus": 4.82,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "saiaPortaCabineEsquerda",
+   "antes": 568,
+   "depois": 364,
+   "desvioMaxMm": 0.3036,
+   "normalMaxGraus": 4.83,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "aroFarolDireito",
+   "antes": 432,
+   "depois": 406,
+   "desvioMaxMm": 0.1741,
+   "normalMaxGraus": 3.86,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "aroFarolEsquerdo",
+   "antes": 432,
+   "depois": 406,
+   "desvioMaxMm": 0.1035,
+   "normalMaxGraus": 2.49,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "piscaRetrovisorDireito",
+   "antes": 346,
+   "depois": 318,
+   "desvioMaxMm": 0.315,
+   "normalMaxGraus": 3.86,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "piscaRetrovisorEsquerdo",
+   "antes": 346,
+   "depois": 320,
+   "desvioMaxMm": 0.2625,
+   "normalMaxGraus": 4.86,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "antenaPe",
+   "antes": 288,
+   "depois": 276,
+   "desvioMaxMm": 0.1509,
+   "normalMaxGraus": 3.33,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "lampadaLanternaFreioDireita",
+   "antes": 288,
+   "depois": 286,
+   "desvioMaxMm": 0,
+   "normalMaxGraus": 0,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "lampadaLanternaFreioEsquerda",
+   "antes": 288,
+   "depois": 286,
+   "desvioMaxMm": 0,
+   "normalMaxGraus": 0,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "lampadaLanternaNeblinaDireita",
+   "antes": 288,
+   "depois": 286,
+   "desvioMaxMm": 0,
+   "normalMaxGraus": 0,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "lampadaLanternaNeblinaEsquerda",
+   "antes": 288,
+   "depois": 286,
+   "desvioMaxMm": 0,
+   "normalMaxGraus": 0,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "lampadaLanternaPiscaDireita",
+   "antes": 288,
+   "depois": 286,
+   "desvioMaxMm": 0,
+   "normalMaxGraus": 0,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "lampadaLanternaPiscaEsquerda",
+   "antes": 288,
+   "depois": 286,
+   "desvioMaxMm": 0,
+   "normalMaxGraus": 0,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "lampadaLanternaReDireita",
+   "antes": 288,
+   "depois": 286,
+   "desvioMaxMm": 0,
+   "normalMaxGraus": 0,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "lampadaLanternaReEsquerda",
+   "antes": 288,
+   "depois": 286,
+   "desvioMaxMm": 0,
+   "normalMaxGraus": 0,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "lampadaLuzDeCantoDireita",
+   "antes": 288,
+   "depois": 286,
+   "desvioMaxMm": 0,
+   "normalMaxGraus": 0,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "lampadaLuzDeCantoEsquerda",
+   "antes": 288,
+   "depois": 286,
+   "desvioMaxMm": 0,
+   "normalMaxGraus": 0,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "lampadaPiscaLateralDireito",
+   "antes": 288,
+   "depois": 286,
+   "desvioMaxMm": 0,
+   "normalMaxGraus": 0,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "lampadaPiscaLateralEsquerdo",
+   "antes": 288,
+   "depois": 286,
+   "desvioMaxMm": 0,
+   "normalMaxGraus": 0,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "ponteiraEscapamento",
+   "antes": 192,
+   "depois": 192,
+   "desvioMaxMm": 0,
+   "normalMaxGraus": 0,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "espelhoConvexoDireito",
+   "antes": 140,
+   "depois": 140,
+   "desvioMaxMm": 0,
+   "normalMaxGraus": 0,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "espelhoConvexoEsquerdo",
+   "antes": 140,
+   "depois": 140,
+   "desvioMaxMm": 0,
+   "normalMaxGraus": 0,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "espelhoPlanoDireito",
+   "antes": 140,
+   "depois": 140,
+   "desvioMaxMm": 0,
+   "normalMaxGraus": 0,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "espelhoPlanoEsquerdo",
+   "antes": 140,
+   "depois": 140,
+   "desvioMaxMm": 0,
+   "normalMaxGraus": 0,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "pisoInterior",
+   "antes": 76,
+   "depois": 76,
+   "desvioMaxMm": 0,
+   "normalMaxGraus": 0,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "placaMacanetaCabineDireita",
+   "antes": 64,
+   "depois": 64,
+   "desvioMaxMm": 0,
+   "normalMaxGraus": 0,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "placaMacanetaCabineEsquerda",
+   "antes": 64,
+   "depois": 64,
+   "desvioMaxMm": 0,
+   "normalMaxGraus": 0,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "placaMacanetaCorrer",
+   "antes": 64,
+   "depois": 64,
+   "desvioMaxMm": 0,
+   "normalMaxGraus": 0,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "placaMacanetaTraseiraDireita",
+   "antes": 64,
+   "depois": 64,
+   "desvioMaxMm": 0,
+   "normalMaxGraus": 0,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "placaMacanetaTraseiraEsquerda",
+   "antes": 64,
+   "depois": 64,
+   "desvioMaxMm": 0,
+   "normalMaxGraus": 0,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "macanetaCabineDireita",
+   "antes": 52,
+   "depois": 52,
+   "desvioMaxMm": 0,
+   "normalMaxGraus": 0,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "macanetaCabineEsquerda",
+   "antes": 52,
+   "depois": 52,
+   "desvioMaxMm": 0,
+   "normalMaxGraus": 0,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "macanetaCorrer",
+   "antes": 52,
+   "depois": 52,
+   "desvioMaxMm": 0,
+   "normalMaxGraus": 0,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "macanetaTraseiraDireita",
+   "antes": 52,
+   "depois": 52,
+   "desvioMaxMm": 0,
+   "normalMaxGraus": 0,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "macanetaTraseiraEsquerda",
+   "antes": 52,
+   "depois": 52,
+   "desvioMaxMm": 0,
+   "normalMaxGraus": 0,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "painel",
+   "antes": 52,
+   "depois": 52,
+   "desvioMaxMm": 0,
+   "normalMaxGraus": 0,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "antenaHaste",
+   "antes": 48,
+   "depois": 44,
+   "desvioMaxMm": 0,
+   "normalMaxGraus": 0,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "bancoMotorista",
+   "antes": 44,
+   "depois": 44,
+   "desvioMaxMm": 0,
+   "normalMaxGraus": 0,
+   "fechada": [
+    true,
+    true
+   ]
+  },
+  {
+   "parte": "bancoPassageiro",
+   "antes": 44,
+   "depois": 44,
+   "desvioMaxMm": 0,
+   "normalMaxGraus": 0,
+   "fechada": [
+    true,
+    true
+   ]
+  }
+ ],
+ "imagens": [
+  {
+   "vista": "lado",
+   "azimute": 20,
+   "largura": 1400,
+   "altura": 642,
+   "pixelsDaPeca": 640999,
+   "diferencaMedia255": 0.18,
+   "acima4Pct": 0.43,
+   "acima16Pct": 0.0072,
+   "maior255": 177,
+   "pixelsDeSilhuetaDiferente": 13
+  },
+  {
+   "vista": "lado",
+   "azimute": 160,
+   "largura": 1400,
+   "altura": 642,
+   "pixelsDaPeca": 640999,
+   "diferencaMedia255": 0.188,
+   "acima4Pct": 0.494,
+   "acima16Pct": 0.0076,
+   "maior255": 180,
+   "pixelsDeSilhuetaDiferente": 13
+  },
+  {
+   "vista": "tresquartos",
+   "azimute": 20,
+   "largura": 1400,
+   "altura": 1122,
+   "pixelsDaPeca": 970023,
+   "diferencaMedia255": 0.354,
+   "acima4Pct": 1.355,
+   "acima16Pct": 0.0137,
+   "maior255": 235,
+   "pixelsDeSilhuetaDiferente": 1
+  },
+  {
+   "vista": "tresquartos",
+   "azimute": 160,
+   "largura": 1400,
+   "altura": 1122,
+   "pixelsDaPeca": 970023,
+   "diferencaMedia255": 0.374,
+   "acima4Pct": 1.727,
+   "acima16Pct": 0.0804,
+   "maior255": 223,
+   "pixelsDeSilhuetaDiferente": 1
+  },
+  {
+   "vista": "lado",
+   "azimute": 20,
+   "largura": 1400,
+   "altura": 477,
+   "pixelsDaPeca": 323162,
+   "diferencaMedia255": 0.162,
+   "acima4Pct": 0.206,
+   "acima16Pct": 0.0254,
+   "maior255": 189,
+   "pixelsDeSilhuetaDiferente": 67144
+  },
+  {
+   "vista": "lado",
+   "azimute": 160,
+   "largura": 1400,
+   "altura": 477,
+   "pixelsDaPeca": 323162,
+   "diferencaMedia255": 0.18,
+   "acima4Pct": 0.4,
+   "acima16Pct": 0.0399,
+   "maior255": 127,
+   "pixelsDeSilhuetaDiferente": 67144
+  },
+  {
+   "vista": "tresquartos",
+   "azimute": 20,
+   "largura": 1400,
+   "altura": 862,
+   "pixelsDaPeca": 511901,
+   "diferencaMedia255": 0.911,
+   "acima4Pct": 4.502,
+   "acima16Pct": 0,
+   "maior255": 13,
+   "pixelsDeSilhuetaDiferente": 99313
+  },
+  {
+   "vista": "tresquartos",
+   "azimute": 160,
+   "largura": 1400,
+   "altura": 862,
+   "pixelsDaPeca": 511901,
+   "diferencaMedia255": 0.759,
+   "acima4Pct": 4.249,
+   "acima16Pct": 0,
+   "maior255": 13,
+   "pixelsDeSilhuetaDiferente": 99313
+  }
+ ]
+}

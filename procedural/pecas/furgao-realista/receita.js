@@ -349,6 +349,8 @@ export const TABELA = {
   farol_copo_y: 880,
   farol_copo_raio: 20,
   farol_copo_fundura: 14,
+  farol_copo_lados: 48, // os lados da revolução do copinho (o das conchas grandes é `farol_concha_lados`); 60 antes de 2026-11-30, 48 a 0,046 mm da forma de 60 (plano reduzir polígonos, fatia 3)
+  farol_copo_segmentos: 11, // os segmentos do perfil da casca do copinho, do eixo à borda (eram 16)
   farol_soquete_raio: 12, // o soquete das lâmpadas grandes: sai 6 mm atrás do fundo da concha e vai 12 mm à frente dele, onde o bulbo começa
   farol_soquete_atras: 6,
   farol_soquete_frente: 12,
@@ -371,6 +373,9 @@ export const TABELA = {
   pisca_lateral_afinamento: 5, // a ponta da frente é 10 mm mais baixa que a de trás
   pisca_lateral_raio: 24,
   pisca_lateral_profundidade: 22,
+  pisca_lateral_aneis: [1, 0.88, 0.76, 0.64, 0.52, 0.42, 0.33, 0.25], // os anéis da malha polar do refletor do pisca (os da luz de canto continuam os 8 do padrão)
+  pisca_lateral_passo: 14, // o comprimento máximo de um trecho reto da borda do refletor do pisca
+  pisca_lateral_niveis: 1, // os níveis de subdivisão do refletor do pisca
   refletor_inset_luz: 7, // a borda do refletor da luz de canto e do pisca, para dentro do vão
   // a grade (2026-11-05, conjunto 1 do esboço): também um vão pelo contorno, de x -420 a 420, do topo do para-choque (que sai da seção do para-choque, e
   // não de um número aqui) a grade_topo_y; os cantos de cima têm concordância e os de baixo ficam vivos no para-choque. O vão começa grade_embutido mm
@@ -716,7 +721,7 @@ export function gerarPassos(T) {
   refletores.forEach((r, i) => {
     const sel = { origem: { op: 'subdivisao', id: 960 + i } };
     passos.push(['subdivisao', {
-      origemId: 960 + i, vertices: r.capa.vertices, faces: r.capa.faces, ...(r.capa.vincos.length ? { vincos: r.capa.vincos } : {}), borda: 'cantos', niveis: T.niveis, espessura: m(r.espessura),
+      origemId: 960 + i, vertices: r.capa.vertices, faces: r.capa.faces, ...(r.capa.vincos.length ? { vincos: r.capa.vincos } : {}), borda: 'cantos', niveis: r.niveis ?? T.niveis, espessura: m(r.espessura),
     }]);
     passos.push(['parte', { nome: r.nome, sel }]);
     passos.push(['material', { sel, usa: 'refletor' }]);
@@ -746,7 +751,7 @@ export function gerarPassos(T) {
         passos.push(['parte', { nome: `${parte}${lado}`, sel }]);
         passos.push(['material', { sel, usa }]);
       };
-      peca(0, c.perfil, nomeDaConcha, 'refletor', T.farol_concha_lados);
+      peca(0, c.perfil, nomeDaConcha, 'refletor', c.lados ?? T.farol_concha_lados);
       peca(1, c.soquete, nomeDaLampada, 'acoEscuro', 24);
       peca(2, c.bulbo, nomeDaLampada, 'lampada', 24);
       if (c.tampinha) peca(3, c.tampinha, nomeDaLampada, 'tampinha', 24);

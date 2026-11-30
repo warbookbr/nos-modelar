@@ -115,6 +115,12 @@ const pct = (v, q) => { if (!v.length) return 0; const s = Float64Array.from(v).
 
 /** Confere a redução. `original` e `reduzida` são as malhas neutras (`{ V, F }`); `reduzida.mapa` o mapa do redutor. */
 export function conferirReducao(original, reduzida, { unidade = 0.001, divisoesOriginal = 2, divisoesReduzida = 3, divisoesNormal = 8, empateMm = 1e-4, toleranciaMm = 0.05, normalGraus = 2 } = {}) {
+  /* Um id de vértice que as duas malhas têm tem de ter a mesma posição: o redutor só tira vértices, e a conferência salta o triângulo da outra malha que tem os mesmos ids
+     (está a distância 0). Duas malhas de geometria diferente com ids repetidos (as de duas execuções da receita numeradas do zero) fariam a ida e a volta medirem 0 mm sem aviso. */
+  for (const [id, p] of reduzida.V) {
+    const q = original.V.get(id);
+    if (q && (q[0] !== p[0] || q[1] !== p[1] || q[2] !== p[2])) throw new Error(`conferirReducao: o vértice ${id} existe nas duas malhas em posições diferentes (${q.join(', ')} e ${p.join(', ')}); a conferência salta o triângulo de mesmos ids como se fosse igual e mediria 0 mm. Dê ids diferentes aos vértices de uma das malhas se ela não é derivada da outra.`);
+  }
   const O = triangulosOriginais(original, unidade), R = triangulosReduzidos(reduzida, unidade);
   const nomes = [...new Set([...O.map((t) => t.parte), ...R.map((t) => t.parte)])].sort();
   const partes = [];

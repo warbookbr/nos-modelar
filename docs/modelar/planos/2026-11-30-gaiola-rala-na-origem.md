@@ -1,0 +1,78 @@
+# Menos polígonos na origem: a receita do furgão, a tolerância nas ferramentas e a subdivisão que junta o plano
+
+**Estado:** ativo
+
+**Núcleo:** sim
+
+**Território:** `procedural/pecas/furgao-realista/`, `procedural/nucleo/operacoes/geradores-avancados.js`, `procedural/nucleo/operacoes/primitivas-superficie.js`, `procedural/nucleo/perfil2d.js`, `procedural/nucleo/curva2d.js`, `procedural/nucleo/tolerancia-de-lados.test.mjs`, `tools/modelar/descrever-peca.mjs`, `docs/modelar/banco-de-provas/gaiola-rala-2026-11-30/`. A etapa 3 pede `procedural/nucleo/subdivisao.js`, `procedural/nucleo/operacoes/subdivisao.js`, `procedural/nucleo/operacoes/friso.js` e `procedural/nucleo/operacoes/booleanas.js`, este no território do plano da booleana conferida por volume; entram no território quando a etapa 3 começar, combinados com quem conduz aquele plano.
+
+Ativado pela pessoa em 2026-11-30 ("Entendido, aprovado, pode criar o plano novo e encerrar o atual") como gaiola rala na origem, e reescrito em 2026-11-30 ("pode seguir com suas recomendações") depois da fatia 1 e da análise das ferramentas de modelagem.
+
+**Responsável:** a IA da sessão mede, implementa e prepara as imagens; a pessoa aprova a forma por imagem.
+
+**Repositório e base:** `warbookbr/nos-modelar`, main de 2026-11-30.
+
+## Problema observado
+
+Medido em 2026-11-30 (banco de provas deste plano): o `furgao-realista` tem 518.520 triângulos. A `subdivisao` responde por 73% deles e por 219 mil dos 250 mil de excesso contra o piso do redutor a 0,5 mm e 10 graus (a chapa da carroceria 199.033 contra 74.354; as outras 33 chapas 180.168 contra 85.842); as demais operações juntas têm menos de 31 mil de excesso. A `subdivisao` multiplica cada face por quatro por nível, plana ou curva, sem flecha. Parte vem da receita: o para-brisa e os vidros traseiros planos saem com subdivisão (o para-brisa iria de 9.408 a 910 triângulos), os seis refletores por subdivisão somam 41.392 (piso 18.172) e os para-choques 45.736 (piso 29.012). `lathe`, `loft` e `esfera` decidem os lados por número fixo do autor, sem `{desvio}`, e os perfis usam 4 segmentos por quarto de arco qualquer que seja o raio. Juntar os filhos coplanares da subdivisão e ralear a gaiola esbarram no mesmo bloqueio: a abertura e a booleana recusam o vértice de duas faces (`cascaAberta`) e o friso relê a chapa por posição ([chapa plana](../decisoes/PLANOS-ENCERRADOS.md) e a fatia 1 deste plano).
+
+## Resultado
+
+O furgão chega a 150 a 250 mil triângulos na malha do núcleo, com a forma aprovada pela pessoa, pela receita, pela tolerância declarada nas ferramentas e pela subdivisão que junta os filhos coplanares.
+
+## Filtro Agent-First
+
+REFATORAR `lathe`, `loft`, `esfera` e os perfis com a opção `{desvio}` (flecha), como `cilindro`, `cone` e `furo` já aceitam, com o padrão igual byte a byte. REFATORAR a `subdivisao` com a junção exata como opção, na etapa 3. USAR DIRETO o redutor e a conferência independente como régua. ADIAR o redutor como passo final do núcleo e o friso sem estação colinear.
+
+## Incluído
+
+- etapa 1, a receita do furgão: vidros planos sem subdivisão, refletores e as chapas densas com nível e lados pelo piso medido, e os para-choques pela varredura com seção variável se ela couber aqui, cada parte com imagem antes e depois;
+- etapa 2, a tolerância nas ferramentas: `{desvio}` em `lathe`, `loft`, `esfera` e nos arcos e curvas dos perfis, com teste nos dois sentidos e o padrão igual;
+- etapa 3, a subdivisão com a junção exata dos filhos coplanares como opção, com a abertura e a booleana aceitando o vértice de duas faces, o friso lendo a pele guardada e a triangulação própria do polígono juntado;
+- o aviso de orçamento por tolerância no `descrever`;
+- o banco de provas com a tabela de tentativas, e o comparador de luz rasante registrado como ferramenta no fechamento.
+
+## Excluído
+
+- a raleação da gaiola, medida na fatia 1 (15 a 19% da chapa, com o mesmo bloqueio);
+- o redutor como passo final da malha do núcleo;
+- o friso sem estação colinear e a pele de dentro mais rala, que vão ao backlog com a medida;
+- ligar qualquer opção por padrão no acervo.
+
+## Invariantes
+
+Sem as opções, a saída de toda peça é igual byte a byte e o retrato do acervo não muda. Com elas, o desvio de cada parte fica abaixo da tolerância declarada, medido por código que não é o da ferramenta, a casca continua fechada e o núcleo não ganha nome de objeto.
+
+## Gate de saída
+
+1. A medida da fatia 1 no banco de provas.
+2. Cada etapa com a contagem antes e depois, por parte e no furgão, e o desvio pela conferência independente.
+3. A tolerância nas ferramentas com teste nos dois sentidos e a mesma saída em duas execuções.
+4. O furgão entre 150 e 250 mil triângulos na malha do núcleo, com as operações seguintes passando.
+5. As imagens de superfície antes e depois de cada parte mudada, com a forma aprovada pela pessoa.
+6. Revisão adversarial sem bloqueio por etapa; `npm run gates` e o CI verdes.
+
+## Fatias
+
+1. Só mede (feita).
+2. Etapa 1, a receita do furgão.
+3. Etapa 2, a tolerância nas ferramentas, e o furgão com ela.
+4. Etapa 3, a subdivisão que junta o plano, combinada com o plano da booleana.
+5. O fechamento.
+
+## Riscos e parada
+
+A etapa 3 muda a conferência de casca da booleana, que vale para todo o acervo, e a variante com triângulos de transição deixou as janelas 9 vezes mais lentas na medida da chapa plana. Para e volta à pessoa se a etapa 3 exigir afrouxar a conferência de casca para malha que não seja a juntada, ou se a soma das etapas 1 e 2 já fechar a faixa e a etapa 3 deixar de valer o risco.
+
+## Decisão da pessoa
+
+Decidido pela pessoa em 2026-11-30 ("Entendido, aprovado"): o alvo é 150 a 250 mil triângulos, com a tolerância perto de 0,5 mm escolhida pelas imagens da fatia 1; a raleação pode mudar a forma dentro da tolerância, com aprovação por imagem; os para-choques ficam no item do backlog da varredura com seção variável; o redutor não vira passo final da malha do núcleo por agora.
+
+
+Decidido pela pessoa em 2026-11-30 ("pode seguir com suas recomendações"), depois da fatia 1 e da análise das ferramentas: o plano passa a ter três etapas, na ordem receita do furgão, tolerância nas ferramentas e subdivisão que junta o plano; a etapa 3 entra depois das duas primeiras, combinada com o plano da booleana; a tolerância é 0,2 mm nas partes curvas e brilhantes e 0,5 mm nas demais, pela recomendação tirada das folhas da fatia 1.
+
+## Andamento
+
+Fatia 1 feita em 2026-11-30, só medida (banco de provas `docs/modelar/banco-de-provas/gaiola-rala-2026-11-30/`), e a parada do plano dispara pelas duas condições. O redutor sozinho deixa o furgão em 366.130, 319.628 e 268.928 triângulos a 0,05 mm e 2°, 0,2 mm e 5° e 0,5 mm e 10°, 116 mil, 70 mil e 19 mil acima do teto de 250 mil; os para-choques valem 29.012 deles a 0,5 mm e sem eles o total cairia para 239.916, de modo que a faixa não fecha sem a varredura com seção variável deles; a conferência independente aprova só a tolerância de 0,05 mm (a grade e uma moldura de arco dão normal de 90° nas outras). O censo da gaiola (12.514 faces, 75 anéis, 218 colunas, 2.979 pontos citados, 68% das faces sem ponto citado e 67% com aresta abaixo de 30 mm) está no `censo.md`. O protótipo da raleação, que termina filas de pontos de valência 4 em pentágonos de canto reto e mantém o nome, a simetria e a malha regular, tira de 16,7 a 20,7% das faces da gaiola e de 15 a 19% da chapa, mas só 5,5 a 7,3% dos triângulos do furgão (480 a 490 mil), porque o limite é o número de pontos de ponta e não a tolerância; os passos seguintes passam sem recusa, mas a conferência do furgão inteiro acha 4,8 a 8,2 mm de desvio na carroceria e na grade, com 178 faces de canto alinhado que a abertura por contorno e a booleana não tratam. A terminação de anel não exige nada do núcleo; a raleação exige mudar a abertura e a booleana. A pessoa decide entre permitir o redutor como passo final, tolerância acima de 0,5 mm com a varredura dos para-choques, ou seguir a raleação com a mudança da booleana; as folhas de luz rasante com a original e as três tolerâncias estão em `folhas/`.
+
+## Fechamento

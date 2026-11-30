@@ -1,0 +1,40 @@
+{
+ "controle": {
+  "desvioMm": 7.952164727538865e-11,
+  "normalGraus": 0.0000019090959104164224,
+  "onde": [
+   1010.3,
+   1335.2,
+   1683
+  ]
+ },
+ "formaCerta": {
+  "facesDaGaiola": 12176,
+  "pontosTirados": 276,
+  "desvioMm": 0.3364659266926887,
+  "normalGraus": 5.322755735620356,
+  "onde": [
+   641.6,
+   2500,
+   -1894.1
+  ]
+ },
+ "formaErrada": {
+  "facesDaGaiola": 10238,
+  "pontosTirados": 1980,
+  "desvioMm": 49.979199427367966,
+  "normalGraus": 87.88651786362718,
+  "onde": [
+   983.5,
+   1272.9,
+   -2639.4
+  ],
+  "distanciaDoPiorAoPontoTirado": 14.4
+ },
+ "veredito": {
+  "controleZero": true,
+  "formaCertaPassa": true,
+  "formaErradaAcusada": true,
+  "piorForaDosPontosTirados": true
+ }
+}

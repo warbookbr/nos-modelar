@@ -1,0 +1,1730 @@
+{
+  "formato": "mecanifica.rodada-de-modelagem",
+  "versao": 1,
+  "peca": "furgao-realista",
+  "numero": 23,
+  "medidas": {
+    "passou": true,
+    "relatorio": "descrever (veredito), guarda:acervo, guarda:referencial, conferir-pontos, promessas medidas: ok",
+    "faces": 261195,
+    "segundos": 70.98,
+    "cachePorPasso": {
+      "recomecouDoPasso": 739,
+      "total": 739
+    }
+  },
+  "veredito": null,
+  "partes": [
+    {
+      "nome": "carroceria",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "abaVaoParaBrisa",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "abaVaoPortaCabineEsquerda",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "abaVaoPortaCabineDireita",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "abaVaoPortaTraseiraEsquerda",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "abaVaoPortaTraseiraDireita",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "abaArcoDianteiroEsquerdo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "abaArcoDianteiroDireito",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "abaArcoTraseiroEsquerdo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "abaArcoTraseiroDireito",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "saiaPresaEsquerda",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "saiaPresaDireita",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "saiaPortaCabineEsquerda",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "saiaPortaCabineDireita",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "saiaPortaCorrer",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "molduraArcoDianteiroEsquerdo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "molduraArcoDianteiroDireito",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "molduraArcoTraseiroEsquerdo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "molduraArcoTraseiroDireito",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "parachoqueDianteiro",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "parachoqueTraseiro",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "forroArcoDianteiroEsquerdo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "forroArcoDianteiroDireito",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "forroArcoTraseiroEsquerdo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "forroArcoTraseiroDireito",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "vidroParaBrisa",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "vidroPortaCabineEsquerda",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "vidroPortaCabineDireita",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "vidroPortaTraseiraEsquerda",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "vidroPortaTraseiraDireita",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "borrachaParaBrisa",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "borrachaPortaCabineEsquerda",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "borrachaPortaCabineDireita",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "borrachaPortaTraseiraEsquerda",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "borrachaPortaTraseiraDireita",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "grade",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "farolEsquerdo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "farolDireito",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "aroFarolEsquerdo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "aroFarolDireito",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "refletorFarolEsquerdo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "refletorFarolDireito",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "lampadaFarolEsquerdo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "lampadaFarolDireito",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "lampadaPosicaoFarolEsquerdo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "lampadaPosicaoFarolDireito",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "luzDeCantoEsquerda",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "luzDeCantoDireita",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "refletorLuzDeCantoEsquerda",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "refletorLuzDeCantoDireita",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "lampadaLuzDeCantoEsquerda",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "lampadaLuzDeCantoDireita",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "piscaLateralEsquerdo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "piscaLateralDireito",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "refletorPiscaLateralEsquerdo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "refletorPiscaLateralDireito",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "lampadaPiscaLateralEsquerdo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "lampadaPiscaLateralDireito",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "lanternaEsquerda",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "lanternaDireita",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "luzDeFreio",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "pisoInterior",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "divisoria",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "bancoMotorista",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "bancoPassageiro",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "painel",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "pneuDianteiroEsquerdo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "aroDianteiroEsquerdo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "cuboDianteiroEsquerdo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "discoDianteiroEsquerdo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "pneuDianteiroDireito",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "aroDianteiroDireito",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "cuboDianteiroDireito",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "discoDianteiroDireito",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "pneuTraseiroEsquerdo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "aroTraseiroEsquerdo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "cuboTraseiroEsquerdo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "discoTraseiroEsquerdo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "pneuTraseiroDireito",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "aroTraseiroDireito",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "cuboTraseiroDireito",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "discoTraseiroDireito",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "copoPosicaoFarolEsquerdo",
+      "confere": true,
+      "observacao": "reduzida na receita: 2196 para 1320 faces, a 0,046 mm da forma de 60 lados e 16 segmentos; a forma aguarda a pessoa"
+    },
+    {
+      "nome": "copoPosicaoFarolDireito",
+      "confere": true,
+      "observacao": "reduzida na receita: 2196 para 1320 faces, a 0,046 mm da forma de 60 lados e 16 segmentos; a forma aguarda a pessoa"
+    }
+  ],
+  "atrito": [
+    "o adaptador do ensaio da redução por parte saltava triângulos de ids de vértice iguais nos dois lados, e a ida media 0 mm sem aviso"
+  ],
+  "notaDePassagem": "Copinho da lâmpada de posição com 48 lados e 11 segmentos de perfil (eram 60 e 16): 2196 para 1320 faces por lado, desvio máximo 0,046 mm medido por conferir-reducao.mjs. Refletores do pisca lateral, pneus e saias sem mudança de forma. A forma aguarda a pessoa.",
+  "receita": {
+    "sha256": "sha256:e45ba104ff2d1df7cee1108433f216533efa50552da0685ad088936106a1b991",
+    "fontes": "sha256:45a83726e3253703c14e696cc1e0e745a2758b2eac31ead7ececc6000a4b70d6",
+    "diferenca": {
+      "primeira": false,
+      "removidas": 122,
+      "acrescentadas": 610,
+      "linhas": [
+        {
+          "tipo": "-",
+          "linha": 79,
+          "texto": "import { m } from '.././receita/geometria.js';"
+        },
+        {
+          "tipo": "+",
+          "linha": 79,
+          "texto": "import { grau, m } from '.././receita/geometria.js';"
+        },
+        {
+          "tipo": "+",
+          "linha": 84,
+          "texto": "import { cantosDaColuna, derivarJanelas, pontasDaBase } from '.././receita/janela.js';"
+        },
+        {
+          "tipo": "-",
+          "linha": 85,
+          "texto": "import { BASE_DAS_RODAS, comBase, familias } from '.././receita/rodas.js';"
+        },
+        {
+          "tipo": "+",
+          "linha": 86,
+          "texto": "import { derivarDetalhes, passosDosDetalhes } from '.././receita/detalhes.js';"
+        },
+        {
+          "tipo": "+",
+          "linha": 87,
+          "texto": "import { passosDoRetrovisor } from '.././receita/retrovisor.js';"
+        },
+        {
+          "tipo": "+",
+          "linha": 88,
+          "texto": "import { BASE_DAS_RODAS, comBase, familias, materiaisDoPneu } from '.././receita/rodas.js';"
+        },
+        {
+          "tipo": "-",
+          "linha": 87,
+          "texto": "  ABAS_DOS_ARCOS, ABAS_DOS_VAOS, BANCOS, BORRACHAS, AROS, CRISTAIS, FAROIS, FORROS, LUZES, LUZES_DE_CANTO, LUZES_POR_DENTRO, PISCAS_LATERAIS, MOLDURAS, REFLETORES, PLASTICOS, RODAS, SUFIXOS_DAS_RODAS,"
+        },
+        {
+          "tipo": "+",
+          "linha": 90,
+          "texto": "  ANTENA, MACANETAS, PLACAS_DAS_MACANETAS, PONTEIRA,"
+        },
+        {
+          "tipo": "+",
+          "linha": 91,
+          "texto": "  ABAS_DOS_ARCOS, ABAS_DOS_VAOS, BANCOS, BASES_DO_RETROVISOR, PARTES_DOS_RETROVISORES, RETROVISORES, BORRACHAS, COLUNAS_DA_JANELA, AROS, CRISTAIS, JANELAS_DA_CABINE, FAROIS, FORROS, LUZES, LANTERNAS_POR_DENTRO, LUZES_DE_CANTO, LUZES_POR_DENTRO, FAROL_POR_DENTRO, PISCAS_LATERAIS, MOLDURAS, PLASTICOS, RODAS, SUFIXOS_DAS_RODAS,"
+        },
+        {
+          "tipo": "+",
+          "linha": 113,
+          "texto": "  // a forma do pneu (2026-11-08): 112 lados em volta (a silhueta de 96 lados ainda mostrava a faceta de perto), o ombro em arco de três segmentos no lugar do chanfro"
+        },
+        {
+          "tipo": "+",
+          "linha": 114,
+          "texto": "  // reto, e o ângulo da normal suave do pneu, que apaga os gomos do arco (30 graus cada) e da parede do bojo (33) sem alisar a quina dos sulcos (90)"
+        },
+        {
+          "tipo": "+",
+          "linha": 115,
+          "texto": "  pneu_lados: 112,"
+        },
+        {
+          "tipo": "+",
+          "linha": 116,
+          "texto": "  pneu_ombro_redondo: 1,"
+        },
+        {
+          "tipo": "+",
+          "linha": 117,
+          "texto": "  pneu_liso_angulo: 35,"
+        },
+        {
+          "tipo": "-",
+          "linha": 163,
+          "texto": "  // chapa: espessura e níveis da subdivisão (com 2 níveis a chapa passa de 250 mil faces, que o adaptador da cena não carrega)"
+        },
+        {
+          "tipo": "+",
+          "linha": 172,
+          "texto": "  // chapa: espessura e níveis da subdivisão (com 2 níveis a chapa tem uns 4 vezes as faces de 1 nível e a cena fica pesada de abrir na bancada; o teto de 250 mil faces que se citava aqui não existia: era o adaptador da cena que estourava a pilha, e isso foi corrigido)"
+        },
+        {
+          "tipo": "-",
+          "linha": 194,
+          "texto": "  porta_cabine_tras_z: 550,"
+        },
+        {
+          "tipo": "+",
+          "linha": 203,
+          "texto": "  porta_cabine_tras_z: 622, // 2026-11-11: 72 mm à frente de onde estava (550), pelo alvo da janela; a porta de correr não se move (`coluna_do_meio` cresce os mesmos 72)"
+        },
+        {
+          "tipo": "-",
+          "linha": 196,
+          "texto": "  porta_fresta_coluna: 122,"
+        },
+        {
+          "tipo": "+",
+          "linha": 205,
+          "texto": "  porta_fresta_coluna: 90, // a fresta da frente da porta, na diagonal, corre 90 mm atrás do perfil do para-brisa, medidos na perpendicular a ele (eram 122 até 2026-11-11)"
+        },
+        {
+          "tipo": "+",
+          "linha": 206,
+          "texto": "  porta_frente_z: 1660, // abaixo de `porta_frente_quebra_y` a frente da porta é a vertical neste z, que desce até a costura do arco (era o pé da diagonal de 122 mm, no mesmo z)"
+        },
+        {
+          "tipo": "+",
+          "linha": 207,
+          "texto": "  porta_frente_quebra_y: 1335, // a altura em que a diagonal passa para a vertical, entre dois anéis da gaiola (1319 e 1350): o recuo de 80 mm entre as duas fica debaixo da base do retrovisor"
+        },
+        {
+          "tipo": "+",
+          "linha": 211,
+          "texto": "  p1_folga_d: 1, // 2026-11-12: a p1 (a crista da coluna) fica até a D chegar a 1 mm dela, e não some a 30: ao sumir de uma vez a crista dava um gancho no canto do teto"
+        },
+        {
+          "tipo": "+",
+          "linha": 212,
+          "texto": "  p_folga_d: 90, // 2026-11-14: de 30 a 90 (a 120 dá o mesmo): a última p fica a 90 mm da D, e o calombo de 1 mm das colunas p2 no pé do para-brisa e a emenda de 3,5 mm no canto do teto somem na medida de ondulação; 2026-11-09: : a última coluna p fica a pelo menos isto da D, e as p ficam a passo_p da p1 (antes dividiam o vão até a D, e todas trocavam de lugar quando uma sumia): as p de 2 em diante somem com a D a 30 mm delas (a p1, que carrega a crista, tem `p1_folga_d`)"
+        },
+        {
+          "tipo": "+",
+          "linha": 213,
+          "texto": "  retorno_d_y: 2216, // até onde a coluna D, acima do topo da porta, acaba de voltar para a quina (2280, o ombro, até 2026-11-09: o fim do retorno junto com a morte da p1 deixava o nó da crista em y 2200 a 2230, e agora o nó cai mais baixo, na lateral, onde não corta a crista); as colunas p somem uma por anel pelo caminho, e não de uma vez"
+        },
+        {
+          "tipo": "-",
+          "linha": 201,
+          "texto": "  coluna_do_meio: 110,"
+        },
+        {
+          "tipo": "+",
+          "linha": 215,
+          "texto": "  coluna_do_meio: 182, // 110 até 2026-11-11, quando a traseira da porta da cabine avançou 72 mm (`porta_cabine_tras_z`): a frente da porta de correr fica onde estava"
+        },
+        {
+          "tipo": "-",
+          "linha": 218,
+          "texto": "  vidro_cabine_base_y: 1490,"
+        },
+        {
+          "tipo": "+",
+          "linha": 232,
+          "texto": "  vidro_cabine_base_y: 1490, // do vão antigo da gaiola: só ordena os anéis, que a janela nova (abaixo) não usa"
+        },
+        {
+          "tipo": "+",
+          "linha": 235,
+          "texto": "  // a janela da cabine (2026-11-12, pelo alvo que a pessoa aprovou; as cotas são do desenho, a ±30 mm, em z (a frente é o maior) e y vistas de lado, e `receita/janela.js` as lê): um vão de"
+        },
+        {
+          "tipo": "+",
+          "linha": 236,
+          "texto": "  // vidro só, com uma borracha contínua em volta, a coluninha como barra preta da moldura sobre o vidro, o vidro grande atrás dela, o triângulo fixo na frente e, na metade da frente do triângulo, a peça"
+        },
+        {
+          "tipo": "+",
+          "linha": 237,
+          "texto": "  // preta da base do retrovisor. O vão é aberto na chapa pronta pelo contorno visto de lado. As cotas são as da moldura de borracha: a borda de fora dela nos lados de baixo, de cima e de trás e na borda da frente do triângulo, e a borda do vidro que se vê junto da coluninha"
+        },
+        {
+          "tipo": "+",
+          "linha": 238,
+          "texto": "  // e da peça preta; o vão sai delas recuado `janela_borracha_fora` onde a cota é a borda de fora e aberto `janela_borracha_dentro` onde é a do vidro"
+        },
+        {
+          "tipo": "+",
+          "linha": 239,
+          "texto": "  janela_borracha_fora: 12, // quanto a borracha da janela passa sobre a chapa: com os 8 abaixo, a moldura preta tem 20 mm (a dos outros vãos tem `borracha_fora`)"
+        },
+        {
+          "tipo": "+",
+          "linha": 240,
+          "texto": "  janela_borracha_dentro: 8, // quanto passa sobre o vidro: cobre a tira de 7,5 mm entre a borda do vão e a do cristal (`vidro_folga_borda`)"
+        },
+        {
+          "tipo": "+",
+          "linha": 241,
+          "texto": "  janela_coluna_z_topo: 1217, // a coluninha, pela borda de trás dela (a da frente do vidro grande): no alto em z 1217, em y 1931,"
+        },
+        {
+          "tipo": "+",
+          "linha": 242,
+          "texto": "  janela_coluna_y_topo: 1931,"
+        },
+        {
+          "tipo": "+",
+          "linha": 243,
+          "texto": "  janela_coluna_z_pe: 1268, // e no pé em z 1268, em y 1349: o alto mais para trás que o pé, 51 mm em toda a altura"
+        },
+        {
+          "tipo": "+",
+          "linha": 244,
+          "texto": "  janela_coluna_y_pe: 1349,"
+        },
+        {
+          "tipo": "+",
+          "linha": 245,
+          "texto": "  janela_coluna_largura: 25, // a coluninha é uma barra preta de 25 mm sobre o vidro, de cima a baixo"
+        },
+        {
+          "tipo": "+",
+          "linha": 246,
+          "texto": "  janela_topo_tras_y: 1966, // o alto do vidro grande: em y 1966 atrás e em 1948 na coluninha (desce para a frente)"
+        },
+        {
+          "tipo": "+",
+          "linha": 247,
+          "texto": "  janela_topo_frente_y: 1948,"
+        },
+        {
+          "tipo": "+",
+          "linha": 248,
+          "texto": "  janela_tras_z_topo: 747, // a borda de trás do vidro grande: o pé mais à frente que o alto"
+        },
+        {
+          "tipo": "+",
+          "linha": 249,
+          "texto": "  janela_tras_z_pe: 820,"
+        },
+        {
+          "tipo": "+",
+          "linha": 250,
+          "texto": "  janela_tras_pe_y: 1445, // o pé dela, onde o canto de baixo de trás faz a curva"
+        },
+        {
+          "tipo": "+",
+          "linha": 251,
+          "texto": "  janela_pe_coluna_y: 1338, // a base do vidro grande é uma reta própria, do pé de trás até a coluninha, que desce para a frente e chega nela a esta altura"
+        },
+        {
+          "tipo": "+",
+          "linha": 252,
+          "texto": "  janela_frente_recuo: 150, // a borda da frente do triângulo é paralela ao para-brisa e fica 150 mm atrás dele, medidos na perpendicular"
+        },
+        {
+          "tipo": "+",
+          "linha": 253,
+          "texto": "  janela_ponta_y: 1324, // a ponta do triângulo: onde a base dele encontra a borda da frente, abaixo e um pouco atrás do pé do para-brisa"
+        },
+        {
+          "tipo": "+",
+          "linha": 254,
+          "texto": "  janela_triangulo_pe_y: 1346, // a base do triângulo, mais deitada que a do vidro grande, sai do pé da coluninha a esta altura (o contorno da moldura tem um degrau de 8 mm na coluninha)"
+        },
+        {
+          "tipo": "+",
+          "linha": 255,
+          "texto": "  janela_coluna_pe_folga: 4, // a barra da coluninha começa 4 mm acima do pé do vidro grande e acaba 2 mm abaixo do alto dele: as pontas ficam dentro da borracha"
+        },
+        {
+          "tipo": "+",
+          "linha": 256,
+          "texto": "  janela_coluna_topo_folga: 2,"
+        },
+        {
+          "tipo": "+",
+          "linha": 257,
+          "texto": "  janela_coluna_espessura: 4, // a barra é uma placa de borracha na altura da borracha da moldura (`borracha_altura`), engrossada 4 mm para dentro, que atravessa o vidro"
+        },
+        {
+          "tipo": "+",
+          "linha": 258,
+          "texto": "  janela_retrovisor_tras_z: 1486, // a vertical que fecha o triângulo na frente e a de trás da peça preta"
+        },
+        {
+          "tipo": "+",
+          "linha": 259,
+          "texto": "  janela_retrovisor_sobreposicao: 6, // a peça preta começa 6 mm antes do fim da borracha do triângulo, que ela cobre"
+        },
+        {
+          "tipo": "+",
+          "linha": 260,
+          "texto": "  janela_retrovisor_saida: 3, // a peça preta é uma placa 3 mm para fora da lateral, acima da borracha (2,2 mm), engrossada `janela_retrovisor_espessura` para dentro: entra 1 mm na chapa"
+        },
+        {
+          "tipo": "+",
+          "linha": 261,
+          "texto": "  janela_retrovisor_espessura: 4,"
+        },
+        {
+          "tipo": "+",
+          "linha": 262,
+          "texto": "  janela_retrovisor_malha: 10, // a placa é uma malha de 10 por 10 partes por lado, para seguir a lateral e a quina"
+        },
+        {
+          "tipo": "+",
+          "linha": 263,
+          "texto": "  janela_retrovisor_ponta_z: 1767, // a ponta da peça preta, na base dela: a borda da frente sai da borda do vidro e abre para a frente embaixo"
+        },
+        {
+          "tipo": "+",
+          "linha": 264,
+          "texto": "  janela_retrovisor_base_y: 1313, // a base da peça: continua a base do triângulo, 25 mm abaixo dela, e é por onde a fresta da porta sai"
+        },
+        {
+          "tipo": "+",
+          "linha": 265,
+          "texto": "  // os retrovisores (2026-11-12), do esboço aprovado `docs/modelar/banco-de-provas/furgao-realista-2026-10-30/detalhes/retrovisor.esboco.mjs` (as medidas dele, em mm): a carcaça em concha de 200 por 350, os braços em"
+        },
+        {
+          "tipo": "+",
+          "linha": 266,
+          "texto": "  // colchete girados 10 graus e o relevo abaulado que assenta na base preta; a base em vela do esboço não entra. O relevo e o colchete são reduzidos por `retrovisor_escala_apoio` para caber na base preta (277 mm de altura)"
+        },
+        {
+          "tipo": "+",
+          "linha": 267,
+          "texto": "  retrovisor_y: 1405, // onde o centro do relevo assenta na base preta (y e z), na parte de baixo e de trás dela"
+        },
+        {
+          "tipo": "+",
+          "linha": 268,
+          "texto": "  retrovisor_z: 1566, // 11 mm mais à frente que o centro da base: o relevo fica fora da borracha da janela, que acaba em z 1506"
+        },
+        {
+          "tipo": "+",
+          "linha": 269,
+          "texto": "  retrovisor_escala_apoio: 0.6, // o relevo e o colchete, em y e z, em torno do centro deles: 190 por 280 mm viram 114 por 168"
+        },
+        {
+          "tipo": "+",
+          "linha": 270,
+          "texto": "  retrovisor_dist: 235, // a face de dentro da carcaça, em cima, a esta distância da face do relevo"
+        },
+        {
+          "tipo": "+",
+          "linha": 271,
+          "texto": "  retrovisor_prof: 110, // a profundidade da carcaça, com as costas em concha"
+        },
+        {
+          "tipo": "+",
+          "linha": 272,
+          "texto": "  retrovisor_alt: 350,"
+        },
+        {
+          "tipo": "+",
+          "linha": 273,
+          "texto": "  retrovisor_larg_alta: 204, // a largura em cima do contorno; com os cantos redondos a caixa mede 200"
+        },
+        {
+          "tipo": "+",
+          "linha": 274,
+          "texto": "  retrovisor_larg_baixa: 172,"
+        },
+        {
+          "tipo": "+",
+          "linha": 275,
+          "texto": "  retrovisor_borda: 12, // a borda fina da frente"
+        },
+        {
+          "tipo": "+",
+          "linha": 276,
+          "texto": "  retrovisor_frente_reta: 20, // o trecho reto da lateral antes de as costas fecharem"
+        },
+        {
+          "tipo": "+",
+          "linha": 277,
+          "texto": "  retrovisor_braco_alt: 52,"
+        },
+        {
+          "tipo": "+",
+          "linha": 278,
+          "texto": "  retrovisor_vao: 76, // o vão entre os dois braços"
+        },
+        {
+          "tipo": "+",
+          "linha": 279,
+          "texto": "  retrovisor_braco_prof: 56,"
+        },
+        {
+          "tipo": "+",
+          "linha": 280,
+          "texto": "  retrovisor_raio_vao: 10,"
+        },
+        {
+          "tipo": "+",
+          "linha": 281,
+          "texto": "  retrovisor_raio_curva: 30, // a curva dos braços até o corpo de apoio"
+        },
+        {
+          "tipo": "+",
+          "linha": 282,
+          "texto": "  retrovisor_x_corpo: 58, // onde o perfil do colchete entra no relevo"
+        },
+        {
+          "tipo": "+",
+          "linha": 283,
+          "texto": "  retrovisor_x_vao: 104, // o fundo do vão"
+        },
+        {
+          "tipo": "+",
+          "linha": 284,
+          "texto": "  retrovisor_relevo: 22, // a altura do relevo abaulado"
+        },
+        {
+          "tipo": "+",
+          "linha": 285,
+          "texto": "  retrovisor_secoes_costas: 16, // as seções das costas em concha da carcaça, as do esboço (com 10 as faixas da concha apareciam de perto)"
+        },
+        {
+          "tipo": "+",
+          "linha": 286,
+          "texto": "  retrovisor_secoes_relevo: 8, // as seções do relevo abaulado, as do esboço"
+        },
+        {
+          "tipo": "+",
+          "linha": 287,
+          "texto": "  retrovisor_liso_angulo: 40, // o ângulo do sombreamento liso da estrutura: a concha das costas sai lisa, sem as faixas entre as seções"
+        },
+        {
+          "tipo": "+",
+          "linha": 288,
+          "texto": "  retrovisor_giro: 10, // graus em torno do eixo vertical da dobra"
+        },
+        {
+          "tipo": "+",
+          "linha": 289,
+          "texto": "  retrovisor_dobradica_larg: 40,"
+        },
+        {
+          "tipo": "+",
+          "linha": 290,
+          "texto": "  retrovisor_dobradica_alt: 90,"
+        },
+        {
+          "tipo": "+",
+          "linha": 291,
+          "texto": "  janela_segmentos_arco: 8, // por quarto de volta nos cantos dos vidros, para a borracha e a aba contornarem o canto sem facetas"
+        },
+        {
+          "tipo": "+",
+          "linha": 292,
+          "texto": "  janela_raio: 8,"
+        },
+        {
+          "tipo": "+",
+          "linha": 293,
+          "texto": "  janela_raio_pe_tras: 120, // o canto de baixo de trás do vidro grande, bem aberto"
+        },
+        {
+          "tipo": "+",
+          "linha": 294,
+          "texto": "  janela_raio_topo_tras: 35,"
+        },
+        {
+          "tipo": "+",
+          "linha": 295,
+          "texto": "  janela_raio_curva: 100, // o canto onde o alto da moldura vira para a descida paralela ao para-brisa, uma curva aberta só (não há mais canto próprio do triângulo)"
+        },
+        {
+          "tipo": "+",
+          "linha": 296,
+          "texto": "  janela_raio_frente: 20,"
+        },
+        {
+          "tipo": "+",
+          "linha": 297,
+          "texto": "  janela_raio_minimo: 4,"
+        },
+        {
+          "tipo": "+",
+          "linha": 307,
+          "texto": "  porta_cabine_canto_degraus: 1, // o canto de cima da frente da porta da cabine, onde ela vira para a descida paralela ao para-brisa, é cortado em diagonal como os dos vãos, mas de uma célula só: com duas o vértice do meio sairia do arco da quina"
+        },
+        {
+          "tipo": "-",
+          "linha": 249,
+          "texto": "  farol_refletor_profundidade: 140, // do plano da lente ao fundo do refletor, 145 mm contando o encosto: 60% dos 240 de altura, como o da carcaça das fotos"
+        },
+        {
+          "tipo": "-",
+          "linha": 250,
+          "texto": "  farol_lampada_x: 0.25, // a lâmpada principal a 25% da largura (da meia altura) a partir do lado de dentro"
+        },
+        {
+          "tipo": "-",
+          "linha": 251,
+          "texto": "  farol_posicao_x: 0.72, // a de posição, na segunda concavidade, entre 65% e 80%"
+        },
+        {
+          "tipo": "-",
+          "linha": 252,
+          "texto": "  farol_posicao_y: 0.4, // e um pouco abaixo da meia altura, em fração da altura"
+        },
+        {
+          "tipo": "-",
+          "linha": 253,
+          "texto": "  farol_posicao_profundidade: 45, // a segunda concavidade é menor e mais funda: 45 mm além do fundo largo"
+        },
+        {
+          "tipo": "-",
+          "linha": 254,
+          "texto": "  farol_posicao_raio: 50,"
+        },
+        {
+          "tipo": "-",
+          "linha": 255,
+          "texto": "  refletor_furo: 16, // o furo do soquete no fundo da capa, de raio"
+        },
+        {
+          "tipo": "-",
+          "linha": 256,
+          "texto": "  refletor_facetas: 12, // as facetas largas: 6 de cada lado da lâmpada principal, cada uma uma faixa curva entre dois vincos"
+        },
+        {
+          "tipo": "-",
+          "linha": 257,
+          "texto": "  refletor_faceta_relevo: 300, // quanto cada faceta afunda no meio entre dois vincos, em mm: o relevo que a luz rasante lê em metal claro"
+        },
+        {
+          "tipo": "+",
+          "linha": 327,
+          "texto": "  /* o interior do farol (a opção B do esboço de 2026-11-12, escolhida pela pessoa): duas conchas cromadas lado a lado, a do farol baixo e a do alto, cada uma com a sua lâmpada"
+        },
+        {
+          "tipo": "+",
+          "linha": 328,
+          "texto": "     na ponta do soquete, e a lâmpada de posição num copinho no canto de baixo de fora. Os centros são x do trapézio (de 460 a 870 na base), na meia altura; as conchas são"
+        },
+        {
+          "tipo": "+",
+          "linha": 329,
+          "texto": "     paraboloides de revolução em torno de z, com a borda no plano atrás da lente (`refletor_encosto`) */"
+        },
+        {
+          "tipo": "+",
+          "linha": 330,
+          "texto": "  farol_baixo_x: 560, // o centro da concha do farol baixo, a 100 mm do lado de dentro e a 16 mm da borda dele depois do aro"
+        },
+        {
+          "tipo": "+",
+          "linha": 331,
+          "texto": "  farol_baixo_raio: 84,"
+        },
+        {
+          "tipo": "+",
+          "linha": 332,
+          "texto": "  farol_alto_x: 730, // o centro da concha do farol alto: a 8 mm da concha do farol baixo e a 31 mm da borda inclinada de fora na meia altura"
+        },
+        {
+          "tipo": "+",
+          "linha": 333,
+          "texto": "  farol_alto_raio: 78,"
+        },
+        {
+          "tipo": "+",
+          "linha": 334,
+          "texto": "  farol_concha_fundura: 58, // da borda ao fundo das duas conchas grandes"
+        },
+        {
+          "tipo": "+",
+          "linha": 335,
+          "texto": "  farol_concha_encosto: 1, // a borda de cada concha entra 1 mm na lente de 2 mm, no ponto dela mais à frente do plano de ajuste: a lente fica a 1 mm da borda por trás e 1 mm pela frente, e a margem cobre o erro do modelo da lente abaixo"
+        },
+        {
+          "tipo": "+",
+          "linha": 336,
+          "texto": "  farol_lente_queda_x: [[700, 0], [720, 1.1], [740, 2.4], [760, 5.2], [780, 8.5], [800, 12.6], [820, 18.6], [840, 24.7], [855, 31.9], [870, 38]], // a frente da lente do farol (a malha da chapa, medida em 2026-11-12, igual em todo y) acompanha o plano até x 700 e dali cai: [x, queda em mm abaixo do plano]; a superfície analítica só começa a cair em x 740"
+        },
+        {
+          "tipo": "+",
+          "linha": 337,
+          "texto": "  farol_lente_y_curva: 1032, // acima dele a malha da lente cai 0,043 mm por mm (medida na malha: 0,34 mm em y 1040, 1,3 em 1065, 1,9 em 1075), junto da boca do capô"
+        },
+        {
+          "tipo": "+",
+          "linha": 338,
+          "texto": "  farol_lente_y_queda: 0.043,"
+        },
+        {
+          "tipo": "+",
+          "linha": 339,
+          "texto": "  farol_carcaca_recuo: 8.1, // a carcaça escura atrás das conchas é uma caixa: o fundo e as paredes no contorno do farol encolhido 8,1 mm: o aro desce 6 mm sobre a lente e a perna da aba tem a face de dentro a 7,94 mm da borda (medido: com 8 a parede tocava a perna e com 9 sobrava uma fresta de 1 mm por onde se via o fundo da bancada)"
+        },
+        {
+          "tipo": "+",
+          "linha": 340,
+          "texto": "  farol_carcaca_entra: 0.5, // o topo das paredes entra 0,5 mm na lente de 2 mm, pela face de trás"
+        },
+        {
+          "tipo": "+",
+          "linha": 341,
+          "texto": "  farol_carcaca_aba_largura: 4, // a aba da caixa sai 4 mm para fora da parede (com 5 chegava a 0,07 mm da perna da aba do vão)"
+        },
+        {
+          "tipo": "+",
+          "linha": 342,
+          "texto": "  farol_carcaca_aba_fundura: 24, // e fica 24 mm atrás da lente, 4 mm abaixo do fim da perna da aba do vão (20 mm), para fechar a fresta entre a parede e a perna"
+        },
+        {
+          "tipo": "+",
+          "linha": 343,
+          "texto": "  farol_carcaca_parede: 2, // a espessura das paredes, para dentro do contorno"
+        },
+        {
+          "tipo": "+",
+          "linha": 344,
+          "texto": "  farol_carcaca_passo: 14, // os trechos das paredes em volta do contorno, em mm"
+        },
+        {
+          "tipo": "+",
+          "linha": 345,
+          "texto": "  farol_carcaca_espessura: 6,"
+        },
+        {
+          "tipo": "+",
+          "linha": 346,
+          "texto": "  farol_concha_lados: 60, // os lados da revolução das conchas"
+        },
+        {
+          "tipo": "+",
+          "linha": 347,
+          "texto": "  farol_concha_espessura: 2.5, // a parede de metal das conchas e do copinho"
+        },
+        {
+          "tipo": "+",
+          "linha": 348,
+          "texto": "  farol_copo_x: 796, // o copinho da lâmpada de posição, no canto de baixo de fora"
+        },
+        {
+          "tipo": "+",
+          "linha": 349,
+          "texto": "  farol_copo_y: 880,"
+        },
+        {
+          "tipo": "+",
+          "linha": 350,
+          "texto": "  farol_copo_raio: 20,"
+        },
+        {
+          "tipo": "+",
+          "linha": 351,
+          "texto": "  farol_copo_fundura: 14,"
+        },
+        {
+          "tipo": "+",
+          "linha": 352,
+          "texto": "  farol_copo_lados: 48, // os lados da revolução do copinho (o das conchas grandes é `farol_concha_lados`); 60 antes de 2026-11-30, 48 a 0,046 mm da forma de 60 (plano reduzir polígonos, fatia 3)"
+        },
+        {
+          "tipo": "+",
+          "linha": 353,
+          "texto": "  farol_copo_segmentos: 11, // os segmentos do perfil da casca do copinho, do eixo à borda (eram 16)"
+        },
+        {
+          "tipo": "+",
+          "linha": 354,
+          "texto": "  farol_soquete_raio: 12, // o soquete das lâmpadas grandes: sai 6 mm atrás do fundo da concha e vai 12 mm à frente dele, onde o bulbo começa"
+        },
+        {
+          "tipo": "+",
+          "linha": 355,
+          "texto": "  farol_soquete_atras: 6,"
+        },
+        {
+          "tipo": "+",
+          "linha": 356,
+          "texto": "  farol_soquete_frente: 12,"
+        },
+        {
+          "tipo": "+",
+          "linha": 357,
+          "texto": "  farol_lampada_raio: 11, // o bulbo das lâmpadas grandes"
+        },
+        {
+          "tipo": "+",
+          "linha": 358,
+          "texto": "  farol_lampada_comprimento: 40,"
+        },
+        {
+          "tipo": "+",
+          "linha": 359,
+          "texto": "  farol_tampinha_altura: 2.5, // a tampinha metálica na ponta do bulbo (a máscara que corta a luz alta): a base 6 mm dentro da cúpula e a ponta 2,5 mm além dela"
+        },
+        {
+          "tipo": "+",
+          "linha": 360,
+          "texto": "  farol_lampada_posicao_raio: 5.5, // o bulbo pequeno da lâmpada de posição, no soquete de 5 mm de raio que sai 6 mm atrás do fundo do copinho"
+        },
+        {
+          "tipo": "+",
+          "linha": 361,
+          "texto": "  farol_lampada_posicao_comprimento: 14,"
+        },
+        {
+          "tipo": "+",
+          "linha": 362,
+          "texto": "  farol_soquete_posicao_raio: 5,"
+        },
+        {
+          "tipo": "+",
+          "linha": 368,
+          "texto": "  luz_canto_segmentos: 18, // segmentos de cada concordância do contorno da luz de canto (o padrão é 4; com 6 o aro ainda lia como polígono nos cantos de raio 55 e 140, a 15 graus por lado; com 18 são 5 graus). O corte do vão da direita é frágil: com 7, 8, 9, 12, 14, 16 e 24 a borda não fecha e a cadeia de vãos inteira cai; 10, 11, 13, 15, 18 e 20 fecham"
+        },
+        {
+          "tipo": "+",
+          "linha": 376,
+          "texto": "  pisca_lateral_aneis: [1, 0.88, 0.76, 0.64, 0.52, 0.42, 0.33, 0.25], // os anéis da malha polar do refletor do pisca (os da luz de canto continuam os 8 do padrão)"
+        },
+        {
+          "tipo": "+",
+          "linha": 377,
+          "texto": "  pisca_lateral_passo: 14, // o comprimento máximo de um trecho reto da borda do refletor do pisca"
+        },
+        {
+          "tipo": "+",
+          "linha": 378,
+          "texto": "  pisca_lateral_niveis: 1, // os níveis de subdivisão do refletor do pisca"
+        },
+        {
+          "tipo": "-",
+          "linha": 281,
+          "texto": "  grade_barra_largura: 760,"
+        },
+        {
+          "tipo": "+",
+          "linha": 390,
+          "texto": "  grade_barra_largura: 832, // as barras acabam a 416 mm do meio: dentro da parede de 2 mm da aba (x 415 a 417), e não além da borda dela, onde a ponta aparecia em tiras claras na luz de frente; ponta solta a 20 mm da parede deixava sombras em degrau na luz rasante"
+        },
+        {
+          "tipo": "+",
+          "linha": 391,
+          "texto": "  grade_barra_embute: 6, // quanto a barra entra para trás da face da lente: ela passa a ter parte dentro da parede da aba (que acaba 1,2 mm atrás da barra), para a ponta ficar enterrada e não solta ao lado dela"
+        },
+        {
+          "tipo": "-",
+          "linha": 284,
+          "texto": "  lanterna_base_y: 720, // as lanternas de trás (2026-11-06, opção 1 do esboço): vãos pelo contorno, um por lado, vistos pela diagonal da quina; de 720 a 1240 mm"
+        },
+        {
+          "tipo": "+",
+          "linha": 394,
+          "texto": "  lanterna_base_y: 760, // as lanternas de trás (2026-11-06, opção 1 do esboço): vãos pelo contorno, vistos pela diagonal da quina; de 760 (2026-11-07: eram 720, mas o piso do interior vai de 735,5 a 755,5 e o refletor de 100 mm não passa por ele) a 1240 mm, 480 de altura para cerca de 300 de largura pela chapa"
+        },
+        {
+          "tipo": "-",
+          "linha": 288,
+          "texto": "  lanterna_raio: 25, // a concordância dos quatro cantos do vão"
+        },
+        {
+          "tipo": "+",
+          "linha": 398,
+          "texto": "  lanterna_faixas: [0.35, 0.17, 0.21, 0.23], // as quatro faixas da lente de cima para baixo (freio, ré, pisca, neblina), em fração da altura no lado de dentro; a última leva o que sobrar (2026-11-07, fotos de estudo)"
+        },
+        {
+          "tipo": "+",
+          "linha": 399,
+          "texto": "  lanterna_linha: 7, // a chapa fina entre duas faixas, em mm"
+        },
+        {
+          "tipo": "+",
+          "linha": 400,
+          "texto": "  lanterna_topo_queda: 0.4, // o topo desce de dentro para fora esta fração da altura da faixa de cima"
+        },
+        {
+          "tipo": "+",
+          "linha": 401,
+          "texto": "  lanterna_raio_base: 55, // os dois cantos de baixo da base, bem redondos"
+        },
+        {
+          "tipo": "+",
+          "linha": 402,
+          "texto": "  lanterna_raio_topo: 20, // os dois cantos de cima"
+        },
+        {
+          "tipo": "+",
+          "linha": 403,
+          "texto": "  lanterna_raio_linha: 8, // os cantos das faixas que dão na linha de chapa"
+        },
+        {
+          "tipo": "+",
+          "linha": 404,
+          "texto": "  lanterna_refletor_inset: 5, // a borda de cada concha, para dentro do contorno da faixa"
+        },
+        {
+          "tipo": "+",
+          "linha": 405,
+          "texto": "  lanterna_refletor_profundidade: 95, // do plano da lente ao fundo da concha, 100 mm contando o encosto"
+        },
+        {
+          "tipo": "+",
+          "linha": 406,
+          "texto": "  lanterna_refletor_fundo_plano: 0.2, // até esta fração do raio a concha tem o fundo plano, onde a flange da lâmpada assenta"
+        },
+        {
+          "tipo": "+",
+          "linha": 407,
+          "texto": "  lanterna_aneis: [1, 0.78, 0.56, 0.38, 0.27], // os anéis da malha polar de cada concha: menos que os 8 do farol, para a cena ficar mais leve (a escolha é de peso, e não de um teto de faces: o teto de 250 mil que se citava aqui era o adaptador da cena estourando a pilha, já corrigido)"
+        },
+        {
+          "tipo": "+",
+          "linha": 408,
+          "texto": "  lanterna_refletor_passo: 40, // o comprimento máximo de um trecho reto da borda de cada concha"
+        },
+        {
+          "tipo": "+",
+          "linha": 409,
+          "texto": "  lanterna_furo: 7, // o furo do soquete no fundo de cada concha, de raio"
+        },
+        {
+          "tipo": "+",
+          "linha": 410,
+          "texto": "  lanterna_lampada_raio: 6,"
+        },
+        {
+          "tipo": "+",
+          "linha": 411,
+          "texto": "  lanterna_lampada_comprimento: 30,"
+        },
+        {
+          "tipo": "+",
+          "linha": 412,
+          "texto": "  lanterna_lampada_flange: 11,"
+        },
+        {
+          "tipo": "-",
+          "linha": 333,
+          "texto": "  nervura_nitidez: 0.7,"
+        },
+        {
+          "tipo": "+",
+          "linha": 457,
+          "texto": "  nervura_nitidez: 0.5, // os ombros do sulco: dobra branda, para a luz rasante ler um canal e não uma fenda"
+        },
+        {
+          "tipo": "+",
+          "linha": 458,
+          "texto": "  nervura_nitidez_fundo: 0, // o fundo do sulco sem vinco: canal arredondado, e não um V"
+        },
+        {
+          "tipo": "+",
+          "linha": 481,
+          "texto": "  moldura_ponta_degrau: 6, // a borda de fora da moldura acaba num corte reto de 6 mm de volta à chapa, em vez de afinar até zero em lasca"
+        },
+        {
+          "tipo": "+",
+          "linha": 529,
+          "texto": ""
+        },
+        {
+          "tipo": "+",
+          "linha": 530,
+          "texto": "  // os detalhes pequenos (etapa 8, 2026-11-09), aprovados por esboço em banco-de-provas/furgao-realista-2026-10-30/detalhes."
+        },
+        {
+          "tipo": "+",
+          "linha": 531,
+          "texto": "  // Antena: o pé em gota de 120 por 60 mm e 35 de altura, a 60 mm da borda do vão do para-brisa (em arco sobre o teto), com a base entrando 1,7 mm na chapa;"
+        },
+        {
+          "tipo": "+",
+          "linha": 532,
+          "texto": "  // a haste de 300 mm que afina de 8 para 4 mm de diâmetro, 10 graus para trás da vertical, nascendo 10 mm dentro do pé."
+        },
+        {
+          "tipo": "+",
+          "linha": 533,
+          "texto": "  antena_pe_comprimento: 120,"
+        },
+        {
+          "tipo": "+",
+          "linha": 534,
+          "texto": "  antena_pe_largura: 60,"
+        },
+        {
+          "tipo": "+",
+          "linha": 535,
+          "texto": "  antena_pe_altura: 35,"
+        },
+        {
+          "tipo": "+",
+          "linha": 536,
+          "texto": "  antena_recuo_borda: 60,"
+        },
+        {
+          "tipo": "+",
+          "linha": 537,
+          "texto": "  antena_embutir: 1.7,"
+        },
+        {
+          "tipo": "+",
+          "linha": 538,
+          "texto": "  antena_lados: 16,"
+        },
+        {
+          "tipo": "+",
+          "linha": 539,
+          "texto": "  antena_haste_comprimento: 300,"
+        },
+        {
+          "tipo": "+",
+          "linha": 540,
+          "texto": "  antena_haste_raio_base: 4,"
+        },
+        {
+          "tipo": "+",
+          "linha": 541,
+          "texto": "  antena_haste_raio_ponta: 2,"
+        },
+        {
+          "tipo": "+",
+          "linha": 542,
+          "texto": "  antena_haste_inclinacao: 10,"
+        },
+        {
+          "tipo": "+",
+          "linha": 543,
+          "texto": "  antena_haste_embutir: 10,"
+        },
+        {
+          "tipo": "+",
+          "linha": 544,
+          "texto": "  antena_haste_lados: 12,"
+        },
+        {
+          "tipo": "+",
+          "linha": 545,
+          "texto": "  antena_liso_angulo: 40,"
+        },
+        {
+          "tipo": "+",
+          "linha": 546,
+          "texto": "  // Maçanetas: a altura do centro da alça, abaixo do vinco de cintura; a alça de 180 por 40 mm, com os pés de 18 mm a 70 mm do meio, a 15 mm da porta;"
+        },
+        {
+          "tipo": "+",
+          "linha": 547,
+          "texto": "  // o rebaixo de 210 por 70 mm que a placa em anel (8 mm de largura, 5 de altura) faz de conta, a 70 mm da borda da porta que abre."
+        },
+        {
+          "tipo": "+",
+          "linha": 548,
+          "texto": "  macaneta_y: 1060, // a altura das maçanetas da porta de correr e das traseiras; a da porta da cabine é `macaneta_cabine_y`"
+        },
+        {
+          "tipo": "+",
+          "linha": 549,
+          "texto": "  macaneta_cabine_y: 1293, // 2026-11-11: logo abaixo do canto de trás do vidro grande, 140 mm abaixo da base dele (alvo da janela)"
+        },
+        {
+          "tipo": "+",
+          "linha": 550,
+          "texto": "  macaneta_cabine_borda_porta: 160, // e mais longe da borda de trás da porta que as outras (`macaneta_borda_porta`): a alça começa em z 802, sob o canto de trás do vidro"
+        },
+        {
+          "tipo": "+",
+          "linha": 551,
+          "texto": "  macaneta_alca_comprimento: 180,"
+        },
+        {
+          "tipo": "+",
+          "linha": 552,
+          "texto": "  macaneta_alca_altura: 40,"
+        },
+        {
+          "tipo": "+",
+          "linha": 553,
+          "texto": "  macaneta_alca_fora: 15,"
+        },
+        {
+          "tipo": "+",
+          "linha": 554,
+          "texto": "  macaneta_alca_espessura: 7,"
+        },
+        {
+          "tipo": "+",
+          "linha": 555,
+          "texto": "  macaneta_pe_largura: 18,"
+        },
+        {
+          "tipo": "+",
+          "linha": 556,
+          "texto": "  macaneta_pe_afastamento: 70,"
+        },
+        {
+          "tipo": "+",
+          "linha": 557,
+          "texto": "  macaneta_chanfro: 4,"
+        },
+        {
+          "tipo": "+",
+          "linha": 558,
+          "texto": "  macaneta_embutir: 1.5,"
+        },
+        {
+          "tipo": "+",
+          "linha": 559,
+          "texto": "  macaneta_rebaixo_comprimento: 210,"
+        },
+        {
+          "tipo": "+",
+          "linha": 560,
+          "texto": "  macaneta_rebaixo_largura: 70,"
+        }
+      ],
+      "cortada": true
+    }
+  },
+  "registradaEm": "2026-11-30T03:28:53.871Z",
+  "facesFinas": {
+    "total": 185,
+    "porParte": {
+      "carroceria": 17,
+      "grade": 6,
+      "cuboDianteiroEsquerdo": 20,
+      "discoDianteiroEsquerdo": 20,
+      "cuboDianteiroDireito": 20,
+      "discoDianteiroDireito": 20,
+      "cuboTraseiroEsquerdo": 20,
+      "discoTraseiroEsquerdo": 20,
+      "cuboTraseiroDireito": 20,
+      "discoTraseiroDireito": 20,
+      "vidroPortaCabineDireita": 2
+    }
+  },
+  "pontos": {
+    "texto": null,
+    "esperados": [
+      {
+        "nome": "canto de cima da caixa da carroceria: a lateral, o teto e o nariz",
+        "parte": "carroceria",
+        "medida": "maximo",
+        "em": [
+          1020,
+          2500,
+          2700
+        ],
+        "toleranciaMm": 1
+      },
+      {
+        "nome": "canto de baixo da caixa da carroceria: a lateral direita, a soleira e a traseira",
+        "parte": "carroceria",
+        "medida": "minimo",
+        "em": [
+          -1020,
+          300,
+          -2700
+        ],
+        "toleranciaMm": 1
+      },
+      {
+        "nome": "frente do para-choque dianteiro, no alto da faixa de baixo: a ponta mais à frente, 50 mm além da chapa, e o lado mais largo, no alargamento do arco, 30 mm além da lateral",
+        "parte": "parachoqueDianteiro",
+        "medida": "maximo",
+        "em": [
+          1050,
+          724,
+          2750
+        ],
+        "toleranciaMm": 4
+      },
+      {
+        "nome": "traseira do para-choque traseiro: o lado direito, no alargamento do arco, 30 mm além da lateral, o fundo e a ponta mais atrás, 110 mm além da chapa",
+        "parte": "parachoqueTraseiro",
+        "medida": "minimo",
+        "em": [
+          -1050,
+          300,
+          -2810
+        ],
+        "toleranciaMm": 4
+      },
+      {
+        "nome": "pneu dianteiro esquerdo, embaixo, por dentro e atrás",
+        "parte": "pneuDianteiroEsquerdo",
+        "medida": "minimo",
+        "em": [
+          747.5,
+          0,
+          1365
+        ],
+        "toleranciaMm": 1
+      },
+      {
+        "nome": "pneu traseiro direito, em cima, por dentro e na frente",
+        "parte": "pneuTraseiroDireito",
+        "medida": "maximo",
+        "em": [
+          -747.5,
+          710,
+          -1225
+        ],
+        "toleranciaMm": 1
+      },
+      {
+        "nome": "pneu traseiro direito, embaixo, por fora e atrás",
+        "parte": "pneuTraseiroDireito",
+        "medida": "minimo",
+        "em": [
+          -982.5,
+          0,
+          -1935
+        ],
+        "toleranciaMm": 1
+      },
+      {
+        "nome": "piso do interior, embaixo e atrás: assentado no topo dos túneis dos forros, de 20 mm, a 1008 mm do eixo e acabando 2655 mm atrás do centro",
+        "parte": "pisoInterior",
+        "medida": "minimo",
+        "em": [
+          -1008,
+          735.5,
+          -2655
+        ],
+        "toleranciaMm": 1
+      },
+      {
+        "nome": "divisória, no alto e na face da frente: a seção de dentro recuada 28 mm da chapa e do teto, 15 mm à frente do eixo dela em z 560",
+        "parte": "divisoria",
+        "medida": "maximo",
+        "em": [
+          992,
+          2472,
+          575
+        ],
+        "toleranciaMm": 1
+      },
+      {
+        "nome": "banco do motorista, no alto da frente do assento e do lado de fora: 540 mm de largura no lado esquerdo, encosto até 1790, assento a 520 mm do fundo do encosto",
+        "parte": "bancoMotorista",
+        "medida": "maximo",
+        "em": [
+          670,
+          1790,
+          1170
+        ],
+        "toleranciaMm": 1
+      },
+      {
+        "nome": "forro do arco dianteiro esquerdo, embaixo e atrás: a parede de dentro 25 mm além da face de dentro do pneu mais os 2 mm da espessura, as pontas na soleira e a borda da aba 8 mm além da boca",
+        "parte": "forroArcoDianteiroEsquerdo",
+        "medida": "minimo",
+        "em": [
+          720.5,
+          300,
+          1292
+        ],
+        "toleranciaMm": 1
+      },
+      {
+        "nome": "forro do arco traseiro direito, em cima e na frente: a aba na face de dentro da chapa, o alto da borda 8 mm acima da boca e a parede de dentro 25 mm além do pneu mais os 2 mm da espessura",
+        "parte": "forroArcoTraseiroDireito",
+        "medida": "maximo",
+        "em": [
+          -720.5,
+          783,
+          -1152
+        ],
+        "toleranciaMm": 1
+      },
+      {
+        "nome": "ponta da haste da antena, em cima e à frente: 300 mm de haste acima do pé e a ponta de 4 mm, inclinada 10 graus para trás",
+        "parte": "antenaHaste",
+        "medida": "maximo",
+        "em": [
+          4,
+          2527.263869731894,
+          1266.8016864976871
+        ],
+        "toleranciaMm": 1
+      },
+      {
+        "nome": "alça da maçaneta da porta da cabine esquerda, por fora, em cima e na frente: 15 mm além da chapa, 20 mm acima do centro e 90 mm à frente do centro da alça",
+        "parte": "macanetaCabineEsquerda",
+        "medida": "maximo",
+        "em": [
+          1027.9236641221373,
+          1313,
+          982
+        ],
+        "toleranciaMm": 1
+      },
+      {
+        "nome": "borracha do vidro grande, atrás e embaixo: a borda de trás da moldura em z 747, o pé dela na coluninha em y 1338",
+        "parte": "borrachaPortaCabineEsquerda",
+        "medida": "minimo",
+        "em": [
+          964.6870229007633,
+          1338,
+          747
+        ],
+        "toleranciaMm": 8
+      },
+      {
+        "nome": "borracha do vidro grande, em cima e à frente: o alto da moldura em y 1966 e a frente dela na vertical de z 1486 mais 20 mm",
+        "parte": "borrachaPortaCabineEsquerda",
+        "medida": "maximo",
+        "em": [
+          1012.8320610687023,
+          1966,
+          1506
+        ],
+        "toleranciaMm": 8
+      },
+      {
+        "nome": "barra da coluninha, atrás e embaixo: o pé dela, a 4 mm do pé do vidro grande, e a borda de trás do alto (z 1217)",
+        "parte": "colunaJanelaEsquerda",
+        "medida": "minimo",
+        "em": [
+          966.2610687022901,
+          1342,
+          1215.6855670103093
+        ],
+        "toleranciaMm": 1
+      },
+      {
+        "nome": "barra da coluninha, em cima e na frente: o alto dela e a borda da frente do pé (z 1293)",
+        "parte": "colunaJanelaEsquerda",
+        "medida": "maximo",
+        "em": [
+          1011.7572519083969,
+          1946,
+          1293.6134020618556
+        ],
+        "toleranciaMm": 1
+      },
+      {
+        "nome": "peça preta da base do retrovisor, atrás e embaixo: a vertical de trás (z 1500) na base em y 1313, 3 mm para fora da lateral e 4 mm de espessura",
+        "parte": "baseRetrovisorEsquerda",
+        "medida": "minimo",
+        "em": [
+          991.5327239565796,
+          1313,
+          1500
+        ],
+        "toleranciaMm": 1
+      },
+      {
+        "nome": "peça preta da base do retrovisor, em cima e na frente: a ponta em z 1767 na base, e o alto da vertical de trás em y 1590",
+        "parte": "baseRetrovisorEsquerda",
+        "medida": "maximo",
+        "em": [
+          1014.5496183206106,
+          1589.801462409785,
+          1767
+        ],
+        "toleranciaMm": 1
+      },
+      {
+        "nome": "retrovisor esquerdo, embaixo, por dentro e atrás: o relevo entra 4 mm na base preta (x 994) e a carcaça desce a y 1252 e começa em z 1461",
+        "parte": "retrovisorEsquerdo",
+        "medida": "minimo",
+        "em": [
+          994,
+          1252,
+          1461
+        ],
+        "toleranciaMm": 4
+      },
+      {
+        "nome": "retrovisor esquerdo, em cima, por fora e à frente: a carcaça passa 371 mm da lateral (x 1391), sobe a y 1608 e as costas em concha chegam a z 1623",
+        "parte": "retrovisorEsquerdo",
+        "medida": "maximo",
+        "em": [
+          1391,
+          1608,
+          1623
+        ],
+        "toleranciaMm": 4
+      },
+      {
+        "nome": "boca da ponteira, embaixo, por dentro e atrás: o tubo de 55 mm a 180 mm do meio, com o topo no fundo do para-choque e a boca 50 mm atrás da face dele",
+        "parte": "ponteiraEscapamento",
+        "medida": "minimo",
+        "em": [
+          152.5,
+          246,
+          -2860
+        ],
+        "toleranciaMm": 1
+      }
+    ]
+  }
+}

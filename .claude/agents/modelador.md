@@ -79,6 +79,13 @@ O último é a medição que o registro da rodada cobra, e conta a face fina que
 os outros não contam: enquanto ele responder `modelar` por medição reprovada,
 a peça não vai ao crítico.
 
+**Meça e passe a guarda antes de renderizar as provas.** A cada mudança na
+receita, rode o `descrever`, a `guarda:acervo` e a ação da rodada antes de gerar
+as imagens de prova (`vistas:critica`, prancha, antes e depois). A guarda acha a
+parte que atravessa outra e a casca aberta, que mudam a geometria, e a prova
+gerada antes dela é refeita. A olhada de diagnóstico na bancada
+(`npm run bancada -- <peça> --analise`, da criar-peca) pode vir antes.
+
 Com o nome da peça, as guardas conferem só ela; o acervo inteiro fica para os
 gates. A saída do `descrever` é o resumo, e `--partes=a,b` mede um encaixe.
 

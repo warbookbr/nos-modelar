@@ -42,7 +42,7 @@ export function varrerSessoesAbandonadas(pasta, { idadeMaximaMs = IDADE_DA_SESSA
   return apagados;
 }
 import { lerArgumentos } from './argumentos.mjs';
-import { importarReceita } from './importar-receita.mjs';
+import { importarReceita, receitaLida } from './importar-receita.mjs';
 import { resolverCaminhoReceita } from './resolver-caminho-receita.mjs';
 import { iniciarRegistro } from './diario.mjs';
 
@@ -97,8 +97,9 @@ export async function ativarReceitaBancada({
   const caminhoRelativo = relative(raiz, caminhoAbsoluto).replace(/\\/g, '/');
 
   const modulo = await importarReceita(caminhoAbsoluto);
-  const original = modulo.default
-    ?? Object.values(modulo).find((v) => v && typeof v === 'object' && Array.isArray(v.PASSOS));
+  /* os passos lidos uma vez (`receitaLida`): a conferência logo abaixo, a execução, a impressão da receita e a sessão leem a mesma lista */
+  const original = receitaLida(modulo.default
+    ?? Object.values(modulo).find((v) => v && typeof v === 'object' && Array.isArray(v.PASSOS)));
 
   if (!original || !Array.isArray(original.PASSOS)) {
     throw new Error('O módulo não exporta uma receita válida com PASSOS.');

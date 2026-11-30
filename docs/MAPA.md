@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2586 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2611 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -298,6 +298,16 @@
 
 - `README.md` — Casca, chapa dobrada e gabinete
 
+## docs/modelar/banco-de-provas/chapa-plana-2026-11-30/
+
+- `README.md` — Chapa plana sem subdivisão a mais: a medida da fatia 1
+- `autoteste.mjs` — autoteste.mjs — as medidas do protótipo acusam o defeito plantado (regra 12 dos agentes). `node .../autoteste.mjs`; sai com código 1 se alguma falha.
+- `conferir-superficie.mjs` — conferir-superficie.mjs — a superfície da chapa juntada contra a uniforme, logo depois do passo `subdivisao`, por código que não é o da junção.
+- `juntar-coplanares.mjs` — juntar-coplanares.mjs — o protótipo da fatia 1 do plano da chapa plana (fora do núcleo, só para medir).
+- `medir.mjs` — medir.mjs — a medida da fatia 1 do plano da chapa plana: o furgão com a chapa uniforme contra o furgão com a chapa juntada.
+- `resumir.mjs` — resumir.mjs — as tabelas do README a partir dos `resultados-*.json` que `medir.mjs --tudo` grava. `node .../resumir.mjs`
+- `valencia-2.mjs` — valencia-2.mjs — por que a abertura recusa a chapa juntada. `node .../valencia-2.mjs [--ate=91] [--lados=normal,juncao,transicao,todas,tirando]`
+
 ## docs/modelar/banco-de-provas/comparar-com-a-referencia-2026-11-16/
 
 - `README.md` — Comparar com a referência: a linha de base dos comandos repetidos e onde a prancha é montada
@@ -455,6 +465,21 @@
 - `ponteira.esboco.mjs` — ponteira.esboco.mjs — três formas da ponteira de escapamento do furgão, em mm, na bancada neutra. O apoio é um pedaço do para-choque traseiro (600 x 260 x 14…
 - `retrovisor.esboco.mjs` — retrovisor.esboco.mjs — o retrovisor externo do furgão (lado direito, +x), em mm, na bancada neutra, com a carcaça aprovada e os braços e a base refeitos pel…
 
+## docs/modelar/banco-de-provas/gaiola-rala-2026-11-30/
+
+- `README.md` — Gaiola rala na origem: a medida da fatia 1
+- `autoteste.mjs` — autoteste.mjs — a conferência da própria medida da raleação (regra 12 dos agentes): o controle, uma forma certa e uma forma sabidamente errada.
+- `censo.md` — Censo da gaiola da chapa do furgão
+- `censo.mjs` — censo.mjs — o censo da gaiola da chapa do furgão realista (`procedural/pecas/furgao-realista/receita/gaiola.js`): cada anel e cada coluna, de onde vem, a lar…
+- `folhas.mjs` — folhas.mjs — monta as folhas de comparação da luz rasante: para cada recorte e vista, uma imagem só com a ORIGINAL e as três tolerâncias lado a lado, com rót…
+- `gaiola-do-furgao.mjs` — gaiola-do-furgao.mjs — a gaiola da chapa do furgão realista na forma nomeada que o protótipo da raleação lê, e os nomes citados.
+- `medir-raleacao.mjs` — medir-raleacao.mjs — a raleação da gaiola da chapa do furgão, medida de ponta a ponta numa tolerância (fora do núcleo; nada da receita muda).
+- `onde-desvia.mjs` — onde-desvia.mjs — onde uma parte do furgão com a gaiola raleada se afasta da de sempre DEPOIS dos passos seguintes (aberturas, booleanas, frisos). node docs/…
+- `orcamento.mjs` — orcamento.mjs — o orçamento de triângulos do furgão por parte, numa tolerância do redutor (tools/modelar/reduzir-malha.mjs), com a conferência independente (…
+- `passos-do-gerador.mjs` — passos-do-gerador.mjs — a outra via, medida só para comparar: a gaiola mais rala porque a receita pede menos anéis e colunas (os campos `passo_anel`, `passo_…
+- `ralear-prototipo.mjs` — ralear-prototipo.mjs — o protótipo da raleação da gaiola nomeada (fora do núcleo, só para medir).
+- `ralear.mjs` — ralear.mjs — roda o protótipo da raleação sobre a gaiola da chapa do furgão e escreve `raleada-<tol>-<graus>.json` (o resumo e a lista dos pontos que saíram)…
+
 ## docs/modelar/banco-de-provas/importar-objeto-2026-10-15/
 
 - `FONTE.md` — Fonte do objeto-prova da importação de código
@@ -592,8 +617,10 @@
 - `README.md` — Reduzir polígonos: o redutor de malha, a exportação e o aviso de densidade (fatias 1 e 2)
 - `conferir-reducao.mjs` — conferir-reducao.mjs — a conferência independente do redutor de malha (tools/modelar/reduzir-malha.mjs).
 - `densidade-do-acervo.mjs` — densidade-do-acervo.mjs — mede faces por decímetro quadrado e fração plana por parte em todas as peças do acervo, para fixar o limiar do aviso de densidade d…
+- `imagens-pecas-pequenas.mjs` — imagens-pecas-pequenas.mjs — as imagens de antes e depois de uma parte pequena do furgão, de perto: luz rasante (10 graus do plano da imagem, dois azimutes) …
 - `luz-rasante.mjs` — luz-rasante.mjs — a luz rasante da malha original e da reduzida lado a lado, em software, com a diferença.
 - `medir-furgao.mjs` — medir-furgao.mjs — a medida do redutor no furgão realista: triângulos antes e depois por parte, desvio medido por código separado, tempo, repetição e a luz r…
+- `medir-pecas-pequenas.mjs` — medir-pecas-pequenas.mjs — a medida da fatia 3: as peças pequenas densas do furgão reduzidas na receita. Executa a receita e (1) `--salvar=<json>` grava a co…
 
 ## docs/modelar/banco-de-provas/reduzir-poligonos-2026-11-27/prototipo/
 
@@ -797,7 +824,7 @@
 - `2026-11-26-ferramentas-e-documentacao.md` — Ferramentas e documentação: toda ferramenta registrada e achada, e o roteador cobrindo o trabalho inteiro
 - `2026-11-26-laco-de-modelagem-mais-rapido.md` — Laço de modelagem mais rápido: a rodada mede, mostra e registra em minutos, com a decisão da pessoa gravada
 - `2026-11-26-processo-e-ci.md` — Processo e CI: o envio entra na main sem vermelho falso, e as regras de texto viram régua
-- `2026-11-27-reduzir-poligonos.md` — Reduzir polígonos: a malha exportada com menos faces e desvio medido, e as peças pequenas densas na origem
+- `2026-11-30-gaiola-rala-na-origem.md` — Menos polígonos na origem: a receita do furgão, a tolerância nas ferramentas e a subdivisão que junta o plano
 - `BACKLOG.md` — Backlog aberto
 - `MODELO.md` — [ID] — resultado curto
 - `README.md` — Planos do Modelar
@@ -2484,6 +2511,7 @@
 
 ## procedural/pecas/furgao-realista/
 
+- `DOSSIE.md` — Dossiê: furgao-realista
 - `receita.js` — furgao-realista — furgão médio de teto alto com cabine de bico curto, na etapa 5 de 7 da modelagem (plano docs/modelar/planos/2026-10-30-furgao-realista.md, …
 
 ## procedural/pecas/furgao-realista/receita/
@@ -2510,6 +2538,7 @@
 ## procedural/pecas/furgao-realista/rodadas/
 
 - `receita-22.js` — furgao-realista — furgão médio de teto alto com cabine de bico curto, na etapa 5 de 7 da modelagem (plano docs/modelar/planos/2026-10-30-furgao-realista.md, …
+- `receita-23.js` — furgao-realista — furgão médio de teto alto com cabine de bico curto, na etapa 5 de 7 da modelagem (plano docs/modelar/planos/2026-10-30-furgao-realista.md, …
 
 ## procedural/pecas/furgao/referencias/
 
@@ -3022,6 +3051,7 @@
 - `etapas-pela-impressao.js` — etapas-pela-impressao.js — o estado de cada etapa de uma montagem v5 como função pura do registro de eventos e do medido agora.
 - `executar-receita-barras.test.mjs` — executar-receita-barras.test.mjs — a estruturaDeBarras na receita de peça: o tubo entre dois pontos, com as pontas fechadas pela operação.
 - `executar-receita.js` — executar-receita.js — fronteira pura para executar uma receita já carregada.
+- `executar-receita.test.mjs` — executar-receita.test.mjs — a execução lê cada envelope da receita uma vez por chamada.
 - `familia-esboco.js` — familia-esboco.js — a conferência entre a família e o componente do esboço de mesmo nome (núcleo, sem disco).
 - `familia-esboco.test.js` — familia-esboco.test.js — a parte pura da conferência da família com o esboço: a dispensa, os três pontos, o esboço mínimo, o mapa de parâmetros e os achados …
 - `familia.js` — familia.js — o contrato `mecanifica.familia@1` e o validador, puros e sem nenhum import.
@@ -4625,6 +4655,7 @@
 - `abre-na-bancada-pecas-2.test.mjs` — abre-na-bancada-pecas-2.test.mjs — a fatia 2 de 3 das peças do acervo vira cena pelo caminho da bancada. As peças saíram do abre-na-bancada.test.mjs em três …
 - `abre-na-bancada-pecas-3.test.mjs` — abre-na-bancada-pecas-3.test.mjs — a fatia 3 de 3 das peças do acervo vira cena pelo caminho da bancada. As peças saíram do abre-na-bancada.test.mjs em três …
 - `abre-na-bancada.test.mjs` — abre-na-bancada.test.mjs — toda peça e toda montagem do acervo vira cena Three.js pelo caminho da bancada, sem navegador.
+- `contar-leituras-dos-passos.mjs` — contar-leituras-dos-passos.mjs — pré-carga (`node --import`) que conta quantas vezes um processo inteiro gera os passos de uma receita.
 - `etapas-do-acervo.mjs` — etapas-do-acervo.mjs — a conferência de um registro de etapas do acervo, pela impressão do aceite, que o teste da guarda e o teste de regressão dela usam. Só…
 - `etapas-do-acervo.test.mjs` — etapas-do-acervo.test.mjs — a releitura de todo `montagem.etapas.json` do acervo, pela impressão do aceite.
 - `guarda-acervo.mjs` — guarda-acervo.mjs — roda o veredito completo sobre TODO o acervo.
@@ -4640,8 +4671,8 @@
 - `guarda-referencia-da-peca.mjs` — guarda-referencia-da-peca.mjs — a PROVA PELO OLHO de que a imagem da peça chega ao navegador a partir da PASTA DA PEÇA.
 - `guarda-referencial.mjs` — guarda-referencial.mjs — confere que toda peça do acervo usa o MESMO referencial e está apoiada acima do chão.
 - `guarda-temas-e-visoes.mjs` — guarda-temas-e-visoes.mjs — a prova num navegador de verdade dos gates 1 e 6 do plano das visões de conferência e da interface, no arranjo único da bancada.
-- `guarda-tempo-do-descrever.mjs` — guarda-tempo-do-descrever.mjs — o `descrever` da peça mais pesada do acervo cabe no orçamento de tempo.
-- `guarda-tempo-do-descrever.test.mjs` — guarda-tempo-do-descrever.test.mjs — o veredito da guarda de tempo reprova com o número medido e o orçamento, e a medida só vale para uma peça do tamanho que…
+- `guarda-tempo-do-descrever.mjs` — guarda-tempo-do-descrever.mjs — o `descrever` da peça mais pesada do acervo e a carga, a execução e uma imagem da lataria do carro cabem no orçamento de tempo.
+- `guarda-tempo-do-descrever.test.mjs` — guarda-tempo-do-descrever.test.mjs — o veredito da guarda de tempo reprova com o número medido e o orçamento, do descrever e da lataria, e a medida só vale p…
 - `origem-dos-contornos.mjs` — origem-dos-contornos.mjs — confere que cada `*.contornos.json` do acervo diz de onde veio a imagem que mediu.
 - `origem-dos-contornos.test.mjs` — origem-dos-contornos.test.mjs — o contorno diz de onde veio a imagem, e a guarda do acervo reprova o que não diz. Os casos estão em tools/fixtures/origem-dos…
 - `rodar-guardas.mjs` — rodar-guardas.mjs — o gate `bancada:guardas`: as guardas que abrem a bancada num navegador só e, quando precisam, num servidor só.

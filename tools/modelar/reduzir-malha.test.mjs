@@ -313,4 +313,13 @@ describe('o redutor na exportação OBJ', () => {
     const m = grade({ nx: 4, ny: 4, pos: (i, j) => [i, j, 0] });
     await expect(exportarArquivoObj({ carregada: { receita: {}, nome: 'chapa', neutro: m }, reduzir: true, toleranciaMm: -1, saida: join(tmpdir(), 'nao-grava.obj') })).rejects.toThrow(/finitos e positivos/);
   });
+
+  it('a conferência recusa duas malhas com os mesmos ids de vértice em posições diferentes, que mediriam 0 mm', () => {
+    const quadro = (z) => ({
+      V: new Map([['a', [0, 0, z]], ['b', [1, 0, z]], ['c', [0, 1, z]]]),
+      F: new Map([['t', { vs: ['a', 'b', 'c'], parte: 'p' }]]),
+    });
+    expect(() => conferirReducao(quadro(0), quadro(0.5))).toThrow(/vértice a existe nas duas malhas em posições diferentes/);
+    expect(conferirReducao(quadro(0), quadro(0)).todos.desvioMaxMm).toBe(0);
+  });
 });

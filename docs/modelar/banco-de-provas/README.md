@@ -26,6 +26,7 @@ Evidência não governa trabalho novo. Cada linha do índice é o documento de e
 - [Atritos](carrinho-refeito-2026-10-08/ATRITOS.md) — `carrinho-refeito-2026-10-08`
 - [Carro fastback: quanto custa o ajuste da chapa quando ela cresce](carro-fastback-2026-11-14/README.md) — `carro-fastback-2026-11-14`
 - [Casca, chapa dobrada e gabinete](casca-chapa-e-gabinete-2026-11-24/README.md) — `casca-chapa-e-gabinete-2026-11-24`
+- [Chapa plana sem subdivisão a mais: a medida da fatia 1](chapa-plana-2026-11-30/README.md) — `chapa-plana-2026-11-30`
 - [Comparar com a referência: a linha de base dos comandos repetidos e onde a prancha é montada](comparar-com-a-referencia-2026-11-16/README.md) — `comparar-com-a-referencia-2026-11-16`
 - [Componentes eletrônicos (2026-11-16): provas do gate de saída e limitações conhecidas](componentes-eletronicos-2026-11-16/README.md) — `componentes-eletronicos-2026-11-16`
 - [Banco de provas — conformação na chapa e sobreposição 3D (2026-11-20)](conformacao-e-sobreposicao-3d-2026-11-20/README.md) — `conformacao-e-sobreposicao-3d-2026-11-20`
@@ -64,6 +65,8 @@ Evidência não governa trabalho novo. Cada linha do índice é o documento de e
 - [Forma exata antes da malha: medidas e estudo](forma-exata-2026-11-13/README.md) — `forma-exata-2026-11-13`
 - [Furgão realista: alinhamento](furgao-realista-2026-10-30/ALINHAMENTO.md) — `furgao-realista-2026-10-30`
   - [Furgão realista: atritos](furgao-realista-2026-10-30/ATRITOS.md) — `furgao-realista-2026-10-30`
+- [Gaiola rala na origem: a medida da fatia 1](gaiola-rala-2026-11-30/README.md) — `gaiola-rala-2026-11-30`
+  - [Censo da gaiola da chapa do furgão](gaiola-rala-2026-11-30/censo.md) — `gaiola-rala-2026-11-30`
 - [Fonte do objeto-prova da importação de código](importar-objeto-2026-10-15/FONTE.md) — `importar-objeto-2026-10-15`
 - [Kukri: o custo de modelar um objeto simples](kukri-2026-11-13/README.md) — `kukri-2026-11-13`
 - [Laço mais rápido: fatia 1, a dobra e o vinco pela execução guardada e a decisão da pessoa ao lado das rodadas](laco-mais-rapido-2026-11-26/README.md) — `laco-mais-rapido-2026-11-26`

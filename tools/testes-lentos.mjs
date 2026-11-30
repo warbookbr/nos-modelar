@@ -17,6 +17,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { lerHistorico } from './vitest-duracoes.mjs';
 
 export const TESTES_LENTOS = [
+  /* 2026-11-30: a ativação da bancada, com a leitura única dos passos e as ferramentas da rede pela cópia lida; uns 12 s sozinho (plano do laço de modelagem mais rápido, fatia 4) */
+  'tools/modelar/ativar-bancada.test.mjs',
   /* 2026-11-29: as pernas e os braços gerados do esqueleto pelos encaixes, com o reflexo e as poses; uns 16 a 19 s, 8,5 s deles importando as famílias (plano do robô humanoide, fatia 2) */
   'tools/fixtures/elo-entre-juntas/perna-gerada.test.mjs',
   'tools/fixtures/esqueleto/encaixes-em-arvore.test.mjs',

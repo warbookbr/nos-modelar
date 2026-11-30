@@ -1,0 +1,3482 @@
+[
+ {
+  "lado": "juncao",
+  "modo": "tempo",
+  "peca": "furgao-realista",
+  "totalMs": 35066.998104,
+  "juncao": {
+   "stats": {
+    "gaiola": 12514,
+    "peles": {
+     "externa": {
+      "gaiola": 12514,
+      "coplanar": 6932,
+      "juntada": 6932,
+      "naoCoplanar": 5582,
+      "semLaco": 0,
+      "usadoPorFora": 0,
+      "deCurva": 0,
+      "verticesRemovidos": 6932,
+      "facesTiradas": 20458,
+      "transicao": 1356
+     },
+     "interna": {
+      "gaiola": 12514,
+      "coplanar": 6696,
+      "juntada": 6696,
+      "naoCoplanar": 5818,
+      "semLaco": 0,
+      "usadoPorFora": 0,
+      "deCurva": 0,
+      "verticesRemovidos": 6696,
+      "facesTiradas": 19825,
+      "transicao": 1329
+     }
+    },
+    "triangulosNovos": 0,
+    "verticesRemovidos": 13628,
+    "facesTiradas": 40283
+   },
+   "ms": 833.060813
+  },
+  "contas": {
+   "frisosSimulados": 11,
+   "frisosQueMexeramNaChapa": 0,
+   "passosEnvolvidos": 12
+  },
+  "erro": null,
+  "faces": 223421,
+  "vertices": 245526,
+  "orfaos": [],
+  "perfil": {
+   "totalMs": 34624.437171000085,
+   "passos": 739,
+   "porOperacao": [
+    {
+     "op": "aberturaPorContorno",
+     "passos": 17,
+     "ms": 11460.880726000001,
+     "maiorMs": 2021.886618999999,
+     "parte": 0.33100554586340347
+    },
+    {
+     "op": "friso",
+     "passos": 32,
+     "ms": 5275.996567000018,
+     "maiorMs": 474.66530599999896,
+     "parte": 0.15237782901548397
+    },
+    {
+     "op": "lathe",
+     "passos": 63,
+     "ms": 3397.068230999983,
+     "maiorMs": 283.2399829999995,
+     "parte": 0.0981118686268558
+    },
+    {
+     "op": "subdivisao",
+     "passos": 34,
+     "ms": 3360.072853000005,
+     "maiorMs": 2100.018081,
+     "parte": 0.09704339268839451
+    },
+    {
+     "op": "subtrair",
+     "passos": 18,
+     "ms": 3339.1601040000096,
+     "maiorMs": 644.7883669999974,
+     "parte": 0.09643940456010486
+    },
+    {
+     "op": "extrusao",
+     "passos": 35,
+     "ms": 1911.8132220000189,
+     "maiorMs": 82.12602199999674,
+     "parte": 0.055215719826957076
+    },
+    {
+     "op": "material",
+     "passos": 188,
+     "ms": 1677.9211420000074,
+     "maiorMs": 725.1763879999999,
+     "parte": 0.048460604102046195
+    },
+    {
+     "op": "limparLascas",
+     "passos": 4,
+     "ms": 1590.7372290000058,
+     "maiorMs": 513.126151000004,
+     "parte": 0.045942616226332125
+    },
+    {
+     "op": "parte",
+     "passos": 164,
+     "ms": 993.7577110000047,
+     "maiorMs": 411.6039749999982,
+     "parte": 0.028701050246452316
+    },
+    {
+     "op": "unir",
+     "passos": 6,
+     "ms": 609.7274640000032,
+     "maiorMs": 134.99859900000592,
+     "parte": 0.017609743690236337
+    },
+    {
+     "op": "cubo",
+     "passos": 8,
+     "ms": 417.85926299999846,
+     "maiorMs": 65.27201500000228,
+     "parte": 0.012068333730200793
+    },
+    {
+     "op": "intersectar",
+     "passos": 4,
+     "ms": 218.33475400001043,
+     "maiorMs": 58.202273000002606,
+     "parte": 0.006305799367126697
+    },
+    {
+     "op": "transladar",
+     "passos": 35,
+     "ms": 81.35330699999031,
+     "maiorMs": 17.073370000001887,
+     "parte": 0.002349592185375024
+    },
+    {
+     "op": "rotaciona",
+     "passos": 75,
+     "ms": 76.87988700001733,
+     "maiorMs": 7.311974000000191,
+     "parte": 0.002220393839770732
+    },
+    {
+     "op": "liso",
+     "passos": 21,
+     "ms": 70.35238200000094,
+     "maiorMs": 12.454523000000336,
+     "parte": 0.0020318707753298883
+    },
+    {
+     "op": "solido",
+     "passos": 16,
+     "ms": 59.108557999996265,
+     "maiorMs": 10.510963000000629,
+     "parte": 0.0017071341176775289
+    },
+    {
+     "op": "arranja",
+     "passos": 12,
+     "ms": 56.82059200001095,
+     "maiorMs": 14.65541999999914,
+     "parte": 0.0016410546031229466
+    },
+    {
+     "op": "loft",
+     "passos": 7,
+     "ms": 26.593179000006785,
+     "maiorMs": 6.376620000002731,
+     "parte": 0.0007680465351298206
+    }
+   ],
+   "maisCaros": [
+    {
+     "i": 0,
+     "op": "subdivisao",
+     "ms": 2100.018081
+    },
+    {
+     "i": 91,
+     "op": "aberturaPorContorno",
+     "ms": 2021.886618999999
+    },
+    {
+     "i": 92,
+     "op": "aberturaPorContorno",
+     "ms": 1639.0025610000012
+    },
+    {
+     "i": 378,
+     "op": "aberturaPorContorno",
+     "ms": 837.7162289999978
+    },
+    {
+     "i": 111,
+     "op": "aberturaPorContorno",
+     "ms": 794.1210960000008
+    },
+    {
+     "i": 354,
+     "op": "aberturaPorContorno",
+     "ms": 753.625426999999
+    },
+    {
+     "i": 738,
+     "op": "material",
+     "ms": 725.1763879999999
+    },
+    {
+     "i": 112,
+     "op": "aberturaPorContorno",
+     "ms": 683.0941660000008
+    },
+    {
+     "i": 338,
+     "op": "aberturaPorContorno",
+     "ms": 659.805766999998
+    },
+    {
+     "i": 396,
+     "op": "aberturaPorContorno",
+     "ms": 648.8288580000008
+    }
+   ]
+  },
+  "final": {
+   "areaM2": 130.68721357994966,
+   "lascas": 69,
+   "cantosAlinhados": 39217,
+   "facesComCantoAlinhado": 11354,
+   "triangulos": 8311,
+   "quadrilateros": 201118,
+   "poligonos": 13992
+  }
+ },
+ {
+  "lado": "juncao",
+  "modo": "tempo",
+  "peca": "furgao-realista",
+  "totalMs": 34741.273088,
+  "juncao": {
+   "stats": {
+    "gaiola": 12514,
+    "peles": {
+     "externa": {
+      "gaiola": 12514,
+      "coplanar": 6932,
+      "juntada": 6932,
+      "naoCoplanar": 5582,
+      "semLaco": 0,
+      "usadoPorFora": 0,
+      "deCurva": 0,
+      "verticesRemovidos": 6932,
+      "facesTiradas": 20458,
+      "transicao": 1356
+     },
+     "interna": {
+      "gaiola": 12514,
+      "coplanar": 6696,
+      "juntada": 6696,
+      "naoCoplanar": 5818,
+      "semLaco": 0,
+      "usadoPorFora": 0,
+      "deCurva": 0,
+      "verticesRemovidos": 6696,
+      "facesTiradas": 19825,
+      "transicao": 1329
+     }
+    },
+    "triangulosNovos": 0,
+    "verticesRemovidos": 13628,
+    "facesTiradas": 40283
+   },
+   "ms": 650.4878819999994
+  },
+  "contas": {
+   "frisosSimulados": 11,
+   "frisosQueMexeramNaChapa": 0,
+   "passosEnvolvidos": 12
+  },
+  "erro": null,
+  "faces": 223421,
+  "vertices": 245526,
+  "orfaos": [],
+  "perfil": {
+   "totalMs": 34249.45860100003,
+   "passos": 739,
+   "porOperacao": [
+    {
+     "op": "aberturaPorContorno",
+     "passos": 17,
+     "ms": 11229.951537,
+     "maiorMs": 1952.5534069999994,
+     "parte": 0.32788697969877123
+    },
+    {
+     "op": "friso",
+     "passos": 32,
+     "ms": 5580.623897000011,
+     "maiorMs": 526.8566290000017,
+     "parte": 0.1629404996444839
+    },
+    {
+     "op": "subtrair",
+     "passos": 18,
+     "ms": 3598.9863529999966,
+     "maiorMs": 691.6715479999984,
+     "parte": 0.10508155457076078
+    },
+    {
+     "op": "lathe",
+     "passos": 63,
+     "ms": 3182.523725000019,
+     "maiorMs": 126.65469699999812,
+     "parte": 0.09292186957101549
+    },
+    {
+     "op": "subdivisao",
+     "passos": 34,
+     "ms": 2878.3329720000024,
+     "maiorMs": 1889.0015790000002,
+     "parte": 0.08404024733739762
+    },
+    {
+     "op": "extrusao",
+     "passos": 35,
+     "ms": 1884.0052919999798,
+     "maiorMs": 74.99060000000463,
+     "parte": 0.055008323312444124
+    },
+    {
+     "op": "limparLascas",
+     "passos": 4,
+     "ms": 1708.6644599999927,
+     "maiorMs": 543.3640719999967,
+     "parte": 0.04988880203642409
+    },
+    {
+     "op": "material",
+     "passos": 188,
+     "ms": 1523.5262480000147,
+     "maiorMs": 677.1331990000035,
+     "parte": 0.04448322134807498
+    },
+    {
+     "op": "parte",
+     "passos": 164,
+     "ms": 1002.2833040000296,
+     "maiorMs": 385.36823899999945,
+     "parte": 0.029264208689440848
+    },
+    {
+     "op": "unir",
+     "passos": 6,
+     "ms": 662.409648000008,
+     "maiorMs": 146.69972899999993,
+     "parte": 0.019340733403028647
+    },
+    {
+     "op": "cubo",
+     "passos": 8,
+     "ms": 401.6925900000024,
+     "maiorMs": 56.79987699999765,
+     "parte": 0.011728436197478275
+    },
+    {
+     "op": "intersectar",
+     "passos": 4,
+     "ms": 231.49238799999875,
+     "maiorMs": 67.37356,
+     "parte": 0.006759008680891661
+    },
+    {
+     "op": "rotaciona",
+     "passos": 75,
+     "ms": 82.56450899998345,
+     "maiorMs": 7.652302000002237,
+     "parte": 0.0024106807048206217
+    },
+    {
+     "op": "liso",
+     "passos": 21,
+     "ms": 77.34375499999442,
+     "maiorMs": 12.475743999999395,
+     "parte": 0.0022582475215458184
+    },
+    {
+     "op": "transladar",
+     "passos": 35,
+     "ms": 66.10463399999571,
+     "maiorMs": 10.223158000000694,
+     "parte": 0.0019300928160676258
+    },
+    {
+     "op": "arranja",
+     "passos": 12,
+     "ms": 57.55512600000293,
+     "maiorMs": 11.253795000000537,
+     "parte": 0.0016804681986512457
+    },
+    {
+     "op": "solido",
+     "passos": 16,
+     "ms": 52.41387899998517,
+     "maiorMs": 11.700015999998868,
+     "parte": 0.0015303564243335157
+    },
+    {
+     "op": "loft",
+     "passos": 7,
+     "ms": 28.98428400000921,
+     "maiorMs": 6.851258000002417,
+     "parte": 0.0008462698443695375
+    }
+   ],
+   "maisCaros": [
+    {
+     "i": 91,
+     "op": "aberturaPorContorno",
+     "ms": 1952.5534069999994
+    },
+    {
+     "i": 0,
+     "op": "subdivisao",
+     "ms": 1889.0015790000002
+    },
+    {
+     "i": 92,
+     "op": "aberturaPorContorno",
+     "ms": 1366.199156999999
+    },
+    {
+     "i": 338,
+     "op": "aberturaPorContorno",
+     "ms": 827.4388959999997
+    },
+    {
+     "i": 378,
+     "op": "aberturaPorContorno",
+     "ms": 797.2646249999998
+    },
+    {
+     "i": 354,
+     "op": "aberturaPorContorno",
+     "ms": 794.4563880000023
+    },
+    {
+     "i": 112,
+     "op": "aberturaPorContorno",
+     "ms": 722.3690839999999
+    },
+    {
+     "i": 559,
+     "op": "subtrair",
+     "ms": 691.6715479999984
+    },
+    {
+     "i": 738,
+     "op": "material",
+     "ms": 677.1331990000035
+    },
+    {
+     "i": 111,
+     "op": "aberturaPorContorno",
+     "ms": 653.0228969999989
+    }
+   ]
+  },
+  "final": {
+   "areaM2": 130.68721357994966,
+   "lascas": 69,
+   "cantosAlinhados": 39217,
+   "facesComCantoAlinhado": 11354,
+   "triangulos": 8311,
+   "quadrilateros": 201118,
+   "poligonos": 13992
+  }
+ },
+ {
+  "lado": "transicao",
+  "modo": "tempo",
+  "peca": "furgao-realista",
+  "totalMs": 64317.602746000004,
+  "juncao": {
+   "stats": {
+    "gaiola": 12514,
+    "peles": {
+     "externa": {
+      "gaiola": 12514,
+      "coplanar": 6932,
+      "juntada": 6932,
+      "naoCoplanar": 5582,
+      "semLaco": 0,
+      "usadoPorFora": 0,
+      "deCurva": 0,
+      "verticesRemovidos": 6932,
+      "facesTiradas": 20458,
+      "triangulada": 1356,
+      "transicao": 1356
+     },
+     "interna": {
+      "gaiola": 12514,
+      "coplanar": 6696,
+      "juntada": 6696,
+      "naoCoplanar": 5818,
+      "semLaco": 0,
+      "usadoPorFora": 0,
+      "deCurva": 0,
+      "verticesRemovidos": 6696,
+      "facesTiradas": 19825,
+      "triangulada": 1329,
+      "transicao": 1329
+     }
+    },
+    "triangulosNovos": 15936,
+    "idsDeFora": 13251,
+    "verticesRemovidos": 13628,
+    "facesTiradas": 40283
+   },
+   "ms": 741.1973079999998
+  },
+  "contas": {
+   "frisosSimulados": 11,
+   "frisosQueMexeramNaChapa": 0,
+   "passosEnvolvidos": 12
+  },
+  "erro": null,
+  "faces": 234055,
+  "vertices": 223604,
+  "orfaos": [
+   {
+    "passo": 419,
+    "op": "friso",
+    "ref": "superficie",
+    "motivo": "a face da chapa sob a linha 'abaArcoDianteiroEsquerdo' mudou depois do passo 0; o friso lê a superfície como o passo a gerou"
+   },
+   {
+    "passo": 420,
+    "op": "parte",
+    "ref": "sel.origem",
+    "motivo": "origem friso:40 inexistente ou ainda não criada"
+   },
+   {
+    "passo": 420,
+    "op": "parte",
+    "ref": "sel",
+    "motivo": "seleção vazia: nenhum alvo válido foi encontrado"
+   },
+   {
+    "passo": 420,
+    "op": "parte",
+    "ref": "sel",
+    "motivo": "seleção vazia para faces: nenhum alvo de face válido foi encontrado"
+   },
+   {
+    "passo": 421,
+    "op": "material",
+    "ref": "sel.origem",
+    "motivo": "origem friso:40 inexistente ou ainda não criada"
+   },
+   {
+    "passo": 421,
+    "op": "material",
+    "ref": "sel",
+    "motivo": "seleção vazia: nenhum alvo válido foi encontrado"
+   },
+   {
+    "passo": 421,
+    "op": "material",
+    "ref": "sel",
+    "motivo": "seleção vazia para faces: nenhum alvo de face válido foi encontrado"
+   },
+   {
+    "passo": 422,
+    "op": "friso",
+    "ref": "superficie",
+    "motivo": "a face da chapa sob a linha 'abaArcoDianteiroDireito' mudou depois do passo 0; o friso lê a superfície como o passo a gerou"
+   },
+   {
+    "passo": 423,
+    "op": "parte",
+    "ref": "sel.origem",
+    "motivo": "origem friso:41 inexistente ou ainda não criada"
+   },
+   {
+    "passo": 423,
+    "op": "parte",
+    "ref": "sel",
+    "motivo": "seleção vazia: nenhum alvo válido foi encontrado"
+   },
+   {
+    "passo": 423,
+    "op": "parte",
+    "ref": "sel",
+    "motivo": "seleção vazia para faces: nenhum alvo de face válido foi encontrado"
+   },
+   {
+    "passo": 424,
+    "op": "material",
+    "ref": "sel.origem",
+    "motivo": "origem friso:41 inexistente ou ainda não criada"
+   },
+   {
+    "passo": 424,
+    "op": "material",
+    "ref": "sel",
+    "motivo": "seleção vazia: nenhum alvo válido foi encontrado"
+   },
+   {
+    "passo": 424,
+    "op": "material",
+    "ref": "sel",
+    "motivo": "seleção vazia para faces: nenhum alvo de face válido foi encontrado"
+   },
+   {
+    "passo": 425,
+    "op": "friso",
+    "ref": "superficie",
+    "motivo": "a face da chapa sob a linha 'abaArcoTraseiroEsquerdo' mudou depois do passo 0; o friso lê a superfície como o passo a gerou"
+   },
+   {
+    "passo": 426,
+    "op": "parte",
+    "ref": "sel.origem",
+    "motivo": "origem friso:42 inexistente ou ainda não criada"
+   },
+   {
+    "passo": 426,
+    "op": "parte",
+    "ref": "sel",
+    "motivo": "seleção vazia: nenhum alvo válido foi encontrado"
+   },
+   {
+    "passo": 426,
+    "op": "parte",
+    "ref": "sel",
+    "motivo": "seleção vazia para faces: nenhum alvo de face válido foi encontrado"
+   },
+   {
+    "passo": 427,
+    "op": "material",
+    "ref": "sel.origem",
+    "motivo": "origem friso:42 inexistente ou ainda não criada"
+   },
+   {
+    "passo": 427,
+    "op": "material",
+    "ref": "sel",
+    "motivo": "seleção vazia: nenhum alvo válido foi encontrado"
+   },
+   {
+    "passo": 427,
+    "op": "material",
+    "ref": "sel",
+    "motivo": "seleção vazia para faces: nenhum alvo de face válido foi encontrado"
+   },
+   {
+    "passo": 428,
+    "op": "friso",
+    "ref": "superficie",
+    "motivo": "a face da chapa sob a linha 'abaArcoTraseiroDireito' mudou depois do passo 0; o friso lê a superfície como o passo a gerou"
+   },
+   {
+    "passo": 429,
+    "op": "parte",
+    "ref": "sel.origem",
+    "motivo": "origem friso:43 inexistente ou ainda não criada"
+   },
+   {
+    "passo": 429,
+    "op": "parte",
+    "ref": "sel",
+    "motivo": "seleção vazia: nenhum alvo válido foi encontrado"
+   },
+   {
+    "passo": 429,
+    "op": "parte",
+    "ref": "sel",
+    "motivo": "seleção vazia para faces: nenhum alvo de face válido foi encontrado"
+   },
+   {
+    "passo": 430,
+    "op": "material",
+    "ref": "sel.origem",
+    "motivo": "origem friso:43 inexistente ou ainda não criada"
+   },
+   {
+    "passo": 430,
+    "op": "material",
+    "ref": "sel",
+    "motivo": "seleção vazia: nenhum alvo válido foi encontrado"
+   },
+   {
+    "passo": 430,
+    "op": "material",
+    "ref": "sel",
+    "motivo": "seleção vazia para faces: nenhum alvo de face válido foi encontrado"
+   }
+  ],
+  "perfil": {
+   "totalMs": 63795.21373299996,
+   "passos": 739,
+   "porOperacao": [
+    {
+     "op": "aberturaPorContorno",
+     "passos": 17,
+     "ms": 40705.74093900001,
+     "maiorMs": 17740.113735,
+     "parte": 0.6380688856904599
+    },
+    {
+     "op": "friso",
+     "passos": 32,
+     "ms": 5834.945044999999,
+     "maiorMs": 577.7072649999973,
+     "parte": 0.09146368047955454
+    },
+    {
+     "op": "subtrair",
+     "passos": 18,
+     "ms": 3369.994936999996,
+     "maiorMs": 778.9781419999999,
+     "parte": 0.052825200196120144
+    },
+    {
+     "op": "subdivisao",
+     "passos": 34,
+     "ms": 3170.2335259999977,
+     "maiorMs": 1926.4534719999997,
+     "parte": 0.04969390868832689
+    },
+    {
+     "op": "lathe",
+     "passos": 63,
+     "ms": 2701.324857999971,
+     "maiorMs": 87.71489300000394,
+     "parte": 0.042343691633446645
+    },
+    {
+     "op": "limparLascas",
+     "passos": 4,
+     "ms": 2124.5423299999893,
+     "maiorMs": 689.2015630000024,
+     "parte": 0.033302534871844265
+    },
+    {
+     "op": "extrusao",
+     "passos": 35,
+     "ms": 1717.8978350000252,
+     "maiorMs": 83.83196599999792,
+     "parte": 0.026928318512888558
+    },
+    {
+     "op": "material",
+     "passos": 188,
+     "ms": 1507.9710000000377,
+     "maiorMs": 587.3835759999929,
+     "parte": 0.023637682386507864
+    },
+    {
+     "op": "parte",
+     "passos": 164,
+     "ms": 945.4975449999847,
+     "maiorMs": 403.13047099999676,
+     "parte": 0.014820822592697078
+    },
+    {
+     "op": "unir",
+     "passos": 6,
+     "ms": 712.521542999988,
+     "maiorMs": 183.29703199999494,
+     "parte": 0.011168887151661273
+    },
+    {
+     "op": "cubo",
+     "passos": 8,
+     "ms": 385.42446599999676,
+     "maiorMs": 58.96368899999652,
+     "parte": 0.006041589069880717
+    },
+    {
+     "op": "intersectar",
+     "passos": 4,
+     "ms": 260.1709190000038,
+     "maiorMs": 80.7629900000029,
+     "parte": 0.004078220038401136
+    },
+    {
+     "op": "transladar",
+     "passos": 35,
+     "ms": 80.70327800002269,
+     "maiorMs": 13.049337999997078,
+     "parte": 0.0012650365643069636
+    },
+    {
+     "op": "rotaciona",
+     "passos": 75,
+     "ms": 75.19494599997415,
+     "maiorMs": 6.356729999999516,
+     "parte": 0.0011786925946307683
+    },
+    {
+     "op": "liso",
+     "passos": 21,
+     "ms": 68.49517099999503,
+     "maiorMs": 7.469407999997202,
+     "parte": 0.0010736725687081423
+    },
+    {
+     "op": "solido",
+     "passos": 16,
+     "ms": 58.305194999993546,
+     "maiorMs": 12.584446000000753,
+     "parte": 0.0009139430936624241
+    },
+    {
+     "op": "arranja",
+     "passos": 12,
+     "ms": 50.48971299998084,
+     "maiorMs": 13.442795999995724,
+     "parte": 0.0007914341851928547
+    },
+    {
+     "op": "loft",
+     "passos": 7,
+     "ms": 25.760486999999557,
+     "maiorMs": 6.315121999999974,
+     "parte": 0.0004037996817098864
+    }
+   ],
+   "maisCaros": [
+    {
+     "i": 91,
+     "op": "aberturaPorContorno",
+     "ms": 17740.113735
+    },
+    {
+     "i": 92,
+     "op": "aberturaPorContorno",
+     "ms": 15111.106971000001
+    },
+    {
+     "i": 0,
+     "op": "subdivisao",
+     "ms": 1926.4534719999997
+    },
+    {
+     "i": 111,
+     "op": "aberturaPorContorno",
+     "ms": 813.0934649999981
+    },
+    {
+     "i": 378,
+     "op": "aberturaPorContorno",
+     "ms": 803.0457760000063
+    },
+    {
+     "i": 438,
+     "op": "subtrair",
+     "ms": 778.9781419999999
+    },
+    {
+     "i": 112,
+     "op": "aberturaPorContorno",
+     "ms": 704.9638550000018
+    },
+    {
+     "i": 668,
+     "op": "limparLascas",
+     "ms": 689.2015630000024
+    },
+    {
+     "i": 354,
+     "op": "aberturaPorContorno",
+     "ms": 682.7433430000019
+    },
+    {
+     "i": 396,
+     "op": "aberturaPorContorno",
+     "ms": 639.8757299999997
+    }
+   ]
+  },
+  "final": {
+   "areaM2": 130.37686867997652,
+   "lascas": 127,
+   "cantosAlinhados": 1109,
+   "facesComCantoAlinhado": 560,
+   "triangulos": 25843,
+   "quadrilateros": 205640,
+   "poligonos": 2572
+  }
+ },
+ {
+  "lado": "transicao",
+  "modo": "tempo",
+  "peca": "furgao-realista",
+  "totalMs": 68180.776658,
+  "juncao": {
+   "stats": {
+    "gaiola": 12514,
+    "peles": {
+     "externa": {
+      "gaiola": 12514,
+      "coplanar": 6932,
+      "juntada": 6932,
+      "naoCoplanar": 5582,
+      "semLaco": 0,
+      "usadoPorFora": 0,
+      "deCurva": 0,
+      "verticesRemovidos": 6932,
+      "facesTiradas": 20458,
+      "triangulada": 1356,
+      "transicao": 1356
+     },
+     "interna": {
+      "gaiola": 12514,
+      "coplanar": 6696,
+      "juntada": 6696,
+      "naoCoplanar": 5818,
+      "semLaco": 0,
+      "usadoPorFora": 0,
+      "deCurva": 0,
+      "verticesRemovidos": 6696,
+      "facesTiradas": 19825,
+      "triangulada": 1329,
+      "transicao": 1329
+     }
+    },
+    "triangulosNovos": 15936,
+    "idsDeFora": 13251,
+    "verticesRemovidos": 13628,
+    "facesTiradas": 40283
+   },
+   "ms": 737.453047
+  },
+  "contas": {
+   "frisosSimulados": 11,
+   "frisosQueMexeramNaChapa": 0,
+   "passosEnvolvidos": 12
+  },
+  "erro": null,
+  "faces": 234055,
+  "vertices": 223604,
+  "orfaos": [
+   {
+    "passo": 419,
+    "op": "friso",
+    "ref": "superficie",
+    "motivo": "a face da chapa sob a linha 'abaArcoDianteiroEsquerdo' mudou depois do passo 0; o friso lê a superfície como o passo a gerou"
+   },
+   {
+    "passo": 420,
+    "op": "parte",
+    "ref": "sel.origem",
+    "motivo": "origem friso:40 inexistente ou ainda não criada"
+   },
+   {
+    "passo": 420,
+    "op": "parte",
+    "ref": "sel",
+    "motivo": "seleção vazia: nenhum alvo válido foi encontrado"
+   },
+   {
+    "passo": 420,
+    "op": "parte",
+    "ref": "sel",
+    "motivo": "seleção vazia para faces: nenhum alvo de face válido foi encontrado"
+   },
+   {
+    "passo": 421,
+    "op": "material",
+    "ref": "sel.origem",
+    "motivo": "origem friso:40 inexistente ou ainda não criada"
+   },
+   {
+    "passo": 421,
+    "op": "material",
+    "ref": "sel",
+    "motivo": "seleção vazia: nenhum alvo válido foi encontrado"
+   },
+   {
+    "passo": 421,
+    "op": "material",
+    "ref": "sel",
+    "motivo": "seleção vazia para faces: nenhum alvo de face válido foi encontrado"
+   },
+   {
+    "passo": 422,
+    "op": "friso",
+    "ref": "superficie",
+    "motivo": "a face da chapa sob a linha 'abaArcoDianteiroDireito' mudou depois do passo 0; o friso lê a superfície como o passo a gerou"
+   },
+   {
+    "passo": 423,
+    "op": "parte",
+    "ref": "sel.origem",
+    "motivo": "origem friso:41 inexistente ou ainda não criada"
+   },
+   {
+    "passo": 423,
+    "op": "parte",
+    "ref": "sel",
+    "motivo": "seleção vazia: nenhum alvo válido foi encontrado"
+   },
+   {
+    "passo": 423,
+    "op": "parte",
+    "ref": "sel",
+    "motivo": "seleção vazia para faces: nenhum alvo de face válido foi encontrado"
+   },
+   {
+    "passo": 424,
+    "op": "material",
+    "ref": "sel.origem",
+    "motivo": "origem friso:41 inexistente ou ainda não criada"
+   },
+   {
+    "passo": 424,
+    "op": "material",
+    "ref": "sel",
+    "motivo": "seleção vazia: nenhum alvo válido foi encontrado"
+   },
+   {
+    "passo": 424,
+    "op": "material",
+    "ref": "sel",
+    "motivo": "seleção vazia para faces: nenhum alvo de face válido foi encontrado"
+   },
+   {
+    "passo": 425,
+    "op": "friso",
+    "ref": "superficie",
+    "motivo": "a face da chapa sob a linha 'abaArcoTraseiroEsquerdo' mudou depois do passo 0; o friso lê a superfície como o passo a gerou"
+   },
+   {
+    "passo": 426,
+    "op": "parte",
+    "ref": "sel.origem",
+    "motivo": "origem friso:42 inexistente ou ainda não criada"
+   },
+   {
+    "passo": 426,
+    "op": "parte",
+    "ref": "sel",
+    "motivo": "seleção vazia: nenhum alvo válido foi encontrado"
+   },
+   {
+    "passo": 426,
+    "op": "parte",
+    "ref": "sel",
+    "motivo": "seleção vazia para faces: nenhum alvo de face válido foi encontrado"
+   },
+   {
+    "passo": 427,
+    "op": "material",
+    "ref": "sel.origem",
+    "motivo": "origem friso:42 inexistente ou ainda não criada"
+   },
+   {
+    "passo": 427,
+    "op": "material",
+    "ref": "sel",
+    "motivo": "seleção vazia: nenhum alvo válido foi encontrado"
+   },
+   {
+    "passo": 427,
+    "op": "material",
+    "ref": "sel",
+    "motivo": "seleção vazia para faces: nenhum alvo de face válido foi encontrado"
+   },
+   {
+    "passo": 428,
+    "op": "friso",
+    "ref": "superficie",
+    "motivo": "a face da chapa sob a linha 'abaArcoTraseiroDireito' mudou depois do passo 0; o friso lê a superfície como o passo a gerou"
+   },
+   {
+    "passo": 429,
+    "op": "parte",
+    "ref": "sel.origem",
+    "motivo": "origem friso:43 inexistente ou ainda não criada"
+   },
+   {
+    "passo": 429,
+    "op": "parte",
+    "ref": "sel",
+    "motivo": "seleção vazia: nenhum alvo válido foi encontrado"
+   },
+   {
+    "passo": 429,
+    "op": "parte",
+    "ref": "sel",
+    "motivo": "seleção vazia para faces: nenhum alvo de face válido foi encontrado"
+   },
+   {
+    "passo": 430,
+    "op": "material",
+    "ref": "sel.origem",
+    "motivo": "origem friso:43 inexistente ou ainda não criada"
+   },
+   {
+    "passo": 430,
+    "op": "material",
+    "ref": "sel",
+    "motivo": "seleção vazia: nenhum alvo válido foi encontrado"
+   },
+   {
+    "passo": 430,
+    "op": "material",
+    "ref": "sel",
+    "motivo": "seleção vazia para faces: nenhum alvo de face válido foi encontrado"
+   }
+  ],
+  "perfil": {
+   "totalMs": 67742.17900699978,
+   "passos": 739,
+   "porOperacao": [
+    {
+     "op": "aberturaPorContorno",
+     "passos": 17,
+     "ms": 43071.287675999985,
+     "maiorMs": 18896.42631,
+     "parte": 0.6358119609873996
+    },
+    {
+     "op": "friso",
+     "passos": 32,
+     "ms": 6088.609214000003,
+     "maiorMs": 591.9944140000007,
+     "parte": 0.08987914624610567
+    },
+    {
+     "op": "subtrair",
+     "passos": 18,
+     "ms": 3508.446797999997,
+     "maiorMs": 667.5556930000021,
+     "parte": 0.051791171312004454
+    },
+    {
+     "op": "subdivisao",
+     "passos": 34,
+     "ms": 3163.446268000005,
+     "maiorMs": 1988.122402,
+     "parte": 0.0466983246534353
+    },
+    {
+     "op": "lathe",
+     "passos": 63,
+     "ms": 3044.1292239999602,
+     "maiorMs": 88.98196599999937,
+     "parte": 0.0449369841452164
+    },
+    {
+     "op": "limparLascas",
+     "passos": 4,
+     "ms": 2286.129062000022,
+     "maiorMs": 791.8551070000103,
+     "parte": 0.033747498168959056
+    },
+    {
+     "op": "extrusao",
+     "passos": 35,
+     "ms": 1872.9666829999624,
+     "maiorMs": 78.4431939999995,
+     "parte": 0.027648456404191387
+    },
+    {
+     "op": "material",
+     "passos": 188,
+     "ms": 1703.466919999939,
+     "maiorMs": 645.4659699999902,
+     "parte": 0.02514632604044107
+    },
+    {
+     "op": "parte",
+     "passos": 164,
+     "ms": 1063.7117690000205,
+     "maiorMs": 462.6102089999986,
+     "parte": 0.015702355380244077
+    },
+    {
+     "op": "unir",
+     "passos": 6,
+     "ms": 766.2729279999767,
+     "maiorMs": 211.4061470000015,
+     "parte": 0.011311607321057652
+    },
+    {
+     "op": "cubo",
+     "passos": 8,
+     "ms": 460.11374799998157,
+     "maiorMs": 75.83080099998915,
+     "parte": 0.006792130910823493
+    },
+    {
+     "op": "intersectar",
+     "passos": 4,
+     "ms": 299.83486299998185,
+     "maiorMs": 86.98913899999752,
+     "parte": 0.004426117780607559
+    },
+    {
+     "op": "rotaciona",
+     "passos": 75,
+     "ms": 99.00676499999099,
+     "maiorMs": 11.143473000003723,
+     "parte": 0.0014615231817352767
+    },
+    {
+     "op": "liso",
+     "passos": 21,
+     "ms": 78.47639300001174,
+     "maiorMs": 12.485255999999936,
+     "parte": 0.0011584568750276367
+    },
+    {
+     "op": "transladar",
+     "passos": 35,
+     "ms": 70.31748899994273,
+     "maiorMs": 15.977598999998008,
+     "parte": 0.0010380163441845714
+    },
+    {
+     "op": "arranja",
+     "passos": 12,
+     "ms": 67.76127299999644,
+     "maiorMs": 17.098637000002782,
+     "parte": 0.0010002818626928826
+    },
+    {
+     "op": "solido",
+     "passos": 16,
+     "ms": 67.64619200001471,
+     "maiorMs": 15.189108999999007,
+     "parte": 0.0009985830540382358
+    },
+    {
+     "op": "loft",
+     "passos": 7,
+     "ms": 30.55574199998955,
+     "maiorMs": 5.934106000000611,
+     "parte": 0.0004510593318356682
+    }
+   ],
+   "maisCaros": [
+    {
+     "i": 91,
+     "op": "aberturaPorContorno",
+     "ms": 18896.42631
+    },
+    {
+     "i": 92,
+     "op": "aberturaPorContorno",
+     "ms": 15925.986711000001
+    },
+    {
+     "i": 0,
+     "op": "subdivisao",
+     "ms": 1988.122402
+    },
+    {
+     "i": 378,
+     "op": "aberturaPorContorno",
+     "ms": 1053.2035830000023
+    },
+    {
+     "i": 111,
+     "op": "aberturaPorContorno",
+     "ms": 884.3063320000001
+    },
+    {
+     "i": 668,
+     "op": "limparLascas",
+     "ms": 791.8551070000103
+    },
+    {
+     "i": 354,
+     "op": "aberturaPorContorno",
+     "ms": 755.7104000000036
+    },
+    {
+     "i": 112,
+     "op": "aberturaPorContorno",
+     "ms": 717.9946750000017
+    },
+    {
+     "i": 438,
+     "op": "subtrair",
+     "ms": 667.5556930000021
+    },
+    {
+     "i": 667,
+     "op": "limparLascas",
+     "ms": 647.2440179999976
+    }
+   ]
+  },
+  "final": {
+   "areaM2": 130.37686867997652,
+   "lascas": 127,
+   "cantosAlinhados": 1109,
+   "facesComCantoAlinhado": 560,
+   "triangulos": 25843,
+   "quadrilateros": 205640,
+   "poligonos": 2572
+  }
+ },
+ {
+  "lado": "tirando",
+  "modo": "tempo",
+  "peca": "furgao-realista",
+  "totalMs": 64348.195614,
+  "juncao": {
+   "stats": {
+    "gaiola": 12514,
+    "peles": {
+     "externa": {
+      "gaiola": 12514,
+      "coplanar": 6932,
+      "juntada": 6932,
+      "naoCoplanar": 5582,
+      "semLaco": 0,
+      "usadoPorFora": 0,
+      "deCurva": 0,
+      "verticesRemovidos": 6932,
+      "facesTiradas": 20458,
+      "triangulada": 1356,
+      "transicao": 1356
+     },
+     "interna": {
+      "gaiola": 12514,
+      "coplanar": 6696,
+      "juntada": 6696,
+      "naoCoplanar": 5818,
+      "semLaco": 0,
+      "usadoPorFora": 0,
+      "deCurva": 0,
+      "verticesRemovidos": 6696,
+      "facesTiradas": 19825,
+      "triangulada": 1329,
+      "transicao": 1329
+     }
+    },
+    "triangulosNovos": 15936,
+    "idsDeFora": 13251,
+    "alinhadosTirados": 15992,
+    "verticesRemovidos": 29620,
+    "facesTiradas": 40283
+   },
+   "ms": 1189.5593419999996
+  },
+  "contas": {
+   "frisosSimulados": 11,
+   "frisosQueMexeramNaChapa": 0,
+   "passosEnvolvidos": 12
+  },
+  "erro": null,
+  "faces": 233403,
+  "vertices": 222994,
+  "orfaos": [
+   {
+    "passo": 419,
+    "op": "friso",
+    "ref": "superficie",
+    "motivo": "a face da chapa sob a linha 'abaArcoDianteiroEsquerdo' mudou depois do passo 0; o friso lê a superfície como o passo a gerou"
+   },
+   {
+    "passo": 420,
+    "op": "parte",
+    "ref": "sel.origem",
+    "motivo": "origem friso:40 inexistente ou ainda não criada"
+   },
+   {
+    "passo": 420,
+    "op": "parte",
+    "ref": "sel",
+    "motivo": "seleção vazia: nenhum alvo válido foi encontrado"
+   },
+   {
+    "passo": 420,
+    "op": "parte",
+    "ref": "sel",
+    "motivo": "seleção vazia para faces: nenhum alvo de face válido foi encontrado"
+   },
+   {
+    "passo": 421,
+    "op": "material",
+    "ref": "sel.origem",
+    "motivo": "origem friso:40 inexistente ou ainda não criada"
+   },
+   {
+    "passo": 421,
+    "op": "material",
+    "ref": "sel",
+    "motivo": "seleção vazia: nenhum alvo válido foi encontrado"
+   },
+   {
+    "passo": 421,
+    "op": "material",
+    "ref": "sel",
+    "motivo": "seleção vazia para faces: nenhum alvo de face válido foi encontrado"
+   },
+   {
+    "passo": 422,
+    "op": "friso",
+    "ref": "superficie",
+    "motivo": "a face da chapa sob a linha 'abaArcoDianteiroDireito' mudou depois do passo 0; o friso lê a superfície como o passo a gerou"
+   },
+   {
+    "passo": 423,
+    "op": "parte",
+    "ref": "sel.origem",
+    "motivo": "origem friso:41 inexistente ou ainda não criada"
+   },
+   {
+    "passo": 423,
+    "op": "parte",
+    "ref": "sel",
+    "motivo": "seleção vazia: nenhum alvo válido foi encontrado"
+   },
+   {
+    "passo": 423,
+    "op": "parte",
+    "ref": "sel",
+    "motivo": "seleção vazia para faces: nenhum alvo de face válido foi encontrado"
+   },
+   {
+    "passo": 424,
+    "op": "material",
+    "ref": "sel.origem",
+    "motivo": "origem friso:41 inexistente ou ainda não criada"
+   },
+   {
+    "passo": 424,
+    "op": "material",
+    "ref": "sel",
+    "motivo": "seleção vazia: nenhum alvo válido foi encontrado"
+   },
+   {
+    "passo": 424,
+    "op": "material",
+    "ref": "sel",
+    "motivo": "seleção vazia para faces: nenhum alvo de face válido foi encontrado"
+   },
+   {
+    "passo": 425,
+    "op": "friso",
+    "ref": "superficie",
+    "motivo": "a face da chapa sob a linha 'abaArcoTraseiroEsquerdo' mudou depois do passo 0; o friso lê a superfície como o passo a gerou"
+   },
+   {
+    "passo": 426,
+    "op": "parte",
+    "ref": "sel.origem",
+    "motivo": "origem friso:42 inexistente ou ainda não criada"
+   },
+   {
+    "passo": 426,
+    "op": "parte",
+    "ref": "sel",
+    "motivo": "seleção vazia: nenhum alvo válido foi encontrado"
+   },
+   {
+    "passo": 426,
+    "op": "parte",
+    "ref": "sel",
+    "motivo": "seleção vazia para faces: nenhum alvo de face válido foi encontrado"
+   },
+   {
+    "passo": 427,
+    "op": "material",
+    "ref": "sel.origem",
+    "motivo": "origem friso:42 inexistente ou ainda não criada"
+   },
+   {
+    "passo": 427,
+    "op": "material",
+    "ref": "sel",
+    "motivo": "seleção vazia: nenhum alvo válido foi encontrado"
+   },
+   {
+    "passo": 427,
+    "op": "material",
+    "ref": "sel",
+    "motivo": "seleção vazia para faces: nenhum alvo de face válido foi encontrado"
+   },
+   {
+    "passo": 428,
+    "op": "friso",
+    "ref": "superficie",
+    "motivo": "a face da chapa sob a linha 'abaArcoTraseiroDireito' mudou depois do passo 0; o friso lê a superfície como o passo a gerou"
+   },
+   {
+    "passo": 429,
+    "op": "parte",
+    "ref": "sel.origem",
+    "motivo": "origem friso:43 inexistente ou ainda não criada"
+   },
+   {
+    "passo": 429,
+    "op": "parte",
+    "ref": "sel",
+    "motivo": "seleção vazia: nenhum alvo válido foi encontrado"
+   },
+   {
+    "passo": 429,
+    "op": "parte",
+    "ref": "sel",
+    "motivo": "seleção vazia para faces: nenhum alvo de face válido foi encontrado"
+   },
+   {
+    "passo": 430,
+    "op": "material",
+    "ref": "sel.origem",
+    "motivo": "origem friso:43 inexistente ou ainda não criada"
+   },
+   {
+    "passo": 430,
+    "op": "material",
+    "ref": "sel",
+    "motivo": "seleção vazia: nenhum alvo válido foi encontrado"
+   },
+   {
+    "passo": 430,
+    "op": "material",
+    "ref": "sel",
+    "motivo": "seleção vazia para faces: nenhum alvo de face válido foi encontrado"
+   }
+  ],
+  "perfil": {
+   "totalMs": 63728.67403399985,
+   "passos": 739,
+   "porOperacao": [
+    {
+     "op": "aberturaPorContorno",
+     "passos": 17,
+     "ms": 39249.59133699999,
+     "maiorMs": 16217.241877000004,
+     "parte": 0.6158858933116977
+    },
+    {
+     "op": "friso",
+     "passos": 32,
+     "ms": 5952.010269000004,
+     "maiorMs": 550.2241209999993,
+     "parte": 0.09339611029447357
+    },
+    {
+     "op": "subdivisao",
+     "passos": 34,
+     "ms": 3849.9196559999964,
+     "maiorMs": 2720.6740099999997,
+     "parte": 0.060411105587196555
+    },
+    {
+     "op": "subtrair",
+     "passos": 18,
+     "ms": 3434.8238530000017,
+     "maiorMs": 659.6542619999964,
+     "parte": 0.05389761994996931
+    },
+    {
+     "op": "lathe",
+     "passos": 63,
+     "ms": 2973.080390999974,
+     "maiorMs": 89.61353300000337,
+     "parte": 0.04665216146524259
+    },
+    {
+     "op": "limparLascas",
+     "passos": 4,
+     "ms": 2210.4761429999926,
+     "maiorMs": 713.5346940000018,
+     "parte": 0.03468573882175365
+    },
+    {
+     "op": "extrusao",
+     "passos": 35,
+     "ms": 1767.9331979999624,
+     "maiorMs": 78.86697200000344,
+     "parte": 0.02774156570489374
+    },
+    {
+     "op": "material",
+     "passos": 188,
+     "ms": 1463.614270999974,
+     "maiorMs": 593.6788349999988,
+     "parte": 0.022966338044615866
+    },
+    {
+     "op": "parte",
+     "passos": 164,
+     "ms": 1004.9915440000032,
+     "maiorMs": 433.2597010000027,
+     "parte": 0.015769848647154194
+    },
+    {
+     "op": "unir",
+     "passos": 6,
+     "ms": 761.7240099999908,
+     "maiorMs": 182.13912799999525,
+     "parte": 0.011952610368036276
+    },
+    {
+     "op": "cubo",
+     "passos": 8,
+     "ms": 394.3634779999993,
+     "maiorMs": 65.44427599999472,
+     "parte": 0.006188163867799959
+    },
+    {
+     "op": "intersectar",
+     "passos": 4,
+     "ms": 258.1572170000072,
+     "maiorMs": 80.74149100000068,
+     "parte": 0.004050880093037522
+    },
+    {
+     "op": "transladar",
+     "passos": 35,
+     "ms": 92.29997399997956,
+     "maiorMs": 11.862433999995119,
+     "parte": 0.0014483272310159261
+    },
+    {
+     "op": "rotaciona",
+     "passos": 75,
+     "ms": 88.52215499997692,
+     "maiorMs": 7.468966000000364,
+     "parte": 0.0013890474945822584
+    },
+    {
+     "op": "solido",
+     "passos": 16,
+     "ms": 70.91386199997214,
+     "maiorMs": 9.099075999998604,
+     "parte": 0.0011127465473726775
+    },
+    {
+     "op": "liso",
+     "passos": 21,
+     "ms": 70.20072100000834,
+     "maiorMs": 12.982267999999749,
+     "parte": 0.0011015562784588236
+    },
+    {
+     "op": "arranja",
+     "passos": 12,
+     "ms": 60.03140100001474,
+     "maiorMs": 14.462886000001163,
+     "parte": 0.0009419841525023323
+    },
+    {
+     "op": "loft",
+     "passos": 7,
+     "ms": 26.02055400000245,
+     "maiorMs": 4.534429999999702,
+     "parte": 0.00040830214019705225
+    }
+   ],
+   "maisCaros": [
+    {
+     "i": 92,
+     "op": "aberturaPorContorno",
+     "ms": 16217.241877000004
+    },
+    {
+     "i": 91,
+     "op": "aberturaPorContorno",
+     "ms": 14933.946612000002
+    },
+    {
+     "i": 0,
+     "op": "subdivisao",
+     "ms": 2720.6740099999997
+    },
+    {
+     "i": 378,
+     "op": "aberturaPorContorno",
+     "ms": 821.0105810000023
+    },
+    {
+     "i": 111,
+     "op": "aberturaPorContorno",
+     "ms": 738.0548649999982
+    },
+    {
+     "i": 668,
+     "op": "limparLascas",
+     "ms": 713.5346940000018
+    },
+    {
+     "i": 354,
+     "op": "aberturaPorContorno",
+     "ms": 675.3067879999944
+    },
+    {
+     "i": 112,
+     "op": "aberturaPorContorno",
+     "ms": 666.1714270000011
+    },
+    {
+     "i": 438,
+     "op": "subtrair",
+     "ms": 659.6542619999964
+    },
+    {
+     "i": 372,
+     "op": "aberturaPorContorno",
+     "ms": 649.033911999999
+    }
+   ]
+  },
+  "final": {
+   "areaM2": 130.37686876882955,
+   "lascas": 127,
+   "cantosAlinhados": 1109,
+   "facesComCantoAlinhado": 560,
+   "triangulos": 25619,
+   "quadrilateros": 205312,
+   "poligonos": 2472
+  }
+ },
+ {
+  "lado": "tirando",
+  "modo": "tempo",
+  "peca": "furgao-realista",
+  "totalMs": 63795.343903,
+  "juncao": {
+   "stats": {
+    "gaiola": 12514,
+    "peles": {
+     "externa": {
+      "gaiola": 12514,
+      "coplanar": 6932,
+      "juntada": 6932,
+      "naoCoplanar": 5582,
+      "semLaco": 0,
+      "usadoPorFora": 0,
+      "deCurva": 0,
+      "verticesRemovidos": 6932,
+      "facesTiradas": 20458,
+      "triangulada": 1356,
+      "transicao": 1356
+     },
+     "interna": {
+      "gaiola": 12514,
+      "coplanar": 6696,
+      "juntada": 6696,
+      "naoCoplanar": 5818,
+      "semLaco": 0,
+      "usadoPorFora": 0,
+      "deCurva": 0,
+      "verticesRemovidos": 6696,
+      "facesTiradas": 19825,
+      "triangulada": 1329,
+      "transicao": 1329
+     }
+    },
+    "triangulosNovos": 15936,
+    "idsDeFora": 13251,
+    "alinhadosTirados": 15992,
+    "verticesRemovidos": 29620,
+    "facesTiradas": 40283
+   },
+   "ms": 1119.0968270000003
+  },
+  "contas": {
+   "frisosSimulados": 11,
+   "frisosQueMexeramNaChapa": 0,
+   "passosEnvolvidos": 12
+  },
+  "erro": null,
+  "faces": 233403,
+  "vertices": 222994,
+  "orfaos": [
+   {
+    "passo": 419,
+    "op": "friso",
+    "ref": "superficie",
+    "motivo": "a face da chapa sob a linha 'abaArcoDianteiroEsquerdo' mudou depois do passo 0; o friso lê a superfície como o passo a gerou"
+   },
+   {
+    "passo": 420,
+    "op": "parte",
+    "ref": "sel.origem",
+    "motivo": "origem friso:40 inexistente ou ainda não criada"
+   },
+   {
+    "passo": 420,
+    "op": "parte",
+    "ref": "sel",
+    "motivo": "seleção vazia: nenhum alvo válido foi encontrado"
+   },
+   {
+    "passo": 420,
+    "op": "parte",
+    "ref": "sel",
+    "motivo": "seleção vazia para faces: nenhum alvo de face válido foi encontrado"
+   },
+   {
+    "passo": 421,
+    "op": "material",
+    "ref": "sel.origem",
+    "motivo": "origem friso:40 inexistente ou ainda não criada"
+   },
+   {
+    "passo": 421,
+    "op": "material",
+    "ref": "sel",
+    "motivo": "seleção vazia: nenhum alvo válido foi encontrado"
+   },
+   {
+    "passo": 421,
+    "op": "material",
+    "ref": "sel",
+    "motivo": "seleção vazia para faces: nenhum alvo de face válido foi encontrado"
+   },
+   {
+    "passo": 422,
+    "op": "friso",
+    "ref": "superficie",
+    "motivo": "a face da chapa sob a linha 'abaArcoDianteiroDireito' mudou depois do passo 0; o friso lê a superfície como o passo a gerou"
+   },
+   {
+    "passo": 423,
+    "op": "parte",
+    "ref": "sel.origem",
+    "motivo": "origem friso:41 inexistente ou ainda não criada"
+   },
+   {
+    "passo": 423,
+    "op": "parte",
+    "ref": "sel",
+    "motivo": "seleção vazia: nenhum alvo válido foi encontrado"
+   },
+   {
+    "passo": 423,
+    "op": "parte",
+    "ref": "sel",
+    "motivo": "seleção vazia para faces: nenhum alvo de face válido foi encontrado"
+   },
+   {
+    "passo": 424,
+    "op": "material",
+    "ref": "sel.origem",
+    "motivo": "origem friso:41 inexistente ou ainda não criada"
+   },
+   {
+    "passo": 424,
+    "op": "material",
+    "ref": "sel",
+    "motivo": "seleção vazia: nenhum alvo válido foi encontrado"
+   },
+   {
+    "passo": 424,
+    "op": "material",
+    "ref": "sel",
+    "motivo": "seleção vazia para faces: nenhum alvo de face válido foi encontrado"
+   },
+   {
+    "passo": 425,
+    "op": "friso",
+    "ref": "superficie",
+    "motivo": "a face da chapa sob a linha 'abaArcoTraseiroEsquerdo' mudou depois do passo 0; o friso lê a superfície como o passo a gerou"
+   },
+   {
+    "passo": 426,
+    "op": "parte",
+    "ref": "sel.origem",
+    "motivo": "origem friso:42 inexistente ou ainda não criada"
+   },
+   {
+    "passo": 426,
+    "op": "parte",
+    "ref": "sel",
+    "motivo": "seleção vazia: nenhum alvo válido foi encontrado"
+   },
+   {
+    "passo": 426,
+    "op": "parte",
+    "ref": "sel",
+    "motivo": "seleção vazia para faces: nenhum alvo de face válido foi encontrado"
+   },
+   {
+    "passo": 427,
+    "op": "material",
+    "ref": "sel.origem",
+    "motivo": "origem friso:42 inexistente ou ainda não criada"
+   },
+   {
+    "passo": 427,
+    "op": "material",
+    "ref": "sel",
+    "motivo": "seleção vazia: nenhum alvo válido foi encontrado"
+   },
+   {
+    "passo": 427,
+    "op": "material",
+    "ref": "sel",
+    "motivo": "seleção vazia para faces: nenhum alvo de face válido foi encontrado"
+   },
+   {
+    "passo": 428,
+    "op": "friso",
+    "ref": "superficie",
+    "motivo": "a face da chapa sob a linha 'abaArcoTraseiroDireito' mudou depois do passo 0; o friso lê a superfície como o passo a gerou"
+   },
+   {
+    "passo": 429,
+    "op": "parte",
+    "ref": "sel.origem",
+    "motivo": "origem friso:43 inexistente ou ainda não criada"
+   },
+   {
+    "passo": 429,
+    "op": "parte",
+    "ref": "sel",
+    "motivo": "seleção vazia: nenhum alvo válido foi encontrado"
+   },
+   {
+    "passo": 429,
+    "op": "parte",
+    "ref": "sel",
+    "motivo": "seleção vazia para faces: nenhum alvo de face válido foi encontrado"
+   },
+   {
+    "passo": 430,
+    "op": "material",
+    "ref": "sel.origem",
+    "motivo": "origem friso:43 inexistente ou ainda não criada"
+   },
+   {
+    "passo": 430,
+    "op": "material",
+    "ref": "sel",
+    "motivo": "seleção vazia: nenhum alvo válido foi encontrado"
+   },
+   {
+    "passo": 430,
+    "op": "material",
+    "ref": "sel",
+    "motivo": "seleção vazia para faces: nenhum alvo de face válido foi encontrado"
+   }
+  ],
+  "perfil": {
+   "totalMs": 63139.2332270001,
+   "passos": 739,
+   "porOperacao": [
+    {
+     "op": "aberturaPorContorno",
+     "passos": 17,
+     "ms": 39664.72358900002,
+     "maiorMs": 16775.141688,
+     "parte": 0.628210409942677
+    },
+    {
+     "op": "friso",
+     "passos": 32,
+     "ms": 6004.368201999992,
+     "maiorMs": 569.467079,
+     "parte": 0.09509726195775778
+    },
+    {
+     "op": "subdivisao",
+     "passos": 34,
+     "ms": 3602.6197260000035,
+     "maiorMs": 2470.028998,
+     "parte": 0.057058338245061596
+    },
+    {
+     "op": "subtrair",
+     "passos": 18,
+     "ms": 3120.934560000016,
+     "maiorMs": 571.3222110000061,
+     "parte": 0.04942940229856034
+    },
+    {
+     "op": "lathe",
+     "passos": 63,
+     "ms": 2767.0323619999836,
+     "maiorMs": 76.55985599999985,
+     "parte": 0.04382429466718204
+    },
+    {
+     "op": "limparLascas",
+     "passos": 4,
+     "ms": 2162.326835,
+     "maiorMs": 875.9202749999968,
+     "parte": 0.03424696063738906
+    },
+    {
+     "op": "extrusao",
+     "passos": 35,
+     "ms": 1788.921878000001,
+     "maiorMs": 95.38330000000133,
+     "parte": 0.028332968054401525
+    },
+    {
+     "op": "material",
+     "passos": 188,
+     "ms": 1384.330624000051,
+     "maiorMs": 569.7026380000025,
+     "parte": 0.02192504649245681
+    },
+    {
+     "op": "parte",
+     "passos": 164,
+     "ms": 936.5193349999854,
+     "maiorMs": 410.9683850000001,
+     "parte": 0.014832605452033009
+    },
+    {
+     "op": "unir",
+     "passos": 6,
+     "ms": 667.8257679999806,
+     "maiorMs": 139.61448199999722,
+     "parte": 0.0105770332306538
+    },
+    {
+     "op": "cubo",
+     "passos": 8,
+     "ms": 440.2387019999951,
+     "maiorMs": 66.90359999999782,
+     "parte": 0.006972506308672383
+    },
+    {
+     "op": "intersectar",
+     "passos": 4,
+     "ms": 228.21392899999773,
+     "maiorMs": 68.19715300000098,
+     "parte": 0.003614455186357998
+    },
+    {
+     "op": "rotaciona",
+     "passos": 75,
+     "ms": 88.22053800000867,
+     "maiorMs": 8.967424999995274,
+     "parte": 0.001397238032378941
+    },
+    {
+     "op": "liso",
+     "passos": 21,
+     "ms": 71.72056500002509,
+     "maiorMs": 12.783417999999074,
+     "parte": 0.001135911244632527
+    },
+    {
+     "op": "transladar",
+     "passos": 35,
+     "ms": 67.73052900001494,
+     "maiorMs": 9.895935000000463,
+     "parte": 0.0010727170023827827
+    },
+    {
+     "op": "arranja",
+     "passos": 12,
+     "ms": 57.72131100000843,
+     "maiorMs": 13.376192000003357,
+     "parte": 0.000914190877049251
+    },
+    {
+     "op": "solido",
+     "passos": 16,
+     "ms": 54.20444700000371,
+     "maiorMs": 11.157959000003757,
+     "parte": 0.0008584907391118645
+    },
+    {
+     "op": "loft",
+     "passos": 7,
+     "ms": 31.580327000003308,
+     "maiorMs": 7.464645000000019,
+     "parte": 0.0005001696312412403
+    }
+   ],
+   "maisCaros": [
+    {
+     "i": 91,
+     "op": "aberturaPorContorno",
+     "ms": 16775.141688
+    },
+    {
+     "i": 92,
+     "op": "aberturaPorContorno",
+     "ms": 15230.434719000004
+    },
+    {
+     "i": 0,
+     "op": "subdivisao",
+     "ms": 2470.028998
+    },
+    {
+     "i": 716,
+     "op": "limparLascas",
+     "ms": 875.9202749999968
+    },
+    {
+     "i": 378,
+     "op": "aberturaPorContorno",
+     "ms": 790.9763720000046
+    },
+    {
+     "i": 111,
+     "op": "aberturaPorContorno",
+     "ms": 770.7623629999944
+    },
+    {
+     "i": 112,
+     "op": "aberturaPorContorno",
+     "ms": 703.2789930000072
+    },
+    {
+     "i": 354,
+     "op": "aberturaPorContorno",
+     "ms": 649.9704920000004
+    },
+    {
+     "i": 338,
+     "op": "aberturaPorContorno",
+     "ms": 619.5983090000009
+    },
+    {
+     "i": 667,
+     "op": "limparLascas",
+     "ms": 613.8288870000033
+    }
+   ]
+  },
+  "final": {
+   "areaM2": 130.37686876882955,
+   "lascas": 127,
+   "cantosAlinhados": 1109,
+   "facesComCantoAlinhado": 560,
+   "triangulos": 25619,
+   "quadrilateros": 205312,
+   "poligonos": 2472
+  }
+ },
+ {
+  "lado": "juncao",
+  "modo": "contar",
+  "peca": "furgao-realista",
+  "totalMs": 67781.697543,
+  "juncao": {
+   "stats": {
+    "gaiola": 12514,
+    "peles": {
+     "externa": {
+      "gaiola": 12514,
+      "coplanar": 6932,
+      "juntada": 6932,
+      "naoCoplanar": 5582,
+      "semLaco": 0,
+      "usadoPorFora": 0,
+      "deCurva": 0,
+      "verticesRemovidos": 6932,
+      "facesTiradas": 20458,
+      "transicao": 1356
+     },
+     "interna": {
+      "gaiola": 12514,
+      "coplanar": 6696,
+      "juntada": 6696,
+      "naoCoplanar": 5818,
+      "semLaco": 0,
+      "usadoPorFora": 0,
+      "deCurva": 0,
+      "verticesRemovidos": 6696,
+      "facesTiradas": 19825,
+      "transicao": 1329
+     }
+    },
+    "triangulosNovos": 0,
+    "verticesRemovidos": 13628,
+    "facesTiradas": 40283
+   },
+   "ms": 648.5851940000002
+  },
+  "contas": {
+   "frisosSimulados": 11,
+   "frisosQueMexeramNaChapa": 0,
+   "passosEnvolvidos": 12
+  },
+  "erro": null,
+  "faces": 223421,
+  "vertices": 245526,
+  "orfaos": [],
+  "perfil": {
+   "totalMs": 67228.65913700005,
+   "passos": 739,
+   "porOperacao": [
+    {
+     "op": "aberturaPorContorno",
+     "passos": 17,
+     "ms": 19924.933335999995,
+     "maiorMs": 2354.2728289999995,
+     "parte": 0.29637558731309105
+    },
+    {
+     "op": "friso",
+     "passos": 32,
+     "ms": 11532.600706999996,
+     "maiorMs": 472.0126919999966,
+     "parte": 0.17154292313786307
+    },
+    {
+     "op": "subtrair",
+     "passos": 18,
+     "ms": 10552.461837999988,
+     "maiorMs": 1175.4995419999977,
+     "parte": 0.15696374096196009
+    },
+    {
+     "op": "subdivisao",
+     "passos": 34,
+     "ms": 10340.293217999997,
+     "maiorMs": 1927.1495330000002,
+     "parte": 0.15380781575500885
+    },
+    {
+     "op": "unir",
+     "passos": 6,
+     "ms": 2941.3019720000157,
+     "maiorMs": 546.3289460000015,
+     "parte": 0.043750715985665656
+    },
+    {
+     "op": "limparLascas",
+     "passos": 4,
+     "ms": 2863.013196000007,
+     "maiorMs": 819.5177140000014,
+     "parte": 0.042586201074837675
+    },
+    {
+     "op": "lathe",
+     "passos": 63,
+     "ms": 2804.579965000001,
+     "maiorMs": 71.26793400000315,
+     "parte": 0.041717029626974496
+    },
+    {
+     "op": "extrusao",
+     "passos": 35,
+     "ms": 1723.5256130000525,
+     "maiorMs": 69.89719299999706,
+     "parte": 0.025636769126806676
+    },
+    {
+     "op": "intersectar",
+     "passos": 4,
+     "ms": 1679.4099560000031,
+     "maiorMs": 457.3707779999968,
+     "parte": 0.02498056599013323
+    },
+    {
+     "op": "material",
+     "passos": 188,
+     "ms": 1281.5084050000069,
+     "maiorMs": 516.4468999999954,
+     "parte": 0.01906193610657206
+    },
+    {
+     "op": "parte",
+     "passos": 164,
+     "ms": 884.835286999988,
+     "maiorMs": 363.43721899999946,
+     "parte": 0.013161578683234646
+    },
+    {
+     "op": "cubo",
+     "passos": 8,
+     "ms": 384.26145299999916,
+     "maiorMs": 53.15174699999625,
+     "parte": 0.005715738762793746
+    },
+    {
+     "op": "rotaciona",
+     "passos": 75,
+     "ms": 76.03203399998893,
+     "maiorMs": 6.883714999999938,
+     "parte": 0.0011309467565766731
+    },
+    {
+     "op": "transladar",
+     "passos": 35,
+     "ms": 61.53645099999994,
+     "maiorMs": 9.449420000004466,
+     "parte": 0.0009153306311613266
+    },
+    {
+     "op": "liso",
+     "passos": 21,
+     "ms": 56.59281799999735,
+     "maiorMs": 10.42521499999566,
+     "parte": 0.0008417960245893235
+    },
+    {
+     "op": "solido",
+     "passos": 16,
+     "ms": 47.8930430000255,
+     "maiorMs": 9.149252000002889,
+     "parte": 0.0007123902754393479
+    },
+    {
+     "op": "arranja",
+     "passos": 12,
+     "ms": 47.403756999992765,
+     "maiorMs": 12.028951000000234,
+     "parte": 0.0007051123376325614
+    },
+    {
+     "op": "loft",
+     "passos": 7,
+     "ms": 26.476087999995798,
+     "maiorMs": 7.936590000004799,
+     "parte": 0.00039382144965947094
+    }
+   ],
+   "maisCaros": [
+    {
+     "i": 92,
+     "op": "aberturaPorContorno",
+     "ms": 2354.2728289999995
+    },
+    {
+     "i": 91,
+     "op": "aberturaPorContorno",
+     "ms": 2245.6403929999997
+    },
+    {
+     "i": 0,
+     "op": "subdivisao",
+     "ms": 1927.1495330000002
+    },
+    {
+     "i": 338,
+     "op": "aberturaPorContorno",
+     "ms": 1450.4073009999993
+    },
+    {
+     "i": 378,
+     "op": "aberturaPorContorno",
+     "ms": 1314.9389650000012
+    },
+    {
+     "i": 354,
+     "op": "aberturaPorContorno",
+     "ms": 1253.4928379999983
+    },
+    {
+     "i": 520,
+     "op": "subtrair",
+     "ms": 1175.4995419999977
+    },
+    {
+     "i": 396,
+     "op": "aberturaPorContorno",
+     "ms": 1148.8224829999963
+    },
+    {
+     "i": 111,
+     "op": "aberturaPorContorno",
+     "ms": 1125.2241390000017
+    },
+    {
+     "i": 384,
+     "op": "aberturaPorContorno",
+     "ms": 1051.2491319999972
+    }
+   ]
+  },
+  "final": {
+   "areaM2": 130.68721357994966,
+   "lascas": 69,
+   "cantosAlinhados": 39217,
+   "facesComCantoAlinhado": 11354,
+   "triangulos": 8311,
+   "quadrilateros": 201118,
+   "poligonos": 13992
+  },
+  "contagem": {
+   "alinhadasNoComeco": 11912,
+   "facesNaChapa": 62561,
+   "porPasso": [
+    {
+     "i": 91,
+     "op": "aberturaPorContorno",
+     "consumidas": 154,
+     "alteradas": 214,
+     "resolvidas": 214,
+     "orfaosNovos": 0,
+     "facesAntes": 139141,
+     "facesDepois": 139867
+    },
+    {
+     "i": 92,
+     "op": "aberturaPorContorno",
+     "consumidas": 155,
+     "alteradas": 213,
+     "resolvidas": 213,
+     "orfaosNovos": 0,
+     "facesAntes": 139867,
+     "facesDepois": 140615
+    },
+    {
+     "i": 109,
+     "op": "aberturaPorContorno",
+     "consumidas": 4,
+     "alteradas": 4,
+     "resolvidas": 4,
+     "orfaosNovos": 0,
+     "facesAntes": 143570,
+     "facesDepois": 143753
+    },
+    {
+     "i": 110,
+     "op": "aberturaPorContorno",
+     "consumidas": 4,
+     "alteradas": 4,
+     "resolvidas": 4,
+     "orfaosNovos": 0,
+     "facesAntes": 143753,
+     "facesDepois": 143938
+    },
+    {
+     "i": 111,
+     "op": "aberturaPorContorno",
+     "consumidas": 0,
+     "alteradas": 8,
+     "resolvidas": 8,
+     "orfaosNovos": 0,
+     "facesAntes": 143938,
+     "facesDepois": 144471
+    },
+    {
+     "i": 112,
+     "op": "aberturaPorContorno",
+     "consumidas": 0,
+     "alteradas": 8,
+     "resolvidas": 8,
+     "orfaosNovos": 0,
+     "facesAntes": 144471,
+     "facesDepois": 145014
+    },
+    {
+     "i": 338,
+     "op": "aberturaPorContorno",
+     "consumidas": 40,
+     "alteradas": 8,
+     "resolvidas": 8,
+     "orfaosNovos": 0,
+     "facesAntes": 186008,
+     "facesDepois": 186345
+    },
+    {
+     "i": 354,
+     "op": "aberturaPorContorno",
+     "consumidas": 0,
+     "alteradas": 278,
+     "resolvidas": 278,
+     "orfaosNovos": 0,
+     "facesAntes": 186843,
+     "facesDepois": 187711
+    },
+    {
+     "i": 360,
+     "op": "aberturaPorContorno",
+     "consumidas": 0,
+     "alteradas": 2,
+     "resolvidas": 2,
+     "orfaosNovos": 0,
+     "facesAntes": 188539,
+     "facesDepois": 188775
+    },
+    {
+     "i": 366,
+     "op": "aberturaPorContorno",
+     "consumidas": 0,
+     "alteradas": 2,
+     "resolvidas": 2,
+     "orfaosNovos": 0,
+     "facesAntes": 189375,
+     "facesDepois": 189569
+    },
+    {
+     "i": 372,
+     "op": "aberturaPorContorno",
+     "consumidas": 0,
+     "alteradas": 4,
+     "resolvidas": 4,
+     "orfaosNovos": 0,
+     "facesAntes": 190073,
+     "facesDepois": 190267
+    },
+    {
+     "i": 384,
+     "op": "aberturaPorContorno",
+     "consumidas": 0,
+     "alteradas": 2,
+     "resolvidas": 2,
+     "orfaosNovos": 0,
+     "facesAntes": 191876,
+     "facesDepois": 192132
+    },
+    {
+     "i": 390,
+     "op": "aberturaPorContorno",
+     "consumidas": 0,
+     "alteradas": 2,
+     "resolvidas": 2,
+     "orfaosNovos": 0,
+     "facesAntes": 192768,
+     "facesDepois": 192961
+    },
+    {
+     "i": 396,
+     "op": "aberturaPorContorno",
+     "consumidas": 0,
+     "alteradas": 4,
+     "resolvidas": 4,
+     "orfaosNovos": 0,
+     "facesAntes": 193465,
+     "facesDepois": 193656
+    }
+   ]
+  }
+ },
+ {
+  "lado": "transicao",
+  "modo": "contar",
+  "peca": "furgao-realista",
+  "totalMs": 101976.880833,
+  "juncao": {
+   "stats": {
+    "gaiola": 12514,
+    "peles": {
+     "externa": {
+      "gaiola": 12514,
+      "coplanar": 6932,
+      "juntada": 6932,
+      "naoCoplanar": 5582,
+      "semLaco": 0,
+      "usadoPorFora": 0,
+      "deCurva": 0,
+      "verticesRemovidos": 6932,
+      "facesTiradas": 20458,
+      "triangulada": 1356,
+      "transicao": 1356
+     },
+     "interna": {
+      "gaiola": 12514,
+      "coplanar": 6696,
+      "juntada": 6696,
+      "naoCoplanar": 5818,
+      "semLaco": 0,
+      "usadoPorFora": 0,
+      "deCurva": 0,
+      "verticesRemovidos": 6696,
+      "facesTiradas": 19825,
+      "triangulada": 1329,
+      "transicao": 1329
+     }
+    },
+    "triangulosNovos": 15936,
+    "idsDeFora": 13251,
+    "verticesRemovidos": 13628,
+    "facesTiradas": 40283
+   },
+   "ms": 724.3938049999997
+  },
+  "contas": {
+   "frisosSimulados": 11,
+   "frisosQueMexeramNaChapa": 0,
+   "passosEnvolvidos": 12
+  },
+  "erro": null,
+  "faces": 234055,
+  "vertices": 223604,
+  "orfaos": [
+   {
+    "passo": 419,
+    "op": "friso",
+    "ref": "superficie",
+    "motivo": "a face da chapa sob a linha 'abaArcoDianteiroEsquerdo' mudou depois do passo 0; o friso lê a superfície como o passo a gerou"
+   },
+   {
+    "passo": 420,
+    "op": "parte",
+    "ref": "sel.origem",
+    "motivo": "origem friso:40 inexistente ou ainda não criada"
+   },
+   {
+    "passo": 420,
+    "op": "parte",
+    "ref": "sel",
+    "motivo": "seleção vazia: nenhum alvo válido foi encontrado"
+   },
+   {
+    "passo": 420,
+    "op": "parte",
+    "ref": "sel",
+    "motivo": "seleção vazia para faces: nenhum alvo de face válido foi encontrado"
+   },
+   {
+    "passo": 421,
+    "op": "material",
+    "ref": "sel.origem",
+    "motivo": "origem friso:40 inexistente ou ainda não criada"
+   },
+   {
+    "passo": 421,
+    "op": "material",
+    "ref": "sel",
+    "motivo": "seleção vazia: nenhum alvo válido foi encontrado"
+   },
+   {
+    "passo": 421,
+    "op": "material",
+    "ref": "sel",
+    "motivo": "seleção vazia para faces: nenhum alvo de face válido foi encontrado"
+   },
+   {
+    "passo": 422,
+    "op": "friso",
+    "ref": "superficie",
+    "motivo": "a face da chapa sob a linha 'abaArcoDianteiroDireito' mudou depois do passo 0; o friso lê a superfície como o passo a gerou"
+   },
+   {
+    "passo": 423,
+    "op": "parte",
+    "ref": "sel.origem",
+    "motivo": "origem friso:41 inexistente ou ainda não criada"
+   },
+   {
+    "passo": 423,
+    "op": "parte",
+    "ref": "sel",
+    "motivo": "seleção vazia: nenhum alvo válido foi encontrado"
+   },
+   {
+    "passo": 423,
+    "op": "parte",
+    "ref": "sel",
+    "motivo": "seleção vazia para faces: nenhum alvo de face válido foi encontrado"
+   },
+   {
+    "passo": 424,
+    "op": "material",
+    "ref": "sel.origem",
+    "motivo": "origem friso:41 inexistente ou ainda não criada"
+   },
+   {
+    "passo": 424,
+    "op": "material",
+    "ref": "sel",
+    "motivo": "seleção vazia: nenhum alvo válido foi encontrado"
+   },
+   {
+    "passo": 424,
+    "op": "material",
+    "ref": "sel",
+    "motivo": "seleção vazia para faces: nenhum alvo de face válido foi encontrado"
+   },
+   {
+    "passo": 425,
+    "op": "friso",
+    "ref": "superficie",
+    "motivo": "a face da chapa sob a linha 'abaArcoTraseiroEsquerdo' mudou depois do passo 0; o friso lê a superfície como o passo a gerou"
+   },
+   {
+    "passo": 426,
+    "op": "parte",
+    "ref": "sel.origem",
+    "motivo": "origem friso:42 inexistente ou ainda não criada"
+   },
+   {
+    "passo": 426,
+    "op": "parte",
+    "ref": "sel",
+    "motivo": "seleção vazia: nenhum alvo válido foi encontrado"
+   },
+   {
+    "passo": 426,
+    "op": "parte",
+    "ref": "sel",
+    "motivo": "seleção vazia para faces: nenhum alvo de face válido foi encontrado"
+   },
+   {
+    "passo": 427,
+    "op": "material",
+    "ref": "sel.origem",
+    "motivo": "origem friso:42 inexistente ou ainda não criada"
+   },
+   {
+    "passo": 427,
+    "op": "material",
+    "ref": "sel",
+    "motivo": "seleção vazia: nenhum alvo válido foi encontrado"
+   },
+   {
+    "passo": 427,
+    "op": "material",
+    "ref": "sel",
+    "motivo": "seleção vazia para faces: nenhum alvo de face válido foi encontrado"
+   },
+   {
+    "passo": 428,
+    "op": "friso",
+    "ref": "superficie",
+    "motivo": "a face da chapa sob a linha 'abaArcoTraseiroDireito' mudou depois do passo 0; o friso lê a superfície como o passo a gerou"
+   },
+   {
+    "passo": 429,
+    "op": "parte",
+    "ref": "sel.origem",
+    "motivo": "origem friso:43 inexistente ou ainda não criada"
+   },
+   {
+    "passo": 429,
+    "op": "parte",
+    "ref": "sel",
+    "motivo": "seleção vazia: nenhum alvo válido foi encontrado"
+   },
+   {
+    "passo": 429,
+    "op": "parte",
+    "ref": "sel",
+    "motivo": "seleção vazia para faces: nenhum alvo de face válido foi encontrado"
+   },
+   {
+    "passo": 430,
+    "op": "material",
+    "ref": "sel.origem",
+    "motivo": "origem friso:43 inexistente ou ainda não criada"
+   },
+   {
+    "passo": 430,
+    "op": "material",
+    "ref": "sel",
+    "motivo": "seleção vazia: nenhum alvo válido foi encontrado"
+   },
+   {
+    "passo": 430,
+    "op": "material",
+    "ref": "sel",
+    "motivo": "seleção vazia para faces: nenhum alvo de face válido foi encontrado"
+   }
+  ],
+  "perfil": {
+   "totalMs": 101369.63562199996,
+   "passos": 739,
+   "porOperacao": [
+    {
+     "op": "aberturaPorContorno",
+     "passos": 17,
+     "ms": 50425.17646899998,
+     "maiorMs": 17531.346027,
+     "parte": 0.4974386675022866
+    },
+    {
+     "op": "friso",
+     "passos": 32,
+     "ms": 12224.79748299999,
+     "maiorMs": 617.3052140000073,
+     "parte": 0.12059624569023189
+    },
+    {
+     "op": "subdivisao",
+     "passos": 34,
+     "ms": 11243.372962999996,
+     "maiorMs": 2116.677906,
+     "parte": 0.11091460370762031
+    },
+    {
+     "op": "subtrair",
+     "passos": 18,
+     "ms": 10370.95584700002,
+     "maiorMs": 1069.792650000003,
+     "parte": 0.10230830744694164
+    },
+    {
+     "op": "unir",
+     "passos": 6,
+     "ms": 3638.38909599997,
+     "maiorMs": 870.5397649999941,
+     "parte": 0.03589229727102167
+    },
+    {
+     "op": "limparLascas",
+     "passos": 4,
+     "ms": 3580.2522249999893,
+     "maiorMs": 1048.9506140000012,
+     "parte": 0.035318783608441595
+    },
+    {
+     "op": "lathe",
+     "passos": 63,
+     "ms": 2921.0807149999455,
+     "maiorMs": 69.0292249999984,
+     "parte": 0.028816131152847823
+    },
+    {
+     "op": "intersectar",
+     "passos": 4,
+     "ms": 1970.5203499999916,
+     "maiorMs": 518.7758719999983,
+     "parte": 0.019438960571466584
+    },
+    {
+     "op": "extrusao",
+     "passos": 35,
+     "ms": 1819.922959000025,
+     "maiorMs": 84.37249400001019,
+     "parte": 0.017953334327711172
+    },
+    {
+     "op": "material",
+     "passos": 188,
+     "ms": 1416.098357999993,
+     "maiorMs": 597.3382240000064,
+     "parte": 0.013969650273584107
+    },
+    {
+     "op": "parte",
+     "passos": 164,
+     "ms": 984.4899850000029,
+     "maiorMs": 415.3133749999979,
+     "parte": 0.009711882448419711
+    },
+    {
+     "op": "cubo",
+     "passos": 8,
+     "ms": 398.47805399999197,
+     "maiorMs": 65.10999199999787,
+     "parte": 0.003930940972165352
+    },
+    {
+     "op": "rotaciona",
+     "passos": 75,
+     "ms": 102.35714200002985,
+     "maiorMs": 10.09921800000302,
+     "parte": 0.001009741638824788
+    },
+    {
+     "op": "liso",
+     "passos": 21,
+     "ms": 72.12543399998685,
+     "maiorMs": 10.768157999991672,
+     "parte": 0.000711509255778894
+    },
+    {
+     "op": "transladar",
+     "passos": 35,
+     "ms": 59.97822000001179,
+     "maiorMs": 10.893359000008786,
+     "parte": 0.0005916783623812779
+    },
+    {
+     "op": "solido",
+     "passos": 16,
+     "ms": 57.68700800000806,
+     "maiorMs": 10.790870000011637,
+     "parte": 0.0005690758149227126
+    },
+    {
+     "op": "arranja",
+     "passos": 12,
+     "ms": 48.58269600001222,
+     "maiorMs": 11.534721999996691,
+     "parte": 0.0004792628058876879
+    },
+    {
+     "op": "loft",
+     "passos": 7,
+     "ms": 35.37061800000083,
+     "maiorMs": 8.097391000002972,
+     "parte": 0.0003489271494660917
+    }
+   ],
+   "maisCaros": [
+    {
+     "i": 91,
+     "op": "aberturaPorContorno",
+     "ms": 17531.346027
+    },
+    {
+     "i": 92,
+     "op": "aberturaPorContorno",
+     "ms": 13749.055016000002
+    },
+    {
+     "i": 0,
+     "op": "subdivisao",
+     "ms": 2116.677906
+    },
+    {
+     "i": 360,
+     "op": "aberturaPorContorno",
+     "ms": 2100.2156819999946
+    },
+    {
+     "i": 354,
+     "op": "aberturaPorContorno",
+     "ms": 1569.4399880000055
+    },
+    {
+     "i": 111,
+     "op": "aberturaPorContorno",
+     "ms": 1544.3785809999972
+    },
+    {
+     "i": 378,
+     "op": "aberturaPorContorno",
+     "ms": 1520.6732749999937
+    },
+    {
+     "i": 112,
+     "op": "aberturaPorContorno",
+     "ms": 1389.543015999996
+    },
+    {
+     "i": 366,
+     "op": "aberturaPorContorno",
+     "ms": 1333.7016049999947
+    },
+    {
+     "i": 338,
+     "op": "aberturaPorContorno",
+     "ms": 1305.2527999999947
+    }
+   ]
+  },
+  "final": {
+   "areaM2": 130.37686867997652,
+   "lascas": 127,
+   "cantosAlinhados": 1109,
+   "facesComCantoAlinhado": 560,
+   "triangulos": 25843,
+   "quadrilateros": 205640,
+   "poligonos": 2572
+  },
+  "contagem": {
+   "alinhadasNoComeco": 9683,
+   "facesNaChapa": 75812,
+   "porPasso": [
+    {
+     "i": 91,
+     "op": "aberturaPorContorno",
+     "consumidas": 139,
+     "alteradas": 9544,
+     "resolvidas": 9536,
+     "orfaosNovos": 0,
+     "facesAntes": 152392,
+     "facesDepois": 155695
+    },
+    {
+     "i": 419,
+     "op": "friso",
+     "consumidas": 0,
+     "alteradas": 0,
+     "resolvidas": 0,
+     "orfaosNovos": 1,
+     "facesAntes": 208431,
+     "facesDepois": 208431
+    },
+    {
+     "i": 422,
+     "op": "friso",
+     "consumidas": 0,
+     "alteradas": 0,
+     "resolvidas": 0,
+     "orfaosNovos": 1,
+     "facesAntes": 208431,
+     "facesDepois": 208431
+    },
+    {
+     "i": 425,
+     "op": "friso",
+     "consumidas": 0,
+     "alteradas": 0,
+     "resolvidas": 0,
+     "orfaosNovos": 1,
+     "facesAntes": 208431,
+     "facesDepois": 208431
+    },
+    {
+     "i": 428,
+     "op": "friso",
+     "consumidas": 0,
+     "alteradas": 0,
+     "resolvidas": 0,
+     "orfaosNovos": 1,
+     "facesAntes": 208431,
+     "facesDepois": 208431
+    }
+   ]
+  }
+ },
+ {
+  "lado": "tirando",
+  "modo": "contar",
+  "peca": "furgao-realista",
+  "totalMs": 98469.288871,
+  "juncao": {
+   "stats": {
+    "gaiola": 12514,
+    "peles": {
+     "externa": {
+      "gaiola": 12514,
+      "coplanar": 6932,
+      "juntada": 6932,
+      "naoCoplanar": 5582,
+      "semLaco": 0,
+      "usadoPorFora": 0,
+      "deCurva": 0,
+      "verticesRemovidos": 6932,
+      "facesTiradas": 20458,
+      "triangulada": 1356,
+      "transicao": 1356
+     },
+     "interna": {
+      "gaiola": 12514,
+      "coplanar": 6696,
+      "juntada": 6696,
+      "naoCoplanar": 5818,
+      "semLaco": 0,
+      "usadoPorFora": 0,
+      "deCurva": 0,
+      "verticesRemovidos": 6696,
+      "facesTiradas": 19825,
+      "triangulada": 1329,
+      "transicao": 1329
+     }
+    },
+    "triangulosNovos": 15936,
+    "idsDeFora": 13251,
+    "alinhadosTirados": 15992,
+    "verticesRemovidos": 29620,
+    "facesTiradas": 40283
+   },
+   "ms": 1016.0242269999999
+  },
+  "contas": {
+   "frisosSimulados": 11,
+   "frisosQueMexeramNaChapa": 0,
+   "passosEnvolvidos": 12
+  },
+  "erro": null,
+  "faces": 233403,
+  "vertices": 222994,
+  "orfaos": [
+   {
+    "passo": 419,
+    "op": "friso",
+    "ref": "superficie",
+    "motivo": "a face da chapa sob a linha 'abaArcoDianteiroEsquerdo' mudou depois do passo 0; o friso lê a superfície como o passo a gerou"
+   },
+   {
+    "passo": 420,
+    "op": "parte",
+    "ref": "sel.origem",
+    "motivo": "origem friso:40 inexistente ou ainda não criada"
+   },
+   {
+    "passo": 420,
+    "op": "parte",
+    "ref": "sel",
+    "motivo": "seleção vazia: nenhum alvo válido foi encontrado"
+   },
+   {
+    "passo": 420,
+    "op": "parte",
+    "ref": "sel",
+    "motivo": "seleção vazia para faces: nenhum alvo de face válido foi encontrado"
+   },
+   {
+    "passo": 421,
+    "op": "material",
+    "ref": "sel.origem",
+    "motivo": "origem friso:40 inexistente ou ainda não criada"
+   },
+   {
+    "passo": 421,
+    "op": "material",
+    "ref": "sel",
+    "motivo": "seleção vazia: nenhum alvo válido foi encontrado"
+   },
+   {
+    "passo": 421,
+    "op": "material",
+    "ref": "sel",
+    "motivo": "seleção vazia para faces: nenhum alvo de face válido foi encontrado"
+   },
+   {
+    "passo": 422,
+    "op": "friso",
+    "ref": "superficie",
+    "motivo": "a face da chapa sob a linha 'abaArcoDianteiroDireito' mudou depois do passo 0; o friso lê a superfície como o passo a gerou"
+   },
+   {
+    "passo": 423,
+    "op": "parte",
+    "ref": "sel.origem",
+    "motivo": "origem friso:41 inexistente ou ainda não criada"
+   },
+   {
+    "passo": 423,
+    "op": "parte",
+    "ref": "sel",
+    "motivo": "seleção vazia: nenhum alvo válido foi encontrado"
+   },
+   {
+    "passo": 423,
+    "op": "parte",
+    "ref": "sel",
+    "motivo": "seleção vazia para faces: nenhum alvo de face válido foi encontrado"
+   },
+   {
+    "passo": 424,
+    "op": "material",
+    "ref": "sel.origem",
+    "motivo": "origem friso:41 inexistente ou ainda não criada"
+   },
+   {
+    "passo": 424,
+    "op": "material",
+    "ref": "sel",
+    "motivo": "seleção vazia: nenhum alvo válido foi encontrado"
+   },
+   {
+    "passo": 424,
+    "op": "material",
+    "ref": "sel",
+    "motivo": "seleção vazia para faces: nenhum alvo de face válido foi encontrado"
+   },
+   {
+    "passo": 425,
+    "op": "friso",
+    "ref": "superficie",
+    "motivo": "a face da chapa sob a linha 'abaArcoTraseiroEsquerdo' mudou depois do passo 0; o friso lê a superfície como o passo a gerou"
+   },
+   {
+    "passo": 426,
+    "op": "parte",
+    "ref": "sel.origem",
+    "motivo": "origem friso:42 inexistente ou ainda não criada"
+   },
+   {
+    "passo": 426,
+    "op": "parte",
+    "ref": "sel",
+    "motivo": "seleção vazia: nenhum alvo válido foi encontrado"
+   },
+   {
+    "passo": 426,
+    "op": "parte",
+    "ref": "sel",
+    "motivo": "seleção vazia para faces: nenhum alvo de face válido foi encontrado"
+   },
+   {
+    "passo": 427,
+    "op": "material",
+    "ref": "sel.origem",
+    "motivo": "origem friso:42 inexistente ou ainda não criada"
+   },
+   {
+    "passo": 427,
+    "op": "material",
+    "ref": "sel",
+    "motivo": "seleção vazia: nenhum alvo válido foi encontrado"
+   },
+   {
+    "passo": 427,
+    "op": "material",
+    "ref": "sel",
+    "motivo": "seleção vazia para faces: nenhum alvo de face válido foi encontrado"
+   },
+   {
+    "passo": 428,
+    "op": "friso",
+    "ref": "superficie",
+    "motivo": "a face da chapa sob a linha 'abaArcoTraseiroDireito' mudou depois do passo 0; o friso lê a superfície como o passo a gerou"
+   },
+   {
+    "passo": 429,
+    "op": "parte",
+    "ref": "sel.origem",
+    "motivo": "origem friso:43 inexistente ou ainda não criada"
+   },
+   {
+    "passo": 429,
+    "op": "parte",
+    "ref": "sel",
+    "motivo": "seleção vazia: nenhum alvo válido foi encontrado"
+   },
+   {
+    "passo": 429,
+    "op": "parte",
+    "ref": "sel",
+    "motivo": "seleção vazia para faces: nenhum alvo de face válido foi encontrado"
+   },
+   {
+    "passo": 430,
+    "op": "material",
+    "ref": "sel.origem",
+    "motivo": "origem friso:43 inexistente ou ainda não criada"
+   },
+   {
+    "passo": 430,
+    "op": "material",
+    "ref": "sel",
+    "motivo": "seleção vazia: nenhum alvo válido foi encontrado"
+   },
+   {
+    "passo": 430,
+    "op": "material",
+    "ref": "sel",
+    "motivo": "seleção vazia para faces: nenhum alvo de face válido foi encontrado"
+   }
+  ],
+  "perfil": {
+   "totalMs": 97819.91797299986,
+   "passos": 739,
+   "porOperacao": [
+    {
+     "op": "aberturaPorContorno",
+     "passos": 17,
+     "ms": 46775.18940900001,
+     "maiorMs": 14569.527702000003,
+     "parte": 0.47817653478211714
+    },
+    {
+     "op": "friso",
+     "passos": 32,
+     "ms": 12517.714015000016,
+     "maiorMs": 541.8964680000008,
+     "parte": 0.12796692406198032
+    },
+    {
+     "op": "subdivisao",
+     "passos": 34,
+     "ms": 11755.40066599999,
+     "maiorMs": 2500.031372,
+     "parte": 0.12017389617158239
+    },
+    {
+     "op": "subtrair",
+     "passos": 18,
+     "ms": 10328.886886999957,
+     "maiorMs": 956.4572110000008,
+     "parte": 0.10559083570128248
+    },
+    {
+     "op": "unir",
+     "passos": 6,
+     "ms": 3577.5485099999933,
+     "maiorMs": 834.1824349999952,
+     "parte": 0.03657280218725458
+    },
+    {
+     "op": "limparLascas",
+     "passos": 4,
+     "ms": 3105.0203239999973,
+     "maiorMs": 944.429277999996,
+     "parte": 0.03174220944304044
+    },
+    {
+     "op": "lathe",
+     "passos": 63,
+     "ms": 2901.0039830000023,
+     "maiorMs": 76.30559799999901,
+     "parte": 0.02965657754692387
+    },
+    {
+     "op": "extrusao",
+     "passos": 35,
+     "ms": 1832.2027490000328,
+     "maiorMs": 79.56156499999634,
+     "parte": 0.018730364806743706
+    },
+    {
+     "op": "intersectar",
+     "passos": 4,
+     "ms": 1782.6515529999888,
+     "maiorMs": 492.8502679999947,
+     "parte": 0.018223809526113428
+    },
+    {
+     "op": "material",
+     "passos": 188,
+     "ms": 1426.9156829999092,
+     "maiorMs": 570.4644979999866,
+     "parte": 0.01458716908139061
+    },
+    {
+     "op": "parte",
+     "passos": 164,
+     "ms": 1002.2556829999776,
+     "maiorMs": 443.7572999999975,
+     "parte": 0.010245926430613232
+    },
+    {
+     "op": "cubo",
+     "passos": 8,
+     "ms": 425.6432289999939,
+     "maiorMs": 82.88431599999603,
+     "parte": 0.004351294069961083
+    },
+    {
+     "op": "rotaciona",
+     "passos": 75,
+     "ms": 89.84795900004247,
+     "maiorMs": 7.764944000002288,
+     "parte": 0.0009185037246181518
+    },
+    {
+     "op": "transladar",
+     "passos": 35,
+     "ms": 80.73200299996097,
+     "maiorMs": 11.28403999999864,
+     "parte": 0.0008253125199128109
+    },
+    {
+     "op": "liso",
+     "passos": 21,
+     "ms": 72.93036200002825,
+     "maiorMs": 12.590003999997862,
+     "parte": 0.0007455573824970739
+    },
+    {
+     "op": "solido",
+     "passos": 16,
+     "ms": 67.46781299999566,
+     "maiorMs": 18.747764999992796,
+     "parte": 0.0006897144712247463
+    },
+    {
+     "op": "arranja",
+     "passos": 12,
+     "ms": 48.94757199997548,
+     "maiorMs": 12.17774699999427,
+     "parte": 0.0005003845128298506
+    },
+    {
+     "op": "loft",
+     "passos": 7,
+     "ms": 29.559572999976808,
+     "maiorMs": 7.496168999990914,
+     "parte": 0.00030218357991401923
+    }
+   ],
+   "maisCaros": [
+    {
+     "i": 92,
+     "op": "aberturaPorContorno",
+     "ms": 14569.527702000003
+    },
+    {
+     "i": 91,
+     "op": "aberturaPorContorno",
+     "ms": 14301.517196
+    },
+    {
+     "i": 0,
+     "op": "subdivisao",
+     "ms": 2500.031372
+    },
+    {
+     "i": 354,
+     "op": "aberturaPorContorno",
+     "ms": 1731.1226840000018
+    },
+    {
+     "i": 378,
+     "op": "aberturaPorContorno",
+     "ms": 1577.0993089999974
+    },
+    {
+     "i": 111,
+     "op": "aberturaPorContorno",
+     "ms": 1383.405402000004
+    },
+    {
+     "i": 112,
+     "op": "aberturaPorContorno",
+     "ms": 1363.8776960000032
+    },
+    {
+     "i": 360,
+     "op": "aberturaPorContorno",
+     "ms": 1326.784348000001
+    },
+    {
+     "i": 372,
+     "op": "aberturaPorContorno",
+     "ms": 1283.909399000011
+    },
+    {
+     "i": 338,
+     "op": "aberturaPorContorno",
+     "ms": 1206.434988999994
+    }
+   ]
+  },
+  "final": {
+   "areaM2": 130.37686876882955,
+   "lascas": 127,
+   "cantosAlinhados": 1109,
+   "facesComCantoAlinhado": 560,
+   "triangulos": 25619,
+   "quadrilateros": 205312,
+   "poligonos": 2472
+  },
+  "contagem": {
+   "alinhadasNoComeco": 2505,
+   "facesNaChapa": 75812,
+   "porPasso": [
+    {
+     "i": 91,
+     "op": "aberturaPorContorno",
+     "consumidas": 16,
+     "alteradas": 2489,
+     "resolvidas": 2481,
+     "orfaosNovos": 0,
+     "facesAntes": 152392,
+     "facesDepois": 155406
+    },
+    {
+     "i": 419,
+     "op": "friso",
+     "consumidas": 0,
+     "alteradas": 0,
+     "resolvidas": 0,
+     "orfaosNovos": 1,
+     "facesAntes": 207779,
+     "facesDepois": 207779
+    },
+    {
+     "i": 422,
+     "op": "friso",
+     "consumidas": 0,
+     "alteradas": 0,
+     "resolvidas": 0,
+     "orfaosNovos": 1,
+     "facesAntes": 207779,
+     "facesDepois": 207779
+    },
+    {
+     "i": 425,
+     "op": "friso",
+     "consumidas": 0,
+     "alteradas": 0,
+     "resolvidas": 0,
+     "orfaosNovos": 1,
+     "facesAntes": 207779,
+     "facesDepois": 207779
+    },
+    {
+     "i": 428,
+     "op": "friso",
+     "consumidas": 0,
+     "alteradas": 0,
+     "resolvidas": 0,
+     "orfaosNovos": 1,
+     "facesAntes": 207779,
+     "facesDepois": 207779
+    }
+   ]
+  }
+ }
+]

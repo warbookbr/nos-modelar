@@ -7,8 +7,8 @@
 1. [processo e CI](2026-11-26-processo-e-ci.md). Território: `.github/workflows/`, `tools/gates.mjs`, `tools/mapa/planos.mjs`, `tools/mapa/mapa.mjs`, `docs/MAPA.md`, `tools/reguas-de-texto/` e os testes. O envio sem vermelho falso, as regras de texto como régua e o limite de planos de núcleo.
 2. [laço de modelagem mais rápido](2026-11-26-laco-de-modelagem-mais-rapido.md). Território: a dobra, o vinco oculto, a ferramenta das rodadas, o laço, a calibração do crítico, o navegador e a skill do laço. A rodada em minutos, com a decisão da pessoa gravada.
 3. [ferramentas e documentação](2026-11-26-ferramentas-e-documentacao.md). Território: o registro de ferramentas, o `tools/README.md`, o roteador e os roteiros, a página de entrada, cinco agentes, `.claude/settings.json` e `.mcp.json`. Toda ferramenta registrada e o roteador cobrindo o trabalho inteiro.
-4. [reduzir polígonos](2026-11-27-reduzir-poligonos.md). Território: o redutor de malha novo, as duas exportações, o `descrever` e as peças do furgão realista. A malha exportada com menos faces e desvio medido, e as peças pequenas densas reduzidas na origem.
-5. [robô humanoide](2026-11-14-modelagem-de-robo.md). Território: o robô e o esqueleto.
+4. [robô humanoide](2026-11-14-modelagem-de-robo.md). Território: o robô e o esqueleto.
+5. [menos polígonos na origem](2026-11-30-gaiola-rala-na-origem.md). Território: o furgão, a tolerância nas ferramentas de revolução e de perfil, o descrever. A receita, as ferramentas e a subdivisão com menos faces.
 6. [topologia ortogonal de vão em contorno](2026-11-24-topologia-ortogonal-de-vao-em-contorno.md). Território: o carro quadrado, a faixa de contorno, a gaiola por rede e a abertura por contorno. A lataria do carro quadrado igual à foto, cada correção aprovada pela pessoa.
 
 A lista está em ordem de prioridade. A ordem desempata quando dois planos precisam do mesmo arquivo: o de menor prioridade espera ou pede à pessoa que mude o território.
