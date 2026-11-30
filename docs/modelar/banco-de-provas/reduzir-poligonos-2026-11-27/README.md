@@ -1,6 +1,6 @@
 # Reduzir polígonos: o redutor de malha, a exportação e o aviso de densidade (fatias 1 e 2)
 
-Pasta da fatia 1 do plano [reduzir polígonos](../../planos/2026-11-27-reduzir-poligonos.md), medida em 2026-11-27 sobre o `furgao-realista` (262.947 faces, 521.976 triângulos). O redutor é `tools/modelar/reduzir-malha.mjs`, uma função pura sobre a malha neutra que remove vértices por colapso de meia-aresta, sem criar posição nova, e recusa o colapso que passa do teto de distância ou de normal. Na fatia 2 ele virou a opção `--reduzir` de `exportar:obj`.
+Pasta da fatia 1 do plano [reduzir polígonos](../../decisoes/PLANOS-ENCERRADOS.md), medida em 2026-11-27 sobre o `furgao-realista` (262.947 faces, 521.976 triângulos). O redutor é `tools/modelar/reduzir-malha.mjs`, uma função pura sobre a malha neutra que remove vértices por colapso de meia-aresta, sem criar posição nova, e recusa o colapso que passa do teto de distância ou de normal. Na fatia 2 ele virou a opção `--reduzir` de `exportar:obj`.
 
 ## O que ficou medido
 
