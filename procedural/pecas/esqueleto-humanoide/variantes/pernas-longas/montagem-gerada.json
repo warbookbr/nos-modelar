@@ -1,0 +1,1562 @@
+{
+  "formato": "mecanifica.montagem-do-esqueleto@1",
+  "nota": "Gerado de esqueleto.encaixes em proporcoes.json por npm run esqueleto (esqueleto-humanoide-pernas-longas). Não edite à mão. Cada cadeia de juntas com atuador é posta pelas portas, e a primeira peça dela leva a pose que alinha o eixo da primeira junta e a direção até a última ao esqueleto; o lado espelhado usa as mesmas receitas, com rotação própria.",
+  "montagem": {
+    "formato": "mecanifica.montagem",
+    "versao": 5,
+    "id": "esqueleto-humanoide-pernas-longas-encaixes",
+    "instancias": [
+      {
+        "id": "carcaca-quadril-direito",
+        "alvo": {
+          "tipo": "peca",
+          "ref": "esqueleto-humanoide-pernas-longas.quadril-direito.carcaca"
+        },
+        "pose": {
+          "rotacao": [
+            [
+              0,
+              -1,
+              0
+            ],
+            [
+              0,
+              0,
+              -1
+            ],
+            [
+              1,
+              0,
+              0
+            ]
+          ],
+          "deslocamento": [
+            0.165,
+            0.96448,
+            0
+          ]
+        }
+      },
+      {
+        "id": "saida-quadril-direito",
+        "alvo": {
+          "tipo": "peca",
+          "ref": "esqueleto-humanoide-pernas-longas.quadril-direito.saida"
+        }
+      },
+      {
+        "id": "elo-joelho-direito",
+        "alvo": {
+          "tipo": "peca",
+          "ref": "esqueleto-humanoide-pernas-longas.joelho-direito.elo"
+        }
+      },
+      {
+        "id": "carcaca-joelho-direito",
+        "alvo": {
+          "tipo": "peca",
+          "ref": "esqueleto-humanoide-pernas-longas.joelho-direito.carcaca"
+        }
+      },
+      {
+        "id": "saida-joelho-direito",
+        "alvo": {
+          "tipo": "peca",
+          "ref": "esqueleto-humanoide-pernas-longas.joelho-direito.saida"
+        }
+      },
+      {
+        "id": "elo-tornozelo-direito",
+        "alvo": {
+          "tipo": "peca",
+          "ref": "esqueleto-humanoide-pernas-longas.tornozelo-direito.elo"
+        }
+      },
+      {
+        "id": "carcaca-tornozelo-direito",
+        "alvo": {
+          "tipo": "peca",
+          "ref": "esqueleto-humanoide-pernas-longas.tornozelo-direito.carcaca"
+        }
+      },
+      {
+        "id": "saida-tornozelo-direito",
+        "alvo": {
+          "tipo": "peca",
+          "ref": "esqueleto-humanoide-pernas-longas.tornozelo-direito.saida"
+        }
+      },
+      {
+        "id": "carcaca-quadril-esquerdo",
+        "alvo": {
+          "tipo": "peca",
+          "ref": "esqueleto-humanoide-pernas-longas.quadril-direito.carcaca"
+        },
+        "pose": {
+          "rotacao": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              0,
+              0
+            ]
+          ],
+          "deslocamento": [
+            -0.165,
+            0.96448,
+            0
+          ]
+        }
+      },
+      {
+        "id": "saida-quadril-esquerdo",
+        "alvo": {
+          "tipo": "peca",
+          "ref": "esqueleto-humanoide-pernas-longas.quadril-direito.saida"
+        }
+      },
+      {
+        "id": "elo-joelho-esquerdo",
+        "alvo": {
+          "tipo": "peca",
+          "ref": "esqueleto-humanoide-pernas-longas.joelho-direito.elo"
+        }
+      },
+      {
+        "id": "carcaca-joelho-esquerdo",
+        "alvo": {
+          "tipo": "peca",
+          "ref": "esqueleto-humanoide-pernas-longas.joelho-direito.carcaca"
+        }
+      },
+      {
+        "id": "saida-joelho-esquerdo",
+        "alvo": {
+          "tipo": "peca",
+          "ref": "esqueleto-humanoide-pernas-longas.joelho-direito.saida"
+        }
+      },
+      {
+        "id": "elo-tornozelo-esquerdo",
+        "alvo": {
+          "tipo": "peca",
+          "ref": "esqueleto-humanoide-pernas-longas.tornozelo-direito.elo"
+        }
+      },
+      {
+        "id": "carcaca-tornozelo-esquerdo",
+        "alvo": {
+          "tipo": "peca",
+          "ref": "esqueleto-humanoide-pernas-longas.tornozelo-direito.carcaca"
+        }
+      },
+      {
+        "id": "saida-tornozelo-esquerdo",
+        "alvo": {
+          "tipo": "peca",
+          "ref": "esqueleto-humanoide-pernas-longas.tornozelo-direito.saida"
+        }
+      }
+    ],
+    "relacoes": [],
+    "etapas": [
+      "carcaca-quadril-direito",
+      "saida-quadril-direito",
+      "elo-joelho-direito",
+      "carcaca-joelho-direito",
+      "saida-joelho-direito",
+      "elo-tornozelo-direito",
+      "carcaca-tornozelo-direito",
+      "saida-tornozelo-direito",
+      "carcaca-quadril-esquerdo",
+      "saida-quadril-esquerdo",
+      "elo-joelho-esquerdo",
+      "carcaca-joelho-esquerdo",
+      "saida-joelho-esquerdo",
+      "elo-tornozelo-esquerdo",
+      "carcaca-tornozelo-esquerdo",
+      "saida-tornozelo-esquerdo"
+    ],
+    "vinculos": [],
+    "posicoes": [
+      {
+        "id": "saida-quadril-direito-no-eixo",
+        "instancia": "saida-quadril-direito",
+        "porta": "eixo-da-saida",
+        "em": {
+          "instancia": "carcaca-quadril-direito",
+          "porta": "eixo"
+        },
+        "unidade": "mm",
+        "afastamento": 0,
+        "giro": -90
+      },
+      {
+        "id": "elo-joelho-direito-na-saida",
+        "instancia": "elo-joelho-direito",
+        "porta": "boca-a",
+        "em": {
+          "instancia": "saida-quadril-direito",
+          "porta": "saida"
+        },
+        "unidade": "mm",
+        "afastamento": 0
+      },
+      {
+        "id": "carcaca-joelho-direito-no-elo",
+        "instancia": "carcaca-joelho-direito",
+        "porta": "fixacao",
+        "em": {
+          "instancia": "elo-joelho-direito",
+          "porta": "boca-b"
+        },
+        "unidade": "mm",
+        "afastamento": 0
+      },
+      {
+        "id": "saida-joelho-direito-no-eixo",
+        "instancia": "saida-joelho-direito",
+        "porta": "eixo-da-saida",
+        "em": {
+          "instancia": "carcaca-joelho-direito",
+          "porta": "eixo"
+        },
+        "unidade": "mm",
+        "afastamento": 0,
+        "giro": 90
+      },
+      {
+        "id": "elo-tornozelo-direito-na-saida",
+        "instancia": "elo-tornozelo-direito",
+        "porta": "boca-a",
+        "em": {
+          "instancia": "saida-joelho-direito",
+          "porta": "saida"
+        },
+        "unidade": "mm",
+        "afastamento": 0
+      },
+      {
+        "id": "carcaca-tornozelo-direito-no-elo",
+        "instancia": "carcaca-tornozelo-direito",
+        "porta": "fixacao",
+        "em": {
+          "instancia": "elo-tornozelo-direito",
+          "porta": "boca-b"
+        },
+        "unidade": "mm",
+        "afastamento": 0
+      },
+      {
+        "id": "saida-tornozelo-direito-no-eixo",
+        "instancia": "saida-tornozelo-direito",
+        "porta": "eixo-da-saida",
+        "em": {
+          "instancia": "carcaca-tornozelo-direito",
+          "porta": "eixo"
+        },
+        "unidade": "mm",
+        "afastamento": 0,
+        "giro": -90
+      },
+      {
+        "id": "saida-quadril-esquerdo-no-eixo",
+        "instancia": "saida-quadril-esquerdo",
+        "porta": "eixo-da-saida",
+        "em": {
+          "instancia": "carcaca-quadril-esquerdo",
+          "porta": "eixo"
+        },
+        "unidade": "mm",
+        "afastamento": 0,
+        "giro": 90
+      },
+      {
+        "id": "elo-joelho-esquerdo-na-saida",
+        "instancia": "elo-joelho-esquerdo",
+        "porta": "boca-a",
+        "em": {
+          "instancia": "saida-quadril-esquerdo",
+          "porta": "saida"
+        },
+        "unidade": "mm",
+        "afastamento": 0
+      },
+      {
+        "id": "carcaca-joelho-esquerdo-no-elo",
+        "instancia": "carcaca-joelho-esquerdo",
+        "porta": "fixacao",
+        "em": {
+          "instancia": "elo-joelho-esquerdo",
+          "porta": "boca-b"
+        },
+        "unidade": "mm",
+        "afastamento": 0,
+        "giro": 180
+      },
+      {
+        "id": "saida-joelho-esquerdo-no-eixo",
+        "instancia": "saida-joelho-esquerdo",
+        "porta": "eixo-da-saida",
+        "em": {
+          "instancia": "carcaca-joelho-esquerdo",
+          "porta": "eixo"
+        },
+        "unidade": "mm",
+        "afastamento": 0,
+        "giro": -90
+      },
+      {
+        "id": "elo-tornozelo-esquerdo-na-saida",
+        "instancia": "elo-tornozelo-esquerdo",
+        "porta": "boca-a",
+        "em": {
+          "instancia": "saida-joelho-esquerdo",
+          "porta": "saida"
+        },
+        "unidade": "mm",
+        "afastamento": 0
+      },
+      {
+        "id": "carcaca-tornozelo-esquerdo-no-elo",
+        "instancia": "carcaca-tornozelo-esquerdo",
+        "porta": "fixacao",
+        "em": {
+          "instancia": "elo-tornozelo-esquerdo",
+          "porta": "boca-b"
+        },
+        "unidade": "mm",
+        "afastamento": 0,
+        "giro": 180
+      },
+      {
+        "id": "saida-tornozelo-esquerdo-no-eixo",
+        "instancia": "saida-tornozelo-esquerdo",
+        "porta": "eixo-da-saida",
+        "em": {
+          "instancia": "carcaca-tornozelo-esquerdo",
+          "porta": "eixo"
+        },
+        "unidade": "mm",
+        "afastamento": 0,
+        "giro": 90
+      }
+    ]
+  },
+  "receitas": {
+    "esqueleto-humanoide-pernas-longas.quadril-direito.carcaca": {
+      "meta": {
+        "nome": "esqueleto-humanoide-pernas-longas.quadril-direito.carcaca"
+      },
+      "CHAMADAS_COMPOSICOES": [
+        {
+          "id": "carcaca",
+          "composicao": "atuador-de-junta.cilindrico.carcaca",
+          "argumentos": {
+            "emCabo": [
+              0.048,
+              0.0265,
+              0
+            ],
+            "centroDoCabo": [
+              0.062,
+              0.0265,
+              0
+            ],
+            "eixoDoCabo": [
+              1,
+              0,
+              0
+            ],
+            "extensaoDoCabo": 0.012,
+            "emFuroF": [
+              0.05173725382063205,
+              0,
+              0.02143027221244503
+            ],
+            "emFuroS": [
+              0.02004818585549492,
+              0,
+              0.008304230482322447
+            ],
+            "furosF": 8,
+            "grausF": 45,
+            "furosS": 8,
+            "grausS": 45,
+            "diametroF": 0.0055,
+            "raioF": 0.056,
+            "anguloF": 112.5,
+            "diametroS": 0.004200000000000001,
+            "raioS": 0.0217,
+            "anguloS": -112.5,
+            "topo": [
+              0,
+              0.073,
+              0
+            ],
+            "cr0": 0,
+            "cy0": 0,
+            "cr1": 0.059,
+            "cy1": 0,
+            "cr2": 0.062,
+            "cy2": 0.003,
+            "cr3": 0.062,
+            "cy3": 0.01,
+            "cr4": 0.05,
+            "cy4": 0.01,
+            "cr5": 0.05,
+            "cy5": 0.062,
+            "cr6": 0.047,
+            "cy6": 0.065,
+            "cr7": 0,
+            "cy7": 0.065,
+            "sr0": 0,
+            "sy0": 0.065,
+            "sr1": 0.031,
+            "sy1": 0.065,
+            "sr2": 0.031,
+            "sy2": 0.07,
+            "sr3": 0.028,
+            "sy3": 0.073,
+            "sr4": 0,
+            "sy4": 0.073,
+            "kr0": 0,
+            "ky0": 0,
+            "kr1": 0.006,
+            "ky1": 0,
+            "kr2": 0.006,
+            "ky2": 0.014,
+            "kr3": 0,
+            "ky3": 0.014,
+            "ffr0": 0,
+            "ffy0": -0.001,
+            "ffr1": 0.00275,
+            "ffy1": -0.001,
+            "ffr2": 0.00275,
+            "ffy2": 0.011,
+            "ffr3": 0,
+            "ffy3": 0.011,
+            "fsr0": 0,
+            "fsy0": 0.066,
+            "fsr1": 0.0021000000000000003,
+            "fsy1": 0.066,
+            "fsr2": 0.0021000000000000003,
+            "fsy2": 0.074,
+            "fsr3": 0,
+            "fsy3": 0.074,
+            "centroDoEixo": [
+              0,
+              0.065,
+              0
+            ],
+            "raioDoEixo": 0.05,
+            "raioDoEixoDaSaida": 0.031,
+            "inicioDoEixo": -0.055,
+            "fimDoEixoDaSaida": 0.008
+          }
+        }
+      ],
+      "PARAMS": {},
+      "TOPO": {},
+      "ALIASES": [],
+      "MATERIAIS": {}
+    },
+    "esqueleto-humanoide-pernas-longas.quadril-direito.saida": {
+      "meta": {
+        "nome": "esqueleto-humanoide-pernas-longas.quadril-direito.saida"
+      },
+      "CHAMADAS_COMPOSICOES": [
+        {
+          "id": "saida",
+          "composicao": "atuador-de-junta.cilindrico.saida",
+          "argumentos": {
+            "emCabo": [
+              0.048,
+              0.0265,
+              0
+            ],
+            "centroDoCabo": [
+              0.062,
+              0.0265,
+              0
+            ],
+            "eixoDoCabo": [
+              1,
+              0,
+              0
+            ],
+            "extensaoDoCabo": 0.012,
+            "emFuroF": [
+              0.05173725382063205,
+              0,
+              0.02143027221244503
+            ],
+            "emFuroS": [
+              0.02004818585549492,
+              0,
+              0.008304230482322447
+            ],
+            "furosF": 8,
+            "grausF": 45,
+            "furosS": 8,
+            "grausS": 45,
+            "diametroF": 0.0055,
+            "raioF": 0.056,
+            "anguloF": 112.5,
+            "diametroS": 0.004200000000000001,
+            "raioS": 0.0217,
+            "anguloS": -112.5,
+            "topo": [
+              0,
+              0.073,
+              0
+            ],
+            "cr0": 0,
+            "cy0": 0,
+            "cr1": 0.059,
+            "cy1": 0,
+            "cr2": 0.062,
+            "cy2": 0.003,
+            "cr3": 0.062,
+            "cy3": 0.01,
+            "cr4": 0.05,
+            "cy4": 0.01,
+            "cr5": 0.05,
+            "cy5": 0.062,
+            "cr6": 0.047,
+            "cy6": 0.065,
+            "cr7": 0,
+            "cy7": 0.065,
+            "sr0": 0,
+            "sy0": 0.065,
+            "sr1": 0.031,
+            "sy1": 0.065,
+            "sr2": 0.031,
+            "sy2": 0.07,
+            "sr3": 0.028,
+            "sy3": 0.073,
+            "sr4": 0,
+            "sy4": 0.073,
+            "kr0": 0,
+            "ky0": 0,
+            "kr1": 0.006,
+            "ky1": 0,
+            "kr2": 0.006,
+            "ky2": 0.014,
+            "kr3": 0,
+            "ky3": 0.014,
+            "ffr0": 0,
+            "ffy0": -0.001,
+            "ffr1": 0.00275,
+            "ffy1": -0.001,
+            "ffr2": 0.00275,
+            "ffy2": 0.011,
+            "ffr3": 0,
+            "ffy3": 0.011,
+            "fsr0": 0,
+            "fsy0": 0.066,
+            "fsr1": 0.0021000000000000003,
+            "fsy1": 0.066,
+            "fsr2": 0.0021000000000000003,
+            "fsy2": 0.074,
+            "fsr3": 0,
+            "fsy3": 0.074,
+            "centroDoEixo": [
+              0,
+              0.065,
+              0
+            ],
+            "raioDoEixo": 0.05,
+            "raioDoEixoDaSaida": 0.031,
+            "inicioDoEixo": -0.055,
+            "fimDoEixoDaSaida": 0.008
+          }
+        }
+      ],
+      "PARAMS": {},
+      "TOPO": {},
+      "ALIASES": [],
+      "MATERIAIS": {}
+    },
+    "esqueleto-humanoide-pernas-longas.joelho-direito.carcaca": {
+      "meta": {
+        "nome": "esqueleto-humanoide-pernas-longas.joelho-direito.carcaca"
+      },
+      "CHAMADAS_COMPOSICOES": [
+        {
+          "id": "carcaca",
+          "composicao": "atuador-de-junta.cilindrico.carcaca",
+          "argumentos": {
+            "emCabo": [
+              0.048,
+              0.0265,
+              0
+            ],
+            "centroDoCabo": [
+              0.062,
+              0.0265,
+              0
+            ],
+            "eixoDoCabo": [
+              1,
+              0,
+              0
+            ],
+            "extensaoDoCabo": 0.012,
+            "emFuroF": [
+              0.05173725382063205,
+              0,
+              0.02143027221244503
+            ],
+            "emFuroS": [
+              0.02004818585549492,
+              0,
+              0.008304230482322447
+            ],
+            "furosF": 8,
+            "grausF": 45,
+            "furosS": 8,
+            "grausS": 45,
+            "diametroF": 0.0055,
+            "raioF": 0.056,
+            "anguloF": 112.5,
+            "diametroS": 0.004200000000000001,
+            "raioS": 0.0217,
+            "anguloS": -112.5,
+            "topo": [
+              0,
+              0.073,
+              0
+            ],
+            "cr0": 0,
+            "cy0": 0,
+            "cr1": 0.059,
+            "cy1": 0,
+            "cr2": 0.062,
+            "cy2": 0.003,
+            "cr3": 0.062,
+            "cy3": 0.01,
+            "cr4": 0.05,
+            "cy4": 0.01,
+            "cr5": 0.05,
+            "cy5": 0.062,
+            "cr6": 0.047,
+            "cy6": 0.065,
+            "cr7": 0,
+            "cy7": 0.065,
+            "sr0": 0,
+            "sy0": 0.065,
+            "sr1": 0.031,
+            "sy1": 0.065,
+            "sr2": 0.031,
+            "sy2": 0.07,
+            "sr3": 0.028,
+            "sy3": 0.073,
+            "sr4": 0,
+            "sy4": 0.073,
+            "kr0": 0,
+            "ky0": 0,
+            "kr1": 0.006,
+            "ky1": 0,
+            "kr2": 0.006,
+            "ky2": 0.014,
+            "kr3": 0,
+            "ky3": 0.014,
+            "ffr0": 0,
+            "ffy0": -0.001,
+            "ffr1": 0.00275,
+            "ffy1": -0.001,
+            "ffr2": 0.00275,
+            "ffy2": 0.011,
+            "ffr3": 0,
+            "ffy3": 0.011,
+            "fsr0": 0,
+            "fsy0": 0.066,
+            "fsr1": 0.0021000000000000003,
+            "fsy1": 0.066,
+            "fsr2": 0.0021000000000000003,
+            "fsy2": 0.074,
+            "fsr3": 0,
+            "fsy3": 0.074,
+            "centroDoEixo": [
+              0,
+              0.065,
+              0
+            ],
+            "raioDoEixo": 0.05,
+            "raioDoEixoDaSaida": 0.031,
+            "inicioDoEixo": -0.055,
+            "fimDoEixoDaSaida": 0.008
+          }
+        }
+      ],
+      "PARAMS": {},
+      "TOPO": {},
+      "ALIASES": [],
+      "MATERIAIS": {}
+    },
+    "esqueleto-humanoide-pernas-longas.joelho-direito.saida": {
+      "meta": {
+        "nome": "esqueleto-humanoide-pernas-longas.joelho-direito.saida"
+      },
+      "CHAMADAS_COMPOSICOES": [
+        {
+          "id": "saida",
+          "composicao": "atuador-de-junta.cilindrico.saida",
+          "argumentos": {
+            "emCabo": [
+              0.048,
+              0.0265,
+              0
+            ],
+            "centroDoCabo": [
+              0.062,
+              0.0265,
+              0
+            ],
+            "eixoDoCabo": [
+              1,
+              0,
+              0
+            ],
+            "extensaoDoCabo": 0.012,
+            "emFuroF": [
+              0.05173725382063205,
+              0,
+              0.02143027221244503
+            ],
+            "emFuroS": [
+              0.02004818585549492,
+              0,
+              0.008304230482322447
+            ],
+            "furosF": 8,
+            "grausF": 45,
+            "furosS": 8,
+            "grausS": 45,
+            "diametroF": 0.0055,
+            "raioF": 0.056,
+            "anguloF": 112.5,
+            "diametroS": 0.004200000000000001,
+            "raioS": 0.0217,
+            "anguloS": -112.5,
+            "topo": [
+              0,
+              0.073,
+              0
+            ],
+            "cr0": 0,
+            "cy0": 0,
+            "cr1": 0.059,
+            "cy1": 0,
+            "cr2": 0.062,
+            "cy2": 0.003,
+            "cr3": 0.062,
+            "cy3": 0.01,
+            "cr4": 0.05,
+            "cy4": 0.01,
+            "cr5": 0.05,
+            "cy5": 0.062,
+            "cr6": 0.047,
+            "cy6": 0.065,
+            "cr7": 0,
+            "cy7": 0.065,
+            "sr0": 0,
+            "sy0": 0.065,
+            "sr1": 0.031,
+            "sy1": 0.065,
+            "sr2": 0.031,
+            "sy2": 0.07,
+            "sr3": 0.028,
+            "sy3": 0.073,
+            "sr4": 0,
+            "sy4": 0.073,
+            "kr0": 0,
+            "ky0": 0,
+            "kr1": 0.006,
+            "ky1": 0,
+            "kr2": 0.006,
+            "ky2": 0.014,
+            "kr3": 0,
+            "ky3": 0.014,
+            "ffr0": 0,
+            "ffy0": -0.001,
+            "ffr1": 0.00275,
+            "ffy1": -0.001,
+            "ffr2": 0.00275,
+            "ffy2": 0.011,
+            "ffr3": 0,
+            "ffy3": 0.011,
+            "fsr0": 0,
+            "fsy0": 0.066,
+            "fsr1": 0.0021000000000000003,
+            "fsy1": 0.066,
+            "fsr2": 0.0021000000000000003,
+            "fsy2": 0.074,
+            "fsr3": 0,
+            "fsy3": 0.074,
+            "centroDoEixo": [
+              0,
+              0.065,
+              0
+            ],
+            "raioDoEixo": 0.05,
+            "raioDoEixoDaSaida": 0.031,
+            "inicioDoEixo": -0.055,
+            "fimDoEixoDaSaida": 0.008
+          }
+        }
+      ],
+      "PARAMS": {},
+      "TOPO": {},
+      "ALIASES": [],
+      "MATERIAIS": {}
+    },
+    "esqueleto-humanoide-pernas-longas.joelho-direito.elo": {
+      "meta": {
+        "nome": "esqueleto-humanoide-pernas-longas.joelho-direito.elo"
+      },
+      "CHAMADAS_COMPOSICOES": [
+        {
+          "id": "elo",
+          "composicao": "elo-entre-juntas.chapa",
+          "argumentos": {
+            "chapaRaio": 0.065,
+            "chapaRaioNegativo": -0.065,
+            "chapaComprimento": 0.44824,
+            "chapaEspessura": 0.006,
+            "planoB": [
+              0,
+              0,
+              0.44824
+            ],
+            "pivoDaBocaB": [
+              0,
+              0,
+              0.44824
+            ],
+            "furoRaioA": 0.0021000000000000003,
+            "furoAlturaA": 0.008,
+            "furoEmA": [
+              0.02004818585549492,
+              -0.001,
+              0.008304230482322447
+            ],
+            "furosA": 8,
+            "grausA": 45,
+            "anguloA": -67.5,
+            "diametroA": 0.004200000000000001,
+            "raioA": 0.0217,
+            "passagemRaioA": 0.001,
+            "passagemEmA": [
+              0,
+              -0.001,
+              0
+            ],
+            "furoRaioB": 0.00275,
+            "furoAlturaB": 0.008,
+            "furoEmB": [
+              0.05173725382063205,
+              -0.001,
+              0.469670272212445
+            ],
+            "furosB": 8,
+            "grausB": 45,
+            "anguloB": -67.5,
+            "diametroB": 0.0055,
+            "raioB": 0.056,
+            "passagemRaioB": 0.001,
+            "passagemEmB": [
+              0,
+              -0.001,
+              0.44824
+            ]
+          }
+        }
+      ],
+      "PARAMS": {},
+      "TOPO": {},
+      "ALIASES": [],
+      "MATERIAIS": {}
+    },
+    "esqueleto-humanoide-pernas-longas.tornozelo-direito.carcaca": {
+      "meta": {
+        "nome": "esqueleto-humanoide-pernas-longas.tornozelo-direito.carcaca"
+      },
+      "CHAMADAS_COMPOSICOES": [
+        {
+          "id": "carcaca",
+          "composicao": "atuador-de-junta.cilindrico.carcaca",
+          "argumentos": {
+            "emCabo": [
+              0.048,
+              0.0265,
+              0
+            ],
+            "centroDoCabo": [
+              0.062,
+              0.0265,
+              0
+            ],
+            "eixoDoCabo": [
+              1,
+              0,
+              0
+            ],
+            "extensaoDoCabo": 0.012,
+            "emFuroF": [
+              0.05173725382063205,
+              0,
+              0.02143027221244503
+            ],
+            "emFuroS": [
+              0.02004818585549492,
+              0,
+              0.008304230482322447
+            ],
+            "furosF": 8,
+            "grausF": 45,
+            "furosS": 8,
+            "grausS": 45,
+            "diametroF": 0.0055,
+            "raioF": 0.056,
+            "anguloF": 112.5,
+            "diametroS": 0.004200000000000001,
+            "raioS": 0.0217,
+            "anguloS": -112.5,
+            "topo": [
+              0,
+              0.073,
+              0
+            ],
+            "cr0": 0,
+            "cy0": 0,
+            "cr1": 0.059,
+            "cy1": 0,
+            "cr2": 0.062,
+            "cy2": 0.003,
+            "cr3": 0.062,
+            "cy3": 0.01,
+            "cr4": 0.05,
+            "cy4": 0.01,
+            "cr5": 0.05,
+            "cy5": 0.062,
+            "cr6": 0.047,
+            "cy6": 0.065,
+            "cr7": 0,
+            "cy7": 0.065,
+            "sr0": 0,
+            "sy0": 0.065,
+            "sr1": 0.031,
+            "sy1": 0.065,
+            "sr2": 0.031,
+            "sy2": 0.07,
+            "sr3": 0.028,
+            "sy3": 0.073,
+            "sr4": 0,
+            "sy4": 0.073,
+            "kr0": 0,
+            "ky0": 0,
+            "kr1": 0.006,
+            "ky1": 0,
+            "kr2": 0.006,
+            "ky2": 0.014,
+            "kr3": 0,
+            "ky3": 0.014,
+            "ffr0": 0,
+            "ffy0": -0.001,
+            "ffr1": 0.00275,
+            "ffy1": -0.001,
+            "ffr2": 0.00275,
+            "ffy2": 0.011,
+            "ffr3": 0,
+            "ffy3": 0.011,
+            "fsr0": 0,
+            "fsy0": 0.066,
+            "fsr1": 0.0021000000000000003,
+            "fsy1": 0.066,
+            "fsr2": 0.0021000000000000003,
+            "fsy2": 0.074,
+            "fsr3": 0,
+            "fsy3": 0.074,
+            "centroDoEixo": [
+              0,
+              0.065,
+              0
+            ],
+            "raioDoEixo": 0.05,
+            "raioDoEixoDaSaida": 0.031,
+            "inicioDoEixo": -0.055,
+            "fimDoEixoDaSaida": 0.008
+          }
+        }
+      ],
+      "PARAMS": {},
+      "TOPO": {},
+      "ALIASES": [],
+      "MATERIAIS": {}
+    },
+    "esqueleto-humanoide-pernas-longas.tornozelo-direito.saida": {
+      "meta": {
+        "nome": "esqueleto-humanoide-pernas-longas.tornozelo-direito.saida"
+      },
+      "CHAMADAS_COMPOSICOES": [
+        {
+          "id": "saida",
+          "composicao": "atuador-de-junta.cilindrico.saida",
+          "argumentos": {
+            "emCabo": [
+              0.048,
+              0.0265,
+              0
+            ],
+            "centroDoCabo": [
+              0.062,
+              0.0265,
+              0
+            ],
+            "eixoDoCabo": [
+              1,
+              0,
+              0
+            ],
+            "extensaoDoCabo": 0.012,
+            "emFuroF": [
+              0.05173725382063205,
+              0,
+              0.02143027221244503
+            ],
+            "emFuroS": [
+              0.02004818585549492,
+              0,
+              0.008304230482322447
+            ],
+            "furosF": 8,
+            "grausF": 45,
+            "furosS": 8,
+            "grausS": 45,
+            "diametroF": 0.0055,
+            "raioF": 0.056,
+            "anguloF": 112.5,
+            "diametroS": 0.004200000000000001,
+            "raioS": 0.0217,
+            "anguloS": -112.5,
+            "topo": [
+              0,
+              0.073,
+              0
+            ],
+            "cr0": 0,
+            "cy0": 0,
+            "cr1": 0.059,
+            "cy1": 0,
+            "cr2": 0.062,
+            "cy2": 0.003,
+            "cr3": 0.062,
+            "cy3": 0.01,
+            "cr4": 0.05,
+            "cy4": 0.01,
+            "cr5": 0.05,
+            "cy5": 0.062,
+            "cr6": 0.047,
+            "cy6": 0.065,
+            "cr7": 0,
+            "cy7": 0.065,
+            "sr0": 0,
+            "sy0": 0.065,
+            "sr1": 0.031,
+            "sy1": 0.065,
+            "sr2": 0.031,
+            "sy2": 0.07,
+            "sr3": 0.028,
+            "sy3": 0.073,
+            "sr4": 0,
+            "sy4": 0.073,
+            "kr0": 0,
+            "ky0": 0,
+            "kr1": 0.006,
+            "ky1": 0,
+            "kr2": 0.006,
+            "ky2": 0.014,
+            "kr3": 0,
+            "ky3": 0.014,
+            "ffr0": 0,
+            "ffy0": -0.001,
+            "ffr1": 0.00275,
+            "ffy1": -0.001,
+            "ffr2": 0.00275,
+            "ffy2": 0.011,
+            "ffr3": 0,
+            "ffy3": 0.011,
+            "fsr0": 0,
+            "fsy0": 0.066,
+            "fsr1": 0.0021000000000000003,
+            "fsy1": 0.066,
+            "fsr2": 0.0021000000000000003,
+            "fsy2": 0.074,
+            "fsr3": 0,
+            "fsy3": 0.074,
+            "centroDoEixo": [
+              0,
+              0.065,
+              0
+            ],
+            "raioDoEixo": 0.05,
+            "raioDoEixoDaSaida": 0.031,
+            "inicioDoEixo": -0.055,
+            "fimDoEixoDaSaida": 0.008
+          }
+        }
+      ],
+      "PARAMS": {},
+      "TOPO": {},
+      "ALIASES": [],
+      "MATERIAIS": {}
+    },
+    "esqueleto-humanoide-pernas-longas.tornozelo-direito.elo": {
+      "meta": {
+        "nome": "esqueleto-humanoide-pernas-longas.tornozelo-direito.elo"
+      },
+      "CHAMADAS_COMPOSICOES": [
+        {
+          "id": "elo",
+          "composicao": "elo-entre-juntas.chapa",
+          "argumentos": {
+            "chapaRaio": 0.065,
+            "chapaRaioNegativo": -0.065,
+            "chapaComprimento": 0.44824,
+            "chapaEspessura": 0.006,
+            "planoB": [
+              0,
+              0,
+              0.44824
+            ],
+            "pivoDaBocaB": [
+              0,
+              0,
+              0.44824
+            ],
+            "furoRaioA": 0.0021000000000000003,
+            "furoAlturaA": 0.008,
+            "furoEmA": [
+              0.02004818585549492,
+              -0.001,
+              0.008304230482322447
+            ],
+            "furosA": 8,
+            "grausA": 45,
+            "anguloA": -67.5,
+            "diametroA": 0.004200000000000001,
+            "raioA": 0.0217,
+            "passagemRaioA": 0.001,
+            "passagemEmA": [
+              0,
+              -0.001,
+              0
+            ],
+            "furoRaioB": 0.00275,
+            "furoAlturaB": 0.008,
+            "furoEmB": [
+              0.05173725382063205,
+              -0.001,
+              0.469670272212445
+            ],
+            "furosB": 8,
+            "grausB": 45,
+            "anguloB": -67.5,
+            "diametroB": 0.0055,
+            "raioB": 0.056,
+            "passagemRaioB": 0.001,
+            "passagemEmB": [
+              0,
+              -0.001,
+              0.44824
+            ]
+          }
+        }
+      ],
+      "PARAMS": {},
+      "TOPO": {},
+      "ALIASES": [],
+      "MATERIAIS": {}
+    }
+  },
+  "articulacoes": [
+    {
+      "id": "quadril-direito",
+      "tipo": "revolucao",
+      "fixo": {
+        "caminho": [
+          "carcaca-quadril-direito"
+        ],
+        "porta": "eixo"
+      },
+      "movel": {
+        "caminho": [
+          "saida-quadril-direito"
+        ],
+        "porta": "eixo-da-saida"
+      },
+      "acompanham": [
+        [
+          "elo-joelho-direito"
+        ],
+        [
+          "carcaca-joelho-direito"
+        ],
+        [
+          "saida-joelho-direito"
+        ],
+        [
+          "elo-tornozelo-direito"
+        ],
+        [
+          "carcaca-tornozelo-direito"
+        ],
+        [
+          "saida-tornozelo-direito"
+        ]
+      ],
+      "unidade": "graus",
+      "curso": {
+        "minimo": -30,
+        "maximo": 125
+      },
+      "passos": 24,
+      "folga": {
+        "valor": 0,
+        "unidade": "mm"
+      }
+    },
+    {
+      "id": "joelho-direito",
+      "tipo": "revolucao",
+      "fixo": {
+        "caminho": [
+          "carcaca-joelho-direito"
+        ],
+        "porta": "eixo"
+      },
+      "movel": {
+        "caminho": [
+          "saida-joelho-direito"
+        ],
+        "porta": "eixo-da-saida"
+      },
+      "acompanham": [
+        [
+          "elo-tornozelo-direito"
+        ],
+        [
+          "carcaca-tornozelo-direito"
+        ],
+        [
+          "saida-tornozelo-direito"
+        ]
+      ],
+      "unidade": "graus",
+      "curso": {
+        "minimo": 0,
+        "maximo": 140
+      },
+      "passos": 24,
+      "folga": {
+        "valor": 0,
+        "unidade": "mm"
+      }
+    },
+    {
+      "id": "tornozelo-direito",
+      "tipo": "revolucao",
+      "fixo": {
+        "caminho": [
+          "carcaca-tornozelo-direito"
+        ],
+        "porta": "eixo"
+      },
+      "movel": {
+        "caminho": [
+          "saida-tornozelo-direito"
+        ],
+        "porta": "eixo-da-saida"
+      },
+      "unidade": "graus",
+      "curso": {
+        "minimo": -45,
+        "maximo": 25
+      },
+      "passos": 24,
+      "folga": {
+        "valor": 0,
+        "unidade": "mm"
+      }
+    },
+    {
+      "id": "quadril-esquerdo",
+      "tipo": "revolucao",
+      "fixo": {
+        "caminho": [
+          "carcaca-quadril-esquerdo"
+        ],
+        "porta": "eixo"
+      },
+      "movel": {
+        "caminho": [
+          "saida-quadril-esquerdo"
+        ],
+        "porta": "eixo-da-saida"
+      },
+      "acompanham": [
+        [
+          "elo-joelho-esquerdo"
+        ],
+        [
+          "carcaca-joelho-esquerdo"
+        ],
+        [
+          "saida-joelho-esquerdo"
+        ],
+        [
+          "elo-tornozelo-esquerdo"
+        ],
+        [
+          "carcaca-tornozelo-esquerdo"
+        ],
+        [
+          "saida-tornozelo-esquerdo"
+        ]
+      ],
+      "unidade": "graus",
+      "curso": {
+        "minimo": -125,
+        "maximo": 30
+      },
+      "passos": 24,
+      "folga": {
+        "valor": 0,
+        "unidade": "mm"
+      }
+    },
+    {
+      "id": "joelho-esquerdo",
+      "tipo": "revolucao",
+      "fixo": {
+        "caminho": [
+          "carcaca-joelho-esquerdo"
+        ],
+        "porta": "eixo"
+      },
+      "movel": {
+        "caminho": [
+          "saida-joelho-esquerdo"
+        ],
+        "porta": "eixo-da-saida"
+      },
+      "acompanham": [
+        [
+          "elo-tornozelo-esquerdo"
+        ],
+        [
+          "carcaca-tornozelo-esquerdo"
+        ],
+        [
+          "saida-tornozelo-esquerdo"
+        ]
+      ],
+      "unidade": "graus",
+      "curso": {
+        "minimo": -140,
+        "maximo": 0
+      },
+      "passos": 24,
+      "folga": {
+        "valor": 0,
+        "unidade": "mm"
+      }
+    },
+    {
+      "id": "tornozelo-esquerdo",
+      "tipo": "revolucao",
+      "fixo": {
+        "caminho": [
+          "carcaca-tornozelo-esquerdo"
+        ],
+        "porta": "eixo"
+      },
+      "movel": {
+        "caminho": [
+          "saida-tornozelo-esquerdo"
+        ],
+        "porta": "eixo-da-saida"
+      },
+      "unidade": "graus",
+      "curso": {
+        "minimo": -25,
+        "maximo": 45
+      },
+      "passos": 24,
+      "folga": {
+        "valor": 0,
+        "unidade": "mm"
+      }
+    }
+  ],
+  "juntas": [
+    {
+      "id": "quadril-direito",
+      "sentido": 1,
+      "carcaca": "carcaca-quadril-direito",
+      "saida": "saida-quadril-direito",
+      "moveis": [
+        "saida-quadril-direito",
+        "elo-joelho-direito",
+        "carcaca-joelho-direito",
+        "saida-joelho-direito",
+        "elo-tornozelo-direito",
+        "carcaca-tornozelo-direito",
+        "saida-tornozelo-direito"
+      ]
+    },
+    {
+      "id": "joelho-direito",
+      "sentido": 1,
+      "carcaca": "carcaca-joelho-direito",
+      "saida": "saida-joelho-direito",
+      "moveis": [
+        "saida-joelho-direito",
+        "elo-tornozelo-direito",
+        "carcaca-tornozelo-direito",
+        "saida-tornozelo-direito"
+      ]
+    },
+    {
+      "id": "tornozelo-direito",
+      "sentido": 1,
+      "carcaca": "carcaca-tornozelo-direito",
+      "saida": "saida-tornozelo-direito",
+      "moveis": [
+        "saida-tornozelo-direito"
+      ]
+    },
+    {
+      "id": "quadril-esquerdo",
+      "sentido": -1,
+      "carcaca": "carcaca-quadril-esquerdo",
+      "saida": "saida-quadril-esquerdo",
+      "moveis": [
+        "saida-quadril-esquerdo",
+        "elo-joelho-esquerdo",
+        "carcaca-joelho-esquerdo",
+        "saida-joelho-esquerdo",
+        "elo-tornozelo-esquerdo",
+        "carcaca-tornozelo-esquerdo",
+        "saida-tornozelo-esquerdo"
+      ]
+    },
+    {
+      "id": "joelho-esquerdo",
+      "sentido": -1,
+      "carcaca": "carcaca-joelho-esquerdo",
+      "saida": "saida-joelho-esquerdo",
+      "moveis": [
+        "saida-joelho-esquerdo",
+        "elo-tornozelo-esquerdo",
+        "carcaca-tornozelo-esquerdo",
+        "saida-tornozelo-esquerdo"
+      ]
+    },
+    {
+      "id": "tornozelo-esquerdo",
+      "sentido": -1,
+      "carcaca": "carcaca-tornozelo-esquerdo",
+      "saida": "saida-tornozelo-esquerdo",
+      "moveis": [
+        "saida-tornozelo-esquerdo"
+      ]
+    }
+  ],
+  "conferencia": {
+    "cadeias": [
+      {
+        "id": "cadeia-quadril-direito",
+        "juntas": [
+          {
+            "junta": "quadril-direito",
+            "sentido": 1,
+            "aoLongoDoEixoMm": 0,
+            "foraDoEixoMm": 0,
+            "anguloDoEixoGraus": 0,
+            "sentidoDoDeslizeEmX": null
+          },
+          {
+            "junta": "joelho-direito",
+            "sentido": 1,
+            "aoLongoDoEixoMm": 57,
+            "foraDoEixoMm": 0,
+            "anguloDoEixoGraus": 0,
+            "sentidoDoDeslizeEmX": "para-fora"
+          },
+          {
+            "junta": "tornozelo-direito",
+            "sentido": 1,
+            "aoLongoDoEixoMm": 0,
+            "foraDoEixoMm": 0,
+            "anguloDoEixoGraus": 0,
+            "sentidoDoDeslizeEmX": null
+          }
+        ],
+        "malhaLocal": "sha256:c3c0f4fd93f4bd8ddd5902bf03cb11c1b5a7a137409a34d187bab1f852fc2f36",
+        "larguraEmXMm": 85,
+        "folgaDaLinhaDoMeioMm": 86
+      },
+      {
+        "id": "cadeia-quadril-esquerdo",
+        "juntas": [
+          {
+            "junta": "quadril-esquerdo",
+            "sentido": -1,
+            "aoLongoDoEixoMm": 0,
+            "foraDoEixoMm": 0,
+            "anguloDoEixoGraus": 0,
+            "sentidoDoDeslizeEmX": null
+          },
+          {
+            "junta": "joelho-esquerdo",
+            "sentido": -1,
+            "aoLongoDoEixoMm": -57,
+            "foraDoEixoMm": 0,
+            "anguloDoEixoGraus": 0,
+            "sentidoDoDeslizeEmX": "para-fora"
+          },
+          {
+            "junta": "tornozelo-esquerdo",
+            "sentido": -1,
+            "aoLongoDoEixoMm": 0,
+            "foraDoEixoMm": 0,
+            "anguloDoEixoGraus": 0,
+            "sentidoDoDeslizeEmX": null
+          }
+        ],
+        "malhaLocal": "sha256:c3c0f4fd93f4bd8ddd5902bf03cb11c1b5a7a137409a34d187bab1f852fc2f36",
+        "larguraEmXMm": 85,
+        "folgaDaLinhaDoMeioMm": 86,
+        "espelho": {
+          "de": "cadeia-quadril-direito",
+          "plano": "x",
+          "reflexoExato": true,
+          "pecasForaDoReflexoComDeslize": [],
+          "pecasForaDoReflexo": []
+        }
+      }
+    ]
+  }
+}

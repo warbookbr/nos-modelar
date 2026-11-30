@@ -39,7 +39,7 @@ function facesDaPerna(resolvida, paraEsq) {
   return faces;
 }
 
-function esfera(centro, raio, parte, cor, aneis = 14, lados = 24) {
+export function esfera(centro, raio, parte, cor, aneis = 14, lados = 24) {
   const ponto = (a, l) => soma(centro, [raio * Math.sin(a) * Math.cos(l), raio * Math.cos(a), raio * Math.sin(a) * Math.sin(l)]);
   const faces = [];
   for (let i = 0; i < aneis; i += 1) for (let j = 0; j < lados; j += 1) {
@@ -48,7 +48,7 @@ function esfera(centro, raio, parte, cor, aneis = 14, lados = 24) {
   }
   return faces;
 }
-function cilindro(a, b, raio, parte, cor, lados = 20) {
+export function cilindro(a, b, raio, parte, cor, lados = 20) {
   const eixo = unit(menos(b, a)); const ref = Math.abs(eixo[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0];
   const u = unit(cruz(eixo, ref)); const v = cruz(eixo, u);
   const anel = (c, k) => soma(c, soma(u.map((x) => x * raio * Math.cos(k)), v.map((x) => x * raio * Math.sin(k))));
