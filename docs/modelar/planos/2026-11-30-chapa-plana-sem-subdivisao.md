@@ -1,6 +1,6 @@
 # Chapa plana sem subdivisão a mais: a subdivisão junta os filhos coplanares, com a mesma superfície
 
-**Estado:** ativo
+**Estado:** cancelado
 
 **Núcleo:** sim
 
@@ -70,8 +70,13 @@ Para e volta à pessoa se, na fatia 1, o tempo do furgão cair menos de 10% e a 
 
 Decidido pela pessoa em 2026-11-30 ("aprovadas"): fatia 1 primeiro e decisão pelo número dela; só a junção exata; a opção por receita; a junção de regiões inteiras fora.
 
+Decidido pela pessoa em 2026-11-30 ("Entendido, aprovado, pode criar o plano novo e encerrar o atual"), depois da fatia 1 e do estudo dos caminhos para menos polígonos: este plano encerra sem a junção, que dá cerca de 5% dos triângulos do furgão e pede três mudanças no núcleo, e o caminho segue pelo plano da gaiola rala na origem.
+
 ## Andamento
 
 Fatia 1 medida em 2026-11-30, só no banco de provas (`docs/modelar/banco-de-provas/chapa-plana-2026-11-30/`, números e comandos no README dele); nada mudou no núcleo nem na receita. O protótipo envolve a `subdivisao` no registro e junta os filhos coplanares a 1e-6 mm de cada face da gaiola, na pele de fora e na de dentro, com todos os vértices da borda: a chapa do furgão passa de 102.844 para 62.561 faces (39% a menos), a casca fica fechada e a distância até a malha uniforme é de 4,7e-7 mm, conferida por código que não é o da junção, com os dois defeitos plantados reprovando. A parada dispara pelas duas condições. O tempo do furgão não cai: 34,9 s com a chapa juntada contra 31,0 s normal e 35,8 s com o protótipo envolvido e nada juntado (2,5% a menos contra o controle), e a `aberturaPorContorno` leva 11,3 s contra 11,4 s. E a abertura recusa a chapa juntada: a conferência de casca da booleana trata como não-manifold o vértice de menos de três faces, e a junção cria 24.195 deles (o meio da aresta da gaiola entre duas faces juntadas); a variante da face de transição em triângulos deixa 19.606 e recusa do mesmo modo, e tirar o vértice alinhado deixa 3.614, dos quais 3.578 são canto de verdade que não sai sem mudar a superfície. Numa cópia fora do repositório com a conferência aceitando o vértice de duas faces, os cortes passam, as faces com canto alinhado quase não são tocadas e as lascas ficam iguais, mas a variante em triângulos deixa as janelas grandes 9 vezes mais lentas. O `friso` recusa a face juntada, como o plano previa, e foi simulado devolvendo a malha uniforme durante o passo. Fica de fora da medida: a normal de um triângulo-lasca da pele de dentro (180 graus) e a triangulação do núcleo, que parte 902 dos 13.628 polígonos juntados com um triângulo para fora do polígono. Volta à pessoa: seguir exigiria mudar a conferência de casca (`booleanas.js`, fora do território) para um ganho de tempo medido perto de zero; a recomendação é encerrar o plano e levar o custo das aberturas a outro plano, medindo onde ele está, já que não está na densidade da chapa.
 
 ## Fechamento
+
+Cancelado em 2026-11-30, depois da fatia 1. A junção exata dos filhos coplanares tira 39% das faces da chapa do furgão (13% dos triângulos, cerca de 5% do furgão) com a mesma superfície a 4,7e-7 mm, sem ganho de tempo (2,5% contra o controle), e a booleana recusa a chapa juntada pelo vértice de duas faces em `cascaAberta`. As duas paradas do plano dispararam. A medida, o protótipo e a tabela de tentativas ficam no [banco de provas](../banco-de-provas/chapa-plana-2026-11-30/README.md). O excesso está na gaiola de anéis e nas outras partes, e segue no plano da gaiola rala na origem.
+
