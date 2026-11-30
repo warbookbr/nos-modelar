@@ -8,7 +8,8 @@ Sem `ALINHAMENTO.md` na pasta: o aceite da pessoa ao alinhamento não está grav
 
 ## Planos que cobrem a pasta
 
-Nenhum plano na árvore cobre a pasta deste objeto.
+- [Chapa plana sem subdivisão a mais: a subdivisão junta os filhos coplanares, com a mesma superfície](../../../docs/modelar/planos/2026-11-30-chapa-plana-sem-subdivisao.md) (ativo)
+  - banco de provas: [chapa-plana-2026-11-30](../../../docs/modelar/banco-de-provas/chapa-plana-2026-11-30); sem tabela de tentativas; sem ATRITOS.md
 
 ## O alvo
 
