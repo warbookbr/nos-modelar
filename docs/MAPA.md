@@ -5,8 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2562 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
-2565 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2571 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -593,8 +592,10 @@
 - `README.md` — Reduzir polígonos: o redutor de malha, a exportação e o aviso de densidade (fatias 1 e 2)
 - `conferir-reducao.mjs` — conferir-reducao.mjs — a conferência independente do redutor de malha (tools/modelar/reduzir-malha.mjs).
 - `densidade-do-acervo.mjs` — densidade-do-acervo.mjs — mede faces por decímetro quadrado e fração plana por parte em todas as peças do acervo, para fixar o limiar do aviso de densidade d…
+- `imagens-pecas-pequenas.mjs` — imagens-pecas-pequenas.mjs — as imagens de antes e depois de uma parte pequena do furgão, de perto: luz rasante (10 graus do plano da imagem, dois azimutes) …
 - `luz-rasante.mjs` — luz-rasante.mjs — a luz rasante da malha original e da reduzida lado a lado, em software, com a diferença.
 - `medir-furgao.mjs` — medir-furgao.mjs — a medida do redutor no furgão realista: triângulos antes e depois por parte, desvio medido por código separado, tempo, repetição e a luz r…
+- `medir-pecas-pequenas.mjs` — medir-pecas-pequenas.mjs — a medida da fatia 3: as peças pequenas densas do furgão reduzidas na receita. Executa a receita e (1) `--salvar=<json>` grava a co…
 
 ## docs/modelar/banco-de-provas/reduzir-poligonos-2026-11-27/prototipo/
 
@@ -2466,6 +2467,7 @@
 
 ## procedural/pecas/furgao-realista/
 
+- `DOSSIE.md` — Dossiê: furgao-realista
 - `receita.js` — furgao-realista — furgão médio de teto alto com cabine de bico curto, na etapa 5 de 7 da modelagem (plano docs/modelar/planos/2026-10-30-furgao-realista.md, …
 
 ## procedural/pecas/furgao-realista/receita/
@@ -2492,6 +2494,7 @@
 ## procedural/pecas/furgao-realista/rodadas/
 
 - `receita-22.js` — furgao-realista — furgão médio de teto alto com cabine de bico curto, na etapa 5 de 7 da modelagem (plano docs/modelar/planos/2026-10-30-furgao-realista.md, …
+- `receita-23.js` — furgao-realista — furgão médio de teto alto com cabine de bico curto, na etapa 5 de 7 da modelagem (plano docs/modelar/planos/2026-10-30-furgao-realista.md, …
 
 ## procedural/pecas/furgao/referencias/
 

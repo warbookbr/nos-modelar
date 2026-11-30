@@ -61,7 +61,7 @@ function desenhar({ P, T }, cena, luz) {
 }
 
 /** Grava `<prefixo>-<vista>-<azimute>-{original,reduzida,diferenca-x8}.png` e devolve a diferença por pixel de cada vista. `recortar(face)` limita as faces. */
-export function luzRasante(original, reduzida, prefixo, { vista = 'lado', largura = 1500, azimutes = [20, 160], recortar = null } = {}) {
+export function luzRasante(original, reduzida, prefixo, { vista = 'lado', largura = 1500, azimutes = [20, 160], recortar = null, elevacao = 10, sufixo = '' } = {}) {
   const A = paraTriangulos(original, recortar), B = paraTriangulos(reduzida, recortar);
   const w = nz(VISTAS[vista].olho); const u = nz(cr(VISTAS[vista].cima, w)); const v = cr(w, u);
   const mn = [Infinity, Infinity], mx = [-Infinity, -Infinity];
@@ -71,7 +71,7 @@ export function luzRasante(original, reduzida, prefixo, { vista = 'lado', largur
   const grava = (nome, f) => { const png = new PNG({ width: W, height: H }); for (let i = 0; i < W * H; i++) { const [r, g, b] = f(i); png.data[4 * i] = r; png.data[4 * i + 1] = g; png.data[4 * i + 2] = b; png.data[4 * i + 3] = 255; } writeFileSync(nome, PNG.sync.write(png)); };
   const cinza = (a) => (i) => (a[i] < 0 ? [24, 28, 34] : [Math.round(a[i] * 255), Math.round(a[i] * 255), Math.round(a[i] * 255)]);
   for (const az of azimutes) {
-    const a = az * Math.PI / 180, el = 10 * Math.PI / 180;
+    const a = az * Math.PI / 180, el = elevacao * Math.PI / 180;
     const luz = nz([0, 1, 2].map((k) => Math.cos(el) * (Math.cos(a) * u[k] + Math.sin(a) * v[k]) + Math.sin(el) * w[k]));
     const a0 = desenhar(A, cena, luz), a1 = desenhar(B, cena, luz);
     let n = 0, soma = 0, acima4 = 0, acima16 = 0, pior = 0, silhueta = 0;
@@ -80,7 +80,7 @@ export function luzRasante(original, reduzida, prefixo, { vista = 'lado', largur
       n++; const d = Math.abs(a0[i] - a1[i]) * 255; soma += d; if (d > 4) acima4++; if (d > 16) acima16++; if (d > pior) pior = d;
     }
     saida.push({ vista, azimute: az, largura: W, altura: H, pixelsDaPeca: n, diferencaMedia255: +(soma / n).toFixed(3), acima4Pct: +(100 * acima4 / n).toFixed(3), acima16Pct: +(100 * acima16 / n).toFixed(4), maior255: Math.round(pior), pixelsDeSilhuetaDiferente: silhueta });
-    const base = `${prefixo}-${vista}-${az}`;
+    const base = `${prefixo}-${vista}-${az}${sufixo}`;
     grava(`${base}-original.png`, cinza(a0)); grava(`${base}-reduzida.png`, cinza(a1));
     grava(`${base}-diferenca-x8.png`, (i) => { if (a0[i] < 0 && a1[i] < 0) return [24, 28, 34]; if (a0[i] < 0 || a1[i] < 0) return [255, 0, 255]; const c = Math.min(255, Math.round(Math.abs(a0[i] - a1[i]) * 255 * 8)); return [c, c, c]; });
   }

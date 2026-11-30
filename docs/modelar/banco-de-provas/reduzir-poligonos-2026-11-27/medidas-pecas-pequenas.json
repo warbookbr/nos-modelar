@@ -1,0 +1,229 @@
+{
+ "ms": 30045,
+ "facesAntes": 262947,
+ "facesDepois": 261195,
+ "msAntes": 33649,
+ "partes": [
+  {
+   "parte": "copoPosicaoFarolDireito",
+   "facesAntes": 2196,
+   "facesDepois": 1320,
+   "desvioMaxMm": 0.0458,
+   "idaMm": 0.0395,
+   "voltaMm": 0.0458,
+   "normalMaxGraus": 72.35,
+   "fechada": [
+    false,
+    false
+   ],
+   "lacos": [
+    2196,
+    1320
+   ]
+  },
+  {
+   "parte": "copoPosicaoFarolEsquerdo",
+   "facesAntes": 2196,
+   "facesDepois": 1320,
+   "desvioMaxMm": 0.0458,
+   "idaMm": 0.0395,
+   "voltaMm": 0.0458,
+   "normalMaxGraus": 72.35,
+   "fechada": [
+    false,
+    false
+   ],
+   "lacos": [
+    2196,
+    1320
+   ]
+  },
+  {
+   "parte": "pneuDianteiroDireito",
+   "facesAntes": 3360,
+   "facesDepois": 3360,
+   "desvioMaxMm": 0,
+   "idaMm": 0,
+   "voltaMm": 0,
+   "normalMaxGraus": 0,
+   "fechada": [
+    false,
+    false
+   ],
+   "lacos": [
+    3360,
+    3360
+   ]
+  },
+  {
+   "parte": "pneuDianteiroEsquerdo",
+   "facesAntes": 3360,
+   "facesDepois": 3360,
+   "desvioMaxMm": 0,
+   "idaMm": 0,
+   "voltaMm": 0,
+   "normalMaxGraus": 0,
+   "fechada": [
+    false,
+    false
+   ],
+   "lacos": [
+    3360,
+    3360
+   ]
+  },
+  {
+   "parte": "pneuTraseiroDireito",
+   "facesAntes": 3360,
+   "facesDepois": 3360,
+   "desvioMaxMm": 0,
+   "idaMm": 0,
+   "voltaMm": 0,
+   "normalMaxGraus": 0,
+   "fechada": [
+    false,
+    false
+   ],
+   "lacos": [
+    3360,
+    3360
+   ]
+  },
+  {
+   "parte": "pneuTraseiroEsquerdo",
+   "facesAntes": 3360,
+   "facesDepois": 3360,
+   "desvioMaxMm": 0,
+   "idaMm": 0,
+   "voltaMm": 0,
+   "normalMaxGraus": 0,
+   "fechada": [
+    false,
+    false
+   ],
+   "lacos": [
+    3360,
+    3360
+   ]
+  },
+  {
+   "parte": "refletorPiscaLateralDireito",
+   "facesAntes": 2720,
+   "facesDepois": 2720,
+   "desvioMaxMm": 0,
+   "idaMm": 0,
+   "voltaMm": 0,
+   "normalMaxGraus": 0,
+   "fechada": [
+    false,
+    false
+   ],
+   "lacos": [
+    2720,
+    2720
+   ]
+  },
+  {
+   "parte": "refletorPiscaLateralEsquerdo",
+   "facesAntes": 2720,
+   "facesDepois": 2720,
+   "desvioMaxMm": 0,
+   "idaMm": 0,
+   "voltaMm": 0,
+   "normalMaxGraus": 0,
+   "fechada": [
+    false,
+    false
+   ],
+   "lacos": [
+    2720,
+    2720
+   ]
+  },
+  {
+   "parte": "saiaPortaCabineDireita",
+   "facesAntes": 284,
+   "facesDepois": 284,
+   "desvioMaxMm": 0,
+   "idaMm": 0,
+   "voltaMm": 0,
+   "normalMaxGraus": 0,
+   "fechada": [
+    false,
+    false
+   ],
+   "lacos": [
+    284,
+    284
+   ]
+  },
+  {
+   "parte": "saiaPortaCabineEsquerda",
+   "facesAntes": 284,
+   "facesDepois": 284,
+   "desvioMaxMm": 0,
+   "idaMm": 0,
+   "voltaMm": 0,
+   "normalMaxGraus": 0,
+   "fechada": [
+    false,
+    false
+   ],
+   "lacos": [
+    284,
+    284
+   ]
+  },
+  {
+   "parte": "saiaPortaCorrer",
+   "facesAntes": 544,
+   "facesDepois": 544,
+   "desvioMaxMm": 0,
+   "idaMm": 0,
+   "voltaMm": 0,
+   "normalMaxGraus": 0,
+   "fechada": [
+    false,
+    false
+   ],
+   "lacos": [
+    544,
+    544
+   ]
+  },
+  {
+   "parte": "saiaPresaDireita",
+   "facesAntes": 4608,
+   "facesDepois": 4608,
+   "desvioMaxMm": 0,
+   "idaMm": 0,
+   "voltaMm": 0,
+   "normalMaxGraus": 0,
+   "fechada": [
+    false,
+    false
+   ],
+   "lacos": [
+    4608,
+    4608
+   ]
+  },
+  {
+   "parte": "saiaPresaEsquerda",
+   "facesAntes": 4996,
+   "facesDepois": 4996,
+   "desvioMaxMm": 0,
+   "idaMm": 0,
+   "voltaMm": 0,
+   "normalMaxGraus": 0,
+   "fechada": [
+    false,
+    false
+   ],
+   "lacos": [
+    4996,
+    4996
+   ]
+  }
+ ]
+}
