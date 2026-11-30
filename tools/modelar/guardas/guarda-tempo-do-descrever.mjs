@@ -126,6 +126,14 @@ export function conferirTempoDaLataria({
         + ' e meça os tetos de novo (o cabeçalho de guarda-tempo-do-descrever.mjs diz como).',
     };
   }
+  const semLeitura = [['a guarda do acervo', guarda.leituras], ['a abertura da bancada', imagem.leituras]].filter(([, n]) => n < 1);
+  if (semLeitura.length) {
+    return {
+      ok: false,
+      mensagem: `guarda:tempo — ${semLeitura.map(([nome]) => nome).join(' e ')} não gerou os passos de '${peca}' nenhuma vez: a ferramenta parou antes de ler a receita, e o tempo dela não mede nada.\n`
+        + '  Rode a ferramenta sozinha (npm run guarda:acervo -- <peça> ou npm run bancada) para ver o erro, e a guarda de novo.',
+    };
+  }
   const t = (s) => `${s.toFixed(1)} s`;
   const itens = [
     { chave: 'leituras', nome: 'as leituras dos passos na guarda do acervo', valor: guarda.leituras, teto: orcamento.leituras, texto: String(guarda.leituras) },

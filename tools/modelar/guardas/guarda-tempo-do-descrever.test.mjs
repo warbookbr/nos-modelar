@@ -70,6 +70,9 @@ describe('orçamento de tempo da lataria do carro', () => {
     expect(conferirTempoDaLataria({ ...dentro, imagem: { ...dentro.imagem, doCache: false } }).mensagem).toMatch(/não leu a execução do cache/);
     expect(conferirTempoDaLataria({ ...dentro, faces: FACES_MINIMAS_DA_LATARIA - 1 }).mensagem).toMatch(/deixou de ser uma lataria inteira/);
     expect(conferirTempoDaLataria({ ...dentro, guarda: {} }).ok).toBe(false);
+    const parou = conferirTempoDaLataria({ ...dentro, guarda: { leituras: 0, segundos: 0.9 }, imagem: { ...dentro.imagem, leituras: 0, segundos: 0.8 } });
+    expect(parou.ok).toBe(false);
+    expect(parou.mensagem).toMatch(/a guarda do acervo e a abertura da bancada não gerou os passos/);
   });
 
   it('a linha de comando aceita só as medidas que conhece', () => {
