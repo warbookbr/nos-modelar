@@ -7,6 +7,7 @@ Candidatos ligados à direção de autoria precisam respeitar as invariantes de
 
 | Candidato | Próximo recorte |
 |---|---|
+| Proporções relativas contra referência com margem declarada | tirar da imagem de referência, pelo contorno da imagem, as razões entre medidas (altura sobre comprimento, posição do eixo, altura da janela) e compará-las com as do modelo, acusando só o desvio acima da margem declarada por imagem (por exemplo 5% para imagem gerada por IA coerente, 1% para prancha); com a sobreposição colorida do contorno do modelo sobre a referência, no que sobra e no que falta; só em vista de lado ou de frente, sem perspectiva forte; a imagem gerada por IA continua sem valer como medida absoluta. Motivo: na calibração de 2026-11-27 o crítico acertou 3 de 4 casos e não confirma proporção (pedido da pessoa em 2026-11-30) |
 | Formato canônico de montagem recursiva | definir o menor formato que instancia peças e montagens, preserva identidade e não copia autoria geométrica |
 | Alteração semântica compacta | mudar por ID/campo, recompor documento completo e confirmar bytes finais |
 | Histórico operacional e variantes | comparar, reativar como nova transição e ramificar sem mover estado ativo implicitamente |
