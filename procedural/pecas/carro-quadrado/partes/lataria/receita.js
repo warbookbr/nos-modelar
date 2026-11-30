@@ -8,6 +8,7 @@ import { ALIASES_FRENTE_TRASEIRA, passosFrenteTraseira } from './receita/frente-
 import { derivarCapo, passosCapo, passoVaoCapoNaChapa } from './receita/capo.js';
 import { passosAcabamentos } from './receita/acabamentos.js';
 import { passosTeto } from './receita/teto.js';
+import { peleDaChapa, contornosDaPorta } from './receita/coluna.js';
 import { passosRetrovisores } from './receita/retrovisor.js';
 import { derivarForros, passosRodas } from './receita/rodas.js';
 
@@ -73,10 +74,15 @@ export const TABELA = {
     forro: { raioMedio: 306, espessura: 10, xDentro: 575, xFora: 828, yDoChao: 255 },
   },
   /* a coluna do para-brisa: sobe reta de 832 a 310; as estações de 690, 560 e 430 são a interpolação linear das duas (a aresta da coluna era uma curva em S de uns 25 mm vista de lado) */
-  coluna: { entre: [832, 310], estacoes: [690, 560, 430] },
+  coluna: {
+    entre: [832, 310], estacoes: [690, 560, 430],
+    /* a faixa de lataria da coluna, entre a borracha do para-brisa e a do vidro da porta, tem a largura da faixa acima da janela (uns 65 mm vista de lado, da borracha da porta à beira do teto): a frente do vidro da porta e a do vão da porta correm paralelas à borda de fora do vão do para-brisa posta na pele (a reta ajustada de yDe a yAte, vista de lado), recuadas `vidroMm` e `portaMm` na perpendicular; a diferença das duas (28 mm) é a do vidro ao vão em cima da porta, e a lataria da porta fica com os mesmos 19,5 mm visíveis na coluna e no teto (era uma faixa de 68 a 87 mm que alargava para cima, porque a porta corria 3 graus mais em pé que o para-brisa) */
+    faixa: { yDe: 1000, yAte: 1300, vidroMm: 67.6, portaMm: 39.5 },
+  },
   vidros: {
     /* A borda de cima do vidro da porta sobe 18 mm da frente para trás (1300 a 1318), a do quadro (o topo da porta) também (1328 a 1346) e a do vidro traseiro desce 9 mm de z -900 a -1560 (1312 a 1303), para a faixa de lataria acima dos vidros laterais, até a calha, ter a mesma espessura (52 a 57 mm, era de 44 a 58) ao longo da porta e do vidro traseiro; Coluna A fixa intacta no para-brisa + quadro completo da porta + coluna do meio fina e quase em pé (a borda de trás do vidro da porta e a de frente do vidro traseiro ficam a uns 52 mm uma da outra; eram 110 a 120 mm) */
-    porta: [[688, 962, 18], [252, 1300, 18], [-360, 1318, 10], [-370, 962, 16]],
+    /* a frente do vidro sai de `coluna.faixa`: o pé em y `frente.yPe` e o canto no encontro com a reta de cima (`topo`, dois pontos dela); `tras` são os cantos de trás */
+    porta: { frente: { yPe: 962, raioPe: 18, raioCanto: 18 }, topo: [[252, 1300], [-360, 1318]], tras: [[-360, 1318, 10], [-370, 962, 16]] },
     lateralTraseiro: [[-406, 1312, 18], [-900, 1312, 0], [-1560, 1303, 110], [-1650, 974, 30], [-1640, 960, 18], [-416, 960, 24]],
     paraBrisaVista: [0, 0.77, 0.63],
     paraBrisa: [[-678, 948, 830, 34], [678, 948, 830, 34], [548, 1344, 365, 38], [-548, 1344, 365, 38]],
@@ -85,7 +91,8 @@ export const TABELA = {
   },
   aberturas: {
     /* contorno real da porta (vista x): soleira contínua em y = 255..328, a borda da frente sobe reta e em pé até a linha da janela (y = 936), onde vira a coluna do para-brisa, e esta segue reta até o teto, com o quadro de cima reto na calha do teto e os cantos de cima quase vivos (r = 10 mm; eram 135 mm na frente), calha do teto em y = 1342 e coluna B fixa atrás */
-    porta: [[820, 338, 16], [818, 920, 5], [786, 942, 5], [280, 1328, 10], [-388, 1346, 10], [-398, 945, 14], [-390, 338, 16]],
+    /* a frente do vão sobe pela coluna paralela à do vidro (`coluna.faixa`): o pé é o encontro com a reta da borda da frente (`frente`, dois pontos dela) e o canto o encontro com a reta de cima (`topo`) */
+    porta: { inicio: [820, 338, 16], frente: [[820, 338], [818, 920]], raioPe: 16, topo: [[280, 1328], [-388, 1346]], raioCanto: 10, tras: [[-388, 1346, 10], [-398, 945, 14], [-390, 338, 16]] },
     /* contorno real do porta-malas, em pontos sobre a pele (x, y, z, raio do filete): a aresta de cima acompanha a coroa do teto (1.372 mm no centro, 1.357 mm em x = 570) e fica em z -1.522, no começo da dobra do teto para a traseira (29 graus). O recorte olha de trás e de cima a 30 graus (tampaTraseiraVista): olhando só de trás (vista z) o teto ficava rasante ao corte, e os 4 mm de recuo viravam 15 mm de fenda sobre a pele, com a parede do corte numa cunha de 31 mm. Os z saem da pele medida em 2026-11-29 (raio por z na traseira, ajuste da altura do teto por z no topo). */
     tampaTraseira: [[-631.5, 556, -1861, 12], [631.5, 556, -1861, 12], [631.5, 588, -1864, 0], [661.5, 900, -1895.5, 18], [570, 1357, -1522.2, 28], [380, 1364, -1522, 0], [190, 1369.5, -1522.1, 0], [0, 1372, -1522.2, 0], [-190, 1369.5, -1522.1, 0], [-380, 1364, -1522, 0], [-570, 1357, -1522.2, 28], [-661.5, 900, -1895.5, 18], [-631.5, 588, -1864, 0]],
     tampaTraseiraVista: [0, 0.5, -0.866],
@@ -130,11 +137,13 @@ export const TABELA = {
     placa: { larg: 356, alt: 120, yCentro: 394, z0: 1964, z1: 1980 },
     neblina: { xCentro: 510, yCentro: 332, larg: 158, alt: 44, z0: 1934, z1: 1968 },
   },
+  /* o retrovisor fica no canto de baixo da frente da janela, com o pé do pedestal `folgaDoVaoMm` atrás da frente do vão da porta (na perpendicular, vista de lado); a base em triângulo vai de y `base.y0` até a ponta, no lado da frente, `base.pontaAcimaMm` acima do centro do pé, e o lado de trás passa `base.atrasMm` atrás do centro do pé */
+  retrovisor: { folgaDoVaoMm: 6, base: { y0: 950, pontaAcimaMm: 30, atrasMm: 8 } },
   /* a calha preta: da coluna do para-brisa, logo atrás do retrovisor, até o fim do teto; pontos (x, y, z) sobre a pele, vistos de fora e de cima a 45 graus */
   calhaTeto: {
     vista: [1, 1, 0], largura: 16, altura: 6, chanfro: 2, deslocamentoMm: -2, suavizarNormal: 3,
     /* a parte da coluna: da altura yDe à yAte, `pontos` pontos sobre a pele, recuados `recuoMm` para trás da borda de fora do vão do para-brisa (calculados na pele, e não digitados), de modo que a calha sobe reta e a uma distância constante da borracha; `pontos` abaixo vêm depois, no teto */
-    coluna: { yDe: 1090, yAte: 1318, pontos: 6, recuoMm: 28 },
+    coluna: { yDe: 1090, yAte: 1318, pontos: 6, recuoMm: 21.5 },
     pontos: [[604, 1341, 300], [604, 1357, 100], [604, 1366, -300], [604, 1365, -700], [604, 1364, -1100], [604, 1359, -1480]],
   },
   /* o bagageiro: duas barras longitudinais em x ±440, erguidas 16 mm sobre o teto, quatro pés que entram 4 mm na barra e três travessas entre elas */
@@ -229,6 +238,11 @@ export function gerarPassos(T) {
   let nid = 16;
   const proxId = () => { const atual = nid; nid += 1; return atual; };
 
+  const passoPele = ['subdivisao', { origemId: 1, ...passoRede, cantos: cantosChapa, borda: 'cantos', niveis: T.chapa.niveis, espessura: m(T.chapa.espessura), costuraExata: true }];
+  /* os contornos do vidro e do vão da porta, com a frente paralela à borda do para-brisa posta na pele */
+  const pele = peleDaChapa(T, passoPele, rede.pontos);
+  const porta = contornosDaPorta(T, pele);
+
   const vaoCapo = passoVaoCapoNaChapa(proxId, { op: 'aberturaPorContorno', id: 15 });
   const selFinal = { origem: vaoCapo.origem };
 
@@ -260,10 +274,10 @@ export function gerarPassos(T) {
   const idVedTampa = proxId();
 
   const passosChapa = [
-    ['subdivisao', { origemId: 1, ...passoRede, cantos: cantosChapa, borda: 'cantos', niveis: T.chapa.niveis, espessura: m(T.chapa.espessura), costuraExata: true }],
+    passoPele,
     /* recorta as duas portas como peças próprias (lente: true com recuoDaLente: 4 mm = fenda física real preservando 100% da curvatura da lataria) */
-    ['aberturaPorContorno', { origemId: 6, chapa: { origem: { op: 'subdivisao', id: 1 } }, vista: 'x', sentido: '+', lente: true, recuoDaLente: m(4), contorno: contornoComFilete(T.aberturas.porta) }],
-    ['aberturaPorContorno', { origemId: 7, chapa: { origem: { op: 'aberturaPorContorno', id: 6 } }, vista: 'x', sentido: '-', lente: true, recuoDaLente: m(4), contorno: contornoComFilete(T.aberturas.porta) }],
+    ['aberturaPorContorno', { origemId: 6, chapa: { origem: { op: 'subdivisao', id: 1 } }, vista: 'x', sentido: '+', lente: true, recuoDaLente: m(4), contorno: contornoComFilete(porta.porta) }],
+    ['aberturaPorContorno', { origemId: 7, chapa: { origem: { op: 'aberturaPorContorno', id: 6 } }, vista: 'x', sentido: '-', lente: true, recuoDaLente: m(4), contorno: contornoComFilete(porta.porta) }],
     /* abre os demais vãos na carroceria fixa (chapa) + recorta o porta-malas como peça separada (id: 10) */
     ['aberturaPorContorno', { origemId: 8, chapa: { origem: { op: 'aberturaPorContorno', id: 7 } }, vista: 'x', sentido: '+', simetria: 'x', lente: true, recuoDaLente: m(7), contorno: contornoComFilete(T.vidros.lateralTraseiro) }],
     ['aberturaPorContorno', { origemId: 9, chapa: { origem: { op: 'aberturaPorContorno', id: 8 } }, vista: T.vidros.paraBrisaVista, sentido: '+', lente: true, recuoDaLente: m(7), contorno: contornoComFilete(projetarVista(T.vidros.paraBrisaVista, T.vidros.paraBrisa)) }],
@@ -279,14 +293,14 @@ export function gerarPassos(T) {
 
   /* abre o vão do vidro dentro de cada porta independente (quadro completo) + vidro traseiro e rebaixo da placa na tampaTraseira + portinhola do tanque */
   const passosPortas = [
-    ['aberturaPorContorno', { origemId: 12, chapa: { origem: { op: 'aberturaPorContorno', id: 6, parte: 'lente' } }, vista: 'x', sentido: '+', lente: true, recuoDaLente: m(3), contorno: contornoComFilete(T.vidros.porta) }],
+    ['aberturaPorContorno', { origemId: 12, chapa: { origem: { op: 'aberturaPorContorno', id: 6, parte: 'lente' } }, vista: 'x', sentido: '+', lente: true, recuoDaLente: m(3), contorno: contornoComFilete(porta.vidro) }],
     ['parte', { nome: 'portaDireita', material: 'lataria', sel: { origem: { op: 'aberturaPorContorno', id: 12 } } }],
     ['parte', { nome: 'portaDireita', material: 'vidroAutomotivo', sel: { origem: { op: 'aberturaPorContorno', id: 12, parte: 'lente' } } }],
     ['friso', { origemId: idFrPd, superficie: { op: 'aberturaPorContorno', id: 12 }, linha: { nome: 'borrachaPortaDireita' }, perfil: perfBorrachaPorta }],
     ['parte', { nome: 'portaDireita', material: 'borrachaVidro', sel: { origem: { op: 'friso', id: idFrPd } } }],
 
     /* vista [-1, 0, 0] tem exatamente u=+z, v=+y e eixo apontando para -x (fora da porta esquerda!), garantindo borda.fora na pele externa */
-    ['aberturaPorContorno', { origemId: 13, chapa: { origem: { op: 'aberturaPorContorno', id: 7, parte: 'lente' } }, vista: [-1, 0, 0], sentido: '+', lente: true, recuoDaLente: m(3), contorno: contornoComFilete(T.vidros.porta) }],
+    ['aberturaPorContorno', { origemId: 13, chapa: { origem: { op: 'aberturaPorContorno', id: 7, parte: 'lente' } }, vista: [-1, 0, 0], sentido: '+', lente: true, recuoDaLente: m(3), contorno: contornoComFilete(porta.vidro) }],
     ['parte', { nome: 'portaEsquerda', material: 'lataria', sel: { origem: { op: 'aberturaPorContorno', id: 13 } } }],
     ['parte', { nome: 'portaEsquerda', material: 'vidroAutomotivo', sel: { origem: { op: 'aberturaPorContorno', id: 13, parte: 'lente' } } }],
     ['friso', { origemId: idFrPe, superficie: { op: 'aberturaPorContorno', id: 13 }, linha: { nome: 'borrachaPortaEsquerda' }, perfil: perfBorrachaPorta }],
@@ -321,9 +335,9 @@ export function gerarPassos(T) {
     ...passosParachoques(T, varridos, proxId, passosChapa, rede.pontos, aliasesChapa),
     ...passosFrenteTraseira(T, proxId),
     ...passosRodas(T, forros, proxId),
-    ...passosAcabamentos(T, proxId),
+    ...passosAcabamentos(T, porta, proxId),
     ...passosTeto(T, passosChapa, rede.pontos, proxId),
-    ...passosRetrovisores(proxId),
+    ...passosRetrovisores(T, porta, proxId, pele),
   ];
 }
 

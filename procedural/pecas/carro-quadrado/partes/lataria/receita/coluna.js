@@ -25,14 +25,13 @@ function pontoNaVista(pele, base, u, v) {
 }
 
 /* o x da pele, em mm, no raio que olha a altura y e a profundidade z de fora (de +x para -x) */
-function xDaPeleEm(pele, y, z) {
+export function xDaPeleEm(pele, y, z) {
   const hit = pele.raios.primeiro([3, y / 1000, z / 1000], [-1, 0, 0]);
   return hit ? hit.ponto[0] * 1000 : null;
 }
 
-/* os pontos [x, y, z] da calha na coluna: a borda de fora do vão do para-brisa (a reta do contorno da tabela, posta na pele) nas alturas de `T.calhaTeto.coluna`, recuada `recuoMm` para trás, na pele da lateral */
-export function pontosDaCalhaNaColuna(T, pele) {
-  const { yDe, yAte, pontos: n, recuoMm } = T.calhaTeto.coluna;
+/* a borda de fora do vão do para-brisa (a reta do contorno da tabela, posta na pele) na altura y: o ponto [x, y, z] da pele, em mm */
+function bordaDoParaBrisa(T, pele) {
   const vista = T.vidros.paraBrisaVista;
   const base = baseDaVista(vista);
   const vDe = (p) => p[1] * base.v[1] + p[2] * base.v[2];
@@ -40,23 +39,66 @@ export function pontosDaCalhaNaColuna(T, pele) {
   const vBaixo = vDe(baixo);
   const vCima = vDe(cima);
   const naBorda = (v) => pontoNaVista(pele, base, baixo[0] + (cima[0] - baixo[0]) * ((v - vBaixo) / (vCima - vBaixo)), v);
-  const vDaAltura = (y) => {
+  return (y) => {
     let lo = vBaixo;
     let hi = vCima;
     for (let it = 0; it < 40; it += 1) {
       const mid = (lo + hi) / 2;
       if (naBorda(mid)[1] < y) lo = mid; else hi = mid;
     }
-    return (lo + hi) / 2;
+    return naBorda((lo + hi) / 2);
   };
+}
+
+/* os pontos [x, y, z] da calha na coluna: a borda de fora do vão do para-brisa (a reta do contorno da tabela, posta na pele) nas alturas de `T.calhaTeto.coluna`, recuada `recuoMm` para trás, na pele da lateral */
+export function pontosDaCalhaNaColuna(T, pele) {
+  const { yDe, yAte, pontos: n, recuoMm } = T.calhaTeto.coluna;
+  const naAltura = bordaDoParaBrisa(T, pele);
   const saida = [];
   for (let i = 0; i < n; i += 1) {
     const y = yDe + ((yAte - yDe) * i) / (n - 1);
-    const borda = naBorda(vDaAltura(y));
+    const borda = naAltura(y);
     const z = borda[2] - recuoMm;
     const x = xDaPeleEm(pele, borda[1], z);
     if (x === null) throw new Error(`a calha da coluna não acha a pele em y ${borda[1].toFixed(0)} z ${z.toFixed(0)}`);
     saida.push([x, borda[1], z]);
   }
   return saida;
+}
+
+/* a reta da borda de fora do vão do para-brisa vista de lado (de +x), ajustada por mínimos quadrados nas alturas de `T.coluna.faixa` (yDe a yAte): z = z0 + dz * y */
+export function bordaDoParaBrisaDeLado(T, pele) {
+  const { yDe, yAte } = T.coluna.faixa;
+  const naAltura = bordaDoParaBrisa(T, pele);
+  const pts = [];
+  for (let i = 0; i <= 8; i += 1) { const p = naAltura(yDe + ((yAte - yDe) * i) / 8); pts.push([p[1], p[2]]); }
+  const my = pts.reduce((s, p) => s + p[0], 0) / pts.length;
+  const mz = pts.reduce((s, p) => s + p[1], 0) / pts.length;
+  const dz = pts.reduce((s, p) => s + (p[0] - my) * (p[1] - mz), 0) / pts.reduce((s, p) => s + (p[0] - my) ** 2, 0);
+  return { z0: mz - dz * my, dz };
+}
+
+/* o encontro, vista de lado, da reta z = z0 + dz * y com a reta que passa por a e b ([z, y]) */
+function encontro({ z0, dz }, a, b) {
+  /* ponto da reta ab: a + t (b - a); z0 + dz * y = z */
+  const t = (z0 + dz * a[1] - a[0]) / ((b[0] - a[0]) - dz * (b[1] - a[1]));
+  return [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])];
+}
+
+/* os contornos do vidro da porta e do vão da porta (vista x, [z, y, raio]) com a frente paralela à borda do para-brisa vista de lado, às distâncias de `T.coluna.faixa` (medidas na perpendicular, de lado), de modo que a faixa de lataria da coluna tem a mesma largura de baixo a cima */
+export function contornosDaPorta(T, pele) {
+  const borda = bordaDoParaBrisaDeLado(T, pele);
+  const recuada = (mm) => ({ z0: borda.z0 - mm * Math.hypot(1, borda.dz), dz: borda.dz });
+  const f = T.coluna.faixa;
+  const vp = T.vidros.porta;
+  const linhaVidro = recuada(f.vidroMm);
+  const peVidro = [linhaVidro.z0 + linhaVidro.dz * vp.frente.yPe, vp.frente.yPe];
+  const cantoVidro = encontro(linhaVidro, ...vp.topo);
+  const vidro = [[...peVidro, vp.frente.raioPe], [...cantoVidro, vp.frente.raioCanto], ...vp.tras];
+  const ap = T.aberturas.porta;
+  const linhaPorta = recuada(f.portaMm);
+  const pePorta = encontro(linhaPorta, ...ap.frente);
+  const cantoPorta = encontro(linhaPorta, ...ap.topo);
+  const porta = [ap.inicio, [...pePorta, ap.raioPe], [...cantoPorta, ap.raioCanto], ...ap.tras];
+  return { vidro, porta, linhaVidro, linhaPorta, borda };
 }

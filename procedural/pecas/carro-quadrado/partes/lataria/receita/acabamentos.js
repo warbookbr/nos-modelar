@@ -1,7 +1,7 @@
 /* carro-quadrado/lataria/receita/acabamentos.js — acabamentos das portas (coluna do quebra-vento). Os arcos de roda são estampados na própria malha em chapa.js. */
 import { m } from './chapa.js';
 
-export function passosAcabamentos(_T, proxId) {
+export function passosAcabamentos(_T, _porta, proxId) {
   const passos = [];
 
   /* coluna fina do quebra-vento (ventarola) acompanhando o tumblehome do vidro da porta, em z 338 a 354: o vidro pequeno da frente, de z 688 (embaixo) até ela, fica com um terço da largura da janela (de -362 a 688); a ponta de cima fica em y 1.226, onde a frente do vidro ainda passa de z 354 */

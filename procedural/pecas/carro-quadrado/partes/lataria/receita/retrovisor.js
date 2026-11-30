@@ -1,5 +1,6 @@
 /* carro-quadrado/lataria/receita/retrovisor.js — retrovisores externos realistas (base triangular, pedestal curto encorpado, concha aerodinâmica oca varrida e espelho embutido). */
 import { m } from './chapa.js';
+import { xDaPeleEm } from './coluna.js';
 
 /* contorno superelíptico suave (n = 3.4) no plano (u ∈ [-1, 1], v ∈ [-1, 1]) para cantos automotivos arredondados */
 function superelipse(ang, n = 3.4) {
@@ -9,8 +10,8 @@ function superelipse(ang, n = 3.4) {
   return [Math.sign(c) * Math.pow(Math.abs(c), p), Math.sign(s) * Math.pow(Math.abs(s), p)];
 }
 
-/* gera o retrovisor direito (+x) e espelha em x para retrovisorEsquerdo (-x) */
-export function passosRetrovisores(proxId) {
+/* gera o retrovisor direito (+x) e espelha em x para retrovisorEsquerdo (-x). O conjunto fica `dz` mm atrás da posição de desenho (pedestal em z 705), o bastante para o pé do pedestal (o anel de dentro, na pele) ficar `T.retrovisor.folgaDoVaoMm` atrás da frente do vão da porta, que sobe pela coluna paralela ao para-brisa (`porta.linhaPorta`, vista de lado) */
+export function passosRetrovisores(T, porta, proxId, pele) {
   const passos = [];
   const emitirPar = (passoFn, mat) => {
     const idD = proxId();
@@ -21,17 +22,38 @@ export function passosRetrovisores(proxId) {
     passos.push(['parte', { nome: 'retrovisorDireito', material: mat, sel: { origem: oD } }]);
     passos.push(['parte', { nome: 'retrovisorEsquerdo', material: mat, sel: { origem: { op: 'espelha', id: idE, de: oD } } }]);
   };
+  const R = T.retrovisor;
+  const lp = porta.linhaPorta;
+  const kPerp = Math.hypot(1, lp.dz);
+  const zDoVao = (y) => lp.z0 + lp.dz * y - R.folgaDoVaoMm * kPerp;
 
-  /* 1. Base triangular preta, baixa, no canto de baixo da frente da janela: assenta na borda da porta, à frente do vidro, com a ponta de cima escondida atrás da caixa e antes da diagonal da frente do vidro (o vidro começa em z 688 em y 962 e a diagonal sobe para trás) e a frente dentro da borda da porta */
+  /* estações do pedestal [x, yCentro, zCentro, ry, rz] em mm, na posição de desenho; a primeira é o pé, dentro da pele */
+  const estPedestal = [
+    [736, 982, 705, 20, 22],
+    [760, 988, 707, 20, 22],
+    [784, 994, 709, 21, 23],
+    [806, 998, 711, 22, 24],
+  ];
+  const NP = 16;
+  const anel = ([, yc, zc, ry, rz], d = 0) => Array.from({ length: NP }, (_, i) => { const [cu, cv] = superelipse((2 * Math.PI * i) / NP, 2.8); return [zc + d + rz * cu, yc + ry * cv]; });
+  const dz = Math.min(...anel(estPedestal[0]).map(([z, y]) => zDoVao(y) - z));
+
+  /* 1. Base triangular preta, baixa, no canto de baixo da frente da janela, embaixo do pé do pedestal: o lado da frente corre paralelo à frente do vão da porta, `folgaDoVaoMm` atrás dela, o de baixo fica em y `base.y0`, a ponta fica no lado da frente `base.pontaAcimaMm` acima do centro do pé (dentro da caixa, vista de lado) e o lado de trás passa `base.atrasMm` atrás do centro do pé; antes a ponta ficava atrás, 49 mm atrás do pé e 34 mm acima dele, e subia pela coluna fora da caixa. A pele é medida em cada canto, e a base a atravessa 9 mm para dentro e a ultrapassa 5 mm para fora */
   emitirPar((id) => {
-    const ty0 = 950; const ty1 = 1016;
-    const tzTras0 = 700; const tzFrente0 = 768; const tzPonta = 656;
-    /* a pele da porta aí é inclinada para dentro (tumblehome) e curva para a frente: medida na malha, a face de fora fica em x 756 (atrás, embaixo), 738 (na frente, embaixo) e 717 (na ponta de cima), e a base a atravessa 9 mm para dentro e a ultrapassa 5 mm para fora */
-    const xPele = { tras: 756, frente: 738, ponta: 717 };
+    const [, yc, zc0] = estPedestal[0];
+    const zc = zc0 + dz;
+    const ty0 = R.base.y0;
+    const tyPonta = yc + R.base.pontaAcimaMm;
+    const zFrente0 = zDoVao(ty0);
+    const zPonta = zDoVao(tyPonta);
+    const t = (yc - ty0) / (tyPonta - ty0);
+    const zTras0 = (zc - R.base.atrasMm - zPonta * t) / (1 - t);
+    const xPele = (y, z) => { const x = xDaPeleEm(pele, y, z); if (x === null) throw new Error(`a base do retrovisor não acha a pele em y ${y} z ${z}`); return x; };
+    const xs = { tras: xPele(ty0, zTras0), frente: xPele(ty0, zFrente0), ponta: xPele(tyPonta, zPonta) };
     const verts = [
-      [m(xPele.tras - 9), m(ty0), m(tzTras0)], [m(xPele.tras + 5), m(ty0), m(tzTras0)],
-      [m(xPele.frente + 5), m(ty0), m(tzFrente0)], [m(xPele.frente - 9), m(ty0), m(tzFrente0)],
-      [m(xPele.ponta - 9), m(ty1), m(tzPonta)], [m(xPele.ponta + 5), m(ty1), m(tzPonta)],
+      [m(xs.tras - 9), m(ty0), m(zTras0)], [m(xs.tras + 5), m(ty0), m(zTras0)],
+      [m(xs.frente + 5), m(ty0), m(zFrente0)], [m(xs.frente - 9), m(ty0), m(zFrente0)],
+      [m(xs.ponta - 9), m(tyPonta), m(zPonta)], [m(xs.ponta + 5), m(tyPonta), m(zPonta)],
     ];
     const faces = [[0, 1, 2, 3], [0, 4, 5, 1], [1, 5, 2], [2, 5, 4, 3], [3, 4, 0]];
     return ['subdivisao', { origemId: id, niveis: 0, vertices: verts, faces }];
@@ -39,14 +61,8 @@ export function passosRetrovisores(proxId) {
 
   /* 2. Pedestal articulado curto e encorpado (4 anéis elípticos suaves de x = 736 até x = 806, do lado de fora da base até dentro da caixa) */
   emitirPar((id) => {
-    const N = 16;
-    /* estações [x, yCentro, zCentro, ry, rz] em mm — 100% contido dentro da face externa do triângulo (nunca vaza atrás nem na borda inclinada) */
-    const est = [
-      [736, 982, 705, 20, 22],
-      [760, 988, 707, 20, 22],
-      [784, 994, 709, 21, 23],
-      [806, 998, 711, 22, 24],
-    ];
+    const N = NP;
+    const est = estPedestal.map(([x, yc, zc, ry, rz]) => [x, yc, zc + dz, ry, rz]);
     const verts = [];
     for (const [x, yc, zc, ry, rz] of est) {
       for (let i = 0; i < N; i += 1) {
@@ -75,7 +91,7 @@ export function passosRetrovisores(proxId) {
   /* 3. Carcaça aerodinâmica OCA varrida para trás (~15°), com borda de 6 mm e cavidade real de 14 mm */
   const xMin = 796; const xMax = 938;
   const xMid = (xMin + xMax) / 2; const rxBase = (xMax - xMin) / 2; // 71 mm -> 142 mm largura
-  const zBoca = (u) => 680 - 28 * ((u + 1) / 2); // sobre a base triangular (z 656 a 768): boca em 680..652 e nariz em 754..702
+  const zBoca = (u) => 680 + dz - 28 * ((u + 1) / 2); // na posição de desenho, boca em 680..652 e nariz em 754..702
   const yCentro = (u) => 1004 + 1 * ((u + 1) / 2); // base da concha em y = 958 alinhada à base triangular (y = 956)
   const ryLocal = (u) => 46 - 4 * ((u + 1) / 2); // altura 92 mm interno -> 84 mm na ponta externa
   const profLocal = (u) => 74 - 24 * ((u + 1) / 2); // gota aerodinâmica: 74 mm interno -> 50 mm na ponta externa
