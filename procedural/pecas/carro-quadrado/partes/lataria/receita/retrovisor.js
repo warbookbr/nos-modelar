@@ -10,7 +10,7 @@ function superelipse(ang, n = 3.4) {
   return [Math.sign(c) * Math.pow(Math.abs(c), p), Math.sign(s) * Math.pow(Math.abs(s), p)];
 }
 
-/* gera o retrovisor direito (+x) e espelha em x para retrovisorEsquerdo (-x). A base preenche o canto de baixo da frente do triângulo do quebra-vento, e o pedestal e a concha ficam centrados nela: o eixo do pedestal, reto em x, passa pelo centróide da base (vista de lado) e o centro da concha, onde o pedestal entra nela, fica nesse eixo; a concha é desenhada em torno do centro de desenho (z 714, y 1004) e o conjunto anda `dz` e `dy` até o centróide */
+/* gera o retrovisor direito (+x) e espelha em x para retrovisorEsquerdo (-x). A base preenche o canto de baixo da frente do triângulo do quebra-vento, e o pé do pedestal fica centrado nela: o pé fica no centróide da base (vista de lado), e o pedestal sobe `concha.sobeMm` até o centro da concha, onde ele entra nela, que fica no mesmo z, acima do pé; a concha é desenhada em torno do centro de desenho (z 714, y 1004) e anda `dz` e `dy` até esse ponto */
 export function passosRetrovisores(T, porta, proxId, pele) {
   const passos = [];
   const emitirPar = (passoFn, mat) => {
@@ -40,20 +40,22 @@ export function passosRetrovisores(T, porta, proxId, pele) {
   const yCentro0 = (u) => 1004 + 1 * ((u + 1) / 2);
   const ryLocal = (u) => 46 - 4 * ((u + 1) / 2); // altura 92 mm interno -> 84 mm na ponta externa
   const profLocal = (u) => 74 - 24 * ((u + 1) / 2); // gota aerodinâmica: 74 mm interno -> 50 mm na ponta externa
-  /* o centro da concha onde o pedestal entra, que vai para o centróide da base */
+  /* o centro da concha onde o pedestal entra: no z do centróide da base e `concha.sobeMm` acima dele. A pessoa decidiu em 2026-11-30 que o pé continua no centro da base e só a concha sobe uns 20 mm, para ficar na altura da foto em vez de pendurada abaixo da janela */
+  const ySobe = cy + R.concha.sobeMm;
   const dz = cz - (zBoca0(uEntrada) + profLocal(uEntrada) / 2);
-  const dy = cy - yCentro0(uEntrada);
+  const dy = ySobe - yCentro0(uEntrada);
   const zBoca = (u) => zBoca0(u) + dz;
   const yCentro = (u) => yCentro0(u) + dy;
 
-  /* estações do pedestal [x, yCentro, zCentro, ry, rz] em mm: reto em x pelo centróide da base, do pé (`base.pedestalEntraMm` dentro da face de fora da base) até dentro da concha */
+  /* estações do pedestal [x, yCentro, zCentro, ry, rz] em mm: do pé no centróide da base (`base.pedestalEntraMm` dentro da face de fora dela) até dentro da concha, subindo `concha.sobeMm` em linha reta, no z do centróide */
   const xNaBase = (y, z) => tv.xVidro(y, z) + R.base.foraMm - R.base.pedestalEntraMm;
   const xPe = xNaBase(cy, cz);
+  const yEm = (x) => cy + (R.concha.sobeMm * (x - xPe)) / (xEntrada - xPe);
   const estPedestal = [
     [xPe, cy, cz, 20, 22],
-    [760, cy, cz, 20, 22],
-    [784, cy, cz, 21, 23],
-    [xEntrada, cy, cz, 22, 24],
+    [760, yEm(760), cz, 20, 22],
+    [784, yEm(784), cz, 21, 23],
+    [xEntrada, ySobe, cz, 22, 24],
   ];
   if (!(xPe + 20 < estPedestal[1][0])) throw new Error(`o pé do pedestal (x ${xPe.toFixed(0)}) passou da segunda estação dele`);
   const NP = 16;
