@@ -134,11 +134,68 @@ function comEstacoesDaColuna(T) {
   return { ...T, secoesIntermediarias: intermediarias };
 }
 
+/* a traseira vista de lado desce numa reta paralela à borda de trás do vidro lateral traseiro (a linha do meio da borracha, do canto de cima ao de baixo em `T.vidros.lateralTraseiro`), `faixaMm` para fora da borda de fora da borracha (`borrachaMm` da linha do meio), na perpendicular: o eixo (o centro do teto e da tampa) das estações de `T.traseiraInclinada.estacoes` cai nessa reta, e a quina fica `quinaAbaixoMm` abaixo dele; o canto com o teto é um arco de `canto.raio` tangente à reta e à altura do teto (o eixo da estação `canto.teto`), e as estações de `canto.estacoes` entram como intermediárias, com os outros níveis interpolados entre as vizinhas. Antes a traseira descia a uns 36 graus da vertical, mais em pé que o vidro (48,5), e a faixa ia de 160 mm em cima a 102 embaixo */
+function comTraseiraInclinada(T) {
+  const ti = T.traseiraInclinada;
+  if (!ti) return T;
+  const [, , cima, baixo] = T.vidros.lateralTraseiro;
+  const dz = cima[0] - baixo[0];
+  const dy = cima[1] - baixo[1];
+  const L = Math.hypot(dz, dy);
+  const desloc = ti.borrachaMm + ti.faixaMm;
+  /* a reta: z = z0 + k (y - yb), deslocada `desloc` para trás e para cima, na perpendicular */
+  const k = dz / dy;
+  const zLinha = baixo[0] - desloc * (L / dy);
+  const yNaReta = (z) => baixo[1] + (z - zLinha) / k;
+  const yTeto = T.secoesIntermediarias?.[String(ti.canto.teto)]?.[6] ?? T.secoes[String(ti.canto.teto)][6];
+  /* o arco do canto: tangente à horizontal y = yTeto e à reta; o centro fica `raio` abaixo do teto e `raio` para dentro da reta */
+  const r = ti.canto.raio;
+  const yc = yTeto - r;
+  const zc = zLinha + k * (yc - baixo[1]) + r * (L / dy);
+  const zTangTeto = zc;
+  const zTangReta = zc - r * (dy / L);
+  const yDoPerfil = (z) => {
+    if (z >= zTangTeto) return yTeto;
+    if (z <= zTangReta) return yNaReta(z);
+    return yc + Math.sqrt(Math.max(0, r * r - (z - zc) ** 2));
+  };
+  const secoes = { ...T.secoes };
+  const inter = { ...(T.secoesIntermediarias ?? {}) };
+  const fora = { ...(T.apoio?.foraPorEstacao ?? {}) };
+  const foraEm = (z) => fora[String(z)] ?? T.apoio?.foraMm ?? 0;
+  /* as estações do canto, intermediárias, com os outros níveis interpolados entre as vizinhas da tabela */
+  const todas = () => [...Object.keys(secoes), ...Object.keys(inter)].map(Number);
+  for (const z of ti.canto.estacoes) {
+    const zA = Math.min(...todas().filter((q) => q > z));
+    const zB = Math.max(...todas().filter((q) => q < z));
+    const a = secoes[String(zA)] ?? inter[String(zA)];
+    const b = secoes[String(zB)] ?? inter[String(zB)];
+    const t = (zA - z) / (zA - zB);
+    const mistura = (p, q) => p + (q - p) * t;
+    inter[String(z)] = a.map((p, i) => (Array.isArray(p) ? [mistura(p[0], b[i][0]), mistura(p[1], b[i][1])] : mistura(p, b[i])));
+    fora[String(z)] = mistura(foraEm(zA), foraEm(zB));
+  }
+  const abaixo = { ...ti.quinaAbaixoMm };
+  for (const z of ti.canto.estacoes) abaixo[String(z)] = ti.quinaAbaixoMm[String(ti.canto.teto)] ?? Object.values(ti.quinaAbaixoMm)[0];
+  for (const zStr of [...Object.keys(ti.quinaAbaixoMm), ...ti.canto.estacoes.map(String)]) {
+    const alvo = secoes[zStr] ? secoes : inter;
+    const s = [...alvo[zStr]];
+    const y = yDoPerfil(Number(zStr));
+    s[5] = [s[5][0], y - abaixo[zStr]];
+    s[6] = y;
+    alvo[zStr] = s;
+  }
+  /* a aresta de cima da tampa traseira fica no arco do canto, onde ele desce `tampa.anguloGraus` da horizontal (o começo da dobra do teto para a traseira, como antes) */
+  const zArestaDaTampa = zc - r * Math.sin((ti.tampa.anguloGraus * Math.PI) / 180);
+  return { ...T, secoes, secoesIntermediarias: inter, apoio: { ...T.apoio, foraPorEstacao: fora }, traseiraDerivada: { zArestaDaTampa } };
+}
+
 export function derivarChapa(T) {
   const chave = JSON.stringify(T);
   if (!MEMORIA_DA_CHAPA.has(chave)) {
     if (MEMORIA_DA_CHAPA.size >= 4) MEMORIA_DA_CHAPA.delete(MEMORIA_DA_CHAPA.keys().next().value);
-    MEMORIA_DA_CHAPA.set(chave, calcularChapa(comEstacoesDaColuna(T)));
+    const Td = comTraseiraInclinada(comEstacoesDaColuna(T));
+    MEMORIA_DA_CHAPA.set(chave, { ...calcularChapa(Td), traseira: Td.traseiraDerivada ?? null });
   }
   return MEMORIA_DA_CHAPA.get(chave);
 }
@@ -444,8 +501,8 @@ function calcularChapa(T) {
     curvas,
     retalhos,
     cantos: cantosArcos,
-    /* os dois nós de cintura da frente e da traseira (o capô e a tampa) ficam suaves: o canto de borda que o ângulo acharia deixa o losango */
-    cantosSuaves: ['f_cintura', 't_cintura'],
+    /* os dois nós de cintura da frente e da traseira (o capô e a tampa) ficam suaves: o canto de borda que o ângulo acharia deixa o losango; a tabela diz quais (`T.chapa.cantosSuaves`), porque com a traseira inclinada como o vidro lateral a dobra em t_cintura fica abaixo do ângulo de canto e o núcleo recusa nó suave que não é canto */
+    cantosSuaves: T.chapa.cantosSuaves ?? ['f_cintura', 't_cintura'],
     interior: false,
     liso: T.chapa.liso,
     /* refinos: 1 alinha a superfície à pele também entre os vértices da gaiola; a gaiola sai refinada e a receita subdivide um nível a menos */

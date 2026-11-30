@@ -8,12 +8,13 @@ import { ALIASES_FRENTE_TRASEIRA, passosFrenteTraseira } from './receita/frente-
 import { derivarCapo, passosCapo, passoVaoCapoNaChapa } from './receita/capo.js';
 import { passosAcabamentos } from './receita/acabamentos.js';
 import { passosTeto } from './receita/teto.js';
-import { peleDaChapa, contornosDaPorta } from './receita/coluna.js';
+import { peleDaChapa, contornosDaPorta, naPeleDeTras } from './receita/coluna.js';
 import { passosRetrovisores } from './receita/retrovisor.js';
 import { derivarForros, passosRodas } from './receita/rodas.js';
 
 export const TABELA = {
-  chapa: { espessura: 8, passo: 200, niveis: 1, refinos: 1, anguloMax: 20, liso: false },
+  /* `cantosSuaves`: só o nó de cintura da frente; o de trás (t_cintura) deixou de ser canto com a traseira inclinada (a dobra para a face de trás ficou abaixo de `anguloMax`) */
+  chapa: { espessura: 8, passo: 200, niveis: 1, refinos: 1, anguloMax: 20, liso: false, cantosSuaves: ['f_cintura'] },
   estacoes: [1820, 1720, 832, 310, -300, -620, -1620, -1700, -1850],
   /* cada seção tem 7 níveis: soleira, baixo, meio (Curva 3), vinco (lateral), cintura (topo do chanfro), quina (coluna A / borda do teto), eixo */
   secoes: {
@@ -23,9 +24,9 @@ export const TABELA = {
     310:     [[795, 255], [825, 425], [840, 630], [816, 794], [775, 945], [612, 1362], 1380],
     '-300':  [[795, 255], [825, 425], [840, 632], [814, 809], [775, 945], [612, 1382], 1398],
     '-620':  [[795, 255], [825, 425], [840, 632], [812, 815.5], [775, 945], [612, 1381], 1397],
-    '-1620': [[785, 258], [815, 426], [830, 630], [826, 833.5], [772, 944], [634, 1280], 1295],
-    '-1700': [[778, 265], [806, 428], [821, 628], [822, 834.5], [764, 942], [664, 1170], 1180],
-    '-1850': [[762, 285], [789, 430], [799, 625], [777, 836.5], [748, 931], [708, 962], 968],
+    '-1620': [[785, 258], [815, 426], [830, 630], [826, 833.5], [772, 944], [634, null], null],
+    '-1700': [[778, 265], [806, 428], [821, 628], [822, 834.5], [764, 942], [664, null], null],
+    '-1850': [[762, 285], [789, 430], [799, 625], [777, 836.5], [748, 931], [708, null], null],
   },
   /* estações intermediárias preservadas nas curvas superiores (apoio..eixo) acima dos vãos dos arcos para manter alinhamento exato com o capô */
   secoesIntermediarias: {
@@ -35,7 +36,7 @@ export const TABELA = {
     1000:    [[792.9, 255], [822.9, 425], [837.9, 622.9], [814, 778], [775.2, 887.7], [723.8, 900.7], 909.8],
     '-1125': [[795, 255], [825, 425], [840, 632], [810, 826], [775, 945], [612, 1380], 1396],
     /* o teto fica alto até aqui e a dobra para a traseira e para a coluna D fica entre esta estação e -1620: sem ela o teto descia 100 mm desde -1125, numa rampa larga acima do vidro traseiro, e a borda do teto deixava de correr paralela ao topo do vidro lateral antes do canto dele (z -1435) */
-    '-1480': [[787.8, 257.2], [817.8, 425.7], [832.8, 630.6], [822, 832], [773, 944.3], [618, 1372], 1388],
+    '-1480': [[787.8, 257.2], [817.8, 425.7], [832.8, 630.6], [822, 832], [773, 944.3], [618, null], null],
   },
   frente: [
     [0, 290, 1855],
@@ -52,6 +53,8 @@ export const TABELA = {
     [0, 848, -1890.8],
     [0, 919, -1897],
   ],
+  /* a traseira vista de lado: o eixo e a quina das estações de trás caem numa reta paralela à borda de trás do vidro lateral traseiro, `faixaMm` para fora da borda de fora da borracha dele (a da foto de lado tem uns 100 mm, de 95 a 102, de largura igual de cima a baixo), com o canto do teto num arco de `canto.raio` e duas estações a mais nele; a quina fica `quinaAbaixoMm` abaixo do eixo em cada estação, como antes; os y da quina e do eixo dessas estações nas seções ficam nulos, porque saem daqui (`comTraseiraInclinada` em `receita/chapa.js`) */
+  traseiraInclinada: { faixaMm: 100, borrachaMm: 4.4, quinaAbaixoMm: { '-1480': 16, '-1620': 15, '-1700': 10, '-1850': 6 }, canto: { raio: 150, teto: -1125, estacoes: [-1400, -1440] }, tampa: { anguloGraus: 29 } },
   /* os níveis de baixo da estação de trás (soleira, baixo e meio) andam para a frente com a face: a distância até ela fica 5, 49 e 55 mm, a de antes */
   zEstacaoFinalInferior: [-1837.4, -1805.2, -1816.3],
   /* o teto (quina e eixo) é uma curva monótona a partir desta estação (índice em `estacoes`: a dobra do para-brisa) */
@@ -87,15 +90,16 @@ export const TABELA = {
     lateralTraseiro: [[-507.7, 1312, 18], [-900, 1312, 0], [-1359.2, 1305.7, 150], [-1750, 960, 30], [-580.6, 960, 24]],
     paraBrisaVista: [0, 0.77, 0.63],
     paraBrisa: [[-678, 948, 830, 34], [678, 948, 830, 34], [548, 1344, 365, 38], [-548, 1344, 365, 38]],
-    traseiroVista: [0, 0.590, -0.808],
-    traseiro: [[-548, 1312, -1605, 110], [548, 1312, -1605, 110], [616, 941, -1876, 24], [-616, 941, -1876, 24]],
+    /* o vidro traseiro: a vista dele é a normal da traseira inclinada (a borda de trás do vidro lateral, de lado), derivada em `gerarPassos`; os z saem da pele, olhando de trás; a borda de baixo fica em y 965, no meio da dobra para a face de trás (era 941, na dobra viva de antes, em y 919) */
+    traseiroVista: null,
+    traseiro: [[-548, 1312, null, 110], [548, 1312, null, 110], [616, 965, null, 24], [-616, 965, null, 24]],
   },
   aberturas: {
     /* contorno real da porta (vista x): soleira contínua em y = 255..328, a borda da frente sobe reta e em pé até a linha da janela (y = 936), onde vira a coluna do para-brisa, e esta segue reta até o teto, com o quadro de cima reto na calha do teto e os cantos de cima quase vivos (r = 10 mm atrás; o da frente, junto do teto, tem r 30, arredondado uns 20 mm como o do vidro em 2026-11-30; eram 135 mm na frente), calha do teto em y = 1342 e coluna B fixa atrás */
     /* a frente do vão sobe pela coluna paralela à do vidro (`coluna.faixa`): o pé é o encontro com a reta da borda da frente (`frente`, dois pontos dela) e o canto o encontro com a reta de cima (`topo`) */
     porta: { inicio: [820, 338, 16], frente: [[820, 338], [818, 920]], raioPe: 16, topo: [[280, 1328], [-388, 1346]], raioCanto: 30, tras: [[-388, 1346, 10], [-398, 945, 14], [-390, 338, 16]] },
-    /* contorno real do porta-malas, em pontos sobre a pele (x, y, z, raio do filete): a aresta de cima acompanha a coroa do teto (1.372 mm no centro, 1.357 mm em x = 570) e fica em z -1.522, no começo da dobra do teto para a traseira (29 graus). O recorte olha de trás e de cima a 30 graus (tampaTraseiraVista): olhando só de trás (vista z) o teto ficava rasante ao corte, e os 4 mm de recuo viravam 15 mm de fenda sobre a pele, com a parede do corte numa cunha de 31 mm. Os z saem da pele medida em 2026-11-29 (raio por z na traseira, ajuste da altura do teto por z no topo). */
-    tampaTraseira: [[-631.5, 556, -1861, 12], [631.5, 556, -1861, 12], [631.5, 588, -1864, 0], [661.5, 900, -1895.5, 18], [570, 1357, -1522.2, 28], [380, 1364, -1522, 0], [190, 1369.5, -1522.1, 0], [0, 1372, -1522.2, 0], [-190, 1369.5, -1522.1, 0], [-380, 1364, -1522, 0], [-570, 1357, -1522.2, 28], [-661.5, 900, -1895.5, 18], [-631.5, 588, -1864, 0]],
+    /* contorno real do porta-malas, em pontos sobre a pele (x, y, z, raio do filete): a aresta de cima acompanha a coroa do teto (1.372 mm no centro, 1.357 mm em x = 570) e fica em z -1.522, no começo da dobra do teto para a traseira (29 graus). O recorte olha de trás e de cima a 30 graus (tampaTraseiraVista): olhando só de trás (vista z) o teto ficava rasante ao corte, e os 4 mm de recuo viravam 15 mm de fenda sobre a pele, com a parede do corte numa cunha de 31 mm. Os z de baixo saem da pele medida em 2026-11-29; os da aresta de cima (nulos aqui) saem da traseira inclinada (`traseiraInclinada.tampa`, o ponto do arco do canto que desce 29 graus), e os y dela da pele, olhando de cima. */
+    tampaTraseira: [[-631.5, 556, -1861, 12], [631.5, 556, -1861, 12], [631.5, 588, -1864, 0], [661.5, 900, -1895.5, 18], [570, null, null, 28], [380, null, null, 0], [190, null, null, 0], [0, null, null, 0], [-190, null, null, 0], [-380, null, null, 0], [-570, null, null, 28], [-661.5, 900, -1895.5, 18], [-631.5, 588, -1864, 0]],
     tampaTraseiraVista: [0, 0.5, -0.866],
     /* vão frontal para grade + faróis; o recorte do capô (topo + lábio até y = 732) entra via subtrair dedicado */
     frontal: [[-742, 590, 12], [742, 590, 12], [742, 732, 12], [-742, 732, 12]],
@@ -147,7 +151,7 @@ export const TABELA = {
     vista: [1, 1, 0], largura: 16, altura: 6, chanfro: 2, deslocamentoMm: -2, suavizarNormal: 3,
     /* a parte da coluna: da altura yDe à yAte, `pontos` pontos sobre a pele, recuados `recuoMm` para trás da borda de fora do vão do para-brisa (calculados na pele, e não digitados), de modo que a calha sobe reta e a uma distância constante da borracha; `pontos` abaixo vêm depois, no teto */
     coluna: { yDe: 1090, yAte: 1318, pontos: 6, recuoMm: 21.5 },
-    pontos: [[604, 1341, 300], [604, 1357, 100], [604, 1366, -300], [604, 1365, -700], [604, 1364, -1100], [604, 1359, -1480]],
+    pontos: [[604, 1341, 300], [604, 1357, 100], [604, 1366, -300], [604, 1365, -700], [604, 1364, -1100], [604, 1361, -1400]],
   },
   /* o bagageiro: duas barras longitudinais em x ±440, erguidas 16 mm sobre o teto, quatro pés que entram 4 mm na barra e três travessas entre elas */
   bagageiroTeto: {
@@ -245,6 +249,13 @@ export function gerarPassos(T) {
   /* os contornos do vidro e do vão da porta, com a frente paralela à borda do para-brisa posta na pele */
   const pele = peleDaChapa(T, passoPele, rede.pontos);
   const porta = contornosDaPorta(T, pele);
+  /* a tampa e o vidro traseiro na traseira inclinada: a aresta de cima da tampa no z que a chapa deriva, e os y e z nulos completados na pele; a vista do vidro traseiro é a normal da reta da traseira (a borda de trás do vidro lateral, de lado) */
+  const zAresta = derivarChapa(T).traseira.zArestaDaTampa;
+  const contornoTampa = naPeleDeTras(pele, T.aberturas.tampaTraseira.map(([x, y, z, r]) => [x, y, z === null ? +zAresta.toFixed(1) : z, r]));
+  const [, , cimaLat, baixoLat] = T.vidros.lateralTraseiro;
+  const angTras = Math.atan2(cimaLat[0] - baixoLat[0], cimaLat[1] - baixoLat[1]);
+  const vistaTraseiro = T.vidros.traseiroVista ?? [0, +Math.sin(angTras).toFixed(4), -(+Math.cos(angTras).toFixed(4))];
+  const contornoTraseiro = naPeleDeTras(pele, T.vidros.traseiro);
 
   const vaoCapo = passoVaoCapoNaChapa(proxId, { op: 'aberturaPorContorno', id: 15 });
   const selFinal = { origem: vaoCapo.origem };
@@ -296,7 +307,7 @@ export function gerarPassos(T) {
     ['aberturaPorContorno', { origemId: 9, chapa: { origem: { op: 'aberturaPorContorno', id: 8 } }, vista: T.vidros.paraBrisaVista, sentido: '+', lente: true, recuoDaLente: m(7), contorno: contornoComFilete(projetarVista(T.vidros.paraBrisaVista, T.vidros.paraBrisa)) }],
     /* gera a borracha do para-brisa logo após a abertura 9, antes de vaoCapo tocar as faces vizinhas */
     ['friso', { origemId: idFrPb, superficie: { op: 'aberturaPorContorno', id: 9 }, linha: { nome: 'borrachaParaBrisa' }, perfil: perfBorracha }],
-    ['aberturaPorContorno', { origemId: 10, chapa: { origem: { op: 'aberturaPorContorno', id: 9 } }, vista: T.aberturas.tampaTraseiraVista, sentido: '+', lente: true, recuoDaLente: m(4), contorno: contornoComFilete(projetarVista(T.aberturas.tampaTraseiraVista, T.aberturas.tampaTraseira)) }],
+    ['aberturaPorContorno', { origemId: 10, chapa: { origem: { op: 'aberturaPorContorno', id: 9 } }, vista: T.aberturas.tampaTraseiraVista, sentido: '+', lente: true, recuoDaLente: m(4), contorno: contornoComFilete(projetarVista(T.aberturas.tampaTraseiraVista, contornoTampa)) }],
     /* vedação da fenda da tampa: borracha dentro da fenda, rente à pele (0,2 mm acima dela) e 6 mm para dentro, ao longo da borda inteira do vão, que fecha a vista do interior oco pela fenda de 4 mm (de cima ela mostrava o fundo da cena) */
     ['friso', { origemId: idVedTampa, superficie: { op: 'aberturaPorContorno', id: 10 }, linha: { nome: 'vedacaoTampaTraseira' }, perfil: { retangulo: { largura: m(4), profundidade: m(6.2), centro: [m(-2.3), m(-2.9)] } } }],
     ['aberturaPorContorno', { origemId: 11, chapa: { origem: { op: 'aberturaPorContorno', id: 10 } }, vista: 'z', sentido: '-', simetria: 'x', contorno: contornoComFilete(T.aberturas.lanternaTraseira) }],
@@ -319,7 +330,7 @@ export function gerarPassos(T) {
     ['friso', { origemId: idFrPe, superficie: { op: 'aberturaPorContorno', id: 13 }, linha: { nome: 'borrachaPortaEsquerda' }, perfil: perfBorrachaPorta }],
     ['parte', { nome: 'portaEsquerda', material: 'borrachaVidro', sel: { origem: { op: 'friso', id: idFrPe } } }],
 
-    ['aberturaPorContorno', { origemId: 14, chapa: { origem: { op: 'aberturaPorContorno', id: 10, parte: 'lente' } }, vista: T.vidros.traseiroVista, lente: true, recuoDaLente: m(7), contorno: contornoComFilete(projetarVista(T.vidros.traseiroVista, T.vidros.traseiro)) }],
+    ['aberturaPorContorno', { origemId: 14, chapa: { origem: { op: 'aberturaPorContorno', id: 10, parte: 'lente' } }, vista: vistaTraseiro, lente: true, recuoDaLente: m(7), contorno: contornoComFilete(projetarVista(vistaTraseiro, contornoTraseiro)) }],
     ...rebaixoPlaca.passos,
     ['parte', { nome: 'tampaTraseira', material: 'lataria', sel: { origem: rebaixoPlaca.origem } }],
     ['parte', { nome: 'tampaTraseira', material: 'vidroAutomotivo', sel: { origem: { op: 'aberturaPorContorno', id: 14, parte: 'lente' } } }],

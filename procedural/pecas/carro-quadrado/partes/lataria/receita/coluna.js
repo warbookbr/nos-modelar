@@ -30,6 +30,23 @@ export function xDaPeleEm(pele, y, z) {
   return hit ? hit.ponto[0] * 1000 : null;
 }
 
+/* os pontos [x, y, z, r] com y ou z nulo, completados na pele: y nulo pelo raio que desce de cima em (x, z), z nulo pelo raio que vem de trás em (x, y) */
+export function naPeleDeTras(pele, pontos) {
+  return pontos.map(([x, y, z, r]) => {
+    if (y === null) {
+      const hit = pele.raios.primeiro([x / 1000, 3, z / 1000], [0, -1, 0]);
+      if (!hit) throw new Error(`a pele não aparece de cima em x ${x} z ${z}`);
+      return [x, +(hit.ponto[1] * 1000).toFixed(1), z, r];
+    }
+    if (z === null) {
+      const hit = pele.raios.primeiro([x / 1000, y / 1000, -3], [0, 0, 1]);
+      if (!hit) throw new Error(`a pele não aparece de trás em x ${x} y ${y}`);
+      return [x, y, +(hit.ponto[2] * 1000).toFixed(1), r];
+    }
+    return [x, y, z, r];
+  });
+}
+
 /* a borda de fora do vão do para-brisa (a reta do contorno da tabela, posta na pele) na altura y: o ponto [x, y, z] da pele, em mm */
 function bordaDoParaBrisa(T, pele) {
   const vista = T.vidros.paraBrisaVista;

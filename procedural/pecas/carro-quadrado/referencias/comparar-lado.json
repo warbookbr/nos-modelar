@@ -842,6 +842,63 @@
         ]
       ],
       "nota": "quanto a base da lanterna fica mais à frente que o topo dela"
+    },
+    {
+      "item": "F6-T",
+      "nome": "inclinação da silhueta de trás (a reta da traseira, vista de lado)",
+      "tipo": "angulo",
+      "desde": "vertical",
+      "referencia": [
+        [
+          1097,
+          80
+        ],
+        [
+          1183,
+          152
+        ]
+      ],
+      "modelo": [
+        [
+          0,
+          1325,
+          -1499.5
+        ],
+        [
+          0,
+          1125,
+          -1720.5
+        ]
+      ],
+      "nota": "a silhueta lida por script no primeiro pixel do carro de trás para a frente, nas linhas 80 e 152 da foto (y 1.361 e 1.131 mm); no modelo, a silhueta da malha completa nas mesmas alturas relativas da reta"
+    },
+    {
+      "item": "F6-T",
+      "nome": "faixa de lataria atrás do vidro lateral traseiro, da borda de fora da borracha à silhueta, na perpendicular à borda do vidro",
+      "tipo": "distancia",
+      "referencia": [
+        [
+          1103.9,
+          123.4
+        ],
+        [
+          1124.0,
+          100.9
+        ]
+      ],
+      "modelo": [
+        [
+          683,
+          1118.9,
+          -1577.1
+        ],
+        [
+          0,
+          1193.5,
+          -1643.0
+        ]
+      ],
+      "nota": "a meia altura da borda de trás do vidro; na foto a faixa tem de 95 a 102 mm em cinco pontos dela, medida por script (fim do trecho escuro da borracha ao primeiro pixel de fundo, na normal à borda)"
     }
   ]
 }
