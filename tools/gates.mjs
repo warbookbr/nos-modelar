@@ -260,8 +260,9 @@ export function escolherBateria(alterados) {
  * mudou, e sempre no CI, que chama o script direto. */
 export const GATES_POR_CAMINHO = {
   'guarda:acervo': [/^procedural\//, /^src\//, /^tools\/modelar\/(guardas\/|descrever-peca|resolver-caminho-receita)/, /^package(-lock)?\.json$/],
-  /* O tempo do `descrever` do furgão realista depende do núcleo e do que a peça gera, não de documento. */
-  'guarda:tempo': [/^procedural\//, /^src\//, /^tools\/modelar\/(guardas\/guarda-tempo|descrever-peca|resolver-caminho-receita)/, /^package(-lock)?\.json$/],
+  /* O tempo do `descrever` do furgão realista e o da lataria (as leituras dos passos, a guarda e a imagem da bancada) dependem do núcleo,
+     do que a peça gera e das ferramentas que carregam e abrem a receita, não de documento. */
+  'guarda:tempo': [/^procedural\//, /^src\//, /^tools\/modelar\/(guardas\/guarda-tempo|guardas\/contar-leituras-dos-passos|descrever-peca|resolver-caminho-receita|importar-receita|ativar-bancada|olhar-bancada|entrada-de-medida)/, /^package(-lock)?\.json$/],
   /* As duas conferências de família, medidas na mesma rodada em 133 s e 116 s, seguem a mesma regra pelo que importam. */
   'familias:check': [/^procedural\//, /^src\//, /^modulos\//, /^tools\/modelar\/(familia|aprovacao-da-familia|importar-receita|resolver-caminho-receita|montagem-da-familia)/, /^package(-lock)?\.json$/],
 };
