@@ -343,14 +343,15 @@ export const TABELA = {
   farol_carcaca_parede: 2, // a espessura das paredes, para dentro do contorno
   farol_carcaca_passo: 14, // os trechos das paredes em volta do contorno, em mm
   farol_carcaca_espessura: 6,
-  farol_concha_lados: 60, // os lados da revolução das conchas
+  farol_concha_lados: 48, // os lados da revolução das conchas
+  farol_concha_segmentos: 12, // os segmentos do perfil de cada parede da casca das conchas grandes, do eixo à borda
   farol_concha_espessura: 2.5, // a parede de metal das conchas e do copinho
   farol_copo_x: 796, // o copinho da lâmpada de posição, no canto de baixo de fora
   farol_copo_y: 880,
   farol_copo_raio: 20,
   farol_copo_fundura: 14,
-  farol_copo_lados: 48, // os lados da revolução do copinho (o das conchas grandes é `farol_concha_lados`); 60 antes de 2026-11-30, 48 a 0,046 mm da forma de 60 (plano reduzir polígonos, fatia 3)
-  farol_copo_segmentos: 11, // os segmentos do perfil da casca do copinho, do eixo à borda (eram 16)
+  farol_copo_lados: 24, // os lados da revolução do copinho (o das conchas grandes é `farol_concha_lados`); 60 antes de 2026-11-30, 48 a 0,046 mm da forma de 60 (plano reduzir polígonos, fatia 3)
+  farol_copo_segmentos: 7, // os segmentos do perfil da casca do copinho, do eixo à borda (eram 16)
   farol_soquete_raio: 12, // o soquete das lâmpadas grandes: sai 6 mm atrás do fundo da concha e vai 12 mm à frente dele, onde o bulbo começa
   farol_soquete_atras: 6,
   farol_soquete_frente: 12,
@@ -367,14 +368,18 @@ export const TABELA = {
   luz_canto_raios: [55, 140, 60], // as concordâncias dos três cantos do lado de fora, de baixo para cima
   luz_canto_segmentos: 18, // segmentos de cada concordância do contorno da luz de canto (o padrão é 4; com 6 o aro ainda lia como polígono nos cantos de raio 55 e 140, a 15 graus por lado; com 18 são 5 graus). O corte do vão da direita é frágil: com 7, 8, 9, 12, 14, 16 e 24 a borda não fecha e a cadeia de vãos inteira cai; 10, 11, 13, 15, 18 e 20 fecham
   luz_canto_profundidade: 38,
+  luz_canto_aneis: [1, 0.85, 0.7, 0.56, 0.44, 0.34, 0.25], // os anéis da malha polar do refletor da luz de canto (eram 8, os do padrão)
+  luz_canto_refletor_grau: 18, // os graus de cada trecho dos cantos arredondados da borda do refletor da luz de canto
+  luz_canto_niveis: 1, // os níveis de subdivisão do refletor da luz de canto
   luz_canto_lampada_y: 0.45,
   pisca_lateral_z: [1680, 1830], // atrás da roda dianteira, no paralama, rente à fresta da porta (z 1660) e sobre o arco (a boca dele acaba em y 925)
   pisca_lateral_y: [1011, 1069], // a pílula de 150 por 58 mm, cerca de 2,5 por 1
   pisca_lateral_afinamento: 5, // a ponta da frente é 10 mm mais baixa que a de trás
   pisca_lateral_raio: 24,
   pisca_lateral_profundidade: 22,
-  pisca_lateral_aneis: [1, 0.88, 0.76, 0.64, 0.52, 0.42, 0.33, 0.25], // os anéis da malha polar do refletor do pisca (os da luz de canto continuam os 8 do padrão)
+  pisca_lateral_aneis: [1, 0.8, 0.62, 0.46, 0.34, 0.25], // os anéis da malha polar do refletor do pisca (eram 8, de 1 a 0,25)
   pisca_lateral_passo: 14, // o comprimento máximo de um trecho reto da borda do refletor do pisca
+  pisca_lateral_grau: 18, // os graus de cada trecho dos cantos arredondados da borda do refletor do pisca
   pisca_lateral_niveis: 1, // os níveis de subdivisão do refletor do pisca
   refletor_inset_luz: 7, // a borda do refletor da luz de canto e do pisca, para dentro do vão
   // a grade (2026-11-05, conjunto 1 do esboço): também um vão pelo contorno, de x -420 a 420, do topo do para-choque (que sai da seção do para-choque, e
@@ -404,6 +409,7 @@ export const TABELA = {
   lanterna_refletor_inset: 5, // a borda de cada concha, para dentro do contorno da faixa
   lanterna_refletor_profundidade: 95, // do plano da lente ao fundo da concha, 100 mm contando o encosto
   lanterna_refletor_fundo_plano: 0.2, // até esta fração do raio a concha tem o fundo plano, onde a flange da lâmpada assenta
+  lanterna_niveis: 1, // os níveis de subdivisão do refletor das lanternas
   lanterna_aneis: [1, 0.78, 0.56, 0.38, 0.27], // os anéis da malha polar de cada concha: menos que os 8 do farol, para a cena ficar mais leve (a escolha é de peso, e não de um teto de faces: o teto de 250 mil que se citava aqui era o adaptador da cena estourando a pilha, já corrigido)
   lanterna_refletor_passo: 40, // o comprimento máximo de um trecho reto da borda de cada concha
   lanterna_furo: 7, // o furo do soquete no fundo de cada concha, de raio
@@ -476,7 +482,8 @@ export const TABELA = {
   // u = saida (1 − 3p² + 2p³), de p = 0 no ressalto a p = 1 na chapa, com a distância da boca indo de 30 a 150 e a tangente horizontal nas duas pontas.
   secao_moldura_subida: [[-10, 0], [0, 0], [12, 2], [21, 6], [27, 12], [30, 20], [30, 30]],
   moldura_saida: 30,
-  moldura_descida_passos: 12,
+  moldura_descida_passos: 12, // as estações do alargamento da saia e dos para-choques, em volta da boca do arco
+  moldura_secao_passos: 9, // os passos da descida da seção da moldura de cada arco
   moldura_largura: 150,
   moldura_ponta_degrau: 6, // a borda de fora da moldura acaba num corte reto de 6 mm de volta à chapa, em vez de afinar até zero em lasca
   // Acima da linha da saia e dos para-choques ele é da cor da lataria (as molduras) e acaba, de cada lado do arco, numa ponta horizontal da boca à borda de
@@ -491,7 +498,9 @@ export const TABELA = {
   plastico_passo_y: 40, // a distância máxima, em altura, entre as linhas da seção da saia e dos para-choques, para a ponta acompanhar o círculo da boca
   plastico_base_y: 299, // o fundo da saia
   moldura_passo_graus: 5,
+  forro_passo_graus: 6, // as estações do forro de cada arco, em graus de arco (eram 5, as da moldura)
   saia_passo: 130,
+  saia_passo_porta: 400, // o passo das estações do trecho da saia sob cada porta, que é plano e sem corte (era 130)
   parachoque_estacoes_lado: 4,
   parachoque_estacoes_quina: 8,
   parachoque_passo_x: 100,
@@ -628,7 +637,7 @@ export function gerarPassos(T) {
   const perfilBorracha = perfilDaBorracha(T).map(([u, v]) => [m(u), m(v)]);
   cristais.forEach((c, k) => {
     const sel = { origem: { op: 'subdivisao', id: 100 + k } };
-    passos.push(['subdivisao', { origemId: 100 + k, vertices: c.vertices, faces: c.faces, borda: 'cantos', niveis: T.niveis, espessura: m(T.vidro_espessura) }]);
+    passos.push(['subdivisao', { origemId: 100 + k, vertices: c.vertices, faces: c.faces, borda: 'cantos', niveis: c.planificada ? 0 : T.niveis, espessura: m(T.vidro_espessura) }]);
     passos.push(['parte', { nome: nomeDoCristal(c.nome), sel }]);
     passos.push(['material', { sel, usa: nomeDoCristal(c.nome).includes('PortaTraseira') ? 'vidroEscuro' : 'vidro' }]);
   });

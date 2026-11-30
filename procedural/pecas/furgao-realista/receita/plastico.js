@@ -212,6 +212,8 @@ export function derivarPlastico(T, f) {
   const perfilAlarg = [...dsAlarg.map((d) => [d, saidaAlarg(d)]), [(dsAlarg.at(-1) + (larguraAlarg - T.fresta / 2)) / 2, 0]];
   const alargamentos = [zT, zD].map((zc) => ({ campo: { cilindro: { eixo: EIXO_X, por: [0, yc, zc], raio: T.arco_raio } }, perfil: perfilAlarg, topoAberto: true, rolada: { abaixoDe: yRolo, razao: razaoRolo } }));
   const passoDaSaia = { passo: T.saia_passo, linha: 'cimaPorta' };
+  /* o trecho de cada porta é plano na direção do trilho e sem corte no meio: as estações só dão as pontas, e o passo pode ser longo */
+  const passoDaPorta = { passo: T.saia_passo_porta, linha: 'cimaPorta' };
   for (const [lado, s] of lados) {
     const trilhoDe = (de, ate) => [{ reta: { de: [s * T.meia_largura, 0, de], ate: [s * T.meia_largura, 0, ate] } }];
     const quadro = s > 0 ? { u: [s, 0, 0] } : { u: [s, 0, 0], virar: true };
@@ -239,7 +241,7 @@ export function derivarPlastico(T, f) {
       { rotulo: `PortaCabine${lado}`, de: portaTras + meia, ate: zD, fim: marcoDoArco(zD, raioPorta + T.fresta / 2, 'descendo') },
     ];
     for (const { rotulo, de, ate, fim } of portas) {
-      const g = gaiolaVarrida({ nome: `saia${rotulo}`, trilho: trilhoDe(de, ate), quadro, secao: linhasDaPorta, fora: [s, 0, 0], estacoes: [{ fracao: 0 }, passoDaSaia, fim] });
+      const g = gaiolaVarrida({ nome: `saia${rotulo}`, trilho: trilhoDe(de, ate), quadro, secao: linhasDaPorta, fora: [s, 0, 0], estacoes: [{ fracao: 0 }, passoDaPorta, fim] });
       partes.push(daVarredura(g));
     }
   }
@@ -251,7 +253,7 @@ export function derivarPlastico(T, f) {
      plástico real), em vez da lasca que a saída zerando deixava. O q do corte sai da mesma curva u = saida (1 − 3q² + 2q³). */
   let qCorte = 1;
   { let lo = 0; let hi = 1; for (let k = 0; k < 40; k += 1) { const mid = (lo + hi) / 2; if (1 - 3 * mid ** 2 + 2 * mid ** 3 > T.moldura_ponta_degrau / T.moldura_saida) lo = mid; else hi = mid; } qCorte = (lo + hi) / 2; }
-  const passosAteOCorte = Math.round(T.moldura_descida_passos * qCorte);
+  const passosAteOCorte = Math.round(T.moldura_secao_passos * qCorte);
   const secaoMoldura = [
     ...T.secao_moldura_subida.map(([u, d]) => ({ u, d })),
     ...Array.from({ length: passosAteOCorte }, (_, i) => {
@@ -302,7 +304,7 @@ export function derivarPlastico(T, f) {
         trilho: [{ arco: { centro: [s * f.xMax, yc, zc], eixo: EIXO_X, de: [s * f.xMax, yc - rForro * Math.sin(angForro), zc + rForro * Math.cos(angForro)], graus: -(180 + 2 * (angForro / grau)) } }],
         quadro: s > 0 ? { u: [s, 0, 0], virar: true } : { u: [s, 0, 0] }, secao: secaoForro, fora: [s, 0, 0],
         vincos: [{ linha: 'canto', nitidez: 'viva' }, { linha: 'canto2', nitidez: 'viva' }],
-        estacoes: [{ fracao: 0 }, { passo: rForro * ((T.moldura_passo_graus * Math.PI) / 180), linha: 'canto' }, { fracao: 1 }],
+        estacoes: [{ fracao: 0 }, { passo: rForro * ((T.forro_passo_graus * Math.PI) / 180), linha: 'canto' }, { fracao: 1 }],
       });
       partes.push(daVarredura(g));
     }

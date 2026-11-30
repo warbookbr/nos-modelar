@@ -149,7 +149,7 @@ export function derivarLuzesPorDentro(T, f) {
   {
     const yMeio = (T.farol_y_base + T.farol_y_topo) / 2;
     const e = T.farol_concha_espessura;
-    const N = 16;
+    const N = T.farol_concha_segmentos;
     /* o perfil [raio, ao longo de z] da casca, com o vértice em 0 e a borda em `fundura`: o fundo (atrás) de 0 a `raio` e a frente de volta, fechados no eixo */
     const casca = (raio, fundura, n = N) => {
       const ks = Array.from({ length: n + 1 }, (_, k) => k);
@@ -234,15 +234,15 @@ export function derivarLuzesPorDentro(T, f) {
   {
     const d = [Math.SQRT1_2, 0, Math.SQRT1_2];
     const vao = luzE.contorno;
-    const borda = concordar(encolher(vao, T.refletor_inset_luz), luzE.raios.map((r) => Math.max(0, r - T.refletor_inset_luz)), 24);
+    const borda = concordar(encolher(vao, T.refletor_inset_luz), luzE.raios.map((r) => Math.max(0, r - T.refletor_inset_luz)), 24, T.luz_canto_refletor_grau);
     const ys = vao.map((p) => p[1]); const yc = T.farol_y_base + T.luz_canto_lampada_y * (Math.max(...ys) - Math.min(...ys));
     const us = borda.filter((p) => Math.abs(p[1] - yc) < 25).map((p) => p[0]);
     const centro = [(Math.min(...us) + Math.max(...us)) / 2 + 8, yc];
     const prof = (rho) => T.luz_canto_profundidade * (1 - rho ** 2);
     const posicao = (p, pr) => { const s = S.ponto(p[0], p[1]); const t = encosto + pr; return [s[0] - d[0] * t, s[1], s[2] - d[2] * t]; };
-    const capa = capaPolar({ prefixo: 'refletorLuzDeCantoEsquerda', borda, centro, raioFuro: 9, profundidade: prof, posicao, fora: d, facetas: 0 });
-    refletores.push({ nome: 'refletorLuzDeCantoEsquerda', capa, espessura: T.refletor_espessura });
-    refletores.push({ nome: 'refletorLuzDeCantoDireita', capa: espelhar(capa, 'Esquerda', 'Direita'), espessura: T.refletor_espessura });
+    const capa = capaPolar({ prefixo: 'refletorLuzDeCantoEsquerda', borda, centro, raioFuro: 9, profundidade: prof, posicao, fora: d, facetas: 0, aneis: T.luz_canto_aneis });
+    refletores.push({ nome: 'refletorLuzDeCantoEsquerda', capa, espessura: T.refletor_espessura, niveis: T.luz_canto_niveis });
+    refletores.push({ nome: 'refletorLuzDeCantoDireita', capa: espelhar(capa, 'Esquerda', 'Direita'), espessura: T.refletor_espessura, niveis: T.luz_canto_niveis });
     const b = posicao(centro, prof(9 / alcance(centro, [1, 0], borda)));
     const perfil = perfilDaLampada(7, 26, 12);
     lampadas.push({ nome: 'lampadaLuzDeCantoEsquerda', base: b, eixo: 'z', graus: 45, ...perfil });
@@ -254,7 +254,7 @@ export function derivarLuzesPorDentro(T, f) {
   {
     const vao = piscaE.contorno;
     const xL = f.xs((T.pisca_lateral_y[0] + T.pisca_lateral_y[1]) / 2);
-    const borda = concordar(encolher(vao, 4), piscaE.raios.map((r) => Math.max(0, r - 4)), T.pisca_lateral_passo);
+    const borda = concordar(encolher(vao, 4), piscaE.raios.map((r) => Math.max(0, r - 4)), T.pisca_lateral_passo, T.pisca_lateral_grau);
     const centro = [(vao[0][0] + vao[1][0]) / 2 + 6, (T.pisca_lateral_y[0] + T.pisca_lateral_y[1]) / 2];
     const prof = (rho) => T.pisca_lateral_profundidade * (1 - rho ** 2);
     const posicao = (p, pr) => [xL - encosto - pr, p[1], -p[0]];
@@ -305,8 +305,8 @@ export function derivarLuzesPorDentro(T, f) {
       }
     }
     const capa = { vertices: [...posicoes.keys()].sort(), faces, vincos: [], posicoes, furo: furos[0], furos };
-    refletores.push({ nome: 'refletorLanternaEsquerda', capa, espessura: T.refletor_espessura });
-    refletores.push({ nome: 'refletorLanternaDireita', capa: espelhar(capa, 'Esquerda', 'Direita'), espessura: T.refletor_espessura });
+    refletores.push({ nome: 'refletorLanternaEsquerda', capa, espessura: T.refletor_espessura, niveis: T.lanterna_niveis });
+    refletores.push({ nome: 'refletorLanternaDireita', capa: espelhar(capa, 'Esquerda', 'Direita'), espessura: T.refletor_espessura, niveis: T.lanterna_niveis });
     const perfil = perfilDaLampada(T.lanterna_lampada_raio, T.lanterna_lampada_comprimento, T.lanterna_lampada_flange);
     for (const fa of faixas) {
       const b = posicao(fa.centro, prof(0));

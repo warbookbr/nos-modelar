@@ -6,6 +6,7 @@ import { cruz, dot, entre, esc, grau, lerp, m, soma, sub, suave, unit } from './
 import { derivarBasesDoRetrovisor, derivarColunasDaJanela } from './janela.js';
 import { aneisDoOmbro, aneisHorizontais, forma, pontoFrente, pontoLado, pontoNoCaminho, pontoQuinaTras, pontoTras, projetarNaSecao, secaoHorizontal } from './forma.js';
 import { derivarPlastico } from './plastico.js';
+import { cristalDeUmaFace } from './vidro-plano.js';
 import { derivarLuzesPorDentro } from './luzes.js';
 import { chamadaDaRoda } from './rodas.js';
 
@@ -731,7 +732,8 @@ export function derivar(T) {
     facesMestre.forEach((fc, i) => { if (regiao[i] === rot) fc.forEach((n) => posicoesDoCristal.set(nomeDe(n), nova.get(n) ?? P.get(n))); });
     return { nome: v.nome, faces: fs, vertices: [...posicoesDoCristal.keys()].sort(), posicoes: posicoesDoCristal };
   };
-  const cristais = vidros.map((v) => lenteDoVao(v, `vidro:${v.nome}`, T.vidro_folga_borda));
+  /* os cristais das portas traseiras são planos (o plano da porta, a z fixo) e viram um polígono só; o para-brisa abaula em x e em y (26 mm do plano) e fica com a gaiola da chapa */
+  const cristais = vidros.map((v) => { const c = lenteDoVao(v, `vidro:${v.nome}`, T.vidro_folga_borda); return v.nome.startsWith('vidroPortaTraseira') ? cristalDeUmaFace(c) : c; });
   /* as lentes das luzes: o pedaço de superfície que o vão tirou, recuado logo além da perna da aba, rente à lataria */
   const lentes = luzes.map((v) => ({ ...lenteDoVao(v, `luz:${v.nome}`, T.luz_folga_borda, '_lente'), material: v.material, linha: v.linha }));
 
