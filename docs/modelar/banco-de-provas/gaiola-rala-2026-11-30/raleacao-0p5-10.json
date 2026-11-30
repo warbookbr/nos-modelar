@@ -1,0 +1,102 @@
+{
+ "tolMm": 0.5,
+ "graus": 10,
+ "raleacao": {
+  "iteracoes": [
+   {
+    "iteracao": 1,
+    "facesDaGaiola": 10996,
+    "recusas": 1,
+    "ms": 62023,
+    "motivo": "a superfície se dobra sobre si: em 24 vértice(s) uma face em volta fica a 180 graus da normal do vértice, e a face interna sairia à frente da externa, perto de 'arcoD_20_d' (em [-1.02, 0.798, 2.07]), 'arcoD_20_e' (em [1.02, 0.798, 2.07]), 'arcoT_26_d' (em [-1.02, 0.868, -1.37]), 'arcoT_26_e' (em [1."
+   },
+   {
+    "iteracao": 2,
+    "facesDaGaiola": 11250,
+    "recusas": 0,
+    "ms": 59479,
+    "motivo": null
+   }
+  ],
+  "pontosBloqueadosPelaRecusa": 383,
+  "facesAntes": 12514,
+  "facesDepois": 11250,
+  "pontosAntes": 13195,
+  "pontosDepois": 12136,
+  "rodadas": 26,
+  "regularidadeAntes": {
+   "valenciaMinima": 3,
+   "verticesDeDuasFaces": 0,
+   "arestasDeMaisDeDuasFaces": 0,
+   "arestasAbertas": 1876,
+   "faces": 12514,
+   "triangulos": 510,
+   "poligonosDeMaisDeQuatro": 0
+  },
+  "regularidadeDepois": {
+   "valenciaMinima": 3,
+   "verticesDeDuasFaces": 0,
+   "arestasDeMaisDeDuasFaces": 0,
+   "arestasAbertas": 1876,
+   "faces": 11250,
+   "triangulos": 436,
+   "poligonosDeMaisDeQuatro": 196
+  },
+  "pontosCitadosQueSumiram": 0,
+  "nomesNovos": 0
+ },
+ "chapa": {
+  "facesUniforme": 102844,
+  "facesRaleada": 93552,
+  "reducaoPct": 9,
+  "recusas": 0,
+  "motivosDeRecusa": [],
+  "ms": 0,
+  "conferencia": {
+   "ms": 313491,
+   "desvioMaxMm": 0.5948,
+   "normalMaxGraus": 180,
+   "triangulosBase": 205688,
+   "triangulosRaleada": 187104,
+   "fechada": true,
+   "multiplas": 0,
+   "invertidas": 0,
+   "degenerados": 0,
+   "partes": [
+    {
+     "parte": "externa",
+     "base": 99092,
+     "raleada": 89800,
+     "desvioMaxMm": 0.5948,
+     "normalMaxGraus": 180,
+     "fechada": [
+      false,
+      false
+     ]
+    },
+    {
+     "parte": "interna",
+     "base": 99092,
+     "raleada": 89800,
+     "desvioMaxMm": 0.5569,
+     "normalMaxGraus": 180,
+     "fechada": [
+      false,
+      false
+     ]
+    },
+    {
+     "parte": "borda",
+     "base": 7504,
+     "raleada": 7504,
+     "desvioMaxMm": 0.0086,
+     "normalMaxGraus": 0.25,
+     "fechada": [
+      false,
+      false
+     ]
+    }
+   ]
+  }
+ }
+}

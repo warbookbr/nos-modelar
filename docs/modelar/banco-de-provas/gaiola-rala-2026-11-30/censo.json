@@ -1,0 +1,5079 @@
+{
+ "resumo": {
+  "pontos": 13195,
+  "faces": 12514,
+  "vincos": 34,
+  "cantos": 8,
+  "aneis": 75,
+  "colunas": 218,
+  "facesComMenorArestaAbaixoDe30mm": 8366,
+  "pctFacesCurtas": 66.9,
+  "espacosEntreAneisAbaixoDe40mm": 52,
+  "espacosEntreAneis": 74,
+  "pontosCitados": 2979,
+  "aneisPorClasse": {
+   "chave": 21,
+   "ombro": 5,
+   "enchimento": 49
+  },
+  "colunasPorGrupo": {
+   "frente": {
+    "colunas": 16,
+    "estruturais": 15
+   },
+   "enchimento": {
+    "colunas": 39,
+    "estruturais": 37
+   },
+   "?": {
+    "colunas": 4,
+    "estruturais": 4
+   },
+   "arco": {
+    "colunas": 133,
+    "estruturais": 125
+   },
+   "porta": {
+    "colunas": 8,
+    "estruturais": 8
+   },
+   "tras": {
+    "colunas": 18,
+    "estruturais": 18
+   }
+  },
+  "passos": {
+   "passo_anel": 150,
+   "passo_perfil": 140,
+   "passo_lado": 130,
+   "passo_p": 30,
+   "passo_arco_graus": 3,
+   "folga_entre_aneis": 8,
+   "fresta": 6,
+   "fresta_borda_largura": 5,
+   "margem_coluna": 35
+  }
+ },
+ "aneis": [
+  {
+   "anel": "soleira",
+   "y": 300,
+   "classe": "chave",
+   "origem": "a soleira, a borda de baixo da chapa (y do perfil)",
+   "pontos": 188,
+   "citados": 188,
+   "motivos": {
+    "borda-de-baixo": 188,
+    "receita": 188,
+    "canto": 4,
+    "aba-do-arco": 130,
+    "passo": 130
+   },
+   "estrutural": true,
+   "arestaNoAnelMm": {
+    "min": 10.9,
+    "mediana": 20.5
+   },
+   "ateOProximoMm": {
+    "mediana": 39.8,
+    "min": 21.2
+   }
+  },
+  {
+   "anel": "soleira1",
+   "y": 321.2,
+   "classe": "enchimento",
+   "origem": "enchimento nº 1 depois de soleira (passo_anel, passo_perfil ou graduação)",
+   "pontos": 196,
+   "citados": 0,
+   "motivos": {},
+   "estrutural": false,
+   "arestaNoAnelMm": {
+    "min": 10.9,
+    "mediana": 22.5
+   },
+   "ateOProximoMm": {
+    "mediana": 55.1,
+    "min": 29.4
+   }
+  },
+  {
+   "anel": "soleira2",
+   "y": 350.6,
+   "classe": "enchimento",
+   "origem": "enchimento nº 2 depois de soleira (passo_anel, passo_perfil ou graduação)",
+   "pontos": 194,
+   "citados": 0,
+   "motivos": {},
+   "estrutural": false,
+   "arestaNoAnelMm": {
+    "min": 10.9,
+    "mediana": 25.2
+   },
+   "ateOProximoMm": {
+    "mediana": 29.4,
+    "min": 26.7
+   }
+  },
+  {
+   "anel": "portaBase",
+   "y": 380,
+   "classe": "chave",
+   "origem": "a linha de baixo das portas (porta_base_y), com fresta",
+   "pontos": 54,
+   "citados": 6,
+   "motivos": {
+    "porta": 6,
+    "receita": 6
+   },
+   "estrutural": true,
+   "arestaNoAnelMm": {
+    "min": 13.9,
+    "mediana": 97.7
+   },
+   "ateOProximoMm": {
+    "mediana": 40,
+    "min": 40
+   }
+  },
+  {
+   "anel": "portaBase1",
+   "y": 420,
+   "classe": "enchimento",
+   "origem": "enchimento nº 1 depois de portaBase (passo_anel, passo_perfil ou graduação)",
+   "pontos": 54,
+   "citados": 1,
+   "motivos": {
+    "porta": 1,
+    "receita": 1
+   },
+   "estrutural": false,
+   "arestaNoAnelMm": {
+    "min": 14.5,
+    "mediana": 97.7
+   },
+   "ateOProximoMm": {
+    "mediana": 40,
+    "min": 40
+   }
+  },
+  {
+   "anel": "faixaTopo",
+   "y": 460,
+   "classe": "chave",
+   "origem": "o topo da faixa de plástico de baixo (faixa_topo_y)",
+   "pontos": 55,
+   "citados": 1,
+   "motivos": {
+    "porta": 1,
+    "receita": 1
+   },
+   "estrutural": true,
+   "arestaNoAnelMm": {
+    "min": 14.5,
+    "mediana": 97.7
+   },
+   "ateOProximoMm": {
+    "mediana": 50,
+    "min": 50
+   }
+  },
+  {
+   "anel": "faixaTopo1",
+   "y": 510,
+   "classe": "enchimento",
+   "origem": "enchimento nº 1 depois de faixaTopo (passo_anel, passo_perfil ou graduação)",
+   "pontos": 55,
+   "citados": 1,
+   "motivos": {
+    "porta": 1,
+    "receita": 1
+   },
+   "estrutural": false,
+   "arestaNoAnelMm": {
+    "min": 14.5,
+    "mediana": 97.7
+   },
+   "ateOProximoMm": {
+    "mediana": 25,
+    "min": 25
+   }
+  },
+  {
+   "anel": "faixaTopo2",
+   "y": 535,
+   "classe": "enchimento",
+   "origem": "enchimento nº 2 depois de faixaTopo (passo_anel, passo_perfil ou graduação)",
+   "pontos": 55,
+   "citados": 1,
+   "motivos": {
+    "porta": 1,
+    "receita": 1
+   },
+   "estrutural": false,
+   "arestaNoAnelMm": {
+    "min": 14.5,
+    "mediana": 97.7
+   },
+   "ateOProximoMm": {
+    "mediana": 25,
+    "min": 25
+   }
+  },
+  {
+   "anel": "degrauTras",
+   "y": 560,
+   "classe": "chave",
+   "origem": "o degrau de trás, começo da rampa (vinco)",
+   "pontos": 55,
+   "citados": 18,
+   "motivos": {
+    "porta": 1,
+    "receita": 1,
+    "vinco": 17
+   },
+   "estrutural": true,
+   "arestaNoAnelMm": {
+    "min": 14.5,
+    "mediana": 97.7
+   },
+   "ateOProximoMm": {
+    "mediana": 20,
+    "min": 20
+   }
+  },
+  {
+   "anel": "degrauTrasTopo",
+   "y": 580,
+   "classe": "chave",
+   "origem": "o degrau de trás, fim da rampa (vinco)",
+   "pontos": 56,
+   "citados": 18,
+   "motivos": {
+    "porta": 1,
+    "receita": 1,
+    "vinco": 17
+   },
+   "estrutural": true,
+   "arestaNoAnelMm": {
+    "min": 14.5,
+    "mediana": 97.7
+   },
+   "ateOProximoMm": {
+    "mediana": 20,
+    "min": 17.5
+   }
+  },
+  {
+   "anel": "portaTraseiraBase",
+   "y": 600,
+   "classe": "chave",
+   "origem": "a linha de baixo das portas traseiras, com fresta",
+   "pontos": 56,
+   "citados": 14,
+   "motivos": {
+    "porta": 14,
+    "receita": 14
+   },
+   "estrutural": true,
+   "arestaNoAnelMm": {
+    "min": 14.5,
+    "mediana": 97.7
+   },
+   "ateOProximoMm": {
+    "mediana": 22.4,
+    "min": 22.4
+   }
+  },
+  {
+   "anel": "portaTraseiraBase1",
+   "y": 622.4,
+   "classe": "enchimento",
+   "origem": "enchimento nº 1 depois de portaTraseiraBase (passo_anel, passo_perfil ou graduação)",
+   "pontos": 55,
+   "citados": 2,
+   "motivos": {
+    "porta": 2,
+    "receita": 2
+   },
+   "estrutural": false,
+   "arestaNoAnelMm": {
+    "min": 14.5,
+    "mediana": 97.7
+   },
+   "ateOProximoMm": {
+    "mediana": 24.4,
+    "min": 24.4
+   }
+  },
+  {
+   "anel": "portaTraseiraBase2",
+   "y": 646.8,
+   "classe": "enchimento",
+   "origem": "enchimento nº 2 depois de portaTraseiraBase (passo_anel, passo_perfil ou graduação)",
+   "pontos": 55,
+   "citados": 2,
+   "motivos": {
+    "porta": 2,
+    "receita": 2
+   },
+   "estrutural": false,
+   "arestaNoAnelMm": {
+    "min": 14.5,
+    "mediana": 97.7
+   },
+   "ateOProximoMm": {
+    "mediana": 24.4,
+    "min": 24.4
+   }
+  },
+  {
+   "anel": "portaTraseiraBase3",
+   "y": 671.2,
+   "classe": "enchimento",
+   "origem": "enchimento nº 3 depois de portaTraseiraBase (passo_anel, passo_perfil ou graduação)",
+   "pontos": 55,
+   "citados": 2,
+   "motivos": {
+    "porta": 2,
+    "receita": 2
+   },
+   "estrutural": false,
+   "arestaNoAnelMm": {
+    "min": 14.5,
+    "mediana": 97.7
+   },
+   "ateOProximoMm": {
+    "mediana": 48.8,
+    "min": 48.8
+   }
+  },
+  {
+   "anel": "parachoque",
+   "y": 720,
+   "classe": "chave",
+   "origem": "o topo do para-choque (vinco da dobra)",
+   "pontos": 62,
+   "citados": 16,
+   "motivos": {
+    "vinco": 14,
+    "porta": 2,
+    "receita": 2
+   },
+   "estrutural": true,
+   "arestaNoAnelMm": {
+    "min": 14.5,
+    "mediana": 97.7
+   },
+   "ateOProximoMm": {
+    "mediana": 40,
+    "min": 40
+   }
+  },
+  {
+   "anel": "degrauFrente",
+   "y": 760,
+   "classe": "chave",
+   "origem": "o degrau da frente (vinco vivo)",
+   "pontos": 65,
+   "citados": 16,
+   "motivos": {
+    "vinco": 14,
+    "porta": 2,
+    "receita": 2
+   },
+   "estrutural": true,
+   "arestaNoAnelMm": {
+    "min": 12.2,
+    "mediana": 97.7
+   },
+   "ateOProximoMm": {
+    "mediana": 70.2,
+    "min": 70.2
+   }
+  },
+  {
+   "anel": "degrauFrente1",
+   "y": 830.2,
+   "classe": "enchimento",
+   "origem": "enchimento nº 1 depois de degrauFrente (passo_anel, passo_perfil ou graduação)",
+   "pontos": 72,
+   "citados": 2,
+   "motivos": {
+    "porta": 2,
+    "receita": 2
+   },
+   "estrutural": false,
+   "arestaNoAnelMm": {
+    "min": 14.5,
+    "mediana": 83.1
+   },
+   "ateOProximoMm": {
+    "mediana": 70.2,
+    "min": 70.2
+   }
+  },
+  {
+   "anel": "degrauFrente2",
+   "y": 900.4,
+   "classe": "enchimento",
+   "origem": "enchimento nº 2 depois de degrauFrente (passo_anel, passo_perfil ou graduação)",
+   "pontos": 89,
+   "citados": 2,
+   "motivos": {
+    "porta": 2,
+    "receita": 2
+   },
+   "estrutural": false,
+   "arestaNoAnelMm": {
+    "min": 14.5,
+    "mediana": 74
+   },
+   "ateOProximoMm": {
+    "mediana": 77,
+    "min": 77
+   }
+  },
+  {
+   "anel": "degrauFrente3",
+   "y": 977.4,
+   "classe": "enchimento",
+   "origem": "enchimento nº 3 depois de degrauFrente (passo_anel, passo_perfil ou graduação)",
+   "pontos": 107,
+   "citados": 3,
+   "motivos": {
+    "porta": 3,
+    "receita": 3
+   },
+   "estrutural": false,
+   "arestaNoAnelMm": {
+    "min": 14.5,
+    "mediana": 60
+   },
+   "ateOProximoMm": {
+    "mediana": 77,
+    "min": 77
+   }
+  },
+  {
+   "anel": "degrauFrente4",
+   "y": 1054.4,
+   "classe": "enchimento",
+   "origem": "enchimento nº 4 depois de degrauFrente (passo_anel, passo_perfil ou graduação)",
+   "pontos": 91,
+   "citados": 3,
+   "motivos": {
+    "porta": 3,
+    "receita": 3
+   },
+   "estrutural": false,
+   "arestaNoAnelMm": {
+    "min": 14.5,
+    "mediana": 76.7
+   },
+   "ateOProximoMm": {
+    "mediana": 45.6,
+    "min": 45.6
+   }
+  },
+  {
+   "anel": "boca",
+   "y": 1100,
+   "classe": "chave",
+   "origem": "a boca do capô (vinco)",
+   "pontos": 75,
+   "citados": 17,
+   "motivos": {
+    "vinco": 14,
+    "porta": 3,
+    "receita": 3
+   },
+   "estrutural": true,
+   "arestaNoAnelMm": {
+    "min": 14.5,
+    "mediana": 109.3
+   },
+   "ateOProximoMm": {
+    "mediana": 25,
+    "min": 25
+   }
+  },
+  {
+   "anel": "boca1",
+   "y": 1125,
+   "classe": "enchimento",
+   "origem": "enchimento nº 1 depois de boca (passo_anel, passo_perfil ou graduação)",
+   "pontos": 74,
+   "citados": 3,
+   "motivos": {
+    "porta": 3,
+    "receita": 3
+   },
+   "estrutural": false,
+   "arestaNoAnelMm": {
+    "min": 14.5,
+    "mediana": 106.2
+   },
+   "ateOProximoMm": {
+    "mediana": 12.5,
+    "min": 12.5
+   }
+  },
+  {
+   "anel": "boca2",
+   "y": 1137.5,
+   "classe": "enchimento",
+   "origem": "enchimento nº 2 depois de boca (passo_anel, passo_perfil ou graduação)",
+   "pontos": 74,
+   "citados": 3,
+   "motivos": {
+    "porta": 3,
+    "receita": 3
+   },
+   "estrutural": false,
+   "arestaNoAnelMm": {
+    "min": 14.5,
+    "mediana": 104.6
+   },
+   "ateOProximoMm": {
+    "mediana": 12.5,
+    "min": 12.5
+   }
+  },
+  {
+   "anel": "cinturaBaixo",
+   "y": 1150,
+   "classe": "chave",
+   "origem": "a borda de baixo do friso da cintura",
+   "pontos": 74,
+   "citados": 3,
+   "motivos": {
+    "porta": 3,
+    "receita": 3
+   },
+   "estrutural": true,
+   "arestaNoAnelMm": {
+    "min": 14.5,
+    "mediana": 103.1
+   },
+   "ateOProximoMm": {
+    "mediana": 10.8,
+    "min": 10.8
+   }
+  },
+  {
+   "anel": "cinturaBaixo1",
+   "y": 1160.8,
+   "classe": "enchimento",
+   "origem": "enchimento nº 1 depois de cinturaBaixo (passo_anel, passo_perfil ou graduação)",
+   "pontos": 74,
+   "citados": 3,
+   "motivos": {
+    "porta": 3,
+    "receita": 3
+   },
+   "estrutural": false,
+   "arestaNoAnelMm": {
+    "min": 14.5,
+    "mediana": 101.8
+   },
+   "ateOProximoMm": {
+    "mediana": 14.6,
+    "min": 14.6
+   }
+  },
+  {
+   "anel": "cinturaBaixo2",
+   "y": 1175.4,
+   "classe": "enchimento",
+   "origem": "enchimento nº 2 depois de cinturaBaixo (passo_anel, passo_perfil ou graduação)",
+   "pontos": 73,
+   "citados": 3,
+   "motivos": {
+    "porta": 3,
+    "receita": 3
+   },
+   "estrutural": false,
+   "arestaNoAnelMm": {
+    "min": 14.5,
+    "mediana": 100
+   },
+   "ateOProximoMm": {
+    "mediana": 14.8,
+    "min": 14.6
+   }
+  },
+  {
+   "anel": "cintura",
+   "y": 1190,
+   "classe": "chave",
+   "origem": "o friso da cintura (vinco vivo)",
+   "pontos": 73,
+   "citados": 44,
+   "motivos": {
+    "vinco": 41,
+    "porta": 3,
+    "receita": 3
+   },
+   "estrutural": true,
+   "arestaNoAnelMm": {
+    "min": 14.5,
+    "mediana": 98.2
+   },
+   "ateOProximoMm": {
+    "mediana": 20,
+    "min": 20
+   }
+  },
+  {
+   "anel": "cintura1",
+   "y": 1210,
+   "classe": "enchimento",
+   "origem": "enchimento nº 1 depois de cintura (passo_anel, passo_perfil ou graduação)",
+   "pontos": 73,
+   "citados": 3,
+   "motivos": {
+    "porta": 3,
+    "receita": 3
+   },
+   "estrutural": false,
+   "arestaNoAnelMm": {
+    "min": 14.5,
+    "mediana": 97.7
+   },
+   "ateOProximoMm": {
+    "mediana": 20,
+    "min": 20
+   }
+  },
+  {
+   "anel": "cinturaCima",
+   "y": 1230,
+   "classe": "chave",
+   "origem": "a borda de cima do friso da cintura",
+   "pontos": 73,
+   "citados": 3,
+   "motivos": {
+    "porta": 3,
+    "receita": 3
+   },
+   "estrutural": true,
+   "arestaNoAnelMm": {
+    "min": 14.5,
+    "mediana": 97.7
+   },
+   "ateOProximoMm": {
+    "mediana": 28.7,
+    "min": 28.6
+   }
+  },
+  {
+   "anel": "cinturaCima1",
+   "y": 1258.6,
+   "classe": "enchimento",
+   "origem": "enchimento nº 1 depois de cinturaCima (passo_anel, passo_perfil ou graduação)",
+   "pontos": 72,
+   "citados": 3,
+   "motivos": {
+    "porta": 3,
+    "receita": 3
+   },
+   "estrutural": false,
+   "arestaNoAnelMm": {
+    "min": 14.5,
+    "mediana": 97.7
+   },
+   "ateOProximoMm": {
+    "mediana": 28.7,
+    "min": 28.6
+   }
+  },
+  {
+   "anel": "cinturaCima2",
+   "y": 1287.2,
+   "classe": "enchimento",
+   "origem": "enchimento nº 2 depois de cinturaCima (passo_anel, passo_perfil ou graduação)",
+   "pontos": 72,
+   "citados": 3,
+   "motivos": {
+    "porta": 3,
+    "receita": 3
+   },
+   "estrutural": false,
+   "arestaNoAnelMm": {
+    "min": 14.5,
+    "mediana": 97.7
+   },
+   "ateOProximoMm": {
+    "mediana": 31.7,
+    "min": 29.6
+   }
+  },
+  {
+   "anel": "cinturaCima3",
+   "y": 1318.8,
+   "classe": "enchimento",
+   "origem": "enchimento nº 3 depois de cinturaCima (passo_anel, passo_perfil ou graduação)",
+   "pontos": 72,
+   "citados": 3,
+   "motivos": {
+    "porta": 3,
+    "receita": 3
+   },
+   "estrutural": false,
+   "arestaNoAnelMm": {
+    "min": 14.5,
+    "mediana": 97.7
+   },
+   "ateOProximoMm": {
+    "mediana": 31.7,
+    "min": 31.6
+   }
+  },
+  {
+   "anel": "cinturaCima4",
+   "y": 1350.5,
+   "classe": "enchimento",
+   "origem": "enchimento nº 4 depois de cinturaCima (passo_anel, passo_perfil ou graduação)",
+   "pontos": 72,
+   "citados": 3,
+   "motivos": {
+    "porta": 3,
+    "receita": 3
+   },
+   "estrutural": false,
+   "arestaNoAnelMm": {
+    "min": 14.5,
+    "mediana": 97.7
+   },
+   "ateOProximoMm": {
+    "mediana": 31.7,
+    "min": 31.6
+   }
+  },
+  {
+   "anel": "cinturaCima5",
+   "y": 1382.1,
+   "classe": "enchimento",
+   "origem": "enchimento nº 5 depois de cinturaCima (passo_anel, passo_perfil ou graduação)",
+   "pontos": 72,
+   "citados": 3,
+   "motivos": {
+    "porta": 3,
+    "receita": 3
+   },
+   "estrutural": false,
+   "arestaNoAnelMm": {
+    "min": 14.5,
+    "mediana": 97.7
+   },
+   "ateOProximoMm": {
+    "mediana": 31.7,
+    "min": 31.6
+   }
+  },
+  {
+   "anel": "cinturaCima6",
+   "y": 1413.7,
+   "classe": "enchimento",
+   "origem": "enchimento nº 6 depois de cinturaCima (passo_anel, passo_perfil ou graduação)",
+   "pontos": 72,
+   "citados": 3,
+   "motivos": {
+    "porta": 3,
+    "receita": 3
+   },
+   "estrutural": false,
+   "arestaNoAnelMm": {
+    "min": 14.5,
+    "mediana": 97.7
+   },
+   "ateOProximoMm": {
+    "mediana": 28.5,
+    "min": 28.4
+   }
+  },
+  {
+   "anel": "cinturaCima7",
+   "y": 1442.1,
+   "classe": "enchimento",
+   "origem": "enchimento nº 7 depois de cinturaCima (passo_anel, passo_perfil ou graduação)",
+   "pontos": 72,
+   "citados": 3,
+   "motivos": {
+    "porta": 3,
+    "receita": 3
+   },
+   "estrutural": false,
+   "arestaNoAnelMm": {
+    "min": 14.5,
+    "mediana": 97.7
+   },
+   "ateOProximoMm": {
+    "mediana": 28.5,
+    "min": 28.4
+   }
+  },
+  {
+   "anel": "cinturaCima8",
+   "y": 1470.5,
+   "classe": "enchimento",
+   "origem": "enchimento nº 8 depois de cinturaCima (passo_anel, passo_perfil ou graduação)",
+   "pontos": 72,
+   "citados": 3,
+   "motivos": {
+    "porta": 3,
+    "receita": 3
+   },
+   "estrutural": false,
+   "arestaNoAnelMm": {
+    "min": 14.5,
+    "mediana": 97.7
+   },
+   "ateOProximoMm": {
+    "mediana": 19.6,
+    "min": 19.5
+   }
+  },
+  {
+   "anel": "paraBrisaBase",
+   "y": 1490,
+   "classe": "chave",
+   "origem": "a base do vão do para-brisa",
+   "pontos": 72,
+   "citados": 15,
+   "motivos": {
+    "vao": 12,
+    "passo": 12,
+    "receita": 15,
+    "porta": 3
+   },
+   "estrutural": true,
+   "arestaNoAnelMm": {
+    "min": 14.5,
+    "mediana": 97.7
+   },
+   "ateOProximoMm": {
+    "mediana": 24,
+    "min": 19.9
+   }
+  },
+  {
+   "anel": "paraBrisaBase1",
+   "y": 1513.9,
+   "classe": "enchimento",
+   "origem": "enchimento nº 1 depois de paraBrisaBase (passo_anel, passo_perfil ou graduação)",
+   "pontos": 59,
+   "citados": 4,
+   "motivos": {
+    "vao": 1,
+    "passo": 1,
+    "receita": 4,
+    "porta": 3
+   },
+   "estrutural": false,
+   "arestaNoAnelMm": {
+    "min": 14.5,
+    "mediana": 115.9
+   },
+   "ateOProximoMm": {
+    "mediana": 24,
+    "min": 23.9
+   }
+  },
+  {
+   "anel": "paraBrisaBase2",
+   "y": 1537.8,
+   "classe": "enchimento",
+   "origem": "enchimento nº 2 depois de paraBrisaBase (passo_anel, passo_perfil ou graduação)",
+   "pontos": 58,
+   "citados": 4,
+   "motivos": {
+    "vao": 1,
+    "passo": 1,
+    "receita": 4,
+    "porta": 3
+   },
+   "estrutural": false,
+   "arestaNoAnelMm": {
+    "min": 14.5,
+    "mediana": 115.9
+   },
+   "ateOProximoMm": {
+    "mediana": 47.9,
+    "min": 47.8
+   }
+  },
+  {
+   "anel": "paraBrisaBase3",
+   "y": 1585.6,
+   "classe": "enchimento",
+   "origem": "enchimento nº 3 depois de paraBrisaBase (passo_anel, passo_perfil ou graduação)",
+   "pontos": 58,
+   "citados": 4,
+   "motivos": {
+    "vao": 1,
+    "passo": 1,
+    "receita": 4,
+    "porta": 3
+   },
+   "estrutural": false,
+   "arestaNoAnelMm": {
+    "min": 14.5,
+    "mediana": 115.9
+   },
+   "ateOProximoMm": {
+    "mediana": 57.3,
+    "min": 57.2
+   }
+  },
+  {
+   "anel": "paraBrisaBase4",
+   "y": 1642.8,
+   "classe": "enchimento",
+   "origem": "enchimento nº 4 depois de paraBrisaBase (passo_anel, passo_perfil ou graduação)",
+   "pontos": 58,
+   "citados": 4,
+   "motivos": {
+    "vao": 1,
+    "passo": 1,
+    "receita": 4,
+    "porta": 3
+   },
+   "estrutural": false,
+   "arestaNoAnelMm": {
+    "min": 14.5,
+    "mediana": 115.9
+   },
+   "ateOProximoMm": {
+    "mediana": 28.7,
+    "min": 28.6
+   }
+  },
+  {
+   "anel": "paraBrisaBase5",
+   "y": 1671.4,
+   "classe": "enchimento",
+   "origem": "enchimento nº 5 depois de paraBrisaBase (passo_anel, passo_perfil ou graduação)",
+   "pontos": 58,
+   "citados": 4,
+   "motivos": {
+    "vao": 1,
+    "passo": 1,
+    "receita": 4,
+    "porta": 3
+   },
+   "estrutural": false,
+   "arestaNoAnelMm": {
+    "min": 14.5,
+    "mediana": 115.9
+   },
+   "ateOProximoMm": {
+    "mediana": 14.3,
+    "min": 14.3
+   }
+  },
+  {
+   "anel": "paraBrisaBase6",
+   "y": 1685.7,
+   "classe": "enchimento",
+   "origem": "enchimento nº 6 depois de paraBrisaBase (passo_anel, passo_perfil ou graduação)",
+   "pontos": 57,
+   "citados": 4,
+   "motivos": {
+    "vao": 1,
+    "passo": 1,
+    "receita": 4,
+    "porta": 3
+   },
+   "estrutural": false,
+   "arestaNoAnelMm": {
+    "min": 14.5,
+    "mediana": 115.9
+   },
+   "ateOProximoMm": {
+    "mediana": 14.3,
+    "min": 14.3
+   }
+  },
+  {
+   "anel": "vidroTraseiroBase",
+   "y": 1700,
+   "classe": "chave",
+   "origem": "a base do vão do vidro traseiro",
+   "pontos": 57,
+   "citados": 11,
+   "motivos": {
+    "vao": 8,
+    "passo": 8,
+    "receita": 11,
+    "porta": 3
+   },
+   "estrutural": true,
+   "arestaNoAnelMm": {
+    "min": 14.5,
+    "mediana": 115.9
+   },
+   "ateOProximoMm": {
+    "mediana": 13.2,
+    "min": 13.2
+   }
+  },
+  {
+   "anel": "vidroTraseiroBase1",
+   "y": 1713.2,
+   "classe": "enchimento",
+   "origem": "enchimento nº 1 depois de vidroTraseiroBase (passo_anel, passo_perfil ou graduação)",
+   "pontos": 50,
+   "citados": 6,
+   "motivos": {
+    "vao": 3,
+    "passo": 3,
+    "receita": 6,
+    "porta": 3
+   },
+   "estrutural": false,
+   "arestaNoAnelMm": {
+    "min": 14.5,
+    "mediana": 121.4
+   },
+   "ateOProximoMm": {
+    "mediana": 16,
+    "min": 15.9
+   }
+  },
+  {
+   "anel": "vidroTraseiroBase2",
+   "y": 1729.1,
+   "classe": "enchimento",
+   "origem": "enchimento nº 2 depois de vidroTraseiroBase (passo_anel, passo_perfil ou graduação)",
+   "pontos": 48,
+   "citados": 6,
+   "motivos": {
+    "vao": 3,
+    "passo": 3,
+    "receita": 6,
+    "porta": 3
+   },
+   "estrutural": false,
+   "arestaNoAnelMm": {
+    "min": 14.5,
+    "mediana": 121.4
+   },
+   "ateOProximoMm": {
+    "mediana": 16,
+    "min": 15.9
+   }
+  },
+  {
+   "anel": "vidroTraseiroBase3",
+   "y": 1745,
+   "classe": "enchimento",
+   "origem": "enchimento nº 3 depois de vidroTraseiroBase (passo_anel, passo_perfil ou graduação)",
+   "pontos": 48,
+   "citados": 6,
+   "motivos": {
+    "vao": 3,
+    "passo": 3,
+    "receita": 6,
+    "porta": 3
+   },
+   "estrutural": false,
+   "arestaNoAnelMm": {
+    "min": 14.5,
+    "mediana": 121.4
+   },
+   "ateOProximoMm": {
+    "mediana": 32,
+    "min": 31.9
+   }
+  },
+  {
+   "anel": "vidroTraseiroBase4",
+   "y": 1776.9,
+   "classe": "enchimento",
+   "origem": "enchimento nº 4 depois de vidroTraseiroBase (passo_anel, passo_perfil ou graduação)",
+   "pontos": 48,
+   "citados": 6,
+   "motivos": {
+    "vao": 3,
+    "passo": 3,
+    "receita": 6,
+    "porta": 3
+   },
+   "estrutural": false,
+   "arestaNoAnelMm": {
+    "min": 14.5,
+    "mediana": 121.4
+   },
+   "ateOProximoMm": {
+    "mediana": 63.9,
+    "min": 63.8
+   }
+  },
+  {
+   "anel": "vidroTraseiroBase5",
+   "y": 1840.7,
+   "classe": "enchimento",
+   "origem": "enchimento nº 5 depois de vidroTraseiroBase (passo_anel, passo_perfil ou graduação)",
+   "pontos": 48,
+   "citados": 6,
+   "motivos": {
+    "vao": 3,
+    "passo": 3,
+    "receita": 6,
+    "porta": 3
+   },
+   "estrutural": false,
+   "arestaNoAnelMm": {
+    "min": 14.5,
+    "mediana": 121.4
+   },
+   "ateOProximoMm": {
+    "mediana": 59.8,
+    "min": 59.6
+   }
+  },
+  {
+   "anel": "vidroTraseiroBase6",
+   "y": 1900.4,
+   "classe": "enchimento",
+   "origem": "enchimento nº 6 depois de vidroTraseiroBase (passo_anel, passo_perfil ou graduação)",
+   "pontos": 47,
+   "citados": 6,
+   "motivos": {
+    "vao": 3,
+    "passo": 3,
+    "receita": 6,
+    "porta": 3
+   },
+   "estrutural": false,
+   "arestaNoAnelMm": {
+    "min": 14.5,
+    "mediana": 121.4
+   },
+   "ateOProximoMm": {
+    "mediana": 29.9,
+    "min": 29.8
+   }
+  },
+  {
+   "anel": "vidroTraseiroBase7",
+   "y": 1930.2,
+   "classe": "enchimento",
+   "origem": "enchimento nº 7 depois de vidroTraseiroBase (passo_anel, passo_perfil ou graduação)",
+   "pontos": 47,
+   "citados": 6,
+   "motivos": {
+    "vao": 3,
+    "passo": 3,
+    "receita": 6,
+    "porta": 3
+   },
+   "estrutural": false,
+   "arestaNoAnelMm": {
+    "min": 14.5,
+    "mediana": 121.4
+   },
+   "ateOProximoMm": {
+    "mediana": 14.9,
+    "min": 14.9
+   }
+  },
+  {
+   "anel": "vidroTraseiroBase8",
+   "y": 1945.1,
+   "classe": "enchimento",
+   "origem": "enchimento nº 8 depois de vidroTraseiroBase (passo_anel, passo_perfil ou graduação)",
+   "pontos": 47,
+   "citados": 6,
+   "motivos": {
+    "vao": 3,
+    "passo": 3,
+    "receita": 6,
+    "porta": 3
+   },
+   "estrutural": false,
+   "arestaNoAnelMm": {
+    "min": 14.5,
+    "mediana": 121.4
+   },
+   "ateOProximoMm": {
+    "mediana": 14.9,
+    "min": 14.9
+   }
+  },
+  {
+   "anel": "vidroCabineTopo",
+   "y": 1960,
+   "classe": "chave",
+   "origem": "o topo do vidro da cabine",
+   "pontos": 47,
+   "citados": 6,
+   "motivos": {
+    "vao": 3,
+    "passo": 3,
+    "receita": 6,
+    "porta": 3
+   },
+   "estrutural": true,
+   "arestaNoAnelMm": {
+    "min": 14.5,
+    "mediana": 121.4
+   },
+   "ateOProximoMm": {
+    "mediana": 8.3,
+    "min": 8.3
+   }
+  },
+  {
+   "anel": "vidroCabineTopo1",
+   "y": 1968.3,
+   "classe": "enchimento",
+   "origem": "enchimento nº 1 depois de vidroCabineTopo (passo_anel, passo_perfil ou graduação)",
+   "pontos": 47,
+   "citados": 6,
+   "motivos": {
+    "vao": 3,
+    "passo": 3,
+    "receita": 6,
+    "porta": 3
+   },
+   "estrutural": false,
+   "arestaNoAnelMm": {
+    "min": 14.5,
+    "mediana": 121.4
+   },
+   "ateOProximoMm": {
+    "mediana": 8.4,
+    "min": 8.3
+   }
+  },
+  {
+   "anel": "vidroCabineTopo2",
+   "y": 1976.6,
+   "classe": "enchimento",
+   "origem": "enchimento nº 2 depois de vidroCabineTopo (passo_anel, passo_perfil ou graduação)",
+   "pontos": 47,
+   "citados": 6,
+   "motivos": {
+    "vao": 3,
+    "passo": 3,
+    "receita": 6,
+    "porta": 3
+   },
+   "estrutural": false,
+   "arestaNoAnelMm": {
+    "min": 14.5,
+    "mediana": 121.4
+   },
+   "ateOProximoMm": {
+    "mediana": 8.4,
+    "min": 8.3
+   }
+  },
+  {
+   "anel": "vidroCabineTopo3",
+   "y": 1985,
+   "classe": "enchimento",
+   "origem": "enchimento nº 3 depois de vidroCabineTopo (passo_anel, passo_perfil ou graduação)",
+   "pontos": 47,
+   "citados": 6,
+   "motivos": {
+    "vao": 3,
+    "passo": 3,
+    "receita": 6,
+    "porta": 3
+   },
+   "estrutural": false,
+   "arestaNoAnelMm": {
+    "min": 14.5,
+    "mediana": 121.4
+   },
+   "ateOProximoMm": {
+    "mediana": 16.7,
+    "min": 16.7
+   }
+  },
+  {
+   "anel": "vidroCabineTopo4",
+   "y": 2001.6,
+   "classe": "enchimento",
+   "origem": "enchimento nº 4 depois de vidroCabineTopo (passo_anel, passo_perfil ou graduação)",
+   "pontos": 47,
+   "citados": 6,
+   "motivos": {
+    "vao": 3,
+    "passo": 3,
+    "receita": 6,
+    "porta": 3
+   },
+   "estrutural": false,
+   "arestaNoAnelMm": {
+    "min": 14.5,
+    "mediana": 121.4
+   },
+   "ateOProximoMm": {
+    "mediana": 33.4,
+    "min": 33.4
+   }
+  },
+  {
+   "anel": "portaCabineTopo",
+   "y": 2035,
+   "classe": "chave",
+   "origem": "o topo da porta da cabine, com fresta",
+   "pontos": 47,
+   "citados": 13,
+   "motivos": {
+    "vao": 3,
+    "passo": 3,
+    "receita": 13,
+    "porta": 10
+   },
+   "estrutural": true,
+   "arestaNoAnelMm": {
+    "min": 13.6,
+    "mediana": 121.4
+   },
+   "ateOProximoMm": {
+    "mediana": 40.1,
+    "min": 26.3
+   }
+  },
+  {
+   "anel": "paraBrisaTopo",
+   "y": 2075,
+   "classe": "chave",
+   "origem": "o topo do vão do para-brisa",
+   "pontos": 59,
+   "citados": 15,
+   "motivos": {
+    "vao": 14,
+    "passo": 14,
+    "receita": 15,
+    "porta": 1
+   },
+   "estrutural": true,
+   "arestaNoAnelMm": {
+    "min": 10.9,
+    "mediana": 115.8
+   },
+   "ateOProximoMm": {
+    "mediana": 20.9,
+    "min": 20.8
+   }
+  },
+  {
+   "anel": "paraBrisaTopo1",
+   "y": 2095.8,
+   "classe": "enchimento",
+   "origem": "enchimento nº 1 depois de paraBrisaTopo (passo_anel, passo_perfil ou graduação)",
+   "pontos": 59,
+   "citados": 3,
+   "motivos": {
+    "porta": 1,
+    "receita": 3,
+    "vao": 2,
+    "passo": 2
+   },
+   "estrutural": false,
+   "arestaNoAnelMm": {
+    "min": 10.9,
+    "mediana": 113.6
+   },
+   "ateOProximoMm": {
+    "mediana": 14.2,
+    "min": 14.2
+   }
+  },
+  {
+   "anel": "topoVidro",
+   "y": 2110,
+   "classe": "chave",
+   "origem": "o topo do vidro (f.topoVidro)",
+   "pontos": 59,
+   "citados": 3,
+   "motivos": {
+    "porta": 1,
+    "receita": 3,
+    "vao": 2,
+    "passo": 2
+   },
+   "estrutural": true,
+   "arestaNoAnelMm": {
+    "min": 10.9,
+    "mediana": 113.6
+   },
+   "ateOProximoMm": {
+    "mediana": 22.6,
+    "min": 22.5
+   }
+  },
+  {
+   "anel": "topoVidro1",
+   "y": 2132.5,
+   "classe": "enchimento",
+   "origem": "enchimento nº 1 depois de topoVidro (passo_anel, passo_perfil ou graduação)",
+   "pontos": 59,
+   "citados": 3,
+   "motivos": {
+    "porta": 1,
+    "receita": 3,
+    "vao": 2,
+    "passo": 2
+   },
+   "estrutural": false,
+   "arestaNoAnelMm": {
+    "min": 10.9,
+    "mediana": 106.4
+   },
+   "ateOProximoMm": {
+    "mediana": 22.6,
+    "min": 22.5
+   }
+  },
+  {
+   "anel": "topoVidro2",
+   "y": 2155,
+   "classe": "enchimento",
+   "origem": "enchimento nº 2 depois de topoVidro (passo_anel, passo_perfil ou graduação)",
+   "pontos": 59,
+   "citados": 3,
+   "motivos": {
+    "porta": 1,
+    "receita": 3,
+    "vao": 2,
+    "passo": 2
+   },
+   "estrutural": false,
+   "arestaNoAnelMm": {
+    "min": 10.9,
+    "mediana": 92.9
+   },
+   "ateOProximoMm": {
+    "mediana": 22.6,
+    "min": 22.5
+   }
+  },
+  {
+   "anel": "topoVidro3",
+   "y": 2177.5,
+   "classe": "enchimento",
+   "origem": "enchimento nº 3 depois de topoVidro (passo_anel, passo_perfil ou graduação)",
+   "pontos": 61,
+   "citados": 3,
+   "motivos": {
+    "porta": 1,
+    "receita": 3,
+    "vao": 2,
+    "passo": 2
+   },
+   "estrutural": false,
+   "arestaNoAnelMm": {
+    "min": 9.8,
+    "mediana": 93
+   },
+   "ateOProximoMm": {
+    "mediana": 22.6,
+    "min": 16.8
+   }
+  },
+  {
+   "anel": "portaCorrerTopo",
+   "y": 2200,
+   "classe": "chave",
+   "origem": "o topo da porta de correr, com fresta",
+   "pontos": 68,
+   "citados": 8,
+   "motivos": {
+    "porta": 1,
+    "receita": 8,
+    "vao": 7,
+    "passo": 7
+   },
+   "estrutural": true,
+   "arestaNoAnelMm": {
+    "min": 1.8,
+    "mediana": 97.4
+   },
+   "ateOProximoMm": {
+    "mediana": 16,
+    "min": 16
+   }
+  },
+  {
+   "anel": "portaCorrerTopo1",
+   "y": 2216,
+   "classe": "enchimento",
+   "origem": "enchimento nº 1 depois de portaCorrerTopo (passo_anel, passo_perfil ou graduação)",
+   "pontos": 67,
+   "citados": 1,
+   "motivos": {
+    "porta": 1,
+    "receita": 1
+   },
+   "estrutural": false,
+   "arestaNoAnelMm": {
+    "min": 10.9,
+    "mediana": 97.7
+   },
+   "ateOProximoMm": {
+    "mediana": 32.2,
+    "min": 31.5
+   }
+  },
+  {
+   "anel": "portaCorrerTopo2",
+   "y": 2248,
+   "classe": "enchimento",
+   "origem": "enchimento nº 2 depois de portaCorrerTopo (passo_anel, passo_perfil ou graduação)",
+   "pontos": 66,
+   "citados": 1,
+   "motivos": {
+    "porta": 1,
+    "receita": 1
+   },
+   "estrutural": false,
+   "arestaNoAnelMm": {
+    "min": 10.9,
+    "mediana": 97.7
+   },
+   "ateOProximoMm": {
+    "mediana": 33.1,
+    "min": 32
+   }
+  },
+  {
+   "anel": "ombro",
+   "y": 2280,
+   "classe": "chave",
+   "origem": "o começo do ombro curvo (ombro_y)",
+   "pontos": 63,
+   "citados": 11,
+   "motivos": {
+    "porta": 11,
+    "receita": 11
+   },
+   "estrutural": true,
+   "arestaNoAnelMm": {
+    "min": 10.9,
+    "mediana": 97.7
+   },
+   "ateOProximoMm": {
+    "mediana": 64.9,
+    "min": 47.7
+   }
+  },
+  {
+   "anel": "ombro1",
+   "y": 2340.3,
+   "classe": "ombro",
+   "origem": "o 1º anel da curva do ombro (aneis_do_ombro)",
+   "pontos": 63,
+   "citados": 0,
+   "motivos": {},
+   "estrutural": false,
+   "arestaNoAnelMm": {
+    "min": 10.9,
+    "mediana": 91
+   },
+   "ateOProximoMm": {
+    "mediana": 64.9,
+    "min": 50.4
+   }
+  },
+  {
+   "anel": "ombro2",
+   "y": 2394.1,
+   "classe": "ombro",
+   "origem": "o 2º anel da curva do ombro (aneis_do_ombro)",
+   "pontos": 63,
+   "citados": 0,
+   "motivos": {},
+   "estrutural": false,
+   "arestaNoAnelMm": {
+    "min": 10.9,
+    "mediana": 91
+   },
+   "ateOProximoMm": {
+    "mediana": 64.9,
+    "min": 55.2
+   }
+  },
+  {
+   "anel": "ombro3",
+   "y": 2438.7,
+   "classe": "ombro",
+   "origem": "o 3º anel da curva do ombro (aneis_do_ombro)",
+   "pontos": 63,
+   "citados": 4,
+   "motivos": {
+    "vao": 4,
+    "passo": 4,
+    "receita": 4
+   },
+   "estrutural": true,
+   "arestaNoAnelMm": {
+    "min": 10.9,
+    "mediana": 90.3
+   },
+   "ateOProximoMm": {
+    "mediana": 64.9,
+    "min": 55.2
+   }
+  },
+  {
+   "anel": "ombro4",
+   "y": 2472.2,
+   "classe": "ombro",
+   "origem": "o 4º anel da curva do ombro (aneis_do_ombro)",
+   "pontos": 63,
+   "citados": 4,
+   "motivos": {
+    "vao": 4,
+    "passo": 4,
+    "receita": 4
+   },
+   "estrutural": true,
+   "arestaNoAnelMm": {
+    "min": 10.9,
+    "mediana": 84.1
+   },
+   "ateOProximoMm": {
+    "mediana": 64.9,
+    "min": 55.2
+   }
+  },
+  {
+   "anel": "ombro5",
+   "y": 2493,
+   "classe": "ombro",
+   "origem": "o 5º anel da curva do ombro (aneis_do_ombro)",
+   "pontos": 63,
+   "citados": 0,
+   "motivos": {},
+   "estrutural": false,
+   "arestaNoAnelMm": {
+    "min": 10.7,
+    "mediana": 77.2
+   },
+   "ateOProximoMm": {
+    "mediana": 64.9,
+    "min": 55.2
+   }
+  },
+  {
+   "anel": "teto",
+   "y": 2500,
+   "classe": "chave",
+   "origem": "o anel do teto, no fim do ombro",
+   "pontos": 63,
+   "citados": 0,
+   "motivos": {},
+   "estrutural": false,
+   "arestaNoAnelMm": {
+    "min": 9.8,
+    "mediana": 70
+   },
+   "ateOProximoMm": null
+  }
+ ],
+ "colunas": [
+  {
+   "coluna": "f0",
+   "grupo": "frente",
+   "origem": "a coluna da frente: partes iguais do meio à quina, e nas nervuras do teto",
+   "aneis": 54,
+   "citados": 6,
+   "motivos": {
+    "borda-de-baixo": 1,
+    "receita": 3,
+    "vinco": 3,
+    "vao": 2,
+    "passo": 2
+   },
+   "yMin": 300,
+   "yMax": 2500,
+   "estrutural": true
+  },
+  {
+   "coluna": "f1",
+   "grupo": "frente",
+   "origem": "a coluna da frente: partes iguais do meio à quina, e nas nervuras do teto",
+   "aneis": 54,
+   "citados": 6,
+   "motivos": {
+    "borda-de-baixo": 1,
+    "receita": 3,
+    "vinco": 3,
+    "vao": 2,
+    "passo": 2
+   },
+   "yMin": 300,
+   "yMax": 2500,
+   "estrutural": true
+  },
+  {
+   "coluna": "f2",
+   "grupo": "frente",
+   "origem": "a coluna da frente: partes iguais do meio à quina, e nas nervuras do teto",
+   "aneis": 54,
+   "citados": 6,
+   "motivos": {
+    "borda-de-baixo": 1,
+    "receita": 3,
+    "vinco": 3,
+    "vao": 2,
+    "passo": 2
+   },
+   "yMin": 300,
+   "yMax": 2500,
+   "estrutural": true
+  },
+  {
+   "coluna": "f3",
+   "grupo": "frente",
+   "origem": "a coluna da frente: partes iguais do meio à quina, e nas nervuras do teto",
+   "aneis": 54,
+   "citados": 6,
+   "motivos": {
+    "borda-de-baixo": 1,
+    "receita": 3,
+    "vinco": 3,
+    "vao": 2,
+    "passo": 2
+   },
+   "yMin": 300,
+   "yMax": 2500,
+   "estrutural": true
+  },
+  {
+   "coluna": "f4",
+   "grupo": "frente",
+   "origem": "a coluna da frente: partes iguais do meio à quina, e nas nervuras do teto",
+   "aneis": 54,
+   "citados": 6,
+   "motivos": {
+    "borda-de-baixo": 1,
+    "receita": 3,
+    "vinco": 3,
+    "vao": 2,
+    "passo": 2
+   },
+   "yMin": 300,
+   "yMax": 2500,
+   "estrutural": true
+  },
+  {
+   "coluna": "f5",
+   "grupo": "frente",
+   "origem": "a coluna da frente: partes iguais do meio à quina, e nas nervuras do teto",
+   "aneis": 54,
+   "citados": 6,
+   "motivos": {
+    "borda-de-baixo": 1,
+    "receita": 3,
+    "vinco": 3,
+    "vao": 2,
+    "passo": 2
+   },
+   "yMin": 300,
+   "yMax": 2500,
+   "estrutural": true
+  },
+  {
+   "coluna": "f6",
+   "grupo": "frente",
+   "origem": "a coluna da frente: partes iguais do meio à quina, e nas nervuras do teto",
+   "aneis": 54,
+   "citados": 6,
+   "motivos": {
+    "borda-de-baixo": 1,
+    "receita": 3,
+    "vinco": 3,
+    "vao": 2,
+    "passo": 2
+   },
+   "yMin": 300,
+   "yMax": 2500,
+   "estrutural": true
+  },
+  {
+   "coluna": "f7",
+   "grupo": "frente",
+   "origem": "a coluna da frente: partes iguais do meio à quina, e nas nervuras do teto",
+   "aneis": 54,
+   "citados": 6,
+   "motivos": {
+    "borda-de-baixo": 1,
+    "receita": 3,
+    "vinco": 3,
+    "vao": 2,
+    "passo": 2
+   },
+   "yMin": 300,
+   "yMax": 2500,
+   "estrutural": true
+  },
+  {
+   "coluna": "f8",
+   "grupo": "frente",
+   "origem": "a coluna da frente: partes iguais do meio à quina, e nas nervuras do teto",
+   "aneis": 54,
+   "citados": 6,
+   "motivos": {
+    "borda-de-baixo": 1,
+    "receita": 3,
+    "vinco": 3,
+    "vao": 2,
+    "passo": 2
+   },
+   "yMin": 300,
+   "yMax": 2500,
+   "estrutural": true
+  },
+  {
+   "coluna": "f9",
+   "grupo": "frente",
+   "origem": "a coluna da frente: partes iguais do meio à quina, e nas nervuras do teto",
+   "aneis": 54,
+   "citados": 6,
+   "motivos": {
+    "borda-de-baixo": 1,
+    "receita": 3,
+    "vinco": 3,
+    "vao": 2,
+    "passo": 2
+   },
+   "yMin": 300,
+   "yMax": 2500,
+   "estrutural": true
+  },
+  {
+   "coluna": "f10",
+   "grupo": "frente",
+   "origem": "a coluna da frente: partes iguais do meio à quina, e nas nervuras do teto",
+   "aneis": 54,
+   "citados": 6,
+   "motivos": {
+    "borda-de-baixo": 1,
+    "receita": 3,
+    "vinco": 3,
+    "vao": 2,
+    "passo": 2
+   },
+   "yMin": 300,
+   "yMax": 2500,
+   "estrutural": true
+  },
+  {
+   "coluna": "q1",
+   "grupo": "frente",
+   "origem": "a quina da frente, em quartos até E",
+   "aneis": 54,
+   "citados": 6,
+   "motivos": {
+    "borda-de-baixo": 1,
+    "receita": 3,
+    "vinco": 3,
+    "vao": 2,
+    "passo": 2
+   },
+   "yMin": 300,
+   "yMax": 2500,
+   "estrutural": true
+  },
+  {
+   "coluna": "q2",
+   "grupo": "frente",
+   "origem": "a quina da frente, em quartos até E",
+   "aneis": 56,
+   "citados": 6,
+   "motivos": {
+    "borda-de-baixo": 1,
+    "receita": 3,
+    "vinco": 3,
+    "vao": 2,
+    "passo": 2
+   },
+   "yMin": 300,
+   "yMax": 2500,
+   "estrutural": true
+  },
+  {
+   "coluna": "q3",
+   "grupo": "frente",
+   "origem": "a quina da frente, em quartos até E",
+   "aneis": 75,
+   "citados": 23,
+   "motivos": {
+    "borda-de-baixo": 1,
+    "receita": 20,
+    "vinco": 3,
+    "vao": 19,
+    "passo": 19
+   },
+   "yMin": 300,
+   "yMax": 2500,
+   "estrutural": true
+  },
+  {
+   "coluna": "E",
+   "grupo": "frente",
+   "origem": "o fim da quina da frente (E)",
+   "aneis": 75,
+   "citados": 2,
+   "motivos": {
+    "borda-de-baixo": 1,
+    "receita": 1,
+    "vinco": 1
+   },
+   "yMin": 300,
+   "yMax": 2500,
+   "estrutural": true
+  },
+  {
+   "coluna": "l2243",
+   "grupo": "enchimento",
+   "origem": "a coluna de enchimento da lateral, a passo_lado",
+   "aneis": 2,
+   "citados": 1,
+   "motivos": {
+    "borda-de-baixo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 321,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_f",
+   "grupo": "?",
+   "origem": "?",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "canto": 1,
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_c3",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_j5f",
+   "grupo": "arco",
+   "origem": "a junção do arco de roda com um anel horizontal",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_c5",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_j6f",
+   "grupo": "arco",
+   "origem": "a junção do arco de roda com um anel horizontal",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_j7f",
+   "grupo": "arco",
+   "origem": "a junção do arco de roda com um anel horizontal",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_j8f",
+   "grupo": "arco",
+   "origem": "a junção do arco de roda com um anel horizontal",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_j9f",
+   "grupo": "arco",
+   "origem": "a junção do arco de roda com um anel horizontal",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_j10f",
+   "grupo": "arco",
+   "origem": "a junção do arco de roda com um anel horizontal",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_j11f",
+   "grupo": "arco",
+   "origem": "a junção do arco de roda com um anel horizontal",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_j12f",
+   "grupo": "arco",
+   "origem": "a junção do arco de roda com um anel horizontal",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_j13f",
+   "grupo": "arco",
+   "origem": "a junção do arco de roda com um anel horizontal",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_c14",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 5,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 760,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_c15",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 4,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 760,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_j14f",
+   "grupo": "arco",
+   "origem": "a junção do arco de roda com um anel horizontal",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_c17",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 4,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 830,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_j15f",
+   "grupo": "arco",
+   "origem": "a junção do arco de roda com um anel horizontal",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_c19",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 5,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 900,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_c20",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 5,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 900,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_c21",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 4,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 900,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_j16f",
+   "grupo": "arco",
+   "origem": "a junção do arco de roda com um anel horizontal",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_c23",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 5,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 977,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_c24",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 5,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 977,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_c25",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 5,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 977,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_c26",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 5,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 977,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_c27",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 4,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 977,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_j17f",
+   "grupo": "arco",
+   "origem": "a junção do arco de roda com um anel horizontal",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_c29",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 5,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 1054,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_c30",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 5,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 1054,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_c31",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 5,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 1054,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_c32",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 5,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 1054,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_c33",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 5,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 1054,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_c34",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 5,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 1054,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_c35",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 5,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 1054,
+   "estrutural": true
+  },
+  {
+   "coluna": "D",
+   "grupo": "porta",
+   "origem": "a frente da porta da cabine (D)",
+   "aneis": 60,
+   "citados": 41,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 41,
+    "porta": 40
+   },
+   "yMin": 300,
+   "yMax": 2500,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_c37",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 5,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 1054,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_c38",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 5,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 1054,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_c39",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 5,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 1054,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_j17t",
+   "grupo": "arco",
+   "origem": "a junção do arco de roda com um anel horizontal",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_c41",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 4,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 977,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_c42",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 5,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 977,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_c43",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 5,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 977,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_c44",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 5,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 977,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_c45",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 5,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 977,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_j16t",
+   "grupo": "arco",
+   "origem": "a junção do arco de roda com um anel horizontal",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_c47",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 4,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 900,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_c48",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 5,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 900,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_c49",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 5,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 900,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_j15t",
+   "grupo": "arco",
+   "origem": "a junção do arco de roda com um anel horizontal",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_c51",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 4,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 830,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_j14t",
+   "grupo": "arco",
+   "origem": "a junção do arco de roda com um anel horizontal",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_c53",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 4,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 760,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_c54",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 5,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 760,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_j13t",
+   "grupo": "arco",
+   "origem": "a junção do arco de roda com um anel horizontal",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_j12t",
+   "grupo": "arco",
+   "origem": "a junção do arco de roda com um anel horizontal",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_j11t",
+   "grupo": "arco",
+   "origem": "a junção do arco de roda com um anel horizontal",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_j10t",
+   "grupo": "arco",
+   "origem": "a junção do arco de roda com um anel horizontal",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_j9t",
+   "grupo": "arco",
+   "origem": "a junção do arco de roda com um anel horizontal",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_j8t",
+   "grupo": "arco",
+   "origem": "a junção do arco de roda com um anel horizontal",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_j7t",
+   "grupo": "arco",
+   "origem": "a junção do arco de roda com um anel horizontal",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_j6t",
+   "grupo": "arco",
+   "origem": "a junção do arco de roda com um anel horizontal",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_c63",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_j5t",
+   "grupo": "arco",
+   "origem": "a junção do arco de roda com um anel horizontal",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_c65",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_t",
+   "grupo": "?",
+   "origem": "?",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "canto": 1,
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "l1156",
+   "grupo": "enchimento",
+   "origem": "a coluna de enchimento da lateral, a passo_lado",
+   "aneis": 52,
+   "citados": 2,
+   "motivos": {
+    "borda-de-baixo": 1,
+    "receita": 1,
+    "vinco": 1
+   },
+   "yMin": 300,
+   "yMax": 2002,
+   "estrutural": true
+  },
+  {
+   "coluna": "l1040",
+   "grupo": "enchimento",
+   "origem": "a coluna de enchimento da lateral, a passo_lado",
+   "aneis": 67,
+   "citados": 4,
+   "motivos": {
+    "borda-de-baixo": 1,
+    "receita": 3,
+    "porta": 2,
+    "vinco": 1
+   },
+   "yMin": 300,
+   "yMax": 2216,
+   "estrutural": true
+  },
+  {
+   "coluna": "l924",
+   "grupo": "enchimento",
+   "origem": "a coluna de enchimento da lateral, a passo_lado",
+   "aneis": 68,
+   "citados": 4,
+   "motivos": {
+    "borda-de-baixo": 1,
+    "receita": 3,
+    "porta": 2,
+    "vinco": 1
+   },
+   "yMin": 300,
+   "yMax": 2248,
+   "estrutural": true
+  },
+  {
+   "coluna": "l808",
+   "grupo": "enchimento",
+   "origem": "a coluna de enchimento da lateral, a passo_lado",
+   "aneis": 68,
+   "citados": 4,
+   "motivos": {
+    "borda-de-baixo": 1,
+    "receita": 3,
+    "porta": 2,
+    "vinco": 1
+   },
+   "yMin": 300,
+   "yMax": 2248,
+   "estrutural": true
+  },
+  {
+   "coluna": "vidroCabineTras",
+   "grupo": "porta",
+   "origem": "a linha vertical de porta ou de vidro da lateral (âncora)",
+   "aneis": 68,
+   "citados": 4,
+   "motivos": {
+    "borda-de-baixo": 1,
+    "receita": 3,
+    "porta": 2,
+    "vinco": 1
+   },
+   "yMin": 300,
+   "yMax": 2248,
+   "estrutural": true
+  },
+  {
+   "coluna": "l633",
+   "grupo": "enchimento",
+   "origem": "a coluna de enchimento da lateral, a passo_lado",
+   "aneis": 75,
+   "citados": 4,
+   "motivos": {
+    "borda-de-baixo": 1,
+    "receita": 3,
+    "porta": 2,
+    "vinco": 1
+   },
+   "yMin": 300,
+   "yMax": 2500,
+   "estrutural": true
+  },
+  {
+   "coluna": "portaCabineTras",
+   "grupo": "porta",
+   "origem": "a linha vertical de porta ou de vidro da lateral (âncora)",
+   "aneis": 75,
+   "citados": 57,
+   "motivos": {
+    "borda-de-baixo": 1,
+    "receita": 57,
+    "porta": 56
+   },
+   "yMin": 300,
+   "yMax": 2500,
+   "estrutural": true
+  },
+  {
+   "coluna": "l531",
+   "grupo": "enchimento",
+   "origem": "a coluna de enchimento da lateral, a passo_lado",
+   "aneis": 75,
+   "citados": 2,
+   "motivos": {
+    "borda-de-baixo": 1,
+    "receita": 1,
+    "vinco": 1
+   },
+   "yMin": 300,
+   "yMax": 2500,
+   "estrutural": true
+  },
+  {
+   "coluna": "portaCorrerFrente",
+   "grupo": "porta",
+   "origem": "a linha vertical de porta ou de vidro da lateral (âncora)",
+   "aneis": 75,
+   "citados": 2,
+   "motivos": {
+    "borda-de-baixo": 1,
+    "receita": 1,
+    "vinco": 1
+   },
+   "yMin": 300,
+   "yMax": 2500,
+   "estrutural": true
+  },
+  {
+   "coluna": "l310",
+   "grupo": "enchimento",
+   "origem": "a coluna de enchimento da lateral, a passo_lado",
+   "aneis": 75,
+   "citados": 2,
+   "motivos": {
+    "borda-de-baixo": 1,
+    "receita": 1,
+    "vinco": 1
+   },
+   "yMin": 300,
+   "yMax": 2500,
+   "estrutural": true
+  },
+  {
+   "coluna": "l180",
+   "grupo": "enchimento",
+   "origem": "a coluna de enchimento da lateral, a passo_lado",
+   "aneis": 75,
+   "citados": 2,
+   "motivos": {
+    "borda-de-baixo": 1,
+    "receita": 1,
+    "vinco": 1
+   },
+   "yMin": 300,
+   "yMax": 2500,
+   "estrutural": true
+  },
+  {
+   "coluna": "l50",
+   "grupo": "enchimento",
+   "origem": "a coluna de enchimento da lateral, a passo_lado",
+   "aneis": 75,
+   "citados": 2,
+   "motivos": {
+    "borda-de-baixo": 1,
+    "receita": 1,
+    "vinco": 1
+   },
+   "yMin": 300,
+   "yMax": 2500,
+   "estrutural": true
+  },
+  {
+   "coluna": "l-80",
+   "grupo": "enchimento",
+   "origem": "a coluna de enchimento da lateral, a passo_lado",
+   "aneis": 75,
+   "citados": 2,
+   "motivos": {
+    "borda-de-baixo": 1,
+    "receita": 1,
+    "vinco": 1
+   },
+   "yMin": 300,
+   "yMax": 2500,
+   "estrutural": true
+  },
+  {
+   "coluna": "l-210",
+   "grupo": "enchimento",
+   "origem": "a coluna de enchimento da lateral, a passo_lado",
+   "aneis": 75,
+   "citados": 2,
+   "motivos": {
+    "borda-de-baixo": 1,
+    "receita": 1,
+    "vinco": 1
+   },
+   "yMin": 300,
+   "yMax": 2500,
+   "estrutural": true
+  },
+  {
+   "coluna": "l-340",
+   "grupo": "enchimento",
+   "origem": "a coluna de enchimento da lateral, a passo_lado",
+   "aneis": 75,
+   "citados": 2,
+   "motivos": {
+    "borda-de-baixo": 1,
+    "receita": 1,
+    "vinco": 1
+   },
+   "yMin": 300,
+   "yMax": 2500,
+   "estrutural": true
+  },
+  {
+   "coluna": "l-470",
+   "grupo": "enchimento",
+   "origem": "a coluna de enchimento da lateral, a passo_lado",
+   "aneis": 75,
+   "citados": 2,
+   "motivos": {
+    "borda-de-baixo": 1,
+    "receita": 1,
+    "vinco": 1
+   },
+   "yMin": 300,
+   "yMax": 2500,
+   "estrutural": true
+  },
+  {
+   "coluna": "l-600",
+   "grupo": "enchimento",
+   "origem": "a coluna de enchimento da lateral, a passo_lado",
+   "aneis": 75,
+   "citados": 2,
+   "motivos": {
+    "borda-de-baixo": 1,
+    "receita": 1,
+    "vinco": 1
+   },
+   "yMin": 300,
+   "yMax": 2500,
+   "estrutural": true
+  },
+  {
+   "coluna": "l-730",
+   "grupo": "enchimento",
+   "origem": "a coluna de enchimento da lateral, a passo_lado",
+   "aneis": 75,
+   "citados": 2,
+   "motivos": {
+    "borda-de-baixo": 1,
+    "receita": 1,
+    "vinco": 1
+   },
+   "yMin": 300,
+   "yMax": 2500,
+   "estrutural": true
+  },
+  {
+   "coluna": "portaCorrerTras",
+   "grupo": "porta",
+   "origem": "a linha vertical de porta ou de vidro da lateral (âncora)",
+   "aneis": 75,
+   "citados": 2,
+   "motivos": {
+    "borda-de-baixo": 1,
+    "receita": 1,
+    "vinco": 1
+   },
+   "yMin": 300,
+   "yMax": 2500,
+   "estrutural": true
+  },
+  {
+   "coluna": "l-981",
+   "grupo": "enchimento",
+   "origem": "a coluna de enchimento da lateral, a passo_lado",
+   "aneis": 73,
+   "citados": 2,
+   "motivos": {
+    "borda-de-baixo": 1,
+    "receita": 1,
+    "vinco": 1
+   },
+   "yMin": 300,
+   "yMax": 2500,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_f",
+   "grupo": "?",
+   "origem": "?",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "canto": 1,
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_c3",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_j5f",
+   "grupo": "arco",
+   "origem": "a junção do arco de roda com um anel horizontal",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_c5",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_j6f",
+   "grupo": "arco",
+   "origem": "a junção do arco de roda com um anel horizontal",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_j7f",
+   "grupo": "arco",
+   "origem": "a junção do arco de roda com um anel horizontal",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_j8f",
+   "grupo": "arco",
+   "origem": "a junção do arco de roda com um anel horizontal",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_j9f",
+   "grupo": "arco",
+   "origem": "a junção do arco de roda com um anel horizontal",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_j10f",
+   "grupo": "arco",
+   "origem": "a junção do arco de roda com um anel horizontal",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_j11f",
+   "grupo": "arco",
+   "origem": "a junção do arco de roda com um anel horizontal",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_j12f",
+   "grupo": "arco",
+   "origem": "a junção do arco de roda com um anel horizontal",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_j13f",
+   "grupo": "arco",
+   "origem": "a junção do arco de roda com um anel horizontal",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_c14",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 5,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 760,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_c15",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 4,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 760,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_j14f",
+   "grupo": "arco",
+   "origem": "a junção do arco de roda com um anel horizontal",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_c17",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 4,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 830,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_j15f",
+   "grupo": "arco",
+   "origem": "a junção do arco de roda com um anel horizontal",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_c19",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 5,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 900,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_c20",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 5,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 900,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_c21",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 4,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 900,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_j16f",
+   "grupo": "arco",
+   "origem": "a junção do arco de roda com um anel horizontal",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_c23",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 5,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 977,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_c24",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 5,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 977,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_c25",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 5,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 977,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_c26",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 5,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 977,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_c27",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 4,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 977,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_j17f",
+   "grupo": "arco",
+   "origem": "a junção do arco de roda com um anel horizontal",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_c29",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 5,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 1054,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_c30",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 5,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 1054,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_c31",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 5,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 1054,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_c32",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 5,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 1054,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_c33",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 5,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 1054,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_c34",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 5,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 1054,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_c35",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 5,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 1054,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_c36",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 5,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 1054,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_c37",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 5,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 1054,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_c38",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 5,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 1054,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_c39",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 5,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 1054,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_j17t",
+   "grupo": "arco",
+   "origem": "a junção do arco de roda com um anel horizontal",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_c41",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 4,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 977,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_c42",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 5,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 977,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_c43",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 5,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 977,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_c44",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 5,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 977,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_c45",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 5,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 977,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_j16t",
+   "grupo": "arco",
+   "origem": "a junção do arco de roda com um anel horizontal",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_c47",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 4,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 900,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_c48",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 5,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 900,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_c49",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 5,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 900,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_j15t",
+   "grupo": "arco",
+   "origem": "a junção do arco de roda com um anel horizontal",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_c51",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 4,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 830,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_j14t",
+   "grupo": "arco",
+   "origem": "a junção do arco de roda com um anel horizontal",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_c53",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 4,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 760,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_c54",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 5,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 760,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_j13t",
+   "grupo": "arco",
+   "origem": "a junção do arco de roda com um anel horizontal",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_j12t",
+   "grupo": "arco",
+   "origem": "a junção do arco de roda com um anel horizontal",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_j11t",
+   "grupo": "arco",
+   "origem": "a junção do arco de roda com um anel horizontal",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_j10t",
+   "grupo": "arco",
+   "origem": "a junção do arco de roda com um anel horizontal",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_j9t",
+   "grupo": "arco",
+   "origem": "a junção do arco de roda com um anel horizontal",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_j8t",
+   "grupo": "arco",
+   "origem": "a junção do arco de roda com um anel horizontal",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_j7t",
+   "grupo": "arco",
+   "origem": "a junção do arco de roda com um anel horizontal",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_j6t",
+   "grupo": "arco",
+   "origem": "a junção do arco de roda com um anel horizontal",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_c63",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_j5t",
+   "grupo": "arco",
+   "origem": "a junção do arco de roda com um anel horizontal",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_c65",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoT_t",
+   "grupo": "?",
+   "origem": "?",
+   "aneis": 3,
+   "citados": 1,
+   "motivos": {
+    "canto": 1,
+    "aba-do-arco": 1,
+    "borda-de-baixo": 1,
+    "passo": 1,
+    "receita": 1
+   },
+   "yMin": 300,
+   "yMax": 351,
+   "estrutural": true
+  },
+  {
+   "coluna": "l-2074",
+   "grupo": "enchimento",
+   "origem": "a coluna de enchimento da lateral, a passo_lado",
+   "aneis": 61,
+   "citados": 2,
+   "motivos": {
+    "borda-de-baixo": 1,
+    "receita": 1,
+    "vinco": 1
+   },
+   "yMin": 300,
+   "yMax": 2500,
+   "estrutural": true
+  },
+  {
+   "coluna": "l-2196",
+   "grupo": "enchimento",
+   "origem": "a coluna de enchimento da lateral, a passo_lado",
+   "aneis": 75,
+   "citados": 2,
+   "motivos": {
+    "borda-de-baixo": 1,
+    "receita": 1,
+    "vinco": 1
+   },
+   "yMin": 300,
+   "yMax": 2500,
+   "estrutural": true
+  },
+  {
+   "coluna": "l-2317",
+   "grupo": "enchimento",
+   "origem": "a coluna de enchimento da lateral, a passo_lado",
+   "aneis": 75,
+   "citados": 2,
+   "motivos": {
+    "borda-de-baixo": 1,
+    "receita": 1,
+    "vinco": 1
+   },
+   "yMin": 300,
+   "yMax": 2500,
+   "estrutural": true
+  },
+  {
+   "coluna": "l-2439",
+   "grupo": "enchimento",
+   "origem": "a coluna de enchimento da lateral, a passo_lado",
+   "aneis": 68,
+   "citados": 2,
+   "motivos": {
+    "borda-de-baixo": 1,
+    "receita": 1,
+    "vinco": 1
+   },
+   "yMin": 300,
+   "yMax": 2248,
+   "estrutural": true
+  },
+  {
+   "coluna": "RS",
+   "grupo": "tras",
+   "origem": "a quina de trás",
+   "aneis": 75,
+   "citados": 2,
+   "motivos": {
+    "borda-de-baixo": 1,
+    "receita": 1,
+    "vinco": 1
+   },
+   "yMin": 300,
+   "yMax": 2500,
+   "estrutural": true
+  },
+  {
+   "coluna": "rq1",
+   "grupo": "tras",
+   "origem": "a quina de trás",
+   "aneis": 75,
+   "citados": 3,
+   "motivos": {
+    "borda-de-baixo": 1,
+    "receita": 1,
+    "vinco": 2
+   },
+   "yMin": 300,
+   "yMax": 2500,
+   "estrutural": true
+  },
+  {
+   "coluna": "RM",
+   "grupo": "tras",
+   "origem": "a quina de trás",
+   "aneis": 75,
+   "citados": 3,
+   "motivos": {
+    "borda-de-baixo": 1,
+    "receita": 1,
+    "vinco": 2
+   },
+   "yMin": 300,
+   "yMax": 2500,
+   "estrutural": true
+  },
+  {
+   "coluna": "rq3",
+   "grupo": "tras",
+   "origem": "a quina de trás",
+   "aneis": 75,
+   "citados": 3,
+   "motivos": {
+    "borda-de-baixo": 1,
+    "receita": 1,
+    "vinco": 2
+   },
+   "yMin": 300,
+   "yMax": 2500,
+   "estrutural": true
+  },
+  {
+   "coluna": "r13",
+   "grupo": "tras",
+   "origem": "a coluna da traseira (bordas dos vidros e das portas traseiras, miolo)",
+   "aneis": 75,
+   "citados": 3,
+   "motivos": {
+    "borda-de-baixo": 1,
+    "receita": 1,
+    "vinco": 2
+   },
+   "yMin": 300,
+   "yMax": 2500,
+   "estrutural": true
+  },
+  {
+   "coluna": "r12",
+   "grupo": "tras",
+   "origem": "a coluna da traseira (bordas dos vidros e das portas traseiras, miolo)",
+   "aneis": 75,
+   "citados": 60,
+   "motivos": {
+    "borda-de-baixo": 1,
+    "receita": 58,
+    "vinco": 2,
+    "porta": 57
+   },
+   "yMin": 300,
+   "yMax": 2500,
+   "estrutural": true
+  },
+  {
+   "coluna": "r11",
+   "grupo": "tras",
+   "origem": "a coluna da traseira (bordas dos vidros e das portas traseiras, miolo)",
+   "aneis": 75,
+   "citados": 23,
+   "motivos": {
+    "borda-de-baixo": 1,
+    "receita": 21,
+    "vinco": 2,
+    "porta": 2,
+    "vao": 18,
+    "passo": 18
+   },
+   "yMin": 300,
+   "yMax": 2500,
+   "estrutural": true
+  },
+  {
+   "coluna": "r10",
+   "grupo": "tras",
+   "origem": "a coluna da traseira (bordas dos vidros e das portas traseiras, miolo)",
+   "aneis": 57,
+   "citados": 7,
+   "motivos": {
+    "borda-de-baixo": 1,
+    "receita": 5,
+    "vinco": 2,
+    "porta": 2,
+    "vao": 2,
+    "passo": 2
+   },
+   "yMin": 300,
+   "yMax": 2500,
+   "estrutural": true
+  },
+  {
+   "coluna": "r9",
+   "grupo": "tras",
+   "origem": "a coluna da traseira (bordas dos vidros e das portas traseiras, miolo)",
+   "aneis": 55,
+   "citados": 7,
+   "motivos": {
+    "borda-de-baixo": 1,
+    "receita": 5,
+    "vinco": 2,
+    "porta": 2,
+    "vao": 2,
+    "passo": 2
+   },
+   "yMin": 300,
+   "yMax": 2500,
+   "estrutural": true
+  },
+  {
+   "coluna": "r8",
+   "grupo": "tras",
+   "origem": "a coluna da traseira (bordas dos vidros e das portas traseiras, miolo)",
+   "aneis": 55,
+   "citados": 7,
+   "motivos": {
+    "borda-de-baixo": 1,
+    "receita": 5,
+    "vinco": 2,
+    "porta": 2,
+    "vao": 2,
+    "passo": 2
+   },
+   "yMin": 300,
+   "yMax": 2500,
+   "estrutural": true
+  },
+  {
+   "coluna": "r7",
+   "grupo": "tras",
+   "origem": "a coluna da traseira (bordas dos vidros e das portas traseiras, miolo)",
+   "aneis": 55,
+   "citados": 7,
+   "motivos": {
+    "borda-de-baixo": 1,
+    "receita": 5,
+    "vinco": 2,
+    "porta": 2,
+    "vao": 2,
+    "passo": 2
+   },
+   "yMin": 300,
+   "yMax": 2500,
+   "estrutural": true
+  },
+  {
+   "coluna": "r6",
+   "grupo": "tras",
+   "origem": "a coluna da traseira (bordas dos vidros e das portas traseiras, miolo)",
+   "aneis": 55,
+   "citados": 7,
+   "motivos": {
+    "borda-de-baixo": 1,
+    "receita": 5,
+    "vinco": 2,
+    "porta": 2,
+    "vao": 2,
+    "passo": 2
+   },
+   "yMin": 300,
+   "yMax": 2500,
+   "estrutural": true
+  },
+  {
+   "coluna": "r5",
+   "grupo": "tras",
+   "origem": "a coluna da traseira (bordas dos vidros e das portas traseiras, miolo)",
+   "aneis": 55,
+   "citados": 7,
+   "motivos": {
+    "borda-de-baixo": 1,
+    "receita": 5,
+    "vinco": 2,
+    "porta": 2,
+    "vao": 2,
+    "passo": 2
+   },
+   "yMin": 300,
+   "yMax": 2500,
+   "estrutural": true
+  },
+  {
+   "coluna": "r4",
+   "grupo": "tras",
+   "origem": "a coluna da traseira (bordas dos vidros e das portas traseiras, miolo)",
+   "aneis": 55,
+   "citados": 7,
+   "motivos": {
+    "borda-de-baixo": 1,
+    "receita": 5,
+    "vinco": 2,
+    "porta": 2,
+    "vao": 2,
+    "passo": 2
+   },
+   "yMin": 300,
+   "yMax": 2500,
+   "estrutural": true
+  },
+  {
+   "coluna": "r3",
+   "grupo": "tras",
+   "origem": "a coluna da traseira (bordas dos vidros e das portas traseiras, miolo)",
+   "aneis": 55,
+   "citados": 9,
+   "motivos": {
+    "borda-de-baixo": 1,
+    "receita": 7,
+    "vinco": 2,
+    "porta": 2,
+    "vao": 4,
+    "passo": 4
+   },
+   "yMin": 300,
+   "yMax": 2500,
+   "estrutural": true
+  },
+  {
+   "coluna": "r2",
+   "grupo": "tras",
+   "origem": "a coluna da traseira (bordas dos vidros e das portas traseiras, miolo)",
+   "aneis": 57,
+   "citados": 9,
+   "motivos": {
+    "borda-de-baixo": 1,
+    "receita": 7,
+    "vinco": 2,
+    "porta": 2,
+    "vao": 4,
+    "passo": 4
+   },
+   "yMin": 300,
+   "yMax": 2500,
+   "estrutural": true
+  },
+  {
+   "coluna": "r1",
+   "grupo": "tras",
+   "origem": "a coluna da traseira (bordas dos vidros e das portas traseiras, miolo)",
+   "aneis": 75,
+   "citados": 25,
+   "motivos": {
+    "borda-de-baixo": 1,
+    "receita": 23,
+    "vinco": 2,
+    "porta": 2,
+    "vao": 20,
+    "passo": 20
+   },
+   "yMin": 300,
+   "yMax": 2500,
+   "estrutural": true
+  },
+  {
+   "coluna": "r0",
+   "grupo": "tras",
+   "origem": "a coluna da traseira (bordas dos vidros e das portas traseiras, miolo)",
+   "aneis": 18,
+   "citados": 7,
+   "motivos": {
+    "borda-de-baixo": 1,
+    "receita": 5,
+    "vinco": 2,
+    "porta": 2,
+    "vao": 2,
+    "passo": 2
+   },
+   "yMin": 300,
+   "yMax": 2500,
+   "estrutural": true
+  },
+  {
+   "coluna": "arcoD_c1",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 2,
+   "citados": 0,
+   "motivos": {},
+   "yMin": 321,
+   "yMax": 351,
+   "estrutural": false
+  },
+  {
+   "coluna": "arcoD_j4f",
+   "grupo": "arco",
+   "origem": "a junção do arco de roda com um anel horizontal",
+   "aneis": 2,
+   "citados": 0,
+   "motivos": {},
+   "yMin": 321,
+   "yMax": 351,
+   "estrutural": false
+  },
+  {
+   "coluna": "arcoD_j4t",
+   "grupo": "arco",
+   "origem": "a junção do arco de roda com um anel horizontal",
+   "aneis": 2,
+   "citados": 0,
+   "motivos": {},
+   "yMin": 321,
+   "yMax": 351,
+   "estrutural": false
+  },
+  {
+   "coluna": "arcoD_c67",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 2,
+   "citados": 0,
+   "motivos": {},
+   "yMin": 321,
+   "yMax": 351,
+   "estrutural": false
+  },
+  {
+   "coluna": "arcoT_c1",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 2,
+   "citados": 0,
+   "motivos": {},
+   "yMin": 321,
+   "yMax": 351,
+   "estrutural": false
+  },
+  {
+   "coluna": "arcoT_j4f",
+   "grupo": "arco",
+   "origem": "a junção do arco de roda com um anel horizontal",
+   "aneis": 2,
+   "citados": 0,
+   "motivos": {},
+   "yMin": 321,
+   "yMax": 351,
+   "estrutural": false
+  },
+  {
+   "coluna": "arcoT_j4t",
+   "grupo": "arco",
+   "origem": "a junção do arco de roda com um anel horizontal",
+   "aneis": 2,
+   "citados": 0,
+   "motivos": {},
+   "yMin": 321,
+   "yMax": 351,
+   "estrutural": false
+  },
+  {
+   "coluna": "arcoT_c67",
+   "grupo": "arco",
+   "origem": "o ponto de enchimento do arco de roda, a passo_arco_graus",
+   "aneis": 2,
+   "citados": 0,
+   "motivos": {},
+   "yMin": 321,
+   "yMax": 351,
+   "estrutural": false
+  },
+  {
+   "coluna": "F1",
+   "grupo": "enchimento",
+   "origem": "a coluna do capô que sobe com o fim da quina (colunas_do_capo)",
+   "aneis": 19,
+   "citados": 1,
+   "motivos": {
+    "vinco": 1
+   },
+   "yMin": 720,
+   "yMax": 1350,
+   "estrutural": true
+  },
+  {
+   "coluna": "F2",
+   "grupo": "enchimento",
+   "origem": "a coluna do capô que sobe com o fim da quina (colunas_do_capo)",
+   "aneis": 18,
+   "citados": 1,
+   "motivos": {
+    "vinco": 1
+   },
+   "yMin": 720,
+   "yMax": 1319,
+   "estrutural": true
+  },
+  {
+   "coluna": "F3",
+   "grupo": "enchimento",
+   "origem": "a coluna do capô que sobe com o fim da quina (colunas_do_capo)",
+   "aneis": 17,
+   "citados": 1,
+   "motivos": {
+    "vinco": 1
+   },
+   "yMin": 720,
+   "yMax": 1319,
+   "estrutural": true
+  },
+  {
+   "coluna": "l-1103",
+   "grupo": "enchimento",
+   "origem": "a coluna de enchimento da lateral, a passo_lado",
+   "aneis": 59,
+   "citados": 1,
+   "motivos": {
+    "vinco": 1
+   },
+   "yMin": 830,
+   "yMax": 2500,
+   "estrutural": true
+  },
+  {
+   "coluna": "l1272",
+   "grupo": "enchimento",
+   "origem": "a coluna de enchimento da lateral, a passo_lado",
+   "aneis": 33,
+   "citados": 1,
+   "motivos": {
+    "vinco": 1
+   },
+   "yMin": 900,
+   "yMax": 1841,
+   "estrutural": true
+  },
+  {
+   "coluna": "l2116",
+   "grupo": "enchimento",
+   "origem": "a coluna de enchimento da lateral, a passo_lado",
+   "aneis": 3,
+   "citados": 0,
+   "motivos": {},
+   "yMin": 977,
+   "yMax": 1100,
+   "estrutural": false
+  },
+  {
+   "coluna": "l1388",
+   "grupo": "enchimento",
+   "origem": "a coluna de enchimento da lateral, a passo_lado",
+   "aneis": 25,
+   "citados": 1,
+   "motivos": {
+    "vinco": 1
+   },
+   "yMin": 977,
+   "yMax": 1671,
+   "estrutural": true
+  },
+  {
+   "coluna": "l-1224",
+   "grupo": "enchimento",
+   "origem": "a coluna de enchimento da lateral, a passo_lado",
+   "aneis": 57,
+   "citados": 1,
+   "motivos": {
+    "vinco": 1
+   },
+   "yMin": 977,
+   "yMax": 2500,
+   "estrutural": true
+  },
+  {
+   "coluna": "l-1953",
+   "grupo": "enchimento",
+   "origem": "a coluna de enchimento da lateral, a passo_lado",
+   "aneis": 57,
+   "citados": 1,
+   "motivos": {
+    "vinco": 1
+   },
+   "yMin": 977,
+   "yMax": 2500,
+   "estrutural": true
+  },
+  {
+   "coluna": "l1989",
+   "grupo": "enchimento",
+   "origem": "a coluna de enchimento da lateral, a passo_lado",
+   "aneis": 6,
+   "citados": 0,
+   "motivos": {},
+   "yMin": 1054,
+   "yMax": 1161,
+   "estrutural": false
+  },
+  {
+   "coluna": "l1504",
+   "grupo": "enchimento",
+   "origem": "a coluna de enchimento da lateral, a passo_lado",
+   "aneis": 19,
+   "citados": 1,
+   "motivos": {
+    "vinco": 1
+   },
+   "yMin": 1054,
+   "yMax": 1490,
+   "estrutural": true
+  },
+  {
+   "coluna": "l-1346",
+   "grupo": "enchimento",
+   "origem": "a coluna de enchimento da lateral, a passo_lado",
+   "aneis": 56,
+   "citados": 1,
+   "motivos": {
+    "vinco": 1
+   },
+   "yMin": 1054,
+   "yMax": 2500,
+   "estrutural": true
+  },
+  {
+   "coluna": "l-1831",
+   "grupo": "enchimento",
+   "origem": "a coluna de enchimento da lateral, a passo_lado",
+   "aneis": 56,
+   "citados": 1,
+   "motivos": {
+    "vinco": 1
+   },
+   "yMin": 1054,
+   "yMax": 2500,
+   "estrutural": true
+  },
+  {
+   "coluna": "l1862",
+   "grupo": "enchimento",
+   "origem": "a coluna de enchimento da lateral, a passo_lado",
+   "aneis": 9,
+   "citados": 1,
+   "motivos": {
+    "vinco": 1
+   },
+   "yMin": 1100,
+   "yMax": 1230,
+   "estrutural": true
+  },
+  {
+   "coluna": "l1619",
+   "grupo": "enchimento",
+   "origem": "a coluna de enchimento da lateral, a passo_lado",
+   "aneis": 12,
+   "citados": 1,
+   "motivos": {
+    "vinco": 1
+   },
+   "yMin": 1100,
+   "yMax": 1319,
+   "estrutural": true
+  },
+  {
+   "coluna": "l-1467",
+   "grupo": "enchimento",
+   "origem": "a coluna de enchimento da lateral, a passo_lado",
+   "aneis": 55,
+   "citados": 1,
+   "motivos": {
+    "vinco": 1
+   },
+   "yMin": 1100,
+   "yMax": 2500,
+   "estrutural": true
+  },
+  {
+   "coluna": "l-1589",
+   "grupo": "enchimento",
+   "origem": "a coluna de enchimento da lateral, a passo_lado",
+   "aneis": 55,
+   "citados": 1,
+   "motivos": {
+    "vinco": 1
+   },
+   "yMin": 1100,
+   "yMax": 2500,
+   "estrutural": true
+  },
+  {
+   "coluna": "l-1710",
+   "grupo": "enchimento",
+   "origem": "a coluna de enchimento da lateral, a passo_lado",
+   "aneis": 55,
+   "citados": 1,
+   "motivos": {
+    "vinco": 1
+   },
+   "yMin": 1100,
+   "yMax": 2500,
+   "estrutural": true
+  },
+  {
+   "coluna": "b1",
+   "grupo": "porta",
+   "origem": "a coluna depois da D (b1, b2, S0), alcance_coluna_porta",
+   "aneis": 43,
+   "citados": 1,
+   "motivos": {
+    "porta": 1,
+    "receita": 1
+   },
+   "yMin": 1350,
+   "yMax": 2500,
+   "estrutural": true
+  },
+  {
+   "coluna": "b2",
+   "grupo": "porta",
+   "origem": "a coluna depois da D (b1, b2, S0), alcance_coluna_porta",
+   "aneis": 43,
+   "citados": 1,
+   "motivos": {
+    "porta": 1,
+    "receita": 1
+   },
+   "yMin": 1350,
+   "yMax": 2500,
+   "estrutural": true
+  },
+  {
+   "coluna": "S0",
+   "grupo": "porta",
+   "origem": "a coluna depois da D (b1, b2, S0), alcance_coluna_porta",
+   "aneis": 43,
+   "citados": 1,
+   "motivos": {
+    "porta": 1,
+    "receita": 1
+   },
+   "yMin": 1350,
+   "yMax": 2500,
+   "estrutural": true
+  },
+  {
+   "coluna": "p1",
+   "grupo": "frente",
+   "origem": "a coluna entre a quina e a D, a passo_p",
+   "aneis": 33,
+   "citados": 0,
+   "motivos": {},
+   "yMin": 1382,
+   "yMax": 2200,
+   "estrutural": false
+  }
+ ]
+}

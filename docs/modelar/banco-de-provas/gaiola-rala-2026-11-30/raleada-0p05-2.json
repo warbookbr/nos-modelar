@@ -1,0 +1,272 @@
+{
+ "tolMm": 0.05,
+ "graus": 2,
+ "alfa": 2,
+ "aceite": 0.8,
+ "profundidade": 2,
+ "ms": 66399,
+ "facesAntes": 12514,
+ "facesDepois": 11458,
+ "pontosAntes": 13195,
+ "pontosDepois": 12313,
+ "regularidadeAntes": {
+  "valenciaMinima": 3,
+  "verticesDeDuasFaces": 0,
+  "arestasDeMaisDeDuasFaces": 0,
+  "arestasAbertas": 1876,
+  "faces": 12514,
+  "triangulos": 510,
+  "poligonosDeMaisDeQuatro": 0
+ },
+ "regularidadeDepois": {
+  "valenciaMinima": 3,
+  "verticesDeDuasFaces": 0,
+  "arestasDeMaisDeDuasFaces": 0,
+  "arestasAbertas": 1876,
+  "faces": 11458,
+  "triangulos": 416,
+  "poligonosDeMaisDeQuatro": 150
+ },
+ "historico": [
+  {
+   "rodada": 1,
+   "tentadas": 31,
+   "guardadas": 13,
+   "reprovadasPorDesvio": 18,
+   "reprovadasPorNormal": 0,
+   "pontosTirados": 72,
+   "facesDaGaiola": 12418,
+   "desvioMaxDasGuardadasMm": 0.0024
+  },
+  {
+   "rodada": 2,
+   "tentadas": 29,
+   "guardadas": 12,
+   "reprovadasPorDesvio": 17,
+   "reprovadasPorNormal": 0,
+   "pontosTirados": 39,
+   "facesDaGaiola": 12358,
+   "desvioMaxDasGuardadasMm": 0.0024
+  },
+  {
+   "rodada": 3,
+   "tentadas": 26,
+   "guardadas": 10,
+   "reprovadasPorDesvio": 16,
+   "reprovadasPorNormal": 0,
+   "pontosTirados": 24,
+   "facesDaGaiola": 12316,
+   "desvioMaxDasGuardadasMm": 0.02
+  },
+  {
+   "rodada": 4,
+   "tentadas": 23,
+   "guardadas": 11,
+   "reprovadasPorDesvio": 12,
+   "reprovadasPorNormal": 0,
+   "pontosTirados": 153,
+   "facesDaGaiola": 12144,
+   "desvioMaxDasGuardadasMm": 0.035
+  },
+  {
+   "rodada": 5,
+   "tentadas": 21,
+   "guardadas": 10,
+   "reprovadasPorDesvio": 11,
+   "reprovadasPorNormal": 0,
+   "pontosTirados": 42,
+   "facesDaGaiola": 12086,
+   "desvioMaxDasGuardadasMm": 0.0347
+  },
+  {
+   "rodada": 6,
+   "tentadas": 19,
+   "guardadas": 6,
+   "reprovadasPorDesvio": 13,
+   "reprovadasPorNormal": 0,
+   "pontosTirados": 21,
+   "facesDaGaiola": 12054,
+   "desvioMaxDasGuardadasMm": 0.02
+  },
+  {
+   "rodada": 7,
+   "tentadas": 18,
+   "guardadas": 8,
+   "reprovadasPorDesvio": 10,
+   "reprovadasPorNormal": 0,
+   "pontosTirados": 159,
+   "facesDaGaiola": 11882,
+   "desvioMaxDasGuardadasMm": 0.0199
+  },
+  {
+   "rodada": 8,
+   "tentadas": 13,
+   "guardadas": 3,
+   "reprovadasPorDesvio": 10,
+   "reprovadasPorNormal": 0,
+   "pontosTirados": 12,
+   "facesDaGaiola": 11864,
+   "desvioMaxDasGuardadasMm": 0.0199
+  },
+  {
+   "rodada": 9,
+   "tentadas": 10,
+   "guardadas": 3,
+   "reprovadasPorDesvio": 7,
+   "reprovadasPorNormal": 0,
+   "pontosTirados": 144,
+   "facesDaGaiola": 11714,
+   "desvioMaxDasGuardadasMm": 0.0396
+  },
+  {
+   "rodada": 10,
+   "tentadas": 12,
+   "guardadas": 4,
+   "reprovadasPorDesvio": 8,
+   "reprovadasPorNormal": 0,
+   "pontosTirados": 8,
+   "facesDaGaiola": 11698,
+   "desvioMaxDasGuardadasMm": 0.0199
+  },
+  {
+   "rodada": 11,
+   "tentadas": 10,
+   "guardadas": 4,
+   "reprovadasPorDesvio": 6,
+   "reprovadasPorNormal": 0,
+   "pontosTirados": 71,
+   "facesDaGaiola": 11620,
+   "desvioMaxDasGuardadasMm": 0.0347
+  },
+  {
+   "rodada": 12,
+   "tentadas": 8,
+   "guardadas": 2,
+   "reprovadasPorDesvio": 6,
+   "reprovadasPorNormal": 0,
+   "pontosTirados": 5,
+   "facesDaGaiola": 11612,
+   "desvioMaxDasGuardadasMm": 0.0347
+  },
+  {
+   "rodada": 13,
+   "tentadas": 7,
+   "guardadas": 2,
+   "reprovadasPorDesvio": 5,
+   "reprovadasPorNormal": 0,
+   "pontosTirados": 6,
+   "facesDaGaiola": 11602,
+   "desvioMaxDasGuardadasMm": 0.02
+  },
+  {
+   "rodada": 14,
+   "tentadas": 7,
+   "guardadas": 3,
+   "reprovadasPorDesvio": 4,
+   "reprovadasPorNormal": 0,
+   "pontosTirados": 74,
+   "facesDaGaiola": 11522,
+   "desvioMaxDasGuardadasMm": 0.0285
+  },
+  {
+   "rodada": 15,
+   "tentadas": 5,
+   "guardadas": 1,
+   "reprovadasPorDesvio": 4,
+   "reprovadasPorNormal": 0,
+   "pontosTirados": 42,
+   "facesDaGaiola": 11478,
+   "desvioMaxDasGuardadasMm": 0.0274
+  },
+  {
+   "rodada": 16,
+   "tentadas": 6,
+   "guardadas": 0,
+   "reprovadasPorDesvio": 6,
+   "reprovadasPorNormal": 0,
+   "pontosTirados": 0,
+   "facesDaGaiola": 11478,
+   "desvioMaxDasGuardadasMm": 0
+  },
+  {
+   "rodada": 17,
+   "tentadas": 4,
+   "guardadas": 2,
+   "reprovadasPorDesvio": 2,
+   "reprovadasPorNormal": 0,
+   "pontosTirados": 4,
+   "facesDaGaiola": 11470,
+   "desvioMaxDasGuardadasMm": 0.0285
+  },
+  {
+   "rodada": 18,
+   "tentadas": 4,
+   "guardadas": 0,
+   "reprovadasPorDesvio": 4,
+   "reprovadasPorNormal": 0,
+   "pontosTirados": 0,
+   "facesDaGaiola": 11470,
+   "desvioMaxDasGuardadasMm": 0
+  },
+  {
+   "rodada": 19,
+   "tentadas": 4,
+   "guardadas": 0,
+   "reprovadasPorDesvio": 4,
+   "reprovadasPorNormal": 0,
+   "pontosTirados": 0,
+   "facesDaGaiola": 11470,
+   "desvioMaxDasGuardadasMm": 0
+  },
+  {
+   "rodada": 20,
+   "tentadas": 3,
+   "guardadas": 0,
+   "reprovadasPorDesvio": 3,
+   "reprovadasPorNormal": 0,
+   "pontosTirados": 0,
+   "facesDaGaiola": 11470,
+   "desvioMaxDasGuardadasMm": 0
+  },
+  {
+   "rodada": 21,
+   "tentadas": 2,
+   "guardadas": 1,
+   "reprovadasPorDesvio": 1,
+   "reprovadasPorNormal": 0,
+   "pontosTirados": 2,
+   "facesDaGaiola": 11466,
+   "desvioMaxDasGuardadasMm": 0.0285
+  },
+  {
+   "rodada": 22,
+   "tentadas": 2,
+   "guardadas": 1,
+   "reprovadasPorDesvio": 1,
+   "reprovadasPorNormal": 0,
+   "pontosTirados": 2,
+   "facesDaGaiola": 11462,
+   "desvioMaxDasGuardadasMm": 0.0285
+  },
+  {
+   "rodada": 23,
+   "tentadas": 1,
+   "guardadas": 0,
+   "reprovadasPorDesvio": 1,
+   "reprovadasPorNormal": 0,
+   "pontosTirados": 0,
+   "facesDaGaiola": 11462,
+   "desvioMaxDasGuardadasMm": 0
+  },
+  {
+   "rodada": 24,
+   "tentadas": 1,
+   "guardadas": 1,
+   "reprovadasPorDesvio": 0,
+   "reprovadasPorNormal": 0,
+   "pontosTirados": 2,
+   "facesDaGaiola": 11458,
+   "desvioMaxDasGuardadasMm": 0.0285
+  }
+ ]
+}
