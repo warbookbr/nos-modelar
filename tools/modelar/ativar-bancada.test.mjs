@@ -402,8 +402,10 @@ export default {
     const { receitaComParams } = await import('./entrada-de-medida.mjs');
     const alvo = receitaTemporaria('contada-lida', CONTADA('lida'));
     const modulo = await importarReceita(resolve(REPO, alvo));
-    const lida = receitaDoModulo(modulo);
-    expect(receitaLida(modulo.default)).toBe(lida);
+    /* só quem pede a leitura única a recebe; depois do pedido, `receitaDoModulo` devolve a cópia lida (é como o descrever da guarda a recebe) */
+    expect(receitaDoModulo(modulo)).toBe(modulo.default);
+    const lida = receitaLida(modulo.default);
+    expect(receitaDoModulo(modulo)).toBe(lida);
     expect(receitaLida(lida)).toBe(lida);
     expect(typeof Object.getOwnPropertyDescriptor(modulo.default, 'PASSOS').get).toBe('function');
     expect(typeof Object.getOwnPropertyDescriptor(lida, 'PASSOS').get).toBe('function');
@@ -425,5 +427,66 @@ export default {
     /* receita sem getter (passos como lista) volta como está */
     const fixa = { PASSOS: [] };
     expect(receitaLida(fixa)).toBe(fixa);
+  });
+});
+
+/* A LEITURA ÚNICA NÃO VALE ONDE OS PASSOS DEPENDEM DO ESTADO DA REDE. O getter dos passos da chapa monta a rede por `gaiolaPorRede`, que lê
+   o estado de `procedural/nucleo/gaiola-captura.js`: a captura das gaiolas, a fixação das divisões (o alisamento) e as alterações de
+   teste (os vincos). Com a cópia lida entregue a toda ferramenta, os vincos e o alisamento releram os passos velhos dentro desses
+   contextos, e a conferência do vinco passou sem conferir (revisão adversarial da fatia 4, 2026-11-30). */
+describe('a leitura única e o estado da rede', () => {
+  const nota = (k) => ((k * 7 + 3) % 11) / 11 - 0.5;
+  const reta = (altura, x0, z0, x1, z1, n) => Array.from({ length: n + 1 }, (_, k) => {
+    const t = k / n; const x = x0 + (x1 - x0) * t; const z = z0 + (z1 - z0) * t;
+    return [Math.round((x + nota(k + 2) * 0.4) * 100) / 100, Math.round((altura(x, z) + nota(k)) * 100) / 100, z];
+  });
+  const h = (x) => JSON.stringify(x, (k, v) => (v instanceof Map ? [...v] : v));
+
+  it('a linha de comando dos vincos e do alisamento recebe a receita do módulo, e a cópia lida dá o mesmo vinco que a crua', async () => {
+    const { receitaDoModulo, receitaLida } = await import('./importar-receita.mjs');
+    const { vincosDasLinhas } = await import('./vincos-das-linhas.mjs');
+    const { altura } = await import('../../procedural/nucleo/fixtures/gaiola-por-rede-prova.js');
+    const { receitaDeProva } = await import('./fixtures/alisar-rede-prova.js');
+    /* o que `principal` de vincos-das-linhas.mjs e de alisar-a-superficie.mjs entrega: `receitaDoModulo` do módulo importado */
+    const doModulo = receitaDeProva({ dobra: true }).receita;
+    expect(receitaDoModulo({ default: doModulo })).toBe(doModulo);
+    const linhas = { polilinhas_3d: [{ pontos_mm: reta(altura, 40, 250, 960, 250, 230), angulo_graus: 10 }] };
+    const vinco = (receita) => vincosDasLinhas(receita, linhas).superficies[0].vincos[0];
+    const crua = vinco(receitaDeProva({ dobra: true }).receita);
+    const lida = vinco(receitaLida(receitaDeProva({ dobra: true }).receita));
+    expect(crua.comVinco.diedroGraus.mediana).toBeGreaterThan(1);
+    expect(h(lida)).toBe(h(crua));
+  }, 30_000);
+
+  it('a cópia lida gera os passos de novo com as divisões fixas e com a tabela mexida, como o alisamento relê', async () => {
+    const { receitaLida } = await import('./importar-receita.mjs');
+    const { capturarGaiolas, comDivisoesFixas, divisoesDasRedes } = await import('../../procedural/nucleo/gaiola-captura.js');
+    const { receitaDeProva } = await import('./fixtures/alisar-rede-prova.js');
+    const medir = (receita, TABELA) => {
+      const fixas = divisoesDasRedes(capturarGaiolas(() => receita.TOPO).gaiolas);
+      const antes = h(receita.PASSOS);
+      for (const c of Object.keys(TABELA)) if (Array.isArray(TABELA[c])) TABELA[c] = TABELA[c].map((x) => x * 1.6);
+      return { fixas: fixas.size, antes, fixo: h(comDivisoesFixas(fixas, () => receita.PASSOS)), livre: h(receita.PASSOS) };
+    };
+    const c = receitaDeProva({}); const crua = medir(c.receita, c.TABELA);
+    const l = receitaDeProva({}); const lida = medir(receitaLida(l.receita), l.TABELA);
+    expect(crua.fixo).not.toBe(crua.livre);
+    expect(lida).toEqual(crua);
+  });
+
+  it('a captura em volta de uma releitura da cópia lida registra a gaiola, e a alteração de teste muda os passos', async () => {
+    const { receitaLida } = await import('./importar-receita.mjs');
+    const { capturarGaiolas, comAlteracoesNaRede, redeEmContexto } = await import('../../procedural/nucleo/gaiola-captura.js');
+    const { receitaDeProva } = await import('./fixtures/alisar-rede-prova.js');
+    const lida = receitaLida(receitaDeProva({ dobra: true }).receita);
+    const fora = h(lida.PASSOS);
+    expect(redeEmContexto()).toBe(false);
+    const captura = capturarGaiolas(() => { expect(redeEmContexto()).toBe(true); return lida.PASSOS; });
+    expect(captura.gaiolas.length).toBeGreaterThan(0);
+    expect(h(captura.resultado)).toBe(fora);
+    const comVinco = capturarGaiolas(() => comAlteracoesNaRede({ vincos: { cintura: 'viva' }, cantos: [] }, () => lida.PASSOS));
+    expect(comVinco.gaiolas.length).toBe(captura.gaiolas.length);
+    expect(h(comVinco.resultado)).not.toBe(fora);
+    expect(h(lida.PASSOS)).toBe(fora);
   });
 });
