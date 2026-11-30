@@ -17,6 +17,7 @@ Quem conduz cita este arquivo no pedido, em vez de copiar a lista. Valem para to
 ## A medida usada como prova
 
 12. Toda medida de qualidade nova, ou usada como prova de que uma forma está certa, traz um teste com defeito plantado que ela acusa, e mede também fora dos pontos que a operação fixa (uma medida só nos pontos que a própria operação ajusta confirma a operação, e não a forma). Ao investigar um defeito, faça primeiro o ensaio de controle: a mesma medida sobre uma forma sabidamente certa e sobre uma sabidamente errada, para saber se a medida enxerga o defeito antes de confiar no número que ela deu.
+13. A conferência pedida que não acha a causa em duas tentativas volta como pergunta a quem conduz, com o que cada tentativa fez e mediu, em vez de seguir para uma terceira.
 
 ## O atrito, no relatório e no diário do objeto
 
