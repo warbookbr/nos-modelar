@@ -1,0 +1,1207 @@
+{
+  "formato": "mecanifica.aprovacao-da-familia@1",
+  "familia": "atuador-de-junta",
+  "versao": "1.0.0",
+  "mecanica": {
+    "data": "2026-11-25",
+    "pontos": {
+      "minimo": {
+        "parametros": {
+          "abaDeFixacao": 3,
+          "alturaDaAba": 8,
+          "alturaDaCaixa": 15,
+          "chanfro": 0.3,
+          "circuloDaSaida": 12,
+          "circuloDoFlange": 36,
+          "comprimento": 20,
+          "comprimentoDaCaixa": 15,
+          "deslocamentoDoEixo": 0,
+          "diametro": 30,
+          "diametroDaSaida": 18,
+          "diametroDoCabo": 4,
+          "diametroDoFlange": 40,
+          "diametroDoFuroDaAba": 1.5,
+          "diametroDoFuroDaSaida": 1.5,
+          "diametroDoFuroDoFlange": 2,
+          "diametroDoHorn": 6,
+          "distanciaDosFurosDaAba": 3,
+          "espessuraDaAba": 1,
+          "espessuraDaSaida": 3,
+          "espessuraDoFlange": 3,
+          "espessuraDoHorn": 1,
+          "forma": 1,
+          "furosDaSaida": 4,
+          "furosDoFlange": 4,
+          "larguraDaCaixa": 8
+        },
+        "hash": "sha256:6b1ebbabc4900512c64887ac7ea1b67e2c7b1723fdac6b7ecbbd9c6570a1577f",
+        "medidas": [],
+        "montagem": {
+          "hash": "sha256:e8ee55af75d3a80f4370daf5b4986d4679b93a887e311b4f5e4bbf31ff4a6ffb",
+          "pecas": [
+            "atuador-de-junta.carcaca",
+            "atuador-de-junta.saida"
+          ],
+          "conferido": true,
+          "articulacoes": [
+            {
+              "id": "junta",
+              "tipo": "revolucao",
+              "curso": {
+                "minimo": -180,
+                "maximo": 180,
+                "unidade": "graus"
+              },
+              "passos": 24,
+              "posicoes": 25,
+              "colisoes": 0,
+              "paresConferidos": 1,
+              "pares": [
+                {
+                  "movel": [
+                    "saida"
+                  ],
+                  "fixo": [
+                    "carcaca"
+                  ],
+                  "estadoMaisGrave": "encostam"
+                }
+              ],
+              "conferido": true
+            }
+          ]
+        }
+      },
+      "medio": {
+        "parametros": {
+          "abaDeFixacao": 7,
+          "alturaDaAba": 27,
+          "alturaDaCaixa": 38,
+          "chanfro": 2.4,
+          "circuloDaSaida": 35,
+          "circuloDoFlange": 90,
+          "comprimento": 55,
+          "comprimentoDaCaixa": 40,
+          "deslocamentoDoEixo": 10,
+          "diametro": 80,
+          "diametroDaSaida": 50,
+          "diametroDoCabo": 10,
+          "diametroDoFlange": 100,
+          "diametroDoFuroDaAba": 4.2,
+          "diametroDoFuroDaSaida": 3.3,
+          "diametroDoFuroDoFlange": 4.5,
+          "diametroDoHorn": 20,
+          "distanciaDosFurosDaAba": 10,
+          "espessuraDaAba": 2.5,
+          "espessuraDaSaida": 7,
+          "espessuraDoFlange": 8,
+          "espessuraDoHorn": 3,
+          "forma": 2,
+          "furosDaSaida": 8,
+          "furosDoFlange": 8,
+          "larguraDaCaixa": 20
+        },
+        "hash": "sha256:a75b4c995a052dfa74d25675da0d210eb454ab890025ba02c439d33a0ea9515f",
+        "medidas": [],
+        "montagem": {
+          "hash": "sha256:7dbdcc3c3a62a740a9a2045f6d7012f32f00f49fc8d255bb48e2a6591c5740cd",
+          "pecas": [
+            "atuador-de-junta.carcaca",
+            "atuador-de-junta.saida"
+          ],
+          "conferido": true,
+          "articulacoes": [
+            {
+              "id": "junta",
+              "tipo": "revolucao",
+              "curso": {
+                "minimo": -180,
+                "maximo": 180,
+                "unidade": "graus"
+              },
+              "passos": 24,
+              "posicoes": 25,
+              "colisoes": 0,
+              "paresConferidos": 1,
+              "pares": [
+                {
+                  "movel": [
+                    "saida"
+                  ],
+                  "fixo": [
+                    "carcaca"
+                  ],
+                  "estadoMaisGrave": "encostam"
+                }
+              ],
+              "conferido": true
+            }
+          ]
+        }
+      },
+      "maximo": {
+        "parametros": {
+          "abaDeFixacao": 16,
+          "alturaDaAba": 80,
+          "alturaDaCaixa": 110,
+          "chanfro": 5,
+          "circuloDaSaida": 70,
+          "circuloDoFlange": 180,
+          "comprimento": 120,
+          "comprimentoDaCaixa": 120,
+          "deslocamentoDoEixo": 40,
+          "diametro": 160,
+          "diametroDaSaida": 100,
+          "diametroDoCabo": 20,
+          "diametroDoFlange": 200,
+          "diametroDoFuroDaAba": 9,
+          "diametroDoFuroDaSaida": 7,
+          "diametroDoFuroDoFlange": 9,
+          "diametroDoHorn": 60,
+          "distanciaDosFurosDaAba": 40,
+          "espessuraDaAba": 6,
+          "espessuraDaSaida": 12,
+          "espessuraDoFlange": 16,
+          "espessuraDoHorn": 8,
+          "forma": 2,
+          "furosDaSaida": 16,
+          "furosDoFlange": 16,
+          "larguraDaCaixa": 60
+        },
+        "hash": "sha256:2a304a9bd141f9fa4af82da053eca6ce66e7c5f9ba44f22df02cd048c3470ec1",
+        "medidas": [],
+        "montagem": {
+          "hash": "sha256:b96d9a4613ca7ce5b3de6a2b0de5f3effaf016053963fe20599414cc6bc2c798",
+          "pecas": [
+            "atuador-de-junta.carcaca",
+            "atuador-de-junta.saida"
+          ],
+          "conferido": true,
+          "articulacoes": [
+            {
+              "id": "junta",
+              "tipo": "revolucao",
+              "curso": {
+                "minimo": -180,
+                "maximo": 180,
+                "unidade": "graus"
+              },
+              "passos": 24,
+              "posicoes": 25,
+              "colisoes": 0,
+              "paresConferidos": 1,
+              "pares": [
+                {
+                  "movel": [
+                    "saida"
+                  ],
+                  "fixo": [
+                    "carcaca"
+                  ],
+                  "estadoMaisGrave": "encostam"
+                }
+              ],
+              "conferido": true
+            }
+          ]
+        }
+      }
+    },
+    "varredura": {
+      "sondas": 52,
+      "recusasDeclaradas": [
+        {
+          "ponto": "chanfro=5",
+          "restricao": "chanfro-cabe-na-saida"
+        },
+        {
+          "ponto": "circuloDaSaida=70",
+          "restricao": "furos-da-saida-dentro-dela"
+        },
+        {
+          "ponto": "circuloDoFlange=36",
+          "restricao": "furos-do-flange-fora-do-corpo"
+        },
+        {
+          "ponto": "circuloDoFlange=180",
+          "restricao": "furos-do-flange-dentro-dela"
+        },
+        {
+          "ponto": "diametro=30",
+          "restricao": "saida-dentro-do-corpo"
+        },
+        {
+          "ponto": "diametro=160",
+          "restricao": "flange-maior-que-o-corpo"
+        },
+        {
+          "ponto": "diametroDaSaida=18",
+          "restricao": "furos-da-saida-dentro-dela"
+        },
+        {
+          "ponto": "diametroDaSaida=100",
+          "restricao": "saida-dentro-do-corpo"
+        },
+        {
+          "ponto": "diametroDoFlange=40",
+          "restricao": "flange-maior-que-o-corpo"
+        },
+        {
+          "ponto": "diametroDoFuroDaSaida=7",
+          "restricao": "furos-da-saida-dentro-dela"
+        },
+        {
+          "ponto": "diametroDoFuroDoFlange=9",
+          "restricao": "flange-maior-que-o-corpo"
+        },
+        {
+          "ponto": "espessuraDaSaida=3",
+          "restricao": "chanfro-cabe-na-saida"
+        },
+        {
+          "ponto": "espessuraDoFlange=3",
+          "restricao": "chanfro-cabe-no-flange"
+        }
+      ]
+    },
+    "portas": [
+      "eixo",
+      "eixo-da-saida",
+      "fixacao",
+      "saida"
+    ],
+    "perfis": {
+      "atuador-100": {
+        "parametros": {
+          "abaDeFixacao": 7,
+          "alturaDaAba": 27,
+          "alturaDaCaixa": 38,
+          "chanfro": 3,
+          "circuloDaSaida": 43.4,
+          "circuloDoFlange": 112,
+          "comprimento": 65,
+          "comprimentoDaCaixa": 40,
+          "deslocamentoDoEixo": 10,
+          "diametro": 100,
+          "diametroDaSaida": 62,
+          "diametroDoCabo": 12,
+          "diametroDoFlange": 124,
+          "diametroDoFuroDaAba": 4.2,
+          "diametroDoFuroDaSaida": 4.2,
+          "diametroDoFuroDoFlange": 5.5,
+          "diametroDoHorn": 20,
+          "distanciaDosFurosDaAba": 10,
+          "espessuraDaAba": 2.5,
+          "espessuraDaSaida": 8,
+          "espessuraDoFlange": 10,
+          "espessuraDoHorn": 3,
+          "forma": 1,
+          "furosDaSaida": 8,
+          "furosDoFlange": 8,
+          "larguraDaCaixa": 20
+        },
+        "hash": "sha256:6045df7321befc93ff27340196b6230db1689790b82e36c26b513cc432d5d924",
+        "medidas": [],
+        "montagem": {
+          "hash": "sha256:86ac021df699bc4a60e2c7ca42f121998589e090cf4385490a1e9c727caa570a",
+          "pecas": [
+            "atuador-de-junta.carcaca",
+            "atuador-de-junta.saida"
+          ],
+          "conferido": true,
+          "articulacoes": [
+            {
+              "id": "junta",
+              "tipo": "revolucao",
+              "curso": {
+                "minimo": -180,
+                "maximo": 180,
+                "unidade": "graus"
+              },
+              "passos": 24,
+              "posicoes": 25,
+              "colisoes": 0,
+              "paresConferidos": 1,
+              "pares": [
+                {
+                  "movel": [
+                    "saida"
+                  ],
+                  "fixo": [
+                    "carcaca"
+                  ],
+                  "estadoMaisGrave": "encostam"
+                }
+              ],
+              "conferido": true
+            }
+          ]
+        }
+      },
+      "atuador-120": {
+        "parametros": {
+          "abaDeFixacao": 7,
+          "alturaDaAba": 27,
+          "alturaDaCaixa": 38,
+          "chanfro": 3.6,
+          "circuloDaSaida": 51.8,
+          "circuloDoFlange": 134,
+          "comprimento": 75,
+          "comprimentoDaCaixa": 40,
+          "deslocamentoDoEixo": 10,
+          "diametro": 120,
+          "diametroDaSaida": 74,
+          "diametroDoCabo": 14,
+          "diametroDoFlange": 148,
+          "diametroDoFuroDaAba": 4.2,
+          "diametroDoFuroDaSaida": 5,
+          "diametroDoFuroDoFlange": 6.6,
+          "diametroDoHorn": 20,
+          "distanciaDosFurosDaAba": 10,
+          "espessuraDaAba": 2.5,
+          "espessuraDaSaida": 9,
+          "espessuraDoFlange": 12,
+          "espessuraDoHorn": 3,
+          "forma": 1,
+          "furosDaSaida": 12,
+          "furosDoFlange": 12,
+          "larguraDaCaixa": 20
+        },
+        "hash": "sha256:0200175b8f0bf336741bab8cc54f545ee6625da9292d425be8fb368aeedc7840",
+        "medidas": [],
+        "montagem": {
+          "hash": "sha256:4e2066ff09d73833ddc5bc3273aa8659b22f775be3a35719d6a80190d22b7848",
+          "pecas": [
+            "atuador-de-junta.carcaca",
+            "atuador-de-junta.saida"
+          ],
+          "conferido": true,
+          "articulacoes": [
+            {
+              "id": "junta",
+              "tipo": "revolucao",
+              "curso": {
+                "minimo": -180,
+                "maximo": 180,
+                "unidade": "graus"
+              },
+              "passos": 24,
+              "posicoes": 25,
+              "colisoes": 0,
+              "paresConferidos": 1,
+              "pares": [
+                {
+                  "movel": [
+                    "saida"
+                  ],
+                  "fixo": [
+                    "carcaca"
+                  ],
+                  "estadoMaisGrave": "encostam"
+                }
+              ],
+              "conferido": true
+            }
+          ]
+        }
+      },
+      "atuador-40": {
+        "parametros": {
+          "abaDeFixacao": 7,
+          "alturaDaAba": 27,
+          "alturaDaCaixa": 38,
+          "chanfro": 1.2,
+          "circuloDaSaida": 18.2,
+          "circuloDoFlange": 46,
+          "comprimento": 32,
+          "comprimentoDaCaixa": 40,
+          "deslocamentoDoEixo": 10,
+          "diametro": 40,
+          "diametroDaSaida": 26,
+          "diametroDoCabo": 6,
+          "diametroDoFlange": 52,
+          "diametroDoFuroDaAba": 4.2,
+          "diametroDoFuroDaSaida": 2.5,
+          "diametroDoFuroDoFlange": 3.4,
+          "diametroDoHorn": 20,
+          "distanciaDosFurosDaAba": 10,
+          "espessuraDaAba": 2.5,
+          "espessuraDaSaida": 4,
+          "espessuraDoFlange": 5,
+          "espessuraDoHorn": 3,
+          "forma": 1,
+          "furosDaSaida": 4,
+          "furosDoFlange": 4,
+          "larguraDaCaixa": 20
+        },
+        "hash": "sha256:58af441aa0a224ce0a9e82f1b72a37f08379cb16d818ea038b850dab8c3ce554",
+        "medidas": [],
+        "montagem": {
+          "hash": "sha256:ce5fec812388e1cad894e951b24d4c508551b893e0d94470137df25def0bc1da",
+          "pecas": [
+            "atuador-de-junta.carcaca",
+            "atuador-de-junta.saida"
+          ],
+          "conferido": true,
+          "articulacoes": [
+            {
+              "id": "junta",
+              "tipo": "revolucao",
+              "curso": {
+                "minimo": -180,
+                "maximo": 180,
+                "unidade": "graus"
+              },
+              "passos": 24,
+              "posicoes": 25,
+              "colisoes": 0,
+              "paresConferidos": 1,
+              "pares": [
+                {
+                  "movel": [
+                    "saida"
+                  ],
+                  "fixo": [
+                    "carcaca"
+                  ],
+                  "estadoMaisGrave": "encostam"
+                }
+              ],
+              "conferido": true
+            }
+          ]
+        }
+      },
+      "atuador-60": {
+        "parametros": {
+          "abaDeFixacao": 7,
+          "alturaDaAba": 27,
+          "alturaDaCaixa": 38,
+          "chanfro": 1.8,
+          "circuloDaSaida": 26.599999999999998,
+          "circuloDoFlange": 68,
+          "comprimento": 45,
+          "comprimentoDaCaixa": 40,
+          "deslocamentoDoEixo": 10,
+          "diametro": 60,
+          "diametroDaSaida": 38,
+          "diametroDoCabo": 8,
+          "diametroDoFlange": 76,
+          "diametroDoFuroDaAba": 4.2,
+          "diametroDoFuroDaSaida": 2.5,
+          "diametroDoFuroDoFlange": 3.4,
+          "diametroDoHorn": 20,
+          "distanciaDosFurosDaAba": 10,
+          "espessuraDaAba": 2.5,
+          "espessuraDaSaida": 6,
+          "espessuraDoFlange": 7,
+          "espessuraDoHorn": 3,
+          "forma": 1,
+          "furosDaSaida": 6,
+          "furosDoFlange": 6,
+          "larguraDaCaixa": 20
+        },
+        "hash": "sha256:58bdc40e92f357e749f6c08aa4f7f7a65c1be24362f03a21dfdb96c64b44f536",
+        "medidas": [],
+        "montagem": {
+          "hash": "sha256:d86aac01a6072b7c6689d8261306f8443c2a7c56b6a596b5e9cab1b56f414408",
+          "pecas": [
+            "atuador-de-junta.carcaca",
+            "atuador-de-junta.saida"
+          ],
+          "conferido": true,
+          "articulacoes": [
+            {
+              "id": "junta",
+              "tipo": "revolucao",
+              "curso": {
+                "minimo": -180,
+                "maximo": 180,
+                "unidade": "graus"
+              },
+              "passos": 24,
+              "posicoes": 25,
+              "colisoes": 0,
+              "paresConferidos": 1,
+              "pares": [
+                {
+                  "movel": [
+                    "saida"
+                  ],
+                  "fixo": [
+                    "carcaca"
+                  ],
+                  "estadoMaisGrave": "encostam"
+                }
+              ],
+              "conferido": true
+            }
+          ]
+        }
+      },
+      "atuador-80": {
+        "parametros": {
+          "abaDeFixacao": 7,
+          "alturaDaAba": 27,
+          "alturaDaCaixa": 38,
+          "chanfro": 2.4,
+          "circuloDaSaida": 35,
+          "circuloDoFlange": 90,
+          "comprimento": 55,
+          "comprimentoDaCaixa": 40,
+          "deslocamentoDoEixo": 10,
+          "diametro": 80,
+          "diametroDaSaida": 50,
+          "diametroDoCabo": 10,
+          "diametroDoFlange": 100,
+          "diametroDoFuroDaAba": 4.2,
+          "diametroDoFuroDaSaida": 3.3,
+          "diametroDoFuroDoFlange": 4.5,
+          "diametroDoHorn": 20,
+          "distanciaDosFurosDaAba": 10,
+          "espessuraDaAba": 2.5,
+          "espessuraDaSaida": 7,
+          "espessuraDoFlange": 8,
+          "espessuraDoHorn": 3,
+          "forma": 1,
+          "furosDaSaida": 8,
+          "furosDoFlange": 8,
+          "larguraDaCaixa": 20
+        },
+        "hash": "sha256:878c01cdf7fce1dbf2250915065b87c04018e9c50abae3f2529cad1e3fedd449",
+        "medidas": [],
+        "montagem": {
+          "hash": "sha256:c9180298540ae9c40f2f3416bc59f2db56407bba3d1c133781145b130f1203bd",
+          "pecas": [
+            "atuador-de-junta.carcaca",
+            "atuador-de-junta.saida"
+          ],
+          "conferido": true,
+          "articulacoes": [
+            {
+              "id": "junta",
+              "tipo": "revolucao",
+              "curso": {
+                "minimo": -180,
+                "maximo": 180,
+                "unidade": "graus"
+              },
+              "passos": 24,
+              "posicoes": 25,
+              "colisoes": 0,
+              "paresConferidos": 1,
+              "pares": [
+                {
+                  "movel": [
+                    "saida"
+                  ],
+                  "fixo": [
+                    "carcaca"
+                  ],
+                  "estadoMaisGrave": "encostam"
+                }
+              ],
+              "conferido": true
+            }
+          ]
+        }
+      },
+      "servo-grande": {
+        "parametros": {
+          "abaDeFixacao": 9,
+          "alturaDaAba": 37,
+          "alturaDaCaixa": 52,
+          "chanfro": 1.8,
+          "circuloDaSaida": 26.6,
+          "circuloDoFlange": 68,
+          "comprimento": 45,
+          "comprimentoDaCaixa": 60,
+          "deslocamentoDoEixo": 15,
+          "diametro": 60,
+          "diametroDaSaida": 38,
+          "diametroDoCabo": 8,
+          "diametroDoFlange": 76,
+          "diametroDoFuroDaAba": 5.5,
+          "diametroDoFuroDaSaida": 2.5,
+          "diametroDoFuroDoFlange": 3.4,
+          "diametroDoHorn": 28,
+          "distanciaDosFurosDaAba": 16,
+          "espessuraDaAba": 3,
+          "espessuraDaSaida": 6,
+          "espessuraDoFlange": 7,
+          "espessuraDoHorn": 4,
+          "forma": 2,
+          "furosDaSaida": 6,
+          "furosDoFlange": 6,
+          "larguraDaCaixa": 30
+        },
+        "hash": "sha256:7c5134d6a9b0db2554ed0cdc50339a2e39ba8412514f5d9f0929558ac33348af",
+        "medidas": [],
+        "montagem": {
+          "hash": "sha256:a6c251b07434fee7bb898c602f3d27c5070e45dcf3bce244ff718e2a82026ce6",
+          "pecas": [
+            "atuador-de-junta.carcaca",
+            "atuador-de-junta.saida"
+          ],
+          "conferido": true,
+          "articulacoes": [
+            {
+              "id": "junta",
+              "tipo": "revolucao",
+              "curso": {
+                "minimo": -180,
+                "maximo": 180,
+                "unidade": "graus"
+              },
+              "passos": 24,
+              "posicoes": 25,
+              "colisoes": 0,
+              "paresConferidos": 1,
+              "pares": [
+                {
+                  "movel": [
+                    "saida"
+                  ],
+                  "fixo": [
+                    "carcaca"
+                  ],
+                  "estadoMaisGrave": "encostam"
+                }
+              ],
+              "conferido": true
+            }
+          ]
+        }
+      },
+      "servo-medio": {
+        "parametros": {
+          "abaDeFixacao": 7,
+          "alturaDaAba": 27,
+          "alturaDaCaixa": 38,
+          "chanfro": 1.8,
+          "circuloDaSaida": 26.6,
+          "circuloDoFlange": 68,
+          "comprimento": 45,
+          "comprimentoDaCaixa": 40,
+          "deslocamentoDoEixo": 10,
+          "diametro": 60,
+          "diametroDaSaida": 38,
+          "diametroDoCabo": 8,
+          "diametroDoFlange": 76,
+          "diametroDoFuroDaAba": 4.2,
+          "diametroDoFuroDaSaida": 2.5,
+          "diametroDoFuroDoFlange": 3.4,
+          "diametroDoHorn": 20,
+          "distanciaDosFurosDaAba": 10,
+          "espessuraDaAba": 2.5,
+          "espessuraDaSaida": 6,
+          "espessuraDoFlange": 7,
+          "espessuraDoHorn": 3,
+          "forma": 2,
+          "furosDaSaida": 6,
+          "furosDoFlange": 6,
+          "larguraDaCaixa": 20
+        },
+        "hash": "sha256:a75b4c995a052dfa74d25675da0d210eb454ab890025ba02c439d33a0ea9515f",
+        "medidas": [],
+        "montagem": {
+          "hash": "sha256:7dbdcc3c3a62a740a9a2045f6d7012f32f00f49fc8d255bb48e2a6591c5740cd",
+          "pecas": [
+            "atuador-de-junta.carcaca",
+            "atuador-de-junta.saida"
+          ],
+          "conferido": true,
+          "articulacoes": [
+            {
+              "id": "junta",
+              "tipo": "revolucao",
+              "curso": {
+                "minimo": -180,
+                "maximo": 180,
+                "unidade": "graus"
+              },
+              "passos": 24,
+              "posicoes": 25,
+              "colisoes": 0,
+              "paresConferidos": 1,
+              "pares": [
+                {
+                  "movel": [
+                    "saida"
+                  ],
+                  "fixo": [
+                    "carcaca"
+                  ],
+                  "estadoMaisGrave": "encostam"
+                }
+              ],
+              "conferido": true
+            }
+          ]
+        }
+      },
+      "servo-pequeno": {
+        "parametros": {
+          "abaDeFixacao": 5,
+          "alturaDaAba": 15.5,
+          "alturaDaCaixa": 22,
+          "chanfro": 1.8,
+          "circuloDaSaida": 26.6,
+          "circuloDoFlange": 68,
+          "comprimento": 45,
+          "comprimentoDaCaixa": 23,
+          "deslocamentoDoEixo": 6,
+          "diametro": 60,
+          "diametroDaSaida": 38,
+          "diametroDoCabo": 8,
+          "diametroDoFlange": 76,
+          "diametroDoFuroDaAba": 2,
+          "diametroDoFuroDaSaida": 2.5,
+          "diametroDoFuroDoFlange": 3.4,
+          "diametroDoHorn": 10,
+          "distanciaDosFurosDaAba": 5,
+          "espessuraDaAba": 2,
+          "espessuraDaSaida": 6,
+          "espessuraDoFlange": 7,
+          "espessuraDoHorn": 2,
+          "forma": 2,
+          "furosDaSaida": 6,
+          "furosDoFlange": 6,
+          "larguraDaCaixa": 12.5
+        },
+        "hash": "sha256:685472aaad8ae77a3faaeb6ffc76a3165f5b5336dc237d25dcf759a891150d12",
+        "medidas": [],
+        "montagem": {
+          "hash": "sha256:eb3fa98a606372ed788f053c4165e85307a1aa3131f41599d262d2d2289f6c76",
+          "pecas": [
+            "atuador-de-junta.carcaca",
+            "atuador-de-junta.saida"
+          ],
+          "conferido": true,
+          "articulacoes": [
+            {
+              "id": "junta",
+              "tipo": "revolucao",
+              "curso": {
+                "minimo": -180,
+                "maximo": 180,
+                "unidade": "graus"
+              },
+              "passos": 24,
+              "posicoes": 25,
+              "colisoes": 0,
+              "paresConferidos": 1,
+              "pares": [
+                {
+                  "movel": [
+                    "saida"
+                  ],
+                  "fixo": [
+                    "carcaca"
+                  ],
+                  "estadoMaisGrave": "encostam"
+                }
+              ],
+              "conferido": true
+            }
+          ]
+        }
+      }
+    },
+    "escalasDosPerfis": {
+      "sondas": 368,
+      "recusasDeclaradas": [
+        {
+          "ponto": "atuador-100: chanfro=5",
+          "restricao": "chanfro-cabe-na-saida"
+        },
+        {
+          "ponto": "atuador-100: circuloDaSaida=70",
+          "restricao": "furos-da-saida-dentro-dela"
+        },
+        {
+          "ponto": "atuador-100: circuloDoFlange=36",
+          "restricao": "furos-do-flange-fora-do-corpo"
+        },
+        {
+          "ponto": "atuador-100: circuloDoFlange=180",
+          "restricao": "furos-do-flange-dentro-dela"
+        },
+        {
+          "ponto": "atuador-100: comprimento=20",
+          "restricao": "corpo-mais-longo-que-o-flange"
+        },
+        {
+          "ponto": "atuador-100: diametro=30",
+          "restricao": "saida-dentro-do-corpo"
+        },
+        {
+          "ponto": "atuador-100: diametro=160",
+          "restricao": "flange-maior-que-o-corpo"
+        },
+        {
+          "ponto": "atuador-100: diametroDaSaida=18",
+          "restricao": "furos-da-saida-dentro-dela"
+        },
+        {
+          "ponto": "atuador-100: diametroDaSaida=100",
+          "restricao": "saida-dentro-do-corpo"
+        },
+        {
+          "ponto": "atuador-100: diametroDoFlange=40",
+          "restricao": "flange-maior-que-o-corpo"
+        },
+        {
+          "ponto": "atuador-100: espessuraDaSaida=3",
+          "restricao": "chanfro-cabe-na-saida"
+        },
+        {
+          "ponto": "atuador-100: espessuraDoFlange=3",
+          "restricao": "chanfro-cabe-no-flange"
+        },
+        {
+          "ponto": "atuador-120: chanfro=5",
+          "restricao": "chanfro-cabe-na-saida"
+        },
+        {
+          "ponto": "atuador-120: circuloDaSaida=70",
+          "restricao": "furos-da-saida-dentro-dela"
+        },
+        {
+          "ponto": "atuador-120: circuloDoFlange=36",
+          "restricao": "furos-do-flange-fora-do-corpo"
+        },
+        {
+          "ponto": "atuador-120: circuloDoFlange=180",
+          "restricao": "furos-do-flange-dentro-dela"
+        },
+        {
+          "ponto": "atuador-120: comprimento=20",
+          "restricao": "corpo-mais-longo-que-o-flange"
+        },
+        {
+          "ponto": "atuador-120: diametro=30",
+          "restricao": "saida-dentro-do-corpo"
+        },
+        {
+          "ponto": "atuador-120: diametro=160",
+          "restricao": "flange-maior-que-o-corpo"
+        },
+        {
+          "ponto": "atuador-120: diametroDaSaida=18",
+          "restricao": "furos-da-saida-dentro-dela"
+        },
+        {
+          "ponto": "atuador-120: diametroDoFlange=40",
+          "restricao": "flange-maior-que-o-corpo"
+        },
+        {
+          "ponto": "atuador-120: espessuraDaSaida=3",
+          "restricao": "chanfro-cabe-na-saida"
+        },
+        {
+          "ponto": "atuador-120: espessuraDoFlange=3",
+          "restricao": "chanfro-cabe-no-flange"
+        },
+        {
+          "ponto": "atuador-40: chanfro=5",
+          "restricao": "chanfro-cabe-na-saida"
+        },
+        {
+          "ponto": "atuador-40: circuloDaSaida=70",
+          "restricao": "furos-da-saida-dentro-dela"
+        },
+        {
+          "ponto": "atuador-40: circuloDoFlange=36",
+          "restricao": "furos-do-flange-fora-do-corpo"
+        },
+        {
+          "ponto": "atuador-40: circuloDoFlange=180",
+          "restricao": "furos-do-flange-dentro-dela"
+        },
+        {
+          "ponto": "atuador-40: diametro=30",
+          "restricao": "saida-dentro-do-corpo"
+        },
+        {
+          "ponto": "atuador-40: diametro=160",
+          "restricao": "flange-maior-que-o-corpo"
+        },
+        {
+          "ponto": "atuador-40: diametroDaSaida=18",
+          "restricao": "furos-da-saida-dentro-dela"
+        },
+        {
+          "ponto": "atuador-40: diametroDaSaida=100",
+          "restricao": "saida-dentro-do-corpo"
+        },
+        {
+          "ponto": "atuador-40: diametroDoFlange=40",
+          "restricao": "flange-maior-que-o-corpo"
+        },
+        {
+          "ponto": "atuador-40: diametroDoFuroDaSaida=7",
+          "restricao": "furos-da-saida-dentro-dela"
+        },
+        {
+          "ponto": "atuador-40: diametroDoFuroDoFlange=9",
+          "restricao": "flange-maior-que-o-corpo"
+        },
+        {
+          "ponto": "atuador-40: espessuraDaSaida=3",
+          "restricao": "chanfro-cabe-na-saida"
+        },
+        {
+          "ponto": "atuador-40: espessuraDoFlange=3",
+          "restricao": "chanfro-cabe-no-flange"
+        },
+        {
+          "ponto": "atuador-60: chanfro=5",
+          "restricao": "chanfro-cabe-na-saida"
+        },
+        {
+          "ponto": "atuador-60: circuloDaSaida=70",
+          "restricao": "furos-da-saida-dentro-dela"
+        },
+        {
+          "ponto": "atuador-60: circuloDoFlange=36",
+          "restricao": "furos-do-flange-fora-do-corpo"
+        },
+        {
+          "ponto": "atuador-60: circuloDoFlange=180",
+          "restricao": "furos-do-flange-dentro-dela"
+        },
+        {
+          "ponto": "atuador-60: diametro=30",
+          "restricao": "saida-dentro-do-corpo"
+        },
+        {
+          "ponto": "atuador-60: diametro=160",
+          "restricao": "flange-maior-que-o-corpo"
+        },
+        {
+          "ponto": "atuador-60: diametroDaSaida=18",
+          "restricao": "furos-da-saida-dentro-dela"
+        },
+        {
+          "ponto": "atuador-60: diametroDaSaida=100",
+          "restricao": "saida-dentro-do-corpo"
+        },
+        {
+          "ponto": "atuador-60: diametroDoFlange=40",
+          "restricao": "flange-maior-que-o-corpo"
+        },
+        {
+          "ponto": "atuador-60: diametroDoFuroDaSaida=7",
+          "restricao": "furos-da-saida-dentro-dela"
+        },
+        {
+          "ponto": "atuador-60: diametroDoFuroDoFlange=9",
+          "restricao": "flange-maior-que-o-corpo"
+        },
+        {
+          "ponto": "atuador-60: espessuraDaSaida=3",
+          "restricao": "chanfro-cabe-na-saida"
+        },
+        {
+          "ponto": "atuador-60: espessuraDoFlange=3",
+          "restricao": "chanfro-cabe-no-flange"
+        },
+        {
+          "ponto": "atuador-80: chanfro=5",
+          "restricao": "chanfro-cabe-na-saida"
+        },
+        {
+          "ponto": "atuador-80: circuloDaSaida=70",
+          "restricao": "furos-da-saida-dentro-dela"
+        },
+        {
+          "ponto": "atuador-80: circuloDoFlange=36",
+          "restricao": "furos-do-flange-fora-do-corpo"
+        },
+        {
+          "ponto": "atuador-80: circuloDoFlange=180",
+          "restricao": "furos-do-flange-dentro-dela"
+        },
+        {
+          "ponto": "atuador-80: comprimento=20",
+          "restricao": "corpo-mais-longo-que-o-flange"
+        },
+        {
+          "ponto": "atuador-80: diametro=30",
+          "restricao": "saida-dentro-do-corpo"
+        },
+        {
+          "ponto": "atuador-80: diametro=160",
+          "restricao": "flange-maior-que-o-corpo"
+        },
+        {
+          "ponto": "atuador-80: diametroDaSaida=18",
+          "restricao": "furos-da-saida-dentro-dela"
+        },
+        {
+          "ponto": "atuador-80: diametroDaSaida=100",
+          "restricao": "saida-dentro-do-corpo"
+        },
+        {
+          "ponto": "atuador-80: diametroDoFlange=40",
+          "restricao": "flange-maior-que-o-corpo"
+        },
+        {
+          "ponto": "atuador-80: diametroDoFuroDoFlange=9",
+          "restricao": "flange-maior-que-o-corpo"
+        },
+        {
+          "ponto": "atuador-80: espessuraDaSaida=3",
+          "restricao": "chanfro-cabe-na-saida"
+        },
+        {
+          "ponto": "atuador-80: espessuraDoFlange=3",
+          "restricao": "chanfro-cabe-no-flange"
+        },
+        {
+          "ponto": "servo-grande: abaDeFixacao=3",
+          "restricao": "furo-cabe-na-aba"
+        },
+        {
+          "ponto": "servo-grande: alturaDaAba=8",
+          "restricao": "cabo-abaixo-da-aba"
+        },
+        {
+          "ponto": "servo-grande: alturaDaAba=80",
+          "restricao": "aba-abaixo-do-topo"
+        },
+        {
+          "ponto": "servo-grande: alturaDaCaixa=15",
+          "restricao": "aba-abaixo-do-topo"
+        },
+        {
+          "ponto": "servo-grande: comprimentoDaCaixa=15",
+          "restricao": "torre-dentro-da-caixa"
+        },
+        {
+          "ponto": "servo-grande: deslocamentoDoEixo=40",
+          "restricao": "torre-dentro-da-caixa"
+        },
+        {
+          "ponto": "servo-grande: diametroDoFuroDaAba=9",
+          "restricao": "furo-cabe-na-aba"
+        },
+        {
+          "ponto": "servo-grande: diametroDoHorn=6",
+          "restricao": "horn-maior-que-a-torre"
+        },
+        {
+          "ponto": "servo-grande: distanciaDosFurosDaAba=3",
+          "restricao": "furos-da-aba-separados"
+        },
+        {
+          "ponto": "servo-grande: distanciaDosFurosDaAba=40",
+          "restricao": "furos-da-aba-dentro-dela"
+        },
+        {
+          "ponto": "servo-grande: larguraDaCaixa=8",
+          "restricao": "furos-da-aba-dentro-dela"
+        },
+        {
+          "ponto": "servo-grande: larguraDaCaixa=60",
+          "restricao": "horn-maior-que-a-torre"
+        },
+        {
+          "ponto": "servo-medio: abaDeFixacao=3",
+          "restricao": "furo-cabe-na-aba"
+        },
+        {
+          "ponto": "servo-medio: alturaDaAba=8",
+          "restricao": "cabo-abaixo-da-aba"
+        },
+        {
+          "ponto": "servo-medio: alturaDaAba=80",
+          "restricao": "aba-abaixo-do-topo"
+        },
+        {
+          "ponto": "servo-medio: alturaDaCaixa=15",
+          "restricao": "aba-abaixo-do-topo"
+        },
+        {
+          "ponto": "servo-medio: alturaDaCaixa=110",
+          "restricao": "cabo-abaixo-da-aba"
+        },
+        {
+          "ponto": "servo-medio: comprimentoDaCaixa=15",
+          "restricao": "torre-dentro-da-caixa"
+        },
+        {
+          "ponto": "servo-medio: deslocamentoDoEixo=40",
+          "restricao": "torre-dentro-da-caixa"
+        },
+        {
+          "ponto": "servo-medio: diametroDoFuroDaAba=9",
+          "restricao": "furo-cabe-na-aba"
+        },
+        {
+          "ponto": "servo-medio: diametroDoHorn=6",
+          "restricao": "horn-maior-que-a-torre"
+        },
+        {
+          "ponto": "servo-medio: distanciaDosFurosDaAba=3",
+          "restricao": "furos-da-aba-separados"
+        },
+        {
+          "ponto": "servo-medio: distanciaDosFurosDaAba=40",
+          "restricao": "furos-da-aba-dentro-dela"
+        },
+        {
+          "ponto": "servo-medio: larguraDaCaixa=8",
+          "restricao": "furos-da-aba-dentro-dela"
+        },
+        {
+          "ponto": "servo-medio: larguraDaCaixa=60",
+          "restricao": "horn-maior-que-a-torre"
+        },
+        {
+          "ponto": "servo-pequeno: alturaDaAba=80",
+          "restricao": "aba-abaixo-do-topo"
+        },
+        {
+          "ponto": "servo-pequeno: alturaDaCaixa=15",
+          "restricao": "aba-abaixo-do-topo"
+        },
+        {
+          "ponto": "servo-pequeno: alturaDaCaixa=110",
+          "restricao": "cabo-abaixo-da-aba"
+        },
+        {
+          "ponto": "servo-pequeno: comprimentoDaCaixa=15",
+          "restricao": "torre-dentro-da-caixa"
+        },
+        {
+          "ponto": "servo-pequeno: deslocamentoDoEixo=40",
+          "restricao": "torre-dentro-da-caixa"
+        },
+        {
+          "ponto": "servo-pequeno: diametroDoFuroDaAba=9",
+          "restricao": "furo-cabe-na-aba"
+        },
+        {
+          "ponto": "servo-pequeno: diametroDoHorn=6",
+          "restricao": "horn-maior-que-a-torre"
+        },
+        {
+          "ponto": "servo-pequeno: distanciaDosFurosDaAba=40",
+          "restricao": "furos-da-aba-dentro-dela"
+        },
+        {
+          "ponto": "servo-pequeno: espessuraDaAba=6",
+          "restricao": "aba-abaixo-do-topo"
+        },
+        {
+          "ponto": "servo-pequeno: larguraDaCaixa=60",
+          "restricao": "horn-maior-que-a-torre"
+        }
+      ]
+    }
+  },
+  "critico": null,
+  "pessoa": null
+}

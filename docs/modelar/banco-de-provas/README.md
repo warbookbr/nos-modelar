@@ -9,19 +9,28 @@ Evidência não governa trabalho novo. Cada linha do índice é o documento de e
 - [Abertura de contorno livre — as técnicas medidas, a operação e a lente no lugar](abertura-de-contorno-2026-11-05/README.md) — `abertura-de-contorno-2026-11-05`
 - [Abertura em qualquer direção — a bateria de limites da operação](abertura-em-qualquer-direcao-2026-11-06/README.md) — `abertura-em-qualquer-direcao-2026-11-06`
 - [Abrir peça com filtros, 2026-11-17](abrir-peca-com-filtros-2026-11-17/README.md) — `abrir-peca-com-filtros-2026-11-17`
+- [Ajuste esparso da gaiola: a linha de base do solver denso](ajuste-esparso-2026-11-22/README.md) — `ajuste-esparso-2026-11-22`
+- [Análise do projeto: o resumo das quatro frentes](analise-do-projeto-2026-11-26/README.md) — `analise-do-projeto-2026-11-26`
 - `aparelhos-2026-10-16`
+- [Atuador de junta: cilíndrico, de caixa e montagem de duas juntas](atuador-de-junta-2026-11-25/README.md) — `atuador-de-junta-2026-11-25`
 - [Avião de pequeno porte: alinhamento](aviao-2026-10-11/ALINHAMENTO.md) — `aviao-2026-10-11`
 - [O esboço do avião traduzido para o andaime](aviao-receita-2026-10-15/TRADUCAO.md) — `aviao-receita-2026-10-15`
+- [Booleana conferida por volume: a medida (fatia 1)](booleana-por-volume-2026-11-29/README.md) — `booleana-por-volume-2026-11-29`
+- [Braço de prova de duas juntas: o alinhamento da forma](braco-de-prova-2026-11-23/README.md) — `braco-de-prova-2026-11-23`
+- [Cabos: as provas](cabos-2026-11-27/README.md) — `cabos-2026-11-27`
 - [Cache por passo: a linha de base do laço e onde o cache rende mais](cache-por-passo-2026-11-16/README.md) — `cache-por-passo-2026-11-16`
 - [Cadeira: regras construtivas e medida de proporção contra o alvo](cadeiras-2026-10-19/medidas.md) — `cadeiras-2026-10-19`
 - `calibracao-do-critico`
 - [Carrinho de mão: atritos do alinhamento e do rascunho (2026-11-11)](carrinho-de-mao-2026-11-11/ATRITOS.md) — `carrinho-de-mao-2026-11-11`
   - [Custo por peça do carrinho de mão](carrinho-de-mao-2026-11-11/CUSTO-POR-PECA.md) — `carrinho-de-mao-2026-11-11`
 - [Atritos](carrinho-refeito-2026-10-08/ATRITOS.md) — `carrinho-refeito-2026-10-08`
+- [Carro fastback: quanto custa o ajuste da chapa quando ela cresce](carro-fastback-2026-11-14/README.md) — `carro-fastback-2026-11-14`
+- [Casca, chapa dobrada e gabinete](casca-chapa-e-gabinete-2026-11-24/README.md) — `casca-chapa-e-gabinete-2026-11-24`
 - [Comparar com a referência: a linha de base dos comandos repetidos e onde a prancha é montada](comparar-com-a-referencia-2026-11-16/README.md) — `comparar-com-a-referencia-2026-11-16`
 - [Componentes eletrônicos (2026-11-16): provas do gate de saída e limitações conhecidas](componentes-eletronicos-2026-11-16/README.md) — `componentes-eletronicos-2026-11-16`
 - [Banco de provas — conformação na chapa e sobreposição 3D (2026-11-20)](conformacao-e-sobreposicao-3d-2026-11-20/README.md) — `conformacao-e-sobreposicao-3d-2026-11-20`
 - [Correção de superfície: chapas de prova, linha de base, corte com simetria, alisamento e emenda declarada](correcao-de-superficie-2026-11-16/README.md) — `correcao-de-superficie-2026-11-16`
+- [Corrente e esteira: roda dentada, corrente de rolos e esteira de sapatas](corrente-e-esteira-2026-11-24/README.md) — `corrente-e-esteira-2026-11-24`
 - [Cordão de solda na costura de tubos: rodadas de forma e medidas](costura-em-no-de-tubos-2026-11-15/README.md) — `costura-em-no-de-tubos-2026-11-15`
 - [Curvas lisas e zebra numérica: a zebra numérica, o ajuste de curva lisa e o objetivo de lisura](curvas-lisas-2026-11-17/README.md) — `curvas-lisas-2026-11-17`
 - [Braço robótico, vista lateral: a descrição](desenho-braco-2026-10-14/DESCRICAO.md) — `desenho-braco-2026-10-14`
@@ -30,6 +39,8 @@ Evidência não governa trabalho novo. Cada linha do índice é o documento de e
   - [Carcaça da empilhadeira, vista lateral: o resultado da prova](desenho-carcaca-2026-10-14/RESULTADO.md) — `desenho-carcaca-2026-10-14`
 - `desenho-das-linhas`
 - [Divisão por contorno: fatia 1, a operação e as provas na chapa de teste](divisao-por-contorno-2026-11-18/README.md) — `divisao-por-contorno-2026-11-18`
+- [Elementos de máquina: perfil, guia, rolamento e fuso](elementos-de-maquina-2026-11-24/README.md) — `elementos-de-maquina-2026-11-24`
+- [Elo entre juntas: as provas](elo-entre-juntas-2026-11-25/README.md) — `elo-entre-juntas-2026-11-25`
 - [Carcaça da empilhadeira: alinhamento](empilhadeira-2026-10-09/ALINHAMENTO.md) — `empilhadeira-2026-10-09`
   - [Roteiro da análise](empilhadeira-2026-10-09/referencias/carcaca_lateral.pacote/roteiro.md) — `empilhadeira-2026-10-09/referencias/carcaca_lateral.pacote`
 - `empilhadeira-2026-10-14`
@@ -37,7 +48,9 @@ Evidência não governa trabalho novo. Cada linha do índice é o documento de e
 - [Empilhadeira — atritos](empilhadeira-2026-11-09/ATRITOS.md) — `empilhadeira-2026-11-09`
   - [Custo por peça da empilhadeira](empilhadeira-2026-11-09/CUSTO-POR-PECA.md) — `empilhadeira-2026-11-09`
 - [Esboço pelo núcleo — inventário da fatia 1 e provas das fatias 2, 3 e 5](esboco-pelo-nucleo-2026-11-05/README.md) — `esboco-pelo-nucleo-2026-11-05`
+- [Esqueleto de proporção: o humanoide de 1.750 mm aprovado em 2026-11-26](esqueleto-de-proporcao-2026-11-26/README.md) — `esqueleto-de-proporcao-2026-11-26`
 - [Etapas pela impressão do aceite: provas](etapas-pela-impressao-2026-11-17/README.md) — `etapas-pela-impressao-2026-11-17`
+- [Execução paralela: quanto as ferramentas ganham com mais núcleos](execucao-paralela-2026-11-26/README.md) — `execucao-paralela-2026-11-26`
 - `exportacao-2026-10-19`
 - `familias-2026-10-11`
 - `familias-2026-10-12`
@@ -47,27 +60,37 @@ Evidência não governa trabalho novo. Cada linha do índice é o documento de e
   - [Carcaça da empilhadeira nova, vista lateral: a descrição](familias-de-desenho-2026-10-14/prova/DESCRICAO.md) — `familias-de-desenho-2026-10-14/prova`
   - [Carcaça da empilhadeira nova pela família de desenho: o resultado da prova](familias-de-desenho-2026-10-14/prova/RESULTADO.md) — `familias-de-desenho-2026-10-14/prova`
 - [Ferramentas das rodadas: fatia 2, o cache por passo e `--params` nas medidas](ferramentas-das-rodadas-2026-11-18/README.md) — `ferramentas-das-rodadas-2026-11-18`
+- [Ferramentas e documentação: o registro de ferramentas e a lista do que está sem chamador](ferramentas-e-documentacao-2026-11-26/README.md) — `ferramentas-e-documentacao-2026-11-26`
 - [Forma exata antes da malha: medidas e estudo](forma-exata-2026-11-13/README.md) — `forma-exata-2026-11-13`
 - [Furgão realista: alinhamento](furgao-realista-2026-10-30/ALINHAMENTO.md) — `furgao-realista-2026-10-30`
   - [Furgão realista: atritos](furgao-realista-2026-10-30/ATRITOS.md) — `furgao-realista-2026-10-30`
 - [Fonte do objeto-prova da importação de código](importar-objeto-2026-10-15/FONTE.md) — `importar-objeto-2026-10-15`
 - [Kukri: o custo de modelar um objeto simples](kukri-2026-11-13/README.md) — `kukri-2026-11-13`
+- [Laço mais rápido: fatia 1, a dobra e o vinco pela execução guardada e a decisão da pessoa ao lado das rodadas](laco-mais-rapido-2026-11-26/README.md) — `laco-mais-rapido-2026-11-26`
 - [Resultado da medida de leitura](leitura-por-demanda-2026-10/RESULTADO.md) — `leitura-por-demanda-2026-10`
 - [Limites do sólido por laços — provas das fatias 1 a 3](limites-do-solido-por-lacos-2026-11-05/README.md) — `limites-do-solido-por-lacos-2026-11-05`
+- [Mesma malha em qualquer motor: a medida (fatia 1)](malha-entre-motores-2026-11-29/README.md) — `malha-entre-motores-2026-11-29`
 - [Navegação de receitas, 2026-11-05](navegacao-de-receitas-2026-11-05/README.md) — `navegacao-de-receitas-2026-11-05`
 - `nucleo-para-receita-2026-11-14`
+- [Operações repartidas entre núcleos: onde vai o tempo dentro do corte das aberturas](operacoes-repartidas-2026-11-26/README.md) — `operacoes-repartidas-2026-11-26`
 - [Organização dos documentos: o levantamento das decisões em vigor](organizacao-dos-documentos-2026-11-13/README.md) — `organizacao-dos-documentos-2026-11-13`
+- [Perna estreita: as provas](perna-estreita-2026-11-27/README.md) — `perna-estreita-2026-11-27`
+- [Ponte com a mecatrônica: a ficha do braço e o pedido de prova](ponte-mecatronica-2026-11-23/README.md) — `ponte-mecatronica-2026-11-23`
 - [Linha de base da porta de entrada dos agentes, 2026-11-05](porta-de-entrada-2026-11-05/README.md) — `porta-de-entrada-2026-11-05`
 - [Banco de provas — ferramentas de prancha para IA (2026-11-20)](prancha-apoio-ia-2026-11-20/README.md) — `prancha-apoio-ia-2026-11-20`
+- [Processo e CI: a série dos dez envios sem vermelho falso](processo-e-ci-2026-11-26/README.md) — `processo-e-ci-2026-11-26`
 - [Rebaixo por contorno: provas do ajudante e aplicação no `carro-quadrado`](rebaixo-por-contorno-2026-11-20/README.md) — `rebaixo-por-contorno-2026-11-20`
 - [Receitas do projeto externo da pessoa no esboço do Mecanifica (2026-10-19)](receitas-externas-2026-10-19/README.md) — `receitas-externas-2026-10-19`
   - [Cadeiras ajustadas (2026-10-19)](receitas-externas-2026-10-19/cadeiras-ajustadas/README.md) — `receitas-externas-2026-10-19/cadeiras-ajustadas`
   - [cadeira_ripada_simples: remodelagem em PASSOS](receitas-externas-2026-10-19/remodelagem-cadeira-ripada-simples/RELATORIO.md) — `receitas-externas-2026-10-19/remodelagem-cadeira-ripada-simples`
   - [Sonda: do esboço traduzido à receita do Mecanifica, sem agente (2026-10-19)](receitas-externas-2026-10-19/sonda-passos/RESULTADO.md) — `receitas-externas-2026-10-19/sonda-passos`
   - [Triagem das 66 receitas por família candidata](receitas-externas-2026-10-19/triagem.md) — `receitas-externas-2026-10-19`
+- [Reduzir polígonos: o redutor de malha, a exportação e o aviso de densidade (fatias 1 e 2)](reduzir-poligonos-2026-11-27/README.md) — `reduzir-poligonos-2026-11-27`
 - [Reflexo na bancada: a paridade da luz rasante e da curvatura com o Blender](reflexo-na-bancada-2026-11-15/README.md) — `reflexo-na-bancada-2026-11-15`
+- [Resgate dos ramos antigos: o inventário de 2026-11-25](resgate-dos-ramos-2026-11-25/README.md) — `resgate-dos-ramos-2026-11-25`
 - [Revisão das verificações e dos testes: medidas e veredito](revisao-das-verificacoes-2026-11-13/README.md) — `revisao-das-verificacoes-2026-11-13`
 - [Revisão do projeto para o trabalho da IA: medidas e relatório](revisao-do-projeto-2026-11-13/README.md) — `revisao-do-projeto-2026-11-13`
+- [Robô humanoide: as provas](robo-humanoide-2026-11-14/README.md) — `robo-humanoide-2026-11-14`
 - `rodada-2026-10-08`
 - `rodada-2026-10-10`
 - `rodada-2026-10-11`
@@ -79,7 +102,12 @@ Evidência não governa trabalho novo. Cada linha do índice é o documento de e
   - [Sedã em alta definição, ciclo 4: a cabine sem contornos, e a frente e a traseira até o eixo](sedan-chassi-e-lataria-2026-11-11/alta-definicao/CICLO-4.md) — `sedan-chassi-e-lataria-2026-11-11/alta-definicao`
   - [Sedã em alta definição, ciclo 5: o carro inteiro](sedan-chassi-e-lataria-2026-11-11/alta-definicao/CICLO-5.md) — `sedan-chassi-e-lataria-2026-11-11/alta-definicao`
 - [Sólido por laços — provas das fatias 1 a 3](solido-por-lacos-2026-11-05/README.md) — `solido-por-lacos-2026-11-05`
+- [Superfície de produção (G2): os instrumentos e a linha de base do quarto traseiro](superficie-g2-2026-11-22/README.md) — `superficie-g2-2026-11-22`
 - [Suporte de tubo sem identificador numérico](suporte-tubo-2026-10-10/README.md) — `suporte-tubo-2026-10-10`
 - [Madeira em Node ao lado da do Blender (2026-10-19)](textura-2026-10-19/README.md) — `textura-2026-10-19`
+- [Tolerância do STEP: o acervo exportado antes e depois da tolerância em milímetro](tolerancia-do-step-2026-11-22/README.md) — `tolerancia-do-step-2026-11-22`
 - [Topologia de vão: as tentativas no estudo dos arcos do carro quadrado](topologia-de-vao-2026-11-27/README.md) — `topologia-de-vao-2026-11-27`
+- [Transmissão: polias, correias, engrenagens e cremalheira](transmissao-2026-11-23/README.md) — `transmissao-2026-11-23`
+- [Trilhas da placa: a linha de base, as regras e a lista de exemplo](trilhas-da-placa-2026-11-23/README.md) — `trilhas-da-placa-2026-11-23`
+- [Tubulação com conexões](tubulacao-2026-11-23/README.md) — `tubulacao-2026-11-23`
 <!-- indice-do-banco:fim -->

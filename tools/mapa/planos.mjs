@@ -1,9 +1,11 @@
-/* planos.mjs — confere que os planos ativos são no máximo cinco, cada um com território declarado e sem
-   sobreposição, e que nenhum plano executivo ultrapassa o limite curto acordado. */
+/* planos.mjs — confere que os planos ativos são no máximo seis comuns e nove com os de núcleo, cada um com território
+   declarado e sem sobreposição, que o campo Núcleo bate com o território, e que nenhum plano executivo ultrapassa o limite
+   curto acordado. */
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { dirname, join, relative } from 'node:path';
+import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { planosRemovidosNoEnvio, problemasDeTentativas } from './tentativas-dos-planos.mjs';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const ESTADOS = new Set(['rascunho', 'pronto', 'ativo', 'concluído', 'cancelado', 'congelado']);
@@ -57,6 +59,42 @@ const TETO_DE_LINHAS = 300;
    crases e separados por vírgula) ou `nenhum (aguarda aprovação)`. Dois planos ativos não podem ter caminhos em que um
    é prefixo do outro. Os caminhos de CAMINHOS_COMPARTILHADOS pertencem a todos e ficam fora dessa conta. */
 export const MAXIMO_DE_ATIVOS = 6;
+
+/* VAGAS DE NÚCLEO (decidido pela pessoa em 2026-11-26, plano do processo e do CI): além dos MAXIMO_DE_ATIVOS de qualquer tipo,
+   até VAGAS_EXTRAS_DE_NUCLEO planos ativos a mais, só de ajuste ou melhoria do núcleo. Todo plano em jogo declara
+   `**Núcleo:** sim` ou `**Núcleo:** não` abaixo do Estado, e no plano ativo o campo é conferido contra o território: sim pede um
+   caminho em PASTA_DO_NUCLEO, e um caminho lá pede sim. O gate não confere quanto do plano é núcleo nem se o caminho existe
+   (um arquivo novo ainda não existe): plano de núcleo é o que muda o núcleo, e quem ativa vê o território no cabeçalho. */
+export const VAGAS_EXTRAS_DE_NUCLEO = 3;
+export const PASTA_DO_NUCLEO = 'procedural/nucleo/';
+
+/* O campo Núcleo de um plano: true, false, ou undefined quando falta ou é ilegível. */
+export function nucleoDe(texto) {
+  const valor = texto.match(/^\*\*Núcleo:\*\*\s*(.+?)\s*$/m)?.[1]?.toLowerCase().replace(/\.$/, '');
+  return valor === 'sim' ? true : valor === 'não' ? false : undefined;
+}
+
+/* A recusa do campo: { problema } quando falta, está duplicado ou é ilegível, com a linha recebida; ou {} quando está certo.
+   A quase-linha (sem acento, outra caixa, dois-pontos fora, marcador de lista, indentada) é procurada só para ser mostrada. */
+export function problemaDoNucleo(texto) {
+  const certas = [...texto.matchAll(/^\*\*Núcleo:\*\*.*$/gm)].map((m) => m[0]);
+  if (certas.length > 1) return { problema: `tem ${certas.length} linhas **Núcleo:**; deixe uma só, abaixo do Estado` };
+  if (certas.length === 1) {
+    return nucleoDe(texto) === undefined ? { problema: `a linha **Núcleo:** é ilegível (recebido: ${JSON.stringify(certas[0])}); escreva **Núcleo:** sim ou **Núcleo:** não` } : {};
+  }
+  const quase = texto.match(/^[ \t]*(?:[-*][ \t]+)?\*\*n[uú]cleo(?::\*\*|\*\*:).*$/gim)?.[0];
+  return { problema: `falta a linha **Núcleo:** sim ou **Núcleo:** não abaixo do Estado${quase ? ` (achada a linha ${JSON.stringify(quase.trim())}, escrita fora do padrão)` : ''}; declare se o plano muda ${PASTA_DO_NUCLEO}` };
+}
+
+/* Os caminhos do território que ficam no núcleo, antes do filtro dos compartilhados. */
+function caminhosNoNucleo(texto) {
+  const linha = texto.match(/^\*\*Território:\*\*\s*(.*?)\s*$/m)?.[1] ?? '';
+  const nucleo = PASTA_DO_NUCLEO.replace(/\/$/, '');
+  return [...linha.matchAll(/`([^`]+)`/g)].map((m) => m[1].trim()).filter((c) => {
+    const n = c.toLowerCase().replace(/\/+$/, '');
+    return n === nucleo || n.startsWith(`${nucleo}/`) || nucleo.startsWith(`${n}/`);
+  });
+}
 export const CAMINHOS_COMPARTILHADOS = [
   'docs/modelar/planos/',
   'docs/MAPA.md',
@@ -65,6 +103,9 @@ export const CAMINHOS_COMPARTILHADOS = [
   '.github/workflows/',
   'package.json',
   'package-lock.json',
+  'procedural/familias/index.js',
+  'docs/modelar/ferramentas-por-objeto.json',
+  'tools/modelar/capacidade.mjs',
 ];
 
 /* O território de um plano: { caminhos } (vazio quando espera aprovação) ou { problema }. */
@@ -76,9 +117,11 @@ export function territorioDe(texto) {
   if (caminhos.length === 0) {
     return { problema: `**Território:** ilegível; liste caminhos entre crases ou escreva "nenhum (aguarda aprovação)": ${linha}` };
   }
-  const invalido = caminhos.find((c) => !c || c.startsWith('/') || c.includes('..') || /\s/.test(c));
+  const invalido = caminhos.find((c) => !c || c.startsWith('/') || c.startsWith('./') || c.includes('//') || c.includes('..') || /\s/.test(c));
   if (invalido !== undefined) return { problema: `**Território:** caminho inválido "${invalido}"` };
-  return { caminhos: caminhos.filter((c) => !CAMINHOS_COMPARTILHADOS.some((s) => sobrepoe(c, s))) };
+  /* sai do território só o caminho igual a um compartilhado ou dentro de uma pasta compartilhada; a pasta-mãe de um
+     compartilhado (`procedural/` contém `procedural/familias/index.js`) fica, porque ela muda mais que o compartilhado */
+  return { caminhos: caminhos.filter((c) => !CAMINHOS_COMPARTILHADOS.some((s) => c === s || (s.endsWith('/') && c.startsWith(s)))) };
 }
 
 /* Há sobreposição quando os caminhos são iguais ou um é pasta (termina em `/`) que contém o outro. */
@@ -129,6 +172,8 @@ export function ativosDoIndice(texto, marca = MARCA_DE_ATIVOS) {
 export function conferirPlanos({
   pasta = join(RAIZ, 'docs/modelar/planos'),
   indice = join(pasta, 'README.md'),
+  raiz = RAIZ,
+  removidos = planosRemovidosNoEnvio(raiz),
 } = {}) {
   const problemas = [];
   if (!existsSync(pasta)) return { problemas: [`pasta de planos ausente: ${pasta}`], planos: [], ativos: [] };
@@ -162,9 +207,38 @@ export function conferirPlanos({
     return { nome, estado, linhas, naRaiz };
   });
 
+  for (const plano of planos) {
+    if (!plano.naRaiz || !ESTADOS_EM_JOGO.has(plano.estado)) continue;
+    const { problema: problemaNucleo } = problemaDoNucleo(textoDe[plano.nome]);
+    if (problemaNucleo) { problemas.push(`${plano.nome}: ${problemaNucleo}`); continue; }
+    const nucleo = nucleoDe(textoDe[plano.nome]);
+    plano.nucleo = nucleo;
+    if (plano.estado !== 'ativo') continue;
+    const noNucleo = caminhosNoNucleo(textoDe[plano.nome]);
+    if (nucleo && !noNucleo.length) problemas.push(`${plano.nome}: declara **Núcleo:** sim e o território não tem caminho em ${PASTA_DO_NUCLEO}; ponha o caminho do núcleo no território ou declare não`);
+    if (!nucleo && noNucleo.length) problemas.push(`${plano.nome}: declara **Núcleo:** não e o território tem ${noNucleo.join(', ')}; declare sim`);
+  }
+
+  /* A tabela de tentativas (2026-11-27): o plano de modelagem na raiz de planos/ que passa a concluído precisa dela no banco de provas. */
+  problemas.push(...problemasDeTentativas([
+    ...planos.filter((p) => p.naRaiz).map((p) => ({ nome: p.nome, estado: p.estado, texto: textoDe[p.nome] })),
+    /* o plano que o envio tirou da raiz (`git rm` à mão, ou movido) responde pela tabela do mesmo modo que o fechamento normal */
+    ...removidos.filter((r) => !planos.some((p) => p.naRaiz && p.nome === r.nome)),
+  ], raiz));
+
+  /* o plano que o envio tirou da raiz e não está em subpasta nenhuma só sai concluído ou cancelado, como `encerrarPlano` exige */
+  for (const r of removidos) {
+    if (planos.some((p) => p.nome.split('/').pop() === r.nome) || r.estado === 'concluído' || r.estado === 'cancelado') continue;
+    problemas.push(`${r.nome}: o envio tirou o plano da raiz de planos/ com o último Estado gravado '${r.estado ?? 'ausente'}'; só sai plano concluído ou cancelado (npm run planos:encerrar), ou mova-o para uma subpasta`);
+  }
+
   const ativos = planos.filter((plano) => plano.estado === 'ativo');
-  if (ativos.length > MAXIMO_DE_ATIVOS) {
-    problemas.push(`há ${ativos.length} planos ativos; o máximo é ${MAXIMO_DE_ATIVOS}: ${ativos.map((p) => p.nome).join(', ')}`);
+  const comuns = ativos.filter((p) => p.nucleo !== true);
+  if (comuns.length > MAXIMO_DE_ATIVOS) {
+    problemas.push(`há ${comuns.length} planos ativos que não são de núcleo; o máximo é ${MAXIMO_DE_ATIVOS}: ${comuns.map((p) => p.nome).join(', ')}`);
+  }
+  if (ativos.length > MAXIMO_DE_ATIVOS + VAGAS_EXTRAS_DE_NUCLEO) {
+    problemas.push(`há ${ativos.length} planos ativos; o máximo é ${MAXIMO_DE_ATIVOS + VAGAS_EXTRAS_DE_NUCLEO}, ${MAXIMO_DE_ATIVOS} de qualquer tipo e ${VAGAS_EXTRAS_DE_NUCLEO} a mais só de núcleo: ${ativos.map((p) => p.nome).join(', ')}`);
   }
 
   const territorios = [];
@@ -336,9 +410,19 @@ export function acrescentarNaCronica(cronica, nome, linha, commit) {
 export function trocarLinksDoPlano(texto, arquivo, plano, cronica) {
   const pasta = dirname(arquivo);
   return texto.replace(/(\]\()([^)#\s]+)(#[^)\s]*)?\)/g, (tudo, abre, alvo) => {
-    if (alvo.includes('://') || join(pasta, alvo) !== plano) return tudo;
+    if (alvo.includes('://') || join(pasta, alvo).split(sep).join('/') !== plano) return tudo;
     return `${abre}${relative(pasta, cronica).replace(/\\/g, '/') || cronica.split('/').pop()})`;
   });
+}
+
+/* Regera todo `DOSSIE.md` de objeto na raiz (`tools/modelar/dossie-do-objeto.mjs --todos`): `{ texto, falhou }`, o texto que ele imprime ou,
+   na falha, o que ele disse: a regeração segue objeto a objeto, e a mensagem de falha lista os dossiês regravados e os que não. */
+function regerarDossies(raiz) {
+  try {
+    return { texto: execFileSync(process.execPath, [join(RAIZ, 'tools/modelar/dossie-do-objeto.mjs'), '--todos', `--raiz=${raiz}`], { cwd: raiz, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim(), falhou: false };
+  } catch (erro) {
+    return { texto: `a regeração dos dossiês falhou (${String(erro.stderr || erro.message).trim()}); o plano já saiu e a crônica já tem a linha: conserte o que ela diz e rode npm run dossie -- --todos`, falhou: true };
+  }
 }
 
 export function encerrarPlano(nome, linha, { raiz = RAIZ } = {}) {
@@ -350,6 +434,9 @@ export function encerrarPlano(nome, linha, { raiz = RAIZ } = {}) {
   const estado = texto.match(/^\*\*Estado:\*\*\s*(.+?)\s*$/mi)?.[1]?.toLowerCase();
   if (estado !== 'concluído' && estado !== 'cancelado') throw new Error(`${nome}: o Estado é '${estado}'; encerra-se plano concluído ou cancelado`);
   if (/## Fechamento\s+Preencher ao concluir ou cancelar/.test(texto)) throw new Error(`${nome}: o Fechamento não foi preenchido`);
+  /* a mesma recusa da conferência dos planos, antes de a crônica e o `git rm` mudarem qualquer coisa */
+  const deTentativas = problemasDeTentativas([{ nome, estado, texto }], raiz);
+  if (deTentativas.length) throw new Error(deTentativas.join('; '));
   if (git('status', '--porcelain', '--', plano) !== '') throw new Error(`${nome}: grave o commit do plano fechado antes de encerrar; a crônica cita esse commit`);
   const commit = git('log', '-1', '--format=%h', '--', plano);
   const cronica = join(raiz, CRONICA_DOS_ENCERRADOS);
@@ -361,7 +448,9 @@ export function encerrarPlano(nome, linha, { raiz = RAIZ } = {}) {
     if (depois !== antes) { writeFileSync(join(raiz, arquivo), depois); trocados += 1; }
   }
   git('rm', '-q', '--', plano);
-  return { commit, trocados };
+  /* o DOSSIE.md de objeto lista os planos que cobrem a pasta dele: sem o plano que saiu, ele regera da crônica e dos planos que ficam */
+  const { texto: regerados, falhou: dossiesFalharam } = regerarDossies(raiz);
+  return { commit, trocados, regerados, dossiesFalharam };
 }
 
 function executar() {
@@ -369,8 +458,9 @@ function executar() {
   if (iEncerrar >= 0) {
     const iLinha = process.argv.indexOf('--linha');
     try {
-      const { commit, trocados } = encerrarPlano(process.argv[iEncerrar + 1], iLinha >= 0 ? process.argv[iLinha + 1] : '');
-      console.log(`planos:encerrar ok — texto no commit ${commit}, ${trocados} documento(s) com link trocado; tire o plano da lista de ativos do índice se ele estava lá, e rode npm run planos:gerar e npm run mapa`);
+      const { commit, trocados, regerados, dossiesFalharam } = encerrarPlano(process.argv[iEncerrar + 1], iLinha >= 0 ? process.argv[iLinha + 1] : '');
+      if (dossiesFalharam) process.exitCode = 1;
+      console[dossiesFalharam ? 'error' : 'log'](`planos:encerrar ${dossiesFalharam ? 'ENCERROU COM FALHA NOS DOSSIÊS' : 'ok'} — texto no commit ${commit}, ${trocados} documento(s) com link trocado; tire o plano da lista de ativos do índice se ele estava lá, e rode npm run planos:gerar e npm run mapa${regerados ? `; ${regerados}` : ''}`);
     } catch (erro) { console.error(`planos:encerrar FALHOU — ${erro.message}`); process.exitCode = 1; }
     return;
   }
@@ -389,7 +479,8 @@ function executar() {
     process.exitCode = 1;
     return;
   }
-  console.log(`planos:check ok — ${resultado.planos.length} plano(s), ${resultado.ativos.length} ativo(s)`);
+  const deNucleo = resultado.ativos.filter((p) => p.nucleo === true).length;
+  console.log(`planos:check ok — ${resultado.planos.length} plano(s), ${resultado.ativos.length} ativo(s), ${deNucleo} de núcleo (até ${MAXIMO_DE_ATIVOS} comuns e ${VAGAS_EXTRAS_DE_NUCLEO} a mais de núcleo)`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) executar();

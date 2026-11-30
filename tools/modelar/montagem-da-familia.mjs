@@ -5,7 +5,7 @@
  * articulações declaradas. É o único formato e esta é a única conferência. Ela:
  *
  *   - lê a montagem pelo leitor da montagem persistida (formato v5 válido);
- *   - executa a receita de cada peça (sem órfão) e junta as peças numa montagem resolvida na pose do mundo, na ordem das
+ *   - executa a receita de cada peça (sem órfão; a instância sem posição por porta toma a `pose` que declara, ou a identidade, e a posição leva o `giro` dela) e junta as peças numa montagem resolvida na pose do mundo, na ordem das
  *     etapas, o mesmo que o resolvedor faz para uma montagem de peças com `posicoes` por porta ou sem pose nenhuma (o
  *     resolvedor é assíncrono e a aprovação não é; a posição por porta usa as mesmas funções dele, `poseQueEncaixa` e
  *     `interfaceNoMundo`, e a prova de que as duas resoluções dão o mesmo curso está nos testes das famílias);
@@ -34,13 +34,13 @@ function posesDaMontagem(montagem, neutros) {
   const porId = new Map(montagem.instancias.map((instancia) => [instancia.id, instancia]));
   for (const id of montagem.etapas ?? montagem.instancias.map((instancia) => instancia.id)) {
     const posicao = (montagem.posicoes ?? []).find((item) => item.instancia === id);
-    if (!posicao) { poses.set(id, IDENTIDADE); continue; }
+    if (!posicao) { poses.set(id, porId.get(id).pose ?? IDENTIDADE); continue; }
     const propria = neutros[porId.get(id).alvo.ref].portas.get(posicao.porta);
     const poseDaVizinha = poses.get(posicao.em.instancia);
     const vizinha = poseDaVizinha && neutros[porId.get(posicao.em.instancia).alvo.ref].portas.get(posicao.em.porta);
     if (!propria) throw new Error(`a peça '${id}' não publica a porta '${posicao.porta}'`);
     if (!vizinha) throw new Error(`a peça '${posicao.em.instancia}' não publica a porta '${posicao.em.porta}' ou não vem antes de '${id}' nas etapas`);
-    const { pose } = poseQueEncaixa(propria.interface, interfaceNoMundo(vizinha.interface, poseDaVizinha), posicao.afastamento / UNIDADES_DE_PARAMETRO[posicao.unidade]);
+    const { pose } = poseQueEncaixa(propria.interface, interfaceNoMundo(vizinha.interface, poseDaVizinha), posicao.afastamento / UNIDADES_DE_PARAMETRO[posicao.unidade], posicao.giro ?? 0);
     poses.set(id, { rotacao: pose.rotacao.map((linha) => linha.slice()), deslocamento: pose.deslocamento.slice() });
   }
   return poses;
@@ -51,7 +51,7 @@ function posesDaMontagem(montagem, neutros) {
  * hash, hashesDasPecas }`, com `resolvida` (a montagem na pose do mundo, o que `conferirArticulacao` lê) e `hash` nulos
  * quando a montagem nem chegou a existir. `execucao` é a do registro da família (composições e operações).
  */
-export function resolverMontagemDaFamilia(familia, parametros, execucao) {
+export function resolverMontagemDaFamilia(familia, parametros, execucao, { neutros: memoria = null } = {}) {
   const problemas = [];
   let gerada;
   try {
@@ -61,14 +61,17 @@ export function resolverMontagemDaFamilia(familia, parametros, execucao) {
     return { problemas: [problema('montagem-invalida', `a montagem v5 que a família gera não é válida: ${erro.message}`)], gerada: null, resolvida: null, hash: null, hashesDasPecas: {} };
   }
   const { montagem, receitas, articulacoes } = gerada;
-  if (montagem.instancias.some((instancia) => instancia.pose !== undefined || instancia.alvo?.tipo !== 'peca')) {
-    return { problemas: [problema('montagem-nao-conferivel', 'a conferência da aprovação junta peças soltas, na pose do mundo ou por porta; a montagem gerada traz pose ou submontagem')], gerada, resolvida: null, hash: null, hashesDasPecas: {} };
+  if (montagem.instancias.some((instancia) => instancia.alvo?.tipo !== 'peca')) {
+    return { problemas: [problema('montagem-nao-conferivel', 'a conferência da aprovação junta peças soltas, na pose do mundo ou por porta; a montagem gerada traz submontagem')], gerada, resolvida: null, hash: null, hashesDasPecas: {} };
   }
   const neutros = {};
   const hashesDasPecas = {};
   for (const ref of ordenar(Object.keys(receitas))) {
     try {
-      const { neutro } = executarReceita(receitas[ref], execucao);
+      /* `memoria` (um Map, opcional): a mesma receita não é executada duas vezes por quem junta várias montagens (o neutro é só de leitura) */
+      const chaveDaReceita = memoria ? JSON.stringify(receitas[ref]) : null;
+      let neutro = memoria?.get(chaveDaReceita);
+      if (!neutro) { ({ neutro } = executarReceita(receitas[ref], execucao)); memoria?.set(chaveDaReceita, neutro); }
       if (neutro.orfaos.length) problemas.push(problema('peca-com-orfaos', `a peça '${ref}' da montagem deixou ${neutro.orfaos.length} passo(s) sem efeito; o primeiro: ${neutro.orfaos[0].op}: ${neutro.orfaos[0].motivo}`));
       neutros[ref] = neutro;
       hashesDasPecas[ref] = sha256Hex(JSON.stringify(neutroCanonico(neutro)));

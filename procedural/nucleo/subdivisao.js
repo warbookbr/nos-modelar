@@ -28,6 +28,7 @@
  */
 
 import { memoizarPura } from './memoria-de-pura.js';
+import { matrizPorLinhas, paraDensa, cotaDeVarah, fatorarCholesky, resolverCholesky, somaDasColunasAbsolutas, estimarNorma1, ordemDeGrauMinimo, fatorarLUEsparso, resolverLUEsparso, baseDoNucleo, fatorarSelaPorSchur } from './algebra-esparsa.js';
 
 export const NITIDEZ_INFINITA = Infinity;
 export const NITIDEZ_VIVA = 10;
@@ -394,6 +395,19 @@ export function limitesDaGaiola(gaiola) {
   return limitesInternos(gaiola.vertices, gaiola.faces, nitidez, C, gaiola.borda ?? 'suave', facesDoV);
 }
 
+/** linhasDoLimite(gaiola, indices) -> para cada índice, a linha esparsa do ponto limite dele, [[vértice, peso], ...] sem os pesos nulos:
+ *  o ponto limite do vértice i é Σ peso · gaiola[vértice]. É a linha W_i do ajuste às medidas, exposta para medir a estrutura do sistema
+ *  (não nulos, banda e preenchimento) sem montá-lo. */
+export function linhasDoLimite(gaiola, indices) {
+  const { nitidez, C, facesDoV } = prepararLimite(gaiola);
+  const borda = gaiola.borda ?? 'suave';
+  return indices.map((i) => {
+    const est = estrelaDe(gaiola.vertices, gaiola.faces, facesDoV[i], nitidez, i);
+    const w = pesosDaEstrela(est, C.has(i), borda);
+    return est.globais.map((j, c) => [j, w[c]]).filter(([, p]) => p !== 0);
+  });
+}
+
 /* Pesos do ponto limite: o ponto limite é linear nas posições da estrela, e os pesos saem do próprio cálculo aplicado à
  * base, três vértices por vez (um em cada eixo). O resultado é o mesmo nos três eixos. */
 function pesosDaEstrela(estrela, canto, borda) {
@@ -418,6 +432,9 @@ function pesosDaEstrela(estrela, canto, borda) {
  * não é o que limita, porque com ganho 100 o erro dele fica perto de 1e-14 da escala da peça. Pivô nulo é sistema
  * singular e falha com os pontos do vetor nulo. */
 export const GANHO_MAXIMO_DAS_MEDIDAS = 100;
+/** no ajuste com a curvatura normal sem cota exata, o ganho estimado (uma cota inferior, de Hager e Higham) só dispensa a conta exata
+ *  quando fica abaixo do limite dividido por esta margem: o estimador erra para menos raramente mais que 3 vezes */
+export const MARGEM_DA_ESTIMATIVA_DO_GANHO = 10;
 export const TOLERANCIA_DAS_MEDIDAS = 1e-6;
 
 export class ErroDasMedidas extends TypeError {
@@ -437,31 +454,34 @@ export function ajustarGaiolaAsMedidas(gaiola, medidas) {
   const M = [...new Set(medidas)].sort((a, b) => a - b);
   const linha = new Map(M.map((i, r) => [i, r]));
   const n = M.length;
-  const A = Array.from({ length: n }, () => new Array(n).fill(0));
+  const A = matrizPorLinhas(n);
   const B = M.map((i) => {
     const est = estrelaDe(P, F, facesDoV[i], nitidez, i);
     const w = pesosDaEstrela(est, C.has(i), borda);
     const b = [...P[i]]; const r = linha.get(i);
     est.globais.forEach((j, c) => {
       const k = linha.get(j);
-      if (k !== undefined) A[r][k] += w[c];
+      if (k !== undefined) { if (w[c] !== 0) A.somar(r, k, w[c]); }
       else { b[0] -= w[c] * P[j][0]; b[1] -= w[c] * P[j][1]; b[2] -= w[c] * P[j][2]; }
     });
     return b;
   });
-  const lu = fatorarLU(A);
-  if (lu.singularEm >= 0) {
-    const x = vetorNulo(lu, lu.singularEm); const maior = Math.max(...x.map(Math.abs));
-    throw new ErroDasMedidas('as medidas formam sistema singular, porque a superfície limite não separa estes pontos', M.filter((_, r) => Math.abs(x[r]) > 1e-9 * maior));
-  }
-  const inversa = M.map((_, c) => resolverLU(lu, M.map((__, r) => (r === c ? 1 : 0)))); // colunas da inversa
+  /* o LU esparso que repete a aritmética da eliminação densa: o ajuste só com exatas guarda a saída das fixtures bit a bit */
+  const lu = fatorarLUEsparso(A, { comoADensa: true });
+  if (lu.deficientes.length) throw new ErroDasMedidas('as medidas formam sistema singular, porque a superfície limite não separa estes pontos', baseDoNucleo(lu).map((r) => M[r]));
+  /* o ganho ‖W_MM⁻¹‖∞ pelas colunas da inversa, uma resolução por vez, sem guardá-las; na recusa, a linha do pior vértice sai das mesmas
+     colunas, resolvidas de novo */
+  const somas = new Float64Array(n); const e = new Array(n).fill(0);
+  const coluna = (c) => { e[c] = 1; const col = resolverLUEsparso(lu, e); e[c] = 0; return col; };
+  for (let c = 0; c < n; c++) { const col = coluna(c); for (let r = 0; r < n; r++) somas[r] += Math.abs(col[r]); }
   let ganho = 0, pior = 0;
-  for (let r = 0; r < n; r++) { let s = 0; for (let c = 0; c < n; c++) s += Math.abs(inversa[c][r]); if (s > ganho) { ganho = s; pior = r; } }
+  for (let r = 0; r < n; r++) if (somas[r] > ganho) { ganho = somas[r]; pior = r; }
   if (ganho > GANHO_MAXIMO_DAS_MEDIDAS) {
-    const maior = Math.max(...inversa.map((col) => Math.abs(col[pior])));
-    throw new ErroDasMedidas(`as medidas formam sistema mal condicionado (ganho ${ganho.toPrecision(3)}, acima de ${GANHO_MAXIMO_DAS_MEDIDAS})`, M.filter((_, c) => Math.abs(inversa[c][pior]) >= 0.01 * maior));
+    const linhaDoPior = M.map((_, c) => Math.abs(coluna(c)[pior]));
+    const maior = Math.max(...linhaDoPior);
+    throw new ErroDasMedidas(`as medidas formam sistema mal condicionado (ganho ${ganho.toPrecision(3)}, acima de ${GANHO_MAXIMO_DAS_MEDIDAS})`, M.filter((_, c) => linhaDoPior[c] >= 0.01 * maior));
   }
-  const eixos = [0, 1, 2].map((ax) => resolverLU(lu, B.map((b) => b[ax])));
+  const eixos = [0, 1, 2].map((ax) => resolverLUEsparso(lu, B.map((b) => b[ax])));
   const V = P.map((p) => [...p]);
   M.forEach((i, r) => { V[i] = [eixos[0][r], eixos[1][r], eixos[2][r]]; });
   // conferência independente dos pesos: o ponto limite recalculado pela geometria da gaiola nova
@@ -474,7 +494,9 @@ export function ajustarGaiolaAsMedidas(gaiola, medidas) {
   return { vertices: V, ganho, residuos };
 }
 
-/* A ENERGIA DE VARIAÇÃO DE CURVATURA (`regularizacao: { tipo: 'variacaoDeCurvatura' }` do ajuste com peso). No vértice regular (valência
+/* A ENERGIA DE VARIAÇÃO DE CURVATURA NO PARÂMETRO. Até 2026-11-22 era a do ajuste com `regularizacao: { tipo: 'variacaoDeCurvatura' }`;
+ * hoje o ajuste usa a curvatura normal (`energiaDeCurvaturaNormal`, abaixo), e esta fica como medida, para as bancadas de prova
+ * compararem as duas. No vértice regular (valência
  * 4, quatro faces de quatro lados, fora da borda livre, sem canto declarado e sem aresta de vinco) as derivadas segundas da superfície
  * limite, no parâmetro da gaiola (uma aresta é uma unidade), saem do anel 3×3 P_ab (a, b em −1, 0, 1) pelos estênceis da B-spline bicúbica:
  *
@@ -488,7 +510,7 @@ export function ajustarGaiolaAsMedidas(gaiola, medidas) {
  * entram como pontos do anel dos vizinhos regulares. `onda` é o comprimento de onda em que a energia e a cota de peso 1 pesam o mesmo (a
  * senoide de comprimento `onda` cotada com peso 1 sai com metade da amplitude no contínuo); o padrão é ARESTAS_POR_ONDA passos, e a onda
  * declarada fora de ONDA_MINIMA_EM_PASSOS a ONDA_MAXIMA_EM_PASSOS passos é recusada (`ErroDaOnda`).
- * LIMITE MEDIDO, QUE IMPEDE O USO EM RECEITA: a energia cobra a derivada segunda do vetor posição no parâmetro, e o esticamento do
+ * O LIMITE MEDIDO, QUE A TIROU DO AJUSTE: a energia cobra a derivada segunda do vetor posição no parâmetro, e o esticamento do
  * parâmetro ao longo da superfície conta como curvatura. Onde o espaçamento da gaiola muda de um lado de uma curva para o outro, a
  * superfície se afasta da forma (com a razão 2 entre os espaçamentos, o paraboloide de raio 0,5 m vai de 0,99 para 3,27 mm). A medida
  * no espaço que continua linear nos três eixos separados (as diferenças divididas pelos comprimentos das arestas) corrige isso em parte e
@@ -610,6 +632,337 @@ export function energiaDeVariacaoDeCurvatura(gaiola, { onda = null } = {}) {
   return { onda: ondaUsada, passo, termos, derivadas, valor };
 }
 
+/* A CURVATURA NORMAL LINEARIZADA (a energia que o ajuste com `regularizacao: { tipo: 'variacaoDeCurvatura' }` usa). No vértice regular i
+ * (a mesma regra da energia acima), com o anel 3×3 e os estênceis da B-spline bicúbica, uma gaiola BASE dá as tangentes do limite
+ * S_u = Σ d_a m_b B_ab e S_v = Σ m_a d_b B_ab, a normal n = S_u × S_v / |S_u × S_v| e a métrica E = |S_u|², G = |S_v|², e os quatro
+ * ficam congelados. As três curvaturas são lineares na gaiola x:
+ *
+ *   κ_uu = n · S_uu(x) / E,     κ_uv = √2 n · S_uv(x) / √(E G),     κ_vv = n · S_vv(x) / G.
+ *
+ * Sobre a própria base, κ_uu e κ_vv são a curvatura normal exata do limite nas direções u e v; por isso a energia não depende do
+ * parâmetro e é nula na esfera, no cilindro e no plano, e não na quadrática inclinada, cuja curvatura varia de fato no espaço. A energia
+ * soma, em cada aresta (s, t) entre dois vértices regulares, (onda/2π)⁶/ℓ_st² Σ_c (κ_c(s) − κ_c(t))², com os eixos alinhados pela aresta
+ * e ℓ_st o comprimento da aresta na base. A medida da derivada do vetor posição (a energia acima) contava o esticamento do parâmetro como
+ * curvatura, e na grade de razão 2 levava o paraboloide de 0,89 para 3,27 mm; esta o leva a 0,72 (banco de provas
+ * `superficie-g2-2026-11-22`). Devolve { onda, passo, termos, valor(vertices) }, com `termos` em ordem fixa de { aresta, peso, linhas }:
+ * cada linha uma lista [[vértice, [gx, gy, gz]], ...], e o termo Σ_j g_j · x_j. */
+export function energiaDeCurvaturaNormal(gaiola, base = gaiola.vertices, { onda = null } = {}) {
+  const P = gaiola.vertices; const F = gaiola.faces; const n = P.length;
+  const { nitidez, C } = prepararLimite(gaiola);
+  const { arestas } = arestasDa(F);
+  const grau = new Array(n).fill(0); const fora = new Set(C);
+  for (const { a, b, faces } of arestas) {
+    grau[a]++; grau[b]++;
+    if (faces.length !== 2) { fora.add(a); fora.add(b); }
+    if ((nitidez.get(chave(a, b)) ?? 0) > 0) { fora.add(a); fora.add(b); }
+  }
+  const passo = passoDaGaiola(P, F);
+  if (!(passo > 0)) throw new TypeError('subdivisão: a regularizacao pede uma gaiola com arestas de comprimento maior que zero');
+  if (onda !== null && !(onda >= ONDA_MINIMA_EM_PASSOS * passo && onda <= ONDA_MAXIMA_EM_PASSOS * passo)) throw new ErroDaOnda(onda, passo);
+  const ondaUsada = onda ?? ARESTAS_POR_ONDA * passo;
+  const facesDoV = facesPorVertice(n, F);
+  const voltas = new Array(n).fill(undefined);
+  const volta = (i) => {
+    if (voltas[i] !== undefined) return voltas[i];
+    let r = null;
+    if (!fora.has(i) && grau[i] === 4 && facesDoV[i].length === 4 && facesDoV[i].every((fi) => F[fi].length === 4)) {
+      const seguinte = new Map();
+      for (const fi of facesDoV[i]) { const f = F[fi]; const k = f.indexOf(i); seguinte.set(f[(k + 1) % 4], { b: f[(k + 3) % 4], d: f[(k + 2) % 4] }); }
+      const viz = [Math.min(...seguinte.keys())]; const diag = [];
+      for (let k = 0; k < 4; k++) { const s = seguinte.get(viz[k]); if (!s) break; diag.push(s.d); if (k < 3) viz.push(s.b); }
+      if (diag.length === 4 && new Set(viz).size === 4 && seguinte.get(viz[3]).b === viz[0]) r = { viz, diag };
+    }
+    voltas[i] = r;
+    return r;
+  };
+  /* o anel 3×3 do vértice i com +u no k-ésimo vizinho, as tangentes do limite na base e a normal */
+  const quadro = (i, k) => {
+    const { viz, diag } = volta(i); const v = (j) => viz[(k + j) % 4]; const q = (j) => diag[(k + j) % 4];
+    const anel = [[q(2), v(2), q(1)], [v(3), i, v(1)], [q(3), v(0), q(0)]];
+    const Su = [0, 0, 0]; const Sv = [0, 0, 0];
+    for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) {
+      const p = base[anel[a][b]]; const wu = PRIMEIRA_DO_ANEL[a] * MASSA_DO_ANEL[b]; const wv = MASSA_DO_ANEL[a] * PRIMEIRA_DO_ANEL[b];
+      for (let x = 0; x < 3; x++) { Su[x] += wu * p[x]; Sv[x] += wv * p[x]; }
+    }
+    const c = [Su[1] * Sv[2] - Su[2] * Sv[1], Su[2] * Sv[0] - Su[0] * Sv[2], Su[0] * Sv[1] - Su[1] * Sv[0]];
+    const lc = Math.hypot(c[0], c[1], c[2]);
+    return { anel, Su, Sv, nn: [c[0] / lc, c[1] / lc, c[2] / lc] };
+  };
+  /* as três curvaturas no vértice i com +u no k-ésimo vizinho, como listas [vértice, vetor] (o vetor já multiplicado pela normal) */
+  const curvaturas = (i, k) => {
+    const { anel, Su, Sv, nn } = quadro(i, k);
+    const E = Su[0] * Su[0] + Su[1] * Su[1] + Su[2] * Su[2]; const G = Sv[0] * Sv[0] + Sv[1] * Sv[1] + Sv[2] * Sv[2]; const raiz = Math.sqrt(E * G);
+    const uu = []; const uv = []; const vv = [];
+    for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) {
+      const j = anel[a][b];
+      uu.push([j, (SEGUNDA_DO_ANEL[a] * MASSA_DO_ANEL[b]) / E]); vv.push([j, (MASSA_DO_ANEL[a] * SEGUNDA_DO_ANEL[b]) / G]);
+      if (PRIMEIRA_DO_ANEL[a] * PRIMEIRA_DO_ANEL[b] !== 0) uv.push([j, (Math.SQRT2 * PRIMEIRA_DO_ANEL[a] * PRIMEIRA_DO_ANEL[b]) / raiz]);
+    }
+    return { n: nn, linhas: [uu, uv, vv] };
+  };
+  const K = (ondaUsada / (2 * Math.PI)) ** 6;
+  const termos = [];
+  for (const [s, t] of arestas.map(({ a, b }) => (a < b ? [a, b] : [b, a])).sort((x, y) => x[0] - y[0] || x[1] - y[1])) {
+    if (!volta(s) || !volta(t)) continue;
+    /* em s, +u é t; em t, +u é o vizinho oposto a s, e o +v dos dois cai do mesmo lado porque a malha é orientada */
+    const cs = curvaturas(s, volta(s).viz.indexOf(t)); const ct = curvaturas(t, (volta(t).viz.indexOf(s) + 2) % 4);
+    const linhas = [0, 1, 2].map((c) => {
+      const m = new Map();
+      const soma = (j, w, nn) => { const g = m.get(j) ?? [0, 0, 0]; g[0] += w * nn[0]; g[1] += w * nn[1]; g[2] += w * nn[2]; m.set(j, g); };
+      for (const [j, w] of cs.linhas[c]) soma(j, w, cs.n);
+      for (const [j, w] of ct.linhas[c]) soma(j, -w, ct.n);
+      return [...m].sort((x, y) => x[0] - y[0]);
+    });
+    const l = Math.hypot(base[s][0] - base[t][0], base[s][1] - base[t][1], base[s][2] - base[t][2]);
+    termos.push({ aresta: [s, t], peso: K / (l * l), linhas });
+  }
+  const valor = (V) => {
+    let soma = 0;
+    for (const { peso, linhas } of termos) for (const l of linhas) { let r = 0; for (const [j, g] of l) r += g[0] * V[j][0] + g[1] * V[j][1] + g[2] * V[j][2]; soma += peso * r * r; }
+    return soma;
+  };
+  /* a normal do limite na base em cada vértice regular, a mesma de qualquer vizinho como +u (girar o anel gira S_u e S_v juntos) */
+  const normais = Array.from({ length: n }, (_, i) => (volta(i) ? quadro(i, 0).nn : null));
+  return { onda: ondaUsada, passo, termos, valor, normais };
+}
+
+/** as vezes que o ajuste com a curvatura normal refaz a conta, cada uma linearizada na gaiola da anterior: na grade de razão 2 a mudança
+ *  entre duas seguidas cai de 0,26 mm na segunda para 0,001 mm na quinta, e o cilindro passa de 0,365 para 0,268 mm na quarta */
+export const ITERACOES_DA_CURVATURA = 4;
+
+/* a normal do limite em cada vértice da gaiola: a dada (a fórmula fechada do vértice regular) ou, no que falta, a do oráculo, o canto de
+   uma face que o tem */
+function normaisDoLimite(gaiola, dadas) {
+  const N = dadas.slice();
+  if (!gaiola.faces.some((f) => f.some((v) => !N[v]))) return N;
+  /* o ponto limite só dos vértices que faltam, para conferir o canto que o oráculo avaliou */
+  const sup = superficieLimite(gaiola); const { nitidez, C, facesDoV } = prepararLimite(gaiola); const CANTO = [[0, 0], [1, 0], [1, 1], [0, 1]];
+  const L = new Map(); const limite = (v) => { if (!L.has(v)) L.set(v, limiteDaEstrela(estrelaDe(gaiola.vertices, gaiola.faces, facesDoV[v], nitidez, v), C.has(v), gaiola.borda ?? 'suave')); return L.get(v); };
+  gaiola.faces.forEach((f, fi) => f.forEach((v, k) => {
+    if (N[v]) return;
+    const a = f.length === 4 ? sup.avaliar(fi, ...CANTO[k]) : sup.avaliar(fi, 0, 0, { canto: k });
+    const l = limite(v);
+    if (a.normal && Math.hypot(a.ponto[0] - l[0], a.ponto[1] - l[1], a.ponto[2] - l[2]) < 1e-9) N[v] = a.normal;
+  }));
+  const falta = N.findIndex((nn, j) => !nn && gaiola.faces.some((f) => f.includes(j)));
+  if (falta >= 0) throw new TypeError(`subdivisão: a curvatura normal não achou a normal do limite no vértice ${falta}`);
+  return N;
+}
+
+/* O AJUSTE COM A CURVATURA NORMAL. A incógnita é um deslocamento por vértice na normal do limite da base, e no vértice de cada cota exata
+ * mais duas, nas tangentes: x_j = B_j + Σ z_k d_k. O sistema é um só, nos três eixos juntos:
+ *
+ *   Σ p_i (N_i · (L_i(x) − a_i))² + E_normal(x) + 1e-9 Σ z_k²      sujeita a  L_k(x) = a_k  nos três eixos, para cada k exato.
+ *
+ * A cota com peso pesa só na normal: a tangente dela não muda a forma, e é a que a energia deixa escorregar ao longo da superfície. A
+ * cota exata fica o contrato de sempre, o ponto limite no ponto declarado a TOLERANCIA_DAS_MEDIDAS. A primeira conta usa a gaiola
+ * declarada como base, e cada uma das ITERACOES_DA_CURVATURA − 1 seguintes usa a gaiola da anterior, com as mesmas cotas: a normal e a
+ * métrica congeladas na declarada deixam de valer onde a conta move as tangentes (a grade de razão 2). Sem cota exata o sistema vai ao
+ * Cholesky esparso; com elas, ao complemento de Schur; quando o Cholesky para, à eliminação densa, que `denso` força. A ordem de
+ * eliminação e a análise simbólica da primeira conta servem às seguintes, e H se monta só na parte de cima e se espelha. O ganho é o da
+ * última conta, a maior soma, por vértice, do quanto a gaiola anda por unidade de cota. Sem cota exata ele sai da estimativa de Hager e
+ * Higham (`estimarNorma1`, umas vinte resoluções, `ganhoEstimado: true`), e a conta exata, uma resolução por cota, só roda quando a
+ * estimativa passa de GANHO_MAXIMO_DAS_MEDIDAS / MARGEM_DA_ESTIMATIVA_DO_GANHO; com cota exata ela roda sempre, pela sela sem o refinamento iterativo (o
+ * ganho muda a 1e-8 relativo e custa um terço). No quarto traseiro de uma
+ * lataria, com 4.255 e 10.220 incógnitas, a conta exata levava dois terços do ajuste. */
+function ajusteDaCurvaturaNormal({ gaiola, energia, M, exatos, comPeso, pesoDe, linhaDe, denso }) {
+  const P = gaiola.vertices; const nV = P.length;
+  /* a ordem de eliminação sai da primeira conta e serve às seguintes: a estrutura de H é a mesma, e qualquer ordem dá o fator certo */
+  let ordem = null; let simbolico = null;
+  const umaConta = (B, comGanho) => {
+    const gB = { ...gaiola, vertices: B };
+    const curvatura = energiaDeCurvaturaNormal(gaiola, B, { onda: energia.onda });
+    const N = normaisDoLimite(gB, curvatura.normais);
+    const direcoes = []; const doVertice = Array.from({ length: nV }, () => []);
+    for (let j = 0; j < nV; j++) { if (!N[j]) continue; doVertice[j].push(direcoes.length); direcoes.push({ j, d: N[j] }); }
+    for (const i of exatos) {
+      const nn = N[i]; const ax = Math.abs(nn[0]) <= Math.abs(nn[1]) && Math.abs(nn[0]) <= Math.abs(nn[2]) ? [1, 0, 0] : (Math.abs(nn[1]) <= Math.abs(nn[2]) ? [0, 1, 0] : [0, 0, 1]);
+      const c = [nn[1] * ax[2] - nn[2] * ax[1], nn[2] * ax[0] - nn[0] * ax[2], nn[0] * ax[1] - nn[1] * ax[0]]; const lc = Math.hypot(c[0], c[1], c[2]);
+      const t1 = [c[0] / lc, c[1] / lc, c[2] / lc]; const t2 = [nn[1] * t1[2] - nn[2] * t1[1], nn[2] * t1[0] - nn[0] * t1[2], nn[0] * t1[1] - nn[1] * t1[0]];
+      for (const d of [t1, t2]) { doVertice[i].push(direcoes.length); direcoes.push({ j: i, d }); }
+    }
+    const nZ = direcoes.length;
+    /* a linha Σ g_j · x_j em z: a constante sobre a base e os coeficientes [k, g_j · d_k], somados por k */
+    const emZ = (linha) => {
+      let c0 = 0; const coef = new Map();
+      for (const [j, g] of linha) { c0 += g[0] * B[j][0] + g[1] * B[j][1] + g[2] * B[j][2]; for (const k of doVertice[j]) { const d = direcoes[k].d; const w = g[0] * d[0] + g[1] * d[1] + g[2] * d[2]; if (w !== 0) coef.set(k, (coef.get(k) ?? 0) + w); } }
+      return { c0, coef: [...coef].sort((a, b) => a[0] - b[0]) };
+    };
+    const doLimite = (i, e) => { const { globais, w } = linhaDe.get(i); const l = []; globais.forEach((j, c) => { if (w[c] !== 0) l.push([j, [w[c] * e[0], w[c] * e[1], w[c] * e[2]]]); }); return l; };
+    const H = matrizPorLinhas(nZ); const rhs = new Array(nZ).fill(0);
+    for (let k = 0; k < nZ; k++) H.somar(k, k, RESTO_DO_DESLOCAMENTO);
+    /* só a parte de cima (r ≤ c, com coef em ordem de coluna), espelhada depois: H sai simétrica bit a bit e a montagem custa a metade */
+    const quadrado = (peso, { c0, coef }, alvo) => {
+      for (let a = 0; a < coef.length; a++) { const [r, wr] = coef[a]; const pw = peso * wr; for (let b = a; b < coef.length; b++) H.somar(r, coef[b][0], pw * coef[b][1]); rhs[r] += pw * (alvo - c0); }
+    };
+    const sensibilidade = [];
+    for (const i of comPeso) {
+      const p = pesoDe.get(i); const l = emZ(doLimite(i, N[i])); quadrado(p, l, N[i][0] * P[i][0] + N[i][1] * P[i][1] + N[i][2] * P[i][2]);
+      sensibilidade.push(new Map(l.coef.map(([r, w]) => [r, p * w])));
+    }
+    for (const { peso, linhas } of curvatura.termos) for (const l of linhas) quadrado(peso, emZ(l), 0);
+    for (let r = 0; r < nZ; r++) for (const [c, v] of H.linhas[r]) if (c > r) H.linhas[c].set(r, v);
+    const restricoes = [];
+    for (const i of exatos) for (const e of [[1, 0, 0], [0, 1, 0], [0, 0, 1]]) { const { c0, coef } = emZ(doLimite(i, e)); restricoes.push({ i, coef, alvo: e[0] * P[i][0] + e[1] * P[i][1] + e[2] * P[i][2] - c0 }); }
+    const nR = restricoes.length;
+    let resolver = null; let fator = null; let resolverDoGanho = null;
+    if (!denso && nR === 0) {
+      ordem ??= ordemDeGrauMinimo(H);
+      fator = fatorarCholesky(H, ordem, { simbolico });
+      if (fator.naoPositivaEm === undefined) { simbolico = fator.simbolico; resolver = (b) => ({ x: resolverCholesky(fator, b), mu: [] }); } else fator = null;
+    } else if (!denso) {
+      ordem ??= ordemDeGrauMinimo(H);
+      const sela = fatorarSelaPorSchur(H, restricoes.map((r) => r.coef), { ordem });
+      if (sela?.nucleo) throw new ErroDasMedidas('as medidas formam sistema singular, porque a superfície limite não separa estes pontos', [...new Set(sela.nucleo.map((s) => restricoes[s].i))].sort((a, b) => a - b));
+      /* o ganho é um tamanho, comparado com 100: as colunas dele dispensam o refinamento, que triplica a conta */
+      if (sela) { resolver = (b, g) => sela.resolver(b, g, { refinar: PASSOS_DE_REFINAMENTO }); resolverDoGanho = (b, g) => sela.resolver(b, g); }
+    }
+    if (!resolver) {
+      const n = nZ + nR;
+      const A = paraDensa({ n, linhas: [...H.linhas, ...Array.from({ length: nR }, () => new Map())].map((l) => new Map(l)) });
+      restricoes.forEach(({ coef }, s) => { for (const [c, w] of coef) { A[nZ + s][c] += w; A[c][nZ + s] += w; } });
+      const lu = fatorarLU(A);
+      if (lu.singularEm >= 0) throw new ErroDasMedidas('as medidas formam sistema singular, porque a superfície limite não separa estes pontos', M);
+      resolver = (b, g) => { const x = resolverLU(lu, [...b, ...(g ?? new Array(nR).fill(0))]); return { x: x.slice(0, nZ), mu: x.slice(nZ) }; };
+    }
+    const { x: z } = resolver(rhs, restricoes.map((r) => r.alvo));
+    const V = B.map((p) => [...p]);
+    direcoes.forEach(({ j, d }, k) => { V[j][0] += z[k] * d[0]; V[j][1] += z[k] * d[1]; V[j][2] += z[k] * d[2]; });
+    let ganho = 0; let ganhoEstimado = false;
+    /* sem cota exata, o ganho é ‖H⁻¹ S‖∞ (uma direção por vértice), igual a ‖(H⁻¹ S)ᵀ‖₁, e o estimador o tira de umas vinte resoluções;
+       ele é uma soma que o sistema atinge, e a conta exata, uma resolução por cota, só roda quando ele passa do limite sobre a margem */
+    if (comGanho && fator && sensibilidade.length) {
+      const colunas = sensibilidade.map((s) => [...s]);
+      const est = estimarNorma1({
+        n: nZ,
+        aplicar: (x) => { const h = resolverCholesky(fator, x); return colunas.map((c) => { let v = 0; for (const [r, w] of c) v += w * h[r]; return v; }); },
+        aplicarTransposta: (xi) => { const u = new Array(nZ).fill(0); colunas.forEach((c, t) => { for (const [r, w] of c) u[r] += w * xi[t]; }); return resolverCholesky(fator, u); },
+      });
+      if (est.estimativa * MARGEM_DA_ESTIMATIVA_DO_GANHO <= GANHO_MAXIMO_DAS_MEDIDAS) { ganho = est.estimativa; ganhoEstimado = true; }
+    }
+    if (comGanho && !ganhoEstimado) {
+      let somas;
+      /* sem cota exata, as colunas vão em blocos pelo fator (os mesmos números que uma a uma); com elas, uma a uma pela sela */
+      if (fator) somas = somaDasColunasAbsolutas(fator, sensibilidade.map((s) => [...s]), { grupo: Int32Array.from(direcoes, (d) => d.j), tamanho: nV });
+      else {
+        somas = new Float64Array(nV); const zeroX = new Array(nZ).fill(0); const zeroG = new Array(nR).fill(0);
+        const acumular = (x) => { for (let k = 0; k < nZ; k++) somas[direcoes[k].j] += Math.abs(x[k]); };
+        const umaColuna = resolverDoGanho ?? resolver;
+        for (const s of sensibilidade) { for (const [r, v] of s) zeroX[r] = v; acumular(umaColuna(zeroX, zeroG).x); for (const [r] of s) zeroX[r] = 0; }
+        for (let t = 0; t < nR; t++) { zeroG[t] = 1; acumular(umaColuna(zeroX, zeroG).x); zeroG[t] = 0; }
+      }
+      let pior = 0;
+      for (let j = 0; j < nV; j++) if (somas[j] > ganho) { ganho = somas[j]; pior = j; }
+      if (ganho > GANHO_MAXIMO_DAS_MEDIDAS) throw new ErroDasMedidas(`as medidas formam sistema mal condicionado (ganho ${ganho.toPrecision(3)}, acima de ${GANHO_MAXIMO_DAS_MEDIDAS}), com o pior no vértice ${pior}`, M);
+    }
+    return { V, ganho, ganhoEstimado, curvatura };
+  };
+  let B = P; let r = null; const mudancas = [];
+  for (let it = 0; it < ITERACOES_DA_CURVATURA; it++) {
+    r = umaConta(B, it === ITERACOES_DA_CURVATURA - 1);
+    if (it > 0) { let m = 0; for (let j = 0; j < nV; j++) m = Math.max(m, Math.hypot(r.V[j][0] - B[j][0], r.V[j][1] - B[j][1], r.V[j][2] - B[j][2])); mudancas.push(m); }
+    B = r.V;
+  }
+  return { vertices: r.V, ganho: r.ganho, ganhoEstimado: r.ganhoEstimado, curvatura: r.curvatura, mudancas };
+}
+
+/* O ajuste com peso sem cota exata, pelo Cholesky esparso: H = Σ p_i W̃_iᵀ W̃_i + I (ou a energia mais o resto) é simétrica positiva
+ * definida, montada por soma na mesma ordem da matriz densa e fatorada na ordem de grau mínimo. O ganho ‖H⁻¹ S‖∞, com S as colunas
+ * p_i W̃_iᵀ que cada cota move, tem a cota ‖H⁻¹‖∞ ‖S‖∞, e ‖H⁻¹‖∞ a cota de Varah quando H é estritamente diagonal dominante (o caso sem
+ * energia: a diagonal 1 mais a soma dos quadrados passa a soma dos produtos cruzados). Com a cota até GANHO_MAXIMO_DAS_MEDIDAS a recusa
+ * é impossível, a conta exata não roda e o ganho devolvido é a cota (`ganhoPelaCota`). Acima dela roda a conta exata, uma resolução por
+ * cota, e os pontos da recusa saem da resolução na linha do pior vértice (H é simétrica, e a linha dele em H⁻¹ S é Sᵀ H⁻¹ e_pior).
+ * Devolve null quando o Cholesky para, e quem chama cai na eliminação densa, com as recusas dela. */
+function ajustePositivoEsparso({ P, U, comPeso, pesoDe, esparsa }) {
+  const nU = U.length; const H = matrizPorLinhas(nU);
+  const rhs = [0, 1, 2].map((ax) => U.map((j) => P[j][ax]));
+  for (let k = 0; k < nU; k++) H.somar(k, k, 1);
+  const sensibilidade = []; const normaDeS = new Float64Array(nU);
+  for (const i of comPeso) {
+    const { termos, b } = esparsa(i); const p = pesoDe.get(i);
+    for (const [r, wr] of termos) for (const [c, wc] of termos) H.somar(r, c, p * wr * wc);
+    for (const [r, wr] of termos) for (let ax = 0; ax < 3; ax++) rhs[ax][r] += p * wr * (P[i][ax] - b[ax]);
+    const e = new Map(); for (const [r, wr] of termos) e.set(r, (e.get(r) ?? 0) + p * wr);
+    for (const [r, v] of e) normaDeS[r] += Math.abs(v);
+    sensibilidade.push(e);
+  }
+  const fator = fatorarCholesky(H);
+  if (fator.naoPositivaEm !== undefined) return null;
+  let maiorS = 0; for (const v of normaDeS) maiorS = Math.max(maiorS, v);
+  const cota = cotaDeVarah(H) * maiorS;
+  let ganho = cota; let ganhoPelaCota = true;
+  if (!(cota <= GANHO_MAXIMO_DAS_MEDIDAS)) {
+    ganhoPelaCota = false;
+    const somas = new Float64Array(nU); const e = new Array(nU).fill(0);
+    for (const s of sensibilidade) {
+      for (const [r, v] of s) e[r] = v;
+      const coluna = resolverCholesky(fator, e);
+      for (const [r] of s) e[r] = 0;
+      for (let r = 0; r < nU; r++) somas[r] += Math.abs(coluna[r]);
+    }
+    ganho = 0; let pior = 0;
+    for (let r = 0; r < nU; r++) if (somas[r] > ganho) { ganho = somas[r]; pior = r; }
+    if (ganho > GANHO_MAXIMO_DAS_MEDIDAS) {
+      e[pior] = 1; const z = resolverCholesky(fator, e);
+      const linha = sensibilidade.map((s) => { let v = 0; for (const [r, w] of s) v += w * z[r]; return Math.abs(v); });
+      const maior = Math.max(...linha);
+      throw new ErroDasMedidas(`as medidas formam sistema mal condicionado (ganho ${ganho.toPrecision(3)}, acima de ${GANHO_MAXIMO_DAS_MEDIDAS})`, comPeso.filter((_, t) => linha[t] >= 0.01 * maior).sort((a, b) => a - b));
+    }
+  }
+  return { eixos: rhs.map((b) => resolverCholesky(fator, b)), ganho, ganhoPelaCota };
+}
+
+/* os passos de refinamento iterativo da resolução final do ponto de sela (medidos nos testes da energia de curvatura com cotas exatas) */
+const PASSOS_DE_REFINAMENTO = 2;
+
+/* H e o lado direito do bloco de x, os mesmos do caminho positivo definido, montados na mesma ordem */
+function montarH({ P, U, comPeso, pesoDe, esparsa }) {
+  const nU = U.length; const H = matrizPorLinhas(nU);
+  const rhs = [0, 1, 2].map((ax) => U.map((j) => P[j][ax]));
+  for (let k = 0; k < nU; k++) H.somar(k, k, 1);
+  const sensibilidade = [];
+  for (const i of comPeso) {
+    const { termos, b } = esparsa(i); const p = pesoDe.get(i);
+    for (const [r, wr] of termos) for (const [c, wc] of termos) H.somar(r, c, p * wr * wc);
+    for (const [r, wr] of termos) for (let ax = 0; ax < 3; ax++) rhs[ax][r] += p * wr * (P[i][ax] - b[ax]);
+    const e = new Map(); for (const [r, wr] of termos) e.set(r, (e.get(r) ?? 0) + p * wr);
+    sensibilidade.push(e);
+  }
+  return { H, rhs, sensibilidade };
+}
+
+/* O ajuste com peso e cotas exatas, pelo complemento de Schur (`fatorarSelaPorSchur`): o LU esparso do sistema inteiro enche de 6 a 20
+ * vezes mais que o Cholesky do mesmo tamanho, porque as linhas das restrições não têm diagonal. O ganho é o exato, uma resolução por cota,
+ * e os pontos da recusa saem da resolução na linha do pior vértice (o sistema é simétrico). O sistema singular nomeia as cotas exatas na
+ * união dos suportes da base do núcleo, que não depende da ordem. Devolve null quando o Cholesky de H para. */
+function ajusteDeSelaEsparso({ P, U, comPeso, exatos, pesoDe, esparsa }) {
+  const nU = U.length; const nE = exatos.length;
+  const { H, rhs, sensibilidade } = montarH({ P, U, comPeso, pesoDe, esparsa });
+  const g = [[], [], []];
+  const linhasDeG = exatos.map((i, s) => {
+    const { termos, b } = esparsa(i);
+    for (let ax = 0; ax < 3; ax++) g[ax][s] = P[i][ax] - b[ax];
+    return termos;
+  });
+  const sela = fatorarSelaPorSchur(H, linhasDeG);
+  if (!sela) return null;
+  if (sela.nucleo) throw new ErroDasMedidas('as medidas formam sistema singular, porque a superfície limite não separa estes pontos', sela.nucleo.map((s) => exatos[s]).sort((a, b) => a - b));
+  const zeroX = new Array(nU).fill(0); const zeroG = new Array(nE).fill(0);
+  const somas = new Float64Array(nU);
+  const acumular = (x) => { for (let r = 0; r < nU; r++) somas[r] += Math.abs(x[r]); };
+  for (const s of sensibilidade) { for (const [r, v] of s) zeroX[r] = v; acumular(sela.resolver(zeroX, zeroG).x); for (const [r] of s) zeroX[r] = 0; }
+  for (let t = 0; t < nE; t++) { zeroG[t] = 1; acumular(sela.resolver(zeroX, zeroG).x); zeroG[t] = 0; }
+  let ganho = 0, pior = 0;
+  for (let r = 0; r < nU; r++) if (somas[r] > ganho) { ganho = somas[r]; pior = r; }
+  if (ganho > GANHO_MAXIMO_DAS_MEDIDAS) {
+    zeroX[pior] = 1; const { x, mu } = sela.resolver(zeroX, zeroG);
+    const linha = [...sensibilidade.map((s) => { let v = 0; for (const [r, w] of s) v += w * x[r]; return Math.abs(v); }), ...mu.map(Math.abs)];
+    const maior = Math.max(...linha);
+    throw new ErroDasMedidas(`as medidas formam sistema mal condicionado (ganho ${ganho.toPrecision(3)}, acima de ${GANHO_MAXIMO_DAS_MEDIDAS})`, [...comPeso, ...exatos].filter((_, t) => linha[t] >= 0.01 * maior).sort((a, b) => a - b));
+  }
+  return { eixos: rhs.map((f, ax) => sela.resolver(f, g[ax], { refinar: PASSOS_DE_REFINAMENTO }).x), ganho, ganhoPelaCota: false };
+}
+
 /* Medidas com peso: a superfície limite se aproxima das cotas por mínimos quadrados, sem ser forçada a passar por elas,
  * para que muitas cotas lidas de imagem, cada uma com o seu erro, não ondulem a chapa. A medida exata (peso infinito)
  * continua restrição. As incógnitas são as posições x_U de U, os vértices das estrelas dos pontos com peso e os pontos
@@ -630,21 +983,21 @@ export function energiaDeVariacaoDeCurvatura(gaiola, { onda = null } = {}) {
  *   [ H  Gᵀ ] [ x_U ]   [ Σ p_i W̃_iᵀ (a_i − b_i) + c_U ]        H = Σ p_i W̃_iᵀ W̃_i + I,
  *   [ G  0  ] [  μ  ] = [ a_E − b_E                     ]        G = as linhas W̃_k dos pontos exatos,
  *
- * em que μ são os multiplicadores das restrições. Ele se resolve pela mesma eliminação de Gauss em ordem fixa (U e os
- * pontos em ordem crescente de índice), bit a bit. O ganho é o mesmo das medidas exatas: o maior fator pelo qual um erro
- * nas cotas vira deslocamento de um ponto da gaiola, ‖∂x_U/∂a‖∞, calculado resolvendo o sistema para cada cota; acima de
- * GANHO_MAXIMO_DAS_MEDIDAS falha com os pontos que mais pesam, e o sistema singular falha com os pontos do vetor nulo.
+ * em que μ são os multiplicadores das restrições. Sem cota exata não há μ, H é positiva definida e se resolve pelo Cholesky esparso
+ * (`ajustePositivoEsparso`); com cotas exatas, ou quando o Cholesky para, pela eliminação de Gauss em ordem fixa (U e os pontos em ordem
+ * crescente de índice). As duas são determinísticas bit a bit. O ganho é o mesmo das medidas exatas: o maior fator pelo qual um erro
+ * nas cotas vira deslocamento de um ponto da gaiola, ‖∂x_U/∂a‖∞. Sem cota exata e sem a energia, a cota de Varah o limita sem resolver
+ * nada e, quando ela fica até o limite, o ganho devolvido é a cota (`ganhoPelaCota: true`); nos outros casos ele é calculado resolvendo
+ * o sistema para cada cota. Acima de GANHO_MAXIMO_DAS_MEDIDAS falha com os pontos que mais pesam, e o sistema singular falha com os pontos
+ * do vetor nulo.
  *
- * Com `regularizacao: { tipo: 'variacaoDeCurvatura', onda? }` o segundo termo deixa de ser o deslocamento e passa a ser a energia de
- * variação de curvatura da superfície limite (`energiaDeVariacaoDeCurvatura`, com os termos tirados da gaiola declarada), e do
- * deslocamento fica o resto RESTO_DO_DESLOCAMENTO, que só segura o vértice que nenhum termo nem cota alcança:
- *
- *   E(x) = Σ p_i ‖L_i(x) − a_i‖² + E_curvatura(x) + 1e-9 Σ_j ‖x_j − c_j‖²     sujeita às mesmas cotas exatas.
- *
+ * Com `regularizacao: { tipo: 'variacaoDeCurvatura', onda? }` o segundo termo deixa de ser o deslocamento e passa a ser a variação da
+ * curvatura normal da superfície limite (`energiaDeCurvaturaNormal`), a cota com peso pesa só na normal, e do deslocamento fica o resto
+ * RESTO_DO_DESLOCAMENTO, num sistema só nos três eixos que a conta refaz ITERACOES_DA_CURVATURA vezes (`ajusteDaCurvaturaNormal`).
  * Todos os vértices da gaiola são incógnitas, a lista só de cotas exatas é aceita (o ajuste exato de `ajustarGaiolaAsMedidas` não tem
- * regularização), e a saída ganha `regularizacao: { tipo, onda, passo, arestasComTermo, energiaAntes, energiaDepois }`. Sem o argumento
- * (ou null) a conta é a de sempre, operação por operação. */
-function ajustarComPesoSemMemoria(gaiola, medidas, regularizacao = null) {
+ * regularização), e a saída ganha `regularizacao: { tipo, onda, passo, arestasComTermo, energiaAntes, energiaDepois, iteracoes, mudancas }`,
+ * com a energia da última conta e a maior mudança entre duas seguidas. Sem o argumento (ou null) a conta é a de sempre, operação por operação. */
+function ajustarComPesoSemMemoria(gaiola, medidas, regularizacao = null, { denso = false } = {}) {
   const energia = lerRegularizacao(regularizacao);
   const { nitidez, C, facesDoV } = prepararLimite(gaiola);
   const borda = gaiola.borda ?? 'suave'; const P = gaiola.vertices; const F = gaiola.faces;
@@ -665,10 +1018,18 @@ function ajustarComPesoSemMemoria(gaiola, medidas, regularizacao = null) {
     const est = estrelaDe(P, F, facesDoV[i], nitidez, i);
     return [i, { globais: est.globais, w: pesosDaEstrela(est, C.has(i), borda) }];
   }));
+  /* com a energia o ajuste é o da curvatura normal, num sistema só nos três eixos */
+  if (energia) {
+    const r = ajusteDaCurvaturaNormal({ gaiola, energia, M, exatos, comPeso, pesoDe, linhaDe, denso });
+    const V = r.vertices;
+    const residuos = M.map((i) => { const L = limiteDaEstrela(estrelaDe(V, F, facesDoV[i], nitidez, i), C.has(i), borda); return Math.hypot(P[i][0] - L[0], P[i][1] - L[1], P[i][2] - L[2]); });
+    const fora = M.filter((i, k) => pesoDe.get(i) === Infinity && residuos[k] > TOLERANCIA_DAS_MEDIDAS);
+    if (fora.length) throw new ErroDasMedidas(`a superfície limite não chegou a ${TOLERANCIA_DAS_MEDIDAS} m das medidas exatas`, fora);
+    const c = r.curvatura;
+    return { vertices: V, ganho: r.ganho, ganhoPelaCota: false, ganhoEstimado: r.ganhoEstimado, residuos, medidas: M, regularizacao: { tipo: energia.tipo, onda: c.onda, passo: c.passo, arestasComTermo: c.termos.length, energiaAntes: c.valor(P), energiaDepois: c.valor(V), iteracoes: ITERACOES_DA_CURVATURA, mudancas: r.mudancas } };
+  }
   const emU = new Set(exatos);
   for (const i of comPeso) for (const j of linhaDe.get(i).globais) emU.add(j);
-  /* com a energia todo vértice é incógnita: os termos dela ligam os vértices que nenhuma cota alcança */
-  if (energia) for (let j = 0; j < P.length; j++) emU.add(j);
   const U = [...emU].sort((a, b) => a - b); const col = new Map(U.map((j, k) => [j, k]));
   const nU = U.length; const nE = exatos.length; const n = nU + nE;
   /* cada ponto medido como linha esparsa sobre U ([coluna, peso]) e a parte fixa b_i fora de U */
@@ -682,46 +1043,45 @@ function ajustarComPesoSemMemoria(gaiola, medidas, regularizacao = null) {
     });
     return { termos, b };
   };
-  const A = Array.from({ length: n }, () => new Array(n).fill(0));
-  const rhs = [0, 1, 2].map((ax) => U.map((j) => (energia ? RESTO_DO_DESLOCAMENTO * P[j][ax] : P[j][ax])).concat(new Array(nE).fill(0)));
-  for (let k = 0; k < nU; k++) A[k][k] = energia ? RESTO_DO_DESLOCAMENTO : 1;
-  let curvatura = null;
-  if (energia) {
-    /* U é a lista de todos os vértices, e a coluna de cada um é o próprio índice */
-    curvatura = energiaDeVariacaoDeCurvatura(gaiola, { onda: energia.onda });
-    for (const { peso, linhas } of curvatura.termos) for (const l of linhas) for (const [r, wr] of l) for (const [c, wc] of l) A[r][c] += peso * wr * wc;
+  /* sem cota exata o sistema é positivo definido e vai ao Cholesky esparso; com elas, ou quando o Cholesky para, à eliminação densa */
+  const esparso = denso ? null : nE === 0 ? ajustePositivoEsparso({ P, U, comPeso, pesoDe, esparsa }) : ajusteDeSelaEsparso({ P, U, comPeso, exatos, pesoDe, esparsa });
+  const { eixos, ganho, ganhoPelaCota } = esparso ?? ajusteDenso();
+  function ajusteDenso() {
+    const A = Array.from({ length: n }, () => new Array(n).fill(0));
+    const rhs = [0, 1, 2].map((ax) => U.map((j) => P[j][ax]).concat(new Array(nE).fill(0)));
+    for (let k = 0; k < nU; k++) A[k][k] = 1;
+    const sensibilidade = []; // a coluna do lado direito que cada cota move, para o ganho
+    for (const i of comPeso) {
+      const { termos, b } = esparsa(i); const p = pesoDe.get(i);
+      for (const [r, wr] of termos) for (const [c, wc] of termos) A[r][c] += p * wr * wc;
+      for (const [r, wr] of termos) for (let ax = 0; ax < 3; ax++) rhs[ax][r] += p * wr * (P[i][ax] - b[ax]);
+      const e = new Array(n).fill(0); for (const [r, wr] of termos) e[r] += p * wr;
+      sensibilidade.push(e);
+    }
+    exatos.forEach((i, s) => {
+      const { termos, b } = esparsa(i); const r = nU + s;
+      for (const [c, wc] of termos) { A[r][c] += wc; A[c][r] += wc; }
+      for (let ax = 0; ax < 3; ax++) rhs[ax][r] = P[i][ax] - b[ax];
+      const e = new Array(n).fill(0); e[r] = 1;
+      sensibilidade.push(e);
+    });
+    const quem = [...comPeso, ...exatos];
+    const lu = fatorarLU(A);
+    if (lu.singularEm >= 0) {
+      const x = vetorNulo(lu, lu.singularEm); const maior = Math.max(...x.map(Math.abs));
+      const envolvidos = new Set();
+      x.forEach((v, r) => { if (Math.abs(v) > 1e-9 * maior) envolvidos.add(r < nU ? U[r] : exatos[r - nU]); });
+      throw new ErroDasMedidas('as medidas formam sistema singular, porque a superfície limite não separa estes pontos', [...envolvidos].sort((a, b) => a - b));
+    }
+    const colunas = sensibilidade.map((e) => resolverLU(lu, e));
+    let ganho = 0, pior = 0;
+    for (let r = 0; r < nU; r++) { let s = 0; for (const c of colunas) s += Math.abs(c[r]); if (s > ganho) { ganho = s; pior = r; } }
+    if (ganho > GANHO_MAXIMO_DAS_MEDIDAS) {
+      const maior = Math.max(...colunas.map((c) => Math.abs(c[pior])));
+      throw new ErroDasMedidas(`as medidas formam sistema mal condicionado (ganho ${ganho.toPrecision(3)}, acima de ${GANHO_MAXIMO_DAS_MEDIDAS})`, quem.filter((_, t) => Math.abs(colunas[t][pior]) >= 0.01 * maior).sort((a, b) => a - b));
+    }
+    return { eixos: rhs.map((b) => resolverLU(lu, b)), ganho, ganhoPelaCota: false };
   }
-  const sensibilidade = []; // a coluna do lado direito que cada cota move, para o ganho
-  for (const i of comPeso) {
-    const { termos, b } = esparsa(i); const p = pesoDe.get(i);
-    for (const [r, wr] of termos) for (const [c, wc] of termos) A[r][c] += p * wr * wc;
-    for (const [r, wr] of termos) for (let ax = 0; ax < 3; ax++) rhs[ax][r] += p * wr * (P[i][ax] - b[ax]);
-    const e = new Array(n).fill(0); for (const [r, wr] of termos) e[r] += p * wr;
-    sensibilidade.push(e);
-  }
-  exatos.forEach((i, s) => {
-    const { termos, b } = esparsa(i); const r = nU + s;
-    for (const [c, wc] of termos) { A[r][c] += wc; A[c][r] += wc; }
-    for (let ax = 0; ax < 3; ax++) rhs[ax][r] = P[i][ax] - b[ax];
-    const e = new Array(n).fill(0); e[r] = 1;
-    sensibilidade.push(e);
-  });
-  const quem = [...comPeso, ...exatos];
-  const lu = fatorarLU(A);
-  if (lu.singularEm >= 0) {
-    const x = vetorNulo(lu, lu.singularEm); const maior = Math.max(...x.map(Math.abs));
-    const envolvidos = new Set();
-    x.forEach((v, r) => { if (Math.abs(v) > 1e-9 * maior) envolvidos.add(r < nU ? U[r] : exatos[r - nU]); });
-    throw new ErroDasMedidas('as medidas formam sistema singular, porque a superfície limite não separa estes pontos', [...envolvidos].sort((a, b) => a - b));
-  }
-  const colunas = sensibilidade.map((e) => resolverLU(lu, e));
-  let ganho = 0, pior = 0;
-  for (let r = 0; r < nU; r++) { let s = 0; for (const c of colunas) s += Math.abs(c[r]); if (s > ganho) { ganho = s; pior = r; } }
-  if (ganho > GANHO_MAXIMO_DAS_MEDIDAS) {
-    const maior = Math.max(...colunas.map((c) => Math.abs(c[pior])));
-    throw new ErroDasMedidas(`as medidas formam sistema mal condicionado (ganho ${ganho.toPrecision(3)}, acima de ${GANHO_MAXIMO_DAS_MEDIDAS})`, quem.filter((_, t) => Math.abs(colunas[t][pior]) >= 0.01 * maior).sort((a, b) => a - b));
-  }
-  const eixos = rhs.map((b) => resolverLU(lu, b));
   const V = P.map((p) => [...p]);
   U.forEach((j, r) => { V[j] = [eixos[0][r], eixos[1][r], eixos[2][r]]; });
   /* conferência pela geometria da gaiola nova: o exato passa a TOLERANCIA_DAS_MEDIDAS, o com peso só relata o desvio */
@@ -731,12 +1091,14 @@ function ajustarComPesoSemMemoria(gaiola, medidas, regularizacao = null) {
   });
   const fora = M.filter((i, r) => pesoDe.get(i) === Infinity && residuos[r] > TOLERANCIA_DAS_MEDIDAS);
   if (fora.length) throw new ErroDasMedidas(`a superfície limite não chegou a ${TOLERANCIA_DAS_MEDIDAS} m das medidas exatas`, fora);
-  if (curvatura) return { vertices: V, ganho, residuos, medidas: M, regularizacao: { tipo: energia.tipo, onda: curvatura.onda, passo: curvatura.passo, arestasComTermo: curvatura.termos.length, energiaAntes: curvatura.valor(P), energiaDepois: curvatura.valor(V) } };
-  return { vertices: V, ganho, residuos, medidas: M };
+  return { vertices: V, ganho, ganhoPelaCota, residuos, medidas: M };
 }
 
 /* O mesmo ajuste com os mesmos argumentos sai da memória (ver `subdividirCatmullClark`): é a conta mais cara da leitura da superfície. */
 export const ajustarGaiolaAsMedidasComPeso = memoizarPura(ajustarComPesoSemMemoria);
+
+/** O mesmo ajuste sempre pela eliminação densa, sem memória: a referência contra a qual os testes e o ensaio medem o caminho esparso. */
+export const ajustarGaiolaAsMedidasComPesoDenso = (gaiola, medidas, regularizacao = null) => ajustarComPesoSemMemoria(gaiola, medidas, regularizacao, { denso: true });
 
 /**
  * operadorDasMedidas(gaiola, medidas) -> { aplicar(delta), exato }
@@ -747,21 +1109,21 @@ export const ajustarGaiolaAsMedidasComPeso = memoizarPura(ajustarComPesoSemMemor
  * que esse campo causa na gaiola ajustada: quem edita pontos declarados lê, sem refatorar nem refazer a superfície, quanto
  * a gaiola ajustada se move. `medidas` é a lista de { indice, peso } da gaiola, com peso Infinity para a medida exata, como
  * o passo `subdivisao` as monta, e `regularizacao` a do passo (a que `gaiolaDoPasso` devolve), ou nada. Não confere o ganho nem os
- * resíduos, que as duas funções acima conferem na primeira vez. Com a regularização e a `onda` DECLARADA o ajuste não é linear na
- * gaiola declarada: os coeficientes da energia valem (onda/passo)⁶, e o passo (a mediana das arestas) sai da gaiola. O operador é o
- * sistema montado sobre a gaiola recebida, com o passo dela congelado: `aplicar(vertices)` refaz o ajuste dela, e `aplicar(delta)` dá o
- * deslocamento da ajustada só enquanto o campo não mudar a mediana das arestas. Sem `onda` declarada ela acompanha o passo, os
- * coeficientes não dependem das posições e o operador é linear como sem a regularização.
+ * resíduos, que as duas funções acima conferem na primeira vez. Com a regularização o ajuste não é linear na gaiola declarada: a
+ * curvatura normal congela a normal e a métrica da gaiola e refaz a conta sobre a anterior. O operador então refaz o ajuste inteiro das
+ * posições que recebe (`aplicar(vertices)` devolve a gaiola ajustada delas), e `linear: false` diz que `aplicar(delta)` não é o
+ * deslocamento causado pelo campo.
  */
 export function operadorDasMedidas(gaiola, medidas, regularizacao = null) {
   const energia = lerRegularizacao(regularizacao);
+  if (energia && energia.onda !== null) { const passo = passoDaGaiola(gaiola.vertices, gaiola.faces); if (!(energia.onda >= ONDA_MINIMA_EM_PASSOS * passo && energia.onda <= ONDA_MAXIMA_EM_PASSOS * passo)) throw new ErroDaOnda(energia.onda, passo); }
+  if (energia) return { aplicar: (D) => ajustarComPesoSemMemoria({ ...gaiola, vertices: D }, medidas, regularizacao).vertices, exato: false, linear: false, tamanho: gaiola.vertices.length };
   const { nitidez, C, facesDoV } = prepararLimite(gaiola);
   const borda = gaiola.borda ?? 'suave'; const P = gaiola.vertices; const F = gaiola.faces;
   const pesoDe = new Map();
   for (const m of medidas) pesoDe.set(m.indice, m.peso);
   const M = [...pesoDe.keys()].sort((a, b) => a - b);
-  /* com a regularização o ajuste é o com peso mesmo quando todas as cotas são exatas, como no passo */
-  const exato = !energia && M.every((i) => pesoDe.get(i) === Infinity);
+  const exato = M.every((i) => pesoDe.get(i) === Infinity);
   const nV = P.length;
   const linhaDe = new Map(M.map((i) => {
     const est = estrelaDe(P, F, facesDoV[i], nitidez, i);
@@ -770,27 +1132,26 @@ export function operadorDasMedidas(gaiola, medidas, regularizacao = null) {
   const somar = (D, termos) => { const b = [0, 0, 0]; for (const [j, w] of termos) { b[0] += w * D[j][0]; b[1] += w * D[j][1]; b[2] += w * D[j][2]; } return b; };
   if (exato) {
     const linha = new Map(M.map((i, r) => [i, r])); const n = M.length;
-    const A = Array.from({ length: n }, () => new Array(n).fill(0));
+    const A = matrizPorLinhas(n);
     const fora = M.map((i) => {
       const { globais, w } = linhaDe.get(i); const r = linha.get(i); const termos = [];
-      globais.forEach((j, c) => { const k = linha.get(j); if (k !== undefined) A[r][k] += w[c]; else termos.push([j, w[c]]); });
+      globais.forEach((j, c) => { const k = linha.get(j); if (k !== undefined) { if (w[c] !== 0) A.somar(r, k, w[c]); } else termos.push([j, w[c]]); });
       return termos;
     });
-    const lu = fatorarLU(A);
-    if (lu.singularEm >= 0) throw new ErroDasMedidas('as medidas formam sistema singular, porque a superfície limite não separa estes pontos', M);
+    const lu = fatorarLUEsparso(A, { comoADensa: true });
+    if (lu.deficientes.length) throw new ErroDasMedidas('as medidas formam sistema singular, porque a superfície limite não separa estes pontos', M);
     const aplicar = (D) => {
       const B = M.map((i, r) => { const b = somar(D, fora[r]); return [D[i][0] - b[0], D[i][1] - b[1], D[i][2] - b[2]]; });
-      const eixos = [0, 1, 2].map((ax) => resolverLU(lu, B.map((b) => b[ax])));
+      const eixos = [0, 1, 2].map((ax) => resolverLUEsparso(lu, B.map((b) => b[ax])));
       const V = D.map((d) => [...d]);
       M.forEach((i, r) => { V[i] = [eixos[0][r], eixos[1][r], eixos[2][r]]; });
       return V;
     };
-    return { aplicar, exato, tamanho: nV };
+    return { aplicar, exato, linear: true, tamanho: nV };
   }
   const exatos = M.filter((i) => pesoDe.get(i) === Infinity); const comPeso = M.filter((i) => pesoDe.get(i) !== Infinity);
   const emU = new Set(exatos);
   for (const i of comPeso) for (const j of linhaDe.get(i).globais) emU.add(j);
-  if (energia) for (let j = 0; j < nV; j++) emU.add(j);
   const U = [...emU].sort((a, b) => a - b); const col = new Map(U.map((j, k) => [j, k]));
   const nU = U.length; const nE = exatos.length; const n = nU + nE;
   const esparsa = (i) => {
@@ -802,23 +1163,34 @@ export function operadorDasMedidas(gaiola, medidas, regularizacao = null) {
     });
     return { termos, fora };
   };
-  const A = Array.from({ length: n }, () => new Array(n).fill(0));
-  for (let k = 0; k < nU; k++) A[k][k] = energia ? RESTO_DO_DESLOCAMENTO : 1;
-  if (energia) for (const { peso, linhas } of energiaDeVariacaoDeCurvatura(gaiola, { onda: energia.onda }).termos) for (const l of linhas) for (const [r, wr] of l) for (const [c, wc] of l) A[r][c] += peso * wr * wc;
+  /* H por linhas e, à parte, as linhas das cotas exatas: sem elas o sistema vai ao Cholesky esparso, com elas ao complemento de Schur,
+     como no ajuste; quando o Cholesky para, a matriz inteira vai à eliminação densa */
+  const H = matrizPorLinhas(nU);
+  for (let k = 0; k < nU; k++) H.somar(k, k, 1);
   const linhasComPeso = comPeso.map((i) => {
     const e = esparsa(i); const p = pesoDe.get(i);
-    for (const [r, wr] of e.termos) for (const [c, wc] of e.termos) A[r][c] += p * wr * wc;
+    for (const [r, wr] of e.termos) for (const [c, wc] of e.termos) H.somar(r, c, p * wr * wc);
     return { i, p, ...e };
   });
-  const linhasExatas = exatos.map((i, s) => {
-    const e = esparsa(i); const r = nU + s;
-    for (const [c, wc] of e.termos) { A[r][c] += wc; A[c][r] += wc; }
-    return { i, r, ...e };
-  });
-  const lu = fatorarLU(A);
-  if (lu.singularEm >= 0) throw new ErroDasMedidas('as medidas formam sistema singular, porque a superfície limite não separa estes pontos', M);
+  const linhasExatas = exatos.map((i, s) => ({ i, r: nU + s, ...esparsa(i) }));
+  let resolver = null;
+  if (nE === 0) {
+    const fator = fatorarCholesky(H);
+    if (fator.naoPositivaEm === undefined) resolver = (b) => resolverCholesky(fator, b);
+  } else {
+    const sela = fatorarSelaPorSchur(H, linhasExatas.map((l) => l.termos));
+    if (sela?.nucleo) throw new ErroDasMedidas('as medidas formam sistema singular, porque a superfície limite não separa estes pontos', M);
+    if (sela) resolver = (b) => { const { x, mu } = sela.resolver(b.slice(0, nU), b.slice(nU), { refinar: PASSOS_DE_REFINAMENTO }); return [...x, ...mu]; };
+  }
+  if (!resolver) {
+    const A = paraDensa({ n, linhas: [...H.linhas, ...Array.from({ length: nE }, () => new Map())].map((l) => new Map(l)) });
+    for (const { r, termos } of linhasExatas) for (const [c, wc] of termos) { A[r][c] += wc; A[c][r] += wc; }
+    const lu = fatorarLU(A);
+    if (lu.singularEm >= 0) throw new ErroDasMedidas('as medidas formam sistema singular, porque a superfície limite não separa estes pontos', M);
+    resolver = (b) => resolverLU(lu, b);
+  }
   const aplicar = (D) => {
-    const rhs = [0, 1, 2].map((ax) => U.map((j) => (energia ? RESTO_DO_DESLOCAMENTO * D[j][ax] : D[j][ax])).concat(new Array(nE).fill(0)));
+    const rhs = [0, 1, 2].map((ax) => U.map((j) => D[j][ax]).concat(new Array(nE).fill(0)));
     for (const { i, p, termos, fora } of linhasComPeso) {
       const b = somar(D, fora);
       for (const [r, wr] of termos) for (let ax = 0; ax < 3; ax++) rhs[ax][r] += p * wr * (D[i][ax] - b[ax]);
@@ -827,12 +1199,12 @@ export function operadorDasMedidas(gaiola, medidas, regularizacao = null) {
       const b = somar(D, fora);
       for (let ax = 0; ax < 3; ax++) rhs[ax][r] = D[i][ax] - b[ax];
     }
-    const eixos = rhs.map((b) => resolverLU(lu, b));
+    const eixos = rhs.map(resolver);
     const V = D.map((d) => [...d]);
     U.forEach((j, r) => { V[j] = [eixos[0][r], eixos[1][r], eixos[2][r]]; });
     return V;
   };
-  return { aplicar, exato, tamanho: nV };
+  return { aplicar, exato, linear: true, tamanho: nV };
 }
 
 /** Fração do porte da superfície até a qual um vértice está no plano x = 0 da simetria: o vértice fora da costura tem a imagem

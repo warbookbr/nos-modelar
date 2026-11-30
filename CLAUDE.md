@@ -8,7 +8,7 @@ dele. `npm run comecar -- <roteiro>` (ou a ferramenta MCP
 - `mudar`: A mudança segue o plano ativo ou corrige um defeito pontual?
 - `documentar`: Escrever, mover ou cortar documento, fora de um plano.
 - `pesquisar`: Saber o que já se tentou, mediu ou pesquisou antes de propor algo.
-- `modelar`: A tarefa é uma peça, as opções de forma dela ou uma auditoria?
+- `modelar`: Peça, opções, rodada, montagem, auditoria ou exportação?
 <!-- roteiros:fim -->
 
 <!-- invariantes:inicio -->
@@ -38,8 +38,8 @@ dele. `npm run comecar -- <roteiro>` (ou a ferramenta MCP
   justificar além do que a decisão pede. Um erro se reconhece em uma frase.
 - Ao reportar à pessoa, traga um sumário breve do que foi feito, sem termos
   internos, e diga se algo depende da decisão dela, sempre com a recomendação.
-- Rode `npm run gates` antes de enviar; o pesado fica para o CI, que só junta à
-  main com tudo verde, e confira o CI do envio até a main andar. Agente
+- Rode `npm run gates` antes de enviar; o CI só junta à main com tudo verde e
+  junta a main andada: confira o CI até a main andar e puxe o ramo. Agente
   despachado não o roda.
 - Todo achado responde se o processo o teria pego sozinho. Quando não, o que
   falta vira gate, campo ou instrução antes de a correção ser dada por pronta.

@@ -17,13 +17,13 @@ O que existe no projeto além do código que constrói formas, o que cada coisa 
 | Bancada | A tela neutra onde a peça é vista e medida | Antes de a peça ir adiante | `src/bancada/`, `npm run bancada`, provas dela em `tools/bancadas/` |
 | Aceite visual | Prende a revisão da forma às evidências de imagem | Ao fechar uma peça | `tools/modelagem/` |
 | Crítico visual | Compara as vistas do modelo com a referência, sem saber como a peça foi feita | A cada rodada de forma | `.claude/agents/critico-visual.md` |
-| Gates | As verificações que rodam antes de cada envio | `npm run gates` e no CI | `tools/gates.mjs`, `tools/gates/` |
+| Gates | As verificações que rodam antes de cada envio | `npm run gates` e no CI | `tools/gates.mjs`, `tools/gates/`, o passo de juntar à main do CI em `tools/ci/` e as réguas de texto em `tools/reguas-de-texto/` |
 | Fronteiras | Conferem que núcleo, bancada e produto não se misturam | Nos gates | `tools/arquitetura/` |
 | Testes | Programas que conferem cada parte do sistema | Dentro dos gates | arquivos `*.test.*` ao lado do código, `tools/oficina/` para as operações do núcleo |
 | Guardas e réguas | Conferem cada peça do acervo: fechada, sem lasca, sem interseção | Nos gates e à mão por peça | `tools/modelar/guardas/`, `tools/modelar/reguas-de-malha/`, critérios em `procedural/criterios/` |
 | Famílias | Peças que nascem de medidas, como roda e dobradiça | Ao modelar peça padrão | `procedural/familias/` |
 | Extensões | Operações a mais do núcleo, fora do registro base | Ao escrever receita | `procedural/extensoes/` |
-| Módulos | Exportadores, esboço, textura, contorno da imagem, e o manual de uma montagem (lista de peças e passo a passo, `npm run manual`) | Conforme a saída pedida | `modulos/manual/`, `modulos/exportador-obj/`, `modulos/exportador-gltf/`, `modulos/exportador-cad/`, `modulos/esboco-nucleo/`, `modulos/textura/`, `modulos/contorno-da-imagem/` |
+| Módulos | Exportadores, esboço, textura, contorno da imagem, o manual de uma montagem (lista de peças e passo a passo, `npm run manual`) e a ficha do objeto para a ponte com a mecatrônica (`npm run exportar:ficha`) | Conforme a saída pedida | `modulos/manual/`, `modulos/exportador-obj/`, `modulos/exportador-gltf/`, `modulos/exportador-cad/`, `modulos/esboco-nucleo/`, `modulos/textura/`, `modulos/contorno-da-imagem/`, `modulos/ficha-do-objeto/` |
 | Pesquisa de bibliotecas | Avalia biblioteca de terceiros antes de adotá-la | Ao propor dependência | `modulos/pesquisa/` |
 | Ponte com o Blender | Converte a peça e confere a malha fora do núcleo, opcional | Quando a conferência pede o Blender | `tools/blender/`, `docs/modelar/blender/` |
 | Servidor de ferramentas | A porta por onde a IA chama as ferramentas sem digitar comando | Em sessão com MCP | `tools/mcp/` |

@@ -18,7 +18,7 @@
  * acusar.
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { availableParallelism } from 'node:os';
+import { processosDaMaquina } from '../../processos-da-maquina.mjs';
 import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -314,7 +314,7 @@ export async function conferirPeca(peca, { cachePorPrefixo = false } = {}) {
   const aviso = avisoDeFaceSoNaPecaInteira(forma);
   const aberta = motivoDeCascaAberta(forma, receita.PASSOS, (prefixo) => nucleo(prefixo, receita.PARAMS ?? {}, {}, {}, null, [], { registroOperacoes: REGISTRO_DA_RECEITA }));
   if (aberta) reprovadas.push({ peca, motivo: aberta });
-  return { reprovadas, esperando, avisos: aviso ? [{ peca, motivo: aviso }] : [] };
+  return { reprovadas, esperando, avisos: aviso ? [{ peca, motivo: aviso }] : [], cachePorPasso: medida.resultado.cachePorPasso ?? null };
 }
 
 /* A VARREDURA REPARTE AS PEÇAS ENTRE OS PROCESSADORES. As peças do acervo não dependem umas das outras e a conta de cada
@@ -323,7 +323,7 @@ export async function conferirPeca(peca, { cachePorPrefixo = false } = {}) {
    varredura em fila única. Lista curta (a peça de ensaio de um teste, a rodada de uma peça) roda aqui mesmo, sem fio. */
 const PECAS_PARA_REPARTIR = 6;
 
-export async function conferirAcervo(pecas = pecasDoAcervo(), { fios = Math.min(availableParallelism(), 4), cachePorPrefixo = false } = {}) {
+export async function conferirAcervo(pecas = pecasDoAcervo(), { fios = processosDaMaquina(), cachePorPrefixo = false } = {}) {
   /* o cache por prefixo só vale na varredura em fila única, que é a da rodada de uma peça; a repartida segue sem ele */
   const porPeca = pecas.length < PECAS_PARA_REPARTIR || fios < 2
     ? await sequencial(pecas, { cachePorPrefixo })
@@ -333,6 +333,8 @@ export async function conferirAcervo(pecas = pecasDoAcervo(), { fios = Math.min(
     reprovadas: porPeca.flatMap((r) => r.reprovadas),
     esperando: porPeca.flatMap((r) => r.esperando),
     avisos: porPeca.flatMap((r) => r.avisos ?? []),
+    /* o cache por passo da primeira execução da peça (a da rodada de uma peça só): de onde recomeçou e o total de passos */
+    cachePorPasso: porPeca.length === 1 ? porPeca[0].cachePorPasso ?? null : null,
   };
 }
 

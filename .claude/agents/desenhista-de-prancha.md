@@ -98,8 +98,8 @@ número posto na parte errada.
 
 Na rodada seguinte você recebe os defeitos que o crítico apontou. Você só
 trata defeito do tipo `cota`, e corrige exatamente esses, mexendo só em
-`<imagem>.prancha.json`. Defeito de forma de contorno (`superficie`,
-`comprimento`, `espessura`, `angulo`, `posicao`, `ausencia`, `uniao`) apontado
+`<imagem>.prancha.json`. Defeito de forma de contorno (todo tipo da lista de
+`critico-visual.md` que não é `cota`) apontado
 na prancha não é seu: o contorno vem do mapa de partes, e o conserto é lá. Liste-os
 na devolução como pendência do mapa de partes, sem tentar disfarçá-los com cota. Não edite o comando,
 o motor de prancha nem os contornos, e não rode `git stash` nem nada que mexa
@@ -108,6 +108,3 @@ na pasta de trabalho.
 Devolva em poucas linhas o que escolheu e por quê. Não diga se ficou bom: isso
 é do crítico.
 
-Quando trabalhar numa cópia isolada do repositório (worktree), rode cada comando git sozinho, a partir da pasta dela, sem `cd` para outra pasta nem `&&` encadeando outros passos: o ambiente recusa o comando git composto que ele não consegue conferir.
-
-Se a cópia isolada não tiver `node_modules`, rode `npm ci` nela uma vez, antes da bancada e dos testes (leva uns 10 s); não ligue nem copie a pasta da raiz, que o servidor da bancada não serve. A mensagem de commit não leva nome de modelo em lugar nenhum, nem na linha Co-Authored-By: termine-a com as linhas de atribuição que o pedido trouxer, copiadas como estão, ou sem linha de atribuição quando o pedido não trouxer nenhuma.

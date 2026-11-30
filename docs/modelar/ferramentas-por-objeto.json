@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "data": "2026-10-11",
+  "data": "2026-11-22",
   "fonte": "docs/modelar/decisoes/FAMILIAS-DE-OBJETOS.md",
   "criterio": "Cada objeto da fase atual recebe as ferramentas que tirariam da IA a maior parte do trabalho de modelá-lo. Uma ferramenta entra no objeto quando sem ela a IA teria de reconstruir a forma a partir de primitivas; operações que todo objeto usa um pouco (espelho, arredondar uma aresta) só entram quando definem o objeto.",
   "ferramentas": {
@@ -11,7 +11,7 @@
       "parametros": "espessura, faces abertas, lado (dentro ou fora)",
       "referencias": ["Blender: modificador Solidify", "CadQuery e build123d: shell", "Onshape e FreeCAD: Shell/Thickness"],
       "aqui": "parcial",
-      "onde": "a extensão nativa `casca` do núcleo esvazia sólido convexo ou de três faces por vértice, só para dentro; o esboço só tem o anel (cilindro oco); casca de forma livre e lado de fora não existem"
+      "onde": "a operação `casca` esvazia sólido convexo ou de três faces por vértice, só para dentro, com as faces abertas escolhidas, na receita comum, nas famílias e no esboço 2.0 (desde 2026-11-22); o `lathe` com `espessura` faz a casca de revolução; casca de forma livre e lado de fora não existem; `passosDaCascaDoLoft` faz a casca pela receita de um `loft` de várias seções, também o côncavo, para dentro e para fora"
     },
     "arredonda": {
       "nome": "arredondar e chanfrar arestas escolhidas",
@@ -20,7 +20,7 @@
       "parametros": "arestas por nome ou por seleção, raio ou distância",
       "referencias": ["Blender: modificador Bevel", "CadQuery e build123d: fillet e chamfer", "BOSL2: rounding"],
       "aqui": "parcial",
-      "onde": "esboço: raio e chanfro só na caixa; núcleo: arredondarAresta, arredondarCostura, chamferBox"
+      "onde": "núcleo: arredondarAresta, arredondarCadeia, arredondarCanto, arredondarCostura e chamferBox, também no esboço 2.0 pelos passos crus; cada caso pede a operação certa, e não há um arredondar de aresta escolhida que sirva a qualquer forma"
     },
     "booleana": {
       "nome": "corte e união gerais",
@@ -29,7 +29,7 @@
       "parametros": "operandos, operação",
       "referencias": ["Blender: modificador Boolean", "Manifold", "CadQuery: cut, union"],
       "aqui": "parcial",
-      "onde": "núcleo: subtrair, unir, intersectar; esboço: furo na caixa e recorte de uma forma por outra (`subtrai`, com folga e profundidade, também em forma de família); unir e intersectar no esboço não"
+      "onde": "núcleo: subtrair, unir, intersectar e aparar, também no esboço 2.0 pelos passos crus; o esboço 2.0 não tem atalho de recorte entre formas"
     },
     "repete": {
       "nome": "repetição em série",
@@ -38,7 +38,7 @@
       "parametros": "modo, contagem, passo ou ângulo, caminho",
       "referencias": ["Blender: modificadores Array e Curve", "BOSL2: grid_copies, rot_copies, path_copies"],
       "aqui": "parcial",
-      "onde": "arranja linear e radial no esboço e no núcleo, e ao longo de tubo no esboço; grade 2D não"
+      "onde": "núcleo: arranja linear e radial, também no esboço 2.0 pelo campo `repete`; grade 2D e cópia ao longo de caminho não"
     },
     "deforma": {
       "nome": "dobrar, torcer e afunilar",
@@ -92,7 +92,7 @@
       "parametros": "padrão, diâmetro, passo, tipo de furo, face",
       "referencias": ["Onshape e FreeCAD: Hole com padrão", "BOSL2: grid_copies com screw_hole"],
       "aqui": "parcial",
-      "onde": "esboço: furos na caixa; núcleo: furo com centros; escareado, rebaixo e furo fora da caixa não"
+      "onde": "núcleo: furo com centros, passante ou cego, e furos de perfil na extrusao e no lathe; escareado, rebaixo, rosca e padrão em grade, círculo ou favo não"
     },
     "varre": {
       "nome": "varredura de perfil",
@@ -101,7 +101,7 @@
       "parametros": "perfil, caminho, escala ou rotação ao longo do caminho",
       "referencias": ["Blender: curva com Bevel e Taper", "CadQuery e build123d: sweep", "BOSL2: path_sweep"],
       "aqui": "parcial",
-      "onde": "esboço: tubo de seção circular e envolve; núcleo: loft ao longo de caminho"
+      "onde": "núcleo: loft ao longo de caminho, com seção que muda, e friso de perfil declarado ao longo de polilinha"
     },
     "loftSuave": {
       "nome": "superfície suave por seções",
@@ -110,7 +110,7 @@
       "parametros": "seções, curvatura entre elas, densidade",
       "referencias": ["Blender: Subdivision Surface", "OpenVSP", "FreeCAD Ship", "CadQuery: loft com ruled=False"],
       "aqui": "parcial",
-      "onde": "esboço: loft e revolução com `suave: true`, curva de tangente contínua pelas seções com estações, lados e normal escolhidos pelo módulo; núcleo: loft com faces planas entre seções e inflate"
+      "onde": "núcleo: loft de faces planas entre seções, inflate e as gaiolas de subdivisão (gaiolaPorEstacoes, gaiolaPorLacos, gaiolaVarrida), que dão a superfície lisa; o loft de tangente contínua do esboço antigo saiu com ele em 2026-11-05"
     },
     "helice": {
       "nome": "hélice",
@@ -119,7 +119,7 @@
       "parametros": "raio, passo, voltas, perfil, sentido",
       "referencias": ["Blender: modificador Screw", "CadQuery: Wire.makeHelix", "BOSL2: helix e spiral_sweep"],
       "aqui": "parcial",
-      "onde": "componente mola do esboço, com três voltas fixas"
+      "onde": "o ajudante `caminhoHelicoidal` do núcleo (raio, passo, voltas, sentido e passo próprio nas pontas) e a `helice` declarada no `friso`, que varre um perfil ao longo dela com a normal radial; o caracol transportador e a escada caracol não têm gerador próprio"
     },
     "chapa": {
       "nome": "chapa dobrada",
@@ -128,7 +128,7 @@
       "parametros": "espessura, abas, ângulo e raio de cada dobra, alívio",
       "referencias": ["FreeCAD: SheetMetal", "Onshape: Sheet Metal"],
       "aqui": "parcial",
-      "onde": "extensão nativa `chapaDobrada` do núcleo: abas, dobras com raio, tampas e origem estrutural; alívio de canto e planificado de peça qualquer não"
+      "onde": "extensão nativa `chapaDobrada` do núcleo: abas, dobras com raio, tampas e origem estrutural; alívio de canto e planificado de peça qualquer não; `passosDaCaixaDeChapa` faz a caixa de cantos abertos com aba nas quatro bordas, alívio de canto e área do planificado"
     },
     "perfil": {
       "nome": "perfil estrutural",
@@ -137,7 +137,7 @@
       "parametros": "seção e tamanho, comprimento, corte de ponta",
       "referencias": ["FreeCAD: Frame/BIM Profile", "Onshape: Frame"],
       "aqui": "parcial",
-      "onde": "componente perfil do esboço: L, U e tubo retangular"
+      "onde": "família `perfil-estrutural`: IPE, HE A e UPN da EN 10365 e alumínio ranhurado de 20 a 45 mm, cortados no comprimento, retos ou a 45° nas pontas; a extensão `estruturaDeBarras` faz tubo redondo, quadrado, retangular e cantoneira entre nós; os perfis novos na `estruturaDeBarras` não"
     },
     "barras": {
       "nome": "estrutura de barras",
@@ -146,7 +146,7 @@
       "parametros": "nós, barras ou padrão de treliça, perfil da barra, tipo de junta",
       "referencias": ["Blender: modificador Skin e Wireframe", "Onshape: Frame", "FreeCAD: Frame"],
       "aqui": "parcial",
-      "onde": "extensão nativa `estruturaDeBarras` do núcleo: barras de tubo ou perfil maciço entre nós, com corte de ponta e massa; juntas soldadas e padrões não; tubo do esboço"
+      "onde": "extensão `estruturaDeBarras` na receita comum e nas famílias: barras de tubo ou perfil maciço entre nós nomeados, com corte de ponta e união num sólido; no esboço 2.0, a `haste` entre dois pontos; juntas soldadas e padrões não"
     },
     "cabo": {
       "nome": "cabo ou mangueira entre pontos",
@@ -154,8 +154,8 @@
       "automatiza": "liga dois pontos com caimento e raio mínimo de curva, com terminal em cada ponta, e feixes de vários cabos",
       "parametros": "pontas, comprimento ou folga, diâmetro, terminais",
       "referencias": ["Blender: curva com Bevel e física de corda", "Blender Geometry Nodes: cabos entre pontos"],
-      "aqui": "parcial",
-      "onde": "tubo do esboço, sem caimento nem terminais"
+      "aqui": "tem",
+      "onde": "família `cabo`: a curva de menor energia de dobra entre duas pontas pelo comprimento ou pela folga, com raio mínimo, caimento, passagens com braçadeira, terminais de capa e olhal, lados da seção, desvio da corda e orçamento de faces, com recusas que dizem o recebido e o aceito; o pedido `cabo({ de, para, ... })` e o feixe de 2 a 6 cabos (`feixeDeCabos`); a montagem por portas (`procedural/familias/cabo/montagem.js`), com o cabo refeito em cada passo do curso da junta e a conferência de estica, raio, autocontato, interferência e alinhamento da ponta; a exportação glTF com as juntas, o comprimento de corte na lista de materiais e nos `extras`, e o addon do Blender que mantém o comprimento (`npm run exportar:gltf -- <montagem> --articulacoes ... --cabos ...`). Física de corda, esteira porta-cabos e chicote ramificado não; o raio mínimo é conferido na curva lisa que vira malha (ver o banco de provas dos cabos, fatia 8)"
     },
     "tubulacao": {
       "nome": "tubulação com conexões",
@@ -163,8 +163,8 @@
       "automatiza": "traça uma rede de tubos e põe sozinha as curvas, tês, reduções, flanges e válvulas por bitola",
       "parametros": "traçado, bitola, tipo de conexão",
       "referencias": ["FreeCAD: Dodo e Flamingo", "Plant 3D (conceito de catálogo de conexões)"],
-      "aqui": "não",
-      "onde": "nem esboço nem núcleo"
+      "aqui": "tem",
+      "onde": "a família `tubulacao` (trecho, curva, tampão, tê, redução, flange de pescoço e válvulas de esfera e de gaveta) e `pecasDaRede`, que lê o traçado de nós e trechos com bitola de aço (ASME) ou PVC (NBR 5648), corta cada trecho e põe cada conexão com as bocas casadas; tê inclinado, cruzeta e cobre não"
     },
     "elos": {
       "nome": "elos ao longo de caminho fechado",
@@ -172,8 +172,8 @@
       "automatiza": "distribui elos articulados num contorno fechado em volta de rodas (corrente, esteira de trator, porta-cabos, degraus de escada rolante, correia dentada)",
       "parametros": "elo, passo, rodas ou caminho, tensão",
       "referencias": ["Blender: Array com Curve (técnica de esteira)", "FreeCAD Gears: sprocket"],
-      "aqui": "não",
-      "onde": "nem esboço nem núcleo"
+      "aqui": "parcial",
+      "onde": "famílias `roda-dentada` (ISO 606 série B), `corrente` (corrente de rolos fechada em volta de duas rodas, com `transmissaoPorCorrente`) e `esteira` (sapatas de aço com garra em volta da motriz e da guia, com roletes); corrente dupla, série A, esteira de borracha, porta-cabos e degraus de escada rolante não"
     },
     "aerofolio": {
       "nome": "perfil aerodinâmico e pás",
@@ -209,7 +209,7 @@
       "parametros": "dimensões, vãos, tipo de cada vão, espessura do painel",
       "referencias": ["Blender: Archimesh (armários)"],
       "aqui": "parcial",
-      "onde": "família `movel-de-caixa`: nove perfis (roupeiro, guarda-roupa, de correr, armário aéreo e de chão, cômoda, criado-mudo, estante, gaveteiro) com portas embutidas, sobrepostas e de correr, gavetas e curso conferido; cadeira, mesa e sofá não"
+      "onde": "família `movel-de-caixa`, com nove perfis de roupeiro, guarda-roupa, armários, cômoda, criado-mudo, estante e gaveteiro, portas embutidas, sobrepostas e de correr e gavetas com curso conferido, e família `cadeira`, com cinco perfis; mesa e sofá não"
     },
     "gabinete": {
       "nome": "gabinete",
@@ -217,8 +217,8 @@
       "automatiza": "faz caixa de equipamento com tampa, encaixe entre as metades, ressaltos, grade de ventilação e recortes de painel",
       "parametros": "dimensões, parede, divisão, recortes",
       "referencias": ["BOSL2", "geradores de caixa de projeto paramétrica"],
-      "aqui": "não",
-      "onde": "nem esboço nem núcleo"
+      "aqui": "parcial",
+      "onde": "família `aparelho-de-caixa` (forninho elétrico, micro-ondas, air-fryer de forno, lava-louças compacta): caixa com porta, painel de comando e pés; encaixe entre metades, ressaltos, grade de ventilação e recortes de painel não; família `gabinete`: caixa de plástico em base e tampa com encaixe, ressaltos para parafuso, grade de ventilação e recortes de painel"
     },
     "pcb": {
       "nome": "placa de circuito",
@@ -226,8 +226,8 @@
       "automatiza": "faz a placa com furos de fixação e componentes por encapsulamento padrão",
       "parametros": "contorno, furos, componentes e posição",
       "referencias": ["KiCad e KiCad StepUp: modelos 3D por encapsulamento"],
-      "aqui": "não",
-      "onde": "nem esboço nem núcleo"
+      "aqui": "parcial",
+      "onde": "família `componente-eletronico`: dezenove encapsulamentos (resistor, capacitores, TO-220, TO-92, DIP, SOIC, LED, borne, jack, módulos) assentados na placa de prova; trilhas e furação de fixação por projeto não"
     },
     "fixador": {
       "nome": "fixadores normalizados",
@@ -236,7 +236,7 @@
       "parametros": "tipo, norma, bitola, comprimento",
       "referencias": ["Blender: Bolt Factory", "FreeCAD: Fasteners", "BOSL2: screws"],
       "aqui": "parcial",
-      "onde": "componente parafuso do esboço, sem norma nem porca"
+      "onde": "família `fixador`: parafuso de cabeça sextavada, allen ou abaulada, porca sextavada e arruela lisa, de M3 a M24 pela tabela ISO de rosca grossa; rebite, pino, porca de outros tipos e normas além da ISO métrica não"
     },
     "rosca": {
       "nome": "rosca",
@@ -244,8 +244,8 @@
       "automatiza": "faz rosca macho ou fêmea métrica, trapezoidal ou de tampa, em qualquer cilindro ou furo",
       "parametros": "tipo, passo, diâmetro, comprimento, sentido",
       "referencias": ["BOSL2: threading e bottlecaps", "Blender: Bolt Factory", "FreeCAD: Thread"],
-      "aqui": "não",
-      "onde": "nem esboço nem núcleo"
+      "aqui": "parcial",
+      "onde": "a rosca externa do parafuso da família `fixador`: o filete de perfil trapezoidal varrido pela `helice` do `friso` sobre o núcleo no diâmetro menor, cosmética (sólido à parte, `rosca` 1) ou fundida num corpo só que passa no STEP (`rosca` 2, cerca de 1 s por parafuso); rosca interna e rosca fina não"
     },
     "engrenagem": {
       "nome": "engrenagens",
@@ -254,7 +254,7 @@
       "parametros": "tipo, módulo, dentes, ângulo de pressão, largura",
       "referencias": ["FreeCAD Gears", "BOSL2: gears", "Blender: Extra Objects (gears)"],
       "aqui": "parcial",
-      "onde": "componente engrenagem do esboço, com dente trapezoidal"
+      "onde": "família `engrenagem`: a reta de dente evolvente pelo perfil de referência tipo A da ISO 53 (de 17 a 200 dentes, módulo de 0,5 a 10) e a catraca de dente de serra, com cubo, furo e a porta do eixo; família `cremalheira`: a cremalheira reta do mesmo perfil, até 60 dentes; e o par engrenado e o pinhão sobre a cremalheira, com a distância entre centros, a folga entre flancos e a fase (`parDeEngrenagens` e `pinhaoECremalheira` em `engrenamento.js`); a helicoidal, a cônica e o sem-fim não"
     },
     "mola": {
       "nome": "molas",
@@ -263,7 +263,7 @@
       "parametros": "tipo, diâmetro do arame, diâmetro médio, voltas, comprimento livre",
       "referencias": ["BOSL2", "FreeCAD: Spring", "Blender: Extra Objects"],
       "aqui": "parcial",
-      "onde": "componente mola do esboço, só compressão e três voltas"
+      "onde": "família `mola`: compressão de pontas encostadas, tração com gancho em cada ponta e torção com braços retos, por fio, diâmetro externo, comprimento livre e espiras; ponta retificada, gancho de outros tipos e mola montada entre dois pontos não"
     },
     "rolamento": {
       "nome": "rolamentos e buchas",
@@ -272,7 +272,7 @@
       "parametros": "série e tamanho, tipo",
       "referencias": ["FreeCAD: Fasteners e Parts Library", "catálogos de fabricantes em STEP"],
       "aqui": "parcial",
-      "onde": "componentes rolamento e mancal do esboço, sem pista nem gaiola"
+      "onde": "família `rolamento`: rígido de esferas das séries 60 e 62 da ISO 15, aberto, vedado ou no mancal de pedestal; rolos, axial, agulhas e bucha não"
     },
     "eixo": {
       "nome": "eixo escalonado",
@@ -281,7 +281,7 @@
       "parametros": "trechos, chavetas, ranhuras, pontas",
       "referencias": ["FreeCAD PartDesign: Shaft Design Wizard"],
       "aqui": "parcial",
-      "onde": "cilindro e revolução do esboço; chaveta e ranhura não"
+      "onde": "núcleo: cilindro e lathe por trechos; chaveta, ranhura de anel e ponta roscada não"
     },
     "polia": {
       "nome": "polia e correia",
@@ -289,8 +289,8 @@
       "automatiza": "gera polias em V ou dentadas e a correia fechada que as envolve na posição certa",
       "parametros": "perfil, diâmetros, centros, largura",
       "referencias": ["FreeCAD Gears: timing gear", "BOSL2"],
-      "aqui": "não",
-      "onde": "nem esboço nem núcleo"
+      "aqui": "parcial",
+      "onde": "família `polia-e-correia`: polia dentada GT2, HTD 3M, HTD 5M e T5 por dentes, com ou sem flanges, polia em V das seções Z, A e B da ISO 4183 de um a quatro canais e polia lisa, com cubo, furo e a porta do eixo; a correia dentada fechada entre duas polias dentadas (`transmissaoDentada`, `geometriaDaCorreia` e `passosDaCorreia` em `correia.js`), com número inteiro de dentes e a distância entre centros recalculada, e a correia em V (seção da DIN 2215, uma volta por canal) e a lisa entre duas polias do mesmo tipo (`transmissaoPorAtrito` e `passosDaCorreiaPorAtrito`); o comprimento comercial da correia em V, o tensor e mais de duas polias não"
     },
     "rodaPneu": {
       "nome": "roda e pneu",
@@ -298,7 +298,7 @@
       "automatiza": "gera aro, disco ou raios, cubo com furação e pneu com seção e banda, que encaixam por aro",
       "parametros": "aro, largura, seção, raios ou disco, furação, banda",
       "referencias": ["Blender: modelagem por Screw e Array (técnica)"],
-      "aqui": "sim",
+      "aqui": "tem",
       "onde": "família `roda-pneu` 2.0: de 50 a 2000 mm, pneumático, maciço, sem pneu e com garra, disco, raiada de um plano e de duas flanges, sete perfis prontos e portas de eixo, assento e furos"
     },
     "articula": {
@@ -311,13 +311,13 @@
       "onde": "extensão nativa de articulação (revolução e prismática, curso conferido contra as peças por `conferirArticulacao`) e família `dobradica` de abas; rótula de esfera e olhal fora do cilindro não"
     },
     "atuador": {
-      "nome": "atuador linear",
+      "nome": "atuador linear e de junta",
       "tipo": "especializado",
       "automatiza": "gera cilindro hidráulico ou pneumático e fuso com camisa, haste, olhais e portas, por curso e diâmetro, ligado entre dois pontos",
       "parametros": "diâmetro, curso, extensão, montagem das pontas",
       "referencias": ["catálogos de fabricantes em STEP (conceito)"],
       "aqui": "parcial",
-      "onde": "família `cilindro-hidraulico`: camisa, haste, êmbolo, cabeça e olhais liso e com rótula, curso conferido; cilindro de haste dupla e telescópico não"
+      "onde": "família `cilindro-hidraulico`: camisa, haste, êmbolo, cabeça e olhais liso e com rótula, curso conferido; cilindro de haste dupla e telescópico não; família `fuso`: fuso trapezoidal (ISO 2904) e de esferas (ISO 3408-2, só o volume de fora) com a castanha flangeada; família `atuador-de-junta`: atuador rotativo de junta de robô, cilíndrico de 40 a 120 mm e de caixa (servo pequeno, médio e grande), com as flanges furadas, o eixo publicado e a junta de revolução conferida, por `parametrosDoAtuador` e `parametrosDoServo`; motor, redutor e encoder por dentro não"
     },
     "guia": {
       "nome": "guia linear",
@@ -326,7 +326,7 @@
       "parametros": "tamanho, curso, tipo",
       "referencias": ["catálogos de fabricantes em STEP (conceito)"],
       "aqui": "parcial",
-      "onde": "trilho simples de gaveta e de porta de correr dentro da família `movel-de-caixa`, com articulação prismática; trilho e carro avulsos e guia em V não"
+      "onde": "família `guia-linear`: trilho de perfil com a furação e carro de esferas, tamanhos 15 a 30, com as portas da base e da mesa; o trilho de gaveta e de porta de correr na família `movel-de-caixa`; guia em V não"
     },
     "vedacao": {
       "nome": "vedação",
@@ -370,8 +370,8 @@
       "automatiza": "gera botão rotativo, manípulo, volante e cabo ergonômico com furo de eixo e estrias",
       "parametros": "tipo, diâmetro, eixo, pega",
       "referencias": ["BOSL2", "bibliotecas de knob paramétrico"],
-      "aqui": "não",
-      "onde": "nem esboço nem núcleo"
+      "aqui": "parcial",
+      "onde": "os botões giratórios e de pressão e os puxadores dentro das famílias `aparelho-de-caixa` e `movel-de-caixa`; manopla avulsa, volante e cabo ergonômico com furo de eixo e estrias não"
     },
     "bobina": {
       "nome": "bobina e núcleo",
@@ -381,7 +381,8 @@
       "referencias": ["técnica por hélice e repetição"],
       "aqui": "não",
       "onde": "nem esboço nem núcleo"
-    }
+    },
+    "esqueleto": {"nome": "esqueleto de proporção", "tipo": "especializado", "automatiza": "gera de uma árvore de juntas (pai, comprimento, direção, curso) o esqueleto 3D de bolas e bastões, o andaime com uma porta por junta e as articulações, põe o esqueleto em poses e acusa o membro que atravessa outro ou passa do chão", "parametros": "medidas e fórmulas, juntas, espelho de um ramo, poses (ângulo por junta e deslocamento da raiz), chão", "referencias": ["Blender: armature e rigify metarig", "Antropometria: proporções segmentares de Drillis e Contini"], "aqui": "tem", "onde": "`npm run esqueleto` sobre a seção `esqueleto` de `proporcoes.json`, com a peça de bolas e bastões em `src/autoria/esqueleto-de-bolas.js` e o humanoide de prova em `procedural/pecas/esqueleto-humanoide/`"}
   },
   "objetos": {
     "Veículos terrestres": {
@@ -477,11 +478,11 @@
       "robô delta": ["barras", "articula", "casca"],
       "robô móvel com rodas": ["gabinete", "rodaPneu", "pcb"],
       "robô de esteira": ["elos", "gabinete", "rodaPneu"],
-      "humanoide": ["loftSuave", "casca", "articula", "cabo"],
-      "quadrúpede": ["loftSuave", "casca", "articula"],
+      "humanoide": ["esqueleto", "loftSuave", "casca", "articula", "atuador", "cabo"],
+      "quadrúpede": ["esqueleto", "loftSuave", "casca", "articula"],
       "garra": ["articula", "engrenagem", "mola", "textura"],
       "efetuador": ["articula", "atuador", "furos"],
-      "exoesqueleto": ["casca", "articula", "tecido", "barras"],
+      "exoesqueleto": ["esqueleto", "casca", "articula", "tecido", "barras"],
       "robô aspirador": ["casca", "gabinete", "rodaPneu", "repete"],
       "drone terrestre": ["gabinete", "rodaPneu", "elos", "barras"]
     },

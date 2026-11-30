@@ -17,26 +17,26 @@ Os tipos são três. O modificador age sobre uma forma que já existe; o gerador
 | 3 | estrutura de barras (`barras`) | gerador | 72 (20%) | 19 | parcial | faz uma rede de nós e barras com perfil, juntas nos nós e padrões de treliça prontos (quadro tubular, treliça, andaime, torre, grade de arame) |
 | 4 | repetição em série (`repete`) | modificador | 69 (19%) | 24 | parcial | copia uma forma em linha, em grade NxM, em círculo ou ao longo de um caminho, com contagem e passo |
 | 5 | chapa dobrada (`chapa`) | gerador | 62 (17%) | 16 | parcial | faz peça de chapa por abas e dobras com raio, alívio de canto e espessura constante (suporte, carroceria de caminhão, eletrocalha, gabinete metálico) |
-| 6 | gabinete (`gabinete`) | gerador | 57 (15%) | 16 | não | faz caixa de equipamento com tampa, encaixe entre as metades, ressaltos, grade de ventilação e recortes de painel |
-| 7 | cabo ou mangueira entre pontos (`cabo`) | gerador | 49 (13%) | 19 | parcial | liga dois pontos com caimento e raio mínimo de curva, com terminal em cada ponta, e feixes de vários cabos |
-| 8 | roda e pneu (`rodaPneu`) | especializado | 49 (13%) | 11 | sim | gera aro, disco ou raios, cubo com furação e pneu com seção e banda, que encaixam por aro |
+| 6 | gabinete (`gabinete`) | gerador | 57 (15%) | 16 | parcial | faz caixa de equipamento com tampa, encaixe entre as metades, ressaltos, grade de ventilação e recortes de painel |
+| 7 | cabo ou mangueira entre pontos (`cabo`) | gerador | 49 (13%) | 19 | tem | liga dois pontos com caimento e raio mínimo de curva, com terminal em cada ponta, e feixes de vários cabos |
+| 8 | roda e pneu (`rodaPneu`) | especializado | 49 (13%) | 11 | tem | gera aro, disco ou raios, cubo com furação e pneu com seção e banda, que encaixam por aro |
 | 9 | superfície suave por seções (`loftSuave`) | gerador | 46 (12%) | 15 | parcial | faz carenagem, casco e fuselagem por seções com transição curva, em vez de troncos planos entre seções |
 | 10 | furação em padrão (`furos`) | modificador | 43 (12%) | 16 | parcial | fura em grade, em círculo (PCD) ou em favo, com escareado, rebaixo ou rosca, em qualquer face |
 | 11 | perfil estrutural (`perfil`) | gerador | 43 (12%) | 18 | parcial | estende uma seção normalizada (I, H, U, L, tubo, alumínio ranhurado) ao longo de uma linha, com cortes de ponta |
-| 12 | manopla e botão (`manopla`) | especializado | 42 (11%) | 14 | não | gera botão rotativo, manípulo, volante e cabo ergonômico com furo de eixo e estrias |
+| 12 | manopla e botão (`manopla`) | especializado | 42 (11%) | 14 | parcial | gera botão rotativo, manípulo, volante e cabo ergonômico com furo de eixo e estrias |
 | 13 | guia linear (`guia`) | especializado | 32 (9%) | 13 | parcial | gera trilho e carro, corrediça de gaveta e guia em V por tamanho e curso |
-| 14 | tubulação com conexões (`tubulacao`) | gerador | 27 (7%) | 11 | não | traça uma rede de tubos e põe sozinha as curvas, tês, reduções, flanges e válvulas por bitola |
-| 15 | engrenagens (`engrenagem`) | especializado | 26 (7%) | 11 | parcial | gera engrenagem reta, helicoidal, cônica, sem-fim, cremalheira e catraca com dente evolvente por módulo e número de dentes, e diz a distância entre centros do par |
-| 16 | molas (`mola`) | especializado | 26 (7%) | 10 | parcial | gera mola de compressão, tração com ganchos e torção com braços, com espiras fechadas nas pontas e comprimento entre dois pontos |
-| 17 | rosca (`rosca`) | especializado | 26 (7%) | 13 | não | faz rosca macho ou fêmea métrica, trapezoidal ou de tampa, em qualquer cilindro ou furo |
-| 18 | tecido e estofado (`tecido`) | gerador | 26 (7%) | 11 | não | faz almofada inflada com costura, lona esticada, vela e rede a partir de contorno e pressão |
-| 19 | atuador linear (`atuador`) | especializado | 25 (7%) | 10 | parcial | gera cilindro hidráulico ou pneumático e fuso com camisa, haste, olhais e portas, por curso e diâmetro, ligado entre dois pontos |
+| 14 | tubulação com conexões (`tubulacao`) | gerador | 27 (7%) | 11 | tem | traça uma rede de tubos e põe sozinha as curvas, tês, reduções, flanges e válvulas por bitola |
+| 15 | atuador linear e de junta (`atuador`) | especializado | 26 (7%) | 10 | parcial | gera cilindro hidráulico ou pneumático e fuso com camisa, haste, olhais e portas, por curso e diâmetro, ligado entre dois pontos |
+| 16 | engrenagens (`engrenagem`) | especializado | 26 (7%) | 11 | parcial | gera engrenagem reta, helicoidal, cônica, sem-fim, cremalheira e catraca com dente evolvente por módulo e número de dentes, e diz a distância entre centros do par |
+| 17 | molas (`mola`) | especializado | 26 (7%) | 10 | parcial | gera mola de compressão, tração com ganchos e torção com braços, com espiras fechadas nas pontas e comprimento entre dois pontos |
+| 18 | rosca (`rosca`) | especializado | 26 (7%) | 13 | parcial | faz rosca macho ou fêmea métrica, trapezoidal ou de tampa, em qualquer cilindro ou furo |
+| 19 | tecido e estofado (`tecido`) | gerador | 26 (7%) | 11 | não | faz almofada inflada com costura, lona esticada, vela e rede a partir de contorno e pressão |
 | 20 | móvel modular (`movel`) | gerador | 23 (6%) | 6 | parcial | faz caixaria de móvel com laterais, prateleiras, portas e gavetas por vãos |
 | 21 | fixadores normalizados (`fixador`) | especializado | 21 (6%) | 9 | parcial | gera parafuso, porca, arruela, rebite e pino por norma e bitola |
 | 22 | relevo funcional (`textura`) | modificador | 21 (6%) | 10 | parcial | aplica recartilhado, estrias de pega, piso antiderrapante ou chapa ondulada numa face |
-| 23 | elos ao longo de caminho fechado (`elos`) | gerador | 19 (5%) | 8 | não | distribui elos articulados num contorno fechado em volta de rodas (corrente, esteira de trator, porta-cabos, degraus de escada rolante, correia dentada) |
+| 23 | elos ao longo de caminho fechado (`elos`) | gerador | 19 (5%) | 8 | parcial | distribui elos articulados num contorno fechado em volta de rodas (corrente, esteira de trator, porta-cabos, degraus de escada rolante, correia dentada) |
 | 24 | texto e escala gravados (`texto`) | modificador | 19 (5%) | 9 | não | grava ou põe em relevo letras, números e escalas graduadas (paquímetro, mostrador, placa) |
-| 25 | polia e correia (`polia`) | especializado | 18 (5%) | 7 | não | gera polias em V ou dentadas e a correia fechada que as envolve na posição certa |
+| 25 | polia e correia (`polia`) | especializado | 18 (5%) | 7 | parcial | gera polias em V ou dentadas e a correia fechada que as envolve na posição certa |
 | 26 | perfil aerodinâmico e pás (`aerofolio`) | gerador | 17 (5%) | 6 | parcial | gera asa, empenagem, pá de hélice, rotor e ventoinha por perfil NACA, corda, torção, enflechamento e número de pás |
 | 27 | elementos de construção (`arquitetura`) | gerador | 13 (4%) | 6 | não | faz parede com aberturas, laje, telhado de águas e escada por espelho e piso |
 | 28 | corte e união gerais (`booleana`) | modificador | 11 (3%) | 9 | parcial | subtrai, une ou intersecta formas quaisquer, para rasgos, janelas, cavidades e peças fundidas |
@@ -45,7 +45,7 @@ Os tipos são três. O modificador age sobre uma forma que já existe; o gerador
 | 31 | lâmina e dentes de corte (`lamina`) | especializado | 10 (3%) | 6 | não | gera gume afiado, serrilha e dentes de serra ao longo de uma borda |
 | 32 | hélice (`helice`) | gerador | 9 (2%) | 3 | parcial | gera o caminho e o sólido helicoidal de passo, raio e voltas quaisquer (mola, rosca, caracol transportador, bobina, escada caracol) |
 | 33 | encaixe por pressão (`encaixe`) | especializado | 8 (2%) | 4 | não | gera clipe, gancho elástico e engate entre duas peças, com a folga certa |
-| 34 | placa de circuito (`pcb`) | gerador | 8 (2%) | 7 | não | faz a placa com furos de fixação e componentes por encapsulamento padrão |
+| 34 | placa de circuito (`pcb`) | gerador | 8 (2%) | 7 | parcial | faz a placa com furos de fixação e componentes por encapsulamento padrão |
 | 35 | varredura de perfil (`varre`) | gerador | 8 (2%) | 6 | parcial | passa um perfil qualquer ao longo de um caminho 3D, com seção que pode mudar no percurso (duto, trompete, armação de óculos) |
 | 36 | vedação (`vedacao`) | especializado | 7 (2%) | 2 | não | gera o-ring, retentor e junta plana, com a canaleta de alojamento cortada na peça |
 | 37 | arredondar e chanfrar arestas escolhidas (`arredonda`) | modificador | 6 (2%) | 2 | parcial | arredonda ou chanfra as arestas que a IA nomeia, em qualquer forma, e não só na caixa |
@@ -53,116 +53,62 @@ Os tipos são três. O modificador age sobre uma forma que já existe; o gerador
 | 39 | eixo escalonado (`eixo`) | especializado | 5 (1%) | 2 | parcial | gera eixo por trechos com diâmetro, rasgo de chaveta, ranhura de anel elástico, chanfro e ponta roscada |
 | 40 | nervura de reforço (`nervura`) | modificador | 4 (1%) | 3 | não | põe nervuras finas entre paredes de uma casca, presas às faces que tocam |
 | 41 | bobina e núcleo (`bobina`) | especializado | 3 (1%) | 2 | não | gera enrolamento sobre carretel e núcleo de lâminas para motor, transformador e solenoide |
-| 42 | ressalto para parafuso (`ressalto`) | modificador | 1 (0%) | 1 | não | cria o pino oco de fixação dentro de um gabinete, com furo, rebaixo e raiz arredondada |
+| 42 | esqueleto de proporção (`esqueleto`) | especializado | 3 (1%) | 1 | tem | gera de uma árvore de juntas (pai, comprimento, direção, curso) o esqueleto 3D de bolas e bastões, o andaime com uma porta por junta e as articulações, põe o esqueleto em poses e acusa o membro que atravessa outro ou passa do chão |
+| 43 | ressalto para parafuso (`ressalto`) | modificador | 1 (0%) | 1 | não | cria o pino oco de fixação dentro de um gabinete, com furo, rebaixo e raiz arredondada |
 
 ## O que falta, por objetos atendidos
 
 As ferramentas que não existem ou existem em parte, na mesma ordem, com o que já há.
 
-- casca com espessura (`parcial`, 125 objetos): a extensão nativa `casca` do núcleo esvazia sólido convexo ou de três faces por vértice, só para dentro; o esboço só tem o anel (cilindro oco); casca de forma livre e lado de fora não existem.
+- casca com espessura (`parcial`, 125 objetos): a operação `casca` esvazia sólido convexo ou de três faces por vértice, só para dentro, com as faces abertas escolhidas, na receita comum, nas famílias e no esboço 2.0 (desde 2026-11-22); o `lathe` com `espessura` faz a casca de revolução; casca de forma livre e lado de fora não existem; `passosDaCascaDoLoft` faz a casca pela receita de um `loft` de várias seções, também o côncavo, para dentro e para fora.
 - articulações (`parcial`, 95 objetos): extensão nativa de articulação (revolução e prismática, curso conferido contra as peças por `conferirArticulacao`) e família `dobradica` de abas; rótula de esfera e olhal fora do cilindro não.
-- estrutura de barras (`parcial`, 72 objetos): extensão nativa `estruturaDeBarras` do núcleo: barras de tubo ou perfil maciço entre nós, com corte de ponta e massa; juntas soldadas e padrões não; tubo do esboço.
-- repetição em série (`parcial`, 69 objetos): arranja linear e radial no esboço e no núcleo, e ao longo de tubo no esboço; grade 2D não.
-- chapa dobrada (`parcial`, 62 objetos): extensão nativa `chapaDobrada` do núcleo: abas, dobras com raio, tampas e origem estrutural; alívio de canto e planificado de peça qualquer não.
-- gabinete (`não`, 57 objetos): nem esboço nem núcleo.
-- cabo ou mangueira entre pontos (`parcial`, 49 objetos): tubo do esboço, sem caimento nem terminais.
-- roda e pneu (`sim`, 49 objetos): família `roda-pneu` 2.0: de 50 a 2000 mm, pneumático, maciço, sem pneu e com garra, disco, raiada de um plano e de duas flanges, sete perfis prontos e portas de eixo, assento e furos.
-- superfície suave por seções (`parcial`, 46 objetos): esboço: loft e revolução com `suave: true`, curva de tangente contínua pelas seções com estações, lados e normal escolhidos pelo módulo; núcleo: loft com faces planas entre seções e inflate.
-- furação em padrão (`parcial`, 43 objetos): esboço: furos na caixa; núcleo: furo com centros; escareado, rebaixo e furo fora da caixa não.
-- perfil estrutural (`parcial`, 43 objetos): componente perfil do esboço: L, U e tubo retangular.
-- manopla e botão (`não`, 42 objetos): nem esboço nem núcleo.
-- guia linear (`parcial`, 32 objetos): trilho simples de gaveta e de porta de correr dentro da família `movel-de-caixa`, com articulação prismática; trilho e carro avulsos e guia em V não.
-- tubulação com conexões (`não`, 27 objetos): nem esboço nem núcleo.
-- engrenagens (`parcial`, 26 objetos): componente engrenagem do esboço, com dente trapezoidal.
-- molas (`parcial`, 26 objetos): componente mola do esboço, só compressão e três voltas.
-- rosca (`não`, 26 objetos): nem esboço nem núcleo.
+- estrutura de barras (`parcial`, 72 objetos): extensão `estruturaDeBarras` na receita comum e nas famílias: barras de tubo ou perfil maciço entre nós nomeados, com corte de ponta e união num sólido; no esboço 2.0, a `haste` entre dois pontos; juntas soldadas e padrões não.
+- repetição em série (`parcial`, 69 objetos): núcleo: arranja linear e radial, também no esboço 2.0 pelo campo `repete`; grade 2D e cópia ao longo de caminho não.
+- chapa dobrada (`parcial`, 62 objetos): extensão nativa `chapaDobrada` do núcleo: abas, dobras com raio, tampas e origem estrutural; alívio de canto e planificado de peça qualquer não; `passosDaCaixaDeChapa` faz a caixa de cantos abertos com aba nas quatro bordas, alívio de canto e área do planificado.
+- gabinete (`parcial`, 57 objetos): família `aparelho-de-caixa` (forninho elétrico, micro-ondas, air-fryer de forno, lava-louças compacta): caixa com porta, painel de comando e pés; encaixe entre metades, ressaltos, grade de ventilação e recortes de painel não; família `gabinete`: caixa de plástico em base e tampa com encaixe, ressaltos para parafuso, grade de ventilação e recortes de painel.
+- superfície suave por seções (`parcial`, 46 objetos): núcleo: loft de faces planas entre seções, inflate e as gaiolas de subdivisão (gaiolaPorEstacoes, gaiolaPorLacos, gaiolaVarrida), que dão a superfície lisa; o loft de tangente contínua do esboço antigo saiu com ele em 2026-11-05.
+- furação em padrão (`parcial`, 43 objetos): núcleo: furo com centros, passante ou cego, e furos de perfil na extrusao e no lathe; escareado, rebaixo, rosca e padrão em grade, círculo ou favo não.
+- perfil estrutural (`parcial`, 43 objetos): família `perfil-estrutural`: IPE, HE A e UPN da EN 10365 e alumínio ranhurado de 20 a 45 mm, cortados no comprimento, retos ou a 45° nas pontas; a extensão `estruturaDeBarras` faz tubo redondo, quadrado, retangular e cantoneira entre nós; os perfis novos na `estruturaDeBarras` não.
+- manopla e botão (`parcial`, 42 objetos): os botões giratórios e de pressão e os puxadores dentro das famílias `aparelho-de-caixa` e `movel-de-caixa`; manopla avulsa, volante e cabo ergonômico com furo de eixo e estrias não.
+- guia linear (`parcial`, 32 objetos): família `guia-linear`: trilho de perfil com a furação e carro de esferas, tamanhos 15 a 30, com as portas da base e da mesa; o trilho de gaveta e de porta de correr na família `movel-de-caixa`; guia em V não.
+- atuador linear e de junta (`parcial`, 26 objetos): família `cilindro-hidraulico`: camisa, haste, êmbolo, cabeça e olhais liso e com rótula, curso conferido; cilindro de haste dupla e telescópico não; família `fuso`: fuso trapezoidal (ISO 2904) e de esferas (ISO 3408-2, só o volume de fora) com a castanha flangeada; família `atuador-de-junta`: atuador rotativo de junta de robô, cilíndrico de 40 a 120 mm e de caixa (servo pequeno, médio e grande), com as flanges furadas, o eixo publicado e a junta de revolução conferida, por `parametrosDoAtuador` e `parametrosDoServo`; motor, redutor e encoder por dentro não.
+- engrenagens (`parcial`, 26 objetos): família `engrenagem`: a reta de dente evolvente pelo perfil de referência tipo A da ISO 53 (de 17 a 200 dentes, módulo de 0,5 a 10) e a catraca de dente de serra, com cubo, furo e a porta do eixo; família `cremalheira`: a cremalheira reta do mesmo perfil, até 60 dentes; e o par engrenado e o pinhão sobre a cremalheira, com a distância entre centros, a folga entre flancos e a fase (`parDeEngrenagens` e `pinhaoECremalheira` em `engrenamento.js`); a helicoidal, a cônica e o sem-fim não.
+- molas (`parcial`, 26 objetos): família `mola`: compressão de pontas encostadas, tração com gancho em cada ponta e torção com braços retos, por fio, diâmetro externo, comprimento livre e espiras; ponta retificada, gancho de outros tipos e mola montada entre dois pontos não.
+- rosca (`parcial`, 26 objetos): a rosca externa do parafuso da família `fixador`: o filete de perfil trapezoidal varrido pela `helice` do `friso` sobre o núcleo no diâmetro menor, cosmética (sólido à parte, `rosca` 1) ou fundida num corpo só que passa no STEP (`rosca` 2, cerca de 1 s por parafuso); rosca interna e rosca fina não.
 - tecido e estofado (`não`, 26 objetos): nem esboço nem núcleo.
-- atuador linear (`parcial`, 25 objetos): família `cilindro-hidraulico`: camisa, haste, êmbolo, cabeça e olhais liso e com rótula, curso conferido; cilindro de haste dupla e telescópico não.
-- móvel modular (`parcial`, 23 objetos): família `movel-de-caixa`: nove perfis (roupeiro, guarda-roupa, de correr, armário aéreo e de chão, cômoda, criado-mudo, estante, gaveteiro) com portas embutidas, sobrepostas e de correr, gavetas e curso conferido; cadeira, mesa e sofá não.
-- fixadores normalizados (`parcial`, 21 objetos): componente parafuso do esboço, sem norma nem porca.
+- móvel modular (`parcial`, 23 objetos): família `movel-de-caixa`, com nove perfis de roupeiro, guarda-roupa, armários, cômoda, criado-mudo, estante e gaveteiro, portas embutidas, sobrepostas e de correr e gavetas com curso conferido, e família `cadeira`, com cinco perfis; mesa e sofá não.
+- fixadores normalizados (`parcial`, 21 objetos): família `fixador`: parafuso de cabeça sextavada, allen ou abaulada, porca sextavada e arruela lisa, de M3 a M24 pela tabela ISO de rosca grossa; rebite, pino, porca de outros tipos e normas além da ISO métrica não.
 - relevo funcional (`parcial`, 21 objetos): núcleo: displace com ruído; padrão regular não existe.
-- elos ao longo de caminho fechado (`não`, 19 objetos): nem esboço nem núcleo.
+- elos ao longo de caminho fechado (`parcial`, 19 objetos): famílias `roda-dentada` (ISO 606 série B), `corrente` (corrente de rolos fechada em volta de duas rodas, com `transmissaoPorCorrente`) e `esteira` (sapatas de aço com garra em volta da motriz e da guia, com roletes); corrente dupla, série A, esteira de borracha, porta-cabos e degraus de escada rolante não.
 - texto e escala gravados (`não`, 19 objetos): nem esboço nem núcleo.
-- polia e correia (`não`, 18 objetos): nem esboço nem núcleo.
+- polia e correia (`parcial`, 18 objetos): família `polia-e-correia`: polia dentada GT2, HTD 3M, HTD 5M e T5 por dentes, com ou sem flanges, polia em V das seções Z, A e B da ISO 4183 de um a quatro canais e polia lisa, com cubo, furo e a porta do eixo; a correia dentada fechada entre duas polias dentadas (`transmissaoDentada`, `geometriaDaCorreia` e `passosDaCorreia` em `correia.js`), com número inteiro de dentes e a distância entre centros recalculada, e a correia em V (seção da DIN 2215, uma volta por canal) e a lisa entre duas polias do mesmo tipo (`transmissaoPorAtrito` e `passosDaCorreiaPorAtrito`); o comprimento comercial da correia em V, o tensor e mais de duas polias não.
 - perfil aerodinâmico e pás (`parcial`, 17 objetos): família `superficie-aerodinamica`: asa, estabilizador, deriva, pá de hélice e hélice de até 9 pás por perfil de quatro dígitos, corda, espessura, torção, enflechamento, diedro e ponta levantada, com a superfície de comando (flap, aileron, leme) em vão com fresta e deflexão; rotor de turbina, ventoinha carenada e perfil de catálogo não.
 - elementos de construção (`não`, 13 objetos): nem esboço nem núcleo.
-- corte e união gerais (`parcial`, 11 objetos): núcleo: subtrair, unir, intersectar; esboço: furo na caixa e recorte de uma forma por outra (`subtrai`, com folga e profundidade, também em forma de família); unir e intersectar no esboço não.
+- corte e união gerais (`parcial`, 11 objetos): núcleo: subtrair, unir, intersectar e aparar, também no esboço 2.0 pelos passos crus; o esboço 2.0 não tem atalho de recorte entre formas.
 - dobrar, torcer e afunilar (`não`, 11 objetos): nem esboço nem núcleo.
-- rolamentos e buchas (`parcial`, 11 objetos): componentes rolamento e mancal do esboço, sem pista nem gaiola.
+- rolamentos e buchas (`parcial`, 11 objetos): família `rolamento`: rígido de esferas das séries 60 e 62 da ISO 15, aberto, vedado ou no mancal de pedestal; rolos, axial, agulhas e bucha não.
 - lâmina e dentes de corte (`não`, 10 objetos): nem esboço nem núcleo.
-- hélice (`parcial`, 9 objetos): componente mola do esboço, com três voltas fixas.
+- hélice (`parcial`, 9 objetos): o ajudante `caminhoHelicoidal` do núcleo (raio, passo, voltas, sentido e passo próprio nas pontas) e a `helice` declarada no `friso`, que varre um perfil ao longo dela com a normal radial; o caracol transportador e a escada caracol não têm gerador próprio.
 - encaixe por pressão (`não`, 8 objetos): nem esboço nem núcleo.
-- placa de circuito (`não`, 8 objetos): nem esboço nem núcleo.
-- varredura de perfil (`parcial`, 8 objetos): esboço: tubo de seção circular e envolve; núcleo: loft ao longo de caminho.
+- placa de circuito (`parcial`, 8 objetos): família `componente-eletronico`: dezenove encapsulamentos (resistor, capacitores, TO-220, TO-92, DIP, SOIC, LED, borne, jack, módulos) assentados na placa de prova; trilhas e furação de fixação por projeto não.
+- varredura de perfil (`parcial`, 8 objetos): núcleo: loft ao longo de caminho, com seção que muda, e friso de perfil declarado ao longo de polilinha.
 - vedação (`não`, 7 objetos): nem esboço nem núcleo.
-- arredondar e chanfrar arestas escolhidas (`parcial`, 6 objetos): esboço: raio e chanfro só na caixa; núcleo: arredondarAresta, arredondarCostura, chamferBox.
+- arredondar e chanfrar arestas escolhidas (`parcial`, 6 objetos): núcleo: arredondarAresta, arredondarCadeia, arredondarCanto, arredondarCostura e chamferBox, também no esboço 2.0 pelos passos crus; cada caso pede a operação certa, e não há um arredondar de aresta escolhida que sirva a qualquer forma.
 - came (`não`, 5 objetos): nem esboço nem núcleo.
-- eixo escalonado (`parcial`, 5 objetos): cilindro e revolução do esboço; chaveta e ranhura não.
+- eixo escalonado (`parcial`, 5 objetos): núcleo: cilindro e lathe por trechos; chaveta, ranhura de anel e ponta roscada não.
 - nervura de reforço (`não`, 4 objetos): nem esboço nem núcleo.
 - bobina e núcleo (`não`, 3 objetos): nem esboço nem núcleo.
 - ressalto para parafuso (`não`, 1 objetos): nem esboço nem núcleo.
 
 ## Cada ferramenta
 
-### gabinete (`gabinete`)
-
-Faz caixa de equipamento com tampa, encaixe entre as metades, ressaltos, grade de ventilação e recortes de painel. Parâmetros: dimensões, parede, divisão, recortes. Referências: BOSL2; geradores de caixa de projeto paramétrica. Aqui: não, nem esboço nem núcleo. Atende 57 objetos em 16 famílias.
-
-### manopla e botão (`manopla`)
-
-Gera botão rotativo, manípulo, volante e cabo ergonômico com furo de eixo e estrias. Parâmetros: tipo, diâmetro, eixo, pega. Referências: BOSL2; bibliotecas de knob paramétrico. Aqui: não, nem esboço nem núcleo. Atende 42 objetos em 14 famílias.
-
-### tubulação com conexões (`tubulacao`)
-
-Traça uma rede de tubos e põe sozinha as curvas, tês, reduções, flanges e válvulas por bitola. Parâmetros: traçado, bitola, tipo de conexão. Referências: FreeCAD: Dodo e Flamingo; Plant 3D (conceito de catálogo de conexões). Aqui: não, nem esboço nem núcleo. Atende 27 objetos em 11 famílias.
-
-### rosca (`rosca`)
-
-Faz rosca macho ou fêmea métrica, trapezoidal ou de tampa, em qualquer cilindro ou furo. Parâmetros: tipo, passo, diâmetro, comprimento, sentido. Referências: BOSL2: threading e bottlecaps; Blender: Bolt Factory; FreeCAD: Thread. Aqui: não, nem esboço nem núcleo. Atende 26 objetos em 13 famílias.
-
 ### tecido e estofado (`tecido`)
 
 Faz almofada inflada com costura, lona esticada, vela e rede a partir de contorno e pressão. Parâmetros: contorno, espessura, pressão, costuras, pontos de amarra. Referências: Blender: Cloth e pressão; Marvelous Designer (conceito). Aqui: não, nem esboço nem núcleo. Atende 26 objetos em 11 famílias.
 
-### casca com espessura (`casca`)
-
-Transforma um sólido fechado numa parede de espessura constante, com faces abertas escolhidas (carenagem, tanque, gabinete, panela, capacete). Parâmetros: espessura, faces abertas, lado (dentro ou fora). Referências: Blender: modificador Solidify; CadQuery e build123d: shell; Onshape e FreeCAD: Shell/Thickness. Aqui: parcial, a extensão nativa `casca` do núcleo esvazia sólido convexo ou de três faces por vértice, só para dentro; o esboço só tem o anel (cilindro oco); casca de forma livre e lado de fora não existem. Atende 125 objetos em 25 famílias.
-
-### articulações (`articula`)
-
-Gera dobradiça, olhal, garfo com pino, rótula e tesoura com o eixo de giro publicado como porta. Parâmetros: tipo, diâmetro do pino, abas, ângulo. Referências: BOSL2: hinges; Onshape e Fusion: juntas de montagem. Aqui: parcial, extensão nativa de articulação (revolução e prismática, curso conferido contra as peças por `conferirArticulacao`) e família `dobradica` de abas; rótula de esfera e olhal fora do cilindro não. Atende 95 objetos em 25 famílias.
-
-### estrutura de barras (`barras`)
-
-Faz uma rede de nós e barras com perfil, juntas nos nós e padrões de treliça prontos (quadro tubular, treliça, andaime, torre, grade de arame). Parâmetros: nós, barras ou padrão de treliça, perfil da barra, tipo de junta. Referências: Blender: modificador Skin e Wireframe; Onshape: Frame; FreeCAD: Frame. Aqui: parcial, extensão nativa `estruturaDeBarras` do núcleo: barras de tubo ou perfil maciço entre nós, com corte de ponta e massa; juntas soldadas e padrões não; tubo do esboço. Atende 72 objetos em 19 famílias.
-
-### repetição em série (`repete`)
-
-Copia uma forma em linha, em grade NxM, em círculo ou ao longo de um caminho, com contagem e passo. Parâmetros: modo, contagem, passo ou ângulo, caminho. Referências: Blender: modificadores Array e Curve; BOSL2: grid_copies, rot_copies, path_copies. Aqui: parcial, arranja linear e radial no esboço e no núcleo, e ao longo de tubo no esboço; grade 2D não. Atende 69 objetos em 24 famílias.
-
-### chapa dobrada (`chapa`)
-
-Faz peça de chapa por abas e dobras com raio, alívio de canto e espessura constante (suporte, carroceria de caminhão, eletrocalha, gabinete metálico). Parâmetros: espessura, abas, ângulo e raio de cada dobra, alívio. Referências: FreeCAD: SheetMetal; Onshape: Sheet Metal. Aqui: parcial, extensão nativa `chapaDobrada` do núcleo: abas, dobras com raio, tampas e origem estrutural; alívio de canto e planificado de peça qualquer não. Atende 62 objetos em 16 famílias.
-
-### cabo ou mangueira entre pontos (`cabo`)
-
-Liga dois pontos com caimento e raio mínimo de curva, com terminal em cada ponta, e feixes de vários cabos. Parâmetros: pontas, comprimento ou folga, diâmetro, terminais. Referências: Blender: curva com Bevel e física de corda; Blender Geometry Nodes: cabos entre pontos. Aqui: parcial, tubo do esboço, sem caimento nem terminais. Atende 49 objetos em 19 famílias.
-
-### roda e pneu (`rodaPneu`)
-
-Gera aro, disco ou raios, cubo com furação e pneu com seção e banda, que encaixam por aro. Parâmetros: aro, largura, seção, raios ou disco, furação, banda. Referências: Blender: modelagem por Screw e Array (técnica). Aqui: sim, família `roda-pneu` 2.0: de 50 a 2000 mm, pneumático, maciço, sem pneu e com garra, disco, raiada de um plano e de duas flanges, sete perfis prontos e portas de eixo, assento e furos. Atende 49 objetos em 11 famílias.
-
-### elos ao longo de caminho fechado (`elos`)
-
-Distribui elos articulados num contorno fechado em volta de rodas (corrente, esteira de trator, porta-cabos, degraus de escada rolante, correia dentada). Parâmetros: elo, passo, rodas ou caminho, tensão. Referências: Blender: Array com Curve (técnica de esteira); FreeCAD Gears: sprocket. Aqui: não, nem esboço nem núcleo. Atende 19 objetos em 8 famílias.
-
 ### texto e escala gravados (`texto`)
 
 Grava ou põe em relevo letras, números e escalas graduadas (paquímetro, mostrador, placa). Parâmetros: texto ou divisões, fonte, altura, profundidade. Referências: BOSL2: text3d; CadQuery: text; Blender: objeto Text. Aqui: não, nem esboço nem núcleo. Atende 19 objetos em 9 famílias.
-
-### polia e correia (`polia`)
-
-Gera polias em V ou dentadas e a correia fechada que as envolve na posição certa. Parâmetros: perfil, diâmetros, centros, largura. Referências: FreeCAD Gears: timing gear; BOSL2. Aqui: não, nem esboço nem núcleo. Atende 18 objetos em 7 famílias.
 
 ### elementos de construção (`arquitetura`)
 
@@ -179,10 +125,6 @@ Gera gume afiado, serrilha e dentes de serra ao longo de uma borda. Parâmetros:
 ### encaixe por pressão (`encaixe`)
 
 Gera clipe, gancho elástico e engate entre duas peças, com a folga certa. Parâmetros: tipo, deflexão, interferência. Referências: BOSL2: joiners; Fusion: Snap Fit. Aqui: não, nem esboço nem núcleo. Atende 8 objetos em 4 famílias.
-
-### placa de circuito (`pcb`)
-
-Faz a placa com furos de fixação e componentes por encapsulamento padrão. Parâmetros: contorno, furos, componentes e posição. Referências: KiCad e KiCad StepUp: modelos 3D por encapsulamento. Aqui: não, nem esboço nem núcleo. Atende 8 objetos em 7 famílias.
 
 ### vedação (`vedacao`)
 
@@ -204,45 +146,85 @@ Gera enrolamento sobre carretel e núcleo de lâminas para motor, transformador 
 
 Cria o pino oco de fixação dentro de um gabinete, com furo, rebaixo e raiz arredondada. Parâmetros: diâmetro, altura, furo, rosca. Referências: Fusion: Boss. Aqui: não, nem esboço nem núcleo. Atende 1 objetos em 1 famílias.
 
+### casca com espessura (`casca`)
+
+Transforma um sólido fechado numa parede de espessura constante, com faces abertas escolhidas (carenagem, tanque, gabinete, panela, capacete). Parâmetros: espessura, faces abertas, lado (dentro ou fora). Referências: Blender: modificador Solidify; CadQuery e build123d: shell; Onshape e FreeCAD: Shell/Thickness. Aqui: parcial, a operação `casca` esvazia sólido convexo ou de três faces por vértice, só para dentro, com as faces abertas escolhidas, na receita comum, nas famílias e no esboço 2.0 (desde 2026-11-22); o `lathe` com `espessura` faz a casca de revolução; casca de forma livre e lado de fora não existem; `passosDaCascaDoLoft` faz a casca pela receita de um `loft` de várias seções, também o côncavo, para dentro e para fora. Atende 125 objetos em 25 famílias.
+
+### articulações (`articula`)
+
+Gera dobradiça, olhal, garfo com pino, rótula e tesoura com o eixo de giro publicado como porta. Parâmetros: tipo, diâmetro do pino, abas, ângulo. Referências: BOSL2: hinges; Onshape e Fusion: juntas de montagem. Aqui: parcial, extensão nativa de articulação (revolução e prismática, curso conferido contra as peças por `conferirArticulacao`) e família `dobradica` de abas; rótula de esfera e olhal fora do cilindro não. Atende 95 objetos em 25 famílias.
+
+### estrutura de barras (`barras`)
+
+Faz uma rede de nós e barras com perfil, juntas nos nós e padrões de treliça prontos (quadro tubular, treliça, andaime, torre, grade de arame). Parâmetros: nós, barras ou padrão de treliça, perfil da barra, tipo de junta. Referências: Blender: modificador Skin e Wireframe; Onshape: Frame; FreeCAD: Frame. Aqui: parcial, extensão `estruturaDeBarras` na receita comum e nas famílias: barras de tubo ou perfil maciço entre nós nomeados, com corte de ponta e união num sólido; no esboço 2.0, a `haste` entre dois pontos; juntas soldadas e padrões não. Atende 72 objetos em 19 famílias.
+
+### repetição em série (`repete`)
+
+Copia uma forma em linha, em grade NxM, em círculo ou ao longo de um caminho, com contagem e passo. Parâmetros: modo, contagem, passo ou ângulo, caminho. Referências: Blender: modificadores Array e Curve; BOSL2: grid_copies, rot_copies, path_copies. Aqui: parcial, núcleo: arranja linear e radial, também no esboço 2.0 pelo campo `repete`; grade 2D e cópia ao longo de caminho não. Atende 69 objetos em 24 famílias.
+
+### chapa dobrada (`chapa`)
+
+Faz peça de chapa por abas e dobras com raio, alívio de canto e espessura constante (suporte, carroceria de caminhão, eletrocalha, gabinete metálico). Parâmetros: espessura, abas, ângulo e raio de cada dobra, alívio. Referências: FreeCAD: SheetMetal; Onshape: Sheet Metal. Aqui: parcial, extensão nativa `chapaDobrada` do núcleo: abas, dobras com raio, tampas e origem estrutural; alívio de canto e planificado de peça qualquer não; `passosDaCaixaDeChapa` faz a caixa de cantos abertos com aba nas quatro bordas, alívio de canto e área do planificado. Atende 62 objetos em 16 famílias.
+
+### gabinete (`gabinete`)
+
+Faz caixa de equipamento com tampa, encaixe entre as metades, ressaltos, grade de ventilação e recortes de painel. Parâmetros: dimensões, parede, divisão, recortes. Referências: BOSL2; geradores de caixa de projeto paramétrica. Aqui: parcial, família `aparelho-de-caixa` (forninho elétrico, micro-ondas, air-fryer de forno, lava-louças compacta): caixa com porta, painel de comando e pés; encaixe entre metades, ressaltos, grade de ventilação e recortes de painel não; família `gabinete`: caixa de plástico em base e tampa com encaixe, ressaltos para parafuso, grade de ventilação e recortes de painel. Atende 57 objetos em 16 famílias.
+
 ### superfície suave por seções (`loftSuave`)
 
-Faz carenagem, casco e fuselagem por seções com transição curva, em vez de troncos planos entre seções. Parâmetros: seções, curvatura entre elas, densidade. Referências: Blender: Subdivision Surface; OpenVSP; FreeCAD Ship; CadQuery: loft com ruled=False. Aqui: parcial, esboço: loft e revolução com `suave: true`, curva de tangente contínua pelas seções com estações, lados e normal escolhidos pelo módulo; núcleo: loft com faces planas entre seções e inflate. Atende 46 objetos em 15 famílias.
+Faz carenagem, casco e fuselagem por seções com transição curva, em vez de troncos planos entre seções. Parâmetros: seções, curvatura entre elas, densidade. Referências: Blender: Subdivision Surface; OpenVSP; FreeCAD Ship; CadQuery: loft com ruled=False. Aqui: parcial, núcleo: loft de faces planas entre seções, inflate e as gaiolas de subdivisão (gaiolaPorEstacoes, gaiolaPorLacos, gaiolaVarrida), que dão a superfície lisa; o loft de tangente contínua do esboço antigo saiu com ele em 2026-11-05. Atende 46 objetos em 15 famílias.
 
 ### furação em padrão (`furos`)
 
-Fura em grade, em círculo (PCD) ou em favo, com escareado, rebaixo ou rosca, em qualquer face. Parâmetros: padrão, diâmetro, passo, tipo de furo, face. Referências: Onshape e FreeCAD: Hole com padrão; BOSL2: grid_copies com screw_hole. Aqui: parcial, esboço: furos na caixa; núcleo: furo com centros; escareado, rebaixo e furo fora da caixa não. Atende 43 objetos em 16 famílias.
+Fura em grade, em círculo (PCD) ou em favo, com escareado, rebaixo ou rosca, em qualquer face. Parâmetros: padrão, diâmetro, passo, tipo de furo, face. Referências: Onshape e FreeCAD: Hole com padrão; BOSL2: grid_copies com screw_hole. Aqui: parcial, núcleo: furo com centros, passante ou cego, e furos de perfil na extrusao e no lathe; escareado, rebaixo, rosca e padrão em grade, círculo ou favo não. Atende 43 objetos em 16 famílias.
 
 ### perfil estrutural (`perfil`)
 
-Estende uma seção normalizada (I, H, U, L, tubo, alumínio ranhurado) ao longo de uma linha, com cortes de ponta. Parâmetros: seção e tamanho, comprimento, corte de ponta. Referências: FreeCAD: Frame/BIM Profile; Onshape: Frame. Aqui: parcial, componente perfil do esboço: L, U e tubo retangular. Atende 43 objetos em 18 famílias.
+Estende uma seção normalizada (I, H, U, L, tubo, alumínio ranhurado) ao longo de uma linha, com cortes de ponta. Parâmetros: seção e tamanho, comprimento, corte de ponta. Referências: FreeCAD: Frame/BIM Profile; Onshape: Frame. Aqui: parcial, família `perfil-estrutural`: IPE, HE A e UPN da EN 10365 e alumínio ranhurado de 20 a 45 mm, cortados no comprimento, retos ou a 45° nas pontas; a extensão `estruturaDeBarras` faz tubo redondo, quadrado, retangular e cantoneira entre nós; os perfis novos na `estruturaDeBarras` não. Atende 43 objetos em 18 famílias.
+
+### manopla e botão (`manopla`)
+
+Gera botão rotativo, manípulo, volante e cabo ergonômico com furo de eixo e estrias. Parâmetros: tipo, diâmetro, eixo, pega. Referências: BOSL2; bibliotecas de knob paramétrico. Aqui: parcial, os botões giratórios e de pressão e os puxadores dentro das famílias `aparelho-de-caixa` e `movel-de-caixa`; manopla avulsa, volante e cabo ergonômico com furo de eixo e estrias não. Atende 42 objetos em 14 famílias.
 
 ### guia linear (`guia`)
 
-Gera trilho e carro, corrediça de gaveta e guia em V por tamanho e curso. Parâmetros: tamanho, curso, tipo. Referências: catálogos de fabricantes em STEP (conceito). Aqui: parcial, trilho simples de gaveta e de porta de correr dentro da família `movel-de-caixa`, com articulação prismática; trilho e carro avulsos e guia em V não. Atende 32 objetos em 13 famílias.
+Gera trilho e carro, corrediça de gaveta e guia em V por tamanho e curso. Parâmetros: tamanho, curso, tipo. Referências: catálogos de fabricantes em STEP (conceito). Aqui: parcial, família `guia-linear`: trilho de perfil com a furação e carro de esferas, tamanhos 15 a 30, com as portas da base e da mesa; o trilho de gaveta e de porta de correr na família `movel-de-caixa`; guia em V não. Atende 32 objetos em 13 famílias.
+
+### atuador linear e de junta (`atuador`)
+
+Gera cilindro hidráulico ou pneumático e fuso com camisa, haste, olhais e portas, por curso e diâmetro, ligado entre dois pontos. Parâmetros: diâmetro, curso, extensão, montagem das pontas. Referências: catálogos de fabricantes em STEP (conceito). Aqui: parcial, família `cilindro-hidraulico`: camisa, haste, êmbolo, cabeça e olhais liso e com rótula, curso conferido; cilindro de haste dupla e telescópico não; família `fuso`: fuso trapezoidal (ISO 2904) e de esferas (ISO 3408-2, só o volume de fora) com a castanha flangeada; família `atuador-de-junta`: atuador rotativo de junta de robô, cilíndrico de 40 a 120 mm e de caixa (servo pequeno, médio e grande), com as flanges furadas, o eixo publicado e a junta de revolução conferida, por `parametrosDoAtuador` e `parametrosDoServo`; motor, redutor e encoder por dentro não. Atende 26 objetos em 10 famílias.
 
 ### engrenagens (`engrenagem`)
 
-Gera engrenagem reta, helicoidal, cônica, sem-fim, cremalheira e catraca com dente evolvente por módulo e número de dentes, e diz a distância entre centros do par. Parâmetros: tipo, módulo, dentes, ângulo de pressão, largura. Referências: FreeCAD Gears; BOSL2: gears; Blender: Extra Objects (gears). Aqui: parcial, componente engrenagem do esboço, com dente trapezoidal. Atende 26 objetos em 11 famílias.
+Gera engrenagem reta, helicoidal, cônica, sem-fim, cremalheira e catraca com dente evolvente por módulo e número de dentes, e diz a distância entre centros do par. Parâmetros: tipo, módulo, dentes, ângulo de pressão, largura. Referências: FreeCAD Gears; BOSL2: gears; Blender: Extra Objects (gears). Aqui: parcial, família `engrenagem`: a reta de dente evolvente pelo perfil de referência tipo A da ISO 53 (de 17 a 200 dentes, módulo de 0,5 a 10) e a catraca de dente de serra, com cubo, furo e a porta do eixo; família `cremalheira`: a cremalheira reta do mesmo perfil, até 60 dentes; e o par engrenado e o pinhão sobre a cremalheira, com a distância entre centros, a folga entre flancos e a fase (`parDeEngrenagens` e `pinhaoECremalheira` em `engrenamento.js`); a helicoidal, a cônica e o sem-fim não. Atende 26 objetos em 11 famílias.
 
 ### molas (`mola`)
 
-Gera mola de compressão, tração com ganchos e torção com braços, com espiras fechadas nas pontas e comprimento entre dois pontos. Parâmetros: tipo, diâmetro do arame, diâmetro médio, voltas, comprimento livre. Referências: BOSL2; FreeCAD: Spring; Blender: Extra Objects. Aqui: parcial, componente mola do esboço, só compressão e três voltas. Atende 26 objetos em 10 famílias.
+Gera mola de compressão, tração com ganchos e torção com braços, com espiras fechadas nas pontas e comprimento entre dois pontos. Parâmetros: tipo, diâmetro do arame, diâmetro médio, voltas, comprimento livre. Referências: BOSL2; FreeCAD: Spring; Blender: Extra Objects. Aqui: parcial, família `mola`: compressão de pontas encostadas, tração com gancho em cada ponta e torção com braços retos, por fio, diâmetro externo, comprimento livre e espiras; ponta retificada, gancho de outros tipos e mola montada entre dois pontos não. Atende 26 objetos em 10 famílias.
 
-### atuador linear (`atuador`)
+### rosca (`rosca`)
 
-Gera cilindro hidráulico ou pneumático e fuso com camisa, haste, olhais e portas, por curso e diâmetro, ligado entre dois pontos. Parâmetros: diâmetro, curso, extensão, montagem das pontas. Referências: catálogos de fabricantes em STEP (conceito). Aqui: parcial, família `cilindro-hidraulico`: camisa, haste, êmbolo, cabeça e olhais liso e com rótula, curso conferido; cilindro de haste dupla e telescópico não. Atende 25 objetos em 10 famílias.
+Faz rosca macho ou fêmea métrica, trapezoidal ou de tampa, em qualquer cilindro ou furo. Parâmetros: tipo, passo, diâmetro, comprimento, sentido. Referências: BOSL2: threading e bottlecaps; Blender: Bolt Factory; FreeCAD: Thread. Aqui: parcial, a rosca externa do parafuso da família `fixador`: o filete de perfil trapezoidal varrido pela `helice` do `friso` sobre o núcleo no diâmetro menor, cosmética (sólido à parte, `rosca` 1) ou fundida num corpo só que passa no STEP (`rosca` 2, cerca de 1 s por parafuso); rosca interna e rosca fina não. Atende 26 objetos em 13 famílias.
 
 ### móvel modular (`movel`)
 
-Faz caixaria de móvel com laterais, prateleiras, portas e gavetas por vãos. Parâmetros: dimensões, vãos, tipo de cada vão, espessura do painel. Referências: Blender: Archimesh (armários). Aqui: parcial, família `movel-de-caixa`: nove perfis (roupeiro, guarda-roupa, de correr, armário aéreo e de chão, cômoda, criado-mudo, estante, gaveteiro) com portas embutidas, sobrepostas e de correr, gavetas e curso conferido; cadeira, mesa e sofá não. Atende 23 objetos em 6 famílias.
+Faz caixaria de móvel com laterais, prateleiras, portas e gavetas por vãos. Parâmetros: dimensões, vãos, tipo de cada vão, espessura do painel. Referências: Blender: Archimesh (armários). Aqui: parcial, família `movel-de-caixa`, com nove perfis de roupeiro, guarda-roupa, armários, cômoda, criado-mudo, estante e gaveteiro, portas embutidas, sobrepostas e de correr e gavetas com curso conferido, e família `cadeira`, com cinco perfis; mesa e sofá não. Atende 23 objetos em 6 famílias.
 
 ### fixadores normalizados (`fixador`)
 
-Gera parafuso, porca, arruela, rebite e pino por norma e bitola. Parâmetros: tipo, norma, bitola, comprimento. Referências: Blender: Bolt Factory; FreeCAD: Fasteners; BOSL2: screws. Aqui: parcial, componente parafuso do esboço, sem norma nem porca. Atende 21 objetos em 9 famílias.
+Gera parafuso, porca, arruela, rebite e pino por norma e bitola. Parâmetros: tipo, norma, bitola, comprimento. Referências: Blender: Bolt Factory; FreeCAD: Fasteners; BOSL2: screws. Aqui: parcial, família `fixador`: parafuso de cabeça sextavada, allen ou abaulada, porca sextavada e arruela lisa, de M3 a M24 pela tabela ISO de rosca grossa; rebite, pino, porca de outros tipos e normas além da ISO métrica não. Atende 21 objetos em 9 famílias.
 
 ### relevo funcional (`textura`)
 
 Aplica recartilhado, estrias de pega, piso antiderrapante ou chapa ondulada numa face. Parâmetros: padrão, passo, profundidade, face. Referências: BOSL2: knurling e textures; Blender: Displace com textura de imagem. Aqui: parcial, núcleo: displace com ruído; padrão regular não existe. Atende 21 objetos em 10 famílias.
+
+### elos ao longo de caminho fechado (`elos`)
+
+Distribui elos articulados num contorno fechado em volta de rodas (corrente, esteira de trator, porta-cabos, degraus de escada rolante, correia dentada). Parâmetros: elo, passo, rodas ou caminho, tensão. Referências: Blender: Array com Curve (técnica de esteira); FreeCAD Gears: sprocket. Aqui: parcial, famílias `roda-dentada` (ISO 606 série B), `corrente` (corrente de rolos fechada em volta de duas rodas, com `transmissaoPorCorrente`) e `esteira` (sapatas de aço com garra em volta da motriz e da guia, com roletes); corrente dupla, série A, esteira de borracha, porta-cabos e degraus de escada rolante não. Atende 19 objetos em 8 famílias.
+
+### polia e correia (`polia`)
+
+Gera polias em V ou dentadas e a correia fechada que as envolve na posição certa. Parâmetros: perfil, diâmetros, centros, largura. Referências: FreeCAD Gears: timing gear; BOSL2. Aqui: parcial, família `polia-e-correia`: polia dentada GT2, HTD 3M, HTD 5M e T5 por dentes, com ou sem flanges, polia em V das seções Z, A e B da ISO 4183 de um a quatro canais e polia lisa, com cubo, furo e a porta do eixo; a correia dentada fechada entre duas polias dentadas (`transmissaoDentada`, `geometriaDaCorreia` e `passosDaCorreia` em `correia.js`), com número inteiro de dentes e a distância entre centros recalculada, e a correia em V (seção da DIN 2215, uma volta por canal) e a lisa entre duas polias do mesmo tipo (`transmissaoPorAtrito` e `passosDaCorreiaPorAtrito`); o comprimento comercial da correia em V, o tensor e mais de duas polias não. Atende 18 objetos em 7 famílias.
 
 ### perfil aerodinâmico e pás (`aerofolio`)
 
@@ -250,27 +232,47 @@ Gera asa, empenagem, pá de hélice, rotor e ventoinha por perfil NACA, corda, t
 
 ### corte e união gerais (`booleana`)
 
-Subtrai, une ou intersecta formas quaisquer, para rasgos, janelas, cavidades e peças fundidas. Parâmetros: operandos, operação. Referências: Blender: modificador Boolean; Manifold; CadQuery: cut, union. Aqui: parcial, núcleo: subtrair, unir, intersectar; esboço: furo na caixa e recorte de uma forma por outra (`subtrai`, com folga e profundidade, também em forma de família); unir e intersectar no esboço não. Atende 11 objetos em 9 famílias.
+Subtrai, une ou intersecta formas quaisquer, para rasgos, janelas, cavidades e peças fundidas. Parâmetros: operandos, operação. Referências: Blender: modificador Boolean; Manifold; CadQuery: cut, union. Aqui: parcial, núcleo: subtrair, unir, intersectar e aparar, também no esboço 2.0 pelos passos crus; o esboço 2.0 não tem atalho de recorte entre formas. Atende 11 objetos em 9 famílias.
 
 ### rolamentos e buchas (`rolamento`)
 
-Gera rolamento por série com anéis, corpos rolantes, gaiola e vedação, e bucha e mancal com furação. Parâmetros: série e tamanho, tipo. Referências: FreeCAD: Fasteners e Parts Library; catálogos de fabricantes em STEP. Aqui: parcial, componentes rolamento e mancal do esboço, sem pista nem gaiola. Atende 11 objetos em 4 famílias.
+Gera rolamento por série com anéis, corpos rolantes, gaiola e vedação, e bucha e mancal com furação. Parâmetros: série e tamanho, tipo. Referências: FreeCAD: Fasteners e Parts Library; catálogos de fabricantes em STEP. Aqui: parcial, família `rolamento`: rígido de esferas das séries 60 e 62 da ISO 15, aberto, vedado ou no mancal de pedestal; rolos, axial, agulhas e bucha não. Atende 11 objetos em 4 famílias.
 
 ### hélice (`helice`)
 
-Gera o caminho e o sólido helicoidal de passo, raio e voltas quaisquer (mola, rosca, caracol transportador, bobina, escada caracol). Parâmetros: raio, passo, voltas, perfil, sentido. Referências: Blender: modificador Screw; CadQuery: Wire.makeHelix; BOSL2: helix e spiral_sweep. Aqui: parcial, componente mola do esboço, com três voltas fixas. Atende 9 objetos em 3 famílias.
+Gera o caminho e o sólido helicoidal de passo, raio e voltas quaisquer (mola, rosca, caracol transportador, bobina, escada caracol). Parâmetros: raio, passo, voltas, perfil, sentido. Referências: Blender: modificador Screw; CadQuery: Wire.makeHelix; BOSL2: helix e spiral_sweep. Aqui: parcial, o ajudante `caminhoHelicoidal` do núcleo (raio, passo, voltas, sentido e passo próprio nas pontas) e a `helice` declarada no `friso`, que varre um perfil ao longo dela com a normal radial; o caracol transportador e a escada caracol não têm gerador próprio. Atende 9 objetos em 3 famílias.
+
+### placa de circuito (`pcb`)
+
+Faz a placa com furos de fixação e componentes por encapsulamento padrão. Parâmetros: contorno, furos, componentes e posição. Referências: KiCad e KiCad StepUp: modelos 3D por encapsulamento. Aqui: parcial, família `componente-eletronico`: dezenove encapsulamentos (resistor, capacitores, TO-220, TO-92, DIP, SOIC, LED, borne, jack, módulos) assentados na placa de prova; trilhas e furação de fixação por projeto não. Atende 8 objetos em 7 famílias.
 
 ### varredura de perfil (`varre`)
 
-Passa um perfil qualquer ao longo de um caminho 3D, com seção que pode mudar no percurso (duto, trompete, armação de óculos). Parâmetros: perfil, caminho, escala ou rotação ao longo do caminho. Referências: Blender: curva com Bevel e Taper; CadQuery e build123d: sweep; BOSL2: path_sweep. Aqui: parcial, esboço: tubo de seção circular e envolve; núcleo: loft ao longo de caminho. Atende 8 objetos em 6 famílias.
+Passa um perfil qualquer ao longo de um caminho 3D, com seção que pode mudar no percurso (duto, trompete, armação de óculos). Parâmetros: perfil, caminho, escala ou rotação ao longo do caminho. Referências: Blender: curva com Bevel e Taper; CadQuery e build123d: sweep; BOSL2: path_sweep. Aqui: parcial, núcleo: loft ao longo de caminho, com seção que muda, e friso de perfil declarado ao longo de polilinha. Atende 8 objetos em 6 famílias.
 
 ### arredondar e chanfrar arestas escolhidas (`arredonda`)
 
-Arredonda ou chanfra as arestas que a IA nomeia, em qualquer forma, e não só na caixa. Parâmetros: arestas por nome ou por seleção, raio ou distância. Referências: Blender: modificador Bevel; CadQuery e build123d: fillet e chamfer; BOSL2: rounding. Aqui: parcial, esboço: raio e chanfro só na caixa; núcleo: arredondarAresta, arredondarCostura, chamferBox. Atende 6 objetos em 2 famílias.
+Arredonda ou chanfra as arestas que a IA nomeia, em qualquer forma, e não só na caixa. Parâmetros: arestas por nome ou por seleção, raio ou distância. Referências: Blender: modificador Bevel; CadQuery e build123d: fillet e chamfer; BOSL2: rounding. Aqui: parcial, núcleo: arredondarAresta, arredondarCadeia, arredondarCanto, arredondarCostura e chamferBox, também no esboço 2.0 pelos passos crus; cada caso pede a operação certa, e não há um arredondar de aresta escolhida que sirva a qualquer forma. Atende 6 objetos em 2 famílias.
 
 ### eixo escalonado (`eixo`)
 
-Gera eixo por trechos com diâmetro, rasgo de chaveta, ranhura de anel elástico, chanfro e ponta roscada. Parâmetros: trechos, chavetas, ranhuras, pontas. Referências: FreeCAD PartDesign: Shaft Design Wizard. Aqui: parcial, cilindro e revolução do esboço; chaveta e ranhura não. Atende 5 objetos em 2 famílias.
+Gera eixo por trechos com diâmetro, rasgo de chaveta, ranhura de anel elástico, chanfro e ponta roscada. Parâmetros: trechos, chavetas, ranhuras, pontas. Referências: FreeCAD PartDesign: Shaft Design Wizard. Aqui: parcial, núcleo: cilindro e lathe por trechos; chaveta, ranhura de anel e ponta roscada não. Atende 5 objetos em 2 famílias.
+
+### cabo ou mangueira entre pontos (`cabo`)
+
+Liga dois pontos com caimento e raio mínimo de curva, com terminal em cada ponta, e feixes de vários cabos. Parâmetros: pontas, comprimento ou folga, diâmetro, terminais. Referências: Blender: curva com Bevel e física de corda; Blender Geometry Nodes: cabos entre pontos. Aqui: tem, família `cabo`: a curva de menor energia de dobra entre duas pontas pelo comprimento ou pela folga, com raio mínimo, caimento, passagens com braçadeira, terminais de capa e olhal, lados da seção, desvio da corda e orçamento de faces, com recusas que dizem o recebido e o aceito; o pedido `cabo({ de, para, ... })` e o feixe de 2 a 6 cabos (`feixeDeCabos`); a montagem por portas (`procedural/familias/cabo/montagem.js`), com o cabo refeito em cada passo do curso da junta e a conferência de estica, raio, autocontato, interferência e alinhamento da ponta; a exportação glTF com as juntas, o comprimento de corte na lista de materiais e nos `extras`, e o addon do Blender que mantém o comprimento (`npm run exportar:gltf -- <montagem> --articulacoes ... --cabos ...`). Física de corda, esteira porta-cabos e chicote ramificado não; o raio mínimo é conferido na curva lisa que vira malha (ver o banco de provas dos cabos, fatia 8). Atende 49 objetos em 19 famílias.
+
+### roda e pneu (`rodaPneu`)
+
+Gera aro, disco ou raios, cubo com furação e pneu com seção e banda, que encaixam por aro. Parâmetros: aro, largura, seção, raios ou disco, furação, banda. Referências: Blender: modelagem por Screw e Array (técnica). Aqui: tem, família `roda-pneu` 2.0: de 50 a 2000 mm, pneumático, maciço, sem pneu e com garra, disco, raiada de um plano e de duas flanges, sete perfis prontos e portas de eixo, assento e furos. Atende 49 objetos em 11 famílias.
+
+### tubulação com conexões (`tubulacao`)
+
+Traça uma rede de tubos e põe sozinha as curvas, tês, reduções, flanges e válvulas por bitola. Parâmetros: traçado, bitola, tipo de conexão. Referências: FreeCAD: Dodo e Flamingo; Plant 3D (conceito de catálogo de conexões). Aqui: tem, a família `tubulacao` (trecho, curva, tampão, tê, redução, flange de pescoço e válvulas de esfera e de gaveta) e `pecasDaRede`, que lê o traçado de nós e trechos com bitola de aço (ASME) ou PVC (NBR 5648), corta cada trecho e põe cada conexão com as bocas casadas; tê inclinado, cruzeta e cobre não. Atende 27 objetos em 11 famílias.
+
+### esqueleto de proporção (`esqueleto`)
+
+Gera de uma árvore de juntas (pai, comprimento, direção, curso) o esqueleto 3D de bolas e bastões, o andaime com uma porta por junta e as articulações, põe o esqueleto em poses e acusa o membro que atravessa outro ou passa do chão. Parâmetros: medidas e fórmulas, juntas, espelho de um ramo, poses (ângulo por junta e deslocamento da raiz), chão. Referências: Blender: armature e rigify metarig; Antropometria: proporções segmentares de Drillis e Contini. Aqui: tem, `npm run esqueleto` sobre a seção `esqueleto` de `proporcoes.json`, com a peça de bolas e bastões em `src/autoria/esqueleto-de-bolas.js` e o humanoide de prova em `procedural/pecas/esqueleto-humanoide/`. Atende 3 objetos em 1 famílias.
 
 ## Objetos
 
@@ -302,8 +304,8 @@ Gera eixo por trechos com diâmetro, rasgo de chaveta, ranhura de anel elástico
 
 | Objeto | Ferramentas |
 |---|---|
-| avião comercial | perfil aerodinâmico e pás, superfície suave por seções, casca com espessura, roda e pneu, repetição em série, atuador linear, articulações, corte e união gerais |
-| avião de pequeno porte | perfil aerodinâmico e pás, superfície suave por seções, casca com espessura, roda e pneu, articulações, atuador linear, corte e união gerais |
+| avião comercial | perfil aerodinâmico e pás, superfície suave por seções, casca com espessura, roda e pneu, repetição em série, atuador linear e de junta, articulações, corte e união gerais |
+| avião de pequeno porte | perfil aerodinâmico e pás, superfície suave por seções, casca com espessura, roda e pneu, articulações, atuador linear e de junta, corte e união gerais |
 | planador | perfil aerodinâmico e pás, superfície suave por seções, casca com espessura |
 | helicóptero | perfil aerodinâmico e pás, superfície suave por seções, casca com espessura, estrutura de barras, articulações |
 | drone multirrotor | perfil aerodinâmico e pás, gabinete, perfil estrutural, repetição em série, placa de circuito |
@@ -337,18 +339,18 @@ Gera eixo por trechos com diâmetro, rasgo de chaveta, ranhura de anel elástico
 
 | Objeto | Ferramentas |
 |---|---|
-| escavadeira | chapa dobrada, elos ao longo de caminho fechado, atuador linear, articulações, cabo ou mangueira entre pontos, casca com espessura |
-| retroescavadeira | chapa dobrada, atuador linear, articulações, roda e pneu, cabo ou mangueira entre pontos, casca com espessura |
-| pá carregadeira | chapa dobrada, atuador linear, articulações, roda e pneu, cabo ou mangueira entre pontos |
-| trator de esteira | elos ao longo de caminho fechado, chapa dobrada, atuador linear, articulações, casca com espessura |
-| motoniveladora | chapa dobrada, perfil estrutural, atuador linear, articulações, roda e pneu |
+| escavadeira | chapa dobrada, elos ao longo de caminho fechado, atuador linear e de junta, articulações, cabo ou mangueira entre pontos, casca com espessura |
+| retroescavadeira | chapa dobrada, atuador linear e de junta, articulações, roda e pneu, cabo ou mangueira entre pontos, casca com espessura |
+| pá carregadeira | chapa dobrada, atuador linear e de junta, articulações, roda e pneu, cabo ou mangueira entre pontos |
+| trator de esteira | elos ao longo de caminho fechado, chapa dobrada, atuador linear e de junta, articulações, casca com espessura |
+| motoniveladora | chapa dobrada, perfil estrutural, atuador linear e de junta, articulações, roda e pneu |
 | rolo compactador | chapa dobrada, casca com espessura, articulações, roda e pneu |
-| guindaste | estrutura de barras, cabo ou mangueira entre pontos, polia e correia, perfil estrutural, roda e pneu, atuador linear |
+| guindaste | estrutura de barras, cabo ou mangueira entre pontos, polia e correia, perfil estrutural, roda e pneu, atuador linear e de junta |
 | grua | estrutura de barras, cabo ou mangueira entre pontos, polia e correia, perfil estrutural, repetição em série |
-| empilhadeira | perfil estrutural, elos ao longo de caminho fechado, atuador linear, roda e pneu, chapa dobrada, guia linear |
+| empilhadeira | perfil estrutural, elos ao longo de caminho fechado, atuador linear e de junta, roda e pneu, chapa dobrada, guia linear |
 | caminhão betoneira | hélice, casca com espessura, chapa dobrada, roda e pneu, perfil estrutural |
-| perfuratriz | estrutura de barras, hélice, atuador linear, guia linear, perfil estrutural |
-| trator agrícola | casca com espessura, chapa dobrada, roda e pneu, articulações, atuador linear |
+| perfuratriz | estrutura de barras, hélice, atuador linear e de junta, guia linear, perfil estrutural |
+| trator agrícola | casca com espessura, chapa dobrada, roda e pneu, articulações, atuador linear e de junta |
 | colheitadeira | chapa dobrada, hélice, roda e pneu, repetição em série, lâmina e dentes de corte, casca com espessura |
 | pulverizador | estrutura de barras, tubulação com conexões, cabo ou mangueira entre pontos, articulações, roda e pneu |
 | plantadeira | chapa dobrada, perfil estrutural, repetição em série, roda e pneu, elos ao longo de caminho fechado |
@@ -361,11 +363,11 @@ Gera eixo por trechos com diâmetro, rasgo de chaveta, ranhura de anel elástico
 | torno | chapa dobrada, gabinete, guia linear, rosca, manopla e botão, engrenagens, texto e escala gravados |
 | fresadora | gabinete, guia linear, rosca, manopla e botão, chapa dobrada |
 | furadeira de bancada | casca com espessura, polia e correia, guia linear, manopla e botão, molas |
-| prensa | chapa dobrada, atuador linear, guia linear, perfil estrutural |
-| dobradeira | chapa dobrada, atuador linear, guia linear, perfil estrutural |
+| prensa | chapa dobrada, atuador linear e de junta, guia linear, perfil estrutural |
+| dobradeira | chapa dobrada, atuador linear e de junta, guia linear, perfil estrutural |
 | serra de fita | chapa dobrada, casca com espessura, polia e correia, lâmina e dentes de corte |
 | retífica | gabinete, guia linear, manopla e botão, casca com espessura |
-| injetora | gabinete, chapa dobrada, atuador linear, guia linear, hélice, tubulação com conexões |
+| injetora | gabinete, chapa dobrada, atuador linear e de junta, guia linear, hélice, tubulação com conexões |
 | extrusora | hélice, tubulação com conexões, gabinete, repetição em série |
 | esteira transportadora | perfil estrutural, polia e correia, rolamentos e buchas, repetição em série |
 | linha de montagem | perfil estrutural, estrutura de barras, repetição em série, guia linear |
@@ -385,11 +387,11 @@ Gera eixo por trechos com diâmetro, rasgo de chaveta, ranhura de anel elástico
 | robô delta | estrutura de barras, articulações, casca com espessura |
 | robô móvel com rodas | gabinete, roda e pneu, placa de circuito |
 | robô de esteira | elos ao longo de caminho fechado, gabinete, roda e pneu |
-| humanoide | superfície suave por seções, casca com espessura, articulações, cabo ou mangueira entre pontos |
-| quadrúpede | superfície suave por seções, casca com espessura, articulações |
+| humanoide | esqueleto de proporção, superfície suave por seções, casca com espessura, articulações, atuador linear e de junta, cabo ou mangueira entre pontos |
+| quadrúpede | esqueleto de proporção, superfície suave por seções, casca com espessura, articulações |
 | garra | articulações, engrenagens, molas, relevo funcional |
-| efetuador | articulações, atuador linear, furação em padrão |
-| exoesqueleto | casca com espessura, articulações, tecido e estofado, estrutura de barras |
+| efetuador | articulações, atuador linear e de junta, furação em padrão |
+| exoesqueleto | esqueleto de proporção, casca com espessura, articulações, tecido e estofado, estrutura de barras |
 | robô aspirador | casca com espessura, gabinete, roda e pneu, repetição em série |
 | drone terrestre | gabinete, roda e pneu, elos ao longo de caminho fechado, estrutura de barras |
 
@@ -407,11 +409,11 @@ Gera eixo por trechos com diâmetro, rasgo de chaveta, ranhura de anel elástico
 | diferencial | engrenagens, casca com espessura, rolamentos e buchas, fixadores normalizados |
 | embreagem | molas, repetição em série, furação em padrão, rolamentos e buchas |
 | freio | furação em padrão, repetição em série, casca com espessura |
-| suspensão | molas, atuador linear, articulações, estrutura de barras |
+| suspensão | molas, atuador linear e de junta, articulações, estrutura de barras |
 | direção | engrenagens, articulações, manopla e botão, estrutura de barras |
-| atuador linear | atuador linear, rosca, guia linear |
-| cilindro hidráulico | atuador linear, articulações, tubulação com conexões, cabo ou mangueira entre pontos, vedação |
-| cilindro pneumático | atuador linear, articulações, tubulação com conexões |
+| atuador linear | atuador linear e de junta, rosca, guia linear |
+| cilindro hidráulico | atuador linear e de junta, articulações, tubulação com conexões, cabo ou mangueira entre pontos, vedação |
+| cilindro pneumático | atuador linear e de junta, articulações, tubulação com conexões |
 | bomba | casca com espessura, tubulação com conexões, perfil aerodinâmico e pás, vedação |
 | came e seguidor | came, molas, articulações |
 | biela e manivela | articulações, furação em padrão, superfície suave por seções |
@@ -468,7 +470,7 @@ Gera eixo por trechos com diâmetro, rasgo de chaveta, ranhura de anel elástico
 | tupia | casca com espessura, manopla e botão, rosca |
 | morsa | rosca, guia linear, relevo funcional, manopla e botão |
 | grampo | rosca, manopla e botão |
-| macaco hidráulico | atuador linear, articulações, manopla e botão |
+| macaco hidráulico | atuador linear e de junta, articulações, manopla e botão |
 | torquímetro | texto e escala gravados, manopla e botão, relevo funcional |
 | paquímetro | texto e escala gravados, guia linear, lâmina e dentes de corte |
 
@@ -494,7 +496,7 @@ Gera eixo por trechos com diâmetro, rasgo de chaveta, ranhura de anel elástico
 | elevador | chapa dobrada, guia linear, cabo ou mangueira entre pontos, polia e correia |
 | escada rolante | elos ao longo de caminho fechado, perfil estrutural, repetição em série, guia linear |
 | esteira rolante | elos ao longo de caminho fechado, perfil estrutural, repetição em série |
-| plataforma elevatória | articulações, atuador linear, chapa dobrada |
+| plataforma elevatória | articulações, atuador linear e de junta, chapa dobrada |
 | monta-carga | chapa dobrada, guia linear, cabo ou mangueira entre pontos, polia e correia |
 | teleférico | cabo ou mangueira entre pontos, polia e correia, casca com espessura, estrutura de barras |
 
@@ -592,7 +594,7 @@ Gera eixo por trechos com diâmetro, rasgo de chaveta, ranhura de anel elástico
 | berço | móvel modular, repetição em série |
 | rack | móvel modular |
 | gaveteiro | móvel modular, guia linear |
-| cadeira de escritório | tecido e estofado, atuador linear, roda e pneu, estrutura de barras, articulações |
+| cadeira de escritório | tecido e estofado, atuador linear e de junta, roda e pneu, estrutura de barras, articulações |
 
 ### Construção e estruturas
 
@@ -636,8 +638,8 @@ Gera eixo por trechos com diâmetro, rasgo de chaveta, ranhura de anel elástico
 | Objeto | Ferramentas |
 |---|---|
 | maca | estrutura de barras, tecido e estofado, roda e pneu, articulações |
-| cadeira odontológica | tecido e estofado, articulações, atuador linear, superfície suave por seções |
-| cama hospitalar | estrutura de barras, móvel modular, articulações, atuador linear, roda e pneu |
+| cadeira odontológica | tecido e estofado, articulações, atuador linear e de junta, superfície suave por seções |
+| cama hospitalar | estrutura de barras, móvel modular, articulações, atuador linear e de junta, roda e pneu |
 | prótese | superfície suave por seções, articulações, casca com espessura |
 | órtese | casca com espessura, articulações, tecido e estofado |
 | muleta | estrutura de barras, manopla e botão, furação em padrão |
@@ -780,5 +782,5 @@ Gera eixo por trechos com diâmetro, rasgo de chaveta, ranhura de anel elástico
 | bordadeira | gabinete, guia linear, placa de circuito |
 | envasadora | perfil estrutural, tubulação com conexões, repetição em série, guia linear |
 | rotuladora | perfil estrutural, polia e correia, guia linear |
-| seladora | gabinete, atuador linear, articulações |
+| seladora | gabinete, atuador linear e de junta, articulações |
 | embaladora | perfil estrutural, polia e correia, guia linear, gabinete |

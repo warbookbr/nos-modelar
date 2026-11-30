@@ -23,7 +23,7 @@
  */
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { availableParallelism } from 'node:os';
+import { processosDaMaquina } from './processos-da-maquina.mjs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { pecasMudadas, rodarGuardaLocal } from './gates/guarda-local.mjs';
@@ -109,7 +109,7 @@ export const GATES = [
   'bancada:guardas',
   'guarda:acervo', 'guarda:tempo', 'guarda:referencial', 'origens:check',
   'mapa:check', 'reguas:check',
-  'docs:toc:check', 'docs:links:check', 'planos:check', 'decisoes:check', 'docs:estrutura:check',
+  'docs:toc:check', 'docs:links:check', 'planos:check', 'territorio:check', 'reguas:texto:check', 'decisoes:check', 'docs:estrutura:check',
   'docs:citacoes:check', 'mecanismos:check',
   'leitura:obrigatoria',
   /* O catálogo é derivado do registro do motor e assinado por hash, e é a
@@ -122,6 +122,15 @@ export const GATES = [
      e quem consulta não tem como saber. */
   'catalogo:check',
   'ferramentas:check',
+  /* O registro das ferramentas de linha de comando (`tools/registro-de-ferramentas.json`) contra a árvore: linha de comando sem
+     entrada, entrada sem arquivo e módulo de `tools/` sem chamador reprovam, e o `tools/README.md` é o que o registro gera. */
+  'ferramentas:registro:check',
+  /* Todo `DOSSIE.md` de objeto em `procedural/pecas/` contra o que o gerador faz hoje do que está gravado (receita, rodadas, planos,
+     tabela de tentativas, atritos), e a seção à mão intacta: dossiê desatualizado vira texto que mente sobre o objeto. */
+  'dossie:check',
+  /* A parte cuja receita mudou sem rodada registrada (as fontes: receita.js, receita/ e o módulo comum), nos objetos que o envio mudou,
+     salvo declaração da pessoa em rodadas/sem-rodada.json; o acervo antigo que o envio não tocou não entra. */
+  'rodadas:check',
   'banco-de-provas:check',
   /* O hash da geometria dos três pontos de cada família registrada em `procedural/familias`, preso ao `aprovacao.json`.
      Geometria que muda sem reaprovação reprova dizendo o ponto; sem família registrada, passa dizendo isso. */
@@ -176,7 +185,7 @@ export const GATES = [
 /* O teto de quatro de cada vez era o tamanho da máquina da sessão; numa máquina maior ele deixava processadores parados. O
    peso de cada gate (PESO_DO_GATE, abaixo) e o orçamento da máquina já seguram a soma, então o número de gates ao mesmo tempo
    acompanha os processadores. */
-const CONCORRENCIA_PADRAO = Math.max(2, availableParallelism());
+const CONCORRENCIA_PADRAO = Math.max(2, processosDaMaquina());
 
 /* Os recursos que cada gate ocupa sozinho. Os ausentes não disputam nada. As guardas da bancada, que eram oito gates com um
    servidor do Vite cada, são um gate só (`bancada:guardas`) com um servidor para todas, e é ele que ocupa o cache.
@@ -208,7 +217,7 @@ export const PESO_DO_GATE = {
   /* Ela mede tempo de parede: com outros gates na máquina o número sai inflado e reprova sem razão, então roda sozinha. */
   'guarda:tempo': 64,
 };
-const ORCAMENTO_DA_MAQUINA = Math.max(2, availableParallelism());
+const ORCAMENTO_DA_MAQUINA = Math.max(2, processosDaMaquina());
 
 /* BATERIA CURTA QUANDO SÓ MUDOU PEÇA OU DOCUMENTO.
  *
@@ -229,9 +238,9 @@ export const GATES_CURTOS = [
   'typecheck', 'test:rapidos', 'test:lentos', 'build',
   'guarda:acervo', 'guarda:tempo', 'guarda:referencial', 'origens:check',
   'mapa:check', 'reguas:check',
-  'docs:toc:check', 'docs:links:check', 'planos:check', 'decisoes:check', 'docs:estrutura:check',
-  'docs:citacoes:check', 'mecanismos:check', 'leitura:obrigatoria', 'catalogo:check', 'ferramentas:check',
-  'banco-de-provas:check', 'calibracao:check',
+  'docs:toc:check', 'docs:links:check', 'planos:check', 'territorio:check', 'reguas:texto:check', 'decisoes:check', 'docs:estrutura:check',
+  'docs:citacoes:check', 'mecanismos:check', 'leitura:obrigatoria', 'catalogo:check', 'ferramentas:check', 'ferramentas:registro:check',
+  'dossie:check', 'rodadas:check', 'banco-de-provas:check', 'calibracao:check',
 ];
 
 export function escolherBateria(alterados) {

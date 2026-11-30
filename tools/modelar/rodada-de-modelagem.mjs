@@ -43,18 +43,44 @@
  * por quê>"`, venha a mudança de `PONTOS` reescrito ou de outro dado da receita (a TABELA, uma função); o texto de `PONTOS` só entra na
  * mensagem, para dizer de onde a mudança veio. `--acao` avisa antes do registro.
  *
+ * A DECISÃO DA PESSOA FICA AO LADO DAS RODADAS (plano do laço mais rápido, fatia 1; decisão da pessoa em 2026-11-26). Até então as 150
+ * rodadas gravadas guardavam só o que o crítico disse. A pessoa vê a peça depois de a rodada estar gravada, e rodada gravada não é reescrita:
+ * a decisão dela mora em `rodadas/decisoes-da-pessoa.json`, uma entrada por rodada, com o texto "<quem decidiu>, <AAAA-MM-DD>: <as palavras
+ * dela>" e a data da gravação. `<peça> --decisao-da-pessoa "<texto>" --rodada <n>` grava; a rodada que não existe, o formato errado e a
+ * segunda decisão para a mesma rodada sem `--substituir` são recusados, e a substituída fica guardada em `anteriores`. `--acao` lista a
+ * decisão de cada rodada, entre aspas e numa linha. O texto não tem quebra de linha, a data dele existe no calendário, não é futura e não
+ * é anterior ao registro da rodada; nenhuma recusa e nenhuma ajuda traz palavras prontas para a decisão, só o molde. O arquivo lido é
+ * conferido inteiro (a peça, as rodadas que existem, as chaves, as datas) e gravado por troca de nome, de um temporário. O campo
+ * `decisaoDaPessoa` dentro da rodada, que a primeira versão desta fatia gravava, saiu: nenhuma rodada o tinha, e duas fontes pediriam uma
+ * regra de qual vale.
+ *
+ * A CÓPIA DA RECEITA DA RODADA COM DECISÃO DA PESSOA FICA (decisão da pessoa em 2026-11-26). Até então só a cópia da última rodada ficava
+ * em `rodadas/receita-NN.js`, e a geometria que a pessoa julgou numa rodada anterior se perdia com a rodada seguinte. O registro de uma
+ * rodada nova não apaga mais a cópia da rodada que tem decisão, nem a da última rodada com veredito do crítico (`copiasQueFicam`), e
+ * `--decisao-da-pessoa` diz onde a cópia ficou, a refaz quando a receita atual ainda produz as partes que a rodada gravou, e avisa quando
+ * ela não existe mais. As cópias com decisão têm limite (`COPIAS_COM_DECISAO_NA_PASTA`): além dele, a mais antiga sai da pasta só
+ * quando o git a tem igual, e volta por `git show`.
+ *
+ * O VEREDITO SÓ SE REGISTRA SOBRE O PACOTE QUE MOSTRA A RECEITA MEDIDA, EM TODA PEÇA (2026-11-26). O `pacote.json` da pasta da rodada
+ * diz a impressão do texto da receita e a impressão das partes (`impressaoDasPartes`: a malha e a promessa de cada parte, que muda
+ * também quando muda um módulo que a receita importa). O registro recusa o veredito quando uma das duas difere da receita medida
+ * agora, e grava a impressão das partes na rodada: é com ela que o pacote seguinte escolhe as partes que levam vista isolada.
+ *
  * Uso:
  *   node tools/modelar/rodada-de-modelagem.mjs <peça> --registrar --modelador modelador.txt --critico critico.jsonl [--atrito "texto"] [--pacote <pasta>] [--motivo-dos-pontos "<quem decidiu, data: por quê>"]...
  *   node tools/modelar/rodada-de-modelagem.mjs <peça> --registrar rodada.json
  *   node tools/modelar/rodada-de-modelagem.mjs <peça> --acao
+ *   node tools/modelar/rodada-de-modelagem.mjs <peça> --decisao-da-pessoa "<quem decidiu, data: as palavras dela>" --rodada <n> [--substituir]
+ *   node tools/modelar/rodada-de-modelagem.mjs --ajuda
  *   node tools/modelar/rodada-de-modelagem.mjs <peça> --perguntas
  *   node tools/modelar/rodada-de-modelagem.mjs <peça> --pedidos [<arquivo.json>] [--json]   os pedidos de alteração da pessoa, contados por etapa
  */
+import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { basename, dirname, join, resolve, sep } from 'node:path';
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync, realpathSync, statSync } from 'node:fs';
+import { basename, dirname, join, resolve, sep, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { LIMITE_DE_RODADAS, acaoDaReceita, defeitosAbertos, proximaAcao, registrarRodada } from '../../src/autoria/laco-de-modelagem.js';
+import { FORMATO_DE_QUEM, LIMITE_DE_RODADAS, acaoDaReceita, defeitoDoTextoDeQuem, defeitosAbertos, normalizarDecisaoDaPessoa, proximaAcao, registrarRodada } from '../../src/autoria/laco-de-modelagem.js';
 import { diferencaDeTexto } from '../../src/autoria/diferenca-de-texto.js';
 import { resolverCaminhoReceita } from './resolver-caminho-receita.mjs';
 import { conferirAcervo } from './guardas/guarda-acervo.mjs';
@@ -66,38 +92,14 @@ import { afastamentoDaParte, normalizarEsbocoDoRefinamento } from '../../src/aut
 import { avisoDaDispensa } from '../../src/autoria/lataria.js';
 import { normalizarPlanoDeModelagem } from '../../src/autoria/plano-de-modelagem.js';
 import { comandoDoPacote, pastaDaRodada, superficieDaPecaMedida, superficieDoPacote } from './vistas-de-superficie.mjs';
+import { especificadoresLocais } from '../bancadas/impressao-das-fontes.mjs';
 import { palavras } from './leitura-por-regioes.mjs';
 import { lascasDaReceita } from './lasca.mjs';
+import { conferirPromessasMedidas } from './promessa-medida.mjs';
+import { ARQUIVO_DAS_DECISOES, FORMATO_DAS_DECISOES, PASTA_RODADAS, REPO, SEM_PREFIXO, VERSAO_DAS_DECISOES, comandoDaDecisao, conferirDecisoes, exigirNome, recorte, lerDecisoesDaPessoa, lerRodadas, pastaDeRodadas } from './leitura-das-rodadas.mjs';
 
-const REPO = resolve(fileURLToPath(new URL('../..', import.meta.url)));
+export { ARQUIVO_DAS_DECISOES, FORMATO_DAS_DECISOES, PASTA_RODADAS, VERSAO_DAS_DECISOES, lerDecisoesDaPessoa, lerRodadas, pastaDeRodadas };
 
-/* Onde grava a rodada da peça que ainda não tem pasta própria com `receita.js`: uma pasta de trabalho fora do git. Até
-   2026-11-13 era `docs/modelar/historico/rodadas`, que nunca foi rastreada e saiu com a pasta de histórico. */
-export const PASTA_RODADAS = join(REPO, 'tmp/rodadas');
-
-/* Uma barra só, para a parte de um objeto (`braco-robotico/base`); `..` e
-   segunda barra continuam recusados. */
-const NOME_DE_PECA = /^[a-z0-9][a-z0-9-]*(\/[a-z0-9][a-z0-9-]*)?$/;
-
-/* A rodada grava DENTRO da pasta da peça, ao lado da receita que ela julgou.
-   Enquanto ficava em `docs/`, responder "por que esta peça está assim" exigia
-   saber de cor um caminho em outra árvore — e quem abre a peça não descobre
-   que o registro existe. Peça em arquivo solto não tem pasta, e aí a rodada cai
-   no lugar antigo. */
-function exigirNome(peca) {
-  if (!NOME_DE_PECA.test(peca ?? '')) {
-    throw new Error(`'${peca}' não é nome de peça; use letras minúsculas, dígitos e hífen, e no máximo uma barra entre objeto e parte.`);
-  }
-}
-
-export function pastaDeRodadas(peca, { raiz = REPO } = {}) {
-  exigirNome(peca);
-  try {
-    const receita = resolverCaminhoReceita(peca, { raiz });
-    if (receita.endsWith(`${sep}receita.js`)) return join(dirname(receita), 'rodadas');
-  } catch { /* peça que ainda não existe grava no lugar antigo */ }
-  return join(raiz, 'tmp/rodadas', peca);
-}
 
 /* O NÚMERO DA PRÓXIMA RODADA A REGISTRAR, pela pasta das rodadas: os `rodada-NN.json` gravados mais um, o mesmo que `gravarRodada`
    dá ao registro. O pacote do crítico (`vistas:critica`) grava as imagens numa pasta com esse número, e o registro do veredito lê o
@@ -112,17 +114,6 @@ export function pastaDoPacoteDaRodada(peca, numero, base = undefined) {
   return join(pastaDaRodada(peca, base), nomeDaPastaDoPacote(numero));
 }
 
-export function lerRodadas(peca, { pasta = pastaDeRodadas(peca) } = {}) {
-  /* O nome é conferido mesmo quando a pasta vem por parâmetro. Sem isto, quem
-     injeta a pasta — o teste, ou um comando futuro — passa a aceitar nome com
-     `..` e a escrever fora da árvore pretendida. */
-  exigirNome(peca);
-  if (!existsSync(pasta)) return [];
-  return readdirSync(pasta)
-    .filter((nome) => /^rodada-\d{2}\.json$/.test(nome))
-    .sort()
-    .map((nome) => JSON.parse(readFileSync(join(pasta, nome), 'utf8')));
-}
 
 /* O texto da receita julgado nesta rodada. Por padrão é lido do disco; o teste
    passa o texto direto. Peça sem receita resolvível grava a rodada sem
@@ -135,12 +126,43 @@ function textoDaReceita(peca, { raiz = REPO } = {}) {
    copiado sem ajuste deixa de achar o arquivo e quebra o build. A cópia do
    ombro na rodada 7 quebrou assim. */
 export const ajustarImportsDaCopia = (texto) => texto.replace(/(\bfrom\s*|\bimport\s*\(?\s*)(['"])(\.\.?\/)/g, '$1$2../$3');
-const copiaDaReceita = (pasta, numero) => join(pasta, `receita-${String(numero).padStart(2, '0')}.js`);
+/** O caminho da cópia da receita que a rodada `numero` guardou na pasta das rodadas (`receita-NN.js`); o arquivo pode não existir mais. */
+export const copiaDaReceita = (pasta, numero) => join(pasta, `receita-${String(numero).padStart(2, '0')}.js`);
+
+/* QUANTAS CÓPIAS DE RODADA COM DECISÃO DA PESSOA FICAM NA PASTA SEM CONDIÇÃO: as das três rodadas decididas mais novas. Sem limite, a
+   peça em que a pessoa decide a cada rodada voltava a guardar uma cópia por rodada, que foi o que se tirou em 2026-11-13 (129 cópias e
+   62 mil linhas no acervo). A cópia de uma rodada decidida mais antiga só sai da pasta quando o git a tem igual, de modo que a geometria
+   que a pessoa julgou nunca se perde: fica na pasta ou no histórico, de onde `git show` a traz. */
+export const COPIAS_COM_DECISAO_NA_PASTA = 3;
+
+/**
+ * As rodadas cuja cópia da receita fica na pasta, além da última gravada: `Set` de números. Ficam as das `limite` rodadas mais novas com
+ * decisão da pessoa (a geometria que ela julgou; decisão da pessoa em 2026-11-26), as das decididas mais antigas que `recuperavel` não
+ * confirma no git, e a da última rodada com veredito do crítico, com que `--acao` compara a forma julgada com a atual. `rodadas` são os
+ * registros (`[{ numero, veredito }]`) e `decididas` os números das rodadas com decisão; `null` em `decididas` (o arquivo das decisões
+ * ilegível) guarda todas, porque apagar sem saber quais a pessoa julgou perderia o que não se refaz. Puro, fora o `recuperavel` dado.
+ */
+export function copiasQueFicam(rodadas, decididas, { limite = COPIAS_COM_DECISAO_NA_PASTA, recuperavel = () => false } = {}) {
+  const numeros = rodadas.map((r) => r.numero);
+  if (decididas === null) return new Set(numeros);
+  const julgadas = rodadas.filter((r) => r.veredito).map((r) => r.numero);
+  const comDecisao = numeros.filter((n) => decididas.includes(n)).sort((a, b) => a - b);
+  const novas = limite > 0 ? comDecisao.slice(-limite) : [];
+  const antigas = comDecisao.filter((n) => !novas.includes(n) && !recuperavel(n));
+  return new Set([...novas, ...antigas, ...julgadas.slice(-1)]);
+}
+
+/** Se o arquivo está no último commit do git com o mesmo conteúdo que tem no disco: é o que deixa uma cópia antiga sair da pasta. */
+export function estaIgualNoGit(arquivo) {
+  if (!existsSync(arquivo)) return false;
+  const r = spawnSync('git', ['-C', dirname(arquivo), 'show', `HEAD:./${basename(arquivo)}`], { encoding: 'buffer', maxBuffer: 64 * 1024 * 1024 });
+  return r.status === 0 && Buffer.compare(r.stdout, readFileSync(arquivo)) === 0;
+}
 
 export function gravarRodada(
   peca,
-  { veredito = null, medidas, partes, atrito = [], notaDePassagem, superficie, facesFinas, pontos },
-  { pasta = pastaDeRodadas(peca), receitaTexto = textoDaReceita(peca), agora = () => new Date().toISOString() } = {},
+  { veredito = null, medidas, partes, atrito = [], notaDePassagem, superficie, facesFinas, pontos, impressaoDasPartes },
+  { pasta = pastaDeRodadas(peca), receitaTexto = textoDaReceita(peca), fontes, agora = () => new Date().toISOString(), recuperavel = estaIgualNoGit } = {},
 ) {
   exigirNome(peca);
   const anteriores = lerRodadas(peca, { pasta });
@@ -154,6 +176,7 @@ export function gravarRodada(
       ? readFileSync(copiaDaReceita(pasta, numero - 1), 'utf8') : null;
     receita = {
       sha256: `sha256:${createHash('sha256').update(receitaTexto).digest('hex')}`,
+      ...(fontes ? { fontes } : {}),
       diferenca: diferencaDeTexto(anterior, ajustarImportsDaCopia(receitaTexto)),
     };
   }
@@ -166,6 +189,9 @@ export function gravarRodada(
     ...(facesFinas ? { facesFinas } : {}),
     /* o esperado resolvido de cada ponto de `PONTOS` e o que mudou nele desde a rodada anterior: a próxima rodada compara com este */
     ...(pontos ? { pontos } : {}),
+    /* a impressão das partes que o crítico julgou (a do `pacote.json`, conferida contra a receita medida): o pacote da rodada seguinte
+       compara com ela, e não com a cópia da receita executada de novo, que importa os módulos de hoje */
+    ...(impressaoDasPartes ? { impressaoDasPartes } : {}),
   };
   mkdirSync(pasta, { recursive: true });
   const arquivo = join(pasta, `rodada-${String(rodada.numero).padStart(2, '0')}.json`);
@@ -176,10 +202,16 @@ export function gravarRodada(
   writeFileSync(arquivo, `${JSON.stringify(rodada, null, 2)}\n`, 'utf8');
   if (receitaTexto !== null) {
     writeFileSync(copiaDaReceita(pasta, numero), ajustarImportsDaCopia(receitaTexto), 'utf8');
-    /* SÓ A ÚLTIMA CÓPIA FICA. A cópia da rodada N serve à diferença da rodada N+1 e à comparação da forma julgada com a atual; a das
-       rodadas anteriores não é lida por nada, e a diferença de cada uma já está no registro. Em 2026-11-13 o acervo guardava 129 cópias
-       e 62 mil linhas delas, um terço do código das peças, que a busca por texto e o build atravessavam. */
-    for (let n = 1; n < numero; n += 1) rmSync(copiaDaReceita(pasta, n), { force: true });
+    /* FICAM A ÚLTIMA CÓPIA, A DAS RODADAS COM DECISÃO DA PESSOA, ATÉ O LIMITE, E A DA ÚLTIMA RODADA JULGADA PELO CRÍTICO
+       (`copiasQueFicam`). A cópia da rodada N serve à diferença da rodada N+1 e à comparação da forma julgada com a atual; a das outras
+       rodadas não é lida por nada, e a diferença de cada uma já está no registro. Em 2026-11-13 o acervo guardava 129 cópias e 62 mil
+       linhas delas, um terço do código das peças, que a busca por texto e o build atravessavam. A da rodada com decisão da pessoa fica
+       desde 2026-11-26: é a geometria que ela julgou, e a diferença de texto no registro não a refaz. Além das
+       `COPIAS_COM_DECISAO_NA_PASTA` mais novas, a de rodada decidida só sai quando o git a tem igual. */
+    let decididas = null;
+    try { decididas = lerDecisoesDaPessoa(peca, { pasta }).map((d) => d.rodada); } catch { /* arquivo ilegível: nenhuma cópia sai */ }
+    const ficam = copiasQueFicam([...anteriores, rodada], decididas, { recuperavel: (n) => recuperavel(copiaDaReceita(pasta, n)) });
+    for (let n = 1; n < numero; n += 1) if (!ficam.has(n)) rmSync(copiaDaReceita(pasta, n), { force: true });
   }
   return { rodada, arquivo };
 }
@@ -192,13 +224,14 @@ export function gravarRodada(
    para o arquivo. Toda declaração pede `por` no formato "quem, AAAA-MM-DD: as palavras dela"
    (os dois arquivos antigos do braço que não o tinham ganharam as palavras da pessoa em 2026-11-18). Sem o arquivo valem as paradas de sempre. */
 
-/* Quem decidiu, quando e o quê: "a pessoa, 2026-11-18: pode seguir". Vale para o `por` de `limite.json` e para `--motivo-dos-pontos`. */
-const QUEM_DATA_PALAVRAS = /^[^,:]{2,},\s*\d{4}-\d{2}-\d{2}:\s*\S[\s\S]{2,}$/;
-const FORMATO_DE_QUEM = '"<quem decidiu>, <AAAA-MM-DD>: <as palavras ou o porquê>"';
+/* Quem decidiu, quando e o quê: o molde `FORMATO_DE_QUEM` e a conferência `defeitoDoTextoDeQuem` vêm de
+   `src/autoria/laco-de-modelagem.js` e valem para o `por` de `limite.json`, para `--motivo-dos-pontos` e para `--decisao-da-pessoa`. */
 export const SEM_LIMITE = 'sem';
 
-/** A decisão gravada da pessoa para a peça: `{ limite, convergenciaDesde, por? }`, com `Infinity` no limite declarado "sem"; `por` só vem quando há arquivo. */
-export function decisaoDaPessoa(peca, { pasta = pastaDeRodadas(peca) } = {}) {
+/** A decisão gravada da pessoa sobre as paradas do laço da peça (`rodadas/limite.json`): `{ limite, convergenciaDesde, por? }`, com
+ *  `Infinity` no limite declarado "sem"; `por` só vem quando há arquivo. Chamava-se `decisaoDaPessoa`, nome que se confundia com a
+ *  decisão da pessoa sobre cada rodada (`rodadas/decisoes-da-pessoa.json`, `lerDecisoesDaPessoa`). */
+export function decisaoSobreAsParadas(peca, { pasta = pastaDeRodadas(peca) } = {}) {
   const arquivo = join(pasta, 'limite.json');
   if (!existsSync(arquivo)) return { limite: LIMITE_DE_RODADAS, convergenciaDesde: 1 };
   const conserto = `Corrija o arquivo e confira com \`node tools/modelar/rodada-de-modelagem.mjs ${peca} --acao\`.`;
@@ -225,8 +258,9 @@ export function decisaoDaPessoa(peca, { pasta = pastaDeRodadas(peca) } = {}) {
       throw new Error(`${arquivo}: '${campo}' recebido: ${JSON.stringify(dado[campo])}; esperado o texto que diz quem decidiu e por quê. ${conserto}`);
     }
   }
-  if (!QUEM_DATA_PALAVRAS.test(dado.por.trim())) {
-    throw new Error(`${arquivo}: 'por' recebido: ${JSON.stringify(dado.por)}; esperado ${FORMATO_DE_QUEM}, com as palavras de quem decidiu. ${conserto}`);
+  const defeitoDoPor = defeitoDoTextoDeQuem(dado.por.trim());
+  if (defeitoDoPor) {
+    throw new Error(`${arquivo}: 'por' recebido: ${JSON.stringify(dado.por)} (${defeitoDoPor}); esperado ${FORMATO_DE_QUEM}, numa linha só, com as palavras de quem decidiu. ${conserto}`);
   }
   if (temConvergencia) {
     const numeros = lerRodadas(peca, { pasta }).map((r) => r.numero);
@@ -243,15 +277,186 @@ export function decisaoDaPessoa(peca, { pasta = pastaDeRodadas(peca) } = {}) {
   };
 }
 
+/* ---- a decisão da pessoa sobre cada rodada, num arquivo ao lado delas ---- */
+
+
+/* Grava por troca de nome: o texto vai inteiro para um temporário ao lado e o temporário toma o nome do arquivo. Quem lê no meio da
+   gravação vê o arquivo de antes ou o de depois, nunca a metade. */
+function gravarPorTroca(arquivo, texto) {
+  const temporario = `${arquivo}.${process.pid}.tmp`;
+  try {
+    writeFileSync(temporario, texto, 'utf8');
+    renameSync(temporario, arquivo);
+  } catch (erro) {
+    rmSync(temporario, { force: true });
+    throw erro;
+  }
+}
+
+/**
+ * Grava a decisão da pessoa sobre uma rodada já registrada, sem tocar no arquivo da rodada. Recusa o formato errado, a data que não
+ * existe, a futura e a anterior ao registro da rodada, a rodada que não existe, a segunda decisão para a mesma rodada sem `substituir`,
+ * o `substituir` sem decisão anterior e o mesmo texto já gravado; com `substituir: true`, a anterior fica em `anteriores`, com a data
+ * dela. `impressaoAtual` é a impressão das partes da receita de agora (`impressaoDasPartesDaReceita`), que a linha de comando tira
+ * antes de chamar: sem ela a cópia que já saiu da pasta não se refaz. Devolve `{ entrada, arquivo, substituida, copia }`.
+ */
+export function gravarDecisaoDaPessoa(peca, { rodada, decisao, substituir = false }, { pasta = pastaDeRodadas(peca), agora = () => new Date().toISOString(), receitaTexto = textoDaReceita(peca), impressaoAtual = null } = {}) {
+  const rodadas = lerRodadas(peca, { pasta });
+  const numeros = rodadas.map((r) => r.numero);
+  const registradas = numeros.length ? `as registradas são ${numeros.join(', ')}` : 'a peça não tem rodada registrada';
+  const numero = typeof rodada === 'string' && /^\d+$/.test(rodada.trim()) ? Number(rodada) : rodada;
+  if (substituir !== true && substituir !== false) {
+    throw new Error(`'substituir' recebido: ${recorte(substituir)}; esperado true ou false, e só true troca uma decisão gravada. Na linha de comando é a opção --substituir, sem valor.`);
+  }
+  if (rodada === undefined || rodada === null) {
+    throw new Error(`--rodada não veio; esperado o número da rodada que a pessoa viu (${registradas}). Grave com \`${comandoDaDecisao(peca)}\`.`);
+  }
+  const normalizar = (limites) => { try { return normalizarDecisaoDaPessoa(decisao, { peca, rodada: Number.isInteger(numero) ? numero : '<n>', ...limites }); } catch (erro) { throw new Error(SEM_PREFIXO(erro.message)); } };
+  normalizar({});
+  if (!Number.isInteger(numero) || !numeros.includes(numero)) {
+    throw new Error(`--rodada recebido: ${JSON.stringify(rodada)}; esperado o número de uma rodada registrada de '${peca}' (${registradas}). `
+      + `Grave com \`${comandoDaDecisao(peca)}\`, com o número da rodada que a pessoa viu${numeros.length ? '' : ', depois de registrar a rodada com --registrar'}.`);
+  }
+  const gravadaEm = agora();
+  const texto = normalizar({ ate: gravadaEm, registradaEm: rodadas.find((r) => r.numero === numero).registradaEm ?? null });
+  const decisoes = lerDecisoesDaPessoa(peca, { pasta });
+  const antiga = decisoes.find((d) => d.rodada === numero) ?? null;
+  if (antiga && antiga.decisao === texto) {
+    throw new Error(`a rodada ${numero} de '${peca}' já tem esta decisão da pessoa gravada: ${JSON.stringify(antiga.decisao)}; recebido o mesmo texto${substituir ? ', com --substituir' : ''}; `
+      + `esperado um texto novo só quando a pessoa disse outra coisa. Não há o que gravar: confira com \`node tools/modelar/rodada-de-modelagem.mjs ${peca} --acao\`.`);
+  }
+  if (antiga && !substituir) {
+    throw new Error(`a rodada ${numero} de '${peca}' já tem decisão da pessoa gravada: ${JSON.stringify(antiga.decisao)}; recebido: ${JSON.stringify(texto)}; esperado uma decisão por rodada. `
+      + `Se a pessoa mudou a decisão, grave com \`${comandoDaDecisao(peca, numero)} --substituir\`, e a anterior fica guardada.`);
+  }
+  if (!antiga && substituir) {
+    throw new Error(`--substituir recebido e a rodada ${numero} de '${peca}' não tem decisão da pessoa gravada; esperado --substituir só quando a pessoa muda uma decisão já gravada. `
+      + `Grave sem ele: \`${comandoDaDecisao(peca, numero)}\`.`);
+  }
+  const entrada = {
+    rodada: numero, decisao: texto, gravadaEm,
+    ...(antiga ? { anteriores: [...(antiga.anteriores ?? []), { decisao: antiga.decisao, gravadaEm: antiga.gravadaEm }] } : {}),
+  };
+  const lista = [...decisoes.filter((d) => d.rodada !== numero), entrada].sort((a, b) => a.rodada - b.rodada);
+  const arquivo = join(pasta, ARQUIVO_DAS_DECISOES);
+  const dado = { formato: FORMATO_DAS_DECISOES, versao: VERSAO_DAS_DECISOES, peca, decisoes: lista };
+  conferirDecisoes(dado, { peca, arquivo, rodadas });
+  gravarPorTroca(arquivo, `${JSON.stringify(dado, null, 2)}\n`);
+  return { entrada, arquivo, substituida: antiga, copia: guardarCopiaDaRodadaDecidida(rodadas.find((r) => r.numero === numero), { pasta, receitaTexto, impressaoAtual }) };
+}
+
+/* A CÓPIA DA RECEITA DA RODADA COM DECISÃO DA PESSOA. A cópia que a rodada guardou fica. A da rodada cuja cópia já saiu da pasta é
+   refeita só quando a receita de agora produz o que a rodada gravou: o mesmo texto (`receita.sha256` do registro) e a mesma impressão
+   das partes (`impressaoDasPartes` do registro contra `impressaoAtual`). O texto igual sozinho não basta: a receita importa módulos, e
+   com um deles mudado o mesmo texto dá outra malha, que não é a que a pessoa julgou (a primeira versão refazia só pelo texto). A rodada
+   que não gravou a impressão das partes (as registradas até 2026-11-26) não se refaz aqui, e quem chama diz isso com o caminho que
+   falta e a impressão que a rodada registrou. Devolve `{ arquivo, estado }`, com `estado` 'guardada', 'refeita' ou 'ausente', e no
+   'ausente' `sha256` (a da rodada) e `porque` ('texto', 'partes' ou 'sem-impressao'). */
+function guardarCopiaDaRodadaDecidida(rodada, { pasta, receitaTexto, impressaoAtual }) {
+  const arquivo = copiaDaReceita(pasta, rodada.numero);
+  if (existsSync(arquivo)) return { arquivo, estado: 'guardada' };
+  const sha256 = rodada.receita?.sha256 ?? null;
+  const mesmoTexto = receitaTexto !== null && sha256 !== null && impressao(receitaTexto) === sha256;
+  if (!mesmoTexto) return { arquivo, estado: 'ausente', sha256, porque: 'texto' };
+  if (!rodada.impressaoDasPartes || !impressaoAtual) return { arquivo, estado: 'ausente', sha256, porque: 'sem-impressao' };
+  if (JSON.stringify(rodada.impressaoDasPartes) !== JSON.stringify(impressaoAtual)) return { arquivo, estado: 'ausente', sha256, porque: 'partes' };
+  writeFileSync(arquivo, ajustarImportsDaCopia(receitaTexto), 'utf8');
+  return { arquivo, estado: 'refeita' };
+}
+
+const PORQUE_A_COPIA_NAO_SE_REFAZ = Object.freeze({
+  texto: (copia) => `a receita atual é outra versão que a registrada na rodada (${copia.sha256 ?? 'sem impressão no registro'})`,
+  partes: () => 'a receita atual tem o mesmo texto da rodada e produz outras partes, porque mudou um módulo que ela importa',
+  'sem-impressao': () => 'o texto da receita atual é o da rodada, e a rodada não gravou a impressão das partes com que conferir se os módulos que a receita importa ainda dão a mesma malha',
+});
+
+/** A frase do relatório sobre a cópia da receita da rodada com decisão (`copia` de `gravarDecisaoDaPessoa`). */
+export function fraseDaCopia(copia, { peca, rodada, raiz = REPO } = {}) {
+  const onde = copia.arquivo.replace(`${raiz}/`, '');
+  if (copia.estado === 'guardada') return `a cópia da receita julgada nessa rodada fica guardada em ${onde}.`;
+  if (copia.estado === 'refeita') return `a cópia da receita julgada nessa rodada não estava mais na pasta e foi refeita da receita atual, que tem o mesmo texto e produz as mesmas partes que a rodada registrou: ${onde}.`;
+  return `AVISO: a cópia da receita da rodada ${rodada} de '${peca}' não está na pasta (recebido: ${onde} não existe; esperado o arquivo que o registro da rodada grava), `
+    + `e ${(PORQUE_A_COPIA_NAO_SE_REFAZ[copia.porque] ?? PORQUE_A_COPIA_NAO_SE_REFAZ.texto)(copia)}. A decisão foi gravada, e a geometria julgada nessa rodada não foi refeita. `
+    + `Se a versão existir no git, recupere-a com \`git log --oneline -- ${onde}\` e \`git show <commit>:${onde} > ${onde}\`.`;
+}
+
+export const AJUDA = `rodada-de-modelagem: o registro do laço de modelagem de uma peça. A peça é <objeto>/<peça> ou o nome dela.
+
+  node tools/modelar/rodada-de-modelagem.mjs <peça> --acao
+      mede a receita atual e diz a próxima ação, as decisões da pessoa por rodada e os defeitos em aberto
+  node tools/modelar/rodada-de-modelagem.mjs <peça> --registrar --modelador <arquivo> [--critico <arquivo>] [--atrito "<texto>"]... [--pacote <pasta>] [--motivo-dos-pontos ${FORMATO_DE_QUEM}]
+      grava a rodada com o relato do modelador, o veredito do crítico e a medição da ferramenta; com veredito, confere que o
+      pacote.json da pasta do pacote (a da rodada, ou a de --pacote) mostra a receita medida, no texto e nas partes
+  node tools/modelar/rodada-de-modelagem.mjs <peça> --registrar <rodada.json>
+      grava a rodada de um JSON já montado
+  node tools/modelar/rodada-de-modelagem.mjs <peça> --decisao-da-pessoa ${FORMATO_DE_QUEM} --rodada <n> [--substituir]
+      grava a decisão da pessoa sobre a rodada <n> em rodadas/${ARQUIVO_DAS_DECISOES}, sem mexer na rodada; a cópia da receita
+      dessa rodada (rodadas/receita-NN.js) passa a ficar guardada, e as rodadas seguintes não a apagam (além das ${COPIAS_COM_DECISAO_NA_PASTA}
+      rodadas decididas mais novas, a cópia mais antiga sai da pasta quando o git a tem igual)
+  node tools/modelar/rodada-de-modelagem.mjs <peça> --perguntas
+      as perguntas de forma do pedido do crítico
+  node tools/modelar/rodada-de-modelagem.mjs <peça> --pedidos [<arquivo.json>] [--json]
+      os pedidos de alteração da pessoa, contados por etapa
+  node tools/modelar/rodada-de-modelagem.mjs --ajuda
+      este texto
+
+A opção com valor aceita as duas escritas: --rodada 3 e --rodada=3, e só --atrito repete.
+A decisão da pessoa vai numa linha, com a data do dia em que ela decidiu (nem futura, nem anterior ao registro da rodada) e as palavras
+dela: a ferramenta não sugere palavras. --substituir só vale quando a rodada já tem decisão e o texto é outro.`;
+
+/* O nome antigo de `decisaoSobreAsParadas`, que `fluxo-do-objeto.mjs` e `etapas-da-montagem.mjs` ainda importam: os dois ficam fora do
+   território do plano do laço mais rápido, e o nome sai daqui quando eles trocarem a importação. */
+
 /** O limite de rodadas da peça: o de sempre, o que a pessoa estendeu por escrito, ou `Infinity` quando ela declarou "sem". */
-export const limiteDaPeca = (peca, opcoes) => decisaoDaPessoa(peca, opcoes).limite;
+export const limiteDaPeca = (peca, opcoes) => decisaoSobreAsParadas(peca, opcoes).limite;
 
 /** A rodada a partir da qual a convergência conta para a peça: 1, ou a que a pessoa gravou ao mandar seguir depois da parada. */
-export const convergenciaDaPeca = (peca, opcoes) => decisaoDaPessoa(peca, opcoes).convergenciaDesde;
+export const convergenciaDaPeca = (peca, opcoes) => decisaoSobreAsParadas(peca, opcoes).convergenciaDesde;
 
 /* ---- o esperado dos PONTOS entre rodadas ---- */
 
 const impressao = (texto) => `sha256:${createHash('sha256').update(texto).digest('hex')}`;
+
+const arquivosDaPasta = (dir) => (existsSync(dir) ? readdirSync(dir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1)).flatMap((e) => (e.isDirectory() ? (e.name === 'node_modules' || e.name === 'rodadas' ? [] : arquivosDaPasta(join(dir, e.name))) : [join(dir, e.name)])) : []);
+
+/**
+ * A impressão das fontes da receita: o `receita.js`, o que está em `receita/` ao lado dele (a receita dividida em módulos), o módulo comum
+ * do objeto (`partes/_comum/`) quando alguma dessas fontes o importa e, de forma recursiva, tudo o que essas fontes importam por caminho relativo
+ * dentro da pasta do objeto (o `comum/` do objeto, a parte irmã), em ordem de caminho. A receita de um arquivo só tem a impressão do próprio texto (a mesma de
+ * `receita.sha256`, de modo que as rodadas antigas dela seguem valendo); a dividida tem a impressão do conjunto, e a rodada a grava em
+ * `receita.fontes`, porque `receita.sha256` continua sendo a do texto do `receita.js` (o pacote do crítico e a cópia da receita comparam esse).
+ * Devolve `{ sha256, composta, arquivos }`: `composta` diz que há mais de um arquivo; `arquivos` são os caminhos lidos.
+ */
+export function impressaoDasFontes(receitaAbs) {
+  const texto = readFileSync(receitaAbs, 'utf8');
+  const dir = dirname(receitaAbs);
+  const proprios = [receitaAbs, ...arquivosDaPasta(join(dir, 'receita'))];
+  const textos = new Map(proprios.map((a) => [a, a === receitaAbs ? texto : readFileSync(a, 'utf8')]));
+  const comum = join(dirname(dir), '_comum');
+  if (basename(dirname(dir)) === 'partes' && [...textos.values()].some((t) => /(?:from\s*|import\s*\(?\s*|require\s*\(\s*)['"]\.{1,2}\/[^'"]*_comum(?:\/|['"])/.test(t))) {
+    for (const a of arquivosDaPasta(comum)) textos.set(a, readFileSync(a, 'utf8'));
+  }
+  /* Os imports relativos de cada fonte, de forma recursiva, dentro da pasta do objeto (o módulo comum do objeto, a parte irmã, o que o `_comum`
+     importa): o que sai da pasta (a família, o núcleo) é do motor e fica de fora, e a pasta `rodadas/` também. */
+  const objeto = basename(dirname(dir)) === 'partes' ? dirname(dirname(dir)) : dir;
+  const dentro = (a) => (a === objeto || a.startsWith(objeto + sep)) && !relative(objeto, a).split(sep).some((p) => p === 'rodadas' || p === 'node_modules');
+  const ehArquivo = (c) => { try { return statSync(c).isFile(); } catch { return false; } };
+  const fila = [...textos.keys()];
+  while (fila.length) {
+    const arquivo = fila.pop();
+    if (!/\.(m?js)$/.test(arquivo)) continue;
+    for (const especificador of especificadoresLocais(textos.get(arquivo))) {
+      const base = resolve(dirname(arquivo), especificador);
+      const alvo = ['', '.js', '.mjs', `${sep}index.js`].map((s) => base + s).find((c) => ehArquivo(c));
+      if (!alvo || textos.has(alvo) || !dentro(alvo)) continue;
+      textos.set(alvo, readFileSync(alvo, 'utf8'));
+      fila.push(alvo);
+    }
+  }
+  if (textos.size === 1) return { sha256: impressao(texto), composta: false, arquivos: [receitaAbs] };
+  const conjunto = [...textos].sort(([a], [b]) => (a < b ? -1 : 1)).map(([a, t]) => `${relative(dirname(dir), a).split(sep).join('/')}\n${t}`).join('\n--\n');
+  return { sha256: impressao(conjunto), composta: true, arquivos: [...textos.keys()] };
+}
 
 /** O que a medição guarda dos `PONTOS`: o esperado resolvido de cada um e a impressão do texto que os declara na receita. */
 export function pontosDaMedicao(receita, textoDaReceita) {
@@ -299,7 +504,8 @@ const luzDaMedicao = (medicao) => (medicao.luzRasante?.luzRasante ? medicao.luzR
 
 /**
  * A medição da receita atual da peça, feita pela ferramenta: o veredito de `descrever` (partes, refinamento, contatos, formas e a
- * forma contra a referência), a guarda do acervo e a do referencial sobre a peça, e os `PONTOS` quando ela os declara. Devolve
+ * forma contra a referência), a guarda do acervo e a do referencial sobre a peça, os `PONTOS` quando ela os declara e as promessas de
+ * lados e de rente do `PLANO` contra a malha. Devolve
  * `{ passou, relatorio, sha256, texto, lataria, avisos }`: `sha256` é a impressão do texto da receita que foi medida (a mesma que a rodada
  * grava), `texto` é esse texto, para a rodada gravar o que foi medido e não o que está no disco depois, `lataria` diz se a peça é de
  * lataria (`superficieDaReceita`), `luzRasante` se a peça leva a luz rasante ao pacote (lataria ou emenda sombreada) e `avisos` o que o resumo do laço mostra sem reprovar (a dispensa de `PLANO.lataria`, com o motivo).
@@ -308,19 +514,28 @@ const luzDaMedicao = (medicao) => (medicao.luzRasante?.luzRasante ? medicao.luzR
  * A receita executa uma vez só para o referencial, os pontos e as faces finas, com o cache por passo (`tmp/cache-por-prefixo/`), e a guarda
  * do acervo recomeça do mesmo cache: a segunda medição da mesma receita não refaz passo nenhum. `cache: false` executa tudo inteiro.
  */
-export async function medirReceita(peca, { rodadas, pasta, registroDasEtapas, cache = true } = {}) {
+export async function medirReceita(peca, { rodadas, pasta, registroDasEtapas, cache = true, conferirAcervoDaPeca = conferirAcervo } = {}) {
   const caminho = resolverCaminhoReceita(peca);
   const texto = readFileSync(caminho, 'utf8');
   const sha256 = `sha256:${createHash('sha256').update(texto).digest('hex')}`;
+  const fontes = impressaoDasFontes(caminho).sha256;
   const falhas = [];
   const feitas = ['descrever (veredito)', 'guarda:acervo', 'guarda:referencial'];
-  const acervo = await conferirAcervo([peca], { cachePorPrefixo: cache });
+  /* o tempo da primeira execução da receita na rodada: a guarda do acervo é quem a faz e aquece o cache por passo, e a execução de
+     `executar` abaixo só lê esse cache (dava 0,01 s em qualquer peça). Com o cache já quente de uma rodada anterior mede só os passos que
+     mudaram, e `--sem-cache` mede a receita inteira. */
+  const inicioDaPrimeiraExecucao = performance.now();
+  const acervo = await conferirAcervoDaPeca([peca], { cachePorPrefixo: cache });
+  const segundosDaPrimeiraExecucao = (performance.now() - inicioDaPrimeiraExecucao) / 1000;
   for (const r of acervo.reprovadas) falhas.push(`guarda:acervo reprovou '${r.peca}':\n${indentar(r.motivo)}`);
   for (const e of acervo.esperando) falhas.push(`'${e.peca}' está planejada sem geometria (espera a etapa '${e.instancia}' de ${e.montagem}): não há o que medir`);
   const receita = receitaDoModulo(await importarReceita(caminho));
   /* a execução da receita atual, feita uma vez e dividida entre as medidas abaixo; a guarda do acervo, logo acima, deixou os pontos dela no cache */
   let dividida;
-  const executar = async () => (dividida ??= (await executarComCachePorPasso(caminho, receita, { cache })).executada);
+  const executar = async () => {
+    if (dividida === undefined) { const feita = await executarComCachePorPasso(caminho, receita, { cache }); dividida = feita.executada; }
+    return dividida;
+  };
   const referencial = await conferirUmaPeca(peca, { executar });
   if (referencial) falhas.push(`guarda:referencial reprovou '${peca}':\n${indentar(referencial.motivo)}`);
   /* a receita que não executa sozinha segue como era: cada medida abaixo a executa e diz a própria recusa */
@@ -335,6 +550,12 @@ export async function medirReceita(peca, { rodadas, pasta, registroDasEtapas, ca
   let plano = null;
   try { plano = normalizarPlanoDeModelagem(receita?.PLANO); } catch { plano = null; }
   const avisos = [avisoDaDispensa(plano)].filter(Boolean);
+  /* as promessas do PLANO que a malha responde por número: os lados da revolução e a parte rente à vizinha (`promessa-medida.mjs`) */
+  if (plano && executada?.neutro) {
+    const promessas = conferirPromessasMedidas(plano, executada.neutro);
+    if (promessas.medidas.length > 0) feitas.push('promessas medidas');
+    for (const falha of promessas.falhas) falhas.push(`promessa do PLANO que a malha não cumpre: ${falha}`);
+  }
   const facesFinas = facesFinasDaMalha(receita, { executada });
   if (facesFinas && facesFinas.total > 0) {
     const anteriores = rodadas ?? lerRodadasSeHouver(peca);
@@ -346,7 +567,13 @@ export async function medirReceita(peca, { rodadas, pasta, registroDasEtapas, ca
   const passou = falhas.length === 0;
   const pontos = pontosDaMedicao(receita, texto);
   const { lataria, luzRasante, porque } = await superficieDaPecaMedida(peca, receita, plano, { registro: registroDasEtapas });
-  return { passou, sha256, texto, caminho, relatorio: cortar(passou ? `${feitas.join(', ')}: ok` : falhas.join('\n')), lataria: { lataria, porque }, luzRasante: { luzRasante, porque }, avisos, ...(facesFinas ? { facesFinas } : {}), ...(pontos ? { pontos } : {}) };
+  /* as faces da malha, da execução que as medidas acima já fizeram, e o tempo da primeira execução da receita na rodada (a da guarda do
+     acervo, que aquece o cache por passo): nenhuma execução a mais. O tempo depende do cache estar quente ou frio e por isso não é parte
+     da identidade da medição */
+  const faces = executada?.neutro?.F?.size;
+  const cacheDaGuarda = acervo.cachePorPasso && Number.isInteger(acervo.cachePorPasso.recomecouDoPasso) ? { recomecouDoPasso: acervo.cachePorPasso.recomecouDoPasso, ...(Number.isInteger(acervo.cachePorPasso.total) ? { total: acervo.cachePorPasso.total } : {}) } : null;
+  const medidaDaExecucao = Number.isInteger(faces) && Number.isFinite(segundosDaPrimeiraExecucao) ? { faces, segundos: Math.round(segundosDaPrimeiraExecucao * 100) / 100, ...(cacheDaGuarda ? { cachePorPasso: cacheDaGuarda } : {}) } : {};
+  return { passou, sha256, fontes, texto, caminho, relatorio: cortar(passou ? `${feitas.join(', ')}: ok` : falhas.join('\n')), lataria: { lataria, porque }, luzRasante: { luzRasante, porque }, avisos, ...medidaDaExecucao, ...(facesFinas ? { facesFinas } : {}), ...(pontos ? { pontos } : {}) };
 }
 
 /* ---- as faces finas da malha ---- */
@@ -405,7 +632,7 @@ function vereditoDasFacesFinas({ total, porParte }, { base, anteriores, lataria,
    da janela Abrir; trocá-los não muda o que o crítico lê, e por isso saem da impressão. Todo campo opcional do PLANO está numa das duas listas
    abaixo, e o teste cobra isso: campo novo que ninguém classificou entraria na impressão e faria o laço perder o julgamento já dado. O PLANO
    inválido entra inteiro, como era. */
-export const CAMPOS_OPCIONAIS_LIDOS_PELO_CRITICO = Object.freeze(['familia', 'familiaProcedural', 'espessuraMinima']);
+export const CAMPOS_OPCIONAIS_LIDOS_PELO_CRITICO = Object.freeze(['familia', 'familiaProcedural', 'espessuraMinima', 'referenciasNaoConstruidas']);
 export const CAMPOS_OPCIONAIS_NAO_LIDOS_PELO_CRITICO = Object.freeze(['lataria', 'dobrasAceitas', 'saliencias', 'categoria']);
 export function planoQueOCriticoLe(plano) {
   let normal;
@@ -464,7 +691,7 @@ export async function acaoDaPeca(peca, {
 } = {}) {
   /* a decisão gravada da pessoa sai inteira da mesma pasta das rodadas; o que quem chama passar vale no lugar do que o arquivo diz */
   if (limite === undefined || convergenciaDesde === undefined) {
-    const lida = decisaoDaPessoa(peca, { pasta });
+    const lida = decisaoSobreAsParadas(peca, { pasta });
     limite ??= lida.limite; convergenciaDesde ??= lida.convergenciaDesde; por ??= lida.por;
   }
   let medicao = null;
@@ -531,12 +758,46 @@ export function alvoDoRepositorio(alvo, raiz = RAIZ_DO_REPOSITORIO) {
   return relativo;
 }
 
+/* A impressão das partes da receita medida (`medicao.caminho`), pela mesma função do pacote; null quando a receita não executa sozinha. */
+async function impressaoDasPartesDaMedicao(medicao) {
+  if (!medicao?.caminho) return null;
+  try { return await (await import('./vistas-para-critica.mjs')).impressaoDasPartesDaReceita(medicao.caminho); } catch { return null; }
+}
+
+/**
+ * Confere que o pacote do crítico da pasta `pasta` mostra a receita medida agora, e devolve a impressão das partes a gravar na rodada.
+ * Vale para toda peça. `sha256` é a impressão do texto da receita medida e `impressao` a das partes dela (null na receita que não
+ * executa sozinha). Recusa, com o recebido, o esperado e o comando que refaz o pacote: a pasta sem `pacote.json`, o de outra peça, o
+ * de outro texto de receita e o de outras partes, que é o caso do módulo importado que mudou depois do pacote com o texto da receita
+ * igual. O pacote gerado antes de 2026-11-26 não traz a impressão das partes: passa pelo texto, e a rodada grava a de agora.
+ */
+export async function conferirPacoteDoVeredito(peca, { pasta, sha256, impressao }) {
+  const arquivo = join(pasta, 'pacote.json');
+  const refazer = `Gere o pacote de novo com \`${comandoDoPacote(peca)}\` (com --saida, passe a mesma pasta em --pacote), despache o crítico com o pedido.md novo e registre o veredito dele.`;
+  const recusar = (recebido, esperado) => { throw new Error(`o veredito do crítico não se registra: ${recebido}; ${esperado}. ${refazer}`); };
+  if (!existsSync(arquivo)) recusar(`recebido: a pasta do pacote ${pasta} não tem o pacote.json`, 'esperado o pacote.json que o vistas:critica grava com as imagens que o crítico julgou');
+  let dado;
+  try { dado = JSON.parse(readFileSync(arquivo, 'utf8')); } catch (erro) { recusar(`recebido: ${arquivo} não é JSON (${erro.message})`, 'esperado o pacote.json que o vistas:critica grava'); }
+  if (dado?.peca !== peca) recusar(`recebido: o pacote de ${pasta} é da peça ${JSON.stringify(dado?.peca ?? null)}`, `esperado o pacote de '${peca}'`);
+  if (dado.receita !== sha256) recusar(`recebido: o pacote de ${pasta} mostra a receita ${String(dado.receita)}`, `esperado ${sha256}, a receita medida agora: o texto dela mudou depois do pacote`);
+  /* o pacote sem a impressão (gerado antes de 2026-11-26, ou cuja receita não executou) não diz o que o crítico viu: a rodada fica sem
+     impressão, não serve de base, e o pacote seguinte leva todas as partes, em vez de gravar a de agora como julgada */
+  if (dado.impressaoDasPartes === undefined || dado.impressaoDasPartes === null) return null;
+  /* importado na hora: o pacote do crítico é módulo pesado, e `--acao` não o usa */
+  const diferem = (await import('./vistas-para-critica.mjs')).partesQueDiferem(dado.impressaoDasPartes, impressao);
+  if (impressao === null || diferem.length) {
+    recusar(`recebido: o pacote de ${pasta} mostra ${impressao === null ? 'partes que a receita de agora não dá, porque ela não executa' : `outra malha ou outra promessa ${diferem.length === 1 ? 'na parte' : 'nas partes'} ${diferem.join(', ')}`}`,
+      `esperado as mesmas partes da receita medida agora (${sha256}): o texto da receita é o do pacote, e mudou um módulo que ela importa ou o que ela declara para a parte`);
+  }
+  return impressao;
+}
+
 /**
  * Grava a rodada com a medição da ferramenta no lugar da que a sessão escreveria, e recusa o que não se sustenta nela:
  * o veredito do crítico quando a medição da receita atual reprovou, e `medidas` declaradas que contradizem a medição. A receita
  * gravada na rodada é a que foi medida.
  */
-export async function registrarMedida(peca, entrada, { medir = () => medirReceita(peca), pacote = null, motivoDosPontos = null, ...opcoes } = {}) {
+export async function registrarMedida(peca, entrada, { medir = () => medirReceita(peca), pacote = null, motivoDosPontos = null, imprimirPartes = impressaoDasPartesDaMedicao, ...opcoes } = {}) {
   let medicao;
   try { medicao = await medir(); } catch (erro) {
     throw new Error(`não consegui medir a receita de '${peca}' (${erro.message}): sem medição a rodada não se registra, e o veredito do crítico muito menos.`);
@@ -564,10 +825,17 @@ export async function registrarMedida(peca, entrada, { medir = () => medirReceit
     }
     superficie = { lataria: luzDaMedicao(medicao).porque, imagens: conferido.imagens };
   }
+  /* em toda peça: o pacote que o crítico julgou mostra a receita medida agora, no texto e nas partes */
+  let impressaoDasPartes;
+  if (entrada.veredito) {
+    const pasta = pacote ?? pastaDoPacoteDaRodada(peca, numeroDaProximaRodada(opcoes.pasta ?? pastaDeRodadas(peca)));
+    impressaoDasPartes = await conferirPacoteDoVeredito(peca, { pasta, sha256: medicao.sha256, impressao: await imprimirPartes(medicao) }) ?? undefined;
+  }
   /* o esperado dos pontos contra o da última rodada que o gravou: toda mudança pede quem decidiu e por quê */
-  if (motivoDosPontos !== null && !QUEM_DATA_PALAVRAS.test(String(motivoDosPontos).trim())) {
-    throw new Error(`--motivo-dos-pontos recebido: ${JSON.stringify(motivoDosPontos)}; esperado ${FORMATO_DE_QUEM}. `
-      + `Registre de novo com \`node tools/modelar/rodada-de-modelagem.mjs ${peca} --registrar ... --motivo-dos-pontos "a pessoa, 2026-11-18: o alvo era o da prancha antiga"\`.`);
+  const defeitoDoMotivo = motivoDosPontos === null ? null : defeitoDoTextoDeQuem(String(motivoDosPontos).trim());
+  if (defeitoDoMotivo) {
+    throw new Error(`--motivo-dos-pontos recebido: ${JSON.stringify(motivoDosPontos)} (${defeitoDoMotivo}); esperado ${FORMATO_DE_QUEM}, numa linha só. `
+      + `Registre de novo com \`node tools/modelar/rodada-de-modelagem.mjs ${peca} --registrar ... --motivo-dos-pontos ${FORMATO_DE_QUEM}\`.`);
   }
   const dosPontos = mudancaDosPontos(lerRodadas(peca, opcoes.pasta ? { pasta: opcoes.pasta } : {}), medicao);
   let pontos = dosPontos.agora ?? undefined;
@@ -585,14 +853,13 @@ export async function registrarMedida(peca, entrada, { medir = () => medirReceit
   /* `medidas`, `superficie` e `pontos` são da ferramenta, e o que a entrada declara deles sai */
   const { medidas: _declaradas, superficie: _declarada, pontos: _dosPontos, ...resto } = entrada;
   void _declaradas; void _declarada; void _dosPontos;
-  const gravada = gravarRodada(peca, { ...resto, superficie, facesFinas: medicao.facesFinas, pontos, medidas: { passou: medicao.passou, relatorio: medicao.relatorio } }, { ...opcoes, receitaTexto: medicao.texto });
+  const gravada = gravarRodada(peca, { ...resto, superficie, impressaoDasPartes, facesFinas: medicao.facesFinas, pontos, medidas: { passou: medicao.passou, relatorio: medicao.relatorio, ...(medicao.faces !== undefined ? { faces: medicao.faces, segundos: medicao.segundos, ...(medicao.cachePorPasso ? { cachePorPasso: medicao.cachePorPasso } : {}) } : {}) } }, { ...opcoes, receitaTexto: medicao.texto, fontes: medicao.fontes });
   return { ...gravada, medicao };
 }
 
 /* ---- a entrada da rodada lida dos arquivos que os agentes devolveram ---- */
 
 const ENTRADA_DO_MODELADOR = ['partes', 'atrito', 'notaDePassagem'];
-const SEM_PREFIXO = (mensagem) => String(mensagem).replace(/^laço de modelagem: /, '');
 
 const linhasJson = (conteudo) => {
   const linhas = conteudo.split('\n').map((l) => l.trim()).filter(Boolean);
@@ -768,30 +1035,115 @@ export function entradaDosArquivos({ modelador, critico = null, atrito = [], pec
   return entrada;
 }
 
-const OPCOES_COM_VALOR = ['--registrar', '--modelador', '--critico', '--atrito', '--pacote', '--motivo-dos-pontos'];
+const OPCOES_COM_VALOR = ['--registrar', '--modelador', '--critico', '--atrito', '--pacote', '--motivo-dos-pontos', '--decisao-da-pessoa', '--rodada'];
+const OPCOES_SEM_VALOR = ['--acao', '--substituir', '--ajuda', '--help'];
+const VALOR_ESPERADO = {
+  '--modelador': 'o arquivo com a resposta do modelador',
+  '--critico': 'o arquivo com a resposta do crítico',
+  '--atrito': 'o texto do atrito, entre aspas',
+  '--pacote': 'a pasta do pacote do crítico',
+  '--motivo-dos-pontos': `o texto ${FORMATO_DE_QUEM}`,
+  '--decisao-da-pessoa': `o texto ${FORMATO_DE_QUEM}`,
+  '--rodada': 'o número da rodada',
+};
 
-/* Separa a peça, as opções e os valores. `--atrito` repete; `--registrar` aceita valor (o JSON montado) ou nenhum (a forma nova). */
+/* Separa a peça, as opções e os valores. `--atrito` repete, e nenhuma outra opção com valor: a segunda trocaria a primeira sem aviso.
+   `--registrar` aceita valor (o JSON montado) ou nenhum (a forma nova). A opção que pede valor aceita as duas escritas, `--rodada 3` e
+   `--rodada=3`. A opção que a ferramenta não conhece é recusada com a lista das aceitas, em vez de ser ignorada. */
 export function lerArgumentos(argv) {
   const opcoes = { atrito: [] };
   let peca;
+  argv = argv.flatMap((a) => {
+    const igual = a.startsWith('--') ? a.indexOf('=') : -1;
+    return igual > 0 && OPCOES_COM_VALOR.includes(a.slice(0, igual)) ? [a.slice(0, igual), a.slice(igual + 1)] : [a];
+  });
+  const vistas = new Set();
   for (let i = 0; i < argv.length; i += 1) {
     const a = argv[i];
     if (!a.startsWith('--')) { peca ??= a; continue; }
     const nome = a.slice(2);
-    if (!OPCOES_COM_VALOR.includes(a)) { opcoes[nome] = true; continue; }
+    if (!OPCOES_COM_VALOR.includes(a)) {
+      if (!OPCOES_SEM_VALOR.includes(a)) {
+        throw new Error(`opção desconhecida recebida: ${a}; esperado uma destas: ${[...OPCOES_SEM_VALOR, ...OPCOES_COM_VALOR].join(', ')} (--perguntas e --pedidos são outros modos, com as opções deles). `
+          + 'O uso de cada uma sai com `node tools/modelar/rodada-de-modelagem.mjs --ajuda`.');
+      }
+      opcoes[nome] = true;
+      continue;
+    }
+    if (a !== '--atrito' && vistas.has(a)) {
+      throw new Error(`${a} recebido mais de uma vez; esperado uma vez só, porque o segundo valor trocaria o primeiro sem aviso. Repita o comando com um ${a} só.`);
+    }
+    vistas.add(a);
     const proximo = argv[i + 1];
     const temValor = proximo !== undefined && !proximo.startsWith('--');
     if (a === '--registrar') { opcoes.registrar = temValor ? proximo : true; if (temValor) i += 1; continue; }
-    if (!temValor) throw new Error(`${a} pede um valor.`);
+    if (!temValor) {
+      throw new Error(`${a} pede um valor e veio sem ele${proximo === undefined ? '' : ` (o que vem depois é ${JSON.stringify(proximo)}, outra opção)`}; esperado ${VALOR_ESPERADO[a]}. `
+        + `Escreva \`${a} <valor>\` ou \`${a}=<valor>\`.`);
+    }
     i += 1;
     if (a === '--atrito') opcoes.atrito.push(proximo); else opcoes[nome] = proximo;
   }
   return { peca, opcoes };
 }
 
-async function comoCLI(argv) {
+/* A PASTA DAS RODADAS DA LINHA DE COMANDO, SÓ PARA TESTE. Com esta variável de ambiente a linha de comando lê e grava as rodadas e as
+   decisões de `<pasta>/<peça>`, e não da pasta da peça no acervo: o teste da linha de comando roda numa pasta temporária, e uma
+   regressão não grava decisão fabricada ao lado de rodada real. A pasta tem de ficar fora do repositório, e a saída diz que ela foi
+   usada. Sem a variável nada muda. */
+export const VARIAVEL_DA_PASTA_DE_TESTE = 'MODELAR_RODADAS_EM_PASTA_DE_TESTE';
+function pastaDaLinhaDeComando(peca, env) {
+  const valor = env[VARIAVEL_DA_PASTA_DE_TESTE];
+  if (valor === undefined || valor === '') return { pasta: pastaDeRodadas(peca), aviso: '' };
+  exigirNome(peca);
+  /* a pasta final, com os elos simbólicos resolvidos até onde ela existe: um elo de fora que aponta para as rodadas reais, ou a
+     pasta pai do repositório com a peça caindo dentro dele, também são recusados */
+  const final = join(resolve(valor), peca);
+  let real = final;
+  for (let p = final; ; p = dirname(p)) {
+    if (existsSync(p)) { real = join(realpathSync(p), relative(p, final)); break; }
+    if (dirname(p) === p) break;
+  }
+  const repoReal = realpathSync(REPO);
+  const dentro = (c) => c === REPO || c.startsWith(`${REPO}${sep}`) || c === repoReal || c.startsWith(`${repoReal}${sep}`);
+  if (dentro(resolve(valor)) || dentro(final) || dentro(real)) {
+    throw new Error(`${VARIAVEL_DA_PASTA_DE_TESTE} recebido: ${JSON.stringify(valor)}; esperado uma pasta fora do repositório (${REPO}), porque a variável serve só ao teste da linha de comando. `
+      + 'Para o uso de verdade, rode o comando sem a variável.');
+  }
+  const pasta = final;
+  /* o aviso vai à saída de erro já na leitura, em todo caminho (sucesso, recusa, --pedidos): se a variável vazar para a sessão,
+     quem lê vê que a ferramenta não está olhando o acervo */
+  process.stderr.write(`aviso: rodadas em pasta de teste (${VARIAVEL_DA_PASTA_DE_TESTE}): ${pasta}\n`);
+  return { pasta, aviso: `rodadas em pasta de teste (${VARIAVEL_DA_PASTA_DE_TESTE}): ${pasta}\n` };
+}
+
+async function comoCLI(argv, { env = process.env } = {}) {
   const { peca, opcoes } = lerArgumentos(argv);
-  if (!peca) return { codigo: 1, texto: 'diga a peça: rodada-de-modelagem.mjs <peça> --acao' };
+  if (opcoes.ajuda || opcoes.help) return { codigo: 0, texto: AJUDA };
+  if (!peca) return { codigo: 1, texto: `recebido sem a peça; esperado o nome dela antes das opções, como em \`node tools/modelar/rodada-de-modelagem.mjs <objeto>/<peça> --acao\`.\n\n${AJUDA}` };
+  const { pasta, aviso } = pastaDaLinhaDeComando(peca, env);
+  const daPessoa = opcoes['decisao-da-pessoa'];
+  if (daPessoa === undefined && (opcoes.rodada !== undefined || opcoes.substituir)) {
+    return { codigo: 1, texto: `--rodada e --substituir recebidos sem --decisao-da-pessoa; esperado \`node tools/modelar/rodada-de-modelagem.mjs ${peca} --decisao-da-pessoa ${FORMATO_DE_QUEM} --rodada <n>\`.` };
+  }
+  if (daPessoa !== undefined) {
+    if (opcoes.registrar !== undefined) {
+      return { codigo: 1, texto: '--decisao-da-pessoa recebido junto de --registrar; esperado em dois comandos, porque a decisão é de quem viu a peça da rodada gravada. '
+        + `Registre a rodada e depois grave com \`node tools/modelar/rodada-de-modelagem.mjs ${peca} --decisao-da-pessoa ${FORMATO_DE_QUEM} --rodada <n>\`.` };
+    }
+    const outras = Object.keys(opcoes).filter((k) => !['decisao-da-pessoa', 'rodada', 'substituir'].includes(k) && (k !== 'atrito' || opcoes.atrito.length > 0));
+    if (outras.length) {
+      return { codigo: 1, texto: `--decisao-da-pessoa recebido junto de ${outras.map((k) => `--${k}`).join(', ')}; esperado só com --rodada <n> e, quando a pessoa muda a decisão, --substituir: este comando só grava a decisão. `
+        + `Grave com \`node tools/modelar/rodada-de-modelagem.mjs ${peca} --decisao-da-pessoa ${FORMATO_DE_QUEM} --rodada <n>\` e confira depois com \`node tools/modelar/rodada-de-modelagem.mjs ${peca} --acao\`.` };
+    }
+    /* a impressão das partes da receita de agora, para refazer a cópia que já saiu da pasta; a peça sem receita executável fica sem ela */
+    let impressaoAtual = null;
+    try { impressaoAtual = await (await import('./vistas-para-critica.mjs')).impressaoDasPartesDaReceita(resolverCaminhoReceita(peca)); } catch { impressaoAtual = null; }
+    const { entrada, arquivo, substituida, copia } = gravarDecisaoDaPessoa(peca, { rodada: opcoes.rodada, decisao: daPessoa, substituir: opcoes.substituir === true }, { pasta, impressaoAtual });
+    return { codigo: 0, texto: `${aviso}decisão da pessoa sobre a rodada ${entrada.rodada} gravada em ${arquivo.replace(`${REPO}/`, '')}: ${JSON.stringify(entrada.decisao)}`
+      + (substituida ? `\nsubstituiu a anterior, que ficou guardada: ${JSON.stringify(substituida.decisao)}` : '')
+      + `\n${fraseDaCopia(copia, { peca, rodada: entrada.rodada })}` };
+  }
 
   if (opcoes.registrar !== undefined) {
     const doArquivo = typeof opcoes.registrar === 'string';
@@ -805,20 +1157,21 @@ async function comoCLI(argv) {
     const entrada = doArquivo
       ? JSON.parse(readFileSync(opcoes.registrar, 'utf8'))
       : entradaDosArquivos({ modelador: opcoes.modelador, critico: opcoes.critico, atrito: opcoes.atrito, peca });
-    const { rodada, arquivo, medicao } = await registrarMedida(peca, entrada, { pacote: opcoes.pacote ?? null, motivoDosPontos: opcoes['motivo-dos-pontos'] ?? null });
-    const decisao = await acaoDaPeca(peca, { medir: async () => medicao });
+    const { rodada, arquivo, medicao } = await registrarMedida(peca, entrada, { pacote: opcoes.pacote ?? null, motivoDosPontos: opcoes['motivo-dos-pontos'] ?? null, ...(aviso ? { pasta } : {}) });
+    const decisao = await acaoDaPeca(peca, { medir: async () => medicao, ...(aviso ? { pasta } : {}) });
     return {
       codigo: 0,
-      texto: `rodada ${rodada.numero} gravada em ${arquivo.replace(`${REPO}/`, '')}\n`
+      texto: `${aviso}rodada ${rodada.numero} gravada em ${arquivo.replace(`${REPO}/`, '')}\n`
         + `medição da receita (sha256:${curto(medicao.sha256)}): ${medicao.passou ? 'passou' : 'reprovou'}\n`
         + linhasDeAviso(medicao)
         + `próxima ação: ${decisao.acao} — ${decisao.motivo}`,
     };
   }
 
-  const rodadas = lerRodadas(peca);
-  const decisao = await acaoDaPeca(peca, { rodadas });
-  return { codigo: 0, texto: resumoDoLaco(peca, { rodadas, decisao }) };
+  const rodadas = lerRodadas(peca, { pasta });
+  const decisoes = lerDecisoesDaPessoa(peca, { pasta });
+  const decisao = await acaoDaPeca(peca, { rodadas, pasta });
+  return { codigo: 0, texto: `${aviso}${resumoDoLaco(peca, { rodadas, decisao, decisoes })}` };
 }
 
 /* ---- a contradição e a repetição entre rodadas ---- */
@@ -908,15 +1261,17 @@ export function secaoDeContradicoes(achados) {
 
 /**
  * O resumo do laço que `--acao` imprime: as rodadas, a medição da receita atual, os avisos dela (a dispensa de `PLANO.lataria`, com o
- * motivo), a próxima ação, os defeitos em aberto e as contradições e repetições da última rodada (`contradicoesEntreRodadas`). `decisao`
- * é o que `acaoDaPeca` devolve.
+ * motivo), a próxima ação, as decisões da pessoa por rodada (`decisoes`, de `lerDecisoesDaPessoa`, cada uma entre aspas de JSON, para
+ * que um texto com quebra de linha não escreva linha que pareça da ferramenta), os defeitos em aberto e as contradições
+ * e repetições da última rodada (`contradicoesEntreRodadas`). `decisao` é o que `acaoDaPeca` devolve.
  */
-export function resumoDoLaco(peca, { rodadas, decisao }) {
+export function resumoDoLaco(peca, { rodadas, decisao, decisoes = [] }) {
   const abertos = defeitosAbertos(rodadas);
   return `${rodadas.length} rodada(s) registrada(s) para '${peca}'.\n`
     + (decisao.medicao ? `medição da receita atual (sha256:${curto(decisao.medicao.sha256)}): ${decisao.medicao.passou ? 'passou' : 'reprovou'}\n` : 'sem receita para medir ainda.\n')
     + linhasDeAviso(decisao.medicao)
     + `próxima ação: ${decisao.acao} — ${decisao.motivo}\n`
+    + (decisoes.length ? `decisões da pessoa:\n${decisoes.map((d) => `  rodada ${d.rodada}: ${JSON.stringify(String(d.decisao))}`).join('\n')}\n` : '')
     + (abertos.length
       ? `defeitos em aberto:\n${abertos.map((d) => `  ${d.parte}: ${d.tipo} ${d.sentido} em ${d.onde}`).join('\n')}`
       : 'defeitos em aberto: nenhum.')

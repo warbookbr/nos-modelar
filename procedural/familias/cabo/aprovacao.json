@@ -1,0 +1,358 @@
+{
+  "formato": "mecanifica.aprovacao-da-familia@1",
+  "familia": "cabo",
+  "versao": "1.0.0",
+  "mecanica": {
+    "data": "2026-11-27",
+    "pontos": {
+      "minimo": {
+        "parametros": {
+          "adx": -1,
+          "ady": -1,
+          "adz": -1,
+          "ax": -5000,
+          "ay": -5000,
+          "az": -5000,
+          "bdx": -1,
+          "bdy": -1,
+          "bdz": -1,
+          "caimento": 0,
+          "comprimento": 0,
+          "desvioMaximo": 0.05,
+          "diametro": 1,
+          "dx": -2000,
+          "dy": -2000,
+          "dz": -2000,
+          "folga": 0.3,
+          "lados": 8,
+          "orcamentoDeFaces": 0,
+          "p1dx": -1,
+          "p1dy": -1,
+          "p1dz": -1,
+          "p1x": -700,
+          "p1y": -700,
+          "p1z": -700,
+          "p2dx": -1,
+          "p2dy": -1,
+          "p2dz": -1,
+          "p2x": -700,
+          "p2y": -700,
+          "p2z": -700,
+          "passagens": 0,
+          "raioMinimo": 1
+        },
+        "hash": "sha256:2532ae2225a0a6125a3d6138b933a019b952026bc4fcaf15489bbd52a1e3345c",
+        "medidas": []
+      },
+      "medio": {
+        "parametros": {
+          "adx": 1,
+          "ady": 0,
+          "adz": 0,
+          "ax": 0,
+          "ay": 0,
+          "az": 0,
+          "bdx": -1,
+          "bdy": 0,
+          "bdz": 0,
+          "caimento": 0,
+          "comprimento": 0,
+          "desvioMaximo": 0.2,
+          "diametro": 6,
+          "dx": 200,
+          "dy": 0,
+          "dz": 0,
+          "folga": 0.5,
+          "lados": 12,
+          "orcamentoDeFaces": 4000,
+          "p1dx": 1,
+          "p1dy": 0,
+          "p1dz": 0,
+          "p1x": 60,
+          "p1y": 0,
+          "p1z": 0,
+          "p2dx": 1,
+          "p2dy": 0,
+          "p2dz": 0,
+          "p2x": 60,
+          "p2y": 0,
+          "p2z": 0,
+          "passagens": 0,
+          "raioMinimo": 5
+        },
+        "hash": "sha256:6e2ff29fca6f8ab8a011c12f379f6da17a618686b20b28275ce36b8f2f5c0eec",
+        "medidas": []
+      },
+      "maximo": {
+        "parametros": {
+          "adx": 1,
+          "ady": 1,
+          "adz": 1,
+          "ax": 5000,
+          "ay": 5000,
+          "az": 5000,
+          "bdx": 1,
+          "bdy": 1,
+          "bdz": 1,
+          "caimento": 100,
+          "comprimento": 12000,
+          "desvioMaximo": 5,
+          "diametro": 25,
+          "dx": 2000,
+          "dy": 2000,
+          "dz": 2000,
+          "folga": 10,
+          "lados": 32,
+          "orcamentoDeFaces": 15000,
+          "p1dx": 1,
+          "p1dy": 1,
+          "p1dz": 1,
+          "p1x": 700,
+          "p1y": 700,
+          "p1z": 700,
+          "p2dx": 1,
+          "p2dy": 1,
+          "p2dz": 1,
+          "p2x": 700,
+          "p2y": 700,
+          "p2z": 700,
+          "passagens": 2,
+          "raioMinimo": 7
+        },
+        "hash": "sha256:f76fceab95560f83c4274a6b5de1c71b4759dd01870f310ec7092aba97f2fbaa",
+        "medidas": []
+      }
+    },
+    "varredura": {
+      "sondas": 66,
+      "recusasDeclaradas": [
+        {
+          "ponto": "adx=-1",
+          "restricao": "raio-minimo-cabe"
+        },
+        {
+          "ponto": "bdx=1",
+          "restricao": "raio-minimo-cabe"
+        },
+        {
+          "ponto": "caimento=100",
+          "restricao": "raio-minimo-cabe"
+        },
+        {
+          "ponto": "comprimento=12000",
+          "restricao": "sem-autocontato"
+        },
+        {
+          "ponto": "desvioMaximo=5",
+          "restricao": "comprimento-da-malha"
+        },
+        {
+          "ponto": "diametro=25",
+          "restricao": "raio-minimo-cabe"
+        },
+        {
+          "ponto": "folga=10",
+          "restricao": "sem-autocontato"
+        },
+        {
+          "ponto": "passagens=2",
+          "restricao": "raio-minimo-cabe"
+        },
+        {
+          "ponto": "raioMinimo=7",
+          "restricao": "raio-minimo-cabe"
+        }
+      ]
+    },
+    "portas": [
+      "ponta-a",
+      "ponta-b"
+    ],
+    "perfis": {
+      "cabo-de-ponta-a-ponta": {
+        "parametros": {
+          "adx": 1,
+          "ady": 0,
+          "adz": 0,
+          "ax": 0,
+          "ay": 0,
+          "az": 0,
+          "bdx": -1,
+          "bdy": 0,
+          "bdz": 0,
+          "caimento": 0,
+          "comprimento": 0,
+          "desvioMaximo": 0.2,
+          "diametro": 6,
+          "dx": 200,
+          "dy": 0,
+          "dz": 0,
+          "folga": 0.3,
+          "lados": 12,
+          "orcamentoDeFaces": 4000,
+          "p1dx": 1,
+          "p1dy": 0,
+          "p1dz": 0,
+          "p1x": 60,
+          "p1y": 0,
+          "p1z": 0,
+          "p2dx": 1,
+          "p2dy": 0,
+          "p2dz": 0,
+          "p2x": 60,
+          "p2y": 0,
+          "p2z": 0,
+          "passagens": 0,
+          "raioMinimo": 5
+        },
+        "hash": "sha256:49566a2943faf414d69db2b7ac17d6920b12fae4fca31b294fd6850da9374a36",
+        "medidas": []
+      },
+      "cabo-em-u": {
+        "parametros": {
+          "adx": 0,
+          "ady": 1,
+          "adz": 0,
+          "ax": 0,
+          "ay": 0,
+          "az": 0,
+          "bdx": 0,
+          "bdy": 1,
+          "bdz": 0,
+          "caimento": 0,
+          "comprimento": 300,
+          "desvioMaximo": 0.2,
+          "diametro": 6,
+          "dx": 80,
+          "dy": 10,
+          "dz": 0,
+          "folga": 0.3,
+          "lados": 12,
+          "orcamentoDeFaces": 4000,
+          "p1dx": 1,
+          "p1dy": 0,
+          "p1dz": 0,
+          "p1x": 60,
+          "p1y": 0,
+          "p1z": 0,
+          "p2dx": 1,
+          "p2dy": 0,
+          "p2dz": 0,
+          "p2x": 60,
+          "p2y": 0,
+          "p2z": 0,
+          "passagens": 0,
+          "raioMinimo": 5
+        },
+        "hash": "sha256:2f5e3e4ece35273f83cc9cf88205bc310bc3ff4bb6cc706bcedd4284806658ee",
+        "medidas": []
+      },
+      "cabo-pendurado": {
+        "parametros": {
+          "adx": 1,
+          "ady": 0,
+          "adz": 0,
+          "ax": 0,
+          "ay": 0,
+          "az": 0,
+          "bdx": -1,
+          "bdy": 0,
+          "bdz": 0,
+          "caimento": 20,
+          "comprimento": 0,
+          "desvioMaximo": 0.2,
+          "diametro": 6,
+          "dx": 200,
+          "dy": 0,
+          "dz": 0,
+          "folga": 0.3,
+          "lados": 12,
+          "orcamentoDeFaces": 4000,
+          "p1dx": 1,
+          "p1dy": 0,
+          "p1dz": 0,
+          "p1x": 60,
+          "p1y": 0,
+          "p1z": 0,
+          "p2dx": 1,
+          "p2dy": 0,
+          "p2dz": 0,
+          "p2x": 60,
+          "p2y": 0,
+          "p2z": 0,
+          "passagens": 0,
+          "raioMinimo": 5
+        },
+        "hash": "sha256:9d88e1d2dd7c0161135e9f35ce7888931c580eb1986ae235d95f1d6fbee2cf88",
+        "medidas": []
+      }
+    },
+    "escalasDosPerfis": {
+      "sondas": 90,
+      "recusasDeclaradas": [
+        {
+          "ponto": "cabo-de-ponta-a-ponta: comprimento=12000",
+          "restricao": "sem-autocontato"
+        },
+        {
+          "ponto": "cabo-de-ponta-a-ponta: desvioMaximo=5",
+          "restricao": "comprimento-da-malha"
+        },
+        {
+          "ponto": "cabo-de-ponta-a-ponta: diametro=25",
+          "restricao": "raio-minimo-cabe"
+        },
+        {
+          "ponto": "cabo-em-u: comprimento=0",
+          "restricao": "raio-minimo-cabe"
+        },
+        {
+          "ponto": "cabo-em-u: desvioMaximo=5",
+          "restricao": "comprimento-da-malha"
+        },
+        {
+          "ponto": "cabo-em-u: diametro=25",
+          "restricao": "raio-minimo-cabe"
+        },
+        {
+          "ponto": "cabo-em-u: dx=-2000",
+          "restricao": "comprimento-passa-da-reta"
+        },
+        {
+          "ponto": "cabo-em-u: dx=2000",
+          "restricao": "comprimento-passa-da-reta"
+        },
+        {
+          "ponto": "cabo-em-u: dy=-2000",
+          "restricao": "comprimento-passa-da-reta"
+        },
+        {
+          "ponto": "cabo-em-u: dy=2000",
+          "restricao": "comprimento-passa-da-reta"
+        },
+        {
+          "ponto": "cabo-em-u: dz=-2000",
+          "restricao": "comprimento-passa-da-reta"
+        },
+        {
+          "ponto": "cabo-em-u: dz=2000",
+          "restricao": "comprimento-passa-da-reta"
+        },
+        {
+          "ponto": "cabo-pendurado: comprimento=12000",
+          "restricao": "sem-autocontato"
+        },
+        {
+          "ponto": "cabo-pendurado: desvioMaximo=5",
+          "restricao": "comprimento-da-malha"
+        },
+        {
+          "ponto": "cabo-pendurado: diametro=25",
+          "restricao": "raio-minimo-cabe"
+        }
+      ]
+    }
+  },
+  "critico": null,
+  "pessoa": null
+}

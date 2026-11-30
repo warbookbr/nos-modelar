@@ -22,7 +22,7 @@ reduzido, observa os componentes que escolhe, mantém as dependências e
 revalida as montagens afetadas depois de cada alteração. Composição, relações e
 dependências são dado estruturado do sistema, e MCP, CLI e API são portas para
 ele. A definição completa está em
-[`docs/modelar/guias/AUTORIA-IA.md`](docs/modelar/guias/AUTORIA-IA.md).
+[`docs/modelar/usar/FLUXO-DO-OBJETO.md`](docs/modelar/usar/FLUXO-DO-OBJETO.md#por-que-o-modelo-é-assim).
 
 ## Ferramentas
 
@@ -74,7 +74,7 @@ robótico, e `npm run comecar -- modelar/peca/corrigir` lista as peças. Os gate
 vez por `npm run gates`, e `reguas:check` reprova quando a lista local e a do CI
 divergem.
 
-Planos ativos: <!-- planos-ativos:inicio -->[modelagem de carro de passeio](docs/modelar/planos/2026-11-14-modelagem-de-carro.md) e [topologia ortogonal de vão em contorno](docs/modelar/planos/2026-11-24-topologia-ortogonal-de-vao-em-contorno.md).<!-- planos-ativos:fim -->
+Planos ativos: <!-- planos-ativos:inicio -->[processo e CI](docs/modelar/planos/2026-11-26-processo-e-ci.md), [laço de modelagem mais rápido](docs/modelar/planos/2026-11-26-laco-de-modelagem-mais-rapido.md), [ferramentas e documentação](docs/modelar/planos/2026-11-26-ferramentas-e-documentacao.md), [reduzir polígonos](docs/modelar/planos/2026-11-27-reduzir-poligonos.md), [robô humanoide](docs/modelar/planos/2026-11-14-modelagem-de-robo.md) e [topologia ortogonal de vão em contorno](docs/modelar/planos/2026-11-24-topologia-ortogonal-de-vao-em-contorno.md).<!-- planos-ativos:fim -->
 
 Já fecharam [ajustes no núcleo dos veículos](./docs/modelar/decisoes/PLANOS-ENCERRADOS.md) em 2026-10-30;
 Já fecharam [veículos de referência livre](./docs/modelar/decisoes/PLANOS-ENCERRADOS.md) em 2026-10-20; [objetos externos

@@ -10,13 +10,36 @@
  * antes de chegar à main. `npm test` continua rodando a suíte inteira de uma vez. A bateria local (`npm run gates`) roda os lentos
  * ligados ao que o envio mudou, com teto de 8 arquivos e 5 minutos (tools/gates/lentos-ligados.mjs); o resto fica para o CI. */
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, appendFileSync } from 'node:fs';
 import { availableParallelism, loadavg } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { lerHistorico } from './vitest-duracoes.mjs';
 
 export const TESTES_LENTOS = [
+  /* 2026-11-29: as pernas e os braços gerados do esqueleto pelos encaixes, com o reflexo e as poses; uns 16 a 19 s, 8,5 s deles importando as famílias (plano do robô humanoide, fatia 2) */
+  'tools/fixtures/elo-entre-juntas/perna-gerada.test.mjs',
+  'tools/fixtures/esqueleto/encaixes-em-arvore.test.mjs',
+  /* 2026-11-24: os 14 perfis de polia, engrenagem e cremalheira exportados em STEP e OBJ; uns 27 s sozinho (plano de engrenagem, polia e correia, fatia 6) */
+  'tools/fixtures/transmissao/exportacao.test.mjs',
+  'tools/fixtures/tubulacao/exportacao.test.mjs',
+  /* 2026-11-27: a perna de prova do elo entre juntas exportada em STEP e OBJ com as oito partes; uns 35 s sozinho (plano do elo entre juntas, fatia 3) */
+  'tools/fixtures/elo-entre-juntas/perna-de-prova-exportacao.test.mjs',
+  /* 2026-11-27: a perna de prova montada, com os cursos e a perna dobrada; uns 19 s sozinho (plano da perna estreita) */
+  'tools/fixtures/elo-entre-juntas/perna-de-prova.test.mjs',
+  /* 2026-11-27: a perna estreita exportada em STEP e OBJ; uns 17 s sozinho (plano da perna estreita) */
+  'tools/fixtures/elo-entre-juntas/perna-estreita-exportacao.test.mjs',
+  /* 2026-11-27: o cabo vivo no Blender como biblioteca, com o addon instalado e o gravar; uns 15 s sozinho quando há bpy (plano dos cabos) */
+  'tools/blender/cabo-vivo.test.mjs',
+  'tools/fixtures/elementos-de-maquina/mesa-linear.test.mjs',
+  'tools/fixtures/corrente-e-esteira/exportacao.test.mjs',
+  /* 2026-11-23: o pedido de prova do braço respondido e o recusado, cada um exportando a ficha do braço inteiro; uns 70 s (plano da ponte, fatia 4) */
+  'tools/modelar/conferir-pedido.test.mjs',
+  /* 2026-11-23: a ficha do braço exportada duas vezes, cada uma resolvendo a montagem inteira; uns 60 s (plano da ponte, fatia 1) */
+  'tools/modelar/exportar-ficha.test.mjs',
+  /* 2026-11-22: o ajuste da subdivisão contra o denso de referência, que com a curvatura normal refaz a conta quatro vezes (plano do G2, fatia 2);
+     16,7 s sozinho no CI, 14 s dos 16 nas três comparações com o denso */
+  'procedural/nucleo/subdivisao.test.mjs',
   /* 2026-11-21: a divisão por contorno com as chapas de prova da fatia 2 e 3; 13 s sozinho e 33 s na bateria do CI */
   'procedural/nucleo/operacoes/divisao-por-contorno.test.mjs',
   /* 2026-11-21: a porta de autoria confere a forma pedida montando a peça; 19 s sozinho e 43 s na bateria do CI */
@@ -27,8 +50,6 @@ export const TESTES_LENTOS = [
   /* 2026-11-18: o dado guardado dos ajustes de curva lisa conferido em cada receita do acervo que os declara (hoje a lataria do carro, cinco ajustes): refaz os ajustes,
      11 s com a máquina livre e o dobro ou o triplo no CI */
   'tools/modelar/regravar-ajustes-de-curva.test.mjs',
-  /* 2026-11-17: a migração do carrinho de mão pelo commit do aceite (extrai a árvore, mede a montagem nela e nela de agora); uns 20 s (plano das etapas pela impressão, fatia 3) */
-  'tools/modelar/migrar-etapas-para-impressao.test.mjs',
   /* 2026-11-17: cada consumidor do estado das etapas sobre um registro v3 em disco, numa cópia do carrinho de mão; uns 40 s com a máquina dividida (plano das etapas pela impressão, fatia 2) */
   'tools/modelar/etapas-consumidores-v3.test.mjs',
   /* 2026-11-17: reabrir a base do braço resolve a montagem inteira de doze etapas, com a placa de controle na base; uns 35 s */
@@ -112,6 +133,9 @@ export const TESTES_LENTOS = [
   'procedural/nucleo/gaiola-por-rede-contato.test.mjs',
   'procedural/nucleo/operacoes/arredondar-costura-convexa.test.ts',
   'procedural/nucleo/operacoes/arredondar-costura-tubos-altos.test.ts',
+  /* 2026-11-26: o arredondamento na placa e no barril, com o avanço da parede de 14 a 25 mm e o nome do barril, que o resgate dos ramos
+     trouxe; passou do teto dos rápidos no CI */
+  'procedural/nucleo/operacoes/arredondar-costura-placa-e-barril.test.ts',
   'procedural/nucleo/operacoes/booleana-casca-raspada.test.ts',
   'procedural/pecas/carenagem-de-prova/receita.test.mjs',
   'src/autoria/curvatura-da-lataria.test.mjs',
@@ -137,9 +161,15 @@ export const TESTES_LENTOS = [
   'tools/modelar/capturar-montagem.test.ts',
   'tools/modelar/cilindro-hidraulico-aprovacao.test.mjs',
   'tools/modelar/conferir-vistas.test.mjs',
+  'tools/modelar/tracar-placa.test.mjs',
+  /* 2026-11-26: a dobra pela execução guardada provada em três peças, uma de duas chapas; 15,8 s sozinho */
+  'tools/modelar/dobra-da-superficie.test.mjs',
   'tools/modelar/familia.test.mjs',
   'tools/modelar/forma-do-esboco.test.mjs',
   'tools/modelar/guardas/abre-na-bancada.test.mjs',
+  'tools/modelar/guardas/abre-na-bancada-pecas-1.test.mjs',
+  'tools/modelar/guardas/abre-na-bancada-pecas-2.test.mjs',
+  'tools/modelar/guardas/abre-na-bancada-pecas-3.test.mjs',
   'tools/modelar/guardas/guarda-acervo.test.mjs',
   'tools/modelar/mcp-degrau-1-preparacao.test.mjs',
   'tools/modelar/olhar-bancada.test.mjs',
@@ -363,10 +393,23 @@ export function relatarLentos(duracoes, historicos) {
   };
 }
 
+/* NO CI O TETO DE TEMPO AVISA E NÃO REPROVA (plano do processo e do CI, 2026-11-26). A máquina do CI varia de duas a três vezes,
+   e em dez dias de novembro 12 das 52 falhas do CI foram só teto estourado, sem defeito; no mesmo dia três arquivos que o envio
+   não mudou reprovaram dois envios de sessões diferentes. Na máquina local, onde o histórico e a carga são de quem roda, o teto
+   continua reprovando. No CI o aviso vai também ao resumo da execução, para ser visto sem abrir o registro. */
+export function tetoReprova(ambiente = process.env) { return !ambiente.CI; }
+
+function avisoNoCi(linhas) {
+  const texto = ['test: aviso de tempo no CI (o teto reprova só na máquina local):', ...linhas].join('\n');
+  console.log(texto);
+  if (process.env.GITHUB_STEP_SUMMARY) { try { appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${texto}\n`); } catch { /* sem resumo */ } }
+}
+
 function avisarAcimaDoTetoDosLentos(caminho, inicio) {
   const { gravado, duracoes } = JSON.parse(readFileSync(caminho, 'utf8'));
   if (Date.parse(gravado) < inicio) return;
   const { linhas, reprovados } = relatarLentos(duracoes, lerHistorico('lentos'));
+  if (reprovados.length && !tetoReprova()) { avisoNoCi(linhas); return; }
   for (const linha of linhas) (reprovados.length ? console.error : console.log)(linha);
   if (reprovados.length) process.exitCode = 1;
 }
@@ -405,6 +448,10 @@ function rodar(modo) {
   const reprovados = pesados.filter((d) => d.veredito === 'reprova');
   if (avisos.length) console.log(`test:rapidos — aviso, ${avisos.map(({ arquivo, ms, sozinhoMs, teto, seguidas }) => `${arquivo} (${s1(ms)} na bateria, ${s1(sozinhoMs)} sozinho, teto ${s1(teto)}, ${seguidas} seguida(s) de ${SEGUIDAS_QUE_REPROVAM})`).join(', ')}: acima do teto numa execução só, reprova com ${SEGUIDAS_QUE_REPROVAM} seguidas.`);
   if (!reprovados.length) return;
+  if (!tetoReprova()) {
+    avisoNoCi(reprovados.map(({ arquivo, ms, sozinhoMs }) => `  test:rapidos — ${s1(ms)} na bateria, ${s1(sozinhoMs)} sozinho  ${arquivo}`));
+    return;
+  }
   console.error(`test:rapidos — ${reprovados.length} arquivo(s) passaram do teto da bateria rápida (${tetos.bateria / 1000} s, ou ${FATOR_DO_TETO} vezes a mediana das execuções guardadas) e de ${tetos.sozinho / 1000} s sozinhos${process.env.CI ? '' : ' (tetos locais, com margem para o CI)'}:`);
   for (const { arquivo, ms, sozinhoMs } of reprovados) console.error(`  ${s1(ms)} na bateria, ${s1(sozinhoMs)} sozinho  ${arquivo}`);
   console.error('Ponha cada um em TESTES_LENTOS, em tools/testes-lentos.mjs, ou deixe-o mais leve.');

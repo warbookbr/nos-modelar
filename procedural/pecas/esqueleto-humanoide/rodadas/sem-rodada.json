@@ -1,0 +1,5 @@
+{
+  "receita": "sha256:4287e540847503ab826d01e7bfaf46bbfbad1699d593ec2fa443f7ed6d95a33d",
+  "por": "brigsd, 2026-11-29: 'sim, pode declarar, ele não precisa da rodada, por ser gerador!'",
+  "motivo": "a receita de bolas e bastões é gerada do esqueleto (esqueleto.json, escrito por npm run esqueleto), e a pessoa aprova as imagens do esqueleto a cada fatia do plano do robô humanoide"
+}

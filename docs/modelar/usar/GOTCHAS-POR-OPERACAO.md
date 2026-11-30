@@ -9,6 +9,10 @@ Fonte dos limites: `procedural/nucleo/uso-operacoes.js`. Alterar um
 limite aqui não muda nada: mude lá, rode `npm run catalogo:gerar`, e o gate
 `catalogo:check` confere.
 
+## Formas ocas: anel, toro e bacia saem das operações que já existem
+
+O backlog chegou a pedir primitivas novas para estas formas, e nenhuma faltava. O tubo de parede grossa e o anel são o `lathe` da seção que repete o primeiro ponto no fim. O toro é o `lathe` do círculo fora do eixo, também fechado. A bacia redonda é o `lathe` com `espessura`, com o perfil como parede de fora. A bandeja de parede reta é a `extrusao` com a `casca` aberta na tampa de cima (`abertas: { origem: { op: 'extrusao', id, tampa: 'topo' } }`). A bacia de parede inclinada e de seção qualquer é o `loft` entre duas seções `contorno`, fechado por um polo (`raio: 0`) a 0,1 mm de cada uma, com a `casca` aberta na última faixa (`faixa: 'ultima'`). Com `faixa: { passo: 2, fase: 0 }` as duas pontas abrem e sai o tubo de seção variável. Todas saem como sólido fechado, com cada aresta em duas faces, e a prova, escrita como no esboço 2.0, está em `modulos/esboco-nucleo/tests/formas-ocas.test.js`. A `casca` entrou no registro da receita comum em 2026-11-22. Antes disso, só as famílias a tinham.
+
 ## `loft` ou `inflate`: a escolha que nenhuma medida denuncia
 
 Esta é a armadilha mais cara desta rodada, e ela não aparece em número nenhum.
@@ -225,3 +229,17 @@ faces de dezenas para milhares de um valor para o vizinho.
 Quando uma rede com `simetria: 'x'` tem nós sobre o plano de simetria `x = 0` com apenas duas faces na meia-rede (por exemplo, o encontro do capô com a frente em `f_cintura` ou da tampa traseira em `t_cintura`), `gaiolaPorRede` inclui esses nós em `rede.passo.cantos`. Ao passar `...rede.passo` para `subdivisao` com `borda: 'cantos'`, esses pontos viram cantos vivos travados no meio da chapa já espelhada, criando um beliscão/losango visível exatamente sobre `x = 0`.
 
 **Conserto:** filtrar de `rede.passo.cantos` os nós que ficam no interior da chapa sobre o plano de simetria `x = 0` (mantendo em `cantos` apenas os cantos reais da borda livre) e ligar `costuraExata: true` na `subdivisao`. Medido em `carro-quadrado/lataria` (2026-11-21): remover `f_cintura` e `t_cintura` de `cantos` eliminou por completo o beliscão no meio do capô e no meio da tampa traseira.
+
+## `lathe`, extrusão, `moveV`, `unir` e `loft`: cinco pontos que não dão erro
+
+Cada ponto abaixo foi descoberto modelando peças; os quatro primeiros foram conferidos no motor em 2026-11-25, e o do `loft` segue a ficha da operação. Em nenhum deles a receita recusa, e a forma sai diferente da pedida.
+
+O sentido do perfil do `lathe` é o do eixo y crescente: a face sai com a normal para fora quando o perfil sobe, do ponto de baixo ao de cima. O perfil escrito de cima para baixo é aceito sem aviso e entrega o sólido ao avesso, com as normais para dentro: o mesmo cilindro com os pontos em ordem inversa tem volume assinado de menos 3,00 em vez de mais 3,00, a malha continua fechada e sem órfão, e só a luz, a contenção de ponto e as booleanas denunciam. O conserto é reescrever o perfil começando pela ponta de baixo.
+
+O `unir` consome as faces do encontro, e a `parte` do resultado cita a origem do próprio `unir`, `{ origem: { op: 'unir', id } }`, e não as dos sólidos de entrada. Dois cubos de 2 unidades, o segundo transladado em [1, 1, 0] e unidos, dão 15 faces: `{ op: 'unir', id }` seleciona todas, e `{ op: 'cubo', id: 1 }` só 6, deixando as outras 9 sem parte e sem órfão. Quando o material ou a parte de cada sólido precisa ser diferente, a seleção vem antes do `unir` e só vale para as faces que a união não corta.
+
+Com `origem` e `regiao` na mesma seleção, as duas se unem, e não se cruzam. Para o `moveV`, que exige um vértice só, `{ origem: { op: 'cubo', id: 1 }, regiao: { min, max } }` resolve para os oito vértices do cubo mais os da região, e o passo fica órfão com "exige exatamente um vértice em sel, e resolveu 8". Quem quer a região dentro de um sólido escreve só a `regiao`, pequena em volta do canto, e confere que ela não toca outro sólido.
+
+A extrusão com `eixo: 'z'` leva o v do perfil para menos y: o perfil `[[0, 0], [1, 0], [1, 2], [0, 2]]` extrudado em 3 sai com x de 0 a 1, y de menos 2 a 0 e z de 0 a 3. Com `eixo: 'x'` o u do perfil vai para menos y e o v para z, e no eixo padrão (y) u fica em x e v em z. Uma peça desenhada em xy e extrudada em z sai espelhada em y; o conserto é negar o v do perfil ou transladar a peça pelo tamanho dele.
+
+O polo do `loft` é uma seção da lista, e não um acabamento das que já estavam lá: um loft de três anéis visíveis fechado nas duas pontas leva cinco seções, com `raio: 0` na primeira e na última. Quem conta as estações sem os polos entrega um anel a menos, e a ponta fecha antes da posição prevista.

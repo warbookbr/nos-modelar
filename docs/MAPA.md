@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2176 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2586 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -57,6 +57,7 @@
 
 ## .claude/skills/criar-peca/references/
 
+- `casos-do-modelador.md` — Casos que mostraram as regras do modelador
 - `comparar-com-a-referencia.md` — Comparar com a referência por comando
 - `eletronica.md` — Placa de circuito e componentes eletrônicos
 - `operacoes-procedurais.md` — Referência de operações procedurais
@@ -74,6 +75,11 @@
 ## .claude/skills/laco-de-modelagem/
 
 - `SKILL.md` — Conduzir o laço de modelagem de uma peça: despachar o modelador com o plano, medir, despachar o crítico sem a história da construção e registrar cada rodada …
+- `pacote-e-referencia.md` — O pacote do crítico e a referência
+- `parte-por-parte.md` — Parte por parte
+- `processo-leve.md` — O processo leve, para objeto de uma família
+- `refino.md` — O refino depois da entrega
+- `registro-a-mao.md` — O registro montado à mão
 
 ## .claude/skills/prancha-dos-contornos/
 
@@ -94,6 +100,7 @@
 
 - `BANCO-DE-PROVAS.md` — Banco de provas e registro de custo
 - `MEDICAO-DE-TOKENS-2026-10.md` — Onde vão os tokens do esbocista (2026-10-07)
+- `MODELO-DE-TENTATIVAS.md` — Modelo da tabela de tentativas
 - `README.md` — Banco de provas: as pastas de rodada
 
 ## docs/modelar/banco-de-provas/abertura-de-contorno-2026-11-05/
@@ -107,6 +114,27 @@
 ## docs/modelar/banco-de-provas/abrir-peca-com-filtros-2026-11-17/
 
 - `README.md` — Abrir peça com filtros, 2026-11-17
+
+## docs/modelar/banco-de-provas/ajuste-esparso-2026-11-22/
+
+- `README.md` — Ajuste esparso da gaiola: a linha de base do solver denso
+- `ensaio-denso-contra-esparso.mjs` — ensaio-denso-contra-esparso.mjs — o gate 4 do plano do ajuste esparso: na lataria do carro-fastback, a mesma receita pelo ajuste esparso (o do núcleo) e pela…
+- `ensaio-denso.mjs` — ensaio-denso.mjs — a linha de base do plano do ajuste esparso (fatia 1): o custo do ajuste denso de hoje na gaiola grande neutra (`tools/fixtures/ajuste-espa…
+- `ensaio-do-carro.mjs` — ensaio-do-carro.mjs — o gate 1 do plano do ajuste esparso: a subdivisão da lataria do quarto traseiro do carro-fastback com a rede mais densa, pela variante …
+- `ensaio-esparso.mjs` — ensaio-esparso.mjs — a fatia 2 do plano do ajuste esparso na gaiola de prova: o tempo do ajuste com peso pelo Cholesky esparso, a estrutura do fator (não nul…
+- `ensaio-sela.mjs` — ensaio-sela.mjs — a medida que decide a fatia 3 do plano do ajuste esparso: o preenchimento do LU esparso no sistema de ponto de sela da gaiola de prova, com…
+
+## docs/modelar/banco-de-provas/analise-do-projeto-2026-11-26/
+
+- `README.md` — Análise do projeto: o resumo das quatro frentes
+- `documentacao.md` — Análise do projeto: documentação
+- `ferramentas.md` — Análise do projeto — frente das ferramentas
+- `nucleo.md` — Análise do projeto — frente núcleo
+- `processo.md` — Análise do projeto — frente processo
+
+## docs/modelar/banco-de-provas/atuador-de-junta-2026-11-25/
+
+- `README.md` — Atuador de junta: cilíndrico, de caixa e montagem de duas juntas
 
 ## docs/modelar/banco-de-provas/aviao-2026-10-11/
 
@@ -226,6 +254,21 @@
 
 - `TRADUCAO.md` — O esboço do avião traduzido para o andaime
 
+## docs/modelar/banco-de-provas/booleana-por-volume-2026-11-29/
+
+- `README.md` — Booleana conferida por volume: a medida (fatia 1)
+- `tabela-completa.md` — Tabela completa de volume das booleanas (2026-11-29)
+
+## docs/modelar/banco-de-provas/braco-de-prova-2026-11-23/
+
+- `README.md` — Braço de prova de duas juntas: o alinhamento da forma
+- `elos-opcoes.esboco.mjs` — elos-opcoes.esboco.mjs — o braço de prova de duas juntas, com o mesmo mecanismo nas três opções (base redonda, ombro em garfo com o NEMA 23 e a planetária de…
+
+## docs/modelar/banco-de-provas/cabos-2026-11-27/
+
+- `README.md` — Cabos: as provas
+- `medir-casos.mjs` — medir-casos.mjs — mede os casos de prova do cabo (`tools/fixtures/cabo/casos.mjs`): o comprimento obtido, o menor raio de curva, as faces e o tempo de cada u…
+
 ## docs/modelar/banco-de-provas/cache-por-passo-2026-11-16/
 
 - `README.md` — Cache por passo: a linha de base do laço e onde o cache rende mais
@@ -246,6 +289,15 @@
 
 - `ATRITOS.md` — Atritos
 
+## docs/modelar/banco-de-provas/carro-fastback-2026-11-14/
+
+- `README.md` — Carro fastback: quanto custa o ajuste da chapa quando ela cresce
+- `ensaio-de-escala.mjs` — ensaio-de-escala.mjs — quanto custa o ajuste da gaiola da lataria do carro-fastback quando a rede cresce até o tamanho do carro inteiro. A rede do quarto tra…
+
+## docs/modelar/banco-de-provas/casca-chapa-e-gabinete-2026-11-24/
+
+- `README.md` — Casca, chapa dobrada e gabinete
+
 ## docs/modelar/banco-de-provas/comparar-com-a-referencia-2026-11-16/
 
 - `README.md` — Comparar com a referência: a linha de base dos comandos repetidos e onde a prancha é montada
@@ -263,6 +315,10 @@
 ## docs/modelar/banco-de-provas/correcao-de-superficie-2026-11-16/
 
 - `README.md` — Correção de superfície: chapas de prova, linha de base, corte com simetria, alisamento e emenda declarada
+
+## docs/modelar/banco-de-provas/corrente-e-esteira-2026-11-24/
+
+- `README.md` — Corrente e esteira: roda dentada, corrente de rolos e esteira de sapatas
 
 ## docs/modelar/banco-de-provas/costura-em-no-de-tubos-2026-11-15/
 
@@ -301,6 +357,14 @@
 
 - `README.md` — Divisão por contorno: fatia 1, a operação e as provas na chapa de teste
 
+## docs/modelar/banco-de-provas/elementos-de-maquina-2026-11-24/
+
+- `README.md` — Elementos de máquina: perfil, guia, rolamento e fuso
+
+## docs/modelar/banco-de-provas/elo-entre-juntas-2026-11-25/
+
+- `README.md` — Elo entre juntas: as provas
+
 ## docs/modelar/banco-de-provas/empilhadeira-2026-10-09/
 
 - `ALINHAMENTO.md` — Carcaça da empilhadeira: alinhamento
@@ -330,9 +394,18 @@
 - `medir-farol.mjs` — medir-farol.mjs — as medidas do gate 1 do plano esboço pelo núcleo: em cada opção do farol na chapa curva (`farol-na-chapa.esboco.mjs`), a borda de fora de c…
 - `mesa-com-variantes.js` — mesa-com-variantes — cópia de prova de `procedural/pecas/mesa-quadrada-escura/receita.js` para o gate 2 do plano esboço pelo núcleo: o mesmo código, com este…
 
+## docs/modelar/banco-de-provas/esqueleto-de-proporcao-2026-11-26/
+
+- `README.md` — Esqueleto de proporção: o humanoide de 1.750 mm aprovado em 2026-11-26
+
 ## docs/modelar/banco-de-provas/etapas-pela-impressao-2026-11-17/
 
 - `README.md` — Etapas pela impressão do aceite: provas
+
+## docs/modelar/banco-de-provas/execucao-paralela-2026-11-26/
+
+- `README.md` — Execução paralela: quanto as ferramentas ganham com mais núcleos
+- `medir.mjs` — medir.mjs — as medidas do plano da execução paralela (fatia 1). Uso, da raiz do repositório, um modo por processo: node --max-old-space-size=8192 <este arqui…
 
 ## docs/modelar/banco-de-provas/familias-de-desenho-2026-10-14/braco/
 
@@ -354,6 +427,10 @@
 ## docs/modelar/banco-de-provas/ferramentas-das-rodadas-2026-11-18/
 
 - `README.md` — Ferramentas das rodadas: fatia 2, o cache por passo e `--params` nas medidas
+
+## docs/modelar/banco-de-provas/ferramentas-e-documentacao-2026-11-26/
+
+- `README.md` — Ferramentas e documentação: o registro de ferramentas e a lista do que está sem chamador
 
 ## docs/modelar/banco-de-provas/forma-exata-2026-11-13/
 
@@ -396,6 +473,10 @@
 - `ATRITOS.md` — Kukri: custo medido e atritos
 - `README.md` — Kukri: o custo de modelar um objeto simples
 
+## docs/modelar/banco-de-provas/laco-mais-rapido-2026-11-26/
+
+- `README.md` — Laço mais rápido: fatia 1, a dobra e o vinco pela execução guardada e a decisão da pessoa ao lado das rodadas
+
 ## docs/modelar/banco-de-provas/leitura-por-demanda-2026-10/
 
 - `RESULTADO.md` — Resultado da medida de leitura
@@ -407,6 +488,10 @@
 
 - `README.md` — Limites do sólido por laços — provas das fatias 1 a 3
 
+## docs/modelar/banco-de-provas/malha-entre-motores-2026-11-29/
+
+- `README.md` — Mesma malha em qualquer motor: a medida (fatia 1)
+
 ## docs/modelar/banco-de-provas/navegacao-de-receitas-2026-11-05/
 
 - `README.md` — Navegação de receitas, 2026-11-05
@@ -416,12 +501,25 @@
 
 - `prova-memoria-do-sedan.mjs` — prova-memoria-do-sedan.mjs — a memória de execução na carroceria do sedã: o tempo e o neutro bit a bit. Uso, da raiz do repositório (cada modo leva de 3 a 4 …
 
+## docs/modelar/banco-de-provas/operacoes-repartidas-2026-11-26/
+
+- `README.md` — Operações repartidas entre núcleos: onde vai o tempo dentro do corte das aberturas
+- `perfil.mjs` — perfil.mjs — onde vai o tempo dentro de uma operação, pelo perfil de CPU do Node (plano das operações repartidas entre núcleos, fatia 1). Uso, da raiz do rep…
+
 ## docs/modelar/banco-de-provas/organizacao-dos-documentos-2026-11-13/
 
 - `README.md` — Organização dos documentos: o levantamento das decisões em vigor
 - `decisoes-historico.md` — Decisões em vigor, lote 3 de historico/
 - `decisoes-planos-encerrados-1.md` — Decisões em vigor, lote 1
 - `decisoes-planos-encerrados-2.md` — Decisões em vigor, lote 2
+
+## docs/modelar/banco-de-provas/perna-estreita-2026-11-27/
+
+- `README.md` — Perna estreita: as provas
+
+## docs/modelar/banco-de-provas/ponte-mecatronica-2026-11-23/
+
+- `README.md` — Ponte com a mecatrônica: a ficha do braço e o pedido de prova
 
 ## docs/modelar/banco-de-provas/porta-de-entrada-2026-11-05/
 
@@ -430,6 +528,10 @@
 ## docs/modelar/banco-de-provas/prancha-apoio-ia-2026-11-20/
 
 - `README.md` — Banco de provas — ferramentas de prancha para IA (2026-11-20)
+
+## docs/modelar/banco-de-provas/processo-e-ci-2026-11-26/
+
+- `README.md` — Processo e CI: a série dos dez envios sem vermelho falso
 
 ## docs/modelar/banco-de-provas/rebaixo-por-contorno-2026-11-20/
 
@@ -485,12 +587,33 @@
 - `RESULTADO.md` — Sonda: do esboço traduzido à receita do Mecanifica, sem agente (2026-10-19)
 - `sonda-passos.mjs` — sonda-passos.mjs — converte as caixas de um esboço traduzido em passos `cubo` e `parte` da receita do Mecanifica e compara a caixa envolvente da malha execut…
 
+## docs/modelar/banco-de-provas/reduzir-poligonos-2026-11-27/
+
+- `README.md` — Reduzir polígonos: o redutor de malha, a exportação e o aviso de densidade (fatias 1 e 2)
+- `conferir-reducao.mjs` — conferir-reducao.mjs — a conferência independente do redutor de malha (tools/modelar/reduzir-malha.mjs).
+- `densidade-do-acervo.mjs` — densidade-do-acervo.mjs — mede faces por decímetro quadrado e fração plana por parte em todas as peças do acervo, para fixar o limiar do aviso de densidade d…
+- `luz-rasante.mjs` — luz-rasante.mjs — a luz rasante da malha original e da reduzida lado a lado, em software, com a diferença.
+- `medir-furgao.mjs` — medir-furgao.mjs — a medida do redutor no furgão realista: triângulos antes e depois por parte, desvio medido por código separado, tempo, repetição e a luz r…
+
+## docs/modelar/banco-de-provas/reduzir-poligonos-2026-11-27/prototipo/
+
+- `colapso.mjs` — protótipo: decimação por colapso de meia-aresta (o vértice some para cima de um vizinho; nenhum vértice novo, nenhuma posição nova) com TETO EXPLÍCITO: todo …
+- `comparar-malhas.mjs` — comparar duas malhas (.json do protótipo) por parte: desvio de posição nos dois sentidos e o facetamento (diedros abaixo da quina). Uso: node comparar-malhas…
+- `geo.mjs` — geometria de medida: triangulação em leque, distância ponto-triângulo, grade uniforme, desvio unilateral amostrado
+- `medir.mjs` — uso: node medir.mjs <raiz da worktree> <caminho relativo da receita> <saida.json> [saida da malha .json]
+- `normais.mjs` — normal de cada triângulo reduzido contra o do triângulo original mais perto do centro dele, em histograma por faixa de ângulo. Uso: node normais.mjs <malha.j…
+- `rasante.mjs` — luz rasante em software: a malha original e a reduzida na mesma câmera ortográfica e na mesma luz a 10 graus do plano da imagem, normais lisas com quebra a 3…
+
 ## docs/modelar/banco-de-provas/reflexo-na-bancada-2026-11-15/
 
 - `README.md` — Reflexo na bancada: a paridade da luz rasante e da curvatura com o Blender
 - `estudo-de-leitura.mjs` — estudo-de-leitura.mjs — o estudo de leitura da zebra e da pintura nas chapas de calibração (plano do reflexo na bancada, fatia 7).
 - `medir-paridade.mjs` — medir-paridade.mjs — a luz rasante e a curvatura da bancada medidas contra as do Blender na mesma peça e na mesma vista (fatia 5 do plano do reflexo na banca…
 - `preparar-prova-cega.mjs` — preparar-prova-cega.mjs — os pedidos da prova cega da leitura do reflexo (plano do reflexo na bancada, fatia 7).
+
+## docs/modelar/banco-de-provas/resgate-dos-ramos-2026-11-25/
+
+- `README.md` — Resgate dos ramos antigos: o inventário de 2026-11-25
 
 ## docs/modelar/banco-de-provas/revisao-das-verificacoes-2026-11-13/
 
@@ -517,6 +640,10 @@
 - `pergunta-7-para-quem-o-projeto-serve.md` — Pergunta 7: para quem o projeto serve (primeiro levantamento)
 - `proposta-de-organizacao-dos-documentos.md` — Proposta de organização dos documentos, para a decisão da pessoa
 
+## docs/modelar/banco-de-provas/robo-humanoide-2026-11-14/
+
+- `README.md` — Robô humanoide: as provas
+
 ## docs/modelar/banco-de-provas/saida-de-manual-2026-11-13/
 
 - `README.md` — Saída de manual: pesquisa e medidas
@@ -538,6 +665,11 @@
 
 - `README.md` — Sólido por laços — provas das fatias 1 a 3
 
+## docs/modelar/banco-de-provas/superficie-g2-2026-11-22/
+
+- `README.md` — Superfície de produção (G2): os instrumentos e a linha de base do quarto traseiro
+- `custo-da-opcao.mjs` — custo-da-opcao.mjs — quanto a opção `alisarSuperficie` da gaiolaPorRede custa na subdivisão do quarto traseiro do carro-fastback (gate 4 do plano do G2: até …
+
 ## docs/modelar/banco-de-provas/suporte-tubo-2026-10-10/
 
 - `README.md` — Suporte de tubo sem identificador numérico
@@ -548,9 +680,28 @@
 
 - `README.md` — Madeira em Node ao lado da do Blender (2026-10-19)
 
+## docs/modelar/banco-de-provas/tolerancia-do-step-2026-11-22/
+
+- `README.md` — Tolerância do STEP: o acervo exportado antes e depois da tolerância em milímetro
+- `comparar.mjs` — comparar.mjs — compara duas medidas de `medir.mjs` peça a peça e imprime a tabela em markdown.
+- `medir.mjs` — medir.mjs — exporta cada peça do acervo em STEP, em memória, com as opções padrão do comando, e grava o resultado.
+
 ## docs/modelar/banco-de-provas/topologia-de-vao-2026-11-27/
 
 - `README.md` — Topologia de vão: as tentativas no estudo dos arcos do carro quadrado
+
+## docs/modelar/banco-de-provas/transmissao-2026-11-23/
+
+- `README.md` — Transmissão: polias, correias, engrenagens e cremalheira
+
+## docs/modelar/banco-de-provas/trilhas-da-placa-2026-11-23/
+
+- `PROPOSTA-DO-ITEM.md` — Proposta para o nos-mecatronica: o item `ligacoes` no pedido 1.1
+- `README.md` — Trilhas da placa: a linha de base, as regras e a lista de exemplo
+
+## docs/modelar/banco-de-provas/tubulacao-2026-11-23/
+
+- `README.md` — Tubulação com conexões
 
 ## docs/modelar/blender/
 
@@ -616,9 +767,7 @@
 
 ## docs/modelar/guias/
 
-- `AUTORIA-IA.md` — Autoria assistida por IA
 - `BANCADA-E-APRESENTACAO.md` — Bancada e apresentação
-- `FLUXO-MODELAGEM-IA.md` — Fluxo de modelagem assistida por IA v4
 - `LEITURA-POR-TAREFA.md` — Leitura por tarefa
 - `README.md` — Guias
 - `modelar-carroceria.md` — Modelar carroceria de chapa contínua
@@ -639,12 +788,16 @@
 ## docs/modelar/planos/
 
 - `2026-11-08-ferramenta-de-material.md` — Ferramenta de material para o agente: ver, compor e reaproveitar materiais sem rodar a peça inteira
-- `2026-11-14-modelagem-de-carro.md` — Modelagem de carro de passeio: o que já serve, onde a carroceria travou antes e por onde começar
+- `2026-11-14-modelagem-de-robo.md` — Modelagem de robô humanoide: o que já serve, o que falta na montagem e por onde começar
 - `2026-11-14-prancha-menos-manual.md` — Prancha menos manual: desvio medido, leitura combinada de um comando e o que ficou de fora declarado
 - `2026-11-16-eletronica-no-modelar.md` — O lado Modelar da mecatrônica: plano-raiz que gera a família de componentes e a ponte
-- `2026-11-16-ponte-com-a-mecatronica.md` — Ponte com a mecatrônica: a ficha do objeto exportada, as portas elétricas declaradas e o pedido que volta conferido
-- `2026-11-17-trilhas-e-validacao-da-placa.md` — Trilhas de cobre e validação elétrica da placa declarada: a lista de ligações vira cobre conferido por regra e por conectividade
+- `2026-11-22-curva-paralela-na-rede.md` — Curva paralela na rede de curvas: os anéis em volta de um vão sem desenhar ponto a ponto
 - `2026-11-24-topologia-ortogonal-de-vao-em-contorno.md` — Topologia ortogonal e bem distribuída na costura de vão em faixaDeContornoNaRede
+- `2026-11-25-acabamento-hard-surface.md` — Acabamento de hard surface: chanfro e arredondamento em qualquer aresta, linhas de painel e recortes na casca
+- `2026-11-26-ferramentas-e-documentacao.md` — Ferramentas e documentação: toda ferramenta registrada e achada, e o roteador cobrindo o trabalho inteiro
+- `2026-11-26-laco-de-modelagem-mais-rapido.md` — Laço de modelagem mais rápido: a rodada mede, mostra e registra em minutos, com a decisão da pessoa gravada
+- `2026-11-26-processo-e-ci.md` — Processo e CI: o envio entra na main sem vermelho falso, e as regras de texto viram régua
+- `2026-11-27-reduzir-poligonos.md` — Reduzir polígonos: a malha exportada com menos faces e desvio medido, e as peças pequenas densas na origem
 - `BACKLOG.md` — Backlog aberto
 - `MODELO.md` — [ID] — resultado curto
 - `README.md` — Planos do Modelar
@@ -679,7 +832,8 @@
 - `2026-09-10-carroceria-por-casca-deformavel.md` — Carroceria por casca deformável ajustada contra referência
 - `2026-09-17-vocabulario-poligonal-da-bancada.md` — Vocabulário poligonal da bancada
 - `2026-11-14-leitura-por-partes.md` — Leitura por partes: a prancha e o esboço conferidos contra a referência, parte por parte
-- `2026-11-14-modelagem-de-robo.md` — Modelagem de robô humanoide: o que já serve, o que falta na montagem e por onde começar
+- `2026-11-14-modelagem-de-carro.md` — Modelagem de carro de passeio: o que já serve, onde a carroceria travou antes e por onde começar
+- `2026-11-22-superficie-de-producao-g2.md` — Superfície de produção (G2): a chapa de subdivisão sem a ondulação que o crítico acusa, sem sair da forma
 - `README.md` — Planos congelados
 
 ## docs/modelar/planos/mcp/
@@ -705,12 +859,13 @@
 - `CONFERIR-CONTRA-REFERENCIA.md` — Conferir a peça contra uma foto de referência
 - `CONTRATO-AUTORIA-PRANCHA.md` — Contrato de autoria de prancha v1
 - `CRITICA-VISUAL-CONTRATO-E-CASOS.md` — Crítica visual — contrato do achado e casos aplicados
+- `EXPORTACAO.md` — Exportação
 - `FLUXO-DO-OBJETO.md` — Fluxo do objeto
 - `GOTCHAS-AUTORIA-VISUAL.md` — Gotchas de autoria visual
 - `GOTCHAS-POR-OPERACAO.md` — Gotchas por operação: os casos completos
-- `GUIA-AUTORIA-IA.md` — # Guia de Autoria e Modelagem Procedural para IA
 - `INTENCAO-PECA-V1.md` — Intenção semântica opcional de peça — v1
 - `LACO-VISUAL.md` — O laço visual — olhar, sobrepor, despachar
+- `MEDIDAS-AVULSAS.md` — Medidas avulsas: quando usar cada uma
 - `METODO-DIAGNOSTICO-E-SEU-LIMITE.md` — Método diagnóstico, e onde ele para
 - `MONTAGENS-SEMANTICAS.md` — Montagens semânticas
 - `PARAMETROS-VIVOS.md` — Parâmetro vivo e parâmetro decorativo
@@ -767,6 +922,8 @@
 - `conexo-em-metro.test.js` — conexo-em-metro.test.js — o conversor de mm para metro do esboço e os passos `parte` com `onde.conexo` que `paineisPorVaos` devolve: `de` e `ate` são medidas…
 - `contatos-declarados.test.js` — contatos-declarados.test.js — a opção só de passos crus executada uma vez, com o mesmo neutro do caminho de antes, e o contato declarado na opção (`contatos`…
 - `espelhados.test.js` — espelhados.test.js — o par de partes Dir e Esq que medem diferente aparece como assimetria no relato de contatos. O sedã de alta definição chegou ao modo est…
+- `formas-ocas.test.js` — formas-ocas.test.js — o anel, o toro e a bacia saem fechados pelas operações que já existem, escritos como o agente os escreve no esboço 2.0, em mm. O backlo…
+- `haste.test.js` — haste.test.js — a barra entre dois pontos do esboço 2.0 (`haste: { de, para, raio | secao }`): as pontas da malha caem nos dois pontos pedidos em qualquer di…
 - `leitor.test.js` — leitor.test.js — o leitor dos esboços antigos: cada `.esboco.json` versionado abre no esboço 2.0 ou é recusado com o motivo, as treze opções de forma de peça…
 - `montar-sem-relato.test.js` — montar-sem-relato.test.js — `montarOpcoes` com `relato: false` não calcula o relato de contatos e devolve o mesmo neutro, as mesmas partes e o resto do paine…
 - `posicao.test.js` — posicao.test.js — a fatia 5 do esboço 2.0: a posição sem conta (âncora, encosta até a malha tocar, alinha, pivô do giro), a cópia pelo arranja e pelo espelha…
@@ -796,13 +953,17 @@
 
 ## modulos/exportador-gltf/src/
 
+- `addon-do-blender.js` — addon-do-blender.js — o addon do Blender do cabo vivo (`blender/addon_cabo_vivo/`) empacotado como `.zip` instalável: a extensão do Blender 4.2 ou mais nova …
+- `arvore.js` — arvore.js — a hierarquia de uma montagem com articulação, em dados puros: cada junta vira um nó vazio posto no pivô dela, com o eixo dela como o eixo +Y loca…
 - `gerar-gltf.js` — gerar-gltf.js — monta o JSON e o BIN do glTF 2.0 a partir da malha neutra e do catálogo de materiais da receita. Sem Three.js, sem disco, sem relógio nem aca…
 - `glb.js` — glb.js — o contêiner glTF binário (.glb): cabeçalho de 12 bytes, o pedaço JSON (preenchido com espaços até múltiplo de 4) e o pedaço BIN (preenchido com zero…
 - `index.js` — index.js — porta pública do exportador glTF 2.0 binário (.glb) da malha neutra.
 - `montagem.js` — montagem.js — junta as instâncias posicionadas de uma montagem num glTF só: um nó por instância, com o nome dela, a malha da peça no referencial da própria p…
+- `script-do-blender.js` — script-do-blender.js — o script do Blender que monta o cabo vivo (`blender/cabo-vivo.py`), lido do disco para quem o grava ao lado do .glb.
 
 ## modulos/exportador-gltf/tests/
 
+- `articulacao.test.js` — articulacao.test.js — o glTF da montagem com junta e cabo (gate 6 do plano dos cabos), na fixture dos dois atuadores com o cabo de 150 mm entre as portas `ca…
 - `caixas.js` — caixas.js — a conferência do glTF de montagem: a caixa de cada nó lida do ARQUIVO (bytes, com a matriz do nó aplicada) e a da mesma instância posicionada pel…
 - `exportador-gltf.test.js` — exportador-gltf.test.js — estrutura do glTF, extensões, TEXCOORD só com relevo, determinismo, unidade e o validador oficial.
 - `montagem.test.js` — montagem.test.js — o glTF de uma montagem pequena, de fixture: três instâncias (a peça de prova duas vezes, uma delas girada 90° em y e deslocada, e a peça d…
@@ -825,6 +986,25 @@
 - `exportador-obj.test.js` — exportador-obj.test.js — suíte de testes do exportador Wavefront OBJ.
 - `textura.test.js` — textura.test.js — material por parte, arquivo .mtl, usemtl, coordenadas vt em mapeamento planar e recusas.
 - `tolerancia.test.js` — tolerancia.test.js — tolerância de triângulo degenerado e regressão de saída sem texturas.
+
+## modulos/ficha-do-objeto/
+
+- `README.md` — Ficha do objeto
+
+## modulos/ficha-do-objeto/src/
+
+- `ficha.js` — ficha.js — monta a ficha do objeto (contrato da ponte com a mecatrônica, esquema 1.1) a partir do que o Modelar sabe: as instâncias da montagem resolvida, co…
+- `index.js` — index.js — a porta pública do módulo da ficha do objeto: a ponte do Modelar com o nos-mecatronica.
+- `massa.js` — massa.js — a massa, o centro de massa e o tensor de inércia de um sólido de densidade uniforme, pela malha triangulada dele.
+- `pedido.js` — pedido.js — lê um pedido da mecatrônica contra a ficha a que ele responde e escreve a resposta de cada item, medindo a forma do Modelar. O pedido nunca muda …
+- `validar.js` — validar.js — confere uma ficha ou um pedido da ponte com a mecatrônica: o esquema da versão que o arquivo declara, pela cópia conferida em `../esquemas/` (de…
+
+## modulos/ficha-do-objeto/tests/
+
+- `ficha.test.js` — ficha.test.js — a ficha montada de um objeto de prova de duas peças e uma junta: sai em milímetro, passa na cópia do esquema, igual em duas montagens, com o …
+- `massa.test.js` — massa.test.js — as propriedades de massa pela malha batem com as fórmulas fechadas do cubo deslocado e do cilindro facetado, e a malha virada para dentro dá …
+- `pedido.test.js` — pedido.test.js — a resposta de cada item do pedido em formas de prova: uma caixa oca para o espaço, uma chapa com furo quadrado para a saída de ar, a posição…
+- `validar.test.js` — validar.test.js — a cópia dos esquemas da ponte confere com o SHA-256 da última versão do `versoes.json` copiado junto (decisão 0004 do nos-mecatronica), e o…
 
 ## modulos/manual/
 
@@ -916,6 +1096,8 @@
 
 ## procedural/extensoes/chapa-dobrada/
 
+- `caixa.js` — caixa.js — a caixa de chapa de cantos abertos, como sai da dobradeira: a base plana com uma aba dobrada em cada uma das quatro bordas, o alívio de canto e o …
+- `caixa.test.mjs` — caixa.test.mjs — a caixa de chapa: sai num pedaço só, com as abas para cima ou para baixo; a área do planificado é a da base mais a de cada aba aberta, confe…
 - `chapa.js` — chapa.js — a conta da chapa dobrada: contorno da seção com as dobras no raio pedido e as medidas de chapa.
 - `fixture.js` — fixture.js — receita sintética da extensão, sem publicação de peça: um L de chapa de 2 mm, raio interno 2 mm, 30 mm de largura.
 - `implementacao.js` — implementacao.js — extrusa o contorno da chapa dobrada numa largura e, com `origemId`, publica a origem estrutural dela; recebe somente emissor transacional …
@@ -949,6 +1131,36 @@
 - `geometria.js` — geometria.js — as medidas do aparelho de caixa a partir dos parâmetros da família, em milímetro.
 - `index.js` — index.js — a família `aparelho-de-caixa` carregada: o contrato `familia.json`, as composições e o `derivar`.
 
+## procedural/familias/atuador-de-junta/
+
+- `atuador-de-junta.test.mjs` — atuador-de-junta.test.mjs — a família `atuador-de-junta`: cada tamanho da tabela sai com a carcaça e a flange de saída, cada uma num pedaço só; a saída só en…
+- `composicoes.js` — composicoes.js — as composições da família `atuador-de-junta`, três por forma: o atuador inteiro (o id da forma, que a família chama) e cada peça sozinha (`<…
+- `derivar.js` — derivar.js — dos parâmetros do atuador (milímetro) à chamada de composição (metro).
+- `geometria.js` — geometria.js — o atuador de junta cilíndrico, em milímetro, com o eixo da junta em y.
+- `index.js` — index.js — a família `atuador-de-junta`: o atuador cilíndrico de junta de robô (carcaça com motor e redutor como volume, flange de fixação atrás, flange de s…
+- `montagem.js` — montagem.js — a montagem v5 que a família gera: a carcaça e a saída do atuador, peças soltas no mesmo referencial, ligadas por uma articulação de revolução e…
+- `servo.js` — servo.js — o atuador de caixa (forma 2, o servo de robô pequeno), em milímetro, com o eixo da saída em y.
+- `tabela.js` — tabela.js — os atuadores de junta cilíndricos, por diâmetro da carcaça, em milímetro. Não há norma pública de atuador de robô; os tamanhos são regra da famíl…
+
+## procedural/familias/cabo/
+
+- `acessorios.js` — acessorios.js — a geometria dos acessórios do cabo, em milímetro: o terminal das pontas (capa cilíndrica ou olhal) e a braçadeira de uma passagem.
+- `cabo.test.mjs` — cabo.test.mjs — a família `cabo`: cada caso de prova sai como um sólido fechado num pedaço só, com o comprimento pedido a menos de 0,5%, o raio de curva nunc…
+- `caminho.js` — caminho.js — do cabo como haste de nós à linha de estações do tubo, em milímetro.
+- `composicoes.js` — composicoes.js — as composições da família `cabo`: o tubo de seção circular ao longo do caminho, pelo `friso` de polilinha com uma normal por estação (o quad…
+- `curva.js` — curva.js — a curva do cabo: a elástica discreta entre duas pontas, em milímetro.
+- `definicao.js` — definicao.js — a família `cabo` carregada e as medidas do cabo que uma chamada pede; o `index.js` a reexporta junto com o pedido (`pedido.js`).
+- `derivar.js` — derivar.js — dos parâmetros do cabo (milímetro) à chamada de composição (metro). O plano (`plano.js`) escolhe a composição pelo número de estações; as pontas…
+- `exportacao.js` — exportacao.js — os dados do cabo que a exportação glTF grava em `extras` do nó do cabo, para Blender e Unreal.
+- `index.js` — index.js — a família `cabo`: o cabo flexível entre dois pontos, de seção circular, com o comprimento pedido, a curva de menor energia de dobra (`curva.js`), …
+- `montagem.js` — montagem.js — o cabo na montagem com articulação: as pontas presas a portas de peças, o cabo refeito em cada pose do curso de uma junta e a conferência do cu…
+- `montagem.test.mjs` — montagem.test.mjs — o pedido por portas do cabo na montagem: as recusas dizem o recebido e o aceito, e a ponta sai do centro e do eixo da porta.
+- `pedido.js` — pedido.js — o jeito de pedir um cabo sem conta: `cabo({ de, para, comprimento | folga, diametro, ... })`.
+- `pedido.test.mjs` — pedido.test.mjs — o jeito de pedir o cabo (`cabo({ de, para, ... })`), as passagens com braçadeira, os terminais e o feixe: a conversão do pedido nos parâmet…
+- `plano.js` — plano.js — dos parâmetros do cabo (milímetro, graus) ao plano do tubo: as estações, as normais, as faces e as medidas.
+- `proximidade.js` — proximidade.js — o cabo contra os sólidos da montagem, em medida: onde a ponta pousa na face de uma peça, a folga do cabo a cada sólido e o ponto do cabo mai…
+- `proximidade.test.mjs` — proximidade.test.mjs — as contas de proximidade do cabo contra um sólido conhecido: um cubo de 20 mm de aresta, de 0 a 20 mm em cada eixo.
+
 ## procedural/familias/cadeira/
 
 - `cadeira.test.mjs` — cadeira.test.mjs — a família de cadeira: as combinações, as faixas e restrições, a solidez da malha, o determinismo do hash, as partes nomeadas, as regras co…
@@ -978,9 +1190,36 @@
 - `placa-de-prova.test.js` — placa-de-prova.test.js — a placa de prova da fatia 3 do plano da família `componente-eletronico`, pela malha gerada: sem passo sem efeito, com cada component…
 - `placa.js` — placa.js — a placa declarada: o contorno, a espessura, os furos de fixação e a lista de componentes da família `componente-eletronico`, cada um com posição, …
 - `placa.test.js` — placa.test.js — a placa declarada da família `componente-eletronico` (fatia 3 do plano da família), sem a placa de prova, que tem arquivo próprio (`placa-de-…
+- `portas-eletricas.js` — portas-eletricas.js — o tipo elétrico de cada terminal de um componente da família, no vocabulário de portas da ficha da ponte com a mecatrônica (versão 1.1)…
+- `portas-eletricas.test.js` — portas-eletricas.test.js — o tipo elétrico dos terminais dos componentes da placa de prova: os passivos pela natureza, o driver de passo pela pinagem padrão …
 - `prancha-2.js` — prancha-2.js — a peça de prova da fatia 2 da família `componente-eletronico`: os encapsulamentos restantes e o dissipador lado a lado numa placa, para a pran…
 - `prancha.js` — prancha.js — a peça de prova da família `componente-eletronico`: os cinco encapsulamentos da fatia 1 lado a lado numa placa, para a prancha que a pessoa apro…
 - `terminais.js` — terminais.js — onde cada terminal de um encapsulamento encontra a placa, no referencial do componente, em milímetro.
+
+## procedural/familias/componente-eletronico/cobre/
+
+- `chave.js` — chave.js — a chave das entradas de um traçado: o SHA-256 da declaração da placa (sem o cobre), da lista de redes e das regras, em forma canônica (as chaves d…
+- `conferir.js` — conferir.js — o conferidor do cobre de uma placa declarada: as regras de projeto e a conectividade, medidas pelo cobre.
+- `conferir.test.js` — conferir.test.js — o conferidor do cobre sobre o traçado declarado à mão na placa de prova: o certo passa sem violação, cada traçado errado é recusado pela r…
+- `geometria.js` — geometria.js — o cobre traçado de uma placa declarada, em mm, no plano [x, z] da placa: os polígonos de cada trecho e de cada via, e a união de polígonos de …
+- `tracador.js` — tracador.js — o traçador automático do cobre de uma placa declarada: um roteador em grade sobre as duas faces, com via onde troca de face.
+
+## procedural/familias/corrente/
+
+- `composicoes.js` — composicoes.js — a composição da família `corrente`: para cada um dos quatro trechos (reto de cima, volta da roda 2, reto de baixo e volta da roda 1), o rolo…
+- `derivar.js` — derivar.js — dos parâmetros da corrente (milímetro) à chamada de composição (metro).
+- `geometria.js` — geometria.js — a corrente de rolos fechada em volta de duas rodas dentadas, em milímetro.
+- `index.js` — index.js — a família `corrente`: a corrente de rolos simples da ISO 606, série B, fechada em volta de duas rodas dentadas, com rolos, pinos e placas internas…
+- `tabela.js` — tabela.js — a corrente de rolos simples da ISO 606, série B, em milímetro: passo, diâmetro do rolo, largura entre as placas internas, diâmetro do pino, altur…
+- `transmissao.js` — transmissao.js — a transmissão por corrente: as duas rodas dentadas da família `roda-dentada` e a corrente da família `corrente` entre elas, com a distância …
+
+## procedural/familias/cremalheira/
+
+- `composicoes.js` — composicoes.js — a composição da família `cremalheira`: a barra é uma `extrusao` do retângulo em [x, z], ao longo de y; o vão de um dente é outra `extrusao`,…
+- `cremalheira.test.mjs` — cremalheira.test.mjs — a família `cremalheira`: cada perfil sai numa parte só e sem órfão, a barra tem dentes × passo de comprimento, a cabeça 1 módulo acima…
+- `derivar.js` — derivar.js — dos parâmetros da cremalheira (milímetro) à chamada de composição (metro).
+- `geometria.js` — geometria.js — as medidas de uma cremalheira da família `cremalheira`, em milímetro.
+- `index.js` — index.js — a família `cremalheira`: a cremalheira reta pelo perfil de referência da ISO 53, que engrena com a engrenagem reta de mesmo módulo. `chamar(CREMAL…
 
 ## procedural/familias/dobradica/
 
@@ -991,10 +1230,87 @@
 - `index.js` — index.js — a família `dobradica` carregada: o contrato `familia.json`, as composições, o `derivar` e o gerador da montagem v5. A família é o objeto de `defin…
 - `montagem.js` — montagem.js — a mini-montagem v5 que a família gera: o pino e as duas folhas como peças soltas, ligadas por uma articulação de revolução com o curso declarad…
 
+## procedural/familias/elo-entre-juntas/
+
+- `chapa.js` — chapa.js — a chapa reta do elo entre juntas (`forma` 2), em milímetro: uma placa de espessura uniforme presa pela face às flanges das duas juntas, no lugar d…
+- `composicoes.js` — composicoes.js — a composição da família `elo-entre-juntas`: a carenagem oca do elo (o `loft` de fora menos o `loft` da cavidade, os dois calculados no `deri…
+- `derivar.js` — derivar.js — dos parâmetros do elo (milímetro) à chamada de composição (metro): as seções do `loft` de fora e da cavidade, que vêm da casca pela receita (`pa…
+- `elo-com-curva-dupla.test.mjs` — elo-com-curva-dupla.test.mjs — o elo com curva também na boca A (`desvioA`, `azimuteA`): com desvioA zero é o elo de antes, bit a bit; o caminho é arco, trec…
+- `elo-com-desvio-forma.test.mjs` — elo-com-desvio-forma.test.mjs — o elo curvo: a boca B no ponto e na direção do caminho, a parede na espessura pedida também na curva e a elíptica de 431 mm a…
+- `elo-com-desvio-secoes.test.mjs` — elo-com-desvio-secoes.test.mjs — o elo curvo das três seções (elíptica, redonda e de cantos arredondados), em azimutes diferentes, sem órfão, lasca nem porta…
+- `elo-com-desvio.test.mjs` — elo-com-desvio.test.mjs — a família `elo-entre-juntas` com o eixo em curva (`desvio`, `azimute`, `deslocamentoLateral`): o desvio zero é o elo reto de antes,…
+- `elo-de-chapa.test.mjs` — elo-de-chapa.test.mjs — a chapa reta da família `elo-entre-juntas` (`forma` 2): a pista de espessura uniforme, de pontas arredondadas em volta de cada boca, …
+- `elo-entre-juntas.test.mjs` — elo-entre-juntas.test.mjs — a família `elo-entre-juntas`: cada seção sai com a parte `elo` num pedaço só, sem órfão, a mesma malha em duas chamadas, a parede…
+- `geometria.js` — geometria.js — o elo entre duas juntas em milímetro, com o eixo do elo em y: a boca A em y = 0 e a boca B em y = comprimento.
+- `index.js` — index.js — a família `elo-entre-juntas`: a carenagem oca do membro de um robô, de uma flange de atuador de junta à outra, por seção (elíptica, redonda ou de …
+- `medidas-do-elo-com-desvio.mjs` — medidas-do-elo-com-desvio.mjs — o que os testes do elo com desvio compartilham: a família, a execução, o hash da malha e a espessura da parede da casca medid…
+- `tabela.js` — tabela.js — os parâmetros do elo entre juntas a partir das flanges que ele liga, em milímetro.
+
+## procedural/familias/engrenagem/
+
+- `composicoes.js` — composicoes.js — as composições da família `engrenagem`, uma por número de pontos do vão: a reta (vão evolvente) e a catraca (vão de dente de serra). O corpo…
+- `derivar.js` — derivar.js — dos parâmetros da engrenagem (milímetro) à chamada de composição (metro). O tipo escolhe a composição.
+- `engrenagem.test.mjs` — engrenagem.test.mjs — a família `engrenagem`: cada perfil sai numa parte só e sem órfão, a reta tem os diâmetros de cabeça e de pé da ISO 53 e o dente com me…
+- `engrenamento.js` — engrenamento.js — o par de engrenagens retas da família e o pinhão com a cremalheira, em milímetro e graus.
+- `geometria.js` — geometria.js — as medidas de uma engrenagem da família `engrenagem`, em milímetro, a partir dos parâmetros.
+- `index.js` — index.js — a família `engrenagem`: a engrenagem reta de dente evolvente pelo perfil de referência da ISO 53 e a catraca de dente de serra, com cubo e furo. `…
+
+## procedural/familias/esteira/
+
+- `composicoes.js` — composicoes.js — a composição da família `esteira`: para cada um dos quatro trechos, a bucha por `lathe` em y, os dois trilhos e a sapata por `extrusao` em y…
+- `derivar.js` — derivar.js — dos parâmetros da esteira (milímetro) à chamada de composição (metro). O vão do dente da motriz sai girado para cair na primeira bucha do enrola…
+- `esteira.test.mjs` — esteira.test.mjs — a família `esteira`: cada passo da tabela fecha em volta da motriz e da guia sem órfão; as buchas, as sapatas, a guia e os roletes só enco…
+- `geometria.js` — geometria.js — a esteira de sapatas em volta da roda motriz e da roda guia, com os roletes por baixo, em milímetro.
+- `index.js` — index.js — a família `esteira`: a esteira de sapatas de aço em volta da roda motriz (com o dente da roda dentada da ISO 606) e da roda guia, com os roletes p…
+- `tabela.js` — tabela.js — a esteira de sapatas de aço, por passo, em milímetro. Não há norma pública de esteira de trator; os valores são regra da família, na proporção da…
+
 ## procedural/familias/exemplo/
 
 - `exemplo.test.js` — O exemplo de peça de família que o ramo `modelar/peca/familia` entrega: ele executa, cada parte da família sai com material, o PLANO é válido e o referencial…
 - `receita.js` — exemplo/receita.js — a receita mínima de uma peça que sai de uma família, para copiar.
+
+## procedural/familias/fixador/
+
+- `composicoes.js` — composicoes.js — as composições da família `fixador`: o parafuso de cada cabeça em cinco hastes (lisa, roscada até a cabeça e roscada só na ponta, as duas ro…
+- `derivar.js` — derivar.js — dos parâmetros do fixador (milímetro) à chamada de composição (metro). A peça, a cabeça e a haste escolhem a composição.
+- `fixador.test.mjs` — fixador.test.mjs — a família `fixador`: cada perfil sai sem órfão e com as partes certas, as medidas seguem a tabela ISO, a rosca cosmética chega ao diâmetro…
+- `geometria.js` — geometria.js — as medidas do fixador em milímetro, a partir dos parâmetros da família e da tabela ISO.
+- `index.js` — index.js — a família `fixador`: parafuso de cabeça sextavada, allen ou abaulada, porca sextavada e arruela lisa, de M3 a M24 pela tabela ISO de rosca grossa,…
+- `tabela.js` — tabela.js — as medidas métricas de rosca grossa, em mm, por diâmetro nominal: passo (ISO 261), sextavado da cabeça e da porca (ISO 4017 e ISO 4032: chave s, …
+
+## procedural/familias/fuso/
+
+- `composicoes.js` — composicoes.js — a composição da família `fuso`: o núcleo por `lathe`, o filete por `friso` com `helice` (como a rosca do `fixador`) e a castanha flangeada p…
+- `derivar.js` — derivar.js — dos parâmetros do fuso (milímetro) à chamada de composição (metro). O filete do trapezoidal tem quatro pontos e repete o último para chegar aos …
+- `fuso.test.mjs` — fuso.test.mjs — a família `fuso`: cada fuso da tabela sai com o núcleo, o filete e a castanha, sem órfão; o filete cosmético assenta no núcleo como a rosca d…
+- `geometria.js` — geometria.js — o fuso e a castanha, em milímetro, com o eixo em y, de 0 ao comprimento.
+- `index.js` — index.js — a família `fuso`: o fuso trapezoidal (ISO 2904) e o de esferas (ISO 3408-2, só o volume de fora), com a castanha flangeada numa posição ao longo d…
+- `tabela.js` — tabela.js — os fusos, em milímetro.
+
+## procedural/familias/gabinete/
+
+- `composicoes.js` — composicoes.js — a composição da família `gabinete`: cada metade é a extrusão em y do retângulo de cantos arredondados menos o vão de dentro; a base ganha o …
+- `derivar.js` — derivar.js — dos parâmetros do gabinete (milímetro) à chamada de composição (metro).
+- `gabinete.test.mjs` — gabinete.test.mjs — a família `gabinete`: cada perfil sai com a base e a tampa, cada uma num pedaço só e sem órfão; a tampa só encosta na base (borda e encai…
+- `geometria.js` — geometria.js — o gabinete de plástico, em milímetro: a caixa de cantos arredondados partida em base e tampa num plano horizontal, com o encaixe entre as duas…
+- `index.js` — index.js — a família `gabinete`: a caixa de equipamento de plástico, partida em base e tampa, com o encaixe entre as duas e os ressaltos para parafuso. A geo…
+
+## procedural/familias/guia-linear/
+
+- `composicoes.js` — composicoes.js — a composição da família `guia-linear`: o trilho por `extrusao` da seção com os furos com rebaixo tirados por `subtrair` (um `lathe` em z rep…
+- `derivar.js` — derivar.js — dos parâmetros da guia (milímetro) à chamada de composição (metro).
+- `geometria.js` — geometria.js — o trilho e o carro da guia linear, em milímetro.
+- `guia-linear.test.mjs` — guia-linear.test.mjs — a família `guia-linear`: cada tamanho sai com o trilho e o carro, cada um num pedaço só; o carro apoia no topo do trilho só encostando…
+- `index.js` — index.js — a família `guia-linear`: o trilho de perfil com a furação e o carro de esferas montado sobre ele, por tamanho (15, 20, 25 e 30). A tabela está em …
+- `tabela.js` — tabela.js — a guia linear de esferas de perfil, por tamanho, em milímetro.
+
+## procedural/familias/mola/
+
+- `composicoes.js` — composicoes.js — as três composições da família `mola`, uma por forma, porque a composição v1 só substitui valores e o número de passos muda com a forma (o g…
+- `derivar.js` — derivar.js — dos parâmetros da mola (milímetro) à chamada de composição (metro). A forma escolhe a composição.
+- `geometria.js` — geometria.js — as medidas da mola em milímetro, a partir dos parâmetros da família.
+- `index.js` — index.js — a família `mola`: mola de compressão, de tração com ganchos e de torção com braços, varrida ao longo do caminho helicoidal do núcleo. `chamar(MOLA…
+- `mola.test.mjs` — mola.test.mjs — a família `mola`: as três formas saem com as partes certas e sem órfão, a compressão ocupa o comprimento livre com as pontas encostadas, e as…
 
 ## procedural/familias/movel-de-caixa/
 
@@ -1005,12 +1321,48 @@
 - `montagem.js` — montagem.js — a montagem v5 que a família gera: o corpo, as portas, as gavetas e os guias e as duas metades de cada dobradiça como peças soltas, com uma arti…
 - `movel-de-caixa.test.mjs` — movel-de-caixa.test.mjs — a família `movel-de-caixa`: contrato, recusas, os perfis, o roupeiro como antes, a malha medida contra as contas (zonas, frentes em…
 
+## procedural/familias/perfil-estrutural/
+
+- `composicoes.js` — composicoes.js — as composições da família `perfil-estrutural`: a seção extrudada em y, com o furo central no alumínio, e um ou dois prismas triangulares ext…
+- `derivar.js` — derivar.js — dos parâmetros do perfil (milímetro) à chamada de composição (metro). O tipo e o corte escolhem a composição.
+- `geometria.js` — geometria.js — a seção e o comprimento do perfil estrutural, em milímetro.
+- `index.js` — index.js — a família `perfil-estrutural`: o perfil I e H (IPE, HE A), o U (UPN) e o alumínio ranhurado, reto ou com corte a 45° nas pontas. A tabela de norma…
+- `perfil-estrutural.test.mjs` — perfil-estrutural.test.mjs — a família `perfil-estrutural`: cada perfil da tabela sai num pedaço só; a área da seção do IPE, do HE A e do UPN bate com a mass…
+- `tabela.js` — tabela.js — os perfis estruturais da série europeia, em milímetro: altura h, largura b, alma tw, aba tf, raio de concordância r (e, no U, o raio da ponta da …
+
+## procedural/familias/polia-e-correia/
+
+- `composicoes.js` — composicoes.js — as composições da família `polia-e-correia`, uma por número de pontos do perfil, porque a composição v1 só substitui valores: a dentada de v…
+- `correia.js` — correia.js — a correia dentada fechada em volta de duas polias dentadas da família, em milímetro, e os passos que a desenham, em metro.
+- `derivar.js` — derivar.js — dos parâmetros da polia (milímetro) à chamada de composição (metro). O tipo, as flanges e os canais escolhem a composição.
+- `geometria.js` — geometria.js — as medidas de uma polia da família `polia-e-correia`, em milímetro, a partir dos parâmetros.
+- `index.js` — index.js — a família `polia-e-correia`: polia dentada (GT2, HTD 3M, HTD 5M e T5), em V (Z, A e B, de um a quatro canais) e lisa, com cubo e furo. `chamar(POL…
+- `polia-e-correia.test.mjs` — polia-e-correia.test.mjs — a família `polia-e-correia`: cada perfil sai numa parte só e sem órfão, a dentada tem o externo e a raiz que o passo e os dentes p…
+
+## procedural/familias/roda-dentada/
+
+- `composicoes.js` — composicoes.js — a composição da família `roda-dentada`: a coroa por `lathe` da seção com o furo e o cubo, e o vão de um dente por `extrusao` em [x, z], repe…
+- `derivar.js` — derivar.js — dos parâmetros da roda dentada (milímetro) à chamada de composição (metro).
+- `geometria.js` — geometria.js — a roda dentada de corrente de rolos pela forma de dente da ISO 606, em milímetro, com o eixo em y.
+- `index.js` — index.js — a família `roda-dentada`: a roda dentada simples de corrente de rolos com a forma de dente da ISO 606, série B europeia (06B a 16B), com o cubo e …
+- `roda-dentada.test.mjs` — roda-dentada.test.mjs — a família `roda-dentada`: cada corrente da tabela, de 9 a 80 dentes, sai num pedaço só e sem órfão; o diâmetro de raiz é d − 2 ri da …
+- `tabela.js` — tabela.js — as correntes de rolos simples da ISO 606, série B europeia, em milímetro: passo p, diâmetro do rolo d1 e largura entre as placas internas b1, lid…
+
 ## procedural/familias/roda-pneu/
 
 - `composicoes.js` — composicoes.js — as composições da família `roda-pneu`: a roda de disco e as duas raiadas, cada uma com a banda lisa ou com relevo.
 - `derivar.js` — derivar.js — dos parâmetros da família `roda-pneu` (o diâmetro em milímetro, as medidas em proporção do diâmetro, as contagens em contagem) aos argumentos da…
 - `index.js` — index.js — a família `roda-pneu` carregada: o contrato `familia.json`, as composições e o `derivar`. O registro do produto (`procedural/familias/index.js`) i…
 - `roda-pneu.test.js` — roda-pneu.test.js — a família `roda-pneu` medida na malha. As quatro partes (pneu, aro, cubo, disco) e o volume de cada uma contra a fórmula; a banda (pneumá…
+
+## procedural/familias/rolamento/
+
+- `composicoes.js` — composicoes.js — as composições da família `rolamento`: cada peça (anel externo, anel interno, esferas e, na forma 3, o mancal) é uma lista de sólidos tornea…
+- `derivar.js` — derivar.js — dos parâmetros do rolamento (milímetro) à chamada de composição (metro). A forma escolhe a composição.
+- `geometria.js` — geometria.js — o rolamento rígido de esferas e o mancal de pedestal, em milímetro, com o eixo do rolamento em y, de 0 à largura B.
+- `index.js` — index.js — a família `rolamento`: o rolamento rígido de esferas das séries 60 e 62, aberto, vedado ou alojado no mancal de pedestal. A tabela está em `tabela…
+- `rolamento.test.mjs` — rolamento.test.mjs — a família `rolamento`: cada designação da tabela sai com os dois anéis e as esferas, sem órfão; as esferas ficam soltas na folga das pis…
+- `tabela.js` — tabela.js — o rolamento rígido de uma carreira de esferas das séries 60 e 62, em milímetro: furo d, diâmetro externo D, largura B e chanfro mínimo r.
 
 ## procedural/familias/superficie-aerodinamica/
 
@@ -1021,6 +1373,16 @@
 - `superficie-aerodinamica.test.js` — superficie-aerodinamica.test.js — a família `superficie-aerodinamica` medida na malha e nos argumentos que o `derivar` entrega. O perfil NACA (o bordo de fug…
 - `superficie.js` — superficie.js — as seções do `loft` de uma superfície aerodinâmica: a parte fixa, o comando de cada lado e as portas, em metro.
 
+## procedural/familias/tubulacao/
+
+- `composicoes.js` — composicoes.js — as composições da família `tubulacao`: o trecho e o tampão por `lathe` da seção fechada, e a curva por dois `friso` de seção circular ao lon…
+- `derivar.js` — derivar.js — dos parâmetros da peça de tubulação (milímetro) à chamada de composição (metro). A forma escolhe a composição.
+- `geometria.js` — geometria.js — as medidas de uma peça da família `tubulacao`, em milímetro: o trecho reto, a curva e o tampão, ocos.
+- `index.js` — index.js — a família `tubulacao`: o trecho reto, a curva e o tampão ocos, por diâmetro externo e parede. A rede inteira, do traçado às peças, sai de `rede.js…
+- `rede.js` — rede.js — a rede de tubos de um traçado, como a lista das peças da família `tubulacao` com a pose de cada uma, em metro.
+- `tabela.js` — tabela.js — as bitolas da tubulação, em milímetro, por material.
+- `tracado.js` — tracado.js — a leitura e a conferência do traçado de uma rede de tubos, em milímetro.
+
 ## procedural/nucleo/
 
 - `CLAUDE.md` — Núcleo: o que só vale nesta pasta
@@ -1029,6 +1391,8 @@
 - `ajuste-de-curva-lisa-planta.test.mjs` — ajuste-de-curva-lisa-planta.test.mjs — a planta da lataria do carro-fastback (a TABELA da receita, só leitura, o contorno do polígono com filete da prancha) …
 - `ajuste-de-curva-lisa.js` — ajuste-de-curva-lisa.js — a curva lida de pontos (da prancha, de uma imagem) ajustada a poucos trechos de curvatura monótona, com o desvio de cada ponto medido
 - `ajuste-de-curva-lisa.test.mjs` — ajuste-de-curva-lisa.test.mjs — o ajuste de curva lisa em curvas analíticas conhecidas (arco, clotoide, elipse, S), limpas e com ruído de leitura, com o núme…
+- `algebra-esparsa.js` — Álgebra esparsa do núcleo: a matriz simétrica montada por soma de termos, a ordenação de grau mínimo, o Cholesky esparso e a substituição. Tudo é determiníst…
+- `algebra-esparsa.test.mjs` — a matriz de uma grade nx × ny com o estêncil de cinco pontos mais a diagonal, positiva definida e diagonal dominante
 - `alisar-curvas.js` — alisar-curvas.js — os pontos-chave de uma curva declarada alisados pelo resíduo do ajuste polinomial local, sem mexer na forma
 - `alisar-curvas.test.mjs` — alisar-curvas.test.mjs — o alisamento pelo resíduo do ajuste polinomial local: não mexe no arco, no círculo nem na parábola, tira o ruído, deixa os pontos du…
 - `animacao.js` — animacao.js — animação rígida e skinning sobre lotes já adaptados.
@@ -1040,6 +1404,9 @@
 - `arrumacao.test.mjs` — arrumacao.test.mjs — segura a arrumação do plano "o núcleo mora num lugar só" (2026-09-22). Antes dele, os testes do núcleo moravam espalhados por `tools/` e…
 - `artefatos.js` — artefatos.js — contrato neutro e procedência determinística da execução procedural.
 - `artefatos.test.mjs` — artefatos-procedencia.test.mjs — prova o artefato neutro e a origem das entidades finais.
+- `caminho-helicoidal.js` — caminho-helicoidal.js — os pontos e as normais de uma hélice, para o friso varrer um perfil ao longo dela.
+- `casca-pela-receita.js` — casca-pela-receita.js — a casca de espessura constante de um `loft`, calculada pelas seções da receita e não pela malha.
+- `casca-pela-receita.test.mjs` — casca-pela-receita.test.mjs — a casca de um `loft` com cintura, que a `casca` pela malha recusa por não ser convexo: sai fechada para dentro e para fora, com…
 - `casca.js` — casca.js — casca com espessura constante de um sólido facetado: função pura sobre posições e listas de vértices.
 - `casca.test.mjs` — casca.test.mjs — a extensão `casca` medida sobre a malha que ela devolve, não sobre a conta que a produz. A espessura é conferida por uma medida independente…
 - `catalogo.js` — catálogo.js — projeções puras e determinísticas do registro de operações. Não executa receita, não lê arquivos e não conhece visor, MCP ou domínio.
@@ -1148,6 +1515,7 @@
 - `paineis-por-vaos.js` — paineis-por-vaos.js — uma chapa partida em painéis por linhas de vão desenhadas em vistas, com o vão medido ao longo da chapa
 - `paineis-por-vaos.test.ts` — paineis-por-vaos.test.ts — o ajudante `paineisPorVaos` em peças de teste sem domínio: uma caixa de chapa de 1 mm com uma face a 38 graus da vista, cortada po…
 - `pedacos-convexos.js` — pedacos-convexos.js — de triângulos coplanares a faces convexas.
+- `pedacos-convexos.test.mjs` — pedacos-convexos.test.mjs — a fusão pelos vizinhos dá os mesmos pedaços, na mesma ordem e com o mesmo canto de partida, que a varredura que recomeçava do pri…
 - `pedacos-da-divisao.js` — pedacos-da-divisao.js — os pedaços que a `divisaoPorContorno` deixa de cada face que corta, para quem lê faces por origem.
 - `perfil2d.js` — perfil2d.js — perfil 2D com furos e deslocamento de contorno, sobre a CrossSection da Manifold (Clipper2).
 - `perfil2d.test.mjs` — perfil2d.test.mjs — perfil 2D com furos e deslocamento de contorno sobre a CrossSection da Manifold.
@@ -1181,6 +1549,8 @@
 - `triangulacao-colinear.test.mjs` — triangulacao-colinear.test.mjs — face com canto colinear não sai em triângulo de área nula. O polígono com um canto no meio de uma aresta é válido (a boolean…
 - `triangulacao-face.js` — triangulacao-face.js — triangulação dos triângulos de UMA face plana. O leque a partir do canto 0 põe dezenas de triângulos longos e finos num único vértice …
 - `uso-operacoes.js` — uso-operacoes.js — contratos Agent-First executáveis das operações nativas. A tabela descreve como chamar a capacidade; o executor continua decidindo a geome…
+- `volume-da-booleana.js` — volume-da-booleana.js — a medida que confere o que uma booleana entregou: o volume com sinal da malha fechada que o núcleo devolveu, contra o volume que a Ma…
+- `volume-da-booleana.test.mjs` — volume-da-booleana.test.mjs — a medida de volume da booleana nos dois sentidos: acerta onde o volume é conhecido e acusa o defeito plantado (malha de volume …
 
 ## procedural/nucleo/auxiliares/
 
@@ -1219,6 +1589,9 @@
 
 ## procedural/nucleo/operacoes/
 
+- `abertura-por-contorno-guarda-chapa-mudada.test.ts` — abertura-por-contorno-guarda-chapa-mudada.test.ts — a guarda da chapa do `aberturaPorContorno` (plano `docs/modelar/planos/2026-11-26-operacoes-repartidas-en…
+- `abertura-por-contorno-guarda-conferida.test.ts` — abertura-por-contorno-guarda-conferida.test.ts — a guarda da chapa do `aberturaPorContorno` (plano `docs/modelar/planos/2026-11-26-operacoes-repartidas-entre…
+- `abertura-por-contorno-guarda.test.ts` — abertura-por-contorno-guarda.test.ts — a guarda da chapa do `aberturaPorContorno` (plano `docs/modelar/planos/2026-11-26-operacoes-repartidas-entre-nucleos.m…
 - `abertura-por-contorno-simetria.test.ts` — abertura-por-contorno-simetria.test.ts — o vão por contorno que segue a simetria declarada (`simetria: 'x'` do passo `aberturaPorContorno`) e a costura da su…
 - `abertura-por-contorno.js` — abertura-por-contorno.js (operação) — `aberturaPorContorno`: um vão na chapa pela curva que a receita desenha numa vista, sem depender das linhas da gaiola. …
 - `abertura-por-contorno.test.ts` — abertura-por-contorno.test.ts — a operação `aberturaPorContorno` na peça de teste `tools/fixtures/abertura-de-prova/`, pelos gates do plano da abertura de co…
@@ -1232,7 +1605,9 @@
 - `arredondar-chapa-furada.test.ts` — arredondar-chapa-furada.test.ts — as três recusas que sobravam ao arredondar as arestas de uma chapa de 6 mm com furos oblongos.
 - `arredondar-costura-convexa.test.ts` — arredondar-costura-convexa.test.ts — fatia 7b do plano "União de sólidos": o `arredondarCostura` arredonda também a borda CONVEXA de uma booleana (a beira do…
 - `arredondar-costura-no.test.ts` — arredondar-costura-no.test.ts — o `arredondarCostura` no nó de tubos (plano da costura em nó de tubos, 2026-11-15). Medido na fatia 1: a malha fecha com dois…
+- `arredondar-costura-placa-e-barril.test.ts` — arredondar-costura-placa-e-barril.test.ts — a opção `limpar` do arredondarCostura numa placa de janelas unida à parede de um barril.
 - `arredondar-costura-pontas.test.ts` — arredondar-costura-pontas.test.ts — a ponta solta do arredondamento por fatias. A fixture é a coluna do braço robótico reduzida ao essencial: um disco de eix…
+- `arredondar-costura-pular.test.ts` — arredondar-costura-pular.test.ts — `pularOQueNaoCabe`: onde nenhum raio coube, o passo recusava a costura inteira (e tudo que citava a origem do arredondamen…
 - `arredondar-costura-tubos-altos.test.ts` — arredondar-costura-tubos-altos.test.ts — dois tubos de mesmo diâmetro em T, o vertical mais alto que o raio, unidos e arredondados. Com 144 lados as geratriz…
 - `arredondar-costura.test.ts` — arredondar-costura.test.ts — fatia 4 do plano "União de sólidos": o encontro côncavo de uma união é arredondado com raio declarado, e o `liso` com ângulo não…
 - `arredondar-facetado.test.ts` — arredondar-facetado.test.ts — arredondarAresta numa forma facetada não devolve a face vizinha torta. O arco anda no plano perpendicular à aresta e o canto da…
@@ -1245,7 +1620,9 @@
 - `booleana-juntas-vizinhas-da-bicicleta.test.mjs` — As uniões das juntas soldadas do quadro da bicicleta em medidas vizinhas das que sempre funcionaram: a coroa do garfo a 396 e a 404 mm e o topo dos estais a …
 - `booleana-quebras-de-sombra.test.ts` — booleana-quebras-de-sombra.test.ts — defeito achado na carcaça da empilhadeira em 2026-11-10: a booleana sobre um corpo subdividido com vinco vivo deixava em…
 - `booleanas-carga.test.ts` — booleanas-carga.test.ts — fatia 5 do plano "União de sólidos". O núcleo carrega a Manifold sozinho, por await no topo de `manifold.js`: quem só importa a fac…
+- `booleanas-por-escala.test.mjs` — booleanas-por-escala.test.mjs — teste de propriedade da booleana em geometria gerada por sementes fixas, em várias escalas (plano da booleana conferida por v…
 - `booleanas-revisao-2.test.ts` — booleanas-revisao-2.test.ts — regressões da segunda revisão adversarial das booleanas (2026-09-29): tolerâncias que dependiam da posição, costura mista que s…
+- `booleanas-varreduras.test.ts` — booleanas-varreduras.test.ts — as varreduras que a booleana deixou de repetir (plano das operações repartidas entre núcleos, fatia 3): os vértices soltos ach…
 - `booleanas.js` — booleanas.js — `unir`, `subtrair` e `intersectar`: dois ou mais SÓLIDOS fechados viram uma superfície fechada só, sem face interna.
 - `booleanas.test.ts` — booleanas.test.ts — fatias 1 a 3 do plano "União de sólidos" (docs/modelar/planos/encerrados/2026-09-28-uniao-de-solidos.md). A fixture é neutra: dois cubos …
 - `cantos-arredondados.js` — cantos-arredondados.js — o remate do vértice onde duas ou três arestas arredondadas (ou chanfradas) se encontram.
@@ -1283,6 +1660,7 @@
 - `subdivisao-limite.test.ts` — subdivisao-limite.test.ts — a recusa do passo `subdivisao` que gera mais vértices ou faces que o limite do passo. Precisa de uma gaiola de 576 quadros no nív…
 - `subdivisao-recusas.test.ts` — subdivisao-recusas.test.ts — cada recusa de entrada do passo `subdivisao` com a entrada ruim e o campo que a recusa cita. A revisão das verificações (2026-11…
 - `subdivisao.js` — subdivisao.js (operação) — gera uma superfície Catmull-Clark com vincos a partir de uma gaiola declarada. A geometria sai de `procedural/nucleo/subdivisao.js…
+- `tolerancias-da-booleana.js` — tolerancias-da-booleana.js: a tabela única das tolerâncias numéricas de `booleanas.js`.
 - `transformacoes.js` — transformacoes.js — operações do grupo, isoladas por serviços explícitos do núcleo.
 - `triangulacao-sem-leque.test.ts` — triangulacao-sem-leque.test.ts — face plana grande (tampa de superelipse, pedaço de união) não sai em leque: grau máximo por canto e ângulo mínimo dos triâng…
 - `uniao-lateral-rente.test.ts` — uniao-lateral-rente.test.ts — `unir` com laterais coplanares (rentes). Caso do ombro do braço robótico: coluna e braço com a MESMA meia largura. A saída tem …
@@ -1322,6 +1700,14 @@
 
 - `alvo.md` — Alvo do abajur de mesa
 
+## procedural/pecas/alternador/
+
+- `receita.js` — alternador: alternador automotivo de 12 V, peça inteira. Referencial do acervo: Y para cima, chão em y 0 (o fundo da bucha do pé de baixo), eixo do rotor em …
+
+## procedural/pecas/alternador/referencias/
+
+- `alvo.md` — Alvo do alternador
+
 ## procedural/pecas/ambulancia/
 
 - `receita.js` — ambulancia — ambulância estilizada: cabine de picape na frente e baú alto, mais largo e mais alto, atrás. O baú é branco com faixa vermelha e faixa cinza, te…
@@ -1329,6 +1715,14 @@
 ## procedural/pecas/ambulancia/referencias/
 
 - `alvo.md` — Alvo: ambulancia
+
+## procedural/pecas/amortecedor-dianteiro/
+
+- `receita.js` — amortecedor-dianteiro — conjunto McPherson de uma peça só, com oito partes: corpo, suporteInferior, pratoInferior, haste, coifa, mola, pratoSuperior e coxim.…
+
+## procedural/pecas/amortecedor-dianteiro/referencias/
+
+- `alvo.md` — Alvo do amortecedor dianteiro
 
 ## procedural/pecas/aviao/
 
@@ -1437,6 +1831,90 @@
 ## procedural/pecas/bicicleta-urbana/referencias/
 
 - `alvo.md` — Alvo da bicicleta urbana
+
+## procedural/pecas/biela-de-motor/
+
+- `receita.js` — biela-de-motor — biela de motor com bucha, capa e dois parafusos, peça inteira.
+
+## procedural/pecas/biela-de-motor/referencias/
+
+- `alvo.md` — Alvo da biela de motor
+
+## procedural/pecas/braco-de-prova/comum/
+
+- `blocos.mjs` — blocos.js — o tradutor comum das partes do braço de prova: cada forma da TABELA de uma parte, em milímetros, vira os passos do núcleo (caixa chanfrada ou cil…
+
+## procedural/pecas/braco-de-prova/partes/base/
+
+- `receita.js` — braco-de-prova/base — a base redonda e baixa do braço de prova, oca, com a eletrônica dentro e o botão de parada no topo.
+
+## procedural/pecas/braco-de-prova/partes/base/rodadas/
+
+- `receita-01.js` — braco-de-prova/base — a base redonda e baixa do braço de prova, oca, com a eletrônica dentro e o botão de parada no topo.
+
+## procedural/pecas/braco-de-prova/partes/elo1/
+
+- `receita.js` — braco-de-prova/elo1 — o primeiro elo, um perfil em U aberto em cima, cinza-escuro, de 150 mm entre o eixo do ombro e o do cotovelo, girando entre as paredes …
+
+## procedural/pecas/braco-de-prova/partes/elo1/rodadas/
+
+- `receita-01.js` — braco-de-prova/elo1 — o primeiro elo, um perfil em U aberto em cima, cinza-escuro, de 150 mm entre o eixo do ombro e o do cotovelo, girando entre as paredes …
+
+## procedural/pecas/braco-de-prova/partes/elo2/
+
+- `receita.js` — braco-de-prova/elo2 — o segundo elo, outro perfil em U cinza-escuro, de 150 mm do eixo do cotovelo até a ponta, com o eixo do cotovelo e as tampas laranja da…
+
+## procedural/pecas/braco-de-prova/partes/elo2/rodadas/
+
+- `receita-01.js` — braco-de-prova/elo2 — o segundo elo, outro perfil em U cinza-escuro, de 150 mm do eixo do cotovelo até a ponta, com o eixo do cotovelo e as tampas laranja da…
+
+## procedural/pecas/braco-de-prova/partes/garfo/
+
+- `receita.js` — braco-de-prova/garfo — o garfo do ombro: duas paredes laranja de 12 mm, a 90 mm uma da outra, presas no topo da base.
+
+## procedural/pecas/braco-de-prova/partes/garfo/rodadas/
+
+- `receita-01.js` — braco-de-prova/garfo — o garfo do ombro: duas paredes laranja de 12 mm, a 90 mm uma da outra, presas no topo da base.
+
+## procedural/pecas/braco-de-prova/partes/garra/
+
+- `receita.js` — braco-de-prova/garra — a garra como volume, um bloco de 40 × 45 × 40 mm na ponta do segundo elo.
+
+## procedural/pecas/braco-de-prova/partes/garra/rodadas/
+
+- `receita-01.js` — braco-de-prova/garra — a garra como volume, um bloco de 40 × 45 × 40 mm na ponta do segundo elo.
+
+## procedural/pecas/braco-de-prova/partes/motor-cotovelo/
+
+- `receita.js` — braco-de-prova/motor-cotovelo — o NEMA 17 do cotovelo, preso do lado de fora da parede de trás do primeiro elo, perto do ombro, com o eixo entrando no U.
+
+## procedural/pecas/braco-de-prova/partes/motor-cotovelo/rodadas/
+
+- `receita-01.js` — braco-de-prova/motor-cotovelo — o NEMA 17 do cotovelo, preso do lado de fora da parede de trás do primeiro elo, perto do ombro, com o eixo entrando no U.
+
+## procedural/pecas/braco-de-prova/partes/motor-ombro/
+
+- `receita.js` — braco-de-prova/motor-ombro — o NEMA 23 com a redução planetária de 5:1, deitados no eixo do ombro, do lado de fora da parede da frente do garfo.
+
+## procedural/pecas/braco-de-prova/partes/motor-ombro/rodadas/
+
+- `receita-01.js` — braco-de-prova/motor-ombro — o NEMA 23 com a redução planetária de 5:1, deitados no eixo do ombro, do lado de fora da parede da frente do garfo.
+
+## procedural/pecas/braco-de-prova/partes/rolamento/
+
+- `receita.js` — braco-de-prova/rolamento — o rolamento do lado de trás do ombro, na face de fora da parede de trás do garfo.
+
+## procedural/pecas/braco-de-prova/partes/rolamento/rodadas/
+
+- `receita-01.js` — braco-de-prova/rolamento — o rolamento do lado de trás do ombro, na face de fora da parede de trás do garfo.
+
+## procedural/pecas/braco-de-prova/partes/transmissao/
+
+- `receita.js` — braco-de-prova/transmissao — as polias GT2 de 20 e 80 dentes e a correia de 6 mm do cotovelo, à mostra dentro do U do primeiro elo.
+
+## procedural/pecas/braco-de-prova/partes/transmissao/rodadas/
+
+- `receita-02.js` — braco-de-prova/transmissao — as polias GT2 de 20 e 80 dentes e a correia de 6 mm do cotovelo, à mostra dentro do U do primeiro elo.
 
 ## procedural/pecas/braco-robotico/
 
@@ -1775,6 +2253,22 @@
 
 - `alvo.md` — Alvo do copo de vidro
 
+## procedural/pecas/disco-de-embreagem/
+
+- `receita.js` — disco-de-embreagem: disco de embreagem com amortecedor de torção, peça inteira de cinco partes (revestimento, chapaDeArraste, cubo, molas, placas). REFERENCI…
+
+## procedural/pecas/disco-de-embreagem/referencias/
+
+- `alvo.md` — Alvo do disco de embreagem
+
+## procedural/pecas/disco-de-freio-ventilado/
+
+- `receita.js` — disco-de-freio-ventilado: disco de freio de uma parte só (`disco`). Eixo da roda em Y, chão em y = 0, pista de y 0 a 24 e chapéu para cima até y 48. Tabela e…
+
+## procedural/pecas/disco-de-freio-ventilado/referencias/
+
+- `alvo.md` — Alvo do disco de freio ventilado
+
 ## procedural/pecas/empilhadeira/
 
 - `ALINHAMENTO.md` — Empilhadeira — alinhamento
@@ -1951,6 +2445,31 @@
 
 - `roteiro.md` — Roteiro da análise
 
+## procedural/pecas/escrivaninha-com-gaveta/
+
+- `receita.js` — escrivaninha-com-gaveta — escrivaninha de carvalho de 1200 por 600 mm de tampo e 750 mm de altura, com quatro pés retos, uma saia de quatro travessas, tampo …
+
+## procedural/pecas/escrivaninha-com-gaveta/referencias/
+
+- `alvo.md` — Alvo da escrivaninha com gaveta
+
+## procedural/pecas/esqueleto-humanoide/
+
+- `DOSSIE.md` — Dossiê: esqueleto-humanoide
+- `receita.js` — receita.js — a peça de bolas e bastões do esqueleto humanoide, na pose zero. Lê o esqueleto resolvido que `npm run esqueleto -- --proporcoes=procedural/pecas…
+
+## procedural/pecas/esqueleto-humanoide/referencias/
+
+- `alvo.md` — Alvo do esqueleto humanoide
+
+## procedural/pecas/filtro-de-oleo/
+
+- `receita.js` — filtro-de-oleo: filtro de óleo de rosca de 76 x 80 mm, de pé sobre a junta. Referencial do acervo: Y para cima, chão em y 0 (a face de baixo da junta), eixo …
+
+## procedural/pecas/filtro-de-oleo/referencias/
+
+- `alvo.md` — Alvo do filtro de óleo
+
 ## procedural/pecas/freezer-horizontal/
 
 - `receita.js` — freezer-horizontal — freezer horizontal de tampo: corpo branco sobre o chão, junta escura que cobre o topo do corpo, tampo arredondado assentado sobre a junt…
@@ -2073,6 +2592,14 @@
 
 - `alvo.md` — Alvo do jipe-aberto
 
+## procedural/pecas/junta-do-cabecote/
+
+- `receita.js` — junta-do-cabecote — junta de cabeçote multicamada de aço para motor de quatro cilindros em linha, peça inteira.
+
+## procedural/pecas/junta-do-cabecote/referencias/
+
+- `alvo.md` — Alvo da junta do cabeçote
+
 ## procedural/pecas/kukri/
 
 - `receita.js` — kukri — faca de lâmina curva de desenho moderno, deitada, em duas partes: `lamina` e `cabo`. A lâmina é uma `chapaDeContorno` (o contorno da foto, o chanfro …
@@ -2100,6 +2627,22 @@
 ## procedural/pecas/lavadora-secadora-branca/referencias/
 
 - `alvo.md` — Alvo: lavadora e secadora branca de porta frontal
+
+## procedural/pecas/mesa-de-centro-oval/
+
+- `receita.js` — mesa-de-centro-oval — mesa de centro de luxo: tampo de mármore oval de pista (1200 por 600 mm), quatro pés de latão com capitel e sapata em degrau, aro infer…
+
+## procedural/pecas/mesa-de-centro-oval/referencias/
+
+- `alvo.md` — Alvo da mesa de centro oval
+
+## procedural/pecas/mesa-de-jantar/
+
+- `receita.js` — mesa-de-jantar — mesa de jantar retangular de carvalho maciço: tampo de 1800 por 900 mm com 30 mm de espessura, quatro pés de 70 mm que afinam até 45 mm no c…
+
+## procedural/pecas/mesa-de-jantar/referencias/
+
+- `alvo.md` — Alvo da mesa de jantar
 
 ## procedural/pecas/mesa-quadrada-escura/
 
@@ -2157,6 +2700,14 @@
 
 - `alvo.md` — Alvo: picape-plataforma
 
+## procedural/pecas/pistao-de-motor/
+
+- `receita.js` — pistao-de-motor — pistão de motor com pino e três anéis: cabeça com dois rebaixos de válvula, três canaletas de anel, saia lisa oca, cubos do pino nas latera…
+
+## procedural/pecas/pistao-de-motor/referencias/
+
+- `alvo.md` — Alvo do pistão de motor
+
 ## procedural/pecas/poltrona-moderna-branca/
 
 - `receita.js` — poltrona-moderna-branca — poltrona de estofado com dois braços, assento e encosto sobre uma base, com quatro pés de madeira.
@@ -2189,9 +2740,18 @@
 
 - `alvo.md` — Alvo do prato fundo
 
+## procedural/pecas/radiador/
+
+- `receita.js` — radiador: radiador de alumínio de fluxo cruzado, núcleo de 600 x 400 x 40 mm entre dois tanques de 50 mm, peça inteira. Referencial do acervo: Y para cima, c…
+
+## procedural/pecas/radiador/referencias/
+
+- `alvo.md` — Alvo do radiador
+
 ## procedural/pecas/robo-humanoide/
 
 - `ALINHAMENTO.md` — Robô humanoide, braço direito: rodada de alinhamento
+- `DOSSIE.md` — Dossiê: robo-humanoide
 
 ## procedural/pecas/robo-humanoide/partes/antebraco/
 
@@ -2237,6 +2797,19 @@
 
 - `alvo.md` — Alvo do braço direito do robô humanoide
 - `braco-proporcao.esboco.mjs` — braco-proporcao.esboco.mjs — as opções de proporção do braço direito do robô humanoide, em blocos sobre o esqueleto.
+
+## procedural/pecas/roda-esportiva/
+
+- `DOSSIE.md` — Dossiê: roda-esportiva
+- `receita.js` — roda-esportiva — roda de liga leve de 19 polegadas com pneu 245/40 R19, etapa 1 (aro, raios, tampa central, parafusos, válvula e pneu), nas duas variantes do…
+
+## procedural/pecas/roda-esportiva/referencias/
+
+- `alvo.md` — Alvo da roda esportiva
+
+## procedural/pecas/roda-esportiva/rodadas/
+
+- `receita-06.js` — roda-esportiva — roda de liga leve de 19 polegadas com pneu 245/40 R19, etapa 1 (aro, raios, tampa central, parafusos, válvula e pneu), nas duas variantes do…
 
 ## procedural/pecas/sedan-chassi-e-lataria/
 
@@ -2347,6 +2920,14 @@
 
 - `alvo.md` — trator — alvo
 
+## procedural/pecas/turbocompressor/
+
+- `receita.js` — turbocompressor — turbocompressor de carro de passeio de uma peça só, com seis partes: carcacaCompressor, rotorCompressor, miolo, carcacaTurbina, linhas e ab…
+
+## procedural/pecas/turbocompressor/referencias/
+
+- `alvo.md` — Alvo do turbocompressor
+
 ## procedural/pecas/vaso-de-ceramica/
 
 - `receita.js` — vaso-de-ceramica — vaso de cerâmica terracota de uma parte (`vaso`). O combinado está em `referencias/alvo.md`.
@@ -2354,6 +2935,14 @@
 ## procedural/pecas/vaso-de-ceramica/referencias/
 
 - `alvo.md` — Alvo do vaso de cerâmica
+
+## procedural/pecas/vela-de-ignicao/
+
+- `receita.js` — vela-de-ignicao — vela de ignição de 85 mm, M14 x 1,25, em seis partes empilhadas no mesmo eixo: terminal, isolador, sextavado, arruela, rosca e eletrodos.
+
+## procedural/pecas/vela-de-ignicao/referencias/
+
+- `alvo.md` — Alvo da vela de ignição
 
 ## procedural/servicos/
 
@@ -2419,13 +3008,16 @@
 - `derivar-roteiro-revalidacao.js` — derivar-roteiro-revalidacao.js — transforma impacto local em ações explícitas.
 - `descrever-montagem-resolvida.js` — descrever-montagem-resolvida.js — projeta a árvore interna em contexto JSON para IA.
 - `descrever-partes.js` — descrever-partes.js — mede uma peça da Oficina POR NOME de parte, sem Three.js: caixa alinhada aos eixos, centro, dimensões e faces de cada parte, e a folga …
+- `descrever-partes.test.mjs` — descrever-partes.test.mjs — a relação entre partes confirmada corpo a corpo.
 - `descricao-do-gesto.js` — descricao-do-gesto.js — o que a pessoa fez na bancada, dito em palavras geométricas com números.
 - `descricao-do-gesto.test.js` — Uma caixa de 1 m de lado com um anel no meio da altura, numa parte só. O anel existe porque sem ele a caixa tem dois níveis em y, e com dois níveis um arquei…
 - `diferenca-de-texto.js` — diferenca-de-texto.js — a diferença entre duas versões de um texto, linha a linha, para o registro de rodada guardar o que foi TENTADO.
 - `diferenca-de-texto.test.js` — diferenca-de-texto.test.js — a diferença por linha que o registro de rodada guarda: vazia sem mudança, toda acréscimo na primeira versão, cortada no teto.
 - `dobras-aceitas.js` — dobras-aceitas.js — a dobra, o vinco e o chanfro que a peça declara de propósito, com o motivo.
 - `dobras-aceitas.test.js` — dobras-aceitas.test.js — `PLANO.dobrasAceitas`: o normalizador recusa o que o campo não admite, o plano sem o campo mantém a forma canônica de antes, e a ace…
+- `encaixe-cilindrico-parcial.test.mjs` — Encaixe cilíndrico parcial: o eixo que atravessa uma parede e só depois entra num cubo curto. Sem `encaixeAxial`, o interno precisa cobrir o externo de ponta…
 - `encosto-da-peca.test.mjs` — encosto-da-peca.test.mjs — uma tolerância de "encosta" só para a peça, e a distância do par declarado que não acontece (atrito 5 do RECEITA.md do sedã).
+- `esqueleto-de-bolas.js` — esqueleto-de-bolas.js — a peça de bolas e bastões de um esqueleto de proporção, as poses e o aviso de membro que atravessa outro.
 - `etapas-de-construcao.js` — etapas-de-construcao.js — o que há de comum ao registro de etapas de uma montagem v5: o formato, o erro, as juntas medidas em cada etapa e a próxima etapa a …
 - `etapas-pela-impressao.js` — etapas-pela-impressao.js — o estado de cada etapa de uma montagem v5 como função pura do registro de eventos e do medido agora.
 - `executar-receita-barras.test.mjs` — executar-receita-barras.test.mjs — a estruturaDeBarras na receita de peça: o tubo entre dois pontos, com as pontas fechadas pela operação.
@@ -2483,6 +3075,8 @@
 - `porta-confere-forma.test.js` — porta-confere-forma.test.js — a porta no lugar passa, a porta deslocada do plano e a de raio errado reprovam, e as portas das partes fixas do braço passam.
 - `porta-na-chapa-dobrada.test.js` — porta-na-chapa-dobrada.test.js — a porta de uma peça de chapa dobrada sai da origem da chapa: o plano sobre uma aba e o anel e o cilindro sobre um rolo de 27…
 - `portas-estendidas.test.js` — portas-estendidas.test.js — suíte de testes completa para portas estendidas do núcleo: plano de apoio, padrão de furos, trilho e classes de ajuste.
+- `pose-de-montagem.js` — pose-de-montagem.js — a conta de pose única: a montagem resolvida levada a uma pose, juntas em cadeia incluídas.
+- `pose-de-montagem.test.js` — pose-de-montagem.test.js — a conta de pose única: a rotação de Rodrigues, a junta de revolução e a prismática, as juntas em cadeia e as de centro coincidente…
 - `posicao-por-porta.js` — posicao-por-porta.js — a pose de uma instância derivada do encaixe de uma porta dela numa porta de outra instância já construída.
 - `primitivas-forma-global.js` — Primitivas do nível zero na forma global N2: cone (com tronco), esfera, anel, revolução de perfil, extrusão de perfil côncavo e tubo por pontos com raio de c…
 - `protocolo-revalidacao.js` — protocolo-revalidacao.js — contrato puro da R00, sem persistência ou efeitos.
@@ -2695,10 +3289,12 @@
 ## tools/
 
 - `CLAUDE.md` — Ferramentas: o que só vale nesta pasta
-- `README.md` — tools/ — ferramentas do Modelar e do núcleo herdado
+- `README.md` — tools/ — as ferramentas do Modelar
 - `ambiente.mjs` — ambiente.mjs — lê uma variável de ambiente pelo nome novo (`MODELAR_*`) e aceita o antigo (`MECANIFICA_*`) com aviso.
 - `ambiente.test.mjs` — ambiente.test.mjs — o nome novo vale, o antigo vale com um aviso só por nome, e o vazio conta como ausente.
 - `gates.mjs` — gates.mjs — roda TODOS os gates e relata TODOS, em vez de parar no primeiro.
+- `processos-da-maquina.mjs` — processos-da-maquina.mjs — quantas execuções as ferramentas que percorrem o acervo (a guarda do acervo, a aprovação da família e as baterias de teste) rodam …
+- `processos-da-maquina.test.mjs` — processos-da-maquina.test.mjs — a conta do número de processos pelos núcleos e pela memória, e o pedido em MODELAR_PROCESSOS.
 - `testes-lentos.mjs` — testes-lentos.mjs — a lista dos arquivos de teste que saem da bateria padrão, e o comando que roda cada uma das duas.
 - `testes-lentos.test.mjs` — testes-lentos.test.mjs — a lista dos lentos aponta para arquivos que existem, e a bateria dos lentos roda todos onde precisa.
 - `vitest-duracoes.mjs` — vitest-duracoes.mjs — repórter do Vitest que grava a duração de cada arquivo de teste.
@@ -2749,6 +3345,7 @@
 
 - `ambiente-python.test.mjs` — ambiente-python.test.mjs — do_ambiente (tools/blender/ambiente.py), o par em Python de doAmbiente: o nome novo vale, o antigo vale com um aviso só por nome n…
 - `blender.test.mjs` — blender.test.mjs — as ferramentas opcionais do Blender em tools/blender: o oráculo da subdivisão regera a fixture, a régua dá zero na identidade, acusa a ver…
+- `cabo-vivo.test.mjs` — cabo-vivo.test.mjs — o script do Blender do cabo vivo (`modulos/exportador-gltf/blender/cabo-vivo.py`): exporta o glTF da junta com cabo (arranjo que passa),…
 - `caixa-de-prova.mjs` — caixa-de-prova.mjs — a forma simétrica em x, desenhada por código, com que se prova que o pacote cego sai simétrico: uma caixa oca de chapa sem espessura, co…
 - `chapa-com-abertura-de-prova.mjs` — chapa-com-abertura-de-prova.mjs — a forma desenhada por código com que se prova a conferência do refino: uma chapa plana de 1 m (x) por 0,6 m (y), com a face…
 - `chapa-com-amassado-de-prova.mjs` — chapa-com-amassado-de-prova.mjs — a forma desenhada por código com que se prova a luz rasante e a curvatura da lataria: uma chapa de 1 m (x) por 0,6 m (y), d…
@@ -2784,6 +3381,11 @@
 
 - `catalogo-extensoes.test.mjs` — catalogo-extensoes.test.mjs — o catálogo gerado traz as cinco extensões de procedural/extensoes/, marcadas como extensão e com a ligação, e o schema do catál…
 - `gerar-catalogo-capacidades.mjs` — Gera projeções publicáveis. O motor permanece puro; somente esta borda lê e escreve disco.
+
+## tools/ci/
+
+- `geradores-sem-pacote.test.mjs` — geradores-sem-pacote.test.mjs — cada gerador que o passo "Juntar à main" do CI roda (`GERADORES_DO_REPOSITORIO` em juntar-a-main.sh) carrega sem `node_module…
+- `juntar-a-main.test.mjs` — juntar-a-main.test.mjs — o passo de juntar à main do CI em repositórios de verdade: avança a main quando ela não andou, junta a main andada ao ramo e dispara…
 
 ## tools/fixtures/
 
@@ -2841,10 +3443,65 @@
 - `receita.js` — materiais-do-furgao-opcoes/receita.js — peça de prova das opções de material dos grupos do furgão ainda em cor chapada (plano de materiais realistas, etapa d…
 - `receita.test.mjs` — receita.test.mjs — a peça de prova das opções de material do furgão passa pelo normalizador, entrega as partes de cada grupo e opção e abre na bancada como e…
 
+## tools/fixtures/acervo/peca-c01/
+
+- `receita.js` — aviao/fuselagem — o casco do avião de pequeno porte, com o para-brisa rente e o montante dele, as oito janelas, a porta traseira e a barbatana ventral.
+
+## tools/fixtures/acervo/peca-c02/
+
+- `receita.js` — aviao/fuselagem — o casco do avião de pequeno porte, com o para-brisa rente e o montante dele, as oito janelas, a porta traseira e a barbatana ventral.
+
+## tools/fixtures/acervo/peca-c03/
+
+- `receita.js` — empilhadeira/cilindro-elevacao — o cilindro de elevação livre da torre da empilhadeira, no centro, entre os canais: a camisa de Ø 60 sentada na travessa de b…
+
+## tools/fixtures/acervo/peca-c04/
+
+- `receita.js` — empilhadeira/cilindro-elevacao — o cilindro de elevação livre da torre da empilhadeira, no centro, entre os canais: a camisa de Ø 60 sentada na travessa de b…
+
+## tools/fixtures/acervo/peca-c05/
+
+- `receita.js` — empilhadeira/cilindro-elevacao — o cilindro de elevação livre da torre da empilhadeira, no centro, entre os canais: a camisa de Ø 60 sentada na travessa de b…
+
+## tools/fixtures/acervo/peca-c06/
+
+- `receita.js` — roda-esportiva — roda de liga leve de 19 polegadas com pneu 245/40 R19, etapa 1 (aro, raios, tampa central, parafusos, válvula e pneu), nas duas variantes do…
+
+## tools/fixtures/acervo/peca-c07/
+
+- `receita.js` — aviao/fuselagem — o casco do avião de pequeno porte, com o para-brisa rente e o montante dele, as oito janelas, a porta traseira e a barbatana ventral.
+
 ## tools/fixtures/acervo/peca-de-prova/
 
 - `receita.js` — peca-de-prova/receita.js — a peça que as guardas de navegador usam.
 - `receita.test.mjs` — receita.test.mjs — a peça de prova cumpre o que as guardas exigem dela.
+
+## tools/fixtures/ajuste-esparso/
+
+- `gaiola-grande.mjs` — gaiola-grande.mjs — a gaiola grande e escalável do plano do ajuste esparso, sem objeto: a casca simétrica neutra das chapas de prova (`definicaoDaChapaSimetr…
+
+## tools/fixtures/atuador-de-junta/
+
+- `duas-juntas.mjs` — duas-juntas.mjs — a montagem de prova de duas juntas do atuador de junta: o atuador B preso pela flange de fixação na flange de saída do atuador A, com os fu…
+- `duas-juntas.test.mjs` — duas-juntas.test.mjs — a montagem de prova de duas juntas do atuador de junta: a furação de B casa com a da saída de A, as peças só encostam onde assentam, e…
+- `exportacao.test.mjs` — exportacao.test.mjs — o gate 4 do plano do atuador de junta: a montagem de prova de duas juntas sai abaixo de dez segundos, e cada peça dela e o servo médio …
+
+## tools/fixtures/cabo/
+
+- `casos-vistas.mjs` — casos-vistas.mjs — as imagens do cabo para a aprovação da pessoa, em tools/bancadas/out/cabos-fatia8/ (fora do git), pelo raster em JavaScript de `vista-rapi…
+- `casos.mjs` — casos.mjs — os casos de prova da família `cabo`: cada um é uma chamada com só o que difere dos padrões (as pontas em milímetro, a direção de saída de cada po…
+- `junta-com-cabo-alinhamento.test.mjs` — junta-com-cabo-alinhamento.test.mjs — a régua de alinhamento da ponta do cabo com a saída real da peça: a porta tem de ficar no centro da face plana em que p…
+- `junta-com-cabo-curso-fino.test.mjs` — junta-com-cabo-curso-fino.test.mjs — o curso amostrado mais fino perto das peças: o cabo de 200 mm atravessa a carcaça A só de 157° a 203° (curso de 100° a 2…
+- `junta-com-cabo-falhas.test.mjs` — junta-com-cabo-falhas.test.mjs — gate 3 do plano dos cabos, os arranjos feitos para falhar entre as portas reais dos atuadores: a conferência do curso acusa …
+- `junta-com-cabo-gltf.mjs` — junta-com-cabo-gltf.mjs — a montagem de prova do cabo na junta exportada como glTF: os dois atuadores com as duas juntas (a A de −90° a 90° e a B dentro das …
+- `junta-com-cabo-vistas.mjs` — junta-com-cabo-vistas.mjs — as vistas do cabo na junta, em tools/bancadas/out/cabos-na-junta/ (fora do git), pela imagem de trabalho de `vista-rapida.mjs` (r…
+- `junta-com-cabo.mjs` — junta-com-cabo.mjs — a montagem de prova do cabo na junta: os dois atuadores de junta de `duas-juntas.mjs` (o de 100 mm e o B preso na saída dele) com o curs…
+- `junta-com-cabo.test.mjs` — junta-com-cabo.test.mjs — gate 3 do plano dos cabos, o arranjo que passa: dois atuadores de junta de 100 mm (a montagem de `duas-juntas.mjs`) com um cabo pre…
+
+## tools/fixtures/casca-chapa-e-gabinete/
+
+- `gabinete-de-chapa.mjs` — gabinete-de-chapa.mjs — o gabinete de chapa da fatia 3 do plano de casca, chapa e gabinete, com os cantos abertos do alívio, como sai da dobradeira (sem a so…
+- `gabinete-de-chapa.test.mjs` — gabinete-de-chapa.test.mjs — o gabinete de chapa: a base e a tampa saem cada uma num pedaço só, e a tampa só encosta na base, com as abas por fora das da bas…
 
 ## tools/fixtures/comparar-com-prancha/
 
@@ -2984,6 +3641,16 @@
 
 - `receita.js` — correcao-de-superficie/rede-tres-no-no/receita.js — a chapa de prova 'rede-tres-no-no' de `../chapas.mjs`, onde estão a forma e a continuidade declarada.
 
+## tools/fixtures/corrente-e-esteira/
+
+- `exportacao.test.mjs` — exportacao.test.mjs — o gate 4 do plano de corrente e esteira: a transmissão por corrente de prova e a esteira de prova saem abaixo de dez segundos e em STEP…
+- `transmissao.mjs` — transmissao.mjs — a transmissão por corrente de prova: as duas rodas dentadas e a corrente da `transmissaoPorCorrente`, postas pelo `instanciaDeFamilia`, com…
+- `transmissao.test.mjs` — transmissao.test.mjs — a fatia 2 do plano de corrente e esteira: a corrente 08B entre rodas de 18 e 36 dentes fecha com um número par de elos, cada trecho re…
+
+## tools/fixtures/corte-das-aberturas/
+
+- `prova-da-guarda.ts` — prova-da-guarda.ts — o que os testes da guarda da chapa do `aberturaPorContorno` repartem (plano `docs/modelar/planos/2026-11-26-operacoes-repartidas-entre-n…
+
 ## tools/fixtures/costuras-e-furos/
 
 - `medir.mjs` — medir.mjs — executa uma peça de prova de `tools/fixtures/costuras-e-furos/` e devolve os números das três réguas de malha mais a contagem de arestas soltas, …
@@ -3067,6 +3734,72 @@
 
 - `alvo.md` — Alvo
 
+## tools/fixtures/dossie/documentos/modelar/banco-de-provas/estudo-de-prova/
+
+- `ATRITOS.md` — Estudo de prova: atritos
+- `README.md` — Estudo de prova
+
+## tools/fixtures/dossie/documentos/modelar/decisoes/
+
+- `PLANOS-ENCERRADOS.md` — Planos encerrados
+
+## tools/fixtures/dossie/documentos/modelar/planos/
+
+- `2026-11-20-plano-da-prova.md` — Plano da prova
+- `2026-11-22-plano-de-ferramenta.md` — Plano de ferramenta
+
+## tools/fixtures/dossie/procedural/pecas/objeto-com-partes/
+
+- `DOSSIE.md` — Dossiê: objeto-com-partes
+
+## tools/fixtures/dossie/procedural/pecas/objeto-com-partes/partes/base/
+
+- `receita.js` — receita de fixture do dossiê: uma parte de um objeto de várias partes.
+
+## tools/fixtures/dossie/procedural/pecas/objeto-com-partes/partes/tampa/
+
+- `receita.js` — receita de fixture do dossiê: uma parte de um objeto de várias partes.
+
+## tools/fixtures/dossie/procedural/pecas/objeto-de-prova/
+
+- `ALINHAMENTO.md` — Objeto de prova: alinhamento
+- `DOSSIE.md` — Dossiê: objeto-de-prova
+- `receita.js` — receita de fixture do dossiê: duas partes, uma com sólido modificado e unido.
+
+## tools/fixtures/elementos-de-maquina/
+
+- `mesa-linear.mjs` — mesa-linear.mjs — a mesa linear de prova do plano de elementos de máquina, em milímetro na montagem e metro na receita.
+- `mesa-linear.test.mjs` — mesa-linear.test.mjs — o gate de saída do plano de elementos de máquina: a mesa linear de prova sai com as quatro famílias (perfil, guia, rolamento no mancal…
+
+## tools/fixtures/elo-entre-juntas/
+
+- `elo-com-desvio-curso.test.mjs` — elo-com-desvio-curso.test.mjs — o curso das duas juntas, de −180° a 180°, de cada peça de prova do elo com desvio (a canela a 25°, a canela no teto de 90° e …
+- `elo-com-desvio.mjs` — elo-com-desvio.mjs — as peças de prova do elo com desvio: o elo da canela do esqueleto humanoide aprovado (431 mm entre os planos das flanges, `comprimentoDa…
+- `elo-com-desvio.test.mjs` — elo-com-desvio.test.mjs — as peças de prova do elo com desvio: a canela com o joelho a 25 graus, a canela no teto de 90 graus e o elo curto no desvio máximo …
+- `elo-de-chapa-vistas.mjs` — elo-de-chapa-vistas.mjs — as vistas da coxa em chapa (a de `elo-de-chapa.mjs`), montada entre os dois atuadores e a chapa sozinha, em tools/bancadas/out/pern…
+- `elo-de-chapa.mjs` — elo-de-chapa.mjs — a peça de prova do elo de chapa reta: a coxa do esqueleto humanoide aprovado (431 mm entre os eixos do quadril e do joelho, `comprimentoDa…
+- `elo-de-chapa.test.mjs` — elo-de-chapa.test.mjs — a coxa em chapa (431 mm, a do esqueleto humanoide aprovado, 6 mm de espessura) entre o atuador do quadril e o do joelho (os dois de 1…
+- `elo-de-curva-dupla.mjs` — elo-de-curva-dupla.mjs — as peças de prova do elo de curva dupla: a coxa do esqueleto humanoide aprovado (431 mm entre os planos das flanges, `comprimentoDaC…
+- `elo-de-curva-dupla.test.mjs` — elo-de-curva-dupla.test.mjs — a coxa de curva dupla (431 mm, a do esqueleto humanoide aprovado) entre dois atuadores de junta de 100 mm de eixos paralelos, e…
+- `elo-entre-atuadores.mjs` — elo-entre-atuadores.mjs — a montagem de prova do elo reto: um atuador de junta (a flange de saída), o elo de membro (o antebraço do esqueleto aprovado, de 23…
+- `elo-entre-atuadores.test.mjs` — elo-entre-atuadores.test.mjs — a peça de prova do elo reto: o elo de antebraço (230 mm) entre dois atuadores de junta de 100 mm assenta na porta de saída do …
+- `perna-de-prova-exportacao.test.mjs` — perna-de-prova-exportacao.test.mjs — o gate 4 do plano elo entre juntas: a perna de prova, no referencial do esqueleto, exportada em STEP e em OBJ com as oit…
+- `perna-de-prova.mjs` — perna-de-prova.mjs — a perna de prova do plano elo entre juntas: o quadril, o joelho e o tornozelo (três atuadores de junta de 100 mm) e os dois elos em U, a…
+- `perna-de-prova.test.mjs` — perna-de-prova.test.mjs — o gate 3 e a montagem do gate 4 do plano elo entre juntas: a perna de prova (quadril, joelho, tornozelo, a coxa e a canela em U, de…
+- `perna-estreita-contra-esqueleto-vistas.mjs` — perna-estreita-contra-esqueleto-vistas.mjs — a perna estreita e as bolas e bastões do esqueleto humanoide, na pose zero e na pose "sentado", lado a lado, vis…
+- `perna-estreita-exportacao.test.mjs` — perna-estreita-exportacao.test.mjs — o gate de saída 2 do plano perna estreita: a perna estreita, no referencial do esqueleto, exportada em STEP e em OBJ com…
+- `perna-estreita-pose.test.mjs` — perna-estreita-pose.test.mjs — a conta de pose única (src/autoria/pose-de-montagem.js) contra a do esqueleto de bolas: a posição do eixo de cada junta da per…
+- `perna-estreita-vistas.mjs` — perna-estreita-vistas.mjs — as vistas da perna estreita (a de `perna-estreita.mjs`) no referencial do esqueleto (y para cima, o membro em −y, o corpo para −x…
+- `perna-estreita.mjs` — perna-estreita.mjs — a perna estreita do plano perna estreita: a mesma perna de `perna-de-prova.mjs` (o quadril, o joelho e o tornozelo, três atuadores de ju…
+- `perna-estreita.test.mjs` — perna-estreita.test.mjs — o gate de saída 1 e 2 do plano perna estreita: a perna com a coxa e a canela em chapa (431 mm cada, do esqueleto humanoide aprovado…
+- `perna-gerada.test.mjs` — perna-gerada.test.mjs — a fatia 2 do método dos encaixes: as duas pernas do esqueleto humanoide saem da seção `esqueleto.encaixes` de proporcoes.json, e a pe…
+- `pernas-geradas-vistas.mjs` — pernas-geradas-vistas.mjs — a bacia e as duas pernas geradas dos encaixes do esqueleto (`montagem-gerada.json`), com o resto do esqueleto de bolas e bastões …
+
+## tools/fixtures/esqueleto/
+
+- `encaixes-em-arvore.test.mjs` — encaixes-em-arvore.test.mjs — as juntas que levam outras cadeias (a revisão da fatia 2 dos encaixes): o tronco com atuador leva a cadeia do braço, e girá-lo …
+- `receita.js` — receita.js — a peça de bolas e bastões da fixture do esqueleto, na pose zero. Lê o esqueleto resolvido que `npm run esqueleto -- --proporcoes=tools/fixtures/…
+
 ## tools/fixtures/faces-finas/
 
 - `receita-de-prova.js` — receita-de-prova.js — a receita de prova da contagem de faces finas da medição da rodada.
@@ -3143,6 +3876,11 @@
 ## tools/fixtures/forma-exata/
 
 - `chapa-por-lacos.js` — chapa-por-lacos.js — a peça de comparação do caso A do estudo do método (plano "forma exata antes da malha", fatia 3): uma chapa de contorno curvo de 290 por…
+
+## tools/fixtures/helice/
+
+- `helice.test.mjs` — helice.test.mjs — o caminho helicoidal: raio, passo, voltas, sentido e pontas medidos nos pontos, e o friso que ele dá sai sólido fechado, com o perfil giran…
+- `receita.js` — helice — a peça de teste neutra do caminho helicoidal: o fio redondo de uma mola de espiras encostadas nas pontas e o filete triangular de uma rosca sobre um…
 
 ## tools/fixtures/lataria-com-vinco/
 
@@ -3317,6 +4055,18 @@
 - `poucos-planos-na-quina.js` — poucos-planos-na-quina — a peça de teste do sólido por laços no limite 4, metade dos planos por quarto de quina em planta (tabela em `variantes.js`).
 - `variantes.js` — variantes.js — as tabelas que, sobre a tabela de referência de `../forma.js`, levam a peça de teste do sólido por laços aos limites que a gaiola de laços esc…
 
+## tools/fixtures/transmissao/
+
+- `duas-instancias.test.mjs` — duas-instancias.test.mjs — duas instâncias da mesma família numa receita, a prova da fatia 1 do plano de engrenagem, polia e correia.
+- `exportacao.test.mjs` — exportacao.test.mjs — cada perfil das famílias polia-e-correia, engrenagem e cremalheira sai em STEP facetado e em OBJ pelos exportadores do projeto, com a t…
+- `par-de-engrenagens.mjs` — par-de-engrenagens.mjs — o par de retas de módulo 1 com 20 e 40 dentes e o pinhão de 20 dentes sobre a cremalheira, a prova da fatia 5 do plano de engrenagem…
+- `par-de-engrenagens.test.mjs` — par-de-engrenagens.test.mjs — o par de retas de módulo 1 com 20 e 40 dentes e o pinhão sobre a cremalheira: a distância entre centros medida na malha é a cal…
+- `par-gt2.mjs` — par-gt2.mjs — o par GT2 de 20 e 80 dentes com a correia fechada, a prova da fatia 3 do plano de engrenagem, polia e correia. As duas polias entram pelo `inst…
+- `par-gt2.test.mjs` — par-gt2.test.mjs — o par GT2 de 20 e 80 dentes com a correia fechada: a correia tem número inteiro de dentes e a distância entre centros sai da conta do comp…
+- `par-por-atrito.mjs` — par-por-atrito.mjs — duas polias em V ou duas lisas com a correia fechada, a prova da fatia 3 para as correias sem dentes. `receitaDoParPorAtrito(perfis, dis…
+- `par-por-atrito.test.mjs` — par-por-atrito.test.mjs — as correias sem dentes: a em V assenta no canal pela largura de referência da ISO 4183 com a seção da DIN 2215, uma volta por canal…
+- `pedacos.mjs` — pedacos.mjs — quantos pedaços separados a malha tem: as faces que dividem vértice (na mesma posição, a 0,1 µm) ficam no mesmo pedaço. Uma peça de família sai…
+
 ## tools/fixtures/tres-blocos-vinculados/
 
 - `README.md` — Três blocos vinculados
@@ -3324,6 +4074,14 @@
 ## tools/fixtures/tres-blocos-vinculados/receitas/
 
 - `bloco.js` — bloco.js — o bloco da fixture neutra "três blocos vinculados", nas três variações que ela usa: só pino, furo e pino, e só furo. Um arquivo só gera as três, p…
+
+## tools/fixtures/tubulacao/
+
+- `exportacao.test.mjs` — exportacao.test.mjs — o gate 4 do plano da tubulação: a rede de prova sai abaixo de dez segundos e em STEP facetado e em OBJ pelos exportadores do projeto, c…
+- `rede.mjs` — rede.mjs — a receita de uma rede de tubos: as peças de `pecasDaRede` postas pelo `instanciaDeFamilia`, uma chamada por peça, com a base encadeada e o nome de…
+- `rede.test.mjs` — rede.test.mjs — a fatia 2 do plano da tubulação: o zigue-zague de aço de 2" com três curvas de raio longo e o tampão sai com cada peça no lugar, os tubos no …
+- `tracado.test.mjs` — tracado.test.mjs — a fatia 1 do plano da tubulação: a tabela de bitolas e a leitura do traçado, com a conexão de cada nó, o comprimento de corte de cada trec…
+- `tracados.mjs` — tracados.mjs — os traçados neutros da prova da tubulação: a rede de aço de 2" com duas curvas, um tê e uma redução para 1 1/2", e a de PVC de 50 mm em L. Em …
 
 ## tools/fixtures/uniao-de-tubos/
 
@@ -3362,6 +4120,7 @@
 - `descricoes.test.mjs` — descricoes.test.mjs — a descrição do cabeçalho entra em toda sessão.
 - `estrutura-docs.mjs` — estrutura-docs.mjs — sustenta a separação da documentação por quem a lê.
 - `estrutura-docs.test.mjs` — estrutura-docs.test.mjs — cada gate é visto REPROVANDO antes de ser aceito.
+- `familias-no-comece-aqui.test.mjs` — familias-no-comece-aqui.test.mjs — a página de entrada conta e nomeia as famílias registradas: ela disse "7 famílias" com oito no registro, e só a leitura de…
 - `gates-bateria-curta.test.mjs` — gates-bateria-curta.test.mjs — a bateria curta só roda quando tudo o que mudou é peça ou documento; qualquer outro arquivo, ou não saber o que mudou, roda to…
 - `gates-espelham-ci.test.mjs` — gates-espelham-ci.test.mjs — o comando local `npm run gates` cobre tudo o que o CI executa.
 - `gates-lentos.test.mjs` — gates-lentos.test.mjs — depois do gate `test`, o resumo lista os cinco arquivos de teste mais lentos e avisa o que passa do teto, lendo a duração que o repór…
@@ -3372,17 +4131,26 @@
 - `leitura-obrigatoria.mjs` — leitura-obrigatoria.mjs — quanto cada intenção precisa LER antes de começar.
 - `links.mjs` — links.mjs — o gate de referência: varre todo arquivo rastreado por menções a `<pasta>/<...>.md` sob docs/, procedural/, modulos/, tools/ ou src/ (caminho com…
 - `mapa.mjs` — mapa.mjs — gera docs/MAPA.md: o inventário do repositório com o resumo de cada arquivo. O resumo NÃO mora aqui: mora no PRÓPRIO arquivo (primeiro comentário …
+- `mapa.test.mjs` — mapa.test.mjs — o `--ajuda` do mapa imprime o uso e não regrava docs/MAPA.md (antes ele regravava o arquivo, análise do projeto de 2026-11-26).
 - `marcadores-de-conflito.test.mjs` — marcadores-de-conflito.test.mjs — nenhum arquivo rastreado guarda marcador de conflito de junção. Em 2026-10-28 uma junção deixou o plano ativo com os marcad…
 - `mecanismos.mjs` — mecanismos.mjs — a página `docs/modelar/MECANISMOS.md` cita todo mecanismo do projeto.
 - `mecanismos.test.mjs` — mecanismos.test.mjs — a página dos mecanismos cita toda pasta de primeiro nível, ou ela consta nas dispensas com motivo.
-- `planos.mjs` — planos.mjs — confere que os planos ativos são no máximo cinco, cada um com território declarado e sem sobreposição, e que nenhum plano executivo ultrapassa o…
-- `planos.test.mjs` — planos.test.mjs — prova que o gate recusa plano grande, estados inválidos, índice divergente, plano parado que o índice não liga, mais de seis planos ativos,…
+- `pedido-ao-agente.mjs` — pedido-ao-agente.mjs — monta o pedido a um agente despachado a partir do plano: `npm run pedido -- <plano> --fatia=<n>`.
+- `pedido-ao-agente.test.mjs` — pedido-ao-agente.test.mjs — o pedido ao agente sai do plano: caminho, fatia, território, regra de não sair dele, gate de saída, citação das regras comuns e a…
+- `planos.mjs` — planos.mjs — confere que os planos ativos são no máximo seis comuns e nove com os de núcleo, cada um com território declarado e sem sobreposição, que o campo…
+- `planos.test.mjs` — planos.test.mjs — prova que o gate recusa plano grande, estados inválidos, índice divergente, plano parado que o índice não liga, mais de seis comuns ou nove…
+- `registro-de-ferramentas.mjs` — registro-de-ferramentas.mjs — o registro único das ferramentas de linha de comando de `tools/`, conferido.
+- `registro-de-ferramentas.test.mjs` — registro-de-ferramentas.test.mjs — a conferência do registro de ferramentas recusa nos dois sentidos, e a árvore de hoje passa.
 - `reguas-nos-gates.mjs` — reguas-nos-gates.mjs — régua que existe precisa ser rodada por alguém.
 - `reguas-nos-gates.test.mjs` — reguas-nos-gates.test.mjs — a régua órfã precisa reprovar.
 - `retirados.mjs` — retirados.mjs — caminho sob uma pasta que saiu da árvore e que a crônica guarda no git. As pastas docs/modelar/planos/encerrados/ e docs/modelar/historico/ s…
-- `retirados.test.mjs` — retirados.test.mjs — caminho sob pasta retirada passa quando a crônica registra o nome, e reprova quando não registra.
+- `retirados.test.mjs` — retirados.test.mjs — caminho sob pasta retirada passa quando a crônica registra o nome, ou quando o plano está em congelados/, e reprova quando não.
 - `roteiros.mjs` — roteiros.mjs — os invariantes e os roteiros de leitura por intenção, como dado.
 - `roteiros.test.mjs` — roteiros.test.mjs — os roteiros por intenção e o gate leitura:obrigatoria: o JSON do repositório passa, o ROTEIROS.md e os blocos do CLAUDE.md estão gerados …
+- `tentativas-dos-planos.mjs` — tentativas-dos-planos.mjs — a tabela de tentativas do banco de provas de cada plano de modelagem, e a conferência que a cobra.
+- `tentativas-dos-planos.test.mjs` — tentativas-dos-planos.test.mjs — a conferência que recusa o plano de modelagem concluído sem a tabela de tentativas, nos dois sentidos.
+- `territorio-do-envio.mjs` — territorio-do-envio.mjs — confere que cada arquivo que o envio muda pertence ao território de um plano ativo, a um caminho compartilhado ou a um arquivo gera…
+- `territorio-do-envio.test.mjs` — territorio-do-envio.test.mjs — o arquivo mudado sem plano dono nem declaração reprova; o do território, o compartilhado, o gerado e o declarado como defeito …
 - `toc.mjs` — toc.mjs — gera o índice (sumário) de um doc ENTRE os marcadores <!-- TOC --> e <!-- /TOC -->, a partir dos títulos `##` dele. Mesma filosofia do mapa: o índi…
 
 ## tools/mcp/
@@ -3457,6 +4225,7 @@
 ## tools/modelar/
 
 - `absorver-ajuste.mjs` — absorver-ajuste.mjs — a régua da rodada de absorção.
+- `aceites-e-envio.mjs` — aceites-e-envio.mjs — o aceite da pessoa no ALINHAMENTO.md e os arquivos que o envio mudou, sem dependência de pacote.
 - `acervo-real.test.mjs` — A varredura do acervo REAL, inteiro, uma vez.
 - `acervo-reduzido.mjs` — acervo-reduzido.mjs — monta um acervo de três peças pequenas sob `tmp/`.
 - `adaptar-montagem-three.test.ts` — Prova que a visualização de montagem deriva somente da árvore resolvida.
@@ -3490,10 +4259,8 @@
 - `banco-de-provas.mjs` — Catálogo e registro de custo do banco de provas de modelagem. Compara autonomia, rodadas, notas e tokens consumidos entre o início e o fim do plano de ferram…
 - `banco-de-provas.test.mjs` — Testes do catálogo do banco de provas e registro de custo de modelagem. Valida esquema de medições, agregação de custo por objeto e cobertura de ferramentas …
 - `booleana-colinear.test.mjs` — booleana-colinear.test.mjs — caso 1 do plano de ajustes no núcleo, fatia 10: o perfil da perua menos dois cilindros de 8 lados. A faceta de cada cilindro den…
-- `cadeiras-ajustadas.test.mjs` — Os ajustes das onze cadeiras (`<id>.ajustes.json` ao lado de cada receita): cada arquivo aplica sem erro, a conversão não recusa forma, a caixa envolvente mu…
-- `cadeiras-medida.mjs` — cadeiras-medida.mjs — a medida da família `cadeira` contra o esboço alvo de cada perfil, e a prancha com os dois lado a lado.
 - `calibracao-do-critico.mjs` — calibracao-do-critico.mjs — o conjunto de calibração do crítico visual e o gate `calibracao:check`.
-- `calibracao-do-critico.test.mjs` — calibracao-do-critico.test.mjs — o gate `calibracao:check`: o conjunto versionado passa, e cada coisa que ele confere reprova quando muda.
+- `calibracao-do-critico.test.mjs` — calibracao-do-critico.test.mjs — o gate `calibracao:check` no formato @2: o conjunto versionado passa, cada coisa que ele confere reprova quando muda, o mode…
 - `calibracao-impressao.test.mjs` — calibracao-impressao.test.mjs — a impressão do brief do crítico não muda quando a pasta do conjunto ou o repositório mudam de lugar (tools/modelar/calibracao…
 - `caminho-confinado.mjs` — caminho-confinado.mjs — guarda de escrita para artefatos que um CLI aceita por caminho. A checagem lexical sozinha não basta: um diretório relativo pode cont…
 - `caminho-confinado.test.ts` — caminho-confinado.test.ts — prova do confinamento sem precisar criar links.
@@ -3521,6 +4288,10 @@
 - `conferir-juntas.mjs` — conferir-juntas.mjs — ferramenta de medição e diagnóstico de interfaces de contato entre componentes de uma peça procedural.
 - `conferir-juntas.test.ts` — conferir-juntas.test.ts — testes para a ferramenta de medição e diagnóstico de juntas.
 - `conferir-malha.mjs` — conferir-malha.mjs — a topologia da malha de uma receita, com os gritos do motor: casca aberta, não-manifold, orientação, face de área nula, face fina, face …
+- `conferir-pedido.mjs` — conferir-pedido.mjs — CLI que lê um pedido da mecatrônica, exporta a ficha do objeto a que ele responde e escreve a resposta de cada item medindo a forma de …
+- `conferir-pedido.test.mjs` — conferir-pedido.test.mjs — LENTO (está em `TESTES_LENTOS`: exporta a ficha do braço inteiro duas vezes, uns 70 s). Plano da ponte com a mecatrônica, gate 4: …
+- `conferir-placa.mjs` — conferir-placa.mjs — confere o cobre traçado de uma placa declarada e desenha o mapa das redes.
+- `conferir-placa.test.mjs` — conferir-placa.test.mjs — o comando que confere o cobre de uma placa declarada e desenha o mapa das redes.
 - `conferir-pontos.mjs` — conferir-pontos.mjs — mede os PONTOS DECLARADOS de uma peça contra a malha que a receita produz, e devolve o desvio de cada um em milímetro.
 - `conferir-retrato-do-acervo.mjs` — conferir-retrato-do-acervo.mjs — prova que o rastreio declarado do retrato (`ESCRITA_DAS_OPERACOES`) não muda nada na malha.
 - `conferir-retrato-do-acervo.test.mjs` — conferir-retrato-do-acervo.test.mjs — prova que a conferência do retrato acha igual a receita mínima e a peça pequena, e que o hash distingue malhas.
@@ -3544,6 +4315,7 @@
 - `derivar-roteiro-revalidacao.test.ts` — Prova roteiro de revalidação assistida, sem correção ou veredito global.
 - `descrever-chapa-inteira-cache.test.mjs` — descrever-chapa-inteira-cache.test.mjs — a abertura que cai na booleana da chapa inteira, num passo restaurado do cache por prefixo, segue avisada (stdout e …
 - `descrever-composicoes.test.mjs` — descrever-composicoes.test.mjs — a porta de avisos das operações de composição no `descrever`: o que o resultado da operação traz e o que a conferência dela …
+- `descrever-densidade.test.mjs` — descrever-densidade.test.mjs — o aviso de densidade do `descrever` (plano "reduzir polígonos", fatia 2): a parte densa é avisada, a normal não, e o aviso não…
 - `descrever-gesto.mjs` — descrever-gesto.mjs — ler a edição da bancada em palavras, antes de reescrever.
 - `descrever-montagem-persistida.mjs` — descrever-montagem-persistida.mjs — CLI confinada do contexto JSON para IA.
 - `descrever-montagem-persistida.test.ts` — Prova a CLI confinada que descreve montagem persistida arbitrária em JSON.
@@ -3559,18 +4331,20 @@
 - `descrever-separados.test.mjs` — descrever-separados.test.mjs — `separados` da receita no `descrever`: a peça com a folga pedida passa, e a que fica abaixo dela, ou se toca, reprova citando …
 - `diario.mjs` — diario.mjs — registra o que as ferramentas do laço fizeram, sem pedir nada a quem as usa.
 - `diario.test.mjs` — diario.test.mjs — o instrumento não pode mudar o que ele mede.
+- `distancia-a-pele.mjs` — distancia-a-pele.mjs — a distância da superfície limite da chapa à pele analítica que a receita declara, por região, e o veredito que junta essa distância à …
+- `distancia-a-pele.test.mjs` — pontos perto da superfície, dentro do domínio, por uma sequência fixa (sem sorteio)
 - `dobra-aceita-pela-cadeia.test.mjs` — dobra-aceita-pela-cadeia.test.mjs — a região de `PLANO.dobrasAceitas` vale pela cadeia inteira, e a ruga na ponta dela não some junto (plano de conferência, …
 - `dobra-da-superficie.mjs` — dobra-da-superficie.mjs — acha onde a superfície de subdivisão de uma receita dobra com diedro agudo fora de vinco declarado, e diz a parte, o lugar e o ângulo.
 - `dobra-da-superficie.test.mjs` — dobra-da-superficie.test.mjs — a régua de dobra sobre superfícies pequenas feitas aqui: duas faces que se dobram num ângulo conhecido. O diedro é 180 graus m…
 - `dobras-aceitas-reguas.test.mjs` — dobras-aceitas-reguas.test.mjs — `PLANO.dobrasAceitas` nas duas réguas de superfície e no `descrever`: a aba da técnica de hoje (`tubos-hoje.js`) sai como 4 …
+- `dossie-do-objeto.mjs` — dossie-do-objeto.mjs — gera `procedural/pecas/<objeto>/DOSSIE.md` do que já está gravado, sem medir a malha.
+- `dossie-do-objeto.test.mjs` — dossie-do-objeto.test.mjs — o dossiê gerado é o esperado, e a conferência recusa o desatualizado e o que perdeu a seção à mão.
 - `enquadramento-bancada.test.ts` — enquadramento-bancada.test.ts — prova pura do gate visual da bancada.
 - `entrada-de-medida.mjs` — entrada-de-medida.mjs — o resolvedor de entrada das ferramentas de medida: o que o `vao:partes` já lia (esboço 2.0, receita ou montagem persistida) numa funç…
 - `entrada-de-medida.test.mjs` — entrada-de-medida.test.mjs — o resolvedor comum das ferramentas de medida e as quatro que passaram a ler esboço 2.0 (ondulação, lascas, vistas de superfície …
-- `esboco-alinhar-caixas.mjs` — esboco-alinhar-caixas.mjs — alinha as caixas de um esboço onde a receita de origem as deixou desencontradas por pouco. Núcleo puro: recebe as formas resolvid…
-- `esboco-alinhar-caixas.test.mjs` — O alinhamento das caixas de um esboço: simetria, colunas, degrau, contato e folga, com o limite de cada regra, e as onze cadeiras convertem com o alinhamento…
 - `esboco-nucleo.mjs` — esboco-nucleo.mjs — o esboço 2.0: as opções de forma de um esboço saem das operações do núcleo, cada uma montada como receita em memória e capturada na banca…
-- `esboco-para-passos.mjs` — esboco-para-passos.mjs — converte as formas de um esboço em passos de uma receita do Modelar (`cubo`, `chamferBox`, `cilindro`, `extrusao`, `rotaciona` e `pa…
-- `esboco-para-passos.test.mjs` — A conversão do esboço em passos de receita: as onze cadeiras escolhidas (receitas do externo traduzidas em esboço) convertem sem recusa, e a malha que o núcl…
+- `esqueleto.mjs` — esqueleto.mjs — o esqueleto de proporção de um robô como árvore de juntas, e o andaime e as articulações gerados dela.
+- `esqueleto.test.mjs` — esqueleto.test.mjs — a árvore de juntas: recusas com campo e conserto, determinismo, propagação de medida, o andaime no normalizador de forma-global e a conf…
 - `estado-bancada.test.ts` — estado-bancada.test.ts — contrato headless das vistas, seleção, contexto e URL da bancada.
 - `estudo-campo-revalidacao.test.ts` — R05: estudo de campo sobre uma peça compartilhada em duas raízes.
 - `etapas-consumidores-v3.test.mjs` — etapas-consumidores-v3.test.mjs — cada consumidor do estado das etapas, de ponta a ponta, sobre um registro v3 em disco. A pasta de prova é uma cópia do `car…
@@ -3580,6 +4354,8 @@
 - `etapas-reabrir-braco.test.mjs` — etapas-reabrir-braco.test.mjs — reabrir a base do braço robótico sobre o registro v3 do acervo (migrado das impressões dos commits dos aceites): reabrir só a…
 - `executar-receita.test.ts` — executar-receita.test.ts — prova a fronteira pura sem carregar catálogo.
 - `exemplo-canonico.test.mjs` — exemplo-canonico.test.mjs — o exemplo de receita que a documentação ensina precisa passar pelo mesmo caminho que o acervo.
+- `exportar-ficha.mjs` — exportar-ficha.mjs — CLI que exporta a ficha de um objeto montado para a ponte com o nos-mecatronica: a malha em .glb, com um nó por instância no identificad…
+- `exportar-ficha.test.mjs` — exportar-ficha.test.mjs — LENTO (está em `TESTES_LENTOS`: resolve o braço inteiro duas vezes, uns 60 s). Plano da ponte com a mecatrônica, gate 2: a ficha do…
 - `exportar-gltf-braco.test.mjs` — exportar-gltf-braco.test.mjs — LENTO (está em `TESTES_LENTOS`: resolve o braço inteiro, uns 15 s). Plano as partes do braço, fatia 2, gate 4: o braço montado…
 - `exportar-gltf.mjs` — exportar-gltf.mjs — CLI que grava uma receita procedural como glTF 2.0 binário (.glb), com os materiais dela. Uso: npm run exportar:gltf -- <peça ou montagem…
 - `exportar-obj.mjs` — exportar-obj.mjs — CLI para exportação atômica e segura de receitas procedurais em Wavefront OBJ (.obj).
@@ -3593,6 +4369,7 @@
 - `familia.mjs` — familia.mjs — a aprovação mecânica das famílias e o gate que a confere.
 - `familia.test.mjs` — familia.test.mjs — o comando `npm run familia -- aprovar <id>` e o gate `familias:check`.
 - `ferramentas-por-objeto.mjs` — Gera docs/modelar/pesquisas/FERRAMENTAS-POR-OBJETO.md a partir de docs/modelar/ferramentas-por-objeto.json e confere que o JSON cobre a fase atual de FAMILIA…
+- `ferramentas-por-objeto.test.mjs` — ferramentas-por-objeto.test.mjs — a conferência do mapa de ferramentas recusa o estado fora de não, parcial e tem.
 - `ferramentas-sobre-uniao.test.ts` — ferramentas-sobre-uniao.test.ts — fatia 5 do plano "União de sólidos": as ferramentas que leem a peça funcionam sobre uma malha unida. A fixture é neutra (`f…
 - `fluxo-do-objeto.mjs` — fluxo-do-objeto.mjs — em que passo um objeto está, da referência à etapa fixa, e o comando exato que vem agora.
 - `fluxo-do-objeto.test.mjs` — fluxo-do-objeto.test.mjs — o passo do objeto e o próximo comando de cada peça, em fixtures montadas num diretório temporário, sem executar receita nenhuma.
@@ -3615,12 +4392,17 @@
 - `lados-das-vistas.mjs` — lados-das-vistas.mjs — de que lado cada vista olha, em texto, para o brief do crítico cego.
 - `lasca.mjs` — lasca.mjs — lista cada face fina de uma receita: a parte, a razão, os cantos em milímetro e o passo que criou a face.
 - `lasca.test.mjs` — lasca.test.mjs — a lista de faces finas acha a lateral de uma aresta de 2,8 mm no perfil de uma perua, e diz a parte, a razão, os cantos em milímetro e o pas…
+- `lascas-da-malha.mjs` — lascas-da-malha.mjs — os pedaços finos demais para serem de propósito: a lasca que uma subtração deixa solta.
+- `lascas-da-malha.test.mjs` — lascas-da-malha.test.mjs — a lasca de 0,01 mm solta ao lado de um cubo é acusada, o cubo não, e a placa de 0,05 mm passa.
+- `leitura-das-rodadas.mjs` — leitura-das-rodadas.mjs — ler as rodadas e as decisões da pessoa de uma peça, sem dependência de pacote.
 - `leitura-por-regioes.mjs` — leitura-por-regioes.mjs — a vista de referência e a captura do rascunho cortadas na mesma grade, região por região, ampliadas lado a lado, com a resposta de …
 - `leitura-por-regioes.test.mjs` — leitura-por-regioes.test.mjs — a leitura por regiões: a captura alinhada à caixa da referência, a grade que cobre a vista inteira, as folhas iguais a cada ex…
 - `ler-diario.mjs` — ler-diario.mjs — lê o diário da oficina e responde onde o tempo foi e onde o trabalho emperrou.
 - `ler-montagem-persistida-v3.test.ts` — Prova o contrato estrutural v3 sem alterar a leitura fechada de v1/v2.
 - `linhas-do-modelo.mjs` — linhas-do-modelo.mjs — as linhas que o modelo tem numa vista, tiradas da malha e não de uma imagem com luz.
 - `linhas-do-modelo.test.mjs` — linhas-do-modelo.test.mjs — as linhas tiradas da malha: o contorno, a divisa entre partes, a quina do degrau e a dobra fechada saem; a curva larga não sai.
+- `malha-entre-motores.mjs` — malha-entre-motores.mjs — a impressão sha256 da malha neutra canônica de cada peça do acervo, gerada num motor e comparada com a de outro.
+- `malha-entre-motores.test.mjs` — Teste da malha-entre-motores: o sha256 confere com o do Node, a mesma entrada dá a mesma saída, e uma malha com um vértice mudado no último bit é acusada.
 - `mapa-da-receita.mjs` — mapa-da-receita.mjs — o mapa de uma receita do acervo, para ler só o trecho que se precisa.
 - `mapa-da-receita.test.mjs` — mapa-da-receita.test.mjs — o mapa de toda receita do acervo sai sem erro, cada linha citada tem o nome dito e a saída cabe numa tela
 - `mapa-de-desvio.mjs` — mapa-de-desvio.mjs — pinta uma peça pela distância, com sinal e em milímetro, a uma superfície lisa ajustada a ela.
@@ -3633,15 +4415,13 @@
 - `medidas-da-fonte.test.mjs` — Testes de medidas-da-fonte.mjs sobre a fonte sintética da fixture de caixas: perfil, seção, planta, rodas, o trecho de receita que o núcleo executa e a recus…
 - `medidas-nomeadas.mjs` — medidas-nomeadas.mjs — a conta de medidas nomeadas entre uma referência e o modelo, sem imagem e sem bancada.
 - `medidas-nomeadas.test.mjs` — Testes de medidas-nomeadas: a conta das medidas, a calibração por âncoras com resíduo, a escala por eixo, a faixa de perspectiva e o aviso do espelho, tudo c…
-- `medir-arvore-para-migracao.mjs` — medir-arvore-para-migracao.mjs — o filho da migração dos registros de etapas: mede a montagem na árvore onde está (a de um commit antigo, extraída numa pasta…
 - `medir-importar-receita.mjs` — medir-importar-receita.mjs — o tempo de importar cada receita e gerar os passos dela, num processo novo.
 - `medir-transcricao.mjs` — medir-transcricao.mjs — onde vão os tokens de um agente: `npm run medir:transcricao -- <transcrição.jsonl> [...]`.
 - `medir-transcricao.test.mjs` — medir-transcricao.test.mjs — a medição de uma transcrição: turnos e entrada somada pelo `usage` (uma vez por mensagem), cada resultado de ferramenta na etapa…
-- `migrar-etapas-para-impressao.mjs` — migrar-etapas-para-impressao.mjs — migra o registro de etapas de uma montagem (versão 2, com o estado gravado em cada etapa) para o da versão 3 (eventos e im…
-- `migrar-etapas-para-impressao.test.mjs` — migrar-etapas-para-impressao.test.mjs — a migração dos registros v2 para o v3: a classificação de cada etapa fixa pelas três vias, o aceite copiado como está…
 - `modelo-aberto.mjs` — modelo-aberto.mjs — a entrada comum das ferramentas de vista: abre um esboço OU uma receita de peça e devolve a mesma estrutura.
 - `modelo-aberto.test.mjs` — modelo-aberto.test.mjs — as ferramentas de vista da empilhadeira abrindo receita de peça, e não só esboço (plano de conferência, fatia 6).
 - `modelo-de-referencia.mjs` — modelo-de-referencia.mjs — estuda uma malha de terceiros (OBJ, FBX ou glTF) como REFERÊNCIA de forma, sem a levar ao repositório.
+- `modelo-de-referencia.test.mjs` — modelo-de-referencia.test.mjs — a entrada do estudo de modelo de terceiros: o passo escolhe a ferramenta do grupo, a opção com `=` chega a ela na forma que e…
 - `modelo-sobrepor.mjs` — modelo-sobrepor.mjs — projeta a silhueta ortográfica 3D da malha neutra sobre a prancha e/ou sobre a imagem de referência calibrada, montando vista individua…
 - `modelo-sobrepor.test.mjs` — Testes de modelo-sobrepor.mjs: projeção ortográfica 3D nas quatro vistas, medida de desvio contra prancha com erro < 2 mm, SVG individual, sobreposição sobre…
 - `montagem-da-familia.mjs` — montagem-da-familia.mjs — a montagem v5 que uma família de objeto gera, conferida pela aprovação mecânica.
@@ -3689,22 +4469,29 @@
 - `portas-espelho-arranja.test.ts` — portas-espelho-arranja.test.ts — prova adversarial de AUT-2026-15: uma interface não pode permanecer no espaço da fonte quando a sua geometria foi copiada. C…
 - `prancha-de-referencia.mjs` — prancha-de-referencia.mjs — a prancha modelo e foto: a vista da peça (ou de uma parte isolada) ao lado da foto de referência, as duas na mesma escala em mm, …
 - `prancha-de-referencia.test.mjs` — Testes da prancha modelo e foto (régua, região, plano, pedido, montagem no navegador) e da cópia de parte repetida da bancada.
+- `preenchimento-da-rede.mjs` — preenchimento-da-rede.mjs — diz, de cada rede de curvas de uma receita, como o preenchimento do miolo pelas curvas vizinhas usou os vizinhos: quantos lados d…
+- `preenchimento-da-rede.test.mjs` — preenchimento-da-rede.test.mjs — o diagnóstico do preenchimento pelas curvas vizinhas, medido nas chapas de prova e pela linha de comando.
 - `procedencia-check.mjs` — Gate N3: contrato reduzido e explícito de procedência da fonte de restrições.
 - `procedencia-check.test.mjs` — Provas do gate N3 para procedência de valores estruturais.
+- `promessa-medida.mjs` — promessa-medida.mjs — duas promessas do PLANO que a malha responde por número, conferidas na medição da rodada.
+- `promessa-medida.test.mjs` — promessa-medida.test.mjs — os lados da revolução e a parte rente, medidos nos dois sentidos: em malhas de prova e nas cópias de ensaio da calibração do críti…
 - `proporcoes.mjs` — proporcoes.mjs — a fonte única das medidas de uma montagem, e a conferência de que os outros lugares a seguem.
 - `proporcoes.test.mjs` — proporcoes.test.mjs — a fonte única de proporção: fórmula, medidas, o andaime gerado, as TABELAs marcadas, a conferência que acusa a edição feita só num luga…
 - `raio-da-aresta.mjs` — raio-da-aresta.mjs — mede o raio de cada aresta de caráter de uma peça, sobre a malha final.
 - `raio-da-aresta.test.mjs` — raio-da-aresta.test.mjs — a medida do raio de uma aresta sobre a malha final, com a verdade conhecida: o cilindro de raio dado entre dois planos (a 90 e a 12…
+- `ramos-parados.mjs` — ramos-parados.mjs — lista os ramos `claude/**` e `envio/**` do remoto que têm commits fora da main, com a data do último commit e se o passo `juntar` do CI o…
+- `ramos-parados.test.mjs` — ramos-parados.test.mjs — num repositório de brinquedo com remoto, a lista traz só os ramos claude/** e envio/** com commit fora da main, e marca a recusa do …
 - `receita-esqueleto.mjs` — receita-esqueleto.mjs — o esqueleto da receita de uma peça que ainda vai ser alinhada.
 - `receita-esqueleto.test.mjs` — receita-esqueleto.test.mjs — `npm run receita:esqueleto` cria a receita que o alinhamento vai preencher, e o `PLANO` vazio é recusado pelo normalizador até e…
-- `receita-externa.mjs` — Tradutor da receita do externo (repositório externo da pessoa, `externo/receitas/<id>.json`, já expandida pelo `receita.py`) para o esboço do Modelar, e o ca…
-- `receita-externa.test.mjs` — O tradutor da receita do externo: nove receitas reais (as do repositório externo da pessoa, já expandidas), sete sem giro e duas com peças giradas. Cada uma …
 - `reduzir-em-paralelo.mjs` — reduzir-em-paralelo.mjs — `reduzirPorMedia` numa thread à parte, para a captura seguinte não esperar a redução da anterior.
+- `reduzir-malha.mjs` — reduzir-malha.mjs — o redutor de malha: menos triângulos na saída, com o desvio sob um teto declarado.
+- `reduzir-malha.test.mjs` — reduzir-malha.test.mjs — o redutor de malha, nos dois sentidos: o que ele reduz e o que ele recusa, medido pela conferência independente.
 - `referencia-de-silhueta.mjs` — referencia-de-silhueta.mjs — do contorno de uma imagem ao arquivo de trechos que `silhueta:desvio` lê, em milímetro e nos eixos do modelo.
 - `referencia-de-silhueta.test.mjs` — Um corte cai no vértice do contorno mais perto do pedido, e a ponta de uma quina sai arredondada pelo alisamento do módulo, daí os 3 px nos cortes. A forma c…
 - `referencia-do-plano.test.mjs` — referencia-do-plano.test.mjs — `descrever-peca` confere logo no começo que cada caminho de `PLANO.referencias` existe.
 - `referencia-local.test.mjs` — referencia-local.test.mjs — a imagem de estudo mora em `referencias/locais/`, que o git ignora. Quando ela falta (outra máquina, CI) as ferramentas avisam um…
 - `referencias-do-plano.mjs` — referencias-do-plano.mjs — o que `PLANO.referencias` cita, resolvido em disco.
+- `referencias-nao-construidas.test.mjs` — referencias-nao-construidas.test.mjs — `PLANO.referenciasNaoConstruidas`: a variante que a receita não constrói sai da comparação do crítico e o pedido diz q…
 - `refinamento-global.mjs` — refinamento-global.mjs — o adaptador de disco do refinamento da forma global.
 - `refinamento-global.test.mjs` — refinamento-global.test.mjs — de ponta a ponta: a receita que declara REFINA passa pelo veredito da peça e pela guarda do acervo. A mesma receita passa intei…
 - `regravar-ajustes-de-curva.mjs` — regravar-ajustes-de-curva.mjs — refaz os ajustes de curva lisa de que uma receita precisa e grava o resultado ao lado dela.
@@ -3741,6 +4528,8 @@
 - `sobreposicao-de-cortes.test.mjs` — sobreposicao-de-cortes.test.mjs — os cortes do modelo sobre os do sólido do esboço: o corte de uma malha, o desvio entre as duas linhas, o desenho e, de pont…
 - `suavidade-por-regiao.mjs` — suavidade-por-regiao.mjs — o índice de suavidade de cada região da chapa: quanto a curvatura varia por área, um número por região, para comparar uma rodada c…
 - `suavidade-por-regiao.test.mjs` — suavidade-por-regiao.test.mjs — o índice de suavidade nas chapas de calibração do reflexo (`tools/fixtures/reflexo-calibracao/`): a lisa (um arco de raio con…
+- `tracar-placa.mjs` — tracar-placa.mjs — traça o cobre de uma placa declarada pela lista de redes do pedido e grava o traçado salvo.
+- `tracar-placa.test.mjs` — tracar-placa.test.mjs — o traçador automático na placa de prova: fecha as oito redes do exemplo sem violação, grava o mesmo arquivo em duas rodadas, mantém o…
 - `transformacao-rigida.test.ts` — @ts-expect-error — módulo neutro JavaScript, exercitado pelo contrato público.
 - `triangulos-da-receita.mjs` — triangulos-da-receita.mjs — os triângulos de uma receita em milímetro, com a parte de cada um, pela mesma triangulação que a cena usa (`adaptarThree`).
 - `universo-autoria.mjs` — universo-autoria.mjs — adaptador confinado do snapshot do universo.
@@ -3768,12 +4557,14 @@
 - `vista-rapida.test.mjs` — um paralelepípedo de quadriláteros com a normal para fora, em mm
 - `vistas-da-receita.mjs` — vistas-da-receita.mjs — a folha de seis vistas de uma receita `.js` do acervo, cada parte com uma cor, para olhar a forma e a divisão em partes.
 - `vistas-da-receita.test.mjs` — Testes de vistas-da-receita.mjs: os polígonos da receita em milímetro com as partes na ordem de aparição e a folha de seis vistas pela linha de comando.
-- `vistas-de-passos.mjs` — vistas-de-passos.mjs — a folha de seis vistas de um objeto convertido do esboço em receita do Modelar, para conferir o que a conversão e os ajustes fizeram.
+- `vistas-de-passos.mjs` — vistas-de-passos.mjs — o rasterizador das vistas de uma malha, com profundidade por pixel e contorno entre as partes.
 - `vistas-de-superficie.mjs` — vistas-de-superficie.mjs — a luz rasante e a curvatura da lataria de uma peça, e a conferência de que o pacote do crítico as trouxe.
 - `vistas-de-superficie.test.mjs` — vistas-de-superficie.test.mjs — a peça de lataria não fecha a rodada de forma sem a luz rasante e a curvatura da lataria no pacote do crítico (decisão da pes…
 - `vistas-para-critica.mjs` — vistas-para-critica.mjs — monta, numa chamada, o pacote que a crítica visual precisa receber: as imagens e o pedido pronto.
 - `vistas-para-critica.test.mjs` — vistas-para-critica.test.mjs — o pacote que a crítica visual recebe: o prefixo que apaga as imagens velhas pega só as da peça pedida, a unidade do alvo sai d…
 - `vistas-texturizadas.mjs` — vistas-texturizadas.mjs — três vistas de uma peça do acervo COM a textura que a exportação OBJ gera, para quem precisa julgar o acabamento (eletrodoméstico, …
+- `volume-das-booleanas.mjs` — volume-das-booleanas.mjs — o volume do que cada booleana entrega, contra o da Manifold direta sobre os mesmos operandos.
+- `volume-das-booleanas.test.mjs` — volume-das-booleanas.test.mjs — a ferramenta que mede o volume de cada booleana, nos dois sentidos: mede certo onde o volume é conhecido, acusa o caso do bac…
 - `zebra-numerica.mjs` — zebra-numerica.mjs — a zebra da bancada contada em número: quantas ilhas de reflexo, e quantos laços fechados de listra, a superfície limite da chapa tem em …
 - `zebra-numerica.test.mjs` — zebra-numerica.test.mjs — a zebra numérica nas chapas de prova da correção de superfície: o controle sem ruído não tem laço fechado e o com ruído tem, o núme…
 
@@ -3830,6 +4621,9 @@
 
 ## tools/modelar/guardas/
 
+- `abre-na-bancada-pecas-1.test.mjs` — abre-na-bancada-pecas-1.test.mjs — a fatia 1 de 3 das peças do acervo vira cena pelo caminho da bancada. As peças saíram do abre-na-bancada.test.mjs em três …
+- `abre-na-bancada-pecas-2.test.mjs` — abre-na-bancada-pecas-2.test.mjs — a fatia 2 de 3 das peças do acervo vira cena pelo caminho da bancada. As peças saíram do abre-na-bancada.test.mjs em três …
+- `abre-na-bancada-pecas-3.test.mjs` — abre-na-bancada-pecas-3.test.mjs — a fatia 3 de 3 das peças do acervo vira cena pelo caminho da bancada. As peças saíram do abre-na-bancada.test.mjs em três …
 - `abre-na-bancada.test.mjs` — abre-na-bancada.test.mjs — toda peça e toda montagem do acervo vira cena Three.js pelo caminho da bancada, sem navegador.
 - `etapas-do-acervo.mjs` — etapas-do-acervo.mjs — a conferência de um registro de etapas do acervo, pela impressão do aceite, que o teste da guarda e o teste de regressão dela usam. Só…
 - `etapas-do-acervo.test.mjs` — etapas-do-acervo.test.mjs — a releitura de todo `montagem.etapas.json` do acervo, pela impressão do aceite.
@@ -3887,6 +4681,7 @@
 - `guarda-face-degenerada.test.mjs` — O `guarda:acervo` recusa a peça com face degenerada (plano "costuras e furos limpos", fatia 3), pelo mesmo critério da régua e do `adaptarThree`.
 - `reguas-de-malha.mjs` — reguas-de-malha.mjs — as réguas de malha juntas (plano "costuras e furos limpos", fatia 1; a de face torcida é exportada à parte, fora do conjunto medido): a…
 - `resumo-do-acervo.mjs` — resumo-do-acervo.mjs — roda as três réguas de malha sobre o acervo inteiro (`procedural/pecas/` e `tools/fixtures/acervo/`) e imprime uma tabela e, com `--js…
+- `resumo-do-acervo.test.mjs` — resumo-do-acervo.test.mjs — a linha de comando do resumo das réguas de malha: a ajuda sai sem medir o acervo, a bandeira desconhecida recusa em vez de dispar…
 - `serrilhado-da-costura.mjs` — serrilhado-da-costura.mjs — régua de malha: degraus e pontas de serra na linha onde as faces de um `arredondarCostura` encontram o resto do sólido (plano "co…
 - `serrilhado-da-costura.test.mjs` — serrilhado-da-costura.test.mjs — a régua mede a direção que vira e volta na linha onde as faces do arredondamento encontram o resto.
 - `triangulo-fino.mjs` — triangulo-fino.mjs — régua de malha: o triângulo fino e longo numa região plana (plano "costuras e furos limpos", fatia 1).
@@ -3900,6 +4695,11 @@
 - `conferir-malha.ts` — conferir-malha.ts — a conferência única que todo teste de op nova chama.
 - `furo-ordens-de-ponte.test.ts` — furo-ordens-de-ponte.test.ts — as promessas do A-30 que a geometria sozinha não mostra.
 - `oficina.test.ts` — Vitest do NÚCLEO da OFICINA (passo 1): prova os invariantes de identidade — numeração determinística e POSICIONAL (re-rodar dá ids idênticos), identidade est…
+
+## tools/reguas-de-texto/
+
+- `reguas-de-texto.mjs` — reguas-de-texto.mjs — duas regras do contrato que viviam só em texto, agora contadas como catraca (análise do projeto de 2026-11-26, documentacao.md, recomen…
+- `reguas-de-texto.test.mjs` — reguas-de-texto.test.mjs — o negrito no meio da frase conta e o rótulo do começo da linha não; o nome de objeto conta no núcleo e não no teste dele; a contag…
 
 ## tools/testes/
 

@@ -15,6 +15,17 @@
 
 import { UNIDADES_DE_PARAMETRO } from './vinculos-de-medida.js';
 
+/** O maior giro, em graus, que uma posição por porta aceita (para os dois lados); o valor lido é levado a (-180, 180]. */
+export const LIMITE_DO_GIRO = 360;
+
+/** O giro em graus levado a (-180, 180]: o -180 vira 180 e 270 vira -90. */
+export function normalizarGiro(graus) {
+  let g = graus % 360;
+  if (g > 180) g -= 360;
+  if (g <= -180) g += 360;
+  return Object.is(g, -0) ? 0 : g;
+}
+
 export class ErroPosicaoPorPorta extends Error {
   constructor(codigo, caminho, mensagem) {
     super(`${caminho}: ${mensagem}`);
@@ -61,7 +72,7 @@ export function lerPosicoes(valor, instancias, posesDeclaradas) {
   const posicoes = valor.map((item, indice) => {
     const caminho = `posicoes[${indice}]`;
     if (!objetoSimples(item)) falhar('posicao-invalida', caminho, 'precisa ser objeto simples.');
-    chavesExatas(item, ['id', 'instancia', 'porta', 'em', 'unidade', 'afastamento'], caminho);
+    chavesExatas(item, ['id', 'instancia', 'porta', 'em', 'unidade', 'afastamento', 'giro'], caminho);
     const id = texto(item.id, `${caminho}.id`);
     if (ids.has(id)) falhar('posicao-duplicada', `${caminho}.id`, `ID '${id}' duplicado.`);
     ids.add(id);
@@ -87,7 +98,15 @@ export function lerPosicoes(valor, instancias, posesDeclaradas) {
     }
     if (!Number.isFinite(item.afastamento)) falhar('posicao-invalida', `${caminho}.afastamento`, 'precisa ser número finito, mesmo que zero.');
     const afastamento = Object.is(item.afastamento, -0) ? 0 : item.afastamento;
-    return { id, instancia, porta, em: { instancia: emInstancia, porta: emPorta }, unidade: item.unidade, afastamento };
+    /* `giro` (graus, opcional, 0 se ausente): a peça gira em torno do eixo da porta vizinha depois do encaixe, sem sair do lugar; o campo só entra no resultado quando declarado, e a montagem sem ele é lida igual */
+    if (item.giro !== undefined && (!Number.isFinite(item.giro) || Math.abs(item.giro) > LIMITE_DO_GIRO)) {
+      falhar('posicao-invalida', `${caminho}.giro`, `precisa ser número finito de graus entre -${LIMITE_DO_GIRO} e ${LIMITE_DO_GIRO}.`);
+    }
+    if (item.giro !== undefined && item.giro % 360 === 0) {
+      falhar('posicao-invalida', `${caminho}.giro`, `${item.giro} grau(s) é um giro sem efeito; omita o campo.`);
+    }
+    const giro = item.giro === undefined ? undefined : normalizarGiro(item.giro);
+    return { id, instancia, porta, em: { instancia: emInstancia, porta: emPorta }, unidade: item.unidade, afastamento, ...(giro !== undefined ? { giro } : {}) };
   });
   return posicoes.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 }
@@ -131,11 +150,36 @@ function rotacaoEmTorno(k, angulo) {
 
 const projetarNoPlano = (v, k) => { const d = escalar(v, k); return [v[0] - d * k[0], v[1] - d * k[1], v[2] - d * k[2]]; };
 
+/* O passo de simetria de uma porta, em graus: o de um padrão de furos em círculo, a passos iguais, com `quantidade` furos (360 / quantidade), ou nulo quando a porta não declara simetria que o giro possa usar. */
+function passoDeSimetria(porta) {
+  const centros = porta.centros;
+  if (porta.forma !== 'padraoFuros' || !Array.isArray(centros) || centros.length < 2 || porta.quantidade !== centros.length) return null;
+  const centro = porta.centro ?? porta.ponto;
+  const eixo = unitario(porta.normal ?? porta.eixo);
+  const radiais = centros.map((c) => projetarNoPlano([c[0] - centro[0], c[1] - centro[1], c[2] - centro[2]], eixo));
+  const raios = radiais.map(norma);
+  if (raios[0] < 1e-9 || raios.some((r) => Math.abs(r - raios[0]) > 1e-6 * raios[0])) return null;
+  /* os furos em ordem, a passos iguais de 360 / n em volta do eixo */
+  const passo = (2 * Math.PI) / centros.length;
+  const angulos = radiais.map((r) => Math.atan2(escalar(vetorial(radiais[0], r), eixo), escalar(radiais[0], r)));
+  const ordenados = angulos.map((a) => ((a % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)).sort((x, y) => x - y);
+  return ordenados.every((a, i) => Math.abs(a - i * passo) < 1e-6) ? 360 / centros.length : null;
+}
+
+/* Com as duas portas definindo a orientação por `referencia`, o giro só vale em passos de simetria das duas furações (múltiplo de 360 / furos de cada uma); qualquer outro desalinharia os furos, e o plano ou o trilho com referência não declaram simetria. */
+function conferirGiroNaFuracao(propria, vizinha, giroEmGraus) {
+  const passos = [propria, vizinha].map(passoDeSimetria);
+  const confere = passos.every((passo) => passo !== null && Math.abs(giroEmGraus / passo - Math.round(giroEmGraus / passo)) < 1e-9);
+  if (!confere) {
+    falhar('giro-desalinha-a-referencia', 'poseQueEncaixa', `giro de ${giroEmGraus} graus numa posição cujas portas definem a orientação por 'referencia': só vale em passos de simetria declarados das duas furações (padrão circular, múltiplo de 360 / furos; passos ${passos.map((p) => p ?? 'nenhum').join(' e ')}); sem referência nas portas o giro é livre.`);
+  }
+}
+
 /* A pose no mundo que põe a porta própria sobre a porta vizinha.
    `propria` é a interface da porta na peça, em coordenada local;
    `vizinha` é a interface da porta vizinha JÁ no mundo;
    `afastamento` está em metro, ao longo do eixo da vizinha. */
-export function poseQueEncaixa(propria, vizinha, afastamento) {
+export function poseQueEncaixa(propria, vizinha, afastamento, giroEmGraus = 0) {
   if (propria.forma && vizinha.forma && propria.forma !== vizinha.forma) {
     falhar('portas-incompativeis', 'poseQueEncaixa', `não é possível encaixar porta '${propria.forma}' em porta '${vizinha.forma}'.`);
   }
@@ -172,6 +216,12 @@ export function poseQueEncaixa(propria, vizinha, afastamento) {
     const refVizinha = unitario(projetarNoPlano(vizinha.referencia, eixoVizinho));
     const angulo = Math.atan2(escalar(vetorial(refPropria, refVizinha), eixoVizinho), escalar(refPropria, refVizinha));
     rotacao = multiplicar(rotacaoEmTorno(eixoVizinho, angulo), rotacao);
+    giroDefinido = true;
+  }
+  /* o giro declarado na posição: em torno do eixo da vizinha, por cima do que o encaixe definiu, e o centro próprio fica no eixo; sem giro a conta é a de antes, bit a bit */
+  if (giroEmGraus) {
+    if (giroDefinido) conferirGiroNaFuracao(propria, vizinha, giroEmGraus);
+    rotacao = multiplicar(rotacaoEmTorno(eixoVizinho, (giroEmGraus * Math.PI) / 180), rotacao);
     giroDefinido = true;
   }
   const centroVizinho = vizinha.centro ?? vizinha.ponto;
