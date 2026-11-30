@@ -5,8 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2580 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
-2590 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2592 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
