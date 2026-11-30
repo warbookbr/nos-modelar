@@ -42,17 +42,12 @@ export function passosRetrovisores(T, porta, proxId, pele) {
     ? quebraVento(T, porta, pele).zCanto - R.atrasDoCantoMm - 754
     : Math.min(...anel(estPedestal[0]).map(([z, y]) => zDoVao(y) - z));
 
-  /* 1. A base: uma placa preta fosca no canto de baixo da frente do triângulo do quebra-vento, entre a borracha da frente, a de baixo e a concha: vai do canto até `base.atrasDoNarizMm` atrás do nariz da concha (escondida por ela) e sobe pela borda da frente até lá, como a placa escura que a foto mostra à frente e por baixo do retrovisor; no plano do vidro (de 3 mm por dentro a 2 mm por fora dele, entrando 2 mm na moldura); o pedestal a atravessa. Antes desta rodada ela preenchia o triângulo inteiro por baixo até o poste, e antes ainda era um triângulo pequeno na pele da porta */
+  /* 1. A base: uma placa preta fosca que preenche o canto de baixo da frente do triângulo do quebra-vento por dentro da moldura dele: a borda dela é a borda de dentro da moldura (`laco` de `quebraVento`, recuada `molduraMm`), a de baixo, o canto de baixo da frente no arco do vão (r 18 do vidro menos os 12,5 mm do recuo, com o mesmo centro) e a reta da frente, até `base.atrasDoNarizMm` atrás do nariz da concha, onde desce reta; sobre o vidro, de `base.assentoMm` a `base.foraMm` por fora da pele em cada ponto (a moldura fica 1 mm mais alta, em volta dela); o pedestal entra nela. A pessoa viu em 2026-11-30, de perto e em arame, a ponta da frente da placa vazar para fora do arco da borracha do vidro: a placa tinha a ponta viva no encontro das retas, uns 33 mm fora do arco, e ficava num plano que só dependia de y, 13 mm fora do vidro */
   emitirPar((id) => {
     const tv = quebraVento(T, porta, pele);
-    const w = T.quebraVento.molduraMm - 2;
-    const yB = tv.yBase + w;
     const zTras = tv.zCanto - R.atrasDoCantoMm - R.base.atrasDoNarizMm;
-    const zFrente = tv.zFrenteEm(yB, w);
-    const n = 6;
-    const borda = Array.from({ length: n }, (_, k) => { const z = zTras + ((zFrente - zTras) * k) / n; return [z, tv.yCima(z, w)]; });
-    const laco = [[zFrente, yB], [zTras, yB], ...borda];
-    const { vertices, faces } = prismaDeLacos(laco, null, (y, z) => tv.xVidro(y, z) + 2, (y, z) => tv.xVidro(y, z) - 3, 1, m);
+    const laco = tv.laco(T.quebraVento.molduraMm, zTras, { baixo: 6, canto: 8, volta: 10, tras: 6 });
+    const { vertices, faces } = prismaDeLacos(laco, null, (y, z) => tv.xVidro(y, z) + R.base.foraMm, (y, z) => tv.xVidro(y, z) + R.base.assentoMm, 1, m);
     return ['subdivisao', { origemId: id, niveis: 0, vertices, faces }];
   }, 'plasticoFosco');
 
