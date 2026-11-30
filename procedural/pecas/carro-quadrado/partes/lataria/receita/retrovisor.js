@@ -1,6 +1,6 @@
 /* carro-quadrado/lataria/receita/retrovisor.js — retrovisores externos realistas (base triangular, pedestal curto encorpado, concha aerodinâmica oca varrida e espelho embutido). */
 import { m } from './chapa.js';
-import { xDaPeleEm } from './coluna.js';
+import { quebraVento, prismaDeLacos } from './coluna.js';
 
 /* contorno superelíptico suave (n = 3.4) no plano (u ∈ [-1, 1], v ∈ [-1, 1]) para cantos automotivos arredondados */
 function superelipse(ang, n = 3.4) {
@@ -36,28 +36,21 @@ export function passosRetrovisores(T, porta, proxId, pele) {
   ];
   const NP = 16;
   const anel = ([, yc, zc, ry, rz], d = 0) => Array.from({ length: NP }, (_, i) => { const [cu, cv] = superelipse((2 * Math.PI * i) / NP, 2.8); return [zc + d + rz * cu, yc + ry * cv]; });
-  const dz = Math.min(...anel(estPedestal[0]).map(([z, y]) => zDoVao(y) - z));
+  /* com `atrasDoCantoMm`, o conjunto fica dentro do triângulo do quebra-vento, como na foto de lado: o nariz da concha (z 754 na posição de desenho) fica essa distância atrás do canto de baixo da frente do vidro, e o poste logo atrás da boca; sem ele, o pé do pedestal fica `folgaDoVaoMm` atrás da frente do vão */
+  const dz = R.atrasDoCantoMm !== undefined
+    ? quebraVento(T, porta).zCanto - R.atrasDoCantoMm - 754
+    : Math.min(...anel(estPedestal[0]).map(([z, y]) => zDoVao(y) - z));
 
-  /* 1. Base triangular preta, baixa, no canto de baixo da frente da janela, embaixo do pé do pedestal: o lado da frente corre paralelo à frente do vão da porta, `folgaDoVaoMm` atrás dela, o de baixo fica em y `base.y0`, a ponta fica no lado da frente `base.pontaAcimaMm` acima do centro do pé (dentro da caixa, vista de lado) e o lado de trás passa `base.atrasMm` atrás do centro do pé; antes a ponta ficava atrás, 49 mm atrás do pé e 34 mm acima dele, e subia pela coluna fora da caixa. A pele é medida em cada canto, e a base a atravessa 9 mm para dentro e a ultrapassa 5 mm para fora */
+  /* 1. A base: uma placa preta fosca que preenche o triângulo do quebra-vento por baixo, entre a moldura da frente, a de baixo e o poste, até a altura `base.yTopo`, no plano do vidro (de 3 mm por dentro a 2 mm por fora dele, entrando 2 mm na moldura); o pedestal a atravessa. Antes era um triângulo pequeno na pele da porta, no canto de baixo da frente da janela, e o quebra-vento ficava vazio em volta dele */
   emitirPar((id) => {
-    const [, yc, zc0] = estPedestal[0];
-    const zc = zc0 + dz;
-    const ty0 = R.base.y0;
-    const tyPonta = yc + R.base.pontaAcimaMm;
-    const zFrente0 = zDoVao(ty0);
-    const zPonta = zDoVao(tyPonta);
-    const t = (yc - ty0) / (tyPonta - ty0);
-    const zTras0 = (zc - R.base.atrasMm - zPonta * t) / (1 - t);
-    const xPele = (y, z) => { const x = xDaPeleEm(pele, y, z); if (x === null) throw new Error(`a base do retrovisor não acha a pele em y ${y} z ${z}`); return x; };
-    const xs = { tras: xPele(ty0, zTras0), frente: xPele(ty0, zFrente0), ponta: xPele(tyPonta, zPonta) };
-    const verts = [
-      [m(xs.tras - 9), m(ty0), m(zTras0)], [m(xs.tras + 5), m(ty0), m(zTras0)],
-      [m(xs.frente + 5), m(ty0), m(zFrente0)], [m(xs.frente - 9), m(ty0), m(zFrente0)],
-      [m(xs.ponta - 9), m(tyPonta), m(zPonta)], [m(xs.ponta + 5), m(tyPonta), m(zPonta)],
-    ];
-    const faces = [[0, 1, 2, 3], [0, 4, 5, 1], [1, 5, 2], [2, 5, 4, 3], [3, 4, 0]];
-    return ['subdivisao', { origemId: id, niveis: 0, vertices: verts, faces }];
-  }, 'plasticoPreto');
+    const tv = quebraVento(T, porta);
+    const w = T.quebraVento.molduraMm - 2;
+    const yB = tv.yBase + w;
+    const yT = R.base.yTopo;
+    const laco = [[tv.zFrenteEm(yB, w), yB], [tv.zPoste1 - 2, yB], [tv.zPoste1 - 2, yT], [tv.zFrenteEm(yT, w), yT]];
+    const { vertices, faces } = prismaDeLacos(laco, null, (y) => tv.xVidro(y) + 2, (y) => tv.xVidro(y) - 3, 1, m);
+    return ['subdivisao', { origemId: id, niveis: 0, vertices, faces }];
+  }, 'plasticoFosco');
 
   /* 2. Pedestal articulado curto e encorpado (4 anéis elípticos suaves de x = 736 até x = 806, do lado de fora da base até dentro da caixa) */
   emitirPar((id) => {

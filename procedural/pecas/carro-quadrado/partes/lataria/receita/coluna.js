@@ -170,3 +170,42 @@ export function pontosDaCalha(T, pele, porta) {
   });
   return [...saida, ...T.calhaTeto.pontos.filter((p) => p[2] < c.zAte)];
 }
+
+/* o triângulo do quebra-vento, vista de lado ([z, y]), `T.quebraVento.dentroDoVaoMm` para dentro do contorno do vidro da porta (debaixo da borracha): o canto de baixo da frente, a borda de baixo em y `yBase`, o poste com a face de trás em `zPoste0` e a da frente em `zPoste1`, `atrasDoCantoMm` atrás do canto (pelo centro), e a borda da frente (`zFrenteEm(y, mais)`, recuada `mais` mm na perpendicular) que sobe até a borda de cima (`yCima`); `xVidro(y)` é o plano do vidro, que tomba para dentro */
+export function quebraVento(T, porta) {
+  const qv = T.quebraVento;
+  const d = qv.dentroDoVaoMm;
+  const lv = porta.linhaVidro;
+  const k = Math.hypot(1, lv.dz);
+  const canto = cantoDeCima(lv, ...T.vidros.porta.topo, T.vidros.porta.frente.raioCanto);
+  const yBase = T.vidros.porta.frente.yPe + d;
+  const zFrenteEm = (y, mais = 0) => lv.z0 - (d + mais) * k + lv.dz * y;
+  const yNaFrente = (z, mais = 0) => (z - (lv.z0 - (d + mais) * k)) / lv.dz;
+  const zCanto = zFrenteEm(yBase);
+  const zPoste1 = zCanto - qv.atrasDoCantoMm + qv.largura / 2;
+  const zPoste0 = zPoste1 - qv.largura;
+  return { yBase, zCanto, zPoste0, zPoste1, zFrenteEm, yNaFrente, yCima: (z) => yDaBordaDeCima(canto, z, d), xVidro: (y) => 772 - ((y - 956) / (1312 - 956)) * (772 - 626) };
+}
+
+/* um prisma fechado entre duas camadas em x (`xFora(y)` e `xDentro(y)`) de um anel de laços [z, y]: com `furo`, a moldura entre o laço de fora e o de dentro; sem ele, a placa cheia do laço; as faces saem com a normal para fora do volume (conferida pelo volume com sinal) e espelhadas em x para o lado esquerdo */
+export function prismaDeLacos(fora, furo, xFora, xDentro, sinal, m) {
+  const camadas = (laco) => [...laco.map(([z, y]) => [xFora(y), y, z]), ...laco.map(([z, y]) => [xDentro(y), y, z])];
+  const n = fora.length;
+  const vs = [...camadas(fora), ...(furo ? camadas(furo) : [])];
+  const Of = (i) => i % n; const Od = (i) => n + (i % n); const If = (i) => 2 * n + (i % n); const Id = (i) => 3 * n + (i % n);
+  let faces = [];
+  for (let i = 0; i < n; i += 1) {
+    faces.push([Of(i), Od(i), Od(i + 1), Of(i + 1)]);
+    if (furo) {
+      faces.push([Of(i), Of(i + 1), If(i + 1), If(i)]);
+      faces.push([Od(i), Id(i), Id(i + 1), Od(i + 1)]);
+      faces.push([If(i), If(i + 1), Id(i + 1), Id(i)]);
+    }
+  }
+  if (!furo) { faces.push([...Array(n).keys()].map(Of)); faces.push([...Array(n).keys()].map((i) => Od(n - 1 - i))); }
+  const pts = vs.map(([x, y, z]) => [sinal * x, y, z]);
+  let vol = 0;
+  for (const f of faces) for (let i = 1; i + 1 < f.length; i += 1) { const [a, b, c] = [pts[f[0]], pts[f[i]], pts[f[i + 1]]]; vol += a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0]); }
+  if (vol < 0) faces = faces.map((f) => [...f].reverse());
+  return { vertices: pts.map((p) => p.map(m)), faces };
+}

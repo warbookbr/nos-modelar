@@ -143,10 +143,10 @@ export const TABELA = {
     placa: { larg: 356, alt: 120, yCentro: 394, z0: 1964, z1: 1980 },
     neblina: { xCentro: 510, yCentro: 332, larg: 158, alt: 44, z0: 1934, z1: 1968 },
   },
-  /* a haste do quebra-vento, em z 338 a 354, vai da borracha de baixo do vidro da porta à da frente, entrando `dentroDoVaoMm` para dentro do contorno do vidro */
-  quebraVento: { z0: 338, z1: 354, dentroDoVaoMm: 3.5 },
-  /* o retrovisor fica no canto de baixo da frente da janela, com o pé do pedestal `folgaDoVaoMm` atrás da frente do vão da porta (na perpendicular, vista de lado); a base em triângulo vai de y `base.y0` até a ponta, no lado da frente, `base.pontaAcimaMm` acima do centro do pé, e o lado de trás passa `base.atrasMm` atrás do centro do pé */
-  retrovisor: { folgaDoVaoMm: 6, base: { y0: 950, pontaAcimaMm: 30, atrasMm: 8 } },
+  /* o quebra-vento: o vidro triangular da frente da janela com uma moldura de borracha de `molduraMm` na frente e embaixo e o poste de `largura` atrás, com o centro `atrasDoCantoMm` atrás do canto de baixo da frente (na foto de lado o poste fica uns 190 mm atrás do canto, logo atrás do retrovisor; a haste de antes ficava 330 mm atrás), `dentroDoVaoMm` para dentro do contorno do vidro, debaixo da borracha */
+  quebraVento: { dentroDoVaoMm: 3.5, atrasDoCantoMm: 190, largura: 22, molduraMm: 14 },
+  /* o retrovisor fica dentro do triângulo do quebra-vento, como na foto de lado: o nariz da concha `atrasDoCantoMm` atrás do canto de baixo da frente do vidro (na foto, uns 58 mm, com a boca uns 30 mm à frente do poste; antes o nariz passava uns 25 mm à frente do canto e o poste ficava 110 mm atrás da boca); a base é a placa que preenche o triângulo por baixo, até a altura `base.yTopo` (na foto, a placa escura sobe até uns 70 mm acima da borda de baixo da janela) */
+  retrovisor: { atrasDoCantoMm: 58, folgaDoVaoMm: 6, base: { yTopo: 1030 } },
   /* a calha preta: da coluna do para-brisa, na altura do retrovisor, até o começo do canto de trás do teto; 26 mm de largura (era 16), uns 20 mm vistos de lado, como a borracha da beira do teto na foto (uns 21 mm); pontos (x, y, z) sobre a pele, vistos de fora e de cima a 45 graus, e os do teto 4 mm abaixo dos de antes, para a tira de fora ficar com os 7 a 10 mm de antes */
   calhaTeto: {
     vista: [1, 1, 0], largura: 26, altura: 6, chanfro: 2, deslocamentoMm: -2, suavizarNormal: 3,

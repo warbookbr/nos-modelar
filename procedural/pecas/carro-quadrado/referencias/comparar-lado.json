@@ -1067,6 +1067,62 @@
         ]
       ],
       "nota": "na foto, do contorno do teto ao topo do trilho; no modelo, da pele em x 440 ao topo do tubo"
+    },
+    {
+      "item": "F6-Q",
+      "nome": "poste do quebra-vento (o meio dele) atrás do canto de baixo da frente do vidro da porta, na horizontal",
+      "tipo": "distancia",
+      "referencia": [
+        [
+          400,
+          200
+        ],
+        [
+          459,
+          200
+        ]
+      ],
+      "modelo": [
+        [
+          768,
+          966,
+          668.1
+        ],
+        [
+          768,
+          966,
+          478.1
+        ]
+      ],
+      "nota": "lido a olho num recorte da foto ampliado 10 vezes, a 1 px de erro (3,2 mm), na altura da borda de baixo da janela (linha 200 da foto); no modelo, o contorno do vidro 3,5 mm para dentro, debaixo da borracha"
+    },
+    {
+      "item": "F6-Q",
+      "nome": "nariz da concha do retrovisor atrás do canto de baixo da frente do vidro da porta, na horizontal",
+      "tipo": "distancia",
+      "referencia": [
+        [
+          400,
+          200
+        ],
+        [
+          418,
+          200
+        ]
+      ],
+      "modelo": [
+        [
+          768,
+          966,
+          668.1
+        ],
+        [
+          900,
+          966,
+          610.1
+        ]
+      ],
+      "nota": "lido a olho num recorte da foto ampliado 10 vezes, a 1 px de erro (3,2 mm), na altura da borda de baixo da janela (linha 200 da foto); no modelo, o contorno do vidro 3,5 mm para dentro, debaixo da borracha"
     }
   ]
 }
