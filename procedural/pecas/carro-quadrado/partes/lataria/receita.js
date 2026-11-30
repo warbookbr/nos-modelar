@@ -274,12 +274,20 @@ export function gerarPassos(T) {
   const idFrPe = proxId();
   const idFrTr = proxId();
   const idVedTampa = proxId();
+  const idVedPd = proxId();
+  const idVedPe = proxId();
+  /* vedação da fenda: borracha dentro da fenda de 4 mm, rente à pele e 6 mm para dentro, que fecha a vista do interior oco pela fenda (na coluna, com a porta recuada para a faixa ficar da largura da de cima, a fenda mostrava o fundo da cena como uma linha clara) */
+  const perfVedacao = { retangulo: { largura: m(4), profundidade: m(6.2), centro: [m(-2.3), m(-2.9)] } };
+  /* o vão da esquerda é aberto olhando de -x, e a borda corre no outro sentido: o perfil fica do outro lado da linha */
+  const perfVedacaoEsq = { retangulo: { largura: m(4), profundidade: m(6.2), centro: [m(2.3), m(-2.9)] } };
 
   const passosChapa = [
     passoPele,
     /* recorta as duas portas como peças próprias (lente: true com recuoDaLente: 4 mm = fenda física real preservando 100% da curvatura da lataria) */
     ['aberturaPorContorno', { origemId: 6, chapa: { origem: { op: 'subdivisao', id: 1 } }, vista: 'x', sentido: '+', lente: true, recuoDaLente: m(4), contorno: contornoComFilete(porta.porta) }],
+    ['friso', { origemId: idVedPd, superficie: { op: 'aberturaPorContorno', id: 6 }, linha: { nome: 'vedacaoPortaDireita' }, perfil: perfVedacao }],
     ['aberturaPorContorno', { origemId: 7, chapa: { origem: { op: 'aberturaPorContorno', id: 6 } }, vista: 'x', sentido: '-', lente: true, recuoDaLente: m(4), contorno: contornoComFilete(porta.porta) }],
+    ['friso', { origemId: idVedPe, superficie: { op: 'aberturaPorContorno', id: 7 }, linha: { nome: 'vedacaoPortaEsquerda' }, perfil: perfVedacaoEsq }],
     /* abre os demais vãos na carroceria fixa (chapa) + recorta o porta-malas como peça separada (id: 10) */
     ['aberturaPorContorno', { origemId: 8, chapa: { origem: { op: 'aberturaPorContorno', id: 7 } }, vista: 'x', sentido: '+', simetria: 'x', lente: true, recuoDaLente: m(7), contorno: contornoComFilete(T.vidros.lateralTraseiro) }],
     ['aberturaPorContorno', { origemId: 9, chapa: { origem: { op: 'aberturaPorContorno', id: 8 } }, vista: T.vidros.paraBrisaVista, sentido: '+', lente: true, recuoDaLente: m(7), contorno: contornoComFilete(projetarVista(T.vidros.paraBrisaVista, T.vidros.paraBrisa)) }],
@@ -324,6 +332,8 @@ export function gerarPassos(T) {
     ['parte', { nome: 'borrachaVidros', material: 'borrachaVidro', sel: { origem: { op: 'friso', id: idFrLat } } }],
     ['parte', { nome: 'borrachaVidros', material: 'borrachaVidro', sel: { origem: { op: 'friso', id: idFrPb } } }],
     ['parte', { nome: 'tampaTraseira', material: 'borrachaVidro', sel: { origem: { op: 'friso', id: idVedTampa } } }],
+    ['parte', { nome: 'portaDireita', material: 'borrachaVidro', sel: { origem: { op: 'friso', id: idVedPd } } }],
+    ['parte', { nome: 'portaEsquerda', material: 'borrachaVidro', sel: { origem: { op: 'friso', id: idVedPe } } }],
   ];
 
   const aliasesChapa = [];
@@ -450,8 +460,8 @@ const receita = {
   PONTOS,
   get vaos() {
     return [
-      { nome: 'vaoPortaDireita', superficie: { op: 'aberturaPorContorno', id: 6 }, semMoldura: { motivo: 'a porta direita separada fecha o vão com fenda física real de 4 mm' } },
-      { nome: 'vaoPortaEsquerda', superficie: { op: 'aberturaPorContorno', id: 7 }, semMoldura: { motivo: 'a porta esquerda separada fecha o vão com fenda física real de 4 mm' } },
+      { nome: 'vaoPortaDireita', superficie: { op: 'aberturaPorContorno', id: 6 }, frisos: ['vedacaoPortaDireita'] },
+      { nome: 'vaoPortaEsquerda', superficie: { op: 'aberturaPorContorno', id: 7 }, frisos: ['vedacaoPortaEsquerda'] },
       { nome: 'vidroLateralTraseiro', superficie: { op: 'aberturaPorContorno', id: 8 }, frisos: ['borrachaLateralTraseiro'] },
       { nome: 'paraBrisa', superficie: { op: 'aberturaPorContorno', id: 9 }, frisos: ['borrachaParaBrisa'] },
       { nome: 'vaoTampaTraseira', superficie: { op: 'aberturaPorContorno', id: 10 }, frisos: ['vedacaoTampaTraseira'] },
