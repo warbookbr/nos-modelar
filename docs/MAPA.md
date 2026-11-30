@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2578 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2590 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -464,6 +464,21 @@
 - `macaneta.esboco.mjs` — macaneta.esboco.mjs — três formas da maçaneta de porta do furgão, em mm, na bancada neutra. O apoio é um pedaço plano de porta de 420 mm (z, a frente em +z) …
 - `ponteira.esboco.mjs` — ponteira.esboco.mjs — três formas da ponteira de escapamento do furgão, em mm, na bancada neutra. O apoio é um pedaço do para-choque traseiro (600 x 260 x 14…
 - `retrovisor.esboco.mjs` — retrovisor.esboco.mjs — o retrovisor externo do furgão (lado direito, +x), em mm, na bancada neutra, com a carcaça aprovada e os braços e a base refeitos pel…
+
+## docs/modelar/banco-de-provas/gaiola-rala-2026-11-30/
+
+- `README.md` — Gaiola rala na origem: a medida da fatia 1
+- `autoteste.mjs` — autoteste.mjs — a conferência da própria medida da raleação (regra 12 dos agentes): o controle, uma forma certa e uma forma sabidamente errada.
+- `censo.md` — Censo da gaiola da chapa do furgão
+- `censo.mjs` — censo.mjs — o censo da gaiola da chapa do furgão realista (`procedural/pecas/furgao-realista/receita/gaiola.js`): cada anel e cada coluna, de onde vem, a lar…
+- `folhas.mjs` — folhas.mjs — monta as folhas de comparação da luz rasante: para cada recorte e vista, uma imagem só com a ORIGINAL e as três tolerâncias lado a lado, com rót…
+- `gaiola-do-furgao.mjs` — gaiola-do-furgao.mjs — a gaiola da chapa do furgão realista na forma nomeada que o protótipo da raleação lê, e os nomes citados.
+- `medir-raleacao.mjs` — medir-raleacao.mjs — a raleação da gaiola da chapa do furgão, medida de ponta a ponta numa tolerância (fora do núcleo; nada da receita muda).
+- `onde-desvia.mjs` — onde-desvia.mjs — onde uma parte do furgão com a gaiola raleada se afasta da de sempre DEPOIS dos passos seguintes (aberturas, booleanas, frisos). node docs/…
+- `orcamento.mjs` — orcamento.mjs — o orçamento de triângulos do furgão por parte, numa tolerância do redutor (tools/modelar/reduzir-malha.mjs), com a conferência independente (…
+- `passos-do-gerador.mjs` — passos-do-gerador.mjs — a outra via, medida só para comparar: a gaiola mais rala porque a receita pede menos anéis e colunas (os campos `passo_anel`, `passo_…
+- `ralear-prototipo.mjs` — ralear-prototipo.mjs — o protótipo da raleação da gaiola nomeada (fora do núcleo, só para medir).
+- `ralear.mjs` — ralear.mjs — roda o protótipo da raleação sobre a gaiola da chapa do furgão e escreve `raleada-<tol>-<graus>.json` (o resumo e a lista dos pontos que saíram)…
 
 ## docs/modelar/banco-de-provas/importar-objeto-2026-10-15/
 

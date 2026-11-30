@@ -396,6 +396,2543 @@
    "ms": 38957
   },
   "recusasNovas": [],
-  "reducaoDeTriangulosPct": 5.5
+  "reducaoDeTriangulosPct": 5.5,
+  "conferencia": {
+   "ms": 2149859,
+   "desvioMaxMm": 8.2301,
+   "normalMaxGraus": 180,
+   "triangulosBase": 518520,
+   "triangulosRaleada": 489888,
+   "fechada": true,
+   "multiplas": 0,
+   "invertidas": 0,
+   "degenerados": 0,
+   "partes": [
+    {
+     "parte": "carroceria",
+     "base": 201962,
+     "raleada": 170728,
+     "desvioMaxMm": 5.7272,
+     "normalMaxGraus": 180,
+     "piorNormal": {
+      "graus": 180,
+      "sentido": "ida",
+      "centroMm": [
+       1019.999,
+       1017.098,
+       1466.038
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "parachoqueDianteiro",
+     "base": 26256,
+     "raleada": 26256,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       1047.763,
+       424.595,
+       2156.208
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "parachoqueTraseiro",
+     "base": 19480,
+     "raleada": 19480,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       -1039.242,
+       572.208,
+       -1939.829
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "saiaPresaEsquerda",
+     "base": 9992,
+     "raleada": 9992,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       1043.161,
+       310.917,
+       -1118.807
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "vidroParaBrisa",
+     "base": 9408,
+     "raleada": 9408,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       655.826,
+       1506.467,
+       1730.738
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "saiaPresaDireita",
+     "base": 9216,
+     "raleada": 9216,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       -1049.25,
+       393.438,
+       -1143.082
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "refletorLanternaDireita",
+     "base": 7912,
+     "raleada": 7912,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       -931.253,
+       1037.357,
+       -2577.392
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "refletorLanternaEsquerda",
+     "base": 7912,
+     "raleada": 7912,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       918.478,
+       1054.749,
+       -2644.948
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "refletorLuzDeCantoDireita",
+     "base": 7344,
+     "raleada": 7344,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       -993.984,
+       857.159,
+       2457.251
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "refletorLuzDeCantoEsquerda",
+     "base": 7344,
+     "raleada": 7344,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       993.984,
+       857.159,
+       2457.251
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "molduraArcoTraseiroDireito",
+     "base": 7256,
+     "raleada": 7256,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       -1027.043,
+       776.338,
+       -1904.26
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "molduraArcoTraseiroEsquerdo",
+     "base": 7256,
+     "raleada": 7256,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       1049.25,
+       511.406,
+       -1170.537
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "pneuDianteiroDireito",
+     "base": 6720,
+     "raleada": 6720,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       -748.304,
+       348.449,
+       2068.816
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "pneuDianteiroEsquerdo",
+     "base": 6720,
+     "raleada": 6720,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       816.778,
+       484.651,
+       1389.656
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "pneuTraseiroDireito",
+     "base": 6720,
+     "raleada": 6720,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       -771,
+       443.007,
+       -1377.458
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "pneuTraseiroEsquerdo",
+     "base": 6720,
+     "raleada": 6720,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       759.25,
+       485.939,
+       -1380.617
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "molduraArcoDianteiroDireito",
+     "base": 5672,
+     "raleada": 5672,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       -1037.277,
+       750.763,
+       2030.593
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "molduraArcoDianteiroEsquerdo",
+     "base": 5672,
+     "raleada": 5672,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       1048.443,
+       818.981,
+       1753.081
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "refletorPiscaLateralDireito",
+     "base": 5440,
+     "raleada": 5440,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       -1005.344,
+       1028.736,
+       1801.122
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "refletorPiscaLateralEsquerdo",
+     "base": 5440,
+     "raleada": 5440,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       1009.568,
+       1058.477,
+       1780.288
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "forroArcoDianteiroDireito",
+     "base": 5368,
+     "raleada": 5368,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       -999.233,
+       733.919,
+       1742.043
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "forroArcoDianteiroEsquerdo",
+     "base": 5368,
+     "raleada": 5368,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       979.467,
+       733.919,
+       1742.043
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "forroArcoTraseiroDireito",
+     "base": 5368,
+     "raleada": 5368,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       -731.059,
+       555.711,
+       -1255.486
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "forroArcoTraseiroEsquerdo",
+     "base": 5368,
+     "raleada": 5368,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       741.605,
+       722.121,
+       -1476.016
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "abaVaoParaBrisa",
+     "base": 4224,
+     "raleada": 4224,
+     "desvioMaxMm": 0.1086,
+     "normalMaxGraus": 0.25,
+     "piorNormal": {
+      "graus": 0.2,
+      "sentido": "ida",
+      "centroMm": [
+       13.287,
+       2060.195,
+       1331.287
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "refletorFarolAltoDireito",
+     "base": 3840,
+     "raleada": 3840,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       -744.352,
+       973.748,
+       2573.407
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "refletorFarolAltoEsquerdo",
+     "base": 3840,
+     "raleada": 3840,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       730.81,
+       951.149,
+       2567.836
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "refletorFarolBaixoDireito",
+     "base": 3840,
+     "raleada": 3840,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       -643.847,
+       962.808,
+       2633.896
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "refletorFarolBaixoEsquerdo",
+     "base": 3840,
+     "raleada": 3840,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       542.567,
+       954.425,
+       2577.391
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "vidroPortaTraseiraDireita",
+     "base": 3480,
+     "raleada": 3480,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       -758.015,
+       1735.895,
+       -2667.333
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "vidroPortaTraseiraEsquerda",
+     "base": 3480,
+     "raleada": 3480,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       714.985,
+       1709.414,
+       -2667.333
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "borrachaParaBrisa",
+     "base": 3168,
+     "raleada": 3168,
+     "desvioMaxMm": 0.0647,
+     "normalMaxGraus": 0.25,
+     "piorNormal": {
+      "graus": 0.2,
+      "sentido": "ida",
+      "centroMm": [
+       13.341,
+       2079.436,
+       1338.306
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "luzDeCantoDireita",
+     "base": 3146,
+     "raleada": 3194,
+     "desvioMaxMm": 1.0426,
+     "normalMaxGraus": 180,
+     "piorNormal": {
+      "graus": 180,
+      "sentido": "ida",
+      "centroMm": [
+       -884.545,
+       1076.86,
+       2572.097
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "luzDeCantoEsquerda",
+     "base": 3142,
+     "raleada": 3216,
+     "desvioMaxMm": 2.4998,
+     "normalMaxGraus": 87.6,
+     "piorNormal": {
+      "graus": 87.6,
+      "sentido": "ida",
+      "centroMm": [
+       991.322,
+       1070.831,
+       2352.352
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "retrovisorDireito",
+     "base": 3096,
+     "raleada": 3096,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       -1213.171,
+       1282.046,
+       1499.91
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "retrovisorEsquerdo",
+     "base": 3084,
+     "raleada": 3084,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       1021.453,
+       1449.916,
+       1576.032
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "abaVaoPortaTraseiraDireita",
+     "base": 2592,
+     "raleada": 2592,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       -107.386,
+       1706.558,
+       -2667.924
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "abaVaoPortaTraseiraEsquerda",
+     "base": 2592,
+     "raleada": 2592,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       93.93,
+       1712.956,
+       -2668.667
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "lanternaFreioDireita",
+     "base": 2456,
+     "raleada": 2444,
+     "desvioMaxMm": 0.2632,
+     "normalMaxGraus": 37.95,
+     "piorNormal": {
+      "graus": 38,
+      "sentido": "ida",
+      "centroMm": [
+       -1004.447,
+       1075.737,
+       -2618.809
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "copoPosicaoFarolDireito",
+     "base": 2448,
+     "raleada": 2448,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       -790.205,
+       877.017,
+       2617.149
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "copoPosicaoFarolEsquerdo",
+     "base": 2448,
+     "raleada": 2448,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       800.798,
+       889.65,
+       2619.363
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "lanternaFreioEsquerda",
+     "base": 2438,
+     "raleada": 2398,
+     "desvioMaxMm": 0.4635,
+     "normalMaxGraus": 83.93,
+     "piorNormal": {
+      "graus": 83.9,
+      "sentido": "ida",
+      "centroMm": [
+       1017.745,
+       1166.619,
+       -2491.078
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "grade",
+     "base": 2120,
+     "raleada": 1674,
+     "desvioMaxMm": 8.2301,
+     "normalMaxGraus": 180,
+     "piorNormal": {
+      "graus": 180,
+      "sentido": "ida",
+      "centroMm": [
+       362.541,
+       920.25,
+       2621.322
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "borrachaPortaTraseiraDireita",
+     "base": 1944,
+     "raleada": 1944,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       -780.167,
+       2076.873,
+       -2670.67
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "borrachaPortaTraseiraEsquerda",
+     "base": 1944,
+     "raleada": 1944,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       102.215,
+       1692.067,
+       -2669.133
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "vidroPortaCabineEsquerda",
+     "base": 1924,
+     "raleada": 1744,
+     "desvioMaxMm": 0.2144,
+     "normalMaxGraus": 180,
+     "piorNormal": {
+      "graus": 180,
+      "sentido": "volta",
+      "centroMm": [
+       986.715,
+       1674.471,
+       1406.356
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "vidroPortaCabineDireita",
+     "base": 1918,
+     "raleada": 1734,
+     "desvioMaxMm": 0.7891,
+     "normalMaxGraus": 180,
+     "piorNormal": {
+      "graus": 180,
+      "sentido": "volta",
+      "centroMm": [
+       -986.624,
+       1675.796,
+       1405.429
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "abaArcoDianteiroDireito",
+     "base": 1668,
+     "raleada": 1668,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       -1019.24,
+       321.795,
+       1295.14
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "abaArcoDianteiroEsquerdo",
+     "base": 1668,
+     "raleada": 1668,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       1019.24,
+       321.795,
+       2144.859
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "abaArcoTraseiroDireito",
+     "base": 1668,
+     "raleada": 1668,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       -1019.933,
+       468.177,
+       -2004.723
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "abaArcoTraseiroEsquerdo",
+     "base": 1668,
+     "raleada": 1668,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       1022.267,
+       375.156,
+       -1153.278
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "lanternaReDireita",
+     "base": 1502,
+     "raleada": 1536,
+     "desvioMaxMm": 1.0872,
+     "normalMaxGraus": 180,
+     "piorNormal": {
+      "graus": 180,
+      "sentido": "ida",
+      "centroMm": [
+       -958.037,
+       1060.561,
+       -2657.038
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "discoDianteiroDireito",
+     "base": 1484,
+     "raleada": 1484,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       -913.545,
+       162.989,
+       1780.542
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "discoDianteiroEsquerdo",
+     "base": 1484,
+     "raleada": 1484,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       913.545,
+       162.989,
+       1659.458
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "discoTraseiroDireito",
+     "base": 1484,
+     "raleada": 1484,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       -913.545,
+       162.989,
+       -1519.458
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "discoTraseiroEsquerdo",
+     "base": 1484,
+     "raleada": 1484,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       913.545,
+       447.963,
+       -1401.419
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "cuboDianteiroDireito",
+     "base": 1460,
+     "raleada": 1460,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       -908.398,
+       383.065,
+       1663.636
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "cuboDianteiroEsquerdo",
+     "base": 1460,
+     "raleada": 1460,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       908.398,
+       370.285,
+       1785.412
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "cuboTraseiroDireito",
+     "base": 1460,
+     "raleada": 1460,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       -908.398,
+       370.285,
+       -1645.412
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "cuboTraseiroEsquerdo",
+     "base": 1460,
+     "raleada": 1460,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       908.398,
+       370.285,
+       -1514.588
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "carcacaFarolDireito",
+     "base": 1456,
+     "raleada": 1456,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       -489.756,
+       1069.615,
+       2597.957
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "carcacaFarolEsquerdo",
+     "base": 1456,
+     "raleada": 1456,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       489.756,
+       1069.298,
+       2595.983
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "lanternaReEsquerda",
+     "base": 1448,
+     "raleada": 1508,
+     "desvioMaxMm": 1.2363,
+     "normalMaxGraus": 180,
+     "piorNormal": {
+      "graus": 180,
+      "sentido": "ida",
+      "centroMm": [
+       999.986,
+       1060.561,
+       -2623.676
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "lanternaNeblinaDireita",
+     "base": 1358,
+     "raleada": 1362,
+     "desvioMaxMm": 0.188,
+     "normalMaxGraus": 4.49,
+     "piorNormal": {
+      "graus": 4.5,
+      "sentido": "ida",
+      "centroMm": [
+       -916.617,
+       772.755,
+       -2668.905
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "lanternaNeblinaEsquerda",
+     "base": 1358,
+     "raleada": 1354,
+     "desvioMaxMm": 0.2789,
+     "normalMaxGraus": 85.98,
+     "piorNormal": {
+      "graus": 86,
+      "sentido": "ida",
+      "centroMm": [
+       1019,
+       863.892,
+       -2490.182
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "abaVaoPortaCabineEsquerda",
+     "base": 1320,
+     "raleada": 2016,
+     "desvioMaxMm": 0.3443,
+     "normalMaxGraus": 78.75,
+     "piorNormal": {
+      "graus": 78.8,
+      "sentido": "volta",
+      "centroMm": [
+       1006.083,
+       1367.036,
+       1493.661
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "baseRetrovisorDireita",
+     "base": 1320,
+     "raleada": 1320,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       -996.042,
+       1543.485,
+       1544.5
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "baseRetrovisorEsquerda",
+     "base": 1320,
+     "raleada": 1320,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       996.359,
+       1538.872,
+       1548.95
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "abaVaoPortaCabineDireita",
+     "base": 1296,
+     "raleada": 2040,
+     "desvioMaxMm": 0.3443,
+     "normalMaxGraus": 78.75,
+     "piorNormal": {
+      "graus": 78.8,
+      "sentido": "volta",
+      "centroMm": [
+       -1005.528,
+       1375.114,
+       1493.685
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "farolEsquerdo",
+     "base": 1286,
+     "raleada": 1504,
+     "desvioMaxMm": 2.0483,
+     "normalMaxGraus": 180,
+     "piorNormal": {
+      "graus": 180,
+      "sentido": "ida",
+      "centroMm": [
+       645.306,
+       843.147,
+       2649.197
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "lanternaPiscaEsquerda",
+     "base": 1272,
+     "raleada": 1272,
+     "desvioMaxMm": 0.0014,
+     "normalMaxGraus": 0.07,
+     "piorNormal": {
+      "graus": 0.1,
+      "sentido": "ida",
+      "centroMm": [
+       859.424,
+       882.068,
+       -2668.667
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "lanternaPiscaDireita",
+     "base": 1270,
+     "raleada": 1272,
+     "desvioMaxMm": 0.002,
+     "normalMaxGraus": 0.16,
+     "piorNormal": {
+      "graus": 0.2,
+      "sentido": "ida",
+      "centroMm": [
+       -1018.75,
+       968.637,
+       -2488.144
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "farolDireito",
+     "base": 1264,
+     "raleada": 1454,
+     "desvioMaxMm": 1.1935,
+     "normalMaxGraus": 89.98,
+     "piorNormal": {
+      "graus": 90,
+      "sentido": "ida",
+      "centroMm": [
+       -473.312,
+       855.826,
+       2623.912
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "colunaJanelaDireita",
+     "base": 1184,
+     "raleada": 1184,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       -1002.181,
+       1442.484,
+       1259.792
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "colunaJanelaEsquerda",
+     "base": 1184,
+     "raleada": 1184,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       991.375,
+       1599.776,
+       1246.009
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "saiaPortaCorrer",
+     "base": 1088,
+     "raleada": 1088,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       -1038.083,
+       448.083,
+       -511.933
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "piscaLateralEsquerdo",
+     "base": 1040,
+     "raleada": 1016,
+     "desvioMaxMm": 0.015,
+     "normalMaxGraus": 0.4,
+     "piorNormal": {
+      "graus": 0.4,
+      "sentido": "volta",
+      "centroMm": [
+       1001.652,
+       1053.511,
+       1819.846
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "lampadasFarolDireito",
+     "base": 960,
+     "raleada": 960,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       -565.545,
+       954.807,
+       2624.274
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "lampadasFarolEsquerdo",
+     "base": 960,
+     "raleada": 960,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       554.455,
+       954.807,
+       2624.274
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "piscaLateralDireito",
+     "base": 946,
+     "raleada": 946,
+     "desvioMaxMm": 0.0153,
+     "normalMaxGraus": 0.13,
+     "piorNormal": {
+      "graus": 0.1,
+      "sentido": "ida",
+      "centroMm": [
+       -1001.657,
+       1040.099,
+       1824.995
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "aroDianteiroDireito",
+     "base": 896,
+     "raleada": 896,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       -892.417,
+       456.564,
+       1544.085
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "aroDianteiroEsquerdo",
+     "base": 896,
+     "raleada": 896,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       892.417,
+       553.847,
+       1761.49
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "aroTraseiroDireito",
+     "base": 896,
+     "raleada": 896,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       -892.417,
+       456.564,
+       -1755.915
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "aroTraseiroEsquerdo",
+     "base": 896,
+     "raleada": 896,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       892.417,
+       553.847,
+       -1538.51
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "borrachaPortaCabineEsquerda",
+     "base": 846,
+     "raleada": 1404,
+     "desvioMaxMm": 2.7907,
+     "normalMaxGraus": 180,
+     "piorNormal": {
+      "graus": 180,
+      "sentido": "ida",
+      "centroMm": [
+       1001.113,
+       1446.669,
+       1486
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "borrachaPortaCabineDireita",
+     "base": 828,
+     "raleada": 1404,
+     "desvioMaxMm": 2.7907,
+     "normalMaxGraus": 90,
+     "piorNormal": {
+      "graus": 90,
+      "sentido": "ida",
+      "centroMm": [
+       -1008.489,
+       1342.601,
+       1502.067
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "luzDeFreio",
+     "base": 824,
+     "raleada": 824,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       -102.249,
+       2461.517,
+       -2596.51
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "divisoria",
+     "base": 752,
+     "raleada": 752,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       -963.761,
+       1600.07,
+       565
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "saiaPortaCabineDireita",
+     "base": 568,
+     "raleada": 568,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       -1038.542,
+       446.542,
+       924.993
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "saiaPortaCabineEsquerda",
+     "base": 568,
+     "raleada": 568,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       1027.167,
+       460.167,
+       1014.944
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "aroFarolDireito",
+     "base": 432,
+     "raleada": 564,
+     "desvioMaxMm": 0.3581,
+     "normalMaxGraus": 89.98,
+     "piorNormal": {
+      "graus": 90,
+      "sentido": "volta",
+      "centroMm": [
+       -462.279,
+       858.525,
+       2646.784
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "aroFarolEsquerdo",
+     "base": 432,
+     "raleada": 588,
+     "desvioMaxMm": 1.9508,
+     "normalMaxGraus": 89.98,
+     "piorNormal": {
+      "graus": 90,
+      "sentido": "volta",
+      "centroMm": [
+       466.653,
+       851.978,
+       2647.57
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "piscaRetrovisorDireito",
+     "base": 346,
+     "raleada": 346,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       -1379.649,
+       1273.372,
+       1493.645
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "piscaRetrovisorEsquerdo",
+     "base": 346,
+     "raleada": 346,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       1390.516,
+       1311.801,
+       1525.025
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "antenaPe",
+     "base": 288,
+     "raleada": 288,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       -17.003,
+       2156.028,
+       1284.809
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "lampadaLanternaFreioDireita",
+     "base": 288,
+     "raleada": 288,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       -948.608,
+       1140.703,
+       -2583.767
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "lampadaLanternaFreioEsquerda",
+     "base": 288,
+     "raleada": 288,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       942.885,
+       1144.424,
+       -2582.985
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "lampadaLanternaNeblinaDireita",
+     "base": 288,
+     "raleada": 288,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       -935.942,
+       813.265,
+       -2567.15
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "lampadaLanternaNeblinaEsquerda",
+     "base": 288,
+     "raleada": 288,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       945.405,
+       809.988,
+       -2580.691
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "lampadaLanternaPiscaDireita",
+     "base": 288,
+     "raleada": 288,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       -932.528,
+       931.864,
+       -2570.564
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "lampadaLanternaPiscaEsquerda",
+     "base": 288,
+     "raleada": 288,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       932.528,
+       920.136,
+       -2570.564
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "lampadaLanternaReDireita",
+     "base": 288,
+     "raleada": 288,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       -946.941,
+       1023.517,
+       -2588.772
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "lampadaLanternaReEsquerda",
+     "base": 288,
+     "raleada": 288,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       946.941,
+       1023.517,
+       -2588.772
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "lampadaLuzDeCantoDireita",
+     "base": 288,
+     "raleada": 288,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       -939.641,
+       949.035,
+       2475.185
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "lampadaLuzDeCantoEsquerda",
+     "base": 288,
+     "raleada": 288,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       956.142,
+       945.194,
+       2463.399
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "lampadaPiscaLateralDireito",
+     "base": 288,
+     "raleada": 288,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       -1009.905,
+       1039.646,
+       1745.563
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "lampadaPiscaLateralEsquerdo",
+     "base": 288,
+     "raleada": 288,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       1006.772,
+       1036.412,
+       1751.978
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "ponteiraEscapamento",
+     "base": 192,
+     "raleada": 192,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       189.328,
+       299.147,
+       -2756.667
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "espelhoConvexoDireito",
+     "base": 140,
+     "raleada": 140,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       -1346.863,
+       1377.323,
+       1474.563
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "espelhoConvexoEsquerdo",
+     "base": 140,
+     "raleada": 140,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       1348.452,
+       1377.269,
+       1474.284
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "espelhoPlanoDireito",
+     "base": 140,
+     "raleada": 140,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       -1348.808,
+       1387.388,
+       1475.115
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "espelhoPlanoEsquerdo",
+     "base": 140,
+     "raleada": 140,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       1222.77,
+       1383.354,
+       1497.335
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "pisoInterior",
+     "base": 76,
+     "raleada": 76,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       940.961,
+       748.833,
+       1735.433
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "placaMacanetaCabineDireita",
+     "base": 64,
+     "raleada": 64,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       -1013.59,
+       1253.333,
+       998.333
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "placaMacanetaCabineEsquerda",
+     "base": 64,
+     "raleada": 64,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       1015.757,
+       1253.333,
+       998.333
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "placaMacanetaCorrer",
+     "base": 64,
+     "raleada": 64,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       -1020.667,
+       1099.667,
+       153.667
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "placaMacanetaTraseiraDireita",
+     "base": 64,
+     "raleada": 64,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       -155.667,
+       1166.333,
+       -2670.667
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "placaMacanetaTraseiraEsquerda",
+     "base": 64,
+     "raleada": 64,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       76.333,
+       1166.333,
+       -2670.667
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "macanetaCabineDireita",
+     "base": 52,
+     "raleada": 52,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": null,
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "macanetaCabineEsquerda",
+     "base": 52,
+     "raleada": 52,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": null,
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "macanetaCorrer",
+     "base": 52,
+     "raleada": 52,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       -1033.667,
+       1066.667,
+       172.667
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "macanetaTraseiraDireita",
+     "base": 52,
+     "raleada": 52,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       -109.333,
+       1148.667,
+       -2682.333
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "macanetaTraseiraEsquerda",
+     "base": 52,
+     "raleada": 52,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       122.667,
+       1148.667,
+       -2682.333
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "painel",
+     "base": 52,
+     "raleada": 52,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       290,
+       1393.972,
+       1683.358
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "antenaHaste",
+     "base": 48,
+     "raleada": 48,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       2.488,
+       2221.742,
+       1263.519
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "bancoMotorista",
+     "base": 44,
+     "raleada": 44,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       490,
+       1782.667,
+       664.667
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    },
+    {
+     "parte": "bancoPassageiro",
+     "base": 44,
+     "raleada": 44,
+     "desvioMaxMm": 0,
+     "normalMaxGraus": 0,
+     "piorNormal": {
+      "graus": 0,
+      "sentido": "ida",
+      "centroMm": [
+       -310,
+       1782.667,
+       664.667
+      ]
+     },
+     "fechada": [
+      true,
+      true
+     ]
+    }
+   ]
+  }
  }
 }

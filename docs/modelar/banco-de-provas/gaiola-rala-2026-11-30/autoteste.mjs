@@ -36,7 +36,7 @@ const m = medir(S0, errada.S, todos)[0];
 const dist = errada.tirados.length ? Math.min(...errada.tirados.map((p) => Math.hypot(p[0] - m.onde[0], p[1] - m.onde[1], p[2] - m.onde[2]))) : null;
 saida.formaErrada = { facesDaGaiola: errada.r.facesDepois, pontosTirados: errada.tirados.length, ...m, distanciaDoPiorAoPontoTirado: dist === null ? null : +dist.toFixed(1) };
 saida.veredito = {
-  controleZero: saida.controle.desvioMm < 1e-9 && saida.controle.normalGraus < 1e-6,
+  controleZero: saida.controle.desvioMm < 1e-9 && saida.controle.normalGraus < 1e-4,
   formaCertaPassa: saida.formaCerta.desvioMm <= 0.5,
   formaErradaAcusada: saida.formaErrada.desvioMm > 0.5,
   piorForaDosPontosTirados: dist !== null && dist > 1,

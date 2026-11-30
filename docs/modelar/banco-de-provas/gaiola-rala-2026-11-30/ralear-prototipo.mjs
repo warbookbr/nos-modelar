@@ -66,7 +66,7 @@ function pontoNoTriangulo(p, a, b, c) {
   return [a[0] + ab[0] * v + ac[0] * w, a[1] + ab[1] * v + ac[1] * w, a[2] + ab[2] * v + ac[2] * w];
 }
 
-function indiceDe({ P, tris }, celula = 40) {
+export function indiceDe({ P, tris }, celula = 40) {
   const grade = new Map(); const normais = [];
   const chave = (i, j, k) => `${i},${j},${k}`;
   tris.forEach(([a, b, c], t) => {
