@@ -7,7 +7,8 @@
  * Escreve `orcamento-<tol>-<graus>.json` e as imagens `imagens/<tol>-<graus>/<recorte>-<vista>-<azimute>-{original,reduzida,diferenca-x8}.png`.
  * Os recortes: `furgao` (inteiro, vistas lado e tresquartos), `painel` (a lateral esquerda da cabine e da carga, vista de lado) e `ombro` (o ombro curvo
  * esquerdo, vista de três quartos). O recorte é de posição: a face entra se o centro dela cai na caixa, em milímetro. */
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
+import { PNG } from 'pngjs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -57,12 +58,30 @@ if (ARGS['so-imagens']) { /* só as imagens */ } else if (!ARGS['sem-conferir'])
 
 if (!ARGS['sem-imagens']) {
   const pasta = resolve(AQUI, 'imagens', etiqueta); mkdirSync(pasta, { recursive: true });
-  const centro = (f) => { const c = [0, 0, 0]; for (const v of f.vs) { const p = neutro.V.get(v); c[0] += p[0]; c[1] += p[1]; c[2] += p[2]; } return c.map((x) => (x / f.vs.length) * 1000); };
   relatorio.imagens = [];
   for (const vista of ['lado', 'tresquartos']) relatorio.imagens.push(...luzRasante(neutro, r, resolve(pasta, 'furgao'), { vista, largura: 1400 }));
+  /* os recortes: a malha inteira é desenhada em escala grande e a imagem é cortada na caixa projetada, de modo que a borda do recorte é a mesma nas duas malhas */
+  const OLHOS = { lado: [1, 0, 0], tresquartos: [0.62, 0.42, 0.66] };
+  const nz = (v) => { const l = Math.hypot(...v); return v.map((c) => c / l); };
+  const cr = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const dt = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const LARG = 3000;
   for (const [nome, { vista, caixa }] of Object.entries(RECORTES)) {
-    const dentro = (f0) => { const f = f0.origem !== undefined ? neutro.F.get(f0.origem) : f0; const c = centro(f); return c[0] >= caixa.x[0] && c[0] <= caixa.x[1] && c[1] >= caixa.y[0] && c[1] <= caixa.y[1] && c[2] >= caixa.z[0] && c[2] <= caixa.z[1]; };
-    relatorio.imagens.push(...luzRasante(neutro, r, resolve(pasta, nome), { vista, largura: 1400, recortar: dentro }));
+    const w = nz(OLHOS[vista]); const u = nz(cr([0, 1, 0], w)); const v = cr(w, u);
+    const mn = [Infinity, Infinity], mx = [-Infinity, -Infinity];
+    for (const p of neutro.V.values()) { const q = [p[0] * 1000, p[1] * 1000, p[2] * 1000]; const a = dt(q, u), b = dt(q, v); mn[0] = Math.min(mn[0], a); mx[0] = Math.max(mx[0], a); mn[1] = Math.min(mn[1], b); mx[1] = Math.max(mx[1], b); }
+    const esc = (LARG - 20) / (mx[0] - mn[0]); const H = Math.ceil((mx[1] - mn[1]) * esc) + 20;
+    const xs = [], ys = [];
+    for (const x of [caixa.x[0], Math.min(caixa.x[1], 1100)]) for (const y of caixa.y) for (const z of caixa.z) { const q = [x, y, z]; xs.push((dt(q, u) - mn[0]) * esc + 10); ys.push(H - 10 - (dt(q, v) - mn[1]) * esc); }
+    const box = { x0: Math.max(0, Math.floor(Math.min(...xs)) - 6), x1: Math.min(LARG, Math.ceil(Math.max(...xs)) + 6), y0: Math.max(0, Math.floor(Math.min(...ys)) - 6), y1: Math.min(H, Math.ceil(Math.max(...ys)) + 6) };
+    const tmp = resolve(pasta, `tmp-${nome}`);
+    relatorio.imagens.push(...luzRasante(neutro, r, tmp, { vista, largura: LARG }).map((x) => ({ ...x, recorte: nome, caixaPx: box })));
+    for (const az of [20, 160]) for (const k of ['original', 'reduzida', 'diferenca-x8']) {
+      const f = `${tmp}-${vista}-${az}-${k}.png`; const png = PNG.sync.read(readFileSync(f));
+      const out = new PNG({ width: box.x1 - box.x0, height: box.y1 - box.y0 });
+      PNG.bitblt(png, out, box.x0, box.y0, out.width, out.height, 0, 0);
+      writeFileSync(resolve(pasta, `${nome}-${vista}-${az}-${k}.png`), PNG.sync.write(out)); unlinkSync(f);
+    }
   }
 }
 if (!ARGS['so-imagens']) writeFileSync(resolve(AQUI, `orcamento-${etiqueta}.json`), `${JSON.stringify(relatorio, null, 1)}\n`);

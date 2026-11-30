@@ -10,6 +10,7 @@
  *    limpeza de lascas) contra as do furgão de sempre, e a conferência da superfície do furgão inteiro;
  * 4. com `--imagens`, a luz rasante da chapa original e da raleada (painel e ombro). */
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { gaiolaDoFurgao } from './gaiola-do-furgao.mjs';
@@ -28,19 +29,10 @@ const { conferirReducao } = await import('../reduzir-poligonos-2026-11-27/confer
 await carregarManifold();
 const DESLOCO = 2 ** 50;
 
-/** O registro de operações com o passo da chapa trocando a gaiola pela raleada. `passos` são os da receita, para só envolver o passo certo. */
-export function registroComRaleacao(base, gaiola, { origemId = 1, passos }) {
-  let volta = -1;
-  return {
-    ...base,
-    resolver(nome, ...resto) {
-      const r = base.resolver(nome, ...resto); volta++;
-      const p = passos[volta];
-      if (!p || p[0] !== nome) throw new Error(`registroComRaleacao: o resolver foi chamado para '${nome}' na volta ${volta}, e o passo ${volta} é '${p?.[0]}'`);
-      if (!r || nome !== 'subdivisao' || p[1].origemId !== origemId) return r;
-      return Object.freeze({ ...r, executar: (st, args, i) => r.executar(st, { ...args, vertices: gaiola.vertices, faces: gaiola.faces }, i) });
-    },
-  };
+/** Os passos da receita com a gaiola do passo da chapa (`origemId` 1) trocada pela raleada. A troca é nos argumentos do passo, e não só na execução, porque o `friso` relê
+ *  a gaiola do passo da superfície pelos argumentos dele. */
+export function passosComGaiola(passos, gaiola, origemId = 1) {
+  return passos.map((p) => (p[0] === 'subdivisao' && p[1].origemId === origemId ? [p[0], { ...p[1], vertices: gaiola.vertices, faces: gaiola.faces }] : p));
 }
 
 function contagem(neutro) {
@@ -77,21 +69,21 @@ function conferir(a, b) {
   return {
     ms: Math.round(performance.now() - t), desvioMaxMm: +r.todos.desvioMaxMm.toFixed(4), normalMaxGraus: +r.todos.normalMaxGraus.toFixed(3), triangulosBase: r.todos.triangulosOriginal, triangulosRaleada: r.todos.triangulosReduzida,
     fechada: r.todos.fechada, multiplas: r.todos.multiplas, invertidas: r.todos.invertidas, degenerados: tr.degenerados,
-    partes: r.partes.map((p) => ({ parte: p.parte, base: p.triangulosOriginal, raleada: p.triangulosReduzida, desvioMaxMm: +p.desvioMaxMm.toFixed(4), normalMaxGraus: +p.normalMaxGraus.toFixed(2), fechada: [p.fechadaOriginal, p.fechadaReduzida] })).sort((x, y) => y.base - x.base),
+    partes: r.partes.map((p) => ({ parte: p.parte, base: p.triangulosOriginal, raleada: p.triangulosReduzida, desvioMaxMm: +p.desvioMaxMm.toFixed(4), normalMaxGraus: +p.normalMaxGraus.toFixed(2), piorNormal: p.piorNormal?.triangulo == null ? null : { graus: +p.piorNormal.graus.toFixed(1), sentido: p.piorNormal.sentido, centroMm: p.piorNormal.centroMm }, fechada: [p.fechadaOriginal, p.fechadaReduzida] })).sort((x, y) => y.base - x.base),
   };
 }
 
 const { receita, gaiola, citados } = await gaiolaDoFurgao();
+const PASSOS = receita.PASSOS;
 const saida = { tolMm: tol, graus };
 
 /* 1. a raleação, pelo árbitro da própria operação: a `subdivisao` recusa a gaiola cuja chapa com espessura se dobra, e a recusa nomeia os pontos; os nomes e os pontos a até
    `RAIO_DA_RECUSA` mm deles saem da raleação e a raleação se refaz (a parada é a recusa acabar) */
 const RAIO_DA_RECUSA = 200;
-const SO_A_CHAPA = { ...receita, PASSOS: receita.PASSOS.slice(0, 1) };
-function chapa(registro) {
+function chapa(passos) {
   const listas = {};
-  const capt = { ...registro, resolver(nome, ...resto) { const x = registro.resolver(nome, ...resto); if (!x || x.nome !== 'subdivisao') return x; return Object.freeze({ ...x, executar: (st, a, i) => { x.executar(st, a, i); const o = st.origens.get(1)?.[0]; if (o) for (const k of ['externa', 'interna', 'borda']) listas[k] = [...o[k]]; } }); } };
-  const { neutro } = executarReceita(SO_A_CHAPA, { registroOperacoes: capt });
+  const capt = { ...REGISTRO_DA_RECEITA, resolver(nome, ...resto) { const x = REGISTRO_DA_RECEITA.resolver(nome, ...resto); if (!x || x.nome !== 'subdivisao') return x; return Object.freeze({ ...x, executar: (st, a, i) => { x.executar(st, a, i); const o = st.origens.get(1)?.[0]; if (o) for (const k of ['externa', 'interna', 'borda']) listas[k] = [...o[k]]; } }); } };
+  const { neutro } = executarReceita({ ...receita, PASSOS: passos.slice(0, 1) }, { registroOperacoes: capt });
   const parteDe = new Map(); for (const [k, ids] of Object.entries(listas)) for (const id of ids) parteDe.set(id, k);
   return { V: neutro.V, F: new Map([...neutro.F].map(([id, f]) => [id, { ...f, parte: parteDe.get(id) ?? 'sem pele' }])), orfaos: neutro.orfaos };
 }
@@ -99,7 +91,7 @@ function chapa(registro) {
 function superficieDaChapa(faces) {
   const usados = new Set(faces.flat());
   const g = { vertices: gaiola.vertices.filter((n) => usados.has(n)), faces };
-  const c = chapa(registroComRaleacao(REGISTRO_DA_RECEITA, g, { passos: SO_A_CHAPA.PASSOS }));
+  const c = chapa(passosComGaiola(PASSOS, g));
   if (c.orfaos.length) { const e = new Error(String(c.orfaos[0].motivo)); e.nomes = [...String(c.orfaos[0].motivo).matchAll(/'([^']+)'/g)].map((m) => m[1]); throw e; }
   const saida = [];
   for (const pele of ['externa', 'interna']) {
@@ -110,13 +102,13 @@ function superficieDaChapa(faces) {
   }
   return saida;
 }
-const base = chapa(REGISTRO_DA_RECEITA);
+const base = chapa(PASSOS);
 let r; let rala; const bloquear = new Set(); const iteracoes = [];
 let t = 0;
 for (let it = 0; it < 12; it++) {
   const t0 = performance.now();
   r = ralear(gaiola, { tolMm: tol, graus, citados, maximoDeRodadas: 300, bloquear, aceite: Number(ARGS.aceite ?? 0.8), superficieFn: superficieDaChapa, log: (x) => process.stderr.write(`${x.slice(0, 160)}\n`) });
-  rala = chapa(registroComRaleacao(REGISTRO_DA_RECEITA, r.gaiola, { passos: SO_A_CHAPA.PASSOS }));
+  rala = chapa(passosComGaiola(PASSOS, r.gaiola));
   iteracoes.push({ iteracao: it + 1, facesDaGaiola: r.facesDepois, recusas: rala.orfaos.length, ms: Math.round(performance.now() - t0), motivo: rala.orfaos[0] ? String(rala.orfaos[0].motivo).slice(0, 300) : null });
   process.stderr.write(`raleação ${it + 1}: gaiola ${r.facesDepois} faces, ${rala.orfaos.length} recusa(s)\n`);
   if (!rala.orfaos.length) break;
@@ -126,6 +118,7 @@ for (let it = 0; it < 12; it++) {
   for (const [n, p] of gaiola.posicoes) if (alvos.some((a) => Math.hypot(a[0] - p[0], a[1] - p[1], a[2] - p[2]) * 1000 <= RAIO_DA_RECUSA)) bloquear.add(n);
 }
 saida.raleacao = { iteracoes, pontosBloqueadosPelaRecusa: bloquear.size, facesAntes: r.facesAntes, facesDepois: r.facesDepois, pontosAntes: r.pontosAntes, pontosDepois: r.pontosDepois, rodadas: r.historico.length, regularidadeAntes: regularidade(gaiola), regularidadeDepois: regularidade(r.gaiola) };
+writeFileSync(resolve(AQUI, `raleada-${etiqueta}.gaiola.json.gz`), gzipSync(JSON.stringify({ vertices: r.gaiola.vertices, faces: r.gaiola.faces })));
 /* a raleada mantém todo ponto citado e o nome dos que ficam */
 const ficam = new Set(r.gaiola.vertices);
 saida.raleacao.pontosCitadosQueSumiram = [...citados].filter((n) => gaiola.vertices.includes(n) && !ficam.has(n)).length;
@@ -145,7 +138,7 @@ if (!ARGS['so-chapa']) {
   const { neutro: normal } = executarReceita(completa);
   const msNormal = Math.round(performance.now() - t); t = performance.now();
   let raleado = null; let erro = null;
-  try { ({ neutro: raleado } = executarReceita(completa, { registroOperacoes: registroComRaleacao(REGISTRO_DA_RECEITA, r.gaiola, { passos: completa.PASSOS }) })); } catch (e) { erro = String(e.message).slice(0, 500); }
+  try { ({ neutro: raleado } = executarReceita({ ...completa, PASSOS: passosComGaiola(PASSOS, r.gaiola) })); } catch (e) { erro = String(e.message).slice(0, 500); }
   const msRaleado = Math.round(performance.now() - t);
   const cn = contagem(normal);
   saida.furgao = { normal: { ...cn, ms: msNormal }, erro };

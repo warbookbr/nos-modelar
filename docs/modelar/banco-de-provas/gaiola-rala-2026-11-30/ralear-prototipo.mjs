@@ -38,7 +38,7 @@ const cruz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[
 /* ---------- a superfície que a gaiola entrega: o refino do passo, em triângulos ---------- */
 
 /** O refino de um nível da gaiola (índices) em triângulos, em milímetro; `facesDaGaiola[k]` diz de que face da gaiola desce cada triângulo. */
-function superficie(vertices, faces, vincos, cantos) {
+export function superficie(vertices, faces, vincos, cantos) {
   const r = subdividirCatmullClark({ vertices, faces, vincos, cantos, niveis: 1, borda: 'cantos' });
   const P = r.vertices.map((p) => [p[0] * 1000, p[1] * 1000, p[2] * 1000]);
   const tris = [];

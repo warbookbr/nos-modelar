@@ -6,7 +6,7 @@
  *
  * "Citado" é o ponto da gaiola que alguma coisa fora da lista de faces do passo da chapa nomeia: os vincos e os cantos do próprio passo, as voltas das portas,
  * dos vãos e das luzes (que o `friso` e a abertura leem) e qualquer texto dos outros passos, dos vãos, dos contatos e das ilhas da receita que seja o nome de um
- * ponto. O ponto citado não pode sair numa raleação. A origem do anel vem do nome (a lista de alturas-chave de `aneisHorizontais` e as nomeadas
+ * ponto. O ponto citado não pode sair numa raleação. A coluna é estrutural quando é uma linha de porta, de vão ou de vinco (três ou mais pontos citados por porta, vão ou vinco, ou grupo porta ou costura); a de enchimento só cruza essas linhas (um ou dois pontos citados). A origem do anel vem do nome (a lista de alturas-chave de `aneisHorizontais` e as nomeadas
  * `<anel><n>` que o passo de enchimento põe entre elas); a da coluna, do nome da coluna (`gaiola.js`, o bloco das colunas). */
 import { writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -91,7 +91,7 @@ export async function censo() {
     if (cit.has(n)) { o.citados++; for (const m of cit.get(n)) { const k = m.split(':')[0]; o.motivos[k] = (o.motivos[k] ?? 0) + 1; } }
     colunas.set(c, o);
   }
-  const listaCol = [...colunas.values()].map((o) => ({ ...o, yMin: +o.yMin.toFixed(0), yMax: +o.yMax.toFixed(0), estrutural: o.citados / o.aneis >= 0.5 || o.grupo === 'costura' }));
+  const listaCol = [...colunas.values()].map((o) => ({ ...o, yMin: +o.yMin.toFixed(0), yMax: +o.yMax.toFixed(0), estrutural: (o.motivos.porta ?? 0) + (o.motivos.vao ?? 0) >= 3 || (o.motivos.vinco ?? 0) >= 3 || ['costura', 'porta'].includes(o.grupo) }));
   /* a faixa de cada face: a menor aresta, e a contagem por classe do anel de baixo */
   let facesTotal = 0; let curtas = 0; const larguraPorFace = [];
   for (const fc of d.passo.faces) {

@@ -19,19 +19,15 @@
   "colunasPorGrupo": {
    "frente": {
     "colunas": 16,
-    "estruturais": 15
+    "estruturais": 14
    },
    "enchimento": {
     "colunas": 39,
-    "estruturais": 37
-   },
-   "?": {
-    "colunas": 4,
-    "estruturais": 4
+    "estruturais": 0
    },
    "arco": {
-    "colunas": 133,
-    "estruturais": 125
+    "colunas": 137,
+    "estruturais": 0
    },
    "porta": {
     "colunas": 8,
@@ -39,7 +35,7 @@
    },
    "tras": {
     "colunas": 18,
-    "estruturais": 18
+    "estruturais": 13
    }
   },
   "passos": {
@@ -1573,7 +1569,7 @@
    "pontos": 63,
    "citados": 0,
    "motivos": {},
-   "estrutural": false,
+   "estrutural": true,
    "arestaNoAnelMm": {
     "min": 10.9,
     "mediana": 91
@@ -1591,7 +1587,7 @@
    "pontos": 63,
    "citados": 0,
    "motivos": {},
-   "estrutural": false,
+   "estrutural": true,
    "arestaNoAnelMm": {
     "min": 10.9,
     "mediana": 91
@@ -1653,7 +1649,7 @@
    "pontos": 63,
    "citados": 0,
    "motivos": {},
-   "estrutural": false,
+   "estrutural": true,
    "arestaNoAnelMm": {
     "min": 10.7,
     "mediana": 77.2
@@ -1671,7 +1667,7 @@
    "pontos": 63,
    "citados": 0,
    "motivos": {},
-   "estrutural": false,
+   "estrutural": true,
    "arestaNoAnelMm": {
     "min": 9.8,
     "mediana": 70
@@ -1931,7 +1927,7 @@
    },
    "yMin": 300,
    "yMax": 2500,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "l2243",
@@ -1945,12 +1941,12 @@
    },
    "yMin": 300,
    "yMax": 321,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoD_f",
-   "grupo": "?",
-   "origem": "?",
+   "grupo": "arco",
+   "origem": "a junção do arco de roda com a soleira (canto da chapa)",
    "aneis": 3,
    "citados": 1,
    "motivos": {
@@ -1962,7 +1958,7 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoD_c3",
@@ -1978,7 +1974,7 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoD_j5f",
@@ -1994,7 +1990,7 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoD_c5",
@@ -2010,7 +2006,7 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoD_j6f",
@@ -2026,7 +2022,7 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoD_j7f",
@@ -2042,7 +2038,7 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoD_j8f",
@@ -2058,7 +2054,7 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoD_j9f",
@@ -2074,7 +2070,7 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoD_j10f",
@@ -2090,7 +2086,7 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoD_j11f",
@@ -2106,7 +2102,7 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoD_j12f",
@@ -2122,7 +2118,7 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoD_j13f",
@@ -2138,7 +2134,7 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoD_c14",
@@ -2154,7 +2150,7 @@
    },
    "yMin": 300,
    "yMax": 760,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoD_c15",
@@ -2170,7 +2166,7 @@
    },
    "yMin": 300,
    "yMax": 760,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoD_j14f",
@@ -2186,7 +2182,7 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoD_c17",
@@ -2202,7 +2198,7 @@
    },
    "yMin": 300,
    "yMax": 830,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoD_j15f",
@@ -2218,7 +2214,7 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoD_c19",
@@ -2234,7 +2230,7 @@
    },
    "yMin": 300,
    "yMax": 900,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoD_c20",
@@ -2250,7 +2246,7 @@
    },
    "yMin": 300,
    "yMax": 900,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoD_c21",
@@ -2266,7 +2262,7 @@
    },
    "yMin": 300,
    "yMax": 900,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoD_j16f",
@@ -2282,7 +2278,7 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoD_c23",
@@ -2298,7 +2294,7 @@
    },
    "yMin": 300,
    "yMax": 977,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoD_c24",
@@ -2314,7 +2310,7 @@
    },
    "yMin": 300,
    "yMax": 977,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoD_c25",
@@ -2330,7 +2326,7 @@
    },
    "yMin": 300,
    "yMax": 977,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoD_c26",
@@ -2346,7 +2342,7 @@
    },
    "yMin": 300,
    "yMax": 977,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoD_c27",
@@ -2362,7 +2358,7 @@
    },
    "yMin": 300,
    "yMax": 977,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoD_j17f",
@@ -2378,7 +2374,7 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoD_c29",
@@ -2394,7 +2390,7 @@
    },
    "yMin": 300,
    "yMax": 1054,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoD_c30",
@@ -2410,7 +2406,7 @@
    },
    "yMin": 300,
    "yMax": 1054,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoD_c31",
@@ -2426,7 +2422,7 @@
    },
    "yMin": 300,
    "yMax": 1054,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoD_c32",
@@ -2442,7 +2438,7 @@
    },
    "yMin": 300,
    "yMax": 1054,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoD_c33",
@@ -2458,7 +2454,7 @@
    },
    "yMin": 300,
    "yMax": 1054,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoD_c34",
@@ -2474,7 +2470,7 @@
    },
    "yMin": 300,
    "yMax": 1054,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoD_c35",
@@ -2490,7 +2486,7 @@
    },
    "yMin": 300,
    "yMax": 1054,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "D",
@@ -2523,7 +2519,7 @@
    },
    "yMin": 300,
    "yMax": 1054,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoD_c38",
@@ -2539,7 +2535,7 @@
    },
    "yMin": 300,
    "yMax": 1054,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoD_c39",
@@ -2555,7 +2551,7 @@
    },
    "yMin": 300,
    "yMax": 1054,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoD_j17t",
@@ -2571,7 +2567,7 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoD_c41",
@@ -2587,7 +2583,7 @@
    },
    "yMin": 300,
    "yMax": 977,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoD_c42",
@@ -2603,7 +2599,7 @@
    },
    "yMin": 300,
    "yMax": 977,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoD_c43",
@@ -2619,7 +2615,7 @@
    },
    "yMin": 300,
    "yMax": 977,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoD_c44",
@@ -2635,7 +2631,7 @@
    },
    "yMin": 300,
    "yMax": 977,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoD_c45",
@@ -2651,7 +2647,7 @@
    },
    "yMin": 300,
    "yMax": 977,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoD_j16t",
@@ -2667,7 +2663,7 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoD_c47",
@@ -2683,7 +2679,7 @@
    },
    "yMin": 300,
    "yMax": 900,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoD_c48",
@@ -2699,7 +2695,7 @@
    },
    "yMin": 300,
    "yMax": 900,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoD_c49",
@@ -2715,7 +2711,7 @@
    },
    "yMin": 300,
    "yMax": 900,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoD_j15t",
@@ -2731,7 +2727,7 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoD_c51",
@@ -2747,7 +2743,7 @@
    },
    "yMin": 300,
    "yMax": 830,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoD_j14t",
@@ -2763,7 +2759,7 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoD_c53",
@@ -2779,7 +2775,7 @@
    },
    "yMin": 300,
    "yMax": 760,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoD_c54",
@@ -2795,7 +2791,7 @@
    },
    "yMin": 300,
    "yMax": 760,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoD_j13t",
@@ -2811,7 +2807,7 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoD_j12t",
@@ -2827,7 +2823,7 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoD_j11t",
@@ -2843,7 +2839,7 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoD_j10t",
@@ -2859,7 +2855,7 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoD_j9t",
@@ -2875,7 +2871,7 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoD_j8t",
@@ -2891,7 +2887,7 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoD_j7t",
@@ -2907,7 +2903,7 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoD_j6t",
@@ -2923,7 +2919,7 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoD_c63",
@@ -2939,7 +2935,7 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoD_j5t",
@@ -2955,7 +2951,7 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoD_c65",
@@ -2971,12 +2967,12 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoD_t",
-   "grupo": "?",
-   "origem": "?",
+   "grupo": "arco",
+   "origem": "a junção do arco de roda com a soleira (canto da chapa)",
    "aneis": 3,
    "citados": 1,
    "motivos": {
@@ -2988,7 +2984,7 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "l1156",
@@ -3003,7 +2999,7 @@
    },
    "yMin": 300,
    "yMax": 2002,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "l1040",
@@ -3019,7 +3015,7 @@
    },
    "yMin": 300,
    "yMax": 2216,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "l924",
@@ -3035,7 +3031,7 @@
    },
    "yMin": 300,
    "yMax": 2248,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "l808",
@@ -3051,7 +3047,7 @@
    },
    "yMin": 300,
    "yMax": 2248,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "vidroCabineTras",
@@ -3083,7 +3079,7 @@
    },
    "yMin": 300,
    "yMax": 2500,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "portaCabineTras",
@@ -3113,7 +3109,7 @@
    },
    "yMin": 300,
    "yMax": 2500,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "portaCorrerFrente",
@@ -3143,7 +3139,7 @@
    },
    "yMin": 300,
    "yMax": 2500,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "l180",
@@ -3158,7 +3154,7 @@
    },
    "yMin": 300,
    "yMax": 2500,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "l50",
@@ -3173,7 +3169,7 @@
    },
    "yMin": 300,
    "yMax": 2500,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "l-80",
@@ -3188,7 +3184,7 @@
    },
    "yMin": 300,
    "yMax": 2500,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "l-210",
@@ -3203,7 +3199,7 @@
    },
    "yMin": 300,
    "yMax": 2500,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "l-340",
@@ -3218,7 +3214,7 @@
    },
    "yMin": 300,
    "yMax": 2500,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "l-470",
@@ -3233,7 +3229,7 @@
    },
    "yMin": 300,
    "yMax": 2500,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "l-600",
@@ -3248,7 +3244,7 @@
    },
    "yMin": 300,
    "yMax": 2500,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "l-730",
@@ -3263,7 +3259,7 @@
    },
    "yMin": 300,
    "yMax": 2500,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "portaCorrerTras",
@@ -3293,12 +3289,12 @@
    },
    "yMin": 300,
    "yMax": 2500,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_f",
-   "grupo": "?",
-   "origem": "?",
+   "grupo": "arco",
+   "origem": "a junção do arco de roda com a soleira (canto da chapa)",
    "aneis": 3,
    "citados": 1,
    "motivos": {
@@ -3310,7 +3306,7 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_c3",
@@ -3326,7 +3322,7 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_j5f",
@@ -3342,7 +3338,7 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_c5",
@@ -3358,7 +3354,7 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_j6f",
@@ -3374,7 +3370,7 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_j7f",
@@ -3390,7 +3386,7 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_j8f",
@@ -3406,7 +3402,7 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_j9f",
@@ -3422,7 +3418,7 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_j10f",
@@ -3438,7 +3434,7 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_j11f",
@@ -3454,7 +3450,7 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_j12f",
@@ -3470,7 +3466,7 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_j13f",
@@ -3486,7 +3482,7 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_c14",
@@ -3502,7 +3498,7 @@
    },
    "yMin": 300,
    "yMax": 760,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_c15",
@@ -3518,7 +3514,7 @@
    },
    "yMin": 300,
    "yMax": 760,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_j14f",
@@ -3534,7 +3530,7 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_c17",
@@ -3550,7 +3546,7 @@
    },
    "yMin": 300,
    "yMax": 830,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_j15f",
@@ -3566,7 +3562,7 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_c19",
@@ -3582,7 +3578,7 @@
    },
    "yMin": 300,
    "yMax": 900,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_c20",
@@ -3598,7 +3594,7 @@
    },
    "yMin": 300,
    "yMax": 900,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_c21",
@@ -3614,7 +3610,7 @@
    },
    "yMin": 300,
    "yMax": 900,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_j16f",
@@ -3630,7 +3626,7 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_c23",
@@ -3646,7 +3642,7 @@
    },
    "yMin": 300,
    "yMax": 977,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_c24",
@@ -3662,7 +3658,7 @@
    },
    "yMin": 300,
    "yMax": 977,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_c25",
@@ -3678,7 +3674,7 @@
    },
    "yMin": 300,
    "yMax": 977,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_c26",
@@ -3694,7 +3690,7 @@
    },
    "yMin": 300,
    "yMax": 977,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_c27",
@@ -3710,7 +3706,7 @@
    },
    "yMin": 300,
    "yMax": 977,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_j17f",
@@ -3726,7 +3722,7 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_c29",
@@ -3742,7 +3738,7 @@
    },
    "yMin": 300,
    "yMax": 1054,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_c30",
@@ -3758,7 +3754,7 @@
    },
    "yMin": 300,
    "yMax": 1054,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_c31",
@@ -3774,7 +3770,7 @@
    },
    "yMin": 300,
    "yMax": 1054,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_c32",
@@ -3790,7 +3786,7 @@
    },
    "yMin": 300,
    "yMax": 1054,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_c33",
@@ -3806,7 +3802,7 @@
    },
    "yMin": 300,
    "yMax": 1054,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_c34",
@@ -3822,7 +3818,7 @@
    },
    "yMin": 300,
    "yMax": 1054,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_c35",
@@ -3838,7 +3834,7 @@
    },
    "yMin": 300,
    "yMax": 1054,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_c36",
@@ -3854,7 +3850,7 @@
    },
    "yMin": 300,
    "yMax": 1054,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_c37",
@@ -3870,7 +3866,7 @@
    },
    "yMin": 300,
    "yMax": 1054,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_c38",
@@ -3886,7 +3882,7 @@
    },
    "yMin": 300,
    "yMax": 1054,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_c39",
@@ -3902,7 +3898,7 @@
    },
    "yMin": 300,
    "yMax": 1054,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_j17t",
@@ -3918,7 +3914,7 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_c41",
@@ -3934,7 +3930,7 @@
    },
    "yMin": 300,
    "yMax": 977,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_c42",
@@ -3950,7 +3946,7 @@
    },
    "yMin": 300,
    "yMax": 977,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_c43",
@@ -3966,7 +3962,7 @@
    },
    "yMin": 300,
    "yMax": 977,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_c44",
@@ -3982,7 +3978,7 @@
    },
    "yMin": 300,
    "yMax": 977,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_c45",
@@ -3998,7 +3994,7 @@
    },
    "yMin": 300,
    "yMax": 977,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_j16t",
@@ -4014,7 +4010,7 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_c47",
@@ -4030,7 +4026,7 @@
    },
    "yMin": 300,
    "yMax": 900,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_c48",
@@ -4046,7 +4042,7 @@
    },
    "yMin": 300,
    "yMax": 900,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_c49",
@@ -4062,7 +4058,7 @@
    },
    "yMin": 300,
    "yMax": 900,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_j15t",
@@ -4078,7 +4074,7 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_c51",
@@ -4094,7 +4090,7 @@
    },
    "yMin": 300,
    "yMax": 830,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_j14t",
@@ -4110,7 +4106,7 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_c53",
@@ -4126,7 +4122,7 @@
    },
    "yMin": 300,
    "yMax": 760,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_c54",
@@ -4142,7 +4138,7 @@
    },
    "yMin": 300,
    "yMax": 760,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_j13t",
@@ -4158,7 +4154,7 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_j12t",
@@ -4174,7 +4170,7 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_j11t",
@@ -4190,7 +4186,7 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_j10t",
@@ -4206,7 +4202,7 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_j9t",
@@ -4222,7 +4218,7 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_j8t",
@@ -4238,7 +4234,7 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_j7t",
@@ -4254,7 +4250,7 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_j6t",
@@ -4270,7 +4266,7 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_c63",
@@ -4286,7 +4282,7 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_j5t",
@@ -4302,7 +4298,7 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_c65",
@@ -4318,12 +4314,12 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "arcoT_t",
-   "grupo": "?",
-   "origem": "?",
+   "grupo": "arco",
+   "origem": "a junção do arco de roda com a soleira (canto da chapa)",
    "aneis": 3,
    "citados": 1,
    "motivos": {
@@ -4335,7 +4331,7 @@
    },
    "yMin": 300,
    "yMax": 351,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "l-2074",
@@ -4350,7 +4346,7 @@
    },
    "yMin": 300,
    "yMax": 2500,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "l-2196",
@@ -4365,7 +4361,7 @@
    },
    "yMin": 300,
    "yMax": 2500,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "l-2317",
@@ -4380,7 +4376,7 @@
    },
    "yMin": 300,
    "yMax": 2500,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "l-2439",
@@ -4395,7 +4391,7 @@
    },
    "yMin": 300,
    "yMax": 2248,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "RS",
@@ -4410,7 +4406,7 @@
    },
    "yMin": 300,
    "yMax": 2500,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "rq1",
@@ -4425,7 +4421,7 @@
    },
    "yMin": 300,
    "yMax": 2500,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "RM",
@@ -4440,7 +4436,7 @@
    },
    "yMin": 300,
    "yMax": 2500,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "rq3",
@@ -4455,7 +4451,7 @@
    },
    "yMin": 300,
    "yMax": 2500,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "r13",
@@ -4470,7 +4466,7 @@
    },
    "yMin": 300,
    "yMax": 2500,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "r12",
@@ -4803,7 +4799,7 @@
    },
    "yMin": 720,
    "yMax": 1350,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "F2",
@@ -4816,7 +4812,7 @@
    },
    "yMin": 720,
    "yMax": 1319,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "F3",
@@ -4829,7 +4825,7 @@
    },
    "yMin": 720,
    "yMax": 1319,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "l-1103",
@@ -4842,7 +4838,7 @@
    },
    "yMin": 830,
    "yMax": 2500,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "l1272",
@@ -4855,7 +4851,7 @@
    },
    "yMin": 900,
    "yMax": 1841,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "l2116",
@@ -4879,7 +4875,7 @@
    },
    "yMin": 977,
    "yMax": 1671,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "l-1224",
@@ -4892,7 +4888,7 @@
    },
    "yMin": 977,
    "yMax": 2500,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "l-1953",
@@ -4905,7 +4901,7 @@
    },
    "yMin": 977,
    "yMax": 2500,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "l1989",
@@ -4929,7 +4925,7 @@
    },
    "yMin": 1054,
    "yMax": 1490,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "l-1346",
@@ -4942,7 +4938,7 @@
    },
    "yMin": 1054,
    "yMax": 2500,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "l-1831",
@@ -4955,7 +4951,7 @@
    },
    "yMin": 1054,
    "yMax": 2500,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "l1862",
@@ -4968,7 +4964,7 @@
    },
    "yMin": 1100,
    "yMax": 1230,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "l1619",
@@ -4981,7 +4977,7 @@
    },
    "yMin": 1100,
    "yMax": 1319,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "l-1467",
@@ -4994,7 +4990,7 @@
    },
    "yMin": 1100,
    "yMax": 2500,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "l-1589",
@@ -5007,7 +5003,7 @@
    },
    "yMin": 1100,
    "yMax": 2500,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "l-1710",
@@ -5020,7 +5016,7 @@
    },
    "yMin": 1100,
    "yMax": 2500,
-   "estrutural": true
+   "estrutural": false
   },
   {
    "coluna": "b1",
