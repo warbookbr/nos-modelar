@@ -171,25 +171,84 @@ export function pontosDaCalha(T, pele, porta) {
   return [...saida, ...T.calhaTeto.pontos.filter((p) => p[2] < c.zAte)];
 }
 
-/* o triângulo do quebra-vento, vista de lado ([z, y]), `T.quebraVento.dentroDoVaoMm` para dentro do contorno do vidro da porta (debaixo da borracha): o canto de baixo da frente, a borda de baixo em y `yBase`, o poste com a face de trás em `zPoste0` e a da frente em `zPoste1`, `atrasDoCantoMm` atrás do canto (pelo centro), e a borda da frente (`zFrenteEm(y, mais)`, recuada `mais` mm na perpendicular) que sobe até a borda de cima (`yCima`); `xVidro(y)` é o plano do vidro, que tomba para dentro */
-export function quebraVento(T, porta) {
+/* o triângulo do quebra-vento, vista de lado ([z, y]), `T.quebraVento.dentroDoVaoMm` para dentro do contorno do vidro da porta (debaixo da borracha): o canto de baixo da frente, a borda de baixo em y `yBase`, o poste com a face de trás em `zPoste0` e a da frente em `zPoste1`, `atrasDoCantoMm` atrás do canto (pelo centro), e a borda da frente (`zFrenteEm(y, mais)`, recuada `mais` mm na perpendicular) que sobe até a borda de cima (`yCima`). `xVidro(y, z)` é a face de fora do vidro, que é a pele da porta (o vidro é a lente do vão recortado nela): a pele vira para dentro na frente da porta, uns 17 mm mais que no meio dela, e o plano que só dependia de y (772 em y 956 a 626 em y 1312, tirado do meio da porta) deixava a moldura 10 mm fora do vidro no canto de baixo e o vidro 2 mm por cima dela no topo do poste. `laco(mais, zTras, n)` é a borda do vidro com os dois cantos dele (o de baixo da frente, de r `vidros.porta.frente.raioPe`, e o de cima, de r `raioCanto`), recuada `dentroDoVaoMm + mais`, de z `zTras` na borda de baixo até z `zTras` na volta por cima, com `n` pontos por trecho */
+export function quebraVento(T, porta, pele) {
   const qv = T.quebraVento;
   const d = qv.dentroDoVaoMm;
   const lv = porta.linhaVidro;
+  const vp = T.vidros.porta;
   const k = Math.hypot(1, lv.dz);
-  const canto = cantoDeCima(lv, ...T.vidros.porta.topo, T.vidros.porta.frente.raioCanto);
-  const yBase = T.vidros.porta.frente.yPe + d;
+  const canto = cantoDeCima(lv, ...vp.topo, vp.frente.raioCanto);
+  const yBase = vp.frente.yPe + d;
   const zFrenteEm = (y, mais = 0) => lv.z0 - (d + mais) * k + lv.dz * y;
   const yNaFrente = (z, mais = 0) => (z - (lv.z0 - (d + mais) * k)) / lv.dz;
   const zCanto = zFrenteEm(yBase);
   const zPoste1 = zCanto - qv.atrasDoCantoMm + qv.largura / 2;
   const zPoste0 = zPoste1 - qv.largura;
-  return { yBase, zCanto, zPoste0, zPoste1, zFrenteEm, yNaFrente, yCima: (z, mais = 0) => yDaBordaDeCima(canto, z, d + mais), xVidro: (y) => 772 - ((y - 956) / (1312 - 956)) * (772 - 626) };
+  /* o canto de baixo da frente do vidro: o arco de r `raioPe` tangente à borda de baixo (y `yPe`) e à reta da frente, como o que `contornoComFilete` faz no vão */
+  const rPe = vp.frente.raioPe;
+  const vPe = [lv.z0 + lv.dz * vp.frente.yPe, vp.frente.yPe];
+  const uF = [lv.dz / k, 1 / k]; // a frente, para cima
+  const fora = [1 / k, -lv.dz / k]; // a normal da frente, para fora (para a frente e para cima)
+  const teta = Math.acos(-uF[0]);
+  const bis = [(-1 + uF[0]) / Math.hypot(-1 + uF[0], uF[1]), uF[1] / Math.hypot(-1 + uF[0], uF[1])];
+  const cPe = [vPe[0] + (bis[0] * rPe) / Math.sin(teta / 2), vPe[1] + (bis[1] * rPe) / Math.sin(teta / 2)];
+  const cT = canto.centro;
+  const memoria = new Map();
+  const xVidro = (y, z) => {
+    const chave = `${y.toFixed(3)},${z.toFixed(3)}`;
+    if (!memoria.has(chave)) {
+      const x = xDaPeleEm(pele, y, z);
+      if (x === null) throw new Error(`o quebra-vento não acha a pele da porta em y ${y.toFixed(0)} z ${z.toFixed(0)}`);
+      memoria.set(chave, x);
+    }
+    return memoria.get(chave);
+  };
+  /* a volta por cima, da tangência do canto de baixo em diante, como função do comprimento s: a reta da frente, o arco de cima e a reta de cima; z só diminui nela */
+  const volta = (dd) => {
+    const r = canto.r - dd;
+    const pF0 = [cPe[0] + (rPe - dd) * fora[0], cPe[1] + (rPe - dd) * fora[1]];
+    const pF1 = [cT[0] + r * fora[0], cT[1] + r * fora[1]];
+    const lF = Math.hypot(pF1[0] - pF0[0], pF1[1] - pF0[1]);
+    const a0 = Math.atan2(fora[1], fora[0]);
+    const nT = [canto.uT[1], -canto.uT[0]][1] > 0 ? [canto.uT[1], -canto.uT[0]] : [-canto.uT[1], canto.uT[0]];
+    const a1 = Math.atan2(nT[1], nT[0]);
+    const lA = r * (a1 - a0);
+    const pT = [cT[0] + r * nT[0], cT[1] + r * nT[1]];
+    return (s) => {
+      if (s <= lF) return [pF0[0] + uF[0] * s, pF0[1] + uF[1] * s];
+      if (s <= lF + lA) { const a = a0 + (s - lF) / r; return [cT[0] + r * Math.cos(a), cT[1] + r * Math.sin(a)]; }
+      return [pT[0] + canto.uT[0] * (s - lF - lA), pT[1] + canto.uT[1] * (s - lF - lA)];
+    };
+  };
+  const laco = (mais, zTras, n) => {
+    const dd = d + mais;
+    const yB = vp.frente.yPe + dd;
+    const pts = [];
+    /* a borda de baixo, de zTras até a tangência do canto de baixo */
+    for (let i = 0; i < n.baixo; i += 1) pts.push([zTras + ((cPe[0] - zTras) * i) / n.baixo, yB]);
+    /* o canto de baixo da frente, de r `raioPe` menos o recuo, com o centro do arco do vão */
+    const rr = rPe - dd;
+    const b0 = -Math.PI / 2;
+    const b1 = Math.atan2(fora[1], fora[0]);
+    for (let i = 0; i < n.canto; i += 1) { const a = b0 + ((b1 - b0) * i) / n.canto; pts.push([cPe[0] + rr * Math.cos(a), cPe[1] + rr * Math.sin(a)]); }
+    /* a volta por cima, até z zTras */
+    const f = volta(dd);
+    let lo = 0;
+    let hi = 5000;
+    for (let it = 0; it < 60; it += 1) { const mid = (lo + hi) / 2; if (f(mid)[0] > zTras) lo = mid; else hi = mid; }
+    for (let i = 0; i <= n.volta; i += 1) pts.push(f((lo * i) / n.volta));
+    /* a borda de trás (o poste ou a borda de trás da placa), de cima para baixo */
+    const yTopo = pts[pts.length - 1][1];
+    for (let i = 1; i < n.tras; i += 1) pts.push([zTras, yTopo + ((yB - yTopo) * i) / n.tras]);
+    return pts;
+  };
+  return { yBase, zCanto, zPoste0, zPoste1, zFrenteEm, yNaFrente, yCima: (z, mais = 0) => yDaBordaDeCima(canto, z, d + mais), xVidro, laco, centroDoCantoDeBaixo: cPe };
 }
 
-/* um prisma fechado entre duas camadas em x (`xFora(y)` e `xDentro(y)`) de um anel de laços [z, y]: com `furo`, a moldura entre o laço de fora e o de dentro; sem ele, a placa cheia do laço; as faces saem com a normal para fora do volume (conferida pelo volume com sinal) e espelhadas em x para o lado esquerdo */
+/* um prisma fechado entre duas camadas em x (`xFora(y, z)` e `xDentro(y, z)`, que seguem a pele) de um anel de laços [z, y]: com `furo`, a moldura entre o laço de fora e o de dentro; sem ele, a placa cheia do laço, com cada tampa em leque a partir do centro do laço (a pele é curva, e uma tampa de um polígono só sairia torta); as faces saem com a normal para fora do volume (conferida pelo volume com sinal) e espelhadas em x para o lado esquerdo */
 export function prismaDeLacos(fora, furo, xFora, xDentro, sinal, m) {
-  const camadas = (laco) => [...laco.map(([z, y]) => [xFora(y), y, z]), ...laco.map(([z, y]) => [xDentro(y), y, z])];
+  const camadas = (laco) => [...laco.map(([z, y]) => [xFora(y, z), y, z]), ...laco.map(([z, y]) => [xDentro(y, z), y, z])];
   const n = fora.length;
   const vs = [...camadas(fora), ...(furo ? camadas(furo) : [])];
   const Of = (i) => i % n; const Od = (i) => n + (i % n); const If = (i) => 2 * n + (i % n); const Id = (i) => 3 * n + (i % n);
@@ -202,7 +261,13 @@ export function prismaDeLacos(fora, furo, xFora, xDentro, sinal, m) {
       faces.push([If(i), If(i + 1), Id(i + 1), Id(i)]);
     }
   }
-  if (!furo) { faces.push([...Array(n).keys()].map(Of)); faces.push([...Array(n).keys()].map((i) => Od(n - 1 - i))); }
+  if (!furo) {
+    const zc = fora.reduce((a, p) => a + p[0], 0) / n;
+    const yc = fora.reduce((a, p) => a + p[1], 0) / n;
+    const cF = vs.push([xFora(yc, zc), yc, zc]) - 1;
+    const cD = vs.push([xDentro(yc, zc), yc, zc]) - 1;
+    for (let i = 0; i < n; i += 1) { faces.push([Of(i), Of(i + 1), cF]); faces.push([Od(i + 1), Od(i), cD]); }
+  }
   const pts = vs.map(([x, y, z]) => [sinal * x, y, z]);
   let vol = 0;
   for (const f of faces) for (let i = 1; i + 1 < f.length; i += 1) { const [a, b, c] = [pts[f[0]], pts[f[i]], pts[f[i + 1]]]; vol += a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0]); }

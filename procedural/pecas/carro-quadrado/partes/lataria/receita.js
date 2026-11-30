@@ -144,7 +144,8 @@ export const TABELA = {
     neblina: { xCentro: 510, yCentro: 332, larg: 158, alt: 44, z0: 1934, z1: 1968 },
   },
   /* o quebra-vento: o vidro triangular da frente da janela ocupa o triângulo inteiro entre a coluna, a borda de baixo e o poste, com uma moldura de borracha de `molduraMm` (a largura da borracha do vidro da porta) na frente e embaixo e o poste de `largura` atrás, com o centro `atrasDoCantoMm` atrás do canto de baixo da frente; na foto de lado, num recorte ampliado 8 vezes, o poste tem uns 26 mm e fica uns 419 mm atrás do canto (41% da borda de baixo da janela) e sobe até a borda de cima, em uns 1.290 mm; a borda da frente da moldura segue a do vidro em `amostras` pontos (a reta e o arco do canto). A primeira versão desta rodada tinha o poste 190 mm atrás do canto e a moldura de 14 mm, lidos errado na foto (o que ficava a 190 mm era o espelho interno, visto pelo vidro), e a pessoa a reprovou como pequena e grossa */
-  quebraVento: { dentroDoVaoMm: 3.5, atrasDoCantoMm: 419, largura: 24, molduraMm: 9, amostras: 24 },
+  /* `espessura`: a moldura vai de `foraMm` por fora a `dentroMm` por dentro da face de fora do vidro, que é a pele da porta em cada ponto (o vidro tem uns 9 mm), e as bordas dela seguem as do vidro, com o canto de baixo da frente no arco de r 18 do vão; até 2026-11-30 ela seguia um plano que só dependia de y, e ficava 10 mm fora do vidro no canto de baixo, com o vidro 2 mm por cima dela no topo do poste */
+  quebraVento: { dentroDoVaoMm: 3.5, atrasDoCantoMm: 419, largura: 24, molduraMm: 9, amostras: 24, espessura: { foraMm: 4, dentroMm: 9 } },
   /* o retrovisor fica no canto de baixo da frente do triângulo do quebra-vento, como na foto de lado: o nariz da concha `atrasDoCantoMm` atrás do canto de baixo da frente do vidro (na foto, uns 58 mm, e a boca uns 160 mm) e a concha `subirMm` mais alta que a de antes (na foto ela vai de uns 16 a 111 mm acima da borda de baixo da janela; no modelo ia de -7 a +85); a base é a placa preta que preenche o canto do triângulo à frente e por baixo da concha, até `base.atrasDoNarizMm` atrás do nariz */
   retrovisor: { atrasDoCantoMm: 58, subirMm: 24, folgaDoVaoMm: 6, base: { atrasDoNarizMm: 40 } },
   /* a calha preta: da coluna do para-brisa, na altura do retrovisor, até o começo do canto de trás do teto; 26 mm de largura (era 16), uns 20 mm vistos de lado, como a borracha da beira do teto na foto (uns 21 mm); pontos (x, y, z) sobre a pele, vistos de fora e de cima a 45 graus, e os do teto 4 mm abaixo dos de antes, para a tira de fora ficar com os 7 a 10 mm de antes */
@@ -363,7 +364,7 @@ export function gerarPassos(T) {
     ...passosParachoques(T, varridos, proxId, passosChapa, rede.pontos, aliasesChapa),
     ...passosFrenteTraseira(T, proxId),
     ...passosRodas(T, forros, proxId),
-    ...passosAcabamentos(T, porta, proxId),
+    ...passosAcabamentos(T, porta, proxId, pele),
     ...passosTeto(T, passosChapa, rede.pontos, proxId),
     ...passosRetrovisores(T, porta, proxId, pele),
   ];
