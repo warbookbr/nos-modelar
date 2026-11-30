@@ -1,6 +1,6 @@
 # Reduzir polígonos: a malha exportada com menos faces e desvio medido, e as peças pequenas densas na origem
 
-**Estado:** ativo
+**Estado:** concluído
 
 **Núcleo:** não
 
@@ -81,3 +81,6 @@ Fatia 2, fechada em 2026-11-29. A causa dos 3,9 graus de normal do `refletorLant
 Fatia 3, em 2026-11-30 (em andamento: a forma do copo depende da pessoa). Das peças pequenas, só o copo de posição do farol reduz dentro de 0,05 mm: de 60 lados e 16 segmentos de perfil para 48 e 11, 2.196 para 1.320 faces por copo (40% a menos), desvio máximo medido por `conferir-reducao.mjs` em 0,0458 mm, e o furgão de 262.947 para 261.195 faces (1.752 a menos, 0,7%), com medidas e contatos do `descrever` iguais. O refletor do pisca lateral não reduz: a subdivisão de nível 1 da malha de uns 40 pontos por 8 anéis encolhe a superfície uns 0,2 mm contra a parábola, e o menor desvio com menos faces foi 0,0507 mm com 12% a menos, então ele fica como está e a parada do pedido vale para ele (2.720 faces, 1.559 faces/dm²). Os pneus (23 faces/dm²) e as saias (23 a 83 faces/dm²) estão abaixo da mediana do acervo e não entram. A rodada 23 do furgão está registrada e o dossiê regerado. As imagens do copo antes e depois, de perto, as contagens e as tentativas estão em [`docs/modelar/banco-de-provas/reduzir-poligonos-2026-11-27/`](../banco-de-provas/reduzir-poligonos-2026-11-27/README.md), na seção da fatia 3. A pessoa aprovou a forma do copo e deixar o refletor do pisca como está em 2026-11-30 (decisão acima, gravada na rodada 23). A conferência independente passou a recusar duas malhas com os mesmos ids de vértice em posições diferentes (teste em `tools/modelar/reduzir-malha.test.mjs`). Falta o fechamento, depois da revisão adversarial.
 
 ## Fechamento
+
+Concluído em 2026-11-30. O redutor (`tools/modelar/reduzir-malha.mjs`) gera na exportação (`npm run exportar:obj -- --reduzir`) um derivado com teto de 0,05 mm e 2 graus conferido na grade de amostras nos dois sentidos, com a face invertida recusada: o furgão vai de 521.976 a 369.586 triângulos em 77 s, aceitos pela pessoa. O `descrever` avisa a parte densa e o plano subdividido. Na receita, o copo de posição do farol caiu 40% com a forma aprovada pela pessoa, e o refletor do pisca ficou, porque nenhuma versão menor cabe em 0,05 mm; o furgão foi de 262.947 a 261.195 faces. Três revisões adversariais bloquearam a fatia 2 e as correções entraram com teste; a da fatia 3 não bloqueou. A tabela de tentativas está no [banco de provas](../banco-de-provas/reduzir-poligonos-2026-11-27/README.md). O ganho na própria receita depende da carroceria, e a pessoa pediu o plano da subdivisão que se adapta em seguida.
+
