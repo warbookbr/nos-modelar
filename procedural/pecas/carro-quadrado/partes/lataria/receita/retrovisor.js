@@ -28,11 +28,12 @@ export function passosRetrovisores(T, porta, proxId, pele) {
   const zDoVao = (y) => lp.z0 + lp.dz * y - R.folgaDoVaoMm * kPerp;
 
   /* estações do pedestal [x, yCentro, zCentro, ry, rz] em mm, na posição de desenho; a primeira é o pé, dentro da pele */
+  const dy = R.subirMm ?? 0;
   const estPedestal = [
-    [736, 982, 705, 20, 22],
-    [760, 988, 707, 20, 22],
-    [784, 994, 709, 21, 23],
-    [806, 998, 711, 22, 24],
+    [736, 982 + dy, 705, 20, 22],
+    [760, 988 + dy, 707, 20, 22],
+    [784, 994 + dy, 709, 21, 23],
+    [806, 998 + dy, 711, 22, 24],
   ];
   const NP = 16;
   const anel = ([, yc, zc, ry, rz], d = 0) => Array.from({ length: NP }, (_, i) => { const [cu, cv] = superelipse((2 * Math.PI * i) / NP, 2.8); return [zc + d + rz * cu, yc + ry * cv]; });
@@ -41,13 +42,16 @@ export function passosRetrovisores(T, porta, proxId, pele) {
     ? quebraVento(T, porta).zCanto - R.atrasDoCantoMm - 754
     : Math.min(...anel(estPedestal[0]).map(([z, y]) => zDoVao(y) - z));
 
-  /* 1. A base: uma placa preta fosca que preenche o triângulo do quebra-vento por baixo, entre a moldura da frente, a de baixo e o poste, até a altura `base.yTopo`, no plano do vidro (de 3 mm por dentro a 2 mm por fora dele, entrando 2 mm na moldura); o pedestal a atravessa. Antes era um triângulo pequeno na pele da porta, no canto de baixo da frente da janela, e o quebra-vento ficava vazio em volta dele */
+  /* 1. A base: uma placa preta fosca no canto de baixo da frente do triângulo do quebra-vento, entre a borracha da frente, a de baixo e a concha: vai do canto até `base.atrasDoNarizMm` atrás do nariz da concha (escondida por ela) e sobe pela borda da frente até lá, como a placa escura que a foto mostra à frente e por baixo do retrovisor; no plano do vidro (de 3 mm por dentro a 2 mm por fora dele, entrando 2 mm na moldura); o pedestal a atravessa. Antes desta rodada ela preenchia o triângulo inteiro por baixo até o poste, e antes ainda era um triângulo pequeno na pele da porta */
   emitirPar((id) => {
     const tv = quebraVento(T, porta);
     const w = T.quebraVento.molduraMm - 2;
     const yB = tv.yBase + w;
-    const yT = R.base.yTopo;
-    const laco = [[tv.zFrenteEm(yB, w), yB], [tv.zPoste1 - 2, yB], [tv.zPoste1 - 2, yT], [tv.zFrenteEm(yT, w), yT]];
+    const zTras = tv.zCanto - R.atrasDoCantoMm - R.base.atrasDoNarizMm;
+    const zFrente = tv.zFrenteEm(yB, w);
+    const n = 6;
+    const borda = Array.from({ length: n }, (_, k) => { const z = zTras + ((zFrente - zTras) * k) / n; return [z, tv.yCima(z, w)]; });
+    const laco = [[zFrente, yB], [zTras, yB], ...borda];
     const { vertices, faces } = prismaDeLacos(laco, null, (y) => tv.xVidro(y) + 2, (y) => tv.xVidro(y) - 3, 1, m);
     return ['subdivisao', { origemId: id, niveis: 0, vertices, faces }];
   }, 'plasticoFosco');
@@ -85,7 +89,7 @@ export function passosRetrovisores(T, porta, proxId, pele) {
   const xMin = 796; const xMax = 938;
   const xMid = (xMin + xMax) / 2; const rxBase = (xMax - xMin) / 2; // 71 mm -> 142 mm largura
   const zBoca = (u) => 680 + dz - 28 * ((u + 1) / 2); // na posição de desenho, boca em 680..652 e nariz em 754..702
-  const yCentro = (u) => 1004 + 1 * ((u + 1) / 2); // base da concha em y = 958 alinhada à base triangular (y = 956)
+  const yCentro = (u) => 1004 + dy + 1 * ((u + 1) / 2); // base da concha em y = 958 alinhada à base triangular (y = 956)
   const ryLocal = (u) => 46 - 4 * ((u + 1) / 2); // altura 92 mm interno -> 84 mm na ponta externa
   const profLocal = (u) => 74 - 24 * ((u + 1) / 2); // gota aerodinâmica: 74 mm interno -> 50 mm na ponta externa
 

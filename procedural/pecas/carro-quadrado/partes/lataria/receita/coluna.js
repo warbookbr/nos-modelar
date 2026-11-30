@@ -184,7 +184,7 @@ export function quebraVento(T, porta) {
   const zCanto = zFrenteEm(yBase);
   const zPoste1 = zCanto - qv.atrasDoCantoMm + qv.largura / 2;
   const zPoste0 = zPoste1 - qv.largura;
-  return { yBase, zCanto, zPoste0, zPoste1, zFrenteEm, yNaFrente, yCima: (z) => yDaBordaDeCima(canto, z, d), xVidro: (y) => 772 - ((y - 956) / (1312 - 956)) * (772 - 626) };
+  return { yBase, zCanto, zPoste0, zPoste1, zFrenteEm, yNaFrente, yCima: (z, mais = 0) => yDaBordaDeCima(canto, z, d + mais), xVidro: (y) => 772 - ((y - 956) / (1312 - 956)) * (772 - 626) };
 }
 
 /* um prisma fechado entre duas camadas em x (`xFora(y)` e `xDentro(y)`) de um anel de laços [z, y]: com `furo`, a moldura entre o laço de fora e o de dentro; sem ele, a placa cheia do laço; as faces saem com a normal para fora do volume (conferida pelo volume com sinal) e espelhadas em x para o lado esquerdo */

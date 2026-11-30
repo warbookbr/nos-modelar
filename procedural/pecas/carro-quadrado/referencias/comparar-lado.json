@@ -1078,7 +1078,7 @@
           200
         ],
         [
-          459,
+          531,
           200
         ]
       ],
@@ -1091,10 +1091,38 @@
         [
           768,
           966,
-          478.1
+          249.1
         ]
       ],
-      "nota": "lido a olho num recorte da foto ampliado 10 vezes, a 1 px de erro (3,2 mm), na altura da borda de baixo da janela (linha 200 da foto); no modelo, o contorno do vidro 3,5 mm para dentro, debaixo da borracha"
+      "nota": "lido num recorte da foto ampliado 8 vezes, com régua, e em perfis de tom por script, a 1 px de erro (3,2 mm); o canto é o encontro da borracha da frente com a de baixo; no modelo, o contorno do vidro 3,5 mm para dentro, debaixo da borracha; o poste escuro vai de 527 a 534 px (uns 26 mm)"
+    },
+    {
+      "item": "F6-Q",
+      "nome": "altura do quebra-vento, da borda de baixo da janela ao topo do poste",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          531,
+          199
+        ],
+        [
+          531,
+          102.5
+        ]
+      ],
+      "modelo": [
+        [
+          700,
+          965.5,
+          249.1
+        ],
+        [
+          700,
+          1292,
+          249.1
+        ]
+      ],
+      "nota": "lido num recorte da foto ampliado 8 vezes, com régua, e em perfis de tom por script, a 1 px de erro (3,2 mm); o canto é o encontro da borracha da frente com a de baixo; no modelo, o contorno do vidro 3,5 mm para dentro, debaixo da borracha"
     },
     {
       "item": "F6-Q",
@@ -1122,7 +1150,35 @@
           610.1
         ]
       ],
-      "nota": "lido a olho num recorte da foto ampliado 10 vezes, a 1 px de erro (3,2 mm), na altura da borda de baixo da janela (linha 200 da foto); no modelo, o contorno do vidro 3,5 mm para dentro, debaixo da borracha"
+      "nota": "lido num recorte da foto ampliado 8 vezes, com régua, e em perfis de tom por script, a 1 px de erro (3,2 mm); o canto é o encontro da borracha da frente com a de baixo; no modelo, o contorno do vidro 3,5 mm para dentro, debaixo da borracha"
+    },
+    {
+      "item": "F6-Q",
+      "nome": "base da concha do retrovisor acima da borda de baixo da janela",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          434,
+          199
+        ],
+        [
+          434,
+          195
+        ]
+      ],
+      "modelo": [
+        [
+          900,
+          965.5,
+          560
+        ],
+        [
+          900,
+          982,
+          560
+        ]
+      ],
+      "nota": "lido num recorte da foto ampliado 8 vezes, com régua, e em perfis de tom por script, a 1 px de erro (3,2 mm); o canto é o encontro da borracha da frente com a de baixo; no modelo, o contorno do vidro 3,5 mm para dentro, debaixo da borracha"
     }
   ]
 }
