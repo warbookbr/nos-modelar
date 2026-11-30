@@ -16,6 +16,16 @@ Sem `ALINHAMENTO.md` na pasta: o aceite da pessoa ao alinhamento não está grav
     - o filtro de "mesmo lado" basta para o enrolamento | ensaio: `scratchpad` da revisão: quadrado de dois triângulos com enrolamento trocado | resultado: `ok` verdadeiro com 180 graus escondidos | destino: descartada: 180 graus quando só há normal oposta, mais `inv…
     - 4 amostras de ida no redutor cobrem as 8 divisões da conferência | ensaio: recorte do retrovisor a 0,2 mm e 2 graus | resultado: conferência 2,49 graus (triângulo 690313) | destino: descartada: 8 divisões no redutor, tempo de 50 para 77 s no…
     - o redutor valida o teto sem `Number.isFinite` | ensaio: `reduzirMalha(m, { toleranciaMm: Infinity })` | resultado: aceitava | destino: descartada: finito e positivo, com teste
+    - o copo cabe em 60 lados e 8 ou 10 segmentos | ensaio: `--tabela` na receita, parte `copoPosicaoFarolEsquerdo` | resultado: 8 segmentos: 1.236 faces e 0,0545 mm; 10 segmentos: 1.476 faces e 0,033 mm | destino: descartada (8) e superada (10)
+    - o copo cabe em 48 lados e 10 segmentos | ensaio: idem | resultado: 1.224 faces e 0,0505 mm | destino: descartada por 0,0005 mm
+    - o copo cabe em 44 e em 40 lados com 12 segmentos | ensaio: idem | resultado: 1.316 faces e 0,0507 mm; 1.216 faces e 0,0548 mm | destino: descartada
+    - o copo cabe em 48 lados e 12 segmentos | ensaio: idem | resultado: 1.416 faces e 0,0432 mm | destino: superada pela de 11 segmentos
+    - o copo cabe em 48 lados e 11 segmentos | ensaio: idem, e a execução da receita com os valores na TABELA | resultado: 1.320 faces (40% a menos), 0,0458 mm (ida 0,0395, volta 0,0458), furgão em 261.195 faces | destino: ficou, aguarda a pessoa pelas imagens
+    - o refletor do pisca cabe em nível de subdivisão 0 (720 faces) | ensaio: `--tabela='{"pisca_lateral_niveis":0}'` | resultado: 0,233 mm | destino: descartada: a subdivisão encolhe a superfície uns 0,2 mm co…
+    - o refletor do pisca cabe em trechos retos de 20 ou 28 mm na borda | ensaio: `pisca_lateral_passo` | resultado: 2.448 faces e 0,178 mm; 2.176 faces e 0,436 mm | destino: descartada
+    - o refletor do pisca cabe em 5, 6 ou 7 anéis | ensaio: `pisca_lateral_aneis` | resultado: 5: 1.760 faces e 0,175 mm; 6: 2.080 e 0,102 mm; 7 anéis (espaços de 0,14): 2.400 faces e 0,0507 mm; 7 de outros espaços: 0,082 a 0,139 mm | destino: descartada: o único que chega perto (12% a menos) passa de…
+    - pneus e saias são densos | ensaio: densidade pela área de cada parte (`medir-pecas-pequenas.mjs --salvar`) | resultado: pneu 23 faces/dm², saias 23 a 83, abaixo da mediana de 90 do acervo | destino: nenhuma mudança: o número de faces vem do tamanho da peça,…
+    - a medida da ida dá 0 mm nas variantes do copo e do pisca | ensaio: variante do pisca a 0,233 mm na volta com ida 0 | resultado: defeito do adaptador: ids de vértice iguais nos dois lados, e a conferência salta o triângulo de mesmos ids | destino: corrigida: prefixos diferentes, e a conferência recusa o ca…
 
 ## O alvo
 
@@ -361,7 +371,7 @@ Passos da receita: 739. Operações por parte, lidas do grafo dos passos (uma op
 | 20 | sem data | passou | - | - | 8 | 2 | sem decisão gravada |
 | 21 | sem data | passou | - | - | 7 | 5 | sem decisão gravada |
 | 22 | sem data | passou | - | - | 7 | 5 | sem decisão gravada |
-| 23 | 2026-11-30 | passou | 261195 | 70.98 (cache: recomeçou do passo 739 de 739) | sem veredito | - | sem decisão gravada |
+| 23 | 2026-11-30 | passou | 261195 | 70.98 (cache: recomeçou do passo 739 de 739) | sem veredito | - | a pessoa, 2026-11-30: "Aprovo sim" (forma do copo de posição do farol com 48 lados e 11 segmentos, pelas imagens; refletor do pisca lateral fica como está) |
 
 Faces é o total de faces da malha. Segundos da guarda é o tempo da guarda do acervo na rodada, a primeira execução da receita na medição, e não o custo da receita: depende do cache por passo, que o registro mostra quando o gravou (recomeçou do passo n de total: com n acima de zero o cache estava quente e o tempo é só dos passos que mudaram; zero, a receita executou inteira); a rodada sem a nota do cache não diz o estado dele, e as rodadas sem o número são anteriores à gravação e não foram reescritas.
 
@@ -400,8 +410,6 @@ Defeitos da rodada 22, a última com veredito:
 - `refletorFarolEsquerdo`, superficie (segmentado): borda de cima e lateral direita da capa, e facetas
 
 Observação do crítico: Silhueta, portas, vãos, luzes e rodas batem com a prancha nas vistas que abri; os defeitos são de forma fina em molduras, refletor e junto do para-brisa. Vi só 12 das cerca de 100 partes.
-
-A pasta não tem `decisoes-da-pessoa.json`: o julgamento da pessoa sobre as rodadas anteriores não está gravado como decisão.
 
 ### Escolhas de técnica, à mão
 
