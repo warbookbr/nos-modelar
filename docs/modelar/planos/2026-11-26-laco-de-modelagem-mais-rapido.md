@@ -2,9 +2,9 @@
 
 **Estado:** ativo
 
-**Núcleo:** não
+**Núcleo:** sim
 
-**Território:** `tools/modelar/dobra-da-superficie.mjs`, `tools/modelar/vinco-oculto.mjs`, `tools/modelar/rodada-de-modelagem.mjs`, `tools/modelar/rodada-de-modelagem.test.mjs`, `tools/modelar/dobra-da-superficie.test.mjs`, `src/autoria/laco-de-modelagem.js`, `src/autoria/laco-de-modelagem.test.js`, `tools/modelar/calibracao-do-critico.mjs`, `tools/modelar/calibracao-do-critico.test.mjs`, `tools/modelar/navegador.mjs`, `.claude/skills/laco-de-modelagem/`, `docs/modelar/banco-de-provas/laco-mais-rapido-2026-11-26/`, `tools/fixtures/acervo/peca-c01/`, `tools/fixtures/acervo/peca-c02/`, `tools/fixtures/acervo/peca-c03/`, `tools/fixtures/acervo/peca-c04/`, `tools/fixtures/acervo/peca-c05/`, `tools/fixtures/acervo/peca-c06/`, `tools/fixtures/acervo/peca-c07/`, `tools/modelar/olhar-bancada.mjs`, `tools/modelar/olhar-bancada.test.mjs`, `tools/modelar/olhar-bancada-visoes.test.mjs`, `tools/modelar/vistas-para-critica.mjs`, `tools/modelar/vistas-para-critica.test.mjs`, `tools/modelar/calibracao-impressao.test.mjs`, `docs/modelar/banco-de-provas/calibracao-do-critico/`, `.claude/agents/critico-visual.md`, `tools/modelar/promessa-medida.mjs`, `tools/modelar/promessa-medida.test.mjs`. A bancada e as vistas para crítica entraram depois que o plano do resgate dos ramos antigos, dono delas, fechou; a definição do crítico muda só no nome antigo do projeto, pela decisão da pessoa; a medida das promessas do `PLANO` é arquivo novo, criado pela decisão de 2026-11-27; e `tools/modelar/leitura-das-rodadas.mjs`, a leitura das rodadas e das decisões da pessoa que saiu de `rodada-de-modelagem.mjs` para o gerador do dossiê carregar sem pacote.
+**Território:** `tools/modelar/dobra-da-superficie.mjs`, `tools/modelar/vinco-oculto.mjs`, `tools/modelar/rodada-de-modelagem.mjs`, `tools/modelar/rodada-de-modelagem.test.mjs`, `tools/modelar/dobra-da-superficie.test.mjs`, `src/autoria/laco-de-modelagem.js`, `src/autoria/laco-de-modelagem.test.js`, `tools/modelar/calibracao-do-critico.mjs`, `tools/modelar/calibracao-do-critico.test.mjs`, `tools/modelar/navegador.mjs`, `.claude/skills/laco-de-modelagem/`, `docs/modelar/banco-de-provas/laco-mais-rapido-2026-11-26/`, `tools/fixtures/acervo/peca-c01/`, `tools/fixtures/acervo/peca-c02/`, `tools/fixtures/acervo/peca-c03/`, `tools/fixtures/acervo/peca-c04/`, `tools/fixtures/acervo/peca-c05/`, `tools/fixtures/acervo/peca-c06/`, `tools/fixtures/acervo/peca-c07/`, `tools/modelar/olhar-bancada.mjs`, `tools/modelar/olhar-bancada.test.mjs`, `tools/modelar/olhar-bancada-visoes.test.mjs`, `tools/modelar/vistas-para-critica.mjs`, `tools/modelar/vistas-para-critica.test.mjs`, `tools/modelar/calibracao-impressao.test.mjs`, `docs/modelar/banco-de-provas/calibracao-do-critico/`, `.claude/agents/critico-visual.md`, `tools/modelar/promessa-medida.mjs`, `tools/modelar/promessa-medida.test.mjs`. A bancada e as vistas para crítica entraram depois que o plano do resgate dos ramos antigos, dono delas, fechou; a definição do crítico muda só no nome antigo do projeto, pela decisão da pessoa; a medida das promessas do `PLANO` é arquivo novo, criado pela decisão de 2026-11-27; e `tools/modelar/leitura-das-rodadas.mjs`, a leitura das rodadas e das decisões da pessoa que saiu de `rodada-de-modelagem.mjs` para o gerador do dossiê carregar sem pacote., `src/autoria/executar-receita.js`, `src/autoria/executar-receita.test.mjs`, `tools/modelar/importar-receita.mjs`, `tools/modelar/ativar-bancada.mjs`, `tools/modelar/ativar-bancada.test.mjs`, `tools/modelar/guardas/guarda-acervo.mjs`, `tools/modelar/entrada-de-medida.mjs`, `tools/modelar/entrada-de-medida.test.mjs`, `procedural/nucleo/planejador/memoria-em-armazem.js`, `procedural/nucleo/planejador/memoria-em-armazem.test.mjs`, `tools/modelar/guardas/guarda-tempo-do-descrever.mjs`, `tools/modelar/antes-depois.mjs`, `tools/modelar/antes-depois.test.mjs`, `tools/modelar/sondar-malha.mjs`, `tools/modelar/sondar-malha.test.mjs`
 
 Ativado pela pessoa em 2026-11-26, com as recomendações 5 e 10 da análise do projeto ("1 a 10 aprovadas").
 
@@ -34,13 +34,16 @@ A medida pelo cache sai igual à execução direta; a calibração nova prende o
 2. A vista da bancada aquecida com o tempo antes e depois.
 3. O pacote do crítico com o conjunto padrão aprovado pela pessoa e o tempo antes e depois.
 4. O campo da decisão da pessoa com teste da recusa sem as palavras dela, e a calibração nova passando no gate.
-5. `npm run gates` verde e o CI verde.
+5. A mesma tarefa de correção pequena na lataria do carro com o tempo, as chamadas e as execuções da receita antes e depois, e a malha igual.
+6. `npm run gates` verde e o CI verde.
 
 ## Fatias
 
 1. A dobra e o vinco pelo cache, e o campo da decisão da pessoa.
 2. A calibração do crítico com capturas da bancada, e a skill do laço repartida.
-3. A bancada aquecida e o pacote menor do crítico (empréstimo do resgate), e o fechamento.
+3. A bancada aquecida e o pacote menor do crítico (empréstimo do resgate).
+4. Os consertos pequenos da análise do custo das rodadas do carro: os passos da receita lidos uma vez por processo, a ordem medir e guardar antes de renderizar, o limite das investigações sem causa e o orçamento de tempo da lataria.
+5. Uma execução por estado da receita lida por todas as ferramentas, o cache por prefixo guardando depois dos passos caros, várias capturas numa abertura da bancada, o comando de antes e depois com enquadramentos salvos e a sonda de malha; e o fechamento.
 
 ## Riscos e parada
 
@@ -63,6 +66,8 @@ Decidido pela pessoa em 2026-11-27 ("pode seguir com suas recomendações"), dep
 Decidido pela pessoa em 2026-11-27 ("Vamos usar suas recomendações"), depois da medida que mostrou que a porta da fuselagem não sai do casco: a fuselagem aceita continua como controle do conjunto, com o erro do crítico nela registrado como ponto a melhorar, porque o crítico que reprova o que está bom é o erro que mais custa; e o mínimo para o conjunto passar é 3 de 4 casos, que mantém um erro permitido como a regra antiga de 5 de 6.
 
 Decidido pela pessoa em 2026-11-27 ("pode seguir com sua recomendação"), a pedido do dossiê do objeto: cada rodada passa a gravar no `rodada-NN.json` as faces da peça e o tempo da execução da receita (`medidas.faces` e `medidas.segundos`), para o dossiê mostrar a evolução de uma rodada para a outra; as rodadas já gravadas não são reescritas.
+
+Decidido pela pessoa em 2026-11-30 ("Sim, aprovados, e vamo seguir sua recomendação e quando e aonde fazer isso"), depois da análise do custo das quatro rodadas de agente da lataria do carro (de 76% a 87% do tempo esperando comando, a receita carregada ou executada 31 vezes para seis estados numa rodada de 1 h 44 min e 155 chamadas): este plano faz, primeiro, (1) ler os passos da receita uma vez por processo, (2) a instrução de medir e passar a guarda antes de renderizar as provas, (3) o limite das investigações sem causa, que voltam como pergunta depois de duas tentativas, e (4) um orçamento de tempo da lataria que avisa quando ela fica lenta; e depois (5) uma execução por estado da receita lida por todas as ferramentas, (6) o cache por prefixo guardando o ponto depois dos passos mais caros, que toca o núcleo e por isso o plano passa a ser de núcleo, (7) várias capturas numa abertura da bancada e (8) um comando de antes e depois com enquadramentos salvos e uma sonda de malha reutilizável. A instrução dos itens 2 e 3 fica em `.claude/agents/modelador.md` e em `.claude/REGRAS-DOS-AGENTES.md`, do território do plano de ferramentas e documentação.
 
 ## Andamento
 
