@@ -1,5 +1,6 @@
 /* carro-quadrado/lataria/receita/acabamentos.js — acabamentos das portas (coluna do quebra-vento). Os arcos de roda são estampados na própria malha em chapa.js. */
 import { m } from './chapa.js';
+import { cantoDeCima, yDaBordaDeCima } from './coluna.js';
 
 export function passosAcabamentos(T, porta, proxId) {
   const passos = [];
@@ -7,9 +8,9 @@ export function passosAcabamentos(T, porta, proxId) {
   /* coluna fina do quebra-vento (ventarola) acompanhando o tumblehome do vidro da porta, em z `z0` a `z1`: o vidro pequeno da frente fica com um terço da largura da janela. A haste vai de borracha a borracha: as pontas ficam `dentroDoVaoMm` para dentro do contorno do vidro (a borracha cobre 4 a 4,5 mm do vidro a partir dele), de modo que entram 0,5 a 1 mm na borracha sem atravessá-la; a de baixo é reta, em y `yPe` + `dentroDoVaoMm`, e a de cima corta na inclinação da frente do vidro (`porta.linhaVidro`). Antes a de baixo começava 2 mm abaixo da borracha, sobre a lataria da porta, e a de cima era reta em y 1.226 e passava por cima da borracha inclinada */
   const qv = T.quebraVento;
   const xVidroPorta = (y) => 772 - ((y - 956) / (1312 - 956)) * (772 - 626);
-  const lv = porta.linhaVidro;
-  const z0Dentro = lv.z0 - qv.dentroDoVaoMm * Math.hypot(1, lv.dz);
-  const yCima = (z) => (z - z0Dentro) / lv.dz;
+  /* a ponta de cima segue a borda de cima da frente do vidro, `dentroDoVaoMm` para dentro: na reta da frente ou no arco do canto, que com r 280 já começa em y 1.233 e cobre a haste */
+  const canto = cantoDeCima(porta.linhaVidro, ...T.vidros.porta.topo, T.vidros.porta.frente.raioCanto);
+  const yCima = (z) => yDaBordaDeCima(canto, z, qv.dentroDoVaoMm);
   for (const [sinal, partePorta] of [[1, 'portaDireita'], [-1, 'portaEsquerda']]) {
     const idQV = proxId();
     const { z0, z1 } = qv;

@@ -67,22 +67,6 @@ function bordaDoParaBrisa(T, pele) {
   };
 }
 
-/* os pontos [x, y, z] da calha na coluna: a borda de fora do vão do para-brisa (a reta do contorno da tabela, posta na pele) nas alturas de `T.calhaTeto.coluna`, recuada `recuoMm` para trás, na pele da lateral */
-export function pontosDaCalhaNaColuna(T, pele) {
-  const { yDe, yAte, pontos: n, recuoMm } = T.calhaTeto.coluna;
-  const naAltura = bordaDoParaBrisa(T, pele);
-  const saida = [];
-  for (let i = 0; i < n; i += 1) {
-    const y = yDe + ((yAte - yDe) * i) / (n - 1);
-    const borda = naAltura(y);
-    const z = borda[2] - recuoMm;
-    const x = xDaPeleEm(pele, borda[1], z);
-    if (x === null) throw new Error(`a calha da coluna não acha a pele em y ${borda[1].toFixed(0)} z ${z.toFixed(0)}`);
-    saida.push([x, borda[1], z]);
-  }
-  return saida;
-}
-
 /* a reta da borda de fora do vão do para-brisa vista de lado (de +x), ajustada por mínimos quadrados nas alturas de `T.coluna.faixa` (yDe a yAte): z = z0 + dz * y */
 export function bordaDoParaBrisaDeLado(T, pele) {
   const { yDe, yAte } = T.coluna.faixa;
@@ -118,4 +102,71 @@ export function contornosDaPorta(T, pele) {
   const cantoPorta = encontro(linhaPorta, ...ap.topo);
   const porta = [ap.inicio, [...pePorta, ap.raioPe], [...cantoPorta, ap.raioCanto], ...ap.tras];
   return { vidro, porta, linhaVidro, linhaPorta, borda };
+}
+
+/* o canto de cima da frente de um contorno vista de lado ([z, y]): a frente é a reta `linha` (z = z0 + dz * y), o topo é a reta por a e b (de frente para trás), e o canto é um arco de raio r tangente às duas; devolve o centro, os dois pontos de tangência e o vértice */
+export function cantoDeCima(linha, a, b, r) {
+  const v = encontro(linha, a, b);
+  const n = Math.hypot(linha.dz, 1);
+  const uF = [-linha.dz / n, -1 / n]; // da frente, para baixo
+  const lt = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const uT = [(b[0] - a[0]) / lt, (b[1] - a[1]) / lt]; // do topo, para trás
+  const teta = Math.acos(uF[0] * uT[0] + uF[1] * uT[1]);
+  const t = r / Math.tan(teta / 2);
+  const bis = [uF[0] + uT[0], uF[1] + uT[1]];
+  const lb = Math.hypot(...bis);
+  const d = r / Math.sin(teta / 2);
+  return { vertice: v, centro: [v[0] + (bis[0] / lb) * d, v[1] + (bis[1] / lb) * d], naFrente: [v[0] + uF[0] * t, v[1] + uF[1] * t], noTopo: [v[0] + uT[0] * t, v[1] + uT[1] * t], uF, uT, r };
+}
+
+/* a borda de cima do contorno de `cantoDeCima` em z, deslocada `dentroMm` para dentro (para baixo e para trás), vista de lado: na reta da frente, no arco (de raio r menos o deslocamento, com o mesmo centro) ou na reta de cima */
+export function yDaBordaDeCima(canto, z, dentroMm = 0) {
+  const { centro, naFrente, noTopo, uF, uT, r } = canto;
+  /* a normal para dentro de cada reta: a da frente aponta para trás (z menor), a do topo para baixo */
+  const nF = [-uF[1], uF[0]][0] < 0 ? [-uF[1], uF[0]] : [uF[1], -uF[0]];
+  const nT = [uT[1], -uT[0]][1] < 0 ? [uT[1], -uT[0]] : [-uT[1], uT[0]];
+  if (z >= naFrente[0] + nF[0] * dentroMm) {
+    const p = [naFrente[0] + nF[0] * dentroMm, naFrente[1] + nF[1] * dentroMm];
+    return p[1] + ((z - p[0]) / uF[0]) * uF[1];
+  }
+  if (z <= noTopo[0] + nT[0] * dentroMm) {
+    const p = [noTopo[0] + nT[0] * dentroMm, noTopo[1] + nT[1] * dentroMm];
+    return p[1] + ((z - p[0]) / uT[0]) * uT[1];
+  }
+  const rr = r - dentroMm;
+  return centro[1] + Math.sqrt(Math.max(0, rr * rr - (z - centro[0]) ** 2));
+}
+
+/* a calha preta, de lado, corre paralela ao vão da porta: a frente dele (`linhaPorta`) e o canto dele com o topo (arco de `T.aberturas.porta.raioCanto`) deslocados `afastamentoMm` para fora, da altura `yDe` (a do retrovisor) até z `zAte`, um ponto a cada `passoMm`, postos na pele de lado; dali para trás seguem os pontos da tabela (`T.calhaTeto.pontos`) que ficam atrás de `zAte` */
+export function pontosDaCalha(T, pele, porta) {
+  const c = T.calhaTeto.coluna;
+  const ap = T.aberturas.porta;
+  const canto = cantoDeCima(porta.linhaPorta, ...ap.topo, ap.raioCanto);
+  const { centro, naFrente, noTopo, uF, uT } = canto;
+  const D = c.afastamentoMm;
+  /* as normais para fora: da frente, para a frente (z maior); do topo, para cima */
+  const nF = uF[1] < 0 ? [-uF[1], uF[0]] : [uF[1], -uF[0]];
+  const fF = nF[0] > 0 ? nF : [-nF[0], -nF[1]];
+  const nT = [-uT[1], uT[0]];
+  const fT = nT[1] > 0 ? nT : [-nT[0], -nT[1]];
+  const trecho = [];
+  /* a reta da frente, de yDe à tangência */
+  const pF = [naFrente[0] + fF[0] * D, naFrente[1] + fF[1] * D];
+  const sDe = (c.yDe - pF[1]) / uF[1];
+  for (let s = sDe; s > 0; s -= c.passoMm) trecho.push([pF[0] + uF[0] * s, pF[1] + uF[1] * s]);
+  /* o arco */
+  const R = canto.r + D;
+  const a0 = Math.atan2(pF[1] - centro[1], pF[0] - centro[0]);
+  const pT = [noTopo[0] + fT[0] * D, noTopo[1] + fT[1] * D];
+  const a1 = Math.atan2(pT[1] - centro[1], pT[0] - centro[0]);
+  const nArco = Math.max(2, Math.ceil((R * Math.abs(a1 - a0)) / c.passoMm));
+  for (let k = 0; k <= nArco; k += 1) { const a = a0 + ((a1 - a0) * k) / nArco; trecho.push([centro[0] + R * Math.cos(a), centro[1] + R * Math.sin(a)]); }
+  /* a reta de cima, até zAte */
+  for (let s = c.passoMm; pT[0] + uT[0] * s >= c.zAte; s += c.passoMm) trecho.push([pT[0] + uT[0] * s, pT[1] + uT[1] * s]);
+  const saida = trecho.map(([z, y]) => {
+    const x = xDaPeleEm(pele, y, z);
+    if (x === null) throw new Error(`a calha não acha a pele em y ${y.toFixed(0)} z ${z.toFixed(0)}`);
+    return [x, y, z];
+  });
+  return [...saida, ...T.calhaTeto.pontos.filter((p) => p[2] < c.zAte)];
 }
