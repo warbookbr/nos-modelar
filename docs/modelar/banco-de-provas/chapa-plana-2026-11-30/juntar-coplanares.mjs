@@ -12,7 +12,7 @@
  *              aresta da gaiola vizinha de uma face NÃO juntada (a região curva); `'todas'` parte toda face juntada que tem canto alinhado.
  *
  * O que sai e o que fica: `st.chapas[].pele` fica uniforme; os ids que sobram são os da malha uniforme, na mesma posição; os ids novos (os
- * triângulos da variante) vêm da reserva dos ids que a junção liberou. As listas da origem (`faces`, `externa`, `interna`, `borda`) são
+ * triângulos da variante) vêm do fim do bloco de ids do passo. As listas da origem (`faces`, `externa`, `interna`, `borda`) são
  * reescritas. Nada daqui entra no núcleo. */
 
 import { idDoPasso } from '../../../../procedural/nucleo/nucleo.js';
@@ -124,14 +124,14 @@ export function juntarChapa(st, { origemId, passo, tolMm = 1e-6, triangulos = 'n
   const registro = st.origens.get(origemId)?.[0];
   if (!registro?.espessura) throw new Error('juntarChapa: a origem não tem as peles externa e interna');
   const dosFilhos = dono(chapa.faces, chapa.niveis);
-  const stats = { gaiola: chapa.faces.length, peles: {}, triangulosNovos: 0, faltaDeId: 0 };
+  const stats = { gaiola: chapa.faces.length, peles: {}, triangulosNovos: 0, };
   /* a face da gaiola é juntada em cada pele? A transição é a que encosta, por aresta da gaiola, numa face não juntada da MESMA pele */
   const aresta = new Map();
   chapa.faces.forEach((f, k) => f.forEach((a, j) => { const b = f[(j + 1) % f.length]; const c = a < b ? `${a},${b}` : `${b},${a}`; (aresta.get(c) ?? aresta.set(c, []).get(c)).push(k); }));
   const incidencia = new Map();
   for (const f of st.F.values()) for (const v of f.vs) incidencia.set(v, (incidencia.get(v) ?? 0) + 1);
   const deCurva = new Set((chapa.curvas ?? []).flatMap((c) => c.ids));
-  const liberadasF = []; const trocas = new Map(); const removerV = new Set();
+  const trocas = new Map(); const removerV = new Set();
   const desfazer = [];
   const peles = [['externa', registro.externa], ['interna', registro.interna]];
   const plano = {};
@@ -173,8 +173,10 @@ export function juntarChapa(st, { origemId, passo, tolMm = 1e-6, triangulos = 'n
     plano[nome] = { grupos, juntaveis, contagem, pt };
   }
   /* aplica */
-  let proximoK = registro.faces.length; // depois dos ids do passo, ainda no bloco dele
-  const novoId = () => { const id = liberadasF.shift(); if (id !== undefined) return id; stats.idsDeFora = (stats.idsDeFora ?? 0) + 1; return idDoPasso(passo, proximoK++); };
+  /* Os ids dos triângulos vêm do fim do bloco do passo, nunca da reserva dos ids que a junção liberou: um id liberado por uma face e reusado como triângulo de outra
+     faria o friso simulado, que devolve a malha uniforme de um grupo, apagar o triângulo de outro. */
+  let proximoK = registro.faces.length;
+  const novoId = () => { stats.idsDeFora = (stats.idsDeFora ?? 0) + 1; return idDoPasso(passo, proximoK++); };
   for (const [nome] of peles) {
     const { juntaveis, contagem, pt } = plano[nome];
     for (const [, j] of juntaveis) {
@@ -185,13 +187,12 @@ export function juntarChapa(st, { origemId, passo, tolMm = 1e-6, triangulos = 'n
       for (const id of j.ids) for (const q of st.F.get(id).quebras ?? []) if (noLaco.has(`${q[0]},${q[1]}`) || noLaco.has(`${q[1]},${q[0]}`)) quebras.push(q);
       const base = { ...f0, vs: j.laco }; if (quebras.length) base.quebras = quebras; else delete base.quebras;
       const quer = triangulos === 'todas' ? cantosAlinhados(pts) > 0 : triangulos === 'transicao' ? j.transicao : false;
-      for (const id of resto) { st.F.delete(id); liberadasF.push(id); trocas.set(id, []); }
+      for (const id of resto) { st.F.delete(id); trocas.set(id, []); }
       contagem.facesTiradas += resto.length;
       let tri = quer ? triangularSemAlinhados(pts) : null;
       if (quer && !tri) { contagem.semTriangulacao = (contagem.semTriangulacao ?? 0) + 1; }
       if (tri) {
         const ids = [primeiro];
-        /* os ids que faltam saem da reserva, e a reserva só tem o que a própria junção liberou */
         for (let k = 1; k < tri.length; k++) ids.push(novoId());
         {
           tri.forEach((t, k) => {
@@ -203,7 +204,7 @@ export function juntarChapa(st, { origemId, passo, tolMm = 1e-6, triangulos = 'n
         } 
       }
       if (!tri) { st.F.set(primeiro, base); trocas.set(primeiro, [primeiro]); }
-      g.finais = trocas.get(primeiro).map((id) => [id, st.F.get(id)]);
+      g.finais = trocas.get(primeiro).map((id) => [id, st.F.get(id), st.F.get(id).vs.join(',')]); // a booleana reescreve o `vs` no lugar: o objeto sozinho não prova que a face é a mesma
       for (const v of j.dentro) removerV.add(v);
       contagem.juntada++; contagem.verticesRemovidos += j.dentro.size;
       if (j.transicao) contagem.transicao = (contagem.transicao ?? 0) + 1;
@@ -235,7 +236,7 @@ export function juntarChapa(st, { origemId, passo, tolMm = 1e-6, triangulos = 'n
         const k = f.vs.indexOf(v); const n = f.vs.length; const a = f.vs[(k - 1 + n) % n], b = f.vs[(k + 1) % n];
         f.vs = f.vs.filter((x) => x !== v);
         if (f.quebras) { const dele = f.quebras.filter((q) => q.includes(v)); f.quebras = f.quebras.filter((q) => !q.includes(v)); if (dele.length === 2) f.quebras.push(a < b ? [a, b] : [b, a]); if (!f.quebras.length) delete f.quebras; }
-        const g = grupoDe.get(f.id); g.vertices.push([v, st.V.get(v)]);
+        const g = grupoDe.get(f.id); g.vertices.push([v, st.V.get(v)]); g.finais.find(([id]) => id === f.id)[2] = f.vs.join(',');
       }
       removerV.add(v); tirados++;
     }
@@ -247,20 +248,33 @@ export function juntarChapa(st, { origemId, passo, tolMm = 1e-6, triangulos = 'n
 }
 
 /** O registro de operações com a `subdivisao` da chapa envolvida. `aoJuntar(stats, ms)` recebe as contagens. */
-export function registroComJuncao(base, { origemId = 1, juntar = true, frisoComPele = true, ...opcoes } = {}, aoJuntar = () => {}) {
-  let juntada = null; const contas = { frisosSimulados: 0, frisosQueMexeramNaChapa: 0 };
+export function registroComJuncao(base, { origemId = 1, juntar = true, frisoComPele = true, passos = null, ...opcoes } = {}, aoJuntar = () => {}) {
+  let juntada = null; const contas = { frisosSimulados: 0, frisosQueMexeramNaChapa: 0, passosEnvolvidos: 0 }; let volta = -1;
+  /* Envolver uma operação tira o passo do caminho rápido do executor (o retrato inteiro da malha é refeito depois dele). Com os `passos` da receita, só
+     o passo da chapa e os frisos da superfície dela são envolvidos; o resolver é chamado uma vez por passo, e o nome é conferido. */
+  const querEnvolver = (nome) => {
+    volta++;
+    if (!passos) return true;
+    const p = passos[volta];
+    if (!p || p[0] !== nome) throw new Error(`registroComJuncao: o resolver foi chamado para '${nome}' na volta ${volta}, e o passo ${volta} é '${p?.[0]}'`);
+    if (nome === 'subdivisao') return p[1].origemId === origemId;
+    if (nome === 'friso') return p[1].superficie?.op === 'subdivisao' && p[1].superficie?.id === origemId;
+    return false;
+  };
   return {
     ...base,
     contas,
     resolver(nome, ...resto) {
       const r = base.resolver(nome, ...resto);
+      if (r && !querEnvolver(nome)) return r;
+      if (r) contas.passosEnvolvidos++;
       if (r && r.nome === 'friso' && frisoComPele) {
         /* O friso de hoje relê a chapa por id e por posição, supondo a malha uniforme (`linhaNaSuperficie`). A fatia 2 o faz ler `st.chapas[].pele`;
            aqui a simulação devolve a malha uniforme da chapa só durante o passo do friso e a junta de novo depois. */
         const executar = (st, args, i) => {
           if (!juntada) return r.executar(st, args, i);
           /* só os grupos que ninguém mais mexeu: o que uma booleana cortou depois fica como está */
-          const intactos = juntada.filter((g) => g.finais.every(([id, f]) => st.F.get(id) === f));
+          const intactos = juntada.filter((g) => g.finais.every(([id, f, vs]) => st.F.get(id) === f && f.vs.join(',') === vs));
           for (const g of intactos) for (const [id] of g.finais) st.F.delete(id);
           for (const g of intactos) { for (const [v, p] of g.vertices) st.V.set(v, p); for (const [id, f] of g.originais) st.F.set(id, f); }
           try { r.executar(st, args, i); } finally {

@@ -1,0 +1,564 @@
+{
+ "triangulacao": "orelhas",
+ "uniforme": {
+  "faces": 102844,
+  "vertices": 102840
+ },
+ "lados": {
+  "juncao": {
+   "faces": 62561,
+   "vertices": 89212,
+   "triangulacaoDoNucleo": {
+    "poligonos": 13628,
+    "comTrianguloInvertido": 902
+   },
+   "triangulosDegenerados": 0,
+   "desvioMaxMm": 4.687543087023016e-7,
+   "normalMaxGraus": 180,
+   "triangulosUniforme": 205688,
+   "triangulosJuntada": 178432,
+   "fechada": true,
+   "multiplas": 0,
+   "invertidas": 0,
+   "partes": [
+    {
+     "parte": "borda",
+     "desvioIdaMm": 5.465411837475874e-13,
+     "desvioVoltaMm": 3.253226270134959e-13,
+     "normalMaxGraus": 0.000002091309789151873,
+     "fechadaJuntada": false,
+     "fechadaUniforme": false,
+     "degeneradosJuntada": 0,
+     "piorNormal": {
+      "graus": 0.000002091309789151873,
+      "triangulo": 1144591604613963,
+      "sentido": "ida",
+      "vs": [
+       1126999418502201,
+       1126999418533847,
+       1126999418553621
+      ],
+      "centroMm": [
+       -866.834,
+       1903.986,
+       1418.544
+      ]
+     },
+     "empatesDescartados": 0
+    },
+    {
+     "parte": "externa",
+     "desvioIdaMm": 6.377121053446899e-13,
+     "desvioVoltaMm": 4.973799150320701e-13,
+     "normalMaxGraus": 0.000004676310850554341,
+     "fechadaJuntada": false,
+     "fechadaUniforme": false,
+     "degeneradosJuntada": 0,
+     "piorNormal": {
+      "graus": 0.000004676310850554341,
+      "triangulo": 1214960348702539,
+      "sentido": "ida",
+      "vs": [
+       1126999418471869,
+       1126999418488408,
+       1126999418472040
+      ],
+      "centroMm": [
+       1005.729,
+       1397.729,
+       1503.334
+      ]
+     },
+     "empatesDescartados": 0
+    },
+    {
+     "parte": "interna",
+     "desvioIdaMm": 3.56807866142006e-7,
+     "desvioVoltaMm": 4.687543087023016e-7,
+     "normalMaxGraus": 180,
+     "fechadaJuntada": false,
+     "fechadaUniforme": false,
+     "degeneradosJuntada": 0,
+     "piorNormal": {
+      "graus": 180,
+      "triangulo": 1099511676655,
+      "sentido": "volta",
+      "vs": [
+       1099511691638,
+       1099511717187,
+       1099511691640
+      ],
+      "centroMm": [
+       1018,
+       334.541,
+       1273.255
+      ]
+     },
+     "empatesDescartados": 0
+    }
+   ]
+  },
+  "transicao": {
+   "faces": 75812,
+   "vertices": 89212,
+   "triangulacaoDoNucleo": {
+    "poligonos": 10943,
+    "comTrianguloInvertido": 634
+   },
+   "triangulosDegenerados": 0,
+   "desvioMaxMm": 4.687543087023016e-7,
+   "normalMaxGraus": 180,
+   "triangulosUniforme": 205688,
+   "triangulosJuntada": 178432,
+   "fechada": true,
+   "multiplas": 0,
+   "invertidas": 0,
+   "partes": [
+    {
+     "parte": "borda",
+     "desvioIdaMm": 5.465411837475874e-13,
+     "desvioVoltaMm": 3.253226270134959e-13,
+     "normalMaxGraus": 0.000002091309789151873,
+     "fechadaJuntada": false,
+     "fechadaUniforme": false,
+     "degeneradosJuntada": 0,
+     "piorNormal": {
+      "graus": 0.000002091309789151873,
+      "triangulo": 1144591604613963,
+      "sentido": "ida",
+      "vs": [
+       1126999418502201,
+       1126999418533847,
+       1126999418553621
+      ],
+      "centroMm": [
+       -866.834,
+       1903.986,
+       1418.544
+      ]
+     },
+     "empatesDescartados": 0
+    },
+    {
+     "parte": "externa",
+     "desvioIdaMm": 6.377121053446899e-13,
+     "desvioVoltaMm": 4.973799150320701e-13,
+     "normalMaxGraus": 0.000004676310850554341,
+     "fechadaJuntada": false,
+     "fechadaUniforme": false,
+     "degeneradosJuntada": 0,
+     "piorNormal": {
+      "graus": 0.000004676310850554341,
+      "triangulo": 1126999418573567,
+      "sentido": "ida",
+      "vs": [
+       1126999418471869,
+       1126999418488408,
+       1126999418472040
+      ],
+      "centroMm": [
+       1005.729,
+       1397.729,
+       1503.334
+      ]
+     },
+     "empatesDescartados": 0
+    },
+    {
+     "parte": "interna",
+     "desvioIdaMm": 3.56807866142006e-7,
+     "desvioVoltaMm": 4.687543087023016e-7,
+     "normalMaxGraus": 180,
+     "fechadaJuntada": false,
+     "fechadaUniforme": false,
+     "degeneradosJuntada": 0,
+     "piorNormal": {
+      "graus": 180,
+      "triangulo": 1099511676655,
+      "sentido": "volta",
+      "vs": [
+       1099511691638,
+       1099511717187,
+       1099511691640
+      ],
+      "centroMm": [
+       1018,
+       334.541,
+       1273.255
+      ]
+     },
+     "empatesDescartados": 0
+    }
+   ]
+  },
+  "tirando": {
+   "faces": 75812,
+   "vertices": 89212,
+   "triangulacaoDoNucleo": {
+    "poligonos": 5136,
+    "comTrianguloInvertido": 1002
+   },
+   "triangulosDegenerados": 0,
+   "desvioMaxMm": 4.687543087023016e-7,
+   "normalMaxGraus": 180,
+   "triangulosUniforme": 205688,
+   "triangulosJuntada": 146448,
+   "fechada": true,
+   "multiplas": 0,
+   "invertidas": 0,
+   "partes": [
+    {
+     "parte": "borda",
+     "desvioIdaMm": 5.465411837475874e-13,
+     "desvioVoltaMm": 3.253226270134959e-13,
+     "normalMaxGraus": 0.000002091309789151873,
+     "fechadaJuntada": false,
+     "fechadaUniforme": false,
+     "degeneradosJuntada": 0,
+     "piorNormal": {
+      "graus": 0.000002091309789151873,
+      "triangulo": 1144591604613963,
+      "sentido": "ida",
+      "vs": [
+       1126999418502201,
+       1126999418533847,
+       1126999418553621
+      ],
+      "centroMm": [
+       -866.834,
+       1903.986,
+       1418.544
+      ]
+     },
+     "empatesDescartados": 0
+    },
+    {
+     "parte": "externa",
+     "desvioIdaMm": 6.630251903061435e-13,
+     "desvioVoltaMm": 4.973799150320701e-13,
+     "normalMaxGraus": 0.000004676310850554341,
+     "fechadaJuntada": false,
+     "fechadaUniforme": false,
+     "degeneradosJuntada": 0,
+     "piorNormal": {
+      "graus": 0.000004676310850554341,
+      "triangulo": 1126999418573567,
+      "sentido": "ida",
+      "vs": [
+       1126999418471869,
+       1126999418488408,
+       1126999418472040
+      ],
+      "centroMm": [
+       1005.729,
+       1397.729,
+       1503.334
+      ]
+     },
+     "empatesDescartados": 0
+    },
+    {
+     "parte": "interna",
+     "desvioIdaMm": 3.56807866142006e-7,
+     "desvioVoltaMm": 4.687543087023016e-7,
+     "normalMaxGraus": 180,
+     "fechadaJuntada": false,
+     "fechadaUniforme": false,
+     "degeneradosJuntada": 0,
+     "piorNormal": {
+      "graus": 180,
+      "triangulo": 1099511676655,
+      "sentido": "volta",
+      "vs": [
+       1099511691638,
+       1099511717187,
+       1099511691640
+      ],
+      "centroMm": [
+       1018,
+       334.541,
+       1273.255
+      ]
+     },
+     "empatesDescartados": 0
+    }
+   ]
+  }
+ },
+ "ensaios": {
+  "controleUniformeContraUniforme": {
+   "triangulacaoDoNucleo": {
+    "poligonos": 0,
+    "comTrianguloInvertido": 0
+   },
+   "triangulosDegenerados": 0,
+   "desvioMaxMm": 6.473133994598984e-13,
+   "normalMaxGraus": 0.000002091309789151873,
+   "triangulosUniforme": 205688,
+   "triangulosJuntada": 205688,
+   "fechada": true,
+   "multiplas": 0,
+   "invertidas": 0,
+   "partes": [
+    {
+     "parte": "borda",
+     "desvioIdaMm": 5.465411837475874e-13,
+     "desvioVoltaMm": 3.253226270134959e-13,
+     "normalMaxGraus": 0.000002091309789151873,
+     "fechadaJuntada": false,
+     "fechadaUniforme": false,
+     "degeneradosJuntada": 0,
+     "piorNormal": {
+      "graus": 0.000002091309789151873,
+      "triangulo": 1144591604613963,
+      "sentido": "ida",
+      "vs": [
+       1126999418502201,
+       1126999418533847,
+       1126999418553621
+      ],
+      "centroMm": [
+       -866.834,
+       1903.986,
+       1418.544
+      ]
+     },
+     "empatesDescartados": 0
+    },
+    {
+     "parte": "externa",
+     "desvioIdaMm": 6.377121053446899e-13,
+     "desvioVoltaMm": 3.2650675755881e-13,
+     "normalMaxGraus": 0.000002091309789151873,
+     "fechadaJuntada": false,
+     "fechadaUniforme": false,
+     "degeneradosJuntada": 0,
+     "piorNormal": {
+      "graus": 0.000002091309789151873,
+      "triangulo": 1126999418473088,
+      "sentido": "ida",
+      "vs": [
+       1126999418474678,
+       1126999418484641,
+       1126999418509247
+      ],
+      "centroMm": [
+       997.488,
+       576.667,
+       -2634.448
+      ]
+     },
+     "empatesDescartados": 0
+    },
+    {
+     "parte": "interna",
+     "desvioIdaMm": 6.473133994598984e-13,
+     "desvioVoltaMm": 3.254613447238498e-13,
+     "normalMaxGraus": 0.0000019090959104164224,
+     "fechadaJuntada": false,
+     "fechadaUniforme": false,
+     "degeneradosJuntada": 0,
+     "piorNormal": {
+      "graus": 0.0000019090959104164224,
+      "triangulo": 1144591604567760,
+      "sentido": "ida",
+      "vs": [
+       1126999418536430,
+       1126999418536301,
+       1126999418529874
+      ],
+      "centroMm": [
+       983.087,
+       626.665,
+       -2641.922
+      ]
+     },
+     "empatesDescartados": 0
+    }
+   ]
+  },
+  "toleranciaDe5mm": {
+   "faces": 30832,
+   "triangulacaoDoNucleo": {
+    "poligonos": 24344,
+    "comTrianguloInvertido": 2532
+   },
+   "triangulosDegenerados": 0,
+   "desvioMaxMm": 2.723803029086461,
+   "normalMaxGraus": 180,
+   "triangulosUniforme": 205688,
+   "triangulosJuntada": 157000,
+   "fechada": true,
+   "multiplas": 0,
+   "invertidas": 0,
+   "partes": [
+    {
+     "parte": "borda",
+     "desvioIdaMm": 5.465411837475874e-13,
+     "desvioVoltaMm": 3.253226270134959e-13,
+     "normalMaxGraus": 0.000002091309789151873,
+     "fechadaJuntada": false,
+     "fechadaUniforme": false,
+     "degeneradosJuntada": 0,
+     "piorNormal": {
+      "graus": 0.000002091309789151873,
+      "triangulo": 1144591604613963,
+      "sentido": "ida",
+      "vs": [
+       1126999418502201,
+       1126999418533847,
+       1126999418553621
+      ],
+      "centroMm": [
+       -866.834,
+       1903.986,
+       1418.544
+      ]
+     },
+     "empatesDescartados": 0
+    },
+    {
+     "parte": "externa",
+     "desvioIdaMm": 2.5681381897361812,
+     "desvioVoltaMm": 2.657828313268939,
+     "normalMaxGraus": 89.99886998423436,
+     "fechadaJuntada": false,
+     "fechadaUniforme": false,
+     "degeneradosJuntada": 0,
+     "piorNormal": {
+      "graus": 89.99886998423436,
+      "triangulo": 1214960348700066,
+      "sentido": "ida",
+      "vs": [
+       1126999418470640,
+       1126999418470815,
+       1126999418487135
+      ],
+      "centroMm": [
+       1018.799,
+       1166.517,
+       -2439.967
+      ]
+     },
+     "empatesDescartados": 496
+    },
+    {
+     "parte": "interna",
+     "desvioIdaMm": 2.723803029086461,
+     "desvioVoltaMm": 2.701358622089672,
+     "normalMaxGraus": 180,
+     "fechadaJuntada": false,
+     "fechadaUniforme": false,
+     "degeneradosJuntada": 0,
+     "piorNormal": {
+      "graus": 180,
+      "triangulo": 1099511676655,
+      "sentido": "volta",
+      "vs": [
+       1099511691638,
+       1099511717187,
+       1099511691640
+      ],
+      "centroMm": [
+       1018,
+       334.541,
+       1273.255
+      ]
+     },
+     "empatesDescartados": 258
+    }
+   ]
+  },
+  "verticeDeslocado0_01mm": {
+   "triangulacaoDoNucleo": {
+    "poligonos": 13628,
+    "comTrianguloInvertido": 902
+   },
+   "triangulosDegenerados": 0,
+   "desvioMaxMm": 0.010000000000104592,
+   "normalMaxGraus": 180,
+   "triangulosUniforme": 205688,
+   "triangulosJuntada": 178432,
+   "fechada": true,
+   "multiplas": 0,
+   "invertidas": 0,
+   "partes": [
+    {
+     "parte": "borda",
+     "desvioIdaMm": 5.465411837475874e-13,
+     "desvioVoltaMm": 3.253226270134959e-13,
+     "normalMaxGraus": 0.000002091309789151873,
+     "fechadaJuntada": false,
+     "fechadaUniforme": false,
+     "degeneradosJuntada": 0,
+     "piorNormal": {
+      "graus": 0.000002091309789151873,
+      "triangulo": 1144591604613963,
+      "sentido": "ida",
+      "vs": [
+       1126999418502201,
+       1126999418533847,
+       1126999418553621
+      ],
+      "centroMm": [
+       -866.834,
+       1903.986,
+       1418.544
+      ]
+     },
+     "empatesDescartados": 0
+    },
+    {
+     "parte": "externa",
+     "desvioIdaMm": 0.010000000000104592,
+     "desvioVoltaMm": 0.009999996212754724,
+     "normalMaxGraus": 0.04986609464977548,
+     "fechadaJuntada": false,
+     "fechadaUniforme": false,
+     "degeneradosJuntada": 0,
+     "piorNormal": {
+      "graus": 0.04986609464977548,
+      "triangulo": 1144591604538394,
+      "sentido": "ida",
+      "vs": [
+       1125899906842624,
+       1126999418514519,
+       1126999418495133
+      ],
+      "centroMm": [
+       -1019.997,
+       391.197,
+       2312.457
+      ]
+     },
+     "empatesDescartados": 0
+    },
+    {
+     "parte": "interna",
+     "desvioIdaMm": 3.56807866142006e-7,
+     "desvioVoltaMm": 4.687543087023016e-7,
+     "normalMaxGraus": 180,
+     "fechadaJuntada": false,
+     "fechadaUniforme": false,
+     "degeneradosJuntada": 0,
+     "piorNormal": {
+      "graus": 180,
+      "triangulo": 1099511676655,
+      "sentido": "volta",
+      "vs": [
+       1099511691638,
+       1099511717187,
+       1099511691640
+      ],
+      "centroMm": [
+       1018,
+       334.541,
+       1273.255
+      ]
+     },
+     "empatesDescartados": 0
+    }
+   ]
+  }
+ }
+}

@@ -39,7 +39,10 @@ async function carregar() {
   return receitaDoModulo(await importarReceita(resolverCaminhoReceita(ARGS.peca ?? 'furgao-realista', { raiz: REPO })));
 }
 
-/** Envolve toda operação para contar o destino das faces de canto alinhado. `resultado` recebe o que se contou. */
+/* as operações que cortam, unem, limpam ou leem a chapa; as outras (material, parte, lathe...) não a tocam e ficam no caminho rápido do executor */
+const QUE_LEEM_A_CHAPA = new Set(['subdivisao', 'aberturaPorContorno', 'subtrair', 'unir', 'intersectar', 'limparLascas', 'friso', 'divisaoPorContorno', 'arredondarCostura']);
+
+/** Envolve as operações que leem a chapa para contar o destino das faces de canto alinhado. `resultado` recebe o que se contou. */
 function registroContador(base, resultado, { origemId = 1 } = {}) {
   const alinhadas = new Map(); let ligado = false; const porPasso = [];
   const assinatura = (f) => f.vs.join(',');
@@ -47,7 +50,7 @@ function registroContador(base, resultado, { origemId = 1 } = {}) {
     ...base,
     resolver(nome, ...resto) {
       const r = base.resolver(nome, ...resto);
-      if (!r) return r;
+      if (!r || !QUE_LEEM_A_CHAPA.has(r.nome)) return r;
       const executar = (st, args, i) => {
         const orfaos0 = st.orfaos.length; const faces0 = st.F.size;
         r.executar(st, args, i);
@@ -87,7 +90,7 @@ async function uma() {
   const { registroComJuncao } = await import('./juntar-coplanares.mjs');
   const receita = await carregar();
   const opcoes = opcoesDoLado(lado); const juncao = { stats: null, ms: 0 };
-  let registro = opcoes ? registroComJuncao(REGISTRO_DA_RECEITA, opcoes, (s, ms) => { juncao.stats = s; juncao.ms = ms; }) : REGISTRO_DA_RECEITA;
+  let registro = opcoes ? registroComJuncao(REGISTRO_DA_RECEITA, { ...opcoes, passos: receita.PASSOS }, (s, ms) => { juncao.stats = s; juncao.ms = ms; }) : REGISTRO_DA_RECEITA;
   const contagem = {};
   if (modo === 'contar') registro = Object.assign(registroContador(registro, contagem), {});
   const tempos = new Map();
@@ -96,7 +99,7 @@ async function uma() {
   try { ({ neutro } = executarReceita(receita, { registroOperacoes: cron.registro })); } catch (e) { erro = `${e.message}`.slice(0, 400); }
   const totalMs = performance.now() - t0;
   cron.fechar(receita.PASSOS);
-  const saida = { lado, modo, peca: ARGS.peca ?? 'furgao-realista', totalMs, juncao, erro };
+  const saida = { lado, modo, peca: ARGS.peca ?? 'furgao-realista', totalMs, juncao, contas: registro.contas ?? null, erro };
   if (neutro) {
     saida.faces = neutro.F.size; saida.vertices = neutro.V.size;
     saida.orfaos = neutro.orfaos.map((o) => ({ passo: o.passo, op: o.op, ref: o.ref, motivo: String(o.motivo).slice(0, 200) }));

@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2571 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2578 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -297,6 +297,16 @@
 ## docs/modelar/banco-de-provas/casca-chapa-e-gabinete-2026-11-24/
 
 - `README.md` — Casca, chapa dobrada e gabinete
+
+## docs/modelar/banco-de-provas/chapa-plana-2026-11-30/
+
+- `README.md` — Chapa plana sem subdivisão a mais: a medida da fatia 1
+- `autoteste.mjs` — autoteste.mjs — as medidas do protótipo acusam o defeito plantado (regra 12 dos agentes). `node .../autoteste.mjs`; sai com código 1 se alguma falha.
+- `conferir-superficie.mjs` — conferir-superficie.mjs — a superfície da chapa juntada contra a uniforme, logo depois do passo `subdivisao`, por código que não é o da junção.
+- `juntar-coplanares.mjs` — juntar-coplanares.mjs — o protótipo da fatia 1 do plano da chapa plana (fora do núcleo, só para medir).
+- `medir.mjs` — medir.mjs — a medida da fatia 1 do plano da chapa plana: o furgão com a chapa uniforme contra o furgão com a chapa juntada.
+- `resumir.mjs` — resumir.mjs — as tabelas do README a partir dos `resultados-*.json` que `medir.mjs --tudo` grava. `node .../resumir.mjs`
+- `valencia-2.mjs` — valencia-2.mjs — por que a abertura recusa a chapa juntada. `node .../valencia-2.mjs [--ate=91] [--lados=normal,juncao,transicao,todas,tirando]`
 
 ## docs/modelar/banco-de-provas/comparar-com-a-referencia-2026-11-16/
 
