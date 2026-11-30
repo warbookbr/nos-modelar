@@ -137,6 +137,8 @@ export const TABELA = {
     placa: { larg: 356, alt: 120, yCentro: 394, z0: 1964, z1: 1980 },
     neblina: { xCentro: 510, yCentro: 332, larg: 158, alt: 44, z0: 1934, z1: 1968 },
   },
+  /* a haste do quebra-vento, em z 338 a 354, vai da borracha de baixo do vidro da porta à da frente, entrando `dentroDoVaoMm` para dentro do contorno do vidro */
+  quebraVento: { z0: 338, z1: 354, dentroDoVaoMm: 3.5 },
   /* o retrovisor fica no canto de baixo da frente da janela, com o pé do pedestal `folgaDoVaoMm` atrás da frente do vão da porta (na perpendicular, vista de lado); a base em triângulo vai de y `base.y0` até a ponta, no lado da frente, `base.pontaAcimaMm` acima do centro do pé, e o lado de trás passa `base.atrasMm` atrás do centro do pé */
   retrovisor: { folgaDoVaoMm: 6, base: { y0: 950, pontaAcimaMm: 30, atrasMm: 8 } },
   /* a calha preta: da coluna do para-brisa, logo atrás do retrovisor, até o fim do teto; pontos (x, y, z) sobre a pele, vistos de fora e de cima a 45 graus */

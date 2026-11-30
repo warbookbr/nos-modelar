@@ -1,20 +1,24 @@
 /* carro-quadrado/lataria/receita/acabamentos.js — acabamentos das portas (coluna do quebra-vento). Os arcos de roda são estampados na própria malha em chapa.js. */
 import { m } from './chapa.js';
 
-export function passosAcabamentos(_T, _porta, proxId) {
+export function passosAcabamentos(T, porta, proxId) {
   const passos = [];
 
-  /* coluna fina do quebra-vento (ventarola) acompanhando o tumblehome do vidro da porta, em z 338 a 354: o vidro pequeno da frente, de z 688 (embaixo) até ela, fica com um terço da largura da janela (de -362 a 688); a ponta de cima fica em y 1.226, onde a frente do vidro ainda passa de z 354 */
+  /* coluna fina do quebra-vento (ventarola) acompanhando o tumblehome do vidro da porta, em z `z0` a `z1`: o vidro pequeno da frente fica com um terço da largura da janela. A haste vai de borracha a borracha: as pontas ficam `dentroDoVaoMm` para dentro do contorno do vidro (a borracha cobre 4 a 4,5 mm do vidro a partir dele), de modo que entram 0,5 a 1 mm na borracha sem atravessá-la; a de baixo é reta, em y `yPe` + `dentroDoVaoMm`, e a de cima corta na inclinação da frente do vidro (`porta.linhaVidro`). Antes a de baixo começava 2 mm abaixo da borracha, sobre a lataria da porta, e a de cima era reta em y 1.226 e passava por cima da borracha inclinada */
+  const qv = T.quebraVento;
   const xVidroPorta = (y) => 772 - ((y - 956) / (1312 - 956)) * (772 - 626);
+  const lv = porta.linhaVidro;
+  const z0Dentro = lv.z0 - qv.dentroDoVaoMm * Math.hypot(1, lv.dz);
+  const yCima = (z) => (z - z0Dentro) / lv.dz;
   for (const [sinal, partePorta] of [[1, 'portaDireita'], [-1, 'portaEsquerda']]) {
     const idQV = proxId();
-    const y0 = 956; const y1 = 1226;
-    const x0Out = xVidroPorta(y0) + 4; const x0In = xVidroPorta(y0) - 9;
-    const x1Out = xVidroPorta(y1) + 4; const x1In = xVidroPorta(y1) - 9;
-    const z0 = 338; const z1 = 354;
+    const { z0, z1 } = qv;
+    const y0 = T.vidros.porta.frente.yPe + qv.dentroDoVaoMm;
+    const yz0 = yCima(z0); const yz1 = yCima(z1);
+    const fora = (y) => xVidroPorta(y) + 4; const dentro = (y) => xVidroPorta(y) - 9;
     const vQV = [
-      [m(sinal * x0In), m(y0), m(z0)], [m(sinal * x0Out), m(y0), m(z0)], [m(sinal * x0Out), m(y0), m(z1)], [m(sinal * x0In), m(y0), m(z1)],
-      [m(sinal * x1In), m(y1), m(z0)], [m(sinal * x1Out), m(y1), m(z0)], [m(sinal * x1Out), m(y1), m(z1)], [m(sinal * x1In), m(y1), m(z1)],
+      [m(sinal * dentro(y0)), m(y0), m(z0)], [m(sinal * fora(y0)), m(y0), m(z0)], [m(sinal * fora(y0)), m(y0), m(z1)], [m(sinal * dentro(y0)), m(y0), m(z1)],
+      [m(sinal * dentro(yz0)), m(yz0), m(z0)], [m(sinal * fora(yz0)), m(yz0), m(z0)], [m(sinal * fora(yz1)), m(yz1), m(z1)], [m(sinal * dentro(yz1)), m(yz1), m(z1)],
     ];
     const fBox = sinal > 0
       ? [[0, 1, 2, 3], [7, 6, 5, 4], [0, 4, 5, 1], [1, 5, 6, 2], [2, 6, 7, 3], [3, 7, 4, 0]]
