@@ -4630,8 +4630,8 @@
 - `guarda-referencia-da-peca.mjs` — guarda-referencia-da-peca.mjs — a PROVA PELO OLHO de que a imagem da peça chega ao navegador a partir da PASTA DA PEÇA.
 - `guarda-referencial.mjs` — guarda-referencial.mjs — confere que toda peça do acervo usa o MESMO referencial e está apoiada acima do chão.
 - `guarda-temas-e-visoes.mjs` — guarda-temas-e-visoes.mjs — a prova num navegador de verdade dos gates 1 e 6 do plano das visões de conferência e da interface, no arranjo único da bancada.
-- `guarda-tempo-do-descrever.mjs` — guarda-tempo-do-descrever.mjs — o `descrever` da peça mais pesada do acervo cabe no orçamento de tempo.
-- `guarda-tempo-do-descrever.test.mjs` — guarda-tempo-do-descrever.test.mjs — o veredito da guarda de tempo reprova com o número medido e o orçamento, e a medida só vale para uma peça do tamanho que…
+- `guarda-tempo-do-descrever.mjs` — guarda-tempo-do-descrever.mjs — o `descrever` da peça mais pesada do acervo e a carga, a execução e uma imagem da lataria do carro cabem no orçamento de tempo.
+- `guarda-tempo-do-descrever.test.mjs` — guarda-tempo-do-descrever.test.mjs — o veredito da guarda de tempo reprova com o número medido e o orçamento, do descrever e da lataria, e a medida só vale p…
 - `origem-dos-contornos.mjs` — origem-dos-contornos.mjs — confere que cada `*.contornos.json` do acervo diz de onde veio a imagem que mediu.
 - `origem-dos-contornos.test.mjs` — origem-dos-contornos.test.mjs — o contorno diz de onde veio a imagem, e a guarda do acervo reprova o que não diz. Os casos estão em tools/fixtures/origem-dos…
 - `rodar-guardas.mjs` — rodar-guardas.mjs — o gate `bancada:guardas`: as guardas que abrem a bancada num navegador só e, quando precisam, num servidor só.
