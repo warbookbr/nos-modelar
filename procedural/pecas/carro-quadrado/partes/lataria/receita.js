@@ -27,7 +27,7 @@ export const TABELA = {
     '-620':  [[795, 255], [825, 425], [840, 632], [812, 815.5], [775, 945], [612, 1381], 1397],
     '-1620': [[797.9, 330], [815, 426], [830, 630], [826, 833.5], [772, 944], [634, null], null],
     '-1700': [[789.2, 330], [806, 428], [821, 628], [822, 834.5], [764, 942], [664, null], null],
-    '-1850': [[770.4, 330], [789, 430], [799, 625], [777, 836.5], [748, 931], [708, null], null],
+    '-1850': [[770.4, 330], [789, 430], [799, 625], [799, 836.5], [748, 931], [708, null], null],
   },
   /* estações intermediárias preservadas nas curvas superiores (apoio..eixo) acima dos vãos dos arcos para manter alinhamento exato com o capô */
   secoesIntermediarias: {
