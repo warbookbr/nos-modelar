@@ -51,13 +51,15 @@ export function passosRetrovisores(T, porta, proxId, pele) {
   const xNaBase = (y, z) => tv.xVidro(y, z) + R.base.foraMm - R.base.pedestalEntraMm;
   const xPe = xNaBase(cy, cz);
   const yEm = (x) => cy + (R.concha.sobeMm * (x - xPe)) / (xEntrada - xPe);
+  /* o segundo anel fica em x 760 ou 20 mm fora do pé, o que for mais fora: com o pé do para-brisa subido (`T.frenteErguida.pe`), a cintura da porta sobe junto e a pele sob a base sai uns 4 mm, e o pé passou de x 738 a 742 */
+  const x2 = Math.max(760, xPe + 20);
   const estPedestal = [
     [xPe, cy, cz, 20, 22],
-    [760, yEm(760), cz, 20, 22],
+    [x2, yEm(x2), cz, 20, 22],
     [784, yEm(784), cz, 21, 23],
     [xEntrada, ySobe, cz, 22, 24],
   ];
-  if (!(xPe + 20 < estPedestal[1][0])) throw new Error(`o pé do pedestal (x ${xPe.toFixed(0)}) passou da segunda estação dele`);
+  if (!(x2 + 10 < estPedestal[2][0])) throw new Error(`o pé do pedestal (x ${xPe.toFixed(0)}) chegou perto demais da terceira estação dele`);
   const NP = 16;
 
   /* 1. A base: uma placa preta fosca que preenche o canto de baixo da frente do triângulo do quebra-vento por dentro da moldura dele: a borda dela é a borda de dentro da moldura (`laco` de `quebraVento`, recuada `molduraMm`), a de baixo, o canto de baixo da frente no arco do vão (r 18 do vidro menos os 12,5 mm do recuo, com o mesmo centro) e a reta da frente, até `base.atrasDoCantoMm` atrás do canto de baixo da frente do vidro, onde desce reta; sobre o vidro, de `base.assentoMm` a `base.foraMm` por fora da pele em cada ponto (a moldura fica 1 mm mais alta, em volta dela); o pedestal entra nela. A pessoa viu em 2026-11-30, de perto e em arame, a ponta da frente da placa vazar para fora do arco da borracha do vidro: a placa tinha a ponta viva no encontro das retas, uns 33 mm fora do arco, e ficava num plano que só dependia de y, 13 mm fora do vidro */

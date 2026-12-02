@@ -126,10 +126,14 @@ function comEstacoesDaColuna(T) {
   const a = T.secoes[String(zA)];
   const b = T.secoes[String(zB)];
   const intermediarias = { ...(T.secoesIntermediarias ?? {}) };
+  /* com o pé subido pela coluna (`peNaColuna`), a quina e o eixo saem do z do nó deles, e não do da estação */
+  const zDe = (i) => (T.peNaColuna?.z === zA ? (i === 5 ? T.peNaColuna.quina : i === 6 ? T.peNaColuna.eixo : zA) : zA);
   for (const z of T.coluna.estacoes) {
-    const t = (zA - z) / (zA - zB);
-    const mistura = (p, q) => p + (q - p) * t;
-    intermediarias[String(z)] = a.map((p, i) => (Array.isArray(p) ? [mistura(p[0], b[i][0]), mistura(p[1], b[i][1])] : mistura(p, b[i])));
+    intermediarias[String(z)] = a.map((p, i) => {
+      const t = (zDe(i) - z) / (zDe(i) - zB);
+      const mistura = (pp, q) => pp + (q - pp) * t;
+      return Array.isArray(p) ? [mistura(p[0], b[i][0]), mistura(p[1], b[i][1])] : mistura(p, b[i]);
+    });
   }
   return { ...T, secoesIntermediarias: intermediarias };
 }
@@ -191,13 +195,13 @@ function comTraseiraInclinada(T) {
   return { ...T, secoes, secoesIntermediarias: inter, apoio: { ...T.apoio, foraPorEstacao: fora }, traseiraDerivada: { zArestaDaTampa } };
 }
 
-/* a frente erguida (`T.frenteErguida`): quanto a estação em z sobe, em mm: `mm` de `plenaAte` para a frente, linear até zero em `zeroEm` (o pé do para-brisa), e zero atrás dele */
+/* a frente erguida (`T.frenteErguida`): quanto a estação em z sobe, em mm: `mm` de `plenaAte` para a frente, linear até `pe.mm` na estação do pé do para-brisa (`pe.z`), e zero atrás dela; as estações da coluna, interpoladas depois entre o pé e o teto (`comEstacoesDaColuna`), sobem com o pé */
 export function subidaDaFrente(T, z) {
   const f = T.frenteErguida;
   if (!f) return 0;
   if (z >= f.plenaAte) return f.mm;
-  if (z <= f.zeroEm) return 0;
-  return (f.mm * (z - f.zeroEm)) / (f.plenaAte - f.zeroEm);
+  if (z < f.pe.z) return 0;
+  return f.pe.mm + ((f.mm - f.pe.mm) * (z - f.pe.z)) / (f.plenaAte - f.pe.z);
 }
 
 /* sobe a cintura, a quina e o eixo das seções da frente (o capô e o topo do para-lama) por `subidaDaFrente`, e no contorno da frente o baixo, o meio e a cintura, de modo que a face da frente em volta do farol fica a de antes, só mais alta (com o baixo e o meio onde estavam, a borda de baixo do vão frontal ficava 0,1 a 1,2 mm à frente da carcaça do farol, que encostava nela); o baixo fica atrás do para-choque; o vinco e o que fica abaixo dele não mudam */
@@ -207,7 +211,22 @@ function comFrenteErguida(T) {
   const secoes = Object.fromEntries(Object.entries(T.secoes).map(([z, sec]) => [z, sobe(sec, Number(z))]));
   const secoesIntermediarias = Object.fromEntries(Object.entries(T.secoesIntermediarias ?? {}).map(([z, sec]) => [z, sobe(sec, Number(z))]));
   const frente = T.frente.map((p, i) => (i === 1 || i === 2 || i === 4 ? [p[0], p[1] + subidaDaFrente(T, p[2]), p[2]] : p));
-  return { ...T, secoes, secoesIntermediarias, frente };
+  /* o pé do para-brisa sobe pela coluna (`T.frenteErguida.pe`): a quina e o eixo da estação do pé andam para trás pela reta da coluna (até a estação do teto, `T.coluna.entre[1]`) até subirem `pe.mm`, de modo que a coluna e o para-brisa continuam na mesma reta, só começando mais alto; a cintura sobe no lugar. `peNaColuna` guarda o z desses dois nós */
+  const pe = T.frenteErguida.pe;
+  let peNaColuna = null;
+  if (pe?.mm) {
+    const zB = T.coluna.entre[1];
+    const a = T.secoes[String(pe.z)];
+    const b = T.secoes[String(zB)];
+    const sec = [...secoes[String(pe.z)]];
+    const recuo = (ya, yb) => (pe.mm * (pe.z - zB)) / (yb - ya);
+    const rQuina = recuo(a[5][1], b[5][1]);
+    const rEixo = recuo(a[6], b[6]);
+    sec[5] = [a[5][0] + ((b[5][0] - a[5][0]) * rQuina) / (pe.z - zB), sec[5][1]];
+    secoes[String(pe.z)] = sec;
+    peNaColuna = { z: pe.z, quina: pe.z - rQuina, eixo: pe.z - rEixo };
+  }
+  return { ...T, secoes, secoesIntermediarias, frente, peNaColuna };
 }
 
 export function derivarChapa(T) {
@@ -242,6 +261,10 @@ function calcularChapa(T) {
         const zAlvo = T.zEstacaoFinalInferior[j];
         const [xC, yC] = nivelEmZPorIndice(j, zAlvo);
         nos[nome(i, j)] = fixo([xC, yC, zAlvo]);
+      } else if (T.peNaColuna?.z === z && (j === 6 || j === 7)) {
+        /* o pé do para-brisa subido pela coluna: a quina e o eixo no z deles (`comFrenteErguida`) */
+        const [x, y] = pontoSecao(T, z, j);
+        nos[nome(i, j)] = fixo([x, y, j === 6 ? T.peNaColuna.quina : T.peNaColuna.eixo]);
       } else {
         nos[nome(i, j)] = fixo(pontoSecao(T, z, j));
       }

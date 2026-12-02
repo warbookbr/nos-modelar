@@ -2075,6 +2075,90 @@
         ]
       ],
       "nota": "item (3) do pedido de 2026-12-02 (a dobra do canto da frente do teto, vista de lado): da silhueta do teto à borda de cima do vidro da porta, na normal da silhueta; na foto, por perfis de tom ao longo da normal (o fim da borracha escura da porta, onde começa o vidro), a 1 px de erro (3,2 mm); no modelo, o ponto do vidro da porta mais perto do ponto da silhueta, na malha"
+    },
+    {
+      "item": "D70",
+      "nome": "pé do para-brisa visto de lado (onde a coluna encontra o para-lama), em relação ao centro da roda da frente, depois do pé subido",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          234,
+          416.5
+        ],
+        [
+          367,
+          213
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          290,
+          1235
+        ],
+        [
+          784,
+          933.7,
+          850
+        ]
+      ],
+      "nota": "tarefa A de 2026-12-02 (o pé do para-brisa e o fim do capô sobem uns 20 mm): no modelo, o topo da chapa em z 850 na malha, de 917,5 a 933,7 mm; a quina e o eixo do pé andam 24 mm para trás pela reta da coluna, e por isso o topo da chapa em z 850 sobe 16,2, e não 20"
+    },
+    {
+      "item": "D70",
+      "nome": "topo do fim do capô visto de lado, em relação ao centro da roda da frente, depois do pé subido",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          234,
+          416.5
+        ],
+        [
+          280,
+          193.5
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          290,
+          1235
+        ],
+        [
+          0,
+          939.9,
+          1088
+        ]
+      ],
+      "nota": "tarefa A de 2026-12-02: no modelo, a silhueta do capô em z 1.088 na malha, de 927,1 a 939,9 mm (a subida vai de 20 mm no pé a 45 na ponta, que não muda); a nota da medida D69 sobre a perspectiva continua valendo"
+    },
+    {
+      "item": "D70",
+      "nome": "borda de baixo da janela acima do pé do para-brisa, depois do pé subido",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          367,
+          213
+        ],
+        [
+          560,
+          204.5
+        ]
+      ],
+      "modelo": [
+        [
+          784,
+          933.7,
+          850
+        ],
+        [
+          772,
+          958.5,
+          199
+        ]
+      ],
+      "nota": "tarefa A de 2026-12-02: a janela não muda (a borda de baixo da borracha do vidro da porta fica em 956,2 a 956,4 mm na malha antes e depois); o pé sobe 16,2 mm"
     }
   ]
 }
