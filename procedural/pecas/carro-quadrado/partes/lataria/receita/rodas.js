@@ -17,8 +17,10 @@ export function derivarForros(T) {
   const varridos = {};
   for (const { nome, sinal, arco } of posicoes(T)) {
     const R = f.raioMedio;
-    const angMin = Math.asin((f.yDoChao - arco.y) / R);
-    const angMax = Math.PI - angMin;
+    /* as pontas descem até `yDoChao`, salvo do lado em que o para-choque encosta no arco, onde param na altura da ponta do contorno do arco (`arco.yBase`), acima da base do para-choque */
+    const [yF, yT] = (arco.yBase ?? [f.yDoChao, f.yDoChao]).map((y) => Math.max(y, f.yDoChao));
+    const angMin = Math.asin((yF - arco.y) / R);
+    const angMax = Math.PI - Math.asin((yT - arco.y) / R);
     const largura = f.xFora - f.xDentro;
     const x0 = sinal * f.xDentro;
     varridos[nome] = gaiolaVarrida({

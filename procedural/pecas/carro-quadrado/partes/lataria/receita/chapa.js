@@ -395,15 +395,17 @@ function calcularChapa(T) {
   const cantosArcos = [];
   const montarVaoArco = (pref, iVao, arco) => {
     const { z: zC, y: yC, raio: R } = arco;
-    const yBase = 255;
-    const angMin = Math.asin((yBase - yC) / R);
-    const angMax = Math.PI - angMin;
+    /* a altura das duas pontas do contorno, a da frente e a de trás (`arco.yBase`): onde o para-choque encosta no arco, a ponta sobe à soleira da estação, acima da base dele */
+    const [yBaseF, yBaseT] = arco.yBase ?? [255, 255];
+    const yBase = Math.min(yBaseF, yBaseT);
+    const angMin = Math.asin((yBaseF - yC) / R);
+    const angMax = Math.PI - Math.asin((yBaseT - yC) / R);
     const N = 13;
     const ptsArco = [];
     for (let k = 0; k < N; k += 1) {
       const ang = angMin + ((angMax - angMin) * k) / (N - 1);
       const z = zC + R * Math.cos(ang);
-      const y = k === 0 || k === N - 1 ? yBase : yC + R * Math.sin(ang);
+      const y = k === 0 ? yBaseF : k === N - 1 ? yBaseT : yC + R * Math.sin(ang);
       ptsArco.push(fixo([xPele(z, y), y, z]));
     }
 
@@ -429,7 +431,7 @@ function calcularChapa(T) {
       faixas: T.arcos.ombro.faixas,
       ...(T.arcos.ombro.aba ? { abaInterna: T.arcos.ombro.aba } : {}),
       anelDeAmortecimentoMm: T.arcos.ombro.anelMm ?? 24,
-      modulacao: [[0, 0.30], [0.18, 1], [0.82, 1], [1, 0.30]],
+      modulacao: arco.modulacaoDoOmbro ?? [[0, 0.30], [0.18, 1], [0.82, 1], [1, 0.30]],
       ancoras: [0, 3, 9, 12],
       vao: {
         baseFrente: solF,

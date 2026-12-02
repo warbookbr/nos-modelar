@@ -16,17 +16,18 @@ export const TABELA = {
   /* `cantosSuaves`: só o nó de cintura da frente; o de trás (t_cintura) deixou de ser canto com a traseira inclinada (a dobra para a face de trás ficou abaixo de `anguloMax`) */
   chapa: { espessura: 8, passo: 200, niveis: 1, refinos: 1, anguloMax: 20, liso: false, cantosSuaves: ['f_cintura'] },
   estacoes: [1820, 1720, 832, 310, -300, -620, -1620, -1700, -1850],
+  /* a soleira das estações à frente do arco da frente (1.820 e 1.720, e a da frente) fica em y 300 e a das de trás do arco de trás (-1.620, -1.700, -1.850, e a da traseira) em 330, acima da base de cada para-choque (282 e 314), para não sobrar lataria à vista embaixo deles; o x é o da pele entre a soleira e o nível de baixo de antes (eram y 263 a 295) */
   /* cada seção tem 7 níveis: soleira, baixo, meio (Curva 3), vinco (lateral), cintura (topo do chanfro), quina (coluna A / borda do teto), eixo */
   secoes: {
-    1820:    [[760, 290], [795, 425], [810, 610], [806, 736], [768, 774], [696, 782], 786],
-    1720:    [[771, 263], [803, 425], [818, 613], [812, 750], [767, 798], [702, 807], 812],
+    1820:    [[762.6, 300], [795, 425], [810, 610], [806, 736], [768, 774], [696, 782], 786],
+    1720:    [[778.3, 300], [803, 425], [818, 613], [812, 750], [767, 798], [702, 807], 812],
     832:     [[795, 255], [825, 425], [840, 625], [816, 782], [776, 909], [728, 924], 934],
     310:     [[795, 255], [825, 425], [840, 630], [816, 794], [775, 945], [612, 1362], 1380],
     '-300':  [[795, 255], [825, 425], [840, 632], [814, 809], [775, 945], [612, 1382], 1398],
     '-620':  [[795, 255], [825, 425], [840, 632], [812, 815.5], [775, 945], [612, 1381], 1397],
-    '-1620': [[785, 258], [815, 426], [830, 630], [826, 833.5], [772, 944], [634, null], null],
-    '-1700': [[778, 265], [806, 428], [821, 628], [822, 834.5], [764, 942], [664, null], null],
-    '-1850': [[762, 285], [789, 430], [799, 625], [777, 836.5], [748, 931], [708, null], null],
+    '-1620': [[797.9, 330], [815, 426], [830, 630], [826, 833.5], [772, 944], [634, null], null],
+    '-1700': [[789.2, 330], [806, 428], [821, 628], [822, 834.5], [764, 942], [664, null], null],
+    '-1850': [[770.4, 330], [789, 430], [799, 625], [777, 836.5], [748, 931], [708, null], null],
   },
   /* estações intermediárias preservadas nas curvas superiores (apoio..eixo) acima dos vãos dos arcos para manter alinhamento exato com o capô */
   secoesIntermediarias: {
@@ -39,7 +40,7 @@ export const TABELA = {
     '-1480': [[787.8, 257.2], [817.8, 425.7], [832.8, 630.6], [822, 832], [773, 944.3], [618, null], null],
   },
   frente: [
-    [0, 290, 1855],
+    [0, 300, 1859.1],
     [0, 425, 1910],
     [0, 610, 1928],
     [0, 738, 1928],
@@ -47,7 +48,7 @@ export const TABELA = {
   ],
   /* a face de trás: uma reta inclinada 5 graus da vertical (a base 26 mm à frente do topo, como a borda de trás da lanterna na foto de lado), com o topo fixo na dobra com a rampa do vidro, que fica em y 919 (z -1897; a borda de baixo do vidro traseiro cai nela), sem barriga; abaixo de y 599 o para-choque a esconde, e o recuo dele (68 mm) leva a borda de dentro até ela */
   traseira: [
-    [0, 295, -1842.4],
+    [0, 330, -1845.5],
     [0, 430, -1854.2],
     [0, 625, -1871.3],
     [0, 848, -1890.8],
@@ -69,8 +70,9 @@ export const TABELA = {
     /* o ombro: a chapa alarga em volta do arco (o deslocamento para fora, em mm, na borda e em cada faixa), com a aba dobrada para dentro; `anelMm` é o anel neutro fora do ombro, 12 mm (eram 24): com o raio 380 o anel de 24 chegava ao apoio do vinco (y 748 sobre a roda da frente) e a espessura invertia as faces entre os dois */
     ombro: { baseMm: 12, anelMm: 12, faixas: [{ larguraMm: 24, deslocamentoMm: 20 }, { larguraMm: 30, deslocamentoMm: 0, vinco: 0.5 }], aba: { profundidadeMm: 26, anguloGraus: 60, vinco: 0.6 } },
     /* o raio do contorno do vão: 380 (era 320) para a abertura ter os 352 a 371 mm da foto de lado em volta do centro da roda (a aba tira uns 11 mm), com o ombro junto, a mesma largura fora do contorno (análise de 2026-12-01, decidido pela pessoa em 2026-12-02) */
-    dianteiro: { z: 1235, y: 290, raio: 380, lados: 32 },
-    traseiro: { z: -1125, y: 290, raio: 380, lados: 32 },
+    /* `yBase`: a altura da ponta da frente e da de trás do contorno; do lado em que o para-choque encosta no arco, ela é a da soleira da estação vizinha (1.720 e -1.620), acima da base do para-choque, para não sobrar lataria à vista embaixo dele. `modulacaoDoOmbro`: o fator do deslocamento do ombro ao longo do contorno (s de 0, a ponta da frente, a 1, a de trás); ele vai a zero por baixo do para-choque, e o ombro termina no topo dele, como na foto de lado (item (2) da decisão de 2026-12-02) */
+    dianteiro: { z: 1235, y: 290, raio: 380, lados: 32, yBase: [300, 255], modulacaoDoOmbro: [[0, 0], [0.14, 0], [0.20, 1], [0.82, 1], [1, 0.30]] },
+    traseiro: { z: -1125, y: 290, raio: 380, lados: 32, yBase: [255, 330], modulacaoDoOmbro: [[0, 0.30], [0.18, 1], [0.74, 1], [0.80, 0], [1, 0]] },
   },
   /* as quatro rodas do `andaime.json` (centro em x ±682,5, raio 290 e largura 205 mm, nos centros dos arcos) e o forro preto de cada arco, entre o pneu e a aba da chapa */
   rodas: {
@@ -115,21 +117,23 @@ export const TABELA = {
   parachoqueDianteiro: {
     y0: 282, y1: 524, xTrilho: 785, zFrente: 1932, zLateral: 1400, raioCanto: 98,
     /* o corpo corre até z 1400, dentro do arco, e o cilindro do arco (raio + folga) o corta; a folga de 20 mm leva a ponta até a crista do ombro do arco; a ponta era uma tampa reta em z 1635 */
-    corteDoArco: { folgaMm: 20 },
+    /* folga 0 (era 20): a ponta encosta na borda do contorno do arco, e não na crista do ombro, que fica por baixo dele */
+    corteDoArco: { folgaMm: 0 },
     avanco: 46, saia: 4, recuo: 25, frisoY: 484, frisoAlt: 7, frisoSaida: 3.5,
   },
   parachoqueTraseiro: {
     /* faixa fina e baixa: 249 mm sob as lanternas (o topo em 599, a 1 mm dentro da base da lente em 598) e 208 mm entre elas (topo em 558, um degrau de 41 mm
        de x -636 a 636, a borda de baixo da lanterna); a parte de baixo recolhe 36 mm da face de fora até a borda de baixo, em 0,75 da meia-altura; o filete claro fica a 30 mm do topo de cada trecho */
-    y0: 350, y1: 599, yDegrau: 558, xDegrau: 636, xTrilho: 802, zTras: -1940, zLateral: -1260, raioCanto: 150,
+    /* y0 314 (era 350): a base desce 36 mm, a +24 sobre o centro da roda, como na foto de lado */
+    y0: 314, y1: 599, yDegrau: 558, xDegrau: 636, xTrilho: 802, zTras: -1940, zLateral: -1260, raioCanto: 150,
     /* como o da frente: o corpo corre até z -1260, dentro do arco, e o cilindro do arco (raio + folga de 20 mm, até a crista do ombro) o corta; a ponta era uma tampa reta em z -1525, a 50 mm da borda do arco */
-    corteDoArco: { folgaMm: 20 },
+    corteDoArco: { folgaMm: 0 },
     avanco: 38, saia: 2, recuo: 68, recolhe: 4, frisoDoTopo: 30, frisoAlt: 7, frisoSaida: 3.5,
   },
   frisoLateral: {
-    /* faixa de 62,5 mm em y 493 a 555, no terço de baixo da porta com 150 mm de lataria até a soleira (era uma faixa larga em y 390 a 524, 134 mm); as pontas ficam em z 887 na frente e -777 atrás (eram 960 e -850 com o arco de raio 320), que é até onde a seção cabe antes do ombro do arco (mais perto o raio local passa a ser de 10 mm, menor que a meia-largura), e o cilindro do arco com 20 mm de folga as corta onde alcança */
+    /* faixa de 62,5 mm em y 493 a 555, no terço de baixo da porta com 150 mm de lataria até a soleira (era uma faixa larga em y 390 a 524, 134 mm); as pontas ficam em z 870 na frente e -777 atrás (eram 960 e -850 com o arco de raio 320; em 887 a da frente dobrava a seção na pele do pé do ombro), que é até onde a seção cabe antes do ombro do arco (mais perto o raio local passa a ser de 10 mm, menor que a meia-largura), e o cilindro do arco com 20 mm de folga as corta onde alcança */
     yCentro: 524, largura: 62.5, altura: 14, chanfro: 3, deslocamentoMm: -2,
-    pontaDianteira: 887, pontaTraseira: -777, suavizarNormalNasPontas: 12,
+    pontaDianteira: 870, pontaTraseira: -777, suavizarNormalNasPontas: 12,
     /* com a faixa em y 493 a 555 o cilindro de folga 20 mm (raio 340) já não alcança as pontas, que ficam retas (o corte ficava sem efeito, e o núcleo avisa); com 50 mm (raio 370, o pé do ombro) ele corta a quina de baixo de cada ponta em arco */
     corteDoArco: { folgaMm: 50 },
   },
@@ -179,8 +183,8 @@ export const TABELA = {
     vedacaoTampa: { meiaLarg: 629, y0: 558.2, y1: 568, z0: -1850.3, z1: -1796.3 },
     puxador: { meiaLarg: 372, y0: 866, y1: 904, raioPonta: 16, faixaMeiaLarg: 652, faixaY0: 888, z0: -1898.2, z1: -1870.2, bisel: 2 },
     fechadura: { larg: 74, alt: 34, yCentro: 676, z0: -1883.8, z1: -1863.8, chanfro: 4 },
-    /* o tubo nasce dentro do para-choque (z1, o pivô) e sai por baixo dele, 14 graus para baixo, até z -2085 */
-    escapamento: { x: 540, y: 358, raio: 26, z0: -2012, z1: -1862, graus: 14 },
+    /* o tubo nasce dentro do para-choque (z1, o pivô), 8 mm acima da base dele (y 322, era 358 com a base em 350), e sai por baixo dele, 14 graus para baixo, até z -2085 */
+    escapamento: { x: 540, y: 322, raio: 26, z0: -2012, z1: -1862, graus: 14 },
   },
 };
 

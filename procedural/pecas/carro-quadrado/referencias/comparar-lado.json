@@ -1487,6 +1487,62 @@
         ]
       ],
       "nota": "item (1) da decisão de 2026-12-02: os arcos com raio 380 (era 320) e o pé da frente da porta curvado; o ponto do modelo é o da malha depois da mudança"
+    },
+    {
+      "item": "D61",
+      "nome": "base do para-choque de trás junto do arco, em relação ao centro da roda de trás",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          972,
+          414.5
+        ],
+        [
+          1070,
+          407
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          290,
+          -1125
+        ],
+        [
+          804.2,
+          315,
+          -1504
+        ]
+      ],
+      "nota": "item (2) da decisão de 2026-12-02: os para-choques descem à altura da foto de lado e encostam no arco; no modelo, o canto de baixo da ponta, onde o corte do arco encontra a base, tirado da malha depois da mudança"
+    },
+    {
+      "item": "D61",
+      "nome": "base do para-choque da frente junto do arco, em relação ao centro da roda da frente",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          234,
+          416.5
+        ],
+        [
+          120,
+          418
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          290,
+          1235
+        ],
+        [
+          789.2,
+          283,
+          1614
+        ]
+      ],
+      "nota": "item (2) da decisão de 2026-12-02: os para-choques descem à altura da foto de lado e encostam no arco; no modelo, o canto de baixo da ponta, onde o corte do arco encontra a base, tirado da malha depois da mudança"
     }
   ]
 }
