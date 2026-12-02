@@ -251,6 +251,15 @@ function comTraseiraInclinada(T) {
 }
 
 /* a frente erguida (`T.frenteErguida`): quanto a estação em z sobe, em mm: `mm` de `plenaAte` para a frente, linear até `pe.mm` na estação do pé do para-brisa (`pe.z`), e zero atrás dela; as estações da coluna, interpoladas depois entre o pé e o teto (`comEstacoesDaColuna`), sobem com o pé */
+/* a forma do nariz do capô visto de lado, de u 0 (a estação de cima, `comprimentoMm` atrás da ponta) a 1 (o lábio): a fração da subida do lábio ao topo; quarto de elipse (sai na vertical do lábio) ou, com `raioMm`, um arco de círculo que chega na horizontal ao topo e sai inclinado do lábio, com a altura de cada nível escalada para o arco ir do lábio ao topo */
+export function formaDoNariz(T, u, comprimento = T.narizDoCapo.comprimentoMm) {
+  const uu = Math.max(0, Math.min(1, u));
+  const R = T.narizDoCapo.raioMm;
+  if (!R || comprimento !== T.narizDoCapo.comprimentoMm) return Math.sin(Math.acos(uu));
+  const L = comprimento;
+  return 1 - (R - Math.sqrt(R * R - (uu * L) ** 2)) / (R - Math.sqrt(R * R - L * L));
+}
+
 export function subidaDaFrente(T, z) {
   const f = T.frenteErguida;
   if (!f) return 0;
@@ -331,24 +340,34 @@ function calcularChapa(T) {
   }
   /* quinas quad sem retalho triangular: f_canto/f_quina na frente (canto quase quadrado visto de cima cobrindo o pisca) */
   /* com o nariz redondo do capô (`T.narizDoCapo`), o canto desce pela mesma elipse (a quina, dentro do vão do capô, fica: descida junto, a curva da frente dobrava a chapa em raio menor que a espessura): da cintura da estação da frente, `comprimentoMm` atrás da ponta (z 1.908), até 2 mm acima do farol na ponta */
-  const naElipse = (z, ySemNariz, nivelDoTopo = 4) => {
+  /* o topo do nariz fica `comprimentoMm` atrás da ponta (z 1.908); atrás da estação da frente (zs[0]), a altura do nível sai da interpolação linear entre ela e a seguinte (estação ou intermediária) */
+  const zTopoDoNariz = T.narizDoCapo ? 1908 - T.narizDoCapo.comprimentoMm : null;
+  const yDoNivelEm = (z, nivel) => {
+    const a = T.secoes[String(zs[0])];
+    if (z >= zs[0] - 0.5) return a[nivel][1];
+    const zB = Math.max(...[...zs, ...Object.keys(T.secoesIntermediarias ?? {}).map(Number)].filter((q) => q < z));
+    const b = T.secoes[String(zB)] ?? T.secoesIntermediarias[String(zB)];
+    return a[nivel][1] + ((b[nivel][1] - a[nivel][1]) * (zs[0] - z)) / (zs[0] - zB);
+  };
+  const naElipse = (z, ySemNariz, nivelDoTopo = 4, comprimento = T.narizDoCapo?.comprimentoMm) => {
     const nz = T.narizDoCapo;
     if (!nz) return ySemNariz;
-    const zTopo = 1908 - nz.comprimentoMm;
-    const yTopo = T.secoes[String(zs[0])][nivelDoTopo][1];
+    const zTopo = 1908 - comprimento;
+    const yTopo = yDoNivelEm(zTopo, nivelDoTopo);
     const yLabio = T.frentePecas.farol.y1 + 2 + (nz.labioSobeMm ?? 0);
-    return yLabio + (yTopo - yLabio) * Math.sin(Math.acos(Math.max(-1, Math.min(1, (z - zTopo) / nz.comprimentoMm))));
+    return yLabio + (yTopo - yLabio) * formaDoNariz(T, (z - zTopo) / comprimento, comprimento);
   };
-  nos.f_canto = fixo([760, naElipse(1892, 770 + subidaDaFrente(T, 1892)), 1892]);
+  /* o canto do para-lama (f_canto, x 760) segue a elipse de `cantoMm` (a de antes, 88): com a do capô, mais longa, ele descia e o retalho do canto (f_capo_canto) dobrava junto da cintura da estação da frente */
+  nos.f_canto = fixo([760, naElipse(1892, 770 + subidaDaFrente(T, 1892), 4, T.narizDoCapo?.cantoMm ?? T.narizDoCapo?.comprimentoMm), 1892]);
   /* `T.narizDoCapo.quinaNaElipse`: a quina (a borda da chapa junto do capô, x 694 a 696) também desce pela elipse, do lábio na ponta à estação de z 1.820, com os nós dos mesmos `angulos` do capô em `Fquina`; com a quina parada em cima, a face da frente do para-lama subia reta até ela e dobrava em canto vivo, até 19 mm à frente da ponta do capô embaixo e 20 mm atrás dela em cima */
   const qe = T.narizDoCapo?.quinaNaElipse;
   /* `aFrenteMm`: o lábio da chapa fica esse tanto à frente do do capô, e a diferença some para trás com o cosseno do ângulo; o pisca, que dobra o canto logo abaixo, pede a pele 3,5 mm à frente da face dele, que no topo fica 5,5 mm atrás de `seta.zFrente` */
-  const zNaQuina = (g) => 1820 + (T.narizDoCapo?.comprimentoMm + (qe?.aFrenteMm ?? 0)) * Math.cos((g * Math.PI) / 180);
+  const zNaQuina = (g) => zTopoDoNariz + (T.narizDoCapo?.comprimentoMm + (qe?.aFrenteMm ?? 0)) * Math.cos((g * Math.PI) / 180);
   nos.f_quina = fixo(qe ? [694, naElipse(1908, null, 5), zNaQuina(0)] : [694, 774 + subidaDaFrente(T, 1908), 1908]);
   const quinaPelaElipse = qe
     ? [...T.narizDoCapo.angulos].sort((a, b) => b - a).map((g) => {
-      const zE = 1820 + T.narizDoCapo.comprimentoMm * Math.cos((g * Math.PI) / 180);
-      const t = (zE - 1820) / (1908 - 1820);
+      const zE = zTopoDoNariz + T.narizDoCapo.comprimentoMm * Math.cos((g * Math.PI) / 180);
+      const t = (zE - zTopoDoNariz) / (1908 - zTopoDoNariz);
       return fixo([696 + (694 - 696) * t, naElipse(zE, null, 5), zNaQuina(g)]);
     })
     : [];

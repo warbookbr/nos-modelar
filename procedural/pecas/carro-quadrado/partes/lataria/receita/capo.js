@@ -1,6 +1,6 @@
 /* carro-quadrado/lataria/receita/capo.js — capô como peça separada real (gaiola quad com vincos longitudinais, dobra frontal de lombada e rasgos de respiro cortados na malha). */
 import { gaiolaPorRede } from '../../../../../nucleo/gaiola-por-rede.js';
-import { m, subidaDaFrente } from './chapa.js';
+import { m, subidaDaFrente, formaDoNariz } from './chapa.js';
 import { curvaCentripeta } from '../../../../../nucleo/gaiola-interpolada.js';
 
 const NIVEIS_CAPO = ['borda', 'canal', 'vinco', 'eixo'];
@@ -28,18 +28,25 @@ export function derivarCapo(T) {
     const sobe = nz.labioSobeMm ?? 0;
     const e0 = erguidas[0];
     const labio = { ...e0, borda: [e0.borda[0], e0.borda[1] + sobe], canal: [e0.canal[0], e0.canal[1] + sobe], vinco: [e0.vinco[0], e0.vinco[1] + sobe], eixo: e0.eixo + sobe };
-    const iTopo = erguidas.findIndex((s) => Math.abs(labio.z - nz.comprimentoMm - s.z) < 0.5);
-    if (iTopo < 0) throw new Error(`o nariz do capô pede uma estação em z ${labio.z - nz.comprimentoMm}`);
-    const topo = erguidas[iTopo];
+    /* a estação de cima do nariz, `comprimentoMm` atrás do lábio: a da tabela nesse z ou, entre duas, a interpolação linear delas; as estações entre o lábio e ela saem */
+    const zT = labio.z - nz.comprimentoMm;
+    const iTopo = erguidas.findIndex((s) => Math.abs(zT - s.z) < 0.5);
+    const iAtras = erguidas.findIndex((s) => s.z < zT);
+    const topo = iTopo >= 0 ? erguidas[iTopo] : (() => {
+      const [a, b] = [erguidas[iAtras - 1], erguidas[iAtras]];
+      const t = (a.z - zT) / (a.z - b.z);
+      const mix = (k) => [a[k][0] + (b[k][0] - a[k][0]) * t, a[k][1] + (b[k][1] - a[k][1]) * t];
+      return { z: zT, borda: mix('borda'), canal: mix('canal'), vinco: mix('vinco'), eixo: a.eixo + (b.eixo - a.eixo) * t, flecha: (a.flecha ?? 0) + ((b.flecha ?? 0) - (a.flecha ?? 0)) * t };
+    })();
     const arco = nz.angulos.map((g) => {
       const a = (g * Math.PI) / 180;
       const z = topo.z + nz.comprimentoMm * Math.cos(a);
       const t = (labio.z - z) / (labio.z - topo.z);
-      const sen = Math.sin(a);
+      const sen = formaDoNariz(T, Math.cos(a));
       const nivel = (k) => [labio[k][0] + (topo[k][0] - labio[k][0]) * t, labio[k][1] + (topo[k][1] - labio[k][1]) * sen];
       return { z, borda: nivel('borda'), canal: nivel('canal'), vinco: nivel('vinco'), eixo: labio.eixo + (topo.eixo - labio.eixo) * sen, flecha: labio.flecha + (topo.flecha - labio.flecha) * t };
     });
-    return [labio, ...arco, ...erguidas.slice(iTopo)];
+    return [labio, ...arco, topo, ...erguidas.filter((s) => s.z < zT - 0.5)];
   })();
 
   const nos = {};
