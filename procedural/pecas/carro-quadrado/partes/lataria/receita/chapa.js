@@ -176,8 +176,9 @@ function comTraseiraInclinada(T) {
     fora[String(z)] = mistura(foraEm(zA), foraEm(zB));
   }
   const abaixo = { ...ti.quinaAbaixoMm };
-  for (const z of ti.canto.estacoes) abaixo[String(z)] = ti.quinaAbaixoMm[String(ti.canto.teto)] ?? Object.values(ti.quinaAbaixoMm)[0];
-  for (const zStr of [...Object.keys(ti.quinaAbaixoMm), ...ti.canto.estacoes.map(String)]) {
+  /* a estação do canto com valor próprio em `quinaAbaixoMm` usa o dela; sem ele, o do teto ou o primeiro */
+  for (const z of ti.canto.estacoes) abaixo[String(z)] = ti.quinaAbaixoMm[String(z)] ?? ti.quinaAbaixoMm[String(ti.canto.teto)] ?? Object.values(ti.quinaAbaixoMm)[0];
+  for (const zStr of new Set([...Object.keys(ti.quinaAbaixoMm), ...ti.canto.estacoes.map(String)])) {
     const alvo = secoes[zStr] ? secoes : inter;
     const s = [...alvo[zStr]];
     const y = yDoPerfil(Number(zStr));
