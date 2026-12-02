@@ -1729,16 +1729,44 @@
       "modelo": [
         [
           794,
-          643,
+          652,
           1847
         ],
         [
           777,
-          771,
+          762,
           1845
         ]
       ],
-      "nota": "item (3) da decisão de 2026-12-02: a frente sobe 45 mm, o âmbar do pisca encurta 10 mm e fica com cantos redondos; o ponto do modelo é o da malha depois da mudança; na foto, o âmbar por tom (vermelho menos azul acima de 90, 106 a 112 mm conforme o limiar); a decisão pediu 10 mm a menos que os 138 de antes, e a parte clara da foto (âmbar e moldura) tem uns 125"
+      "nota": "item (3) da decisão de 2026-12-02: a frente sobe 45 mm, o âmbar do pisca encurta 10 mm e fica com cantos redondos; o ponto do modelo é o da malha depois da mudança; na foto, o âmbar por tom (vermelho menos azul acima de 90, 106 a 112 mm conforme o limiar); a decisão pediu 10 mm a menos que os 138 de antes, e a parte clara da foto (âmbar e moldura) tem uns 125; ponto do modelo atualizado em 2026-12-02 (D69), depois da mudança do âmbar para 110 mm (era 643 a 771)"
+    },
+    {
+      "item": "D69",
+      "nome": "altura do âmbar do pisca vista de lado, depois do item (1)",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          34,
+          303
+        ],
+        [
+          34,
+          268
+        ]
+      ],
+      "modelo": [
+        [
+          794,
+          652,
+          1847
+        ],
+        [
+          777,
+          762,
+          1845
+        ]
+      ],
+      "nota": "item (1) do pedido de 2026-12-02: o âmbar com 110 mm, a moldura de 14,7 mm em cima e embaixo (era 5,5); na foto, por tom, como na medida D62"
     }
   ]
 }
