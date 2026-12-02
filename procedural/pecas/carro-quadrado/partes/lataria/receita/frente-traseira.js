@@ -833,19 +833,28 @@ export function passosFrenteTraseira(T, proxId, pele) {
     }
     return tab[tab.length - 1][1];
   };
-  /* curvas reais medidas na pele da chapa (Curva 1 traseira, Curva 3 bojo lateral, Curva 4 inclinação interna); o x de lado foi medido de novo em 2026-12-02, depois de o fim do vinco ir de x 777 para 799 na estação -1.850: a pele foi 4,5 mm para fora em y 678, 15 em 793, 16,5 em 853 e 5,7 em 906, e com o x de antes a lateral da lanterna ficava 8 a 22 mm dentro da chapa, que cortava a lente vista de trás */
+  /* curvas reais medidas na pele da chapa (Curva 1 traseira, Curva 3 bojo lateral, Curva 4 inclinação interna); a lateral da lanterna (u de 0,8 a 1) segue a pele da chapa, lida por raio em -x em cada (y, z): a pele vai para fora à medida que anda para a frente (uns 15 mm nos 35 mm da lateral da lanterna), e com um x só por altura (a tabela medida em 2026-12-02) a borda da frente da lente ficava até 14 mm dentro da chapa, vista de lado (medido na malha em 2026-12-02); o fim do canto (u 0,8) fica no x da pele no z dele */
   const tabZRear = [[584, -1869.1], [678, -1877.2], [793, -1885.7], [853, -1891.5], [906, -1896.4]];
-  const tabXSide = [[584, 800.9], [678, 793.6], [793, 791.3], [853, 782.2], [906, 743.6]];
   const tabZSide = [[584, -1800.6], [678, -1806.6], [793, -1819.2], [853, -1831.5], [906, -1850.4]];
   const xInt = (y) => 632 + 32 * Math.max(0, Math.min(1, (y - 584) / (906 - 584)));
+  const raiosDaLateral = prepararRaios(pele.st.V, pele.st.F, [...pele.st.F.keys()].filter((id) => pele.st.F.get(id).vs.some((v) => { const q = pele.st.V.get(v); return q && q[0] > 0.55 && q[2] < -1.7 && q[1] > 0.55 && q[1] < 0.95; })));
+  const memoriaDaLateral = new Map();
+  const xDaPele = (y, z) => {
+    const chave = `${y.toFixed(3)} ${z.toFixed(3)}`;
+    if (memoriaDaLateral.has(chave)) return memoriaDaLateral.get(chave);
+    const hit = raiosDaLateral.primeiro([1.5, y / 1000, z / 1000], [-1, 0, 0]);
+    if (!hit) throw new Error(`a lanterna não acha a pele da lateral em y ${y.toFixed(1)}, z ${z.toFixed(1)}`);
+    memoriaDaLateral.set(chave, hit.ponto[0] * 1000);
+    return hit.ponto[0] * 1000;
+  };
 
   const amostrarPele = (u, y, offsetMm = 0) => {
     const zR = interpTabela(tabZRear, y);
-    const xS = interpTabela(tabXSide, y);
     const zS = interpTabela(tabZSide, y);
     const x0 = xInt(y);
-    const xC = xS - 54;
     const zC = zR + 42;
+    const xS = xDaPele(y, zC);
+    const xC = xS - 54;
     let x; let z; let nx; let nz;
     if (u <= 0.50) {
       const s = u / 0.50;
@@ -860,12 +869,22 @@ export function passosFrenteTraseira(T, proxId, pele) {
       z = zC - (zC - (zR + 10)) * Math.cos(a);
       nx = Math.sin(a);
       nz = -Math.cos(a);
+      /* no canto, o arco vai à pele pela normal dele, aos poucos de u 0,5 (a face de trás, que já segue a pele) a 0,8 (a lateral): perto do topo a pele faz em planta um canto mais aberto que o arco, que ficava até uns 14 mm para fora dela, com a chapa dentro da carcaça */
+      const hit = raiosDaLateral.primeiro([(x + nx * 60) / 1000, y / 1000, (z + nz * 60) / 1000], [-nx, 0, -nz]);
+      if (hit) {
+        const w = (u - 0.50) / 0.30;
+        x += (hit.ponto[0] * 1000 - x) * w;
+        z += (hit.ponto[2] * 1000 - z) * w;
+      }
     } else {
       const s = (u - 0.80) / 0.20;
-      x = xS;
       z = zC + (zS - zC) * s;
-      nx = 1;
-      nz = 0;
+      x = xDaPele(y, z);
+      /* a normal da pele em planta: (1, -dx/dz), com a derivada por diferença de 2 mm */
+      const dxdz = (xDaPele(y, z + 1) - xDaPele(y, z - 1)) / 2;
+      const len = Math.hypot(1, dxdz);
+      nx = 1 / len;
+      nz = -dxdz / len;
     }
     /* na borda dianteira da lateral (u -> 1), suaviza o offset para a lente morrer rente à lataria */
     const taper = offsetMm > 0 && u > 0.86 ? 1 - 0.45 * ((u - 0.86) / 0.14) : 1;
