@@ -251,7 +251,16 @@ function calcularChapa(T) {
     nos[`t_${NIVEIS[j]}`] = fixo(pontoFrenteOuTraseira(T.traseira, j));
   }
   /* quinas quad sem retalho triangular: f_canto/f_quina na frente (canto quase quadrado visto de cima cobrindo o pisca) */
-  nos.f_canto = fixo([760, 770 + subidaDaFrente(T, 1892), 1892]);
+  /* com o nariz redondo do capô (`T.narizDoCapo`), o canto desce pela mesma elipse (a quina, dentro do vão do capô, fica: descida junto, a curva da frente dobrava a chapa em raio menor que a espessura): da cintura da estação da frente, `comprimentoMm` atrás da ponta (z 1.908), até 2 mm acima do farol na ponta */
+  const naElipse = (z, ySemNariz) => {
+    const nz = T.narizDoCapo;
+    if (!nz) return ySemNariz;
+    const zTopo = 1908 - nz.comprimentoMm;
+    const yTopo = T.secoes[String(zs[0])][4][1];
+    const yLabio = T.frentePecas.farol.y1 + 2 + (nz.labioSobeMm ?? 0);
+    return yLabio + (yTopo - yLabio) * Math.sin(Math.acos(Math.max(-1, Math.min(1, (z - zTopo) / nz.comprimentoMm))));
+  };
+  nos.f_canto = fixo([760, naElipse(1892, 770 + subidaDaFrente(T, 1892)), 1892]);
   nos.f_quina = fixo([694, 774 + subidaDaFrente(T, 1908), 1908]);
   nos.t_canto = fixo([738, 921, -1863]);
   nos.t_quina = fixo([680, 921, -1891]);

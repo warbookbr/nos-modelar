@@ -9,16 +9,37 @@ export function derivarCapo(T) {
   /* estações longitudinais: 0 = lábio frontal (dobra de lombada), 1 = topo frontal, 2..5 = corpo do capô até a base do para-brisa.
      borda externa a 4 mm para dentro da parede do vão (x = 698 em z = 2040 a 744 em z = 848) em cada estação, e na altura da chapa medida junto à parede (2026-11-28): acima dela o capô fazia degrau de até 15 mm perto do para-brisa. */
   const est0 = [
-    { z: 1908, borda: [699.1, 736],   canal: [580, 738], vinco: [530, 740], eixo: 742 }, // lábio inferior frontal alinhado com a testa dos para-lamas
-    { z: 1900, borda: [699.4, 770], canal: [615, 776.7], vinco: [534, 783.5], eixo: 786 }, // dobra frontal de lombada
-    { z: 1820, borda: [702.5, 782], canal: [620, 789.7], vinco: [542, 797.5], eixo: 800 }, // início do plano do capô
+    { z: 1908, borda: [699.1, 736],   canal: [580, 738], vinco: [530, 740], eixo: 742, flecha: 10 }, // lábio inferior frontal alinhado com a testa dos para-lamas
+    { z: 1900, borda: [699.4, 770], canal: [615, 776.7], vinco: [534, 783.5], eixo: 786, flecha: 9 }, // dobra frontal de lombada (sai com o nariz redondo, `T.narizDoCapo`)
+    { z: 1820, borda: [702.5, 782], canal: [620, 789.7], vinco: [542, 797.5], eixo: 800, flecha: 6 }, // início do plano do capô
     { z: 1550, borda: [712.9, 826.5], canal: [649, 836.2], vinco: [585, 846], eixo: 849 },
     { z: 1235, borda: [725.1, 865.5], canal: [675, 876.3], vinco: [625, 887], eixo: 890 },
     { z: 1000, borda: [734.1, 896.4], canal: [690, 906.6], vinco: [645, 916.9], eixo: 919.5 },
     { z: 852,  borda: [740, 917.2],   canal: [702, 921.6], vinco: [665, 923.8], eixo: 932.3 }, // borda traseira junto ao para-brisa
   ];
   /* a frente erguida (`T.frenteErguida`): cada estação sobe o mesmo que a chapa na mesma z */
-  const est = est0.map((s) => { const d = subidaDaFrente(T, s.z); return { z: s.z, borda: [s.borda[0], s.borda[1] + d], canal: [s.canal[0], s.canal[1] + d], vinco: [s.vinco[0], s.vinco[1] + d], eixo: s.eixo + d }; });
+  const erguidas = est0.map((s) => { const d = subidaDaFrente(T, s.z); return { z: s.z, borda: [s.borda[0], s.borda[1] + d], canal: [s.canal[0], s.canal[1] + d], vinco: [s.vinco[0], s.vinco[1] + d], eixo: s.eixo + d, flecha: s.flecha }; });
+  /* a ponta redonda (`T.narizDoCapo`): a dobra de lombada (a estação de z 1.900) sai, e entre o lábio e a estação `comprimentoMm` atrás dele entram as dos `angulos` de um quarto de elipse,
+     que sai na vertical do lábio e chega na horizontal à estação de trás; o x de cada nível vai linear em z entre as duas, e a flecha também */
+  const nz = T.narizDoCapo;
+  const est = (() => {
+    if (!nz) return erguidas;
+    const sobe = nz.labioSobeMm ?? 0;
+    const e0 = erguidas[0];
+    const labio = { ...e0, borda: [e0.borda[0], e0.borda[1] + sobe], canal: [e0.canal[0], e0.canal[1] + sobe], vinco: [e0.vinco[0], e0.vinco[1] + sobe], eixo: e0.eixo + sobe };
+    const iTopo = erguidas.findIndex((s) => Math.abs(labio.z - nz.comprimentoMm - s.z) < 0.5);
+    if (iTopo < 0) throw new Error(`o nariz do capô pede uma estação em z ${labio.z - nz.comprimentoMm}`);
+    const topo = erguidas[iTopo];
+    const arco = nz.angulos.map((g) => {
+      const a = (g * Math.PI) / 180;
+      const z = topo.z + nz.comprimentoMm * Math.cos(a);
+      const t = (labio.z - z) / (labio.z - topo.z);
+      const sen = Math.sin(a);
+      const nivel = (k) => [labio[k][0] + (topo[k][0] - labio[k][0]) * t, labio[k][1] + (topo[k][1] - labio[k][1]) * sen];
+      return { z, borda: nivel('borda'), canal: nivel('canal'), vinco: nivel('vinco'), eixo: labio.eixo + (topo.eixo - labio.eixo) * sen, flecha: labio.flecha + (topo.flecha - labio.flecha) * t };
+    });
+    return [labio, ...arco, ...erguidas.slice(iTopo)];
+  })();
 
   const nos = {};
   const nome = (i, j) => `cp${i}_${NIVEIS_CAPO[j]}`;
@@ -26,7 +47,7 @@ export function derivarCapo(T) {
 
   est.forEach((s, i) => {
     /* flecha frontal convexa no centro (+10 mm no lábio, +9 mm na dobra: o nariz do capô não passa à frente do farol e da grade, que ficam em z 1.916 a 1.922) igual ao contorno frontal da chapa */
-    const flecha = i === 0 ? 10 : i === 1 ? 9 : i === 2 ? 6 : 0;
+    const flecha = s.flecha ?? 0;
     nos[nome(i, 0)] = fixo([s.borda[0], s.borda[1], s.z]);
     nos[nome(i, 1)] = fixo([s.canal[0], s.canal[1], s.z + flecha * 0.35]);
     nos[nome(i, 2)] = fixo([s.vinco[0], s.vinco[1], s.z + flecha * 0.65]);

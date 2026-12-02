@@ -153,7 +153,7 @@ function caminhoDoPisca(T, pele) {
     memoria.set(chave, r);
     return r;
   };
-  return (y, u, alongarMm = 0) => {
+  const caminho = (y, u, alongarMm = 0) => {
     const { pts, nrm, acum } = linha(y, alongarMm);
     const alvo = Math.max(0, Math.min(1, u)) * acum[acum.length - 1];
     let i = 1;
@@ -164,6 +164,10 @@ function caminhoDoPisca(T, pele) {
     const l = Math.hypot(n[0], n[1]) || 1;
     return [p[0], p[1], n[0] / l, n[1] / l];
   };
+  /* o comprimento do caminho na altura y, e quanto o fim de trás anda para a frente ali pelos cantos de trás da moldura */
+  caminho.comprimento = (y, alongarMm = 0) => { const { acum } = linha(y, alongarMm); return acum[acum.length - 1]; };
+  caminho.recuoDoFim = (y) => zDoFimDeTras(y) - zTras;
+  return caminho;
 }
 
 /* a abertura do pisca na lateral da chapa, nos dois lados: vista de lado, o contorno da moldura com `lado.folgaMm` em volta (a borda de trás em z de trás menos a folga,
@@ -516,7 +520,7 @@ export function passosFrenteTraseira(T, proxId, pele) {
   };
 
   /* gera a seta dianteira com 2 camadas limpas e cantos externos suavemente arredondados */
-  const faixaCurvaFrente = (id, u0, u1, y0, y1, offFora, offTras, chanfroU = 0.015, chanfroY = 2.2, cols = 12, rows = 8, alongarMm = 0) => {
+  const faixaCurvaFrente = (id, u0, u1, y0, y1, offFora, offTras, chanfroU = 0.015, chanfroY = 2.2, cols = 12, rows = 8, alongarMm = 0, faixaPorLinha = null) => {
     const verts = [];
     const arred = (u, dy) => {
       if (u <= 0.62) return 0;
@@ -534,11 +538,13 @@ export function passosFrenteTraseira(T, proxId, pele) {
         for (let i = 0; i <= cols; i += 1) {
           const g = i / cols;
           const bordaU = Math.min(g, 1 - g);
-          const u = u0 + (u1 - u0) * g;
           const dy = frente ? chanfroY * (1 - Math.min(1, bordaV * 4)) : 0;
           const yBot = y0 + dy;
           const yTop = y1 - dy;
           const y = yBot + (yTop - yBot) * vr;
+          /* com `faixaPorLinha`, o u de cada linha vai da frente à trás que ela dá na altura da linha (o contorno de cantos redondos) */
+          const [ua, ub] = faixaPorLinha ? faixaPorLinha(y0 + (y1 - y0) * vr) : [u0, u1];
+          const u = ua + (ub - ua) * g;
           const domo = Math.min(1, bordaU * 5) * Math.min(1, bordaV * 4);
           const estriaH = frente && rows >= 12 ? (r % 2 === 1 ? 0.85 : -0.3) * domo : 0;
           const off = frente ? (offFora * (0.65 + 0.35 * domo) + estriaH) : offTras;
@@ -569,11 +575,71 @@ export function passosFrenteTraseira(T, proxId, pele) {
   /* 2. Refletor cromado brilhante atrás da lente transparente âmbar + bulbo central luminoso */
   emitirParFrente('setaDianteira', (id) => faixaCurvaFrente(id, 0.03, 0.90, stD.y0 + 4, stD.y1 - 4, 1.4, -6, 0.015, 1.0, 24, 6), 'refletorFarol');
   emitirParFrente('setaDianteira', (id) => faixaCurvaFrente(id, 0.18, 0.54, stD.y0 + 42, stD.y1 - 42, 2.2, -3, 0.02, 4.0, 6, 4), 'refletorNucleo');
-  /* moldura fina clara acima e abaixo da lente (duas tiras de 2,3 mm; uma folha inteira atrás da lente transparente apareceria através dela) */
-  emitirParFrente('setaDianteira', (id) => faixaCurvaFrente(id, 0.0, 1.0, stD.y0 - 1.8, stD.y0 + 0.5, 2.4, -6, 0.012, 0.4, 28, 2), 'bordaVidroFarol');
-  emitirParFrente('setaDianteira', (id) => faixaCurvaFrente(id, 0.0, 1.0, stD.y1 - 0.5, stD.y1 + 1.8, 2.4, -6, 0.012, 0.4, 28, 2), 'bordaVidroFarol');
-  /* 3. Lente âmbar transparente com ESTRIAS HORIZONTAIS reais revelando o brilho interno do refletor */
-  emitirParFrente('setaDianteira', (id) => faixaCurvaFrente(id, 0.012, 1.0, stD.y0 + 0.5, stD.y1 - 0.5, 3.2, -4, 0.018, 2.5, 28, 16), 'setaAmbar');
+  /* o contorno do âmbar em (u, y), com os cantos redondos de `ambar.cantos` (em mm pelo caminho): `folga` o encolhe (o anel da moldura entra esse tanto sobre ele); na frente
+     o recuo é o do canto, e atrás é o que falta ao fim do caminho, que já recua pelos cantos da moldura (`recuoDoFim`) */
+  const am = stD.ambar;
+  const AMBAR_COLS = 28;
+  const AMBAR_LINHAS = 24;
+  const cantoMm = (r, d) => (d >= r ? 0 : r - Math.sqrt(Math.max(0, r * r - (r - Math.max(0, d)) ** 2)));
+  const yAmb0 = stD.y0 + am.molduraMm;
+  const yAmb1 = stD.y1 - am.molduraMm;
+  const faixaDoAmbar = (y, folga = 0) => {
+    const L = caminho.comprimento(y);
+    const dCima = yAmb1 - folga - y;
+    const dBaixo = y - (yAmb0 + folga);
+    const frente = Math.max(cantoMm(am.cantos.frenteCima, dCima), cantoMm(am.cantos.frenteBaixo, dBaixo)) + folga;
+    const tras = Math.max(0, Math.max(cantoMm(am.cantos.trasCima, dCima), cantoMm(am.cantos.trasBaixo, dBaixo)) - caminho.recuoDoFim(y)) + folga;
+    return [0.012 + frente / L, 1 - tras / L];
+  };
+  /* o contorno fechado do âmbar (de baixo, da frente para trás; o lado de trás para cima; o de cima, de trás para a frente; o da frente para baixo), como [u, y] */
+  const contornoDoAmbar = (folga) => {
+    const ys = Array.from({ length: AMBAR_LINHAS + 1 }, (_, r) => yAmb0 + folga + ((yAmb1 - yAmb0 - 2 * folga) * r) / AMBAR_LINHAS);
+    const linha = (y) => { const [a, b] = faixaDoAmbar(y, folga); return Array.from({ length: AMBAR_COLS + 1 }, (_, i) => [a + ((b - a) * i) / AMBAR_COLS, y]); };
+    const baixo = linha(ys[0]);
+    const cima = linha(ys[AMBAR_LINHAS]).reverse();
+    const tras = ys.slice(1, -1).map((y) => [faixaDoAmbar(y, folga)[1], y]);
+    const frente = ys.slice(1, -1).map((y) => [faixaDoAmbar(y, folga)[0], y]).reverse();
+    return { pts: [...baixo, ...tras, ...cima, ...frente], n: { baixo: baixo.length, tras: tras.length, cima: cima.length } };
+  };
+  /* a moldura clara em anel, da borda de fora do pisca (u de 0 a 1, y da moldura) ao contorno do âmbar 1 mm para dentro dele: cada lado do âmbar vai ao lado de fora inteiro, de canto a canto (em baixo e em cima, o u da linha estica de 0 a 1; atrás e na frente, a altura estica da moldura de baixo à de cima), de modo que os cantos de fora, que o fim do caminho arredonda, têm pontos a cada 6 mm de altura (pelo raio a partir do meio, a corda entre o último ponto de cima e o primeiro de trás cortava o canto, que media uns 8 mm a mais de raio);
+     duas camadas (`offFora` e `offTras` pela normal da pele) fechadas pelas paredes de fora e de dentro (uma folha inteira atrás da lente transparente apareceria através dela) */
+  const anelDaMoldura = (id, offFora, offTras) => {
+    const { pts: dentro, n } = contornoDoAmbar(1);
+    const yB = stD.y0 - MOLDURA_DO_PISCA_MM;
+    const yC = stD.y1 + MOLDURA_DO_PISCA_MM;
+    const yD0 = dentro[0][1];
+    const yD1 = dentro[n.baixo + n.tras][1];
+    const altura = (y) => yB + ((y - yD0) / (yD1 - yD0)) * (yC - yB);
+    const estica = (u, a, b) => (u - a) / (b - a);
+    const [uB0, uB1] = [dentro[0][0], dentro[n.baixo - 1][0]];
+    const [uC1, uC0] = [dentro[n.baixo + n.tras][0], dentro[n.baixo + n.tras + n.cima - 1][0]];
+    const fora = dentro.map(([u, y], k) => {
+      if (k < n.baixo) return [estica(u, uB0, uB1), yB];
+      if (k < n.baixo + n.tras) return [1, altura(y)];
+      if (k < n.baixo + n.tras + n.cima) return [estica(u, uC0, uC1), yC];
+      return [0, altura(y)];
+    });
+    const N = dentro.length;
+    const vs = [];
+    for (const [pts, off] of [[fora, offFora], [dentro, offFora], [fora, offTras], [dentro, offTras]]) for (const [u, y] of pts) vs.push(amostrarPeleFrente(u, y, off));
+    const faces = [];
+    for (let i = 0; i < N; i += 1) {
+      const j = (i + 1) % N;
+      faces.push([i, j, N + j, N + i]);
+      faces.push([3 * N + i, 3 * N + j, 2 * N + j, 2 * N + i]);
+      faces.push([2 * N + i, 2 * N + j, j, i]);
+      faces.push([N + i, N + j, 3 * N + j, 3 * N + i]);
+    }
+    let vol = 0;
+    for (const f of faces) for (let a = 1; a + 1 < f.length; a += 1) {
+      const [p, q, r] = [vs[f[0]], vs[f[a]], vs[f[a + 1]]];
+      vol += p[0] * (q[1] * r[2] - q[2] * r[1]) - p[1] * (q[0] * r[2] - q[2] * r[0]) + p[2] * (q[0] * r[1] - q[1] * r[0]);
+    }
+    return ['subdivisao', { origemId: id, niveis: 0, vertices: vs, faces: vol > 0 ? faces : faces.map((f) => [...f].reverse()) }];
+  };
+  emitirParFrente('setaDianteira', (id) => anelDaMoldura(id, 2.4, -6), 'bordaVidroFarol');
+  /* 3. Lente âmbar transparente com ESTRIAS HORIZONTAIS reais revelando o brilho interno do refletor, no contorno de cantos redondos */
+  emitirParFrente('setaDianteira', (id) => faixaCurvaFrente(id, 0.012, 1.0, yAmb0, yAmb1, 3.2, -4, 0.018, 2.5, AMBAR_COLS, AMBAR_LINHAS, 0, faixaDoAmbar), 'setaAmbar');
 
   // --- PLACA DIANTEIRA (mais alta sob o friso claro, cantos arredondados e moldura preta fina) ---
   const pD = f.placa;

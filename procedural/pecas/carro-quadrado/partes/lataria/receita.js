@@ -41,6 +41,9 @@ export const TABELA = {
   },
   /* a frente erguida: a cintura, a quina e o eixo das seções (o topo do para-lama e o capô), a cintura do contorno da frente e o capô sobem `mm` de z `plenaAte` para a frente, e linearmente menos até zero no pé do para-brisa (`zeroEm`), sem mexer no vinco; o farol, a grade, o pisca e o topo do para-choque da frente sobem o mesmo nas suas alturas (item (3) da decisão de 2026-12-02: na foto de lado a fresta do capô, a moldura do pisca, o canto do capô e o topo do para-choque ficam 41 a 51 mm acima dos do modelo). O pé do para-brisa fica: subi-lo leva junto o para-brisa, a coluna e o quebra-vento */
   frenteErguida: { mm: 45, plenaAte: 1550, zeroEm: 832 },
+  /* a ponta do capô vista de lado é redonda: do lábio, 2 mm acima do farol, a frente do capô sobe num quarto de elipse até a estação de z 1.820, `comprimentoMm` atrás da ponta, com estações a mais nos ângulos `angulos`; o canto da frente da chapa ao lado (`f_canto`) segue a mesma elipse. Na foto de lado o nariz começa uns 93 mm atrás da ponta; o raio de lá (uns 140 mm no plano central) não cabe na altura que o capô tem acima do farol (uns 50 mm), e a curva fica mais fechada embaixo */
+  /* `labioSobeMm`: o lábio sobe esse tanto além dos 2 mm sobre o farol que já tinha: com a ponta redonda, a face de dentro do capô (6 mm para dentro da curva) descia 0,8 mm dentro do farol junto do lábio */
+  narizDoCapo: { comprimentoMm: 88, angulos: [30, 60], labioSobeMm: 3 },
   frente: [
     [0, 300, 1859.1],
     [0, 425, 1910],
@@ -151,7 +154,8 @@ export const TABELA = {
     grade: { meiaLarg: 446, y0: 635, y1: 779, zFundo0: 1860, zFundo1: 1898, zMoldura: 1919, zLamina: 1922, laminas: 7, lamY0: 645, lamY1: 765, lamAlt: 4.8 },
     farol: { x0Base: 432, x0Topo: 444, x1: 696, y0: 635, y1: 779, zCarc0: 1858, zCarc1: 1908, zLente0: 1904, zLente1: 1918 },
     /* o pisca: a lente vai de x0 na face da frente (em `zFrente`) até encontrar a pele, dobra o canto seguindo a pele `lado.recuoDaPeleMm` para dentro dela e corre pela lateral até `lado.comprimentoMm` atrás de `zFrente`, como na foto de lado (lente de 105,7 mm à vista, medida por `comparar-lado.json`, item F6-P; com a borda de trás uns 65 mm mais perto da câmera que a frente, a perspectiva encurta o modelo 5 a 16 mm com a câmera de 8 a 25 m, e o comprimento é a leitura ortográfica mais o meio dessa faixa, como no bagageiro); de lado, a borda de trás é reta e os cantos dela são arredondados com `lado.raioCimaMm` e `lado.raioBaixoMm`, e a chapa abre na lateral, com `lado.folgaMm` em volta da lente e das tiras da moldura; até 2026-11-30 a lente dobrava 31 mm num canto de raio 14 e a pele da chapa a escondia de lado, de modo que só uns 8 mm dela se viam */
-    seta: { x0: 704, y0: 637.3, y1: 776.7, zFrente: 1914, lado: { comprimentoMm: 117, recuoDaPeleMm: 3.5, raioCimaMm: 20, raioBaixoMm: 10, folgaMm: 2 } },
+    /* os cantos de trás, de lado, têm os raios da parte clara do pisca da foto de lado (26 em cima e 21 embaixo, ajustados aos recuos da borda de trás linha a linha; eram 20 e 10); o âmbar fica `ambar.molduraMm` dentro da moldura em cima e embaixo, 10 mm mais baixo que antes, com a moldura clara em anel em volta dele, e tem os próprios cantos (`ambar.cantos`, em mm: de lado, o de trás de cima e o de trás de baixo; na face da frente, os da ponta de dentro), os do âmbar da foto de lado (24 a 33 e 16 a 23 atrás, 12 a 17 na frente, conforme o limiar de cor) */
+    seta: { x0: 704, y0: 637.3, y1: 776.7, zFrente: 1914, lado: { comprimentoMm: 117, recuoDaPeleMm: 3.5, raioCimaMm: 26, raioBaixoMm: 21, folgaMm: 2 }, ambar: { molduraMm: 5.5, cantos: { trasCima: 28, trasBaixo: 20, frenteCima: 14, frenteBaixo: 14 } } },
     placa: { larg: 356, alt: 120, yCentro: 394, z0: 1964, z1: 1980 },
     neblina: { xCentro: 510, yCentro: 332, larg: 158, alt: 44, z0: 1934, z1: 1968 },
   },
