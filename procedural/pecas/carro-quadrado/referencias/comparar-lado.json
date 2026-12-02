@@ -1347,6 +1347,146 @@
         ]
       ],
       "nota": "na foto, o realce claro do vinco em x 52; no modelo, a quebra da seção da chapa em z 1.820 (de x 804 em pé a uma faceta que entra); informa só: o farol, que dá a altura do pisca, não muda neste item"
+    },
+    {
+      "item": "D60",
+      "nome": "topo da abertura do arco da frente, em relação ao centro da roda da frente",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          234,
+          416.5
+        ],
+        [
+          234,
+          300.5
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          290,
+          1235
+        ],
+        [
+          828.2,
+          657,
+          1235
+        ]
+      ],
+      "nota": "item (1) da decisão de 2026-12-02: os arcos com raio 380 (era 320) e o pé da frente da porta curvado; o ponto do modelo é o da malha depois da mudança"
+    },
+    {
+      "item": "D60",
+      "nome": "topo do ombro do arco da frente, em relação ao centro da roda da frente",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          234,
+          416.5
+        ],
+        [
+          234,
+          276
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          290,
+          1235
+        ],
+        [
+          832,
+          723,
+          1235
+        ]
+      ],
+      "nota": "na malha, onde a seção da chapa em z 1.235 volta à pele acima do ombro; o ombro tem a largura de antes, e o topo dele fica uns 25 mm abaixo do apoio do vinco, que limita quanto ele sobe"
+    },
+    {
+      "item": "D60",
+      "nome": "topo da abertura do arco de trás, em relação ao centro da roda de trás",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          972,
+          414.5
+        ],
+        [
+          972,
+          296.5
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          290,
+          -1125
+        ],
+        [
+          829.7,
+          656,
+          -1125
+        ]
+      ],
+      "nota": "item (1) da decisão de 2026-12-02: os arcos com raio 380 (era 320) e o pé da frente da porta curvado; o ponto do modelo é o da malha depois da mudança"
+    },
+    {
+      "item": "D60",
+      "nome": "borda de trás do arco da frente na soleira, do centro da roda, na horizontal",
+      "tipo": "distancia",
+      "referencia": [
+        [
+          234,
+          397.5
+        ],
+        [
+          344.5,
+          397.5
+        ]
+      ],
+      "modelo": [
+        [
+          805,
+          352,
+          1235
+        ],
+        [
+          805,
+          352,
+          869
+        ]
+      ],
+      "nota": "item (1) da decisão de 2026-12-02: os arcos com raio 380 (era 320) e o pé da frente da porta curvado; o ponto do modelo é o da malha depois da mudança"
+    },
+    {
+      "item": "D60",
+      "nome": "frente da porta na base, do centro da roda da frente, na horizontal",
+      "tipo": "distancia",
+      "referencia": [
+        [
+          234,
+          402
+        ],
+        [
+          381,
+          402
+        ]
+      ],
+      "modelo": [
+        [
+          813,
+          346,
+          1235
+        ],
+        [
+          813,
+          346,
+          772
+        ]
+      ],
+      "nota": "item (1) da decisão de 2026-12-02: os arcos com raio 380 (era 320) e o pé da frente da porta curvado; o ponto do modelo é o da malha depois da mudança"
     }
   ]
 }

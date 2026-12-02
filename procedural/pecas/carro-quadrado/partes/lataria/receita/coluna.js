@@ -100,7 +100,12 @@ export function contornosDaPorta(T, pele) {
   const linhaPorta = recuada(f.portaMm);
   const pePorta = encontro(linhaPorta, ...ap.frente);
   const cantoPorta = encontro(linhaPorta, ...ap.topo);
-  const porta = [ap.inicio, [...pePorta, ap.raioPe], [...cantoPorta, ap.raioCanto], ...ap.tras];
+  /* o pé curvado: o canto fica na reta da frente, `pe.alturaMm` acima da base, e a base recua `pe.recuoMm` dele */
+  const [[za, ya], [zb, yb]] = ap.frente;
+  const yCanto = ap.inicio[1] + ap.pe.alturaMm;
+  const zCanto = za + ((zb - za) * (yCanto - ya)) / (yb - ya);
+  const inicio = [zCanto - ap.pe.recuoMm, ap.inicio[1], ap.inicio[2]];
+  const porta = [inicio, [zCanto, yCanto, ap.pe.raio], [...pePorta, ap.raioPe], [...cantoPorta, ap.raioCanto], ...ap.tras];
   return { vidro, porta, linhaVidro, linhaPorta, borda };
 }
 

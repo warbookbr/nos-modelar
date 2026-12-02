@@ -66,15 +66,17 @@ export const TABELA = {
   /* o vinco lateral é uma faceta de 24 mm (do apoio ao vinco), reta e inclinada uns 30 graus para dentro, com a pele de baixo e a de cima quase no mesmo plano: o apoio sai 10 mm para fora da reta do meio ao vinco e é uma dobra viva, como o vinco; abaixo de uns 20 mm a espessura de 8 mm inverte as faces da faixa (o raio local no vinco vivo é a largura da faixa e cai pela metade a cada nível) */
   apoio: { abaixoMm: 24, foraMm: 10, faceta: true, foraPorEstacao: { 1820: 0, 1720: 0, 1550: 3, 1235: 8, '-1480': 6, '-1620': 3, '-1700': 0, '-1850': 0 } },
   arcos: {
-    /* o ombro: a chapa alarga em volta do arco (o deslocamento para fora, em mm, na borda e em cada faixa), com a aba dobrada para dentro */
-    ombro: { baseMm: 12, faixas: [{ larguraMm: 24, deslocamentoMm: 20 }, { larguraMm: 30, deslocamentoMm: 0, vinco: 0.5 }], aba: { profundidadeMm: 26, anguloGraus: 60, vinco: 0.6 } },
-    dianteiro: { z: 1235, y: 290, raio: 320, lados: 32 },
-    traseiro: { z: -1125, y: 290, raio: 320, lados: 32 },
+    /* o ombro: a chapa alarga em volta do arco (o deslocamento para fora, em mm, na borda e em cada faixa), com a aba dobrada para dentro; `anelMm` é o anel neutro fora do ombro, 12 mm (eram 24): com o raio 380 o anel de 24 chegava ao apoio do vinco (y 748 sobre a roda da frente) e a espessura invertia as faces entre os dois */
+    ombro: { baseMm: 12, anelMm: 12, faixas: [{ larguraMm: 24, deslocamentoMm: 20 }, { larguraMm: 30, deslocamentoMm: 0, vinco: 0.5 }], aba: { profundidadeMm: 26, anguloGraus: 60, vinco: 0.6 } },
+    /* o raio do contorno do vão: 380 (era 320) para a abertura ter os 352 a 371 mm da foto de lado em volta do centro da roda (a aba tira uns 11 mm), com o ombro junto, a mesma largura fora do contorno (análise de 2026-12-01, decidido pela pessoa em 2026-12-02) */
+    dianteiro: { z: 1235, y: 290, raio: 380, lados: 32 },
+    traseiro: { z: -1125, y: 290, raio: 380, lados: 32 },
   },
   /* as quatro rodas do `andaime.json` (centro em x ±682,5, raio 290 e largura 205 mm, nos centros dos arcos) e o forro preto de cada arco, entre o pneu e a aba da chapa */
   rodas: {
     x: 682.5, raio: 290, largura: 205, assento: 207, calota: 52,
-    forro: { raioMedio: 306, espessura: 10, xDentro: 575, xFora: 828, yDoChao: 255 },
+    /* o forro fica 14 mm dentro do raio do contorno do arco (`arcos.*.raio`), entre o pneu e a aba */
+    forro: { raioMedio: 366, espessura: 10, xDentro: 575, xFora: 828, yDoChao: 255 },
   },
   /* a coluna do para-brisa: sobe reta de 832 a 310; as estações de 690, 560 e 430 são a interpolação linear das duas (a aresta da coluna era uma curva em S de uns 25 mm vista de lado) */
   coluna: {
@@ -96,9 +98,10 @@ export const TABELA = {
     traseiro: [[-548, 1312, null, 110], [548, 1312, null, 110], [616, 965, null, 24], [-616, 965, null, 24]],
   },
   aberturas: {
-    /* contorno real da porta (vista x): soleira contínua em y = 255..328, a borda da frente sobe reta e em pé até a linha da janela (y = 936), onde vira a coluna do para-brisa, e esta segue reta até o teto, com o quadro de cima reto na calha do teto e os cantos de cima quase vivos (r = 10 mm atrás; o da frente, junto do teto, tem r 308, o do vidro mais os 28 mm do vidro ao vão, para os dois arcos terem o mesmo centro e o quadro da porta a mesma largura no canto; era 30), calha do teto em y = 1342 e coluna B fixa atrás */
+    /* contorno real da porta (vista x): soleira contínua em y = 255..328, a borda da frente sobe da base curvando para a frente (`pe`) e depois reta e em pé até a linha da janela (y = 936), onde vira a coluna do para-brisa, e esta segue reta até o teto, com o quadro de cima reto na calha do teto e os cantos de cima quase vivos (r = 10 mm atrás; o da frente, junto do teto, tem r 308, o do vidro mais os 28 mm do vidro ao vão, para os dois arcos terem o mesmo centro e o quadro da porta a mesma largura no canto; era 30), calha do teto em y = 1342 e coluna B fixa atrás */
     /* a frente do vão sobe pela coluna paralela à do vidro (`coluna.faixa`): o pé é o encontro com a reta da borda da frente (`frente`, dois pontos dela) e o canto o encontro com a reta de cima (`topo`) */
-    porta: { inicio: [820, 338, 16], frente: [[820, 338], [818, 920]], raioPe: 16, topo: [[280, 1328], [-388, 1346]], raioCanto: 308, tras: [[-388, 1346, 10], [-398, 945, 14], [-390, 338, 16]] },
+    /* `pe`: o pé da frente da porta curva para trás, como na foto de lado: a borda desce reta pela `frente` até `alturaMm` acima da base, onde vira uma reta até `recuoMm` atrás, na base, com o canto num arco de `raio` que começa uns 200 mm acima da soleira; o z de `inicio` sai daí (análise de 2026-12-01: 47 mm na foto 1 e 40 na foto 3) */
+    porta: { inicio: [null, 338, 16], pe: { recuoMm: 50, alturaMm: 102, raio: 425 }, frente: [[820, 338], [818, 920]], raioPe: 16, topo: [[280, 1328], [-388, 1346]], raioCanto: 308, tras: [[-388, 1346, 10], [-398, 945, 14], [-390, 338, 16]] },
     /* contorno real do porta-malas, em pontos sobre a pele (x, y, z, raio do filete): a aresta de cima acompanha a coroa do teto (1.372 mm no centro, 1.357 mm em x = 570) e fica em z -1.522, no começo da dobra do teto para a traseira (29 graus). O recorte olha de trás e de cima a 30 graus (tampaTraseiraVista): olhando só de trás (vista z) o teto ficava rasante ao corte, e os 4 mm de recuo viravam 15 mm de fenda sobre a pele, com a parede do corte numa cunha de 31 mm. Os z de baixo saem da pele medida em 2026-11-29; os da aresta de cima (nulos aqui) saem da traseira inclinada (`traseiraInclinada.tampa`, o ponto do arco do canto que desce 29 graus), e os y dela da pele, olhando de cima. */
     tampaTraseira: [[-631.5, 556, -1861, 12], [631.5, 556, -1861, 12], [631.5, 588, -1864, 0], [661.5, 900, -1895.5, 18], [570, null, null, 28], [380, null, null, 0], [190, null, null, 0], [0, null, null, 0], [-190, null, null, 0], [-380, null, null, 0], [-570, null, null, 28], [-661.5, 900, -1895.5, 18], [-631.5, 588, -1864, 0]],
     tampaTraseiraVista: [0, 0.5, -0.866],
@@ -124,16 +127,16 @@ export const TABELA = {
     avanco: 38, saia: 2, recuo: 68, recolhe: 4, frisoDoTopo: 30, frisoAlt: 7, frisoSaida: 3.5,
   },
   frisoLateral: {
-    /* faixa de 62,5 mm em y 493 a 555, no terço de baixo da porta com 150 mm de lataria até a soleira (era uma faixa larga em y 390 a 524, 134 mm); as pontas ficam em z 960 na frente e -850 atrás, que é até onde a seção cabe antes do ombro do arco (mais perto o raio local passa a ser de 10 mm, menor que a meia-largura), e o cilindro do arco com 20 mm de folga as corta onde alcança */
+    /* faixa de 62,5 mm em y 493 a 555, no terço de baixo da porta com 150 mm de lataria até a soleira (era uma faixa larga em y 390 a 524, 134 mm); as pontas ficam em z 887 na frente e -777 atrás (eram 960 e -850 com o arco de raio 320), que é até onde a seção cabe antes do ombro do arco (mais perto o raio local passa a ser de 10 mm, menor que a meia-largura), e o cilindro do arco com 20 mm de folga as corta onde alcança */
     yCentro: 524, largura: 62.5, altura: 14, chanfro: 3, deslocamentoMm: -2,
-    pontaDianteira: 960, pontaTraseira: -850, suavizarNormalNasPontas: 12,
+    pontaDianteira: 887, pontaTraseira: -777, suavizarNormalNasPontas: 12,
     /* com a faixa em y 493 a 555 o cilindro de folga 20 mm (raio 340) já não alcança as pontas, que ficam retas (o corte ficava sem efeito, e o núcleo avisa); com 50 mm (raio 370, o pé do ombro) ele corta a quina de baixo de cada ponta em arco */
     corteDoArco: { folgaMm: 50 },
   },
-  /* saia plástica de baixo: y 258 a 330 (a soleira da chapa vai de 255 a 328), 72 mm de altura, de arco a arco; as pontas entram no arco (z 898 na frente, -790 atrás) e o cilindro com 20 mm de folga as corta */
+  /* saia plástica de baixo: y 258 a 330 (a soleira da chapa vai de 255 a 328), 72 mm de altura, de arco a arco; as pontas entram no arco (z 838 na frente, -730 atrás; eram 898 e -790 com o arco de raio 320) e o cilindro com 20 mm de folga as corta */
   saiaLateral: {
     yCentro: 294, largura: 72, altura: 14, chanfro: 3, deslocamentoMm: -2,
-    pontaDianteira: 898, pontaTraseira: -790, suavizarNormal: 12,
+    pontaDianteira: 838, pontaTraseira: -730, suavizarNormal: 12,
     corteDoArco: { folgaMm: 20 },
   },
   frentePecas: {

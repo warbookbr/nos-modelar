@@ -428,7 +428,7 @@ function calcularChapa(T) {
       vincoBase: 0.35,
       faixas: T.arcos.ombro.faixas,
       ...(T.arcos.ombro.aba ? { abaInterna: T.arcos.ombro.aba } : {}),
-      anelDeAmortecimentoMm: 24,
+      anelDeAmortecimentoMm: T.arcos.ombro.anelMm ?? 24,
       modulacao: [[0, 0.30], [0.18, 1], [0.82, 1], [1, 0.30]],
       ancoras: [0, 3, 9, 12],
       vao: {
