@@ -280,6 +280,8 @@ Ainda em 2026-12-02, o item (1) da decisão sobre a frente, a ponta do capô, em
 
 Ainda em 2026-12-02, o degrau do capô sobre a borda da chapa junto do pé, que a tarefa A tinha levado de 1,5 a 4,7 mm em z 855, em um commit, sem imagem (a diferença é de 3 mm de altura numa borda de 4 mm de fenda). Junto do pé a parede da chapa sobe uns 16 mm, porque a quina do pé anda para trás pela coluna, e o capô subia os 20,7 e 25,8 mm da subida nas estações de 852 e 1.000; a borda do capô passou a descer 3,2 e 0,6 mm nelas (`frenteErguida.pe.bordaDoCapoMm`). O degrau, da borda do capô ao topo da parede da chapa, em z 855, 870, 880, 900, 950, 1.000 e 1.100, era de 1,5, 2,7, 3,1, 3,6, 2,4, 0,6 e -0,9 mm antes da tarefa A, foi a 4,7, 5,1, 5,3, 5,1, 3,3, 1,2 e -0,9 com ela e ficou em 1,6, 2,2, 2,5, 2,8, 1,7, 0,3 e -1,1. A guarda ficou na linha de base.
 
+Ainda em 2026-12-02, o item (5) da decisão sobre a frente, o comprimento do pisca visto de lado, em um commit, com as imagens `lataria-d72-pisca-comprimento-direita` e `-tresquartos` e a linha na tabela do README da pasta. Num z-buffer de +x (0,25 mm por pixel), o pisca visível de lado tinha 116,5, 114,8 e 113,0 mm em y 660, 705 e 750, contra 105,7 na foto na meia altura (medida F6-P, que dava 116,2 no modelo); `seta.lado.comprimentoMm` foi de 113 a 102, a borda de trás anda 11 mm para a frente e o pisca ficou com 105,5, 103,8 e 102,0 mm. A guarda ficou na linha de base. A aprovação da forma é da pessoa e não foi gravada.
+
 ## Fechamento
 
 Preencher ao concluir ou cancelar.
