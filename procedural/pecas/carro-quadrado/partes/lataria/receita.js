@@ -223,8 +223,9 @@ export const MATERIAIS = {
   plasticoFosco: { cor: '#1b1e22', metalicidade: 0.05, aspereza: 0.8 },
   plasticoPreto: { cor: '#22262b', metalicidade: 0.05, aspereza: 0.72 },
   frisoClaro: { cor: '#b8bec6', metalicidade: 0.55, aspereza: 0.35 },
+  /* a parte clara do farol e do pisca contra a foto de frente (decisão de 2026-12-02, item 7 da frente): só as cores mudaram, da lente (#eef5fb), da máscara prateada (#e4ecf4) e do refletor (#dce6f0) para cinzas neutros; o miolo da lente do farol, na vista de frente da bancada, foi de L* 61,5 a 53,1, contra 46,6 na foto, que a luz da bancada mostra uns 7 L* mais clara (a faixa da frente sob a grade: 30,3 no modelo e 23,1 na foto) */
   lenteFarol: {
-    cor: '#eef5fb', metalicidade: 0.03, aspereza: 0.03, mistura: 'transparente', opacidade: 0.32,
+    cor: '#aaa9a7', metalicidade: 0.03, aspereza: 0.03, mistura: 'transparente', opacidade: 0.32,
     verniz: 1.0, asperezaDoVerniz: 0.015, indiceDeRefracao: 1.52,
   },
   lenteNeblina: {
@@ -235,8 +236,8 @@ export const MATERIAIS = {
     cor: '#e86800', metalicidade: 0.03, aspereza: 0.05, mistura: 'transparente', opacidade: 0.68, emissivo: 0.08,
     verniz: 1.0, asperezaDoVerniz: 0.02, indiceDeRefracao: 1.49,
   },
-  mascaraPrataFarol: { cor: '#e4ecf4', metalicidade: 0.85, aspereza: 0.10, verniz: 0.90 },
-  refletorFarol: { cor: '#dce6f0', metalicidade: 0.96, aspereza: 0.06 },
+  mascaraPrataFarol: { cor: '#cdccca', metalicidade: 0.85, aspereza: 0.10, verniz: 0.90 },
+  refletorFarol: { cor: '#c8c7c5', metalicidade: 0.96, aspereza: 0.06 },
   refletorNucleo: { cor: '#f4f8fc', metalicidade: 0.96, aspereza: 0.05 },
   calotaLampada: { cor: '#5a6470', metalicidade: 0.90, aspereza: 0.14 },
   bordaVidroFarol: { cor: '#b4bec8', metalicidade: 0.30, aspereza: 0.16, verniz: 0.92 },
