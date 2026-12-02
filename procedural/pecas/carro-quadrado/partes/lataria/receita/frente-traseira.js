@@ -646,6 +646,39 @@ export function passosFrenteTraseira(T, proxId, pele) {
   const vc = f.vedacaoCanto;
   emitirParFrente('farol', (id) => caixa('cubo', id, fr.x1 + 3 - vc.sobreFarolMm, stD.x0 + vc.sobrePiscaMm, fr.y0 - vc.abaixoMm, vc.y1, vc.z0, vc.z1), 'plasticoPreto');
 
+  /* 5. A vedação das frestas do pisca (`T.frentePecas.vedacaoPisca`): uma tira escura em cima e outra embaixo, pelo caminho do pisca inteiro, atrás da fresta entre a moldura (de yB a yC) e a borda do vão da chapa.
+     A seção de cada tira é um contorno fechado em (y, deslocamento pela normal do caminho), varrido de u 0 a 1; a de baixo tem um degrau que sai até `degrau.offMm` só abaixo da moldura (até `degrau.folgaMm` dela), onde a moldura não está e a chapa ainda fica à frente */
+  const vp = f.vedacaoPisca;
+  const tiraDoPisca = (id, perfil, comecaMm = 0) => {
+    const COLS = 32;
+    const n = perfil.length;
+    const vs = [];
+    for (let i = 0; i <= COLS; i += 1) for (const [y, off] of perfil) { const u0 = comecaMm / caminho.comprimento(y); vs.push(amostrarPeleFrente(u0 + ((1 - u0) * i) / COLS, y, off)); }
+    const k = (i, j) => i * n + (j % n);
+    const faces = [];
+    for (let i = 0; i < COLS; i += 1) for (let j = 0; j < n; j += 1) faces.push([k(i, j), k(i, j + 1), k(i + 1, j + 1), k(i + 1, j)]);
+    /* as tampas das pontas em quadriláteros convexos, em leque a partir do ponto 0 de dois em dois */
+    for (let j = 1; j + 1 < n; j += 2) {
+      const q = [0, j, j + 1, Math.min(j + 2, n - 1)];
+      const quad = q[3] === q[2] ? [0, j, j + 1] : q;
+      faces.push(quad.map((jj) => k(0, jj)).reverse());
+      faces.push(quad.map((jj) => k(COLS, jj)));
+    }
+    let vol = 0;
+    for (const fc of faces) for (let a = 1; a + 1 < fc.length; a += 1) {
+      const [p, q, r] = [vs[fc[0]], vs[fc[a]], vs[fc[a + 1]]];
+      vol += p[0] * (q[1] * r[2] - q[2] * r[1]) - p[1] * (q[0] * r[2] - q[2] * r[0]) + p[2] * (q[0] * r[1] - q[1] * r[0]);
+    }
+    return ['subdivisao', { origemId: id, niveis: 0, vertices: vs, faces: vol > 0 ? faces : faces.map((fc) => [...fc].reverse()) }];
+  };
+  const yMolduraCima = stD.y1 + MOLDURA_DO_PISCA_MM;
+  const yMolduraBaixo = stD.y0 - MOLDURA_DO_PISCA_MM;
+  const [vcA, vcB] = [yMolduraCima - vp.sobrePiscaMm, yMolduraCima + vp.cima.sobreChapaMm];
+  emitirParFrente('setaDianteira', (id) => tiraDoPisca(id, [[vcA, vp.cima.offFrenteMm], [vcA, vp.cima.offTrasMm], [vcB, vp.cima.offTrasMm], [vcB, vp.cima.offFrenteMm]], vp.cima.comecaMm), 'plasticoFosco');
+  const [vbA, vbB, vbD] = [yMolduraBaixo - vp.baixo.sobreChapaMm, yMolduraBaixo + vp.sobrePiscaMm, yMolduraBaixo - vp.baixo.degrau.folgaMm];
+  const bx = vp.baixo;
+  emitirParFrente('setaDianteira', (id) => tiraDoPisca(id, [[vbA, bx.offTrasMm], [vbA, bx.degrau.offMm], [vbD, bx.degrau.offMm], [vbD, bx.offFrenteMm], [vbB, bx.offFrenteMm], [vbB, bx.offTrasMm]]), 'plasticoFosco');
+
   // --- PLACA DIANTEIRA (mais alta sob o friso claro, cantos arredondados e moldura preta fina) ---
   const pD = f.placa;
   const placaArred = (id, larg, alt, yC, z0, z1, rCanto) => {
