@@ -19,7 +19,8 @@ export function derivarCapo(T) {
     { z: 852,  borda: [740, 917.2],   canal: [702, 921.6], vinco: [665, 923.8], eixo: 932.3 }, // borda traseira junto ao para-brisa
   ];
   /* a frente erguida (`T.frenteErguida`): cada estação sobe o mesmo que a chapa na mesma z */
-  const erguidas = est0.map((s) => { const d = subidaDaFrente(T, s.z); return { z: s.z, borda: [s.borda[0], s.borda[1] + d], canal: [s.canal[0], s.canal[1] + d], vinco: [s.vinco[0], s.vinco[1] + d], eixo: s.eixo + d, flecha: s.flecha }; });
+  /* `T.frenteErguida.pe.bordaDoCapoMm`: junto do pé a parede da chapa sobe menos que a subida (a quina do pé anda para trás pela coluna), e a borda do capô desce esse tanto em cada estação, para ficar sobre a da chapa como antes */
+  const erguidas = est0.map((s) => { const d = subidaDaFrente(T, s.z); const db = T.frenteErguida?.pe?.bordaDoCapoMm?.[String(s.z)] ?? 0; return { z: s.z, borda: [s.borda[0], s.borda[1] + d + db], canal: [s.canal[0], s.canal[1] + d], vinco: [s.vinco[0], s.vinco[1] + d], eixo: s.eixo + d, flecha: s.flecha }; });
   /* a ponta redonda (`T.narizDoCapo`): a dobra de lombada (a estação de z 1.900) sai, e entre o lábio e a estação `comprimentoMm` atrás dele entram as dos `angulos` de um quarto de elipse,
      que sai na vertical do lábio e chega na horizontal à estação de trás; o x de cada nível vai linear em z entre as duas, e a flecha também */
   const nz = T.narizDoCapo;
