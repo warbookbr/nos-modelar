@@ -1,8 +1,10 @@
 {
+ "sumidas": [],
+ "novas": [],
  "faces": 247951,
  "triangulosAntes": 518520,
  "triangulosDepois": 492320,
- "conferirMs": 303813,
+ "conferirMs": 317478,
  "partes": [
   {
    "parte": "copoPosicaoFarolDireito",

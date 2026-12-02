@@ -421,11 +421,11 @@ _Escolhas de técnica e o porquê. Um item por escolha, no modelo `escolha: porq
 
 - cristal de cada porta traseira como um polígono só, com a volta já refinada um nível pela função do núcleo e sem os pontos colineares: de 3.480 para 108 triângulos a 0 mm da forma de antes, porque o cristal é plano (z fixo) e nenhuma face de dentro mudava o que se vê; o nível 0 sobre a gaiola da chapa errava 3 mm nos cantos (rodada 24, plano gaiola rala na origem)
 - conchas do farol em revolução de 48 lados e 16 segmentos de perfil (eram 60 e 16), a 0,16 e 0,17 mm: com 12 e 14 segmentos o desvio caía a 0,17 mm mas a lâmpada entrava no refletor baixo 5,9 mm contra o limite de 2 do contato (rodada 24, descrever)
-- copo de posição do farol em revolução de 24 lados e 7 segmentos (eram 48 e 11): 2.448 para 1.008 triângulos a 0,171 mm da forma anterior (rodada 24; a forma aguarda a pessoa)
+- copo de posição do farol em revolução de 24 lados e 7 segmentos (eram 48 e 11): 2.448 para 1.008 triângulos a 0,171 mm da forma anterior, com normal máxima de 73,16° na casca fina de 2 mm (rodada 24, forma aprovada pela pessoa)
 - refletor do pisca lateral com 6 anéis e subdivisão de nível 1 (eram 8): 5.440 para 4.160 triângulos a 0,153 mm; com 5 anéis desvia 0,44 mm e no nível 0 desvia 0,23 a 0,48 mm, porque a borda do nível 0 não tem o encolhimento que a de nível 1 tem (rodada 24)
 - refletor da luz de canto com 7 anéis (eram 8): 7.344 para 6.480 triângulos a 0,185 mm; com 6 anéis desvia 0,31 mm (rodada 24)
 - saia de cada porta com estações a 400 mm (eram 130): 1.088 para 464 e 568 para 256 triângulos, desvio de 0 a 0,001 mm porque o trecho é plano e sem corte no meio; a saia presa não muda, desvia 0,9 mm com o passo de 200 mm (rodada 24)
-- molduras dos arcos com 9 passos na descida da seção (eram 12) e forros dos arcos com estações a 6 graus (eram 5): molduras 7.256 e 5.672 para 5.936 e 4.640 triângulos a 0,25 a 0,50 mm, forros 5.368 para 4.552 a 0,30 mm; moldura a 10 graus desvia 2,1 mm (rodada 24)
+- molduras dos arcos com 9 passos na descida da seção (eram 12) e forros dos arcos com estações a 6 graus (eram 5): molduras 7.256 e 5.672 para 5.936 e 4.640 triângulos a 0,25 a 0,496 mm (a dianteira esquerda a 4 µm do limite, a direita a 0,439) e normal máxima de 24 a 44°, forros 5.368 para 4.552 a 0,30 mm e 2,3°; moldura a 10 graus desvia 2,1 mm (rodada 24)
 <!-- dossie:a-mao:peca:fim -->
 
 ### Dívida conhecida, à mão

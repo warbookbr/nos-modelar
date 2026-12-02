@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2597 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2598 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -2502,6 +2502,7 @@
 
 - `DOSSIE.md` — Dossiê: furgao-realista
 - `receita.js` — furgao-realista — furgão médio de teto alto com cabine de bico curto, na etapa 5 de 7 da modelagem (plano docs/modelar/planos/2026-10-30-furgao-realista.md, …
+- `vidro-plano.test.mjs` — O cristal plano do furgão como um polígono só (receita/vidro-plano.js): passa a gaiola plana e o bojo dentro de PLANICIDADE_MAXIMA_MM; recusa o bojo de 0,5 m…
 
 ## procedural/pecas/furgao-realista/receita/
 

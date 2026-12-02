@@ -90,23 +90,24 @@ O que a terminação de anel exige do núcleo: nada para a gaiola (o passo `subd
 
 Em 2026-11-30, na receita do furgão e com a tolerância que a pessoa decidiu (0,2 mm nas partes curvas e brilhantes, 0,5 mm nas demais), as partes cujo excesso vinha de como a receita usava a ferramenta foram reduzidas. O furgão vai de 518.520 a 492.320 triângulos (261.195 a 247.951 faces), -26.200. Cada parte mudada foi medida contra a malha de antes pela conferência independente (`reduzir-poligonos-2026-11-27/conferir-reducao.mjs`), com os ids de vértice distintos dos dois lados (a malha nova é triangulada e leva o prefixo `n:`; a conferência recusa ids repetidos em posições diferentes). Os scripts estão em `etapa1/`: `linha-de-base.mjs` (a contagem por parte e a malha original), `comparar.mjs` (a receita atual contra a original, por parte, com a tolerância de cada uma), `variantes.mjs` (valores da TABELA mudados em memória, uma execução por variante, para achar o piso de cada parte), `folhas.mjs` (as imagens) e `resultado.json` (a tabela final).
 
-| parte (por lado, onde houver) | antes | depois | desvio (tolerância) | o que mudou |
-| --- | --- | --- | --- | --- |
-| vidroPortaTraseira (2) | 3.480 | 108 | 0 mm (0,2) | o cristal plano vira um polígono só: a gaiola do cristal é refinada um nível com a função do núcleo, a volta sai sem os pontos colineares e o passo `subdivisao` roda com `niveis: 0` (`receita/vidro-plano.js`; recusa o cristal que não é plano) |
-| refletorFarolAlto (2) | 3.840 | 3.072 | 0,160 mm (0,2) | `lathe` de 48 lados (eram 60) |
-| refletorFarolBaixo (2) | 3.840 | 3.072 | 0,173 mm (0,2) | o mesmo |
-| copoPosicaoFarol (2) | 2.448 | 1.008 | 0,171 mm (0,2) | 24 lados e 7 segmentos de perfil (eram 48 e 11) |
-| refletorPiscaLateral (2) | 5.440 | 4.160 | 0,153 mm (0,2) | 6 anéis (eram 8), nível 1 |
-| refletorLuzDeCanto (2) | 7.344 | 6.480 | 0,185 mm (0,2) | 7 anéis (eram 8), nível 1 |
-| saiaPortaCorrer | 1.088 | 464 | 0 mm (0,5) | estações a 400 mm (eram 130) |
-| saiaPortaCabine (2) | 568 | 256 | 0,001 mm (0,5) | o mesmo |
-| molduraArcoDianteiro (2) | 5.672 | 4.640 | 0,496 e 0,439 mm (0,5) | 9 passos na descida da seção (eram 12) |
-| molduraArcoTraseiro (2) | 7.256 | 5.936 | 0,254 e 0,305 mm (0,5) | o mesmo |
-| forroArco (4) | 5.368 | 4.552 | 0,302 mm (0,5) | estações a 6 graus (eram 5) |
+| parte (por lado, onde houver) | antes | depois | desvio (tolerância) | normal máxima | o que mudou |
+| --- | --- | --- | --- | --- | --- |
+| vidroPortaTraseira (2) | 3.480 | 108 | 0 mm (0,2) | 0° | o cristal plano vira um polígono só: a gaiola do cristal é refinada um nível com a função do núcleo, a volta sai sem os pontos colineares e o passo `subdivisao` roda com `niveis: 0` (`receita/vidro-plano.js`; recusa o cristal que não é plano) |
+| refletorFarolAlto (2) | 3.840 | 3.072 | 0,160 mm (0,2) | 5,25° | `lathe` de 48 lados (eram 60) |
+| refletorFarolBaixo (2) | 3.840 | 3.072 | 0,173 mm (0,2) | 5,25° | o mesmo |
+| copoPosicaoFarol (2) | 2.448 | 1.008 | 0,171 mm (0,2) | 73,16° | 24 lados e 7 segmentos de perfil (eram 48 e 11) |
+| refletorPiscaLateral (2) | 5.440 | 4.160 | 0,153 mm (0,2) | 5,73° | 6 anéis (eram 8), nível 1 |
+| refletorLuzDeCanto (2) | 7.344 | 6.480 | 0,185 mm (0,2) | 3,9° | 7 anéis (eram 8), nível 1 |
+| saiaPortaCorrer | 1.088 | 464 | 0 mm (0,5) | 0° | estações a 400 mm (eram 130) |
+| saiaPortaCabine (2) | 568 | 256 | 0,001 mm (0,5) | 0,06° | o mesmo |
+| molduraArcoDianteiro (2) | 5.672 | 4.640 | 0,496 e 0,439 mm (0,5) | 40,84° e 44,28° | 9 passos na descida da seção (eram 12) |
+| molduraArcoTraseiro (2) | 7.256 | 5.936 | 0,254 e 0,305 mm (0,5) | 27,52° e 24,42° | o mesmo |
+| forroArco (4) | 5.368 | 4.552 | 0,302 mm (0,5) | 2,27° | estações a 6 graus (eram 5) |
 
 O que ficou como estava, por medida: o para-brisa (9.408; o cristal é curvo, a 26 mm de um plano, e o nível 0 sobre a gaiola da chapa errou 4 mm), o vidro da porta da cabine e os da janela (são lentes da `aberturaPorContorno`, cuja densidade vem da chapa), as lanternas (7.912 cada; com menos anéis ou passo maior da borda o refletor desvia 1,3 a 8,4 mm), a saia presa (9.992 e 9.216; o passo de 200 mm já desvia 0,9 mm nos cortes das frestas) e os para-choques (26.256 e 19.480; as estações a 250 mm desviam 6,5 a 7,8 mm, e a descida do alargamento a 8 ou 9 passos, 0,6 a 7,4 mm: pedem a varredura com seção variável do backlog, e esta etapa não a faz). As medidas da rodada 24 (`descrever`, guardas de acervo e de referência, pontos, promessas) passam. As folhas de luz rasante, com a original e a nova e a diferença ampliada 8 vezes a 20° e a 160°, estão em `etapa1/folhas/`: `vidros-das-portas-traseiras.png`, `refletores-do-farol.png`, `refletores-da-luz-de-canto.png`, `refletores-do-pisca.png`, `saias-molduras-e-forros.png`, `furgao-lado.png` e `furgao-tresquartos.png`.
 
-A conferência acusa normal de até 73° no copo e de 25 a 44° nas molduras, e de 180° em nenhuma parte mudada; é a normal do triângulo mais perto numa casca fina, que o desvio de posição não confirma. A forma aguarda a pessoa.
+A coluna da normal é o maior ângulo, medido pela conferência independente, entre a normal de cada triângulo e a do triângulo mais perto da outra malha: copos 73,16°, molduras dianteiras 40,84° e 44,28°, traseiras 27,52° e 24,42°, forros 2,27°, e as demais partes até 5,73°; em nenhuma parte mudada chega a 180°. Nas cascas finas (copo, moldura, de 2 mm) o triângulo mais perto pode ser o da parede de trás ou o da borda, e o desvio de posição, que está dentro da tolerância, não confirma o ângulo. A moldura dianteira esquerda fica em 0,4962 mm contra 0,4392 mm da direita, e a margem de 4 µm sobre os 0,5 mm vale só para esta execução determinística: as duas são a mesma peça espelhada, mas a direita usa o quadro virado (`virar: true`) e a triangulação das células muda de diagonal; a diferença de 0,057 mm foi medida, sem causa isolada, e qualquer mudança nos passos da moldura pede a conferência de novo.
+A forma aguarda a pessoa.
 
 ## Tentativas
 
