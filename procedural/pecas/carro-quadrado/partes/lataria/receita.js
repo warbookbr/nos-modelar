@@ -54,7 +54,7 @@ export const TABELA = {
     [0, 738, 1928],
     [0, 780, 1910],
   ],
-  /* a face de trás: uma reta inclinada 5 graus da vertical (a base 26 mm à frente do topo, como a borda de trás da lanterna na foto de lado), com o topo fixo na dobra com a rampa do vidro, que fica em y 919 (z -1897; a borda de baixo do vidro traseiro cai nela), sem barriga; abaixo de y 599 o para-choque a esconde, e o recuo dele (68 mm) leva a borda de dentro até ela */
+  /* a face de trás: uma reta inclinada 5 graus da vertical (a base 26 mm à frente do topo, como a borda de trás da lanterna na foto de lado), com o topo fixo na dobra com a rampa do vidro, que fica em y 919 (z -1897; a borda de baixo do vidro traseiro cai nela), sem barriga; abaixo de y 599 o para-choque a esconde, e o recuo dele (36 mm, de `zTras` -1.908) leva a borda de dentro até ela */
   traseira: [
     [0, 330, -1845.5],
     [0, 430, -1854.2],
@@ -137,10 +137,11 @@ export const TABELA = {
     /* faixa fina e baixa: 249 mm sob as lanternas (o topo em 599, a 1 mm dentro da base da lente em 598) e 208 mm entre elas (topo em 558, um degrau de 41 mm
        de x -636 a 636, a borda de baixo da lanterna); a parte de baixo recolhe 36 mm da face de fora até a borda de baixo, em 0,75 da meia-altura; o filete claro fica a 30 mm do topo de cada trecho */
     /* y0 314 (era 350): a base desce 36 mm, a +24 sobre o centro da roda, como na foto de lado */
-    y0: 314, y1: 599, yDegrau: 558, xDegrau: 636, xTrilho: 802, zTras: -1940, zLateral: -1260, raioCanto: 150,
+    /* zTras -1.908 e recuo 36 (eram -1.940 e 68): de lado, a ponta do para-choque ficava 94 a 104 mm atrás da borda de trás da lanterna, contra uns 65 na foto; a face de fora e a ponta andam 32 mm para a frente, a borda de dentro do topo fica onde estava (z -1.872, junto da face de trás), e a boca do escapamento anda junto (`z0` -1.980; a ponta de dentro fica em -1.862, porque mais à frente ela entrava 8 mm na face de trás da chapa) */
+    y0: 314, y1: 599, yDegrau: 558, xDegrau: 636, xTrilho: 802, zTras: -1908, zLateral: -1260, raioCanto: 150,
     /* como o da frente: o corpo corre até z -1260, dentro do arco, e o cilindro do arco (raio + folga de 20 mm, até a crista do ombro) o corta; a ponta era uma tampa reta em z -1525, a 50 mm da borda do arco */
     corteDoArco: { folgaMm: 0 },
-    avanco: 38, saia: 2, recuo: 68, recolhe: 4, frisoDoTopo: 30, frisoAlt: 7, frisoSaida: 3.5,
+    avanco: 38, saia: 2, recuo: 36, recolhe: 4, frisoDoTopo: 30, frisoAlt: 7, frisoSaida: 3.5,
   },
   frisoLateral: {
     /* faixa de 62,5 mm em y 493 a 555, no terço de baixo da porta com 150 mm de lataria até a soleira (era uma faixa larga em y 390 a 524, 134 mm); as pontas ficam em z 870 na frente e -777 atrás (eram 960 e -850 com o arco de raio 320; em 887 a da frente dobrava a seção na pele do pé do ombro), que é até onde a seção cabe antes do ombro do arco (mais perto o raio local passa a ser de 10 mm, menor que a meia-largura), e o cilindro do arco com 20 mm de folga as corta onde alcança */
@@ -200,7 +201,7 @@ export const TABELA = {
     puxador: { meiaLarg: 372, y0: 866, y1: 904, raioPonta: 16, faixaMeiaLarg: 652, faixaY0: 888, z0: -1898.2, z1: -1870.2, bisel: 2 },
     fechadura: { larg: 74, alt: 34, yCentro: 676, z0: -1883.8, z1: -1863.8, chanfro: 4 },
     /* o tubo nasce dentro do para-choque (z1, o pivô), 8 mm acima da base dele (y 322, era 358 com a base em 350), e sai por baixo dele, 14 graus para baixo, até z -2085 */
-    escapamento: { x: 540, y: 322, raio: 26, z0: -2012, z1: -1862, graus: 14 },
+    escapamento: { x: 540, y: 322, raio: 26, z0: -1980, z1: -1862, graus: 14 },
   },
 };
 
