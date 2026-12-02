@@ -501,9 +501,13 @@ export const TABELA = {
   forro_passo_graus: 6, // as estações do forro de cada arco, em graus de arco (eram 5, as da moldura)
   saia_passo: 130,
   saia_passo_porta: 400, // o passo das estações do trecho da saia sob cada porta, que é plano e sem corte (era 130)
-  parachoque_estacoes_lado: 4,
+  parachoque_lado_t: [0.4, 0.7, 1], // as estações da lateral do para-choque, em fração do caminho da quina à borda do alargamento
+  parachoque_descida_passos: 10, // os passos da descida do alargamento no para-choque (a saia leva `moldura_descida_passos`)
   parachoque_estacoes_quina: 8,
-  parachoque_passo_x: 100,
+  parachoque_passo_x: 600, // o passo máximo, em mm, entre as estações da reta do para-choque (eram 100: a seção da reta é a mesma, e só as feições pedem estação)
+  parachoque_estacao_da_quina: 100, // a estação da reta a esta distância da quina, onde a planta começa a curvar
+  placa_estacao_vizinha_dianteiro: 50, // a estação da reta a esta distância de cada borda do lugar da placa, por dentro: segura o canto do bolso
+  placa_estacao_vizinha_traseiro: 16, // a da traseira, no x dela (a reta traseira estreita com a seção); a malha densa dava 16 mm
   // lugares da placa (400 por 130), como bolsos nas retas dos para-choques, com o fundo recuado da superfície
   placa_meia_largura: 200,
   placa_dianteira_y0: 520,

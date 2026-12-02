@@ -1,0 +1,36 @@
+{
+ "sumidas": [],
+ "novas": [],
+ "faces": 242779,
+ "triangulosAntes": 492320,
+ "triangulosDepois": 481976,
+ "conferirMs": 223382,
+ "partes": [
+  {
+   "parte": "parachoqueDianteiro",
+   "antes": 26256,
+   "depois": 20688,
+   "toleranciaMm": 0.5,
+   "desvioMm": 0.3747,
+   "normalGraus": 89.79,
+   "fechada": [
+    true,
+    true
+   ],
+   "dentro": true
+  },
+  {
+   "parte": "parachoqueTraseiro",
+   "antes": 19480,
+   "depois": 14704,
+   "toleranciaMm": 0.5,
+   "desvioMm": 0.4001,
+   "normalGraus": 90,
+   "fechada": [
+    true,
+    true
+   ],
+   "dentro": true
+  }
+ ]
+}

@@ -109,22 +109,35 @@ export function fecharPeca(nome, grades) {
   return { nome, vertices, faces, vincos, cantos: [], posicoes: new Map(vertices.map((n) => [n, pos.get(n)])) };
 }
 
+/* As estações da reta de um para-choque, em fração da meia largura dela (de -1 a 1). A seção da reta é a mesma de ponta a ponta, e a subdivisão não muda
+   uma superfície que só anda em x: só ficam estações onde algo muda, nas duas pontas (a quina), nas duas bordas do lugar da placa, uma vizinha a
+   `vizinha` mm de cada borda, por dentro (a que segura o canto do bolso como a malha densa o segurava), uma a `parachoque_estacao_da_quina` mm da quina, e as que o passo máximo
+   `parachoque_passo_x` pede nos vãos que sobram. */
+export function estacoesDaReta(T, xReta, xPlaca, vizinha) {
+  const viz = xPlaca - vizinha / xReta; const perto = 1 - T.parachoque_estacao_da_quina / xReta;
+  const marcos = [...new Set([-1, -perto, -xPlaca, -viz, viz, xPlaca, perto, 1])].sort((a, b) => a - b);
+  const xs = [marcos[0]];
+  for (let i = 1; i < marcos.length; i += 1) {
+    const n = Math.max(1, Math.ceil(((marcos[i] - marcos[i - 1]) * xReta) / T.parachoque_passo_x - 1e-9));
+    for (let k = 1; k <= n; k += 1) xs.push(marcos[i - 1] + ((marcos[i] - marcos[i - 1]) * k) / n);
+  }
+  return xs;
+}
+
 /* As estações de um para-choque, da ponta de trás do lado -x à do lado +x: a lateral, a quina, a reta da frente (ou da traseira), a quina
-   e a lateral. A reta tem as estações a passo_x e as do lugar da placa; a quina e a lateral, as dadas. */
-export function estacoesDoParachoque(T, xReta, xPlaca, dsAlarg = []) {
-  const nL = T.parachoque_estacoes_lado; const nQ = T.parachoque_estacoes_quina;
-  const n = Math.round((2 * xReta) / T.parachoque_passo_x);
-  /* as estações da reta são frações da meia largura dela, que na traseira muda com a saída da seção; xPlaca é a fração em que cai o lugar da placa */
-  const xs = [...new Set([...Array.from({ length: n + 1 }, (_, k) => -1 + (2 * k) / n), -xPlaca, xPlaca])].sort((a, b) => a - b);
+   e a lateral. A reta tem as estações de `estacoesDaReta`; a quina e a lateral, as dadas. */
+export function estacoesDoParachoque(T, xReta, xPlaca, vizinha, dsAlarg = []) {
+  const nQ = T.parachoque_estacoes_quina;
+  const xs = estacoesDaReta(T, xReta, xPlaca, vizinha);
   const lado = (s, ts) => ts.map((t) => ({ tipo: 'lado', s, t }));
   const quina = (s, fs) => fs.map((fi) => ({ tipo: 'quina', s, phi: fi * (Math.PI / 2) }));
   const de = (n) => Array.from({ length: n }, (_, k) => (k + 1) / n);
   /* nas pontas da lateral, as estações do alargamento, da boca do arco para fora de um lado e para dentro do outro */
   const alarg = (s, ds) => ds.map((d) => ({ tipo: 'alargamento', s, d }));
   return [
-    ...alarg(-1, dsAlarg), ...lado(-1, de(nL).reverse()), ...quina(-1, de(nQ).reverse()),
+    ...alarg(-1, dsAlarg), ...lado(-1, T.parachoque_lado_t.slice().reverse()), ...quina(-1, de(nQ).reverse()),
     ...xs.map((fr) => ({ tipo: 'reta', fr })),
-    ...quina(1, de(nQ)), ...lado(1, de(nL)), ...alarg(1, dsAlarg.slice().reverse()),
+    ...quina(1, de(nQ)), ...lado(1, T.parachoque_lado_t), ...alarg(1, dsAlarg.slice().reverse()),
   ];
 }
 
@@ -178,6 +191,11 @@ export function derivarPlastico(T, f) {
   const dsAlarg = [...new Set([
     ...T.secao_moldura_subida.slice(1).map(([, d]) => d),
     ...Array.from({ length: T.moldura_descida_passos - 1 }, (_, i) => ressalto + ((i + 1) / T.moldura_descida_passos) * (larguraAlarg - ressalto)),
+  ])];
+  /* os para-choques levam menos passos na descida do alargamento que a saia (`parachoque_descida_passos`, e o mesmo passo igual em d) */
+  const dsAlargParachoque = [...new Set([
+    ...T.secao_moldura_subida.slice(1).map(([, d]) => d),
+    ...Array.from({ length: T.parachoque_descida_passos - 1 }, (_, i) => ressalto + ((i + 1) / T.parachoque_descida_passos) * (larguraAlarg - ressalto)),
   ])];
   const iRolo = T.secao_saia.findIndex(([u]) => u === saida(T.secao_saia));
   const yRolo = T.secao_saia[iRolo][1];
@@ -326,7 +344,7 @@ export function derivarPlastico(T, f) {
       return [e.s * (f.xMax + kLado * u), y, lerp(zc, zFimLado(y), e.t)];
     };
     const g = construirGrade({
-      nome: 'parachoqueDianteiro', estacoes: estacoesDoParachoque(T, xQuina, T.placa_meia_largura / xQuina, dsAlarg), linhas, posicao, dica: (c) => [c[0], 0, c[2] - 100],
+      nome: 'parachoqueDianteiro', estacoes: estacoesDoParachoque(T, xQuina, T.placa_meia_largura / xQuina, T.placa_estacao_vizinha_dianteiro, dsAlargParachoque), linhas, posicao, dica: (c) => [c[0], 0, c[2] - 100],
       vincosEm: T.parachoque_dianteiro_vincos.map((y) => sec.findIndex((p) => Math.abs(p[1] - y) < 1e-9)),
     });
     abrirBolso(g, {
@@ -352,7 +370,7 @@ export function derivarPlastico(T, f) {
       if (e.tipo === 'alargamento') return [e.s * (f.xMax + uContinua(e.d, y, kLadoTras * u)), y, zT - dzDe(T.arco_raio + e.d)(y)];
       return [e.s * (f.xMax + kLadoTras * u), y, lerp(zQuina, zFimLado(y), e.t)];
     };
-    const estsTras = estacoesDoParachoque(T, xQuina, T.placa_meia_largura / (xQuina - (1 - kLadoTras) * saida(T.secao_parachoque_traseiro)), dsAlarg);
+    const estsTras = estacoesDoParachoque(T, xQuina, T.placa_meia_largura / (xQuina - (1 - kLadoTras) * saida(T.secao_parachoque_traseiro)), T.placa_estacao_vizinha_traseiro, dsAlargParachoque);
     /* o degrau de carga é plano: onde o alargamento passa dele (a saída dele maior que a do degrau) o degrau some e a borda de cima fica aberta, na altura do degrau */
     const uDegrau = kLadoTras * sec.at(-1)[0];
     const passaDoDegrau = (e) => e.tipo === 'alargamento' && saidaAlarg(e.d) > uDegrau;
