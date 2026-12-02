@@ -800,9 +800,9 @@ export function passosFrenteTraseira(T, proxId, pele) {
     }
     return tab[tab.length - 1][1];
   };
-  /* curvas reais medidas na pele da chapa (Curva 1 traseira, Curva 3 bojo lateral, Curva 4 inclinação interna) */
+  /* curvas reais medidas na pele da chapa (Curva 1 traseira, Curva 3 bojo lateral, Curva 4 inclinação interna); o x de lado foi medido de novo em 2026-12-02, depois de o fim do vinco ir de x 777 para 799 na estação -1.850: a pele foi 4,5 mm para fora em y 678, 15 em 793, 16,5 em 853 e 5,7 em 906, e com o x de antes a lateral da lanterna ficava 8 a 22 mm dentro da chapa, que cortava a lente vista de trás */
   const tabZRear = [[584, -1869.1], [678, -1877.2], [793, -1885.7], [853, -1891.5], [906, -1896.4]];
-  const tabXSide = [[584, 800.9], [678, 789.1], [793, 776.3], [853, 765.7], [906, 737.9]];
+  const tabXSide = [[584, 800.9], [678, 793.6], [793, 791.3], [853, 782.2], [906, 743.6]];
   const tabZSide = [[584, -1800.6], [678, -1806.6], [793, -1819.2], [853, -1831.5], [906, -1850.4]];
   const xInt = (y) => 632 + 32 * Math.max(0, Math.min(1, (y - 584) / (906 - 584)));
 
