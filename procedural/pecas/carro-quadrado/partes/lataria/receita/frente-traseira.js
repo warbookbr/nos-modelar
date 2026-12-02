@@ -581,30 +581,33 @@ export function passosFrenteTraseira(T, proxId, pele) {
   const AMBAR_COLS = 28;
   const AMBAR_LINHAS = 24;
   const cantoMm = (r, d) => (d >= r ? 0 : r - Math.sqrt(Math.max(0, r * r - (r - Math.max(0, d)) ** 2)));
-  const yAmb0 = stD.y0 + am.molduraMm;
-  const yAmb1 = stD.y1 - am.molduraMm;
-  const faixaDoAmbar = (y, folga = 0) => {
+  /* o âmbar fica `molduraMm` mais `lenteClaraMm` dentro da borda do pisca em cima e embaixo; `dentroMm` dá o contorno de outra distância (a borda de dentro da moldura, onde começa a lente clara) */
+  const insetDoAmbar = am.molduraMm + (am.lenteClaraMm ?? 0);
+  const yAmb0 = stD.y0 + insetDoAmbar;
+  const yAmb1 = stD.y1 - insetDoAmbar;
+  const faixaDoAmbar = (y, folga = 0, dentroMm = insetDoAmbar) => {
     const L = caminho.comprimento(y);
-    const dCima = yAmb1 - folga - y;
-    const dBaixo = y - (yAmb0 + folga);
+    const dCima = stD.y1 - dentroMm - folga - y;
+    const dBaixo = y - (stD.y0 + dentroMm + folga);
     const frente = Math.max(cantoMm(am.cantos.frenteCima, dCima), cantoMm(am.cantos.frenteBaixo, dBaixo)) + folga;
     const tras = Math.max(0, Math.max(cantoMm(am.cantos.trasCima, dCima), cantoMm(am.cantos.trasBaixo, dBaixo)) - caminho.recuoDoFim(y)) + folga;
     return [0.012 + frente / L, 1 - tras / L];
   };
   /* o contorno fechado do âmbar (de baixo, da frente para trás; o lado de trás para cima; o de cima, de trás para a frente; o da frente para baixo), como [u, y] */
-  const contornoDoAmbar = (folga) => {
-    const ys = Array.from({ length: AMBAR_LINHAS + 1 }, (_, r) => yAmb0 + folga + ((yAmb1 - yAmb0 - 2 * folga) * r) / AMBAR_LINHAS);
-    const linha = (y) => { const [a, b] = faixaDoAmbar(y, folga); return Array.from({ length: AMBAR_COLS + 1 }, (_, i) => [a + ((b - a) * i) / AMBAR_COLS, y]); };
+  const contornoDoAmbar = (folga, dentroMm = insetDoAmbar) => {
+    const [y0c, y1c] = [stD.y0 + dentroMm, stD.y1 - dentroMm];
+    const ys = Array.from({ length: AMBAR_LINHAS + 1 }, (_, r) => y0c + folga + ((y1c - y0c - 2 * folga) * r) / AMBAR_LINHAS);
+    const linha = (y) => { const [a, b] = faixaDoAmbar(y, folga, dentroMm); return Array.from({ length: AMBAR_COLS + 1 }, (_, i) => [a + ((b - a) * i) / AMBAR_COLS, y]); };
     const baixo = linha(ys[0]);
     const cima = linha(ys[AMBAR_LINHAS]).reverse();
-    const tras = ys.slice(1, -1).map((y) => [faixaDoAmbar(y, folga)[1], y]);
-    const frente = ys.slice(1, -1).map((y) => [faixaDoAmbar(y, folga)[0], y]).reverse();
+    const tras = ys.slice(1, -1).map((y) => [faixaDoAmbar(y, folga, dentroMm)[1], y]);
+    const frente = ys.slice(1, -1).map((y) => [faixaDoAmbar(y, folga, dentroMm)[0], y]).reverse();
     return { pts: [...baixo, ...tras, ...cima, ...frente], n: { baixo: baixo.length, tras: tras.length, cima: cima.length } };
   };
   /* a moldura clara em anel, da borda de fora do pisca (u de 0 a 1, y da moldura) ao contorno do âmbar 1 mm para dentro dele: cada lado do âmbar vai ao lado de fora inteiro, de canto a canto (em baixo e em cima, o u da linha estica de 0 a 1; atrás e na frente, a altura estica da moldura de baixo à de cima), de modo que os cantos de fora, que o fim do caminho arredonda, têm pontos a cada 6 mm de altura (pelo raio a partir do meio, a corda entre o último ponto de cima e o primeiro de trás cortava o canto, que media uns 8 mm a mais de raio);
      duas camadas (`offFora` e `offTras` pela normal da pele) fechadas pelas paredes de fora e de dentro (uma folha inteira atrás da lente transparente apareceria através dela) */
   const anelDaMoldura = (id, offFora, offTras) => {
-    const { pts: dentro, n } = contornoDoAmbar(1);
+    const { pts: dentro, n } = contornoDoAmbar(1, am.molduraMm);
     const yB = stD.y0 - MOLDURA_DO_PISCA_MM;
     const yC = stD.y1 + MOLDURA_DO_PISCA_MM;
     const yD0 = dentro[0][1];
@@ -619,6 +622,10 @@ export function passosFrenteTraseira(T, proxId, pele) {
       if (k < n.baixo + n.tras + n.cima) return [estica(u, uC0, uC1), yC];
       return [0, altura(y)];
     });
+    return anelEntre(id, fora, dentro, offFora, offTras);
+  };
+  /* um anel fechado entre dois contornos [u, y] com o mesmo número de pontos, em duas camadas (`offFora` e `offTras` pela normal da pele) fechadas pelas paredes de fora e de dentro */
+  const anelEntre = (id, fora, dentro, offFora, offTras) => {
     const N = dentro.length;
     const vs = [];
     for (const [pts, off] of [[fora, offFora], [dentro, offFora], [fora, offTras], [dentro, offTras]]) for (const [u, y] of pts) vs.push(amostrarPeleFrente(u, y, off));
@@ -638,6 +645,15 @@ export function passosFrenteTraseira(T, proxId, pele) {
     return ['subdivisao', { origemId: id, niveis: 0, vertices: vs, faces: vol > 0 ? faces : faces.map((f) => [...f].reverse()) }];
   };
   emitirParFrente('setaDianteira', (id) => anelDaMoldura(id, 2.4, -6), 'bordaVidroFarol');
+  /* a lente clara entre a moldura e o âmbar (`ambar.lenteClaraMm`), com o material da lente do farol: uma faixa embaixo e outra em cima, da borda de dentro da moldura até 1 mm sob o âmbar, 0,2 mm atrás da moldura, que entra 1 mm sobre ela, com o u de cada linha o do contorno de dentro da moldura (na frente e atrás o âmbar já vai à moldura) */
+  if (am.lenteClaraMm) {
+    const faixaDaLente = (y) => faixaDoAmbar(y, 0, am.molduraMm);
+    /* atrás da lente, a máscara prateada do farol, como nele: só com a lente a faixa mostrava o fundo escuro do pisca, e a parte clara da foto é branca */
+    for (const [ya, yb] of [[stD.y0 + am.molduraMm, yAmb0 + 1], [yAmb1 - 1, stD.y1 - am.molduraMm]]) {
+      emitirParFrente('setaDianteira', (id) => faixaCurvaFrente(id, 0, 1, ya, yb, 2.2, 1.7, 0, 0, AMBAR_COLS, 4, 0, faixaDaLente), 'lenteFarol');
+      emitirParFrente('setaDianteira', (id) => faixaCurvaFrente(id, 0, 1, ya, yb, 1.6, -5.8, 0, 0, AMBAR_COLS, 4, 0, faixaDaLente), 'mascaraPrataFarol');
+    }
+  }
   /* 3. Lente âmbar transparente com ESTRIAS HORIZONTAIS reais revelando o brilho interno do refletor, no contorno de cantos redondos */
   emitirParFrente('setaDianteira', (id) => faixaCurvaFrente(id, 0.012, 1.0, yAmb0, yAmb1, 3.2, -4, 0.018, 2.5, AMBAR_COLS, AMBAR_LINHAS, 0, faixaDoAmbar), 'setaAmbar');
 
