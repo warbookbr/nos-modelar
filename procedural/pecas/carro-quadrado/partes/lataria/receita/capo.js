@@ -1,6 +1,7 @@
 /* carro-quadrado/lataria/receita/capo.js — capô como peça separada real (gaiola quad com vincos longitudinais, dobra frontal de lombada e rasgos de respiro cortados na malha). */
 import { gaiolaPorRede } from '../../../../../nucleo/gaiola-por-rede.js';
 import { m, subidaDaFrente } from './chapa.js';
+import { curvaCentripeta } from '../../../../../nucleo/gaiola-interpolada.js';
 
 const NIVEIS_CAPO = ['borda', 'canal', 'vinco', 'eixo'];
 
@@ -92,7 +93,71 @@ export function derivarCapo(T) {
     interior: false,
     liso: false,
   });
-  return { rede };
+  return { rede, borda: est.map((s) => [s.borda[0], s.borda[1], s.z]) };
+}
+
+/* a parede do vão do capô na chapa, em x, numa reta de x 701,5 em z 1.950 a 744 em z 848 (o capô + 4 mm de fenda) */
+const VAO_CAPO = { xF: 701.5, zF: 1950, xT: 744, zT: 848 };
+const xDoVaoDoCapo = (z) => VAO_CAPO.xT + ((VAO_CAPO.xF - VAO_CAPO.xT) * (z - VAO_CAPO.zT)) / (VAO_CAPO.zF - VAO_CAPO.zT);
+
+/* a vedação da fresta lateral do capô (`T.vedacaoCapo`): uma tira escura que corre sob a borda do capô, da ponta do lábio ao pé do para-brisa, e fecha por baixo a fenda de 4 mm entre o capô e a chapa, que de cima mostrava o chão e de frente o interior oco do carro.
+   A seção, a cada `passoMm` ao longo da borda (a curva da borda do capô pelas estações dele), fica no plano perpendicular a ela, com a profundidade medida pela normal da borda no plano yz: uma alma dentro da fenda, `folgaMm` longe das duas paredes, de `almaTopoMm` a `fundoMm` abaixo da pele do capô, uma aba sob a borda do capô, `abaMm` para dentro, de `abaTopoMm` a `abaFundoMm` (a face de dentro do capô fica 6 mm abaixo da pele), e outra sob a borda da chapa, `abaMm` para fora, de `abaDeForaTopoMm` a `fundoMm`; nada dela encosta na chapa nem no capô */
+export function passosVedacaoDoCapo(T, capoDerivado, proxId) {
+  const v = T.vedacaoCapo;
+  const curva = curvaCentripeta(capoDerivado.borda, 'bordaDoCapo');
+  const n = Math.max(2, Math.ceil(curva.comprimento / v.passoMm));
+  const amostras = Array.from({ length: n + 1 }, (_, k) => curva.naFracao(k / n));
+  const verts = [];
+  const faces = [];
+  const prisma = (secao) => {
+    /* secao(p, ny, nz) -> 4 vértices [x, y, z] da seção no ponto p, no sentido da volta; um prisma fechado por duas tampas */
+    const base = verts.length;
+    amostras.forEach((p, k) => {
+      const a = amostras[Math.max(0, k - 1)];
+      const b = amostras[Math.min(n, k + 1)];
+      const ty = b[1] - a[1];
+      const tz = b[2] - a[2];
+      const l = Math.hypot(ty, tz) || 1;
+      verts.push(...secao(p, tz / l, -ty / l));
+    });
+    for (let k = 0; k < n; k += 1) {
+      for (let j = 0; j < 4; j += 1) {
+        const a = base + k * 4 + j;
+        const b = base + k * 4 + ((j + 1) % 4);
+        faces.push([a, b, b + 4, a + 4]);
+      }
+    }
+    faces.push([base + 3, base + 2, base + 1, base + 0]);
+    faces.push([base + n * 4, base + n * 4 + 1, base + n * 4 + 2, base + n * 4 + 3]);
+  };
+  const ponto = (p, x, d, ny, nz) => [m(x), m(p[1] + ny * d), m(p[2] + nz * d)];
+  /* a alma, dentro da fenda */
+  prisma((p, ny, nz) => {
+    const x0 = p[0] + v.folgaMm;
+    const x1 = xDoVaoDoCapo(p[2]) - v.folgaMm;
+    return [ponto(p, x0, v.almaTopoMm, ny, nz), ponto(p, x1, v.almaTopoMm, ny, nz), ponto(p, x1, v.fundoMm, ny, nz), ponto(p, x0, v.fundoMm, ny, nz)];
+  });
+  /* a aba, sob a borda do capô */
+  prisma((p, ny, nz) => {
+    const x0 = p[0] - v.abaMm;
+    const x1 = p[0] + v.folgaMm;
+    return [ponto(p, x0, v.abaTopoMm, ny, nz), ponto(p, x1, v.abaTopoMm, ny, nz), ponto(p, x1, v.abaFundoMm, ny, nz), ponto(p, x0, v.abaFundoMm, ny, nz)];
+  });
+  /* a aba de fora, sob a borda da chapa, mais funda que a face de dentro dela (8 mm abaixo da pele da chapa, que fica até 3 mm abaixo da do capô junto da fenda): fecha a frincha entre a alma e a parede da chapa */
+  prisma((p, ny, nz) => {
+    const x0 = xDoVaoDoCapo(p[2]) - v.folgaMm;
+    const x1 = xDoVaoDoCapo(p[2]) + v.abaMm;
+    return [ponto(p, x0, v.abaDeForaTopoMm, ny, nz), ponto(p, x1, v.abaDeForaTopoMm, ny, nz), ponto(p, x1, v.fundoMm, ny, nz), ponto(p, x0, v.fundoMm, ny, nz)];
+  });
+  const id = proxId();
+  const o = { op: 'subdivisao', id };
+  const idE = proxId();
+  return [
+    ['subdivisao', { origemId: id, niveis: 0, vertices: verts, faces }],
+    ['espelha', { eixo: 'x', origemId: idE, derivaDe: o, sel: { origem: o } }],
+    ['parte', { nome: 'capo', material: 'plasticoPreto', sel: { origem: o } }],
+    ['parte', { nome: 'capo', material: 'plasticoPreto', sel: { origem: { op: 'espelha', id: idE, de: o } } }],
+  ];
 }
 
 /* gera uma malha fechada composta por um único bloco de prismas verticais para cortar rasgos reais de respiro na chapa do capô */
@@ -152,8 +217,8 @@ export function passoVaoCapoNaChapa(T, proxId, origemChapa, recortesExtras = { p
   const yC0 = yF1 - 2;
   const idFerrC = proxId();
   const idSubC = proxId();
-  const xF = 701.5; // em z = 1950 (a reta de x 744 em z 848 a 698 em z 2040, a mesma de antes: capô + 4 mm de fenda)
-  const xT = 744; // em z = 848  (alinhado com x = 740 do capô + 4 mm de fenda)
+  const xF = xDoVaoDoCapo(1950); // a reta de x 744 em z 848 a 698 em z 2040, a mesma de antes: capô + 4 mm de fenda
+  const xT = xDoVaoDoCapo(848); // alinhado com x = 740 do capô + 4 mm de fenda
   const vC = [
     [m(-xT), m(yC0), m(848)], [m(xT), m(yC0), m(848)], [m(xF), m(yC0), m(1950)], [m(-xF), m(yC0), m(1950)],
     [m(-xT), m(990), m(848)], [m(xT), m(990), m(848)], [m(xF), m(990), m(1950)], [m(-xF), m(990), m(1950)],

@@ -5,7 +5,7 @@ import { m, derivarChapa, projetarVista, contornoComFilete } from './receita/cha
 import { rebaixoPorContorno } from '../../../../nucleo/rebaixo-por-contorno.js';
 import { derivarParachoques, passosParachoques } from './receita/parachoques.js';
 import { ALIASES_FRENTE_TRASEIRA, passosFrenteTraseira, recortesDoPiscaNaChapa } from './receita/frente-traseira.js';
-import { derivarCapo, passosCapo, passoVaoCapoNaChapa } from './receita/capo.js';
+import { derivarCapo, passosCapo, passoVaoCapoNaChapa, passosVedacaoDoCapo } from './receita/capo.js';
 import { passosAcabamentos } from './receita/acabamentos.js';
 import { passosTeto } from './receita/teto.js';
 import { peleDaChapa, contornosDaPorta, naPeleDeTras } from './receita/coluna.js';
@@ -44,6 +44,8 @@ export const TABELA = {
   /* a ponta do capô vista de lado é redonda: do lábio, 2 mm acima do farol, a frente do capô sobe num quarto de elipse até a estação de z 1.820, `comprimentoMm` atrás da ponta, com estações a mais nos ângulos `angulos`; o canto da frente da chapa ao lado (`f_canto`) segue a mesma elipse. Na foto de lado o nariz começa uns 93 mm atrás da ponta; o raio de lá (uns 140 mm no plano central) não cabe na altura que o capô tem acima do farol (uns 50 mm), e a curva fica mais fechada embaixo */
   /* `labioSobeMm`: o lábio sobe esse tanto além dos 2 mm sobre o farol que já tinha: com a ponta redonda, a face de dentro do capô (6 mm para dentro da curva) descia 0,8 mm dentro do farol junto do lábio */
   /* `quinaNaElipse`: a borda da chapa junto do capô desce pela mesma elipse até o lábio, para a dobra do para-lama ao lado ficar alinhada com a da ponta do capô (item (4) da decisão de 2026-12-02) */
+  /* a vedação da fresta lateral do capô: tira escura sob a fenda de 4 mm entre o capô e a chapa, da ponta do lábio ao pé do para-brisa, com uma alma dentro da fenda (de 2,5 a 15 mm abaixo da pele do capô, 0,6 mm longe de cada parede), uma aba de 5 mm sob a borda do capô (de 7,5 a 10 mm) e outra sob a borda da chapa (de 13 a 15 mm, abaixo da face de dentro dela, que fica a até 11 mm); fecha a vista do chão de cima e do interior oco de frente (item (4) da decisão de 2026-12-02) */
+  vedacaoCapo: { folgaMm: 0.6, almaTopoMm: 2.5, abaTopoMm: 7.5, abaFundoMm: 10, abaDeForaTopoMm: 13, fundoMm: 15, abaMm: 5, passoMm: 10 },
   narizDoCapo: { comprimentoMm: 88, angulos: [30, 60], labioSobeMm: 3, quinaNaElipse: { aFrenteMm: 5 } },
   frente: [
     [0, 300, 1859.1],
@@ -380,6 +382,7 @@ export function gerarPassos(T) {
     ['material', { usa: 'lataria', sel: selFinal }],
     ...passosPortas,
     ...passosCapo(capo, proxId),
+    ...passosVedacaoDoCapo(T, capo, proxId),
     ...passosParachoques(T, varridos, proxId, passosChapa, rede.pontos, aliasesChapa),
     ...passosFrenteTraseira(T, proxId, pele),
     ...passosRodas(T, forros, proxId),
