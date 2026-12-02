@@ -138,6 +138,61 @@ function comEstacoesDaColuna(T) {
   return { ...T, secoesIntermediarias: intermediarias };
 }
 
+/* o canto da frente do teto (`T.cantoDoTetoNaFrente`): vista de lado, a quina e o eixo da coluna do para-brisa (a reta das estações de `T.coluna.entre`) viram teto (a reta da estação de cima da coluna à seguinte) num arco de `raio`, tangente às duas retas, com a estação de cima da coluna posta no arco e as de `estacoes` a mais nele (os outros níveis delas interpolados entre as vizinhas); sem ele a dobra ficava na estação de cima, num raio que só a curva longitudinal dava, e saía uns 17 mm para fora do arco do canto do vidro da porta, que ela devia acompanhar (medido na foto de lado em 2026-12-02: a faixa da beira do teto ao vidro tem 118 mm na coluna, 114 no canto e 100 no teto; no modelo tinha 90, 108 e 92) */
+function comCantoDoTetoNaFrente(T) {
+  const ct = T.cantoDoTetoNaFrente;
+  if (!ct) return T;
+  const [zA, zC] = T.coluna.entre;
+  const zs = T.estacoes;
+  const zR = zs[zs.indexOf(zC) + 1];
+  const secoes = { ...T.secoes };
+  const inter = { ...(T.secoesIntermediarias ?? {}) };
+  const sec = (z) => secoes[String(z)] ?? inter[String(z)];
+  /* o arco de um nível (y em função de z) pelas três estações: a de baixo da coluna, a do canto e a do teto */
+  const arcoDe = (yA, yC, yR, zA) => {
+    const u1 = [zA - zC, yA - yC];
+    const u2 = [zR - zC, yR - yC];
+    const n1 = Math.hypot(...u1);
+    const n2 = Math.hypot(...u2);
+    const a = u1.map((c) => c / n1);
+    const b = u2.map((c) => c / n2);
+    const meio = Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1]))) / 2;
+    const t = ct.raio / Math.tan(meio);
+    const bis = [a[0] + b[0], a[1] + b[1]];
+    const nb = Math.hypot(...bis);
+    const centro = [zC + (bis[0] / nb) * (ct.raio / Math.sin(meio)), yC + (bis[1] / nb) * (ct.raio / Math.sin(meio))];
+    const z1 = zC + a[0] * t;
+    const z2 = zC + b[0] * t;
+    return (z) => {
+      if (z >= z1) return yC + ((yA - yC) * (z - zC)) / (zA - zC);
+      if (z <= z2) return yC + ((yR - yC) * (z - zC)) / (zR - zC);
+      return centro[1] + Math.sqrt(Math.max(0, ct.raio ** 2 - (z - centro[0]) ** 2));
+    };
+  };
+  const [sA, sC, sR] = [sec(zA), sec(zC), sec(zR)];
+  /* com o pé subido pela coluna (`peNaColuna`), a reta da coluna parte do z do nó da quina e do eixo do pé */
+  const eixo = arcoDe(sA[6], sC[6], sR[6], T.peNaColuna?.z === zA ? T.peNaColuna.eixo : zA);
+  const quina = arcoDe(sA[5][1], sC[5][1], sR[5][1], T.peNaColuna?.z === zA ? T.peNaColuna.quina : zA);
+  const todas = () => [...Object.keys(secoes), ...Object.keys(inter)].map(Number);
+  for (const z of ct.estacoes) {
+    const za = Math.min(...todas().filter((q) => q > z));
+    const zb = Math.max(...todas().filter((q) => q < z));
+    const a = sec(za);
+    const b = sec(zb);
+    const t = (za - z) / (za - zb);
+    const mistura = (p, q) => p + (q - p) * t;
+    inter[String(z)] = a.map((p, i) => (Array.isArray(p) ? [mistura(p[0], b[i][0]), mistura(p[1], b[i][1])] : mistura(p, b[i])));
+  }
+  for (const z of [zC, ...ct.estacoes]) {
+    const alvo = secoes[String(z)] ? secoes : inter;
+    const s = [...alvo[String(z)]];
+    s[5] = [s[5][0], quina(z)];
+    s[6] = eixo(z);
+    alvo[String(z)] = s;
+  }
+  return { ...T, secoes, secoesIntermediarias: inter };
+}
+
 /* a traseira vista de lado desce numa reta paralela à borda de trás do vidro lateral traseiro (a linha do meio da borracha, do canto de cima ao de baixo em `T.vidros.lateralTraseiro`), `faixaMm` para fora da borda de fora da borracha (`borrachaMm` da linha do meio), na perpendicular: o eixo (o centro do teto e da tampa) das estações de `T.traseiraInclinada.estacoes` cai nessa reta, e a quina fica `quinaAbaixoMm` abaixo dele; o canto com o teto é um arco de `canto.raio` tangente à reta e à altura do teto (o eixo da estação `canto.teto`), e as estações de `canto.estacoes` entram como intermediárias, com os outros níveis interpolados entre as vizinhas. Antes a traseira descia a uns 36 graus da vertical, mais em pé que o vidro (48,5), e a faixa ia de 160 mm em cima a 102 embaixo */
 function comTraseiraInclinada(T) {
   const ti = T.traseiraInclinada;
@@ -233,7 +288,7 @@ export function derivarChapa(T) {
   const chave = JSON.stringify(T);
   if (!MEMORIA_DA_CHAPA.has(chave)) {
     if (MEMORIA_DA_CHAPA.size >= 4) MEMORIA_DA_CHAPA.delete(MEMORIA_DA_CHAPA.keys().next().value);
-    const Td = comTraseiraInclinada(comEstacoesDaColuna(comFrenteErguida(T)));
+    const Td = comTraseiraInclinada(comCantoDoTetoNaFrente(comEstacoesDaColuna(comFrenteErguida(T))));
     MEMORIA_DA_CHAPA.set(chave, { ...calcularChapa(Td), traseira: Td.traseiraDerivada ?? null });
   }
   return MEMORIA_DA_CHAPA.get(chave);
