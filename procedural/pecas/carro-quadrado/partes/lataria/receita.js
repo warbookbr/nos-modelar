@@ -192,7 +192,8 @@ export const TABELA = {
     ripas: { x: [-264, -88, 88, 264], largura: 30, altura: 10 },
   },
   traseiraPecas: {
-    lanterna: { x0: 655, x1: 776, yRe: [598, 668], yFreio: [668, 793], ySeta: [793, 868], zCarc0: -1923, zCarc1: -1833, zFrente: -1935, zTras: -1839 },
+    /* as faixas da lente da lanterna, em y, lidas na foto de lado (perfil de cor junto da borda de trás, x 1.214 da foto, a 3,2 mm/px e do centro da roda de trás): a base em 613 (era 588), o topo da faixa de baixo (ré e freio) em 691 (era 677), o da do meio (freio) em 777 (era 792), o sulco entre as duas âmbar em 833 a 839, na altura do vinco da lateral (era 852 a 858), e o topo em 903, como antes; a lente tinha 315 mm de altura, contra 290 na foto (item (5) do pedido de 2026-12-02); a carcaça preta continua de 586, e entre o topo do para-choque (599) e a base da lente ela aparece escura, como a faixa escura de uns 13 mm da foto */
+    lanterna: { faixas: { base: 613, reTopo: 691, freioTopo: 777, sulco: [833, 839], topo: 903 } },
     /* a região da placa, de cima para baixo: a faixa preta de lanterna a lanterna (y 888 a 904, o topo das lanternas), o puxador largo de pontas redondas pendurado nela
        (y 866 a 904), que é a borda de cima do rebaixo; o rebaixo em trapézio mais estreito embaixo (y 708 a 870), com a placa na metade de cima das lanternas (y 733 a 853),
        e a fechadura retangular logo abaixo do rebaixo (y 659 a 693); tudo isso sobe 58 mm e acompanha a face de trás inclinada 5 graus (a foto de lado tem a lanterna 55 a 72 mm mais alta) */

@@ -956,25 +956,29 @@ export function passosFrenteTraseira(T, proxId, pele) {
     marcar('lanternaTraseira', mat, { origem: { op: 'espelha', id: idE, de: o } });
   };
 
-  /* 1. Carcaça interna preta e vedação perimetral ultrafina (sem moldura grossa na lateral) */
-  emitirPar((id) => faixaCurva(id, 0.0, 0.995, 586, 905, 1.8, -24, 0.008, 1.0, 10, true), 'plasticoPreto');
+  /* as alturas das faixas da lente saem de `traseiraPecas.lanterna.faixas`: a base, o topo da faixa de baixo (ré e freio), o da do meio (freio), o sulco entre as duas âmbar e o topo */
+  const fx = t.lanterna.faixas;
+  const [s0, s1] = fx.sulco;
+
+  /* 1. Carcaça interna preta e vedação perimetral ultrafina (sem moldura grossa na lateral); fica de 586 a 2 mm acima do topo, abaixo da base da lente, onde o para-choque entra nela */
+  emitirPar((id) => faixaCurva(id, 0.0, 0.995, 586, fx.topo + 2, 1.8, -24, 0.008, 1.0, 10, true), 'plasticoPreto');
 
   /* 2. Refletor metálico cromado atrás das lentes translúcidas (dá profundidade óptica real através dos prismas) */
-  emitirPar((id) => faixaCurva(id, 0.04, 0.72, 592, 897, 1.9, -4, 0.01, 1.0, 6, true), 'refletorLanterna');
+  emitirPar((id) => faixaCurva(id, 0.04, 0.72, fx.base + 4, fx.topo - 6, 1.9, -4, 0.01, 1.0, 6, true), 'refletorLanterna');
 
-  /* 3. Duas faixas âmbar no topo separadas pelo sulco contínuo em V alinhado ao vinco horizontal da lateral (y = 794..800) */
-  emitirPar((id) => faixaCurva(id, 0.012, 1.0, 858, 903, 5.2, -6, 0.014, 2.2, 14, true), 'lanternaSeta');
-  emitirPar((id) => faixaCurva(id, 0.012, 1.0, 851.5, 858.5, 2.8, -6, 0.008, 0.5, 10, false), 'lanternaSulco');
-  emitirPar((id) => faixaCurva(id, 0.012, 1.0, 794, 852, 5.2, -6, 0.014, 2.0, 10, false), 'lanternaSeta');
+  /* 3. Duas faixas âmbar no topo separadas pelo sulco contínuo em V, na altura do vinco da lateral junto da lanterna */
+  emitirPar((id) => faixaCurva(id, 0.012, 1.0, s1 - 0.5, fx.topo, 5.2, -6, 0.014, 2.2, 14, true), 'lanternaSeta');
+  emitirPar((id) => faixaCurva(id, 0.012, 1.0, s0 - 0.5, s1 + 0.5, 2.8, -6, 0.008, 0.5, 10, false), 'lanternaSulco');
+  emitirPar((id) => faixaCurva(id, 0.012, 1.0, fx.freioTopo + 2, s0 + 0.5, 5.2, -6, 0.014, 2.0, 10, false), 'lanternaSeta');
 
   /* 4. Faixa vermelha central (freio/posição) envolvendo todo o canto até a lateral */
-  emitirPar((id) => faixaCurva(id, 0.012, 1.0, 679, 792, 5.2, -6, 0.014, 2.0, 10, false), 'lanternaFreio');
+  emitirPar((id) => faixaCurva(id, 0.012, 1.0, fx.reTopo + 2, fx.freioTopo, 5.2, -6, 0.014, 2.0, 10, false), 'lanternaFreio');
 
   /* 5. Faixa inferior: vermelho envolvendo a lateral, a base sob a ré e a borda interna, com a luz de ré cristal embutida */
-  emitirPar((id) => faixaCurva(id, 0.012, 1.0, 588, 601, 5.2, -6, 0.014, 1.6, 10, false), 'lanternaFreio');
-  emitirPar((id) => faixaCurva(id, 0.012, 0.095, 600, 677, 5.2, -6, 0.008, 1.6, 2, false), 'lanternaFreio');
-  emitirPar((id) => faixaCurva(id, 0.44, 1.0, 600, 677, 5.2, -6, 0.014, 1.8, 7, false), 'lanternaFreio');
-  emitirPar((id) => faixaCurva(id, 0.10, 0.435, 602, 675, 5.1, -6, 0.010, 1.8, 4, false), 'lanternaRe');
+  emitirPar((id) => faixaCurva(id, 0.012, 1.0, fx.base, fx.base + 13, 5.2, -6, 0.014, 1.6, 10, false), 'lanternaFreio');
+  emitirPar((id) => faixaCurva(id, 0.012, 0.095, fx.base + 12, fx.reTopo, 5.2, -6, 0.008, 1.6, 2, false), 'lanternaFreio');
+  emitirPar((id) => faixaCurva(id, 0.44, 1.0, fx.base + 12, fx.reTopo, 5.2, -6, 0.014, 1.8, 7, false), 'lanternaFreio');
+  emitirPar((id) => faixaCurva(id, 0.10, 0.435, fx.base + 14, fx.reTopo - 2, 5.1, -6, 0.010, 1.8, 4, false), 'lanternaRe');
 
   // --- PLACA TRASEIRA ---
   const idPlacaT = proxId();

@@ -752,11 +752,11 @@
         ],
         [
           793,
-          590,
+          613,
           -1875
         ]
       ],
-      "nota": "a olho na foto, a 1 px de erro (3,2 mm); canto de trás da lanterna visto de lado"
+      "nota": "a olho na foto, a 1 px de erro (3,2 mm); canto de trás da lanterna visto de lado; ponto do modelo atualizado em 2026-12-02 (D69), depois da mudança da base da lente para 613 (era 590)"
     },
     {
       "item": 3,
@@ -809,11 +809,11 @@
         ],
         [
           793,
-          590,
+          613,
           -1875
         ]
       ],
-      "nota": "a borda de trás da lanterna, que na foto segue a da lateral até o para-choque"
+      "nota": "a borda de trás da lanterna, que na foto segue a da lateral até o para-choque; ponto do modelo atualizado em 2026-12-02 (D69), depois da mudança da base da lente para 613 (era 590)"
     },
     {
       "item": 3,
@@ -832,16 +832,16 @@
       "modelo": [
         [
           775,
-          590,
+          613,
           -1901
         ],
         [
           793,
-          590,
+          613,
           -1875
         ]
       ],
-      "nota": "quanto a base da lanterna fica mais à frente que o topo dela"
+      "nota": "quanto a base da lanterna fica mais à frente que o topo dela; ponto do modelo atualizado em 2026-12-02 (D69), depois da mudança da base da lente para 613 (era 590)"
     },
     {
       "item": "F6-T",
@@ -1767,6 +1767,90 @@
         ]
       ],
       "nota": "item (1) do pedido de 2026-12-02: o âmbar com 110 mm, a moldura de 14,7 mm em cima e embaixo (era 5,5); na foto, por tom, como na medida D62"
+    },
+    {
+      "item": "D69",
+      "nome": "altura da lente da lanterna de trás vista de lado",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          1214,
+          313.5
+        ],
+        [
+          1214,
+          222.5
+        ]
+      ],
+      "modelo": [
+        [
+          790,
+          613,
+          -1880
+        ],
+        [
+          775,
+          903,
+          -1901
+        ]
+      ],
+      "nota": "item (5) do pedido de 2026-12-02: na foto, por cor (vermelho menos azul acima de 30) em x 1.200 a 1.224, do topo do âmbar (222,5) à base do vermelho (313,5); no modelo, o y mínimo e o máximo das lentes na malha (eram 588 e 903, 315 mm)"
+    },
+    {
+      "item": "D69",
+      "nome": "sulco entre as duas faixas âmbar da lanterna de trás, em relação ao centro da roda de trás",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          972,
+          414.5
+        ],
+        [
+          1214,
+          244
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          290,
+          -1125
+        ],
+        [
+          790,
+          836,
+          -1885
+        ]
+      ],
+      "nota": "item (5) do pedido de 2026-12-02: na foto, a faixa escura entre as duas âmbar, em y 243 a 245 em x 1.214 (o vinco da lateral, junto da lanterna, fica em 245); no modelo, o meio do sulco (era 855)"
+    },
+    {
+      "item": "D69",
+      "nome": "divisa do âmbar com o vermelho da lanterna de trás, em relação ao centro da roda de trás",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          972,
+          414.5
+        ],
+        [
+          1214,
+          262
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          290,
+          -1125
+        ],
+        [
+          790,
+          778,
+          -1880
+        ]
+      ],
+      "nota": "item (5) do pedido de 2026-12-02: na foto, onde a cor passa de âmbar a vermelho em x 1.214; no modelo, o meio da fresta de 2 mm entre a faixa vermelha (até 777) e a âmbar (de 779; era 793)"
     }
   ]
 }
