@@ -39,6 +39,8 @@ export const TABELA = {
     /* o teto fica alto até aqui e a dobra para a traseira e para a coluna D fica entre esta estação e -1620: sem ela o teto descia 100 mm desde -1125, numa rampa larga acima do vidro traseiro, e a borda do teto deixava de correr paralela ao topo do vidro lateral antes do canto dele (z -1435) */
     '-1480': [[787.8, 257.2], [817.8, 425.7], [832.8, 630.6], [822, 832], [773, 944.3], [618, null], null],
   },
+  /* a frente erguida: a cintura, a quina e o eixo das seções (o topo do para-lama e o capô), a cintura do contorno da frente e o capô sobem `mm` de z `plenaAte` para a frente, e linearmente menos até zero no pé do para-brisa (`zeroEm`), sem mexer no vinco; o farol, a grade, o pisca e o topo do para-choque da frente sobem o mesmo nas suas alturas (item (3) da decisão de 2026-12-02: na foto de lado a fresta do capô, a moldura do pisca, o canto do capô e o topo do para-choque ficam 41 a 51 mm acima dos do modelo). O pé do para-brisa fica: subi-lo leva junto o para-brisa, a coluna e o quebra-vento */
+  frenteErguida: { mm: 45, plenaAte: 1550, zeroEm: 832 },
   frente: [
     [0, 300, 1859.1],
     [0, 425, 1910],
@@ -71,7 +73,8 @@ export const TABELA = {
     ombro: { baseMm: 12, anelMm: 12, faixas: [{ larguraMm: 24, deslocamentoMm: 20 }, { larguraMm: 30, deslocamentoMm: 0, vinco: 0.5 }], aba: { profundidadeMm: 26, anguloGraus: 60, vinco: 0.6 } },
     /* o raio do contorno do vão: 380 (era 320) para a abertura ter os 352 a 371 mm da foto de lado em volta do centro da roda (a aba tira uns 11 mm), com o ombro junto, a mesma largura fora do contorno (análise de 2026-12-01, decidido pela pessoa em 2026-12-02) */
     /* `yBase`: a altura da ponta da frente e da de trás do contorno; do lado em que o para-choque encosta no arco, ela é a da soleira da estação vizinha (1.720 e -1.620), acima da base do para-choque, para não sobrar lataria à vista embaixo dele. `modulacaoDoOmbro`: o fator do deslocamento do ombro ao longo do contorno (s de 0, a ponta da frente, a 1, a de trás); ele vai a zero por baixo do para-choque, e o ombro termina no topo dele, como na foto de lado (item (2) da decisão de 2026-12-02) */
-    dianteiro: { z: 1235, y: 290, raio: 380, lados: 32, yBase: [300, 255], modulacaoDoOmbro: [[0, 0], [0.14, 0], [0.20, 1], [0.82, 1], [1, 0.30]] },
+    /* o do arco da frente vai a zero em s 0,19 e volta inteiro em 0,25, onde o contorno cruza o topo do para-choque da frente (y 569, a 47 graus do centro da roda; com o topo em 524 era 0,14 e 0,20) */
+    dianteiro: { z: 1235, y: 290, raio: 380, lados: 32, yBase: [300, 255], modulacaoDoOmbro: [[0, 0], [0.19, 0], [0.25, 1], [0.82, 1], [1, 0.30]] },
     traseiro: { z: -1125, y: 290, raio: 380, lados: 32, yBase: [255, 330], modulacaoDoOmbro: [[0, 0.30], [0.18, 1], [0.74, 1], [0.80, 0], [1, 0]] },
   },
   /* as quatro rodas do `andaime.json` (centro em x ±682,5, raio 290 e largura 205 mm, nos centros dos arcos) e o forro preto de cada arco, entre o pneu e a aba da chapa */
@@ -108,18 +111,19 @@ export const TABELA = {
     tampaTraseira: [[-631.5, 556, -1861, 12], [631.5, 556, -1861, 12], [631.5, 588, -1864, 0], [661.5, 900, -1895.5, 18], [570, null, null, 28], [380, null, null, 0], [190, null, null, 0], [0, null, null, 0], [-190, null, null, 0], [-380, null, null, 0], [-570, null, null, 28], [-661.5, 900, -1895.5, 18], [-631.5, 588, -1864, 0]],
     tampaTraseiraVista: [0, 0.5, -0.866],
     /* vão frontal para grade + faróis; o recorte do capô (topo + lábio até y = 732) entra via subtrair dedicado */
-    frontal: [[-742, 590, 12], [742, 590, 12], [742, 732, 12], [-742, 732, 12]],
+    frontal: [[-742, 635, 12], [742, 635, 12], [742, 777, 12], [-742, 777, 12]],
     /* Curva 4: borda interna acompanha o trapézio da tampa (634 embaixo subindo para 664 em cima) */
     lanternaTraseira: [[634, 588, 8], [756, 588, 10], [733, 870, 16], [661, 870, 10]],
     /* portinhola real do tanque de combustível na lateral traseira direita (+x) com cantos arredondados */
     tampaTanque: [[-1436, 600, 16], [-1586, 600, 16], [-1586, 740, 16], [-1436, 740, 16]],
   },
   parachoqueDianteiro: {
-    y0: 282, y1: 524, xTrilho: 785, zFrente: 1932, zLateral: 1400, raioCanto: 98,
+    /* y1 569 (era 524): o topo sobe com a frente, à altura da foto de lado (+279 a +283 sobre o centro da roda), e a base fica, de modo que ele cresce para baixo em relação ao resto da frente; o friso claro sobe junto (+239, como na foto) */
+    y0: 282, y1: 569, xTrilho: 785, zFrente: 1932, zLateral: 1400, raioCanto: 98,
     /* o corpo corre até z 1400, dentro do arco, e o cilindro do arco (raio + folga) o corta; a folga de 20 mm leva a ponta até a crista do ombro do arco; a ponta era uma tampa reta em z 1635 */
     /* folga 0 (era 20): a ponta encosta na borda do contorno do arco, e não na crista do ombro, que fica por baixo dele */
     corteDoArco: { folgaMm: 0 },
-    avanco: 46, saia: 4, recuo: 25, frisoY: 484, frisoAlt: 7, frisoSaida: 3.5,
+    avanco: 46, saia: 4, recuo: 25, frisoY: 529, frisoAlt: 7, frisoSaida: 3.5,
   },
   parachoqueTraseiro: {
     /* faixa fina e baixa: 249 mm sob as lanternas (o topo em 599, a 1 mm dentro da base da lente em 598) e 208 mm entre elas (topo em 558, um degrau de 41 mm
@@ -144,10 +148,10 @@ export const TABELA = {
     corteDoArco: { folgaMm: 20 },
   },
   frentePecas: {
-    grade: { meiaLarg: 446, y0: 590, y1: 734, zFundo0: 1860, zFundo1: 1898, zMoldura: 1919, zLamina: 1922, laminas: 7, lamY0: 600, lamY1: 720, lamAlt: 4.8 },
-    farol: { x0Base: 432, x0Topo: 444, x1: 696, y0: 590, y1: 734, zCarc0: 1858, zCarc1: 1908, zLente0: 1904, zLente1: 1918 },
+    grade: { meiaLarg: 446, y0: 635, y1: 779, zFundo0: 1860, zFundo1: 1898, zMoldura: 1919, zLamina: 1922, laminas: 7, lamY0: 645, lamY1: 765, lamAlt: 4.8 },
+    farol: { x0Base: 432, x0Topo: 444, x1: 696, y0: 635, y1: 779, zCarc0: 1858, zCarc1: 1908, zLente0: 1904, zLente1: 1918 },
     /* o pisca: a lente vai de x0 na face da frente (em `zFrente`) até encontrar a pele, dobra o canto seguindo a pele `lado.recuoDaPeleMm` para dentro dela e corre pela lateral até `lado.comprimentoMm` atrás de `zFrente`, como na foto de lado (lente de 105,7 mm à vista, medida por `comparar-lado.json`, item F6-P; com a borda de trás uns 65 mm mais perto da câmera que a frente, a perspectiva encurta o modelo 5 a 16 mm com a câmera de 8 a 25 m, e o comprimento é a leitura ortográfica mais o meio dessa faixa, como no bagageiro); de lado, a borda de trás é reta e os cantos dela são arredondados com `lado.raioCimaMm` e `lado.raioBaixoMm`, e a chapa abre na lateral, com `lado.folgaMm` em volta da lente e das tiras da moldura; até 2026-11-30 a lente dobrava 31 mm num canto de raio 14 e a pele da chapa a escondia de lado, de modo que só uns 8 mm dela se viam */
-    seta: { x0: 704, y0: 592.3, y1: 731.7, zFrente: 1914, lado: { comprimentoMm: 117, recuoDaPeleMm: 3.5, raioCimaMm: 20, raioBaixoMm: 10, folgaMm: 2 } },
+    seta: { x0: 704, y0: 637.3, y1: 776.7, zFrente: 1914, lado: { comprimentoMm: 117, recuoDaPeleMm: 3.5, raioCimaMm: 20, raioBaixoMm: 10, folgaMm: 2 } },
     placa: { larg: 356, alt: 120, yCentro: 394, z0: 1964, z1: 1980 },
     neblina: { xCentro: 510, yCentro: 332, larg: 158, alt: 44, z0: 1934, z1: 1968 },
   },
@@ -243,7 +247,7 @@ export const MATERIAIS = {
 export function derivar(T) {
   const { rede, zs } = derivarChapa(T);
   const varridos = derivarParachoques(T);
-  const capo = derivarCapo();
+  const capo = derivarCapo(T);
   const forros = derivarForros(T);
   return { rede, zs, varridos, capo, forros };
 }
@@ -269,7 +273,7 @@ export function gerarPassos(T) {
   const vistaTraseiro = T.vidros.traseiroVista ?? [0, +Math.sin(angTras).toFixed(4), -(+Math.cos(angTras).toFixed(4))];
   const contornoTraseiro = naPeleDeTras(pele, T.vidros.traseiro);
 
-  const vaoCapo = passoVaoCapoNaChapa(proxId, { op: 'aberturaPorContorno', id: 15 }, recortesDoPiscaNaChapa(T, proxId));
+  const vaoCapo = passoVaoCapoNaChapa(T, proxId, { op: 'aberturaPorContorno', id: 15 }, recortesDoPiscaNaChapa(T, proxId));
   const selFinal = { origem: vaoCapo.origem };
 
   const rb = T.traseiraPecas.rebaixo;

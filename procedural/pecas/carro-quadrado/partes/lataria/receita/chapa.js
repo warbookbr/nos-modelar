@@ -190,11 +190,30 @@ function comTraseiraInclinada(T) {
   return { ...T, secoes, secoesIntermediarias: inter, apoio: { ...T.apoio, foraPorEstacao: fora }, traseiraDerivada: { zArestaDaTampa } };
 }
 
+/* a frente erguida (`T.frenteErguida`): quanto a estação em z sobe, em mm: `mm` de `plenaAte` para a frente, linear até zero em `zeroEm` (o pé do para-brisa), e zero atrás dele */
+export function subidaDaFrente(T, z) {
+  const f = T.frenteErguida;
+  if (!f) return 0;
+  if (z >= f.plenaAte) return f.mm;
+  if (z <= f.zeroEm) return 0;
+  return (f.mm * (z - f.zeroEm)) / (f.plenaAte - f.zeroEm);
+}
+
+/* sobe a cintura, a quina e o eixo das seções da frente (o capô e o topo do para-lama) por `subidaDaFrente`, e no contorno da frente o baixo, o meio e a cintura, de modo que a face da frente em volta do farol fica a de antes, só mais alta (com o baixo e o meio onde estavam, a borda de baixo do vão frontal ficava 0,1 a 1,2 mm à frente da carcaça do farol, que encostava nela); o baixo fica atrás do para-choque; o vinco e o que fica abaixo dele não mudam */
+function comFrenteErguida(T) {
+  if (!T.frenteErguida) return T;
+  const sobe = (sec, z) => sec.map((p, i) => (i < 4 ? p : Array.isArray(p) ? [p[0], p[1] == null ? null : p[1] + subidaDaFrente(T, z)] : p == null ? null : p + subidaDaFrente(T, z)));
+  const secoes = Object.fromEntries(Object.entries(T.secoes).map(([z, sec]) => [z, sobe(sec, Number(z))]));
+  const secoesIntermediarias = Object.fromEntries(Object.entries(T.secoesIntermediarias ?? {}).map(([z, sec]) => [z, sobe(sec, Number(z))]));
+  const frente = T.frente.map((p, i) => (i === 1 || i === 2 || i === 4 ? [p[0], p[1] + subidaDaFrente(T, p[2]), p[2]] : p));
+  return { ...T, secoes, secoesIntermediarias, frente };
+}
+
 export function derivarChapa(T) {
   const chave = JSON.stringify(T);
   if (!MEMORIA_DA_CHAPA.has(chave)) {
     if (MEMORIA_DA_CHAPA.size >= 4) MEMORIA_DA_CHAPA.delete(MEMORIA_DA_CHAPA.keys().next().value);
-    const Td = comTraseiraInclinada(comEstacoesDaColuna(T));
+    const Td = comTraseiraInclinada(comEstacoesDaColuna(comFrenteErguida(T)));
     MEMORIA_DA_CHAPA.set(chave, { ...calcularChapa(Td), traseira: Td.traseiraDerivada ?? null });
   }
   return MEMORIA_DA_CHAPA.get(chave);
@@ -232,8 +251,8 @@ function calcularChapa(T) {
     nos[`t_${NIVEIS[j]}`] = fixo(pontoFrenteOuTraseira(T.traseira, j));
   }
   /* quinas quad sem retalho triangular: f_canto/f_quina na frente (canto quase quadrado visto de cima cobrindo o pisca) */
-  nos.f_canto = fixo([760, 770, 1892]);
-  nos.f_quina = fixo([694, 774, 1908]);
+  nos.f_canto = fixo([760, 770 + subidaDaFrente(T, 1892), 1892]);
+  nos.f_quina = fixo([694, 774 + subidaDaFrente(T, 1908), 1908]);
   nos.t_canto = fixo([738, 921, -1863]);
   nos.t_quina = fixo([680, 921, -1891]);
 

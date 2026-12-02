@@ -1,14 +1,14 @@
 /* carro-quadrado/lataria/receita/capo.js — capô como peça separada real (gaiola quad com vincos longitudinais, dobra frontal de lombada e rasgos de respiro cortados na malha). */
 import { gaiolaPorRede } from '../../../../../nucleo/gaiola-por-rede.js';
-import { m } from './chapa.js';
+import { m, subidaDaFrente } from './chapa.js';
 
 const NIVEIS_CAPO = ['borda', 'canal', 'vinco', 'eixo'];
 
 /* altura da superfície do capô alinhada com a chapa nos para-lamas, com ressalto central suave entre os 2 vincos longitudinais */
-export function derivarCapo() {
+export function derivarCapo(T) {
   /* estações longitudinais: 0 = lábio frontal (dobra de lombada), 1 = topo frontal, 2..5 = corpo do capô até a base do para-brisa.
      borda externa a 4 mm para dentro da parede do vão (x = 698 em z = 2040 a 744 em z = 848) em cada estação, e na altura da chapa medida junto à parede (2026-11-28): acima dela o capô fazia degrau de até 15 mm perto do para-brisa. */
-  const est = [
+  const est0 = [
     { z: 1908, borda: [699.1, 736],   canal: [580, 738], vinco: [530, 740], eixo: 742 }, // lábio inferior frontal alinhado com a testa dos para-lamas
     { z: 1900, borda: [699.4, 770], canal: [615, 776.7], vinco: [534, 783.5], eixo: 786 }, // dobra frontal de lombada
     { z: 1820, borda: [702.5, 782], canal: [620, 789.7], vinco: [542, 797.5], eixo: 800 }, // início do plano do capô
@@ -17,6 +17,8 @@ export function derivarCapo() {
     { z: 1000, borda: [734.1, 896.4], canal: [690, 906.6], vinco: [645, 916.9], eixo: 919.5 },
     { z: 852,  borda: [740, 917.2],   canal: [702, 921.6], vinco: [665, 923.8], eixo: 932.3 }, // borda traseira junto ao para-brisa
   ];
+  /* a frente erguida (`T.frenteErguida`): cada estação sobe o mesmo que a chapa na mesma z */
+  const est = est0.map((s) => { const d = subidaDaFrente(T, s.z); return { z: s.z, borda: [s.borda[0], s.borda[1] + d], canal: [s.canal[0], s.canal[1] + d], vinco: [s.vinco[0], s.vinco[1] + d], eixo: s.eixo + d }; });
 
   const nos = {};
   const nome = (i, j) => `cp${i}_${NIVEIS_CAPO[j]}`;
@@ -112,25 +114,27 @@ function passosRasgosRespiro(proxId, origemCapo) {
 
 /* recorta na chapa o vão frontal (grade/faróis) e o vão real do capô (topo + lábio frontal até y = 732),
    deixando fenda física exata de 4 mm em volta da peça separada `capo`; `recortesExtras` são outros sólidos tirados da chapa no mesmo passo (a abertura do pisca na lateral) */
-export function passoVaoCapoNaChapa(proxId, origemChapa, recortesExtras = { passos: [], solidos: [] }) {
+export function passoVaoCapoNaChapa(T, proxId, origemChapa, recortesExtras = { passos: [], solidos: [] }) {
   const faces = [
     [0, 1, 2, 3], [7, 6, 5, 4],
     [0, 4, 5, 1], [1, 5, 6, 2], [2, 6, 7, 3], [3, 7, 4, 0],
   ];
-  /* 1) vão frontal completo (grade + faróis + alojamento envolvente das setas nos cantos: x = ±778, y = 590..734, z = 1946..2040) */
+  /* 1) vão frontal completo (grade + faróis + alojamento envolvente das setas nos cantos: x = ±778, y = a altura do farol, z = 1856..1950) */
   const idFerrF = proxId();
   const idSubF = proxId();
+  const { y0: yF0, y1: yF1 } = T.frentePecas.farol;
   const vF = [
-    [m(-778), m(590), m(1856)], [m(778), m(590), m(1856)], [m(778), m(590), m(1950)], [m(-778), m(590), m(1950)],
-    [m(-778), m(734), m(1856)], [m(778), m(734), m(1856)], [m(778), m(734), m(1950)], [m(-778), m(734), m(1950)],
+    [m(-778), m(yF0), m(1856)], [m(778), m(yF0), m(1856)], [m(778), m(yF0), m(1950)], [m(-778), m(yF0), m(1950)],
+    [m(-778), m(yF1), m(1856)], [m(778), m(yF1), m(1856)], [m(778), m(yF1), m(1950)], [m(-778), m(yF1), m(1950)],
   ];
-  /* 2) vão real do capô (topo + lábio frontal até y = 732, fenda física de 4 mm em volta de `capo`) */
+  /* 2) vão real do capô (topo + lábio frontal até 2 mm abaixo do topo do farol, fenda física de 4 mm em volta de `capo`) */
+  const yC0 = yF1 - 2;
   const idFerrC = proxId();
   const idSubC = proxId();
   const xF = 701.5; // em z = 1950 (a reta de x 744 em z 848 a 698 em z 2040, a mesma de antes: capô + 4 mm de fenda)
   const xT = 744; // em z = 848  (alinhado com x = 740 do capô + 4 mm de fenda)
   const vC = [
-    [m(-xT), m(732), m(848)], [m(xT), m(732), m(848)], [m(xF), m(732), m(1950)], [m(-xF), m(732), m(1950)],
+    [m(-xT), m(yC0), m(848)], [m(xT), m(yC0), m(848)], [m(xF), m(yC0), m(1950)], [m(-xF), m(yC0), m(1950)],
     [m(-xT), m(990), m(848)], [m(xT), m(990), m(848)], [m(xF), m(990), m(1950)], [m(-xF), m(990), m(1950)],
   ];
   return {
