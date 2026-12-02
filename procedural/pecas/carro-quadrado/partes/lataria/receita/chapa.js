@@ -252,16 +252,27 @@ function calcularChapa(T) {
   }
   /* quinas quad sem retalho triangular: f_canto/f_quina na frente (canto quase quadrado visto de cima cobrindo o pisca) */
   /* com o nariz redondo do capô (`T.narizDoCapo`), o canto desce pela mesma elipse (a quina, dentro do vão do capô, fica: descida junto, a curva da frente dobrava a chapa em raio menor que a espessura): da cintura da estação da frente, `comprimentoMm` atrás da ponta (z 1.908), até 2 mm acima do farol na ponta */
-  const naElipse = (z, ySemNariz) => {
+  const naElipse = (z, ySemNariz, nivelDoTopo = 4) => {
     const nz = T.narizDoCapo;
     if (!nz) return ySemNariz;
     const zTopo = 1908 - nz.comprimentoMm;
-    const yTopo = T.secoes[String(zs[0])][4][1];
+    const yTopo = T.secoes[String(zs[0])][nivelDoTopo][1];
     const yLabio = T.frentePecas.farol.y1 + 2 + (nz.labioSobeMm ?? 0);
     return yLabio + (yTopo - yLabio) * Math.sin(Math.acos(Math.max(-1, Math.min(1, (z - zTopo) / nz.comprimentoMm))));
   };
   nos.f_canto = fixo([760, naElipse(1892, 770 + subidaDaFrente(T, 1892)), 1892]);
-  nos.f_quina = fixo([694, 774 + subidaDaFrente(T, 1908), 1908]);
+  /* `T.narizDoCapo.quinaNaElipse`: a quina (a borda da chapa junto do capô, x 694 a 696) também desce pela elipse, do lábio na ponta à estação de z 1.820, com os nós dos mesmos `angulos` do capô em `Fquina`; com a quina parada em cima, a face da frente do para-lama subia reta até ela e dobrava em canto vivo, até 19 mm à frente da ponta do capô embaixo e 20 mm atrás dela em cima */
+  const qe = T.narizDoCapo?.quinaNaElipse;
+  /* `aFrenteMm`: o lábio da chapa fica esse tanto à frente do do capô, e a diferença some para trás com o cosseno do ângulo; o pisca, que dobra o canto logo abaixo, pede a pele 3,5 mm à frente da face dele, que no topo fica em z 1.908,5 */
+  const zNaQuina = (g) => 1820 + (T.narizDoCapo?.comprimentoMm + (qe?.aFrenteMm ?? 0)) * Math.cos((g * Math.PI) / 180);
+  nos.f_quina = fixo(qe ? [694, naElipse(1908, null, 5), zNaQuina(0)] : [694, 774 + subidaDaFrente(T, 1908), 1908]);
+  const quinaPelaElipse = qe
+    ? [...T.narizDoCapo.angulos].sort((a, b) => b - a).map((g) => {
+      const zE = 1820 + T.narizDoCapo.comprimentoMm * Math.cos((g * Math.PI) / 180);
+      const t = (zE - 1820) / (1908 - 1820);
+      return fixo([696 + (694 - 696) * t, naElipse(zE, null, 5), zNaQuina(g)]);
+    })
+    : [];
   nos.t_canto = fixo([738, 921, -1863]);
   nos.t_quina = fixo([680, 921, -1891]);
 
@@ -378,7 +389,7 @@ function calcularChapa(T) {
     curvas.push({ nome: `F${j}`, pontos: [nome(0, j), p1, p2, `f_${NIVEIS[j]}`], peso: 0.05 });
   }
   curvas.push({ nome: `F${LADO - 1}`, pontos: [nome(0, 5), 'f_canto', 'f_quina', fixo([260, nos.f_cintura[1], nos.f_cintura[2]]), 'f_cintura'], peso: 0.05 });
-  curvas.push({ nome: 'Fquina', pontos: [nome(0, 6), 'f_quina'], peso: 0.05 });
+  curvas.push({ nome: 'Fquina', pontos: [nome(0, 6), ...quinaPelaElipse, 'f_quina'], peso: 0.05 });
   curvas.push({ nome: 'perfilFrente', pontos: Array.from({ length: LADO }, (_, k) => `f_${NIVEIS[LADO - 1 - k]}`), passo: PASSO_VERTICAL, peso: 0.05 });
   const fe = nos[nome(0, 7)];
   const fc = nos.f_cintura;

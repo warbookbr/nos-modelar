@@ -43,7 +43,8 @@ export const TABELA = {
   frenteErguida: { mm: 45, plenaAte: 1550, zeroEm: 832 },
   /* a ponta do capô vista de lado é redonda: do lábio, 2 mm acima do farol, a frente do capô sobe num quarto de elipse até a estação de z 1.820, `comprimentoMm` atrás da ponta, com estações a mais nos ângulos `angulos`; o canto da frente da chapa ao lado (`f_canto`) segue a mesma elipse. Na foto de lado o nariz começa uns 93 mm atrás da ponta; o raio de lá (uns 140 mm no plano central) não cabe na altura que o capô tem acima do farol (uns 50 mm), e a curva fica mais fechada embaixo */
   /* `labioSobeMm`: o lábio sobe esse tanto além dos 2 mm sobre o farol que já tinha: com a ponta redonda, a face de dentro do capô (6 mm para dentro da curva) descia 0,8 mm dentro do farol junto do lábio */
-  narizDoCapo: { comprimentoMm: 88, angulos: [30, 60], labioSobeMm: 3 },
+  /* `quinaNaElipse`: a borda da chapa junto do capô desce pela mesma elipse até o lábio, para a dobra do para-lama ao lado ficar alinhada com a da ponta do capô (item (4) da decisão de 2026-12-02) */
+  narizDoCapo: { comprimentoMm: 88, angulos: [30, 60], labioSobeMm: 3, quinaNaElipse: { aFrenteMm: 5 } },
   frente: [
     [0, 300, 1859.1],
     [0, 425, 1910],
