@@ -123,7 +123,8 @@ export const TABELA = {
     frontal: [[-742, 635, 12], [742, 635, 12], [742, 777, 12], [-742, 777, 12]],
     /* Curva 4: borda interna acompanha o trapézio da tampa (634 embaixo subindo para 664 em cima) */
     /* o topo do vão sobe de y 870 a 900, pelas mesmas retas dos lados: a lente de cima da lanterna vai a y 903 e a carcaça a 905 (o topo da foto de lado, item 3 de `comparar-lado.json`), e com o vão em 870 os 33 mm de cima da lente ficavam sobre a chapa fechada */
-    lanternaTraseira: [[634, 588, 8], [756, 588, 10], [730.5, 900, 16], [664.5, 900, 10]],
+    /* a borda de dentro do vão anda 2 mm para fora (era x 634 em y 588 e 664,5 em 900): ficava a 2,5 a 3 mm da borda da tampa traseira, e quando a malha do teto mudava a costura deste vão fundia um vértice da borda do vão da tampa; a lente, de x 632,4 a 663,4 na borda de dentro, cobre o vão e a faixa, e a chapa vista de trás fica a mesma */
+    lanternaTraseira: [[636, 588, 8], [756, 588, 10], [730.5, 900, 16], [666.5, 900, 10]],
     /* portinhola real do tanque de combustível na lateral traseira direita (+x) com cantos arredondados */
     tampaTanque: [[-1436, 600, 16], [-1586, 600, 16], [-1586, 740, 16], [-1436, 740, 16]],
   },
