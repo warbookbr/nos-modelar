@@ -56,9 +56,10 @@ Sem as opções, a saída de toda peça é igual byte a byte e o retrato do acer
 
 1. Só mede (feita).
 2. Etapa 1, a receita do furgão.
-3. Etapa 2, a tolerância nas ferramentas, e o furgão com ela.
-4. Etapa 3, a subdivisão que junta o plano, combinada com o plano da booleana.
-5. O fechamento.
+3. Os para-choques pela varredura com seção variável, aprovada a forma por imagem.
+4. Etapa 2, a tolerância nas ferramentas, e o furgão com ela.
+5. Etapa 3, a subdivisão que junta o plano, combinada com o plano da booleana.
+6. O fechamento.
 
 ## Riscos e parada
 
@@ -70,6 +71,8 @@ Decidido pela pessoa em 2026-11-30 ("Entendido, aprovado"): o alvo é 150 a 250 
 
 
 Decidido pela pessoa em 2026-11-30 ("pode seguir com suas recomendações"), depois da fatia 1 e da análise das ferramentas: o plano passa a ter três etapas, na ordem receita do furgão, tolerância nas ferramentas e subdivisão que junta o plano; a etapa 3 entra depois das duas primeiras, combinada com o plano da booleana; a tolerância é 0,2 mm nas partes curvas e brilhantes e 0,5 mm nas demais, pela recomendação tirada das folhas da fatia 1.
+
+Decidido pela pessoa em 2026-12-02 ("pode fazer a varredura nos para-choques" e "pra mim parece normal, pode seguir"): a forma da etapa 1 está aprovada, inclusive os copos de posição com 24 lados, e os para-choques entram neste plano pela varredura com seção variável, como fatia depois da etapa 1.
 
 ## Andamento
 
