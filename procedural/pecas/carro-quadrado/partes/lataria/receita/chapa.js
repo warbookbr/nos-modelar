@@ -263,7 +263,7 @@ function calcularChapa(T) {
   nos.f_canto = fixo([760, naElipse(1892, 770 + subidaDaFrente(T, 1892)), 1892]);
   /* `T.narizDoCapo.quinaNaElipse`: a quina (a borda da chapa junto do capô, x 694 a 696) também desce pela elipse, do lábio na ponta à estação de z 1.820, com os nós dos mesmos `angulos` do capô em `Fquina`; com a quina parada em cima, a face da frente do para-lama subia reta até ela e dobrava em canto vivo, até 19 mm à frente da ponta do capô embaixo e 20 mm atrás dela em cima */
   const qe = T.narizDoCapo?.quinaNaElipse;
-  /* `aFrenteMm`: o lábio da chapa fica esse tanto à frente do do capô, e a diferença some para trás com o cosseno do ângulo; o pisca, que dobra o canto logo abaixo, pede a pele 3,5 mm à frente da face dele, que no topo fica em z 1.908,5 */
+  /* `aFrenteMm`: o lábio da chapa fica esse tanto à frente do do capô, e a diferença some para trás com o cosseno do ângulo; o pisca, que dobra o canto logo abaixo, pede a pele 3,5 mm à frente da face dele, que no topo fica 5,5 mm atrás de `seta.zFrente` */
   const zNaQuina = (g) => 1820 + (T.narizDoCapo?.comprimentoMm + (qe?.aFrenteMm ?? 0)) * Math.cos((g * Math.PI) / 180);
   nos.f_quina = fixo(qe ? [694, naElipse(1908, null, 5), zNaQuina(0)] : [694, 774 + subidaDaFrente(T, 1908), 1908]);
   const quinaPelaElipse = qe

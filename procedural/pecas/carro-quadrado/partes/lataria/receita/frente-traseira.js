@@ -641,6 +641,11 @@ export function passosFrenteTraseira(T, proxId, pele) {
   /* 3. Lente âmbar transparente com ESTRIAS HORIZONTAIS reais revelando o brilho interno do refletor, no contorno de cantos redondos */
   emitirParFrente('setaDianteira', (id) => faixaCurvaFrente(id, 0.012, 1.0, yAmb0, yAmb1, 3.2, -4, 0.018, 2.5, AMBAR_COLS, AMBAR_LINHAS, 0, faixaDoAmbar), 'setaAmbar');
 
+  /* 4. A vedação do canto do farol (`T.frentePecas.vedacaoCanto`): tira preta atrás da fenda entre a borda de fora do farol (a carcaça vai até x1 + 3) e a de dentro do pisca (x0), de `abaixoMm` abaixo da base do vão frontal (por trás da chapa, que ali fica de z 1.917 para a frente) até acima do topo dele, sob o lábio do capô; de frente a fenda mostrava, pelo carro oco, a lanterna de trás.
+     Ela passa `sobreFarolMm` por trás da borda do farol e `sobrePiscaMm` por trás da do pisca, numa faixa de z em que nenhum dos dois tem nada (o farol, de z 1.866 a 1.900, não passa de x 697, e o pisca, junto da borda de dentro, não desce de z 1.896), e fica atrás da vedação do capô, sem encostar em nada */
+  const vc = f.vedacaoCanto;
+  emitirParFrente('farol', (id) => caixa('cubo', id, fr.x1 + 3 - vc.sobreFarolMm, stD.x0 + vc.sobrePiscaMm, fr.y0 - vc.abaixoMm, vc.y1, vc.z0, vc.z1), 'plasticoPreto');
+
   // --- PLACA DIANTEIRA (mais alta sob o friso claro, cantos arredondados e moldura preta fina) ---
   const pD = f.placa;
   const placaArred = (id, larg, alt, yC, z0, z1, rCanto) => {

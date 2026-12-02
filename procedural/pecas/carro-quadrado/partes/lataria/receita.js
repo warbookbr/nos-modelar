@@ -46,7 +46,7 @@ export const TABELA = {
   /* `quinaNaElipse`: a borda da chapa junto do capô desce pela mesma elipse até o lábio, para a dobra do para-lama ao lado ficar alinhada com a da ponta do capô (item (4) da decisão de 2026-12-02) */
   /* a vedação da fresta lateral do capô: tira escura sob a fenda de 4 mm entre o capô e a chapa, da ponta do lábio ao pé do para-brisa, com uma alma dentro da fenda (de 2,5 a 15 mm abaixo da pele do capô, 0,6 mm longe de cada parede), uma aba de 5 mm sob a borda do capô (de 7,5 a 10 mm) e outra sob a borda da chapa (de 13 a 15 mm, abaixo da face de dentro dela, que fica a até 11 mm); fecha a vista do chão de cima e do interior oco de frente (item (4) da decisão de 2026-12-02) */
   vedacaoCapo: { folgaMm: 0.6, almaTopoMm: 2.5, abaTopoMm: 7.5, abaFundoMm: 10, abaDeForaTopoMm: 13, fundoMm: 15, abaMm: 5, passoMm: 10 },
-  narizDoCapo: { comprimentoMm: 88, angulos: [30, 60], labioSobeMm: 3, quinaNaElipse: { aFrenteMm: 5 } },
+  narizDoCapo: { comprimentoMm: 88, angulos: [30, 60], labioSobeMm: 3, quinaNaElipse: { aFrenteMm: 1 } },
   frente: [
     [0, 300, 1859.1],
     [0, 425, 1910],
@@ -156,10 +156,13 @@ export const TABELA = {
   },
   frentePecas: {
     grade: { meiaLarg: 446, y0: 635, y1: 779, zFundo0: 1860, zFundo1: 1898, zMoldura: 1919, zLamina: 1922, laminas: 7, lamY0: 645, lamY1: 765, lamAlt: 4.8 },
+    /* a vedação do canto do farol: tira preta atrás da fenda de 5 mm entre o farol e o pisca, de x 697,6 a 708 (1,4 mm por trás da borda do farol e 4 por trás da do pisca), de y 632 (3 abaixo da base do vão frontal) a 782 (sob o lábio do capô) e de z 1.872 a 1.888 */
+    vedacaoCanto: { abaixoMm: 3, sobreFarolMm: 1.4, sobrePiscaMm: 4, y1: 782, z0: 1872, z1: 1888 },
     farol: { x0Base: 432, x0Topo: 444, x1: 696, y0: 635, y1: 779, zCarc0: 1858, zCarc1: 1908, zLente0: 1904, zLente1: 1918 },
     /* o pisca: a lente vai de x0 na face da frente (em `zFrente`) até encontrar a pele, dobra o canto seguindo a pele `lado.recuoDaPeleMm` para dentro dela e corre pela lateral até `lado.comprimentoMm` atrás de `zFrente`, como na foto de lado (lente de 105,7 mm à vista, medida por `comparar-lado.json`, item F6-P; com a borda de trás uns 65 mm mais perto da câmera que a frente, a perspectiva encurta o modelo 5 a 16 mm com a câmera de 8 a 25 m, e o comprimento é a leitura ortográfica mais o meio dessa faixa, como no bagageiro); de lado, a borda de trás é reta e os cantos dela são arredondados com `lado.raioCimaMm` e `lado.raioBaixoMm`, e a chapa abre na lateral, com `lado.folgaMm` em volta da lente e das tiras da moldura; até 2026-11-30 a lente dobrava 31 mm num canto de raio 14 e a pele da chapa a escondia de lado, de modo que só uns 8 mm dela se viam */
     /* os cantos de trás, de lado, têm os raios da parte clara do pisca da foto de lado (26 em cima e 21 embaixo, ajustados aos recuos da borda de trás linha a linha; eram 20 e 10); o âmbar fica `ambar.molduraMm` dentro da moldura em cima e embaixo, 10 mm mais baixo que antes, com a moldura clara em anel em volta dele, e tem os próprios cantos (`ambar.cantos`, em mm: de lado, o de trás de cima e o de trás de baixo; na face da frente, os da ponta de dentro), os do âmbar da foto de lado (24 a 33 e 16 a 23 atrás, 12 a 17 na frente, conforme o limiar de cor) */
-    seta: { x0: 704, y0: 637.3, y1: 776.7, zFrente: 1914, lado: { comprimentoMm: 117, recuoDaPeleMm: 3.5, raioCimaMm: 26, raioBaixoMm: 21, folgaMm: 2 }, ambar: { molduraMm: 5.5, cantos: { trasCima: 28, trasBaixo: 20, frenteCima: 14, frenteBaixo: 14 } } },
+    /* a face da frente do pisca fica em z 1.910 (era 1.914), com a borda de trás onde estava (o comprimento de lado cai os mesmos 4 mm): a moldura dele fica rente à do farol (z 1.907) e a pele da chapa sobre ele, que o pisca pede 3,5 mm à frente da face, rente ao lábio do capô, sem a lasca de chapa que ficava 5 a 8 mm à frente do capô e do farol no canto (item (4) da decisão de 2026-12-02) */
+    seta: { x0: 704, y0: 637.3, y1: 776.7, zFrente: 1910, lado: { comprimentoMm: 113, recuoDaPeleMm: 3.5, raioCimaMm: 26, raioBaixoMm: 21, folgaMm: 2 }, ambar: { molduraMm: 5.5, cantos: { trasCima: 28, trasBaixo: 20, frenteCima: 14, frenteBaixo: 14 } } },
     placa: { larg: 356, alt: 120, yCentro: 394, z0: 1964, z1: 1980 },
     neblina: { xCentro: 510, yCentro: 332, larg: 158, alt: 44, z0: 1934, z1: 1968 },
   },
