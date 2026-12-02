@@ -198,8 +198,8 @@ export const TABELA = {
 };
 
 export const MATERIAIS = {
-  /* cinza-grafite escuro, perto do neutro (era #4c5661, azulado), com a aspereza baixa que deixa o reflexo nítido nas dobras; só a cor e os valores que o material já tem */
-  lataria: { cor: '#585c61', metalicidade: 0.3, aspereza: 0.2 },
+  /* cinza-grafite escuro com um toque violeta, ajustado contra a porta da foto de lado (2026-12-02: matiz 240, saturação 0,036, luminância 0,249 na foto; era #585c61, que na bancada dava matiz 200 e luminância 0,302), com a aspereza baixa que deixa o reflexo nítido nas dobras; só a cor e os valores que o material já tem */
+  lataria: { cor: '#4e4f56', metalicidade: 0.3, aspereza: 0.2 },
   plasticoFosco: { cor: '#1b1e22', metalicidade: 0.05, aspereza: 0.8 },
   plasticoPreto: { cor: '#22262b', metalicidade: 0.05, aspereza: 0.72 },
   frisoClaro: { cor: '#b8bec6', metalicidade: 0.55, aspereza: 0.35 },
