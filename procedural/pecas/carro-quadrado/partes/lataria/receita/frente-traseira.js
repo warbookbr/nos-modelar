@@ -662,6 +662,10 @@ export function passosFrenteTraseira(T, proxId, pele) {
   const vc = f.vedacaoCanto;
   emitirParFrente('farol', (id) => caixa('cubo', id, fr.x1 + 3 - vc.sobreFarolMm, stD.x0 + vc.sobrePiscaMm, fr.y0 - vc.abaixoMm, vc.y1, vc.z0, vc.z1), 'plasticoPreto');
 
+  /* 4b. O fundo da fresta de baixo do vão frontal (`frentePecas.frestaDeBaixo`): uma tira preta atrás dela, de `x0` ao canto, abaixo do farol e do pisca e longe da carcaça deles, que fecha a vista do interior oco */
+  const fb = f.frestaDeBaixo;
+  if (fb?.mm) emitirParFrente('farol', (id) => caixa('cubo', id, fb.x0, fb.x1, fr.y0 - fb.mm - fb.abaixoMm, fr.y0 - fb.folgaMm, fb.z0, fb.z1), 'plasticoPreto');
+
   /* 5. A vedação das frestas do pisca (`T.frentePecas.vedacaoPisca`): uma tira escura em cima e outra embaixo, pelo caminho do pisca inteiro, atrás da fresta entre a moldura (de yB a yC) e a borda do vão da chapa.
      A seção de cada tira é um contorno fechado em (y, deslocamento pela normal do caminho), varrido de u 0 a 1; a de baixo tem um degrau que sai até `degrau.offMm` só abaixo da moldura (até `degrau.folgaMm` dela), onde a moldura não está e a chapa ainda fica à frente */
   const vp = f.vedacaoPisca;

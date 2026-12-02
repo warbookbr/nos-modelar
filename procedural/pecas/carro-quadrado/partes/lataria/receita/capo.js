@@ -216,7 +216,9 @@ export function passoVaoCapoNaChapa(T, proxId, origemChapa, recortesExtras = { p
   /* 1) vão frontal completo (grade + faróis + alojamento envolvente das setas nos cantos: x = ±778, y = a altura do farol, z = 1856..1950) */
   const idFerrF = proxId();
   const idSubF = proxId();
-  const { y0: yF0, y1: yF1 } = T.frentePecas.farol;
+  /* `frentePecas.frestaDeBaixo.mm`: a borda de baixo do vão desce esse tanto abaixo do farol e do pisca, a fresta escura da foto de frente */
+  const { y0: yFarol0, y1: yF1 } = T.frentePecas.farol;
+  const yF0 = yFarol0 - (T.frentePecas.frestaDeBaixo?.mm ?? 0);
   const vF = [
     [m(-778), m(yF0), m(1856)], [m(778), m(yF0), m(1856)], [m(778), m(yF0), m(1950)], [m(-778), m(yF0), m(1950)],
     [m(-778), m(yF1), m(1856)], [m(778), m(yF1), m(1856)], [m(778), m(yF1), m(1950)], [m(-778), m(yF1), m(1950)],
