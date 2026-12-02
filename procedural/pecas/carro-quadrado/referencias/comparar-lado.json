@@ -1543,6 +1543,202 @@
         ]
       ],
       "nota": "item (2) da decisão de 2026-12-02: os para-choques descem à altura da foto de lado e encostam no arco; no modelo, o canto de baixo da ponta, onde o corte do arco encontra a base, tirado da malha depois da mudança"
+    },
+    {
+      "item": "D62",
+      "nome": "topo do para-choque da frente, em relação ao centro da roda da frente",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          234,
+          416.5
+        ],
+        [
+          80,
+          328
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          290,
+          1235
+        ],
+        [
+          760,
+          569,
+          1671
+        ]
+      ],
+      "nota": "item (3) da decisão de 2026-12-02: a frente sobe 45 mm, o âmbar do pisca encurta 10 mm e fica com cantos redondos; o ponto do modelo é o da malha depois da mudança; na foto, o fim de baixo da fresta escura entre o para-choque e a lataria; no modelo, o topo do para-choque na lateral"
+    },
+    {
+      "item": "D62",
+      "nome": "friso claro do para-choque da frente, em relação ao centro da roda da frente",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          234,
+          416.5
+        ],
+        [
+          80,
+          342
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          290,
+          1235
+        ],
+        [
+          835,
+          528.5,
+          1674
+        ]
+      ],
+      "nota": "item (3) da decisão de 2026-12-02: a frente sobe 45 mm, o âmbar do pisca encurta 10 mm e fica com cantos redondos; o ponto do modelo é o da malha depois da mudança; o meio do friso claro"
+    },
+    {
+      "item": "D62",
+      "nome": "topo da moldura do pisca de lado, em relação ao centro da roda da frente",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          234,
+          416.5
+        ],
+        [
+          30,
+          262
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          290,
+          1235
+        ],
+        [
+          772,
+          778,
+          1846
+        ]
+      ],
+      "nota": "item (3) da decisão de 2026-12-02: a frente sobe 45 mm, o âmbar do pisca encurta 10 mm e fica com cantos redondos; o ponto do modelo é o da malha depois da mudança; na foto, o contorno escuro de cima; no modelo, o topo da moldura clara"
+    },
+    {
+      "item": "D62",
+      "nome": "base da moldura do pisca de lado, em relação ao centro da roda da frente",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          234,
+          416.5
+        ],
+        [
+          30,
+          308
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          290,
+          1235
+        ],
+        [
+          791,
+          635,
+          1850
+        ]
+      ],
+      "nota": "item (3) da decisão de 2026-12-02: a frente sobe 45 mm, o âmbar do pisca encurta 10 mm e fica com cantos redondos; o ponto do modelo é o da malha depois da mudança; na foto, o contorno escuro de baixo; no modelo, a base da moldura clara"
+    },
+    {
+      "item": "D62",
+      "nome": "fresta lateral do capô sobre a roda da frente, em relação ao centro dela",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          234,
+          416.5
+        ],
+        [
+          234,
+          223
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          290,
+          1235
+        ],
+        [
+          730,
+          893,
+          1221
+        ]
+      ],
+      "nota": "item (3) da decisão de 2026-12-02: a frente sobe 45 mm, o âmbar do pisca encurta 10 mm e fica com cantos redondos; o ponto do modelo é o da malha depois da mudança; no modelo, o topo da chapa de lado, onde começa a fresta"
+    },
+    {
+      "item": "D62",
+      "nome": "canto da frente do capô visto de lado, em relação ao centro da roda da frente",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          234,
+          416.5
+        ],
+        [
+          17,
+          250
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          290,
+          1235
+        ],
+        [
+          700,
+          817,
+          1895
+        ]
+      ],
+      "nota": "item (3) da decisão de 2026-12-02: a frente sobe 45 mm, o âmbar do pisca encurta 10 mm e fica com cantos redondos; o ponto do modelo é o da malha depois da mudança; no modelo, o ponto mais baixo do capô à vista de lado na ponta, tirado do z-buffer ortográfico da malha (abaixo dele a chapa o cobre); a ponta é redonda, num quarto de elipse de 88 mm"
+    },
+    {
+      "item": "D62",
+      "nome": "altura do âmbar do pisca vista de lado",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          34,
+          303
+        ],
+        [
+          34,
+          268
+        ]
+      ],
+      "modelo": [
+        [
+          794,
+          643,
+          1847
+        ],
+        [
+          777,
+          771,
+          1845
+        ]
+      ],
+      "nota": "item (3) da decisão de 2026-12-02: a frente sobe 45 mm, o âmbar do pisca encurta 10 mm e fica com cantos redondos; o ponto do modelo é o da malha depois da mudança; na foto, o âmbar por tom (vermelho menos azul acima de 90, 106 a 112 mm conforme o limiar); a decisão pediu 10 mm a menos que os 138 de antes, e a parte clara da foto (âmbar e moldura) tem uns 125"
     }
   ]
 }
