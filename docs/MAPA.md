@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2598 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2600 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -487,6 +487,10 @@
 - `folhas.mjs` — folhas.mjs — as folhas de imagem da etapa 1: para cada grupo de partes mudadas e para o furgão inteiro, a luz rasante da malha ORIGINAL e da NOVA lado a lado…
 - `linha-de-base.mjs` — linha-de-base.mjs — executa a receita atual do furgão, guarda a malha original (gz, em --saida) e a contagem por parte em linha-de-base.json. node linha-de-b…
 - `variantes.mjs` — variantes.mjs — a busca da etapa 1: para cada variante (um objeto de valores da TABELA do furgão, mudados em memória), executa a receita, e mede só as partes…
+
+## docs/modelar/banco-de-provas/gaiola-rala-2026-11-30/fatia3/
+
+- `folhas.mjs` — folhas.mjs (fatia 3, os para-choques) — as folhas de imagem, no modelo das da etapa 1: para cada grupo de partes mudadas e para o furgão inteiro, a luz rasan…
 
 ## docs/modelar/banco-de-provas/importar-objeto-2026-10-15/
 
@@ -2501,6 +2505,7 @@
 ## procedural/pecas/furgao-realista/
 
 - `DOSSIE.md` — Dossiê: furgao-realista
+- `estacoes-do-parachoque.test.mjs` — As estações dos para-choques (fatia 3 do plano gaiola-rala-na-origem): a reta tem a seção igual de ponta a ponta e só leva estação onde algo muda.
 - `receita.js` — furgao-realista — furgão médio de teto alto com cabine de bico curto, na etapa 5 de 7 da modelagem (plano docs/modelar/planos/2026-10-30-furgao-realista.md, …
 - `vidro-plano.test.mjs` — O cristal plano do furgão como um polígono só (receita/vidro-plano.js): passa a gaiola plana e o bojo dentro de PLANICIDADE_MAXIMA_MM; recusa o bojo de 0,5 m…
 
@@ -2530,7 +2535,7 @@
 
 - `receita-22.js` — furgao-realista — furgão médio de teto alto com cabine de bico curto, na etapa 5 de 7 da modelagem (plano docs/modelar/planos/2026-10-30-furgao-realista.md, …
 - `receita-23.js` — furgao-realista — furgão médio de teto alto com cabine de bico curto, na etapa 5 de 7 da modelagem (plano docs/modelar/planos/2026-10-30-furgao-realista.md, …
-- `receita-24.js` — furgao-realista — furgão médio de teto alto com cabine de bico curto, na etapa 5 de 7 da modelagem (plano docs/modelar/planos/2026-10-30-furgao-realista.md, …
+- `receita-25.js` — furgao-realista — furgão médio de teto alto com cabine de bico curto, na etapa 5 de 7 da modelagem (plano docs/modelar/planos/2026-10-30-furgao-realista.md, …
 
 ## procedural/pecas/furgao/referencias/
 

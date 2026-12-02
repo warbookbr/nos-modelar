@@ -10,6 +10,14 @@ Sem `ALINHAMENTO.md` na pasta: o aceite da pessoa ao alinhamento não está grav
 
 - [Menos polígonos na origem: a receita do furgão, a tolerância nas ferramentas e a subdivisão que junta o plano](../../../docs/modelar/planos/2026-11-30-gaiola-rala-na-origem.md) (ativo)
   - banco de provas: [gaiola-rala-2026-11-30](../../../docs/modelar/banco-de-provas/gaiola-rala-2026-11-30); tabela de tentativas: [README.md](../../../docs/modelar/banco-de-provas/gaiola-rala-2026-11-30/README.md); sem ATRITOS.md
+    - a reta aguenta estação só nas feições | ensaio: reta em 8 estações (pontas, 100 mm da quina, bordas da placa e vizinhas), passo máximo de 250 a 1000 mm | resultado: 0,31 e 0,35 mm em todos os passos; com a vizinha da placa a 50 mm na traseira o canto do bolso desviou 2,7 mm (a malha densa tinha 16 mm),… | destino: ficou: 8 estações, vizinha 50 e 16 mm
+    - a estação perto da quina precisa existir | ensaio: `parachoque_estacao_da_quina` 0, 60, 100, 150 | resultado: 0 mm: 1,33 e 1,08 mm; 60, 100 e 150: 0,375 e 0,364 | destino: ficou: 100 mm
+    - a lateral aguenta duas estações | ensaio: `parachoque_lado_t` [0,5; 1] [0,6; 1] [0,75; 1] [0,4; 1] [0,4; 0,7; 1] | resultado: 0,47 e 0,50; 0,60 e 0,62; 0,77 e 0,75; 0,49 e 0,35; 0,31 e 0,35 (a primeira estação perto da quina é o que conta) | destino: ficou: três estações (0,4; 0,7; 1)
+    - a quina aguenta menos estações | ensaio: `parachoque_estacoes_quina` 7, 6, 4 | resultado: 0,91 e 0,64; 1,76 e 1,23; 5,7 e 4,0 mm | destino: descartada: 8
+    - a descida do alargamento aguenta menos passos, postos pelo giro da curva | ensaio: estações a giro igual, 12 a 6 passos | resultado: 1,59 a 2,25 mm, pior que passo igual | destino: descartada
+    - a descida aguenta menos passos, iguais em d | ensaio: `parachoque_descida_passos` 12, 10, 9, 8 | resultado: 0,3; 0,375 e 0,364; 0,57 e 7,4 (o degrau de carga traseiro); 0,75 | destino: ficou: 10
+    - as linhas da seção aguentam passo de altura maior | ensaio: `plastico_passo_y` 50, 60, 80 só nos para-choques | resultado: 2,0 e 1,0 mm (50 e 60); 4,1 e 2,3 mm (80): o canto do bolso muda com o vão em y | destino: descartada: 40
+    - as operações atuais já fazem a varredura com seção variável | ensaio: leitura de `gaiolaVarrida` (seção rígida) e do backlog | resultado: não fazem; mudar o núcleo cai fora do território do plano | destino: pelas estações da receita
     - a medida da raleação enxerga o defeito e não inventa desvio | ensaio: `node docs/modelar/banco-de-provas/gaiola-rala-2026-11-30/autoteste.mjs`: controle (gaiola contra ela mesma), forma cer… | resultado: controle 8e-11 mm e 2e-6°; forma certa 0,336 mm; forma errada 49,98 mm e 87,9°, com o pior ponto a 14,4 mm do ponto tirado mais perto (dent… | destino: ficou
     - o redutor chega ao alvo de 150 a 250 mil triângulos | ensaio: `orcamento.mjs --tol=<t> --graus=<g>` para 0,05/2, 0,2/5 e 0,5/10 | resultado: 366.130, 319.628 e 268.928 triângulos; 116.130, 69.628 e 18.928 acima do teto | destino: ficou (parcial): não fecha, os para-choques valem 29.012 a…
     - o recorte de perto por face mostra a mesma região nas quatro imagens | ensaio: `orcamento.mjs` com `recortar` por centro de face | resultado: borda rasgada e cunhas cinzas na reduzida: o triângulo grande da reduzida cai dentro ou fora da caixa de outro jeito que as faces pequenas | destino: descartada: o recorte é por retângulo de pixels da malha in…
@@ -374,6 +382,7 @@ Passos da receita: 739. Operações por parte, lidas do grafo dos passos (uma op
 | 22 | sem data | passou | - | - | 7 | 5 | sem decisão gravada |
 | 23 | 2026-11-30 | passou | 261195 | 70.98 (cache: recomeçou do passo 739 de 739) | sem veredito | - | a pessoa, 2026-11-30: "Aprovo sim" (forma do copo de posição do farol com 48 lados e 11 segmentos, pelas imagens; refletor do pisca lateral fica como está) |
 | 24 | 2026-11-30 | passou | 247951 | 212.35 (cache: recomeçou do passo 0 de 739) | sem veredito | - | sem decisão gravada |
+| 25 | 2026-12-02 | passou | 242779 | 77.67 (cache: recomeçou do passo 739 de 739) | sem veredito | - | sem decisão gravada |
 
 Faces é o total de faces da malha. Segundos da guarda é o tempo da guarda do acervo na rodada, a primeira execução da receita na medição, e não o custo da receita: depende do cache por passo, que o registro mostra quando o gravou (recomeçou do passo n de total: com n acima de zero o cache estava quente e o tempo é só dos passos que mudaram; zero, a receita executou inteira); a rodada sem a nota do cache não diz o estado dele, e as rodadas sem o número são anteriores à gravação e não foram reescritas.
 
@@ -403,6 +412,7 @@ Atrito e nota de passagem de cada rodada, condensados (o texto inteiro está na 
 - rodada 22: nota: Cauda da coroa em Hermite C1 sai da parábola com a mesma inclinação, sem vinco na coluna A. Facetas do refletor por calha, com peso zero na borda par… | atrito: o Blender não estava no brief; o caminho veio depois e só então as vistas de superfície saíram; ondulacao-da-superficie recusa a peça: o vértice 490 do passo 0 foi tirado por passo posterior (e mais 4)
 - rodada 23: nota: Copinho da lâmpada de posição com 48 lados e 11 segmentos de perfil (eram 60 e 16): 2196 para 1320 faces por lado, desvio máximo 0,046 mm medido por… | atrito: o adaptador do ensaio da redução por parte saltava triângulos de ids de vértice iguais nos dois lados, e a id…
 - rodada 24: nota: Etapa 1 do plano gaiola rala na origem: cristais traseiros num polígono só, refletores do farol, copos, pisca e luz de canto com menos lados, segment… | atrito: cada variante de refletor, saia ou moldura custa 3 a 4 minutos, porque a receita inteira roda (40 s) antes da…
+- rodada 25: nota: Fatia 3 do plano gaiola rala na origem: a reta dos para-choques leva estação só nas pontas, nas bordas do lugar da placa e a uma da quina, a lateral… | atrito: a conferência independente de duas partes leva 3 a 4 minutos por variante e a medida rápida (vértices e centr…
 
 Defeitos da rodada 22, a última com veredito:
 
@@ -426,6 +436,7 @@ _Escolhas de técnica e o porquê. Um item por escolha, no modelo `escolha: porq
 - refletor da luz de canto com 7 anéis (eram 8): 7.344 para 6.480 triângulos a 0,185 mm; com 6 anéis desvia 0,31 mm (rodada 24)
 - saia de cada porta com estações a 400 mm (eram 130): 1.088 para 464 e 568 para 256 triângulos, desvio de 0 a 0,001 mm porque o trecho é plano e sem corte no meio; a saia presa não muda, desvia 0,9 mm com o passo de 200 mm (rodada 24)
 - molduras dos arcos com 9 passos na descida da seção (eram 12) e forros dos arcos com estações a 6 graus (eram 5): molduras 7.256 e 5.672 para 5.936 e 4.640 triângulos a 0,25 a 0,496 mm (a dianteira esquerda a 4 µm do limite, a direita a 0,439) e normal máxima de 24 a 44°, forros 5.368 para 4.552 a 0,30 mm e 2,3°; moldura a 10 graus desvia 2,1 mm (rodada 24)
+- para-choques com estações só onde a seção muda: a reta (seção igual de ponta a ponta) leva 8 estações em vez de 17 a 19, nas pontas, a 100 mm da quina, nas bordas do lugar da placa e a uma vizinha de cada borda por dentro (50 mm na dianteira, 16 na traseira, as distâncias que a malha densa dava, porque o canto do bolso muda 5 mm com o vão); a lateral leva 3 estações (0,4; 0,7; 1) e a descida do alargamento 10 passos (eram 4 e 12): 26.256 para 20.688 e 19.480 para 14.704 triângulos a 0,3747 e 0,4001 mm, normal máxima de 89,8° e 90° na borda da casca de 2 mm e na parede do bolso (p99 4,06° e 3,18°) (rodada 25, plano gaiola rala na origem, fatia 3)
 <!-- dossie:a-mao:peca:fim -->
 
 ### Dívida conhecida, à mão
@@ -435,7 +446,7 @@ _Dívida conhecida: o que a peça ainda não cumpre e foi aceito, e por quem. Um
 
 - carroceria densa nas áreas planas, metade das faces do furgão: a subdivisão é uniforme e baixá-la deforma até 5,1 mm, fica para o plano gaiola rala na origem, etapas 2 e 3 (plano ativo, 2026-11-30)
 - para-brisa com 9.408 triângulos: o cristal é curvo (26 mm do plano) e a gaiola da chapa não deixa cristal mais ralo sem mudar o que a pessoa viu; o redutor o leva a 2.154 a 0,2 mm (plano gaiola rala na origem, rodada 24)
-- para-choques com 45.736 triângulos: o passo das estações de 250 mm desvia 6,5 a 7,8 mm; ficam para a varredura com seção variável do backlog (rodada 24)
+- para-choques com 35.392 triângulos (o redutor a 0,5 mm daria 29.012): a descida do alargamento a 9 passos desvia 7,4 mm na traseira (o degrau de carga), a quina a 7 estações 0,6 a 0,9 mm, menos linhas de seção 2 a 4 mm no canto do bolso; a varredura do núcleo só aceita seção rígida e ficou fora do território do plano (rodada 25)
 - lanternas traseiras com 7.912 triângulos cada: com menos anéis ou passo maior da borda desviam 1,3 a 8,4 mm do refletor de revolução; o fundo plano e a profundidade de 95 mm pedem a gaiola atual (rodada 24)
 - saias presas com 9.992 e 9.216 triângulos: o passo de 200 mm já desvia 0,9 mm nos cortes das frestas (rodada 24)
 - vidros das portas da cabine e da janela, lentes de aberturaPorContorno: a densidade vem da chapa e só muda com a etapa 3 do plano

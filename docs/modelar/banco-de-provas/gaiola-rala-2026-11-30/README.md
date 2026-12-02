@@ -109,6 +109,31 @@ O que ficou como estava, por medida: o para-brisa (9.408; o cristal é curvo, a 
 A coluna da normal é o maior ângulo, medido pela conferência independente, entre a normal de cada triângulo e a do triângulo mais perto da outra malha: copos 73,16°, molduras dianteiras 40,84° e 44,28°, traseiras 27,52° e 24,42°, forros 2,27°, e as demais partes até 5,73°; em nenhuma parte mudada chega a 180°. Nas cascas finas (copo, moldura, de 2 mm) o triângulo mais perto pode ser o da parede de trás ou o da borda, e o desvio de posição, que está dentro da tolerância, não confirma o ângulo. A moldura dianteira esquerda fica em 0,4962 mm contra 0,4392 mm da direita, e a margem de 4 µm sobre os 0,5 mm vale só para esta execução determinística: as duas são a mesma peça espelhada, mas a direita usa o quadro virado (`virar: true`) e a triangulação das células muda de diagonal; a diferença de 0,057 mm foi medida, sem causa isolada, e qualquer mudança nos passos da moldura pede a conferência de novo.
 A forma aguarda a pessoa.
 
+## 7. Fatia 3: os para-choques com estações só onde a seção muda
+
+Em 2026-12-02. A varredura do núcleo (`gaiolaVarrida`) só aceita seção rígida e o para-choque muda a escala da seção na quina, de modo que as operações atuais não o fazem; mudar o núcleo cairia fora do território do plano (`gaiola-varrida.js` não consta), e não foi preciso: a receita já monta a grade dos para-choques por estações (`construirGrade`), e a medida mostrou onde as estações denses de antes eram desperdício. O desvio de 6,5 a 7,8 mm do passo de 250 mm vinha do canto do bolso da placa, que a subdivisão arredonda pelo vão entre as estações vizinhas, e não da reta. Como a subdivisão não muda uma superfície que só anda em x, a reta fica com 8 estações; o canto do bolso fica a 50 mm (dianteira) e 16 mm (traseira) da estação vizinha, como a malha densa o dava.
+
+| parte | antes | depois | desvio (tolerância 0,5) | normal máxima (p99) | casca |
+| --- | --- | --- | --- | --- | --- |
+| parachoqueDianteiro | 26.256 | 20.688 | 0,3747 mm | 89,79° (4,06°) | fechada, sem laço, aresta múltipla nem invertido |
+| parachoqueTraseiro | 19.480 | 14.704 | 0,4001 mm | 90,00° (3,18°) | o mesmo |
+| furgão | 492.320 | 481.976 | | | |
+
+A normal máxima está na borda da casca de 2 mm (dianteira, [1017; 724; 2395]) e na parede do bolso (traseira, [-166; 378; -2808]); o triângulo mais perto é o da pele, 90° do da borda. Em todo o resto o p99 fica abaixo de 4,1°. Folhas de luz rasante em `fatia3/folhas/` (a diferença x8 é preta); `fatia3/resultado.json` tem a conferência (`etapa1/comparar.mjs --original=<malha de antes> --saida=../fatia3/resultado.json`, 4 min) e `fatia3/folhas.mjs` as imagens. A medida rápida da procura (vértices e centros contra a malha de antes, grade de 8 mm, 10 s por variante) não é a conferência independente, que confirmou 0,375 e 0,400 contra 0,375 e 0,364 da rápida. O contato dos para-choques com a carroceria, os arcos, as molduras, os forros e a ponteira passa no `descrever` (rodada 25), com as interpenetrações já declaradas.
+
+### Tentativas da fatia 3
+
+| Hipótese | Ensaio | Resultado medido | Destino |
+| --- | --- | --- | --- |
+| a reta aguenta estação só nas feições | reta em 8 estações (pontas, 100 mm da quina, bordas da placa e vizinhas), passo máximo de 250 a 1000 mm | 0,31 e 0,35 mm em todos os passos; com a vizinha da placa a 50 mm na traseira o canto do bolso desviou 2,7 mm (a malha densa tinha 16 mm), com 16 mm 0,35 | ficou: 8 estações, vizinha 50 e 16 mm |
+| a estação perto da quina precisa existir | `parachoque_estacao_da_quina` 0, 60, 100, 150 | 0 mm: 1,33 e 1,08 mm; 60, 100 e 150: 0,375 e 0,364 | ficou: 100 mm |
+| a lateral aguenta duas estações | `parachoque_lado_t` [0,5; 1] [0,6; 1] [0,75; 1] [0,4; 1] [0,4; 0,7; 1] | 0,47 e 0,50; 0,60 e 0,62; 0,77 e 0,75; 0,49 e 0,35; 0,31 e 0,35 (a primeira estação perto da quina é o que conta) | ficou: três estações (0,4; 0,7; 1) |
+| a quina aguenta menos estações | `parachoque_estacoes_quina` 7, 6, 4 | 0,91 e 0,64; 1,76 e 1,23; 5,7 e 4,0 mm | descartada: 8 |
+| a descida do alargamento aguenta menos passos, postos pelo giro da curva | estações a giro igual, 12 a 6 passos | 1,59 a 2,25 mm, pior que passo igual | descartada |
+| a descida aguenta menos passos, iguais em d | `parachoque_descida_passos` 12, 10, 9, 8 | 0,3; 0,375 e 0,364; 0,57 e 7,4 (o degrau de carga traseiro); 0,75 | ficou: 10 |
+| as linhas da seção aguentam passo de altura maior | `plastico_passo_y` 50, 60, 80 só nos para-choques | 2,0 e 1,0 mm (50 e 60); 4,1 e 2,3 mm (80): o canto do bolso muda com o vão em y | descartada: 40 |
+| as operações atuais já fazem a varredura com seção variável | leitura de `gaiolaVarrida` (seção rígida) e do backlog | não fazem; mudar o núcleo cai fora do território do plano | pelas estações da receita |
+
 ## Tentativas
 
 | Hipótese | Ensaio | Resultado medido | Destino |

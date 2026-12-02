@@ -1,0 +1,770 @@
+{
+  "formato": "mecanifica.rodada-de-modelagem",
+  "versao": 1,
+  "peca": "furgao-realista",
+  "numero": 25,
+  "medidas": {
+    "passou": true,
+    "relatorio": "descrever (veredito), guarda:acervo, guarda:referencial, conferir-pontos, promessas medidas: ok",
+    "faces": 242779,
+    "segundos": 77.67,
+    "cachePorPasso": {
+      "recomecouDoPasso": 739,
+      "total": 739
+    }
+  },
+  "veredito": null,
+  "partes": [
+    {
+      "nome": "carroceria",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "abaVaoParaBrisa",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "abaVaoPortaCabineEsquerda",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "abaVaoPortaCabineDireita",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "abaVaoPortaTraseiraEsquerda",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "abaVaoPortaTraseiraDireita",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "abaArcoDianteiroEsquerdo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "abaArcoDianteiroDireito",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "abaArcoTraseiroEsquerdo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "abaArcoTraseiroDireito",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "saiaPresaEsquerda",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "saiaPresaDireita",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "saiaPortaCabineEsquerda",
+      "confere": true,
+      "observacao": "reduzida na receita: 568 para 256 triângulos, a 0,0012 mm da forma anterior pela conferência independente (tolerância 0,5 mm); a forma aguarda a pessoa"
+    },
+    {
+      "nome": "saiaPortaCabineDireita",
+      "confere": true,
+      "observacao": "reduzida na receita: 568 para 256 triângulos, a 0,0012 mm da forma anterior pela conferência independente (tolerância 0,5 mm); a forma aguarda a pessoa"
+    },
+    {
+      "nome": "saiaPortaCorrer",
+      "confere": true,
+      "observacao": "reduzida na receita: 1088 para 464 triângulos, a 0 mm da forma anterior pela conferência independente (tolerância 0,5 mm); a forma aguarda a pessoa"
+    },
+    {
+      "nome": "molduraArcoDianteiroEsquerdo",
+      "confere": true,
+      "observacao": "reduzida na receita: 5672 para 4640 triângulos, a 0,4962 mm da forma anterior pela conferência independente (tolerância 0,5 mm); a forma aguarda a pessoa"
+    },
+    {
+      "nome": "molduraArcoDianteiroDireito",
+      "confere": true,
+      "observacao": "reduzida na receita: 5672 para 4640 triângulos, a 0,4392 mm da forma anterior pela conferência independente (tolerância 0,5 mm); a forma aguarda a pessoa"
+    },
+    {
+      "nome": "molduraArcoTraseiroEsquerdo",
+      "confere": true,
+      "observacao": "reduzida na receita: 7256 para 5936 triângulos, a 0,2539 mm da forma anterior pela conferência independente (tolerância 0,5 mm); a forma aguarda a pessoa"
+    },
+    {
+      "nome": "molduraArcoTraseiroDireito",
+      "confere": true,
+      "observacao": "reduzida na receita: 7256 para 5936 triângulos, a 0,3049 mm da forma anterior pela conferência independente (tolerância 0,5 mm); a forma aguarda a pessoa"
+    },
+    {
+      "nome": "parachoqueDianteiro",
+      "confere": true,
+      "observacao": "estações só onde a seção muda: 26256 para 20688 triângulos, a 0,3747 mm da forma anterior pela conferência independente (tolerância 0,5 mm); a forma aguarda a pessoa"
+    },
+    {
+      "nome": "parachoqueTraseiro",
+      "confere": true,
+      "observacao": "estações só onde a seção muda: 19480 para 14704 triângulos, a 0,4001 mm da forma anterior pela conferência independente (tolerância 0,5 mm); a forma aguarda a pessoa"
+    },
+    {
+      "nome": "forroArcoDianteiroEsquerdo",
+      "confere": true,
+      "observacao": "reduzida na receita: 5368 para 4552 triângulos, a 0,3021 mm da forma anterior pela conferência independente (tolerância 0,5 mm); a forma aguarda a pessoa"
+    },
+    {
+      "nome": "forroArcoDianteiroDireito",
+      "confere": true,
+      "observacao": "reduzida na receita: 5368 para 4552 triângulos, a 0,3021 mm da forma anterior pela conferência independente (tolerância 0,5 mm); a forma aguarda a pessoa"
+    },
+    {
+      "nome": "forroArcoTraseiroEsquerdo",
+      "confere": true,
+      "observacao": "reduzida na receita: 5368 para 4552 triângulos, a 0,3021 mm da forma anterior pela conferência independente (tolerância 0,5 mm); a forma aguarda a pessoa"
+    },
+    {
+      "nome": "forroArcoTraseiroDireito",
+      "confere": true,
+      "observacao": "reduzida na receita: 5368 para 4552 triângulos, a 0,3021 mm da forma anterior pela conferência independente (tolerância 0,5 mm); a forma aguarda a pessoa"
+    },
+    {
+      "nome": "vidroParaBrisa",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "vidroPortaCabineEsquerda",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "vidroPortaCabineDireita",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "vidroPortaTraseiraEsquerda",
+      "confere": true,
+      "observacao": "reduzida na receita: 3480 para 108 triângulos, a 0 mm da forma anterior pela conferência independente (tolerância 0,2 mm); a forma aguarda a pessoa"
+    },
+    {
+      "nome": "vidroPortaTraseiraDireita",
+      "confere": true,
+      "observacao": "reduzida na receita: 3480 para 108 triângulos, a 0 mm da forma anterior pela conferência independente (tolerância 0,2 mm); a forma aguarda a pessoa"
+    },
+    {
+      "nome": "borrachaParaBrisa",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "borrachaPortaCabineEsquerda",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "borrachaPortaCabineDireita",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "borrachaPortaTraseiraEsquerda",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "borrachaPortaTraseiraDireita",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "grade",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "farolEsquerdo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "farolDireito",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "aroFarolEsquerdo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "aroFarolDireito",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "refletorFarolEsquerdo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "refletorFarolDireito",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "lampadaFarolEsquerdo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "lampadaFarolDireito",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "lampadaPosicaoFarolEsquerdo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "lampadaPosicaoFarolDireito",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "luzDeCantoEsquerda",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "luzDeCantoDireita",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "refletorLuzDeCantoEsquerda",
+      "confere": true,
+      "observacao": "reduzida na receita: 7344 para 6480 triângulos, a 0,1846 mm da forma anterior pela conferência independente (tolerância 0,2 mm); a forma aguarda a pessoa"
+    },
+    {
+      "nome": "refletorLuzDeCantoDireita",
+      "confere": true,
+      "observacao": "reduzida na receita: 7344 para 6480 triângulos, a 0,1846 mm da forma anterior pela conferência independente (tolerância 0,2 mm); a forma aguarda a pessoa"
+    },
+    {
+      "nome": "lampadaLuzDeCantoEsquerda",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "lampadaLuzDeCantoDireita",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "piscaLateralEsquerdo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "piscaLateralDireito",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "refletorPiscaLateralEsquerdo",
+      "confere": true,
+      "observacao": "reduzida na receita: 5440 para 4160 triângulos, a 0,1533 mm da forma anterior pela conferência independente (tolerância 0,2 mm); a forma aguarda a pessoa"
+    },
+    {
+      "nome": "refletorPiscaLateralDireito",
+      "confere": true,
+      "observacao": "reduzida na receita: 5440 para 4160 triângulos, a 0,1533 mm da forma anterior pela conferência independente (tolerância 0,2 mm); a forma aguarda a pessoa"
+    },
+    {
+      "nome": "lampadaPiscaLateralEsquerdo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "lampadaPiscaLateralDireito",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "lanternaEsquerda",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "lanternaDireita",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "luzDeFreio",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "pisoInterior",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "divisoria",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "bancoMotorista",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "bancoPassageiro",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "painel",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "pneuDianteiroEsquerdo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "aroDianteiroEsquerdo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "cuboDianteiroEsquerdo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "discoDianteiroEsquerdo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "pneuDianteiroDireito",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "aroDianteiroDireito",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "cuboDianteiroDireito",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "discoDianteiroDireito",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "pneuTraseiroEsquerdo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "aroTraseiroEsquerdo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "cuboTraseiroEsquerdo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "discoTraseiroEsquerdo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "pneuTraseiroDireito",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "aroTraseiroDireito",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "cuboTraseiroDireito",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "discoTraseiroDireito",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "copoPosicaoFarolEsquerdo",
+      "confere": true,
+      "observacao": "reduzida na receita: 2448 para 1008 triângulos, a 0,1711 mm da forma anterior pela conferência independente (tolerância 0,2 mm); a forma aguarda a pessoa"
+    },
+    {
+      "nome": "copoPosicaoFarolDireito",
+      "confere": true,
+      "observacao": "reduzida na receita: 2448 para 1008 triângulos, a 0,1711 mm da forma anterior pela conferência independente (tolerância 0,2 mm); a forma aguarda a pessoa"
+    }
+  ],
+  "atrito": [
+    "a conferência independente de duas partes leva 3 a 4 minutos por variante e a medida rápida (vértices e centros, grade de 8 mm) leva 10 s: banco de provas, fatia3"
+  ],
+  "notaDePassagem": "Fatia 3 do plano gaiola rala na origem: a reta dos para-choques leva estação só nas pontas, nas bordas do lugar da placa e a uma da quina, a lateral 3 estações e a descida do alargamento 10 passos; o furgão vai de 492.320 a 481.976 triângulos, as duas partes dentro de 0,5 mm e fechadas. A forma aguarda a pessoa.",
+  "receita": {
+    "sha256": "sha256:4de0cee8b95cc9de2eeafc700af6fccf4bb44385120b718fc2ef55b5eb4cf1c6",
+    "fontes": "sha256:e1fb350389e0e84f9b38c28514a40733c1fec6e7e82fcb8271cdb285b047745b",
+    "diferenca": {
+      "primeira": false,
+      "removidas": 2,
+      "acrescentadas": 6,
+      "linhas": [
+        {
+          "tipo": "-",
+          "linha": 504,
+          "texto": "  parachoque_estacoes_lado: 4,"
+        },
+        {
+          "tipo": "+",
+          "linha": 504,
+          "texto": "  parachoque_lado_t: [0.4, 0.7, 1], // as estações da lateral do para-choque, em fração do caminho da quina à borda do alargamento"
+        },
+        {
+          "tipo": "+",
+          "linha": 505,
+          "texto": "  parachoque_descida_passos: 10, // os passos da descida do alargamento no para-choque (a saia leva `moldura_descida_passos`)"
+        },
+        {
+          "tipo": "-",
+          "linha": 506,
+          "texto": "  parachoque_passo_x: 100,"
+        },
+        {
+          "tipo": "+",
+          "linha": 507,
+          "texto": "  parachoque_passo_x: 600, // o passo máximo, em mm, entre as estações da reta do para-choque (eram 100: a seção da reta é a mesma, e só as feições pedem estação)"
+        },
+        {
+          "tipo": "+",
+          "linha": 508,
+          "texto": "  parachoque_estacao_da_quina: 100, // a estação da reta a esta distância da quina, onde a planta começa a curvar"
+        },
+        {
+          "tipo": "+",
+          "linha": 509,
+          "texto": "  placa_estacao_vizinha_dianteiro: 50, // a estação da reta a esta distância de cada borda do lugar da placa, por dentro: segura o canto do bolso"
+        },
+        {
+          "tipo": "+",
+          "linha": 510,
+          "texto": "  placa_estacao_vizinha_traseiro: 16, // a da traseira, no x dela (a reta traseira estreita com a seção); a malha densa dava 16 mm"
+        }
+      ],
+      "cortada": false
+    }
+  },
+  "registradaEm": "2026-12-02T20:05:10.641Z",
+  "facesFinas": {
+    "total": 185,
+    "porParte": {
+      "carroceria": 17,
+      "grade": 6,
+      "cuboDianteiroEsquerdo": 20,
+      "discoDianteiroEsquerdo": 20,
+      "cuboDianteiroDireito": 20,
+      "discoDianteiroDireito": 20,
+      "cuboTraseiroEsquerdo": 20,
+      "discoTraseiroEsquerdo": 20,
+      "cuboTraseiroDireito": 20,
+      "discoTraseiroDireito": 20,
+      "vidroPortaCabineDireita": 2
+    }
+  },
+  "pontos": {
+    "texto": null,
+    "esperados": [
+      {
+        "nome": "canto de cima da caixa da carroceria: a lateral, o teto e o nariz",
+        "parte": "carroceria",
+        "medida": "maximo",
+        "em": [
+          1020,
+          2500,
+          2700
+        ],
+        "toleranciaMm": 1
+      },
+      {
+        "nome": "canto de baixo da caixa da carroceria: a lateral direita, a soleira e a traseira",
+        "parte": "carroceria",
+        "medida": "minimo",
+        "em": [
+          -1020,
+          300,
+          -2700
+        ],
+        "toleranciaMm": 1
+      },
+      {
+        "nome": "frente do para-choque dianteiro, no alto da faixa de baixo: a ponta mais à frente, 50 mm além da chapa, e o lado mais largo, no alargamento do arco, 30 mm além da lateral",
+        "parte": "parachoqueDianteiro",
+        "medida": "maximo",
+        "em": [
+          1050,
+          724,
+          2750
+        ],
+        "toleranciaMm": 4
+      },
+      {
+        "nome": "traseira do para-choque traseiro: o lado direito, no alargamento do arco, 30 mm além da lateral, o fundo e a ponta mais atrás, 110 mm além da chapa",
+        "parte": "parachoqueTraseiro",
+        "medida": "minimo",
+        "em": [
+          -1050,
+          300,
+          -2810
+        ],
+        "toleranciaMm": 4
+      },
+      {
+        "nome": "pneu dianteiro esquerdo, embaixo, por dentro e atrás",
+        "parte": "pneuDianteiroEsquerdo",
+        "medida": "minimo",
+        "em": [
+          747.5,
+          0,
+          1365
+        ],
+        "toleranciaMm": 1
+      },
+      {
+        "nome": "pneu traseiro direito, em cima, por dentro e na frente",
+        "parte": "pneuTraseiroDireito",
+        "medida": "maximo",
+        "em": [
+          -747.5,
+          710,
+          -1225
+        ],
+        "toleranciaMm": 1
+      },
+      {
+        "nome": "pneu traseiro direito, embaixo, por fora e atrás",
+        "parte": "pneuTraseiroDireito",
+        "medida": "minimo",
+        "em": [
+          -982.5,
+          0,
+          -1935
+        ],
+        "toleranciaMm": 1
+      },
+      {
+        "nome": "piso do interior, embaixo e atrás: assentado no topo dos túneis dos forros, de 20 mm, a 1008 mm do eixo e acabando 2655 mm atrás do centro",
+        "parte": "pisoInterior",
+        "medida": "minimo",
+        "em": [
+          -1008,
+          735.5,
+          -2655
+        ],
+        "toleranciaMm": 1
+      },
+      {
+        "nome": "divisória, no alto e na face da frente: a seção de dentro recuada 28 mm da chapa e do teto, 15 mm à frente do eixo dela em z 560",
+        "parte": "divisoria",
+        "medida": "maximo",
+        "em": [
+          992,
+          2472,
+          575
+        ],
+        "toleranciaMm": 1
+      },
+      {
+        "nome": "banco do motorista, no alto da frente do assento e do lado de fora: 540 mm de largura no lado esquerdo, encosto até 1790, assento a 520 mm do fundo do encosto",
+        "parte": "bancoMotorista",
+        "medida": "maximo",
+        "em": [
+          670,
+          1790,
+          1170
+        ],
+        "toleranciaMm": 1
+      },
+      {
+        "nome": "forro do arco dianteiro esquerdo, embaixo e atrás: a parede de dentro 25 mm além da face de dentro do pneu mais os 2 mm da espessura, as pontas na soleira e a borda da aba 8 mm além da boca",
+        "parte": "forroArcoDianteiroEsquerdo",
+        "medida": "minimo",
+        "em": [
+          720.5,
+          300,
+          1292
+        ],
+        "toleranciaMm": 1
+      },
+      {
+        "nome": "forro do arco traseiro direito, em cima e na frente: a aba na face de dentro da chapa, o alto da borda 8 mm acima da boca e a parede de dentro 25 mm além do pneu mais os 2 mm da espessura",
+        "parte": "forroArcoTraseiroDireito",
+        "medida": "maximo",
+        "em": [
+          -720.5,
+          783,
+          -1152
+        ],
+        "toleranciaMm": 1
+      },
+      {
+        "nome": "ponta da haste da antena, em cima e à frente: 300 mm de haste acima do pé e a ponta de 4 mm, inclinada 10 graus para trás",
+        "parte": "antenaHaste",
+        "medida": "maximo",
+        "em": [
+          4,
+          2527.263869731894,
+          1266.8016864976871
+        ],
+        "toleranciaMm": 1
+      },
+      {
+        "nome": "alça da maçaneta da porta da cabine esquerda, por fora, em cima e na frente: 15 mm além da chapa, 20 mm acima do centro e 90 mm à frente do centro da alça",
+        "parte": "macanetaCabineEsquerda",
+        "medida": "maximo",
+        "em": [
+          1027.9236641221373,
+          1313,
+          982
+        ],
+        "toleranciaMm": 1
+      },
+      {
+        "nome": "borracha do vidro grande, atrás e embaixo: a borda de trás da moldura em z 747, o pé dela na coluninha em y 1338",
+        "parte": "borrachaPortaCabineEsquerda",
+        "medida": "minimo",
+        "em": [
+          964.6870229007633,
+          1338,
+          747
+        ],
+        "toleranciaMm": 8
+      },
+      {
+        "nome": "borracha do vidro grande, em cima e à frente: o alto da moldura em y 1966 e a frente dela na vertical de z 1486 mais 20 mm",
+        "parte": "borrachaPortaCabineEsquerda",
+        "medida": "maximo",
+        "em": [
+          1012.8320610687023,
+          1966,
+          1506
+        ],
+        "toleranciaMm": 8
+      },
+      {
+        "nome": "barra da coluninha, atrás e embaixo: o pé dela, a 4 mm do pé do vidro grande, e a borda de trás do alto (z 1217)",
+        "parte": "colunaJanelaEsquerda",
+        "medida": "minimo",
+        "em": [
+          966.2610687022901,
+          1342,
+          1215.6855670103093
+        ],
+        "toleranciaMm": 1
+      },
+      {
+        "nome": "barra da coluninha, em cima e na frente: o alto dela e a borda da frente do pé (z 1293)",
+        "parte": "colunaJanelaEsquerda",
+        "medida": "maximo",
+        "em": [
+          1011.7572519083969,
+          1946,
+          1293.6134020618556
+        ],
+        "toleranciaMm": 1
+      },
+      {
+        "nome": "peça preta da base do retrovisor, atrás e embaixo: a vertical de trás (z 1500) na base em y 1313, 3 mm para fora da lateral e 4 mm de espessura",
+        "parte": "baseRetrovisorEsquerda",
+        "medida": "minimo",
+        "em": [
+          991.5327239565796,
+          1313,
+          1500
+        ],
+        "toleranciaMm": 1
+      },
+      {
+        "nome": "peça preta da base do retrovisor, em cima e na frente: a ponta em z 1767 na base, e o alto da vertical de trás em y 1590",
+        "parte": "baseRetrovisorEsquerda",
+        "medida": "maximo",
+        "em": [
+          1014.5496183206106,
+          1589.801462409785,
+          1767
+        ],
+        "toleranciaMm": 1
+      },
+      {
+        "nome": "retrovisor esquerdo, embaixo, por dentro e atrás: o relevo entra 4 mm na base preta (x 994) e a carcaça desce a y 1252 e começa em z 1461",
+        "parte": "retrovisorEsquerdo",
+        "medida": "minimo",
+        "em": [
+          994,
+          1252,
+          1461
+        ],
+        "toleranciaMm": 4
+      },
+      {
+        "nome": "retrovisor esquerdo, em cima, por fora e à frente: a carcaça passa 371 mm da lateral (x 1391), sobe a y 1608 e as costas em concha chegam a z 1623",
+        "parte": "retrovisorEsquerdo",
+        "medida": "maximo",
+        "em": [
+          1391,
+          1608,
+          1623
+        ],
+        "toleranciaMm": 4
+      },
+      {
+        "nome": "boca da ponteira, embaixo, por dentro e atrás: o tubo de 55 mm a 180 mm do meio, com o topo no fundo do para-choque e a boca 50 mm atrás da face dele",
+        "parte": "ponteiraEscapamento",
+        "medida": "minimo",
+        "em": [
+          152.5,
+          246,
+          -2860
+        ],
+        "toleranciaMm": 1
+      }
+    ]
+  }
+}

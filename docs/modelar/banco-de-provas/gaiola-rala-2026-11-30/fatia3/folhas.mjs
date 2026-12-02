@@ -5,6 +5,7 @@
  *
  * Escreve `folhas/<grupo>.png` ao lado deste arquivo (fatia3/folhas/). O desenho é o de `luz-rasante.mjs` (reduzir-poligonos-2026-11-27); as partes de trás são giradas 180 graus em y para a vista da frente. */
 import { mkdirSync, readFileSync, existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import sharp from 'sharp';
@@ -27,13 +28,14 @@ const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const texto = (t, w, h, { tamanho = 19 } = {}) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><text x="8" y="${h - 10}" font-family="DejaVu Sans, sans-serif" font-size="${tamanho}" fill="#e8ecf2">${esc(t)}</text></svg>`);
 const reduzir = (f) => sharp(f).resize({ width: LARGURA, kernel: 'lanczos3' }).png().toBuffer({ resolveWithObject: true });
 const tri = (m, conj) => { let n = 0; for (const f of m.F.values()) if (!conj || conj.has(f.parte)) n += f.vs.length - 2; return n; };
-mkdirSync(resolve(AQUI, 'folhas'), { recursive: true }); mkdirSync(resolve(AQUI, 'folhas/soltas'), { recursive: true });
+const SOLTAS = resolve(tmpdir(), 'folhas-soltas-fatia3'); /* as imagens soltas ficam fora do repositório */
+mkdirSync(resolve(AQUI, 'folhas'), { recursive: true }); mkdirSync(SOLTAS, { recursive: true });
 
 for (const [id, g] of Object.entries(GRUPOS)) {
   if (typeof ARGS.so === 'string' && ARGS.so !== id) continue;
   const conj = g.partes ? new Set(g.partes) : null;
   const O = g.tras ? girar(original) : original; const N = g.tras ? girar(nova) : nova;
-  const prefixo = resolve(AQUI, 'folhas/soltas', id);
+  const prefixo = resolve(SOLTAS, id);
   const recortar = conj ? (f) => conj.has(f.parte) : null;
   luzRasante(O, N, prefixo, { vista: g.vista, largura: conj ? 1400 : 1800, recortar });
   const imgs = {};
