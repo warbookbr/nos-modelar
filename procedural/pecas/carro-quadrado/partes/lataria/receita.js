@@ -84,7 +84,8 @@ export const TABELA = {
   rodas: {
     x: 682.5, raio: 290, largura: 205, assento: 207, calota: 52,
     /* o forro fica 14 mm dentro do raio do contorno do arco (`arcos.*.raio`), entre o pneu e a aba */
-    forro: { raioMedio: 366, espessura: 10, xDentro: 575, xFora: 828, yDoChao: 255 },
+    /* a parede de dentro do forro: 10 mm por dentro de `xDentro`, do forro até o raio 150, atrás do aro; sem ela a vista de lado via o fundo pelo vão entre o pneu e o arco (decidido pela pessoa em 2026-12-02) */
+    forro: { raioMedio: 366, espessura: 10, xDentro: 575, xFora: 828, yDoChao: 255, parede: { espessura: 10, raioDentro: 150 } },
   },
   /* a coluna do para-brisa: sobe reta de 832 a 310; as estações de 690, 560 e 430 são a interpolação linear das duas (a aresta da coluna era uma curva em S de uns 25 mm vista de lado) */
   coluna: {
@@ -460,7 +461,7 @@ const receita = {
       { nome: 'capo', forma: 'Capô como peça separada com dois vincos longitudinais, dobra frontal de lombada e 24 rasgos reais de respiro', tecnica: 'Subdivisão própria de gaiolaPorRede com espessura e subtrair dos rasgos de ventilação' },
       { nome: 'parachoqueDianteiro', forma: 'Corpo envolvente preto na frente com friso claro horizontal', tecnica: 'Subdivisão de gaiolaVarrida fechada contornando a frente até o arco dianteiro' },
       { nome: 'parachoqueTraseiro', forma: 'Faixa preta fina na traseira, alta sob as lanternas e com um degrau mais baixo entre elas, parte de baixo recolhida, cantos redondos até o arco, com filete claro perto do topo a volta toda', tecnica: 'Subdivisão de gaiolaVarrida fechada contornando a traseira até o arco traseiro, degrau subtraído por uma caixa e filete em três trechos' },
-      { nome: 'forroDosArcos', forma: 'Forro preto de cada um dos quatro arcos: uma casca de revolução em volta do eixo da roda, só na metade de cima, entre o pneu e a aba da chapa', tecnica: 'gaiolaVarrida fechada com trilho em arco em volta do eixo x' },
+      { nome: 'forroDosArcos', forma: 'Forro preto de cada um dos quatro arcos: uma casca de revolução em volta do eixo da roda, só na metade de cima, entre o pneu e a aba da chapa, fechada por dentro por uma parede plana do forro até atrás do aro', tecnica: 'gaiolaVarrida fechada com trilho em arco em volta do eixo x, uma para a casca e outra para a parede' },
       { nome: 'rodas', forma: 'As quatro rodas do andaime (raio 290, largura 205 mm): pneu com ombro redondo, aro de prato rebaixado e calota', tecnica: 'lathe em x com três perfis por roda, em materiais da receita' },
       { nome: 'saiaLateral', forma: 'Faixa plástica preta na parte de baixo da lateral, entre os arcos, y 258 a 330, com as pontas cortadas pelos arcos', tecnica: 'conformarNaChapa em trilho sobre a soleira da chapa, com simetria em x, e subtrair pelo cilindro de cada arco' },
       { nome: 'frisoLateral', forma: 'Barras pretas laterais em y 515 entre os arcos', tecnica: 'conformarNaChapa em trilho sobre a chapa com simetria em x' },

@@ -34,6 +34,20 @@ export function derivarForros(T) {
       tampas: true,
       estacoes: { passo: 100, graus: 7.5, flecha: 0.5 },
     });
+    /* a parede de dentro: uma chapa plana de `parede.espessura` por dentro de `xDentro`, do raio do forro até `parede.raioDentro` (atrás do aro), no mesmo arco;
+       fecha o vão entre o pneu e o forro, por onde de lado se via o fundo através do carro (a seção tem +v para o eixo da roda) */
+    const p = f.parede;
+    varridos[`${nome}Parede`] = gaiolaVarrida({
+      nome: `forroParede_${nome}`,
+      trilho: [{ arco: { centro: [x0, arco.y, arco.z], eixo: [1, 0, 0], de: [x0, arco.y + R * Math.sin(angMin), arco.z + R * Math.cos(angMin)], graus: (-(angMax - angMin) * 180) / Math.PI } }],
+      quadro: { u: [1, 0, 0] },
+      secao: sinal > 0
+        ? [{ u: -p.espessura, v: -f.espessura / 2 }, { u: 0, v: -f.espessura / 2 }, { u: 0, v: R - p.raioDentro }, { u: -p.espessura, v: R - p.raioDentro }]
+        : [{ u: 0, v: -f.espessura / 2 }, { u: 0, v: R - p.raioDentro }, { u: p.espessura, v: R - p.raioDentro }, { u: p.espessura, v: -f.espessura / 2 }],
+      fechada: true,
+      tampas: true,
+      estacoes: { passo: 100, graus: 7.5, flecha: 0.5 },
+    });
   }
   return varridos;
 }
@@ -58,6 +72,10 @@ export function passosRodas(T, varridosForro, proxId) {
     const g = varridosForro[nome];
     passos.push(['subdivisao', { origemId: idF, vertices: g.vertices, faces: g.faces, vincos: g.vincos, cantos: g.cantos, borda: 'cantos', niveis: 0 }]);
     passos.push(['parte', { nome: 'forroDosArcos', sel: { origem: { op: 'subdivisao', id: idF } }, material: 'plasticoFosco' }]);
+    const idP = proxId();
+    const gp = varridosForro[`${nome}Parede`];
+    passos.push(['subdivisao', { origemId: idP, vertices: gp.vertices, faces: gp.faces, vincos: gp.vincos, cantos: gp.cantos, borda: 'cantos', niveis: 0 }]);
+    passos.push(['parte', { nome: 'forroDosArcos', sel: { origem: { op: 'subdivisao', id: idP } }, material: 'plasticoFosco' }]);
   }
   return passos;
 }
