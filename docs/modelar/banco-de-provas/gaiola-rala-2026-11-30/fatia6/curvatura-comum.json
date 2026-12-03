@@ -1,6 +1,6 @@
 {
  "escalaFixa": 10.772066355311692,
- "escalaSozinhaDepois": 11.807417957457458,
+ "escalaSozinhaDepois": 10.772066355311692,
  "contagens": {
   "antes": {
    "soldados": 238306,
@@ -10,75 +10,26 @@
    "faixa": 0
   },
   "depois": {
-   "soldados": 197483,
-   "lataria": 64774,
-   "semDado": 17698,
-   "borda": 134401,
+   "soldados": 238306,
+   "lataria": 100943,
+   "semDado": 24712,
+   "borda": 139055,
    "faixa": 0
   }
  },
- "verticesComunsNaCarroceria": 200237,
- "comValorNosDois": 47076,
+ "verticesComunsNaCarroceria": 241060,
+ "comValorNosDois": 76231,
  "valorEmUmSoEmOutroNao": 0,
  "diferencaDeCurvaturaPorM": {
   "p50": 0,
-  "p99": 0.9230061572803676,
-  "maximo": 12.81010608125463,
-  "idDoMaximo": 1099511686216
+  "p99": 0,
+  "maximo": 0,
+  "idDoMaximo": null
  },
- "maximoComoFracaoDaEscala": 1.1891967296449102,
+ "maximoComoFracaoDaEscala": 0,
  "acimaDe5PorCentoDaEscala": {
   "limite": 0.5386033177655846,
-  "vertices": 749,
-  "exemplos": [
-   {
-    "id": 1099511630200,
-    "a": 2.229,
-    "b": 1.381,
-    "pos": 83501
-   },
-   {
-    "id": 1099511630201,
-    "a": 2.229,
-    "b": 1.381,
-    "pos": 83502
-   },
-   {
-    "id": 1099511630204,
-    "a": 2.278,
-    "b": 1.418,
-    "pos": 83505
-   },
-   {
-    "id": 1099511630205,
-    "a": 2.278,
-    "b": 1.418,
-    "pos": 83506
-   },
-   {
-    "id": 1099511630208,
-    "a": 2.278,
-    "b": 1.418,
-    "pos": 83509
-   },
-   {
-    "id": 1099511630209,
-    "a": 2.278,
-    "b": 1.418,
-    "pos": 83510
-   },
-   {
-    "id": 1099511630212,
-    "a": 2.606,
-    "b": 1.729,
-    "pos": 83513
-   },
-   {
-    "id": 1099511630213,
-    "a": 2.606,
-    "b": 1.72,
-    "pos": 83514
-   }
-  ]
+  "vertices": 0,
+  "exemplos": []
  }
 }

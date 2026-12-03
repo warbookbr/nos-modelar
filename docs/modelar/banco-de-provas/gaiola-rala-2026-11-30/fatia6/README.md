@@ -76,6 +76,12 @@ A vista de curvatura NÃO ficou igual na peça real, embora a fatia 5 tenha cons
 
 O que a pessoa vê na vista de curvatura da carroceria juntada é, portanto, ligeiramente mais saturado e com manchas nas bordas dos polígonos juntados. A decisão é dela: aceitar, fixar a escala pela malha de antes ou pedir que o núcleo triangule o polígono juntado de modo que a curvatura fique igual.
 
+## 7. A vista de curvatura sobre a malha de antes da junção (decisão da pessoa, 2026-12-03)
+
+A pessoa decidiu que a vista de curvatura calcula sobre a malha de antes da junção, refeita pelo registro, e a malha entregue não muda. O passo `subdivisao` passou a guardar em `chapas[].juncao.filhos` o `ids` e o `vs` de cada grupo que juntou (o registro de antes só tinha as contagens e os `tirados`, e sem o `vs` dos filhos a face de antes não se refaz). A função pura `malhaAntesDaJuncao` (`procedural/nucleo/subdivisao.js`) devolve `{ V, F }` com os filhos nos ids e `vs` de antes e os vértices tirados nas posições guardadas; só as `quebras` (marca de sombra) não voltam. `malhaDoNeutro` (`src/autoria/curvatura-da-lataria.js`), que a bancada e o trabalhador usam, a aplica quando a chapa tem `filhos`. O trabalhador recebia o neutro sem `chapas` (a embalagem de `empacotarNeutro` só levava `V` e `F`): os `tirados` também não chegavam a ele, e os vincos tirados da escala se perdiam na bancada; a embalagem passou a levar `chapas[].juncao`. As vistas do Blender (`vistas-de-superficie.mjs`) leem um segundo OBJ, `peca-antes-da-juncao.obj`, feito do neutro refeito, quando a receita tem junção (sem teste de ponta a ponta: o Blender não roda aqui). `curvatura-da-lataria` é a mesma função que o crítico usa pela bancada; `pente-de-curvatura` e `mapa-de-desvio` medem a malha entregue e ficaram como estão.
+
+Medido no furgão com a opção ligada (`reguas.mjs`, 8 min 10 s; `curvatura-comum.mjs`, que agora executa a receita sem e com a chave e mede as duas): a escala é 10,0914 nos dois lados (antes 10,09 para 10,82), a cor difere 0 nos 241.060 vértices comuns (antes até 0,096), vinco, ondulação e dobra seguem iguais. Com escala fixa e só a carroceria, 76.231 vértices têm H nos dois lados e a diferença máxima é 0 (antes 12,8 1/m, com 749 vértices acima de 5% da escala); nenhum vértice tem valor em um lado só. Peso do registro no neutro do furgão: `filhos` com 15.004 grupos e 4,2 MB, `tirados` 2,5 MB, de 186 MB do texto do neutro (2,3% a mais). Com `curvatura-comum.mjs --entregue` o lado juntado é medido sem refazer, o defeito de antes.
+
 ## Tentativas
 
 | # | o que | resultado |
@@ -92,4 +98,4 @@ O que a pessoa vê na vista de curvatura da carroceria juntada é, portanto, lig
 
 ## Arquivos
 
-`antes.json` e `depois.json` (a saída de `medir.mjs`), `conferencia.json`, `reguas.json`, `curvatura-comum.json`, `reguas.mjs`, `curvatura-comum.mjs`, `folhas.mjs`, `resumo.mjs`, `folhas/`. As malhas guardadas (`antes.gz`, `depois.gz`) ficaram fora do repositório; `node ../etapa3/medir.mjs --lado=normal --guardar=<arquivo>` as refaz (as de antes, com a chave `juntar` retirada da receita).
+`antes.json` e `depois.json` (a saída de `medir.mjs`), `conferencia.json`, `reguas.json`, `curvatura-comum.json`, `reguas.mjs`, `curvatura-comum.mjs`, `folhas.mjs`, `resumo.mjs`, `folhas/`. `curvatura-comum.mjs` já não lê as malhas guardadas: executa a receita sem e com a chave. As malhas guardadas (`antes.gz`, `depois.gz`) ficaram fora do repositório; `node ../etapa3/medir.mjs --lado=normal --guardar=<arquivo>` as refaz (as de antes, com a chave `juntar` retirada da receita).
