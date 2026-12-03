@@ -183,6 +183,8 @@ export const TABELA = {
     /* `ambar.molduraMm` 0,5 (era 5,5) e `ambar.lenteClaraMm` 14,2 (era 9,2): a moldura do pisca vai ao mínimo, em cima, embaixo e na parte que dobra para a lateral, e a lente clara ocupa o que ela deixa, com o âmbar nos mesmos 110 mm (decisão de 2026-12-03, item 2) */
     /* `ambar.lenteClaraMm` 9,2 (era 14,2): o âmbar sobe de 110 para 120 mm de altura, e a faixa clara de cima e a de baixo vão de 14,7 a 9,7 mm; na foto de frente o âmbar ocupa uns 113 dos 132 mm do pisca (0,86 dos 139,4 daqui são 119,3), e a pessoa decidiu em 2026-12-03 aumentá-lo para uns 120 ("pode aumentar o âmbar") */
     seta: { x0: 704, y0: 637.3, y1: 776.7, zFrente: 1910, lado: { comprimentoMm: 102, recuoDaPeleMm: 3.5, raioCimaMm: 26, raioBaixoMm: 21, folgaMm: 2 }, ambar: { molduraMm: 0.5, lenteClaraMm: 9.2, cantos: { trasCima: 28, trasBaixo: 20, frenteCima: 14, frenteBaixo: 14 } } },
+    /* `avanco`: o pisca, o farol e a grade andam `mm` para a frente, para a face da lataria abaixo do pisca, vista de lado, ficar rente a ele, como na foto (decisão de 2026-12-03); de lado a lataria em y 600 a 632 ficava 13,5 mm à frente do pisca em x 700 e 12 em x 720. A face do pisca anda o que a pele da chapa em x0 deixa, `seta.lado.recuoDaPeleMm` mais `margemMm` atrás dela, porque o caminho do pisca dobra o canto pela pele: embaixo isso dá 11,8 mm, no meio os 13, e em cima, onde a pele dobra para o lábio, uns 4; o farol e a grade andam, em cada altura, o mesmo que o pisca, e o fundo da grade o que ela anda no topo */
+    avanco: { mm: 13, margemMm: 0.5 },
     placa: { larg: 356, alt: 120, yCentro: 394, z0: 1964, z1: 1980 },
     neblina: { xCentro: 510, yCentro: 332, larg: 158, alt: 44, z0: 1934, z1: 1968 },
   },

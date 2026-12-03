@@ -70,7 +70,8 @@ const MOLDURA_DO_PISCA_MM = 1.8;
 function caminhoDoPisca(T, pele) {
   const st = T.frentePecas.seta;
   const ld = st.lado;
-  const zTras = st.zFrente - ld.comprimentoMm;
+  const av = T.frentePecas.avanco ?? { mm: 0, margemMm: 0 };
+  const zTras = st.zFrente + av.mm - ld.comprimentoMm;
   const yBaixo = st.y0 - MOLDURA_DO_PISCA_MM;
   const yCima = st.y1 + MOLDURA_DO_PISCA_MM;
   const memoria = new Map();
@@ -104,15 +105,16 @@ function caminhoDoPisca(T, pele) {
     if (memoria.has(chave)) return memoria.get(chave);
     const tY = Math.max(0, Math.min(1, (y - st.y0) / (st.y1 - st.y0)));
     const curvY = Math.sin(Math.PI * tY);
-    const zF = st.zFrente - 5.5 * tY;
-    const xC = 762 + 2.5 * curvY - 3.0 * tY;
-    const zFace = (x) => zF - 8 * ((x - st.x0) / (xC - st.x0)) ** 2;
     /* a pele em planta nesta altura, de +z (a frente) a +x (a lateral), e a mesma pele recuada pela normal */
     const iy = Math.floor((y - yBaixo) / PASSO_Y_MM);
     const fy = (y - yBaixo) / PASSO_Y_MM - iy;
     const ca = cruaNaGrade(iy);
     const cb = cruaNaGrade(iy + 1);
     const crua = ca.map((p, g) => [p[0] + (cb[g][0] - p[0]) * fy, p[1] + (cb[g][1] - p[1]) * fy]);
+    /* a face anda `avanco.mm` para a frente, até `recuoDaPeleMm` mais `avanco.margemMm` atrás da pele em x0 (em cima, onde a pele dobra para o lábio, ela anda menos) */
+    const zF = Math.min(st.zFrente + av.mm - 5.5 * tY, crua[0][1] - ld.recuoDaPeleMm - av.margemMm);
+    const xC = 762 + 2.5 * curvY - 3.0 * tY;
+    const zFace = (x) => zF - 8 * ((x - st.x0) / (xC - st.x0)) ** 2;
     const normalEm = (pts, i) => {
       const a = pts[Math.max(0, i - 1)];
       const b = pts[Math.min(pts.length - 1, i + 1)];
@@ -149,7 +151,7 @@ function caminhoDoPisca(T, pele) {
     const nrm = pts.map((_, i) => normalEm(pts, i));
     const acum = [0];
     for (let i = 1; i < pts.length; i += 1) acum.push(acum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
-    const r = { pts, nrm, acum };
+    const r = { pts, nrm, acum, avanco: zF - (st.zFrente - 5.5 * tY) };
     memoria.set(chave, r);
     return r;
   };
@@ -167,6 +169,8 @@ function caminhoDoPisca(T, pele) {
   /* o comprimento do caminho na altura y, e quanto o fim de trás anda para a frente ali pelos cantos de trás da moldura */
   caminho.comprimento = (y, alongarMm = 0) => { const { acum } = linha(y, alongarMm); return acum[acum.length - 1]; };
   caminho.recuoDoFim = (y) => zDoFimDeTras(y) - zTras;
+  /* quanto a face da frente andou para a frente na altura y (`T.frentePecas.avanco`): o farol e a grade andam o mesmo em cada altura */
+  caminho.avancoEm = (y) => linha(Math.max(st.y0 - MOLDURA_DO_PISCA_MM, Math.min(st.y1 + MOLDURA_DO_PISCA_MM, y)), 0).avanco;
   return caminho;
 }
 
@@ -175,12 +179,13 @@ function caminhoDoPisca(T, pele) {
 export function recortesDoPiscaNaChapa(T, proxId) {
   const st = T.frentePecas.seta;
   const ld = st.lado;
-  const zTras = st.zFrente - ld.comprimentoMm - ld.folgaMm;
+  const avMm = T.frentePecas.avanco?.mm ?? 0;
+  const zTras = st.zFrente + avMm - ld.comprimentoMm - ld.folgaMm;
   const yB = st.y0 - MOLDURA_DO_PISCA_MM - ld.folgaMm;
   const yC = st.y1 + MOLDURA_DO_PISCA_MM + ld.folgaMm;
   const rC = ld.raioCimaMm + ld.folgaMm;
   const rB = ld.raioBaixoMm + ld.folgaMm;
-  const zFora = st.zFrente + 60;
+  const zFora = st.zFrente + avMm + 60;
   const arco = (cz, cy, a0, a1, r) => Array.from({ length: 9 }, (_, i) => { const a = ((a0 + ((a1 - a0) * i) / 8) * Math.PI) / 180; return [cz + r * Math.cos(a), cy + r * Math.sin(a)]; });
   /* [z, y] */
   const contorno = [[zFora, yB], [zFora, yC], ...arco(zTras + rC, yC - rC, 90, 180, rC), ...arco(zTras + rB, yB + rB, 180, 270, rB)];
@@ -238,6 +243,25 @@ export function passosFrenteTraseira(T, proxId, pele) {
 
   // --- GRADE FRONTAL (trapezoidal acompanhando a inclinação interna dos faróis, 7 lâminas finas sobre fundo escuro recuado) ---
   const fr = f.farol;
+  /* o pisca, o farol e a grade andam para a frente (`f.avanco`), cada altura o que a face do pisca andou nela; o fundo da grade, o que ela andou no topo */
+  const caminho = caminhoDoPisca(T, pele);
+  const avEm = (y) => caminho.avancoEm(y);
+  const avFundoDaGrade = Math.min(avEm(f.grade.y0), avEm(f.grade.y1));
+  /* o z da pele da chapa em (x, y), olhando de frente: o farol e a grade andam até `avanco.margemMm` atrás dela, e não passam da face da lataria em volta */
+  const zDaPele = new Map();
+  const zPeleEm = (x, y) => {
+    const chave = `${x.toFixed(1)} ${y.toFixed(1)}`;
+    if (!zDaPele.has(chave)) {
+      const hit = pele.raios.primeiro([x / 1000, y / 1000, 3], [0, 0, -1]);
+      zDaPele.set(chave, hit ? hit.ponto[2] * 1000 : Infinity);
+    }
+    return zDaPele.get(chave);
+  };
+  const margemDoAvanco = f.avanco?.margemMm ?? 0;
+  /* o avanço de um ponto cuja frente fica em `zFrenteDele`: o do pisca na mesma altura, até a margem atrás da pele, e nunca para trás */
+  const avNoPonto = (x, y, zFrenteDele) => Math.max(0, Math.min(avEm(y), zPeleEm(x, y) - margemDoAvanco - zFrenteDele));
+  /* a lâmina da grade, de frente em `zFrente`, anda o menor avanço do meio e das pontas dela */
+  const avDaBarra = (y, zFrenteDela) => Math.min(...[0, 0.5, 1].map((t) => avNoPonto(xIntFarol(y) * t, y, zFrenteDela)));
   const xIntFarol = (y) => fr.x0Base + (fr.x0Topo - fr.x0Base) * Math.max(0, Math.min(1, (y - fr.y0) / (fr.y1 - fr.y0)));
   const barraTrap = (id, y0, y1, z0, z1, folga = 0) => {
     const x0 = xIntFarol(y0) - folga;
@@ -255,11 +279,11 @@ export function passosFrenteTraseira(T, proxId, pele) {
     }];
   };
   const idGradeFundo = proxId();
-  passos.push(barraTrap(idGradeFundo, f.grade.y0 - 6, f.grade.y1 + 6, f.grade.zFundo0, f.grade.zFundo1, -2));
+  passos.push(barraTrap(idGradeFundo, f.grade.y0 - 6, f.grade.y1 + 6, f.grade.zFundo0 + avFundoDaGrade, f.grade.zFundo1 + avFundoDaGrade, -2));
   const idGradeTopo = proxId();
-  passos.push(barraTrap(idGradeTopo, f.grade.y1 - 5, f.grade.y1 + 1, f.grade.zFundo1, f.grade.zMoldura, 1));
+  passos.push(barraTrap(idGradeTopo, f.grade.y1 - 5, f.grade.y1 + 1, f.grade.zFundo1 + avFundoDaGrade, f.grade.zMoldura + avDaBarra(f.grade.y1 - 2, f.grade.zMoldura), 1));
   const idGradeBase = proxId();
-  passos.push(barraTrap(idGradeBase, f.grade.y0 - 1, f.grade.y0 + 5, f.grade.zFundo1, f.grade.zMoldura, 1));
+  passos.push(barraTrap(idGradeBase, f.grade.y0 - 1, f.grade.y0 + 5, f.grade.zFundo1 + avFundoDaGrade, f.grade.zMoldura + avDaBarra(f.grade.y0 + 2, f.grade.zMoldura), 1));
   marcar('gradeFrontal', 'plasticoFosco', { origem: { op: 'subdivisao', id: idGradeFundo } });
   marcar('gradeFrontal', 'plasticoPreto', { origem: { op: 'subdivisao', id: idGradeTopo } });
   marcar('gradeFrontal', 'plasticoPreto', { origem: { op: 'subdivisao', id: idGradeBase } });
@@ -267,7 +291,7 @@ export function passosFrenteTraseira(T, proxId, pele) {
   for (let k = 0; k < f.grade.laminas; k += 1) {
     const idL = proxId();
     const yL = f.grade.lamY0 + passoLam * k;
-    passos.push(barraTrap(idL, yL, yL + f.grade.lamAlt, f.grade.zFundo1, f.grade.zLamina, 2));
+    passos.push(barraTrap(idL, yL, yL + f.grade.lamAlt, f.grade.zFundo1 + avFundoDaGrade, f.grade.zLamina + avDaBarra(yL + f.grade.lamAlt / 2, f.grade.zLamina), 2));
     marcar('gradeFrontal', 'plasticoPreto', { origem: { op: 'subdivisao', id: idL } });
   }
 
@@ -336,7 +360,9 @@ export function passosFrenteTraseira(T, proxId, pele) {
   const zFarolFrente = (x, y, extra = 0) => {
     const tY = (y - fr.y0) / (fr.y1 - fr.y0);
     const tX = Math.max(0, (x - fr.x0Base) / (fr.x1 - fr.x0Base));
-    return fr.zLente1 - 6.0 * tY - 4.0 * tX * tX + extra;
+    const z0 = fr.zLente1 - 6.0 * tY - 4.0 * tX * tX;
+    /* a frente do vidro fica até 2,9 mm à frente desta face (o domo e os frisos) */
+    return z0 + avNoPonto(x, y, z0 + 2.9) + extra;
   };
 
   /* 1. Fundo traseiro da carcaça preta (atrás da parábola, sem tampar o interior) */
@@ -416,7 +442,7 @@ export function passosFrenteTraseira(T, proxId, pele) {
     for (const an of aneis) {
       for (const [x, y] of an.pts) {
         const dzTopo = ((y - frCy) / frRy) * -2.5;
-        verts.push([m(x), m(y), m(an.z + dzTopo)]);
+        verts.push([m(x), m(y), m(an.z + dzTopo + (an.z > fr.zCarc0 + 40 ? zFarolFrente(x, y) - (fr.zLente1 - 6.0 * Math.max(0, Math.min(1, (y - fr.y0) / (fr.y1 - fr.y0))) - 4.0 * Math.max(0, (x - fr.x0Base) / (fr.x1 - fr.x0Base)) ** 2) : 0))]);
       }
     }
     const zTras = fr.zCarc0 + 4;
@@ -519,7 +545,6 @@ export function passosFrenteTraseira(T, proxId, pele) {
 
   // --- SETAS DIANTEIRAS (a lente vem da face da frente, dobra o canto seguindo a pele da chapa e corre pela lateral, como na foto de lado) ---
   const stD = f.seta;
-  const caminho = caminhoDoPisca(T, pele);
   const amostrarPeleFrente = (u, y, offsetMm = 0, alongarMm = 0) => {
     const [x, z, nx, nz] = caminho(y, u, alongarMm);
     return [m(x + nx * offsetMm), m(y), m(z + nz * offsetMm)];
