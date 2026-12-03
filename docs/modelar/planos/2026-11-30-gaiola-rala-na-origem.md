@@ -4,7 +4,7 @@
 
 **Núcleo:** sim
 
-**Território:** `procedural/pecas/furgao-realista/`, `procedural/nucleo/operacoes/geradores-avancados.js`, `procedural/nucleo/operacoes/primitivas-superficie.js`, `procedural/nucleo/perfil2d.js`, `procedural/nucleo/curva2d.js`, `procedural/nucleo/tolerancia-de-lados.test.mjs`, `tools/modelar/descrever-peca.mjs`, `docs/modelar/banco-de-provas/gaiola-rala-2026-11-30/`. A etapa 3 pede `procedural/nucleo/subdivisao.js`, `procedural/nucleo/operacoes/subdivisao.js`, `procedural/nucleo/operacoes/friso.js` e `procedural/nucleo/operacoes/booleanas.js`, este no território do plano da booleana conferida por volume; entram no território quando a etapa 3 começar, combinados com quem conduz aquele plano.
+**Território:** `procedural/pecas/furgao-realista/`, `procedural/nucleo/operacoes/geradores-avancados.js`, `procedural/nucleo/operacoes/primitivas-superficie.js`, `procedural/nucleo/perfil2d.js`, `procedural/nucleo/curva2d.js`, `procedural/nucleo/tolerancia-de-lados.test.mjs`, `tools/modelar/descrever-peca.mjs`, `docs/modelar/banco-de-provas/gaiola-rala-2026-11-30/`. A etapa 3, com a junção depois do último passo, acrescenta `procedural/nucleo/subdivisao.js`, `procedural/nucleo/operacoes/subdivisao.js`, `procedural/nucleo/uso-operacoes.js`, `procedural/nucleo/triangulacao-face.js` e os testes ao lado deles; friso, abertura e booleana ficam fora.
 
 Ativado pela pessoa em 2026-11-30 ("Entendido, aprovado, pode criar o plano novo e encerrar o atual") como gaiola rala na origem, e reescrito em 2026-11-30 ("pode seguir com suas recomendações") depois da fatia 1 e da análise das ferramentas de modelagem.
 
@@ -18,7 +18,7 @@ Medido em 2026-11-30 (banco de provas deste plano): o `furgao-realista` tem 518.
 
 ## Resultado
 
-O furgão chega a 150 a 250 mil triângulos na malha do núcleo, com a forma aprovada pela pessoa, pela receita, pela tolerância declarada nas ferramentas e pela subdivisão que junta os filhos coplanares.
+O furgão chega perto de 400 mil triângulos na malha do núcleo, com a forma aprovada pela pessoa, pela receita, pela tolerância declarada nas ferramentas e pela subdivisão que junta os filhos coplanares.
 
 ## Filtro Agent-First
 
@@ -28,7 +28,7 @@ REFATORAR `lathe`, `loft`, `esfera` e os perfis com a opção `{desvio}` (flecha
 
 - etapa 1, a receita do furgão: vidros planos sem subdivisão, refletores e as chapas densas com nível e lados pelo piso medido, e os para-choques pela varredura com seção variável se ela couber aqui, cada parte com imagem antes e depois;
 - etapa 2, a tolerância nas ferramentas: `{desvio}` em `lathe`, `loft`, `esfera` e nos arcos e curvas dos perfis, com teste nos dois sentidos e o padrão igual;
-- etapa 3, a subdivisão com a junção exata dos filhos coplanares como opção, com a abertura e a booleana aceitando o vértice de duas faces, o friso lendo a pele guardada e a triangulação própria do polígono juntado;
+- etapa 3, a junção exata dos filhos coplanares que nenhum passo tocou, depois do último passo, como opção declarada, precedida da correção da triangulação que hoje parte faces com triângulo invertido e do gate que cobra isso;
 - o aviso de orçamento por tolerância no `descrever`;
 - o banco de provas com a tabela de tentativas, e o comparador de luz rasante registrado como ferramenta no fechamento.
 
@@ -48,18 +48,19 @@ Sem as opções, a saída de toda peça é igual byte a byte e o retrato do acer
 1. A medida da fatia 1 no banco de provas.
 2. Cada etapa com a contagem antes e depois, por parte e no furgão, e o desvio pela conferência independente.
 3. A tolerância nas ferramentas com teste nos dois sentidos e a mesma saída em duas execuções.
-4. O furgão entre 150 e 250 mil triângulos na malha do núcleo, com as operações seguintes passando.
+4. O furgão perto de 400 mil triângulos na malha do núcleo, com as operações seguintes passando.
 5. As imagens de superfície antes e depois de cada parte mudada, com a forma aprovada pela pessoa.
 6. Revisão adversarial sem bloqueio por etapa; `npm run gates` e o CI verdes.
 
 ## Fatias
 
 1. Só mede (feita).
-2. Etapa 1, a receita do furgão.
-3. Os para-choques pela varredura com seção variável, aprovada a forma por imagem.
-4. Etapa 2, a tolerância nas ferramentas, e o furgão com ela.
-5. Etapa 3, a subdivisão que junta o plano, combinada com o plano da booleana.
-6. O fechamento.
+2. Etapa 1, a receita do furgão (feita).
+3. Os para-choques pela varredura com seção variável (feita).
+4. A triangulação de face sem triângulo invertido, com o gate e o teste nos dois sentidos.
+5. A junção dos filhos coplanares depois do último passo: a função pura com fixture e a opção declarada.
+6. O furgão com a junção, pela conferência independente e por imagem.
+7. O fechamento; a etapa 2 entra só no que a medida mostrar que vale.
 
 ## Riscos e parada
 
@@ -73,6 +74,8 @@ Decidido pela pessoa em 2026-11-30 ("Entendido, aprovado"): o alvo é 150 a 250 
 Decidido pela pessoa em 2026-11-30 ("pode seguir com suas recomendações"), depois da fatia 1 e da análise das ferramentas: o plano passa a ter três etapas, na ordem receita do furgão, tolerância nas ferramentas e subdivisão que junta o plano; a etapa 3 entra depois das duas primeiras, combinada com o plano da booleana; a tolerância é 0,2 mm nas partes curvas e brilhantes e 0,5 mm nas demais, pela recomendação tirada das folhas da fatia 1.
 
 Decidido pela pessoa em 2026-12-02 ("pode fazer a varredura nos para-choques" e "pra mim parece normal, pode seguir"): a forma da etapa 1 está aprovada, inclusive os copos de posição com 24 lados, e os para-choques entram neste plano pela varredura com seção variável, como fatia depois da etapa 1.
+
+Decidido pela pessoa em 2026-12-03 ("pode seguir com suas recomendações"), depois do preparo da etapa 3 (banco de provas, `etapa3/`): a meta passa a ser perto de 400 mil triângulos, porque as partes fora das chapas somam 194 mil e o piso do redutor a 0,5 mm é 259 mil; a junção é feita depois do último passo, que é exata e não muda friso, abertura nem booleana; a etapa 3 vem antes da etapa 2.
 
 ## Andamento
 
