@@ -1,0 +1,1232 @@
+{
+  "formato": "mecanifica.rodada-de-modelagem",
+  "versao": 1,
+  "peca": "furgao-realista",
+  "numero": 26,
+  "medidas": {
+    "passou": true,
+    "relatorio": "descrever (veredito), guarda:acervo, guarda:referencial, conferir-pontos, promessas medidas: ok",
+    "faces": 198712,
+    "segundos": 72.71,
+    "cachePorPasso": {
+      "recomecouDoPasso": 739,
+      "total": 739
+    }
+  },
+  "veredito": {
+    "formato": "mecanifica.veredito-de-forma",
+    "versao": 1,
+    "alvo": "procedural/pecas/furgao-realista/referencias/quatro-vistas.prancha.png",
+    "nota": 8,
+    "defeitos": [
+      {
+        "parte": "aroFarolEsquerdo",
+        "tipo": "superficie",
+        "onde": "quatro cantos de raio 30 do aro",
+        "sentido": "facetado",
+        "evidencia": "Isométrica isolada: os cantos do aro leem como poucos trechos retos, em vez de curva contínua. O gêmeo direito não foi aberto."
+      },
+      {
+        "parte": "refletorFarolBaixoEsquerdo",
+        "tipo": "superficie",
+        "onde": "casca da concha, em toda a volta",
+        "sentido": "facetado",
+        "evidencia": "Isométrica isolada: bandas radiais de faces visíveis na concha parabólica. Nas vistas montadas ela lê lisa."
+      }
+    ],
+    "observacao": "Conjunto fiel à prancha em silhueta, posição dos eixos e peças. Faltam a rasante da traseira (bolso da placa traseira e degrau de carga) e 87 vistas de partes que não abri."
+  },
+  "partes": [
+    {
+      "nome": "carroceria",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "abaVaoParaBrisa",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "abaVaoPortaCabineEsquerda",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "abaVaoPortaCabineDireita",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "abaVaoPortaTraseiraEsquerda",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "abaVaoPortaTraseiraDireita",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "abaArcoDianteiroEsquerdo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "abaArcoDianteiroDireito",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "abaArcoTraseiroEsquerdo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "abaArcoTraseiroDireito",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "saiaPresaEsquerda",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "saiaPresaDireita",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "saiaPortaCabineEsquerda",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "saiaPortaCabineDireita",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "saiaPortaCorrer",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "molduraArcoDianteiroEsquerdo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "molduraArcoDianteiroDireito",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "molduraArcoTraseiroEsquerdo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "molduraArcoTraseiroDireito",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "parachoqueDianteiro",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "parachoqueTraseiro",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "forroArcoDianteiroEsquerdo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "forroArcoDianteiroDireito",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "forroArcoTraseiroEsquerdo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "forroArcoTraseiroDireito",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "vidroParaBrisa",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "vidroPortaCabineEsquerda",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "vidroPortaCabineDireita",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "vidroPortaTraseiraEsquerda",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "vidroPortaTraseiraDireita",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "borrachaParaBrisa",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "borrachaPortaCabineEsquerda",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "borrachaPortaCabineDireita",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "borrachaPortaTraseiraEsquerda",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "borrachaPortaTraseiraDireita",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "grade",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "farolEsquerdo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "farolDireito",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "aroFarolEsquerdo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "aroFarolDireito",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "refletorFarolEsquerdo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "refletorFarolDireito",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "lampadaFarolEsquerdo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "lampadaFarolDireito",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "lampadaPosicaoFarolEsquerdo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "lampadaPosicaoFarolDireito",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "luzDeCantoEsquerda",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "luzDeCantoDireita",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "refletorLuzDeCantoEsquerda",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "refletorLuzDeCantoDireita",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "lampadaLuzDeCantoEsquerda",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "lampadaLuzDeCantoDireita",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "piscaLateralEsquerdo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "piscaLateralDireito",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "refletorPiscaLateralEsquerdo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "refletorPiscaLateralDireito",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "lampadaPiscaLateralEsquerdo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "lampadaPiscaLateralDireito",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "lanternaEsquerda",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "lanternaDireita",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "luzDeFreio",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "pisoInterior",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "divisoria",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "bancoMotorista",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "bancoPassageiro",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "painel",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "pneuDianteiroEsquerdo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "aroDianteiroEsquerdo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "cuboDianteiroEsquerdo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "discoDianteiroEsquerdo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "pneuDianteiroDireito",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "aroDianteiroDireito",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "cuboDianteiroDireito",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "discoDianteiroDireito",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "pneuTraseiroEsquerdo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "aroTraseiroEsquerdo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "cuboTraseiroEsquerdo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "discoTraseiroEsquerdo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "pneuTraseiroDireito",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "aroTraseiroDireito",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "cuboTraseiroDireito",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "discoTraseiroDireito",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "copoPosicaoFarolEsquerdo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "copoPosicaoFarolDireito",
+      "confere": true,
+      "observacao": ""
+    }
+  ],
+  "atrito": [
+    "conferir.mjs das 17 partes mudadas leva 19 min e o furgao inteiro nao tem modo rapido para o desvio de posicao: banco de provas, fatia6",
+    "a vista de curvatura da carroceria nao fica igual com juntar: a escala sobe de 10,09 para 10,82 e H difere em 1,6% dos vertices comuns acima de 5% da escala; nenhuma regua ou conferencia de posicao pega isso (curvatura-comum.mjs)",
+    "a receita só ligou a junção depois do último passo; a forma é a da rodada 25 a 5,2e-7 mm, aprovada pela pessoa em 2026-12-03"
+  ],
+  "notaDePassagem": "Fatia 6: juntar:true nos 28 passos subdivisao com nivel maior que zero (6 tem nivel 0 e a opcao os recusa). Triangulos 481.976 para 400.330, carroceria 201.962 para 129.624; desvio maximo 5,2e-7 mm, casca fechada. Forma, material e parametros inalterados. Vinco, ondulacao e dobra iguais; a curvatura muda de escala e de cor (ver README da fatia6).",
+  "receita": {
+    "sha256": "sha256:2a93769bf10a91769b6ad7a2f0461fc1b8f120778da6632c8c445e0c201a6b44",
+    "fontes": "sha256:4f1514d65ac9475438bf35e617e7a486e7a7d56fda2b30f2659e78df6d411146",
+    "diferenca": {
+      "primeira": false,
+      "removidas": 21,
+      "acrescentadas": 21,
+      "linhas": [
+        {
+          "tipo": "-",
+          "linha": 622,
+          "texto": "    ['subdivisao', { origemId: 1, ...passo, borda: 'cantos', niveis: T.niveis, espessura: m(T.espessura) }],"
+        },
+        {
+          "tipo": "+",
+          "linha": 622,
+          "texto": "    ['subdivisao', { origemId: 1, ...passo, borda: 'cantos', niveis: T.niveis, juntar: true, espessura: m(T.espessura) }],"
+        },
+        {
+          "tipo": "-",
+          "linha": 627,
+          "texto": "    passos.push(['subdivisao', { origemId: 50 + k, vertices: pl.vertices, faces: pl.faces, vincos: pl.vincos, cantos: pl.cantos, borda: 'cantos', niveis: T.niveis, espessura: m(pl.espessura ?? T.plastico_espessura) }]);"
+        },
+        {
+          "tipo": "+",
+          "linha": 627,
+          "texto": "    passos.push(['subdivisao', { origemId: 50 + k, vertices: pl.vertices, faces: pl.faces, vincos: pl.vincos, cantos: pl.cantos, borda: 'cantos', niveis: T.niveis, juntar: true, espessura: m(pl.espessura ?? T.plastico_espessura) }]);"
+        },
+        {
+          "tipo": "-",
+          "linha": 638,
+          "texto": "    passos.push(['material', { sel, usa: 'azul' }]);"
+        },
+        {
+          "tipo": "+",
+          "linha": 638,
+          "texto": "    passos.push(['material', { sel, usa: 'lataria' }]);"
+        },
+        {
+          "tipo": "-",
+          "linha": 644,
+          "texto": "    passos.push(['subdivisao', { origemId: 100 + k, vertices: c.vertices, faces: c.faces, borda: 'cantos', niveis: c.planificada ? 0 : T.niveis, espessura: m(T.vidro_espessura) }]);"
+        },
+        {
+          "tipo": "+",
+          "linha": 644,
+          "texto": "    passos.push(['subdivisao', { origemId: 100 + k, vertices: c.vertices, faces: c.faces, borda: 'cantos', niveis: c.planificada ? 0 : T.niveis, ...(c.planificada ? {} : { juntar: true }), espessura: m(T.vidro_espessura) }]);"
+        },
+        {
+          "tipo": "-",
+          "linha": 662,
+          "texto": "    passos.push(['material', { sel, usa: 'azul' }]);"
+        },
+        {
+          "tipo": "+",
+          "linha": 662,
+          "texto": "    passos.push(['material', { sel, usa: 'lataria' }]);"
+        },
+        {
+          "tipo": "-",
+          "linha": 667,
+          "texto": "    passos.push(['subdivisao', { origemId: 920 + k, vertices: c.vertices, faces: c.faces, borda: 'cantos', niveis: T.niveis, espessura: m(T.luz_espessura) }]);"
+        },
+        {
+          "tipo": "+",
+          "linha": 667,
+          "texto": "    passos.push(['subdivisao', { origemId: 920 + k, vertices: c.vertices, faces: c.faces, borda: 'cantos', niveis: T.niveis, juntar: true, espessura: m(T.luz_espessura) }]);"
+        },
+        {
+          "tipo": "-",
+          "linha": 707,
+          "texto": "    passos.push(['material', { sel: aba, usa: 'borracha' }]); /* a aba da janela é preta: vista através do vidro, ou por uma fresta, não aparece como tira azul dentro da moldura */"
+        },
+        {
+          "tipo": "+",
+          "linha": 707,
+          "texto": "    passos.push(['material', { sel: aba, usa: 'borracha' }]); /* a aba da janela é preta: vista através do vidro, ou por uma fresta, não aparece como tira da cor da lataria dentro da moldura */"
+        },
+        {
+          "tipo": "-",
+          "linha": 737,
+          "texto": "      origemId: 960 + i, vertices: r.capa.vertices, faces: r.capa.faces, ...(r.capa.vincos.length ? { vincos: r.capa.vincos } : {}), borda: 'cantos', niveis: r.niveis ?? T.niveis, espessura: m(r.espessura),"
+        },
+        {
+          "tipo": "+",
+          "linha": 737,
+          "texto": "      origemId: 960 + i, vertices: r.capa.vertices, faces: r.capa.faces, ...(r.capa.vincos.length ? { vincos: r.capa.vincos } : {}), borda: 'cantos', niveis: r.niveis ?? T.niveis, ...((r.niveis ?? T.niveis) > 0 ? { juntar: true } : {}), espessura: m(r.espessura),"
+        },
+        {
+          "tipo": "-",
+          "linha": 805,
+          "texto": "  passos.push(['material', { sel: abaDaGrade, usa: 'azul' }]);"
+        },
+        {
+          "tipo": "+",
+          "linha": 805,
+          "texto": "  passos.push(['material', { sel: abaDaGrade, usa: 'lataria' }]);"
+        },
+        {
+          "tipo": "-",
+          "linha": 846,
+          "texto": "  passos.push(['material', { sel: carroceria, usa: 'azul' }]);"
+        },
+        {
+          "tipo": "+",
+          "linha": 846,
+          "texto": "  passos.push(['material', { sel: carroceria, usa: 'lataria' }]);"
+        },
+        {
+          "tipo": "-",
+          "linha": 872,
+          "texto": "    passos.push(['material', { sel, usa: 'azul' }]);"
+        },
+        {
+          "tipo": "+",
+          "linha": 872,
+          "texto": "    passos.push(['material', { sel, usa: 'lataria' }]);"
+        },
+        {
+          "tipo": "-",
+          "linha": 1088,
+          "texto": "   é tinta sólida com verniz no azul de sempre; os vidros claros da frente têm leve tom verde e passam a luz (transmissão); os das portas traseiras são escurecidos; a"
+        },
+        {
+          "tipo": "-",
+          "linha": 1089,
+          "texto": "   roda é aço pintado de prata acetinado; o pneu tem a banda com o desenho de costelas e o flanco com as marcações, os dois em borracha preta fosca, no eixo x da roda;"
+        },
+        {
+          "tipo": "-",
+          "linha": 1090,
+          "texto": "   as lentes levam prismas nas cores de antes; o refletor é espelhado; a saia, os para-choques e as molduras dos arcos são plástico preto acetinado e granulado."
+        },
+        {
+          "tipo": "+",
+          "linha": 1088,
+          "texto": "   é branco metálico com flocos e verniz (2026-12-03); os vidros claros da frente têm leve tom verde e passam a luz (transmissão); os das portas traseiras são escurecidos; a"
+        },
+        {
+          "tipo": "+",
+          "linha": 1089,
+          "texto": "   roda é aço pintado no prata claro de calota; o pneu tem a banda com o desenho de costelas e o flanco com as marcações, os dois em borracha preta fosca, no eixo x da roda;"
+        },
+        {
+          "tipo": "+",
+          "linha": 1090,
+          "texto": "   as lentes levam prismas nas cores de antes; o refletor é espelhado; a saia, os para-choques e as molduras dos arcos são plástico grafite fosco e granulado (2026-12-03)."
+        },
+        {
+          "tipo": "-",
+          "linha": 1112,
+          "texto": "  // tinta sólida com verniz: base de aspereza média e verniz por cima; verniz 0,8 e asperezaDoVerniz 0,12 foram a escolha da pessoa em 2026-11-09, a versão B entre três versões"
+        },
+        {
+          "tipo": "-",
+          "linha": 1113,
+          "texto": "  azul: { tipo: 'liso', cor: '#3350b0', aspereza: 0.5, metalicidade: 0.05, verniz: 0.8, asperezaDoVerniz: 0.12 },"
+        },
+        {
+          "tipo": "+",
+          "linha": 1112,
+          "texto": "  // branco metálico de lataria: base levemente azulada com flocos metálicos e verniz brilhante por cima; escolha da pessoa em 2026-12-03, a opção b entre três brancos"
+        },
+        {
+          "tipo": "+",
+          "linha": 1113,
+          "texto": "  lataria: { tipo: 'liso', cor: '#e4ebf0', aspereza: 0.3, metalicidade: 0.45, verniz: 0.85, asperezaDoVerniz: 0.1, flocos: 0.8 },"
+        },
+        {
+          "tipo": "-",
+          "linha": 1117,
+          "texto": "  // aço pintado de prata acetinado: metal sob tinta, com um verniz fosco por cima; é o `aco` que a família roda-pneu dá ao aro, ao cubo e ao disco"
+        },
+        {
+          "tipo": "-",
+          "linha": 1118,
+          "texto": "  aco: { tipo: 'metal', acabamento: 'pintado', cor: '#6f737b', aspereza: 0.32, metalicidade: 0.85, verniz: 0.5, asperezaDoVerniz: 0.35 },"
+        },
+        {
+          "tipo": "+",
+          "linha": 1117,
+          "texto": "  // aço pintado no prata claro de calota, acetinado, com verniz por cima; escolha da pessoa em 2026-12-03, a opção r1 entre três; é o `aco` que a família roda-pneu dá ao aro, ao cubo e ao disco"
+        },
+        {
+          "tipo": "+",
+          "linha": 1118,
+          "texto": "  aco: { tipo: 'metal', acabamento: 'pintado', cor: '#b4b8bd', aspereza: 0.35, metalicidade: 0.9, verniz: 0.6, asperezaDoVerniz: 0.2 },"
+        },
+        {
+          "tipo": "-",
+          "linha": 1121,
+          "texto": "  // plástico preto acetinado, entre o fosco e o brilhante, com granulado fino: a saia, os para-choques e as molduras dos arcos"
+        },
+        {
+          "tipo": "-",
+          "linha": 1122,
+          "texto": "  plastico: PLASTICO_PRETO,"
+        },
+        {
+          "tipo": "+",
+          "linha": 1121,
+          "texto": "  // plástico grafite fosco, sem verniz, com granulado fino: a saia, os para-choques e as molduras dos arcos; escolha da pessoa em 2026-12-03, a opção p1 entre três (o acetinado de antes ficava reluzente e preto demais)"
+        },
+        {
+          "tipo": "+",
+          "linha": 1122,
+          "texto": "  plastico: { tipo: 'liso', cor: '#2a2b2e', aspereza: 0.8, metalicidade: 0, relevo: { tipo: 'granulado', escala: 0.4, intensidade: 0.35 } },"
+        },
+        {
+          "tipo": "-",
+          "linha": 1440,
+          "texto": "      'a janela da cabine não é um vão só com borracha contínua de uns 20 mm em volta e a coluninha de uns 25 mm como barra preta dela (z 1217 no alto, 1268 no pé), ou há chapa ou tira azul entre a borracha e o vidro ou a base preta',"
+        },
+        {
+          "tipo": "+",
+          "linha": 1440,
+          "texto": "      'a janela da cabine não é um vão só com borracha contínua de uns 20 mm em volta e a coluninha de uns 25 mm como barra preta dela (z 1217 no alto, 1268 no pé), ou há chapa ou tira da cor da lataria entre a borracha e o vidro ou a base preta',"
+        }
+      ],
+      "cortada": false
+    }
+  },
+  "superficie": {
+    "lataria": "PLANO.lataria declara as partes carroceria",
+    "imagens": [
+      "peca-tresquartos-rasante-az70.png",
+      "peca-tresquartos-rasante-az340.png",
+      "peca-tresquartos-curvatura-legenda.png"
+    ]
+  },
+  "registradaEm": "2026-12-03T19:58:02.442Z",
+  "facesFinas": {
+    "total": 185,
+    "porParte": {
+      "carroceria": 17,
+      "grade": 6,
+      "cuboDianteiroEsquerdo": 20,
+      "discoDianteiroEsquerdo": 20,
+      "cuboDianteiroDireito": 20,
+      "discoDianteiroDireito": 20,
+      "cuboTraseiroEsquerdo": 20,
+      "discoTraseiroEsquerdo": 20,
+      "cuboTraseiroDireito": 20,
+      "discoTraseiroDireito": 20,
+      "vidroPortaCabineDireita": 2
+    }
+  },
+  "pontos": {
+    "texto": null,
+    "esperados": [
+      {
+        "nome": "canto de cima da caixa da carroceria: a lateral, o teto e o nariz",
+        "parte": "carroceria",
+        "medida": "maximo",
+        "em": [
+          1020,
+          2500,
+          2700
+        ],
+        "toleranciaMm": 1
+      },
+      {
+        "nome": "canto de baixo da caixa da carroceria: a lateral direita, a soleira e a traseira",
+        "parte": "carroceria",
+        "medida": "minimo",
+        "em": [
+          -1020,
+          300,
+          -2700
+        ],
+        "toleranciaMm": 1
+      },
+      {
+        "nome": "frente do para-choque dianteiro, no alto da faixa de baixo: a ponta mais à frente, 50 mm além da chapa, e o lado mais largo, no alargamento do arco, 30 mm além da lateral",
+        "parte": "parachoqueDianteiro",
+        "medida": "maximo",
+        "em": [
+          1050,
+          724,
+          2750
+        ],
+        "toleranciaMm": 4
+      },
+      {
+        "nome": "traseira do para-choque traseiro: o lado direito, no alargamento do arco, 30 mm além da lateral, o fundo e a ponta mais atrás, 110 mm além da chapa",
+        "parte": "parachoqueTraseiro",
+        "medida": "minimo",
+        "em": [
+          -1050,
+          300,
+          -2810
+        ],
+        "toleranciaMm": 4
+      },
+      {
+        "nome": "pneu dianteiro esquerdo, embaixo, por dentro e atrás",
+        "parte": "pneuDianteiroEsquerdo",
+        "medida": "minimo",
+        "em": [
+          747.5,
+          0,
+          1365
+        ],
+        "toleranciaMm": 1
+      },
+      {
+        "nome": "pneu traseiro direito, em cima, por dentro e na frente",
+        "parte": "pneuTraseiroDireito",
+        "medida": "maximo",
+        "em": [
+          -747.5,
+          710,
+          -1225
+        ],
+        "toleranciaMm": 1
+      },
+      {
+        "nome": "pneu traseiro direito, embaixo, por fora e atrás",
+        "parte": "pneuTraseiroDireito",
+        "medida": "minimo",
+        "em": [
+          -982.5,
+          0,
+          -1935
+        ],
+        "toleranciaMm": 1
+      },
+      {
+        "nome": "piso do interior, embaixo e atrás: assentado no topo dos túneis dos forros, de 20 mm, a 1008 mm do eixo e acabando 2655 mm atrás do centro",
+        "parte": "pisoInterior",
+        "medida": "minimo",
+        "em": [
+          -1008,
+          735.5,
+          -2655
+        ],
+        "toleranciaMm": 1
+      },
+      {
+        "nome": "divisória, no alto e na face da frente: a seção de dentro recuada 28 mm da chapa e do teto, 15 mm à frente do eixo dela em z 560",
+        "parte": "divisoria",
+        "medida": "maximo",
+        "em": [
+          992,
+          2472,
+          575
+        ],
+        "toleranciaMm": 1
+      },
+      {
+        "nome": "banco do motorista, no alto da frente do assento e do lado de fora: 540 mm de largura no lado esquerdo, encosto até 1790, assento a 520 mm do fundo do encosto",
+        "parte": "bancoMotorista",
+        "medida": "maximo",
+        "em": [
+          670,
+          1790,
+          1170
+        ],
+        "toleranciaMm": 1
+      },
+      {
+        "nome": "forro do arco dianteiro esquerdo, embaixo e atrás: a parede de dentro 25 mm além da face de dentro do pneu mais os 2 mm da espessura, as pontas na soleira e a borda da aba 8 mm além da boca",
+        "parte": "forroArcoDianteiroEsquerdo",
+        "medida": "minimo",
+        "em": [
+          720.5,
+          300,
+          1292
+        ],
+        "toleranciaMm": 1
+      },
+      {
+        "nome": "forro do arco traseiro direito, em cima e na frente: a aba na face de dentro da chapa, o alto da borda 8 mm acima da boca e a parede de dentro 25 mm além do pneu mais os 2 mm da espessura",
+        "parte": "forroArcoTraseiroDireito",
+        "medida": "maximo",
+        "em": [
+          -720.5,
+          783,
+          -1152
+        ],
+        "toleranciaMm": 1
+      },
+      {
+        "nome": "ponta da haste da antena, em cima e à frente: 300 mm de haste acima do pé e a ponta de 4 mm, inclinada 10 graus para trás",
+        "parte": "antenaHaste",
+        "medida": "maximo",
+        "em": [
+          4,
+          2527.263869731894,
+          1266.8016864976871
+        ],
+        "toleranciaMm": 1
+      },
+      {
+        "nome": "alça da maçaneta da porta da cabine esquerda, por fora, em cima e na frente: 15 mm além da chapa, 20 mm acima do centro e 90 mm à frente do centro da alça",
+        "parte": "macanetaCabineEsquerda",
+        "medida": "maximo",
+        "em": [
+          1027.9236641221373,
+          1313,
+          982
+        ],
+        "toleranciaMm": 1
+      },
+      {
+        "nome": "borracha do vidro grande, atrás e embaixo: a borda de trás da moldura em z 747, o pé dela na coluninha em y 1338",
+        "parte": "borrachaPortaCabineEsquerda",
+        "medida": "minimo",
+        "em": [
+          964.6870229007633,
+          1338,
+          747
+        ],
+        "toleranciaMm": 8
+      },
+      {
+        "nome": "borracha do vidro grande, em cima e à frente: o alto da moldura em y 1966 e a frente dela na vertical de z 1486 mais 20 mm",
+        "parte": "borrachaPortaCabineEsquerda",
+        "medida": "maximo",
+        "em": [
+          1012.8320610687023,
+          1966,
+          1506
+        ],
+        "toleranciaMm": 8
+      },
+      {
+        "nome": "barra da coluninha, atrás e embaixo: o pé dela, a 4 mm do pé do vidro grande, e a borda de trás do alto (z 1217)",
+        "parte": "colunaJanelaEsquerda",
+        "medida": "minimo",
+        "em": [
+          966.2610687022901,
+          1342,
+          1215.6855670103093
+        ],
+        "toleranciaMm": 1
+      },
+      {
+        "nome": "barra da coluninha, em cima e na frente: o alto dela e a borda da frente do pé (z 1293)",
+        "parte": "colunaJanelaEsquerda",
+        "medida": "maximo",
+        "em": [
+          1011.7572519083969,
+          1946,
+          1293.6134020618556
+        ],
+        "toleranciaMm": 1
+      },
+      {
+        "nome": "peça preta da base do retrovisor, atrás e embaixo: a vertical de trás (z 1500) na base em y 1313, 3 mm para fora da lateral e 4 mm de espessura",
+        "parte": "baseRetrovisorEsquerda",
+        "medida": "minimo",
+        "em": [
+          991.5327239565796,
+          1313,
+          1500
+        ],
+        "toleranciaMm": 1
+      },
+      {
+        "nome": "peça preta da base do retrovisor, em cima e na frente: a ponta em z 1767 na base, e o alto da vertical de trás em y 1590",
+        "parte": "baseRetrovisorEsquerda",
+        "medida": "maximo",
+        "em": [
+          1014.5496183206106,
+          1589.801462409785,
+          1767
+        ],
+        "toleranciaMm": 1
+      },
+      {
+        "nome": "retrovisor esquerdo, embaixo, por dentro e atrás: o relevo entra 4 mm na base preta (x 994) e a carcaça desce a y 1252 e começa em z 1461",
+        "parte": "retrovisorEsquerdo",
+        "medida": "minimo",
+        "em": [
+          994,
+          1252,
+          1461
+        ],
+        "toleranciaMm": 4
+      },
+      {
+        "nome": "retrovisor esquerdo, em cima, por fora e à frente: a carcaça passa 371 mm da lateral (x 1391), sobe a y 1608 e as costas em concha chegam a z 1623",
+        "parte": "retrovisorEsquerdo",
+        "medida": "maximo",
+        "em": [
+          1391,
+          1608,
+          1623
+        ],
+        "toleranciaMm": 4
+      },
+      {
+        "nome": "boca da ponteira, embaixo, por dentro e atrás: o tubo de 55 mm a 180 mm do meio, com o topo no fundo do para-choque e a boca 50 mm atrás da face dele",
+        "parte": "ponteiraEscapamento",
+        "medida": "minimo",
+        "em": [
+          152.5,
+          246,
+          -2860
+        ],
+        "toleranciaMm": 1
+      }
+    ]
+  },
+  "impressaoDasPartes": {
+    "malhas": {
+      "abaArcoDianteiroDireito": "660abc63b0cb801b28811deabb0a62374ed0145e30c7ac348d1c1049e18ce7ed",
+      "abaArcoDianteiroEsquerdo": "86da1e729aa2e703f2f03af98e65da1f752cf63f2f9402948644ddc99acf4b1e",
+      "abaArcoTraseiroDireito": "9ed6ba449171ef448c4483c9342a58de20346c0d803a2424d7333d3de11925de",
+      "abaArcoTraseiroEsquerdo": "5d349ac6eba7472b5f152ced2ca96d98d14efb64658b355d807df73f3b7b5299",
+      "abaVaoParaBrisa": "2c07080a9f17df1047b0a0b0f909c28631723e5c6a6e49dcd7c71f323483c46c",
+      "abaVaoPortaCabineDireita": "8ea957bbd369383c31ed6d15a2b06928e3c96898b7e8216bb42be5ccc09f5e4e",
+      "abaVaoPortaCabineEsquerda": "6155e83cc8f4c12de55991fa52d80dbdbf4d4ef3bb50c3cad6fdda6833eb952e",
+      "abaVaoPortaTraseiraDireita": "8aa37ea170af73499cf1343c716ecccbb70510e5c900bc1fde8e903cd282bd08",
+      "abaVaoPortaTraseiraEsquerda": "7219d71ea4a3bdc38e05b82f556eff6a464bb1f8ba45ae8fe093dd3923c284af",
+      "antenaHaste": "b939717c8385d11d212fb434ba50a9eb2c658306c0496d10b5636ab54c66da0e",
+      "antenaPe": "83b1a89492985fd29165de0de862bf205ad4118d8dad836cc6f493e4ea58fac2",
+      "aroDianteiroDireito": "f79b2872aba11013c1b01e5789ae9d35ba8d49f7efe7af5e532b9ccdebfb8a67",
+      "aroDianteiroEsquerdo": "dfa31de9a17173f3fb2508f8936114093609cd30415bda37fcea45ef066ee6dd",
+      "aroFarolDireito": "a5bf01e290d94b4735ab8f1c472938afe9c6e2141892e2e9e9d2fbafb8522207",
+      "aroFarolEsquerdo": "d6cf993b77ee9f97db2ceb51938d6873f1871cc8c9bc0e28fe7b8aec73dc0d91",
+      "aroTraseiroDireito": "ca26e27f243088f16e033da3ee4e835c0f637b048ed0b1973ee4437a844c8f5c",
+      "aroTraseiroEsquerdo": "f7bdf4f2c9fa1968ea324310b2e9b6a1f4b351787833c7fd647140a56f5c81b3",
+      "bancoMotorista": "ba66987e65703dfabada79b407b2b00767a1c17c4ce31133e32a2b11668206c4",
+      "bancoPassageiro": "afd1bd30144c58a6f95613baef1a86149bbc5e91953c21dfc795b7e6293c9a69",
+      "baseRetrovisorDireita": "d66c69eabee5909b3877bdab1ee7af247c44ec5b7a2b57d6c579d611cc384186",
+      "baseRetrovisorEsquerda": "9be45b4ff0306f0794b2cb09b5b62a5cd78cecf3f8690edf2e484ccacc21d313",
+      "borrachaParaBrisa": "6325513c58dead468baebd058a5f1b4ea1effb81e87eaf5316613724a7e49e4c",
+      "borrachaPortaCabineDireita": "429cffde77946dede670fe7c71bc94bfc4acb27ffe5212187ec4487994a7fa70",
+      "borrachaPortaCabineEsquerda": "4d169998bb85c915379ae68bd01892a6fd63c62873d0dde4c5b74bf1b4d22b47",
+      "borrachaPortaTraseiraDireita": "4302aff0d6f29aecd9a5f71f1c6dfbfbbe3a6698efce5b6a99d9d7c457f9c2c1",
+      "borrachaPortaTraseiraEsquerda": "4e7f320fa480663a13b2608d29ae16f5fc4e21fd76a7ed598812d938618f34be",
+      "carcacaFarolDireito": "2eee207bf89cb9aee616c0e5c62c6d480bdfc7d65d84521962b00462385ed825",
+      "carcacaFarolEsquerdo": "4f904439e718c1d0cd77d8f77f16b9cdf17f5a1e6a79babd6a84f8fd092d5f16",
+      "carroceria": "89584c45fba1fea069db7fa8b768affc641b1536e9bc7f9576f33a5a970b1a19",
+      "colunaJanelaDireita": "8fba200792275c07f63beadea02d32b605766cd527f98311a200966eb0ac12b3",
+      "colunaJanelaEsquerda": "159f7a5b8c51c7afa60f63447f470d0d0d7a3b2647ce2b3dfd671ed94dae4e48",
+      "copoPosicaoFarolDireito": "a4be75ba38395ac212141db3dbec126b5ffb55d344b6c208d59d1b8d19b03382",
+      "copoPosicaoFarolEsquerdo": "ed362dbf66ea39f59032e86f1528a6c2e7219ee5bc796912bdddc133d3f8d157",
+      "cuboDianteiroDireito": "132e52183215bdcf1d1b08c80ca235ea65167102aacd061757591d007bf4eb05",
+      "cuboDianteiroEsquerdo": "098aa5abbbc8ee2362d55ae97cf93f563ca1d35f7211567ac2c905e244aa000d",
+      "cuboTraseiroDireito": "e3623b3024d65830d972611e9db4b795dd269df7e3645cd6e433318646cfe900",
+      "cuboTraseiroEsquerdo": "7cd999f71339c90239e8982b63c6da0779baa30e1cd1d0a0e7b2fb0373a96345",
+      "discoDianteiroDireito": "f6f7c6c3ffeff03f3edd49e419203bcf7ef2ca7072b726098ee7c2e4b78881ea",
+      "discoDianteiroEsquerdo": "c112a83c6dfad9e7cad9ce81550dfa469ca056d61e9cf4b3a14c8252efdf1bda",
+      "discoTraseiroDireito": "681c1037c17c0293966c2abf415e152704860faf4ce24796d3b66f50c4515fdf",
+      "discoTraseiroEsquerdo": "e623c5f53fac3c27a1d80fbcd4a90cc32996e6c7e10cfb00ba534357333ac522",
+      "divisoria": "49d616faa7255c637281e700cd5f47264116e81b197a7c3a17f92817239deb66",
+      "espelhoConvexoDireito": "3e7fc964832e377516cae3b79f3e8709f464a42908b5b4649f74071ac5b907ad",
+      "espelhoConvexoEsquerdo": "d17f667742fda9fe0d2e967b00b9ffb0c11adf3f822ee261b701244dcb509afe",
+      "espelhoPlanoDireito": "8c97781ca3eddf40b04536d63a367426710868b8255989ae856115bee9f88b60",
+      "espelhoPlanoEsquerdo": "847f3f7ca7ffa4d7b2c6ea47854414fc2ffa97cf64fefaec8fd138fd3791f46c",
+      "farolDireito": "de05c51f8a9d704b261b8425fdd6868609a552749aaadc1e3bb81fd452cddd1f",
+      "farolEsquerdo": "0d83011d834adc035e9e1b93ad5fdc68abd2f8446ac271f93fc050980fedebe7",
+      "forroArcoDianteiroDireito": "8ed9b54c21ce393859754b6e4353ef037bbfdba3fedd9534d7fb83c27c25b70f",
+      "forroArcoDianteiroEsquerdo": "43a0632c0f4c21b44c3cfbe5e55b44d3b813ed0df4b56f0deb60c9be8a8bf030",
+      "forroArcoTraseiroDireito": "05a132d17c0c07e44c5fa4f64ec8dc4c6566d95ed1ef4805a919d2766ef69723",
+      "forroArcoTraseiroEsquerdo": "3e4f6d66790170a8b35adc4bb864a8d11340b2606ed0db55fac5be41a9d048b5",
+      "grade": "d838f36bde3813466cbd0b7136a5385ef9c78a96d3ca4740b871a93e154847af",
+      "lampadaLanternaFreioDireita": "50cb3164a3bcbfe3b8c2a4f6d8df46376a749b04b185d460391d3ae0dc49bf2e",
+      "lampadaLanternaFreioEsquerda": "851bdccb4efbb2dba059c9dc74ad9bbaeef82c09f71ee1020f6ad0b63b41a218",
+      "lampadaLanternaNeblinaDireita": "256bd20e9ef444d36c2227bad8d22f577e54d8f7516875fcd6ff7bd3d6e33c5a",
+      "lampadaLanternaNeblinaEsquerda": "61f51261d71a51f8eada5ec52ba14a9c95def8b979fa92cec99fca46a2f9ffc1",
+      "lampadaLanternaPiscaDireita": "e92d3dc83db4a6b7f0e3ed8ac63dc3297eb5c7d820c3e57a1a4e19a17d2c4b7b",
+      "lampadaLanternaPiscaEsquerda": "f6cb71e03f1ae95393268b351e4a9e26930e07bec8b15b8360005186424f77ec",
+      "lampadaLanternaReDireita": "181fe52609238b6ca1fa3ca117c06dbd47df35d7c7c5266ea62ff7c0a8132d13",
+      "lampadaLanternaReEsquerda": "21e7747512300219d1fdcdfa15581b567d3fe7909e40a82e3246e26816321423",
+      "lampadaLuzDeCantoDireita": "4289019bfaa4e0d3341434b482002bfd7a017dc0a63be0f523ee478a46927e4f",
+      "lampadaLuzDeCantoEsquerda": "154fa2bd4381f16aeef2d77ae5cfa45ffab63da449f19598a1a3c0230e983856",
+      "lampadaPiscaLateralDireito": "1142190f5a7b134d41884607265d1ce36db18effc98275420c566dd9d93b2643",
+      "lampadaPiscaLateralEsquerdo": "4dee8e1011befe9ba8f9276784f84f6ba8b7d5abe76b5180d4155269352d38a5",
+      "lampadasFarolDireito": "b57365fdca8a34a75fc4bf2f2d2de92e37e9201aaa2b823198a735f384fbb063",
+      "lampadasFarolEsquerdo": "389655522b669bffb457528bf7fec7559835760aae3bffb1833c5368d78a3ca6",
+      "lanternaFreioDireita": "38f6aa568d90ab0ae70e7a63d740e4f026520d9f3c3bef7285ffe067c2d8d538",
+      "lanternaFreioEsquerda": "b258fc53bf978ed7612657970bad6dc12a297313e301d8ebd707aa23c880ebda",
+      "lanternaNeblinaDireita": "6e2b55e3d7d4df4c6d3149c1d3a0467f1494774283fb2312dd2a583e9c3a20fd",
+      "lanternaNeblinaEsquerda": "02115f8f1dc2935df10e8b2a3c1f5a08ef51d53a423633b2ba82375fcdb7a93d",
+      "lanternaPiscaDireita": "40afdad30897428aee1b9a2b90482ad57f89b6c523ce0b778944b47e19a4d729",
+      "lanternaPiscaEsquerda": "d53f2d793687404c7ccce8620f8d3df76458fd0d98d40bb18a30ac62c661263c",
+      "lanternaReDireita": "d75bf5dddf853f4b547d4d3d18424ff20dddbf1871c5f48fe3b51122f8ee5d43",
+      "lanternaReEsquerda": "39a90f829f99312bbc47ef32ba9ac743bdd9c48777f1abfd11d672d38ae17795",
+      "luzDeCantoDireita": "b26ab859d1255abe94dd3a08abc2eebdbfc6172a373bc8aecbbffe3f855861fc",
+      "luzDeCantoEsquerda": "f1eb80355363bf70bc71059757b0318b11af14fd621526c7c1b00e07c6fd016a",
+      "luzDeFreio": "6e5f698c212e0073c48feaf74c220e2787fdf2b21d33f578f7f3a6266687ef61",
+      "macanetaCabineDireita": "63321dcc91d5933e44791c04f094b93e9cb9a31eaf6133ed8c586892a67a26fa",
+      "macanetaCabineEsquerda": "131f7e9b98afeb1b0de67b84284deb17698664be149916f5f5934a0a6f205416",
+      "macanetaCorrer": "432266f7ee7f12da74bf00c1e8b05bcadb8d7491ad527f75204a69482939acf8",
+      "macanetaTraseiraDireita": "71a841657e92fd26c7e59a388bd86ba065d7564e4399f3e00e02e81752f7921b",
+      "macanetaTraseiraEsquerda": "e281f6b9f7a3e7c9418455a9672c6e3d4265c23704591b1d3d0a77013f70cfb3",
+      "molduraArcoDianteiroDireito": "408ebebff711bd14121d484164bb1be3864b80a4f082dfbd88c070be7aa3cdd7",
+      "molduraArcoDianteiroEsquerdo": "e7a72829889dd2613c212fd62896fbd4f82d4611e1268d0b67881ef529efb132",
+      "molduraArcoTraseiroDireito": "cda3e159dbe8e1bc742b9fee7f1569f026d95c3da21cc03a5976560cb655abf0",
+      "molduraArcoTraseiroEsquerdo": "66c50b7bdd0fc66c73bc8db0f3bceb48cea412d62bb059db615c09f759b3a04f",
+      "painel": "347ce474859aedde860229820616628ca5e39b2102bb2704d0779db065027fee",
+      "parachoqueDianteiro": "91a1deecdb50eef7ec21e787cd2b817bfac3587ce318eed4080b1f12932325f6",
+      "parachoqueTraseiro": "08cde86a97261b0f74eb4f224a7f5b2323dd059e80401e3dca6a139458570ce1",
+      "piscaLateralDireito": "ee42e5ef9382cc7a1f1b413be53c0525a1539e8da18de4471984d979c2724a35",
+      "piscaLateralEsquerdo": "740f2a90797f3d76242bc244e685e5c586c69e69ea46e93e2435d5f24b97f8b3",
+      "piscaRetrovisorDireito": "a994bdfcbea0a8c18ae95cea630bbcb468e7c5330d19b0c064615628a72fd801",
+      "piscaRetrovisorEsquerdo": "983273c90c4402319f05b58174cdc9a304491e8e5243bf93691fb665cdfe6776",
+      "pisoInterior": "52876824f1836f98edc85b14695bb9a08b014a3d58d050331de24ada87fc5faa",
+      "placaMacanetaCabineDireita": "4048569aa0d67ef8810f6e006a9ff8a5ea91cc7c71ad1cb2a7fcd175b7e66c7a",
+      "placaMacanetaCabineEsquerda": "e1a9905106c4953e532d2efec4b56d96592bc4d3fcbb3ac45b3a8eac395335b0",
+      "placaMacanetaCorrer": "7be286906245e21c184cedcdc14d5cebda67a1dc7f4190ac7d1f9112692d2c77",
+      "placaMacanetaTraseiraDireita": "68cd620f3546108ba0a0626f0a341ed13d4c13a1d64d0c123144cd8b64d48b15",
+      "placaMacanetaTraseiraEsquerda": "4d0feb03ad7307de60507f7c4bc9067b99e13d57e24baf08190ff71bf2e6eae4",
+      "pneuDianteiroDireito": "a2c489cd8846cb6ac81de7c121f78b8632f2c2b54ea193c30cdcce36704ffaa0",
+      "pneuDianteiroEsquerdo": "a8e77f70bbdcfaf607a6fb402868596ee324ca922166d0702e2e2a40e9a56e0a",
+      "pneuTraseiroDireito": "839a07cfef5b6a8b7de4747cf88870798009060bda294857d82628e8a0897e86",
+      "pneuTraseiroEsquerdo": "0f88276fbae62407be2e0441c12e4a50761bc2847512068fc913537dee19ccfc",
+      "ponteiraEscapamento": "f0365c20b07235c7e164688b5d8073f708760d39530dbcab86fbc0afa2ce8828",
+      "refletorFarolAltoDireito": "01c68d3825ec2c0bc24d3f26081dbc02e1d8bb5548683660dc9b226f6c3f3200",
+      "refletorFarolAltoEsquerdo": "f36cf56e49e36454559a494b13ead5ccc8ca5f34d4890fb7c5f492c5076cccdc",
+      "refletorFarolBaixoDireito": "6a2ab6e6870d521cf276c7db29724490782a2820b90efa5eadd3497c3898cc2b",
+      "refletorFarolBaixoEsquerdo": "eb8cf602e10c7377eacb50d424a891c3470127fa868f877c51d741a72e0a6245",
+      "refletorLanternaDireita": "c69257ca58ea7f8a4a5e4b7a7813c337f9ed101248d955c79b2740c068309d55",
+      "refletorLanternaEsquerda": "47546434570f02a07b1bd988a4980df675d62b5e56f4431d5e64221b4d950f58",
+      "refletorLuzDeCantoDireita": "9219780785c483988e19d596f53b8152bb9b0f2db888c4ddadd20bccf1cddff3",
+      "refletorLuzDeCantoEsquerda": "ad560d249ca2da46fa5180f736a451b27fe7305f2a018913b4de1b854400b005",
+      "refletorPiscaLateralDireito": "1b01774bb6aa55f6a52f47b4f5d7f15f03f34ad7b7d2f647fcbd4920627684ff",
+      "refletorPiscaLateralEsquerdo": "f40b7ede52056ada523dab34371fef847d34a483a32a1dd48184160da03240c0",
+      "retrovisorDireito": "7854f9e8bbb0a91c27235c662d6b7b5d41d9f0f7d22d6dc9d67e117a2fa32be0",
+      "retrovisorEsquerdo": "8dee9c3a08e780fe1d9c67d54c0b2d7c6b5a012699bc78b093fef6339b3438d8",
+      "saiaPortaCabineDireita": "51bc34ccfd7dc10447129c92447a4a7dc4554df8c14ba2b146d1967151a67990",
+      "saiaPortaCabineEsquerda": "d7fc4fa002c1d33b8916110afff9069e5113e88559f6549d31be8aedfda0b979",
+      "saiaPortaCorrer": "c13226e7b38db8488543ea4e556abf7f40c1da5e979e805c46eb02c7bca326aa",
+      "saiaPresaDireita": "39dbb36b9eea9cca98c2df1500bed37a4ab51a99b477b389e9a86fc94d101588",
+      "saiaPresaEsquerda": "eb7123d2dc10963e291474ae5b797f8826f326ea193b6d5e1b22274cf94c088a",
+      "vidroParaBrisa": "dc0ba5531a8e6f5db95598ed70f69460cb5daecb478a5b6afa867a395530b75b",
+      "vidroPortaCabineDireita": "db4c6abad3663a3bf630afbf33c7cb881f9e7aebbd03bd490de6492a6cae401a",
+      "vidroPortaCabineEsquerda": "04d2a49e43c9c9f51bdb704131ab97799b34dae409a01a9b42445b037ef70c6e",
+      "vidroPortaTraseiraDireita": "693cca9c2c4c1225ee71ec725912fdad26107273d62ccc7fa5f5d2d8b8603d93",
+      "vidroPortaTraseiraEsquerda": "7bb2b6c7ec3e013822abc5f995efc8a0d3edb02dd80ae493a0049c6238dae62c"
+    },
+    "promessas": {
+      "abaArcoDianteiroDireito": "b45004a6c5d0c22b142a9543c3a65ae6117a8b13364fa894944e05e4903e1e34",
+      "abaArcoDianteiroEsquerdo": "71cfd3c9834c5b4be5542492744e42d99272bd3376cde76f3830bd2e952f8ef0",
+      "abaArcoTraseiroDireito": "20e99e9f402813be89408828d6477a9902b06f8139c3f2baa4d1bb52c5312cd5",
+      "abaArcoTraseiroEsquerdo": "b96cb9b23051d67dd4f6fdd5585f48dc65fdb1ea9751eec517efbccf22fd7e77",
+      "abaVaoParaBrisa": "ea23aea000117ae11d54eff56cd2b55ffa1f942e10f9c3d8b51f3433c9891869",
+      "abaVaoPortaCabineDireita": "07eb96b52305f092977b1f576fbbdaa1bae377d49cd51bef2ef2af1a8785b2d7",
+      "abaVaoPortaCabineEsquerda": "e83312e55aa38cffeaca0d4a756e5c409357b7895a4cf559ec518261e5190a34",
+      "abaVaoPortaTraseiraDireita": "37bd8700e044f26e7e66a98d4926accffad32f1f8173f991141059f15fe27e2f",
+      "abaVaoPortaTraseiraEsquerda": "4e062ab067e49328a872e1347ecd092bb10b7a66ecd803f36e5faffea672acdc",
+      "antenaHaste": "332cb6d64fa0f0e261d007a80424c470d74a1843c43f1aa23b2551a2992576df",
+      "antenaPe": "bc9c11814735290821b85e424ab60bcb8157eee292f533ec830a9dfec01cfdc0",
+      "aroDianteiroDireito": "c31a3cf1953846895a5a60545d25280d14ce67ade071e7346d6aac4403d05de3",
+      "aroDianteiroEsquerdo": "41f9967ef48c5ce5e22281bf774e7748306fbf159dda49dbd561b5aa40a9616c",
+      "aroFarolDireito": "517254ef32aebfcc48f0a0ba9da1af100a813feb8716e6fe552b9819fb8d473a",
+      "aroFarolEsquerdo": "acbff5c2272bdd4bea65e7391c764f1007cb13791ff570c8a2cc267dc30ffb5c",
+      "aroTraseiroDireito": "cb943feb99abce84680419e205cf15339a8de16a399084c83ff29d8bbca24a0f",
+      "aroTraseiroEsquerdo": "7ccadf8787c7b2740b11ce6ccf06be387d9ab6da1b3004ba44fbcc4ed2473c09",
+      "bancoMotorista": "2d01ffa87f4d079a1c2771591801d89e22f7a14fbff9d7a1667a4043c26852a1",
+      "bancoPassageiro": "f203e2542428728b3ba0e17e9492015843e382b01c602eff15858120dc31ee15",
+      "baseRetrovisorDireita": "ddaa0d3976109e92e1872f94a89e16bd5e4b174d82d38af4bf580b84b05ea069",
+      "baseRetrovisorEsquerda": "d16e857d8047f2776f251dc00a357bfce35e23133551c5da622ee8a4076267ef",
+      "borrachaParaBrisa": "f98bf88ad50bcd7c73a160294b2f520201d0f6800ff9ba5bef1237e343c140b3",
+      "borrachaPortaCabineDireita": "cf27189e219af7e865f5cc0fb9641d06afb2146c7403f0a2d4af8d5aa528625b",
+      "borrachaPortaCabineEsquerda": "d6527a4f1d679029c62e02a20e80c030686d30206d2777b0a1df85b284c3eeb7",
+      "borrachaPortaTraseiraDireita": "8005f47b5517978fedcff5bc28f9f7c174a9d2e4f25c1d74f462082841d89ce0",
+      "borrachaPortaTraseiraEsquerda": "d7af51c81826986ca7db39db6a1b679c22b7180e1eaaf122468d71da3648d6d3",
+      "carcacaFarolDireito": "727da42f0fc9e5b412db8042b264744e3adff59bfd30fa30d35790f45363b6f4",
+      "carcacaFarolEsquerdo": "decee51fe86027738727ac359656c7b8d73a3f2e94245c888256efe6a78d4e60",
+      "carroceria": "858eceb452121fca9e9e2d3624281332644f6c59df0292ff479b27eb3c7d845a",
+      "colunaJanelaDireita": "206a5a5506b62d47c892eaaba3a22cf9b823554e07fd5b9b58ea97b387e541cf",
+      "colunaJanelaEsquerda": "1057b944db8fa43e88e3c40bf5a7ec73003b0a9047c5e549e1bbdf3374e5c243",
+      "copoPosicaoFarolDireito": "7e9199312e11ce19268fdd90a70324f24e6f792badb0a3e3f51facfc3a5875cf",
+      "copoPosicaoFarolEsquerdo": "0520897db3d38a344743d35f5f2d93a695b8d345b1e1b28aebe6631015eec03b",
+      "cuboDianteiroDireito": "c04397643e319d6d8ffbea5f70885b8098e17330db88193f78ee2c2a490f5d3f",
+      "cuboDianteiroEsquerdo": "d793aa4ea7da92194bc8258b8f30457846e8d0666af4f203ebaebe387fc6e497",
+      "cuboTraseiroDireito": "51940f9dca1f8d72f56a390b86b8f75fde993e8e6c132fc65a2d60ad7442633b",
+      "cuboTraseiroEsquerdo": "7411885775449956c72989c0002b34c11a6aec53f5368b5514e3762c1f41dc4a",
+      "discoDianteiroDireito": "d4f4ef194247860cb9db2415fd6f1423c6d3235b016b857419436afea743e8f2",
+      "discoDianteiroEsquerdo": "82908c2c222e499e567afbf67ba790af16b0e98f733178f7611bddfdb34b3dc2",
+      "discoTraseiroDireito": "ccecd292be4156d4869e37e0b9ab152b74e790fae050ce7babbbf55658cf87db",
+      "discoTraseiroEsquerdo": "6b19d7806dcaa13f23f579363b9a0a953cfe745f9a19030c345cb9496b272f09",
+      "divisoria": "be21d443c0e68ce567b56cf783e38b7e3ffab00826a4eccc483872d44a089a9f",
+      "espelhoConvexoDireito": "fbcd58b7d365470cc34b27a36a285b5e0bd67f5d8beb339f87c97755839b5b7a",
+      "espelhoConvexoEsquerdo": "8f0c0528b567c7b297c074a2d02778bd295a009ef3d2f99975e0c20d4823f4d7",
+      "espelhoPlanoDireito": "876e871a413d3643bfdc801de775c06012e9ddf81229236dff1bf083682af147",
+      "espelhoPlanoEsquerdo": "ee5756ff9918876ad5bcf15cf20e1633d1ecf2f58b964198e0ed0117aff5a872",
+      "farolDireito": "9fa35d01d37f449f1748a9cc759b6efb660f96dd61a75a82d05614ccb9eb09d3",
+      "farolEsquerdo": "11512b77d9412aa814819205f20c169166c4b19f28e922fecd325f5a66e7e065",
+      "forroArcoDianteiroDireito": "b6e3649a0f5959102200a06de8fed39c722b217a994cc8d55765cdc85e96f7ef",
+      "forroArcoDianteiroEsquerdo": "67a0a2107ed5968961171bf24ee0caa3d1c63e2047e97f4bb21fd7cbc46eceb2",
+      "forroArcoTraseiroDireito": "d38f104db2b09433ee7c53269614b2f4baad39013d774a15d9ac54e5900b67e0",
+      "forroArcoTraseiroEsquerdo": "5f08d2f29516ef168235d1f3155819053ca3273a81a787fdea8d9aa6b8cbc1de",
+      "grade": "73912f77f69558525fa2ab34febba27cc4c4540104b58ccb1391494c073802a0",
+      "lampadaLanternaFreioDireita": "17d9642e30729b4eab115f31436ca86d4777537518d89c93f59b7d1ed2c86de9",
+      "lampadaLanternaFreioEsquerda": "510eaf2d3e989403c166540a1d0b1acdbd6ff4f5138f12aa58757af6102a95bd",
+      "lampadaLanternaNeblinaDireita": "2342e81f828ade1e4c810d569c72caf08b0fd896b862cba3fb2ed3769533c5b3",
+      "lampadaLanternaNeblinaEsquerda": "37cc8706bc0e59cb97fa05ce2783b6088bb9a3af80ba3f9fe66139ee4ff66bab",
+      "lampadaLanternaPiscaDireita": "ef6170bbde9c9fcf2df35a2ad3ef816c92c8edea4921b21dc000d56927bb5755",
+      "lampadaLanternaPiscaEsquerda": "36bece73745c110ff842acab3f5dff5d1892026a9d3f83df3f7645f4d10dcf55",
+      "lampadaLanternaReDireita": "d19a5d60847a872e042d6d9f0587e302cac0d8f6a8dc0681a68630581fdb18aa",
+      "lampadaLanternaReEsquerda": "737d877eec90f51d671b678376e7e4481c381eb5ac359522c26d686992978708",
+      "lampadaLuzDeCantoDireita": "94d4e1acfd99bfe68c879c199b16831b31050b017598e9e46aa213b3e579aa75",
+      "lampadaLuzDeCantoEsquerda": "a77f1dcbe18159b73295c4b9c0b4119caab83604e18cc1fd8bf2f5c497f6e152",
+      "lampadaPiscaLateralDireito": "e98e9fad456a4c7f8fc595226a17d2aebfba2455afce93582d0441e371aff782",
+      "lampadaPiscaLateralEsquerdo": "8c5b8b59c8b93bb7b778e02a8e6744a00530a7f40fdae3d4a234e4eda98de1e7",
+      "lampadasFarolDireito": "d537a2ebdf77ac7a66c792bedfcd1d3d76c49b26cc7f14308c260185219a4eb4",
+      "lampadasFarolEsquerdo": "38790f4b0521ceee823f5373d7fe8a26531343f56ee33741736f426e4ac6dce5",
+      "lanternaFreioDireita": "c84e9640cab5bff5e1c635a6eda245c8e641f89a26b5597433747e6d63c76d7a",
+      "lanternaFreioEsquerda": "0bf2fbc037efbab03655fb563250209a46026ffb3809c2280e513d7f97c450ec",
+      "lanternaNeblinaDireita": "0e412a7214f4a54db60b735edbdc0b77440d5d71aa1ed9484e7d163f9b2e919e",
+      "lanternaNeblinaEsquerda": "279829959af69b292320c8a689dd808a47d71a94d36a4422c0c30999b5ae5319",
+      "lanternaPiscaDireita": "c376ac9a7cd10dbcb17c5f4610845f1d68961031ac36ea008fc53a9263bb0afc",
+      "lanternaPiscaEsquerda": "0614397c1634c1a881ede97a2701b42bfa5c9fb9d1091ced137532d136751253",
+      "lanternaReDireita": "3597ebe1296bd7da1d05fa9a663fe1bad20a460783d5a4e0710326d11e3ec600",
+      "lanternaReEsquerda": "cfac92060737f63c519701addd32084e4fc6119eb1ddfa2998655a6c3499ae92",
+      "luzDeCantoDireita": "592fdf621fc5c769b8b581b4972496b21864ebe128f9d249c58890d4c4aac4f6",
+      "luzDeCantoEsquerda": "af952a1b484fe9428b3169b55fcce2bed4e735b047b43a373fa42a3c8b6918e7",
+      "luzDeFreio": "ab6a65724678593faae4b37690a786cece96f2209e64e4f462d853f38660c6b4",
+      "macanetaCabineDireita": "19582abc4dca1104cfce88bdd02e847cf3c5bb09cc3dc245a203a5334629cacf",
+      "macanetaCabineEsquerda": "8f93ca75d2144a44f62515d9dbe66618d31bfd8802397392cd92c6d55bf8a7c7",
+      "macanetaCorrer": "c443c37b71d04482cccb09269892a22dfba199b512cf0199c62c777e2999cede",
+      "macanetaTraseiraDireita": "ad5b58423088fdabc8853406b967aeddf6bf58d90f197161614f14ce1d8894db",
+      "macanetaTraseiraEsquerda": "05e0170a6bd5024de833fa280877cf150219547c2301c035574e8bd1d862881f",
+      "molduraArcoDianteiroDireito": "3ecf55a88765a29d53a08dfacc5d090984c6ae9ce8e512630d563d355859a297",
+      "molduraArcoDianteiroEsquerdo": "08ecfb9c32ed7e10d5daa1b67a1100402e2901e9a7a7056fb3553ff96bc484d1",
+      "molduraArcoTraseiroDireito": "dcc2c940c2116dcf7aa8e1d4a6fb924e44f6e1555e92759aa7cef46f95ee28e0",
+      "molduraArcoTraseiroEsquerdo": "e08ccdaa9771629b609e14f785e4a86b5e0100ad40b51fe72a8bae1cf8660e79",
+      "painel": "342d62f2483d891f0e56cf5298ca1e4797b08cc44b9dbda63f7a09c73583a730",
+      "parachoqueDianteiro": "1b0dedd5bd179927267558a7e310af418fd7e3e02482283e019e7a367bf471de",
+      "parachoqueTraseiro": "7e1ad8e6463c4f66054439601ddff6f8abb4ed5647acdef945e55715e306e5c9",
+      "piscaLateralDireito": "2c88d269401f8f5ac95cb8fe2c24af05f2925307de10ef6a3ed776bd36de2367",
+      "piscaLateralEsquerdo": "c22bddc528399bc65b30d304099d561e996d7b2a7aae82e7492916d431e3fb7e",
+      "piscaRetrovisorDireito": "ddc0cd1dca1711238d5a53de37aedd4f5d590e9e87742b794ca24cfc4b3b284a",
+      "piscaRetrovisorEsquerdo": "7b7ee95b0328c0bd6d79d44cd20fd94983ea533351e5d96dc10fd47eb5827954",
+      "pisoInterior": "9b2b9910f4dbcf161e135e29e96748aa5276a313aa0400c5ae242f30406fe79c",
+      "placaMacanetaCabineDireita": "092fc393c046f0c67429fdcbb4fd2b0b1c57c9f6bef1784c85fbe167f6e00e67",
+      "placaMacanetaCabineEsquerda": "f28e1c0a62b27683f7df6eadc733941e02fa2b3b32d95dbadb4cd7ecbcf051dc",
+      "placaMacanetaCorrer": "ca4af8ed54556a10f2d2dab8367fb937136a8613c32540238585f30f093eb9e5",
+      "placaMacanetaTraseiraDireita": "35c6774c1e7f5346690d7db5d7388e50aa29be4c34e0cc5cd1db7cf384c3c612",
+      "placaMacanetaTraseiraEsquerda": "75fcf6dba303ad31bc66a5a8617aea3d946b40aa317464f3508872d3b869088b",
+      "pneuDianteiroDireito": "282d888abf886064c97780cb7b35de8e2a34ca245781fc395b96b7b962f84629",
+      "pneuDianteiroEsquerdo": "45ff5d7f25a5804eb66a409188f890ea6e5b7db8887b5a3aabc5d0adef58ec2e",
+      "pneuTraseiroDireito": "993e844c3c378296f7e21124c461617850865e173669aa781627fdbd7ffb28c4",
+      "pneuTraseiroEsquerdo": "cec1310fcdf45c1d12676e5bdb381db88c3b8e02376df605faa9d816894af766",
+      "ponteiraEscapamento": "3db5cc850cb2b355257fe3f1696a50dc51208d07a739deb9411f421dd36308b1",
+      "refletorFarolAltoDireito": "d3e95f33248a88f953c5e0080f7d30915d35a3238ebdeca79f0c0cdf1feae2aa",
+      "refletorFarolAltoEsquerdo": "5e2514b299fe74d07b6aca2a6562c428fc02f98566f949def8be448854fa86fe",
+      "refletorFarolBaixoDireito": "22d30dbff677676df344d34ee200079519b95e371f3ea8b546733c1f5e49623d",
+      "refletorFarolBaixoEsquerdo": "6f8b2337838fb6975cfe89e3990b0bf2f5dc5a0ec90336e78890bd7a0bbb900d",
+      "refletorLanternaDireita": "8c4b83b907f427fb3d55b0d39f906563c7770a181e79e1f633d83bfe95f88cab",
+      "refletorLanternaEsquerda": "9e71661a8a51e5d868a281fe5c87d8a735aae4e106a79b17aa36be74be5a7051",
+      "refletorLuzDeCantoDireita": "d8de9ab6fa486fb17618703ca884e753bc5511000876d7f41c0f26c27da0419c",
+      "refletorLuzDeCantoEsquerda": "4e3dcac9999a876ff2c532b8fa630d51fd7dfeee1590a9412bd71d3c783fe088",
+      "refletorPiscaLateralDireito": "42ac7ddd6d19e9cb28ed5564e1a82b5c45af8f5904e8443916a74be1b0c6e439",
+      "refletorPiscaLateralEsquerdo": "78fc646e277e746e89479c2bd9cbc9e226f4f4c881eedb47bf3b79ce82665c2c",
+      "retrovisorDireito": "9871386c3574ec486c7833487861d60118ee5869a323e55a0c4caac1640b82fa",
+      "retrovisorEsquerdo": "bcdc1d0189aade575651d8dbcfda712c555e369962e74960285aba8bf746416f",
+      "saiaPortaCabineDireita": "4af2214b2903fed080759eb05c79e81ae90c1dd56b4e7f1e2f1c4977c234ef64",
+      "saiaPortaCabineEsquerda": "ab241f89753a91e59715d2ba13780e7e814602efb543ea3942da398f85d66b9f",
+      "saiaPortaCorrer": "4e2e708bf7b55d29d904e21d309f93ff69426bfbaf1f82f06b20e6fc6f64e4d9",
+      "saiaPresaDireita": "9635e8db186cf191ab49425b454ad5fd5b3c56dd832e9b87285b9cfe5c92a645",
+      "saiaPresaEsquerda": "7775d50e907596ef495aebca705cba5fb168317abc817e7d169d6a5518ded814",
+      "vidroParaBrisa": "cf906d446cb05bbb640721f6d48157e553ed94236fab533eca572c5de40f56da",
+      "vidroPortaCabineDireita": "bd7f6a8bdffaa055e74658368786256341de9455f77a150d3361a7beae09eed3",
+      "vidroPortaCabineEsquerda": "e14fefab72ab63566d6cd5361c06d508a86033a9acb81f7502adf1f22bb2d8c7",
+      "vidroPortaTraseiraDireita": "9159d2f3e6c7782da3dc1f51b2f89e9b172c3b8c23929e08f9e3848ffde154cc",
+      "vidroPortaTraseiraEsquerda": "0501c9a756efaaf395665c2b1563a72c07abd1fa3fa9dfd19ef060b4921c9436"
+    }
+  }
+}

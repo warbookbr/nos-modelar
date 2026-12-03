@@ -384,6 +384,7 @@ Passos da receita: 739. Operações por parte, lidas do grafo dos passos (uma op
 | 23 | 2026-11-30 | passou | 261195 | 70.98 (cache: recomeçou do passo 739 de 739) | sem veredito | - | a pessoa, 2026-11-30: "Aprovo sim" (forma do copo de posição do farol com 48 lados e 11 segmentos, pelas imagens; refletor do pisca lateral fica como está) |
 | 24 | 2026-11-30 | passou | 247951 | 212.35 (cache: recomeçou do passo 0 de 739) | sem veredito | - | sem decisão gravada |
 | 25 | 2026-12-02 | passou | 242779 | 77.67 (cache: recomeçou do passo 739 de 739) | sem veredito | - | sem decisão gravada |
+| 26 | 2026-12-03 | passou | 198712 | 72.71 (cache: recomeçou do passo 739 de 739) | 8 | 2 | brigsd, 2026-12-03: 'pode seguir com o caminho 2, forma aprovada' |
 
 Faces é o total de faces da malha. Segundos da guarda é o tempo da guarda do acervo na rodada, a primeira execução da receita na medição, e não o custo da receita: depende do cache por passo, que o registro mostra quando o gravou (recomeçou do passo n de total: com n acima de zero o cache estava quente e o tempo é só dos passos que mudaram; zero, a receita executou inteira); a rodada sem a nota do cache não diz o estado dele, e as rodadas sem o número são anteriores à gravação e não foram reescritas.
 
@@ -414,16 +415,14 @@ Atrito e nota de passagem de cada rodada, condensados (o texto inteiro está na 
 - rodada 23: nota: Copinho da lâmpada de posição com 48 lados e 11 segmentos de perfil (eram 60 e 16): 2196 para 1320 faces por lado, desvio máximo 0,046 mm medido por… | atrito: o adaptador do ensaio da redução por parte saltava triângulos de ids de vértice iguais nos dois lados, e a id…
 - rodada 24: nota: Etapa 1 do plano gaiola rala na origem: cristais traseiros num polígono só, refletores do farol, copos, pisca e luz de canto com menos lados, segment… | atrito: cada variante de refletor, saia ou moldura custa 3 a 4 minutos, porque a receita inteira roda (40 s) antes da…
 - rodada 25: nota: Fatia 3 do plano gaiola rala na origem: a reta dos para-choques leva estação só nas pontas, nas bordas do lugar da placa e a uma da quina, a lateral… | atrito: a conferência independente de duas partes leva 3 a 4 minutos por variante e a medida rápida (vértices e centr…
+- rodada 26: nota: Fatia 6: juntar:true nos 28 passos subdivisao com nivel maior que zero (6 tem nivel 0 e a opcao os recusa). Triangulos 481.976 para 400.330, carrocer… | atrito: conferir.mjs das 17 partes mudadas leva 19 min e o furgao inteiro nao tem modo rapido para o desvio de posica…; a vista de curvatura da carroceria nao fica igual com juntar: a escala sobe de 10,09 para 10,82 e H difere em… (e mais 1)
 
-Defeitos da rodada 22, a última com veredito:
+Defeitos da rodada 26, a última com veredito:
 
-- `carroceria`, superficie (segmentado): pé do para-brisa, entre o capô e a coluna
-- `grade`, superficie (segmentado): extremidade direita das três barras, na luz rasante de frente
-- `luzDeCantoEsquerda`, superficie (facetado): aro em volta da lente, em todo o contorno
-- `molduraArcoDianteiroEsquerdo`, superficie (segmentado): pontas do arco, esquerda afilada em lasca e direita ondulada
-- `refletorFarolEsquerdo`, superficie (segmentado): borda de cima e lateral direita da capa, e facetas
+- `aroFarolEsquerdo`, superficie (facetado): quatro cantos de raio 30 do aro
+- `refletorFarolBaixoEsquerdo`, superficie (facetado): casca da concha, em toda a volta
 
-Observação do crítico: Silhueta, portas, vãos, luzes e rodas batem com a prancha nas vistas que abri; os defeitos são de forma fina em molduras, refletor e junto do para-brisa. Vi só 12 das cerca de 100 partes.
+Observação do crítico: Conjunto fiel à prancha em silhueta, posição dos eixos e peças. Faltam a rasante da traseira (bolso da placa traseira e degrau de carga) e 87 vistas de partes que não abri.
 
 ### Escolhas de técnica, à mão
 
