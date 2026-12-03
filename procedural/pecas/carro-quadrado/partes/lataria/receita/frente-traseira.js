@@ -342,10 +342,10 @@ export function passosFrenteTraseira(T, proxId, pele) {
   /* 1. Fundo traseiro da carcaça preta (atrás da parábola, sem tampar o interior) */
   emitirParFrente('farol', (id) => caixa('cubo', id, fr.x0Base - 2, fr.x1 + 3, fr.y0 - 6, fr.y1 + 6, fr.zCarc0 - 4, fr.zCarc0 + 4), 'plasticoFosco');
 
-  /* 2. Moldura/aro vítreo externo fino (3.5 mm) com cantos arredondados mais suaves (rCanto = 16) */
+  /* 2. Moldura/aro externo fino com cantos arredondados mais suaves (rCanto = 16), de `moldura.foraMm` a `moldura.dentroMm` para dentro do contorno do farol */
   emitirParFrente('farol', (id) => {
-    const pExt = pontosTrapezio(-1.0, 16);
-    const pInt = pontosTrapezio(2.8, 14);
+    const pExt = pontosTrapezio(fr.moldura.foraMm, 16);
+    const pInt = pontosTrapezio(fr.moldura.dentroMm, 14);
     const zB = fr.zCarc0 + 2;
     const verts = [];
     for (const [x, y] of pExt) verts.push([m(x), m(y), m(zB)]);
