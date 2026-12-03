@@ -241,10 +241,11 @@ export const MATERIAIS = {
   /* os frisos (decisão de 2026-12-03, "Sim aprovado"): o vidro do farol tem, além das estrias em pé da malha, o relevo de prismas fino (2,5 mm, intensidade 0,18), que marca as linhas em pé e as deitadas da foto; o âmbar, prismas de 4 mm a 0,3, a grade de frisos deitados e em pé da foto de frente; com 3,5 mm a 0,5 e 4,5 mm a 0,55 o vidro lia como vidro martelado em pontas de diamante. O desvio do L* do âmbar foi de 2,9 a 4,4 (foto 9,1), e o do miolo do farol ficou em 14,8 (foto 14,3) */
   /* o pisca visto de frente, que a pessoa achou estranho depois do âmbar em duas peças (2026-12-03): na foto o âmbar é mais amarelado, translúcido e claro, e os frisos são linhas finas, quase planas; o âmbar passou a transmitir 0,8 (era 0,6), com emissivo 0,2 (era 0,12) e cor #f6a24a (era #ea8644), e o relevo a prismas de 2,5 mm a 0,12 (era 4 mm a 0,3); na vista de frente da bancada o âmbar foi a L* 68,8, croma 56,7 e matiz 73,6 (antes 65,1, 57,0 e 63,6; foto 58,2, 47,3 e 62,4, com a bancada uns 7 L* mais clara) */
   /* o âmbar contra as fotos reais de 2026-12-03 (fora do repositório), que a pessoa achou "clara e amarelada demais, puxando para pêssego": laranja forte e saturado, L* 54 a 57, croma 64 a 68 e matiz 61 a 63 nas fotos de três quartos e de lado; o âmbar passou a #e86a00 (era #f6a24a), com transmissão 0,35 (era 0,8), opacidade 0,85 e emissivo 0,1 (era 0,2); na vista de lado da bancada, isolado, foi de L* 66,6, croma 57,7 e matiz 71,9 a 63,6, 76,1 e 60,5, com a bancada uns 7 L* mais clara que a foto */
+  /* o vidro pelas fotos reais de 2026-12-03 (fora do repositório): cristal transparente, com os frisos em pé finos e bem marcados no farol e a grade fina no pisca; a cor foi de #aaa9a7 (a aprovada contra a imagem gerada por IA, que agora vale só como caráter da forma) a #e4e4e1, a transmissão de 0,85 a 0,9 e os prismas de 0,18 a 0,12, para os frisos em pé da malha do farol, mais fundos, pesarem mais que a grade */
   lenteFarol: {
-    cor: '#aaa9a7', metalicidade: 0.0, aspereza: 0.02, mistura: 'transparente', opacidade: 0.32,
-    verniz: 1.0, asperezaDoVerniz: 0.01, indiceDeRefracao: 1.52, transmissao: 0.85, tomDoVidro: '#f2f2f0',
-    relevo: { tipo: 'prismas', escala: 2.5, intensidade: 0.18, projecao: 'caixa' },
+    cor: '#e4e4e1', metalicidade: 0.0, aspereza: 0.02, mistura: 'transparente', opacidade: 0.32,
+    verniz: 1.0, asperezaDoVerniz: 0.01, indiceDeRefracao: 1.52, transmissao: 0.9, tomDoVidro: '#f6f6f4',
+    relevo: { tipo: 'prismas', escala: 2.5, intensidade: 0.12, projecao: 'caixa' },
   },
   lenteNeblina: {
     cor: '#e8f0f6', metalicidade: 0.02, aspereza: 0.04, mistura: 'transparente', opacidade: 0.34,

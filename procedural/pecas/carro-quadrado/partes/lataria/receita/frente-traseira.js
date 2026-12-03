@@ -485,7 +485,8 @@ export function passosFrenteTraseira(T, proxId, pele) {
 
   /* 6. Lente de vidro trapezoidal com 32 ESTRIAS VERTICAIS REAIS finas (fluted glass puro, sem telinha quadriculada) */
   emitirParFrente('farol', (id) => {
-    const COLS = 64; // 32 caneluras verticais finas ao longo da largura do farol!
+    /* 48 caneluras em pé (eram 32), de uns 5,4 mm, mais fundas: nas fotos reais de 2026-12-03 os frisos em pé do vidro são finos e bem marcados */
+    const COLS = 96;
     const ROWS = 6;
     const yMin = fr.y0 + 3.0;
     const yMax = fr.y1 - 3.0;
@@ -499,7 +500,7 @@ export function passosFrenteTraseira(T, proxId, pele) {
       const bordaU = Math.min(u, 1 - u);
       const bordaV = Math.min(v, 1 - v);
       const domo = Math.min(1, bordaU * 14) * Math.min(1, bordaV * 6);
-      const estria = frente ? (c % 2 === 1 ? 1.5 : -0.6) * domo : 0;
+      const estria = frente ? (c % 2 === 1 ? 1.5 : -1.2) * domo : 0;
       const dz = frente ? (1.4 * domo + estria) : -3.2;
       return [m(x), m(y), m(zFarolFrente(x, y, dz))];
     };
