@@ -175,3 +175,5 @@ node docs/modelar/banco-de-provas/gaiola-rala-2026-11-30/passos-do-gerador.mjs  
 ## O que a pessoa decide
 
 A parada dispara, e a escolha é da pessoa. A recomendação: não seguir para a fatia 2 com a raleação como o plano a descreve (ganho de 5,5 a 7,3% no furgão, e mudança na abertura por contorno e na booleana para tratar o canto alinhado). Duas saídas fecham a faixa: permitir o redutor como passo final do núcleo ou da exportação (a 0,5 mm e 10° dá 268.928 triângulos, 18.928 acima do teto, e com os para-choques abaixo de uns 10 mil dá 250 mil; a conferência não aprova a grade e a moldura do arco a 0,2 mm e 0,5 mm); ou tolerância acima de 0,5 mm (não medida aqui) com a varredura dos para-choques do backlog. A escolha da tolerância pelas imagens das folhas fica com a pessoa.
+
+O preparo da etapa 3 (a junção dos filhos coplanares, a ordem da junção e o achado da triangulação) está em [etapa3/README.md](etapa3/README.md).
