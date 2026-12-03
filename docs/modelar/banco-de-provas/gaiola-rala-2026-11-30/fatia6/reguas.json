@@ -2,8 +2,8 @@
  "passosComJuntar": 28,
  "passosComJuntarNoSem": 0,
  "segundos": {
-  "sem": 183,
-  "com": 258
+  "sem": 201,
+  "com": 284
  },
  "faces": {
   "sem": 242779,
@@ -9269,7 +9269,7 @@
   }
  },
  "curvatura": {
-  "igualSemACor": false,
+  "igualSemACor": true,
   "sem": {
    "escala": 10.091388859427795,
    "faixa": 0.04,
@@ -9339,7 +9339,7 @@
    ]
   },
   "com": {
-   "escala": 10.821443531942954,
+   "escala": 10.091388859427795,
    "faixa": 0.04,
    "vincos": [
     "dobra_boca",
@@ -9395,26 +9395,30 @@
     "vincoCintura_e2"
    ],
    "contagens": {
-    "soldados": 197483,
-    "lataria": 64774,
-    "semDado": 17698,
-    "borda": 134401,
-    "faixa": 9294
+    "soldados": 238306,
+    "lataria": 100943,
+    "semDado": 24712,
+    "borda": 139055,
+    "faixa": 13962
    },
    "semLataria": false,
    "lataria": [
     "carroceria"
    ]
   },
-  "verticesComunsComCor": 200237,
-  "maiorDiferencaDeCorNosComuns": 0.09604865312576294,
+  "verticesComunsComCor": 241060,
+  "maiorDiferencaDeCorNosComuns": 0,
   "porParte": {
    "carroceria": {
     "vertices": 64774,
-    "maxDiferencaDeCor": 0.09604865312576294
+    "maxDiferencaDeCor": 0
    },
    "saiaPresaEsquerda": {
     "vertices": 4588,
+    "maxDiferencaDeCor": 0
+   },
+   "(sem parte)": {
+    "vertices": 40823,
     "maxDiferencaDeCor": 0
    },
    "saiaPortaCabineEsquerda": {

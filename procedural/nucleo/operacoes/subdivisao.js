@@ -558,9 +558,14 @@ export function aplicarJuncaoDaSubdivisao(st) {
   let k = 0;
   for (const j of st.juncoes) {
     const resumo = { grupos: j.grupos.length, juntados: 0, incompletos: 0, tintas: 0, atributosDiferentes: 0, naoCoplanares: 0, semLaco: 0, usadosPorFora: 0, protegidos: 0, facesTiradas: 0 };
-    for (const g of j.grupos) { const destino = r.destinos[k++]; resumo[destino]++; if (destino === 'juntados') resumo.facesTiradas += g.ids.length - 1; }
+    const juntados = [];
+    for (const g of j.grupos) { const destino = r.destinos[k++]; resumo[destino]++; if (destino === 'juntados') { resumo.facesTiradas += g.ids.length - 1; juntados.push({ ids: g.ids, vs: g.vs }); } }
     const chapa = st.chapas.find((c) => c.passo === j.passo);
-    if (chapa) (chapa.juncao ??= {})[j.pele] = resumo;
+    if (chapa) {
+      (chapa.juncao ??= {})[j.pele] = resumo;
+      /* os filhos de cada grupo que juntou, com o id e o `vs` de antes: `malhaAntesDaJuncao` (subdivisao.js) refaz a malha sem a junção por eles */
+      if (juntados.length) (chapa.juncao.filhos ??= []).push(...juntados);
+    }
   }
   /* a posição de cada vértice que saiu fica na chapa de onde ele veio (`chapas[].juncao.tirados`, id -> [x,y,z]): as réguas que leem a chapa
      pelo id do vértice medem a malha de antes da junção, que tem a mesma forma */
