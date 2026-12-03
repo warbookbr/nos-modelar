@@ -619,12 +619,12 @@ export function perfilDaBorracha(T, fora = T.borracha_fora, dentro = T.borracha_
 export function gerarPassos(T) {
   const { passo, plastico, rodas, vidros, cristais, luzes, lentes, abasDosArcos, refletores, lampadas, farol: farolPorDentro, carcacaDoFarol, forma: f } = derivar(T);
   const passos = [
-    ['subdivisao', { origemId: 1, ...passo, borda: 'cantos', niveis: T.niveis, espessura: m(T.espessura) }],
+    ['subdivisao', { origemId: 1, ...passo, borda: 'cantos', niveis: T.niveis, juntar: true, espessura: m(T.espessura) }],
   ];
   /* o plástico de baixo: cada peça é a pele de uma seção varrida por fora da chapa, engrossada para dentro */
   plastico.forEach((pl, k) => {
     const sel = { origem: { op: 'subdivisao', id: 50 + k } };
-    passos.push(['subdivisao', { origemId: 50 + k, vertices: pl.vertices, faces: pl.faces, vincos: pl.vincos, cantos: pl.cantos, borda: 'cantos', niveis: T.niveis, espessura: m(pl.espessura ?? T.plastico_espessura) }]);
+    passos.push(['subdivisao', { origemId: 50 + k, vertices: pl.vertices, faces: pl.faces, vincos: pl.vincos, cantos: pl.cantos, borda: 'cantos', niveis: T.niveis, juntar: true, espessura: m(pl.espessura ?? T.plastico_espessura) }]);
     passos.push(['parte', { nome: pl.nome, sel }]);
     passos.push(['material', { sel, usa: pl.material ?? (FORROS.includes(pl.nome) ? 'forro' : 'plastico') }]);
   });
@@ -641,7 +641,7 @@ export function gerarPassos(T) {
   const perfilBorracha = perfilDaBorracha(T).map(([u, v]) => [m(u), m(v)]);
   cristais.forEach((c, k) => {
     const sel = { origem: { op: 'subdivisao', id: 100 + k } };
-    passos.push(['subdivisao', { origemId: 100 + k, vertices: c.vertices, faces: c.faces, borda: 'cantos', niveis: c.planificada ? 0 : T.niveis, espessura: m(T.vidro_espessura) }]);
+    passos.push(['subdivisao', { origemId: 100 + k, vertices: c.vertices, faces: c.faces, borda: 'cantos', niveis: c.planificada ? 0 : T.niveis, ...(c.planificada ? {} : { juntar: true }), espessura: m(T.vidro_espessura) }]);
     passos.push(['parte', { nome: nomeDoCristal(c.nome), sel }]);
     passos.push(['material', { sel, usa: nomeDoCristal(c.nome).includes('PortaTraseira') ? 'vidroEscuro' : 'vidro' }]);
   });
@@ -664,7 +664,7 @@ export function gerarPassos(T) {
   /* a aba e a lente são a mesma parte, cada uma no seu material: o PLANO tinha teto de 64 partes, e desde 2026-11-07 tem 128 */
   lentes.forEach((c, k) => {
     const sel = { origem: { op: 'subdivisao', id: 920 + k } };
-    passos.push(['subdivisao', { origemId: 920 + k, vertices: c.vertices, faces: c.faces, borda: 'cantos', niveis: T.niveis, espessura: m(T.luz_espessura) }]);
+    passos.push(['subdivisao', { origemId: 920 + k, vertices: c.vertices, faces: c.faces, borda: 'cantos', niveis: T.niveis, juntar: true, espessura: m(T.luz_espessura) }]);
     passos.push(['parte', { nome: c.nome, sel }]);
     passos.push(['material', { sel, usa: c.material }]);
   });
@@ -734,7 +734,7 @@ export function gerarPassos(T) {
   refletores.forEach((r, i) => {
     const sel = { origem: { op: 'subdivisao', id: 960 + i } };
     passos.push(['subdivisao', {
-      origemId: 960 + i, vertices: r.capa.vertices, faces: r.capa.faces, ...(r.capa.vincos.length ? { vincos: r.capa.vincos } : {}), borda: 'cantos', niveis: r.niveis ?? T.niveis, espessura: m(r.espessura),
+      origemId: 960 + i, vertices: r.capa.vertices, faces: r.capa.faces, ...(r.capa.vincos.length ? { vincos: r.capa.vincos } : {}), borda: 'cantos', niveis: r.niveis ?? T.niveis, ...((r.niveis ?? T.niveis) > 0 ? { juntar: true } : {}), espessura: m(r.espessura),
     }]);
     passos.push(['parte', { nome: r.nome, sel }]);
     passos.push(['material', { sel, usa: 'refletor' }]);

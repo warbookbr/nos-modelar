@@ -1,0 +1,347 @@
+{
+ "lado": "normal",
+ "tol": 0.000001,
+ "friso": "simulado",
+ "exigir": false,
+ "nucleo": "/home/user/nos-modelar/.claude/worktrees/agent-a432fc22ae67415ef",
+ "totalMs": 41002,
+ "erro": null,
+ "contas": null,
+ "faces": 242779,
+ "vertices": 241060,
+ "recusas": 0,
+ "recusasPorMotivo": {},
+ "perfil": {
+  "totalMs": 40473.06677799997,
+  "passos": 739,
+  "porOperacao": [
+   {
+    "op": "aberturaPorContorno",
+    "passos": 17,
+    "ms": 15767.046989000002,
+    "maiorMs": 2863.3745309999995,
+    "parte": 0.38956887244261235
+   },
+   {
+    "op": "subtrair",
+    "passos": 18,
+    "ms": 4428.241032000005,
+    "maiorMs": 865.237218000002,
+    "parte": 0.10941204570163864
+   },
+   {
+    "op": "lathe",
+    "passos": 63,
+    "ms": 3653.212994000016,
+    "maiorMs": 105.42150799999945,
+    "parte": 0.09026281635731642
+   },
+   {
+    "op": "subdivisao",
+    "passos": 34,
+    "ms": 3523.0192309999975,
+    "maiorMs": 2025.7435940000005,
+    "parte": 0.08704601631312536
+   },
+   {
+    "op": "friso",
+    "passos": 32,
+    "ms": 2836.8393330000035,
+    "maiorMs": 472.3041410000005,
+    "parte": 0.07009202807784337
+   },
+   {
+    "op": "extrusao",
+    "passos": 35,
+    "ms": 2359.623462000007,
+    "maiorMs": 96.26936600000045,
+    "parte": 0.05830107896055538
+   },
+   {
+    "op": "limparLascas",
+    "passos": 4,
+    "ms": 2326.969118999994,
+    "maiorMs": 798.0951109999951,
+    "parte": 0.05749426233904443
+   },
+   {
+    "op": "material",
+    "passos": 188,
+    "ms": 2138.696531999927,
+    "maiorMs": 809.3494559999963,
+    "parte": 0.05284246295767394
+   },
+   {
+    "op": "parte",
+    "passos": 164,
+    "ms": 1507.7360560000106,
+    "maiorMs": 822.0905700000003,
+    "parte": 0.03725282455787546
+   },
+   {
+    "op": "unir",
+    "passos": 6,
+    "ms": 777.8650389999966,
+    "maiorMs": 189.9394539999994,
+    "parte": 0.019219325366834378
+   },
+   {
+    "op": "cubo",
+    "passos": 8,
+    "ms": 463.6434770000051,
+    "maiorMs": 63.646082999999635,
+    "parte": 0.011455605268144117
+   },
+   {
+    "op": "intersectar",
+    "passos": 4,
+    "ms": 258.561020000001,
+    "maiorMs": 71.25597700000071,
+    "parte": 0.006388471163261282
+   },
+   {
+    "op": "rotaciona",
+    "passos": 75,
+    "ms": 101.86701200000971,
+    "maiorMs": 9.127138999996532,
+    "parte": 0.0025169086533215657
+   },
+   {
+    "op": "transladar",
+    "passos": 35,
+    "ms": 84.61073299999407,
+    "maiorMs": 9.533469000001787,
+    "parte": 0.0020905441503628803
+   },
+   {
+    "op": "liso",
+    "passos": 21,
+    "ms": 80.1506199999967,
+    "maiorMs": 13.924062999998569,
+    "parte": 0.0019803446187963286
+   },
+   {
+    "op": "arranja",
+    "passos": 12,
+    "ms": 66.36456899999757,
+    "maiorMs": 14.7348290000009,
+    "parte": 0.0016397217775469266
+   },
+   {
+    "op": "solido",
+    "passos": 16,
+    "ms": 63.59190000000308,
+    "maiorMs": 12.504720999997517,
+    "parte": 0.0015712152565263442
+   },
+   {
+    "op": "loft",
+    "passos": 7,
+    "ms": 35.02766000000702,
+    "maiorMs": 8.254722000005131,
+    "parte": 0.0008654560375209095
+   }
+  ],
+  "maisCaros": [
+   {
+    "i": 91,
+    "op": "aberturaPorContorno",
+    "ms": 2863.3745309999995
+   },
+   {
+    "i": 0,
+    "op": "subdivisao",
+    "ms": 2025.7435940000005
+   },
+   {
+    "i": 92,
+    "op": "aberturaPorContorno",
+    "ms": 1761.3444600000003
+   },
+   {
+    "i": 111,
+    "op": "aberturaPorContorno",
+    "ms": 1125.1600510000007
+   },
+   {
+    "i": 378,
+    "op": "aberturaPorContorno",
+    "ms": 1054.3931489999995
+   },
+   {
+    "i": 354,
+    "op": "aberturaPorContorno",
+    "ms": 1021.1666560000012
+   },
+   {
+    "i": 112,
+    "op": "aberturaPorContorno",
+    "ms": 1009.4345379999995
+   },
+   {
+    "i": 438,
+    "op": "subtrair",
+    "ms": 865.237218000002
+   },
+   {
+    "i": 360,
+    "op": "aberturaPorContorno",
+    "ms": 859.0051769999991
+   },
+   {
+    "i": 402,
+    "op": "parte",
+    "ms": 822.0905700000003
+   },
+   {
+    "i": 738,
+    "op": "material",
+    "ms": 809.3494559999963
+   },
+   {
+    "i": 716,
+    "op": "limparLascas",
+    "ms": 798.0951109999951
+   }
+  ]
+ },
+ "triangulos": 481976,
+ "porParte": {
+  "abaArcoDianteiroDireito": 1668,
+  "abaArcoDianteiroEsquerdo": 1668,
+  "abaArcoTraseiroDireito": 1668,
+  "abaArcoTraseiroEsquerdo": 1668,
+  "abaVaoParaBrisa": 4224,
+  "abaVaoPortaCabineDireita": 1296,
+  "abaVaoPortaCabineEsquerda": 1320,
+  "abaVaoPortaTraseiraDireita": 2592,
+  "abaVaoPortaTraseiraEsquerda": 2592,
+  "antenaHaste": 48,
+  "antenaPe": 288,
+  "aroDianteiroDireito": 896,
+  "aroDianteiroEsquerdo": 896,
+  "aroFarolDireito": 432,
+  "aroFarolEsquerdo": 432,
+  "aroTraseiroDireito": 896,
+  "aroTraseiroEsquerdo": 896,
+  "bancoMotorista": 44,
+  "bancoPassageiro": 44,
+  "baseRetrovisorDireita": 1320,
+  "baseRetrovisorEsquerda": 1320,
+  "borrachaParaBrisa": 3168,
+  "borrachaPortaCabineDireita": 828,
+  "borrachaPortaCabineEsquerda": 846,
+  "borrachaPortaTraseiraDireita": 1944,
+  "borrachaPortaTraseiraEsquerda": 1944,
+  "carcacaFarolDireito": 1456,
+  "carcacaFarolEsquerdo": 1456,
+  "carroceria": 201962,
+  "colunaJanelaDireita": 1184,
+  "colunaJanelaEsquerda": 1184,
+  "copoPosicaoFarolDireito": 1008,
+  "copoPosicaoFarolEsquerdo": 1008,
+  "cuboDianteiroDireito": 1460,
+  "cuboDianteiroEsquerdo": 1460,
+  "cuboTraseiroDireito": 1460,
+  "cuboTraseiroEsquerdo": 1460,
+  "discoDianteiroDireito": 1484,
+  "discoDianteiroEsquerdo": 1484,
+  "discoTraseiroDireito": 1484,
+  "discoTraseiroEsquerdo": 1484,
+  "divisoria": 752,
+  "espelhoConvexoDireito": 140,
+  "espelhoConvexoEsquerdo": 140,
+  "espelhoPlanoDireito": 140,
+  "espelhoPlanoEsquerdo": 140,
+  "farolDireito": 1264,
+  "farolEsquerdo": 1286,
+  "forroArcoDianteiroDireito": 4552,
+  "forroArcoDianteiroEsquerdo": 4552,
+  "forroArcoTraseiroDireito": 4552,
+  "forroArcoTraseiroEsquerdo": 4552,
+  "grade": 2120,
+  "lampadaLanternaFreioDireita": 288,
+  "lampadaLanternaFreioEsquerda": 288,
+  "lampadaLanternaNeblinaDireita": 288,
+  "lampadaLanternaNeblinaEsquerda": 288,
+  "lampadaLanternaPiscaDireita": 288,
+  "lampadaLanternaPiscaEsquerda": 288,
+  "lampadaLanternaReDireita": 288,
+  "lampadaLanternaReEsquerda": 288,
+  "lampadaLuzDeCantoDireita": 288,
+  "lampadaLuzDeCantoEsquerda": 288,
+  "lampadaPiscaLateralDireito": 288,
+  "lampadaPiscaLateralEsquerdo": 288,
+  "lampadasFarolDireito": 960,
+  "lampadasFarolEsquerdo": 960,
+  "lanternaFreioDireita": 2456,
+  "lanternaFreioEsquerda": 2438,
+  "lanternaNeblinaDireita": 1358,
+  "lanternaNeblinaEsquerda": 1358,
+  "lanternaPiscaDireita": 1270,
+  "lanternaPiscaEsquerda": 1272,
+  "lanternaReDireita": 1502,
+  "lanternaReEsquerda": 1448,
+  "luzDeCantoDireita": 3146,
+  "luzDeCantoEsquerda": 3142,
+  "luzDeFreio": 824,
+  "macanetaCabineDireita": 52,
+  "macanetaCabineEsquerda": 52,
+  "macanetaCorrer": 52,
+  "macanetaTraseiraDireita": 52,
+  "macanetaTraseiraEsquerda": 52,
+  "molduraArcoDianteiroDireito": 4640,
+  "molduraArcoDianteiroEsquerdo": 4640,
+  "molduraArcoTraseiroDireito": 5936,
+  "molduraArcoTraseiroEsquerdo": 5936,
+  "painel": 52,
+  "parachoqueDianteiro": 20688,
+  "parachoqueTraseiro": 14704,
+  "piscaLateralDireito": 946,
+  "piscaLateralEsquerdo": 1040,
+  "piscaRetrovisorDireito": 346,
+  "piscaRetrovisorEsquerdo": 346,
+  "pisoInterior": 76,
+  "placaMacanetaCabineDireita": 64,
+  "placaMacanetaCabineEsquerda": 64,
+  "placaMacanetaCorrer": 64,
+  "placaMacanetaTraseiraDireita": 64,
+  "placaMacanetaTraseiraEsquerda": 64,
+  "pneuDianteiroDireito": 6720,
+  "pneuDianteiroEsquerdo": 6720,
+  "pneuTraseiroDireito": 6720,
+  "pneuTraseiroEsquerdo": 6720,
+  "ponteiraEscapamento": 192,
+  "refletorFarolAltoDireito": 3072,
+  "refletorFarolAltoEsquerdo": 3072,
+  "refletorFarolBaixoDireito": 3072,
+  "refletorFarolBaixoEsquerdo": 3072,
+  "refletorLanternaDireita": 7912,
+  "refletorLanternaEsquerda": 7912,
+  "refletorLuzDeCantoDireita": 6480,
+  "refletorLuzDeCantoEsquerda": 6480,
+  "refletorPiscaLateralDireito": 4160,
+  "refletorPiscaLateralEsquerdo": 4160,
+  "retrovisorDireito": 3096,
+  "retrovisorEsquerdo": 3084,
+  "saiaPortaCabineDireita": 256,
+  "saiaPortaCabineEsquerda": 256,
+  "saiaPortaCorrer": 464,
+  "saiaPresaDireita": 9216,
+  "saiaPresaEsquerda": 9992,
+  "vidroParaBrisa": 9408,
+  "vidroPortaCabineDireita": 1918,
+  "vidroPortaCabineEsquerda": 1924,
+  "vidroPortaTraseiraDireita": 108,
+  "vidroPortaTraseiraEsquerda": 108
+ },
+ "final": {
+  "lascas": 69,
+  "cantosAlinhados": 1101,
+  "facesComCantoAlinhado": 552,
+  "poligonosDeMaisDeQuatro": 1229,
+  "facesQueATriangulacaoDoNucleoParteErrado": 10,
+  "verticesDeDuasFaces": 0,
+  "arestasDirigidasSemPar": 0
+ }
+}
