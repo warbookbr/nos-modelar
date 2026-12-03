@@ -24,143 +24,14 @@ import { fileURLToPath } from 'node:url';
 import { deserialize, serialize } from 'node:v8';
 import { entradaDaReceita, executarReceita } from '../../src/autoria/executar-receita.js';
 import { pularNaoCodigo } from './conferir-pontos.mjs';
-import { assinaturaDaReceita, importarReceita, receitaDoModulo } from './importar-receita.mjs';
+import { assinaturaConfiavel, assinaturaDaReceita, importarReceita, receitaDoModulo, VERSAO_DO_CACHE } from './importar-receita.mjs';
+/* a assinatura das fontes mora em `importar-receita.mjs`, que não puxa o executor nem a bancada: o gerador do dossiê importa a receita
+   sem `node_modules` (ver `tools/ci/geradores-sem-pacote.test.mjs`) */
+export { assinaturaConfiavel, assinaturaDaEntrada, variaveisDeAmbienteDoTexto } from './importar-receita.mjs';
 import { resolverCaminhoReceita } from './resolver-caminho-receita.mjs';
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 export const PASTA_DO_CACHE = join(RAIZ, 'tmp', 'cache-de-medida');
-/* `v8.serialize` troca de formato com a versão do motor, e o cache velho de outra versão não deve ser lido */
-const VERSAO_DO_CACHE = `1|${process.version}`;
-const CODIGO = /\.(mjs|js|cjs|ts|json)$/;
-const ESPECIFICADOR = /(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)(['"])(\.{1,2}\/[^'"\n]+)\1/g;
-
-function arquivosDe(pasta, { recursivo, filtro }) {
-  const saida = [];
-  let itens = [];
-  try { itens = readdirSync(pasta, { withFileTypes: true }); } catch { return saida; }
-  for (const d of itens.sort((a, b) => (a.name < b.name ? -1 : 1))) {
-    const abs = join(pasta, d.name);
-    if (d.isDirectory()) { if (recursivo && d.name !== 'node_modules') saida.push(...arquivosDe(abs, { recursivo, filtro })); } else if (filtro(d.name)) saida.push(abs);
-  }
-  return saida;
-}
-
-function resolverImportacao(de, especificador) {
-  const base = resolve(dirname(de), especificador);
-  for (const c of [base, `${base}.js`, `${base}.mjs`, `${base}.ts`, join(base, 'index.js'), join(base, 'index.mjs')]) {
-    try { if (statSync(c).isFile()) return c; } catch { /* tenta o próximo */ }
-  }
-  return null;
-}
-
-/**
- * A assinatura do que define uma montagem: o conteúdo (sha256) do arquivo da entrada e de tudo o que ele importa, transitivamente, dentro do
- * repositório; do núcleo inteiro (`procedural/nucleo/`, sem os testes) e do que o resolvedor, o montador de esboço e o executor de receita importam;
- * dos arquivos de dados (json, csv, tsv, txt, obj) da pasta da entrada, que o módulo pode ler sem importar; do `package-lock.json`, que fixa
- * as versões das bibliotecas que o núcleo usa (a `manifold-3d` das booleanas e o `earcut` das tampas); do valor de cada variável de ambiente
- * que a entrada e o que ela importa dentro do repositório leem (`process.env.X`, ou `process.env['X']`; a variável não definida também entra),
- * porque o esboço que muda de forma por variável monta outra coisa com ela; mais a versão do cache e do Node.
- * Importação com expressão no lugar do texto não é seguida, e o arquivo lido por `readFileSync` fora da pasta da entrada também não:
- * quem usa isso desliga o cache com `--sem-cache`.
- * O conteúdo de cada arquivo é lido uma vez por processo enquanto a marca dele (a data e o tamanho) não muda, e `marcas` devolve a marca
- * de cada arquivo que entrou, para `assinaturaConfiavel` conferir se o processo já carregou uma versão diferente dele.
- * @returns {{ chave: string, arquivos: number, variaveis: string[], marcas: Map<string, string> }}
- */
-const RAIZES_DA_MONTAGEM = ['tools/modelar/entrada-de-medida.mjs', 'tools/modelar/esboco-nucleo.mjs', 'tools/modelar/importar-receita.mjs', 'src/autoria/executar-receita.js'];
-const ARQUIVO_DAS_VERSOES = join(RAIZ, 'package-lock.json');
-
-/* as variáveis de ambiente que o texto lê: `process.env.X` e `process.env['X']` */
-const VARIAVEL_DE_AMBIENTE = /\bprocess\.env(?:\.([A-Za-z_][A-Za-z0-9_]*)|\[\s*(['"])([A-Za-z_][A-Za-z0-9_]*)\2\s*\])/g;
-export function variaveisDeAmbienteDoTexto(texto) {
-  const nomes = new Set();
-  for (const m of texto.matchAll(VARIAVEL_DE_AMBIENTE)) nomes.add(m[1] ?? m[3]);
-  return nomes;
-}
-
-/* o conteúdo lido de cada arquivo, pela marca: `{ marca, sha, importa, variaveis }` */
-const LIDOS = new Map();
-function lerArquivo(f) {
-  let st;
-  try { st = statSync(f); } catch { return null; }
-  if (!st.isFile()) return null;
-  const marca = `${st.mtimeMs}-${st.size}`;
-  const ja = LIDOS.get(f);
-  if (ja?.marca === marca) return ja;
-  const bytes = readFileSync(f);
-  const codigo = /\.(mjs|js|cjs|ts)$/.test(f);
-  const texto = codigo ? bytes.toString('utf8') : '';
-  const lido = {
-    marca,
-    sha: createHash('sha256').update(bytes).digest('hex'),
-    importa: codigo && f.startsWith(RAIZ) ? [...texto.matchAll(ESPECIFICADOR)].map((m) => resolverImportacao(f, m[2])).filter((r) => r?.startsWith(RAIZ)) : [],
-    variaveis: codigo ? [...variaveisDeAmbienteDoTexto(texto)] : [],
-  };
-  LIDOS.set(f, lido);
-  return lido;
-}
-
-export function assinaturaDaEntrada(abs, extras = RAIZES_DA_MONTAGEM, ambiente = process.env) {
-  const vistos = new Map();
-  const doEsboco = new Set();
-  const seguir = (inicio, conjunto) => {
-    const pilha = [...inicio];
-    while (pilha.length) {
-      const f = pilha.pop();
-      if (conjunto.has(f)) continue;
-      const lido = lerArquivo(f);
-      if (!lido) continue;
-      conjunto.add(f); vistos.set(f, lido);
-      pilha.push(...lido.importa);
-    }
-  };
-  /* o arquivo da entrada e o que ele importa, dentro do repositório: é onde o esboço lê as variáveis de ambiente que mudam a montagem */
-  seguir([abs], doEsboco);
-  seguir([...extras.map((e) => resolve(RAIZ, e)), ...arquivosDe(join(RAIZ, 'procedural/nucleo'), { recursivo: true, filtro: (n) => CODIGO.test(n) && !/\.test\.[a-z]+$/.test(n) }), ARQUIVO_DAS_VERSOES], new Set(vistos.keys()));
-  const daEntrada = new Set(doEsboco);
-  for (const f of arquivosDe(dirname(abs), { recursivo: false, filtro: (n) => /\.(csv|txt|tsv|obj|json)$/.test(n) })) { const lido = lerArquivo(f); if (lido) { vistos.set(f, lido); daEntrada.add(f); } }
-  const variaveis = new Set();
-  for (const f of doEsboco) if (f === abs || f.startsWith(RAIZ)) for (const nome of vistos.get(f)?.variaveis ?? []) variaveis.add(nome);
-  const h = createHash('sha256').update(VERSAO_DO_CACHE);
-  for (const f of [...vistos.keys()].sort()) h.update(`\n${relative(RAIZ, f)}\n${vistos.get(f).sha}`);
-  /* o valor de cada variável lida (ou a falta dela): a cabine montada com HD_CABINE=so não é a montada sem ela */
-  for (const nome of [...variaveis].sort()) h.update(`\nambiente ${nome}=${ambiente[nome] === undefined ? '\u0000indefinida' : JSON.stringify(String(ambiente[nome]))}`);
-  return { chave: h.digest('hex').slice(0, 32), arquivos: vistos.size, variaveis: [...variaveis].sort(), marcas: new Map([...vistos].map(([f, l]) => [f, l.marca])), conteudos: new Map([...vistos].map(([f, l]) => [f, l.sha])), daEntrada };
-}
-
-/* O conteúdo de cada arquivo na primeira vez que este processo o assinou. O carregador de módulos do Node guarda o módulo importado pelo
-   endereço, e um arquivo que a receita importa e que mudou depois não é lido de novo no mesmo processo (o servidor MCP, a captura que fica
-   aberta): a assinatura do disco já não descreve o módulo carregado. */
-const PRIMEIRA_MARCA = new Map();
-/* O começo do processo. O núcleo, `src/autoria` e o que a ferramenta importa no topo carregam antes da primeira assinatura, e o arquivo
-   deles salvo nesse intervalo seria registrado como a primeira marca, com o código velho já carregado (revisão da fatia 5, B1). O arquivo
-   do executor na assinatura (o núcleo, as raízes e o que elas importam) com data depois do começo do processo não é confiável, qualquer
-   que seja a primeira marca. Os da entrada (a receita, o que ela importa e os dados da pasta) são conferidos pela importação, que tira a
-   assinatura antes e depois de importar, e pela primeira marca. */
-const COMECO_DO_PROCESSO_MS = performance.timeOrigin;
-const dataDaMarca = (marca) => Number.parseFloat(String(marca).split('-')[0]);
-
-/**
- * A assinatura da entrada, ou null quando ela pode não descrever o que este processo carregou: algum arquivo dela, além do da própria
- * entrada (que muda o endereço da importação e é conferida pela importação), sendo do executor, foi gravado depois do começo do processo, ou tem hoje outra
- * marca que a da primeira vez que o processo o assinou. Registra a marca dos que ainda não tinha visto. Limite conhecido: o arquivo
- * regravado com a mesma data e o mesmo tamanho (a data preservada de propósito) passa por igual.
- */
-export function assinaturaConfiavel(abs, extras = RAIZES_DA_MONTAGEM, ambiente = process.env) {
-  let sig;
-  try { sig = assinaturaDaEntrada(abs, extras, ambiente); } catch { return null; }
-  let confiavel = true;
-  for (const [f, marca] of sig.marcas) {
-    /* a primeira versão é a do conteúdo: o arquivo regravado igual continua a versão que o processo carregou */
-    const conteudo = sig.conteudos.get(f);
-    const primeira = PRIMEIRA_MARCA.get(f);
-    if (primeira === undefined) PRIMEIRA_MARCA.set(f, conteudo);
-    if (f === abs) continue;
-    if (primeira !== undefined && primeira !== conteudo) confiavel = false;
-    /* o código do executor (o núcleo, as raízes e o que elas importam) carrega com a ferramenta; o da entrada, na importação conferida */
-    if (!sig.daEntrada.has(f) && dataDaMarca(marca) > COMECO_DO_PROCESSO_MS) confiavel = false;
-  }
-  return confiavel ? sig : null;
-}
 
 function lerDoCache(pasta, chave, rotulo) {
   try { const v = deserialize(readFileSync(join(pasta, `${rotulo}-${chave}.v8`))); return v?.versao === VERSAO_DO_CACHE ? v.dado : null; } catch { return null; }
