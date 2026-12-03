@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2622 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2626 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -509,6 +509,14 @@
 ## docs/modelar/banco-de-provas/gaiola-rala-2026-11-30/fatia3/
 
 - `folhas.mjs` — folhas.mjs (fatia 3, os para-choques) — as folhas de imagem, no modelo das da etapa 1: para cada grupo de partes mudadas e para o furgão inteiro, a luz rasan…
+
+## docs/modelar/banco-de-provas/gaiola-rala-2026-11-30/fatia6/
+
+- `README.md` — Fatia 6: o furgão com a junção dos filhos coplanares
+- `curvatura-comum.mjs` — curvatura-comum.mjs (fatia 6) — a curvatura da carroceria nos vértices que a malha de antes e a juntada têm em comum.
+- `folhas.mjs` — folhas.mjs (fatia 6, a junção) — as folhas de imagem, no modelo das da etapa 1: para cada grupo de partes mudadas e para o furgão inteiro, a luz rasante da m…
+- `reguas.mjs` — reguas.mjs (fatia 6) — as réguas de vinco, ondulação e dobra e a vista de curvatura do furgão, com e sem a opção `juntar: true`, na peça real.
+- `resumo.mjs` — resumo.mjs (fatia 6) — a folha-resumo: uma linha por folha de `folhas/` (carroceria de três quartos, furgão inteiro, para-choque dianteiro, saias presas), em…
 
 ## docs/modelar/banco-de-provas/importar-objeto-2026-10-15/
 
@@ -2553,9 +2561,8 @@
 
 ## procedural/pecas/furgao-realista/rodadas/
 
-- `receita-22.js` — furgao-realista — furgão médio de teto alto com cabine de bico curto, na etapa 5 de 7 da modelagem (plano docs/modelar/planos/2026-10-30-furgao-realista.md, …
 - `receita-23.js` — furgao-realista — furgão médio de teto alto com cabine de bico curto, na etapa 5 de 7 da modelagem (plano docs/modelar/planos/2026-10-30-furgao-realista.md, …
-- `receita-25.js` — furgao-realista — furgão médio de teto alto com cabine de bico curto, na etapa 5 de 7 da modelagem (plano docs/modelar/planos/2026-10-30-furgao-realista.md, …
+- `receita-26.js` — furgao-realista — furgão médio de teto alto com cabine de bico curto, na etapa 5 de 7 da modelagem (plano docs/modelar/planos/2026-10-30-furgao-realista.md, …
 
 ## procedural/pecas/furgao/referencias/
 
