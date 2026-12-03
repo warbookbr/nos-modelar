@@ -1087,7 +1087,7 @@ export function pontosDeclarados(T = TABELA) {
 /* Os materiais (plano de materiais realistas, 2026-11-08), com os valores que a pessoa aprovou na peça de prova `tools/fixtures/acervo/materiais-de-prova`. A lataria
    é branco metálico com flocos e verniz (2026-12-03); os vidros claros da frente têm leve tom verde e passam a luz (transmissão); os das portas traseiras são escurecidos; a
    roda é aço pintado no prata claro de calota; o pneu tem a banda com o desenho de costelas e o flanco com as marcações, os dois em borracha preta fosca, no eixo x da roda;
-   as lentes levam prismas nas cores de antes; o refletor é espelhado; a saia, os para-choques e as molduras dos arcos são plástico preto acetinado e granulado.
+   as lentes levam prismas nas cores de antes; o refletor é espelhado; a saia, os para-choques e as molduras dos arcos são plástico grafite fosco e granulado (2026-12-03).
    Em 2026-11-14 a pessoa escolheu, na peça `tools/fixtures/acervo/materiais-do-furgao-opcoes`: borracha de vão fosca com granulado fino (C); grade em plástico acetinado como a saia (B);
    aro cinza em metal pintado claro (C); lâmpada em vidro leitoso (B); interior em tecido e fosco com granulado (B); espelhos como estavam (A); e a antena e as alças das maçanetas
    em preto brilhante envernizado (C, o `plasticoBrilhante`). Só materiais mudaram: a malha de cada parte segue idêntica. */
@@ -1118,8 +1118,8 @@ export const MATERIAIS_DO_FURGAO = {
   aco: { tipo: 'metal', acabamento: 'pintado', cor: '#b4b8bd', aspereza: 0.35, metalicidade: 0.9, verniz: 0.6, asperezaDoVerniz: 0.2 },
   // a tampinha da lâmpada do farol: o aço escovado de antes
   tampinha: { tipo: 'metal', cor: '#a9adb3', acabamento: 'escovado' },
-  // plástico preto acetinado, entre o fosco e o brilhante, com granulado fino: a saia, os para-choques e as molduras dos arcos
-  plastico: PLASTICO_PRETO,
+  // plástico grafite fosco, sem verniz, com granulado fino: a saia, os para-choques e as molduras dos arcos; escolha da pessoa em 2026-12-03, a opção p1 entre três (o acetinado de antes ficava reluzente e preto demais)
+  plastico: { tipo: 'liso', cor: '#2a2b2e', aspereza: 0.8, metalicidade: 0, relevo: { tipo: 'granulado', escala: 0.4, intensidade: 0.35 } },
   // o interior (2026-11-14, opção B da peça de opções): tecido fosco com granulado no forro e no banco; piso, divisória e painel foscos com granulado fino
   forro: { tipo: 'tecido', cor: '#1b1c1f', aspereza: 0.95, metalicidade: 0, relevo: { tipo: 'granulado', escala: 1, intensidade: 0.5 } },
   // o para-brisa e os vidros da cabine: claros, com leve tom verde, por transmissão
