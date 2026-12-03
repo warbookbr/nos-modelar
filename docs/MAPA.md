@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2592 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2593 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -820,6 +820,7 @@
 - `2026-11-26-laco-de-modelagem-mais-rapido.md` — Laço de modelagem mais rápido: a rodada mede, mostra e registra em minutos, com a decisão da pessoa gravada
 - `2026-11-26-processo-e-ci.md` — Processo e CI: o envio entra na main sem vermelho falso, e as regras de texto viram régua
 - `2026-11-30-gaiola-rala-na-origem.md` — Menos polígonos na origem: a receita do furgão, a tolerância nas ferramentas e a subdivisão que junta o plano
+- `2026-12-03-reconstrucao-rapida.md` — Reconstrução rápida: uma ferramenta refaz só o que mudou, na ordem certa, e a execução do zero cai 90%
 - `BACKLOG.md` — Backlog aberto
 - `MODELO.md` — [ID] — resultado curto
 - `README.md` — Planos do Modelar
