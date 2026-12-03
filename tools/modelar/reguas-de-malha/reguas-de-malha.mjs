@@ -6,8 +6,9 @@ import { medirFaceDegenerada } from './face-degenerada.mjs';
 import { medirTrianguloFino } from './triangulo-fino.mjs';
 import { medirSerrilhadoDaCostura } from './serrilhado-da-costura.mjs';
 import { medirFaceTorcida } from './face-torcida.mjs';
+import { medirTrianguloInvertido } from './triangulo-invertido.mjs';
 
-export { medirFaceDegenerada, medirTrianguloFino, medirSerrilhadoDaCostura, medirFaceTorcida };
+export { medirFaceDegenerada, medirTrianguloFino, medirSerrilhadoDaCostura, medirFaceTorcida, medirTrianguloInvertido };
 
 /** Os números das três réguas de uma peça executada. */
 export function medirReguasDeMalha(neutro) {

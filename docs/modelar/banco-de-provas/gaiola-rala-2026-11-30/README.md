@@ -136,6 +136,16 @@ A gaiola antiga não volta por parâmetro: os marcos da quina e as vizinhas da p
 | as linhas da seção aguentam passo de altura maior | `plastico_passo_y` 50, 60, 80 só nos para-choques | 2,0 e 1,0 mm (50 e 60); 4,1 e 2,3 mm (80): o canto do bolso muda com o vão em y | descartada: 40 |
 | as operações atuais já fazem a varredura com seção variável | leitura de `gaiolaVarrida` (seção rígida) e do backlog | não fazem; mudar o núcleo cai fora do território do plano | pelas estações da receita |
 
+## 8. Fatia 4: a triangulação de face sem triângulo invertido
+
+`triangularSemDegenerado` (`procedural/nucleo/triangulacao-face.js`) aceitava o leque do canto 0 sem conferir o giro, e a face côncava em que a diagonal 0-2 cai fora do polígono saía com um triângulo invertido, desenhado fora da face. Agora o leque do canto 0 só fica quando nenhum triângulo dele gira contra a normal de Newell da face (piso de 1e-9 vezes o quadrado da maior aresta); com triângulo invertido, a função segue para o leque de outro canto, as orelhas, a tira e as subcadeias, que já exigiam o giro, e só devolve o leque do canto 0 de antes quando nenhuma triangulação de giro certo existe. O leque que já saía certo sai igual.
+
+O gate é a régua `tools/modelar/reguas-de-malha/triangulo-invertido.mjs`, chamada pelo `guarda:acervo` (`motivoDeTrianguloInvertido`): reprova a peça com uma face de quatro ou mais cantos que `triangularFace` parte com triângulo invertido, limite zero. A face de volta que se cruza a si mesma (a gravata) não tem triangulação certa e sai como aviso (`avisoDeFaceCruzada`), com a lista das faces. O teste do defeito plantado está em `triangulo-invertido.test.mjs` (o leque do canto 0 antigo é acusado, a triangulação do núcleo não) e o teste nos dois sentidos no núcleo em `procedural/nucleo/triangulacao-giro.test.mjs`.
+
+Efeito no acervo inteiro (`etapa3/acervo-triangulacao.mjs`, 149 peças com passos; as outras 10 não têm passos; saída em `etapa3/acervo-triangulacao.json`): 8 peças mudam a triangulação, 89 faces ao todo, e nenhuma delas saía certa antes (`facesQueMudamSemDefeitoAntes` 0). Faces com triângulo invertido que uma triangulação certa evita: 65 antes (16.609 mm² fora da face) e 0 depois. Faces de volta cruzada, sem solução: 31 antes e 31 depois. Por peça (faces que mudam): furgão 44 (34 invertidas e 10 cruzadas), sedan carroceria 15, sedan frente e traseira 8, empilhadeira carcaça 8, roda esportiva 7, peça de ensaio c06 5, kukri 1, braço robótico 1. O retrato do acervo (`retrato-do-acervo.mjs --comparar` contra o retrato gravado antes da mudança) deu 147 peças iguais e 0 com mudança de forma, de partes ou de contagem: a forma e a malha do núcleo não mudam, só a triangulação que a bancada e a exportação desenham.
+
+As 10 faces cruzadas do furgão (cinco pares espelhados, na carroceria: quatro a z de -2670 e -2668 mm perto das saias traseiras e duas a x de 1007 mm) são quadriláteros finos com 0,04 mm de torção, cujas duas diagonais caem fora; a correção pertence à gaiola ou à operação que os gerou, e não à triangulação.
+
 ## Tentativas
 
 | Hipótese | Ensaio | Resultado medido | Destino |
@@ -157,6 +167,7 @@ A gaiola antiga não volta por parâmetro: os marcos da quina e as vizinhas da p
 | a saia aguenta estações mais largas | `variantes.mjs` com `saia_passo` 200 e 260, `saia_passo_porta` 400 | presa 0,895 mm (passo 200) e 1,1 mm (400); portas 0 a 0,001 mm | ficou só nas portas (400); a presa fica |
 | a moldura e o forro aguentam menos passos de seção e estações mais largas | `variantes.mjs` com `moldura_secao_passos` 8 a 12 e `moldura_passo_graus` 5, 6, 7 e 10 | 10 graus: 2,1 a 2,5 mm; 9 passos e 5 graus: 0,25 a 0,50 mm; 9 e 6: 0,416 e 0,5028 mm; 8 e 7: 0,88 a 1,04 mm; forro a 6 graus 0,302 mm | ficou: 9 passos e 5 graus nas molduras, 6 graus nos forros (parâmetro próprio `forro_passo_graus`) |
 | os para-choques aguentam estações mais largas | `variantes.mjs` com `parachoque_passo_x` 250 e `moldura_descida_passos` 8 e 9 | 250 mm: 7,75 e 6,48 mm; descida a 9: 0,63 e 7,42 mm | descartada: pedem a varredura com seção variável |
+| a correção do leque do canto 0 muda só as faces mal partidas | `etapa3/acervo-triangulacao.mjs` e `retrato-do-acervo.mjs --comparar` | 89 faces em 8 peças, todas mal partidas antes; retrato 147 iguais; invertidas 65 para 0 | ficou |
 
 A lição para o guia da técnica, na frase única que o fechamento pede: o ganho de uma gaiola nomeada que termina linhas é limitado pelo número de pontos de ponta de valência 4 e não pela tolerância, e o polígono com canto alinhado que ela deixa é o que a abertura por contorno e a booleana não tratam.
 

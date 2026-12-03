@@ -34,6 +34,7 @@ import { memoriaDoHost } from '../../../procedural/nucleo/planejador/armazem-em-
 import { REGISTRO_DA_RECEITA } from '../../../src/autoria/executar-receita.js';
 import { conferirPortasNaForma } from '../../../src/autoria/porta-confere-forma.js';
 import { limiteRelativo, medirFaceDegenerada } from '../reguas-de-malha/face-degenerada.mjs';
+import { medirTrianguloInvertido } from '../reguas-de-malha/triangulo-invertido.mjs';
 import { analisarTopologia } from '../../../procedural/nucleo/topologia.js';
 import { contornosSemOrigem } from './origem-dos-contornos.mjs';
 
@@ -197,6 +198,21 @@ export function motivoDeFaceDegenerada(forma) {
     + '\n  Face degenerada é a que o `adaptarThree` recusa (cantos que não definem plano) ou cujo triângulo a auditoria dos contatos acha sem área, pelo piso relativo ao tamanho da própria parte da face (2e-9 vezes o quadrado da meia diagonal da caixa dela, no máximo 1e-6). O defeito é da operação que a gerou, e não da receita. A face que só fica abaixo do piso da peça inteira não reprova: é aviso (`avisoDeFaceSoNaPecaInteira`).';
 }
 
+/** O motivo da recusa quando a triangulação do núcleo parte alguma face da forma com triângulo invertido (fora do polígono), ou null. O limite é zero. */
+export function motivoDeTrianguloInvertido(forma) {
+  const m = medirTrianguloInvertido(forma);
+  if (!m.total) return null;
+  return `${m.total} FACE(S) COM TRIÂNGULO INVERTIDO NA TRIANGULAÇÃO\n${m.faces.slice(0, 8).map((f) => `  face ${f.id} (${f.parte ?? 'sem parte'}, ${f.cantos} cantos, ${f.invertidos} triângulo(s) invertido(s), ${(f.areaForaM2 * 1e6).toFixed(1)} mm² fora da face)`).join('\n')}`
+    + '\n  O triângulo invertido desenha, na bancada e na exportação, um pedaço que não é da face. `triangularFace` (procedural/nucleo/triangulacao-face.js) é quem parte a face; o defeito é dela, e não da receita.';
+}
+
+/** O aviso quando a forma tem face de volta que se cruza (a gravata): nenhuma triangulação a parte certa, e o defeito é da operação que a gerou, ou null. */
+export function avisoDeFaceCruzada(forma) {
+  const { cruzadas } = medirTrianguloInvertido(forma);
+  if (!cruzadas.length) return null;
+  return `${cruzadas.length} FACE(S) COM A VOLTA CRUZADA\n${cruzadas.slice(0, 8).map((f) => `  face ${f.id} (${f.parte ?? 'sem parte'}, ${f.cantos} cantos, ${(f.areaForaM2 * 1e6).toFixed(1)} mm² fora da face na melhor triangulação)`).join('\n')}\n  Nenhuma triangulação parte a face sem um triângulo invertido; não reprova.`;
+}
+
 /** O aviso quando a forma tem face que passa no piso da própria parte e fica abaixo do da peça inteira, ou null. */
 export function avisoDeFaceSoNaPecaInteira(forma) {
   const { soNaPecaInteira } = medirFaceDegenerada(forma);
@@ -319,10 +335,13 @@ export async function conferirPeca(peca, { cachePorPrefixo = false } = {}) {
      exportação; a régua de malha usa o mesmo critério dele e a lista aqui, com a parte e os cantos de cada uma. */
   const degenerada = motivoDeFaceDegenerada(forma);
   if (degenerada) reprovadas.push({ peca, motivo: degenerada });
+  const invertido = motivoDeTrianguloInvertido(forma);
+  if (invertido) reprovadas.push({ peca, motivo: invertido });
   const aviso = avisoDeFaceSoNaPecaInteira(forma);
+  const cruzada = avisoDeFaceCruzada(forma);
   const aberta = motivoDeCascaAberta(forma, passos, (prefixo) => nucleo(prefixo, receita.PARAMS ?? {}, {}, {}, null, [], { registroOperacoes: REGISTRO_DA_RECEITA }));
   if (aberta) reprovadas.push({ peca, motivo: aberta });
-  return { reprovadas, esperando, avisos: aviso ? [{ peca, motivo: aviso }] : [], cachePorPasso: medida.resultado.cachePorPasso ?? null };
+  return { reprovadas, esperando, avisos: [...(aviso ? [{ peca, motivo: aviso }] : []), ...(cruzada ? [{ peca, motivo: cruzada }] : [])], cachePorPasso: medida.resultado.cachePorPasso ?? null };
 }
 
 /* A VARREDURA REPARTE AS PEÇAS ENTRE OS PROCESSADORES. As peças do acervo não dependem umas das outras e a conta de cada
