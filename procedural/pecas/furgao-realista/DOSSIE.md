@@ -35,6 +35,7 @@ Sem `ALINHAMENTO.md` na pasta: o aceite da pessoa ao alinhamento não está grav
     - a saia aguenta estações mais largas | ensaio: `variantes.mjs` com `saia_passo` 200 e 260, `saia_passo_porta` 400 | resultado: presa 0,895 mm (passo 200) e 1,1 mm (400); portas 0 a 0,001 mm | destino: ficou só nas portas (400); a presa fica
     - a moldura e o forro aguentam menos passos de seção e estações mais largas | ensaio: `variantes.mjs` com `moldura_secao_passos` 8 a 12 e `moldura_passo_graus` 5, 6, 7 e 10 | resultado: 10 graus: 2,1 a 2,5 mm; 9 passos e 5 graus: 0,25 a 0,50 mm; 9 e 6: 0,416 e 0,5028 mm; 8 e 7: 0,88 a 1,04 mm; forro a 6 graus 0,302 mm | destino: ficou: 9 passos e 5 graus nas molduras, 6 graus nos forros…
     - os para-choques aguentam estações mais largas | ensaio: `variantes.mjs` com `parachoque_passo_x` 250 e `moldura_descida_passos` 8 e 9 | resultado: 250 mm: 7,75 e 6,48 mm; descida a 9: 0,63 e 7,42 mm | destino: descartada: pedem a varredura com seção variável
+    - a correção do leque do canto 0 muda só as faces mal partidas | ensaio: `etapa3/acervo-triangulacao.mjs` e `retrato-do-acervo.mjs --comparar` | resultado: 65 faces simples em 7 peças, todas invertidas antes; as 31 cruzadas iguais, com a mesma área fora; retrato 147 iguais; invertidas 65 para 0 | destino: ficou
 
 ## O alvo
 
