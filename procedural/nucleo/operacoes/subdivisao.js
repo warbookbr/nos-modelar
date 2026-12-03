@@ -494,8 +494,10 @@ export function criarOperacoesSubdivisao({ BLOCO, FAIXA_ESTENDIDA, idDoPasso, co
       for (const [nome, indices] of peles) {
         if (indices.length !== dono.length) return grita(st, i, 'subdivisao', 'juntar', `a pele ${nome} tem ${indices.length} faces e a descendência da gaiola ${dono.length}`);
         const porFace = new Map();
-        indices.forEach((k, j) => { const lista = porFace.get(dono[j]); const filho = [idDoPasso(i, k), r.faces[k].map((v) => idDoPasso(i, v)).join(',')]; if (lista) lista.push(filho); else porFace.set(dono[j], [filho]); });
-        gruposDaJuncao.push({ passo: i, pele: nome, grupos: [...porFace.values()].filter((g) => g.length > 1) });
+        indices.forEach((k, j) => { const lista = porFace.get(dono[j]); if (lista) lista.push(k); else porFace.set(dono[j], [k]); });
+        const grupos = [];
+        for (const filhos of porFace.values()) if (filhos.length > 1) grupos.push({ ids: filhos.map((k) => idDoPasso(i, k)), vs: filhos.map((k) => r.faces[k].map((v) => idDoPasso(i, v)).join(',')).join(';') });
+        gruposDaJuncao.push({ passo: i, pele: nome, grupos });
       }
     }
     r.vertices.forEach((p, k) => addV(st, idDoPasso(i, k), p));
@@ -555,7 +557,7 @@ export function aplicarJuncaoDaSubdivisao(st) {
   let k = 0;
   for (const j of st.juncoes) {
     const resumo = { grupos: j.grupos.length, juntados: 0, incompletos: 0, atributosDiferentes: 0, naoCoplanares: 0, semLaco: 0, usadosPorFora: 0, protegidos: 0, facesTiradas: 0 };
-    for (const g of j.grupos) { const destino = r.destinos[k++]; resumo[destino]++; if (destino === 'juntados') resumo.facesTiradas += g.length - 1; }
+    for (const g of j.grupos) { const destino = r.destinos[k++]; resumo[destino]++; if (destino === 'juntados') resumo.facesTiradas += g.ids.length - 1; }
     const chapa = st.chapas.find((c) => c.passo === j.passo);
     if (chapa) (chapa.juncao ??= {})[j.pele] = resumo;
   }

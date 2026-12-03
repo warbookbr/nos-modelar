@@ -31,11 +31,14 @@ function tabuleiro(blocos, { extras = [] } = {}) {
       F.set(id, { id, vs, cor: null, material: null, parte: null, liso: 30, solido: false, tinta: [] });
       grupo.push([id, vs.join(',')]);
     }
-    grupos.push(grupo);
+    grupos.push({ ids: grupo.map(([id]) => id), vs: grupo.map(([, vs]) => vs).join(';') });
   }
   for (const vs of extras) { const id = proximo++; F.set(id, { id, vs: vs.map(([i, j]) => vertice(i, j)), cor: null, material: null, parte: null, liso: 30, solido: false, tinta: [] }); }
   return { V, F, grupos };
 }
+
+/** O grupo `k` refeito com os filhos que sobram em `ids`, como o passo o registraria com o `vs` de agora. */
+const regrupar = (m, k, ids = m.grupos[k].ids) => { m.grupos[k] = { ids, vs: ids.map((id) => m.F.get(id).vs.join(',')).join(';') }; };
 
 const motivos = (r) => ({ juntados: r.juntados, incompletos: r.incompletos, atributosDiferentes: r.atributosDiferentes, naoCoplanares: r.naoCoplanares, semLaco: r.semLaco, usadosPorFora: r.usadosPorFora, protegidos: r.protegidos });
 const NADA = { juntados: 0, incompletos: 0, atributosDiferentes: 0, naoCoplanares: 0, semLaco: 0, usadosPorFora: 0, protegidos: 0 };
@@ -88,13 +91,14 @@ describe('juntarFilhosCoplanares: o grupo que junta e cada motivo de não juntar
 
   it('o filho que olha para o lado oposto não junta', () => {
     const m = tabuleiro([[0, 0, 2, 2]]); const f = m.F.get(4); f.vs = [...f.vs].reverse();
-    m.grupos[0][3][1] = f.vs.join(',');
+    regrupar(m, 0);
     expect(motivos(juntarFilhosCoplanares(m, m.grupos))).toEqual({ ...NADA, naoCoplanares: 1 });
   });
 
   it('a união com furo (dois laços) não junta, e o anel fechado pelo filho que faltava junta', () => {
-    const anel = tabuleiro([[0, 0, 3, 3]]); const meio = anel.grupos[0].find(([id]) => anel.F.get(id).vs.includes(vid(1, 1)) && anel.F.get(id).vs.includes(vid(2, 2)));
-    anel.F.delete(meio[0]); anel.grupos[0].splice(anel.grupos[0].indexOf(meio), 1);
+    const anel = tabuleiro([[0, 0, 3, 3]]);
+    const meio = anel.grupos[0].ids.find((id) => anel.F.get(id).vs.includes(vid(1, 1)) && anel.F.get(id).vs.includes(vid(2, 2)));
+    anel.F.delete(meio); regrupar(anel, 0, anel.grupos[0].ids.filter((id) => id !== meio));
     expect(motivos(juntarFilhosCoplanares(anel, anel.grupos))).toEqual({ ...NADA, semLaco: 1 });
     expect(anel.F.size).toBe(8);
     const cheio = tabuleiro([[0, 0, 3, 3]]);
@@ -187,7 +191,7 @@ describe('juntarFilhosCoplanares: o vértice que só duas faces juntadas usam', 
       const V = new Map(Object.entries(pos).map(([n, [u, v]]) => [ids[n], [u * M, v * M, 0]]));
       const face = (id, nomes) => [id, { id, vs: nomes.map((n) => ids[n]), cor: null, material: null, parte: null, liso: 30, solido: false, tinta: [] }];
       const F = new Map([face(1, ['a', 'p', 'b', 'x']), face(2, ['p', 'a', 'y1', 'y2', 'y3', 'b'])]);
-      const grupos = [...F.values()].map((f) => [[f.id, f.vs.join(',')]]);
+      const grupos = [...F.values()].map((f) => ({ ids: [f.id], vs: f.vs.join(',') }));
       return { V, F, grupos };
     };
     const dentro = monta([8, 4]);

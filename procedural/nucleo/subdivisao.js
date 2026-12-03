@@ -1752,8 +1752,8 @@ export function medirLinhasNoLimite(gaiola, linhas, { faixa = null, amostras = 4
    metades quebradas) vira a quebra da aresta inteira, e a que sobra com só uma das metades quebradas sai (o fim de um vinco).
 
    Muda `V` e `F` no lugar e devolve as contagens; determinística (a ordem dos grupos e a dos ids), sem relógio nem aleatório, e sem saber de
-   que objeto vêm as faces. `grupos` é uma lista de grupos, cada um uma lista de pares [id do filho, `vs` entregue em texto, ids separados por
-   vírgula] na ordem do passo; o passo `subdivisao` com `juntar: true` os guarda em `st.juncoes`, e `aplicarJuncaoDaSubdivisao` (operacoes/subdivisao.js) os entrega. */
+   que objeto vêm as faces. `grupos` é uma lista de grupos `{ ids, vs }`: os ids dos filhos na ordem do passo e o `vs` que cada um
+   recebeu, em texto (os ids de cada filho separados por vírgula, e os filhos por ponto e vírgula), que é o que a conferência compara; o passo `subdivisao` com `juntar: true` os guarda em `st.juncoes`, e `aplicarJuncaoDaSubdivisao` (operacoes/subdivisao.js) os entrega. */
 export const TOLERANCIA_DA_JUNCAO_MM = 1e-6;
 
 const jSub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -1819,9 +1819,8 @@ export function juntarFilhosCoplanares({ V, F }, grupos, { protegidos = new Set(
   const juntadas = new Set();
   for (const g of grupos) {
     stats.grupos++;
-    const filhos = g.map(([id, vs]) => [F.get(id), vs]);
-    if (!filhos.every(([f, vs]) => f !== undefined && f.vs.join(',') === vs)) { stats.incompletos++; destinos.push('incompletos'); continue; }
-    const faces = filhos.map(([f]) => f);
+    const faces = g.ids.map((id) => F.get(id));
+    if (faces.some((f) => f === undefined) || faces.map((f) => f.vs.join(',')).join(';') !== g.vs) { stats.incompletos++; destinos.push('incompletos'); continue; }
     if (!faces.every((f) => mesmosAtributos(faces[0], f))) { stats.atributosDiferentes++; destinos.push('atributosDiferentes'); continue; }
     const vss = faces.map((f) => f.vs);
     if (!sobreOMesmoPlano(vss.map((vs) => vs.map((v) => V.get(v))), toleranciaMm)) { stats.naoCoplanares++; destinos.push('naoCoplanares'); continue; }
