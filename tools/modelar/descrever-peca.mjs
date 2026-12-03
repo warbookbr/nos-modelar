@@ -572,14 +572,20 @@ export async function descreverPecaReutilizavel({
   try {
     if (execucaoUnica) {
       const { memoria: m, ...semMemoria } = execucao;
-      const r = executarReceitaGuardada(caminhoReceita, receita, { memoria: m, execucao: semMemoria, ...(pastaDaExecucao !== undefined ? { pastaDoCache: pastaDaExecucao } : {}) });
+      /* o tempo de cada passo vai junto da execução guardada, e o `descrever` que a lê mostra o tempo da execução que a gravou */
+      const r = executarReceitaGuardada(caminhoReceita, receita, {
+        memoria: m, execucao: semMemoria, ...(pastaDaExecucao !== undefined ? { pastaDoCache: pastaDaExecucao } : {}),
+        antesDeGuardar: (feita) => { cronometro.fechar(feita.entrada?.PASSOS); return { tempos: [...tempos] }; },
+      });
       ({ entrada, neutro, expansao } = r.executada);
       daExecucaoGuardada = r.doCache;
       if (r.doCache) progresso('execução da receita lida de tmp/cache-de-medida/ (a mesma da bancada e da guarda; as fontes não mudaram)');
+      if (r.doCache) { tempos.clear(); for (const [passo, tempo] of Array.isArray(r.extras?.tempos) ? r.extras.tempos : []) tempos.set(passo, tempo); }
+      else cronometro.fechar(entrada?.PASSOS);
     } else {
       ({ entrada, neutro, expansao } = executarReceita(receita, execucao));
+      cronometro.fechar(entrada?.PASSOS);
     }
-    cronometro.fechar(entrada?.PASSOS);
     if (cache?.memoria.estatisticas.restaurados) progresso(`cache por prefixo: recomeçou de um estado guardado, ${cache.memoria.estatisticas.lidos} ponto(s) lido(s)`);
   } catch (erro) {
     return falha(`O NÚCLEO RECUSOU A PEÇA\n  ${peca}: ${erro.message}`);

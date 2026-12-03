@@ -22,7 +22,7 @@ import { VISTAS_BANCADA } from '../../src/autoria/vistas-da-bancada.js';
 import { importarReceita, receitaDoModulo } from './importar-receita.mjs';
 import { analisarPeca, lerZoom } from './analise-da-peca.mjs';
 import { contatosDaPeca } from '../../src/autoria/contatos-da-peca.js';
-import { PASTA_DO_CACHE, assinaturaDaEntrada, executarReceitaGuardada } from './entrada-de-medida.mjs';
+import { PASTA_DO_CACHE, assinaturaConfiavel, executarReceitaGuardada } from './entrada-de-medida.mjs';
 import { FATOR_DE_AMOSTRAGEM, reduzirPorMedia } from './capturar-montagem.mjs';
 import { reduzirEmParalelo } from './reduzir-em-paralelo.mjs';
 import { lancarChromium } from './navegador.mjs';
@@ -431,7 +431,7 @@ export async function medirParesAcusados(caminho, { cache = true, pastaDoCache =
   const inicio = performance.now();
   let chave = null;
   if (cache) {
-    try { chave = assinaturaDaEntrada(caminho, RAIZES_DA_MEDIDA_DE_CONTATOS).chave; } catch { chave = null; }
+    chave = assinaturaConfiavel(caminho, RAIZES_DA_MEDIDA_DE_CONTATOS)?.chave ?? null;
   }
   const arquivo = chave ? join(pastaDoCache, `${rotuloDosContatos(caminho)}-${chave}.json`) : null;
   if (arquivo && existsSync(arquivo)) {
@@ -441,7 +441,8 @@ export async function medirParesAcusados(caminho, { cache = true, pastaDoCache =
     } catch { /* ilegível: mede de novo */ }
   }
   const pares = await medir(caminho, { cache });
-  if (arquivo) {
+  /* a assinatura conferida de novo depois de medir: a receita salva durante a medida não recebe os pares da versão velha */
+  if (arquivo && assinaturaConfiavel(caminho, RAIZES_DA_MEDIDA_DE_CONTATOS)?.chave === chave) {
     try {
       mkdirSync(pastaDoCache, { recursive: true });
       const parcial = `${arquivo}.${process.pid}.parcial`;

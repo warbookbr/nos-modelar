@@ -24,7 +24,7 @@ import { fileURLToPath } from 'node:url';
 import { deserialize, serialize } from 'node:v8';
 import { entradaDaReceita, executarReceita } from '../../src/autoria/executar-receita.js';
 import { pularNaoCodigo } from './conferir-pontos.mjs';
-import { importarReceita, receitaDoModulo } from './importar-receita.mjs';
+import { assinaturaDaReceita, importarReceita, receitaDoModulo } from './importar-receita.mjs';
 import { resolverCaminhoReceita } from './resolver-caminho-receita.mjs';
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -56,14 +56,18 @@ function resolverImportacao(de, especificador) {
 /**
  * A assinatura do que define uma montagem: o conteúdo (sha256) do arquivo da entrada e de tudo o que ele importa, transitivamente, dentro do
  * repositório; do núcleo inteiro (`procedural/nucleo/`, sem os testes) e do que o resolvedor, o montador de esboço e o executor de receita importam;
- * dos arquivos de dados (json, csv, txt) da pasta da entrada, que o módulo pode ler sem importar; do valor de cada variável de ambiente que a entrada
- * e o que ela importa dentro do repositório leem (`process.env.X`, ou `process.env['X']`; a variável não definida também entra), porque o esboço
- * que muda de forma por variável monta outra coisa com ela; mais a versão do cache e do Node.
+ * dos arquivos de dados (json, csv, tsv, txt, obj) da pasta da entrada, que o módulo pode ler sem importar; do `package-lock.json`, que fixa
+ * as versões das bibliotecas que o núcleo usa (a `manifold-3d` das booleanas e o `earcut` das tampas); do valor de cada variável de ambiente
+ * que a entrada e o que ela importa dentro do repositório leem (`process.env.X`, ou `process.env['X']`; a variável não definida também entra),
+ * porque o esboço que muda de forma por variável monta outra coisa com ela; mais a versão do cache e do Node.
  * Importação com expressão no lugar do texto não é seguida, e o arquivo lido por `readFileSync` fora da pasta da entrada também não:
  * quem usa isso desliga o cache com `--sem-cache`.
- * @returns {{ chave: string, arquivos: number }}
+ * O conteúdo de cada arquivo é lido uma vez por processo enquanto a marca dele (a data e o tamanho) não muda, e `marcas` devolve a marca
+ * de cada arquivo que entrou, para `assinaturaConfiavel` conferir se o processo já carregou uma versão diferente dele.
+ * @returns {{ chave: string, arquivos: number, variaveis: string[], marcas: Map<string, string> }}
  */
 const RAIZES_DA_MONTAGEM = ['tools/modelar/entrada-de-medida.mjs', 'tools/modelar/esboco-nucleo.mjs', 'tools/modelar/importar-receita.mjs', 'src/autoria/executar-receita.js'];
+const ARQUIVO_DAS_VERSOES = join(RAIZ, 'package-lock.json');
 
 /* as variáveis de ambiente que o texto lê: `process.env.X` e `process.env['X']` */
 const VARIAVEL_DE_AMBIENTE = /\bprocess\.env(?:\.([A-Za-z_][A-Za-z0-9_]*)|\[\s*(['"])([A-Za-z_][A-Za-z0-9_]*)\2\s*\])/g;
@@ -73,31 +77,75 @@ export function variaveisDeAmbienteDoTexto(texto) {
   return nomes;
 }
 
+/* o conteúdo lido de cada arquivo, pela marca: `{ marca, sha, importa, variaveis }` */
+const LIDOS = new Map();
+function lerArquivo(f) {
+  let st;
+  try { st = statSync(f); } catch { return null; }
+  if (!st.isFile()) return null;
+  const marca = `${st.mtimeMs}-${st.size}`;
+  const ja = LIDOS.get(f);
+  if (ja?.marca === marca) return ja;
+  const bytes = readFileSync(f);
+  const codigo = /\.(mjs|js|cjs|ts)$/.test(f);
+  const texto = codigo ? bytes.toString('utf8') : '';
+  const lido = {
+    marca,
+    sha: createHash('sha256').update(bytes).digest('hex'),
+    importa: codigo && f.startsWith(RAIZ) ? [...texto.matchAll(ESPECIFICADOR)].map((m) => resolverImportacao(f, m[2])).filter((r) => r?.startsWith(RAIZ)) : [],
+    variaveis: codigo ? [...variaveisDeAmbienteDoTexto(texto)] : [],
+  };
+  LIDOS.set(f, lido);
+  return lido;
+}
+
 export function assinaturaDaEntrada(abs, extras = RAIZES_DA_MONTAGEM, ambiente = process.env) {
-  const vistos = new Set();
+  const vistos = new Map();
   const doEsboco = new Set();
   const seguir = (inicio, conjunto) => {
     const pilha = [...inicio];
     while (pilha.length) {
       const f = pilha.pop();
-      if (conjunto.has(f) || !existsSync(f)) continue;
-      conjunto.add(f); vistos.add(f);
-      if (!/\.(mjs|js|cjs|ts)$/.test(f) || !f.startsWith(RAIZ)) continue;
-      const texto = readFileSync(f, 'utf8');
-      for (const m of texto.matchAll(ESPECIFICADOR)) { const r = resolverImportacao(f, m[2]); if (r?.startsWith(RAIZ)) pilha.push(r); }
+      if (conjunto.has(f)) continue;
+      const lido = lerArquivo(f);
+      if (!lido) continue;
+      conjunto.add(f); vistos.set(f, lido);
+      pilha.push(...lido.importa);
     }
   };
   /* o arquivo da entrada e o que ele importa, dentro do repositório: é onde o esboço lê as variáveis de ambiente que mudam a montagem */
   seguir([abs], doEsboco);
-  seguir([...extras.map((e) => resolve(RAIZ, e)), ...arquivosDe(join(RAIZ, 'procedural/nucleo'), { recursivo: true, filtro: (n) => CODIGO.test(n) && !/\.test\.[a-z]+$/.test(n) })], new Set(vistos));
-  for (const f of arquivosDe(dirname(abs), { recursivo: false, filtro: (n) => !CODIGO.test(n) && /\.(csv|txt|tsv|obj)$/.test(n) })) vistos.add(f);
+  seguir([...extras.map((e) => resolve(RAIZ, e)), ...arquivosDe(join(RAIZ, 'procedural/nucleo'), { recursivo: true, filtro: (n) => CODIGO.test(n) && !/\.test\.[a-z]+$/.test(n) }), ARQUIVO_DAS_VERSOES], new Set(vistos.keys()));
+  for (const f of arquivosDe(dirname(abs), { recursivo: false, filtro: (n) => /\.(csv|txt|tsv|obj|json)$/.test(n) })) { const lido = lerArquivo(f); if (lido) vistos.set(f, lido); }
   const variaveis = new Set();
-  for (const f of doEsboco) if (/\.(mjs|js|cjs|ts)$/.test(f) && (f === abs || f.startsWith(RAIZ))) for (const nome of variaveisDeAmbienteDoTexto(readFileSync(f, 'utf8'))) variaveis.add(nome);
+  for (const f of doEsboco) if (f === abs || f.startsWith(RAIZ)) for (const nome of vistos.get(f)?.variaveis ?? []) variaveis.add(nome);
   const h = createHash('sha256').update(VERSAO_DO_CACHE);
-  for (const f of [...vistos].sort()) h.update(`\n${relative(RAIZ, f)}\n`).update(readFileSync(f));
+  for (const f of [...vistos.keys()].sort()) h.update(`\n${relative(RAIZ, f)}\n${vistos.get(f).sha}`);
   /* o valor de cada variável lida (ou a falta dela): a cabine montada com HD_CABINE=so não é a montada sem ela */
   for (const nome of [...variaveis].sort()) h.update(`\nambiente ${nome}=${ambiente[nome] === undefined ? '\u0000indefinida' : JSON.stringify(String(ambiente[nome]))}`);
-  return { chave: h.digest('hex').slice(0, 32), arquivos: vistos.size, variaveis: [...variaveis].sort() };
+  return { chave: h.digest('hex').slice(0, 32), arquivos: vistos.size, variaveis: [...variaveis].sort(), marcas: new Map([...vistos].map(([f, l]) => [f, l.marca])) };
+}
+
+/* A marca de cada arquivo na primeira vez que este processo o assinou. O carregador de módulos do Node guarda o módulo importado pelo
+   endereço, e um arquivo que a receita importa e que mudou depois não é lido de novo no mesmo processo (o servidor MCP, a captura que fica
+   aberta): a assinatura do disco já não descreve o módulo carregado. */
+const PRIMEIRA_MARCA = new Map();
+
+/**
+ * A assinatura da entrada, ou null quando ela não descreve o que este processo carregou: algum arquivo dela, além do da própria entrada
+ * (que muda o endereço da importação), tem hoje outra marca que a da primeira vez que o processo o assinou. Registra a marca dos que ainda
+ * não tinha visto.
+ */
+export function assinaturaConfiavel(abs, extras = RAIZES_DA_MONTAGEM, ambiente = process.env) {
+  let sig;
+  try { sig = assinaturaDaEntrada(abs, extras, ambiente); } catch { return null; }
+  let confiavel = true;
+  for (const [f, marca] of sig.marcas) {
+    const primeira = PRIMEIRA_MARCA.get(f);
+    if (primeira === undefined) PRIMEIRA_MARCA.set(f, marca);
+    else if (primeira !== marca && f !== abs) confiavel = false;
+  }
+  return confiavel ? sig : null;
 }
 
 function lerDoCache(pasta, chave, rotulo) {
@@ -120,22 +168,22 @@ const rotuloDe = (abs, opcao) => `${basename(abs).replace(/[^A-Za-z0-9._-]/g, '_
    `v8.serialize` não leva: o `descrever` os lê (os vãos, as molduras, as portas), e a execução guardada os grava à parte e os devolve
    fora da enumeração, como saíram do núcleo. */
 const CAMPOS_OCULTOS_DO_NEUTRO = ['facesDasPortas', 'avisos', 'origens', 'frisos', 'chapas', 'aberturas'];
-function paraGuardar(executada) {
+function paraGuardar(executada, extras = null) {
   const neutro = executada?.neutro;
-  if (!neutro || typeof neutro !== 'object') return { executada, ocultos: null };
+  if (!neutro || typeof neutro !== 'object') return { executada, ocultos: null, extras };
   const ocultos = {};
   for (const campo of CAMPOS_OCULTOS_DO_NEUTRO) {
     const d = Object.getOwnPropertyDescriptor(neutro, campo);
     if (d && !d.enumerable) ocultos[campo] = d.value;
   }
-  return { executada, ocultos };
+  return { executada, ocultos, extras };
 }
 function doGuardado(dado) {
   /* o formato de antes (a execução sem os campos ocultos) não serve a quem os lê: vale como ausente e a receita executa de novo */
   if (!dado || typeof dado !== 'object' || !('ocultos' in dado)) return null;
-  const { executada, ocultos } = dado;
+  const { executada, ocultos, extras = null } = dado;
   if (ocultos && executada?.neutro) for (const [campo, valor] of Object.entries(ocultos)) Object.defineProperty(executada.neutro, campo, { value: valor, enumerable: false });
-  return executada;
+  return { executada, extras };
 }
 
 /**
@@ -150,14 +198,23 @@ function doGuardado(dado) {
  * `descrever`, que dá o mesmo resultado do registro da receita); um registro de outro resultado não pode vir com o cache.
  * @returns {{ executada: object, doCache: boolean }}
  */
-export function executarReceitaGuardada(abs, receita, { cache = true, pastaDoCache = PASTA_DO_CACHE, memoria = null, execucao = {} } = {}) {
-  let sig = null;
-  if (cache) { try { sig = assinaturaDaEntrada(abs); } catch { sig = null; } }
-  const guardada = sig ? doGuardado(lerDoCache(pastaDoCache, sig.chave, rotuloDe(abs, 'r'))) : null;
-  if (guardada) return { executada: guardada, doCache: true };
+export function executarReceitaGuardada(abs, receita, { cache = true, pastaDoCache = PASTA_DO_CACHE, memoria = null, execucao = {}, antesDeGuardar = null } = {}) {
+  /* A CHAVE É A ASSINATURA DAS FONTES TIRADA NA IMPORTAÇÃO (`assinaturaDaReceita`), que descreve o módulo carregado; `null` (as fontes
+     mudaram durante a importação, ou o processo carregou outra versão de uma delas) desliga o cache. A receita que não veio de
+     `importarReceita` (importada direto) tem a assinatura tirada agora. Antes de gravar, a assinatura do disco é conferida de novo: se a
+     fonte mudou enquanto a receita executava, nada é gravado. */
+  let chave = null;
+  if (cache) {
+    const daImportacao = assinaturaDaReceita(receita);
+    chave = daImportacao === undefined ? assinaturaConfiavel(abs)?.chave ?? null : daImportacao;
+  }
+  const guardada = chave ? doGuardado(lerDoCache(pastaDoCache, chave, rotuloDe(abs, 'r'))) : null;
+  if (guardada) return { executada: guardada.executada, doCache: true, extras: guardada.extras };
   const executada = executarReceita(receita, memoria ? { ...execucao, memoria } : execucao);
-  if (sig) gravarNoCache(pastaDoCache, sig.chave, rotuloDe(abs, 'r'), paraGuardar(executada));
-  return { executada, doCache: false };
+  /* `antesDeGuardar(executada)` devolve o que a ferramenta quer de volta junto da execução (o tempo de cada passo do `descrever`) */
+  const extras = typeof antesDeGuardar === 'function' ? antesDeGuardar(executada) ?? null : null;
+  if (chave && assinaturaConfiavel(abs)?.chave === chave) gravarNoCache(pastaDoCache, chave, rotuloDe(abs, 'r'), paraGuardar(executada, extras));
+  return { executada, doCache: false, extras };
 }
 
 export class ErroDeEntrada extends Error {

@@ -287,6 +287,33 @@ describe('a execução única por estado da receita', () => {
     expect(divergenciaDaImpressao(direta.neutro, crua.executada.neutro)).toBeNull();
     expect(PASTA_DO_CACHE).toMatch(/tmp[\\/]cache-de-medida$/);
   });
+
+  it('defeito plantado da revisão: a receita salva depois da importação não tem a execução do módulo velho gravada sob a chave nova', () => {
+    const pastaDoCache = mkdtempSync(join(area, 'execucao-corrida-'));
+    const pastaDaPeca = mkdtempSync(join(area, 'peca-corrida-'));
+    const arquivo = join(pastaDaPeca, 'receita.js');
+    const texto = (lado) => `export default { PARAMS: {}, PASSOS: [['cubo', { origemId: 1, lado: ${lado}, em: [0, 0, 0] }]] };\n`;
+    const processo = (fase) => {
+      const r = spawnSync(process.execPath, ['--input-type=module', '-e', `
+        import { writeFileSync } from 'node:fs';
+        const [dir, arq, pasta, fase, depois] = process.argv.slice(1);
+        const { importarReceita, receitaDoModulo } = await import(dir + '/importar-receita.mjs');
+        const { executarReceitaGuardada } = await import(dir + '/entrada-de-medida.mjs');
+        const mod = await importarReceita(arq);
+        if (fase === '1') writeFileSync(arq, depois);
+        const r = executarReceitaGuardada(arq, receitaDoModulo(mod), { pastaDoCache: pasta, antesDeGuardar: () => ({ marca: 'extra' }) });
+        console.log(JSON.stringify({ doCache: r.doCache, xmax: Math.max(...[...r.executada.neutro.V.values()].map((v) => v[0])), extras: r.extras }));
+      `, AQUI, arquivo, pastaDoCache, fase, texto(5)], { encoding: 'utf8' });
+      if (r.status !== 0) throw new Error(r.stderr);
+      return JSON.parse(r.stdout.trim());
+    };
+    writeFileSync(arquivo, texto(1));
+    expect(processo('1')).toMatchObject({ doCache: false, xmax: 0.5 });
+    expect(readdirSync(pastaDoCache).filter((n) => n.endsWith('.v8'))).toHaveLength(0);
+    expect(processo('2')).toMatchObject({ doCache: false, xmax: 2.5 });
+    /* sem corrida, a execução seguinte vem do cache, com o que a ferramenta guardou junto */
+    expect(processo('2')).toEqual({ doCache: true, xmax: 2.5, extras: { marca: 'extra' } });
+  });
 });
 
 describe('o cache por passo nas medidas', () => {

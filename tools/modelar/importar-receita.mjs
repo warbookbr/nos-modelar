@@ -29,8 +29,46 @@ export function urlDaReceita(caminhoAbsoluto) {
   return url.href;
 }
 
+/* A ASSINATURA DAS FONTES TIRADA NA IMPORTAÇÃO (revisão da fatia 5 do plano do laço mais rápido). Os passos e a execução guardados em
+   disco ficam sob a assinatura do conteúdo das fontes, e ela era tirada depois de importar: a receita salva enquanto a ferramenta rodava
+   deixava o resultado do módulo velho sob a chave do conteúdo novo, e o processo seguinte o servia. Agora a assinatura é tirada antes e
+   depois da importação (`assinaturaConfiavel`, que também recusa o processo que já carregou outra versão de um arquivo dela), vale só
+   quando as duas são iguais, e fica presa ao módulo e aos objetos que ele exporta (`assinaturaDaReceita`). Quem grava em disco usa esta, e
+   confere de novo antes de gravar. A mesma URL importada de novo devolve o mesmo módulo, com a assinatura da primeira importação. */
+const ASSINATURA_DO_ENDERECO = new Map();
+/* `assinaturaConfiavel`, guardada na primeira importação, para a gravação dos passos conferir a assinatura de novo sem esperar */
+let assinaturaAgora = null;
+const ASSINATURA_DO_OBJETO = new WeakMap();
+
+function prenderAssinatura(modulo, chave) {
+  const prender = (o) => { if (o && (typeof o === 'object' || typeof o === 'function') && !ASSINATURA_DO_OBJETO.has(o)) ASSINATURA_DO_OBJETO.set(o, chave); };
+  prender(modulo);
+  for (const valor of Object.values(modulo ?? {})) prender(valor);
+}
+
 export async function importarReceita(caminhoAbsoluto) {
-  return import(urlDaReceita(caminhoAbsoluto));
+  const url = urlDaReceita(caminhoAbsoluto);
+  if (ASSINATURA_DO_ENDERECO.has(url)) return import(url);
+  const { assinaturaConfiavel } = await import('./entrada-de-medida.mjs');
+  assinaturaAgora = assinaturaConfiavel;
+  const antes = assinaturaConfiavel(caminhoAbsoluto);
+  const modulo = await import(url);
+  if (!ASSINATURA_DO_ENDERECO.has(url)) {
+    const depois = assinaturaConfiavel(caminhoAbsoluto);
+    const chave = antes && depois && antes.chave === depois.chave && urlDaReceita(caminhoAbsoluto) === url ? antes.chave : null;
+    ASSINATURA_DO_ENDERECO.set(url, chave);
+    prenderAssinatura(modulo, chave);
+  }
+  return modulo;
+}
+
+/**
+ * A assinatura das fontes com que a receita (ou o módulo, ou a cópia lida dela) foi importada por `importarReceita`: o texto, `null` quando
+ * as fontes mudaram durante a importação ou o processo carregou outra versão de uma delas, e `undefined` quando o objeto não veio de lá
+ * (a receita importada direto, a cópia com outros parâmetros).
+ */
+export function assinaturaDaReceita(objeto) {
+  return objeto && (typeof objeto === 'object' || typeof objeto === 'function') ? ASSINATURA_DO_OBJETO.get(objeto) : undefined;
 }
 
 export default importarReceita;
@@ -54,9 +92,9 @@ export default importarReceita;
    lê variável de ambiente (o carro inteiro lê `process.env.CARRO_SEM_FECHAR`), outra receita ou uma tabela de módulo fora de
    `this.PARAMS` sai com o valor da primeira leitura se isso mudar no mesmo processo. */
 /* OS PASSOS GERADOS GUARDADOS EM DISCO, ENTRE PROCESSOS (plano do laço mais rápido, fatia 5). Cada comando é um processo novo e gerava
-   os passos de novo, de 12 a 22 s na lataria pesada do carro, mesmo com a execução lida do cache. Quem passa `chaveDasFontes` (a
-   assinatura do conteúdo do arquivo da receita, do que ele importa e das variáveis de ambiente que ele lê, `assinaturaDaEntrada` de
-   `entrada-de-medida.mjs`) ganha os passos guardados em `tmp/cache-de-medida/`, sob a chave das fontes, do campo e do texto exato de
+   os passos de novo, de 12 a 22 s na lataria pesada do carro, mesmo com a execução lida do cache. Quem passa `chaveDasFontes: true`
+   (a assinatura do conteúdo do arquivo da receita, do que ele importa e das variáveis de ambiente que ele lê, tirada por `importarReceita`
+   antes e depois de importar, e conferida de novo antes de gravar) ganha os passos guardados em `tmp/cache-de-medida/`, sob a chave das fontes, do campo e do texto exato de
    `PARAMS`. O valor só é gravado quando volta do disco com a mesma serialização exata (`chaveExata`, a da chave do prefixo: o zero
    negativo, o NaN, o indefinido e o buraco distintos); passo que não é dado simples não é gravado. Fora do contexto da rede, como o
    guardado em memória. */
@@ -102,30 +140,37 @@ function getterLidoUmaVez(gerar, campo, disco) {
     const nome = disco && chave !== null ? nomeDosPassos(disco.chaveDasFontes, campo, chave) : null;
     const doDisco = nome ? lerPassosDoDisco(nome, disco.pasta) : null;
     const valor = doDisco ? doDisco.valor : gerar.call(this);
-    if (nome && !doDisco) gravarPassosNoDisco(nome, valor, disco.pasta, `passos-${createHash('sha256').update(`${disco.chaveDaReceita}\n${campo}`).digest('hex').slice(0, 16)}`);
+    /* a assinatura conferida de novo antes de gravar: a fonte salva depois da importação não recebe os passos do módulo velho */
+    const aindaVale = () => typeof assinaturaAgora === 'function' && assinaturaAgora(disco.chaveDaReceita)?.chave === disco.chaveDasFontes;
+    if (nome && !doDisco && aindaVale()) gravarPassosNoDisco(nome, valor, disco.pasta, `passos-${createHash('sha256').update(`${disco.chaveDaReceita}\n${campo}`).digest('hex').slice(0, 16)}`);
     if (chave !== null) porDono.set(this, { chave, valor });
     return valor;
   };
 }
 
 /**
- * A cópia da receita com os passos lidos uma vez por processo (ver acima). `chaveDasFontes` (a assinatura das fontes da receita) e
+ * A cópia da receita com os passos lidos uma vez por processo (ver acima). `chaveDasFontes: true` (a assinatura das fontes tirada na
+ * importação por `importarReceita`) e
  * `arquivo` (o caminho dela, que separa o que cada receita guarda) ligam também os passos guardados em disco entre processos; só a
  * primeira chamada de uma receita no processo decide, porque a cópia é a mesma dali em diante.
  */
-export function receitaLida(receita, { chaveDasFontes = null, arquivo = null, pasta = PASTA_DOS_PASSOS } = {}) {
+export function receitaLida(receita, { chaveDasFontes = undefined, arquivo = null, pasta = PASTA_DOS_PASSOS } = {}) {
   if (!receita || typeof receita !== 'object' || Array.isArray(receita) || receita[LIDA]) return receita;
   const ja = LIDAS.get(receita);
   if (ja) return ja;
   const descritores = Object.getOwnPropertyDescriptors(receita);
   const gerados = GERADOS.filter((campo) => typeof descritores[campo]?.get === 'function');
   if (!gerados.length) return receita;
-  const disco = typeof chaveDasFontes === 'string' && chaveDasFontes && typeof arquivo === 'string' && arquivo ? { chaveDasFontes, chaveDaReceita: arquivo, pasta } : null;
+  /* `chaveDasFontes: true` pede a assinatura tirada na importação, a única aceita: uma assinatura tirada por quem chama, depois de
+     importar, pode ser a do conteúdo novo com o módulo velho */
+  const chave = chaveDasFontes === true ? assinaturaDaReceita(receita) : null;
+  const disco = typeof chave === 'string' && chave && typeof arquivo === 'string' && arquivo ? { chaveDasFontes: chave, chaveDaReceita: arquivo, pasta } : null;
   for (const campo of gerados) descritores[campo] = { ...descritores[campo], get: getterLidoUmaVez(descritores[campo].get, campo, disco) };
   const lida = Object.create(Object.getPrototypeOf(receita), descritores);
   Object.defineProperty(lida, LIDA, { value: true });
   if (Object.isFrozen(receita)) Object.freeze(lida);
   LIDAS.set(receita, lida);
+  if (ASSINATURA_DO_OBJETO.has(receita)) ASSINATURA_DO_OBJETO.set(lida, ASSINATURA_DO_OBJETO.get(receita));
   return lida;
 }
 

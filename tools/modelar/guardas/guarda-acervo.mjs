@@ -28,7 +28,6 @@ import { avisarReferenciasLocaisAusentes } from '../referencias-do-plano.mjs';
 import { caminhosDaReferencia, ehReferenciaLocal } from '../../../src/autoria/plano-de-modelagem.js';
 import { resolverCaminhoReceita } from '../resolver-caminho-receita.mjs';
 import { importarReceita, receitaLida } from '../importar-receita.mjs';
-import { assinaturaDaEntrada } from '../entrada-de-medida.mjs';
 import { ocorrenciasPosicionais, rotularOcorrencias } from '../../../procedural/nucleo/referencia-posicional.js';
 import { nucleo } from '../../../procedural/nucleo/nucleo.js';
 import { memoriaDoHost } from '../../../procedural/nucleo/planejador/armazem-em-pasta.mjs';
@@ -184,9 +183,8 @@ export function faltasDaCadeia(modulo) {
 async function receitaDaPeca(peca, { cache = false } = {}) {
   const arquivo = resolverCaminhoReceita(peca);
   const modulo = await importarReceita(arquivo);
-  let chaveDasFontes = null;
-  if (cache) { try { chaveDasFontes = assinaturaDaEntrada(arquivo).chave; } catch { chaveDasFontes = null; } }
-  return { modulo, receita: receitaLida(modulo.default ?? modulo.receita, { chaveDasFontes, arquivo }) };
+  /* `chaveDasFontes: true`: a assinatura das fontes tirada na importação, que descreve o módulo carregado */
+  return { modulo, receita: receitaLida(modulo.default ?? modulo.receita, { chaveDasFontes: cache ? true : null, arquivo }) };
 }
 
 async function receitaSemPasso(peca, opcoes = {}) {
