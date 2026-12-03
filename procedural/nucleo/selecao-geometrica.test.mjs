@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { neutroCanonico, nucleo } from './entrada.js';
 import { normalDaFace } from './nucleo.js';
-import { lerOnde, resolverOnde } from './selecao-geometrica.js';
+import { lerOnde, prepararRaios, resolverOnde } from './selecao-geometrica.js';
 import { sha256Hex } from './sha256.js';
 
 const rodar = (passos) => nucleo(passos, {}, {}, {}, null, [], {});
@@ -539,5 +539,97 @@ describe('onde.conexo: o pedaço conexo que o raio toca', () => {
     expect(lerOnde(leitor(rodar(PLACA)), { conexo: { de: [0, 0, 0] } }).erro).toMatch(/conexo precisa ser/);
     expect(lerOnde(leitor(rodar(PLACA)), { alvo: 'aresta', conexo: { de: [0, 0, 0], dir: [0, 1, 0] } }).erro).toMatch(/só vale para alvo 'face'/);
     expect(lerOnde(leitor(rodar(PLACA)), { conexo: { de: [0, 0, 0], dir: [0, 0, 0] } }).erro).toMatch(/vetor nulo/);
+  });
+});
+
+/* O índice em grade do raio (plano da reconstrução rápida, fatia 2): `primeiro` com a grade devolve, bit a bit, o que a varredura
+   inteira devolve, numa malha sorteada com semente fixa que tem triângulo grande, triângulo degenerado, faces sobrepostas (empate de
+   t, que vai para a menor face) e raios que saem de cantos, de arestas e de pontos a um fio da caixa de um triângulo. O defeito
+   plantado, uma margem negativa na grade, tem de aparecer como diferença, para a comparação provar que enxerga o que a grade perde. */
+describe('prepararRaios: o índice em grade de primeiro', () => {
+  function sorteio(semente) {
+    let s = semente >>> 0;
+    return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
+  }
+  function malhaSorteada() {
+    const r = sorteio(20261203);
+    const V = new Map(), F = new Map();
+    let v = 0, f = 0;
+    const ponto = (p) => { V.set(++v, p); return v; };
+    const face = (vs) => { F.set(++f, { id: f, vs }); };
+    /* um relevo de 24 x 24 quadras, em quadriláteros, e o mesmo relevo de novo por cima de um pedaço (as faces sobrepostas) */
+    const altura = (i, j) => 0.3 * Math.sin(i * 0.4) * Math.cos(j * 0.3) + 0.01 * r();
+    const id = [];
+    for (let i = 0; i <= 24; i++) { id.push([]); for (let j = 0; j <= 24; j++) id[i].push(ponto([i / 12 - 1, altura(i, j), j / 12 - 1])); }
+    for (let i = 0; i < 24; i++) for (let j = 0; j < 24; j++) face([id[i][j], id[i][j + 1], id[i + 1][j + 1], id[i + 1][j]]);
+    for (let i = 4; i < 10; i++) for (let j = 4; j < 10; j++) face([id[i][j], id[i][j + 1], id[i + 1][j + 1], id[i + 1][j]]);
+    /* triângulos soltos, alguns grandes (cobrem muitas células), alguns degenerados (os três cantos em linha) */
+    for (let k = 0; k < 300; k++) {
+      const c = [r() * 2 - 1, r() * 2 - 1, r() * 2 - 1], t = k % 10 === 0 ? 1.5 : 0.05;
+      const a = ponto(c), b = ponto([c[0] + t * (r() - 0.5), c[1] + t * (r() - 0.5), c[2] + t * (r() - 0.5)]);
+      const d = k % 37 === 0 ? ponto([(c[0] + V.get(b)[0]) / 2, (c[1] + V.get(b)[1]) / 2, (c[2] + V.get(b)[2]) / 2]) : ponto([c[0] + t * (r() - 0.5), c[1] + t * (r() - 0.5), c[2] + t * (r() - 0.5)]);
+      face([a, b, d]);
+    }
+    return { V, F, r };
+  }
+  /* os raios: ao longo de cada eixo (os dois sentidos), saindo de pontos sorteados, de cantos exatos, de pontos médios de aresta e de
+     pontos a um fio da caixa (dentro e fora da folga de 1e-7); e o raio com um só eixo nulo */
+  function raios(V, r) {
+    const lista = [];
+    const cantos = [...V.values()];
+    const dirs = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1], [0.6, 0, -0.8], [0, -0.8, 0.6]];
+    for (let k = 0; k < 900; k++) {
+      const dir = dirs[k % dirs.length];
+      let p;
+      if (k % 4 === 0) p = [r() * 2.4 - 1.2, r() * 2.4 - 1.2, r() * 2.4 - 1.2];
+      else if (k % 4 === 1) p = [...cantos[Math.floor(r() * cantos.length)]];
+      else if (k % 4 === 2) { const a = cantos[Math.floor(r() * cantos.length)], b = cantos[Math.floor(r() * cantos.length)]; p = [0, 1, 2].map((e) => (a[e] + b[e]) / 2); }
+      else { const a = cantos[Math.floor(r() * cantos.length)]; const fio = (k % 8 === 3 ? 0.9e-7 : 1.1e-7) * (r() < 0.5 ? -1 : 1); p = a.map((x) => x + fio * (1 + Math.abs(x))); }
+      /* o ponto recua 3 ao longo do raio, para sair de fora da malha */
+      lista.push({ de: p.map((x, e) => x - 3 * dir[e]), dir });
+    }
+    return lista;
+  }
+  const mesmo = (a, b) => (a === null || b === null ? a === b : a.face === b.face && Object.is(a.t, b.t) && a.ponto.every((x, k) => Object.is(x, b.ponto[k])));
+
+  it('dá o mesmo primeiro toque da varredura inteira, bit a bit, em cada raio', () => {
+    const { V, F, r } = malhaSorteada();
+    const ids = [...F.keys()];
+    const comGrade = prepararRaios(V, F, ids, { consultasAntesDaGrade: 1 });
+    const inteira = prepararRaios(V, F, ids, { consultasAntesDaGrade: Infinity });
+    let acertos = 0, empates = 0;
+    for (const { de, dir } of raios(V, r)) {
+      const a = inteira.primeiro(de, dir), b = comGrade.primeiro(de, dir);
+      expect(mesmo(a, b), `raio de [${de}] em [${dir}]`).toBe(true);
+      if (a) { acertos += 1; if (inteira.todos(de, dir).filter((h) => Math.abs(h.t - a.t) <= 1e-9).length > 1) empates += 1; }
+    }
+    /* a amostra exercita o que a prova pede: muitos toques e empates de t entre faces sobrepostas */
+    expect(acertos).toBeGreaterThan(300);
+    expect(empates).toBeGreaterThan(20);
+  });
+
+  it('a grade só se monta depois de algumas consultas, e o resultado não muda na hora em que ela entra', () => {
+    const { V, F, r } = malhaSorteada();
+    const ids = [...F.keys()];
+    const padrao = prepararRaios(V, F, ids);
+    const inteira = prepararRaios(V, F, ids, { consultasAntesDaGrade: Infinity });
+    for (const { de, dir } of raios(V, r).slice(0, 120)) expect(mesmo(padrao.primeiro(de, dir), inteira.primeiro(de, dir))).toBe(true);
+  });
+
+  it('o ponto de partida não finito cai na varredura inteira, como antes', () => {
+    const { V, F } = malhaSorteada();
+    const ids = [...F.keys()];
+    const comGrade = prepararRaios(V, F, ids, { consultasAntesDaGrade: 1 });
+    const inteira = prepararRaios(V, F, ids, { consultasAntesDaGrade: Infinity });
+    for (const de of [[0.1, Infinity, -3], [NaN, 0.2, -3], [0.1, 0.2, -Infinity]]) expect(mesmo(comGrade.primeiro(de, [0, 0, 1]), inteira.primeiro(de, [0, 0, 1]))).toBe(true);
+  });
+
+  it('defeito plantado: a grade com margem negativa perde toques, e a comparação acusa', () => {
+    const { V, F, r } = malhaSorteada();
+    const ids = [...F.keys()];
+    const estragada = prepararRaios(V, F, ids, { consultasAntesDaGrade: 1, margemDaGrade: -1e-3 });
+    const inteira = prepararRaios(V, F, ids, { consultasAntesDaGrade: Infinity });
+    const diferentes = raios(V, r).filter(({ de, dir }) => !mesmo(estragada.primeiro(de, dir), inteira.primeiro(de, dir))).length;
+    expect(diferentes).toBeGreaterThan(0);
   });
 });

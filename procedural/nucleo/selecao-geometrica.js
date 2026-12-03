@@ -357,8 +357,63 @@ function componenteDe(F, ids, face) {
 
 /* Raios contra um conjunto de faces, triangulando cada uma uma vez. `primeiro(de, dir)` devolve { face, t, ponto } da
    primeira face tocada à frente de `de` (t >= 0, dir unitária), ou null; empate de t, a face de menor id. O triângulo
-   inclui a borda, com folga relativa de 1e-9. */
-export function prepararRaios(V, F, ids) {
+   inclui a borda, com folga relativa de 1e-9.
+
+   O ÍNDICE EM GRADE DE `primeiro` (plano da reconstrução rápida, fatia 2). O raio que corre ao longo de um eixo descarta pela
+   caixa o triângulo que não cobre `de` nos eixos em que a direção é nula (|dir[e]| < 1e-12); a grade faz o mesmo descarte sem
+   olhar triângulo por triângulo. Por conjunto de eixos nulos (o raio em x olha y e z; o raio [-nx, 0, -nz] olha só y), os
+   triângulos vão para as células, numa grade sobre esses eixos, que a caixa deles alarga de MARGEM_DA_GRADE cobre, e a consulta
+   percorre só os da célula de `de`, em ordem crescente de índice, com o MESMO teste de antes, caixa incluída. O resultado é o
+   mesmo bit a bit, e não só o mesmo a menos de tolerância, por três razões: o triângulo que a caixa aceita está na célula (a
+   folga da caixa, 1e-7 (1 + |de|), fica abaixo da margem, que é o dobro dela no maior |de| em que algum triângulo ainda passa,
+   e o índice da célula, floor((x - origem) / lado) preso aos limites, cresce com x); o triângulo fora da célula seria descartado
+   pela caixa sem tocar em `melhor`; e a ordem dos que sobram é a de antes, que importa porque o desempate com folga de 1e-9 não
+   é transitivo. A grade de um conjunto de eixos só se monta na CONSULTAS_ANTES_DA_GRADE-ésima consulta com eles, para quem
+   prepara as faces e dispara um raio só não pagar a montagem; antes disso, e no raio sem eixo nulo, a varredura é a inteira. */
+const CONSULTAS_ANTES_DA_GRADE = 8;
+const CELULAS_POR_TRIANGULO = 64;
+
+function montarGrade(tris, eixos, margemFixa) {
+  let R = 0;
+  const lo = eixos.map(() => Infinity), hi = eixos.map(() => -Infinity);
+  for (const T of tris) {
+    eixos.forEach((e, k) => { if (T.min[e] < lo[k]) lo[k] = T.min[e]; if (T.max[e] > hi[k]) hi[k] = T.max[e]; });
+  }
+  for (let k = 0; k < eixos.length; k++) R = Math.max(R, Math.abs(lo[k]), Math.abs(hi[k]));
+  /* o dobro da folga da caixa no maior |de| que ainda cabe na grade (ver o cabeçalho) */
+  const margem = margemFixa ?? 2e-7 * (1 + R);
+  const porEixo = eixos.length === 2 ? Math.max(1, Math.min(512, Math.ceil(Math.sqrt(tris.length / 2)))) : Math.max(1, Math.min(4096, Math.ceil(tris.length / 4)));
+  const origem = lo.map((x) => x - margem);
+  const lado = eixos.map((_, k) => (hi[k] + margem - origem[k]) / porEixo);
+  const n = eixos.map((_, k) => (lado[k] > 0 && Number.isFinite(lado[k]) ? porEixo : 1));
+  const indice = (x, k) => {
+    if (n[k] === 1) return 0;
+    const i = Math.floor((x - origem[k]) / lado[k]);
+    return i < 0 ? 0 : i >= n[k] ? n[k] - 1 : i;
+  };
+  const celulas = Array.from({ length: n.reduce((a, b) => a * b, 1) }, () => []);
+  const sempre = [];
+  tris.forEach((T, t) => {
+    const de = eixos.map((e, k) => indice(T.min[e] - margem, k)), ate = eixos.map((e, k) => indice(T.max[e] + margem, k));
+    const cobre = de.reduce((s, x, k) => s * (ate[k] - x + 1), 1);
+    if (!(cobre <= CELULAS_POR_TRIANGULO)) { sempre.push(t); return; }
+    if (eixos.length === 1) { for (let i = de[0]; i <= ate[0]; i++) celulas[i].push(t); return; }
+    for (let i = de[0]; i <= ate[0]; i++) for (let j = de[1]; j <= ate[1]; j++) celulas[i * n[1] + j].push(t);
+  });
+  /* os candidatos de `de`: a célula e os triângulos grandes, as duas listas em ordem crescente, juntas em ordem crescente */
+  return (ponto) => {
+    const c = eixos.length === 1 ? celulas[indice(ponto[eixos[0]], 0)] : celulas[indice(ponto[eixos[0]], 0) * n[1] + indice(ponto[eixos[1]], 1)];
+    if (!sempre.length) return c;
+    const saida = [];
+    let a = 0, b = 0;
+    while (a < c.length || b < sempre.length) saida.push(b >= sempre.length || (a < c.length && c[a] < sempre[b]) ? c[a++] : sempre[b++]);
+    return saida;
+  };
+}
+
+/* `opcoes` é só para o teste: `consultasAntesDaGrade` antecipa a grade, e `margemDaGrade` troca a margem (o defeito plantado). */
+export function prepararRaios(V, F, ids, opcoes = {}) {
+  const antesDaGrade = opcoes.consultasAntesDaGrade ?? CONSULTAS_ANTES_DA_GRADE;
   const tris = [];
   for (const id of [...ids].sort((a, b) => a - b)) {
     const f = F.get(id);
@@ -371,28 +426,46 @@ export function prepararRaios(V, F, ids) {
     }
   }
   const EPS = 1e-9;
-  const primeiro = (de, dir) => {
-    let melhor = null;
-    for (const T of tris) {
-      /* a caixa do triângulo contra o raio, eixo por eixo (o raio dos ajudantes corre ao longo de um eixo) */
-      let fora = false;
-      for (let e = 0; e < 3 && !fora; e++) {
-        if (Math.abs(dir[e]) < 1e-12 && (de[e] < T.min[e] - 1e-7 * (1 + Math.abs(de[e])) || de[e] > T.max[e] + 1e-7 * (1 + Math.abs(de[e])))) fora = true;
-      }
-      if (fora) continue;
-      const h = [dir[1] * T.e2[2] - dir[2] * T.e2[1], dir[2] * T.e2[0] - dir[0] * T.e2[2], dir[0] * T.e2[1] - dir[1] * T.e2[0]];
-      const det = T.e1[0] * h[0] + T.e1[1] * h[1] + T.e1[2] * h[2];
-      if (Math.abs(det) < 1e-14) continue;
-      const s = [de[0] - T.a[0], de[1] - T.a[1], de[2] - T.a[2]];
-      const u = (s[0] * h[0] + s[1] * h[1] + s[2] * h[2]) / det;
-      if (u < -EPS || u > 1 + EPS) continue;
-      const q = [s[1] * T.e1[2] - s[2] * T.e1[1], s[2] * T.e1[0] - s[0] * T.e1[2], s[0] * T.e1[1] - s[1] * T.e1[0]];
-      const v = (dir[0] * q[0] + dir[1] * q[1] + dir[2] * q[2]) / det;
-      if (v < -EPS || u + v > 1 + EPS) continue;
-      const t = (T.e2[0] * q[0] + T.e2[1] * q[1] + T.e2[2] * q[2]) / det;
-      if (t < -1e-9) continue;
-      if (!melhor || t < melhor.t - 1e-9 || (Math.abs(t - melhor.t) <= 1e-9 && T.face < melhor.face)) melhor = { face: T.face, t, ponto: [de[0] + dir[0] * t, de[1] + dir[1] * t, de[2] + dir[2] * t] };
+  const grades = new Map();
+  const consultas = new Map();
+  /* o teste de um triângulo, o mesmo de antes da grade, conta por conta: devolve o novo melhor */
+  const testar = (T, de, dir, melhor) => {
+    /* a caixa do triângulo contra o raio, eixo por eixo (o raio dos ajudantes corre ao longo de um eixo) */
+    for (let e = 0; e < 3; e++) {
+      if (Math.abs(dir[e]) < 1e-12 && (de[e] < T.min[e] - 1e-7 * (1 + Math.abs(de[e])) || de[e] > T.max[e] + 1e-7 * (1 + Math.abs(de[e])))) return melhor;
     }
+    const h = [dir[1] * T.e2[2] - dir[2] * T.e2[1], dir[2] * T.e2[0] - dir[0] * T.e2[2], dir[0] * T.e2[1] - dir[1] * T.e2[0]];
+    const det = T.e1[0] * h[0] + T.e1[1] * h[1] + T.e1[2] * h[2];
+    if (Math.abs(det) < 1e-14) return melhor;
+    const s = [de[0] - T.a[0], de[1] - T.a[1], de[2] - T.a[2]];
+    const u = (s[0] * h[0] + s[1] * h[1] + s[2] * h[2]) / det;
+    if (u < -EPS || u > 1 + EPS) return melhor;
+    const q = [s[1] * T.e1[2] - s[2] * T.e1[1], s[2] * T.e1[0] - s[0] * T.e1[2], s[0] * T.e1[1] - s[1] * T.e1[0]];
+    const v = (dir[0] * q[0] + dir[1] * q[1] + dir[2] * q[2]) / det;
+    if (v < -EPS || u + v > 1 + EPS) return melhor;
+    const t = (T.e2[0] * q[0] + T.e2[1] * q[1] + T.e2[2] * q[2]) / det;
+    if (t < -1e-9) return melhor;
+    if (!melhor || t < melhor.t - 1e-9 || (Math.abs(t - melhor.t) <= 1e-9 && T.face < melhor.face)) return { face: T.face, t, ponto: [de[0] + dir[0] * t, de[1] + dir[1] * t, de[2] + dir[2] * t] };
+    return melhor;
+  };
+  const primeiro = (de, dir) => {
+    const eixos = [0, 1, 2].filter((e) => Math.abs(dir[e]) < 1e-12);
+    let melhor = null;
+    /* `de` não finito passa na caixa de todo triângulo (a folga vira infinita ou a comparação com NaN é falsa): varredura inteira */
+    if ((eixos.length === 1 || eixos.length === 2) && eixos.every((e) => Number.isFinite(de[e]))) {
+      const chave = eixos.join();
+      let grade = grades.get(chave);
+      if (!grade) {
+        const n = (consultas.get(chave) ?? 0) + 1;
+        consultas.set(chave, n);
+        if (n >= antesDaGrade) { grade = montarGrade(tris, eixos, opcoes.margemDaGrade); grades.set(chave, grade); }
+      }
+      if (grade) {
+        for (const t of grade(de)) melhor = testar(tris[t], de, dir, melhor);
+        return melhor;
+      }
+    }
+    for (const T of tris) melhor = testar(T, de, dir, melhor);
     return melhor;
   };
   /* todos os acertos ao longo do raio, do mais perto ao mais longe, uma face por vez */
