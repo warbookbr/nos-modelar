@@ -116,22 +116,47 @@ function gravarNoCache(pasta, chave, rotulo, dado) {
 }
 const rotuloDe = (abs, opcao) => `${basename(abs).replace(/[^A-Za-z0-9._-]/g, '_')}.${createHash('sha256').update(abs).digest('hex').slice(0, 6)}.o${opcao}`;
 
+/* O que o núcleo deixa fora da enumeração do neutro (`facesDasPortas`, `avisos`, `origens`, `frisos`, `chapas`, `aberturas`) e o
+   `v8.serialize` não leva: o `descrever` os lê (os vãos, as molduras, as portas), e a execução guardada os grava à parte e os devolve
+   fora da enumeração, como saíram do núcleo. */
+const CAMPOS_OCULTOS_DO_NEUTRO = ['facesDasPortas', 'avisos', 'origens', 'frisos', 'chapas', 'aberturas'];
+function paraGuardar(executada) {
+  const neutro = executada?.neutro;
+  if (!neutro || typeof neutro !== 'object') return { executada, ocultos: null };
+  const ocultos = {};
+  for (const campo of CAMPOS_OCULTOS_DO_NEUTRO) {
+    const d = Object.getOwnPropertyDescriptor(neutro, campo);
+    if (d && !d.enumerable) ocultos[campo] = d.value;
+  }
+  return { executada, ocultos };
+}
+function doGuardado(dado) {
+  /* o formato de antes (a execução sem os campos ocultos) não serve a quem os lê: vale como ausente e a receita executa de novo */
+  if (!dado || typeof dado !== 'object' || !('ocultos' in dado)) return null;
+  const { executada, ocultos } = dado;
+  if (ocultos && executada?.neutro) for (const [campo, valor] of Object.entries(ocultos)) Object.defineProperty(executada.neutro, campo, { value: valor, enumerable: false });
+  return executada;
+}
+
 /**
- * A execução da receita (`{ entrada, neutro }`) guardada por assinatura do conteúdo, a mesma de `lerEntradaDeMedida`: quem executa a receita em Node
- * (a ativação da bancada, a medida de contatos, as ferramentas de medida) lê a execução da última rodada quando nada mudou e grava a sua quando mudou,
- * de modo que a receita é executada uma vez só entre elas. `cache: false` executa de novo e regrava. Uma receita copiada com outro perfil, ou
- * outros PARAMS, não é a do arquivo: quem a passa deve chamar com `cache: false`. `memoria` (a do cache por prefixo, `memoriaDoHost` de
- * `procedural/nucleo/planejador/armazem-em-pasta.mjs`) vale quando a receita executa: ela recomeça do estado que o comando anterior
- * guardou para o mesmo prefixo de passos, e o resultado é o mesmo.
+ * A execução da receita (`{ entrada, neutro, expansao }`) guardada por assinatura do conteúdo, a mesma de `lerEntradaDeMedida`: é a
+ * EXECUÇÃO ÚNICA POR ESTADO DA RECEITA. Quem executa a receita do arquivo em Node (o `descrever` e a guarda do acervo com o cache, a
+ * ativação da bancada, a medida de contatos, as ferramentas de medida) lê a execução que outra ferramenta já fez para o mesmo conteúdo,
+ * e grava a sua quando nada servia, de modo que a receita é executada uma vez só entre elas enquanto as fontes não mudam. O neutro sai
+ * com os campos que o núcleo deixa fora da enumeração. `cache: false` executa de novo e regrava. Uma receita copiada com outro perfil,
+ * ou outros PARAMS, não é a do arquivo: quem a passa deve chamar com `cache: false`. `memoria` (a do cache por prefixo, `memoriaDoHost`
+ * de `procedural/nucleo/planejador/armazem-em-pasta.mjs`) vale quando a receita executa: ela recomeça do estado que o comando anterior
+ * guardou para o mesmo prefixo de passos, e o resultado é o mesmo. `execucao` vai para `executarReceita` (o registro cronometrado do
+ * `descrever`, que dá o mesmo resultado do registro da receita); um registro de outro resultado não pode vir com o cache.
  * @returns {{ executada: object, doCache: boolean }}
  */
-export function executarReceitaGuardada(abs, receita, { cache = true, pastaDoCache = PASTA_DO_CACHE, memoria = null } = {}) {
+export function executarReceitaGuardada(abs, receita, { cache = true, pastaDoCache = PASTA_DO_CACHE, memoria = null, execucao = {} } = {}) {
   let sig = null;
   if (cache) { try { sig = assinaturaDaEntrada(abs); } catch { sig = null; } }
-  const guardada = sig ? lerDoCache(pastaDoCache, sig.chave, rotuloDe(abs, 'r')) : null;
+  const guardada = sig ? doGuardado(lerDoCache(pastaDoCache, sig.chave, rotuloDe(abs, 'r'))) : null;
   if (guardada) return { executada: guardada, doCache: true };
-  const executada = executarReceita(receita, memoria ? { memoria } : {});
-  if (sig) gravarNoCache(pastaDoCache, sig.chave, rotuloDe(abs, 'r'), executada);
+  const executada = executarReceita(receita, memoria ? { ...execucao, memoria } : execucao);
+  if (sig) gravarNoCache(pastaDoCache, sig.chave, rotuloDe(abs, 'r'), paraGuardar(executada));
   return { executada, doCache: false };
 }
 
