@@ -181,7 +181,8 @@ export const TABELA = {
     /* a face da frente do pisca fica em z 1.910 (era 1.914), com a borda de trás onde estava (o comprimento de lado cai os mesmos 4 mm): a moldura dele fica rente à do farol (z 1.907) e a pele da chapa sobre ele, que o pisca pede 3,5 mm à frente da face, rente ao lábio do capô, sem a lasca de chapa que ficava 5 a 8 mm à frente do capô e do farol no canto (item (4) da decisão de 2026-12-02) */
     /* `lado.comprimentoMm` 102 (era 113): o pisca visto de lado tinha 116,5 mm na meia altura, contra 105,7 na foto (medida F6-P), e passou a 105,5; a borda de trás anda 11 mm para a frente (item 5 da decisão de 2026-12-02 sobre a frente) */
     /* `ambar.molduraMm` 0,5 (era 5,5) e `ambar.lenteClaraMm` 14,2 (era 9,2): a moldura do pisca vai ao mínimo, em cima, embaixo e na parte que dobra para a lateral, e a lente clara ocupa o que ela deixa, com o âmbar nos mesmos 110 mm (decisão de 2026-12-03, item 2) */
-    seta: { x0: 704, y0: 637.3, y1: 776.7, zFrente: 1910, lado: { comprimentoMm: 102, recuoDaPeleMm: 3.5, raioCimaMm: 26, raioBaixoMm: 21, folgaMm: 2 }, ambar: { molduraMm: 0.5, lenteClaraMm: 14.2, cantos: { trasCima: 28, trasBaixo: 20, frenteCima: 14, frenteBaixo: 14 } } },
+    /* `ambar.lenteClaraMm` 9,2 (era 14,2): o âmbar sobe de 110 para 120 mm de altura, e a faixa clara de cima e a de baixo vão de 14,7 a 9,7 mm; na foto de frente o âmbar ocupa uns 113 dos 132 mm do pisca (0,86 dos 139,4 daqui são 119,3), e a pessoa decidiu em 2026-12-03 aumentá-lo para uns 120 ("pode aumentar o âmbar") */
+    seta: { x0: 704, y0: 637.3, y1: 776.7, zFrente: 1910, lado: { comprimentoMm: 102, recuoDaPeleMm: 3.5, raioCimaMm: 26, raioBaixoMm: 21, folgaMm: 2 }, ambar: { molduraMm: 0.5, lenteClaraMm: 9.2, cantos: { trasCima: 28, trasBaixo: 20, frenteCima: 14, frenteBaixo: 14 } } },
     placa: { larg: 356, alt: 120, yCentro: 394, z0: 1964, z1: 1980 },
     neblina: { xCentro: 510, yCentro: 332, larg: 158, alt: 44, z0: 1934, z1: 1968 },
   },
