@@ -6,6 +6,7 @@
 > algum arquivo-fonte estiver sem cabeçalho.
 
 2595 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2593 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -819,6 +820,7 @@
 - `2026-11-26-ferramentas-e-documentacao.md` — Ferramentas e documentação: toda ferramenta registrada e achada, e o roteador cobrindo o trabalho inteiro
 - `2026-11-26-processo-e-ci.md` — Processo e CI: o envio entra na main sem vermelho falso, e as regras de texto viram régua
 - `2026-11-30-gaiola-rala-na-origem.md` — Menos polígonos na origem: a receita do furgão, a tolerância nas ferramentas e a subdivisão que junta o plano
+- `2026-12-03-reconstrucao-rapida.md` — Reconstrução rápida: uma ferramenta refaz só o que mudou, na ordem certa, e a execução do zero cai 90%
 - `BACKLOG.md` — Backlog aberto
 - `MODELO.md` — [ID] — resultado curto
 - `README.md` — Planos do Modelar
