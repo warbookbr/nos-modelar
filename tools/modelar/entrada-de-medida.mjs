@@ -116,34 +116,48 @@ export function assinaturaDaEntrada(abs, extras = RAIZES_DA_MONTAGEM, ambiente =
   /* o arquivo da entrada e o que ele importa, dentro do repositório: é onde o esboço lê as variáveis de ambiente que mudam a montagem */
   seguir([abs], doEsboco);
   seguir([...extras.map((e) => resolve(RAIZ, e)), ...arquivosDe(join(RAIZ, 'procedural/nucleo'), { recursivo: true, filtro: (n) => CODIGO.test(n) && !/\.test\.[a-z]+$/.test(n) }), ARQUIVO_DAS_VERSOES], new Set(vistos.keys()));
-  for (const f of arquivosDe(dirname(abs), { recursivo: false, filtro: (n) => /\.(csv|txt|tsv|obj|json)$/.test(n) })) { const lido = lerArquivo(f); if (lido) vistos.set(f, lido); }
+  const daEntrada = new Set(doEsboco);
+  for (const f of arquivosDe(dirname(abs), { recursivo: false, filtro: (n) => /\.(csv|txt|tsv|obj|json)$/.test(n) })) { const lido = lerArquivo(f); if (lido) { vistos.set(f, lido); daEntrada.add(f); } }
   const variaveis = new Set();
   for (const f of doEsboco) if (f === abs || f.startsWith(RAIZ)) for (const nome of vistos.get(f)?.variaveis ?? []) variaveis.add(nome);
   const h = createHash('sha256').update(VERSAO_DO_CACHE);
   for (const f of [...vistos.keys()].sort()) h.update(`\n${relative(RAIZ, f)}\n${vistos.get(f).sha}`);
   /* o valor de cada variável lida (ou a falta dela): a cabine montada com HD_CABINE=so não é a montada sem ela */
   for (const nome of [...variaveis].sort()) h.update(`\nambiente ${nome}=${ambiente[nome] === undefined ? '\u0000indefinida' : JSON.stringify(String(ambiente[nome]))}`);
-  return { chave: h.digest('hex').slice(0, 32), arquivos: vistos.size, variaveis: [...variaveis].sort(), marcas: new Map([...vistos].map(([f, l]) => [f, l.marca])) };
+  return { chave: h.digest('hex').slice(0, 32), arquivos: vistos.size, variaveis: [...variaveis].sort(), marcas: new Map([...vistos].map(([f, l]) => [f, l.marca])), conteudos: new Map([...vistos].map(([f, l]) => [f, l.sha])), daEntrada };
 }
 
-/* A marca de cada arquivo na primeira vez que este processo o assinou. O carregador de módulos do Node guarda o módulo importado pelo
+/* O conteúdo de cada arquivo na primeira vez que este processo o assinou. O carregador de módulos do Node guarda o módulo importado pelo
    endereço, e um arquivo que a receita importa e que mudou depois não é lido de novo no mesmo processo (o servidor MCP, a captura que fica
    aberta): a assinatura do disco já não descreve o módulo carregado. */
 const PRIMEIRA_MARCA = new Map();
+/* O começo do processo. O núcleo, `src/autoria` e o que a ferramenta importa no topo carregam antes da primeira assinatura, e o arquivo
+   deles salvo nesse intervalo seria registrado como a primeira marca, com o código velho já carregado (revisão da fatia 5, B1). O arquivo
+   do executor na assinatura (o núcleo, as raízes e o que elas importam) com data depois do começo do processo não é confiável, qualquer
+   que seja a primeira marca. Os da entrada (a receita, o que ela importa e os dados da pasta) são conferidos pela importação, que tira a
+   assinatura antes e depois de importar, e pela primeira marca. */
+const COMECO_DO_PROCESSO_MS = performance.timeOrigin;
+const dataDaMarca = (marca) => Number.parseFloat(String(marca).split('-')[0]);
 
 /**
- * A assinatura da entrada, ou null quando ela não descreve o que este processo carregou: algum arquivo dela, além do da própria entrada
- * (que muda o endereço da importação), tem hoje outra marca que a da primeira vez que o processo o assinou. Registra a marca dos que ainda
- * não tinha visto.
+ * A assinatura da entrada, ou null quando ela pode não descrever o que este processo carregou: algum arquivo dela, além do da própria
+ * entrada (que muda o endereço da importação e é conferida pela importação), sendo do executor, foi gravado depois do começo do processo, ou tem hoje outra
+ * marca que a da primeira vez que o processo o assinou. Registra a marca dos que ainda não tinha visto. Limite conhecido: o arquivo
+ * regravado com a mesma data e o mesmo tamanho (a data preservada de propósito) passa por igual.
  */
 export function assinaturaConfiavel(abs, extras = RAIZES_DA_MONTAGEM, ambiente = process.env) {
   let sig;
   try { sig = assinaturaDaEntrada(abs, extras, ambiente); } catch { return null; }
   let confiavel = true;
   for (const [f, marca] of sig.marcas) {
+    /* a primeira versão é a do conteúdo: o arquivo regravado igual continua a versão que o processo carregou */
+    const conteudo = sig.conteudos.get(f);
     const primeira = PRIMEIRA_MARCA.get(f);
-    if (primeira === undefined) PRIMEIRA_MARCA.set(f, marca);
-    else if (primeira !== marca && f !== abs) confiavel = false;
+    if (primeira === undefined) PRIMEIRA_MARCA.set(f, conteudo);
+    if (f === abs) continue;
+    if (primeira !== undefined && primeira !== conteudo) confiavel = false;
+    /* o código do executor (o núcleo, as raízes e o que elas importam) carrega com a ferramenta; o da entrada, na importação conferida */
+    if (!sig.daEntrada.has(f) && dataDaMarca(marca) > COMECO_DO_PROCESSO_MS) confiavel = false;
   }
   return confiavel ? sig : null;
 }
@@ -374,7 +388,8 @@ export async function lerEntradaDeMedida(alvo, { opcao = 1, montagem = true, cac
   if (!ehModulo) json = JSON.parse(readFileSync(abs, 'utf8'));
   /* o módulo de um esboço custa a maior parte da montagem (o sedã leva cerca de 37 s só para importá-lo), de modo que a montagem guardada
      vale antes de importar; a receita e a montagem persistida não passam por aqui e importam como sempre */
-  const sig = cache && json?.formato !== 'mecanifica.montagem' ? assinaturaDaEntrada(abs) : null;
+  /* a assinatura conferida (`assinaturaConfiavel`), e conferida de novo antes de gravar, como a da execução guardada */
+  const sig = cache && json?.formato !== 'mecanifica.montagem' ? assinaturaConfiavel(abs) : null;
   const guardado = sig ? lerDoCache(pastaDoCache, sig.chave, rotuloDe(abs, opcao)) : null;
   if (guardado) return esbocoDaEntrada({ abs, nome, opcao, guardado, doCache: true });
   if (ehModulo) modulo = await importarReceita(abs);
@@ -408,7 +423,8 @@ export async function lerEntradaDeMedida(alvo, { opcao = 1, montagem = true, cac
   const painel = montado.paineis[opcao - 1];
   if (!painel) throw new ErroDeEntrada(`o esboço tem ${montado.paineis.length} opções e veio --opcao=${opcao}`);
   const guardar = { opcoes: montado.paineis.length, painel };
-  if (sig) gravarNoCache(pastaDoCache, sig.chave, rotuloDe(abs, opcao), guardar);
+  /* o esboço em módulo tem a assinatura tirada na importação; o em JSON, a do disco de agora: as duas têm de ser a lida antes de montar */
+  if (sig && assinaturaConfiavel(abs)?.chave === sig.chave && (!modulo || assinaturaDaReceita(modulo) === sig.chave)) gravarNoCache(pastaDoCache, sig.chave, rotuloDe(abs, opcao), guardar);
   return esbocoDaEntrada({ abs, nome, opcao, guardado: guardar, doCache: false });
 }
 

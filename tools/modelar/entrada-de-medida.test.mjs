@@ -1,7 +1,7 @@
 /* entrada-de-medida.test.mjs — o resolvedor comum das ferramentas de medida e as quatro que passaram a ler esboço 2.0 (ondulação, lascas,
  * vistas de superfície e exportação em OBJ), mais a face de corte que a exportação não triangula. Sem domínio: a chapa em V com colunas de apoio. */
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { divergenciaDaImpressao } from '../../procedural/nucleo/planejador/impressao-do-neutro.js';
 import { executarReceita } from '../../src/autoria/executar-receita.js';
 import { deserialize, serialize } from 'node:v8';
-import { ErroDeEntrada, PASTA_DO_CACHE, assinaturaDaEntrada, executarReceitaGuardada, avisoDeCache, avisoDoCachePorPasso, executarComCachePorPasso, leiturasDiretasDaTabela, lerEntradaDeMedida, lerParams, opcaoDaLinha, receitaComParams } from './entrada-de-medida.mjs';
+import { ErroDeEntrada, PASTA_DO_CACHE, assinaturaConfiavel, assinaturaDaEntrada, executarReceitaGuardada, avisoDeCache, avisoDoCachePorPasso, executarComCachePorPasso, leiturasDiretasDaTabela, lerEntradaDeMedida, lerParams, opcaoDaLinha, receitaComParams } from './entrada-de-medida.mjs';
 import { exportarArquivoObj, semFaceSemArea } from './exportar-obj.mjs';
 import { comoCLI as lascas } from './lasca.mjs';
 import { vistasDeSuperficie } from './vistas-de-superficie.mjs';
@@ -105,10 +105,12 @@ describe('o cache da montagem', () => {
       escrever(100);
       expect(largura(await ler())).toBeCloseTo(100, 3);
       expect((await ler()).doCache).toBe(true);
-      /* o módulo importado muda, o esboço não (o número novo só aparece em outro processo, porque o carregador do Node guarda o módulo importado; o cache, em todo caso, não é lido) */
+      /* o módulo importado muda, o esboço não (o número novo só aparece em outro processo, porque o carregador do Node guarda o módulo importado):
+         o cache não é lido, e este processo, que carregou a versão de antes, também não grava (revisão da fatia 5 do plano do laço) */
       escrever(140);
       expect((await ler()).doCache).toBe(false);
-      expect((await ler()).doCache).toBe(true);
+      expect((await ler()).doCache).toBe(false);
+      expect(readdirSync(cache).filter((f) => f.endsWith('.v8'))).toHaveLength(1);
       /* o próprio esboço muda */
       writeFileSync(join(pasta, 'x.esboco.mjs'), readFileSync(join(pasta, 'x.esboco.mjs'), 'utf8').replace('alt: 100', 'alt: 90'));
       const altura = await ler();
@@ -121,8 +123,9 @@ describe('o cache da montagem', () => {
     limpar(); mkdirSync(pasta, { recursive: true });
     const guardadas = { HD_DE_PROVA: process.env.HD_DE_PROVA, HD_NO_MODULO: process.env.HD_NO_MODULO, HD_NAO_LIDA: process.env.HD_NAO_LIDA };
     try {
-      writeFileSync(join(pasta, 'numero.mjs'), "export const LARG = process.env['HD_NO_MODULO'] === 'largo' ? 140 : 100;\n");
-      writeFileSync(join(pasta, 'x.esboco.mjs'), "import { LARG } from './numero.mjs';\nconst SO = process.env.HD_DE_PROVA === 'so';\nexport default { opcoes: [{ titulo: 'cubo', formas: [{ id: 'a', op: 'cubo', args: { larg: LARG, alt: SO ? 50 : 100, prof: 20 }, centro: [0, 0, 0] }] }] };\n");
+      /* o módulo com outro nome: o `numero.mjs` do caso anterior já está carregado neste processo, com outro conteúdo */
+      writeFileSync(join(pasta, 'numero-do-ambiente.mjs'), "export const LARG = process.env['HD_NO_MODULO'] === 'largo' ? 140 : 100;\n");
+      writeFileSync(join(pasta, 'x.esboco.mjs'), "import { LARG } from './numero-do-ambiente.mjs';\nconst SO = process.env.HD_DE_PROVA === 'so';\nexport default { opcoes: [{ titulo: 'cubo', formas: [{ id: 'a', op: 'cubo', args: { larg: LARG, alt: SO ? 50 : 100, prof: 20 }, centro: [0, 0, 0] }] }] };\n");
       writeFileSync(join(pasta, 'fora.mjs'), 'export const NAO = process.env.HD_NAO_LIDA;\n');
       const alvo = join(pasta, 'x.esboco.mjs');
       const chave = (ambiente) => assinaturaDaEntrada(alvo, undefined, ambiente);
@@ -141,11 +144,13 @@ describe('o cache da montagem', () => {
       delete process.env.HD_NO_MODULO; delete process.env.HD_DE_PROVA;
       expect((await ler()).doCache).toBe(false);
       expect((await ler()).doCache).toBe(true);
+      /* com a variável, a chave é outra e nada é lido; e o esboço, que leu a variável quando foi importado sem ela, não grava sob a chave
+         com ela (revisão da fatia 5 do plano do laço: antes gravava a montagem sem a variável sob a chave com ela) */
       process.env.HD_DE_PROVA = 'so';
       expect((await ler()).doCache).toBe(false);
-      expect((await ler()).doCache).toBe(true);
-      delete process.env.HD_DE_PROVA;
       expect((await ler()).doCache).toBe(false);
+      delete process.env.HD_DE_PROVA;
+      expect((await ler()).doCache).toBe(true);
     } finally {
       for (const [k, v] of Object.entries(guardadas)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
       limpar();
@@ -286,6 +291,24 @@ describe('a execução única por estado da receita', () => {
     expect(crua.doCache).toBe(false);
     expect(divergenciaDaImpressao(direta.neutro, crua.executada.neutro)).toBeNull();
     expect(PASTA_DO_CACHE).toMatch(/tmp[\\/]cache-de-medida$/);
+  });
+
+  it('defeito plantado da revisão (B1): o arquivo da assinatura gravado depois do começo do processo a torna não confiável, mesmo na primeira vez que o processo o assina', () => {
+    const pasta = mkdtempSync(join(area, 'b1-'));
+    const receita = join(pasta, 'receita.js');
+    writeFileSync(receita, "export default { PARAMS: {}, PASSOS: [] };\n");
+    const codigo = join(pasta, 'codigo-carregado.js');
+    writeFileSync(codigo, 'export const X = 1;\n');
+    /* gravado agora, depois do começo do processo: o código carregado no começo pode ser outro */
+    expect(assinaturaConfiavel(receita, [codigo])).toBeNull();
+    /* com a data de antes do começo do processo, ele vale; a assinatura sem conferência, a de antes da revisão, não via diferença */
+    const antes = new Date(performance.timeOrigin - 60_000);
+    utimesSync(codigo, antes, antes);
+    expect(assinaturaConfiavel(receita, [codigo])?.chave).toBe(assinaturaDaEntrada(receita, [codigo]).chave);
+    /* o próprio arquivo da entrada, e o que ele importa, podem ser novos: a importação os confere */
+    writeFileSync(join(pasta, 'dep.js'), 'export const Y = 2;\n');
+    writeFileSync(receita, "import { Y } from './dep.js';\nexport default { PARAMS: { Y }, PASSOS: [] };\n");
+    expect(assinaturaConfiavel(receita, [])).not.toBeNull();
   });
 
   it('defeito plantado da revisão: a receita salva depois da importação não tem a execução do módulo velho gravada sob a chave nova', () => {
