@@ -50,6 +50,20 @@ describe('o portão de regressão', () => {
     } finally { rmSync(pasta, { recursive: true, force: true }); }
   });
 
+  it('--continuar retoma a gravação: o alvo já gravado não se refaz, e o novo entra no fim', async () => {
+    const pasta = mkdtempSync(join(tmpdir(), 'reconstruir-'));
+    try {
+      const arquivo = join(pasta, 'impressao.json');
+      expect(await principal(['poltrona-vime-roxa', '--do-zero', `--gravar=${arquivo}`], saida())).toBe(0);
+      const s = saida();
+      expect(await principal(['poltrona-vime-roxa', 'poltrona-vime-azul', '--do-zero', '--continuar', `--gravar=${arquivo}`], s)).toBe(0);
+      expect(s.linhas).toHaveLength(1);
+      expect(s.linhas[0]).toMatch(/poltrona-vime-azul/);
+      expect(JSON.parse(readFileSync(arquivo, 'utf8')).alvos.map((x) => x.alvo)).toEqual(['procedural/pecas/poltrona-vime-roxa/receita.js', 'procedural/pecas/poltrona-vime-azul/receita.js']);
+      expect(await principal(['poltrona-vime-roxa', '--do-zero', '--continuar'], saida())).toBe(2);
+    } finally { rmSync(pasta, { recursive: true, force: true }); }
+  });
+
   it('recusa rodar sem --do-zero e sem alvo, dizendo o comando', async () => {
     const s = saida();
     expect(await principal(['poltrona-vime-roxa'], s)).toBe(2);

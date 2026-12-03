@@ -36,6 +36,7 @@ const AJUDA = `uso: node tools/modelar/reconstruir.mjs <peça> [<peça>...] --do
   --do-zero          refaz cada alvo sem cache nenhum (o único modo desta entrega)
   --acervo           todas as receitas de procedural/pecas, em ordem
   --gravar=<arq>     grava a impressão do neutro de cada alvo (sem tempos) em JSON
+  --continuar        com --gravar, pula os alvos que o arquivo já tem (retoma uma gravação interrompida)
   --comparar=<arq>   refaz e compara com o gravado; sai com 1 se uma impressão mudou, sumiu ou passou a falhar
   --perfil=<pasta>   grava, por alvo, o tempo por passo e por operação e o perfil de CPU por função da geração e da execução
   --topo=N           quantas funções e passos listar no perfil (padrão 40)
@@ -177,7 +178,7 @@ export async function principal(argv, { escrever = (t) => process.stdout.write(`
   const soltos = argv.filter((a) => !a.startsWith('-'));
   let lido;
   try {
-    lido = lerArgumentos(argv.filter((a) => a.startsWith('-')), { opcoes: ['gravar', 'comparar', 'perfil', 'topo'], bandeiras: ['do-zero', 'acervo', 'json', 'ajuda'] });
+    lido = lerArgumentos(argv.filter((a) => a.startsWith('-')), { opcoes: ['gravar', 'comparar', 'perfil', 'topo'], bandeiras: ['do-zero', 'acervo', 'continuar', 'json', 'ajuda'] });
   } catch (erro) { escrever(erro.message); return 2; }
   if (lido.bandeira('ajuda')) { escrever(AJUDA); return 0; }
   if (!lido.bandeira('do-zero')) { escrever(`esta entrega só refaz do zero: passe --do-zero (o reaproveitamento chega na fatia 3 do plano).\n${AJUDA}`); return 2; }
@@ -190,7 +191,14 @@ export async function principal(argv, { escrever = (t) => process.stdout.write(`
   if (pastaPerfil) mkdirSync(resolve(pastaPerfil), { recursive: true });
   const json = lido.bandeira('json');
   const linhas = [];
+  /* a gravação vai ao disco a cada alvo, e `--continuar` retoma dela: a do acervo inteiro leva uns dez minutos */
+  const gravar = lido.opcao('gravar') ? resolve(lido.opcao('gravar')) : null;
+  if (lido.bandeira('continuar') && !gravar) { escrever('--continuar só vale com --gravar=<arquivo>.'); return 2; }
+  const jaGravados = gravar && lido.bandeira('continuar') && existsSync(gravar) ? JSON.parse(readFileSync(gravar, 'utf8')).alvos : [];
+  const resumo = ({ alvo, passos, faces, impressao, erro }) => (erro ? { alvo, erro } : { alvo, passos, faces, impressao });
+  const gravarAgora = () => { if (gravar) writeFileSync(gravar, `${JSON.stringify({ formato: FORMATO, alvos: [...jaGravados, ...linhas.map(resumo)] }, null, 1)}\n`); };
   for (const caminho of caminhos) {
+    if (jaGravados.some((x) => x.alvo === relative(raiz, caminho))) continue;
     let r;
     try { r = await reconstruirDoZero(caminho, { perfil: Boolean(pastaPerfil), topo, raiz }); } catch (erro) { r = { alvo: relative(raiz, caminho), erro: String(erro?.message ?? erro).split('\n')[0] }; }
     if (pastaPerfil && r.perfil) {
@@ -198,10 +206,11 @@ export async function principal(argv, { escrever = (t) => process.stdout.write(`
       delete r.perfil;
     }
     linhas.push(r);
+    gravarAgora();
     if (!json) escrever(r.erro ? `${r.alvo}: falhou (${r.erro})` : `${r.alvo}: ${r.passos} passos, ${r.faces} faces; carga ${segundos(r.cargaMs)}, geração ${segundos(r.geracaoMs)}, execução ${segundos(r.execucaoMs)}; impressão ${r.impressao.slice(0, 16)}`);
   }
-  const impressoes = linhas.map(({ alvo, passos, faces, impressao, erro }) => (erro ? { alvo, erro } : { alvo, passos, faces, impressao }));
-  if (lido.opcao('gravar')) writeFileSync(resolve(lido.opcao('gravar')), `${JSON.stringify({ formato: FORMATO, alvos: impressoes }, null, 1)}\n`);
+  const impressoes = linhas.map(resumo);
+  gravarAgora();
   let codigo = 0;
   if (lido.opcao('comparar')) {
     const gravado = JSON.parse(readFileSync(resolve(lido.opcao('comparar')), 'utf8'));
