@@ -90,7 +90,7 @@ Pedido pela pessoa em 2026-12-03, depois das rodadas do farol e do pisca do carr
 
 ## Andamento
 
-Nenhum.
+Em 2026-12-03, o envio dos itens recebidos da fatia 5 do laço ficou vermelho no CI em dois jobs, e os dois foram corrigidos: a assinatura das fontes passou de `entrada-de-medida.mjs` para `importar-receita.mjs`, porque a importação dela puxava a bancada (pngjs, playwright, vite) para o gerador do dossiê, que roda na junção sem `node_modules`; e a guarda de tempo apaga os passos da lataria guardados em disco antes da guarda do acervo e da abertura medidas (`esquecerPassosEmDisco`), que geram os passos uma vez cada, como antes do disco, com a guarda local em 1 e 1 leitura, a guarda do acervo em 11,4 s e a imagem com cache em 18,4 s.
 
 ## Fechamento
 
