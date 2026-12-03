@@ -90,7 +90,7 @@ Pedido pela pessoa em 2026-12-03, depois das rodadas do farol e do pisca do carr
 
 ## Andamento
 
-Nenhum.
+Em 2026-12-03 entrou a fatia 1 e a primeira parte da fatia 2. A ferramenta `npm run reconstruir` refaz peças do zero, sem cache, separando a carga do módulo, a geração dos passos e a execução, imprime a impressão do neutro e grava ou compara a do acervo inteiro, que é o portão de regressão de cada fatia: a impressão das 147 receitas de `procedural/pecas`, gravada antes de qualquer mudança no núcleo, está no banco de provas, com o comando que a confere. A linha de base, medida em processos separados e repetida quando coincidiu com outra carga, deu na lataria do carro do ramo `costura-do-vao` 33,5 s de geração e 94 s de execução, no furgão realista 1,9 s e 35 s, na bicicleta 0,02 s e 14 s e no quarto traseiro do fastback 0,4 s e 56 s, com o perfil por passo e por função de cada uma no banco de provas; a execução da mesma peça com o mesmo código variou de 94 a 118 s ao longo da tarde, e por isso a comparação foi feita em pares alternados. O raio com índice em grade em `selecao-geometrica.js` levou a geração da lataria do carro de 36,5 s para 16,5 s e de 42,6 s para 20,8 s nos pares, uns 53% a menos, com `primeiro` de 18,0 s para 2,6 s no perfil, e a impressão das 147 receitas e a da lataria do carro saíram iguais bit a bit. As outras três peças não lançam raio e não mudam. O raio sem eixo nulo na direção continua na varredura inteira, porque o descarte dele sem mudar o último bit pede uma margem sobre as coordenadas baricêntricas que esta entrega não provou; ele e a limpeza da costura ficam para a continuação da fatia 2.
 
 ## Fechamento
 

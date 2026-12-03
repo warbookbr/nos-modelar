@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2593 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2596 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -611,6 +611,10 @@
 
 - `RESULTADO.md` — Sonda: do esboço traduzido à receita do Mecanifica, sem agente (2026-10-19)
 - `sonda-passos.mjs` — sonda-passos.mjs — converte as caixas de um esboço traduzido em passos `cubo` e `parte` da receita do Mecanifica e compara a caixa envolvente da malha execut…
+
+## docs/modelar/banco-de-provas/reconstrucao-rapida-2026-12-03/
+
+- `README.md` — Reconstrução rápida: linha de base e portão de regressão
 
 ## docs/modelar/banco-de-provas/reduzir-poligonos-2026-11-27/
 
@@ -4489,6 +4493,8 @@
 - `ramos-parados.test.mjs` — ramos-parados.test.mjs — num repositório de brinquedo com remoto, a lista traz só os ramos claude/** e envio/** com commit fora da main, e marca a recusa do …
 - `receita-esqueleto.mjs` — receita-esqueleto.mjs — o esqueleto da receita de uma peça que ainda vai ser alinhada.
 - `receita-esqueleto.test.mjs` — receita-esqueleto.test.mjs — `npm run receita:esqueleto` cria a receita que o alinhamento vai preencher, e o `PLANO` vazio é recusado pelo normalizador até e…
+- `reconstruir.mjs` — reconstruir.mjs — a ferramenta de reconstrução do plano da reconstrução rápida (docs/modelar/planos/2026-12-03-reconstrucao-rapida.md).
+- `reconstruir.test.mjs` — reconstruir.test.mjs — a primeira entrega da ferramenta de reconstrução: a execução do zero com a impressão do neutro, o portão de regressão do acervo (grava…
 - `reduzir-em-paralelo.mjs` — reduzir-em-paralelo.mjs — `reduzirPorMedia` numa thread à parte, para a captura seguinte não esperar a redução da anterior.
 - `reduzir-malha.mjs` — reduzir-malha.mjs — o redutor de malha: menos triângulos na saída, com o desvio sob um teto declarado.
 - `reduzir-malha.test.mjs` — reduzir-malha.test.mjs — o redutor de malha, nos dois sentidos: o que ele reduz e o que ele recusa, medido pela conferência independente.
