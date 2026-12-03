@@ -94,9 +94,11 @@ export function criarCalculadoraDaCurvatura({ agora = () => performance.now() } 
   return function calcular({ vincos: fonteDosVincos = null, lataria, neutro }) {
     const inicio = agora();
     const segmentos = [];
+    const tirados = new Map(); // a posição dos vértices que a junção da subdivisão tirou: os vincos ainda os citam pelo id
+    for (const chapa of neutro.chapas ?? []) for (const [id, pos] of Object.entries(chapa.juncao?.tirados ?? {})) tirados.set(Number(id), pos);
     for (const [a, b] of fonteDosVincos?.pontas ?? []) {
-      const p = neutro.V.get(a);
-      const q = neutro.V.get(b);
+      const p = neutro.V.get(a) ?? tirados.get(a);
+      const q = neutro.V.get(b) ?? tirados.get(b);
       if (p && q) segmentos.push([p, q]);
     }
     const vincos = segmentos.length ? [{ segmentos }] : [];

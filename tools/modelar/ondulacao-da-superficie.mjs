@@ -273,7 +273,7 @@ function lerSuperficiesDoEstado(entrada, neutro, gaiolas, { ate = Infinity } = {
     const r = subdividirCatmullClark({ ...gaiola, niveis, borda, aoLimite, comVincos: true });
     const vertices = [];
     for (let k = 0; k < r.vertices.length; k++) {
-      const p = neutro.V.get(idDoPasso(i, k)) ?? neutro.chapas?.find((c) => c.passo === i)?.juncao?.vertices?.[idDoPasso(i, k)]; // o vértice que a junção tirou volta pela posição guardada
+      const p = neutro.V.get(idDoPasso(i, k)) ?? neutro.chapas?.find((c) => c.passo === i)?.juncao?.tirados?.[idDoPasso(i, k)]; // o vértice que a junção tirou volta pela posição guardada
       if (!p) { faltou.push({ passo: i, vertice: k }); return; }
       vertices.push([...p]);
     }

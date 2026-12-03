@@ -74,7 +74,7 @@ export function vincosDaMalha(receita, executada = executarReceita(receita), { c
       const ja = new Set(r.vincos.map(([a, b]) => chaveDaAresta(a, b)));
       vincosDoRefino = [...r.vincos, ...marca.vincos.filter(([a, b]) => !ja.has(chaveDaAresta(a, b))).map(([a, b]) => [a, b, false])];
     }
-    const juntada = neutro.chapas?.find((c) => c.passo === i)?.juncao?.vertices; // a posição do vértice que a junção tirou
+    const juntada = neutro.chapas?.find((c) => c.passo === i)?.juncao?.tirados; // a posição do vértice que a junção tirou
     const porNome = new Map();
     const vistas = new Set();
     for (const [a, b, viva] of vincosDoRefino) {

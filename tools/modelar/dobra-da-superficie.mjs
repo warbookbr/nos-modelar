@@ -97,7 +97,7 @@ export function superficiesDaReceita(receita, executada = null, { guardada = tru
     const vertices = []; const partes = [];
     r.vertices.forEach((_, k) => {
       const id = idDoPasso(i, k);
-      const p = neutro.V.get(id) ?? neutro.chapas?.find((c) => c.passo === i)?.juncao?.vertices?.[id]; // o vértice que a junção tirou volta pela posição guardada
+      const p = neutro.V.get(id) ?? neutro.chapas?.find((c) => c.passo === i)?.juncao?.tirados?.[id]; // o vértice que a junção tirou volta pela posição guardada
       vertices.push(p ? [...p] : null); partes.push(partesDoId.get(id) ?? new Set());
     });
     const inteira = (f) => f.every((v) => vertices[v]);
