@@ -98,8 +98,10 @@ export async function ativarReceitaBancada({
 
   const modulo = await importarReceita(caminhoAbsoluto);
   /* os passos lidos uma vez (`receitaLida`): a conferência logo abaixo, a execução, a impressão da receita e a sessão leem a mesma lista */
+  /* com o cache, os passos gerados vêm de `tmp/cache-de-medida/` enquanto as fontes e a tabela não mudam, sob a assinatura das fontes
+     tirada na importação (`chaveDasFontes: true`) */
   const original = receitaLida(modulo.default
-    ?? Object.values(modulo).find((v) => v && typeof v === 'object' && Array.isArray(v.PASSOS)));
+    ?? Object.values(modulo).find((v) => v && typeof v === 'object' && Array.isArray(v.PASSOS)), { chaveDasFontes: cache ? true : null, arquivo: caminhoAbsoluto });
 
   if (!original || !Array.isArray(original.PASSOS)) {
     throw new Error('O módulo não exporta uma receita válida com PASSOS.');

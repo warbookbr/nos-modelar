@@ -16,7 +16,7 @@ describe('mapa estático do motor procedural', () => {
       './operacoes/estruturais.js', './operacoes/friso.js', './operacoes/geradores-avancados.js', './operacoes/limpar-lascas.js', './operacoes/perfis.js',
       './operacoes/primitivas-basicas.js', './operacoes/primitivas-superficie.js', './operacoes/subdivisao.js',
       './operacoes/transformacoes.js', './pedacos-da-divisao.js',
-      './planejador/chave-do-prefixo.js', './planejador/impressao-do-neutro.js', './planejador/leitura-declarada.js', './planejador/leitura-do-passo.js',
+      './planejador/chave-do-prefixo.js', './planejador/impressao-do-neutro.js', './planejador/leitura-declarada.js', './planejador/leitura-do-contexto.js', './planejador/leitura-do-passo.js',
       './registro.js', './selecao-geometrica.js', './uso-operacoes.js', 'earcut',
     ]);
     expect(mapa.consumidores).toContain('src/autoria/executar-receita.js');

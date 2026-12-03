@@ -6,9 +6,9 @@
  * rodada VERDE daquele gate: a foto do repositório (o blob de cada arquivo) é guardada quando o gate passa, e a rodada seguinte
  * só olha o que mudou desde então.
  *
- * Os testes rodam pelo grafo de imports (`vitest related`), quando tudo o que mudou é código que o grafo enxerga. O que ele não
- * enxerga (receita carregada pelo caminho, JSON, documento, configuração, fixtura, HTML) faz o modo inteiro rodar, porque um
- * teste pode ler esse arquivo sem importá-lo. Os outros gates declaram em LE_O_GATE o que leem; o que não declara roda sempre.
+ * Os testes rodam pelo grafo de imports (`vitest related`) mais os que o registro de leituras diz lerem pelo `fs` um arquivo
+ * mudado, seja dado ou código. O que nenhum dos dois enxerga (receita carregada pelo caminho, configuração, fixtura, HTML) faz
+ * o modo inteiro rodar. Os outros gates declaram em LE_O_GATE o que leem; o que não declara roda sempre.
  * Nada aqui vale no CI nem com `--completo`, que rodam tudo. */
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
@@ -171,15 +171,19 @@ function decidirSemNota(gate, foto, verdes, leituras, raiz) {
     const apagado = codigo.find((c) => !foto[c]);
     if (apagado) return { rodar: true, motivo: `'${apagado}' foi apagado e o grafo de imports não diz mais quem o usava, roda o modo inteiro`, testes: null };
     const foraDoGrafo = mudados.filter((c) => !visivelNoGrafo(c));
-    if (!foraDoGrafo.length) return { rodar: true, motivo: `${mudados.length} arquivo(s) de código mudaram, rodam os testes ligados a eles`, testes: codigo };
     const naoDado = foraDoGrafo.find((c) => !DADOS_LIDOS_PELO_FS.test(c));
     if (naoDado) return { rodar: true, motivo: `'${naoDado}' mudou e nem o grafo de imports nem o registro de leituras o acompanham, roda o modo inteiro`, testes: null };
-    if (!verde.leiturasCompletas || !leituras) return { rodar: true, motivo: `'${foraDoGrafo[0]}' mudou e ainda não há registro de leituras de todos os testes, roda o modo inteiro`, testes: null };
-    const estruturais = foraDoGrafo.filter((c) => !verde.foto[c] || !foto[c]);
-    const queLeem = testesQueLeem(leituras, foraDoGrafo, estruturais).filter((t) => foto[t]);
+    /* O código também é lido pelo `fs`, sem import: medido em 2026-12-03, `tools/ci/geradores-sem-pacote.test.mjs` lê o gerador do
+       dossiê e segue os imports dele pelo texto, e o `vitest related` não o achava quando a cadeia mudou (e03a2d66). Por isso o
+       registro de leituras, que anota a leitura de qualquer arquivo do repositório, `.mjs` e `.js` inclusive, vale para o código
+       mudado como vale para o dado; sem ele completo, roda o modo inteiro. */
+    if (!verde.leiturasCompletas || !leituras) return { rodar: true, motivo: `'${mudados[0]}' mudou e ainda não há registro de leituras de todos os testes, roda o modo inteiro`, testes: null };
+    const lidos = [...codigo, ...foraDoGrafo];
+    const estruturais = lidos.filter((c) => !verde.foto[c] || !foto[c]);
+    const queLeem = testesQueLeem(leituras, lidos, estruturais).filter((t) => foto[t]);
     const testes = [...new Set([...codigo, ...queLeem])];
     if (!testes.length) return { rodar: false, motivo: `nenhum teste lê os ${foraDoGrafo.length} arquivo(s) de dados mudados` };
-    return { rodar: true, motivo: `${codigo.length} arquivo(s) de código mudaram e ${queLeem.length} teste(s) leem os ${foraDoGrafo.length} arquivo(s) de dados mudados`, testes };
+    return { rodar: true, motivo: `${codigo.length} arquivo(s) de código mudaram e ${queLeem.length} teste(s) leem pelo fs os ${lidos.length} arquivo(s) mudados`, testes };
   }
   if (!LE_O_GATE[gate]) return { rodar: true, motivo: 'não declara o que lê' };
   if (verde?.impressao && verde.impressao === impressaoDoGate(gate, foto, raiz)) return { rodar: false, motivo: 'nada do que ele lê mudou desde a última rodada verde' };

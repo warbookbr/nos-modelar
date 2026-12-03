@@ -178,13 +178,17 @@ export function faltasDaCadeia(modulo) {
 
 /* A guarda importa pelo mesmo endereço do `descrever` (`importarReceita`) e lê a receita por `receitaLida`: a guarda, o `descrever` e a
    execução dele leem a mesma lista de passos, e a receita gera os passos uma vez por peça, e não onze. */
-async function receitaDaPeca(peca) {
-  const modulo = await importarReceita(resolverCaminhoReceita(peca));
-  return { modulo, receita: receitaLida(modulo.default ?? modulo.receita) };
+/* Com o cache (a guarda com nomes de peça), os passos gerados também vêm de `tmp/cache-de-medida/` enquanto as fontes e a tabela não
+   mudam (`receitaLida` com `chaveDasFontes`). */
+async function receitaDaPeca(peca, { cache = false } = {}) {
+  const arquivo = resolverCaminhoReceita(peca);
+  const modulo = await importarReceita(arquivo);
+  /* `chaveDasFontes: true`: a assinatura das fontes tirada na importação, que descreve o módulo carregado */
+  return { modulo, receita: receitaLida(modulo.default ?? modulo.receita, { chaveDasFontes: cache ? true : null, arquivo }) };
 }
 
-async function receitaSemPasso(peca) {
-  const { receita } = await receitaDaPeca(peca);
+async function receitaSemPasso(peca, opcoes = {}) {
+  const { receita } = await receitaDaPeca(peca, opcoes);
   const passos = receita?.PASSOS;
   return Array.isArray(passos) && passos.length === 0 ? receita : null;
 }
@@ -233,7 +237,7 @@ export function motivoDeCascaAberta(forma, passos = [], executar = (prefixo) => 
 export async function conferirPeca(peca, { cachePorPrefixo = false } = {}) {
   const reprovadas = [];
   const esperando = [];
-  const semPasso = await receitaSemPasso(peca);
+  const semPasso = await receitaSemPasso(peca, { cache: cachePorPrefixo });
   const espera = semPasso ? etapaQueEspera(peca, { semPassos: true }) : null;
   const vazia = espera && semPasso;
   if (vazia) {
@@ -285,7 +289,7 @@ export async function conferirPeca(peca, { cachePorPrefixo = false } = {}) {
     });
     return { reprovadas, esperando };
   }
-  const { modulo, receita } = await receitaDaPeca(peca);
+  const { modulo, receita } = await receitaDaPeca(peca, { cache: cachePorPrefixo });
   const faltas = doAcervo(peca) ? faltasDaCadeia(modulo) : [];
   if (faltas.length) {
     reprovadas.push({ peca, motivo: `CADEIA DA RECEITA INCOMPLETA\n${faltas.map((f) => `  ${f}`).join('\n')}\n  A tabela é a única fonte das medidas, e os passos precisam sair dela a cada leitura.` });
@@ -393,9 +397,11 @@ if (!isMainThread && workerData?.fioDaGuarda) {
 
 if (isMainThread && process.argv[1] && process.argv[1].endsWith('guarda-acervo.mjs')) {
   if (process.argv.slice(2).includes('--ajuda')) {
-    console.log('Uso: npm run guarda:acervo [-- <peça>...]   (node tools/modelar/guardas/guarda-acervo.mjs [<peça>...] [--ajuda])\n'
+    console.log('Uso: npm run guarda:acervo [-- <peça>...]   (node tools/modelar/guardas/guarda-acervo.mjs [<peça>...] [--sem-cache] [--ajuda])\n'
       + '  Sem nome, mede o acervo inteiro de procedural/pecas/ e sai com código 1 se alguma peça reprovar (os gates rodam assim).\n'
-      + "  Com nomes, confere só essas peças, pelo nome da pasta, como 'furgao-realista' ou 'braco-robotico/ombro'.\n"
+      + "  Com nomes, confere só essas peças, pelo nome da pasta, como 'furgao-realista' ou 'braco-robotico/ombro', com o cache: a execução\n"
+      + '  da receita é a mesma que a bancada e o descrever leem (tmp/cache-de-medida/) enquanto as fontes não mudam, e a que muda recomeça\n'
+      + '  do estado guardado em tmp/cache-por-prefixo/; o veredito é o da execução inteira. --sem-cache executa do zero.\n'
       + '  Cada recusa sai no stderr com a peça e o motivo; peça planejada sem geometria sai no stdout como esperando a etapa.');
     process.exit(0);
   }
@@ -409,7 +415,8 @@ if (isMainThread && process.argv[1] && process.argv[1].endsWith('guarda-acervo.m
       console.error(`guarda:acervo — não conheço ${desconhecidas.join(', ')}. As peças têm o nome da pasta em procedural/pecas/, como furgao-realista ou braco-robotico/ombro.`);
       process.exit(1);
     }
-    const { reprovadas, esperando, avisos } = await conferirAcervo(pedidas);
+    /* com nomes, a guarda usa o cache (a execução guardada e o cache por prefixo), como a ferramenta das rodadas; `--sem-cache` o desliga */
+    const { reprovadas, esperando, avisos } = await conferirAcervo(pedidas, { cachePorPrefixo: !process.argv.slice(2).includes('--sem-cache') });
     /* O contorno que não diz de onde veio a imagem (origem-dos-contornos.mjs) reprova junto, só o dos objetos pedidos. */
     const objetos = new Set(pedidas.map((p) => `procedural/pecas/${p.split('/')[0]}/`));
     for (const { arquivo, motivo } of contornosSemOrigem()) if ([...objetos].some((o) => arquivo.startsWith(o))) reprovadas.push({ peca: arquivo, motivo: `  ${motivo}` });

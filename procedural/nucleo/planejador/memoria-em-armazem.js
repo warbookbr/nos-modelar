@@ -21,8 +21,12 @@
  *     versão nunca é servido;
  *   - `rotulo`: o nome da receita (o caminho do arquivo), que separa o índice de uma receita do de outra. O ponto é pelo conteúdo e pode
  *     servir a outra receita com o mesmo prefixo, que tem por isso o mesmo estado;
- *   - `maximo`: quantos pontos o índice da receita mantém, os mais recentes (inteiro de 1 em diante, ou infinito; 16 por padrão, infinito
- *     com `todoPasso`); o mais velho sai do armazém;
+ *   - `maximo`: quantos pontos o índice da receita mantém (inteiro de 1 em diante, ou infinito; 16 por padrão, infinito com `todoPasso`).
+ *     Passou dele, sai do armazém o ponto que menos custa refazer: primeiro os que não são da cadeia da execução atual (de um estado
+ *     da receita que já mudou), e entre eles o de menor custo; depois, os da cadeia atual de menor custo. O custo de um ponto é o tempo
+ *     dos passos que rodaram desde o ponto anterior desta execução, e o ponto que acabou de entrar nunca sai. Assim o ponto depois dos
+ *     passos mais caros fica, e a edição seguinte num passo tardio recomeça dele, em vez de o mais velho sair primeiro, que é justamente
+ *     o do começo da receita, o que toda edição aproveita;
  *   - `limiarDeCustoMs`: o passo que levou ao menos isto vira ponto (250 ms por padrão). Viram ponto também os dois últimos passos da
  *     receita, para a mesma receita outra vez e a edição do último passo, e o passo antes do primeiro que mudou desde a execução anterior,
  *     para a edição seguinte no mesmo lugar recomeçar dali. O tempo decide só onde guardar, nunca o resultado;
@@ -78,6 +82,10 @@ export function criarMemoriaEmArmazem({
   if (!(Number.isFinite(limiarDeCustoMs) && limiarDeCustoMs >= 0)) throw new TypeError(`memória em armazém: limiarDeCustoMs precisa ser um número finito de 0 em diante, recebi ${JSON.stringify(limiarDeCustoMs)}`);
   const guardados = Array.isArray(passosGuardados) ? new Set(passosGuardados) : null;
   const estatisticas = { guardados: 0, restaurados: 0, recusados: 0, lidos: 0, falhas: 0, descartados: 0 };
+  /* o tempo acumulado dos passos que rodaram desde o último ponto que `deveGuardar` aceitou, e o custo de cada passo aceito */
+  let acumulado = 0;
+  let ultimoPasso = -1;
+  const custoDoPasso = new Map();
   const marca = marcaDaVersao(versao);
   const nomeDoPonto = (chave) => `${marca}-ponto-${sha256Hex(`${versao}\n${chave}`).slice(0, 40)}`;
   const nomeDoIndice = `${marca}-indice-${sha256Hex(`${versao}\n${rotulo}`).slice(0, 40)}`;
@@ -109,9 +117,12 @@ export function criarMemoriaEmArmazem({
     get tamanho() { return lerIndice().pontos.length; },
     deveGuardar(i, { ms, antesDaDivergencia, total }) {
       if (somenteLeitura) return false;
-      if (guardados) return guardados.has(i);
-      if (todoPasso) return true;
-      return ms >= limiarDeCustoMs || antesDaDivergencia === true || i >= total - 2;
+      if (i <= ultimoPasso) acumulado = 0;
+      ultimoPasso = i;
+      acumulado += Number.isFinite(ms) && ms > 0 ? ms : 0;
+      const sim = guardados ? guardados.has(i) : todoPasso || ms >= limiarDeCustoMs || antesDaDivergencia === true || i >= total - 2;
+      if (sim) { custoDoPasso.set(i, acumulado); acumulado = 0; }
+      return sim;
     },
     limpar() { trancado((indice) => { for (const { nome } of indice.pontos) apagar(nome); indice.pontos = []; }); },
     /** @returns {{ passo: number, estado: object, proprio: boolean } | null} */
@@ -132,10 +143,23 @@ export function criarMemoriaEmArmazem({
       /* a serialização fica fora da trava (é a parte demorada); a gravação do ponto e a do índice, dentro */
       let bytes;
       try { bytes = serializar({ formato: FORMATO, versao, chave, passo, estado }); } catch { estatisticas.falhas += 1; return false; }
+      const custo = custoDoPasso.get(passo) ?? 0;
       const gravou = trancado((indice) => {
         try { armazem.gravar(nome, bytes); } catch { estatisticas.falhas += 1; return false; }
-        indice.pontos = [...indice.pontos.filter((p) => p.nome !== nome), { nome, passo }];
-        while (indice.pontos.length > limite) apagar(indice.pontos.shift().nome);
+        indice.pontos = [...indice.pontos.filter((p) => p.nome !== nome), { nome, passo, chave, custo }];
+        const daCadeia = new Set(Array.isArray(indice.cadeia) ? indice.cadeia : []);
+        while (indice.pontos.length > limite) {
+          /* o que sai: fora da cadeia atual antes, depois o de menor custo, e no empate o mais velho; o ponto que acabou de entrar fica */
+          let sai = -1;
+          for (let k = 0; k < indice.pontos.length - 1; k += 1) {
+            const p = indice.pontos[k];
+            if (sai < 0) { sai = k; continue; }
+            const q = indice.pontos[sai];
+            const pFora = !daCadeia.has(p.chave), qFora = !daCadeia.has(q.chave);
+            if (pFora !== qFora ? pFora : (p.custo ?? 0) < (q.custo ?? 0)) sai = k;
+          }
+          apagar(indice.pontos.splice(sai, 1)[0].nome);
+        }
         return true;
       });
       if (gravou === true) estatisticas.guardados += 1;

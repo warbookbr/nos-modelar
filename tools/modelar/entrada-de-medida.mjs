@@ -24,81 +24,14 @@ import { fileURLToPath } from 'node:url';
 import { deserialize, serialize } from 'node:v8';
 import { entradaDaReceita, executarReceita } from '../../src/autoria/executar-receita.js';
 import { pularNaoCodigo } from './conferir-pontos.mjs';
-import { importarReceita, receitaDoModulo } from './importar-receita.mjs';
+import { assinaturaConfiavel, assinaturaDaReceita, importarReceita, receitaDoModulo, VERSAO_DO_CACHE } from './importar-receita.mjs';
+/* a assinatura das fontes mora em `importar-receita.mjs`, que não puxa o executor nem a bancada: o gerador do dossiê importa a receita
+   sem `node_modules` (ver `tools/ci/geradores-sem-pacote.test.mjs`) */
+export { assinaturaConfiavel, assinaturaDaEntrada, variaveisDeAmbienteDoTexto } from './importar-receita.mjs';
 import { resolverCaminhoReceita } from './resolver-caminho-receita.mjs';
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 export const PASTA_DO_CACHE = join(RAIZ, 'tmp', 'cache-de-medida');
-/* `v8.serialize` troca de formato com a versão do motor, e o cache velho de outra versão não deve ser lido */
-const VERSAO_DO_CACHE = `1|${process.version}`;
-const CODIGO = /\.(mjs|js|cjs|ts|json)$/;
-const ESPECIFICADOR = /(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)(['"])(\.{1,2}\/[^'"\n]+)\1/g;
-
-function arquivosDe(pasta, { recursivo, filtro }) {
-  const saida = [];
-  let itens = [];
-  try { itens = readdirSync(pasta, { withFileTypes: true }); } catch { return saida; }
-  for (const d of itens.sort((a, b) => (a.name < b.name ? -1 : 1))) {
-    const abs = join(pasta, d.name);
-    if (d.isDirectory()) { if (recursivo && d.name !== 'node_modules') saida.push(...arquivosDe(abs, { recursivo, filtro })); } else if (filtro(d.name)) saida.push(abs);
-  }
-  return saida;
-}
-
-function resolverImportacao(de, especificador) {
-  const base = resolve(dirname(de), especificador);
-  for (const c of [base, `${base}.js`, `${base}.mjs`, `${base}.ts`, join(base, 'index.js'), join(base, 'index.mjs')]) {
-    try { if (statSync(c).isFile()) return c; } catch { /* tenta o próximo */ }
-  }
-  return null;
-}
-
-/**
- * A assinatura do que define uma montagem: o conteúdo (sha256) do arquivo da entrada e de tudo o que ele importa, transitivamente, dentro do
- * repositório; do núcleo inteiro (`procedural/nucleo/`, sem os testes) e do que o resolvedor, o montador de esboço e o executor de receita importam;
- * dos arquivos de dados (json, csv, txt) da pasta da entrada, que o módulo pode ler sem importar; do valor de cada variável de ambiente que a entrada
- * e o que ela importa dentro do repositório leem (`process.env.X`, ou `process.env['X']`; a variável não definida também entra), porque o esboço
- * que muda de forma por variável monta outra coisa com ela; mais a versão do cache e do Node.
- * Importação com expressão no lugar do texto não é seguida, e o arquivo lido por `readFileSync` fora da pasta da entrada também não:
- * quem usa isso desliga o cache com `--sem-cache`.
- * @returns {{ chave: string, arquivos: number }}
- */
-const RAIZES_DA_MONTAGEM = ['tools/modelar/entrada-de-medida.mjs', 'tools/modelar/esboco-nucleo.mjs', 'tools/modelar/importar-receita.mjs', 'src/autoria/executar-receita.js'];
-
-/* as variáveis de ambiente que o texto lê: `process.env.X` e `process.env['X']` */
-const VARIAVEL_DE_AMBIENTE = /\bprocess\.env(?:\.([A-Za-z_][A-Za-z0-9_]*)|\[\s*(['"])([A-Za-z_][A-Za-z0-9_]*)\2\s*\])/g;
-export function variaveisDeAmbienteDoTexto(texto) {
-  const nomes = new Set();
-  for (const m of texto.matchAll(VARIAVEL_DE_AMBIENTE)) nomes.add(m[1] ?? m[3]);
-  return nomes;
-}
-
-export function assinaturaDaEntrada(abs, extras = RAIZES_DA_MONTAGEM, ambiente = process.env) {
-  const vistos = new Set();
-  const doEsboco = new Set();
-  const seguir = (inicio, conjunto) => {
-    const pilha = [...inicio];
-    while (pilha.length) {
-      const f = pilha.pop();
-      if (conjunto.has(f) || !existsSync(f)) continue;
-      conjunto.add(f); vistos.add(f);
-      if (!/\.(mjs|js|cjs|ts)$/.test(f) || !f.startsWith(RAIZ)) continue;
-      const texto = readFileSync(f, 'utf8');
-      for (const m of texto.matchAll(ESPECIFICADOR)) { const r = resolverImportacao(f, m[2]); if (r?.startsWith(RAIZ)) pilha.push(r); }
-    }
-  };
-  /* o arquivo da entrada e o que ele importa, dentro do repositório: é onde o esboço lê as variáveis de ambiente que mudam a montagem */
-  seguir([abs], doEsboco);
-  seguir([...extras.map((e) => resolve(RAIZ, e)), ...arquivosDe(join(RAIZ, 'procedural/nucleo'), { recursivo: true, filtro: (n) => CODIGO.test(n) && !/\.test\.[a-z]+$/.test(n) })], new Set(vistos));
-  for (const f of arquivosDe(dirname(abs), { recursivo: false, filtro: (n) => !CODIGO.test(n) && /\.(csv|txt|tsv|obj)$/.test(n) })) vistos.add(f);
-  const variaveis = new Set();
-  for (const f of doEsboco) if (/\.(mjs|js|cjs|ts)$/.test(f) && (f === abs || f.startsWith(RAIZ))) for (const nome of variaveisDeAmbienteDoTexto(readFileSync(f, 'utf8'))) variaveis.add(nome);
-  const h = createHash('sha256').update(VERSAO_DO_CACHE);
-  for (const f of [...vistos].sort()) h.update(`\n${relative(RAIZ, f)}\n`).update(readFileSync(f));
-  /* o valor de cada variável lida (ou a falta dela): a cabine montada com HD_CABINE=so não é a montada sem ela */
-  for (const nome of [...variaveis].sort()) h.update(`\nambiente ${nome}=${ambiente[nome] === undefined ? '\u0000indefinida' : JSON.stringify(String(ambiente[nome]))}`);
-  return { chave: h.digest('hex').slice(0, 32), arquivos: vistos.size, variaveis: [...variaveis].sort() };
-}
 
 function lerDoCache(pasta, chave, rotulo) {
   try { const v = deserialize(readFileSync(join(pasta, `${rotulo}-${chave}.v8`))); return v?.versao === VERSAO_DO_CACHE ? v.dado : null; } catch { return null; }
@@ -116,23 +49,57 @@ function gravarNoCache(pasta, chave, rotulo, dado) {
 }
 const rotuloDe = (abs, opcao) => `${basename(abs).replace(/[^A-Za-z0-9._-]/g, '_')}.${createHash('sha256').update(abs).digest('hex').slice(0, 6)}.o${opcao}`;
 
+/* O que o núcleo deixa fora da enumeração do neutro (`facesDasPortas`, `avisos`, `origens`, `frisos`, `chapas`, `aberturas`) e o
+   `v8.serialize` não leva: o `descrever` os lê (os vãos, as molduras, as portas), e a execução guardada os grava à parte e os devolve
+   fora da enumeração, como saíram do núcleo. */
+const CAMPOS_OCULTOS_DO_NEUTRO = ['facesDasPortas', 'avisos', 'origens', 'frisos', 'chapas', 'aberturas'];
+function paraGuardar(executada, extras = null) {
+  const neutro = executada?.neutro;
+  if (!neutro || typeof neutro !== 'object') return { executada, ocultos: null, extras };
+  const ocultos = {};
+  for (const campo of CAMPOS_OCULTOS_DO_NEUTRO) {
+    const d = Object.getOwnPropertyDescriptor(neutro, campo);
+    if (d && !d.enumerable) ocultos[campo] = d.value;
+  }
+  return { executada, ocultos, extras };
+}
+function doGuardado(dado) {
+  /* o formato de antes (a execução sem os campos ocultos) não serve a quem os lê: vale como ausente e a receita executa de novo */
+  if (!dado || typeof dado !== 'object' || !('ocultos' in dado)) return null;
+  const { executada, ocultos, extras = null } = dado;
+  if (ocultos && executada?.neutro) for (const [campo, valor] of Object.entries(ocultos)) Object.defineProperty(executada.neutro, campo, { value: valor, enumerable: false });
+  return { executada, extras };
+}
+
 /**
- * A execução da receita (`{ entrada, neutro }`) guardada por assinatura do conteúdo, a mesma de `lerEntradaDeMedida`: quem executa a receita em Node
- * (a ativação da bancada, a medida de contatos, as ferramentas de medida) lê a execução da última rodada quando nada mudou e grava a sua quando mudou,
- * de modo que a receita é executada uma vez só entre elas. `cache: false` executa de novo e regrava. Uma receita copiada com outro perfil, ou
- * outros PARAMS, não é a do arquivo: quem a passa deve chamar com `cache: false`. `memoria` (a do cache por prefixo, `memoriaDoHost` de
- * `procedural/nucleo/planejador/armazem-em-pasta.mjs`) vale quando a receita executa: ela recomeça do estado que o comando anterior
- * guardou para o mesmo prefixo de passos, e o resultado é o mesmo.
+ * A execução da receita (`{ entrada, neutro, expansao }`) guardada por assinatura do conteúdo, a mesma de `lerEntradaDeMedida`: é a
+ * EXECUÇÃO ÚNICA POR ESTADO DA RECEITA. Quem executa a receita do arquivo em Node (o `descrever` e a guarda do acervo com o cache, a
+ * ativação da bancada, a medida de contatos, as ferramentas de medida) lê a execução que outra ferramenta já fez para o mesmo conteúdo,
+ * e grava a sua quando nada servia, de modo que a receita é executada uma vez só entre elas enquanto as fontes não mudam. O neutro sai
+ * com os campos que o núcleo deixa fora da enumeração. `cache: false` executa de novo e regrava. Uma receita copiada com outro perfil,
+ * ou outros PARAMS, não é a do arquivo: quem a passa deve chamar com `cache: false`. `memoria` (a do cache por prefixo, `memoriaDoHost`
+ * de `procedural/nucleo/planejador/armazem-em-pasta.mjs`) vale quando a receita executa: ela recomeça do estado que o comando anterior
+ * guardou para o mesmo prefixo de passos, e o resultado é o mesmo. `execucao` vai para `executarReceita` (o registro cronometrado do
+ * `descrever`, que dá o mesmo resultado do registro da receita); um registro de outro resultado não pode vir com o cache.
  * @returns {{ executada: object, doCache: boolean }}
  */
-export function executarReceitaGuardada(abs, receita, { cache = true, pastaDoCache = PASTA_DO_CACHE, memoria = null } = {}) {
-  let sig = null;
-  if (cache) { try { sig = assinaturaDaEntrada(abs); } catch { sig = null; } }
-  const guardada = sig ? lerDoCache(pastaDoCache, sig.chave, rotuloDe(abs, 'r')) : null;
-  if (guardada) return { executada: guardada, doCache: true };
-  const executada = executarReceita(receita, memoria ? { memoria } : {});
-  if (sig) gravarNoCache(pastaDoCache, sig.chave, rotuloDe(abs, 'r'), executada);
-  return { executada, doCache: false };
+export function executarReceitaGuardada(abs, receita, { cache = true, pastaDoCache = PASTA_DO_CACHE, memoria = null, execucao = {}, antesDeGuardar = null } = {}) {
+  /* A CHAVE É A ASSINATURA DAS FONTES TIRADA NA IMPORTAÇÃO (`assinaturaDaReceita`), que descreve o módulo carregado; `null` (as fontes
+     mudaram durante a importação, ou o processo carregou outra versão de uma delas) desliga o cache. A receita que não veio de
+     `importarReceita` (importada direto) tem a assinatura tirada agora. Antes de gravar, a assinatura do disco é conferida de novo: se a
+     fonte mudou enquanto a receita executava, nada é gravado. */
+  let chave = null;
+  if (cache) {
+    const daImportacao = assinaturaDaReceita(receita);
+    chave = daImportacao === undefined ? assinaturaConfiavel(abs)?.chave ?? null : daImportacao;
+  }
+  const guardada = chave ? doGuardado(lerDoCache(pastaDoCache, chave, rotuloDe(abs, 'r'))) : null;
+  if (guardada) return { executada: guardada.executada, doCache: true, extras: guardada.extras };
+  const executada = executarReceita(receita, memoria ? { ...execucao, memoria } : execucao);
+  /* `antesDeGuardar(executada)` devolve o que a ferramenta quer de volta junto da execução (o tempo de cada passo do `descrever`) */
+  const extras = typeof antesDeGuardar === 'function' ? antesDeGuardar(executada) ?? null : null;
+  if (chave && assinaturaConfiavel(abs)?.chave === chave) gravarNoCache(pastaDoCache, chave, rotuloDe(abs, 'r'), paraGuardar(executada, extras));
+  return { executada, doCache: false, extras };
 }
 
 export class ErroDeEntrada extends Error {
@@ -292,7 +259,8 @@ export async function lerEntradaDeMedida(alvo, { opcao = 1, montagem = true, cac
   if (!ehModulo) json = JSON.parse(readFileSync(abs, 'utf8'));
   /* o módulo de um esboço custa a maior parte da montagem (o sedã leva cerca de 37 s só para importá-lo), de modo que a montagem guardada
      vale antes de importar; a receita e a montagem persistida não passam por aqui e importam como sempre */
-  const sig = cache && json?.formato !== 'mecanifica.montagem' ? assinaturaDaEntrada(abs) : null;
+  /* a assinatura conferida (`assinaturaConfiavel`), e conferida de novo antes de gravar, como a da execução guardada */
+  const sig = cache && json?.formato !== 'mecanifica.montagem' ? assinaturaConfiavel(abs) : null;
   const guardado = sig ? lerDoCache(pastaDoCache, sig.chave, rotuloDe(abs, opcao)) : null;
   if (guardado) return esbocoDaEntrada({ abs, nome, opcao, guardado, doCache: true });
   if (ehModulo) modulo = await importarReceita(abs);
@@ -326,7 +294,8 @@ export async function lerEntradaDeMedida(alvo, { opcao = 1, montagem = true, cac
   const painel = montado.paineis[opcao - 1];
   if (!painel) throw new ErroDeEntrada(`o esboço tem ${montado.paineis.length} opções e veio --opcao=${opcao}`);
   const guardar = { opcoes: montado.paineis.length, painel };
-  if (sig) gravarNoCache(pastaDoCache, sig.chave, rotuloDe(abs, opcao), guardar);
+  /* o esboço em módulo tem a assinatura tirada na importação; o em JSON, a do disco de agora: as duas têm de ser a lida antes de montar */
+  if (sig && assinaturaConfiavel(abs)?.chave === sig.chave && (!modulo || assinaturaDaReceita(modulo) === sig.chave)) gravarNoCache(pastaDoCache, sig.chave, rotuloDe(abs, opcao), guardar);
   return esbocoDaEntrada({ abs, nome, opcao, guardado: guardar, doCache: false });
 }
 

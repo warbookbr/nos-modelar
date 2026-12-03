@@ -27,6 +27,7 @@ import {
 import { formasDaPeca } from '../../src/autoria/forma-da-parte.js';
 import { nomesDaSubarvore } from '../../src/autoria/hierarquia-partes.js';
 import { REGISTRO_DA_RECEITA, executarReceita } from '../../src/autoria/executar-receita.js';
+import { executarReceitaGuardada } from './entrada-de-medida.mjs';
 import { confiarNaMemoriaDoRegistro, registroServeAMemoria } from '../../procedural/nucleo/memoria-de-execucao.js';
 import { memoriaDoHost } from '../../procedural/nucleo/planejador/armazem-em-pasta.mjs';
 import { FACES_MINIMAS_PARA_RECORTAR } from '../../procedural/nucleo/operacoes/abertura-por-contorno.js';
@@ -410,6 +411,11 @@ export async function descreverPecaReutilizavel({
   cachePorPrefixo = false,
   /* a pasta do cache por prefixo; sem ela, `tmp/cache-por-prefixo/` do repositório */
   pastaDoCachePorPrefixo = undefined,
+  /* A EXECUÇÃO ÚNICA POR ESTADO (plano do laço mais rápido, fatia 5): com o cache por prefixo, a execução da receita do arquivo é a
+     guardada em `tmp/cache-de-medida/` (`executarReceitaGuardada`), a mesma que a ativação da bancada e a medida de contatos leem e
+     gravam, enquanto as fontes da receita não mudam. Vale só para a receita lida do disco com o registro da receita; a pasta vem de
+     `pastaDaExecucao`, e quem passa só a pasta do cache por prefixo (os testes) fica sem ela. */
+  pastaDaExecucao = undefined,
   /* Resumido por PADRÃO. A saída completa tem 9,8 KB numa peça de 11 partes, e
      cresce O(n²) nas relações — uma máquina de 40 partes passaria de 60 KB por
      chamada, várias vezes por rodada. Quem chama para MEDIR um encaixe pede
@@ -560,9 +566,26 @@ export async function descreverPecaReutilizavel({
     try { cache = memoriaDoHost({ rotulo: caminhoReceita ?? `peca:${peca}`, ...(pastaDoCachePorPrefixo ? { pasta: pastaDoCachePorPrefixo } : {}) }); } catch { cache = null; }
     if (cache) execucao = { ...execucao, memoria: cache.memoria };
   }
+  const execucaoUnica = cache && caminhoReceita && !moduloFornecido && registroOperacoes == null && registroComposicoes == null
+    && orcamentoComposicoes == null && composicoes === null && (pastaDoCachePorPrefixo === undefined || pastaDaExecucao !== undefined);
+  let daExecucaoGuardada = false;
   try {
-    ({ entrada, neutro, expansao } = executarReceita(receita, execucao));
-    cronometro.fechar(entrada?.PASSOS);
+    if (execucaoUnica) {
+      const { memoria: m, ...semMemoria } = execucao;
+      /* o tempo de cada passo vai junto da execução guardada, e o `descrever` que a lê mostra o tempo da execução que a gravou */
+      const r = executarReceitaGuardada(caminhoReceita, receita, {
+        memoria: m, execucao: semMemoria, ...(pastaDaExecucao !== undefined ? { pastaDoCache: pastaDaExecucao } : {}),
+        antesDeGuardar: (feita) => { cronometro.fechar(feita.entrada?.PASSOS); return { tempos: [...tempos] }; },
+      });
+      ({ entrada, neutro, expansao } = r.executada);
+      daExecucaoGuardada = r.doCache;
+      if (r.doCache) progresso('execução da receita lida de tmp/cache-de-medida/ (a mesma da bancada e da guarda; as fontes não mudaram)');
+      if (r.doCache) { tempos.clear(); for (const [passo, tempo] of Array.isArray(r.extras?.tempos) ? r.extras.tempos : []) tempos.set(passo, tempo); }
+      else cronometro.fechar(entrada?.PASSOS);
+    } else {
+      ({ entrada, neutro, expansao } = executarReceita(receita, execucao));
+      cronometro.fechar(entrada?.PASSOS);
+    }
     if (cache?.memoria.estatisticas.restaurados) progresso(`cache por prefixo: recomeçou de um estado guardado, ${cache.memoria.estatisticas.lidos} ponto(s) lido(s)`);
   } catch (erro) {
     return falha(`O NÚCLEO RECUSOU A PEÇA\n  ${peca}: ${erro.message}`);
@@ -1042,7 +1065,7 @@ export async function descreverPecaReutilizavel({
       formas,
       plano,
       /* de onde a execução recomeçou no cache por passo e o total de passos: diz se o tempo da execução foi de cache quente ou frio (a rodada o grava) */
-      cachePorPasso: cache ? { recomecouDoPasso: cache.memoria.estatisticas.recomecouDoPasso ?? 0, total: totalDePassos } : null,
+      cachePorPasso: cache ? { recomecouDoPasso: daExecucaoGuardada ? totalDePassos : cache.memoria.estatisticas.recomecouDoPasso ?? 0, total: totalDePassos, ...(daExecucaoGuardada ? { execucaoGuardada: true } : {}) } : null,
       avisoDaLataria,
       refinamento,
       formaDoEsboco,
