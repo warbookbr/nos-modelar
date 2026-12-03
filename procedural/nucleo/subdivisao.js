@@ -1753,7 +1753,7 @@ export function medirLinhasNoLimite(gaiola, linhas, { faixa = null, amostras = 4
 
    Muda `V` e `F` no lugar e devolve as contagens; determinística (a ordem dos grupos e a dos ids), sem relógio nem aleatório, e sem saber de
    que objeto vêm as faces. `grupos` é uma lista de grupos, cada um uma lista de pares [id do filho, `vs` entregue em texto, ids separados por
-   vírgula] na ordem do passo; `registrarGruposDaJuncao` (operação `subdivisao`) é quem os guarda. */
+   vírgula] na ordem do passo; o passo `subdivisao` com `juntar: true` os guarda em `st.juncoes`, e `aplicarJuncaoDaSubdivisao` (operacoes/subdivisao.js) os entrega. */
 export const TOLERANCIA_DA_JUNCAO_MM = 1e-6;
 
 const jSub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];

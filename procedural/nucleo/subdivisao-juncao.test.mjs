@@ -1,6 +1,6 @@
 /* subdivisao-juncao.test.mjs — a junção exata dos filhos coplanares da subdivisão, depois do último passo (plano `gaiola rala na origem`,
-   fatia 5): a função pura `juntarFilhosCoplanares` de `subdivisao.js`, a opção `juntar` do passo `subdivisao` e a operação final
-   `juntarSubdivisao`, que a aplica.
+   fatia 5): a função pura `juntarFilhosCoplanares` de `subdivisao.js`, a opção `juntar` do passo `subdivisao`, que registra os grupos,
+   e `aplicarJuncaoDaSubdivisao`, que o núcleo chama depois do último passo.
 
    Cada motivo de juntar e de não juntar tem o caso nos dois sentidos (a mesma malha que junta e a que fica como está pela mudança de uma
    coisa só), a medida do desvio traz o controle com defeito plantado, e a fixture geral é uma chapa de gaiola de 8 por 8 faces, plana, com
@@ -193,11 +193,11 @@ describe('juntarFilhosCoplanares: o vértice que só duas faces juntadas usam', 
     const dentro = monta([8, 4]);
     const a = juntarFilhosCoplanares(dentro, dentro.grupos);
     expect(a.juntados).toBe(2);
-    expect(a.verticesDeDuasTirados).toBe(0); expect(a.verticesDeDuasQueFicam).toBe(1);
-    expect(dentro.F.get(1).vs).toEqual([1, 2, 3, 4]);
+    expect(a.verticesDeDuasTirados).toBe(0); expect(a.verticesDeDuasQueFicam).toBe(3); // p pela face que deixaria de ser simples, a e b pelos vizinhos que mudam
+    expect(dentro.F.get(1).vs).toEqual([1, 2, 3, 4]); expect(dentro.V.has(2)).toBe(true);
     const fora = monta([2, 8]);
     const b = juntarFilhosCoplanares(fora, fora.grupos);
-    expect(b.verticesDeDuasTirados).toBe(1);
+    expect(b.verticesDeDuasTirados).toBe(1); expect(b.verticesDeDuasQueFicam).toBe(1); // a fica; b, que também fica, perdeu p e a face 1 de três cantos não conta mais
     expect(fora.V.has(2)).toBe(false);
     expect(fora.F.get(1).vs).toEqual([1, 3, 4]); expect(fora.F.get(2).vs).toEqual([1, 5, 6, 7, 3]);
   });
@@ -206,9 +206,8 @@ describe('juntarFilhosCoplanares: o vértice que só duas faces juntadas usam', 
     const quebra = (a, b) => (a < b ? [a, b] : [b, a]);
     const feito = (metades) => {
       const m = tabuleiro([[0, 0, 2, 2], [2, 0, 2, 2]]);
-      const dois = [...m.F.values()].filter((f) => f.vs.includes(vid(2, 1)));
-      for (const f of dois) f.quebras = metades.map(([a, b]) => quebra(a, b));
-      /* as quebras ficam nas arestas do laço: (2,0)-(2,1) e (2,1)-(2,2) são do laço dos dois blocos */
+      /* cada metade é quebra nos dois filhos que a dividem, um de cada bloco; as duas arestas são do laço dos dois blocos */
+      for (const [a, b] of metades) for (const f of m.F.values()) if (f.vs.includes(a) && f.vs.includes(b)) (f.quebras ??= []).push(quebra(a, b));
       juntarFilhosCoplanares(m, m.grupos);
       return [...m.F.values()].map((f) => f.quebras ?? null);
     };
@@ -221,21 +220,20 @@ describe('juntarFilhosCoplanares: o vértice que só duas faces juntadas usam', 
 
 /* ---------- a opção e a operação final, na fixture da chapa ---------- */
 
-const N = 8;
-function chapa({ passos = [], juntar = true, finalizar = juntar, niveis = 2, vinco = true, deslocar = null } = {}) {
+function chapa({ n: N = 8, prefixo = 'g', origemId = 1, passos = [], juntar = true, niveis = 2, vinco = true } = {}) {
   const P = {}; const FACES = [];
+  const nome = (i, k) => `${prefixo}${i}_${k}`;
   for (let i = 0; i <= N; i++) for (let k = 0; k <= N; k++) {
     const bump = i >= N - 2 && k >= N - 2 ? 0.03 * ((i - (N - 3)) * (k - (N - 3))) : 0; // o canto de 2 por 2 faces é curvo; o resto da chapa é plano
-    P[`g${i}_${k}`] = [i * 0.1, bump, k * 0.1];
+    P[nome(i, k)] = [i * 0.1, bump, k * 0.1];
   }
-  for (let i = 0; i < N; i++) for (let k = 0; k < N; k++) FACES.push([`g${i}_${k}`, `g${i}_${k + 1}`, `g${i + 1}_${k + 1}`, `g${i + 1}_${k}`]);
-  if (deslocar) deslocar(P);
+  for (let i = 0; i < N; i++) for (let k = 0; k < N; k++) FACES.push([nome(i, k), nome(i, k + 1), nome(i + 1, k + 1), nome(i + 1, k)]);
   const sub = ['subdivisao', {
-    origemId: 1, vertices: Object.keys(P), faces: FACES, niveis, espessura: 0.004,
-    ...(vinco ? { vincos: [{ nome: 'dobra', pontos: ['g0_5', 'g1_5', 'g2_5', 'g3_5'], nitidez: 'viva' }] } : {}),
+    origemId, vertices: Object.keys(P), faces: FACES, niveis, espessura: 0.004,
+    ...(vinco ? { vincos: [{ nome: `dobra${origemId}`, pontos: [0, 1, 2, 3].map((i) => nome(i, N - 3)), nitidez: 'viva' }] } : {}),
     ...(juntar ? { juntar: true } : {}),
   }];
-  return { P, PASSOS: [sub, ...passos, ...(finalizar ? [['juntarSubdivisao']] : [])] };
+  return { P, PASSOS: [sub, ...passos] };
 }
 const retangulo = (u0, v0, u1, v1) => ({ inicio: [u0, v0], trechos: [{ reto: [u1, v0] }, { reto: [u1, v1] }, { reto: [u0, v1] }, { reto: [u0, v0] }] });
 const VAO = ['aberturaPorContorno', { origemId: 2, chapa: { origem: { op: 'subdivisao', id: 1 } }, vista: 'y', contorno: retangulo(0.22, 0.22, 0.43, 0.38) }];
@@ -252,24 +250,23 @@ const arestasRepetidas = (neutro) => {
 };
 const usadosSemVertice = (neutro) => [...neutro.F.values()].flatMap((f) => f.vs).filter((v) => !neutro.V.has(v));
 
-describe('a opção `juntar` e a operação final `juntarSubdivisao`', () => {
+describe('a opção `juntar` do passo `subdivisao`', () => {
   it('sem a opção a saída é a de sempre, byte a byte, e o estado da junção não aparece', () => {
     const { P, PASSOS } = chapa({ juntar: false });
     const sem = nucleo(PASSOS, P, {}, {}, null, []);
-    const a = JSON.stringify(neutroCanonico(sem));
-    const { PASSOS: comOpcaoAusente } = chapa({ juntar: false, finalizar: false });
-    expect(JSON.stringify(neutroCanonico(nucleo(comOpcaoAusente, P, {}, {}, null, [])))).toBe(a);
+    const explicita = chapa({ juntar: false }); explicita.PASSOS[0][1].juntar = false;
+    expect(JSON.stringify(neutroCanonico(nucleo(explicita.PASSOS, explicita.P, {}, {}, null, [])))).toBe(JSON.stringify(neutroCanonico(sem)));
     expect(sem.orfaos).toEqual([]);
     expect('juncao' in sem.chapas[0]).toBe(false);
-    expect(sem.F.size).toBe(2087);
+    expect(sem.F.size).toBe(2176);
   });
 
   it('com a opção junta os filhos da parte plana e deixa os do canto curvo, e a casca continua fechada', () => {
     const sem = rodar({ juntar: false });
     const com = rodar({});
     expect(com.orfaos).toEqual([]);
-    expect(sem.F.size).toBe(2087);
-    expect(com.F.size).toBe(759);
+    expect(sem.F.size).toBe(2176);
+    expect(com.F.size).toBe(736);
     const j = com.chapas[0].juncao;
     expect(j.externa).toMatchObject({ grupos: 64, juntados: 48, naoCoplanares: 16, incompletos: 0, semLaco: 0, usadosPorFora: 0, protegidos: 0, atributosDiferentes: 0 });
     expect(j.interna).toMatchObject({ grupos: 64, juntados: 48, naoCoplanares: 16 });
@@ -345,15 +342,20 @@ describe('a opção `juntar` e a operação final `juntarSubdivisao`', () => {
       const den = 1 / (va + vb + vc); const v = vb * den, w = vc * den;
       return norma(sub(p, [0, 1, 2].map((k) => a[k] + ab[k] * v + ac[k] * w)));
     };
-    const desvio = (de, para) => { const alvo = triangulos(para); return Math.max(...amostras(triangulos(de)).map((p) => Math.min(...alvo.map((t) => aoTriangulo(p, t))))); };
-    const sem = rodar({ juntar: false }); const com = rodar({});
+    const desvio = (de, para) => {
+      const alvo = triangulos(para); let pior = 0;
+      for (const p of amostras(triangulos(de))) { let menor = Infinity; for (const t of alvo) { const d = aoTriangulo(p, t); if (d < menor) menor = d; } if (menor > pior) pior = menor; }
+      return pior;
+    };
+    const sem = rodar({ n: 4, juntar: false }); const com = rodar({ n: 4 }); // a chapa de 4 por 4: a conta é de todos os pontos contra todos os triângulos
+    expect(com.F.size).toBeLessThan(sem.F.size);
     expect(desvio(com, sem)).toBeLessThan(1e-12); // a malha juntada está sobre a de antes, em metro
     expect(desvio(sem, com)).toBeLessThan(1e-12); // e a de antes está sobre a juntada: nenhuma área some
     /* o controle: o vértice da borda de uma face juntada levado 0,1 mm para fora do plano, e uma face juntada tirada */
-    const torto = rodar({}); const [vTorto] = [...torto.F.values()].find((f) => f.vs.length >= 7).vs; torto.V.get(vTorto)[2] += 1e-4;
+    const torto = rodar({ n: 4 }); const [vTorto] = [...torto.F.values()].find((f) => f.vs.length >= 7).vs; torto.V.get(vTorto)[2] += 1e-4;
     expect(desvio(torto, sem)).toBeGreaterThan(5e-5);
-    const furado = rodar({}); furado.F.delete([...furado.F.values()].find((f) => f.vs.length >= 7).id);
-    expect(desvio(sem, furado)).toBeGreaterThan(1e-2);
+    const furado = rodar({ n: 4 }); furado.F.delete([...furado.F.values()].find((f) => f.vs.length >= 7).id);
+    expect(desvio(sem, furado)).toBeGreaterThan(3e-3); // o ponto sem face vai à outra pele da casca, a 4 mm
   });
 
   it('duas execuções dão a mesma saída, byte a byte', () => {
@@ -361,16 +363,18 @@ describe('a opção `juntar` e a operação final `juntarSubdivisao`', () => {
     expect(divergenciaDaImpressao(rodar({}), rodar({}))).toBeNull();
   });
 
-  it('o vértice da curva declarada nunca sai', () => {
+  it('o vértice da curva declarada nunca sai, e sem a curva o mesmo vértice sai', () => {
     const { P, PASSOS } = chapa({});
+    const sem = nucleo(PASSOS, P, {}, {}, null, []);
     PASSOS[0][1].curvas = [{ nome: 'borda', pontos: ['g3_0', 'g3_1', 'g3_2', 'g3_3'], continuidade: 'G1' }];
     const com = nucleo(PASSOS, P, {}, {}, null, []);
     expect(com.orfaos).toEqual([]);
     const ids = com.chapas[0].curvas.flatMap((c) => c.ids);
     expect(ids.length).toBeGreaterThan(8);
     for (const id of ids) expect(com.V.has(id)).toBe(true);
-    const livre = nucleo(chapa({}).PASSOS, P, {}, {}, null, []);
-    expect(com.F.size).toBeGreaterThanOrEqual(livre.F.size);
+    const tirados = ids.filter((id) => !sem.V.has(id));
+    expect(tirados.length).toBeGreaterThan(0); // sem a curva, os vértices do meio das arestas da gaiola, usados por duas faces juntadas, saem
+    expect(com.V.size).toBeGreaterThan(sem.V.size);
   });
 
   describe.skipIf(!manifoldCarregada())('com um vão que corta parte dos filhos (Manifold)', () => {
@@ -394,28 +398,28 @@ describe('a opção `juntar` e a operação final `juntarSubdivisao`', () => {
 });
 
 describe('a declaração da junção', () => {
-  const recusa = (cfg, trecho) => { const n = rodar(cfg); expect(n.orfaos.map((o) => o.motivo).join('\n')).toMatch(trecho); return n; };
   it('juntar só aceita true ou false', () => {
     const { P, PASSOS } = chapa({});
     PASSOS[0][1].juntar = 'sim';
     const n = nucleo(PASSOS, P, {}, {}, null, []);
     expect(n.orfaos.map((o) => o.motivo).join('\n')).toMatch(/juntar só aceita true/);
+    expect(n.F.size).toBe(0); // o passo recusado não deixa a malha pela metade
     PASSOS[0][1].juntar = false;
-    expect(nucleo(PASSOS, P, {}, {}, null, []).orfaos.filter((o) => o.op === 'subdivisao')).toEqual([]);
-  });
-  it('juntar pede o passo final juntarSubdivisao, e este recusa o que não é o último passo', () => {
-    recusa({ juntar: true, finalizar: false }, /juntar pede que o último passo da receita seja juntarSubdivisao/);
-    const { P, PASSOS } = chapa({});
-    const fora = [PASSOS[0], PASSOS[1], ['cubo', { origemId: 3, lado: 0.1 }]];
-    const n = nucleo(fora, P, {}, {}, null, []);
-    expect(n.orfaos.map((o) => o.motivo).join('\n')).toMatch(/o último passo|ultimo passo/i);
-    expect(n.F.size).toBeGreaterThan(2000);
-  });
-  it('juntarSubdivisao sem nenhuma subdivisão com juntar recusa', () => {
-    recusa({ juntar: false, finalizar: true }, /nenhum passo subdivisao declara juntar: true/);
+    expect(nucleo(PASSOS, P, {}, {}, null, []).orfaos).toEqual([]);
   });
   it('juntar com niveis 0 recusa, porque não há filho para juntar', () => {
-    recusa({ juntar: true, niveis: 0, vinco: false }, /juntar precisa de niveis maior que zero/);
+    const n = rodar({ juntar: true, niveis: 0, vinco: false });
+    expect(n.orfaos.map((o) => o.motivo).join('\n')).toMatch(/juntar precisa de niveis maior que zero/);
+    expect(n.F.size).toBe(0);
+    expect(rodar({ juntar: false, niveis: 0, vinco: false }).orfaos).toEqual([]);
+  });
+  it('duas chapas com juntar juntam cada uma o seu, e a que não declara fica como está', () => {
+    const a = chapa({}), b = chapa({ prefixo: 'h', origemId: 2 }), c = chapa({ prefixo: 'k', origemId: 3, juntar: false });
+    const n = nucleo([...a.PASSOS, ...b.PASSOS, ...c.PASSOS], { ...a.P, ...b.P, ...c.P }, {}, {}, null, []);
+    expect(n.orfaos).toEqual([]);
+    expect(n.chapas.map((x) => x.juncao?.externa.juntados ?? null)).toEqual([48, 48, null]);
+    const sozinha = nucleo(c.PASSOS, c.P, {}, {}, null, []);
+    expect(n.F.size).toBe(2 * 736 + sozinha.F.size);
   });
 });
 
@@ -424,7 +428,7 @@ describe('o estado da junção e o cache por prefixo', () => {
   it('recomeçar do estado guardado depois da subdivisão dá o neutro da execução inteira, com a junção aplicada', () => {
     const memoria = criarMemoriaEmArmazem({ armazem: armazem(), serializar: serialize, desserializar: deserialize, desserializarDevolveCopia: true, versao: 'v1', rotulo: 'juncao', todoPasso: true });
     const { P, PASSOS } = chapa({ passos: [VAO] });
-    const livre = [PASSOS[0], PASSOS[2]]; // a primeira execução, sem o vão, guarda o ponto depois da subdivisão
+    const livre = [PASSOS[0]]; // a primeira execução, sem o vão, guarda o ponto depois da subdivisão, com os grupos registrados
     const comVao = PASSOS;
     nucleo(livre, P, {}, {}, null, [], { memoria, memoriaConferida: true });
     let executados = 0;

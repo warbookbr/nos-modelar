@@ -1,6 +1,6 @@
 {
   "formato": "mecanifica.schemas-operacoes@1",
-  "assinatura": "sha256:13eac018991f48b1601e586aa3b49db714fb12e7cc446e3b97d3f89211052f5b",
+  "assinatura": "sha256:84e7bf2ab55a9ff8695886f9b14bfac3baf1f24e04b215e874c09f23ec960754",
   "total": 43,
   "operacoes": [
     {
@@ -4992,6 +4992,10 @@
               "type": "boolean",
               "description": "Com simetria: 'x', true põe a costura em x = 0 exato, na superfície e na face interna da espessura (sem ele, a face interna fica a 1e-19 m do plano e a solda pelo plano não a acha), por exemplo { simetria: 'x', espessura: 0.002, costuraExata: true }. Padrão false, para a malha das peças aceitas não mudar."
             },
+            "juntar": {
+              "type": "boolean",
+              "description": "true: depois do último passo da receita, os filhos coplanares de cada face da gaiola viram uma face só, nas peles externa e interna (ou na superfície, sem espessura), e sai o vértice que só duas faces juntadas usam. Junta só o grupo que nenhum passo tocou (os filhos existem todos com o vs que este passo entregou, são coplanares a 1e-6 mm, têm os mesmos atributos, a união tem um laço só e nenhuma outra face nem a receita usa os vértices de dentro: curva declarada, peso de osso, destino de fusão); a abertura, o friso e a booleana veem a malha uniforme de sempre, e a face que um deles cortou fica como está. O resumo por pele, com o motivo de cada grupo que não juntou, fica em chapas[].juncao do neutro. Exige niveis maior que zero. Padrão false, para a malha das peças aceitas não mudar."
+            },
             "medidas": {
               "type": "array",
               "description": "Cotas da gaiola: o nome de ponto é cota exata, por onde a superfície limite passa; { ponto, peso } é cota que a superfície aproxima por mínimos quadrados, sem passar por ela, com os pontos em volta presos perto da gaiola declarada (peso 1 pesa o desvio à cota igual ao deslocamento de um ponto da gaiola; quanto maior, mais perto da cota). Os pontos não citados ficam onde foram declarados. Com pesoPadrao, o nome sozinho ganha o peso dele, e a cota exata é { ponto, exata: true }."
@@ -5456,7 +5460,7 @@
       }
     }
   ],
-  "assinaturaComExtensoes": "sha256:630d4f566bd5e1ec640db473512a8f1c260c3585cc54df616c48a04d41285b7b",
+  "assinaturaComExtensoes": "sha256:b913a8f13379470dbd4bd69a980ce94461a4f6986c252621058c5d2b620c12d2",
   "totalExtensoes": 5,
   "extensoes": [
     {

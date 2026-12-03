@@ -1,6 +1,6 @@
 {
   "formato": "mecanifica.catalogo-capacidades@1",
-  "assinatura": "sha256:13eac018991f48b1601e586aa3b49db714fb12e7cc446e3b97d3f89211052f5b",
+  "assinatura": "sha256:84e7bf2ab55a9ff8695886f9b14bfac3baf1f24e04b215e874c09f23ec960754",
   "modulos": [
     {
       "id": "mecanifica.motor.nucleo",
@@ -2606,7 +2606,7 @@
       }
     }
   ],
-  "assinaturaComExtensoes": "sha256:630d4f566bd5e1ec640db473512a8f1c260c3585cc54df616c48a04d41285b7b",
+  "assinaturaComExtensoes": "sha256:b913a8f13379470dbd4bd69a980ce94461a4f6986c252621058c5d2b620c12d2",
   "extensoes": [
     {
       "id": "mecanifica.operacao.articulacao",

@@ -19,7 +19,7 @@ import { criarLeituraDoPasso } from './planejador/leitura-do-passo.js';
 import { conferirLeituraDoPasso } from './planejador/leitura-declarada.js';
 import { divergenciaDaImpressao } from './planejador/impressao-do-neutro.js';
 import { essenciaisDaOperacao, recusasDeEssenciais, usoDaOperacao } from './uso-operacoes.js';
-import { criarOperacoesSubdivisao } from './operacoes/subdivisao.js';
+import { criarOperacoesSubdivisao, aplicarJuncaoDaSubdivisao } from './operacoes/subdivisao.js';
 import { criarOperacoesFriso } from './operacoes/friso.js';
 import { criarOperacoesPrimitivasBasicas } from './operacoes/primitivas-basicas.js';
 import { criarOperacoesPrimitivasSuperficie } from './operacoes/primitivas-superficie.js';
@@ -3086,7 +3086,7 @@ const NOMES_DAS_OPERACOES = [
   'espelha', 'arranja', 'furo', 'arredondarAresta', 'filete', 'unir',
   'subtrair', 'intersectar', 'arredondarCostura', 'pincel',
   'solido', 'liso', 'material', 'parte', 'pesar', 'subdivisao', 'friso',
-  'aberturaPorContorno', 'limparLascas', 'aparar', 'divisaoPorContorno', 'juntarSubdivisao',
+  'aberturaPorContorno', 'limparLascas', 'aparar', 'divisaoPorContorno',
 ];
 export const OPS = Object.freeze(Object.fromEntries(NOMES_DAS_OPERACOES.map((nome) => [nome, OPS_IMPLEMENTADAS[nome]])));
 
@@ -3944,6 +3944,8 @@ export function nucleo(PASSOS, PARAMS = {}, TOPO = {}, MATERIAIS = {}, ESQUELETO
       else guardadosNestaExecucao.push(chavesDoPrefixo[i]);
     }
   });
+  /* depois do último passo: a junção dos filhos coplanares que nenhum passo tocou, só nas subdivisões com `juntar: true` (`operacoes/subdivisao.js`) */
+  aplicarJuncaoDaSubdivisao(st);
   aplicarHierarquiaDasPartes(st);
   /* a cópia no lugar que nenhum passo consumiu nem mexeu é uma casca dupla em cima da fonte */
   for (const [id, registros] of st.origens) {
