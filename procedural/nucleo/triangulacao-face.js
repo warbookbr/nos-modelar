@@ -79,7 +79,7 @@ function orelhas(pts, nm, degenerado) {
     saida.push([resto[(achou + m - 1) % m], resto[achou], resto[(achou + 1) % m]]);
     resto.splice(achou, 1);
   }
-  if (degenerado(pts[resto[0]], pts[resto[1]], pts[resto[2]])) return null;
+  if (degenerado(pts[resto[0]], pts[resto[1]], pts[resto[2]]) || !(dot(cruz(sub(pts[resto[1]], pts[resto[0]]), sub(pts[resto[2]], pts[resto[0]])), nm) > 0)) return null;
   saida.push([resto[0], resto[1], resto[2]]);
   return saida;
 }
@@ -101,7 +101,8 @@ export function triangularSemDegenerado(pts, degenerado = null) {
   const zero = dele(0);
   let maior = 0;
   for (let i = 0; i < n; i++) { const d = sub(pts[(i + 1) % n], pts[i]); maior = Math.max(maior, Math.hypot(d[0], d[1], d[2])); }
-  const piso = -1e-9 * maior * maior * Math.hypot(nm[0], nm[1], nm[2]);
+  /* o produto escalar com `nm` (dobro da área da face) vale o dobro da área do triângulo vezes |nm|: o piso de 1e-9 da maior aresta ao quadrado, em área, é 2e-9 aqui */
+  const piso = -2e-9 * maior * maior * Math.hypot(nm[0], nm[1], nm[2]);
   const naoInvertido = (t) => t.every(([i, j, k]) => dot(cruz(sub(pts[j], pts[i]), sub(pts[k], pts[i])), nm) >= piso);
   if (serve(zero, false) && naoInvertido(zero)) return zero;
   for (let c = 1; c < n; c++) { const t = dele(c); if (serve(t, true)) return t; }

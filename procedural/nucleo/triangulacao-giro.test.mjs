@@ -55,4 +55,19 @@ describe('triangulação com o giro da face', () => {
       }
     }
   });
+
+  it('a face de volta cruzada, que nenhuma triangulação serve, sai igual ao leque do canto 0 de antes, com a mesma área fora', () => {
+    const gravata = [[0, 0, 0], [3, 2, 0], [3, 0, 0], [0, 1, 0]];
+    const pentagono = [[0, 0, 0], [4, 3, 0], [4, 0, 0], [0, 2, 0], [-1, 1, 0]];
+    for (const base of [gravata, pentagono]) {
+      for (let r = 0; r < base.length; r++) {
+        const pts = [...base.slice(r), ...base.slice(0, r)];
+        const antes = leque0(pts);
+        if (Math.min(...areas(pts, antes)) >= 0) continue;
+        expect(Math.min(...areas(pts, triangularSemDegenerado(pts)))).toBeLessThan(0);   // sem solução
+        expect(triangularSemDegenerado(pts)).toEqual(antes);
+        expect(triangularFace(pts)).toEqual(antes);
+      }
+    }
+  });
 });

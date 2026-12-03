@@ -199,8 +199,8 @@ export function motivoDeFaceDegenerada(forma) {
 }
 
 /** O motivo da recusa quando a triangulação do núcleo parte alguma face da forma com triângulo invertido (fora do polígono), ou null. O limite é zero. */
-export function motivoDeTrianguloInvertido(forma) {
-  const m = medirTrianguloInvertido(forma);
+export function motivoDeTrianguloInvertido(forma, opcoes = {}) {
+  const m = medirTrianguloInvertido(forma, opcoes);
   if (!m.total) return null;
   return `${m.total} FACE(S) COM TRIÂNGULO INVERTIDO NA TRIANGULAÇÃO\n${m.faces.slice(0, 8).map((f) => `  face ${f.id} (${f.parte ?? 'sem parte'}, ${f.cantos} cantos, ${f.invertidos} triângulo(s) invertido(s), ${(f.areaForaM2 * 1e6).toFixed(1)} mm² fora da face)`).join('\n')}`
     + '\n  O triângulo invertido desenha, na bancada e na exportação, um pedaço que não é da face. `triangularFace` (procedural/nucleo/triangulacao-face.js) é quem parte a face; o defeito é dela, e não da receita.';
