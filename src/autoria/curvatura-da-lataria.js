@@ -26,6 +26,7 @@
  * entrada, na ordem dela, e é a mesma para a mesma entrada. */
 
 import { triangularSemDegenerado } from '../../procedural/nucleo/triangulacao-face.js';
+import { malhaAntesDaJuncao } from '../../procedural/nucleo/subdivisao.js';
 
 export const RAIO_PADRAO = 0.02;           // m: o `--raio-mm 20` do script
 export const ANGULO_DA_BORDA = 60;          // graus: a dobra viva acima disto não tem curvatura de superfície
@@ -70,7 +71,10 @@ function alturaMinima(a, b, c) {
  * posições (Float64Array, m) na ordem dos ids de vértice, os triângulos por índice, o nome da parte de cada triângulo e o id do
  * vértice neutro de cada posição, que liga a saída aos cantos da cena pelo atributo `origemVertice`.
  */
-export function malhaDoNeutro(neutro, { tolerancia = 0.001 } = {}) {
+export function malhaDoNeutro(entregue, { tolerancia = 0.001 } = {}) {
+  /* a curvatura é da malha de antes da junção dos filhos coplanares (`juntar` do passo `subdivisao`): o leque da face juntada muda os pesos
+     de cotangente e a escala, e a pessoa vê a mesma vista com e sem a opção. Sem junção, é o neutro como veio. */
+  const neutro = entregue.chapas?.some((c) => c.juncao?.filhos) ? malhaAntesDaJuncao(entregue) : entregue;
   const ids = [...neutro.V.keys()].sort((a, b) => a - b);
   const indice = new Map(ids.map((id, i) => [id, i]));
   const posicoes = new Float64Array(3 * ids.length);

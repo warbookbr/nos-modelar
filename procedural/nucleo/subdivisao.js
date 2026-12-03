@@ -1885,3 +1885,29 @@ export function juntarFilhosCoplanares({ V, F }, grupos, { protegidos = new Set(
   }
   return { ...stats, destinos, tirados };
 }
+
+/** malhaAntesDaJuncao({ V, F, chapas }) -> { V, F }: a malha como era antes de `juntarFilhosCoplanares`, refeita pelo registro que a junção
+ *  deixa em `chapas[].juncao` (`filhos`: o `ids` e o `vs` de cada grupo que juntou, e `tirados`: a posição de cada vértice que saiu).
+ *  A face juntada (a de menor id do grupo) volta a ser os filhos, cada um com o id e o `vs` de antes e os atributos da face juntada; os
+ *  vértices tirados voltam com a posição guardada. Não muda o neutro de entrada; sem registro, devolve cópias rasas das mesmas faces.
+ *  Só as `quebras` (a marca de sombra das arestas) não voltam: o registro não as guarda, e nenhuma medida de superfície as lê. */
+export function malhaAntesDaJuncao({ V, F, chapas = [] }) {
+  const grupos = new Map();
+  const V2 = new Map(V);
+  for (const chapa of chapas) {
+    const j = chapa.juncao;
+    if (!j) continue;
+    for (const g of j.filhos ?? []) grupos.set(g.ids[0], g);
+    for (const [id, pos] of Object.entries(j.tirados ?? {})) V2.set(Number(id), [...pos]);
+  }
+  if (!grupos.size) return { V: V2, F: new Map(F) };
+  const F2 = new Map();
+  for (const [id, f] of F) {
+    const g = grupos.get(f.id ?? id);
+    if (!g) { F2.set(id, f); continue; }
+    const { quebras, ...atributos } = f;
+    const vss = g.vs.split(';');
+    g.ids.forEach((fid, k) => F2.set(fid, { ...atributos, id: fid, vs: vss[k].split(',').map(Number) }));
+  }
+  return { V: V2, F: F2 };
+}

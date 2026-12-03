@@ -46,6 +46,7 @@ import { PNG } from 'pngjs';
 import { COR_CONCAVA, COR_CONVEXA } from '../../src/autoria/curvatura-da-lataria.js';
 import { partesDaLataria, superficieDaReceita } from '../../src/autoria/lataria.js';
 import { vincosDaMalha } from '../../src/autoria/vincos-da-malha.js';
+import { malhaAntesDaJuncao } from '../../procedural/nucleo/subdivisao.js';
 import { normalizarPlanoDeModelagem } from '../../src/autoria/plano-de-modelagem.js';
 import { doAmbiente } from '../ambiente.mjs';
 import { lerArgumentos } from './argumentos.mjs';
@@ -240,7 +241,14 @@ export async function vistasDeSuperficie(peca, {
   /* a receita e a execução vêm da mesma leitura: o esboço de lataria monta em segundos, e montá-lo três vezes era o custo da rodada */
   const receitaExecutada = async () => lida.executar();
   const nomeDoObj = lida.nome.replace(/\.esboco\.(mjs|js|json)$/, '').replace(/\.(mjs|js|json)$/, '');
-  const exportada = await exportarArquivoObj({ carregada: { receita: lida.receita, nome: nomeDoObj, neutro: (await receitaExecutada()).neutro }, saida: obj, sobrescrever: true, pularFaceSemArea: true });
+  const neutroDaPeca = (await receitaExecutada()).neutro;
+  const exportada = await exportarArquivoObj({ carregada: { receita: lida.receita, nome: nomeDoObj, neutro: neutroDaPeca }, saida: obj, sobrescrever: true, pularFaceSemArea: true });
+  /* a curvatura é da malha de antes da junção dos filhos coplanares (como a da bancada, `malhaDoNeutro`): com `juntar` na receita ela lê um OBJ refeito pelo registro */
+  let objDaCurvatura = obj;
+  if (neutroDaPeca.chapas?.some((c) => c.juncao?.filhos)) {
+    objDaCurvatura = join(destino, 'peca-antes-da-juncao.obj');
+    await exportarArquivoObj({ carregada: { receita: lida.receita, nome: nomeDoObj, neutro: { ...neutroDaPeca, ...malhaAntesDaJuncao(neutroDaPeca) } }, saida: objDaCurvatura, sobrescrever: true, pularFaceSemArea: true });
+  }
   const facesPuladas = exportada.facesPuladas ?? [];
   let partes = decidida.partes ?? null;
   if (!partes) partes = comCurvatura ? partesDaLataria((await receitaExecutada()).neutro) : [];
@@ -258,7 +266,7 @@ export async function vistasDeSuperficie(peca, {
   rodarBlender(blender, 'luz-rasante.py', ['--malha', obj, '--saida', prefixo, ...vistas], executar);
   if (comCurvatura) {
     rodarBlender(blender, 'curvatura-da-lataria.py', [
-      '--malha', obj, '--saida', prefixo, ...vistas, ...(partes.length ? ['--lataria', partes.join(',')] : []), ...argsDaFaixa,
+      '--malha', objDaCurvatura, '--saida', prefixo, ...vistas, ...(partes.length ? ['--lataria', partes.join(',')] : []), ...argsDaFaixa,
     ], executar);
   }
   const rasante = JSON.parse(readFileSync(`${prefixo}rasante.json`, 'utf8')).imagens

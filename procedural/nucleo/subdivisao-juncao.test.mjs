@@ -8,7 +8,7 @@
 import { describe, expect, it } from 'vitest';
 import { serialize, deserialize } from 'node:v8';
 import { nucleo, neutroCanonico } from './entrada.js';
-import { juntarFilhosCoplanares, TOLERANCIA_DA_JUNCAO_MM } from './subdivisao.js';
+import { juntarFilhosCoplanares, malhaAntesDaJuncao, TOLERANCIA_DA_JUNCAO_MM } from './subdivisao.js';
 import { triangularFace } from './triangulacao-face.js';
 import { manifoldCarregada } from './manifold.js';
 import { criarMemoriaEmArmazem } from './planejador/memoria-em-armazem.js';
@@ -16,7 +16,7 @@ import { divergenciaDaImpressao } from './planejador/impressao-do-neutro.js';
 import { neutroEmTexto, neutroDoTexto } from './planejador/neutro-em-texto.js';
 import { vincosDaMalha } from '../../src/autoria/vincos-da-malha.js';
 import { executarReceita } from '../../src/autoria/executar-receita.js';
-import { criarCalculadoraDaCurvatura } from '../../src/bancada/visoes/calculo-da-curvatura.js';
+import { criarCalculadoraDaCurvatura, empacotarNeutro, desempacotarNeutro } from '../../src/bancada/visoes/calculo-da-curvatura.js';
 import { superficiesDaReceita as ondulacaoDaReceita } from '../../tools/modelar/ondulacao-da-superficie.mjs';
 import { superficiesDaReceita as dobraSuperficies, dobraDaReceita } from '../../tools/modelar/dobra-da-superficie.mjs';
 
@@ -526,5 +526,77 @@ describe('o estado da junção e o cache por prefixo', () => {
     const volta = neutroDoTexto(neutroEmTexto(n));
     expect(divergenciaDaImpressao(n, volta)).toBeNull();
     expect(volta.chapas[0].juncao.externa.juntados).toBe(48);
+  });
+});
+
+/* ---------- a malha de antes da junção, refeita pelo registro (plano `gaiola rala na origem`, fatia 6) ---------- */
+
+/** A malha como a comparação a lê: as faces por id (vs e atributos, sem as quebras de sombra) e os vértices por id. */
+const aMalha = (m) => ({
+  F: [...m.F.values()].map(({ quebras, ...f }) => f).sort((a, b) => a.id - b.id),
+  V: [...m.V].sort((a, b) => a[0] - b[0]),
+});
+
+describe('malhaAntesDaJuncao: a malha sem a junção, refeita pelo registro', () => {
+  it('a malha refeita é a da execução sem a opção: os mesmos ids, o mesmo `vs`, as mesmas posições e os mesmos atributos', () => {
+    const sem = rodar({ juntar: false }), com = rodar({});
+    expect(com.F.size).toBeLessThan(sem.F.size);
+    const feita = malhaAntesDaJuncao(com);
+    expect(feita.F.size).toBe(sem.F.size);
+    expect(feita.V.size).toBe(sem.V.size);
+    expect(aMalha(feita)).toEqual(aMalha(sem));
+    expect(com.chapas[0].juncao.filhos.length).toBe(96); // 48 grupos em cada pele
+  });
+  it('não muda o neutro de entrada, e sem junção devolve a mesma malha', () => {
+    const com = rodar({}); const antes = JSON.stringify(neutroCanonico(com)); const faces = com.F.size, vertices = com.V.size;
+    malhaAntesDaJuncao(com);
+    expect(JSON.stringify(neutroCanonico(com))).toBe(antes);
+    expect([com.F.size, com.V.size]).toEqual([faces, vertices]);
+    const sem = rodar({ juntar: false });
+    expect(aMalha(malhaAntesDaJuncao(sem))).toEqual(aMalha(sem));
+  });
+  it('o defeito plantado é visto: sem o registro dos filhos, ou sem o dos vértices tirados, a malha refeita não é a de antes', () => {
+    const sem = rodar({ juntar: false }); const com = rodar({});
+    const semFilhos = { V: com.V, F: com.F, chapas: [{ juncao: { tirados: com.chapas[0].juncao.tirados } }] };
+    expect(aMalha(malhaAntesDaJuncao(semFilhos))).not.toEqual(aMalha(sem));
+    const semTirados = { V: com.V, F: com.F, chapas: [{ juncao: { filhos: com.chapas[0].juncao.filhos } }] };
+    expect(aMalha(malhaAntesDaJuncao(semTirados))).not.toEqual(aMalha(sem));
+  });
+  it('o registro vai a texto e volta, e a malha refeita da volta é a mesma', () => {
+    const sem = rodar({ juntar: false });
+    const volta = neutroDoTexto(neutroEmTexto(rodar({})));
+    expect(aMalha(malhaAntesDaJuncao(volta))).toEqual(aMalha(sem));
+  });
+});
+
+describe('a vista de curvatura da bancada é a mesma com e sem a opção `juntar`', () => {
+  const calcular = (cfg, pelaEmbalagem = false) => {
+    const r = { PARAMS: chapa(cfg).P, PASSOS: chapa(cfg).PASSOS };
+    const ex = executarReceita(r); const lista = vincosDaMalha(r, ex, { comIds: true });
+    const neutro = pelaEmbalagem ? desempacotarNeutro(empacotarNeutro(ex.neutro)) : ex.neutro;
+    return criarCalculadoraDaCurvatura()({ vincos: { pontas: lista.flatMap((v) => v.ids), nomes: lista.map((v) => v.nome) }, lataria: null, neutro });
+  };
+  it('a escala, a cor (a curvatura H) de cada vértice e os vincos tirados da escala saem iguais, na chapa de faces planas e curvas', () => {
+    const sem = calcular({ juntar: false }), com = calcular({});
+    expect(sem.escala).toBeGreaterThan(0.1);
+    expect(com.escala).toBe(sem.escala);
+    expect(Array.from(com.ids)).toEqual(Array.from(sem.ids));
+    expect(Array.from(com.cores)).toEqual(Array.from(sem.cores));
+    expect(com.vincos).toEqual(sem.vincos);
+    expect(com.faixa).toBe(sem.faixa);
+    expect(com.contagens).toEqual(sem.contagens);
+  });
+  it('a mesma conta passa pela embalagem do trabalhador, que leva o registro da junção', () => {
+    const sem = calcular({ juntar: false }), com = calcular({}, true);
+    expect(com.escala).toBe(sem.escala);
+    expect(Array.from(com.cores)).toEqual(Array.from(sem.cores));
+    expect(com.vincos).toEqual(sem.vincos);
+  });
+  it('o controle: a conta sobre a malha entregue (sem refazer o antes) muda, e o teste a acusa', () => {
+    const sem = calcular({ juntar: false });
+    const neutro = executarReceita({ PARAMS: chapa({}).P, PASSOS: chapa({}).PASSOS }).neutro;
+    const entregue = { ...neutro, chapas: neutro.chapas.map((c) => ({ ...c, juncao: { tirados: c.juncao.tirados } })) };
+    const c = criarCalculadoraDaCurvatura()({ vincos: null, lataria: null, neutro: entregue });
+    expect(Array.from(c.cores)).not.toEqual(Array.from(sem.cores));
   });
 });

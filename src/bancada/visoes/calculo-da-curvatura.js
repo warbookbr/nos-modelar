@@ -50,11 +50,13 @@ export function empacotarNeutro(neutro) {
     }
     f++;
   }
-  return { idsV, P, idsF, cantos, vs, parteDaFace, partes, buffers: [idsV.buffer, P.buffer, idsF.buffer, cantos.buffer, vs.buffer, parteDaFace.buffer] };
+  /* o registro da junção dos filhos coplanares (`chapas[].juncao`: filhos e tirados) vai por cópia: a conta refaz a malha de antes da junção e acha os vértices tirados dos vincos */
+  const chapas = (neutro.chapas ?? []).filter((c) => c.juncao).map((c) => ({ passo: c.passo, juncao: c.juncao }));
+  return { idsV, P, idsF, cantos, vs, parteDaFace, partes, chapas, buffers: [idsV.buffer, P.buffer, idsF.buffer, cantos.buffer, vs.buffer, parteDaFace.buffer] };
 }
 
 /** O estado neutro (`V`, `F`) de volta dos vetores de `empacotarNeutro`, com o que `malhaDoNeutro` e `vincosDaMalha` leem. */
-export function desempacotarNeutro({ idsV, P, idsF, cantos, vs, parteDaFace, partes }) {
+export function desempacotarNeutro({ idsV, P, idsF, cantos, vs, parteDaFace, partes, chapas = [] }) {
   const V = new Map();
   for (let i = 0; i < idsV.length; i++) V.set(idsV[i], [P[3 * i], P[3 * i + 1], P[3 * i + 2]]);
   const F = new Map();
@@ -66,7 +68,7 @@ export function desempacotarNeutro({ idsV, P, idsF, cantos, vs, parteDaFace, par
     F.set(idsF[f], face);
     k += n;
   }
-  return { V, F };
+  return { V, F, chapas };
 }
 
 /**
