@@ -1726,3 +1726,158 @@ export function medirLinhasNoLimite(gaiola, linhas, { faixa = null, amostras = 4
     };
   });
 }
+
+/* ---------- a junção exata dos filhos coplanares da subdivisão ---------- */
+
+/* A subdivisão multiplica cada face da gaiola por quatro por nível, plana ou curva. Onde a gaiola é plana, os filhos de uma face dela são
+   coplanares, e a face da gaiola inteira, com a borda dos filhos, é a mesma superfície com a contagem de triângulos de uma face só.
+
+   `juntarFilhosCoplanares` roda DEPOIS do último passo da receita, com a malha final do neutro, e junta só o que nenhum passo tocou:
+   o grupo cujos filhos existem todos com o `vs` que o passo da subdivisão entregou (a abertura, o friso e a booleana reescrevem o `vs`
+   ou trocam o id da face que cortam, e o grupo cortado fica como está). Por isso a abertura, o friso e a booleana veem a malha
+   uniforme de sempre, e o resultado é exato: os filhos juntados são coplanares na tolerância declarada, e a face juntada tem a mesma
+   superfície que os filhos tinham.
+
+   Um grupo junta quando, nesta ordem de recusa:
+     - todo filho existe com o `vs` registrado (senão `incompletos`);
+     - todo filho tem os mesmos atributos além do `vs`, do id e das quebras: cor, material, parte, liso, solido, tinta (`atributosDiferentes`);
+     - os vértices dos filhos ficam a até `toleranciaMm` do plano do primeiro e todo filho olha para o lado dele (`naoCoplanares`);
+     - a união dos filhos tem um laço de borda só (`semLaco`: a união com furo, pinça ou mais de um laço fica uniforme);
+     - os vértices de dentro do laço não são usados por nenhuma outra face (`usadosPorFora`) nem são vértices protegidos (`protegidos`:
+       os que outra parte do estado cita, como os da curva declarada e os com peso de osso).
+   O laço da face juntada leva TODOS os vértices da borda dos filhos, porque a face vizinha, juntada ou não, continua ligada a eles sem aresta
+   em T. Depois, o vértice que só duas faces juntadas usam, com os mesmos dois vizinhos nas duas, sai das duas, desde que a face continue
+   simples (nenhum vértice dela dentro do triângulo que o corte tira) e o vértice não seja protegido: é o meio da aresta da gaiola entre duas
+   faces planas. As `quebras` das arestas do laço ficam na face juntada; a de uma aresta que o corte do vértice funde em uma só (as duas
+   metades quebradas) vira a quebra da aresta inteira, e a que sobra com só uma das metades quebradas sai (o fim de um vinco).
+
+   Muda `V` e `F` no lugar e devolve as contagens; determinística (a ordem dos grupos e a dos ids), sem relógio nem aleatório, e sem saber de
+   que objeto vêm as faces. `grupos` é uma lista de grupos, cada um uma lista de pares [id do filho, `vs` entregue em texto, ids separados por
+   vírgula] na ordem do passo; `registrarGruposDaJuncao` (operação `subdivisao`) é quem os guarda. */
+export const TOLERANCIA_DA_JUNCAO_MM = 1e-6;
+
+const jSub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const jDot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const jCruz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const jNorma = (a) => Math.hypot(a[0], a[1], a[2]);
+
+/** A normal de Newell do polígono: o comprimento dela é o dobro da área. */
+function normalDeNewell(pts) {
+  const n = [0, 0, 0];
+  for (let k = 0; k < pts.length; k++) {
+    const p = pts[k], q = pts[(k + 1) % pts.length];
+    n[0] += (p[1] - q[1]) * (p[2] + q[2]); n[1] += (p[2] - q[2]) * (p[0] + q[0]); n[2] += (p[0] - q[0]) * (p[1] + q[1]);
+  }
+  return n;
+}
+
+/* Os filhos são coplanares a `toleranciaMm` (as posições estão em metro) e olham para o mesmo lado do primeiro? */
+function sobreOMesmoPlano(listas, toleranciaMm) {
+  const n0 = normalDeNewell(listas[0]); const l0 = jNorma(n0);
+  if (!(l0 > 0)) return false;
+  const u = [n0[0] / l0, n0[1] / l0, n0[2] / l0]; const p0 = listas[0][0];
+  for (const pts of listas) {
+    for (const p of pts) if (Math.abs(jDot(jSub(p, p0), u)) * 1000 > toleranciaMm) return false;
+    if (jDot(normalDeNewell(pts), u) <= 0) return false;
+  }
+  return true;
+}
+
+/* A borda da união das faces (listas de ids de vértice, no mesmo enrolamento): o laço único, ou null quando são vários ou o laço se pinça. */
+function bordaDaUniao(faces) {
+  const dirigidas = new Set();
+  for (const f of faces) for (let k = 0; k < f.length; k++) dirigidas.add(`${f[k]}>${f[(k + 1) % f.length]}`);
+  const proximo = new Map(); let total = 0;
+  for (const f of faces) for (let k = 0; k < f.length; k++) {
+    const a = f[k], b = f[(k + 1) % f.length];
+    if (dirigidas.has(`${b}>${a}`)) continue;
+    if (proximo.has(a)) return null;
+    proximo.set(a, b); total++;
+  }
+  if (!total) return null;
+  const inicio = proximo.keys().next().value; const laco = [inicio];
+  for (let v = proximo.get(inicio); v !== inicio; v = proximo.get(v)) { if (v === undefined || laco.length > total) return null; laco.push(v); }
+  return laco.length === total ? laco : null;
+}
+
+const SEM_ATRIBUTO = new Set(['id', 'vs', 'quebras']);
+function mesmosAtributos(a, b) {
+  const chaves = new Set([...Object.keys(a), ...Object.keys(b)]);
+  for (const c of chaves) {
+    if (SEM_ATRIBUTO.has(c) || a[c] === b[c]) continue;
+    if (typeof a[c] !== 'object' || typeof b[c] !== 'object' || JSON.stringify(a[c]) !== JSON.stringify(b[c])) return false;
+  }
+  return true;
+}
+
+export function juntarFilhosCoplanares({ V, F }, grupos, { protegidos = new Set(), toleranciaMm = TOLERANCIA_DA_JUNCAO_MM } = {}) {
+  const contagem = () => ({ grupos: 0, juntados: 0, incompletos: 0, atributosDiferentes: 0, naoCoplanares: 0, semLaco: 0, usadosPorFora: 0, protegidos: 0, facesTiradas: 0, verticesDeDentro: 0 });
+  const stats = { ...contagem(), verticesDeDuasTirados: 0, verticesDeDuasQueFicam: 0 };
+  const destinos = [];
+  const incidencia = new Map();
+  for (const f of F.values()) for (const v of f.vs) incidencia.set(v, (incidencia.get(v) ?? 0) + 1);
+  const juntadas = new Set();
+  for (const g of grupos) {
+    stats.grupos++;
+    const filhos = g.map(([id, vs]) => [F.get(id), vs]);
+    if (!filhos.every(([f, vs]) => f !== undefined && f.vs.join(',') === vs)) { stats.incompletos++; destinos.push('incompletos'); continue; }
+    const faces = filhos.map(([f]) => f);
+    if (!faces.every((f) => mesmosAtributos(faces[0], f))) { stats.atributosDiferentes++; destinos.push('atributosDiferentes'); continue; }
+    const vss = faces.map((f) => f.vs);
+    if (!sobreOMesmoPlano(vss.map((vs) => vs.map((v) => V.get(v))), toleranciaMm)) { stats.naoCoplanares++; destinos.push('naoCoplanares'); continue; }
+    const laco = bordaDaUniao(vss);
+    if (!laco) { stats.semLaco++; destinos.push('semLaco'); continue; }
+    const noLaco = new Set(laco); const dentro = new Set(vss.flat().filter((v) => !noLaco.has(v)));
+    let usado = false, protegido = false;
+    for (const v of dentro) {
+      if (protegidos.has(v)) protegido = true;
+      let n = 0; for (const vs of vss) for (const x of vs) if (x === v) n++;
+      if (n !== incidencia.get(v)) usado = true;
+    }
+    if (protegido) { stats.protegidos++; destinos.push('protegidos'); continue; }
+    if (usado) { stats.usadosPorFora++; destinos.push('usadosPorFora'); continue; }
+    const [primeiro, ...resto] = faces; const arestas = new Set(laco.map((v, k) => `${v},${laco[(k + 1) % laco.length]}`));
+    const quebras = [];
+    for (const f of faces) for (const q of f.quebras ?? []) if (arestas.has(`${q[0]},${q[1]}`) || arestas.has(`${q[1]},${q[0]}`)) quebras.push(q);
+    primeiro.vs = laco; if (quebras.length) primeiro.quebras = quebras; else delete primeiro.quebras;
+    for (const f of resto) F.delete(f.id);
+    for (const v of dentro) V.delete(v);
+    juntadas.add(primeiro.id); destinos.push('juntados');
+    stats.juntados++; stats.facesTiradas += resto.length; stats.verticesDeDentro += dentro.size;
+  }
+  /* o vértice que só duas faces juntadas usam, com os mesmos dois vizinhos */
+  const usos = new Map();
+  for (const f of F.values()) for (const v of f.vs) { const l = usos.get(v); if (l) l.push(f); else usos.set(v, [f]); }
+  const candidatos = new Set();
+  for (const id of juntadas) for (const v of F.get(id).vs) candidatos.add(v);
+  for (const v of [...candidatos].sort((x, y) => (x < y ? -1 : x > y ? 1 : 0))) {
+    const fs = usos.get(v);
+    if (protegidos.has(v) || fs.length !== 2 || !fs.every((f) => juntadas.has(f.id) && f.vs.length >= 4)) continue;
+    const viz = fs.map((f) => { const k = f.vs.indexOf(v), n = f.vs.length; return [f.vs[(k - 1 + n) % n], f.vs[(k + 1) % n]]; });
+    if (!(viz[0][0] === viz[1][1] && viz[0][1] === viz[1][0])) { stats.verticesDeDuasQueFicam++; continue; }
+    let simples = true;
+    for (let q = 0; q < 2 && simples; q++) {
+      const f = fs[q]; const N = normalDeNewell(f.vs.map((x) => V.get(x))); const lN = jNorma(N);
+      const [a, b] = viz[q].map((x) => V.get(x)); const p = V.get(v);
+      const lado = (u, w, x) => jDot(jCruz(jSub(w, u), jSub(x, u)), N) / lN;
+      if (!(lado(a, p, b) > 1e-9 * Math.max(jNorma(jSub(p, a)), jNorma(jSub(b, p))) ** 2)) continue;
+      for (const x of f.vs) {
+        if (x === v || x === viz[q][0] || x === viz[q][1]) continue;
+        const c = V.get(x);
+        if (lado(a, p, c) >= 0 && lado(p, b, c) >= 0 && lado(b, a, c) >= 0) { simples = false; break; }
+      }
+    }
+    if (!simples) { stats.verticesDeDuasQueFicam++; continue; }
+    for (const f of fs) {
+      const k = f.vs.indexOf(v), n = f.vs.length; const a = f.vs[(k - 1 + n) % n], b = f.vs[(k + 1) % n];
+      f.vs = f.vs.filter((x) => x !== v);
+      if (f.quebras) {
+        const dele = f.quebras.filter((e) => e.includes(v)); f.quebras = f.quebras.filter((e) => !e.includes(v));
+        if (dele.length === 2) f.quebras.push(a < b ? [a, b] : [b, a]);
+        if (!f.quebras.length) delete f.quebras;
+      }
+    }
+    V.delete(v); stats.verticesDeDuasTirados++;
+  }
+  return { ...stats, destinos };
+}

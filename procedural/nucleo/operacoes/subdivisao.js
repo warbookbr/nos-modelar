@@ -9,8 +9,14 @@
    as arestas que descendem de um vinco vivo levam quebra de sombra (`face.quebras`), de modo que a dobra continua aresta
    mesmo onde o diedro cai abaixo do ângulo, nas pontas do vinco. `quebraNosVincos: 'todos'` quebra também nos vincos de
    nitidez fracionária, e `'nenhum'` deixa só o ângulo; `liso: false` devolve as faces chapadas. Só a marca de sombra
-   muda: as posições e as faces são as mesmas com qualquer opção. */
-import { subdividirCatmullClark, espelharGaiolaEmX, costuraEmXExata, ajustarGaiolaAsMedidas, ajustarGaiolaAsMedidasComPeso, nitidezDoVinco, descendenciaDasLinhas, REGULARIZACAO_DE_CURVATURA, ARESTAS_POR_ONDA, ErroDaOnda, ONDA_MINIMA_EM_PASSOS, ONDA_MAXIMA_EM_PASSOS } from '../subdivisao.js';
+   muda: as posições e as faces são as mesmas com qualquer opção.
+
+   A JUNÇÃO. Com `juntar: true`, o passo registra os filhos de cada face da gaiola, por pele, com o `vs` que entregou
+   (`st.juncoes`), e a operação `juntarSubdivisao`, que a receita declara como último passo, junta depois de todos os passos
+   os filhos coplanares que nenhum passo tocou (`juntarFilhosCoplanares`, em `subdivisao.js`). A abertura, o friso e a
+   booleana veem a malha uniforme de sempre; só o neutro final sai com a face da gaiola inteira onde ela é plana. Sem
+   `juntar`, o passo não registra nada e a saída é a de antes. */
+import { subdividirCatmullClark, juntarFilhosCoplanares, espelharGaiolaEmX, costuraEmXExata, ajustarGaiolaAsMedidas, ajustarGaiolaAsMedidasComPeso, nitidezDoVinco, descendenciaDasLinhas, REGULARIZACAO_DE_CURVATURA, ARESTAS_POR_ONDA, ErroDaOnda, ONDA_MINIMA_EM_PASSOS, ONDA_MAXIMA_EM_PASSOS } from '../subdivisao.js';
 import { espessarSuperficie, ErroDaEspessura } from '../espessura.js';
 import { valorDoLiso } from '../liso-por-angulo.js';
 
@@ -437,6 +443,11 @@ export function criarOperacoesSubdivisao({ BLOCO, FAIXA_ESTENDIDA, idDoPasso, co
       if (lidas.erro) return grita(st, i, 'subdivisao', 'curvas', lidas.erro);
       curvasDeclaradas = lidas.curvas;
     }
+    if (a.juntar != null && a.juntar !== true && a.juntar !== false) return grita(st, i, 'subdivisao', 'juntar', `juntar só aceita true (os filhos coplanares de cada face da gaiola viram uma face só depois do último passo, pela operação juntarSubdivisao) ou false, e veio ${JSON.stringify(a.juntar)}`);
+    if (a.juntar === true) {
+      if (!(Math.trunc(st.num(a.niveis ?? 2)) > 0)) return grita(st, i, 'subdivisao', 'juntar', 'juntar precisa de niveis maior que zero: com nível 0 a superfície é a própria gaiola e não há filho para juntar');
+      if (st.passos?.at(-1)?.[0] !== 'juntarSubdivisao') return grita(st, i, 'subdivisao', 'juntar', "juntar pede que o último passo da receita seja juntarSubdivisao (sem argumentos), que junta depois de todos os passos; acrescente ['juntarSubdivisao'] ao fim da receita, ou tire juntar");
+    }
     let r;
     let gruposDaGaiola = null;
     try {
@@ -477,6 +488,19 @@ export function criarOperacoesSubdivisao({ BLOCO, FAIXA_ESTENDIDA, idDoPasso, co
     }
     const limite = BLOCO + FAIXA_ESTENDIDA;
     if (r.vertices.length > limite || r.faces.length > limite) return grita(st, i, 'subdivisao', 'niveis', `a subdivisão gera ${r.vertices.length} vértices e ${r.faces.length} faces, acima do limite do passo (${limite})`);
+    /* a junção: os filhos de cada face da gaiola, por pele, com o `vs` entregue; só os grupos de mais de um filho. Calculado antes de gravar a malha, para a recusa não deixar o passo pela metade. */
+    let gruposDaJuncao = null;
+    if (a.juntar === true) {
+      const dono = donoDasFaces(gaiola.faces, Math.trunc(st.num(a.niveis ?? 2)));
+      const peles = partes ? [['externa', partes.externa], ['interna', partes.interna]] : [['superficie', r.faces.map((_, k) => k)]];
+      gruposDaJuncao = [];
+      for (const [nome, indices] of peles) {
+        if (indices.length !== dono.length) return grita(st, i, 'subdivisao', 'juntar', `a pele ${nome} tem ${indices.length} faces e a descendência da gaiola ${dono.length}`);
+        const porFace = new Map();
+        indices.forEach((k, j) => { const lista = porFace.get(dono[j]); const filho = [idDoPasso(i, k), r.faces[k].map((v) => idDoPasso(i, v)).join(',')]; if (lista) lista.push(filho); else porFace.set(dono[j], [filho]); });
+        gruposDaJuncao.push({ passo: i, pele: nome, grupos: [...porFace.values()].filter((g) => g.length > 1) });
+      }
+    }
     r.vertices.forEach((p, k) => addV(st, idDoPasso(i, k), p));
     const facesSaida = r.faces.map((f, k) => { const id = idDoPasso(i, k); addF(st, id, f.map((v) => idDoPasso(i, v))); return id; });
     if (liso !== false) {
@@ -506,6 +530,7 @@ export function criarOperacoesSubdivisao({ BLOCO, FAIXA_ESTENDIDA, idDoPasso, co
        declarada, para a medida da emenda ler a curva, e não a borda entre as partes. */
     const indiceDoNome = new Map();
     declarados.forEach((v, k) => { if (typeof v === 'string') indiceDoNome.set(v, k); });
+    if (gruposDaJuncao) (st.juncoes ??= []).push(...gruposDaJuncao);
     (st.chapas ??= []).push({
       passo: i, origemId: a.origemId ?? null, declarados: declarados.map((v) => (typeof v === 'string' ? v : null)), indiceDoNome,
       faces: gaiola.faces.map((f) => [...f]), vertices: gaiola.vertices.map((p) => [...p]), nVertices: gaiola.vertices.length,
@@ -514,6 +539,26 @@ export function criarOperacoesSubdivisao({ BLOCO, FAIXA_ESTENDIDA, idDoPasso, co
       vincos: gaiola.vincos.map((v) => [...v]), cantos: [...(gaiola.cantos ?? [])], borda: a.borda ?? 'suave',
       ...(curvasDeclaradas ? { curvas: curvasDaMalha(curvasDeclaradas, gaiola, Math.trunc(st.num(a.niveis ?? 2)), (k) => idDoPasso(i, k)) } : {}),
     });
+  },
+  /* A operação final da junção: sem argumentos, só como último passo, aplica `juntarFilhosCoplanares` aos grupos que os passos subdivisao
+     com `juntar: true` registraram. O que a receita deixa em outro lugar do estado e a junção não pode apagar fica protegido: os vértices
+     das curvas declaradas da chapa, os que levam peso de osso e os que uma fusão (`merges`) deixou como destino. O resumo por pele (grupos
+     e o motivo de cada um que não juntou) fica em `chapas[].juncao`. */
+  juntarSubdivisao(st, a, i) {
+    if (i !== st.passos.length - 1) return grita(st, i, 'juntarSubdivisao', null, 'juntarSubdivisao tem de ser o último passo da receita: ela junta depois de todos os passos, e um passo depois dela leria a malha sem os filhos');
+    if (!st.juncoes?.length) return grita(st, i, 'juntarSubdivisao', null, 'nenhum passo subdivisao declara juntar: true; declare a opção no passo da chapa, ou tire juntarSubdivisao');
+    const protegidos = new Set();
+    for (const chapa of st.chapas ?? []) for (const c of chapa.curvas ?? []) for (const id of c.ids) protegidos.add(id);
+    for (const v of st.pesos?.keys() ?? []) protegidos.add(v);
+    for (const m of st.merges ?? []) protegidos.add(m.para);
+    const r = juntarFilhosCoplanares(st, st.juncoes.flatMap((j) => j.grupos), { protegidos });
+    let k = 0;
+    for (const j of st.juncoes) {
+      const resumo = { grupos: j.grupos.length, juntados: 0, incompletos: 0, atributosDiferentes: 0, naoCoplanares: 0, semLaco: 0, usadosPorFora: 0, protegidos: 0, facesTiradas: 0 };
+      for (const g of j.grupos) { const destino = r.destinos[k++]; resumo[destino]++; if (destino === 'juntados') resumo.facesTiradas += g.length - 1; }
+      const chapa = st.chapas.find((c) => c.passo === j.passo);
+      if (chapa) (chapa.juncao ??= {})[j.pele] = resumo;
+    }
   },
   };
 }
