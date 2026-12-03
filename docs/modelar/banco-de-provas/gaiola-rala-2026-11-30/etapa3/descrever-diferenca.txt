@@ -1,0 +1,68 @@
+4c4
+< partes: 127   faces: 242779   vértices: 241060   faces sem identidade: 0   órfãos: 0   portas: 0
+---
+> partes: 127   faces: 197813   vértices: 198574   faces sem identidade: 0   órfãos: 0   portas: 0
+58,61c58,61
+< aroFarolDireito                 carroceria                     interpenetra  interpenetra     z   0.048960  -0.408233  -0.252118  -0.048960
+< aroFarolDireito                 farolDireito                   interpenetra  interpenetra     z   0.046693  -0.396743  -0.240238  -0.046693
+< aroFarolEsquerdo                carroceria                     interpenetra  interpenetra     z   0.049146  -0.408233  -0.252190  -0.049146
+< aroFarolEsquerdo                farolEsquerdo                  interpenetra  interpenetra     z   0.046693  -0.396743  -0.241914  -0.046693
+---
+> aroFarolDireito                 carroceria                     interpenetra  interpenetra     z   0.048960  -0.408228  -0.252118  -0.048960
+> aroFarolDireito                 farolDireito                   interpenetra  interpenetra     z   0.046693  -0.396738  -0.240238  -0.046693
+> aroFarolEsquerdo                carroceria                     interpenetra  interpenetra     z   0.049146  -0.408228  -0.252190  -0.049146
+> aroFarolEsquerdo                farolEsquerdo                  interpenetra  interpenetra     z   0.046693  -0.396738  -0.241914  -0.046693
+68c68
+< baseRetrovisorDireita           borrachaPortaCabineDireita     interpenetra  interpenetra     z   0.006000  -0.020243  -0.254674  -0.006000
+---
+> baseRetrovisorDireita           borrachaPortaCabineDireita     interpenetra  interpenetra     z   0.006000  -0.020242  -0.254659  -0.006000
+71c71
+< baseRetrovisorEsquerda          borrachaPortaCabineEsquerda    interpenetra  interpenetra     z   0.006000  -0.020241  -0.254629  -0.006000
+---
+> baseRetrovisorEsquerda          borrachaPortaCabineEsquerda    interpenetra  interpenetra     z   0.006000  -0.020240  -0.254590  -0.006000
+76c76
+< borrachaPortaCabineDireita      carroceria                     interpenetra  interpenetra     x   0.046483  -0.046483  -0.629288  -0.753536
+---
+> borrachaPortaCabineDireita      carroceria                     interpenetra  interpenetra     x   0.046483  -0.046483  -0.629272  -0.753536
+78,79c78,79
+< borrachaPortaCabineDireita      vidroPortaCabineDireita        interpenetra  interpenetra     x   0.042551  -0.042551  -0.590187  -0.714474
+< borrachaPortaCabineEsquerda     carroceria                     interpenetra  interpenetra     x   0.046482  -0.046482  -0.629243  -0.753536
+---
+> borrachaPortaCabineDireita      vidroPortaCabineDireita        interpenetra  interpenetra     x   0.042550  -0.042550  -0.590187  -0.714474
+> borrachaPortaCabineEsquerda     carroceria                     interpenetra  interpenetra     x   0.046481  -0.046481  -0.629204  -0.753536
+81c81
+< borrachaPortaCabineEsquerda     vidroPortaCabineEsquerda       interpenetra  interpenetra     x   0.042551  -0.042551  -0.590187  -0.714474
+---
+> borrachaPortaCabineEsquerda     vidroPortaCabineEsquerda       interpenetra  interpenetra     x   0.042550  -0.042550  -0.590187  -0.714474
+92,93c92,93
+< carroceria                      farolDireito                   interpenetra  interpenetra     z   0.065505  -0.396743  -0.240238  -0.065505
+< carroceria                      farolEsquerdo                  interpenetra  interpenetra     z   0.065505  -0.396743  -0.241914  -0.065505
+---
+> carroceria                      farolDireito                   interpenetra  interpenetra     z   0.065505  -0.396738  -0.240238  -0.065505
+> carroceria                      farolEsquerdo                  interpenetra  interpenetra     z   0.065505  -0.396738  -0.241914  -0.065505
+98c98
+< carroceria                      grade                          interpenetra  interpenetra     z   0.098844  -0.840001  -0.361122  -0.098844
+---
+> carroceria                      grade                          interpenetra  interpenetra     z   0.098844  -0.840001  -0.361722  -0.098844
+135,136c135,136
+< colunaJanelaDireita             vidroPortaCabineDireita        interpenetra  interpenetra     x   0.042413  -0.042413  -0.590187  -0.077928
+< colunaJanelaEsquerda            vidroPortaCabineEsquerda       interpenetra  interpenetra     x   0.042413  -0.042413  -0.590187  -0.077928
+---
+> colunaJanelaDireita             vidroPortaCabineDireita        interpenetra  interpenetra     x   0.042412  -0.042412  -0.590187  -0.077928
+> colunaJanelaEsquerda            vidroPortaCabineEsquerda       interpenetra  interpenetra     x   0.042412  -0.042412  -0.590187  -0.077928
+210c210
+< abaVaoPortaCabineDireita        vidroPortaCabineDireita        folga         interpenetra     x          —  -0.042551  -0.590187  -0.714474
+---
+> abaVaoPortaCabineDireita        vidroPortaCabineDireita        folga         interpenetra     x          —  -0.042550  -0.590187  -0.714474
+212c212
+< abaVaoPortaCabineEsquerda       vidroPortaCabineEsquerda       folga         interpenetra     x          —  -0.042551  -0.590187  -0.714474
+---
+> abaVaoPortaCabineEsquerda       vidroPortaCabineEsquerda       folga         interpenetra     x          —  -0.042550  -0.590187  -0.714474
+227c227
+<   carroceria: 101817 faces em 6200 dm² (16 faces/dm²), 60% da área plana
+---
+>   carroceria: 63650 faces em 6200 dm² (10 faces/dm²), 55% da área plana
+290c290
+<   grade: frisos 'abaVaoGrade'; borda de 2387,6 mm, 96,2% da borda coberta, 2 trecho(s) descoberto(s), nenhuma emenda; parcial declarada: os dois cantos de baixo do vão são vivos e ficam 24 mm abaixo do topo do para-choque, por trás da pele dele: a aba não dobra nesses 44 mm de cada lado, que nenhuma vista de frente alcança, e a lente e a aba de cima e dos lados cobrem o resto da volta; tolerância 0,5 mm
+---
+>   grade: frisos 'abaVaoGrade'; borda de 2393,4 mm, 94,1% da borda coberta, 2 trecho(s) descoberto(s), nenhuma emenda; parcial declarada: os dois cantos de baixo do vão são vivos e ficam 24 mm abaixo do topo do para-choque, por trás da pele dele: a aba não dobra nesses 44 mm de cada lado, que nenhuma vista de frente alcança, e a lente e a aba de cima e dos lados cobrem o resto da volta; tolerância 0,5 mm

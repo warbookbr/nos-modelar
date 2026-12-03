@@ -1,0 +1,293 @@
+{
+ "tolMm": 0.000001,
+ "nota": "estimativa por conta, na saída dos passos subdivisao, antes dos cortes; triPorFace é a junção por face com todos os vértices da borda",
+ "totais": {
+  "triUniforme": 352296,
+  "triPorFace": 321148,
+  "triPorRegiao": 244450,
+  "regioes": 215,
+  "comFuro": 4
+ },
+ "passos": [
+  {
+   "passo": 0,
+   "origemId": 1,
+   "triUniforme": 205688,
+   "triPorFace": 178432,
+   "triPorFaceSemDuas": 0,
+   "triPorRegiao": 108782,
+   "regioes": 135,
+   "comFuro": 4
+  },
+  {
+   "passo": 1,
+   "origemId": 50,
+   "triUniforme": 9992,
+   "triPorFace": 9672,
+   "triPorFaceSemDuas": 0,
+   "triPorRegiao": 8988,
+   "regioes": 2,
+   "comFuro": 0
+  },
+  {
+   "passo": 2,
+   "origemId": 51,
+   "triUniforme": 256,
+   "triPorFace": 248,
+   "triPorFaceSemDuas": 0,
+   "triPorRegiao": 244,
+   "regioes": 2,
+   "comFuro": 0
+  },
+  {
+   "passo": 3,
+   "origemId": 52,
+   "triUniforme": 9216,
+   "triPorFace": 8960,
+   "triPorFaceSemDuas": 0,
+   "triPorRegiao": 8500,
+   "regioes": 2,
+   "comFuro": 0
+  },
+  {
+   "passo": 4,
+   "origemId": 53,
+   "triUniforme": 464,
+   "triPorFace": 448,
+   "triPorFaceSemDuas": 0,
+   "triPorRegiao": 436,
+   "regioes": 2,
+   "comFuro": 0
+  },
+  {
+   "passo": 5,
+   "origemId": 54,
+   "triUniforme": 256,
+   "triPorFace": 248,
+   "triPorFaceSemDuas": 0,
+   "triPorRegiao": 244,
+   "regioes": 2,
+   "comFuro": 0
+  },
+  {
+   "passo": 6,
+   "origemId": 55,
+   "triUniforme": 4640,
+   "triPorFace": 4640,
+   "triPorFaceSemDuas": 0,
+   "triPorRegiao": 4640,
+   "regioes": 0,
+   "comFuro": 0
+  },
+  {
+   "passo": 7,
+   "origemId": 56,
+   "triUniforme": 4640,
+   "triPorFace": 4640,
+   "triPorFaceSemDuas": 0,
+   "triPorRegiao": 4640,
+   "regioes": 0,
+   "comFuro": 0
+  },
+  {
+   "passo": 8,
+   "origemId": 57,
+   "triUniforme": 5936,
+   "triPorFace": 5936,
+   "triPorFaceSemDuas": 0,
+   "triPorRegiao": 5936,
+   "regioes": 0,
+   "comFuro": 0
+  },
+  {
+   "passo": 9,
+   "origemId": 58,
+   "triUniforme": 5936,
+   "triPorFace": 5936,
+   "triPorFaceSemDuas": 0,
+   "triPorRegiao": 5936,
+   "regioes": 0,
+   "comFuro": 0
+  },
+  {
+   "passo": 10,
+   "origemId": 59,
+   "triUniforme": 4552,
+   "triPorFace": 4288,
+   "triPorFaceSemDuas": 0,
+   "triPorRegiao": 3902,
+   "regioes": 3,
+   "comFuro": 0
+  },
+  {
+   "passo": 11,
+   "origemId": 60,
+   "triUniforme": 4552,
+   "triPorFace": 4288,
+   "triPorFaceSemDuas": 0,
+   "triPorRegiao": 3902,
+   "regioes": 3,
+   "comFuro": 0
+  },
+  {
+   "passo": 12,
+   "origemId": 61,
+   "triUniforme": 4552,
+   "triPorFace": 4288,
+   "triPorFaceSemDuas": 0,
+   "triPorRegiao": 3902,
+   "regioes": 3,
+   "comFuro": 0
+  },
+  {
+   "passo": 13,
+   "origemId": 62,
+   "triUniforme": 4552,
+   "triPorFace": 4288,
+   "triPorFaceSemDuas": 0,
+   "triPorRegiao": 3902,
+   "regioes": 3,
+   "comFuro": 0
+  },
+  {
+   "passo": 14,
+   "origemId": 63,
+   "triUniforme": 20688,
+   "triPorFace": 20196,
+   "triPorFaceSemDuas": 0,
+   "triPorRegiao": 19184,
+   "regioes": 24,
+   "comFuro": 0
+  },
+  {
+   "passo": 15,
+   "origemId": 64,
+   "triUniforme": 14704,
+   "triPorFace": 14208,
+   "triPorFaceSemDuas": 0,
+   "triPorRegiao": 13284,
+   "regioes": 24,
+   "comFuro": 0
+  },
+  {
+   "passo": 16,
+   "origemId": 65,
+   "triUniforme": 1320,
+   "triPorFace": 968,
+   "triPorFaceSemDuas": 0,
+   "triPorRegiao": 388,
+   "regioes": 2,
+   "comFuro": 0
+  },
+  {
+   "passo": 17,
+   "origemId": 66,
+   "triUniforme": 1320,
+   "triPorFace": 968,
+   "triPorFaceSemDuas": 0,
+   "triPorRegiao": 388,
+   "regioes": 2,
+   "comFuro": 0
+  },
+  {
+   "passo": 18,
+   "origemId": 67,
+   "triUniforme": 1184,
+   "triPorFace": 928,
+   "triPorFaceSemDuas": 0,
+   "triPorRegiao": 316,
+   "regioes": 2,
+   "comFuro": 0
+  },
+  {
+   "passo": 19,
+   "origemId": 68,
+   "triUniforme": 1184,
+   "triPorFace": 928,
+   "triPorFaceSemDuas": 0,
+   "triPorRegiao": 316,
+   "regioes": 2,
+   "comFuro": 0
+  },
+  {
+   "passo": 20,
+   "origemId": 100,
+   "triUniforme": 9408,
+   "triPorFace": 9408,
+   "triPorFaceSemDuas": 0,
+   "triPorRegiao": 9408,
+   "regioes": 0,
+   "comFuro": 0
+  },
+  {
+   "passo": 23,
+   "origemId": 920,
+   "triUniforme": 152,
+   "triPorFace": 128,
+   "triPorFaceSemDuas": 0,
+   "triPorRegiao": 108,
+   "regioes": 2,
+   "comFuro": 0
+  },
+  {
+   "passo": 24,
+   "origemId": 960,
+   "triUniforme": 6480,
+   "triPorFace": 6480,
+   "triPorFaceSemDuas": 0,
+   "triPorRegiao": 6480,
+   "regioes": 0,
+   "comFuro": 0
+  },
+  {
+   "passo": 25,
+   "origemId": 961,
+   "triUniforme": 6480,
+   "triPorFace": 6480,
+   "triPorFaceSemDuas": 0,
+   "triPorRegiao": 6480,
+   "regioes": 0,
+   "comFuro": 0
+  },
+  {
+   "passo": 26,
+   "origemId": 962,
+   "triUniforme": 4160,
+   "triPorFace": 4160,
+   "triPorFaceSemDuas": 0,
+   "triPorRegiao": 4160,
+   "regioes": 0,
+   "comFuro": 0
+  },
+  {
+   "passo": 27,
+   "origemId": 963,
+   "triUniforme": 4160,
+   "triPorFace": 4160,
+   "triPorFaceSemDuas": 0,
+   "triPorRegiao": 4160,
+   "regioes": 0,
+   "comFuro": 0
+  },
+  {
+   "passo": 28,
+   "origemId": 964,
+   "triUniforme": 7912,
+   "triPorFace": 7912,
+   "triPorFaceSemDuas": 0,
+   "triPorRegiao": 7912,
+   "regioes": 0,
+   "comFuro": 0
+  },
+  {
+   "passo": 29,
+   "origemId": 965,
+   "triUniforme": 7912,
+   "triPorFace": 7912,
+   "triPorFaceSemDuas": 0,
+   "triPorRegiao": 7912,
+   "regioes": 0,
+   "comFuro": 0
+  }
+ ]
+}

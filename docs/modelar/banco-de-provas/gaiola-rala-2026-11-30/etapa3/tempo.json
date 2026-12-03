@@ -1,0 +1,187 @@
+{
+ "identidade": {
+  "execucoesS": [
+   45.9,
+   44.4
+  ],
+  "faces": 242779,
+  "triangulos": 481976,
+  "recusas": 0,
+  "porOperacaoS": {
+   "aberturaPorContorno": 14.04,
+   "subtrair": 4.03,
+   "unir": 0.76,
+   "intersectar": 0.26,
+   "limparLascas": 2.25,
+   "friso": 2.16,
+   "subdivisao": 10.23,
+   "parte": 1.48,
+   "material": 2.16
+  },
+  "maisCarosS": [
+   [
+    "91:aberturaPorContorno 2.44",
+    "0:subdivisao 1.78",
+    "92:aberturaPorContorno 1.72",
+    "338:aberturaPorContorno 1.07",
+    "438:subtrair 0.93"
+   ],
+   [
+    "91:aberturaPorContorno 2.18",
+    "92:aberturaPorContorno 1.59",
+    "0:subdivisao 1.53",
+    "338:aberturaPorContorno 1.02",
+    "372:aberturaPorContorno 0.95"
+   ]
+  ],
+  "mediaS": 45.1
+ },
+ "juncao": {
+  "execucoesS": [
+   52.2,
+   44.8
+  ],
+  "faces": 199519,
+  "triangulos": 450472,
+  "recusas": 0,
+  "porOperacaoS": {
+   "aberturaPorContorno": 15.38,
+   "subtrair": 4.61,
+   "unir": 0.88,
+   "intersectar": 0.33,
+   "limparLascas": 2.08,
+   "friso": 1.94,
+   "subdivisao": 12.5,
+   "parte": 1.15,
+   "material": 1.77
+  },
+  "maisCarosS": [
+   [
+    "91:aberturaPorContorno 3.17",
+    "0:subdivisao 2.80",
+    "92:aberturaPorContorno 1.83",
+    "354:aberturaPorContorno 1.23",
+    "378:aberturaPorContorno 1.08"
+   ],
+   [
+    "0:subdivisao 2.49",
+    "91:aberturaPorContorno 2.41",
+    "92:aberturaPorContorno 1.86",
+    "111:aberturaPorContorno 1.21",
+    "354:aberturaPorContorno 1.20"
+   ]
+  ],
+  "mediaS": 48.5
+ },
+ "normal": {
+  "execucoesS": [
+   37.5,
+   39.7
+  ],
+  "faces": 242779,
+  "triangulos": 481976,
+  "recusas": 0,
+  "porOperacaoS": {
+   "aberturaPorContorno": 14.49,
+   "subtrair": 3.94,
+   "unir": 0.79,
+   "intersectar": 0.27,
+   "limparLascas": 2.29,
+   "friso": 2.25,
+   "subdivisao": 3.26,
+   "parte": 1.49,
+   "material": 2.21
+  },
+  "maisCarosS": [
+   [
+    "91:aberturaPorContorno 2.24",
+    "0:subdivisao 1.78",
+    "92:aberturaPorContorno 1.67",
+    "378:aberturaPorContorno 1.16",
+    "384:aberturaPorContorno 0.92"
+   ],
+   [
+    "91:aberturaPorContorno 2.23",
+    "0:subdivisao 2.12",
+    "92:aberturaPorContorno 1.82",
+    "112:aberturaPorContorno 1.00",
+    "111:aberturaPorContorno 0.98"
+   ]
+  ],
+  "mediaS": 38.6
+ },
+ "semduas": {
+  "execucoesS": [
+   46,
+   40.4
+  ],
+  "faces": 197813,
+  "triangulos": 397004,
+  "recusas": 0,
+  "porOperacaoS": {
+   "aberturaPorContorno": 11.77,
+   "subtrair": 3.57,
+   "unir": 0.67,
+   "intersectar": 0.23,
+   "limparLascas": 1.7,
+   "friso": 1.69,
+   "subdivisao": 14.71,
+   "parte": 1.05,
+   "material": 1.67
+  },
+  "maisCarosS": [
+   [
+    "0:subdivisao 3.42",
+    "91:aberturaPorContorno 1.49",
+    "354:aberturaPorContorno 1.20",
+    "378:aberturaPorContorno 1.15",
+    "92:aberturaPorContorno 1.00"
+   ],
+   [
+    "0:subdivisao 2.64",
+    "91:aberturaPorContorno 1.30",
+    "378:aberturaPorContorno 0.96",
+    "92:aberturaPorContorno 0.84",
+    "354:aberturaPorContorno 0.83"
+   ]
+  ],
+  "mediaS": 43.2
+ },
+ "tirando": {
+  "execucoesS": [
+   50.9,
+   44
+  ],
+  "faces": 197962,
+  "triangulos": 408378,
+  "recusas": 0,
+  "porOperacaoS": {
+   "aberturaPorContorno": 13.6,
+   "subtrair": 3.83,
+   "unir": 0.94,
+   "intersectar": 0.32,
+   "limparLascas": 2.51,
+   "friso": 1.87,
+   "subdivisao": 13.84,
+   "parte": 1.21,
+   "material": 1.75
+  },
+  "maisCarosS": [
+   [
+    "0:subdivisao 3.60",
+    "91:aberturaPorContorno 2.12",
+    "92:aberturaPorContorno 1.31",
+    "354:aberturaPorContorno 1.21",
+    "378:aberturaPorContorno 1.20"
+   ],
+   [
+    "0:subdivisao 3.02",
+    "91:aberturaPorContorno 1.40",
+    "378:aberturaPorContorno 1.30",
+    "92:aberturaPorContorno 1.21",
+    "716:limparLascas 1.10"
+   ]
+  ],
+  "mediaS": 47.5
+ }
+}

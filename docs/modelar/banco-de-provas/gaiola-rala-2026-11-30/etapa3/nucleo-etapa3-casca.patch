@@ -1,0 +1,33 @@
+--- a/procedural/nucleo/operacoes/booleanas.js	2026-12-03 10:46:53.909334185 +0000
++++ b/procedural/nucleo/operacoes/booleanas.js	2026-12-03 10:46:53.912333186 +0000
+@@ -219,7 +219,7 @@
+ 
+   /* casca fechada e manifold, sobre polígonos de ids: devolve null ou o texto
+      do defeito */
+-  function cascaAberta(poligonos, pos) {
++  function cascaAberta(poligonos, pos, duasFaces = null) {
+     if (!poligonos.length) return 'sem nenhuma face (casca vazia)';
+     /* a aresta dirigida tem chave numérica (códigos pequenos dos ids, sem montar texto); o Map guarda a ordem de inserção, a mesma da chave de texto */
+     const dirigidas = new Map(), vinculo = new Map(), codigos = new Map(), ids = [];
+@@ -241,7 +241,8 @@
+     let naoManifold = 0;
+     for (const [v, lista] of vinculo) {
+       const prox = new Map(lista.map(([p, q]) => [q, p]));
+-      if (prox.size !== lista.length || lista.length < 3) { naoManifold++; onde ??= v; continue; }
++      /* ENSAIO DA ETAPA 3: o vértice de duas faces só passa quando é um dos que a `subdivisao` com a junção declarou (`st.verticesDaJuncao`); o laço de duas faces continua conferido abaixo */
++      if (prox.size !== lista.length || (lista.length < 3 && !(lista.length === 2 && duasFaces !== null && duasFaces.has(v)))) { naoManifold++; onde ??= v; continue; }
+       let c = lista[0][1], passos = 0;
+       do { c = prox.get(c); passos++; } while (c !== undefined && c !== lista[0][1] && passos <= lista.length);
+       if (passos !== lista.length) { naoManifold++; onde ??= v; }
+@@ -1223,7 +1224,10 @@
+       const porRepresentante = [...mantidas.map((fid) => cicloRep(st.F.get(fid).vs)), ...depois].filter((P) => new Set(P).size >= 3);
+       const porIdEscrito = [...mantidas.map((fid) => vsDaMantida.get(fid) ?? st.F.get(fid).vs), ...depois].filter((P) => new Set(P).size >= 3);
+       const casca = porRepresentante;
+-      const falha = cascaAberta(porRepresentante, pos) ?? cascaAberta(porIdEscrito, pos);
++      /* ENSAIO DA ETAPA 3: os vértices declarados pela junção, por id escrito e pelo representante da solda; sem a junção na receita a lista não existe e a conferência é a de sempre */
++      const daJuncao = st.verticesDaJuncao?.size ? st.verticesDaJuncao : null;
++      const daJuncaoPorRep = daJuncao ? new Set(idsDasEntradas.filter((v) => daJuncao.has(v)).map((v) => repDe.get(v))) : null;
++      const falha = cascaAberta(porRepresentante, pos, daJuncaoPorRep) ?? cascaAberta(porIdEscrito, pos, daJuncao);
+       if (falha && (extra?.tentativa || extra?.soCasca)) return { falhouCasca: falha };
+       if (falha && !extra && !reforco && op === 'unir') return nucleoBooleano(st, i, op, wasm, origemId, operandos, extra, { vincarCostura, origemDoOperando, reforco: true, refino });
+       /* na tentativa (os prismas em meia-esquadria), pedaço sem área também

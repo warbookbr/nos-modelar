@@ -1,0 +1,43 @@
+--- a/procedural/nucleo/operacoes/friso.js	2026-12-03 10:46:53.893106685 +0000
++++ b/procedural/nucleo/operacoes/friso.js	2026-12-03 10:46:53.896583860 +0000
+@@ -256,6 +256,12 @@
+       return { erro: ['linha', `a linha ${citar(a.linha.nome)} liga ${citar(nomes[e.indice])} a ${citar(nomes[e.indice + 1])}, que não formam aresta da gaiola; a linha segue as arestas da gaiola, como o vinco`] };
+     }
+     /* As faces da malha entregue pelo passo da superfície, na ordem dele: a face k é o id idDoPasso(passo, k). */
++    /* ENSAIO DA ETAPA 3: a chapa que saiu com a junção guarda, por face da pele, a face juntada que a substituiu e o `vs` entregue (`juntada.doFilho`). Sob a linha, a face
++       juntada tem de estar como o passo a entregou (a mesma exigência da face uniforme), e a posição e a normal vêm da pele guardada (`st.chapas[].pele`), que continua
++       uniforme. A chapa sem a junção não tem `juntada` e segue pelo caminho de sempre. */
++    const chapaGuardada = (st.chapas ?? []).find((c) => c.passo === passo);
++    const doFilho = chapaGuardada?.juntada?.doFilho ?? null;
++    const daPele = (k) => chapaGuardada.pele.vertices[k];
+     const lista = [];
+     for (const c of cadeiasDaSimetria(cadeia, fechada, imagem)) {
+       const r = cadeiaRefinada(faces, nVertices, niveis, c.cadeia);
+@@ -266,10 +272,17 @@
+       const pontos = []; const normais = [];
+       const indices = c.fechada ? r.cadeia.slice(0, -1) : r.cadeia;
+       for (const v of indices) {
+-        const p = st.V.get(idDoPasso(passo, v));
++        const p = st.V.get(idDoPasso(passo, v)) ?? (doFilho ? daPele(v) : undefined);
+         if (!p) return { erro: ['superficie', `o vértice da chapa sob a linha ${citar(a.linha.nome)} perto de ${nomeDoPonto(c.cadeia[0])} não existe mais; o friso lê a superfície como o passo ${passo} a gerou`] };
+         const n = [0, 0, 0];
+         for (const fi of facesDoVertice.get(v) ?? []) {
++          const juntadas = doFilho?.get(idDoPasso(passo, fi));
++          if (juntadas) {
++            if (!juntadas.every(({ id, vs }) => st.F.get(id)?.vs.join(',') === vs)) return { erro: ['superficie', `a face da chapa sob a linha ${citar(a.linha.nome)} mudou depois do passo ${passo}; o friso lê a superfície como o passo a gerou`] };
++            const m = newell(r.faces[fi].map(daPele));
++            n[0] += m[0]; n[1] += m[1]; n[2] += m[2];
++            continue;
++          }
+           const face = st.F.get(idDoPasso(passo, fi));
+           const esperado = r.faces[fi].map((k) => idDoPasso(passo, k));
+           if (!face || face.vs.length !== esperado.length || !esperado.every((id) => face.vs.includes(id))) return { erro: ['superficie', `a face da chapa sob a linha ${citar(a.linha.nome)} mudou depois do passo ${passo}; o friso lê a superfície como o passo a gerou`] };
+@@ -300,7 +313,7 @@
+         const tocadas = new Set();
+         for (const fis of facesDoVertice.values()) for (const fi of fis) tocadas.add(fi);
+         try {
+-          lado = ladoDaBorda([...tocadas].map((fi) => st.F.get(idDoPasso(passo, fi)).vs), r.cadeia.map((v) => idDoPasso(passo, v)));
++          lado = ladoDaBorda([...tocadas].map((fi) => (doFilho?.has(idDoPasso(passo, fi)) ? r.faces[fi].map((k) => idDoPasso(passo, k)) : st.F.get(idDoPasso(passo, fi)).vs)), r.cadeia.map((v) => idDoPasso(passo, v)));
+         } catch (e) {
+           if (!(e instanceof ErroDoFriso)) throw e;
+           return { erro: ['linha', `a aba segue a borda livre da chapa, e na linha ${citar(a.linha.nome)}, perto de ${nomeDoIndice(e.indice)}${c.espelhada ? ' (na cópia espelhada)' : ''}: ${e.motivo}; cite os pontos da borda de um vão ou do contorno (bordaDoVao dá a de um vão)`] };
