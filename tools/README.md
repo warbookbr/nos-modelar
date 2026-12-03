@@ -87,6 +87,7 @@ Quem trabalha chama, com `npm run <comando> -- <argumentos>`; a que não tem com
 | `raio:aresta` | Mede o raio de cada aresta de caráter de uma peça, sobre a malha final. |
 | `ramos:parados` | Lista os ramos do remoto com commits fora da main, a data do último e se o CI os recusaria hoje. |
 | `receita:esqueleto` | O esqueleto da receita de uma peça que ainda vai ser alinhada. |
+| `reconstruir` | Refaz peças do zero e dá o tempo de carga, geração e execução, a impressão do neutro (o portão de regressão do acervo) e o perfil de CPU por passo e por função. |
 | `silhueta:referencia` | Do contorno de uma imagem ao arquivo de trechos que silhueta:desvio lê, em milímetro e nos eixos do modelo. |
 | `node tools/modelar/regravar-ajustes-de-curva.mjs` | Refaz os ajustes de curva lisa de que uma receita precisa e grava o resultado ao lado dela. |
 | `costura:registrada` | Compara a costura que cada unir da receita registra com a costura geométrica da malha que ele entrega, e sai com 1 na aresta perdida ou de sobra. |
