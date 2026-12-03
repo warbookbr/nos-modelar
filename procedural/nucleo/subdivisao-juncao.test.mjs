@@ -14,6 +14,9 @@ import { manifoldCarregada } from './manifold.js';
 import { criarMemoriaEmArmazem } from './planejador/memoria-em-armazem.js';
 import { divergenciaDaImpressao } from './planejador/impressao-do-neutro.js';
 import { neutroEmTexto, neutroDoTexto } from './planejador/neutro-em-texto.js';
+import { vincosDaMalha } from '../../src/autoria/vincos-da-malha.js';
+import { superficiesDaReceita as ondulacaoDaReceita } from '../../tools/modelar/ondulacao-da-superficie.mjs';
+import { superficiesDaReceita as dobraSuperficies, dobraDaReceita } from '../../tools/modelar/dobra-da-superficie.mjs';
 
 /* ---------- a função pura, em malhas montadas à mão ---------- */
 
@@ -40,8 +43,8 @@ function tabuleiro(blocos, { extras = [] } = {}) {
 /** O grupo `k` refeito com os filhos que sobram em `ids`, como o passo o registraria com o `vs` de agora. */
 const regrupar = (m, k, ids = m.grupos[k].ids) => { m.grupos[k] = { ids, vs: ids.map((id) => m.F.get(id).vs.join(',')).join(';') }; };
 
-const motivos = (r) => ({ juntados: r.juntados, incompletos: r.incompletos, atributosDiferentes: r.atributosDiferentes, naoCoplanares: r.naoCoplanares, semLaco: r.semLaco, usadosPorFora: r.usadosPorFora, protegidos: r.protegidos });
-const NADA = { juntados: 0, incompletos: 0, atributosDiferentes: 0, naoCoplanares: 0, semLaco: 0, usadosPorFora: 0, protegidos: 0 };
+const motivos = (r) => ({ juntados: r.juntados, incompletos: r.incompletos, tintas: r.tintas, atributosDiferentes: r.atributosDiferentes, naoCoplanares: r.naoCoplanares, semLaco: r.semLaco, usadosPorFora: r.usadosPorFora, protegidos: r.protegidos });
+const NADA = { juntados: 0, incompletos: 0, tintas: 0, atributosDiferentes: 0, naoCoplanares: 0, semLaco: 0, usadosPorFora: 0, protegidos: 0 };
 
 describe('juntarFilhosCoplanares: o grupo que junta e cada motivo de não juntar', () => {
   it('quatro filhos coplanares de uma face viram uma face de oito vértices, sem o vértice do meio', () => {
@@ -74,7 +77,8 @@ describe('juntarFilhosCoplanares: o grupo que junta e cada motivo de não juntar
     expect(motivos(juntarFilhosCoplanares(todos, todos.grupos))).toEqual({ ...NADA, juntados: 1 });
     const [junta] = [...todos.F.values()]; expect(junta.material).toBe('cromo'); expect(junta.parte).toBe('capo');
     const tinta = tabuleiro([[0, 0, 2, 2]]); tinta.F.get(4).tinta = [{ a: 1, b: 2, cor: '#fff', raio: 0.1, dureza: 0.5 }];
-    expect(juntarFilhosCoplanares(tinta, tinta.grupos).atributosDiferentes).toBe(1);
+    expect(motivos(juntarFilhosCoplanares(tinta, tinta.grupos))).toEqual({ ...NADA, tintas: 1 }); // a tinta é local da face e não se leva à face maior
+    const limpa = tabuleiro([[0, 0, 2, 2]]); expect(juntarFilhosCoplanares(limpa, limpa.grupos).juntados).toBe(1);
   });
 
   it('a tolerância de coplanaridade é a exata: 5e-7 mm de desvio junta e 2e-6 mm não', () => {
@@ -120,6 +124,16 @@ describe('juntarFilhosCoplanares: o grupo que junta e cada motivo de não juntar
     const preso = tabuleiro([[0, 0, 2, 2]]);
     expect(motivos(juntarFilhosCoplanares(preso, preso.grupos, { protegidos: new Set([vid(1, 1)]) }))).toEqual({ ...NADA, protegidos: 1 });
     expect(preso.F.size).toBe(4); expect(preso.V.has(vid(1, 1))).toBe(true);
+  });
+
+  it('o vértice bloqueado em qualquer lugar do laço (peso de osso) deixa o grupo como está, e o mesmo grupo junta sem o bloqueio', () => {
+    const livre = tabuleiro([[0, 0, 2, 2]]);
+    expect(juntarFilhosCoplanares(livre, livre.grupos).juntados).toBe(1);
+    const preso = tabuleiro([[0, 0, 2, 2]]);
+    expect(motivos(juntarFilhosCoplanares(preso, preso.grupos, { bloqueiam: new Set([vid(2, 1)]) }))).toEqual({ ...NADA, protegidos: 1 }); // o meio da borda: laço, não dentro
+    expect(preso.F.size).toBe(4); expect(preso.V.has(vid(2, 1))).toBe(true);
+    const so = tabuleiro([[0, 0, 2, 2]]); // protegido sem bloqueio: o vértice da borda não impede o grupo, só a saída dele
+    expect(juntarFilhosCoplanares(so, so.grupos, { protegidos: new Set([vid(2, 1)]) }).juntados).toBe(1);
   });
 
   it('as quebras das arestas do laço ficam na face juntada, e as de dentro saem com os filhos', () => {
@@ -398,6 +412,57 @@ describe('a opção `juntar` do passo `subdivisao`', () => {
       expect(cortados).toBeGreaterThan(0);
       expect(com.aberturas).toHaveLength(1);
     });
+  });
+});
+
+describe('as réguas que leem a chapa pelo id do vértice medem a chapa juntada como a de antes', () => {
+  const receita = (cfg) => { const { P, PASSOS } = chapa(cfg); return { PARAMS: P, PASSOS }; };
+  it('vincosDaMalha, ondulação e dobra dão o mesmo resultado com e sem a junção', () => {
+    const sem = receita({ juntar: false }), com = receita({});
+    expect(vincosDaMalha(com).map((v) => [v.nome, v.segmentos.length])).toEqual(vincosDaMalha(sem).map((v) => [v.nome, v.segmentos.length]));
+    expect(vincosDaMalha(com).length).toBeGreaterThan(0);
+    const o = (r) => ondulacaoDaReceita(r).map((x) => [x.passo, x.vertices.length]);
+    expect(o(com)).toEqual(o(sem));
+    const d = (r) => dobraSuperficies(r).map((x) => [x.faces.length, x.facesTiradas]);
+    expect(d(com)).toEqual(d(sem));
+    expect(d(com)[0][1]).toBe(0);
+    expect(nucleo(com.PASSOS, com.PARAMS, {}, {}, null, []).F.size).toBeLessThan(nucleo(sem.PASSOS, sem.PARAMS, {}, {}, null, []).F.size);
+  });
+  it('a dobra plantada é achada com a junção como sem ela', () => {
+    const plantada = (juntar) => {
+      const P = {}; const F = []; const n = (i, k) => `g${i}_${k}`; const M6 = 6;
+      for (let i = 0; i <= M6; i++) for (let k = 0; k <= M6; k++) P[n(i, k)] = [i * 0.1, 0, k * 0.1];
+      for (let i = 0; i < M6; i++) for (let k = 0; k < M6; k++) F.push([n(i, k), n(i, k + 1), n(i + 1, k + 1), n(i + 1, k)]);
+      return { PARAMS: P, PASSOS: [
+        ['subdivisao', { origemId: 1, vertices: Object.keys(P), faces: F, niveis: 2, ...(juntar ? { juntar: true } : {}) }],
+        ['rotaciona', { eixo: 'z', graus: 70, pivo: [0.3, 0, 0], sel: { regiao: { min: [0.3001, -1, -1], max: [2, 1, 2] } } }],
+      ] };
+    };
+    const resumo = (r) => dobraDaReceita(r).superficies.map((x) => [x.passo, x.dobras.length, x.dobras[0]?.diedroGraus]);
+    const sem = resumo(plantada(false));
+    expect(sem[0][1]).toBeGreaterThan(0);
+    expect(resumo(plantada(true))).toEqual(sem);
+  });
+  it('o registro das posições dos vértices tirados vai a texto e volta com o neutro', () => {
+    const n = rodar({});
+    const tirados = n.chapas[0].juncao.vertices;
+    expect(Object.keys(tirados).length).toBeGreaterThan(100);
+    for (const id of Object.keys(tirados)) expect(n.V.has(Number(id))).toBe(false);
+    expect(neutroDoTexto(neutroEmTexto(n)).chapas[0].juncao.vertices).toEqual(tirados);
+  });
+  it('o aviso da cópia no lugar sem uso continua com a opção ligada', () => {
+    const feito = (juntar) => {
+      const P = {}; const FACES = []; const nm = (i, k) => `g${i}_${k}`; // chapa plana: a de chapa() tem o canto curvo
+      for (let i = 0; i <= 4; i++) for (let k = 0; k <= 4; k++) P[nm(i, k)] = [i * 0.1, 0, k * 0.1];
+      for (let i = 0; i < 4; i++) for (let k = 0; k < 4; k++) FACES.push([nm(i, k), nm(i, k + 1), nm(i + 1, k + 1), nm(i + 1, k)]);
+      const PASSOS = [['subdivisao', { origemId: 1, vertices: Object.keys(P), faces: FACES, niveis: 2, espessura: 0.004, ...(juntar ? { juntar: true } : {}) }]];
+      PASSOS.push(['arranja', { modo: 'linear', total: 2, coincidente: true, origemId: 9, derivaDe: { op: 'subdivisao', id: 1 }, sel: { origem: { op: 'subdivisao', id: 1 } }, nomes: ['copia'] }]);
+      return nucleo(PASSOS, P, {}, {}, null, []);
+    };
+    const sem = feito(false), com = feito(true);
+    expect(sem.avisos.map((a) => a.ref)).toEqual(['copiaNoLugarSemUso']);
+    expect(com.avisos.map((a) => a.ref)).toEqual(['copiaNoLugarSemUso']);
+    expect(com.F.size).toBeLessThan(sem.F.size);
   });
 });
 

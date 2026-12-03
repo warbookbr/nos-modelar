@@ -1740,11 +1740,13 @@ export function medirLinhasNoLimite(gaiola, linhas, { faixa = null, amostras = 4
 
    Um grupo junta quando, nesta ordem de recusa:
      - todo filho existe com o `vs` registrado (senão `incompletos`);
+     - nenhum filho tem tinta local, que é ancorada na face e não se leva à face maior (`tintas`);
      - todo filho tem os mesmos atributos além do `vs`, do id e das quebras: cor, material, parte, liso, solido, tinta (`atributosDiferentes`);
      - os vértices dos filhos ficam a até `toleranciaMm` do plano do primeiro e todo filho olha para o lado dele (`naoCoplanares`);
      - a união dos filhos tem um laço de borda só (`semLaco`: a união com furo, pinça ou mais de um laço fica uniforme);
      - os vértices de dentro do laço não são usados por nenhuma outra face (`usadosPorFora`) nem são vértices protegidos (`protegidos`:
-       os que outra parte do estado cita, como os da curva declarada e os com peso de osso).
+       os que outra parte do estado cita, como os da curva declarada e os com peso de osso; e o grupo com um vértice em `bloqueiam`, os de peso
+       de osso, em qualquer lugar do laço).
    O laço da face juntada leva TODOS os vértices da borda dos filhos, porque a face vizinha, juntada ou não, continua ligada a eles sem aresta
    em T. Depois, o vértice que só duas faces juntadas usam, com os mesmos dois vizinhos nas duas, sai das duas, desde que a face continue
    simples (nenhum vértice dela dentro do triângulo que o corte tira) e o vértice não seja protegido: é o meio da aresta da gaiola entre duas
@@ -1810,10 +1812,11 @@ function mesmosAtributos(a, b) {
   return true;
 }
 
-export function juntarFilhosCoplanares({ V, F }, grupos, { protegidos = new Set(), toleranciaMm = TOLERANCIA_DA_JUNCAO_MM } = {}) {
-  const contagem = () => ({ grupos: 0, juntados: 0, incompletos: 0, atributosDiferentes: 0, naoCoplanares: 0, semLaco: 0, usadosPorFora: 0, protegidos: 0, facesTiradas: 0, verticesDeDentro: 0 });
+export function juntarFilhosCoplanares({ V, F }, grupos, { protegidos = new Set(), bloqueiam = new Set(), toleranciaMm = TOLERANCIA_DA_JUNCAO_MM } = {}) {
+  const contagem = () => ({ grupos: 0, juntados: 0, incompletos: 0, tintas: 0, atributosDiferentes: 0, naoCoplanares: 0, semLaco: 0, usadosPorFora: 0, protegidos: 0, facesTiradas: 0, verticesDeDentro: 0 });
   const stats = { ...contagem(), verticesDeDuasTirados: 0, verticesDeDuasQueFicam: 0 };
   const destinos = [];
+  const tirados = new Map(); // id -> posição de cada vértice que saiu, para quem mede a chapa como era antes da junção
   const incidencia = new Map();
   for (const f of F.values()) for (const v of f.vs) incidencia.set(v, (incidencia.get(v) ?? 0) + 1);
   const juntadas = new Set();
@@ -1821,11 +1824,13 @@ export function juntarFilhosCoplanares({ V, F }, grupos, { protegidos = new Set(
     stats.grupos++;
     const faces = g.ids.map((id) => F.get(id));
     if (faces.some((f) => f === undefined) || faces.map((f) => f.vs.join(',')).join(';') !== g.vs) { stats.incompletos++; destinos.push('incompletos'); continue; }
+    if (faces.some((f) => f.tinta?.length)) { stats.tintas++; destinos.push('tintas'); continue; }
     if (!faces.every((f) => mesmosAtributos(faces[0], f))) { stats.atributosDiferentes++; destinos.push('atributosDiferentes'); continue; }
     const vss = faces.map((f) => f.vs);
     if (!sobreOMesmoPlano(vss.map((vs) => vs.map((v) => V.get(v))), toleranciaMm)) { stats.naoCoplanares++; destinos.push('naoCoplanares'); continue; }
     const laco = bordaDaUniao(vss);
     if (!laco) { stats.semLaco++; destinos.push('semLaco'); continue; }
+    if (faces.some((f) => f.vs.some((v) => bloqueiam.has(v)))) { stats.protegidos++; destinos.push('protegidos'); continue; }
     const noLaco = new Set(laco); const dentro = new Set(vss.flat().filter((v) => !noLaco.has(v)));
     let usado = false, protegido = false;
     for (const v of dentro) {
@@ -1840,7 +1845,7 @@ export function juntarFilhosCoplanares({ V, F }, grupos, { protegidos = new Set(
     for (const f of faces) for (const q of f.quebras ?? []) if (arestas.has(`${q[0]},${q[1]}`) || arestas.has(`${q[1]},${q[0]}`)) quebras.push(q);
     primeiro.vs = laco; if (quebras.length) primeiro.quebras = quebras; else delete primeiro.quebras;
     for (const f of resto) F.delete(f.id);
-    for (const v of dentro) V.delete(v);
+    for (const v of dentro) { tirados.set(v, V.get(v)); V.delete(v); }
     juntadas.add(primeiro.id); destinos.push('juntados');
     stats.juntados++; stats.facesTiradas += resto.length; stats.verticesDeDentro += dentro.size;
   }
@@ -1876,7 +1881,7 @@ export function juntarFilhosCoplanares({ V, F }, grupos, { protegidos = new Set(
         if (!f.quebras.length) delete f.quebras;
       }
     }
-    V.delete(v); stats.verticesDeDuasTirados++;
+    tirados.set(v, V.get(v)); V.delete(v); stats.verticesDeDuasTirados++;
   }
-  return { ...stats, destinos };
+  return { ...stats, destinos, tirados };
 }

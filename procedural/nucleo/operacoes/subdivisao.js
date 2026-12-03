@@ -551,15 +551,26 @@ export function aplicarJuncaoDaSubdivisao(st) {
   if (!st.juncoes?.length) return null;
   const protegidos = new Set();
   for (const chapa of st.chapas ?? []) for (const c of chapa.curvas ?? []) for (const id of c.ids) protegidos.add(id);
-  for (const v of st.pesos?.keys() ?? []) protegidos.add(v);
+  const pesados = new Set(st.pesos?.keys() ?? []);
+  for (const v of pesados) protegidos.add(v);
   for (const m of st.merges ?? []) protegidos.add(m.para);
-  const r = juntarFilhosCoplanares(st, st.juncoes.flatMap((j) => j.grupos), { protegidos });
+  const r = juntarFilhosCoplanares(st, st.juncoes.flatMap((j) => j.grupos), { protegidos, bloqueiam: pesados });
   let k = 0;
   for (const j of st.juncoes) {
-    const resumo = { grupos: j.grupos.length, juntados: 0, incompletos: 0, atributosDiferentes: 0, naoCoplanares: 0, semLaco: 0, usadosPorFora: 0, protegidos: 0, facesTiradas: 0 };
+    const resumo = { grupos: j.grupos.length, juntados: 0, incompletos: 0, tintas: 0, atributosDiferentes: 0, naoCoplanares: 0, semLaco: 0, usadosPorFora: 0, protegidos: 0, facesTiradas: 0 };
     for (const g of j.grupos) { const destino = r.destinos[k++]; resumo[destino]++; if (destino === 'juntados') resumo.facesTiradas += g.ids.length - 1; }
     const chapa = st.chapas.find((c) => c.passo === j.passo);
     if (chapa) (chapa.juncao ??= {})[j.pele] = resumo;
+  }
+  /* a posição de cada vértice que saiu fica na chapa de onde ele veio (`chapas[].juncao.vertices`, id -> [x,y,z]): as réguas que leem a chapa
+     pelo id do vértice medem a malha de antes da junção, que tem a mesma forma */
+  if (r.tirados.size) {
+    const donos = st.juncoes.map((j) => { const ids = new Set(); for (const g of j.grupos) for (const v of g.vs.split(/[,;]/)) ids.add(Number(v)); return ids; });
+    for (const [id, pos] of r.tirados) {
+      const k = donos.findIndex((ids) => ids.has(id));
+      const chapa = k < 0 ? null : st.chapas.find((c) => c.passo === st.juncoes[k].passo);
+      if (chapa) ((chapa.juncao ??= {}).vertices ??= {})[id] = pos;
+    }
   }
   return r;
 }

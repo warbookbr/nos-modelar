@@ -3944,8 +3944,6 @@ export function nucleo(PASSOS, PARAMS = {}, TOPO = {}, MATERIAIS = {}, ESQUELETO
       else guardadosNestaExecucao.push(chavesDoPrefixo[i]);
     }
   });
-  /* depois do último passo: a junção dos filhos coplanares que nenhum passo tocou, só nas subdivisões com `juntar: true` (`operacoes/subdivisao.js`) */
-  aplicarJuncaoDaSubdivisao(st);
   aplicarHierarquiaDasPartes(st);
   /* a cópia no lugar que nenhum passo consumiu nem mexeu é uma casca dupla em cima da fonte */
   for (const [id, registros] of st.origens) {
@@ -3963,6 +3961,9 @@ export function nucleo(PASSOS, PARAMS = {}, TOPO = {}, MATERIAIS = {}, ESQUELETO
       });
     }
   }
+
+  /* depois de tudo que lê as faces dos passos (a hierarquia das partes e o aviso da cópia no lugar): a junção dos filhos coplanares que nenhum passo tocou, só nas subdivisões com `juntar: true` (`operacoes/subdivisao.js`) */
+  aplicarJuncaoDaSubdivisao(st);
 
   /* `materiais` faz parte do estado neutro: a face só guarda o NOME, mas uma
      revisão sem o dicionário não conseguiria dizer se uma alteração de cor ou
