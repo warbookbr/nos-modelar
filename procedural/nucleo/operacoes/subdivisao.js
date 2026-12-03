@@ -492,7 +492,7 @@ export function criarOperacoesSubdivisao({ BLOCO, FAIXA_ESTENDIDA, idDoPasso, co
       const peles = partes ? [['externa', partes.externa], ['interna', partes.interna]] : [['superficie', r.faces.map((_, k) => k)]];
       gruposDaJuncao = [];
       for (const [nome, indices] of peles) {
-        if (indices.length !== dono.length) return grita(st, i, 'subdivisao', 'juntar', `a pele ${nome} tem ${indices.length} faces e a descendência da gaiola ${dono.length}`);
+        if (indices.length !== dono.length) return grita(st, i, 'subdivisao', 'juntar', `juntar: contagem trocada entre a pele ${nome} (${indices.length}) e os filhos da gaiola (${dono.length})`);
         const porFace = new Map();
         indices.forEach((k, j) => { const lista = porFace.get(dono[j]); if (lista) lista.push(k); else porFace.set(dono[j], [k]); });
         const grupos = [];
