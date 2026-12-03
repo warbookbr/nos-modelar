@@ -562,14 +562,14 @@ export function aplicarJuncaoDaSubdivisao(st) {
     const chapa = st.chapas.find((c) => c.passo === j.passo);
     if (chapa) (chapa.juncao ??= {})[j.pele] = resumo;
   }
-  /* a posição de cada vértice que saiu fica na chapa de onde ele veio (`chapas[].juncao.vertices`, id -> [x,y,z]): as réguas que leem a chapa
+  /* a posição de cada vértice que saiu fica na chapa de onde ele veio (`chapas[].juncao.tirados`, id -> [x,y,z]): as réguas que leem a chapa
      pelo id do vértice medem a malha de antes da junção, que tem a mesma forma */
   if (r.tirados.size) {
     const donos = st.juncoes.map((j) => { const ids = new Set(); for (const g of j.grupos) for (const v of g.vs.split(/[,;]/)) ids.add(Number(v)); return ids; });
     for (const [id, pos] of r.tirados) {
       const k = donos.findIndex((ids) => ids.has(id));
       const chapa = k < 0 ? null : st.chapas.find((c) => c.passo === st.juncoes[k].passo);
-      if (chapa) ((chapa.juncao ??= {}).vertices ??= {})[id] = pos;
+      if (chapa) ((chapa.juncao ??= {}).tirados ??= {})[id] = pos;
     }
   }
   return r;

@@ -15,6 +15,8 @@ import { criarMemoriaEmArmazem } from './planejador/memoria-em-armazem.js';
 import { divergenciaDaImpressao } from './planejador/impressao-do-neutro.js';
 import { neutroEmTexto, neutroDoTexto } from './planejador/neutro-em-texto.js';
 import { vincosDaMalha } from '../../src/autoria/vincos-da-malha.js';
+import { executarReceita } from '../../src/autoria/executar-receita.js';
+import { criarCalculadoraDaCurvatura } from '../../src/bancada/visoes/calculo-da-curvatura.js';
 import { superficiesDaReceita as ondulacaoDaReceita } from '../../tools/modelar/ondulacao-da-superficie.mjs';
 import { superficiesDaReceita as dobraSuperficies, dobraDaReceita } from '../../tools/modelar/dobra-da-superficie.mjs';
 
@@ -443,12 +445,25 @@ describe('as réguas que leem a chapa pelo id do vértice medem a chapa juntada 
     expect(sem[0][1]).toBeGreaterThan(0);
     expect(resumo(plantada(true))).toEqual(sem);
   });
+  it('a curvatura da bancada tira da escala os mesmos vincos com a chapa juntada, pelos ids que ela usa', () => {
+    const tira = (cfg) => {
+      const r = receita(cfg); const ex = executarReceita(r); const n = ex.neutro;
+      const lista = vincosDaMalha(r, ex, { comIds: true });
+      const pontas = lista.flatMap((v) => v.ids);
+      const c = criarCalculadoraDaCurvatura()({ vincos: { pontas, nomes: lista.map((v) => v.nome) }, lataria: null, neutro: n });
+      return { pontas: pontas.length, achadas: pontas.filter(([a, b]) => n.V.has(a) && n.V.has(b)).length, vincos: c.vincos };
+    };
+    const sem = tira({ juntar: false }), com = tira({});
+    expect(sem.pontas).toBeGreaterThan(0);
+    expect(com.achadas).toBeLessThan(com.pontas); // a junção tirou pontas de vinco da malha: sem o registro a bancada não as acharia
+    expect(com.vincos).toEqual(sem.vincos);
+  });
   it('o registro das posições dos vértices tirados vai a texto e volta com o neutro', () => {
     const n = rodar({});
-    const tirados = n.chapas[0].juncao.vertices;
+    const tirados = n.chapas[0].juncao.tirados;
     expect(Object.keys(tirados).length).toBeGreaterThan(100);
     for (const id of Object.keys(tirados)) expect(n.V.has(Number(id))).toBe(false);
-    expect(neutroDoTexto(neutroEmTexto(n)).chapas[0].juncao.vertices).toEqual(tirados);
+    expect(neutroDoTexto(neutroEmTexto(n)).chapas[0].juncao.tirados).toEqual(tirados);
   });
   it('o aviso da cópia no lugar sem uso continua com a opção ligada', () => {
     const feito = (juntar) => {

@@ -159,7 +159,7 @@ export function bordasNaMalha(gaiola, nomes, neutro, onde, { toleraCortados = fa
       let cortados = 0;
       const pontos = [];
       ids.forEach((v, k) => {
-        const p = neutro.V.get(idDoPasso(gaiola.passo, v));
+        const p = neutro.V.get(idDoPasso(gaiola.passo, v)) ?? neutro.chapas?.find((c) => c.passo === gaiola.passo)?.juncao?.tirados?.[idDoPasso(gaiola.passo, v)]; // o vértice que a junção tirou volta pela posição guardada
         if (!p) {
           /* A CHAPA CORTADA. O corte em painéis (`paineisPorVaos`) tira o vértice da chapa onde a lâmina de cada linha de vão atravessa a borda da abertura; a abertura
              continua sendo a mesma volta da gaiola (as arestas dela é que são conferidas), e a declaração sem moldura mede o que restou dela. */
