@@ -242,7 +242,8 @@ export const MATERIAIS = {
   refletorFarol: { cor: '#c8c7c5', metalicidade: 0.96, aspereza: 0.06 },
   refletorNucleo: { cor: '#f4f8fc', metalicidade: 0.96, aspereza: 0.05 },
   calotaLampada: { cor: '#5a6470', metalicidade: 0.90, aspereza: 0.14 },
-  bordaVidroFarol: { cor: '#b4bec8', metalicidade: 0.30, aspereza: 0.16, verniz: 0.92 },
+  /* a moldura do farol e a do pisca, no cinza-bege da foto de frente (decisão de 2026-12-03, item 1): era #b4bec8, que na vista de frente da bancada dava L* 80,9 azulado (matiz 205); ficou em 48,6, matiz 67 e saturação 0,028, contra 38 a 43 na foto (matiz 55 a 59, 0,03), que a luz da bancada mostra uns 7 L* mais clara; só a cor mudou */
+  bordaVidroFarol: { cor: '#6b6a65', metalicidade: 0.30, aspereza: 0.16, verniz: 0.92 },
   lanternaRe: {
     cor: '#e6ecf2', metalicidade: 0.04, aspereza: 0.10,
     verniz: 0.95, asperezaDoVerniz: 0.04, transmissao: 0.66, tomDoVidro: '#dfe6ee', indiceDeRefracao: 1.49,
