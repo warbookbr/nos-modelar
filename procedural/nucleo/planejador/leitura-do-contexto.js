@@ -3,7 +3,7 @@
  * de modelagem mais rápido, fatia 5).
  *
  * A chave do prefixo levava o dicionário inteiro e os materiais inteiros no contexto: a receita que gera os passos da tabela
- * (`get PASSOS() { return gerarPassos(this.PARAMS); }`) tem a tabela inteira em PARAMS, e mudar o farol no fim da lataria mudava a chave
+ * (`get PASSOS() { return gerarPassos(this.PARAMS); }`) tem a tabela inteira em PARAMS, e mudar uma medida usada só no último passo mudava a chave
  * de todos os passos, que executavam de novo do primeiro. Agora a chave leva só os NOMES dos materiais e nada do dicionário, e cada
  * leitura que um passo faz dos dois entra no estado (`st.leiturasDoContexto`), com a serialização exata do valor lido. O ponto guardado
  * depois do passo k leva as leituras dos passos 0 a k, e só serve à execução em que cada uma delas dá o mesmo valor; o que não confere
