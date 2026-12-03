@@ -151,7 +151,7 @@ function caminhoDoPisca(T, pele) {
     const nrm = pts.map((_, i) => normalEm(pts, i));
     const acum = [0];
     for (let i = 1; i < pts.length; i += 1) acum.push(acum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
-    const r = { pts, nrm, acum, avanco: zF - (st.zFrente - 5.5 * tY), fimDaFace: acum[nFace] };
+    const r = { pts, nrm, acum, avanco: zF - (st.zFrente - 5.5 * tY) };
     memoria.set(chave, r);
     return r;
   };
@@ -169,28 +169,15 @@ function caminhoDoPisca(T, pele) {
   /* o comprimento do caminho na altura y, e quanto o fim de trás anda para a frente ali pelos cantos de trás da moldura */
   caminho.comprimento = (y, alongarMm = 0) => { const { acum } = linha(y, alongarMm); return acum[acum.length - 1]; };
   caminho.recuoDoFim = (y) => zDoFimDeTras(y) - zTras;
-  /* o u em que a normal do caminho, em planta, chega a `graus` da frente (+z) para a lateral (+x), na altura y: o começo da quina */
-  caminho.uNoAngulo = (y, graus) => {
-    const { pts, nrm, acum } = linha(y, 0);
-    /* interpolado entre os dois pontos em volta do ângulo: pelo primeiro ponto só, a borda saía em degraus de uma linha para a outra */
-    const ang = (n) => (Math.atan2(n[0], n[1]) * 180) / Math.PI;
+  /* o u em que o caminho, na altura y, chega a `fracao` da largura vista de frente: de x0 ao ponto mais de fora (o x máximo do caminho) */
+  caminho.uNaFracaoDaLargura = (y, fracao) => {
+    const { pts, acum } = linha(y, 0);
+    const xMax = Math.max(...pts.map((p) => p[0]));
+    const alvo = st.x0 + (xMax - st.x0) * fracao;
     for (let i = 1; i < pts.length; i += 1) {
-      if (ang(nrm[i]) >= graus) {
-        const a0 = ang(nrm[i - 1]);
-        const t = Math.max(0, Math.min(1, (graus - a0) / ((ang(nrm[i]) - a0) || 1)));
+      if (pts[i][0] >= alvo) {
+        const t = (alvo - pts[i - 1][0]) / ((pts[i][0] - pts[i - 1][0]) || 1);
         return (acum[i - 1] + (acum[i] - acum[i - 1]) * t) / acum[acum.length - 1];
-      }
-    }
-    return 1;
-  };
-  /* o u do primeiro ponto do caminho, depois da face, que fica `mm` atrás da face nominal (`zFrente` mais o avanço), medido em z: na lateral, vista de lado */
-  caminho.uAtrasDaFrente = (y, mm) => {
-    const { pts, acum, fimDaFace } = linha(y, 0);
-    const z = st.zFrente + av.mm - mm;
-    for (let i = 1; i < pts.length; i += 1) {
-      if (acum[i] > fimDaFace && pts[i][1] <= z) {
-        const s = (pts[i - 1][1] - z) / ((pts[i - 1][1] - pts[i][1]) || 1);
-        return (acum[i - 1] + (acum[i] - acum[i - 1]) * s) / acum[acum.length - 1];
       }
     }
     return 1;
@@ -618,10 +605,8 @@ export function passosFrenteTraseira(T, proxId, pele) {
   const AMBAR_COLS = 28;
   const AMBAR_LINHAS = 24;
   const cantoMm = (r, d) => (d >= r ? 0 : r - Math.sqrt(Math.max(0, r * r - (r - Math.max(0, d)) ** 2)));
-  /* o âmbar fica `molduraMm` mais `lenteClaraMm` dentro da borda do pisca em cima e embaixo; `dentroMm` dá o contorno de outra distância (a borda de dentro da moldura, onde começa a lente clara) */
-  const insetDoAmbar = am.molduraMm + (am.lenteClaraMm ?? 0);
-  const yAmb0 = stD.y0 + insetDoAmbar;
-  const yAmb1 = stD.y1 - insetDoAmbar;
+  /* o contorno de `dentroMm` dentro da borda do pisca em cima e embaixo, com os cantos de `ambar.cantos`: o da borda de dentro da moldura, que a moldura e a lente clara usam */
+  const insetDoAmbar = am.molduraMm;
   const faixaDoAmbar = (y, folga = 0, dentroMm = insetDoAmbar) => {
     const L = caminho.comprimento(y);
     const dCima = stD.y1 - dentroMm - folga - y;
@@ -630,30 +615,21 @@ export function passosFrenteTraseira(T, proxId, pele) {
     const tras = Math.max(0, Math.max(cantoMm(am.cantos.trasCima, dCima), cantoMm(am.cantos.trasBaixo, dBaixo)) - caminho.recuoDoFim(y)) + folga;
     return [0.012 + frente / L, 1 - tras / L];
   };
-  /* o âmbar em duas peças (`ambar.quina` e `ambar.lado`, decisão de 2026-12-03, "Sim aprovado"): a da frente, na altura do âmbar, da ponta de dentro até `quina.claroMm` antes de onde a normal do caminho chega a `quina.anguloGraus` da frente, com os cantos de fora de `quina.raioMm`; e a do lado, de `lado.inicioMm` atrás da face (vista de lado, em z) até `lado.fimMm` antes do fim do caminho, de `lado.baixoMm` acima de y0 a `lado.cimaMm` abaixo de y1, com os cantos da frente de `lado.raioFrenteMm` e os de trás de `ambar.cantos`; entre as duas, a quina é de lente clara, como na foto de lado */
-  const aq = am.quina;
-  const al = am.lado;
-  const [yLado0, yLado1] = [stD.y0 + al.baixoMm, stD.y1 - al.cimaMm];
-  /* o fim da peça da frente e o começo da do lado, em mm pelo caminho, são os da meia altura de cada uma em todas as alturas: medido a cada altura, o ângulo da normal oscila com a grade da pele e a borda saía ondulada */
-  const yMeioDoAmbar = (yAmb0 + yAmb1) / 2;
-  const mmAteAQuina = caminho.uNoAngulo(yMeioDoAmbar, aq.anguloGraus) * caminho.comprimento(yMeioDoAmbar);
-  const faixaDaFrente = (y) => {
+  /* o âmbar só na ponta de fora (`ambar.ponta`), como nas fotos reais de 2026-12-03 (as imagens 79 a 82 da pessoa, fora do repositório): de frente a face é de lente clara, e o âmbar começa
+     a `inicioFracao` da largura do pisca vista de frente (de x0 ao ponto mais de fora do caminho, medido na meia altura) e dobra a quina numa peça só até `fimMm` antes do fim do caminho, de
+     `baixoMm` acima de y0 a `cimaMm` abaixo de y1, com os cantos de dentro de `raioFrenteMm` e os de trás de `ambar.cantos`; o começo, em mm pelo caminho, é o da meia altura em todas as alturas
+     (medido a cada altura ele oscila com a grade da pele). Até então o âmbar cobria a face da frente, pela imagem gerada por IA */
+  const ap = am.ponta;
+  const [yP0, yP1] = [stD.y0 + ap.baixoMm, stD.y1 - ap.cimaMm];
+  const yMeioDaPonta = (yP0 + yP1) / 2;
+  const mmAteAPonta = caminho.uNaFracaoDaLargura(yMeioDaPonta, ap.inicioFracao) * caminho.comprimento(yMeioDaPonta);
+  const faixaDaPonta = (y) => {
     const L = caminho.comprimento(y);
-    const dCima = yAmb1 - y;
-    const dBaixo = y - yAmb0;
-    const dentro = Math.max(cantoMm(am.cantos.frenteCima, dCima), cantoMm(am.cantos.frenteBaixo, dBaixo));
-    const fora = Math.max(cantoMm(aq.raioMm, dCima), cantoMm(aq.raioMm, dBaixo));
-    return [0.012 + dentro / L, (mmAteAQuina - aq.claroMm - fora) / L];
-  };
-  const yMeioDoLado = (yLado0 + yLado1) / 2;
-  const mmAteOLado = caminho.uAtrasDaFrente(yMeioDoLado, al.inicioMm) * caminho.comprimento(yMeioDoLado);
-  const faixaDoLado = (y) => {
-    const L = caminho.comprimento(y);
-    const dCima = yLado1 - y;
-    const dBaixo = y - yLado0;
-    const frente = Math.max(cantoMm(al.raioFrenteMm, dCima), cantoMm(al.raioFrenteMm, dBaixo));
-    const tras = Math.max(0, Math.max(cantoMm(am.cantos.trasCima, dCima), cantoMm(am.cantos.trasBaixo, dBaixo)) - caminho.recuoDoFim(y)) + al.fimMm;
-    return [(mmAteOLado + frente) / L, 1 - tras / L];
+    const dCima = yP1 - y;
+    const dBaixo = y - yP0;
+    const frente = Math.max(cantoMm(ap.raioFrenteMm, dCima), cantoMm(ap.raioFrenteMm, dBaixo));
+    const tras = Math.max(0, Math.max(cantoMm(am.cantos.trasCima, dCima), cantoMm(am.cantos.trasBaixo, dBaixo)) - caminho.recuoDoFim(y)) + ap.fimMm;
+    return [(mmAteAPonta + frente) / L, 1 - tras / L];
   };
   /* o contorno fechado do âmbar (de baixo, da frente para trás; o lado de trás para cima; o de cima, de trás para a frente; o da frente para baixo), como [u, y] */
   const contornoDoAmbar = (folga, dentroMm = insetDoAmbar) => {
@@ -707,29 +683,21 @@ export function passosFrenteTraseira(T, proxId, pele) {
     return ['subdivisao', { origemId: id, niveis: 0, vertices: vs, faces: vol > 0 ? faces : faces.map((f) => [...f].reverse()) }];
   };
   emitirParFrente('setaDianteira', (id) => anelDaMoldura(id, 2.4, -6), 'bordaVidroFarol');
-  /* a lente clara entre a moldura e o âmbar (`ambar.lenteClaraMm`), com o material da lente do farol: uma faixa embaixo e outra em cima, da borda de dentro da moldura até 1 mm sob o âmbar, 0,2 mm atrás da moldura, que entra 1 mm sobre ela, com o u de cada linha o do contorno de dentro da moldura (na frente e atrás o âmbar já vai à moldura) */
-  if (am.lenteClaraMm) {
+  /* a lente clara em volta do âmbar, com o material da lente do farol, entrando 1 mm sob ele: a faixa de baixo e a de cima, de ponta a ponta do pisca, da borda de dentro da moldura até a altura do âmbar; e, na altura dele, a face da frente até o começo do âmbar e a faixa de trás, do fim dele ao fim do caminho; atrás de cada uma, a máscara prateada (só com a lente, o fundo escuro do pisca aparecia por ela) */
+  {
     const faixaDaLente = (y) => faixaDoAmbar(y, 0, am.molduraMm);
-    /* atrás da lente, a máscara prateada do farol, como nele: só com a lente a faixa mostrava o fundo escuro do pisca, e a parte clara da foto é branca */
-    for (const [ya, yb] of [[stD.y0 + am.molduraMm, yAmb0 + 1], [yAmb1 - 1, stD.y1 - am.molduraMm]]) {
-      emitirParFrente('setaDianteira', (id) => faixaCurvaFrente(id, 0, 1, ya, yb, 2.2, 1.7, 0, 0, AMBAR_COLS, 4, 0, faixaDaLente), 'lenteFarol');
-      emitirParFrente('setaDianteira', (id) => faixaCurvaFrente(id, 0, 1, ya, yb, 1.6, -5.8, 0, 0, AMBAR_COLS, 4, 0, faixaDaLente), 'mascaraPrataFarol');
-    }
-    /* a lente clara em volta das duas peças do âmbar, entrando 1 mm sob cada uma: as faixas do lado entre a altura do âmbar da frente e a do lado, da peça da frente ao fim do caminho; e, na altura da peça do lado, a quina, entre as duas peças, e a faixa de trás, da peça do lado ao fim; atrás de cada uma, a máscara prateada */
     const um = (y) => 1 / caminho.comprimento(y);
-    const uLadoAteOFim = (y) => [faixaDaFrente(y)[1] - um(y), faixaDaLente(y)[1]];
-    const uQuina = (y) => [faixaDaFrente(y)[1] - um(y), faixaDoLado(y)[0] + um(y)];
-    const uAtras = (y) => [faixaDoLado(y)[1] - um(y), faixaDaLente(y)[1]];
-    for (const [ya, yb, faixa] of [[yAmb0 + 1, yLado0 + 1, uLadoAteOFim], [yLado1 - 1, yAmb1 - 1, uLadoAteOFim], [yLado0 + 1, yLado1 - 1, uQuina], [yLado0 + 1, yLado1 - 1, uAtras]]) {
-      if (yb - ya < 0.5) continue;
-      emitirParFrente('setaDianteira', (id) => faixaCurvaFrente(id, 0, 1, ya, yb, 2.2, 1.7, 0, 0, 16, Math.max(1, Math.round((yb - ya) / 6)), 0, faixa), 'lenteFarol');
-      emitirParFrente('setaDianteira', (id) => faixaCurvaFrente(id, 0, 1, ya, yb, 1.6, -5.8, 0, 0, 16, Math.max(1, Math.round((yb - ya) / 6)), 0, faixa), 'mascaraPrataFarol');
+    const naFrente = (y) => [faixaDaLente(y)[0], faixaDaPonta(y)[0] + um(y)];
+    const atras = (y) => [faixaDaPonta(y)[1] - um(y), faixaDaLente(y)[1]];
+    for (const [ya, yb, faixa, cols] of [[stD.y0 + am.molduraMm, yP0 + 1, faixaDaLente, AMBAR_COLS], [yP1 - 1, stD.y1 - am.molduraMm, faixaDaLente, AMBAR_COLS], [yP0 + 1, yP1 - 1, naFrente, 16], [yP0 + 1, yP1 - 1, atras, 8]]) {
+      const linhas = Math.max(1, Math.round((yb - ya) / 6));
+      emitirParFrente('setaDianteira', (id) => faixaCurvaFrente(id, 0, 1, ya, yb, 2.2, 1.7, 0, 0, cols, linhas, 0, faixa), 'lenteFarol');
+      emitirParFrente('setaDianteira', (id) => faixaCurvaFrente(id, 0, 1, ya, yb, 1.6, -5.8, 0, 0, cols, linhas, 0, faixa), 'mascaraPrataFarol');
     }
   }
   /* 3. Lente âmbar transparente com ESTRIAS HORIZONTAIS reais revelando o brilho interno do refletor, no contorno de cantos redondos */
   /* sem as estrias deitadas da malha nem o chanfro da camada da frente (decisão de 2026-12-03, "Sim aprovado"): de frente, as estrias faziam a borda de fora do âmbar serrilhada, onde ele dobra a quina, e o chanfro de 2,5 mm em cima e embaixo virava uma parede inclinada que lia como borda escura em volta dele; os frisos ficam com o relevo de prismas do material */
-  emitirParFrente('setaDianteira', (id) => faixaCurvaFrente(id, 0.012, 1.0, yAmb0, yAmb1, 3.2, -4, 0, 0, AMBAR_COLS, AMBAR_LINHAS, 0, faixaDaFrente, false), 'setaAmbar');
-  emitirParFrente('setaDianteira', (id) => faixaCurvaFrente(id, 0, 1, yLado0, yLado1, 3.2, -4, 0, 0, AMBAR_COLS, AMBAR_LINHAS, 0, faixaDoLado, false), 'setaAmbar');
+  emitirParFrente('setaDianteira', (id) => faixaCurvaFrente(id, 0, 1, yP0, yP1, 3.2, -4, 0, 0, AMBAR_COLS, AMBAR_LINHAS, 0, faixaDaPonta, false), 'setaAmbar');
 
   /* 4. A vedação do canto do farol (`T.frentePecas.vedacaoCanto`): tira preta atrás da fenda entre a borda de fora do farol (a carcaça vai até x1 + 3) e a de dentro do pisca (x0), de `abaixoMm` abaixo da base do vão frontal (por trás da chapa, que ali fica de z 1.917 para a frente) até acima do topo dele, sob o lábio do capô; de frente a fenda mostrava, pelo carro oco, a lanterna de trás.
      Ela passa `sobreFarolMm` por trás da borda do farol e `sobrePiscaMm` por trás da do pisca, numa faixa de z em que nenhum dos dois tem nada (o farol, de z 1.866 a 1.900, não passa de x 697, e o pisca, junto da borda de dentro, não desce de z 1.896), e fica atrás da vedação do capô, sem encostar em nada */
