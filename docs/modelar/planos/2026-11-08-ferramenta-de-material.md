@@ -1,4 +1,4 @@
-# Ferramenta de material para o agente: ver, compor e reaproveitar materiais sem rodar a peça inteira
+# Ferramenta de material para o agente: criar, ver, comparar e aplicar materiais sem rodar a peça inteira
 
 **Estado:** rascunho
 
@@ -27,11 +27,26 @@ relatórios dos agentes:
 - O ambiente saiu de cabeça para baixo na primeira versão e só a imagem mostrou: nada dizia ao agente o material efetivo
   que a bancada montou.
 
+Medido de novo em 2026-12-03, no registro do agente que fez as opções de cor do `furgao-realista` (três brancos, três
+plásticos e três aços de roda, contados por script sobre as chamadas de ferramenta, sem a opinião do agente): a tarefa levou
+81 minutos e 25 capturas, e 74 desses minutos foram espera de captura, porque cada troca de material reexecuta a receita
+inteira do furgão (de 160 a 280 s por imagem; o cache inclui o material). Das 87 chamadas, 5 falharam, todas de preparo
+(a pasta de dependências da worktree, uma espera recusada, um monitor e um caminho). O agente escreveu 7 arquivos avulsos
+para fazer o que nenhuma ferramenta faz: dois geradores de peça-invólucro, porque a bancada só abre peça dentro do
+repositório; três montadores de folha lado a lado; uma conferência de quais campos o adaptador traduz; e uma comparação
+de pixels. A captura padrão saiu sem ambiente de reflexo, ao contrário da página da bancada, e quatro capturas foram
+repetidas com `--ambiente=estudio` depois de o agente ler o código. A comparação de pixels mostrou que `flocos` não chega à
+imagem (de 0,8 a 0, no máximo 5 níveis de cinza, inteiro e a 40 cm), embora o branco escolhido pela pessoa declare 0,8:
+hoje o campo vira só um mapa de aspereza, sem cor nem cintilância, e o comentário de `src/autoria/adaptar-three.js` ainda
+diz que flocos e relevo estão guardados. A escolha da pessoa foi aplicada trocando linhas da receita à mão, e nada confere a
+linha contra a opção aprovada.
+
 ## Resultado
 
-O agente vê um material em segundos, sozinho, nos dois ambientes e com os mapas lado a lado, compõe mais de um relevo
-no mesmo material por região, e declara um material como uma base nomeada da biblioteca com poucos ajustes; a bancada diz
-o material efetivo de cada parte e de onde veio cada valor.
+O agente cria um material por parâmetros, vê em segundos uma folha de opções de material sobre a peça real ou sobre a forma
+de prova, com o ambiente de reflexo, e aplica a opção que a pessoa escolheu por nome, conferida contra a folha; declara um
+material como uma base nomeada da biblioteca com poucos ajustes; e a bancada diz o material efetivo de cada parte, de onde
+veio cada valor e quais campos não chegam à imagem.
 
 ## Incluído
 
@@ -44,31 +59,52 @@ o material efetivo de cada parte e de onde veio cada valor.
   espelhado, aço pintado, borracha, plástico acetinado), sem objeto nem marca, e a receita declara `base` mais o que muda.
 - **Material efetivo:** o normalizador devolve, para cada campo, o valor final e a origem (padrão, base ou receita), e a
   bancada e o `descrever` o mostram.
+- **Troca de material sem reexecutar a receita:** a captura da bancada aceita `--materiais=<arquivo.json>`, aplicado sobre a
+  malha em cache, por nome de material; o cache da malha deixa de depender do material. Acaba com a peça-invólucro.
+- **Folha de opções de material:** `npm run material:opcoes -- <peça> <opcoes.json>` captura N variantes na mesma sessão,
+  câmera e luz, com o ambiente de reflexo por padrão, recortes por parte selecionada, e monta a folha rotulada com os
+  valores de cada opção.
+- **Criar material por parâmetros:** cada campo do schema traz a faixa, o padrão e o efeito na imagem numa ficha que o agente
+  lê sem abrir o código, e a folha de opções aceita a varredura de um campo (`--varrer=aspereza:0.3..0.9:4`) a partir de uma
+  base. A ferramenta serve a material novo; a aplicação numa peça aprovada continua sendo escolha da pessoa por imagem.
+- **Aplicar a escolha:** `npm run material:aplicar -- <peça> <opcoes.json> <opção>` grava na receita os valores da opção
+  escolhida, com o nome dela, e o dossiê registra de qual folha a escolha veio.
+- **Conferência dos campos:** um gate cobra que cada campo do schema esteja declarado como traduzido, guardado ou sem
+  efeito, igual ao que `adaptar-three.js` faz, e a captura avisa quando um material declara campo que não chega à imagem
+  ou quando roda sem ambiente de reflexo uma peça com metal ou verniz.
 
 ## Excluído
 
-- Material novo ou mudança de aparência de peça do acervo: a biblioteca nasce com os valores já aprovados.
+- Mudança de aparência de peça do acervo pela biblioteca: ela nasce com os valores já aprovados.
+- Flocos visíveis, com cor, brilho e normal por floco: é tradução nova de material e pede plano próprio, que este deixa
+  anotado no backlog com a medida de 2026-12-03.
 - O pacote do crítico, que segue neutro.
 
 ## Gate de saída
 
-1. A amostra de um material sai em menos de 30 s nesta máquina, determinística.
+1. A amostra de um material sai em menos de 30 s nesta máquina, determinística, e a folha de três opções de material do
+   `furgao-realista` sai em menos de um quinto do tempo medido em 2026-12-03, sem arquivo avulso.
 2. O pneu de prova volta a um material só, com a mesma imagem de antes.
 3. As peças que adotarem a biblioteca saem com a cena idêntica à de antes.
 4. O material efetivo aparece no `descrever` com a origem de cada campo.
-5. Um agente de estudo, com só a ficha da capacidade, ajusta um material e mostra a amostra sem ler o código.
+5. Um agente de estudo, com só a ficha da capacidade, cria um material novo, mostra a folha de opções e aplica a escolha
+   sem ler o código e sem escrever arquivo avulso, contado no registro dele.
+6. Nenhum campo do schema fica sem declaração de efeito, e o comentário do adaptador bate com o código.
 
 ## Fatias
 
-1. Material efetivo com origem.
-2. Amostra rápida.
-3. Relevo composto, com o pneu de prova num material.
-4. Biblioteca de materiais e a adoção nas peças que já declaram material físico.
-5. Agente de estudo e fechamento.
+1. Conferência dos campos e material efetivo com origem.
+2. Troca de material sobre a malha em cache, com a medida de tempo contra a de 2026-12-03.
+3. Folha de opções de material, varredura de campo e aplicação da escolha.
+4. Amostra rápida na forma de prova.
+5. Relevo composto, com o pneu de prova num material.
+6. Biblioteca de materiais e a adoção nas peças que já declaram material físico.
+7. Agente de estudo e fechamento.
 
 ## Riscos e parada
 
-Se a amostra não ficar rápida sem a bancada inteira (o navegador por software leva perto de 1 s por quadro), parar e trazer
+Ao ativar, conferir o território contra o do plano do [laço de modelagem mais rápido](2026-11-26-laco-de-modelagem-mais-rapido.md),
+que também mexe no cache e na captura. Se a amostra não ficar rápida sem a bancada inteira (o navegador por software leva perto de 1 s por quadro), parar e trazer
 à pessoa a troca entre resolução menor e tempo. A biblioteca não pode virar paleta nova: se um valor da biblioteca mudar a
 aparência de uma peça já aprovada, a adoção para naquela peça.
 
