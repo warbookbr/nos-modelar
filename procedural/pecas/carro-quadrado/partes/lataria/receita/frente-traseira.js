@@ -595,10 +595,28 @@ export function passosFrenteTraseira(T, proxId, pele) {
     return ['subdivisao', { origemId: id, niveis: 0, vertices: verts, faces }];
   };
 
-  /* 1. Carcaça preta interna do pisca (100% contida atrás e dentro da altura da lente âmbar, nunca vaza por cima); atrás ela passa da lente a folga da abertura e mais 0,5 mm, e assenta na borda de trás da abertura da chapa */
-  emitirParFrente('setaDianteira', (id) => faixaCurvaFrente(id, 0.0, 1.0, stD.y0 + 3.0, stD.y1 - 3.0, -3.0, -9, 0.01, 1.0, 24, 6, stD.lado.folgaMm + 0.5), 'plasticoFosco');
-  /* 2. Refletor cromado brilhante atrás da lente transparente âmbar + bulbo central luminoso */
-  emitirParFrente('setaDianteira', (id) => faixaCurvaFrente(id, 0.03, 0.90, stD.y0 + 4, stD.y1 - 4, 1.4, -6, 0.015, 1.0, 24, 6), 'refletorFarol');
+  /* o pisca é oco (`seta.interior`, decisão da pessoa de 2026-12-03, "Pode mandar sim", pelas fotos reais 80 a 82): pelas duas lentes, a clara e a âmbar, vê-se a caixa de dentro, com o refletor no fundo, a lâmpada e uma peça âmbar interna, que dá o tom quente da parte clara; a moldura fica com os 6 mm de antes, porque mais funda ela entrava no capô junto da ponta de dentro do pisca */
+  const it = stD.interior;
+  /* 1. Carcaça preta, atrás do refletor do fundo; atrás ela passa da lente a folga da abertura e mais 0,5 mm */
+  emitirParFrente('setaDianteira', (id) => faixaCurvaFrente(id, 0.0, 1.0, stD.y0 + 3.0, stD.y1 - 3.0, -it.fundoMm - 1.5, -it.fundoMm - 5, 0.01, 1.0, 24, 6, stD.lado.folgaMm + 0.5), 'plasticoFosco');
+  /* 1b. O assento: a faixa de trás da carcassa de antes (de -3 a -9 pela normal), que passa da lente a folga da abertura e mais 0,5 mm e assenta na borda de trás da abertura da chapa */
+  emitirParFrente('setaDianteira', (id) => faixaCurvaFrente(id, 1 - it.assentoU, 1.0, stD.y0 + 3.0, stD.y1 - 3.0, -3.0, -9, 0.01, 1.0, 4, 6, stD.lado.folgaMm + 0.5), 'plasticoFosco');
+  /* 2. O refletor do fundo, de ponta a ponta do caminho */
+  emitirParFrente('setaDianteira', (id) => faixaCurvaFrente(id, 0, 1, stD.y0 + 2, stD.y1 - 2, -it.fundoMm, -it.fundoMm - 1.2, 0, 0, 24, 6), 'refletorFarol');
+  /* 2b. A peça âmbar de dentro, na metade de baixo da face, de `ambarDeDentro.u` e de y0 + `baixoMm` a `cimaMm` acima do meio, entre o refletor e as lentes */
+  const ad = it.ambarDeDentro;
+  const yMeioDoPisca = (stD.y0 + stD.y1) / 2;
+  emitirParFrente('setaDianteira', (id) => faixaCurvaFrente(id, ad.u[0], ad.u[1], stD.y0 + ad.baixoMm, yMeioDoPisca + ad.cimaMm, -ad.recuoMm, -ad.recuoMm - 2, 0, 0, 12, 6), 'setaAmbar');
+  /* 2c. A lâmpada, um bloco cromado no meio da caixa, em `lampada.u` do caminho, à meia altura, de `lampada.ladoMm` de lado, saindo do fundo até `lampada.alturaMm` dele */
+  const lp = it.lampada;
+  emitirParFrente('setaDianteira', (id) => {
+    const [x, z, nx, nz] = caminho(yMeioDoPisca, lp.u);
+    const meio = -it.fundoMm + lp.alturaMm / 2;
+    const cx = x + nx * meio;
+    const cz = z + nz * meio;
+    const h = lp.ladoMm / 2;
+    return caixa('cubo', id, cx - h, cx + h, yMeioDoPisca - h, yMeioDoPisca + h, cz - h, cz + h);
+  }, 'calotaLampada');
   /* o núcleo claro do meio (`refletorNucleo`, u 0,18 a 0,54, 42 mm dentro de cima e de baixo) saiu em 2026-12-03: com a quina de lente clara ele aparecia nela, à frente da máscara, como três blocos escuros */
   /* o contorno do âmbar em (u, y), com os cantos redondos de `ambar.cantos` (em mm pelo caminho): `folga` o encolhe (o anel da moldura entra esse tanto sobre ele); na frente
      o recuo é o do canto, e atrás é o que falta ao fim do caminho, que já recua pelos cantos da moldura (`recuoDoFim`) */
@@ -693,12 +711,11 @@ export function passosFrenteTraseira(T, proxId, pele) {
     for (const [ya, yb, faixa, cols] of [[stD.y0 + am.molduraMm, yP0 + 1, faixaDaLente, AMBAR_COLS], [yP1 - 1, stD.y1 - am.molduraMm, faixaDaLente, AMBAR_COLS], [yP0 + 1, yP1 - 1, naFrente, 16], [yP0 + 1, yP1 - 1, atras, 8]]) {
       const linhas = Math.max(1, Math.round((yb - ya) / 6));
       emitirParFrente('setaDianteira', (id) => faixaCurvaFrente(id, 0, 1, ya, yb, 2.2, 1.7, 0, 0, cols, linhas, 0, faixa), 'lenteFarol');
-      emitirParFrente('setaDianteira', (id) => faixaCurvaFrente(id, 0, 1, ya, yb, 1.6, -5.8, 0, 0, cols, linhas, 0, faixa), 'mascaraPrataFarol');
     }
   }
   /* 3. Lente âmbar transparente com ESTRIAS HORIZONTAIS reais revelando o brilho interno do refletor, no contorno de cantos redondos */
   /* sem as estrias deitadas da malha nem o chanfro da camada da frente (decisão de 2026-12-03, "Sim aprovado"): de frente, as estrias faziam a borda de fora do âmbar serrilhada, onde ele dobra a quina, e o chanfro de 2,5 mm em cima e embaixo virava uma parede inclinada que lia como borda escura em volta dele; os frisos ficam com o relevo de prismas do material */
-  emitirParFrente('setaDianteira', (id) => faixaCurvaFrente(id, 0, 1, yP0, yP1, 3.2, -4, 0, 0, AMBAR_COLS, AMBAR_LINHAS, 0, faixaDaPonta, false), 'setaAmbar');
+  emitirParFrente('setaDianteira', (id) => faixaCurvaFrente(id, 0, 1, yP0, yP1, 3.2, 0.5, 0, 0, AMBAR_COLS, AMBAR_LINHAS, 0, faixaDaPonta, false), 'setaAmbar');
 
   /* 4. A vedação do canto do farol (`T.frentePecas.vedacaoCanto`): tira preta atrás da fenda entre a borda de fora do farol (a carcaça vai até x1 + 3) e a de dentro do pisca (x0), de `abaixoMm` abaixo da base do vão frontal (por trás da chapa, que ali fica de z 1.917 para a frente) até acima do topo dele, sob o lábio do capô; de frente a fenda mostrava, pelo carro oco, a lanterna de trás.
      Ela passa `sobreFarolMm` por trás da borda do farol e `sobrePiscaMm` por trás da do pisca, numa faixa de z em que nenhum dos dois tem nada (o farol, de z 1.866 a 1.900, não passa de x 697, e o pisca, junto da borda de dentro, não desce de z 1.896), e fica atrás da vedação do capô, sem encostar em nada */

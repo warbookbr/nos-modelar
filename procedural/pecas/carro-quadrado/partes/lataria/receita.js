@@ -186,7 +186,8 @@ export const TABELA = {
     /* `ambar.lenteClaraMm` 9,2 (era 14,2): o âmbar sobe de 110 para 120 mm de altura, e a faixa clara de cima e a de baixo vão de 14,7 a 9,7 mm; na foto de frente o âmbar ocupa uns 113 dos 132 mm do pisca (0,86 dos 139,4 daqui são 119,3), e a pessoa decidiu em 2026-12-03 aumentá-lo para uns 120 ("pode aumentar o âmbar") */
     /* `ambar.quina` e `ambar.lado` (decisão de 2026-12-03, "Sim aprovado"): na foto de lado a quina da frente do pisca é de vidro claro e o âmbar é um retângulo menor e mais para trás; medido no recorte da foto de lado (0,56 mm por pixel, pela altura do pisca com a moldura), o âmbar começa uns 38 mm atrás da frente e acaba uns 11 antes da borda de trás, com 21 mm de lente clara em cima e 14 embaixo, da borda de fora da moldura; na foto de frente ele chega a uns 6 mm da borda de fora. O âmbar vira duas peças, a da frente (120 mm de altura, até `quina.claroMm` antes de onde a face, em planta, vira `quina.anguloGraus` para a lateral) e a do lado (de `lado.inicioMm` atrás da face a `lado.fimMm` antes do fim, de y0 + `lado.baixoMm` a y1 - `lado.cimaMm`, 108 mm), e entre elas e acima e abaixo da do lado fica lente clara */
     /* `ambar.ponta` (fotos reais da pessoa de 2026-12-03, fora do repositório; a imagem gerada por IA passa a valer só como caráter da forma): de frente a face do pisca é de lente clara com frisos finos e o âmbar fica na ponta de fora, a que dobra para a lateral; na foto de frente ele começa a 0,63 da largura do pisca vista de frente, e de lado ocupa a lateral quase até a borda de trás, com uns 12 a 14% da altura de lente clara em cima e 6 a 8% embaixo; uma peça só, de y0 + 10 a y1 - 14 (115 mm), da fração 0,63 a 8 mm antes do fim. Substitui `ambar.lenteClaraMm`, `ambar.quina` e `ambar.lado`, que punham o âmbar na face da frente inteira e uma segunda peça na lateral */
-    seta: { x0: 704, y0: 637.3, y1: 776.7, zFrente: 1910, lado: { comprimentoMm: 102, recuoDaPeleMm: 3.5, raioCimaMm: 26, raioBaixoMm: 21, folgaMm: 2 }, ambar: { molduraMm: 0.5, cantos: { trasCima: 28, trasBaixo: 20, frenteCima: 14, frenteBaixo: 14 }, ponta: { inicioFracao: 0.63, cimaMm: 14, baixoMm: 10, fimMm: 8, raioFrenteMm: 8 } } },
+    /* `interior` (decisão de 2026-12-03, "Pode mandar sim"): nas fotos reais 80 a 82 o pisca é oco, e pelas lentes vê-se a caixa de dentro; o fundo fica `fundoMm` atrás da pele, com o refletor nele, uma peça âmbar de dentro na metade de baixo da face e a lâmpada; a lente clara fica sem a máscara prateada que a tapava, e os prismas da `lenteFarol` vão de 0,12 a 0,22, para a grade de quadradinhos das fotos aparecer (com a `lanternaRe`, de prismas a 0,48, a lente lia branca e opaca e escondia a caixa), e o âmbar de fora fica mais fino (de 3,2 a 0,5 mm pela normal, era a -4) e translúcido */
+    seta: { x0: 704, y0: 637.3, y1: 776.7, zFrente: 1910, lado: { comprimentoMm: 102, recuoDaPeleMm: 3.5, raioCimaMm: 26, raioBaixoMm: 21, folgaMm: 2 }, ambar: { molduraMm: 0.5, cantos: { trasCima: 28, trasBaixo: 20, frenteCima: 14, frenteBaixo: 14 }, ponta: { inicioFracao: 0.45, cimaMm: 14, baixoMm: 10, fimMm: 8, raioFrenteMm: 8 } }, interior: { fundoMm: 14, assentoU: 0.06, ambarDeDentro: { u: [0.05, 0.5], baixoMm: 8, cimaMm: 10, recuoMm: 5 }, lampada: { u: 0.4, ladoMm: 16, alturaMm: 10 } } },
     /* `avanco`: o pisca, o farol e a grade andam `mm` para a frente, para a face da lataria abaixo do pisca, vista de lado, ficar rente a ele, como na foto (decisão de 2026-12-03); de lado a lataria em y 600 a 632 ficava 13,5 mm à frente do pisca em x 700 e 12 em x 720. A face do pisca anda o que a pele da chapa em x0 deixa, `seta.lado.recuoDaPeleMm` mais `margemMm` atrás dela, porque o caminho do pisca dobra o canto pela pele: embaixo isso dá 11,8 mm, no meio os 13, e em cima, onde a pele dobra para o lábio, uns 4; o farol e a grade andam, em cada altura, o mesmo que o pisca, e o fundo da grade o que ela anda no topo */
     avanco: { mm: 13, margemMm: 0.5 },
     placa: { larg: 356, alt: 120, yCentro: 394, z0: 1964, z1: 1980 },
@@ -245,15 +246,15 @@ export const MATERIAIS = {
   lenteFarol: {
     cor: '#e4e4e1', metalicidade: 0.0, aspereza: 0.02, mistura: 'transparente', opacidade: 0.32,
     verniz: 1.0, asperezaDoVerniz: 0.01, indiceDeRefracao: 1.52, transmissao: 0.9, tomDoVidro: '#f6f6f4',
-    relevo: { tipo: 'prismas', escala: 2.5, intensidade: 0.12, projecao: 'caixa' },
+    relevo: { tipo: 'prismas', escala: 2.5, intensidade: 0.22, projecao: 'caixa' },
   },
   lenteNeblina: {
     cor: '#e8f0f6', metalicidade: 0.02, aspereza: 0.04, mistura: 'transparente', opacidade: 0.34,
     verniz: 0.98, asperezaDoVerniz: 0.02, indiceDeRefracao: 1.52,
   },
   setaAmbar: {
-    cor: '#e86a00', metalicidade: 0.0, aspereza: 0.03, mistura: 'transparente', opacidade: 0.85, emissivo: 0.1,
-    verniz: 1.0, asperezaDoVerniz: 0.02, indiceDeRefracao: 1.49, transmissao: 0.35, tomDoVidro: '#e87000',
+    cor: '#e86a00', metalicidade: 0.0, aspereza: 0.03, mistura: 'transparente', opacidade: 0.6, emissivo: 0.1,
+    verniz: 1.0, asperezaDoVerniz: 0.02, indiceDeRefracao: 1.49, transmissao: 0.6, tomDoVidro: '#e87000',
     relevo: { tipo: 'prismas', escala: 2.5, intensidade: 0.12, projecao: 'caixa' },
   },
   mascaraPrataFarol: { cor: '#d8d7d4', metalicidade: 0.7, aspereza: 0.2, verniz: 0.90 },
