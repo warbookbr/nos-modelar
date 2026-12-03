@@ -342,16 +342,18 @@ export function passosFrenteTraseira(T, proxId, pele) {
   /* 1. Fundo traseiro da carcaça preta (atrás da parábola, sem tampar o interior) */
   emitirParFrente('farol', (id) => caixa('cubo', id, fr.x0Base - 2, fr.x1 + 3, fr.y0 - 6, fr.y1 + 6, fr.zCarc0 - 4, fr.zCarc0 + 4), 'plasticoFosco');
 
-  /* 2. Moldura/aro externo fino com cantos arredondados mais suaves (rCanto = 16), de `moldura.foraMm` a `moldura.dentroMm` para dentro do contorno do farol */
-  emitirParFrente('farol', (id) => {
+  /* 2. Moldura/aro externo fino com cantos arredondados mais suaves (rCanto = 16), de `moldura.foraMm` a `moldura.dentroMm` para dentro do contorno do farol: um anel de frente `dzFrente` e de trás `dzTras`
+     (pela frente inclinada do farol, `zFarolFrente`) ou em z `zTras` fixo; a parte clara vai só `moldura.profundidadeMm` para trás da frente, e atrás dela, até a carcaça, o mesmo anel fica escuro,
+     para que de três quartos a parede de fora da moldura leia como a fresta escura em volta do farol, e não como uma faixa clara de 56 mm (decisão de 2026-12-03, item 3) */
+  const anelDaMolduraDoFarol = (id, dzFrente, dzTras, zTras = null) => {
     const pExt = pontosTrapezio(fr.moldura.foraMm, 16);
     const pInt = pontosTrapezio(fr.moldura.dentroMm, 14);
-    const zB = fr.zCarc0 + 2;
+    const zT = (x, y) => (zTras ?? zFarolFrente(x, y, dzTras));
     const verts = [];
-    for (const [x, y] of pExt) verts.push([m(x), m(y), m(zB)]);
-    for (const [x, y] of pExt) verts.push([m(x), m(y), m(zFarolFrente(x, y, -1.5))]);
-    for (const [x, y] of pInt) verts.push([m(x), m(y), m(zFarolFrente(x, y, -1.5))]);
-    for (const [x, y] of pInt) verts.push([m(x), m(y), m(zB)]);
+    for (const [x, y] of pExt) verts.push([m(x), m(y), m(zT(x, y))]);
+    for (const [x, y] of pExt) verts.push([m(x), m(y), m(zFarolFrente(x, y, dzFrente))]);
+    for (const [x, y] of pInt) verts.push([m(x), m(y), m(zFarolFrente(x, y, dzFrente))]);
+    for (const [x, y] of pInt) verts.push([m(x), m(y), m(zT(x, y))]);
     const faces = [];
     for (let i = 0; i < N_FAROL; i += 1) {
       const j = (i + 1) % N_FAROL;
@@ -361,7 +363,11 @@ export function passosFrenteTraseira(T, proxId, pele) {
       faces.push([3 * N_FAROL + i, 3 * N_FAROL + j, j, i]);
     }
     return ['subdivisao', { origemId: id, niveis: 0, vertices: verts, faces }];
-  }, 'bordaVidroFarol');
+  };
+  const dzMolduraFrente = -1.5;
+  const dzMolduraTras = dzMolduraFrente - fr.moldura.profundidadeMm;
+  emitirParFrente('farol', (id) => anelDaMolduraDoFarol(id, dzMolduraFrente, dzMolduraTras), 'bordaVidroFarol');
+  emitirParFrente('farol', (id) => anelDaMolduraDoFarol(id, dzMolduraTras - 0.1, 0, fr.zCarc0 + 2), 'plasticoFosco');
 
   /* 3. Máscara prata interna com recorte CIRCULAR grande cortado no topo/base -> cria os dois arcos `( )` prateados nas laterais! */
   /* contorno de n pontos em volta do centro óptico; expoente 2 é a elipse e 4 um retângulo de cantos largos (superelipse), que enche o retângulo do farol */
@@ -665,6 +671,10 @@ export function passosFrenteTraseira(T, proxId, pele) {
   /* 4b. O fundo da fresta de baixo do vão frontal (`frentePecas.frestaDeBaixo`): uma tira preta atrás dela, de `x0` ao canto, abaixo do farol e do pisca e longe da carcaça deles, que fecha a vista do interior oco */
   const fb = f.frestaDeBaixo;
   if (fb?.mm) emitirParFrente('farol', (id) => caixa('cubo', id, fb.x0, fb.x1, fr.y0 - fb.mm - fb.abaixoMm, fr.y0 - fb.folgaMm, fb.z0, fb.z1), 'plasticoPreto');
+
+  /* 4c. O fundo da fresta de cima do farol (`frentePecas.frestaDeCima`): uma tira preta atrás da fresta entre o topo da moldura e o lábio do capô, que fecha a vista do interior oco sem encostar em nada */
+  const fc = f.frestaDeCima;
+  if (fc) emitirParFrente('farol', (id) => caixa('cubo', id, fc.x0, fc.x1, fr.y1 + fc.folgaMm, fr.y1 + fc.alturaMm, fc.z0, fc.z1), 'plasticoPreto');
 
   /* 5. A vedação das frestas do pisca (`T.frentePecas.vedacaoPisca`): uma tira escura em cima e outra embaixo, pelo caminho do pisca inteiro, atrás da fresta entre a moldura (de yB a yC) e a borda do vão da chapa.
      A seção de cada tira é um contorno fechado em (y, deslocamento pela normal do caminho), varrido de u 0 a 1; a de baixo tem um degrau que sai até `degrau.offMm` só abaixo da moldura (até `degrau.folgaMm` dela), onde a moldura não está e a chapa ainda fica à frente */
