@@ -8,7 +8,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { divergenciaDaImpressao } from '../../procedural/nucleo/planejador/impressao-do-neutro.js';
 import { executarReceita } from '../../src/autoria/executar-receita.js';
-import { ErroDeEntrada, assinaturaDaEntrada, avisoDeCache, avisoDoCachePorPasso, executarComCachePorPasso, leiturasDiretasDaTabela, lerEntradaDeMedida, lerParams, opcaoDaLinha, receitaComParams } from './entrada-de-medida.mjs';
+import { deserialize, serialize } from 'node:v8';
+import { ErroDeEntrada, PASTA_DO_CACHE, assinaturaDaEntrada, executarReceitaGuardada, avisoDeCache, avisoDoCachePorPasso, executarComCachePorPasso, leiturasDiretasDaTabela, lerEntradaDeMedida, lerParams, opcaoDaLinha, receitaComParams } from './entrada-de-medida.mjs';
 import { exportarArquivoObj, semFaceSemArea } from './exportar-obj.mjs';
 import { comoCLI as lascas } from './lasca.mjs';
 import { vistasDeSuperficie } from './vistas-de-superficie.mjs';
@@ -19,6 +20,7 @@ const REPO = resolve(AQUI, '../..');
 const ESBOCO = join(AQUI, 'fixtures/dobra-por-apoio.esboco.mjs');
 const ESBOCO_REL = 'tools/modelar/fixtures/dobra-por-apoio.esboco.mjs';
 const area = mkdtempSync(join(tmpdir(), 'entrada-de-medida-'));
+const deserializarVersao = (bytes) => deserialize(bytes).versao;
 const gravar = (nome, texto) => { const f = join(area, nome); writeFileSync(f, texto); return f; };
 
 describe('o resolvedor de entrada', () => {
@@ -263,6 +265,29 @@ const receita = {
 };
 export default receita;
 `;
+
+describe('a execução única por estado da receita', () => {
+  it('a execução guardada volta com os campos que o núcleo deixa fora da enumeração, e a guardada no formato de antes não serve', async () => {
+    const pastaDoCache = mkdtempSync(join(area, 'execucao-'));
+    const arquivo = gravar('parametrica-guardada.mjs', textoDaParametrica());
+    const { default: receita } = await import(arquivo);
+    const direta = executarReceita(receita);
+    const primeira = executarReceitaGuardada(arquivo, receita, { pastaDoCache });
+    expect(primeira.doCache).toBe(false);
+    const segunda = executarReceitaGuardada(arquivo, receita, { pastaDoCache });
+    expect(segunda.doCache).toBe(true);
+    expect(divergenciaDaImpressao(direta.neutro, segunda.executada.neutro)).toBeNull();
+    expect(Object.keys(segunda.executada.neutro)).toEqual(Object.keys(direta.neutro));
+    expect(segunda.executada.neutro.chapas.length).toBeGreaterThan(0);
+    /* defeito plantado: o arquivo no formato de antes, a execução gravada crua, perde os campos ocultos e por isso não é servido */
+    const [nome] = readdirSync(pastaDoCache).filter((n) => n.endsWith('.v8'));
+    writeFileSync(join(pastaDoCache, nome), serialize({ versao: deserializarVersao(readFileSync(join(pastaDoCache, nome))), dado: direta }));
+    const crua = executarReceitaGuardada(arquivo, receita, { pastaDoCache });
+    expect(crua.doCache).toBe(false);
+    expect(divergenciaDaImpressao(direta.neutro, crua.executada.neutro)).toBeNull();
+    expect(PASTA_DO_CACHE).toMatch(/tmp[\\/]cache-de-medida$/);
+  });
+});
 
 describe('o cache por passo nas medidas', () => {
   it('a segunda execução recomeça do estado guardado e dá o mesmo neutro da execução direta; sem cache, nada é lido nem gravado', async () => {
