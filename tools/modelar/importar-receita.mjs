@@ -258,6 +258,25 @@ function gravarPassosNoDisco(nome, valor, pasta, prefixoDaReceita) {
   } catch { /* o disco é conveniência: sem ele, os passos ficam só na memória do processo */ }
 }
 
+/* o prefixo do índice de uma receita e um campo: o índice guarda o nome do arquivo com os passos do último estado */
+const prefixoDosPassos = (chaveDaReceita, campo) => `passos-${createHash('sha256').update(`${chaveDaReceita}\n${campo}`).digest('hex').slice(0, 16)}`;
+
+/**
+ * Apaga os passos que `receitaLida` guardou em disco para a receita `arquivo` (o mesmo caminho passado a ela), de cada campo gerado, e
+ * devolve quantos arquivos saíram. Quem usa: a guarda de tempo, que mede a guarda do acervo e a abertura da bancada gerando os passos
+ * uma vez, como sem o disco, para o orçamento medir a geração e o teto de uma leitura pegar a leitura repetida.
+ */
+export function esquecerPassosEmDisco(arquivo, { pasta = PASTA_DOS_PASSOS } = {}) {
+  let apagados = 0;
+  for (const campo of GERADOS) {
+    const indice = join(pasta, `${prefixoDosPassos(arquivo, campo)}.indice`);
+    let nome = null;
+    try { nome = readFileSync(indice, 'utf8').trim(); } catch { continue; }
+    for (const f of [nome && join(pasta, nome), indice]) { if (f) try { unlinkSync(f); apagados += 1; } catch { /* já saiu */ } }
+  }
+  return apagados;
+}
+
 const LIDA = Symbol('receita-lida');
 const LIDAS = new WeakMap();
 const GERADOS = ['PASSOS', 'CHAMADAS_COMPOSICOES'];
@@ -278,7 +297,7 @@ function getterLidoUmaVez(gerar, campo, disco) {
     const valor = doDisco ? doDisco.valor : gerar.call(this);
     /* a assinatura conferida de novo antes de gravar: a fonte salva depois da importação não recebe os passos do módulo velho */
     const aindaVale = () => typeof assinaturaAgora === 'function' && assinaturaAgora(disco.chaveDaReceita)?.chave === disco.chaveDasFontes;
-    if (nome && !doDisco && aindaVale()) gravarPassosNoDisco(nome, valor, disco.pasta, `passos-${createHash('sha256').update(`${disco.chaveDaReceita}\n${campo}`).digest('hex').slice(0, 16)}`);
+    if (nome && !doDisco && aindaVale()) gravarPassosNoDisco(nome, valor, disco.pasta, prefixoDosPassos(disco.chaveDaReceita, campo));
     if (chave !== null) porDono.set(this, { chave, valor });
     return valor;
   };
