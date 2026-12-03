@@ -307,10 +307,7 @@ export function passosFrenteTraseira(T, proxId, pele) {
     marcar(parte, mat, { origem: { op: 'espelha', id: idE, de: o } });
   };
 
-  // --- FARÓIS PRINCIPAIS (trapézio inclinado na grade, máscara prata com recorte circular, parábola profunda, lâmpada maior e lente estriada vertical) ---
-  const frCy = (fr.y0 + fr.y1) / 2;
-  const frCx = ((fr.x0Base + fr.x0Topo) / 2 + fr.x1) / 2 + 2; // centro óptico da parábola circular
-  const frRy = (fr.y1 - fr.y0) / 2;
+  // --- FARÓIS PRINCIPAIS (trapézio inclinado na grade, refletor que enche o retângulo, bulbo quase escondido e lente estriada vertical) ---
 
   /* contorno trapezoidal com cantos arredondados (32 pontos anti-horários no plano XY):
      borda interna inclinada acompanhando a grade, borda externa vertical junto ao pisca */
@@ -395,91 +392,74 @@ export function passosFrenteTraseira(T, proxId, pele) {
   emitirParFrente('farol', (id) => anelDaMolduraDoFarol(id, dzMolduraFrente, dzMolduraTras), 'bordaVidroFarol');
   emitirParFrente('farol', (id) => anelDaMolduraDoFarol(id, dzMolduraTras - 0.1, 0, fr.zCarc0 + 2), 'plasticoFosco');
 
-  /* 3. Máscara prata interna com recorte CIRCULAR grande cortado no topo/base -> cria os dois arcos `( )` prateados nas laterais! */
-  /* contorno de n pontos em volta do centro óptico; expoente 2 é a elipse e 4 um retângulo de cantos largos (superelipse), que enche o retângulo do farol */
-  const pontosCirculo = (rx, ry, clampY = false, expoente = 2) => {
-    const pts = [];
-    const yMinC = fr.y0 + 7.5;
-    const yMaxC = fr.y1 - 7.5;
-    const pot = (v) => Math.sign(v) * Math.abs(v) ** (2 / expoente);
-    for (let i = 0; i < N_FAROL; i += 1) {
-      const a = -Math.PI / 4 + (2 * Math.PI * i) / N_FAROL;
-      let y = frCy + ry * pot(Math.sin(a));
-      if (clampY) y = Math.max(yMinC, Math.min(yMaxC, y));
-      pts.push([frCx + rx * pot(Math.cos(a)), y]);
-    }
-    return pts;
+  /* 3. O refletor (`fr.refletor`), que enche o retângulo do farol por trás do vidro, como na foto de frente: uma grade de `colunas` por `linhas` de `recuoMm` para dentro do contorno,
+     com a borda `frenteMm` atrás da face e o fundo uma bacia de `profundidadeMm` no meio (zero na borda, pela quarta potência de u e de v), mais um relevo baixo e irregular de
+     `relevoMm` (a soma de seis ondas de direções, passos e fases diferentes, que some na borda), que na prata acetinada dá as manchas claras e escuras da foto; fechado atrás por uma face plana em
+     `zCarc0 + 5` e pelas quatro paredes. Até 2026-12-03 eram uma máscara prata com um furo de superelipse e uma parábola de três anéis atrás dele, que de frente liam como uma mancha arredondada no meio */
+  const rf = fr.refletor;
+  const ondas = [[1.3, 0.4, 0.7, 0.5], [0.6, -1.7, 2.1, 0.35], [2.9, 1.1, 4.0, 0.25], [-2.2, 2.7, 1.3, 0.2], [4.3, -1.6, 0.9, 0.15], [-3.1, 4.4, 2.6, 0.12]];
+  const relevoDoRefletor = (u, v) => ondas.reduce((a, [fu, fv, fase, peso]) => a + peso * Math.sin(2 * Math.PI * (fu * u + fv * v) + fase), 0);
+  const baciaDoRefletor = (u, v) => (1 - (2 * u - 1) ** 4) * (1 - (2 * v - 1) ** 4);
+  const pontoDoRefletor = (u, v) => {
+    const y = fr.y0 + rf.recuoMm + (fr.y1 - fr.y0 - 2 * rf.recuoMm) * v;
+    const xL = xIntFarol(y) + rf.recuoMm;
+    const x = xL + (fr.x1 - rf.recuoMm - xL) * u;
+    const b = baciaDoRefletor(u, v);
+    /* o fundo nunca passa de 2 mm à frente da face de trás do refletor */
+    return [x, y, Math.max(fr.zCarc0 + 7, zFarolFrente(x, y, -rf.frenteMm) - rf.profundidadeMm * b + rf.relevoMm * Math.sqrt(b) * relevoDoRefletor(u, v))];
   };
   emitirParFrente('farol', (id) => {
-    const pExt = pontosTrapezio(5.0, 11);
-    const pCirc = pontosCirculo(118, 64, false, 4);
-    const zB = fr.zCarc0 + 4;
+    const C = rf.colunas;
+    const L = rf.linhas;
+    const zFundo = fr.zCarc0 + 5;
     const verts = [];
-    /* 0: externo trás, 1: externo frente, 2: recorte circular frente (saliência), 3: recorte circular trás */
-    for (const [x, y] of pExt) verts.push([m(x), m(y), m(zB)]);
-    for (const [x, y] of pExt) verts.push([m(x), m(y), m(zFarolFrente(x, y, -5.5))]);
-    for (const [x, y] of pCirc) verts.push([m(x), m(y), m(zFarolFrente(x, y, -8.5))]);
-    for (const [x, y] of pCirc) verts.push([m(x), m(y), m(zB)]);
-    const faces = [];
-    for (let i = 0; i < N_FAROL; i += 1) {
-      const j = (i + 1) % N_FAROL;
-      faces.push([i, j, N_FAROL + j, N_FAROL + i]);
-      faces.push([N_FAROL + i, N_FAROL + j, 2 * N_FAROL + j, 2 * N_FAROL + i]);
-      faces.push([2 * N_FAROL + i, 2 * N_FAROL + j, 3 * N_FAROL + j, 3 * N_FAROL + i]);
-      faces.push([3 * N_FAROL + i, 3 * N_FAROL + j, j, i]);
-    }
-    return ['subdivisao', { origemId: id, niveis: 0, vertices: verts, faces }];
-  }, 'mascaraPrataFarol');
-
-  /* 4. Parábola refletora circular profunda atrás da máscara prata (dá o contraste escuro/espelhado interno) */
-  emitirParFrente('farol', (id) => {
-    const aneis = [
-      { pts: pontosCirculo(118, 64, false, 4), z: fr.zLente1 - 11 },
-      { pts: pontosCirculo(74, 46, false), z: fr.zCarc0 + 25 },
-      { pts: pontosCirculo(36, 26, false), z: fr.zCarc0 + 10 },
-    ];
-    const verts = [];
-    for (const an of aneis) {
-      for (const [x, y] of an.pts) {
-        const dzTopo = ((y - frCy) / frRy) * -2.5;
-        verts.push([m(x), m(y), m(an.z + dzTopo + (an.z > fr.zCarc0 + 40 ? zFarolFrente(x, y) - (fr.zLente1 - 6.0 * Math.max(0, Math.min(1, (y - fr.y0) / (fr.y1 - fr.y0))) - 4.0 * Math.max(0, (x - fr.x0Base) / (fr.x1 - fr.x0Base)) ** 2) : 0))]);
+    for (let k = 0; k < 2; k += 1) {
+      for (let r = 0; r <= L; r += 1) {
+        for (let c = 0; c <= C; c += 1) {
+          const [x, y, z] = pontoDoRefletor(c / C, r / L);
+          verts.push([m(x), m(y), m(k === 1 ? z : zFundo)]);
+        }
       }
     }
-    const zTras = fr.zCarc0 + 4;
-    for (const [x, y] of aneis[0].pts) verts.push([m(x), m(y), m(zTras)]);
-    const idxFundo = verts.length;
-    verts.push([m(frCx), m(frCy), m(fr.zCarc0 + 7)]);
-    const idxTras = verts.length;
-    verts.push([m(frCx), m(frCy), m(zTras)]);
-
+    const lado = C + 1;
+    const camada = (L + 1) * lado;
+    const idV = (k, r, c) => k * camada + r * lado + c;
     const faces = [];
-    for (let i = 0; i < N_FAROL; i += 1) {
-      const j = (i + 1) % N_FAROL;
-      faces.push([i, j, N_FAROL + j, N_FAROL + i]);
-      faces.push([N_FAROL + i, N_FAROL + j, 2 * N_FAROL + j, 2 * N_FAROL + i]);
-      faces.push([2 * N_FAROL + i, 2 * N_FAROL + j, idxFundo]);
-      faces.push([i, 3 * N_FAROL + i, 3 * N_FAROL + j, j]);
-      faces.push([3 * N_FAROL + j, 3 * N_FAROL + i, idxTras]);
+    for (let r = 0; r < L; r += 1) {
+      for (let c = 0; c < C; c += 1) {
+        faces.push([idV(0, r, c), idV(0, r + 1, c), idV(0, r + 1, c + 1), idV(0, r, c + 1)]);
+        faces.push([idV(1, r, c), idV(1, r, c + 1), idV(1, r + 1, c + 1), idV(1, r + 1, c)]);
+      }
+    }
+    for (let c = 0; c < C; c += 1) {
+      faces.push([idV(0, 0, c), idV(0, 0, c + 1), idV(1, 0, c + 1), idV(1, 0, c)]);
+      faces.push([idV(0, L, c), idV(1, L, c), idV(1, L, c + 1), idV(0, L, c + 1)]);
+    }
+    for (let r = 0; r < L; r += 1) {
+      faces.push([idV(0, r, 0), idV(1, r, 0), idV(1, r + 1, 0), idV(0, r + 1, 0)]);
+      faces.push([idV(0, r, C), idV(0, r + 1, C), idV(1, r + 1, C), idV(1, r, C)]);
     }
     return ['subdivisao', { origemId: id, niveis: 0, vertices: verts, faces }];
   }, 'refletorFarol');
 
-  /* 5. Defletor central discreto da lâmpada H4 (sem efeito "alvo" concêntrico artificial) */
+  /* 4. O bulbo (`fr.bulbo`), quase escondido no fundo do refletor: um cilindro de `raioMm` no centro do retângulo, com a ponta só `saiMm` à frente do refletor ali */
   emitirParFrente('farol', (id) => {
     const N = 16;
-    const r = 13;
-    const z0 = fr.zCarc0 + 14; const z1 = fr.zCarc0 + 34;
+    const [cx, cy, zR] = pontoDoRefletor(0.5, 0.5);
+    const r = fr.bulbo.raioMm;
+    const z1 = zR + fr.bulbo.saiMm - 3;
+    const z0 = z1 - 14;
     const verts = [];
     for (let i = 0; i < N; i += 1) {
       const a = (2 * Math.PI * i) / N;
-      verts.push([m(frCx + r * Math.cos(a)), m(frCy - 2 + r * Math.sin(a)), m(z0)]);
+      verts.push([m(cx + r * Math.cos(a)), m(cy + r * Math.sin(a)), m(z0)]);
     }
     for (let i = 0; i < N; i += 1) {
       const a = (2 * Math.PI * i) / N;
-      verts.push([m(frCx + r * 0.72 * Math.cos(a)), m(frCy - 2 + r * 0.72 * Math.sin(a)), m(z1)]);
+      verts.push([m(cx + r * 0.72 * Math.cos(a)), m(cy + r * 0.72 * Math.sin(a)), m(z1)]);
     }
-    const idxB = verts.length; verts.push([m(frCx), m(frCy - 2), m(z0)]);
-    const idxF = verts.length; verts.push([m(frCx), m(frCy - 2), m(z1 + 4)]);
+    const idxB = verts.length; verts.push([m(cx), m(cy), m(z0)]);
+    const idxF = verts.length; verts.push([m(cx), m(cy), m(z1 + 3)]);
     const faces = [];
     for (let i = 0; i < N; i += 1) {
       const j = (i + 1) % N;
