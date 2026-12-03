@@ -172,9 +172,14 @@ function caminhoDoPisca(T, pele) {
   /* o u em que a normal do caminho, em planta, chega a `graus` da frente (+z) para a lateral (+x), na altura y: o começo da quina */
   caminho.uNoAngulo = (y, graus) => {
     const { pts, nrm, acum } = linha(y, 0);
-    const alvo = Math.tan((graus * Math.PI) / 180);
+    /* interpolado entre os dois pontos em volta do ângulo: pelo primeiro ponto só, a borda saía em degraus de uma linha para a outra */
+    const ang = (n) => (Math.atan2(n[0], n[1]) * 180) / Math.PI;
     for (let i = 1; i < pts.length; i += 1) {
-      if (nrm[i][0] >= alvo * nrm[i][1]) return acum[i - 1] / acum[acum.length - 1];
+      if (ang(nrm[i]) >= graus) {
+        const a0 = ang(nrm[i - 1]);
+        const t = Math.max(0, Math.min(1, (graus - a0) / ((ang(nrm[i]) - a0) || 1)));
+        return (acum[i - 1] + (acum[i] - acum[i - 1]) * t) / acum[acum.length - 1];
+      }
     }
     return 1;
   };
@@ -552,7 +557,7 @@ export function passosFrenteTraseira(T, proxId, pele) {
   };
 
   /* gera a seta dianteira com 2 camadas limpas e cantos externos suavemente arredondados */
-  const faixaCurvaFrente = (id, u0, u1, y0, y1, offFora, offTras, chanfroU = 0.015, chanfroY = 2.2, cols = 12, rows = 8, alongarMm = 0, faixaPorLinha = null) => {
+  const faixaCurvaFrente = (id, u0, u1, y0, y1, offFora, offTras, chanfroU = 0.015, chanfroY = 2.2, cols = 12, rows = 8, alongarMm = 0, faixaPorLinha = null, estrias = true) => {
     const verts = [];
     const arred = (u, dy) => {
       if (u <= 0.62) return 0;
@@ -578,7 +583,7 @@ export function passosFrenteTraseira(T, proxId, pele) {
           const [ua, ub] = faixaPorLinha ? faixaPorLinha(y0 + (y1 - y0) * vr) : [u0, u1];
           const u = ua + (ub - ua) * g;
           const domo = Math.min(1, bordaU * 5) * Math.min(1, bordaV * 4);
-          const estriaH = frente && rows >= 12 ? (r % 2 === 1 ? 0.85 : -0.3) * domo : 0;
+          const estriaH = frente && estrias && rows >= 12 ? (r % 2 === 1 ? 0.85 : -0.3) * domo : 0;
           const off = frente ? (offFora * (0.65 + 0.35 * domo) + estriaH) : offTras;
           verts.push(amostrarPeleFrente(u, y, off, alongarMm));
         }
@@ -629,21 +634,26 @@ export function passosFrenteTraseira(T, proxId, pele) {
   const aq = am.quina;
   const al = am.lado;
   const [yLado0, yLado1] = [stD.y0 + al.baixoMm, stD.y1 - al.cimaMm];
+  /* o fim da peça da frente e o começo da do lado, em mm pelo caminho, são os da meia altura de cada uma em todas as alturas: medido a cada altura, o ângulo da normal oscila com a grade da pele e a borda saía ondulada */
+  const yMeioDoAmbar = (yAmb0 + yAmb1) / 2;
+  const mmAteAQuina = caminho.uNoAngulo(yMeioDoAmbar, aq.anguloGraus) * caminho.comprimento(yMeioDoAmbar);
   const faixaDaFrente = (y) => {
     const L = caminho.comprimento(y);
     const dCima = yAmb1 - y;
     const dBaixo = y - yAmb0;
     const dentro = Math.max(cantoMm(am.cantos.frenteCima, dCima), cantoMm(am.cantos.frenteBaixo, dBaixo));
     const fora = Math.max(cantoMm(aq.raioMm, dCima), cantoMm(aq.raioMm, dBaixo));
-    return [0.012 + dentro / L, caminho.uNoAngulo(y, aq.anguloGraus) - (aq.claroMm + fora) / L];
+    return [0.012 + dentro / L, (mmAteAQuina - aq.claroMm - fora) / L];
   };
+  const yMeioDoLado = (yLado0 + yLado1) / 2;
+  const mmAteOLado = caminho.uAtrasDaFrente(yMeioDoLado, al.inicioMm) * caminho.comprimento(yMeioDoLado);
   const faixaDoLado = (y) => {
     const L = caminho.comprimento(y);
     const dCima = yLado1 - y;
     const dBaixo = y - yLado0;
     const frente = Math.max(cantoMm(al.raioFrenteMm, dCima), cantoMm(al.raioFrenteMm, dBaixo));
     const tras = Math.max(0, Math.max(cantoMm(am.cantos.trasCima, dCima), cantoMm(am.cantos.trasBaixo, dBaixo)) - caminho.recuoDoFim(y)) + al.fimMm;
-    return [caminho.uAtrasDaFrente(y, al.inicioMm) + frente / L, 1 - tras / L];
+    return [(mmAteOLado + frente) / L, 1 - tras / L];
   };
   /* o contorno fechado do âmbar (de baixo, da frente para trás; o lado de trás para cima; o de cima, de trás para a frente; o da frente para baixo), como [u, y] */
   const contornoDoAmbar = (folga, dentroMm = insetDoAmbar) => {
@@ -717,8 +727,9 @@ export function passosFrenteTraseira(T, proxId, pele) {
     }
   }
   /* 3. Lente âmbar transparente com ESTRIAS HORIZONTAIS reais revelando o brilho interno do refletor, no contorno de cantos redondos */
-  emitirParFrente('setaDianteira', (id) => faixaCurvaFrente(id, 0.012, 1.0, yAmb0, yAmb1, 3.2, -4, 0.018, 2.5, AMBAR_COLS, AMBAR_LINHAS, 0, faixaDaFrente), 'setaAmbar');
-  emitirParFrente('setaDianteira', (id) => faixaCurvaFrente(id, 0, 1, yLado0, yLado1, 3.2, -4, 0.018, 2.5, AMBAR_COLS, AMBAR_LINHAS, 0, faixaDoLado), 'setaAmbar');
+  /* sem as estrias deitadas da malha nem o chanfro da camada da frente (decisão de 2026-12-03, "Sim aprovado"): de frente, as estrias faziam a borda de fora do âmbar serrilhada, onde ele dobra a quina, e o chanfro de 2,5 mm em cima e embaixo virava uma parede inclinada que lia como borda escura em volta dele; os frisos ficam com o relevo de prismas do material */
+  emitirParFrente('setaDianteira', (id) => faixaCurvaFrente(id, 0.012, 1.0, yAmb0, yAmb1, 3.2, -4, 0, 0, AMBAR_COLS, AMBAR_LINHAS, 0, faixaDaFrente, false), 'setaAmbar');
+  emitirParFrente('setaDianteira', (id) => faixaCurvaFrente(id, 0, 1, yLado0, yLado1, 3.2, -4, 0, 0, AMBAR_COLS, AMBAR_LINHAS, 0, faixaDoLado, false), 'setaAmbar');
 
   /* 4. A vedação do canto do farol (`T.frentePecas.vedacaoCanto`): tira preta atrás da fenda entre a borda de fora do farol (a carcaça vai até x1 + 3) e a de dentro do pisca (x0), de `abaixoMm` abaixo da base do vão frontal (por trás da chapa, que ali fica de z 1.917 para a frente) até acima do topo dele, sob o lábio do capô; de frente a fenda mostrava, pelo carro oco, a lanterna de trás.
      Ela passa `sobreFarolMm` por trás da borda do farol e `sobrePiscaMm` por trás da do pisca, numa faixa de z em que nenhum dos dois tem nada (o farol, de z 1.866 a 1.900, não passa de x 697, e o pisca, junto da borda de dentro, não desce de z 1.896), e fica atrás da vedação do capô, sem encostar em nada */
