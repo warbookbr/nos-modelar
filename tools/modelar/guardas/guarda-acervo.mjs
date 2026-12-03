@@ -28,6 +28,7 @@ import { avisarReferenciasLocaisAusentes } from '../referencias-do-plano.mjs';
 import { caminhosDaReferencia, ehReferenciaLocal } from '../../../src/autoria/plano-de-modelagem.js';
 import { resolverCaminhoReceita } from '../resolver-caminho-receita.mjs';
 import { importarReceita, receitaLida } from '../importar-receita.mjs';
+import { assinaturaDaEntrada } from '../entrada-de-medida.mjs';
 import { ocorrenciasPosicionais, rotularOcorrencias } from '../../../procedural/nucleo/referencia-posicional.js';
 import { nucleo } from '../../../procedural/nucleo/nucleo.js';
 import { memoriaDoHost } from '../../../procedural/nucleo/planejador/armazem-em-pasta.mjs';
@@ -178,13 +179,18 @@ export function faltasDaCadeia(modulo) {
 
 /* A guarda importa pelo mesmo endereço do `descrever` (`importarReceita`) e lê a receita por `receitaLida`: a guarda, o `descrever` e a
    execução dele leem a mesma lista de passos, e a receita gera os passos uma vez por peça, e não onze. */
-async function receitaDaPeca(peca) {
-  const modulo = await importarReceita(resolverCaminhoReceita(peca));
-  return { modulo, receita: receitaLida(modulo.default ?? modulo.receita) };
+/* Com o cache (a guarda com nomes de peça), os passos gerados também vêm de `tmp/cache-de-medida/` enquanto as fontes e a tabela não
+   mudam (`receitaLida` com `chaveDasFontes`). */
+async function receitaDaPeca(peca, { cache = false } = {}) {
+  const arquivo = resolverCaminhoReceita(peca);
+  const modulo = await importarReceita(arquivo);
+  let chaveDasFontes = null;
+  if (cache) { try { chaveDasFontes = assinaturaDaEntrada(arquivo).chave; } catch { chaveDasFontes = null; } }
+  return { modulo, receita: receitaLida(modulo.default ?? modulo.receita, { chaveDasFontes, arquivo }) };
 }
 
-async function receitaSemPasso(peca) {
-  const { receita } = await receitaDaPeca(peca);
+async function receitaSemPasso(peca, opcoes = {}) {
+  const { receita } = await receitaDaPeca(peca, opcoes);
   const passos = receita?.PASSOS;
   return Array.isArray(passos) && passos.length === 0 ? receita : null;
 }
@@ -233,7 +239,7 @@ export function motivoDeCascaAberta(forma, passos = [], executar = (prefixo) => 
 export async function conferirPeca(peca, { cachePorPrefixo = false } = {}) {
   const reprovadas = [];
   const esperando = [];
-  const semPasso = await receitaSemPasso(peca);
+  const semPasso = await receitaSemPasso(peca, { cache: cachePorPrefixo });
   const espera = semPasso ? etapaQueEspera(peca, { semPassos: true }) : null;
   const vazia = espera && semPasso;
   if (vazia) {
@@ -285,7 +291,7 @@ export async function conferirPeca(peca, { cachePorPrefixo = false } = {}) {
     });
     return { reprovadas, esperando };
   }
-  const { modulo, receita } = await receitaDaPeca(peca);
+  const { modulo, receita } = await receitaDaPeca(peca, { cache: cachePorPrefixo });
   const faltas = doAcervo(peca) ? faltasDaCadeia(modulo) : [];
   if (faltas.length) {
     reprovadas.push({ peca, motivo: `CADEIA DA RECEITA INCOMPLETA\n${faltas.map((f) => `  ${f}`).join('\n')}\n  A tabela é a única fonte das medidas, e os passos precisam sair dela a cada leitura.` });
