@@ -239,6 +239,7 @@ export const MATERIAIS = {
   /* o farol e o pisca contra a foto de frente (decisão de 2026-12-03, "Sim aprovado"): a cor da lente fica a aprovada em 2026-12-02; o vidro passa a transmitir (`transmissao` 0,85, com tom quase branco), e o refletor e a máscara, de espelho escuro (metalicidade 0,96 e 0,85, aspereza 0,06 e 0,10), a prata clara e acetinada (0,7, 0,22 e 0,2, cor #d6d5d2 e #d8d7d4); no miolo do farol, na vista de frente da bancada, o L* foi de 53,3 com desvio de 5,8 (do p5 ao p95, 48 a 62) a 56,6 com desvio de 14,7 (41 a 93), contra 47 com desvio de 14,3 (27 a 75) na foto, que a luz da bancada mostra uns 7 L* mais clara. O âmbar passa a transmitir (0,6) e fica mais claro e amarelado: L* de 55,8 a 65,1, croma de 53,7 a 57,0 e matiz de 69,8 a 63,6, contra 58,2, 47,3 e 62,4 na foto (o croma fica uns 10 acima: mais claro e menos saturado ele lia rosado) */
   /* os frisos (decisão de 2026-12-03, "Sim aprovado"): o vidro do farol tem, além das estrias em pé da malha, o relevo de prismas fino (2,5 mm, intensidade 0,18), que marca as linhas em pé e as deitadas da foto; o âmbar, prismas de 4 mm a 0,3, a grade de frisos deitados e em pé da foto de frente; com 3,5 mm a 0,5 e 4,5 mm a 0,55 o vidro lia como vidro martelado em pontas de diamante. O desvio do L* do âmbar foi de 2,9 a 4,4 (foto 9,1), e o do miolo do farol ficou em 14,8 (foto 14,3) */
   /* o pisca visto de frente, que a pessoa achou estranho depois do âmbar em duas peças (2026-12-03): na foto o âmbar é mais amarelado, translúcido e claro, e os frisos são linhas finas, quase planas; o âmbar passou a transmitir 0,8 (era 0,6), com emissivo 0,2 (era 0,12) e cor #f6a24a (era #ea8644), e o relevo a prismas de 2,5 mm a 0,12 (era 4 mm a 0,3); na vista de frente da bancada o âmbar foi a L* 68,8, croma 56,7 e matiz 73,6 (antes 65,1, 57,0 e 63,6; foto 58,2, 47,3 e 62,4, com a bancada uns 7 L* mais clara) */
+  /* o âmbar contra as fotos reais de 2026-12-03 (fora do repositório), que a pessoa achou "clara e amarelada demais, puxando para pêssego": laranja forte e saturado, L* 54 a 57, croma 64 a 68 e matiz 61 a 63 nas fotos de três quartos e de lado; o âmbar passou a #e86a00 (era #f6a24a), com transmissão 0,35 (era 0,8), opacidade 0,85 e emissivo 0,1 (era 0,2); na vista de lado da bancada, isolado, foi de L* 66,6, croma 57,7 e matiz 71,9 a 63,6, 76,1 e 60,5, com a bancada uns 7 L* mais clara que a foto */
   lenteFarol: {
     cor: '#aaa9a7', metalicidade: 0.0, aspereza: 0.02, mistura: 'transparente', opacidade: 0.32,
     verniz: 1.0, asperezaDoVerniz: 0.01, indiceDeRefracao: 1.52, transmissao: 0.85, tomDoVidro: '#f2f2f0',
@@ -249,8 +250,8 @@ export const MATERIAIS = {
     verniz: 0.98, asperezaDoVerniz: 0.02, indiceDeRefracao: 1.52,
   },
   setaAmbar: {
-    cor: '#f6a24a', metalicidade: 0.0, aspereza: 0.03, mistura: 'transparente', opacidade: 0.68, emissivo: 0.2,
-    verniz: 1.0, asperezaDoVerniz: 0.02, indiceDeRefracao: 1.49, transmissao: 0.8, tomDoVidro: '#f7a850',
+    cor: '#e86a00', metalicidade: 0.0, aspereza: 0.03, mistura: 'transparente', opacidade: 0.85, emissivo: 0.1,
+    verniz: 1.0, asperezaDoVerniz: 0.02, indiceDeRefracao: 1.49, transmissao: 0.35, tomDoVidro: '#e87000',
     relevo: { tipo: 'prismas', escala: 2.5, intensidade: 0.12, projecao: 'caixa' },
   },
   mascaraPrataFarol: { cor: '#d8d7d4', metalicidade: 0.7, aspereza: 0.2, verniz: 0.90 },
