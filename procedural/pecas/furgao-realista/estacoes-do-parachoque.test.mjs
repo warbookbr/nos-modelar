@@ -32,7 +32,7 @@ describe('estações da reta do para-choque', () => {
 describe('gaiola dos para-choques', () => {
   const faces = (T) => Object.fromEntries(derivarPlastico(T, forma(T)).filter((p) => p.nome.startsWith('parachoque')).map((p) => [p.nome, p.faces.length]));
 
-  it('tem menos faces que com as estações densas de antes, e as de antes voltam pelos mesmos parâmetros', () => {
+  it('tem menos faces que com os parâmetros densos de antes (só a contagem; a gaiola antiga não volta por parâmetro)', () => {
     const novo = faces(TABELA);
     const denso = faces({ ...TABELA, parachoque_passo_x: 100, parachoque_lado_t: [0.25, 0.5, 0.75, 1], parachoque_descida_passos: 12 });
     expect(novo.parachoqueDianteiro).toBeLessThan(denso.parachoqueDianteiro);

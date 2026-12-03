@@ -121,6 +121,8 @@ Em 2026-12-02. A varredura do núcleo (`gaiolaVarrida`) só aceita seção rígi
 
 A normal máxima está na borda da casca de 2 mm (dianteira, [1017; 724; 2395]) e na parede do bolso (traseira, [-166; 378; -2808]); o triângulo mais perto é o da pele, 90° do da borda. Em todo o resto o p99 fica abaixo de 4,1°. Folhas de luz rasante em `fatia3/folhas/` (a diferença x8 é preta); `fatia3/resultado.json` tem a conferência (`etapa1/comparar.mjs --original=<malha de antes> --saida=../fatia3/resultado.json`, 4 min) e `fatia3/folhas.mjs` as imagens. A medida rápida da procura (vértices e centros contra a malha de antes, grade de 8 mm, 10 s por variante) não é a conferência independente, que confirmou 0,375 e 0,400 contra 0,375 e 0,364 da rápida. O contato dos para-choques com a carroceria, os arcos, as molduras, os forros e a ponteira passa no `descrever` (rodada 25), com as interpenetrações já declaradas.
 
+A gaiola antiga não volta por parâmetro: os marcos da quina e as vizinhas da placa entram sempre em `estacoesDaReta`, e o teste só confere que os parâmetros densos dão mais faces. A malha de antes é a guardada (`antes.gz` de `etapa1/linha-de-base.mjs`) e o commit 04d2141.
+
 ### Tentativas da fatia 3
 
 | Hipótese | Ensaio | Resultado medido | Destino |
