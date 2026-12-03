@@ -21,12 +21,13 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { processosDaMaquina } from '../../processos-da-maquina.mjs';
 import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
 import { dirname, join, relative, resolve, sep } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { normalizarPlanoDeModelagem } from '../../../src/autoria/plano-de-modelagem.js';
 import { descreverPecaReutilizavel } from '../descrever-peca.mjs';
 import { avisarReferenciasLocaisAusentes } from '../referencias-do-plano.mjs';
 import { caminhosDaReferencia, ehReferenciaLocal } from '../../../src/autoria/plano-de-modelagem.js';
 import { resolverCaminhoReceita } from '../resolver-caminho-receita.mjs';
+import { importarReceita, receitaLida } from '../importar-receita.mjs';
 import { ocorrenciasPosicionais, rotularOcorrencias } from '../../../procedural/nucleo/referencia-posicional.js';
 import { nucleo } from '../../../procedural/nucleo/nucleo.js';
 import { memoriaDoHost } from '../../../procedural/nucleo/planejador/armazem-em-pasta.mjs';
@@ -175,10 +176,17 @@ export function faltasDaCadeia(modulo) {
   return faltas;
 }
 
+/* A guarda importa pelo mesmo endereço do `descrever` (`importarReceita`) e lê a receita por `receitaLida`: a guarda, o `descrever` e a
+   execução dele leem a mesma lista de passos, e a receita gera os passos uma vez por peça, e não onze. */
+async function receitaDaPeca(peca) {
+  const modulo = await importarReceita(resolverCaminhoReceita(peca));
+  return { modulo, receita: receitaLida(modulo.default ?? modulo.receita) };
+}
+
 async function receitaSemPasso(peca) {
-  const modulo = await import(pathToFileURL(resolverCaminhoReceita(peca)).href);
-  const receita = modulo.default ?? modulo.receita;
-  return receita && Array.isArray(receita.PASSOS) && receita.PASSOS.length === 0 ? receita : null;
+  const { receita } = await receitaDaPeca(peca);
+  const passos = receita?.PASSOS;
+  return Array.isArray(passos) && passos.length === 0 ? receita : null;
 }
 
 /** O motivo da recusa quando a forma tem face que o `adaptarThree` recusaria como degenerada, ou null. */
@@ -277,8 +285,7 @@ export async function conferirPeca(peca, { cachePorPrefixo = false } = {}) {
     });
     return { reprovadas, esperando };
   }
-  const modulo = await import(pathToFileURL(resolverCaminhoReceita(peca)).href);
-  const receita = modulo.default ?? modulo.receita;
+  const { modulo, receita } = await receitaDaPeca(peca);
   const faltas = doAcervo(peca) ? faltasDaCadeia(modulo) : [];
   if (faltas.length) {
     reprovadas.push({ peca, motivo: `CADEIA DA RECEITA INCOMPLETA\n${faltas.map((f) => `  ${f}`).join('\n')}\n  A tabela é a única fonte das medidas, e os passos precisam sair dela a cada leitura.` });
@@ -288,7 +295,8 @@ export async function conferirPeca(peca, { cachePorPrefixo = false } = {}) {
      é identidade persistida; a regra que diz o que é id posicional mora em
      `procedural/nucleo/referencia-posicional.js`, e o gate que a cobrava saiu
      em 2026-08-17 com o acervo antigo e voltou aqui em 2026-10-25. */
-  const posicionais = ocorrenciasPosicionais(receita.PASSOS);
+  const passos = receita.PASSOS;
+  const posicionais = ocorrenciasPosicionais(passos);
   if (posicionais.length) {
     reprovadas.push({
       peca,
@@ -302,7 +310,7 @@ export async function conferirPeca(peca, { cachePorPrefixo = false } = {}) {
   /* esta execução é só dos passos, sem o TOPO e os aliases da receita: a chave do prefixo dela é outra, e o índice também */
   let memoria = null;
   if (cachePorPrefixo) { try { memoria = memoriaDoHost({ rotulo: `${resolverCaminhoReceita(peca)}#so-passos` }).memoria; } catch { memoria = null; } }
-  const forma = nucleo(receita.PASSOS, receita.PARAMS ?? {}, {}, {}, null, [], { registroOperacoes: REGISTRO_DA_RECEITA, ...(memoria ? { memoria } : {}) });
+  const forma = nucleo(passos, receita.PARAMS ?? {}, {}, {}, null, [], { registroOperacoes: REGISTRO_DA_RECEITA, ...(memoria ? { memoria } : {}) });
   const portas = conferirPortasNaForma(forma);
   if (portas.length) {
     reprovadas.push({ peca, motivo: `PORTA FORA DA FORMA\n${portas.map((a) => `  ${a.mensagem}`).join('\n')}` });
@@ -312,7 +320,7 @@ export async function conferirPeca(peca, { cachePorPrefixo = false } = {}) {
   const degenerada = motivoDeFaceDegenerada(forma);
   if (degenerada) reprovadas.push({ peca, motivo: degenerada });
   const aviso = avisoDeFaceSoNaPecaInteira(forma);
-  const aberta = motivoDeCascaAberta(forma, receita.PASSOS, (prefixo) => nucleo(prefixo, receita.PARAMS ?? {}, {}, {}, null, [], { registroOperacoes: REGISTRO_DA_RECEITA }));
+  const aberta = motivoDeCascaAberta(forma, passos, (prefixo) => nucleo(prefixo, receita.PARAMS ?? {}, {}, {}, null, [], { registroOperacoes: REGISTRO_DA_RECEITA }));
   if (aberta) reprovadas.push({ peca, motivo: aberta });
   return { reprovadas, esperando, avisos: aviso ? [{ peca, motivo: aviso }] : [], cachePorPasso: medida.resultado.cachePorPasso ?? null };
 }

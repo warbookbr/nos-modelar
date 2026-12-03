@@ -376,8 +376,9 @@ jobs:
         run: npm run guarda:acervo
 
       # O `descrever` do furgão realista levou 862 s (90,5% numa função só) sem que nenhum gate reprovasse: o veredito saía
-      # certo, só devagar. Esta guarda mede o tempo da peça mais pesada e reprova com o número e o orçamento.
-      - name: O descrever da peça mais pesada cabe no orçamento de tempo
+      # certo, só devagar. Esta guarda mede o tempo da peça mais pesada e reprova com o número e o orçamento; mede também a
+      # lataria do carro: quantas vezes a guarda do acervo e a abertura da bancada geram os passos (teto 1) e o tempo de cada uma.
+      - name: O descrever da peça mais pesada e a lataria do carro cabem no orçamento de tempo
         if: ${{ !cancelled() }}
         run: npm run guarda:tempo
 

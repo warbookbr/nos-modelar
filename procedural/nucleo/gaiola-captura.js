@@ -64,3 +64,10 @@ export function comAlteracoesNaRede(alt, fn) {
 export function alteracoesDaRede() {
   return alteracoes;
 }
+
+/** redeEmContexto() -> verdadeiro enquanto uma captura, uma fixação de divisões ou uma alteração de teste está em curso. A rede montada
+ *  agora depende desse estado, e não só dos parâmetros da receita: quem guarda os passos gerados (a leitura única de `receitaLida`, em
+ *  `tools/modelar/importar-receita.mjs`) não guarda nem devolve o valor guardado enquanto ele valer, e a captura registra a gaiola. */
+export function redeEmContexto() {
+  return capturando !== null || fixadas !== null || alteracoes !== null;
+}

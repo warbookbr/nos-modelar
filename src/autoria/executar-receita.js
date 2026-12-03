@@ -32,17 +32,25 @@ export const REGISTRO_DA_RECEITA = criarRegistroComExtensoes({
 });
 confiarNaMemoriaDoRegistro(REGISTRO_DA_RECEITA);
 
-export function validarReceita(modulo) {
+/* Lê cada envelope UMA vez. `PASSOS` e `CHAMADAS_COMPOSICOES` costumam ser um `get` que gera os passos a cada leitura (`get PASSOS() {
+   return gerarPassos(this.PARAMS); }`), e cada leitura custa a geração inteira: na lataria do carro com 331 passos, de 12 a 22 s. A
+   validação lia os dois e a preparação lia os dois de novo; agora a preparação valida sobre os valores que já leu. */
+function lerEnvelopes(modulo) {
   if (!modulo || typeof modulo !== 'object' || Array.isArray(modulo)) {
     throw new TypeError('receita: módulo precisa ser um objeto já carregado.');
   }
-  const temPassos = Array.isArray(modulo.PASSOS);
-  const temComposicoes = Array.isArray(modulo.CHAMADAS_COMPOSICOES);
-  if (temPassos === temComposicoes) {
+  const passos = modulo.PASSOS;
+  const chamadas = modulo.CHAMADAS_COMPOSICOES;
+  if (Array.isArray(passos) === Array.isArray(chamadas)) {
     throw new TypeError(
       'receita: módulo precisa exportar exatamente um envelope: PASSOS ou CHAMADAS_COMPOSICOES.',
     );
   }
+  return { passos, chamadas };
+}
+
+export function validarReceita(modulo) {
+  lerEnvelopes(modulo);
 }
 
 function prepararReceita(modulo, {
@@ -50,11 +58,10 @@ function prepararReceita(modulo, {
   registroComposicoes = null,
   orcamentoComposicoes = null,
 } = {}) {
-  validarReceita(modulo);
-  /* `CHAMADAS_COMPOSICOES` pode ser um `get` que monta a chamada (e recusa) a cada leitura: lê-se uma vez aqui, depois da leitura
-     que `validarReceita` faz, e o valor serve às três vezes seguintes */
-  const chamadas = modulo.CHAMADAS_COMPOSICOES;
-  let passos = modulo.PASSOS;
+  /* `CHAMADAS_COMPOSICOES` pode ser um `get` que monta a chamada (e recusa) a cada leitura, e `PASSOS` um `get` que gera os passos:
+     cada um é lido uma vez, na validação, e o valor serve ao resto */
+  const { chamadas, passos: lidos } = lerEnvelopes(modulo);
+  let passos = lidos;
   let expansao = null;
   if (Array.isArray(chamadas)) {
     if (!registroComposicoes) {
