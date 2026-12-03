@@ -175,7 +175,7 @@ export function passosDosDetalhes(T, f) {
       }]);
     }
     peca(MACANETAS[h.id], 'extrusao', idAlca, 'plasticoBrilhante');
-    peca(PLACAS_DAS_MACANETAS[h.id], 'extrusao', idPlaca, 'azul');
+    peca(PLACAS_DAS_MACANETAS[h.id], 'extrusao', idPlaca, 'lataria');
   }
 
   /* a ponteira */

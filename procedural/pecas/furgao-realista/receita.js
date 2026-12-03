@@ -635,7 +635,7 @@ export function gerarPassos(T) {
       aba: { largura: m(T.aba_vao_largura), angulo: T.aba_vao_angulo, raio: m(T.aba_vao_raio) },
     }]);
     passos.push(['parte', { nome: v.linha, sel }]);
-    passos.push(['material', { sel, usa: 'azul' }]);
+    passos.push(['material', { sel, usa: 'lataria' }]);
   });
   /* os cristais: a mesma superfície do vão, recuada da borda, engrossada para dentro; e a borracha de vão por cima da junta, varrida pela volta do vão */
   const perfilBorracha = perfilDaBorracha(T).map(([u, v]) => [m(u), m(v)]);
@@ -659,7 +659,7 @@ export function gerarPassos(T) {
       aba: { largura: m(T.aba_vao_largura), angulo: T.aba_vao_angulo, raio: m(T.aba_vao_raio) },
     }]);
     passos.push(['parte', { nome: v.nome, sel }]);
-    passos.push(['material', { sel, usa: 'azul' }]);
+    passos.push(['material', { sel, usa: 'lataria' }]);
   });
   /* a aba e a lente são a mesma parte, cada uma no seu material: o PLANO tinha teto de 64 partes, e desde 2026-11-07 tem 128 */
   lentes.forEach((c, k) => {
@@ -704,7 +704,7 @@ export function gerarPassos(T) {
       aba: { largura: m(T.aba_vao_largura), angulo: T.aba_vao_angulo, raio: m(T.aba_vao_raio) },
     }]);
     passos.push(['parte', { nome: j.aba, sel: aba }]);
-    passos.push(['material', { sel: aba, usa: 'borracha' }]); /* a aba da janela é preta: vista através do vidro, ou por uma fresta, não aparece como tira azul dentro da moldura */
+    passos.push(['material', { sel: aba, usa: 'borracha' }]); /* a aba da janela é preta: vista através do vidro, ou por uma fresta, não aparece como tira da cor da lataria dentro da moldura */
     const vidro = { origem: { op: 'aberturaPorContorno', id: ID_JANELA(k), parte: 'lente' } };
     passos.push(['parte', { nome: j.cristal, sel: vidro }]);
     passos.push(['material', { sel: vidro, usa: 'vidro' }]);
@@ -802,7 +802,7 @@ export function gerarPassos(T) {
   const lenteDaGrade = { origem: { op: 'aberturaPorContorno', id: ID_GRADE, parte: 'lente' } };
   passos.push(['transladar', { sel: lenteDaGrade, d: [0, 0, -m(T.grade_recuo)] }]);
   passos.push(['parte', { nome: 'grade', sel: abaDaGrade }]);
-  passos.push(['material', { sel: abaDaGrade, usa: 'azul' }]);
+  passos.push(['material', { sel: abaDaGrade, usa: 'lataria' }]);
   passos.push(['parte', { nome: 'grade', sel: lenteDaGrade }]);
   passos.push(['material', { sel: lenteDaGrade, usa: 'grade' }]);
   /* a face da lente recuada fica em z do nariz menos o degrau da frente menos o recuo; a barra sai um pouco para trás dela e vem até
@@ -843,7 +843,7 @@ export function gerarPassos(T) {
   }
   const carroceria = { origem: chapaAnterior.origem };
   passos.push(['parte', { nome: 'carroceria', sel: carroceria }]);
-  passos.push(['material', { sel: carroceria, usa: 'azul' }]);
+  passos.push(['material', { sel: carroceria, usa: 'lataria' }]);
   /* o interior: piso, divisória, bancos e painel, cada um uma extrusão do perfil que `derivarInterior` escreve */
   const { piso, divisoria, bancos, painel } = derivarInterior(T, f);
   const perfilM = (pl) => pl.map(([u, v]) => [m(u), m(v)]);
@@ -869,7 +869,7 @@ export function gerarPassos(T) {
       variacao: { largura: [{ ponto: a.pontos[0], valor: m(T.aba_arco_largura_ponta) }, { ponto: meio, valor: W }, { ponto: a.pontos.at(-1), valor: m(T.aba_arco_largura_ponta) }] },
     }]);
     passos.push(['parte', { nome: linha.nome, sel }]);
-    passos.push(['material', { sel, usa: 'azul' }]);
+    passos.push(['material', { sel, usa: 'lataria' }]);
   });
   /* as rodas: a expansão da família, na origem e com o lado de fora em +x, sem as portas; a do lado direito gira meia volta em y, e todas vão ao centro */
   rodas.forEach((r, k) => {
@@ -1085,8 +1085,8 @@ export function pontosDeclarados(T = TABELA) {
 }
 
 /* Os materiais (plano de materiais realistas, 2026-11-08), com os valores que a pessoa aprovou na peça de prova `tools/fixtures/acervo/materiais-de-prova`. A lataria
-   é tinta sólida com verniz no azul de sempre; os vidros claros da frente têm leve tom verde e passam a luz (transmissão); os das portas traseiras são escurecidos; a
-   roda é aço pintado de prata acetinado; o pneu tem a banda com o desenho de costelas e o flanco com as marcações, os dois em borracha preta fosca, no eixo x da roda;
+   é branco metálico com flocos e verniz (2026-12-03); os vidros claros da frente têm leve tom verde e passam a luz (transmissão); os das portas traseiras são escurecidos; a
+   roda é aço pintado no prata claro de calota; o pneu tem a banda com o desenho de costelas e o flanco com as marcações, os dois em borracha preta fosca, no eixo x da roda;
    as lentes levam prismas nas cores de antes; o refletor é espelhado; a saia, os para-choques e as molduras dos arcos são plástico preto acetinado e granulado.
    Em 2026-11-14 a pessoa escolheu, na peça `tools/fixtures/acervo/materiais-do-furgao-opcoes`: borracha de vão fosca com granulado fino (C); grade em plástico acetinado como a saia (B);
    aro cinza em metal pintado claro (C); lâmpada em vidro leitoso (B); interior em tecido e fosco com granulado (B); espelhos como estavam (A); e a antena e as alças das maçanetas
@@ -1109,13 +1109,13 @@ const LENTES = {
 };
 const PLASTICO_PRETO = { tipo: 'liso', cor: '#141416', aspereza: 0.5, metalicidade: 0, verniz: 0.6, asperezaDoVerniz: 0.35, relevo: { tipo: 'granulado', escala: 0.4, intensidade: 0.35 } };
 export const MATERIAIS_DO_FURGAO = {
-  // tinta sólida com verniz: base de aspereza média e verniz por cima; verniz 0,8 e asperezaDoVerniz 0,12 foram a escolha da pessoa em 2026-11-09, a versão B entre três versões
-  azul: { tipo: 'liso', cor: '#3350b0', aspereza: 0.5, metalicidade: 0.05, verniz: 0.8, asperezaDoVerniz: 0.12 },
+  // branco metálico de lataria: base levemente azulada com flocos metálicos e verniz brilhante por cima; escolha da pessoa em 2026-12-03, a opção b entre três brancos
+  lataria: { tipo: 'liso', cor: '#e4ebf0', aspereza: 0.3, metalicidade: 0.45, verniz: 0.85, asperezaDoVerniz: 0.1, flocos: 0.8 },
   // a borracha de vão em volta dos cristais; o pneu tem os seus (`pneuBanda` e `pneuFlanco`)
   // 2026-11-14, escolha da pessoa na peça `materiais-do-furgao-opcoes` (opção C): fosca com granulado fino
   borracha: { tipo: 'liso', cor: '#26262b', aspereza: 0.92, metalicidade: 0, relevo: { tipo: 'granulado', escala: 0.8, intensidade: 0.5 } },
-  // aço pintado de prata acetinado: metal sob tinta, com um verniz fosco por cima; é o `aco` que a família roda-pneu dá ao aro, ao cubo e ao disco
-  aco: { tipo: 'metal', acabamento: 'pintado', cor: '#6f737b', aspereza: 0.32, metalicidade: 0.85, verniz: 0.5, asperezaDoVerniz: 0.35 },
+  // aço pintado no prata claro de calota, acetinado, com verniz por cima; escolha da pessoa em 2026-12-03, a opção r1 entre três; é o `aco` que a família roda-pneu dá ao aro, ao cubo e ao disco
+  aco: { tipo: 'metal', acabamento: 'pintado', cor: '#b4b8bd', aspereza: 0.35, metalicidade: 0.9, verniz: 0.6, asperezaDoVerniz: 0.2 },
   // a tampinha da lâmpada do farol: o aço escovado de antes
   tampinha: { tipo: 'metal', cor: '#a9adb3', acabamento: 'escovado' },
   // plástico preto acetinado, entre o fosco e o brilhante, com granulado fino: a saia, os para-choques e as molduras dos arcos
@@ -1437,7 +1437,7 @@ const receita = {
       'a fresta da porta da cabine não corre na borda de fora do alargamento (raio 570, 150 mm da boca) ou corta o alargamento',
       'a porta da cabine não tem a borda de trás em z 622, o topo em y 2035 e a frente descendo paralela ao para-brisa, 90 mm atrás dele, até y 1335 e dali vertical em z 1660 até a costura do arco (±30), ou tem degrau na frente',
       'o canto de cima da frente da porta da cabine é vivo, e não uma curva aberta de uns 70 mm, ou o topo dela não deixa 75 mm de faixa de teto acima, em 2035',
-      'a janela da cabine não é um vão só com borracha contínua de uns 20 mm em volta e a coluninha de uns 25 mm como barra preta dela (z 1217 no alto, 1268 no pé), ou há chapa ou tira azul entre a borracha e o vidro ou a base preta',
+      'a janela da cabine não é um vão só com borracha contínua de uns 20 mm em volta e a coluninha de uns 25 mm como barra preta dela (z 1217 no alto, 1268 no pé), ou há chapa ou tira da cor da lataria entre a borracha e o vidro ou a base preta',
       'o vidro grande não tem largura sobre altura de 0,85 (±0,1), ou a borda de trás dele não é inclinada com o pé mais à frente (z 820 e 747), ou o canto de baixo de trás é vivo, ou a base dele não é reta e desce para a frente até y 1338',
       'o alto do triângulo tem trecho reto, em vez de virar logo em cima da coluninha para a descida paralela ao para-brisa, ou a frente não fica 150 mm atrás, ou a base não é mais deitada que a do vidro grande, ou a ponta sai de z 1692 e y 1324',
       'a metade da frente do triângulo é vidro, e não a peça preta, ou a borda de trás dela não é vertical em z 1486 (±30), ou a de frente não abre embaixo, ou a fresta da porta não entra por baixo dela e sai pela base',
