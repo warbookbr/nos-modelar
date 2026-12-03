@@ -4,7 +4,7 @@
 
 **Núcleo:** sim
 
-**Território:** `procedural/pecas/furgao-realista/`, `procedural/nucleo/operacoes/geradores-avancados.js`, `procedural/nucleo/operacoes/primitivas-superficie.js`, `procedural/nucleo/perfil2d.js`, `procedural/nucleo/curva2d.js`, `procedural/nucleo/tolerancia-de-lados.test.mjs`, `tools/modelar/descrever-peca.mjs`, `docs/modelar/banco-de-provas/gaiola-rala-2026-11-30/`. A etapa 3, com a junção depois do último passo, acrescenta `procedural/nucleo/subdivisao.js`, `procedural/nucleo/operacoes/subdivisao.js`, `procedural/nucleo/uso-operacoes.js`, `procedural/nucleo/triangulacao-face.js`, `procedural/nucleo/triangulacao-giro.test.mjs` e os testes ao lado deles; friso, abertura e booleana ficam fora.
+**Território:** `procedural/pecas/furgao-realista/`, `procedural/nucleo/operacoes/geradores-avancados.js`, `procedural/nucleo/operacoes/primitivas-superficie.js`, `procedural/nucleo/perfil2d.js`, `procedural/nucleo/curva2d.js`, `procedural/nucleo/tolerancia-de-lados.test.mjs`, `tools/modelar/descrever-peca.mjs`, `docs/modelar/banco-de-provas/gaiola-rala-2026-11-30/`. A etapa 3, com a junção depois do último passo, acrescenta `procedural/nucleo/subdivisao.js`, `procedural/nucleo/operacoes/subdivisao.js`, `procedural/nucleo/uso-operacoes.js`, `procedural/nucleo/triangulacao-face.js`, `procedural/nucleo/triangulacao-giro.test.mjs`, `procedural/nucleo/subdivisao-juncao.test.mjs` e os testes ao lado deles; friso, abertura e booleana ficam fora.
 
 Ativado pela pessoa em 2026-11-30 ("Entendido, aprovado, pode criar o plano novo e encerrar o atual") como gaiola rala na origem, e reescrito em 2026-11-30 ("pode seguir com suas recomendações") depois da fatia 1 e da análise das ferramentas de modelagem.
 
