@@ -2,7 +2,9 @@
 /* reconstruir.mjs — a ferramenta de reconstrução do plano da reconstrução rápida (docs/modelar/planos/2026-12-03-reconstrucao-rapida.md).
  *
  * Nesta primeira entrega (fatia 1 do plano) ela faz só a execução do zero, sem cache nenhum, e serve de linha de base e de portão de
- * regressão: refaz cada alvo num processo sem memória de passos, separa o tempo de carregar o módulo, o de gerar os passos (a leitura
+ * regressão: refaz cada alvo sem memória de passos (cada peça pedida e cada receita do `--acervo` no mesmo processo, uma depois da
+ * outra; o módulo de uma receita já importada fica em memória, e o estado que ele guarda entre leituras vale para quem o importar
+ * de novo no processo), separa o tempo de carregar o módulo, o de gerar os passos (a leitura
  * de `PASSOS`, que é onde a receita de getter roda o gerador) e o de executar no núcleo, e imprime a impressão do neutro (sha256 do
  * texto de `impressaoDoNeutro`, a mesma comparação bit a bit do cache por passo). O reaproveitamento por chave de conteúdo chega na
  * fatia 3, e até lá a ferramenta recusa rodar sem `--do-zero`, para ninguém achar que ela reaproveita.
@@ -166,10 +168,21 @@ export function compararImpressoes(gravado, agora) {
     const d = depois.get(alvo);
     if (!d) problemas.push(`${alvo}: sumiu`);
     else if (d.erro && !a.erro) problemas.push(`${alvo}: passou a falhar (${d.erro})`);
+    else if (d.erro && a.erro !== d.erro) problemas.push(`${alvo}: falha com outra mensagem (antes: ${a.erro}; agora: ${d.erro})`);
+    else if (!d.erro && a.erro) problemas.push(`${alvo}: falhava e passou a executar (${a.erro})`);
     else if (d.impressao !== a.impressao) problemas.push(`${alvo}: a impressão mudou (${a.impressao?.slice(0, 12)} -> ${d.impressao?.slice(0, 12)})`);
   }
   for (const alvo of depois.keys()) if (!antes.has(alvo)) problemas.push(`${alvo}: novo, sem impressão gravada`);
   return problemas;
+}
+
+/** Lê um arquivo de impressões: { alvos } ou { erro } com o que estava errado. */
+export function lerImpressoes(arquivo) {
+  if (!existsSync(arquivo)) return { erro: `'${arquivo}' não existe` };
+  let lido;
+  try { lido = JSON.parse(readFileSync(arquivo, 'utf8')); } catch (e) { return { erro: `'${arquivo}' não lê como JSON (${e.message})` }; }
+  if (lido?.formato !== FORMATO || !Array.isArray(lido.alvos)) return { erro: `'${arquivo}' não é ${FORMATO} com a lista 'alvos' (formato recebido: ${JSON.stringify(lido?.formato ?? null)})` };
+  return { alvos: lido.alvos };
 }
 
 const segundos = (ms) => `${(ms / 1000).toFixed(2).replace('.', ',')} s`;
@@ -193,8 +206,27 @@ export async function principal(argv, { escrever = (t) => process.stdout.write(`
   const linhas = [];
   /* a gravação vai ao disco a cada alvo, e `--continuar` retoma dela: a do acervo inteiro leva uns dez minutos */
   const gravar = lido.opcao('gravar') ? resolve(lido.opcao('gravar')) : null;
-  if (lido.bandeira('continuar') && !gravar) { escrever('--continuar só vale com --gravar=<arquivo>.'); return 2; }
-  const jaGravados = gravar && lido.bandeira('continuar') && existsSync(gravar) ? JSON.parse(readFileSync(gravar, 'utf8')).alvos : [];
+  const comparar = lido.opcao('comparar') ? resolve(lido.opcao('comparar')) : null;
+  /* o arquivo comparado é lido e conferido antes de refazer qualquer alvo, e nunca é o mesmo que se grava: a gravação a cada alvo
+     o regravaria antes da comparação, que passaria sempre e apagaria o gravado */
+  if (gravar && comparar && gravar === comparar) {
+    escrever(`--gravar e --comparar apontam para o mesmo arquivo ('${lido.opcao('gravar')}'), e a gravação apagaria o que se quer comparar. Esperava dois arquivos: compare com o gravado e grave noutro, por exemplo --comparar=${lido.opcao('comparar')} --gravar=<outro arquivo>, ou só --comparar=${lido.opcao('comparar')}.`);
+    return 2;
+  }
+  if (lido.bandeira('continuar') && !gravar) { escrever(`--continuar retoma uma gravação e precisa de --gravar=<arquivo>; recebi --continuar sem ele. Rode de novo com --gravar=<o arquivo interrompido> --continuar.`); return 2; }
+  if (lido.bandeira('continuar') && comparar) { escrever(`--continuar pula os alvos já gravados, e --comparar precisa de todos refeitos; recebi os dois. Retome a gravação com --gravar=<arquivo> --continuar e compare depois, numa execução só com --comparar.`); return 2; }
+  let gravado = null;
+  if (comparar) {
+    const r = lerImpressoes(comparar);
+    if (r.erro) { escrever(`--comparar: ${r.erro}. Esperava o arquivo que --gravar=<arquivo> grava; grave-o antes com npm run reconstruir -- --acervo --do-zero --gravar=<arquivo>.`); return 2; }
+    gravado = r.alvos;
+  }
+  let jaGravados = [];
+  if (gravar && lido.bandeira('continuar') && existsSync(gravar)) {
+    const r = lerImpressoes(gravar);
+    if (r.erro) { escrever(`--continuar: ${r.erro}. Esperava uma gravação interrompida desta ferramenta; para começar do zero, rode sem --continuar ou aponte --gravar para outro arquivo.`); return 2; }
+    jaGravados = r.alvos;
+  }
   const resumo = ({ alvo, passos, faces, impressao, erro }) => (erro ? { alvo, erro } : { alvo, passos, faces, impressao });
   const gravarAgora = () => { if (gravar) writeFileSync(gravar, `${JSON.stringify({ formato: FORMATO, alvos: [...jaGravados, ...linhas.map(resumo)] }, null, 1)}\n`); };
   for (const caminho of caminhos) {
@@ -212,10 +244,8 @@ export async function principal(argv, { escrever = (t) => process.stdout.write(`
   const impressoes = linhas.map(resumo);
   gravarAgora();
   let codigo = 0;
-  if (lido.opcao('comparar')) {
-    const gravado = JSON.parse(readFileSync(resolve(lido.opcao('comparar')), 'utf8'));
-    if (gravado.formato !== FORMATO) { escrever(`'${lido.opcao('comparar')}' não é ${FORMATO}.`); return 2; }
-    const problemas = compararImpressoes(gravado.alvos, impressoes);
+  if (gravado) {
+    const problemas = compararImpressoes(gravado, impressoes);
     escrever(problemas.length ? `a impressão divergiu em ${problemas.length} alvo(s):\n  ${problemas.join('\n  ')}` : `as ${impressoes.length} impressões batem com as gravadas.`);
     if (problemas.length) codigo = 1;
   }

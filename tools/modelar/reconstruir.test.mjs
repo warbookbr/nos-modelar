@@ -1,6 +1,6 @@
 /* reconstruir.test.mjs — a primeira entrega da ferramenta de reconstrução: a execução do zero com a impressão do neutro, o portão
    de regressão do acervo (gravar e comparar) e o resumo do perfil de CPU por função. */
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -30,6 +30,48 @@ describe('o portão de regressão', () => {
     expect(problemas).toEqual(['a: a impressão mudou (1 -> 9)', 'b: sumiu', 'c: passou a falhar (quebrou)', 'd: novo, sem impressão gravada']);
   });
 
+  it('acusa o alvo que falhava e passa a falhar com outra mensagem, e o que falhava e passou a executar', () => {
+    const gravado = [{ alvo: 'a', erro: 'x' }, { alvo: 'b', erro: 'x' }, { alvo: 'c', erro: 'x' }];
+    expect(compararImpressoes(gravado, [{ alvo: 'a', erro: 'x' }, { alvo: 'b', erro: 'y' }, { alvo: 'c', impressao: '1' }]))
+      .toEqual(['b: falha com outra mensagem (antes: x; agora: y)', 'c: falhava e passou a executar (x)']);
+  });
+
+  it('recusa gravar e comparar no mesmo arquivo, sem tocar nele: a gravação apagaria o que se compara', async () => {
+    const pasta = mkdtempSync(join(tmpdir(), 'reconstruir-'));
+    try {
+      const arquivo = join(pasta, 'impressao.json');
+      const conteudo = JSON.stringify({ formato: FORMATO, alvos: [{ alvo: 'procedural/pecas/poltrona-vime-roxa/receita.js', impressao: '0'.repeat(64) }] });
+      writeFileSync(arquivo, conteudo);
+      const s = saida();
+      expect(await principal(['poltrona-vime-roxa', '--do-zero', `--gravar=${arquivo}`, `--comparar=${arquivo}`], s)).toBe(2);
+      expect(s.linhas).toHaveLength(1);
+      expect(s.linhas[0]).toMatch(/mesmo arquivo.*Esperava dois arquivos/);
+      expect(readFileSync(arquivo, 'utf8')).toBe(conteudo);
+    } finally { rmSync(pasta, { recursive: true, force: true }); }
+  });
+
+  it('recusa --comparar com arquivo que falta ou de outro formato, e --continuar sobre arquivo de outro formato, antes de refazer qualquer alvo', async () => {
+    const pasta = mkdtempSync(join(tmpdir(), 'reconstruir-'));
+    try {
+      const outro = join(pasta, 'outro.json');
+      writeFileSync(outro, JSON.stringify({ formato: 'outra-coisa', alvos: [] }));
+      const quebrado = join(pasta, 'quebrado.json');
+      writeFileSync(quebrado, '{ não é json');
+      for (const [argumentos, padrao] of [
+        [[`--comparar=${join(pasta, 'falta.json')}`], /--comparar: .*não existe/],
+        [[`--comparar=${outro}`], /--comparar: .*não é modelar\.impressao-do-acervo@1/],
+        [[`--comparar=${quebrado}`], /--comparar: .*não lê como JSON/],
+        [[`--gravar=${outro}`, '--continuar'], /--continuar: .*não é modelar\.impressao-do-acervo@1/],
+        [[`--gravar=${join(pasta, 'g.json')}`, '--continuar', `--comparar=${outro}`], /--continuar pula os alvos/],
+      ]) {
+        const s = saida();
+        expect(await principal(['poltrona-vime-roxa', '--do-zero', ...argumentos], s)).toBe(2);
+        expect(s.linhas).toHaveLength(1);
+        expect(s.linhas[0]).toMatch(padrao);
+      }
+    } finally { rmSync(pasta, { recursive: true, force: true }); }
+  });
+
   it('grava e compara pela linha de comando, e sai com 1 quando a impressão gravada não bate', async () => {
     const pasta = mkdtempSync(join(tmpdir(), 'reconstruir-'));
     try {
@@ -42,7 +84,6 @@ describe('o portão de regressão', () => {
       expect(await principal(['poltrona-vime-roxa', '--do-zero', `--comparar=${arquivo}`], igual)).toBe(0);
       expect(igual.linhas.at(-1)).toMatch(/as 1 impressões batem/);
       /* o defeito plantado: a impressão gravada trocada */
-      const { writeFileSync } = await import('node:fs');
       writeFileSync(arquivo, JSON.stringify({ ...gravado, alvos: [{ ...gravado.alvos[0], impressao: '0'.repeat(64) }] }));
       const diferente = saida();
       expect(await principal(['poltrona-vime-roxa', '--do-zero', `--comparar=${arquivo}`], diferente)).toBe(1);
