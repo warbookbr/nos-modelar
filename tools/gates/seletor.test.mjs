@@ -1,5 +1,5 @@
 /* seletor.test.mjs — o gate roda só se algo do que ele lê mudou desde a última rodada verde, e os testes vão pelo grafo de
-   imports só quando tudo o que mudou é código que o grafo acompanha. */
+   imports mais os que o registro de leituras diz lerem pelo fs o que mudou, código ou dado. */
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -54,7 +54,32 @@ describe('seletor de gates', () => {
     writeFileSync(join(raiz, 'src/a.js'), 'a2');
     const codigo = fotografar(raiz);
     expect(decidir('build', codigo, verdes).rodar).toBe(true);
-    expect(decidir('test:rapidos', codigo, verdes)).toMatchObject({ rodar: true, testes: ['src/a.js'] });
+    expect(decidir('test:rapidos', codigo, verdes, {})).toMatchObject({ rodar: true, testes: ['src/a.js'] });
+    /* sem registro de leituras, o código mudado pode ser lido pelo fs por um teste que o grafo não vê */
+    expect(decidir('test:rapidos', codigo, verdes)).toMatchObject({ rodar: true, testes: null });
+    rmSync(raiz, { recursive: true, force: true });
+  });
+
+  it('o código mudado roda também o teste que o lê pelo fs sem importá-lo, como o que segue os imports do gerador do dossiê', () => {
+    const raiz = repositorio({ 'tools/dossie/gerador.mjs': "import './cadeia.mjs';\n", 'tools/dossie/cadeia.mjs': 'export const x = 1;\n', 'src/c.js': 'c' });
+    const testes = { 'tools/ci/le-o-gerador.test.mjs': '1', 'tools/outro.test.mjs': '2', 'tools/lista-tools.test.mjs': '3' };
+    const verdes = { 'test:rapidos': registroVerde('test:rapidos', { ...fotografar(raiz), ...testes }) };
+    /* o registro como a anotação o grava: o teste do gerador lê a cadeia pelo texto e não importa nada dela */
+    const leituras = {
+      'tools/ci/le-o-gerador.test.mjs': { arquivos: new Set(['tools/dossie/gerador.mjs', 'tools/dossie/cadeia.mjs']), existencias: new Set(), pastas: new Set(), tudo: false },
+      'tools/outro.test.mjs': { arquivos: new Set(['src/c.js']), existencias: new Set(), pastas: new Set(), tudo: false },
+      'tools/lista-tools.test.mjs': { arquivos: new Set(), existencias: new Set(), pastas: new Set(['tools/dossie']), tudo: false },
+    };
+    writeFileSync(join(raiz, 'tools/dossie/cadeia.mjs'), "import 'vite';\nexport const x = 1;\n");
+    const mudou = { ...fotografar(raiz), ...testes };
+    expect(visivelNoGrafo('tools/dossie/cadeia.mjs')).toBe(true);
+    expect(decidir('test:rapidos', mudou, verdes, leituras)).toMatchObject({ rodar: true, testes: ['tools/dossie/cadeia.mjs', 'tools/ci/le-o-gerador.test.mjs'] });
+    /* controle: o mesmo registro sem a leitura da cadeia deixa só o grafo, que é a lacuna de antes */
+    const semLeitura = { ...leituras, 'tools/ci/le-o-gerador.test.mjs': { ...leituras['tools/ci/le-o-gerador.test.mjs'], arquivos: new Set(['tools/dossie/gerador.mjs']) } };
+    expect(decidir('test:rapidos', mudou, verdes, semLeitura).testes).toEqual(['tools/dossie/cadeia.mjs']);
+    /* o módulo novo na pasta listada roda quem lista a pasta */
+    writeFileSync(join(raiz, 'tools/dossie/nova.mjs'), 'export {};\n');
+    expect(decidir('test:rapidos', { ...fotografar(raiz), ...testes }, verdes, leituras).testes).toContain('tools/lista-tools.test.mjs');
     rmSync(raiz, { recursive: true, force: true });
   });
 
