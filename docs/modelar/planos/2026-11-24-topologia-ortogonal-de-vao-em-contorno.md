@@ -324,6 +324,8 @@ Em 2026-12-03, o refletor e a lâmpada do farol contra as fotos reais, em um com
 
 Em 2026-12-03, o vidro do farol e do pisca de cristal, com os frisos em pé do farol marcados, contra as fotos reais, em um commit, com as imagens `lataria-d75-vidro-cristal-isolado-frontal` e `-tresquartos` e uma linha por imagem na tabela do README da pasta. A cor da lente foi de #aaa9a7, a aprovada em 2026-12-02 contra a imagem gerada por IA, que agora vale só como caráter da forma, a #e4e4e1, com transmissão de 0,85 a 0,9; as caneluras em pé da malha do farol foram de 32 a 48 (uns 5,4 mm), com o fundo de -0,6 a -1,2 mm, e os prismas da lente de 0,18 a 0,12, para os frisos em pé pesarem mais que a grade. No miolo do farol, na vista de frente da bancada isolada, o L* foi de 52,8 a 65,7 (foto de três quartos 62, com a bancada uns 7 mais clara). A guarda ficou na linha de base; as dobras não declaradas, aviso, foram de 907 a 732, porque as caneluras novas mudaram os ângulos entre as faces do vidro. A aprovação da cor e da forma é da pessoa e não foi gravada.
 
+Em 2026-12-03, a moldura do farol e do pisca clara, contra as fotos reais, em um commit, com as imagens `lataria-d75-moldura-clara-isolado-frontal` e `-tresquartos` e uma linha por imagem na tabela do README da pasta. Na foto de três quartos a moldura de baixo do farol mede uns rgb 150, 155, 153 (L* 63), e não o cinza-bege escuro (L* 38 a 43) lido na imagem gerada por IA e aprovado na decisão de 2026-12-03, item 1; a cor de `bordaVidroFarol` foi de #6b6a65 a #a09f9a. Isto revê a cor aprovada, pelas fotos reais, e precisa da pessoa. Só material, sem guarda. A aprovação é da pessoa e não foi gravada.
+
 ## Fechamento
 
 Preencher ao concluir ou cancelar.
