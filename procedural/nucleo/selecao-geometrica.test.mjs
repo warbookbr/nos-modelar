@@ -624,12 +624,72 @@ describe('prepararRaios: o índice em grade de primeiro', () => {
     for (const de of [[0.1, Infinity, -3], [NaN, 0.2, -3], [0.1, 0.2, -Infinity]]) expect(mesmo(comGrade.primeiro(de, [0, 0, 1]), inteira.primeiro(de, [0, 0, 1]))).toBe(true);
   });
 
-  it('defeito plantado: a grade com margem negativa perde toques, e a comparação acusa', () => {
-    const { V, F, r } = malhaSorteada();
-    const ids = [...F.keys()];
-    const estragada = prepararRaios(V, F, ids, { consultasAntesDaGrade: 1, margemDaGrade: -1e-3 });
-    const inteira = prepararRaios(V, F, ids, { consultasAntesDaGrade: Infinity });
-    const diferentes = raios(V, r).filter(({ de, dir }) => !mesmo(estragada.primeiro(de, dir), inteira.primeiro(de, dir))).length;
-    expect(diferentes).toBeGreaterThan(0);
+  /* O FUZZ DA REVISÃO (2026-12-03): malhas em escalas e deslocamentos extremos (1e15, -1e9, 1e-6), triângulos paralelos a um eixo,
+     degenerados, quadrados sobrepostos e de coordenada não finita, e raios com componente quase nula (1e-12 e vizinhos, 5e-324, NaN),
+     partindo de cantos e de pontos a múltiplos da folga da caixa. É a amostra que acha a borda da célula: a grade sem margem perde
+     toques aqui, e a malha sorteada de cima não. */
+  function fuzz(semente, opcoes) {
+    let s = semente >>> 0;
+    const r = () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
+    const malha = (cenario) => {
+      const V = new Map(), F = new Map(); let v = 0, f = 0;
+      const P = (p) => { V.set(++v, p); return v; };
+      const face = (vs) => F.set(++f, { id: f, vs });
+      const { off = 0, esc = 1, n = 200, tam = 0.1 } = cenario;
+      for (let k = 0; k < n; k++) {
+        const c = [0, 1, 2].map(() => off + esc * (r() * 2 - 1));
+        const t = esc * (k % 9 === 0 ? 1.2 : tam);
+        const q = () => c.map((x) => x + t * (r() - 0.5));
+        const tipo = k % 7;
+        if (tipo === 0) { const a = q(), b = q(), d = q(); b[0] = a[0]; d[0] = a[0]; face([P(a), P(b), P(d)]); }
+        else if (tipo === 1) { const a = q(), b = q(); face([P(a), P(b), P(a.map((x, i) => (x + b[i]) / 2))]); }
+        else if (tipo === 2) {
+          const a = q(), L = t;
+          face([P(a), P([a[0] + L, a[1], a[2]]), P([a[0] + L, a[1], a[2] + L]), P([a[0], a[1], a[2] + L])]);
+          face([P([...a]), P([a[0] + L, a[1], a[2]]), P([a[0] + L, a[1], a[2] + L]), P([a[0], a[1], a[2] + L])]);
+        } else if (tipo === 3 && cenario.estranhos) { const a = q(), b = q(), d = q(); (k % 2 ? a : b)[k % 3] = [NaN, Infinity, -Infinity][k % 3]; face([P(a), P(b), P(d)]); }
+        else face([P(q()), P(q()), P(q())]);
+      }
+      return { V, F };
+    };
+    const dirsBase = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1], [0.6, 0, -0.8], [0, -0.8, 0.6], [0.8, 0.6, 0]];
+    const quaseNulos = [0, -0, 1e-12, -1e-12, 9.999999999e-13, 1.0000001e-12, 5e-324, 1e-300, NaN];
+    const fios = [0, 0.5, 0.99, 1, 1.01, 1.5, 1.99, 2, 2.01, 3];
+    const cenarios = [{}, { off: 1e6 }, { off: -1e9 }, { esc: 1e8 }, { esc: 1e-6 }, { off: 1e15 }, { estranhos: true }, { n: 1 }, { n: 2 }, { n: 3000, tam: 0.02 }, { off: -1e12, esc: 1e3 }];
+    let total = 0, acertos = 0, diferentes = 0;
+    for (const cen of cenarios) {
+      const { V, F } = malha(cen), ids = [...F.keys()], esc = cen.esc ?? 1;
+      const inteira = prepararRaios(V, F, ids, { consultasAntesDaGrade: Infinity }), comGrade = prepararRaios(V, F, ids, opcoes);
+      const cantos = [...V.values()];
+      for (let k = 0; k < 1500; k++) {
+        const dir = dirsBase[k % dirsBase.length].slice();
+        if (k % 5 === 4) dir[Math.floor(r() * 3)] = quaseNulos[Math.floor(r() * quaseNulos.length)];
+        const a = cantos[Math.floor(r() * cantos.length)];
+        let p;
+        if (k % 6 === 0) p = a.map((x) => x + esc * (r() - 0.5));
+        else if (k % 6 === 1) p = [...a];
+        else { const fio = fios[Math.floor(r() * fios.length)] * 1e-7 * (r() < 0.5 ? -1 : 1); p = a.map((x) => x + fio * (1 + Math.abs(x)) * (r() < 0.5 ? 1 : -1)); }
+        const recua = k % 3 === 0 ? 0 : 3 * esc;
+        const de = p.map((x, e) => x - recua * (Number.isFinite(dir[e]) ? dir[e] : 0));
+        if (k % 97 === 0) de[k % 3] = [NaN, Infinity, -0][k % 3];
+        const a0 = inteira.primeiro(de, dir);
+        total += 1; if (a0) acertos += 1;
+        if (!mesmo(a0, comGrade.primeiro(de, dir))) diferentes += 1;
+      }
+    }
+    return { total, acertos, diferentes };
+  }
+
+  it('no fuzz da revisão, a grade dá o primeiro toque da varredura inteira, bit a bit, em cada raio', () => {
+    for (const semente of [1, 2]) {
+      const { total, acertos, diferentes } = fuzz(semente, { consultasAntesDaGrade: 1 });
+      expect(diferentes).toBe(0);
+      expect(total).toBe(16500);
+      expect(acertos).toBeGreaterThan(2000);
+    }
+  });
+
+  it('defeito plantado: a grade sem margem, ou com margem a menos, perde toques no fuzz, e a comparação acusa', () => {
+    for (const margemDaGrade of [0, -1e-7, -1e-5]) expect(fuzz(1, { consultasAntesDaGrade: 1, margemDaGrade }).diferentes, `margem ${margemDaGrade}`).toBeGreaterThan(0);
   });
 });
