@@ -88,6 +88,7 @@ Evidência não governa trabalho novo. Cada linha do índice é o documento de e
   - [cadeira_ripada_simples: remodelagem em PASSOS](receitas-externas-2026-10-19/remodelagem-cadeira-ripada-simples/RELATORIO.md) — `receitas-externas-2026-10-19/remodelagem-cadeira-ripada-simples`
   - [Sonda: do esboço traduzido à receita do Mecanifica, sem agente (2026-10-19)](receitas-externas-2026-10-19/sonda-passos/RESULTADO.md) — `receitas-externas-2026-10-19/sonda-passos`
   - [Triagem das 66 receitas por família candidata](receitas-externas-2026-10-19/triagem.md) — `receitas-externas-2026-10-19`
+- [Reconstrução rápida: linha de base e portão de regressão](reconstrucao-rapida-2026-12-03/README.md) — `reconstrucao-rapida-2026-12-03`
 - [Reduzir polígonos: o redutor de malha, a exportação e o aviso de densidade (fatias 1 e 2)](reduzir-poligonos-2026-11-27/README.md) — `reduzir-poligonos-2026-11-27`
 - [Reflexo na bancada: a paridade da luz rasante e da curvatura com o Blender](reflexo-na-bancada-2026-11-15/README.md) — `reflexo-na-bancada-2026-11-15`
 - [Resgate dos ramos antigos: o inventário de 2026-11-25](resgate-dos-ramos-2026-11-25/README.md) — `resgate-dos-ramos-2026-11-25`
