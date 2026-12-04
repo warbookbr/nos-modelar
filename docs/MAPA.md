@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2599 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2600 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -1705,6 +1705,7 @@
 - `leitura-escrita.js` — leitura-escrita.js — o grafo de leitura e escrita de uma receita, extraído em modo só-leitura (fatia 1 do plano do planejador de execução). Nada aqui executa…
 - `leitura-escrita.test.mjs` — leitura-escrita.test.mjs — prova o grafo de leitura e escrita, as sequências de subtrair e o perfil de tempo do planejador (fatia 1).
 - `memoria-em-armazem.js` — memoria-em-armazem.js — a memória de execução guardada fora do processo, para um comando recomeçar do estado que o comando anterior deixou (plano do cache po…
+- `memoria-em-armazem.test.mjs` — memoria-em-armazem.test.mjs — o teto do cache por prefixo (plano da reconstrução rápida, item recebido do laço): o tamanho somado dos pontos de uma receita f…
 - `neutro-em-texto.js` — neutro-em-texto.js — o neutro do núcleo em texto e de volta (plano do cache por passo, fatia 4), para a ativação da bancada gravá-lo ao lado da sessão e a pá…
 - `versao-do-codigo.mjs` — versao-do-codigo.mjs — a versão do código que gera o estado de uma receita, para a chave do cache por prefixo (plano do cache por passo, fatia 3, gate 4): o …
 
