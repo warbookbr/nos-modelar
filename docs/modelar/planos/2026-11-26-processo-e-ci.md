@@ -53,6 +53,7 @@ Nenhum gate deixa de cobrar o que cobra hoje; o que muda é quando ele reprova e
 3. O passo de juntar que tenta de novo, e o mapa fora do caminho dos conflitos.
 4. A conferência do território e as duas réguas de texto, e o fechamento.
 5. O link trocado pelo encerramento de um plano como arquivo gerado no `territorio:check`.
+6. A separação por risco: `npm run gates` diz se o envio toca o núcleo ou o formato salvo e, quando não toca, roda só as conferências rápidas e deixa o resto ao CI; mede-se o tempo gasto pelas verificações no CI e na bateria local antes e depois.
 
 ## Coordenação
 
@@ -69,6 +70,8 @@ O passo de juntar que tenta de novo não pode juntar por cima de um conflito rea
 Decidido pela pessoa em 2026-11-26 ("Pode sim, até porque a outra sessão estourou o limite de 5 horas"): o arquivo dos testes lentos passa do plano do resgate dos ramos antigos a este, porque o teto de tempo reprovou os envios das duas sessões no mesmo dia (`pedacos-convexos.test.mjs` a 31,9 s na bateria e 17,6 s sozinho, `familia.test.mjs` a 145 s contra 142 s, e a importação dos acessórios do sedã a 14,2 s contra 12 s, nenhum mudado pelo envio).
 
 Decidido pela pessoa em 2026-11-29 ("pode registrar sim"): entra a fatia 5. O `npm run planos:encerrar` troca os links para o plano que sai em documentos de fora do território dele, e o `territorio:check` cobra essa troca como mudança à mão; no encerramento das operações repartidas ela reprovou `docs/modelar/banco-de-provas/execucao-paralela-2026-11-26/README.md`, declarado por linha `Fora-do-territorio:`. A conferência passa a aceitar como gerada a linha mudada que só troca o link do plano encerrado pelo da crônica, com teste nos dois sentidos (a troca do encerramento passa, outra mudança no mesmo arquivo reprova).
+
+Decidido pela pessoa em 2026-12-04 ("Pode alterar sim, como você recomendou"): entra a fatia 6. A bateria local antes de enviar fica só para a mudança que toca o núcleo ou o formato salvo; documento, ferramenta auxiliar e peça isolada vão direto, com o CI como conferência, já que ele só junta à main com tudo verde; o agente despachado roda só os testes do que mudou. A regra do `CLAUDE.md` mudou no mesmo dia. A bateria de um envio só de documento (o plano das instruções curtas) passou de 15 minutos sem terminar.
 
 ## Andamento
 
