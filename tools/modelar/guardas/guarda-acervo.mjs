@@ -28,6 +28,7 @@ import { avisarReferenciasLocaisAusentes } from '../referencias-do-plano.mjs';
 import { caminhosDaReferencia, ehReferenciaLocal } from '../../../src/autoria/plano-de-modelagem.js';
 import { resolverCaminhoReceita } from '../resolver-caminho-receita.mjs';
 import { importarReceita, receitaLida } from '../importar-receita.mjs';
+import { chaveDoProduto, gravarProduto, lerProduto } from '../produto-guardado.mjs';
 import { ocorrenciasPosicionais, rotularOcorrencias } from '../../../procedural/nucleo/referencia-posicional.js';
 import { nucleo } from '../../../procedural/nucleo/nucleo.js';
 import { REGISTRO_DA_RECEITA, entradaDaReceita } from '../../../src/autoria/executar-receita.js';
@@ -234,6 +235,32 @@ export function motivoDeCascaAberta(forma, passos = [], executar = (prefixo) => 
 /* `cachePorPrefixo` (desligado no gate, ligado pela ferramenta das rodadas): o `descrever` recomeça do estado que o comando anterior guardou
    em `tmp/cache-por-prefixo/`, ou lê a execução guardada em `tmp/cache-de-medida/`; o veredito é o mesmo da execução inteira. */
 export async function conferirPeca(peca, { cachePorPrefixo = false } = {}) {
+  /* O VEREDITO GUARDADO (plano da reconstrução rápida, fatia 4): com o cache, o veredito da peça fica guardado pela assinatura das
+     fontes da receita, o conteúdo da pasta do objeto e a versão das ferramentas (`produto-guardado.mjs`), e a guarda sem mudança o
+     devolve sem medir; o aviso das referências locais ausentes sai do mesmo jeito. Sem o cache (o gate), mede sempre. */
+  let chaveDoVeredito = null;
+  let arquivoDaPeca = null;
+  let chaveAgora = () => null;
+  if (cachePorPrefixo) {
+    try {
+      arquivoDaPeca = resolverCaminhoReceita(peca);
+      const { receita } = await receitaDaPeca(peca, { cache: true });
+      chaveAgora = () => { try { return chaveDoProduto({ abs: arquivoDaPeca, receita, produto: 'guarda' }); } catch { return null; } };
+      chaveDoVeredito = chaveAgora();
+      const guardado = chaveDoVeredito ? lerProduto(arquivoDaPeca, 'guarda', chaveDoVeredito) : undefined;
+      if (guardado) {
+        try { const plano = normalizarPlanoDeModelagem(receita.PLANO); if (plano) avisarLocaisAusentes(peca, plano); } catch { /* o plano inválido já reprovou quando o veredito foi guardado */ }
+        process.stderr.write(`${peca}: veredito lido de tmp/cache-de-medida/ (a receita, a pasta do objeto e as ferramentas não mudaram)\n`);
+        return { ...guardado, produtoGuardado: true };
+      }
+    } catch { chaveDoVeredito = null; }
+  }
+  const veredito = await conferirPecaSemGuardar(peca, { cachePorPrefixo });
+  if (chaveDoVeredito && chaveAgora() === chaveDoVeredito) gravarProduto(arquivoDaPeca, 'guarda', chaveDoVeredito, veredito);
+  return veredito;
+}
+
+async function conferirPecaSemGuardar(peca, { cachePorPrefixo = false } = {}) {
   const reprovadas = [];
   const esperando = [];
   const semPasso = await receitaSemPasso(peca, { cache: cachePorPrefixo });
@@ -264,7 +291,7 @@ export async function conferirPeca(peca, { cachePorPrefixo = false } = {}) {
     return { reprovadas, esperando };
   }
   /* o progresso vai ao stderr, uma linha por etapa longa: a guarda roda minutos e não mostrava nada; o stdout e o veredito não mudam */
-  const medida = await descreverPecaReutilizavel({ peca, cachePorPrefixo, aoProgredir: (linha) => process.stderr.write(`${peca}: ${linha}\n`) });
+  const medida = await descreverPecaReutilizavel({ peca, cachePorPrefixo, produtoGuardado: false, aoProgredir: (linha) => process.stderr.write(`${peca}: ${linha}\n`) });
   if (!medida.ok) { reprovadas.push({ peca, motivo: medida.stderr.trim() }); return { reprovadas, esperando }; }
   /* A medida já validou e canonicalizou o plano, e devolve `null` quando a
      receita não exporta nenhum. Revalidar aqui rejeitaria o próprio resultado
@@ -392,6 +419,41 @@ function repartida(pecas, fios) {
   });
 }
 
+/**
+ * A guarda das peças pedidas pelo nome (`npm run guarda:acervo -- <peça>...`), com o cache (a execução guardada, o cache por prefixo, a
+ * memória das medidas e o veredito guardado) salvo `--sem-cache`: `{ codigo, stdout, stderr }`, o que a linha de comando escreve. O
+ * veredito de cada peça é pedido a `obterPeca` (`obter-peca.mjs`), a função única dos produtos da peça.
+ */
+export async function guardaDasPedidas(argv) {
+  const pedidas = argv.filter((a) => !a.startsWith('-'));
+  let stdout = '';
+  let stderr = '';
+  const todas = pecasDoAcervo();
+  const desconhecidas = pedidas.filter((p) => !todas.includes(p));
+  if (desconhecidas.length) {
+    return { codigo: 1, stdout, stderr: `guarda:acervo — não conheço ${desconhecidas.join(', ')}. As peças têm o nome da pasta em procedural/pecas/, como furgao-realista ou braco-robotico/ombro.\n` };
+  }
+  /* com nomes, a guarda usa o cache (a execução guardada e o cache por prefixo), como a ferramenta das rodadas; `--sem-cache` o desliga */
+  const cache = !argv.includes('--sem-cache');
+  const { obterPeca } = await import('../obter-peca.mjs');
+  const porPeca = [];
+  for (const peca of pedidas) porPeca.push((await obterPeca(peca, ['guarda'], { cache })).guarda);
+  const reprovadas = porPeca.flatMap((r) => r.reprovadas);
+  const esperando = porPeca.flatMap((r) => r.esperando);
+  const avisos = porPeca.flatMap((r) => r.avisos ?? []);
+  const referencias = porPeca.flatMap((r) => r.referencias ?? []);
+  /* O contorno que não diz de onde veio a imagem (origem-dos-contornos.mjs) reprova junto, só o dos objetos pedidos. */
+  const objetos = new Set(pedidas.map((p) => `procedural/pecas/${p.split('/')[0]}/`));
+  for (const { arquivo, motivo } of contornosSemOrigem()) if ([...objetos].some((o) => arquivo.startsWith(o))) reprovadas.push({ peca: arquivo, motivo: `  ${motivo}` });
+  for (const { peca, motivo } of avisos) stdout += `guarda:acervo — ${peca} AVISO\n${motivo}\n\n`;
+  for (const r of referencias) stdout += `${linhaDaReferencia(r)}\n`;
+  for (const { peca, motivo } of reprovadas) stderr += `guarda:acervo — ${peca} REPROVOU\n${motivo}\n\n`;
+  for (const { peca, montagem, instancia } of esperando) stdout += `guarda:acervo — ${peca} planejada, sem geometria: espera a etapa '${instancia}' de ${montagem}.\n`;
+  if (reprovadas.length) return { codigo: 1, stdout, stderr };
+  stdout += `guarda:acervo ok — ${pedidas.join(', ')} (só as pedidas; o acervo inteiro roda sem nome, nos gates).\n`;
+  return { codigo: 0, stdout, stderr };
+}
+
 export const linhaDaReferencia = ({ peca, porta, motivo }) => `guarda:acervo — ${peca}: a porta '${porta}' é de referência, fora da forma de propósito, e não foi conferida contra ela: ${motivo}`;
 
 /* O lado do fio: recebe o nome de uma peça, confere e devolve o resultado. */
@@ -402,7 +464,8 @@ if (!isMainThread && workerData?.fioDaGuarda) {
   });
 }
 
-if (isMainThread && process.argv[1] && process.argv[1].endsWith('guarda-acervo.mjs')) {
+/* o principal sem `await` no topo do módulo: `obterPeca` importa este módulo, e a importação esperaria a avaliação dele */
+if (isMainThread && process.argv[1] && process.argv[1].endsWith('guarda-acervo.mjs')) (async () => {
   if (process.argv.slice(2).includes('--ajuda')) {
     console.log('Uso: npm run guarda:acervo [-- <peça>...]   (node tools/modelar/guardas/guarda-acervo.mjs [<peça>...] [--sem-cache] [--ajuda])\n'
       + '  Sem nome, mede o acervo inteiro de procedural/pecas/ e sai com código 1 se alguma peça reprovar (os gates rodam assim).\n'
@@ -416,24 +479,12 @@ if (isMainThread && process.argv[1] && process.argv[1].endsWith('guarda-acervo.m
      a cada medida, para saber da sua (achado de 2026-11-05). Sem nome, é a varredura inteira, que os gates rodam. */
   const pedidas = process.argv.slice(2).filter((a) => !a.startsWith('-'));
   if (pedidas.length) {
-    const todas = pecasDoAcervo();
-    const desconhecidas = pedidas.filter((p) => !todas.includes(p));
-    if (desconhecidas.length) {
-      console.error(`guarda:acervo — não conheço ${desconhecidas.join(', ')}. As peças têm o nome da pasta em procedural/pecas/, como furgao-realista ou braco-robotico/ombro.`);
-      process.exit(1);
-    }
-    /* com nomes, a guarda usa o cache (a execução guardada e o cache por prefixo), como a ferramenta das rodadas; `--sem-cache` o desliga */
-    const { reprovadas, esperando, avisos, referencias } = await conferirAcervo(pedidas, { cachePorPrefixo: !process.argv.slice(2).includes('--sem-cache') });
-    /* O contorno que não diz de onde veio a imagem (origem-dos-contornos.mjs) reprova junto, só o dos objetos pedidos. */
-    const objetos = new Set(pedidas.map((p) => `procedural/pecas/${p.split('/')[0]}/`));
-    for (const { arquivo, motivo } of contornosSemOrigem()) if ([...objetos].some((o) => arquivo.startsWith(o))) reprovadas.push({ peca: arquivo, motivo: `  ${motivo}` });
-    for (const { peca, motivo } of avisos) console.log(`guarda:acervo — ${peca} AVISO\n${motivo}\n`);
-    for (const r of referencias) console.log(linhaDaReferencia(r));
-    for (const { peca, motivo } of reprovadas) console.error(`guarda:acervo — ${peca} REPROVOU\n${motivo}\n`);
-    for (const { peca, montagem, instancia } of esperando) console.log(`guarda:acervo — ${peca} planejada, sem geometria: espera a etapa '${instancia}' de ${montagem}.`);
-    if (reprovadas.length) process.exit(1);
-    console.log(`guarda:acervo ok — ${pedidas.join(', ')} (só as pedidas; o acervo inteiro roda sem nome, nos gates).`);
-    process.exit(0);
+    /* com um residente vivo desta cópia e deste código, o pedido vai a ele (`residente.mjs`); sem ele, ou se ele recusa, roda aqui */
+    const { pedirAoResidente } = await import('../residente.mjs');
+    const r = await pedirAoResidente('guarda', process.argv.slice(2)) ?? await guardaDasPedidas(process.argv.slice(2));
+    process.stdout.write(r.stdout);
+    process.stderr.write(r.stderr);
+    process.exit(r.codigo);
   }
   const { pecas, reprovadas, esperando, avisos, referencias } = await conferirAcervo();
   if (pecas.length === 0) {
@@ -466,4 +517,4 @@ if (isMainThread && process.argv[1] && process.argv[1].endsWith('guarda-acervo.m
   const medidas = pecas.filter((peca) => !esperando.some((e) => e.peca === peca));
   console.log(`guarda:acervo ok — ${medidas.length} peça(s) medida(s)`
     + `${esperando.length ? `; ${esperando.length} planejada(s) esperando a etapa` : ''}.`);
-}
+})();

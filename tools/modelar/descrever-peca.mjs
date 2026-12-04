@@ -29,6 +29,7 @@ import { nomesDaSubarvore } from '../../src/autoria/hierarquia-partes.js';
 import { REGISTRO_DA_RECEITA, executarReceita } from '../../src/autoria/executar-receita.js';
 import { executarReceitaGuardada } from './entrada-de-medida.mjs';
 import { armazemDasMedidas } from './armazem-das-medidas.mjs';
+import { chaveDoProduto, gravarProduto, lerProduto } from './produto-guardado.mjs';
 import { confiarNaMemoriaDoRegistro, registroServeAMemoria } from '../../procedural/nucleo/memoria-de-execucao.js';
 import { memoriaDoHost } from '../../procedural/nucleo/planejador/armazem-em-pasta.mjs';
 import { FACES_MINIMAS_PARA_RECORTAR } from '../../procedural/nucleo/operacoes/abertura-por-contorno.js';
@@ -420,6 +421,10 @@ export async function descreverPecaReutilizavel({
   /* o armazém da memória das medidas por parte e por par (`armazem-das-medidas.mjs`); sem ele, o da receita quando o cache está ligado, e
      `null` desliga a memória */
   memoriaDasMedidas = undefined,
+  /* O PRODUTO GUARDADO (plano da reconstrução rápida, fatia 4): com o cache, a saída inteira do `descrever` fica guardada pela assinatura
+     das fontes da receita, o conteúdo da pasta do objeto, a versão das ferramentas e as opções (`produto-guardado.mjs`), e o comando sem
+     mudança a devolve sem medir. `false` desliga (a guarda, que precisa do neutro medido, o desliga). */
+  produtoGuardado = undefined,
   /* Resumido por PADRÃO. A saída completa tem 9,8 KB numa peça de 11 partes, e
      cresce O(n²) nas relações — uma máquina de 40 partes passaria de 60 KB por
      chamada, várias vezes por rodada. Quem chama para MEDIR um encaixe pede
@@ -516,6 +521,22 @@ export async function descreverPecaReutilizavel({
   const receita = cachePorPrefixo && moduloFornecido === null && caminhoReceita
     ? receitaLida(receitaDoModulo(modulo), { chaveDasFontes: true, arquivo: caminhoReceita })
     : receitaDoModulo(modulo);
+  /* O PRODUTO GUARDADO É LIDO ANTES DOS PASSOS: a chave não os lê, e a receita voltada a um estado anterior teria os passos gerados de
+     novo (o disco guarda os do último estado) só para achar a descrição guardada. */
+  const guardarProduto = produtoGuardado !== false && cachePorPrefixo && caminhoReceita && moduloFornecido === null && registroOperacoes == null
+    && registroComposicoes == null && orcamentoComposicoes == null && composicoes === null && listar === false && pastaDoCachePorPrefixo === undefined;
+  const opcoesDoProduto = { partes: partesLidas, subarvore, casas, semVeredito, recusas, resumo };
+  const chaveDoProdutoAgora = () => { try { return chaveDoProduto({ abs: caminhoReceita, receita, produto: 'descricao', opcoes: opcoesDoProduto }); } catch { return null; } };
+  const chaveDaDescricao = guardarProduto ? chaveDoProdutoAgora() : null;
+  const descricaoGuardada = chaveDaDescricao ? lerProduto(caminhoReceita, 'descricao', chaveDaDescricao) : undefined;
+  if (descricaoGuardada) {
+    /* o aviso das referências locais ausentes sai como na medida; o resto do que ela confere antes de executar já está na descrição */
+    if (!semVeredito && !recusas) {
+      try { avisarReferenciasLocaisAusentes(referenciasDoPlano(normalizarPlanoDeModelagem(receita.PLANO), { pastaDaReceita: dirname(caminhoReceita) }).locaisAusentes); } catch { /* o plano inválido não tem descrição guardada */ }
+    }
+    progresso('descrição lida de tmp/cache-de-medida/ (a receita, a pasta do objeto e as ferramentas não mudaram)');
+    return { ...descricaoGuardada, resultado: { peca, ...descricaoGuardada.resultado, produtoGuardado: true } };
+  }
   if (!Array.isArray(receita.PASSOS) && !Array.isArray(receita.CHAMADAS_COMPOSICOES)) {
     return falha(
       `PEÇA SEM ENVELOPE DA OFICINA\n  '${peca}' não exporta PASSOS nem CHAMADAS_COMPOSICOES.`
@@ -550,6 +571,7 @@ export async function descreverPecaReutilizavel({
   }
   const falta = faltaRegistroDeComposicoes(receita, execucao.registroComposicoes, `'${peca}'`);
   if (falta) return erroDeUso(falta);
+
 
   let entrada;
   let neutro;
@@ -1060,6 +1082,13 @@ export async function descreverPecaReutilizavel({
   }
 
   armazem?.guardar();
+  /* a chave tirada de novo: a pasta ou a receita salva durante a medida não recebe a descrição da versão velha */
+  if (chaveDaDescricao && chaveDoProdutoAgora() === chaveDaDescricao) {
+    gravarProduto(caminhoReceita, 'descricao', chaveDaDescricao, {
+      ok: !falhou, codigo: falhou ? 1 : 0, stdout, stderr,
+      resultado: { plano, descricao: { totais: descricao.totais }, cachePorPasso: cache ? { recomecouDoPasso: totalDePassos, total: totalDePassos, execucaoGuardada: true } : null },
+    });
+  }
   return {
     ok: !falhou,
     codigo: falhou ? 1 : 0,
@@ -1107,7 +1136,7 @@ Mede a peça pela malha e dá o veredito de contato, forma prometida e vãos. A 
 Para conferir um encaixe, peça as duas partes: --partes=a,b. O resumo já traz todo contato e as folgas menores.
 `;
 
-function comoCLI(argv, { aoProgredir = null } = {}) {
+export async function comoCLI(argv, { aoProgredir = null } = {}) {
   let lido;
   try {
     lido = lerArgumentos(argv, {
@@ -1131,8 +1160,10 @@ function comoCLI(argv, { aoProgredir = null } = {}) {
   }
   if (partesDeclaradas !== null && partes.length === 0) return erroDeUso('--partes veio vazio; informe nomes de parte ou omita a opção');
   if (raizDaSubarvore !== null && !raizDaSubarvore.trim()) return erroDeUso('--subarvore veio vazio; informe a raiz semântica ou omita a opção');
-  return descreverPecaReutilizavel({
-    peca: lido.posicional,
+  /* a descrição é pedida a `obterPeca`, a função única dos produtos da peça (plano da reconstrução rápida, fatia 4) */
+  const cache = !lido.bandeira('sem-cache');
+  const { obterPeca } = await import('./obter-peca.mjs');
+  return (await obterPeca(lido.posicional, ['descricao'], { cache, aoProgredir, descrever: {
     partes,
     subarvore: raizDaSubarvore,
     casas,
@@ -1142,17 +1173,21 @@ function comoCLI(argv, { aoProgredir = null } = {}) {
     resumo: !lido.bandeira('completo'),
     listar: lido.bandeira('listar'),
     composicoes: lido.opcao(OPCAO_COMPOSICOES),
-    cachePorPrefixo: !lido.bandeira('sem-cache'),
-    aoProgredir,
-  });
+  } })).descricao;
 }
 
 const executadoComoCLI = process.argv[1]
   && pathToFileURL(resolve(process.argv[1])).href === import.meta.url;
-if (executadoComoCLI) {
+/* o principal sem `await` no topo do módulo: `obterPeca` importa este módulo, e a importação esperaria a avaliação dele, que esperaria a
+   importação (a cópia que roda como linha de comando ficava presa) */
+if (executadoComoCLI) (async () => {
   const fechar = iniciarRegistro('descrever', process.argv[2]);
   /* o progresso vai para a saída de erro, uma linha por etapa longa: a saída padrão, que há quem leia por programa, não muda */
-  const resultado = await comoCLI(process.argv.slice(2), { aoProgredir: (linha) => process.stderr.write(`${linha}\n`) });
+  const aoProgredir = (linha) => process.stderr.write(`${linha}\n`);
+  /* com um residente vivo desta cópia e deste código, o pedido vai a ele (`residente.mjs`); sem ele, ou se ele recusa, roda aqui */
+  const { pedirAoResidente } = await import('./residente.mjs');
+  const resultado = await pedirAoResidente('descrever', process.argv.slice(2), { aoProgredir })
+    ?? await comoCLI(process.argv.slice(2), { aoProgredir });
   process.stdout.write(resultado.stdout);
   process.stderr.write(resultado.stderr);
   process.exitCode = resultado.codigo;
@@ -1162,4 +1197,4 @@ if (executadoComoCLI) {
     medidas: resultado.resultado?.descricao?.totais ?? null,
     erro: resultado.erro?.mensagem ?? null,
   });
-}
+})();

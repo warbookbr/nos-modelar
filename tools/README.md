@@ -93,6 +93,7 @@ Quem trabalha chama, com `npm run <comando> -- <argumentos>`; a que não tem com
 | `costura:registrada` | Compara a costura que cada unir da receita registra com a costura geométrica da malha que ele entrega, e sai com 1 na aresta perdida ou de sobra. |
 | `reguas:malha:acervo` | Roda as três réguas de malha sobre o acervo inteiro e imprime a tabela. |
 | `crista:regularidade` | Percorre cada crista da superfície de subdivisão e acusa onde o que ela mede varia de repente, com a posição em mm. |
+| `residente` | Mantém vivo, para uma cópia do repositório, o que o descrever, a guarda e a captura da bancada pagariam a cada comando, e encerra sozinho. |
 | `esboco:nucleo` | Faz a cópia isolada achar na raiz do repositório principal o pacote que ela não tem. |
 | `retrato:acervo` | Mede cada peça do acervo e compara dois retratos, para saber o que uma mudança no núcleo fez com as peças que já estavam aprovadas. |
 | `rodada` | Mede a receita, registra a rodada do laço de modelagem com a decisão da pessoa e diz a próxima ação. |

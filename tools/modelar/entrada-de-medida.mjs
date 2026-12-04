@@ -98,6 +98,10 @@ function doGuardado(dado) {
  * `descrever`, que dá o mesmo resultado do registro da receita); um registro de outro resultado não pode vir com o cache.
  * @returns {{ executada: object, doCache: boolean }}
  */
+const EXECUCOES_NA_MEMORIA = new Map();
+/** Esquece as execuções guardadas na memória do processo (os testes, e o residente quando uma fonte muda). */
+export function esquecerExecucoesNaMemoria() { EXECUCOES_NA_MEMORIA.clear(); }
+
 export function executarReceitaGuardada(abs, receita, { cache = true, pastaDoCache = PASTA_DO_CACHE, memoria = null, execucao = {}, antesDeGuardar = null } = {}) {
   /* A CHAVE É A ASSINATURA DAS FONTES TIRADA NA IMPORTAÇÃO (`assinaturaDaReceita`), que descreve o módulo carregado; `null` (as fontes
      mudaram durante a importação, ou o processo carregou outra versão de uma delas) desliga o cache. A receita que não veio de
@@ -108,12 +112,23 @@ export function executarReceitaGuardada(abs, receita, { cache = true, pastaDoCac
     const daImportacao = assinaturaDaReceita(receita);
     chave = daImportacao === undefined ? assinaturaConfiavel(abs)?.chave ?? null : daImportacao;
   }
+  /* A EXECUÇÃO NA MEMÓRIA DO PROCESSO (plano da reconstrução rápida, fatias 4 e 7): no mesmo processo (o residente, ou `obterPeca` com
+     mais de um produto), a execução de uma receita com as mesmas fontes é a mesma, e a segunda ferramenta não desserializa a guardada
+     de novo. Uma por receita e pasta. */
+  const naMemoria = chave ? EXECUCOES_NA_MEMORIA.get(`${pastaDoCache}\u0000${abs}`) : null;
+  if (naMemoria && naMemoria.chave === chave) return { executada: naMemoria.executada, doCache: true, extras: naMemoria.extras };
   const guardada = chave ? doGuardado(lerDoCache(pastaDoCache, chave, rotuloDe(abs, 'r'))) : null;
-  if (guardada) return { executada: guardada.executada, doCache: true, extras: guardada.extras };
+  if (guardada) {
+    EXECUCOES_NA_MEMORIA.set(`${pastaDoCache}\u0000${abs}`, { chave, executada: guardada.executada, extras: guardada.extras });
+    return { executada: guardada.executada, doCache: true, extras: guardada.extras };
+  }
   const executada = executarReceita(receita, memoria ? { ...execucao, memoria } : execucao);
   /* `antesDeGuardar(executada)` devolve o que a ferramenta quer de volta junto da execução (o tempo de cada passo do `descrever`) */
   const extras = typeof antesDeGuardar === 'function' ? antesDeGuardar(executada) ?? null : null;
-  if (chave && assinaturaConfiavel(abs)?.chave === chave) gravarNoCache(pastaDoCache, chave, rotuloDe(abs, 'r'), paraGuardar(executada, extras));
+  if (chave && assinaturaConfiavel(abs)?.chave === chave) {
+    gravarNoCache(pastaDoCache, chave, rotuloDe(abs, 'r'), paraGuardar(executada, extras));
+    EXECUCOES_NA_MEMORIA.set(`${pastaDoCache}\u0000${abs}`, { chave, executada, extras });
+  }
   return { executada, doCache: false, extras };
 }
 

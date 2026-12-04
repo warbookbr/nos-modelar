@@ -1980,7 +1980,11 @@ if (executadoComoCLI) {
   const pedido = process.argv.slice(2).find((a) => a.startsWith('--peca='))?.slice('--peca='.length)
     ?? process.argv.slice(2).find((a) => !a.startsWith('-'));
   const fechar = iniciarRegistro('olhar-bancada', pedido);
-  const resultado = await comoCLI(process.argv.slice(2), { aoProgredir: (linha) => process.stderr.write(`${linha}\n`) });
+  const aoProgredir = (linha) => process.stderr.write(`${linha}\n`);
+  /* com um residente vivo desta cópia e deste código, a captura vai a ele, que mantém o servidor, o navegador e a página abertos
+     (`residente.mjs`); sem ele, ou se ele recusa, roda aqui */
+  const { pedirAoResidente } = await import('./residente.mjs');
+  const resultado = await pedirAoResidente('bancada', process.argv.slice(2), { aoProgredir }) ?? await comoCLI(process.argv.slice(2), { aoProgredir });
   process.stdout.write(resultado.stdout);
   process.stderr.write(resultado.stderr);
   process.exitCode = resultado.codigo;
