@@ -57,6 +57,8 @@ Em 2026-12-04, depois da revisão adversarial, a isenção de `rodadas:check` e 
 
 Em 2026-12-04, pelas fatias 4 e 7 do plano da reconstrução rápida, trazidas para agora pela decisão da pessoa, aquele plano mudou arquivos deste território: registrou em `tools/registro-de-ferramentas.json` o residente (`tools/modelar/residente.mjs`, de uso, com o comando `residente` em `package.json`) e três módulos internos (`obter-peca.mjs`, `produto-guardado.mjs` e `armazem-das-medidas.mjs`), regerou o `tools/README.md` e citou `npm run residente` em `docs/modelar/guias/BANCADA-E-APRESENTACAO.md`, onde a sequência de capturas entra no trabalho. O registro está também na Coordenação daquele plano.
 
+Em 2026-12-04 a pessoa aprovou ("pode seguir sim") que `.claude/agents/modelador.md`, `implementador.md`, `desenhador-de-contorno.md`, `desenhista-de-prancha.md`, `.claude/REGRAS-DOS-AGENTES.md` e `.claude/skills/criar-peca/SKILL.md` passem ao plano das instruções curtas (docs/modelar/planos/2026-12-04-instrucoes-curtas.md) na fatia 6 dele, num envio só, com registro no território dos dois; até lá ficam deste plano.
+
 ## Riscos e parada
 
 Se o registro acusar ferramenta que alguém usa por fora do repositório, ela fica registrada como externa, com o motivo.
