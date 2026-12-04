@@ -1,6 +1,6 @@
 {
   "formato": "mecanifica.schemas-operacoes@1",
-  "assinatura": "sha256:80a8f6029409a61f3b84d426780019c2ba5cbdf9b381420c894cfb190572900b",
+  "assinatura": "sha256:4fa8b1be2da2d6810927904bddc73b33b63df134ef93934e2fdfdba45c6fca8d",
   "total": 43,
   "operacoes": [
     {
@@ -4725,7 +4725,7 @@
             },
             "deReferencia": {
               "type": "object",
-              "description": "Porta de referência, fora da forma de propósito (o plano de pose que dois lados publicam no mesmo ponto): { motivo: '<texto>' }, motivo obrigatório. A guarda não a confere contra a forma e a lista à parte."
+              "description": "Porta de referência, fora da forma de propósito (o plano de pose que dois lados publicam no mesmo ponto): { motivo: '<texto>' }, motivo obrigatório, só com interface de forma plano. A guarda não a confere contra a forma e a lista à parte; a guarda das etapas cobra a pose identidade do encaixe que a usa."
             }
           }
         },
@@ -5460,7 +5460,7 @@
       }
     }
   ],
-  "assinaturaComExtensoes": "sha256:8a8d0f3857536c955bb3b3e57b4a00fa0a2e8944b44d03e55cf93de4628f245a",
+  "assinaturaComExtensoes": "sha256:be2768498896d48a3c334a09bb56390783df23242a3f2c19db28a9ee1a552e01",
   "totalExtensoes": 5,
   "extensoes": [
     {
