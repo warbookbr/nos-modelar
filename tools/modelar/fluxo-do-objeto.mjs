@@ -440,15 +440,25 @@ export async function acusacaoSemRodada(receitaAbs, rodadas, pastaDeRodadas, { a
 export async function partesSemRodadaNoEnvio(raiz = REPO, { ref = 'origin/main', soDePorta = true, isentosDoEnvio = null } = {}) {
   const achadas = [];
   const mudadosNoEnvio = arquivosMudadosNoEnvio(raiz, { ref });
-  const objetos = objetosMudadosNoEnvio(raiz, { ref });
+  const acervo = join(raiz, 'procedural/pecas');
+  /* Só o objeto com alguma parte que a conta acusaria sem as etapas (`acusacaoSemRodada`, que não mede a montagem) pode ser cobrado: a
+     etapa fixa só tira parte da conta. O objeto sem nenhuma não executa receita para a isenção nem mede as etapas. */
+  const candidatos = [];
+  for (const objeto of objetosMudadosNoEnvio(raiz, { ref })) {
+    for (const p of pecasDoObjeto(join(acervo, objeto)).filter((x) => x.receita)) {
+      const pastaRodadas = join(p.dir, 'rodadas');
+      if (await acusacaoSemRodada(p.receita, lerRodadas(p.ref, { pasta: pastaRodadas }), pastaRodadas, { mudadosNoEnvio, acervo })) { candidatos.push(objeto); break; }
+    }
+  }
   /* A mudança só de porta (decisão da pessoa de 2026-12-04): o objeto cujas receitas, executadas na base e agora, dão a mesma impressão
-     sem `portas` e `facesDasPortas` não leva rodada (`mudanca-so-de-porta.mjs`, importado só aqui porque executa as receitas). */
-  const isentos = soDePorta && objetos.length
-    ? await (await import('./mudanca-so-de-porta.mjs')).isentosSoDePorta(raiz, { ref, mudados: mudadosNoEnvio, objetos })
+     sem `portas` e `facesDasPortas` e os mesmos dados fora de PASSOS não leva rodada (`mudanca-so-de-porta.mjs`, importado só aqui porque
+     executa as receitas). A pergunta é feita só pelos candidatos. */
+  const isentos = soDePorta && candidatos.length
+    ? await (await import('./mudanca-so-de-porta.mjs')).isentosSoDePorta(raiz, { ref, mudados: mudadosNoEnvio, objetos: candidatos })
     : new Map();
   for (const [o, motivo] of isentos) isentosDoEnvio?.set(o, motivo);
-  for (const objeto of objetos.filter((o) => !isentos.has(o))) {
-    const fluxo = await fluxoDoObjeto(join(raiz, 'procedural/pecas', objeto), { acervo: join(raiz, 'procedural/pecas'), mudadosNoEnvio });
+  for (const objeto of candidatos.filter((o) => !isentos.has(o))) {
+    const fluxo = await fluxoDoObjeto(join(acervo, objeto), { acervo, mudadosNoEnvio });
     for (const p of fluxo.pecas.filter((x) => x.semRodada)) achadas.push({ objeto, peca: p.peca, ...p.semRodada });
   }
   return achadas;
