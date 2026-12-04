@@ -180,6 +180,42 @@ No envio atual os quatro objetos são cobrados pelos dois gates sem a isenção,
 
 O veredito da guarda nas 147 receitas, de novo pela varredura repartida de `conferirAcervo`, com a medida de porta revista, saiu igual byte a byte a `veredito-da-guarda-com-as-portas.json`: 0 reprovações, os mesmos 2 avisos, os 10 esperando e as 3 portas de referência do sedã (406 s).
 
+## O custo fixo por fase, antes das fatias 4 e 7 (2026-12-04)
+
+Pela decisão da pessoa de atacar primeiro o custo fixo, a medida veio antes de qualquer mudança. A cópia da lataria pesada foi montada em `/dev/shm` como a da troca pequena: a árvore deste ramo em `ed246d70` (`git archive`), com a diferença de `procedural/` e `src/` entre a base comum `7bec7a1e` e `costura-do-vao` `2fe55c8d` aplicada por cima (aplicou limpa) e `npm ci` nela. As fases saíram de marcas de tempo pela pré-carga `--import`, postas só na cópia (`globalThis.__fase` nas etapas que as três ferramentas já anunciam e em seis pontos da ativação), e o tempo do processo inteiro, do comando ao resultado. Cada comando rodou num processo novo, partindo do estado aquecido da receita original, e a troca do pisca é a de `ponta.cimaMm` de 14 para 15, desfeita e reaquecida entre um comando e o seguinte. O `descrever` sem mudança saiu igual ao gravado, menos o tempo do passo no aviso da chapa inteira, como antes. Os números são de uma rodada cada, com a máquina dividida com outros agentes (carga média de 1,4): o `descrever` sem mudança deu 51,7 s, contra 40,0 s na medida da véspera.
+
+| Fase | `descrever` sem mudança | guarda sem mudança | captura sem mudança | `descrever` pisca | guarda pisca | captura pisca |
+| --- | --- | --- | --- | --- | --- | --- |
+| total, do comando ao resultado | 51,7 s | 50,4 s | 48,9 s | 85,4 s | 89,9 s | 92,6 s |
+| subida do Node e import das ferramentas | 0,4 s | 0,3 s | 0,3 s | 0,3 s | 0,4 s | 0,2 s |
+| import da receita | 0,1 s | 0,1 s | 0,1 s | 0,1 s | 0,1 s | 0,1 s |
+| geração dos passos (`PASSOS`) | 0 (disco) | 0 (disco) | 0 (disco) | 23,5 s | 25,2 s | 24,4 s |
+| execução, ou leitura da execução guardada | 2,5 s (leitura) | 2,1 s (leitura) | 2,2 s (leitura) | 13,7 s | 14,6 s | 14,8 s |
+| medidas do `descrever`: as partes e as relações por sólido (`descreverPeca`) | 24,4 s | 23,7 s | | 24,5 s | 25,4 s | |
+| medidas: réguas de malha, dobra e vinco | 5,4 s | 5,2 s | | 5,3 s | 5,2 s | |
+| medidas: contatos entre as partes | 10,8 s | 10,7 s | 0 (cache) | 10,4 s | 10,6 s | 17,8 s (com a releitura da execução) |
+| medidas: vãos e formas prometidas | 7,8 s | 8,2 s | | 7,7 s | 7,7 s | |
+| ativação: caixas, portas e materiais | | | 0,5 s | | | 1,3 s |
+| ativação: `TOPO`, impressão da receita e o neutro em texto (129 MB) | | | 15,6 s | | | 2,1 s |
+| servidor do Vite | | | 0,2 s | | | 0,4 s |
+| abertura do navegador | | | 0,5 s | | | 0,6 s |
+| carga da página e ponte da bancada | | | 4,1 s | | | 4,0 s |
+| o modelo entra na cena (o neutro lido e montado na página) | | | 14,9 s | | | 15,7 s |
+| leitura do estado da bancada | | | 6,6 s | | | 7,2 s |
+| página assentar, câmera, enquadramento, foto e gravação | | | 3,7 s | | | 3,5 s |
+
+Onde está o que se chamava de custo fixo. No `descrever` e na guarda são as medidas, 48 s, e não a subida: o import das ferramentas e da receita fica em meio segundo e a leitura da execução guardada (a desserialização de uns 90 MB) em 2 a 2,5 s. No perfil de CPU do `descrever` sem mudança (`--cpu-prof`), as relações por sólido entre pares de partes (`relacaoConfirmadaPorSolido`) levam 15,8 s inclusivos, a auditoria dos pares de contato 12,5 s, as formas prometidas 6,3 s (5,6 s na topologia) e o coletor de lixo 11,9 s; tudo isso é por parte ou por par de partes. Na captura sem mudança, 15,6 s vão à ativação, dos quais 8,4 s são a primeira leitura do getter `TOPO` quando os passos vêm do disco (medida isolada; com os passos gerados no mesmo processo ela sai em 0,04 s, porque a derivação já correu) e 1,9 s o neutro em texto, de 129 MB, que a página lê e monta em 14,9 s; a leitura do estado da bancada leva mais 6,6 s, e o servidor, o navegador e a página, 4,8 s. Na troca do pisca a captura não paga o `TOPO`, já derivado pela geração, mas mede os contatos de novo (17,8 s, com a releitura da execução que a ativação acabou de gravar).
+
+A geração dos passos com a tabela mudada não se aproveita no mesmo processo. Num processo que já gerou os passos da receita original (23,3 s), a cópia com `ponta.cimaMm` 15 gerou os dela em 23,4 s, e a original de novo em 11,5 s: o que a receita guarda entre leituras vale só para os mesmos argumentos, e um residente não encurta a geração da troca do pisca.
+
+O que as fatias 4 e 7, como estão escritas, alcançam na troca do pisca. O produto guardado pela impressão do neutro zera o comando sem mudança, mas na troca o neutro muda e as medidas inteiras (48 s) voltam a rodar; só caem com a memória por parte e por par, chaveada pela impressão de cada parte, que é o item da guarda e dos contatos incrementais da fatia 9. O residente tira da captura o servidor, o navegador, a página, o neutro em texto, o modelo inteiro na cena e o `TOPO` (23 s na troca do pisca e 35 s sem mudança, mais o que cair dos 7 s da leitura do estado), e a releitura da execução na medida de contatos, que passa a ser a mesma medida do `descrever`. A geração, de 23 a 25 s por comando em qualquer mudança da receita, fica: sozinha passa da meta de uns 21 s para a troca do pisca no fim do plano, e nenhuma das fatias de 2 a 7 a reduz.
+
+| Troca do pisca, projeção | Hoje | Com as fatias 4 e 7 como escritas | Com a memória por parte e por par junto | Com isso e a execução da fatia 5 (2 a 5 s) |
+| --- | --- | --- | --- | --- |
+| `descrever` | 85,4 s | uns 85 s | uns 42 s | uns 30 s |
+| guarda | 89,9 s | uns 89 s | uns 43 s | uns 31 s |
+| captura | 92,6 s | uns 55 s | uns 44 s | uns 33 s |
+
 ## Tentativas
 
 | Hipótese | Ensaio | Resultado medido | Destino |
@@ -201,3 +237,5 @@ O veredito da guarda nas 147 receitas, de novo pela varredura repartida de `conf
 | a porta `apoio` do ombro vale pelo ponto limite da borda viva | o raio da gaiola, o do ponto limite (`limitesDaGaiola`) e o da malha de dois níveis no plano y = 0 e até 10 mm acima | 103,284, 102,791, 102,845 e 102,983 mm; a guarda passa com o limite e com a malha | descartada: vale a malha subdividida, que é a que a peça tem |
 | a mudança só de porta se prova executando as receitas tocadas na base e agora, sem custo alto nos gates | as 26 receitas dos 4 objetos do envio, sem cache, com o cache por prefixo e com a impressão guardada pela assinatura das fontes | 415 s, 290 s frio, 105 s quente e 11 s no segundo gate; as 26 impressões sem as portas iguais | ficou |
 | a impressão do neutro sem as portas basta para provar que a mudança é só de porta | os dados fora de `PASSOS` (critérios, contatos, descrição, TOPO, alias) mudados junto com a porta, com a malha igual, num repositório de ensaio (revisão adversarial) | os cinco passavam por só de porta | descartada: entrou a comparação dos dados fora de `PASSOS` e `PARAMS` |
+| o custo fixo de uns 35 s por comando está na subida (import, servidor, navegador) | marcas de fase nas três ferramentas, sem mudança e com a troca do pisca, numa cópia da lataria pesada | a subida soma menos de 6 s; no `descrever` e na guarda o custo são as medidas por parte e por par (48 s), e na captura a ativação (`TOPO` e o neutro em texto) e o modelo inteiro na página | descartada: o que é fixo de verdade é o comando sem mudança; na troca, as medidas e a página são por parte |
+| o residente encurta a geração dos passos da troca do pisca | a cópia da receita com `ponta.cimaMm` 15 gerada num processo que já gerou a original | 23,4 s contra 23,3 s da primeira geração; a original de novo, 11,5 s | descartada: a geração com outra tabela não se aproveita no mesmo processo |
