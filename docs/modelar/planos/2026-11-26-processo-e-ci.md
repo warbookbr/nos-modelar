@@ -58,6 +58,8 @@ Nenhum gate deixa de cobrar o que cobra hoje; o que muda é quando ele reprova e
 
 Em 2026-12-04, pela decisão da pessoa sobre as 6 portas do plano da reconstrução rápida ("a guarda local passa a rodar quando o código dela ou o da medida muda"), aquele plano mudou `tools/gates/seletor.mjs`, `tools/gates/seletor.test.mjs` e `tools/gates.mjs`, que são do território do plano de processo e CI. A bateria local rodava a guarda do acervo só nas peças de `procedural/pecas/` que o envio mudava, e o envio que trocou a forma conferida pela guarda e corrigiu a medida de porta, sem mudar peça nenhuma, saiu com "nenhuma peça mudou" enquanto o acervo reprovava 6 receitas. Agora `guardaDoAcervoLocal` roda o acervo inteiro na bateria local quando algum arquivo mudado está no fecho dos imports estáticos de `tools/modelar/guardas/guarda-acervo.mjs` (menos as receitas, que a regra das peças mudadas cobre), com teste no repositório de ensaio. Os arquivos continuam do plano de processo e CI.
 
+No mesmo dia, depois da revisão adversarial, o seletor foi restringido: o acervo inteiro roda na bateria local só quando muda `tools/modelar/guardas/guarda-acervo.mjs`, um módulo de `tools/modelar/guardas/` que ela importa, ou `src/autoria/porta-confere-forma.js`; a mudança no núcleo fica com o portão do acervo e o CI, como decidido em 2026-10-28.
+
 ## Riscos e parada
 
 O passo de juntar que tenta de novo não pode juntar por cima de um conflito real: com conflito ele para e reprova como hoje. Se tirar o mapa do versionamento quebrar quem o lê (o roteador, as skills), ele fica versionado e só sai da conferência de cada envio.
