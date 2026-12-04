@@ -43,6 +43,8 @@ export function mensagemDeReferenciasAusentes(ausentes) {
 }
 
 const AVISADAS = new Set();
+/** Esquece os avisos já dados: o residente (`residente.mjs`) chama a cada pedido, para o aviso sair como sairia em cada processo. */
+export function esquecerAvisosDeReferencias() { AVISADAS.clear(); }
 
 /** O aviso das referências locais que faltam nesta máquina (outra máquina, CI): uma vez por caminho em cada processo, no stderr. */
 export function avisarReferenciasLocaisAusentes(locaisAusentes, escrever = (linha) => process.stderr.write(linha)) {

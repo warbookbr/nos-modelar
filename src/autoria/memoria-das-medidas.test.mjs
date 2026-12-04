@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { createHash } from 'node:crypto';
 import { executarReceita } from './executar-receita.js';
 import { contatosDaPeca } from './contatos-da-peca.js';
-import { criarMemoriaDeAuditoria } from './contato-de-solidos.js';
+import { MEDIDA_DO_SOLIDO, criarMemoriaDeAuditoria, prepararSolido, solidoEmMemoria } from './contato-de-solidos.js';
 import { descreverPeca } from './descrever-partes.js';
 import { formasDaPeca } from './forma-da-parte.js';
 import { chavesDasPartes } from './memoria-das-medidas.js';
@@ -115,5 +115,15 @@ describe('a memória das medidas por parte e por par', () => {
     face.id = id + 1000;
     expect(chavesDasPartes(neutro, hash).get('a')).not.toBe(base);
     face.id = id;
+  });
+
+  it('defeito plantado da revisão: a etiqueta da medida não passa à cópia rasa do sólido, e passa à cópia pelos descritores', () => {
+    const { neutro } = peca();
+    const memoria = criarMemoriaDeAuditoria(neutro, { armazem: armazem() });
+    const F = new Map([...neutro.F].filter(([, f]) => f.parte === 'a'));
+    const solido = solidoEmMemoria(memoria, neutro, 'a', () => prepararSolido({ V: neutro.V, F }, undefined, 'a'));
+    expect(solido[MEDIDA_DO_SOLIDO]).toBeTruthy();
+    expect({ ...solido }[MEDIDA_DO_SOLIDO]).toBeUndefined();
+    expect(Object.defineProperties({}, Object.getOwnPropertyDescriptors(solido))[MEDIDA_DO_SOLIDO]).toBe(solido[MEDIDA_DO_SOLIDO]);
   });
 });

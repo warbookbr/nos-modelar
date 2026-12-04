@@ -974,7 +974,9 @@ export async function olharBancada({
       }
 
       if (caminhoReceita) {
-        const daPeca = compartilhada?.sessoes.get(peca) ?? null;
+        /* `--sem-cache` (`cacheDeContatos: false`) ativa a receita de novo mesmo com a sessão da peça já aberta, como sem a abertura
+           compartilhada (revisão adversarial das fatias 4 e 7) */
+        const daPeca = cacheDeContatos ? compartilhada?.sessoes.get(peca) ?? null : null;
         if (daPeca) {
           sessaoDaCaptura = daPeca.arquivo;
         } else {
@@ -989,7 +991,11 @@ export async function olharBancada({
             varrerSessoesAbandonadas(SESSOES, { emUso: [sessaoDaCaptura, ...[...(compartilhada?.sessoes.values() ?? [])].map((x) => x.arquivo)] });
             const inicioDaAtivacao = performance.now();
             const ativada = await ativar({ alvo: caminhoReceita, raiz: REPO, arquivoDaSessao: sessaoDaCaptura, cache: cacheDeContatos, cachePorPrefixo: cacheDeContatos });
-            if (compartilhada) compartilhada.sessoes.set(peca, { arquivo: sessaoDaCaptura, pares: null });
+            if (compartilhada) {
+              const antiga = compartilhada.sessoes.get(peca);
+              if (antiga && antiga.arquivo !== sessaoDaCaptura) { rmSync(antiga.arquivo, { force: true }); rmSync(arquivoDoNeutroDaSessao(antiga.arquivo), { force: true }); }
+              compartilhada.sessoes.set(peca, { arquivo: sessaoDaCaptura, pares: null });
+            }
             for (const aviso of ativada?.avisos ?? []) registrar(relato, logger, 'stderr', `ativação: aviso: ${aviso}`);
             if (logger) logger('info', `Peça '${peca}' ativada na sessão da bancada.`);
             const segundosDaAtivacao = Math.round((performance.now() - inicioDaAtivacao) / 100) / 10;
@@ -1055,7 +1061,7 @@ export async function olharBancada({
       registrar(relato, logger, 'stdout',
         'contatos: NÃO medidos (--sem-contatos). A lista de pares acusados abaixo está vazia por falta de medida, não por falta de achado;'
         + ' para saber se a peça tem contato não declarado, rode sem --sem-contatos ou use `descrever --estrito`.');
-    } else if (sessaoDaPeca?.pares) {
+    } else if (cacheDeContatos && sessaoDaPeca?.pares) {
       paresAcusados = sessaoDaPeca.pares;
       contatos = sessaoDaPeca.contatos ?? { estado: 'medidos' };
     } else if (peca && caminhoDaReceita) {

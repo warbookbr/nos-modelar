@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { divergenciaDaImpressao } from '../../procedural/nucleo/planejador/impressao-do-neutro.js';
 import { executarReceita } from '../../src/autoria/executar-receita.js';
 import { deserialize, serialize } from 'node:v8';
-import { ErroDeEntrada, PASTA_DO_CACHE, RESERVA_DO_DISCO_DA_MEDIDA, gravarNoCache, assinaturaConfiavel, assinaturaDaEntrada, executarReceitaGuardada, avisoDeCache, avisoDoCachePorPasso, executarComCachePorPasso, leiturasDiretasDaTabela, lerEntradaDeMedida, lerParams, opcaoDaLinha, receitaComParams } from './entrada-de-medida.mjs';
+import { esquecerExecucoesNaMemoria, ErroDeEntrada, PASTA_DO_CACHE, RESERVA_DO_DISCO_DA_MEDIDA, gravarNoCache, assinaturaConfiavel, assinaturaDaEntrada, executarReceitaGuardada, avisoDeCache, avisoDoCachePorPasso, executarComCachePorPasso, leiturasDiretasDaTabela, lerEntradaDeMedida, lerParams, opcaoDaLinha, receitaComParams } from './entrada-de-medida.mjs';
 import { exportarArquivoObj, semFaceSemArea } from './exportar-obj.mjs';
 import { comoCLI as lascas } from './lasca.mjs';
 import { vistasDeSuperficie } from './vistas-de-superficie.mjs';
@@ -287,6 +287,8 @@ describe('a execução única por estado da receita', () => {
     /* defeito plantado: o arquivo no formato de antes, a execução gravada crua, perde os campos ocultos e por isso não é servido */
     const [nome] = readdirSync(pastaDoCache).filter((n) => n.endsWith('.v8'));
     writeFileSync(join(pastaDoCache, nome), serialize({ versao: deserializarVersao(readFileSync(join(pastaDoCache, nome))), dado: direta }));
+    /* a execução deste processo fica na memória (`executarReceitaGuardada`, fatias 4 e 7): esquecida, a leitura vai ao disco */
+    esquecerExecucoesNaMemoria();
     const crua = executarReceitaGuardada(arquivo, receita, { pastaDoCache });
     expect(crua.doCache).toBe(false);
     expect(divergenciaDaImpressao(direta.neutro, crua.executada.neutro)).toBeNull();

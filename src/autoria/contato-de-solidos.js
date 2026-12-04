@@ -747,7 +747,9 @@ export function solidoEmMemoria(memoria, neutro, nome, preparar) {
    motivo de ser inconclusivo) fica guardado sob a chave do conteúdo da parte, e o sólido sai com os triângulos preparados só quando
    alguém os pede: o par cujas medidas já estão guardadas não prepara nada. Cada sólido leva a etiqueta `MEDIDA_DO_SOLIDO` com o armazém e a
    chave, que as medidas de par (`auditarParDeSolidos`, `atravessamentoDeSolidos`, `distanciaEntreSolidos`) usam para guardar o resultado
-   sob as chaves dos dois. A etiqueta é enumerável para a cópia rasa do sólido (`{ nome, ...solido }`) a levar junto. */
+   sob as chaves dos dois. A etiqueta não é enumerável: a cópia rasa do sólido (`{ ...solido }`), que pode ganhar outra geometria, não leva
+   a medida guardada (revisão adversarial das fatias 4 e 7); quem copia o sólido de propósito com ela copia os descritores, como
+   `solidosPorParte`. */
 export const MEDIDA_DO_SOLIDO = Symbol('medida-do-solido');
 const CAMPOS_DO_RESUMO = ['rotulo', 'caixa', 'fechada', 'inconclusivo', 'diagnosticoTopologia'];
 function solidoGuardado(memoria, nome, preparar) {
@@ -766,8 +768,9 @@ function solidoGuardado(memoria, nome, preparar) {
     for (const campo of CAMPOS_DO_RESUMO) if (Object.hasOwn(s, campo)) r[campo] = s[campo];
     return r;
   });
-  if (pronto) { pronto[MEDIDA_DO_SOLIDO] = etiqueta; return pronto; }
-  const solido = { [MEDIDA_DO_SOLIDO]: etiqueta };
+  const etiquetar = (s) => Object.defineProperty(s, MEDIDA_DO_SOLIDO, { value: etiqueta, enumerable: false, configurable: true });
+  if (pronto) return etiquetar(pronto);
+  const solido = etiquetar({});
   for (const campo of CAMPOS_DO_RESUMO) if (Object.hasOwn(resumo, campo)) solido[campo] = resumo[campo];
   if (resumo.temTriangulos) {
     Object.defineProperty(solido, 'triangulos', {

@@ -40,6 +40,36 @@ function lerDoCache(pasta, chave, rotulo) {
    `armazem-em-pasta.mjs`): a da lataria pesada do carro tem uns 90 MB */
 export const RESERVA_DO_DISCO_DA_MEDIDA = 512 * 1024 * 1024;
 const livreNoDisco = (pasta) => { try { const s = statfsSync(pasta); return Number(s.bavail) * Number(s.bsize); } catch { return Infinity; } };
+/* O TETO E A IDADE DA PASTA INTEIRA (revisão adversarial das fatias 4 e 7). Cada entrada guarda só a última versão dela, mas uma entrada
+   que não volta (a receita de um teste numa pasta temporária, o rótulo de uma receita apagada) ficava para sempre: a pasta juntava
+   centenas de arquivos de teste. A primeira gravação de cada processo numa pasta apaga dela o arquivo mais velho que
+   `IDADE_MAXIMA_DO_CACHE_MS`, o `.parcial` de uma gravação que morreu há mais de uma hora e, acima de `TETO_DO_CACHE` somados, os mais
+   velhos pela data de gravação, até caber. */
+export const TETO_DO_CACHE = 1024 * 1024 * 1024;
+export const IDADE_MAXIMA_DO_CACHE_MS = 7 * 24 * 3_600_000;
+const LIMPAS = new Set();
+/** Aplica a idade e o teto à pasta do cache; devolve os nomes apagados. */
+export function limparPastaDoCache(pasta, { teto = TETO_DO_CACHE, idadeMaximaMs = IDADE_MAXIMA_DO_CACHE_MS, agora = Date.now() } = {}) {
+  const apagados = [];
+  let arquivos = [];
+  try {
+    arquivos = readdirSync(pasta).map((nome) => { try { const s = statSync(join(pasta, nome)); return s.isFile() ? { nome, tamanho: s.size, data: s.mtimeMs } : null; } catch { return null; } }).filter(Boolean);
+  } catch { return apagados; }
+  const apagar = (a) => { try { unlinkSync(join(pasta, a.nome)); apagados.push(a.nome); } catch { /* outro processo apagou */ } };
+  const ficam = [];
+  for (const a of arquivos) {
+    const velho = agora - a.data > idadeMaximaMs || (a.nome.endsWith('.parcial') && agora - a.data > 3_600_000);
+    if (velho) apagar(a); else ficam.push(a);
+  }
+  let total = ficam.reduce((s, a) => s + a.tamanho, 0);
+  for (const a of ficam.sort((x, y) => x.data - y.data || (x.nome < y.nome ? -1 : 1))) {
+    if (total <= teto) break;
+    apagar(a);
+    total -= a.tamanho;
+  }
+  return apagados;
+}
+
 export function gravarNoCache(pasta, chave, rotulo, dado, { livre = livreNoDisco, reserva = RESERVA_DO_DISCO_DA_MEDIDA } = {}) {
   try {
     mkdirSync(pasta, { recursive: true });
@@ -59,6 +89,7 @@ export function gravarNoCache(pasta, chave, rotulo, dado, { livre = livreNoDisco
     if (antesDeGravar) apagarOutras();
     try { writeFileSync(parcial, bytes); renameSync(parcial, destino); } catch (erro) { rmSync(parcial, { force: true }); throw erro; }
     if (!antesDeGravar) apagarOutras();
+    if (!LIMPAS.has(pasta)) { LIMPAS.add(pasta); limparPastaDoCache(pasta); }
     return true;
   } catch { return false; /* o cache é conveniência: sem disco, a medida continua sem ele */ }
 }

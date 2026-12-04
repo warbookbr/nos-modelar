@@ -490,6 +490,26 @@ describe('carga da página', () => {
     expect(memoriaDaMedida('/x/receita.js', { cache: true, criar })).toEqual({ marca: 'memoria' });
   });
 
+  it('defeito plantado da revisão: com a abertura compartilhada (o residente), --sem-cache ativa a receita e mede os contatos de novo', async () => {
+    const { dependencias } = bancadaContada();
+    let ativacoes = 0; let medicoes = 0;
+    const ativar = async () => { ativacoes += 1; return {}; };
+    const medir = async () => { medicoes += 1; return { pares: [], origem: 'medidos', segundos: 0 }; };
+    const comReceita = { ...comum, peca: 'peca-de-prova', vistas: ['isometrica'] };
+    const compartilhada = await abrirCapturaCompartilhada({ dependencias });
+    try {
+      const deps = { ...dependencias, ativarReceitaBancada: ativar, medirParesAcusados: medir };
+      await olharBancada({ ...comReceita, compartilhada, dependencias: deps });
+      await olharBancada({ ...comReceita, compartilhada, dependencias: deps });
+      expect([ativacoes, medicoes]).toEqual([1, 1]);
+      await olharBancada({ ...comReceita, cacheDeContatos: false, compartilhada, dependencias: deps });
+      expect([ativacoes, medicoes]).toEqual([2, 2]);
+      expect(compartilhada.sessoes.size).toBe(1);
+    } finally {
+      await compartilhada.fechar();
+    }
+  });
+
   it('a medida de contatos de uma receita diz no relato se foi medida agora, lida do cache ou pulada, e a pulada não chama a medida', async () => {
     const { dependencias } = bancadaContada();
     let medicoes = 0;

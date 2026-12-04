@@ -23,12 +23,14 @@
  * `MODELAR_SEM_RESIDENTE=1` faz o comando ignorar o residente. */
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { closeSync, existsSync, mkdirSync, openSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createConnection, createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { assinaturaConfiavel, assinaturaDaEntrada } from './importar-receita.mjs';
+import { assinaturaConfiavel, assinaturaDaEntrada, variaveisDeAmbienteDoTexto } from './importar-receita.mjs';
+import { esquecerAvisosDeReferencias } from './referencias-do-plano.mjs';
+import { resolverCaminhoReceita } from './resolver-caminho-receita.mjs';
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const PASTA = join(RAIZ, 'tmp', 'residente');
@@ -39,7 +41,67 @@ const CODIGO_DO_RESIDENTE = ['tools/modelar/descrever-peca.mjs', 'tools/modelar/
 
 /** A versão do código do residente: a assinatura deste arquivo, das ferramentas que ele atende e do que elas importam. */
 export function versaoDoResidente(raiz = RAIZ) {
-  return assinaturaDaEntrada(join(raiz, 'tools/modelar/residente.mjs'), CODIGO_DO_RESIDENTE, {}).chave;
+  return assinaturaDoResidente(raiz).chave;
+}
+
+/* O CÓDIGO DA PÁGINA ENTRA NA VERSÃO (revisão adversarial das fatias 4 e 7). A assinatura seguia só o que o Node importa, e a página da
+   bancada (`tools/bancadas/harness-entry.js`, `src/bancada/` e o que eles importam) ficava de fora: com o servidor do Vite aberto sem
+   recarga, o residente servia a página do código velho. Entram todos os arquivos de código, estilo e página de `src/` e de
+   `tools/bancadas/` (menos os testes e a pasta de saída `out/`), a configuração do Vite e as páginas da raiz. */
+const DA_PAGINA = /\.(m?js|ts|css|html|json|glsl|svg)$/;
+function arquivosDaPagina(raiz) {
+  const saida = [];
+  const visitar = (pasta) => {
+    let itens = [];
+    try { itens = readdirSync(pasta, { withFileTypes: true }); } catch { return; }
+    for (const d of itens.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))) {
+      const abs = join(pasta, d.name);
+      if (d.isDirectory()) { if (!['node_modules', 'out'].includes(d.name)) visitar(abs); } else if (DA_PAGINA.test(d.name) && !/\.test\.[a-z]+$/.test(d.name)) saida.push(abs);
+    }
+  };
+  visitar(join(raiz, 'src'));
+  visitar(join(raiz, 'tools', 'bancadas'));
+  for (const f of ['vite.config.js', 'bancada.html', 'index.html']) saida.push(join(raiz, f));
+  return saida;
+}
+
+/** A assinatura do código do residente: este arquivo, as ferramentas que ele atende, a página da bancada e o que eles importam. */
+export function assinaturaDoResidente(raiz = RAIZ) {
+  return assinaturaDaEntrada(join(raiz, 'tools/modelar/residente.mjs'), [...CODIGO_DO_RESIDENTE.map((f) => join(raiz, f)), ...arquivosDaPagina(raiz)], {});
+}
+
+/* As variáveis de ambiente que o texto de cada arquivo lê, para o residente comparar o ambiente de quem pede com o dele. */
+export function variaveisLidas(arquivos) {
+  const nomes = new Set();
+  for (const f of arquivos) {
+    if (!/\.(m?js|cjs|ts)$/.test(f)) continue;
+    try { for (const n of variaveisDeAmbienteDoTexto(readFileSync(f, 'utf8'))) nomes.add(n); } catch { /* sumiu */ }
+  }
+  return nomes;
+}
+
+/**
+ * O motivo de recusar o pedido, ou `null`. Recusa (revisão adversarial das fatias 4 e 7):
+ *   - a peça do pedido, qualquer uma (a guarda recebe várias), cuja receita importa um arquivo que mudou depois de este processo
+ *     carregá-la (`assinaturaConfiavel`): o Node não relê o módulo já importado;
+ *   - o ambiente de quem pede diferente do do residente numa variável que o código do residente ou a receita de uma das peças lê: a
+ *     receita que muda de forma por variável montaria a outra forma, e o estado guardado é o do ambiente do residente.
+ * `resolver(peca)` dá o caminho da receita, ou lança quando o nome não é de receita.
+ */
+export function recusaDoPedido(pedido, { variaveisDoCodigo = new Set(), ambienteDoResidente = process.env, resolver = (peca) => resolverCaminhoReceita(peca, { raiz: RAIZ }) } = {}) {
+  const argv = pedido.argv ?? [];
+  const pecas = [...new Set([...argv.filter((a) => a.startsWith('--peca=')).map((a) => a.slice('--peca='.length)), ...argv.filter((a) => !a.startsWith('-'))])];
+  const nomes = new Set(variaveisDoCodigo);
+  for (const peca of pecas) {
+    let abs;
+    try { abs = resolver(peca); } catch { continue; }
+    if (!assinaturaConfiavel(abs)) return { motivo: `um arquivo que a receita de '${peca}' importa mudou depois de o residente carregá-la`, encerrar: true };
+    for (const n of assinaturaDaEntrada(abs).variaveis) nomes.add(n);
+  }
+  const deQuemPede = pedido.ambiente ?? {};
+  const diferentes = [...nomes].sort().filter((n) => (deQuemPede[n] ?? null) !== (ambienteDoResidente[n] ?? null));
+  if (diferentes.length) return { motivo: `o ambiente de quem pede difere do do residente em ${diferentes.join(', ')}`, encerrar: false };
+  return null;
 }
 
 /** O soquete do residente desta cópia (`raiz`) e desta versão; curto, porque o caminho de um soquete tem limite de tamanho. */
@@ -81,7 +143,7 @@ export async function pedirAoResidente(ferramenta, argv, { aoProgredir = null, r
   let recusa = null;
   let stderr = '';
   try {
-    await conversar(soquete, { tipo: 'comando', ferramenta, argv, versao: v, cwd: process.cwd() }, (m) => {
+    await conversar(soquete, { tipo: 'comando', ferramenta, argv, versao: v, cwd: process.cwd(), ambiente: { ...process.env } }, (m) => {
       if (m.tipo === 'progresso') aoProgredir?.(m.linha);
       else if (m.tipo === 'saida') stderr += m.texto;
       else if (m.tipo === 'fim') fim = m;
@@ -174,7 +236,9 @@ export function criarResidente({ versao, versaoAgora = () => versao, soquete, oc
 }
 
 async function servir({ ociosidadeMin = OCIOSIDADE_PADRAO_MIN } = {}) {
-  const versao = versaoDoResidente();
+  const assinatura = assinaturaDoResidente();
+  const versao = assinatura.chave;
+  const variaveisDoCodigo = variaveisLidas(assinatura.marcas.keys());
   const soquete = soqueteDe(versao);
   let compartilhada = null;
   /* a assinatura das fontes de cada peça na sessão da bancada aberta: a peça mudada ativa de novo */
@@ -184,17 +248,18 @@ async function servir({ ociosidadeMin = OCIOSIDADE_PADRAO_MIN } = {}) {
 
   async function atender(pedido, responder, encerrar) {
     if (resolve(pedido.cwd ?? RAIZ) !== RAIZ) { responder({ tipo: 'recusa', motivo: `o comando roda em ${pedido.cwd}, e o residente atende ${RAIZ}` }); return; }
-    /* a receita que importa um arquivo mudado depois de carregada sairia com o módulo velho: a assinatura conferida a recusa */
+    /* cada peça do pedido com a receita como foi carregada, e o ambiente de quem pede igual ao do residente (`recusaDoPedido`) */
+    const recusa = recusaDoPedido(pedido, { variaveisDoCodigo });
+    if (recusa) {
+      responder({ tipo: 'recusa', motivo: recusa.motivo });
+      if (recusa.encerrar) setImmediate(() => encerrar(recusa.motivo));
+      return;
+    }
+    /* o aviso das referências locais ausentes sai em cada pedido, como sairia em cada processo */
+    esquecerAvisosDeReferencias();
     const peca = pedido.argv.find((a) => a.startsWith('--peca='))?.slice('--peca='.length) ?? pedido.argv.find((a) => !a.startsWith('-'));
     let abs = null;
-    if (peca) {
-      try { abs = (await import('./resolver-caminho-receita.mjs')).resolverCaminhoReceita(peca, { raiz: RAIZ }); } catch { abs = null; }
-      if (abs && !assinaturaConfiavel(abs)) {
-        responder({ tipo: 'recusa', motivo: `um arquivo que a receita de '${peca}' importa mudou depois de o residente carregá-la` });
-        setImmediate(() => encerrar('uma fonte de receita mudou depois de carregada'));
-        return;
-      }
-    }
+    if (peca) { try { abs = resolverCaminhoReceita(peca, { raiz: RAIZ }); } catch { abs = null; } }
     const aoProgredir = (linha) => responder({ tipo: 'progresso', linha });
     /* o que as ferramentas escrevem direto na saída de erro vai ao comando, como iria no processo dele */
     const escreverOriginal = process.stderr.write.bind(process.stderr);

@@ -13,7 +13,7 @@
  * comando: sem o arquivo, o produto é refeito. */
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { basename, dirname, join, relative, resolve, sep } from 'node:path';
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { deserialize } from 'node:v8';
 import { assinaturaDaEntrada, assinaturaDaReceita, VERSAO_DO_CACHE } from './importar-receita.mjs';
@@ -62,6 +62,26 @@ export function conteudoDaPasta(pasta) {
   return h.digest('hex');
 }
 
+/* AS REFERÊNCIAS DO PLANO FORA DA PASTA DO OBJETO (revisão adversarial das fatias 4 e 7). O `descrever` confere que cada caminho de
+   `PLANO.referencias` existe, a partir da raiz do repositório ou da pasta da receita (`referenciasDoPlano`), e o caminho pode sair da
+   pasta do objeto. Cada candidato fora dela entra na chave com o conteúdo, ou com a falta dele. */
+export function referenciasDeFora(receita, abs, pasta = pastaDoObjeto(abs)) {
+  const citadas = Array.isArray(receita?.PLANO?.referencias) ? receita.PLANO.referencias : [];
+  const saida = [];
+  for (const citada of citadas) {
+    if (typeof citada !== 'string') continue;
+    const candidatos = isAbsolute(citada) ? [citada] : [resolve(RAIZ, citada), resolve(dirname(abs), citada)];
+    for (const c of candidatos) {
+      const rel = relative(pasta, c);
+      if (!rel.startsWith('..') && !isAbsolute(rel)) continue;
+      let conteudo = 'ausente';
+      try { const st = statSync(c); conteudo = st.isFile() ? shaDoArquivo(c) : st.isDirectory() ? 'pasta' : 'outro'; } catch { conteudo = 'ausente'; }
+      saida.push([relative(RAIZ, c), conteudo]);
+    }
+  }
+  return saida;
+}
+
 /**
  * A chave do produto, ou `null` quando ele não pode ser guardado (a receita sem a assinatura da importação, ou que declara `REFINA`).
  * `versao` pode vir de quem chama (os testes).
@@ -71,7 +91,8 @@ export function chaveDoProduto({ abs, receita, produto, opcoes = {}, versao = un
   if (typeof fontes !== 'string' || !fontes) return null;
   if (receita?.REFINA !== undefined) return null;
   const v = versao ?? versaoDasFerramentas();
-  return createHash('sha256').update(JSON.stringify([v, fontes, conteudoDaPasta(pastaDoObjeto(abs)), produto, opcoes])).digest('hex').slice(0, 40);
+  const pasta = pastaDoObjeto(abs);
+  return createHash('sha256').update(JSON.stringify([v, fontes, conteudoDaPasta(pasta), referenciasDeFora(receita, abs, pasta), produto, opcoes])).digest('hex').slice(0, 40);
 }
 
 const rotuloDe = (abs, produto) => `produto-${produto}-${basename(dirname(abs)).replace(/[^A-Za-z0-9._-]/g, '_')}.${createHash('sha256').update(resolve(abs)).digest('hex').slice(0, 8)}`;
