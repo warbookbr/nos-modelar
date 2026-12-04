@@ -126,6 +126,31 @@ A guarda local da bateria pulava com "nenhuma peça mudou" quando o código dela
 
 Os gates pararam em `rodadas:check`, que reprova 13 partes sem rodada em objeto que o envio mudou: `braco-robotico/ombro-tambor` e `empilhadeira/banco`, cuja assinatura das fontes muda porque importam o ombro e a carcaça, e as 11 partes da `instalacao-solar`, que não têm rodada nenhuma e entram porque o objeto mudou. Rodados um por um, os gates caros deram `recusas:check`, `origens:check`, `build` e `test:rapidos` (614 arquivos, 6766 testes) verdes, e `dossie:check` reprovou: o braço robótico, a empilhadeira, a instalação solar e o sedã mudaram e não têm `DOSSIE.md`. Os dois pedem a pessoa (a declaração `rodadas/sem-rodada.json` com o nome dela, ou rodadas de modelagem, e o dossiê com as seções escritas à mão), e a marca de não juntar fica.
 
+## A mudança só de porta nos gates (2026-12-04)
+
+Pela decisão da pessoa de 2026-12-04 ("não precisa remodelar, por exemplo as \"11 partes da instalação solar\""), `rodadas:check` e `dossie:check` deixam de cobrar rodada e dossiê do objeto cuja mudança é só de porta. A regra mora em `tools/modelar/mudanca-so-de-porta.mjs` e é a mesma para qualquer objeto. A mudança do objeto é só de porta quando todo arquivo que o envio mudou nele é fonte de alguma receita dele (pela `impressaoDasFontes` das rodadas, na base ou agora) ou o registro das etapas, quando as receitas do objeto são as mesmas na base e agora, e quando cada receita cujas fontes mudaram, executada na versão da base e na de agora, dá a mesma impressão do portão (`hashDaImpressao` de `reconstruir.mjs`, que ganhou a opção `sem`) sem os campos `portas` e `facesDasPortas`. A versão da base é tirada com `git archive` para `tmp/mudanca-so-de-porta/`, com o resto do repositório ligado por atalho, e as duas versões rodam com o mesmo código fora do objeto: a comparação isola o que o envio mudou no objeto, e a mudança do núcleo fica com o portão do acervo.
+
+No envio das 6 portas, a regra executou 26 receitas: o ombro do braço robótico, as 19 partes da empilhadeira (todas importam a carcaça), o suporte em L da instalação solar e as 5 partes do sedã (todas importam o `_comum`), com a impressão sem as portas igual dos dois lados em todas. `rodadas:check` saiu com "só de porta, sem rodada" para os quatro objetos e `dossie:check` com "o dossiê não é cobrado" para eles.
+
+| Execução da regra nos 4 objetos | Tempo |
+| --- | --- |
+| do zero, sem cache (`cache: false`) | 415 s |
+| com o cache por prefixo frio (`tmp/cache-por-prefixo/`, 820 MB gravados) | 290 s |
+| com o cache por prefixo quente (`rodadas:check`) | 105 s |
+| com as impressões guardadas pela assinatura das fontes (`dossie:check` logo depois) | 11 s |
+
+As duas execuções de uma receita dividem o cache por prefixo, e a impressão de cada lado fica guardada em `tmp/mudanca-so-de-porta/impressoes/` pela assinatura das fontes (`assinaturaConfiavel`: a receita, o que ela importa, o núcleo, o `package-lock.json` e o Node). No CI, que começa frio, a regra custa de 290 a 415 s no primeiro dos dois gates nos envios que mudam esses objetos, e nada no envio que não muda objeto.
+
+Os testes de `mudanca-so-de-porta.test.mjs` plantam num repositório de ensaio um objeto de duas partes sem rodada: a porta que sobe 10 mm sem mudar a malha é só de porta e nenhum dos dois gates cobra; a porta com o cubo de 0,10 para 0,11 reprova pelo motivo e cobra as duas partes; a malha mudada noutra parte reprova pelo objeto; a `montagem.json` mudada reprova e o registro das etapas não; a receita nova, o objeto novo e a receita que não importa não são só de porta. Os mutantes, cada um rodado contra os testes: a isenção desligada em `rodadas:check` derruba 1 teste, e em `dossie:check` também 1; a impressão que não compara nada derruba 2; a impressão com as portas dentro derruba 3; a regra que aceita qualquer arquivo mudado derruba 1. Nos testes antigos dos dois gates, a mudança de exemplo que só acrescentava comentário, ou trocava o parâmetro de `caixa`, operação que não existe, deixou de ser cobrada, e passou a mudar a malha.
+
+A etapa `banco` da empilhadeira, reaberta porque a porta desceu 0,1 mm, foi refixada sem imagem nova pelo comando de etapas, com o aceite humano e a pessoa citada no `por`:
+
+```
+npm run etapas -- procedural/pecas/empilhadeira/montagem.json --fixar banco --aceite-humano --por 'a pessoa, 2026-12-04: Sim, pode seguir assim, o ombro ficou aprovado. Mas realmente, não precisa remodelar, por exemplo as "11 partes da instalação solar"'
+```
+
+Todas as etapas da empilhadeira ficaram fixas, e `etapas-do-acervo.test.mjs` passou (12 testes).
+
 ## Tentativas
 
 | Hipótese | Ensaio | Resultado medido | Destino |
@@ -145,3 +170,4 @@ Os gates pararam em `rodadas:check`, que reprova 13 partes sem rodada em objeto 
 | as 9 portas novas são erro da receita | cada porta medida na peça executada: o raio das faces da origem no plano, a vertical pelo ponto do plano, a altura da origem | 5 portas em 3 receitas eram erro da medida (furo medido como anel, centro fora da faixa, plano na face curva); 6 receitas têm a porta errada | descartada: a medida foi corrigida |
 | o cilindro interno é sempre a boca de um furo | a regra só da boca no acervo | reprovou os dois poços das rodas da carcaça, cuja face no plano fica dentro do círculo | descartada: vale a boca ou o fundo do poço |
 | a porta `apoio` do ombro vale pelo ponto limite da borda viva | o raio da gaiola, o do ponto limite (`limitesDaGaiola`) e o da malha de dois níveis no plano y = 0 e até 10 mm acima | 103,284, 102,791, 102,845 e 102,983 mm; a guarda passa com o limite e com a malha | descartada: vale a malha subdividida, que é a que a peça tem |
+| a mudança só de porta se prova executando as receitas tocadas na base e agora, sem custo alto nos gates | as 26 receitas dos 4 objetos do envio, sem cache, com o cache por prefixo e com a impressão guardada pela assinatura das fontes | 415 s, 290 s frio, 105 s quente e 11 s no segundo gate; as 26 impressões sem as portas iguais | ficou |
