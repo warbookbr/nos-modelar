@@ -60,6 +60,24 @@ O que mudou, em ordem de ganho medido. O ponto que sairia logo ao entrar no índ
 
 As invariantes. A saída do `descrever` e a da guarda, antes e depois, são iguais nos três estados, menos o tempo do passo no aviso da chapa inteira (17,4 e 17,6 s); a guarda reprova a lataria com o mesmo texto nos três. A captura com o cache e a captura com `--sem-cache` no estado do pisca saem iguais byte a byte (`b760ae0e`), e as capturas de antes e de depois em cada estado também. A impressão da lataria e a do acervo inteiro pelo portão estão no Andamento do plano.
 
+## A guarda sobre a execução da receita: o veredito antes e depois (2026-12-04, parada)
+
+Pela decisão da pessoa de 2026-12-04, a guarda passaria a conferir porta, face degenerada e casca aberta no neutro que o `descrever` acabou de medir (`executarReceita`, com TOPO, aliases e materiais), sem a execução só com os passos. O veredito da guarda nas 147 receitas, pela varredura repartida de `conferirAcervo`, foi gravado com o código da main em `veredito-da-guarda-antes.json` (0 reprovações, 2 avisos de face abaixo do piso da peça inteira, 10 partes esperando a etapa, 417 s) e com a troca em `veredito-da-guarda-depois.json` (9 reprovações, os mesmos 2 avisos e 10 esperando, 370 s). Nenhuma reprovação ou aviso de antes sumiu. As 9 diferenças são todas novas, todas `PORTA FORA DA FORMA`, e em todas a porta reprovada não existia na forma que a guarda conferia antes: a execução só com os passos perdia os aliases ou os pontos nomeados que a receita passa por TOPO e pelo dicionário, a seleção da porta ficava vazia e a conferência das portas passava sem porta nenhuma para medir.
+
+| Receita | Reprovação nova | Execução só com os passos (antes) | Execução da receita (depois) |
+| --- | --- | --- | --- |
+| `braco-de-prova/elo1` | `juntaDoCotovelo` com raio 5,00 mm e a peça a 181,22 mm do eixo no plano; `juntaDoOmbro` 7,05 mm e 11,00 mm | 28 órfãos (alias `cilindro201` e material `estrutura` inexistentes), nenhuma porta | 0 órfãos, 3 portas |
+| `braco-de-prova/rolamento` | `furo` com raio 4,05 mm e a peça a 14,00 mm | 8 órfãos (alias `cilindro100`), nenhuma porta | 0 órfãos, 2 portas |
+| `braco-de-prova/transmissao` | `furoDaPoliaGrande` 4,05 mm e 11,00 mm; `furoDaPoliaPequena` com a face a 14,50 mm do plano | 24 órfãos (alias `furopoliaPequena`), nenhuma porta | 0 órfãos, 2 portas |
+| `braco-robotico/ombro` | `apoio` com raio 103,28 mm e a peça a 102,98 mm | 6 órfãos (ponto `a0_o0` fora do dicionário), só `juntaDoOmbro` | 0 órfãos, 2 portas |
+| `empilhadeira/carcaca` | `apoioDoBanco` com a face a 2,18 mm do plano | 85 órfãos (ponto `painel_e0_inicio0`), 6 de 10 portas, sem `apoioDoBanco` | 0 órfãos, 10 portas |
+| `instalacao-solar/suporte-l` | `naHaste` com a face a 1,50 mm do plano | 10 órfãos (alias `cil101`), nenhuma porta | 0 órfãos, 2 portas |
+| `sedan-chassi-e-lataria/acessorios` | `naLinhaDoOmbro` com a face a 35,00 mm do plano | 15 órfãos (ponto `retrovisorDir_l0_baixo0`), nenhuma porta | 0 órfãos, 1 porta |
+| `sedan-chassi-e-lataria/carroceria` | `paraAsRodas` com a face a 55,00 mm do plano | 299 órfãos (ponto `traseira_fundo`), nenhuma porta | 0 órfãos, 4 portas |
+| `sedan-chassi-e-lataria/vidros` | `naCarroceria` com a face a 171,93 mm do plano | 57 órfãos, 0 faces, nenhuma porta | 0 órfãos, 1 porta |
+
+As contagens de porta e de órfão por execução saíram de um script que executa as duas formas de cada receita e passa cada uma por `conferirPortasNaForma`. A troca ficou parada aqui: com ela, `npm run guarda:acervo` e os gates reprovam 9 peças do acervo, e corrigir cada porta (ou a medida de porta, onde ela se engana com a face coplanar, que é o que o raio de 181 mm do `elo1` sugere) é trabalho nas receitas dessas peças, fora do território deste plano. A medida do tempo na lataria pesada, a prova por defeito plantado e o portão do acervo esperam a decisão.
+
 ## Tentativas
 
 | Hipótese | Ensaio | Resultado medido | Destino |
