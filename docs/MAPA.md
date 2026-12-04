@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2600 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2602 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -4439,6 +4439,8 @@
 - `modelo-sobrepor.test.mjs` — Testes de modelo-sobrepor.mjs: projeção ortográfica 3D nas quatro vistas, medida de desvio contra prancha com erro < 2 mm, SVG individual, sobreposição sobre…
 - `montagem-da-familia.mjs` — montagem-da-familia.mjs — a montagem v5 que uma família de objeto gera, conferida pela aprovação mecânica.
 - `montagem-persistida.test.ts` — @ts-expect-error — módulo neutro JavaScript, exercitado pelo contrato público.
+- `mudanca-so-de-porta.mjs` — mudanca-so-de-porta.mjs — a mudança de um objeto que só mexe nas portas, provada pela execução das receitas antes e depois do envio.
+- `mudanca-so-de-porta.test.mjs` — mudanca-so-de-porta.test.mjs — a mudança só de porta, provada pela execução das receitas na base e agora, e a isenção que ela dá em `rodadas:check` e `dossie…
 - `navegador.mjs` — navegador.mjs — os argumentos e o lançamento do Chromium sem tela que as capturas da bancada, do esboço e do contorno usam.
 - `normais-lisas.test.ts` — normais-lisas.test.ts — a borda do furo serrilhava na bancada, e a peça não tinha culpa: o `freio-disco` já usa 12 lados no furo do prisioneiro e já marca a …
 - `objeto.mjs` — objeto.mjs — o estado das referências de um objeto que passa por mapa de partes e prancha de contornos, e o que vem a seguir.
