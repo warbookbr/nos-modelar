@@ -308,7 +308,9 @@ export function criarPecaEmCena({
     };
   }
 
-  function aplicarModelo(convertido, { preservarCamera = false, deAjuste = false } = {}) {
+  function aplicarModelo(convertido, { preservarCamera = false, deAjuste = false, comoPecaNova = false } = {}) {
+    /* a peça que entra como nova é encaixada no estúdio de novo, mesmo com o mesmo nome (a sessão nova que a captura manda à página aberta) */
+    if (comoPecaNova) colocacaoNoEstudio = null;
     if (modeloAtual) {
       modeloAtual.raiz.removeFromParent();
       limparMarcadoresDoPar();

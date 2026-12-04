@@ -241,8 +241,6 @@ async function servir({ ociosidadeMin = OCIOSIDADE_PADRAO_MIN } = {}) {
   const variaveisDoCodigo = variaveisLidas(assinatura.marcas.keys());
   const soquete = soqueteDe(versao);
   let compartilhada = null;
-  /* a assinatura das fontes de cada peça na sessão da bancada aberta: a peça mudada ativa de novo */
-  const fontesDaSessao = new Map();
   const log = (t) => process.stdout.write(`${new Date().toISOString()} ${t}\n`);
   const desde = new Date().toISOString();
 
@@ -257,9 +255,6 @@ async function servir({ ociosidadeMin = OCIOSIDADE_PADRAO_MIN } = {}) {
     }
     /* o aviso das referências locais ausentes sai em cada pedido, como sairia em cada processo */
     esquecerAvisosDeReferencias();
-    const peca = pedido.argv.find((a) => a.startsWith('--peca='))?.slice('--peca='.length) ?? pedido.argv.find((a) => !a.startsWith('-'));
-    let abs = null;
-    if (peca) { try { abs = resolverCaminhoReceita(peca, { raiz: RAIZ }); } catch { abs = null; } }
     const aoProgredir = (linha) => responder({ tipo: 'progresso', linha });
     /* o que as ferramentas escrevem direto na saída de erro vai ao comando, como iria no processo dele */
     const escreverOriginal = process.stderr.write.bind(process.stderr);
@@ -273,15 +268,8 @@ async function servir({ ociosidadeMin = OCIOSIDADE_PADRAO_MIN } = {}) {
         if (pedido.argv.some((a) => a.startsWith('--capturas=') || a === '--analise')) r = await bancada.comoCLI(pedido.argv, { aoProgredir });
         else {
           compartilhada ??= await bancada.abrirCapturaCompartilhada();
-          /* a sessão da peça cuja receita mudou não serve: a ativação roda de novo e grava o neutro novo */
-          if (peca && abs) {
-            const fontes = assinaturaConfiavel(abs)?.chave ?? null;
-            if (fontesDaSessao.get(peca) !== fontes) {
-              const antiga = compartilhada.sessoes.get(peca);
-              if (antiga) { rmSync(antiga.arquivo, { force: true }); compartilhada.sessoes.delete(peca); }
-              fontesDaSessao.set(peca, fontes);
-            }
-          }
+          /* a sessão da peça cuja receita mudou é regravada pela captura (`olharBancada`, pela assinatura das fontes), e a página aberta
+             recebe dela só as partes mudadas */
           r = await bancada.comoCLI(pedido.argv, { aoProgredir, compartilhada });
         }
       }

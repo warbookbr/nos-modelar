@@ -1,5 +1,6 @@
 /* ativar-bancada.mjs — ativa qualquer peca ou montagem procedural na sessao ativa da bancada 3D. */
-import { copyFileSync, existsSync, mkdirSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, renameSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { caixasPorParte, portasPublicadas } from '../../src/autoria/descrever-partes.js';
@@ -7,6 +8,7 @@ import { executarReceitaGuardada } from './entrada-de-medida.mjs';
 import { executarReceita } from '../../src/autoria/executar-receita.js';
 import { memoriaDoHost } from '../../procedural/nucleo/planejador/armazem-em-pasta.mjs';
 import { FORMATO_DO_NEUTRO_EM_TEXTO, impressaoDaReceita, neutroEmTexto } from '../../procedural/nucleo/planejador/neutro-em-texto.js';
+import { FORMATO_DO_NEUTRO_POR_PARTES, dividirNeutro } from '../../src/bancada/sessao/neutro-por-partes.js';
 
 /* O arquivo do neutro executado, ao lado do arquivo da sessão de uma captura: `<sessão sem .json>.neutro.json`. Quem apaga a sessão apaga
    este também. O arquivo da sessão que não termina em `.json` não tem neutro: devolver o próprio nome faria o neutro gravado por cima da
@@ -18,6 +20,16 @@ export function arquivoDoNeutroDaSessao(arquivoDaSessao) {
   return `${arquivoDaSessao.slice(0, -'.json'.length)}.neutro.json`;
 }
 
+/** A cabeça do neutro por partes ao lado da sessão: `<sessão sem .json>.neutro.bin`. */
+export function cabecaDaSessao(arquivoDaSessao) {
+  return `${arquivoDoNeutroDaSessao(arquivoDaSessao).slice(0, -'.json'.length)}.bin`;
+}
+
+/** A pasta das partes do neutro por partes, uma por pasta de sessões: as partes iguais de duas sessões são o mesmo arquivo. */
+export function pastaDasPartesDaSessao(arquivoDaSessao) {
+  return join(dirname(arquivoDaSessao), 'partes');
+}
+
 /* A sessão e o neutro de uma captura que morreu (Ctrl-C, `kill`, o prazo de quem a chamou) ficam na pasta das sessões: o neutro de um
    furgão passa de megabytes. A varredura apaga o que é mais velho que isto e que este processo não usa; uma captura leva minutos, e as
    horas de folga deixam de fora o arquivo de qualquer sessão em curso, de outro processo inclusive. */
@@ -25,12 +37,19 @@ export const IDADE_DA_SESSAO_ABANDONADA_MS = 6 * 3_600_000;
 
 /** Apaga de `pasta` os `.json` (sessões e neutros) mais velhos que `idadeMaximaMs` e fora de `emUso`. Devolve os nomes apagados. */
 export function varrerSessoesAbandonadas(pasta, { idadeMaximaMs = IDADE_DA_SESSAO_ABANDONADA_MS, emUso = [], agora = Date.now() } = {}) {
-  const protegidos = new Set(emUso.flatMap((a) => { try { return [resolve(a), resolve(arquivoDoNeutroDaSessao(a))]; } catch { return [resolve(a)]; } }));
+  const protegidos = new Set(emUso.flatMap((a) => { try { return [resolve(a), resolve(arquivoDoNeutroDaSessao(a)), resolve(cabecaDaSessao(a))]; } catch { return [resolve(a)]; } }));
   const apagados = [];
   let nomes = [];
   try { nomes = readdirSync(pasta); } catch { return apagados; }
+  /* as partes do neutro por partes saem pela idade também: a data é renovada a cada sessão que as usa */
+  try {
+    for (const nome of readdirSync(join(pasta, 'partes'))) {
+      const arquivo = join(pasta, 'partes', nome);
+      try { if (agora - statSync(arquivo).mtimeMs > idadeMaximaMs) { rmSync(arquivo, { force: true }); apagados.push(`partes/${nome}`); } } catch { /* outro processo pode tê-lo apagado */ }
+    }
+  } catch { /* sem pasta de partes */ }
   for (const nome of nomes) {
-    if (!nome.endsWith('.json')) continue;
+    if (!nome.endsWith('.json') && !nome.endsWith('.neutro.bin')) continue;
     const arquivo = join(pasta, nome);
     if (protegidos.has(resolve(arquivo))) continue;
     try {
@@ -88,6 +107,11 @@ export async function ativarReceitaBancada({
   /* O NEUTRO PARA A PÁGINA: com `arquivoDaSessao`, o neutro executado aqui é gravado ao lado da sessão e a página o lê em vez de executar
    * a receita de novo. `estadoParaPagina: false` grava só a sessão, e a página executa. A `raiz` dos dois tem de ser a que a página serve. */
   estadoParaPagina = true,
+  /* O NEUTRO POR PARTES (plano da reconstrução rápida, a malha por diferença): com `neutroPorPartes`, o neutro vai à página em arquivos
+   * binários por parte, com o nome pelo conteúdo (`src/bancada/sessao/neutro-por-partes.js`), numa pasta `partes/` ao lado da sessão,
+   * e a página que fica aberta entre capturas (a abertura compartilhada, o residente) lê só as partes de nome novo. Sem ele, o neutro
+   * vai em texto, como sempre. */
+  neutroPorPartes = false,
 } = {}) {
   if (!alvo) {
     throw new Error('Informe a receita (ex.: peca-de-prova ou --arquivo=<caminho.js>)');
@@ -235,17 +259,40 @@ export async function ativarReceitaBancada({
         const daPagina = Object.getOwnPropertyDescriptor(neutro, 'origens') ? neutro : (memoria ? executarReceita(receita, { memoria }).neutro : null);
         if (!daPagina) throw new Error('sem o neutro completo (veio do cache da receita inteira e não há cache por prefixo)');
         const destino = arquivoDoNeutroDaSessao(arquivoDaSessao);
-        const parcial = `${destino}.${process.pid}.parcial`;
-        writeFileSync(parcial, neutroEmTexto(daPagina, { impressao: impressaoDaReceita(receita) }), 'utf8');
-        renameSync(parcial, destino);
-        payload.neutro = { formato: FORMATO_DO_NEUTRO_EM_TEXTO, arquivo: relative(raizSessao, destino).replace(/\\/g, '/') };
+        const gravarAtomico = (arquivo, dado) => { const parcial = `${arquivo}.${process.pid}.parcial`; writeFileSync(parcial, dado); renameSync(parcial, arquivo); };
+        if (neutroPorPartes) {
+          const pastaDasPartes = pastaDasPartesDaSessao(arquivoDaSessao);
+          mkdirSync(pastaDasPartes, { recursive: true });
+          const dividido = dividirNeutro(daPagina, { impressao: impressaoDaReceita(receita) });
+          const gravar = ({ bytes }) => {
+            const chave = createHash('sha256').update(bytes).digest('hex').slice(0, 32);
+            const arquivo = join(pastaDasPartes, `${chave}.bin`);
+            /* o nome é o conteúdo: a parte que já está na pasta não se grava de novo, e a data dela é renovada para a varredura */
+            if (existsSync(arquivo)) { const agora = new Date(); try { utimesSync(arquivo, agora, agora); } catch { /* outro processo a apagou */ } }
+            if (!existsSync(arquivo)) gravarAtomico(arquivo, bytes);
+            return chave;
+          };
+          const chaves = dividido.partes.map(gravar);
+          const chavesDosCampos = dividido.campos.map(gravar);
+          const cabeca = cabecaDaSessao(arquivoDaSessao);
+          gravarAtomico(cabeca, dividido.cabeca(chaves, chavesDosCampos));
+          rmSync(destino, { force: true });
+          payload.neutro = { formato: FORMATO_DO_NEUTRO_POR_PARTES, arquivo: relative(raizSessao, cabeca).replace(/\\/g, '/'), partes: relative(raizSessao, pastaDasPartes).replace(/\\/g, '/') };
+        } else {
+          gravarAtomico(destino, neutroEmTexto(daPagina, { impressao: impressaoDaReceita(receita) }));
+          rmSync(cabecaDaSessao(arquivoDaSessao), { force: true });
+          payload.neutro = { formato: FORMATO_DO_NEUTRO_EM_TEXTO, arquivo: relative(raizSessao, destino).replace(/\\/g, '/') };
+        }
       } catch (erro) {
         /* o neutro de uma ativação anterior que ficou ao lado do mesmo arquivo de sessão não serve a esta */
-        try { rmSync(arquivoDoNeutroDaSessao(arquivoDaSessao), { force: true }); } catch { /* sem neutro ao lado, nada a apagar */ }
+        try { rmSync(arquivoDoNeutroDaSessao(arquivoDaSessao), { force: true }); rmSync(cabecaDaSessao(arquivoDaSessao), { force: true }); } catch { /* sem neutro ao lado, nada a apagar */ }
         avisos.push(`o neutro não foi gravado ao lado da sessão (${erro?.message ?? erro}); a página executa a receita.`);
       }
     }
-    writeFileSync(arquivoDaSessao, JSON.stringify(payload, null, 2), 'utf8');
+    /* gravada de uma vez: a página aberta relê a sessão a cada 1,5 s, e o arquivo pela metade seria lido como sessão quebrada */
+    const parcialDaSessao = `${arquivoDaSessao}.${process.pid}.parcial`;
+    writeFileSync(parcialDaSessao, JSON.stringify(payload, null, 2), 'utf8');
+    renameSync(parcialDaSessao, arquivoDaSessao);
   } else {
     mkdirSync(resolve(raizSessao, 'public'), { recursive: true });
     writeFileSync(resolve(raizSessao, 'public/sessao-ativa.json'), JSON.stringify(payload, null, 2), 'utf8');

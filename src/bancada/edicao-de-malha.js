@@ -972,3 +972,30 @@ export function criarCamadaEdicaoDeMalha({
     },
   };
 }
+
+/* A CAMADA DA PEÇA QUE ENTRA, ARMADA SÓ QUANDO USADA (plano da reconstrução rápida, a malha por diferença). A camada da malha inteira
+   nascia com cada peça, para guardar a malha do arquivo, e a topologia dela levava uns 4 s na lataria pesada do carro, mesmo na
+   captura, que nunca entra no modo de edição. Esta devolve o mesmo contrato e arma a camada de verdade (`criarCamadaEdicaoDeMalha`)
+   na primeira chamada que precisa dela; até lá o estado é o de uma camada recém-criada, e `malha()` é a do neutro. */
+export function criarCamadaEdicaoDeMalhaAdiada(opcoes) {
+  let real = null;
+  const armar = () => { real ??= criarCamadaEdicaoDeMalha(opcoes); return real; };
+  const { neutro, desenharMalha = true } = opcoes;
+  const filtroDePartes = Array.isArray(opcoes.partes) ? [...opcoes.partes] : opcoes.partes ?? null;
+  const delegar = (nome) => (...args) => armar()[nome](...args);
+  const camada = {
+    estado: () => (real ? real.estado() : { ativo: false, modo: 'vertice', selecionados: [] }),
+    malha: () => (real ? real.malha() : { ...neutro, V: new Map([...neutro.V].map(([id, p]) => [id, [...p]])), F: neutro.F }),
+    acompanharCamera: () => { real?.acompanharCamera(); },
+    destruir: () => { real?.destruir(); },
+    get armada() { return Boolean(real); },
+    get movendo() { return real ? real.movendo : false; },
+    get imaLigado() { return real ? real.imaLigado : false; },
+    get desenhaMalha() { return desenharMalha; },
+    get partesEditadas() { return real ? real.partesEditadas : filtroDePartes; },
+  };
+  for (const nome of ['alternar', 'definirModo', 'selecionarTudo', 'selecionar', 'limpar', 'selecionarIlha',
+    'iniciarMovimento', 'travarEixo', 'digitarValor', 'confirmarMovimento', 'cancelarMovimento', 'restaurar', 'vertices']) camada[nome] = delegar(nome);
+  return camada;
+}
+

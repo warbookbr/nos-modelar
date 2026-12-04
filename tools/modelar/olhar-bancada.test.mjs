@@ -240,6 +240,7 @@ describe('captura suavizada', () => {
       async waitForTimeout() {},
       async evaluate(fn) {
         const texto = String(fn);
+        if (texto.includes('pararPolling')) return undefined;
         if (texto.includes('__modelarQuadros')) return undefined;
         if (texto.includes('b.ready')) {
           return {
@@ -335,6 +336,7 @@ describe('carga da página', () => {
         if (texto.includes('__modelarAjuste')) return { dentroDaPeca: false };
         if (texto.includes('.corte(')) { contagem.cortes.push(argumento); return argumento; }
         if (texto.includes('definirVista')) { contagem.vistasTrocadas += 1; return undefined; }
+        if (texto.includes('pararPolling')) return undefined;
         if (texto.includes('__modelarQuadros')) return undefined;
         if (texto.includes('b.ready')) {
           return {
@@ -688,6 +690,7 @@ describe('a câmera que mira um ponto e a isométrica de trás', () => {
         if (texto.includes('__modelarAjustarCamera = ')) return undefined;
         if (texto.includes('__modelarAjuste')) return { dentroDaPeca: false };
         if (texto.includes('definirVista')) { registro.trocadas.push(argumento); return undefined; }
+        if (texto.includes('pararPolling')) return undefined;
         if (texto.includes('__modelarQuadros')) return undefined;
         if (texto.includes('b.ready')) {
           return { ready: true, erro: null, peca: 'Peça falsa', partes: ['a'], selecaoIgnorada: [], diagnosticos: { facesSemParte: [] }, estatisticas: { facesNeutras: 1, triangulos: 2 }, estado: null };

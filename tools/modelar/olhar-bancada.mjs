@@ -786,6 +786,7 @@ export async function olharBancada({
   let guardarErroDaPagina = null;
   let reaproveitavelDaChamada = false;
   let chaveDaPaginaDaChamada = null;
+  let versaoDaSessaoDaChamada = null;
   let paginaSuja = false;
   let legendaDeAuditoria = null;
   /* o arquivo da sessão própria desta captura (ver `ativarReceitaBancada`), apagado ao fim; com `compartilhada` ele é da peça e não
@@ -975,8 +976,12 @@ export async function olharBancada({
 
       if (caminhoReceita) {
         /* `--sem-cache` (`cacheDeContatos: false`) ativa a receita de novo mesmo com a sessão da peça já aberta, como sem a abertura
-           compartilhada (revisão adversarial das fatias 4 e 7) */
-        const daPeca = cacheDeContatos ? compartilhada?.sessoes.get(peca) ?? null : null;
+           compartilhada (revisão adversarial das fatias 4 e 7). A sessão da peça na abertura compartilhada serve enquanto as fontes da
+           receita não mudam (`fontes`, a assinatura conferida); mudadas, a ativação regrava a mesma sessão, com a versão seguinte, e a
+           página aberta recebe dela só as partes de conteúdo novo (o neutro por partes). */
+        const anterior = compartilhada?.sessoes.get(peca) ?? null;
+        const fontesAgora = compartilhada ? assinaturaConfiavel(caminhoReceita)?.chave ?? null : null;
+        const daPeca = cacheDeContatos && anterior && anterior.fontes != null && anterior.fontes === fontesAgora ? anterior : null;
         if (daPeca) {
           sessaoDaCaptura = daPeca.arquivo;
         } else {
@@ -986,16 +991,12 @@ export async function olharBancada({
                ao mesmo tempo a segunda trocava o arquivo da primeira: a imagem de `aviao-motor` saiu com a deriva. Cada captura grava
                a peça num arquivo seu, único por processo e por chamada, e aponta a página para ele pela URL (`?sessao=`). Com
                `compartilhada` o arquivo é um por peça e por conjunto de chamadas, e as chamadas seguintes da mesma peça o reusam. */
-            sessaoDaCaptura = join(SESSOES, `${apelidoDeArquivo(peca)}-${process.pid}-${randomUUID()}.json`);
+            sessaoDaCaptura = anterior?.arquivo ?? join(SESSOES, `${apelidoDeArquivo(peca)}-${process.pid}-${randomUUID()}.json`);
             /* a sessão e o neutro que uma captura morta deixou para trás saem por idade; os desta chamada e os das capturas compartilhadas ficam */
             varrerSessoesAbandonadas(SESSOES, { emUso: [sessaoDaCaptura, ...[...(compartilhada?.sessoes.values() ?? [])].map((x) => x.arquivo)] });
             const inicioDaAtivacao = performance.now();
-            const ativada = await ativar({ alvo: caminhoReceita, raiz: REPO, arquivoDaSessao: sessaoDaCaptura, cache: cacheDeContatos, cachePorPrefixo: cacheDeContatos });
-            if (compartilhada) {
-              const antiga = compartilhada.sessoes.get(peca);
-              if (antiga && antiga.arquivo !== sessaoDaCaptura) { rmSync(antiga.arquivo, { force: true }); rmSync(arquivoDoNeutroDaSessao(antiga.arquivo), { force: true }); }
-              compartilhada.sessoes.set(peca, { arquivo: sessaoDaCaptura, pares: null });
-            }
+            const ativada = await ativar({ alvo: caminhoReceita, raiz: REPO, arquivoDaSessao: sessaoDaCaptura, cache: cacheDeContatos, cachePorPrefixo: cacheDeContatos, ...(compartilhada ? { neutroPorPartes: true } : {}) });
+            if (compartilhada) compartilhada.sessoes.set(peca, { arquivo: sessaoDaCaptura, pares: null, fontes: fontesAgora, versao: (anterior?.versao ?? 0) + 1 });
             for (const aviso of ativada?.avisos ?? []) registrar(relato, logger, 'stderr', `ativação: aviso: ${aviso}`);
             if (logger) logger('info', `Peça '${peca}' ativada na sessão da bancada.`);
             const segundosDaAtivacao = Math.round((performance.now() - inicioDaAtivacao) / 100) / 10;
@@ -1125,12 +1126,17 @@ export async function olharBancada({
     chaveDaPaginaDaChamada = chaveDaPagina;
     reaproveitavelDaChamada = reaproveitavel;
     let paginaNova = true;
+    /* a versão da sessão da peça que a página reaproveitada desenhou, e a desta chamada */
+    let versaoNaPagina = null;
+    const versaoDaSessao = peca && compartilhada ? compartilhada.sessoes.get(peca)?.versao ?? null : null;
+    versaoDaSessaoDaChamada = versaoDaSessao;
     if (compartilhada?.pagina) {
       const guardada = compartilhada.pagina;
       compartilhada.pagina = null;
       if (reaproveitavel && guardada.chave === chaveDaPagina) {
         page = guardada.page;
         paginaNova = false;
+        versaoNaPagina = guardada.versao ?? null;
       } else {
         await guardada.page.close().catch(() => {});
       }
@@ -1178,6 +1184,9 @@ export async function olharBancada({
             );
           }
           await page.evaluate(instalarControleDeQuadros);
+          /* a página que fica aberta para as capturas seguintes (a abertura compartilhada, o residente) não relê a sessão sozinha: a
+             sessão nova da peça chega pela ponte (`carregarPayloadSessao`), e a leitura periódica a aplicava também, em dobro */
+          if (compartilhada && reaproveitavel) await page.evaluate(() => window.__mecanificaBancada.sincronizador()?.pararPolling?.());
           cargasDePagina += 1;
           if (compartilhada) compartilhada.cargas += 1;
           return tentativa;
@@ -1246,6 +1255,22 @@ export async function olharBancada({
     progresso.total = posicoes.length;
     let dadoDaChamada = null;
     let legendaDaVisao = null;
+    /* A PÁGINA ABERTA RECEBE A SESSÃO NOVA DA MESMA PEÇA (plano da reconstrução rápida, a malha por diferença): a receita mudou desde
+       que ela desenhou a peça, e a ativação regravou a sessão; a ponte a carrega, a página lê do neutro por partes só as partes de
+       conteúdo novo e refaz a malha só dos grupos de partes que mudaram. A seleção, o modo, o foco e a vista são aplicados de novo
+       abaixo, como em toda página reaproveitada. */
+    if (!paginaNova && versaoDaSessao !== versaoNaPagina) {
+      progresso.etapa = 'mandar à página as partes mudadas';
+      const payload = JSON.parse(readFileSync(sessaoDaCaptura, 'utf8'));
+      const origem = await page.evaluate((p) => {
+        const b = window.__mecanificaBancada;
+        b.carregarPayloadSessao(p, { comoNova: true });
+        return { origem: b.neutroDaSessao, carregado: b.carregado };
+      }, payload);
+      if (!origem.carregado || origem.origem?.origem !== 'gravado') {
+        throw new Error(`a página aberta não desenhou a sessão nova da peça (${JSON.stringify(origem.origem)}); repita a captura.`);
+      }
+    }
     for (const [indice, { vista, mira, sufixo }] of posicoes.entries()) {
       progresso.vista = vista;
       const url = urlDa(vista);
@@ -1674,7 +1699,7 @@ export async function olharBancada({
     if (page && guardarErroDaPagina && typeof page.off === 'function') page.off('pageerror', guardarErroDaPagina);
     /* a página fica para a chamada seguinte só se esta terminou sem falha nem prazo e não a deixou em outro estado */
     const deixarAberta = Boolean(compartilhada && page && !paginaSuja && !expirou && resposta?.ok && reaproveitavelDaChamada);
-    if (deixarAberta) compartilhada.pagina = { page, chave: chaveDaPaginaDaChamada };
+    if (deixarAberta) compartilhada.pagina = { page, chave: chaveDaPaginaDaChamada, versao: versaoDaSessaoDaChamada };
     const limpeza = [
       ...limpezaForcada,
       ...await fecharRecursos({ browser, vite, pagina: deixarAberta ? null : page, proprios: !compartilhada }),

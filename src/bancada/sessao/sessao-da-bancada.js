@@ -113,7 +113,8 @@ export function criarSessaoDaBancada({
          está editando ao vivo. Na PRIMEIRA entrega da sessão não há câmera a
          preservar: o enquadramento em vigor foi calculado com a cena vazia, e
          mantê-lo deixava a peça cortada e minúscula na revisão headless. */
-      cena.aplicarModelo(novoModelo, { preservarCamera: fonte !== 'manual' && cena.modelo !== null });
+      /* a sessão que entra como nova (a página aberta que a captura reaproveita) não preserva nada da peça anterior */
+      cena.aplicarModelo(novoModelo, { preservarCamera: fonte !== 'manual' && fonte !== 'nova' && cena.modelo !== null, ...(fonte === 'nova' ? { comoPecaNova: true } : {}) });
       await imagemNaCena.restaurarDaPeca();
     }
     /* Os painéis são OPCIONAIS: as fábricas devolvem null quando o container
