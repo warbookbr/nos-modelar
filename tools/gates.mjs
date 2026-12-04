@@ -457,7 +457,8 @@ async function executar() {
 
   const comPesados = completo || Boolean(process.env.CI) || process.argv.includes('--com-pesados');
   /* A guarda do acervo roda aqui só nas peças que o envio mudou (tools/gates/guarda-local.mjs). Sem saber o que mudou, fica para o CI. */
-  /* Quando o código da guarda, ou o que ela importa, mudou, ela roda o acervo inteiro aqui (guardaDoAcervoLocal, em tools/gates/seletor.mjs). */
+  /* Quando o código da guarda (o dela, em tools/modelar/guardas/, e o da medida de porta) mudou, ela roda o acervo inteiro aqui
+     (guardaDoAcervoLocal, em tools/gates/seletor.mjs); o núcleo fica com o portão do acervo e o CI. */
   let guardaLocal = null;
   let guardaInteira = null;
   if (!comPesados && alterados && bateria.includes('guarda:acervo') && !guardados.includes('guarda:acervo')) {

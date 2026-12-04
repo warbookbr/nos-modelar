@@ -103,15 +103,25 @@ export function fechoDosImports(raiz, entradas, foto) {
 /* A GUARDA DO ACERVO NA BATERIA LOCAL. Fora do CI ela roda só nas peças de `procedural/pecas/` que o envio mudou
    (tools/gates/guarda-local.mjs). Medido em 2026-12-04: o envio que trocava a forma que a guarda confere e corrigia a medida de porta
    (guarda-acervo.mjs e porta-confere-forma.js) não mudava peça nenhuma, a bateria local disse "nenhuma peça mudou", e o acervo, que
-   reprovava 6 receitas com o código novo, só reprovaria no CI. A mudança no código da guarda, ou no que ela importa, muda o veredito
-   de todas as peças: então a guarda roda o acervo inteiro aqui. O código é o fecho dos imports estáticos da guarda, sem as receitas,
-   que ela carrega pelo caminho e que a regra das peças mudadas já cobre. */
+   reprovava 6 receitas com o código novo, só reprovaria no CI. A mudança no código da guarda ou no da medida de porta muda o veredito
+   de todas as peças: então a guarda roda o acervo inteiro aqui. O código é o da guarda (`guarda-acervo.mjs` e os módulos próprios
+   dela, os de `tools/modelar/guardas/` que ela importa) e o da medida (`porta-confere-forma.js`). O núcleo e o resto do fecho dos
+   imports (383 arquivos em 2026-12-04) ficam com o portão do acervo e com o CI, pela decisão de 2026-10-28 de deixar o pesado para
+   ele: com o fecho inteiro, toda mudança de núcleo rodava o acervo aqui. */
 export const ENTRADA_DA_GUARDA_DO_ACERVO = 'tools/modelar/guardas/guarda-acervo.mjs';
+export const MEDIDA_DA_GUARDA_DO_ACERVO = 'src/autoria/porta-confere-forma.js';
+const PASTA_DA_GUARDA = 'tools/modelar/guardas/';
 
-/** O primeiro arquivo mudado (de `alterados`) que é código da guarda do acervo ou do que ela importa, ou null. */
-export function codigoDaGuardaMudado(alterados, foto, raiz = '.') {
+/** O código da guarda do acervo: a entrada, os módulos de `tools/modelar/guardas/` que ela importa e a medida de porta. */
+export function codigoDaGuarda(foto, raiz = '.') {
   const fecho = fechoDosImports(raiz, [ENTRADA_DA_GUARDA_DO_ACERVO], foto);
-  return [...(alterados ?? [])].sort().find((c) => fecho.has(c) && !c.startsWith('procedural/pecas/')) ?? null;
+  return new Set([...[...fecho].filter((c) => c.startsWith(PASTA_DA_GUARDA)), MEDIDA_DA_GUARDA_DO_ACERVO]);
+}
+
+/** O primeiro arquivo mudado (de `alterados`) que é código da guarda do acervo ou da medida de porta, ou null. */
+export function codigoDaGuardaMudado(alterados, foto, raiz = '.') {
+  const codigo = codigoDaGuarda(foto, raiz);
+  return [...(alterados ?? [])].sort().find((c) => codigo.has(c)) ?? null;
 }
 
 /** O que a guarda do acervo roda na bateria local: { inteira: arquivo } quando o código dela mudou, ou { pecas } com as peças mudadas. */
