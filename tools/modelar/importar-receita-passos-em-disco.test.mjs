@@ -78,6 +78,14 @@ describe('os passos gerados em disco', () => {
     expect(readdirSync(cache).filter((n) => n.endsWith('.v8'))).toHaveLength(0);
   });
 
+  it('a gravação dos passos que falha no meio não deixa o `.parcial` na pasta', () => {
+    const { arq, cache } = novaPeca('f', receita(1, ", longo: 'y'.repeat(2e6)"));
+    const r = spawnSync('bash', ['-c', `trap '' XFSZ; ulimit -f 500; exec "$0" "$@"`, process.execPath, '--input-type=module', '-e', PROCESSO, join(AQUI, 'importar-receita.mjs'), arq, cache, ''], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+    expect(r.status).toBe(0);
+    expect(JSON.parse(r.stdout.trim().split('\n').at(-1)).gerados).toBe(1);
+    expect(readdirSync(cache)).toEqual([]);
+  });
+
   it('a assinatura das fontes cobre os .json da pasta da peça e as versões das bibliotecas (package-lock.json)', () => {
     const { arq } = novaPeca('e', receita(1));
     const antes = assinaturaDaEntrada(arq);

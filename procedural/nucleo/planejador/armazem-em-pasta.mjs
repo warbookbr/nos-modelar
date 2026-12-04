@@ -52,8 +52,8 @@ export function criarArmazemEmPasta(pasta = PASTA_DO_CACHE_POR_PREFIXO, { espera
     ler(nome) { try { return readFileSync(caminho(nome)); } catch (erro) { if (erro?.code === 'ENOENT') return null; throw erro; } },
     gravar(nome, bytes) {
       const parcial = caminho(`${nome}.${process.pid}.parcial`);
-      writeFileSync(parcial, bytes);
-      renameSync(parcial, caminho(nome));
+      /* a gravação que falha no meio (disco cheio, limite de tamanho do processo) não deixa o `.parcial` para trás */
+      try { writeFileSync(parcial, bytes); renameSync(parcial, caminho(nome)); } catch (erro) { rmSync(parcial, { force: true }); throw erro; }
     },
     apagar(nome) { try { unlinkSync(caminho(nome)); } catch (erro) { if (erro?.code !== 'ENOENT') throw erro; } },
     listar() { try { return readdirSync(pasta); } catch { return []; } },

@@ -498,4 +498,18 @@ describe('a execução guardada respeita a reserva do disco (plano da reconstru�
       expect(RESERVA_DO_DISCO_DA_MEDIDA).toBe(512 * 1024 * 1024);
     } finally { rmSync(pasta, { recursive: true, force: true }); }
   });
+
+  it('a gravação que falha no meio não deixa o `.parcial` e não perde a entrada anterior, quando o disco comporta as duas', () => {
+    const pasta = mkdtempSync(join(tmpdir(), 'falha-medida-'));
+    try {
+      const script = `const { gravarNoCache } = await import(process.argv[1]);
+const [pasta, tam] = process.argv.slice(2);
+const ok = gravarNoCache(pasta, 'a', 'r', { x: 'y'.repeat(1000) }, { livre: () => Infinity, reserva: 0 });
+const falhou = gravarNoCache(pasta, 'b', 'r', { x: 'y'.repeat(Number(tam)) }, { livre: () => Infinity, reserva: 0 });
+console.log(JSON.stringify({ ok, falhou }));`;
+      const r = spawnSync('bash', ['-c', `trap '' XFSZ; ulimit -f 500; exec "$0" "$@"`, process.execPath, '--input-type=module', '-e', script, join(import.meta.dirname, 'entrada-de-medida.mjs'), pasta, '2000000'], { encoding: 'utf8' });
+      expect(JSON.parse(r.stdout.trim().split('\n').at(-1))).toEqual({ ok: true, falhou: false });
+      expect(readdirSync(pasta)).toEqual(['r-a.v8']);
+    } finally { rmSync(pasta, { recursive: true, force: true }); }
+  });
 });

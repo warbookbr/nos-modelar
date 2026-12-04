@@ -18,7 +18,7 @@
  * parâmetros (`--params`), que entra na chave pelo que a chave já encadeia (o dicionário da receita, os aliases e o conteúdo de cada
  * passo), e recusam a receita que lê a tabela dos parâmetros direto, fora de `this.PARAMS`. */
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statfsSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statfsSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { basename, dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { deserialize, serialize } from 'node:v8';
@@ -46,14 +46,19 @@ export function gravarNoCache(pasta, chave, rotulo, dado, { livre = livreNoDisco
     const destino = join(pasta, `${rotulo}-${chave}.v8`);
     const parcial = `${destino}.${process.pid}.parcial`;
     const bytes = serialize({ versao: VERSAO_DO_CACHE, dado });
-    /* uma entrada guarda só a montagem da última versão do arquivo dela: as de outra chave saem antes de gravar, e o que ocupavam conta como livre */
+    /* uma entrada guarda só a montagem da última versão do arquivo dela: as de outra chave saem, e o que ocupavam conta como livre.
+       Elas saem depois da gravação, para que a falha no meio não perca a boa, quando o disco comporta as duas acima da reserva; só
+       quando não comporta saem antes, porque gravar primeiro desceria o disco abaixo da reserva. */
     const outras = readdirSync(pasta).filter((f) => f.startsWith(`${rotulo}-`) && f.endsWith('.v8') && f !== `${rotulo}-${chave}.v8`);
     let anterior = 0;
     for (const f of outras) { try { anterior += statSync(join(pasta, f)).size; } catch { /* saiu */ } }
-    if (livre(pasta) + anterior - bytes.length < reserva) return false;
-    for (const f of outras) { try { unlinkSync(join(pasta, f)); } catch { /* outra rodada pode tê-lo apagado */ } }
-    writeFileSync(parcial, bytes);
-    renameSync(parcial, destino);
+    const livreAntes = livre(pasta);
+    if (livreAntes + anterior - bytes.length < reserva) return false;
+    const apagarOutras = () => { for (const f of outras) { try { unlinkSync(join(pasta, f)); } catch { /* outra rodada pode tê-lo apagado */ } } };
+    const antesDeGravar = livreAntes - bytes.length < reserva;
+    if (antesDeGravar) apagarOutras();
+    try { writeFileSync(parcial, bytes); renameSync(parcial, destino); } catch (erro) { rmSync(parcial, { force: true }); throw erro; }
+    if (!antesDeGravar) apagarOutras();
     return true;
   } catch { return false; /* o cache é conveniência: sem disco, a medida continua sem ele */ }
 }

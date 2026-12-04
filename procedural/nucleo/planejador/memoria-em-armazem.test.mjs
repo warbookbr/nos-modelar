@@ -145,3 +145,17 @@ describe('o ponto que sairia logo ao entrar não é serializado', () => {
     expect(memoria.estatisticas.naoSerializados).toBe(0);
   });
 });
+
+describe('a gravação do ponto que falha', () => {
+  it('o índice não lista o ponto que não foi gravado, e a execução segue com o mesmo resultado', () => {
+    const a = armazemComDisco();
+    const gravar = a.gravar;
+    a.gravar = (n, b) => { if (n.includes('-ponto-')) throw new Error('disco cheio'); gravar(n, b); };
+    const memoria = memoriaDe(a);
+    const { n } = rodar(receita(1), memoria);
+    expect(memoria.estatisticas.falhas).toBeGreaterThan(0);
+    expect(pontosDe(a)).toEqual([]);
+    expect(memoria.tamanho).toBe(0);
+    expect(JSON.stringify([...n.F])).toBe(JSON.stringify([...nucleo(receita(1), {}, {}, {}, null, []).F]));
+  });
+});

@@ -10,7 +10,7 @@
    arquivo intocado mantém a mesma URL e reusa o cache; arquivo editado gera
    URL nova e força releitura. Determinístico e sem custo quando nada mudou. */
 import { createHash } from 'node:crypto';
-import { mkdirSync, readdirSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { deserialize, serialize } from 'node:v8';
@@ -247,8 +247,7 @@ function gravarPassosNoDisco(nome, valor, pasta, prefixoDaReceita) {
     if (texto === null || texto === undefined || chaveExata(deserialize(bytes).valor) !== texto) return;
     mkdirSync(pasta, { recursive: true });
     const parcial = join(pasta, `${nome}.${process.pid}.parcial`);
-    writeFileSync(parcial, bytes);
-    renameSync(parcial, join(pasta, nome));
+    try { writeFileSync(parcial, bytes); renameSync(parcial, join(pasta, nome)); } catch (erro) { rmSync(parcial, { force: true }); throw erro; }
     /* cada receita e campo guardam só os passos do último estado: os outros desta receita saem */
     const indice = join(pasta, `${prefixoDaReceita}.indice`);
     let anterior = null;
