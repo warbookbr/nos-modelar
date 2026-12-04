@@ -25,7 +25,7 @@ const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 export const PASTA_DO_CACHE_POR_PREFIXO = join(RAIZ, 'tmp', 'cache-por-prefixo');
 export const VERSAO_NA_IMPORTACAO = versaoDoCodigoNoDisco();
 
-/* O TETO DO DISCO (plano da reconstrução rápida, item recebido do laço). Cada ponto da lataria pesada do carro tem de 28 a 76 MB, e os 16
+/* O TETO DO DISCO (plano da reconstrução rápida, item recebido do laço). Cada ponto da receita mais pesada medida (385 passos, 182 mil faces) tem de 28 a 76 MB, e os 16
    do máximo somavam mais que o disco livre da máquina dos agentes (1,7 GB): a primeira execução fria encheu a partição. O índice de
    uma receita fica com até `TETO_POR_RECEITA` bytes de pontos, e nenhum ponto é gravado se deixaria o disco com menos de
    `RESERVA_DO_DISCO` livres (sai antes o ponto da própria receita que menos custa refazer). As duas valem para quem não passa outras. */

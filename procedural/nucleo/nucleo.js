@@ -3628,7 +3628,7 @@ export const ESCRITA_DAS_OPERACOES = Object.freeze({
   transladar: { V: 'alvos', F: 'nada' },
   arranja: { V: 'acrescenta', F: 'acrescenta' },
   /* `espelha` só cria: os vértices espelhados e as faces espelhadas saem por `addV` e `addF`, a posição nova é cópia (`p.slice()`) e os
-     atributos vão só para a face nova; o vértice no plano é soldado (o mesmo id, sem escrita). Na lataria do carro eram 40 passos que
+     atributos vão só para a face nova; o vértice no plano é soldado (o mesmo id, sem escrita). Numa receita de 385 passos eram 40 passos que
      comparavam as 360 mil entradas da peça cada um (plano da reconstrução rápida, item recebido do laço) */
   espelha: { V: 'acrescenta', F: 'acrescenta' },
   publicarPorta: { V: 'nada', F: 'nada' },

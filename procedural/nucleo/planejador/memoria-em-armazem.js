@@ -39,7 +39,7 @@
  *   - `reservaDeBytes`: o que o disco tem de manter livre depois de gravar o ponto (0 por padrão), quando o armazém sabe dizer o livre
  *     (`livreBytes()`). Sem espaço, sai ponto do índice pela mesma ordem, contando o que ele libera; se nem sem os outros o ponto cabe,
  *     ele não é gravado e nenhum outro sai. A conta é feita antes de apagar ou gravar qualquer coisa (plano da reconstrução rápida: na
- *     lataria pesada do carro cada ponto tinha de 28 a 76 MB, e os 16 do padrão passavam do disco livre da máquina);
+ *     receita de 385 passos e 182 mil faces cada ponto tinha de 28 a 76 MB, e os 16 do padrão passavam do disco livre da máquina);
  *   - `somenteLeitura`: lê os pontos e não guarda nenhum (o processo de vida longa cujo código no disco mudou depois que ele o importou).
  * Todo nome no armazém começa pela marca da versão (`v<12 hex>-`), de modo que a limpeza apaga o que é de outra versão sem ler nada.
  * O índice guarda a cadeia de chaves da última execução (`ultimaCadeia`), que o núcleo compara com a da execução nova.
@@ -122,7 +122,7 @@ export function criarMemoriaEmArmazem({
   /* O DESCARTE, NUMA LISTA DE PONTOS: o índice do que sai (fora da cadeia atual antes, depois o de menor custo, e no empate o mais
      velho), entre os `elegiveis` primeiros. Quando sai um ponto da cadeia, o custo dele passa ao ponto seguinte da cadeia (o de passo
      maior mais próximo), que é de onde a edição naquele trecho passa a recomeçar: sem a soma, a sequência de passos baratos do fim da
-     receita saía ponto por ponto, e a lataria pesada do carro recomeçava do passo 87 numa edição no passo 185. */
+     receita saía ponto por ponto, e uma receita de 385 passos recomeçava do passo 87 numa edição no passo 185. */
   const escolherQuemSai = (pontos, daCadeia, elegiveis) => {
     let sai = -1;
     for (let k = 0; k < elegiveis; k += 1) {
@@ -173,7 +173,7 @@ export function criarMemoriaEmArmazem({
       const forcado = antesDaDivergencia === true || i >= total - 2;
       const sim = guardados ? guardados.has(i) : todoPasso || acumulado >= limiarDeCustoMs || forcado;
       /* O PONTO QUE SAIRIA LOGO AO ENTRAR NÃO É SERIALIZADO. Com o índice cheio, o ponto novo de menor custo era copiado (a serialização
-         do estado inteiro, de 0,3 a 1 s na lataria pesada do carro) e gravado para tirar outro: na execução fria da lataria, 83 pontos
+         do estado inteiro, de 0,3 a 1 s numa receita de 182 mil faces) e gravado para tirar outro: na execução fria dela, 83 pontos
          para ficar com 16, 58 s de 175. A conta é a do descarte de `guardar`, com o ponto novo entre os que podem sair e o tamanho dele
          estimado pelo maior do índice; quem sai no lugar dele é o mesmo que sairia depois. O custo dele passa ao próximo ponto. */
       if (sim && !guardados && !todoPasso && !forcado && sairiaAoEntrar(i, acumulado)) return false;
