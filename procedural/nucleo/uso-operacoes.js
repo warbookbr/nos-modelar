@@ -224,7 +224,7 @@ const definicoes = {
   },
   publicarPorta: {
     intencao: 'Publicar interface semântica endereçável de uma origem existente.',
-    campos: { nome: ['texto', 'ID legado da porta.'], id: ['texto', 'ID semântico atual.'], rotulo: ['texto', 'Rótulo obrigatório quando id é usado.'], de: ['origem', 'Origem geométrica publicada.'], interface: ['objeto', 'Interface mensurável de porta: cilíndrica, anular, plano de apoio, padrão de furos ou trilho.'], deReferencia: ['objeto', "Porta de referência, fora da forma de propósito (o plano de pose que dois lados publicam no mesmo ponto): { motivo: '<texto>' }, motivo obrigatório. A guarda não a confere contra a forma e a lista à parte."] },
+    campos: { nome: ['texto', 'ID legado da porta.'], id: ['texto', 'ID semântico atual.'], rotulo: ['texto', 'Rótulo obrigatório quando id é usado.'], de: ['origem', 'Origem geométrica publicada.'], interface: ['objeto', 'Interface mensurável de porta: cilíndrica, anular, plano de apoio, padrão de furos ou trilho.'], deReferencia: ['objeto', "Porta de referência, fora da forma de propósito (o plano de pose que dois lados publicam no mesmo ponto): { motivo: '<texto>' }, motivo obrigatório, só com interface de forma plano. A guarda não a confere contra a forma e a lista à parte; a guarda das etapas cobra a pose identidade do encaixe que a usa."] },
     obrigatorios: ['de'], passos: cuboBase([['publicarPorta', { id: 'topo', rotulo: 'Topo', de: origemTopo }]]),
     precondicoes: ['Use nome ou o par id+rotulo, nunca ambos.'],
   },

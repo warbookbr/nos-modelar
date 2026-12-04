@@ -94,6 +94,36 @@ describe('a porta confere com a forma', () => {
     expect(codigos(placaFurada(furo(0.01, { centro: [0, 0.04, 0], inicio: -0.045, fim: -0.025 })))).toEqual(['porta-fora-do-plano']);
   });
 
+  it('a faixa do cilindro inteira no ar não vale pela ponta encostada na face, nem perto nem longe dela', () => {
+    /* a faixa de 20 a 40 mm acima da placa, e a de 20 a 500 mm: a ponta de baixo encosta na face de cima, e nada da faixa entra na placa */
+    expect(codigos(placaFurada(furo(0.01, { centro: [0, 0.04, 0], inicio: -0.02, fim: 0 })))).toEqual(['porta-fora-do-plano']);
+    expect(codigos(placaFurada(furo(0.01, { centro: [0, 0.5, 0], inicio: -0.48, fim: 0 })))).toEqual(['porta-fora-do-plano']);
+    /* a faixa que entra 1 mm na placa, com a ponta de cima na face, passa; com o raio de 12 mm, sem vértice da parede dentro dela, não */
+    expect(codigos(placaFurada(furo(0.01, { centro: [0, 0.021, 0], inicio: -0.002, fim: -0.001 })))).toEqual([]);
+    expect(codigos(placaFurada(furo(0.012, { centro: [0, 0.021, 0], inicio: -0.002, fim: -0.001 })))).toEqual(['porta-fora-do-plano']);
+  });
+
+  /* a placa de 20 mm com o furo de 10 mm e a boca em cima (y = 20 mm) aberta por um chanfro de 4 mm ou de 12 mm até 14 mm, ou por dois degraus de 3 mm
+     (14 mm até 17 mm, 12 mm até 14 mm); só o raio da parede, 10 mm, vale para a porta */
+  const placaComBoca = (perfil, interfaceDaPorta) => [
+    ['cubo', { origemId: 1, larg: 0.1, alt: 0.02, prof: 0.1 }],
+    ['lathe', { origemId: 2, lados: 24, perfil }],
+    ['subtrair', { origemId: 3, solidos: [{ origem: { op: 'cubo', id: 1 } }, { origem: { op: 'lathe', id: 2 } }] }],
+    ['publicarPorta', { id: 'furo', de: { op: 'subtrair', id: 3 }, interface: interfaceDaPorta }],
+  ];
+  const CHANFRO = [[0, -0.05], [0.01, -0.05], [0.01, 0.016], [0.018, 0.024], [0, 0.024]];
+  /* o chanfro fundo, de 12 mm: 10 mm em y = 8 mm até 14 mm na face de cima; a parede de 10 mm fica fora da faixa do raio, dentro da faixa declarada */
+  const CHANFRO_FUNDO = [[0, -0.05], [0.01, -0.05], [0.01, 0.008], [0.014, 0.02], [0.016, 0.026], [0, 0.026]];
+  const DEGRAUS = [[0, -0.05], [0.01, -0.05], [0.01, 0.014], [0.012, 0.014], [0.012, 0.017], [0.014, 0.017], [0.014, 0.05], [0, 0.05]];
+
+  it('o furo com chanfro ou degraus na boca: só o raio da parede passa, e nenhum anel da boca', () => {
+    for (const [nome, perfil] of [['chanfro', CHANFRO], ['chanfro fundo', CHANFRO_FUNDO], ['degraus', DEGRAUS]]) {
+      for (const raio of [0.01, 0.011, 0.012, 0.013, 0.014]) {
+        expect(codigos(placaComBoca(perfil, furo(raio))), `${nome}, raio ${raio * 1000} mm`).toEqual(raio === 0.01 ? [] : ['porta-com-raio-errado']);
+      }
+    }
+  });
+
   /* prisma de 100 mm de cateto com a face inclinada x + y = 0,1, que nenhum vértice tem a meia altura */
   const rampa = (ponto) => [
     ['extrusao', { origemId: 1, eixo: 'z', altura: 0.05, perfil: [[0, 0], [0.1, 0], [0, -0.1]] }],
@@ -106,6 +136,25 @@ describe('a porta confere com a forma', () => {
     const achados = conferirPortasNaForma(n);
     expect(achados.map((a) => a.codigo)).toEqual(['porta-fora-do-plano']);
     expect(achados[0].mensagem).toMatch(/a 1\.000 mm dele/);
+  });
+
+  it('o plano pela reta da normal vale só na face que concorda com a normal declarada, no mesmo sentido', () => {
+    /* a rampa de 45 graus com a normal para baixo: a reta atravessa a face, mas a normal de fora dela aponta para cima */
+    const invertida = rampa([0.04, 0.06, 0.025]);
+    invertida[1][1].interface.normal = [0, -1, 0];
+    expect(codigos(invertida)).toEqual(['porta-fora-do-plano']);
+    /* a cunha íngreme de 10 mm de base e 100 mm de altura: a face inclinada fica a 84 graus de y, e o plano com a normal em +y ou -y,
+       em qualquer altura dela, não vale pela reta */
+    const ingreme = (ponto, normal) => [
+      ['extrusao', { origemId: 1, eixo: 'z', altura: 0.05, perfil: [[0, 0], [0.01, 0], [0, -0.1]] }],
+      ['publicarPorta', { id: 'apoio', de: { op: 'extrusao', id: 1 }, interface: { forma: 'plano', papel: 'recebe', ponto, normal, extensao: [0.02, 0.02] } }],
+    ];
+    for (const normal of [[0, 1, 0], [0, -1, 0]]) {
+      for (const y of [0.03, 0.05, 0.08]) expect(codigos(ingreme([0.01 * (1 - y / 0.1), y, 0.025], normal)), `y ${y}, normal ${normal}`).toEqual(['porta-fora-do-plano']);
+    }
+    /* a normal de fora da face íngreme vale */
+    const n = Math.hypot(0.1, 0.01);
+    expect(codigos(ingreme([0.005, 0.05, 0.025], [0.1 / n, 0.01 / n, 0]))).toEqual([]);
   });
 
   /* a porta de referência: o plano de pose 20 mm acima do topo do cilindro, fora da forma de propósito */
@@ -128,6 +177,15 @@ describe('a porta confere com a forma', () => {
       const n = nucleo(comPlano({ deReferencia }), {}, {}, {}, null, []);
       expect(n.orfaos.map((o) => o.campo ?? o.mensagem ?? o), JSON.stringify(deReferencia)).toEqual([expect.anything()]);
       expect(JSON.stringify(n.orfaos), JSON.stringify(deReferencia)).toMatch(/deReferencia/);
+      expect(n.portas.has('pose')).toBe(false);
+    }
+  });
+
+  it('a porta de referência só pode ser plano: o anel e o cilindro de referência são recusados', () => {
+    const deReferencia = { motivo: 'plano de pose do encaixe' };
+    for (const interfaceDaPorta of [anel(0.05, 0.05), { forma: 'cilindro', papel: 'externa', eixo: [0, 1, 0], centro: [0, 0.05, 0], raio: 0.05, inicio: 0, fim: 0.01 }]) {
+      const n = nucleo([cilindro(anel(0.03, 0.05))[0], ['publicarPorta', { nome: 'pose', de: { op: 'lathe', id: 1 }, interface: interfaceDaPorta, deReferencia }]], {}, {}, {}, null, []);
+      expect(JSON.stringify(n.orfaos), interfaceDaPorta.forma).toMatch(/só pode ser plano/);
       expect(n.portas.has('pose')).toBe(false);
     }
   });
