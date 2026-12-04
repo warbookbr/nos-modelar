@@ -2642,6 +2642,13 @@
         "via": "commit do aceite",
         "commit": "3ac93d67d0eaac4f887f5e1eb2f4445476656feb"
       }
+    },
+    {
+      "tipo": "reabertura",
+      "instancia": "banco",
+      "por": "a pessoa",
+      "quando": "2026-12-04",
+      "motivo": "o apoio do banco na carcaça passa de 1012,9 para 1012,8 mm, aprovado com 'Sim, pode seguir assim' (a face da tampa do motor está em 1012,795 e o plano ficava 0,105 mm acima dela); o banco desce 0,1 mm e o novo aceite espera a pessoa"
     }
   ]
 }

@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { decidir, fechoDosImports, fotografar, mudadosEntre, registroVerde, rodouInteiro, visivelNoGrafo } from './seletor.mjs';
+import { decidir, fechoDosImports, fotografar, guardaDoAcervoLocal, mudadosEntre, registroVerde, rodouInteiro, visivelNoGrafo } from './seletor.mjs';
 
 /* montado por partes para o gate de links não tomar o arquivo do repositório de ensaio por citação */
 const DOC = ['docs', 'x.md'].join('/');
@@ -131,6 +131,25 @@ describe('seletor de gates', () => {
     });
     const fecho = fechoDosImports(raiz, ['src/e.js'], fotografar(raiz));
     expect([...fecho].sort()).toEqual(['lib/b/index.js', 'src/a.js', 'src/c.js', 'src/e.js']);
+    rmSync(raiz, { recursive: true, force: true });
+  });
+
+  it('a guarda do acervo local roda o acervo inteiro quando o código dela ou o que ela importa muda, e só as peças mudadas no resto', () => {
+    /* o caso de 2026-12-04: a guarda e a medida de porta mudaram, nenhuma peça mudou, e a bateria local dizia "nenhuma peça mudou" */
+    const raiz = repositorio({
+      'tools/modelar/guardas/guarda-acervo.mjs': "import { conferir } from '../../../src/autoria/porta.js';",
+      'src/autoria/porta.js': "import { n } from '../../procedural/nucleo/n.js';\nexport const conferir = () => n;",
+      'procedural/nucleo/n.js': 'export const n = 1;',
+      'procedural/pecas/caixa/receita.js': '', 'src/outro.js': '', [DOC]: '',
+    });
+    const foto = fotografar(raiz);
+    const pecas = ['caixa'];
+    expect(guardaDoAcervoLocal(['tools/modelar/guardas/guarda-acervo.mjs'], pecas, foto, raiz)).toEqual({ inteira: 'tools/modelar/guardas/guarda-acervo.mjs' });
+    expect(guardaDoAcervoLocal(['src/autoria/porta.js', DOC], pecas, foto, raiz)).toEqual({ inteira: 'src/autoria/porta.js' });
+    expect(guardaDoAcervoLocal(['procedural/nucleo/n.js'], pecas, foto, raiz)).toEqual({ inteira: 'procedural/nucleo/n.js' });
+    /* fora do código da guarda: as peças mudadas, como antes */
+    expect(guardaDoAcervoLocal(['procedural/pecas/caixa/receita.js'], pecas, foto, raiz)).toEqual({ pecas: ['caixa'] });
+    expect(guardaDoAcervoLocal(['src/outro.js', DOC], pecas, foto, raiz)).toEqual({ pecas: [] });
     rmSync(raiz, { recursive: true, force: true });
   });
 });

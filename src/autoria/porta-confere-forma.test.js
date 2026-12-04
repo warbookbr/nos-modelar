@@ -1,9 +1,10 @@
 /* porta-confere-forma.test.js — a porta no lugar passa, a porta deslocada do
-   plano e a de raio errado reprovam, e as portas das partes fixas do braço
-   passam. */
+   plano e a de raio errado reprovam, a porta de referência fica de fora e é
+   listada, e as portas das partes fixas do braço passam. */
 import { describe, expect, it } from 'vitest';
 import { nucleo } from '../../procedural/nucleo/nucleo.js';
-import { conferirPortasNaForma } from './porta-confere-forma.js';
+import { conferirPortasNaForma, portasDeReferencia } from './porta-confere-forma.js';
+import { executarReceita } from './executar-receita.js';
 
 const cilindro = (interfaceDaPorta) => [
   ['lathe', { origemId: 1, lados: 24, perfil: [[0, 0], [0.05, 0], [0.05, 0.03], [0, 0.03]] }],
@@ -107,11 +108,38 @@ describe('a porta confere com a forma', () => {
     expect(achados[0].mensagem).toMatch(/a 1\.000 mm dele/);
   });
 
+  /* a porta de referência: o plano de pose 20 mm acima do topo do cilindro, fora da forma de propósito */
+  const planoDePose = { forma: 'plano', papel: 'apoia', ponto: [0, 0.05, 0], normal: [0, -1, 0], extensao: [0.1, 0.1] };
+  const comPlano = (extra) => [cilindro(anel(0.03, 0.05))[0], ['publicarPorta', { nome: 'pose', de: { op: 'lathe', id: 1 }, interface: planoDePose, ...extra }]];
+
+  it('a porta comum fora da forma continua reprovando', () => {
+    expect(codigos(comPlano({}))).toEqual(['porta-fora-do-plano']);
+  });
+
+  it('a porta de referência não é conferida contra a forma, e sai listada com o motivo', () => {
+    const n = nucleo(comPlano({ deReferencia: { motivo: 'plano de pose do encaixe' } }), {}, {}, {}, null, []);
+    expect(n.orfaos).toEqual([]);
+    expect(conferirPortasNaForma(n)).toEqual([]);
+    expect(portasDeReferencia(n)).toEqual([{ porta: 'pose', motivo: 'plano de pose do encaixe' }]);
+  });
+
+  it('a porta de referência sem motivo é recusada', () => {
+    for (const deReferencia of [{}, { motivo: '' }, { motivo: '   ' }, { motivo: 3 }, true, 'pose', { motivo: 'x', outro: 1 }]) {
+      const n = nucleo(comPlano({ deReferencia }), {}, {}, {}, null, []);
+      expect(n.orfaos.map((o) => o.campo ?? o.mensagem ?? o), JSON.stringify(deReferencia)).toEqual([expect.anything()]);
+      expect(JSON.stringify(n.orfaos), JSON.stringify(deReferencia)).toMatch(/deReferencia/);
+      expect(n.portas.has('pose')).toBe(false);
+    }
+  });
+
   it('as portas das partes fixas do braço passam', async () => {
+    /* pela execução da receita, com TOPO, aliases e materiais, como a guarda confere desde 2026-12-04: a execução só com os passos
+       perdia o dicionário de pontos do ombro e conferia a peça sem a porta `apoio` */
     for (const parte of ['base', 'anel-cintura', 'ombro']) {
       const receita = (await import(`../../procedural/pecas/braco-robotico/partes/${parte}/receita.js`)).default;
-      const n = nucleo(receita.PASSOS, receita.PARAMS, {}, {}, null, []);
-      expect(conferirPortasNaForma(n), parte).toEqual([]);
+      const { neutro } = executarReceita(receita);
+      expect(neutro.orfaos, parte).toEqual([]);
+      expect(conferirPortasNaForma(neutro), parte).toEqual([]);
     }
   });
 });

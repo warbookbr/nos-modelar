@@ -176,8 +176,10 @@ export function normalDaPele([x, y, z]) {
 const m = (mm) => mm / 1000;
 /** Os passos `publicarPorta` de uma etapa, em metro: `portas` é { id: { parte, interface } }, com a interface em mm e a porta ancorada na origem da parte. */
 export function portasEmMetro(passos, portas) {
-  return Object.entries(portas).map(([id, { parte, interface: i }]) => ['publicarPorta', { id, de: origemDaPrimeiraParte(passos, parte),
-    interface: Object.fromEntries(Object.entries(i).map(([k, v]) => [k, ['ponto', 'extensao'].includes(k) ? v.map(m) : v])) }]);
+  /* `deReferencia: { motivo }` vai ao passo como veio: a porta de referência fica fora da forma de propósito, e a guarda a lista à parte */
+  return Object.entries(portas).map(([id, { parte, interface: i, deReferencia }]) => ['publicarPorta', { id, de: origemDaPrimeiraParte(passos, parte),
+    interface: Object.fromEntries(Object.entries(i).map(([k, v]) => [k, ['ponto', 'extensao'].includes(k) ? v.map(m) : v])),
+    ...(deReferencia ? { deReferencia } : {}) }]);
 }
 
 /* ---- a descrição de cada parte, para o PLANO ---- */

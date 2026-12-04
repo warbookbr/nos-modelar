@@ -109,6 +109,18 @@ export function criarOperacoesEstruturais(servicos) {
       if (erroRotulo) return grita(st, i, 'publicarPorta', 'rotulo', `rótulo da porta ${erroRotulo}`);
     }
     if (st.portas.has(chave)) return grita(st, i, 'publicarPorta', usaId ? 'id' : 'nome', `porta '${chave}' já foi publicada no passo ${st.portas.get(chave).passo}`);
+    /* A porta de referência fica fora da forma de propósito (o plano de pose que dois lados publicam no mesmo ponto, sem face da peça
+       nele): `deReferencia: { motivo }` a declara, e o motivo é obrigatório. A guarda não a confere contra a forma e a lista à parte. */
+    let deReferencia = null;
+    if (a.deReferencia !== undefined) {
+      const d = a.deReferencia;
+      const ehObjeto = d !== null && typeof d === 'object' && !Array.isArray(d);
+      const extras = ehObjeto ? Object.keys(d).filter((k) => k !== 'motivo') : [];
+      if (!ehObjeto || typeof d.motivo !== 'string' || !d.motivo.trim() || extras.length) {
+        return grita(st, i, 'publicarPorta', 'deReferencia', `a porta de referência fica fora da forma de propósito e precisa dizer por quê: deReferencia: { motivo: '<texto>' }, só com o motivo, em texto não vazio; recebido ${JSON.stringify(d)}`);
+      }
+      deReferencia = { motivo: d.motivo };
+    }
     const validacao = validarOrigem(a.de);
     if (validacao.erro) return grita(st, i, 'publicarPorta', 'de', `porta exige de:{op,id,...} estrutural válido: ${validacao.erro}`);
     const resultado = resolverOrigem(st, a.de);
@@ -123,6 +135,7 @@ export function criarOperacoesEstruturais(servicos) {
       de: a.de, passo: i,
       interface: transformarInterfaceDaPorta(interfaceResolvida.interface, derivacao.transformacoes),
       ...(usaId ? { id: chave, rotulo } : {}),
+      ...(deReferencia ? { deReferencia } : {}),
     });
   },
 

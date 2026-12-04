@@ -31,7 +31,7 @@ import { importarReceita, receitaLida } from '../importar-receita.mjs';
 import { ocorrenciasPosicionais, rotularOcorrencias } from '../../../procedural/nucleo/referencia-posicional.js';
 import { nucleo } from '../../../procedural/nucleo/nucleo.js';
 import { REGISTRO_DA_RECEITA, entradaDaReceita } from '../../../src/autoria/executar-receita.js';
-import { conferirPortasNaForma } from '../../../src/autoria/porta-confere-forma.js';
+import { conferirPortasNaForma, portasDeReferencia } from '../../../src/autoria/porta-confere-forma.js';
 import { limiteRelativo, medirFaceDegenerada } from '../reguas-de-malha/face-degenerada.mjs';
 import { analisarTopologia } from '../../../procedural/nucleo/topologia.js';
 import { contornosSemOrigem } from './origem-dos-contornos.mjs';
@@ -328,7 +328,9 @@ export async function conferirPeca(peca, { cachePorPrefixo = false } = {}) {
   const entrada = entradaDaReceita(receita);
   const aberta = motivoDeCascaAberta(forma, passos, (prefixo) => nucleo(prefixo, entrada.PARAMS, entrada.TOPO, entrada.MATERIAIS, entrada.ESQUELETO, entrada.ALIASES, { registroOperacoes: REGISTRO_DA_RECEITA }));
   if (aberta) reprovadas.push({ peca, motivo: aberta });
-  return { reprovadas, esperando, avisos: aviso ? [{ peca, motivo: aviso }] : [], cachePorPasso: medida.resultado.cachePorPasso ?? null };
+  /* a porta de referência não é conferida contra a forma, e sai listada com o motivo */
+  const referencias = portasDeReferencia(forma).map((r) => ({ peca, ...r }));
+  return { reprovadas, esperando, avisos: aviso ? [{ peca, motivo: aviso }] : [], referencias, cachePorPasso: medida.resultado.cachePorPasso ?? null };
 }
 
 /* A VARREDURA REPARTE AS PEÇAS ENTRE OS PROCESSADORES. As peças do acervo não dependem umas das outras e a conta de cada
@@ -347,6 +349,7 @@ export async function conferirAcervo(pecas = pecasDoAcervo(), { fios = processos
     reprovadas: porPeca.flatMap((r) => r.reprovadas),
     esperando: porPeca.flatMap((r) => r.esperando),
     avisos: porPeca.flatMap((r) => r.avisos ?? []),
+    referencias: porPeca.flatMap((r) => r.referencias ?? []),
     /* o cache por passo da primeira execução da peça (a da rodada de uma peça só): de onde recomeçou e o total de passos */
     cachePorPasso: porPeca.length === 1 ? porPeca[0].cachePorPasso ?? null : null,
   };
@@ -389,6 +392,8 @@ function repartida(pecas, fios) {
   });
 }
 
+export const linhaDaReferencia = ({ peca, porta, motivo }) => `guarda:acervo — ${peca}: a porta '${porta}' é de referência, fora da forma de propósito, e não foi conferida contra ela: ${motivo}`;
+
 /* O lado do fio: recebe o nome de uma peça, confere e devolve o resultado. */
 if (!isMainThread && workerData?.fioDaGuarda) {
   parentPort.on('message', async ({ peca }) => {
@@ -418,18 +423,19 @@ if (isMainThread && process.argv[1] && process.argv[1].endsWith('guarda-acervo.m
       process.exit(1);
     }
     /* com nomes, a guarda usa o cache (a execução guardada e o cache por prefixo), como a ferramenta das rodadas; `--sem-cache` o desliga */
-    const { reprovadas, esperando, avisos } = await conferirAcervo(pedidas, { cachePorPrefixo: !process.argv.slice(2).includes('--sem-cache') });
+    const { reprovadas, esperando, avisos, referencias } = await conferirAcervo(pedidas, { cachePorPrefixo: !process.argv.slice(2).includes('--sem-cache') });
     /* O contorno que não diz de onde veio a imagem (origem-dos-contornos.mjs) reprova junto, só o dos objetos pedidos. */
     const objetos = new Set(pedidas.map((p) => `procedural/pecas/${p.split('/')[0]}/`));
     for (const { arquivo, motivo } of contornosSemOrigem()) if ([...objetos].some((o) => arquivo.startsWith(o))) reprovadas.push({ peca: arquivo, motivo: `  ${motivo}` });
     for (const { peca, motivo } of avisos) console.log(`guarda:acervo — ${peca} AVISO\n${motivo}\n`);
+    for (const r of referencias) console.log(linhaDaReferencia(r));
     for (const { peca, motivo } of reprovadas) console.error(`guarda:acervo — ${peca} REPROVOU\n${motivo}\n`);
     for (const { peca, montagem, instancia } of esperando) console.log(`guarda:acervo — ${peca} planejada, sem geometria: espera a etapa '${instancia}' de ${montagem}.`);
     if (reprovadas.length) process.exit(1);
     console.log(`guarda:acervo ok — ${pedidas.join(', ')} (só as pedidas; o acervo inteiro roda sem nome, nos gates).`);
     process.exit(0);
   }
-  const { pecas, reprovadas, esperando, avisos } = await conferirAcervo();
+  const { pecas, reprovadas, esperando, avisos, referencias } = await conferirAcervo();
   if (pecas.length === 0) {
     if (!vazioDeclarado()) {
       console.error(`guarda:acervo — o acervo está vazio e nada foi medido.\n`
@@ -452,6 +458,7 @@ if (isMainThread && process.argv[1] && process.argv[1].endsWith('guarda-acervo.m
     console.error(`guarda:acervo — ${peca} REPROVOU\n${motivo}\n`);
   }
   for (const { peca, motivo } of avisos) console.log(`guarda:acervo — ${peca} AVISO\n${motivo}\n`);
+  for (const r of referencias) console.log(linhaDaReferencia(r));
   for (const { peca, montagem, instancia } of esperando) {
     console.log(`guarda:acervo — ${peca} planejada, sem geometria: espera a etapa '${instancia}' de ${montagem}.`);
   }

@@ -15,6 +15,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { lerLeituras, testesQueLeem } from './leituras.mjs';
+import { pecasMudadas } from './guarda-local.mjs';
 
 export const ARQUIVO_DOS_VERDES = join('tmp', 'gates', 'verdes.json');
 export const diretorioDasLeituras = (gate) => join('tmp', 'gates', `leituras-${gate.split(':')[1]}`);
@@ -97,6 +98,27 @@ export function fechoDosImports(raiz, entradas, foto) {
     }
   }
   return vistos;
+}
+
+/* A GUARDA DO ACERVO NA BATERIA LOCAL. Fora do CI ela roda só nas peças de `procedural/pecas/` que o envio mudou
+   (tools/gates/guarda-local.mjs). Medido em 2026-12-04: o envio que trocava a forma que a guarda confere e corrigia a medida de porta
+   (guarda-acervo.mjs e porta-confere-forma.js) não mudava peça nenhuma, a bateria local disse "nenhuma peça mudou", e o acervo, que
+   reprovava 6 receitas com o código novo, só reprovaria no CI. A mudança no código da guarda, ou no que ela importa, muda o veredito
+   de todas as peças: então a guarda roda o acervo inteiro aqui. O código é o fecho dos imports estáticos da guarda, sem as receitas,
+   que ela carrega pelo caminho e que a regra das peças mudadas já cobre. */
+export const ENTRADA_DA_GUARDA_DO_ACERVO = 'tools/modelar/guardas/guarda-acervo.mjs';
+
+/** O primeiro arquivo mudado (de `alterados`) que é código da guarda do acervo ou do que ela importa, ou null. */
+export function codigoDaGuardaMudado(alterados, foto, raiz = '.') {
+  const fecho = fechoDosImports(raiz, [ENTRADA_DA_GUARDA_DO_ACERVO], foto);
+  return [...(alterados ?? [])].sort().find((c) => fecho.has(c) && !c.startsWith('procedural/pecas/')) ?? null;
+}
+
+/** O que a guarda do acervo roda na bateria local: { inteira: arquivo } quando o código dela mudou, ou { pecas } com as peças mudadas. */
+export function guardaDoAcervoLocal(alterados, pecas, foto, raiz = '.') {
+  const arquivo = codigoDaGuardaMudado(alterados, foto, raiz);
+  if (arquivo) return { inteira: arquivo };
+  return { pecas: pecasMudadas(alterados, pecas) };
 }
 
 const git = (raiz, args, input) => spawnSync('git', args, { cwd: raiz, encoding: 'utf8', input, maxBuffer: 1 << 28 });

@@ -3513,6 +3513,8 @@ function portasDoNucleo(portas) {
       de: JSON.parse(JSON.stringify(porta.de)),
       passo: porta.passo,
       ...(interfaceResolvida === undefined ? {} : { interface: interfaceResolvida }),
+      /* a porta de referência, fora da forma de propósito: o campo só aparece nela, e as outras saem como antes */
+      ...(porta.deReferencia ? { deReferencia: { motivo: porta.deReferencia.motivo } } : {}),
     };
     /* A forma histórica não ganha campo novo: artefatos antigos permanecem
        idênticos. A forma nova sempre expõe id e rótulo. */

@@ -21,6 +21,9 @@ export const TABELA = {
   encaixe: { ponto: ENCAIXES[ETAPA].ponto },
 };
 
+/* a porta do encaixe é de referência: o plano da quina do ombro, y 890, fica abaixo dos vidros, que começam em y 1061,9 */
+const FORA_DA_FORMA = 'plano de pose do encaixe: a porta repete o plano da quina do ombro da carroceria com a normal oposta e a pose sai identidade; os vidros ficam acima dele, sem face no plano';
+
 /** A interface da porta, em mm. */
 export function derivar(Tab = TABELA) {
   const i = interfaceDoEncaixe(ETAPA, 'filha');
@@ -31,7 +34,7 @@ export function derivar(Tab = TABELA) {
 export function gerarPassos(Tab = TABELA) {
   const { passos } = recorteDaEtapa(ETAPA);
   const { portas } = derivar(Tab);
-  return [...passos, ...portasEmMetro(passos, Object.fromEntries(Object.entries(portas).map(([id, interface_]) => [id, { parte: ETAPAS[ETAPA][0], interface: interface_ }])))];
+  return [...passos, ...portasEmMetro(passos, Object.fromEntries(Object.entries(portas).map(([id, interface_]) => [id, { parte: ETAPAS[ETAPA][0], interface: interface_, deReferencia: { motivo: FORA_DA_FORMA } }])))];
 }
 
 /** Os pontos nomeados das gaiolas, em metro. */

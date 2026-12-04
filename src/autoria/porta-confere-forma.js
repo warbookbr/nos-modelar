@@ -35,6 +35,10 @@
    do plano, vale a distância, ao longo da normal, do ponto declarado até a
    face da origem que a reta pelo ponto atravessa.
 
+   A porta de referência (`deReferencia: { motivo }` no passo `publicarPorta`) fica fora da forma de propósito, como o plano de
+   pose que os dois lados de um encaixe publicam no mesmo ponto sem face da peça nele: ela não é conferida contra a forma, e
+   `portasDeReferencia` a lista com o motivo, para quem confere ver o que ficou de fora.
+
    Recebe o resultado do núcleo, com `facesDasPortas`, e devolve os achados. */
 export const TOLERANCIA = 0.0001;
 export const FAIXA_DO_RAIO = 0.010;
@@ -128,7 +132,7 @@ export function conferirPortasNaForma(neutro) {
   const facesDasPortas = neutro.facesDasPortas ?? new Map();
   for (const [id, porta] of neutro.portas ?? new Map()) {
     const I = porta.interface;
-    if (!I) continue;
+    if (!I || porta.deReferencia) continue;
     const faces = facesDasPortas.get(id) ?? [];
     const daOrigem = new Set();
     const partes = new Set();
@@ -270,4 +274,9 @@ export function conferirPortasNaForma(neutro) {
     }
   }
   return achados;
+}
+
+/** As portas declaradas de referência, fora da forma de propósito, com o motivo: [{ porta, motivo }]. */
+export function portasDeReferencia(neutro) {
+  return [...(neutro.portas ?? new Map())].filter(([, p]) => p.deReferencia).map(([porta, p]) => ({ porta, motivo: p.deReferencia.motivo }));
 }

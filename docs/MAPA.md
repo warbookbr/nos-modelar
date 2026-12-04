@@ -3090,7 +3090,7 @@
 - `plano-de-modelagem.js` — plano-de-modelagem.js — o que a peça PROMETE ser, escrito antes da geometria.
 - `plano-de-modelagem.test.js` — plano-de-modelagem.test.js — o contrato do que a peça promete ser.
 - `porta-confere-forma.js` — porta-confere-forma.js — a porta que a receita declara está na forma da peça.
-- `porta-confere-forma.test.js` — porta-confere-forma.test.js — a porta no lugar passa, a porta deslocada do plano e a de raio errado reprovam, e as portas das partes fixas do braço passam.
+- `porta-confere-forma.test.js` — porta-confere-forma.test.js — a porta no lugar passa, a porta deslocada do plano e a de raio errado reprovam, a porta de referência fica de fora e é listada,…
 - `porta-na-chapa-dobrada.test.js` — porta-na-chapa-dobrada.test.js — a porta de uma peça de chapa dobrada sai da origem da chapa: o plano sobre uma aba e o anel e o cilindro sobre um rolo de 27…
 - `portas-estendidas.test.js` — portas-estendidas.test.js — suíte de testes completa para portas estendidas do núcleo: plano de apoio, padrão de furos, trilho e classes de ajuste.
 - `pose-de-montagem.js` — pose-de-montagem.js — a conta de pose única: a montagem resolvida levada a uma pose, juntas em cadeia incluídas.
