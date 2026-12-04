@@ -48,6 +48,9 @@ describe('as etapas fixas do acervo seguem fixas na releitura', () => {
       expect(r.forjados, `evento migrado de '${nome}' que não está na lista travada (etapas-do-acervo.migradas.json): impressão, aceite ou origem trocados`).toEqual([]);
       expect(r.sumidos, `evento migrado de '${nome}' que sumiu do registro sem reabertura (a reabertura acrescenta, não apaga)`).toEqual([]);
       expect(r.orfaos, `'${nome}' tem aceite vigente de instância que a montagem já não tem`).toEqual([]);
+      expect(r.referenciasSemIdentidade, `'${nome}' encaixa por porta de referência com pose que não é a identidade: a porta fora da forma só vale como plano de pose`).toEqual([]);
+      /* as três portas de referência do sedã (2026-12-04) são conferidas aqui, e não ficam sem ninguém olhar */
+      if (nome === 'sedan-chassi-e-lataria') expect(r.referencias.map((x) => x.posicao)).toEqual(['acessoriosNaOsAcessorios', 'rodasNaAsRodas', 'vidrosNaOsVidros']);
       /* reler a montagem do sedã leva 199 s na máquina local (2026-11-13), contra 3 a 11 s das outras: só a carroceria dele, de 174 mil faces com o
          chassi aparado pela lataria, executa em mais de 3 minutos. O limite é o dos outros testes que percorrem o acervo; o custo é da receita do
          sedã, anotado no fechamento da fatia 4c do plano do núcleo, e não deste teste. */
