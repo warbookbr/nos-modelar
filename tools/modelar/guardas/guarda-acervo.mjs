@@ -30,8 +30,7 @@ import { resolverCaminhoReceita } from '../resolver-caminho-receita.mjs';
 import { importarReceita, receitaLida } from '../importar-receita.mjs';
 import { ocorrenciasPosicionais, rotularOcorrencias } from '../../../procedural/nucleo/referencia-posicional.js';
 import { nucleo } from '../../../procedural/nucleo/nucleo.js';
-import { memoriaDoHost } from '../../../procedural/nucleo/planejador/armazem-em-pasta.mjs';
-import { REGISTRO_DA_RECEITA } from '../../../src/autoria/executar-receita.js';
+import { REGISTRO_DA_RECEITA, entradaDaReceita } from '../../../src/autoria/executar-receita.js';
 import { conferirPortasNaForma } from '../../../src/autoria/porta-confere-forma.js';
 import { limiteRelativo, medirFaceDegenerada } from '../reguas-de-malha/face-degenerada.mjs';
 import { analisarTopologia } from '../../../procedural/nucleo/topologia.js';
@@ -232,8 +231,8 @@ export function motivoDeCascaAberta(forma, passos = [], executar = (prefixo) => 
 
 /* Confere UMA peça e devolve o que ela reprovou e se ela espera a etapa. Cada peça é independente das outras (lê o próprio
    arquivo e não escreve nada), e é essa independência que deixa a varredura repartir as peças entre processadores. */
-/* `cachePorPrefixo` (desligado no gate, ligado pela ferramenta das rodadas): o `descrever` e a execução só dos passos, logo abaixo, recomeçam
-   do estado que o comando anterior guardou em `tmp/cache-por-prefixo/`; o veredito é o mesmo da execução inteira. */
+/* `cachePorPrefixo` (desligado no gate, ligado pela ferramenta das rodadas): o `descrever` recomeça do estado que o comando anterior guardou
+   em `tmp/cache-por-prefixo/`, ou lê a execução guardada em `tmp/cache-de-medida/`; o veredito é o mesmo da execução inteira. */
 export async function conferirPeca(peca, { cachePorPrefixo = false } = {}) {
   const reprovadas = [];
   const esperando = [];
@@ -311,10 +310,11 @@ export async function conferirPeca(peca, { cachePorPrefixo = false } = {}) {
   }
   /* A porta declarada precisa estar na forma: o resolvedor encaixa pela
      porta e nunca olha a malha. */
-  /* esta execução é só dos passos, sem o TOPO e os aliases da receita: a chave do prefixo dela é outra, e o índice também */
-  let memoria = null;
-  if (cachePorPrefixo) { try { memoria = memoriaDoHost({ rotulo: `${resolverCaminhoReceita(peca)}#so-passos` }).memoria; } catch { memoria = null; } }
-  const forma = nucleo(passos, receita.PARAMS ?? {}, {}, {}, null, [], { registroOperacoes: REGISTRO_DA_RECEITA, ...(memoria ? { memoria } : {}) });
+  /* A FORMA CONFERIDA É A DA EXECUÇÃO DA RECEITA, a mesma que o `descrever` acabou de medir e a bancada mostra, com TOPO, aliases e
+     materiais (`executarReceita`). Até 2026-12-04 a guarda executava a receita de novo só com os passos e os PARAMS, e na lataria do
+     carro essa execução saía com 68 órfãos e outra geometria contra 0 na peça: a porta, a face degenerada e a casca aberta eram
+     conferidas numa forma que não era a da peça, e a execução extra custava uma execução inteira. */
+  const forma = medida.resultado.neutro;
   const portas = conferirPortasNaForma(forma);
   if (portas.length) {
     reprovadas.push({ peca, motivo: `PORTA FORA DA FORMA\n${portas.map((a) => `  ${a.mensagem}`).join('\n')}` });
@@ -324,7 +324,9 @@ export async function conferirPeca(peca, { cachePorPrefixo = false } = {}) {
   const degenerada = motivoDeFaceDegenerada(forma);
   if (degenerada) reprovadas.push({ peca, motivo: degenerada });
   const aviso = avisoDeFaceSoNaPecaInteira(forma);
-  const aberta = motivoDeCascaAberta(forma, passos, (prefixo) => nucleo(prefixo, receita.PARAMS ?? {}, {}, {}, null, [], { registroOperacoes: REGISTRO_DA_RECEITA }));
+  /* o prefixo que dispensa a borda livre roda com o TOPO, os aliases e os materiais da receita, como a forma final */
+  const entrada = entradaDaReceita(receita);
+  const aberta = motivoDeCascaAberta(forma, passos, (prefixo) => nucleo(prefixo, entrada.PARAMS, entrada.TOPO, entrada.MATERIAIS, entrada.ESQUELETO, entrada.ALIASES, { registroOperacoes: REGISTRO_DA_RECEITA }));
   if (aberta) reprovadas.push({ peca, motivo: aberta });
   return { reprovadas, esperando, avisos: aviso ? [{ peca, motivo: aviso }] : [], cachePorPasso: medida.resultado.cachePorPasso ?? null };
 }
