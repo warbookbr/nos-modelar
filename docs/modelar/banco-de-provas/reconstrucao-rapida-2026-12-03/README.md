@@ -151,6 +151,8 @@ npm run etapas -- procedural/pecas/empilhadeira/montagem.json --fixar banco --ac
 
 Todas as etapas da empilhadeira ficaram fixas, e `etapas-do-acervo.test.mjs` passou (12 testes).
 
+Com as duas mudanças, `npm run gates` fechou verde na bateria local: 31 de 36 gates, com 5 para o CI, `guarda:acervo` com 137 peças medidas em 418 s, `rodadas:check` em 24,7 s e `dossie:check` em 23 s (as impressões já guardadas). A main não tinha andado desde a base `77c2557e`, e a marca de não juntar do commit `03c6e78a` foi tirada num commit novo, sem reescrever o histórico.
+
 ## Tentativas
 
 | Hipótese | Ensaio | Resultado medido | Destino |
