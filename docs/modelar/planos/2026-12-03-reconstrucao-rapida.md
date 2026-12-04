@@ -132,6 +132,8 @@ Em 2026-12-04, pela nova ordem aprovada, o `TOPO` passou a ser guardado em disco
 
 Em 2026-12-04 entrou a memória das medidas por parte e por par, chaveada pelo conteúdo de cada parte e pela versão do código das medidas, com o `descrever`, a guarda com o cache e a medida de contatos da captura usando o armazém em disco ([banco de provas](../banco-de-provas/reconstrucao-rapida-2026-12-03/README.md)). Com a linha de base tirada de novo com a máquina parada, o `descrever` sem mudança da lataria pesada foi de 45,4 s para 8,3 s e a guarda de 45,6 s para 8,0 s; na troca do pisca, de 88,8 s para 57,1 s e de 91,6 s para 46,7 s, e a captura de 100,7 s para 81,5 s. As saídas do `descrever` e da guarda e as imagens saíram iguais às de antes.
 
+Em 2026-12-04 a geração dos passos em paralelo foi medida antes de mudar: na lataria pesada ela tem só oito chamadas das duas funções, a rede da chapa numa chamada só de 7 a 8 s e seis `conformarNaChapa` de 1,2 a 2 s com a chapa inteira como argumento, e o paralelo rende no máximo uns 6 s de 23 s, pedindo o gerador da lataria e `conformar-na-chapa.js` e `gaiola-por-rede.js`, todos mudados no ramo `costura-do-vao` ([banco de provas](../banco-de-provas/reconstrucao-rapida-2026-12-03/README.md)). O item parou na medida e depende da pessoa.
+
 ## Fechamento
 
 Preencher ao concluir ou cancelar.
