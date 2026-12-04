@@ -55,6 +55,8 @@ Em 2026-12-04, pela decisão da pessoa no plano da reconstrução rápida ("não
 
 Em 2026-12-04, depois da revisão adversarial, a isenção de `rodadas:check` e `dossie:check` para a mudança só de porta (`tools/modelar/mudanca-so-de-porta.mjs`, do plano da reconstrução rápida) ficou mais estreita: compara também todos os dados que a receita exporta fora de `PASSOS` e `PARAMS`, aceita no registro das etapas só a reabertura e o novo aceite com pose ou interface mudadas, é perguntada só para os objetos que o gate cobraria, e os dois gates em paralelo esperam um pelo outro por trava. Os arquivos dos dois gates continuam deste plano.
 
+Em 2026-12-04 a pessoa aprovou ("pode seguir sim") que `.claude/agents/modelador.md`, `implementador.md`, `desenhador-de-contorno.md`, `desenhista-de-prancha.md`, `.claude/REGRAS-DOS-AGENTES.md` e `.claude/skills/criar-peca/SKILL.md` passem ao plano das instruções curtas (docs/modelar/planos/2026-12-04-instrucoes-curtas.md) na fatia 6 dele, num envio só, com registro no território dos dois; até lá ficam deste plano.
+
 ## Riscos e parada
 
 Se o registro acusar ferramenta que alguém usa por fora do repositório, ela fica registrada como externa, com o motivo.
