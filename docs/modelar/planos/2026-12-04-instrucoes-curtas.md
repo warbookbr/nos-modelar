@@ -128,6 +128,8 @@ Decidido pela pessoa em 2026-12-04, ao pedir o plano e a ativação: "As instru�
 
 Esperam a pessoa três decisões. A primeira é o teto do corpo, com a recomendação de 500 palavras para toda skill e todo agente, sem exceção declarada, porque a maior parte das regras de passo e de proibição de hoje cabe nisso e um número único é mais fácil de cobrar. A segunda é a passagem dos seis arquivos do plano de ferramentas na fatia 6, pelo envio com registro nos dois planos, com a recomendação de aprovar agora, para que a passagem não espere outra conversa. A terceira é o custo da prova, com a recomendação de três execuções de cada lado no piloto e nos arquivos de agente despachado, e de duas nos demais se o piloto mostrar variação pequena.
 
+Decidido pela pessoa em 2026-12-04, sobre as três decisões acima, pelas recomendações: teto de 500 palavras no corpo de toda skill e todo agente, sem exceção; a passagem dos seis arquivos do plano de ferramentas e documentação na fatia 6, registrada nos dois planos; e três execuções de cada lado no piloto e nos agentes despachados, e duas nos demais se o piloto mostrar pouca variação: "pode seguir sim".
+
 ## Andamento
 
 ## Fechamento
