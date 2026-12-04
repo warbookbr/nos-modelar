@@ -233,7 +233,7 @@
    "alvo": "procedural/pecas/braco-robotico/partes/ombro/receita.js",
    "passos": 8,
    "faces": 13176,
-   "impressao": "837500f08f5d00ab4ff90f9ca76c61bdf1526dd482430c2d20e486708532757c"
+   "impressao": "f500301634bdd235cf8d981382b62504c255a65a2e0527f2da53d9c09f8ac843"
   },
   {
    "alvo": "procedural/pecas/braco-robotico/partes/ombro-tambor/receita.js",
@@ -407,7 +407,7 @@
    "alvo": "procedural/pecas/empilhadeira/partes/banco/receita.js",
    "passos": 9,
    "faces": 23088,
-   "impressao": "f73d481527f7dd3d0ae387a847eaeadb67ff34fecf78cc80e7a90f54c70bf85c"
+   "impressao": "a83577d5e6f7a77f1a5a95c5df71e1c6988d00a0d5be6ace4ab191567bff66a0"
   },
   {
    "alvo": "procedural/pecas/empilhadeira/partes/canal-interno/receita.js",
@@ -419,7 +419,7 @@
    "alvo": "procedural/pecas/empilhadeira/partes/carcaca/receita.js",
    "passos": 181,
    "faces": 30992,
-   "impressao": "1c9d1ccd4f6d453904aa0c2ea1bae3a9f5cc083fe507e14376bf8070928a1209"
+   "impressao": "9251324faeeb576a455ee23f45e8782fc2907510d3e520263794aa98c7e2a587"
   },
   {
    "alvo": "procedural/pecas/empilhadeira/partes/carro/receita.js",
@@ -617,7 +617,7 @@
    "alvo": "procedural/pecas/instalacao-solar/partes/suporte-l/receita.js",
    "passos": 17,
    "faces": 850,
-   "impressao": "aa8ef07d106d6dd75601071d0b226ab7566e2dbc2a1d9abe3ae58631805d65c2"
+   "impressao": "2f473dea85ad8c1060053ff975724a8d150e737e8d7f615e9422270b652bc5c0"
   },
   {
    "alvo": "procedural/pecas/instalacao-solar/partes/telhado/receita.js",
@@ -815,13 +815,13 @@
    "alvo": "procedural/pecas/sedan-chassi-e-lataria/partes/acessorios/receita.js",
    "passos": 19,
    "faces": 3640,
-   "impressao": "a3a9b87be27782c32d4be7681d8e8fb3f129a4af9ee6ed754e9755e92cff3d4b"
+   "impressao": "c524e26a5e34463fe5c2ee3371607e1ec6080fd51df4450c8e855cda889ac958"
   },
   {
    "alvo": "procedural/pecas/sedan-chassi-e-lataria/partes/carroceria/receita.js",
    "passos": 299,
    "faces": 174595,
-   "impressao": "58ec9400aab1f0083ddaf0901dd52110ecd5e1e2948f5c0134db14446bc69e4b"
+   "impressao": "1ea54f2dbc97fd65f349f56658cfad513eabe493df227d2e3c3d6b436ed926ae"
   },
   {
    "alvo": "procedural/pecas/sedan-chassi-e-lataria/partes/frente-e-traseira/receita.js",
@@ -839,7 +839,7 @@
    "alvo": "procedural/pecas/sedan-chassi-e-lataria/partes/vidros/receita.js",
    "passos": 25,
    "faces": 1880,
-   "impressao": "a055ff3fc1fc846f677d6712bbf36269b10873e1f5ca10eca51c684c20e69c78"
+   "impressao": "a1be02c2717ac68fbf2c007a509602c80be28bb4a8389dcaaef70c78e0f39a3e"
   },
   {
    "alvo": "procedural/pecas/suporte-tubo/receita.js",
