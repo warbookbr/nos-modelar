@@ -63,6 +63,50 @@ describe('a porta confere com a forma', () => {
     expect(conferirPortasNaForma(n)).toEqual([]);
   });
 
+  /* placa de 100 × 20 × 100 mm (y de 0 a 20) com um furo de raio 10 mm passando de lado a lado no eixo y */
+  const placaFurada = (interfaceDaPorta) => [
+    ['cubo', { origemId: 1, larg: 0.1, alt: 0.02, prof: 0.1 }],
+    ['lathe', { origemId: 2, lados: 24, perfil: [[0, -0.05], [0.01, -0.05], [0.01, 0.05], [0, 0.05]] }],
+    ['subtrair', { origemId: 3, solidos: [{ origem: { op: 'cubo', id: 1 } }, { origem: { op: 'lathe', id: 2 } }] }],
+    ['publicarPorta', { id: 'furo', de: { op: 'subtrair', id: 3 }, interface: interfaceDaPorta }],
+  ];
+  const furo = (raio, extra = {}) => ({ forma: 'cilindro', papel: 'interna', eixo: [0, 1, 0], centro: [0, 0.02, 0], raio, inicio: -0.02, fim: 0, ...extra });
+
+  it('o furo: a face de cima da placa vai até 71 mm do eixo e a porta do furo de 10 mm passa', () => {
+    expect(codigos(placaFurada(furo(0.01)))).toEqual([]);
+  });
+
+  it('o furo declarado 2 mm maior ou 2 mm menor que o da placa reprova', () => {
+    expect(codigos(placaFurada(furo(0.012)))).toEqual(['porta-com-raio-errado']);
+    expect(codigos(placaFurada(furo(0.008)))).toEqual(['porta-com-raio-errado']);
+  });
+
+  it('o fundo do poço: o cilindro interno com a face do plano dentro do círculo se mede como o anel', () => {
+    const poco = (raio) => ({ forma: 'cilindro', papel: 'interna', eixo: [0, 1, 0], centro: [0, 0.03, 0], raio, inicio: 0, fim: 0.01 });
+    expect(codigos(cilindro(poco(0.05)))).toEqual([]);
+    expect(codigos(cilindro(poco(0.052)))).toEqual(['porta-com-raio-errado']);
+  });
+
+  it('o cilindro com o centro fora da peça vale pela ponta da faixa que está na face, e reprova se nenhuma ponta está', () => {
+    /* o centro 20 mm acima da placa, e a faixa de 20 a 40 mm para baixo dele, que é a espessura da placa */
+    expect(codigos(placaFurada(furo(0.01, { centro: [0, 0.04, 0], inicio: -0.04, fim: -0.02 })))).toEqual([]);
+    expect(codigos(placaFurada(furo(0.01, { centro: [0, 0.04, 0], inicio: -0.045, fim: -0.025 })))).toEqual(['porta-fora-do-plano']);
+  });
+
+  /* prisma de 100 mm de cateto com a face inclinada x + y = 0,1, que nenhum vértice tem a meia altura */
+  const rampa = (ponto) => [
+    ['extrusao', { origemId: 1, eixo: 'z', altura: 0.05, perfil: [[0, 0], [0.1, 0], [0, -0.1]] }],
+    ['publicarPorta', { id: 'apoio', de: { op: 'extrusao', id: 1 }, interface: { forma: 'plano', papel: 'recebe', ponto, normal: [0, 1, 0], extensao: [0.02, 0.02] } }],
+  ];
+
+  it('o plano de apoio no ponto da face inclinada passa, e 1 mm acima dele reprova', () => {
+    expect(codigos(rampa([0.04, 0.06, 0.025]))).toEqual([]);
+    const n = nucleo(rampa([0.04, 0.061, 0.025]), {}, {}, {}, null, []);
+    const achados = conferirPortasNaForma(n);
+    expect(achados.map((a) => a.codigo)).toEqual(['porta-fora-do-plano']);
+    expect(achados[0].mensagem).toMatch(/a 1\.000 mm dele/);
+  });
+
   it('as portas das partes fixas do braço passam', async () => {
     for (const parte of ['base', 'anel-cintura', 'ombro']) {
       const receita = (await import(`../../procedural/pecas/braco-robotico/partes/${parte}/receita.js`)).default;
