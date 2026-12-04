@@ -227,6 +227,25 @@ Pela decisão da pessoa sobre a nova ordem, o primeiro item foi o `TOPO`: `recei
 
 A imagem saiu igual byte a byte à de antes, e o `descrever` igual ao gravado, menos o tempo do passo no aviso da chapa inteira. Na troca do pisca o `TOPO` já sai derivado da geração dos passos, e nada muda.
 
+## A memória das medidas por parte e por par (2026-12-04)
+
+Cada medida por parte ou por par do `descrever` passou a ser guardada sob a chave do conteúdo das partes que ela lê (`src/autoria/memoria-das-medidas.js`, com o armazém em disco de `tools/modelar/armazem-das-medidas.mjs`, um arquivo por receita em `tmp/cache-de-medida/`). A chave da parte é o nome e cada face dela, na ordem do neutro, com o id, os ids dos vértices e as coordenadas bit a bit; a do par leva as chaves das duas partes, os nomes e a tolerância; e toda chave leva a versão do código das medidas, que é a assinatura de `contatos-da-peca.js`, `descrever-partes.js`, `forma-da-parte.js`, `contato-de-solidos.js`, da própria memória e do que eles importam. Entram o sólido preparado (só o resumo: a caixa, se fecha, o motivo de inconclusivo; os triângulos são preparados só quando um par não guardado os pede), a auditoria do par, o atravessamento, a distância, a forma da parte (a topologia) e a assinatura geométrica da parte. O `descrever` e a guarda com o cache, e a medida de contatos da captura, usam o armazém; o gate do acervo inteiro roda sem ele. Na troca do pisca só a `setaDianteira` muda de chave, com ou sem os ids, conferido nas duas execuções.
+
+As provas são de `src/autoria/memoria-das-medidas.test.mjs` e `tools/modelar/armazem-das-medidas.test.mjs`. Cada uma foi vista falhar com o defeito plantado: a chave sem as coordenadas reprova a parte mudada que não é remedida, o par que encosta depois de o vizinho mudar e a chave por bit; a chave do par sem a do vizinho reprova o par cujo vizinho mudou (com as caixas ainda se tocando, porque com o vizinho longe a caixa já descarta o par e o teste não via o defeito); e a chave sem a versão reprova o armazém de outra versão que serve a medida guardada.
+
+A linha de base foi tirada de novo com a máquina parada, cada comando sozinho e a carga anotada antes de cada um (média de 1,2 a 2,2 com só o comando rodando, `nproc` 4: o próprio Node e o Chromium usam mais de um núcleo). A medida anterior, de 51,7 s no `descrever` sem mudança, também foi tirada com um comando por vez, sem outro processo meu em paralelo, e a diferença para os 45,4 s de agora fica sem causa conhecida; a atribuição a outros agentes não tinha prova. Antes é o código do item do `TOPO` (`ddfc0069`) e depois o desta entrega, na mesma cópia, com a mesma sequência de comandos.
+
+| Medida | Antes | Depois | Medidas do `descrever` antes e depois |
+| --- | --- | --- | --- |
+| `descrever`, sem mudança | 45,4 s | 8,3 s | 42,9 → 5,7 s |
+| guarda, sem mudança | 45,6 s | 8,0 s | 43,0 → 5,5 s |
+| captura, sem mudança | 34,0 s | 34,3 s | contatos do cache nos dois |
+| `descrever`, pisca | 88,8 s | 57,1 s | 49,2 → 15,3 s (a `setaDianteira` medida pela primeira vez) |
+| guarda, pisca | 91,6 s | 46,7 s | 48,9 → 6,7 s (o estado do pisca já medido pelo `descrever`) |
+| captura, pisca | 100,7 s | 81,5 s | contatos 17,9 → 2,5 s |
+
+O que sobra nas medidas sem mudança são as réguas de malha e de dobra e vinco (uns 5 s), que leem a peça inteira e a receita e ficaram fora da memória, e a leitura da execução guardada (2 s). A saída do `descrever` e a da guarda saíram iguais às de antes nos dois estados, menos o tempo do passo no aviso da chapa inteira, e o `descrever` da troca do pisca com a memória saiu igual ao `--sem-cache`; as imagens da captura saíram iguais byte a byte às de antes, nos dois estados.
+
 ## Tentativas
 
 | Hipótese | Ensaio | Resultado medido | Destino |

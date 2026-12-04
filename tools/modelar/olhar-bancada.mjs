@@ -22,6 +22,8 @@ import { VISTAS_BANCADA } from '../../src/autoria/vistas-da-bancada.js';
 import { importarReceita, receitaDoModulo } from './importar-receita.mjs';
 import { analisarPeca, lerZoom } from './analise-da-peca.mjs';
 import { contatosDaPeca } from '../../src/autoria/contatos-da-peca.js';
+import { criarMemoriaDeAuditoria } from '../../src/autoria/contato-de-solidos.js';
+import { armazemDasMedidas } from './armazem-das-medidas.mjs';
 import { PASTA_DO_CACHE, assinaturaConfiavel, executarReceitaGuardada } from './entrada-de-medida.mjs';
 import { FATOR_DE_AMOSTRAGEM, reduzirPorMedia } from './capturar-montagem.mjs';
 import { reduzirEmParalelo } from './reduzir-em-paralelo.mjs';
@@ -423,7 +425,11 @@ async function medirNoNode(caminho, { cache = true } = {}) {
      recomeça do estado que o cache por prefixo guardou (plano do cache por passo, fatia 4) */
   const memoria = memoriaDaMedida(caminho, { cache });
   const { neutro } = executarReceitaGuardada(caminho, receitaDaPeca, { cache, memoria }).executada;
-  return contatosDaPeca(neutro, receitaDaPeca).naoDeclarados.map((item) => item.par);
+  /* com o cache, os pares vêm da memória das medidas por parte e por par, a mesma do `descrever` */
+  const armazem = cache ? armazemDasMedidas(caminho) : null;
+  const pares = contatosDaPeca(neutro, receitaDaPeca, armazem ? { memoria: criarMemoriaDeAuditoria(neutro, { armazem }) } : {}).naoDeclarados.map((item) => item.par);
+  armazem?.guardar();
+  return pares;
 }
 
 /** `{ pares, origem: 'medidos' | 'do-cache', segundos, chave }`; falha se a receita não executa. */

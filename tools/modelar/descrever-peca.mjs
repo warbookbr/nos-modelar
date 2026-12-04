@@ -28,6 +28,7 @@ import { formasDaPeca } from '../../src/autoria/forma-da-parte.js';
 import { nomesDaSubarvore } from '../../src/autoria/hierarquia-partes.js';
 import { REGISTRO_DA_RECEITA, executarReceita } from '../../src/autoria/executar-receita.js';
 import { executarReceitaGuardada } from './entrada-de-medida.mjs';
+import { armazemDasMedidas } from './armazem-das-medidas.mjs';
 import { confiarNaMemoriaDoRegistro, registroServeAMemoria } from '../../procedural/nucleo/memoria-de-execucao.js';
 import { memoriaDoHost } from '../../procedural/nucleo/planejador/armazem-em-pasta.mjs';
 import { FACES_MINIMAS_PARA_RECORTAR } from '../../procedural/nucleo/operacoes/abertura-por-contorno.js';
@@ -416,6 +417,9 @@ export async function descreverPecaReutilizavel({
      gravam, enquanto as fontes da receita não mudam. Vale só para a receita lida do disco com o registro da receita; a pasta vem de
      `pastaDaExecucao`, e quem passa só a pasta do cache por prefixo (os testes) fica sem ela. */
   pastaDaExecucao = undefined,
+  /* o armazém da memória das medidas por parte e por par (`armazem-das-medidas.mjs`); sem ele, o da receita quando o cache está ligado, e
+     `null` desliga a memória */
+  memoriaDasMedidas = undefined,
   /* Resumido por PADRÃO. A saída completa tem 9,8 KB numa peça de 11 partes, e
      cresce O(n²) nas relações — uma máquina de 40 partes passaria de 60 KB por
      chamada, várias vezes por rodada. Quem chama para MEDIR um encaixe pede
@@ -609,7 +613,10 @@ export async function descreverPecaReutilizavel({
     : mensagem);
 
   /* Uma memória por execução: o sólido de cada parte e a auditoria de cada par, feitos por `medirPeca` e reaproveitados por `contatosDaPeca`. */
-  const memoria = criarMemoriaDeAuditoria(neutro);
+  /* A MEMÓRIA DAS MEDIDAS POR PARTE E POR PAR (plano da reconstrução rápida): com o cache, cada medida por parte ou por par fica guardada
+     sob a chave do conteúdo das partes que ela lê (`armazem-das-medidas.mjs`), e a parte que não mudou não é medida de novo. */
+  const armazem = memoriaDasMedidas === undefined ? (cachePorPrefixo && caminhoReceita ? armazemDasMedidas(caminhoReceita) : null) : memoriaDasMedidas;
+  const memoria = criarMemoriaDeAuditoria(neutro, { armazem });
   progresso('medindo as partes');
   let descricao;
   let consultaDeSubarvore = null;
@@ -893,7 +900,7 @@ export async function descreverPecaReutilizavel({
        limpa. Mesma falha, forma mais simples, invisível para a medida acima. */
     progresso('conferindo as formas prometidas');
     try {
-      formas = formasDaPeca(neutro, receita);
+      formas = formasDaPeca(neutro, receita, { memoria });
     } catch (erro) {
       return falhaDepois(`NÃO CONSEGUI CONFERIR AS FORMAS\n  ${erro.message}`);
     }
@@ -1052,6 +1059,7 @@ export async function descreverPecaReutilizavel({
     stdout += `\nREFERÊNCIA DA FORMA\n${linhasDeReferencia.map((l) => `  ${l}`).join('\n')}\n`;
   }
 
+  armazem?.guardar();
   return {
     ok: !falhou,
     codigo: falhou ? 1 : 0,
