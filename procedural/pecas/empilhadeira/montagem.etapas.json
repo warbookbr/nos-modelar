@@ -2649,6 +2649,113 @@
       "por": "a pessoa",
       "quando": "2026-12-04",
       "motivo": "o apoio do banco na carcaça passa de 1012,9 para 1012,8 mm, aprovado com 'Sim, pode seguir assim' (a face da tampa do motor está em 1012,795 e o plano ficava 0,105 mm acima dela); o banco desce 0,1 mm e o novo aceite espera a pessoa"
+    },
+    {
+      "tipo": "aceite",
+      "instancia": "banco",
+      "aceite": {
+        "por": "a pessoa, 2026-12-04: Sim, pode seguir assim, o ombro ficou aprovado. Mas realmente, não precisa remodelar, por exemplo as \"11 partes da instalação solar\"",
+        "defeitosAceitos": [
+          "crítico não fechou: modelar — 4 defeito(s) apontado(s) na rodada 3.",
+          "assento: espessura em corpo da almofada, vista de lado",
+          "assento: superficie em canto inferior da extremidade da frente da almofada",
+          "assento: uniao em base da almofada, extremidade da frente, sobre a tampa do motor",
+          "encosto: superficie em quina do topo traseiro do encosto"
+        ],
+        "analise": "ausente"
+      },
+      "impressao": {
+        "forma": "sha256:77270e1ee7b00b0483e4c0cdfba318be073435459dacad699a56214d3209044b",
+        "parametros": [],
+        "pose": {
+          "rotacao": [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              1
+            ]
+          ],
+          "deslocamento": [
+            0,
+            0,
+            0
+          ]
+        },
+        "juntas": [],
+        "citadas": [
+          {
+            "etapa": "carcaca",
+            "porta": "apoioDoBanco",
+            "por": [
+              "posição bancoNaTampaDoMotor"
+            ],
+            "interface": {
+              "forma": "plano",
+              "papel": "recebe",
+              "ponto": [
+                0,
+                1.0128,
+                -0.95
+              ],
+              "centro": [
+                0,
+                1.0128,
+                -0.95
+              ],
+              "normal": [
+                0,
+                1,
+                0
+              ],
+              "eixo": [
+                0,
+                1,
+                0
+              ],
+              "extensao": [
+                0.5,
+                0.485
+              ],
+              "largura": 0.5,
+              "comprimento": 0.485,
+              "referencia": [
+                1,
+                0,
+                0
+              ]
+            }
+          }
+        ],
+        "anteriores": [
+          "carcaca",
+          "eixoDianteiro",
+          "rodaDianteiraEsquerda",
+          "rodaDianteiraDireita",
+          "eixoTraseiro",
+          "rodaTraseiraEsquerda",
+          "rodaTraseiraDireita",
+          "torre",
+          "canalInterno",
+          "cilindroElevacao",
+          "carro",
+          "garfoEsquerdo",
+          "garfoDireito",
+          "correntes",
+          "cilindroInclinacaoEsquerdo",
+          "cilindroInclinacaoDireito",
+          "protetor"
+        ]
+      }
     }
   ]
 }

@@ -58,10 +58,12 @@ export function receitasDoAcervo(raiz = REPO) {
   return saida;
 }
 
-/** sha256 da impressão do neutro, campo a campo. */
-export function hashDaImpressao(neutro) {
+/** sha256 da impressão do neutro, campo a campo. `sem` são campos deixados de fora (a mudança só de porta, de `mudanca-so-de-porta.mjs`,
+    compara sem `portas` e `facesDasPortas`); sem ele é a impressão do portão. */
+export function hashDaImpressao(neutro, { sem = [] } = {}) {
   const h = createHash('sha256');
-  for (const [campo, texto] of impressaoDoNeutro(neutro)) h.update(campo).update('\u0000').update(texto).update('\u0000');
+  const fora = new Set(sem);
+  for (const [campo, texto] of impressaoDoNeutro(neutro)) if (!fora.has(campo)) h.update(campo).update('\u0000').update(texto).update('\u0000');
   return h.digest('hex');
 }
 

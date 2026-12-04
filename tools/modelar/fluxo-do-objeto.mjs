@@ -434,12 +434,20 @@ export async function acusacaoSemRodada(receitaAbs, rodadas, pastaDeRodadas, { a
 /**
  * As partes sem rodada dos objetos que o envio mudou: `[{ objeto, peca, motivo, declaracao? }]`. É o gate `rodadas:check`: a conta do
  * `fluxoDoObjeto` (a receita com passos que mudou desde a última rodada, ou sem rodada, e a pessoa não declarou) só dos objetos que
- * `objetosMudadosNoEnvio` acha, para o gate não cobrar o acervo antigo que o envio não tocou. Sem a ref da main, nenhum.
+ * `objetosMudadosNoEnvio` acha, para o gate não cobrar o acervo antigo que o envio não tocou, fora o objeto cuja mudança é só de porta
+ * (`soDePorta: false` desliga a isenção; `isentosDoEnvio`, um Map, recebe os isentos com o motivo). Sem a ref da main, nenhum.
  */
-export async function partesSemRodadaNoEnvio(raiz = REPO, { ref = 'origin/main' } = {}) {
+export async function partesSemRodadaNoEnvio(raiz = REPO, { ref = 'origin/main', soDePorta = true, isentosDoEnvio = null } = {}) {
   const achadas = [];
   const mudadosNoEnvio = arquivosMudadosNoEnvio(raiz, { ref });
-  for (const objeto of objetosMudadosNoEnvio(raiz, { ref })) {
+  const objetos = objetosMudadosNoEnvio(raiz, { ref });
+  /* A mudança só de porta (decisão da pessoa de 2026-12-04): o objeto cujas receitas, executadas na base e agora, dão a mesma impressão
+     sem `portas` e `facesDasPortas` não leva rodada (`mudanca-so-de-porta.mjs`, importado só aqui porque executa as receitas). */
+  const isentos = soDePorta && objetos.length
+    ? await (await import('./mudanca-so-de-porta.mjs')).isentosSoDePorta(raiz, { ref, mudados: mudadosNoEnvio, objetos })
+    : new Map();
+  for (const [o, motivo] of isentos) isentosDoEnvio?.set(o, motivo);
+  for (const objeto of objetos.filter((o) => !isentos.has(o))) {
     const fluxo = await fluxoDoObjeto(join(raiz, 'procedural/pecas', objeto), { acervo: join(raiz, 'procedural/pecas'), mudadosNoEnvio });
     for (const p of fluxo.pecas.filter((x) => x.semRodada)) achadas.push({ objeto, peca: p.peca, ...p.semRodada });
   }
@@ -638,9 +646,11 @@ async function rodadasDoEnvio(opcoes, ambiente) {
     if (pedida || ambiente.CI) return { codigo: pedida ? 2 : 1, texto: `rodadas:check FALHOU — sem a ref ${JSON.stringify(ref)} ou sem base comum com HEAD, nada a medir; no CI ou com --base explícito a medida é obrigatória. Rode git fetch origin main.` };
     return { codigo: 0, texto: `rodadas:check — sem a ref ${JSON.stringify(ref)}, nada a medir; passa fora do CI. Para medir, rode git fetch origin main ou passe --base=<ref da main>.` };
   }
-  const achadas = await partesSemRodadaNoEnvio(raiz, { ref });
-  if (!achadas.length) return { codigo: 0, texto: `rodadas:check ok — nenhuma parte sem rodada nos objetos que o envio mudou (medido desde a base comum com ${ref}).` };
-  return { codigo: 1, texto: `rodadas:check FALHOU — ${achadas.length} parte(s) sem rodada em objeto que o envio mudou:\n${achadas.map((a) => `  ${a.objeto}/${a.peca}: ${a.motivo}${a.declaracao ? ` (declaração que não vale: ${a.declaracao})` : ''}`).join('\n')}\nRegistre a rodada da peça (o comando está acima) ou a pessoa decide declará-la em rodadas/${ARQUIVO_SEM_RODADA}, com o nome dela no \`por\`: a ferramenta não prova quem escreveu o arquivo, e o envio que o traz precisa estar no território de um plano ativo (\`territorio:check\`) e é conferido pela pessoa.` };
+  const isentos = new Map();
+  const achadas = await partesSemRodadaNoEnvio(raiz, { ref, isentosDoEnvio: isentos });
+  const soDePorta = isentos.size ? `\nsó de porta, sem rodada: ${[...isentos].map(([o, m]) => `${o} (${m})`).join('; ')}` : '';
+  if (!achadas.length) return { codigo: 0, texto: `rodadas:check ok — nenhuma parte sem rodada nos objetos que o envio mudou (medido desde a base comum com ${ref}).${soDePorta}` };
+  return { codigo: 1, texto: `rodadas:check FALHOU — ${achadas.length} parte(s) sem rodada em objeto que o envio mudou:\n${achadas.map((a) => `  ${a.objeto}/${a.peca}: ${a.motivo}${a.declaracao ? ` (declaração que não vale: ${a.declaracao})` : ''}`).join('\n')}\nRegistre a rodada da peça (o comando está acima) ou a pessoa decide declará-la em rodadas/${ARQUIVO_SEM_RODADA}, com o nome dela no \`por\`: a ferramenta não prova quem escreveu o arquivo, e o envio que o traz precisa estar no território de um plano ativo (\`territorio:check\`) e é conferido pela pessoa.${soDePorta}` };
 }
 
 /** A linha de comando: devolve `{ codigo, texto }` sem sair do processo. */
