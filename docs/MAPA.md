@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2611 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2613 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -4419,6 +4419,7 @@
 - `leitura-por-regioes.test.mjs` — leitura-por-regioes.test.mjs — a leitura por regiões: a captura alinhada à caixa da referência, a grade que cobre a vista inteira, as folhas iguais a cada ex…
 - `ler-diario.mjs` — ler-diario.mjs — lê o diário da oficina e responde onde o tempo foi e onde o trabalho emperrou.
 - `ler-montagem-persistida-v3.test.ts` — Prova o contrato estrutural v3 sem alterar a leitura fechada de v1/v2.
+- `limpar-cache-de-medida.test.mjs` — limpar-cache-de-medida.test.mjs — a pasta `tmp/cache-de-medida/` tem idade máxima e teto somado: o arquivo velho sai, o `.parcial` de uma gravação morta sai,…
 - `linhas-do-modelo.mjs` — linhas-do-modelo.mjs — as linhas que o modelo tem numa vista, tiradas da malha e não de uma imagem com luz.
 - `linhas-do-modelo.test.mjs` — linhas-do-modelo.test.mjs — as linhas tiradas da malha: o contorno, a divisa entre partes, a quina do degrau e a dobra fechada saem; a curva larga não sai.
 - `malha-entre-motores.mjs` — malha-entre-motores.mjs — a impressão sha256 da malha neutra canônica de cada peça do acervo, gerada num motor e comparada com a de outro.
@@ -4496,6 +4497,7 @@
 - `procedencia-check.mjs` — Gate N3: contrato reduzido e explícito de procedência da fonte de restrições.
 - `procedencia-check.test.mjs` — Provas do gate N3 para procedência de valores estruturais.
 - `produto-guardado.mjs` — produto-guardado.mjs — o produto de uma peça (a descrição do `descrever`, o veredito da guarda) guardado pelo conteúdo do que o define (plano da reconstrução…
+- `produto-guardado.test.mjs` — produto-guardado.test.mjs — a chave do produto guardado muda com tudo o que o produto lê: a receita, a pasta do objeto e as referências do plano fora dela.
 - `promessa-medida.mjs` — promessa-medida.mjs — duas promessas do PLANO que a malha responde por número, conferidas na medição da rodada.
 - `promessa-medida.test.mjs` — promessa-medida.test.mjs — os lados da revolução e a parte rente, medidos nos dois sentidos: em malhas de prova e nas cópias de ensaio da calibração do críti…
 - `proporcoes.mjs` — proporcoes.mjs — a fonte única das medidas de uma montagem, e a conferência de que os outros lugares a seguem.

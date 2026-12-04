@@ -271,6 +271,22 @@ Na troca, o `descrever` paga a geração dos passos (22,5 s sem o residente e 27
 
 As invariantes. O portão do acervo (`npm run reconstruir -- --acervo --do-zero --comparar=...`) deu "as 147 impressões batem com as gravadas". O veredito da guarda nas 147 receitas, pela varredura repartida de `conferirAcervo`, saiu igual byte a byte a `veredito-da-guarda-com-as-portas.json` (679 s, com os gates de outra sessão rodando ao lado no começo). Nos dois fluxos, a imagem da captura saiu igual byte a byte à da captura sem o residente e com `--sem-cache` no mesmo estado, e o `descrever` igual ao `--sem-cache`, menos o tempo do passo no aviso da chapa inteira; a saída do `descrever` e da guarda sem mudança, pelo produto guardado e pelo residente, saiu igual à de antes.
 
+## A revisão adversarial do residente (2026-12-04)
+
+A revisão dos commits de `ed246d70` a `cb7eec74` achou sete pontos, e cada correção foi vista falhar com o defeito plantado de volta (a correção revertida por cópia de segurança e o teste rodado).
+
+| Ponto | Correção | Teste e defeito plantado |
+| --- | --- | --- |
+| o residente servia a página da bancada com o código velho: a versão seguia só o que o Node importa, e o Vite roda sem recarga | a versão cobre todo arquivo de código, estilo e página de `src/` e de `tools/bancadas/` (menos testes e `out/`), a configuração do Vite e as páginas da raiz (557 arquivos) | `residente.test.mjs`: o arquivo só da página muda a versão, e a saída da captura não; sem a página na versão, falha. Na cópia de trabalho, a reprodução da revisão (a cor de fundo de `criar-ambiente.js` trocada com o residente vivo) deu pelo comando o mesmo hash da captura sem residente, `19612c78…`, porque o comando calcula a versão nova e não acha o residente velho |
+| a guarda com várias peças conferia só a receita da primeira | `recusaDoPedido` confere cada peça do pedido | a segunda receita com o import mudado depois de carregada recusa; conferindo só a primeira, falha |
+| o residente não recebia o ambiente de quem chama | o pedido leva o ambiente, e o residente recusa quando ele difere numa variável que o código dele ou a receita de uma das peças lê | `ZZ_ALT=1` numa receita que lê a variável recusa, e a variável do código também; sem a comparação, ou sem mandar o ambiente, falha |
+| `--sem-cache` era ignorado com a abertura compartilhada | a sessão e os pares de contato da abertura só servem com o cache; sem ele, a ativação e a medida rodam de novo, e a sessão velha sai | `olhar-bancada.test.mjs`: três capturas, a última com `--sem-cache`, dão duas ativações e duas medidas; com o reaproveitamento de antes, uma |
+| a etiqueta da medida do sólido era enumerável | não enumerável; `solidosPorParte` copia os descritores | a cópia rasa não leva a etiqueta; enumerável, falha |
+| a chave do produto guardado não via a referência do plano fora da pasta do objeto | cada candidato de `PLANO.referencias` fora da pasta entra com o conteúdo ou a falta dele | `produto-guardado.test.mjs`: a referência mudada e a apagada mudam a chave; sem elas, falha |
+| `tmp/cache-de-medida/` crescia sem limite com as receitas de teste | a primeira gravação de cada processo numa pasta apaga o arquivo de mais de 7 dias e o `.parcial` de mais de uma hora, e acima de 1 GB os mais velhos | `limpar-cache-de-medida.test.mjs`: sem a idade, dois falham; sem o teto, um |
+
+O teste da execução guardada de `entrada-de-medida.test.mjs` (o formato de antes não serve) falhava desde `d04bf530`, porque a segunda leitura vinha da execução guardada na memória do processo; ele passou a esquecê-la antes de ler o disco. O `npm run gates` daquele envio não o rodou. Os 103 arquivos `x.esboco.json.*`, os `mal.mjs.*` e o `medidas-ok.*` que os testes deixaram na pasta foram apagados.
+
 ## Tentativas
 
 | Hipótese | Ensaio | Resultado medido | Destino |
