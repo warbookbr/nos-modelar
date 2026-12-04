@@ -86,6 +86,23 @@ describe('os passos gerados em disco', () => {
     expect(readdirSync(cache)).toEqual([]);
   });
 
+  it('o TOPO gerado vai ao disco com os passos: o segundo processo não o deriva, e a tabela mudada deriva de novo', () => {
+    const comTopo = (lado) => `export default { PARAMS: { lado: ${lado} }, get TOPO() { globalThis.topos = (globalThis.topos ?? 0) + 1; return { origem: 'o centro', canto: [this.PARAMS.lado, -0, 0] }; }, get PASSOS() { return [['cubo', { origemId: 1, lado: this.PARAMS.lado }]]; } };\n`;
+    const LER_TOPO = PROCESSO.replace('console.log(JSON.stringify({ passos: r.PASSOS, gerados }));', 'const topo = r.TOPO; r.TOPO; console.log(JSON.stringify({ topo, topos: globalThis.topos ?? 0, negativo: Object.is(topo.canto[1], -0) }));');
+    const rodar = (arq, cache) => { const r = spawnSync(process.execPath, ['--input-type=module', '-e', LER_TOPO, join(AQUI, 'importar-receita.mjs'), arq, cache, ''], { encoding: 'utf8' }); if (r.status !== 0) throw new Error(r.stderr); return JSON.parse(r.stdout.trim().split('\n').at(-1)); };
+    const { arq, cache } = novaPeca('topo', comTopo(1));
+    const primeiro = rodar(arq, cache);
+    expect(primeiro.topos).toBe(1);
+    const segundo = rodar(arq, cache);
+    expect(segundo.topos).toBe(0);
+    expect(segundo.topo).toEqual(primeiro.topo);
+    expect(segundo.negativo).toBe(true);
+    writeFileSync(arq, comTopo(2));
+    const mudado = rodar(arq, cache);
+    expect(mudado.topos).toBe(1);
+    expect(mudado.topo.canto[0]).toBe(2);
+  });
+
   it('a assinatura das fontes cobre os .json da pasta da peça e as versões das bibliotecas (package-lock.json)', () => {
     const { arq } = novaPeca('e', receita(1));
     const antes = assinaturaDaEntrada(arq);

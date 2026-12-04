@@ -216,6 +216,17 @@ O que as fatias 4 e 7, como estão escritas, alcançam na troca do pisca. O prod
 | guarda | 89,9 s | uns 89 s | uns 43 s | uns 31 s |
 | captura | 92,6 s | uns 55 s | uns 44 s | uns 33 s |
 
+## O `TOPO` guardado em disco com os passos (2026-12-04)
+
+Pela decisão da pessoa sobre a nova ordem, o primeiro item foi o `TOPO`: `receitaLida` passou a tratar o getter `TOPO` como trata `PASSOS`, guardado pelo texto de `PARAMS` e, com a assinatura das fontes, em `tmp/cache-de-medida/`. O teste de `importar-receita-passos-em-disco.test.mjs` prova que o segundo processo não deriva o `TOPO`, que o zero negativo volta igual e que a tabela mudada deriva de novo; sem o `TOPO` na lista, ele acusa duas derivações onde espera uma. Medido na mesma cópia, a captura sem mudança, do comando ao resultado:
+
+| Medida | Antes | Depois |
+| --- | --- | --- |
+| captura sem mudança | 50,5 s | 42,5 s e 39,6 s |
+| ativação: `TOPO`, impressão e neutro em texto | 14,9 s | 2,6 s e 2,3 s |
+
+A imagem saiu igual byte a byte à de antes, e o `descrever` igual ao gravado, menos o tempo do passo no aviso da chapa inteira. Na troca do pisca o `TOPO` já sai derivado da geração dos passos, e nada muda.
+
 ## Tentativas
 
 | Hipótese | Ensaio | Resultado medido | Destino |

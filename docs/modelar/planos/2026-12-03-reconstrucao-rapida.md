@@ -126,6 +126,8 @@ Em 2026-12-04 a revisão adversarial da mudança só de porta e da medida achou 
 
 Em 2026-12-04, pela decisão de atacar primeiro o custo fixo, o custo de cada fase foi medido antes de mudar código, numa cópia da lataria pesada, no `descrever`, na guarda e na captura, sem mudança e com a troca do pisca ([banco de provas](../banco-de-provas/reconstrucao-rapida-2026-12-03/README.md)). A subida (o Node, o import das ferramentas e da receita, o servidor e o navegador) soma menos de 6 s; no `descrever` e na guarda o que se chamava de custo fixo são as medidas por parte e por par (48 s de 50 a 52 s sem mudança), e na captura sem mudança a ativação (8,4 s da primeira leitura do `TOPO` e o neutro em texto de 129 MB), o modelo inteiro montado na página (15 s) e a leitura do estado (7 s). Na troca do pisca, a geração dos passos leva de 23 a 25 s por comando, e num processo que já gerou a receita original a cópia com a tabela mudada gera em 23,4 s: o residente não a encurta. O produto guardado pela impressão do neutro zera o comando sem mudança, mas não a troca, em que as medidas inteiras voltam a rodar; pela projeção registrada, a troca do pisca fica perto de 30 s no fim do plano mesmo com a memória por parte e por par, e só chega a uns 21 s se a geração também cair. A implementação das fatias 4 e 7 parou aqui e voltou à pessoa com os números.
 
+Em 2026-12-04, pela nova ordem aprovada, o `TOPO` passou a ser guardado em disco junto com os passos (`receitaLida`), e a captura sem mudança da lataria pesada foi de 50,5 s para uns 40 s, com a ativação de 14,9 s para 2,4 s e a imagem igual byte a byte ([banco de provas](../banco-de-provas/reconstrucao-rapida-2026-12-03/README.md)).
+
 ## Fechamento
 
 Preencher ao concluir ou cancelar.

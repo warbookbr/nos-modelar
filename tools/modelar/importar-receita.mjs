@@ -278,7 +278,10 @@ export function esquecerPassosEmDisco(arquivo, { pasta = PASTA_DOS_PASSOS } = {}
 
 const LIDA = Symbol('receita-lida');
 const LIDAS = new WeakMap();
-const GERADOS = ['PASSOS', 'CHAMADAS_COMPOSICOES'];
+/* O `TOPO` ENTRA COMO OS PASSOS (plano da reconstrução rápida, decisão de 2026-12-04): o getter da lataria pesada do carro deriva a
+   chapa de novo a cada leitura, e a primeira leitura com os passos vindos do disco levava 8,4 s na ativação da bancada. Como os passos,
+   ele é guardado pelo texto de `PARAMS` e, com a assinatura das fontes, em disco; o `TOPO` que não é dado simples não vai ao disco. */
+const GERADOS = ['PASSOS', 'CHAMADAS_COMPOSICOES', 'TOPO'];
 
 function textoDosParams(dono) {
   try { return JSON.stringify(dono.PARAMS ?? null) ?? 'undefined'; } catch { return null; }
