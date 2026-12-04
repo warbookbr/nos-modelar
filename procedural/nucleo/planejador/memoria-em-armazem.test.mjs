@@ -123,9 +123,18 @@ describe('o ponto que sairia logo ao entrar não é serializado', () => {
   }
   it('com o índice cheio, o passo barato não vira ponto e o custo dele passa ao seguinte', () => {
     const { pontos, memoria } = dirigir([5, 9, 1, 7]);
-    expect(pontos).toEqual([[1, 9], [3, 8]]);
+    expect(pontos).toEqual([[1, 14], [3, 8]]);   // o 0 saiu, e o custo dele passou ao 1
     expect(memoria.estatisticas.naoSerializados).toBe(1);
     expect(memoria.estatisticas.guardados).toBe(3);
+  });
+  it('o fim barato da receita fica com pontos: o custo de quem sai passa ao seguinte, e o critério é o tempo desde o último ponto', () => {
+    /* dois passos caros e depois doze baratos: sem a soma, os baratos saíam um a um e o fim ficava sem ponto nenhum antes dos dois últimos */
+    const { pontos } = dirigir([30, 20, ...Array(12).fill(5)], { maximo: 3, limiarDeCustoMs: 9 });
+    const passos = pontos.map(([p]) => p);
+    expect(passos.length).toBe(3);
+    expect(Math.max(...passos)).toBeGreaterThanOrEqual(8);
+    /* o maior trecho que uma edição refaz, do ponto anterior a ela, fica perto do custo de um dos passos caros */
+    expect(Math.max(...pontos.map(([, c]) => c))).toBeLessThanOrEqual(50);
   });
   it('os dois últimos passos e o de antes da divergência entram sempre', () => {
     const memoria = criarMemoriaEmArmazem({ armazem: armazemComDisco(), serializar: serialize, desserializar: deserialize, versao: 'v1', rotulo: 'r', maximo: 1, limiarDeCustoMs: 0 });
