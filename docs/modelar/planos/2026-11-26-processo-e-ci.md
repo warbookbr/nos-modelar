@@ -83,4 +83,6 @@ Em 2026-11-29, no fechamento do plano da booleana conferida por volume, o `terri
 
 Em 2026-12-03 o seletor dos gates locais passou a rodar, junto com o grafo de imports, os testes que o registro de leituras diz lerem pelo `fs` um arquivo de código mudado: `tools/ci/geradores-sem-pacote.test.mjs` lê o gerador do dossiê e segue os imports pelo texto, o `vitest related` não o achava, e a importação de vite e playwright na cadeia dele só reprovou no CI (corrigida em e03a2d66). Sem registro completo, o código mudado roda o modo inteiro.
 
+Em 2026-12-04, atrito para a fatia 6: um teste quebrado pelo envio do custo fixo da reconstrução rápida (`tools/modelar/entrada-de-medida.test.mjs`, que está em `TESTES_LENTOS`) passou pela bateria local verde, porque ela deixa os testes lentos ao CI, e só o agente o achou depois. Com a bateria local reduzida pela separação por risco, a fatia 6 passa a rodar localmente os testes lentos que importam um arquivo mudado no envio, pelo mesmo registro de leituras do seletor.
+
 ## Fechamento
