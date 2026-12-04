@@ -3627,6 +3627,10 @@ export const ESCRITA_DAS_OPERACOES = Object.freeze({
   rotaciona: { V: 'alvos', F: 'nada' },
   transladar: { V: 'alvos', F: 'nada' },
   arranja: { V: 'acrescenta', F: 'acrescenta' },
+  /* `espelha` só cria: os vértices espelhados e as faces espelhadas saem por `addV` e `addF`, a posição nova é cópia (`p.slice()`) e os
+     atributos vão só para a face nova; o vértice no plano é soldado (o mesmo id, sem escrita). Na lataria do carro eram 40 passos que
+     comparavam as 360 mil entradas da peça cada um (plano da reconstrução rápida, item recebido do laço) */
+  espelha: { V: 'acrescenta', F: 'acrescenta' },
   publicarPorta: { V: 'nada', F: 'nada' },
   pesar: { V: 'nada', F: 'nada' },
 });
@@ -3774,6 +3778,10 @@ export function nucleo(PASSOS, PARAMS = {}, TOPO = {}, MATERIAIS = {}, ESQUELETO
   if (memoria) st.leiturasDoContexto = contextoLido.leituras;
 
   const modoRetrato = OPCOES.retrato ?? 'rapido';
+  /* `OPCOES.escritaDeclarada` confere outra tabela no lugar de `ESCRITA_DAS_OPERACOES` (a declaração proposta, ou a errada plantada de
+     propósito num teste), e só vale com o retrato 'conferido', que recusa a divergência: a tabela de fora nunca muda o que o núcleo devolve */
+  if (OPCOES.escritaDeclarada != null && modoRetrato !== 'conferido') throw new Error("oficina: 'escritaDeclarada' só vale com retrato: 'conferido'");
+  const tabelaDeEscrita = OPCOES.escritaDeclarada ?? ESCRITA_DAS_OPERACOES;
   const registrarLeitura = OPCOES.leitura === 'conferido' || typeof OPCOES.aoLer === 'function';
   let retrato = null;
   /* `recursos`: o que o ambiente deu ao processo e muda o resultado de um passo (a Manifold carregada ou não). Entra na chave, de modo que
@@ -3864,7 +3872,7 @@ export function nucleo(PASSOS, PARAMS = {}, TOPO = {}, MATERIAIS = {}, ESQUELETO
     const pose = comPassoNoErro(i, op, args, () => lerPoseDeCriacao(st, i, op, args));
     if (pose === undefined) return;          // inválida: já gritou, nada construído
     const antes = pose ? new Set(st.V.keys()) : null;
-    const escrita = modoRetrato === 'completo' || registrada.executar !== OPS[registrada.nome] ? undefined : ESCRITA_DAS_OPERACOES[registrada.nome];
+    const escrita = modoRetrato === 'completo' || registrada.executar !== OPS[registrada.nome] ? undefined : tabelaDeEscrita[registrada.nome];
     st.alvosF = escrita?.F === 'alvos' ? new Set() : null;
     st.alvosV = escrita?.V === 'alvos' ? new Set() : null;
     /* 'tocados': a operação cria, apaga e altera entradas de qualquer jeito (as booleanas, a abertura por contorno, a limpeza de lascas). O despacho

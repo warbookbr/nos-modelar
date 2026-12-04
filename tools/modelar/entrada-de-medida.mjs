@@ -18,7 +18,7 @@
  * parâmetros (`--params`), que entra na chave pelo que a chave já encadeia (o dicionário da receita, os aliases e o conteúdo de cada
  * passo), e recusam a receita que lê a tabela dos parâmetros direto, fora de `this.PARAMS`. */
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statfsSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { basename, dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { deserialize, serialize } from 'node:v8';
@@ -36,16 +36,26 @@ export const PASTA_DO_CACHE = join(RAIZ, 'tmp', 'cache-de-medida');
 function lerDoCache(pasta, chave, rotulo) {
   try { const v = deserialize(readFileSync(join(pasta, `${rotulo}-${chave}.v8`))); return v?.versao === VERSAO_DO_CACHE ? v.dado : null; } catch { return null; }
 }
-function gravarNoCache(pasta, chave, rotulo, dado) {
+/* a execução guardada não é gravada se deixaria o disco com menos que isto livre (a mesma reserva do cache por prefixo, em
+   `armazem-em-pasta.mjs`): a da lataria pesada do carro tem uns 90 MB */
+export const RESERVA_DO_DISCO_DA_MEDIDA = 512 * 1024 * 1024;
+const livreNoDisco = (pasta) => { try { const s = statfsSync(pasta); return Number(s.bavail) * Number(s.bsize); } catch { return Infinity; } };
+export function gravarNoCache(pasta, chave, rotulo, dado, { livre = livreNoDisco, reserva = RESERVA_DO_DISCO_DA_MEDIDA } = {}) {
   try {
     mkdirSync(pasta, { recursive: true });
     const destino = join(pasta, `${rotulo}-${chave}.v8`);
     const parcial = `${destino}.${process.pid}.parcial`;
-    writeFileSync(parcial, serialize({ versao: VERSAO_DO_CACHE, dado }));
+    const bytes = serialize({ versao: VERSAO_DO_CACHE, dado });
+    /* uma entrada guarda só a montagem da última versão do arquivo dela: as de outra chave saem antes de gravar, e o que ocupavam conta como livre */
+    const outras = readdirSync(pasta).filter((f) => f.startsWith(`${rotulo}-`) && f.endsWith('.v8') && f !== `${rotulo}-${chave}.v8`);
+    let anterior = 0;
+    for (const f of outras) { try { anterior += statSync(join(pasta, f)).size; } catch { /* saiu */ } }
+    if (livre(pasta) + anterior - bytes.length < reserva) return false;
+    for (const f of outras) { try { unlinkSync(join(pasta, f)); } catch { /* outra rodada pode tê-lo apagado */ } }
+    writeFileSync(parcial, bytes);
     renameSync(parcial, destino);
-    /* uma entrada guarda só a montagem da última versão do arquivo dela: as de outra chave saem */
-    for (const f of readdirSync(pasta)) if (f.startsWith(`${rotulo}-`) && f !== `${rotulo}-${chave}.v8` && f.endsWith('.v8')) { try { unlinkSync(join(pasta, f)); } catch { /* outra rodada pode tê-lo apagado */ } }
-  } catch { /* o cache é conveniência: sem disco, a medida continua sem ele */ }
+    return true;
+  } catch { return false; /* o cache é conveniência: sem disco, a medida continua sem ele */ }
 }
 const rotuloDe = (abs, opcao) => `${basename(abs).replace(/[^A-Za-z0-9._-]/g, '_')}.${createHash('sha256').update(abs).digest('hex').slice(0, 6)}.o${opcao}`;
 

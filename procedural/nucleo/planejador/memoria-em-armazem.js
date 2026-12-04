@@ -31,6 +31,12 @@
  *     receita, para a mesma receita outra vez e a edição do último passo, e o passo antes do primeiro que mudou desde a execução anterior,
  *     para a edição seguinte no mesmo lugar recomeçar dali. O tempo decide só onde guardar, nunca o resultado;
  *   - `todoPasso`: guardar depois de cada passo, e `passosGuardados`: guardar só depois destes índices, para as provas;
+ *   - `tetoDeBytes`: o tamanho somado, em bytes, que os pontos do índice da receita podem ocupar (infinito por padrão). Passou dele, sai
+ *     ponto pela mesma ordem do `maximo`, e o ponto que sozinho passa do teto não é gravado;
+ *   - `reservaDeBytes`: o que o disco tem de manter livre depois de gravar o ponto (0 por padrão), quando o armazém sabe dizer o livre
+ *     (`livreBytes()`). Sem espaço, sai ponto do índice pela mesma ordem, contando o que ele libera; se nem sem os outros o ponto cabe,
+ *     ele não é gravado e nenhum outro sai. A conta é feita antes de apagar ou gravar qualquer coisa (plano da reconstrução rápida: na
+ *     lataria pesada do carro cada ponto tinha de 28 a 76 MB, e os 16 do padrão passavam do disco livre da máquina);
  *   - `somenteLeitura`: lê os pontos e não guarda nenhum (o processo de vida longa cujo código no disco mudou depois que ele o importou).
  * Todo nome no armazém começa pela marca da versão (`v<12 hex>-`), de modo que a limpeza apaga o que é de outra versão sem ler nada.
  * O índice guarda a cadeia de chaves da última execução (`ultimaCadeia`), que o núcleo compara com a da execução nova.
@@ -70,6 +76,7 @@ export function limparOutrasVersoes(armazem, versao) {
 export function criarMemoriaEmArmazem({
   armazem, serializar, desserializar, desserializarDevolveCopia = false, versao, rotulo,
   maximo = undefined, limiarDeCustoMs = 250, todoPasso = false, passosGuardados = null, somenteLeitura = false,
+  tetoDeBytes = Infinity, reservaDeBytes = 0,
 }) {
   if (!armazem || typeof armazem.ler !== 'function' || typeof armazem.gravar !== 'function' || typeof armazem.apagar !== 'function') {
     throw new TypeError('memória em armazém: o armazém precisa de ler, gravar e apagar');
@@ -80,8 +87,10 @@ export function criarMemoriaEmArmazem({
   const limite = maximo === undefined ? (todoPasso ? Infinity : 16) : maximo;
   if (!(limite === Infinity || (Number.isSafeInteger(limite) && limite >= 1))) throw new TypeError(`memória em armazém: maximo precisa ser inteiro de 1 em diante ou infinito, recebi ${JSON.stringify(maximo)}`);
   if (!(Number.isFinite(limiarDeCustoMs) && limiarDeCustoMs >= 0)) throw new TypeError(`memória em armazém: limiarDeCustoMs precisa ser um número finito de 0 em diante, recebi ${JSON.stringify(limiarDeCustoMs)}`);
+  if (!(tetoDeBytes === Infinity || (Number.isSafeInteger(tetoDeBytes) && tetoDeBytes >= 1))) throw new TypeError(`memória em armazém: tetoDeBytes precisa ser inteiro de 1 em diante ou infinito, recebi ${JSON.stringify(tetoDeBytes)}`);
+  if (!(Number.isSafeInteger(reservaDeBytes) && reservaDeBytes >= 0)) throw new TypeError(`memória em armazém: reservaDeBytes precisa ser inteiro de 0 em diante, recebi ${JSON.stringify(reservaDeBytes)}`);
   const guardados = Array.isArray(passosGuardados) ? new Set(passosGuardados) : null;
-  const estatisticas = { guardados: 0, restaurados: 0, recusados: 0, lidos: 0, falhas: 0, descartados: 0 };
+  const estatisticas = { guardados: 0, restaurados: 0, recusados: 0, lidos: 0, falhas: 0, descartados: 0, semEspaco: 0, naoSerializados: 0 };
   /* o tempo acumulado dos passos que rodaram desde o último ponto que `deveGuardar` aceitou, e o custo de cada passo aceito */
   let acumulado = 0;
   let ultimoPasso = -1;
@@ -107,6 +116,29 @@ export function criarMemoriaEmArmazem({
     if (typeof armazem.trancar === 'function') { try { armazem.trancar(nomeDoIndice, fazer); } catch { estatisticas.falhas += 1; return false; } } else fazer();
     return resultado;
   };
+  /* o ponto novo, de custo `custo`, seria o primeiro a sair do índice pela ordem do descarte? */
+  const sairiaAoEntrar = (custo) => {
+    const indice = lerIndice();
+    const daCadeia = new Set(Array.isArray(indice.cadeia) ? indice.cadeia : []);
+    const estimado = indice.pontos.reduce((m, p) => Math.max(m, p.bytes ?? 0), 0);
+    const novo = { custo, bytes: estimado, novo: true };
+    const pontos = [...indice.pontos, novo];
+    let soma = pontos.reduce((s, p) => s + (p.bytes ?? 0), 0);
+    while (pontos.length > limite || soma > tetoDeBytes) {
+      let sai = -1;
+      for (let k = 0; k < pontos.length; k += 1) {
+        const p = pontos[k];
+        if (sai < 0) { sai = k; continue; }
+        const q = pontos[sai];
+        const pFora = !p.novo && !daCadeia.has(p.chave), qFora = !q.novo && !daCadeia.has(q.chave);
+        if (pFora !== qFora ? pFora : (p.custo ?? 0) < (q.custo ?? 0)) sai = k;
+      }
+      if (pontos[sai].novo) { estatisticas.naoSerializados += 1; return true; }
+      soma -= pontos[sai].bytes ?? 0;
+      pontos.splice(sai, 1);
+    }
+    return false;
+  };
   return {
     estatisticas,
     somenteLeitura,
@@ -120,7 +152,13 @@ export function criarMemoriaEmArmazem({
       if (i <= ultimoPasso) acumulado = 0;
       ultimoPasso = i;
       acumulado += Number.isFinite(ms) && ms > 0 ? ms : 0;
-      const sim = guardados ? guardados.has(i) : todoPasso || ms >= limiarDeCustoMs || antesDaDivergencia === true || i >= total - 2;
+      const forcado = antesDaDivergencia === true || i >= total - 2;
+      const sim = guardados ? guardados.has(i) : todoPasso || ms >= limiarDeCustoMs || forcado;
+      /* O PONTO QUE SAIRIA LOGO AO ENTRAR NÃO É SERIALIZADO. Com o índice cheio, o ponto novo de menor custo era copiado (a serialização
+         do estado inteiro, de 0,3 a 1 s na lataria pesada do carro) e gravado para tirar outro: na execução fria da lataria, 83 pontos
+         para ficar com 16, 58 s de 175. A conta é a do descarte de `guardar`, com o ponto novo entre os que podem sair e o tamanho dele
+         estimado pelo maior do índice; quem sai no lugar dele é o mesmo que sairia depois. O custo dele passa ao próximo ponto. */
+      if (sim && !guardados && !todoPasso && !forcado && sairiaAoEntrar(acumulado)) return false;
       if (sim) { custoDoPasso.set(i, acumulado); acumulado = 0; }
       return sim;
     },
@@ -144,22 +182,38 @@ export function criarMemoriaEmArmazem({
       let bytes;
       try { bytes = serializar({ formato: FORMATO, versao, chave, passo, estado }); } catch { estatisticas.falhas += 1; return false; }
       const custo = custoDoPasso.get(passo) ?? 0;
+      const tamanho = bytes?.byteLength ?? bytes?.length ?? 0;
       const gravou = trancado((indice) => {
-        try { armazem.gravar(nome, bytes); } catch { estatisticas.falhas += 1; return false; }
-        indice.pontos = [...indice.pontos.filter((p) => p.nome !== nome), { nome, passo, chave, custo }];
+        /* a conta vem antes de apagar ou gravar: os pontos que saem pela ordem do descarte, até o índice caber no máximo, no teto e no
+           disco livre; o que tinha o mesmo nome é regravado e libera o que ocupava */
+        const novo = { nome, passo, chave, custo, bytes: tamanho };
+        const mesmo = indice.pontos.find((p) => p.nome === nome);
+        const pontos = [...indice.pontos.filter((p) => p.nome !== nome), novo];
         const daCadeia = new Set(Array.isArray(indice.cadeia) ? indice.cadeia : []);
-        while (indice.pontos.length > limite) {
+        let livre = Infinity;
+        if (reservaDeBytes > 0 && typeof armazem.livreBytes === 'function') { try { livre = armazem.livreBytes(); } catch { livre = Infinity; } }
+        let liberados = mesmo?.bytes ?? 0;
+        let soma = pontos.reduce((s, p) => s + (p.bytes ?? 0), 0);
+        const saem = [];
+        while (pontos.length > limite || soma > tetoDeBytes || livre + liberados - tamanho < reservaDeBytes) {
           /* o que sai: fora da cadeia atual antes, depois o de menor custo, e no empate o mais velho; o ponto que acabou de entrar fica */
           let sai = -1;
-          for (let k = 0; k < indice.pontos.length - 1; k += 1) {
-            const p = indice.pontos[k];
+          for (let k = 0; k < pontos.length - 1; k += 1) {
+            const p = pontos[k];
             if (sai < 0) { sai = k; continue; }
-            const q = indice.pontos[sai];
+            const q = pontos[sai];
             const pFora = !daCadeia.has(p.chave), qFora = !daCadeia.has(q.chave);
             if (pFora !== qFora ? pFora : (p.custo ?? 0) < (q.custo ?? 0)) sai = k;
           }
-          apagar(indice.pontos.splice(sai, 1)[0].nome);
+          if (sai < 0) { estatisticas.semEspaco += 1; return false; }
+          const [p] = pontos.splice(sai, 1);
+          saem.push(p);
+          soma -= p.bytes ?? 0;
+          liberados += p.bytes ?? 0;
         }
+        for (const p of saem) apagar(p.nome);
+        try { armazem.gravar(nome, bytes); } catch { estatisticas.falhas += 1; indice.pontos = indice.pontos.filter((p) => !saem.includes(p)); return false; }
+        indice.pontos = pontos;
         return true;
       });
       if (gravou === true) estatisticas.guardados += 1;

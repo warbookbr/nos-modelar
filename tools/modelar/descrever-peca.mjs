@@ -36,7 +36,7 @@ import { medirFaceDegenerada, medirTrianguloFino, medirSerrilhadoDaCostura } fro
 import { medirEspessuraDaParede } from './reguas-de-malha/espessura-de-parede.mjs';
 import { dobraDaReceita, textoDaDobra } from './dobra-da-superficie.mjs';
 import { textoDoAchado, vincoOcultoDaReceita } from './vinco-oculto.mjs';
-import { importarReceita, receitaDoModulo } from './importar-receita.mjs';
+import { importarReceita, receitaDoModulo, receitaLida } from './importar-receita.mjs';
 import { avisarReferenciasLocaisAusentes, mensagemDeReferenciasAusentes, referenciasDoPlano } from './referencias-do-plano.mjs';
 import { resolverCaminhoReceita } from './resolver-caminho-receita.mjs';
 import { iniciarRegistro } from './diario.mjs';
@@ -506,7 +506,12 @@ export async function descreverPecaReutilizavel({
       return falha(`PEÇA NÃO CARREGOU\n  ${peca}: ${erro.message}`);
     }
   }
-  const receita = receitaDoModulo(modulo);
+  /* COM O CACHE, OS PASSOS LIDOS UMA VEZ E GUARDADOS EM DISCO, COMO NA GUARDA (plano da reconstrução rápida): o `descrever` sozinho
+     gerava os passos a cada comando, 34 s na lataria pesada do carro mesmo com a execução lida de `tmp/cache-de-medida/`. A receita
+     importada aqui pede a cópia lida (`receitaLida`) com a assinatura das fontes; `--sem-cache` e o módulo entregue pronto seguem sem ela. */
+  const receita = cachePorPrefixo && moduloFornecido === null && caminhoReceita
+    ? receitaLida(receitaDoModulo(modulo), { chaveDasFontes: true, arquivo: caminhoReceita })
+    : receitaDoModulo(modulo);
   if (!Array.isArray(receita.PASSOS) && !Array.isArray(receita.CHAMADAS_COMPOSICOES)) {
     return falha(
       `PEÇA SEM ENVELOPE DA OFICINA\n  '${peca}' não exporta PASSOS nem CHAMADAS_COMPOSICOES.`

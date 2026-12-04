@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { divergenciaDaImpressao } from '../../procedural/nucleo/planejador/impressao-do-neutro.js';
 import { executarReceita } from '../../src/autoria/executar-receita.js';
 import { deserialize, serialize } from 'node:v8';
-import { ErroDeEntrada, PASTA_DO_CACHE, assinaturaConfiavel, assinaturaDaEntrada, executarReceitaGuardada, avisoDeCache, avisoDoCachePorPasso, executarComCachePorPasso, leiturasDiretasDaTabela, lerEntradaDeMedida, lerParams, opcaoDaLinha, receitaComParams } from './entrada-de-medida.mjs';
+import { ErroDeEntrada, PASTA_DO_CACHE, RESERVA_DO_DISCO_DA_MEDIDA, gravarNoCache, assinaturaConfiavel, assinaturaDaEntrada, executarReceitaGuardada, avisoDeCache, avisoDoCachePorPasso, executarComCachePorPasso, leiturasDiretasDaTabela, lerEntradaDeMedida, lerParams, opcaoDaLinha, receitaComParams } from './entrada-de-medida.mjs';
 import { exportarArquivoObj, semFaceSemArea } from './exportar-obj.mjs';
 import { comoCLI as lascas } from './lasca.mjs';
 import { vistasDeSuperficie } from './vistas-de-superficie.mjs';
@@ -478,5 +478,24 @@ describe('--params: a variante de parâmetros e as recusas', () => {
     expect(pontosRecusados.status).toBe(2);
     expect(pontosRecusados.stderr).toMatch(/conferir-pontos: --params recusado: .*lê a tabela dos parâmetros direto/);
     } finally { rmSync(dentro, { recursive: true, force: true }); }
+  });
+});
+
+describe('a execução guardada respeita a reserva do disco (plano da reconstrução rápida)', () => {
+  it('não grava o que deixaria o disco abaixo da reserva, conta a entrada anterior da receita como livre e a tira antes de gravar', () => {
+    const pasta = mkdtempSync(join(tmpdir(), 'reserva-medida-'));
+    try {
+      const dado = { x: 'y'.repeat(10_000) };
+      const tamanho = serialize({ versao: 'qualquer', dado }).length;
+      expect(gravarNoCache(pasta, 'a', 'r', dado, { livre: () => 100, reserva: 50 })).toBe(false);
+      expect(readdirSync(pasta)).toEqual([]);
+      expect(gravarNoCache(pasta, 'a', 'r', dado, { livre: () => tamanho * 3, reserva: tamanho })).toBe(true);
+      /* a nova, do mesmo tamanho, só cabe contando a anterior que sai */
+      expect(gravarNoCache(pasta, 'b', 'r', dado, { livre: () => tamanho + tamanho / 2, reserva: tamanho })).toBe(true);
+      expect(readdirSync(pasta)).toEqual(['r-b.v8']);
+      expect(gravarNoCache(pasta, 'c', 'r', dado, { livre: () => 0, reserva: tamanho * 10 })).toBe(false);
+      expect(readdirSync(pasta)).toEqual(['r-b.v8']);
+      expect(RESERVA_DO_DISCO_DA_MEDIDA).toBe(512 * 1024 * 1024);
+    } finally { rmSync(pasta, { recursive: true, force: true }); }
   });
 });

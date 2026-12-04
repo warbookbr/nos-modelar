@@ -237,3 +237,39 @@ describe('receitas reais do acervo: o atalho devolve a procedência da conta com
     expect(completo.procedencia.passos.length).toBeGreaterThan(0);
   }, 60_000);
 });
+
+describe('espelha declara a escrita (só acrescenta)', () => {
+  it('espelho de tudo, de uma seleção, estrutural, com face no plano e atributos depois, com a procedência da conta completa', () => {
+    const passos: Passo[] = [
+      ['cubo', { origemId: 1, lado: 1, em: [1, 0, 0] }], ['cubo', { origemId: 2, lado: 1 }],
+      ['material', { usa: 'a', sel: o('cubo', 1) }], ['parte', { nome: 'corpo', sel: o('cubo', 1) }],
+      ['espelha', { eixo: 'x', pos: 0, origemId: 3, derivaDe: o('cubo', 1).origem, sel: o('cubo', 1) }],
+      ['espelha', { eixo: 'x', pos: 0.5, sel: o('cubo', 2) }],          // cubo de 0 a 1 em x: o plano corta faces e solda vértices
+      ['espelha', { eixo: 'y' }],                                       // tudo
+      ['espelha', { eixo: 'z', faces: [9999] }], ['espelha', { eixo: 'w' }],   // recusas
+      ['material', { usa: 'b', sel: o('espelha', 3) }], ['transladar', { d: [0, 1, 0], sel: o('espelha', 3) }],
+    ];
+    const n = igualNosTresCaminhos({ PASSOS: passos, MATERIAIS });
+    const doPasso = (k: number) => n.procedencia.passos.find((p: any) => p.passo === k)?.saidas;
+    expect(doPasso(4)?.faces.length).toBe(6);
+    expect(doPasso(6)?.faces.length).toBeGreaterThan(12);
+  });
+
+  it.each(['empilhadeira/torre', 'aviao/asas'])('receita do acervo com espelha: %s', async (nome) => {
+    const receita = receitaDoModulo(await importarReceita(resolverCaminhoReceita(nome)));
+    const entrada = entradaDaReceita(receita) as unknown as Entrada;
+    expect(entrada.PASSOS.some((p) => p[0] === 'espelha')).toBe(true);
+    igualNosTresCaminhos(entrada);
+  }, 60_000);
+
+  it('defeito plantado: a declaração errada é recusada pelo modo conferido, e a tabela de fora só vale com ele', () => {
+    const passos: Passo[] = [['cubo', { origemId: 1, lado: 1, em: [1, 0, 0] }], ['moveV', { v: 0, d: [0, 1, 0] }], ['espelha', { eixo: 'x' }]];
+    const rodarCom = (escritaDeclarada: object, retrato = 'conferido') => nucleo(passos as any, {}, {}, {}, null, [], { retrato, escritaDeclarada });
+    /* `moveV` escreve no lugar: declarada como só acrescenta, a conta rápida esconde o vértice movido */
+    expect(() => rodarCom({ ...ESCRITA_DAS_OPERACOES, moveV: { V: 'acrescenta', F: 'acrescenta' } })).toThrow(/rastreio declarado de 'moveV' divergiu/);
+    /* `espelha` cria: declarada como sem escrita, o tamanho do mapa não fecha e o atalho desiste para a conta completa, sem divergência */
+    expect(() => rodarCom({ ...ESCRITA_DAS_OPERACOES, espelha: { V: 'nada', F: 'nada' } })).not.toThrow();
+    expect(() => rodarCom(ESCRITA_DAS_OPERACOES)).not.toThrow();
+    expect(() => rodarCom(ESCRITA_DAS_OPERACOES, 'rapido')).toThrow(/escritaDeclarada' só vale com retrato: 'conferido'/);
+  });
+});

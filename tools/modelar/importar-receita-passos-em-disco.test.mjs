@@ -3,7 +3,7 @@
  * tabela e das fontes, e o processo seguinte os lê do disco com a mesma serialização exata. O processo seguinte é um processo de verdade,
  * e a corrida da revisão (a fonte salva entre a importação e a gravação) é presa aqui. */
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
@@ -86,4 +86,23 @@ describe('os passos gerados em disco', () => {
     expect(comJson.chave).not.toBe(antes.chave);
     expect([...comJson.marcas.keys()].some((f) => f.endsWith('package-lock.json'))).toBe(true);
   });
+});
+
+describe('o descrever com o cache lê os passos do disco (plano da reconstrução rápida)', () => {
+  /* o descrever sozinho gerava os passos a cada comando, mesmo com a execução lida do cache: 34 s na lataria pesada do carro */
+  const RECEITA = join(AQUI, '../../procedural/pecas/trator-sirene/receita.js');
+  function descrever(...extra) {
+    const saida = join(area, `leituras-${Math.random().toString(36).slice(2)}.json`);
+    const r = spawnSync(process.execPath, ['--import', join(AQUI, 'guardas/contar-leituras-dos-passos.mjs'), join(AQUI, 'descrever-peca.mjs'), 'trator-sirene', ...extra],
+      { encoding: 'utf8', env: { ...process.env, CONTAR_PASSOS_RECEITA: RECEITA, CONTAR_PASSOS_SAIDA: saida } });
+    return { ...JSON.parse(readFileSync(saida, 'utf8')), stdout: r.stdout };
+  }
+  it('o segundo processo não gera os passos, e a saída é a mesma; --sem-cache gera', () => {
+    const primeiro = descrever();
+    const segundo = descrever();
+    expect(segundo.getter).toBe(true);
+    expect(segundo.leituras).toBe(0);
+    expect(segundo.stdout).toBe(primeiro.stdout);
+    expect(descrever('--sem-cache').leituras).toBeGreaterThan(0);
+  }, 120_000);
 });
