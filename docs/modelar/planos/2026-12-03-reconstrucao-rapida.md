@@ -136,6 +136,8 @@ Em 2026-12-04 entrou a memória das medidas por parte e por par, chaveada pelo c
 
 Em 2026-12-04 a geração dos passos em paralelo foi medida antes de mudar: na lataria pesada ela tem só oito chamadas das duas funções, a rede da chapa numa chamada só de 7 a 8 s e seis `conformarNaChapa` de 1,2 a 2 s com a chapa inteira como argumento, e o paralelo rende no máximo uns 6 s de 23 s, pedindo o gerador da lataria e `conformar-na-chapa.js` e `gaiola-por-rede.js`, todos mudados no ramo `costura-do-vao` ([banco de provas](../banco-de-provas/reconstrucao-rapida-2026-12-03/README.md)). O item parou na medida e depende da pessoa.
 
+Em 2026-12-04 entraram `obterPeca`, a função única dos produtos da peça, com a descrição e o veredito guardados pelo conteúdo da receita, da pasta do objeto e das ferramentas, e o residente (`npm run residente`), que atende o `descrever`, a guarda com nomes e a captura por soquete local, recusa e encerra quando o código muda e encerra sozinho sem pedido ([banco de provas](../banco-de-provas/reconstrucao-rapida-2026-12-03/README.md)). Na lataria pesada, sem mudança, o `descrever` e a guarda caíram para menos de meio segundo e a captura com o residente para 7,2 s; na troca de forma, o `descrever` segue em uns 53 s (geração, execução e as medidas da parte mudada), a guarda logo depois em uns 7 s e a captura em 29,5 s com o residente. Mandar à página só as partes mudadas não entrou. O portão do acervo bateu nas 147 receitas, e o veredito da guarda saiu igual byte a byte ao gravado.
+
 ## Fechamento
 
 Preencher ao concluir ou cancelar.

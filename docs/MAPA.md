@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2603 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2611 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -3074,6 +3074,8 @@
 - `medidas-na-blocagem.js` — Medidas do `plano.medidas` do esboço lidas na blocagem do nível zero. O esboço mede cada medida declarada sobre as próprias formas (a caixa que envolve as fo…
 - `medidas-na-blocagem.test.js` — As medidas do plano lidas na blocagem do nível zero, sobre formas resolvidas escritas à mão (sem o módulo do esboço): a caixa de um eixo e a distância entre …
 - `medir-blocagem-nivel-zero.js` — Medida sobre a blocagem N2 de um andaime: compila com um alvo largo (que só serve para o orçamento e o contexto não atrapalharem) e mede, por volume, o volum…
+- `memoria-das-medidas.js` — memoria-das-medidas.js — a memória das medidas por parte e por par, chaveada pelo conteúdo de cada parte (plano da reconstrução rápida, decisão da pessoa de …
+- `memoria-das-medidas.test.mjs` — memoria-das-medidas.test.mjs — a memória das medidas por parte e por par dá a mesma saída do caminho sem ela, e mede de novo o que mudou: a parte mudada, o p…
 - `molduras-do-vao-casos-reais.test.mjs` — molduras-do-vao-casos-reais.test.mjs — a conferência da moldura em volta do vão em dois casos reais (fatia 20 do plano de ajustes no núcleo dos veículos).
 - `molduras-do-vao-chapa-cortada.test.mjs` — molduras-do-vao-chapa-cortada.test.mjs — a abertura de uma chapa que um corte em painéis atravessou (atrito 2 do RECEITA.md do sedã).
 - `molduras-do-vao.js` — molduras-do-vao.js — os vãos das chapas da peça: cada abertura declarada, e a moldura em volta de cada uma medida sobre a malha.
@@ -4261,6 +4263,8 @@
 - `aprovacao-da-familia.test.mjs` — aprovacao-da-familia.test.mjs — a camada mecânica da aprovação de uma família e o hash preso ao `aprovacao.json`. A prova: a família de fixture aprovada; a b…
 - `argumentos.mjs` — argumentos.mjs — leitura de linha de comando dos CLIs do Modelar, com a MESMA lei que o núcleo de autoria aplica a uma referência: bandeira desconhecida, amb…
 - `argumentos.test.ts` — Contratos mínimos do parser compartilhado e recusas pré-navegador.
+- `armazem-das-medidas.mjs` — armazem-das-medidas.mjs — o armazém em disco da memória das medidas por parte e por par (`src/autoria/memoria-das-medidas.js`).
+- `armazem-das-medidas.test.mjs` — armazem-das-medidas.test.mjs — o armazém em disco da memória das medidas: o processo seguinte lê o que o anterior mediu, a versão do código no nome e na chav…
 - `articulacao-na-montagem.test.mjs` — articulacao-na-montagem.test.mjs — a articulação sobre uma montagem v5 real: a folha da porta não declara pose, a posição sai do encaixe da porta `eixo-da-do…
 - `assinatura-da-malha.mjs` — assinatura-da-malha.mjs — a assinatura de cada parte e da peça inteira, e a comparação de duas rodadas.
 - `assinatura-da-malha.test.mjs` — assinatura-da-malha.test.mjs — a assinatura da malha por parte e da peça, e a comparação de duas rodadas.
@@ -4446,6 +4450,7 @@
 - `normais-lisas.test.ts` — normais-lisas.test.ts — a borda do furo serrilhava na bancada, e a peça não tinha culpa: o `freio-disco` já usa 12 lados no furo do prisioneiro e já marca a …
 - `objeto.mjs` — objeto.mjs — o estado das referências de um objeto que passa por mapa de partes e prancha de contornos, e o que vem a seguir.
 - `objeto.test.mjs` — objeto.test.mjs — a ferramenta lê cada etapa do fluxo no disco e aponta a primeira que falta.
+- `obter-peca.mjs` — obter-peca.mjs — a função única que devolve os produtos de uma peça (plano da reconstrução rápida, fatia 4).
 - `olhar-bancada-capturas.test.mjs` — olhar-bancada-capturas.test.mjs — `--capturas`, várias capturas numa abertura da bancada (plano do laço mais rápido, fatia 5): a lista lida e conferida, os a…
 - `olhar-bancada-visoes.test.mjs` — olhar-bancada-visoes.test.mjs — a captura por comando das visões de reflexo (`--visao`, `--largura-da-zebra`, `--angulo-da-zebra`, `--azimute`, `--enquadrar`).
 - `olhar-bancada.mjs` — olhar-bancada.mjs — serviço headless de vistas e sua CLI fina.
@@ -4490,6 +4495,7 @@
 - `preenchimento-da-rede.test.mjs` — preenchimento-da-rede.test.mjs — o diagnóstico do preenchimento pelas curvas vizinhas, medido nas chapas de prova e pela linha de comando.
 - `procedencia-check.mjs` — Gate N3: contrato reduzido e explícito de procedência da fonte de restrições.
 - `procedencia-check.test.mjs` — Provas do gate N3 para procedência de valores estruturais.
+- `produto-guardado.mjs` — produto-guardado.mjs — o produto de uma peça (a descrição do `descrever`, o veredito da guarda) guardado pelo conteúdo do que o define (plano da reconstrução…
 - `promessa-medida.mjs` — promessa-medida.mjs — duas promessas do PLANO que a malha responde por número, conferidas na medição da rodada.
 - `promessa-medida.test.mjs` — promessa-medida.test.mjs — os lados da revolução e a parte rente, medidos nos dois sentidos: em malhas de prova e nas cópias de ensaio da calibração do críti…
 - `proporcoes.mjs` — proporcoes.mjs — a fonte única das medidas de uma montagem, e a conferência de que os outros lugares a seguem.
@@ -4521,6 +4527,8 @@
 - `repositorio-autoria.test.ts` — Prova publicação imutável, falha recuperável e conflito explícito.
 - `repositorio-revalidacao.mjs` — repositorio-revalidacao.mjs — persistência R01 sobre o repositório transacional existente.
 - `repositorio-revalidacao.test.ts` — Provas R01: persistência canônica, retomada, idempotência e conflito.
+- `residente.mjs` — residente.mjs — o processo que fica vivo entre os comandos de uma cópia do repositório (plano da reconstrução rápida, fatia 7).
+- `residente.test.mjs` — residente.test.mjs — o residente atende só o comando do mesmo código, recusa e encerra quando o código muda, encerra sozinho sem pedido e com o pedido de par…
 - `resolucao-da-raiz.mjs` — resolucao-da-raiz.mjs — o pacote que a cópia isolada não tem vem da raiz do repositório principal.
 - `resolucao-da-raiz.test.mjs` — O pacote que a cópia isolada não tem vem da raiz do repositório principal (`resolucao-da-raiz.mjs`). O caso é o do atrito: um worktree sem `node_modules` rod…
 - `resolver-caminho-receita.mjs` — resolver-caminho-receita.mjs — localizador flexível de receitas com confinamento seguro
