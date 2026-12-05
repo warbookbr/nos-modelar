@@ -50,7 +50,7 @@ function lerBinarioDaSessao(caminho) {
 }
 
 /** O neutro por partes: `{ neutro, impressao, partes: { lidas, guardadas } }`. `ler(caminho)` dá os bytes (injetável para o teste). */
-export function lerNeutroPorPartes(citado, { ler = lerBinarioDaSessao, guardadas = PARTES_GUARDADAS, campos = CAMPOS_GUARDADOS } = {}) {
+export function lerNeutroPorPartes(citado, { ler = lerBinarioDaSessao, guardadas = PARTES_GUARDADAS, campos = CAMPOS_GUARDADOS, reservaDosCampos = null } = {}) {
   const cabeca = lerCabeca(ler(citado.arquivo));
   const usadas = new Map();
   let lidas = 0;
@@ -66,9 +66,20 @@ export function lerNeutroPorPartes(citado, { ler = lerBinarioDaSessao, guardadas
   guardadas.ultimas = new Set(usadas.keys());
   const daCabeca = new Set(cabeca.campos.map((c) => c.chave));
   for (const chave of [...campos.keys()]) if (!daCabeca.has(chave)) campos.delete(chave);
+  /* o campo é lido só quando pedido, e o arquivo dele pode ter saído da pasta antes disso (o teto da pasta das partes tira o que a cabeça
+     de agora não cita): sem o arquivo, o valor vem da receita executada aqui (`reservaDosCampos`), como a peça inteira viria */
+  const nomeDoCampo = new Map(cabeca.campos.map((c) => [c.chave, c.nome]));
   const neutro = montarNeutro(cabeca, usadas, {
     campo: (chave) => {
-      if (!campos.has(chave)) campos.set(chave, ler(`${citado.partes}/${chave}.bin`));
+      if (!campos.has(chave)) {
+        let bytes;
+        try { bytes = ler(`${citado.partes}/${chave}.bin`); } catch (erro) {
+          if (!reservaDosCampos) throw erro;
+          console.warn(`sessão: o campo ${nomeDoCampo.get(chave)} do neutro gravado não está mais na pasta (${erro?.message ?? erro}); vem da receita executada na página.`);
+          return reservaDosCampos(nomeDoCampo.get(chave));
+        }
+        campos.set(chave, bytes);
+      }
       return lerCampo(campos.get(chave));
     },
   });
@@ -78,12 +89,14 @@ export function lerNeutroPorPartes(citado, { ler = lerBinarioDaSessao, guardadas
 /* O neutro que a ativação gravou, quando é desta receita: `{ neutro, arquivo }`, ou `{ motivo, arquivo }` quando a página tem de executar.
    Só a impressão da entrada (o hash da receita) decide: o neutro de outra receita, ou de outra versão dela, é recusado. */
 function neutroGravadoDaSessao(payload, lerNeutro, lerPorPartes = lerNeutroPorPartes) {
+  let executado = null;
+  const reservaDosCampos = (nome) => { executado ??= executarReceita(payload.receita).neutro; return executado[nome]; };
   const citado = payload.neutro;
   if (!citado) return { motivo: 'a sessão não traz o neutro da ativação' };
   const arquivo = citado.arquivo ?? null;
   if (citado.formato !== FORMATO_DO_NEUTRO_EM_TEXTO && citado.formato !== FORMATO_DO_NEUTRO_POR_PARTES) return { motivo: `formato do neutro desconhecido (${JSON.stringify(citado.formato)})`, arquivo };
   let lido;
-  try { lido = citado.formato === FORMATO_DO_NEUTRO_POR_PARTES ? lerPorPartes(citado) : lerNeutro(arquivo); } catch (erro) { lido = { motivo: erro?.message ?? String(erro) }; }
+  try { lido = citado.formato === FORMATO_DO_NEUTRO_POR_PARTES ? lerPorPartes(citado, { reservaDosCampos }) : lerNeutro(arquivo); } catch (erro) { lido = { motivo: erro?.message ?? String(erro) }; }
   if (!lido?.neutro) return { motivo: lido?.motivo ?? 'o neutro não carregou', arquivo };
   if (lido.impressao !== impressaoDaReceita(payload.receita)) return { motivo: 'o neutro gravado é de outra entrada (a impressão da receita não confere)', arquivo };
   return { neutro: lido.neutro, arquivo, ...(lido.partes ? { partes: lido.partes } : {}) };

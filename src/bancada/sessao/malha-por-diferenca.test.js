@@ -2,16 +2,19 @@
  * rápida, a malha por diferença). Cada caso é um defeito que a página reaproveitada podia ter: a parte mudada que não é lida de novo, a
  * parte removida que fica na cena, o material velho que fica depois da troca e o estado da captura anterior que vaza para a seguinte. */
 import { createHash } from 'node:crypto';
-import { describe, expect, it, vi } from 'vitest';
+import * as THREE from 'three';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { executarReceita } from '../../autoria/executar-receita.js';
 import { adaptarThree, criarMemoriaDoAdaptador } from '../../autoria/adaptar-three.js';
-import { neutroEmTexto } from '../../../procedural/nucleo/planejador/neutro-em-texto.js';
+import { impressaoDaReceita, neutroEmTexto } from '../../../procedural/nucleo/planejador/neutro-em-texto.js';
 import { dividirNeutro, lerCabeca, lerCampo, lerParte, montarNeutro } from './neutro-por-partes.js';
-import { lerNeutroPorPartes } from './carregar-sessao.js';
+import { lerNeutroPorPartes, processarPayloadSessao } from './carregar-sessao.js';
 import { criarSincronizadorSessao } from './sincronizador.js';
 import { criarEstadoCentral, estadoInicialDaBancada } from '../estado/estado-central.js';
 import { criarRegistroDeEventos } from './registro-de-eventos.js';
 import { criarSessaoDaBancada } from './sessao-da-bancada.js';
+import { criarPagina } from '../componentes/dom-de-teste.js';
+import { criarEdicaoDaPeca } from '../cena/edicao-da-peca.js';
 
 /* três cubos: `dx` move b, `terceira` tira c, `cor` muda o material de a e c */
 function receita({ dx = 0.15, terceira = true, cor = '#3366aa' } = {}) {
@@ -29,8 +32,8 @@ function receita({ dx = 0.15, terceira = true, cor = '#3366aa' } = {}) {
 }
 
 /* os arquivos que a ativação gravaria, num mapa de caminho para bytes, e o `citado` que a sessão leva */
-function gravar(neutro, arquivos, nome) {
-  const d = dividirNeutro(neutro, { impressao: 'x' });
+function gravar(neutro, arquivos, nome, impressao = 'x') {
+  const d = dividirNeutro(neutro, { impressao });
   const chave = (b) => createHash('sha256').update(b).digest('hex').slice(0, 32);
   const chaves = d.partes.map((p) => { const k = chave(p.bytes); arquivos.set(`partes/${k}.bin`, p.bytes); return k; });
   const chavesDosCampos = d.campos.map((c) => { const k = chave(c.bytes); arquivos.set(`partes/${k}.bin`, c.bytes); return k; });
@@ -126,5 +129,70 @@ describe('a malha por diferença', () => {
     expect(cena.aplicarModelo).toHaveBeenLastCalledWith({ nome: 'nova' }, { preservarCamera: false, comoPecaNova: true });
     await ganchos.aoAtualizar({ anotacoes: [] }, { nome: 'outra' }, { fonte: 'arquivo' });
     expect(cena.aplicarModelo).toHaveBeenLastCalledWith({ nome: 'outra' }, { preservarCamera: true });
+  });
+  const documentoAntes = globalThis.document;
+  afterEach(() => { globalThis.document = documentoAntes; });
+
+  it('defeito plantado: a camada de edição da peça que entra, adiada ou armada, não lê os campos grandes', () => {
+    const { neutro } = executarReceita(receita());
+    /* uma procedência maior que o limite da cabeça, para ir a arquivo próprio, como a da lataria */
+    neutro.procedencia = Array.from({ length: 4000 }, (_, i) => ({ op: 'cubo', passo: i, nota: 'x'.repeat(16) }));
+    const arquivos = new Map(); const lidos = [];
+    const citado = gravar(neutro, arquivos, 's');
+    const { neutro: montado } = lerNeutroPorPartes(citado, { ler: lidosPor(arquivos, lidos), guardadas: new Map(), campos: new Map() });
+    expect(Object.getOwnPropertyDescriptor(montado, 'procedencia').get).toBeTypeOf('function');
+    const lidosAntes = lidos.length;
+    const { documento } = criarPagina('<div></div>');
+    globalThis.document = documento;
+    const ambiente = { scene: new THREE.Scene(), camera: new THREE.PerspectiveCamera(), controls: { mouseButtons: {} } };
+    const canvas = { addEventListener() {}, removeEventListener() {}, getBoundingClientRect: () => ({ left: 0, top: 0, width: 100, height: 100 }), style: {} };
+    const estado = criarEstadoCentral(estadoInicialDaBancada({ visao: 'solida' }));
+    const cena = { modelo: null, controlador: null };
+    const edicao = criarEdicaoDaPeca({ ambiente, canvas, estado, registroDeEventos: { registrar() {} }, cena, avisar() {} });
+    const convertido = { nome: 's', rotulo: 's', neutro: montado, ...adaptarThree(montado, { nome: 's' }) };
+    cena.modelo = convertido;
+    edicao.receberPecaDoArquivo(convertido);
+    ambiente.scene.add(convertido.raiz);
+    /* a captura: a camada nasce adiada, e a malha dela é fotografada */
+    edicao.criarCamadaDoModelo(convertido, { deAjuste: false });
+    const copia = edicao.camada.malha();
+    expect(lidos.length).toBe(lidosAntes);
+    /* a camada de verdade, a do modo de edição, também não lê */
+    edicao.alternarEdicaoDeMalha();
+    expect(edicao.camada.estado().ativo).toBe(true);
+    expect(edicao.camada.malha().V.size).toBe(montado.V.size);
+    expect(lidos.length).toBe(lidosAntes);
+    /* o campo segue à mão de quem o pedir, lido uma vez */
+    expect(copia.procedencia).toHaveLength(4000);
+    expect(lidos.length).toBe(lidosAntes + 1);
+  });
+  it('defeito plantado: a parte ou o campo que a varredura tirou da pasta fazem a página executar a receita, com a peça certa', () => {
+    const r = receita();
+    const { neutro } = executarReceita(r);
+    neutro.procedencia = Array.from({ length: 4000 }, (_, i) => ({ op: 'cubo', passo: i, nota: 'x'.repeat(16) }));
+    const arquivos = new Map();
+    const citado = gravar(neutro, arquivos, 's', impressaoDaReceita(r));
+    const ler = (arqs) => (c, o) => lerNeutroPorPartes(c, { ...o, ler: lidosPor(arqs, []), guardadas: new Map(), campos: new Map() });
+    const inteira = processarPayloadSessao({ receita: r, neutro: citado }, { lerPorPartes: ler(arquivos) });
+    expect(inteira.origemDoNeutro.origem).toBe('gravado');
+    /* uma parte some da pasta: a página executa a receita, e a peça é a mesma */
+    const semParte = new Map(arquivos);
+    const umaParte = [...semParte.keys()].find((k) => k.startsWith('partes/') && lerCabeca(arquivos.get('s.neutro.bin')).grupos.some((g) => k === `partes/${g.chave}.bin`));
+    semParte.delete(umaParte);
+    const avisos = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      const executada = processarPayloadSessao({ receita: r, neutro: citado }, { lerPorPartes: ler(semParte) });
+      expect(executada.origemDoNeutro).toMatchObject({ origem: 'executado', motivo: expect.stringContaining(umaParte) });
+      expect(comoTexto(executada.neutro)).toBe(comoTexto(executarReceita(r).neutro));
+      /* o campo some depois de a peça montada: o valor vem da receita executada, e não um erro */
+      const semCampo = new Map(arquivos);
+      const umCampo = `partes/${lerCabeca(arquivos.get('s.neutro.bin')).campos.find((c) => c.nome === 'procedencia').chave}.bin`;
+      const lida = processarPayloadSessao({ receita: r, neutro: citado }, { lerPorPartes: ler(semCampo) });
+      semCampo.delete(umCampo);
+      expect(lida.origemDoNeutro.origem).toBe('gravado');
+      expect(lida.neutro.procedencia).toEqual(executarReceita(r).neutro.procedencia);
+    } finally {
+      avisos.mockRestore();
+    }
   });
 });

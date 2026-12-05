@@ -14,7 +14,7 @@ import { lerArgumentos } from './argumentos.mjs';
 import { ErroDeConfinamento, criarDiretorioConfinado, verificarCaminhoConfinado } from './caminho-confinado.mjs';
 import { resolverCaminhoReceita } from './resolver-caminho-receita.mjs';
 import { iniciarRegistro } from './diario.mjs';
-import { ativarReceitaBancada, arquivoDoNeutroDaSessao, varrerSessoesAbandonadas } from './ativar-bancada.mjs';
+import { ativarReceitaBancada, arquivoDoNeutroDaSessao, cabecaDaSessao, varrerSessoesAbandonadas } from './ativar-bancada.mjs';
 import { memoriaDoHost } from '../../procedural/nucleo/planejador/armazem-em-pasta.mjs';
 import { paresIndistinguiveis } from '../../src/autoria/cor-de-auditoria.js';
 import { lerCorte, lerLadoDoCorte, normalizarCorte } from '../../src/autoria/corte-de-plano.js';
@@ -29,6 +29,13 @@ import { FATOR_DE_AMOSTRAGEM, reduzirPorMedia } from './capturar-montagem.mjs';
 import { reduzirEmParalelo } from './reduzir-em-paralelo.mjs';
 import { lancarChromium } from './navegador.mjs';
 import { CONTROLES_DA_CAPTURA, IDS_DAS_VISOES_DA_CAPTURA as IDS_DAS_VISOES } from '../../src/autoria/visoes-da-captura.js';
+
+/* a sessão de uma captura, com o neutro em texto e a cabeça do neutro por partes ao lado; as partes ficam na pasta, para a varredura */
+function apagarSessaoDaCaptura(arquivo) {
+  rmSync(arquivo, { force: true });
+  rmSync(arquivoDoNeutroDaSessao(arquivo), { force: true });
+  rmSync(cabecaDaSessao(arquivo), { force: true });
+}
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(HERE, '../..');
@@ -698,7 +705,7 @@ export async function abrirCapturaCompartilhada({ dependencias = {}, logger = nu
         const limpeza = await fecharRecursos({ browser, vite, pagina: this.pagina?.page ?? null, proprios: false });
         limpeza.push(...await fecharRecursos({ browser, vite }));
         this.pagina = null;
-        for (const { arquivo } of this.sessoes.values()) { rmSync(arquivo, { force: true }); rmSync(arquivoDoNeutroDaSessao(arquivo), { force: true }); }
+        for (const { arquivo } of this.sessoes.values()) apagarSessaoDaCaptura(arquivo);
         this.sessoes.clear();
         return limpeza;
       },
@@ -1267,8 +1274,12 @@ export async function olharBancada({
         b.carregarPayloadSessao(p, { comoNova: true });
         return { origem: b.neutroDaSessao, carregado: b.carregado };
       }, payload);
-      if (!origem.carregado || origem.origem?.origem !== 'gravado') {
+      /* a página que não acha uma parte (a varredura da pasta das partes a tirou) executa a receita, e a captura segue com ela */
+      if (!origem.carregado || !['gravado', 'executado'].includes(origem.origem?.origem)) {
         throw new Error(`a página aberta não desenhou a sessão nova da peça (${JSON.stringify(origem.origem)}); repita a captura.`);
+      }
+      if (origem.origem.origem === 'executado') {
+        registrar(relato, logger, 'stdout', `página: a sessão nova executou a receita na página${origem.origem.motivo ? ` (o neutro gravado não serviu: ${origem.origem.motivo})` : ''}.`);
       }
     }
     for (const [indice, { vista, mira, sufixo }] of posicoes.entries()) {
@@ -1704,7 +1715,7 @@ export async function olharBancada({
       ...limpezaForcada,
       ...await fecharRecursos({ browser, vite, pagina: deixarAberta ? null : page, proprios: !compartilhada }),
     ];
-    if (sessaoDaCaptura && !compartilhada) { rmSync(sessaoDaCaptura, { force: true }); rmSync(arquivoDoNeutroDaSessao(sessaoDaCaptura), { force: true }); }
+    if (sessaoDaCaptura && !compartilhada) apagarSessaoDaCaptura(sessaoDaCaptura);
     if (limpeza.length) {
       resposta ??= erroEstruturado({ relato, erro: new Error('A bancada falhou ao fechar seus recursos.') });
       resposta.ok = false;

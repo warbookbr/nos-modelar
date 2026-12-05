@@ -129,6 +129,12 @@ export function lerCabeca(bytes) {
   return { impressao: lido.impressao, grupos: dado.grupos, campos: dado.campos ?? [], nomes: dado.nomes, resto: lido.neutro, faces: dado.faces, vertices: dado.vertices, ordem: new Uint32Array(numeros) };
 }
 
+/** As chaves que a cabeça cita (as partes e os campos), sem montar o resto: a varredura da pasta das partes poupa as que uma cabeça usa. */
+export function chavesDaCabeca(bytes) {
+  const dado = JSON.parse(desempacotar(bytes, MAGIA_DA_CABECA, 'cabeça').texto);
+  return [...dado.grupos.map((g) => g.chave), ...(dado.campos ?? []).map((c) => c.chave)];
+}
+
 /** Lê o arquivo de um campo grande: o valor dele. */
 export function lerCampo(bytes) {
   return lerNeutroEmTexto(desempacotar(bytes, MAGIA_DO_CAMPO, 'campo').texto).neutro.valor;

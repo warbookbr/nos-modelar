@@ -1,6 +1,6 @@
 /* ativar-bancada.mjs — ativa qualquer peca ou montagem procedural na sessao ativa da bancada 3D. */
 import { createHash } from 'node:crypto';
-import { copyFileSync, existsSync, mkdirSync, readdirSync, renameSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { caixasPorParte, portasPublicadas } from '../../src/autoria/descrever-partes.js';
@@ -8,7 +8,7 @@ import { executarReceitaGuardada } from './entrada-de-medida.mjs';
 import { executarReceita } from '../../src/autoria/executar-receita.js';
 import { memoriaDoHost } from '../../procedural/nucleo/planejador/armazem-em-pasta.mjs';
 import { FORMATO_DO_NEUTRO_EM_TEXTO, impressaoDaReceita, neutroEmTexto } from '../../procedural/nucleo/planejador/neutro-em-texto.js';
-import { FORMATO_DO_NEUTRO_POR_PARTES, dividirNeutro } from '../../src/bancada/sessao/neutro-por-partes.js';
+import { FORMATO_DO_NEUTRO_POR_PARTES, chavesDaCabeca, dividirNeutro } from '../../src/bancada/sessao/neutro-por-partes.js';
 
 /* O arquivo do neutro executado, ao lado do arquivo da sessão de uma captura: `<sessão sem .json>.neutro.json`. Quem apaga a sessão apaga
    este também. O arquivo da sessão que não termina em `.json` não tem neutro: devolver o próprio nome faria o neutro gravado por cima da
@@ -34,30 +34,85 @@ export function pastaDasPartesDaSessao(arquivoDaSessao) {
    furgão passa de megabytes. A varredura apaga o que é mais velho que isto e que este processo não usa; uma captura leva minutos, e as
    horas de folga deixam de fora o arquivo de qualquer sessão em curso, de outro processo inclusive. */
 export const IDADE_DA_SESSAO_ABANDONADA_MS = 6 * 3_600_000;
+/* o neutro ou a cabeça sem sessão ao lado é de uma captura que fechou sem apagá-lo; a folga cobre a ativação, que grava a cabeça antes da sessão */
+const IDADE_DO_ORFAO_MS = 10 * 60_000;
 
-/** Apaga de `pasta` os `.json` (sessões e neutros) mais velhos que `idadeMaximaMs` e fora de `emUso`. Devolve os nomes apagados. */
-export function varrerSessoesAbandonadas(pasta, { idadeMaximaMs = IDADE_DA_SESSAO_ABANDONADA_MS, emUso = [], agora = Date.now() } = {}) {
+/* O TETO DA PASTA DAS PARTES (plano da reconstrução rápida, a malha por diferença). Cada versão da lataria do carro deixa na pasta umas
+   dezenas de megabytes de partes e campos novos, e a varredura pela idade só as tirava depois de seis horas: um laço de modelagem
+   enchia o disco antes disso. Passou do teto, saem as partes de uso mais antigo (a data é renovada a cada ativação que as usa), como no
+   cache por prefixo, e nunca as que uma cabeça na pasta cita: a da sessão viva do residente ou de uma captura em curso. A página que
+   pedir uma parte que outro processo apagou cai para executar a receita (`neutroGravadoDaSessao`, em `carregar-sessao.js`). */
+export const TETO_DA_PASTA_DAS_PARTES = 512 * 1024 * 1024;
+
+/* as chaves citadas pelas cabeças na pasta das sessões; a cabeça ilegível não protege nada, e a varredura pela idade a leva */
+function chavesCitadas(pasta, nomes) {
+  const citadas = new Set();
+  for (const nome of nomes) {
+    if (!nome.endsWith('.neutro.bin')) continue;
+    try { for (const chave of chavesDaCabeca(readFileSync(join(pasta, nome)))) citadas.add(chave); } catch { /* apagada por outro processo, ou de formato velho */ }
+  }
+  return citadas;
+}
+
+/** Tira de `<pasta>/partes` as partes de uso mais antigo até a pasta caber em `teto`, poupando as citadas por uma cabeça. Devolve os nomes apagados. */
+export function limitarPastaDasPartes(pasta, { teto = TETO_DA_PASTA_DAS_PARTES } = {}) {
+  const apagados = [];
+  let nomes = [];
+  let daPasta = [];
+  try { nomes = readdirSync(pasta); daPasta = readdirSync(join(pasta, 'partes')); } catch { return apagados; }
+  const arquivos = [];
+  let soma = 0;
+  for (const nome of daPasta) {
+    try { const s = statSync(join(pasta, 'partes', nome)); arquivos.push({ nome, tamanho: s.size, uso: s.mtimeMs }); soma += s.size; } catch { /* apagada no meio */ }
+  }
+  if (soma <= teto) return apagados;
+  const citadas = chavesCitadas(pasta, nomes);
+  arquivos.sort((a, b) => a.uso - b.uso || (a.nome < b.nome ? -1 : 1));
+  for (const { nome, tamanho } of arquivos) {
+    if (soma <= teto) break;
+    if (nome.endsWith('.bin') && citadas.has(nome.slice(0, -'.bin'.length))) continue;
+    try { rmSync(join(pasta, 'partes', nome), { force: true }); soma -= tamanho; apagados.push(`partes/${nome}`); } catch { /* outro processo */ }
+  }
+  return apagados;
+}
+
+/**
+ * Apaga de `pasta` as sessões, os neutros e as cabeças mais velhos que `idadeMaximaMs` e fora de `emUso`, as cabeças e os neutros sem a
+ * sessão deles (os órfãos de uma captura que fechou sem apagá-los), as partes velhas que nenhuma cabeça cita, e o que passar do teto da
+ * pasta das partes. Devolve os nomes apagados.
+ */
+export function varrerSessoesAbandonadas(pasta, { idadeMaximaMs = IDADE_DA_SESSAO_ABANDONADA_MS, emUso = [], agora = Date.now(), teto = TETO_DA_PASTA_DAS_PARTES } = {}) {
   const protegidos = new Set(emUso.flatMap((a) => { try { return [resolve(a), resolve(arquivoDoNeutroDaSessao(a)), resolve(cabecaDaSessao(a))]; } catch { return [resolve(a)]; } }));
   const apagados = [];
   let nomes = [];
   try { nomes = readdirSync(pasta); } catch { return apagados; }
-  /* as partes do neutro por partes saem pela idade também: a data é renovada a cada sessão que as usa */
-  try {
-    for (const nome of readdirSync(join(pasta, 'partes'))) {
-      const arquivo = join(pasta, 'partes', nome);
-      try { if (agora - statSync(arquivo).mtimeMs > idadeMaximaMs) { rmSync(arquivo, { force: true }); apagados.push(`partes/${nome}`); } } catch { /* outro processo pode tê-lo apagado */ }
-    }
-  } catch { /* sem pasta de partes */ }
+  const presentes = new Set(nomes);
+  /* a sessão de uma cabeça ou de um neutro: `x.neutro.bin` e `x.neutro.json` são de `x.json` */
+  const sessaoDe = (nome) => (nome.endsWith('.neutro.bin') ? `${nome.slice(0, -'.neutro.bin'.length)}.json` : nome.endsWith('.neutro.json') ? `${nome.slice(0, -'.neutro.json'.length)}.json` : null);
   for (const nome of nomes) {
     if (!nome.endsWith('.json') && !nome.endsWith('.neutro.bin')) continue;
     const arquivo = join(pasta, nome);
     if (protegidos.has(resolve(arquivo))) continue;
     try {
-      if (agora - statSync(arquivo).mtimeMs <= idadeMaximaMs) continue;
+      /* o órfão sai já, salvo o recém-gravado: a ativação grava a cabeça antes da sessão */
+      const orfao = sessaoDe(nome) !== null && !presentes.has(sessaoDe(nome)) && agora - statSync(arquivo).mtimeMs > IDADE_DO_ORFAO_MS;
+      if (!orfao && agora - statSync(arquivo).mtimeMs <= idadeMaximaMs) continue;
       rmSync(arquivo, { force: true });
       apagados.push(nome);
     } catch { /* outro processo pode tê-lo apagado */ }
   }
+  /* as partes saem pela idade (a data é renovada a cada ativação que as usa), menos as que uma cabeça que ficou cita */
+  let restantes = [];
+  try { restantes = readdirSync(pasta); } catch { /* a pasta sumiu */ }
+  const citadas = chavesCitadas(pasta, restantes);
+  try {
+    for (const nome of readdirSync(join(pasta, 'partes'))) {
+      if (nome.endsWith('.bin') && citadas.has(nome.slice(0, -'.bin'.length))) continue;
+      const arquivo = join(pasta, 'partes', nome);
+      try { if (agora - statSync(arquivo).mtimeMs > idadeMaximaMs) { rmSync(arquivo, { force: true }); apagados.push(`partes/${nome}`); } } catch { /* outro processo pode tê-lo apagado */ }
+    }
+  } catch { /* sem pasta de partes */ }
+  apagados.push(...limitarPastaDasPartes(pasta, { teto }));
   return apagados;
 }
 import { lerArgumentos } from './argumentos.mjs';
@@ -112,6 +167,8 @@ export async function ativarReceitaBancada({
    * e a página que fica aberta entre capturas (a abertura compartilhada, o residente) lê só as partes de nome novo. Sem ele, o neutro
    * vai em texto, como sempre. */
   neutroPorPartes = false,
+  /* o teto da pasta das partes (os testes passam um pequeno) */
+  tetoDaPastaDasPartes = TETO_DA_PASTA_DAS_PARTES,
 } = {}) {
   if (!alvo) {
     throw new Error('Informe a receita (ex.: peca-de-prova ou --arquivo=<caminho.js>)');
@@ -277,6 +334,8 @@ export async function ativarReceitaBancada({
           const cabeca = cabecaDaSessao(arquivoDaSessao);
           gravarAtomico(cabeca, dividido.cabeca(chaves, chavesDosCampos));
           rmSync(destino, { force: true });
+          /* gravada a cabeça, que protege as partes dela, a pasta volta ao teto */
+          limitarPastaDasPartes(dirname(arquivoDaSessao), { teto: tetoDaPastaDasPartes });
           payload.neutro = { formato: FORMATO_DO_NEUTRO_POR_PARTES, arquivo: relative(raizSessao, cabeca).replace(/\\/g, '/'), partes: relative(raizSessao, pastaDasPartes).replace(/\\/g, '/') };
         } else {
           gravarAtomico(destino, neutroEmTexto(daPagina, { impressao: impressaoDaReceita(receita) }));

@@ -167,6 +167,19 @@ export function topologiaDaMalhaNeutra(neutro, { partes = null } = {}) {
 /* A seleção usa nomes temporários enquanto a bancada está aberta, mas a
    deformação resultante é só outra cópia de V: faces, peças e quaisquer outros
    metadados neutros continuam exatamente os que vieram da receita. */
+/* A CÓPIA RASA DO NEUTRO SEM LER OS CAMPOS. O neutro montado por partes (`src/bancada/sessao/neutro-por-partes.js`) traz os campos
+   grandes (a procedência, as origens, as chapas) por um acessor que lê o arquivo na primeira vez que alguém os pede; a cópia por
+   espalhamento (`{ ...neutro }`) chamava esse acessor e lia uns 80 MB na lataria do carro a cada captura, que nunca os usa. Esta copia
+   a descrição de cada campo, com o acessor junto, e troca só o que a camada muda. */
+export function copiarNeutroSemLer(neutro, trocas) {
+  const copia = {};
+  for (const chave of Object.keys(neutro)) Object.defineProperty(copia, chave, Object.getOwnPropertyDescriptor(neutro, chave));
+  for (const [chave, valor] of Object.entries(trocas)) {
+    Object.defineProperty(copia, chave, { value: valor, enumerable: true, configurable: true, writable: true });
+  }
+  return copia;
+}
+
 export function moverSelecaoDaMalha(neutro, entradaTopologia, estado, deslocamento) {
   if (!neutro?.V || !Array.isArray(deslocamento) || deslocamento.length !== 3) return neutro;
   const topologia = construirTopologia(entradaTopologia);
@@ -181,7 +194,7 @@ export function moverSelecaoDaMalha(neutro, entradaTopologia, estado, deslocamen
     if (!ponto) continue;
     V.set(chave, ponto.map((valor, indice) => valor + deslocamento[indice]));
   }
-  return { ...neutro, V };
+  return copiarNeutroSemLer(neutro, { V });
 }
 
 export function criarEstadoEdicaoDeMalha(entrada) {
@@ -452,7 +465,7 @@ export function criarCamadaEdicaoDeMalha({
 
   function aplicarDeslocamento(deslocamento) {
     if (!movimento) return;
-    const base = { ...neutro, V: movimento.origem };
+    const base = copiarNeutroSemLer(neutro, { V: movimento.origem });
     const proximo = moverSelecaoDaMalha(base, topologia, estado.estado(), deslocamento);
     restaurar(proximo.V);
     movimento.deslocamento = deslocamento;
@@ -952,7 +965,7 @@ export function criarCamadaEdicaoDeMalha({
     /* A malha VIVA, com as posições que o gesto já mexeu. Quem muda topologia
        precisa dela e não do que veio do arquivo: extrudar depois de mover tem de
        partir de onde a peça está. */
-    malha: () => ({ ...neutro, V: new Map([...neutro.V].map(([id, p]) => [id, [...p]])), F: neutro.F }),
+    malha: () => copiarNeutroSemLer(neutro, { V: new Map([...neutro.V].map(([id, p]) => [id, [...p]])), F: neutro.F }),
     /* A seta tem tamanho constante na tela, então precisa reagir à câmera a cada
        quadro; quem tem o laço de quadro é a bancada. */
     acompanharCamera: () => { atualizarGizmo(); gizmo.acompanharCamera(); },
@@ -985,7 +998,7 @@ export function criarCamadaEdicaoDeMalhaAdiada(opcoes) {
   const delegar = (nome) => (...args) => armar()[nome](...args);
   const camada = {
     estado: () => (real ? real.estado() : { ativo: false, modo: 'vertice', selecionados: [] }),
-    malha: () => (real ? real.malha() : { ...neutro, V: new Map([...neutro.V].map(([id, p]) => [id, [...p]])), F: neutro.F }),
+    malha: () => (real ? real.malha() : copiarNeutroSemLer(neutro, { V: new Map([...neutro.V].map(([id, p]) => [id, [...p]])), F: neutro.F })),
     acompanharCamera: () => { real?.acompanharCamera(); },
     destruir: () => { real?.destruir(); },
     get armada() { return Boolean(real); },

@@ -11,6 +11,7 @@ import { normalizarCorte } from '../../autoria/corte-de-plano.js';
 import { criarSelecaoBancada } from '../criar-selecao.js';
 import { alvosDeEnquadramento, escreverEstadoNaUrl, lerEstadoDaUrl } from '../estado-bancada.js';
 import { formatarNome } from '../formatar.js';
+import { liberarModeloQueSai } from './liberar-modelo.js';
 
 function mesmosNomes(a, b) {
   return a.length === b.length && a.every((nome, indice) => nome === b[indice]);
@@ -313,6 +314,7 @@ export function criarPecaEmCena({
     if (comoPecaNova) colocacaoNoEstudio = null;
     if (modeloAtual) {
       modeloAtual.raiz.removeFromParent();
+      liberarModeloQueSai(modeloAtual.raiz, convertido.raiz);
       limparMarcadoresDoPar();
       if (controlador) controlador.destruir();
       if (selecao3d) selecao3d.destruir();
