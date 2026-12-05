@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2616 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2618 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -3166,6 +3166,8 @@
 - `edicao-da-peca.test.js` — edicao-da-peca.test.js — a base do ajuste é uma cópia da malha do arquivo, a malha só conta como mudada por vértice movido ou por vértice ou face a mais ou a…
 - `gravador-da-camera.js` — gravador-da-camera.js — grava a câmera livre no endereço só quando o giro ou o zoom terminam, e não a cada quadro.
 - `gravador-da-camera.test.js` — gravador-da-camera.test.js — um arrasto de muitos `change` seguido de um `end` escreve o endereço uma vez só.
+- `liberar-modelo.js` — Libera na placa de vídeo a peça que sai de cena: as geometrias e os materiais da raiz velha que a raiz nova não usa. A triangulação guardada por grupo de par…
+- `liberar-modelo.test.js` — liberar-modelo.test.js — a peça que sai de cena libera na placa as geometrias e os materiais que a peça que entra não usa, e a contagem do que está vivo não …
 - `peca-em-cena.js` — peca-em-cena.js — a peça que está na cena da bancada: o modelo, o controlador das partes, a seleção por raycast, os enquadramentos e o estado escrito na URL.
 - `vista-da-cena.js` — vista-da-cena.js — como a peça é olhada: a projeção, a grade e o chão, a visão escolhida e a câmera restaurada da URL na subida.
 - `vista-da-cena.test.js` — vista-da-cena.test.js — a projeção alterna e vai para a URL, as preferências da cena vão para o ambiente e para o estado, a visão indisponível responde com a…
