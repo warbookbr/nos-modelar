@@ -11,7 +11,7 @@
  * A montagem (`montarNeutro`) devolve um neutro igual ao original campo a campo, com objetos novos a cada montagem (o que a página
  * guarda não é o que ela entrega), e com a chave de cada grupo em `CHAVES_DAS_PARTES`, que o adaptador usa para não refazer a malha
  * do grupo de partes que não mudou. */
-import { lerNeutroEmTexto, neutroEmTexto } from '../../../procedural/nucleo/planejador/neutro-em-texto.js';
+import { lerNeutroEmTexto, neutroEmTexto } from '../../procedural/nucleo/planejador/neutro-em-texto.js';
 
 export const FORMATO_DO_NEUTRO_POR_PARTES = 'mecanifica.neutro-por-partes@1';
 /* a chave de cada grupo de faces no neutro montado: `Map` nome do grupo -> chave do arquivo */

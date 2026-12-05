@@ -5,7 +5,7 @@ import { caixasPorParte, portasPublicadas } from '../../autoria/descrever-partes
 import { executarReceita } from '../../autoria/executar-receita.js';
 import { resolverMontagemPersistida } from '../../autoria/resolver-montagem-persistida.js';
 import { FORMATO_DO_NEUTRO_EM_TEXTO, impressaoDaReceita, lerNeutroEmTexto, neutroDoTexto } from '../../../procedural/nucleo/planejador/neutro-em-texto.js';
-import { FORMATO_DO_NEUTRO_POR_PARTES, lerCabeca, lerCampo, lerParte, montarNeutro } from './neutro-por-partes.js';
+import { FORMATO_DO_NEUTRO_POR_PARTES, lerCabeca, lerCampo, lerParte, montarNeutro } from '../../autoria/neutro-por-partes.js';
 
 /* A captura da bancada executava a receita duas vezes: na ativação, no Node, e aqui, na página. A ativação grava agora, ao lado do arquivo
    da sessão, o neutro que ela executou (`procedural/nucleo/planejador/neutro-em-texto.js`), e a página o lê em vez de executar. */

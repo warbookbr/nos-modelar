@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { executarReceita } from '../../autoria/executar-receita.js';
 import { adaptarThree, criarMemoriaDoAdaptador } from '../../autoria/adaptar-three.js';
 import { impressaoDaReceita, neutroEmTexto } from '../../../procedural/nucleo/planejador/neutro-em-texto.js';
-import { dividirNeutro, lerCabeca, lerCampo, lerParte, montarNeutro } from './neutro-por-partes.js';
+import { dividirNeutro, lerCabeca, lerCampo, lerParte, montarNeutro } from '../../autoria/neutro-por-partes.js';
 import { lerNeutroPorPartes, processarPayloadSessao } from './carregar-sessao.js';
 import { criarSincronizadorSessao } from './sincronizador.js';
 import { criarEstadoCentral, estadoInicialDaBancada } from '../estado/estado-central.js';

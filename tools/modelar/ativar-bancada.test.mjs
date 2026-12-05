@@ -14,7 +14,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
 import { IDADE_DA_SESSAO_ABANDONADA_MS, arquivoDoNeutroDaSessao, ativarReceitaBancada, limitarPastaDasPartes, varrerSessoesAbandonadas } from './ativar-bancada.mjs';
-import { chavesDaCabeca, dividirNeutro } from '../../src/bancada/sessao/neutro-por-partes.js';
+import { chavesDaCabeca, dividirNeutro } from '../../src/autoria/neutro-por-partes.js';
 import { impressaoDaReceita, lerNeutroEmTexto } from '../../procedural/nucleo/planejador/neutro-em-texto.js';
 import { PASTA_DO_CACHE } from './entrada-de-medida.mjs';
 import { pecasDoAcervo } from './guardas/guarda-acervo.mjs';

@@ -8,7 +8,7 @@ import { executarReceitaGuardada } from './entrada-de-medida.mjs';
 import { executarReceita } from '../../src/autoria/executar-receita.js';
 import { memoriaDoHost } from '../../procedural/nucleo/planejador/armazem-em-pasta.mjs';
 import { FORMATO_DO_NEUTRO_EM_TEXTO, impressaoDaReceita, neutroEmTexto } from '../../procedural/nucleo/planejador/neutro-em-texto.js';
-import { FORMATO_DO_NEUTRO_POR_PARTES, chavesDaCabeca, dividirNeutro } from '../../src/bancada/sessao/neutro-por-partes.js';
+import { FORMATO_DO_NEUTRO_POR_PARTES, chavesDaCabeca, dividirNeutro } from '../../src/autoria/neutro-por-partes.js';
 
 /* O arquivo do neutro executado, ao lado do arquivo da sessão de uma captura: `<sessão sem .json>.neutro.json`. Quem apaga a sessão apaga
    este também. O arquivo da sessão que não termina em `.json` não tem neutro: devolver o próprio nome faria o neutro gravado por cima da
@@ -163,7 +163,7 @@ export async function ativarReceitaBancada({
    * a receita de novo. `estadoParaPagina: false` grava só a sessão, e a página executa. A `raiz` dos dois tem de ser a que a página serve. */
   estadoParaPagina = true,
   /* O NEUTRO POR PARTES (plano da reconstrução rápida, a malha por diferença): com `neutroPorPartes`, o neutro vai à página em arquivos
-   * binários por parte, com o nome pelo conteúdo (`src/bancada/sessao/neutro-por-partes.js`), numa pasta `partes/` ao lado da sessão,
+   * binários por parte, com o nome pelo conteúdo (`src/autoria/neutro-por-partes.js`), numa pasta `partes/` ao lado da sessão,
    * e a página que fica aberta entre capturas (a abertura compartilhada, o residente) lê só as partes de nome novo. Sem ele, o neutro
    * vai em texto, como sempre. */
   neutroPorPartes = false,

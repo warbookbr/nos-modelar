@@ -167,7 +167,7 @@ export function topologiaDaMalhaNeutra(neutro, { partes = null } = {}) {
 /* A seleção usa nomes temporários enquanto a bancada está aberta, mas a
    deformação resultante é só outra cópia de V: faces, peças e quaisquer outros
    metadados neutros continuam exatamente os que vieram da receita. */
-/* A CÓPIA RASA DO NEUTRO SEM LER OS CAMPOS. O neutro montado por partes (`src/bancada/sessao/neutro-por-partes.js`) traz os campos
+/* A CÓPIA RASA DO NEUTRO SEM LER OS CAMPOS. O neutro montado por partes (`src/autoria/neutro-por-partes.js`) traz os campos
    grandes (a procedência, as origens, as chapas) por um acessor que lê o arquivo na primeira vez que alguém os pede; a cópia por
    espalhamento (`{ ...neutro }`) chamava esse acessor e lia uns 80 MB na lataria do carro a cada captura, que nunca os usa. Esta copia
    a descrição de cada campo, com o acessor junto, e troca só o que a camada muda. */

@@ -457,7 +457,7 @@ function triangularFace(face, preparo, destino, destinoNormais, destinoOrigens, 
 /* A MALHA TRIANGULADA POR GRUPO DE PARTES, GUARDADA PELA CHAVE (plano da reconstrução rápida, a malha por diferença). A conta cara
    do adaptador é por face (a triangulação e a normal chapada) e por vértice (a normal suave, somada sobre as faces lisas que o tocam):
    ela depende só das faces de um conjunto de partes que dividem vértices, e não do material. Com `memoria` (a da página, que vive
-   entre as capturas) e o neutro montado por partes (`CHAVES_DAS_PARTES`, de `src/bancada/sessao/neutro-por-partes.js`), o adaptador
+   entre as capturas) e o neutro montado por partes (`CHAVES_DAS_PARTES`, de `src/autoria/neutro-por-partes.js`), o adaptador
    junta as partes que dividem vértice num grupo, faz a conta de cada grupo uma vez por conteúdo (a chave é a das partes dele) e a
    guarda; o lote de cada parte e material é montado de novo a cada vez, na mesma ordem das faces de sempre, com os materiais novos.
    Sem `memoria`, a conta é a do neutro inteiro, num grupo só, e a montagem é a mesma. A soma da normal suave segue a ordem de
