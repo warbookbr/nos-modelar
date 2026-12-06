@@ -19,7 +19,7 @@ export const MATERIAIS = {
   lataria: { cor: '#4c5661', metalicidade: 0.35, aspereza: 0.4 },
 };
 
-/* perfil da lateral traseira (x, y) em 5 níveis: soleira, baixo, meio, apoio, vinco, cintura */
+/* perfil da lateral traseira (x, y) em 5 níveis: soleira, baixo, meio, apoio, vinco, cintura; entra na TABELA */
 const SECOES_BASE = {
   700:  [[795, 255], [825, 425], [840, 632], [838, 788], [775, 945]],
   0:    [[795, 255], [825, 425], [840, 632], [838, 792], [775, 945]],
@@ -39,11 +39,11 @@ function pontoSecao(sec, j) {
   return sec[j - 1];
 }
 
-function criarAvaliador() {
+function criarAvaliador(secoes) {
   const zs = [700, 0, -700];
   const curvasLong = [0, 1, 2, 3, 4, 5].map((j) => {
     const pts = zs.map((z) => {
-      const [x, y] = pontoSecao(SECOES_BASE[String(z)], j);
+      const [x, y] = pontoSecao(secoes[String(z)], j);
       return [z, x, y];
     });
     return { pts, curva: curvaCentripeta(pts, `long_${j}`) };
@@ -89,8 +89,8 @@ function criarAvaliador() {
 }
 
 /* divisoesDaFaixaInterna: 2 fecha o vale ao longo das colunas laterais do vão, mas pede uma linha de vértices a mais na faixa do topo, que no bojo suave (faixas largas, 20 mm entre o anel e o topo do vão) cai a raio de 2,85 mm e a chapa de 3 mm é recusada; por isso só os outros dois painéis o declaram */
-function montarPainel({ prefixo, zOffset, opcoesFaixa, divisoesDaFaixaInterna = 1 }) {
-  const { xPele, normalPele, nivelEmZ } = criarAvaliador();
+function montarPainel({ prefixo, zOffset, opcoesFaixa, divisoesDaFaixaInterna = 1 }, secoes) {
+  const { xPele, normalPele, nivelEmZ } = criarAvaliador(secoes);
   const estacoes = [700, 500, -500, -700]; // 2 faixas externas (200 mm) + vão central do arco (1000 mm)
   const nos = {};
   const fixo = (p) => p.map((c) => +c.toFixed(3));
@@ -264,21 +264,37 @@ const OPCOES = [
   },
 ];
 
-const REDES = OPCOES.map((op) => ({ ...op, rede: montarPainel(op) }));
+/* A tabela das medidas, em milímetro: o perfil das três estações, as três opções de arco e a espessura da chapa. */
+export const TABELA = { secoes: SECOES_BASE, opcoes: OPCOES, espessuraMm: 3 };
+
+export function derivar(T) {
+  return { secoes: T.secoes, opcoes: T.opcoes, espessura: m(T.espessuraMm) };
+}
+
+/* As redes das três chapas saem dos PARAMS; a mesma tabela dá as mesmas redes, e a conta fica guardada por PARAMS, porque o TOPO e os passos as leem. */
+const redesPorParams = new WeakMap();
+function redesDe(P) {
+  if (!redesPorParams.has(P)) redesPorParams.set(P, P.opcoes.map((op) => ({ ...op, rede: montarPainel(op, P.secoes) })));
+  return redesPorParams.get(P);
+}
+
+export function gerarPassos(P) {
+  return redesDe(P).flatMap(({ nome, rede }, idx) => {
+    const id = idx + 1;
+    const { medidas: _, ...passoRede } = rede.passo;
+    return [
+      ['subdivisao', { origemId: id, ...passoRede, borda: 'cantos', niveis: 1, espessura: P.espessura }],
+      ['parte', { nome, material: 'lataria', sel: { origem: { op: 'subdivisao', id } } }],
+    ];
+  });
+}
+
+export const PARAMS = derivar(TABELA);
 
 export const TOPO = {
   origem: 'centro do painel central no chão: x para a direita, y para cima, painéis distribuídos ao longo de z',
-  ...Object.assign({}, ...REDES.map((r) => r.rede.pontos)),
+  ...Object.assign({}, ...redesDe(PARAMS).map((r) => r.rede.pontos)),
 };
-
-export const PASSOS = REDES.flatMap(({ nome, rede }, idx) => {
-  const id = idx + 1;
-  const { medidas: _, ...passoRede } = rede.passo;
-  return [
-    ['subdivisao', { origemId: id, ...passoRede, borda: 'cantos', niveis: 1, espessura: m(3) }],
-    ['parte', { nome, material: 'lataria', sel: { origem: { op: 'subdivisao', id } } }],
-  ];
-});
 
 export const PLANO = {
   objeto: 'Três chapas curvas isoladas com relevo lateral e vinco de ombro para estudo e teste comparativo de três perfis de arco na própria malha',
@@ -304,5 +320,7 @@ export default {
     { contem: 'painelOmbroVincado', motivo: 'painel isolado lado a lado para comparação visual das três opções de arco na bancada' },
     { contem: 'painelChanfroAba', motivo: 'painel isolado lado a lado para comparação visual das três opções de arco na bancada' },
   ],
-  PASSOS,
+  TABELA,
+  PARAMS,
+  get PASSOS() { return gerarPassos(this.PARAMS); },
 };
