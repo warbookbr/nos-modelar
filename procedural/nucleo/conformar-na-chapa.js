@@ -128,6 +128,64 @@ function resolverBaseVista(vista, sentido) {
   falha(`vista precisa ser 'x', 'y', 'z' ou vetor [vx, vy, vz], e veio ${JSON.stringify(vista)}`);
 }
 
+/* AS ESTRUTURAS DA CHAPA, FEITAS UMA VEZ POR CONTEÚDO (plano da reconstrução rápida, a geração dos passos por dependência). O raio, a grade do
+   ponto mais próximo e as faces de cada vértice dependem só das faces escolhidas da chapa e dos vértices delas, e não da vista nem do
+   trilho; a receita que conforma vários frisos na mesma chapa as refazia a cada chamada (na lataria do carro, seis chamadas, uns 0,8 s cada,
+   4,8 s de 20 s da geração). Elas ficam guardadas pela chave exata do conteúdo: os ids na ordem dada, os vértices de cada face e as
+   coordenadas de cada vértice, comparados bit a bit com os da chamada anterior. Outra chapa com o mesmo conteúdo (o mesmo passo executado
+   de novo) acha a mesma chave; a chapa alterada depois de usada acha outra. As estruturas só são lidas: o raio monta a grade dele
+   preguiçosamente, e a grade dá o mesmo resultado do teste sem ela, bit a bit (`selecao-geometrica.js`). */
+const ESTRUTURAS_GUARDADAS = 2;
+const estruturasGuardadas = [];
+/** Quantas vezes as estruturas da chapa foram feitas e reaproveitadas neste processo (medida e prova). */
+export const ESTATISTICAS_DAS_ESTRUTURAS = { feitas: 0, reaproveitadas: 0 };
+/** Esquece as estruturas guardadas (para a prova comparar com a conta do zero). */
+export function esquecerEstruturasDaChapa() { estruturasGuardadas.length = 0; }
+
+function chaveDoConteudo(st, ids) {
+  const numeros = [ids.length];
+  for (const id of ids) {
+    numeros.push(id);
+    const f = st.F.get(id);
+    if (!f || !Array.isArray(f.vs)) { numeros.push(-1); continue; }
+    numeros.push(f.vs.length);
+    for (const v of f.vs) {
+      numeros.push(v);
+      const p = st.V.get(v);
+      if (!Array.isArray(p)) { numeros.push(-1); continue; }
+      numeros.push(p.length);
+      for (const x of p) numeros.push(typeof x === 'number' ? x : NaN);
+    }
+  }
+  return new BigInt64Array(Float64Array.from(numeros).buffer);
+}
+
+function mesmaChave(a, b) {
+  if (a.length !== b.length) return false;
+  for (let k = 0; k < a.length; k += 1) if (a[k] !== b[k]) return false;
+  return true;
+}
+
+function estruturasDaChapa(st, ids) {
+  const chave = chaveDoConteudo(st, ids);
+  const achada = estruturasGuardadas.find((e) => mesmaChave(e.chave, chave));
+  if (achada) { ESTATISTICAS_DAS_ESTRUTURAS.reaproveitadas += 1; return achada.estruturas; }
+  ESTATISTICAS_DAS_ESTRUTURAS.feitas += 1;
+  const vizinhas = new Map();
+  for (const id of ids) {
+    const f = st.F.get(id);
+    if (!f) continue;
+    for (const v of f.vs) {
+      if (!vizinhas.has(v)) vizinhas.set(v, []);
+      vizinhas.get(v).push(id);
+    }
+  }
+  const estruturas = { raios: prepararRaios(st.V, st.F, ids), grade: prepararPontoNaMalha(st.V, st.F, ids), vizinhas };
+  estruturasGuardadas.unshift({ chave, estruturas });
+  estruturasGuardadas.length = Math.min(estruturasGuardadas.length, ESTRUTURAS_GUARDADAS);
+  return estruturas;
+}
+
 function prepararAmostrador(malha, base, sentido, escala) {
   if (typeof malha === 'function') {
     return {
@@ -193,8 +251,7 @@ function prepararAmostrador(malha, base, sentido, escala) {
       : 'malha-alvo não possui nenhuma face selecionada');
   }
 
-  const raios = prepararRaios(st.V, st.F, ids);
-  const grade = prepararPontoNaMalha(st.V, st.F, ids);
+  const { raios, grade, vizinhas } = estruturasDaChapa(st, ids);
 
   let tMin = Infinity;
   let tMax = -Infinity;
@@ -213,16 +270,6 @@ function prepararAmostrador(malha, base, sentido, escala) {
   }
   const margem = Math.max(0.1 * (tMax - tMin), 10 * escala, 1e-3);
   const tPartida = base.sinal > 0 ? tMax + margem : tMin - margem;
-
-  const vizinhas = new Map();
-  for (const id of ids) {
-    const f = st.F.get(id);
-    if (!f) continue;
-    for (const v of f.vs) {
-      if (!vizinhas.has(v)) vizinhas.set(v, []);
-      vizinhas.get(v).push(id);
-    }
-  }
 
   const normalNoPonto = (faceId, ponto) => {
     const f = st.F.get(faceId);
