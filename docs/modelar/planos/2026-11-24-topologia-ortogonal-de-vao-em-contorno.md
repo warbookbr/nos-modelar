@@ -62,7 +62,7 @@ Toda mudança na geração topológica de `vao` será validada primeiro nessas t
 
 1. Em `faixa-de-contorno-na-rede.test.mjs`, a razão entre o espaçamento médio no topo (`n1..n2`) e nas laterais (`n0..n1`, `n2..n3`) do arco fica `<= 1,35x`, e os quads adjacentes às bordas verticais do vão mantêm ângulo interno próximo de `90°` (sem mergulho diagonal brusco), com `0` faces dobradas e `desvioMaximoMm < 0,1 mm`.
 2. Nas três chapas de `carro-quadrado/estudo-arcos`, `descrever --estrito` passa com `0` faces órfãs e a vista ortográfica em arame confirma distribuição limpa nos três perfis de arco.
-3. Em `carro-quadrado/lataria`, `23` corpos, `0` faces órfãs, `0` contatos acusados e aprovação visual da pessoa na bancada; `planos:check`, `mapa:check`, `docs:links:check`, `nome:check` e testes verdes.
+3. Em `carro-quadrado/lataria`, as `28` partes de hoje (eram `23` corpos antes das fatias 4 a 6; decisão da pessoa de 2026-12-06), `0` faces órfãs, `0` contatos acusados e aprovação visual da pessoa na bancada; `planos:check`, `mapa:check`, `docs:links:check`, `nome:check` e testes verdes.
 
 ## Fatias
 
@@ -157,6 +157,8 @@ Decidido pela pessoa em 2026-12-03 ("Pode mandar sim"), sobre a leitura dela das
 Decidido pela pessoa em 2026-12-05, pelas recomendações sobre o farol e o pisca contra as fotos reais: ficam as cores novas da lente do farol (`#e4e4e1`) e da moldura (`bordaVidroFarol` `#a09f9a`), que reveem as aprovadas contra a imagem gerada por IA; e a leitura dos vidros das lanternas (o vidro do farol leitoso e o âmbar do pisca chapado) vai para o plano do material de pintura com verniz, depois da aprovação da forma do carro: "vamos seguir suas recomendações!".
 
 Decidido pela pessoa em 2026-12-06, vistas as seis vistas da lataria no estado de 2fe55c8d (três-quartos da frente, direita, três-quartos de trás, frontal, traseira e superior): a forma do carro está aprovada, os pontos em aberto (o ombro do arco de trás, a mancha da zebra e as duas aberturas lentas do passo 10) ficam para um plano futuro do carro, e este plano se encerra para a lataria ir à main e destravar o que esperava por ela: "vamos dar como aprovado, qualquer coisa eu faço os ajustes em outra hora futuramente com outro plano do carrom, da pra dar como concluido o plano do carro em si se ele estiver aberto ainda e prosseguir com oque ele estava impedindo de seguir".
+
+Decidido pela pessoa em 2026-12-06, vistas as imagens de perto dos sete pares de contato que a guarda acusava e da soleira vista de baixo (fora do repositório), com a recomendação de declarar o que entra de propósito e corrigir o puxador: "pode ser brigsd e pode seguir com suas recomendações". Ficam aprovados: `penetracaoMaxima` com o motivo, pouco acima da entrada medida, nos pares do farol de neblina embutido no para-choque da frente, da moldura da placa da frente no para-choque, da borda de baixo da chapa coberta pelo para-choque da frente e pelo de trás, da fechadura atravessando a chapa da tampa como o miolo real e da placa de trás no fundo do rebaixo; o puxador da tampa corrigido na receita para não atravessar a tampa, com a imagem de perto antes e depois; `semMoldura` com o motivo na borda livre da soleira, o fundo aberto da carroceria; o item 3 do gate de saída com as 28 partes de hoje no lugar dos 23 corpos; e o nome "brigsd" no `por` das declarações sem rodada.
 
 ## Andamento
 
