@@ -291,6 +291,15 @@ describe('a curva, o vinco, a linha e o peso', () => {
     expect(gaiolaPorRede(duasFaixas({ anguloDeCanto: false })).passo.cantos).toBeUndefined();
   });
 
+  it('cantosSuaves tira do passo o canto que o ângulo acharia, e recusa o nó que não é canto nem nó', () => {
+    const g = gaiolaPorRede(duasFaixas({ cantosSuaves: ['D'] }));
+    expect(g.passo.cantos).not.toContain('D');
+    expect(g.passo.cantos).toEqual(expect.arrayContaining(['A', 'E', 'F']));
+    expect(grito(() => gaiolaPorRede(duasFaixas({ cantosSuaves: ['B'] })))).toMatch(/cantosSuaves cita o nó 'B', que não é canto da rede/);
+    expect(grito(() => gaiolaPorRede(duasFaixas({ cantosSuaves: ['Z'] })))).toMatch(/cantosSuaves cita o nó 'Z', que não é nó da rede/);
+    expect(grito(() => gaiolaPorRede(duasFaixas({ cantos: ['D'], cantosSuaves: ['D'] })))).toMatch(/está em cantos e em cantosSuaves/);
+  });
+
   it('a simetria em x passa ao passo, e ponto com x negativo grita', () => {
     expect(gaiolaPorRede(duasFaixas({ simetria: 'x' })).passo.simetria).toBe('x');
     const negativo = duasFaixas({ simetria: 'x', nos: { ...duasFaixas().nos, A: [-5, 0, 0] } });
@@ -505,5 +514,77 @@ describe('com alisarSuperficie, o vizinho estreito não entra no miolo, e as rec
     };
     expect(() => gaiolaPorRede({ ...d, liso: false })).not.toThrow();
     expect(grito(() => gaiolaPorRede({ ...d, alisarSuperficie: true }))).toMatch(/o preenchimento pelas curvas vizinhas \(alisarSuperficie\) deu o ponto 'q1\.1\.1' sem posição finita/);
+  });
+});
+
+describe('curva monótona declarada na rede', () => {
+  it('recusa monotona que não seja booleano e a combinada com poligonal', () => {
+    const com = (extra) => gaiolaPorRede({
+      passo: 200,
+      fora: [0, 1, 0],
+      nos: { a: [0, 0, 0], b: [600, 0, 0], c: [600, 0, 600], d: [0, 0, 600] },
+      curvas: [{ nome: 'ab', pontos: ['a', 'b'], ...extra }, { nome: 'bc', pontos: ['b', 'c'] }, { nome: 'cd', pontos: ['c', 'd'] }, { nome: 'da', pontos: ['d', 'a'] }],
+      retalhos: [{ nome: 'r', borda: ['ab', 'bc', 'cd', 'da'] }],
+    });
+    expect(() => com({ monotona: 'sim' })).toThrow(/monotona só como true ou false/);
+    expect(() => com({ monotona: true, poligonal: true })).toThrow(/monotona junto com poligonal/);
+    expect(() => com({ monotona: true })).not.toThrow();
+  });
+
+  it('com monotona a curva da gaiola não passa do intervalo dos pontos-chave que a Catmull-Rom estoura', () => {
+    const perfil = [[0, 0, 0], [0, 400, 100], [0, 420, 700], [0, 419, 1000]];
+    const com = (monotona) => gaiolaPorRede({
+      passo: 100,
+      fora: [1, 0, 0],
+      nos: { a: [0, 0, 0], b: [0, 419, 1000], c: [300, 419, 1000], d: [300, 0, 0] },
+      curvas: [
+        { nome: 'perfil', pontos: ['a', perfil[1], perfil[2], 'b'], ...(monotona ? { monotona: true } : {}) },
+        { nome: 'topo', pontos: ['b', 'c'] },
+        { nome: 'perfil2', pontos: ['d', [300, 400, 100], [300, 420, 700], 'c'], ...(monotona ? { monotona: true } : {}) },
+        { nome: 'base', pontos: ['d', 'a'] },
+      ],
+      retalhos: [{ nome: 'r', borda: ['perfil', 'topo', 'perfil2', 'base'] }],
+    });
+    /* a saída vem em metro */
+    const maxY = (r) => Math.max(...Object.entries(r.pontos).filter(([k]) => k.startsWith('perfil.') || k === 'b').map(([, p]) => p[1]));
+    expect(maxY(com(true))).toBeLessThanOrEqual(0.420 + 1e-9);
+    expect(maxY(com(false))).toBeGreaterThan(0.420 + 0.003);
+  });
+});
+
+describe('tangente horizontal no plano de simetria (tangenteNoPlano)', () => {
+  /* uma seção de teto da quina (x 600, y 380) ao eixo (x 0, y 400), numa chapa de metade x >= 0 */
+  const rede = (extra) => gaiolaPorRede({
+    passo: 100,
+    fora: [0, 1, 0],
+    simetria: 'x',
+    nos: { q0: [600, 380, 0], e0: [0, 400, 0], q1: [600, 380, 400], e1: [0, 400, 400] },
+    curvas: [
+      { nome: 'secao0', pontos: ['q0', 'e0'], ...extra },
+      { nome: 'secao1', pontos: ['q1', 'e1'], ...extra },
+      { nome: 'quina', pontos: ['q0', 'q1'] },
+      { nome: 'eixo', pontos: ['e0', 'e1'] },
+    ],
+    retalhos: [{ nome: 'r', borda: ['secao0', 'eixo', 'secao1', 'quina'] }],
+  });
+  const inclinacaoNoEixo = (r) => {
+    const linha = r.linha('secao0');
+    const [a, b] = linha.slice(-2).map((id) => r.pontos[id]);
+    return Math.abs((b[1] - a[1]) / (b[0] - a[0]));
+  };
+  it('sem a declaração a seção chega ao plano inclinada (cumeeira); com ela chega horizontal', () => {
+    /* a inclinação da última corda, de 100 mm: a da curva sem a declaração é a da corda da seção (0,033), e com ela a tangente é nula no plano */
+    const sem = inclinacaoNoEixo(rede({}));
+    const com = inclinacaoNoEixo(rede({ tangenteNoPlano: true }));
+    expect(sem).toBeGreaterThan(0.02);
+    expect(com).toBeLessThan(sem / 2);
+  });
+  it('recusa a declaração sem simetria x e fora da curva aberta de Catmull-Rom', () => {
+    const base = { passo: 100, fora: [0, 1, 0], nos: { a: [0, 0, 0], b: [600, 0, 0], c: [600, 0, 600], d: [0, 0, 600] } };
+    const curvas = (extra) => [{ nome: 'ab', pontos: ['a', 'b'], ...extra }, { nome: 'bc', pontos: ['b', 'c'] }, { nome: 'cd', pontos: ['c', 'd'] }, { nome: 'da', pontos: ['d', 'a'] }];
+    const ret = [{ nome: 'r', borda: ['ab', 'bc', 'cd', 'da'] }];
+    expect(() => gaiolaPorRede({ ...base, curvas: curvas({ tangenteNoPlano: true }), retalhos: ret })).toThrow(/não declara simetria/);
+    expect(() => gaiolaPorRede({ ...base, simetria: 'x', curvas: curvas({ tangenteNoPlano: true, monotona: true }), retalhos: ret })).toThrow(/tangenteNoPlano junto com monotona/);
+    expect(() => gaiolaPorRede({ ...base, simetria: 'x', curvas: curvas({ tangenteNoPlano: 1 }), retalhos: ret })).toThrow(/só como true ou false/);
   });
 });

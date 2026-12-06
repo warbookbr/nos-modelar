@@ -130,6 +130,8 @@ Esperam a pessoa três decisões. A primeira é o teto do corpo, com a recomenda
 
 Decidido pela pessoa em 2026-12-04, sobre as três decisões acima, pelas recomendações: teto de 500 palavras no corpo de toda skill e todo agente, sem exceção; a passagem dos seis arquivos do plano de ferramentas e documentação na fatia 6, registrada nos dois planos; e três execuções de cada lado no piloto e nos agentes despachados, e duas nos demais se o piloto mostrar pouca variação: "pode seguir sim".
 
+Em 2026-12-06, atrito para a revisão das instruções: o ramo do plano do carro quadrado registrou por semanas "a guarda ficou na linha de base" quando essa linha de base era uma reprovação da lataria e do estudo dos arcos, e nada travou o ramo até a junção. A instrução dos planos e das skills de modelagem passa a proibir tratar como linha de base um veredito que reprova: a reprovação herdada se corrige ou se declara com a decisão da pessoa antes de seguir.
+
 ## Andamento
 
 ## Fechamento

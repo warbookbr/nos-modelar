@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2618 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2636 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -716,6 +716,10 @@
 - `README.md` — Tolerância do STEP: o acervo exportado antes e depois da tolerância em milímetro
 - `comparar.mjs` — comparar.mjs — compara duas medidas de `medir.mjs` peça a peça e imprime a tabela em markdown.
 - `medir.mjs` — medir.mjs — exporta cada peça do acervo em STEP, em memória, com as opções padrão do comando, e grava o resultado.
+
+## docs/modelar/banco-de-provas/topologia-de-vao-2026-11-27/
+
+- `README.md` — Topologia de vão: as tentativas no estudo dos arcos do carro quadrado
 
 ## docs/modelar/banco-de-provas/transmissao-2026-11-23/
 
@@ -1467,6 +1471,8 @@
 - `extensao-estrutura-de-barras.test.mjs` — estrutura-de-barras.test.mjs — a extensão estruturaDeBarras: quadro plano, treliça triangular, cubo de 12 barras, juntas sem fresta, comprimentos de corte, p…
 - `extensoes.js` — extensoes.js — SDK nativo: manifesta, limita e combina extensões sem estado global.
 - `extensoes.test.mjs` — extensoes-nativas.test.mjs — R07: SDK confinado, prova e ausência explícita.
+- `faixa-de-contorno-na-rede.js` — faixa-de-contorno-na-rede.js — gera anéis concêntricos de relevo (chanfro, ombro vincado, bojo suave e aba interna) para composição direta em `gaiolaPorRede`…
+- `faixa-de-contorno-na-rede.test.mjs` — faixa-de-contorno-na-rede.test.mjs — testes unitários e de integração de faixaDeContornoNaRede e guardas de vão/superfície em gaiolaPorRede.
 - `friso-aba-pele.test.mjs` — friso-aba-pele.test.mjs — a aba numa chapa sem espessura (fatia 3 do plano da gaiola que segue as feições). O pacote cego entrega só a pele externa da carroc…
 - `friso-aba.test.mjs` — friso-aba.test.mjs — a aba que dobra a borda livre de um vão (fatia 25, item 6 do plano da carroceria por subdivisão). A chapa de referência dobra uns 90 gra…
 - `friso-contato.test.mjs` — friso-contato.test.mjs — o contato declarado do gate da fatia 13 do plano da carroceria por subdivisão (e o da aba da fatia 25): na chapa curva com vão de `f…
@@ -1587,6 +1593,7 @@
 - `aba-prova.js` — aba-prova.js — a chapa curva com um vão de janela nomeado e a aba que dobra a borda dele, desenhadas por código.
 - `borda-enrolada.js` — borda-enrolada.js — a borda enrolada de prova da gaiola local, desenhada só por código
 - `chapa-em-l-prova.js` — chapa-em-l-prova.js — a chapa de prova da curva sobre a quina arredondada, sem domínio
+- `faixa-de-contorno-prova.js` — faixa-de-contorno-prova.js — fixture neutra (sem domínio de objeto) para provar `faixaDeContornoNaRede`: chapa curva de 800 × 450 mm com abertura semicircula…
 - `friso-prova.js` — friso-prova.js — a chapa curva com vão e os frisos desenhados por código para o teste do passo `friso`.
 - `gaiola-aneis-prova.js` — gaiola-aneis-prova.js — a chapa curva com um vão de janela de cantos arredondados e um arco recortado na borda, desenhada por código
 - `gaiola-borda-livre-prova.js` — gaiola-borda-livre-prova.js — a metade de uma chapa curva com um vão aberto pelas colunas que terminam e começam
@@ -2195,16 +2202,27 @@
 ## procedural/pecas/carro-quadrado/
 
 - `ALINHAMENTO.md` — Carro quadrado: alinhamento
+- `DOSSIE.md` — Dossiê: carro-quadrado
+
+## procedural/pecas/carro-quadrado/partes/estudo-arcos/
+
+- `receita.js` — carro-quadrado/estudo-arcos — chapa curva isolada (perfil da lateral traseira com abaulamento vertical, afunilamento longitudinal e vinco de ombro) comparand…
 
 ## procedural/pecas/carro-quadrado/partes/lataria/
 
-- `receita.js` — carro-quadrado/lataria — lataria completa da perua quadrada de duas portas (4.050 × 1.670 × 1.390 mm). As medidas vêm de `../../andaime.json` e das quatro fo…
+- `receita.js` — carro-quadrado/lataria — lataria completa da perua quadrada de duas portas (3.962 × 1.670 × 1.390 mm). As medidas vêm de `../../andaime.json` e das quatro fo…
 
 ## procedural/pecas/carro-quadrado/partes/lataria/receita/
 
-- `chapa.js` — carro-quadrado/lataria/receita/chapa.js — gaiola da chapa contínua, arcos de roda e helpers de abertura.
+- `acabamentos.js` — carro-quadrado/lataria/receita/acabamentos.js — acabamentos das portas (a moldura do quebra-vento). Os arcos de roda são estampados na própria malha em chapa…
+- `capo.js` — carro-quadrado/lataria/receita/capo.js — capô como peça separada real (gaiola quad com vincos longitudinais, dobra frontal de lombada e rasgos de respiro cor…
+- `chapa.js` — carro-quadrado/lataria/receita/chapa.js — gaiola 100% quad da chapa contínua com arcos de roda estampados na própria malha via faixaDeContornoNaRede.
+- `coluna.js` — carro-quadrado/lataria/receita/coluna.js — a calha preta na coluna do para-brisa: corre dentro da coluna, paralela à borda de fora do vão do para-brisa, a um…
 - `frente-traseira.js` — carro-quadrado/lataria/receita/frente-traseira.js — grade, faróis, setas, lanternas, placas, puxador, fechadura e escapamento.
 - `parachoques.js` — carro-quadrado/lataria/receita/parachoques.js — para-choques envolventes com friso claro e frisos laterais conformados na chapa.
+- `retrovisor.js` — carro-quadrado/lataria/receita/retrovisor.js — retrovisores externos realistas (base triangular, pedestal curto encorpado, concha aerodinâmica oca varrida e …
+- `rodas.js` — carro-quadrado/lataria/receita/rodas.js — a roda com pneu, aro e calota nas quatro posições do andaime e o forro preto de cada arco.
+- `teto.js` — carro-quadrado/lataria/receita/teto.js — calha preta e bagageiro do teto, conformados na chapa (peças a mais, sem mudar a forma da chapa).
 
 ## procedural/pecas/carro-quadrado/referencias/
 
@@ -4305,6 +4323,8 @@
 - `comecar.mjs` — comecar.mjs — a entrada por intenção: `npm run comecar -- [roteiro]`.
 - `comecar.test.mjs` — comecar.test.mjs — a entrada por intenção: a pergunta inicial com o estado, a pergunta de cada grupo da árvore, cada folha com a sua leitura, as seções entre…
 - `comparar-contornos.mjs` — comparar-contornos.mjs — o comparador de contornos: a silhueta e cada parte da peça contra o contorno de uma imagem de referência.
+- `comparar-lado.mjs` — comparar-lado.mjs — a imagem de referência em cima e a vista do modelo embaixo, na mesma escala e alinhadas por uma régua de dois pontos, com pontos numerado…
+- `comparar-lado.test.mjs` — Testes de comparar-lado: escala, espelho, alinhamento e posição dos pontos, conferidos em pixel com imagens sintéticas.
 - `comparar-silhueta.mjs` — comparar-silhueta.mjs — compara a silhueta de uma receita do acervo com a de um modelo de referência medido por `modelo-de-referencia.mjs`.
 - `comparar-silhueta.test.mjs` — Cabine mais estreita que a da fonte (600 contra 900 de meia largura): o perfil lateral e a planta do corpo não mudam, só a seção da estufa.
 - `composicao-na-varredura.test.mjs` — A varredura de parâmetros e o `descrever` enxergam o registro de composições. (O Envelope do Condutor do esboço antigo também o recebia, e o teste dele saiu …
@@ -4338,12 +4358,14 @@
 - `derivar-catalogo-montagens.test.ts` — Prova catálogo global confinado às raízes explicitamente resolvidas.
 - `derivar-impacto-montagem.test.ts` — Prova mapa de impacto local, direto, indireto e determinístico.
 - `derivar-roteiro-revalidacao.test.ts` — Prova roteiro de revalidação assistida, sem correção ou veredito global.
+- `descrever-chapa-inteira-cache.test.mjs` — descrever-chapa-inteira-cache.test.mjs — a abertura que cai na booleana da chapa inteira, num passo restaurado do cache por prefixo, segue avisada (stdout e …
 - `descrever-composicoes.test.mjs` — descrever-composicoes.test.mjs — a porta de avisos das operações de composição no `descrever`: o que o resultado da operação traz e o que a conferência dela …
 - `descrever-densidade.test.mjs` — descrever-densidade.test.mjs — o aviso de densidade do `descrever` (plano "reduzir polígonos", fatia 2): a parte densa é avisada, a normal não, e o aviso não…
 - `descrever-gesto.mjs` — descrever-gesto.mjs — ler a edição da bancada em palavras, antes de reescrever.
 - `descrever-montagem-persistida.mjs` — descrever-montagem-persistida.mjs — CLI confinada do contexto JSON para IA.
 - `descrever-montagem-persistida.test.ts` — Prova a CLI confinada que descreve montagem persistida arbitrária em JSON.
 - `descrever-montagem.mjs` — descrever-montagem.mjs — lê uma montagem piloto e imprime o diagnóstico declarativo do encaixe. Não abre renderizador, não aplica pose e não conhece automóve…
+- `descrever-onde-do-contato.test.mjs` — descrever-onde-do-contato.test.mjs — o relato de contato não declarado e o de parte que atravessa a outra dizem ONDE: o ponto de amostragem mais fundo, em mm…
 - `descrever-partes-materiais.test.mjs` — descrever-partes-materiais.test.mjs — a revisão persiste os campos novos do material (verniz, transmissão, relevo e os demais) e as revisões já gravadas segu…
 - `descrever-partes.test.ts` — Contrato de medição headless exercitado por fixtures de capacidade. O catálogo publicado pode estar vazio; a régua recebe um módulo explícito.
 - `descrever-peca.mjs` — descrever-peca.mjs — serviço headless de medição e sua CLI fina.
@@ -4439,6 +4461,8 @@
 - `mcp-degrau-1-preparacao.test.mjs` — Provas da fatia preparatória: importação silenciosa, serviço estruturado e limpeza.
 - `medidas-da-fonte.mjs` — medidas-da-fonte.mjs — tira de `fonte-partes.json`, em milímetro, o ponto de partida das três vistas da carroceria: o perfil lateral, a planta, a seção front…
 - `medidas-da-fonte.test.mjs` — Testes de medidas-da-fonte.mjs sobre a fonte sintética da fixture de caixas: perfil, seção, planta, rodas, o trecho de receita que o núcleo executa e a recus…
+- `medidas-nomeadas.mjs` — medidas-nomeadas.mjs — a conta de medidas nomeadas entre uma referência e o modelo, sem imagem e sem bancada.
+- `medidas-nomeadas.test.mjs` — Testes de medidas-nomeadas: a conta das medidas, a calibração por âncoras com resíduo, a escala por eixo, a faixa de perspectiva e o aviso do espelho, tudo c…
 - `medir-importar-receita.mjs` — medir-importar-receita.mjs — o tempo de importar cada receita e gerar os passos dela, num processo novo.
 - `medir-transcricao.mjs` — medir-transcricao.mjs — onde vão os tokens de um agente: `npm run medir:transcricao -- <transcrição.jsonl> [...]`.
 - `medir-transcricao.test.mjs` — medir-transcricao.test.mjs — a medição de uma transcrição: turnos e entrada somada pelo `usage` (uma vez por mensagem), cada resultado de ferramenta na etapa…

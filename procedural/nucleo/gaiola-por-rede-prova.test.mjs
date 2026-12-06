@@ -88,7 +88,9 @@ describe('a chapa desenhada: 1000 × 600 mm, com janela em gota, arco de roda e 
     /* o que resta de decisão da rede inteira: o passo e o sentido de fora */
     expect(Object.keys(d).sort()).toEqual(['curvas', 'fora', 'nos', 'passo', 'retalhos']);
     expect(enderecosPorIndice(g.passo)).toEqual([]);
-    expect(g.avisos).toEqual([]);
+    /* o único aviso é o do vértice de valência 5 em 'b1', sobre a dobra viva da cintura, que a guarda `extraordinarioEmVinco` (2026-11-23)
+       acusa nesta chapa; o teste prende esse aviso e nenhum outro */
+    expect(g.avisos.map((a) => [a.ref, a.ponto, a.curvas])).toEqual([['extraordinarioEmVinco', 'b1', ['cintura']]]);
   });
 });
 

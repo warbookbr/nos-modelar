@@ -167,19 +167,26 @@ export function registroCronometrado(base, { total, tempos, aoPasso, deslocament
   return { registro, fechar };
 }
 
+/* ONDE O PAR SE ATRAVESSA: o ponto de amostragem mais fundo, em mm (a unidade do núcleo é o metro), e de qual parte ele está dentro. */
+const mmComDuasCasas = (metros) => (metros * 1000).toFixed(2).replace('.', ',');
+export function ondeDoAfundamento({ profundidade, ponto, dentroDe }) {
+  const mm = (v) => String(Math.round(v * 10000) / 10).replace('.', ',');
+  return `ponto mais fundo em [${ponto.map(mm).join(', ')}] mm${dentroDe ? `, dentro de '${dentroDe}'` : ''}, a ${mmComDuasCasas(profundidade)} mm da superfície`;
+}
+
 const segundos = (ms) => String(Math.round(ms / 100) / 10).replace('.', ',');
 
 /* A ABERTURA QUE CAI NA BOOLEANA DA CHAPA INTEIRA, COMO AVISO. O recorte da vizinhança do vão deixa a booleana ver só o trecho em volta dele; quando ele não
    recorta, a booleana vê a chapa inteira e o passo custa o tamanho dela. Só importa quando a chapa é grande (a de menos de FACES_MINIMAS_PARA_RECORTAR faces
    não recorta de propósito). O motivo é o `vizinhanca.motivo` do registro, e o tempo o do passo. Devolve as linhas, ou lista vazia. */
-export function avisosDaChapaInteira(neutro, tempos = new Map()) {
+export function avisosDaChapaInteira(neutro, tempos = new Map(), { restauradosAte = 0 } = {}) {
   const aberturas = Array.isArray(neutro?.aberturas) ? neutro.aberturas : [];
   return aberturas
     .filter((a) => a.vizinhanca && a.vizinhanca.recortada === false && a.vizinhanca.daChapa >= FACES_MINIMAS_PARA_RECORTAR)
     .map((a) => {
       const tempo = tempos.get(a.passo);
       return `passo ${a.passo} (aberturaPorContorno): a booleana viu a chapa inteira, de ${a.vizinhanca.daChapa} faces`
-        + `${tempo ? `, e o passo levou ${segundos(tempo.ms)} s` : ''}: ${a.vizinhanca.motivo}`;
+        + `${tempo ? `, e o passo levou ${segundos(tempo.ms)} s` : a.passo < restauradosAte ? ', e o tempo do passo não foi medido porque o cache por prefixo o restaurou (rode com --sem-cache para medi-lo)' : ''}: ${a.vizinhanca.motivo}`;
     });
 }
 
@@ -677,11 +684,12 @@ export async function descreverPecaReutilizavel({
 
   let stderr = '';
   let falhou = false;
-  const chapaInteira = avisosDaChapaInteira(neutro, tempos);
+  const chapaInteira = avisosDaChapaInteira(neutro, tempos, { restauradosAte: cache?.memoria.estatisticas.recomecouDoPasso ?? 0 });
   if (chapaInteira.length) {
     stdout += `\n${chapaInteira.length} ABERTURA(S) NA BOOLEANA DA CHAPA INTEIRA (aviso; não reprova)\n${chapaInteira.map((t) => `  ${t}`).join('\n')}\n`
       + '  O recorte da vizinhança do vão não valeu, e a booleana refez a chapa toda: o tempo da receita cresce com o tamanho dela.\n';
-    stderr += `\nAVISO: ${chapaInteira.length} abertura(s) na booleana da chapa inteira; o motivo e o tempo de cada uma estão na seção ABERTURA(S) NA BOOLEANA DA CHAPA INTEIRA acima\n`;
+    /* o aviso leva as linhas no próprio canal: a guarda do acervo só imprime o stderr, e a seção do stdout nunca chegava a quem a lê por ela */
+    stderr += `\nAVISO: ${chapaInteira.length} abertura(s) na booleana da chapa inteira (o motivo e o tempo de cada uma)\n${chapaInteira.map((t) => `  ${t}`).join('\n')}\n`;
   }
   /* as réguas de malha rodam sobre a peça já executada, depois da medida das partes: o que acham é aviso e não reprova */
   progresso('rodando as réguas de malha');
@@ -689,7 +697,7 @@ export async function descreverPecaReutilizavel({
   const deComposicao = avisosDasComposicoes(neutro, receita);
   if (deComposicao.total) {
     stdout += `\n${deComposicao.total} AVISO(S) DE OPERAÇÃO DE COMPOSIÇÃO (aviso; não reprova)\n${deComposicao.linhas.map((t) => `  ${t}`).join('\n')}\n`;
-    stderr += `\nAVISO: ${deComposicao.total} aviso(s) de operação de composição; o texto está na seção AVISO(S) DE OPERAÇÃO DE COMPOSIÇÃO acima\n`;
+    stderr += `\nAVISO: ${deComposicao.total} aviso(s) de operação de composição\n${deComposicao.linhas.map((t) => `  ${t}`).join('\n')}\n`;
   }
   let espessuraMinima = null;
   try { espessuraMinima = normalizarPlanoDeModelagem(entrada?.PLANO ?? receita.PLANO)?.espessuraMinima ?? null; } catch { espessuraMinima = null; }
@@ -703,7 +711,7 @@ export async function descreverPecaReutilizavel({
   if (malha.linhas.length) {
     stdout += `\n${malha.linhas.length} RÉGUA(S) DE MALHA COM ACHADO (aviso; não reprova)\n${malha.linhas.map((t) => `  ${t}`).join('\n')}\n`
       + '  Defeito de malha da operação que fez a costura ou o furo, e não da receita: a correção vai para a operação.\n';
-    stderr += `\nAVISO: ${malha.linhas.length} régua(s) de malha com achado; o número e onde olhar estão na seção RÉGUA(S) DE MALHA COM ACHADO acima\n`;
+    stderr += `\nAVISO: ${malha.linhas.length} régua(s) de malha com achado\n${malha.linhas.map((t) => `  ${t}`).join('\n')}\n`;
   }
   const densidade = avisosDeDensidade(neutro);
   if (densidade.linhasDensas.length) {
@@ -735,8 +743,8 @@ export async function descreverPecaReutilizavel({
   }
   const outros = comVeredito ? avisos.filter((a) => a.ref !== 'degrau') : avisos;
   if (outros.length) {
-    stderr += `\n${outros.length} AVISO(S) DO NÚCLEO (motivo na seção AVISOS DO NÚCLEO da descrição acima)\n`
-      + outros.map((a) => `  passo ${a.passo} (${a.op}, ${a.ref})`).join('\n')
+    stderr += `\n${outros.length} AVISO(S) DO NÚCLEO\n`
+      + outros.map((a) => `  passo ${a.passo} (${a.op}, ${a.ref})${a.texto ?? a.motivo ? `: ${a.texto ?? a.motivo}` : ''}`).join('\n')
       + '\n';
   }
   if (descricao.totais.facesSemParte && comVeredito) {
@@ -841,7 +849,7 @@ export async function descreverPecaReutilizavel({
     }
     progresso('medindo os contatos entre as partes');
     try {
-      contatos = contatosDaPeca(neutro, receita, { memoria });
+      contatos = contatosDaPeca(neutro, receita, { memoria, comOnde: true });
     } catch (erro) {
       return falhaDepois(`NÃO CONSEGUI MEDIR OS CONTATOS\n  ${erro.message}`);
     }
@@ -849,18 +857,17 @@ export async function descreverPecaReutilizavel({
       stderr += `\n${contatos.naoDeclarados.length} CONTATO(S) NÃO DECLARADO(S)`
         + '\n  A receita não disse que estas partes deveriam se tocar:\n'
         + contatos.naoDeclarados
-          .map(({ par, estado, metodo }) => `    ${par[0]} ↔ ${par[1]}: ${estado} (${metodo})`)
+          .map(({ par, estado, metodo, afundamento }) => `    ${par[0]} ↔ ${par[1]}: ${estado} (${metodo})${afundamento ? `; ${ondeDoAfundamento(afundamento)}` : ''}`)
           .join('\n')
         + '\n  Se o contato é intencional, declare-o em `contatos` da receita,'
         + '\n  com o motivo. Se não é, a geometria está errada.\n';
       falhou = true;
     }
     if (contatos.atravessados.length) {
-      const unidade = (v) => (v >= 1e-3 ? v.toFixed(4) : v.toExponential(2));
       stderr += `\n${contatos.atravessados.length} CONTATO(S) DECLARADO(S) EM QUE UMA PARTE ATRAVESSA A OUTRA`
         + '\n  O par está declarado, mas uma parte entra na outra além do limite (profundidade medida triângulo contra triângulo, e não pela caixa):\n'
         + contatos.atravessados
-          .map(({ par, penetracao: p }) => `    ${par[0]} ↔ ${par[1]}: entra ${unidade(p.profundidade)} contra o limite de ${unidade(p.limite)}${p.limiteDeclarado ? ' (penetracaoMaxima declarada)' : ' (padrão: 0,5% da diagonal da menor parte)'}; cruzamento de ${unidade(p.comprimento)} de comprimento`)
+          .map(({ par, penetracao: p }) => `    ${par[0]} ↔ ${par[1]}: entra ${mmComDuasCasas(p.profundidade)} mm contra o limite de ${mmComDuasCasas(p.limite)} mm${p.limiteDeclarado ? ' (penetracaoMaxima declarada)' : ' (padrão: 0,5% da diagonal da menor parte)'}; cruzamento de ${mmComDuasCasas(p.comprimento)} mm de comprimento${p.onde ? `; ${ondeDoAfundamento({ profundidade: p.profundidade, ...p.onde })}` : ''}`)
           .join('\n')
         + '\n  Se a parte deve só encostar, a geometria está errada (a alça, o pino ou o tubo passa da face). Se ela entra de propósito (puxador cravado na porta),'
         + '\n  declare `penetracaoMaxima` no contato, na unidade da peça, com o motivo dizendo quanto entra e por quê.\n';

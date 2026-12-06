@@ -41,6 +41,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { lerPng, envelope } from './prancha/prancha-referencia.mjs';
 import { lerArgumentos } from './argumentos.mjs';
+import { ajustarEscala } from './medidas-nomeadas.mjs';
 import { executarReceita } from '../../src/autoria/executar-receita.js';
 import { importarReceita, receitaDoModulo } from './importar-receita.mjs';
 import { resolverCaminhoReceita } from './resolver-caminho-receita.mjs';
@@ -48,13 +49,37 @@ import { resolverCaminhoReceita } from './resolver-caminho-receita.mjs';
 
 /* --- calibração por âncora ------------------------------------------------ */
 
+/** Três ou mais âncoras: a escala e a origem saem por mínimos quadrados (`ajustarEscala`, a mesma conta de `comparar-lado`), e o resíduo é a
+ *  diferença relativa entre a escala só em z e a escala só em y, de novo contra a escala única; `residuoMm` traz o desvio de cada âncora. */
+function calibrarPorVariasAncoras(ancoras, { maxResiduoRelativo }) {
+  for (const p of ancoras) {
+    if (!Array.isArray(p.px) || p.px.length !== 2 || !Array.isArray(p.mm) || p.mm.length !== 2) {
+      throw new Error(`âncora ${p.nome ?? '(sem nome)'} precisa de px:[x,y] e mm:[z,y]`);
+    }
+  }
+  const pares = ancoras.map((p) => ({ nome: p.nome, px: p.px, mm: p.mm }));
+  const unica = ajustarEscala(pares);
+  const porEixo = ajustarEscala(pares, { porEixo: true });
+  const residuo = {
+    z: Number(((porEixo.sx - unica.sx) / unica.sx).toFixed(4)),
+    y: Number(((porEixo.sy - unica.sx) / unica.sx).toFixed(4)),
+  };
+  const ruim = Object.entries(residuo).filter(([, v]) => Math.abs(v) > maxResiduoRelativo);
+  if (ruim.length) {
+    const detalhe = ruim.map(([eixo, v]) => `${eixo} ${(v * 100).toFixed(1)}%`).join(', ');
+    throw new Error(`âncoras discordam da escala em ${detalhe} (máximo ${(maxResiduoRelativo * 100).toFixed(0)}%)`);
+  }
+  return { mmPorPx: unica.sx, paraMm: unica.paraMm, residuo, residuoMm: unica.residuos.map((r) => ({ nome: r.nome, mm: r.mm })) };
+}
+
 /** Duas âncoras dão escala e origem. A escala é a razão entre a distância em
  *  milímetro e a distância em pixel; o resíduo é o quanto as componentes z e y
  *  discordam entre si, e é ele que denuncia foto em perspectiva ou âncora mal
  *  localizada antes de a comparação começar. */
 export function calibrarPorAncoras(ancoras, { maxResiduoRelativo = 0.02 } = {}) {
+  if (Array.isArray(ancoras) && ancoras.length >= 3) return calibrarPorVariasAncoras(ancoras, { maxResiduoRelativo });
   if (!Array.isArray(ancoras) || ancoras.length !== 2) {
-    throw new Error(`preciso de exatamente 2 âncoras (recebi ${Array.isArray(ancoras) ? ancoras.length : typeof ancoras})`);
+    throw new Error(`preciso de exatamente 2 âncoras, ou de 3 ou mais com resíduo (recebi ${Array.isArray(ancoras) ? ancoras.length : typeof ancoras})`);
   }
   const [a, b] = ancoras;
   for (const p of ancoras) {

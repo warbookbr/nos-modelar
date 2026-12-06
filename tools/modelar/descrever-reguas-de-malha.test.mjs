@@ -18,6 +18,9 @@ describe('as réguas de malha no descrever', () => {
     expect(r.stdout).toMatch(SECAO);
     expect(r.stdout).toMatch(/3 ponta\(s\) de serra em 3 trecho\(s\) da linha da costura do arredondamento \(1791 faces de costura\)/);
     expect(r.stderr).toMatch(/AVISO: \d+ régua\(s\) de malha com achado/);
+    /* o canal do stderr leva as linhas do achado (a guarda do acervo só imprime ele), e não manda procurar a seção do stdout */
+    expect(r.stderr).toMatch(/AVISO: \d+ régua\(s\) de malha com achado\n  \S/);
+    expect(r.stderr).not.toMatch(/na seção .* acima/);
     expect(r.resultado.reguasDeMalha).toMatchObject({ pontasDeSerra: 3, trechosDeSerrilhado: 3, facesDeCostura: 1791, facesDegeneradas: 0, trianguloFinoPulado: null });
   });
 

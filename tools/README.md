@@ -28,6 +28,7 @@ Quem trabalha chama, com `npm run <comando> -- <argumentos>`; a que não tem com
 | `capacidade` | Lista os ajudantes de gaiola e imprime a ficha de um deles, recortada do cabeçalho do arquivo. |
 | `casamento:vista` | Duas medidas do modelo contra a imagem de referência numa vista, as duas tiradas da malha e não de uma captura com luz. |
 | `comecar` | A entrada por intenção: dado o roteiro, diz o que ler, a skill, os comandos e o passo seguinte. |
+| `comparar:lado` | A imagem de referência em cima e a vista do modelo embaixo, na mesma escala e alinhadas por uma régua de dois pontos, com pontos numerados nas duas metades. |
 | `conferir:referencia` | Desvio em MILÍMETRO entre a silhueta lateral de partes de uma peça e a borda correspondente de uma foto de referência. |
 | `conferir:juntas` | Mede o vão de contato e a interferência nas interfaces entre os componentes de uma peça. |
 | `malha:conferir` | Imprime a topologia da malha de uma receita, com os avisos do motor. |

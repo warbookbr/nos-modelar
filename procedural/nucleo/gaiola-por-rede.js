@@ -10,7 +10,19 @@
  *     continuidade: 'G1' | 'G2' declara a curva entre dois retalhos emenda lisa de tangente comum (G1) ou de curvatura igual (G2, experimental:
  *     muda a forma de toda superfície de dupla curvatura e sai com aviso).
  *   nos: { nome: [x, y, z] | { curva, fracao } } ponto nomeado onde curvas se encontram; o nó { curva, fracao } fica sobre uma curva.
- *   retalhos: [{ nome, borda, divisoes? }] borda são as curvas (ou { curva, de?, ate? }) que fecham o retalho, de três a oito lados.
+ *   retalhos: [{ nome, borda, divisoes?, superficie? }] borda são as curvas (ou { curva, de?, ate? }) que fecham o retalho, de três a oito lados;
+ *     superficie: (pontoMm) => [x, y, z] projeta o miolo do retalho na superfície-guia real em vez do interpolador bilinear de Coons.
+ *   alinharSuperficie: true | { iteracoes?, fator?, toleranciaMm?, limiteDeslocamentoMm?, refinos?, toleranciaEntreVerticesMm? } aplica interpolação progressiva (PIA) nos vértices lisos
+ *     pertencentes apenas a retalhos com `superficie` declarada (sem tocar vincos, cantos nem a simetria), compensando o encolhimento desigual de
+ *     Catmull-Clark entre malhas de densidades diferentes; fora dela, `retalho.superficie` ainda mede o desvio na superfície limite e avisa em `desvioDeSuperficie`.
+ *     O alinhamento prende a superfície só nos vértices da gaiola; `superficies.desvioEntreVerticesMm` mede o desvio nos pontos de aresta e de face do
+ *     refino seguinte, e acima de `toleranciaEntreVerticesMm` (0,15 mm) sai o aviso `desvioEntreVertices`, porque onde a malha muda de arranjo esse desvio
+ *     vira vale ao longo da curva entre os retalhos. `refinos: 1 | 2` refina a gaiola por Catmull-Clark e alinha também os pontos novos das células
+ *     inteiras da `superficie`: `pontos` e `passo` saem com a gaiola refinada (os pontos da rede com o mesmo nome, os novos como `ref<nível>.a<k>` e
+ *     `ref<nível>.f<k>`, os vincos com a nitidez que sobra, sem `medidas`), e a receita subdivide esse tanto de níveis a menos; não vale com `alisarSuperficie`
+ *     nem com vinco por nome de PARAMS. Com `simetria: 'x'` o refino e o alinhamento correm na gaiola espelhada (a do passo) e a saída volta à metade,
+ *     com o plano em x = 0 exato; os nós do plano ficam como estão (não são alinhados) e a `superficie` precisa ser par em x. O refino leva os cantos e
+ *     os vincos da rede: o canto que a receita não quer deve sair por `cantosSuaves` da rede, e não do passo depois. Sem `refinos` a gaiola sai como sempre.
  *   passo: espaçamento alvo da rede em mm, de onde saem as divisões que o retalho não declara.
  *   anguloMax: maior desvio de direção, em graus, entre duas arestas seguidas de uma curva (15 por padrão).
  *   fora: [x, y, z] o sentido para onde a chapa olha, que vira as faces.
@@ -19,6 +31,8 @@
  *   liso: true (padrão), false ou { iteracoes, energia, ancora } alisa o miolo para a tangente não quebrar entre retalhos.
  *   anguloDeCanto: desvio em graus a partir do qual o encontro de duas arestas de borda é canto vivo (35 por padrão).
  *   cantos: nomes de nós que ficam canto vivo além dos achados.
+ *   cantosSuaves: nomes de nós que o `anguloDeCanto` acharia canto vivo e que a receita quer suaves; saem de `cantos` e do passo, e por isso o refino de
+ *     `alinharSuperficie.refinos` e a subdivisão tratam o nó do mesmo jeito (tirar o canto do passo depois, na receita, deixaria o refino com o canto).
  *   simetria: 'x' declara a metade x >= 0, que o passo espelha.
  *   prefixo: texto posto na frente do nome de todo ponto.
  *   alisarCurvas: true | { energia?, rigidez?, tolerancia?, toleranciaPorCurva?, silhueta?, iteracoes?, curvas?, pontosDuros? } tira o ruído
@@ -48,7 +62,7 @@
  *
  * UNIDADES. As curvas e os nós entram em mm, como a `TABELA`; `pontos` sai em metro, como `TOPO`.
  *
- * curvas: [{ nome, pontos, fechada?, poligonal?, vinco?, peso?, exata?, passo?, continuidade? }]
+ * curvas: [{ nome, pontos, fechada?, poligonal?, vinco?, peso?, exata?, passo?, continuidade?, gerada?, monotona?, tangenteNoPlano? }]
  *   pontos: os pontos-chave da curva, cada um [x, y, z] em mm ou o NOME de um nó (texto). A curva é a Catmull-Rom centrípeta por eles
  *     (a mesma de `gaiola-interpolada.js`: passa por todos os pontos-chave e não faz laço nem bico dentro de um trecho), medida pelo
  *     comprimento de arco: toda fração de curva neste arquivo é fração do comprimento, de 0 a 1. `fechada: true` fecha a volta (na
@@ -61,6 +75,9 @@
  *     No nó em que duas curvas se encontram vale o maior peso, e a cota exata vence.
  *   passo: o espaçamento alvo (mm) desta curva, no lugar do `passo` da rede.
  *   continuidade: 'G1' ou 'G2', a emenda declarada, descrita em A EMENDA DECLARADA. Não vale com vinco.
+ *   monotona: true troca a Catmull-Rom da curva aberta pela PCHIP (`curvaMonotona`): cada coordenada fica entre as dos dois pontos-chave vizinhos, sem a lombada que a Catmull-Rom faz onde a curva passa de um trecho muito inclinado a um plano (o teto depois do para-brisa). Não vale com fechada, poligonal nem continuidade.
+ *   tangenteNoPlano: true (com `simetria: 'x'`) faz a ponta da curva que está em x = 0 chegar ao plano horizontal, pelo espelho do ponto-chave vizinho. Sem ela a Catmull-Rom segue a corda do último trecho e o teto de duas metades sai com cumeeira no plano. Não vale com fechada, poligonal, monotona nem continuidade.
+ *   gerada: o nome (texto) da operação da ferramenta que gerou a curva. Curva gerada que vira mais que o limite numa só divisão (`curvaturaConcentrada`) REPROVA a chamada, porque a ferramenta tem o passo e os nós para evitá-lo; a curva escrita pela receita só avisa.
  * nos: { nome: [x, y, z] | { curva, fracao } }
  *   Um nó é um ponto nomeado onde curvas se encontram. O nó dado por coordenada é o ponto-chave de toda curva que o cita pelo nome; o nó
  *   dado por { curva, fracao } fica sobre essa curva, à fração do comprimento, e as outras curvas o citam como ponto-chave (é o
@@ -268,11 +285,11 @@
  * dependem da densidade, e por isso a receita não os cita: cita a curva, o nó ou o retalho. */
 
 import { alteracoesDaRede, assinaturaDaRede, capturarGaiolas, comAlteracoesNaRede, comDivisoesFixas, divisoesFixadas, registrarGaiola } from './gaiola-captura.js';
-import { curvaCentripeta } from './gaiola-interpolada.js';
+import { curvaCentripeta, curvaMonotona } from './gaiola-interpolada.js';
 import { extraordinarios as extraordinariosDa } from './gaiola-aneis.js';
 import { alisarMioloNaNormal, LONGE_DA_FILEIRA, INCLINACAO_DA_FILEIRA } from './gaiola-por-rede-liso.js';
 import { alisarPontosDaCurva, conferirTolerancia, lerOpcoesDoAlisamento } from './alisar-curvas.js';
-import { REGULARIZACAO_DE_CURVATURA, ONDA_MINIMA_EM_PASSOS, ONDA_MAXIMA_EM_PASSOS, passoDaGaiola } from './subdivisao.js';
+import { REGULARIZACAO_DE_CURVATURA, ONDA_MINIMA_EM_PASSOS, ONDA_MAXIMA_EM_PASSOS, passoDaGaiola, limitesDaGaiola, refinarGaiola, espelharGaiolaEmX, nitidezDoVinco, NITIDEZ_VIVA, NITIDEZ_INFINITA } from './subdivisao.js';
 
 const MM = 1000;
 const AMOSTRAS_POR_TRECHO = 96;
@@ -308,6 +325,9 @@ const FAIXA_DA_EMENDA = 2;
 /* o peso, contra o de uma aresta da variação do laplaciano, da tangente comum (G1) e da variação dentro da faixa (G2) no alisamento do miolo */
 const PESO_DA_TANGENTE = 100;
 const PESO_DA_CURVATURA = 1000;
+/* o maior desvio (mm) da superfície limite à `superficie` ENTRE os vértices da gaiola (nos pontos de aresta e de face do refino seguinte)
+   antes do aviso `desvioEntreVertices`: 0,15 mm em meia célula de 40 mm inclina a superfície 0,2 grau, o vale que a luz rasante já mostra */
+const TOLERANCIA_ENTRE_VERTICES = 0.15;
 /* o piso da curvatura (1/m) na razão da emenda medida na gaiola, o mesmo de `continuidade-nas-emendas.mjs` */
 const PISO_DA_RAZAO = 0.1;
 /* os limites da emenda declarada (`limitesDaEmenda`): o deslocamento da gaiola pela declaração (mm, o padrão de `alisarCurvas`), e o
@@ -352,14 +372,14 @@ function exigirCampos(objeto, permitidos, onde) {
    não mudam depois de prontas); cada chamada devolve um objeto novo, porque quem chama grava `decl` e `monitor` nele. */
 const curvasFeitas = new Map();
 const CURVAS_GUARDADAS = 512;
-const chaveDaCurva = (nome, chaves, fechada, poligonal) => `${nome}|${fechada ? 1 : 0}${poligonal ? 1 : 0}|${chaves.map((p) => p.map((x) => (Object.is(x, -0) ? '-0' : String(x))).join(',')).join(';')}`;
+const chaveDaCurva = (nome, chaves, fechada, poligonal, monotona = false) => `${nome}|${fechada ? 1 : 0}${poligonal ? 1 : 0}${monotona ? 'm' : ''}|${chaves.map((p) => p.map((x) => (Object.is(x, -0) ? '-0' : String(x))).join(',')).join(';')}`;
 
-function criarCurva(nome, chaves, fechada, poligonal = false, antes = null, depois = null) {
+function criarCurva(nome, chaves, fechada, poligonal = false, antes = null, depois = null, monotona = false) {
   const vizinhos = antes || depois ? `|${[antes, depois].map((p) => (p ? p.map(String).join(',') : '-')).join(';')}` : '';
-  const chave = chaveDaCurva(nome, chaves, fechada, poligonal) + vizinhos;
+  const chave = chaveDaCurva(nome, chaves, fechada, poligonal, monotona) + vizinhos;
   let feita = curvasFeitas.get(chave);
   if (!feita) {
-    feita = criarCurvaSemMemoria(nome, chaves, fechada, poligonal, antes, depois);
+    feita = criarCurvaSemMemoria(nome, chaves, fechada, poligonal, antes, depois, monotona);
     curvasFeitas.set(chave, feita);
     if (curvasFeitas.size > CURVAS_GUARDADAS) curvasFeitas.delete(curvasFeitas.keys().next().value);
   }
@@ -369,13 +389,16 @@ function criarCurva(nome, chaves, fechada, poligonal = false, antes = null, depo
 /* `antes` e `depois`: na curva aberta, o ponto-chave que vem antes do primeiro e depois do último na curva emendada do outro lado do nó
    (`continuidade`). Sem eles o trecho da ponta usa o ponto refletido, como a Catmull-Rom de `gaiola-interpolada.js`; com eles, o mesmo
    trecho que a curva única pelos dois teria, e a tangente no nó é a mesma nas duas. */
-function criarCurvaSemMemoria(nome, chaves, fechada, poligonal = false, antes = null, depois = null) {
+function criarCurvaSemMemoria(nome, chaves, fechada, poligonal = false, antes = null, depois = null, monotona = false) {
   const n = chaves.length;
   let base; let primeiro; let trechos;
   if (poligonal) {
     if (fechada && n < 3) falha(`a curva fechada ${citar(nome)} precisa de três pontos-chave ou mais`);
     base = { ponto: (i, t) => { const a = chaves[i % n]; const b = chaves[(i + 1) % n]; return [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1]), a[2] + t * (b[2] - a[2])]; } };
     primeiro = 0; trechos = fechada ? n : n - 1;
+  } else if (monotona) {
+    base = curvaMonotona(chaves, nome);
+    primeiro = 0; trechos = n - 1;
   } else if (fechada) {
     if (n < 3) falha(`a curva fechada ${citar(nome)} precisa de três pontos-chave ou mais`);
     base = curvaCentripeta([chaves[n - 1], ...chaves, chaves[0], chaves[1]], nome);
@@ -503,7 +526,8 @@ function lerCurvasDeclaradas(curvas) {
   if (!Array.isArray(curvas) || !curvas.length) falha('curvas precisa ser lista não vazia de { nome, pontos }');
   const porNome = new Map();
   for (const [k, c] of curvas.entries()) {
-    exigirCampos(c, ['nome', 'pontos', 'fechada', 'poligonal', 'vinco', 'peso', 'exata', 'passo', 'continuidade'], `a curva ${k}`);
+    exigirCampos(c, ['nome', 'pontos', 'fechada', 'poligonal', 'vinco', 'peso', 'exata', 'passo', 'continuidade', 'gerada', 'monotona', 'tangenteNoPlano'], `a curva ${k}`);
+    if (c.gerada != null && !(typeof c.gerada === 'string' && c.gerada)) falha(`a curva ${citar(c.nome)} aceita gerada só como o nome (texto) da operação que a gerou`);
     if (typeof c.nome !== 'string' || !c.nome) falha(`a curva ${k} precisa de nome (texto não vazio)`);
     if (porNome.has(c.nome)) falha(`o nome de curva ${citar(c.nome)} aparece mais de uma vez`);
     if (!Array.isArray(c.pontos) || c.pontos.length < 2) falha(`a curva ${citar(c.nome)} precisa de dois ou mais pontos-chave: [x, y, z] em mm ou o nome de um nó`);
@@ -521,6 +545,14 @@ function lerCurvasDeclaradas(curvas) {
     if (c.continuidade != null) {
       if (!CONTINUIDADES.includes(c.continuidade)) falha(`a curva ${citar(c.nome)} tem continuidade ${JSON.stringify(c.continuidade)}; a emenda declarada é ${CONTINUIDADES.map(citar).join(' ou ')} (a dobra é vinco)`);
       if (c.vinco != null) falha(`a curva ${citar(c.nome)} declara vinco e continuidade ${citar(c.continuidade)}; o vinco é a dobra, e a emenda lisa não tem vinco: escolha um dos dois`);
+    }
+    if (c.monotona != null) {
+      if (typeof c.monotona !== 'boolean') falha(`a curva ${citar(c.nome)} aceita monotona só como true ou false`);
+      if (c.monotona && (fechada || c.poligonal || c.continuidade != null)) falha(`a curva ${citar(c.nome)} declara monotona junto com ${fechada ? 'fechada' : c.poligonal ? 'poligonal' : 'continuidade'}; a monótona é a curva aberta de Catmull-Rom trocada por PCHIP, e não se combina com essas`);
+    }
+    if (c.tangenteNoPlano != null) {
+      if (typeof c.tangenteNoPlano !== 'boolean') falha(`a curva ${citar(c.nome)} aceita tangenteNoPlano só como true ou false`);
+      if (c.tangenteNoPlano && (fechada || c.poligonal || c.monotona || c.continuidade != null)) falha(`a curva ${citar(c.nome)} declara tangenteNoPlano junto com ${fechada ? 'fechada' : c.poligonal ? 'poligonal' : c.monotona ? 'monotona' : 'continuidade'}; a tangente no plano vale na curva aberta de Catmull-Rom`);
     }
     porNome.set(c.nome, { ...c, fechada, poligonal: c.poligonal === true });
   }
@@ -556,7 +588,7 @@ function juncoesDasEmendas(declaradas, nosDeclarados, cantosDeclarados, anguloDe
       const c = declaradas.get(d.curva);
       const chaves = c.pontos.map(posicao);
       andando.delete(p);
-      if (chaves.every((q) => q !== null)) { try { r = criarCurva(d.curva, chaves, c.fechada, c.poligonal).em(d.fracao); } catch { r = null; } }
+      if (chaves.every((q) => q !== null)) { try { r = criarCurva(d.curva, chaves, c.fechada, c.poligonal, null, null, c.monotona === true).em(d.fracao); } catch { r = null; } }
     }
     provisorias.set(p, r);
     return r;
@@ -747,6 +779,7 @@ function semCoordenadasDa(definicao) {
   return {
     ...definicao,
     curvas: definicao.curvas.map((c) => ({ ...c, pontos: c.pontos.map((p) => (typeof p === 'string' ? p : null)) })),
+    ...(Array.isArray(definicao.retalhos) ? { retalhos: definicao.retalhos.map(({ superficie: _, ...resto }) => resto) } : {}),
     ...(definicao.nos ? { nos: Object.fromEntries(Object.entries(definicao.nos).map(([n, d]) => [n, Array.isArray(d) ? null : d])) } : {}),
   };
 }
@@ -1043,7 +1076,7 @@ export function gaiolaPorRede(definicaoDada) {
       ...(alt.alisarSuperficie ? { alisarSuperficie: alt.alisarSuperficie, liso: false } : {}),
     }
     : definicaoDada;
-  exigirCampos(definicao, ['curvas', 'nos', 'retalhos', 'passo', 'anguloMax', 'fora', 'leitura', 'interior', 'liso', 'anguloDeCanto', 'cantos', 'simetria', 'prefixo', 'alisarCurvas', 'limitesDaEmenda', 'marcarCurvas', 'alisarSuperficie'], 'a definição da rede');
+  exigirCampos(definicao, ['curvas', 'nos', 'retalhos', 'passo', 'anguloMax', 'fora', 'leitura', 'interior', 'liso', 'anguloDeCanto', 'cantos', 'cantosSuaves', 'simetria', 'prefixo', 'alisarCurvas', 'limitesDaEmenda', 'marcarCurvas', 'alisarSuperficie', 'alinharSuperficie'], 'a definição da rede');
   const marcarCurvas = definicao.marcarCurvas ?? false;
   if (marcarCurvas !== true && marcarCurvas !== false) falha(`marcarCurvas é ${JSON.stringify(marcarCurvas)}; precisa ser true (as curvas vão ao passo e o neutro marca as arestas que descendem delas) ou false`);
   const { simetria = null, prefixo = '' } = definicao;
@@ -1066,6 +1099,26 @@ export function gaiolaPorRede(definicaoDada) {
     alisarSuperficie = { onda: x.onda ?? null };
     if (definicao.interior === false || definicao.interior === null) falha(`alisarSuperficie e interior: ${JSON.stringify(definicao.interior)} foram declarados juntos; sem a cota do miolo a energia tem liberdade que as curvas não tiram (numa chapa só com a borda exata o paraboloide cede 11 mm, medido), e a superfície deixa de ser a desenhada: tire interior, ou declare o peso dele (o padrão com alisarSuperficie é ${String(INTERIOR_COM_ENERGIA).replace('.', ',')})`);
     if (definicao.liso != null && definicao.liso !== false) falha(`alisarSuperficie e liso: ${JSON.stringify(definicao.liso)} foram declarados juntos; com alisarSuperficie a energia do ajuste das cotas alisa a superfície inteira e o miolo não passa pelo alisamento pela normal: tire liso (ou declare liso: false)`);
+  }
+  let alinharSuperficie = null;
+  if (definicao.alinharSuperficie != null && definicao.alinharSuperficie !== false) {
+    const x = definicao.alinharSuperficie === true ? {} : definicao.alinharSuperficie;
+    if (typeof x !== 'object' || Array.isArray(x)) falha(`alinharSuperficie é ${JSON.stringify(definicao.alinharSuperficie)}; use true ou { iteracoes, fator, toleranciaMm, limiteDeslocamentoMm }`);
+    exigirCampos(x, ['iteracoes', 'fator', 'toleranciaMm', 'limiteDeslocamentoMm', 'refinos', 'toleranciaEntreVerticesMm'], 'alinharSuperficie');
+    const iteracoes = x.iteracoes ?? 10;
+    const fator = x.fator ?? 1;
+    const toleranciaMm = x.toleranciaMm ?? 0.5;
+    const limiteDeslocamentoMm = x.limiteDeslocamentoMm ?? 12;
+    if (!Number.isInteger(iteracoes) || iteracoes < 1 || iteracoes > 32) falha(`alinharSuperficie.iteracoes é ${JSON.stringify(iteracoes)}; precisa ser inteiro de 1 a 32`);
+    if (typeof fator !== 'number' || !Number.isFinite(fator) || !(fator > 0 && fator <= 1)) falha(`alinharSuperficie.fator é ${JSON.stringify(fator)}; precisa estar em (0, 1]`);
+    if (typeof toleranciaMm !== 'number' || !Number.isFinite(toleranciaMm) || !(toleranciaMm > 0)) falha(`alinharSuperficie.toleranciaMm é ${JSON.stringify(toleranciaMm)}; precisa ser número > 0`);
+    if (typeof limiteDeslocamentoMm !== 'number' || !Number.isFinite(limiteDeslocamentoMm) || !(limiteDeslocamentoMm > 0)) falha(`alinharSuperficie.limiteDeslocamentoMm é ${JSON.stringify(limiteDeslocamentoMm)}; precisa ser número > 0`);
+    const refinos = x.refinos ?? 0;
+    const toleranciaEntreVerticesMm = x.toleranciaEntreVerticesMm ?? TOLERANCIA_ENTRE_VERTICES;
+    if (!Number.isInteger(refinos) || refinos < 0 || refinos > 2) falha(`alinharSuperficie.refinos é ${JSON.stringify(refinos)}; precisa ser inteiro de 0 a 2`);
+    if (typeof toleranciaEntreVerticesMm !== 'number' || !Number.isFinite(toleranciaEntreVerticesMm) || !(toleranciaEntreVerticesMm > 0)) falha(`alinharSuperficie.toleranciaEntreVerticesMm é ${JSON.stringify(toleranciaEntreVerticesMm)}; precisa ser número > 0`);
+    if (refinos > 0 && definicao.alisarSuperficie != null && definicao.alisarSuperficie !== false) falha('alinharSuperficie.refinos não vale com alisarSuperficie: o passo refinado sai sem medidas, e a energia de curvatura age no ajuste delas');
+    alinharSuperficie = { iteracoes, fator, toleranciaMm, limiteDeslocamentoMm, refinos, toleranciaEntreVerticesMm };
   }
   let interior = definicao.interior === undefined ? (alisarSuperficie ? INTERIOR_COM_ENERGIA : INTERIOR_PADRAO) : definicao.interior;
   if (interior === null || interior === false) interior = null;
@@ -1134,7 +1187,17 @@ export function gaiolaPorRede(definicaoDada) {
     /* a ponta emendada: o trecho da ponta usa o ponto-chave vizinho do nó na curva do outro lado, e as duas saem do nó com a mesma tangente */
     const ponta = juncoes.pontas.get(nome);
     const vizinhoDe = (j) => { if (!j) return null; const k = chavesDe(j.curva); return j.inicio ? k[1] : k[k.length - 2]; };
-    const c = criarCurva(nome, chaves, d.fechada, d.poligonal, vizinhoDe(ponta?.inicio), vizinhoDe(ponta?.fim));
+    /* tangenteNoPlano: a ponta em x = 0 usa o espelho do ponto-chave vizinho como o que vem depois do nó, e a curva chega ao plano de simetria horizontal,
+       como a curva única pelas duas metades faria (sem ela a Catmull-Rom segue a corda do último trecho e deixa uma cumeeira no plano) */
+    const espelho = (q) => [-q[0], q[1], q[2]];
+    const noPlano = (q) => Math.abs(q[0]) < 1e-9;
+    let antes = vizinhoDe(ponta?.inicio); let depois = vizinhoDe(ponta?.fim);
+    if (d.tangenteNoPlano === true) {
+      if (simetria !== 'x') falha(`a curva ${citar(nome)} declara tangenteNoPlano, e a rede não declara simetria: 'x'`);
+      if (!antes && chaves.length >= 2 && noPlano(chaves[0])) antes = espelho(chaves[1]);
+      if (!depois && chaves.length >= 2 && noPlano(chaves[chaves.length - 1])) depois = espelho(chaves[chaves.length - 2]);
+    }
+    const c = criarCurva(nome, chaves, d.fechada, d.poligonal, antes, depois, d.monotona === true);
     c.decl = d;
     andando.delete(`c:${nome}`);
     curvas.set(nome, c);
@@ -1272,7 +1335,8 @@ export function gaiolaPorRede(definicaoDada) {
   const retalhos = [];
   const nomesDeRetalho = new Set();
   for (const [k, r] of definicao.retalhos.entries()) {
-    exigirCampos(r, ['nome', 'borda', 'divisoes'], `o retalho ${k}`);
+    exigirCampos(r, ['nome', 'borda', 'divisoes', 'superficie'], `o retalho ${k}`);
+    if (r.superficie != null && typeof r.superficie !== 'function') falha(`o retalho ${citar(r.nome ?? k)} declara superficie que não é função`);
     if (typeof r.nome !== 'string' || !r.nome) falha(`o retalho ${k} precisa de nome (texto não vazio)`);
     if (nomesDeRetalho.has(r.nome)) falha(`o nome de retalho ${citar(r.nome)} aparece mais de uma vez`);
     nomesDeRetalho.add(r.nome);
@@ -1302,7 +1366,7 @@ export function gaiolaPorRede(definicaoDada) {
       if (de === ate) falha(`o lado ${j + 1} do retalho ${citar(r.nome)} começa e termina no nó ${citar(de)}; o lado precisa ir de um nó a outro`);
       return { curva: l.curva, de, ate };
     });
-    retalhos.push({ nome: r.nome, lados, divisoes: r.divisoes ?? null });
+    retalhos.push({ nome: r.nome, lados, divisoes: r.divisoes ?? null, superficie: r.superficie ?? null });
   }
 
   /* ---- os arcos: a curva partida nos nós ---- */
@@ -1382,6 +1446,76 @@ export function gaiolaPorRede(definicaoDada) {
     a.alvo = Math.max(1, c.monitor.integral(a.f1) - c.monitor.integral(a.f0));
     a.minimo = Math.max(1, Math.ceil(doGiro - 1e-9));
   }
+  /* pares de arcos colineares que se encontram num mesmo nó (na mesma curva ou em curvas diferentes) */
+  const vizinhasDaCurva = [];
+  for (const { arcos: lista2 } of arcosDaCurva.values()) {
+    for (let k = 0; k < lista2.length; k++) {
+      const a = lista2[k]; const b = lista2[(k + 1) % lista2.length];
+      if (a === b || a.ate !== b.de || !a.usos.length || !b.usos.length) continue;
+      vizinhasDaCurva.push({ a: a.id, b: b.id, la: a.comprimento, lb: b.comprimento, no: a.ate, mesmaCurva: true });
+    }
+  }
+  const vizinhasColineares = [];
+  {
+    const porNo = new Map();
+    const tangenteSaida = (a, noInicio) => {
+      const c = curvas.get(a.curva);
+      const eps = Math.min(1e-3, (a.f1 - a.f0) * 0.25);
+      const p0 = c.em(noInicio ? a.f0 : a.f1);
+      const p1 = c.em(noInicio ? a.f0 + eps : a.f1 - eps);
+      const u = sub(p1, p0);
+      const l = norma(u);
+      return l > 0 ? vezes(u, 1 / l) : null;
+    };
+    for (const a of usados) {
+      for (const [noId, noInicio] of [[a.de, true], [a.ate, false]]) {
+        if (!porNo.has(noId)) porNo.set(noId, []);
+        porNo.get(noId).push({ arco: a, noInicio, dir: tangenteSaida(a, noInicio) });
+      }
+    }
+    const cosLimiteColinear = -Math.cos((30 * Math.PI) / 180);
+    for (const [noId, listaN] of porNo) {
+      for (let i = 0; i < listaN.length; i++) {
+        for (let j = i + 1; j < listaN.length; j++) {
+          const x = listaN[i]; const y = listaN[j];
+          if (x.arco.curva === y.arco.curva || !x.dir || !y.dir) continue;
+          if (dot(x.dir, y.dir) <= cosLimiteColinear) {
+            vizinhasColineares.push({
+              a: x.arco.id, b: y.arco.id,
+              aNoInicio: x.noInicio, bNoInicio: y.noInicio,
+              la: x.arco.comprimento, lb: y.arco.comprimento,
+              no: noId, mesmaCurva: false,
+            });
+          }
+        }
+      }
+    }
+  }
+  if (alinharSuperficie) {
+    /* propaga espaçamento fino suavemente através de curvas colineares (razão <= 1,8x) para eliminar saltos bruscos de densidade na malha */
+    const RAZAO_GRADACAO = 1.8;
+    const arcoPorIdGrad = new Map(usados.map((a) => [a.id, a]));
+    const todosPares = [...vizinhasDaCurva, ...vizinhasColineares];
+    for (let it = 0; it < 6; it++) {
+      let mudou = false;
+      for (const par of todosPares) {
+        const A1 = arcoPorIdGrad.get(par.a); const B1 = arcoPorIdGrad.get(par.b);
+        if (!A1 || !B1) continue;
+        const espA = A1.comprimento / A1.alvo;
+        const espB = B1.comprimento / B1.alvo;
+        const fixoA = curvas.get(A1.curva).decl.passo != null;
+        const fixoB = curvas.get(B1.curva).decl.passo != null;
+        if (!fixoA && espA > RAZAO_GRADACAO * espB) {
+          A1.alvo = A1.comprimento / (RAZAO_GRADACAO * espB);
+          mudou = true;
+        } else if (!fixoB && espB > RAZAO_GRADACAO * espA) {
+          B1.alvo = B1.comprimento / (RAZAO_GRADACAO * espA);
+          mudou = true;
+        }
+      }
+      if (!mudou) break;
+    }
+  }
   const A = arcos.length;
   const linhas = []; const alvos = new Map(); const variaveis = [];
   for (const a of usados) { alvos.set(a.id, a.alvo); variaveis.push(a.id); }
@@ -1420,14 +1554,6 @@ export function gaiolaPorRede(definicaoDada) {
   const nomeDaVariavel = (v) => (v < A ? nomeDoArco(arcos[v]) : `o retalho ${citar(retalhos[v - A].nome)}`);
   const pesosDoCusto = new Map(usados.map((a) => [a.id, 1]));
   const minimosDosArcos = new Map(usados.map((a) => [a.id, a.minimo]));
-  const vizinhasDaCurva = [];
-  for (const { arcos: lista2 } of arcosDaCurva.values()) {
-    for (let k = 0; k < lista2.length; k++) {
-      const a = lista2[k]; const b = lista2[(k + 1) % lista2.length];
-      if (a === b || a.ate !== b.de || !a.usos.length || !b.usos.length) continue;
-      vizinhasDaCurva.push({ a: a.id, b: b.id, la: a.comprimento, lb: b.comprimento });
-    }
-  }
   const chaveDoArco = (a) => `${a.curva}:${a.de}>${a.ate}`;
   const semCoordenadas = semCoordenadasDa(definicao);
   /* a ferramenta que mede o que um ponto-chave move fixa as divisões de cada arco e a posição relativa de cada ponto dentro do arco: a
@@ -1507,7 +1633,7 @@ export function gaiolaPorRede(definicaoDada) {
           const a = P(s0[i]); const b = P(s1[j]); const c = P(s2[nU - i]); const d = P(s3[nV - j]);
           const p = [0, 1, 2].map((q) => (1 - v) * a[q] + v * c[q] + (1 - u) * d[q] + u * b[q]
             - ((1 - u) * (1 - v) * c00[q] + u * (1 - v) * c10[q] + u * v * c11[q] + (1 - u) * v * c01[q]));
-          novoInterior(r.nome, id(i, j), p);
+          novoInterior(r.nome, id(i, j), r.superficie ? r.superficie(p) : p);
         }
       }
       for (let j = 0; j < nV; j++) for (let i = 0; i < nU; i++) faces.push([id(i, j), id(i + 1, j), id(i + 1, j + 1), id(i, j + 1)]);
@@ -1763,6 +1889,16 @@ export function gaiolaPorRede(definicaoDada) {
     }
   }
 
+  for (const n of definicao.cantosSuaves ?? []) {
+    if (!nos.has(n) || !posicao.has(nomeDoNo(n))) falha(`cantosSuaves cita o nó ${citar(n)}, que não é nó da rede`);
+    const v = nomeDoNo(n);
+    if (!cantos.has(v)) falha(`cantosSuaves cita o nó ${citar(n)}, que não é canto da rede (nem declarado em cantos nem achado pelo anguloDeCanto): tire-o de cantosSuaves`);
+    if ((definicao.cantos ?? []).includes(n)) falha(`o nó ${citar(n)} está em cantos e em cantosSuaves ao mesmo tempo`);
+    cantos.delete(v);
+    const k = cantosAchados.findIndex((c) => c.ponto === v);
+    if (k >= 0) cantosAchados.splice(k, 1);
+  }
+
   /* ---- as emendas declaradas (`continuidade`): a curva, os dois lados, as fileiras que a atravessam e a faixa ---- */
   const emendasDeclaradas = [];
   for (const [nome, c] of curvas) {
@@ -1923,6 +2059,313 @@ export function gaiolaPorRede(definicaoDada) {
     if (leitura.estrito && avisos.length) falha(`a leitura é estrita e ${avisos.length} par(es) de pontos-chave estão mais perto do que o erro sustenta: ${avisos.map((x) => x.texto).join('; ')}`);
   }
 
+  /* ---- alinhamento progressivo (PIA) e diagnóstico de desvio nos retalhos com `superficie` ---- */
+  const retalhosComSuperficie = retalhos.filter((r) => r.superficie != null);
+  if (alinharSuperficie && !retalhosComSuperficie.length) {
+    falha('alinharSuperficie pede pelo menos um retalho com superficie declarada');
+  }
+  let superficiesSaida = null;
+  let refinada = null;
+  if (retalhosComSuperficie.length) {
+    const retalhoPorNome = new Map(retalhos.map((r) => [r.nome, r]));
+    const idxDoVertice = new Map(ordemDosVertices.map((id, i) => [id, i]));
+    const facesIdx = faces.map((f) => f.map((id) => idxDoVertice.get(id)));
+    const vincosIdx = [];
+    for (const v of vincos) {
+      /* a nitidez em níveis que o passo `subdivisao` usa (10 c², `nitidezDoVinco`): o alinhamento mira a superfície que sai */
+      const nit = nitidezDoVinco(typeof v.nitidez === 'number' || v.nitidez === 'viva' ? v.nitidez : 0.5);
+      for (let k = 0; k < v.pontos.length - 1; k++) {
+        const a = v.pontos[k];
+        const b = v.pontos[k + 1];
+        if (!contagem.has(chaveDeAresta(a, b))) continue;
+        vincosIdx.push([idxDoVertice.get(a), idxDoVertice.get(b), nit]);
+      }
+    }
+    const cantosIdx = [...cantos].map((id) => idxDoVertice.get(id)).filter((i) => i !== undefined);
+    const elegiveis = [];
+    for (let i = 0; i < ordemDosVertices.length; i++) {
+      const id = ordemDosVertices[i];
+      if (foraDaFileira.has(id)) continue;
+      if (simetria === 'x' && Math.abs(posicao.get(id)[0]) < 1e-6) continue;
+      const fs = facesPorVertice.get(id);
+      if (!fs || !fs.length) continue;
+      const rNomes = [...new Set(fs.map((fi) => retalhoDaFace[fi]))];
+      if (!rNomes.every((rn) => retalhoPorNome.get(rn)?.superficie != null)) continue;
+      const fns = [...new Set(rNomes.map((rn) => retalhoPorNome.get(rn).superficie))];
+      elegiveis.push({ id, idx: i, retalho: rNomes[0], fns });
+    }
+    const avaliarAlvo = (lp, fns, retalhoNome) => {
+      let sx = 0; let sy = 0; let sz = 0;
+      for (const fn of fns) {
+        const q = fn(lp);
+        if (!finito3(q)) falha(`superficie do retalho ${citar(retalhoNome)} devolveu ${JSON.stringify(q)}; precisa ser [x, y, z] finito em mm`);
+        sx += q[0]; sy += q[1]; sz += q[2];
+      }
+      const k = 1 / fns.length;
+      return [sx * k, sy * k, sz * k];
+    };
+    const medirDesvio = (verts) => {
+      const lim = limitesDaGaiola({ vertices: verts, faces: facesIdx, vincos: vincosIdx, cantos: cantosIdx });
+      let maior = 0; let ponto = null; let retalho = null; let coord = null;
+      for (const e of elegiveis) {
+        const lp = lim[e.idx];
+        const alvo = avaliarAlvo(lp, e.fns, e.retalho);
+        const d = norma(sub(alvo, lp));
+        if (d > maior) { maior = d; ponto = e.id; retalho = e.retalho; coord = lp.map((c) => Math.round(c * 10) / 10); }
+      }
+      return { desvioMaximoMm: maior, ponto, retalho, coordenadaMm: coord, lim };
+    };
+    const verts = ordemDosVertices.map((id) => [...posicao.get(id)]);
+    const medidaAntes = elegiveis.length ? medirDesvio(verts) : { desvioMaximoMm: 0, ponto: null, retalho: null, coordenadaMm: null, lim: null };
+    if (alinharSuperficie && elegiveis.length) {
+      const v0 = verts.map((p) => [...p]);
+      let lim = medidaAntes.lim;
+      for (let it = 0; it < alinharSuperficie.iteracoes; it++) {
+        if (it > 0) lim = limitesDaGaiola({ vertices: verts, faces: facesIdx, vincos: vincosIdx, cantos: cantosIdx });
+        for (const e of elegiveis) {
+          const lp = lim[e.idx];
+          const alvo = avaliarAlvo(lp, e.fns, e.retalho);
+          const delta = sub(alvo, lp);
+          let novo = soma(verts[e.idx], vezes(delta, alinharSuperficie.fator));
+          const desloc = sub(novo, v0[e.idx]);
+          const dist = norma(desloc);
+          if (dist > alinharSuperficie.limiteDeslocamentoMm) {
+            novo = soma(v0[e.idx], vezes(desloc, alinharSuperficie.limiteDeslocamentoMm / dist));
+          }
+          verts[e.idx] = novo;
+        }
+      }
+      for (const e of elegiveis) posicao.set(e.id, verts[e.idx]);
+    }
+    let medidaDepois = (alinharSuperficie && elegiveis.length) ? medirDesvio(verts) : medidaAntes;
+    const toleranciaMm = alinharSuperficie?.toleranciaMm ?? 0.5;
+
+    /* ---- o desvio ENTRE os vértices e o alinhamento no refino ----
+     * O alinhamento acima prende a superfície limite à `superficie` só nos vértices da gaiola, e o desvio medido nesses mesmos pontos sai
+     * perto de zero por construção. Entre eles a superfície limite se afasta (curvatura que a célula não resolve, linhas da gaiola que
+     * mudam de direção de um retalho para o outro), num desenho preso às células: onde a malha muda de arranjo o desenho muda, e a
+     * diferença vira um vale ao longo da curva entre os dois retalhos, que a luz rasante mostra. A medida honesta é a do refino seguinte:
+     * os pontos de aresta e de face da gaiola refinada, levados ao limite, contra a `superficie`. `refinos` refina a gaiola (Catmull-Clark,
+     * com os vincos e os cantos) e alinha também esses pontos; o passo sai com a gaiola refinada, e a receita subdivide um nível a menos. */
+    const chaveIdx = (a, b) => (a < b ? `${a},${b}` : `${b},${a}`);
+    const refinarComAlvos = (G) => {
+      const r = refinarGaiola({ vertices: G.vertices, faces: G.faces, vincos: G.vincos, cantos: G.cantos });
+      const nV = G.vertices.length;
+      const arestas = []; const indice = new Map();
+      G.faces.forEach((f, fi) => {
+        for (let k = 0; k < f.length; k++) {
+          const a = f[k]; const b = f[(k + 1) % f.length]; const c = chaveIdx(a, b);
+          let e = indice.get(c);
+          if (e === undefined) { e = arestas.length; indice.set(c, e); arestas.push({ a, b, faces: [] }); }
+          arestas[e].faces.push(fi);
+        }
+      });
+      const nE = arestas.length;
+      const vivas = new Set(G.vincos.filter((v) => v[2] > 0).map((v) => chaveIdx(v[0], v[1])));
+      const fnDaFace = []; const donoDaFace = [];
+      G.faces.forEach((f, fi) => { for (let k = 0; k < f.length; k++) { fnDaFace.push(G.fnDaFace[fi]); donoDaFace.push(G.donoDaFace[fi]); } });
+      const elegivel = new Array(r.vertices.length).fill(false);
+      for (let i = 0; i < nV; i++) elegivel[i] = G.elegivel[i];
+      /* o ponto novo só é elegível na célula inteira da `superficie`: a face com `superficie` cujos cantos estão todos presos a ela
+         (alinhados, ou vinco e canto que só tocam faces com `superficie`). A célula que encosta num retalho sem `superficie` (o relevo ao
+         lado, o outro lado de um vinco) fica como o refino a deixou, e a concordância que a subdivisão faz ali não é desfeita */
+      const cheia = G.faces.map((f, fi) => G.fnDaFace[fi] != null && f.every((i) => G.presa[i]));
+      arestas.forEach((e, k) => { elegivel[nV + k] = e.faces.every((fi) => cheia[fi]) && !vivas.has(chaveIdx(e.a, e.b)); });
+      G.faces.forEach((f, fi) => { elegivel[nV + nE + fi] = cheia[fi]; });
+      const presa = elegivel.map((x, i) => x || (i < nV && G.presa[i]));
+      return { vertices: r.vertices, faces: r.faces, vincos: r.vincos, cantos: r.cantos, fnDaFace, donoDaFace, elegivel, presa, arestas, nV, nE };
+    };
+    const alvosDosVertices = (G) => {
+      const fns = G.vertices.map(() => null); const dono = G.vertices.map(() => null);
+      G.faces.forEach((f, fi) => { for (const i of f) { if (!G.elegivel[i]) continue; if (!fns[i]) { fns[i] = []; dono[i] = G.donoDaFace[fi]; } if (!fns[i].includes(G.fnDaFace[fi])) fns[i].push(G.fnDaFace[fi]); } });
+      return { fns, dono };
+    };
+    const limitesDe = (G) => limitesDaGaiola({ vertices: G.vertices, faces: G.faces, vincos: G.vincos, cantos: G.cantos });
+    /* o modelo da subdivisão com a nitidez em níveis que o passo `subdivisao` usa (10 c², `nitidezDoVinco`) */
+    const vincosEmNiveis = (estrito) => {
+      const lista2 = [];
+      for (const v of vincos) {
+        if (estrito && typeof v.nitidez !== 'number' && v.nitidez !== 'viva') falha(`alinharSuperficie.refinos não vale com o vinco ${citar(v.nome)} declarado por nome de PARAMS (${JSON.stringify(v.nitidez)}): a gaiola refinada leva a nitidez que sobra depois do refino, e ela precisa do número`);
+        /* o vinco por nome de PARAMS não tem número aqui: na medida vale o meio da escala (0,5), como no alinhamento */
+        const nit = nitidezDoVinco(typeof v.nitidez === 'number' || v.nitidez === 'viva' ? v.nitidez : 0.5);
+        for (let k = 0; k < v.pontos.length - 1; k++) {
+          if (!contagem.has(chaveDeAresta(v.pontos[k], v.pontos[k + 1]))) continue;
+          lista2.push([idxDoVertice.get(v.pontos[k]), idxDoVertice.get(v.pontos[k + 1]), nit]);
+        }
+      }
+      return lista2;
+    };
+    const elegivelDaBase = ordemDosVertices.map(() => false);
+    for (const e of elegiveis) elegivelDaBase[e.idx] = true;
+    const fnDaFaceDaBase = faces.map((_, fi) => retalhoPorNome.get(retalhoDaFace[fi])?.superficie ?? null);
+    let modelo = {
+      vertices: verts, faces: facesIdx, vincos: vincosEmNiveis(Boolean(alinharSuperficie?.refinos)), cantos: cantosIdx,
+      fnDaFace: fnDaFaceDaBase, donoDaFace: [...retalhoDaFace], elegivel: elegivelDaBase,
+      presa: ordemDosVertices.map((id, i) => { if (elegivelDaBase[i]) return true; const fs = facesPorVertice.get(id); return foraDaFileira.has(id) && Boolean(fs && fs.length) && fs.every((fi) => fnDaFaceDaBase[fi] != null); }),
+    };
+    /* Com `simetria`, a gaiola é a metade x >= 0, e o refino dela trataria o plano x = 0 como borda livre (regra de borda nos pontos de aresta e de
+       vértice do plano, que a subdivisão da gaiola espelhada não usa). O refino e o alinhamento correm então na gaiola espelhada (a mesma
+       `espelharGaiolaEmX` do passo), a superfície das células espelhadas é a `superficie` refletida, e a saída volta à metade. `situacao`:
+       0 é da metade, 1 está no plano, 2 é da imagem espelhada (descartada na saída). */
+    let situacaoDoVertice = null; let facesDaMetade = null;
+    if (alinharSuperficie?.refinos && simetria === 'x') {
+      const nMeia = modelo.vertices.length; const nFacesMeia = modelo.faces.length;
+      const e = espelharGaiolaEmX({ vertices: modelo.vertices, faces: modelo.faces, vincos: modelo.vincos, cantos: modelo.cantos });
+      const imagemDe = e.imagem;
+      const refletida = new Map();
+      const refletir = (fn) => { if (!refletida.has(fn)) refletida.set(fn, (q) => { const r = fn([-q[0], q[1], q[2]]); return finito3(r) ? [-r[0], r[1], r[2]] : r; }); return refletida.get(fn); };
+      const copiaDe = (lista, padrao) => { const out = new Array(e.vertices.length).fill(padrao); lista.forEach((x, i) => { out[i] = x; if (imagemDe[i] !== i) out[imagemDe[i]] = x; }); return out; };
+      situacaoDoVertice = e.vertices.map((_, i) => (i >= nMeia ? 2 : (imagemDe[i] === i ? 1 : 0)));
+      facesDaMetade = nFacesMeia;
+      modelo = {
+        vertices: e.vertices, faces: e.faces, vincos: e.vincos, cantos: e.cantos,
+        fnDaFace: [...modelo.fnDaFace, ...modelo.fnDaFace.map((fn) => (fn ? refletir(fn) : fn))],
+        donoDaFace: [...modelo.donoDaFace, ...modelo.donoDaFace],
+        elegivel: copiaDe(modelo.elegivel, false), presa: copiaDe(modelo.presa, false),
+      };
+    }
+    if (alinharSuperficie?.refinos && elegiveis.length) {
+      const nomes = [...ordemDosVertices];
+      if (situacaoDoVertice) for (let i = ordemDosVertices.length; i < modelo.vertices.length; i++) nomes.push(`\u0000espelho.${i}`);
+      const usadosNosNomes = new Set(nomes);
+      const pais = new Map();
+      let vincosNomeados = vincos.map((v) => ({ nome: v.nome, pontos: [...v.pontos], nitidez: v.nitidez }));
+      let curvasNomeadas = marcarCurvas ? curvasMarcadas.map((c) => ({ ...c, pontos: [...c.pontos] })) : null;
+      for (let nivel = 1; nivel <= alinharSuperficie.refinos; nivel++) {
+        const r = refinarComAlvos(modelo);
+        const nomeDaAresta = new Map();
+        const novo = (nome, de) => { if (usadosNosNomes.has(nome)) falha(`alinharSuperficie.refinos: o nome ${citar(nome)} do ponto do refino já é de outro ponto da gaiola; troque o prefixo`); usadosNosNomes.add(nome); nomes.push(nome); pais.set(nome, { nivel, de }); };
+        r.arestas.forEach((e, k) => {
+          const nome = pref(`ref${nivel}.a${k}`); nomeDaAresta.set(chaveDeAresta(nomes[e.a], nomes[e.b]), nome); novo(nome, [nomes[e.a], nomes[e.b]]);
+          if (situacaoDoVertice) situacaoDoVertice.push(situacaoDoVertice[e.a] === 2 || situacaoDoVertice[e.b] === 2 ? 2 : (situacaoDoVertice[e.a] === 1 && situacaoDoVertice[e.b] === 1 ? 1 : 0));
+        });
+        modelo.faces.forEach((f, fi) => { novo(pref(`ref${nivel}.f${fi}`), f.map((i) => nomes[i])); if (situacaoDoVertice) situacaoDoVertice.push(fi < facesDaMetade ? 0 : 2); });
+        if (situacaoDoVertice) facesDaMetade = modelo.faces.slice(0, facesDaMetade).reduce((t, f) => t + f.length, 0);
+        const intercalar = (pontosDaLinha) => {
+          const saida2 = [pontosDaLinha[0]];
+          for (let k = 1; k < pontosDaLinha.length; k++) { const m = nomeDaAresta.get(chaveDeAresta(pontosDaLinha[k - 1], pontosDaLinha[k])); if (m) saida2.push(m); saida2.push(pontosDaLinha[k]); }
+          return saida2;
+        };
+        vincosNomeados = vincosNomeados.map((v) => ({ ...v, pontos: intercalar(v.pontos) }));
+        if (curvasNomeadas) curvasNomeadas = curvasNomeadas.map((c) => ({ ...c, pontos: intercalar(c.pontos) }));
+        modelo = { vertices: r.vertices, faces: r.faces, vincos: r.vincos, cantos: r.cantos, fnDaFace: r.fnDaFace, donoDaFace: r.donoDaFace, elegivel: r.elegivel, presa: r.presa };
+        const { fns, dono } = alvosDosVertices(modelo);
+        const partida = modelo.vertices.map((q) => [...q]);
+        for (let it = 0; it < alinharSuperficie.iteracoes; it++) {
+          const lim = limitesDe(modelo);
+          for (let i = 0; i < lim.length; i++) {
+            if (!modelo.elegivel[i]) continue;
+            const delta = sub(avaliarAlvo(lim[i], fns[i], dono[i]), lim[i]);
+            let novoPonto = soma(modelo.vertices[i], vezes(delta, alinharSuperficie.fator));
+            const desloc = sub(novoPonto, partida[i]);
+            const dist = norma(desloc);
+            if (dist > alinharSuperficie.limiteDeslocamentoMm) novoPonto = soma(partida[i], vezes(desloc, alinharSuperficie.limiteDeslocamentoMm / dist));
+            modelo.vertices[i] = novoPonto;
+          }
+        }
+        if (nivel === alinharSuperficie.refinos) {
+          const lim = limitesDe(modelo);
+          let maior = 0; let ponto = null; let retalho = null; let coord = null;
+          for (let i = 0; i < lim.length; i++) {
+            if (!modelo.elegivel[i]) continue;
+            const d = norma(sub(avaliarAlvo(lim[i], fns[i], dono[i]), lim[i]));
+            if (d > maior) { maior = d; ponto = nomes[i]; retalho = dono[i]; coord = lim[i].map((c) => Math.round(c * 10) / 10); }
+          }
+          medidaDepois = { desvioMaximoMm: maior, ponto, retalho, coordenadaMm: coord };
+        }
+      }
+      /* a nitidez que sobra depois dos refinos, de volta à escala de 0 a 1 do passo (níveis = 10 c²) */
+      const nitidezQueSobra = (c) => {
+        const niveis = nitidezDoVinco(c);
+        if (niveis === NITIDEZ_INFINITA) return c;
+        return Math.sqrt(Math.max(0, niveis - alinharSuperficie.refinos) / NITIDEZ_VIVA);
+      };
+      /* na simetria, a saída é a metade: sem os pontos da imagem, e o plano em x = 0 exato */
+      const naMetade = (i) => !situacaoDoVertice || situacaoDoVertice[i] !== 2;
+      const indicesDaMetade = nomes.map((_, i) => i).filter(naMetade);
+      if (situacaoDoVertice) for (const i of indicesDaMetade) if (situacaoDoVertice[i] === 1) modelo.vertices[i][0] = 0;
+      refinada = {
+        nomes: indicesDaMetade.map((i) => nomes[i]), pais, posicoes: indicesDaMetade.map((i) => modelo.vertices[i]),
+        faces: modelo.faces.slice(0, facesDaMetade ?? modelo.faces.length).map((f) => f.map((i) => nomes[i])),
+        vincos: vincosNomeados.map((v) => ({ nome: v.nome, pontos: v.pontos, nitidez: nitidezQueSobra(v.nitidez) })), curvas: curvasNomeadas,
+      };
+    }
+    /* a medida entre os vértices, na gaiola que sai (a da rede, ou a refinada) */
+    let entreVertices = null;
+    if (elegiveis.length) {
+      const r = refinarComAlvos(modelo);
+      const { fns, dono } = alvosDosVertices(r);
+      const lim = limitesDe(r);
+      const desvio = lim.map((lp, i) => (r.elegivel[i] ? sub(avaliarAlvo(lp, fns[i], dono[i]), lp) : null));
+      let maior = 0; let coordDoDesvio = null; let retalhoDoDesvio = null;
+      for (let i = r.nV; i < lim.length; i++) {
+        if (!desvio[i]) continue;
+        const d = norma(desvio[i]);
+        if (d > maior) { maior = d; coordDoDesvio = lim[i].map((c) => Math.round(c * 10) / 10); retalhoDoDesvio = dono[i]; }
+      }
+      let inclinacao = 0; let coordDaInclinacao = null; let retalhoDaInclinacao = null;
+      const porRetalho = new Map();
+      const doRetalho = (nome) => { if (!porRetalho.has(nome)) porRetalho.set(nome, { desvioMm: 0, inclinacaoGraus: 0 }); return porRetalho.get(nome); };
+      for (let i = r.nV; i < lim.length; i++) if (desvio[i]) { const o = doRetalho(dono[i]); o.desvioMm = Math.max(o.desvioMm, norma(desvio[i])); }
+      r.faces.forEach((f, fi) => {
+        for (let k = 0; k < f.length; k++) {
+          const a = f[k]; const b = f[(k + 1) % f.length];
+          if (a > b || !desvio[a] || !desvio[b]) continue;
+          const comprimento = norma(sub(lim[a], lim[b]));
+          if (!(comprimento > 1e-9)) continue;
+          const graus = Math.atan(norma(sub(desvio[a], desvio[b])) / comprimento) * 180 / Math.PI;
+          const o = doRetalho(r.donoDaFace[fi]); if (graus > o.inclinacaoGraus) o.inclinacaoGraus = graus;
+          if (graus > inclinacao) { inclinacao = graus; coordDaInclinacao = [0, 1, 2].map((c) => Math.round((lim[a][c] + lim[b][c]) * 5) / 10); retalhoDaInclinacao = r.donoDaFace[fi]; }
+        }
+      });
+      entreVertices = { desvioMm: maior, coordDoDesvio, retalhoDoDesvio, inclinacao, coordDaInclinacao, retalhoDaInclinacao, porRetalho };
+    }
+    superficiesSaida = {
+      alinhada: Boolean(alinharSuperficie),
+      pontosElegiveis: elegiveis.length,
+      desvioAntesMm: Math.round(medidaAntes.desvioMaximoMm * 1000) / 1000,
+      desvioMaximoMm: Math.round(medidaDepois.desvioMaximoMm * 1000) / 1000,
+      pontoDoDesvio: medidaDepois.ponto,
+      retalhoDoDesvio: medidaDepois.retalho,
+      coordenadaMm: medidaDepois.coordenadaMm,
+      toleranciaMm,
+      refinos: alinharSuperficie?.refinos ?? 0,
+      ...(entreVertices ? {
+        desvioEntreVerticesMm: Math.round(entreVertices.desvioMm * 1000) / 1000,
+        retalhoDoDesvioEntreVertices: entreVertices.retalhoDoDesvio,
+        coordenadaDoDesvioEntreVerticesMm: entreVertices.coordDoDesvio,
+        inclinacaoDoDesvioGraus: Math.round(entreVertices.inclinacao * 1000) / 1000,
+        retalhoDaInclinacao: entreVertices.retalhoDaInclinacao,
+        coordenadaDaInclinacaoMm: entreVertices.coordDaInclinacao,
+        entreVerticesPorRetalho: Object.fromEntries([...entreVertices.porRetalho].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([nome, o]) => [nome, { desvioMm: Math.round(o.desvioMm * 1000) / 1000, inclinacaoGraus: Math.round(o.inclinacaoGraus * 1000) / 1000 }])),
+      } : {}),
+    };
+    if (alinharSuperficie && entreVertices && entreVertices.desvioMm > alinharSuperficie.toleranciaEntreVerticesMm) {
+      const acima = [...entreVertices.porRetalho].filter(([, o]) => o.desvioMm > alinharSuperficie.toleranciaEntreVerticesMm).map(([nome]) => nome).sort();
+      avisos.push({
+        ref: 'desvioEntreVertices',
+        retalho: entreVertices.retalhoDoDesvio,
+        retalhos: acima,
+        desvioEntreVerticesMm: superficiesSaida.desvioEntreVerticesMm,
+        toleranciaEntreVerticesMm: alinharSuperficie.toleranciaEntreVerticesMm,
+        inclinacaoGraus: superficiesSaida.inclinacaoDoDesvioGraus,
+        coordenadaMm: entreVertices.coordDoDesvio,
+        texto: `no retalho ${citar(entreVertices.retalhoDoDesvio)}, perto de [${entreVertices.coordDoDesvio.map((x) => br(x)).join(', ')}] mm, a superfície limite se afasta ${br(superficiesSaida.desvioEntreVerticesMm)} mm da superficie declarada ENTRE os vértices da gaiola (acima de ${br(alinharSuperficie.toleranciaEntreVerticesMm)} mm; ${acima.length} retalho(s) acima: ${lista(acima.slice(0, 8))}), com o desvio inclinando até ${br(superficiesSaida.inclinacaoDoDesvioGraus)} grau(s) em meia célula: o alinhamento só prende a superfície nos vértices, e onde a malha muda de arranjo esse desvio vira vale ao longo da curva entre os retalhos; declare alinharSuperficie: { refinos: ${alinharSuperficie.refinos + 1} } com um nível a menos na subdivisão, ou adense o passo das curvas desses retalhos`,
+      });
+    }
+    if (elegiveis.length && medidaDepois.desvioMaximoMm > toleranciaMm) {
+      avisos.push({
+        ref: 'desvioDeSuperficie',
+        retalho: medidaDepois.retalho,
+        ponto: medidaDepois.ponto,
+        desvioMaximoMm: superficiesSaida.desvioMaximoMm,
+        toleranciaMm,
+        coordenadaMm: medidaDepois.coordenadaMm,
+        texto: `no retalho ${citar(medidaDepois.retalho)} (ponto ${citar(medidaDepois.ponto)}, perto de [${medidaDepois.coordenadaMm.map((x) => br(x)).join(', ')}] mm), a superfície limite desvia ${br(medidaDepois.desvioMaximoMm)} mm da superficie declarada (acima de ${br(toleranciaMm)} mm): ${alinharSuperficie ? 'o encolhimento ou a transição de densidade excedeu o ajuste; aumente iteracoes/divisões ou suavize a gradação' : 'ative alinharSuperficie: true na rede para compensar automaticamente o encolhimento de Catmull-Clark'}`,
+      });
+    }
+  }
+
   /* ---- saída ---- */
   const pontos = {};
   const vertices = [];
@@ -1932,6 +2375,16 @@ export function gaiolaPorRede(definicaoDada) {
   if (cantos.size) passo.cantos = vertices.filter((v) => cantos.has(v));
   if (medidas.length) passo.medidas = medidas;
   if (marcarCurvas) passo.curvas = curvasMarcadas;
+  if (refinada) {
+    /* a gaiola refinada e alinhada é a que vai ao passo: os pontos da rede continuam com o nome e ganham a posição do refino, e os pontos
+       novos entram depois deles; sem `medidas`, porque a cota de um ponto da rede resolvida na gaiola refinada desfaria o alinhamento em volta */
+    refinada.nomes.forEach((id, i) => { pontos[id] = refinada.posicoes[i].map((x) => x / MM); });
+    passo.vertices = [...refinada.nomes];
+    passo.faces = refinada.faces;
+    passo.vincos = refinada.vincos;
+    delete passo.medidas;
+    if (marcarCurvas) passo.curvas = refinada.curvas;
+  }
   if (alisarSuperficie && alisarSuperficie.onda !== null) {
     /* a mesma faixa que o ajuste cobra, dita aqui em mm e com o passo da rede (a metade declarada, na simetria) */
     const indiceDoPonto = new Map(vertices.map((id, k) => [id, k]));
@@ -2159,6 +2612,11 @@ export function gaiolaPorRede(definicaoDada) {
       const giro = giroDoArco(c, f0, f1);
       if (giro > limiteDeGiro) {
         const meio = c.em((f0 + f1) / 2).map((x) => Math.round(x * 10) / 10);
+        const geradora = declaradas.get(a.curva)?.gerada;
+        if (geradora) {
+          const passoDaCurva = declaradas.get(a.curva).passo;
+          falha(`a operação ${citar(geradora)} gerou ${nomeDoArco(a)} com ${passoDaCurva != null ? `passo de ${br(passoDaCurva)} mm` : `o passo da rede (${br(passoDaRede)} mm), porque não lhe deu passo`}, e ela vira ${br(giro)} graus dentro de uma só divisão, perto de [${meio.map((x) => br(x)).join(', ')}] mm, acima do limite de ${br(limiteDeGiro)} graus: a superfície se afastaria da curva entre os pontos e ondularia; a operação deve dar passo a essa curva (ou nós onde a curvatura muda)`);
+        }
         avisos.push({
           ref: 'curvaturaConcentrada', curva: a.curva, de: a.de, ate: a.ate, giroGraus: Math.round(giro * 10) / 10, perto: meio,
           texto: `${nomeDoArco(a)} vira ${br(giro)} graus dentro de uma só divisão, perto de [${meio.map((x) => br(x)).join(', ')}] mm (o limite é ${br(limiteDeGiro)}): a superfície passa pelos pontos da curva mas se afasta dela entre eles; ponha um nó onde a curvatura muda (a emenda de um arco com uma reta, por exemplo) para o arco ganhar divisões só no trecho que vira`,
@@ -2167,7 +2625,7 @@ export function gaiolaPorRede(definicaoDada) {
       }
     }
   }
-  /* o espaçamento que salta de um arco para o vizinho na mesma curva: a subdivisão ondula ali e a linha do friso se desfaz */
+  /* o espaçamento que salta de um arco para o vizinho na mesma curva ou entre curvas colineares: a subdivisão ondula ali e a linha do friso se desfaz */
   const arcoPorId = new Map(arcos.map((a) => [a.id, a]));
   for (const { a, b } of vizinhasDaCurva) {
     const A1 = arcoPorId.get(a);
@@ -2181,6 +2639,23 @@ export function gaiolaPorRede(definicaoDada) {
       });
     }
   }
+  for (const { a, b, aNoInicio, bNoInicio, no } of vizinhasColineares) {
+    const A1 = arcoPorId.get(a); const B1 = arcoPorId.get(b);
+    const va = verticesDoArco.get(a); const vb = verticesDoArco.get(b);
+    const ea = aNoInicio
+      ? norma(sub(posicao.get(va[1]), posicao.get(va[0])))
+      : norma(sub(posicao.get(va[va.length - 1]), posicao.get(va[va.length - 2])));
+    const eb = bNoInicio
+      ? norma(sub(posicao.get(vb[1]), posicao.get(vb[0])))
+      : norma(sub(posicao.get(vb[vb.length - 1]), posicao.get(vb[vb.length - 2])));
+    const razao = Math.max(ea / eb, eb / ea);
+    if (razao > RAZAO_DO_AVISO) {
+      avisos.push({
+        ref: 'gradacaoBrusca', curva: A1.curva, curvaVizinha: B1.curva, no, espacamentosMm: [Math.round(ea * 100) / 100, Math.round(eb * 100) / 100], razao: Math.round(razao * 10) / 10,
+        texto: `no nó ${citar(no)}, entre as curvas colineares ${citar(A1.curva)} e ${citar(B1.curva)}, o espaçamento salta de ${br(ea)} para ${br(eb)} mm (${br(razao)} vezes): ative alinharSuperficie: true para propagar a gradação automaticamente ou ajuste o passo dos trechos vizinhos`,
+      });
+    }
+  }
   const densidades = {};
   for (const a of usados) {
     densidades[chaveDoArco(a)] = { curva: a.curva, de: a.de, ate: a.ate, divisoes: a.n, alvo: Math.round(a.alvo * 100) / 100, comprimentoMm: Math.round(a.comprimento * 100) / 100, espacamentoMm: Math.round(a.comprimento / a.n * 100) / 100 };
@@ -2188,6 +2663,55 @@ export function gaiolaPorRede(definicaoDada) {
       avisos.push({
         ref: 'densidadeForaDoAlvo', curva: a.curva, de: a.de, ate: a.ate, divisoes: a.n, alvo: Math.round(a.alvo * 10) / 10,
         texto: `${nomeDoArco(a)} ficou com ${a.n} divisões (${br(a.comprimento / a.n)} mm cada) e o alvo era ${br(a.alvo)}: os lados opostos dos retalhos em volta o forçaram; declare divisoes nesses retalhos, ou acerte os nós, se a diferença atrapalhar`,
+      });
+    }
+    if (a.n === 1) {
+      const c = curvas.get(a.curva);
+      const p0 = c.em(a.f0);
+      const p1 = c.em(a.f1);
+      const pMeio = c.em((a.f0 + a.f1) / 2);
+      const flechaMm = Math.hypot(
+        pMeio[0] - (p0[0] + p1[0]) / 2,
+        pMeio[1] - (p0[1] + p1[1]) / 2,
+        pMeio[2] - (p0[2] + p1[2]) / 2,
+      );
+      if (flechaMm > 1) {
+        avisos.push({
+          ref: 'cordaLongaEmTransicao',
+          curva: a.curva,
+          de: a.de,
+          ate: a.ate,
+          comprimentoMm: Math.round(a.comprimento * 100) / 100,
+          flechaMm: Math.round(flechaMm * 100) / 100,
+          texto: `${nomeDoArco(a)} ficou com 1 divisão (${br(a.comprimento)} mm) e flecha de ${br(flechaMm)} mm contra a curva desenhada: uma aresta reta longa afunda a curvatura na subdivisão; aumente as divisões desse trecho ou ajuste o passo`,
+        });
+      }
+    }
+  }
+  const pontosEmVinco = new Map();
+  for (const [nome, c] of curvas) {
+    if (c.decl.vinco == null) continue;
+    const { arcos: listaV } = arcosDaCurva.get(nome);
+    for (const a of listaV) {
+      const vs = verticesDoArco.get(a.id);
+      if (!vs) continue;
+      for (const p of vs) {
+        if (!pontosEmVinco.has(p)) pontosEmVinco.set(p, []);
+        const arr = pontosEmVinco.get(p);
+        if (!arr.includes(nome)) arr.push(nome);
+      }
+    }
+  }
+  for (const e of extra) {
+    if (e.borda) continue;
+    const cs = pontosEmVinco.get(e.ponto);
+    if (cs && cs.length) {
+      avisos.push({
+        ref: 'extraordinarioEmVinco',
+        ponto: e.ponto,
+        valencia: e.valencia,
+        curvas: cs,
+        texto: `vértice extraordinário ${citar(e.ponto)} (valência ${e.valencia}) cai sobre curva com vinco (${lista(cs)}): isso distorce a nitidez do vinco e causa amassado na subdivisão; interponha uma faixa de apoio uniforme ao lado do vinco`,
       });
     }
   }
@@ -2275,6 +2799,7 @@ export function gaiolaPorRede(definicaoDada) {
   }
   const ordenadas = {};
   for (const id of ordemDosVertices) ordenadas[id] = origens[id];
+  if (refinada) for (const [id, { nivel, de }] of refinada.pais) ordenadas[id] = { tipo: 'refino', nivel, de };
   const fixacao = { divisoes: Object.fromEntries(usados.map((a) => [chaveDoArco(a), a.n])), fracoes: Object.fromEntries([...fracaoDoVertice].map(([id, v]) => [id, v.noArco])) };
   const estrutura = {
     definicao: semCoordenadas,
@@ -2285,6 +2810,7 @@ export function gaiolaPorRede(definicaoDada) {
     pontos, passo, linha, pontoDaCurva, linhas: linhasDasCurvas, nos: nosSaida, curvas: curvasSaida, retalhos: retalhosSaida, densidades,
     extraordinarios: extra, cantos: cantosAchados, continuidade, alisamento, avisos, origens: ordenadas, entradas, estrutura, fixacao,
   };
+  if (superficiesSaida) saida.superficies = superficiesSaida;
   if (emendasDeclaradas.length) saida.emendas = emendasSaida;
   if (preenchimento) saida.preenchimento = preenchimento;
   if (alisarCurvas) {

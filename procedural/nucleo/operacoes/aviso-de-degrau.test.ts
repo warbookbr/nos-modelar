@@ -137,6 +137,8 @@ describe('o veredito da peça e a descrição mostram o aviso', () => {
     const sem = await descreverPecaReutilizavel({ peca: 'aba-do-tubo', modulo: receita, semVeredito: true });
     expect(sem.ok, sem.stderr).toBe(true);
     expect(sem.stderr).toMatch(/1 AVISO\(S\) DO NÚCLEO/);
+    /* o aviso que só tem `motivo` (o degrau) leva o motivo também no stderr, e não só o passo e a referência */
+    expect(sem.stderr).toContain(sem.resultado.avisos[0].motivo);
   });
 
   it('com cadeia no mesmo passo o veredito passa sem aviso', async () => {

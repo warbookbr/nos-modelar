@@ -338,10 +338,16 @@
    "impressao": "62301b23ff007a22dbe63432e16ac31d6c534db96c51638d812935f12dda5376"
   },
   {
+   "alvo": "procedural/pecas/carro-quadrado/partes/estudo-arcos/receita.js",
+   "passos": 6,
+   "faces": 23392,
+   "impressao": "1371d7e5ef0b08b2b1948bd2b5ce3f5e8fe3a5d5566b8031214512df33e177c7"
+  },
+  {
    "alvo": "procedural/pecas/carro-quadrado/partes/lataria/receita.js",
-   "passos": 86,
-   "faces": 35375,
-   "impressao": "a6e2acef5ad415f2319220716e8eab4dc773c2dedc86e83009621abd5471a5b1"
+   "passos": 385,
+   "faces": 182446,
+   "impressao": "abc328650438d68c130abb5851343aede2677a10c544cd8187d9f8a09b089d4e"
   },
   {
    "alvo": "procedural/pecas/carro-sedan-angular/receita.js",
