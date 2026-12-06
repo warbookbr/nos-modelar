@@ -113,7 +113,8 @@ function criarAvaliadorLateral(T) {
 
   const nivelEmZPorIndice = (j, z) => nivelEmZ(curvasLong[j], z);
 
-  return { xPele, normalPele, nivelEmZPorIndice };
+  /* as guias da pele, para a superfície declarada dos retalhos (`secoesPorGuias` do núcleo, a mesma conta de `xPele`) */
+  return { xPele, normalPele, nivelEmZPorIndice, guias: curvasLong.map((cl) => cl.pts) };
 }
 
 /* A gaiola da chapa é função pura da tabela, e a receita a pede de vários lados (os passos, o TOPO, as partes): com o alinhamento refinado cada
@@ -309,7 +310,10 @@ function calcularChapa(T) {
   const nos = {};
   const nome = (i, j) => `e${i}_${NIVEIS[j]}`;
   const fixo = (p) => p.map((c) => +c.toFixed(3));
-  const { xPele, normalPele, nivelEmZPorIndice } = criarAvaliadorLateral(T);
+  const { xPele, normalPele, nivelEmZPorIndice, guias } = criarAvaliadorLateral(T);
+  /* A PELE COMO DADO (decisão da pessoa de 2026-12-06, a superfície como dado): a superfície dos retalhos é a de `xPele`, declarada pelas guias
+     (`secoesPorGuias`), com a altura subida ao piso; a rede da chapa ganha chave de conteúdo e se guarda entre processos */
+  const peleDeclarada = (piso, arredondar = null) => ({ tipo: 'secoesPorGuias', eixos: { parametro: 'z', saida: 'x', altura: 'y' }, guias, pisoDaAltura: piso, ...(arredondar === null ? {} : { arredondar }) });
 
   /* e2 (z = 832, base do para-brisa) recua suavemente abaixo do vinco ao longo do flanco reto da porta,
      dando folga simétrica (~67 mm) atrás do arco dianteiro sem tocar em vinco/cintura/para-brisa */
@@ -509,7 +513,7 @@ function calcularChapa(T) {
   const tc = nos.t_cintura;
   curvas.push({ nome: 'Teixo', pontos: [nome(iJ, 7), fixo([0, (te[1] + tc[1]) / 2, (te[2] + tc[2]) / 2]), 't_cintura'], peso: 0.05 });
 
-  const supLateral = ([, y, z]) => [xPele(z, Math.max(255, y)), Math.max(255, y), z];
+  const supLateral = peleDeclarada(255);
   const retalhos = [];
   const lado = (curva, de, ate) => ({ curva, de, ate });
   for (let i = 0; i < iJ; i += 1) {
@@ -555,6 +559,8 @@ function calcularChapa(T) {
       nome: pref,
       contorno: ptsArco,
       fora: [1, 0, 0],
+      /* a superfície dos retalhos da faixa: o ponto de `projetar` arredondado a 1e-6 mm, como dado */
+      superficieDosRetalhos: peleDeclarada(yBase, 6),
       projetar: ([, y, z]) => {
         const yCl = Math.max(yBase, y);
         return {
