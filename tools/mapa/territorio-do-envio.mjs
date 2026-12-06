@@ -116,17 +116,20 @@ function principal(raiz, argv, ambiente) {
     if (c) territorios.push({ plano: `${nome} (ativo na base)`, caminhos: c });
   }
   /* O plano que nasceu e se encerrou dentro do envio não está nem no fim nem na base, e sem esta leitura tudo o que ele mudou ficaria sem
-     dono (o ramo do carro quadrado, 2026-12-06): vale o texto dele no commit anterior ao que o tirou da pasta, se ali ele estava ativo. */
+     dono (o ramo do carro quadrado, 2026-12-06): vale o último texto dele no envio em que ele estava ativo. O commit anterior à remoção não
+     basta, porque `planos:encerrar` só tira da pasta o plano já gravado como concluído ou cancelado. */
   const jaLidos = new Set(territorios.map((t) => t.plano.replace(/ \(ativo na base\)$/, '')));
   const removidos = git('log', '--format=%x00%H', '--diff-filter=D', '--name-only', '--no-renames', `${base}..HEAD`, '--', 'docs/modelar/planos/')
     .split('\0').filter(Boolean).flatMap((bloco) => { const [commit, ...nomes] = bloco.split('\n').map((l) => l.trim()).filter(Boolean); return nomes.map((n) => ({ commit, caminho: n })); });
   for (const { commit, caminho } of removidos) {
     const nome = caminho.slice('docs/modelar/planos/'.length);
     if (!PLANO.test(nome) || jaLidos.has(nome)) continue;
-    let texto = null;
-    try { texto = git('show', `${commit}^:${caminho}`); } catch { /* o commit não tem pai com o arquivo */ }
-    const c = texto && caminhosDoAtivo(texto);
-    if (c) { territorios.push({ plano: `${nome} (encerrado no envio)`, caminhos: c }); jaLidos.add(nome); }
+    for (const versao of git('log', '--format=%H', `${base}..${commit}^`, '--', caminho).split('\n').filter(Boolean)) {
+      let texto = null;
+      try { texto = git('show', `${versao}:${caminho}`); } catch { continue; /* nessa versão o arquivo não existe */ }
+      const c = caminhosDoAtivo(texto);
+      if (c) { territorios.push({ plano: `${nome} (encerrado no envio)`, caminhos: c }); jaLidos.add(nome); break; }
+    }
   }
   const existiaNaBase = (pasta) => { try { execFileSync('git', ['cat-file', '-e', `${base}:${pasta.replace(/\/$/, '')}`], { cwd: raiz, stdio: 'ignore' }); return true; } catch { return false; } };
   const { fora, soltas } = conferirTerritorio(arquivos, territorios, declaracoesFora(mensagens), { existiaNaBase });

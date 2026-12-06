@@ -179,6 +179,8 @@ describe('território do envio, em repositórios de verdade', () => {
     c.gravar('docs/modelar/planos/' + '2026-12-01-c.md', plano('`tools/c/`').replace('**Estado:** ativo', '**Estado:** rascunho'), 'rascunho c');
     c.gravar('tools/b/um.mjs', 'um\n');
     c.gravar('tools/c/um.mjs', 'um\n');
+    /* como planos:encerrar: o plano é gravado concluído antes de sair da pasta */
+    c.gravar('docs/modelar/planos/' + '2026-12-01-b.md', plano('`tools/b/`').replace('**Estado:** ativo', '**Estado:** concluído'), 'conclui b');
     rmSync(join(c.ramo, 'docs/modelar/planos/' + '2026-12-01-b.md')); rmSync(join(c.ramo, 'docs/modelar/planos/' + '2026-12-01-c.md'));
     git(c.ramo, 'commit', '-qam', 'encerra b e c');
     git(c.ramo, 'fetch', '-q', 'origin');
