@@ -354,6 +354,32 @@ A revisão de `ed699c74` a `7eaf855f` não achou mudança de resultado no acervo
 
 Na lataria, a geração dos passos seguiu igual (sha1 `2e6d3de3`), em 15,8, 15,8, 15,9 e 17,1 s com a correção contra 17,6, 17,8, 16,5 e 14,4 s sem ela e 21,3 e 22,9 s sem o guardado, em sequências alternadas com carga de 0,9 a 1,5; o heap depois da geração e do coletor foi de 544 MB para 343 MB, o mesmo nível sem o guardado (347 e 348 MB). O portão do acervo deu "as 148 impressões batem com as gravadas". A chave não deixou de ser montada quando a receita faz uma chamada só: a geração não sabe de antemão quantas chamadas virão, e montar a chave só na segunda pediria guardar a chapa da primeira sem a chave, o caso que a revisão acabou de corrigir.
 
+## A superfície como dado (2026-12-06)
+
+Pela decisão da pessoa de 2026-12-06 (`02f2900e`), a superfície-guia dos retalhos de `gaiolaPorRede` passou a ser aceita como dado declarado. As duas funções de superfície da lataria do carro quadrado descrevem a mesma forma: a pele lateral `xPele(z, y)`, com a altura subida a um piso. Nela, seis guias longitudinais Catmull-Rom centrípetas por pontos `[z, x, y]` dão, no `z` do ponto, os seis pares `[x, y]`, achados por busca binária de 16 passos na fração do comprimento. Depois, uma seção Catmull-Rom centrípeta por esses pares, com a mesma busca na altura, dá o `x`. Uma das funções, a dos retalhos laterais, usa o piso de 255 mm. A outra, a das faixas dos arcos, usa o piso da base de cada arco e arredonda a 1e-6 mm.
+
+O tipo `secoesPorGuias` (`procedural/nucleo/superficie-declarada.js`) declara essa forma para qualquer peça, com os eixos, as guias, o piso e o arredondamento. Ele é validado no normalizador da rede, avalia sempre do mesmo jeito e dá o mesmo avaliador para declarações de mesmo conteúdo. A função segue aceita como recurso provisório. A `faixaDeContornoNaRede` leva a declaração em `superficieDosRetalhos`.
+
+Com a definição só de dados, a rede sai da memória da geração pela chave do conteúdo. O núcleo tem a memória em `memoria-da-geracao.js`, e o host em Node a grava em `geracao-em-pasta.mjs`, em `tmp/cache-da-geracao/`, com versão do código, chave conferida, teto de 256 MB pelo uso mais antigo e limpeza da versão velha. `linha` e `pontoDaCurva` são refeitas da definição quando alguém as chama. A memória é aberta pela leitura dos passos com o cache ligado (`receitaLida`).
+
+A lataria declara as duas superfícies como dado:
+- os passos saem iguais (sha1 `2e6d3de3`), e o TOPO também (`f14d40b0`);
+- a impressão da lataria (`abc328650438d68c`) e a das 148 receitas batem com o portão;
+- as saídas do `descrever` da troca do pisca saem iguais, menos os tempos e a linha de progresso;
+- a captura do pisca isolado sai igual byte a byte à do código de antes;
+- o veredito da guarda nas 148 receitas sai igual a `veredito-da-guarda-com-o-carro.json` (327 s).
+
+Na geração dos passos da troca do pisca, pelo caminho do `descrever` (a receita lida, com os passos e a rede em disco), em três valores seguidos de `cimaMm` e com carga de 1,0 a 1,4, o tempo foi de 11,9, 13,1 e 12,6 s para 7,3, 8,4 e 8,3 s, com os mesmos passos em cada valor. Parte do ganho vem da própria declaração: as faixas dos arcos calculavam, a cada ponto, a normal de `projetar`, que a superfície não usa.
+
+Os testes de `superficie-declarada.test.mjs` falham com o defeito plantado:
+- a busca com um passo a menos e a seção no sentido errado (a conta à mão e a rede com a função deixam de bater);
+- a rede que ignora a declaração;
+- a memória com a chave fixa (outra definição acha a guardada);
+- a pasta sem a conferência da chave;
+- a faixa que ignora `superficieDosRetalhos`.
+
+O gate `npm run superficie:check` (19 s) importa as receitas do acervo que chegam à rede, gera os passos e o TOPO com o registro do núcleo aberto e lista os retalhos com superfície em função. Ele reprova a receita que não tem, ao lado, a declaração da pessoa em `superficie-em-funcao.json` (`provisorio`, `retalhos`, `por` com nome e data, `motivo`), e o uso novo numa receita declarada. O teste dele falha com o uso novo aceito, com a declaração sem `provisorio` aceita e com o gate fora da bateria. Hoje o gate reprova o estudo dos arcos do carro quadrado, com 18 retalhos em função: a superfície dele é a mesma pele deslocada no parâmetro (`xPele(z - zOffset, y)`), e a declaração provisória dele é da pessoa.
+
 ## Tentativas
 
 | Hipótese | Ensaio | Resultado medido | Destino |
@@ -384,3 +410,4 @@ Na lataria, a geração dos passos seguiu igual (sha1 `2e6d3de3`), em 15,8, 15,8
 | a dependência fina reduz bem os passos da troca do pisca | a leitura e a escrita de cada passo nas duas execuções da lataria, o fecho pelas entradas lidas e a comparação da escrita passo a passo | 229 passos rodam hoje; o fecho por `V`, `F` e `origens` dá 16 (14 escrevem outra coisa), e com os outros campos do estado lidos por todos, 200 | espera a decisão: implementar pede rastrear a leitura de uns 15 campos do estado e reaplicar a diferença dos passos limpos, por uns 9 s dos 31 s da troca |
 | a geração dos passos da troca do pisca depende de `cimaMm` | a impressão dos argumentos das 39 chamadas das ajudantes do núcleo nas duas formas da receita | nenhuma muda; o que muda leva milissegundos | ficou a estrutura da chapa por conteúdo (19,6 para 15,3 s); a rede entre processos espera a decisão sobre a superfície declarada como dado |
 | guardar o ponto vale sempre a partir de 250 ms de passos | o custo de guardar cada ponto na troca do pisca, contra o tempo dos passos que ele poupa | seis pontos, 6,4 s, para trechos de menos de 1 s | o limiar passou ao custo medido do ponto: 13,3 para 9,2 s |
+| a superfície da lataria cabe num tipo de dado com os passos iguais | as duas funções de superfície da receita lidas e reescritas como `secoesPorGuias`, com os passos, o TOPO e a impressão comparados | iguais bit a bit; a geração da troca do pisca foi de uns 12,5 s para uns 8 s | ficou |

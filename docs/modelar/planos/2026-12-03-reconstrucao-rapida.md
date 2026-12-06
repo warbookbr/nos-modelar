@@ -160,6 +160,8 @@ Em 2026-12-06, com o carro na main e pela decisão da pessoa ([banco de provas](
 
 Em 2026-12-06, a revisão das estruturas da chapa achou que elas apontavam para os pontos vivos da primeira chapa e prendiam heap até o fim do processo ([banco de provas](../banco-de-provas/reconstrucao-rapida-2026-12-03/README.md)); elas passaram a ser feitas sobre cópias, atrás de referência fraca que o motor solta depois da geração e sob um teto de 512 MB. Na lataria, os passos seguem iguais, a geração no mesmo tempo, e o heap depois da geração voltou de 544 MB para 343 MB; o portão das 148 receitas bate.
 
+Em 2026-12-06, pela decisão da pessoa sobre a superfície como dado ([banco de provas](../banco-de-provas/reconstrucao-rapida-2026-12-03/README.md)), o motor passou a aceitar a superfície dos retalhos de `gaiolaPorRede` como dado (`secoesPorGuias`), a rede só de dados passou a sair da memória da geração entre processos, e a lataria do carro quadrado declarou as duas superfícies dela assim, com os passos, o TOPO, a impressão, as saídas do `descrever`, a captura e o veredito da guarda iguais. A geração da troca do pisca foi de uns 12,5 s para uns 8 s. O gate `superficie:check` entrou na bateria e no CI e reprova hoje o estudo dos arcos do carro quadrado, cuja superfície em função espera a declaração provisória da pessoa ou a decisão de levá-la a dado.
+
 ## Fechamento
 
 Preencher ao concluir ou cancelar.
