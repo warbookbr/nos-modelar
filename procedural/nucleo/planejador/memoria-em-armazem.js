@@ -41,12 +41,23 @@
  *     ele não é gravado e nenhum outro sai. A conta é feita antes de apagar ou gravar qualquer coisa (plano da reconstrução rápida: na
  *     receita de 385 passos e 182 mil faces cada ponto tinha de 28 a 76 MB, e os 16 do padrão passavam do disco livre da máquina);
  *   - `somenteLeitura`: lê os pontos e não guarda nenhum (o processo de vida longa cujo código no disco mudou depois que ele o importou).
+ *   - `relogio`: o tempo em ms que mede quanto custa guardar um ponto (`performance.now` por padrão; os testes passam um relógio falso).
+ * O PONTO QUE CUSTA MAIS DO QUE POUPA NÃO É GUARDADO. Guardar um ponto é serializar o estado inteiro e gravá-lo (de 0,3 a 1,5 s numa receita de
+ * 182 mil faces), e ele só poupa a quem recomeça dali o tempo dos passos desde o ponto anterior. Na troca de um passo tardio dessa receita, a
+ * execução que recomeçava de um ponto guardava seis pontos (6,4 s) para poupar uns 3 s de passos. Quando o custo medido de guardar um ponto
+ * (o desta execução, ou o do ponto mais próximo antes no índice) passa de `CUSTO_MINIMO_DO_PONTO_MS`, um ponto só é guardado se o tempo
+ * dos passos desde o ponto anterior chega a esse custo, inclusive o antes da divergência e o penúltimo; o do último passo é sempre guardado,
+ * porque é dele que o comando seguinte sobre a mesma receita parte. Abaixo desse custo (o estado pequeno), vale o limiar de sempre.
  * Todo nome no armazém começa pela marca da versão (`v<12 hex>-`), de modo que a limpeza apaga o que é de outra versão sem ler nada.
  * O índice guarda a cadeia de chaves da última execução (`ultimaCadeia`), que o núcleo compara com a da execução nova.
  * Um erro do armazém ou da serialização não muda o resultado: o ponto não é guardado ou não é lido, e a execução segue inteira. */
 import { sha256Hex } from '../sha256.js';
 
 const FORMATO = 'mecanifica.ponto-de-execucao@1';
+
+/* Abaixo disto, o custo medido de guardar um ponto não muda onde se guarda: o estado pequeno se guarda em milissegundos, e o limiar e os
+   pontos forçados de sempre valem. */
+export const CUSTO_MINIMO_DO_PONTO_MS = 100;
 
 /** A marca de uma versão, que abre o nome de tudo o que ela guarda no armazém. */
 export const marcaDaVersao = (versao) => `v${sha256Hex(String(versao)).slice(0, 12)}`;
@@ -79,7 +90,7 @@ export function limparOutrasVersoes(armazem, versao) {
 export function criarMemoriaEmArmazem({
   armazem, serializar, desserializar, desserializarDevolveCopia = false, versao, rotulo,
   maximo = undefined, limiarDeCustoMs = 250, todoPasso = false, passosGuardados = null, somenteLeitura = false,
-  tetoDeBytes = Infinity, reservaDeBytes = 0,
+  tetoDeBytes = Infinity, reservaDeBytes = 0, relogio = () => performance.now(),
 }) {
   if (!armazem || typeof armazem.ler !== 'function' || typeof armazem.gravar !== 'function' || typeof armazem.apagar !== 'function') {
     throw new TypeError('memória em armazém: o armazém precisa de ler, gravar e apagar');
@@ -98,6 +109,15 @@ export function criarMemoriaEmArmazem({
   let acumulado = 0;
   let ultimoPasso = -1;
   const custoDoPasso = new Map();
+  /* quanto custou guardar o último ponto desta execução (serializar e gravar), em ms; null antes do primeiro */
+  let custoDoUltimoPonto = null;
+  /* o custo estimado de guardar o ponto do passo i: o desta execução, ou o do ponto do índice de passo mais próximo antes de i */
+  const custoEstimadoDoPonto = (i) => {
+    if (custoDoUltimoPonto !== null) return custoDoUltimoPonto;
+    let melhor = null;
+    for (const p of lerIndice().pontos) if (Number.isFinite(p.ms) && p.passo <= i && (melhor === null || p.passo > melhor.passo)) melhor = p;
+    return melhor ? melhor.ms : null;
+  };
   const marca = marcaDaVersao(versao);
   const nomeDoPonto = (chave) => `${marca}-ponto-${sha256Hex(`${versao}\n${chave}`).slice(0, 40)}`;
   const nomeDoIndice = `${marca}-indice-${sha256Hex(`${versao}\n${rotulo}`).slice(0, 40)}`;
@@ -170,8 +190,14 @@ export function criarMemoriaEmArmazem({
       if (i <= ultimoPasso) acumulado = 0;
       ultimoPasso = i;
       acumulado += Number.isFinite(ms) && ms > 0 ? ms : 0;
-      const forcado = antesDaDivergencia === true || i >= total - 2;
-      const sim = guardados ? guardados.has(i) : todoPasso || acumulado >= limiarDeCustoMs || forcado;
+      const ultimo = i >= total - 1;
+      let forcado = antesDaDivergencia === true || i >= total - 2;
+      let limiar = limiarDeCustoMs;
+      if (!guardados && !todoPasso && !ultimo) {
+        const custo = custoEstimadoDoPonto(i);
+        if (custo !== null && custo > CUSTO_MINIMO_DO_PONTO_MS) { limiar = Math.max(limiar, custo); forcado = false; }
+      }
+      const sim = guardados ? guardados.has(i) : todoPasso || acumulado >= limiar || forcado;
       /* O PONTO QUE SAIRIA LOGO AO ENTRAR NÃO É SERIALIZADO. Com o índice cheio, o ponto novo de menor custo era copiado (a serialização
          do estado inteiro, de 0,3 a 1 s numa receita de 182 mil faces) e gravado para tirar outro: na execução fria dela, 83 pontos
          para ficar com 16, 58 s de 175. A conta é a do descarte de `guardar`, com o ponto novo entre os que podem sair e o tamanho dele
@@ -197,6 +223,7 @@ export function criarMemoriaEmArmazem({
       if (somenteLeitura) return false;
       const nome = nomeDoPonto(chave);
       /* a serialização fica fora da trava (é a parte demorada); a gravação do ponto e a do índice, dentro */
+      const inicioDoPonto = relogio();
       let bytes;
       try { bytes = serializar({ formato: FORMATO, versao, chave, passo, estado }); } catch { estatisticas.falhas += 1; return false; }
       const custo = custoDoPasso.get(passo) ?? 0;
@@ -204,7 +231,7 @@ export function criarMemoriaEmArmazem({
       const gravou = trancado((indice) => {
         /* a conta vem antes de apagar ou gravar: os pontos que saem pela ordem do descarte, até o índice caber no máximo, no teto e no
            disco livre; o que tinha o mesmo nome é regravado e libera o que ocupava */
-        const novo = { nome, passo, chave, custo, bytes: tamanho };
+        const novo = { nome, passo, chave, custo, bytes: tamanho, ms: null };
         const mesmo = indice.pontos.find((p) => p.nome === nome);
         const pontos = [...indice.pontos.filter((p) => p.nome !== nome).map((p) => ({ ...p })), novo];
         const daCadeia = new Set(Array.isArray(indice.cadeia) ? indice.cadeia : []);
@@ -224,6 +251,9 @@ export function criarMemoriaEmArmazem({
         }
         for (const p of saem) apagar(p.nome);
         try { armazem.gravar(nome, bytes); } catch { estatisticas.falhas += 1; const sairam = new Set(saem.map((p) => p.nome)); indice.pontos = indice.pontos.filter((p) => !sairam.has(p.nome)); return false; }
+        /* o custo de guardar este ponto, a serialização e a gravação, que a decisão dos pontos seguintes usa */
+        novo.ms = Math.max(0, relogio() - inicioDoPonto);
+        custoDoUltimoPonto = novo.ms;
         indice.pontos = pontos;
         return true;
       });

@@ -146,6 +146,39 @@ describe('o ponto que sairia logo ao entrar não é serializado', () => {
   });
 });
 
+describe('o ponto que custa mais do que poupa não é guardado', () => {
+  /* o relógio falso faz cada gravação de ponto custar `custo` ms; o tempo dos passos é dado à mão */
+  function relogioDe(custo) {
+    let agora = 0; let dentro = false;
+    return () => { agora += dentro ? custo : 0; dentro = !dentro; return agora; };
+  }
+  const memoriaCom = (armazem, custo) => criarMemoriaEmArmazem({ armazem, serializar: serialize, desserializar: deserialize, versao: 'v1', rotulo: 'r', relogio: relogioDe(custo) });
+  function rodarPassos(memoria, tempos, { divergencia = null } = {}) {
+    const total = tempos.length;
+    const guardados = [];
+    tempos.forEach((ms, i) => { if (memoria.deveGuardar(i, { ms, antesDaDivergencia: divergencia !== null && i === divergencia - 1, total })) { memoria.guardar(`k${i}`, i, { passo: i }); guardados.push(i); } });
+    return guardados;
+  }
+
+  it('defeito plantado: com o ponto de 900 ms, os passos baratos depois dele, o antes da divergência e o penúltimo não viram ponto; o último sim', () => {
+    const armazem = armazemComDisco();
+    const memoria = memoriaCom(armazem, 900);
+    /* o primeiro passo custa 2 s e vira ponto pelo limiar; depois, vinte passos de 100 ms, com a divergência no 12 */
+    const guardados = rodarPassos(memoria, [2000, ...Array(20).fill(100)], { divergencia: 12 });
+    /* o ponto entra de novo quando os passos desde o anterior chegam aos 900 ms do ponto: o 9 e o 18 */
+    expect(guardados).toEqual([0, 9, 18, 20]);
+    /* a execução seguinte, outro processo, sabe o custo pelo índice antes do primeiro ponto dela */
+    const outra = memoriaCom(armazem, 900);
+    expect(outra.deveGuardar(5, { ms: 300, antesDaDivergencia: true, total: 21 })).toBe(false);
+    expect(outra.deveGuardar(20, { ms: 1, antesDaDivergencia: false, total: 21 })).toBe(true);
+  });
+
+  it('com o ponto barato (o estado pequeno), o limiar e os pontos forçados de sempre valem', () => {
+    const memoria = memoriaCom(armazemComDisco(), 50);
+    expect(rodarPassos(memoria, [300, 10, 10, 10, 10], { divergencia: 2 })).toEqual([0, 1, 3, 4]);
+  });
+});
+
 describe('a gravação do ponto que falha', () => {
   it('o índice não lista o ponto que não foi gravado, e a execução segue com o mesmo resultado', () => {
     const a = armazemComDisco();
