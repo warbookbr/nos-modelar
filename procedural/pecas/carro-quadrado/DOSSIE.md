@@ -261,6 +261,6 @@ _Escolhas de técnica e o porquê. Um item por escolha, no modelo `escolha: porq
 _Dívida conhecida: o que a peça ainda não cumpre e foi aceito, e por quem. Um item por dívida, no modelo `defeito: por que ficou (a rodada, a decisão da pessoa ou a medida que o mostra)`. Sem dívida, escreva "nenhuma"._
 
 - o ombro do arco de trás, a mancha da zebra e as duas aberturas lentas do passo 10 (a booleana refaz a chapa inteira, 19 s cada): ficam para um plano futuro do carro (decisão da pessoa de 2026-12-06, que aprovou a forma)
-- a guarda reprova 7 contatos declarados em que uma parte atravessa a outra além do limite padrão (farol de neblina, placas, para-choques, puxador e fechadura) e a borda livre da soleira sem declaração em `vaos`: medido em 2026-12-06 na guarda do acervo, à espera da decisão da pessoa
+- seis contatos entram além do limite padrão de propósito, declarados com `penetracaoMaxima` pouco acima da medida (farol de neblina, placa da frente, a borda de baixo da chapa nos dois para-choques, fechadura e placa de trás), e o fundo aberto fica sem moldura: decisão da pessoa de 2026-12-06, pelas imagens de perto de cada par
 - o vidro do farol leitoso e o âmbar do pisca chapado: vão para o plano do material de pintura com verniz (decisão da pessoa de 2026-12-05)
 <!-- dossie:a-mao:lataria.divida:fim -->

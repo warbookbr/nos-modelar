@@ -11,6 +11,7 @@ import { passosTeto } from './receita/teto.js';
 import { peleDaChapa, contornosDaPorta, naPeleDeTras } from './receita/coluna.js';
 import { passosRetrovisores } from './receita/retrovisor.js';
 import { derivarForros, passosRodas } from './receita/rodas.js';
+import { bordasLivresDaGaiola } from '../../../../nucleo/moldura-do-vao.js';
 
 export const TABELA = {
   /* `cantosSuaves`: só o nó de cintura da frente; o de trás (t_cintura) deixou de ser canto com a traseira inclinada (a dobra para a face de trás ficou abaixo de `anguloMax`) */
@@ -224,7 +225,10 @@ export const TABELA = {
     rebaixo: { y0: 708, y1: 870, meiaLarg0: 300, meiaLarg1: 350, raio: 14 },
     /* tira atrás da fenda de 4 mm (chapa até y 582, tampa a partir de y 586): cobre a fenda em x ±631 (de 8 mm abaixo da borda da chapa a 10 mm acima da tampa) e entra 1 mm na parede da chapa; fecha a vista pela fenda até 31 graus de cima */
     vedacaoTampa: { meiaLarg: 629, y0: 558.2, y1: 568, z0: -1850.3, z1: -1796.3 },
-    puxador: { meiaLarg: 372, y0: 866, y1: 904, raioPonta: 16, faixaMeiaLarg: 652, faixaY0: 888, z0: -1898.2, z1: -1870.2, bisel: 2 },
+    /* o fundo do puxador em z -1889,5 (era -1870,2, que atravessava a tampa de 8 mm e saía 20 mm por dentro dela): a face de fora da tampa sob a faixa
+       e o puxador fica entre z -1892 e -1895,8, e a de dentro entre -1883,9 e -1887,7, e o fundo entra de 2,5 a 6,3 mm sem chegar à face de dentro
+       (decisão da pessoa de 2026-12-06, medida por raios em z na malha) */
+    puxador: { meiaLarg: 372, y0: 866, y1: 904, raioPonta: 16, faixaMeiaLarg: 652, faixaY0: 888, z0: -1898.2, z1: -1889.5, bisel: 2 },
     fechadura: { larg: 74, alt: 34, yCentro: 676, z0: -1883.8, z1: -1863.8, chanfro: 4 },
     /* o tubo nasce dentro do para-choque (z1, o pivô), 8 mm acima da base dele (y 322, era 358 com a base em 350), e sai por baixo dele, 14 graus para baixo, até z -2085 */
     escapamento: { x: 540, y: 322, raio: 26, z0: -1980, z1: -1862, graus: 14 },
@@ -434,8 +438,8 @@ export function gerarPassos(T) {
 }
 
 export const CONTATOS = [
-  { par: ['chapa', 'parachoqueDianteiro'], motivo: 'para-choque dianteiro envolve e apoia na chapa frontal e lateral' },
-  { par: ['chapa', 'parachoqueTraseiro'], motivo: 'para-choque traseiro envolve e apoia na chapa traseira e lateral' },
+  { par: ['chapa', 'parachoqueDianteiro'], motivo: 'para-choque dianteiro envolve e apoia na chapa frontal e lateral, e a borda de baixo da chapa desce para dentro dele, coberta, até 16,6 mm (decisão da pessoa de 2026-12-06)', penetracaoMaxima: 0.0175 },
+  { par: ['chapa', 'parachoqueTraseiro'], motivo: 'para-choque traseiro envolve e apoia na chapa traseira e lateral, e a borda de baixo da chapa entra pelo topo dele, coberta, até 11,3 mm (decisão da pessoa de 2026-12-06)', penetracaoMaxima: 0.012 },
   { par: ['chapa', 'forroDosArcos'], motivo: 'o forro preto de cada arco encosta na aba da chapa em volta do arco' },
   { par: ['chapa', 'frisoLateral'], motivo: 'friso lateral embute na chapa da lateral' },
   { par: ['chapa', 'saiaLateral'], motivo: 'a saia plástica de baixo embute na soleira da chapa, de um arco ao outro' },
@@ -445,8 +449,8 @@ export const CONTATOS = [
   { par: ['chapa', 'farol'], motivo: 'carcaça do farol encosta na borda interna do vão frontal' },
   { par: ['gradeFrontal', 'farol'], motivo: 'a grade frontal encosta na borda interna inclinada dos faróis' },
   { par: ['chapa', 'setaDianteira'], motivo: 'seta dianteira assenta no canto externo do vão frontal' },
-  { par: ['parachoqueDianteiro', 'placaDianteira'], motivo: 'placa dianteira apoia na face frontal do para-choque' },
-  { par: ['parachoqueDianteiro', 'farolNeblina'], motivo: 'faróis de neblina embutem na saia inferior do para-choque dianteiro' },
+  { par: ['parachoqueDianteiro', 'placaDianteira'], motivo: 'placa dianteira apoia na face frontal do para-choque, com a moldura preta de trás entrando 18 mm no corpo maciço dele (decisão da pessoa de 2026-12-06)', penetracaoMaxima: 0.019 },
+  { par: ['parachoqueDianteiro', 'farolNeblina'], motivo: 'faróis de neblina embutem num nicho da saia inferior do para-choque dianteiro, com a caixa de trás 24 mm dentro do corpo maciço dele (decisão da pessoa de 2026-12-06)', penetracaoMaxima: 0.025 },
   { par: ['chapa', 'lanternaTraseira'], motivo: 'lanternas traseiras assentam nos vãos traseiros da chapa' },
   { par: ['chapa', 'borrachaVidros'], motivo: 'guarnições de borracha abraçam as bordas dos vãos do para-brisa e vidros laterais traseiros' },
   { par: ['borrachaVidros', 'vidros'], motivo: 'vidros fixos assentam dentro das guarnições de borracha preta' },
@@ -454,10 +458,30 @@ export const CONTATOS = [
   { par: ['portaEsquerda', 'retrovisorEsquerdo'], motivo: 'a base do retrovisor esquerdo assenta no vidro do quebra-vento, por dentro da moldura dele, no canto de baixo da frente da janela da porta esquerda' },
   { par: ['parachoqueTraseiro', 'lanternaTraseira'], motivo: 'o topo do para-choque, mais alto sob as lanternas, encosta na base delas e entra 15 mm na carcaça', penetracaoMaxima: 0.016 },
   { par: ['parachoqueTraseiro', 'escapamento'], motivo: 'o tubo do escapamento nasce dentro do para-choque e sai por baixo dele, inclinado para baixo', penetracaoMaxima: 0.05 },
-  { par: ['tampaTraseira', 'placaTraseira'], motivo: 'placa traseira apoia no rebaixo da tampa traseira' },
+  { par: ['tampaTraseira', 'placaTraseira'], motivo: 'placa traseira assenta no fundo do rebaixo da tampa traseira e entra 3,4 mm nele (decisão da pessoa de 2026-12-06)', penetracaoMaxima: 0.0036 },
   { par: ['tampaTraseira', 'puxadorTampa'], motivo: 'faixa e puxador apoiam na tampa traseira, o puxador na borda de cima do rebaixo da placa' },
-  { par: ['tampaTraseira', 'fechaduraTampa'], motivo: 'fechadura embute na tampa traseira abaixo do rebaixo da placa' },
+  { par: ['tampaTraseira', 'fechaduraTampa'], motivo: 'fechadura embute na tampa traseira abaixo do rebaixo da placa e atravessa a chapa dela, como o miolo de uma fechadura real, até 4,6 mm (decisão da pessoa de 2026-12-06)', penetracaoMaxima: 0.005 },
 ];
+
+/* A borda livre da soleira: o fundo da carroceria é aberto, e a volta de borda livre da gaiola da chapa que passa pela soleira é a borda
+   dele. A gaiola é a metade de x positivo (simetria em x): a volta dela tem a costura no plano x 0 e a borda de baixo; o vão é a borda de
+   baixo, de um ponto do plano ao outro, e a simetria a fecha com a metade espelhada. */
+export function bordaDaSoleira(rede) {
+  const { vertices, faces } = rede.passo;
+  const indice = new Map(vertices.map((n, i) => [n, i]));
+  const volta = bordasLivresDaGaiola({ faces: faces.map((f) => f.map((n) => indice.get(n))) })
+    .find((b) => b.arestas.some((e) => vertices[e.a] === 'e0_soleira'));
+  if (!volta) throw new Error('bordaDaSoleira: nenhuma volta de borda livre da chapa passa por e0_soleira');
+  const nomes = volta.arestas.map((e) => vertices[e.a]);
+  const noPlano = nomes.map((n) => Math.abs(rede.pontos[n][0]) < 1e-9);
+  const inicios = nomes.map((_, k) => k).filter((k) => !noPlano[k] && noPlano[(k - 1 + nomes.length) % nomes.length]);
+  if (inicios.length !== 1) throw new Error(`bordaDaSoleira: a volta da soleira tem ${inicios.length} trechos fora do plano de simetria; esperado um`);
+  const borda = [nomes[(inicios[0] - 1 + nomes.length) % nomes.length]];
+  for (let k = inicios[0]; !noPlano[k % nomes.length]; k += 1) borda.push(nomes[k % nomes.length]);
+  const fim = nomes[(inicios[0] + borda.length - 1) % nomes.length];
+  borda.push(fim);
+  return borda;
+}
 
 export const PONTOS = [
   { nome: 'nariz', parte: 'chapa', medida: 'maximo', em: [835, 1390, 1935], toleranciaMm: 20 },
@@ -550,6 +574,7 @@ const receita = {
       { nome: 'vidroPortaEsquerda', superficie: { op: 'aberturaPorContorno', id: 13 }, frisos: ['borrachaPortaEsquerda'] },
       { nome: 'vidroTraseiro', superficie: { op: 'aberturaPorContorno', id: 14 }, frisos: ['borrachaVidroTraseiro'] },
       { nome: 'vaoTampaTanque', superficie: { op: 'aberturaPorContorno', id: 15 }, semMoldura: { motivo: 'a portinhola separada fecha o vão do tanque com fenda física real de 2,5 mm' } },
+      { nome: 'fundoAberto', borda: bordaDaSoleira(derivar(this.PARAMS).rede), superficie: { op: 'subdivisao', id: 1 }, semMoldura: { motivo: 'o fundo da carroceria é aberto: a lataria é casca sem assoalho, e a borda livre da soleira, de um para-choque ao outro, fica sem moldura (decisão da pessoa de 2026-12-06)' } },
     ];
   },
   get PASSOS() { return gerarPassos(this.PARAMS); },
