@@ -61,7 +61,7 @@ Em 2026-12-04, pela decisão da pessoa sobre as 6 portas do plano da reconstruç
 
 No mesmo dia, depois da revisão adversarial, o seletor foi restringido: o acervo inteiro roda na bateria local só quando muda `tools/modelar/guardas/guarda-acervo.mjs`, um módulo de `tools/modelar/guardas/` que ela importa, ou `src/autoria/porta-confere-forma.js`; a mudança no núcleo fica com o portão do acervo e o CI, como decidido em 2026-10-28.
 
-Em 2026-12-06, o plano da topologia de vão mudou `tools/mapa/territorio-do-envio.mjs` e o teste dele, registrado na Coordenação dele: o plano que nasce e se encerra no mesmo envio não está na base nem no fim, e tudo o que ele mudou ficava sem dono; agora vale o texto dele no commit anterior ao que o tirou da pasta, se ali estava ativo, com o teste do plano ativo e do rascunho encerrados no mesmo envio.
+Em 2026-12-06, o plano da topologia de vão mudou `tools/mapa/territorio-do-envio.mjs` e o teste dele, registrado na Coordenação dele: o plano que nasce e se encerra no mesmo envio não está na base nem no fim, e tudo o que ele mudou ficava sem dono; agora vale o último texto dele no envio em que estava ativo, com o teste do plano ativo e do rascunho encerrados no mesmo envio.
 
 ## Riscos e parada
 
