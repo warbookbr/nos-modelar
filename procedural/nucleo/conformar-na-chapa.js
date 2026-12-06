@@ -134,13 +134,28 @@ function resolverBaseVista(vista, sentido) {
    4,8 s de 20 s da geração). Elas ficam guardadas pela chave exata do conteúdo: os ids na ordem dada, os vértices de cada face e as
    coordenadas de cada vértice, comparados bit a bit com os da chamada anterior. Outra chapa com o mesmo conteúdo (o mesmo passo executado
    de novo) acha a mesma chave; a chapa alterada depois de usada acha outra. As estruturas só são lidas: o raio monta a grade dele
-   preguiçosamente, e a grade dá o mesmo resultado do teste sem ela, bit a bit (`selecao-geometrica.js`). */
+   preguiçosamente, e a grade dá o mesmo resultado do teste sem ela, bit a bit (`selecao-geometrica.js`).
+   AS ESTRUTURAS SÃO FEITAS SOBRE CÓPIAS dos vértices e das faces usados: o raio e a grade guardam os pontos que recebem, e montados sobre
+   os da chapa viva, a chapa alterada depois do uso mudava a estrutura que outra chapa, de conteúdo igual ao de antes, reaproveitaria.
+   O GUARDADO NÃO PRENDE MEMÓRIA. O ganho só existe entre chamadas da mesma geração de passos, e as estruturas de uma chapa grande somam
+   centenas de megabytes: cada entrada fica atrás de uma referência fraca (`WeakRef`), que o motor mantém até o fim do trabalho síncrono em
+   que ela foi criada ou lida (a geração inteira dos passos de uma receita) e solta depois, e o tamanho estimado das entradas vivas fica
+   sob `TETO_DAS_ESTRUTURAS_BYTES`; a entrada que passa dele sozinha não é guardada. O que o coletor solta só custa a conta de novo, nunca
+   muda o resultado. */
 const ESTRUTURAS_GUARDADAS = 2;
-const estruturasGuardadas = [];
+export const TETO_DAS_ESTRUTURAS_BYTES = 512 * 1024 * 1024;
+let teto = TETO_DAS_ESTRUTURAS_BYTES;
+/** Troca o teto das estruturas guardadas (a prova); devolve o anterior. */
+export function definirTetoDasEstruturas(bytes) { const anterior = teto; teto = bytes; return anterior; }
+let estruturasGuardadas = [];
 /** Quantas vezes as estruturas da chapa foram feitas e reaproveitadas neste processo (medida e prova). */
 export const ESTATISTICAS_DAS_ESTRUTURAS = { feitas: 0, reaproveitadas: 0 };
 /** Esquece as estruturas guardadas (para a prova comparar com a conta do zero). */
-export function esquecerEstruturasDaChapa() { estruturasGuardadas.length = 0; }
+export function esquecerEstruturasDaChapa() { estruturasGuardadas = []; }
+/** O tamanho estimado, em bytes, das estruturas guardadas que o coletor ainda não soltou. */
+export function bytesDasEstruturasGuardadas() {
+  return estruturasGuardadas.reduce((soma, e) => soma + (e.ref.deref() ? e.bytes : 0), 0);
+}
 
 function chaveDoConteudo(st, ids) {
   const numeros = [ids.length];
@@ -166,10 +181,29 @@ function mesmaChave(a, b) {
   return true;
 }
 
+/* as faces escolhidas e os vértices delas, copiados: a estrutura não aponta para nada da chapa viva */
+function copiaDaChapa(st, ids) {
+  const V = new Map(); const F = new Map();
+  for (const id of ids) {
+    const f = st.F.get(id);
+    if (!f) continue;
+    F.set(id, { vs: [...f.vs] });
+    for (const v of f.vs) {
+      if (V.has(v)) continue;
+      const p = st.V.get(v);
+      if (p !== undefined) V.set(v, Array.isArray(p) ? [...p] : p);
+    }
+  }
+  return { V, F };
+}
+
 function estruturasDaChapa(st, ids) {
   const chave = chaveDoConteudo(st, ids);
-  const achada = estruturasGuardadas.find((e) => mesmaChave(e.chave, chave));
-  if (achada) { ESTATISTICAS_DAS_ESTRUTURAS.reaproveitadas += 1; return achada.estruturas; }
+  estruturasGuardadas = estruturasGuardadas.filter((e) => e.ref.deref() !== undefined);
+  for (const e of estruturasGuardadas) {
+    const viva = e.ref.deref();
+    if (viva && mesmaChave(viva.chave, chave)) { ESTATISTICAS_DAS_ESTRUTURAS.reaproveitadas += 1; return viva.estruturas; }
+  }
   ESTATISTICAS_DAS_ESTRUTURAS.feitas += 1;
   const vizinhas = new Map();
   for (const id of ids) {
@@ -180,9 +214,18 @@ function estruturasDaChapa(st, ids) {
       vizinhas.get(v).push(id);
     }
   }
-  const estruturas = { raios: prepararRaios(st.V, st.F, ids), grade: prepararPontoNaMalha(st.V, st.F, ids), vizinhas };
-  estruturasGuardadas.unshift({ chave, estruturas });
-  estruturasGuardadas.length = Math.min(estruturasGuardadas.length, ESTRUTURAS_GUARDADAS);
+  const copia = copiaDaChapa(st, ids);
+  const raios = prepararRaios(copia.V, copia.F, ids);
+  const grade = prepararPontoNaMalha(copia.V, copia.F, ids);
+  const estruturas = { raios, grade, vizinhas };
+  /* a estimativa: por triângulo, o do raio (o ponto, duas arestas e a caixa) e o da grade (três pontos, os ids e a caixa); por vértice copiado,
+     o ponto; e a chave */
+  const bytes = 900 * grade.triangulos + 80 * copia.V.size + chave.byteLength;
+  if (bytes <= teto) {
+    estruturasGuardadas.unshift({ ref: new WeakRef({ chave, estruturas }), bytes });
+    let soma = 0;
+    estruturasGuardadas = estruturasGuardadas.filter((e, k) => { soma += e.bytes; return k < ESTRUTURAS_GUARDADAS && soma <= teto; });
+  }
   return estruturas;
 }
 
