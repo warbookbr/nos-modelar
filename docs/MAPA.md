@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2637 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2636 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -1593,7 +1593,7 @@
 - `aba-prova.js` — aba-prova.js — a chapa curva com um vão de janela nomeado e a aba que dobra a borda dele, desenhadas por código.
 - `borda-enrolada.js` — borda-enrolada.js — a borda enrolada de prova da gaiola local, desenhada só por código
 - `chapa-em-l-prova.js` — chapa-em-l-prova.js — a chapa de prova da curva sobre a quina arredondada, sem domínio
-- `faixa-de-contorno-prova.js` — faixa-de-contorno-prova.js — fixture neutra (sem domínio de veículo) para provar `faixaDeContornoNaRede`: chapa curva de 800 × 450 mm com abertura semicircul…
+- `faixa-de-contorno-prova.js` — faixa-de-contorno-prova.js — fixture neutra (sem domínio de objeto) para provar `faixaDeContornoNaRede`: chapa curva de 800 × 450 mm com abertura semicircula…
 - `friso-prova.js` — friso-prova.js — a chapa curva com vão e os frisos desenhados por código para o teste do passo `friso`.
 - `gaiola-aneis-prova.js` — gaiola-aneis-prova.js — a chapa curva com um vão de janela de cantos arredondados e um arco recortado na borda, desenhada por código
 - `gaiola-borda-livre-prova.js` — gaiola-borda-livre-prova.js — a metade de uma chapa curva com um vão aberto pelas colunas que terminam e começam
@@ -2203,7 +2203,6 @@
 
 - `ALINHAMENTO.md` — Carro quadrado: alinhamento
 - `DOSSIE.md` — Dossiê: carro-quadrado
-- `GUIA-DE-MODELAGEM.md` — Guia de Modelagem — `carro-quadrado/lataria` (Referência Otimizada para Agentes)
 
 ## procedural/pecas/carro-quadrado/partes/estudo-arcos/
 

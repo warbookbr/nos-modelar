@@ -150,6 +150,8 @@ _Escolhas de técnica e o porquê. Um item por escolha, no modelo `escolha: porq
 
 - a costura dos arcos por `faixaDeContornoNaRede` no modo `vao`, com `divisoesRadiais` como teto: os quadriláteros do pé do arco deixaram de ser estreitos (plano da topologia de vão, 2026-11-27)
 - `divisoesMinimasDaFaixaInterna` não se aplica à lataria: move a forma até 2,05 mm no pé do para-brisa (decisão da pessoa de 2026-11-27)
+- portas, tampa traseira e portinhola do tanque recortadas da chapa por `aberturaPorContorno` com lente e fenda real (4 mm e 2,5 mm): herdam a curvatura da chapa, o que a gaiola separada perdia (blocos 4C a 5A do ramo, em `docs/modelar/guias/modelar-carroceria.md`)
+- capô como peça separada com o vão recortado da chapa: os vincos dele na curva da coluna do para-brisa torciam a coluna em S (bloco 4A do ramo)
 <!-- dossie:a-mao:lataria:fim -->
 
 ### Dívida conhecida, à mão (`lataria`)

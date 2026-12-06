@@ -1,4 +1,4 @@
-/* faixa-de-contorno-prova.js — fixture neutra (sem domínio de veículo) para provar `faixaDeContornoNaRede`:
+/* faixa-de-contorno-prova.js — fixture neutra (sem domínio de objeto) para provar `faixaDeContornoNaRede`:
  *   chapa curva de 800 × 450 mm com abertura semicircular de raio 140 mm, nos modos:
  *   - 'baseline': chapa curva sem relevo;
  *   - 'chanfro': faixa chanfrada para dentro (-8 mm) com vinco externo;
