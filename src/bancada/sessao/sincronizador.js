@@ -74,7 +74,8 @@ export function criarSincronizadorSessao({
     try {
       validarPacoteSessao(payload);
       const hashAtual = calcularHash(payload);
-      if (hashAtual && hashAtual === hashUltimoPayload) {
+      /* a sessão que entra como nova (`fonte: 'nova'`) é aplicada mesmo que a leitura periódica já a tenha aplicado */
+      if (hashAtual && hashAtual === hashUltimoPayload && fonte !== 'nova') {
         return; // Sem mudanças
       }
 
@@ -228,7 +229,7 @@ export function criarSincronizadorSessao({
   const api = {
     obterEstado: () => ({ ...estado }),
     obterModelo: () => modeloAtual,
-    definirPayload: (payload, { modelo = null } = {}) => aplicarPayload(payload, { fonte: 'api', modelo }),
+    definirPayload: (payload, { modelo = null, comoNova = false } = {}) => aplicarPayload(payload, { fonte: comoNova ? 'nova' : 'api', modelo }),
     atualizarParametro,
     enviarAnotacao,
     editarAnotacao,

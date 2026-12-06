@@ -221,7 +221,36 @@ export async function medirAgora(arquivoMontagem, { receitas } = {}) {
       if (porta?.interface) (portas[id] ??= {})[nome] = interfaceNoMundo(porta.interface, instancia.poseMundo);
     }
   }
-  return { montagem: montagem.id, ordem: [...montagem.etapas], etapas, citacoes, portas };
+  return { montagem: montagem.id, ordem: [...montagem.etapas], etapas, citacoes, portas, referencias: encaixesDeReferencia(montagem, resolvida) };
+}
+
+/* O ENCAIXE PELA PORTA DE REFERÊNCIA. A porta de referência (`deReferencia` no `publicarPorta`, só de plano) fica fora da forma de
+   propósito e a guarda do acervo não a confere contra a malha: ela vale porque o encaixe que a usa repete o plano da porta oposta e
+   sai com a pose identidade. Isso só se vê na montagem resolvida: a pose da instância que encaixa tem de ser a da instância em que
+   ela encaixa. A guarda das etapas (`conferirEtapasDoAcervo`) reprova o encaixe de referência que não sai identidade. */
+export const TOLERANCIA_DA_IDENTIDADE = 1e-7;
+
+/** Os encaixes (`posicoes`) com porta de referência de um dos lados: `[{ posicao, portas, desvio, identidade }]`, com o desvio da pose
+ *  relativa à identidade (o maior, em metro ou na rotação, entre as duas poses no mundo). */
+export function encaixesDeReferencia(montagem, resolvida) {
+  const saida = [];
+  const instancias = new Map((resolvida?.instancias ?? []).map((i) => [i.id, i]));
+  for (const posicao of montagem.posicoes ?? []) {
+    const lados = [[posicao.instancia, posicao.porta], [posicao.em?.instancia, posicao.em?.porta]];
+    const deReferencia = lados.filter(([i, porta]) => instancias.get(i)?.definicao?.neutro?.portas?.get?.(porta)?.deReferencia).map(([i, porta]) => `${i}.${porta}`);
+    if (!deReferencia.length) continue;
+    const a = instancias.get(lados[0][0])?.poseMundo, b = instancias.get(lados[1][0])?.poseMundo;
+    let desvio = Infinity;
+    if (a && b) {
+      desvio = 0;
+      for (let l = 0; l < 3; l++) {
+        desvio = Math.max(desvio, Math.abs(a.deslocamento[l] - b.deslocamento[l]));
+        for (let c = 0; c < 3; c++) desvio = Math.max(desvio, Math.abs(a.rotacao[l][c] - b.rotacao[l][c]));
+      }
+    }
+    saida.push({ posicao: posicao.id, portas: deReferencia, desvio, identidade: desvio <= TOLERANCIA_DA_IDENTIDADE });
+  }
+  return saida;
 }
 
 /* As condições que moram nas rodadas da peça da etapa. `rodadasDe(ref)` é

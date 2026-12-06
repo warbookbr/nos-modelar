@@ -13,7 +13,8 @@ import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
-import { IDADE_DA_SESSAO_ABANDONADA_MS, arquivoDoNeutroDaSessao, ativarReceitaBancada, varrerSessoesAbandonadas } from './ativar-bancada.mjs';
+import { IDADE_DA_SESSAO_ABANDONADA_MS, arquivoDoNeutroDaSessao, ativarReceitaBancada, limitarPastaDasPartes, varrerSessoesAbandonadas } from './ativar-bancada.mjs';
+import { chavesDaCabeca, dividirNeutro } from '../../src/autoria/neutro-por-partes.js';
 import { impressaoDaReceita, lerNeutroEmTexto } from '../../procedural/nucleo/planejador/neutro-em-texto.js';
 import { PASTA_DO_CACHE } from './entrada-de-medida.mjs';
 import { pecasDoAcervo } from './guardas/guarda-acervo.mjs';
@@ -311,6 +312,24 @@ describe('ativar-bancada: o neutro ao lado da sessão', () => {
     expect(r.payload.neutro).toBeUndefined();
   });
 
+  it('defeito plantado: a ativação por partes deixa a pasta das partes no teto, com as partes da cabeça que acabou de gravar', async () => {
+    const pasta = join(AREA_SESSAO, 'sessoes-teto');
+    rmSync(pasta, { recursive: true, force: true });
+    const daSessao = join(pasta, 'viva.json');
+    const ativar = (alvo) => ativarNeutro(alvo, { arquivoDaSessao: daSessao, neutroPorPartes: true, tetoDaPastaDasPartes: 1 });
+    await ativar(receitaTemporaria('teto-a', BOA));
+    const primeiras = readdirSync(join(pasta, 'partes')).sort();
+    await ativar(receitaTemporaria('teto-b', BOA.replace("larg: 0.1", "larg: 0.2")));
+    const segundas = readdirSync(join(pasta, 'partes')).sort();
+    /* só as da cabeça viva ficam: as da versão anterior saíram, mesmo recentes */
+    const citadas = JSON.parse(readFileSync(daSessao, 'utf8')).neutro;
+    expect(citadas.formato).toBe('mecanifica.neutro-por-partes@1');
+    const daCabeca = [...new Set(chavesDaCabeca(readFileSync(join(AREA_SESSAO, citadas.arquivo))))].map((k) => `${k}.bin`).sort();
+    expect(segundas).toEqual(daCabeca);
+    expect(primeiras.filter((n) => !segundas.includes(n)).length).toBeGreaterThan(0);
+    rmSync(pasta, { recursive: true, force: true });
+  });
+
   it('o arquivo da sessão que não termina em .json não tem neutro ao lado: a função recusa, e a ativação avisa e segue', async () => {
     expect(arquivoDoNeutroDaSessao('/x/s.json')).toBe('/x/s.neutro.json');
     expect(() => arquivoDoNeutroDaSessao('/x/s.txt')).toThrow(/.json/);
@@ -334,6 +353,58 @@ describe('ativar-bancada: o neutro ao lado da sessão', () => {
       expect(apagados.sort()).toEqual(['morta.json', 'morta.neutro.json']);
       expect(readdirSync(pasta).sort()).toEqual(['em-uso.json', 'em-uso.neutro.json', 'recente.json', 'recente.neutro.json']);
       expect(varrerSessoesAbandonadas(join(pasta, 'nao-existe'))).toEqual([]);
+    } finally {
+      rmSync(pasta, { recursive: true, force: true });
+    }
+  });
+
+  /* a cabeça de verdade, que cita as partes `chaves` */
+  const cabecaQueCita = (chaves) => dividirNeutro({ V: new Map([[1, [0, 0, 0]]]), F: new Map() }).cabeca(chaves, []);
+
+  it('defeito plantado: a pasta das partes volta ao teto tirando as de uso mais antigo, e nunca as que a cabeça de uma sessão viva cita', () => {
+    const pasta = mkdtempSync(join(tmpdir(), 'teto-das-partes-'));
+    try {
+      mkdirSync(join(pasta, 'partes'));
+      const parte = (chave, minutosAtras) => {
+        const f = join(pasta, 'partes', `${chave}.bin`);
+        writeFileSync(f, Buffer.alloc(1000));
+        const t = (Date.now() - minutosAtras * 60_000) / 1000;
+        utimesSync(f, t, t);
+      };
+      /* a mais antiga é a da sessão viva; depois, duas soltas, e a mais nova */
+      parte('viva', 50); parte('velha', 40); parte('media', 30); parte('nova', 1);
+      writeFileSync(join(pasta, 'residente.json'), '{}');
+      writeFileSync(join(pasta, 'residente.neutro.bin'), cabecaQueCita(['viva']));
+      expect(limitarPastaDasPartes(pasta, { teto: 10_000 })).toEqual([]);
+      expect(limitarPastaDasPartes(pasta, { teto: 2_500 })).toEqual(['partes/velha.bin', 'partes/media.bin']);
+      expect(readdirSync(join(pasta, 'partes')).sort()).toEqual(['nova.bin', 'viva.bin']);
+      /* acima do teto só com a citada, ela fica */
+      expect(limitarPastaDasPartes(pasta, { teto: 500 })).toEqual(['partes/nova.bin']);
+      expect(readdirSync(join(pasta, 'partes'))).toEqual(['viva.bin']);
+    } finally {
+      rmSync(pasta, { recursive: true, force: true });
+    }
+  });
+
+  it('defeito plantado: a varredura tira a cabeça e o neutro órfãos, e a parte velha que uma cabeça viva cita fica', () => {
+    const pasta = mkdtempSync(join(tmpdir(), 'orfaos-'));
+    try {
+      mkdirSync(join(pasta, 'partes'));
+      const vinteMinutos = (Date.now() - 20 * 60_000) / 1000;
+      const muitoAntigo = (Date.now() - IDADE_DA_SESSAO_ABANDONADA_MS - 3_600_000) / 1000;
+      const gravar = (nome, dado, quando = null) => { const f = join(pasta, nome); writeFileSync(f, dado); if (quando) utimesSync(f, quando, quando); return f; };
+      gravar('fechada.neutro.bin', cabecaQueCita(['solta']), vinteMinutos);
+      gravar('fechada2.neutro.json', '{}', vinteMinutos);
+      /* a cabeça recém-gravada, cuja sessão a ativação ainda vai gravar, fica */
+      gravar('gravando.neutro.bin', cabecaQueCita(['nova']));
+      const viva = gravar('viva.json', '{}');
+      gravar('viva.neutro.bin', cabecaQueCita(['antiga-da-viva']), vinteMinutos);
+      gravar('partes/antiga-da-viva.bin', 'x', muitoAntigo);
+      gravar('partes/solta.bin', 'x', muitoAntigo);
+      const apagados = varrerSessoesAbandonadas(pasta, { emUso: [viva] });
+      expect(apagados.sort()).toEqual(['fechada.neutro.bin', 'fechada2.neutro.json', 'partes/solta.bin']);
+      expect(readdirSync(pasta).sort()).toEqual(['gravando.neutro.bin', 'partes', 'viva.json', 'viva.neutro.bin']);
+      expect(readdirSync(join(pasta, 'partes'))).toEqual(['antiga-da-viva.bin']);
     } finally {
       rmSync(pasta, { recursive: true, force: true });
     }

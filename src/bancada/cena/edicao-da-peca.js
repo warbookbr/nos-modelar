@@ -13,7 +13,7 @@ import { caixasPorParte, portasPublicadas } from '../../autoria/descrever-partes
 import { apagar, criarFace, duplicar, escalar, extrudar, rotacionar } from '../../autoria/topologia-da-malha.js';
 import { criarPunhosDeJunta } from '../controles/punhos-de-junta.js';
 import { criarHistoricoParametros } from '../controles/historico-parametros.js';
-import { criarCamadaEdicaoDeMalha } from '../edicao-de-malha.js';
+import { criarCamadaEdicaoDeMalha, criarCamadaEdicaoDeMalhaAdiada } from '../edicao-de-malha.js';
 
 /* `portas` segue junto, sem cópia: é o contrato que a receita declarou (id, rótulo,
    operação de origem), não geometria, e deformar ou editar a malha não o altera.
@@ -309,8 +309,8 @@ export function criarEdicaoDaPeca({
     avisar('Ajuste salvo. Leve o arquivo para a rodada de absorção.');
   }
 
-  function criarCamadaDeEdicao(modelo, partes, { desenharMalha = true } = {}) {
-    return criarCamadaEdicaoDeMalha({
+  function criarCamadaDeEdicao(modelo, partes, { desenharMalha = true, adiada = false } = {}) {
+    return (adiada ? criarCamadaEdicaoDeMalhaAdiada : criarCamadaEdicaoDeMalha)({
       canvas,
       cameraAtual: () => ambiente.camera,
       raiz: modelo.raiz,
@@ -531,7 +531,8 @@ export function criarEdicaoDaPeca({
     },
     /** A camada de edição de uma peça que acabou de entrar na cena. */
     criarCamadaDoModelo(convertido, { deAjuste }) {
-      edicaoDeMalha = convertido.neutro ? criarCamadaDeEdicao(convertido, null) : null;
+      /* a camada da peça inteira só se arma quando alguém a usa: a topologia da malha inteira custava segundos a cada peça que entra */
+      edicaoDeMalha = convertido.neutro ? criarCamadaDeEdicao(convertido, null, { adiada: true }) : null;
       if (!deAjuste && edicaoDeMalha) origemDaMalha = fotografarMalha(edicaoDeMalha.malha());
     },
     /** Peça nova, sessão nova: o piso do desfazer passa a ser o que veio do arquivo desta peça. */

@@ -14,7 +14,7 @@ import { lerArgumentos } from './argumentos.mjs';
 import { ErroDeConfinamento, criarDiretorioConfinado, verificarCaminhoConfinado } from './caminho-confinado.mjs';
 import { resolverCaminhoReceita } from './resolver-caminho-receita.mjs';
 import { iniciarRegistro } from './diario.mjs';
-import { ativarReceitaBancada, arquivoDoNeutroDaSessao, varrerSessoesAbandonadas } from './ativar-bancada.mjs';
+import { ativarReceitaBancada, arquivoDoNeutroDaSessao, cabecaDaSessao, varrerSessoesAbandonadas } from './ativar-bancada.mjs';
 import { memoriaDoHost } from '../../procedural/nucleo/planejador/armazem-em-pasta.mjs';
 import { paresIndistinguiveis } from '../../src/autoria/cor-de-auditoria.js';
 import { lerCorte, lerLadoDoCorte, normalizarCorte } from '../../src/autoria/corte-de-plano.js';
@@ -22,11 +22,20 @@ import { VISTAS_BANCADA } from '../../src/autoria/vistas-da-bancada.js';
 import { importarReceita, receitaDoModulo } from './importar-receita.mjs';
 import { analisarPeca, lerZoom } from './analise-da-peca.mjs';
 import { contatosDaPeca } from '../../src/autoria/contatos-da-peca.js';
-import { PASTA_DO_CACHE, assinaturaDaEntrada, executarReceitaGuardada } from './entrada-de-medida.mjs';
+import { criarMemoriaDeAuditoria } from '../../src/autoria/contato-de-solidos.js';
+import { armazemDasMedidas } from './armazem-das-medidas.mjs';
+import { PASTA_DO_CACHE, assinaturaConfiavel, executarReceitaGuardada } from './entrada-de-medida.mjs';
 import { FATOR_DE_AMOSTRAGEM, reduzirPorMedia } from './capturar-montagem.mjs';
 import { reduzirEmParalelo } from './reduzir-em-paralelo.mjs';
 import { lancarChromium } from './navegador.mjs';
 import { CONTROLES_DA_CAPTURA, IDS_DAS_VISOES_DA_CAPTURA as IDS_DAS_VISOES } from '../../src/autoria/visoes-da-captura.js';
+
+/* a sessão de uma captura, com o neutro em texto e a cabeça do neutro por partes ao lado; as partes ficam na pasta, para a varredura */
+function apagarSessaoDaCaptura(arquivo) {
+  rmSync(arquivo, { force: true });
+  rmSync(arquivoDoNeutroDaSessao(arquivo), { force: true });
+  rmSync(cabecaDaSessao(arquivo), { force: true });
+}
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(HERE, '../..');
@@ -423,7 +432,11 @@ async function medirNoNode(caminho, { cache = true } = {}) {
      recomeça do estado que o cache por prefixo guardou (plano do cache por passo, fatia 4) */
   const memoria = memoriaDaMedida(caminho, { cache });
   const { neutro } = executarReceitaGuardada(caminho, receitaDaPeca, { cache, memoria }).executada;
-  return contatosDaPeca(neutro, receitaDaPeca).naoDeclarados.map((item) => item.par);
+  /* com o cache, os pares vêm da memória das medidas por parte e por par, a mesma do `descrever` */
+  const armazem = cache ? armazemDasMedidas(caminho) : null;
+  const pares = contatosDaPeca(neutro, receitaDaPeca, armazem ? { memoria: criarMemoriaDeAuditoria(neutro, { armazem }) } : {}).naoDeclarados.map((item) => item.par);
+  armazem?.guardar();
+  return pares;
 }
 
 /** `{ pares, origem: 'medidos' | 'do-cache', segundos, chave }`; falha se a receita não executa. */
@@ -431,7 +444,7 @@ export async function medirParesAcusados(caminho, { cache = true, pastaDoCache =
   const inicio = performance.now();
   let chave = null;
   if (cache) {
-    try { chave = assinaturaDaEntrada(caminho, RAIZES_DA_MEDIDA_DE_CONTATOS).chave; } catch { chave = null; }
+    chave = assinaturaConfiavel(caminho, RAIZES_DA_MEDIDA_DE_CONTATOS)?.chave ?? null;
   }
   const arquivo = chave ? join(pastaDoCache, `${rotuloDosContatos(caminho)}-${chave}.json`) : null;
   if (arquivo && existsSync(arquivo)) {
@@ -441,7 +454,8 @@ export async function medirParesAcusados(caminho, { cache = true, pastaDoCache =
     } catch { /* ilegível: mede de novo */ }
   }
   const pares = await medir(caminho, { cache });
-  if (arquivo) {
+  /* a assinatura conferida de novo depois de medir: a receita salva durante a medida não recebe os pares da versão velha */
+  if (arquivo && assinaturaConfiavel(caminho, RAIZES_DA_MEDIDA_DE_CONTATOS)?.chave === chave) {
     try {
       mkdirSync(pastaDoCache, { recursive: true });
       const parcial = `${arquivo}.${process.pid}.parcial`;
@@ -691,7 +705,7 @@ export async function abrirCapturaCompartilhada({ dependencias = {}, logger = nu
         const limpeza = await fecharRecursos({ browser, vite, pagina: this.pagina?.page ?? null, proprios: false });
         limpeza.push(...await fecharRecursos({ browser, vite }));
         this.pagina = null;
-        for (const { arquivo } of this.sessoes.values()) { rmSync(arquivo, { force: true }); rmSync(arquivoDoNeutroDaSessao(arquivo), { force: true }); }
+        for (const { arquivo } of this.sessoes.values()) apagarSessaoDaCaptura(arquivo);
         this.sessoes.clear();
         return limpeza;
       },
@@ -779,6 +793,7 @@ export async function olharBancada({
   let guardarErroDaPagina = null;
   let reaproveitavelDaChamada = false;
   let chaveDaPaginaDaChamada = null;
+  let versaoDaSessaoDaChamada = null;
   let paginaSuja = false;
   let legendaDeAuditoria = null;
   /* o arquivo da sessão própria desta captura (ver `ativarReceitaBancada`), apagado ao fim; com `compartilhada` ele é da peça e não
@@ -967,7 +982,13 @@ export async function olharBancada({
       }
 
       if (caminhoReceita) {
-        const daPeca = compartilhada?.sessoes.get(peca) ?? null;
+        /* `--sem-cache` (`cacheDeContatos: false`) ativa a receita de novo mesmo com a sessão da peça já aberta, como sem a abertura
+           compartilhada (revisão adversarial das fatias 4 e 7). A sessão da peça na abertura compartilhada serve enquanto as fontes da
+           receita não mudam (`fontes`, a assinatura conferida); mudadas, a ativação regrava a mesma sessão, com a versão seguinte, e a
+           página aberta recebe dela só as partes de conteúdo novo (o neutro por partes). */
+        const anterior = compartilhada?.sessoes.get(peca) ?? null;
+        const fontesAgora = compartilhada ? assinaturaConfiavel(caminhoReceita)?.chave ?? null : null;
+        const daPeca = cacheDeContatos && anterior && anterior.fontes != null && anterior.fontes === fontesAgora ? anterior : null;
         if (daPeca) {
           sessaoDaCaptura = daPeca.arquivo;
         } else {
@@ -977,12 +998,12 @@ export async function olharBancada({
                ao mesmo tempo a segunda trocava o arquivo da primeira: a imagem de `aviao-motor` saiu com a deriva. Cada captura grava
                a peça num arquivo seu, único por processo e por chamada, e aponta a página para ele pela URL (`?sessao=`). Com
                `compartilhada` o arquivo é um por peça e por conjunto de chamadas, e as chamadas seguintes da mesma peça o reusam. */
-            sessaoDaCaptura = join(SESSOES, `${apelidoDeArquivo(peca)}-${process.pid}-${randomUUID()}.json`);
+            sessaoDaCaptura = anterior?.arquivo ?? join(SESSOES, `${apelidoDeArquivo(peca)}-${process.pid}-${randomUUID()}.json`);
             /* a sessão e o neutro que uma captura morta deixou para trás saem por idade; os desta chamada e os das capturas compartilhadas ficam */
             varrerSessoesAbandonadas(SESSOES, { emUso: [sessaoDaCaptura, ...[...(compartilhada?.sessoes.values() ?? [])].map((x) => x.arquivo)] });
             const inicioDaAtivacao = performance.now();
-            const ativada = await ativar({ alvo: caminhoReceita, raiz: REPO, arquivoDaSessao: sessaoDaCaptura, cache: cacheDeContatos, cachePorPrefixo: cacheDeContatos });
-            if (compartilhada) compartilhada.sessoes.set(peca, { arquivo: sessaoDaCaptura, pares: null });
+            const ativada = await ativar({ alvo: caminhoReceita, raiz: REPO, arquivoDaSessao: sessaoDaCaptura, cache: cacheDeContatos, cachePorPrefixo: cacheDeContatos, ...(compartilhada ? { neutroPorPartes: true } : {}) });
+            if (compartilhada) compartilhada.sessoes.set(peca, { arquivo: sessaoDaCaptura, pares: null, fontes: fontesAgora, versao: (anterior?.versao ?? 0) + 1 });
             for (const aviso of ativada?.avisos ?? []) registrar(relato, logger, 'stderr', `ativação: aviso: ${aviso}`);
             if (logger) logger('info', `Peça '${peca}' ativada na sessão da bancada.`);
             const segundosDaAtivacao = Math.round((performance.now() - inicioDaAtivacao) / 100) / 10;
@@ -1048,7 +1069,7 @@ export async function olharBancada({
       registrar(relato, logger, 'stdout',
         'contatos: NÃO medidos (--sem-contatos). A lista de pares acusados abaixo está vazia por falta de medida, não por falta de achado;'
         + ' para saber se a peça tem contato não declarado, rode sem --sem-contatos ou use `descrever --estrito`.');
-    } else if (sessaoDaPeca?.pares) {
+    } else if (cacheDeContatos && sessaoDaPeca?.pares) {
       paresAcusados = sessaoDaPeca.pares;
       contatos = sessaoDaPeca.contatos ?? { estado: 'medidos' };
     } else if (peca && caminhoDaReceita) {
@@ -1112,12 +1133,17 @@ export async function olharBancada({
     chaveDaPaginaDaChamada = chaveDaPagina;
     reaproveitavelDaChamada = reaproveitavel;
     let paginaNova = true;
+    /* a versão da sessão da peça que a página reaproveitada desenhou, e a desta chamada */
+    let versaoNaPagina = null;
+    const versaoDaSessao = peca && compartilhada ? compartilhada.sessoes.get(peca)?.versao ?? null : null;
+    versaoDaSessaoDaChamada = versaoDaSessao;
     if (compartilhada?.pagina) {
       const guardada = compartilhada.pagina;
       compartilhada.pagina = null;
       if (reaproveitavel && guardada.chave === chaveDaPagina) {
         page = guardada.page;
         paginaNova = false;
+        versaoNaPagina = guardada.versao ?? null;
       } else {
         await guardada.page.close().catch(() => {});
       }
@@ -1165,6 +1191,9 @@ export async function olharBancada({
             );
           }
           await page.evaluate(instalarControleDeQuadros);
+          /* a página que fica aberta para as capturas seguintes (a abertura compartilhada, o residente) não relê a sessão sozinha: a
+             sessão nova da peça chega pela ponte (`carregarPayloadSessao`), e a leitura periódica a aplicava também, em dobro */
+          if (compartilhada && reaproveitavel) await page.evaluate(() => window.__mecanificaBancada.sincronizador()?.pararPolling?.());
           cargasDePagina += 1;
           if (compartilhada) compartilhada.cargas += 1;
           return tentativa;
@@ -1233,6 +1262,26 @@ export async function olharBancada({
     progresso.total = posicoes.length;
     let dadoDaChamada = null;
     let legendaDaVisao = null;
+    /* A PÁGINA ABERTA RECEBE A SESSÃO NOVA DA MESMA PEÇA (plano da reconstrução rápida, a malha por diferença): a receita mudou desde
+       que ela desenhou a peça, e a ativação regravou a sessão; a ponte a carrega, a página lê do neutro por partes só as partes de
+       conteúdo novo e refaz a malha só dos grupos de partes que mudaram. A seleção, o modo, o foco e a vista são aplicados de novo
+       abaixo, como em toda página reaproveitada. */
+    if (!paginaNova && versaoDaSessao !== versaoNaPagina) {
+      progresso.etapa = 'mandar à página as partes mudadas';
+      const payload = JSON.parse(readFileSync(sessaoDaCaptura, 'utf8'));
+      const origem = await page.evaluate((p) => {
+        const b = window.__mecanificaBancada;
+        b.carregarPayloadSessao(p, { comoNova: true });
+        return { origem: b.neutroDaSessao, carregado: b.carregado };
+      }, payload);
+      /* a página que não acha uma parte (a varredura da pasta das partes a tirou) executa a receita, e a captura segue com ela */
+      if (!origem.carregado || !['gravado', 'executado'].includes(origem.origem?.origem)) {
+        throw new Error(`a página aberta não desenhou a sessão nova da peça (${JSON.stringify(origem.origem)}); repita a captura.`);
+      }
+      if (origem.origem.origem === 'executado') {
+        registrar(relato, logger, 'stdout', `página: a sessão nova executou a receita na página${origem.origem.motivo ? ` (o neutro gravado não serviu: ${origem.origem.motivo})` : ''}.`);
+      }
+    }
     for (const [indice, { vista, mira, sufixo }] of posicoes.entries()) {
       progresso.vista = vista;
       const url = urlDa(vista);
@@ -1661,12 +1710,12 @@ export async function olharBancada({
     if (page && guardarErroDaPagina && typeof page.off === 'function') page.off('pageerror', guardarErroDaPagina);
     /* a página fica para a chamada seguinte só se esta terminou sem falha nem prazo e não a deixou em outro estado */
     const deixarAberta = Boolean(compartilhada && page && !paginaSuja && !expirou && resposta?.ok && reaproveitavelDaChamada);
-    if (deixarAberta) compartilhada.pagina = { page, chave: chaveDaPaginaDaChamada };
+    if (deixarAberta) compartilhada.pagina = { page, chave: chaveDaPaginaDaChamada, versao: versaoDaSessaoDaChamada };
     const limpeza = [
       ...limpezaForcada,
       ...await fecharRecursos({ browser, vite, pagina: deixarAberta ? null : page, proprios: !compartilhada }),
     ];
-    if (sessaoDaCaptura && !compartilhada) { rmSync(sessaoDaCaptura, { force: true }); rmSync(arquivoDoNeutroDaSessao(sessaoDaCaptura), { force: true }); }
+    if (sessaoDaCaptura && !compartilhada) apagarSessaoDaCaptura(sessaoDaCaptura);
     if (limpeza.length) {
       resposta ??= erroEstruturado({ relato, erro: new Error('A bancada falhou ao fechar seus recursos.') });
       resposta.ok = false;
@@ -1683,7 +1732,7 @@ export async function olharBancada({
 
 /* A AJUDA. Em 2026-11-03 um modelador gastou chamadas para descobrir o que o comando oferecia: ele recusava `--ajuda` e
    listava só os nomes das opções. Cada linha diz o que a opção faz; o detalhe da análise mora em PARE-E-ANALISE.md. */
-export const OPCOES_DA_CLI = ['peca', 'vistas', 'selecionadas', 'par', 'modo', 'projecao', 'explosao', 'res', 'espera', 'prazo', 'saida', 'relatorio', 'parte', 'zoom', 'zoom-antes', 'corte', 'corte-lado', 'ambiente', 'mirar', 'distancia', 'visao', 'largura-da-zebra', 'angulo-da-zebra', 'azimute', 'caixas-de-luz', 'copia'];
+export const OPCOES_DA_CLI = ['capturas', 'peca', 'vistas', 'selecionadas', 'par', 'modo', 'projecao', 'explosao', 'res', 'espera', 'prazo', 'saida', 'relatorio', 'parte', 'zoom', 'zoom-antes', 'corte', 'corte-lado', 'ambiente', 'mirar', 'distancia', 'visao', 'largura-da-zebra', 'angulo-da-zebra', 'azimute', 'caixas-de-luz', 'copia'];
 export const BANDEIRAS_DA_CLI = ['analise', 'listar', 'estrito', 'focar', 'revisar', 'auditoria', 'tela', 'cores', 'arame', 'wireframe', 'raio-x', 'sem-contatos', 'sem-cache', 'enquadrar', 'sobrescrever'];
 export const AJUDA = `npm run bancada -- <peça> [opções]  (node tools/modelar/olhar-bancada.mjs)
 Captura a peça ou montagem na bancada, sem interface.
@@ -1711,6 +1760,7 @@ Captura a peça ou montagem na bancada, sem interface.
   --azimute=<graus>      com --visao=luz-rasante, a direção da luz no plano da imagem (0 a 360; padrão: a que a bancada escolhe pela vista)
   --enquadrar            fecha a câmera no que está à vista, para a peça ocupar 92 % da maior dimensão do quadro (a vista padrão deixa a lataria de um carro em um décimo); vale com --revisar, e não se mistura com --par, --mirar, --focar nem --analise
   --mirar=<x,y,z>        a câmera mira o ponto, em mm do referencial da peça, na vista de --vistas (ex.: --mirar=1200,900,-300 --vistas=direita); não se mistura com --focar, --par, --revisar nem --analise
+  --capturas=<json ou arquivo .json>  várias capturas numa abertura: uma lista de objetos com as opções desta ajuda, sem os traços (ex.: '[{"selecionadas":"farol","modo":"isolar","focar":true,"vistas":"frontal"},{"vistas":"isometrica,direita","arame":true}]'); o servidor, o navegador, a execução da receita e a medida de contatos são de uma vez, e a página é a mesma enquanto o quadro não muda; as opções de fora da lista valem para todas, e as de cada objeto trocam as de fora; peca, saida, relatorio, sobrescrever, prazo, sem-contatos, sem-cache, estrito, analise, listar e tela só valem fora da lista; não se mistura com --analise
   --mirar=<x,y,z[,d]>/<x,y,z[,d]>/...  várias miras numa chamada, separadas por / (ou ; entre aspas): cada vista de --vistas em cada mira, na mesma página e com uma execução da receita, uma imagem por mira e vista com o ponto no nome; o quarto número é a distância daquela mira, em mm (ex.: --mirar=-250,4,0,20/11,7,0,46 --vistas=isometrica,superior dá 4 imagens)
   --distancia=<mm>       com --mirar: a distância da câmera ao ponto, para as miras sem a quarta coordenada (padrão ${DISTANCIA_PADRAO_DA_MIRA_MM}; o campo visível no ponto tem 0,69 vez a distância de altura)
   --sem-contatos         não mede os contatos da peça (a medida executa a receita em Node, uns 100 s no furgão); o relato diz "NÃO medidos", e lista vazia de pares não quer dizer sem achado
@@ -1744,10 +1794,97 @@ export function agendarEncerramento(codigo, { esperaMs = ESPERA_DO_ENCERRAMENTO_
   return temporizador;
 }
 
-export function comoCLI(argv, { aoProgredir = null } = {}) {
+/* As opções que só valem para a chamada inteira de `--capturas`, fora da lista: a peça, a pasta, o relatório e o que decide a medida
+   e a carga, que são de uma vez para todas as capturas. */
+export const OPCOES_SO_DA_CHAMADA = ['capturas', 'peca', 'saida', 'relatorio', 'sobrescrever', 'prazo', 'sem-contatos', 'sem-cache', 'estrito', 'analise', 'listar', 'tela', 'auditoria', 'parte', 'zoom', 'zoom-antes'];
+
+/**
+ * `--capturas=<json ou arquivo .json>` lido: a lista de objetos de opções, cada um conferido contra as opções da ajuda. Lança `ErroDeUso`
+ * com o recebido, o esperado e um exemplo.
+ */
+export function lerCapturas(texto, { raiz = REPO } = {}) {
+  const bruto = String(texto ?? '').trim();
+  let json = bruto;
+  if (!bruto.startsWith('[')) {
+    const arquivo = resolve(raiz, bruto);
+    if (!/\.json$/.test(bruto) || !existsSync(arquivo)) throw new ErroDeUso(`--capturas espera uma lista em JSON ou o caminho de um .json que existe, e veio '${bruto}'; ex.: --capturas='[{"selecionadas":"farol","modo":"isolar","focar":true,"vistas":"frontal"},{"vistas":"isometrica"}]'.`);
+    json = readFileSync(arquivo, 'utf8');
+  }
+  let lista;
+  try { lista = JSON.parse(json); } catch (erro) { throw new ErroDeUso(`--capturas não é JSON válido (${erro.message}); espera uma lista de objetos como '[{"vistas":"frontal"},{"vistas":"direita","arame":true}]'.`); }
+  if (!Array.isArray(lista) || !lista.length) throw new ErroDeUso(`--capturas espera uma lista com ao menos uma captura, e veio ${JSON.stringify(lista)?.slice(0, 120)}.`);
+  const conhecidas = new Set([...OPCOES_DA_CLI, ...BANDEIRAS_DA_CLI]);
+  return lista.map((captura, k) => {
+    if (!captura || typeof captura !== 'object' || Array.isArray(captura)) throw new ErroDeUso(`--capturas: a captura ${k + 1} não é um objeto de opções, e veio ${JSON.stringify(captura)}.`);
+    for (const [nome, valor] of Object.entries(captura)) {
+      if (!conhecidas.has(nome)) throw new ErroDeUso(`--capturas: a captura ${k + 1} traz '${nome}', que não é opção da bancada; as opções são as da ajuda, sem os traços (${[...conhecidas].filter((c) => !OPCOES_SO_DA_CHAMADA.includes(c)).join(', ')}).`);
+      if (OPCOES_SO_DA_CHAMADA.includes(nome)) throw new ErroDeUso(`--capturas: a captura ${k + 1} traz '${nome}', que só vale fora da lista, para todas as capturas (${OPCOES_SO_DA_CHAMADA.filter((c) => c !== 'capturas').join(', ')}).`);
+      if (BANDEIRAS_DA_CLI.includes(nome) && valor !== true && valor !== false) throw new ErroDeUso(`--capturas: na captura ${k + 1}, '${nome}' é bandeira e leva true ou false, e veio ${JSON.stringify(valor)}.`);
+      if (OPCOES_DA_CLI.includes(nome) && !(typeof valor === 'string' || typeof valor === 'number' || (Array.isArray(valor) && valor.every((v) => typeof v === 'string' || typeof v === 'number')))) throw new ErroDeUso(`--capturas: na captura ${k + 1}, '${nome}' leva um texto, um número ou uma lista deles, e veio ${JSON.stringify(valor)}.`);
+    }
+    return captura;
+  });
+}
+
+/** Os argumentos de uma captura da lista: os de fora, menos os que ela troca e menos `--capturas`, mais os dela. */
+export function argumentosDaCaptura(argv, captura, { primeira = true } = {}) {
+  const nomeDe = (a) => a.replace(/^--/, '').split('=')[0];
+  const trocados = new Set(Object.keys(captura));
+  const fora = argv.filter((a) => !(a.startsWith('--') && (nomeDe(a) === 'capturas' || trocados.has(nomeDe(a)) || (!primeira && nomeDe(a) === 'sobrescrever'))));
+  const dela = Object.entries(captura).flatMap(([nome, valor]) => (valor === false ? [] : valor === true ? [`--${nome}`] : [`--${nome}=${Array.isArray(valor) ? valor.join(',') : valor}`]));
+  return [...fora, ...dela];
+}
+
+/* VÁRIAS CAPTURAS NUMA ABERTURA (plano do laço mais rápido, fatia 5). Cada comando da bancada sobe o servidor e o navegador, executa
+   (ou lê) a receita e mede os contatos; quem queria a peça isolada de dois jeitos e uma vista de contexto pagava isso três vezes. Com
+   `--capturas`, a abertura é uma (`abrirCapturaCompartilhada`, a mesma da `--analise` e da `vistas:critica`), e cada captura da lista
+   é a chamada da bancada com as opções dela, na mesma página enquanto o quadro, a projeção e a explosão não mudam. */
+async function capturasNumaAbertura(argv, { aoProgredir = null } = {}) {
+  let lista;
+  let lido;
+  try {
+    lido = lerArgumentos(argv, { opcoes: OPCOES_DA_CLI, bandeiras: BANDEIRAS_DA_CLI, posicional: { nome: 'a peça', obrigatorio: false } });
+    if (lido.bandeira('analise')) throw new ErroDeUso('--capturas não se mistura com --analise: a análise tira as próprias vistas.');
+    if (lido.bandeira('listar') || lido.bandeira('tela')) throw new ErroDeUso('--capturas não se mistura com --listar nem com --tela.');
+    lista = lerCapturas(lido.opcao('capturas'));
+  } catch (erro) {
+    return erroEstruturado({ relato: novoRelato(), erro: erro instanceof ErroDeUso ? erro : new ErroDeUso(erro.message) });
+  }
+  let compartilhada = null;
+  const aoSinal = (sinal) => {
+    const limite = new Promise((ok) => setTimeout(ok, 4000));
+    Promise.race([compartilhada ? compartilhada.fechar() : Promise.resolve(), limite]).finally(() => process.exit(sinal === 'SIGINT' ? 130 : 143));
+  };
+  const sinais = ['SIGINT', 'SIGTERM', 'SIGHUP'];
+  const feitas = [];
+  try {
+    for (const sinal of sinais) process.once(sinal, aoSinal);
+    compartilhada = await abrirCapturaCompartilhada();
+    for (let k = 0; k < lista.length; k += 1) {
+      const argumentos = argumentosDaCaptura(argv, lista[k], { primeira: k === 0 });
+      const r = await comoCLI(argumentos, { aoProgredir, compartilhada });
+      feitas.push({ captura: lista[k], r });
+    }
+  } catch (erro) {
+    return erroEstruturado({ relato: novoRelato(), erro: erro instanceof ErroDeUso ? erro : new ErroDeUso(erro.message) });
+  } finally {
+    for (const sinal of sinais) process.removeListener(sinal, aoSinal);
+    if (compartilhada) await compartilhada.fechar().catch(() => {});
+  }
+  const codigo = feitas.reduce((m, { r }) => Math.max(m, r.codigo ?? 0), 0);
+  const stdout = feitas.map(({ captura, r }, k) => `captura ${k + 1} de ${lista.length} ${JSON.stringify(captura)}${r.ok ? '' : ' FALHOU'}\n${r.stdout ?? ''}`).join('\n')
+    + `\n${lista.length} captura(s) numa abertura: ${compartilhada?.cargas ?? 0} carga(s) de página.\n`;
+  return {
+    ok: codigo === 0, codigo, stdout, stderr: feitas.map(({ r }) => r.stderr ?? '').join(''),
+    resultado: { capturas: feitas.map(({ r }) => r.resultado ?? null), arquivos: feitas.flatMap(({ r }) => r.resultado?.arquivos ?? []), cargasDePagina: compartilhada?.cargas ?? 0 },
+  };
+}
+
+export function comoCLI(argv, { aoProgredir = null, compartilhada = null } = {}) {
   if (argv.includes('--ajuda') || argv.includes('--help') || argv.includes('-h')) {
     return Promise.resolve({ ok: true, codigo: 0, stdout: AJUDA, stderr: '' });
   }
+  if (!compartilhada && argv.some((a) => a.startsWith('--capturas='))) return capturasNumaAbertura(argv, { aoProgredir });
   let lido;
   try {
     lido = lerArgumentos(argv, {
@@ -1830,6 +1967,7 @@ export function comoCLI(argv, { aoProgredir = null } = {}) {
     arame,
     corte,
     medirContatos: !lido.bandeira('sem-contatos'), cacheDeContatos: !lido.bandeira('sem-cache'),
+    ...(compartilhada ? { compartilhada } : {}),
   });
 }
 
@@ -1884,7 +2022,11 @@ if (executadoComoCLI) {
   const pedido = process.argv.slice(2).find((a) => a.startsWith('--peca='))?.slice('--peca='.length)
     ?? process.argv.slice(2).find((a) => !a.startsWith('-'));
   const fechar = iniciarRegistro('olhar-bancada', pedido);
-  const resultado = await comoCLI(process.argv.slice(2), { aoProgredir: (linha) => process.stderr.write(`${linha}\n`) });
+  const aoProgredir = (linha) => process.stderr.write(`${linha}\n`);
+  /* com um residente vivo desta cópia e deste código, a captura vai a ele, que mantém o servidor, o navegador e a página abertos
+     (`residente.mjs`); sem ele, ou se ele recusa, roda aqui */
+  const { pedirAoResidente } = await import('./residente.mjs');
+  const resultado = await pedirAoResidente('bancada', process.argv.slice(2), { aoProgredir }) ?? await comoCLI(process.argv.slice(2), { aoProgredir });
   process.stdout.write(resultado.stdout);
   process.stderr.write(resultado.stderr);
   process.exitCode = resultado.codigo;

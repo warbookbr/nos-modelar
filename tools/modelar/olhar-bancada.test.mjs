@@ -240,6 +240,7 @@ describe('captura suavizada', () => {
       async waitForTimeout() {},
       async evaluate(fn) {
         const texto = String(fn);
+        if (texto.includes('pararPolling')) return undefined;
         if (texto.includes('__modelarQuadros')) return undefined;
         if (texto.includes('b.ready')) {
           return {
@@ -311,7 +312,7 @@ const REPO_DO_TESTE = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 describe('carga da página', () => {
   const ENQUADRAMENTO = { valida: true, area: 0.3, largura: 0.5, altura: 0.6, cortado: false };
 
-  function bancadaContada({ falharPonte = false, perderPonte = false, neutroDaSessao = null } = {}) {
+  function bancadaContada({ falharPonte = false, perderPonte = false, neutroDaSessao = null, neutroDaRecarga = null } = {}) {
     const contagem = { servidores: 0, navegadores: 0, paginas: 0, cargas: 0, zoomDesfeito: 0, esperas: [], cortes: [], vistasTrocadas: 0, paginasFechadas: 0, navegadoresFechados: 0 };
     const page = {
       on() {},
@@ -335,6 +336,8 @@ describe('carga da página', () => {
         if (texto.includes('__modelarAjuste')) return { dentroDaPeca: false };
         if (texto.includes('.corte(')) { contagem.cortes.push(argumento); return argumento; }
         if (texto.includes('definirVista')) { contagem.vistasTrocadas += 1; return undefined; }
+        if (texto.includes('pararPolling')) return undefined;
+        if (texto.includes('carregarPayloadSessao')) { contagem.recargas = (contagem.recargas ?? 0) + 1; return { origem: neutroDaRecarga, carregado: true }; }
         if (texto.includes('__modelarQuadros')) return undefined;
         if (texto.includes('b.ready')) {
           return {
@@ -488,6 +491,79 @@ describe('carga da página', () => {
     const criar = () => ({ memoria: { marca: 'memoria' } });
     expect(memoriaDaMedida('/x/receita.js', { cache: false, criar })).toBeNull();
     expect(memoriaDaMedida('/x/receita.js', { cache: true, criar })).toEqual({ marca: 'memoria' });
+  });
+
+  it('defeito plantado da revisão: com a abertura compartilhada (o residente), --sem-cache ativa a receita e mede os contatos de novo', async () => {
+    const { dependencias } = bancadaContada();
+    let ativacoes = 0; let medicoes = 0;
+    const ativar = async () => { ativacoes += 1; return {}; };
+    const medir = async () => { medicoes += 1; return { pares: [], origem: 'medidos', segundos: 0 }; };
+    const comReceita = { ...comum, peca: 'peca-de-prova', vistas: ['isometrica'] };
+    const compartilhada = await abrirCapturaCompartilhada({ dependencias });
+    try {
+      const deps = { ...dependencias, ativarReceitaBancada: ativar, medirParesAcusados: medir };
+      await olharBancada({ ...comReceita, compartilhada, dependencias: deps });
+      await olharBancada({ ...comReceita, compartilhada, dependencias: deps });
+      expect([ativacoes, medicoes]).toEqual([1, 1]);
+      await olharBancada({ ...comReceita, cacheDeContatos: false, compartilhada, dependencias: deps });
+      expect([ativacoes, medicoes]).toEqual([2, 2]);
+      expect(compartilhada.sessoes.size).toBe(1);
+    } finally {
+      await compartilhada.fechar();
+    }
+  });
+
+  it('defeito plantado: a página reaproveitada que não acha uma parte apagada da pasta executa a receita, e a captura segue dizendo isso', async () => {
+    const medir = async () => ({ pares: [], origem: 'medidos', segundos: 0 });
+    /* a ativação de verdade grava a sessão; esta grava uma mínima, que a recarga lê */
+    const ativar = async (o) => { writeFileSync(o.arquivoDaSessao, '{}'); return {}; };
+    const comReceita = { ...comum, peca: 'peca-de-prova', vistas: ['isometrica'] };
+    for (const [neutroDaRecarga, esperado] of [
+      [{ origem: 'executado', motivo: 'sem partes/abc.bin' }, true],
+      [{ origem: 'gravado', arquivo: 'x.neutro.bin' }, true],
+      [null, false],
+    ]) {
+      const { contagem, dependencias } = bancadaContada({ neutroDaSessao: { origem: 'gravado', arquivo: 'x.neutro.bin' }, neutroDaRecarga });
+      const compartilhada = await abrirCapturaCompartilhada({ dependencias });
+      try {
+        const deps = { ...dependencias, ativarReceitaBancada: ativar, medirParesAcusados: medir };
+        expect((await olharBancada({ ...comReceita, compartilhada, dependencias: deps })).ok).toBe(true);
+        const segunda = await olharBancada({ ...comReceita, cacheDeContatos: false, compartilhada, dependencias: deps });
+        expect(contagem.recargas).toBe(1);
+        expect(segunda.ok).toBe(esperado);
+        if (neutroDaRecarga?.origem === 'executado') expect(segunda.stdout).toMatch(/executou a receita na página \(o neutro gravado não serviu: sem partes\/abc\.bin\)/);
+      } finally {
+        await compartilhada.fechar();
+      }
+    }
+  });
+
+  it('defeito plantado: a captura, compartilhada ou não, apaga ao fechar a sessão, o neutro em texto e a cabeça do neutro por partes', async () => {
+    const medir = async () => ({ pares: [], origem: 'medidos', segundos: 0 });
+    const gravados = [];
+    const ativar = async (o) => {
+      const base = o.arquivoDaSessao.slice(0, -'.json'.length);
+      for (const f of [o.arquivoDaSessao, `${base}.neutro.json`, `${base}.neutro.bin`]) { writeFileSync(f, '{}'); gravados.push(f); }
+      return {};
+    };
+    const comReceita = { ...comum, peca: 'peca-de-prova', vistas: ['isometrica'] };
+    const { dependencias } = bancadaContada({ neutroDaSessao: { origem: 'gravado', arquivo: 'x.neutro.bin' } });
+    const deps = { ...dependencias, ativarReceitaBancada: ativar, medirParesAcusados: medir };
+    try {
+      expect((await olharBancada({ ...comReceita, dependencias: deps })).ok).toBe(true);
+      expect(gravados.filter(existsSync)).toEqual([]);
+      const compartilhada = await abrirCapturaCompartilhada({ dependencias });
+      try {
+        expect((await olharBancada({ ...comReceita, compartilhada, dependencias: deps })).ok).toBe(true);
+        expect(gravados.filter(existsSync)).toHaveLength(3);
+      } finally {
+        await compartilhada.fechar();
+      }
+      expect(gravados.filter(existsSync)).toEqual([]);
+    } finally {
+      /* a falha (o defeito plantado) não deixa o arquivo na pasta das sessões */
+      for (const f of gravados) rmSync(f, { force: true });
+    }
   });
 
   it('a medida de contatos de uma receita diz no relato se foi medida agora, lida do cache ou pulada, e a pulada não chama a medida', async () => {
@@ -668,6 +744,7 @@ describe('a câmera que mira um ponto e a isométrica de trás', () => {
         if (texto.includes('__modelarAjustarCamera = ')) return undefined;
         if (texto.includes('__modelarAjuste')) return { dentroDaPeca: false };
         if (texto.includes('definirVista')) { registro.trocadas.push(argumento); return undefined; }
+        if (texto.includes('pararPolling')) return undefined;
         if (texto.includes('__modelarQuadros')) return undefined;
         if (texto.includes('b.ready')) {
           return { ready: true, erro: null, peca: 'Peça falsa', partes: ['a'], selecaoIgnorada: [], diagnosticos: { facesSemParte: [] }, estatisticas: { facesNeutras: 1, triangulos: 2 }, estado: null };

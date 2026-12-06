@@ -1,6 +1,6 @@
 {
   "formato": "mecanifica.schemas-operacoes@1",
-  "assinatura": "sha256:13eac018991f48b1601e586aa3b49db714fb12e7cc446e3b97d3f89211052f5b",
+  "assinatura": "sha256:4fa8b1be2da2d6810927904bddc73b33b63df134ef93934e2fdfdba45c6fca8d",
   "total": 43,
   "operacoes": [
     {
@@ -4722,6 +4722,10 @@
             "interface": {
               "type": "object",
               "description": "Interface mensurável de porta: cilíndrica, anular, plano de apoio, padrão de furos ou trilho."
+            },
+            "deReferencia": {
+              "type": "object",
+              "description": "Porta de referência, fora da forma de propósito (o plano de pose que dois lados publicam no mesmo ponto): { motivo: '<texto>' }, motivo obrigatório, só com interface de forma plano. A guarda não a confere contra a forma e a lista à parte; a guarda das etapas cobra a pose identidade do encaixe que a usa."
             }
           }
         },
@@ -5456,7 +5460,7 @@
       }
     }
   ],
-  "assinaturaComExtensoes": "sha256:630d4f566bd5e1ec640db473512a8f1c260c3585cc54df616c48a04d41285b7b",
+  "assinaturaComExtensoes": "sha256:be2768498896d48a3c334a09bb56390783df23242a3f2c19db28a9ee1a552e01",
   "totalExtensoes": 5,
   "extensoes": [
     {

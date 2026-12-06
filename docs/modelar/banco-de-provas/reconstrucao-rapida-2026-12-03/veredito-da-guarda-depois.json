@@ -1,0 +1,779 @@
+{
+ "abajur-de-mesa": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "alternador": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "ambulancia": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "amortecedor-dianteiro": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "aviao/asas": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "aviao/empenagem-horizontal": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "aviao/empenagem-vertical": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "aviao/fuselagem": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "aviao/helice": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "aviao/motor": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "aviao/trem-do-nariz": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "aviao/trens-principais": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "balcao-de-bar": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "balcao-de-bar-escuro": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "balcao-em-l": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "balcao-liso": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "bicicleta-urbana": {
+  "reprovadas": [],
+  "avisos": [
+   "16 FACE(S) ABAIXO DO PISO DA PEÇA INTEIRA\n  face 1099827249211 (quadro, 4 cantos, dobro da área 7.41e-10 m², piso da peça inteira 2.21e-9, piso da parte 5.81e-10)\n  face 1099827249346 (quadro, 3 cantos, dobro da área 6.28e-10 m², piso da peça inteira 2.21e-9, piso da parte 5.81e-10)\n  face 1099827249347 (quadro, 3 cantos, dobro da área 1.66e-9 m², piso da peça inteira 2.21e-9, piso da parte 5.81e-10)\n  face 1099827249699 (quadro, 3 cantos, dobro da área 1.48e-9 m², piso da peça inteira 2.21e-9, piso da parte 5.81e-10)\n  face 1099827249700 (quadro, 3 cantos, dobro da área 1.67e-9 m², piso da peça inteira 2.21e-9, piso da parte 5.81e-10)\n  face 1099827249730 (quadro, 3 cantos, dobro da área 6.55e-10 m², piso da peça inteira 2.21e-9, piso da parte 5.81e-10)\n  face 1099827251076 (quadro, 3 cantos, dobro da área 8.86e-10 m², piso da peça inteira 2.21e-9, piso da parte 5.81e-10)\n  face 1099827251119 (quadro, 3 cantos, dobro da área 1.61e-9 m², piso da peça inteira 2.21e-9, piso da parte 5.81e-10)\n  A peça passa sozinha, mas sairia inconclusiva (\"triangulo-degenerado\") na auditoria de interseções se entrar inteira numa montagem."
+  ],
+  "esperando": []
+ },
+ "biela-de-motor": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "braco-de-prova/base": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "braco-de-prova/elo1": {
+  "reprovadas": [
+   "PORTA FORA DA FORMA\n  a porta 'juntaDoCotovelo' declara raio 5.00 mm, e a peça junto do plano dela chega a 181.22 mm do eixo.\n  a porta 'juntaDoOmbro' declara raio 7.05 mm, e a peça junto do plano dela chega a 11.00 mm do eixo."
+  ],
+  "avisos": [],
+  "esperando": []
+ },
+ "braco-de-prova/elo2": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "braco-de-prova/garfo": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "braco-de-prova/garra": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "braco-de-prova/motor-cotovelo": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "braco-de-prova/motor-ombro": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "braco-de-prova/rolamento": {
+  "reprovadas": [
+   "PORTA FORA DA FORMA\n  a porta 'furo' declara raio 4.05 mm, e a peça junto do plano dela chega a 14.00 mm do eixo."
+  ],
+  "avisos": [],
+  "esperando": []
+ },
+ "braco-de-prova/transmissao": {
+  "reprovadas": [
+   "PORTA FORA DA FORMA\n  a porta 'furoDaPoliaGrande' declara raio 4.05 mm, e a peça junto do plano dela chega a 11.00 mm do eixo.\n  a porta 'furoDaPoliaPequena' declara o plano no centro [0.08,0.14,-0.026], e a face mais perto da origem dela está a 14.50 mm dele."
+  ],
+  "avisos": [],
+  "esperando": []
+ },
+ "braco-robotico/anel-antebraco": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "braco-robotico/anel-cintura": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "braco-robotico/anel-punho-4": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "braco-robotico/anel-punho-5": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "braco-robotico/anel-punho-6": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "braco-robotico/antebraco": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "braco-robotico/base": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "braco-robotico/braco": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "braco-robotico/elo-punho-4": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "braco-robotico/elo-punho-5": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "braco-robotico/flange": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "braco-robotico/ombro": {
+  "reprovadas": [
+   "PORTA FORA DA FORMA\n  a porta 'apoio' declara raio 103.28 mm, e a peça junto do plano dela chega a 102.98 mm do eixo."
+  ],
+  "avisos": [],
+  "esperando": []
+ },
+ "braco-robotico/ombro-tambor": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "caminhao-bombeiro": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "caminhao-entrega": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "caminhao-entrega-aberto": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "caminhao-lixo": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "carenagem-de-prova": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "carrinho-de-mao/cacamba": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "carrinho-de-mao/chassi": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "carrinho-de-mao/pes": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "carrinho-de-mao/roda": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "carro-corrida": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "carro-corrida-futurista": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "carro-esportivo-hatch": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "carro-esportivo-sedan": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "carro-fastback/lataria": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "carro-perua": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "carro-policia": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "carro-quadrado/lataria": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "carro-sedan-angular": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "carro-sedan-classico": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "carro-sedan-compacto": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "carro-suv": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "carro-suv-luxo": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "carro-taxi": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "copo-de-vidro": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "disco-de-embreagem": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "disco-de-freio-ventilado": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "empilhadeira/alca": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "empilhadeira/banco": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "empilhadeira/canal-interno": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "empilhadeira/carcaca": {
+  "reprovadas": [
+   "PORTA FORA DA FORMA\n  a porta 'apoioDoBanco' declara o plano no ponto [0,1.0129,-0.95], e a face mais perto da origem dela está a 2.18 mm dele."
+  ],
+  "avisos": [],
+  "esperando": []
+ },
+ "empilhadeira/carro": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "empilhadeira/cilindro-elevacao": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "empilhadeira/cilindro-inclinacao": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "empilhadeira/coluna-direcao": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "empilhadeira/correntes": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "empilhadeira/eixo-dianteiro": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "empilhadeira/eixo-traseiro": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "empilhadeira/escape": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "empilhadeira/garfo": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "empilhadeira/glp": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "empilhadeira/protetor": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "empilhadeira/roda-dianteira": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "empilhadeira/roda-traseira": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "empilhadeira/torre": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "empilhadeira/volante": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "escrivaninha-com-gaveta": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "esqueleto-humanoide": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "filtro-de-oleo": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "freezer-horizontal": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "furgao": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "furgao-realista": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "garrafa-de-vidro": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "geladeira-compacta-branca": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "instalacao-solar/casa": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "instalacao-solar/emenda": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "instalacao-solar/grampo-intermediario": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "instalacao-solar/grampo-ponta-30": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "instalacao-solar/grampo-ponta-40": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "instalacao-solar/haste": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "instalacao-solar/painel-30": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "instalacao-solar/painel-40": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "instalacao-solar/perfil": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "instalacao-solar/suporte-l": {
+  "reprovadas": [
+   "PORTA FORA DA FORMA\n  a porta 'naHaste' declara o plano no ponto [0.025,0,0], e a face mais perto da origem dela está a 1.50 mm dele."
+  ],
+  "avisos": [],
+  "esperando": []
+ },
+ "instalacao-solar/telhado": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "jipe-aberto": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "junta-do-cabecote": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "kukri": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "lava-loucas-compacta-branca": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "lavadora-secadora-branca": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "mesa-de-centro-oval": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "mesa-de-jantar": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "mesa-quadrada-escura": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "micro-ondas-branco": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "onibus-rodoviario": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "onibus-urbano": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "picape-angular": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "picape-compacta": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "picape-plataforma": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "pistao-de-motor": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "poltrona-moderna-branca": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "poltrona-vime-azul": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "poltrona-vime-roxa": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "prato-fundo": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "radiador": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "robo-humanoide/antebraco": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": [
+   "espera a etapa 'antebraco' de robo-humanoide/montagem.json"
+  ]
+ },
+ "robo-humanoide/braco": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": [
+   "espera a etapa 'braco' de robo-humanoide/montagem.json"
+  ]
+ },
+ "robo-humanoide/cotovelo": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": [
+   "espera a etapa 'cotovelo' de robo-humanoide/montagem.json"
+  ]
+ },
+ "robo-humanoide/falange-distal": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": [
+   "espera a etapa 'distalAnelar' de robo-humanoide/montagem.json"
+  ]
+ },
+ "robo-humanoide/falange-media": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": [
+   "espera a etapa 'mediaAnelar' de robo-humanoide/montagem.json"
+  ]
+ },
+ "robo-humanoide/falange-proximal": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": [
+   "espera a etapa 'polegarProximal' de robo-humanoide/montagem.json"
+  ]
+ },
+ "robo-humanoide/ombro": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": [
+   "espera a etapa 'ombro' de robo-humanoide/montagem.json"
+  ]
+ },
+ "robo-humanoide/palma": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": [
+   "espera a etapa 'palma' de robo-humanoide/montagem.json"
+  ]
+ },
+ "robo-humanoide/polegar-base": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": [
+   "espera a etapa 'polegarBase' de robo-humanoide/montagem.json"
+  ]
+ },
+ "robo-humanoide/punho": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": [
+   "espera a etapa 'punho' de robo-humanoide/montagem.json"
+  ]
+ },
+ "roda-esportiva": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "sedan-chassi-e-lataria/acessorios": {
+  "reprovadas": [
+   "PORTA FORA DA FORMA\n  a porta 'naLinhaDoOmbro' declara o plano no ponto [0,0.89,0], e a face mais perto da origem dela está a 35.00 mm dele."
+  ],
+  "avisos": [],
+  "esperando": []
+ },
+ "sedan-chassi-e-lataria/carroceria": {
+  "reprovadas": [
+   "PORTA FORA DA FORMA\n  a porta 'paraAsRodas' declara o plano no ponto [0,0.364,0], e a face mais perto da origem dela está a 55.00 mm dele."
+  ],
+  "avisos": [],
+  "esperando": []
+ },
+ "sedan-chassi-e-lataria/frente-e-traseira": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "sedan-chassi-e-lataria/rodas": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "sedan-chassi-e-lataria/vidros": {
+  "reprovadas": [
+   "PORTA FORA DA FORMA\n  a porta 'naCarroceria' declara o plano no ponto [0,0.89,0], e a face mais perto da origem dela está a 171.93 mm dele."
+  ],
+  "avisos": [],
+  "esperando": []
+ },
+ "suporte-tubo": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "trator": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "trator-pa": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "trator-sirene": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "turbocompressor": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "vaso-de-ceramica": {
+  "reprovadas": [],
+  "avisos": [],
+  "esperando": []
+ },
+ "vela-de-ignicao": {
+  "reprovadas": [],
+  "avisos": [
+   "1 FACE(S) ABAIXO DO PISO DA PEÇA INTEIRA\n  face 1099528405322 (rosca, 3 cantos, dobro da área 2.71e-12 m², piso da peça inteira 3.93e-12, piso da parte 3.76e-13)\n  A peça passa sozinha, mas sairia inconclusiva (\"triangulo-degenerado\") na auditoria de interseções se entrar inteira numa montagem."
+  ],
+  "esperando": []
+ }
+}

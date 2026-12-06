@@ -49,6 +49,16 @@ Todo comando de hoje continua respondendo igual; o orçamento de leitura só des
 5. A tabela de tentativas e o dossiê do objeto, estreando no carro quadrado.
 6. Os quatro itens da análise da estrutura: o dossiê como documento único, a regra da medida com defeito plantado, a recusa da parte sem rodada e o enxugamento do texto, e o fechamento.
 
+## Coordenação
+
+Em 2026-12-04, pela decisão da pessoa no plano da reconstrução rápida ("não precisa remodelar, por exemplo as \"11 partes da instalação solar\""), aquele plano mudou `tools/modelar/fluxo-do-objeto.mjs` e `tools/modelar/dossie-do-objeto.mjs`, com os testes deles, que são do território deste plano: `rodadas:check` e `dossie:check` deixam de cobrar rodada e dossiê do objeto cuja mudança é só de porta, provada pela execução das receitas tocadas na base comum com a main e agora, com a mesma impressão do neutro do portão `npm run reconstruir -- --acervo` sem `portas` e `facesDasPortas`. A regra mora em `tools/modelar/mudanca-so-de-porta.mjs`, do território daquele plano, e os dois gates a importam por import dinâmico; a mudança de malha, material ou qualquer outro campo, e a de arquivo que não é fonte de receita (fora o registro das etapas), seguem cobradas como antes. Nos testes dos dois, a mudança de exemplo que só acrescentava um comentário, ou trocava o parâmetro de uma operação que não existe, passou a mudar a malha, porque a de antes agora é isenta. Os arquivos continuam deste plano.
+
+Em 2026-12-04, depois da revisão adversarial, a isenção de `rodadas:check` e `dossie:check` para a mudança só de porta (`tools/modelar/mudanca-so-de-porta.mjs`, do plano da reconstrução rápida) ficou mais estreita: compara também todos os dados que a receita exporta fora de `PASSOS` e `PARAMS`, aceita no registro das etapas só a reabertura e o novo aceite com pose ou interface mudadas, é perguntada só para os objetos que o gate cobraria, e os dois gates em paralelo esperam um pelo outro por trava. Os arquivos dos dois gates continuam deste plano.
+
+Em 2026-12-04, pelas fatias 4 e 7 do plano da reconstrução rápida, trazidas para agora pela decisão da pessoa, aquele plano mudou arquivos deste território: registrou em `tools/registro-de-ferramentas.json` o residente (`tools/modelar/residente.mjs`, de uso, com o comando `residente` em `package.json`) e três módulos internos (`obter-peca.mjs`, `produto-guardado.mjs` e `armazem-das-medidas.mjs`), regerou o `tools/README.md` e citou `npm run residente` em `docs/modelar/guias/BANCADA-E-APRESENTACAO.md`, onde a sequência de capturas entra no trabalho. O registro está também na Coordenação daquele plano.
+
+Em 2026-12-04 a pessoa aprovou ("pode seguir sim") que `.claude/agents/modelador.md`, `implementador.md`, `desenhador-de-contorno.md`, `desenhista-de-prancha.md`, `.claude/REGRAS-DOS-AGENTES.md` e `.claude/skills/criar-peca/SKILL.md` passem ao plano das instruções curtas (docs/modelar/planos/2026-12-04-instrucoes-curtas.md) na fatia 6 dele, num envio só, com registro no território dos dois; até lá ficam deste plano.
+
 ## Riscos e parada
 
 Se o registro acusar ferramenta que alguém usa por fora do repositório, ela fica registrada como externa, com o motivo.

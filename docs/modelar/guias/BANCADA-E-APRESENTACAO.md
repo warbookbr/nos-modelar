@@ -367,6 +367,12 @@ ler a peça, e com painéis, cabeçalho, piso e grade a peça ficava numa faixa
 estreita no meio. Quem mexe na própria interface usa `npm run bancada:tela`,
 que fotografa a tela como a pessoa a vê.
 
+Numa sequência de capturas, medidas e guardas da mesma peça, `npm run residente -- --iniciar` sobe, para a cópia do repositório em
+que se trabalha, um processo que mantém abertos o servidor, o navegador e a página da bancada, as receitas importadas e as medidas na
+memória; `npm run bancada`, `npm run descrever` e `npm run guarda:acervo -- <peça>` falam com ele quando há um vivo com o código de
+agora, e rodam sozinhos quando não há. Ele encerra sozinho depois de 20 minutos sem pedido ou quando o código dele muda, e
+`npm run residente -- --parar` o encerra na hora.
+
 `porteiro` verifica abertura, erros de página e quadro degenerado.
 `revisar:modelagem` conserva tentativas e revisões sem criação manual de
 evidência.

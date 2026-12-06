@@ -469,7 +469,8 @@ describe('a declaração sem rodada é da pessoa, e de hoje ou antes', () => {
 
 describe('as partes sem rodada dos objetos que o envio mudou (o gate rodadas:check)', () => {
   const git = (cwd, ...a) => execFileSync('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', ...a], { cwd, encoding: 'utf8' });
-  const COM_PASSOS = (v) => `export default { nome: 'p', PASSOS: [['caixa', { origemId: 1, largura: ${v} }]] };\n`;
+  /* `cubo` com `lado`: a mudança de `v` muda a malha (a que só muda porta ou comentário não é cobrada, mudanca-so-de-porta.mjs) */
+  const COM_PASSOS = (v) => `export default { nome: 'p', PASSOS: [['cubo', { origemId: 1, lado: ${v} }]] };\n`;
   it('só cobra o objeto que o envio mudou: a parte sem rodada de um objeto antigo e intocado não entra', async () => {
     const r = join(raiz, 'envio'); mkdirSync(r, { recursive: true });
     for (const o of ['antigo', 'novo']) escrever(join(r, 'procedural/pecas', o, 'receita.js'), COM_PASSOS(1));

@@ -496,14 +496,35 @@ export function mdsAMaoNaPastaDoObjeto(raiz = REPO) {
 export { objetosMudadosNoEnvio };
 
 /**
- * As seções à mão que o envio deixou no modelo (`- a escrever`) nos dossiês dos objetos que ele mudou, como recusas: a escolha de técnica e a dívida
- * conhecida de cada unidade que o envio mudou (todas, quando mudou arquivo fora de `partes/`). O objeto que o envio não mudou não é cobrado.
+ * Os objetos que o envio mudou só nas portas (decisão da pessoa de 2026-12-04): `Map<objeto, motivo>`, das receitas executadas na base e agora
+ * com a mesma impressão sem `portas` e `facesDasPortas` (`mudanca-so-de-porta.mjs`). O módulo executa as receitas e puxa o núcleo com os
+ * pacotes dele; entra por import dinâmico com o endereço montado, para o gerador do dossiê, que roda na junção do CI sem `node_modules` e não
+ * passa por aqui, continuar carregando sem eles (`tools/ci/geradores-sem-pacote.test.mjs` segue só o import com texto literal). `objetos` são
+ * os que se perguntam: o gate pergunta só pelos que cobraria (`problemasPorObjetoNoEnvio`), e o envio sem dossiê por cobrar não executa nada.
  */
-export function secoesPorEscreverNoEnvio(raiz = REPO) {
-  const problemas = [];
+export async function isentosDoEnvio(raiz = REPO, { objetos = objetosMudadosNoEnvio(raiz) } = {}) {
+  const mudados = arquivosMudadosNoEnvio(raiz);
+  if (!objetos.length) return new Map();
+  const { isentosSoDePorta } = await import(new URL('./mudanca-so-de-porta.mjs', import.meta.url).href);
+  return isentosSoDePorta(raiz, { mudados, objetos });
+}
+
+/**
+ * As seções à mão que o envio deixou no modelo (`- a escrever`) nos dossiês dos objetos que ele mudou, como recusas: a escolha de técnica e a dívida
+ * conhecida de cada unidade que o envio mudou (todas, quando mudou arquivo fora de `partes/`). O objeto que o envio não mudou não é cobrado, nem
+ * o de `isentos` (a mudança só de porta, de `isentosDoEnvio`).
+ */
+export function secoesPorEscreverNoEnvio(raiz = REPO, isentos = new Map()) {
+  return [...secoesPorObjeto(raiz)].filter(([o]) => !isentos.has(o)).flatMap(([, p]) => p);
+}
+
+function secoesPorObjeto(raiz) {
+  const porObjeto = new Map();
   const mudados = arquivosMudadosNoEnvio(raiz);
   const porEscrever = (texto) => /^\s*-\s*a escrever\s*$/m.test(texto);
   for (const o of objetosMudadosNoEnvio(raiz)) {
+    const problemas = [];
+    porObjeto.set(o, problemas);
     let unidades;
     try { unidades = unidadesDoObjeto(o, raiz).unidades; } catch { continue; }
     const doObjeto = mudados.filter((c) => c.startsWith(`${o}/`));
@@ -520,17 +541,41 @@ export function secoesPorEscreverNoEnvio(raiz = REPO) {
       }
     }
   }
-  return problemas;
+  return new Map([...porObjeto].filter(([, p]) => p.length));
 }
 
 /**
  * Os dossiês que faltam aos objetos que o envio mudou, como recusas. O objeto com `DOSSIE.md` na raiz o cobre inteiro; o que só tem o de uma
  * parte exige o da raiz quando o envio mudou arquivo fora de `partes/`, e o de cada parte que o envio mudou; o que não tem nenhum exige o da raiz.
+ * O objeto de `isentos` (a mudança só de porta, de `isentosDoEnvio`) não é cobrado.
  */
-export function dossiesQueFaltamNoEnvio(raiz = REPO, objetos = objetosComDossie(raiz)) {
-  const problemas = [];
+export function dossiesQueFaltamNoEnvio(raiz = REPO, objetos = objetosComDossie(raiz), isentos = new Map()) {
+  return [...faltasPorObjeto(raiz, objetos)].filter(([o]) => !isentos.has(o)).flatMap(([, p]) => p);
+}
+
+/** Os problemas que o envio daria por objeto sem a isenção só de porta (o dossiê que falta e a seção por escrever): `Map<objeto, problemas>`. */
+export function problemasPorObjetoNoEnvio(raiz = REPO, objetos = objetosComDossie(raiz)) {
+  const saida = new Map();
+  for (const mapa of [faltasPorObjeto(raiz, objetos), secoesPorObjeto(raiz)]) for (const [o, p] of mapa) saida.set(o, [...(saida.get(o) ?? []), ...p]);
+  return saida;
+}
+
+/**
+ * O que `dossie:check` cobra do envio: `{ problemas, isentos }`. A isenção só de porta, que executa as receitas na base e agora, é perguntada só
+ * pelos objetos que o gate cobraria sem ela; o envio sem dossiê por cobrar não executa receita nenhuma.
+ */
+export async function problemasDoEnvio(raiz = REPO, objetos = objetosComDossie(raiz)) {
+  const porObjeto = problemasPorObjetoNoEnvio(raiz, objetos);
+  const isentos = porObjeto.size ? await isentosDoEnvio(raiz, { objetos: [...porObjeto.keys()] }) : new Map();
+  return { problemas: [...porObjeto].filter(([o]) => !isentos.has(o)).flatMap(([, p]) => p), isentos };
+}
+
+function faltasPorObjeto(raiz, objetos) {
+  const porObjeto = new Map();
   const mudados = arquivosMudadosNoEnvio(raiz);
   for (const o of objetosMudadosNoEnvio(raiz)) {
+    const problemas = [];
+    porObjeto.set(o, problemas);
     try { unidadesDoObjeto(o, raiz); } catch { continue; }
     if (objetos.includes(o)) continue;
     const dePartes = objetos.filter((x) => x.startsWith(`${o}/`));
@@ -540,7 +585,7 @@ export function dossiesQueFaltamNoEnvio(raiz = REPO, objetos = objetosComDossie(
     if (doObjeto.some((c) => !c.startsWith(`${o}/partes/`))) falta(o, ' na raiz (só as partes ' + dePartes.map((x) => x.split('/')[1]).join(', ') + ' o têm)');
     for (const parte of new Set(doObjeto.filter((c) => c.startsWith(`${o}/partes/`)).map((c) => c.split('/')[2]))) if (!dePartes.includes(`${o}/${parte}`)) falta(`${o}/${parte}`, '');
   }
-  return problemas;
+  return new Map([...porObjeto].filter(([, p]) => p.length));
 }
 
 export function lerArgumentos(argv) {
@@ -568,8 +613,11 @@ async function executar() {
     const regravados = [];
     if (opcoes.check) {
       problemas.push(...mdsAMaoNaPastaDoObjeto(opcoes.raiz).map((m) => m.problema));
-      /* o objeto que o envio mudou tem o dossiê, em dia: o que já o tem é conferido logo abaixo, e o que não tem é recusado aqui */
-      problemas.push(...dossiesQueFaltamNoEnvio(opcoes.raiz, objetos), ...secoesPorEscreverNoEnvio(opcoes.raiz));
+      /* o objeto que o envio mudou tem o dossiê, em dia: o que já o tem é conferido logo abaixo, e o que não tem é recusado aqui, fora o
+         objeto cuja mudança é só de porta */
+      const doEnvio = await problemasDoEnvio(opcoes.raiz, objetos);
+      for (const [o, motivo] of doEnvio.isentos) console.log(`dossie:check — ${PASTA_DAS_PECAS}/${o}/ mudou só nas portas (${motivo}); o dossiê não é cobrado`);
+      problemas.push(...doEnvio.problemas);
     }
     for (const objeto of objetos) {
       try {

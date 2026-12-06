@@ -194,7 +194,9 @@ export const TABELA = {
      cima da parte que a recebe, medida na malha desta carcaça por sonda vertical em 2026-11-10 (o mais alto da face naquele ponto). A
      face é curva (parte de laços subdividida): o plano é a referência da pose, e o contato de cada peça é medido pela forma dela. */
   apoiosDoPosto: {
-    banco: { parte: 'tampaMotor', ponto: [0, 1012.9, -950], extensao: [500, 485] },
+    /* o banco: a vertical por (0, -950) corta a tampa do motor em y = 1012,795 (medida da porta na execução da receita, 2026-12-04); a
+       sonda de 2026-11-10 deu 1012,9, 0,105 mm acima da face */
+    banco: { parte: 'tampaMotor', ponto: [0, 1012.8, -950], extensao: [500, 485] },
     colunaDirecao: { parte: 'painel', ponto: [0, 914.6, -110], extensao: [110, 110] },
     glp: { parte: 'tampa', ponto: [30, 1148.7, -1840], extensao: [520, 300] },
     escape: { parte: 'tampa', ponto: [-355, 1146.3, -1567], extensao: [90, 90] },

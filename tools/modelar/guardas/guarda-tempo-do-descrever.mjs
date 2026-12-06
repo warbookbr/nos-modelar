@@ -36,6 +36,10 @@
  *     depois de uma primeira captura que aquece o cache; reprova também quando a segunda captura não lê a execução do cache;
  *   - no mesmo processo, a carga (importar a receita e gerar os passos uma vez, sem o núcleo, que o furgão já carregou; com
  *     `--medida=lataria` sozinha, a carga inclui o núcleo) e a execução inteira sem cache, que dizem se a própria receita ficou mais cara.
+ *   Os passos que a guarda do acervo e a abertura da bancada guardam em disco entre processos (`tmp/cache-de-medida/`, fatia 5 do plano
+ *   do laço) saem antes de cada processo medido (`esquecerPassosEmDisco`), e a execução guardada fica: cada um gera os passos uma vez,
+ *   como antes do disco, e o orçamento mede a mesma coisa; sem isso a abertura lia os passos que a primeira captura gravou, gerava zero
+ *   vezes e a guarda reprovava sem medir (o CI de 2026-12-03, envio 06926e14).
  * Medido em 2026-11-30, com a máquina dividida com outra sessão. Na lataria da main (86 passos, 35 mil faces): uma leitura na guarda e
  * uma na abertura, a guarda em 31,8 s, a imagem com cache em 17,8 s, a carga em 1,6 s e a execução em 21,4 s; a guarda de antes da
  * leitura única, rodada com a pré-carga, gerava os passos nove vezes e reprova. Na lataria do ramo do carro (331 passos, 165 mil faces),
@@ -54,7 +58,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { descreverPecaReutilizavel } from '../descrever-peca.mjs';
-import { importarReceita, receitaDoModulo } from '../importar-receita.mjs';
+import { esquecerPassosEmDisco, importarReceita, receitaDoModulo } from '../importar-receita.mjs';
 import { resolverCaminhoReceita } from '../resolver-caminho-receita.mjs';
 import { executarReceita } from '../../../src/autoria/executar-receita.js';
 
@@ -182,10 +186,13 @@ export async function medirLataria(peca = PECA_DA_LATARIA) {
   inicio = performance.now();
   const faces = (() => { const { neutro } = executarReceita(receita); return neutro.F.size ?? Object.keys(neutro.F).length; })();
   const execucao = (performance.now() - inicio) / 1000;
+  /* os passos em disco saem antes de cada processo medido: cada um gera os passos uma vez, e a leitura repetida passa do teto */
+  esquecerPassosEmDisco(abs);
   const guarda = contarLeituras(abs, [join(REPO, 'tools/modelar/guardas/guarda-acervo.mjs'), peca], { aceitos: [0, 1] });
   const saida = 'tmp/guarda-tempo-lataria';
   const primeira = spawnSync(process.execPath, argumentosDaCaptura(peca, saida), { cwd: REPO, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   if (primeira.status !== 0) throw new Error(`a primeira captura da bancada de '${peca}' saiu com código ${primeira.status}:\n${(primeira.stderr || primeira.stdout || '').slice(-2000)}`);
+  esquecerPassosEmDisco(abs);
   const imagem = contarLeituras(abs, argumentosDaCaptura(peca, saida));
   return {
     peca, passos, faces, carga, execucao,

@@ -1,0 +1,1174 @@
+{
+ "alvo": "procedural/pecas/bicicleta-urbana/receita.js",
+ "passos": 635,
+ "faces": 59261,
+ "cargaMs": 23,
+ "geracaoMs": 30,
+ "execucaoMs": 11917,
+ "impressao": "d867ee904d0893afd41ed5342f2976a88335084e71535931421701637f75e34f",
+ "perfil": {
+  "porOperacao": [
+   {
+    "op": "unir",
+    "passos": 5,
+    "ms": 8038,
+    "parte": 0.675
+   },
+   {
+    "op": "arredondarAresta",
+    "passos": 12,
+    "ms": 1895,
+    "parte": 0.159
+   },
+   {
+    "op": "friso",
+    "passos": 2,
+    "ms": 402,
+    "parte": 0.034
+   },
+   {
+    "op": "parte",
+    "passos": 182,
+    "ms": 329,
+    "parte": 0.028
+   },
+   {
+    "op": "lathe",
+    "passos": 98,
+    "ms": 313,
+    "parte": 0.026
+   },
+   {
+    "op": "material",
+    "passos": 180,
+    "ms": 282,
+    "parte": 0.024
+   },
+   {
+    "op": "subtrair",
+    "passos": 11,
+    "ms": 241,
+    "parte": 0.02
+   },
+   {
+    "op": "liso",
+    "passos": 39,
+    "ms": 190,
+    "parte": 0.016
+   },
+   {
+    "op": "extrusao",
+    "passos": 25,
+    "ms": 105,
+    "parte": 0.009
+   },
+   {
+    "op": "loft",
+    "passos": 46,
+    "ms": 62,
+    "parte": 0.005
+   },
+   {
+    "op": "cubo",
+    "passos": 13,
+    "ms": 35,
+    "parte": 0.003
+   },
+   {
+    "op": "arranja",
+    "passos": 13,
+    "ms": 8,
+    "parte": 0.001
+   },
+   {
+    "op": "rotaciona",
+    "passos": 9,
+    "ms": 2,
+    "parte": 0
+   }
+  ],
+  "passosMaisCaros": [
+   {
+    "i": 301,
+    "op": "unir",
+    "ms": 5528
+   },
+   {
+    "i": 299,
+    "op": "unir",
+    "ms": 1473
+   },
+   {
+    "i": 305,
+    "op": "unir",
+    "ms": 778
+   },
+   {
+    "i": 300,
+    "op": "friso",
+    "ms": 322
+   },
+   {
+    "i": 313,
+    "op": "parte",
+    "ms": 203
+   },
+   {
+    "i": 154,
+    "op": "arredondarAresta",
+    "ms": 197
+   },
+   {
+    "i": 303,
+    "op": "unir",
+    "ms": 187
+   },
+   {
+    "i": 230,
+    "op": "arredondarAresta",
+    "ms": 181
+   },
+   {
+    "i": 157,
+    "op": "arredondarAresta",
+    "ms": 173
+   },
+   {
+    "i": 155,
+    "op": "arredondarAresta",
+    "ms": 173
+   },
+   {
+    "i": 228,
+    "op": "arredondarAresta",
+    "ms": 160
+   },
+   {
+    "i": 227,
+    "op": "arredondarAresta",
+    "ms": 155
+   },
+   {
+    "i": 158,
+    "op": "arredondarAresta",
+    "ms": 152
+   },
+   {
+    "i": 231,
+    "op": "arredondarAresta",
+    "ms": 150
+   },
+   {
+    "i": 159,
+    "op": "arredondarAresta",
+    "ms": 145
+   },
+   {
+    "i": 302,
+    "op": "liso",
+    "ms": 143
+   },
+   {
+    "i": 314,
+    "op": "material",
+    "ms": 139
+   },
+   {
+    "i": 156,
+    "op": "arredondarAresta",
+    "ms": 137
+   },
+   {
+    "i": 232,
+    "op": "arredondarAresta",
+    "ms": 136
+   },
+   {
+    "i": 229,
+    "op": "arredondarAresta",
+    "ms": 135
+   },
+   {
+    "i": 304,
+    "op": "friso",
+    "ms": 80
+   },
+   {
+    "i": 31,
+    "op": "unir",
+    "ms": 72
+   },
+   {
+    "i": 35,
+    "op": "subtrair",
+    "ms": 70
+   },
+   {
+    "i": 634,
+    "op": "material",
+    "ms": 67
+   },
+   {
+    "i": 168,
+    "op": "subtrair",
+    "ms": 50
+   },
+   {
+    "i": 241,
+    "op": "subtrair",
+    "ms": 47
+   },
+   {
+    "i": 83,
+    "op": "lathe",
+    "ms": 33
+   },
+   {
+    "i": 8,
+    "op": "extrusao",
+    "ms": 16
+   },
+   {
+    "i": 385,
+    "op": "parte",
+    "ms": 14
+   },
+   {
+    "i": 411,
+    "op": "parte",
+    "ms": 14
+   },
+   {
+    "i": 326,
+    "op": "material",
+    "ms": 14
+   },
+   {
+    "i": 325,
+    "op": "parte",
+    "ms": 12
+   },
+   {
+    "i": 185,
+    "op": "subtrair",
+    "ms": 12
+   },
+   {
+    "i": 181,
+    "op": "subtrair",
+    "ms": 12
+   },
+   {
+    "i": 254,
+    "op": "subtrair",
+    "ms": 12
+   },
+   {
+    "i": 258,
+    "op": "subtrair",
+    "ms": 11
+   },
+   {
+    "i": 105,
+    "op": "lathe",
+    "ms": 11
+   },
+   {
+    "i": 342,
+    "op": "material",
+    "ms": 11
+   },
+   {
+    "i": 306,
+    "op": "liso",
+    "ms": 10
+   },
+   {
+    "i": 341,
+    "op": "parte",
+    "ms": 9
+   }
+  ],
+  "carga": {
+   "totalMs": 2,
+   "proprio": [
+    {
+     "funcao": "compileSourceTextModule node:internal/modules/esm/utils:344",
+     "ms": 1,
+     "parte": 0.473
+    },
+    {
+     "funcao": "(anônima) procedural/pecas/bicicleta-urbana/receita.js:1",
+     "ms": 0,
+     "parte": 0.12
+    },
+    {
+     "funcao": "decode node:internal/encoding:442",
+     "ms": 0,
+     "parte": 0.117
+    },
+    {
+     "funcao": "finalizeResolution node:internal/modules/esm/resolve:229",
+     "ms": 0,
+     "parte": 0.117
+    },
+    {
+     "funcao": "getPathFromURLPosix node:internal/url:1558",
+     "ms": 0,
+     "parte": 0.035
+    },
+    {
+     "funcao": "post node:inspector:118",
+     "ms": 0,
+     "parte": 0.138
+    }
+   ],
+   "inclusivo": [
+    {
+     "funcao": "(root)",
+     "ms": 2,
+     "parte": 1
+    },
+    {
+     "funcao": "getModuleJobForImport node:internal/modules/esm/loader:319",
+     "ms": 2,
+     "parte": 0.742
+    },
+    {
+     "funcao": "#createModuleJob node:internal/modules/esm/loader:632",
+     "ms": 1,
+     "parte": 0.59
+    },
+    {
+     "funcao": "#getJobFromResolveResult node:internal/modules/esm/loader:347",
+     "ms": 1,
+     "parte": 0.59
+    },
+    {
+     "funcao": "#translate node:internal/modules/esm/loader:550",
+     "ms": 1,
+     "parte": 0.59
+    },
+    {
+     "funcao": "afterLoad node:internal/modules/esm/loader:610",
+     "ms": 1,
+     "parte": 0.59
+    },
+    {
+     "funcao": "comPerfil tools/modelar/reconstruir.mjs:93",
+     "ms": 1,
+     "parte": 0.29
+    },
+    {
+     "funcao": "compileSourceTextModule node:internal/modules/esm/utils:344",
+     "ms": 1,
+     "parte": 0.473
+    },
+    {
+     "funcao": "loadAndTranslate node:internal/modules/esm/loader:608",
+     "ms": 1,
+     "parte": 0.59
+    },
+    {
+     "funcao": "moduleStrategy node:internal/modules/esm/translators:102",
+     "ms": 1,
+     "parte": 0.59
+    },
+    {
+     "funcao": "#cachedDefaultResolve node:internal/modules/esm/loader:739",
+     "ms": 0,
+     "parte": 0.152
+    },
+    {
+     "funcao": "(anônima) node:internal/util:477",
+     "ms": 0,
+     "parte": 0.138
+    },
+    {
+     "funcao": "(anônima) procedural/pecas/bicicleta-urbana/receita.js:1",
+     "ms": 0,
+     "parte": 0.12
+    },
+    {
+     "funcao": "(anônima) tools/modelar/reconstruir.mjs:123",
+     "ms": 0,
+     "parte": 0.152
+    },
+    {
+     "funcao": "decode node:internal/encoding:442",
+     "ms": 0,
+     "parte": 0.117
+    },
+    {
+     "funcao": "defaultImportModuleDynamicallyForModule node:internal/modules/esm/utils:220",
+     "ms": 0,
+     "parte": 0.152
+    },
+    {
+     "funcao": "defaultResolve node:internal/modules/esm/resolve:944",
+     "ms": 0,
+     "parte": 0.152
+    },
+    {
+     "funcao": "evaluate",
+     "ms": 0,
+     "parte": 0.12
+    },
+    {
+     "funcao": "fileURLToPath node:internal/url:1600",
+     "ms": 0,
+     "parte": 0.035
+    },
+    {
+     "funcao": "finalizeResolution node:internal/modules/esm/resolve:229",
+     "ms": 0,
+     "parte": 0.152
+    },
+    {
+     "funcao": "fn node:internal/util:476",
+     "ms": 0,
+     "parte": 0.138
+    },
+    {
+     "funcao": "getPathFromURLPosix node:internal/url:1558",
+     "ms": 0,
+     "parte": 0.035
+    },
+    {
+     "funcao": "import node:internal/modules/esm/loader:678",
+     "ms": 0,
+     "parte": 0.152
+    },
+    {
+     "funcao": "importModuleDynamicallyCallback node:internal/modules/esm/utils:247",
+     "ms": 0,
+     "parte": 0.152
+    },
+    {
+     "funcao": "importarReceita tools/modelar/importar-receita.mjs:28",
+     "ms": 0,
+     "parte": 0.152
+    },
+    {
+     "funcao": "moduleResolve node:internal/modules/esm/resolve:831",
+     "ms": 0,
+     "parte": 0.152
+    },
+    {
+     "funcao": "onImport.tracePromise.__proto__ node:internal/modules/esm/loader:679",
+     "ms": 0,
+     "parte": 0.152
+    },
+    {
+     "funcao": "post node:inspector:118",
+     "ms": 0,
+     "parte": 0.138
+    },
+    {
+     "funcao": "reconstruirDoZero tools/modelar/reconstruir.mjs:118",
+     "ms": 0,
+     "parte": 0.138
+    },
+    {
+     "funcao": "resolve node:internal/modules/esm/loader:715",
+     "ms": 0,
+     "parte": 0.152
+    },
+    {
+     "funcao": "run node:internal/modules/esm/module_job:332",
+     "ms": 0,
+     "parte": 0.12
+    },
+    {
+     "funcao": "stringify node:internal/modules/helpers:425",
+     "ms": 0,
+     "parte": 0.117
+    },
+    {
+     "funcao": "tracePromise node:diagnostics_channel:348",
+     "ms": 0,
+     "parte": 0.152
+    }
+   ]
+  },
+  "geracao": {
+   "totalMs": 16,
+   "proprio": [
+    {
+     "funcao": "gerarPassos procedural/pecas/bicicleta-urbana/receita.js:712",
+     "ms": 3,
+     "parte": 0.22
+    },
+    {
+     "funcao": "interp procedural/pecas/bicicleta-urbana/receita.js:267",
+     "ms": 3,
+     "parte": 0.165
+    },
+    {
+     "funcao": "(garbage collector)",
+     "ms": 2,
+     "parte": 0.098
+    },
+    {
+     "funcao": "derivar procedural/pecas/bicicleta-urbana/receita.js:330",
+     "ms": 2,
+     "parte": 0.147
+    },
+    {
+     "funcao": "(anônima) procedural/pecas/bicicleta-urbana/receita.js:752",
+     "ms": 1,
+     "parte": 0.056
+    },
+    {
+     "funcao": "get PASSOS procedural/pecas/bicicleta-urbana/receita.js:1108",
+     "ms": 1,
+     "parte": 0.054
+    },
+    {
+     "funcao": "soldado procedural/pecas/bicicleta-urbana/receita.js:338",
+     "ms": 1,
+     "parte": 0.036
+    },
+    {
+     "funcao": "(anônima) procedural/pecas/bicicleta-urbana/receita.js:313",
+     "ms": 0,
+     "parte": 0.018
+    },
+    {
+     "funcao": "(anônima) procedural/pecas/bicicleta-urbana/receita.js:741",
+     "ms": 0,
+     "parte": 0.018
+    },
+    {
+     "funcao": "alturaDe procedural/pecas/bicicleta-urbana/receita.js:502",
+     "ms": 0,
+     "parte": 0.018
+    },
+    {
+     "funcao": "cantoRedondo procedural/pecas/bicicleta-urbana/receita.js:273",
+     "ms": 0,
+     "parte": 0.017
+    },
+    {
+     "funcao": "dobra procedural/pecas/bicicleta-urbana/receita.js:694",
+     "ms": 0,
+     "parte": 0.018
+    },
+    {
+     "funcao": "marca procedural/pecas/bicicleta-urbana/receita.js:719",
+     "ms": 0,
+     "parte": 0.021
+    },
+    {
+     "funcao": "placa procedural/pecas/bicicleta-urbana/receita.js:363",
+     "ms": 0,
+     "parte": 0.018
+    },
+    {
+     "funcao": "post node:inspector:118",
+     "ms": 0,
+     "parte": 0.023
+    },
+    {
+     "funcao": "prepararReceita src/autoria/executar-receita.js:56",
+     "ms": 0,
+     "parte": 0.018
+    },
+    {
+     "funcao": "rr procedural/pecas/bicicleta-urbana/receita.js:889",
+     "ms": 0,
+     "parte": 0.018
+    },
+    {
+     "funcao": "sol procedural/pecas/bicicleta-urbana/receita.js:832",
+     "ms": 0,
+     "parte": 0.019
+    },
+    {
+     "funcao": "uv procedural/pecas/bicicleta-urbana/receita.js:919",
+     "ms": 0,
+     "parte": 0.018
+    }
+   ],
+   "inclusivo": [
+    {
+     "funcao": "(root)",
+     "ms": 16,
+     "parte": 1
+    },
+    {
+     "funcao": "(anônima) tools/modelar/reconstruir.mjs:126",
+     "ms": 14,
+     "parte": 0.879
+    },
+    {
+     "funcao": "comPerfil tools/modelar/reconstruir.mjs:93",
+     "ms": 14,
+     "parte": 0.902
+    },
+    {
+     "funcao": "entradaDaReceita src/autoria/executar-receita.js:102",
+     "ms": 14,
+     "parte": 0.879
+    },
+    {
+     "funcao": "get PASSOS procedural/pecas/bicicleta-urbana/receita.js:1108",
+     "ms": 14,
+     "parte": 0.861
+    },
+    {
+     "funcao": "lerEnvelopes src/autoria/executar-receita.js:38",
+     "ms": 14,
+     "parte": 0.861
+    },
+    {
+     "funcao": "prepararReceita src/autoria/executar-receita.js:56",
+     "ms": 14,
+     "parte": 0.879
+    },
+    {
+     "funcao": "gerarPassos procedural/pecas/bicicleta-urbana/receita.js:712",
+     "ms": 13,
+     "parte": 0.807
+    },
+    {
+     "funcao": "derivar procedural/pecas/bicicleta-urbana/receita.js:330",
+     "ms": 7,
+     "parte": 0.438
+    },
+    {
+     "funcao": "interp procedural/pecas/bicicleta-urbana/receita.js:267",
+     "ms": 3,
+     "parte": 0.165
+    },
+    {
+     "funcao": "(garbage collector)",
+     "ms": 2,
+     "parte": 0.098
+    },
+    {
+     "funcao": "(anônima) procedural/pecas/bicicleta-urbana/receita.js:503",
+     "ms": 1,
+     "parte": 0.073
+    },
+    {
+     "funcao": "(anônima) procedural/pecas/bicicleta-urbana/receita.js:752",
+     "ms": 1,
+     "parte": 0.056
+    },
+    {
+     "funcao": "alturaDe procedural/pecas/bicicleta-urbana/receita.js:502",
+     "ms": 1,
+     "parte": 0.073
+    },
+    {
+     "funcao": "caminho procedural/pecas/bicicleta-urbana/receita.js:503",
+     "ms": 1,
+     "parte": 0.073
+    },
+    {
+     "funcao": "pedaco procedural/pecas/bicicleta-urbana/receita.js:509",
+     "ms": 1,
+     "parte": 0.037
+    },
+    {
+     "funcao": "soldado procedural/pecas/bicicleta-urbana/receita.js:338",
+     "ms": 1,
+     "parte": 0.036
+    },
+    {
+     "funcao": "(anônima) node:internal/util:477",
+     "ms": 0,
+     "parte": 0.023
+    },
+    {
+     "funcao": "(anônima) procedural/pecas/bicicleta-urbana/receita.js:313",
+     "ms": 0,
+     "parte": 0.018
+    },
+    {
+     "funcao": "(anônima) procedural/pecas/bicicleta-urbana/receita.js:575",
+     "ms": 0,
+     "parte": 0.019
+    },
+    {
+     "funcao": "(anônima) procedural/pecas/bicicleta-urbana/receita.js:741",
+     "ms": 0,
+     "parte": 0.018
+    },
+    {
+     "funcao": "SELIM_MEDIDO.caminhoDoTrilho procedural/pecas/bicicleta-urbana/receita.js:307",
+     "ms": 0,
+     "parte": 0.018
+    },
+    {
+     "funcao": "calota procedural/pecas/bicicleta-urbana/receita.js:897",
+     "ms": 0,
+     "parte": 0.018
+    },
+    {
+     "funcao": "cantoRedondo procedural/pecas/bicicleta-urbana/receita.js:273",
+     "ms": 0,
+     "parte": 0.017
+    },
+    {
+     "funcao": "dobra procedural/pecas/bicicleta-urbana/receita.js:694",
+     "ms": 0,
+     "parte": 0.018
+    },
+    {
+     "funcao": "fn node:internal/util:476",
+     "ms": 0,
+     "parte": 0.023
+    },
+    {
+     "funcao": "marca procedural/pecas/bicicleta-urbana/receita.js:719",
+     "ms": 0,
+     "parte": 0.021
+    },
+    {
+     "funcao": "placa procedural/pecas/bicicleta-urbana/receita.js:363",
+     "ms": 0,
+     "parte": 0.018
+    },
+    {
+     "funcao": "post node:inspector:118",
+     "ms": 0,
+     "parte": 0.023
+    },
+    {
+     "funcao": "reconstruirDoZero tools/modelar/reconstruir.mjs:118",
+     "ms": 0,
+     "parte": 0.023
+    },
+    {
+     "funcao": "rr procedural/pecas/bicicleta-urbana/receita.js:889",
+     "ms": 0,
+     "parte": 0.018
+    },
+    {
+     "funcao": "sol procedural/pecas/bicicleta-urbana/receita.js:832",
+     "ms": 0,
+     "parte": 0.019
+    },
+    {
+     "funcao": "uv procedural/pecas/bicicleta-urbana/receita.js:919",
+     "ms": 0,
+     "parte": 0.018
+    },
+    {
+     "funcao": "xTrilho procedural/pecas/bicicleta-urbana/receita.js:545",
+     "ms": 0,
+     "parte": 0.019
+    }
+   ]
+  },
+  "execucao": {
+   "totalMs": 11884,
+   "proprio": [
+    {
+     "funcao": "nucleoBooleano procedural/nucleo/operacoes/booleanas.js:328",
+     "ms": 2224,
+     "parte": 0.187
+    },
+    {
+     "funcao": "(garbage collector)",
+     "ms": 1390,
+     "parte": 0.117
+    },
+    {
+     "funcao": "(anônima) procedural/nucleo/operacoes/booleanas.js:1004",
+     "ms": 684,
+     "parte": 0.058
+    },
+    {
+     "funcao": "refinarFaixaDaCostura procedural/nucleo/operacoes/refino-da-costura.js:185",
+     "ms": 609,
+     "parte": 0.051
+    },
+    {
+     "funcao": "arestasDaMalha procedural/nucleo/selecao-geometrica.js:204",
+     "ms": 433,
+     "parte": 0.036
+    },
+    {
+     "funcao": "booleana procedural/nucleo/operacoes/booleanas.js:272",
+     "ms": 400,
+     "parte": 0.034
+    },
+    {
+     "funcao": "(anônima) procedural/nucleo/nucleo.js:3813",
+     "ms": 341,
+     "parte": 0.029
+    },
+    {
+     "funcao": "rastrearEntradas procedural/nucleo/nucleo.js:3635",
+     "ms": 330,
+     "parte": 0.028
+    },
+    {
+     "funcao": "indiceDeArestas procedural/nucleo/operacoes/arestas-em-grupos.js:150",
+     "ms": 289,
+     "parte": 0.024
+    },
+    {
+     "funcao": "ponto procedural/nucleo/operacoes/booleanas.js:112",
+     "ms": 229,
+     "parte": 0.019
+    },
+    {
+     "funcao": "conta procedural/nucleo/operacoes/refino-da-costura.js:536",
+     "ms": 187,
+     "parte": 0.016
+    },
+    {
+     "funcao": "chave procedural/nucleo/operacoes/refino-da-costura.js:46",
+     "ms": 155,
+     "parte": 0.013
+    },
+    {
+     "funcao": "tam procedural/nucleo/operacoes/linha-da-costura.js:25",
+     "ms": 132,
+     "parte": 0.011
+    },
+    {
+     "funcao": "resolverOnde procedural/nucleo/selecao-geometrica.js:233",
+     "ms": 128,
+     "parte": 0.011
+    },
+    {
+     "funcao": "(anônima) procedural/nucleo/operacoes/refino-da-costura.js:471",
+     "ms": 127,
+     "parte": 0.011
+    },
+    {
+     "funcao": "valida procedural/nucleo/operacoes/refino-da-costura.js:86",
+     "ms": 124,
+     "parte": 0.01
+    },
+    {
+     "funcao": "pertoDe procedural/nucleo/operacoes/refino-da-costura.js:200",
+     "ms": 121,
+     "parte": 0.01
+    },
+    {
+     "funcao": "retratarEntradas procedural/nucleo/nucleo.js:3580",
+     "ms": 119,
+     "parte": 0.01
+    },
+    {
+     "funcao": "copiaSimples procedural/nucleo/nucleo.js:3533",
+     "ms": 115,
+     "parte": 0.01
+    },
+    {
+     "funcao": "pos procedural/nucleo/operacoes/booleanas.js:509",
+     "ms": 105,
+     "parte": 0.009
+    },
+    {
+     "funcao": "adicionaFace procedural/nucleo/nucleo.js:2133",
+     "ms": 95,
+     "parte": 0.008
+    },
+    {
+     "funcao": "igualASimples procedural/nucleo/nucleo.js:3557",
+     "ms": 95,
+     "parte": 0.008
+    },
+    {
+     "funcao": "tam procedural/nucleo/operacoes/refino-da-costura.js:44",
+     "ms": 92,
+     "parte": 0.008
+    },
+    {
+     "funcao": "triangular procedural/nucleo/operacoes/refino-da-costura.js:61",
+     "ms": 86,
+     "parte": 0.007
+    },
+    {
+     "funcao": "tentar procedural/nucleo/operacoes/refino-da-costura.js:463",
+     "ms": 81,
+     "parte": 0.007
+    },
+    {
+     "funcao": "(anônima) procedural/nucleo/operacoes/booleanas.js:1006",
+     "ms": 75,
+     "parte": 0.006
+    },
+    {
+     "funcao": "arredondarOuFalhar procedural/nucleo/operacoes/arestas-em-cadeia.js:133",
+     "ms": 72,
+     "parte": 0.006
+    },
+    {
+     "funcao": "(anônima) procedural/nucleo/operacoes/refino-da-costura.js:480",
+     "ms": 70,
+     "parte": 0.006
+    },
+    {
+     "funcao": "cascaAberta procedural/nucleo/operacoes/booleanas.js:222",
+     "ms": 70,
+     "parte": 0.006
+    },
+    {
+     "funcao": "(anônima) procedural/nucleo/selecao-geometrica.js:236",
+     "ms": 67,
+     "parte": 0.006
+    },
+    {
+     "funcao": "anexar procedural/nucleo/artefatos.js:8",
+     "ms": 67,
+     "parte": 0.006
+    },
+    {
+     "funcao": "normalDaFace procedural/nucleo/nucleo.js:374",
+     "ms": 61,
+     "parte": 0.005
+    },
+    {
+     "funcao": "(anônima) procedural/nucleo/operacoes/refino-da-costura.js:570",
+     "ms": 59,
+     "parte": 0.005
+    },
+    {
+     "funcao": "vizinhoPerto procedural/nucleo/operacoes/booleanas.js:636",
+     "ms": 54,
+     "parte": 0.005
+    },
+    {
+     "funcao": "cicloRep procedural/nucleo/operacoes/booleanas.js:352",
+     "ms": 52,
+     "parte": 0.004
+    },
+    {
+     "funcao": "(anônima) procedural/nucleo/selecao-geometrica.js:283",
+     "ms": 50,
+     "parte": 0.004
+    },
+    {
+     "funcao": "(anônima) procedural/nucleo/operacoes/booleanas.js:994",
+     "ms": 49,
+     "parte": 0.004
+    },
+    {
+     "funcao": "(anônima) procedural/nucleo/operacoes/refino-da-costura.js:481",
+     "ms": 48,
+     "parte": 0.004
+    },
+    {
+     "funcao": "aplicarPoseDeCriacao procedural/nucleo/nucleo.js:250",
+     "ms": 45,
+     "parte": 0.004
+    },
+    {
+     "funcao": "areaDe procedural/nucleo/pedacos-convexos.js:13",
+     "ms": 45,
+     "parte": 0.004
+    }
+   ],
+   "inclusivo": [
+    {
+     "funcao": "(root)",
+     "ms": 11884,
+     "parte": 1
+    },
+    {
+     "funcao": "comPerfil tools/modelar/reconstruir.mjs:93",
+     "ms": 10492,
+     "parte": 0.883
+    },
+    {
+     "funcao": "(anônima) tools/modelar/reconstruir.mjs:131",
+     "ms": 10491,
+     "parte": 0.883
+    },
+    {
+     "funcao": "nucleo procedural/nucleo/nucleo.js:3694",
+     "ms": 10491,
+     "parte": 0.883
+    },
+    {
+     "funcao": "(anônima) procedural/nucleo/nucleo.js:3813",
+     "ms": 10456,
+     "parte": 0.88
+    },
+    {
+     "funcao": "comPassoNoErro procedural/nucleo/nucleo.js:553",
+     "ms": 9301,
+     "parte": 0.783
+    },
+    {
+     "funcao": "(anônima) procedural/nucleo/nucleo.js:3880",
+     "ms": 9299,
+     "parte": 0.782
+    },
+    {
+     "funcao": "booleana procedural/nucleo/operacoes/booleanas.js:272",
+     "ms": 7415,
+     "parte": 0.624
+    },
+    {
+     "funcao": "unir procedural/nucleo/operacoes/booleanas.js:2817",
+     "ms": 7222,
+     "parte": 0.608
+    },
+    {
+     "funcao": "nucleoBooleano procedural/nucleo/operacoes/booleanas.js:328",
+     "ms": 6902,
+     "parte": 0.581
+    },
+    {
+     "funcao": "refinarFaixaDaCostura procedural/nucleo/operacoes/refino-da-costura.js:185",
+     "ms": 2135,
+     "parte": 0.18
+    },
+    {
+     "funcao": "(garbage collector)",
+     "ms": 1390,
+     "parte": 0.117
+    },
+    {
+     "funcao": "arredondarAresta procedural/nucleo/operacoes/estruturais.js:947",
+     "ms": 1259,
+     "parte": 0.106
+    },
+    {
+     "funcao": "resolverSelecao procedural/nucleo/nucleo.js:1977",
+     "ms": 939,
+     "parte": 0.079
+    },
+    {
+     "funcao": "resolverSelecaoBruta procedural/nucleo/nucleo.js:2124",
+     "ms": 933,
+     "parte": 0.079
+    },
+    {
+     "funcao": "tentar procedural/nucleo/operacoes/refino-da-costura.js:463",
+     "ms": 860,
+     "parte": 0.072
+    },
+    {
+     "funcao": "enderecoDaAresta procedural/nucleo/operacoes/estruturais.js:81",
+     "ms": 816,
+     "parte": 0.069
+    },
+    {
+     "funcao": "resolverAresta procedural/nucleo/nucleo.js:2333",
+     "ms": 779,
+     "parte": 0.066
+    },
+    {
+     "funcao": "resolverOnde procedural/nucleo/selecao-geometrica.js:233",
+     "ms": 765,
+     "parte": 0.064
+    },
+    {
+     "funcao": "(anônima) procedural/nucleo/operacoes/booleanas.js:1004",
+     "ms": 684,
+     "parte": 0.058
+    },
+    {
+     "funcao": "triangular procedural/nucleo/operacoes/refino-da-costura.js:61",
+     "ms": 531,
+     "parte": 0.045
+    },
+    {
+     "funcao": "rastrearEntradas procedural/nucleo/nucleo.js:3635",
+     "ms": 497,
+     "parte": 0.042
+    },
+    {
+     "funcao": "arestasDaMalha procedural/nucleo/selecao-geometrica.js:204",
+     "ms": 458,
+     "parte": 0.039
+    },
+    {
+     "funcao": "arredondar procedural/nucleo/operacoes/arestas-em-cadeia.js:123",
+     "ms": 435,
+     "parte": 0.037
+    },
+    {
+     "funcao": "arredondarOuFalhar procedural/nucleo/operacoes/arestas-em-cadeia.js:133",
+     "ms": 417,
+     "parte": 0.035
+    },
+    {
+     "funcao": "(anônima) node_modules/manifold-3d/manifold.js:1",
+     "ms": 384,
+     "parte": 0.032
+    },
+    {
+     "funcao": "dynCall node_modules/manifold-3d/manifold.js:1",
+     "ms": 375,
+     "parte": 0.032
+    },
+    {
+     "funcao": "js-to-wasm:i: wasm:/wasm/00210c7a:1",
+     "ms": 373,
+     "parte": 0.031
+    },
+    {
+     "funcao": "friso procedural/nucleo/operacoes/friso.js:420",
+     "ms": 319,
+     "parte": 0.027
+    },
+    {
+     "funcao": "indiceDeArestas procedural/nucleo/operacoes/arestas-em-grupos.js:150",
+     "ms": 314,
+     "parte": 0.026
+    },
+    {
+     "funcao": "wasm-function[179] wasm:/wasm/00210c7a:1",
+     "ms": 298,
+     "parte": 0.025
+    },
+    {
+     "funcao": "wasm-function[192] wasm:/wasm/00210c7a:1",
+     "ms": 298,
+     "parte": 0.025
+    },
+    {
+     "funcao": "wasm-function[43] wasm:/wasm/00210c7a:1",
+     "ms": 298,
+     "parte": 0.025
+    },
+    {
+     "funcao": "wasm-function[851] wasm:/wasm/00210c7a:1",
+     "ms": 298,
+     "parte": 0.025
+    },
+    {
+     "funcao": "valida procedural/nucleo/operacoes/refino-da-costura.js:86",
+     "ms": 296,
+     "parte": 0.025
+    },
+    {
+     "funcao": "wasm-function[378] wasm:/wasm/00210c7a:1",
+     "ms": 286,
+     "parte": 0.024
+    },
+    {
+     "funcao": "wasm-function[381] wasm:/wasm/00210c7a:1",
+     "ms": 284,
+     "parte": 0.024
+    },
+    {
+     "funcao": "wasm-function[600] wasm:/wasm/00210c7a:1",
+     "ms": 272,
+     "parte": 0.023
+    },
+    {
+     "funcao": "ponto procedural/nucleo/operacoes/booleanas.js:112",
+     "ms": 229,
+     "parte": 0.019
+    },
+    {
+     "funcao": "linhaDaCostura procedural/nucleo/operacoes/linha-da-costura.js:182",
+     "ms": 221,
+     "parte": 0.019
+    }
+   ]
+  }
+ }
+}

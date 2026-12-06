@@ -11,6 +11,7 @@ import { normalizarCorte } from '../../autoria/corte-de-plano.js';
 import { criarSelecaoBancada } from '../criar-selecao.js';
 import { alvosDeEnquadramento, escreverEstadoNaUrl, lerEstadoDaUrl } from '../estado-bancada.js';
 import { formatarNome } from '../formatar.js';
+import { liberarModeloQueSai } from './liberar-modelo.js';
 
 function mesmosNomes(a, b) {
   return a.length === b.length && a.every((nome, indice) => nome === b[indice]);
@@ -308,9 +309,12 @@ export function criarPecaEmCena({
     };
   }
 
-  function aplicarModelo(convertido, { preservarCamera = false, deAjuste = false } = {}) {
+  function aplicarModelo(convertido, { preservarCamera = false, deAjuste = false, comoPecaNova = false } = {}) {
+    /* a peça que entra como nova é encaixada no estúdio de novo, mesmo com o mesmo nome (a sessão nova que a captura manda à página aberta) */
+    if (comoPecaNova) colocacaoNoEstudio = null;
     if (modeloAtual) {
       modeloAtual.raiz.removeFromParent();
+      liberarModeloQueSai(modeloAtual.raiz, convertido.raiz);
       limparMarcadoresDoPar();
       if (controlador) controlador.destruir();
       if (selecao3d) selecao3d.destruir();

@@ -1,0 +1,887 @@
+{
+ "formato": "modelar.impressao-do-acervo@1",
+ "alvos": [
+  {
+   "alvo": "procedural/pecas/abajur-de-mesa/receita.js",
+   "passos": 35,
+   "faces": 1274,
+   "impressao": "65c4c4b1616abcd1e96aa8753d085696150fdc4a9e505c664a9793d10e57d10d"
+  },
+  {
+   "alvo": "procedural/pecas/alternador/receita.js",
+   "passos": 62,
+   "faces": 7658,
+   "impressao": "fea003029244529951f6b5e3c4176cacb049ec5cc45d0837f99771816398809a"
+  },
+  {
+   "alvo": "procedural/pecas/ambulancia/receita.js",
+   "passos": 178,
+   "faces": 942,
+   "impressao": "2c1a7211735a4a82cbcc7a2d9186a252779c31acd8a591e21bef920ad86694d9"
+  },
+  {
+   "alvo": "procedural/pecas/amortecedor-dianteiro/receita.js",
+   "passos": 38,
+   "faces": 4965,
+   "impressao": "c4b614fb83f12de08e97c8dcd3feb7232853973ba3d5a5cc28128439b477e9f0"
+  },
+  {
+   "alvo": "procedural/pecas/aviao/partes/asas/receita.js",
+   "passos": 153,
+   "faces": 5160,
+   "impressao": "b18a7ed755a06bd7800ca430508e601053254388703359ef647cd50609c3afa4"
+  },
+  {
+   "alvo": "procedural/pecas/aviao/partes/empenagem-horizontal/receita.js",
+   "passos": 90,
+   "faces": 7722,
+   "impressao": "ddd64e56f95a4812c0b259b5e23616f93eb853585548bceddf561f70a0d8128d"
+  },
+  {
+   "alvo": "procedural/pecas/aviao/partes/empenagem-vertical/receita.js",
+   "passos": 66,
+   "faces": 2796,
+   "impressao": "29fbd46b6f49f25bc46cad1f03057dec6537ef9e94ab65fcc1c9143220506e98"
+  },
+  {
+   "alvo": "procedural/pecas/aviao/partes/fuselagem/receita.js",
+   "passos": 132,
+   "faces": 2964,
+   "impressao": "6e0ef19632139bc0784d92e6acc081f6ec1032c12d6343b1557d16d0b3f0f3ee"
+  },
+  {
+   "alvo": "procedural/pecas/aviao/partes/helice/receita.js",
+   "passos": 16,
+   "faces": 5712,
+   "impressao": "798dbd733aba9cb66bd0e3d0d9fdaf73a9498ca655217fe614c10c1ff19b9c85"
+  },
+  {
+   "alvo": "procedural/pecas/aviao/partes/motor/receita.js",
+   "passos": 25,
+   "faces": 3368,
+   "impressao": "fed48fcd435a01b0e50593c4ffe1f73adf51609c6d564420b48d10b7ad98271d"
+  },
+  {
+   "alvo": "procedural/pecas/aviao/partes/trem-do-nariz/receita.js",
+   "passos": 113,
+   "faces": 3330,
+   "impressao": "baa609dc40fa11c165c717ca680f86f18ee11794a4ce92bf57ec716481e29a38"
+  },
+  {
+   "alvo": "procedural/pecas/aviao/partes/trens-principais/receita.js",
+   "passos": 193,
+   "faces": 5892,
+   "impressao": "2c17483fb41074b5e2ba5700fa13c98f3319ad647cf9bed798cff7864ffb29aa"
+  },
+  {
+   "alvo": "procedural/pecas/balcao-de-bar/receita.js",
+   "passos": 45,
+   "faces": 214,
+   "impressao": "6b80c7b8a446fdfd8f325e40ffc845e1dd55ca62a7f3ad48f8d236056ce435d8"
+  },
+  {
+   "alvo": "procedural/pecas/balcao-de-bar-escuro/receita.js",
+   "passos": 21,
+   "faces": 182,
+   "impressao": "adcc0e8e2ff3b864c4f244372124d2ae29f3f2eec053bbacaabaa112d88c9393"
+  },
+  {
+   "alvo": "procedural/pecas/balcao-em-l/receita.js",
+   "passos": 8,
+   "faces": 48,
+   "impressao": "e4960414e550f739bd680d83e9f8c3ebdfe1153cb4654081770117176223753f"
+  },
+  {
+   "alvo": "procedural/pecas/balcao-liso/receita.js",
+   "passos": 9,
+   "faces": 18,
+   "impressao": "fb8f245bcbf2bfc5e67255894e69a442185a87694e188a1620411bd5b8daa727"
+  },
+  {
+   "alvo": "procedural/pecas/bicicleta-urbana/receita.js",
+   "passos": 635,
+   "faces": 59261,
+   "impressao": "d867ee904d0893afd41ed5342f2976a88335084e71535931421701637f75e34f"
+  },
+  {
+   "alvo": "procedural/pecas/biela-de-motor/receita.js",
+   "passos": 30,
+   "faces": 4110,
+   "impressao": "0e8679c72264e2b00b079f577ef55c4860f7dc8eebf9f5e88913ca14883819eb"
+  },
+  {
+   "alvo": "procedural/pecas/braco-de-prova/partes/base/receita.js",
+   "passos": 32,
+   "faces": 650,
+   "impressao": "39184b23f1e3f8335b51d11f44bc7b440185e951edce61d6892f72a714eed7fb"
+  },
+  {
+   "alvo": "procedural/pecas/braco-de-prova/partes/elo1/receita.js",
+   "passos": 36,
+   "faces": 659,
+   "impressao": "71ebd0d6b082be03c89d96d0b9e9c7bb75350ae540c949b2e337ea5fe4a4114b"
+  },
+  {
+   "alvo": "procedural/pecas/braco-de-prova/partes/elo2/receita.js",
+   "passos": 33,
+   "faces": 427,
+   "impressao": "70dd0a7c52aa9cad4aa34ad1cd442d5059db492468611e2b8cea7ff44f670186"
+  },
+  {
+   "alvo": "procedural/pecas/braco-de-prova/partes/garfo/receita.js",
+   "passos": 27,
+   "faces": 516,
+   "impressao": "f162922fa6b60be0966545ad7e672da16ebf131865bba5114e27ae6fd547fa67"
+  },
+  {
+   "alvo": "procedural/pecas/braco-de-prova/partes/garra/receita.js",
+   "passos": 9,
+   "faces": 113,
+   "impressao": "ebc7475eaa5d011b79a61f227f7be00e2cef299c07920e1fa3aa1bcdd4a37824"
+  },
+  {
+   "alvo": "procedural/pecas/braco-de-prova/partes/motor-cotovelo/receita.js",
+   "passos": 16,
+   "faces": 172,
+   "impressao": "0e9f49ab61862394fcecee18fbffb0fdf56c607c0f69322bdcc457eda6893f7e"
+  },
+  {
+   "alvo": "procedural/pecas/braco-de-prova/partes/motor-ombro/receita.js",
+   "passos": 34,
+   "faces": 555,
+   "impressao": "1a252b608aa9f4648d0242db09b0733d53a4986b8d5f841469d700a1b0d02482"
+  },
+  {
+   "alvo": "procedural/pecas/braco-de-prova/partes/rolamento/receita.js",
+   "passos": 7,
+   "faces": 92,
+   "impressao": "ec892eafb634ea297da59050a243826d92cb5ea747ec9c5837e8ea20381ea62e"
+  },
+  {
+   "alvo": "procedural/pecas/braco-de-prova/partes/transmissao/receita.js",
+   "passos": 37,
+   "faces": 3150,
+   "impressao": "b559a79bc0868efb4765817ba21adf790cc47b4d93ae70d006a2d797bcd2b34b"
+  },
+  {
+   "alvo": "procedural/pecas/braco-robotico/partes/anel-antebraco/receita.js",
+   "passos": 6,
+   "faces": 680,
+   "impressao": "b418555b235000d8d2f08e4ff78ba91d6d8a7ef6b4671eef4044cf407042fc93"
+  },
+  {
+   "alvo": "procedural/pecas/braco-robotico/partes/anel-cintura/receita.js",
+   "passos": 6,
+   "faces": 680,
+   "impressao": "f9c53c23c52f607faa32bc109cb4aa7ed1e4f16f54dd95c875078908de87c5f3"
+  },
+  {
+   "alvo": "procedural/pecas/braco-robotico/partes/anel-punho-4/receita.js",
+   "passos": 6,
+   "faces": 680,
+   "impressao": "e0a99d994454954d5886c5fc0f2d8f07f553db31033774a78e238dfec71449ff"
+  },
+  {
+   "alvo": "procedural/pecas/braco-robotico/partes/anel-punho-5/receita.js",
+   "passos": 6,
+   "faces": 680,
+   "impressao": "e0a99d994454954d5886c5fc0f2d8f07f553db31033774a78e238dfec71449ff"
+  },
+  {
+   "alvo": "procedural/pecas/braco-robotico/partes/anel-punho-6/receita.js",
+   "passos": 6,
+   "faces": 680,
+   "impressao": "e0a99d994454954d5886c5fc0f2d8f07f553db31033774a78e238dfec71449ff"
+  },
+  {
+   "alvo": "procedural/pecas/braco-robotico/partes/antebraco/receita.js",
+   "passos": 10,
+   "faces": 6532,
+   "impressao": "6968afc6311375564c0f6964c5b14a5b67ee34a674ae23058f750e20e8d65a60"
+  },
+  {
+   "alvo": "procedural/pecas/braco-robotico/partes/base/receita.js",
+   "passos": 2187,
+   "faces": 59873,
+   "impressao": "4f3cfcf2d1cd941ea48356d161d38d24fdd5a82b290be690d0c7f1f220ec8f59"
+  },
+  {
+   "alvo": "procedural/pecas/braco-robotico/partes/braco/receita.js",
+   "passos": 10,
+   "faces": 6653,
+   "impressao": "9b24fba151fb3acf511da69312935a5fcb6884ebfd2d223a22d2706014a34331"
+  },
+  {
+   "alvo": "procedural/pecas/braco-robotico/partes/elo-punho-4/receita.js",
+   "passos": 8,
+   "faces": 3591,
+   "impressao": "ecc8b2570ba0cc64957e501fe46776854a3056367622a2587014434dd9308811"
+  },
+  {
+   "alvo": "procedural/pecas/braco-robotico/partes/elo-punho-5/receita.js",
+   "passos": 8,
+   "faces": 6659,
+   "impressao": "7b2f6d21406aeb5d74fdaa45a311be88754054b007295f1783a62c5043857e2d"
+  },
+  {
+   "alvo": "procedural/pecas/braco-robotico/partes/flange/receita.js",
+   "passos": 7,
+   "faces": 1584,
+   "impressao": "24da48fe678e8598043142a108faff4a65d158817bc3ed9e45a1df328661a0e7"
+  },
+  {
+   "alvo": "procedural/pecas/braco-robotico/partes/ombro/receita.js",
+   "passos": 8,
+   "faces": 13176,
+   "impressao": "f500301634bdd235cf8d981382b62504c255a65a2e0527f2da53d9c09f8ac843"
+  },
+  {
+   "alvo": "procedural/pecas/braco-robotico/partes/ombro-tambor/receita.js",
+   "passos": 13,
+   "faces": 2024,
+   "impressao": "295fba6ff2e7c6a0d303c909b741a1bf5095dc06de17e88cc952ff1e04a61189"
+  },
+  {
+   "alvo": "procedural/pecas/caminhao-bombeiro/receita.js",
+   "passos": 185,
+   "faces": 940,
+   "impressao": "4ed6d1138a9415390924e8c3dcacdc1197079921abdf3ac0b826d52ec6f94ff6"
+  },
+  {
+   "alvo": "procedural/pecas/caminhao-entrega/receita.js",
+   "passos": 136,
+   "faces": 2175,
+   "impressao": "7032b03347a583d4f6e6cbbcee66b56e9fab4320b81c139b529699711a164d2b"
+  },
+  {
+   "alvo": "procedural/pecas/caminhao-entrega-aberto/receita.js",
+   "passos": 147,
+   "faces": 1002,
+   "impressao": "933bca62b1199b1ff86bca39a3d0fab1cdf2785bffe7c7f3f3633fc7639e2b2e"
+  },
+  {
+   "alvo": "procedural/pecas/caminhao-lixo/receita.js",
+   "passos": 194,
+   "faces": 2248,
+   "impressao": "f3403f489e119ad73b6a19221c59ea434623b1afe697a53900e8fcd0465f1b67"
+  },
+  {
+   "alvo": "procedural/pecas/carenagem-de-prova/receita.js",
+   "passos": 3,
+   "faces": 34176,
+   "impressao": "32f1db604893a6523abe704f478056998734670170d5c140ae6cbd1611bc389d"
+  },
+  {
+   "alvo": "procedural/pecas/carrinho-de-mao/partes/cacamba/receita.js",
+   "passos": 18,
+   "faces": 29945,
+   "impressao": "7db5bf06c70936c696d50db5105eedafcb8df3b45583dd2808911b2bb95ff455"
+  },
+  {
+   "alvo": "procedural/pecas/carrinho-de-mao/partes/chassi/receita.js",
+   "passos": 27,
+   "faces": 3858,
+   "impressao": "064c5030fc6635dad57908aa661d59c870c12498d3a416c7193fec4ddfdc95e8"
+  },
+  {
+   "alvo": "procedural/pecas/carrinho-de-mao/partes/pes/receita.js",
+   "passos": 17,
+   "faces": 1040,
+   "impressao": "a8189aa95d8cd53561b9071087e1407f66929fdbe9b2001f829be02f4b179f6d"
+  },
+  {
+   "alvo": "procedural/pecas/carrinho-de-mao/partes/roda/receita.js",
+   "passos": 27,
+   "faces": 4928,
+   "impressao": "92813b8ec2f068d330df0939a2ace63f139b52f3b055100ddb0babb179205a6e"
+  },
+  {
+   "alvo": "procedural/pecas/carro-corrida/receita.js",
+   "passos": 107,
+   "faces": 1897,
+   "impressao": "b9dbbbb644e37f3d835a962ccce31d8207ef3f18c55fe8cd7134a620ec021bf0"
+  },
+  {
+   "alvo": "procedural/pecas/carro-corrida-futurista/receita.js",
+   "passos": 137,
+   "faces": 1034,
+   "impressao": "ffb3cf13a65def3d0821906b33a600053342471b6bed53bf32fce916f8b28b10"
+  },
+  {
+   "alvo": "procedural/pecas/carro-esportivo-hatch/receita.js",
+   "passos": 119,
+   "faces": 910,
+   "impressao": "baf2be5a2ccc56d2d2489c4c59790ba78de4313cb7dc841f780c367426e6429d"
+  },
+  {
+   "alvo": "procedural/pecas/carro-esportivo-sedan/receita.js",
+   "passos": 146,
+   "faces": 1454,
+   "impressao": "eda3b99177d4d15c6f9ae4e4a9a5586c8e3e89cfb43da39dfa6afafb224b80e3"
+  },
+  {
+   "alvo": "procedural/pecas/carro-fastback/partes/lataria/receita.js",
+   "passos": 10,
+   "faces": 123865,
+   "impressao": "af3adde92c9bb38e0a0a7447d93e2d1b0c32cb86abf041dd68b95d8f9d82f2fd"
+  },
+  {
+   "alvo": "procedural/pecas/carro-perua/receita.js",
+   "passos": 84,
+   "faces": 192,
+   "impressao": "f910c90867419fe3f4d7bc183830735e98466f6d739ed97bcb02a9e178e206b7"
+  },
+  {
+   "alvo": "procedural/pecas/carro-policia/receita.js",
+   "passos": 165,
+   "faces": 1474,
+   "impressao": "62301b23ff007a22dbe63432e16ac31d6c534db96c51638d812935f12dda5376"
+  },
+  {
+   "alvo": "procedural/pecas/carro-quadrado/partes/lataria/receita.js",
+   "passos": 86,
+   "faces": 35375,
+   "impressao": "a6e2acef5ad415f2319220716e8eab4dc773c2dedc86e83009621abd5471a5b1"
+  },
+  {
+   "alvo": "procedural/pecas/carro-sedan-angular/receita.js",
+   "passos": 67,
+   "faces": 189,
+   "impressao": "52a601bd107b5049ffd1236d345ac62a76be0871c6513d25313f826aec680c2e"
+  },
+  {
+   "alvo": "procedural/pecas/carro-sedan-classico/receita.js",
+   "passos": 145,
+   "faces": 1712,
+   "impressao": "5feba61ff397326f03f4f5da0fcd44dff5aebff230d86c70ee95496871f25a7c"
+  },
+  {
+   "alvo": "procedural/pecas/carro-sedan-compacto/receita.js",
+   "passos": 99,
+   "faces": 770,
+   "impressao": "0b131110236cd5eac3c379c3ea5ffbfafd5f3ffb7b46c57c9996366eee9d5d7a"
+  },
+  {
+   "alvo": "procedural/pecas/carro-suv/receita.js",
+   "passos": 139,
+   "faces": 928,
+   "impressao": "40360f2a5cb4ec7f877d2ddeac5d181e7a81c81fe3d1564237cbde0f8525fed8"
+  },
+  {
+   "alvo": "procedural/pecas/carro-suv-luxo/receita.js",
+   "passos": 130,
+   "faces": 673,
+   "impressao": "61978bce4bf6dcc7f2ca1887c9739652c3edda83df5b9567432fcef99027db33"
+  },
+  {
+   "alvo": "procedural/pecas/carro-taxi/receita.js",
+   "passos": 146,
+   "faces": 1497,
+   "impressao": "53efec3d20ee499f682e745c46856d57caed70328980ba05bb5cf99e4f167dad"
+  },
+  {
+   "alvo": "procedural/pecas/copo-de-vidro/receita.js",
+   "passos": 4,
+   "faces": 2368,
+   "impressao": "463f6d0cff3db80fe2b0d9efbcfc5ba78b8a0624b5c13e10f6e72478644db5e8"
+  },
+  {
+   "alvo": "procedural/pecas/disco-de-embreagem/receita.js",
+   "passos": 75,
+   "faces": 23824,
+   "impressao": "5416f98936e8bf57fbed4f732d2473a313d0d32581fd8aa5c13c7fc8183fbda7"
+  },
+  {
+   "alvo": "procedural/pecas/disco-de-freio-ventilado/receita.js",
+   "passos": 27,
+   "faces": 3671,
+   "impressao": "5f4b0c0a19297a2598e0d168d5c9ded303b196cbe290a2d61fb11244da7493bc"
+  },
+  {
+   "alvo": "procedural/pecas/empilhadeira/partes/alca/receita.js",
+   "passos": 9,
+   "faces": 1588,
+   "impressao": "3bcf8d5a2f747d7187ec11a354d47ab0db25e8ece6ed12dc3082c71d4c7e441d"
+  },
+  {
+   "alvo": "procedural/pecas/empilhadeira/partes/banco/receita.js",
+   "passos": 9,
+   "faces": 23088,
+   "impressao": "a83577d5e6f7a77f1a5a95c5df71e1c6988d00a0d5be6ace4ab191567bff66a0"
+  },
+  {
+   "alvo": "procedural/pecas/empilhadeira/partes/canal-interno/receita.js",
+   "passos": 10,
+   "faces": 49,
+   "impressao": "7fffb8667b2ff6ba8fb9c8bca4a07dc111306dbddde0143824487cb832ea7bfc"
+  },
+  {
+   "alvo": "procedural/pecas/empilhadeira/partes/carcaca/receita.js",
+   "passos": 181,
+   "faces": 30992,
+   "impressao": "9251324faeeb576a455ee23f45e8782fc2907510d3e520263794aa98c7e2a587"
+  },
+  {
+   "alvo": "procedural/pecas/empilhadeira/partes/carro/receita.js",
+   "passos": 24,
+   "faces": 96,
+   "impressao": "b95d5580bb9e239bd5af647f6c6007c1ff5a186618faba7430b75198fe02bf8d"
+  },
+  {
+   "alvo": "procedural/pecas/empilhadeira/partes/cilindro-elevacao/receita.js",
+   "passos": 14,
+   "faces": 212,
+   "impressao": "76bbe041c4ca352bb05732ebead51a410846684ab6baa260632247670e0bf238"
+  },
+  {
+   "alvo": "procedural/pecas/empilhadeira/partes/cilindro-inclinacao/receita.js",
+   "passos": 9,
+   "faces": 204,
+   "impressao": "f40920e66e2628b1a0ae35421e763afd765e4ab568522158a586b5e836c79a0c"
+  },
+  {
+   "alvo": "procedural/pecas/empilhadeira/partes/coluna-direcao/receita.js",
+   "passos": 37,
+   "faces": 369,
+   "impressao": "e2fee01de2d45e9b3a32bce629a7da99ef881c5f6e17bfa72a359043b157850c"
+  },
+  {
+   "alvo": "procedural/pecas/empilhadeira/partes/correntes/receita.js",
+   "passos": 11,
+   "faces": 24,
+   "impressao": "77028885b7ec06dc435046858e3669da2ef934f59150776327e795a254a45fde"
+  },
+  {
+   "alvo": "procedural/pecas/empilhadeira/partes/eixo-dianteiro/receita.js",
+   "passos": 18,
+   "faces": 1922,
+   "impressao": "e7435821e72f4e9a103ba2360275cd46ab8defa979ee28358212788c0b440de5"
+  },
+  {
+   "alvo": "procedural/pecas/empilhadeira/partes/eixo-traseiro/receita.js",
+   "passos": 39,
+   "faces": 2610,
+   "impressao": "d392b6cf2f5a2a239e57cf10edd7233b80d75e8bcd87f63ac2e10aaca908cc9d"
+  },
+  {
+   "alvo": "procedural/pecas/empilhadeira/partes/escape/receita.js",
+   "passos": 9,
+   "faces": 2819,
+   "impressao": "493b83d13fb7714315796be7a49e5050f708def018171cade8b067707ad92b0a"
+  },
+  {
+   "alvo": "procedural/pecas/empilhadeira/partes/garfo/receita.js",
+   "passos": 7,
+   "faces": 13,
+   "impressao": "1070378800183434f6668d723156b176472d0a88a40b048c2308539a731780ac"
+  },
+  {
+   "alvo": "procedural/pecas/empilhadeira/partes/glp/receita.js",
+   "passos": 31,
+   "faces": 4085,
+   "impressao": "b47784cae69732bbe677babad62cb92a7fa1d099405677319ed0984f460d7726"
+  },
+  {
+   "alvo": "procedural/pecas/empilhadeira/partes/protetor/receita.js",
+   "passos": 63,
+   "faces": 808,
+   "impressao": "592ad0c8e3b14cad9eecc086e7c56b2993b27244681efc8550f21de0bccef48e"
+  },
+  {
+   "alvo": "procedural/pecas/empilhadeira/partes/roda-dianteira/receita.js",
+   "passos": 26,
+   "faces": 8893,
+   "impressao": "7d280386857cbd94830df69de3ce0d30d6bf776ffb506df76167b6282a7ea19c"
+  },
+  {
+   "alvo": "procedural/pecas/empilhadeira/partes/roda-traseira/receita.js",
+   "passos": 26,
+   "faces": 8882,
+   "impressao": "f294d30dd069be70502a3791a14782e4c602e2dc6a31c82fbdacd1da62203f4a"
+  },
+  {
+   "alvo": "procedural/pecas/empilhadeira/partes/torre/receita.js",
+   "passos": 38,
+   "faces": 1014,
+   "impressao": "a3d2ab8d0ecd6725808f4d40fc1ed42ad1d21cf6df8e55c0d1f982a684780646"
+  },
+  {
+   "alvo": "procedural/pecas/empilhadeira/partes/volante/receita.js",
+   "passos": 15,
+   "faces": 778,
+   "impressao": "76174c503ed9682245b3f13707122865be916a16e3d14cc0b1e5780507fa9ad4"
+  },
+  {
+   "alvo": "procedural/pecas/escrivaninha-com-gaveta/receita.js",
+   "passos": 39,
+   "faces": 355,
+   "impressao": "a8efbff6eebc4144a70275809adf55cab833246f4b5b509238102101e06380c3"
+  },
+  {
+   "alvo": "procedural/pecas/esqueleto-humanoide/receita.js",
+   "passos": 156,
+   "faces": 2902,
+   "impressao": "7054499f68aeb76906e7f855e81b86c81c36c7c336ce1539be237e266a500d8d"
+  },
+  {
+   "alvo": "procedural/pecas/filtro-de-oleo/receita.js",
+   "passos": 16,
+   "faces": 4965,
+   "impressao": "199f97700167482a732ed3deb19bdefd432ebb4c9fcf9d8d915606cba51844b9"
+  },
+  {
+   "alvo": "procedural/pecas/freezer-horizontal/receita.js",
+   "passos": 56,
+   "faces": 316,
+   "impressao": "f63b955b087121ab793051276ef1c10b3f32da8dd7aa67ef426e1ed1480050be"
+  },
+  {
+   "alvo": "procedural/pecas/furgao/receita.js",
+   "passos": 131,
+   "faces": 1661,
+   "impressao": "fa0d4b2029e6b04dbc1d1ec0a3558dc4a98ee58494348e37624286f5749fe66e"
+  },
+  {
+   "alvo": "procedural/pecas/furgao-realista/receita.js",
+   "passos": 739,
+   "faces": 261195,
+   "impressao": "f36c6716055529f7f1e641376dbe0c603b807e1003ce3dd37e53d98baced83bc"
+  },
+  {
+   "alvo": "procedural/pecas/garrafa-de-vidro/receita.js",
+   "passos": 6,
+   "faces": 3686,
+   "impressao": "b923daa56a4b7460cf31d2a21a82d8a6f95b53fcaa4aa37cd70ffae7481388c8"
+  },
+  {
+   "alvo": "procedural/pecas/geladeira-compacta-branca/receita.js",
+   "passos": 38,
+   "faces": 485,
+   "impressao": "bd42c7dd066267810aac2f61c3ab9d9f2488cfe87f806a372ed744b0e0692ba6"
+  },
+  {
+   "alvo": "procedural/pecas/instalacao-solar/partes/casa/receita.js",
+   "passos": 157,
+   "faces": 8112,
+   "impressao": "930c765c06360e89cb13cf3cb656a836d76658f3d98ad6a89ce582d87b272d24"
+  },
+  {
+   "alvo": "procedural/pecas/instalacao-solar/partes/emenda/receita.js",
+   "passos": 18,
+   "faces": 450,
+   "impressao": "26752242a0747bf0039906a2a16284a9ac93fdf544cbe667f58fc375253ba555"
+  },
+  {
+   "alvo": "procedural/pecas/instalacao-solar/partes/grampo-intermediario/receita.js",
+   "passos": 15,
+   "faces": 308,
+   "impressao": "e6227e866e6e4bd5e0eb427af9c5132d922a72f864caaca91aca019c3c08cfd2"
+  },
+  {
+   "alvo": "procedural/pecas/instalacao-solar/partes/grampo-ponta-30/receita.js",
+   "passos": 25,
+   "faces": 520,
+   "impressao": "b2a61233c1287df3c545fc4e39f3571f7b02f331c89b8ba63a437b51b2c76a7c"
+  },
+  {
+   "alvo": "procedural/pecas/instalacao-solar/partes/grampo-ponta-40/receita.js",
+   "passos": 25,
+   "faces": 520,
+   "impressao": "2098ba7b9b303d6169527d3d4c1fed61aa81772207fe5f0bf74d0d144f41c196"
+  },
+  {
+   "alvo": "procedural/pecas/instalacao-solar/partes/haste/receita.js",
+   "passos": 27,
+   "faces": 572,
+   "impressao": "a8d64dbb302b37ffd8ba9c673e6257ddaec4d618a2cbc7d903aff713a13e498d"
+  },
+  {
+   "alvo": "procedural/pecas/instalacao-solar/partes/painel-30/receita.js",
+   "passos": 358,
+   "faces": 763,
+   "impressao": "7bf1e19fa0e6d15fee365cae1c0a6c87d109156443cf3d82d22cd71d655499a3"
+  },
+  {
+   "alvo": "procedural/pecas/instalacao-solar/partes/painel-40/receita.js",
+   "passos": 394,
+   "faces": 835,
+   "impressao": "c4dde30a38ffa2f62cdd7be9b96c2dd438e6863b12cc9a32e2c715ab87bafd01"
+  },
+  {
+   "alvo": "procedural/pecas/instalacao-solar/partes/perfil/receita.js",
+   "passos": 7,
+   "faces": 122,
+   "impressao": "406ec7db5a3d6ad0e6dfe033df6b288d3a3cd017165c40918c8d3d9a63c1f898"
+  },
+  {
+   "alvo": "procedural/pecas/instalacao-solar/partes/suporte-l/receita.js",
+   "passos": 17,
+   "faces": 850,
+   "impressao": "2f473dea85ad8c1060053ff975724a8d150e737e8d7f615e9422270b652bc5c0"
+  },
+  {
+   "alvo": "procedural/pecas/instalacao-solar/partes/telhado/receita.js",
+   "passos": 823,
+   "faces": 9530,
+   "impressao": "bdea8a7c00ddcfb9a8938e87a683146b9ce2cc1649d82c453929bc56cb7e0e2d"
+  },
+  {
+   "alvo": "procedural/pecas/jipe-aberto/receita.js",
+   "passos": 111,
+   "faces": 328,
+   "impressao": "d64013f537fc91fcd7a0b03ef5142313ecdc96b618e624b14e576455be6a83aa"
+  },
+  {
+   "alvo": "procedural/pecas/junta-do-cabecote/receita.js",
+   "passos": 41,
+   "faces": 14344,
+   "impressao": "a087b9fd91010a931b6d44d8c8463e59e74bdd180745b976bf89f2862f620d68"
+  },
+  {
+   "alvo": "procedural/pecas/kukri/receita.js",
+   "passos": 10,
+   "faces": 12179,
+   "impressao": "90e7ebd797f4af62affad9ff32e73a1dd6e5b1220862a8dd47018a9a7fbf55d6"
+  },
+  {
+   "alvo": "procedural/pecas/lava-loucas-compacta-branca/receita.js",
+   "passos": 55,
+   "faces": 353,
+   "impressao": "f45677f075dc167b571c62ce0d0f767816c1ac944dcbc57e6909e901540f9142"
+  },
+  {
+   "alvo": "procedural/pecas/lavadora-secadora-branca/receita.js",
+   "passos": 57,
+   "faces": 1616,
+   "impressao": "4315f77bd295b1335e4290dda3a3149e505291ab1594eaefad5d1fa41907b6f5"
+  },
+  {
+   "alvo": "procedural/pecas/mesa-de-centro-oval/receita.js",
+   "passos": 49,
+   "faces": 1038,
+   "impressao": "6d01e009d0bdbd76284e1a7964c0428f523de7ffef08c1fca22eba40ec5907a7"
+  },
+  {
+   "alvo": "procedural/pecas/mesa-de-jantar/receita.js",
+   "passos": 71,
+   "faces": 154,
+   "impressao": "0e6b4c406e3a635dabd3800f4159d5eece51c1636765de6926fa98ca0afaf019"
+  },
+  {
+   "alvo": "procedural/pecas/mesa-quadrada-escura/receita.js",
+   "passos": 51,
+   "faces": 274,
+   "impressao": "8963543b4af143afb18e1656ccf8c7bf68efb8d8965ac5e783bc9c0bf6867ba4"
+  },
+  {
+   "alvo": "procedural/pecas/micro-ondas-branco/receita.js",
+   "passos": 195,
+   "faces": 1063,
+   "impressao": "1a192491393522e29e7f082b8e2c0f9edc761ec0cb693eec1af77a0c225e46dd"
+  },
+  {
+   "alvo": "procedural/pecas/onibus-rodoviario/receita.js",
+   "passos": 225,
+   "faces": 676,
+   "impressao": "68340f7bd4e1576aed937842a17b6b2f2b6164ca99dfe5f0282994b298b9b07e"
+  },
+  {
+   "alvo": "procedural/pecas/onibus-urbano/receita.js",
+   "passos": 146,
+   "faces": 290,
+   "impressao": "9bb3031c328f2f8b5f1291461bb23d6397895c80520e0c17396d4ce7f6baea98"
+  },
+  {
+   "alvo": "procedural/pecas/picape-angular/receita.js",
+   "passos": 117,
+   "faces": 265,
+   "impressao": "02e1327a9434939944d19bf2e07a1cc46af057b2595912f346ff66dfa2dc9093"
+  },
+  {
+   "alvo": "procedural/pecas/picape-compacta/receita.js",
+   "passos": 150,
+   "faces": 1908,
+   "impressao": "6c1d554ae29e6a530b040af832a2578eaa630a0c330f0f9fd54ee42310c32589"
+  },
+  {
+   "alvo": "procedural/pecas/picape-plataforma/receita.js",
+   "passos": 166,
+   "faces": 1060,
+   "impressao": "b40c6e30fa53bd4fb71695b6088a27c4fa9acef0db72b5548b737b1d82092fa4"
+  },
+  {
+   "alvo": "procedural/pecas/pistao-de-motor/receita.js",
+   "passos": 19,
+   "faces": 2257,
+   "impressao": "860787b14dc94d9960d22186d015b31512798c745e7e8ffe94aed1a315b1cc7a"
+  },
+  {
+   "alvo": "procedural/pecas/poltrona-moderna-branca/receita.js",
+   "passos": 27,
+   "faces": 234,
+   "impressao": "efd436800eb85e77ec81757666a6af2b6deefd23e4c353af1a154861cf977657"
+  },
+  {
+   "alvo": "procedural/pecas/poltrona-vime-azul/receita.js",
+   "passos": 31,
+   "faces": 260,
+   "impressao": "daa4c69429d94b25231a73cfae9a15040eb037fed02616d742a1594c6eb1f00c"
+  },
+  {
+   "alvo": "procedural/pecas/poltrona-vime-roxa/receita.js",
+   "passos": 31,
+   "faces": 260,
+   "impressao": "6357dcb5f4deec97e3b38add905d53a37d44488c9d62505dcc80390fffca0605"
+  },
+  {
+   "alvo": "procedural/pecas/prato-fundo/receita.js",
+   "passos": 4,
+   "faces": 3600,
+   "impressao": "4b28c305c68ba830dd1dc531b3416e0b16180cc0648dea0762f951d3c336e952"
+  },
+  {
+   "alvo": "procedural/pecas/radiador/receita.js",
+   "passos": 45,
+   "faces": 21286,
+   "impressao": "1aa1afda74404ac4eeda98a83e7e634dfa096919735a584a43615f0404cee236"
+  },
+  {
+   "alvo": "procedural/pecas/robo-humanoide/partes/antebraco/receita.js",
+   "passos": 0,
+   "faces": 0,
+   "impressao": "51c1e5a7e95beb8f298c6c315bb8b4339ee0980dfc967ef965747afe44f6702a"
+  },
+  {
+   "alvo": "procedural/pecas/robo-humanoide/partes/braco/receita.js",
+   "passos": 0,
+   "faces": 0,
+   "impressao": "51c1e5a7e95beb8f298c6c315bb8b4339ee0980dfc967ef965747afe44f6702a"
+  },
+  {
+   "alvo": "procedural/pecas/robo-humanoide/partes/cotovelo/receita.js",
+   "passos": 0,
+   "faces": 0,
+   "impressao": "51c1e5a7e95beb8f298c6c315bb8b4339ee0980dfc967ef965747afe44f6702a"
+  },
+  {
+   "alvo": "procedural/pecas/robo-humanoide/partes/falange-distal/receita.js",
+   "passos": 0,
+   "faces": 0,
+   "impressao": "51c1e5a7e95beb8f298c6c315bb8b4339ee0980dfc967ef965747afe44f6702a"
+  },
+  {
+   "alvo": "procedural/pecas/robo-humanoide/partes/falange-media/receita.js",
+   "passos": 0,
+   "faces": 0,
+   "impressao": "51c1e5a7e95beb8f298c6c315bb8b4339ee0980dfc967ef965747afe44f6702a"
+  },
+  {
+   "alvo": "procedural/pecas/robo-humanoide/partes/falange-proximal/receita.js",
+   "passos": 0,
+   "faces": 0,
+   "impressao": "51c1e5a7e95beb8f298c6c315bb8b4339ee0980dfc967ef965747afe44f6702a"
+  },
+  {
+   "alvo": "procedural/pecas/robo-humanoide/partes/ombro/receita.js",
+   "passos": 0,
+   "faces": 0,
+   "impressao": "51c1e5a7e95beb8f298c6c315bb8b4339ee0980dfc967ef965747afe44f6702a"
+  },
+  {
+   "alvo": "procedural/pecas/robo-humanoide/partes/palma/receita.js",
+   "passos": 0,
+   "faces": 0,
+   "impressao": "51c1e5a7e95beb8f298c6c315bb8b4339ee0980dfc967ef965747afe44f6702a"
+  },
+  {
+   "alvo": "procedural/pecas/robo-humanoide/partes/polegar-base/receita.js",
+   "passos": 0,
+   "faces": 0,
+   "impressao": "51c1e5a7e95beb8f298c6c315bb8b4339ee0980dfc967ef965747afe44f6702a"
+  },
+  {
+   "alvo": "procedural/pecas/robo-humanoide/partes/punho/receita.js",
+   "passos": 0,
+   "faces": 0,
+   "impressao": "51c1e5a7e95beb8f298c6c315bb8b4339ee0980dfc967ef965747afe44f6702a"
+  },
+  {
+   "alvo": "procedural/pecas/roda-esportiva/receita.js",
+   "passos": 55,
+   "faces": 24748,
+   "impressao": "e73f7369f79f9adb20bcbde0681dbafe299862ab0ba477d232698c3cb7d1b01b"
+  },
+  {
+   "alvo": "procedural/pecas/sedan-chassi-e-lataria/partes/acessorios/receita.js",
+   "passos": 19,
+   "faces": 3640,
+   "impressao": "c524e26a5e34463fe5c2ee3371607e1ec6080fd51df4450c8e855cda889ac958"
+  },
+  {
+   "alvo": "procedural/pecas/sedan-chassi-e-lataria/partes/carroceria/receita.js",
+   "passos": 299,
+   "faces": 174595,
+   "impressao": "1ea54f2dbc97fd65f349f56658cfad513eabe493df227d2e3c3d6b436ed926ae"
+  },
+  {
+   "alvo": "procedural/pecas/sedan-chassi-e-lataria/partes/frente-e-traseira/receita.js",
+   "passos": 46,
+   "faces": 52442,
+   "impressao": "01194735b9247e7c4b79f4b8ec5172852073ebf1bf4ede0d4039d4684341b032"
+  },
+  {
+   "alvo": "procedural/pecas/sedan-chassi-e-lataria/partes/rodas/receita.js",
+   "passos": 121,
+   "faces": 11504,
+   "impressao": "c9f28add3933d2b11c2c8463fd08e48c9a8f985e770bd35a5efcb300a375d018"
+  },
+  {
+   "alvo": "procedural/pecas/sedan-chassi-e-lataria/partes/vidros/receita.js",
+   "passos": 25,
+   "faces": 1880,
+   "impressao": "a1be02c2717ac68fbf2c007a509602c80be28bb4a8389dcaaef70c78e0f39a3e"
+  },
+  {
+   "alvo": "procedural/pecas/suporte-tubo/receita.js",
+   "passos": 23,
+   "faces": 979,
+   "impressao": "656ab957aafb0ada18fbd27f5cc8c1f0db090b4848bf17a0935ddf1b14120714"
+  },
+  {
+   "alvo": "procedural/pecas/trator/receita.js",
+   "passos": 116,
+   "faces": 1654,
+   "impressao": "9eb871d0be77d70906b6cc3458e0af80d797dc78912c2e1c1c79716db9a55081"
+  },
+  {
+   "alvo": "procedural/pecas/trator-pa/receita.js",
+   "passos": 183,
+   "faces": 2229,
+   "impressao": "df4134b8890420435a7aa71e67d827449bb2ae75c2ea9049b6db3859e1e3be83"
+  },
+  {
+   "alvo": "procedural/pecas/trator-sirene/receita.js",
+   "passos": 171,
+   "faces": 1651,
+   "impressao": "60fab3266ac22c3dc4cbb8c22cafcf3bd52b462ff172869ff30dd19b46c9a93a"
+  },
+  {
+   "alvo": "procedural/pecas/turbocompressor/receita.js",
+   "passos": 59,
+   "faces": 7713,
+   "impressao": "76c39c1664d8249f6a6b8cece0337d406e54ebee1e783c2fdededb8351edb75c"
+  },
+  {
+   "alvo": "procedural/pecas/vaso-de-ceramica/receita.js",
+   "passos": 9,
+   "faces": 2476,
+   "impressao": "97229574e71a1bfbddf5218ecebd2f7c08b797adbec84af2e549dc6279f261ee"
+  },
+  {
+   "alvo": "procedural/pecas/vela-de-ignicao/receita.js",
+   "passos": 27,
+   "faces": 5894,
+   "impressao": "746a3c301a0fc7b1a7fda6388e57b90d6f12694fb1e4838dc127d0d2919eae03"
+  }
+ ]
+}

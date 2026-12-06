@@ -454,11 +454,68 @@ function triangularFace(face, preparo, destino, destinoNormais, destinoOrigens, 
   }
 }
 
+/* A MALHA TRIANGULADA POR GRUPO DE PARTES, GUARDADA PELA CHAVE (plano da reconstrução rápida, a malha por diferença). A conta cara
+   do adaptador é por face (a triangulação e a normal chapada) e por vértice (a normal suave, somada sobre as faces lisas que o tocam):
+   ela depende só das faces de um conjunto de partes que dividem vértices, e não do material. Com `memoria` (a da página, que vive
+   entre as capturas) e o neutro montado por partes (`CHAVES_DAS_PARTES`, de `src/autoria/neutro-por-partes.js`), o adaptador
+   junta as partes que dividem vértice num grupo, faz a conta de cada grupo uma vez por conteúdo (a chave é a das partes dele) e a
+   guarda; o lote de cada parte e material é montado de novo a cada vez, na mesma ordem das faces de sempre, com os materiais novos.
+   Sem `memoria`, a conta é a do neutro inteiro, num grupo só, e a montagem é a mesma. A soma da normal suave segue a ordem de
+   `neutro.F`, que o grupo mantém: o grupo dá os mesmos números que o neutro inteiro. */
+export const CHAVES_DAS_PARTES = Symbol.for('mecanifica.chavesDasPartes');
+const grupoDaFaceNaChave = (face) => (typeof face?.parte === 'string' && face.parte !== '' ? face.parte : '\u0000sem-parte');
+
+function trianguladasDoGrupo(neutro) {
+  const preparo = prepararFaces(neutro);
+  const suaves = normaisSuaves(neutro, preparo);
+  const posicoes = []; const normais = []; const origens = []; const vertices = [];
+  const intervalo = new Map();
+  for (const face of [...neutro.F.values()].sort((a, b) => a.id - b.id)) {
+    const inicio = posicoes.length;
+    triangularFace(face, preparo, posicoes, normais, origens, vertices, suaves);
+    intervalo.set(face.id, [inicio, posicoes.length]);
+  }
+  return { posicoes, normais, origens, vertices, intervalo };
+}
+
+/* o grupo de cada face e a chave de cada grupo, pelas partes que dividem vértice; null quando o neutro não traz as chaves das partes */
+function gruposDeTriangulacao(neutro) {
+  const chaves = neutro[CHAVES_DAS_PARTES];
+  if (!(chaves instanceof Map)) return null;
+  const pai = new Map();
+  const raiz = (x) => { let r = x; while (pai.get(r) !== r) r = pai.get(r); let y = x; while (pai.get(y) !== r) { const z = pai.get(y); pai.set(y, r); y = z; } return r; };
+  const dono = new Map();
+  for (const face of neutro.F.values()) {
+    const g = grupoDaFaceNaChave(face);
+    if (!pai.has(g)) pai.set(g, g);
+    for (const v of face.vs ?? []) {
+      const outro = dono.get(v);
+      if (outro === undefined) { dono.set(v, g); continue; }
+      const a = raiz(outro); const b = raiz(g);
+      if (a !== b) { if (a < b) pai.set(b, a); else pai.set(a, b); }
+    }
+  }
+  const membros = new Map();
+  for (const g of pai.keys()) { const r = raiz(g); if (!membros.has(r)) membros.set(r, []); membros.get(r).push(g); }
+  const chaveDe = new Map();
+  for (const lista of membros.values()) {
+    if (lista.some((g) => !chaves.has(g))) return null;
+    const chave = lista.sort().map((g) => `${g}=${chaves.get(g)}`).join('\n');
+    for (const g of lista) chaveDe.set(g, chave);
+  }
+  return chaveDe;
+}
+
+/** A memória do adaptador para a página que vive entre as capturas: a malha triangulada de cada grupo de partes, pela chave. */
+export function criarMemoriaDoAdaptador() {
+  return { grupos: new Map(), feitos: 0, guardados: 0 };
+}
+
 /**
  * Converte o estado neutro produzido por `nucleo()` em um grafo Three.js.
  * A identidade persistente vem de `face.parte`; UUIDs do Three.js nunca saem daqui.
  */
-export function adaptarThree(neutro, { materiais = {}, nome = 'peca-procedural' } = {}) {
+export function adaptarThree(neutro, { materiais = {}, nome = 'peca-procedural', memoria = null } = {}) {
   if (!neutro?.V || !neutro?.F) throw new Error('adaptarThree: estado neutro inválido');
   if (neutro.orfaos?.length) {
     const resumo = neutro.orfaos.slice(0, 3).map((o) => `${o.op}: ${o.motivo}`).join('; ');
@@ -470,8 +527,30 @@ export function adaptarThree(neutro, { materiais = {}, nome = 'peca-procedural' 
   raiz.userData = { tipo: 'peca-procedural', nome };
 
   const catalogo = normalizarMateriais(materiais);
-  const preparo = prepararFaces(neutro);
-  const suaves = normaisSuaves(neutro, preparo);
+  /* a triangulação de cada face, do grupo de partes guardado ou feito agora */
+  const chaveDoGrupo = memoria ? gruposDeTriangulacao(neutro) : null;
+  const daFace = new Map();
+  if (chaveDoGrupo) {
+    const facesDoGrupo = new Map();
+    for (const [id, face] of neutro.F) {
+      const chave = chaveDoGrupo.get(grupoDaFaceNaChave(face));
+      if (!facesDoGrupo.has(chave)) facesDoGrupo.set(chave, new Map());
+      facesDoGrupo.get(chave).set(id, face);
+    }
+    const usados = new Map();
+    for (const [chave, F] of facesDoGrupo) {
+      let dados = memoria.grupos.get(chave);
+      if (dados) memoria.guardados += 1;
+      else { dados = trianguladasDoGrupo({ V: neutro.V, F }); memoria.feitos += 1; }
+      usados.set(chave, dados);
+      for (const face of F.values()) daFace.set(face.id, dados);
+    }
+    /* a memória fica com os grupos desta peça */
+    memoria.grupos = usados;
+  } else {
+    const dados = trianguladasDoGrupo(neutro);
+    for (const face of neutro.F.values()) daFace.set(face.id, dados);
+  }
   const grupos = new Map();
   const facesSemParte = [];
   for (const face of [...neutro.F.values()].sort((a, b) => a.id - b.id)) {
@@ -484,7 +563,10 @@ export function adaptarThree(neutro, { materiais = {}, nome = 'peca-procedural' 
       lote = { parte, material, posicoes: [], normais: [], origens: [], vertices: [], faces: [] };
       grupos.set(chave, lote);
     }
-    triangularFace(face, preparo, lote.posicoes, lote.normais, lote.origens, lote.vertices, suaves);
+    const dados = daFace.get(face.id);
+    const [a, b] = dados.intervalo.get(face.id);
+    for (let i = a; i < b; i += 1) { lote.posicoes.push(dados.posicoes[i]); lote.normais.push(dados.normais[i]); }
+    for (let c = a / 3; c < b / 3; c += 1) { lote.origens.push(dados.origens[c]); lote.vertices.push(dados.vertices[c]); }
     lote.faces.push(face.id);
   }
 
