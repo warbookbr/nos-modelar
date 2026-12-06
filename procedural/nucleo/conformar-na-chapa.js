@@ -130,7 +130,7 @@ function resolverBaseVista(vista, sentido) {
 
 /* AS ESTRUTURAS DA CHAPA, FEITAS UMA VEZ POR CONTEÚDO (plano da reconstrução rápida, a geração dos passos por dependência). O raio, a grade do
    ponto mais próximo e as faces de cada vértice dependem só das faces escolhidas da chapa e dos vértices delas, e não da vista nem do
-   trilho; a receita que conforma vários frisos na mesma chapa as refazia a cada chamada (na lataria do carro, seis chamadas, uns 0,8 s cada,
+   trilho; a receita que conforma vários frisos na mesma chapa as refazia a cada chamada (na receita mais pesada do acervo, seis chamadas, uns 0,8 s cada,
    4,8 s de 20 s da geração). Elas ficam guardadas pela chave exata do conteúdo: os ids na ordem dada, os vértices de cada face e as
    coordenadas de cada vértice, comparados bit a bit com os da chamada anterior. Outra chapa com o mesmo conteúdo (o mesmo passo executado
    de novo) acha a mesma chave; a chapa alterada depois de usada acha outra. As estruturas só são lidas: o raio monta a grade dele
