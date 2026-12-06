@@ -10,7 +10,6 @@
 4. [menos polígonos na origem](2026-11-30-gaiola-rala-na-origem.md). Território: o furgão, a tolerância nas ferramentas de revolução e de perfil, o descrever. A receita, as ferramentas e a subdivisão com menos faces.
 5. [reconstrução rápida](2026-12-03-reconstrucao-rapida.md). Território: a ferramenta `reconstruir`, a execução e a importação da receita, a entrada de medida, a bancada, a guarda, o armazém e as chaves do planejador e o laço dos passos do núcleo. Uma ferramenta que refaz só o que mudou, na ordem certa, e a execução do zero ao menos 85% mais rápida.
 6. [instruções curtas](2026-12-04-instrucoes-curtas.md). Território: as skills fora de `criar-peca`, o revisor adversarial, o gate `instrucoes:check`, a medida das transcrições e os testes que leem as instruções. O corpo de cada skill e agente em até 500 palavras, o resto em arquivos de apoio abertos quando a situação pede, sem regra perdida e com ensaio pareado.
-7. [topologia ortogonal de vão em contorno](2026-11-24-topologia-ortogonal-de-vao-em-contorno.md). Território: o carro quadrado, a faixa de contorno, a gaiola por rede e a abertura por contorno. A lataria do carro quadrado igual à foto, cada correção aprovada pela pessoa.
 
 A lista está em ordem de prioridade. A ordem desempata quando dois planos precisam do mesmo arquivo: o de menor prioridade espera ou pede à pessoa que mude o território.
 
