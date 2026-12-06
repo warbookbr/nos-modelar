@@ -228,6 +228,11 @@ jobs:
         if: ${{ !cancelled() }}
         run: npm run rodadas:check
 
+      # A superfície de retalho de rede em código nas receitas do acervo, só como recurso provisório declarado pela pessoa em superficie-em-funcao.json.
+      - name: Superfície de retalho em código só declarada como provisória
+        if: ${{ !cancelled() }}
+        run: npm run superficie:check
+
       # O banco de provas e registro de custo mantém o documento de custo sincronizado
       # com o JSON de medições e objetos selecionados.
       - name: Banco de provas e registro de custo em dia com o JSON

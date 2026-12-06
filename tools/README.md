@@ -156,6 +156,7 @@ A bateria (`npm run gates`) ou o CI chama, e cada uma roda sozinha para conferir
 - `modelar/guardas/guarda-temas-e-visoes.mjs`
 - `modelar/guardas/guarda-tempo-do-descrever.mjs`
 - `modelar/guardas/rodar-guardas.mjs`
+- `modelar/guardas/superficie-em-funcao.mjs`
 - `modelar/origens-check.mjs`
 - `reguas-de-texto/reguas-de-texto.mjs`
 - `testes-lentos.mjs`
