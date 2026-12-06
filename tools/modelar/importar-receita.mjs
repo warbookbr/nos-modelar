@@ -16,6 +16,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { deserialize, serialize } from 'node:v8';
 import { redeEmContexto } from '../../procedural/nucleo/gaiola-captura.js';
 import { chaveExata } from '../../procedural/nucleo/memoria-de-pura.js';
+import { comMemoriaDaGeracao } from '../../procedural/nucleo/memoria-da-geracao.js';
+import { memoriaDaGeracaoEmPasta } from '../../procedural/nucleo/planejador/geracao-em-pasta.mjs';
 
 /* A ASSINATURA DAS FONTES (vinda de `entrada-de-medida.mjs`, que a reexporta). Fica aqui, e não lá, porque `importarReceita` a tira
    antes e depois de importar, e `entrada-de-medida.mjs` puxa o executor, o esboço e a bancada (pngjs, playwright, vite): o gerador do
@@ -296,7 +298,9 @@ function getterLidoUmaVez(gerar, campo, disco) {
     if (chave !== null && guardado?.chave === chave) return guardado.valor;
     const nome = disco && chave !== null ? nomeDosPassos(disco.chaveDasFontes, campo, chave) : null;
     const doDisco = nome ? lerPassosDoDisco(nome, disco.pasta) : null;
-    const valor = doDisco ? doDisco.valor : gerar.call(this);
+    /* A GERAÇÃO COM A MEMÓRIA DA GERAÇÃO (plano da reconstrução rápida, a superfície como dado): com os passos guardados em disco, as
+       ajudantes caras do núcleo que a geração chama com entrada só de dados (a rede da chapa) saem de `tmp/cache-da-geracao/` */
+    const valor = doDisco ? doDisco.valor : disco ? comMemoriaDaGeracao(memoriaDaGeracaoEmPasta(), () => gerar.call(this)) : gerar.call(this);
     /* a assinatura conferida de novo antes de gravar: a fonte salva depois da importação não recebe os passos do módulo velho */
     const aindaVale = () => typeof assinaturaAgora === 'function' && assinaturaAgora(disco.chaveDaReceita)?.chave === disco.chaveDasFontes;
     if (nome && !doDisco && aindaVale()) gravarPassosNoDisco(nome, valor, disco.pasta, prefixoDosPassos(disco.chaveDaReceita, campo));

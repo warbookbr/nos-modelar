@@ -11,7 +11,8 @@
  *     muda a forma de toda superfície de dupla curvatura e sai com aviso).
  *   nos: { nome: [x, y, z] | { curva, fracao } } ponto nomeado onde curvas se encontram; o nó { curva, fracao } fica sobre uma curva.
  *   retalhos: [{ nome, borda, divisoes?, superficie? }] borda são as curvas (ou { curva, de?, ate? }) que fecham o retalho, de três a oito lados;
- *     superficie: (pontoMm) => [x, y, z] projeta o miolo do retalho na superfície-guia real em vez do interpolador bilinear de Coons.
+ *     superficie: a superfície-guia declarada como dado ({ tipo, ... }, de `superficie-declarada.js`), que projeta o miolo do retalho nela em vez do
+ *     interpolador bilinear de Coons; a função (pontoMm) => [x, y, z] ainda vale, como recurso provisório, e a rede que a usa não se guarda entre processos.
  *   alinharSuperficie: true | { iteracoes?, fator?, toleranciaMm?, limiteDeslocamentoMm?, refinos?, toleranciaEntreVerticesMm? } aplica interpolação progressiva (PIA) nos vértices lisos
  *     pertencentes apenas a retalhos com `superficie` declarada (sem tocar vincos, cantos nem a simetria), compensando o encolhimento desigual de
  *     Catmull-Clark entre malhas de densidades diferentes; fora dela, `retalho.superficie` ainda mede o desvio na superfície limite e avisa em `desvioDeSuperficie`.
@@ -285,6 +286,8 @@
  * dependem da densidade, e por isso a receita não os cita: cita a curva, o nó ou o retalho. */
 
 import { alteracoesDaRede, assinaturaDaRede, capturarGaiolas, comAlteracoesNaRede, comDivisoesFixas, divisoesFixadas, registrarGaiola } from './gaiola-captura.js';
+import { anotarSuperficieEmFuncao, avaliadorDaSuperficie, ehSuperficieDeclarada } from './superficie-declarada.js';
+import { naMemoriaDaGeracao } from './memoria-da-geracao.js';
 import { curvaCentripeta, curvaMonotona } from './gaiola-interpolada.js';
 import { extraordinarios as extraordinariosDa } from './gaiola-aneis.js';
 import { alisarMioloNaNormal, LONGE_DA_FILEIRA, INCLINACAO_DA_FILEIRA } from './gaiola-por-rede-liso.js';
@@ -1058,7 +1061,14 @@ function diagnosticoDoPreenchimento(porRetalho) {
 
 /* ----------------------------------------------------------------- função */
 
+/* A REDE GUARDADA ENTRE PROCESSOS (plano da reconstrução rápida, a superfície como dado): com a memória da geração aberta pelo host e a
+   definição só de dados (as superfícies declaradas, sem função), a rede sai da memória pela chave do conteúdo da definição; `linha` e
+   `pontoDaCurva`, que a rede leva como função, são refeitas da definição quando alguém as chama (`memoria-da-geracao.js`). */
 export function gaiolaPorRede(definicaoDada) {
+  return naMemoriaDaGeracao('gaiolaPorRede', definicaoDada, () => gaiolaPorRedeCalculada(definicaoDada));
+}
+
+function gaiolaPorRedeCalculada(definicaoDada) {
   /* uma alteração de teste põe vinco em curvas e canto em nós da definição sem escrever na receita (a ferramenta de vincos), ou liga
      alisarSuperficie (a ferramenta do preenchimento, com { alisarSuperficie: true | { onda } }) */
   const alt = alteracoesDaRede();
@@ -1336,7 +1346,7 @@ export function gaiolaPorRede(definicaoDada) {
   const nomesDeRetalho = new Set();
   for (const [k, r] of definicao.retalhos.entries()) {
     exigirCampos(r, ['nome', 'borda', 'divisoes', 'superficie'], `o retalho ${k}`);
-    if (r.superficie != null && typeof r.superficie !== 'function') falha(`o retalho ${citar(r.nome ?? k)} declara superficie que não é função`);
+    if (r.superficie != null && typeof r.superficie !== 'function' && !ehSuperficieDeclarada(r.superficie)) falha(`o retalho ${citar(r.nome ?? k)} declara superficie que não é dado declarado ({ tipo, ... }, de superficie-declarada.js) nem função`);
     if (typeof r.nome !== 'string' || !r.nome) falha(`o retalho ${k} precisa de nome (texto não vazio)`);
     if (nomesDeRetalho.has(r.nome)) falha(`o nome de retalho ${citar(r.nome)} aparece mais de uma vez`);
     nomesDeRetalho.add(r.nome);
@@ -1366,7 +1376,10 @@ export function gaiolaPorRede(definicaoDada) {
       if (de === ate) falha(`o lado ${j + 1} do retalho ${citar(r.nome)} começa e termina no nó ${citar(de)}; o lado precisa ir de um nó a outro`);
       return { curva: l.curva, de, ate };
     });
-    retalhos.push({ nome: r.nome, lados, divisoes: r.divisoes ?? null, superficie: r.superficie ?? null });
+    /* a superfície declarada vira o avaliador dela, o mesmo para declarações de mesmo conteúdo; a função segue como veio (recurso provisório) */
+    const superficie = r.superficie == null ? null : typeof r.superficie === 'function' ? r.superficie : avaliadorDaSuperficie(r.superficie, `o retalho ${citar(r.nome)}`);
+    if (typeof superficie === 'function' && superficie === r.superficie) anotarSuperficieEmFuncao(r.nome);
+    retalhos.push({ nome: r.nome, lados, divisoes: r.divisoes ?? null, superficie });
   }
 
   /* ---- os arcos: a curva partida nos nós ---- */

@@ -13,6 +13,9 @@
  *   fechada?: booleano (padrão false) — indica se o contorno fecha em laço.
  *   fora: [nx, ny, nz] — sentido de referência da normal externa da superfície.
  *   projetar?: (ponto3d) => [x, y, z] | { ponto, normal } — projeta cada ponto deslocado sobre a superfície-guia.
+ *   superficieDosRetalhos?: a superfície-guia dos retalhos gerados, declarada como dado (`superficie-declarada.js`), no lugar da que a faixa
+ *     tira de `projetar` (o ponto de `projetar` arredondado a 1e-6 mm): a mesma superfície, com chave de conteúdo, e a rede que a recebe pode
+ *     ser guardada entre processos. Ela tem de ser a mesma conta de `projetar` com `arredondar: 6`; a faixa não confere.
  *   lado?: 'fora' | 'dentro' | 1 | -1 (padrão 'fora') — lado da curva no plano tangente para onde os anéis se expandem.
  *   faixas: [{ larguraMm, deslocamentoMm, vinco?, continuidade?, passo? }, ...] — estações do perfil transversal da borda para fora.
  *   deslocamentoBaseMm?: número (padrão 0) — deslocamento normal na própria curva base (multiplicado por `modulacao`).
@@ -31,6 +34,7 @@
  */
 
 import { curvaCentripeta } from './gaiola-interpolada.js';
+import { avaliadorDaSuperficie } from './superficie-declarada.js';
 
 const PASSO_DA_MODULACAO_MM = 25;
 
@@ -39,7 +43,7 @@ export const FICHA = Object.freeze({
   serve: 'gera anéis concêntricos de quadriláteros com perfil transversal livre, vincos, modulação longitudinal, aba interna e costura opcional de vão para composição em gaiolaPorRede',
   quando: 'relevos estampados ou moldados na própria chapa em volta de aberturas ou curvas de caráter antes do corte de painéis',
   unidades: 'mm (entrada e saída compatíveis com gaiolaPorRede)',
-  campos: ['nome', 'contorno', 'fechada', 'fora', 'projetar', 'lado', 'faixas', 'deslocamentoBaseMm', 'vincoBase', 'modulacao', 'passoDaModulacaoMm', 'abaInterna', 'anelDeAmortecimentoMm', 'vao', 'ancoras'],
+  campos: ['nome', 'contorno', 'fechada', 'fora', 'projetar', 'superficieDosRetalhos', 'lado', 'faixas', 'deslocamentoBaseMm', 'vincoBase', 'modulacao', 'passoDaModulacaoMm', 'abaInterna', 'anelDeAmortecimentoMm', 'vao', 'ancoras'],
   devolve: '{ nos, curvas, retalhos, cantos, curvaBase, curvaExterna, curvaAba, nosExternos, estatisticas, avisos }',
 });
 
@@ -209,6 +213,7 @@ export function faixaDeContornoNaRede({
   fechada = false,
   fora,
   projetar = null,
+  superficieDosRetalhos = null,
   lado = 'fora',
   faixas,
   deslocamentoBaseMm = 0,
@@ -415,9 +420,11 @@ export function faixaDeContornoNaRede({
   }
 
   /* ligações radiais entre anéis consecutivos em cada âncora + retalhos de 4 lados */
-  const superficieRetalho = projetar
+  /* a declarada vai à rede como dado (validada aqui, para a recusa dizer de onde veio); sem ela, a função tirada de `projetar` */
+  if (superficieDosRetalhos != null) avaliadorDaSuperficie(superficieDosRetalhos, `faixaDeContornoNaRede ${JSON.stringify(nome)}: superficieDosRetalhos`);
+  const superficieRetalho = superficieDosRetalhos ?? (projetar
     ? (p) => arredP(normalLocal(p, foraUnit, projetar).ponto)
-    : undefined;
+    : undefined);
   const anelAmortNeutro = amortMm > 0 && ultimaFaixa.deslocamentoMm === 0;
   if (amortMm > 0 && ultimaFaixa.larguraMm > 0 && amortMm < 0.5 * ultimaFaixa.larguraMm) {
     avisos.push({
