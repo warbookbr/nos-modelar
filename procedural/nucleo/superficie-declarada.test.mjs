@@ -9,6 +9,7 @@ import { deserialize, serialize } from 'node:v8';
 import { describe, expect, it } from 'vitest';
 import { curvaCentripeta } from './gaiola-interpolada.js';
 import { capturarGaiolas } from './gaiola-captura.js';
+import { naMemoriaDaGeracao } from './memoria-da-geracao.js';
 import { gaiolaPorRede } from './gaiola-por-rede.js';
 import { faixaDeContornoNaRede } from './faixa-de-contorno-na-rede.js';
 import { comMemoriaDaGeracao } from './memoria-da-geracao.js';
@@ -19,8 +20,8 @@ import { memoriaDaGeracaoEmPasta } from './planejador/geracao-em-pasta.mjs';
 const guias = [0, 1, 2, 3].map((j) => [400, 300, 200, 100, 0].map((x) => [x, -20 - 6 * j + 0.0003 * (x - 180) ** 2 * (1 + 0.2 * j), 60 * j + 0.05 * x]));
 
 /* a conta como a receita a escrevia à mão, com as guias e a seção pela Catmull-Rom centrípeta e a busca de 16 passos */
-function contaAMao(piso, casas = null, deslocamento = 0) {
-  const longas = guias.map((pts) => ({ pts, curva: curvaCentripeta(pts) }));
+function contaAMao(piso, casas = null, deslocamento = 0, gs = guias) {
+  const longas = gs.map((pts) => ({ pts, curva: curvaCentripeta(pts) }));
   const naGuia = ({ pts, curva }, t) => {
     if (t >= pts[0][0]) return [pts[0][1], pts[0][2]];
     const ult = pts[pts.length - 1];
@@ -92,13 +93,16 @@ describe('a faixa com a superfície dos retalhos declarada', () => {
   it('defeito plantado: os retalhos da faixa levam a declaração, e não a função tirada de projetar', () => {
     const decl = declarada(40, { arredondar: 6 });
     const base = { nome: 'borda', contorno: [[0, 0, 0], [50, 0, 50], [100, 0, 0]], fora: [0, 1, 0], lado: 'dentro', faixas: [{ larguraMm: 18, deslocamentoMm: 4 }, { larguraMm: 22, deslocamentoMm: 0 }], anelDeAmortecimentoMm: 20 };
-    const projetar = (p) => p;
+    const projetar = contaAMao(40);
     const comDado = faixaDeContornoNaRede({ ...base, projetar, superficieDosRetalhos: decl });
     const comFuncao = faixaDeContornoNaRede({ ...base, projetar });
     const sup = (f) => f.retalhos.map((r) => r.superficie).filter(Boolean);
     expect(sup(comFuncao).length).toBeGreaterThan(0);
     expect(sup(comDado)).toEqual(sup(comFuncao).map(() => decl));
     expect(() => faixaDeContornoNaRede({ ...base, superficieDosRetalhos: { tipo: 'nada' } })).toThrow(/superficieDosRetalhos/);
+    /* a declarada que não é a conta de projetar é recusada */
+    expect(() => faixaDeContornoNaRede({ ...base, projetar: (p) => p, superficieDosRetalhos: decl })).toThrow(/superficieDosRetalhos diverge de projetar/);
+    expect(() => faixaDeContornoNaRede({ ...base, projetar: contaAMao(41), superficieDosRetalhos: decl })).toThrow(/diverge de projetar/);
   });
 });
 
@@ -153,13 +157,99 @@ describe('a rede na memória da geração', () => {
       expect(readdirSync(pasta)).toHaveLength(0);
       expect(b.ler('f', 'k1')).toBeNull();
       /* o teto: dos três, sai o de uso mais antigo, e a leitura renova o uso */
-      const c = mem('v3', 3 * serialize({ formato: 'mecanifica.resultado-da-geracao@1', versao: 'v3', nome: 'f', chave: 'k0', valor: { x: 'a'.repeat(1000) } }).length);
-      for (const k of ['k1', 'k2', 'k3']) c.gravar('f', k, { x: 'a'.repeat(1000) });
+      const solta = mem('v3');
+      for (const k of ['k1', 'k2', 'k3']) solta.gravar('f', k, { x: 'a'.repeat(1000) });
+      const soma = readdirSync(pasta).reduce((t, n) => t + readFileSync(join(pasta, n)).length, 0);
+      const c = mem('v3', soma);
       for (const [i, n] of readdirSync(pasta).entries()) utimesSync(join(pasta, n), 1000 + i, 1000 + i);
       expect(c.ler('f', 'k1')).not.toBeNull();
       c.gravar('f', 'k4', { x: 'a'.repeat(1000) });
       expect(['k1', 'k2', 'k3', 'k4'].filter((k) => c.ler('f', k) !== null)).toHaveLength(3);
       expect(c.ler('f', 'k1')).not.toBeNull();
+    } finally {
+      rmSync(pasta, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('a revisão da superfície como dado', () => {
+  /* grade 2 x 2: p1 e p3 declaram X, p2 e p4 declaram Y; o nó do meio é dos quatro */
+  const X = declarada(40); const Y = declarada(40, { arredondar: 2 });
+  const grade = () => {
+    const naPele = avaliadorDaSuperficie(X);
+    const nos = {}; for (let i = 0; i <= 2; i += 1) for (let j = 0; j <= 2; j += 1) nos[`N${i}${j}`] = naPele([40 + 160 * i, 0, 50 + 80 * j]);
+    const curvas = [];
+    for (let j = 0; j <= 2; j += 1) curvas.push({ nome: `h${j}`, pontos: [`N0${j}`, `N1${j}`, `N2${j}`] });
+    for (let i = 0; i <= 2; i += 1) curvas.push({ nome: `v${i}`, pontos: [`N${i}0`, `N${i}1`, `N${i}2`] });
+    const retalho = (nome, i, j, superficie) => ({ nome, borda: [{ curva: `h${j}`, de: `N${i}${j}`, ate: `N${i + 1}${j}` }, { curva: `v${i + 1}`, de: `N${i + 1}${j}`, ate: `N${i + 1}${j + 1}` }, { curva: `h${j + 1}`, de: `N${i + 1}${j + 1}`, ate: `N${i}${j + 1}` }, { curva: `v${i}`, de: `N${i}${j + 1}`, ate: `N${i}${j}` }], superficie });
+    return { passo: 30, fora: [0, 1, 0], alinharSuperficie: true, nos, curvas, retalhos: [retalho('p1', 0, 0, X), retalho('p2', 1, 0, Y), retalho('p3', 1, 1, structuredClone(X)), retalho('p4', 0, 1, structuredClone(Y))] };
+  };
+
+  it('defeito plantado: a rede não depende do que a memória dos avaliadores esqueceu antes dela', () => {
+    const limpa = dadosDaRede(gaiolaPorRede(grade()));
+    /* esvazia a memória dos avaliadores, põe X como o mais velho dela e deixa Y fora: no meio da rede, Y entra e tira X */
+    const outra = (k) => avaliadorDaSuperficie(declarada(1000 + k));
+    for (let k = 0; k < 64; k += 1) outra(k);
+    avaliadorDaSuperficie(X);
+    for (let k = 64; k < 127; k += 1) outra(k);
+    expect(dadosDaRede(gaiolaPorRede(grade()))).toBe(limpa);
+  });
+
+  it('defeito plantado: linha e pontoDaCurva da rede lida da memória não herdam o contexto de quem chama nem a definição mudada depois', () => {
+    const m = new Map();
+    const memoria = { ler: (n, c) => (m.has(c) ? deserialize(m.get(c)) : null), gravar: (n, c, v) => { m.set(c, serialize(v)); } };
+    const direta = gaiolaPorRede(rede(declarada(40)));
+    comMemoriaDaGeracao(memoria, () => gaiolaPorRede(rede(declarada(40))));
+    const definicao = rede(declarada(40));
+    const quente = comMemoriaDaGeracao(memoria, () => gaiolaPorRede(definicao));
+    definicao.nos.A[1] -= 25;
+    const { resultado, gaiolas } = capturarGaiolas(() => quente.pontoDaCurva('esquerda', 0.4));
+    expect(resultado).toEqual(direta.pontoDaCurva('esquerda', 0.4));
+    expect(gaiolas).toHaveLength(0);
+    expect(quente.linha('esquerda')).toEqual(direta.linha('esquerda'));
+  });
+
+  it('defeito plantado: o registro sem as funções, ou com chave fora do lugar, é tratado como ausente, e a conta é feita', () => {
+    for (const ruim of [{ chaves: ['a'], dados: { a: 1 } }, { chaves: ['a', 'b'], funcoes: [], dados: { a: 1 } }, { chaves: 'a', funcoes: [], dados: {} }]) {
+      let contas = 0;
+      const r = comMemoriaDaGeracao({ ler: () => ruim, gravar() {} }, () => naMemoriaDaGeracao('f', { x: 1 }, (e) => { contas += 1; return { a: e.x + 1 }; }));
+      expect(r).toEqual({ a: 2 });
+      expect(contas).toBe(1);
+    }
+  });
+
+  it('defeito plantado: a guia que vai e volta é recusada, e a seção de altura constante dá o que a conta à mão dá', () => {
+    const vaiEVolta = guias.map((g) => [g[0], g[2], g[1], g[3], g[4]]);
+    expect(() => avaliadorDaSuperficie({ ...declarada(40), guias: vaiEVolta })).toThrow(/estritamente monótono ponto a ponto/);
+    const planas = guias.map((g, j) => g.map(([x, s]) => [x, s - 3 * j, 100]));
+    const amao = contaAMao(-1e9, null, 0, planas);
+    const dado = avaliadorDaSuperficie({ ...declarada(-1e9), guias: planas });
+    for (const z of [40, 100, 160]) for (const x of [30, 200, 370]) expect(dado([x, 0, z])).toEqual(amao([x, 0, z]));
+  });
+
+  it('defeito plantado: a pasta não serve o arquivo corrompido, tira o .parcial velho e conta o novo no teto', () => {
+    const pasta = mkdtempSync(join(tmpdir(), 'geracao-revisao-'));
+    try {
+      const mem = (teto = 1e9) => memoriaDaGeracaoEmPasta({ pasta, versao: 'v9', versaoNoDisco: () => 'v9', teto });
+      const a = mem();
+      a.gravar('f', 'k1', { x: 'a'.repeat(200) });
+      const [arquivo] = readdirSync(pasta);
+      const bytes = readFileSync(join(pasta, arquivo));
+      const k = bytes.lastIndexOf(Buffer.from('aaaa'));
+      bytes[k] = 'b'.charCodeAt(0);
+      writeFileSync(join(pasta, arquivo), bytes);
+      expect(a.ler('f', 'k1')).toBeNull();
+      expect(readdirSync(pasta)).toEqual([]);
+      /* o .parcial velho sai; o novo conta no teto e tira o .v8 de uso mais antigo */
+      writeFileSync(join(pasta, 'velho.v8.1.parcial'), Buffer.alloc(10));
+      utimesSync(join(pasta, 'velho.v8.1.parcial'), 1000, 1000);
+      a.gravar('f', 'k2', { x: 1 });
+      expect(readdirSync(pasta).filter((n) => n.endsWith('.parcial'))).toEqual([]);
+      const tamanho = readFileSync(join(pasta, readdirSync(pasta)[0])).length;
+      writeFileSync(join(pasta, 'novo.v8.2.parcial'), Buffer.alloc(tamanho));
+      const b = mem(2 * tamanho + 5);
+      b.gravar('f', 'k3', { x: 2 });
+      expect(readdirSync(pasta).filter((n) => n.endsWith('.v8')).length).toBe(1);
     } finally {
       rmSync(pasta, { recursive: true, force: true });
     }

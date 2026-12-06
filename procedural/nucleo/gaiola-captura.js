@@ -71,3 +71,12 @@ export function alteracoesDaRede() {
 export function redeEmContexto() {
   return capturando !== null || fixadas !== null || alteracoes !== null;
 }
+
+/** foraDeContexto(fn) -> o que `fn` devolve, sem captura, sem divisões fixadas e sem alteração de teste: a rede montada dentro dela depende só
+ *  da definição (a rede refeita sob demanda da memória da geração, `memoria-da-geracao.js`, que não pode herdar o contexto de quem a chama). */
+export function foraDeContexto(fn) {
+  const antes = [capturando, fixadas, alteracoes];
+  capturando = null; fixadas = null; alteracoes = null;
+  try { return fn(); } finally { [capturando, fixadas, alteracoes] = antes; }
+}
+

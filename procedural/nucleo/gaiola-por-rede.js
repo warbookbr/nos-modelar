@@ -288,6 +288,7 @@
 import { alteracoesDaRede, assinaturaDaRede, capturarGaiolas, comAlteracoesNaRede, comDivisoesFixas, divisoesFixadas, registrarGaiola } from './gaiola-captura.js';
 import { anotarSuperficieEmFuncao, avaliadorDaSuperficie, ehSuperficieDeclarada } from './superficie-declarada.js';
 import { naMemoriaDaGeracao } from './memoria-da-geracao.js';
+import { chaveExata } from './memoria-de-pura.js';
 import { curvaCentripeta, curvaMonotona } from './gaiola-interpolada.js';
 import { extraordinarios as extraordinariosDa } from './gaiola-aneis.js';
 import { alisarMioloNaNormal, LONGE_DA_FILEIRA, INCLINACAO_DA_FILEIRA } from './gaiola-por-rede-liso.js';
@@ -1065,7 +1066,7 @@ function diagnosticoDoPreenchimento(porRetalho) {
    definição só de dados (as superfícies declaradas, sem função), a rede sai da memória pela chave do conteúdo da definição; `linha` e
    `pontoDaCurva`, que a rede leva como função, são refeitas da definição quando alguém as chama (`memoria-da-geracao.js`). */
 export function gaiolaPorRede(definicaoDada) {
-  return naMemoriaDaGeracao('gaiolaPorRede', definicaoDada, () => gaiolaPorRedeCalculada(definicaoDada));
+  return naMemoriaDaGeracao('gaiolaPorRede', definicaoDada, gaiolaPorRedeCalculada);
 }
 
 function gaiolaPorRedeCalculada(definicaoDada) {
@@ -1344,6 +1345,9 @@ function gaiolaPorRedeCalculada(definicaoDada) {
   if (!Array.isArray(definicao.retalhos) || !definicao.retalhos.length) falha('retalhos precisa ser lista não vazia de { nome, borda }');
   const retalhos = [];
   const nomesDeRetalho = new Set();
+  /* as superfícies declaradas desta rede pelo conteúdo: o vértice entre retalhos de mesma declaração vê uma superfície só, seja qual for o
+     histórico do processo (o avaliador de `avaliadorDaSuperficie` vem de uma memória que pode ter esquecido a declaração no meio da rede) */
+  const superficiesDaRede = new Map();
   for (const [k, r] of definicao.retalhos.entries()) {
     exigirCampos(r, ['nome', 'borda', 'divisoes', 'superficie'], `o retalho ${k}`);
     if (r.superficie != null && typeof r.superficie !== 'function' && !ehSuperficieDeclarada(r.superficie)) falha(`o retalho ${citar(r.nome ?? k)} declara superficie que não é dado declarado ({ tipo, ... }, de superficie-declarada.js) nem função`);
@@ -1377,8 +1381,13 @@ function gaiolaPorRedeCalculada(definicaoDada) {
       return { curva: l.curva, de, ate };
     });
     /* a superfície declarada vira o avaliador dela, o mesmo para declarações de mesmo conteúdo; a função segue como veio (recurso provisório) */
-    const superficie = r.superficie == null ? null : typeof r.superficie === 'function' ? r.superficie : avaliadorDaSuperficie(r.superficie, `o retalho ${citar(r.nome)}`);
-    if (typeof superficie === 'function' && superficie === r.superficie) anotarSuperficieEmFuncao(r.nome);
+    let superficie = r.superficie ?? null;
+    if (superficie !== null && typeof superficie !== 'function') {
+      const chave = chaveExata(superficie);
+      if (!superficiesDaRede.has(chave)) superficiesDaRede.set(chave, avaliadorDaSuperficie(superficie, `o retalho ${citar(r.nome)}`));
+      superficie = superficiesDaRede.get(chave);
+    }
+    if (typeof r.superficie === 'function') anotarSuperficieEmFuncao(r.nome);
     retalhos.push({ nome: r.nome, lados, divisoes: r.divisoes ?? null, superficie });
   }
 

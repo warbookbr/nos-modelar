@@ -52,7 +52,11 @@ function lerSecoesPorGuias(d, onde) {
   d.guias.forEach((g, k) => {
     if (!Array.isArray(g) || g.length < 2) falha(`${onde}: a guia ${k} precisa de dois ou mais pontos [parametro, saida, altura]`);
     g.forEach((p, i) => { if (!Array.isArray(p) || p.length !== 3 || !p.every(ehNumero)) falha(`${onde}: o ponto ${i} da guia ${k} precisa ser [parametro, saida, altura] finitos, e veio ${JSON.stringify(p)}`); });
-    if (g[0][0] === g[g.length - 1][0]) falha(`${onde}: a guia ${k} começa e termina no mesmo parâmetro (${g[0][0]}); o parâmetro precisa ser monótono ao longo dela`);
+    /* o parâmetro estritamente monótono, ponto a ponto: a guia que vai e volta tem dois pontos no mesmo parâmetro, e a busca acharia um deles */
+    const sinal = Math.sign(g[1][0] - g[0][0]);
+    for (let i = 1; i < g.length; i += 1) {
+      if (sinal === 0 || Math.sign(g[i][0] - g[i - 1][0]) !== sinal) falha(`${onde}: o parâmetro da guia ${k} precisa ser estritamente monótono ponto a ponto, e vai de ${g[i - 1][0]} a ${g[i][0]} entre os pontos ${i - 1} e ${i}`);
+    }
   });
   if (d.pisoDaAltura != null && !ehNumero(d.pisoDaAltura)) falha(`${onde}: pisoDaAltura precisa ser número finito, e veio ${JSON.stringify(d.pisoDaAltura)}`);
   if (d.deslocamentoDoParametro != null && !ehNumero(d.deslocamentoDoParametro)) falha(`${onde}: deslocamentoDoParametro precisa ser número finito, e veio ${JSON.stringify(d.deslocamentoDoParametro)}`);
@@ -89,7 +93,8 @@ function avaliadorDeSecoesPorGuias({ eixos, guias, piso, deslocamento, iteracoes
   const saidaEm = (t, h) => {
     const pts = feitas.map((g) => naGuia(g, t));
     const ult = pts[pts.length - 1];
-    const sobe = pts[0][1] < ult[1];
+    /* a seção de altura constante segue a regra da que sobe: até a altura, o primeiro par; acima dela, o último */
+    const sobe = !(pts[0][1] > ult[1]);
     if (sobe ? h <= pts[0][1] : h >= pts[0][1]) return pts[0][0];
     if (sobe ? h >= ult[1] : h <= ult[1]) return ult[0];
     const secao = curvaCentripeta(pts, 'secao');

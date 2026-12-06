@@ -421,7 +421,20 @@ export function faixaDeContornoNaRede({
 
   /* ligações radiais entre anéis consecutivos em cada âncora + retalhos de 4 lados */
   /* a declarada vai à rede como dado (validada aqui, para a recusa dizer de onde veio); sem ela, a função tirada de `projetar` */
-  if (superficieDosRetalhos != null) avaliadorDaSuperficie(superficieDosRetalhos, `faixaDeContornoNaRede ${JSON.stringify(nome)}: superficieDosRetalhos`);
+  if (superficieDosRetalhos != null) {
+    const declarada = avaliadorDaSuperficie(superficieDosRetalhos, `faixaDeContornoNaRede ${JSON.stringify(nome)}: superficieDosRetalhos`);
+    /* a declarada tem de ser a conta de `projetar` (arredondada): conferida nos pontos do contorno e no meio de cada trecho, bit a bit */
+    if (projetar) {
+      const amostras = [...contorno];
+      for (let k = 0; k + 1 < contorno.length; k += 1) amostras.push(contorno[k].map((c, e) => (c + contorno[k + 1][e]) / 2));
+      for (const p of amostras) {
+        const a = declarada(p); const b = arredP(normalLocal(p, foraUnit, projetar).ponto);
+        if (a.some((c, e) => !Object.is(c, b[e]))) {
+          throw new ErroFaixaDeContorno(`superficieDosRetalhos diverge de projetar no ponto [${p.join(', ')}]: a declarada dá [${a.join(', ')}] e projetar dá [${b.join(', ')}]; declare a mesma superfície de projetar, com arredondar: 6`, { motivo: 'superficie-diverge-de-projetar' });
+        }
+      }
+    }
+  }
   const superficieRetalho = superficieDosRetalhos ?? (projetar
     ? (p) => arredP(normalLocal(p, foraUnit, projetar).ponto)
     : undefined);

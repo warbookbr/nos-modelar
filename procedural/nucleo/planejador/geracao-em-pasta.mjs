@@ -2,7 +2,8 @@
  * a superfície como dado). Só roda em Node; o núcleo não importa este arquivo.
  *
  * Cada resultado guardado é um arquivo `<marca da versão>-<nome>-<resumo da chave>.v8`, com a versão do código que o gerou e a chave inteira
- * dentro, conferidas na leitura: o resultado de outro código ou de outra entrada nunca é servido. A gravação é ao lado e renomeada, a leitura
+ * dentro, conferidas na leitura, e o valor com o resumo do conteúdo dele: o resultado de outro código, de outra entrada ou de um arquivo
+ * corrompido nunca é servido. A gravação é ao lado e renomeada, a leitura
  * renova a data do arquivo, e a pasta fica sob `teto` bytes: passou dele, saem os arquivos de uso mais antigo; o que é de outra versão sai na
  * primeira memória aberta. O processo de vida longa cujo código no disco mudou depois da importação só lê. Um erro do disco ou da
  * serialização não muda nada: o resultado não é guardado ou não é lido, e a ajudante calcula. */
@@ -11,13 +12,14 @@ import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, uti
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { deserialize, serialize } from 'node:v8';
-import { marcaDaVersao } from './memoria-em-armazem.js';
+import { marcaDaVersao, PARCIAL_ABANDONADO_MS } from './memoria-em-armazem.js';
 import { versaoDoCodigoNoDisco } from './versao-do-codigo.mjs';
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 export const PASTA_DA_GERACAO = join(RAIZ, 'tmp', 'cache-da-geracao');
 export const TETO_DA_GERACAO_BYTES = 256 * 1024 * 1024;
-const FORMATO = 'mecanifica.resultado-da-geracao@1';
+const FORMATO = 'mecanifica.resultado-da-geracao@2';
+const resumo = (bytes) => createHash('sha256').update(bytes).digest('hex');
 /* a versão do código que o processo carregou; sem ela (o disco sem os pacotes, por exemplo), não há memória, e a geração calcula */
 let VERSAO_NA_IMPORTACAO = null;
 try { VERSAO_NA_IMPORTACAO = versaoDoCodigoNoDisco(); } catch { VERSAO_NA_IMPORTACAO = null; }
@@ -40,12 +42,20 @@ export function memoriaDaGeracaoEmPasta({ pasta = PASTA_DA_GERACAO, teto = TETO_
       if (/^v[0-9a-f]{12}-/.test(n) && !n.startsWith(`${marca}-`) && !n.endsWith('.parcial')) { try { rmSync(join(pasta, n), { force: true }); estatisticas.apagados += 1; } catch { /* outro processo */ } }
     }
   }
+  /* o teto conta também os `.parcial` (a gravação em curso, ou o resto de um processo que morreu no meio); o que passou de cinco minutos sai */
   const limitar = () => {
     const arquivos = [];
     let soma = 0;
+    const agora = Date.now();
     for (const n of listar()) {
-      if (!n.endsWith('.v8')) continue;
-      try { const s = statSync(join(pasta, n)); arquivos.push({ n, tamanho: s.size, uso: s.mtimeMs }); soma += s.size; } catch { /* apagado no meio */ }
+      const parcial = n.endsWith('.parcial');
+      if (!n.endsWith('.v8') && !parcial) continue;
+      try {
+        const s = statSync(join(pasta, n));
+        if (parcial && agora - s.mtimeMs > PARCIAL_ABANDONADO_MS) { rmSync(join(pasta, n), { force: true }); estatisticas.apagados += 1; continue; }
+        soma += s.size;
+        if (!parcial) arquivos.push({ n, tamanho: s.size, uso: s.mtimeMs });
+      } catch { /* apagado no meio */ }
     }
     arquivos.sort((a, b) => a.uso - b.uso || (a.n < b.n ? -1 : 1));
     for (const a of arquivos) {
@@ -60,18 +70,21 @@ export function memoriaDaGeracaoEmPasta({ pasta = PASTA_DA_GERACAO, teto = TETO_
       const arquivo = join(pasta, nomeDe(nome, chave));
       let bytes;
       try { bytes = readFileSync(arquivo); } catch { return null; }
+      /* o valor vai em bytes com o resumo dele: o arquivo corrompido, ou cortado, não confere e sai, e a ajudante calcula de novo */
       try {
         const v = deserialize(bytes);
         if (v?.formato !== FORMATO || v.versao !== versao || v.nome !== nome || v.chave !== chave) return null;
+        if (!(v.valor instanceof Uint8Array) || resumo(v.valor) !== v.resumo) throw new Error('resumo não confere');
+        const valor = deserialize(v.valor);
         try { const agora = new Date(); utimesSync(arquivo, agora, agora); } catch { /* outro processo o apagou */ }
         estatisticas.lidos += 1;
-        return v.valor;
-      } catch { estatisticas.falhas += 1; return null; }
+        return valor;
+      } catch { estatisticas.falhas += 1; if (!somenteLeitura) rmSync(arquivo, { force: true }); return null; }
     },
     gravar(nome, chave, valor) {
       if (somenteLeitura) return false;
       let bytes;
-      try { bytes = serialize({ formato: FORMATO, versao, nome, chave, valor }); } catch { estatisticas.falhas += 1; return false; }
+      try { const doValor = serialize(valor); bytes = serialize({ formato: FORMATO, versao, nome, chave, resumo: resumo(doValor), valor: doValor }); } catch { estatisticas.falhas += 1; return false; }
       if (bytes.length > teto) return false;
       const arquivo = join(pasta, nomeDe(nome, chave));
       const parcial = `${arquivo}.${process.pid}.parcial`;

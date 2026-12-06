@@ -13,7 +13,7 @@
  * as ajudantes que o resultado leva como função (`chaves` diz a ordem das chaves, `refazer` as monta) são refeitas a partir da entrada, sob
  * demanda, pela própria conta. Guardar nunca muda o resultado: o valor lido é o dado que a conta deu, copiado pela serialização. */
 
-import { redeEmContexto } from './gaiola-captura.js';
+import { foraDeContexto, redeEmContexto } from './gaiola-captura.js';
 import { chaveExata } from './memoria-de-pura.js';
 
 let aberta = null;
@@ -25,21 +25,30 @@ export function comMemoriaDaGeracao(memoria, fn) {
   try { return fn(); } finally { aberta = anterior; }
 }
 
+/* o registro lido vale só com as três partes e cada chave no lugar dela; o que não vale é tratado como ausente, e a conta é feita */
+function registroValido(guardado) {
+  if (!guardado || typeof guardado !== 'object' || !Array.isArray(guardado.chaves) || !Array.isArray(guardado.funcoes)) return false;
+  if (!guardado.dados || typeof guardado.dados !== 'object' || Array.isArray(guardado.dados)) return false;
+  return guardado.chaves.every((k) => typeof k === 'string' && (guardado.funcoes.includes(k) || Object.hasOwn(guardado.dados, k)))
+    && guardado.funcoes.every((k) => guardado.chaves.includes(k));
+}
+
 /**
- * O resultado de `calcular()` para `entrada`, da memória aberta quando há uma e a entrada tem chave. `funcoes(resultado)` separa do resultado
- * as chaves que são função (`{ nomes }`), e `refazerFuncoes(entrada)` devolve, sob demanda, o objeto calculado de onde elas saem.
+ * O resultado de `calcular(entrada)` para `entrada`, da memória aberta quando há uma e a entrada tem chave. As chaves do resultado que são
+ * função saem, no resultado lido da memória, como funções que refazem a conta sob demanda, uma vez, fora de qualquer contexto de rede e
+ * com a cópia da entrada tirada nesta chamada (a entrada mudada depois, ou o contexto de quem chama a função, não mudam o que ela devolve).
  */
 export function naMemoriaDaGeracao(nome, entrada, calcular) {
   const memoria = aberta;
-  if (!memoria || redeEmContexto()) return calcular();
+  if (!memoria || redeEmContexto()) return calcular(entrada);
   const chave = chaveExata([entrada]);
-  if (chave === null) return calcular();
+  if (chave === null) return calcular(entrada);
   let guardado = null;
   try { guardado = memoria.ler(nome, chave); } catch { guardado = null; }
-  if (guardado && Array.isArray(guardado.chaves) && guardado.dados && typeof guardado.dados === 'object') {
-    /* as funções do resultado vêm da conta feita de novo, só quando alguém as chama, com a memória fechada */
+  if (registroValido(guardado)) {
+    const copia = structuredClone(entrada);
     let refeito = null;
-    const refazer = () => { refeito ??= comMemoriaDaGeracao(null, calcular); return refeito; };
+    const refazer = () => { refeito ??= foraDeContexto(() => comMemoriaDaGeracao(null, () => calcular(copia))); return refeito; };
     const saida = {};
     for (const k of guardado.chaves) {
       if (guardado.funcoes.includes(k)) saida[k] = (...argumentos) => refazer()[k](...argumentos);
@@ -47,7 +56,7 @@ export function naMemoriaDaGeracao(nome, entrada, calcular) {
     }
     return saida;
   }
-  const resultado = calcular();
+  const resultado = calcular(entrada);
   if (resultado && typeof resultado === 'object' && !Array.isArray(resultado)) {
     const chaves = Object.keys(resultado);
     const funcoes = chaves.filter((k) => typeof resultado[k] === 'function');
