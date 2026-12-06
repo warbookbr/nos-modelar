@@ -318,6 +318,12 @@ A captura compartilhada apagava ao fechar a sessão e o neutro em texto, e não 
 
 Com as correções, na cópia da lataria pesada (4 núcleos, carga de 0,6 a 2,2 antes de cada captura), a imagem pelo residente saiu igual byte a byte à da captura sem residente e à de `--sem-cache` na troca de forma do pisca (`cimaMm` 19) e na troca só de material do âmbar (`#e86a03`); a troca de forma mudou 926 pixels contra a peça de antes, e a de material 755, e o portão enxerga as duas. As guardas `guarda:edicao`, `guarda:portas` e `guarda:par` passaram com o Chromium local (`--use-angle=swiftshader --enable-unsafe-swiftshader`, depois de `npx vite build`).
 
+## A junção do ramo do carro quadrado (2026-12-06)
+
+O ramo do plano da topologia de vão, que mudou a lataria do carro quadrado de 86 para 385 passos e trouxe o estudo dos arcos como peça nova, foi juntado à main de `228336a4`. O portão do acervo (`npm run reconstruir -- --acervo --do-zero --comparar=...`) acusou só as duas receitas do ramo: a lataria, de impressão `a6e2acef` (86 passos, 35.375 faces) para `abc32865` (385 passos, 182.446 faces), pelas fatias 3 a 6 daquele plano, as correções contra as referências aprovadas pela pessoa uma a uma e a forma aprovada por ela em 2026-12-06; e o estudo dos arcos, novo e sem impressão gravada (6 passos, 23.392 faces, `1371d7e5`). As outras 146 bateram. A referência `impressao-do-acervo.json` foi regravada só nessas duas linhas, com a impressão que o portão tirou.
+
+O veredito da guarda nas 148 receitas, pela varredura repartida de `conferirAcervo`, está em `veredito-da-guarda-com-o-carro.json`: 0 reprovações, os mesmos 2 avisos, os 10 esperando e as 3 portas de referência do sedã (340 s). Comparado com `veredito-da-guarda-com-as-portas.json`, as 147 receitas em comum saíram iguais texto por texto, a lataria inclusive, que já aprovava na main e aprova com a forma nova (os seis contatos de propósito declarados com `penetracaoMaxima`, o fundo aberto declarado sem moldura e o puxador corrigido, pela decisão da pessoa de 2026-12-06), e a única diferença é a entrada nova do estudo dos arcos, que aprova sem aviso.
+
 ## Tentativas
 
 | Hipótese | Ensaio | Resultado medido | Destino |

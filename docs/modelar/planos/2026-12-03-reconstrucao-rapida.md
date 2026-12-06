@@ -92,6 +92,8 @@ Em 2026-12-04, pelas fatias 4 e 7 trazidas para agora, este plano registrou o re
 
 Em 2026-12-06, ao juntar a main no ramo do carro quadrado, o plano da topologia de vão trouxe mudanças em três arquivos deste território, registradas na Coordenação dele: `src/autoria/contatos-da-peca.js` e `src/autoria/contato-de-solidos.js` dão o onde do contato não declarado e da penetração quando pedido (`comOnde`), sem mudar o resultado sem a opção, e juntaram-se ao sólido da memória das medidas sem conflito de comportamento; `tools/modelar/guardas/guarda-acervo.mjs` recusa a bandeira desconhecida com código 2 e a lista das válidas, também no caminho do residente, com o padrão com cache deste plano mantido e `--com-cache` aceito como confirmação dele.
 
+Em 2026-12-06, ao juntar o ramo do carro quadrado, o banco de provas deste plano recebeu, pela seção "A junção do ramo do carro quadrado", a impressão regravada só nas linhas da lataria e do estudo dos arcos, as duas receitas daquele ramo, e o veredito da guarda nas 148 receitas em `veredito-da-guarda-com-o-carro.json`, igual ao anterior nas 147 em comum.
+
 ## Riscos e parada
 
 Se uma otimização mudar a impressão de qualquer peça do acervo e a causa não for achada em duas tentativas, ela sai da fatia e volta à pessoa como pergunta. Se a reconstrução pelo armazém divergir da execução direta numa peça, o armazém é desligado para aquela operação até a causa ser achada. Se a imagem da bancada pelo residente sair diferente da bancada fria na mesma câmera, para e volta à pessoa com as duas imagens. Se o ganho medido de uma fatia ficar abaixo de metade do estimado, a fatia seguinte é reavaliada antes de começar.
