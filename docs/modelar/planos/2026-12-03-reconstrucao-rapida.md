@@ -168,6 +168,8 @@ Em 2026-12-06, pela decisão da pessoa sobre a superfície como dado ([banco de 
 
 Em 2026-12-06, pela decisão da pessoa sobre o estudo dos arcos, `secoesPorGuias` ganhou o deslocamento do parâmetro, e o estudo declarou as superfícies dos 18 retalhos como dado, com os passos e a impressão iguais; o `superficie:check` passa sem declaração provisória nenhuma.
 
+Em 2026-12-06, a revisão da superfície como dado achou oito pontos, todos corrigidos com teste de defeito plantado ([banco de provas](../banco-de-provas/reconstrucao-rapida-2026-12-03/README.md)). A rede agrupa as superfícies pelo conteúdo, e não pela identidade do avaliador, de modo que o resultado não depende mais do histórico do processo. A rede lida da memória refaz `linha` e `pontoDaCurva` fora do contexto de quem chama. O gate importa cada receita num processo novo, lê todo getter e as variantes, segue a importação absoluta e reprova a declaração com retalho a mais. Quem decidiu passou a um módulo comum mais estrito. O tipo recusa a guia que vai e volta. A faixa confere a declarada contra `projetar`. A pasta da geração confere o resumo do conteúdo e trata o `.parcial`. A memória ignora o registro inválido. Os passos, o portão e o veredito da guarda seguem iguais.
+
 ## Fechamento
 
 Preencher ao concluir ou cancelar.

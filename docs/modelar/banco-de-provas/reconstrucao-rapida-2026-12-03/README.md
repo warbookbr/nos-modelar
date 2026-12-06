@@ -382,6 +382,31 @@ O gate `npm run superficie:check` (19 s) importa as receitas do acervo que chega
 
 Pela decisão da pessoa sobre o estudo dos arcos (`478b8c6b`, "pode ser o 2 sim"), `secoesPorGuias` ganhou o deslocamento do parâmetro (`deslocamentoDoParametro`). Ele é subtraído do parâmetro do ponto antes de ler as guias, pela mesma conta da receita (`z - zOffset`), e o ponto devolvido leva o parâmetro de entrada. O estudo declarou os 18 retalhos assim, os dos painéis e os das faixas dos arcos. Os passos, o TOPO e os PARAMS saíram iguais (sha1 `242d81e0`, `a57099c8` e `e607aa25`), e a impressão do estudo (`1371d7e5ef0b08b2`) e a das 148 receitas bateram com o portão. O veredito da guarda nas 148 receitas saiu igual a `veredito-da-guarda-com-o-carro.json` (305 s). O `superficie:check` passou sem declaração provisória nenhuma: as três receitas com rede de retalhos têm as superfícies como dado. O teste do tipo falha com o deslocamento ignorado e com o sinal trocado.
 
+## A revisão da superfície como dado (2026-12-06)
+
+A revisão de `5bf4aff7` a `dfab8959` confirmou que o resultado de hoje não mudou. A superfície declarada é igual bit a bit à `xPele` em 3299 pontos. A revisão achou oito pontos, e cada um foi corrigido com teste que falha com o defeito plantado, revertido por cópia de segurança.
+
+1. A rede agrupava as superfícies de um vértice pela identidade do avaliador, e a memória de 64 avaliadores, que a leitura não renovava, podia esquecer uma declaração no meio da rede. A revisão mediu 45 de 77 pontos diferentes, até 0,46 mm, numa grade de quatro retalhos. A rede agora agrupa pelo conteúdo (`chaveExata`). O teste é a grade 2 x 2 com X em p1 e p3 e Y em p2 e p4, com a memória poluída antes; com a identidade de volta, a rede muda.
+2. `linha` e `pontoDaCurva` da rede lida da memória refaziam a conta no contexto de quem as chamava e com a definição viva. Agora a conta é refeita fora de qualquer contexto de rede (`foraDeContexto`, em `gaiola-captura.js`) e com a cópia da definição tirada na chamada. O teste muda a definição depois da chamada e chama a função dentro de `capturarGaiolas`. Sem o contexto zerado, ou sem a cópia, o ponto muda ou a captura registra a rede.
+3. O `superficie:check` tinha cinco contornos, e cada um tem um caso no teste:
+   - a receita agora é importada num processo novo, e o ajudante comum que guarda a rede não a esconde mais da segunda receita;
+   - todo getter da receita é lido, e a rede montada só num getter que ninguém lê aparece;
+   - as variantes declaradas em `VARIANTES` são lidas, sem executar a receita;
+   - a importação absoluta e por `file:` é seguida;
+   - a declaração com retalho a mais reprova.
+   O limite, a tabela que a receita não declara como variante, fica escrito no gate.
+4. A regra de quem decidiu passou a `tools/modelar/quem-decidiu.mjs`, usada pelo gate e por `fluxo-do-objeto.mjs`, e recusa também ChatGPT, Codex, Copilot, DeepSeek, Grok, o3, agent e AI, Anthropic, OpenAI e robô. Com a regra de antes, o teste falha; a mudança está na Coordenação dos dois planos.
+5. `secoesPorGuias` recusa a guia que vai e volta, conferindo a monotonia ponto a ponto, e a seção de altura constante dá o que a `xPele` dá: o primeiro par até a altura e o último acima dela.
+6. A faixa confere `superficieDosRetalhos` contra `projetar`, bit a bit, nos pontos do contorno e no meio de cada trecho, e recusa a divergência.
+7. A pasta da geração guarda o resumo do conteúdo do valor, e o arquivo corrompido sai e é recalculado. O `.parcial` de mais de cinco minutos sai, e o mais novo conta no teto.
+8. O registro sem as três partes (`chaves`, `funcoes` e `dados`) ou com chave fora do lugar é tratado como ausente, e a conta é feita.
+
+Depois das correções:
+- os passos da lataria (`2e6d3de3`) e os do estudo dos arcos (`242d81e0`) seguiram iguais;
+- o portão deu "as 148 impressões batem com as gravadas";
+- o veredito da guarda nas 148 receitas saiu igual a `veredito-da-guarda-com-o-carro.json` (299 s);
+- o `superficie:check` passou em uns 14 s, sem declaração provisória nenhuma.
+
 ## Tentativas
 
 | Hipótese | Ensaio | Resultado medido | Destino |
