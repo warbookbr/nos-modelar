@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2636 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2637 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -1447,6 +1447,7 @@
 - `composicoes.js` — composicoes.js — subgrafos procedurais declarativos, sem estado global ou I/O.
 - `composicoes.test.mjs` — composicoes-procedurais.test.mjs — R06: subgrafos declarativos e reutilizáveis.
 - `concordancia-por-ponto.test.ts` — concordancia-por-ponto.test.ts — A-35: cada curva de um mesmo passo pode declarar seu próprio custo sem obrigar todas as outras a usarem o maior.
+- `conformar-na-chapa-estruturas.test.mjs` — conformar-na-chapa-estruturas.test.mjs — as estruturas da chapa (o raio, a grade e as faces de cada vértice) feitas uma vez por conteúdo (plano da reconstruç…
 - `conformar-na-chapa.js` — conformar-na-chapa.js — conforma peças em trilho aberto ou contorno fechado sobre a superfície real de uma malha
 - `conformar-na-chapa.test.mjs` — conformar-na-chapa.test.mjs — provas numéricas de conformação sobre chapa curva sintética (trilho aberto, contorno fechado, adaptação automática à mudança de…
 - `contorno.js` — contorno.js — contorno 2D puro: retângulo de cantos arredondados, recuo por meia-esquadria, área com sinal e convexidade.
