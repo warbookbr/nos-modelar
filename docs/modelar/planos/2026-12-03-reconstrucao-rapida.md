@@ -164,6 +164,8 @@ Em 2026-12-06, a revisão das estruturas da chapa achou que elas apontavam para 
 
 Em 2026-12-06, pela decisão da pessoa sobre a superfície como dado ([banco de provas](../banco-de-provas/reconstrucao-rapida-2026-12-03/README.md)), o motor passou a aceitar a superfície dos retalhos de `gaiolaPorRede` como dado (`secoesPorGuias`), a rede só de dados passou a sair da memória da geração entre processos, e a lataria do carro quadrado declarou as duas superfícies dela assim, com os passos, o TOPO, a impressão, as saídas do `descrever`, a captura e o veredito da guarda iguais. A geração da troca do pisca foi de uns 12,5 s para uns 8 s. O gate `superficie:check` entrou na bateria e no CI e reprova hoje o estudo dos arcos do carro quadrado, cuja superfície em função espera a declaração provisória da pessoa ou a decisão de levá-la a dado.
 
+Em 2026-12-06, pela decisão da pessoa sobre o estudo dos arcos, `secoesPorGuias` ganhou o deslocamento do parâmetro, e o estudo declarou as superfícies dos 18 retalhos como dado, com os passos e a impressão iguais; o `superficie:check` passa sem declaração provisória nenhuma.
+
 ## Fechamento
 
 Preencher ao concluir ou cancelar.

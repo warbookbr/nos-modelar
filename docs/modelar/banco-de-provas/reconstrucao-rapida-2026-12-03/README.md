@@ -380,6 +380,8 @@ Os testes de `superficie-declarada.test.mjs` falham com o defeito plantado:
 
 O gate `npm run superficie:check` (19 s) importa as receitas do acervo que chegam à rede, gera os passos e o TOPO com o registro do núcleo aberto e lista os retalhos com superfície em função. Ele reprova a receita que não tem, ao lado, a declaração da pessoa em `superficie-em-funcao.json` (`provisorio`, `retalhos`, `por` com nome e data, `motivo`), e o uso novo numa receita declarada. O teste dele falha com o uso novo aceito, com a declaração sem `provisorio` aceita e com o gate fora da bateria. Hoje o gate reprova o estudo dos arcos do carro quadrado, com 18 retalhos em função: a superfície dele é a mesma pele deslocada no parâmetro (`xPele(z - zOffset, y)`), e a declaração provisória dele é da pessoa.
 
+Pela decisão da pessoa sobre o estudo dos arcos (`478b8c6b`, "pode ser o 2 sim"), `secoesPorGuias` ganhou o deslocamento do parâmetro (`deslocamentoDoParametro`). Ele é subtraído do parâmetro do ponto antes de ler as guias, pela mesma conta da receita (`z - zOffset`), e o ponto devolvido leva o parâmetro de entrada. O estudo declarou os 18 retalhos assim, os dos painéis e os das faixas dos arcos. Os passos, o TOPO e os PARAMS saíram iguais (sha1 `242d81e0`, `a57099c8` e `e607aa25`), e a impressão do estudo (`1371d7e5ef0b08b2`) e a das 148 receitas bateram com o portão. O veredito da guarda nas 148 receitas saiu igual a `veredito-da-guarda-com-o-carro.json` (305 s). O `superficie:check` passou sem declaração provisória nenhuma: as três receitas com rede de retalhos têm as superfícies como dado. O teste do tipo falha com o deslocamento ignorado e com o sinal trocado.
+
 ## Tentativas
 
 | Hipótese | Ensaio | Resultado medido | Destino |
