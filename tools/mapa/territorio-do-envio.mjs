@@ -6,7 +6,8 @@
  *
  * O envio é medido a partir da base comum com a main (`git merge-base`), de modo que o que outra sessão pôs na main depois não
  * entra na conta. Vale o território dos planos ativos no fim do envio e na base, porque o plano que se encerra ou congela no envio
- * sai dos ativos sem deixar de ser o dono do que mudou.
+ * sai dos ativos sem deixar de ser o dono do que mudou; e vale o do plano que um commit do envio tirou da pasta enquanto ativo, que é o
+ * caso do plano que nasceu e se encerrou no mesmo envio, ausente da base e do fim.
  *
  * Uso: npm run territorio:check [-- --base=<ref>]   (padrão origin/main; sem a ref, avisa e passa fora do CI, e reprova no CI ou
  *                                                    com --base explícito)
@@ -113,6 +114,19 @@ function principal(raiz, argv, ambiente) {
   for (const nome of naBase.filter((n) => PLANO.test(n))) {
     const c = caminhosDoAtivo(git('show', `${base}:docs/modelar/planos/${nome}`));
     if (c) territorios.push({ plano: `${nome} (ativo na base)`, caminhos: c });
+  }
+  /* O plano que nasceu e se encerrou dentro do envio não está nem no fim nem na base, e sem esta leitura tudo o que ele mudou ficaria sem
+     dono (o ramo do carro quadrado, 2026-12-06): vale o texto dele no commit anterior ao que o tirou da pasta, se ali ele estava ativo. */
+  const jaLidos = new Set(territorios.map((t) => t.plano.replace(/ \(ativo na base\)$/, '')));
+  const removidos = git('log', '--format=%x00%H', '--diff-filter=D', '--name-only', '--no-renames', `${base}..HEAD`, '--', 'docs/modelar/planos/')
+    .split('\0').filter(Boolean).flatMap((bloco) => { const [commit, ...nomes] = bloco.split('\n').map((l) => l.trim()).filter(Boolean); return nomes.map((n) => ({ commit, caminho: n })); });
+  for (const { commit, caminho } of removidos) {
+    const nome = caminho.slice('docs/modelar/planos/'.length);
+    if (!PLANO.test(nome) || jaLidos.has(nome)) continue;
+    let texto = null;
+    try { texto = git('show', `${commit}^:${caminho}`); } catch { /* o commit não tem pai com o arquivo */ }
+    const c = texto && caminhosDoAtivo(texto);
+    if (c) { territorios.push({ plano: `${nome} (encerrado no envio)`, caminhos: c }); jaLidos.add(nome); }
   }
   const existiaNaBase = (pasta) => { try { execFileSync('git', ['cat-file', '-e', `${base}:${pasta.replace(/\/$/, '')}`], { cwd: raiz, stdio: 'ignore' }); return true; } catch { return false; } };
   const { fora, soltas } = conferirTerritorio(arquivos, territorios, declaracoesFora(mensagens), { existiaNaBase });

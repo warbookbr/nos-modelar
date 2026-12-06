@@ -172,4 +172,19 @@ describe('território do envio, em repositórios de verdade', () => {
     const r = c.rodar();
     expect(r.codigo, r.texto).toBe(0);
   });
+
+  it('o plano que nasce e se encerra no mesmo envio continua dono do que ele mudou, e o que nunca foi ativo não é dono de nada', () => {
+    const c = cenario();
+    c.gravar('docs/modelar/planos/' + '2026-12-01-b.md', plano('`tools/b/`'), 'ativa b');
+    c.gravar('docs/modelar/planos/' + '2026-12-01-c.md', plano('`tools/c/`').replace('**Estado:** ativo', '**Estado:** rascunho'), 'rascunho c');
+    c.gravar('tools/b/um.mjs', 'um\n');
+    c.gravar('tools/c/um.mjs', 'um\n');
+    rmSync(join(c.ramo, 'docs/modelar/planos/' + '2026-12-01-b.md')); rmSync(join(c.ramo, 'docs/modelar/planos/' + '2026-12-01-c.md'));
+    git(c.ramo, 'commit', '-qam', 'encerra b e c');
+    git(c.ramo, 'fetch', '-q', 'origin');
+    const r = c.rodar();
+    expect(r.codigo, r.texto).toBe(1);
+    expect(r.texto).toContain('tools/c/um.mjs');
+    expect(r.texto).not.toContain('tools/b/um.mjs');
+  });
 });

@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2637 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2638 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -2203,6 +2203,7 @@
 ## procedural/pecas/carro-quadrado/
 
 - `ALINHAMENTO.md` — Carro quadrado: alinhamento
+- `DOSSIE.md` — Dossiê: carro-quadrado
 - `GUIA-DE-MODELAGEM.md` — Guia de Modelagem — `carro-quadrado/lataria` (Referência Otimizada para Agentes)
 
 ## procedural/pecas/carro-quadrado/partes/estudo-arcos/
