@@ -10,9 +10,11 @@
  *     o seu par [saida, altura] (a busca binária de `iteracoes` passos na fração do comprimento; fora do intervalo da guia, a ponta), a seção
  *     é a Catmull-Rom centrípeta por esses pares, na ordem das guias, com a altura monótona ao longo dela, e a saída é a da seção na altura
  *     do ponto (a mesma busca; fora do intervalo, a ponta). `pisoDaAltura` sobe a altura do ponto a ele antes da conta, e o ponto devolvido
- *     leva a altura subida; `arredondar` arredonda cada coordenada devolvida a essa quantidade de casas decimais.
+ *     leva a altura subida; `deslocamentoDoParametro` é subtraído do parâmetro do ponto antes de ler as guias (as guias de uma forma posta
+ *     noutro lugar ao longo do parâmetro), e o ponto devolvido leva o parâmetro de entrada; `arredondar` arredonda cada coordenada devolvida
+ *     a essa quantidade de casas decimais.
  *     { tipo: 'secoesPorGuias', eixos: { parametro, saida, altura } (três eixos distintos de 'x', 'y', 'z'), guias: [[[p, s, h], ...], ...]
- *       (duas ou mais guias de dois ou mais pontos finitos), pisoDaAltura?: número, iteracoes?: inteiro de 1 a 64 (16), arredondar?: inteiro
+ *       (duas ou mais guias de dois ou mais pontos finitos), pisoDaAltura?: número, deslocamentoDoParametro?: número, iteracoes?: inteiro de 1 a 64 (16), arredondar?: inteiro
  *       de 0 a 12 }
  * unidades: mm, como o ponto que a rede projeta.
  * Determinística: a mesma declaração dá a mesma conta, bit a bit; duas declarações de mesmo conteúdo dão o mesmo avaliador (o mesmo objeto),
@@ -40,7 +42,7 @@ export function ehSuperficieDeclarada(valor) {
 }
 
 function lerSecoesPorGuias(d, onde) {
-  const permitidos = new Set(['tipo', 'eixos', 'guias', 'pisoDaAltura', 'iteracoes', 'arredondar']);
+  const permitidos = new Set(['tipo', 'eixos', 'guias', 'pisoDaAltura', 'deslocamentoDoParametro', 'iteracoes', 'arredondar']);
   for (const k of Object.keys(d)) if (!permitidos.has(k)) falha(`${onde}: o campo ${JSON.stringify(k)} não existe em secoesPorGuias; os campos são ${[...permitidos].join(', ')}`);
   const e = d.eixos;
   if (!e || typeof e !== 'object' || ![e.parametro, e.saida, e.altura].every((x) => EIXOS.includes(x)) || new Set([e.parametro, e.saida, e.altura]).size !== 3) {
@@ -53,10 +55,11 @@ function lerSecoesPorGuias(d, onde) {
     if (g[0][0] === g[g.length - 1][0]) falha(`${onde}: a guia ${k} começa e termina no mesmo parâmetro (${g[0][0]}); o parâmetro precisa ser monótono ao longo dela`);
   });
   if (d.pisoDaAltura != null && !ehNumero(d.pisoDaAltura)) falha(`${onde}: pisoDaAltura precisa ser número finito, e veio ${JSON.stringify(d.pisoDaAltura)}`);
+  if (d.deslocamentoDoParametro != null && !ehNumero(d.deslocamentoDoParametro)) falha(`${onde}: deslocamentoDoParametro precisa ser número finito, e veio ${JSON.stringify(d.deslocamentoDoParametro)}`);
   const iteracoes = d.iteracoes ?? 16;
   if (!Number.isInteger(iteracoes) || iteracoes < 1 || iteracoes > 64) falha(`${onde}: iteracoes precisa ser inteiro de 1 a 64, e veio ${JSON.stringify(d.iteracoes)}`);
   if (d.arredondar != null && (!Number.isInteger(d.arredondar) || d.arredondar < 0 || d.arredondar > 12)) falha(`${onde}: arredondar precisa ser inteiro de 0 a 12 casas, e veio ${JSON.stringify(d.arredondar)}`);
-  return { eixos: e, guias: d.guias, piso: d.pisoDaAltura ?? null, iteracoes, arredondar: d.arredondar ?? null };
+  return { eixos: e, guias: d.guias, piso: d.pisoDaAltura ?? null, deslocamento: d.deslocamentoDoParametro ?? null, iteracoes, arredondar: d.arredondar ?? null };
 }
 
 /* a busca binária na fração da curva pela coordenada `k` do ponto da curva, como as receitas a escreviam: `decresce` diz o sentido */
@@ -72,7 +75,7 @@ function buscar(curva, k, alvo, decresce, iteracoes) {
   return curva.naFracao((lo + hi) / 2);
 }
 
-function avaliadorDeSecoesPorGuias({ eixos, guias, piso, iteracoes, arredondar }) {
+function avaliadorDeSecoesPorGuias({ eixos, guias, piso, deslocamento, iteracoes, arredondar }) {
   const iP = EIXOS.indexOf(eixos.parametro); const iS = EIXOS.indexOf(eixos.saida); const iH = EIXOS.indexOf(eixos.altura);
   const feitas = guias.map((pts, k) => ({ pts, curva: curvaCentripeta(pts, `guia ${k}`), decresce: pts[0][0] > pts[pts.length - 1][0] }));
   /* o par [saida, altura] da guia no parâmetro t */
@@ -97,7 +100,7 @@ function avaliadorDeSecoesPorGuias({ eixos, guias, piso, iteracoes, arredondar }
     const t = ponto[iP];
     const h = piso === null ? ponto[iH] : Math.max(piso, ponto[iH]);
     const q = [0, 0, 0];
-    q[iP] = t; q[iH] = h; q[iS] = saidaEm(t, h);
+    q[iP] = t; q[iH] = h; q[iS] = saidaEm(deslocamento === null ? t : t - deslocamento, h);
     return fator === null ? q : q.map((x) => Math.round(x * fator) / fator);
   };
 }

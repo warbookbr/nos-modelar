@@ -19,7 +19,7 @@ import { memoriaDaGeracaoEmPasta } from './planejador/geracao-em-pasta.mjs';
 const guias = [0, 1, 2, 3].map((j) => [400, 300, 200, 100, 0].map((x) => [x, -20 - 6 * j + 0.0003 * (x - 180) ** 2 * (1 + 0.2 * j), 60 * j + 0.05 * x]));
 
 /* a conta como a receita a escrevia à mão, com as guias e a seção pela Catmull-Rom centrípeta e a busca de 16 passos */
-function contaAMao(piso, casas = null) {
+function contaAMao(piso, casas = null, deslocamento = 0) {
   const longas = guias.map((pts) => ({ pts, curva: curvaCentripeta(pts) }));
   const naGuia = ({ pts, curva }, t) => {
     if (t >= pts[0][0]) return [pts[0][1], pts[0][2]];
@@ -41,7 +41,7 @@ function contaAMao(piso, casas = null) {
     return cv.naFracao((lo + hi) / 2)[0];
   };
   const r = (v) => (casas === null ? v : Math.round(v * 10 ** casas) / 10 ** casas);
-  return ([x, , z]) => { const h = Math.max(piso, z); return [r(x), r(saida(x, h)), r(h)]; };
+  return ([x, , z]) => { const h = Math.max(piso, z); return [r(x), r(saida(deslocamento ? x - deslocamento : x, h)), r(h)]; };
 }
 const declarada = (piso, extra = {}) => ({ tipo: 'secoesPorGuias', eixos: { parametro: 'x', saida: 'y', altura: 'z' }, guias, pisoDaAltura: piso, ...extra });
 
@@ -60,12 +60,12 @@ const rede = (superficie) => ({
 const dadosDaRede = (g) => JSON.stringify({ pontos: g.pontos, passo: g.passo, origens: g.origens, superficies: g.superficies });
 
 describe('a superfície declarada', () => {
-  it('defeito plantado: secoesPorGuias dá a conta à mão, bit a bit, com o piso e com o arredondamento', () => {
+  it('defeito plantado: secoesPorGuias dá a conta à mão, bit a bit, com o piso, o arredondamento e o deslocamento do parâmetro', () => {
     const pontos = [];
     for (let x = -20; x <= 420; x += 37) for (let z = -30; z <= 260; z += 23) pontos.push([x, 0, z]);
-    for (const [piso, casas] of [[-1e9, null], [40, null], [40, 6]]) {
-      const amao = contaAMao(piso, casas);
-      const dado = avaliadorDaSuperficie(declarada(piso, casas === null ? {} : { arredondar: casas }));
+    for (const [piso, casas, deslocamento] of [[-1e9, null, 0], [40, null, 0], [40, 6, 0], [40, null, 137.5], [40, 6, -120]]) {
+      const amao = contaAMao(piso, casas, deslocamento);
+      const dado = avaliadorDaSuperficie(declarada(piso, { ...(casas === null ? {} : { arredondar: casas }), ...(deslocamento ? { deslocamentoDoParametro: deslocamento } : {}) }));
       for (const p of pontos) expect(dado(p)).toEqual(amao(p));
     }
   });

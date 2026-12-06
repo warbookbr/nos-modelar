@@ -85,12 +85,16 @@ function criarAvaliador(secoes) {
     return [1 / l, -dxdy / l, -dxdz / l];
   };
 
-  return { xPele, normalPele, nivelEmZ: (j, z) => nivelEmZ(curvasLong[j], z) };
+  /* as guias da pele, para a superfície declarada dos retalhos (`secoesPorGuias` do núcleo, a mesma conta de `xPele`) */
+  return { xPele, normalPele, nivelEmZ: (j, z) => nivelEmZ(curvasLong[j], z), guias: curvasLong.map((cl) => cl.pts) };
 }
 
 /* divisoesDaFaixaInterna: 2 fecha o vale ao longo das colunas laterais do vão, mas pede uma linha de vértices a mais na faixa do topo, que no bojo suave (faixas largas, 20 mm entre o anel e o topo do vão) cai a raio de 2,85 mm e a chapa de 3 mm é recusada; por isso só os outros dois painéis o declaram */
 function montarPainel({ prefixo, zOffset, opcoesFaixa, divisoesDaFaixaInterna = 1 }, secoes) {
-  const { xPele, normalPele, nivelEmZ } = criarAvaliador(secoes);
+  const { xPele, normalPele, nivelEmZ, guias } = criarAvaliador(secoes);
+  /* A PELE COMO DADO (decisão da pessoa de 2026-12-06 sobre o estudo dos arcos): a superfície dos retalhos é a de `xPele` no z local do painel
+     (o z do ponto menos `zOffset`), declarada pelas guias (`secoesPorGuias`), com a altura subida ao piso */
+  const peleDeclarada = (piso, arredondar = null) => ({ tipo: 'secoesPorGuias', eixos: { parametro: 'z', saida: 'x', altura: 'y' }, guias, pisoDaAltura: piso, deslocamentoDoParametro: zOffset, ...(arredondar === null ? {} : { arredondar }) });
   const estacoes = [700, 500, -500, -700]; // 2 faixas externas (200 mm) + vão central do arco (1000 mm)
   const nos = {};
   const fixo = (p) => p.map((c) => +c.toFixed(3));
@@ -132,10 +136,7 @@ function montarPainel({ prefixo, zOffset, opcoesFaixa, divisoesDaFaixaInterna = 
   });
 
   const lado = (curva, de, ate) => ({ curva, de, ate });
-  const supPainel = ([, y, z]) => {
-    const yCl = Math.max(255, y);
-    return [xPele(z - zOffset, yCl), yCl, z];
-  };
+  const supPainel = peleDeclarada(255);
 
   const retalhos = [];
   for (let i = 0; i < 3; i += 1) {
@@ -172,6 +173,8 @@ function montarPainel({ prefixo, zOffset, opcoesFaixa, divisoesDaFaixaInterna = 
     nome: 'arco',
     contorno: ptsArco,
     fora: [1, 0, 0],
+    /* a superfície dos retalhos da faixa: o ponto de `projetar` arredondado a 1e-6 mm, como dado */
+    superficieDosRetalhos: peleDeclarada(yBase, 6),
     projetar: ([, y, z]) => {
       const yCl = Math.max(yBase, y);
       const zLocal = z - zOffset;
