@@ -59,6 +59,8 @@ Em 2026-12-04, pelas fatias 4 e 7 do plano da reconstrução rápida, trazidas p
 
 Em 2026-12-04 a pessoa aprovou ("pode seguir sim") que `.claude/agents/modelador.md`, `implementador.md`, `desenhador-de-contorno.md`, `desenhista-de-prancha.md`, `.claude/REGRAS-DOS-AGENTES.md` e `.claude/skills/criar-peca/SKILL.md` passem ao plano das instruções curtas (docs/modelar/planos/2026-12-04-instrucoes-curtas.md) na fatia 6 dele, num envio só, com registro no território dos dois; até lá ficam deste plano.
 
+Em 2026-12-06, pela revisão da superfície como dado no plano da reconstrução rápida, a regra de quem decidiu, que `tools/modelar/fluxo-do-objeto.mjs` (deste plano de ferramentas e documentação) tinha só para si, passou ao módulo comum `tools/modelar/quem-decidiu.mjs`, do plano da reconstrução rápida, e o `fluxo-do-objeto` a importa (`nomeiaPessoa`), como o gate `superficie:check`. A regra ficou mais larga: recusa também ChatGPT, Codex, Copilot, DeepSeek, Grok, o3 e afins, agent e AI, Anthropic, OpenAI e robô. Os testes de `fluxo-do-objeto` seguem verdes, e o teste do módulo comum falha com a regra de antes.
+
 ## Riscos e parada
 
 Se o registro acusar ferramenta que alguém usa por fora do repositório, ela fica registrada como externa, com o motivo.

@@ -49,7 +49,7 @@ describe('o gate da superfície em função', () => {
     expect((await conferir(r)).reprovadas).toEqual([]);
   });
 
-  it('defeito plantado: o uso novo numa receita declarada reprova, e a declaração que sobra avisa', async () => {
+  it('defeito plantado: o uso novo numa receita declarada reprova, e a declaração com retalho a mais também', async () => {
     const r = receita(['p1', 'p2']);
     declarar(r.pasta, { ...decisao, retalhos: ['p1'] });
     const novo = await conferir(r);
@@ -57,8 +57,54 @@ describe('o gate da superfície em função', () => {
     const s = receita(['p1']);
     declarar(s.pasta, { ...decisao, retalhos: ['p1', 'p2'] });
     const sobra = await conferir(s);
-    expect(sobra.reprovadas).toEqual([]);
-    expect(sobra.avisos[0]).toMatch(/não usam mais superfície em função \(p2\)/);
+    expect(sobra.reprovadas).toHaveLength(1);
+    expect(sobra.reprovadas[0]).toMatch(/lista 1 retalho\(s\) que não usam superfície em função \(p2\)/);
+  });
+
+  /* a receita escrita à mão, com a rede de `redeCom(superficie)` montada onde o caso pede */
+  const redeCom = (sup, nucleo) => `gaiolaPorRede({ passo: 50, fora: [0, 1, 0], nos: { A: [0, 0, 0], B: [200, 0, 0], C: [200, 0, 200], D: [0, 0, 200] }, curvas: [{ nome: 'b', pontos: ['A', 'B'] }, { nome: 'd', pontos: ['B', 'C'] }, { nome: 'c', pontos: ['C', 'D'] }, { nome: 'e', pontos: ['D', 'A'] }], retalhos: [{ nome: 'q', borda: ['b', 'd', 'c', 'e'], ${sup} }] })`;
+  const FUNCAO = 'superficie: (p) => [p[0], -0.001 * p[0], p[2]]';
+  function escrita(arquivos) {
+    contador += 1;
+    const pasta = join(AREA, `escrita-${contador}`);
+    mkdirSync(pasta, { recursive: true });
+    for (const [nome, texto] of Object.entries(arquivos)) writeFileSync(join(pasta, nome), texto(pasta));
+    return { pasta, arquivo: join(pasta, 'receita.js') };
+  }
+  const nucleoDe = (pasta) => relative(pasta, join(REPO, 'procedural/nucleo/gaiola-por-rede.js')).split('\\').join('/');
+
+  it('defeito plantado: a rede montada só num getter que ninguém lê aparece', async () => {
+    const r = escrita({ 'receita.js': (p) => `import { gaiolaPorRede } from './${nucleoDe(p)}';
+export default { PASSOS: [], get vaos() { ${redeCom(FUNCAO)}; return []; } };
+` });
+    expect((await conferir(r)).receitas[0].retalhos).toEqual(['q']);
+  });
+
+  it('defeito plantado: a receita que importa a rede por caminho absoluto entra', async () => {
+    const r = escrita({ 'receita.js': () => `import { gaiolaPorRede } from '${join(REPO, 'procedural/nucleo/gaiola-por-rede.js')}';
+export default { get PASSOS() { ${redeCom(FUNCAO)}; return []; } };
+` });
+    const v = await conferir(r);
+    expect(v.receitas).toHaveLength(1);
+    expect(v.receitas[0].retalhos).toEqual(['q']);
+  });
+
+  it('defeito plantado: o ajudante comum que guarda a rede não a esconde da segunda receita', async () => {
+    const comum = escrita({ 'comum.js': (p) => `import { gaiolaPorRede } from './${nucleoDe(p)}';
+let guardada = null;
+export const rede = () => (guardada ??= ${redeCom(FUNCAO)});
+`, 'receita.js': () => "import { rede } from './comum.js';\nexport default { get PASSOS() { rede(); return []; } };\n" });
+    const outra = escrita({ 'receita.js': () => `import { rede } from '${join(comum.pasta, 'comum.js')}';\nexport default { get PASSOS() { rede(); return []; } };\n` });
+    const v = await conferirSuperficiesEmFuncao({ receitas: [comum.arquivo, outra.arquivo], agora: AGORA });
+    expect(v.receitas.map((x) => x.retalhos)).toEqual([['q'], ['q']]);
+  });
+
+  it('defeito plantado: a superfície em função que só aparece numa variante declarada aparece', async () => {
+    const r = escrita({ 'receita.js': (p) => `import { gaiolaPorRede } from './${nucleoDe(p)}';
+export const VARIANTES = [{ nome: 'com funcao', tabela: { funcao: true } }];
+export default { PARAMS: { funcao: false }, get PASSOS() { if (this.PARAMS.funcao) ${redeCom(FUNCAO)}; return []; } };
+` });
+    expect((await conferir(r)).receitas[0].retalhos).toEqual(['q']);
   });
 
   it('a declaração sem provisorio, sem motivo, de papel de agente ou com data futura não vale', async () => {

@@ -52,6 +52,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { acaoDaReceita, defeitoDoTextoDeQuem, defeitosAbertos, FORMATO_DE_QUEM } from '../../src/autoria/laco-de-modelagem.js';
+import { nomeiaPessoa } from './quem-decidiu.mjs';
 import { importarReceita, receitaDoModulo } from './importar-receita.mjs';
 import { proximaEtapa } from '../../src/autoria/etapas-de-construcao.js';
 import { acaoDaPeca, decisaoSobreAsParadas, impressaoDasFontes, lerRodadas, medirReceita } from './rodada-de-modelagem.mjs';
@@ -364,10 +365,7 @@ function saidaDaParada(p) {
 
 export const ARQUIVO_SEM_RODADA = 'sem-rodada.json';
 
-/* Quem decidiu tem de ter nome: a ferramenta não prova quem escreveu o arquivo, mas recusa o `por` que nomeia um papel de agente (o modelador, o crítico,
-   o implementador e afins), um modelo de linguagem (opus, sonnet, haiku, gpt, gemini e afins) ou a pessoa sem nome ("a pessoa", "o usuário"). */
-const PAPEL_DE_AGENTE = /(?<![\p{L}\p{N}])(modelador(?:a)?|cr[ií]tic[oa]|agentes?|subagentes?|implementador(?:a)?|desenhista|desenhador(?:a)?|orquestrador(?:a)?|revisor(?:a)?|assistente|claude|ia|llm|modelo|sess[aã]o|bot|opus|sonnet|haiku|fable|gpt\d*|gemini|llama|mistral)(?![\p{L}\p{N}])/iu;
-const PESSOA_SEM_NOME = /^(?:(?:a|o|um|uma)\s+)?(?:pessoa|usu[aá]rio|usu[aá]ria|humano|humana|dono|dona|respons[aá]vel)$/iu;
+/* Quem decidiu tem de ter nome: a regra é a de `quem-decidiu.mjs`, comum às declarações da pessoa que os gates conferem. */
 
 /**
  * A declaração da pessoa de que a receita segue sem rodada (`rodadas/sem-rodada.json`): `{ valida, por, problema }`, ou null sem o arquivo. Vale a
@@ -385,7 +383,7 @@ export function lerDeclaracaoSemRodada(pastaDeRodadas, sha256, { agora = new Dat
   const defeito = typeof por === 'string' ? defeitoDoTextoDeQuem(por, { ate: agora }) : 'não é texto';
   if (defeito) return { valida: false, problema: `${rel(arquivo)}: 'por' recebido ${JSON.stringify(dado.por)} (${defeito}); esperado ${FORMATO_DE_QUEM}, com as palavras da pessoa` };
   const quem = por.slice(0, por.indexOf(','));
-  if (PAPEL_DE_AGENTE.test(quem) || PESSOA_SEM_NOME.test(quem.trim())) return { valida: false, problema: `${rel(arquivo)}: 'por' recebido ${JSON.stringify(dado.por)}, e '${quem.trim()}' não nomeia quem decidiu (é papel de agente, modelo ou "a pessoa" sem nome); esperado o nome de quem decidiu (${FORMATO_DE_QUEM}), que a pessoa confere ao revisar o envio que traz o arquivo` };
+  if (!nomeiaPessoa(quem)) return { valida: false, problema: `${rel(arquivo)}: 'por' recebido ${JSON.stringify(dado.por)}, e '${quem.trim()}' não nomeia quem decidiu (é papel de agente, modelo ou "a pessoa" sem nome); esperado o nome de quem decidiu (${FORMATO_DE_QUEM}), que a pessoa confere ao revisar o envio que traz o arquivo` };
   if (typeof dado.motivo !== 'string' || dado.motivo.trim().length < 3) return { valida: false, problema: `${rel(arquivo)}: falta o 'motivo'; esperado ${molde}` };
   if (dado.receita !== sha256) return { valida: false, problema: `${rel(arquivo)} declara a receita ${String(dado.receita).slice(0, 19)}…, e a de hoje é ${sha256.slice(0, 19)}…; a declaração vale para o texto que a pessoa viu, e a pessoa declara de novo` };
   return { valida: true, por };

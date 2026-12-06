@@ -9,26 +9,17 @@
  * O gate importa cada receita do acervo cuja árvore de importação chega a `gaiola-por-rede.js` ou a `faixa-de-contorno-na-rede.js`, gera os
  * passos e o TOPO com o registro do núcleo aberto (`abrirRegistroDeSuperficiesEmFuncao`), e reprova a receita com retalho em função que a
  * declaração não lista (a receita nova sem declaração, ou o uso novo na receita declarada), e a declaração que não vale (sem `provisorio`,
- * sem motivo, com `por` fora do molde, de papel de agente ou de data futura). A declaração que lista retalho que não usa mais função sai
- * com aviso, para ser enxugada. */
+ * sem motivo, com `por` fora do molde, de papel de agente ou de data futura), e a declaração que lista retalho que não usa mais função.
+ * Cada receita é importada num processo novo (a árvore inteira de módulos nova: o ajudante comum que guarda a rede não a esconde), com
+ * todo getter da receita lido, e com cada variante que ela declara em `VARIANTES` (`modulos/esboco-nucleo/src/variantes.js`).
+ * O LIMITE: a superfície em função que só aparece com uma tabela de PARAMS que a receita não declara em `VARIANTES` não é vista; o gate
+ * lê a receita como ela está e as variantes que ela declara. */
+import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { abrirRegistroDeSuperficiesEmFuncao } from '../../../procedural/nucleo/superficie-declarada.js';
-import { defeitoDoTextoDeQuem, FORMATO_DE_QUEM } from '../../../src/autoria/laco-de-modelagem.js';
-
-/* Quem decidiu tem de ter nome, como na declaração sem rodada (`lerDeclaracaoSemRodada`, em `fluxo-do-objeto.mjs`, de onde vêm as duas
-   expressões): o `por` não pode nomear papel de agente, modelo de linguagem nem a pessoa sem nome. */
-const PAPEL_DE_AGENTE = /(?<![\p{L}\p{N}])(modelador(?:a)?|cr[ií]tic[oa]|agentes?|subagentes?|implementador(?:a)?|desenhista|desenhador(?:a)?|orquestrador(?:a)?|revisor(?:a)?|assistente|claude|ia|llm|modelo|sess[aã]o|bot|opus|sonnet|haiku|fable|gpt\d*|gemini|llama|mistral)(?![\p{L}\p{N}])/iu;
-const PESSOA_SEM_NOME = /^(?:(?:a|o|um|uma)\s+)?(?:pessoa|usu[aá]rio|usu[aá]ria|humano|humana|dono|dona|respons[aá]vel)$/iu;
-function defeitoDoPor(por, { agora }) {
-  const texto = typeof por === 'string' ? por.trim() : por;
-  const defeito = typeof texto === 'string' ? defeitoDoTextoDeQuem(texto, { ate: agora }) : 'não é texto';
-  if (defeito) return `${defeito}; esperado ${FORMATO_DE_QUEM}, com as palavras da pessoa`;
-  const quem = texto.slice(0, texto.indexOf(','));
-  if (PAPEL_DE_AGENTE.test(quem) || PESSOA_SEM_NOME.test(quem.trim())) return `'${quem.trim()}' não nomeia quem decidiu (é papel de agente, modelo ou "a pessoa" sem nome); esperado o nome de quem decidiu (${FORMATO_DE_QUEM})`;
-  return null;
-}
+import { defeitoDoPor } from '../quem-decidiu.mjs';
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 export const ACERVO = join(REPO, 'procedural', 'pecas');
@@ -51,8 +42,9 @@ export function receitasDoAcervo(acervo = ACERVO) {
   return saida;
 }
 
-/* as importações relativas de um arquivo de código (estáticas e dinâmicas com texto fixo) */
-const IMPORTACAO = /(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)(['"])(\.{1,2}\/[^'"]+)\1/g;
+/* as importações por caminho de um arquivo de código (estáticas e dinâmicas com texto fixo): relativas, absolutas e por `file:` */
+const IMPORTACAO = /(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)(['"])((?:\.{1,2}\/|\/|file:)[^'"]+)\1/g;
+const caminhoDaImportacao = (arquivo, especificador) => (especificador.startsWith('file:') ? fileURLToPath(especificador) : especificador.startsWith('/') ? especificador : resolve(dirname(arquivo), especificador));
 
 /** A receita chega, pela árvore de importação relativa, a um módulo da rede? */
 export function chegaARede(receita, alvos = MODULOS_DA_REDE) {
@@ -66,23 +58,55 @@ export function chegaARede(receita, alvos = MODULOS_DA_REDE) {
     if (alvo.has(arquivo)) return true;
     let texto = '';
     try { texto = readFileSync(arquivo, 'utf8'); } catch { continue; }
-    for (const m of texto.matchAll(IMPORTACAO)) pilha.push(resolve(dirname(arquivo), m[2]));
+    for (const m of texto.matchAll(IMPORTACAO)) { try { pilha.push(caminhoDaImportacao(arquivo, m[2].split('?')[0])); } catch { /* especificador que não é caminho */ } }
   }
   return false;
 }
 
-/** Os retalhos com superfície em função que a receita monta ao ser importada e ao gerar os passos e o TOPO (sem repetição, em ordem). */
-export async function retalhosEmFuncao(receita) {
+/* todo getter da receita (e do protótipo dela) lido, um a um: a rede montada só num getter que ninguém lê (`vaos`, por exemplo) aparece */
+function lerGetters(receita) {
+  const vistos = new Set();
+  for (let o = receita; o && o !== Object.prototype; o = Object.getPrototypeOf(o)) {
+    for (const [nome, d] of Object.entries(Object.getOwnPropertyDescriptors(o))) {
+      if (vistos.has(nome) || typeof d.get !== 'function') continue;
+      vistos.add(nome);
+      void receita[nome];
+    }
+  }
+}
+
+/** Dentro do processo novo: os retalhos com superfície em função da receita, das variantes e de todo getter, na ordem. */
+export async function retalhosNesteProcesso(receita) {
   const encerrar = abrirRegistroDeSuperficiesEmFuncao();
   let falha = null;
   try {
-    const modulo = await import(`${pathToFileURL(receita).href}?superficie-em-funcao`);
+    const modulo = await import(pathToFileURL(receita).href);
     const r = modulo.default ?? modulo.receita ?? modulo;
-    void r.PASSOS; void r.TOPO;
+    lerGetters(r);
+    if (Array.isArray(modulo.VARIANTES ?? r.VARIANTES)) {
+      /* as cópias por descritores com a tabela de cada variante, sem executar a receita */
+      const { aplicarTrocas, lerVariantes, receitaComTabela, receitaETabela } = await import('../../../modulos/esboco-nucleo/src/variantes.js');
+      const { receita: base, tabela } = receitaETabela(modulo);
+      for (const v of lerVariantes(modulo)) lerGetters(receitaComTabela(base, aplicarTrocas(tabela, v.tabela, `variante "${v.nome}"`)));
+    }
   } catch (erro) { falha = erro; }
   const retalhos = [...new Set(encerrar())];
   if (falha) throw falha;
   return retalhos;
+}
+
+/** Os retalhos com superfície em função que a receita monta ao ser importada, num processo novo, com os getters e as variantes lidos. */
+export async function retalhosEmFuncao(receita) {
+  let saida;
+  try {
+    saida = execFileSync(process.execPath, [fileURLToPath(import.meta.url), `--retalhos-de=${receita}`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 * 1024 * 1024 });
+  } catch (erro) {
+    throw new Error((erro.stderr || erro.message || String(erro)).trim().split('\n').slice(-3).join(' '));
+  }
+  const linha = saida.trim().split('\n').pop();
+  const dado = JSON.parse(linha);
+  if (dado.erro) throw new Error(dado.erro);
+  return dado.retalhos;
 }
 
 /** A declaração ao lado da receita: `{ valida, retalhos, problema? }`, ou null sem o arquivo. `agora` é o instante ISO de hoje, de quem chama. */
@@ -120,12 +144,17 @@ export async function conferirSuperficiesEmFuncao({ receitas = receitasDoAcervo(
       reprovadas.push(`${rel(receita)}: ${novos.length} retalho(s) com a superfície em função sem decisão da pessoa registrada (${novos.slice(0, 6).join(', ')}${novos.length > 6 ? ', …' : ''}). Declare a superfície como dado (tipos em procedural/nucleo/superficie-declarada.js; a forma que não couber neles vira tipo novo no motor) ou, com a decisão da pessoa, liste os retalhos em ${rel(join(dirname(receita), ARQUIVO_DA_DECLARACAO))}: { "provisorio": true, "retalhos": [...], "por": "<quem decidiu>, <AAAA-MM-DD>: <as palavras>", "motivo": "<por que ainda não é dado>" }`);
     }
     const sobrando = (declaracao?.retalhos ?? []).filter((r) => !retalhos.includes(r));
-    if (sobrando.length) avisos.push(`${rel(receita)}: a declaração lista ${sobrando.length} retalho(s) que não usam mais superfície em função (${sobrando.slice(0, 6).join(', ')}); tire-os de ${ARQUIVO_DA_DECLARACAO}`);
+    if (sobrando.length) reprovadas.push(`${rel(receita)}: a declaração lista ${sobrando.length} retalho(s) que não usam superfície em função (${sobrando.slice(0, 6).join(', ')}); a declaração vale só para o uso de hoje: tire-os de ${rel(join(dirname(receita), ARQUIVO_DA_DECLARACAO))}`);
   }
   return { receitas: lista, reprovadas, avisos };
 }
 
 async function principal(argv) {
+  const uma = argv.find((a) => a.startsWith('--retalhos-de='));
+  if (uma) {
+    try { console.log(JSON.stringify({ retalhos: await retalhosNesteProcesso(uma.slice('--retalhos-de='.length)) })); } catch (erro) { console.log(JSON.stringify({ erro: erro?.message ?? String(erro) })); }
+    return 0;
+  }
   if (argv.includes('--ajuda')) {
     console.log('npm run superficie:check   lista as receitas do acervo com superfície de retalho em função e reprova o uso sem a declaração da pessoa');
     return 0;
