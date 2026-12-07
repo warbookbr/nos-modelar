@@ -454,6 +454,14 @@ O que as medidas refazem na troca do pisca, contado pela memória das medidas na
 
 As chaves estão certas: o que muda é a parte do pisca e os pares dela. Fora da memória, as réguas de malha (uns 2 s) e as de dobra e vinco (uns 3 s) rodam sobre a peça inteira, e as de dobra e vinco executam de novo as subdivisões da receita. A correção geral pede duas coisas. Uma é guardar o sólido preparado de cada parte pela chave dela, entre processos (uns 2,4 s); a outra, levar as réguas de malha e de dobra e vinco para a memória por superfície ou por parte (uns 5 s). Do resto, os pares da parte mudada são conta legítima.
 
+## As réguas de superfície e de malha na memória das medidas (2026-12-07)
+
+Pela recomendação aceita pela pessoa, as réguas de dobra e de vinco passaram a guardar o resultado de cada superfície na memória das medidas, sob uma chave que sai sem subdividir: a chapa guardada em `neutro.chapas`, com as mesmas condições de `superficieGuardada`, as posições da pele no estado e as partes de cada vértice dela (`chavesDasSuperficies`, em `dobra-da-superficie.mjs`). A superfície que não mudou não é subdividida de novo; a que a chapa não reproduz é medida e não é guardada. A régua da face degenerada guarda os vereditos de cada parte pela chave da parte e pelo piso da peça inteira, e a saída segue a ordem de `neutro.F`. Os três arquivos entraram na versão das medidas. O sólido preparado ficou de fora.
+
+O teste `tools/modelar/reguas-na-memoria.test.mjs` confere a saída igual sem armazém, a frio e a quente, nenhuma medida nova a quente, a superfície e a parte mudadas medidas de novo e iguais à régua direta, e o armazém de outra versão sem nenhuma leitura. A chave da superfície sem as posições falha o teste da superfície mudada; a chave sem a versão do código e a chave da face degenerada pelo nome da parte falham os outros dois.
+
+O `descrever` da troca do pisca (`cimaMm` de 14 para 19), com o estado de 14 aquecido e restaurado antes de cada rodada, em três rodadas alternadas com carga de 1,5 a 1,8, foi de 40,7, 39,4 e 38,6 s para 35,9, 35,8 e 37,9 s, uns 3 s a menos. As duas réguas de superfície foram de 3 s para 2 s e as de malha de 3 s para 2 s, pelas marcas de fase. O que sobra delas é a conta que não depende de parte: a chave das superfícies lê a pele inteira, e o piso da peça e o serrilhado leem a peça inteira. As saídas do `descrever` saíram iguais nas três rodadas, fora os tempos. O portão deu "as 148 impressões batem com as gravadas", e o veredito da guarda saiu igual a `veredito-da-guarda-com-o-carro.json`.
+
 ## Tentativas
 
 | Hipótese | Ensaio | Resultado medido | Destino |
