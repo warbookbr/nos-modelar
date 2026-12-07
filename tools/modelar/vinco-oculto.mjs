@@ -27,7 +27,7 @@ import { writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { PNG } from 'pngjs';
 import { aceitasDaReceita, extensaoDaCadeia, separarAceitos } from '../../src/autoria/dobras-aceitas.js';
-import { superficiesDaReceita } from './dobra-da-superficie.mjs';
+import { lembrarDaSuperficie, superficiesDaReceita, superficiesNaMemoria } from './dobra-da-superficie.mjs';
 import { avisoDoCachePorPasso, executarComCachePorPasso } from './entrada-de-medida.mjs';
 import { importarReceita, receitaDoModulo } from './importar-receita.mjs';
 import { resolverCaminhoReceita } from './resolver-caminho-receita.mjs';
@@ -134,21 +134,27 @@ export function vincoOcultoDaSuperficie(sup, opcoes = {}) {
 
 /** vincoOcultoDaReceita(receita, opcoes, executada?) -> { opcoes, superficies, vincos, chanfros, aceitos }; o achado que `PLANO.dobrasAceitas` cobre sai de `vincos` e `chanfros`
  *  e entra em `aceitos`, com o motivo. `executada` é o resultado de `executarReceita`, quando quem chama já o tem. */
-export function vincoOcultoDaReceita(receita, opcoes = {}, executada = null) {
+export function vincoOcultoDaReceita(receita, opcoes = {}, executada = null, { armazem = null } = {}) {
   const o = { ...PADROES, ...opcoes };
   const aceitas = aceitasDaReceita(receita);
-  const superficies = superficiesDaReceita(receita, executada).map((sup) => {
-    const { segmentos, _cadeias, ...r } = vincoOcultoDaSuperficie(sup, o);
+  /* com o armazém das medidas, a régua de cada superfície fica guardada pela chave dela (`chavesDasSuperficies`), e a superfície que não
+     mudou não é subdividida de novo; o desenho, que só a imagem pede, refaz a superfície quando é lido */
+  const lista = armazem && executada ? superficiesNaMemoria(receita, executada, armazem) : superficiesDaReceita(receita, executada).map((sup) => ({ passo: sup.passo, chave: null, sup: () => sup }));
+  const superficies = lista.map((item) => {
+    const desenho = () => { const sup = item.sup(); return { sup, segmentos: vincoOcultoDaSuperficie(sup, o).segmentos }; };
+    let r;
+    if (item.chave) r = lembrarDaSuperficie(armazem, `vinco|${item.chave}|${JSON.stringify(o)}`, item, (sup) => { const { segmentos, _cadeias, ...x } = vincoOcultoDaSuperficie(sup, o); return x; });
+    else { const sup = item.sup(); const { segmentos, _cadeias, ...x } = vincoOcultoDaSuperficie(sup, o); r = x; const pronto = { sup, segmentos }; item.desenho = () => pronto; }
     const v = separarAceitos(aceitas, r.vincos); const c = separarAceitos(aceitas, r.chanfros);
-    return { passo: sup.passo, ...r, vincos: v.restantes, chanfros: c.restantes, aceitos: [...v.aceitos, ...c.aceitos], _sup: sup, _segmentos: segmentos };
+    return { passo: item.passo, ...r, vincos: v.restantes, chanfros: c.restantes, aceitos: [...v.aceitos, ...c.aceitos], _desenhar: item.desenho ?? desenho };
   });
   return {
     opcoes: o,
-    superficies: superficies.map(({ _sup, _segmentos, ...r }) => r),
+    superficies: superficies.map(({ _desenhar, ...r }) => r),
     vincos: superficies.reduce((s, x) => s + x.vincos.length, 0),
     chanfros: superficies.reduce((s, x) => s + x.chanfros.length, 0),
     aceitos: superficies.reduce((s, x) => s + x.aceitos.length, 0),
-    _desenho: superficies.map((x) => ({ sup: x._sup, segmentos: x._segmentos })),
+    get _desenho() { return superficies.map((x) => x._desenhar()); },
   };
 }
 

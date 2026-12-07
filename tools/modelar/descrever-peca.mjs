@@ -301,8 +301,8 @@ const REGUAS_LISTADAS = 8;
    regiões, uns 50 µs por face, e o `guarda:tempo` não tem essa folga. Acima deste número de faces a régua não roda, e `trianguloFinoPulado` diz quantas faces a peça tem. */
 export const FACES_MAXIMAS_DO_TRIANGULO_FINO = 50000;
 
-export function avisosDasReguasDeMalha(neutro, { limite = REGUAS_LISTADAS, facesMaximasDoFino = FACES_MAXIMAS_DO_TRIANGULO_FINO, espessuraMinima = null } = {}) {
-  const degenerada = medirFaceDegenerada(neutro);
+export function avisosDasReguasDeMalha(neutro, { limite = REGUAS_LISTADAS, facesMaximasDoFino = FACES_MAXIMAS_DO_TRIANGULO_FINO, espessuraMinima = null, armazem = null } = {}) {
+  const degenerada = medirFaceDegenerada(neutro, { armazem });
   let pulado = neutro.F.size > facesMaximasDoFino ? `a peça tem ${neutro.F.size} faces, acima de ${facesMaximasDoFino}` : null;
   let fino = { finos: 0, regioes: 0, pior: 0 };
   if (!pulado) {
@@ -360,14 +360,14 @@ export function avisosDasReguasDeMalha(neutro, { limite = REGUAS_LISTADAS, faces
    (cadeia de arestas viva que a receita não pediu, e o chanfro que ladeia duas delas) rodam sobre as superfícies de subdivisão da peça já executada. O que
    `PLANO.dobrasAceitas` cobre vem separado, com o motivo; o resto é aviso e não reprova: a pessoa decide o limiar e onde ligá-las a um gate. Devolve o texto ou
    null quando a peça não tem subdivisão ou não há nada a dizer. */
-function textoDasReguasDeSuperficie(receita, entrada, neutro, { resumo = true } = {}) {
+function textoDasReguasDeSuperficie(receita, entrada, neutro, { resumo = true, armazem = null } = {}) {
   const corte = resumo ? 12 : Infinity;
   if (!(entrada.PASSOS ?? []).some((p) => (Array.isArray(p) ? p[0] : p?.op) === 'subdivisao')) return null;
   const executada = { entrada, neutro };
   let dobras; let vincos;
   try {
-    dobras = dobraDaReceita(receita, {}, executada);
-    vincos = vincoOcultoDaReceita(receita, {}, executada);
+    dobras = dobraDaReceita(receita, {}, executada, { armazem });
+    vincos = vincoOcultoDaReceita(receita, {}, executada, { armazem });
   } catch (erro) {
     return `\nDOBRA E VINCO NÃO DECLARADOS: as réguas não rodaram (${erro.message})\n`;
   }
@@ -701,7 +701,7 @@ export async function descreverPecaReutilizavel({
   }
   let espessuraMinima = null;
   try { espessuraMinima = normalizarPlanoDeModelagem(entrada?.PLANO ?? receita.PLANO)?.espessuraMinima ?? null; } catch { espessuraMinima = null; }
-  const malha = avisosDasReguasDeMalha(neutro, { espessuraMinima });
+  const malha = avisosDasReguasDeMalha(neutro, { espessuraMinima, armazem });
   if (malha.medidas.paredesDaPeca.length) {
     const mmDe = (n) => String(Math.round(n * 10000) / 10).replace('.', ',');
     const lista = malha.medidas.paredesDaPeca;
@@ -790,7 +790,7 @@ export async function descreverPecaReutilizavel({
       stderr += `\nAVISO: ${avisoDaLataria}\n`;
     }
     progresso('rodando as réguas de dobra e vinco');
-    const textoDasReguas = textoDasReguasDeSuperficie(receita, entrada, neutro, { resumo });
+    const textoDasReguas = textoDasReguasDeSuperficie(receita, entrada, neutro, { resumo, armazem });
     if (textoDasReguas) {
       stdout += textoDasReguas;
       stderr += `\nAVISO: ${textoDasReguas.trim().split('\n')[0]}\n`;
