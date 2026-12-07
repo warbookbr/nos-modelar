@@ -9,6 +9,7 @@
    que não passam do piso (o canto colinear que a união deixa no meio de uma aresta), não sobra nenhum. A régua devolve toda face recusada, na ordem em que
    o adaptador as visita, e não só a primeira. Lê só `neutro.V` e `neutro.F`. */
 import earcut from 'earcut';
+import { chavesDasPartes, lembrar } from '../../../src/autoria/memoria-das-medidas.js';
 
 /** O limite do `adaptarThree` para o módulo da normal de Newell (dobro da área, m²). */
 export const LIMITE_DA_NORMAL = 1e-12;
@@ -60,7 +61,7 @@ function maiorTriangulo(pontos, normal, limite) {
 }
 
 /** { total, faces, soNaPecaInteira }: `faces` são as que o `adaptarThree` recusaria ou cujo triângulo a auditoria dos contatos (piso da própria parte) acharia sem área; `soNaPecaInteira` são as que passam nisso e ficam abaixo do piso da peça inteira, que a auditoria da montagem acusa. `total` conta só `faces`. Cada item: { id, cantos, normal, parte, piso } (`piso` é o da parte, ou o da peça inteira em `soNaPecaInteira`). */
-export function medirFaceDegenerada(neutro) {
+export function medirFaceDegenerada(neutro, { armazem = null } = {}) {
   const faces = [];
   const soNaPecaInteira = [];
   const limites = new Map();
@@ -78,18 +79,41 @@ export function medirFaceDegenerada(neutro) {
     for (let k = 0; k < pontos.length; k++) { const a = pontos[k], b = pontos[(k + 1) % pontos.length]; normal[0] += (a[1] - b[1]) * (a[2] + b[2]); normal[1] += (a[2] - b[2]) * (a[0] + b[0]); normal[2] += (a[0] - b[0]) * (a[1] + b[1]); }
     return maiorTriangulo(pontos, normal, limite) > 0 ? null : { cantos: face.vs.length, normal: modulo };
   };
-  for (const face of neutro.F.values()) {
+  /* o veredito de uma face: [lista, item] ou null */
+  const julgar = (face) => {
     const parte = nomeDaParte(face.parte);
     /* com menos de 3 cantos (ou sem lista) o adaptador também recusa ("precisa de pelo menos 3 vértices"): entra na régua, com a normal indefinida */
-    if (!Array.isArray(face.vs) || face.vs.length < 3) { faces.push({ id: face.id, cantos: Array.isArray(face.vs) ? face.vs.length : 0, normal: null, parte, piso: null }); continue; }
+    if (!Array.isArray(face.vs) || face.vs.length < 3) return ['faces', { id: face.id, cantos: Array.isArray(face.vs) ? face.vs.length : 0, normal: null, parte, piso: null }];
     const pontos = face.vs.map((v) => neutro.V.get(v));
     const daParte = limiteDaParte(parte);
     const propria = recusa(face, pontos, daParte);
-    if (propria) { faces.push({ id: face.id, ...propria, parte, piso: daParte }); continue; }
+    if (propria) return ['faces', { id: face.id, ...propria, parte, piso: daParte }];
     if (daPeca > daParte) {
       const inteira = recusa(face, pontos, daPeca);
-      if (inteira) soNaPecaInteira.push({ id: face.id, ...inteira, parte, piso: daPeca });
+      if (inteira) return ['so', { id: face.id, ...inteira, parte, piso: daPeca }];
     }
+    return null;
+  };
+  /* NA MEMÓRIA DAS MEDIDAS (plano da reconstrução rápida): com o armazém, os vereditos de cada parte ficam guardados sob a chave da parte
+     (`chavesDasPartes`, a geometria com os ids) e o piso da peça inteira, o único dado de fora da parte que a régua lê. A ordem de saída
+     segue `neutro.F`, como sem a memória. A face sem parte, e a parte sem chave, são julgadas como sempre. */
+  const guardados = new Map();
+  if (armazem) {
+    const chaves = chavesDasPartes(neutro, armazem.hash);
+    const doNome = new Map();
+    for (const face of neutro.F.values()) if (chaves.get(face.parte)) { if (!doNome.has(face.parte)) doNome.set(face.parte, []); doNome.get(face.parte).push(face); }
+    for (const [nome, lista] of doNome) {
+      const vereditos = lembrar(armazem, `faceDegenerada|${chaves.get(nome)}|${numeroExato(daPeca)}`, () => lista.map(julgar).filter(Boolean));
+      for (const v of vereditos) guardados.set(v[1].id, v);
+      for (const face of lista) if (!guardados.has(face.id)) guardados.set(face.id, null);
+    }
+  }
+  for (const face of neutro.F.values()) {
+    const v = guardados.has(face.id) ? guardados.get(face.id) : julgar(face);
+    if (!v) continue;
+    (v[0] === 'faces' ? faces : soNaPecaInteira).push(v[1]);
   }
   return { total: faces.length, faces, soNaPecaInteira };
 }
+
+const numeroExato = (n) => (Object.is(n, -0) ? '-0' : String(n));

@@ -17,7 +17,16 @@ import { gravarNoCache, PASTA_DO_CACHE } from './entrada-de-medida.mjs';
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 export const MAXIMO_DE_ENTRADAS = 50_000;
-const CODIGO_DAS_MEDIDAS = ['src/autoria/descrever-partes.js', 'src/autoria/forma-da-parte.js', 'src/autoria/contato-de-solidos.js', 'src/autoria/memoria-das-medidas.js', 'tools/modelar/armazem-das-medidas.mjs'];
+const CODIGO_DAS_MEDIDAS = ['src/autoria/descrever-partes.js', 'src/autoria/forma-da-parte.js', 'src/autoria/contato-de-solidos.js', 'src/autoria/memoria-das-medidas.js', 'tools/modelar/armazem-das-medidas.mjs', 'tools/modelar/dobra-da-superficie.mjs', 'tools/modelar/vinco-oculto.mjs', 'tools/modelar/reguas-de-malha/face-degenerada.mjs'];
+
+/* As raízes do código das medidas: `assinaturaDaEntrada` segue o fecho dos imports de cada uma (a subdivisão, o núcleo inteiro, o
+   `earcut` pela versão em `package-lock.json`), e só as raízes ficam à mão. Toda régua guardada na memória das medidas é raiz aqui. */
+export { CODIGO_DAS_MEDIDAS };
+
+/** Os arquivos que a versão das medidas assina (o fecho dos imports das raízes, o núcleo e as versões das bibliotecas). */
+export function arquivosDasMedidas(raiz = RAIZ) {
+  return [...assinaturaDaEntrada(join(raiz, 'src/autoria/contatos-da-peca.js'), CODIGO_DAS_MEDIDAS, {}).conteudos.keys()];
+}
 
 /** A assinatura do código das medidas, que entra no nome do arquivo e em cada chave. */
 export function versaoDasMedidas(raiz = RAIZ) {

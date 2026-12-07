@@ -1,6 +1,6 @@
 # Reconstrução rápida: linha de base e portão de regressão
 
-Banco de provas do plano [`2026-12-03-reconstrucao-rapida.md`](../../planos/2026-12-03-reconstrucao-rapida.md).
+Banco de provas do plano [`2026-12-03-reconstrucao-rapida.md`](../../decisoes/PLANOS-ENCERRADOS.md).
 
 ## O portão de regressão
 
@@ -438,6 +438,39 @@ O que a fatia 5 tiraria, medido de novo. Os passos rodaram com o tempo próprio 
 
 Fora a fatia 5, o que sobra na troca do pisca são as medidas por parte e por par (uns 16 s), a geração dos passos (10 a 14 s) e, na captura, a página e a medida dos contatos. Na execução do zero sobra a conta inteira das booleanas e das aberturas (`aberturaPorContorno` e `subtrair`), que nenhuma entrega deste plano mexeu desde a grade.
 
+## A captura depois do descrever e o que as medidas refazem (2026-12-07)
+
+Pela decisão da pessoa de pular a fatia 5 (`5ee4966b`), a primeira entrega foi a captura que reaproveita o `descrever`. Medida logo depois de um `descrever` no mesmo estado, a captura já lia a execução guardada pela mesma chave: "ativação: execução da receita lida do cache". Os 27 s da medida completa eram da captura como primeiro comando depois da troca. Os contatos também vinham do cache (0,3 s). O que ainda se refazia era a chapa inteira: a impressão da receita lê todo getter dela, e o `vaos` da lataria derivava a rede de novo (4,8 s dos 9,4 s da ativação). A receita lida (`receitaLida`) passou a guardar todo getter por tabela de PARAMS e em disco, como os passos, com a memória da geração aberta.
+
+A captura logo depois de um `descrever`, em três rodadas alternadas, com carga de 1,2 a 2,2:
+- na troca do pisca, foi de 41,2, 43,0 e 41,5 s para 34,9, 35,0 e 34,2 s;
+- na troca de material, foi de 41,4, 36,5 e 42,3 s para 32,7, 36,6 e 34,6 s.
+
+A imagem saiu igual byte a byte no mesmo estado. O teste em `importar-receita-passos-em-disco.test.mjs` falha com só os campos de sempre guardados e com o campo novo fora do esquecimento. Depois da entrega, o portão deu "as 148 impressões batem com as gravadas", o veredito da guarda saiu igual a `veredito-da-guarda-com-o-carro.json`, e o `npm run gates` ficou verde.
+
+O que as medidas refazem na troca do pisca, contado pela memória das medidas na cópia instrumentada. Foram 724 leituras guardadas e 83 medidas refeitas, que somam 8,5 s:
+- 28 pares da parte mudada (`setaDianteira`) com as outras partes levam 7,2 s. Dois deles, com as partes grandes, levam 2,8 s e 2,3 s, quase todo o tempo em preparar o sólido do vizinho que não mudou (`prepararSolido`, 2,4 s) e no ponto dentro da malha (2,75 s);
+- os sólidos e pares restantes levam 1,3 s.
+
+As chaves estão certas: o que muda é a parte do pisca e os pares dela. Fora da memória, as réguas de malha (uns 2 s) e as de dobra e vinco (uns 3 s) rodam sobre a peça inteira, e as de dobra e vinco executam de novo as subdivisões da receita. A correção geral pede duas coisas. Uma é guardar o sólido preparado de cada parte pela chave dela, entre processos (uns 2,4 s); a outra, levar as réguas de malha e de dobra e vinco para a memória por superfície ou por parte (uns 5 s). Do resto, os pares da parte mudada são conta legítima.
+
+## As réguas de superfície e de malha na memória das medidas (2026-12-07)
+
+Pela recomendação aceita pela pessoa, as réguas de dobra e de vinco passaram a guardar o resultado de cada superfície na memória das medidas, sob uma chave que sai sem subdividir: a chapa guardada em `neutro.chapas`, com as mesmas condições de `superficieGuardada`, as posições da pele no estado e as partes de cada vértice dela (`chavesDasSuperficies`, em `dobra-da-superficie.mjs`). A superfície que não mudou não é subdividida de novo; a que a chapa não reproduz é medida e não é guardada. A régua da face degenerada guarda os vereditos de cada parte pela chave da parte e pelo piso da peça inteira, e a saída segue a ordem de `neutro.F`. Os três arquivos entraram na versão das medidas. O sólido preparado ficou de fora.
+
+O teste `tools/modelar/reguas-na-memoria.test.mjs` confere a saída igual sem armazém, a frio e a quente, nenhuma medida nova a quente, a superfície e a parte mudadas medidas de novo e iguais à régua direta, e o armazém de outra versão sem nenhuma leitura. A chave da superfície sem as posições falha o teste da superfície mudada; a chave sem a versão do código e a chave da face degenerada pelo nome da parte falham os outros dois.
+
+O `descrever` da troca do pisca (`cimaMm` de 14 para 19), com o estado de 14 aquecido e restaurado antes de cada rodada, em três rodadas alternadas com carga de 1,5 a 1,8, foi de 40,7, 39,4 e 38,6 s para 35,9, 35,8 e 37,9 s, uns 3 s a menos. As duas réguas de superfície foram de 3 s para 2 s e as de malha de 3 s para 2 s, pelas marcas de fase. O que sobra delas é a conta que não depende de parte: a chave das superfícies lê a pele inteira, e o piso da peça e o serrilhado leem a peça inteira. As saídas do `descrever` saíram iguais nas três rodadas, fora os tempos. O portão deu "as 148 impressões batem com as gravadas", e o veredito da guarda saiu igual a `veredito-da-guarda-com-o-carro.json`.
+
+## A revisão da receita lida e das réguas na memória (2026-12-07)
+
+A revisão de `d81974cc` a `e69ad964` não bloqueou nada e achou cinco pontos, todos corrigidos com teste de defeito plantado e revertido por cópia de segurança:
+- a receita lida guardava todo getter pelo texto de `PARAMS`, e o que lê outra coisa (`this.PLANO`, uma variável do módulo) saía velho. A guarda passou a uma lista declarada, os gerados mais `vaos` e `PONTOS`. Com todo getter guardado, o teste do getter que lê `this.PLANO` falha;
+- o valor guardado era o mesmo objeto em toda leitura, e um `PONTOS.push` aparecia na seguinte. Fora dos gerados, cada leitura recebe uma cópia (`structuredClone`), e o valor que não se copia não é guardado. Sem a cópia, o teste do `PONTOS` mudado falha;
+- nenhum teste distinguia a chave da face degenerada sem o piso da peça. O teste novo muda a caixa da peça por outra parte, e com ela o piso, e falha com a chave sem o piso;
+- a versão das medidas já seguia o fecho dos imports das raízes, com o núcleo inteiro e o `package-lock.json`, de modo que `subdivisao.js`, `nucleo.js` e a versão do `earcut` estavam cobertos. O que faltava era a prova. O teste novo refaz o fecho de cada régua guardada pelo texto dos imports e confere que todo arquivo está na versão. Com as raízes reduzidas a `memoria-das-medidas.js`, ele falha;
+- a lista `.campos`, gravada sem trava, saiu. Com a lista fixa de getters guardados, esquecer os passos não precisa dela, e o teste falha com o arquivo de antes.
+
 ## Tentativas
 
 | Hipótese | Ensaio | Resultado medido | Destino |
@@ -465,7 +498,11 @@ Fora a fatia 5, o que sobra na troca do pisca são as medidas por parte e por pa
 | o residente encurta a troca de forma no `descrever` | o fluxo de um agente na troca do pisca para um valor nunca medido, com e sem o residente, na mesma cópia | 62,1 s com ele contra 53,1 s sem ele: a geração e a execução não se aproveitam e saem mais lentas no processo que segura a memória | descartada para o `descrever`; o residente rende na captura sem mudança (35,3 s para 7,2 s) |
 | a página aberta que recebe a sessão nova da mesma peça desenha como uma página nova | o portão no ensaio de três cubos, a captura pelo residente contra a sem residente, na troca de forma | 15 pixels de borda diferentes: a página reaproveitava o encaixe no estúdio e preservava a câmera da peça de mesmo nome | descartada: a sessão nova entra como peça nova, e o portão passou em todos os estados |
 | a cópia rasa da malha não custa nada na captura | os campos grandes lidos na captura da lataria pelo residente, instrumentados na cópia, com e sem o espalhamento | 1 campo lido (a procedência, uns 55 MB) com ele, 0 sem | descartada: a camada copia a descrição dos campos |
-| a dependência fina reduz bem os passos da troca do pisca | a leitura e a escrita de cada passo nas duas execuções da lataria, o fecho pelas entradas lidas e a comparação da escrita passo a passo | 229 passos rodam hoje; o fecho por `V`, `F` e `origens` dá 16 (14 escrevem outra coisa), e com os outros campos do estado lidos por todos, 200 | espera a decisão: implementar pede rastrear a leitura de uns 15 campos do estado e reaplicar a diferença dos passos limpos, por uns 9 s dos 31 s da troca |
+| a dependência fina reduz bem os passos da troca do pisca | a leitura e a escrita de cada passo nas duas execuções da lataria, o fecho pelas entradas lidas e a comparação da escrita passo a passo | 229 passos rodam hoje; o fecho por `V`, `F` e `origens` dá 16 (14 escrevem outra coisa), e com os outros campos do estado lidos por todos, 200 | descartada pela pessoa em 2026-12-07: a medida completa deu de 7 a 9,5 s de ganho com risco alto no núcleo; vai ao backlog |
 | a geração dos passos da troca do pisca depende de `cimaMm` | a impressão dos argumentos das 39 chamadas das ajudantes do núcleo nas duas formas da receita | nenhuma muda; o que muda leva milissegundos | ficou a estrutura da chapa por conteúdo (19,6 para 15,3 s); a rede entre processos espera a decisão sobre a superfície declarada como dado |
 | guardar o ponto vale sempre a partir de 250 ms de passos | o custo de guardar cada ponto na troca do pisca, contra o tempo dos passos que ele poupa | seis pontos, 6,4 s, para trechos de menos de 1 s | o limiar passou ao custo medido do ponto: 13,3 para 9,2 s |
 | a superfície da lataria cabe num tipo de dado com os passos iguais | as duas funções de superfície da receita lidas e reescritas como `secoesPorGuias`, com os passos, o TOPO e a impressão comparados | iguais bit a bit; a geração da troca do pisca foi de uns 12,5 s para uns 8 s | ficou |
+| a captura logo depois do `descrever` ainda deriva a chapa | a ativação da captura aberta por fase, na troca do pisca | a impressão da receita lia o `vaos`, que derivava a rede de novo (4,8 s de 9,4) | ficou: a receita lida guarda os getters declarados; captura de uns 42 s para uns 35 s |
+| as medidas da troca do pisca refazem mais do que a parte mudada | a memória das medidas contada na cópia instrumentada | 724 leituras e 83 medidas, todas da parte mudada e dos pares dela (8,5 s) | as chaves ficaram; o sólido preparado entre processos foi ao backlog |
+| as réguas de dobra, vinco e malha rendem uns 5 s na memória das medidas | as réguas por superfície e por parte, em três rodadas alternadas da troca do pisca | de 40,7, 39,4 e 38,6 s para 35,9, 35,8 e 37,9 s, uns 3 s | ficou; o que ainda lê a peça inteira (1 a 2 s) foi ao backlog |
+| guardar todo getter da receita pelo texto de `PARAMS` é seguro | revisão adversarial com o getter que lê `this.PLANO` e o `PONTOS.push` | o getter saía velho e a mudança aparecia na leitura seguinte | descartada: a lista declarada e a cópia por leitura ficaram |

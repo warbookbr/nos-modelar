@@ -110,6 +110,43 @@ export function superficiesDaReceita(receita, executada = null, { guardada = tru
   return lista;
 }
 
+/* A CHAVE DE CADA SUPERFÍCIE, SEM SUBDIVIDIR (plano da reconstrução rápida, as réguas na memória das medidas): o passo, os níveis, a gaiola
+   guardada em `neutro.chapas` (vértices, faces, vincos, cantos, borda, imagem, nomes e o tamanho da pele) e, de cada vértice da pele, a posição
+   no estado e as partes que o usam. É tudo o que a superfície lida dá às réguas; a superfície sem chapa guardada fica sem chave, e a régua
+   roda como sempre. `hash` é o do armazém das medidas. */
+export function chavesDasSuperficies(entrada, neutro, hash) {
+  const partesDoId = new Map();
+  for (const face of neutro.F.values()) {
+    if (typeof face.parte !== 'string') continue;
+    for (const v of face.vs) { if (!partesDoId.has(v)) partesDoId.set(v, new Set()); partesDoId.get(v).add(face.parte); }
+  }
+  const dict = { ...entrada.PARAMS, ...entrada.TOPO };
+  const { num } = criarResolverNumerico(dict);
+  const chaves = new Map();
+  (entrada.PASSOS ?? []).forEach((passo, i) => {
+    if (operacaoDe(passo) !== 'subdivisao') return;
+    const niveis = Math.trunc(num(argumentosDe(passo).niveis ?? 2));
+    const chapa = (neutro.chapas ?? []).find((c) => c.passo === i);
+    /* as mesmas condições de `superficieGuardada`: a chapa que ela não lê fica sem chave */
+    if (!chapa?.pele || !Array.isArray(chapa.pele.vertices) || !Array.isArray(chapa.pele.faces) || !Array.isArray(chapa.vertices) || !Array.isArray(chapa.faces)
+      || !Array.isArray(chapa.declarados) || chapa.niveis !== niveis || !Array.isArray(chapa.vincos) || !Array.isArray(chapa.cantos) || typeof chapa.borda !== 'string') { chaves.set(i, null); return; }
+    const n = chapa.pele.vertices.length;
+    const posicoes = new Float64Array(4 * n);
+    const partes = [];
+    for (let k = 0; k < n; k += 1) {
+      const id = idDoPasso(i, k);
+      const p = neutro.V.get(id);
+      posicoes[4 * k] = p ? 1 : 0;
+      if (p) { posicoes[4 * k + 1] = p[0]; posicoes[4 * k + 2] = p[1]; posicoes[4 * k + 3] = p[2]; }
+      const ps = partesDoId.get(id);
+      if (ps?.size) partes.push(`${k}:${[...ps].sort().join('+')}`);
+    }
+    const gaiola = JSON.stringify([i, niveis, chapa.niveis, chapa.vertices, chapa.faces, chapa.vincos ?? null, chapa.cantos ?? null, chapa.borda ?? null, chapa.imagem ?? null, chapa.declarados ?? null, n, chapa.pele.faces.length]);
+    chaves.set(i, `${hash(gaiola)}.${hash(posicoes)}.${hash(partes.join('\n'))}`);
+  });
+  return chaves;
+}
+
 /** dobraDaSuperficie(sup, opcoes) -> { arestas, dobras: [{ parte, posicaoMm, diedroGraus, arestas, extensaoMm, pertoDe }] }, a pior primeiro */
 export function dobraDaSuperficie(sup, opcoes = {}) {
   const o = { ...PADROES, ...opcoes };
@@ -164,16 +201,42 @@ export function dobraDaSuperficie(sup, opcoes = {}) {
 
 /** dobraDaReceita(receita, opcoes, executada?) -> { opcoes, superficies: [{ passo, ...dobraDaSuperficie, aceitas }], dobras, aceitas }; a dobra que `PLANO.dobrasAceitas`
  *  cobre sai de `dobras` e entra em `aceitas`, com o motivo. `executada` é o resultado de `executarReceita`, quando quem chama já o tem. */
-export function dobraDaReceita(receita, opcoes = {}, executada = null) {
+export function dobraDaReceita(receita, opcoes = {}, executada = null, { armazem = null } = {}) {
   const o = { ...PADROES, ...opcoes };
   const aceitas = aceitasDaReceita(receita);
-  const superficies = superficiesDaReceita(receita, executada).map((sup) => {
-    const r = dobraDaSuperficie(sup, o);
+  /* com o armazém das medidas, a régua de cada superfície fica guardada pela chave dela, e a superfície que não mudou não é subdividida de novo */
+  const lista = armazem && executada ? superficiesNaMemoria(receita, executada, armazem) : superficiesDaReceita(receita, executada).map((sup) => ({ passo: sup.passo, chave: null, sup: () => sup }));
+  const superficies = lista.map((item) => {
+    const r = lembrarDaSuperficie(armazem, item.chave ? `dobra|${item.chave}|${JSON.stringify(o)}` : null, item, (sup) => ({ facesTiradas: sup.facesTiradas, ...dobraDaSuperficie(sup, o) }));
+    const sup = { passo: item.passo, facesTiradas: r.facesTiradas };
     const { aceitos, restantes } = separarAceitos(aceitas, r.dobras.map((d) => ({ ...d, tipo: 'dobra' })));
     const sem = ({ tipo, ...resto }) => resto;
     return { passo: sup.passo, facesTiradas: sup.facesTiradas, ...r, dobras: restantes.map(sem), aceitas: aceitos.map(sem) };
   });
   return { opcoes: o, superficies, dobras: superficies.reduce((s, x) => s + x.dobras.length, 0), aceitas: superficies.reduce((s, x) => s + x.aceitas.length, 0) };
+}
+
+/** O valor da régua de uma superfície da memória, sob `chave` e a versão do código (como `lembrar`). A superfície que o refino da chapa não
+ *  reproduz (a contagem não bate, e ela sai pela gaiola da receita, que a chave não lê) é medida e não é guardada. */
+export function lembrarDaSuperficie(armazem, chave, item, calcular) {
+  if (!armazem || !chave) return calcular(item.sup());
+  const completa = `${armazem.versao}|${chave}`;
+  const guardado = armazem.ler(completa);
+  if (guardado !== undefined) return guardado.valor;
+  const sup = item.sup();
+  const valor = calcular(sup);
+  if (sup.daExecucaoGuardada) armazem.gravar(completa, { valor });
+  return valor;
+}
+
+/* as superfícies da receita com a chave de cada uma e a superfície lida só quando a régua precisa dela (uma vez por superfície) */
+export function superficiesNaMemoria(receita, executada, armazem) {
+  const chaves = chavesDasSuperficies(executada.entrada, executada.neutro, armazem.hash);
+  let todas = null;
+  /* uma superfície sem chave (sem chapa guardada) e a lista toda roda como sempre, na mesma ordem */
+  if ([...chaves.values()].some((c) => !c)) return superficiesDaReceita(receita, executada).map((sup) => ({ passo: sup.passo, chave: null, sup: () => sup }));
+  const daLista = (passo) => { todas ??= superficiesDaReceita(receita, executada); return todas.find((x) => x.passo === passo); };
+  return [...chaves].map(([passo, chave]) => ({ passo, chave, sup: () => daLista(passo) }));
 }
 
 /** A frase de cada dobra, para o relato de quem chama. */
