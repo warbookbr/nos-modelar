@@ -170,6 +170,8 @@ Em 2026-12-06, pela decisão da pessoa sobre o estudo dos arcos, `secoesPorGuias
 
 Em 2026-12-06, a revisão da superfície como dado achou oito pontos, todos corrigidos com teste de defeito plantado ([banco de provas](../banco-de-provas/reconstrucao-rapida-2026-12-03/README.md)). A rede agrupa as superfícies pelo conteúdo, e não pela identidade do avaliador, de modo que o resultado não depende mais do histórico do processo. A rede lida da memória refaz `linha` e `pontoDaCurva` fora do contexto de quem chama. O gate importa cada receita num processo novo, lê todo getter e as variantes, segue a importação absoluta e reprova a declaração com retalho a mais. Quem decidiu passou a um módulo comum mais estrito. O tipo recusa a guia que vai e volta. A faixa confere a declarada contra `projetar`. A pasta da geração confere o resumo do conteúdo e trata o `.parcial`. A memória ignora o registro inválido. Os passos, o portão e o veredito da guarda seguem iguais.
 
+Em 2026-12-07, pela pergunta da pessoa ("vamos fazer a medida, pra ver se é só 7 segundos mesmo"), a lataria do carro foi medida inteira em três rodadas alternadas ([banco de provas](../banco-de-provas/reconstrucao-rapida-2026-12-03/README.md)). Sem mudança, o `descrever` e a guarda caíram 99%. Na troca do pisca, o `descrever` foi de 140,4 s para 41,3 s (71%), a guarda de 106,8 s para 52,2 s e a captura de 119,3 s para 60,6 s. Na troca de material, o `descrever` foi de 84,6 s para 21,2 s. A execução do zero não baixou (154 s contra 127,5 s). A meta de 85% só foi atingida sem mudança. A fatia 5 tiraria, medido de novo, de 7 a 9,5 s da troca do pisca; o que mais pesa nela são as medidas (uns 16 s) e a geração (10 a 14 s).
+
 ## Fechamento
 
 Preencher ao concluir ou cancelar.

@@ -407,6 +407,37 @@ Depois das correções:
 - o veredito da guarda nas 148 receitas saiu igual a `veredito-da-guarda-com-o-carro.json` (299 s);
 - o `superficie:check` passou em uns 14 s, sem declaração provisória nenhuma.
 
+## A medida completa da lataria para decidir a fatia 5 (2026-12-07)
+
+Pela pergunta da pessoa ("vamos fazer a medida, pra ver se é só 7 segundos mesmo"), a lataria do carro quadrado foi medida com o código de `319a6d85`, numa cópia em `/dev/shm` montada como a linha de base: a árvore do commit, a pasta `tmp/` da cópia em memória e a receita trocada só na cópia. Cada comando rodou num processo novo, do comando ao resultado, sem o residente, como o primeiro comando depois da troca. Foram três rodadas alternadas. A carga antes de cada comando ficou entre 1,2 e 2,2 nos quatro núcleos; não havia processo meu além do medido.
+
+A linha de base é a coluna "Antes" da troca pequena de 2026-12-04, com o código da main de `c6d97051`. A execução do zero é a da linha de base da fatia 1: 33,5 s de geração mais 94,0 s de execução, que já variava de 94 a 118 s na mesma tarde.
+
+| Comando | Linha de base | Rodada 1 | Rodada 2 | Rodada 3 | Média | Redução | Meta de 85% |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `descrever`, sem mudança | 75,7 s | 0,4 s | 0,4 s | 0,4 s | 0,4 s | 99% | sim |
+| `descrever`, forma do pisca | 140,4 s | 43,0 s | 42,7 s | 38,1 s | 41,3 s | 71% | não (21,1 s) |
+| `descrever`, só material | 84,6 s | 21,5 s | 22,4 s | 19,8 s | 21,2 s | 75% | não (12,7 s) |
+| guarda, sem mudança | 33,9 s | 0,5 s | 0,6 s | 0,4 s | 0,5 s | 99% | sim |
+| guarda, forma do pisca | 106,8 s | 53,7 s | 53,7 s | 49,2 s | 52,2 s | 51% | não (16,0 s) |
+| guarda, só material | 54,7 s | 32,4 s | 35,5 s | 28,2 s | 32,0 s | 41% | não (8,2 s) |
+| captura, sem mudança | 38,1 s | 36,1 s | 45,5 s | 42,2 s | 41,3 s | −8% | não (5,7 s) |
+| captura, forma do pisca | 119,3 s | 57,7 s | 67,2 s | 56,8 s | 60,6 s | 49% | não (17,9 s) |
+| captura, só material | 65,1 s | 43,4 s | 49,4 s | 47,6 s | 46,8 s | 28% | não (9,8 s) |
+| execução do zero (`reconstruir --do-zero`) | 127,5 s | 149,3 s | 166,6 s | 147,4 s | 154,4 s | −21% | não (19,1 s) |
+
+A execução do zero não baixou. A geração caiu de 33,5 s para 14,3 s, e a execução subiu para uns 118 a 150 s: a receita de hoje é a da main depois da junção do carro, com 182.470 faces, e a carga era maior. As entregas do plano depois da grade foram todas sobre o que se repete entre comandos, e nenhuma sobre a conta do zero.
+
+A troca do pisca no `descrever` (uns 41 s), aberta por fase:
+- a geração dos passos leva 10 a 11 s no `descrever` e 13,5 a 14,2 s no script de medida, que carrega a receita sem a cópia lida;
+- a execução leva 13 a 16 s no `descrever`. No script, foi de 11,5 a 12,0 s em três valores: a leitura de um ponto, 1,4 a 1,6 s; a gravação de 4 pontos, 3,7 a 3,9 s; e uns 6,4 s nos 311 passos que rodam do passo 75 ao fim;
+- as medidas levam uns 16 s, das partes às formas prometidas;
+- a página (a captura, fora o que ela repete do `descrever`) leva uns 17 a 25 s a mais que o `descrever` na mesma troca. A captura do pisca leva de 57 a 67 s, com a ativação executada em 27 s e os contatos medidos de novo em 3,9 s.
+
+O que a fatia 5 tiraria, medido de novo. Os passos rodaram com o tempo próprio de cada operação, numa execução fria com o registro de operações embrulhado. Do passo 75 ao fim, o tempo próprio das operações soma menos de 1 s: do 135 ao fim, 0,39 s; os 16 passos que a dependência fina refaria, do 185 ao 200, 0,05 s. O resto dos 6,4 s é o rastreio de cada passo sobre a malha de 182 mil faces. A fatia 5 trocaria os 311 passos e as 4 gravações (uns 10 s) pelos 16 passos com o rastreio deles e pela reaplicação das diferenças dos passos limpos. A leitura do estado (1,5 s) fica. O ganho real fica entre 7 e 9,5 s na troca do pisca, de uns 41 s no `descrever` e uns 52 s na guarda. Isso é só a forma; a troca de material não executa nada além do fim, e a fatia 5 não a muda.
+
+Fora a fatia 5, o que sobra na troca do pisca são as medidas por parte e por par (uns 16 s), a geração dos passos (10 a 14 s) e, na captura, a página e a medida dos contatos. Na execução do zero sobra a conta inteira das booleanas e das aberturas (`aberturaPorContorno` e `subtrair`), que nenhuma entrega deste plano mexeu desde a grade.
+
 ## Tentativas
 
 | Hipótese | Ensaio | Resultado medido | Destino |
