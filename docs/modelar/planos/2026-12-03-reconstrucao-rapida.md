@@ -174,6 +174,8 @@ Em 2026-12-06, a revisão da superfície como dado achou oito pontos, todos corr
 
 Em 2026-12-07, pela pergunta da pessoa ("vamos fazer a medida, pra ver se é só 7 segundos mesmo"), a lataria do carro foi medida inteira em três rodadas alternadas ([banco de provas](../banco-de-provas/reconstrucao-rapida-2026-12-03/README.md)). Sem mudança, o `descrever` e a guarda caíram 99%. Na troca do pisca, o `descrever` foi de 140,4 s para 41,3 s (71%), a guarda de 106,8 s para 52,2 s e a captura de 119,3 s para 60,6 s. Na troca de material, o `descrever` foi de 84,6 s para 21,2 s. A execução do zero não baixou (154 s contra 127,5 s). A meta de 85% só foi atingida sem mudança. A fatia 5 tiraria, medido de novo, de 7 a 9,5 s da troca do pisca; o que mais pesa nela são as medidas (uns 16 s) e a geração (10 a 14 s).
 
+Em 2026-12-07, a captura logo depois do `descrever` deixou de derivar a chapa de novo na impressão da receita, porque a receita lida guarda todo getter; na troca do pisca ela foi de uns 42 s para uns 35 s, com a imagem igual ([banco de provas](../banco-de-provas/reconstrucao-rapida-2026-12-03/README.md)). As medidas da troca do pisca refazem 8,5 s em 83 medidas, todas da parte mudada e dos pares dela, e uns 5 s das réguas de malha e de dobra e vinco sobre a peça inteira. A correção geral (o sólido preparado guardado por parte e as réguas por superfície) espera a decisão da pessoa.
+
 ## Fechamento
 
 Preencher ao concluir ou cancelar.

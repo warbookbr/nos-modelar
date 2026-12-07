@@ -438,6 +438,22 @@ O que a fatia 5 tiraria, medido de novo. Os passos rodaram com o tempo próprio 
 
 Fora a fatia 5, o que sobra na troca do pisca são as medidas por parte e por par (uns 16 s), a geração dos passos (10 a 14 s) e, na captura, a página e a medida dos contatos. Na execução do zero sobra a conta inteira das booleanas e das aberturas (`aberturaPorContorno` e `subtrair`), que nenhuma entrega deste plano mexeu desde a grade.
 
+## A captura depois do descrever e o que as medidas refazem (2026-12-07)
+
+Pela decisão da pessoa de pular a fatia 5 (`5ee4966b`), a primeira entrega foi a captura que reaproveita o `descrever`. Medida logo depois de um `descrever` no mesmo estado, a captura já lia a execução guardada pela mesma chave: "ativação: execução da receita lida do cache". Os 27 s da medida completa eram da captura como primeiro comando depois da troca. Os contatos também vinham do cache (0,3 s). O que ainda se refazia era a chapa inteira: a impressão da receita lê todo getter dela, e o `vaos` da lataria derivava a rede de novo (4,8 s dos 9,4 s da ativação). A receita lida (`receitaLida`) passou a guardar todo getter por tabela de PARAMS e em disco, como os passos, com a memória da geração aberta.
+
+A captura logo depois de um `descrever`, em três rodadas alternadas, com carga de 1,2 a 2,2:
+- na troca do pisca, foi de 41,2, 43,0 e 41,5 s para 34,9, 35,0 e 34,2 s;
+- na troca de material, foi de 41,4, 36,5 e 42,3 s para 32,7, 36,6 e 34,6 s.
+
+A imagem saiu igual byte a byte no mesmo estado. O teste em `importar-receita-passos-em-disco.test.mjs` falha com só os campos de sempre guardados e com o campo novo fora do esquecimento. Depois da entrega, o portão deu "as 148 impressões batem com as gravadas", o veredito da guarda saiu igual a `veredito-da-guarda-com-o-carro.json`, e o `npm run gates` ficou verde.
+
+O que as medidas refazem na troca do pisca, contado pela memória das medidas na cópia instrumentada. Foram 724 leituras guardadas e 83 medidas refeitas, que somam 8,5 s:
+- 28 pares da parte mudada (`setaDianteira`) com as outras partes levam 7,2 s. Dois deles, com as partes grandes, levam 2,8 s e 2,3 s, quase todo o tempo em preparar o sólido do vizinho que não mudou (`prepararSolido`, 2,4 s) e no ponto dentro da malha (2,75 s);
+- os sólidos e pares restantes levam 1,3 s.
+
+As chaves estão certas: o que muda é a parte do pisca e os pares dela. Fora da memória, as réguas de malha (uns 2 s) e as de dobra e vinco (uns 3 s) rodam sobre a peça inteira, e as de dobra e vinco executam de novo as subdivisões da receita. A correção geral pede duas coisas. Uma é guardar o sólido preparado de cada parte pela chave dela, entre processos (uns 2,4 s); a outra, levar as réguas de malha e de dobra e vinco para a memória por superfície ou por parte (uns 5 s). Do resto, os pares da parte mudada são conta legítima.
+
 ## Tentativas
 
 | Hipótese | Ensaio | Resultado medido | Destino |
