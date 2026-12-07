@@ -178,6 +178,8 @@ Em 2026-12-07, a captura logo depois do `descrever` deixou de derivar a chapa de
 
 Em 2026-12-07, as réguas de dobra e vinco passaram a guardar cada superfície na memória das medidas, sem refazer a subdivisão da que não mudou, e a da face degenerada guarda cada parte ([banco de provas](../banco-de-provas/reconstrucao-rapida-2026-12-03/README.md)). O `descrever` da troca do pisca foi de uns 39,6 s para uns 36,5 s, com as saídas, o portão das 148 receitas e o veredito da guarda iguais. O sólido preparado por parte ficou de fora.
 
+Em 2026-12-07, a revisão da receita lida e das réguas na memória achou cinco pontos, todos corrigidos com teste de defeito plantado ([banco de provas](../banco-de-provas/reconstrucao-rapida-2026-12-03/README.md)). A receita lida guarda só os getters de uma lista declarada (os gerados, `vaos` e `PONTOS`), entrega cópia dos que não são gerados e não grava mais a lista `.campos`. A face degenerada ganhou o teste do piso da peça, e a versão das medidas ganhou o teste do fecho dos imports das réguas, que ela já cobria.
+
 ## Fechamento
 
 Preencher ao concluir ou cancelar.

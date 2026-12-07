@@ -462,6 +462,15 @@ O teste `tools/modelar/reguas-na-memoria.test.mjs` confere a saída igual sem ar
 
 O `descrever` da troca do pisca (`cimaMm` de 14 para 19), com o estado de 14 aquecido e restaurado antes de cada rodada, em três rodadas alternadas com carga de 1,5 a 1,8, foi de 40,7, 39,4 e 38,6 s para 35,9, 35,8 e 37,9 s, uns 3 s a menos. As duas réguas de superfície foram de 3 s para 2 s e as de malha de 3 s para 2 s, pelas marcas de fase. O que sobra delas é a conta que não depende de parte: a chave das superfícies lê a pele inteira, e o piso da peça e o serrilhado leem a peça inteira. As saídas do `descrever` saíram iguais nas três rodadas, fora os tempos. O portão deu "as 148 impressões batem com as gravadas", e o veredito da guarda saiu igual a `veredito-da-guarda-com-o-carro.json`.
 
+## A revisão da receita lida e das réguas na memória (2026-12-07)
+
+A revisão de `d81974cc` a `e69ad964` não bloqueou nada e achou cinco pontos, todos corrigidos com teste de defeito plantado e revertido por cópia de segurança:
+- a receita lida guardava todo getter pelo texto de `PARAMS`, e o que lê outra coisa (`this.PLANO`, uma variável do módulo) saía velho. A guarda passou a uma lista declarada, os gerados mais `vaos` e `PONTOS`. Com todo getter guardado, o teste do getter que lê `this.PLANO` falha;
+- o valor guardado era o mesmo objeto em toda leitura, e um `PONTOS.push` aparecia na seguinte. Fora dos gerados, cada leitura recebe uma cópia (`structuredClone`), e o valor que não se copia não é guardado. Sem a cópia, o teste do `PONTOS` mudado falha;
+- nenhum teste distinguia a chave da face degenerada sem o piso da peça. O teste novo muda a caixa da peça por outra parte, e com ela o piso, e falha com a chave sem o piso;
+- a versão das medidas já seguia o fecho dos imports das raízes, com o núcleo inteiro e o `package-lock.json`, de modo que `subdivisao.js`, `nucleo.js` e a versão do `earcut` estavam cobertos. O que faltava era a prova. O teste novo refaz o fecho de cada régua guardada pelo texto dos imports e confere que todo arquivo está na versão. Com as raízes reduzidas a `memoria-das-medidas.js`, ele falha;
+- a lista `.campos`, gravada sem trava, saiu. Com a lista fixa de getters guardados, esquecer os passos não precisa dela, e o teste falha com o arquivo de antes.
+
 ## Tentativas
 
 | Hipótese | Ensaio | Resultado medido | Destino |

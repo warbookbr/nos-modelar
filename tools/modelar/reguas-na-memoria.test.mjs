@@ -93,4 +93,45 @@ describe('as réguas de superfície e de malha na memória das medidas', async (
     expect(medirFaceDegenerada(mudado, { armazem: depois })).toEqual(nova);
     expect(depois.contagem.medidas).toBeGreaterThanOrEqual(1);
   });
+
+  it('defeito plantado: a parte que não mudou é julgada de novo quando outra parte muda a caixa da peça, e com ela o piso', () => {
+    /* a parte a tem um triângulo de módulo 1e-9: acima do piso dela (caixa de 0,1 m) e abaixo do piso da peça com a parte b a 2 m */
+    const neutroCom = (longe) => ({
+      V: new Map([[0, [0, 0, 0]], [1, [0.1, 0, 0]], [2, [0.05, 1e-8, 0]], [3, [0, 0.1, 0.1]], [4, [0, 0, 0]], [5, [longe, 0, 0]], [6, [0, longe, 0]]]),
+      F: new Map([[0, { id: 0, vs: [0, 1, 2], parte: 'a' }], [1, { id: 1, vs: [0, 1, 3], parte: 'a' }], [2, { id: 2, vs: [4, 5, 6], parte: 'b' }]]),
+    });
+    const perto = neutroCom(0.1); const longe = neutroCom(2);
+    const direta = medirFaceDegenerada(longe);
+    expect(direta.soNaPecaInteira.map((f) => f.id)).toEqual([0]);
+    expect(medirFaceDegenerada(perto).soNaPecaInteira).toEqual([]);
+    const armazem = armazemNaMemoria('v1');
+    expect(medirFaceDegenerada(perto, { armazem })).toEqual(medirFaceDegenerada(perto));
+    expect(medirFaceDegenerada(longe, { armazem: armazemNaMemoria('v1', armazem.guardadas) })).toEqual(direta);
+  });
+});
+
+/* A versão das medidas assina o fecho dos imports de cada régua que a memória guarda, contado aqui à parte pelo texto dos imports: a
+   subdivisão, o núcleo e a versão do `earcut` (em `package-lock.json`) entram, e a régua que saísse das raízes falha. */
+describe('a versão das medidas cobre tudo o que as réguas guardadas importam', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { dirname, resolve } = await import('node:path');
+  const { arquivosDasMedidas } = await import('./armazem-das-medidas.mjs');
+  const RAIZ = resolve(import.meta.dirname, '../..');
+  const fecho = (inicio) => {
+    const vistos = new Set(); const pilha = [inicio];
+    while (pilha.length) {
+      const f = pilha.pop();
+      if (vistos.has(f)) continue;
+      vistos.add(f);
+      for (const [, alvo] of readFileSync(f, 'utf8').matchAll(/^\s*(?:import|export)\s[^'"]*?from\s+['"](\.{1,2}\/[^'"]+)['"]/gm)) pilha.push(resolve(dirname(f), alvo));
+    }
+    return vistos;
+  };
+  it('defeito plantado: cada arquivo do fecho das réguas de dobra, de vinco e de face degenerada está na versão, com o `package-lock.json`', () => {
+    const assinados = new Set(arquivosDasMedidas());
+    const reguas = ['tools/modelar/dobra-da-superficie.mjs', 'tools/modelar/vinco-oculto.mjs', 'tools/modelar/reguas-de-malha/face-degenerada.mjs'];
+    const faltam = reguas.flatMap((r) => [...fecho(resolve(RAIZ, r))]).filter((f) => !assinados.has(f));
+    expect(faltam).toEqual([]);
+    for (const f of ['procedural/nucleo/subdivisao.js', 'procedural/nucleo/nucleo.js', 'package-lock.json']) expect(assinados.has(resolve(RAIZ, f))).toBe(true);
+  });
 });
