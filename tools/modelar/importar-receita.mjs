@@ -260,6 +260,15 @@ function gravarPassosNoDisco(nome, valor, pasta, prefixoDaReceita) {
 }
 
 /* o prefixo do índice de uma receita e um campo: o índice guarda o nome do arquivo com os passos do último estado */
+const prefixoDosCampos = (chaveDaReceita) => `passos-${createHash('sha256').update(`${chaveDaReceita}\ncampos`).digest('hex').slice(0, 16)}`;
+function anotarCampo(pasta, chaveDaReceita, campo) {
+  try {
+    const lista = join(pasta, `${prefixoDosCampos(chaveDaReceita)}.campos`);
+    let linhas = [];
+    try { linhas = readFileSync(lista, 'utf8').split('\n').filter(Boolean); } catch { linhas = []; }
+    if (!linhas.includes(campo)) { mkdirSync(pasta, { recursive: true }); writeFileSync(lista, `${[...linhas, campo].join('\n')}\n`); }
+  } catch { /* conveniência */ }
+}
 const prefixoDosPassos = (chaveDaReceita, campo) => `passos-${createHash('sha256').update(`${chaveDaReceita}\n${campo}`).digest('hex').slice(0, 16)}`;
 
 /**
@@ -269,7 +278,12 @@ const prefixoDosPassos = (chaveDaReceita, campo) => `passos-${createHash('sha256
  */
 export function esquecerPassosEmDisco(arquivo, { pasta = PASTA_DOS_PASSOS } = {}) {
   let apagados = 0;
-  for (const campo of GERADOS) {
+  /* os campos que a receita guardou (todo getter dela, anotados em `.campos`), além dos de sempre */
+  const lista = join(pasta, `${prefixoDosCampos(arquivo)}.campos`);
+  let anotados = [];
+  try { anotados = readFileSync(lista, 'utf8').split('\n').filter(Boolean); } catch { anotados = []; }
+  try { unlinkSync(lista); } catch { /* sem lista */ }
+  for (const campo of new Set([...GERADOS, ...anotados])) {
     const indice = join(pasta, `${prefixoDosPassos(arquivo, campo)}.indice`);
     let nome = null;
     try { nome = readFileSync(indice, 'utf8').trim(); } catch { continue; }
@@ -303,7 +317,7 @@ function getterLidoUmaVez(gerar, campo, disco) {
     const valor = doDisco ? doDisco.valor : disco ? comMemoriaDaGeracao(memoriaDaGeracaoEmPasta(), () => gerar.call(this)) : gerar.call(this);
     /* a assinatura conferida de novo antes de gravar: a fonte salva depois da importação não recebe os passos do módulo velho */
     const aindaVale = () => typeof assinaturaAgora === 'function' && assinaturaAgora(disco.chaveDaReceita)?.chave === disco.chaveDasFontes;
-    if (nome && !doDisco && aindaVale()) gravarPassosNoDisco(nome, valor, disco.pasta, prefixoDosPassos(disco.chaveDaReceita, campo));
+    if (nome && !doDisco && aindaVale()) { gravarPassosNoDisco(nome, valor, disco.pasta, prefixoDosPassos(disco.chaveDaReceita, campo)); if (!GERADOS.includes(campo)) anotarCampo(disco.pasta, disco.chaveDaReceita, campo); }
     if (chave !== null) porDono.set(this, { chave, valor });
     return valor;
   };
@@ -320,7 +334,11 @@ export function receitaLida(receita, { chaveDasFontes = undefined, arquivo = nul
   const ja = LIDAS.get(receita);
   if (ja) return ja;
   const descritores = Object.getOwnPropertyDescriptors(receita);
-  const gerados = GERADOS.filter((campo) => typeof descritores[campo]?.get === 'function');
+  /* TODO GETTER DA RECEITA, E NÃO SÓ OS PASSOS (plano da reconstrução rápida, a captura depois do `descrever`): a impressão da receita
+     (`impressaoDaReceita`, o JSON dela) lê cada getter, e o `vaos` da lataria pesada do carro derivava a chapa inteira de novo na ativação
+     da bancada (4,8 s de 9,4). Cada getter é lido uma vez por tabela de PARAMS e, com a assinatura das fontes, guardado em disco, com a
+     memória da geração aberta enquanto ele gera; o valor que não é dado simples fica só na memória do processo. */
+  const gerados = Object.keys(descritores).filter((campo) => typeof descritores[campo]?.get === 'function');
   if (!gerados.length) return receita;
   /* `chaveDasFontes: true` pede a assinatura tirada na importação, a única aceita: uma assinatura tirada por quem chama, depois de
      importar, pode ser a do conteúdo novo com o módulo velho */

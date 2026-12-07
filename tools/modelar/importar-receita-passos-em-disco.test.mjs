@@ -103,6 +103,31 @@ describe('os passos gerados em disco', () => {
     expect(mudado.topo.canto[0]).toBe(2);
   });
 
+  it('defeito plantado: todo getter da receita é lido uma vez e guardado em disco, como os passos, e a impressão da receita não o gera de novo', () => {
+    const LER = `
+const [modulo, arq, pasta] = process.argv.slice(1);
+const { importarReceita, receitaLida, esquecerPassosEmDisco } = await import(modulo);
+const { impressaoDaReceita } = await import(${JSON.stringify(join(AQUI, '../../procedural/nucleo/planejador/neutro-em-texto.js'))});
+const mod = await importarReceita(arq);
+let gerados = 0;
+const original = Object.getOwnPropertyDescriptor(mod.default, 'vaos').get;
+Object.defineProperty(mod.default, 'vaos', { get() { gerados += 1; return original.call(this); }, configurable: true, enumerable: true });
+const r = receitaLida(mod.default, { chaveDasFontes: true, arquivo: arq, pasta });
+const impressao = impressaoDaReceita(r); impressaoDaReceita(r);
+if (process.argv[4] === 'esquecer') esquecerPassosEmDisco(arq, { pasta });
+console.log(JSON.stringify({ vaos: r.vaos, gerados, impressao }));
+`;
+    const rodar = (arq, pasta, extra = '') => { const x = spawnSync(process.execPath, ['--input-type=module', '-e', LER, join(AQUI, 'importar-receita.mjs'), arq, pasta, extra], { encoding: 'utf8' }); if (x.status !== 0) throw new Error(x.stderr); return JSON.parse(x.stdout.trim().split('\n').at(-1)); };
+    const { arq, cache } = novaPeca('vaos', 'export default { PARAMS: { n: 3 }, PASSOS: [], get vaos() { return [{ nome: "v", n: this.PARAMS.n }]; } };\n');
+    const primeiro = rodar(arq, cache);
+    expect(primeiro.gerados).toBe(1);
+    const segundo = rodar(arq, cache, 'esquecer');
+    expect(segundo.gerados).toBe(0);
+    expect(segundo).toEqual({ ...primeiro, gerados: 0 });
+    /* esquecer leva também o campo que não é dos de sempre */
+    expect(rodar(arq, cache).gerados).toBe(1);
+  });
+
   it('a assinatura das fontes cobre os .json da pasta da peça e as versões das bibliotecas (package-lock.json)', () => {
     const { arq } = novaPeca('e', receita(1));
     const antes = assinaturaDaEntrada(arq);
