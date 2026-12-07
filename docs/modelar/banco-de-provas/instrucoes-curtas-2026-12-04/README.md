@@ -62,3 +62,7 @@ As três regras quebradas que estavam num arquivo de instrução estavam no últ
 ## O gate
 
 `npm run instrucoes:check` (`tools/mapa/instrucoes-curtas.mjs`) passa na árvore de hoje com os dezesseis arquivos no teto, nenhum mapa e onze apoios apontados, três deles pela pendência declarada. O teste `tools/mapa/instrucoes-curtas.test.mjs` planta os seis defeitos (a frase sem entrada, o trecho ausente, a proibição mandada para o apoio, a frase cortada sem decisão, o apoio sem apontamento ou apontado só por apoio ou sem a situação, e o corpo uma palavra acima do teto) e confere que cada um reprova. Os mapas de cada arquivo migrado entram em `mapas/`.
+
+## A conferência dos passos e a tarefa de cada ensaio
+
+`npm run medir:transcricao -- --passos=<mapa.json> <transcrição.jsonl>` confere a transcrição contra os sinais do mapa: o passo pulado ou fora de ordem, a proibição quebrada, o formato ausente e o apoio não lido quando a situação dele apareceu, e sai 1 em qualquer um deles. O teste em `tools/modelar/medir-transcricao.test.mjs` planta cada defeito e traz o caso de controle, a execução que quebra uma proibição, acusada pelo mapa que a tem e não acusada pelo mapa de que ela foi tirada. A tarefa do ensaio de cada arquivo, começando pelo piloto `desenhar-prancha`, está em [`ENSAIOS.md`](ENSAIOS.md).

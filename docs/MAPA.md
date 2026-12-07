@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2649 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2650 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -494,6 +494,7 @@
 
 ## docs/modelar/banco-de-provas/instrucoes-curtas-2026-12-04/
 
+- `ENSAIOS.md` — A tarefa do ensaio pareado de cada arquivo
 - `README.md` — Instruções curtas: a medida de partida
 - `medir.mjs` — medir.mjs — a medida de partida do plano das instruções curtas: palavras e bytes de cada instrução do escopo, a leitura de partida de cada roteiro pelo `come…
 
