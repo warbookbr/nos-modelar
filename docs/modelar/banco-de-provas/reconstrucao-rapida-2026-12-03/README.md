@@ -1,6 +1,6 @@
 # Reconstrução rápida: linha de base e portão de regressão
 
-Banco de provas do plano [`2026-12-03-reconstrucao-rapida.md`](../../planos/2026-12-03-reconstrucao-rapida.md).
+Banco de provas do plano [`2026-12-03-reconstrucao-rapida.md`](../../decisoes/PLANOS-ENCERRADOS.md).
 
 ## O portão de regressão
 
