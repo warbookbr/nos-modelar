@@ -1,6 +1,6 @@
 # Reconstrução rápida: uma ferramenta refaz só o que mudou, na ordem certa, e a execução do zero cai 90%
 
-**Estado:** ativo
+**Estado:** concluído
 
 **Núcleo:** sim
 
@@ -126,6 +126,8 @@ Em 2026-12-06, com o `superficie:check` reprovando o estudo dos arcos (18 retalh
 
 Em 2026-12-07, vista a medida completa (troca do pisca no descrever em 41 s, 71% abaixo da base; a fatia 5 renderia de 7 a 9,5 s com risco alto no núcleo), a pessoa aprovou pular a fatia 5 e fazer antes de fechar o plano duas entregas: a captura reaproveitar a execução e os contatos que o descrever já calculou, e as medidas depois de uma troca refeitas só nas partes e pares que mudaram: "veja se não tem nada pendente para enviar para a main, e pode seguir as suas recomendações".
 
+Em 2026-12-07, com as duas entregas antes do fechamento feitas e revisadas, a pessoa mandou fechar o plano: "pode fechar o plano sim".
+
 ## Andamento
 
 Em 2026-12-03 entrou a fatia 1 e a primeira parte da fatia 2. A ferramenta `npm run reconstruir` refaz peças do zero, sem cache, separando a carga do módulo, a geração dos passos e a execução, imprime a impressão do neutro e grava ou compara a do acervo inteiro, que é o portão de regressão de cada fatia: a impressão das 147 receitas de `procedural/pecas`, gravada antes de qualquer mudança no núcleo, está no banco de provas, com o comando que a confere. A linha de base, medida em processos separados e repetida quando coincidiu com outra carga, deu na lataria do carro do ramo `costura-do-vao` 33,5 s de geração e 94 s de execução, no furgão realista 1,9 s e 35 s, na bicicleta 0,02 s e 14 s e no quarto traseiro do fastback 0,4 s e 56 s, com o perfil por passo e por função de cada uma no banco de provas; a execução da mesma peça com o mesmo código variou de 94 a 118 s ao longo da tarde, e por isso a comparação foi feita em pares alternados. O raio com índice em grade em `selecao-geometrica.js` levou a geração da lataria do carro de 36,5 s para 16,5 s e de 42,6 s para 20,8 s nos pares, uns 53% a menos, com `primeiro` de 18,0 s para 2,6 s no perfil, e a impressão das 147 receitas e a da lataria do carro saíram iguais bit a bit. As outras três peças não lançam raio e não mudam. O raio sem eixo nulo na direção continua na varredura inteira, porque o descarte dele sem mudar o último bit pede uma margem sobre as coordenadas baricêntricas que esta entrega não provou; ele e a limpeza da costura ficam para a continuação da fatia 2. A revisão adversarial aprovou a grade, igual bit a bit em 132 mil raios de fuzz, e mostrou que o acervo passa por ela em só 197 consultas, 194 na lataria do carro e 3 nos acessórios do sedan, de modo que o portão do acervo, com a margem sabotada até -1e-7, não acusa nada: a prova da grade é o teste unitário, que passou a rodar o fuzz da revisão e acusa a margem plantada em 0, -1e-7 e -1e-5. Fica como limite que o portão do acervo roda à mão, fora do CI, em uns 7 minutos, como prova de cada fatia.
@@ -182,4 +184,24 @@ Em 2026-12-07, a revisão da receita lida e das réguas na memória achou cinco 
 
 ## Fechamento
 
-Preencher ao concluir ou cancelar.
+Concluído em 2026-12-07 pela decisão da pessoa ("pode fechar o plano sim"), sem a meta inteira. Entraram a ferramenta `npm run reconstruir` com o portão do acervo (a impressão das 148 receitas conferida em cada entrega); o raio com índice em grade na geração dos passos; os passos, o `TOPO`, os getters declarados da receita e a rede de retalhos guardados em disco entre processos, com a superfície como dado (`secoesPorGuias`) e o gate `superficie:check`; a memória em armazém que só guarda o ponto que poupa mais do que custa; a estrutura da chapa por conteúdo em `conformarNaChapa`; `obterPeca` com o produto guardado e o residente; a guarda sobre a execução da receita, com as portas corrigidas no acervo; a memória das medidas por parte e por par, com as réguas de dobra, de vinco e de face degenerada; a malha por diferença na página da bancada; e a captura que reaproveita o `descrever`. Todas mantiveram a impressão do acervo, o veredito da guarda e a imagem iguais.
+
+A meta de 85% foi batida no comando sem mudança (99%). Depois de uma troca, o ganho ficou entre uns 50% e 75% no `descrever` e na guarda, e menor na captura de material. A execução do zero não caiu: a geração dos passos baixou, mas a conta das booleanas e das aberturas ficou como estava e a peça cresceu. A fatia 5 foi pulada pela decisão da pessoa, e as fatias 6, 8 e 10 não entraram; o que ficou está no backlog.
+
+A tabela final, na lataria do carro quadrado, um processo novo por comando. A base é a do começo (a troca pequena de 2026-12-04 com o código de `c6d97051` e a linha de base da fatia 1 para o zero). Hoje é a medida completa de 2026-12-07, com as duas entregas depois dela onde mudaram o número, como indicado ([banco de provas](../banco-de-provas/reconstrucao-rapida-2026-12-03/README.md)).
+
+| Comando | Base | Hoje | Redução |
+| --- | --- | --- | --- |
+| `descrever`, sem mudança | 75,7 s | 0,4 s | 99% |
+| `descrever`, forma do pisca | 140,4 s | 36,5 s (depois das réguas na memória) | 74% |
+| `descrever`, só material | 84,6 s | 21,2 s | 75% |
+| guarda, sem mudança | 33,9 s | 0,5 s | 99% |
+| guarda, forma do pisca | 106,8 s | 52,2 s | 51% |
+| guarda, só material | 54,7 s | 32,0 s | 41% |
+| captura, sem mudança | 38,1 s | 41,3 s | −8% |
+| captura, forma do pisca, primeiro comando | 119,3 s | 60,6 s | 49% |
+| captura, forma do pisca, logo depois do `descrever` | 119,3 s | 34,7 s | 71% |
+| captura, só material, logo depois do `descrever` | 65,1 s | 34,6 s | 47% |
+| execução do zero | 127,5 s | 154,4 s | −21% |
+
+O território passa sem herdeiro: conferidos os planos ativos (robô, ferramentas e documentação, processo e CI, gaiola rala na origem e instruções curtas), nenhum deles muda os arquivos deste território, e os que o backlog cita voltam a ser declarados pelo plano que os pegar. As mudanças deste plano em arquivos de outros territórios estão registradas na Coordenação deles.
