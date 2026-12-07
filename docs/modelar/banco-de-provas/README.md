@@ -68,6 +68,7 @@ Evidência não governa trabalho novo. Cada linha do índice é o documento de e
 - [Gaiola rala na origem: a medida da fatia 1](gaiola-rala-2026-11-30/README.md) — `gaiola-rala-2026-11-30`
   - [Censo da gaiola da chapa do furgão](gaiola-rala-2026-11-30/censo.md) — `gaiola-rala-2026-11-30`
 - [Fonte do objeto-prova da importação de código](importar-objeto-2026-10-15/FONTE.md) — `importar-objeto-2026-10-15`
+- [Instruções curtas: a medida de partida](instrucoes-curtas-2026-12-04/README.md) — `instrucoes-curtas-2026-12-04`
 - [Kukri: o custo de modelar um objeto simples](kukri-2026-11-13/README.md) — `kukri-2026-11-13`
 - [Laço mais rápido: fatia 1, a dobra e o vinco pela execução guardada e a decisão da pessoa ao lado das rodadas](laco-mais-rapido-2026-11-26/README.md) — `laco-mais-rapido-2026-11-26`
 - [Resultado da medida de leitura](leitura-por-demanda-2026-10/RESULTADO.md) — `leitura-por-demanda-2026-10`

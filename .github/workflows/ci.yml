@@ -233,6 +233,11 @@ jobs:
         if: ${{ !cancelled() }}
         run: npm run superficie:check
 
+      # O teto de palavras de cada skill e agente, o mapa de cada instrução migrada e o apontamento dos arquivos de apoio.
+      - name: Instruções no teto, com o mapa e o apoio apontado
+        if: ${{ !cancelled() }}
+        run: npm run instrucoes:check
+
       # O banco de provas e registro de custo mantém o documento de custo sincronizado
       # com o JSON de medições e objetos selecionados.
       - name: Banco de provas e registro de custo em dia com o JSON

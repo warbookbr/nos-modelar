@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2645 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2649 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -491,6 +491,11 @@
 ## docs/modelar/banco-de-provas/importar-objeto-2026-10-15/sondas-2026-10-16/blendnet/
 
 - `RESULTADO.md` — BlendNet para esboço: sonda de tradução barata e determinística
+
+## docs/modelar/banco-de-provas/instrucoes-curtas-2026-12-04/
+
+- `README.md` — Instruções curtas: a medida de partida
+- `medir.mjs` — medir.mjs — a medida de partida do plano das instruções curtas: palavras e bytes de cada instrução do escopo, a leitura de partida de cada roteiro pelo `come…
 
 ## docs/modelar/banco-de-provas/kukri-2026-11-13/
 
@@ -4176,6 +4181,8 @@
 - `gates-saida-guardada.test.mjs` — gates-saida-guardada.test.mjs — a saída inteira de um gate que falha vai para `tmp/gates/`, ignorado pelo git, e a linha de falha diz o caminho. Gate que pas…
 - `indice-do-banco.mjs` — indice-do-banco.mjs — gera o índice de `docs/modelar/banco-de-provas/README.md` das pastas, e confere que ele está em dia.
 - `indice-do-banco.test.mjs` — indice-do-banco.test.mjs — o índice do banco de provas sai das pastas, e o repositório está em dia com ele.
+- `instrucoes-curtas.mjs` — instrucoes-curtas.mjs — o gate das instruções curtas (`npm run instrucoes:check`), do plano docs/modelar/planos/2026-12-04-instrucoes-curtas.md.
+- `instrucoes-curtas.test.mjs` — instrucoes-curtas.test.mjs — o gate das instruções curtas acusa cada um dos seis defeitos plantados e passa na árvore de hoje.
 - `leitura-obrigatoria.mjs` — leitura-obrigatoria.mjs — quanto cada intenção precisa LER antes de começar.
 - `links.mjs` — links.mjs — o gate de referência: varre todo arquivo rastreado por menções a `<pasta>/<...>.md` sob docs/, procedural/, modulos/, tools/ ou src/ (caminho com…
 - `mapa.mjs` — mapa.mjs — gera docs/MAPA.md: o inventário do repositório com o resumo de cada arquivo. O resumo NÃO mora aqui: mora no PRÓPRIO arquivo (primeiro comentário …

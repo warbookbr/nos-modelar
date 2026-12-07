@@ -134,6 +134,9 @@ export const GATES = [
   /* A superfície de retalho de rede em código nas receitas do acervo: cada receita que ainda a usa lista os retalhos em superficie-em-funcao.json,
      marcados como provisórios, com motivo e a decisão da pessoa; receita nova ou uso novo sem a declaração reprova. */
   'superficie:check',
+  /* O teto de palavras de cada skill e agente, o mapa de cada instrução migrada (nenhuma regra some) e o apontamento dos arquivos de
+     apoio com a situação em que se abrem (plano das instruções curtas). */
+  'instrucoes:check',
   'banco-de-provas:check',
   /* O hash da geometria dos três pontos de cada família registrada em `procedural/familias`, preso ao `aprovacao.json`.
      Geometria que muda sem reaprovação reprova dizendo o ponto; sem família registrada, passa dizendo isso. */
@@ -243,7 +246,7 @@ export const GATES_CURTOS = [
   'mapa:check', 'reguas:check',
   'docs:toc:check', 'docs:links:check', 'planos:check', 'territorio:check', 'reguas:texto:check', 'decisoes:check', 'docs:estrutura:check',
   'docs:citacoes:check', 'mecanismos:check', 'leitura:obrigatoria', 'catalogo:check', 'ferramentas:check', 'ferramentas:registro:check',
-  'dossie:check', 'rodadas:check', 'superficie:check', 'banco-de-provas:check', 'calibracao:check',
+  'dossie:check', 'rodadas:check', 'superficie:check', 'instrucoes:check', 'banco-de-provas:check', 'calibracao:check',
 ];
 
 export function escolherBateria(alterados) {

@@ -1,0 +1,371 @@
+{
+  "commit": "5ee4966b",
+  "contagem": "palavras como sequências separadas por espaço, cabeçalho incluído (contarPalavras de tools/mapa/instrucoes-curtas.mjs)",
+  "arquivos": [
+    {
+      "arquivo": ".claude/skills/desenhar-prancha/SKILL.md",
+      "palavras": 2284,
+      "bytes": 15253,
+      "linhas": 300,
+      "noEscopo": true
+    },
+    {
+      "arquivo": ".claude/skills/contorno-da-imagem/SKILL.md",
+      "palavras": 2140,
+      "bytes": 12315,
+      "linhas": 200,
+      "noEscopo": true
+    },
+    {
+      "arquivo": ".claude/agents/modelador.md",
+      "palavras": 1755,
+      "bytes": 10693,
+      "linhas": 206,
+      "noEscopo": true
+    },
+    {
+      "arquivo": ".claude/agents/critico-visual.md",
+      "palavras": 1628,
+      "bytes": 9435,
+      "linhas": 177,
+      "noEscopo": false
+    },
+    {
+      "arquivo": ".claude/skills/alinhar-modelagem/SKILL.md",
+      "palavras": 1590,
+      "bytes": 10007,
+      "linhas": 171,
+      "noEscopo": true
+    },
+    {
+      "arquivo": ".claude/skills/laco-de-modelagem/SKILL.md",
+      "palavras": 1526,
+      "bytes": 9293,
+      "linhas": 147,
+      "noEscopo": true
+    },
+    {
+      "arquivo": ".claude/skills/prancha-dos-contornos/SKILL.md",
+      "palavras": 1437,
+      "bytes": 8501,
+      "linhas": 135,
+      "noEscopo": true
+    },
+    {
+      "arquivo": ".claude/agents/desenhista-de-prancha.md",
+      "palavras": 1299,
+      "bytes": 7318,
+      "linhas": 111,
+      "noEscopo": true
+    },
+    {
+      "arquivo": ".claude/skills/auditar-peca/SKILL.md",
+      "palavras": 1229,
+      "bytes": 8703,
+      "linhas": 192,
+      "noEscopo": true
+    },
+    {
+      "arquivo": ".claude/skills/criar-peca/SKILL.md",
+      "palavras": 1042,
+      "bytes": 7833,
+      "linhas": 147,
+      "noEscopo": true
+    },
+    {
+      "arquivo": ".claude/skills/auditar-montagem/SKILL.md",
+      "palavras": 960,
+      "bytes": 7298,
+      "linhas": 148,
+      "noEscopo": true
+    },
+    {
+      "arquivo": ".claude/skills/esbocar-opcoes/SKILL.md",
+      "palavras": 700,
+      "bytes": 4213,
+      "linhas": 74,
+      "noEscopo": true
+    },
+    {
+      "arquivo": ".claude/REGRAS-DOS-AGENTES.md",
+      "palavras": 698,
+      "bytes": 3911,
+      "linhas": 33,
+      "noEscopo": true
+    },
+    {
+      "arquivo": ".claude/skills/absorver-ajuste-da-bancada/SKILL.md",
+      "palavras": 627,
+      "bytes": 3706,
+      "linhas": 80,
+      "noEscopo": true
+    },
+    {
+      "arquivo": ".claude/agents/desenhador-de-contorno.md",
+      "palavras": 563,
+      "bytes": 3273,
+      "linhas": 56,
+      "noEscopo": true
+    },
+    {
+      "arquivo": ".claude/agents/revisor-adversarial.md",
+      "palavras": 460,
+      "bytes": 3020,
+      "linhas": 38,
+      "noEscopo": true
+    },
+    {
+      "arquivo": ".claude/agents/implementador.md",
+      "palavras": 385,
+      "bytes": 2510,
+      "linhas": 44,
+      "noEscopo": true
+    }
+  ],
+  "apoios": [
+    {
+      "arquivo": ".claude/skills/laco-de-modelagem/pacote-e-referencia.md",
+      "palavras": 1480
+    },
+    {
+      "arquivo": ".claude/skills/laco-de-modelagem/parte-por-parte.md",
+      "palavras": 578
+    },
+    {
+      "arquivo": ".claude/skills/laco-de-modelagem/processo-leve.md",
+      "palavras": 292
+    },
+    {
+      "arquivo": ".claude/skills/laco-de-modelagem/refino.md",
+      "palavras": 763
+    },
+    {
+      "arquivo": ".claude/skills/laco-de-modelagem/registro-a-mao.md",
+      "palavras": 163
+    },
+    {
+      "arquivo": ".claude/skills/criar-peca/references/casos-do-modelador.md",
+      "palavras": 409
+    },
+    {
+      "arquivo": ".claude/skills/criar-peca/references/comparar-com-a-referencia.md",
+      "palavras": 1494
+    },
+    {
+      "arquivo": ".claude/skills/criar-peca/references/eletronica.md",
+      "palavras": 346
+    },
+    {
+      "arquivo": ".claude/skills/criar-peca/references/operacoes-procedurais.md",
+      "palavras": 26755
+    },
+    {
+      "arquivo": ".claude/skills/criar-peca/references/por-que.md",
+      "palavras": 350
+    },
+    {
+      "arquivo": ".claude/skills/criar-peca/references/referencia-e-rodadas.md",
+      "palavras": 646
+    }
+  ],
+  "roteiros": [
+    {
+      "roteiro": "mudar/plano",
+      "skill": null,
+      "bytes": 22474,
+      "orcamento": 23000
+    },
+    {
+      "roteiro": "mudar/defeito",
+      "skill": null,
+      "bytes": 3271,
+      "orcamento": 6000
+    },
+    {
+      "roteiro": "documentar",
+      "skill": null,
+      "bytes": 13294,
+      "orcamento": 13600
+    },
+    {
+      "roteiro": "pesquisar",
+      "skill": null,
+      "bytes": 6001,
+      "orcamento": 6600
+    },
+    {
+      "roteiro": "modelar/peca/familia",
+      "skill": "criar-peca",
+      "bytes": 15670,
+      "orcamento": 16500
+    },
+    {
+      "roteiro": "modelar/peca/nova",
+      "skill": "criar-peca",
+      "bytes": 26489,
+      "orcamento": 26500
+    },
+    {
+      "roteiro": "modelar/peca/corrigir",
+      "skill": "criar-peca",
+      "bytes": 13507,
+      "orcamento": 15000
+    },
+    {
+      "roteiro": "modelar/opcoes",
+      "skill": "esbocar-opcoes",
+      "bytes": 6819,
+      "orcamento": 12000
+    },
+    {
+      "roteiro": "modelar/rodada",
+      "skill": "laco-de-modelagem",
+      "bytes": 11899,
+      "orcamento": 11900
+    },
+    {
+      "roteiro": "modelar/montar",
+      "skill": null,
+      "bytes": 12781,
+      "orcamento": 12800
+    },
+    {
+      "roteiro": "modelar/auditar-peca",
+      "skill": "auditar-peca",
+      "bytes": 23168,
+      "orcamento": 24000
+    },
+    {
+      "roteiro": "modelar/auditar-montagem",
+      "skill": "auditar-montagem",
+      "bytes": 26999,
+      "orcamento": 27000
+    },
+    {
+      "roteiro": "modelar/exportar",
+      "skill": null,
+      "bytes": 5269,
+      "orcamento": 5300
+    }
+  ],
+  "skillsForaDosRoteiros": [
+    "desenhar-prancha",
+    "contorno-da-imagem",
+    "alinhar-modelagem",
+    "prancha-dos-contornos",
+    "absorver-ajuste-da-bancada"
+  ],
+  "atritosDeRodada": {
+    "arquivos": 161,
+    "arquivosComAtrito": 151,
+    "atritos": 698,
+    "filtro": "/(instru|regra|modelador\\.md|SKILL|skill|\\.claude\\/|pulou|ignor|apesar|esquec|não seguiu|já diz|escrit[ao] n)/i",
+    "citamRegra": [
+      {
+        "arquivo": "procedural/pecas/aviao/partes/empenagem-vertical/rodadas/rodada-03.json",
+        "indice": 0,
+        "texto": "vistas isoladas nao geradas nesta rodada por instrucao de quem conduz; a conferencia das partes foi pelas vistas montadas e pelos numeros"
+      },
+      {
+        "arquivo": "procedural/pecas/aviao/partes/empenagem-vertical/rodadas/rodada-04.json",
+        "indice": 0,
+        "texto": "vistas isoladas nao geradas por instrucao de quem conduz; conferi as partes pelas vistas montadas, pelo recorte ampliado da superior e por raios contra as malhas"
+      },
+      {
+        "arquivo": "procedural/pecas/aviao/partes/fuselagem/rodadas/rodada-01.json",
+        "indice": 5,
+        "texto": "a instrução do crítico não dizia o limite de 240 caracteres dos campos do veredito, e o registro recusou o primeiro; corrigido na instrução do agente"
+      },
+      {
+        "arquivo": "procedural/pecas/aviao/partes/fuselagem/rodadas/rodada-02.json",
+        "indice": 1,
+        "texto": "a captura da lateral esquerda foi corrigida duas vezes: a primeira mudança trocou uma constante que o modo de revisão ignora, e nenhum teste confere as vistas que o pacote entrega"
+      },
+      {
+        "arquivo": "procedural/pecas/aviao/partes/fuselagem/rodadas/rodada-03.json",
+        "indice": 0,
+        "texto": "o para-brisa saliente veio do esboço aprovado e passou por dois críticos, porque o alvo era o esboço; só a pessoa o viu. A skill do laço passa a pedir ao crítico onde o alvo do esboço difere da referência real"
+      },
+      {
+        "arquivo": "procedural/pecas/braco-robotico/partes/anel-cintura/rodadas/rodada-02.json",
+        "indice": 2,
+        "texto": "modelador: malha:conferir alerta polo alto em toda revolução fechada no eixo; alerta que não aponta defeito acostuma a ignorar alerta"
+      },
+      {
+        "arquivo": "procedural/pecas/braco-robotico/partes/base/rodadas/rodada-02.json",
+        "indice": 1,
+        "texto": "modelador: liso precisa de um passo por origem; um passo por parte evitaria esquecer um loft, como aconteceu com o pé na rodada 1"
+      },
+      {
+        "arquivo": "procedural/pecas/braco-robotico/partes/ombro-tambor/rodadas/rodada-03.json",
+        "indice": 1,
+        "texto": "ferramenta: guarda:referencial reprovava o tambor 15 mm abaixo da origem do ombro; a origem de parte encaixada não é o chão, e a regra passou a valer só para peça solta e primeira etapa"
+      },
+      {
+        "arquivo": "procedural/pecas/braco-robotico/partes/ombro/rodadas/rodada-03.json",
+        "indice": 1,
+        "texto": "ferramenta: guarda:referencial reprovava o tambor 15 mm abaixo da origem do ombro; a origem de parte encaixada não é o chão, e a regra passou a valer só para peça solta e primeira etapa"
+      },
+      {
+        "arquivo": "procedural/pecas/braco-robotico/partes/ombro/rodadas/rodada-10.json",
+        "indice": 3,
+        "texto": "quem conduz: as três skills mandavam rodar olhar-bancada --analise, que não existe com esse nome; corrigido para npm run bancada -- <peça> --analise"
+      },
+      {
+        "arquivo": "procedural/pecas/carrinho-de-mao/partes/cacamba/rodadas/rodada-02.json",
+        "indice": 2,
+        "texto": "modelador sem MODELAR_BLENDER não gera luz rasante nem curvatura para conferir a própria correção; atribuição: instrução de despacho"
+      },
+      {
+        "arquivo": "procedural/pecas/carrinho-de-mao/partes/roda/rodadas/rodada-01.json",
+        "indice": 4,
+        "texto": "o relato do modelador trazia confere falso sem observacao e o registro recusou; quem conduz copiou a diferença do relatório para o campo; atribuição: instrução do modelador"
+      },
+      {
+        "arquivo": "procedural/pecas/carro-fastback/partes/lataria/rodadas/rodada-02.json",
+        "indice": 10,
+        "texto": "os dois pedidos fechados deram 6,8 (juntar: P12 de criterio e P1 de forma), e P11 ficou sem leitura porque vistas:critica ignora em silencio as pranchas .svg que o PLANO cita"
+      },
+      {
+        "arquivo": "procedural/pecas/carro-fastback/partes/lataria/rodadas/rodada-07.json",
+        "indice": 0,
+        "texto": "O regravar-ajustes-de-curva recusa sem gravar quando a variante não cabe na tolerância, e testar trechoMinimo custou várias tentativas de 20 s; falta modo que teste variante sem importar a receita."
+      },
+      {
+        "arquivo": "procedural/pecas/empilhadeira/partes/banco/rodadas/rodada-02.json",
+        "indice": 1,
+        "texto": "a face plana do lado do encosto sai com triângulos de sombra na luz rasante, que suaviza a 30 graus fixos e ignora o liso da receita"
+      },
+      {
+        "arquivo": "procedural/pecas/empilhadeira/partes/banco/rodadas/rodada-02.json",
+        "indice": 4,
+        "texto": "rodada 2, facetas nas laterais do encosto na luz rasante: atribuido a ferramenta, que suaviza a 30 graus fixos e ignora o liso da receita"
+      },
+      {
+        "arquivo": "procedural/pecas/empilhadeira/partes/carcaca/rodadas/rodada-02.json",
+        "indice": 3,
+        "texto": "vistas:superficie suaviza com 30 graus fixos (comum.py) e ignora o liso da receita: a face plana do lado sai riscada junto da borda quebrada, como ja saia a frente das laterais"
+      },
+      {
+        "arquivo": "procedural/pecas/empilhadeira/partes/carcaca/rodadas/rodada-03.json",
+        "indice": 6,
+        "texto": "rodada 3, triangulacao da lateral na luz rasante: atribuido a ferramenta; vistas:superficie suaviza a 30 graus fixos e ignora o liso da receita"
+      },
+      {
+        "arquivo": "procedural/pecas/furgao-realista/rodadas/rodada-09.json",
+        "indice": 0,
+        "texto": "A silhueta frontal passa 20 mm da prancha porque o contorno frontal dela ignora a moldura dos arcos, que sai 20 mm; as outras duas vistas ficam em 4,5 e 2 mm."
+      },
+      {
+        "arquivo": "procedural/pecas/furgao-realista/rodadas/rodada-18.json",
+        "indice": 4,
+        "texto": "processo: o modelador pôs o nome do modelo no commit nas duas rodadas apesar do brief; nenhum gate confere a mensagem de commit; quem conduz a refez"
+      },
+      {
+        "arquivo": "procedural/pecas/sedan-chassi-e-lataria/partes/carroceria/rodadas/rodada-01.json",
+        "indice": 4,
+        "texto": "medição: de quem conduz e da instrução. O pedido ao modelador listou descrever, guardas e auditoria, e não o --acao da rodada, que conta face fina; 337 faces finas chegaram ao crítico sem ninguém medir. O processo pegou só no registro."
+      }
+    ]
+  }
+}

@@ -130,6 +130,7 @@ A bateria (`npm run gates`) ou o CI chama, e cada uma roda sozinha para conferir
 - `mapa/citacoes.mjs`
 - `mapa/decisoes.mjs`
 - `mapa/estrutura-docs.mjs`
+- `mapa/instrucoes-curtas.mjs`
 - `mapa/leitura-obrigatoria.mjs`
 - `mapa/links.mjs`
 - `mapa/mapa.mjs`
