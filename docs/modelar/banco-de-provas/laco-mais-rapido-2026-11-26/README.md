@@ -1,6 +1,6 @@
 # Laço mais rápido: fatia 1, a dobra e o vinco pela execução guardada e a decisão da pessoa ao lado das rodadas
 
-Registro da fatia 1 do plano [laço de modelagem mais rápido](../../planos/2026-11-26-laco-de-modelagem-mais-rapido.md), medida em 2026-11-26 sobre a lataria do carro (`carro-fastback/lataria`, receita de sha256 `70bf7edb`, 10 passos, 66913 vértices na pele da chapa), numa máquina de 4 núcleos e 16 GB, com Node 22.23.4, uma medida por vez, a partir do commit `e568e04a`.
+Registro da fatia 1 do plano [laço de modelagem mais rápido](../../decisoes/PLANOS-ENCERRADOS.md), medida em 2026-11-26 sobre a lataria do carro (`carro-fastback/lataria`, receita de sha256 `70bf7edb`, 10 passos, 66913 vértices na pele da chapa), numa máquina de 4 núcleos e 16 GB, com Node 22.23.4, uma medida por vez, a partir do commit `e568e04a`.
 
 ## O que a medida de antes mostrou
 
@@ -477,3 +477,17 @@ A promessa de rente só é conferida quando a palavra depois de "rente a" se res
    Custo: nenhum nesta etapa; o envio com eles vermelhos não junta.
    O processo pegou: sim, o próprio teste.
    Destino: nenhum por enquanto: voltam a passar quando a pessoa decidir o c01 e o mínimo, ou quando o teste separar o formato do conjunto da nota do crítico.
+
+## Tentativas
+
+| Hipótese | Ensaio | Resultado medido | Destino |
+| --- | --- | --- | --- |
+| a ação da rodada da lataria leva 105 s, 76 deles na dobra e no vinco oculto fora do cache | remedir antes de mexer, `npm run rodada` na lataria do carro com o cache quente | 29,9 s, com a dobra e o vinco em uns 3 s; a medida de 18/11 era de outra receita | descartada como premissa; ficou a regra de remedir ao ativar |
+| a dobra e o vinco podem ler a execução guardada | as duas linhas de comando pela execução guardada | de 68 s e 64 s para 2,7 s e 2,8 s, saída igual byte a byte na lataria e em cinco peças pequenas | ficou |
+| o pacote do crítico é lento por imagens demais | pacote padrão de umas dez imagens contra o completo, `npm run vistas:critica` | lataria de 580,0 s com 57 imagens para 255,3 s com 19; o ganho é menor que o de imagens porque a carga da peça por captura é fixa | ficou (parcial) |
+| a guarda e a bancada leem os passos da receita várias vezes | contador no `get PASSOS()` da lataria | onze leituras na guarda e cinco na bancada; com a leitura única, guarda de 141,5 s para 56,5 s e ativação de 72,1 s para 24,1 s na lataria pesada | ficou |
+| a cópia lida dos passos pode guardar pelo texto de `PARAMS` | revisão adversarial com a gaiola em captura | os vincos saíram com diedro 0 em vez de 0,7 e 9,1; a cópia lida passou a regerar enquanto a captura vale | descartada a chave só por `PARAMS`; ficou com a exceção |
+| a chave do prefixo pelo dicionário inteiro invalida o cache em toda troca da lataria | chave pelas leituras registradas de cada passo, guarda e captura depois de mudar o farol e a cor da lente | guarda de 30,8 s e 34,2 s para 9,3 s; captura de 54,3 s para 18,7 s; imagem igual byte a byte à de `--sem-cache` | ficou |
+| a assinatura das fontes tirada depois de importar grava resultado velho sob a chave nova | scripts de corrida da revisão adversarial (`a4`, `a5`, `a6`, `b1`) | antes, `doCache true` com a malha velha; depois da assinatura antes e depois da importação e da data do executor, `doCache false` | ficou; o arquivo mudado com a mesma data e tamanho num processo fica como limite |
+
+Lição: medir de novo antes de mexer e chavear o cache pelo que cada passo de fato lê, e não pela entrada inteira; a chave grossa invalida tudo numa peça grande, e a assinatura tirada fora da ordem da importação grava o resultado velho sob a chave nova. A instrução vale para quem mexe no cache por passo e na entrada de medida, e segue no plano da reconstrução rápida.

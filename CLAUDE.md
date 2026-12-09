@@ -38,9 +38,9 @@ dele. `npm run comecar -- <roteiro>` (ou a ferramenta MCP
   justificar além do que a decisão pede. Um erro se reconhece em uma frase.
 - Ao reportar à pessoa, traga um sumário breve do que foi feito, sem termos
   internos, e diga se algo depende da decisão dela, sempre com a recomendação.
-- Rode `npm run gates` antes de enviar; o CI só junta à main com tudo verde e
-  junta a main andada: confira o CI até a main andar e puxe o ramo. Agente
-  despachado não o roda.
+- `npm run gates` antes de enviar só se toca núcleo ou formato salvo; o resto o
+  CI confere e junta à main verde. Siga o CI até a main. Agente despachado testa
+  só o que mudou.
 - Todo achado responde se o processo o teria pego sozinho. Quando não, o que
   falta vira gate, campo ou instrução antes de a correção ser dada por pronta.
 - Histórico e evidências encerradas não governam trabalho novo, nem por citação

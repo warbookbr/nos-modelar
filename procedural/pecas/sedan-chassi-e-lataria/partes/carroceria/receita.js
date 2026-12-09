@@ -106,6 +106,9 @@ const SOLTAS = Object.fromEntries(['capo', 'portaDianteiraDir', 'portaDianteiraE
     : contem.startsWith('soleira') ? 'a chapa da soleira é colada na soleira do chassi, 0,5 mm acima dela, pela cola de estrutura que fica fora do esboço'
       : 'a porta é presa por dobradiça no montante A ou B, que ficam fora do esboço, e fecha a 0,5 mm dos montantes do chassi']));
 
+/* a porta das rodas é de referência: o plano do centro das rodas, y 364, fica abaixo da lataria, que começa em y 419; as outras três estão na forma */
+const FORA_DA_FORMA = { [ENCAIXES.rodas.pai]: 'plano de pose do encaixe: o plano do centro das rodas, que as rodas publicam com a normal oposta, e a pose sai identidade; a lataria fica acima dele, sem face no plano' };
+
 /** As interfaces das quatro portas que a carroceria publica, em mm. */
 export function derivar(Tab = TABELA) {
   return { portas: Object.fromEntries(FILHAS.map((f) => [ENCAIXES[f].pai, { ...interfaceDoEncaixe(f, 'pai'), ponto: Tab.encaixes[f] }])) };
@@ -115,7 +118,7 @@ export function derivar(Tab = TABELA) {
 export function gerarPassos(Tab = TABELA) {
   const { passos } = recorteDaEtapa(ETAPA);
   const { portas } = derivar(Tab);
-  return [...passos, ...passosDoForro(Tab), ...portasEmMetro(passos, Object.fromEntries(Object.entries(portas).map(([id, i]) => [id, { parte: 'capo', interface: i }])))];
+  return [...passos, ...passosDoForro(Tab), ...portasEmMetro(passos, Object.fromEntries(Object.entries(portas).map(([id, i]) => [id, { parte: 'capo', interface: i, ...(FORA_DA_FORMA[id] ? { deReferencia: { motivo: FORA_DA_FORMA[id] } } : {}) }])))];
 }
 
 /** Os pontos nomeados das gaiolas, em metro. */

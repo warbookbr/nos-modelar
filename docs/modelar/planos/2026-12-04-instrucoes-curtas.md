@@ -1,0 +1,139 @@
+# Instruções curtas: o essencial de cada skill e agente em poucas centenas de palavras, e o resto aberto só quando a situação pede
+
+**Estado:** ativo
+
+**Núcleo:** não
+
+**Território:** `.claude/skills/laco-de-modelagem/`, `.claude/skills/desenhar-prancha/`, `.claude/skills/contorno-da-imagem/`, `.claude/skills/alinhar-modelagem/`, `.claude/skills/prancha-dos-contornos/`, `.claude/skills/auditar-peca/`, `.claude/skills/auditar-montagem/`, `.claude/skills/esbocar-opcoes/`, `.claude/skills/absorver-ajuste-da-bancada/`, `.claude/agents/revisor-adversarial.md`, `tools/mapa/instrucoes-curtas.mjs`, `tools/mapa/instrucoes-curtas.test.mjs`, `tools/modelar/medir-transcricao.mjs`, `tools/modelar/medir-transcricao.test.mjs`, `tools/modelar/papeis-do-laco.test.mjs`, `tools/modelar/alinhar-modelagem.test.mjs`, `tools/bancadas/skill-criar-peca.test.ts`, `docs/modelar/banco-de-provas/instrucoes-curtas-2026-12-04/`. Os seis arquivos de instrução do plano de ferramentas e documentação entram pela seção Coordenação.
+
+Ativado pela pessoa em 2026-12-04: "As instruções maiores podemos criar um plano agora e ativar, visando otimizar ao adotar nosso esquema de progressive disclosure".
+
+**Responsável:** a IA da sessão mede, escreve o gate, encurta e prova cada arquivo; a pessoa decide o teto, a passagem dos arquivos do plano de ferramentas e o custo da prova.
+
+**Repositório e base:** `warbookbr/nos-modelar`, main de 2026-12-04 (`0906e6e0`).
+
+## Problema observado
+
+Medido em 2026-12-04 sobre `0906e6e0`, contando palavras como sequências separadas por espaço (`wc -w`, o cabeçalho incluído). Os números que a pessoa citou (laço 3.305, prancha 1.987, contorno 1.932, modelador 1.780) vêm da cópia principal do repositório, parada em `bc7de118`, de 2026-11-15. Desde então o plano do laço já levou parte da skill do laço para cinco arquivos de apoio, e as skills da prancha e do contorno cresceram, de modo que a ordem de hoje é outra.
+
+| Arquivo | Palavras do corpo | Bytes | Arquivos de apoio |
+| --- | --- | --- | --- |
+| `.claude/skills/desenhar-prancha/SKILL.md` | 2.236 | 15.253 | nenhum |
+| `.claude/skills/contorno-da-imagem/SKILL.md` | 2.111 | 12.315 | nenhum |
+| `.claude/agents/modelador.md` | 1.720 | 10.693 | dois de `criar-peca/references/` |
+| `.claude/agents/critico-visual.md` (fora do plano) | 1.574 | 9.435 | nenhum |
+| `.claude/skills/alinhar-modelagem/SKILL.md` | 1.565 | 10.007 | nenhum |
+| `.claude/skills/laco-de-modelagem/SKILL.md` | 1.501 | 9.293 | cinco, com 3.243 palavras |
+| `.claude/skills/prancha-dos-contornos/SKILL.md` | 1.414 | 8.501 | nenhum |
+| `.claude/agents/desenhista-de-prancha.md` | 1.283 | 7.318 | nenhum |
+| `.claude/skills/auditar-peca/SKILL.md` | 1.199 | 8.703 | nenhum |
+| `.claude/skills/criar-peca/SKILL.md` | 1.028 | 7.833 | seis, com 28.552 palavras (26.136 do catálogo de operações) |
+| `.claude/skills/auditar-montagem/SKILL.md` | 945 | 7.298 | nenhum |
+| `.claude/REGRAS-DOS-AGENTES.md` | 693 | 3.911 | nenhum |
+| `.claude/skills/esbocar-opcoes/SKILL.md` | 687 | 4.213 | nenhum |
+| `.claude/skills/absorver-ajuste-da-bancada/SKILL.md` | 601 | 3.706 | nenhum |
+| `.claude/agents/desenhador-de-contorno.md` | 555 | 3.273 | nenhum |
+| `.claude/agents/revisor-adversarial.md` | 450 | 3.020 | nenhum |
+| `.claude/agents/implementador.md` | 377 | 2.510 | nenhum |
+
+Os dezesseis arquivos do escopo somam 18.365 palavras, e catorze passam de 500. A leitura de partida de cada roteiro, como `npm run comecar` a mede com a skill aplicada somada, é de 22.033 bytes em `mudar/plano`, 3.269 em `mudar/defeito`, 13.229 em `documentar`, 5.999 em `pesquisar`, 15.668 em `modelar/peca/familia`, 26.487 em `modelar/peca/nova`, 13.505 em `modelar/peca/corrigir`, 6.817 em `modelar/opcoes`, 11.897 em `modelar/rodada`, 12.779 em `modelar/montar`, 23.166 em `modelar/auditar-peca`, 26.997 em `modelar/auditar-montagem` e 5.267 em `modelar/exportar`; cinco desses estão a menos de 1% do orçamento. As skills `desenhar-prancha`, `contorno-da-imagem`, `prancha-dos-contornos` e `absorver-ajuste-da-bancada` não aparecem em roteiro nenhum, e a leitura delas, que inclui as duas maiores, não é medida por gate. O agente despachado lê, antes de agir, a definição dele, as regras comuns e a skill que ela manda abrir: o modelador lê 1.720 + 693 + 1.028 = 3.441 palavras, o desenhista de prancha 1.976, o desenhador de contorno 1.248, e o implementador e o revisor 1.070 e 1.143 mais os 22.033 bytes do roteiro `mudar/plano`.
+
+Os registros de rodada já gravados trazem 698 atritos em 154 arquivos de `procedural/pecas/**/rodadas/`, mais os diários `ATRITOS.md` do banco de provas. Dois casos mostram o agente quebrando uma regra que estava escrita, no fim do arquivo. Na rodada 4 do ombro do braço robótico (commit `3b0480c1`, 2026-09-24), o modelador reescreveu o campo de técnica do `PLANO`, e a frase "Você não edita o plano de modelagem para caber no que você conseguiu fazer" estava na linha 132 de 135 de `modelador.md`. No atrito 10 do kukri (`docs/modelar/banco-de-provas/kukri-2026-11-13/ATRITOS.md`, commit `9992c0d3`), o modelador entregou a rodada sem o bloco de registro, com o destino anotado como "instrução, já coberta por `.claude/agents/modelador.md`", e a regra do bloco estava na linha 168 de 191. Hoje as duas frases estão nas linhas 173 e 182 de 205. A contagem completa, com a posição de cada regra quebrada no arquivo da época, é a fatia 1.
+
+## Resultado
+
+Cada skill e cada definição de agente do escopo tem um corpo de no máximo 500 palavras com o que o agente faz, na ordem, e o que ele nunca faz, e aponta, no passo em que a situação aparece, o arquivo de apoio que se abre então; um gate recusa o corpo acima do teto e a migração em que uma frase do texto antigo não tem lugar novo; e um ensaio pareado mostra, por arquivo, que o agente com o texto curto cumpre os passos, respeita as proibições e chega ao mesmo resultado medido que com o texto de hoje.
+
+## Formato alvo
+
+O corpo (o `SKILL.md` ou a definição do agente) traz só o que vale em toda execução: os passos na ordem em que se fazem, cada um com o comando que o executa; as proibições; o formato da entrega ou da resposta, quando há um; e os pontos em que o agente para e devolve a quem conduz. O que vale só numa situação sai do corpo, e a frase que o substitui diz a situação e o arquivo, no passo em que ela acontece, como o laço já faz em `.claude/skills/laco-de-modelagem/SKILL.md`, seção "Quando ler os arquivos de apoio": "leia `refino.md` quando a entrega passou na medição e começa a rodada de refino, antes de despachar o modelador". O corpo termina com a mesma lista reunida, uma linha por arquivo, com a situação e o momento.
+
+Vão para os arquivos de apoio os exemplos, os casos narrados de peças, a história (datas, "desde", o que se tentou antes), o porquê de cada regra, as tabelas de opções que o `--ajuda` do comando já traz, e os passos de um caso particular (uma família, um tipo de referência, a falta de uma ferramenta). O apoio de uma skill mora na pasta dela, ao lado do `SKILL.md`; o de um agente mora na pasta da skill que ele aplica (o modelador em `criar-peca/references/`, onde já estão os casos dele, o desenhista em `prancha-dos-contornos/`, o desenhador em `contorno-da-imagem/`), porque todo `.md` em `.claude/agents/` vira uma definição de agente. Um arquivo de apoio não aponta outro de apoio: a leitura tem um nível só. A descrição do cabeçalho de cada skill fica como está, porque é ela que decide quando a skill é aplicada.
+
+## Nenhuma regra some
+
+Cada arquivo migrado ganha um mapa em `docs/modelar/banco-de-provas/instrucoes-curtas-2026-12-04/mapas/`, um JSON por arquivo, com o caminho de origem, o commit do texto de antes e uma entrada por frase dele: o texto literal, o tipo (passo, ordem, proibição, formato, parada, exemplo, caso, história ou porquê), o destino (o corpo, um arquivo de apoio ou outra instrução onde a mesma regra já mora) e o trecho que se acha no destino. Um item de lista, uma linha de tabela e um bloco de código contam como uma frase cada.
+
+O gate novo, `npm run instrucoes:check` (`tools/mapa/instrucoes-curtas.mjs`), confere seis coisas. Toda frase do texto antigo, lida do commit gravado no mapa, tem entrada no mapa. O trecho de cada entrada está no destino, com espaços e quebras normalizados. As entradas de tipo passo, ordem, proibição, formato e parada têm destino no corpo. Nenhuma entrada é cortada sem o campo `decisao` com a data e as palavras da pessoa. Todo arquivo de apoio é apontado pelo corpo numa frase que diz quando abri-lo, e nenhum é apontado só por outro arquivo de apoio. O corpo de cada arquivo do escopo cabe no teto dele, lido de uma tabela no próprio gate, com o tamanho de hoje para os arquivos ainda não migrados e 500 palavras para os migrados, de modo que o teto só desce. O teste tem um caso de defeito plantado por regra: a frase sem entrada, o trecho ausente, a proibição mandada para o apoio, o apoio sem apontamento, o apoio apontado só por apoio e o corpo uma palavra acima do teto; e mede a árvore de hoje, que passa. O mapa é prova da migração e deixa de ser conferido no fechamento; o teto e o apontamento dos arquivos de apoio ficam conferidos para sempre. O gate entra em `tools/gates.mjs` e no `package.json`, que são compartilhados, e no registro de ferramentas, que é gerado.
+
+Os testes que leem o texto das instruções (`tools/modelar/papeis-do-laco.test.mjs`, `tools/modelar/alinhar-modelagem.test.mjs` e `tools/bancadas/skill-criar-peca.test.ts`) cobram frases de proibição e de passo, que ficam no corpo, e continuam passando sem mudança; o que mudar neles é só o arquivo lido, quando a frase cobrada for de um caso particular e for para o apoio.
+
+## A prova de que o comportamento não piorou
+
+A prova é um ensaio pareado por arquivo: a mesma tarefa, sobre a mesma cópia de ensaio, com o mesmo modelo, feita três vezes com o texto de antes (lido do commit do mapa) e três com o texto novo, em ordem alternada. A tarefa é tirada de um trabalho já aceito pela pessoa, para que o resultado tenha resposta certa gravada. A transcrição de cada execução é medida por `npm run medir:transcricao`, que já reparte o contexto por etapa e conta os comandos repetidos e falhos, e ganha a conferência dos passos: para cada entrada do mapa de tipo passo, proibição, formato e parada que tem um sinal na transcrição (um comando chamado, um arquivo escrito, um bloco no fim da resposta), ela diz se o sinal aparece e na ordem, e, para cada arquivo de apoio, se ele foi lido quando a situação dele aconteceu.
+
+Medem-se quatro coisas por execução: os passos cumpridos e as proibições quebradas, pela conferência acima; o resultado, pela medida da própria ferramenta (no contorno, o desvio em milímetro de cada parte contra o contorno aceito; na prancha, o relatório de colisões e o `prancha:coerencia`; no modelador, o `descrever` aprovado, o registro aceito de primeira e as partes iguais às do `PLANO`); a leitura do arquivo de apoio quando a situação apareceu; e o contexto até o primeiro passo e a entrada somada. O texto novo passa quando, nas três execuções, quebra no máximo as mesmas proibições e pula no máximo os mesmos passos que o de antes, o resultado fica dentro da faixa das três execuções de antes, o apoio é aberto em toda execução em que a situação dele apareceu, e o contexto até o primeiro passo é menor. A regra que falhou volta para o corpo e o ensaio se repete. Cada ensaio traz um caso de controle, a execução com o texto novo de que se tirou uma proibição de propósito, para mostrar que a conferência acusa a proibição quebrada antes de valer como prova.
+
+A skill do laço conduz a rodada e não tem cópia de ensaio barata; ela é provada pela primeira rodada real de um plano de modelagem ativo depois da troca, comparada com as rodadas do mesmo objeto feitas com o texto de antes, pelos mesmos sinais: o registro aceito de primeira, o `pedido.md` mandado ao crítico sem reescrita, o crítico despachado sem a história da construção e os atritos de conduta da rodada.
+
+## Filtro Agent-First
+
+- ENVOLVER `medir-transcricao.mjs`, que já mede o contexto por etapa e os atritos por comando, com a conferência dos passos tirada do mapa; nenhuma ferramenta nova de transcrição.
+- USAR DIRETO o padrão de leitura em dois níveis que o `comecar` e a skill do laço já usam ("Ler antes" e "Abrir só quando").
+- REFATORAR o texto das instruções, sem mudar o que as ferramentas fazem.
+- ADIAR o `comecar` lendo a lista "quando abrir" de cada skill para mostrá-la no roteiro, que é do território do plano de ferramentas.
+
+## Incluído
+
+- a medida de hoje gravada no banco de provas, com o commit, e a contagem dos atritos de regra escrita e quebrada, com a posição da regra no arquivo da época;
+- o gate com teto, mapa e apontamento, com os testes de defeito plantado;
+- a conferência dos passos em `medir-transcricao.mjs` e o ensaio pareado de cada arquivo;
+- a migração dos dezesseis arquivos do escopo, na ordem das fatias;
+- os orçamentos dos roteiros baixados ao fim de cada fatia que encurta uma skill que um roteiro lê, pela Coordenação com o plano de ferramentas.
+
+## Excluído
+
+- `.claude/agents/critico-visual.md`, que não é alterado: o `calibracao:check` grava a impressão dele, e mudá-lo pede recalibrar o crítico;
+- o catálogo `criar-peca/references/operacoes-procedurais.md`, que já é apoio aberto por situação;
+- o `CLAUDE.md`, que é gerado dos roteiros e tem gate próprio, e os documentos de `docs/`;
+- mudar o que qualquer ferramenta, gate ou comando faz.
+
+## Invariantes
+
+Toda regra do texto de hoje continua escrita em algum lugar que o agente alcança a partir do corpo; as proibições continuam no corpo; a descrição do cabeçalho de cada skill não muda; o orçamento de cada roteiro só desce; os testes que leem as instruções passam.
+
+## Gate de saída
+
+1. Os dezesseis arquivos do escopo com o corpo dentro do teto, e `npm run instrucoes:check` passando, com os seis defeitos plantados acusados.
+2. O mapa de cada arquivo migrado completo, sem frase cortada sem decisão da pessoa.
+3. O ensaio pareado de cada arquivo com ensaio, e a rodada real do laço, gravados no banco de provas com os números, todos passando pelo critério da seção da prova.
+4. A leitura de partida de cada roteiro que lê uma skill encurtada menor que a de hoje, com o orçamento baixado.
+5. `npm run gates` verde e o CI verde.
+
+## Fatias
+
+1. A medida e o gate: a tabela de hoje e a contagem dos atritos de regra enterrada no banco de provas; `instrucoes:check` com o teto de hoje para todos os arquivos (nenhum reprova) e o mapa conferido; a conferência dos passos em `medir-transcricao.mjs`, com o caso de controle; e a escolha, para cada arquivo, da tarefa do ensaio entre os trabalhos que a pessoa já aceitou.
+2. `desenhar-prancha`, a maior hoje, como piloto: o corpo, o apoio, o mapa e o ensaio pareado sobre uma prancha já aceita. O que o piloto ensinar sobre o formato e o ensaio entra neste plano antes da fatia seguinte.
+3. `contorno-da-imagem`, com o ensaio sobre um contorno já aceito (os `*.contornos.json` do braço robótico, da empilhadeira e do carrinho de mão são os candidatos).
+4. `alinhar-modelagem` e `laco-de-modelagem`; o laço completa a migração que já começou e é provado pela primeira rodada real de um plano de modelagem ativo.
+5. `prancha-dos-contornos`, `auditar-peca` e `auditar-montagem`.
+6. Os arquivos recebidos do plano de ferramentas, na ordem do tamanho: `modelador.md`, `desenhista-de-prancha.md`, `criar-peca/SKILL.md`, `REGRAS-DOS-AGENTES.md`, `desenhador-de-contorno.md` e `implementador.md`; o modelador com ensaio pareado sobre uma cópia de ensaio de `tools/fixtures/acervo/`.
+7. Os menores (`esbocar-opcoes`, `absorver-ajuste-da-bancada`, `revisor-adversarial.md`), o teto de 500 palavras valendo para todos, e o fechamento.
+
+## Coordenação
+
+Seis arquivos do escopo são do território do plano de ferramentas e documentação: `.claude/agents/modelador.md`, `.claude/agents/implementador.md`, `.claude/agents/desenhador-de-contorno.md`, `.claude/agents/desenhista-de-prancha.md`, `.claude/REGRAS-DOS-AGENTES.md` e `.claude/skills/criar-peca/SKILL.md`. Eles ficam com aquele plano até a fatia 6 deste. Ao começar a fatia 6, se aquele plano ainda estiver ativo, os seis passam a este num envio só, que tira os caminhos da linha de Território daquele plano e os põe na deste, com um parágrafo datado na Coordenação dos dois dizendo quais arquivos passaram e por quê; os arquivos de apoio do modelador em `.claude/skills/criar-peca/references/` que aquele plano declara (`referencia-e-rodadas.md` e `casos-do-modelador.md`) passam no mesmo envio, e os que não declara entram no território deste. Se aquele plano fechar antes, o Fechamento dele os entrega a este, como o plano do laço entregou os dele ao da reconstrução rápida. Até lá, nenhuma fatia deste plano muda os seis arquivos. Os orçamentos de leitura em `docs/modelar/roteiros/roteiros.json`, também daquele plano, baixam pelo mesmo caminho: cada fatia que encurta uma skill lida por um roteiro pede ao plano de ferramentas a linha nova, com a medida do `comecar`, ou leva o arquivo com registro nos dois.
+
+`.claude/agents/critico-visual.md` fica fora do plano e não é alterado; o crítico continua recebendo o `pedido.md` que `vistas:critica` gera, que não é instrução deste escopo.
+
+Os agentes em trabalho leem essas instruções no despacho, da cópia em que trabalham, e quem conduz lê a skill no começo da rodada. A troca de um arquivo não pode cair no meio de uma rodada em curso, que vai do despacho do modelador ao registro por `--registrar`. Por isso o envio de cada fatia lista, na mensagem e no Andamento, os arquivos de instrução que troca; antes da junção à main, quem conduz este plano confere com quem conduz cada plano de modelagem ativo (hoje o do robô humanoide e o dos polígonos na origem) que nenhuma rodada que lê aqueles arquivos está aberta, e anota a conferência no Andamento; e a cópia de trabalho com rodada aberta não recebe a main até registrar a rodada, de modo que a rodada inteira roda com um texto só. Uma rodada aberta adia a junção da fatia, e não o trabalho dela.
+
+## Riscos e parada
+
+Se o ensaio pareado do piloto não separar o texto de antes do novo, porque a variação entre três execuções do mesmo texto é maior que a diferença entre os dois, o plano para antes da fatia 3 e volta à pessoa com a medida, com a proposta de mais execuções ou de outra tarefa de ensaio. Se uma skill não couber em 500 palavras sem tirar do corpo um passo ou uma proibição, o teto dela é levado à pessoa com o mapa, em vez de a regra ir para o apoio. Se o custo dos ensaios passar do que a pessoa aprovar, os ensaios dos arquivos menores caem para uma execução de cada lado, com a rodada real como prova.
+
+## Decisão da pessoa
+
+Decidido pela pessoa em 2026-12-04, ao pedir o plano e a ativação: "As instruções maiores podemos criar um plano agora e ativar, visando otimizar ao adotar nosso esquema de progressive disclosure".
+
+Esperam a pessoa três decisões. A primeira é o teto do corpo, com a recomendação de 500 palavras para toda skill e todo agente, sem exceção declarada, porque a maior parte das regras de passo e de proibição de hoje cabe nisso e um número único é mais fácil de cobrar. A segunda é a passagem dos seis arquivos do plano de ferramentas na fatia 6, pelo envio com registro nos dois planos, com a recomendação de aprovar agora, para que a passagem não espere outra conversa. A terceira é o custo da prova, com a recomendação de três execuções de cada lado no piloto e nos arquivos de agente despachado, e de duas nos demais se o piloto mostrar variação pequena.
+
+Decidido pela pessoa em 2026-12-04, sobre as três decisões acima, pelas recomendações: teto de 500 palavras no corpo de toda skill e todo agente, sem exceção; a passagem dos seis arquivos do plano de ferramentas e documentação na fatia 6, registrada nos dois planos; e três execuções de cada lado no piloto e nos agentes despachados, e duas nos demais se o piloto mostrar pouca variação: "pode seguir sim".
+
+Em 2026-12-06, atrito para a revisão das instruções: o ramo do plano do carro quadrado registrou por semanas "a guarda ficou na linha de base" quando essa linha de base era uma reprovação da lataria e do estudo dos arcos, e nada travou o ramo até a junção. A instrução dos planos e das skills de modelagem passa a proibir tratar como linha de base um veredito que reprova: a reprovação herdada se corrige ou se declara com a decisão da pessoa antes de seguir.
+
+## Andamento
+
+Fatia 1, em 2026-12-07, sobre a main `5ee4966b`, em parte. A medida de partida está gravada em `docs/modelar/banco-de-provas/instrucoes-curtas-2026-12-04/` (`README.md`, `medida.json` e o `medir.mjs` que a refaz): os dezesseis arquivos somam 18.695 palavras pela contagem do gate, catorze passam de 500, cinco skills não estão em roteiro nenhum, e dos 698 atritos de rodada a triagem achou quatro regras escritas e quebradas, três no `modelador.md` entre 88% e 98% do arquivo e uma que estava só no pedido. O gate `npm run instrucoes:check` (`tools/mapa/instrucoes-curtas.mjs`) entrou em `tools/gates.mjs`, no CI e no registro de ferramentas, passa na árvore de hoje com o teto de hoje de cada arquivo e tem um teste por defeito plantado. Ele declara três apoios de `criar-peca/references/` apontados sem a situação (`casos-do-modelador.md`, `eletronica.md` e `operacoes-procedurais.md`), numa lista que só encolhe e se resolve na fatia 6, porque os corpos que os apontam são do plano de ferramentas até lá. A pessoa aceitou a lista de pendências até a fatia 6. No mesmo dia a fatia fechou com a conferência dos passos em `medir-transcricao.mjs` (`--passos=<mapa.json>`), com teste de defeito plantado e o caso de controle, e com a tarefa do ensaio de cada arquivo em `docs/modelar/banco-de-provas/instrucoes-curtas-2026-12-04/ENSAIOS.md`: o piloto refaz a prancha de quatro vistas do furgão, aprovada pela pessoa em 2026-10-31. O `absorver-ajuste-da-bancada` não tem ajuste aceito gravado e fica com a rodada real como prova. O atrito da linha de base que reprova, de 2026-12-06, segue anotado na Decisão da pessoa e entra na fatia que encurtar a skill do laço e a do alinhamento.
+
+## Fechamento

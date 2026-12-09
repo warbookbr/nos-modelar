@@ -184,7 +184,10 @@ export function gerarPassos(t = TABELA) {
   passos.push(['unir', { origemId: ID.parafuso, solidos: [{ origem: { op: 'extrusao', id: ID.haste } }, { origem: { op: 'extrusao', id: ID.cabeca } }, { origem: { op: 'extrusao', id: ID.placa } }] }]);
   const selP = { origem: { op: 'unir', id: ID.parafuso } };
   passos.push(['parte', { nome: 'parafuso', sel: selP }], ['material', { usa: 'inox', sel: selP }]);
-  publicar(passos, portas(t), { op: 'subtrair', id: ID.furado });
+  /* o pé assenta na haste pela borracha, cuja face de baixo é o plano y = 0 da porta `naHaste`; a perna do perfil é do corpo de alumínio */
+  const { naHaste, ...doCorpo } = portas(t);
+  publicar(passos, { naHaste }, { op: 'extrusao', id: ID.borracha });
+  publicar(passos, doCorpo, { op: 'subtrair', id: ID.furado });
   return passos;
 }
 

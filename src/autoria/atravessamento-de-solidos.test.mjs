@@ -57,6 +57,20 @@ describe('atravessamentoDeSolidos', () => {
     expect(r.profundidade).toBeGreaterThan(0.9);
   });
 
+  it('diz o ponto de amostragem mais fundo e dentro de quem ele está', () => {
+    /* o tubo que fica dentro da tampa: o ponto mais fundo é a ponta de baixo, a 1 da base da tampa, no eixo */
+    const tubo = { nome: 'tubo', ...cilindro({ r: 0.2, z0: 1, z1: 6, n: 8 }) };
+    const r = atravessamentoDeSolidos(tubo, { nome: 'tampa', ...tampa() }, TOL);
+    expect(r.onde.dentroDe).toBe('tampa');
+    expect(r.onde.ponto).toHaveLength(3);
+    expect(r.onde.ponto[2]).toBeCloseTo(1, 6);
+    expect(Math.hypot(r.onde.ponto[0], r.onde.ponto[1])).toBeLessThan(0.21);
+    /* o ponto é medido: a distância dele à superfície de fora é a profundidade devolvida */
+    expect(r.profundidade).toBeCloseTo(1, 6);
+    const sem = atravessamentoDeSolidos(cilindro({ r: 0.2, z0: 2, z1: 7, n: 8 }), tampa(), TOL);
+    expect(sem.onde).toBeUndefined();
+  });
+
   it('o mesmo tubo apenas assentado na tampa encosta e não atravessa', () => {
     const tubo = cilindro({ r: 0.2, z0: 2, z1: 7, n: 8 });
     expect(auditarParDeSolidos(tubo, tampa(), TOL).estado).toBe('encostam');

@@ -20,6 +20,9 @@ export const TABELA = {
   folgaDaSubdivisao: 0.5,
 };
 
+/* a porta do encaixe é de referência: o plano da quina do ombro, y 890, fica abaixo dos retrovisores e das maçanetas, que começam em y 925 */
+const FORA_DA_FORMA = 'plano de pose do encaixe: a porta repete o plano da quina do ombro da carroceria com a normal oposta e a pose sai identidade; os acessórios ficam acima dele, sem face no plano';
+
 /** A interface da porta, em mm. */
 export function derivar(Tab = TABELA) {
   return { portas: { [ENCAIXES[ETAPA].filha]: { ...interfaceDoEncaixe(ETAPA, 'filha'), ponto: Tab.encaixe.ponto } } };
@@ -29,7 +32,7 @@ export function derivar(Tab = TABELA) {
 export function gerarPassos(Tab = TABELA) {
   const { passos } = recorteDaEtapa(ETAPA);
   const { portas } = derivar(Tab);
-  return [...passos, ...portasEmMetro(passos, Object.fromEntries(Object.entries(portas).map(([id, i]) => [id, { parte: ETAPAS[ETAPA][0], interface: i }])))];
+  return [...passos, ...portasEmMetro(passos, Object.fromEntries(Object.entries(portas).map(([id, i]) => [id, { parte: ETAPAS[ETAPA][0], interface: i, deReferencia: { motivo: FORA_DA_FORMA } }])))];
 }
 
 /** Os pontos nomeados das gaiolas do retrovisor, em metro. */

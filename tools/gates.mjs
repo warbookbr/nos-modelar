@@ -26,11 +26,11 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import { processosDaMaquina } from './processos-da-maquina.mjs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { pecasMudadas, rodarGuardaLocal } from './gates/guarda-local.mjs';
+import { rodarGuardaLocal } from './gates/guarda-local.mjs';
 import { aplicarTeto, duracaoGuardada, lentosLigados, lerPesos, relatarLentosLigados } from './gates/lentos-ligados.mjs';
 import { TESTES_LENTOS, ARQUIVO_DOS_PESOS } from './testes-lentos.mjs';
 import { lerHistorico } from './vitest-duracoes.mjs';
-import { decidir, diretorioDasLeituras, fotografar, gravarVerdes, lerLeiturasDoGate, lerVerdes, registroVerde, rodouInteiro } from './gates/seletor.mjs';
+import { decidir, guardaDoAcervoLocal, diretorioDasLeituras, fotografar, gravarVerdes, lerLeiturasDoGate, lerVerdes, registroVerde, rodouInteiro } from './gates/seletor.mjs';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -131,6 +131,12 @@ export const GATES = [
   /* A parte cuja receita mudou sem rodada registrada (as fontes: receita.js, receita/ e o módulo comum), nos objetos que o envio mudou,
      salvo declaração da pessoa em rodadas/sem-rodada.json; o acervo antigo que o envio não tocou não entra. */
   'rodadas:check',
+  /* A superfície de retalho de rede em código nas receitas do acervo: cada receita que ainda a usa lista os retalhos em superficie-em-funcao.json,
+     marcados como provisórios, com motivo e a decisão da pessoa; receita nova ou uso novo sem a declaração reprova. */
+  'superficie:check',
+  /* O teto de palavras de cada skill e agente, o mapa de cada instrução migrada (nenhuma regra some) e o apontamento dos arquivos de
+     apoio com a situação em que se abrem (plano das instruções curtas). */
+  'instrucoes:check',
   'banco-de-provas:check',
   /* O hash da geometria dos três pontos de cada família registrada em `procedural/familias`, preso ao `aprovacao.json`.
      Geometria que muda sem reaprovação reprova dizendo o ponto; sem família registrada, passa dizendo isso. */
@@ -240,7 +246,7 @@ export const GATES_CURTOS = [
   'mapa:check', 'reguas:check',
   'docs:toc:check', 'docs:links:check', 'planos:check', 'territorio:check', 'reguas:texto:check', 'decisoes:check', 'docs:estrutura:check',
   'docs:citacoes:check', 'mecanismos:check', 'leitura:obrigatoria', 'catalogo:check', 'ferramentas:check', 'ferramentas:registro:check',
-  'dossie:check', 'rodadas:check', 'banco-de-provas:check', 'calibracao:check',
+  'dossie:check', 'rodadas:check', 'superficie:check', 'instrucoes:check', 'banco-de-provas:check', 'calibracao:check',
 ];
 
 export function escolherBateria(alterados) {
@@ -457,10 +463,15 @@ async function executar() {
 
   const comPesados = completo || Boolean(process.env.CI) || process.argv.includes('--com-pesados');
   /* A guarda do acervo roda aqui só nas peças que o envio mudou (tools/gates/guarda-local.mjs). Sem saber o que mudou, fica para o CI. */
+  /* Quando o código da guarda (o dela, em tools/modelar/guardas/, e o da medida de porta) mudou, ela roda o acervo inteiro aqui
+     (guardaDoAcervoLocal, em tools/gates/seletor.mjs); o núcleo fica com o portão do acervo e o CI. */
   let guardaLocal = null;
+  let guardaInteira = null;
   if (!comPesados && alterados && bateria.includes('guarda:acervo') && !guardados.includes('guarda:acervo')) {
     const { pecasDoAcervo } = await import('./modelar/guardas/guarda-acervo.mjs');
-    guardaLocal = pecasMudadas(alterados, pecasDoAcervo());
+    const escolha = guardaDoAcervoLocal(alterados, pecasDoAcervo(), foto ?? fotografar('.'), '.');
+    guardaInteira = escolha.inteira ?? null;
+    guardaLocal = escolha.pecas ?? null;
   }
   /* Os lentos ligados ao que o envio mudou rodam aqui, com teto (tools/gates/lentos-ligados.mjs); sem saber o que mudou, ficam para o CI. */
   let lentosLocais = null;
@@ -473,7 +484,8 @@ async function executar() {
     lentosLocais = aplicarTeto([...ligados.keys()], (a) => duracaoGuardada(a, historico, pesos));
     console.log(`gates — ${relatarLentosLigados(lentosLocais)}${registroVazio ? ' (sem registro de leituras: só o grafo de imports; rode --completo uma vez para completá-lo)' : ''}`);
   }
-  const paraOCi = comPesados ? [] : bateria.filter((g) => PESADOS_PARA_O_CI.includes(g) && !guardados.includes(g) && !(g === 'guarda:acervo' && guardaLocal) && !(g === 'test:lentos' && lentosLocais));
+  const paraOCi = comPesados ? [] : bateria.filter((g) => PESADOS_PARA_O_CI.includes(g) && !guardados.includes(g) && !(g === 'guarda:acervo' && (guardaLocal || guardaInteira)) && !(g === 'test:lentos' && lentosLocais));
+  if (guardaInteira) console.log(`gates — guarda:acervo: o código dela mudou ('${guardaInteira}'), roda o acervo inteiro aqui.`);
   if (guardaLocal && !guardaLocal.length) console.log('gates — guarda:acervo: nenhuma peça de procedural/pecas/ mudou, nada roda aqui; o CI roda o acervo inteiro.');
   else if (guardaLocal) console.log(`gates — guarda:acervo: só as peças mudadas (${guardaLocal.join(', ')}); o CI roda o acervo inteiro.`);
   if (paraOCi.length) console.log(`gates — ficam para o CI, que roda tudo antes de a main andar: ${paraOCi.join(', ')} (--com-pesados os roda aqui).`);

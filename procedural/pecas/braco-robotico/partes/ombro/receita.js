@@ -71,6 +71,9 @@ export const TABELA = {
 
 export const MATERIAIS = { anelEscuro: { cor: '#4a4d52', aspereza: 0.45 } };
 
+import { gaiolaDoPasso } from '../../../../nucleo/operacoes/subdivisao.js';
+import { subdividirCatmullClark } from '../../../../nucleo/subdivisao.js';
+
 const m = (mm) => mm / 1000;
 const ID = { corpo: 400, anel: 200 };
 
@@ -256,8 +259,21 @@ function gaiola(t) {
     { nome: 'bordaDeBaixo', pontos: bordaDeBaixo, nitidez: 'viva' },
     { nome: 'bordaDaSaida', pontos: bordaDaSaida, nitidez: 'viva' },
   ];
-  const raioDoPe = Math.max(...aneis.flatMap((an) => [Math.hypot(an.x, an.dentro[0][0]), Math.hypot(an.x, an.fora[0][0])]));
-  return { pontos, passo: { vertices: Object.keys(pontos), faces, vincos }, raioDoPe: m(raioDoPe) };
+  const passo = { vertices: Object.keys(pontos), faces, vincos };
+  return { pontos, passo, raioDoPe: raioDaBordaDeBaixo(passo, pontos, t.niveis) };
+}
+
+/* O raio da borda de baixo na malha subdividida, que é onde o pé assenta: a borda viva de baixo, refinada pela regra do vinco, fica
+   para dentro dos pontos da gaiola (102,845 mm contra 103,284 mm do ponto mais longe da gaiola com dois níveis), e a porta `apoio`
+   declarava o raio da gaiola. A malha sai da mesma gaiola e da mesma chamada que o passo `subdivisao` faz (gaiolaDoPasso e
+   subdividirCatmullClark com comVincos, que a memória do núcleo devolve sem refazer), e o raio é o do vértice mais longe do eixo no
+   plano y = 0. */
+function raioDaBordaDeBaixo(passo, pontos, niveis) {
+  const { gaiola } = gaiolaDoPasso(passo, { vec: (p) => (typeof p === 'string' ? pontos[p] : p), num: Number });
+  const malha = subdividirCatmullClark({ ...gaiola, niveis: Math.trunc(niveis), borda: 'suave', aoLimite: false, comVincos: true });
+  let raio = 0;
+  for (const [x, y, z] of malha.vertices) if (Math.abs(y) <= 1e-9) raio = Math.max(raio, Math.hypot(x, z));
+  return raio;
 }
 
 export function gerarPassos(t = TABELA) {
@@ -273,7 +289,7 @@ export function gerarPassos(t = TABELA) {
   }]);
   passos.push(['parte', { nome: 'anel', sel: { origem: { op: 'lathe', id: ID.anel } } }]);
   passos.push(['material', { usa: 'anelEscuro', sel: { origem: { op: 'lathe', id: ID.anel } } }]);
-  /* o ponto do pé mais longe do eixo, tirado do anel de baixo da gaiola; a porta é a faixa de contato de 10 mm junto a ele, que a junta com o anel cobra */
+  /* o ponto do pé mais longe do eixo, tirado da borda de baixo já subdividida; a porta é a faixa de contato de 10 mm junto a ele, que a junta com o anel cobra */
   passos.push(['publicarPorta', {
     nome: 'apoio', de: corpo.origem,
     interface: { forma: 'anel', papel: 'ocupa', eixo: [0, 1, 0], centro: [0, 0, 0], raioInterno: raioDoPe - 0.010, raioExterno: raioDoPe, inicio: 0, fim: 0.005 },

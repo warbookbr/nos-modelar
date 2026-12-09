@@ -154,3 +154,24 @@ describe('sobre a folha de referência da peça de prova', () => {
     expect(r.stdout).toMatch(/APROVADO/);
   }, 60_000);
 });
+
+describe('calibrarPorAncoras com três ou mais âncoras', () => {
+  const tres = [
+    { nome: 'a', px: [100, 400], mm: [0, 300] },
+    { nome: 'b', px: [300, 400], mm: [800, 300] },
+    { nome: 'c', px: [300, 100], mm: [800, 1500] },
+  ];
+
+  it('ajusta por mínimos quadrados e devolve o desvio de cada âncora', () => {
+    const cal = calibrarPorAncoras(tres);
+    expect(cal.mmPorPx).toBeCloseTo(4, 9);
+    expect(cal.paraMm(200, 250)[0]).toBeCloseTo(400, 6);
+    expect(cal.paraMm(200, 250)[1]).toBeCloseTo(900, 6);
+    expect(cal.residuoMm).toHaveLength(3);
+    expect(Math.max(...cal.residuoMm.map((r) => r.mm))).toBeLessThan(1e-6);
+  });
+
+  it('reprova a âncora que discorda da escala dos outros eixos, como a régua de duas', () => {
+    expect(() => calibrarPorAncoras([tres[0], tres[1], { ...tres[2], mm: [800, 1800] }])).toThrow(/discordam da escala/);
+  });
+});

@@ -46,13 +46,13 @@ import { triangularRegiao } from './forma-exata/triangular-regiao.js';
 
 export const FICHA = Object.freeze({
   nome: 'conformarNaChapa',
-  serve: 'gera os passos de uma peça em trilho aberto ou contorno fechado conformada à superfície real de uma malha-alvo, com deslocamento normal em mm',
-  quando: 'peças externas ou recuadas sobre superfícies curvas que precisam acompanhar automaticamente alterações da malha-alvo',
+  serve: 'gera os passos de uma peça em trilho aberto ou contorno fechado conformada à superfície real de uma ou mais malhas-alvo, com deslocamento normal em mm',
+  quando: 'peças externas, molduras multipainel ou placas recuadas sobre superfícies curvas que precisam acompanhar automaticamente alterações da malha-alvo',
   unidades: {
-    parametros: 'mm (deslocamentoMm, espessuraMm, secao, amostragemMm, gradeMm)',
+    parametros: 'mm (deslocamentoMm, espessuraMm, secao, perfil, frestaMaximaMm, amostragemMm, gradeMm)',
     malha: "definida por `unidade` ('mm' padrão ou 'm')",
   },
-  campos: ['malha', 'chapa', 'vista', 'sentido', 'trilho', 'contorno', 'secao', 'deslocamentoMm', 'espessuraMm', 'nome', 'parte', 'material', 'origemId', 'amostragemMm', 'gradeMm', 'suavizarNormal', 'niveis', 'simetria', 'unidade'],
+  campos: ['malha', 'chapa', 'malhas', 'vista', 'sentido', 'trilho', 'contorno', 'secao', 'perfil', 'modulacao', 'frestaMaximaMm', 'deslocamentoMm', 'espessuraMm', 'nome', 'parte', 'material', 'origemId', 'amostragemMm', 'gradeMm', 'suavizarNormal', 'niveis', 'simetria', 'unidade'],
   devolve: '{ modo, passos, pontos, origem, gaiola, estatisticas }',
 });
 
@@ -128,6 +128,107 @@ function resolverBaseVista(vista, sentido) {
   falha(`vista precisa ser 'x', 'y', 'z' ou vetor [vx, vy, vz], e veio ${JSON.stringify(vista)}`);
 }
 
+/* AS ESTRUTURAS DA CHAPA, FEITAS UMA VEZ POR CONTEÚDO (plano da reconstrução rápida, a geração dos passos por dependência). O raio, a grade do
+   ponto mais próximo e as faces de cada vértice dependem só das faces escolhidas da chapa e dos vértices delas, e não da vista nem do
+   trilho; a receita que conforma vários frisos na mesma chapa as refazia a cada chamada (na receita mais pesada do acervo, seis chamadas, uns 0,8 s cada,
+   4,8 s de 20 s da geração). Elas ficam guardadas pela chave exata do conteúdo: os ids na ordem dada, os vértices de cada face e as
+   coordenadas de cada vértice, comparados bit a bit com os da chamada anterior. Outra chapa com o mesmo conteúdo (o mesmo passo executado
+   de novo) acha a mesma chave; a chapa alterada depois de usada acha outra. As estruturas só são lidas: o raio monta a grade dele
+   preguiçosamente, e a grade dá o mesmo resultado do teste sem ela, bit a bit (`selecao-geometrica.js`).
+   AS ESTRUTURAS SÃO FEITAS SOBRE CÓPIAS dos vértices e das faces usados: o raio e a grade guardam os pontos que recebem, e montados sobre
+   os da chapa viva, a chapa alterada depois do uso mudava a estrutura que outra chapa, de conteúdo igual ao de antes, reaproveitaria.
+   O GUARDADO NÃO PRENDE MEMÓRIA. O ganho só existe entre chamadas da mesma geração de passos, e as estruturas de uma chapa grande somam
+   centenas de megabytes: cada entrada fica atrás de uma referência fraca (`WeakRef`), que o motor mantém até o fim do trabalho síncrono em
+   que ela foi criada ou lida (a geração inteira dos passos de uma receita) e solta depois, e o tamanho estimado das entradas vivas fica
+   sob `TETO_DAS_ESTRUTURAS_BYTES`; a entrada que passa dele sozinha não é guardada. O que o coletor solta só custa a conta de novo, nunca
+   muda o resultado. */
+const ESTRUTURAS_GUARDADAS = 2;
+export const TETO_DAS_ESTRUTURAS_BYTES = 512 * 1024 * 1024;
+let teto = TETO_DAS_ESTRUTURAS_BYTES;
+/** Troca o teto das estruturas guardadas (a prova); devolve o anterior. */
+export function definirTetoDasEstruturas(bytes) { const anterior = teto; teto = bytes; return anterior; }
+let estruturasGuardadas = [];
+/** Quantas vezes as estruturas da chapa foram feitas e reaproveitadas neste processo (medida e prova). */
+export const ESTATISTICAS_DAS_ESTRUTURAS = { feitas: 0, reaproveitadas: 0 };
+/** Esquece as estruturas guardadas (para a prova comparar com a conta do zero). */
+export function esquecerEstruturasDaChapa() { estruturasGuardadas = []; }
+/** O tamanho estimado, em bytes, das estruturas guardadas que o coletor ainda não soltou. */
+export function bytesDasEstruturasGuardadas() {
+  return estruturasGuardadas.reduce((soma, e) => soma + (e.ref.deref() ? e.bytes : 0), 0);
+}
+
+function chaveDoConteudo(st, ids) {
+  const numeros = [ids.length];
+  for (const id of ids) {
+    numeros.push(id);
+    const f = st.F.get(id);
+    if (!f || !Array.isArray(f.vs)) { numeros.push(-1); continue; }
+    numeros.push(f.vs.length);
+    for (const v of f.vs) {
+      numeros.push(v);
+      const p = st.V.get(v);
+      if (!Array.isArray(p)) { numeros.push(-1); continue; }
+      numeros.push(p.length);
+      for (const x of p) numeros.push(typeof x === 'number' ? x : NaN);
+    }
+  }
+  return new BigInt64Array(Float64Array.from(numeros).buffer);
+}
+
+function mesmaChave(a, b) {
+  if (a.length !== b.length) return false;
+  for (let k = 0; k < a.length; k += 1) if (a[k] !== b[k]) return false;
+  return true;
+}
+
+/* as faces escolhidas e os vértices delas, copiados: a estrutura não aponta para nada da chapa viva */
+function copiaDaChapa(st, ids) {
+  const V = new Map(); const F = new Map();
+  for (const id of ids) {
+    const f = st.F.get(id);
+    if (!f) continue;
+    F.set(id, { vs: [...f.vs] });
+    for (const v of f.vs) {
+      if (V.has(v)) continue;
+      const p = st.V.get(v);
+      if (p !== undefined) V.set(v, Array.isArray(p) ? [...p] : p);
+    }
+  }
+  return { V, F };
+}
+
+function estruturasDaChapa(st, ids) {
+  const chave = chaveDoConteudo(st, ids);
+  estruturasGuardadas = estruturasGuardadas.filter((e) => e.ref.deref() !== undefined);
+  for (const e of estruturasGuardadas) {
+    const viva = e.ref.deref();
+    if (viva && mesmaChave(viva.chave, chave)) { ESTATISTICAS_DAS_ESTRUTURAS.reaproveitadas += 1; return viva.estruturas; }
+  }
+  ESTATISTICAS_DAS_ESTRUTURAS.feitas += 1;
+  const vizinhas = new Map();
+  for (const id of ids) {
+    const f = st.F.get(id);
+    if (!f) continue;
+    for (const v of f.vs) {
+      if (!vizinhas.has(v)) vizinhas.set(v, []);
+      vizinhas.get(v).push(id);
+    }
+  }
+  const copia = copiaDaChapa(st, ids);
+  const raios = prepararRaios(copia.V, copia.F, ids);
+  const grade = prepararPontoNaMalha(copia.V, copia.F, ids);
+  const estruturas = { raios, grade, vizinhas };
+  /* a estimativa: por triângulo, o do raio (o ponto, duas arestas e a caixa) e o da grade (três pontos, os ids e a caixa); por vértice copiado,
+     o ponto; e a chave */
+  const bytes = 900 * grade.triangulos + 80 * copia.V.size + chave.byteLength;
+  if (bytes <= teto) {
+    estruturasGuardadas.unshift({ ref: new WeakRef({ chave, estruturas }), bytes });
+    let soma = 0;
+    estruturasGuardadas = estruturasGuardadas.filter((e, k) => { soma += e.bytes; return k < ESTRUTURAS_GUARDADAS && soma <= teto; });
+  }
+  return estruturas;
+}
+
 function prepararAmostrador(malha, base, sentido, escala) {
   if (typeof malha === 'function') {
     return {
@@ -185,10 +286,15 @@ function prepararAmostrador(malha, base, sentido, escala) {
       ids = [...st.F.keys()];
     }
   }
-  if (!ids.length) falha('malha-alvo não possui nenhuma face selecionada');
+  if (!ids.length) {
+    /* a malha entregue já executada (`{ st }`) com passos recusados fica sem a chapa, e o motivo real está nos órfãos dela: o relato os traz, em vez de só dizer que não há face */
+    const recusados = Array.isArray(st?.orfaos) ? st.orfaos : [];
+    falha(recusados.length
+      ? `malha-alvo não possui nenhuma face selecionada porque o núcleo recusou ${recusados.length} passo(s) dela: ${recusados.slice(0, 3).map((x) => `passo ${x.passo} (${x.op}): ${x.motivo}`).join('; ')}${recusados.length > 3 ? `; e mais ${recusados.length - 3}` : ''}`
+      : 'malha-alvo não possui nenhuma face selecionada');
+  }
 
-  const raios = prepararRaios(st.V, st.F, ids);
-  const grade = prepararPontoNaMalha(st.V, st.F, ids);
+  const { raios, grade, vizinhas } = estruturasDaChapa(st, ids);
 
   let tMin = Infinity;
   let tMax = -Infinity;
@@ -207,16 +313,6 @@ function prepararAmostrador(malha, base, sentido, escala) {
   }
   const margem = Math.max(0.1 * (tMax - tMin), 10 * escala, 1e-3);
   const tPartida = base.sinal > 0 ? tMax + margem : tMin - margem;
-
-  const vizinhas = new Map();
-  for (const id of ids) {
-    const f = st.F.get(id);
-    if (!f) continue;
-    for (const v of f.vs) {
-      if (!vizinhas.has(v)) vizinhas.set(v, []);
-      vizinhas.get(v).push(id);
-    }
-  }
 
   const normalNoPonto = (faceId, ponto) => {
     const f = st.F.get(faceId);
@@ -295,7 +391,57 @@ function amostrarPolilinha2d(pontos, amostragemMm, fechada) {
   return saida;
 }
 
-function refinarAmostrasNaSuperficie(pts2d, amostrar, vistaVec) {
+function prepararAmostradorMultiplo(malhas, base, sentido, escala) {
+  if (!Array.isArray(malhas) || malhas.length === 0) {
+    falha('malhas precisa ser uma lista não vazia de malhas-alvo');
+  }
+  const lista = malhas.map((m) => prepararAmostrador(m, base, sentido, escala));
+  const origemSugerida = Math.max(...lista.map((a) => a.origemSugerida));
+  return {
+    origemSugerida,
+    amostrar: (u, v) => {
+      let melhor = null;
+      let melhorScore = -Infinity;
+      for (const a of lista) {
+        const hit = a.amostrar(u, v);
+        if (!hit) continue;
+        const score = dot(hit.ponto, base.w) * base.sinal;
+        if (score > melhorScore) {
+          melhorScore = score;
+          melhor = hit;
+        }
+      }
+      return melhor;
+    },
+  };
+}
+
+function avaliarModulacaoTrilho(modulacao, s) {
+  if (modulacao === undefined || modulacao === null) return 1;
+  if (typeof modulacao === 'function') {
+    const v = modulacao(s);
+    if (!finito(v) || v <= 0) falha(`modulacao(${br(s)}) precisa devolver número finito > 0`);
+    return v;
+  }
+  if (!Array.isArray(modulacao) || modulacao.length === 0) {
+    falha('modulacao precisa ser função ou lista não vazia de pares [s, fator]');
+  }
+  if (s <= modulacao[0][0]) return modulacao[0][1];
+  const ult = modulacao[modulacao.length - 1];
+  if (s >= ult[0]) return ult[1];
+  for (let i = 0; i < modulacao.length - 1; i += 1) {
+    const [s0, f0] = modulacao[i];
+    const [s1, f1] = modulacao[i + 1];
+    if (s >= s0 && s <= s1) {
+      const t = s1 === s0 ? 0 : (s - s0) / (s1 - s0);
+      const smooth = t * t * (3 - 2 * t);
+      return f0 + (f1 - f0) * smooth;
+    }
+  }
+  return ult[1];
+}
+
+function refinarAmostrasNaSuperficie(pts2d, amostrar, vistaVec, frestaMaximaMm = 0) {
   const lidos = pts2d.map((q) => {
     const hit = amostrar(q[0], q[1]);
     return { q, hit };
@@ -305,8 +451,38 @@ function refinarAmostrasNaSuperficie(pts2d, amostrar, vistaVec) {
     falha(`nenhum ponto do traçado atingiu a malha-alvo na vista (primeiro ponto [${br(lidos[0].q[0])}, ${br(lidos[0].q[1])}])`);
   }
   if (misses.length > 0) {
-    const m = misses[0];
-    falha(`o ponto [${br(m.q[0])}, ${br(m.q[1])}] não atingiu a malha-alvo na vista`);
+    if (!(frestaMaximaMm > 0)) {
+      const m = misses[0];
+      falha(`o ponto [${br(m.q[0])}, ${br(m.q[1])}] não atingiu a malha-alvo na vista`);
+    }
+    /* ponteia frestas internas até frestaMaximaMm por interpolação suave entre os apoios vizinhos */
+    let i = 0;
+    while (i < lidos.length) {
+      if (lidos[i].hit) { i += 1; continue; }
+      const ini = i;
+      while (i < lidos.length && !lidos[i].hit) i += 1;
+      const fim = i - 1;
+      if (ini === 0 || fim === lidos.length - 1) {
+        const m = lidos[ini];
+        falha(`o ponto extremo [${br(m.q[0])}, ${br(m.q[1])}] não atingiu a malha-alvo na vista`);
+      }
+      const ant = lidos[ini - 1];
+      const dep = lidos[fim + 1];
+      const vao = Math.hypot(dep.q[0] - ant.q[0], dep.q[1] - ant.q[1]);
+      if (vao > frestaMaximaMm) {
+        falha(`fresta de ${br(vao)} mm entre [${br(ant.q[0])}, ${br(ant.q[1])}] e [${br(dep.q[0])}, ${br(dep.q[1])}] excede frestaMaximaMm (${br(frestaMaximaMm)} mm)`);
+      }
+      for (let k = ini; k <= fim; k += 1) {
+        const t = (k - (ini - 1)) / (fim + 1 - (ini - 1));
+        const ponto = [
+          ant.hit.ponto[0] + (dep.hit.ponto[0] - ant.hit.ponto[0]) * t,
+          ant.hit.ponto[1] + (dep.hit.ponto[1] - ant.hit.ponto[1]) * t,
+          ant.hit.ponto[2] + (dep.hit.ponto[2] - ant.hit.ponto[2]) * t,
+        ];
+        const nInterp = unit(soma(esc(ant.hit.normal, 1 - t), esc(dep.hit.normal, t))) ?? ant.hit.normal;
+        lidos[k].hit = { ponto, normal: nInterp };
+      }
+    }
   }
 
   for (const s of lidos) {
@@ -365,6 +541,10 @@ function conferirCurvaturaEAbaixoDaMeiaSecao(estacoes, secao, deslocamentoMm) {
   const meiaLargura = largura / 2;
   const meiaAltura = altura / 2;
   const dMax = Math.max(Math.abs(deslocamentoMm), Math.abs(deslocamentoMm + altura), meiaAltura);
+  /* ONDE NO TRILHO: a estação e a distância percorrida (em mm, sobre a malha) até ela, para a recusa dizer o ponto do trilho e não só o da vista */
+  const percorrido = [0];
+  for (let i = 1; i < estacoes.length; i += 1) percorrido.push(percorrido[i - 1] + norma(sub(estacoes[i].c, estacoes[i - 1].c)));
+  const ondeNoTrilho = (i) => `estação ${i} de ${estacoes.length - 1} do trilho, a ${br(percorrido[i])} mm dos ${br(percorrido[estacoes.length - 1])} mm de percurso`;
 
   for (let i = 0; i + 1 < estacoes.length; i += 1) {
     const a = estacoes[i];
@@ -381,13 +561,15 @@ function conferirCurvaturaEAbaixoDaMeiaSecao(estacoes, secao, deslocamentoMm) {
     if (angN > 1e-4) {
       const raioNormal = ds / angN;
       if (convN > EPS && raioNormal < meiaAltura && (ds + dot(dn, esc(T, dMax))) <= 0) {
-        falha(`raio local de curvatura normal (${br(raioNormal)} mm) menor que a meia-seção (${br(meiaAltura)} mm) causa dobra/auto-interseção no ponto [${br(a.q[0])}, ${br(a.q[1])}]`);
+        const limiteDoAfastamento = ds / Math.abs(dot(dn, T));
+        falha(`raio local de curvatura normal (${br(raioNormal)} mm) menor que a meia-seção (${br(meiaAltura)} mm) causa dobra/auto-interseção no ponto [${br(a.q[0])}, ${br(a.q[1])}] (${ondeNoTrilho(i)}); a dobra exige as duas condições juntas, e basta desfazer uma: meia-seção de até ${br(raioNormal)} mm (altura da seção de até ${br(2 * raioNormal)} mm), ou o maior afastamento da seção (${br(dMax)} mm, contando o deslocamento) abaixo de ${br(limiteDoAfastamento)} mm do trilho`);
       }
       for (const off of [deslocamentoMm, deslocamentoMm + altura]) {
         const pA = soma(a.c, esc(a.n, off));
         const pB = soma(b.c, esc(b.n, off));
         if (dot(sub(pB, pA), T) <= 0) {
-          falha(`dobra/auto-interseção na seção (deslocamento ${br(off)} mm) no ponto [${br(a.q[0])}, ${br(a.q[1])}] (raio ${br(raioNormal)} mm para meia-seção ${br(meiaAltura)} mm)`);
+          const folgaDoDeslocamento = Math.abs(dot(dn, T)) > EPS ? ds / Math.abs(dot(dn, T)) : null;
+          falha(`dobra/auto-interseção na seção (deslocamento ${br(off)} mm) no ponto [${br(a.q[0])}, ${br(a.q[1])}] (${ondeNoTrilho(i)}; raio ${br(raioNormal)} mm para meia-seção ${br(meiaAltura)} mm)${folgaDoDeslocamento === null ? '' : `; ali o deslocamento só cabe até ${br(folgaDoDeslocamento)} mm do trilho (a face da seção, de ${br(deslocamentoMm)} a ${br(deslocamentoMm + altura)} mm, precisa ficar dentro disso)`}`);
         }
       }
     }
@@ -407,7 +589,7 @@ function conferirCurvaturaEAbaixoDaMeiaSecao(estacoes, secao, deslocamentoMm) {
             const dsMed = (dsPrev + ds) / 2;
             const raioLat = dsMed / angLat;
             if (raioLat < meiaLargura) {
-              falha(`raio local de curvatura lateral (${br(raioLat)} mm) menor que a meia-largura da seção (${br(meiaLargura)} mm) causa dobra/auto-interseção no ponto [${br(a.q[0])}, ${br(a.q[1])}]`);
+              falha(`raio local de curvatura lateral (${br(raioLat)} mm) menor que a meia-largura da seção (${br(meiaLargura)} mm) causa dobra/auto-interseção no ponto [${br(a.q[0])}, ${br(a.q[1])}] (${ondeNoTrilho(i)}); ali cabe uma meia-largura de até ${br(raioLat)} mm, isto é, largura da seção de até ${br(2 * raioLat)} mm`);
             }
           }
         }
@@ -420,17 +602,36 @@ function executarTrilho(o, amostrador, base, escala, origemId) {
   if (!Array.isArray(o.trilho) || o.trilho.length < 2 || o.trilho.some((p) => !Array.isArray(p) || p.length !== 2 || !p.every(finito))) {
     falha('trilho precisa ser lista de pelo menos 2 pontos [[u, v], ...] com números finitos');
   }
+  const temPerfil = o.perfil != null;
   const sec = o.secao;
-  if (!sec || typeof sec !== 'object' || !finito(sec.largura) || !(sec.largura > 0) || !finito(sec.altura) || !(sec.altura > 0)) {
-    falha(`secao precisa informar { largura > 0, altura > 0, chanfro? } em mm, e veio ${JSON.stringify(sec)}`);
-  }
-  const chanfro = sec.chanfro ?? 0;
-  if (!finito(chanfro) || chanfro < 0 || chanfro >= Math.min(sec.largura, sec.altura) / 2) {
-    falha(`secao.chanfro precisa ser >= 0 e menor que metade de largura e altura (${br(Math.min(sec.largura, sec.altura) / 2)} mm), e veio ${JSON.stringify(chanfro)}`);
-  }
-
+  let secao2d;
+  let caixaSecao;
   const deslocamentoMm = o.deslocamentoMm ?? 0;
   if (!finito(deslocamentoMm)) falha(`deslocamentoMm precisa ser número finito, e veio ${JSON.stringify(o.deslocamentoMm)}`);
+
+  if (temPerfil) {
+    if (!Array.isArray(o.perfil) || o.perfil.length < 3 || o.perfil.some((p) => !Array.isArray(p) || p.length !== 2 || !p.every(finito))) {
+      falha('perfil precisa ser lista de pelo menos 3 pontos [[u, v], ...] em mm');
+    }
+    secao2d = o.perfil.map(([u, v]) => [u + deslocamentoMm, v]);
+    const us = o.perfil.map(([u]) => u);
+    const vs = o.perfil.map(([, v]) => v);
+    caixaSecao = {
+      largura: Math.max(...vs) - Math.min(...vs),
+      altura: Math.max(...us) - Math.min(...us),
+      chanfro: 0,
+    };
+  } else {
+    if (!sec || typeof sec !== 'object' || !finito(sec.largura) || !(sec.largura > 0) || !finito(sec.altura) || !(sec.altura > 0)) {
+      falha(`secao precisa informar { largura > 0, altura > 0, chanfro? } em mm, e veio ${JSON.stringify(sec)}`);
+    }
+    const chanfro = sec.chanfro ?? 0;
+    if (!finito(chanfro) || chanfro < 0 || chanfro >= Math.min(sec.largura, sec.altura) / 2) {
+      falha(`secao.chanfro precisa ser >= 0 e menor que metade de largura e altura (${br(Math.min(sec.largura, sec.altura) / 2)} mm), e veio ${JSON.stringify(chanfro)}`);
+    }
+    secao2d = construirSecao(sec.largura, sec.altura, chanfro, deslocamentoMm);
+    caixaSecao = { largura: sec.largura, altura: sec.altura, chanfro };
+  }
 
   const amostragemMm = o.amostragemMm ?? 10;
   if (!finito(amostragemMm) || !(amostragemMm > 0)) falha(`amostragemMm precisa ser > 0, e veio ${JSON.stringify(o.amostragemMm)}`);
@@ -440,14 +641,17 @@ function executarTrilho(o, amostrador, base, escala, origemId) {
     falha(`suavizarNormal precisa ser booleano ou inteiro >= 0, e veio ${JSON.stringify(o.suavizarNormal)}`);
   }
 
+  const frestaMaximaMm = o.frestaMaximaMm ?? (Array.isArray(o.malhas) ? 12 : 0);
+  if (!finito(frestaMaximaMm) || frestaMaximaMm < 0) {
+    falha(`frestaMaximaMm precisa ser número >= 0, e veio ${JSON.stringify(o.frestaMaximaMm)}`);
+  }
+
   const trilhoMm = o.trilho.map(([u, v]) => [u / escala, v / escala]);
   const pts2d = amostrarPolilinha2d(trilhoMm, amostragemMm, false);
-  const amostradas = refinarAmostrasNaSuperficie(pts2d, amostrador.amostrar, base.w);
+  const amostradas = refinarAmostrasNaSuperficie(pts2d, amostrador.amostrar, base.w, frestaMaximaMm);
   const estacoes = suavizarNormais(amostradas, suavizarPassagens);
 
-  conferirCurvaturaEAbaixoDaMeiaSecao(estacoes, { largura: sec.largura, altura: sec.altura, chanfro }, deslocamentoMm);
-
-  const secao2d = construirSecao(sec.largura, sec.altura, chanfro, deslocamentoMm);
+  conferirCurvaturaEAbaixoDaMeiaSecao(estacoes, caixaSecao, deslocamentoMm);
   const pontos3d = estacoes.map((s) => s.c);
   const marcos = [];
   let sAcum = 0;
@@ -480,8 +684,13 @@ function executarTrilho(o, amostrador, base, escala, origemId) {
     const uDir = s.n;
     const vDir = unit(cruz(T, uDir));
     if (!vDir) continue;
+    const sNorm = sAcum > EPS ? marcos[i].em / sAcum : 0;
+    const fator = avaliarModulacaoTrilho(o.modulacao, sNorm);
+    const modularLargura = o.modularLargura === true;
     for (let j = 0; j < secao2d.length; j += 1) {
-      const [su, sv] = secao2d[j];
+      const [suBase, svBase] = secao2d[j];
+      const su = deslocamentoMm + (suBase - deslocamentoMm) * fator;
+      const sv = modularLargura ? svBase * fator : svBase;
       const nomeV = g.nomeDe(i, j);
       const posReal = soma(s.c, soma(esc(uDir, su), esc(vDir, sv)));
       g.posicoes.set(nomeV, posReal);
@@ -724,7 +933,9 @@ export function conformarNaChapa(opcoes) {
 
   const sentido = opcoes.sentido ?? '+';
   const base = resolverBaseVista(opcoes.vista, sentido);
-  const amostrador = prepararAmostrador(opcoes.malha ?? opcoes.chapa, base, sentido, escala);
+  const amostrador = Array.isArray(opcoes.malhas)
+    ? prepararAmostradorMultiplo(opcoes.malhas, base, sentido, escala)
+    : prepararAmostrador(opcoes.malha ?? opcoes.chapa, base, sentido, escala);
 
   const origemId = opcoes.origemId ?? amostrador.origemSugerida;
   if (!Number.isSafeInteger(origemId) || origemId < 1) {

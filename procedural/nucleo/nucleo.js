@@ -15,6 +15,7 @@ import { TIPO_MALHA_POLIGONAL, artefatoDaMalha, criarEstadoDeProcedencia, proced
 import { criarRegistroOperacoes } from './registro.js';
 import { copiarEstado, registroServeAMemoria } from './memoria-de-execucao.js';
 import { chavesDosPrefixos } from './planejador/chave-do-prefixo.js';
+import { leiturasConferem, nomesDosMateriais, objetoQueAnota } from './planejador/leitura-do-contexto.js';
 import { criarLeituraDoPasso } from './planejador/leitura-do-passo.js';
 import { conferirLeituraDoPasso } from './planejador/leitura-declarada.js';
 import { divergenciaDaImpressao } from './planejador/impressao-do-neutro.js';
@@ -3512,6 +3513,8 @@ function portasDoNucleo(portas) {
       de: JSON.parse(JSON.stringify(porta.de)),
       passo: porta.passo,
       ...(interfaceResolvida === undefined ? {} : { interface: interfaceResolvida }),
+      /* a porta de referência, fora da forma de propósito: o campo só aparece nela, e as outras saem como antes */
+      ...(porta.deReferencia ? { deReferencia: { motivo: porta.deReferencia.motivo } } : {}),
     };
     /* A forma histórica não ganha campo novo: artefatos antigos permanecem
        idênticos. A forma nova sempre expõe id e rótulo. */
@@ -3626,6 +3629,10 @@ export const ESCRITA_DAS_OPERACOES = Object.freeze({
   rotaciona: { V: 'alvos', F: 'nada' },
   transladar: { V: 'alvos', F: 'nada' },
   arranja: { V: 'acrescenta', F: 'acrescenta' },
+  /* `espelha` só cria: os vértices espelhados e as faces espelhadas saem por `addV` e `addF`, a posição nova é cópia (`p.slice()`) e os
+     atributos vão só para a face nova; o vértice no plano é soldado (o mesmo id, sem escrita). Numa receita de 385 passos eram 40 passos que
+     comparavam as 360 mil entradas da peça cada um (plano da reconstrução rápida, item recebido do laço) */
+  espelha: { V: 'acrescenta', F: 'acrescenta' },
   publicarPorta: { V: 'nada', F: 'nada' },
   pesar: { V: 'nada', F: 'nada' },
 });
@@ -3692,7 +3699,16 @@ const PONTOS_NO_FIM = 2;
    trocar o valor reconstrói sem tocar em número nenhum da lista.
 ---------------------------------------------------------------------------- */
 export function nucleo(PASSOS, PARAMS = {}, TOPO = {}, MATERIAIS = {}, ESQUELETO = null, ALIASES = [], OPCOES = {}) {
-  const dict = { ...PARAMS, ...TOPO };
+  /* MEMÓRIA DE EXECUÇÃO (opcional, `OPCOES.memoria`, de `criarMemoriaDeExecucao`): o estado depois de uma operação cara é guardado sob
+     a chave do prefixo de passos (e do que o rodeia), e uma execução cujo prefixo é o mesmo recomeça dali. Só vale com o registro do
+     próprio núcleo ou o que o host marcou (`confiarNaMemoriaDoRegistro`), e nunca muda o resultado: a prova é o neutro bit a bit contra a execução sem memória. */
+  const memoria = OPCOES.memoria && registroServeAMemoria(OPCOES.registroOperacoes) ? OPCOES.memoria : null;
+  /* Com a memória, o dicionário e os materiais que os passos leem anotam cada leitura no estado (`planejador/leitura-do-contexto.js`):
+     a chave do prefixo deixa de levar a tabela inteira, e o ponto guardado só serve à execução em que as leituras dele conferem. */
+  const contextoLido = { leituras: new Map() };
+  const dictCru = { ...PARAMS, ...TOPO };
+  const dict = memoria ? objetoQueAnota(dictCru, 'd', () => contextoLido.leituras) : dictCru;
+  const materiaisLidos = memoria && MATERIAIS && typeof MATERIAIS === 'object' ? objetoQueAnota(MATERIAIS, 'm', () => contextoLido.leituras) : MATERIAIS;
   const { num } = criarResolverNumerico(dict);
   /* ponto 3D SEMPRE: sem a guarda de aridade, `[0,1]` passava e o z virava
      `undefined` -> NaN calado; não-array estourava `a.map is not a function`
@@ -3760,18 +3776,19 @@ export function nucleo(PASSOS, PARAMS = {}, TOPO = {}, MATERIAIS = {}, ESQUELETO
   /* parteAtribuidaEm: face -> índice do passo que a nomeou. É PROCEDÊNCIA de
      diagnóstico (não sai no neutro, não vira formato salvo): serve pro `parte`
      dizer QUEM nomeou a face antes, quando uma segunda seleção tenta roubá-la. */
-  const st = { V: new Map(), F: new Map(), orfaos: orfaosIniciais, avisos: [], merges: [], partes: {}, paisDasPartes: new Map(), origens: new Map(), portas: new Map(), declaracoesOrigem, aliases, dict, num, vec, materiais: MATERIAIS, esqueleto, ossoSet, pesos: new Map(), parteAtribuidaEm: new Map(), consumidas: new Map(), pedacosDe: new Map(), alvosF: null, alvosV: null, tocadosV: null, tocadosF: null, novosV: null, novosF: null, procedencia: criarEstadoDeProcedencia(), passos: PASSOS };
+  const st = { V: new Map(), F: new Map(), orfaos: orfaosIniciais, avisos: [], merges: [], partes: {}, paisDasPartes: new Map(), origens: new Map(), portas: new Map(), declaracoesOrigem, aliases, dict, num, vec, materiais: materiaisLidos, esqueleto, ossoSet, pesos: new Map(), parteAtribuidaEm: new Map(), consumidas: new Map(), pedacosDe: new Map(), alvosF: null, alvosV: null, tocadosV: null, tocadosF: null, novosV: null, novosF: null, procedencia: criarEstadoDeProcedencia(), passos: PASSOS };
+  if (memoria) st.leiturasDoContexto = contextoLido.leituras;
 
   const modoRetrato = OPCOES.retrato ?? 'rapido';
+  /* `OPCOES.escritaDeclarada` confere outra tabela no lugar de `ESCRITA_DAS_OPERACOES` (a declaração proposta, ou a errada plantada de
+     propósito num teste), e só vale com o retrato 'conferido', que recusa a divergência: a tabela de fora nunca muda o que o núcleo devolve */
+  if (OPCOES.escritaDeclarada != null && modoRetrato !== 'conferido') throw new Error("oficina: 'escritaDeclarada' só vale com retrato: 'conferido'");
+  const tabelaDeEscrita = OPCOES.escritaDeclarada ?? ESCRITA_DAS_OPERACOES;
   const registrarLeitura = OPCOES.leitura === 'conferido' || typeof OPCOES.aoLer === 'function';
   let retrato = null;
-  /* MEMÓRIA DE EXECUÇÃO (opcional, `OPCOES.memoria`, de `criarMemoriaDeExecucao`): o estado depois de uma operação cara é guardado sob
-     a chave do prefixo de passos (e do que o rodeia), e uma execução cujo prefixo é o mesmo recomeça dali. Só vale com o registro do
-     próprio núcleo ou o que o host marcou (`confiarNaMemoriaDoRegistro`), e nunca muda o resultado: a prova é o neutro bit a bit contra a execução sem memória. */
-  const memoria = OPCOES.memoria && registroServeAMemoria(OPCOES.registroOperacoes) ? OPCOES.memoria : null;
   /* `recursos`: o que o ambiente deu ao processo e muda o resultado de um passo (a Manifold carregada ou não). Entra na chave, de modo que
      o estado de um processo sem a biblioteca nunca serve a um processo com ela, e vice-versa. */
-  const chavesDoPrefixo = memoria ? chavesDosPrefixos({ dict, MATERIAIS, ESQUELETO, ALIASES, declaracoes: [...declaracoesOrigem], modoRetrato, registro: (OPCOES.registroOperacoes ?? REGISTRO_OPERACOES).assinatura, recursos: { manifold: manifoldCarregada() !== null } }, PASSOS) : null;
+  const chavesDoPrefixo = memoria ? chavesDosPrefixos({ materiais: nomesDosMateriais(MATERIAIS), ESQUELETO, ALIASES, declaracoes: [...declaracoesOrigem], modoRetrato, registro: (OPCOES.registroOperacoes ?? REGISTRO_OPERACOES).assinatura, recursos: { manifold: manifoldCarregada() !== null } }, PASSOS) : null;
   /* Quais passos viram ponto: guardar o estado inteiro custa uma cópia (5 s com 174 mil faces), então não é todo passo. A memória que
      decide (`deveGuardar(i, { op, ms, antesDaDivergencia, total })`, a memória em armazém) recebe, ao fim de cada passo executado, quanto
      ele levou e se ele é o passo antes do primeiro que mudou desde a execução anterior; o tempo decide só onde guardar, nunca o resultado.
@@ -3804,9 +3821,17 @@ export function nucleo(PASSOS, PARAMS = {}, TOPO = {}, MATERIAIS = {}, ESQUELETO
     for (let k = PASSOS.length - 1; k >= 0; k -= 1) {
       const ponto = memoria.buscar(chavesDoPrefixo[k]);
       if (!ponto) continue;
+      /* o ponto cujos passos leram do dicionário ou dos materiais um valor que hoje é outro não serve: um ponto anterior leu menos */
+      if (!leiturasConferem(ponto.estado?.leiturasDoContexto, { dicionario: dictCru, materiais: MATERIAIS })) continue;
       /* `proprio`: a memória devolve um estado que é só desta execução (o lido do disco, por exemplo), e a cópia não precisa ser feita */
       const estado = ponto.proprio === true ? ponto.estado : copiarEstado(ponto.estado);
-      if (estado) { Object.assign(st, estado); inicio = k + 1; memoria.estatisticas.restaurados += 1; memoria.estatisticas.recomecouDoPasso = inicio; }
+      if (estado) {
+        /* as leituras de antes dos passos (o esqueleto) continuam anotadas, junto com as dos passos que o ponto já fez */
+        for (const [chave, texto] of contextoLido.leituras) if (!estado.leiturasDoContexto.has(chave)) estado.leiturasDoContexto.set(chave, texto);
+        Object.assign(st, estado);
+        contextoLido.leituras = st.leiturasDoContexto;
+        inicio = k + 1; memoria.estatisticas.restaurados += 1; memoria.estatisticas.recomecouDoPasso = inicio;
+      }
       break;
     }
   }
@@ -3849,7 +3874,7 @@ export function nucleo(PASSOS, PARAMS = {}, TOPO = {}, MATERIAIS = {}, ESQUELETO
     const pose = comPassoNoErro(i, op, args, () => lerPoseDeCriacao(st, i, op, args));
     if (pose === undefined) return;          // inválida: já gritou, nada construído
     const antes = pose ? new Set(st.V.keys()) : null;
-    const escrita = modoRetrato === 'completo' || registrada.executar !== OPS[registrada.nome] ? undefined : ESCRITA_DAS_OPERACOES[registrada.nome];
+    const escrita = modoRetrato === 'completo' || registrada.executar !== OPS[registrada.nome] ? undefined : tabelaDeEscrita[registrada.nome];
     st.alvosF = escrita?.F === 'alvos' ? new Set() : null;
     st.alvosV = escrita?.V === 'alvos' ? new Set() : null;
     /* 'tocados': a operação cria, apaga e altera entradas de qualquer jeito (as booleanas, a abertura por contorno, a limpeza de lascas). O despacho
@@ -3969,7 +3994,7 @@ export function nucleo(PASSOS, PARAMS = {}, TOPO = {}, MATERIAIS = {}, ESQUELETO
      revisão sem o dicionário não conseguiria dizer se uma alteração de cor ou
      aspereza mudou a peça. O núcleo continua sem saber de renderizador; ele
      apenas preserva a declaração já usada pela op `material`. */
-  const neutro = { V: st.V, F: st.F, orfaos: st.orfaos, merges: st.merges, partes: st.partes, esqueleto: st.esqueleto, pesos: st.pesos, portas: portasDoNucleo(st.portas), materiais: st.materiais };
+  const neutro = { V: st.V, F: st.F, orfaos: st.orfaos, merges: st.merges, partes: st.partes, esqueleto: st.esqueleto, pesos: st.pesos, portas: portasDoNucleo(st.portas), materiais: st.materiais === materiaisLidos ? MATERIAIS : st.materiais };
   /* As faces de onde cada porta sai, na geometria final, para a conferência
      da porta contra a forma (`src/autoria/porta-confere-forma.js`). Fica fora
      da enumeração para não mudar nada do que o núcleo serializa. */

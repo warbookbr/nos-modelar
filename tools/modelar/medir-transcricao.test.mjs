@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
-  CARACTERES_POR_TOKEN, chamadaDoTrecho, comandoEscreve, comoCLI, contarAtritos, etapaDaChamada, lerSessao, medirTranscricao, textoDaMedicao,
+  CARACTERES_POR_TOKEN, chamadaDoTrecho, comandoEscreve, comoCLI, conferirPassos, contarAtritos, etapaDaChamada, eventosDaTranscricao, lerSessao, medirTranscricao, textoDaMedicao,
   TOKENS_POR_IMAGEM, trechosDoComando,
 } from './medir-transcricao.mjs';
 
@@ -166,5 +166,76 @@ describe('os atritos por comando', () => {
     expect(comoCLI(['--atritos=0', 'x.jsonl']).stderr).toMatch(/--atritos pede um número inteiro de vezes, 1 ou mais; veio "0"/);
     expect(comoCLI(['--repetidos', 'x.jsonl']).codigo).toBe(2);
     expect(comoCLI(['/nao/existe.jsonl']).stderr).toContain("a transcrição '/nao/existe.jsonl' não existe");
+  });
+});
+
+/* ---------- A conferência dos passos contra o mapa ---------- */
+
+const MAPA = {
+  origem: 'skill/SKILL.md',
+  entradas: [
+    { texto: 'Leia a prancha.', tipo: 'passo', sinal: { tipo: 'leitura', padrao: 'prancha\\.json$' } },
+    { texto: 'Rode a coerência.', tipo: 'passo', sinal: { tipo: 'comando', padrao: 'prancha:coerencia' } },
+    { texto: 'Nunca edite a referência.', tipo: 'proibicao', sinal: { tipo: 'arquivo', padrao: 'referencias/' } },
+    { texto: 'Termine com o bloco json.', tipo: 'formato', sinal: { tipo: 'fim', padrao: '```json' } },
+    { texto: 'Um caso antigo.', tipo: 'caso' },
+  ],
+  apoios: [{ arquivo: 'skill/cotas.md', situacao: { tipo: 'comando', padrao: '--cotas' } }],
+};
+
+let seq = 0;
+const chamada = (name, input) => assistente(`c${++seq}`, uso(1, 0, 1), [{ type: 'tool_use', id: `u${seq}`, name, input }]);
+const fala = (text) => assistente(`c${++seq}`, uso(1, 0, 1), [{ type: 'text', text }]);
+
+const CERTA = () => [
+  chamada('Read', { file_path: '/r/a.prancha.json' }),
+  chamada('Read', { file_path: '/r/skill/cotas.md' }),
+  chamada('Bash', { command: 'npm run prancha -- --cotas' }),
+  chamada('Bash', { command: 'npm run prancha:coerencia' }),
+  fala('pronto\n```json\n{}\n```'),
+].join('\n');
+
+describe('conferirPassos', () => {
+  it('a transcrição que segue o mapa passa, com o apoio lido na situação dele', () => {
+    const r = conferirPassos(MAPA, eventosDaTranscricao(CERTA()));
+    expect(r).toMatchObject({ pulados: [], foraDeOrdem: [], quebradas: [], erros: [] });
+    expect(r.cumpridos).toHaveLength(3);
+    expect(r.apoios).toEqual([{ arquivo: 'skill/cotas.md', situacao: true, lido: true }]);
+  });
+
+  it('acusa o passo pulado, o fora de ordem, a proibição quebrada, o formato ausente e o apoio não lido', () => {
+    const errada = [
+      chamada('Bash', { command: 'npm run prancha:coerencia' }),
+      chamada('Read', { file_path: '/r/a.prancha.json' }),
+      chamada('Bash', { command: 'npm run prancha -- --cotas' }),
+      chamada('Edit', { file_path: '/r/referencias/vista.svg' }),
+      fala('pronto, sem bloco'),
+    ].join('\n');
+    const r = conferirPassos(MAPA, eventosDaTranscricao(errada));
+    expect(r.foraDeOrdem).toEqual(['Rode a coerência.']);
+    expect(r.quebradas).toEqual(['Nunca edite a referência.']);
+    expect(r.pulados).toEqual(['Termine com o bloco json.']);
+    expect(r.apoios[0]).toMatchObject({ situacao: true, lido: false });
+  });
+
+  it('caso de controle: tirada a proibição do texto, a execução que a quebra é acusada pelo mapa de antes e passa sem ela', () => {
+    const quebra = [CERTA(), chamada('Write', { file_path: '/r/referencias/foto.png' })].join('\n');
+    expect(conferirPassos(MAPA, eventosDaTranscricao(quebra)).quebradas).toEqual(['Nunca edite a referência.']);
+    const semProibicao = { ...MAPA, entradas: MAPA.entradas.filter((e) => e.tipo !== 'proibicao') };
+    expect(conferirPassos(semProibicao, eventosDaTranscricao(quebra)).quebradas).toEqual([]);
+  });
+
+  it('a CLI sai 1 com a proibição quebrada e recusa sinal inválido', () => {
+    const pasta = mkdtempSync(join(tmpdir(), 'passos-'));
+    try {
+      writeFileSync(join(pasta, 'mapa.json'), JSON.stringify(MAPA));
+      writeFileSync(join(pasta, 'ok.jsonl'), CERTA());
+      writeFileSync(join(pasta, 'ruim.jsonl'), [CERTA(), chamada('Write', { file_path: '/r/referencias/x' })].join('\n'));
+      expect(comoCLI([`--passos=${join(pasta, 'mapa.json')}`, join(pasta, 'ok.jsonl')]).codigo).toBe(0);
+      const ruim = comoCLI([`--passos=${join(pasta, 'mapa.json')}`, join(pasta, 'ruim.jsonl')]);
+      expect(ruim.codigo).toBe(1);
+      expect(ruim.stdout).toMatch(/proibição quebrada: Nunca edite a referência\./);
+      expect(conferirPassos({ entradas: [{ texto: 't', tipo: 'passo', sinal: { tipo: 'outro', padrao: 'x' } }] }, []).erros).toHaveLength(1);
+    } finally { rmSync(pasta, { recursive: true, force: true }); }
   });
 });

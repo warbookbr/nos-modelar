@@ -1,0 +1,2248 @@
+{
+  "versao": 2,
+  "vista": "direita",
+  "regiao": [
+    0,
+    0,
+    1840,
+    520
+  ],
+  "resolucao": 2400,
+  "imagem": {
+    "sha256": "834c89c8e6551346de0bedf7e92fe5f2fb93abd91cc6c90daec340c995d816b9"
+  },
+  "conferidoPelaPessoa": false,
+  "distanciaDaCamera": [
+    8,
+    25
+  ],
+  "ancoras": [
+    {
+      "nome": "centro da roda da frente",
+      "referencia": [
+        234,
+        416.5
+      ],
+      "modelo": [
+        766,
+        290,
+        1235
+      ]
+    },
+    {
+      "nome": "centro da roda de trás",
+      "referencia": [
+        972,
+        414.5
+      ],
+      "modelo": [
+        766,
+        290,
+        -1125
+      ]
+    },
+    {
+      "nome": "base do pneu da frente no chão",
+      "referencia": [
+        234,
+        502.2
+      ],
+      "modelo": [
+        766,
+        0,
+        1235
+      ]
+    },
+    {
+      "nome": "base do pneu de trás no chão",
+      "referencia": [
+        972,
+        501.2
+      ],
+      "modelo": [
+        766,
+        0,
+        -1125
+      ]
+    },
+    {
+      "nome": "topo do pneu da frente",
+      "referencia": [
+        234,
+        328
+      ],
+      "modelo": [
+        766,
+        580,
+        1235
+      ]
+    },
+    {
+      "nome": "topo do pneu de trás",
+      "referencia": [
+        972,
+        326
+      ],
+      "modelo": [
+        766,
+        580,
+        -1125
+      ]
+    }
+  ],
+  "pontos": [
+    {
+      "nome": "centro da roda da frente",
+      "referencia": [
+        234,
+        416.5
+      ],
+      "modelo": [
+        766,
+        290,
+        1235
+      ]
+    },
+    {
+      "nome": "centro da roda de trás",
+      "referencia": [
+        972,
+        414.5
+      ],
+      "modelo": [
+        766,
+        290,
+        -1125
+      ]
+    }
+  ],
+  "medidas": [
+    {
+      "item": "F6-1",
+      "nome": "altura do teto sobre a porta, em relação ao centro da roda da frente",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          234,
+          416.5
+        ],
+        [
+          640,
+          52.5
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          290,
+          1235
+        ],
+        [
+          19.1,
+          1394.4,
+          -63
+        ]
+      ],
+      "nota": "silhueta do teto sem o bagageiro"
+    },
+    {
+      "item": "F6-1",
+      "nome": "altura do topo do bagageiro, em relação ao centro da roda de trás",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          972,
+          414.5
+        ],
+        [
+          972,
+          21.5
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          290,
+          -1125
+        ],
+        [
+          440,
+          1488.3,
+          -1125
+        ]
+      ],
+      "nota": "o trilho de cima do bagageiro; o teto do modelo fica uns 61 mm abaixo do da foto em relação às rodas, por decisão da pessoa (2026-11-29), e a altura do bagageiro se compara sobre o teto, na medida F6-B"
+    },
+    {
+      "item": 13,
+      "nome": "altura da faixa preta lateral, no meio da porta",
+      "tipo": "distancia",
+      "referencia": [
+        [
+          560,
+          331
+        ],
+        [
+          560,
+          350.5
+        ]
+      ],
+      "modelo": [
+        [
+          848.7,
+          492.2,
+          199
+        ],
+        [
+          848.7,
+          555.1,
+          199
+        ]
+      ]
+    },
+    {
+      "item": 13,
+      "nome": "posição da faixa preta: do centro da roda de trás à borda de cima dela",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          972,
+          414.5
+        ],
+        [
+          560,
+          331
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          290,
+          -1125
+        ],
+        [
+          848.7,
+          555.1,
+          199
+        ]
+      ]
+    },
+    {
+      "item": 13,
+      "nome": "lataria entre a faixa preta e a soleira, no meio da porta",
+      "tipo": "distancia",
+      "referencia": [
+        [
+          560,
+          350.5
+        ],
+        [
+          560,
+          397.2
+        ]
+      ],
+      "modelo": [
+        [
+          848.7,
+          492.2,
+          199
+        ],
+        [
+          800,
+          342,
+          199
+        ]
+      ],
+      "nota": "a borda de baixo da porta faz de soleira"
+    },
+    {
+      "item": 5,
+      "nome": "altura do vinco na porta, em relação ao centro da roda de trás",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          972,
+          414.5
+        ],
+        [
+          560,
+          256
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          290,
+          -1125
+        ],
+        [
+          815.7,
+          797,
+          199
+        ]
+      ]
+    },
+    {
+      "item": 5,
+      "nome": "altura do vinco no para-lama, em relação ao centro da roda da frente",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          234,
+          416.5
+        ],
+        [
+          234,
+          265.1
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          290,
+          1235
+        ],
+        [
+          817.7,
+          772,
+          1235
+        ]
+      ]
+    },
+    {
+      "item": 5,
+      "nome": "inclinação do vinco ao longo do comprimento",
+      "tipo": "angulo",
+      "desde": "horizontal",
+      "referencia": [
+        [
+          120,
+          270
+        ],
+        [
+          1180,
+          244.5
+        ]
+      ],
+      "modelo": [
+        [
+          813.6,
+          759,
+          1600
+        ],
+        [
+          797,
+          835.5,
+          -1790
+        ]
+      ]
+    },
+    {
+      "item": 5,
+      "nome": "distância do vinco à maçaneta (maçaneta acima do vinco)",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          694,
+          253.4
+        ],
+        [
+          694,
+          226.5
+        ]
+      ],
+      "modelo": [
+        [
+          813.9,
+          809,
+          -285
+        ],
+        [
+          824.4,
+          875,
+          -285
+        ]
+      ],
+      "nota": "o centro da barra da maçaneta"
+    },
+    {
+      "item": 2,
+      "nome": "coluna do meio, de vidro a vidro, a meia altura da janela",
+      "tipo": "distancia",
+      "referencia": [
+        [
+          716.5,
+          140
+        ],
+        [
+          773,
+          140
+        ]
+      ],
+      "modelo": [
+        [
+          691.8,
+          1168,
+          -361.1
+        ],
+        [
+          683.1,
+          1168,
+          -540.6
+        ]
+      ],
+      "nota": "da borda de dentro do quadro do vidro da porta ao começo do vidro traseiro"
+    },
+    {
+      "item": 2,
+      "nome": "coluna do meio, até onde o vidro da porta aparece claro, a meia altura da janela",
+      "tipo": "distancia",
+      "referencia": [
+        [
+          696.5,
+          140
+        ],
+        [
+          773,
+          140
+        ]
+      ],
+      "modelo": [
+        [
+          691.8,
+          1168,
+          -361.1
+        ],
+        [
+          683.1,
+          1168,
+          -540.6
+        ]
+      ],
+      "nota": "na referência o forro interno aparece atrás do vidro, de x 697 a 716, e lê como quadro; é a leitura a olho da coluna, uns 25 cm, e a medida acima é a do vidro de verdade"
+    },
+    {
+      "item": 1,
+      "nome": "inclinação da borda de trás do vidro lateral traseiro",
+      "tipo": "angulo",
+      "desde": "vertical",
+      "referencia": [
+        [
+          1064,
+          100
+        ],
+        [
+          1131,
+          160
+        ]
+      ],
+      "modelo": [
+        [
+          724.8,
+          1050,
+          -1643.7
+        ],
+        [
+          679.5,
+          1200,
+          -1474.2
+        ]
+      ],
+      "nota": "a borda do vidro, por dentro da borracha"
+    },
+    {
+      "item": 1,
+      "nome": "fim de trás do vidro lateral traseiro, do centro da roda de trás, na horizontal",
+      "tipo": "distancia",
+      "referencia": [
+        [
+          972,
+          181
+        ],
+        [
+          1155.5,
+          181
+        ]
+      ],
+      "modelo": [
+        [
+          745,
+          990,
+          -1125
+        ],
+        [
+          745,
+          990,
+          -1701.8
+        ]
+      ],
+      "nota": "o ponto mais atrás da linha do meio da borracha, no canto de baixo; o primeiro ponto é o centro da roda levado à mesma altura"
+    },
+    {
+      "item": "F6-2",
+      "nome": "largura da coluna do para-brisa na metade da altura",
+      "tipo": "distancia",
+      "referencia": [
+        [
+          451.5,
+          125
+        ],
+        [
+          502,
+          125
+        ]
+      ],
+      "modelo": [
+        [
+          592.8,
+          1216,
+          476.9
+        ],
+        [
+          655.4,
+          1216,
+          381.0
+        ]
+      ],
+      "nota": "da borda de fora da coluna (a de trás da borracha do para-brisa, que a calha acompanha por dentro) à borda da frente do vidro da porta, na horizontal; até 2026-11-29 o ponto de fora era a borda de fora da calha, que então corria sobre a borracha"
+    },
+    {
+      "item": "F6-2",
+      "nome": "largura da coluna do para-brisa perto do retrovisor",
+      "tipo": "distancia",
+      "referencia": [
+        [
+          407.5,
+          160
+        ],
+        [
+          470,
+          160
+        ]
+      ],
+      "modelo": [
+        [
+          629.5,
+          1104,
+          608.6
+        ],
+        [
+          689.5,
+          1104,
+          509.8
+        ]
+      ],
+      "nota": "mesmo critério, a 1.104 mm de altura"
+    },
+    {
+      "item": "F6-1",
+      "nome": "balanço da frente, do centro da roda ao para-choque",
+      "tipo": "distancia",
+      "referencia": [
+        [
+          234,
+          416.5
+        ],
+        [
+          1.5,
+          416.5
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          290,
+          1235
+        ],
+        [
+          0,
+          290,
+          1981.5
+        ]
+      ],
+      "nota": "na horizontal, na altura do centro da roda; a ponta do para-choque é o ponto mais à frente"
+    },
+    {
+      "item": "F6-1",
+      "nome": "balanço de trás, do centro da roda ao para-choque",
+      "tipo": "distancia",
+      "referencia": [
+        [
+          972,
+          414.5
+        ],
+        [
+          1239,
+          414.5
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          290,
+          -1125
+        ],
+        [
+          520.4,
+          290,
+          -1980.5
+        ]
+      ],
+      "nota": "na horizontal, na altura do centro da roda"
+    },
+    {
+      "item": 5,
+      "nome": "altura do vinco no farol, em relação ao centro da roda da frente",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          234,
+          416.5
+        ],
+        [
+          120,
+          270
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          290,
+          1235
+        ],
+        [
+          813.6,
+          759.5,
+          1600
+        ]
+      ],
+      "nota": "a linha do vinco, a olho na foto (o realce claro), a 1 px de erro (3,2 mm)"
+    },
+    {
+      "item": 5,
+      "nome": "altura do vinco na lateral de trás, em relação ao centro da roda de trás",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          972,
+          414.5
+        ],
+        [
+          850,
+          249.5
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          290,
+          -1125
+        ],
+        [
+          811.5,
+          817.9,
+          -735
+        ]
+      ],
+      "nota": "a linha do vinco, a olho na foto (o realce claro), a 1 px de erro (3,2 mm)"
+    },
+    {
+      "item": 5,
+      "nome": "altura do vinco atrás da porta, em relação ao centro da roda de trás",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          972,
+          414.5
+        ],
+        [
+          1000,
+          246.5
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          290,
+          -1125
+        ],
+        [
+          809,
+          827.5,
+          -1214.5
+        ]
+      ],
+      "nota": "a linha do vinco, a olho na foto (o realce claro), a 1 px de erro (3,2 mm)"
+    },
+    {
+      "item": 5,
+      "nome": "altura do vinco junto da lanterna, em relação ao centro da roda de trás",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          972,
+          414.5
+        ],
+        [
+          1160,
+          245
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          290,
+          -1125
+        ],
+        [
+          800,
+          835.0,
+          -1740
+        ]
+      ],
+      "nota": "a linha do vinco, a olho na foto (o realce claro), a 1 px de erro (3,2 mm)"
+    },
+    {
+      "item": 3,
+      "nome": "altura do topo da lanterna de trás, em relação ao centro da roda de trás",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          972,
+          414.5
+        ],
+        [
+          1226,
+          225
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          290,
+          -1125
+        ],
+        [
+          775,
+          900,
+          -1901
+        ]
+      ],
+      "nota": "a olho na foto, a 1 px de erro (3,2 mm); canto de trás da lanterna visto de lado"
+    },
+    {
+      "item": 3,
+      "nome": "altura da base da lanterna de trás, em relação ao centro da roda de trás",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          972,
+          414.5
+        ],
+        [
+          1218,
+          317
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          290,
+          -1125
+        ],
+        [
+          793,
+          613,
+          -1875
+        ]
+      ],
+      "nota": "a olho na foto, a 1 px de erro (3,2 mm); canto de trás da lanterna visto de lado; ponto do modelo atualizado em 2026-12-02 (D69), depois da mudança da base da lente para 613 (era 590)"
+    },
+    {
+      "item": 3,
+      "nome": "altura do topo do para-choque de trás na ponta, em relação ao centro da roda de trás",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          972,
+          414.5
+        ],
+        [
+          1239,
+          321
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          290,
+          -1125
+        ],
+        [
+          800,
+          599,
+          -1970
+        ]
+      ],
+      "nota": "a ponta de trás do topo do para-choque, vista de lado"
+    },
+    {
+      "item": 3,
+      "nome": "inclinação da borda de trás da lanterna, do topo à base",
+      "tipo": "angulo",
+      "desde": "vertical",
+      "referencia": [
+        [
+          1226,
+          225
+        ],
+        [
+          1218,
+          317
+        ]
+      ],
+      "modelo": [
+        [
+          775,
+          900,
+          -1901
+        ],
+        [
+          793,
+          613,
+          -1875
+        ]
+      ],
+      "nota": "a borda de trás da lanterna, que na foto segue a da lateral até o para-choque; ponto do modelo atualizado em 2026-12-02 (D69), depois da mudança da base da lente para 613 (era 590)"
+    },
+    {
+      "item": 3,
+      "nome": "recuo da base da lanterna em relação ao topo, na horizontal",
+      "tipo": "distancia",
+      "referencia": [
+        [
+          1226,
+          317
+        ],
+        [
+          1218,
+          317
+        ]
+      ],
+      "modelo": [
+        [
+          775,
+          613,
+          -1901
+        ],
+        [
+          793,
+          613,
+          -1875
+        ]
+      ],
+      "nota": "quanto a base da lanterna fica mais à frente que o topo dela; ponto do modelo atualizado em 2026-12-02 (D69), depois da mudança da base da lente para 613 (era 590)"
+    },
+    {
+      "item": "F6-T",
+      "nome": "inclinação da silhueta de trás (a reta da traseira, vista de lado)",
+      "tipo": "angulo",
+      "desde": "vertical",
+      "referencia": [
+        [
+          1097,
+          80
+        ],
+        [
+          1183,
+          152
+        ]
+      ],
+      "modelo": [
+        [
+          0,
+          1325,
+          -1499.5
+        ],
+        [
+          0,
+          1125,
+          -1720.5
+        ]
+      ],
+      "nota": "a silhueta lida por script no primeiro pixel do carro de trás para a frente, nas linhas 80 e 152 da foto (y 1.361 e 1.131 mm); no modelo, a silhueta da malha completa nas mesmas alturas relativas da reta"
+    },
+    {
+      "item": "F6-T",
+      "nome": "faixa de lataria atrás do vidro lateral traseiro, da borda de fora da borracha à silhueta, na perpendicular à borda do vidro",
+      "tipo": "distancia",
+      "referencia": [
+        [
+          1103.9,
+          123.4
+        ],
+        [
+          1124.0,
+          100.9
+        ]
+      ],
+      "modelo": [
+        [
+          683,
+          1118.9,
+          -1577.1
+        ],
+        [
+          0,
+          1193.5,
+          -1643.0
+        ]
+      ],
+      "nota": "a meia altura da borda de trás do vidro; na foto a faixa tem de 95 a 102 mm em cinco pontos dela, medida por script (fim do trecho escuro da borracha ao primeiro pixel de fundo, na normal à borda)"
+    },
+    {
+      "item": "F6-B",
+      "nome": "frente do bagageiro (o pé da frente, no teto), do centro da roda de trás, na horizontal",
+      "tipo": "distancia",
+      "referencia": [
+        [
+          972,
+          56
+        ],
+        [
+          670,
+          56
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          1386,
+          -1125
+        ],
+        [
+          440,
+          1386,
+          -164
+        ]
+      ],
+      "nota": "lida na foto de lado (3,20 mm/px); no modelo, o ponto do trilho do tubo ou o pé no teto, em x 440; a posição escolhida é a leitura ortográfica corrigida pelo meio da faixa de perspectiva"
+    },
+    {
+      "item": "F6-B",
+      "nome": "frente do trilho de cima do bagageiro, do centro da roda de trás, na horizontal",
+      "tipo": "distancia",
+      "referencia": [
+        [
+          972,
+          22
+        ],
+        [
+          718,
+          22
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          1490.3,
+          -1125
+        ],
+        [
+          440,
+          1490.3,
+          -322
+        ]
+      ],
+      "nota": "lida na foto de lado (3,20 mm/px); no modelo, o ponto do trilho do tubo ou o pé no teto, em x 440; a posição escolhida é a leitura ortográfica corrigida pelo meio da faixa de perspectiva"
+    },
+    {
+      "item": "F6-B",
+      "nome": "poste do meio do bagageiro, do centro da roda de trás, na horizontal",
+      "tipo": "distancia",
+      "referencia": [
+        [
+          972,
+          40
+        ],
+        [
+          855,
+          40
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          1440,
+          -1125
+        ],
+        [
+          440,
+          1440,
+          -773
+        ]
+      ],
+      "nota": "lida na foto de lado (3,20 mm/px); no modelo, o ponto do trilho do tubo ou o pé no teto, em x 440; a posição escolhida é a leitura ortográfica corrigida pelo meio da faixa de perspectiva"
+    },
+    {
+      "item": "F6-B",
+      "nome": "fim do trilho de cima do bagageiro, do centro da roda de trás, na horizontal",
+      "tipo": "distancia",
+      "referencia": [
+        [
+          972,
+          22
+        ],
+        [
+          1006,
+          22
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          1487,
+          -1125
+        ],
+        [
+          440,
+          1487,
+          -1258.5
+        ]
+      ],
+      "nota": "lida na foto de lado (3,20 mm/px); no modelo, o ponto do trilho do tubo ou o pé no teto, em x 440; a posição escolhida é a leitura ortográfica corrigida pelo meio da faixa de perspectiva"
+    },
+    {
+      "item": "F6-B",
+      "nome": "fim do bagageiro (o pé de trás, no teto), do centro da roda de trás, na horizontal",
+      "tipo": "distancia",
+      "referencia": [
+        [
+          972,
+          56
+        ],
+        [
+          1043,
+          56
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          1380,
+          -1125
+        ],
+        [
+          440,
+          1380,
+          -1386
+        ]
+      ],
+      "nota": "lida na foto de lado (3,20 mm/px); no modelo, o ponto do trilho do tubo ou o pé no teto, em x 440; a posição escolhida é a leitura ortográfica corrigida pelo meio da faixa de perspectiva"
+    },
+    {
+      "item": "F6-B",
+      "nome": "altura do topo do bagageiro sobre o teto, no poste do meio",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          855,
+          52.5
+        ],
+        [
+          855,
+          21
+        ]
+      ],
+      "modelo": [
+        [
+          440,
+          1386.2,
+          -773
+        ],
+        [
+          440,
+          1489.2,
+          -773
+        ]
+      ],
+      "nota": "na foto, do contorno do teto ao topo do trilho; no modelo, da pele em x 440 ao topo do tubo"
+    },
+    {
+      "item": "F6-Q",
+      "nome": "poste do quebra-vento (o meio dele) atrás do canto de baixo da frente do vidro da porta, na horizontal",
+      "tipo": "distancia",
+      "referencia": [
+        [
+          400,
+          200
+        ],
+        [
+          531,
+          200
+        ]
+      ],
+      "modelo": [
+        [
+          768,
+          966,
+          668.1
+        ],
+        [
+          768,
+          966,
+          249.1
+        ]
+      ],
+      "nota": "lido num recorte da foto ampliado 8 vezes, com régua, e em perfis de tom por script, a 1 px de erro (3,2 mm); o canto é o encontro da borracha da frente com a de baixo; no modelo, o contorno do vidro 3,5 mm para dentro, debaixo da borracha; o poste escuro vai de 527 a 534 px (uns 26 mm)"
+    },
+    {
+      "item": "F6-Q",
+      "nome": "altura do quebra-vento, da borda de baixo da janela ao topo do poste",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          531,
+          199
+        ],
+        [
+          531,
+          102.5
+        ]
+      ],
+      "modelo": [
+        [
+          700,
+          965.5,
+          249.1
+        ],
+        [
+          700,
+          1292,
+          249.1
+        ]
+      ],
+      "nota": "lido num recorte da foto ampliado 8 vezes, com régua, e em perfis de tom por script, a 1 px de erro (3,2 mm); o canto é o encontro da borracha da frente com a de baixo; no modelo, o contorno do vidro 3,5 mm para dentro, debaixo da borracha"
+    },
+    {
+      "item": "F6-Q",
+      "nome": "nariz da concha do retrovisor atrás do canto de baixo da frente do vidro da porta, na horizontal",
+      "tipo": "distancia",
+      "referencia": [
+        [
+          400,
+          200
+        ],
+        [
+          418,
+          200
+        ]
+      ],
+      "modelo": [
+        [
+          768,
+          966,
+          668.1
+        ],
+        [
+          900,
+          966,
+          590.1
+        ]
+      ],
+      "nota": "lido num recorte da foto ampliado 8 vezes, com régua, e em perfis de tom por script, a 1 px de erro (3,2 mm); o canto é o encontro da borracha da frente com a de baixo; no modelo, o contorno do vidro 3,5 mm para dentro, debaixo da borracha; desde 2026-11-30 o ponto do modelo é medido na malha (o nariz é o z máximo da concha e a base, o y mínimo dela): os valores de antes eram os da tabela, e o nariz real ficava 74 mm atrás do canto e a base da concha 18,9 mm acima da borda, e não 58 e 16,5"
+    },
+    {
+      "item": "F6-Q",
+      "nome": "base da concha do retrovisor acima da borda de baixo da janela",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          434,
+          199
+        ],
+        [
+          434,
+          195
+        ]
+      ],
+      "modelo": [
+        [
+          900,
+          965.5,
+          560
+        ],
+        [
+          900,
+          984.7,
+          560
+        ]
+      ],
+      "nota": "lido num recorte da foto ampliado 8 vezes, com régua, e em perfis de tom por script, a 1 px de erro (3,2 mm); o canto é o encontro da borracha da frente com a de baixo; no modelo, o contorno do vidro 3,5 mm para dentro, debaixo da borracha; desde 2026-11-30 o ponto do modelo é medido na malha (o nariz é o z máximo da concha e a base, o y mínimo dela): os valores de antes eram os da tabela, e o nariz real ficava 74 mm atrás do canto e a base da concha 18,9 mm acima da borda, e não 58 e 16,5"
+    },
+    {
+      "item": "F6-P",
+      "nome": "pisca de lado: comprimento visível na meia altura, da frente da lente à borda de trás, na horizontal",
+      "tipo": "distancia",
+      "referencia": [
+        [
+          11.5,
+          285
+        ],
+        [
+          44.5,
+          285
+        ]
+      ],
+      "modelo": [
+        [
+          738.8,
+          660,
+          1912.7
+        ],
+        [
+          803.4,
+          660,
+          1796.5
+        ]
+      ],
+      "nota": "lido na foto de lado por perfis de tom em script, a 1 px de erro (3,2 mm): a lente vai da borda da frente (x 11,5, onde o branco do fundo acaba) à borda de trás (x 44,5, onde começa o contorno escuro), e de y 265,5 a 305,5 entre os contornos escuros de cima e de baixo; a parte da frente, de x 12 a 24, lê clara e a de trás, de 25 a 44, laranja, porque o canto da lente, visto rasante, reflete o fundo branco (na foto de frente a borda de fora do pisca lê clara do mesmo jeito); no modelo, a lente âmbar (setaAmbar) medida na malha, no corte y 660 da metade direita, só onde ela fica por fora da chapa"
+    },
+    {
+      "item": "F6-P",
+      "nome": "pisca de lado: borda de trás, do centro da roda da frente, na horizontal",
+      "tipo": "distancia",
+      "referencia": [
+        [
+          234,
+          285
+        ],
+        [
+          44.5,
+          285
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          660,
+          1235
+        ],
+        [
+          803.4,
+          660,
+          1796.5
+        ]
+      ],
+      "nota": "o centro da roda levado à meia altura da lente; mostra o efeito da perspectiva e do balanço da frente, que é decisão da pessoa"
+    },
+    {
+      "item": "F6-P",
+      "nome": "pisca de lado: frente da lente, do centro da roda da frente, na horizontal",
+      "tipo": "distancia",
+      "referencia": [
+        [
+          234,
+          285
+        ],
+        [
+          11.5,
+          285
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          660,
+          1235
+        ],
+        [
+          738.8,
+          660,
+          1912.7
+        ]
+      ],
+      "nota": "o centro da roda levado à meia altura da lente; a frente do pisca fica onde o farol e a grade estão, que esta medida não muda"
+    },
+    {
+      "item": "F6-P",
+      "nome": "altura da lente do pisca vista de lado",
+      "tipo": "distancia",
+      "referencia": [
+        [
+          30,
+          265.5
+        ],
+        [
+          30,
+          305.5
+        ]
+      ],
+      "modelo": [
+        [
+          791.5,
+          731.2,
+          1841.2
+        ],
+        [
+          794.5,
+          592.8,
+          1842.9
+        ]
+      ],
+      "nota": "na foto, a parte clara entre os contornos escuros; no modelo, a lente âmbar sem as tiras claras da moldura (com elas, 3,6 mm a mais); na foto de frente o pisca tem a altura do farol, e o modelo também"
+    },
+    {
+      "item": "F6-P",
+      "nome": "base da lente do pisca acima do topo do para-choque da frente",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          30,
+          329.5
+        ],
+        [
+          30,
+          305.5
+        ]
+      ],
+      "modelo": [
+        [
+          790,
+          524,
+          1900
+        ],
+        [
+          794.5,
+          592.8,
+          1842.9
+        ]
+      ],
+      "nota": "na foto, o topo do para-choque é o fim de baixo da fresta escura entre ele e a lataria; no modelo, o y máximo do para-choque perto do canto (x maior que 700)"
+    },
+    {
+      "item": "F6-P",
+      "nome": "topo da lente do pisca em relação ao vinco, junto da borda de trás do pisca",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          52,
+          275
+        ],
+        [
+          44.5,
+          265.5
+        ]
+      ],
+      "modelo": [
+        [
+          804,
+          733,
+          1820
+        ],
+        [
+          791.5,
+          731.2,
+          1841.2
+        ]
+      ],
+      "nota": "na foto, o realce claro do vinco em x 52; no modelo, a quebra da seção da chapa em z 1.820 (de x 804 em pé a uma faceta que entra); informa só: o farol, que dá a altura do pisca, não muda neste item"
+    },
+    {
+      "item": "D60",
+      "nome": "topo da abertura do arco da frente, em relação ao centro da roda da frente",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          234,
+          416.5
+        ],
+        [
+          234,
+          300.5
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          290,
+          1235
+        ],
+        [
+          828.2,
+          657,
+          1235
+        ]
+      ],
+      "nota": "item (1) da decisão de 2026-12-02: os arcos com raio 380 (era 320) e o pé da frente da porta curvado; o ponto do modelo é o da malha depois da mudança"
+    },
+    {
+      "item": "D60",
+      "nome": "topo do ombro do arco da frente, em relação ao centro da roda da frente",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          234,
+          416.5
+        ],
+        [
+          234,
+          276
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          290,
+          1235
+        ],
+        [
+          832,
+          723,
+          1235
+        ]
+      ],
+      "nota": "na malha, onde a seção da chapa em z 1.235 volta à pele acima do ombro; o ombro tem a largura de antes, e o topo dele fica uns 25 mm abaixo do apoio do vinco, que limita quanto ele sobe"
+    },
+    {
+      "item": "D60",
+      "nome": "topo da abertura do arco de trás, em relação ao centro da roda de trás",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          972,
+          414.5
+        ],
+        [
+          972,
+          296.5
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          290,
+          -1125
+        ],
+        [
+          829.7,
+          656,
+          -1125
+        ]
+      ],
+      "nota": "item (1) da decisão de 2026-12-02: os arcos com raio 380 (era 320) e o pé da frente da porta curvado; o ponto do modelo é o da malha depois da mudança"
+    },
+    {
+      "item": "D60",
+      "nome": "borda de trás do arco da frente na soleira, do centro da roda, na horizontal",
+      "tipo": "distancia",
+      "referencia": [
+        [
+          234,
+          397.5
+        ],
+        [
+          344.5,
+          397.5
+        ]
+      ],
+      "modelo": [
+        [
+          805,
+          352,
+          1235
+        ],
+        [
+          805,
+          352,
+          869
+        ]
+      ],
+      "nota": "item (1) da decisão de 2026-12-02: os arcos com raio 380 (era 320) e o pé da frente da porta curvado; o ponto do modelo é o da malha depois da mudança"
+    },
+    {
+      "item": "D60",
+      "nome": "frente da porta na base, do centro da roda da frente, na horizontal",
+      "tipo": "distancia",
+      "referencia": [
+        [
+          234,
+          402
+        ],
+        [
+          381,
+          402
+        ]
+      ],
+      "modelo": [
+        [
+          813,
+          346,
+          1235
+        ],
+        [
+          813,
+          346,
+          772
+        ]
+      ],
+      "nota": "item (1) da decisão de 2026-12-02: os arcos com raio 380 (era 320) e o pé da frente da porta curvado; o ponto do modelo é o da malha depois da mudança"
+    },
+    {
+      "item": "D61",
+      "nome": "base do para-choque de trás junto do arco, em relação ao centro da roda de trás",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          972,
+          414.5
+        ],
+        [
+          1070,
+          407
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          290,
+          -1125
+        ],
+        [
+          804.2,
+          315,
+          -1504
+        ]
+      ],
+      "nota": "item (2) da decisão de 2026-12-02: os para-choques descem à altura da foto de lado e encostam no arco; no modelo, o canto de baixo da ponta, onde o corte do arco encontra a base, tirado da malha depois da mudança"
+    },
+    {
+      "item": "D61",
+      "nome": "base do para-choque da frente junto do arco, em relação ao centro da roda da frente",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          234,
+          416.5
+        ],
+        [
+          120,
+          418
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          290,
+          1235
+        ],
+        [
+          789.2,
+          283,
+          1614
+        ]
+      ],
+      "nota": "item (2) da decisão de 2026-12-02: os para-choques descem à altura da foto de lado e encostam no arco; no modelo, o canto de baixo da ponta, onde o corte do arco encontra a base, tirado da malha depois da mudança"
+    },
+    {
+      "item": "D62",
+      "nome": "topo do para-choque da frente, em relação ao centro da roda da frente",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          234,
+          416.5
+        ],
+        [
+          80,
+          328
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          290,
+          1235
+        ],
+        [
+          760,
+          569,
+          1671
+        ]
+      ],
+      "nota": "item (3) da decisão de 2026-12-02: a frente sobe 45 mm, o âmbar do pisca encurta 10 mm e fica com cantos redondos; o ponto do modelo é o da malha depois da mudança; na foto, o fim de baixo da fresta escura entre o para-choque e a lataria; no modelo, o topo do para-choque na lateral"
+    },
+    {
+      "item": "D62",
+      "nome": "friso claro do para-choque da frente, em relação ao centro da roda da frente",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          234,
+          416.5
+        ],
+        [
+          80,
+          342
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          290,
+          1235
+        ],
+        [
+          835,
+          528.5,
+          1674
+        ]
+      ],
+      "nota": "item (3) da decisão de 2026-12-02: a frente sobe 45 mm, o âmbar do pisca encurta 10 mm e fica com cantos redondos; o ponto do modelo é o da malha depois da mudança; o meio do friso claro"
+    },
+    {
+      "item": "D62",
+      "nome": "topo da moldura do pisca de lado, em relação ao centro da roda da frente",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          234,
+          416.5
+        ],
+        [
+          30,
+          262
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          290,
+          1235
+        ],
+        [
+          772,
+          778,
+          1846
+        ]
+      ],
+      "nota": "item (3) da decisão de 2026-12-02: a frente sobe 45 mm, o âmbar do pisca encurta 10 mm e fica com cantos redondos; o ponto do modelo é o da malha depois da mudança; na foto, o contorno escuro de cima; no modelo, o topo da moldura clara"
+    },
+    {
+      "item": "D62",
+      "nome": "base da moldura do pisca de lado, em relação ao centro da roda da frente",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          234,
+          416.5
+        ],
+        [
+          30,
+          308
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          290,
+          1235
+        ],
+        [
+          791,
+          635,
+          1850
+        ]
+      ],
+      "nota": "item (3) da decisão de 2026-12-02: a frente sobe 45 mm, o âmbar do pisca encurta 10 mm e fica com cantos redondos; o ponto do modelo é o da malha depois da mudança; na foto, o contorno escuro de baixo; no modelo, a base da moldura clara"
+    },
+    {
+      "item": "D62",
+      "nome": "fresta lateral do capô sobre a roda da frente, em relação ao centro dela",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          234,
+          416.5
+        ],
+        [
+          234,
+          223
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          290,
+          1235
+        ],
+        [
+          730,
+          893,
+          1221
+        ]
+      ],
+      "nota": "item (3) da decisão de 2026-12-02: a frente sobe 45 mm, o âmbar do pisca encurta 10 mm e fica com cantos redondos; o ponto do modelo é o da malha depois da mudança; no modelo, o topo da chapa de lado, onde começa a fresta"
+    },
+    {
+      "item": "D62",
+      "nome": "canto da frente do capô visto de lado, em relação ao centro da roda da frente",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          234,
+          416.5
+        ],
+        [
+          17,
+          250
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          290,
+          1235
+        ],
+        [
+          700,
+          817,
+          1895
+        ]
+      ],
+      "nota": "item (3) da decisão de 2026-12-02: a frente sobe 45 mm, o âmbar do pisca encurta 10 mm e fica com cantos redondos; o ponto do modelo é o da malha depois da mudança; no modelo, o ponto mais baixo do capô à vista de lado na ponta, tirado do z-buffer ortográfico da malha (abaixo dele a chapa o cobre); a ponta é redonda, num quarto de elipse de 88 mm"
+    },
+    {
+      "item": "D62",
+      "nome": "altura do âmbar do pisca vista de lado",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          34,
+          303
+        ],
+        [
+          34,
+          268
+        ]
+      ],
+      "modelo": [
+        [
+          794,
+          652,
+          1847
+        ],
+        [
+          777,
+          762,
+          1845
+        ]
+      ],
+      "nota": "item (3) da decisão de 2026-12-02: a frente sobe 45 mm, o âmbar do pisca encurta 10 mm e fica com cantos redondos; o ponto do modelo é o da malha depois da mudança; na foto, o âmbar por tom (vermelho menos azul acima de 90, 106 a 112 mm conforme o limiar); a decisão pediu 10 mm a menos que os 138 de antes, e a parte clara da foto (âmbar e moldura) tem uns 125; ponto do modelo atualizado em 2026-12-02 (D69), depois da mudança do âmbar para 110 mm (era 643 a 771)"
+    },
+    {
+      "item": "D69",
+      "nome": "borda de baixo da janela da porta junto do retrovisor, em relação ao centro da roda da frente",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          234,
+          416.5
+        ],
+        [
+          470,
+          205.5
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          290,
+          1235
+        ],
+        [
+          766,
+          958.5,
+          479
+        ]
+      ],
+      "nota": "item (2) do pedido de 2026-12-02 (a linha de baixo da janela e a do capô): na foto, a borda de baixo da faixa escura sob o vidro da porta, por perfil de tom (do escuro à pintura); no modelo, a borda de baixo da borracha do vidro da porta, na malha"
+    },
+    {
+      "item": "D69",
+      "nome": "borda de baixo da janela no meio da porta, em relação ao centro da roda da frente",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          234,
+          416.5
+        ],
+        [
+          560,
+          204.5
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          290,
+          1235
+        ],
+        [
+          772,
+          958.5,
+          199
+        ]
+      ],
+      "nota": "item (2) do pedido de 2026-12-02 (a linha de baixo da janela e a do capô): na foto, a borda de baixo da faixa escura sob o vidro da porta, por perfil de tom (do escuro à pintura); no modelo, a borda de baixo da borracha do vidro da porta, na malha"
+    },
+    {
+      "item": "D69",
+      "nome": "pé do para-brisa visto de lado (onde a coluna encontra o para-lama), em relação ao centro da roda da frente",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          234,
+          416.5
+        ],
+        [
+          367,
+          213
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          290,
+          1235
+        ],
+        [
+          784,
+          917,
+          850
+        ]
+      ],
+      "nota": "item (2) do pedido de 2026-12-02: na foto, o encontro da borda da frente escura da coluna com a linha do para-lama, num recorte ampliado 6 vezes; no modelo, o topo da chapa em z 850, na malha"
+    },
+    {
+      "item": "D69",
+      "nome": "topo do fim do capô visto de lado, em relação ao centro da roda da frente",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          234,
+          416.5
+        ],
+        [
+          280,
+          193.5
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          290,
+          1235
+        ],
+        [
+          0,
+          927,
+          1088
+        ]
+      ],
+      "nota": "item (2) do pedido de 2026-12-02: na foto, a silhueta do capô em x 280, a última coluna antes do esguicho e das palhetas (o fundo branco passa a cinza claro de 193 a 194); no modelo, a silhueta do capô em z 1.088, na malha; com a câmera acima do capô (a foto mostra uns 60 mm do tampo dele acima da fresta lateral, e o modelo de lado uns 25), a silhueta da foto é a borda do lado de lá, que a perspectiva sobe, e a faixa de perspectiva desta medida, que só conta a profundidade do ponto, não cobre isso"
+    },
+    {
+      "item": "D69",
+      "nome": "borda de baixo da janela acima do pé do para-brisa",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          367,
+          213
+        ],
+        [
+          560,
+          204.5
+        ]
+      ],
+      "modelo": [
+        [
+          784,
+          917,
+          850
+        ],
+        [
+          772,
+          958.5,
+          199
+        ]
+      ],
+      "nota": "item (2) do pedido de 2026-12-02: a diferença das duas medidas acima, entre a janela e o pé"
+    },
+    {
+      "item": "D69",
+      "nome": "altura do âmbar do pisca vista de lado, depois do item (1)",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          34,
+          303
+        ],
+        [
+          34,
+          268
+        ]
+      ],
+      "modelo": [
+        [
+          794,
+          652,
+          1847
+        ],
+        [
+          777,
+          762,
+          1845
+        ]
+      ],
+      "nota": "item (1) do pedido de 2026-12-02: o âmbar com 110 mm, a moldura de 14,7 mm em cima e embaixo (era 5,5); na foto, por tom, como na medida D62"
+    },
+    {
+      "item": "D69",
+      "nome": "altura da lente da lanterna de trás vista de lado",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          1214,
+          313.5
+        ],
+        [
+          1214,
+          222.5
+        ]
+      ],
+      "modelo": [
+        [
+          790,
+          613,
+          -1880
+        ],
+        [
+          775,
+          903,
+          -1901
+        ]
+      ],
+      "nota": "item (5) do pedido de 2026-12-02: na foto, por cor (vermelho menos azul acima de 30) em x 1.200 a 1.224, do topo do âmbar (222,5) à base do vermelho (313,5); no modelo, o y mínimo e o máximo das lentes na malha (eram 588 e 903, 315 mm)"
+    },
+    {
+      "item": "D69",
+      "nome": "sulco entre as duas faixas âmbar da lanterna de trás, em relação ao centro da roda de trás",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          972,
+          414.5
+        ],
+        [
+          1214,
+          244
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          290,
+          -1125
+        ],
+        [
+          790,
+          836,
+          -1885
+        ]
+      ],
+      "nota": "item (5) do pedido de 2026-12-02: na foto, a faixa escura entre as duas âmbar, em y 243 a 245 em x 1.214 (o vinco da lateral, junto da lanterna, fica em 245); no modelo, o meio do sulco (era 855)"
+    },
+    {
+      "item": "D69",
+      "nome": "divisa do âmbar com o vermelho da lanterna de trás, em relação ao centro da roda de trás",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          972,
+          414.5
+        ],
+        [
+          1214,
+          262
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          290,
+          -1125
+        ],
+        [
+          790,
+          778,
+          -1880
+        ]
+      ],
+      "nota": "item (5) do pedido de 2026-12-02: na foto, onde a cor passa de âmbar a vermelho em x 1.214; no modelo, o meio da fresta de 2 mm entre a faixa vermelha (até 777) e a âmbar (de 779; era 793)"
+    },
+    {
+      "item": "D69",
+      "nome": "faixa da silhueta ao vidro da porta, na coluna do para-brisa",
+      "tipo": "distancia",
+      "referencia": [
+        [
+          470,
+          98.8
+        ],
+        [
+          491.7,
+          130.0
+        ]
+      ],
+      "modelo": [
+        [
+          0,
+          1260.5,
+          450
+        ],
+        [
+          640,
+          1193.5,
+          392
+        ]
+      ],
+      "nota": "item (3) do pedido de 2026-12-02 (a dobra do canto da frente do teto, vista de lado): da silhueta do teto à borda de cima do vidro da porta, na normal da silhueta; na foto, por perfis de tom ao longo da normal (o fim da borracha escura da porta, onde começa o vidro), a 1 px de erro (3,2 mm); no modelo, o ponto do vidro da porta mais perto do ponto da silhueta, na malha"
+    },
+    {
+      "item": "D69",
+      "nome": "faixa da silhueta ao vidro da porta, no canto da frente do teto",
+      "tipo": "distancia",
+      "referencia": [
+        [
+          515,
+          65.6
+        ],
+        [
+          530.3,
+          98.5
+        ]
+      ],
+      "modelo": [
+        [
+          0,
+          1369.5,
+          320
+        ],
+        [
+          630,
+          1270.5,
+          280
+        ]
+      ],
+      "nota": "item (3) do pedido de 2026-12-02 (a dobra do canto da frente do teto, vista de lado): da silhueta do teto à borda de cima do vidro da porta, na normal da silhueta; na foto, por perfis de tom ao longo da normal (o fim da borracha escura da porta, onde começa o vidro), a 1 px de erro (3,2 mm); no modelo, o ponto do vidro da porta mais perto do ponto da silhueta, na malha; no modelo esta faixa é 17 mm maior que na coluna e no teto, e na foto ela fica entre as duas"
+    },
+    {
+      "item": "D69",
+      "nome": "faixa da silhueta ao vidro da porta, no teto sobre a porta",
+      "tipo": "distancia",
+      "referencia": [
+        [
+          600,
+          54.7
+        ],
+        [
+          601.6,
+          85.7
+        ]
+      ],
+      "modelo": [
+        [
+          0,
+          1388.5,
+          100
+        ],
+        [
+          624,
+          1300.5,
+          94
+        ]
+      ],
+      "nota": "item (3) do pedido de 2026-12-02 (a dobra do canto da frente do teto, vista de lado): da silhueta do teto à borda de cima do vidro da porta, na normal da silhueta; na foto, por perfis de tom ao longo da normal (o fim da borracha escura da porta, onde começa o vidro), a 1 px de erro (3,2 mm); no modelo, o ponto do vidro da porta mais perto do ponto da silhueta, na malha"
+    },
+    {
+      "item": "D70",
+      "nome": "pé do para-brisa visto de lado (onde a coluna encontra o para-lama), em relação ao centro da roda da frente, depois do pé subido",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          234,
+          416.5
+        ],
+        [
+          367,
+          213
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          290,
+          1235
+        ],
+        [
+          784,
+          933.7,
+          850
+        ]
+      ],
+      "nota": "tarefa A de 2026-12-02 (o pé do para-brisa e o fim do capô sobem uns 20 mm): no modelo, o topo da chapa em z 850 na malha, de 917,5 a 933,7 mm; a quina e o eixo do pé andam 24 mm para trás pela reta da coluna, e por isso o topo da chapa em z 850 sobe 16,2, e não 20"
+    },
+    {
+      "item": "D70",
+      "nome": "topo do fim do capô visto de lado, em relação ao centro da roda da frente, depois do pé subido",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          234,
+          416.5
+        ],
+        [
+          280,
+          193.5
+        ]
+      ],
+      "modelo": [
+        [
+          766,
+          290,
+          1235
+        ],
+        [
+          0,
+          939.9,
+          1088
+        ]
+      ],
+      "nota": "tarefa A de 2026-12-02: no modelo, a silhueta do capô em z 1.088 na malha, de 927,1 a 939,9 mm (a subida vai de 20 mm no pé a 45 na ponta, que não muda); a nota da medida D69 sobre a perspectiva continua valendo"
+    },
+    {
+      "item": "D70",
+      "nome": "borda de baixo da janela acima do pé do para-brisa, depois do pé subido",
+      "tipo": "desnivel",
+      "referencia": [
+        [
+          367,
+          213
+        ],
+        [
+          560,
+          204.5
+        ]
+      ],
+      "modelo": [
+        [
+          784,
+          933.7,
+          850
+        ],
+        [
+          772,
+          958.5,
+          199
+        ]
+      ],
+      "nota": "tarefa A de 2026-12-02: a janela não muda (a borda de baixo da borracha do vidro da porta fica em 956,2 a 956,4 mm na malha antes e depois); o pé sobe 16,2 mm"
+    },
+    {
+      "item": "D70",
+      "nome": "faixa da silhueta ao vidro da porta, na coluna do para-brisa, depois do arco do canto do teto",
+      "tipo": "distancia",
+      "referencia": [
+        [
+          470,
+          98.8
+        ],
+        [
+          491.7,
+          130.0
+        ]
+      ],
+      "modelo": [
+        [
+          0,
+          1259.7,
+          450
+        ],
+        [
+          640,
+          1192.5,
+          392
+        ]
+      ],
+      "nota": "tarefa B de 2026-12-02: o canto da frente do teto num arco de 370 mm (`cantoDoTetoNaFrente`); no modelo, a silhueta de todas as partes e a borda de dentro da borracha do vidro da porta, na malha (antes 89,1, 106,9 e 90,5 mm pela mesma conta, que repete as D69 a 2 mm)"
+    },
+    {
+      "item": "D70",
+      "nome": "faixa da silhueta ao vidro da porta, no canto da frente do teto, depois do arco do canto do teto",
+      "tipo": "distancia",
+      "referencia": [
+        [
+          515,
+          65.6
+        ],
+        [
+          530.3,
+          98.5
+        ]
+      ],
+      "modelo": [
+        [
+          0,
+          1348.4,
+          320
+        ],
+        [
+          630,
+          1268.3,
+          284
+        ]
+      ],
+      "nota": "tarefa B de 2026-12-02: o canto da frente do teto num arco de 370 mm (`cantoDoTetoNaFrente`); no modelo, a silhueta de todas as partes e a borda de dentro da borracha do vidro da porta, na malha (antes 89,1, 106,9 e 90,5 mm pela mesma conta, que repete as D69 a 2 mm)"
+    },
+    {
+      "item": "D70",
+      "nome": "faixa da silhueta ao vidro da porta, no teto sobre a porta, depois do arco do canto do teto",
+      "tipo": "distancia",
+      "referencia": [
+        [
+          600,
+          54.7
+        ],
+        [
+          601.6,
+          85.7
+        ]
+      ],
+      "modelo": [
+        [
+          0,
+          1387.4,
+          100
+        ],
+        [
+          624,
+          1298.7,
+          98
+        ]
+      ],
+      "nota": "tarefa B de 2026-12-02: o canto da frente do teto num arco de 370 mm (`cantoDoTetoNaFrente`); no modelo, a silhueta de todas as partes e a borda de dentro da borracha do vidro da porta, na malha (antes 89,1, 106,9 e 90,5 mm pela mesma conta, que repete as D69 a 2 mm)"
+    }
+  ]
+}

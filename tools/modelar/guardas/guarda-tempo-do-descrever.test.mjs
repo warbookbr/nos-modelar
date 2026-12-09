@@ -8,6 +8,7 @@ import {
   FACES_MINIMAS, FACES_MINIMAS_DA_LATARIA, ORCAMENTO_DA_LATARIA, ORCAMENTO_EM_SEGUNDOS, PECA_DA_LATARIA, PECA_DA_MEDIDA,
   conferirTempo, conferirTempoDaLataria, contarLeituras, lerMedidas,
 } from './guarda-tempo-do-descrever.mjs';
+import { esquecerPassosEmDisco } from '../importar-receita.mjs';
 
 describe('guarda de tempo do descrever', () => {
   it('passa dentro do orçamento e diz o tempo', () => {
@@ -88,7 +89,7 @@ describe('a contagem das leituras dos passos num processo novo', () => {
   const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
   mkdirSync(join(REPO, 'tmp'), { recursive: true });
   const AREA = mkdtempSync(join(REPO, 'tmp', 'teste-contar-leituras-'));
-  afterAll(() => rmSync(AREA, { recursive: true, force: true }));
+  afterAll(() => { esquecerPassosEmDisco(receita); rmSync(AREA, { recursive: true, force: true }); });
   const receita = join(AREA, 'receita.js');
   writeFileSync(receita, `const PARAMS = { lado: 0.1 };
 export default {
@@ -125,5 +126,20 @@ if (!(Array.isArray(r.PASSOS) && r.PASSOS.length)) process.exit(3);
     expect(v.ok).toBe(false);
     expect(v.mensagem).toContain('as leituras dos passos na guarda do acervo: 2, e o teto é 1');
     expect(conferirTempoDaLataria({ ...medida, guarda: { ...medida.guarda, leituras: 1 } }).ok).toBe(true);
+  }, 60_000);
+
+  it('a abertura com os passos em disco gera zero vezes, e a guarda os apaga antes de medir: uma leitura de novo', () => {
+    const sessao = join(AREA, 'sessao-disco');
+    const abrir = () => contarLeituras(receita, [join(REPO, 'tools/modelar/ativar-bancada.mjs'), `--peca=${relative(REPO, receita)}`, `--raiz-sessao=${sessao}`, `--pasta-do-cache-por-prefixo=${join(sessao, 'prefixo')}`]);
+    try {
+      esquecerPassosEmDisco(receita);
+      expect(abrir().leituras).toBe(1);
+      /* o defeito do CI de 2026-12-03: a segunda abertura lê os passos que a primeira gravou, e a guarda não mede nada */
+      expect(abrir().leituras).toBe(0);
+      expect(esquecerPassosEmDisco(receita)).toBeGreaterThan(0);
+      expect(abrir().leituras).toBe(1);
+    } finally {
+      esquecerPassosEmDisco(receita);
+    }
   }, 60_000);
 });

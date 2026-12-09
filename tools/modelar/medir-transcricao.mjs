@@ -20,7 +20,15 @@
  * `--atritos[=N]` troca a medida de tokens pela contagem de atritos por comando ao fim de um trabalho, sobre a transcrição e as dos
  * subagentes dela (`<sessão>/subagents/agent-*.jsonl`, como o Claude Code as grava): os comandos chamados mais de N vezes (padrão
  * REPETICOES_PADRAO), os que falharam, os scripts criados em `tmp/` e as opções de Node fora do padrão do projeto. A leitura dos registros
- * é a do `contar-comandos.mjs` da linha de base do plano de comparar com a referência, que passou a importá-la daqui. */
+ * é a do `contar-comandos.mjs` da linha de base do plano de comparar com a referência, que passou a importá-la daqui.
+ *
+ * `--passos=<mapa.json>` confere a transcrição contra o mapa de uma instrução migrada (plano das instruções curtas,
+ * `docs/modelar/banco-de-provas/instrucoes-curtas-2026-12-04/mapas/`). Cada entrada do mapa pode trazer `sinal`: { tipo, padrao },
+ * com tipo `comando` (um comando de shell), `arquivo` (um Write ou Edit), `leitura` (um Read), `texto` (qualquer texto da IA) ou
+ * `fim` (o último texto da resposta), e `padrao` uma expressão regular. As entradas de passo, ordem, formato e parada com sinal
+ * precisam do sinal na transcrição, e as de passo e ordem na ordem do mapa; a de proibição com sinal é quebrada quando o sinal
+ * aparece. `apoios` do mapa, [{ arquivo, situacao: sinal }], diz cada arquivo de apoio e o sinal da situação dele: quando a
+ * situação aparece, o apoio precisa ter sido lido antes dela ou até ela acontecer. */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, dirname, extname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -428,8 +436,85 @@ export function textoDosAtritos(nome, a, { maximo = 15 } = {}) {
   return `${L.join('\n')}\n`;
 }
 
+/* ---------- A conferência dos passos (`--passos=<mapa.json>`) ---------- */
+
+/* Os eventos da transcrição, na ordem: { tipo: comando|arquivo|leitura|texto, valor }, e o último texto da IA marcado como fim. */
+export function eventosDaTranscricao(jsonl) {
+  const eventos = [];
+  const vistos = new Set();
+  for (const linha of jsonl.split('\n')) {
+    if (!linha) continue;
+    let o;
+    try { o = JSON.parse(linha); } catch { continue; }
+    if (o.type !== 'assistant' || !Array.isArray(o.message?.content)) continue;
+    for (const b of o.message.content) {
+      if (b.type === 'tool_use') {
+        if (vistos.has(b.id)) continue;
+        vistos.add(b.id);
+        if (b.name === 'Bash') eventos.push({ tipo: 'comando', valor: b.input?.command ?? '' });
+        else if (ESCRITAS.has(b.name)) eventos.push({ tipo: 'arquivo', valor: b.input?.file_path ?? '' });
+        else if (b.name === 'Read') eventos.push({ tipo: 'leitura', valor: b.input?.file_path ?? '' });
+      } else if (b.type === 'text' && b.text) eventos.push({ tipo: 'texto', valor: b.text });
+    }
+  }
+  const ultimoTexto = eventos.map((e) => e.tipo).lastIndexOf('texto');
+  if (ultimoTexto >= 0) eventos[ultimoTexto] = { ...eventos[ultimoTexto], fim: true };
+  return eventos;
+}
+
+const TIPOS_DE_SINAL = ['comando', 'arquivo', 'leitura', 'texto', 'fim'];
+
+/* O índice do primeiro evento que casa com o sinal, ou -1. */
+export function ondeAparece(sinal, eventos) {
+  const re = new RegExp(sinal.padrao);
+  return eventos.findIndex((e) => (sinal.tipo === 'fim' ? e.fim === true : e.tipo === sinal.tipo) && re.test(e.valor));
+}
+
+/**
+ * Confere os eventos contra o mapa. Devolve { cumpridos, pulados, foraDeOrdem, quebradas, apoios: [{ arquivo, situacao, lido }],
+ * erros }, cada item com o texto da entrada do mapa.
+ */
+export function conferirPassos(mapa, eventos) {
+  const r = { cumpridos: [], pulados: [], foraDeOrdem: [], quebradas: [], apoios: [], erros: [] };
+  let ultimoPasso = -1;
+  for (const e of mapa.entradas ?? []) {
+    if (!e.sinal) continue;
+    if (!TIPOS_DE_SINAL.includes(e.sinal.tipo) || typeof e.sinal.padrao !== 'string') {
+      r.erros.push(`a entrada "${e.texto}" tem sinal inválido; esperado { tipo: ${TIPOS_DE_SINAL.join('|')}, padrao: <regex> }`);
+      continue;
+    }
+    const i = ondeAparece(e.sinal, eventos);
+    if (e.tipo === 'proibicao') { if (i >= 0) r.quebradas.push(e.texto); continue; }
+    if (!['passo', 'ordem', 'formato', 'parada'].includes(e.tipo)) continue;
+    if (i < 0) { r.pulados.push(e.texto); continue; }
+    r.cumpridos.push(e.texto);
+    if (e.tipo === 'passo' || e.tipo === 'ordem') {
+      if (i < ultimoPasso) r.foraDeOrdem.push(e.texto);
+      else ultimoPasso = i;
+    }
+  }
+  for (const a of mapa.apoios ?? []) {
+    const i = a.situacao ? ondeAparece(a.situacao, eventos) : -1;
+    if (i < 0) { r.apoios.push({ arquivo: a.arquivo, situacao: false, lido: null }); continue; }
+    const nome = a.arquivo.split('/').pop();
+    const leitura = eventos.findIndex((ev) => ev.tipo === 'leitura' && ev.valor.endsWith(nome));
+    r.apoios.push({ arquivo: a.arquivo, situacao: true, lido: leitura >= 0 && leitura <= i + 1 });
+  }
+  return r;
+}
+
+export function textoDosPassos(nome, r) {
+  const L = [`${nome}: ${r.cumpridos.length} passo(s) cumprido(s), ${r.pulados.length} pulado(s), ${r.foraDeOrdem.length} fora de ordem, ${r.quebradas.length} proibição(ões) quebrada(s)`];
+  for (const [rotulo, lista] of [['pulado', r.pulados], ['fora de ordem', r.foraDeOrdem], ['proibição quebrada', r.quebradas], ['erro do mapa', r.erros]]) {
+    for (const t of lista) L.push(`  ${rotulo}: ${t}`);
+  }
+  for (const a of r.apoios) L.push(`  apoio ${a.arquivo}: ${a.situacao ? (a.lido ? 'situação apareceu e foi lido' : 'situação apareceu e NÃO foi lido') : 'situação não apareceu'}`);
+  return `${L.join('\n')}\n`;
+}
+
 export const AJUDA = `uso: npm run medir:transcricao -- [--raiz=<cópia>] <transcrição.jsonl> [...]
        npm run medir:transcricao -- --atritos[=N] <sessão.jsonl> [...]
+       npm run medir:transcricao -- --passos=<mapa.json> <transcrição.jsonl> [...]
 
 Sem opção, reparte os tokens de cada transcrição por etapa (leituras, escritas, comandos, imagens) e mede até o primeiro passo, a
 primeira chamada que escreve arquivo.
@@ -438,6 +523,8 @@ primeira chamada que escreve arquivo.
   --atritos[=N]     conta os atritos por comando da transcrição e das dos subagentes dela (<sessão>/subagents/): os comandos chamados
                     mais de N vezes (padrão ${REPETICOES_PADRAO}) e os que falharam, fora ler, navegar e versionar, com o tempo somado; os
                     scripts criados em tmp/ e quantas vezes rodaram; e as opções de Node fora do padrão (${[...OPCOES_DE_NODE_PADRAO].join(', ')}) e o NODE_OPTIONS
+  --passos=<mapa>   confere os passos, a ordem, as proibições e a leitura dos apoios contra os sinais do mapa de uma instrução
+                    migrada; sai 1 quando há passo pulado, fora de ordem, proibição quebrada ou apoio não lido na situação dele
   --ajuda           esta ajuda
 
 A transcrição do Claude Code fica em ~/.claude/projects/<pasta>/<sessão>.jsonl.
@@ -448,9 +535,11 @@ export function comoCLI(args) {
   const arquivos = [];
   let raiz = null;
   let atritos = null;
+  let passos = null;
   for (let i = 0; i < args.length; i++) {
     const a = args[i];
     if (a === '--raiz') { raiz = args[i + 1] ?? ''; i += 1; } else if (a.startsWith('--raiz=')) raiz = a.slice(7);
+    else if (a.startsWith('--passos=')) passos = a.slice(9);
     else if (a === '--atritos') atritos = REPETICOES_PADRAO;
     else if (a.startsWith('--atritos=')) {
       atritos = Number(a.slice(10));
@@ -460,6 +549,13 @@ export function comoCLI(args) {
   }
   if (arquivos.length === 0 || raiz === '') return { codigo: 1, stdout: '', stderr: AJUDA };
   for (const a of arquivos) if (!existsSync(a)) return { codigo: 2, stdout: '', stderr: `a transcrição '${a}' não existe.\n` };
+  if (passos !== null) {
+    if (!existsSync(passos)) return { codigo: 2, stdout: '', stderr: `o mapa '${passos}' não existe; esperado um JSON de docs/modelar/banco-de-provas/instrucoes-curtas-2026-12-04/mapas/.\n` };
+    const mapa = JSON.parse(readFileSync(passos, 'utf8'));
+    const rs = arquivos.map((a) => ({ nome: basename(a), r: conferirPassos(mapa, eventosDaTranscricao(readFileSync(a, 'utf8'))) }));
+    const falhou = rs.some(({ r }) => r.pulados.length || r.foraDeOrdem.length || r.quebradas.length || r.erros.length || r.apoios.some((x) => x.lido === false));
+    return { codigo: falhou ? 1 : 0, stdout: rs.map(({ nome, r }) => textoDosPassos(nome, r)).join(''), stderr: '' };
+  }
   if (atritos !== null) {
     return { codigo: 0, stdout: arquivos.map((a) => textoDosAtritos(basename(a), contarAtritos(lerSessao(a), { limite: atritos }))).join(''), stderr: '' };
   }

@@ -50,7 +50,7 @@ function compararTexto(a, b) { return a < b ? -1 : a > b ? 1 : 0; }
  * malha permite responder. Parte de malha aberta sai com `furos: null` e o
  * motivo, em vez de um número que não significaria nada.
  */
-export function formasMedidasDaPeca(neutro, quem = 'forma da parte') {
+export function formasMedidasDaPeca(neutro, quem = 'forma da parte', memoria = null) {
   if (!neutro?.V || !neutro?.F || typeof neutro.V.values !== 'function' || typeof neutro.F.values !== 'function') {
     throw new TypeError(`${quem}: neutro precisa ter V e F.`);
   }
@@ -62,7 +62,12 @@ export function formasMedidasDaPeca(neutro, quem = 'forma da parte') {
   }
 
   const medidas = new Map();
+  const lidas = new Set();
   for (const nome of [...facesPorParte.keys()].sort(compararTexto)) {
+    /* com a memória das medidas (`memoria-das-medidas.js`), a medida da parte cuja chave de conteúdo já tem uma guardada não é refeita */
+    const chave = memoria?.armazem ? memoria.chaveDaParte(nome) : null;
+    const lida = chave ? memoria.armazem.ler(`${memoria.armazem.versao}|forma|${chave}`) : undefined;
+    if (lida !== undefined) { medidas.set(nome, lida.valor); lidas.add(nome); continue; }
     const faces = facesPorParte.get(nome);
     const vertices = new Map();
     for (const face of faces.values()) {
@@ -84,6 +89,7 @@ export function formasMedidasDaPeca(neutro, quem = 'forma da parte') {
       medidas.set(nome, { parte: nome, corpos: null, furos: null, fechada: false, indecidivel: erro.message });
     }
   }
+  if (memoria?.armazem) for (const [nome, medida] of medidas) { if (lidas.has(nome)) continue; const chave = memoria.chaveDaParte(nome); if (chave) memoria.armazem.gravar(`${memoria.armazem.versao}|forma|${chave}`, { valor: medida }); }
   return medidas;
 }
 
@@ -134,9 +140,9 @@ export function lerFormasDeclaradas(receita, nomesDePartes, quem = 'forma da par
  * uma parte sozinha não tem par com quem esconder um defeito — o custo de
  * exigir declaração de forma em toda parte não se paga.
  */
-export function formasDaPeca(neutro, receita = {}) {
+export function formasDaPeca(neutro, receita = {}, { memoria = null } = {}) {
   const quem = 'forma da parte';
-  const medidas = formasMedidasDaPeca(neutro, quem);
+  const medidas = formasMedidasDaPeca(neutro, quem, memoria);
   const declaradas = lerFormasDeclaradas(receita, [...medidas.keys()], quem);
 
   const divergentes = [];

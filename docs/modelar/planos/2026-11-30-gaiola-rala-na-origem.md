@@ -62,6 +62,12 @@ Sem as opções, a saída de toda peça é igual byte a byte e o retrato do acer
 6. O furgão com a junção, pela conferência independente e por imagem.
 7. O fechamento; a etapa 2 entra só no que a medida mostrar que vale.
 
+## Coordenação
+
+Em 2026-12-04, pela decisão da pessoa sobre a nova ordem do custo fixo no plano da reconstrução rápida, aquele plano mudou `tools/modelar/descrever-peca.mjs`, que é deste território: o `descrever` com o cache passa à memória das medidas o armazém por parte e por par (`armazemDasMedidas`), guarda-o ao fim e passa a memória a `formasDaPeca`. A saída do `descrever` não muda; o registro está também na Coordenação daquele plano.
+
+Em 2026-12-06, ao juntar a main no ramo do carro quadrado, o plano da topologia de vão trouxe uma mudança em `tools/modelar/descrever-peca.mjs`, registrada na Coordenação dele: o `descrever` pede o onde dos contatos (`comOnde`), escreve a penetração em mm com o ponto mais fundo, e põe no stderr as linhas dos avisos da chapa inteira, das composições, das réguas de malha e do núcleo, que a guarda só lê por ali, sem mudar a malha.
+
 ## Riscos e parada
 
 A etapa 3 muda a conferência de casca da booleana, que vale para todo o acervo, e a variante com triângulos de transição deixou as janelas 9 vezes mais lentas na medida da chapa plana. Para e volta à pessoa se a etapa 3 exigir afrouxar a conferência de casca para malha que não seja a juntada, ou se a soma das etapas 1 e 2 já fechar a faixa e a etapa 3 deixar de valer o risco.

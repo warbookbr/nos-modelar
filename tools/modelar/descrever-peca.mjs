@@ -27,6 +27,9 @@ import {
 import { formasDaPeca } from '../../src/autoria/forma-da-parte.js';
 import { nomesDaSubarvore } from '../../src/autoria/hierarquia-partes.js';
 import { REGISTRO_DA_RECEITA, executarReceita } from '../../src/autoria/executar-receita.js';
+import { executarReceitaGuardada } from './entrada-de-medida.mjs';
+import { armazemDasMedidas } from './armazem-das-medidas.mjs';
+import { chaveDoProduto, gravarProduto, lerProduto } from './produto-guardado.mjs';
 import { confiarNaMemoriaDoRegistro, registroServeAMemoria } from '../../procedural/nucleo/memoria-de-execucao.js';
 import { memoriaDoHost } from '../../procedural/nucleo/planejador/armazem-em-pasta.mjs';
 import { FACES_MINIMAS_PARA_RECORTAR } from '../../procedural/nucleo/operacoes/abertura-por-contorno.js';
@@ -35,7 +38,7 @@ import { medirFaceDegenerada, medirTrianguloFino, medirSerrilhadoDaCostura } fro
 import { medirEspessuraDaParede } from './reguas-de-malha/espessura-de-parede.mjs';
 import { dobraDaReceita, textoDaDobra } from './dobra-da-superficie.mjs';
 import { textoDoAchado, vincoOcultoDaReceita } from './vinco-oculto.mjs';
-import { importarReceita, receitaDoModulo } from './importar-receita.mjs';
+import { importarReceita, receitaDoModulo, receitaLida } from './importar-receita.mjs';
 import { avisarReferenciasLocaisAusentes, mensagemDeReferenciasAusentes, referenciasDoPlano } from './referencias-do-plano.mjs';
 import { resolverCaminhoReceita } from './resolver-caminho-receita.mjs';
 import { iniciarRegistro } from './diario.mjs';
@@ -164,19 +167,26 @@ export function registroCronometrado(base, { total, tempos, aoPasso, deslocament
   return { registro, fechar };
 }
 
+/* ONDE O PAR SE ATRAVESSA: o ponto de amostragem mais fundo, em mm (a unidade do núcleo é o metro), e de qual parte ele está dentro. */
+const mmComDuasCasas = (metros) => (metros * 1000).toFixed(2).replace('.', ',');
+export function ondeDoAfundamento({ profundidade, ponto, dentroDe }) {
+  const mm = (v) => String(Math.round(v * 10000) / 10).replace('.', ',');
+  return `ponto mais fundo em [${ponto.map(mm).join(', ')}] mm${dentroDe ? `, dentro de '${dentroDe}'` : ''}, a ${mmComDuasCasas(profundidade)} mm da superfície`;
+}
+
 const segundos = (ms) => String(Math.round(ms / 100) / 10).replace('.', ',');
 
 /* A ABERTURA QUE CAI NA BOOLEANA DA CHAPA INTEIRA, COMO AVISO. O recorte da vizinhança do vão deixa a booleana ver só o trecho em volta dele; quando ele não
    recorta, a booleana vê a chapa inteira e o passo custa o tamanho dela. Só importa quando a chapa é grande (a de menos de FACES_MINIMAS_PARA_RECORTAR faces
    não recorta de propósito). O motivo é o `vizinhanca.motivo` do registro, e o tempo o do passo. Devolve as linhas, ou lista vazia. */
-export function avisosDaChapaInteira(neutro, tempos = new Map()) {
+export function avisosDaChapaInteira(neutro, tempos = new Map(), { restauradosAte = 0 } = {}) {
   const aberturas = Array.isArray(neutro?.aberturas) ? neutro.aberturas : [];
   return aberturas
     .filter((a) => a.vizinhanca && a.vizinhanca.recortada === false && a.vizinhanca.daChapa >= FACES_MINIMAS_PARA_RECORTAR)
     .map((a) => {
       const tempo = tempos.get(a.passo);
       return `passo ${a.passo} (aberturaPorContorno): a booleana viu a chapa inteira, de ${a.vizinhanca.daChapa} faces`
-        + `${tempo ? `, e o passo levou ${segundos(tempo.ms)} s` : ''}: ${a.vizinhanca.motivo}`;
+        + `${tempo ? `, e o passo levou ${segundos(tempo.ms)} s` : a.passo < restauradosAte ? ', e o tempo do passo não foi medido porque o cache por prefixo o restaurou (rode com --sem-cache para medi-lo)' : ''}: ${a.vizinhanca.motivo}`;
     });
 }
 
@@ -291,8 +301,8 @@ const REGUAS_LISTADAS = 8;
    regiões, uns 50 µs por face, e o `guarda:tempo` não tem essa folga. Acima deste número de faces a régua não roda, e `trianguloFinoPulado` diz quantas faces a peça tem. */
 export const FACES_MAXIMAS_DO_TRIANGULO_FINO = 50000;
 
-export function avisosDasReguasDeMalha(neutro, { limite = REGUAS_LISTADAS, facesMaximasDoFino = FACES_MAXIMAS_DO_TRIANGULO_FINO, espessuraMinima = null } = {}) {
-  const degenerada = medirFaceDegenerada(neutro);
+export function avisosDasReguasDeMalha(neutro, { limite = REGUAS_LISTADAS, facesMaximasDoFino = FACES_MAXIMAS_DO_TRIANGULO_FINO, espessuraMinima = null, armazem = null } = {}) {
+  const degenerada = medirFaceDegenerada(neutro, { armazem });
   let pulado = neutro.F.size > facesMaximasDoFino ? `a peça tem ${neutro.F.size} faces, acima de ${facesMaximasDoFino}` : null;
   let fino = { finos: 0, regioes: 0, pior: 0 };
   if (!pulado) {
@@ -350,14 +360,14 @@ export function avisosDasReguasDeMalha(neutro, { limite = REGUAS_LISTADAS, faces
    (cadeia de arestas viva que a receita não pediu, e o chanfro que ladeia duas delas) rodam sobre as superfícies de subdivisão da peça já executada. O que
    `PLANO.dobrasAceitas` cobre vem separado, com o motivo; o resto é aviso e não reprova: a pessoa decide o limiar e onde ligá-las a um gate. Devolve o texto ou
    null quando a peça não tem subdivisão ou não há nada a dizer. */
-function textoDasReguasDeSuperficie(receita, entrada, neutro, { resumo = true } = {}) {
+function textoDasReguasDeSuperficie(receita, entrada, neutro, { resumo = true, armazem = null } = {}) {
   const corte = resumo ? 12 : Infinity;
   if (!(entrada.PASSOS ?? []).some((p) => (Array.isArray(p) ? p[0] : p?.op) === 'subdivisao')) return null;
   const executada = { entrada, neutro };
   let dobras; let vincos;
   try {
-    dobras = dobraDaReceita(receita, {}, executada);
-    vincos = vincoOcultoDaReceita(receita, {}, executada);
+    dobras = dobraDaReceita(receita, {}, executada, { armazem });
+    vincos = vincoOcultoDaReceita(receita, {}, executada, { armazem });
   } catch (erro) {
     return `\nDOBRA E VINCO NÃO DECLARADOS: as réguas não rodaram (${erro.message})\n`;
   }
@@ -410,6 +420,18 @@ export async function descreverPecaReutilizavel({
   cachePorPrefixo = false,
   /* a pasta do cache por prefixo; sem ela, `tmp/cache-por-prefixo/` do repositório */
   pastaDoCachePorPrefixo = undefined,
+  /* A EXECUÇÃO ÚNICA POR ESTADO (plano do laço mais rápido, fatia 5): com o cache por prefixo, a execução da receita do arquivo é a
+     guardada em `tmp/cache-de-medida/` (`executarReceitaGuardada`), a mesma que a ativação da bancada e a medida de contatos leem e
+     gravam, enquanto as fontes da receita não mudam. Vale só para a receita lida do disco com o registro da receita; a pasta vem de
+     `pastaDaExecucao`, e quem passa só a pasta do cache por prefixo (os testes) fica sem ela. */
+  pastaDaExecucao = undefined,
+  /* o armazém da memória das medidas por parte e por par (`armazem-das-medidas.mjs`); sem ele, o da receita quando o cache está ligado, e
+     `null` desliga a memória */
+  memoriaDasMedidas = undefined,
+  /* O PRODUTO GUARDADO (plano da reconstrução rápida, fatia 4): com o cache, a saída inteira do `descrever` fica guardada pela assinatura
+     das fontes da receita, o conteúdo da pasta do objeto, a versão das ferramentas e as opções (`produto-guardado.mjs`), e o comando sem
+     mudança a devolve sem medir. `false` desliga (a guarda, que precisa do neutro medido, o desliga). */
+  produtoGuardado = undefined,
   /* Resumido por PADRÃO. A saída completa tem 9,8 KB numa peça de 11 partes, e
      cresce O(n²) nas relações — uma máquina de 40 partes passaria de 60 KB por
      chamada, várias vezes por rodada. Quem chama para MEDIR um encaixe pede
@@ -500,7 +522,28 @@ export async function descreverPecaReutilizavel({
       return falha(`PEÇA NÃO CARREGOU\n  ${peca}: ${erro.message}`);
     }
   }
-  const receita = receitaDoModulo(modulo);
+  /* COM O CACHE, OS PASSOS LIDOS UMA VEZ E GUARDADOS EM DISCO, COMO NA GUARDA (plano da reconstrução rápida): o `descrever` sozinho
+     gerava os passos a cada comando, 34 s na lataria pesada do carro mesmo com a execução lida de `tmp/cache-de-medida/`. A receita
+     importada aqui pede a cópia lida (`receitaLida`) com a assinatura das fontes; `--sem-cache` e o módulo entregue pronto seguem sem ela. */
+  const receita = cachePorPrefixo && moduloFornecido === null && caminhoReceita
+    ? receitaLida(receitaDoModulo(modulo), { chaveDasFontes: true, arquivo: caminhoReceita })
+    : receitaDoModulo(modulo);
+  /* O PRODUTO GUARDADO É LIDO ANTES DOS PASSOS: a chave não os lê, e a receita voltada a um estado anterior teria os passos gerados de
+     novo (o disco guarda os do último estado) só para achar a descrição guardada. */
+  const guardarProduto = produtoGuardado !== false && cachePorPrefixo && caminhoReceita && moduloFornecido === null && registroOperacoes == null
+    && registroComposicoes == null && orcamentoComposicoes == null && composicoes === null && listar === false && pastaDoCachePorPrefixo === undefined;
+  const opcoesDoProduto = { partes: partesLidas, subarvore, casas, semVeredito, recusas, resumo };
+  const chaveDoProdutoAgora = () => { try { return chaveDoProduto({ abs: caminhoReceita, receita, produto: 'descricao', opcoes: opcoesDoProduto }); } catch { return null; } };
+  const chaveDaDescricao = guardarProduto ? chaveDoProdutoAgora() : null;
+  const descricaoGuardada = chaveDaDescricao ? lerProduto(caminhoReceita, 'descricao', chaveDaDescricao) : undefined;
+  if (descricaoGuardada) {
+    /* o aviso das referências locais ausentes sai como na medida; o resto do que ela confere antes de executar já está na descrição */
+    if (!semVeredito && !recusas) {
+      try { avisarReferenciasLocaisAusentes(referenciasDoPlano(normalizarPlanoDeModelagem(receita.PLANO), { pastaDaReceita: dirname(caminhoReceita) }).locaisAusentes); } catch { /* o plano inválido não tem descrição guardada */ }
+    }
+    progresso('descrição lida de tmp/cache-de-medida/ (a receita, a pasta do objeto e as ferramentas não mudaram)');
+    return { ...descricaoGuardada, resultado: { peca, ...descricaoGuardada.resultado, produtoGuardado: true } };
+  }
   if (!Array.isArray(receita.PASSOS) && !Array.isArray(receita.CHAMADAS_COMPOSICOES)) {
     return falha(
       `PEÇA SEM ENVELOPE DA OFICINA\n  '${peca}' não exporta PASSOS nem CHAMADAS_COMPOSICOES.`
@@ -536,6 +579,7 @@ export async function descreverPecaReutilizavel({
   const falta = faltaRegistroDeComposicoes(receita, execucao.registroComposicoes, `'${peca}'`);
   if (falta) return erroDeUso(falta);
 
+
   let entrada;
   let neutro;
   let expansao = null;
@@ -560,9 +604,26 @@ export async function descreverPecaReutilizavel({
     try { cache = memoriaDoHost({ rotulo: caminhoReceita ?? `peca:${peca}`, ...(pastaDoCachePorPrefixo ? { pasta: pastaDoCachePorPrefixo } : {}) }); } catch { cache = null; }
     if (cache) execucao = { ...execucao, memoria: cache.memoria };
   }
+  const execucaoUnica = cache && caminhoReceita && !moduloFornecido && registroOperacoes == null && registroComposicoes == null
+    && orcamentoComposicoes == null && composicoes === null && (pastaDoCachePorPrefixo === undefined || pastaDaExecucao !== undefined);
+  let daExecucaoGuardada = false;
   try {
-    ({ entrada, neutro, expansao } = executarReceita(receita, execucao));
-    cronometro.fechar(entrada?.PASSOS);
+    if (execucaoUnica) {
+      const { memoria: m, ...semMemoria } = execucao;
+      /* o tempo de cada passo vai junto da execução guardada, e o `descrever` que a lê mostra o tempo da execução que a gravou */
+      const r = executarReceitaGuardada(caminhoReceita, receita, {
+        memoria: m, execucao: semMemoria, ...(pastaDaExecucao !== undefined ? { pastaDoCache: pastaDaExecucao } : {}),
+        antesDeGuardar: (feita) => { cronometro.fechar(feita.entrada?.PASSOS); return { tempos: [...tempos] }; },
+      });
+      ({ entrada, neutro, expansao } = r.executada);
+      daExecucaoGuardada = r.doCache;
+      if (r.doCache) progresso('execução da receita lida de tmp/cache-de-medida/ (a mesma da bancada e da guarda; as fontes não mudaram)');
+      if (r.doCache) { tempos.clear(); for (const [passo, tempo] of Array.isArray(r.extras?.tempos) ? r.extras.tempos : []) tempos.set(passo, tempo); }
+      else cronometro.fechar(entrada?.PASSOS);
+    } else {
+      ({ entrada, neutro, expansao } = executarReceita(receita, execucao));
+      cronometro.fechar(entrada?.PASSOS);
+    }
     if (cache?.memoria.estatisticas.restaurados) progresso(`cache por prefixo: recomeçou de um estado guardado, ${cache.memoria.estatisticas.lidos} ponto(s) lido(s)`);
   } catch (erro) {
     return falha(`O NÚCLEO RECUSOU A PEÇA\n  ${peca}: ${erro.message}`);
@@ -581,7 +642,10 @@ export async function descreverPecaReutilizavel({
     : mensagem);
 
   /* Uma memória por execução: o sólido de cada parte e a auditoria de cada par, feitos por `medirPeca` e reaproveitados por `contatosDaPeca`. */
-  const memoria = criarMemoriaDeAuditoria(neutro);
+  /* A MEMÓRIA DAS MEDIDAS POR PARTE E POR PAR (plano da reconstrução rápida): com o cache, cada medida por parte ou por par fica guardada
+     sob a chave do conteúdo das partes que ela lê (`armazem-das-medidas.mjs`), e a parte que não mudou não é medida de novo. */
+  const armazem = memoriaDasMedidas === undefined ? (cachePorPrefixo && caminhoReceita ? armazemDasMedidas(caminhoReceita) : null) : memoriaDasMedidas;
+  const memoria = criarMemoriaDeAuditoria(neutro, { armazem });
   progresso('medindo as partes');
   let descricao;
   let consultaDeSubarvore = null;
@@ -620,11 +684,12 @@ export async function descreverPecaReutilizavel({
 
   let stderr = '';
   let falhou = false;
-  const chapaInteira = avisosDaChapaInteira(neutro, tempos);
+  const chapaInteira = avisosDaChapaInteira(neutro, tempos, { restauradosAte: cache?.memoria.estatisticas.recomecouDoPasso ?? 0 });
   if (chapaInteira.length) {
     stdout += `\n${chapaInteira.length} ABERTURA(S) NA BOOLEANA DA CHAPA INTEIRA (aviso; não reprova)\n${chapaInteira.map((t) => `  ${t}`).join('\n')}\n`
       + '  O recorte da vizinhança do vão não valeu, e a booleana refez a chapa toda: o tempo da receita cresce com o tamanho dela.\n';
-    stderr += `\nAVISO: ${chapaInteira.length} abertura(s) na booleana da chapa inteira; o motivo e o tempo de cada uma estão na seção ABERTURA(S) NA BOOLEANA DA CHAPA INTEIRA acima\n`;
+    /* o aviso leva as linhas no próprio canal: a guarda do acervo só imprime o stderr, e a seção do stdout nunca chegava a quem a lê por ela */
+    stderr += `\nAVISO: ${chapaInteira.length} abertura(s) na booleana da chapa inteira (o motivo e o tempo de cada uma)\n${chapaInteira.map((t) => `  ${t}`).join('\n')}\n`;
   }
   /* as réguas de malha rodam sobre a peça já executada, depois da medida das partes: o que acham é aviso e não reprova */
   progresso('rodando as réguas de malha');
@@ -632,11 +697,11 @@ export async function descreverPecaReutilizavel({
   const deComposicao = avisosDasComposicoes(neutro, receita);
   if (deComposicao.total) {
     stdout += `\n${deComposicao.total} AVISO(S) DE OPERAÇÃO DE COMPOSIÇÃO (aviso; não reprova)\n${deComposicao.linhas.map((t) => `  ${t}`).join('\n')}\n`;
-    stderr += `\nAVISO: ${deComposicao.total} aviso(s) de operação de composição; o texto está na seção AVISO(S) DE OPERAÇÃO DE COMPOSIÇÃO acima\n`;
+    stderr += `\nAVISO: ${deComposicao.total} aviso(s) de operação de composição\n${deComposicao.linhas.map((t) => `  ${t}`).join('\n')}\n`;
   }
   let espessuraMinima = null;
   try { espessuraMinima = normalizarPlanoDeModelagem(entrada?.PLANO ?? receita.PLANO)?.espessuraMinima ?? null; } catch { espessuraMinima = null; }
-  const malha = avisosDasReguasDeMalha(neutro, { espessuraMinima });
+  const malha = avisosDasReguasDeMalha(neutro, { espessuraMinima, armazem });
   if (malha.medidas.paredesDaPeca.length) {
     const mmDe = (n) => String(Math.round(n * 10000) / 10).replace('.', ',');
     const lista = malha.medidas.paredesDaPeca;
@@ -646,7 +711,7 @@ export async function descreverPecaReutilizavel({
   if (malha.linhas.length) {
     stdout += `\n${malha.linhas.length} RÉGUA(S) DE MALHA COM ACHADO (aviso; não reprova)\n${malha.linhas.map((t) => `  ${t}`).join('\n')}\n`
       + '  Defeito de malha da operação que fez a costura ou o furo, e não da receita: a correção vai para a operação.\n';
-    stderr += `\nAVISO: ${malha.linhas.length} régua(s) de malha com achado; o número e onde olhar estão na seção RÉGUA(S) DE MALHA COM ACHADO acima\n`;
+    stderr += `\nAVISO: ${malha.linhas.length} régua(s) de malha com achado\n${malha.linhas.map((t) => `  ${t}`).join('\n')}\n`;
   }
   const densidade = avisosDeDensidade(neutro);
   if (densidade.linhasDensas.length) {
@@ -678,8 +743,8 @@ export async function descreverPecaReutilizavel({
   }
   const outros = comVeredito ? avisos.filter((a) => a.ref !== 'degrau') : avisos;
   if (outros.length) {
-    stderr += `\n${outros.length} AVISO(S) DO NÚCLEO (motivo na seção AVISOS DO NÚCLEO da descrição acima)\n`
-      + outros.map((a) => `  passo ${a.passo} (${a.op}, ${a.ref})`).join('\n')
+    stderr += `\n${outros.length} AVISO(S) DO NÚCLEO\n`
+      + outros.map((a) => `  passo ${a.passo} (${a.op}, ${a.ref})${a.texto ?? a.motivo ? `: ${a.texto ?? a.motivo}` : ''}`).join('\n')
       + '\n';
   }
   if (descricao.totais.facesSemParte && comVeredito) {
@@ -725,7 +790,7 @@ export async function descreverPecaReutilizavel({
       stderr += `\nAVISO: ${avisoDaLataria}\n`;
     }
     progresso('rodando as réguas de dobra e vinco');
-    const textoDasReguas = textoDasReguasDeSuperficie(receita, entrada, neutro, { resumo });
+    const textoDasReguas = textoDasReguasDeSuperficie(receita, entrada, neutro, { resumo, armazem });
     if (textoDasReguas) {
       stdout += textoDasReguas;
       stderr += `\nAVISO: ${textoDasReguas.trim().split('\n')[0]}\n`;
@@ -784,7 +849,7 @@ export async function descreverPecaReutilizavel({
     }
     progresso('medindo os contatos entre as partes');
     try {
-      contatos = contatosDaPeca(neutro, receita, { memoria });
+      contatos = contatosDaPeca(neutro, receita, { memoria, comOnde: true });
     } catch (erro) {
       return falhaDepois(`NÃO CONSEGUI MEDIR OS CONTATOS\n  ${erro.message}`);
     }
@@ -792,18 +857,17 @@ export async function descreverPecaReutilizavel({
       stderr += `\n${contatos.naoDeclarados.length} CONTATO(S) NÃO DECLARADO(S)`
         + '\n  A receita não disse que estas partes deveriam se tocar:\n'
         + contatos.naoDeclarados
-          .map(({ par, estado, metodo }) => `    ${par[0]} ↔ ${par[1]}: ${estado} (${metodo})`)
+          .map(({ par, estado, metodo, afundamento }) => `    ${par[0]} ↔ ${par[1]}: ${estado} (${metodo})${afundamento ? `; ${ondeDoAfundamento(afundamento)}` : ''}`)
           .join('\n')
         + '\n  Se o contato é intencional, declare-o em `contatos` da receita,'
         + '\n  com o motivo. Se não é, a geometria está errada.\n';
       falhou = true;
     }
     if (contatos.atravessados.length) {
-      const unidade = (v) => (v >= 1e-3 ? v.toFixed(4) : v.toExponential(2));
       stderr += `\n${contatos.atravessados.length} CONTATO(S) DECLARADO(S) EM QUE UMA PARTE ATRAVESSA A OUTRA`
         + '\n  O par está declarado, mas uma parte entra na outra além do limite (profundidade medida triângulo contra triângulo, e não pela caixa):\n'
         + contatos.atravessados
-          .map(({ par, penetracao: p }) => `    ${par[0]} ↔ ${par[1]}: entra ${unidade(p.profundidade)} contra o limite de ${unidade(p.limite)}${p.limiteDeclarado ? ' (penetracaoMaxima declarada)' : ' (padrão: 0,5% da diagonal da menor parte)'}; cruzamento de ${unidade(p.comprimento)} de comprimento`)
+          .map(({ par, penetracao: p }) => `    ${par[0]} ↔ ${par[1]}: entra ${mmComDuasCasas(p.profundidade)} mm contra o limite de ${mmComDuasCasas(p.limite)} mm${p.limiteDeclarado ? ' (penetracaoMaxima declarada)' : ' (padrão: 0,5% da diagonal da menor parte)'}; cruzamento de ${mmComDuasCasas(p.comprimento)} mm de comprimento${p.onde ? `; ${ondeDoAfundamento({ profundidade: p.profundidade, ...p.onde })}` : ''}`)
           .join('\n')
         + '\n  Se a parte deve só encostar, a geometria está errada (a alça, o pino ou o tubo passa da face). Se ela entra de propósito (puxador cravado na porta),'
         + '\n  declare `penetracaoMaxima` no contato, na unidade da peça, com o motivo dizendo quanto entra e por quê.\n';
@@ -865,7 +929,7 @@ export async function descreverPecaReutilizavel({
        limpa. Mesma falha, forma mais simples, invisível para a medida acima. */
     progresso('conferindo as formas prometidas');
     try {
-      formas = formasDaPeca(neutro, receita);
+      formas = formasDaPeca(neutro, receita, { memoria });
     } catch (erro) {
       return falhaDepois(`NÃO CONSEGUI CONFERIR AS FORMAS\n  ${erro.message}`);
     }
@@ -1024,6 +1088,14 @@ export async function descreverPecaReutilizavel({
     stdout += `\nREFERÊNCIA DA FORMA\n${linhasDeReferencia.map((l) => `  ${l}`).join('\n')}\n`;
   }
 
+  armazem?.guardar();
+  /* a chave tirada de novo: a pasta ou a receita salva durante a medida não recebe a descrição da versão velha */
+  if (chaveDaDescricao && chaveDoProdutoAgora() === chaveDaDescricao) {
+    gravarProduto(caminhoReceita, 'descricao', chaveDaDescricao, {
+      ok: !falhou, codigo: falhou ? 1 : 0, stdout, stderr,
+      resultado: { plano, descricao: { totais: descricao.totais }, cachePorPasso: cache ? { recomecouDoPasso: totalDePassos, total: totalDePassos, execucaoGuardada: true } : null },
+    });
+  }
   return {
     ok: !falhou,
     codigo: falhou ? 1 : 0,
@@ -1042,7 +1114,7 @@ export async function descreverPecaReutilizavel({
       formas,
       plano,
       /* de onde a execução recomeçou no cache por passo e o total de passos: diz se o tempo da execução foi de cache quente ou frio (a rodada o grava) */
-      cachePorPasso: cache ? { recomecouDoPasso: cache.memoria.estatisticas.recomecouDoPasso ?? 0, total: totalDePassos } : null,
+      cachePorPasso: cache ? { recomecouDoPasso: daExecucaoGuardada ? totalDePassos : cache.memoria.estatisticas.recomecouDoPasso ?? 0, total: totalDePassos, ...(daExecucaoGuardada ? { execucaoGuardada: true } : {}) } : null,
       avisoDaLataria,
       refinamento,
       formaDoEsboco,
@@ -1071,7 +1143,7 @@ Mede a peça pela malha e dá o veredito de contato, forma prometida e vãos. A 
 Para conferir um encaixe, peça as duas partes: --partes=a,b. O resumo já traz todo contato e as folgas menores.
 `;
 
-function comoCLI(argv, { aoProgredir = null } = {}) {
+export async function comoCLI(argv, { aoProgredir = null } = {}) {
   let lido;
   try {
     lido = lerArgumentos(argv, {
@@ -1095,8 +1167,10 @@ function comoCLI(argv, { aoProgredir = null } = {}) {
   }
   if (partesDeclaradas !== null && partes.length === 0) return erroDeUso('--partes veio vazio; informe nomes de parte ou omita a opção');
   if (raizDaSubarvore !== null && !raizDaSubarvore.trim()) return erroDeUso('--subarvore veio vazio; informe a raiz semântica ou omita a opção');
-  return descreverPecaReutilizavel({
-    peca: lido.posicional,
+  /* a descrição é pedida a `obterPeca`, a função única dos produtos da peça (plano da reconstrução rápida, fatia 4) */
+  const cache = !lido.bandeira('sem-cache');
+  const { obterPeca } = await import('./obter-peca.mjs');
+  return (await obterPeca(lido.posicional, ['descricao'], { cache, aoProgredir, descrever: {
     partes,
     subarvore: raizDaSubarvore,
     casas,
@@ -1106,17 +1180,21 @@ function comoCLI(argv, { aoProgredir = null } = {}) {
     resumo: !lido.bandeira('completo'),
     listar: lido.bandeira('listar'),
     composicoes: lido.opcao(OPCAO_COMPOSICOES),
-    cachePorPrefixo: !lido.bandeira('sem-cache'),
-    aoProgredir,
-  });
+  } })).descricao;
 }
 
 const executadoComoCLI = process.argv[1]
   && pathToFileURL(resolve(process.argv[1])).href === import.meta.url;
-if (executadoComoCLI) {
+/* o principal sem `await` no topo do módulo: `obterPeca` importa este módulo, e a importação esperaria a avaliação dele, que esperaria a
+   importação (a cópia que roda como linha de comando ficava presa) */
+if (executadoComoCLI) (async () => {
   const fechar = iniciarRegistro('descrever', process.argv[2]);
   /* o progresso vai para a saída de erro, uma linha por etapa longa: a saída padrão, que há quem leia por programa, não muda */
-  const resultado = await comoCLI(process.argv.slice(2), { aoProgredir: (linha) => process.stderr.write(`${linha}\n`) });
+  const aoProgredir = (linha) => process.stderr.write(`${linha}\n`);
+  /* com um residente vivo desta cópia e deste código, o pedido vai a ele (`residente.mjs`); sem ele, ou se ele recusa, roda aqui */
+  const { pedirAoResidente } = await import('./residente.mjs');
+  const resultado = await pedirAoResidente('descrever', process.argv.slice(2), { aoProgredir })
+    ?? await comoCLI(process.argv.slice(2), { aoProgredir });
   process.stdout.write(resultado.stdout);
   process.stderr.write(resultado.stderr);
   process.exitCode = resultado.codigo;
@@ -1126,4 +1204,4 @@ if (executadoComoCLI) {
     medidas: resultado.resultado?.descricao?.totais ?? null,
     erro: resultado.erro?.mensagem ?? null,
   });
-}
+})();

@@ -455,4 +455,90 @@ describe('conformarNaChapa — modo contorno fechado', () => {
     expect(Math.min(...xs)).toBeLessThan(-100);
     expect(Math.max(...xs)).toBeGreaterThan(100);
   });
+
+  it('suporta perfil 2D livre e modulação longitudinal no modo trilho', () => {
+    const chapa = criarChapaCurvaSintetica(40);
+    const perfil = [
+      [0, -10],
+      [12, -6],
+      [14, 4],
+      [4, 10],
+      [-4, 8],
+    ];
+    const res = conformarNaChapa({
+      malha: chapa,
+      vista: 'z',
+      sentido: '+',
+      trilho: [[-100, 0], [0, 0], [100, 0]],
+      perfil,
+      modulacao: [[0, 0.3], [0.25, 1], [0.75, 1], [1, 0.3]],
+      deslocamentoMm: 1,
+      amostragemMm: 10,
+      nome: 'molduraPerfil',
+    });
+
+    const st = nucleo(res.passos, {}, res.pontos);
+    expect(st.orfaos).toHaveLength(0);
+    conferirMalhaFechada(st, 'molduraPerfil');
+
+    /* no centro (x ~ 0) a seção tem altura plena (~14 mm); nas pontas (x ~ ±100) encolhe para ~30% */
+    const zsCentro = [...st.V.values()].filter((p) => Math.abs(p[0]) < 5).map((p) => p[2]);
+    const zsPonta = [...st.V.values()].filter((p) => p[0] > 95).map((p) => p[2]);
+    const ampCentro = Math.max(...zsCentro) - Math.min(...zsCentro);
+    const ampPonta = Math.max(...zsPonta) - Math.min(...zsPonta);
+    expect(ampCentro).toBeGreaterThan(ampPonta * 2);
+  });
+
+  it('projeta continuamente sobre múltiplas malhas-alvo (malhas) atravessando fresta dentro de frestaMaximaMm e recusa acima do teto', () => {
+    /* dois painéis planos separados por uma fresta de 6 mm em x = [-3, +3] */
+    const painelEsq = ([u, v]) => (u <= -3 ? { ponto: [u, v, 20], normal: [0, 0, 1] } : null);
+    const painelDir = ([u, v]) => (u >= 3 ? { ponto: [u, v, 20], normal: [0, 0, 1] } : null);
+
+    const res = conformarNaChapa({
+      malhas: [painelEsq, painelDir],
+      vista: 'z',
+      sentido: '+',
+      trilho: [[-60, 0], [60, 0]],
+      secao: { largura: 16, altura: 8 },
+      frestaMaximaMm: 15,
+      amostragemMm: 4,
+      nome: 'molduraMultipainel',
+    });
+
+    const st = nucleo(res.passos, {}, res.pontos);
+    expect(st.orfaos).toHaveLength(0);
+    conferirMalhaFechada(st, 'molduraMultipainel');
+
+    /* recusa quando a fresta excede frestaMaximaMm */
+    expect(() => conformarNaChapa({
+      malhas: [painelEsq, painelDir],
+      vista: 'z',
+      sentido: '+',
+      trilho: [[-60, 0], [60, 0]],
+      secao: { largura: 16, altura: 8 },
+      frestaMaximaMm: 5,
+      amostragemMm: 4,
+      nome: 'molduraFrestaGrande',
+    })).toThrow(/frestaMaximaMm/);
+  });
+  it('a recusa pela curvatura diz a estação do trilho e o que caberia ali', () => {
+    const chapaConcava = {
+      passos: [['subdivisao', { origemId: 1, vertices: [[-100, -100, 100], [0, -100, 0], [100, -100, 100], [-100, 100, 100], [0, 100, 0], [100, 100, 100]], faces: [[0, 1, 4, 3], [1, 2, 5, 4]], niveis: 0 }]],
+      origem: { op: 'subdivisao', id: 1 },
+    };
+    let mensagem = '';
+    try {
+      conformarNaChapa({ malha: chapaConcava, vista: 'z', sentido: '+', trilho: [[-60, 0], [60, 0]], secao: { largura: 12, altura: 30 }, deslocamentoMm: 2, amostragemMm: 10, suavizarNormal: false });
+    } catch (e) { mensagem = e.message; }
+    expect(mensagem).toMatch(/estação \d+ de \d+ do trilho, a [\d,]+ mm dos [\d,]+ mm de percurso/);
+    expect(mensagem).toMatch(/a dobra exige as duas condições juntas, e basta desfazer uma: meia-seção de até [\d,]+ mm \(altura da seção de até [\d,]+ mm\), ou o maior afastamento da seção \([\d,]+ mm, contando o deslocamento\) abaixo de [\d,]+ mm do trilho/);
+  });
+
+  it('a malha já executada com passo recusado leva o motivo do núcleo, e não só a falta de face', () => {
+    const st = nucleo([['subdivisao', { origemId: 1, vertices: [[0, 0, 0], [10, 0, 0], [10, 10, 0], [0, 10, 0]], faces: [[0, 1, 2, 3]], niveis: 0, espessura: -3 }]], {}, {}, {}, null, []);
+    expect(st.orfaos.length).toBeGreaterThan(0);
+    let mensagem = '';
+    try { conformarNaChapa({ malha: { st }, vista: 'z', sentido: '+', trilho: [[2, 2], [8, 8]], secao: { largura: 2, altura: 2 }, deslocamentoMm: 1 }); } catch (e) { mensagem = e.message; }
+    expect(mensagem).toMatch(/nenhuma face selecionada porque o núcleo recusou \d+ passo\(s\) dela: passo 0 \(subdivisao\): a espessura precisa ser maior que zero/);
+  });
 });

@@ -319,13 +319,26 @@ export function cicloCanonicoDaFace(face, neutro, quem) {
 }
 
 /** Resumo geométrico por parte, invariável a ids e à ordem interna de Map. */
-export function geometriaSemantica(neutro, nomes = null) {
+export function geometriaSemantica(neutro, nomes = null, { memoria = null } = {}) {
   const quem = 'geometriaSemantica';
   exigirNeutro(neutro, quem);
   const permitidas = nomes === null ? null : new Set(nomes);
+  /* com a memória das medidas, a assinatura da parte cuja chave de conteúdo já tem uma guardada não é refeita */
+  const guardadas = new Map();
+  if (memoria?.armazem) {
+    const versao = memoria.armazem.versao;
+    for (const face of neutro.F.values()) {
+      const nome = face.parte;
+      if (typeof nome !== 'string' || !nome || guardadas.has(nome) || (permitidas && !permitidas.has(nome))) continue;
+      const chave = memoria.chaveDaParte(nome);
+      const lida = chave ? memoria.armazem.ler(`${versao}|geometria|${chave}`) : undefined;
+      guardadas.set(nome, lida === undefined ? (chave ? { chave } : null) : { valor: lida.valor });
+    }
+  }
   const porParte = new Map();
   for (const face of neutro.F.values()) {
     if (typeof face.parte !== 'string' || !face.parte || (permitidas && !permitidas.has(face.parte))) continue;
+    if (guardadas.get(face.parte)?.valor !== undefined) continue;
     const ciclos = porParte.get(face.parte) ?? [];
     ciclos.push(cicloCanonicoDaFace(face, neutro, quem));
     porParte.set(face.parte, ciclos);
@@ -333,10 +346,13 @@ export function geometriaSemantica(neutro, nomes = null) {
   const nomesOrdenados = permitidas ? [...permitidas].sort(compararTexto) : [...porParte.keys()].sort(compararTexto);
   return {
     algoritmo: ALGORITMO_GEOMETRIA,
-    partes: nomesOrdenados.map((nome) => ({
-      nome,
-      assinatura: `sha256:${sha256Hex((porParte.get(nome) ?? []).sort(compararTexto).join('\n'))}`,
-    })),
+    partes: nomesOrdenados.map((nome) => {
+      const guardada = guardadas.get(nome);
+      if (guardada?.valor !== undefined) return { nome, assinatura: guardada.valor };
+      const assinatura = `sha256:${sha256Hex((porParte.get(nome) ?? []).sort(compararTexto).join('\n'))}`;
+      if (guardada?.chave) memoria.armazem.gravar(`${memoria.armazem.versao}|geometria|${guardada.chave}`, { valor: assinatura });
+      return { nome, assinatura };
+    }),
   };
 }
 
@@ -541,13 +557,15 @@ function solidosSobDemanda(neutro, memoria = null) {
     if (!prontos.has(nome)) {
       let solido = null;
       try {
-        const V = new Map();
-        const F = new Map();
-        for (const face of facesPorParte.get(nome) ?? []) {
-          F.set(face.id, face);
-          for (const id of face.vs ?? []) if (!V.has(id)) V.set(id, neutro.V.get(id));
-        }
-        solido = solidoEmMemoria(memoria, neutro, nome, () => prepararSolido({ V, F }, undefined, nome));
+        solido = solidoEmMemoria(memoria, neutro, nome, () => {
+          const V = new Map();
+          const F = new Map();
+          for (const face of facesPorParte.get(nome) ?? []) {
+            F.set(face.id, face);
+            for (const id of face.vs ?? []) if (!V.has(id)) V.set(id, neutro.V.get(id));
+          }
+          return prepararSolido({ V, F }, undefined, nome);
+        });
       } catch (erro) { solido = null; motivos.set(nome, erro.message); }
       prontos.set(nome, solido);
     }
@@ -566,14 +584,16 @@ function solidosSobDemanda(neutro, memoria = null) {
     if (!prontosDosCorpos.has(chave)) {
       let solido = null;
       try {
-        const V = new Map();
-        const F = new Map();
-        for (const id of corpo.ids) {
-          const face = neutro.F.get(id);
-          F.set(face.id, face);
-          for (const v of face.vs ?? []) if (!V.has(v)) V.set(v, neutro.V.get(v));
-        }
-        solido = solidoEmMemoria(memoria, neutro, chave, () => prepararSolido({ V, F }, undefined, chave));
+        solido = solidoEmMemoria(memoria, neutro, chave, () => {
+          const V = new Map();
+          const F = new Map();
+          for (const id of corpo.ids) {
+            const face = neutro.F.get(id);
+            F.set(face.id, face);
+            for (const v of face.vs ?? []) if (!V.has(v)) V.set(v, neutro.V.get(v));
+          }
+          return prepararSolido({ V, F }, undefined, chave);
+        });
       } catch (erro) { solido = null; motivosDosCorpos.set(chave, erro.message); }
       prontosDosCorpos.set(chave, solido);
     }
@@ -840,7 +860,7 @@ export function descreverPeca(neutro, { partes = null, tolerancia = TOLERANCIA_C
     relacoes,
     portas,
     aparencia,
-    geometria: geometriaSemantica(neutro, nomes),
+    geometria: geometriaSemantica(neutro, nomes, { memoria }),
     avisos,
   };
 }

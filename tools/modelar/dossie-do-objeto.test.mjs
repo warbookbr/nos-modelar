@@ -309,6 +309,8 @@ describe('o objeto que o envio mudou', () => {
 });
 
 describe('o objeto que só tem o dossiê de uma parte', () => {
+  /* a mudança muda a malha: a que só muda comentário ou porta tem a mesma impressão sem as portas e não é cobrada (mudanca-so-de-porta.mjs) */
+  const mudarForma = (arquivo) => writeFileSync(arquivo, readFileSync(arquivo, 'utf8').replace('larg: 0.1', 'larg: 0.2'));
   const git = (r, ...a) => execFileSync('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', ...a], { cwd: r, encoding: 'utf8' });
   const rodar = (raiz) => spawnSync(process.execPath, [join(AQUI, 'dossie-do-objeto.mjs'), '--todos', '--check', `--raiz=${raiz}`, `--docs=${DOCS}`], { encoding: 'utf8' });
   it('cobra o dossiê da parte que mudou, e o da raiz só quando mudou arquivo fora de partes/; regerar o dossiê da parte não conta como mudança', () => {
@@ -323,12 +325,12 @@ describe('o objeto que só tem o dossiê de uma parte', () => {
     appendFileSync(arquivoTampa, '\n');
     expect(objetosMudadosNoEnvio(raiz)).toEqual([]);
     git(raiz, 'checkout', '-q', '--', '.');
-    appendFileSync(join(raiz, 'procedural/pecas/objeto-com-partes/partes/base/receita.js'), '\n// mudou\n');
+    mudarForma(join(raiz, 'procedural/pecas/objeto-com-partes/partes/base/receita.js'));
     const daBase = rodar(raiz);
     expect(daBase.stderr).toMatch(/procedural\/pecas\/objeto-com-partes\/base\/ mudou neste envio e não tem DOSSIE\.md/);
     expect(daBase.stderr).not.toMatch(/objeto-com-partes\/ mudou/);
     git(raiz, 'checkout', '-q', '--', '.');
-    appendFileSync(join(raiz, 'procedural/pecas/objeto-com-partes/partes/tampa/receita.js'), '\n// mudou\n');
+    mudarForma(join(raiz, 'procedural/pecas/objeto-com-partes/partes/tampa/receita.js'));
     expect(rodar(raiz).stderr).not.toMatch(/mudou neste envio e não tem/);
     mkdirSync(join(raiz, 'procedural/pecas/objeto-com-partes/referencias'), { recursive: true });
     writeFileSync(join(raiz, 'procedural/pecas/objeto-com-partes/andaime.json'), '{}');

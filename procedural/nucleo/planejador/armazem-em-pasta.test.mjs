@@ -132,6 +132,19 @@ describe('a memória do host', () => {
   });
 });
 
+describe('a gravação que falha no meio', () => {
+  /* o processo filho com o tamanho de arquivo limitado a 500 KB (e o sinal ignorado, para a escrita falhar com erro em vez de matar o
+     processo): o ponto de 2 MB não cabe e a escrita falha no meio */
+  it('não deixa o `.parcial` para trás e repassa o erro', () => {
+    const pasta = pastaNova();
+    const script = `const { criarArmazemEmPasta } = await import(process.argv[1]);
+try { criarArmazemEmPasta(process.argv[2]).gravar('vX-ponto-abc', Buffer.alloc(2e6)); console.log('gravou'); } catch (e) { console.log('falhou ' + e.code); }`;
+    const r = spawnSync('bash', ['-c', `trap '' XFSZ; ulimit -f 500; exec "$0" "$@"`, process.execPath, '--input-type=module', '-e', script, join(import.meta.dirname, 'armazem-em-pasta.mjs'), pasta], { encoding: 'utf8' });
+    expect(r.stdout.trim()).toBe('falhou EFBIG');
+    expect(readdirSync(pasta)).toEqual([]);
+  });
+});
+
 describe('o descrever com o cache por prefixo', () => {
   it('a segunda descrição recomeça do estado guardado pela primeira e dá a mesma saída; sem o cache, também', async () => {
     const pasta = pastaNova();

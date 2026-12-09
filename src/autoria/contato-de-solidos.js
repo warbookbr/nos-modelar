@@ -1,5 +1,6 @@
 import earcut from 'earcut';
 import { construirArvore, visitarPorCaixa, visitarPorRaio } from './arvore-de-caixas.js';
+import { lembrar, ligarArmazem, numeroNaChave } from './memoria-das-medidas.js';
 
 /* contato-de-solidos — o núcleo geométrico que decide se dois sólidos se
  * separam, se encostam ou se invadem. Serviço neutro, sem Three.js.
@@ -712,10 +713,11 @@ export function malhasSeInterseccionam(a, b, tolerancia) {
    resultado de cada par e tolerância; as duas passagens passam a ser uma. Ela vive na memória do processo e morre com a
    execução: nenhum arquivo, nenhuma variável do módulo. Um par é resolvido por uma função pura dos triângulos e da
    tolerância, então quem audita primeiro não muda a resposta de quem audita depois. */
-export function criarMemoriaDeAuditoria(neutro) {
+export function criarMemoriaDeAuditoria(neutro, { armazem = null } = {}) {
   const identidades = new WeakMap();
   let proxima = 0;
-  return {
+  /* com `armazem`, as medidas por parte e por par ficam guardadas sob a chave do conteúdo de cada parte (`memoria-das-medidas.js`) */
+  return ligarArmazem({
     neutro,
     solidos: new Map(),
     pares: new Map(),
@@ -723,7 +725,7 @@ export function criarMemoriaDeAuditoria(neutro) {
       if (!identidades.has(triangulos)) { identidades.set(triangulos, proxima); proxima += 1; }
       return identidades.get(triangulos);
     },
-  };
+  }, armazem);
 }
 
 export function exigirMemoriaDoNeutro(memoria, neutro, quem) {
@@ -737,8 +739,59 @@ export function exigirMemoriaDoNeutro(memoria, neutro, quem) {
 export function solidoEmMemoria(memoria, neutro, nome, preparar) {
   if (!memoria) return preparar();
   if (memoria.neutro !== neutro) throw new Error('memória de auditoria criada para outro neutro: crie uma por execução.');
-  if (!memoria.solidos.has(nome)) memoria.solidos.set(nome, preparar());
+  if (!memoria.solidos.has(nome)) memoria.solidos.set(nome, memoria.armazem ? solidoGuardado(memoria, nome, preparar) : preparar());
   return memoria.solidos.get(nome);
+}
+
+/* O SÓLIDO PELA CHAVE DA PARTE (memória das medidas, `memoria-das-medidas.js`). Com o armazém, o resumo do sólido (a caixa, se fecha, o
+   motivo de ser inconclusivo) fica guardado sob a chave do conteúdo da parte, e o sólido sai com os triângulos preparados só quando
+   alguém os pede: o par cujas medidas já estão guardadas não prepara nada. Cada sólido leva a etiqueta `MEDIDA_DO_SOLIDO` com o armazém e a
+   chave, que as medidas de par (`auditarParDeSolidos`, `atravessamentoDeSolidos`, `distanciaEntreSolidos`) usam para guardar o resultado
+   sob as chaves dos dois. A etiqueta não é enumerável: a cópia rasa do sólido (`{ ...solido }`), que pode ganhar outra geometria, não leva
+   a medida guardada (revisão adversarial das fatias 4 e 7); quem copia o sólido de propósito com ela copia os descritores, como
+   `solidosPorParte`. */
+export const MEDIDA_DO_SOLIDO = Symbol('medida-do-solido');
+const CAMPOS_DO_RESUMO = ['rotulo', 'caixa', 'fechada', 'inconclusivo', 'diagnosticoTopologia'];
+function solidoGuardado(memoria, nome, preparar) {
+  const chave = memoria.chaveDoRotulo(nome);
+  if (!chave) return preparar();
+  const etiqueta = { armazem: memoria.armazem, chave };
+  let pronto = null;
+  const real = () => {
+    if (pronto) return pronto;
+    pronto = preparar();
+    return pronto;
+  };
+  const resumo = lembrar(memoria.armazem, `solido|${chave}|${nome}`, () => {
+    const s = real();
+    const r = { temTriangulos: Array.isArray(s.triangulos) };
+    for (const campo of CAMPOS_DO_RESUMO) if (Object.hasOwn(s, campo)) r[campo] = s[campo];
+    return r;
+  });
+  const etiquetar = (s) => Object.defineProperty(s, MEDIDA_DO_SOLIDO, { value: etiqueta, enumerable: false, configurable: true });
+  if (pronto) return etiquetar(pronto);
+  const solido = etiquetar({});
+  for (const campo of CAMPOS_DO_RESUMO) if (Object.hasOwn(resumo, campo)) solido[campo] = resumo[campo];
+  if (resumo.temTriangulos) {
+    Object.defineProperty(solido, 'triangulos', {
+      enumerable: true,
+      get() {
+        const s = real();
+        /* o resumo guardado tem de ser o do sólido preparado agora: a chave leva a versão do código, e a diferença é defeito */
+        if (s.fechada !== resumo.fechada || (s.inconclusivo ?? null) !== (resumo.inconclusivo ?? null)) throw new Error(`memória das medidas: o sólido '${nome}' preparado agora não é o resumo guardado`);
+        return s.triangulos;
+      },
+    });
+  }
+  return solido;
+}
+
+/* a medida de par guardada sob as chaves dos dois sólidos, ou só calculada quando algum não tem etiqueta */
+function medidaDoPar(operacao, a, b, extra, calcular) {
+  const ea = a?.[MEDIDA_DO_SOLIDO]; const eb = b?.[MEDIDA_DO_SOLIDO];
+  if (!ea || !eb || ea.armazem !== eb.armazem) return calcular();
+  const nomeA = a.nome === undefined ? '' : String(a.nome); const nomeB = b.nome === undefined ? '' : String(b.nome);
+  return lembrar(ea.armazem, `${operacao}|${ea.chave}|${eb.chave}|${nomeA}\u0000${nomeB}|${extra}`, calcular);
 }
 
 /**
@@ -786,14 +839,17 @@ function pontosDeAmostragem(solido) {
 
 /* O maior afundamento, na superfície de `malha`, dos pontos que a contenção já
    acusou dentro dela. Quem já tem os estados da contenção não a refaz. */
-function maiorAfundamento(pontos, estados, malha) {
+function maiorAfundamento(pontos, estados, malha) { return maiorAfundamentoComPonto(pontos, estados, malha)?.profundidade ?? null; }
+
+/* O mesmo afundamento, com o ponto de amostragem em que ele acontece: `{ profundidade, ponto }`, ou null quando nenhum ponto está dentro. */
+function maiorAfundamentoComPonto(pontos, estados, malha) {
   let maior = null;
   pontos.forEach((ponto, indice) => {
     if (estados[indice] !== true) return;
     let menor = Infinity;
     for (const triangulo of malha.triangulos) menor = Math.min(menor, distancia2PontoTriangulo(ponto, triangulo));
     const profundidade = Math.sqrt(menor);
-    if (maior === null || profundidade > maior) maior = profundidade;
+    if (maior === null || profundidade > maior.profundidade) maior = { profundidade, ponto };
   });
   return maior;
 }
@@ -804,7 +860,10 @@ const maiorDosDois = (x, y) => (x === null ? y : y === null ? x : Math.max(x, y)
    mesmo sentido de `profundidadeDeInterpenetracao` (um piso, porque só amostra
    pontos; `null` quando nenhum ponto cai dentro e as malhas só se cruzam por
    arestas), reaproveitando a contenção que o estado já mediu. */
-export function auditarParDeSolidos(a, b, tolerancia, { profundidade = false, memoria = null } = {}) {
+export function auditarParDeSolidos(a, b, tolerancia, opcoes = {}) {
+  return medidaDoPar('par', a, b, `${numeroNaChave(tolerancia)}|${opcoes.profundidade === true}`, () => auditarParNaExecucao(a, b, tolerancia, opcoes));
+}
+function auditarParNaExecucao(a, b, tolerancia, { profundidade = false, memoria = null } = {}) {
   /* Com memória, o par já auditado nesta execução, com os MESMOS triângulos e a mesma tolerância, devolve a resposta guardada.
      A profundidade não é guardada: quem a pede mede de novo. */
   const lembrar = memoria !== null && !profundidade && !a.inconclusivo && !b.inconclusivo && a.triangulos && b.triangulos;
@@ -898,6 +957,9 @@ const LIMITE_DE_PARES_DA_DISTANCIA = 4e8;
  * mensagem do contato declarado que não acontece diz.
  */
 export function distanciaEntreSolidos(a, b, limite) {
+  return medidaDoPar('distancia', a, b, numeroNaChave(limite), () => distanciaSemMemoria(a, b, limite));
+}
+function distanciaSemMemoria(a, b, limite) {
   if (a.inconclusivo || b.inconclusivo || !a.triangulos || !b.triangulos || !(limite > 0)) return undefined;
   if (caixasSeparadas(a.caixa, b.caixa, limite)) return null;
   /* só conta o triângulo que toca a região onde as duas caixas se sobrepõem, alargada de `limite`: o resto está longe do outro sólido */
@@ -1056,6 +1118,9 @@ function distanciaDoPontoAMalha(ponto, malha) {
  * Devolve `null` quando algum sólido é inconclusivo ou de malha aberta: sem sólido não há dentro.
  */
 export function atravessamentoDeSolidos(a, b, tolerancia) {
+  return medidaDoPar('atravessamento', a, b, numeroNaChave(tolerancia), () => atravessamentoSemMemoria(a, b, tolerancia));
+}
+function atravessamentoSemMemoria(a, b, tolerancia) {
   if (a.inconclusivo || b.inconclusivo || !a.fechada || !b.fechada || !a.triangulos || !b.triangulos) return null;
   const vazio = { profundidade: 0, comprimento: 0, segmentos: 0 };
   if (caixasSeparadas(a.caixa, b.caixa, tolerancia)) return vazio;
@@ -1088,7 +1153,14 @@ export function atravessamentoDeSolidos(a, b, tolerancia) {
       iA.caixas[k + 3] + margem, iA.caixas[k + 4] + margem, iA.caixas[k + 5] + margem, (j) => cruzar(i, j));
   }
   /* sem cruzamento a parte pode estar inteira dentro da outra: a profundidade sai da contenção dos vértices */
-  if (segmentos === 0) return { ...vazio, profundidade: profundidadeDeInterpenetracao(a, b, tolerancia) ?? 0 };
+  if (segmentos === 0) {
+    const maiorDentro = (de, em) => { const pontos = pontosDeAmostragem(de); return maiorAfundamentoComPonto(pontos, pontos.map((ponto) => pontoDentroMalha(ponto, em, tolerancia)), em); };
+    const dosDois = [{ dentro: maiorDentro(a, b), em: b }, { dentro: maiorDentro(b, a), em: a }].filter((x) => x.dentro);
+    if (!dosDois.length) return { ...vazio, profundidade: 0 };
+    const pior = dosDois.reduce((x, y) => (y.dentro.profundidade > x.dentro.profundidade ? y : x));
+    return { ...vazio, profundidade: pior.dentro.profundidade, onde: { ponto: [...pior.dentro.ponto], dentroDe: pior.em.nome ?? null } };
+  }
+  let ondeMaior = null;
   const afundamento = (pontosPorTriangulo, malhaDe, malhaEm) => {
     let maior = 0;
     for (const [i, pontos] of pontosPorTriangulo) {
@@ -1098,10 +1170,11 @@ export function atravessamentoDeSolidos(a, b, tolerancia) {
       for (const ponto of candidatos) {
         if (pontoDentroMalha(ponto, malhaEm, tolerancia) !== true) continue;
         const dist = distanciaDoPontoAMalha(ponto, malhaEm);
-        if (dist > maior) maior = dist;
+        if (dist > maior) { maior = dist; if (ondeMaior === null || dist > ondeMaior.profundidade) ondeMaior = { profundidade: dist, ponto: [...ponto], dentroDe: malhaEm.nome ?? null }; }
       }
     }
     return maior;
   };
-  return { profundidade: Math.max(afundamento(pontosDeA, a, b), afundamento(pontosDeB, b, a)), comprimento, segmentos };
+  const profundidade = Math.max(afundamento(pontosDeA, a, b), afundamento(pontosDeB, b, a));
+  return { profundidade, comprimento, segmentos, ...(ondeMaior ? { onde: { ponto: ondeMaior.ponto, dentroDe: ondeMaior.dentroDe } } : {}) };
 }

@@ -48,6 +48,18 @@ describe('o órfão de um passo', () => {
   });
 });
 
+describe('a guarda do acervo com e sem o cache por prefixo', () => {
+  it('dá a mesma recusa, com o órfão, na execução do zero, na que guarda o estado e na que recomeça dele', async () => {
+    const doZero = await conferirAcervo([`${PASTA}/orfao/receita`]);
+    const guardando = await conferirAcervo([`${PASTA}/orfao/receita`], { cachePorPrefixo: true });
+    const recomecando = await conferirAcervo([`${PASTA}/orfao/receita`], { cachePorPrefixo: true });
+    expect(doZero.reprovadas).toHaveLength(1);
+    expect(guardando.reprovadas).toEqual(doZero.reprovadas);
+    expect(recomecando.reprovadas).toEqual(doZero.reprovadas);
+    expect(recomecando.avisos).toEqual(doZero.avisos);
+  });
+});
+
 describe('a abertura que cai na booleana da chapa inteira', () => {
   it('avisa com o motivo do registro e o tempo do passo, e não reprova', async () => {
     const r = await descreverPecaReutilizavel({ peca: `${PASTA}/chapa-inteira/receita`, modulo: chapaInteira, semVeredito: true });
@@ -65,6 +77,15 @@ describe('a abertura que cai na booleana da chapa inteira', () => {
   it('diz sem tempo quando o passo não foi cronometrado', () => {
     const grande = { aberturas: [{ passo: 4, vizinhanca: { recortada: false, daChapa: 8000, motivo: 'o motivo' } }] };
     expect(avisosDaChapaInteira(grande)).toEqual(['passo 4 (aberturaPorContorno): a booleana viu a chapa inteira, de 8000 faces: o motivo']);
+  });
+});
+
+describe('a abertura na chapa inteira com o cache por prefixo', () => {
+  it('o passo cujo tempo o cache restaurou diz isso no aviso', () => {
+    const grande = { aberturas: [{ passo: 1, vizinhanca: { recortada: false, daChapa: 8000, motivo: 'o motivo' } }, { passo: 4, vizinhanca: { recortada: false, daChapa: 8000, motivo: 'o motivo' } }] };
+    const [restaurado, executado] = avisosDaChapaInteira(grande, new Map([[4, { op: 'aberturaPorContorno', ms: 2500 }]]), { restauradosAte: 3 });
+    expect(restaurado).toBe('passo 1 (aberturaPorContorno): a booleana viu a chapa inteira, de 8000 faces, e o tempo do passo não foi medido porque o cache por prefixo o restaurou (rode com --sem-cache para medi-lo): o motivo');
+    expect(executado).toBe('passo 4 (aberturaPorContorno): a booleana viu a chapa inteira, de 8000 faces, e o passo levou 2,5 s: o motivo');
   });
 });
 

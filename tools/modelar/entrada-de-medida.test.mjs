@@ -1,14 +1,15 @@
 /* entrada-de-medida.test.mjs — o resolvedor comum das ferramentas de medida e as quatro que passaram a ler esboço 2.0 (ondulação, lascas,
  * vistas de superfície e exportação em OBJ), mais a face de corte que a exportação não triangula. Sem domínio: a chapa em V com colunas de apoio. */
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { divergenciaDaImpressao } from '../../procedural/nucleo/planejador/impressao-do-neutro.js';
 import { executarReceita } from '../../src/autoria/executar-receita.js';
-import { ErroDeEntrada, assinaturaDaEntrada, avisoDeCache, avisoDoCachePorPasso, executarComCachePorPasso, leiturasDiretasDaTabela, lerEntradaDeMedida, lerParams, opcaoDaLinha, receitaComParams } from './entrada-de-medida.mjs';
+import { deserialize, serialize } from 'node:v8';
+import { esquecerExecucoesNaMemoria, ErroDeEntrada, PASTA_DO_CACHE, RESERVA_DO_DISCO_DA_MEDIDA, gravarNoCache, assinaturaConfiavel, assinaturaDaEntrada, executarReceitaGuardada, avisoDeCache, avisoDoCachePorPasso, executarComCachePorPasso, leiturasDiretasDaTabela, lerEntradaDeMedida, lerParams, opcaoDaLinha, receitaComParams } from './entrada-de-medida.mjs';
 import { exportarArquivoObj, semFaceSemArea } from './exportar-obj.mjs';
 import { comoCLI as lascas } from './lasca.mjs';
 import { vistasDeSuperficie } from './vistas-de-superficie.mjs';
@@ -19,6 +20,7 @@ const REPO = resolve(AQUI, '../..');
 const ESBOCO = join(AQUI, 'fixtures/dobra-por-apoio.esboco.mjs');
 const ESBOCO_REL = 'tools/modelar/fixtures/dobra-por-apoio.esboco.mjs';
 const area = mkdtempSync(join(tmpdir(), 'entrada-de-medida-'));
+const deserializarVersao = (bytes) => deserialize(bytes).versao;
 const gravar = (nome, texto) => { const f = join(area, nome); writeFileSync(f, texto); return f; };
 
 describe('o resolvedor de entrada', () => {
@@ -103,10 +105,12 @@ describe('o cache da montagem', () => {
       escrever(100);
       expect(largura(await ler())).toBeCloseTo(100, 3);
       expect((await ler()).doCache).toBe(true);
-      /* o módulo importado muda, o esboço não (o número novo só aparece em outro processo, porque o carregador do Node guarda o módulo importado; o cache, em todo caso, não é lido) */
+      /* o módulo importado muda, o esboço não (o número novo só aparece em outro processo, porque o carregador do Node guarda o módulo importado):
+         o cache não é lido, e este processo, que carregou a versão de antes, também não grava (revisão da fatia 5 do plano do laço) */
       escrever(140);
       expect((await ler()).doCache).toBe(false);
-      expect((await ler()).doCache).toBe(true);
+      expect((await ler()).doCache).toBe(false);
+      expect(readdirSync(cache).filter((f) => f.endsWith('.v8'))).toHaveLength(1);
       /* o próprio esboço muda */
       writeFileSync(join(pasta, 'x.esboco.mjs'), readFileSync(join(pasta, 'x.esboco.mjs'), 'utf8').replace('alt: 100', 'alt: 90'));
       const altura = await ler();
@@ -119,8 +123,9 @@ describe('o cache da montagem', () => {
     limpar(); mkdirSync(pasta, { recursive: true });
     const guardadas = { HD_DE_PROVA: process.env.HD_DE_PROVA, HD_NO_MODULO: process.env.HD_NO_MODULO, HD_NAO_LIDA: process.env.HD_NAO_LIDA };
     try {
-      writeFileSync(join(pasta, 'numero.mjs'), "export const LARG = process.env['HD_NO_MODULO'] === 'largo' ? 140 : 100;\n");
-      writeFileSync(join(pasta, 'x.esboco.mjs'), "import { LARG } from './numero.mjs';\nconst SO = process.env.HD_DE_PROVA === 'so';\nexport default { opcoes: [{ titulo: 'cubo', formas: [{ id: 'a', op: 'cubo', args: { larg: LARG, alt: SO ? 50 : 100, prof: 20 }, centro: [0, 0, 0] }] }] };\n");
+      /* o módulo com outro nome: o `numero.mjs` do caso anterior já está carregado neste processo, com outro conteúdo */
+      writeFileSync(join(pasta, 'numero-do-ambiente.mjs'), "export const LARG = process.env['HD_NO_MODULO'] === 'largo' ? 140 : 100;\n");
+      writeFileSync(join(pasta, 'x.esboco.mjs'), "import { LARG } from './numero-do-ambiente.mjs';\nconst SO = process.env.HD_DE_PROVA === 'so';\nexport default { opcoes: [{ titulo: 'cubo', formas: [{ id: 'a', op: 'cubo', args: { larg: LARG, alt: SO ? 50 : 100, prof: 20 }, centro: [0, 0, 0] }] }] };\n");
       writeFileSync(join(pasta, 'fora.mjs'), 'export const NAO = process.env.HD_NAO_LIDA;\n');
       const alvo = join(pasta, 'x.esboco.mjs');
       const chave = (ambiente) => assinaturaDaEntrada(alvo, undefined, ambiente);
@@ -139,11 +144,13 @@ describe('o cache da montagem', () => {
       delete process.env.HD_NO_MODULO; delete process.env.HD_DE_PROVA;
       expect((await ler()).doCache).toBe(false);
       expect((await ler()).doCache).toBe(true);
+      /* com a variável, a chave é outra e nada é lido; e o esboço, que leu a variável quando foi importado sem ela, não grava sob a chave
+         com ela (revisão da fatia 5 do plano do laço: antes gravava a montagem sem a variável sob a chave com ela) */
       process.env.HD_DE_PROVA = 'so';
       expect((await ler()).doCache).toBe(false);
-      expect((await ler()).doCache).toBe(true);
-      delete process.env.HD_DE_PROVA;
       expect((await ler()).doCache).toBe(false);
+      delete process.env.HD_DE_PROVA;
+      expect((await ler()).doCache).toBe(true);
     } finally {
       for (const [k, v] of Object.entries(guardadas)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
       limpar();
@@ -263,6 +270,76 @@ const receita = {
 };
 export default receita;
 `;
+
+describe('a execução única por estado da receita', () => {
+  it('a execução guardada volta com os campos que o núcleo deixa fora da enumeração, e a guardada no formato de antes não serve', async () => {
+    const pastaDoCache = mkdtempSync(join(area, 'execucao-'));
+    const arquivo = gravar('parametrica-guardada.mjs', textoDaParametrica());
+    const { default: receita } = await import(arquivo);
+    const direta = executarReceita(receita);
+    const primeira = executarReceitaGuardada(arquivo, receita, { pastaDoCache });
+    expect(primeira.doCache).toBe(false);
+    const segunda = executarReceitaGuardada(arquivo, receita, { pastaDoCache });
+    expect(segunda.doCache).toBe(true);
+    expect(divergenciaDaImpressao(direta.neutro, segunda.executada.neutro)).toBeNull();
+    expect(Object.keys(segunda.executada.neutro)).toEqual(Object.keys(direta.neutro));
+    expect(segunda.executada.neutro.chapas.length).toBeGreaterThan(0);
+    /* defeito plantado: o arquivo no formato de antes, a execução gravada crua, perde os campos ocultos e por isso não é servido */
+    const [nome] = readdirSync(pastaDoCache).filter((n) => n.endsWith('.v8'));
+    writeFileSync(join(pastaDoCache, nome), serialize({ versao: deserializarVersao(readFileSync(join(pastaDoCache, nome))), dado: direta }));
+    /* a execução deste processo fica na memória (`executarReceitaGuardada`, fatias 4 e 7): esquecida, a leitura vai ao disco */
+    esquecerExecucoesNaMemoria();
+    const crua = executarReceitaGuardada(arquivo, receita, { pastaDoCache });
+    expect(crua.doCache).toBe(false);
+    expect(divergenciaDaImpressao(direta.neutro, crua.executada.neutro)).toBeNull();
+    expect(PASTA_DO_CACHE).toMatch(/tmp[\\/]cache-de-medida$/);
+  });
+
+  it('defeito plantado da revisão (B1): o arquivo da assinatura gravado depois do começo do processo a torna não confiável, mesmo na primeira vez que o processo o assina', () => {
+    const pasta = mkdtempSync(join(area, 'b1-'));
+    const receita = join(pasta, 'receita.js');
+    writeFileSync(receita, "export default { PARAMS: {}, PASSOS: [] };\n");
+    const codigo = join(pasta, 'codigo-carregado.js');
+    writeFileSync(codigo, 'export const X = 1;\n');
+    /* gravado agora, depois do começo do processo: o código carregado no começo pode ser outro */
+    expect(assinaturaConfiavel(receita, [codigo])).toBeNull();
+    /* com a data de antes do começo do processo, ele vale; a assinatura sem conferência, a de antes da revisão, não via diferença */
+    const antes = new Date(performance.timeOrigin - 60_000);
+    utimesSync(codigo, antes, antes);
+    expect(assinaturaConfiavel(receita, [codigo])?.chave).toBe(assinaturaDaEntrada(receita, [codigo]).chave);
+    /* o próprio arquivo da entrada, e o que ele importa, podem ser novos: a importação os confere */
+    writeFileSync(join(pasta, 'dep.js'), 'export const Y = 2;\n');
+    writeFileSync(receita, "import { Y } from './dep.js';\nexport default { PARAMS: { Y }, PASSOS: [] };\n");
+    expect(assinaturaConfiavel(receita, [])).not.toBeNull();
+  });
+
+  it('defeito plantado da revisão: a receita salva depois da importação não tem a execução do módulo velho gravada sob a chave nova', () => {
+    const pastaDoCache = mkdtempSync(join(area, 'execucao-corrida-'));
+    const pastaDaPeca = mkdtempSync(join(area, 'peca-corrida-'));
+    const arquivo = join(pastaDaPeca, 'receita.js');
+    const texto = (lado) => `export default { PARAMS: {}, PASSOS: [['cubo', { origemId: 1, lado: ${lado}, em: [0, 0, 0] }]] };\n`;
+    const processo = (fase) => {
+      const r = spawnSync(process.execPath, ['--input-type=module', '-e', `
+        import { writeFileSync } from 'node:fs';
+        const [dir, arq, pasta, fase, depois] = process.argv.slice(1);
+        const { importarReceita, receitaDoModulo } = await import(dir + '/importar-receita.mjs');
+        const { executarReceitaGuardada } = await import(dir + '/entrada-de-medida.mjs');
+        const mod = await importarReceita(arq);
+        if (fase === '1') writeFileSync(arq, depois);
+        const r = executarReceitaGuardada(arq, receitaDoModulo(mod), { pastaDoCache: pasta, antesDeGuardar: () => ({ marca: 'extra' }) });
+        console.log(JSON.stringify({ doCache: r.doCache, xmax: Math.max(...[...r.executada.neutro.V.values()].map((v) => v[0])), extras: r.extras }));
+      `, AQUI, arquivo, pastaDoCache, fase, texto(5)], { encoding: 'utf8' });
+      if (r.status !== 0) throw new Error(r.stderr);
+      return JSON.parse(r.stdout.trim());
+    };
+    writeFileSync(arquivo, texto(1));
+    expect(processo('1')).toMatchObject({ doCache: false, xmax: 0.5 });
+    expect(readdirSync(pastaDoCache).filter((n) => n.endsWith('.v8'))).toHaveLength(0);
+    expect(processo('2')).toMatchObject({ doCache: false, xmax: 2.5 });
+    /* sem corrida, a execução seguinte vem do cache, com o que a ferramenta guardou junto */
+    expect(processo('2')).toEqual({ doCache: true, xmax: 2.5, extras: { marca: 'extra' } });
+  });
+});
 
 describe('o cache por passo nas medidas', () => {
   it('a segunda execução recomeça do estado guardado e dá o mesmo neutro da execução direta; sem cache, nada é lido nem gravado', async () => {
@@ -403,5 +480,38 @@ describe('--params: a variante de parâmetros e as recusas', () => {
     expect(pontosRecusados.status).toBe(2);
     expect(pontosRecusados.stderr).toMatch(/conferir-pontos: --params recusado: .*lê a tabela dos parâmetros direto/);
     } finally { rmSync(dentro, { recursive: true, force: true }); }
+  });
+});
+
+describe('a execução guardada respeita a reserva do disco (plano da reconstrução rápida)', () => {
+  it('não grava o que deixaria o disco abaixo da reserva, conta a entrada anterior da receita como livre e a tira antes de gravar', () => {
+    const pasta = mkdtempSync(join(tmpdir(), 'reserva-medida-'));
+    try {
+      const dado = { x: 'y'.repeat(10_000) };
+      const tamanho = serialize({ versao: 'qualquer', dado }).length;
+      expect(gravarNoCache(pasta, 'a', 'r', dado, { livre: () => 100, reserva: 50 })).toBe(false);
+      expect(readdirSync(pasta)).toEqual([]);
+      expect(gravarNoCache(pasta, 'a', 'r', dado, { livre: () => tamanho * 3, reserva: tamanho })).toBe(true);
+      /* a nova, do mesmo tamanho, só cabe contando a anterior que sai */
+      expect(gravarNoCache(pasta, 'b', 'r', dado, { livre: () => tamanho + tamanho / 2, reserva: tamanho })).toBe(true);
+      expect(readdirSync(pasta)).toEqual(['r-b.v8']);
+      expect(gravarNoCache(pasta, 'c', 'r', dado, { livre: () => 0, reserva: tamanho * 10 })).toBe(false);
+      expect(readdirSync(pasta)).toEqual(['r-b.v8']);
+      expect(RESERVA_DO_DISCO_DA_MEDIDA).toBe(512 * 1024 * 1024);
+    } finally { rmSync(pasta, { recursive: true, force: true }); }
+  });
+
+  it('a gravação que falha no meio não deixa o `.parcial` e não perde a entrada anterior, quando o disco comporta as duas', () => {
+    const pasta = mkdtempSync(join(tmpdir(), 'falha-medida-'));
+    try {
+      const script = `const { gravarNoCache } = await import(process.argv[1]);
+const [pasta, tam] = process.argv.slice(2);
+const ok = gravarNoCache(pasta, 'a', 'r', { x: 'y'.repeat(1000) }, { livre: () => Infinity, reserva: 0 });
+const falhou = gravarNoCache(pasta, 'b', 'r', { x: 'y'.repeat(Number(tam)) }, { livre: () => Infinity, reserva: 0 });
+console.log(JSON.stringify({ ok, falhou }));`;
+      const r = spawnSync('bash', ['-c', `trap '' XFSZ; ulimit -f 500; exec "$0" "$@"`, process.execPath, '--input-type=module', '-e', script, join(import.meta.dirname, 'entrada-de-medida.mjs'), pasta, '2000000'], { encoding: 'utf8' });
+      expect(JSON.parse(r.stdout.trim().split('\n').at(-1))).toEqual({ ok: true, falhou: false });
+      expect(readdirSync(pasta)).toEqual(['r-a.v8']);
+    } finally { rmSync(pasta, { recursive: true, force: true }); }
   });
 });

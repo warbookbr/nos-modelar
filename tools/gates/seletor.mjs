@@ -6,15 +6,16 @@
  * rodada VERDE daquele gate: a foto do repositório (o blob de cada arquivo) é guardada quando o gate passa, e a rodada seguinte
  * só olha o que mudou desde então.
  *
- * Os testes rodam pelo grafo de imports (`vitest related`), quando tudo o que mudou é código que o grafo enxerga. O que ele não
- * enxerga (receita carregada pelo caminho, JSON, documento, configuração, fixtura, HTML) faz o modo inteiro rodar, porque um
- * teste pode ler esse arquivo sem importá-lo. Os outros gates declaram em LE_O_GATE o que leem; o que não declara roda sempre.
+ * Os testes rodam pelo grafo de imports (`vitest related`) mais os que o registro de leituras diz lerem pelo `fs` um arquivo
+ * mudado, seja dado ou código. O que nenhum dos dois enxerga (receita carregada pelo caminho, configuração, fixtura, HTML) faz
+ * o modo inteiro rodar. Os outros gates declaram em LE_O_GATE o que leem; o que não declara roda sempre.
  * Nada aqui vale no CI nem com `--completo`, que rodam tudo. */
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { lerLeituras, testesQueLeem } from './leituras.mjs';
+import { pecasMudadas } from './guarda-local.mjs';
 
 export const ARQUIVO_DOS_VERDES = join('tmp', 'gates', 'verdes.json');
 export const diretorioDasLeituras = (gate) => join('tmp', 'gates', `leituras-${gate.split(':')[1]}`);
@@ -99,6 +100,37 @@ export function fechoDosImports(raiz, entradas, foto) {
   return vistos;
 }
 
+/* A GUARDA DO ACERVO NA BATERIA LOCAL. Fora do CI ela roda só nas peças de `procedural/pecas/` que o envio mudou
+   (tools/gates/guarda-local.mjs). Medido em 2026-12-04: o envio que trocava a forma que a guarda confere e corrigia a medida de porta
+   (guarda-acervo.mjs e porta-confere-forma.js) não mudava peça nenhuma, a bateria local disse "nenhuma peça mudou", e o acervo, que
+   reprovava 6 receitas com o código novo, só reprovaria no CI. A mudança no código da guarda ou no da medida de porta muda o veredito
+   de todas as peças: então a guarda roda o acervo inteiro aqui. O código é o da guarda (`guarda-acervo.mjs` e os módulos próprios
+   dela, os de `tools/modelar/guardas/` que ela importa) e o da medida (`porta-confere-forma.js`). O núcleo e o resto do fecho dos
+   imports (383 arquivos em 2026-12-04) ficam com o portão do acervo e com o CI, pela decisão de 2026-10-28 de deixar o pesado para
+   ele: com o fecho inteiro, toda mudança de núcleo rodava o acervo aqui. */
+export const ENTRADA_DA_GUARDA_DO_ACERVO = 'tools/modelar/guardas/guarda-acervo.mjs';
+export const MEDIDA_DA_GUARDA_DO_ACERVO = 'src/autoria/porta-confere-forma.js';
+const PASTA_DA_GUARDA = 'tools/modelar/guardas/';
+
+/** O código da guarda do acervo: a entrada, os módulos de `tools/modelar/guardas/` que ela importa e a medida de porta. */
+export function codigoDaGuarda(foto, raiz = '.') {
+  const fecho = fechoDosImports(raiz, [ENTRADA_DA_GUARDA_DO_ACERVO], foto);
+  return new Set([...[...fecho].filter((c) => c.startsWith(PASTA_DA_GUARDA)), MEDIDA_DA_GUARDA_DO_ACERVO]);
+}
+
+/** O primeiro arquivo mudado (de `alterados`) que é código da guarda do acervo ou da medida de porta, ou null. */
+export function codigoDaGuardaMudado(alterados, foto, raiz = '.') {
+  const codigo = codigoDaGuarda(foto, raiz);
+  return [...(alterados ?? [])].sort().find((c) => codigo.has(c)) ?? null;
+}
+
+/** O que a guarda do acervo roda na bateria local: { inteira: arquivo } quando o código dela mudou, ou { pecas } com as peças mudadas. */
+export function guardaDoAcervoLocal(alterados, pecas, foto, raiz = '.') {
+  const arquivo = codigoDaGuardaMudado(alterados, foto, raiz);
+  if (arquivo) return { inteira: arquivo };
+  return { pecas: pecasMudadas(alterados, pecas) };
+}
+
 const git = (raiz, args, input) => spawnSync('git', args, { cwd: raiz, encoding: 'utf8', input, maxBuffer: 1 << 28 });
 
 /* A foto: o blob de cada arquivo rastreado ou solto, com o que está no disco agora (modificado, novo ou apagado). */
@@ -171,15 +203,19 @@ function decidirSemNota(gate, foto, verdes, leituras, raiz) {
     const apagado = codigo.find((c) => !foto[c]);
     if (apagado) return { rodar: true, motivo: `'${apagado}' foi apagado e o grafo de imports não diz mais quem o usava, roda o modo inteiro`, testes: null };
     const foraDoGrafo = mudados.filter((c) => !visivelNoGrafo(c));
-    if (!foraDoGrafo.length) return { rodar: true, motivo: `${mudados.length} arquivo(s) de código mudaram, rodam os testes ligados a eles`, testes: codigo };
     const naoDado = foraDoGrafo.find((c) => !DADOS_LIDOS_PELO_FS.test(c));
     if (naoDado) return { rodar: true, motivo: `'${naoDado}' mudou e nem o grafo de imports nem o registro de leituras o acompanham, roda o modo inteiro`, testes: null };
-    if (!verde.leiturasCompletas || !leituras) return { rodar: true, motivo: `'${foraDoGrafo[0]}' mudou e ainda não há registro de leituras de todos os testes, roda o modo inteiro`, testes: null };
-    const estruturais = foraDoGrafo.filter((c) => !verde.foto[c] || !foto[c]);
-    const queLeem = testesQueLeem(leituras, foraDoGrafo, estruturais).filter((t) => foto[t]);
+    /* O código também é lido pelo `fs`, sem import: medido em 2026-12-03, `tools/ci/geradores-sem-pacote.test.mjs` lê o gerador do
+       dossiê e segue os imports dele pelo texto, e o `vitest related` não o achava quando a cadeia mudou (e03a2d66). Por isso o
+       registro de leituras, que anota a leitura de qualquer arquivo do repositório, `.mjs` e `.js` inclusive, vale para o código
+       mudado como vale para o dado; sem ele completo, roda o modo inteiro. */
+    if (!verde.leiturasCompletas || !leituras) return { rodar: true, motivo: `'${mudados[0]}' mudou e ainda não há registro de leituras de todos os testes, roda o modo inteiro`, testes: null };
+    const lidos = [...codigo, ...foraDoGrafo];
+    const estruturais = lidos.filter((c) => !verde.foto[c] || !foto[c]);
+    const queLeem = testesQueLeem(leituras, lidos, estruturais).filter((t) => foto[t]);
     const testes = [...new Set([...codigo, ...queLeem])];
     if (!testes.length) return { rodar: false, motivo: `nenhum teste lê os ${foraDoGrafo.length} arquivo(s) de dados mudados` };
-    return { rodar: true, motivo: `${codigo.length} arquivo(s) de código mudaram e ${queLeem.length} teste(s) leem os ${foraDoGrafo.length} arquivo(s) de dados mudados`, testes };
+    return { rodar: true, motivo: `${codigo.length} arquivo(s) de código mudaram e ${queLeem.length} teste(s) leem pelo fs os ${lidos.length} arquivo(s) mudados`, testes };
   }
   if (!LE_O_GATE[gate]) return { rodar: true, motivo: 'não declara o que lê' };
   if (verde?.impressao && verde.impressao === impressaoDoGate(gate, foto, raiz)) return { rodar: false, motivo: 'nada do que ele lê mudou desde a última rodada verde' };

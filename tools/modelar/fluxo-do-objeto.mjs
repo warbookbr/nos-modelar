@@ -52,6 +52,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { acaoDaReceita, defeitoDoTextoDeQuem, defeitosAbertos, FORMATO_DE_QUEM } from '../../src/autoria/laco-de-modelagem.js';
+import { nomeiaPessoa } from './quem-decidiu.mjs';
 import { importarReceita, receitaDoModulo } from './importar-receita.mjs';
 import { proximaEtapa } from '../../src/autoria/etapas-de-construcao.js';
 import { acaoDaPeca, decisaoSobreAsParadas, impressaoDasFontes, lerRodadas, medirReceita } from './rodada-de-modelagem.mjs';
@@ -364,10 +365,7 @@ function saidaDaParada(p) {
 
 export const ARQUIVO_SEM_RODADA = 'sem-rodada.json';
 
-/* Quem decidiu tem de ter nome: a ferramenta não prova quem escreveu o arquivo, mas recusa o `por` que nomeia um papel de agente (o modelador, o crítico,
-   o implementador e afins), um modelo de linguagem (opus, sonnet, haiku, gpt, gemini e afins) ou a pessoa sem nome ("a pessoa", "o usuário"). */
-const PAPEL_DE_AGENTE = /(?<![\p{L}\p{N}])(modelador(?:a)?|cr[ií]tic[oa]|agentes?|subagentes?|implementador(?:a)?|desenhista|desenhador(?:a)?|orquestrador(?:a)?|revisor(?:a)?|assistente|claude|ia|llm|modelo|sess[aã]o|bot|opus|sonnet|haiku|fable|gpt\d*|gemini|llama|mistral)(?![\p{L}\p{N}])/iu;
-const PESSOA_SEM_NOME = /^(?:(?:a|o|um|uma)\s+)?(?:pessoa|usu[aá]rio|usu[aá]ria|humano|humana|dono|dona|respons[aá]vel)$/iu;
+/* Quem decidiu tem de ter nome: a regra é a de `quem-decidiu.mjs`, comum às declarações da pessoa que os gates conferem. */
 
 /**
  * A declaração da pessoa de que a receita segue sem rodada (`rodadas/sem-rodada.json`): `{ valida, por, problema }`, ou null sem o arquivo. Vale a
@@ -385,7 +383,7 @@ export function lerDeclaracaoSemRodada(pastaDeRodadas, sha256, { agora = new Dat
   const defeito = typeof por === 'string' ? defeitoDoTextoDeQuem(por, { ate: agora }) : 'não é texto';
   if (defeito) return { valida: false, problema: `${rel(arquivo)}: 'por' recebido ${JSON.stringify(dado.por)} (${defeito}); esperado ${FORMATO_DE_QUEM}, com as palavras da pessoa` };
   const quem = por.slice(0, por.indexOf(','));
-  if (PAPEL_DE_AGENTE.test(quem) || PESSOA_SEM_NOME.test(quem.trim())) return { valida: false, problema: `${rel(arquivo)}: 'por' recebido ${JSON.stringify(dado.por)}, e '${quem.trim()}' não nomeia quem decidiu (é papel de agente, modelo ou "a pessoa" sem nome); esperado o nome de quem decidiu (${FORMATO_DE_QUEM}), que a pessoa confere ao revisar o envio que traz o arquivo` };
+  if (!nomeiaPessoa(quem)) return { valida: false, problema: `${rel(arquivo)}: 'por' recebido ${JSON.stringify(dado.por)}, e '${quem.trim()}' não nomeia quem decidiu (é papel de agente, modelo ou "a pessoa" sem nome); esperado o nome de quem decidiu (${FORMATO_DE_QUEM}), que a pessoa confere ao revisar o envio que traz o arquivo` };
   if (typeof dado.motivo !== 'string' || dado.motivo.trim().length < 3) return { valida: false, problema: `${rel(arquivo)}: falta o 'motivo'; esperado ${molde}` };
   if (dado.receita !== sha256) return { valida: false, problema: `${rel(arquivo)} declara a receita ${String(dado.receita).slice(0, 19)}…, e a de hoje é ${sha256.slice(0, 19)}…; a declaração vale para o texto que a pessoa viu, e a pessoa declara de novo` };
   return { valida: true, por };
@@ -434,13 +432,31 @@ export async function acusacaoSemRodada(receitaAbs, rodadas, pastaDeRodadas, { a
 /**
  * As partes sem rodada dos objetos que o envio mudou: `[{ objeto, peca, motivo, declaracao? }]`. É o gate `rodadas:check`: a conta do
  * `fluxoDoObjeto` (a receita com passos que mudou desde a última rodada, ou sem rodada, e a pessoa não declarou) só dos objetos que
- * `objetosMudadosNoEnvio` acha, para o gate não cobrar o acervo antigo que o envio não tocou. Sem a ref da main, nenhum.
+ * `objetosMudadosNoEnvio` acha, para o gate não cobrar o acervo antigo que o envio não tocou, fora o objeto cuja mudança é só de porta
+ * (`soDePorta: false` desliga a isenção; `isentosDoEnvio`, um Map, recebe os isentos com o motivo). Sem a ref da main, nenhum.
  */
-export async function partesSemRodadaNoEnvio(raiz = REPO, { ref = 'origin/main' } = {}) {
+export async function partesSemRodadaNoEnvio(raiz = REPO, { ref = 'origin/main', soDePorta = true, isentosDoEnvio = null } = {}) {
   const achadas = [];
   const mudadosNoEnvio = arquivosMudadosNoEnvio(raiz, { ref });
+  const acervo = join(raiz, 'procedural/pecas');
+  /* Só o objeto com alguma parte que a conta acusaria sem as etapas (`acusacaoSemRodada`, que não mede a montagem) pode ser cobrado: a
+     etapa fixa só tira parte da conta. O objeto sem nenhuma não executa receita para a isenção nem mede as etapas. */
+  const candidatos = [];
   for (const objeto of objetosMudadosNoEnvio(raiz, { ref })) {
-    const fluxo = await fluxoDoObjeto(join(raiz, 'procedural/pecas', objeto), { acervo: join(raiz, 'procedural/pecas'), mudadosNoEnvio });
+    for (const p of pecasDoObjeto(join(acervo, objeto)).filter((x) => x.receita)) {
+      const pastaRodadas = join(p.dir, 'rodadas');
+      if (await acusacaoSemRodada(p.receita, lerRodadas(p.ref, { pasta: pastaRodadas }), pastaRodadas, { mudadosNoEnvio, acervo })) { candidatos.push(objeto); break; }
+    }
+  }
+  /* A mudança só de porta (decisão da pessoa de 2026-12-04): o objeto cujas receitas, executadas na base e agora, dão a mesma impressão
+     sem `portas` e `facesDasPortas` e os mesmos dados fora de PASSOS não leva rodada (`mudanca-so-de-porta.mjs`, importado só aqui porque
+     executa as receitas). A pergunta é feita só pelos candidatos. */
+  const isentos = soDePorta && candidatos.length
+    ? await (await import('./mudanca-so-de-porta.mjs')).isentosSoDePorta(raiz, { ref, mudados: mudadosNoEnvio, objetos: candidatos })
+    : new Map();
+  for (const [o, motivo] of isentos) isentosDoEnvio?.set(o, motivo);
+  for (const objeto of candidatos.filter((o) => !isentos.has(o))) {
+    const fluxo = await fluxoDoObjeto(join(acervo, objeto), { acervo, mudadosNoEnvio });
     for (const p of fluxo.pecas.filter((x) => x.semRodada)) achadas.push({ objeto, peca: p.peca, ...p.semRodada });
   }
   return achadas;
@@ -638,9 +654,11 @@ async function rodadasDoEnvio(opcoes, ambiente) {
     if (pedida || ambiente.CI) return { codigo: pedida ? 2 : 1, texto: `rodadas:check FALHOU — sem a ref ${JSON.stringify(ref)} ou sem base comum com HEAD, nada a medir; no CI ou com --base explícito a medida é obrigatória. Rode git fetch origin main.` };
     return { codigo: 0, texto: `rodadas:check — sem a ref ${JSON.stringify(ref)}, nada a medir; passa fora do CI. Para medir, rode git fetch origin main ou passe --base=<ref da main>.` };
   }
-  const achadas = await partesSemRodadaNoEnvio(raiz, { ref });
-  if (!achadas.length) return { codigo: 0, texto: `rodadas:check ok — nenhuma parte sem rodada nos objetos que o envio mudou (medido desde a base comum com ${ref}).` };
-  return { codigo: 1, texto: `rodadas:check FALHOU — ${achadas.length} parte(s) sem rodada em objeto que o envio mudou:\n${achadas.map((a) => `  ${a.objeto}/${a.peca}: ${a.motivo}${a.declaracao ? ` (declaração que não vale: ${a.declaracao})` : ''}`).join('\n')}\nRegistre a rodada da peça (o comando está acima) ou a pessoa decide declará-la em rodadas/${ARQUIVO_SEM_RODADA}, com o nome dela no \`por\`: a ferramenta não prova quem escreveu o arquivo, e o envio que o traz precisa estar no território de um plano ativo (\`territorio:check\`) e é conferido pela pessoa.` };
+  const isentos = new Map();
+  const achadas = await partesSemRodadaNoEnvio(raiz, { ref, isentosDoEnvio: isentos });
+  const soDePorta = isentos.size ? `\nsó de porta, sem rodada: ${[...isentos].map(([o, m]) => `${o} (${m})`).join('; ')}` : '';
+  if (!achadas.length) return { codigo: 0, texto: `rodadas:check ok — nenhuma parte sem rodada nos objetos que o envio mudou (medido desde a base comum com ${ref}).${soDePorta}` };
+  return { codigo: 1, texto: `rodadas:check FALHOU — ${achadas.length} parte(s) sem rodada em objeto que o envio mudou:\n${achadas.map((a) => `  ${a.objeto}/${a.peca}: ${a.motivo}${a.declaracao ? ` (declaração que não vale: ${a.declaracao})` : ''}`).join('\n')}\nRegistre a rodada da peça (o comando está acima) ou a pessoa decide declará-la em rodadas/${ARQUIVO_SEM_RODADA}, com o nome dela no \`por\`: a ferramenta não prova quem escreveu o arquivo, e o envio que o traz precisa estar no território de um plano ativo (\`territorio:check\`) e é conferido pela pessoa.${soDePorta}` };
 }
 
 /** A linha de comando: devolve `{ codigo, texto }` sem sair do processo. */

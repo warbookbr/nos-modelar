@@ -141,7 +141,9 @@ export function criarPonteDaCaptura({
     /* A vista de corte: `{ eixo, posicao, lado }` liga, `null` desliga, sem argumento só lê. O lado (`mais` ou `menos` do eixo)
        fica translúcido e o outro lado, normal. Devolve o corte em vigor; pedido inválido lança. */
     corte: (pedido) => (pedido === undefined ? cena.corte : cena.definirCorte(pedido)),
-    carregarPayloadSessao: (payload) => sincronizador.definirPayload(payload),
+    /* `{ comoNova: true }`: a sessão nova da mesma peça, que a captura da abertura compartilhada (o residente) manda à página já aberta,
+       entra como numa página nova: a peça é encaixada no estúdio e enquadrada de novo, e não herda nada da anterior */
+    carregarPayloadSessao: (payload, opcoes = {}) => sincronizador.definirPayload(payload, opcoes),
     estado: () => ({
       peca: estado.obter('nomePeca'),
       ...(cena.controlador ? cena.controlador.estado() : {}),

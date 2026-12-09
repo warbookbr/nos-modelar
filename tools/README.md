@@ -28,6 +28,7 @@ Quem trabalha chama, com `npm run <comando> -- <argumentos>`; a que não tem com
 | `capacidade` | Lista os ajudantes de gaiola e imprime a ficha de um deles, recortada do cabeçalho do arquivo. |
 | `casamento:vista` | Duas medidas do modelo contra a imagem de referência numa vista, as duas tiradas da malha e não de uma captura com luz. |
 | `comecar` | A entrada por intenção: dado o roteiro, diz o que ler, a skill, os comandos e o passo seguinte. |
+| `comparar:lado` | A imagem de referência em cima e a vista do modelo embaixo, na mesma escala e alinhadas por uma régua de dois pontos, com pontos numerados nas duas metades. |
 | `conferir:referencia` | Desvio em MILÍMETRO entre a silhueta lateral de partes de uma peça e a borda correspondente de uma foto de referência. |
 | `conferir:juntas` | Mede o vão de contato e a interferência nas interfaces entre os componentes de uma peça. |
 | `malha:conferir` | Imprime a topologia da malha de uma receita, com os avisos do motor. |
@@ -87,11 +88,13 @@ Quem trabalha chama, com `npm run <comando> -- <argumentos>`; a que não tem com
 | `raio:aresta` | Mede o raio de cada aresta de caráter de uma peça, sobre a malha final. |
 | `ramos:parados` | Lista os ramos do remoto com commits fora da main, a data do último e se o CI os recusaria hoje. |
 | `receita:esqueleto` | O esqueleto da receita de uma peça que ainda vai ser alinhada. |
+| `reconstruir` | Refaz peças do zero e dá o tempo de carga, geração e execução, a impressão do neutro (o portão de regressão do acervo) e o perfil de CPU por passo e por função. |
 | `silhueta:referencia` | Do contorno de uma imagem ao arquivo de trechos que silhueta:desvio lê, em milímetro e nos eixos do modelo. |
 | `node tools/modelar/regravar-ajustes-de-curva.mjs` | Refaz os ajustes de curva lisa de que uma receita precisa e grava o resultado ao lado dela. |
 | `costura:registrada` | Compara a costura que cada unir da receita registra com a costura geométrica da malha que ele entrega, e sai com 1 na aresta perdida ou de sobra. |
 | `reguas:malha:acervo` | Roda as três réguas de malha sobre o acervo inteiro e imprime a tabela. |
 | `crista:regularidade` | Percorre cada crista da superfície de subdivisão e acusa onde o que ela mede varia de repente, com a posição em mm. |
+| `residente` | Mantém vivo, para uma cópia do repositório, o que o descrever, a guarda e a captura da bancada pagariam a cada comando, e encerra sozinho. |
 | `esboco:nucleo` | Faz a cópia isolada achar na raiz do repositório principal o pacote que ela não tem. |
 | `retrato:acervo` | Mede cada peça do acervo e compara dois retratos, para saber o que uma mudança no núcleo fez com as peças que já estavam aprovadas. |
 | `rodada` | Mede a receita, registra a rodada do laço de modelagem com a decisão da pessoa e diz a próxima ação. |
@@ -127,6 +130,7 @@ A bateria (`npm run gates`) ou o CI chama, e cada uma roda sozinha para conferir
 - `mapa/citacoes.mjs`
 - `mapa/decisoes.mjs`
 - `mapa/estrutura-docs.mjs`
+- `mapa/instrucoes-curtas.mjs`
 - `mapa/leitura-obrigatoria.mjs`
 - `mapa/links.mjs`
 - `mapa/mapa.mjs`
@@ -153,6 +157,7 @@ A bateria (`npm run gates`) ou o CI chama, e cada uma roda sozinha para conferir
 - `modelar/guardas/guarda-temas-e-visoes.mjs`
 - `modelar/guardas/guarda-tempo-do-descrever.mjs`
 - `modelar/guardas/rodar-guardas.mjs`
+- `modelar/guardas/superficie-em-funcao.mjs`
 - `modelar/origens-check.mjs`
 - `reguas-de-texto/reguas-de-texto.mjs`
 - `testes-lentos.mjs`
