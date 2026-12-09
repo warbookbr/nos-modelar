@@ -737,7 +737,13 @@ function formatarNaForma(mapa, { curta, passosCompactos, tabelaCompacta = false,
       }
     }
     const valores = mapa.valores.filter((v) => v.arquivo === f.arquivo).map((v) => `${v.linha} ${v.nome}`);
-    if (multi && valores.length && valoresContados) saida.push(`     valores: ${valores.length}, de ${valores[0]} a ${valores.at(-1)}`);
+    if (multi && valores.length && valoresContados) {
+      /* um valor só não pede "de A a A"; e a contagem cabe no fim da linha do arquivo quando a largura deixa, para o mapa da receita grande não gastar uma linha com ela */
+      const texto = `valores: ${valores.length === 1 ? valores[0] : `${valores.length}, de ${valores[0]} a ${valores.at(-1)}`}`;
+      const ultima = saida.length - 1;
+      if (`${saida[ultima]} · ${texto}`.length <= LARGURA) saida[ultima] = `${saida[ultima]} · ${texto}`;
+      else saida.push(`     ${texto}`);
+    }
     else if (multi && valores.length) saida.push(...linhasCompactas('     valores: ', valores, '         '));
   }
   if (!multi && mapa.valores.length) saida.push(...linhasCompactas('valores: ', mapa.valores.map((v) => `${v.linha} ${v.nome}`)));
