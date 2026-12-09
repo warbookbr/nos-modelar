@@ -451,6 +451,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+
+      # O dossiê, que este passo refaz depois de juntar a main andada, executa as receitas, e o núcleo importa pacote do npm
+      # (`earcut`, desde 2026-12-07): sem as dependências o dossiê do furgão e do carro-quadrado falhou em 2026-12-09.
+      - name: Instala as dependências
+        run: npm ci --no-audit --no-fund
 
       # Com a main andada por outra sessão, o passo junta a main ao ramo, refaz os arquivos gerados (o mapa, os planos
       # ativos, o índice do banco de provas, que não pedem dependência), envia o ramo e dispara o CI de novo sobre a junção,
