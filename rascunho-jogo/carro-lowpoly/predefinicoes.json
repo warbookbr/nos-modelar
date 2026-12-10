@@ -80,7 +80,8 @@
         "grade": "carvao"
       },
       "paraChoqueAltura": 332,
-      "estiloDaRoda": "raios"
+      "estiloDaRoda": "raios",
+      "capoContinuo": false
     }
   },
   "perua-quadrada": {
@@ -118,9 +119,9 @@
       "folgaDaRoda": 50,
       "cuboRaio": 105,
       "farolX0": 360,
-      "farolX1": 586,
-      "farolAltura": 160,
-      "farolY1": 748,
+      "farolX1": 626,
+      "farolAltura": 200,
+      "farolY1": 760,
       "lanternaX0": 515,
       "lanternaX1": 605,
       "lanternaAltura": 200,
@@ -138,7 +139,8 @@
         "lanternas": "vermelho",
         "forro": "carvao"
       },
-      "estiloDaRoda": "aco"
+      "estiloDaRoda": "aco",
+      "farolMoldura": 10
     }
   },
   "hatch-compacto": {
@@ -191,7 +193,7 @@
         "lanternas": "vermelho"
       },
       "estiloDaRoda": "raios",
-      "chanfroDoNariz": 40,
+      "chanfroDoNariz": 20,
       "farolAltura": 100,
       "farolX0": 330,
       "farolX1": 650,
@@ -259,7 +261,7 @@
       },
       "quedaDoTeto": 120,
       "estiloDaRoda": "liga",
-      "chanfroDoNariz": 40,
+      "chanfroDoNariz": 20,
       "farolMoldura": 8
     }
   }

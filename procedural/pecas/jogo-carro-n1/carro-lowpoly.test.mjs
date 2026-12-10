@@ -170,6 +170,37 @@ describe('os carros do jogo', () => {
   });
   it('recusa relevo de capô com estilo que não existe e farol acima da borda chanfrada', () => {
     expect(erros({ extras: { capo: { estilo: 'xis' } } })).toMatch(/vinco.*nervuras/);
-    expect(erros({ chanfroDoNariz: 60, farolY1: 780 })).toMatch(/farol/);
+    expect(erros({ chanfroDoNariz: 15, farolY1: 5000 })).toMatch(/farol/);
+  });
+  /* maior desvio (mm) do topo do capô em relação à reta do pé do para-brisa até o começo do chanfro: degrau, patamar ou queda no meio aparecem aqui */
+  const desvioDoCapo = (r) => {
+    const corpo = triangulosDaReceita(r).tris.filter((x) => x.parte === 'carroceria');
+    const zNariz = Math.max(...corpo.flatMap((t) => t.p.map((q) => q[2])));
+    const zPe = r.PARAMS.comprimento / 2 - r.PARAMS.parabrisaPe;
+    const topoPorZ = new Map();
+    for (const t of corpo)
+      for (const q of t.p) if (q[2] <= zNariz - 25 && q[2] >= zPe - 1 && (q[2] > zNariz - 120 || q[1] > r.PARAMS.alturaNariz + 5)) topoPorZ.set(Math.round(q[2]), Math.max(topoPorZ.get(Math.round(q[2])) ?? -Infinity, q[1]));
+    const pts = [...topoPorZ].sort((a, b) => a[0] - b[0]);
+    const [a, z] = [pts[0], pts[pts.length - 1]];
+    return Math.max(...pts.map(([zz, y]) => Math.abs(y - (a[1] + ((z[1] - a[1]) * (zz - a[0])) / (z[0] - a[0])))));
+  };
+  it('o capô do n2 e do n3 é uma rampa contínua do pé do para-brisa ao nariz, sem degrau maior que 15 mm e com chanfro de até 20 mm', () => {
+    for (const r of [n2, n3]) {
+      expect(desvioDoCapo(r)).toBeLessThanOrEqual(15);
+      expect(r.PARAMS.chanfroDoNariz).toBeLessThanOrEqual(20);
+    }
+  });
+  it('com capoContinuo: false o degrau antigo volta, e o teste de continuidade o pega', () => {
+    expect(desvioDoCapo(gerarCarroDaPredefinicao('hatch-compacto', { capoContinuo: false }))).toBeGreaterThan(15);
+  });
+  it('recusa chanfro do nariz acima de 20 mm e tomada de ar com capô contínuo', () => {
+    expect(erros({ chanfroDoNariz: 40 })).toMatch(/chanfroDoNariz/);
+    expect(erros({ extras: { tomadaDeAr: true } })).toMatch(/capoContinuo/);
+  });
+  it('o farol do n1 tem 200 mm de altura e não passa da borda do nariz', () => {
+    const tris = triangulosDaReceita(n1).tris;
+    const f = caixa(tris.filter((t) => t.parte === 'farolDir'));
+    expect(f.y[1] - f.y[0]).toBeCloseTo(200, 0);
+    expect(f.y[1]).toBeLessThanOrEqual(n1.PARAMS.alturaNariz);
   });
 });

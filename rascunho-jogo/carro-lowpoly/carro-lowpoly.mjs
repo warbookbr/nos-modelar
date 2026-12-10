@@ -25,9 +25,9 @@ export const PADROES = {
   nome: 'carro-lowpoly',
   traseira: 'hatch',
   comprimento: 4000, largura: 1680, altura: 1450, entreEixos: 2400, balancoDianteiro: null, balancoTraseiro: null,
-  alturaSoleira: 255, alturaSoleiraTras: null, alturaCintura: 930, alturaCapo: 880, alturaNariz: null, capoRampa: 260, degrauDoCapo: 220,
+  alturaSoleira: 255, alturaSoleiraTras: null, alturaCintura: 930, alturaCapo: 880, alturaNariz: null, capoRampa: 260, degrauDoCapo: 220, capoContinuo: true,
   parabrisaPe: 1250, parabrisaInclinacao: 55, colunaB: 2700, larguraColunaA: 90, larguraColunaB: 140, colunaC: null, larguraColunaC: 90,
-  tetoFim: 3500, vidroTraseiroInclinacao: 30, afunilamentoEstufa: 110, ombro: 40, moldura: 75, chanfroDoTeto: 0,
+  tetoFim: 3500, vidroTraseiroInclinacao: 30, afunilamentoEstufa: 110, ombro: 40, moldura: 75, molduraDoPe: 10, chanfroDoTeto: 0,
   caimentoDaTampa: null, tampaInicio: null, quedaDoTeto: 0, alturaCacamba: 260,
   estreitamentoFrente: 80, estreitamentoTras: 60,
   rodaDiametro: 600, rodaLargura: 200, rodaLados: 16, rodaChanfro: null, folgaDaRoda: 40, raioDoArco: null, arcoLados: 12,
@@ -372,6 +372,7 @@ export function resolverCarro(entrada = {}) {
   }
   if (extras.tomadaDeAr) {
     const t = extras.tomadaDeAr;
+    if (perfil.continuo) erros.push('extras.tomadaDeAr pede trecho plano de capô: use capoContinuo: false');
     const d0 = t.inicio ?? salF + P.capoRampa + 120;
     const d1 = t.fim ?? Math.max(d0 + 300, perfil.paraBrisaPe - 160);
     C.tomada = { d0, d1, altura: t.altura ?? 80, rampa: t.rampa ?? 90, mF: t.meiaLarguraFrente ?? 200, mT: t.meiaLarguraTras ?? 230 };
@@ -392,7 +393,8 @@ export function resolverCarro(entrada = {}) {
     if (!perfil.yCapoEm) erros.push('extras.capo precisa do perfil por parâmetros (não vale com pranchaLateral)');
     else {
       C.capoExtra = { estilo, altura: c.altura ?? 12, largura: c.largura ?? (estilo === 'vinco' ? 70 : 40), afastamento: c.afastamento ?? 150 };
-      if (perfil.capoFimZ - perfil.zFimCapo < 300) erros.push(`extras.capo: o capô tem só ${Math.round(perfil.capoFimZ - perfil.zFimCapo)} mm de trecho plano, e o relevo pede 300 mm`);
+      const trecho = zF - P.chanfroDoNariz - 100 - perfil.zFimCapo;
+      if (trecho < 300) erros.push(`extras.capo: o capô tem só ${Math.round(trecho)} mm para o relevo, e ele pede 300 mm`);
     }
   }
   if (extras.grade) {
@@ -428,7 +430,13 @@ function perfilParametrico(C, erros) {
   const zRR = zd(P.tetoFim);
   const capoFimZ = zF - P.capoRampa;
   const degrau = capo < cintura ? P.degrauDoCapo : 0;
-  if (!(zA0 + degrau < capoFimZ - 60)) {
+  const continuo = P.capoContinuo && capo < cintura;
+  if (continuo) {
+    if (!(zA0 < zF - 500)) {
+      erros.push(`com capoContinuo o capô vai do pé do para-brisa (${P.parabrisaPe} mm da frente) à ponta numa rampa só e precisa de pelo menos 500 mm: recue parabrisaPe ou use capoContinuo: false`);
+      return null;
+    }
+  } else if (!(zA0 + degrau < capoFimZ - 60)) {
     erros.push(`para-brisa começa antes do fim do capô: parabrisaPe (${P.parabrisaPe} mm da frente) pede capô de pelo menos ${Math.round(C.salF + P.capoRampa + degrau + 60)} mm (capoRampa ${P.capoRampa} mm${degrau ? `, degrauDoCapo ${degrau} mm` : ''})`);
     return null;
   }
@@ -482,10 +490,15 @@ function perfilParametrico(C, erros) {
     return null;
   }
   const chN = P.chanfroDoNariz;
-  if (!(chN >= 0 && chN <= 100 && chN < P.capoRampa / 2 && nariz - chN > soleira + 120)) { erros.push(`chanfroDoNariz (${chN} mm) fora do possível: de 0 a 100 mm, menor que metade da capoRampa (${P.capoRampa} mm) e deixando a frente a mais de 120 mm da soleira`); return null; }
-  const yCapoEm = (z) => (z >= capoFimZ ? capo : nariz + ((capo - nariz) * (zF - z)) / P.capoRampa);
-  const topo = chN > 0 ? [[zF, nariz - chN], [zF - chN, yCapoEm(zF - chN)], [capoFimZ, capo]] : [[zF, nariz], [capoFimZ, capo]];
-  if (degrau) topo.push([zA0 + degrau, capo]);
+  if (!(chN >= 0 && chN <= 20 && (continuo || chN < P.capoRampa / 2) && nariz - chN > soleira + 120)) { erros.push(`chanfroDoNariz (${chN} mm) fora do possível: de 0 a 20 mm (só a quina da borda dianteira, sem patamar) e deixando a frente a mais de 120 mm da soleira`); return null; }
+  const yCapoEm = continuo
+    ? (z) => nariz + ((cintura - nariz) * (zF - z)) / (zF - zA0)
+    : (z) => (z >= capoFimZ ? capo : nariz + ((capo - nariz) * (zF - z)) / P.capoRampa);
+  const topo = chN > 0 ? [[zF, nariz - chN], [zF - chN, yCapoEm(zF - chN)]] : [[zF, nariz]];
+  if (!continuo) {
+    topo.push([capoFimZ, capo]);
+    if (degrau) topo.push([zA0 + degrau, capo]);
+  }
   topo.push([zA0, cintura]);
   if (tipo === 'picape') {
     topo.push([zFoot, cintura], [zFoot, yTampaTopo]);
@@ -530,10 +543,10 @@ function perfilParametrico(C, erros) {
   if (erros.length) return null;
 
   return {
-    zA0, zRF, zRR, zFoot, yFoot, aFront, aRear, cabine: cabinePts, lado, yNariz: nariz, yTampaTopo, tetoInicio: tetoIniD, tetoFimD: P.tetoFim, paraBrisaPe: P.parabrisaPe, queda, yCapoEm, capoFimZ, zFimCapo: zA0 + degrau,
+    zA0, zRF, zRR, zFoot, yFoot, aFront, aRear, cabine: cabinePts, lado, yNariz: nariz, yTampaTopo, tetoInicio: tetoIniD, tetoFimD: P.tetoFim, paraBrisaPe: P.parabrisaPe, queda, yCapoEm, capoFimZ, continuo, zFimCapo: continuo ? zA0 + 120 : zA0 + degrau,
     pA, centro, janelaFrente, janelaTras: temJanelaTras ? janelaTras : null, nomeJanelaFrente: null, nomeJanelaTras: null, wB, wTeto: wB - afun, meiaLarguraTeto: wB - afun,
     arcoD: null, arcoT: null, ladoLimites: null, zBfrente, zBtras,
-    yJanelaBase: yWb, yJanelaTopo: yWt, yParabrisa: [cintura + mo, altura - mo - 20], yTraseiro: [Math.max(yFoot, cintura) + mo, yRR - mo - 20], tipo, cabineBaseY: cintura,
+    yJanelaBase: yWb, yJanelaTopo: yWt, yParabrisa: [cintura + P.molduraDoPe, altura - mo - 20], yTraseiro: [Math.max(yFoot, cintura) + mo, yRR - mo - 20], tipo, cabineBaseY: cintura,
   };
 }
 
@@ -566,7 +579,7 @@ function perfilDaPrancha(C, erros) {
     tetoInicio: C0 / 2 - bF[0], tetoFimD: C0 / 2 - bR[0], paraBrisaPe: C0 / 2 - aF[0],
     pA: aF, centro: [(bF[0] + bR[0]) / 2, (cintura + altura) / 2], janelaFrente: pr.janelaFrente, janelaTras: pr.janelaTras, nomeJanelaFrente: pr.nomeJanelaFrente, nomeJanelaTras: pr.nomeJanelaTras,
     wB, wTeto: wB - afun, meiaLarguraTeto: wB - afun, arcoD: pr.arcoD, arcoT: pr.arcoT, ladoLimites: [zT, zF],
-    yJanelaBase: yWb, yJanelaTopo: yWt, yParabrisa: [cintura + mo, altura - mo - 20], yTraseiro: [aR[1] + mo, altura - mo - 20], tipo: P.traseira, cabineBaseY: cintura,
+    yJanelaBase: yWb, yJanelaTopo: yWt, yParabrisa: [cintura + P.molduraDoPe, altura - mo - 20], yTraseiro: [aR[1] + mo, altura - mo - 20], tipo: P.traseira, cabineBaseY: cintura,
     zFrente, zTras, R,
     soleira,
   };
@@ -749,9 +762,9 @@ function derivarFormas(C) {
     const zFim = V.zFimCapo;
     const xs = c.estilo === 'vinco' ? [0] : [-c.afastamento, c.afastamento];
     const topoPts = [[zIni, V.yCapoEm(zIni) + c.altura]];
-    if (V.capoFimZ < zIni && V.capoFimZ > zFim) topoPts.push([V.capoFimZ, capo + c.altura]);
-    topoPts.push([zFim, capo + c.altura]);
-    const perfilLado = [...topoPts, [zFim, capo - 30], [zIni, V.yCapoEm(zIni) - 30]];
+    if (!V.continuo && V.capoFimZ < zIni && V.capoFimZ > zFim) topoPts.push([V.capoFimZ, capo + c.altura]);
+    topoPts.push([zFim, V.yCapoEm(zFim) + c.altura]);
+    const perfilLado = [...topoPts, [zFim, V.yCapoEm(zFim) - 30], [zIni, V.yCapoEm(zIni) - 30]];
     xs.forEach((xc, i) => {
       formas.push({
         nome: c.estilo === 'vinco' ? 'capoVinco' : `capoNervura${i + 1}`, tipo: 'vistas', material: mat('capo'),
