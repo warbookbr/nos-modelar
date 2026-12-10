@@ -138,9 +138,9 @@
     {
       "peca": "jogo-casa-jogador",
       "receita": "procedural/pecas/jogo-casa-jogador/receita.js",
-      "commit": "49050919cd953544cb56fc64d7268cc2e0198dad",
-      "triangulos": 708,
-      "kb": 29.01,
+      "commit": "f08f27ac36ea2031b0d5bfdc0f9fb60c914891ac",
+      "triangulos": 996,
+      "kb": 32.45,
       "cores": [
         "#634632",
         "#966A4A",
@@ -195,6 +195,42 @@
         "ancora-mesa",
         "ancora-porta",
         "ancora-telhado"
+      ]
+    },
+    {
+      "peca": "jogo-casa-jogador-fachada",
+      "receita": "procedural/pecas/jogo-casa-jogador-fachada/receita.js",
+      "commit": "f08f27ac36ea2031b0d5bfdc0f9fb60c914891ac",
+      "triangulos": 672,
+      "kb": 18.98,
+      "cores": [
+        "#966A4A",
+        "#E9E0CE"
+      ],
+      "partes": [
+        "direitaA",
+        "direitaB",
+        "direitaPeitoral",
+        "direitaVerga",
+        "frenteA",
+        "frenteB",
+        "frenteC",
+        "frentePeitoral",
+        "frenteSobrePorta",
+        "frenteVerga",
+        "molduraDireitaBaixo",
+        "molduraDireitaCima",
+        "molduraDireitaCruz",
+        "molduraDireitaDir",
+        "molduraDireitaEsq",
+        "molduraFrenteBaixo",
+        "molduraFrenteCima",
+        "molduraFrenteCruz",
+        "molduraFrenteDir",
+        "molduraFrenteEsq"
+      ],
+      "ancoras": [
+        "ancora-assento"
       ]
     },
     {
