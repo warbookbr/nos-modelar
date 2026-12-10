@@ -1,0 +1,3 @@
+# Alvo: gôndola de supermercado
+
+Medida de mercado: gôndola de um lado só de 1,2 m de largura, 1,6 m de altura e 0,5 m de fundo, com base e rodapé, painel de fundo, duas laterais e topo. Três prateleiras de 6 posições, a 0,4 m, 0,8 m e 1,2 m do chão; o vão de 0,3 m acima de cada tabuleiro cabe o produto mais alto (0,25 m, 0,08 m de diâmetro), e as posições ficam a 0,18 m uma da outra. O exagero cartoon fica na espessura das peças e nos chanfros, não na altura. Cada prateleira tem um tabuleiro e uma borda frontal em cor de destaque que segura os produtos. Frente em +Z. Cores da paleta do jogo: branco quente (estrutura), cinza claro (base e tabuleiros) e laranja (bordas). Sem marca nem texto e sem imagem de terceiro: a forma vem da descrição.
