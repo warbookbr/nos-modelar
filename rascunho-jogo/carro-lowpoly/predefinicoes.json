@@ -36,7 +36,6 @@
       "rodaChanfro": 24,
       "folgaDaRoda": 40,
       "arcoLados": 12,
-      "aro": "raios",
       "cuboRaio": 62,
       "cuboLados": 16,
       "alturaParaChoqueBaixo": 413,
@@ -80,7 +79,8 @@
         "forro": "carvao",
         "grade": "carvao"
       },
-      "paraChoqueAltura": 332
+      "paraChoqueAltura": 332,
+      "estiloDaRoda": "raios"
     }
   },
   "perua-quadrada": {
@@ -116,12 +116,11 @@
       "rodaLargura": 190,
       "rodaLados": 16,
       "folgaDaRoda": 50,
-      "aro": "cubo",
       "cuboRaio": 105,
-      "farolX0": 355,
-      "farolX1": 605,
-      "farolAltura": 130,
-      "farolY1": 770,
+      "farolX0": 360,
+      "farolX1": 586,
+      "farolAltura": 160,
+      "farolY1": 748,
       "lanternaX0": 515,
       "lanternaX1": 605,
       "lanternaAltura": 200,
@@ -134,11 +133,12 @@
         "vidros": "carvao",
         "paraChoques": "carvao",
         "pneus": "carvao",
-        "aros": "terra",
-        "farois": "amarelo",
+        "aros": "cinza-cubo",
+        "farois": "branco-quente",
         "lanternas": "vermelho",
         "forro": "carvao"
-      }
+      },
+      "estiloDaRoda": "aco"
     }
   },
   "hatch-compacto": {
@@ -171,10 +171,15 @@
       "rodaLargura": 190,
       "rodaLados": 16,
       "folgaDaRoda": 40,
-      "aro": "cubo",
       "cuboRaio": 105,
       "extras": {
-        "retrovisores": true
+        "retrovisores": true,
+        "capo": {
+          "estilo": "nervuras"
+        },
+        "grade": {
+          "friso": true
+        }
       },
       "cores": {
         "carroceria": "azul-escuro",
@@ -182,9 +187,15 @@
         "paraChoques": "carvao",
         "pneus": "carvao",
         "aros": "cinza-cubo",
-        "farois": "amarelo",
+        "farois": "branco-quente",
         "lanternas": "vermelho"
-      }
+      },
+      "estiloDaRoda": "raios",
+      "chanfroDoNariz": 40,
+      "farolAltura": 100,
+      "farolX0": 330,
+      "farolX1": 650,
+      "farolY1": 700
     }
   },
   "hatch-moderno": {
@@ -198,11 +209,11 @@
       "balancoDianteiro": 800,
       "alturaSoleira": 255,
       "alturaCintura": 990,
-      "alturaCapo": 790,
-      "alturaNariz": 700,
+      "alturaCapo": 770,
+      "alturaNariz": 680,
       "capoRampa": 300,
       "degrauDoCapo": 200,
-      "parabrisaPe": 1500,
+      "parabrisaPe": 1600,
       "parabrisaInclinacao": 62,
       "larguraColunaA": 90,
       "colunaB": 3000,
@@ -217,18 +228,23 @@
       "rodaLargura": 200,
       "rodaLados": 16,
       "folgaDaRoda": 40,
-      "aro": "cubo",
       "cuboRaio": 110,
-      "farolAltura": 60,
-      "farolX0": 150,
+      "farolAltura": 44,
+      "farolX0": 330,
       "farolX1": 770,
-      "farolY1": 680,
+      "farolY1": 632,
       "lanternaAltura": 60,
       "lanternaX0": 100,
       "lanternaX1": 760,
       "lanternaY1": 900,
       "extras": {
-        "retrovisores": true
+        "retrovisores": true,
+        "capo": {
+          "estilo": "vinco"
+        },
+        "grade": {
+          "friso": true
+        }
       },
       "cores": {
         "carroceria": "branco-quente",
@@ -237,10 +253,14 @@
         "paraChoques": "carvao",
         "pneus": "carvao",
         "aros": "cinza-cubo",
-        "farois": "branco-vivo",
-        "lanternas": "vermelho"
+        "farois": "branco-quente",
+        "lanternas": "vermelho",
+        "aroBorda": "carvao"
       },
-      "quedaDoTeto": 120
+      "quedaDoTeto": 120,
+      "estiloDaRoda": "liga",
+      "chanfroDoNariz": 40,
+      "farolMoldura": 8
     }
   }
 }

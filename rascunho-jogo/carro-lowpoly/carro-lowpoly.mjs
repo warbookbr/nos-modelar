@@ -31,22 +31,23 @@ export const PADROES = {
   caimentoDaTampa: null, tampaInicio: null, quedaDoTeto: 0, alturaCacamba: 260,
   estreitamentoFrente: 80, estreitamentoTras: 60,
   rodaDiametro: 600, rodaLargura: 200, rodaLados: 16, rodaChanfro: null, folgaDaRoda: 40, raioDoArco: null, arcoLados: 12,
-  aro: 'cubo', cuboRaio: null, cuboLados: 12, pneuFaceExterna: null,
+  estiloDaRoda: 'aco', aroRaio: null, rodaRaios: null, cuboRaio: null, cuboLados: 12, pneuFaceExterna: null,
   paraChoqueAltura: 135, alturaParaChoqueBaixo: null, paraChoqueSalienciaFrente: 50, paraChoqueSalienciaTras: 50, paraChoqueFrenteGiro: 0,
-  farolX0: null, farolX1: null, farolAltura: 110, farolY1: null, farolEsp: 14,
+  farolX0: null, farolX1: null, farolAltura: 110, farolY1: null, farolEsp: 5, farolMoldura: 12, piscaLargura: 60, chanfroDoNariz: 0,
   lanternaX0: null, lanternaX1: null, lanternaAltura: 110, lanternaY1: null, lanternaEsp: 12,
-  extras: { retrovisores: true, grade: false, paraLamas: false, tomadaDeAr: false, bagageiro: false },
+  extras: { retrovisores: true, grade: false, paraLamas: false, tomadaDeAr: false, bagageiro: false, capo: false },
   cores: {},
   pranchaLateral: null,
   pranchaCamadas: null, toleranciaDaPrancha: 2,
 };
 
 const CORES_PADRAO = {
-  carroceria: 'vermelho', vidros: 'carvao', pneus: 'preto-vivo', aros: 'cinza-cubo', farois: 'amarelo', lanternas: 'vermelho', forro: 'carvao',
+  carroceria: 'vermelho', vidros: 'carvao', pneus: 'preto-vivo', aros: 'cinza-cubo', aroBorda: null, porcas: 'carvao', farois: 'branco-quente', farolMoldura: 'carvao', pisca: 'laranja', friso: 'cinza-cubo', capo: null, lanternas: 'vermelho', forro: 'carvao',
   teto: null, paraChoques: null, paraLamas: null, retrovisores: null, tomadaDeAr: null, bagageiro: 'carvao', grade: 'carvao', cacamba: null,
 };
-const CORES_QUE_HERDAM = { teto: 'carroceria', paraChoques: 'carroceria', paraLamas: 'carroceria', retrovisores: 'carroceria', tomadaDeAr: 'carroceria', cacamba: 'carroceria' };
-const EXTRAS = ['retrovisores', 'grade', 'paraLamas', 'tomadaDeAr', 'bagageiro'];
+const CORES_QUE_HERDAM = { teto: 'carroceria', paraChoques: 'carroceria', paraLamas: 'carroceria', retrovisores: 'carroceria', tomadaDeAr: 'carroceria', cacamba: 'carroceria', aroBorda: 'aros', capo: 'carroceria' };
+const EXTRAS = ['retrovisores', 'grade', 'paraLamas', 'tomadaDeAr', 'bagageiro', 'capo'];
+export const ESTILOS_DE_RODA = ['aco', 'raios', 'liga', 'cubo', 'nenhum'];
 export const TIPOS_DE_TRASEIRA = ['sedan', 'hatch', 'perua', 'picape'];
 
 const CAMADAS_DA_PRANCHA = {
@@ -239,7 +240,7 @@ export function resolverCarro(entrada = {}) {
   for (const k of Object.keys(extras)) if (!EXTRAS.includes(k)) erros.push(`extra desconhecido '${k}'; os extras são: ${EXTRAS.join(', ')}`);
   for (const k of Object.keys(P.cores)) if (!(k in CORES_PADRAO)) erros.push(`cor de parte desconhecida '${k}'; as partes são: ${Object.keys(CORES_PADRAO).join(', ')}`);
   if (!TIPOS_DE_TRASEIRA.includes(P.traseira)) erros.push(`traseira '${P.traseira}' não existe; use ${TIPOS_DE_TRASEIRA.map((t) => `'${t}'`).join(', ')}`);
-  if (!['cubo', 'raios', 'nenhum'].includes(P.aro)) erros.push(`aro '${P.aro}' não existe; use 'cubo', 'raios' ou 'nenhum'`);
+  if (!ESTILOS_DE_RODA.includes(P.estiloDaRoda)) erros.push(`estiloDaRoda '${P.estiloDaRoda}' não existe; use ${ESTILOS_DE_RODA.map((t) => `'${t}'`).join(', ')}`);
   const faixa = (k, lo, hi) => { if (typeof P[k] !== 'number' || !Number.isFinite(P[k])) erros.push(`${k} precisa ser um número em mm (veio ${JSON.stringify(P[k])})`); else if (P[k] < lo || P[k] > hi) erros.push(`${k} (${P[k]} mm) fora da faixa ${lo} a ${hi} mm`); };
   const comPrancha = P.pranchaLateral !== null;
   faixa('comprimento', 2500, 6500); faixa('largura', 1200, 2300); faixa('altura', 1000, 2400); faixa('entreEixos', 1500, 4200);
@@ -333,7 +334,8 @@ export function resolverCarro(entrada = {}) {
   C.perfil = perfil;
 
   /* para-choques e luzes */
-  const yFarolTopo = P.farolY1 ?? perfil.yNariz - 30;
+  const yFarolTopo = P.farolY1 ?? perfil.yNariz - P.chanfroDoNariz - 30;
+  if (yFarolTopo > perfil.yNariz - P.chanfroDoNariz - 2) erros.push(`o farol (topo em y ${Math.round(yFarolTopo)} mm) passa da borda chanfrada do capô (y ${Math.round(perfil.yNariz - P.chanfroDoNariz)} mm): baixe farolY1 ou diminua chanfroDoNariz`);
   const yFarolBase = yFarolTopo - P.farolAltura;
   const yLanternaTopo = P.lanternaY1 ?? perfil.yTampaTopo - 50;
   const yLanternaBase = yLanternaTopo - P.lanternaAltura;
@@ -351,7 +353,10 @@ export function resolverCarro(entrada = {}) {
   const lx0 = P.lanternaX0 ?? Math.max(120, lx1 - 340);
   if (!(lx0 < lx1)) erros.push(`lanternaX0 (${lx0} mm) não é menor que lanternaX1 (${lx1} mm)`);
   if (lx1 > wT + 1) erros.push(`lanternaX1 (${lx1} mm) passa da meia largura da traseira (${wT} mm)`);
-  Object.assign(C, { pcTopo, pcBaixo, yFarolTopo, yFarolBase, yLanternaTopo, yLanternaBase, fx0, fx1, lx0, lx1 });
+  const fxF = P.piscaLargura > 0 ? fx1 - P.piscaLargura - 6 : fx1;
+  if (fxF - fx0 < 60 + 2 * P.farolMoldura) erros.push(`o farol fica com ${Math.round(fxF - fx0)} mm de largura (de farolX0 ${Math.round(fx0)} a ${Math.round(fxF)} mm, depois do pisca de ${P.piscaLargura} mm): alargue de farolX0 a farolX1 ou diminua piscaLargura e farolMoldura`);
+  if (P.farolAltura < 20 + 2 * P.farolMoldura) erros.push(`farolAltura (${P.farolAltura} mm) menor que a moldura (2 x ${P.farolMoldura} mm) mais 20 mm de lente`);
+  Object.assign(C, { fxF, pcTopo, pcBaixo, yFarolTopo, yFarolBase, yLanternaTopo, yLanternaBase, fx0, fx1, lx0, lx1 });
 
   /* extras */
   if (extras.bagageiro) {
@@ -360,7 +365,7 @@ export function resolverCarro(entrada = {}) {
     const d0 = b.inicio ?? perfil.tetoInicio + 150;
     const d1 = b.fim ?? perfil.tetoFimD - 150;
     if (b.cor) { const r = resolverCor(b.cor); if (!r) erros.push(`cor '${b.cor}' (extras.bagageiro.cor) não está na paleta`); else C.cor.bagageiro = r; }
-    C.bagageiro = { d0, d1, z0: C0 / 2 - d1, z1: C0 / 2 - d0, travessas: b.travessas ?? 3, x: b.x ?? perfil.meiaLarguraTeto - 90, tubo: b.tubo ?? 36, altura: b.altura ?? 40, cor: b.cor };
+    C.bagageiro = { d0, d1, z0: C0 / 2 - d1, z1: C0 / 2 - d0, travessas: b.travessas ?? 3, x: b.x ?? perfil.meiaLarguraTeto - 90, tubo: b.tubo ?? 30, elevacao: b.elevacao ?? 60, pes: b.pes ?? 3, cor: b.cor };
     if (!(d1 - d0 > 300)) erros.push(`bagageiro com menos de 300 mm de comprimento (de ${Math.round(d0)} a ${Math.round(d1)} mm da frente): o teto plano é curto`);
     if (d0 < perfil.tetoInicio + 20 || d1 > perfil.tetoFimD - 20) erros.push(`bagageiro (de ${Math.round(d0)} a ${Math.round(d1)} mm da frente) fora do teto plano (de ${Math.round(perfil.tetoInicio)} a ${Math.round(perfil.tetoFimD)} mm)`);
     if (!(C.bagageiro.x > 100 && C.bagageiro.x <= perfil.meiaLarguraTeto - 20)) erros.push(`bagageiro.x (${Math.round(C.bagageiro.x)} mm) fora do teto (meia largura do teto ${Math.round(perfil.meiaLarguraTeto)} mm)`);
@@ -380,9 +385,20 @@ export function resolverCarro(entrada = {}) {
     for (const q of C.paraLamasQuais) if (!todos.includes(q)) erros.push(`extras.paraLamas.quais: '${q}' não existe; use ${todos.map((t) => `'${t}'`).join(', ')} ou 'todos'`);
     if (extras.paraLamas.cor) { const r = resolverCor(extras.paraLamas.cor); if (!r) erros.push(`cor '${extras.paraLamas.cor}' (extras.paraLamas.cor) não está na paleta`); else C.cor.paraLamas = r; }
   }
+  if (extras.capo) {
+    const c = extras.capo === true ? {} : extras.capo;
+    const estilo = c.estilo ?? 'nervuras';
+    if (!['vinco', 'nervuras'].includes(estilo)) erros.push(`extras.capo.estilo '${estilo}' não existe; use 'vinco' ou 'nervuras'`);
+    if (!perfil.yCapoEm) erros.push('extras.capo precisa do perfil por parâmetros (não vale com pranchaLateral)');
+    else {
+      C.capoExtra = { estilo, altura: c.altura ?? 12, largura: c.largura ?? (estilo === 'vinco' ? 70 : 40), afastamento: c.afastamento ?? 150 };
+      if (perfil.capoFimZ - perfil.zFimCapo < 300) erros.push(`extras.capo: o capô tem só ${Math.round(perfil.capoFimZ - perfil.zFimCapo)} mm de trecho plano, e o relevo pede 300 mm`);
+    }
+  }
   if (extras.grade) {
     const g = extras.grade === true ? {} : extras.grade;
-    C.grade = { meia: g.meiaLargura ?? 250, y0: g.y0 ?? perfil.yNariz - 200, y1: g.y1 ?? perfil.yNariz - 30, esp: g.esp ?? 20 };
+    const gy1 = g.y1 ?? perfil.yNariz - P.chanfroDoNariz - 20;
+    C.grade = { meia: g.meiaLargura ?? Math.max(100, fx0 - 30), y0: g.y0 ?? gy1 - 140, y1: gy1, esp: g.esp ?? 20, friso: g.friso ?? false };
     if (C.grade.meia > fx0 - 20 && fx0 > 0) erros.push(`grade (meia largura ${C.grade.meia} mm) encosta nos faróis (começam em x ${Math.round(fx0)} mm): estreite a grade ou mova farolX0`);
   }
   if (erros.length) return { erros, C: null };
@@ -465,7 +481,10 @@ function perfilParametrico(C, erros) {
     erros.push(`alturaCacamba (${P.alturaCacamba} mm) deixa o piso da caçamba em y ${Math.round(yTampaTopo)} mm, abaixo do topo do arco traseiro (y ${Math.round(R + Rarc)} mm); use no máximo ${Math.round(cintura - R - Rarc - 20)} mm`);
     return null;
   }
-  const topo = [[zF, nariz], [capoFimZ, capo]];
+  const chN = P.chanfroDoNariz;
+  if (!(chN >= 0 && chN <= 100 && chN < P.capoRampa / 2 && nariz - chN > soleira + 120)) { erros.push(`chanfroDoNariz (${chN} mm) fora do possível: de 0 a 100 mm, menor que metade da capoRampa (${P.capoRampa} mm) e deixando a frente a mais de 120 mm da soleira`); return null; }
+  const yCapoEm = (z) => (z >= capoFimZ ? capo : nariz + ((capo - nariz) * (zF - z)) / P.capoRampa);
+  const topo = chN > 0 ? [[zF, nariz - chN], [zF - chN, yCapoEm(zF - chN)], [capoFimZ, capo]] : [[zF, nariz], [capoFimZ, capo]];
   if (degrau) topo.push([zA0 + degrau, capo]);
   topo.push([zA0, cintura]);
   if (tipo === 'picape') {
@@ -511,7 +530,7 @@ function perfilParametrico(C, erros) {
   if (erros.length) return null;
 
   return {
-    zA0, zRF, zRR, zFoot, yFoot, aFront, aRear, cabine: cabinePts, lado, yNariz: nariz, yTampaTopo, tetoInicio: tetoIniD, tetoFimD: P.tetoFim, paraBrisaPe: P.parabrisaPe, queda,
+    zA0, zRF, zRR, zFoot, yFoot, aFront, aRear, cabine: cabinePts, lado, yNariz: nariz, yTampaTopo, tetoInicio: tetoIniD, tetoFimD: P.tetoFim, paraBrisaPe: P.parabrisaPe, queda, yCapoEm, capoFimZ, zFimCapo: zA0 + degrau,
     pA, centro, janelaFrente, janelaTras: temJanelaTras ? janelaTras : null, nomeJanelaFrente: null, nomeJanelaTras: null, wB, wTeto: wB - afun, meiaLarguraTeto: wB - afun,
     arcoD: null, arcoT: null, ladoLimites: null, zBfrente, zBtras,
     yJanelaBase: yWb, yJanelaTopo: yWt, yParabrisa: [cintura + mo, altura - mo - 20], yTraseiro: [Math.max(yFoot, cintura) + mo, yRR - mo - 20], tipo, cabineBaseY: cintura,
@@ -704,10 +723,42 @@ function derivarFormas(C) {
   });
 
   /* faróis, grade e lanternas */
-  for (const s of [-1, 1]) {
-    formas.push({ nome: `farol${s > 0 ? 'Dir' : 'Esq'}`, tipo: 'cubo', material: mat('farois'), larg: C.fx1 - C.fx0, alt: P.farolAltura, prof: P.farolEsp, xc: (s * (C.fx0 + C.fx1)) / 2, y0: C.yFarolBase, zc: zF + P.farolEsp / 2 });
+  /* faróis embutidos: moldura rente à face, lente que sai 2 mm da moldura e pisca no lado de fora */
+  {
+    const m2 = P.farolMoldura;
+    const larg = C.fxF - C.fx0;
+    for (const s of [-1, 1]) {
+      const l2 = s > 0 ? 'Dir' : 'Esq';
+      formas.push({ nome: `farol${l2}`, tipo: 'cubo', material: mat('farolMoldura'), larg, alt: P.farolAltura, prof: P.farolEsp, xc: (s * (C.fx0 + C.fxF)) / 2, y0: C.yFarolBase, zc: zF + P.farolEsp / 2 });
+      formas.push({ nome: `lente${l2}`, tipo: 'cubo', material: mat('farois'), larg: larg - 2 * m2, alt: P.farolAltura - 2 * m2, prof: P.farolEsp + 2, xc: (s * (C.fx0 + C.fxF)) / 2, y0: C.yFarolBase + m2, zc: zF + (P.farolEsp + 2) / 2 });
+      if (P.piscaLargura > 0) {
+        const hp = Math.max(30, P.farolAltura * 0.6);
+        formas.push({ nome: `pisca${l2}`, tipo: 'cubo', material: mat('pisca'), larg: P.piscaLargura, alt: hp, prof: P.farolEsp, xc: (s * (C.fx1 + C.fx1 - P.piscaLargura)) / 2, y0: C.yFarolBase + (P.farolAltura - hp) / 2, zc: zF + P.farolEsp / 2 });
+      }
+    }
   }
-  if (C.grade) formas.push({ nome: 'grade', tipo: 'cubo', material: mat('grade'), larg: 2 * C.grade.meia, alt: C.grade.y1 - C.grade.y0, prof: C.grade.esp, xc: 0, y0: C.grade.y0, zc: zF + C.grade.esp / 2 });
+  if (C.grade) {
+    const g = C.grade;
+    formas.push({ nome: 'grade', tipo: 'cubo', material: mat('grade'), larg: 2 * g.meia, alt: g.y1 - g.y0, prof: g.esp, xc: 0, y0: g.y0, zc: zF + g.esp / 2 });
+    if (g.friso) formas.push({ nome: 'friso', tipo: 'cubo', material: mat('friso'), larg: 2 * g.meia, alt: 14, prof: g.esp + 4, xc: 0, y0: (g.y0 + g.y1) / 2 - 7, zc: zF + (g.esp + 4) / 2 });
+  }
+  /* capô: vinco central ou duas nervuras, em relevo leve sobre a rampa e o trecho plano */
+  if (C.capoExtra) {
+    const c = C.capoExtra;
+    const zIni = zF - P.chanfroDoNariz - 100;
+    const zFim = V.zFimCapo;
+    const xs = c.estilo === 'vinco' ? [0] : [-c.afastamento, c.afastamento];
+    const topoPts = [[zIni, V.yCapoEm(zIni) + c.altura]];
+    if (V.capoFimZ < zIni && V.capoFimZ > zFim) topoPts.push([V.capoFimZ, capo + c.altura]);
+    topoPts.push([zFim, capo + c.altura]);
+    const perfilLado = [...topoPts, [zFim, capo - 30], [zIni, V.yCapoEm(zIni) - 30]];
+    xs.forEach((xc, i) => {
+      formas.push({
+        nome: c.estilo === 'vinco' ? 'capoVinco' : `capoNervura${i + 1}`, tipo: 'vistas', material: mat('capo'),
+        solidos: [prismaX(perfilLado), prismaY([[xc - c.largura / 2, -Cc], [xc + c.largura / 2, -Cc], [xc + c.largura / 2, Cc], [xc - c.largura / 2, Cc]])],
+      });
+    });
+  }
   for (const s of [-1, 1]) {
     formas.push({ nome: `lanterna${s > 0 ? 'Dir' : 'Esq'}`, tipo: 'cubo', material: mat('lanternas'), larg: C.lx1 - C.lx0, alt: P.lanternaAltura, prof: P.lanternaEsp, xc: (s * (C.lx0 + C.lx1)) / 2, y0: C.yLanternaBase, zc: zT - P.lanternaEsp / 2 });
   }
@@ -737,42 +788,57 @@ function derivarFormas(C) {
   for (const ponta of ['Frente', 'Tras']) {
     formas.push({ nome: `caixaRoda${ponta}`, tipo: 'prisma', material: mat('forro'), solido: { k: 'x', perfil: arcoPts(ponta), x0: -caixaX(ponta), x1: caixaX(ponta) } });
   }
-  const cuboR = P.cuboRaio ?? Math.round(R * 0.36);
-  const cuboEsp = 12;
+  const estilo = P.estiloDaRoda;
+  const aroR = P.aroRaio ?? Math.round(R * (estilo === 'liga' ? 0.78 : 0.72));
+  const nRaios = P.rodaRaios ?? (estilo === 'liga' ? 10 : 5);
+  const hubR = P.cuboRaio ?? Math.round(R * (estilo === 'cubo' ? 0.36 : 0.22));
+  /* perfil de revolução [raio, eixo] com o relevo virado para fora: do lado esquerdo o eixo x cresce para dentro, então o perfil se espelha */
+  const virar = (perfil, esp, s) => (s > 0 ? perfil : perfil.map(([r, a]) => [r, esp - a]).reverse());
   for (const r of rodas) {
     const sufixo = `${r.ponta}${r.lado}`;
+    const peca = (nome, material, perfil, esp, xFace, lados, extra = {}) => formas.push({
+      nome: `${nome}${sufixo}`, tipo: 'torno', material, lados, x0: r.s > 0 ? xFace : -(xFace + esp), yc: R + (extra.dy ?? 0), zc: r.zc + (extra.dz ?? 0), perfil: virar(perfil, esp, r.s),
+    });
     formas.push({
       nome: `pneu${sufixo}`, tipo: 'torno', material: mat('pneus'), lados: P.rodaLados, x0: r.s > 0 ? r.xi : -r.xo, yc: R, zc: r.zc,
       perfil: [[0, 0], [R - ch, 0], [R, ch], [R, W - ch], [R - ch, W], [0, W]],
     });
-    let xFace = r.xo;
-    if (P.aro === 'raios') {
-      const aroR = Math.round(R * 0.7);
-      const aroEsp = 7;
-      formas.push({
-        nome: `aro${sufixo}`, tipo: 'disco', material: mat('aros'), x0: r.s > 0 ? r.xo : -(r.xo + aroEsp), esp: aroEsp, yc: R, zc: r.zc, raio: aroR,
-        vazios: vaziosDoAro(R, r.zc, 8, Math.round(aroR * 0.3), Math.round(aroR * 0.87), Math.round(aroR * 0.13)),
-      });
-      xFace = r.xo + aroEsp;
+    if (estilo === 'cubo') peca('cubo', mat('aros'), [[0, 0], [hubR, 0], [hubR, 12], [0, 12]], 12, r.xo, P.cuboLados);
+    if (estilo === 'aco') {
+      /* calota de aço: disco de borda chanfrada, cubo central e cinco porcas */
+      peca('aro', mat('aros'), [[0, 0], [aroR, 0], [aroR - 14, 14], [0, 14]], 14, r.xo, P.rodaLados);
+      peca('cubo', mat('aros'), [[0, 0], [hubR, 0], [hubR - 6, 10], [0, 10]], 10, r.xo + 14, P.cuboLados);
+      for (let k = 0; k < 5; k += 1) {
+        const a = (2 * Math.PI * k) / 5 + Math.PI / 2;
+        const rp = Math.round(aroR * 0.55);
+        peca(`porca${k + 1}`, mat('porcas'), [[0, 0], [11, 0], [11, 8], [0, 8]], 8, r.xo + 14, 6, { dy: rp * Math.sin(a), dz: rp * Math.cos(a) });
+      }
     }
-    if (P.aro !== 'nenhum') {
+    if (estilo === 'raios' || estilo === 'liga') {
+      /* aro de borda chanfrada por cima de um disco vazado que deixa os raios (largos no estilo raios, finos na liga) */
+      const larguraRaio = Math.round(aroR * (estilo === 'liga' ? 0.085 : 0.26));
       formas.push({
-        nome: `cubo${sufixo}`, tipo: 'torno', material: mat('aros'), lados: P.cuboLados, x0: r.s > 0 ? xFace : -(xFace + cuboEsp), yc: R, zc: r.zc,
-        perfil: [[0, 0], [cuboR, 0], [cuboR, cuboEsp], [0, cuboEsp]],
+        nome: `aroRaios${sufixo}`, tipo: 'disco', material: mat('aros'), x0: r.s > 0 ? r.xo : -(r.xo + 10), esp: 10, yc: R, zc: r.zc, raio: aroR - 8,
+        vazios: vaziosDoAro(R, r.zc, nRaios, hubR + 16, aroR - 36, larguraRaio),
       });
+      peca('aro', mat('aroBorda'), [[aroR - 32, 0], [aroR, 0], [aroR - 14, 12], [aroR - 32, 12], [aroR - 32, 0]], 12, r.xo, P.rodaLados);
+      peca('cubo', mat('aros'), [[0, 0], [hubR, 0], [hubR - 6, 10], [0, 10]], 10, r.xo + 10, P.cuboLados);
     }
   }
 
-  /* bagageiro */
+  /* bagageiro: duas longarinas de perfil quadrado, elevadas do teto por pés nas pontas e no meio, e travessas por cima */
   if (C.bagageiro) {
     const b = C.bagageiro;
-    const tubo = b.tubo;
+    const t = b.tubo;
+    const pesZ = b.pes <= 1 ? [(b.z0 + b.z1) / 2] : Array.from({ length: b.pes }, (_, i) => b.z0 + t / 2 + ((b.z1 - b.z0 - t) * i) / (b.pes - 1));
     for (const s of [-1, 1]) {
-      formas.push({ nome: `trilho${s > 0 ? 'Dir' : 'Esq'}`, tipo: 'cubo', material: mat('bagageiro'), larg: tubo, alt: b.altura, prof: b.z1 - b.z0, xc: s * b.x, y0: altura, zc: (b.z0 + b.z1) / 2 });
+      const l2 = s > 0 ? 'Dir' : 'Esq';
+      formas.push({ nome: `trilho${l2}`, tipo: 'cubo', material: mat('bagageiro'), larg: t, alt: t, prof: b.z1 - b.z0, xc: s * b.x, y0: altura + b.elevacao, zc: (b.z0 + b.z1) / 2 });
+      pesZ.forEach((z, i) => formas.push({ nome: `peBagageiro${l2}${i + 1}`, tipo: 'cubo', material: mat('bagageiro'), larg: t, alt: b.elevacao, prof: t, xc: s * b.x, y0: altura, zc: z }));
     }
     for (let i = 0; i < b.travessas; i += 1) {
-      const z = b.travessas === 1 ? (b.z0 + b.z1) / 2 : b.z0 + tubo / 2 + ((b.z1 - b.z0 - tubo) * i) / (b.travessas - 1);
-      formas.push({ nome: `travessa${i + 1}`, tipo: 'cubo', material: mat('bagageiro'), larg: 2 * b.x + 2 * 25, alt: tubo * 0.7, prof: tubo, xc: 0, y0: altura + b.altura, zc: z });
+      const z = b.travessas === 1 ? (b.z0 + b.z1) / 2 : b.z0 + t / 2 + ((b.z1 - b.z0 - t) * i) / (b.travessas - 1);
+      formas.push({ nome: `travessa${i + 1}`, tipo: 'cubo', material: mat('bagageiro'), larg: 2 * b.x + t, alt: t, prof: t, xc: 0, y0: altura + b.elevacao + t, zc: z });
     }
   }
   return formas;
@@ -849,7 +915,7 @@ export function gerarCarro(params = {}) {
   const MATERIAIS = {};
   for (const c of Object.values(C.cor)) MATERIAIS[c.chave] = { tipo: 'liso', cor: c.cor };
   const nomes = formas.map((f) => f.nome);
-  const naoLataria = /^(pneu|cubo|aro|farol|lanterna|paraChoque|trilho|travessa|retrovisor|grade|tomadaDeAr)/;
+  const naoLataria = /^(pneu|cubo|aro|porca|farol|lente|pisca|lanterna|paraChoque|trilho|travessa|peBagageiro|retrovisor|grade|friso|capoVinco|capoNervura|tomadaDeAr)/;
   const P = C.P;
   const { pranchaLateral, pranchaCamadas, ...paramsLegiveis } = P;
   void pranchaCamadas;

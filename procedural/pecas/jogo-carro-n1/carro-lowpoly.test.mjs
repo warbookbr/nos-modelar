@@ -118,12 +118,58 @@ describe('os carros do jogo', () => {
     expect(n3.PARAMS.altura).toBeLessThan(n2.PARAMS.altura);
     expect(n3.PARAMS.alturaCapo).toBeLessThan(n2.PARAMS.alturaCapo);
     expect(n3.PARAMS.quedaDoTeto).toBeGreaterThan(0);
-    expect(topo(n3, (z) => z > -300)).toBeGreaterThan(topo(n3, (z) => z < -1500) + 100);
+    expect(topo(n3, (z) => z > -800)).toBeGreaterThan(topo(n3, (z) => z < -1500) + 100);
     expect(Math.abs(topo(n2, (z) => z > -300) - topo(n2, (z) => z < -1400))).toBeLessThan(1);
   });
   it('um parâmetro muda a forma: carro 100 mm mais alto fica 100 mm mais alto', () => {
     const base = gerarCarroDaPredefinicao('hatch-compacto');
     const alto = gerarCarroDaPredefinicao('hatch-compacto', { altura: 1550 });
     expect(caixa(triangulosDaReceita(alto).tris).y[1] - caixa(triangulosDaReceita(base).tris).y[1]).toBeCloseTo(100, 0);
+  });
+  it('recusa estilo de roda que não existe, sugerindo o parecido', () => {
+    expect(erros({ estiloDaRoda: 'rais' })).toMatch(/rais.*raios/s);
+  });
+  it('cada estilo de roda traz suas peças: aço com cinco porcas, raios e liga com aro, nenhum sem cubo', () => {
+    expect(n1.partes).toEqual(expect.arrayContaining(['aroFrenteDir', 'cuboFrenteDir', 'porca1FrenteDir', 'porca5TrasEsq']));
+    expect(n2.partes).toEqual(expect.arrayContaining(['aroRaiosFrenteDir', 'aroTrasEsq']));
+    expect(n2.partes.some((x) => x.startsWith('porca'))).toBe(false);
+    expect(n3.partes).toEqual(expect.arrayContaining(['aroRaiosFrenteEsq']));
+    expect(gerarCarro({ estiloDaRoda: 'nenhum' }).partes.some((x) => /^(aro|cubo|porca)/.test(x))).toBe(false);
+  });
+  it('a liga tem mais raios que a roda de raios largos', () => {
+    const f = (rec) => triangulosDaReceita(rec).tris.filter((t) => t.parte === 'aroRaiosFrenteDir').length;
+    expect(f(n3)).toBeGreaterThan(f(n2));
+  });
+  it('o bagageiro do n1 tem 3 pés por trilho, 3 travessas, perfil de 30 mm e 60 mm de elevação', () => {
+    const p = n1.partes;
+    expect(p.filter((x) => /^peBagageiroDir/.test(x))).toHaveLength(3);
+    expect(p.filter((x) => /^travessa/.test(x))).toHaveLength(3);
+    const tris = triangulosDaReceita(n1).tris;
+    const trilho = caixa(tris.filter((t) => t.parte === 'trilhoDir'));
+    expect(trilho.y[1] - trilho.y[0]).toBeCloseTo(30, 0);
+    expect(trilho.x[1] - trilho.x[0]).toBeCloseTo(30, 0);
+    const pe = caixa(tris.filter((t) => t.parte === 'peBagageiroDir1'));
+    expect(pe.y[1] - pe.y[0]).toBeCloseTo(60, 0);
+  });
+  it('faróis embutidos: moldura rasa, lente 2 mm adiante e pisca no lado de fora', () => {
+    for (const r of [n1, n2]) {
+      expect(r.partes).toEqual(expect.arrayContaining(['farolDir', 'lenteDir', 'piscaEsq']));
+      const tris = triangulosDaReceita(r).tris;
+      const farol = caixa(tris.filter((t) => t.parte === 'farolDir'));
+      const lente = caixa(tris.filter((t) => t.parte === 'lenteDir'));
+      const pisca = caixa(tris.filter((t) => t.parte === 'piscaDir'));
+      expect(farol.z[1] - farol.z[0]).toBeLessThanOrEqual(8);
+      expect(lente.z[1] - farol.z[1]).toBeCloseTo(2, 0);
+      expect(pisca.x[0]).toBeGreaterThan(farol.x[1]);
+    }
+  });
+  it('o capô do n2 tem duas nervuras, o do n3 um vinco, e o n2 e o n3 têm friso na grade', () => {
+    expect(n2.partes).toEqual(expect.arrayContaining(['capoNervura1', 'capoNervura2', 'friso']));
+    expect(n3.partes).toEqual(expect.arrayContaining(['capoVinco', 'friso']));
+    expect(n1.partes.some((x) => /^capo/.test(x))).toBe(false);
+  });
+  it('recusa relevo de capô com estilo que não existe e farol acima da borda chanfrada', () => {
+    expect(erros({ extras: { capo: { estilo: 'xis' } } })).toMatch(/vinco.*nervuras/);
+    expect(erros({ chanfroDoNariz: 60, farolY1: 780 })).toMatch(/farol/);
   });
 });
