@@ -1,8 +1,8 @@
 /* jogo-casa — casa simples cartoon low poly para o jogo educativo (plano 2026-12-10-pecas-do-jogo, fatia 4).
  *
  * Planta de 8000 por 6000 mm, pé-direito de 2600 mm, paredes de 200 mm com chanfro de 30 mm. Cozinha e sala integradas, quarto no canto de trás
- * à direita, parede da frente (+z) reduzida a uma mureta, sem telhado. Vãos de janela e de porta são feitos por segmentos de parede (peitoral e
- * verga), cada parte um sólido fechado. Sem marca, sem texto.
+ * à direita, parede da frente (+z) reduzida a uma mureta e parede da direita baixa, na mesma altura da mureta, para a câmera ver o quarto, sem telhado. Os vãos de janela são feitos por segmentos de parede (peitoral e
+ * verga); a entrada é uma abertura sem folha na parede baixa da direita, marcada por um portal em U invertido. Cada parte é um sólido fechado. Sem marca, sem texto.
  * Referencial da receita: y para cima, o chão em y = 0 (face de baixo do piso), o centro da planta em x = 0 e z = 0; a frente aponta para +z. */
 const m = (mm) => mm / 1000;
 
@@ -12,7 +12,7 @@ export const TABELA = {
   mureta_altura: 400, divisoria_altura: 1400,
   janela_peitoral: 900, janela_altura: 1000,
   janA_cx: -1800, janA_largura: 1400, janB_cx: 2800, janB_largura: 1200, janE_cz: 0, janE_largura: 1200,
-  porta_cz: 1450, porta_largura: 1000, porta_altura: 2100, porta_espessura: 60, porta_chanfro: 10,
+  porta_cz: 1450, porta_largura: 1000, porta_altura: 2100, portal_batente: 100,
   divisoria_cx: 1500, divisoria_cz: -200, quarto_porta_x0: 2200, quarto_porta_largura: 900,
   rodape_altura: 150, rodape_espessura: 60, rodape_chanfro: 20,
   varanda_largura: 1800, varanda_profundidade: 2000, varanda_altura: 60, varanda_chanfro: 12,
@@ -57,7 +57,7 @@ export function partesDaCasa(T) {
     P('canteiro', 'madeira-escura', [-hx - T.canteiro_largura, -hx], [0, T.canteiro_altura], [-T.canteiro_profundidade / 2, T.canteiro_profundidade / 2], T.canteiro_chanfro,
       'canteiro de terra de 1800 por 60 por 2000 mm do lado de fora da parede da esquerda, encostado no piso'),
     P('varanda', 'madeira-clara', [hx, hx + T.varanda_largura], [0, T.varanda_altura], [T.porta_cz - T.varanda_profundidade / 2, T.porta_cz + T.varanda_profundidade / 2], T.varanda_chanfro,
-      'deck da entrada de 1800 por 60 por 2000 mm do lado de fora da parede da direita, diante da porta, encostado no piso; espelha o canteiro para o centro da peça ficar no centro da casa'),
+      'deck da entrada de 1800 por 60 por 2000 mm do lado de fora da parede da direita, diante do portal, encostado no piso; espelha o canteiro para o centro da peça ficar no centro da casa'),
     P('muretaFrente', 'azul-ceu', [-hx, hx], [yPiso, yMureta], [hz - e, hz], c, 'mureta baixa de 400 mm no lugar da parede da frente (+z), de ponta a ponta'),
 
     P('fundo1', 'branco-quente', [-hx, jA[0]], [yPiso, yTopo], [-hz, -hz + e], c, `${parede} do fundo, trecho cheio à esquerda da janela da cozinha`),
@@ -73,11 +73,10 @@ export function partesDaCasa(T) {
     P('vergaJanelaE', 'branco-quente', [-hx, -hx + e], [yJanAlto, yTopo], [jE[0], jE[1]], c, 'verga sobre a janela da sala'),
     P('esq2', 'branco-quente', [-hx, -hx + e], [yPiso, yTopo], [jE[1], hz - e], c, `${parede} da esquerda, trecho cheio da janela da sala até a mureta`),
 
-    P('dir1', 'branco-quente', [hx - e, hx], [yPiso, yTopo], [-hz + e, pz[0]], c, `${parede} da direita, trecho cheio do fundo até a porta de entrada`),
-    P('vergaPorta', 'branco-quente', [hx - e, hx], [yPorta, yTopo], [pz[0], pz[1]], c, 'verga sobre a porta de entrada, de y 2200 a y 2700'),
-    P('dir2', 'branco-quente', [hx - e, hx], [yPiso, yTopo], [pz[1], hz - e], c, `${parede} da direita, trecho cheio da porta de entrada até a mureta`),
-    P('porta', 'vermelho-tomate', [hx - e / 2 - T.porta_espessura / 2, hx - e / 2 + T.porta_espessura / 2], [yPiso, yPorta], pz, T.porta_chanfro,
-      'folha da porta de entrada de 1000 por 2100 por 60 mm, fechando o vão da parede da direita, em cor de destaque'),
+    P('dir1', 'branco-quente', [hx - e, hx], [yPiso, yMureta], [-hz + e, pz[0]], c, 'parede baixa da direita, na altura da mureta (400 mm), do fundo até a entrada'),
+    P('dir2', 'branco-quente', [hx - e, hx], [yPiso, yMureta], [pz[1], hz - e], c, 'parede baixa da direita, na altura da mureta (400 mm), da entrada até a mureta da frente'),
+    P('portal', 'vermelho-tomate', [hx - e, hx], [yPiso, yPorta], pz, 0,
+      'portal da entrada, batente em U invertido inteiro de 1000 por 2100 mm e 200 mm de profundidade (dois montantes de 100 mm e a travessa de 100 mm), sem folha, em cor de destaque'),
 
     P('divisoriaX', 'branco-quente', [dx - e / 2, dx + e / 2], [yPiso, yDiv], [-hz + e, dz + e / 2], c, 'meia-parede de 1400 mm entre a cozinha e o quarto, do fundo até a face da frente do quarto'),
     P('divisoriaZ1', 'branco-quente', [dx + e / 2, qx0], [yPiso, yDiv], [dz - e / 2, dz + e / 2], c, 'meia-parede do quarto voltada para a sala, trecho junto à divisória, até o vão da porta do quarto'),
@@ -94,8 +93,21 @@ export function partesDaCasa(T) {
 
 export function gerarPassos(T) {
   const passos = [];
-  partesDaCasa(T).forEach((p, i) => {
+  const partes = partesDaCasa(T);
+  partes.forEach((p, i) => {
     const id = i + 1;
+    if (p.nome === 'portal') {
+      const b = T.portal_batente;
+      const [x0, x1] = p.x; const [y0, y1] = p.y; const [z0, z1] = p.z;
+      const cx = m((x0 + x1) / 2);
+      const bloco = (n, ya, yb, za, zb) => ({ origemId: id * 10 + n, larg: m(x1 - x0), alt: m(yb - ya), prof: m(zb - za), em: [cx, m(ya), m((za + zb) / 2)] });
+      const peças = [bloco(1, y0, y1, z0, z0 + b), bloco(2, y0, y1, z1 - b, z1), bloco(3, y1 - b, y1, z0, z1)];
+      peças.forEach((q) => passos.push(['cubo', q]));
+      passos.push(['unir', { origemId: id, solidos: peças.map((q) => ({ origem: { op: 'cubo', id: q.origemId } })) }]);
+      passos.push(['parte', { nome: p.nome, sel: { origem: { op: 'unir', id } } }]);
+      passos.push(['material', { sel: { origem: { op: 'unir', id } }, usa: p.mat }]);
+      return;
+    }
     const [x0, x1] = p.x; const [y0, y1] = p.y; const [z0, z1] = p.z;
     passos.push(['chamferBox', { origemId: id, larg: m(x1 - x0), alt: m(y1 - y0), prof: m(z1 - z0), chanfro: m(p.ch), em: [m((x0 + x1) / 2), m(y0), m((z0 + z1) / 2)] }]);
     passos.push(['parte', { nome: p.nome, sel: { origem: { op: 'chamferBox', id } } }]);
@@ -118,12 +130,12 @@ const PARTES0 = partesDaCasa(TABELA);
 const piso = D0.yPiso;
 
 /* Contatos declarados a partir da planta: o que assenta no piso, e as emendas das paredes entre si. */
-const noPiso = ['muretaFrente', 'fundo1', 'peitoralJanelaA', 'fundo2', 'peitoralJanelaB', 'fundo3', 'esq1', 'peitoralJanelaE', 'esq2', 'dir1', 'dir2', 'porta',
+const noPiso = ['muretaFrente', 'fundo1', 'peitoralJanelaA', 'fundo2', 'peitoralJanelaB', 'fundo3', 'esq1', 'peitoralJanelaE', 'esq2', 'dir1', 'dir2', 'portal',
   'divisoriaX', 'divisoriaZ1', 'divisoriaZ2', 'rodapeFundoSala', 'rodapeFundoQuarto', 'rodapeEsq', 'rodapeDirA', 'rodapeDirB', 'rodapeDirC'];
 const emenda = (a, b, motivo) => ({ par: [a, b], motivo });
 const CONTATOS = [
   ...noPiso.map((n) => emenda('piso', n, 'assenta na face de cima do piso, em y 100')),
-  emenda('piso', 'varanda', 'o deck da entrada encosta na face +x do piso, em x 4000, diante da porta'),
+  emenda('piso', 'varanda', 'o deck da entrada encosta na face +x do piso, em x 4000, diante do portal'),
   emenda('piso', 'canteiro', 'o canteiro encosta na face -x do piso, em x -4000'),
   emenda('fundo1', 'peitoralJanelaA', 'emenda lateral da parede do fundo no vão da janela da cozinha'),
   emenda('peitoralJanelaA', 'fundo2', 'emenda lateral da parede do fundo no vão da janela da cozinha'),
@@ -140,12 +152,9 @@ const CONTATOS = [
   emenda('vergaJanelaE', 'esq2', 'a verga encosta no trecho cheio'),
   emenda('esq2', 'muretaFrente', 'a parede da esquerda encosta na face interna da mureta, em z 2800'),
   emenda('fundo3', 'dir1', 'a parede da direita encosta no fim da parede do fundo, em z -2800'),
-  emenda('dir1', 'vergaPorta', 'a verga encosta no trecho cheio, antes da porta'),
-  emenda('vergaPorta', 'dir2', 'a verga encosta no trecho cheio, depois da porta'),
   emenda('dir2', 'muretaFrente', 'a parede da direita encosta na face interna da mureta, em z 2800'),
-  emenda('dir1', 'porta', 'a folha fecha o vão e encosta na face do trecho cheio, em z 950'),
-  emenda('dir2', 'porta', 'a folha fecha o vão e encosta na face do trecho cheio, em z 1950'),
-  emenda('vergaPorta', 'porta', 'a folha encosta na verga, em y 2200'),
+  emenda('dir1', 'portal', 'o montante do portal encosta na ponta da parede baixa, em z 950'),
+  emenda('dir2', 'portal', 'o montante do portal encosta na ponta da parede baixa, em z 1950'),
   emenda('fundo2', 'divisoriaX', 'a meia-parede sai da face interna da parede do fundo, em z -2800'),
   emenda('divisoriaX', 'divisoriaZ1', 'a meia-parede do quarto sai da face da divisória, em x 1600'),
   emenda('dir1', 'divisoriaZ2', 'a meia-parede do quarto encosta na parede da direita, em x 3800'),
@@ -190,11 +199,11 @@ const receita = {
     'ancora-horta': ancora(-D0.hx - TABELA.canteiro_largura / 2, 0, TABELA.canteiro_altura),
   },
   PLANO: {
-    objeto: 'casa simples de 8000 por 6000 mm com pé-direito de 2600 mm: cozinha e sala integradas e um quarto, piso, paredes grossas e chanfradas, porta de entrada, janelas como vãos, mureta no lugar da parede da frente e sem telhado',
+    objeto: 'casa de 8000 por 6000 mm, pé-direito de 2600 mm: cozinha, sala e quarto, paredes chanfradas, janelas em vão, mureta na frente, parede baixa da direita com portal de entrada sem folha, sem telhado',
     referencias: ['referencias/alvo.md'],
     escala: { medida: 'pé-direito', milimetros: 2600 },
     partes: PARTES0.map((p) => ({ nome: p.nome, forma: p.forma, tecnica: 'chamferBox' })),
-    criteriosDeReprovacao: ['planta diferente de 8000 por 6000 mm', 'parede da frente (+z) mais alta que a mureta de 400 mm ou telhado cobrindo a vista de cima', 'janela ou porta fechada por parede, em vez de vão', 'a porta de entrada sem cor de destaque', 'mais de seis cores', 'texto, marca ou número', 'parte aberta ou parte que atravessa outra', 'móvel modelado dentro da casa'],
+    criteriosDeReprovacao: ['planta diferente de 8000 por 6000 mm', 'parede da frente (+z) ou parede da direita mais alta que a mureta de 400 mm, ou telhado cobrindo a vista de cima', 'janela fechada por parede, em vez de vão', 'folha na entrada, ou portal sem cor de destaque', 'mais de seis cores', 'texto, marca ou número', 'parte aberta ou parte que atravessa outra', 'móvel modelado dentro da casa'],
   },
   contatos: CONTATOS,
   get PASSOS() { return gerarPassos(this.PARAMS); },
