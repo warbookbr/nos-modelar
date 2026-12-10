@@ -1,0 +1,486 @@
+{
+  "formato": "mecanifica.rodada-de-modelagem",
+  "versao": 1,
+  "peca": "jogo-casa",
+  "numero": 2,
+  "medidas": {
+    "passou": true,
+    "relatorio": "descrever (veredito), guarda:acervo, guarda:referencial: ok",
+    "faces": 698,
+    "segundos": 0.37,
+    "cachePorPasso": {
+      "recomecouDoPasso": 0,
+      "total": 84
+    }
+  },
+  "veredito": {
+    "formato": "mecanifica.veredito-de-forma",
+    "versao": 1,
+    "alvo": "sem alvo: o plano não cita imagem de referência e o pedido não traz alvo para esta receita",
+    "nota": 8,
+    "defeitos": [
+      {
+        "parte": "portal",
+        "tipo": "superficie",
+        "onde": "cantos externos dos montantes e da travessa",
+        "sentido": "anguloso",
+        "evidencia": "Isométrica e direita isoladas do portal: cantos vivos, sem o chanfro que dir1 e dir2 mostram; pode ser chanfro menor que a resolução, confiança baixa."
+      }
+    ],
+    "observacao": "Sem alvo, a comparação não foi possível; as seis vistas, o arame e o raio X não mostram defeito estrutural nem critério de reprovação violado, e é um único achado de superfície."
+  },
+  "partes": [
+    {
+      "nome": "piso",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "canteiro",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "varanda",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "muretaFrente",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "fundo1",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "peitoralJanelaA",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "vergaJanelaA",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "fundo2",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "peitoralJanelaB",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "vergaJanelaB",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "fundo3",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "esq1",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "peitoralJanelaE",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "vergaJanelaE",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "esq2",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "dir1",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "dir2",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "portal",
+      "confere": true,
+      "observacao": "tecnica entregue e unir de tres cubos; o plano do portal diz so U invertido inteiro, sem tecnica especifica"
+    },
+    {
+      "nome": "divisoriaX",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "divisoriaZ1",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "divisoriaZ2",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "rodapeFundoSala",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "rodapeFundoQuarto",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "rodapeEsq",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "rodapeDirA",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "rodapeDirB",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "rodapeDirC",
+      "confere": true,
+      "observacao": ""
+    }
+  ],
+  "atrito": [
+    "PLANO.objeto passou de 240 caracteres e so o descrever avisou, depois de a receita rodar",
+    "vistas:critica tenta o host redirector.gvt1.com e o proxy recusa, embora as imagens saiam"
+  ],
+  "notaDePassagem": "Parede da direita na altura da mureta (yMureta) para a camera ver o quarto. O portal e uma parte unica por unir de tres cubos, sem chanfro, para nao abrir V nas juntas com dir1, dir2 e piso. A ancora-porta nao mudou: continua em x 4000, z 1450. Rodapes de 150 mm ficaram, pois sao mais baixos que a parede de 400 mm.",
+  "receita": {
+    "sha256": "sha256:ac78308faf0d84f6c4a7e4ca1d44aa98997bd4908838000160051559f513acc5",
+    "fontes": "sha256:ac78308faf0d84f6c4a7e4ca1d44aa98997bd4908838000160051559f513acc5",
+    "diferenca": {
+      "primeira": false,
+      "removidas": 19,
+      "acrescentadas": 28,
+      "linhas": [
+        {
+          "tipo": "-",
+          "linha": 4,
+          "texto": " * à direita, parede da frente (+z) reduzida a uma mureta, sem telhado. Vãos de janela e de porta são feitos por segmentos de parede (peitoral e"
+        },
+        {
+          "tipo": "-",
+          "linha": 5,
+          "texto": " * verga), cada parte um sólido fechado. Sem marca, sem texto."
+        },
+        {
+          "tipo": "+",
+          "linha": 4,
+          "texto": " * à direita, parede da frente (+z) reduzida a uma mureta e parede da direita baixa, na mesma altura da mureta, para a câmera ver o quarto, sem telhado. Os vãos de janela são feitos por segmentos de parede (peitoral e"
+        },
+        {
+          "tipo": "+",
+          "linha": 5,
+          "texto": " * verga); a entrada é uma abertura sem folha na parede baixa da direita, marcada por um portal em U invertido. Cada parte é um sólido fechado. Sem marca, sem texto."
+        },
+        {
+          "tipo": "-",
+          "linha": 15,
+          "texto": "  porta_cz: 1450, porta_largura: 1000, porta_altura: 2100, porta_espessura: 60, porta_chanfro: 10,"
+        },
+        {
+          "tipo": "+",
+          "linha": 15,
+          "texto": "  porta_cz: 1450, porta_largura: 1000, porta_altura: 2100, portal_batente: 100,"
+        },
+        {
+          "tipo": "-",
+          "linha": 60,
+          "texto": "      'deck da entrada de 1800 por 60 por 2000 mm do lado de fora da parede da direita, diante da porta, encostado no piso; espelha o canteiro para o centro da peça ficar no centro da casa'),"
+        },
+        {
+          "tipo": "+",
+          "linha": 60,
+          "texto": "      'deck da entrada de 1800 por 60 por 2000 mm do lado de fora da parede da direita, diante do portal, encostado no piso; espelha o canteiro para o centro da peça ficar no centro da casa'),"
+        },
+        {
+          "tipo": "-",
+          "linha": 76,
+          "texto": "    P('dir1', 'branco-quente', [hx - e, hx], [yPiso, yTopo], [-hz + e, pz[0]], c, `${parede} da direita, trecho cheio do fundo até a porta de entrada`),"
+        },
+        {
+          "tipo": "-",
+          "linha": 77,
+          "texto": "    P('vergaPorta', 'branco-quente', [hx - e, hx], [yPorta, yTopo], [pz[0], pz[1]], c, 'verga sobre a porta de entrada, de y 2200 a y 2700'),"
+        },
+        {
+          "tipo": "-",
+          "linha": 78,
+          "texto": "    P('dir2', 'branco-quente', [hx - e, hx], [yPiso, yTopo], [pz[1], hz - e], c, `${parede} da direita, trecho cheio da porta de entrada até a mureta`),"
+        },
+        {
+          "tipo": "-",
+          "linha": 79,
+          "texto": "    P('porta', 'vermelho-tomate', [hx - e / 2 - T.porta_espessura / 2, hx - e / 2 + T.porta_espessura / 2], [yPiso, yPorta], pz, T.porta_chanfro,"
+        },
+        {
+          "tipo": "-",
+          "linha": 80,
+          "texto": "      'folha da porta de entrada de 1000 por 2100 por 60 mm, fechando o vão da parede da direita, em cor de destaque'),"
+        },
+        {
+          "tipo": "+",
+          "linha": 76,
+          "texto": "    P('dir1', 'branco-quente', [hx - e, hx], [yPiso, yMureta], [-hz + e, pz[0]], c, 'parede baixa da direita, na altura da mureta (400 mm), do fundo até a entrada'),"
+        },
+        {
+          "tipo": "+",
+          "linha": 77,
+          "texto": "    P('dir2', 'branco-quente', [hx - e, hx], [yPiso, yMureta], [pz[1], hz - e], c, 'parede baixa da direita, na altura da mureta (400 mm), da entrada até a mureta da frente'),"
+        },
+        {
+          "tipo": "+",
+          "linha": 78,
+          "texto": "    P('portal', 'vermelho-tomate', [hx - e, hx], [yPiso, yPorta], pz, 0,"
+        },
+        {
+          "tipo": "+",
+          "linha": 79,
+          "texto": "      'portal da entrada, batente em U invertido inteiro de 1000 por 2100 mm e 200 mm de profundidade (dois montantes de 100 mm e a travessa de 100 mm), sem folha, em cor de destaque'),"
+        },
+        {
+          "tipo": "-",
+          "linha": 97,
+          "texto": "  partesDaCasa(T).forEach((p, i) => {"
+        },
+        {
+          "tipo": "+",
+          "linha": 96,
+          "texto": "  const partes = partesDaCasa(T);"
+        },
+        {
+          "tipo": "+",
+          "linha": 97,
+          "texto": "  partes.forEach((p, i) => {"
+        },
+        {
+          "tipo": "+",
+          "linha": 99,
+          "texto": "    if (p.nome === 'portal') {"
+        },
+        {
+          "tipo": "+",
+          "linha": 100,
+          "texto": "      const b = T.portal_batente;"
+        },
+        {
+          "tipo": "+",
+          "linha": 101,
+          "texto": "      const [x0, x1] = p.x; const [y0, y1] = p.y; const [z0, z1] = p.z;"
+        },
+        {
+          "tipo": "+",
+          "linha": 102,
+          "texto": "      const cx = m((x0 + x1) / 2);"
+        },
+        {
+          "tipo": "+",
+          "linha": 103,
+          "texto": "      const bloco = (n, ya, yb, za, zb) => ({ origemId: id * 10 + n, larg: m(x1 - x0), alt: m(yb - ya), prof: m(zb - za), em: [cx, m(ya), m((za + zb) / 2)] });"
+        },
+        {
+          "tipo": "+",
+          "linha": 104,
+          "texto": "      const peças = [bloco(1, y0, y1, z0, z0 + b), bloco(2, y0, y1, z1 - b, z1), bloco(3, y1 - b, y1, z0, z1)];"
+        },
+        {
+          "tipo": "+",
+          "linha": 105,
+          "texto": "      peças.forEach((q) => passos.push(['cubo', q]));"
+        },
+        {
+          "tipo": "+",
+          "linha": 106,
+          "texto": "      passos.push(['unir', { origemId: id, solidos: peças.map((q) => ({ origem: { op: 'cubo', id: q.origemId } })) }]);"
+        },
+        {
+          "tipo": "+",
+          "linha": 107,
+          "texto": "      passos.push(['parte', { nome: p.nome, sel: { origem: { op: 'unir', id } } }]);"
+        },
+        {
+          "tipo": "+",
+          "linha": 108,
+          "texto": "      passos.push(['material', { sel: { origem: { op: 'unir', id } }, usa: p.mat }]);"
+        },
+        {
+          "tipo": "+",
+          "linha": 109,
+          "texto": "      return;"
+        },
+        {
+          "tipo": "+",
+          "linha": 110,
+          "texto": "    }"
+        },
+        {
+          "tipo": "-",
+          "linha": 121,
+          "texto": "const noPiso = ['muretaFrente', 'fundo1', 'peitoralJanelaA', 'fundo2', 'peitoralJanelaB', 'fundo3', 'esq1', 'peitoralJanelaE', 'esq2', 'dir1', 'dir2', 'porta',"
+        },
+        {
+          "tipo": "+",
+          "linha": 133,
+          "texto": "const noPiso = ['muretaFrente', 'fundo1', 'peitoralJanelaA', 'fundo2', 'peitoralJanelaB', 'fundo3', 'esq1', 'peitoralJanelaE', 'esq2', 'dir1', 'dir2', 'portal',"
+        },
+        {
+          "tipo": "-",
+          "linha": 126,
+          "texto": "  emenda('piso', 'varanda', 'o deck da entrada encosta na face +x do piso, em x 4000, diante da porta'),"
+        },
+        {
+          "tipo": "+",
+          "linha": 138,
+          "texto": "  emenda('piso', 'varanda', 'o deck da entrada encosta na face +x do piso, em x 4000, diante do portal'),"
+        },
+        {
+          "tipo": "-",
+          "linha": 143,
+          "texto": "  emenda('dir1', 'vergaPorta', 'a verga encosta no trecho cheio, antes da porta'),"
+        },
+        {
+          "tipo": "-",
+          "linha": 144,
+          "texto": "  emenda('vergaPorta', 'dir2', 'a verga encosta no trecho cheio, depois da porta'),"
+        },
+        {
+          "tipo": "-",
+          "linha": 146,
+          "texto": "  emenda('dir1', 'porta', 'a folha fecha o vão e encosta na face do trecho cheio, em z 950'),"
+        },
+        {
+          "tipo": "-",
+          "linha": 147,
+          "texto": "  emenda('dir2', 'porta', 'a folha fecha o vão e encosta na face do trecho cheio, em z 1950'),"
+        },
+        {
+          "tipo": "-",
+          "linha": 148,
+          "texto": "  emenda('vergaPorta', 'porta', 'a folha encosta na verga, em y 2200'),"
+        },
+        {
+          "tipo": "+",
+          "linha": 156,
+          "texto": "  emenda('dir1', 'portal', 'o montante do portal encosta na ponta da parede baixa, em z 950'),"
+        },
+        {
+          "tipo": "+",
+          "linha": 157,
+          "texto": "  emenda('dir2', 'portal', 'o montante do portal encosta na ponta da parede baixa, em z 1950'),"
+        },
+        {
+          "tipo": "-",
+          "linha": 193,
+          "texto": "    objeto: 'casa simples de 8000 por 6000 mm com pé-direito de 2600 mm: cozinha e sala integradas e um quarto, piso, paredes grossas e chanfradas, porta de entrada, janelas como vãos, mureta no lugar da parede da frente e sem telhado',"
+        },
+        {
+          "tipo": "+",
+          "linha": 202,
+          "texto": "    objeto: 'casa de 8000 por 6000 mm, pé-direito de 2600 mm: cozinha, sala e quarto, paredes chanfradas, janelas em vão, mureta na frente, parede baixa da direita com portal de entrada sem folha, sem telhado',"
+        },
+        {
+          "tipo": "-",
+          "linha": 197,
+          "texto": "    criteriosDeReprovacao: ['planta diferente de 8000 por 6000 mm', 'parede da frente (+z) mais alta que a mureta de 400 mm ou telhado cobrindo a vista de cima', 'janela ou porta fechada por parede, em vez de vão', 'a porta de entrada sem cor de destaque', 'mais de seis cores', 'texto, marca ou número', 'parte aberta ou parte que atravessa outra', 'móvel modelado dentro da casa'],"
+        },
+        {
+          "tipo": "+",
+          "linha": 206,
+          "texto": "    criteriosDeReprovacao: ['planta diferente de 8000 por 6000 mm', 'parede da frente (+z) ou parede da direita mais alta que a mureta de 400 mm, ou telhado cobrindo a vista de cima', 'janela fechada por parede, em vez de vão', 'folha na entrada, ou portal sem cor de destaque', 'mais de seis cores', 'texto, marca ou número', 'parte aberta ou parte que atravessa outra', 'móvel modelado dentro da casa'],"
+        }
+      ],
+      "cortada": false
+    }
+  },
+  "registradaEm": "2026-12-10T12:41:54.507Z",
+  "facesFinas": {
+    "total": 0,
+    "porParte": {}
+  },
+  "impressaoDasPartes": {
+    "malhas": {
+      "canteiro": "96d3b9ec8dcd812616e8336d11cfd3046b2970e4bdf3a146c18671e89b66c007",
+      "dir1": "c9b1654cee43056b3d3beddf309a3ab419bdd51c19c409dee67d2344b13a7c9f",
+      "dir2": "988ff2dba13480731b3daaf893d4d9bab2819a1b1ea703ca4bacee2befefc207",
+      "divisoriaX": "38ffffe2aaf72271c61db038f964775b72cf168eb50a551d2420660c7a1a4b6d",
+      "divisoriaZ1": "d937d0b37021f00891ad104813a81298b5c557e3eada949d94aa60972e817e67",
+      "divisoriaZ2": "1b0f9d35703e61808a03d88dc158ffda19399fda74036f987481c89ce2b6ccd7",
+      "esq1": "69f093ca5c03782cabe1d868f4161ba5ba578d54c022a1dfe77182b1ab39beb2",
+      "esq2": "501f5af76820502186bbccf27dbc013f834fc386d39ef020b70684931a056ed9",
+      "fundo1": "7a13a6f1d0b00a0faac5a8f085d31c34bb09956429ff85e84c8a09ca76eee667",
+      "fundo2": "5d24e631f1c07950033db8db9152f2f469e0a30cd25f989ef4a334ba5c03f665",
+      "fundo3": "e4f6444fcac0140f6de57bc3433c2591a9b222774c4ca68c6cdafdeb231d4cf1",
+      "muretaFrente": "2f0401ba4f316c323967946ab7c02788ec9954d39a91733c99637f084d41dfb8",
+      "peitoralJanelaA": "2637637dc53d961996201119a863a40fb5493dd65e344cecbbad2cff22d086e8",
+      "peitoralJanelaB": "3be053e6ddfd3835db43f1ed970e4cae9c552b2e7cdfc29d81c7cb709ee65e27",
+      "peitoralJanelaE": "f55b972b8547eee2b9c04a6a8c2af9703b6127300a4847502452337fc55f327c",
+      "piso": "fbfb735809e078486f47cebe0e1cb90ccce03274fd734c5c772a29724aa21935",
+      "portal": "790995148d9a97c96fe1b6d7ffc93b86293a48f1b1e5c2f73764aa7e68ed71d4",
+      "rodapeDirA": "0180967c5ccf5c154e17c32de3a270fe30107ce1b1ff0f25bc4f41288226db89",
+      "rodapeDirB": "b65cb2a3f72ae317a54aea2c3edb5edefa54b0cf6ab29b2f7ec3c41f94cb1c16",
+      "rodapeDirC": "968a9d1ccbf90a5b02acb94f6e80260cd2e39f4e1da97f7cc553441f51c2e0f5",
+      "rodapeEsq": "697d0f4fe038ee29ce741f87270a55f7c90b1361a2a695f9edb00b34baeb6caa",
+      "rodapeFundoQuarto": "9b3d1982d5b70ae3331f69e82134666331715af6a64c698977f549bf4fa7f586",
+      "rodapeFundoSala": "a80d0c221b6ccd806e0b149a51a91e4ce6bc0862265f166f5e29e8ec3e446a87",
+      "varanda": "9d6bd20ba671ea0f6d3085385afe5d65e4ef1ee1ee55666fcc7fc5cd74f6d7a5",
+      "vergaJanelaA": "6b432a50b3d07a9312c8e07ea8d2b4614deb5083f85a206dcdcbc4d352b7e0bf",
+      "vergaJanelaB": "db850328c1fb89a445b2e83710818c3f0e3554e06bf8268c4f25e50572919f17",
+      "vergaJanelaE": "9a43c21588e1e75ae92179c0e647c0f5090a092d1480ce37fc62f175706579ea"
+    },
+    "promessas": {
+      "canteiro": "3ef4bf415f55cef2f4204ed354edbd465d95481437df50261bb30aabed1a8543",
+      "dir1": "7bf989cbefa18e026aa328efd995ccfae850f84935ae4be410d54283735e586a",
+      "dir2": "6f58aa12ae05b24188719d3472aa000b90224213f00d171256734100b4329013",
+      "divisoriaX": "2d9d68bbdf46e71d3eb3134072aafaeb7b35198a22a40961870883b9201aaf13",
+      "divisoriaZ1": "828816e0e0fcce9a8575a80d82946b15ad846f62d9661c22945b90b40f8e1ba5",
+      "divisoriaZ2": "8c9f1a11c4e9d39d47ac6538ac22a77b848968f5d2d628f3f5a1052160673858",
+      "esq1": "85bb09356f7390eb8eca6378d8470c7a435d3084aa51ae2fc909ae8175dfd6a2",
+      "esq2": "8b1d34622621323107b0e22d9811c79d2dc1659b1e8a58590082823c05d559f5",
+      "fundo1": "8ca0c40b885f56f9e5a7b278c7d85e4b8e91080b16b2ee1c3551a56e39570768",
+      "fundo2": "1d327572bd4d798dcad6f3f289b872167c6f0a40b1a981c8d5c6df0a2bc09124",
+      "fundo3": "7f8b4c63728ee869ff4a2e4e49a82bb466f8673d4d523d4f4a89dcdc19de992f",
+      "muretaFrente": "0f2c0a18100d9aea5d36da367868918023afe6a1d78e3b6657af69d73cdff32e",
+      "peitoralJanelaA": "449f1714bb83f8103b74332695c6da24b8c52e51964229a88f6de57f603fb56a",
+      "peitoralJanelaB": "4a357f99fd3ac675bd55e1a887a5feea816fc2232fc72423050dc21791a7f28a",
+      "peitoralJanelaE": "99d43ba36b2169a7589b5b3e6fb17fb85638980594ba403d380ea2174377f308",
+      "piso": "b19c2f353d7c1f1045d3eb168ba9ad89c4ab55d5875d1e3c6df9430434a6677c",
+      "portal": "f657ad25bbc8ea4b397443a335aeeebb711f0afdfbea07da57f1a3e05dbf4b05",
+      "rodapeDirA": "6d2dfdad5d3eea0b3dc3031739ae5d93390ef6fde65f12b2887bdb9439f5319e",
+      "rodapeDirB": "fb7f99d7d9d61d04a3a394c353d67d3215744219363e9c79eb5e72547294c0b7",
+      "rodapeDirC": "9e69db239da3a8eaf15b9e2e02d1162a8967ed2d8aa371afce301ba4c930b3c3",
+      "rodapeEsq": "7558222aebf50450bcc2552aa1eebf79331786e7cd28ce4fd597da8e9fddaf81",
+      "rodapeFundoQuarto": "81fdbd298379fda7f0b9dd1392387660b1e693aa8b14fbbb30c0db093d9d75f9",
+      "rodapeFundoSala": "67b8b72c2e285ade06237cb29f68a9431eba7e9e1efcb8d95ee230d0aa9dad64",
+      "varanda": "ed1439828af094c2cc816b783dff3b804089d911b714a43755187bff45293fc4",
+      "vergaJanelaA": "092b2f1081c48977ee60e47edc8cfd9708d4986863680731dcf8f7b6c0b957fe",
+      "vergaJanelaB": "411c25d0b21c85b86120d43db9505209b50d9d211e50b3f30401647660716b85",
+      "vergaJanelaE": "dc1db30e907c36414e8270fe199572cdc796ca7af20bdd8cca11445bd82626cd"
+    }
+  }
+}

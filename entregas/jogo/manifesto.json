@@ -4,7 +4,7 @@
     {
       "peca": "jogo-caixa-registradora",
       "receita": "procedural/pecas/jogo-caixa-registradora/receita.js",
-      "commit": "5aa393769e7233b175ecd30e0e3bb10d537dcdc0",
+      "commit": "0042ca13d070aba48cd20399683ed003485cb1b3",
       "triangulos": 408,
       "kb": 11.55,
       "cores": [
@@ -35,7 +35,7 @@
     {
       "peca": "jogo-carrinho",
       "receita": "procedural/pecas/jogo-carrinho/receita.js",
-      "commit": "9ca011f49b12cde130de72031018d7c875cfd259",
+      "commit": "0042ca13d070aba48cd20399683ed003485cb1b3",
       "triangulos": 1912,
       "kb": 39.33,
       "cores": [
@@ -86,7 +86,7 @@
     {
       "peca": "jogo-casa",
       "receita": "procedural/pecas/jogo-casa/receita.js",
-      "commit": "caaba0838aa2e9366accae73a83bfae937715a8a",
+      "commit": "0042ca13d070aba48cd20399683ed003485cb1b3",
       "triangulos": 1190,
       "kb": 29.52,
       "cores": [
@@ -138,7 +138,7 @@
     {
       "peca": "jogo-gondola",
       "receita": "procedural/pecas/jogo-gondola/receita.js",
-      "commit": "730582c312e7fccf6e3536e2a5f345462ccbc95d",
+      "commit": "0042ca13d070aba48cd20399683ed003485cb1b3",
       "triangulos": 468,
       "kb": 16.64,
       "cores": [
@@ -188,7 +188,7 @@
     {
       "peca": "jogo-produtos/caixa",
       "receita": "procedural/pecas/jogo-produtos/caixa/receita.js",
-      "commit": "5aa393769e7233b175ecd30e0e3bb10d537dcdc0",
+      "commit": "0042ca13d070aba48cd20399683ed003485cb1b3",
       "triangulos": 100,
       "kb": 3.63,
       "cores": [
@@ -208,7 +208,7 @@
     {
       "peca": "jogo-produtos/fruta",
       "receita": "procedural/pecas/jogo-produtos/fruta/receita.js",
-      "commit": "5aa393769e7233b175ecd30e0e3bb10d537dcdc0",
+      "commit": "0042ca13d070aba48cd20399683ed003485cb1b3",
       "triangulos": 148,
       "kb": 4.21,
       "cores": [
@@ -228,7 +228,7 @@
     {
       "peca": "jogo-produtos/garrafa",
       "receita": "procedural/pecas/jogo-produtos/garrafa/receita.js",
-      "commit": "5aa393769e7233b175ecd30e0e3bb10d537dcdc0",
+      "commit": "0042ca13d070aba48cd20399683ed003485cb1b3",
       "triangulos": 172,
       "kb": 4.5,
       "cores": [
@@ -248,7 +248,7 @@
     {
       "peca": "jogo-produtos/lata",
       "receita": "procedural/pecas/jogo-produtos/lata/receita.js",
-      "commit": "5aa393769e7233b175ecd30e0e3bb10d537dcdc0",
+      "commit": "0042ca13d070aba48cd20399683ed003485cb1b3",
       "triangulos": 192,
       "kb": 4.7,
       "cores": [
@@ -268,7 +268,7 @@
     {
       "peca": "jogo-produtos/pacote",
       "receita": "procedural/pecas/jogo-produtos/pacote/receita.js",
-      "commit": "5aa393769e7233b175ecd30e0e3bb10d537dcdc0",
+      "commit": "0042ca13d070aba48cd20399683ed003485cb1b3",
       "triangulos": 112,
       "kb": 4.32,
       "cores": [
