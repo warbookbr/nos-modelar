@@ -136,6 +136,46 @@
       ]
     },
     {
+      "peca": "jogo-cerca",
+      "receita": "procedural/pecas/jogo-cerca/receita.js",
+      "commit": "49050919cd953544cb56fc64d7268cc2e0198dad",
+      "triangulos": 176,
+      "kb": 6.54,
+      "cores": [
+        "#B06B3A",
+        "#D99A5B"
+      ],
+      "partes": [
+        "mourao",
+        "ripa1",
+        "ripa2",
+        "ripa3",
+        "ripa4",
+        "travessa1",
+        "travessa2"
+      ],
+      "ancoras": [
+        "ancora-encaixe-a",
+        "ancora-encaixe-b"
+      ]
+    },
+    {
+      "peca": "jogo-cerca-canto",
+      "receita": "procedural/pecas/jogo-cerca-canto/receita.js",
+      "commit": "49050919cd953544cb56fc64d7268cc2e0198dad",
+      "triangulos": 32,
+      "kb": 1.46,
+      "cores": [
+        "#B06B3A"
+      ],
+      "partes": [
+        "mourao"
+      ],
+      "ancoras": [
+        "ancora-encaixe"
+      ]
+    },
+    {
       "peca": "jogo-gondola",
       "receita": "procedural/pecas/jogo-gondola/receita.js",
       "commit": "0042ca13d070aba48cd20399683ed003485cb1b3",
@@ -183,6 +223,33 @@
         "ancora-prateleira-3-04",
         "ancora-prateleira-3-05",
         "ancora-prateleira-3-06"
+      ]
+    },
+    {
+      "peca": "jogo-portao",
+      "receita": "procedural/pecas/jogo-portao/receita.js",
+      "commit": "49050919cd953544cb56fc64d7268cc2e0198dad",
+      "triangulos": 200,
+      "kb": 7.73,
+      "cores": [
+        "#B06B3A",
+        "#D99A5B",
+        "#E44B4B"
+      ],
+      "partes": [
+        "diagonal",
+        "montantedir",
+        "montanteesq",
+        "mouraodobradica",
+        "mouraofecho",
+        "travessa1",
+        "travessa2",
+        "trinco"
+      ],
+      "ancoras": [
+        "ancora-dobradica",
+        "ancora-encaixe-a",
+        "ancora-encaixe-b"
       ]
     },
     {
