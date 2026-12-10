@@ -1,6 +1,6 @@
 /* jogo-caixa-registradora — balcão de caixa de supermercado com esteira, para o jogo (plano 2026-12-10-pecas-do-jogo, fatia 3).
  *
- * Balcão de 1800 por 600 mm com o tampo a 900 mm, low poly cartoon: corpo branco quente, tampo areia mais grosso e saliente, esteira grafite
+ * Balcão de 1800 por 600 mm com o tampo a 900 mm, low poly cartoon: corpo branco quente com uma faixa azul na frente, tampo areia mais grosso e saliente, esteira grafite
  * sobre uma calha cinza com as pontas chanfradas, registradora cinza com gaveta vermelha e monitor simples junto à borda do operador e,
  * no fim, um espaço de ensacamento. Sem marca, sem texto, sem número na tela.
  * Referencial da receita: y para cima, o chão em y = 0, o centro do tampo em x = 0 e z = 0; a frente (o lado do cliente) aponta para +z,
@@ -17,6 +17,7 @@ export const TABELA = {
   haste_largura: 40, haste_altura: 60, haste_chanfro: 4,
   monitor_largura: 180, monitor_altura: 130, monitor_espessura: 24, monitor_chanfro: 6,
   ensac_largura: 260, ensac_altura: 30, ensac_chanfro: 8, ensac_folga: 40, ensac_recuo_z: 20,
+  faixa_y: 180, faixa_altura: 300, faixa_espessura: 8,
   operador_recuo: 160,
 };
 
@@ -39,6 +40,7 @@ export function derivar(T) {
   return {
     tampoLargura, tampoProfundidade, topoY, borda, calhaCx, esteiraY, esteiraTopo, esteiraX0,
     ensacCx: (ensacX0 + ensacX1) / 2, ensacProfundidade: tampoProfundidade - 2 * (T.tampo_folga + T.ensac_recuo_z),
+    faixaLargura: T.corpo_largura - 2 * T.corpo_chanfro, faixaCentroY: T.faixa_y + T.faixa_altura / 2,
     regCx, regZ0, regCz, gavetaCz: -borda + T.gaveta_profundidade / 2,
   };
 }
@@ -59,6 +61,9 @@ export function gerarPassos(T) {
     caixa(6, T.gaveta_largura, T.gaveta_altura, T.gaveta_profundidade, T.gaveta_chanfro, D.regCx, D.topoY + T.gaveta_y, D.gavetaCz), ...parte(6, 'gaveta', 'vermelho-tomate'),
     caixa(7, T.haste_largura, T.haste_altura, T.haste_largura, T.haste_chanfro, D.regCx, haste, D.regCz), ...parte(7, 'haste', 'grafite'),
     caixa(8, T.monitor_largura, T.monitor_altura, T.monitor_espessura, T.monitor_chanfro, D.regCx, haste + T.haste_altura, D.regCz), ...parte(8, 'monitor', 'grafite'),
+    /* Faixa azul na frente (+z) do corpo: extrudida em z a partir da face plana da frente (a que sobra do chanfro); o eixo v do perfil aponta para -y. */
+    ['extrusao', { origemId: 10, perfil: { retangulo: { largura: m(D.faixaLargura), profundidade: m(T.faixa_altura), centro: [0, -m(D.faixaCentroY)] } }, altura: m(T.faixa_espessura), eixo: 'z', em: [0, 0, m(T.corpo_profundidade / 2)] }],
+    ['parte', { nome: 'faixafrente', sel: { origem: { op: 'extrusao', id: 10 } } }], ['material', { sel: { origem: { op: 'extrusao', id: 10 } }, usa: 'azul' }],
     caixa(9, T.ensac_largura, T.ensac_altura, D.ensacProfundidade, T.ensac_chanfro, D.ensacCx, D.topoY, 0), ...parte(9, 'ensacamento', 'branco-quente'),
   ];
 }
@@ -69,6 +74,7 @@ export const MATERIAIS = {
   'cinza-claro': { tipo: 'liso', cor: '#D9D9D9' },
   grafite: { tipo: 'liso', cor: '#4A4A4A' },
   'vermelho-tomate': { tipo: 'liso', cor: '#E06C5A' },
+  azul: { tipo: 'liso', cor: '#4F7CAC' },
 };
 
 const D0 = derivar(TABELA);
@@ -89,6 +95,7 @@ const receita = {
     escala: { medida: 'altura do tampo', milimetros: 900 },
     partes: [
       { nome: 'corpo', forma: 'caixa de 1800 por 860 por 600 mm com cantos chanfrados de 20 mm, do chão até y 860', tecnica: 'chamferBox' },
+      { nome: 'faixafrente', forma: 'faixa azul de 1760 por 300 por 8 mm colada na frente (+z) do corpo, de y 180 a y 480, sobre a face plana que o chanfro deixa', tecnica: 'extrusao' },
       { nome: 'tampo', forma: 'laje de 1840 por 40 por 640 mm sobre o corpo, saliente 20 mm em cada lado, de y 860 a y 900', tecnica: 'chamferBox' },
       { nome: 'calha', forma: 'base baixa de 1220 por 10 por 400 mm sobre o tampo, a que a esteira assenta', tecnica: 'chamferBox' },
       { nome: 'esteira', forma: 'faixa escura de 1200 por 24 por 360 mm com as pontas chanfradas de 10 mm, que sugerem os roletes', tecnica: 'chamferBox' },
@@ -98,10 +105,11 @@ const receita = {
       { nome: 'monitor', forma: 'placa lisa de 180 por 130 por 24 mm sobre a haste, sem número nem texto', tecnica: 'chamferBox' },
       { nome: 'ensacamento', forma: 'plataforma baixa de 260 por 30 mm no fim do tampo, encostada na registradora', tecnica: 'chamferBox' },
     ],
-    criteriosDeReprovacao: ['tampo fora de y 900', 'comprimento diferente de 1840 mm ou largura diferente de 640 mm', 'a esteira sem as pontas chanfradas', 'a registradora do lado do cliente (+z)', 'mais de cinco cores', 'texto, marca ou número na tela', 'parte aberta ou parte que atravessa outra'],
+    criteriosDeReprovacao: ['tampo fora de y 900', 'comprimento diferente de 1840 mm ou largura diferente de 640 mm', 'a esteira sem as pontas chanfradas', 'a registradora do lado do cliente (+z)', 'mais de seis cores', 'faixa azul ausente na frente (+z) do balcão', 'texto, marca ou número na tela', 'parte aberta ou parte que atravessa outra'],
   },
   contatos: [
     { par: ['corpo', 'tampo'], motivo: 'o tampo assenta na face de cima do corpo, em y 860' },
+    { par: ['corpo', 'faixafrente'], motivo: 'a faixa azul assenta na face plana da frente do corpo, em z 300' },
     { par: ['tampo', 'calha'], motivo: 'a calha assenta no tampo, em y 900' },
     { par: ['calha', 'esteira'], motivo: 'a esteira assenta na calha, em y 910' },
     { par: ['tampo', 'registradora'], motivo: 'a registradora assenta no tampo, em y 900' },

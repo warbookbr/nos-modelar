@@ -1,13 +1,13 @@
 /* jogo-produtos/pacote — pacote de salgadinho ou biscoito genérico para o jogo (plano 2026-12-10-pecas-do-jogo, fatia 2).
  *
  * Pacote de 270 mm de altura por 190 mm de largura, low poly cartoon: um corpo estofado de cantos bem chanfrados em amarelo, uma faixa de rótulo
- * vermelho tomate na frente e as duas pontas seladas como dobras achatadas laranja, da largura do chanfro, em cima e embaixo. Sem marca nem texto.
+ * vermelho tomate na frente e as duas pontas seladas como dobras achatadas laranja, com a largura e a profundidade da face plana da ponta do corpo, em cima e embaixo. Sem marca nem texto.
  * Referencial da receita: y para cima, o chão em y = 0, o centro em x = 0 e z = 0; a frente (o lado do rótulo) aponta para +z. */
 const m = (mm) => mm / 1000;
 
 export const TABELA = {
   corpo_largura: 190, corpo_altura: 250, corpo_profundidade: 55, corpo_chanfro: 18,
-  selo_largura: 190, selo_altura: 10, selo_chanfro: 2,
+  selo_altura: 10,
   rotulo_largura: 130, rotulo_altura: 110, rotulo_espessura: 4, rotulo_chanfro: 1.5, rotulo_base: 60,
 };
 
@@ -16,7 +16,9 @@ export function derivar(T) {
     corpoBase: T.selo_altura,
     seloCimaY: T.selo_altura + T.corpo_altura,
     alturaTotal: T.corpo_altura + 2 * T.selo_altura,
-    seloProfundidade: T.corpo_chanfro,
+    /* O selo cobre exatamente a face plana da ponta do corpo (a que sobra do chanfro): mesma largura e mesma profundidade, sem vão. */
+    seloLargura: T.corpo_largura - 2 * T.corpo_chanfro,
+    seloProfundidade: T.corpo_profundidade - 2 * T.corpo_chanfro,
     rotuloY: T.selo_altura + T.rotulo_base,
     rotuloZ: T.corpo_profundidade / 2 + T.rotulo_espessura / 2,
   };
@@ -25,10 +27,10 @@ export function derivar(T) {
 export function gerarPassos(T) {
   const D = derivar(T);
   const corpo = { origem: { op: 'chamferBox', id: 1 } };
-  const seloBaixo = { origem: { op: 'chamferBox', id: 2 } };
-  const seloCima = { origem: { op: 'chamferBox', id: 3 } };
+  const seloBaixo = { origem: { op: 'extrusao', id: 2 } };
+  const seloCima = { origem: { op: 'extrusao', id: 3 } };
   const rotulo = { origem: { op: 'chamferBox', id: 4 } };
-  const selo = (id, y) => ['chamferBox', { origemId: id, larg: m(T.selo_largura), alt: m(T.selo_altura), prof: m(D.seloProfundidade), chanfro: m(T.selo_chanfro), em: [0, m(y), 0] }];
+  const selo = (id, y) => ['extrusao', { origemId: id, perfil: { retangulo: { largura: m(D.seloLargura), profundidade: m(D.seloProfundidade) } }, altura: m(T.selo_altura), em: [0, m(y), 0] }];
   return [
     ['chamferBox', { origemId: 1, larg: m(T.corpo_largura), alt: m(T.corpo_altura), prof: m(T.corpo_profundidade), chanfro: m(T.corpo_chanfro), em: [0, m(D.corpoBase), 0] }],
     ['parte', { nome: 'corpo', sel: corpo }], ['material', { sel: corpo, usa: 'amarelo' }],
@@ -62,8 +64,8 @@ const receita = {
     escala: { medida: 'altura do pacote com os selos', milimetros: 270 },
     partes: [
       { nome: 'corpo', forma: 'caixa estofada de 190 por 250 por 55 mm, com cantos chanfrados de 18 mm, entre os dois selos', tecnica: 'chamferBox' },
-      { nome: 'seloBaixo', forma: 'dobra achatada de 190 por 10 por 18 mm (a profundidade é a largura do chanfro do corpo) colada sob o corpo, do chão até y 10', tecnica: 'chamferBox' },
-      { nome: 'seloCima', forma: 'dobra achatada de 190 por 10 por 18 mm colada sobre o corpo, de y 260 a y 270', tecnica: 'chamferBox' },
+      { nome: 'seloBaixo', forma: 'dobra achatada de 154 por 10 por 19 mm (a face plana da ponta do corpo, sem vão) colada sob o corpo, do chão até y 10', tecnica: 'extrusao' },
+      { nome: 'seloCima', forma: 'dobra achatada de 154 por 10 por 19 mm colada sobre o corpo, de y 260 a y 270', tecnica: 'extrusao' },
       { nome: 'rotulo', forma: 'placa de 130 por 110 mm e 4 mm de espessura, assentada na face da frente do corpo', tecnica: 'chamferBox' },
     ],
     criteriosDeReprovacao: ['altura diferente de 270 mm', 'uma das pontas sem selo', 'o rótulo não fica na face +z', 'texto, marca ou logotipo no rótulo', 'mais de três cores'],
