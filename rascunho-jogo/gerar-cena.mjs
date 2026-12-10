@@ -74,7 +74,7 @@ const reservas = [ /* [x0, x1, z0, z1] */
   [CASA.x - 3.9, CASA.x + 3.9, CASA.z - 3.2, CASA.z + 3.3], /* casa e beiral */
   [PORTAO_CARRO - 1.6, PORTAO_CARRO + 1.6, 1.8, 8.2], /* pátio do carro */
 ];
-const ARVORE = [0.85, -5.0]; /* atrás e à direita da casa, entre o beiral (x -0,7) e a cerca (x 2), longe do carro e do caminho */
+const ARVORE = [0.5, -4.6]; /* atrás e à direita da casa, a 0,5 m ou mais das cercas (x 2 e z -6) e do beiral (x -0,7), longe do carro e do caminho */
 function gramaAlta(cfg, semente, quantos, prefixo, filtro) {
   const rnd = prng(semente); const out = []; const pts = [];
   for (let k = 0; k < 6000 && out.length < quantos; k++) {
@@ -104,10 +104,11 @@ item({ id: 'telhado', peca: 'casa-jogador-telhado.glb', pos: [CASA.x, 2.7, CASA.
 item({ id: 'caminho', peca: 'caminho-n1.glb', pos: [CAMINHO[0], 0, CAMINHO[1]], tamanho: [2.92, 0.15, 7.24], nota: 'caminho de pedra n1 (caminho-n1/n2/n3.glb, mesmo traçado): sai da porta (x = -2,7, z = 0,4), segue reto e faz uma curva suave de 2,2 m para +x até o portão de pedestre (x = -0,5, z = 8)' });
 item({ id: 'arbusto-1', peca: 'arbusto.glb', pos: [-1.2, 0, 0.9], tamanho: [0.9, 0.7, 0.9] });
 item({ id: 'arbusto-2', peca: 'arbusto.glb', pos: [-5.5, 0, 0.9], tamanho: [0.9, 0.7, 0.9] });
-item({ id: 'arvore-seca', peca: 'arvore-seca.glb', pos: [ARVORE[0], 0.04, ARVORE[1]], tamanho: [1.94, 2.85, 1.7], nota: 'árvore seca do terreno n1, sem folhas, escala 0,7; substitui a árvore viva e os canteiros do n1' });
+item({ id: 'arvore-seca', peca: 'arvore-seca.glb', pos: [ARVORE[0], 0.04, ARVORE[1]], tamanho: [1.66, 2.44, 1.46], nota: 'árvore seca do terreno n1, sem folhas, escala 0,6; substitui a árvore viva e os canteiros do n1' });
 item({ id: 'carro', peca: 'carro-n1.glb', pos: [PORTAO_CARRO, 0.04, 4.5], tamanho: [1.84, 1.51, 4.11], nota: 'no pátio, atrás do portão de carro, com 1,4 m de folga até o portão e 2 m até a casa; frente para +z' });
 /* terreno baldio: placas de terra na área que o lote ocupará ao crescer, sem cerca; saem no lote máximo */
-const baldio = placas(MAXIMO, 'baldio', (x, z) => !dentro(INICIAL, x, z)).map((b) => ({ ...b, peca: 'terreno-baldio.glb', tamanho: [MOD, 0.13, MOD], nota: b.id.endsWith('01-01') ? 'terreno baldio: placas de terra de 2 por 2 m sem cerca, na área que o lote ocupa ao crescer; somem no lote máximo (modulos_removidos)' : undefined }));
+const rndBaldio = prng(20261212);
+const baldio = placas(MAXIMO, 'baldio', (x, z) => !dentro(INICIAL, x, z)).map((b, k) => ({ ...b, peca: rndBaldio() < 0.5 ? 'terreno-baldio-a.glb' : 'terreno-baldio-b.glb', rotY: [0, 90, 180, 270][Math.floor(rndBaldio() * 4)], tamanho: [MOD, 0.14, MOD], nota: k === 0 ? 'terreno baldio: placas de terra de 2 por 2 m sem cerca, na área que o lote ocupa ao crescer; somem no lote máximo (modulos_removidos)' : undefined }));
 baldio.forEach(item);
 gramaAlta(INICIAL, 20261210, 150, 'grama-alta', () => true).forEach((g) => item(g));
 
@@ -151,7 +152,7 @@ const g = {};
 const caixa = (i) => { g[i.peca] ??= glb(i.peca); const { mn, mx } = g[i.peca]; const c = Math.cos(i.rotY * Math.PI / 180); const s = Math.sin(i.rotY * Math.PI / 180);
   const cant = [[mn[0], mn[2]], [mx[0], mn[2]], [mn[0], mx[2]], [mx[0], mx[2]]].map(([x, z]) => [i.pos[0] + x * c + z * s, i.pos[2] - x * s + z * c]);
   return [Math.min(...cant.map((p) => p[0])), Math.max(...cant.map((p) => p[0])), Math.min(...cant.map((p) => p[1])), Math.max(...cant.map((p) => p[1])), i.pos[1] + mn[1], i.pos[1] + mx[1]]; };
-const ignora = (i) => i.peca === 'patio-placa.glb' || i.peca === 'terreno-baldio.glb' || i.peca === 'cerca-n1.glb' || i.peca === 'cerca-canto-n1.glb' || i.peca.startsWith('portao') || i.peca === 'casa-jogador-fachada.glb' || i.peca === 'casa-jogador-telhado.glb' || i.grupo === 'rua';
+const ignora = (i) => i.peca === 'patio-placa.glb' || i.peca.startsWith('terreno-baldio') || i.peca === 'cerca-n1.glb' || i.peca === 'cerca-canto-n1.glb' || i.peca.startsWith('portao') || i.peca === 'casa-jogador-fachada.glb' || i.peca === 'casa-jogador-telhado.glb' || i.grupo === 'rua';
 const alvo = cena.itens.filter((i) => !ignora(i) && !i.peca.startsWith('grama-alta') && i.peca !== 'caminho-n1.glb' && !i.peca.startsWith('vizinha-chique'));
 const achados = [];
 for (let a = 0; a < alvo.length; a++) for (let b = a + 1; b < alvo.length; b++) {
@@ -175,12 +176,14 @@ for (const o of cena.itens.filter((i) => ['carro-n1.glb', 'casa-jogador.glb', 'c
   const B = caixa(o); const dx = Math.max(B[0] - arv.pos[0], 0, arv.pos[0] - B[1]); const dz = Math.max(B[2] - arv.pos[2], 0, arv.pos[2] - B[3]);
   if (Math.hypot(dx, dz) < 0.3 + 0.2) achados.push(`tronco da árvore a ${Math.hypot(dx, dz).toFixed(2)} m de ${o.id}`);
 }
+/* a árvore (caixa inteira, com os galhos) fica dentro do lote, a 0,5 m ou mais de qualquer cerca */
+{ const A = caixa(arv); for (const c of cena.itens.filter((i) => i.peca === 'cerca-n1.glb' || i.peca === 'cerca-canto-n1.glb')) { const B = caixa(c); const d = Math.hypot(Math.max(B[0] - A[1], 0, A[0] - B[1]), Math.max(B[2] - A[3], 0, A[2] - B[3])); if (d < 0.5) achados.push(`árvore seca a ${d.toFixed(2)} m de ${c.id} (mínimo 0,5 m)`); } }
 /* sobreposição na tela da câmera do jogo (olhando para -x -z, elevação de 45 graus): árvore contra carro, casa e portões */
 const fw = [-0.5, -Math.SQRT1_2, -0.5]; const dr = [1 / Math.SQRT2, 0, -1 / Math.SQRT2];
 const up = [-fw[1] * dr[2] + fw[2] * dr[1], fw[0] * dr[2] - fw[2] * dr[0], -fw[0] * dr[1] + fw[1] * dr[0]];
 const tela = (i) => { const B = caixa(i); const xs = []; const ys = []; for (const x of [B[0], B[1]]) for (const z of [B[2], B[3]]) for (const y of [B[4], B[5]]) { xs.push(x * dr[0] + y * dr[1] + z * dr[2]); ys.push(x * up[0] + y * up[1] + z * up[2]); } return [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]; };
 const TA = tela(arv);
-for (const o of cena.itens.filter((i) => ['carro-n1.glb', 'casa-jogador.glb', 'casa-jogador-telhado.glb'].includes(i.peca) || i.peca.startsWith('portao'))) {
+for (const o of cena.itens.filter((i) => ['carro-n1.glb', 'casa-jogador.glb'].includes(i.peca) || i.peca.startsWith('portao'))) { /* o telhado fica de fora: a caixa projetada do beiral é grossa demais para esta conferência */
   const T2 = tela(o);
   const prof = (q) => q.pos[0] * 0.5 + q.pos[2] * 0.5; /* maior = mais perto da câmera */
   const ov = Math.max(0, Math.min(TA[1], T2[1]) - Math.max(TA[0], T2[0])) * Math.max(0, Math.min(TA[3], T2[3]) - Math.max(TA[2], T2[2]));

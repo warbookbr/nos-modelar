@@ -1,5 +1,5 @@
 {
- "descricao": "Cena de referência da casa do jogador. Origem no centro do lote do jogador, no chão. Metros. y para cima, +z aponta para a rua (frente das peças, perto da câmera), +x para a direita de quem olha da rua. A câmera do jogo fica do lado +x +z, alta, a 45°. pos é a origem da peça (centro da pegada no chão, como sai com --origem=chao); rotY em graus em torno de y, no sentido anti-horário visto de cima; tamanho é [largura x, altura y, profundidade z] alvo da peça antes do giro. O lote do jogador é modular: a cena mostra a configuração inicial (12 por 14 m, em lotes.jogador.inicial) e lotes.jogador.maximo lista os módulos que o levam a 20 por 16 m. O lote do jogador é modular: a cena mostra a configuração inicial (12 por 14 m, em lotes.jogador.inicial) e lotes.jogador.maximo lista os módulos que o levam a 20 por 16 m. O lote do jogador é modular: a cena mostra a configuração inicial (12 por 14 m, em lotes.jogador.inicial) e lotes.jogador.maximo lista os módulos que o levam a 20 por 16 m. O lote do jogador é modular: a cena mostra a configuração inicial (12 por 14 m, em lotes.jogador.inicial) e lotes.jogador.maximo lista os módulos que o levam a 20 por 16 m. O lote do jogador é modular: a cena mostra a configuração inicial (12 por 14 m, em lotes.jogador.inicial) e lotes.jogador.maximo lista os módulos que o levam a 20 por 16 m. O lote do jogador é modular: a cena mostra a configuração inicial (12 por 14 m, em lotes.jogador.inicial) e lotes.jogador.maximo lista os módulos que o levam a 20 por 16 m. O lote do jogador é modular: a cena mostra a configuração inicial (12 por 14 m, em lotes.jogador.inicial) e lotes.jogador.maximo lista os módulos que o levam a 20 por 16 m. O lote do jogador é modular: a cena mostra a configuração inicial (12 por 14 m, em lotes.jogador.inicial) e lotes.jogador.maximo lista os módulos que o levam a 20 por 16 m. O lote do jogador é modular: a cena mostra a configuração inicial (12 por 14 m, em lotes.jogador.inicial) e lotes.jogador.maximo lista os módulos que o levam a 20 por 16 m. O lote do jogador é modular: a cena mostra a configuração inicial (12 por 14 m, em lotes.jogador.inicial) e lotes.jogador.maximo lista os módulos que o levam a 20 por 16 m. Todas as casas têm a frente para a mesma rua, em +z, lado a lado: chique-2, jogador, chique-1 e simples (na borda da vista), da esquerda para a direita. Tamanhos são alvos: a medida final de cada GLB entra aqui quando a peça sair.",
+ "descricao": "Cena de referência da casa do jogador. Origem no centro do lote do jogador, no chão. Metros. y para cima, +z aponta para a rua (frente das peças, perto da câmera), +x para a direita de quem olha da rua. A câmera do jogo fica do lado +x +z, alta, a 45°. pos é a origem da peça (centro da pegada no chão, como sai com --origem=chao); rotY em graus em torno de y, no sentido anti-horário visto de cima; tamanho é [largura x, altura y, profundidade z] alvo da peça antes do giro. O lote do jogador é modular: a cena mostra a configuração inicial (12 por 14 m, em lotes.jogador.inicial) e lotes.jogador.maximo lista os módulos que o levam a 20 por 16 m. O lote do jogador é modular: a cena mostra a configuração inicial (12 por 14 m, em lotes.jogador.inicial) e lotes.jogador.maximo lista os módulos que o levam a 20 por 16 m. O lote do jogador é modular: a cena mostra a configuração inicial (12 por 14 m, em lotes.jogador.inicial) e lotes.jogador.maximo lista os módulos que o levam a 20 por 16 m. O lote do jogador é modular: a cena mostra a configuração inicial (12 por 14 m, em lotes.jogador.inicial) e lotes.jogador.maximo lista os módulos que o levam a 20 por 16 m. O lote do jogador é modular: a cena mostra a configuração inicial (12 por 14 m, em lotes.jogador.inicial) e lotes.jogador.maximo lista os módulos que o levam a 20 por 16 m. O lote do jogador é modular: a cena mostra a configuração inicial (12 por 14 m, em lotes.jogador.inicial) e lotes.jogador.maximo lista os módulos que o levam a 20 por 16 m. O lote do jogador é modular: a cena mostra a configuração inicial (12 por 14 m, em lotes.jogador.inicial) e lotes.jogador.maximo lista os módulos que o levam a 20 por 16 m. O lote do jogador é modular: a cena mostra a configuração inicial (12 por 14 m, em lotes.jogador.inicial) e lotes.jogador.maximo lista os módulos que o levam a 20 por 16 m. O lote do jogador é modular: a cena mostra a configuração inicial (12 por 14 m, em lotes.jogador.inicial) e lotes.jogador.maximo lista os módulos que o levam a 20 por 16 m. O lote do jogador é modular: a cena mostra a configuração inicial (12 por 14 m, em lotes.jogador.inicial) e lotes.jogador.maximo lista os módulos que o levam a 20 por 16 m. O lote do jogador é modular: a cena mostra a configuração inicial (12 por 14 m, em lotes.jogador.inicial) e lotes.jogador.maximo lista os módulos que o levam a 20 por 16 m. O lote do jogador é modular: a cena mostra a configuração inicial (12 por 14 m, em lotes.jogador.inicial) e lotes.jogador.maximo lista os módulos que o levam a 20 por 16 m. O lote do jogador é modular: a cena mostra a configuração inicial (12 por 14 m, em lotes.jogador.inicial) e lotes.jogador.maximo lista os módulos que o levam a 20 por 16 m. Todas as casas têm a frente para a mesma rua, em +z, lado a lado: chique-2, jogador, chique-1 e simples (na borda da vista), da esquerda para a direita. Tamanhos são alvos: a medida final de cada GLB entra aqui quando a peça sair.",
  "lotes": {
   "jogador": {
    "centro": [
@@ -2370,6 +2370,22 @@
       "id": "grama-alta-M-059",
       "peca": "grama-alta-c.glb",
       "pos": [
+       0.331,
+       0.04,
+       -6.238
+      ],
+      "rotY": 33,
+      "tamanho": [
+       0.547,
+       0.352,
+       0.579
+      ],
+      "grupo": "casa"
+     },
+     {
+      "id": "grama-alta-M-060",
+      "peca": "grama-alta-c.glb",
+      "pos": [
        6.15,
        0.04,
        3.842
@@ -2383,7 +2399,23 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-060",
+      "id": "grama-alta-M-061",
+      "peca": "grama-alta-a.glb",
+      "pos": [
+       1.224,
+       0.04,
+       -6.034
+      ],
+      "rotY": 212,
+      "tamanho": [
+       0.329,
+       0.3,
+       0.395
+      ],
+      "grupo": "casa"
+     },
+     {
+      "id": "grama-alta-M-062",
       "peca": "grama-alta-b.glb",
       "pos": [
        -8.011,
@@ -2399,7 +2431,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-061",
+      "id": "grama-alta-M-063",
       "peca": "grama-alta-a.glb",
       "pos": [
        8.459,
@@ -2415,7 +2447,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-062",
+      "id": "grama-alta-M-064",
       "peca": "grama-alta-b.glb",
       "pos": [
        -4.903,
@@ -2431,7 +2463,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-063",
+      "id": "grama-alta-M-065",
       "peca": "grama-alta-c.glb",
       "pos": [
        0.248,
@@ -2447,7 +2479,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-064",
+      "id": "grama-alta-M-066",
       "peca": "grama-alta-b.glb",
       "pos": [
        5.06,
@@ -2463,7 +2495,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-065",
+      "id": "grama-alta-M-067",
       "peca": "grama-alta-c.glb",
       "pos": [
        5.001,
@@ -2479,7 +2511,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-066",
+      "id": "grama-alta-M-068",
       "peca": "grama-alta-a.glb",
       "pos": [
        6.84,
@@ -2495,7 +2527,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-067",
+      "id": "grama-alta-M-069",
       "peca": "grama-alta-b.glb",
       "pos": [
        4.126,
@@ -2511,7 +2543,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-068",
+      "id": "grama-alta-M-070",
       "peca": "grama-alta-c.glb",
       "pos": [
        8.488,
@@ -2527,7 +2559,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-069",
+      "id": "grama-alta-M-071",
       "peca": "grama-alta-c.glb",
       "pos": [
        2.657,
@@ -2543,7 +2575,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-070",
+      "id": "grama-alta-M-072",
       "peca": "grama-alta-c.glb",
       "pos": [
        7.275,
@@ -2559,7 +2591,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-071",
+      "id": "grama-alta-M-073",
       "peca": "grama-alta-a.glb",
       "pos": [
        -3.34,
@@ -2575,7 +2607,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-072",
+      "id": "grama-alta-M-074",
       "peca": "grama-alta-c.glb",
       "pos": [
        6.893,
@@ -2591,7 +2623,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-073",
+      "id": "grama-alta-M-075",
       "peca": "grama-alta-b.glb",
       "pos": [
        7.077,
@@ -2607,7 +2639,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-074",
+      "id": "grama-alta-M-076",
       "peca": "grama-alta-a.glb",
       "pos": [
        3.119,
@@ -2623,7 +2655,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-075",
+      "id": "grama-alta-M-077",
       "peca": "grama-alta-a.glb",
       "pos": [
        5.858,
@@ -2639,7 +2671,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-076",
+      "id": "grama-alta-M-078",
       "peca": "grama-alta-c.glb",
       "pos": [
        5.165,
@@ -2655,23 +2687,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-077",
-      "peca": "grama-alta-c.glb",
-      "pos": [
-       -0.191,
-       0.04,
-       -6.302
-      ],
-      "rotY": 49,
-      "tamanho": [
-       0.547,
-       0.352,
-       0.579
-      ],
-      "grupo": "casa"
-     },
-     {
-      "id": "grama-alta-M-078",
+      "id": "grama-alta-M-079",
       "peca": "grama-alta-a.glb",
       "pos": [
        6.082,
@@ -2687,7 +2703,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-079",
+      "id": "grama-alta-M-080",
       "peca": "grama-alta-a.glb",
       "pos": [
        8.901,
@@ -2703,7 +2719,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-080",
+      "id": "grama-alta-M-081",
       "peca": "grama-alta-c.glb",
       "pos": [
        4.075,
@@ -2719,7 +2735,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-081",
+      "id": "grama-alta-M-082",
       "peca": "grama-alta-a.glb",
       "pos": [
        8.182,
@@ -2735,7 +2751,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-082",
+      "id": "grama-alta-M-083",
       "peca": "grama-alta-a.glb",
       "pos": [
        2.402,
@@ -2751,7 +2767,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-083",
+      "id": "grama-alta-M-084",
       "peca": "grama-alta-b.glb",
       "pos": [
        8.451,
@@ -2767,7 +2783,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-084",
+      "id": "grama-alta-M-085",
       "peca": "grama-alta-b.glb",
       "pos": [
        -4.2,
@@ -2783,7 +2799,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-085",
+      "id": "grama-alta-M-086",
       "peca": "grama-alta-c.glb",
       "pos": [
        7.859,
@@ -2799,7 +2815,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-086",
+      "id": "grama-alta-M-087",
       "peca": "grama-alta-b.glb",
       "pos": [
        9.234,
@@ -2815,7 +2831,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-087",
+      "id": "grama-alta-M-088",
       "peca": "grama-alta-a.glb",
       "pos": [
        -1.663,
@@ -2831,7 +2847,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-088",
+      "id": "grama-alta-M-089",
       "peca": "grama-alta-c.glb",
       "pos": [
        -8.256,
@@ -2847,7 +2863,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-089",
+      "id": "grama-alta-M-090",
       "peca": "grama-alta-c.glb",
       "pos": [
        -8.821,
@@ -2863,7 +2879,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-090",
+      "id": "grama-alta-M-091",
       "peca": "grama-alta-c.glb",
       "pos": [
        9.05,
@@ -2879,7 +2895,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-091",
+      "id": "grama-alta-M-092",
       "peca": "grama-alta-b.glb",
       "pos": [
        8.544,
@@ -2895,7 +2911,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-092",
+      "id": "grama-alta-M-093",
       "peca": "grama-alta-c.glb",
       "pos": [
        3.502,
@@ -2911,7 +2927,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-093",
+      "id": "grama-alta-M-094",
       "peca": "grama-alta-b.glb",
       "pos": [
        3.989,
@@ -2927,7 +2943,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-094",
+      "id": "grama-alta-M-095",
       "peca": "grama-alta-c.glb",
       "pos": [
        2.576,
@@ -2943,7 +2959,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-095",
+      "id": "grama-alta-M-096",
       "peca": "grama-alta-c.glb",
       "pos": [
        -4.257,
@@ -2959,7 +2975,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-096",
+      "id": "grama-alta-M-097",
       "peca": "grama-alta-a.glb",
       "pos": [
        5.027,
@@ -2975,7 +2991,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-097",
+      "id": "grama-alta-M-098",
       "peca": "grama-alta-a.glb",
       "pos": [
        3.477,
@@ -2991,7 +3007,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-098",
+      "id": "grama-alta-M-099",
       "peca": "grama-alta-a.glb",
       "pos": [
        -3.397,
@@ -3007,7 +3023,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-099",
+      "id": "grama-alta-M-100",
       "peca": "grama-alta-c.glb",
       "pos": [
        5.942,
@@ -3023,7 +3039,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-100",
+      "id": "grama-alta-M-101",
       "peca": "grama-alta-b.glb",
       "pos": [
        6.967,
@@ -3039,7 +3055,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-101",
+      "id": "grama-alta-M-102",
       "peca": "grama-alta-a.glb",
       "pos": [
        9.259,
@@ -3055,7 +3071,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-102",
+      "id": "grama-alta-M-103",
       "peca": "grama-alta-a.glb",
       "pos": [
        8.317,
@@ -3071,7 +3087,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-103",
+      "id": "grama-alta-M-104",
       "peca": "grama-alta-c.glb",
       "pos": [
        2.166,
@@ -3087,7 +3103,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-104",
+      "id": "grama-alta-M-105",
       "peca": "grama-alta-a.glb",
       "pos": [
        3.145,
@@ -3103,7 +3119,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-105",
+      "id": "grama-alta-M-106",
       "peca": "grama-alta-b.glb",
       "pos": [
        6.74,
@@ -3119,7 +3135,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-106",
+      "id": "grama-alta-M-107",
       "peca": "grama-alta-c.glb",
       "pos": [
        4.451,
@@ -3135,7 +3151,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-107",
+      "id": "grama-alta-M-108",
       "peca": "grama-alta-b.glb",
       "pos": [
        -1.521,
@@ -3151,7 +3167,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-108",
+      "id": "grama-alta-M-109",
       "peca": "grama-alta-a.glb",
       "pos": [
        7.212,
@@ -3167,7 +3183,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-109",
+      "id": "grama-alta-M-110",
       "peca": "grama-alta-b.glb",
       "pos": [
        9.214,
@@ -3183,7 +3199,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-110",
+      "id": "grama-alta-M-111",
       "peca": "grama-alta-c.glb",
       "pos": [
        4.858,
@@ -3199,7 +3215,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-111",
+      "id": "grama-alta-M-112",
       "peca": "grama-alta-a.glb",
       "pos": [
        9.127,
@@ -3215,7 +3231,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-112",
+      "id": "grama-alta-M-113",
       "peca": "grama-alta-a.glb",
       "pos": [
        3.409,
@@ -3231,7 +3247,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-113",
+      "id": "grama-alta-M-114",
       "peca": "grama-alta-a.glb",
       "pos": [
        4.051,
@@ -3247,7 +3263,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-114",
+      "id": "grama-alta-M-115",
       "peca": "grama-alta-b.glb",
       "pos": [
        2.013,
@@ -3263,7 +3279,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-115",
+      "id": "grama-alta-M-116",
       "peca": "grama-alta-c.glb",
       "pos": [
        -5.281,
@@ -3279,7 +3295,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-116",
+      "id": "grama-alta-M-117",
       "peca": "grama-alta-b.glb",
       "pos": [
        7.183,
@@ -3295,7 +3311,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-117",
+      "id": "grama-alta-M-118",
       "peca": "grama-alta-c.glb",
       "pos": [
        2.327,
@@ -3311,7 +3327,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-118",
+      "id": "grama-alta-M-119",
       "peca": "grama-alta-b.glb",
       "pos": [
        5.158,
@@ -3327,7 +3343,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-119",
+      "id": "grama-alta-M-120",
       "peca": "grama-alta-b.glb",
       "pos": [
        9.029,
@@ -3343,7 +3359,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-120",
+      "id": "grama-alta-M-121",
       "peca": "grama-alta-c.glb",
       "pos": [
        7.212,
@@ -3359,7 +3375,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-121",
+      "id": "grama-alta-M-122",
       "peca": "grama-alta-c.glb",
       "pos": [
        -6.908,
@@ -3375,7 +3391,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-122",
+      "id": "grama-alta-M-123",
       "peca": "grama-alta-b.glb",
       "pos": [
        9.296,
@@ -3391,7 +3407,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-123",
+      "id": "grama-alta-M-124",
       "peca": "grama-alta-c.glb",
       "pos": [
        5.756,
@@ -3407,7 +3423,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-124",
+      "id": "grama-alta-M-125",
       "peca": "grama-alta-c.glb",
       "pos": [
        3.824,
@@ -3423,7 +3439,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-125",
+      "id": "grama-alta-M-126",
       "peca": "grama-alta-c.glb",
       "pos": [
        2.42,
@@ -3439,7 +3455,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-126",
+      "id": "grama-alta-M-127",
       "peca": "grama-alta-b.glb",
       "pos": [
        4.348,
@@ -3455,7 +3471,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-127",
+      "id": "grama-alta-M-128",
       "peca": "grama-alta-c.glb",
       "pos": [
        8.531,
@@ -3471,7 +3487,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-128",
+      "id": "grama-alta-M-129",
       "peca": "grama-alta-b.glb",
       "pos": [
        3.881,
@@ -3487,7 +3503,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-129",
+      "id": "grama-alta-M-130",
       "peca": "grama-alta-c.glb",
       "pos": [
        3.477,
@@ -3503,7 +3519,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-130",
+      "id": "grama-alta-M-131",
       "peca": "grama-alta-a.glb",
       "pos": [
        4.062,
@@ -3519,7 +3535,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-131",
+      "id": "grama-alta-M-132",
       "peca": "grama-alta-c.glb",
       "pos": [
        -2.731,
@@ -3535,7 +3551,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-132",
+      "id": "grama-alta-M-133",
       "peca": "grama-alta-c.glb",
       "pos": [
        6.396,
@@ -3551,7 +3567,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-133",
+      "id": "grama-alta-M-134",
       "peca": "grama-alta-c.glb",
       "pos": [
        2.967,
@@ -3567,7 +3583,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-134",
+      "id": "grama-alta-M-135",
       "peca": "grama-alta-c.glb",
       "pos": [
        3.379,
@@ -3583,7 +3599,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-135",
+      "id": "grama-alta-M-136",
       "peca": "grama-alta-b.glb",
       "pos": [
        5.254,
@@ -3599,7 +3615,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-136",
+      "id": "grama-alta-M-137",
       "peca": "grama-alta-c.glb",
       "pos": [
        9.195,
@@ -3615,7 +3631,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-137",
+      "id": "grama-alta-M-138",
       "peca": "grama-alta-a.glb",
       "pos": [
        3.044,
@@ -3623,22 +3639,6 @@
        -6.167
       ],
       "rotY": 136,
-      "tamanho": [
-       0.329,
-       0.3,
-       0.395
-      ],
-      "grupo": "casa"
-     },
-     {
-      "id": "grama-alta-M-138",
-      "peca": "grama-alta-a.glb",
-      "pos": [
-       1.772,
-       0.04,
-       -6.103
-      ],
-      "rotY": 327,
       "tamanho": [
        0.329,
        0.3,
@@ -3712,22 +3712,6 @@
      },
      {
       "id": "grama-alta-M-143",
-      "peca": "grama-alta-c.glb",
-      "pos": [
-       1.083,
-       0.04,
-       -6.435
-      ],
-      "rotY": 295,
-      "tamanho": [
-       0.547,
-       0.352,
-       0.579
-      ],
-      "grupo": "casa"
-     },
-     {
-      "id": "grama-alta-M-144",
       "peca": "grama-alta-b.glb",
       "pos": [
        8.959,
@@ -3743,7 +3727,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-145",
+      "id": "grama-alta-M-144",
       "peca": "grama-alta-b.glb",
       "pos": [
        7.679,
@@ -3759,7 +3743,7 @@
       "grupo": "casa"
      },
      {
-      "id": "grama-alta-M-146",
+      "id": "grama-alta-M-145",
       "peca": "grama-alta-a.glb",
       "pos": [
        7.958,
@@ -3771,6 +3755,22 @@
        0.329,
        0.3,
        0.395
+      ],
+      "grupo": "casa"
+     },
+     {
+      "id": "grama-alta-M-146",
+      "peca": "grama-alta-b.glb",
+      "pos": [
+       1.915,
+       0.04,
+       -6.398
+      ],
+      "rotY": 143,
+      "tamanho": [
+       0.317,
+       0.42,
+       0.319
       ],
       "grupo": "casa"
      },
@@ -5636,16 +5636,16 @@
    "id": "arvore-seca",
    "peca": "arvore-seca.glb",
    "pos": [
-    0.85,
+    0.5,
     0.04,
-    -5
+    -4.6
    ],
    "tamanho": [
-    1.94,
-    2.85,
-    1.7
+    1.66,
+    2.44,
+    1.46
    ],
-   "nota": "árvore seca do terreno n1, sem folhas, escala 0,7; substitui a árvore viva e os canteiros do n1",
+   "nota": "árvore seca do terreno n1, sem folhas, escala 0,6; substitui a árvore viva e os canteiros do n1",
    "rotY": 0,
    "grupo": "casa"
   },
@@ -5668,16 +5668,16 @@
   },
   {
    "id": "baldio-01-01",
-   "peca": "terreno-baldio.glb",
+   "peca": "terreno-baldio-a.glb",
    "pos": [
     -9,
     0,
     -7
    ],
-   "rotY": 0,
+   "rotY": 270,
    "tamanho": [
     2,
-    0.13,
+    0.14,
     2
    ],
    "grupo": "casa",
@@ -5685,119 +5685,119 @@
   },
   {
    "id": "baldio-02-01",
-   "peca": "terreno-baldio.glb",
+   "peca": "terreno-baldio-b.glb",
    "pos": [
     -7,
     0,
     -7
    ],
-   "rotY": 270,
+   "rotY": 90,
    "tamanho": [
     2,
-    0.13,
+    0.14,
     2
    ],
    "grupo": "casa"
   },
   {
    "id": "baldio-03-01",
-   "peca": "terreno-baldio.glb",
+   "peca": "terreno-baldio-a.glb",
    "pos": [
     -5,
     0,
     -7
    ],
-   "rotY": 180,
+   "rotY": 90,
    "tamanho": [
     2,
-    0.13,
+    0.14,
     2
    ],
    "grupo": "casa"
   },
   {
    "id": "baldio-04-01",
-   "peca": "terreno-baldio.glb",
+   "peca": "terreno-baldio-a.glb",
    "pos": [
     -3,
     0,
     -7
    ],
-   "rotY": 90,
+   "rotY": 180,
    "tamanho": [
     2,
-    0.13,
+    0.14,
     2
    ],
    "grupo": "casa"
   },
   {
    "id": "baldio-05-01",
-   "peca": "terreno-baldio.glb",
+   "peca": "terreno-baldio-b.glb",
    "pos": [
     -1,
     0,
     -7
    ],
-   "rotY": 0,
+   "rotY": 180,
    "tamanho": [
     2,
-    0.13,
+    0.14,
     2
    ],
    "grupo": "casa"
   },
   {
    "id": "baldio-06-01",
-   "peca": "terreno-baldio.glb",
+   "peca": "terreno-baldio-b.glb",
    "pos": [
     1,
     0,
     -7
    ],
-   "rotY": 270,
+   "rotY": 0,
    "tamanho": [
     2,
-    0.13,
+    0.14,
     2
    ],
    "grupo": "casa"
   },
   {
    "id": "baldio-07-01",
-   "peca": "terreno-baldio.glb",
+   "peca": "terreno-baldio-b.glb",
    "pos": [
     3,
     0,
     -7
    ],
-   "rotY": 180,
+   "rotY": 270,
    "tamanho": [
     2,
-    0.13,
+    0.14,
     2
    ],
    "grupo": "casa"
   },
   {
    "id": "baldio-07-02",
-   "peca": "terreno-baldio.glb",
+   "peca": "terreno-baldio-b.glb",
    "pos": [
     3,
     0,
     -5
    ],
-   "rotY": 270,
+   "rotY": 180,
    "tamanho": [
     2,
-    0.13,
+    0.14,
     2
    ],
    "grupo": "casa"
   },
   {
    "id": "baldio-07-03",
-   "peca": "terreno-baldio.glb",
+   "peca": "terreno-baldio-a.glb",
    "pos": [
     3,
     0,
@@ -5806,14 +5806,14 @@
    "rotY": 0,
    "tamanho": [
     2,
-    0.13,
+    0.14,
     2
    ],
    "grupo": "casa"
   },
   {
    "id": "baldio-07-04",
-   "peca": "terreno-baldio.glb",
+   "peca": "terreno-baldio-a.glb",
    "pos": [
     3,
     0,
@@ -5822,270 +5822,270 @@
    "rotY": 90,
    "tamanho": [
     2,
-    0.13,
+    0.14,
     2
    ],
    "grupo": "casa"
   },
   {
    "id": "baldio-07-05",
-   "peca": "terreno-baldio.glb",
+   "peca": "terreno-baldio-b.glb",
    "pos": [
     3,
     0,
     1
    ],
-   "rotY": 180,
+   "rotY": 270,
    "tamanho": [
     2,
-    0.13,
+    0.14,
     2
    ],
    "grupo": "casa"
   },
   {
    "id": "baldio-07-06",
-   "peca": "terreno-baldio.glb",
+   "peca": "terreno-baldio-a.glb",
    "pos": [
     3,
     0,
     3
    ],
-   "rotY": 270,
+   "rotY": 180,
    "tamanho": [
     2,
-    0.13,
+    0.14,
     2
    ],
    "grupo": "casa"
   },
   {
    "id": "baldio-07-07",
-   "peca": "terreno-baldio.glb",
+   "peca": "terreno-baldio-a.glb",
    "pos": [
     3,
     0,
     5
    ],
-   "rotY": 0,
+   "rotY": 90,
    "tamanho": [
     2,
-    0.13,
+    0.14,
     2
    ],
    "grupo": "casa"
   },
   {
    "id": "baldio-07-08",
-   "peca": "terreno-baldio.glb",
+   "peca": "terreno-baldio-a.glb",
    "pos": [
     3,
     0,
     7
    ],
-   "rotY": 90,
+   "rotY": 180,
    "tamanho": [
     2,
-    0.13,
+    0.14,
     2
    ],
    "grupo": "casa"
   },
   {
    "id": "baldio-08-01",
-   "peca": "terreno-baldio.glb",
+   "peca": "terreno-baldio-a.glb",
    "pos": [
     5,
     0,
     -7
    ],
-   "rotY": 90,
+   "rotY": 0,
    "tamanho": [
     2,
-    0.13,
+    0.14,
     2
    ],
    "grupo": "casa"
   },
   {
    "id": "baldio-08-02",
-   "peca": "terreno-baldio.glb",
+   "peca": "terreno-baldio-b.glb",
    "pos": [
     5,
     0,
     -5
    ],
-   "rotY": 180,
+   "rotY": 0,
    "tamanho": [
     2,
-    0.13,
+    0.14,
     2
    ],
    "grupo": "casa"
   },
   {
    "id": "baldio-08-03",
-   "peca": "terreno-baldio.glb",
+   "peca": "terreno-baldio-b.glb",
    "pos": [
     5,
     0,
     -3
    ],
-   "rotY": 270,
+   "rotY": 90,
    "tamanho": [
     2,
-    0.13,
+    0.14,
     2
    ],
    "grupo": "casa"
   },
   {
    "id": "baldio-08-04",
-   "peca": "terreno-baldio.glb",
+   "peca": "terreno-baldio-a.glb",
    "pos": [
     5,
     0,
     -1
    ],
-   "rotY": 0,
+   "rotY": 180,
    "tamanho": [
     2,
-    0.13,
+    0.14,
     2
    ],
    "grupo": "casa"
   },
   {
    "id": "baldio-08-05",
-   "peca": "terreno-baldio.glb",
+   "peca": "terreno-baldio-a.glb",
    "pos": [
     5,
     0,
     1
    ],
-   "rotY": 90,
+   "rotY": 180,
    "tamanho": [
     2,
-    0.13,
+    0.14,
     2
    ],
    "grupo": "casa"
   },
   {
    "id": "baldio-08-06",
-   "peca": "terreno-baldio.glb",
+   "peca": "terreno-baldio-a.glb",
    "pos": [
     5,
     0,
     3
    ],
-   "rotY": 180,
+   "rotY": 90,
    "tamanho": [
     2,
-    0.13,
+    0.14,
     2
    ],
    "grupo": "casa"
   },
   {
    "id": "baldio-08-07",
-   "peca": "terreno-baldio.glb",
+   "peca": "terreno-baldio-b.glb",
    "pos": [
     5,
     0,
     5
    ],
-   "rotY": 270,
+   "rotY": 90,
    "tamanho": [
     2,
-    0.13,
+    0.14,
     2
    ],
    "grupo": "casa"
   },
   {
    "id": "baldio-08-08",
-   "peca": "terreno-baldio.glb",
+   "peca": "terreno-baldio-b.glb",
    "pos": [
     5,
     0,
     7
    ],
-   "rotY": 0,
+   "rotY": 270,
    "tamanho": [
     2,
-    0.13,
+    0.14,
     2
    ],
    "grupo": "casa"
   },
   {
    "id": "baldio-09-01",
-   "peca": "terreno-baldio.glb",
+   "peca": "terreno-baldio-b.glb",
    "pos": [
     7,
     0,
     -7
    ],
-   "rotY": 0,
+   "rotY": 270,
    "tamanho": [
     2,
-    0.13,
+    0.14,
     2
    ],
    "grupo": "casa"
   },
   {
    "id": "baldio-09-02",
-   "peca": "terreno-baldio.glb",
+   "peca": "terreno-baldio-b.glb",
    "pos": [
     7,
     0,
     -5
    ],
-   "rotY": 90,
+   "rotY": 180,
    "tamanho": [
     2,
-    0.13,
+    0.14,
     2
    ],
    "grupo": "casa"
   },
   {
    "id": "baldio-09-03",
-   "peca": "terreno-baldio.glb",
+   "peca": "terreno-baldio-a.glb",
    "pos": [
     7,
     0,
     -3
    ],
-   "rotY": 180,
+   "rotY": 270,
    "tamanho": [
     2,
-    0.13,
+    0.14,
     2
    ],
    "grupo": "casa"
   },
   {
    "id": "baldio-09-04",
-   "peca": "terreno-baldio.glb",
+   "peca": "terreno-baldio-b.glb",
    "pos": [
     7,
     0,
     -1
    ],
-   "rotY": 270,
+   "rotY": 0,
    "tamanho": [
     2,
-    0.13,
+    0.14,
     2
    ],
    "grupo": "casa"
   },
   {
    "id": "baldio-09-05",
-   "peca": "terreno-baldio.glb",
+   "peca": "terreno-baldio-a.glb",
    "pos": [
     7,
     0,
@@ -6094,30 +6094,30 @@
    "rotY": 0,
    "tamanho": [
     2,
-    0.13,
+    0.14,
     2
    ],
    "grupo": "casa"
   },
   {
    "id": "baldio-09-06",
-   "peca": "terreno-baldio.glb",
+   "peca": "terreno-baldio-b.glb",
    "pos": [
     7,
     0,
     3
    ],
-   "rotY": 90,
+   "rotY": 0,
    "tamanho": [
     2,
-    0.13,
+    0.14,
     2
    ],
    "grupo": "casa"
   },
   {
    "id": "baldio-09-07",
-   "peca": "terreno-baldio.glb",
+   "peca": "terreno-baldio-a.glb",
    "pos": [
     7,
     0,
@@ -6126,30 +6126,30 @@
    "rotY": 180,
    "tamanho": [
     2,
-    0.13,
+    0.14,
     2
    ],
    "grupo": "casa"
   },
   {
    "id": "baldio-09-08",
-   "peca": "terreno-baldio.glb",
+   "peca": "terreno-baldio-b.glb",
    "pos": [
     7,
     0,
     7
    ],
-   "rotY": 270,
+   "rotY": 180,
    "tamanho": [
     2,
-    0.13,
+    0.14,
     2
    ],
    "grupo": "casa"
   },
   {
    "id": "baldio-10-01",
-   "peca": "terreno-baldio.glb",
+   "peca": "terreno-baldio-a.glb",
    "pos": [
     9,
     0,
@@ -6158,78 +6158,78 @@
    "rotY": 270,
    "tamanho": [
     2,
-    0.13,
+    0.14,
     2
    ],
    "grupo": "casa"
   },
   {
    "id": "baldio-10-02",
-   "peca": "terreno-baldio.glb",
+   "peca": "terreno-baldio-a.glb",
    "pos": [
     9,
     0,
     -5
    ],
-   "rotY": 0,
+   "rotY": 90,
    "tamanho": [
     2,
-    0.13,
+    0.14,
     2
    ],
    "grupo": "casa"
   },
   {
    "id": "baldio-10-03",
-   "peca": "terreno-baldio.glb",
+   "peca": "terreno-baldio-a.glb",
    "pos": [
     9,
     0,
     -3
    ],
-   "rotY": 90,
+   "rotY": 180,
    "tamanho": [
     2,
-    0.13,
+    0.14,
     2
    ],
    "grupo": "casa"
   },
   {
    "id": "baldio-10-04",
-   "peca": "terreno-baldio.glb",
+   "peca": "terreno-baldio-a.glb",
    "pos": [
     9,
     0,
     -1
    ],
-   "rotY": 180,
+   "rotY": 90,
    "tamanho": [
     2,
-    0.13,
+    0.14,
     2
    ],
    "grupo": "casa"
   },
   {
    "id": "baldio-10-05",
-   "peca": "terreno-baldio.glb",
+   "peca": "terreno-baldio-a.glb",
    "pos": [
     9,
     0,
     1
    ],
-   "rotY": 270,
+   "rotY": 90,
    "tamanho": [
     2,
-    0.13,
+    0.14,
     2
    ],
    "grupo": "casa"
   },
   {
    "id": "baldio-10-06",
-   "peca": "terreno-baldio.glb",
+   "peca": "terreno-baldio-a.glb",
    "pos": [
     9,
     0,
@@ -6238,39 +6238,39 @@
    "rotY": 0,
    "tamanho": [
     2,
-    0.13,
+    0.14,
     2
    ],
    "grupo": "casa"
   },
   {
    "id": "baldio-10-07",
-   "peca": "terreno-baldio.glb",
+   "peca": "terreno-baldio-a.glb",
    "pos": [
     9,
     0,
     5
    ],
-   "rotY": 90,
+   "rotY": 180,
    "tamanho": [
     2,
-    0.13,
+    0.14,
     2
    ],
    "grupo": "casa"
   },
   {
    "id": "baldio-10-08",
-   "peca": "terreno-baldio.glb",
+   "peca": "terreno-baldio-a.glb",
    "pos": [
     9,
     0,
     7
    ],
-   "rotY": 180,
+   "rotY": 90,
    "tamanho": [
     2,
-    0.13,
+    0.14,
     2
    ],
    "grupo": "casa"
@@ -7352,22 +7352,6 @@
    "id": "grama-alta-068",
    "peca": "grama-alta-c.glb",
    "pos": [
-    -0.565,
-    0.04,
-    -5.193
-   ],
-   "rotY": 282,
-   "tamanho": [
-    0.547,
-    0.352,
-    0.579
-   ],
-   "grupo": "casa"
-  },
-  {
-   "id": "grama-alta-069",
-   "peca": "grama-alta-c.glb",
-   "pos": [
     -9.126,
     0.04,
     6.184
@@ -7381,7 +7365,7 @@
    "grupo": "casa"
   },
   {
-   "id": "grama-alta-070",
+   "id": "grama-alta-069",
    "peca": "grama-alta-a.glb",
    "pos": [
     -5.883,
@@ -7397,7 +7381,7 @@
    "grupo": "casa"
   },
   {
-   "id": "grama-alta-071",
+   "id": "grama-alta-070",
    "peca": "grama-alta-b.glb",
    "pos": [
     -8.472,
@@ -7413,7 +7397,7 @@
    "grupo": "casa"
   },
   {
-   "id": "grama-alta-072",
+   "id": "grama-alta-071",
    "peca": "grama-alta-b.glb",
    "pos": [
     -5.827,
@@ -7429,7 +7413,7 @@
    "grupo": "casa"
   },
   {
-   "id": "grama-alta-073",
+   "id": "grama-alta-072",
    "peca": "grama-alta-c.glb",
    "pos": [
     -8.434,
@@ -7445,7 +7429,7 @@
    "grupo": "casa"
   },
   {
-   "id": "grama-alta-074",
+   "id": "grama-alta-073",
    "peca": "grama-alta-a.glb",
    "pos": [
     -7.611,
@@ -7461,7 +7445,7 @@
    "grupo": "casa"
   },
   {
-   "id": "grama-alta-075",
+   "id": "grama-alta-074",
    "peca": "grama-alta-a.glb",
    "pos": [
     -9.271,
@@ -7477,7 +7461,7 @@
    "grupo": "casa"
   },
   {
-   "id": "grama-alta-076",
+   "id": "grama-alta-075",
    "peca": "grama-alta-c.glb",
    "pos": [
     -9.195,
@@ -7493,7 +7477,7 @@
    "grupo": "casa"
   },
   {
-   "id": "grama-alta-077",
+   "id": "grama-alta-076",
    "peca": "grama-alta-c.glb",
    "pos": [
     -9.103,
@@ -7509,7 +7493,7 @@
    "grupo": "casa"
   },
   {
-   "id": "grama-alta-078",
+   "id": "grama-alta-077",
    "peca": "grama-alta-c.glb",
    "pos": [
     -1.87,
@@ -7525,7 +7509,7 @@
    "grupo": "casa"
   },
   {
-   "id": "grama-alta-079",
+   "id": "grama-alta-078",
    "peca": "grama-alta-c.glb",
    "pos": [
     -1.546,
@@ -7541,7 +7525,7 @@
    "grupo": "casa"
   },
   {
-   "id": "grama-alta-080",
+   "id": "grama-alta-079",
    "peca": "grama-alta-a.glb",
    "pos": [
     -6.048,
@@ -7557,7 +7541,7 @@
    "grupo": "casa"
   },
   {
-   "id": "grama-alta-081",
+   "id": "grama-alta-080",
    "peca": "grama-alta-b.glb",
    "pos": [
     -6.466,
@@ -7573,7 +7557,7 @@
    "grupo": "casa"
   },
   {
-   "id": "grama-alta-082",
+   "id": "grama-alta-081",
    "peca": "grama-alta-c.glb",
    "pos": [
     -0.592,
@@ -7589,7 +7573,7 @@
    "grupo": "casa"
   },
   {
-   "id": "grama-alta-083",
+   "id": "grama-alta-082",
    "peca": "grama-alta-a.glb",
    "pos": [
     -5.474,

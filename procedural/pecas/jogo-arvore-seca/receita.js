@@ -1,5 +1,5 @@
 /* jogo-arvore-seca — árvore seca e sem folhas do terreno abandonado (rascunho fora dos gates): tronco grosso e torto de madeira-escura, seis galhos principais e oito galhos finos
- * de madeira, todos cones de poucos lados inclinados para fora. 2100 por 2900 mm (escala 0,7). Origem no centro do tronco, no chão; frente +z. Sem folhas. */
+ * de madeira, todos cones de poucos lados inclinados para fora. 1800 por 2500 mm (escala 0,6). Origem no centro do tronco, no chão; frente +z. Sem folhas. */
 const m = (mm) => mm / 1000;
 
 export const TABELA = {
@@ -21,7 +21,7 @@ export const TABELA = {
     { de: 4, f: 0.6, da: -40, t: 50, c: 700, r: 50 }, { de: 5, f: 0.65, da: 35, t: 48, c: 600, r: 48 },
   ],
   lados_galho: 4, lados_fino: 4,
-  escala: 0.7, /* todas as medidas acima, em mm, multiplicadas na saída: 1,9 por 2,9 m, para caber ao lado da casa sem passar da cerca nem do beiral */
+  escala: 0.6, /* todas as medidas acima, em mm, multiplicadas na saída: 1,6 por 2,5 m, para caber ao lado da casa sem passar da cerca nem do beiral */
 };
 
 export function galhos(T) {
@@ -75,9 +75,9 @@ const receita = {
   TOPO: { origem: 'centro do tronco no chão; y para cima', frenteDaPeca: '+z' },
   PLANO: {
     categoria: 'utensilios',
-    objeto: 'árvore seca sem folhas: tronco grosso e seis galhos principais com oito finos, de 2,1 por 2,9 m',
+    objeto: 'árvore seca sem folhas: tronco grosso e seis galhos principais com oito finos, de 1,8 por 2,5 m',
     referencias: ['rascunho-jogo/GUIA-DE-ESTILO-V2.md'],
-    escala: { medida: 'altura da árvore', milimetros: 2900 },
+    escala: { medida: 'altura da árvore', milimetros: 2500 },
     partes: [
       { nome: 'tronco', forma: 'tronco de seis lados, base de 300 mm de raio, afinando para 90 mm em 3,3 m', tecnica: 'lathe' },
       { nome: 'galhos', forma: 'seis galhos principais cônicos de quatro lados, inclinados para fora', tecnica: 'lathe' },
