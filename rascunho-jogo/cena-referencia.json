@@ -181,11 +181,11 @@
    ],
    "rotY": 0,
    "tamanho": [
-    1.75,
-    1.44,
-    3.87
+    1.84,
+    1.51,
+    4.11
    ],
-   "nota": "frente para +z; n1 (carro-n1.glb): pegada 1,75 x 3,87 m, altura 1,44 m; n2 e n3 a refazer",
+   "nota": "frente para +z; carro-n1/n2/n3.glb pelo gerador carro-lowpoly; n1 1,84 x 4,11 m, altura 1,51 m",
    "grupo": "casa"
   },
   {
