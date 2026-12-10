@@ -296,9 +296,9 @@
     {
       "peca": "jogo-carro-n1",
       "receita": "procedural/pecas/jogo-carro-n1/receita.js",
-      "commit": "beee74f238cced27e1c1605d7e7aed9d6e8ef044",
-      "triangulos": 1852,
-      "kb": 35.78,
+      "commit": "6b03c33b326f0214a4c0d8bdc4c83773a9a8950c",
+      "triangulos": 2128,
+      "kb": 40.14,
       "cores": [
         "#2C2B2D",
         "#2E4C80",
@@ -314,6 +314,7 @@
         "farolE",
         "lanternaD",
         "lanternaE",
+        "paraChoqueCaido",
         "paraLama",
         "pneu",
         "travessa",

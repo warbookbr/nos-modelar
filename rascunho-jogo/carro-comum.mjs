@@ -1,79 +1,40 @@
-/* carro-comum — gerador dos três carros do jogo (hatch popular), compartilhado pelas receitas jogo-carro-n1/n2/n3.
- * A lataria é UMA chapa contínua por subdivisão (Catmull-Clark) de uma gaiola de estações ao longo de z, cada estação um anel fechado de 11 pontos
- * (centro do teto ou capô, borda do teto, base do vidro, cintura, flanco baixo e quina do fundo, e o lado oposto). Os vincos nascem nas linhas onde a chapa dobra
- * (cintura, borda do teto e do capô, base e colunas dos vidros). Os vidros e o para-choque são GRUPOS de faces da gaiola, com a borda nas arestas da gaiola; as colunas
- * A, B e C são as faixas de lateral entre as janelas. Os arcos de roda são recortados na chapa por cilindros subtraídos. Rodas, faróis e lanternas são sólidos de revolução.
+/* carro-comum — gerador dos três carros do jogo, compartilhado pelas receitas jogo-carro-n1/n2/n3.
+ * A lataria é UMA chapa lisa e contínua: `subdivisao` de nível 1 de uma gaiola de `gaiolaPorEstacoes` com `simetria: 'x'`. Cada estação tem 8 colunas, do fundo (x = 0, plano da soleira) à costura do teto:
+ * fundo, soleira, baixo, meio, vinco, cintura, quina (borda do teto) e centro (eixo). A seção de cada estação é `[[x, y] x 6 níveis, y do eixo]`, em mm, como a TABELA da lataria do carro-quadrado
+ * (soleira, baixo, meio, vinco lateral, cintura, quina, eixo). As estações das pontas (`w`: deslocamentos em z por coluna, `k`: fator em x) dão a curva da face de frente e de trás, e a tampa plana fecha cada ponta.
+ * Os vincos são os do carro-quadrado (vinco lateral vivo, cintura 0,28, quina 0,14). Vidros e para-choques são faces da chapa pintadas por caixa e normal; os arcos de roda são recortados por lathe fechado subtraído.
  * Referencial: y para cima, chão em y = 0, centro da pegada em x = 0 e z = 0, frente em +z. Tabela em mm, malha em metro. */
+import { gaiolaPorEstacoes } from '../procedural/nucleo/gaiola-por-estacoes.js';
+
 export const m = (mm) => mm / 1000;
 const em3 = (p) => p.map(m);
-
-const COLUNAS = ['c0', 'c1D', 'c2D', 'c3D', 'c4D', 'c5D', 'c5E', 'c4E', 'c3E', 'c2E', 'c1E'];
-
-/* o anel de uma estação, em mm: [coluna, x, y] */
-function anel(s) {
-  const gf = s.gf ?? 0.5;
-  const c3 = [s.w, s.yw], c1 = [s.rx, s.top];
-  const c2 = [c3[0] + (c1[0] - c3[0]) * gf, c3[1] + (c1[1] - c3[1]) * gf];
-  const c4 = [s.w4 ?? s.w, s.yl], c5 = [s.bw, s.yb];
-  const d = [['c0', 0, s.top + (s.crown ?? 0)], ['c1D', ...c1], ['c2D', ...c2], ['c3D', ...c3], ['c4D', ...c4], ['c5D', ...c5]];
-  const e = [['c5E', -c5[0], c5[1]], ['c4E', -c4[0], c4[1]], ['c3E', -c3[0], c3[1]], ['c2E', -c2[0], c2[1]], ['c1E', -c1[0], c1[1]]];
-  return [...d, ...e];
-}
+const COLUNAS = ['fundo', 'soleira', 'baixo', 'meio', 'vinco', 'cintura', 'quina', 'centro'];
 
 export function gaiola(T) {
-  const nome = (s, c) => `${s.nome}_${c}`;
-  const pontos = {};
-  const ordem = [];
-  for (const s of T.estacoes) for (const [c, x, y] of anel(s)) { pontos[nome(s, c)] = em3([x, y, s.z]); ordem.push(nome(s, c)); }
-  for (const a of T.ajustes ?? []) { const k = `${a.estacao}_${a.coluna}`; pontos[k] = pontos[k].map((v, i) => v + m(a.d[i])); }
-  const E = T.estacoes;
-  const faces = [];
-  const por = (nomeE) => E.findIndex((s) => s.nome === nomeE);
-  for (let k = 0; k < E.length - 1; k += 1) {
-    for (let j = 0; j < COLUNAS.length; j += 1) {
-      const j2 = (j + 1) % COLUNAS.length;
-      faces.push([nome(E[k], COLUNAS[j]), nome(E[k + 1], COLUNAS[j]), nome(E[k + 1], COLUNAS[j2]), nome(E[k], COLUNAS[j2])]);
-    }
-  }
-  /* tampas, divididas em cima (grade e capô, ou vidro e porta-malas) e embaixo (o para-choque) para o para-choque ser um grupo de faces */
-  const tampa = (s, vira) => {
-    const alto = ['c0', 'c1D', 'c2D', 'c3D', 'c4D', 'c4E', 'c3E', 'c2E', 'c1E'].map((c) => nome(s, c));
-    const baixo = ['c4D', 'c5D', 'c5E', 'c4E'].map((c) => nome(s, c));
-    return vira ? [alto, baixo] : [alto.slice().reverse(), baixo.slice().reverse()];
-  };
-  faces.push(...tampa(E[0], true), ...tampa(E[E.length - 1], false));
-  const grupoDeFaces = (nomeGrupo, lista) => ({ nome: nomeGrupo, pontos: [...new Set(lista)] });
-  const grupos = [];
-  const quad = (e1, e2, cs) => { const r = []; const [i0, i1] = [por(e1), por(e2)].sort((a, b) => a - b); for (let k = i0; k <= i1; k += 1) for (const c of cs) r.push(nome(E[k], c)); return r; };
-  const jan = T.janelas;
-  grupos.push(grupoDeFaces('parabrisa', quad(jan.baseParabrisa, jan.tetoFrente, ['c1D', 'c0', 'c1E'])));
-  grupos.push(grupoDeFaces('vidroTraseiro', quad(jan.tetoTras, jan.fundoTraseiro, ['c1D', 'c0', 'c1E'])));
-  for (const lado of ['D', 'E']) {
-    grupos.push(grupoDeFaces(`janelaFrente${lado}`, quad(jan.A, jan.B1, [`c1${lado}`, `c2${lado}`])));
-    grupos.push(grupoDeFaces(`janelaTras${lado}`, quad(jan.B2, jan.C1, [`c1${lado}`, `c2${lado}`])));
-  }
-  for (const lado of ['D', 'E']) {
-    grupos.push(grupoDeFaces(`pcFrente${lado}`, quad(jan.pcFrenteDe, E[E.length - 1].nome, [`c4${lado}`, `c5${lado}`])));
-    grupos.push(grupoDeFaces(`pcTras${lado}`, quad(E[0].nome, jan.pcTrasAte, [`c4${lado}`, `c5${lado}`])));
-  }
-  /* as faces das tampas de baixo (o para-choque na frente e atrás) */
-  const faceDeBaixo = (s) => ['c4D', 'c5D', 'c5E', 'c4E'].map((c) => nome(s, c));
-  grupos.push(grupoDeFaces('pcFrenteCentro', faceDeBaixo(E[E.length - 1])));
-  grupos.push(grupoDeFaces('pcTrasCentro', faceDeBaixo(E[0])));
-
-  const nit = T.vinco_nitidez;
-  const vincos = [];
-  const linha = (n, lista) => vincos.push({ nome: n, pontos: lista, nitidez: nit });
-  for (const l of ['D', 'E']) {
-    linha(`cintura${l}`, E.map((s) => nome(s, `c3${l}`)));
-    linha(`borda${l}`, E.map((s) => nome(s, `c1${l}`)));
-    const i0 = Math.min(por(jan.tetoFrente), por(jan.tetoTras)), i1 = Math.max(por(jan.tetoFrente), por(jan.tetoTras));
-    linha(`baseVidro${l}`, E.slice(i0, i1 + 1).map((s) => nome(s, `c2${l}`)));
-    for (const e of [jan.A, jan.B1, jan.B2, jan.C1]) linha(`coluna${l}${e}`, [nome(E[por(e)], `c2${l}`), nome(E[por(e)], `c1${l}`)]);
-  }
-  for (const e of [jan.baseParabrisa, jan.tetoFrente, jan.tetoTras, jan.fundoTraseiro]) linha(`travessa${e}`, ['c1E', 'c0', 'c1D'].map((c) => nome(E[por(e)], c)));
-
-  return { pontos, passo: { vertices: ordem, faces, vincos, grupos } };
+  const estacoes = T.estacoes.map((e) => {
+    const [sol, bai, mei, vin, cin, qui, eixo] = e.s;
+    const k = e.k ?? 1;
+    const w = e.w ?? [0, 0, 0, 0, 0, 0, 0, 0];
+    const pts = [[0, sol[1]], sol, bai, mei, vin, cin, qui, [0, eixo]];
+    return {
+      nome: e.nome, em: m(e.z),
+      colunas: COLUNAS.map((c, j) => ({ nome: c, em: [m(pts[j][0] * (j === 0 || j === 7 ? 1 : k)), m(pts[j][1]), m(w[j])] })),
+    };
+  });
+  const g = gaiolaPorEstacoes({
+    eixo: 'z', simetria: 'x', estacoes,
+    vincos: [
+      { nome: 'vincoLateral', coluna: 'vinco', nitidez: T.vincos.lateral },
+      { nome: 'cintura', coluna: 'cintura', nitidez: T.vincos.cintura },
+      { nome: 'quina', coluna: 'quina', nitidez: T.vincos.quina },
+    ],
+    niveis: 1,
+  });
+  const nome = (e, c) => `${e}_${c}`;
+  const tampa = (e) => COLUNAS.map((c) => nome(e, c));
+  const primeira = estacoes[0].nome, ultima = estacoes[estacoes.length - 1].nome;
+  const faces = [...g.passo.faces, tampa(primeira).slice().reverse(), tampa(ultima)];
+  return { pontos: g.pontos, passo: { ...g.passo, faces } };
 }
 
 export function gerarPassos(T) {
@@ -84,9 +45,8 @@ export function gerarPassos(T) {
   const g = gaiola(T);
   const casca = proximo();
   const CASCA = { origem: { op: 'subdivisao', id: casca } };
-  const grupo = (n) => ({ origem: { op: 'subdivisao', id: casca, parte: n } });
   P.push(['subdivisao', { origemId: casca, ...g.passo, niveis: 1, liso: 50 }]);
-  /* arcos de roda: cilindros de eixo x subtraídos da chapa; o pneu fica dentro do vão */
+  /* arcos de roda: lathe fechado de raio 40 mm maior que o pneu, subtraído da chapa */
   const R = T.roda_raio, hw = T.roda_largura / 2;
   const cortes = [];
   for (const sx of [-1, 1]) {
@@ -94,9 +54,8 @@ export function gerarPassos(T) {
       const i = proximo();
       const sel = { origem: { op: 'lathe', id: i } };
       const h = T.arco_fundo / 2, rc = R + T.arco_folga;
-      /* o cilindro de corte vai de dentro da chapa até 20 mm além da face de fora da roda */
       const xFora = T.roda_x + hw + 20;
-      P.push(['lathe', { origemId: i, perfil: [[0, -h], [rc, -h], [rc, h], [0, h]].map(([r, y]) => [m(r), m(y)]), lados: 20, segmentosArco: 1 }]);
+      P.push(['lathe', { origemId: i, perfil: [[0, -h], [rc, -h], [rc, h], [0, h]].map(([r, y]) => [m(r), m(y)]), lados: 16, segmentosArco: 1 }]);
       P.push(['rotaciona', { eixo: 'z', graus: 90, pivo: [0, 0, 0], sel }]);
       P.push(['transladar', { d: [m(sx * (xFora - h)), m(R), m(zc)], sel }]);
       cortes.push(sel);
@@ -107,9 +66,14 @@ export function gerarPassos(T) {
   const SUB = { origem: { op: 'subtrair', id: sub } };
   P.push(['parte', { nome: 'carroceria', sel: SUB, material: T.cor_corpo }]);
   P.push(['liso', { angulo: 50, sel: SUB }]);
-  for (const nm of g.passo.grupos.map((x) => x.nome)) {
-    const cor = nm.startsWith('pc') ? T.cor_pc : T.cor_vidro;
-    P.push(['material', { sel: grupo(nm), usa: cor }]);
+  /* vidros e para-choques: faces da chapa pintadas por caixa (mm) e normal; as colunas ficam na cor da carroceria */
+  for (const v of T.vidros) {
+    const regiao = { min: v.min.map(m), max: v.max.map(m) };
+    for (const dir of v.dirs) P.push(['material', { sel: { regiao, onde: { normal: { dir, ate: v.ate } } }, usa: v.cor ?? T.cor_vidro }]);
+  }
+  for (const b of T.paraChoques) {
+    const regiao = { min: b.min.map(m), max: b.max.map(m) };
+    P.push(['material', { sel: { regiao }, usa: T.cor_pc }]);
   }
 
   /* rodas */
@@ -145,6 +109,12 @@ export function gerarPassos(T) {
     };
     for (const sx of [-1, 1]) tubo('trilho', [[sx * r.x, r.y, r.z0], [sx * r.x, r.y, r.z1]]);
     for (const z of r.travessas) tubo('travessa', [[-r.x - 30, r.y + r.raio, z], [r.x + 30, r.y + r.raio, z]]);
+  }
+  /* tubos soltos (o para-choque caído do n1) */
+  for (const t of T.tubos ?? []) {
+    const i = proximo();
+    P.push(['friso', { origemId: i, linha: { nome: `${t.nome}-${i}`, pontos: t.pontos.map(em3) }, normal: [0, 1, 0], perfil: { circulo: { raio: m(t.raio) } }, segmentosArco: 2 }]);
+    parte(t.nome, { origem: { op: 'friso', id: i } }, t.cor, 60);
   }
   /* para-lama trocado (peça separada): almofada arredondada sobre o arco da roda dianteira */
   if (T.paralama) {

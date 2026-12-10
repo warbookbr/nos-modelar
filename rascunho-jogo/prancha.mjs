@@ -103,9 +103,19 @@ if (cfg.modo === 'cena') {
     const cx = (i % cols) * cw, cy = topo + Math.floor(i / cols) * ch;
     const r = (cfg.escalaComum ? maior : esf.radius) * 1.15, asp = cw / (ch - 34);
     const cam = new THREE.OrthographicCamera(-r * Math.max(asp, 1), r * Math.max(asp, 1), r / Math.min(asp, 1), -r / Math.min(asp, 1), 0.01, 1000);
-    cam.position.copy(esf.center).addScaledVector(dir, 100); cam.lookAt(esf.center);
+    const dv = it.vista === 'lateral' ? new THREE.Vector3(-1, 0, 0) : it.vista === 'frontal' ? new THREE.Vector3(0, 0, 1) : dir;
+    cam.position.copy(esf.center).addScaledVector(dv, 100); cam.lookAt(esf.center); cam.updateMatrixWorld(true); cam.updateProjectionMatrix();
     renderer.setViewport(cx, H - cy - ch + 34, cw, ch - 34); renderer.setScissor(cx, H - cy - ch + 34, cw, ch - 34); renderer.setScissorTest(true);
     renderer.render(cena, cam);
+    if (it.linhas) {
+      const vh = ch - 34, vx = cx, vy = cy;
+      let svg = '<svg style="position:absolute;left:0;top:0" width="' + W + '" height="' + H + '">';
+      for (const l of it.linhas) {
+        const pts = l.pts.map(([a, b]) => { const v = (it.vista === 'frontal' ? new THREE.Vector3(a / 1000, b / 1000, 0) : new THREE.Vector3(0, b / 1000, a / 1000)).project(cam); return [vx + (v.x + 1) / 2 * cw, vy + (1 - v.y) / 2 * vh].map((n) => n.toFixed(1)).join(','); });
+        svg += '<polyline fill="none" stroke="' + (l.cor || '#d02020') + '" stroke-width="1.5" points="' + pts.join(' ') + '"/>';
+      }
+      rot.insertAdjacentHTML('beforeend', svg + '</svg>');
+    }
     const s = box.getSize(new THREE.Vector3());
     rot.insertAdjacentHTML('beforeend', '<div class="rot" style="left:' + cx + 'px;top:' + (cy + ch - 34) + 'px;width:' + cw + 'px">' + it.rotulo +
       '<div class="sub">' + (it.sub || (s.x.toFixed(2) + ' × ' + s.z.toFixed(2) + ' × ' + s.y.toFixed(2) + ' m')) + '</div></div>');
