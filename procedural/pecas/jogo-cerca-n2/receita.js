@@ -1,12 +1,11 @@
-/* jogo-cerca-n2 — módulo de cerca baixa remendada (nível 2): estacas alinhadas e de tom uniforme e um remendo discreto. Mesmo encaixe dos outros níveis: módulo de 1000 mm, mourão em x = -500, âncoras em +-500. */
+/* jogo-cerca-n2 — módulo de cerca baixa arrumada (nível 2): tudo reto, de madeira clara de um tom só, de aparência pintada. Mesmo encaixe dos outros níveis: módulo de 1000 mm, mourão em x = -500, âncoras em +-500. */
 const m = (mm) => mm / 1000;
 
 export const TABELA = {
   passo: 1000, entra: 10,
-  mourao_meia: 55, mourao_altura: 860, mourao_ponta: 50,
-  travessa_raio: 30, travessa_1_y: 250, travessa_2_y: 600,
-  ripa_meia: 35, ripa_quantidade: 4, ripa_lados: 6,
-  remendo_comp: 260, remendo_larg: 70, remendo_esp: 20, remendo_z: 29, remendo_graus: 35, remendo_y: 380,
+  mourao_meia: 70, mourao_altura: 860, mourao_ponta: 60,
+  travessa_raio: 45, travessa_1_y: 250, travessa_2_y: 600,
+  ripa_meia: 45, ripa_quantidade: 3, ripa_lados: 6, ripa_corpo: 720, ripa_ponta: 80,
 };
 
 export function derivar(T) {
@@ -21,28 +20,17 @@ export function derivar(T) {
 
 const P = (nome, forma, tecnica, fazer) => ({ nome, forma, tecnica, fazer });
 
-const RIPAS = [
-  { altura: 730, material: 'madeira-clara' },
-  { altura: 730, material: 'madeira-clara' },
-  { altura: 730, material: 'madeira-clara' },
-  { altura: 730, material: 'madeira-clara' },
-];
-
 function partes(T) {
   const D = derivar(T);
-  const remendo = [[-T.remendo_comp / 2, -T.remendo_larg / 2], [T.remendo_comp / 2, -T.remendo_larg / 2], [T.remendo_comp / 2, T.remendo_larg / 2], [-T.remendo_comp / 2, T.remendo_larg / 2]]
-    .map(([x, y]) => [x, y + T.remendo_y]);
   return [
-    P('mourao', 'mourão de 8 lados, raio 55, 860 mm e ponta cônica de 50 mm, reto', 'lathe',
-      (A) => A.estaca('mourao', T.mourao_meia, T.mourao_altura, T.mourao_ponta, 8, [D.xMourao, 0, 0], 'madeira')),
-    P('travessa1', 'tubo de raio 30 mm em y 250, de madeira clara', 'lathe',
+    P('mourao', 'mourão de 8 lados, raio 70 mm, 860 mm e ponta cônica de 60 mm, reto', 'lathe',
+      (A) => A.estaca('mourao', T.mourao_meia, T.mourao_altura, T.mourao_ponta, 8, [D.xMourao, 0, 0], 'madeira-clara')),
+    P('travessa1', 'tubo de raio 45 mm em y 250, reto', 'lathe',
       (A) => A.tubo('travessa1', T.travessa_raio, D.comprimento, 6, [D.xInicio, T.travessa_1_y, 0], 'madeira-clara', 'x')),
-    P('travessa2', 'tubo de raio 30 mm em y 600, de madeira clara', 'lathe',
+    P('travessa2', 'tubo de raio 45 mm em y 600, reto', 'lathe',
       (A) => A.tubo('travessa2', T.travessa_raio, D.comprimento, 6, [D.xInicio, T.travessa_2_y, 0], 'madeira-clara', 'x')),
-    ...RIPAS.map((r, i) => P(`ripa${i + 1}`, `estaca de raio 35 mm e ${r.altura} mm com ponta de 70 mm, em ${r.material}`, 'lathe',
-      (A) => A.estaca(`ripa${i + 1}`, T.ripa_meia, r.altura, 70, T.ripa_lados, [D.ripasX[i], 0, 0], r.material))),
-    P('remendo', 'tábua de remendo discreta de 260 por 70 por 20 mm, a 35 graus, na frente das estacas', 'extrusao',
-      (A) => A.ext('remendo', remendo, T.remendo_z, T.remendo_esp, 'madeira', [{ graus: T.remendo_graus, pivo: [0, T.remendo_y] }])),
+    ...D.ripasX.map((x, i) => P(`ripa${i + 1}`, 'estaca de raio 45 mm e 720 mm com ponta de 80 mm, reta e do mesmo tom', 'lathe',
+      (A) => A.estaca(`ripa${i + 1}`, T.ripa_meia, T.ripa_corpo, T.ripa_ponta, T.ripa_lados, [x, 0, 0], 'madeira-clara'))),
   ];
 }
 
@@ -90,14 +78,13 @@ function ajudantes(passos) {
 }
 
 export const MATERIAIS = {
-  'madeira': { tipo: 'liso', cor: '#966A4A' },
   'madeira-clara': { tipo: 'liso', cor: '#C49A72' },
 };
 
-export const CONTATOS = [{"par": ["ripa1", "travessa2"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0374}, {"par": ["ripa3", "travessa2"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0374}, {"par": ["ripa4", "travessa2"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0374}, {"par": ["mourao", "travessa1"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.013}, {"par": ["mourao", "travessa2"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.013}, {"par": ["remendo", "ripa2"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0026}, {"par": ["remendo", "ripa3"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0026}, {"par": ["ripa1", "travessa1"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0374}, {"par": ["ripa2", "travessa1"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0374}, {"par": ["ripa2", "travessa2"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0374}, {"par": ["ripa3", "travessa1"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0374}, {"par": ["ripa4", "travessa1"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0374}];
+export const CONTATOS = [{"par": ["ripa1", "travessa2"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0478}, {"par": ["ripa2", "travessa2"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0478}, {"par": ["mourao", "travessa1"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.013}, {"par": ["mourao", "travessa2"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.013}, {"par": ["ripa1", "travessa1"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0478}, {"par": ["ripa2", "travessa1"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0478}, {"par": ["ripa3", "travessa1"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0478}, {"par": ["ripa3", "travessa2"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0478}];
 
 const receita = {
-  meta: { nome: 'jogo-cerca-n2', desc: "cerca de madeira arrumada com um remendo discreto" },
+  meta: { nome: 'jogo-cerca-n2', desc: "cerca de madeira clara reta e uniforme" },
   PARAMS: TABELA,
   MATERIAIS,
   TOPO: {
@@ -108,9 +95,9 @@ const receita = {
   },
   PLANO: {
     categoria: 'moveis',
-    objeto: "módulo de cerca baixa de madeira remendada, de 1000 mm, com mourão só na ponta -x",
+    objeto: "módulo de cerca baixa de madeira clara arrumada, de 1000 mm, com mourão só na ponta -x",
     referencias: ['rascunho-jogo/GUIA-DE-ESTILO-V2.md'],
-    escala: { medida: 'altura do mourão com a ponta', milimetros: 910 },
+    escala: { medida: 'altura do mourão com a ponta', milimetros: 920 },
     partes: partes(TABELA).map(({ nome, forma, tecnica }) => ({ nome, forma, tecnica })),
     criteriosDeReprovacao: ['mourão fora do eixo x = -500', 'quina viva à vista', 'cor fora da paleta', 'âncora fora do chão ou do eixo da cerca'],
   },

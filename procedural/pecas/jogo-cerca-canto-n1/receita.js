@@ -1,7 +1,7 @@
 /* jogo-cerca-canto-n1 — mourão de canto quebrado (nível 1): topo cego e inclinado 3 graus em torno do meio da altura, para a caixa ficar centrada na âncora. */
 const m = (mm) => mm / 1000;
 
-export const TABELA = { mourao_meia: 65, mourao_altura: 930, inclina: 3, lados: 8 };
+export const TABELA = { mourao_meia: 80, mourao_altura: 930, inclina: 3, lados: 8 };
 
 export function derivar(T) {
   return { alturaTotal: T.mourao_altura };
@@ -11,7 +11,7 @@ const P = (nome, forma, tecnica, fazer) => ({ nome, forma, tecnica, fazer });
 
 function partes(T) {
   return [
-    P('mourao', 'mourão de 8 lados, raio 65 mm e 930 mm, de topo cego quebrado, inclinado 3 graus em torno do meio da altura', 'lathe',
+    P('mourao', 'mourão de 8 lados, raio 80 mm e 930 mm, de topo cego quebrado, inclinado 3 graus em torno do meio da altura', 'lathe',
       (A) => A.tubo('mourao', T.mourao_meia, T.mourao_altura, T.lados, [0, T.mourao_meia * Math.sin((T.inclina * Math.PI) / 180), 0], 'madeira-escura', 'y', [{ graus: -T.inclina, pivo: [0, T.mourao_altura / 2 + T.mourao_meia * Math.sin((T.inclina * Math.PI) / 180)] }])),
   ];
 }

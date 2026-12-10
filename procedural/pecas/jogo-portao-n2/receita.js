@@ -1,13 +1,13 @@
-/* jogo-portao-n2 — portão rústico remendado (nível 2): dois mourões, folha de tubos de tons diferentes com diagonal bege e trinco vermelho. Mesmo encaixe dos outros níveis: mourões em x = +-500 e dobradiça no eixo do mourão esquerdo. */
+/* jogo-portao-n2 — portão arrumado (nível 2): dois mourões, folha de tubos de madeira clara de um tom só, com diagonal e trinco de carvão. Mesmo encaixe dos outros níveis: mourões em x = +-500 e dobradiça no eixo do mourão esquerdo. */
 const m = (mm) => mm / 1000;
 
 export const TABELA = {
   passo: 1000,
-  mourao_raio: 55, mourao_altura: 860, mourao_ponta: 50,
-  travessa_raio: 30, travessa_1_y: 250, travessa_2_y: 600,
-  montante_raio: 30, montante_x: 425,
-  diagonal_raio: 25,
-  trinco_raio: 28, trinco_y: 425, trinco_z: 30, trinco_x_ini: 330,
+  mourao_raio: 70, mourao_altura: 860, mourao_ponta: 60,
+  travessa_raio: 45, travessa_1_y: 250, travessa_2_y: 600,
+  montante_raio: 45, montante_x: 400,
+  diagonal_raio: 35,
+  trinco_raio: 30, trinco_y: 425, trinco_z: 30, trinco_x_ini: 300,
   trinco_lados: 5,
 };
 
@@ -29,22 +29,22 @@ const P = (nome, forma, tecnica, fazer) => ({ nome, forma, tecnica, fazer });
 function partes(T) {
   const D = derivar(T);
   return [
-    P('mouraodobradica', 'mourão de 8 lados, raio 55 mm e 860 mm com ponta, reto', 'lathe',
-      (A) => A.estaca('mouraodobradica', T.mourao_raio, T.mourao_altura, T.mourao_ponta, 8, [D.xEsq, 0, 0], 'madeira')),
-    P('mouraofecho', 'mourão de 8 lados, raio 55 mm e 860 mm com ponta, reto', 'lathe',
-      (A) => A.estaca('mouraofecho', T.mourao_raio, T.mourao_altura, T.mourao_ponta, 8, [D.xDir, 0, 0], 'madeira')),
-    P('montanteesq', 'tubo vertical de raio 30 mm em x -425, de madeira', 'lathe',
+    P('mouraodobradica', 'mourão de 8 lados, raio 70 mm e 860 mm com ponta, reto', 'lathe',
+      (A) => A.estaca('mouraodobradica', T.mourao_raio, T.mourao_altura, T.mourao_ponta, 8, [D.xEsq, 0, 0], 'madeira-clara')),
+    P('mouraofecho', 'mourão de 8 lados, raio 70 mm e 860 mm com ponta, reto', 'lathe',
+      (A) => A.estaca('mouraofecho', T.mourao_raio, T.mourao_altura, T.mourao_ponta, 8, [D.xDir, 0, 0], 'madeira-clara')),
+    P('montanteesq', 'tubo vertical de raio 45 mm em x -400, de madeira', 'lathe',
       (A) => A.tubo('montanteesq', T.montante_raio, D.alturaMontante, 6, [-T.montante_x, D.yMontanteIni, 0], 'madeira-clara')),
-    P('montantedir', 'tubo vertical de raio 30 mm em x +425, de madeira', 'lathe',
+    P('montantedir', 'tubo vertical de raio 45 mm em x +400, de madeira', 'lathe',
       (A) => A.tubo('montantedir', T.montante_raio, D.alturaMontante, 6, [T.montante_x, D.yMontanteIni, 0], 'madeira-clara')),
-    P('travessa1', 'tubo de raio 30 mm entre os montantes em y 250, de madeira clara', 'lathe',
+    P('travessa1', 'tubo de raio 45 mm entre os montantes em y 250, de madeira clara', 'lathe',
       (A) => A.tubo('travessa1', T.travessa_raio, D.comprimentoTravessa, 5, [D.xTravessaIni, T.travessa_1_y, 0], 'madeira-clara', 'x')),
-    P('travessa2', 'tubo de raio 30 mm entre os montantes em y 600, de madeira clara', 'lathe',
+    P('travessa2', 'tubo de raio 45 mm entre os montantes em y 600, de madeira clara', 'lathe',
       (A) => A.tubo('travessa2', T.travessa_raio, D.comprimentoTravessa, 5, [D.xTravessaIni, T.travessa_2_y, 0], 'madeira-clara', 'x')),
-    P('diagonal', 'tubo de raio 25 mm do pé do montante esquerdo ao topo do direito, de madeira clara', 'lathe',
+    P('diagonal', 'tubo de raio 35 mm do pé do montante esquerdo ao topo do direito, de madeira clara', 'lathe',
       (A) => A.tubo('diagonal', T.diagonal_raio, D.diagonal.comprimento, 5, [D.diagonal.x0, D.diagonal.y0, 0], 'madeira-clara', 'x', [{ graus: D.diagonal.graus, pivo: [D.diagonal.x0, D.diagonal.y0] }])),
-    P('trinco', 'barra vermelha de raio 28 mm na frente do montante direito, em y 425', 'lathe',
-      (A) => A.tubo('trinco', T.trinco_raio, D.trincoComprimento, T.trinco_lados, [T.trinco_x_ini, T.trinco_y, T.trinco_z], 'vermelho', 'x')),
+    P('trinco', 'barra de carvão de raio 45 mm na frente do montante direito, em y 425', 'lathe',
+      (A) => A.tubo('trinco', T.trinco_raio, D.trincoComprimento, T.trinco_lados, [T.trinco_x_ini, T.trinco_y, T.trinco_z], 'carvao', 'x')),
   ];
 }
 
@@ -92,15 +92,14 @@ function ajudantes(passos) {
 }
 
 export const MATERIAIS = {
-  'madeira': { tipo: 'liso', cor: '#966A4A' },
   'madeira-clara': { tipo: 'liso', cor: '#C49A72' },
-  'vermelho': { tipo: 'liso', cor: '#BE544F' },
+  'carvao': { tipo: 'liso', cor: '#2C2B2D' },
 };
 
-export const CONTATOS = [{"par": ["diagonal", "montantedir"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0229}, {"par": ["diagonal", "montanteesq"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0229}, {"par": ["diagonal", "travessa1"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0205}, {"par": ["diagonal", "travessa2"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0229}, {"par": ["montantedir", "mouraofecho"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0121}, {"par": ["montantedir", "travessa1"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0273}, {"par": ["montantedir", "travessa2"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0273}, {"par": ["montantedir", "trinco"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0146}, {"par": ["montanteesq", "mouraodobradica"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0121}, {"par": ["montanteesq", "travessa1"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0273}, {"par": ["montanteesq", "travessa2"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0273}];
+export const CONTATOS = [{"par": ["diagonal", "montantedir"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0332}, {"par": ["diagonal", "montanteesq"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0317}, {"par": ["diagonal", "travessa1"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0279}, {"par": ["diagonal", "travessa2"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0317}, {"par": ["montantedir", "mouraofecho"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0176}, {"par": ["montantedir", "travessa1"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0405}, {"par": ["montantedir", "travessa2"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0405}, {"par": ["montantedir", "trinco"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0235}, {"par": ["montanteesq", "mouraodobradica"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0176}, {"par": ["montanteesq", "travessa1"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0405}, {"par": ["montanteesq", "travessa2"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0405}];
 
 const receita = {
-  meta: { nome: 'jogo-portao-n2', desc: "portão rústico com diagonal e trinco vermelho" },
+  meta: { nome: 'jogo-portao-n2', desc: "portão rústico com diagonal e trinco de carvão" },
   PARAMS: TABELA,
   MATERIAIS,
   TOPO: {
@@ -112,7 +111,7 @@ const receita = {
   },
   PLANO: {
     categoria: 'moveis',
-    objeto: "portão de madeira rústico de 1000 mm, com dois mourões, folha de tubos com diagonal e trinco vermelho",
+    objeto: "portão de madeira rústico de 1000 mm, com dois mourões, folha de tubos com diagonal e trinco de carvão",
     referencias: ['rascunho-jogo/GUIA-DE-ESTILO-V2.md'],
     escala: { medida: 'altura do mourão com a ponta', milimetros: 910 },
     partes: partes(TABELA).map(({ nome, forma, tecnica }) => ({ nome, forma, tecnica })),

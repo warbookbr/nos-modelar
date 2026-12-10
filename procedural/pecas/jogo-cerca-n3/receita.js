@@ -3,9 +3,9 @@ const m = (mm) => mm / 1000;
 
 export const TABELA = {
   passo: 1000, entra: 0,
-  mourao_meia: 55, mourao_corte: 18, mourao_altura: 760, capitel_raio: 55, capitel_altura: 40,
-  trilho_alt: 60, trilho_esp: 24, trilho_z: -8, trilho_1_y: 170, trilho_2_y: 440,
-  ripa_meia: 35, ripa_quantidade: 5, ripa_esp: 24, ripa_corpo: 610, ripa_arredonda: 30, ripa_z: 4,
+  mourao_meia: 70, mourao_corte: 24, mourao_altura: 760, capitel_raio: 70, capitel_altura: 50,
+  trilho_alt: 90, trilho_esp: 40, trilho_z: -10, trilho_1_y: 150, trilho_2_y: 430,
+  ripa_meia: 45, ripa_quantidade: 4, ripa_esp: 40, ripa_corpo: 610, ripa_arredonda: 35, ripa_z: 10,
 };
 
 export function derivar(T) {
@@ -27,13 +27,13 @@ function partes(T) {
   const h = T.ripa_meia, k = T.ripa_arredonda, top = T.ripa_corpo + k;
   const ripa = (x) => [[x - h, 0], [x + h, 0], [x + h, T.ripa_corpo], [x + h / 2, top], [x - h / 2, top], [x - h, T.ripa_corpo]];
   return [
-    P('mourao', 'mourão quadrado de 110 mm com os quatro cantos arredondados, 760 mm, e capitel arredondado de 40 mm fundido no topo', 'unir',
+    P('mourao', 'mourão quadrado de 140 mm com os quatro cantos arredondados, 760 mm, e capitel arredondado de 50 mm fundido no topo', 'unir',
       (A) => A.mourao3('mourao', D.mourao, T.mourao_altura, D.xMourao, T.capitel_raio, T.capitel_altura, 'branco-quente')),
-    P('trilho1', 'trilho plano de 60 por 24 mm em y 170, da face do mourão a x +555', 'cubo',
+    P('trilho1', 'trilho plano de 90 por 40 mm em y 150, da face do mourão a x +555', 'cubo',
       (A) => A.cubo('trilho1', D.comprimento, T.trilho_alt, T.trilho_esp, [(D.xInicio + D.xFim) / 2, T.trilho_1_y, T.trilho_z], 'branco-quente')),
-    P('trilho2', 'trilho plano de 60 por 24 mm em y 440, da face do mourão a x +555', 'cubo',
+    P('trilho2', 'trilho plano de 90 por 40 mm em y 430, da face do mourão a x +555', 'cubo',
       (A) => A.cubo('trilho2', D.comprimento, T.trilho_alt, T.trilho_esp, [(D.xInicio + D.xFim) / 2, T.trilho_2_y, T.trilho_z], 'branco-quente')),
-    ...D.ripasX.map((x, i) => P(`ripa${i + 1}`, 'ripa branca de 70 por 24 mm e 640 mm com topo arredondado', 'extrusao',
+    ...D.ripasX.map((x, i) => P(`ripa${i + 1}`, 'ripa branca de 90 por 40 mm e 640 mm com topo arredondado', 'extrusao',
       (A) => A.ext(`ripa${i + 1}`, ripa(x), T.ripa_z, T.ripa_esp, 'branco-quente'))),
   ];
 }
@@ -85,7 +85,7 @@ export const MATERIAIS = {
   'branco-quente': { tipo: 'liso', cor: '#F5F2EB' },
 };
 
-export const CONTATOS = [{"par": ["ripa1", "trilho2"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.001}, {"par": ["ripa2", "trilho2"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.001}, {"par": ["ripa3", "trilho2"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.001}, {"par": ["ripa4", "trilho2"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.001}, {"par": ["ripa5", "trilho2"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.001}, {"par": ["mourao", "trilho1"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.001}, {"par": ["mourao", "trilho2"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.001}, {"par": ["ripa1", "trilho1"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.001}, {"par": ["ripa2", "trilho1"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.001}, {"par": ["ripa3", "trilho1"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.001}, {"par": ["ripa4", "trilho1"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.001}, {"par": ["ripa5", "trilho1"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.001}];
+export const CONTATOS = [{"par": ["ripa1", "trilho2"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.001}, {"par": ["ripa3", "trilho2"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.001}, {"par": ["ripa4", "trilho2"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.001}, {"par": ["mourao", "trilho1"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.001}, {"par": ["mourao", "trilho2"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.001}, {"par": ["ripa1", "trilho1"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.001}, {"par": ["ripa2", "trilho1"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.001}, {"par": ["ripa2", "trilho2"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.001}, {"par": ["ripa3", "trilho1"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.001}, {"par": ["ripa4", "trilho1"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.001}];
 
 const receita = {
   meta: { nome: 'jogo-cerca-n3', desc: "cerquinha branca baixa: mourão quadrado com capitel, dois trilhos e cinco ripas de topo arredondado" },
@@ -101,7 +101,7 @@ const receita = {
     categoria: 'moveis',
     objeto: "módulo da cerquinha branca baixa, de 1000 mm, com mourão só na ponta -x",
     referencias: ['rascunho-jogo/GUIA-DE-ESTILO-V2.md'],
-    escala: { medida: 'altura do mourão com a ponta', milimetros: 800 },
+    escala: { medida: 'altura do mourão com a ponta', milimetros: 810 },
     partes: partes(TABELA).map(({ nome, forma, tecnica }) => ({ nome, forma, tecnica })),
     criteriosDeReprovacao: ['mourão fora do eixo x = -500', 'quina viva à vista', 'cor fora da paleta', 'âncora fora do chão ou do eixo da cerca'],
   },

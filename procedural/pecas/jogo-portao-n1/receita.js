@@ -3,11 +3,11 @@ const m = (mm) => mm / 1000;
 
 export const TABELA = {
   passo: 1000,
-  mourao_raio: 55, mourao_altura: 860, mourao_ponta: 50,
-  travessa_raio: 30, travessa_1_y: 250, travessa_2_y: 600,
-  montante_raio: 30, montante_x: 425,
-  diagonal_raio: 25,
-  trinco_raio: 28, trinco_y: 425, trinco_z: 30, trinco_x_ini: 330,
+  mourao_raio: 70, mourao_altura: 860, mourao_ponta: 60,
+  travessa_raio: 45, travessa_1_y: 250, travessa_2_y: 600,
+  montante_raio: 45, montante_x: 400,
+  diagonal_raio: 35,
+  trinco_raio: 30, trinco_y: 425, trinco_z: 30, trinco_x_ini: 300,
   cai: -4, mourao_esq: -4, mourao_dir: 5,
 };
 
@@ -30,23 +30,23 @@ function partes(T) {
   const D = derivar(T);
   const folha = [{ graus: T.cai, pivo: [-T.montante_x, D.yMontanteIni] }]; /* a folha cai do lado do fecho, presa na dobradiça */
   return [
-    P('mouraodobradica', 'mourão de 8 lados, raio 55 mm e 860 mm com ponta, inclinado 4 graus para dentro', 'lathe',
+    P('mouraodobradica', 'mourão de 8 lados, raio 70 mm e 860 mm com ponta, inclinado 4 graus para dentro', 'lathe',
       (A) => A.estaca('mouraodobradica', T.mourao_raio, T.mourao_altura, T.mourao_ponta, 8, [D.xEsq, 0, 0], 'madeira-escura', [{ graus: T.mourao_esq, pivo: [D.xEsq + T.mourao_raio, 0] }])),
-    P('mouraofecho', 'mourão de 8 lados, raio 55 mm e 860 mm com ponta, inclinado 5 graus para dentro', 'lathe',
+    P('mouraofecho', 'mourão de 8 lados, raio 70 mm e 860 mm com ponta, inclinado 5 graus para dentro', 'lathe',
       (A) => A.estaca('mouraofecho', T.mourao_raio, T.mourao_altura, T.mourao_ponta, 8, [D.xDir, 0, 0], 'madeira-escura', [{ graus: T.mourao_dir, pivo: [D.xDir - T.mourao_raio, 0] }])),
-    P('montanteesq', 'tubo vertical de raio 30 mm em x -425, folha caída 4 graus', 'lathe',
+    P('montanteesq', 'tubo vertical de raio 45 mm em x -400, folha caída 4 graus', 'lathe',
       (A) => A.tubo('montanteesq', T.montante_raio, D.alturaMontante, 6, [-T.montante_x, D.yMontanteIni, 0], 'madeira', 'y', folha)),
-    P('montantedir', 'tubo vertical de raio 30 mm em x +425, folha caída 4 graus', 'lathe',
+    P('montantedir', 'tubo vertical de raio 45 mm em x +400, folha caída 4 graus', 'lathe',
       (A) => A.tubo('montantedir', T.montante_raio, D.alturaMontante, 6, [T.montante_x, D.yMontanteIni, 0], 'madeira', 'y', folha)),
-    P('travessa1', 'tubo de raio 30 mm entre os montantes em y 250, folha caída', 'lathe',
+    P('travessa1', 'tubo de raio 45 mm entre os montantes em y 250, folha caída', 'lathe',
       (A) => A.tubo('travessa1', T.travessa_raio, D.comprimentoTravessa, 5, [D.xTravessaIni, T.travessa_1_y, 0], 'madeira', 'x', folha)),
-    P('travessa2', 'tubo de raio 30 mm entre os montantes em y 600, folha caída', 'lathe',
+    P('travessa2', 'tubo de raio 45 mm entre os montantes em y 600, folha caída', 'lathe',
       (A) => A.tubo('travessa2', T.travessa_raio, D.comprimentoTravessa, 5, [D.xTravessaIni, T.travessa_2_y, 0], 'madeira', 'x', folha)),
-    P('diagonal', 'tubo de raio 25 mm do pé do montante esquerdo ao topo do direito, folha caída', 'lathe',
+    P('diagonal', 'tubo de raio 35 mm do pé do montante esquerdo ao topo do direito, folha caída', 'lathe',
       (A) => A.tubo('diagonal', T.diagonal_raio, D.diagonal.comprimento, 5, [D.diagonal.x0, D.diagonal.y0, 0], 'madeira-escura', 'x',
         [{ graus: D.diagonal.graus, pivo: [D.diagonal.x0, D.diagonal.y0] }, ...folha])),
-    P('arame', 'tubo fino de carvão, raio 9 mm, pendurado do montante do fecho para o mourão no lugar do trinco', 'lathe',
-      (A) => A.tubo('arame', 9, 150, 4, [T.trinco_x_ini, T.trinco_y, T.trinco_z], 'carvao', 'x', [{ graus: -35, pivo: [T.trinco_x_ini, T.trinco_y] }])),
+    P('arame', 'tubo fino de carvão, raio 14 mm, pendurado do montante do fecho para o mourão no lugar do trinco', 'lathe',
+      (A) => A.tubo('arame', 14, 150, 4, [T.trinco_x_ini, T.trinco_y, T.trinco_z], 'carvao', 'x', [{ graus: -35, pivo: [T.trinco_x_ini, T.trinco_y] }])),
   ];
 }
 
@@ -99,7 +99,7 @@ export const MATERIAIS = {
   'carvao': { tipo: 'liso', cor: '#2C2B2D' },
 };
 
-export const CONTATOS = [{"par": ["arame", "mouraofecho"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0306}, {"par": ["diagonal", "montantedir"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0229}, {"par": ["diagonal", "montanteesq"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0229}, {"par": ["diagonal", "mouraodobradica"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0046}, {"par": ["diagonal", "mouraofecho"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0592}, {"par": ["diagonal", "travessa1"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0205}, {"par": ["diagonal", "travessa2"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0229}, {"par": ["montantedir", "mouraofecho"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0306}, {"par": ["montantedir", "travessa1"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0273}, {"par": ["montantedir", "travessa2"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0273}, {"par": ["montanteesq", "mouraodobradica"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0293}, {"par": ["montanteesq", "travessa1"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0273}, {"par": ["montanteesq", "travessa2"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0273}, {"par": ["mouraodobradica", "travessa1"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0136}, {"par": ["mouraodobradica", "travessa2"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0136}, {"par": ["mouraofecho", "travessa1"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0147}, {"par": ["mouraofecho", "travessa2"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0544}, {"par": ["arame", "montantedir"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0067}];
+export const CONTATOS = [{"par": ["arame", "montantedir"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0262}, {"par": ["arame", "mouraofecho"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0221}, {"par": ["diagonal", "montantedir"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0332}, {"par": ["diagonal", "montanteesq"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0317}, {"par": ["diagonal", "mouraofecho"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0584}, {"par": ["diagonal", "travessa1"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0279}, {"par": ["diagonal", "travessa2"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0317}, {"par": ["montantedir", "mouraofecho"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0515}, {"par": ["montantedir", "travessa1"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0405}, {"par": ["montantedir", "travessa2"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0405}, {"par": ["montanteesq", "mouraodobradica"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0336}, {"par": ["montanteesq", "travessa1"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0405}, {"par": ["montanteesq", "travessa2"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0405}, {"par": ["mouraodobradica", "travessa1"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0092}, {"par": ["mouraodobradica", "travessa2"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0092}, {"par": ["mouraofecho", "travessa1"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.013}, {"par": ["mouraofecho", "travessa2"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0655}];
 
 const receita = {
   meta: { nome: 'jogo-portao-n1', desc: "portão de madeira quebrado com arame no lugar do trinco" },

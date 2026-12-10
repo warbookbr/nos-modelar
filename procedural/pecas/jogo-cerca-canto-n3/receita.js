@@ -1,7 +1,7 @@
 /* jogo-cerca-canto-n3 — mourão de canto da cerquinha branca (nível 3): quadrado de cantos arredondados com capitel. */
 const m = (mm) => mm / 1000;
 
-export const TABELA = { meia: 65, corte: 20, altura: 860, capitel_raio: 72, capitel_altura: 44 };
+export const TABELA = { meia: 80, corte: 26, altura: 860, capitel_raio: 80, capitel_altura: 56 };
 
 export function derivar(T) {
   const s = T.meia, c = T.corte;
@@ -13,7 +13,7 @@ const P = (nome, forma, tecnica, fazer) => ({ nome, forma, tecnica, fazer });
 function partes(T) {
   const D = derivar(T);
   return [
-    P('mourao', 'mourão quadrado de 130 mm com os quatro cantos arredondados, 860 mm, e capitel arredondado de 44 mm fundido no topo', 'unir',
+    P('mourao', 'mourão quadrado de 160 mm com os quatro cantos arredondados, 860 mm, e capitel arredondado de 44 mm fundido no topo', 'unir',
       (A) => A.mourao3('mourao', D.contorno, T.altura, 0, T.capitel_raio, T.capitel_altura, 'branco-quente')),
   ];
 }
@@ -78,9 +78,9 @@ const receita = {
   },
   PLANO: {
     categoria: 'moveis',
-    objeto: "mourão de canto da cerquinha branca, de 904 mm",
+    objeto: "mourão de canto da cerquinha branca, de 916 mm",
     referencias: ['rascunho-jogo/GUIA-DE-ESTILO-V2.md'],
-    escala: { medida: 'altura do mourão com a ponta', milimetros: 904 },
+    escala: { medida: 'altura do mourão com a ponta', milimetros: 916 },
     partes: partes(TABELA).map(({ nome, forma, tecnica }) => ({ nome, forma, tecnica })),
     criteriosDeReprovacao: ['mourão fora do eixo x = -500', 'quina viva à vista', 'cor fora da paleta', 'âncora fora do chão ou do eixo da cerca'],
   },

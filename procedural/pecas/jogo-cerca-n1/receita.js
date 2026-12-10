@@ -3,9 +3,9 @@ const m = (mm) => mm / 1000;
 
 export const TABELA = {
   passo: 1000, entra: 10,
-  mourao_meia: 55, mourao_altura: 860, mourao_ponta: 50, mourao_inclina: -4,
-  travessa_raio: 30, travessa_1_y: 250, travessa_2_y: 600, travessa_2_cai: -14,
-  ripa_meia: 35, ripa_quantidade: 4, ripa_lados: 6,
+  mourao_meia: 70, mourao_altura: 860, mourao_ponta: 60, mourao_inclina: -4,
+  travessa_raio: 45, travessa_1_y: 250, travessa_2_y: 600, travessa_2_cai: -14,
+  ripa_meia: 45, ripa_quantidade: 4, ripa_lados: 6,
 };
 
 export function derivar(T) {
@@ -24,17 +24,17 @@ function partes(T) {
   const D = derivar(T);
   const [x1, , x3, x4] = D.ripasX;
   return [
-    P('mourao', 'mourão de 8 lados, raio 55, 860 mm e ponta cônica de 50 mm, inclinado 4 graus para dentro', 'lathe',
+    P('mourao', 'mourão de 8 lados, raio 55, 860 mm e ponta cônica de 60 mm, inclinado 4 graus para dentro', 'lathe',
       (A) => A.estaca('mourao', T.mourao_meia, T.mourao_altura, T.mourao_ponta, 8, [D.xMourao, 0, 0], 'madeira-escura', [{ graus: T.mourao_inclina, pivo: [D.xMourao + T.mourao_meia, 0] }])),
-    P('travessa1', 'tubo de raio 30 mm em y 250, reto, ao longo de x', 'lathe',
+    P('travessa1', 'tubo de raio 45 mm em y 250, reto, ao longo de x', 'lathe',
       (A) => A.tubo('travessa1', T.travessa_raio, D.comprimento, 6, [D.xInicio, T.travessa_1_y, 0], 'madeira', 'x')),
-    P('travessa2', 'tubo de raio 30 mm caído do lado do vão: preso no mourão e 14 graus para baixo', 'lathe',
+    P('travessa2', 'tubo de raio 45 mm caído do lado do vão: preso no mourão e 14 graus para baixo', 'lathe',
       (A) => A.tubo('travessa2', T.travessa_raio, D.comprimento, 6, [D.xInicio, T.travessa_2_y, 0], 'madeira-escura', 'x', [{ graus: T.travessa_2_cai, pivo: [D.xInicio, T.travessa_2_y] }])),
-    P('ripa1', 'estaca de raio 35 mm e 700 mm com ponta, torta 7 graus', 'lathe',
+    P('ripa1', 'estaca de raio 45 mm e 700 mm com ponta, torta 7 graus', 'lathe',
       (A) => A.estaca('ripa1', T.ripa_meia, 700, 70, T.ripa_lados, [x1, 0, 0], 'madeira', [{ graus: -7, pivo: [x1 + T.ripa_meia, 0] }])),
-    P('ripa3', 'estaca quebrada pela metade: tubo de raio 35 mm e 340 mm de topo cego, torto 5 graus', 'lathe',
+    P('ripa3', 'estaca quebrada pela metade: tubo de raio 45 mm e 340 mm de topo cego, torto 5 graus', 'lathe',
       (A) => A.tubo('ripa3', T.ripa_meia, 340, T.ripa_lados, [x3, 0, 0], 'madeira-escura', 'y', [{ graus: 5, pivo: [x3 - T.ripa_meia, 0] }])),
-    P('ripa4', 'estaca de raio 35 mm e 650 mm com ponta, torta 9 graus', 'lathe',
+    P('ripa4', 'estaca de raio 45 mm e 650 mm com ponta, torta 9 graus', 'lathe',
       (A) => A.estaca('ripa4', T.ripa_meia, 650, 70, T.ripa_lados, [x4, 0, 0], 'madeira-escura', [{ graus: 9, pivo: [x4 - T.ripa_meia, 0] }])),
   ];
 }
@@ -87,7 +87,7 @@ export const MATERIAIS = {
   'madeira-escura': { tipo: 'liso', cor: '#634632' },
 };
 
-export const CONTATOS = [{"par": ["ripa1", "travessa2"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0374}, {"par": ["mourao", "travessa1"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0339}, {"par": ["mourao", "travessa2"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0596}, {"par": ["ripa1", "travessa1"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0374}, {"par": ["ripa3", "travessa1"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0374}, {"par": ["ripa4", "travessa1"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0374}, {"par": ["ripa4", "travessa2"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0374}];
+export const CONTATOS = [{"par": ["ripa1", "travessa2"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0478}, {"par": ["mourao", "travessa1"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0349}, {"par": ["mourao", "travessa2"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0671}, {"par": ["ripa1", "travessa1"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0478}, {"par": ["ripa3", "travessa1"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0478}, {"par": ["ripa4", "travessa1"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0478}, {"par": ["ripa4", "travessa2"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.0478}];
 
 const receita = {
   meta: { nome: 'jogo-cerca-n1', desc: "cerca de madeira quebrada: mourão inclinado, ripa faltando, ripa quebrada, travessa caída" },

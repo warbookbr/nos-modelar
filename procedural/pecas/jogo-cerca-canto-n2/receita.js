@@ -1,7 +1,7 @@
-/* jogo-cerca-canto-n2 — mourão de canto rústico (nível 2), reto e mais alto que o dos módulos. */
+/* jogo-cerca-canto-n2 — mourão de canto arrumado (nível 2), reto e mais alto que o dos módulos. */
 const m = (mm) => mm / 1000;
 
-export const TABELA = { mourao_meia: 65, mourao_altura: 950, mourao_ponta: 60, lados: 8 };
+export const TABELA = { mourao_meia: 80, mourao_altura: 950, mourao_ponta: 70, lados: 8 };
 
 export function derivar(T) {
   return { alturaTotal: T.mourao_altura + T.mourao_ponta };
@@ -11,8 +11,8 @@ const P = (nome, forma, tecnica, fazer) => ({ nome, forma, tecnica, fazer });
 
 function partes(T) {
   return [
-    P('mourao', 'mourão de 8 lados, raio 65 mm, 950 mm e ponta cônica de 60 mm, reto', 'lathe',
-      (A) => A.estaca('mourao', T.mourao_meia, T.mourao_altura, T.mourao_ponta, T.lados, [0, 0, 0], 'madeira')),
+    P('mourao', 'mourão de 8 lados, raio 80 mm, 950 mm e ponta cônica de 60 mm, reto', 'lathe',
+      (A) => A.estaca('mourao', T.mourao_meia, T.mourao_altura, T.mourao_ponta, T.lados, [0, 0, 0], 'madeira-clara')),
   ];
 }
 
@@ -60,7 +60,7 @@ function ajudantes(passos) {
 }
 
 export const MATERIAIS = {
-  'madeira': { tipo: 'liso', cor: '#966A4A' },
+  'madeira-clara': { tipo: 'liso', cor: '#C49A72' },
 };
 
 export const CONTATOS = [];
@@ -76,9 +76,9 @@ const receita = {
   },
   PLANO: {
     categoria: 'moveis',
-    objeto: "mourão de canto rústico, de 1010 mm",
+    objeto: "mourão de canto arrumado, de 1020 mm",
     referencias: ['rascunho-jogo/GUIA-DE-ESTILO-V2.md'],
-    escala: { medida: 'altura do mourão com a ponta', milimetros: 1010 },
+    escala: { medida: 'altura do mourão com a ponta', milimetros: 1020 },
     partes: partes(TABELA).map(({ nome, forma, tecnica }) => ({ nome, forma, tecnica })),
     criteriosDeReprovacao: ['mourão fora do eixo x = -500', 'quina viva à vista', 'cor fora da paleta', 'âncora fora do chão ou do eixo da cerca'],
   },
