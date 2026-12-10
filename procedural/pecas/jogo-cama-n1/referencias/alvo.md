@@ -1,0 +1,1 @@
+cama de solteiro-casal inicial de 1.400 por 2.000 mm de pegada, estrado baixo de madeira escura, colchão fino, lençol amassado e tábua simples de cabeceira. Sem imagem de referência (rascunho do jogo, guia de estilo v2).

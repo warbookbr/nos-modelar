@@ -19,3 +19,12 @@ x jogo-cerca-n3 cerca-n3 200,10
 x jogo-cerca-canto-n3 cerca-canto-n3 80,5
 x jogo-portao-n3 portao-n3 200,10
 x jogo-carrinho-referencia carrinho-referencia 2500,70
+x jogo-fogao-n1 fogao-n1 700,25
+x jogo-fogao-n2 fogao-n2 700,25
+x jogo-fogao-n3 fogao-n3 700,25
+x jogo-cama-n1 cama-n1 700,25
+x jogo-cama-n2 cama-n2 700,25
+x jogo-cama-n3 cama-n3 900,30
+x jogo-mesa-n1 mesa-n1 700,25
+x jogo-mesa-n2 mesa-n2 700,25
+x jogo-mesa-n3 mesa-n3 900,30
