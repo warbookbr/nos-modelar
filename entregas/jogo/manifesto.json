@@ -1,0 +1,106 @@
+{
+  "versao": 1,
+  "pecas": [
+    {
+      "peca": "jogo-produtos/caixa",
+      "receita": "procedural/pecas/jogo-produtos/caixa/receita.js",
+      "commit": "09432ace6e1eaa860fbba0bdbc84ea67837a77e2",
+      "triangulos": 132,
+      "kb": 11.1,
+      "cores": [
+        "#E06C5A",
+        "#F2A65A",
+        "#F2D06B"
+      ],
+      "partes": [
+        "aba",
+        "corpo",
+        "rotulo"
+      ],
+      "ancoras": [
+        "ancora-base"
+      ]
+    },
+    {
+      "peca": "jogo-produtos/fruta",
+      "receita": "procedural/pecas/jogo-produtos/fruta/receita.js",
+      "commit": "09432ace6e1eaa860fbba0bdbc84ea67837a77e2",
+      "triangulos": 148,
+      "kb": 11.55,
+      "cores": [
+        "#4E8B5A",
+        "#7FB77E",
+        "#8A5A3B"
+      ],
+      "partes": [
+        "cabinho",
+        "corpo",
+        "folha"
+      ],
+      "ancoras": [
+        "ancora-base"
+      ]
+    },
+    {
+      "peca": "jogo-produtos/garrafa",
+      "receita": "procedural/pecas/jogo-produtos/garrafa/receita.js",
+      "commit": "09432ace6e1eaa860fbba0bdbc84ea67837a77e2",
+      "triangulos": 196,
+      "kb": 12.83,
+      "cores": [
+        "#4F7CAC",
+        "#8EC5E8",
+        "#FBF7F0"
+      ],
+      "partes": [
+        "corpo",
+        "rotulo",
+        "tampa"
+      ],
+      "ancoras": [
+        "ancora-base"
+      ]
+    },
+    {
+      "peca": "jogo-produtos/lata",
+      "receita": "procedural/pecas/jogo-produtos/lata/receita.js",
+      "commit": "09432ace6e1eaa860fbba0bdbc84ea67837a77e2",
+      "triangulos": 192,
+      "kb": 12.5,
+      "cores": [
+        "#D9D9D9",
+        "#E06C5A",
+        "#F2D06B"
+      ],
+      "partes": [
+        "corpo",
+        "rotulo",
+        "tampa"
+      ],
+      "ancoras": [
+        "ancora-base"
+      ]
+    },
+    {
+      "peca": "jogo-produtos/pacote",
+      "receita": "procedural/pecas/jogo-produtos/pacote/receita.js",
+      "commit": "09432ace6e1eaa860fbba0bdbc84ea67837a77e2",
+      "triangulos": 176,
+      "kb": 14.5,
+      "cores": [
+        "#E06C5A",
+        "#F2A65A",
+        "#F2D06B"
+      ],
+      "partes": [
+        "corpo",
+        "rotulo",
+        "seloBaixo",
+        "seloCima"
+      ],
+      "ancoras": [
+        "ancora-base"
+      ]
+    }
+  ]
+}
