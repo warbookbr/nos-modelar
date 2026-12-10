@@ -8,7 +8,7 @@ A câmera fica alta, inclinada a cerca de 45° e girada a 45° em torno do eixo 
 
 ## Acabamento
 
-O estilo é o de um objeto 3D sólido e limpo, com acabamento adulto: formas simples e bem definidas, legíveis de longe, sem rostos nem olhos em objetos e sem cores de brinquedo. Nenhuma quina fica viva à vista. As arestas visíveis são arredondadas, com raio de 15 a 30 mm em peças pequenas e finas e de 30 a 80 mm em móveis, paredes e carros; estruturas de barra (aramado, alça, chassi, corrimão, travessa) são tubos de seção redonda. Arestas que encostam em outra parte ou no chão podem ficar vivas. As proporções ficam perto das reais, com um leve exagero só na espessura das partes finas, para não sumirem de longe.
+O estilo é o de um objeto 3D sólido e limpo, com acabamento adulto: formas simples e bem definidas, legíveis de longe, sem rostos nem olhos em objetos e sem cores de brinquedo. Nenhuma quina fica viva à vista. As arestas visíveis são arredondadas, com raio de 15 a 30 mm em peças pequenas e finas e de 30 a 80 mm em móveis, paredes e carros; estruturas de barra (aramado, alça, chassi, corrimão, travessa) são tubos de seção redonda. Arestas que encostam em outra parte ou no chão podem ficar vivas. Vão de porta ou janela se abre com furo passante numa parede inteira (op `furo` ou `subtrair`), e não montando a parede com blocos em volta do vão: os blocos arredondados deixam sulcos nas emendas e gastam partes. As proporções ficam perto das reais, com um leve exagero só na espessura das partes finas, para não sumirem de longe.
 
 ## Sombreamento
 

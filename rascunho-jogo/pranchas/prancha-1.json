@@ -1,6 +1,6 @@
 {
  "largura": 1920,
- "altura": 1080,
+ "altura": 1620,
  "modo": "prancha",
  "colunas": 4,
  "titulo": "Prancha 1 · peças-chave no guia v2",
@@ -124,6 +124,18 @@
    "rotulo": "mourão de canto",
    "glbs": [
     "/home/user/wt-rascunho/entregas/jogo/cerca-canto.glb"
+   ]
+  },
+  {
+   "rotulo": "carrinho · perto da referência",
+   "glbs": [
+    "/home/user/wt-rascunho/entregas/jogo/carrinho-referencia.glb"
+   ]
+  },
+  {
+   "rotulo": "carrinho · acabamento adulto",
+   "glbs": [
+    "/home/user/wt-rascunho/entregas/jogo/carrinho-adulto.glb"
    ]
   }
  ]
