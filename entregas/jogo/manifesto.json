@@ -84,6 +84,65 @@
       ]
     },
     {
+      "peca": "jogo-carrinho-adulto",
+      "receita": "procedural/pecas/jogo-carrinho-adulto/receita.js",
+      "commit": "34845af043cff608ac039f1bf4d3bec1c2c14ef0",
+      "triangulos": 2468,
+      "kb": 48.88,
+      "cores": [
+        "#2C2B2D",
+        "#2E4C80",
+        "#3D6FC4",
+        "#CFCAC1",
+        "#EEF1F3"
+      ],
+      "partes": [
+        "alca",
+        "aroBaixo",
+        "aroCima",
+        "aroMeio",
+        "chassi",
+        "cubo",
+        "fundo",
+        "garfo",
+        "montante",
+        "pe",
+        "placa",
+        "punho",
+        "roda"
+      ],
+      "ancoras": []
+    },
+    {
+      "peca": "jogo-carrinho-referencia",
+      "receita": "procedural/pecas/jogo-carrinho-referencia/receita.js",
+      "commit": "34845af043cff608ac039f1bf4d3bec1c2c14ef0",
+      "triangulos": 2468,
+      "kb": 48.71,
+      "cores": [
+        "#1E1E22",
+        "#2F6BEA",
+        "#B8BCC2",
+        "#FAFAFA"
+      ],
+      "partes": [
+        "alca",
+        "aroBaixo",
+        "aroCima",
+        "aroMeio",
+        "chassi",
+        "cubo",
+        "fundo",
+        "garfo",
+        "montante",
+        "pe",
+        "placa",
+        "punho",
+        "roda"
+      ],
+      "ancoras": []
+    },
+    {
       "peca": "jogo-casa",
       "receita": "procedural/pecas/jogo-casa/receita.js",
       "commit": "0042ca13d070aba48cd20399683ed003485cb1b3",
