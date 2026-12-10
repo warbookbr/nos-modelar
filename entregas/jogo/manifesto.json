@@ -351,21 +351,25 @@
       "peca": "jogo-geladeira-nova",
       "receita": "procedural/pecas/jogo-geladeira-nova/receita.js",
       "commit": "c7680792e2fff246ae2b2c53a79c3e670d211462",
+<<<<<<< HEAD
       "triangulos": 372,
       "kb": 13.54,
+=======
+      "triangulos": 464,
+      "kb": 15.82,
+>>>>>>> rascunho/jogo-geladeira
       "cores": [
         "#3D6FC4",
         "#BEC7CF",
         "#EEF1F3"
       ],
       "partes": [
-        "base",
         "corpo",
-        "friso",
-        "grade",
         "painel",
-        "portaFreezer",
-        "portaGeladeira",
+        "peFrenteDireito",
+        "peFrenteEsquerdo",
+        "peTrasDireito",
+        "peTrasEsquerdo",
         "puxadorFreezer",
         "puxadorGeladeira"
       ],
@@ -375,8 +379,13 @@
       "peca": "jogo-geladeira-velha",
       "receita": "procedural/pecas/jogo-geladeira-velha/receita.js",
       "commit": "c7680792e2fff246ae2b2c53a79c3e670d211462",
+<<<<<<< HEAD
       "triangulos": 508,
       "kb": 17.68,
+=======
+      "triangulos": 388,
+      "kb": 12.96,
+>>>>>>> rascunho/jogo-geladeira
       "cores": [
         "#2C2B2D",
         "#966A4A",
@@ -384,16 +393,12 @@
         "#DDD2B4"
       ],
       "partes": [
-        "base",
         "calco",
         "corpo",
-        "divisoria",
-        "grade",
         "peFrenteDireito",
         "peFrenteEsquerdo",
         "peTrasDireito",
         "peTrasEsquerdo",
-        "porta",
         "puxador"
       ],
       "ancoras": []
