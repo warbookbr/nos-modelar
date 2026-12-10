@@ -44,6 +44,7 @@
     "test:watch": "vitest",
     "bancada": "node tools/modelar/olhar-bancada.mjs",
     "comparar:lado": "node tools/modelar/comparar-lado.mjs",
+    "luz:rasante": "node tools/modelar/luz-rasante.mjs",
     "bancada:tela": "node tools/modelar/olhar-bancada.mjs --tela",
     "etapas": "node tools/modelar/etapas-da-montagem.mjs",
     "planejado": "node tools/modelar/planejado-contra-executado.mjs",

@@ -59,6 +59,7 @@ Quem trabalha chama, com `npm run <comando> -- <argumentos>`; a que não tem com
 | `leitura:regioes` | Corta a vista de referência e a captura do rascunho na mesma grade e as põe lado a lado, região por região. |
 | `diario` | Lê o diário da oficina e responde onde o tempo foi e onde o trabalho emperrou. |
 | `linhas:modelo` | As linhas que o modelo tem numa vista, tiradas da malha e não de uma imagem com luz. |
+| `luz:rasante` | Compara duas malhas (a original e a nova) em luz rasante. |
 | `receita:mapa` | O mapa de uma receita do acervo, para ler só o trecho que se precisa. |
 | `desvio` | Pinta uma peça pela distância, com sinal e em milímetro, a uma superfície lisa ajustada a ela. |
 | `material` | Imprime tudo que pertence a uma peça e onde está. |

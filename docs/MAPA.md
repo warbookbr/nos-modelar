@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2684 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2686 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -4504,6 +4504,8 @@
 - `limpar-cache-de-medida.test.mjs` — limpar-cache-de-medida.test.mjs — a pasta `tmp/cache-de-medida/` tem idade máxima e teto somado: o arquivo velho sai, o `.parcial` de uma gravação morta sai,…
 - `linhas-do-modelo.mjs` — linhas-do-modelo.mjs — as linhas que o modelo tem numa vista, tiradas da malha e não de uma imagem com luz.
 - `linhas-do-modelo.test.mjs` — linhas-do-modelo.test.mjs — as linhas tiradas da malha: o contorno, a divisa entre partes, a quina do degrau e a dobra fechada saem; a curva larga não sai.
+- `luz-rasante.mjs` — luz-rasante.mjs — compara duas malhas (a original e a nova) em luz rasante: as imagens de cada lado a dois ângulos de luz, a diferença ampliada e a folha com…
+- `luz-rasante.test.mjs` — Testes do comparador de luz rasante: opções, recusas, desenho com defeito plantado e folha de imagens de fixture, sem Blender.
 - `malha-entre-motores.mjs` — malha-entre-motores.mjs — a impressão sha256 da malha neutra canônica de cada peça do acervo, gerada num motor e comparada com a de outro.
 - `malha-entre-motores.test.mjs` — Teste da malha-entre-motores: o sha256 confere com o do Node, a mesma entrada dá a mesma saída, e uma malha com um vértice mudado no último bit é acusada.
 - `mapa-da-receita.mjs` — mapa-da-receita.mjs — o mapa de uma receita do acervo, para ler só o trecho que se precisa.
