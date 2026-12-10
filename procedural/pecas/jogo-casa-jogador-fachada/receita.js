@@ -8,7 +8,7 @@
 const m = (mm) => mm / 1000;
 
 export const TABELA = {
-  planta_x: 7000, planta_z: 5500, piso_esp: 100, pe_direito: 2600, parede: 250, mureta_alt: 500, raio: 50, paineis: 3,
+  planta_x: 7000, planta_z: 5500, piso_esp: 100, pe_direito: 2600, parede: 250, mureta_alt: 500, raio: 50, paineis: 3, raio_vao: 40,
   entrada_cx: 1800, entrada_larg: 1000, entrada_alt: 2100, batente: 100,
   janF_cx: -1500, janD_cz: 0, jan_larg: 1600, jan_peitoral: 900, jan_alt: 1200, moldura: 80,
 };
@@ -25,19 +25,14 @@ export function partesDaFachada(T) {
   const yPorta = yP + T.entrada_alt + T.batente;
   const jy0 = yP + T.jan_peitoral; const jy1 = jy0 + T.jan_alt;
   const A = [];
-  const P = (nome, mat, x, y, z, forma) => A.push({ nome, mat, x, y, z, forma });
+  const P = (nome, mat, x, y, z, forma, furos) => A.push({ nome, mat, x, y, z, forma, furos });
   const fx0 = T.janF_cx - T.jan_larg / 2; const fx1 = T.janF_cx + T.jan_larg / 2;
   const dz0 = T.janD_cz - T.jan_larg / 2; const dz1 = T.janD_cz + T.jan_larg / 2;
-  P('frenteA', 'creme', [-hx, fx0], [yM, yTopo], [iz, hz], 'parede da frente de y 600 a y 2700, trecho à esquerda da janela');
-  P('frentePeitoral', 'creme', [fx0, fx1], [yM, jy0], [iz, hz], 'peitoral sob a janela da frente');
-  P('frenteVerga', 'creme', [fx0, fx1], [jy1, yTopo], [iz, hz], 'verga sobre a janela da frente');
-  P('frenteB', 'creme', [fx1, ex0], [yM, yTopo], [iz, hz], 'parede da frente, da janela até o vão da entrada');
-  P('frenteSobrePorta', 'creme', [ex0, ex1], [yPorta, yTopo], [iz, hz], 'parede da frente acima do vão da entrada, de y 2300 a y 2700');
-  P('frenteC', 'creme', [ex1, hx], [yM, yTopo], [iz, hz], 'parede da frente, do vão da entrada até o canto da direita');
-  P('direitaA', 'creme', [ix, hx], [yM, yTopo], [-iz, dz0], 'parede da direita de y 600 a y 2700, do fundo até a janela');
-  P('direitaPeitoral', 'creme', [ix, hx], [yM, jy0], [dz0, dz1], 'peitoral sob a janela da direita');
-  P('direitaVerga', 'creme', [ix, hx], [jy1, yTopo], [dz0, dz1], 'verga sobre a janela da direita');
-  P('direitaB', 'creme', [ix, hx], [yM, yTopo], [dz1, iz], 'parede da direita, da janela até a parede da frente');
+  // um sólido por parede, com o vão da entrada (aberto por baixo, continuando o da mureta) e as janelas abertas por subtração
+  P('frente', 'creme', [-hx, hx], [yM, yTopo], [iz, hz], 'parede da frente de y 600 a y 2700 num sólido só, com o vão da entrada aberto por baixo até y 2300 e a janela grande furada de lado a lado',
+    [{ x: [ex0, ex1], y: [yM - 100, yPorta], z: [iz - 100, hz + 100] }, { x: [fx0, fx1], y: [jy0, jy1], z: [iz - 100, hz + 100] }]);
+  P('direita', 'creme', [ix, hx], [yM, yTopo], [-iz, iz], 'parede da direita de y 600 a y 2700 num sólido só, com a janela grande furada de lado a lado',
+    [{ x: [ix - 100, hx + 100], y: [jy0, jy1], z: [dz0, dz1] }]);
   // molduras: quatro barras e uma travessa em cada janela, dentro do vão
   const zf = [hz - e + 60, hz - 60]; const xd = [hx - e + 60, hx - 60];
   const moldura = (pre, eixoU, u0, u1, perp) => {
@@ -62,7 +57,7 @@ function ondeDaAresta(dir) {
 }
 
 
-const ARREDONDA = /^(frente[ABC]|frenteSobrePorta|direita[AB])$/;
+const ARREDONDA = /^(frente|direita)$/;
 const MOLDURA = {
   Baixo: [25, [[0, 1, 1], [0, 1, -1]]], Cima: [25, [[0, -1, 1], [0, -1, -1]]],
   Esq: [25, [[1, 0, 1], [1, 0, -1]]], Dir: [25, [[-1, 0, 1], [-1, 0, -1]]],
@@ -82,25 +77,37 @@ function arestasDe(p, T) {
   return { r, n: mm[1] === 'Direita' ? rodaParaZ(n) : n };
 }
 
+/* Aresta do topo de uma parede com furos: a face perpendicular dá a normal e o extremo y máximo escolhe a aresta de cima (o parapeito do vão não é extremo em y). */
+const ondeDoTopo = (dir) => ({ alvo: 'aresta', normal: { dir, ate: 5 }, extremo: { eixo: 'y', lado: 'max' } });
+
 export function gerarPassos(T) {
   const passos = [];
   partesDaFachada(T).forEach((p, i) => {
     const id = i + 1;
     const [x0, x1] = p.x; const [y0, y1] = p.y; const [z0, z1] = p.z;
     passos.push(['cubo', { origemId: id, larg: m(x1 - x0), alt: m(y1 - y0), prof: m(z1 - z0), em: [m((x0 + x1) / 2), m(y0), m((z0 + z1) / 2)] }]);
-    const origens = [{ op: 'cubo', id }];
+    let base = { op: 'cubo', id };
+    const origens = [];
+    if (p.furos) {
+      p.furos.forEach((f, k) => passos.push(['cubo', { origemId: 10000 + id * 10 + k, larg: m(f.x[1] - f.x[0]), alt: m(f.y[1] - f.y[0]), prof: m(f.z[1] - f.z[0]), em: [m((f.x[0] + f.x[1]) / 2), m(f.y[0]), m((f.z[0] + f.z[1]) / 2)] }]));
+      passos.push(['subtrair', { origemId: id * 100 + 90, solidos: [{ origem: { op: 'cubo', id } }, ...p.furos.map((f, k) => ({ origem: { op: 'cubo', id: 10000 + id * 10 + k } }))] }]);
+      base = { op: 'subtrair', id: id * 100 + 90 };
+      passos.push(['arredondarCostura', { origemId: id * 100 + 91, de: base, raio: m(T.raio_vao), paineis: 2, arestas: 'convexas' }]);
+      origens.push({ base, liso: false }, { base: { op: 'arredondarCostura', id: id * 100 + 91 }, liso: true });
+    } else origens.push({ base, liso: false });
     const ar = arestasDe(p, T);
     if (ar) {
-      ar.n.forEach((dir, k) => {
+      const dirs = p.furos ? ((x1 - x0) >= (z1 - z0) ? [[0, 0, 1], [0, 0, -1]] : [[1, 0, 0], [-1, 0, 0]]) : ar.n;
+      dirs.forEach((dir, k) => {
         const oid = id * 100 + k + 1;
-        passos.push(['arredondarAresta', { origemId: oid, sel: { origem: { op: 'cubo', id }, onde: ondeDaAresta(dir) }, raio: m(ar.r), paineis: T.paineis }]);
-        origens.push({ op: 'arredondarAresta', id: oid });
+        passos.push(['arredondarAresta', { origemId: oid, sel: { origem: base, onde: p.furos ? ondeDoTopo(dir) : ondeDaAresta(dir) }, raio: m(ar.r), paineis: T.paineis }]);
+        origens.push({ base: { op: 'arredondarAresta', id: oid }, liso: true });
       });
     }
-    origens.forEach((origem) => {
+    origens.forEach(({ base: origem, liso }) => {
       passos.push(['parte', { nome: p.nome, sel: { origem } }]);
       passos.push(['material', { sel: { origem }, usa: p.mat }]);
-      if (origem.op !== 'cubo') passos.push(['liso', { sel: { origem } }]);
+      if (liso) passos.push(['liso', { sel: { origem } }]);
     });
   });
   return passos;

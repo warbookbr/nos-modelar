@@ -198,8 +198,13 @@
       "peca": "jogo-casa-jogador",
       "receita": "procedural/pecas/jogo-casa-jogador/receita.js",
       "commit": "c7680792e2fff246ae2b2c53a79c3e670d211462",
+<<<<<<< HEAD
       "triangulos": 996,
       "kb": 43.76,
+=======
+      "triangulos": 1010,
+      "kb": 40.13,
+>>>>>>> rascunho/jogo-casa
       "cores": [
         "#634632",
         "#966A4A",
@@ -221,16 +226,10 @@
         "divisoriaLeste",
         "divisoriaSulA",
         "divisoriaSulB",
-        "esqA",
-        "esqB",
-        "esqPeitoral",
-        "esqVerga",
+        "esq",
         "folhaBanho",
         "folhaEntrada",
-        "fundoA",
-        "fundoB",
-        "fundoPeitoral",
-        "fundoVerga",
+        "fundo",
         "molduraBaixo",
         "molduraCima",
         "molduraCruz",
@@ -260,23 +259,20 @@
       "peca": "jogo-casa-jogador-fachada",
       "receita": "procedural/pecas/jogo-casa-jogador-fachada/receita.js",
       "commit": "c7680792e2fff246ae2b2c53a79c3e670d211462",
+<<<<<<< HEAD
       "triangulos": 672,
       "kb": 26.13,
+=======
+      "triangulos": 680,
+      "kb": 21.14,
+>>>>>>> rascunho/jogo-casa
       "cores": [
         "#966A4A",
         "#E9E0CE"
       ],
       "partes": [
-        "direitaA",
-        "direitaB",
-        "direitaPeitoral",
-        "direitaVerga",
-        "frenteA",
-        "frenteB",
-        "frenteC",
-        "frentePeitoral",
-        "frenteSobrePorta",
-        "frenteVerga",
+        "direita",
+        "frente",
         "molduraDireitaBaixo",
         "molduraDireitaCima",
         "molduraDireitaCruz",
