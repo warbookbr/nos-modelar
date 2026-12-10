@@ -1,7 +1,7 @@
 /* jogo-casa-jogador-fachada — parte alta das paredes da frente (+z) e da direita (+x) da casa do jogador (rascunho fora dos gates).
  *
  * Mesmos números da casa (7000 por 5500 mm, paredes de 250 mm, mureta de 500 mm sobre o piso de 100 mm): vai de y 600 (topo da mureta) a y 2700 (topo das paredes inteiras).
- * O vão da entrada continua o da mureta até o topo do batente (y 2300), com parede sobre ele. Cada parede tem uma janela grande de 1600 por 1200 mm com moldura de madeira.
+ * O vão da entrada continua o da mureta até o topo do batente (y 2300), com parede sobre ele. Cada parede tem uma janela grande de 1600 por 1200 mm.
  * Referencial da receita: o da casa (centro da planta em x = 0 e z = 0, chão em y = 0). Como a caixa da fachada (x -3500 a 3500, y 600 a 2700, z -2500 a 2750) não é centrada,
  * a exportação com --origem=chao desloca o centro dela para x = 0 e z = 0 e a base para y = 0. `ancora-assento` marca na receita o ponto (0, 600, 125) mm, que vira
  * (0, 0, 0) no GLB: o jogo põe o GLB da fachada em [0, 0,6, 0,125] m em relação à origem da casa. */
@@ -20,9 +20,9 @@ export function derivar(T) {
 }
 
 export function partesDaFachada(T) {
-  const D = derivar(T); const { hx, hz, e, ix, iz, yP, yM, yTopo } = D; const mo = T.moldura;
-  const ex0 = T.entrada_cx - T.entrada_larg / 2 - T.batente; const ex1 = T.entrada_cx + T.entrada_larg / 2 + T.batente;
-  const yPorta = yP + T.entrada_alt + T.batente;
+  const D = derivar(T); const { hx, hz, e, ix, iz, yP, yM, yTopo } = D; 
+  const ex0 = T.entrada_cx - T.entrada_larg / 2; const ex1 = T.entrada_cx + T.entrada_larg / 2;
+  const yPorta = yP + T.entrada_alt;
   const jy0 = yP + T.jan_peitoral; const jy1 = jy0 + T.jan_alt;
   const A = [];
   const P = (nome, mat, x, y, z, forma, furos) => A.push({ nome, mat, x, y, z, forma, furos });
@@ -33,19 +33,6 @@ export function partesDaFachada(T) {
     [{ x: [ex0, ex1], y: [yM - 100, yPorta], z: [iz - 100, hz + 100] }, { x: [fx0, fx1], y: [jy0, jy1], z: [iz - 100, hz + 100] }]);
   P('direita', 'creme', [ix, hx], [yM, yTopo], [-iz, iz], 'parede da direita de y 600 a y 2700 num sólido só, com a janela grande furada de lado a lado',
     [{ x: [ix - 100, hx + 100], y: [jy0, jy1], z: [dz0, dz1] }]);
-  // molduras: quatro barras e uma travessa em cada janela, dentro do vão
-  const zf = [hz - e + 60, hz - 60]; const xd = [hx - e + 60, hx - 60];
-  const moldura = (pre, eixoU, u0, u1, perp) => {
-    const bar = (nome, uu, yy, forma) => (eixoU === 'x' ? P(pre + nome, 'madeira', uu, yy, perp, forma) : P(pre + nome, 'madeira', perp, yy, uu, forma));
-    const c = (u0 + u1) / 2;
-    bar('Baixo', [u0, u1], [jy0, jy0 + mo], 'moldura de madeira da janela, lado de baixo');
-    bar('Cima', [u0, u1], [jy1 - mo, jy1], 'moldura de madeira da janela, lado de cima');
-    bar('Esq', [u0, u0 + mo], [jy0 + mo, jy1 - mo], 'moldura de madeira da janela, primeiro lado');
-    bar('Dir', [u1 - mo, u1], [jy0 + mo, jy1 - mo], 'moldura de madeira da janela, segundo lado');
-    bar('Cruz', [c - mo / 2, c + mo / 2], [jy0 + mo, jy1 - mo], 'travessa de madeira no meio da janela');
-  };
-  moldura('molduraFrente', 'x', fx0, fx1, zf);
-  moldura('molduraDireita', 'z', dz0, dz1, xd);
   return A;
 }
 
@@ -125,9 +112,12 @@ const receita = {
   meta: { nome: 'jogo-casa-jogador-fachada', desc: 'parte alta das paredes da frente e da direita da casa do jogador, com vão da entrada e uma janela grande em cada uma' },
   PARAMS: TABELA,
   MATERIAIS,
-  TOPO: { origem: 'a da casa; centro da planta em x e z, chão em y = 0', frenteDaPeca: '+z', 'ancora-assento': [0, m(D0.yM), m(125)] },
+  TOPO: { origem: 'a da casa; centro da planta em x e z, chão em y = 0', frenteDaPeca: '+z', 'ancora-assento': [0, m(D0.yM), m(125)],
+    /* Vãos das janelas, centro da base do vão no plano do meio da parede (coordenadas da casa; a exportação desloca o GLB pelo ancora-assento). Frente da peça = lado de fora: giro em y de 0 na parede da frente e de 90 na da direita. */
+    'ancora-janela-3': [m(TABELA.janF_cx), m(D0.yP + TABELA.jan_peitoral), m(D0.hz - D0.e / 2)],
+    'ancora-janela-4': [m(D0.hx - D0.e / 2), m(D0.yP + TABELA.jan_peitoral), m(TABELA.janD_cz)], },
   PLANO: {
-    objeto: 'parte alta das paredes da frente e da direita da casa do jogador, de y 600 a y 2700 mm, com vão da entrada e duas janelas com moldura',
+    objeto: 'parte alta das paredes da frente e da direita da casa do jogador, de y 600 a y 2700 mm, com vão da entrada e duas janelas furadas, sem moldura',
     referencias: ['referencias/alvo.md'],
     escala: { medida: 'pé-direito', milimetros: 2600 },
     partes: PARTES0.map((p) => ({ nome: p.nome, forma: p.forma, tecnica: arestasDe(p, TABELA) ? 'arredondarAresta' : 'cubo' })),

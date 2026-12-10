@@ -33,7 +33,7 @@ export function partesDaCasa(T) {
   const jy0 = yP + T.janela_peitoral; const jy1 = jy0 + T.janela_alt;
   const kz0 = T.janB_cz - T.janB_larg / 2; const kz1 = T.janB_cz + T.janB_larg / 2;
   const ky0 = yP + T.janB_peitoral; const ky1 = ky0 + T.janB_alt;
-  const ex0 = T.entrada_cx - T.entrada_larg / 2 - T.batente; const ex1 = T.entrada_cx + T.entrada_larg / 2 + T.batente;
+  const ex0 = T.entrada_cx - T.entrada_larg / 2; const ex1 = T.entrada_cx + T.entrada_larg / 2;
   const ey = yP + T.entrada_alt;
   const bx = T.banho_x; const bz = T.banho_z; const d2 = T.divisoria / 2; const dh = yP + T.divisoria_alt;
   const px0 = T.banho_porta_cx - T.banho_porta_vao / 2; const px1 = T.banho_porta_cx + T.banho_porta_vao / 2;
@@ -53,11 +53,6 @@ export function partesDaCasa(T) {
   P('fundo', 'creme', [-hx, hx], [yP, yTopo], [-hz, -hz + e], 'parede de trás inteira, de ponta a ponta, num sólido só com o vão da janela grande furado de lado a lado',
     [{ x: [jx0, jx1], y: [jy0, jy1], z: [-hz - 100, -hz + e + 100] }]);
   // moldura da janela grande (madeira), dentro do vão
-  P('molduraBaixo', 'madeira', [jx0, jx1], [jy0, jy0 + mo], [-hz + 60, -hz + e - 60], 'moldura de madeira do vão da janela grande, lado de baixo (peitoril)');
-  P('molduraCima', 'madeira', [jx0, jx1], [jy1 - mo, jy1], [-hz + 60, -hz + e - 60], 'moldura de madeira do vão da janela grande, lado de cima');
-  P('molduraEsq', 'madeira', [jx0, jx0 + mo], [jy0 + mo, jy1 - mo], [-hz + 60, -hz + e - 60], 'moldura de madeira do vão da janela grande, lado esquerdo');
-  P('molduraDir', 'madeira', [jx1 - mo, jx1], [jy0 + mo, jy1 - mo], [-hz + 60, -hz + e - 60], 'moldura de madeira do vão da janela grande, lado direito');
-  P('molduraCruz', 'madeira', [T.janela_cx - mo / 2, T.janela_cx + mo / 2], [jy0 + mo, jy1 - mo], [-hz + 60, -hz + e - 60], 'travessa vertical de madeira no meio da janela grande');
   // parede da esquerda (inteira): um sólido só, com o vão da janela do banheiro
   P('esq', 'creme', [-hx, -hx + e], [yP, yTopo], [-iz, iz], 'parede da esquerda inteira, do fundo até a mureta da frente, num sólido só com o vão da janela do banheiro furado de lado a lado',
     [{ x: [-hx - 100, -hx + e + 100], y: [ky0, ky1], z: [kz0, kz1] }]);
@@ -66,20 +61,10 @@ export function partesDaCasa(T) {
   P('muretaFrenteA', 'creme', [-hx, ex0], [yP, yMur], [iz, hz], 'mureta de 500 mm da frente, à esquerda da entrada');
   P('muretaFrenteB', 'creme', [ex1, hx], [yP, yMur], [iz, hz], 'mureta de 500 mm da frente, à direita da entrada');
   // entrada: batentes e folha aberta
-  P('batenteEntradaEsq', 'madeira', [ex0, ex0 + T.batente], [yP, ey + T.batente], [iz, hz], 'batente esquerdo da entrada, de 100 por 2200 mm');
-  P('batenteEntradaDir', 'madeira', [ex1 - T.batente, ex1], [yP, ey + T.batente], [iz, hz], 'batente direito da entrada, de 100 por 2200 mm');
-  P('vergaEntrada', 'madeira', [ex0 + T.batente, ex1 - T.batente], [ey, ey + T.batente], [iz, hz], 'travessa do batente da entrada, de 100 mm, a 2100 mm do piso');
-  P('folhaEntrada', 'madeira-escura', [ex0 + T.batente, ex0 + T.batente + T.folha_esp], [yP, ey], [iz - T.entrada_larg + 150, iz + 150],
-    'folha da porta de entrada, 1000 por 2100 mm e 60 de espessura, aberta 90 graus para dentro, encostada na face interna do batente esquerdo');
   // divisórias do banheiro
   P('divisoriaLeste', 'creme', [bx - d2, bx + d2], [yP, dh], [-iz, bz + d2], 'meia-parede de 1500 mm do banheiro, lado leste, do fundo até a parede sul');
   P('divisoriaSulA', 'creme', [-ix, px0], [yP, dh], [bz - d2, bz + d2], 'meia-parede de 1500 mm do banheiro, lado sul, à esquerda da porta');
   P('divisoriaSulB', 'creme', [px1, bx - d2], [yP, dh], [bz - d2, bz + d2], 'meia-parede de 1500 mm do banheiro, lado sul, à direita da porta');
-  P('batenteBanhoEsq', 'madeira', [px0, px0 + bs], [yP, by + bs], [bz - d2, bz + d2], 'batente esquerdo da porta do banheiro, 100 por 2200 mm');
-  P('batenteBanhoDir', 'madeira', [px1 - bs, px1], [yP, by + bs], [bz - d2, bz + d2], 'batente direito da porta do banheiro, 100 por 2200 mm');
-  P('vergaBanho', 'madeira', [px0 + bs, px1 - bs], [by, by + bs], [bz - d2, bz + d2], 'travessa do batente da porta do banheiro');
-  P('folhaBanho', 'madeira-escura', [px0 + bs, px0 + bs + T.folha_esp], [yP + T.piso_banho_esp, by], [bz - d2 - (T.banho_porta_vao - 2 * bs) + 100, bz - d2 + 100],
-    'folha da porta do banheiro, 800 por 2100 mm, aberta para dentro do banheiro, encostada no batente esquerdo');
   // rodapé bege por dentro
   P('rodapeFundoA', 'bege', [-hx + e, bx - d2], [yP, yr], [-hz + e, -hz + e + r], 'rodapé bege de 120 mm no fundo do banheiro');
   P('rodapeFundoB', 'bege', [bx + d2, hx], [yP, yr], [-hz + e, -hz + e + r], 'rodapé bege de 120 mm no fundo do cômodo principal');
@@ -249,6 +234,12 @@ const receita = {
     'ancora-mesa': ancora(TABELA.mesa_x, TABELA.mesa_z),
     'ancora-cama': ancora(TABELA.cama_x, TABELA.cama_z),
     'ancora-porta': ancora(TABELA.entrada_cx, D0.hz),
+    /* Vãos para as peças de janela e porta do jogo: centro da base do vão, no plano do meio da parede. A frente da peça é o lado de fora (+z da peça): giro em y de 180 graus
+     * na parede de trás, de 270 na da esquerda, e 0 nas portas, que abrem para o lado de -z. */
+    'ancora-janela-1': ancora(TABELA.janela_cx, -D0.hz + D0.e / 2, D0.yP + TABELA.janela_peitoral),
+    'ancora-janela-2': ancora(-D0.hx + D0.e / 2, TABELA.janB_cz, D0.yP + TABELA.janB_peitoral),
+    'ancora-porta-entrada': ancora(TABELA.entrada_cx, D0.hz - D0.e / 2),
+    'ancora-porta-banheiro': ancora(TABELA.banho_porta_cx, TABELA.banho_z),
     'ancora-telhado': ancora(0, 0, D0.yTopo),
   },
   PLANO: {
