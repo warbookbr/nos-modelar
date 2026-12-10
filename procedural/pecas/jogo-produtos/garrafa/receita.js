@@ -1,26 +1,26 @@
 /* jogo-produtos/garrafa — garrafa de leite ou suco genérica para o jogo (plano 2026-12-10-pecas-do-jogo, fatia 2).
  *
- * Garrafa de 76 mm de diâmetro e 238 mm de altura, low poly cartoon: um corpo de revolução de 10 lados (base chanfrada e ombro)
+ * Garrafa de 76 mm de diâmetro e 238 mm de altura, low poly cartoon: um corpo de revolução de 8 lados (base chanfrada e ombro)
  * em branco quente, uma faixa de rótulo azul céu em volta do corpo e uma tampa azul. Sem marca nem texto.
  * Referencial da receita: y para cima, o chão em y = 0, o centro em x = 0 e z = 0; a frente (o lado do rótulo) aponta para +z. */
 const m = (mm) => mm / 1000;
 
 export const TABELA = {
-  lados: 10,
-  corpo_raio: 38, corpo_chanfro: 8, ombro_base: 170, ombro_topo: 218,
-  gargalo_raio: 15,
+  lados: 8,
+  corpo_raio: 38, corpo_chanfro: 8, ombro_base: 170, ombro_topo: 200, gargalo_topo: 218,
+  gargalo_raio: 14,
   rotulo_base: 70, rotulo_topo: 140,
   tampa_raio: 17, tampa_altura: 20,
 };
 
 /* Três sólidos de revolução fechados, empilhados em planos que se tocam: o corpo de baixo, a faixa do rótulo e o corpo de cima, que
-   termina no ombro. Cada parte é um sólido fechado (uma seleção de faixas de um mesmo lathe daria casca aberta). */
+   termina no ombro e no gargalo. Cada parte é um sólido fechado (uma seleção de faixas de um mesmo lathe daria casca aberta). */
 export function derivar(T) {
   return {
-    topo: T.ombro_topo,
+    topo: T.gargalo_topo,
     baixo: [[0, 0], [T.corpo_raio - T.corpo_chanfro, 0], [T.corpo_raio, T.corpo_chanfro], [T.corpo_raio, T.rotulo_base], [0, T.rotulo_base]],
     rotulo: [[0, T.rotulo_base], [T.corpo_raio, T.rotulo_base], [T.corpo_raio, T.rotulo_topo], [0, T.rotulo_topo]],
-    alto: [[0, T.rotulo_topo], [T.corpo_raio, T.rotulo_topo], [T.corpo_raio, T.ombro_base], [T.gargalo_raio, T.ombro_topo], [0, T.ombro_topo]],
+    alto: [[0, T.rotulo_topo], [T.corpo_raio, T.rotulo_topo], [T.corpo_raio, T.ombro_base], [T.gargalo_raio, T.ombro_topo], [T.gargalo_raio, T.gargalo_topo], [0, T.gargalo_topo]],
   };
 }
 
@@ -67,15 +67,15 @@ const receita = {
     referencias: ['referencias/alvo.md'],
     escala: { medida: 'altura da garrafa com a tampa', milimetros: 238 },
     partes: [
-      { nome: 'corpo', forma: 'dois sólidos de revolução de 10 lados: o de baixo com base chanfrada até 70 mm e o de cima de 140 mm a 170 mm, com o ombro cônico até 218 mm, onde o diâmetro é de 30 mm', tecnica: 'lathe' },
-      { nome: 'rotulo', forma: 'cilindro de revolução de 10 lados e 76 mm de diâmetro entre 70 e 140 mm de altura, em outra cor, sem relevo', tecnica: 'lathe' },
-      { nome: 'tampa', forma: 'cilindro de 10 lados, 34 mm de diâmetro e 20 mm de altura sobre o topo do ombro', tecnica: 'cilindro' },
+      { nome: 'corpo', forma: 'dois sólidos de revolução de 8 lados: o de baixo com base chanfrada até 70 mm e o de cima de 140 mm a 170 mm, com o ombro cônico de 170 a 200 mm e o gargalo estreito (28 mm de diâmetro) de 200 a 218 mm', tecnica: 'lathe' },
+      { nome: 'rotulo', forma: 'cilindro de revolução de 8 lados e 76 mm de diâmetro entre 70 e 140 mm de altura, em outra cor, sem relevo', tecnica: 'lathe' },
+      { nome: 'tampa', forma: 'cilindro de 8 lados, 34 mm de diâmetro e 20 mm de altura sobre o topo do gargalo', tecnica: 'cilindro' },
     ],
-    criteriosDeReprovacao: ['altura diferente de 238 mm', 'mais de 10 lados', 'a tampa não assenta no topo do ombro, em y 218', 'texto, marca ou logotipo no rótulo', 'mais de três cores'],
+    criteriosDeReprovacao: ['altura diferente de 238 mm', 'mais de 8 lados', 'sem gargalo estreito entre o ombro e a tampa', 'a tampa não assenta no topo do gargalo, em y 218', 'texto, marca ou logotipo no rótulo', 'mais de três cores'],
   },
   contatos: [
     { par: ['corpo', 'rotulo'], motivo: 'o rótulo fica entre os dois sólidos do corpo, em y 70 e em y 140' },
-    { par: ['corpo', 'tampa'], motivo: 'a tampa assenta no topo do ombro, em y 218' },
+    { par: ['corpo', 'tampa'], motivo: 'a tampa assenta no topo do gargalo, em y 218' },
   ],
   get PASSOS() { return gerarPassos(this.PARAMS); },
 };

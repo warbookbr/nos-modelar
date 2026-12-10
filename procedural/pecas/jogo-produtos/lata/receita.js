@@ -1,23 +1,24 @@
 /* jogo-produtos/lata — lata de refrigerante genérica para o jogo (plano 2026-12-10-pecas-do-jogo, fatia 2).
  *
- * Lata de 70 mm de diâmetro e 125 mm de altura, low poly cartoon: um cilindro de 12 lados com base e topo chanfrados, o corpo em vermelho tomate,
+ * Lata de 70 mm de diâmetro e 125 mm de altura, low poly cartoon: um cilindro de 12 lados com base reta e topo com aro fino em volta de um miolo rebaixado, o corpo em vermelho tomate,
  * uma faixa de rótulo amarela e a tampa de alumínio em cinza claro. Sem marca nem texto.
  * Referencial da receita: y para cima, o chão em y = 0, o centro em x = 0 e z = 0; a frente (o lado do rótulo) aponta para +z. */
 const m = (mm) => mm / 1000;
 
 export const TABELA = {
   lados: 12,
-  raio: 35, altura: 125, chanfro: 6,
+  raio: 35, altura: 125,
+  aro_largura: 4, aro_fundo: 4,
   rotulo_base: 35, rotulo_topo: 100,
 };
 
-/* Três sólidos de revolução fechados, empilhados em planos que se tocam: o corpo de baixo (com o chanfro do fundo), a faixa do rótulo
-   e a tampa de cima (com o chanfro da boca). Cada parte é um sólido fechado. */
+/* Três sólidos de revolução fechados, empilhados em planos que se tocam: o corpo de baixo (fundo reto: o chanfro do fundo saiu para o aro da boca caber nos 200 triângulos), a faixa do rótulo
+   e a tampa de cima (com o aro fino na borda e o miolo rebaixado). Cada parte é um sólido fechado. */
 export function derivar(T) {
   return {
-    corpo: [[0, 0], [T.raio - T.chanfro, 0], [T.raio, T.chanfro], [T.raio, T.rotulo_base], [0, T.rotulo_base]],
+    corpo: [[0, 0], [T.raio, 0], [T.raio, T.rotulo_base], [0, T.rotulo_base]],
     rotulo: [[0, T.rotulo_base], [T.raio, T.rotulo_base], [T.raio, T.rotulo_topo], [0, T.rotulo_topo]],
-    tampa: [[0, T.rotulo_topo], [T.raio, T.rotulo_topo], [T.raio, T.altura - T.chanfro], [T.raio - T.chanfro, T.altura], [0, T.altura]],
+    tampa: [[0, T.rotulo_topo], [T.raio, T.rotulo_topo], [T.raio, T.altura], [T.raio - T.aro_largura, T.altura], [T.raio - T.aro_largura, T.altura - T.aro_fundo], [0, T.altura - T.aro_fundo]],
   };
 }
 
@@ -57,9 +58,9 @@ const receita = {
     referencias: ['referencias/alvo.md'],
     escala: { medida: 'altura da lata', milimetros: 125 },
     partes: [
-      { nome: 'corpo', forma: 'cilindro de 12 lados e 70 mm de diâmetro de y 0 a 35, com o chanfro de 6 mm no fundo, em vermelho tomate', tecnica: 'lathe' },
+      { nome: 'corpo', forma: 'cilindro de 12 lados e 70 mm de diâmetro de y 0 a 35, em vermelho tomate', tecnica: 'lathe' },
       { nome: 'rotulo', forma: 'cilindro de 12 lados e 70 mm de diâmetro de y 35 a 100, em outra cor, sem relevo', tecnica: 'lathe' },
-      { nome: 'tampa', forma: 'cilindro de 12 lados e 70 mm de diâmetro de y 100 a 125, com o chanfro de 6 mm na boca, em alumínio', tecnica: 'lathe' },
+      { nome: 'tampa', forma: 'cilindro de 12 lados e 70 mm de diâmetro de y 100 a 125, com um aro de 4 mm de largura na borda de cima e o miolo rebaixado 4 mm, em alumínio', tecnica: 'lathe' },
     ],
     criteriosDeReprovacao: ['altura diferente de 125 mm', 'mais de 12 lados', 'texto, marca ou logotipo no rótulo', 'mais de três cores', 'a tampa na mesma cor do corpo'],
   },
