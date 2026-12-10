@@ -1,6 +1,6 @@
 /* jogo-geladeira-n2 — geladeira branca simples e limpa para o jogo (nível 2, rascunho, estilo v2 sem quina viva).
  * Mesma pegada, origem e frente das jogo-geladeira-n1 e n3 (750 por 700 mm, frente +z). y para cima, chão em y = 0, centro da pegada em x = 0 e z = 0.
- * Um só volume de uma porta, arestas arredondadas em 60 mm, base recuada em sombra e um puxador vertical rente; sem painel e sem desgaste. */
+ * Um só volume de uma porta, arestas arredondadas em 100 mm, base recuada em sombra e um puxador vertical rente; sem painel e sem desgaste. */
 const m = (mm) => mm / 1000;
 const CIMA = [0, 1, 0];
 const BAIXO = [0, -1, 0];
@@ -14,9 +14,9 @@ const PONTAS = (r) => [[CIMA, 'x', 'max'], [CIMA, 'x', 'min'], [CIMA, 'z', 'max'
 
 export const TABELA = {
   largura: 750, prof_total: 700, prof_corpo: 664,
-  base_altura: 60, base_folga: 40, base_raio: 30,
-  corpo_topo: 1700, corpo_raio: 60, corpo_paineis: 4, paineis: 2,
-  puxador_largura: 40, puxador_prof: 36, puxador_altura: 420, puxador_x: 290, puxador_y: 900, puxador_raio: 16,
+  base_altura: 60, base_folga: 105, base_raio: 30,
+  corpo_topo: 1700, corpo_raio: 100, corpo_paineis: 4, paineis: 2,
+  puxador_largura: 40, puxador_prof: 36, puxador_altura: 420, puxador_x: 240, puxador_y: 900, puxador_raio: 16,
 };
 
 export function derivar(T) {
@@ -32,7 +32,7 @@ export function derivar(T) {
 }
 
 const ARESTAS = {
-  1: { nome: 'corpo', mat: 'eletro-novo', arestas: [...VERTICAIS(60), ...TOPO_ARESTAS(60), ...BASE_ARESTAS(60)] },
+  1: { nome: 'corpo', mat: 'eletro-novo', arestas: [...VERTICAIS(100), ...TOPO_ARESTAS(100), ...BASE_ARESTAS(100)] },
   2: { nome: 'base', mat: 'eletro-novo-sombra', arestas: VERTICAIS(30) },
   8: { nome: 'puxador', mat: 'eletro-novo-sombra', arestas: PONTAS(16) },
 };
@@ -70,7 +70,7 @@ export const MATERIAIS = {
 };
 
 const receita = {
-  meta: { nome: 'jogo-geladeira-n2', desc: 'geladeira branca simples e limpa low poly: uma porta, puxador vertical rente, base recuada em sombra, raio de 60 mm' },
+  meta: { nome: 'jogo-geladeira-n2', desc: 'geladeira branca simples e limpa low poly: uma porta, puxador vertical rente, base recuada em sombra, raio de 100 mm' },
   PARAMS: TABELA,
   MATERIAIS,
   ALIASES,
@@ -84,7 +84,7 @@ const receita = {
     referencias: ['referencias/alvo.md'],
     escala: { medida: 'altura total', milimetros: 1700 },
     partes: [
-      { nome: 'corpo', forma: 'volume contínuo de 750 por 1640 por 664 mm, todas as arestas arredondadas em 60 mm, tampo limpo', tecnica: 'cubo com arredondarAresta' },
+      { nome: 'corpo', forma: 'volume contínuo de 750 por 1640 por 664 mm, todas as arestas arredondadas em 100 mm, tampo limpo', tecnica: 'cubo com arredondarAresta' },
       { nome: 'base', forma: 'base recuada de 60 mm de altura em sombra sob o corpo', tecnica: 'cubo com arredondarAresta' },
       { nome: 'puxador', forma: 'puxador vertical rente de 40 por 420 mm de pontas arredondadas na frente', tecnica: 'cubo com arredondarAresta' },
     ],
