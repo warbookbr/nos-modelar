@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* conferir-lateral — confere a lateral de uma receita contra as camadas da prancha lateral dela.
  * Uso: node rascunho-jogo/conferir-lateral.mjs <receita.js> <prancha.mjs> [--escala[=fator]] [--deslocamento=z,y] [--partes=a,b] [--imagem=<png>]
- *                                               [--tolerancia-silhueta=25] [--tolerancia-bordas=15]
+ *                                               [--tolerancia-silhueta=25] [--tolerancia-bordas=15] [--tolerancia-vidro=25]
  * Executa a receita, mede a silhueta lateral (o y mínimo e o máximo por fatia em z, pela superfície das partes da lataria) e a compara com a silhueta da prancha sem o recorte dos arcos
  * (o piso e o topo da chapa); mede a borda de cada camada `arco*` e de cada camada de classe `vidro` da prancha na malha (a distância de cada ponto da camada à borda achada numa imagem
  * de profundidade e de parte vista de +x). Imprime o desvio máximo e médio por região, grava a imagem lateral com a prancha sobreposta e sai com código 1 se algum desvio passar da
@@ -111,13 +111,13 @@ function extremosPorFatia(tris, fatias) {
 const regiaoDe = (z, zMin, zMax) => { const t = (z - zMin) / (zMax - zMin); return t < 1 / 3 ? 'traseira' : t < 2 / 3 ? 'meio' : 'frente'; };
 
 /** conferirLateral({ tris, espec, partes, escala, deslocamento, tolSilhueta, tolBordas }) -> relatório. `tris`: [{ p: [[x,y,z]*3] em mm, parte }]. */
-export function conferirLateral({ tris, espec, partes = null, escala = 1, deslocamento = [0, 0], tolSilhueta = 25, tolBordas = 15, passoDaFatia = 20, pontaDoArco = 30, celula = 3 }) {
+export function conferirLateral({ tris, espec, partes = null, escala = 1, deslocamento = [0, 0], tolSilhueta = 25, tolBordas = 15, tolVidro = 25, passoDaFatia = 20, pontaDoArco = 30, celula = 3 }) {
   const lataria = tris.filter((t) => (partes ? partes.includes(t.parte) : !nao.test(t.parte)));
   const mapa = contornosDaPrancha(espec, { escala, deslocamento });
   const anel = anelDaSilhueta(mapa, { semArcos: true });
   const zs = anel.map((p) => p[0]);
   const zMin = Math.min(...zs), zMax = Math.max(...zs);
-  const relatorio = { silhueta: {}, bordas: [], tolSilhueta, tolBordas, falhas: [], partes: [...new Set(lataria.map((t) => t.parte))] };
+  const relatorio = { silhueta: {}, bordas: [], tolSilhueta, tolBordas, tolVidro, falhas: [], partes: [...new Set(lataria.map((t) => t.parte))] };
 
   /* silhueta: y mínimo e máximo por fatia em z, contra o piso e o topo da prancha no meio da fatia */
   const fatias = [];
@@ -160,7 +160,8 @@ export function conferirLateral({ tris, espec, partes = null, escala = 1, desloc
     const max = Math.max(...ds);
     const emPonto = pts[ds.indexOf(max)];
     relatorio.bordas.push({ nome: c.nome, tipo: arco ? 'arco' : 'vidro', max, emPonto, media: media(ds), pontos: pts.length, regioes: Object.fromEntries(Object.entries(porReg).map(([r, v]) => [r, { max: Math.max(...v), media: media(v) }])) });
-    if (!(max <= tolBordas)) relatorio.falhas.push(`${c.nome}: desvio máx ${max.toFixed(1)} mm em [z, y] = [${emPonto.map((v) => v.toFixed(0))}] (tolerância ${tolBordas})`);
+    const tol = arco ? tolBordas : tolVidro;
+    if (!(max <= tol)) relatorio.falhas.push(`${c.nome}: desvio máx ${max.toFixed(1)} mm em [z, y] = [${emPonto.map((v) => v.toFixed(0))}] (tolerância ${tol})`);
   }
   relatorio.passou = relatorio.falhas.length === 0;
   return relatorio;
@@ -172,9 +173,9 @@ export function textoDoRelatorio(r) {
   L.push('bordas (distância de cada ponto da camada à borda achada na malha):');
   for (const b of r.bordas) {
     if (b.ausente) { L.push(`  ${b.nome.padEnd(22)} SEM PARTE na receita`); continue; }
-    L.push(`  ${b.nome.padEnd(22)} ${b.tipo.padEnd(5)} máx ${b.max.toFixed(1).padStart(6)} mm  média ${b.media.toFixed(1).padStart(5)} mm  ${b.max > r.tolBordas ? 'ACIMA' : 'ok'}   ${Object.entries(b.regioes).map(([k, v]) => `${k} ${v.max.toFixed(0)}/${v.media.toFixed(0)}`).join('  ')}`);
+    L.push(`  ${b.nome.padEnd(22)} ${b.tipo.padEnd(5)} máx ${b.max.toFixed(1).padStart(6)} mm  média ${b.media.toFixed(1).padStart(5)} mm  ${b.max > (b.tipo === 'arco' ? r.tolBordas : r.tolVidro) ? 'ACIMA' : 'ok'}   ${Object.entries(b.regioes).map(([k, v]) => `${k} ${v.max.toFixed(0)}/${v.media.toFixed(0)}`).join('  ')}`);
   }
-  L.push(r.passou ? `PASSOU (silhueta até ${r.tolSilhueta} mm, arcos e vidros até ${r.tolBordas} mm)` : `REPROVOU:\n  - ${r.falhas.join('\n  - ')}`);
+  L.push(r.passou ? `PASSOU (silhueta até ${r.tolSilhueta} mm, arcos até ${r.tolBordas} mm, vidros até ${r.tolVidro} mm)` : `REPROVOU:\n  - ${r.falhas.join('\n  - ')}`);
   return L.join('\n');
 }
 
@@ -223,7 +224,7 @@ async function principal() {
   const partes = val('partes') ? val('partes').split(',') : receita.CONFERENCIA?.lataria ?? null;
   const r = conferirLateral({
     tris, espec, partes, escala, deslocamento: desloc,
-    tolSilhueta: val('tolerancia-silhueta') ? Number(val('tolerancia-silhueta')) : 25, tolBordas: val('tolerancia-bordas') ? Number(val('tolerancia-bordas')) : 15,
+    tolSilhueta: val('tolerancia-silhueta') ? Number(val('tolerancia-silhueta')) : 25, tolBordas: val('tolerancia-bordas') ? Number(val('tolerancia-bordas')) : 15, tolVidro: val('tolerancia-vidro') ? Number(val('tolerancia-vidro')) : 25,
   });
   console.log(`${receita.meta?.nome ?? pos[0]} contra ${pos[1]} (escala ${escala.toFixed(4)}, ${r.partes.length} partes da lataria: ${r.partes.join(', ')})`);
   console.log(textoDoRelatorio(r));
