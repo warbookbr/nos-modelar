@@ -52,8 +52,19 @@ const COMPRESSAO = /\.(gz|xz|bz2|zst|zip|7z)$/i;
 
 /* Cada exceção vale para um caminho e um objeto do índice (`git ls-files -s`): trocar o conteúdo do arquivo reprova até a
    exceção ser revista, e a exceção cujo arquivo saiu do índice também reprova. */
-/* Os STEP e STL sintéticos dos importadores saíram com eles em 2026-10-25, e hoje não há exceção. */
-export const EXCECOES_DE_MALHA = [];
+/* Os STEP e STL sintéticos dos importadores saíram com eles em 2026-10-25. As peças do jogo em `entregas/jogo/` são saída do Modelar, e não
+   modelo de fora: cada reexportação muda o blob e pede a exceção refeita com `git ls-files -s entregas/jogo/`. */
+export const EXCECOES_DE_MALHA = [
+  { caminho: 'entregas/jogo/caixa-registradora.glb', blob: '8bac1224f8ebb5b4129af3924cd25d4e1dbd6740', motivo: 'GLB gerado pelo exportar:gltf da receita procedural/pecas/jogo-*, entregue ao jogo educativo pelo plano das peças do jogo' },
+  { caminho: 'entregas/jogo/caixa.glb', blob: '0e5c1cf68dcdfdb106c3773d33f37be25e309597', motivo: 'GLB gerado pelo exportar:gltf da receita procedural/pecas/jogo-*, entregue ao jogo educativo pelo plano das peças do jogo' },
+  { caminho: 'entregas/jogo/carrinho.glb', blob: '10013fd827b5061f10b2b2a14c787b4e1f389f75', motivo: 'GLB gerado pelo exportar:gltf da receita procedural/pecas/jogo-*, entregue ao jogo educativo pelo plano das peças do jogo' },
+  { caminho: 'entregas/jogo/casa.glb', blob: '686829b50bc7c4c242569d3dcbb64cfe983fe056', motivo: 'GLB gerado pelo exportar:gltf da receita procedural/pecas/jogo-*, entregue ao jogo educativo pelo plano das peças do jogo' },
+  { caminho: 'entregas/jogo/fruta.glb', blob: 'f8d6ef3c70f00ccdf0590a1b1ede940deec8e6c7', motivo: 'GLB gerado pelo exportar:gltf da receita procedural/pecas/jogo-*, entregue ao jogo educativo pelo plano das peças do jogo' },
+  { caminho: 'entregas/jogo/garrafa.glb', blob: '16522336a325143458db3570e2841f772f75d2a3', motivo: 'GLB gerado pelo exportar:gltf da receita procedural/pecas/jogo-*, entregue ao jogo educativo pelo plano das peças do jogo' },
+  { caminho: 'entregas/jogo/gondola.glb', blob: 'caf9b45bc480241a0f3765e60d3941e38ce4815d', motivo: 'GLB gerado pelo exportar:gltf da receita procedural/pecas/jogo-*, entregue ao jogo educativo pelo plano das peças do jogo' },
+  { caminho: 'entregas/jogo/lata.glb', blob: '09bc314d666db46763f2cb0e412885baba47a85c', motivo: 'GLB gerado pelo exportar:gltf da receita procedural/pecas/jogo-*, entregue ao jogo educativo pelo plano das peças do jogo' },
+  { caminho: 'entregas/jogo/pacote.glb', blob: 'b21a997868273310c1bb03988e8eedef5df0ddfc', motivo: 'GLB gerado pelo exportar:gltf da receita procedural/pecas/jogo-*, entregue ao jogo educativo pelo plano das peças do jogo' },
+];
 
 /* lê a chave do ambiente: a variável com a chave, ou o arquivo apontado; devolve null quando nenhuma das duas existe */
 export function lerChave(ambiente = process.env) {

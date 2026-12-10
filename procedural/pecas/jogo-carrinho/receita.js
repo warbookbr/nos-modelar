@@ -235,6 +235,7 @@ const receita = {
     'ancora-alca': [0, m(TABELA.alca_altura_centro), -m(TABELA.haste_z)],
   },
   PLANO: {
+    categoria: 'utensilios',
     objeto: 'carrinho de supermercado cartoon de cesto afunilado de 900 por 550 mm no aro, chassi grafite com bandeja, quatro rodas com garfo e calota, alça com punho a 1,0 m do chão atrás e assento infantil dobrado',
     referencias: ['referencias/alvo.md'],
     escala: { medida: 'altura da alça', milimetros: 1000 },

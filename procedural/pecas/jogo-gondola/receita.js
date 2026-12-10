@@ -121,6 +121,7 @@ const receita = {
     ...ancoras(TABELA),
   },
   PLANO: {
+    categoria: 'moveis',
     objeto: 'gôndola de supermercado de um lado só, de 1200 por 1600 por 500 mm, com três prateleiras de seis posições de produto',
     referencias: ['referencias/alvo.md'],
     escala: { medida: 'altura da gôndola', milimetros: 1600 },

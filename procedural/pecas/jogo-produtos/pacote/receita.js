@@ -59,6 +59,7 @@ const receita = {
     'ancora-base': [0, 0, 0],
   },
   PLANO: {
+    categoria: 'utensilios',
     objeto: 'pacote de salgadinho genérico de 190 mm de largura e 270 mm de altura, com as duas pontas seladas e faixa de rótulo na frente',
     referencias: ['referencias/alvo.md'],
     escala: { medida: 'altura do pacote com os selos', milimetros: 270 },

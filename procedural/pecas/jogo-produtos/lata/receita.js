@@ -54,6 +54,7 @@ const receita = {
     'ancora-base': [0, 0, 0],
   },
   PLANO: {
+    categoria: 'utensilios',
     objeto: 'lata de refrigerante genérica de 70 mm de diâmetro e 125 mm de altura, com faixa de rótulo e tampa de alumínio',
     referencias: ['referencias/alvo.md'],
     escala: { medida: 'altura da lata', milimetros: 125 },

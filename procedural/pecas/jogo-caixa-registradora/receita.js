@@ -90,6 +90,7 @@ const receita = {
     'ancora-operador': [m(D0.regCx), 0, m(-D0.borda - TABELA.operador_recuo)],
   },
   PLANO: {
+    categoria: 'moveis',
     objeto: 'balcão de caixa de supermercado de 1800 por 600 mm, com o tampo a 900 mm, esteira rolante, registradora com monitor e gaveta e um espaço de ensacamento',
     referencias: ['referencias/alvo.md'],
     escala: { medida: 'altura do tampo', milimetros: 900 },

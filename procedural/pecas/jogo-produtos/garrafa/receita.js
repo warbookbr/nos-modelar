@@ -63,6 +63,7 @@ const receita = {
     'ancora-base': [0, 0, 0],
   },
   PLANO: {
+    categoria: 'utensilios',
     objeto: 'garrafa de leite ou suco genérica de 76 mm de diâmetro e 238 mm de altura, com tampa e faixa de rótulo',
     referencias: ['referencias/alvo.md'],
     escala: { medida: 'altura da garrafa com a tampa', milimetros: 238 },

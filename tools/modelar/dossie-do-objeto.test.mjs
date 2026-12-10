@@ -237,6 +237,16 @@ describe('o único documento do objeto', () => {
     expect(r.status).toBe(1);
     expect(r.stderr).toMatch(/GUIA-DA-CARROCERIA\.md é um documento escrito à mão/);
   });
+  it('na pasta de agrupamento sem receita na raiz, cada peça aceita o próprio alvo e a referência que cita, e recusa a que não cita', () => {
+    const raiz = copia();
+    const peca = join(raiz, 'procedural/pecas/agrupamento/caixa');
+    mkdirSync(join(peca, 'referencias'), { recursive: true });
+    writeFileSync(join(peca, 'receita.js'), "export default { PLANO: { referencias: ['referencias/citada.md'] } };\n");
+    writeFileSync(join(peca, `referencias/alvo.${MD}`), '# alvo');
+    writeFileSync(join(peca, `referencias/citada.${MD}`), '# citada');
+    writeFileSync(join(peca, `referencias/solta.${MD}`), '# solta');
+    expect(mdsAMaoNaPastaDoObjeto(raiz).map((m) => m.arquivo)).toEqual([`procedural/pecas/agrupamento/caixa/referencias/solta.${MD}`]);
+  });
   it('aceita em referencias/ a análise que um módulo da receita cita no texto, e recusa a mesma análise sem a citação', () => {
     const raiz = copia();
     const pasta = join(raiz, 'procedural/pecas/objeto-com-partes');

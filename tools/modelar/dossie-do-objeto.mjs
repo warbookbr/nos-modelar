@@ -474,7 +474,14 @@ export function mdsAMaoNaPastaDoObjeto(raiz = REPO) {
   const varrer = (dir, objeto, pastaDoObjeto, relativo, citadas) => {
     for (const e of readdirSync(dir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) {
       const caminhoRel = relativo ? `${relativo}/${e.name}` : e.name;
-      if (e.isDirectory()) { if (e.name !== 'node_modules') varrer(join(dir, e.name), objeto, pastaDoObjeto, caminhoRel, citadas); continue; }
+      if (e.isDirectory()) {
+        if (e.name === 'node_modules') continue;
+        /* a pasta de agrupamento sem receita na raiz (`jogo-produtos/caixa/receita.js`): cada peça dela é lida da própria pasta, com o alvo e as referências que ela cita */
+        const peca = join(dir, e.name);
+        if (!relativo && !existsSync(join(pastaDoObjeto, 'receita.js')) && existsSync(join(peca, 'receita.js'))) varrer(peca, `${objeto}/${e.name}`, peca, '', referenciasCitadas(peca));
+        else varrer(peca, objeto, pastaDoObjeto, caminhoRel, citadas);
+        continue;
+      }
       const eDossie = e.name.toLowerCase() === ARQUIVO.toLowerCase();
       if (!eDossie && !TEXTO_A_MAO.test(e.name)) continue;
       const arquivo = relative(raiz, join(dir, e.name)).split('\\').join('/');

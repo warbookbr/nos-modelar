@@ -55,6 +55,7 @@ const receita = {
     'ancora-base': [0, 0, 0],
   },
   PLANO: {
+    categoria: 'utensilios',
     objeto: 'caixa de cereal genérica de 200 por 300 por 80 mm, de cantos chanfrados, com faixa de rótulo na frente e tampa em faixa no topo',
     referencias: ['referencias/alvo.md'],
     escala: { medida: 'altura da caixa', milimetros: 300 },
