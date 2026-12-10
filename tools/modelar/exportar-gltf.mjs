@@ -28,7 +28,7 @@ const USO = 'Uso: npm run exportar:gltf -- <peça> [--saida <arquivo>] [--ambien
   + `                       sai o cabo na pose de repouso, os nós das pontas, os dados em extras, o script do Blender (${NOME_DO_SCRIPT_DO_CABO}) e o addon instalável (${NOME_DO_ZIP_DO_ADDON}) ao lado do .glb\n`
   + `  --ambiente <nome>    ${AMBIENTES.join(' ou ')} (padrão estudio); vai como metadado (extras), porque o glTF não leva ambiente\n`
   + '  As opções abaixo valem para peça (não para montagem), levam `=` e, sem nenhuma delas, a saída é a de sempre, byte a byte.\n'
-  + '  --paleta=<arq.json>  lista de cores sRGB em hexadecimal (["#F4E9D8", ...] ou [{ "nome", "cor" }]); recusa material de cor fora da lista (dizendo a parte, o material, a cor e a mais próxima),\n'
+  + '  --paleta=<arq.json>  lista de cores sRGB em hexadecimal (["#F4E9D8", ...] ou [{ "nome", "cor", "aspereza"? }], a aspereza vai ao material daquela cor, sem metal); recusa material de cor fora da lista (dizendo a parte, o material, a cor e a mais próxima),\n'
   + '                       material com textura ou mapa (relevo, flocos, tipo madeira ou tecido) e face sem material\n'
   + '  --orcamento=<t>,<kb> recusa o GLB com mais de <t> triângulos ou mais de <kb> KB (bytes/1024), dizendo o medido e o limite; o arquivo não é gravado\n'
   + `  --frente=<eixo>      gira a peça em y para a frente dela ficar em +z, -z, +x ou -x; a receita declara a frente: ${COMO_DECLARAR_FRENTE}; sem a declaração o comando recusa\n`
@@ -251,7 +251,13 @@ export async function exportarArquivoGltf({
   const { receita, nome } = await carregarReceita(caminhoReceita);
   const { neutro: executado, entrada } = executarReceita(receita);
   conferirSemOrfaos(nome, executado.orfaos);
-  const materiais = receita.MATERIAIS ?? {};
+  let materiais = receita.MATERIAIS ?? {};
+  /* a paleta em objetos pode trazer `aspereza` por cor: o material liso daquela cor sai com essa aspereza e sem metal */
+  if (paleta !== null) {
+    const bruta = lerJson(paleta, '--paleta');
+    const porCor = new Map((Array.isArray(bruta) ? bruta : []).filter((c) => c && typeof c === 'object' && typeof c.aspereza === 'number').map((c) => [String(c.cor).toUpperCase(), c.aspereza]));
+    if (porCor.size) materiais = Object.fromEntries(Object.entries(materiais).map(([k, m]) => [k, m && porCor.has(String(m.cor).toUpperCase()) ? { ...m, aspereza: porCor.get(String(m.cor).toUpperCase()), metalicidade: 0 } : m]));
+  }
 
   /* As opções do destino com regras próprias; sem nenhuma, a malha e as opções do exportador são as de sempre. */
   let neutro = executado;

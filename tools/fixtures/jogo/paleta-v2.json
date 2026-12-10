@@ -1,32 +1,152 @@
 [
-  { "nome": "branco-quente", "cor": "#FFF8EC" },
-  { "nome": "creme", "cor": "#F6E3C3" },
-  { "nome": "bege", "cor": "#E2C394" },
-  { "nome": "madeira-clara", "cor": "#D99A5B" },
-  { "nome": "madeira", "cor": "#B06B3A" },
-  { "nome": "madeira-escura", "cor": "#7A4527" },
-  { "nome": "terra", "cor": "#8A5634" },
-  { "nome": "telha", "cor": "#D9563F" },
-  { "nome": "telha-escura", "cor": "#A63A2B" },
-  { "nome": "grama-clara", "cor": "#A8D86A" },
-  { "nome": "grama", "cor": "#72BF4A" },
-  { "nome": "folha", "cor": "#3E9142" },
-  { "nome": "folha-escura", "cor": "#2C6B34" },
-  { "nome": "agua-clara", "cor": "#9FE3F2" },
-  { "nome": "agua", "cor": "#3FB6E0" },
-  { "nome": "azul", "cor": "#3E78D6" },
-  { "nome": "azul-escuro", "cor": "#2B4F9A" },
-  { "nome": "amarelo", "cor": "#FFC83D" },
-  { "nome": "laranja", "cor": "#F58A3A" },
-  { "nome": "vermelho", "cor": "#E44B4B" },
-  { "nome": "rosa", "cor": "#F497B8" },
-  { "nome": "lilas", "cor": "#A98BDB" },
-  { "nome": "eletro-novo", "cor": "#F4F8FB" },
-  { "nome": "eletro-novo-sombra", "cor": "#C5D3DE" },
-  { "nome": "eletro-velho", "cor": "#E6D8A8" },
-  { "nome": "eletro-velho-sombra", "cor": "#B9A77A" },
-  { "nome": "pedra-clara", "cor": "#D8D2C6" },
-  { "nome": "pedra", "cor": "#A59E92" },
-  { "nome": "asfalto", "cor": "#55575E" },
-  { "nome": "carvao", "cor": "#2F2A2B" }
+  {
+    "nome": "branco-quente",
+    "cor": "#F5F2EB",
+    "aspereza": 0.55
+  },
+  {
+    "nome": "creme",
+    "cor": "#E9E0CE",
+    "aspereza": 0.6
+  },
+  {
+    "nome": "bege",
+    "cor": "#D3C2A3",
+    "aspereza": 0.65
+  },
+  {
+    "nome": "madeira-clara",
+    "cor": "#C49A72",
+    "aspereza": 0.7
+  },
+  {
+    "nome": "madeira",
+    "cor": "#966A4A",
+    "aspereza": 0.7
+  },
+  {
+    "nome": "madeira-escura",
+    "cor": "#634632",
+    "aspereza": 0.7
+  },
+  {
+    "nome": "terra",
+    "cor": "#76583F",
+    "aspereza": 0.9
+  },
+  {
+    "nome": "telha",
+    "cor": "#B05E48",
+    "aspereza": 0.75
+  },
+  {
+    "nome": "telha-escura",
+    "cor": "#86453A",
+    "aspereza": 0.75
+  },
+  {
+    "nome": "grama-clara",
+    "cor": "#9DBB78",
+    "aspereza": 0.85
+  },
+  {
+    "nome": "grama",
+    "cor": "#73985A",
+    "aspereza": 0.85
+  },
+  {
+    "nome": "folha",
+    "cor": "#4E7A47",
+    "aspereza": 0.8
+  },
+  {
+    "nome": "folha-escura",
+    "cor": "#3A5A38",
+    "aspereza": 0.8
+  },
+  {
+    "nome": "agua-clara",
+    "cor": "#A7CFD8",
+    "aspereza": 0.15
+  },
+  {
+    "nome": "agua",
+    "cor": "#5A9DB8",
+    "aspereza": 0.15
+  },
+  {
+    "nome": "azul",
+    "cor": "#3D6FC4",
+    "aspereza": 0.5
+  },
+  {
+    "nome": "azul-escuro",
+    "cor": "#2E4C80",
+    "aspereza": 0.5
+  },
+  {
+    "nome": "amarelo",
+    "cor": "#DDB04E",
+    "aspereza": 0.5
+  },
+  {
+    "nome": "laranja",
+    "cor": "#CE8250",
+    "aspereza": 0.5
+  },
+  {
+    "nome": "vermelho",
+    "cor": "#BE544F",
+    "aspereza": 0.5
+  },
+  {
+    "nome": "rosa",
+    "cor": "#CF9CA6",
+    "aspereza": 0.55
+  },
+  {
+    "nome": "lilas",
+    "cor": "#9387B5",
+    "aspereza": 0.55
+  },
+  {
+    "nome": "eletro-novo",
+    "cor": "#EEF1F3",
+    "aspereza": 0.4
+  },
+  {
+    "nome": "eletro-novo-sombra",
+    "cor": "#BEC7CF",
+    "aspereza": 0.4
+  },
+  {
+    "nome": "eletro-velho",
+    "cor": "#DDD2B4",
+    "aspereza": 0.55
+  },
+  {
+    "nome": "eletro-velho-sombra",
+    "cor": "#AE9F80",
+    "aspereza": 0.55
+  },
+  {
+    "nome": "pedra-clara",
+    "cor": "#CFCAC1",
+    "aspereza": 0.85
+  },
+  {
+    "nome": "pedra",
+    "cor": "#9A948A",
+    "aspereza": 0.85
+  },
+  {
+    "nome": "asfalto",
+    "cor": "#4D5055",
+    "aspereza": 0.95
+  },
+  {
+    "nome": "carvao",
+    "cor": "#2C2B2D",
+    "aspereza": 0.8
+  }
 ]

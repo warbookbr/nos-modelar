@@ -1,68 +1,71 @@
 # Guia de estilo v2 das peças do jogo (fazendinha 2.5D)
 
-Rascunho de trabalho no ramo `rascunho/jogo`, combinado com a sessão do jogo. Vale para as peças novas da cena da casa do jogador; as nove peças da primeira entrega continuam como estão até alguém pedir a troca.
+Rascunho de trabalho no ramo `rascunho/jogo`, combinado com a sessão do jogo. Vale para as peças novas da cena da casa do jogador e para o carrinho refeito; as outras peças da primeira entrega continuam como estão até alguém pedir a troca.
 
 ## Câmera e leitura
 
-A câmera fica alta, inclinada a cerca de 45° e girada a 45° em torno do eixo vertical, perto do isométrico. Por isso o topo das peças é a face que mais aparece: telhado, tampo de móvel, copa de árvore e chão precisam dizer o que a peça é sem depender da vista de frente. A silhueta de cada peça vista de cima deve ser reconhecível sozinha, em uma só cor.
+A câmera fica alta, inclinada a cerca de 45° e girada a 45° em torno do eixo vertical, perto do isométrico. O topo das peças é a face que mais aparece: telhado, tampo de móvel, copa de árvore e chão precisam dizer o que a peça é sem depender da vista de frente, e a silhueta vista de cima deve ser reconhecível sozinha.
 
-## Proporção
+## Acabamento
 
-As proporções são gordinhas e exageradas. Portas e janelas ficam maiores que o real (porta de 1,1 por 2,2 m, janela de 1,4 por 1,2 m), móveis ficam mais largos e mais baixos, e nenhuma peça é caixa fina e reta: toda aresta visível tem chanfro de 30 a 80 mm conforme o tamanho da peça. Arestas que encostam em outra parte ou no chão ficam sem chanfro.
+O estilo é o de um objeto 3D sólido e limpo, com acabamento adulto: formas simples e bem definidas, legíveis de longe, sem rostos nem olhos em objetos e sem cores de brinquedo. Nenhuma quina fica viva à vista. As arestas visíveis são arredondadas, com raio de 15 a 30 mm em peças pequenas e finas e de 30 a 80 mm em móveis, paredes e carros; estruturas de barra (aramado, alça, chassi, corrimão, travessa) são tubos de seção redonda. Arestas que encostam em outra parte ou no chão podem ficar vivas. As proporções ficam perto das reais, com um leve exagero só na espessura das partes finas, para não sumirem de longe.
+
+## Sombreamento
+
+O jogo usa MeshStandardMaterial com sombreamento suave, um mapa de ambiente neutro de estúdio (RoomEnvironment), luz principal de cima e da esquerda e sombra macia no chão. A superfície é fosca, com reflexo discreto: aspereza entre 0,4 e 0,95 conforme o material e metal zero. A aspereza de cada cor está na paleta e a exportação já grava esse valor no material do GLB, então o jogo não precisa de tabela própria. Não há contorno; a casca invertida da versão anterior do guia deixa de ser recomendada, porque briga com o sombreamento suave.
+
+## Normais
+
+O GLB continua sem o atributo NORMAL, por peso. A exportação usa `--sem-normais=quebras`: as faces arredondadas da receita (marcadas `liso`) compartilham vértices, as faces planas ficam com vértices próprios, e o jogo calcula as normais na carga com `geometry.computeVertexNormals()`. O resultado reproduz o sombreamento da bancada: suave nos arredondados e nos tubos, com quebra nítida onde a receita quer quebra. O custo de mandar as normais no arquivo seria de 12 bytes por vértice, cerca de 30% a mais por peça; só vale se o resultado na carga decepcionar.
 
 ## Escala e espessuras
 
-A escala é real em metros, com y para cima, a frente da peça para +z e a origem no chão. A referência humana é um personagem de 1,6 m de altura e 0,6 m de largura de ombros; o pé-direito da casa é de 2,6 m. A parede tem 250 mm de espessura, o menor detalhe visível tem 100 mm em qualquer direção e nenhum perfil (ripa, perna de móvel, puxador) fica abaixo de 60 mm, porque some de longe.
-
-## Contorno
-
-O GLB sai sem contorno geométrico. A recomendação é o contorno em tempo de execução pela técnica da casca invertida no Three.js: uma cópia da malha com as faces invertidas, inflada de 15 a 25 mm ao longo da normal suavizada, na cor #2F2A2B (carvão da paleta). Isso custa zero no arquivo e permite ligar, desligar ou mudar a espessura no jogo. Como o GLB vem sem normais, o jogo calcula as normais suavizadas na carga (`computeVertexNormals`) só para a casca.
+A escala é real em metros, com y para cima, a frente da peça para +z e a origem no chão. A referência humana é uma pessoa adulta de 1,7 m de altura e 0,5 m de ombros; o pé-direito da casa é de 2,6 m e a porta tem 1,0 por 2,1 m. A parede tem 200 a 250 mm de espessura, o menor detalhe visível tem 80 mm e nenhum tubo ou perfil fica abaixo de 30 mm de diâmetro.
 
 ## Paleta v2
 
-São 30 cores em `tools/fixtures/jogo/paleta-v2.json`, agrupadas por família, cada uma com tom claro e escuro para variar sem sair da paleta.
+São 30 cores em `tools/fixtures/jogo/paleta-v2.json`, com saturação moderada e harmonizadas pelo azul #3D6FC4. Cada família tem tom claro e escuro, e cada cor traz a sua aspereza.
 
-| Família | Cores |
-|---|---|
-| Neutros de parede | branco-quente #FFF8EC, creme #F6E3C3, bege #E2C394 |
-| Madeira | madeira-clara #D99A5B, madeira #B06B3A, madeira-escura #7A4527, terra #8A5634 |
-| Telhado | telha #D9563F, telha-escura #A63A2B |
-| Vegetação | grama-clara #A8D86A, grama #72BF4A, folha #3E9142, folha-escura #2C6B34 |
-| Água | agua-clara #9FE3F2, agua #3FB6E0 |
-| Destaques | azul #3E78D6, azul-escuro #2B4F9A, amarelo #FFC83D, laranja #F58A3A, vermelho #E44B4B, rosa #F497B8, lilas #A98BDB |
-| Eletrodoméstico novo | eletro-novo #F4F8FB, eletro-novo-sombra #C5D3DE |
-| Eletrodoméstico velho | eletro-velho #E6D8A8, eletro-velho-sombra #B9A77A |
-| Pedra e rua | pedra-clara #D8D2C6, pedra #A59E92, asfalto #55575E |
-| Escuro | carvao #2F2A2B |
+| Família | Cores | Aspereza |
+|---|---|---|
+| Neutros de parede | branco-quente #F5F2EB, creme #E9E0CE, bege #D3C2A3 | 0,55, 0,6, 0,65 |
+| Madeira e terra | madeira-clara #C49A72, madeira #966A4A, madeira-escura #634632, terra #76583F | 0,7, 0,9 |
+| Telhado | telha #B05E48, telha-escura #86453A | 0,75 |
+| Vegetação | grama-clara #9DBB78, grama #73985A, folha #4E7A47, folha-escura #3A5A38 | 0,8, 0,85 |
+| Água | agua-clara #A7CFD8, agua #5A9DB8 | 0,15 |
+| Destaques | azul #3D6FC4, azul-escuro #2E4C80, amarelo #DDB04E, laranja #CE8250, vermelho #BE544F, rosa #CF9CA6, lilas #9387B5 | 0,5, 0,55 |
+| Eletrodoméstico novo | eletro-novo #EEF1F3, eletro-novo-sombra #BEC7CF | 0,4 |
+| Eletrodoméstico velho | eletro-velho #DDD2B4, eletro-velho-sombra #AE9F80 | 0,55 |
+| Pedra e rua | pedra-clara #CFCAC1, pedra #9A948A, asfalto #4D5055 | 0,85, 0,95 |
+| Escuro (borracha, grade) | carvao #2C2B2D | 0,8 |
 
-## Variação de tom por material
-
-Cada material usa no máximo duas cores da sua família: a clara no corpo e a escura no que fica embaixo, atrás ou em recuo (rodapé, base, porta de armário, beiral). Não há textura nem gradiente; a variação vem só da troca de cor por parte.
+Cada material usa no máximo duas cores da sua família: a clara no corpo e a escura no que fica embaixo, atrás ou em recuo. Não há textura nem gradiente pintado; a variação de luz vem do sombreamento suave e a de tom vem da troca de cor por parte.
 
 ## Velho e novo
 
-As versões velha e nova de um móvel ou eletrodoméstico têm a mesma pegada no chão, a mesma origem e a mesma frente, e saem como GLBs separados (`geladeira-velha.glb`, `geladeira-nova.glb`), para o jogo trocar um pelo outro na mesma âncora. O velho é amarelado e dessaturado, com cantos mais redondos, formas mais baixas e um detalhe de desgaste (porta torta, pé calçado, mancha escura). O novo é branco frio, com linhas mais retas, um detalhe de destaque em azul e um elemento a mais que mostre a melhora (dispenser, duas portas, painel).
+As versões velha e nova de um móvel ou eletrodoméstico têm a mesma pegada no chão, a mesma origem e a mesma frente, e saem como GLBs separados (`geladeira-velha.glb`, `geladeira-nova.glb`), para o jogo trocar uma pela outra na mesma âncora. O velho é amarelado, com cantos mais arredondados, linhas mais baixas e um sinal discreto de desgaste (porta desalinhada, pé calçado). O novo é branco frio, com linhas mais retas, um detalhe em azul e um elemento a mais que mostre a melhora.
 
 ## Orçamento por tipo de peça
 
-O GLB sem normais custa cerca de 27 bytes por triângulo mais uns 400 bytes por parte, então menos partes também é arquivo menor. Os números abaixo são tetos, não metas.
+O GLB sem normais custa cerca de 25 bytes por triângulo mais uns 400 bytes por parte. Os arredondados e os tubos custam triângulos, então a regra é gastar segmentos onde a câmera chega perto (móveis, carro, carrinho) e economizar no que fica longe: tubo de 8 lados e arredondado de 2 painéis nas peças de perto, tubo de 6 lados e arredondado de 1 painel nas de longe. Os números são tetos.
 
 | Tipo | Triângulos | KB |
 |---|---|---|
-| Casa do jogador (sem telhado) | 2.500 | 80 |
-| Telhado da casa | 400 | 15 |
-| Vizinha simples | 800 | 30 |
-| Vizinha chique | 1.500 | 50 |
-| Móvel ou eletrodoméstico | 400 | 15 |
-| Carro | 800 | 30 |
-| Árvore | 300 | 12 |
-| Arbusto | 120 | 6 |
-| Módulo de cerca ou portão | 80 | 5 |
+| Casa do jogador (sem telhado) | 4.000 | 110 |
+| Telhado da casa | 600 | 20 |
+| Vizinha simples | 1.000 | 35 |
+| Vizinha chique | 2.000 | 60 |
+| Móvel ou eletrodoméstico | 700 | 25 |
+| Carrinho de mercado | 2.500 | 70 |
+| Carro | 1.500 | 45 |
+| Árvore | 400 | 15 |
+| Arbusto | 150 | 7 |
+| Módulo de cerca ou portão | 200 | 10 |
 | Módulo de rua ou calçada | 100 | 6 |
-| Canteiro | 300 | 12 |
+| Canteiro | 400 | 15 |
 
-A cena de referência inteira deve ficar perto de 15 mil triângulos e 500 KB.
+A cena de referência inteira deve ficar perto de 25 mil triângulos e 800 KB.
 
 ## Convenções de exportação
 
-Cada peça sai com `--sem-normais`, `--frente=+z`, `--origem=chao` e a paleta v2, e entra em `entregas/jogo/manifesto.json`. As âncoras são nós vazios `ancora-<uso>[-<n>]` em metros. Os módulos de cerca, rua e calçada têm âncoras `ancora-encaixe-a` e `ancora-encaixe-b` nas pontas, para o jogo encadear um módulo no outro sem conta. A casa tem as âncoras dos móveis no piso e o telhado sai como peça separada (`casa-jogador-telhado.glb`) com a mesma origem da casa, para o jogo esconder o telhado quando a câmera olha para dentro.
+Cada peça sai com `--sem-normais=quebras`, `--frente=+z`, `--origem=chao` e `--paleta=tools/fixtures/jogo/paleta-v2.json`, e entra em `entregas/jogo/manifesto.json`. Na receita, o nome do material é o nome da cor na paleta (`azul`, `madeira-clara`). As âncoras são nós vazios `ancora-<uso>[-<n>]` em metros. Os módulos de cerca, rua e calçada têm `ancora-encaixe-a` e `ancora-encaixe-b` nas pontas, para o jogo encadear um módulo no outro sem conta. A casa tem as âncoras dos móveis no piso e o telhado sai como peça separada (`casa-jogador-telhado.glb`) com a mesma origem da casa, para o jogo esconder o telhado quando a câmera olha para dentro.
