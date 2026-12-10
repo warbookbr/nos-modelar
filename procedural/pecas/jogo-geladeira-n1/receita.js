@@ -15,10 +15,10 @@ const PONTAS = (r) => [[CIMA, 'x', 'max'], [CIMA, 'x', 'min'], [CIMA, 'z', 'max'
 
 export const TABELA = {
   largura: 750, prof_total: 700, prof_corpo: 640,
-  pe_altura: 45, pe_lado: 90, pe_recuo: 70, pe_raio: 30,
+  corpo_y: 100, pe_altura: 130, pe_lado: 80, pe_recuo: 90, pe_raio: 30,
   calco_altura: 30, calco_lado: 120,
-  corpo_altura: 1555, corpo_raio: 120, corpo_raio_base: 60, corpo_paineis: 4,
-  puxador_largura: 70, puxador_altura: 300, puxador_prof: 60, puxador_x: 210, puxador_y: 700, puxador_raio: 28,
+  corpo_altura: 1350, corpo_raio: 170, corpo_paineis: 4,
+  puxador_largura: 180, puxador_altura: 60, puxador_prof: 60, puxador_x: 55, puxador_y: 900, puxador_raio: 28,
   paineis: 2,
 };
 
@@ -26,7 +26,7 @@ export function derivar(T) {
   const zTras = -T.prof_total / 2;
   const zFrente = zTras + T.prof_corpo;
   return {
-    zTras, zFrente, corpoY: T.pe_altura,
+    zTras, zFrente, corpoY: T.corpo_y,
     corpoCz: (zTras + zFrente) / 2,
     peX: T.largura / 2 - T.pe_recuo - T.pe_lado / 2,
     peZFrente: zFrente - T.pe_recuo - T.pe_lado / 2,
@@ -36,13 +36,13 @@ export function derivar(T) {
 }
 
 const ARESTAS = {
-  1: { nome: 'corpo', mat: 'eletro-velho', arestas: [...VERTICAIS(120), ...TOPO_ARESTAS(120), ...BASE_ARESTAS(120)] },
+  1: { nome: 'corpo', mat: 'eletro-velho', arestas: [...VERTICAIS(170), ...TOPO_ARESTAS(170), ...BASE_ARESTAS(170)] },
   3: { nome: 'peTrasDireito', mat: 'carvao', arestas: VERTICAIS(30) },
   4: { nome: 'peTrasEsquerdo', mat: 'carvao', arestas: VERTICAIS(30) },
   5: { nome: 'peFrenteDireito', mat: 'carvao', arestas: VERTICAIS(30) },
   6: { nome: 'peFrenteEsquerdo', mat: 'carvao', arestas: VERTICAIS(30) },
   7: { nome: 'calco', mat: 'madeira', arestas: VERTICAIS(30) },
-  8: { nome: 'puxador', mat: 'eletro-velho-sombra', arestas: PONTAS(28) },
+  8: { nome: 'puxador', mat: 'pedra-clara', arestas: PONTAS(28) },
 };
 
 export const ALIASES = Object.entries(ARESTAS).flatMap(([id, a]) => {
@@ -78,7 +78,7 @@ export function gerarPassos(T) {
 
 export const MATERIAIS = {
   'eletro-velho': { tipo: 'liso', cor: '#DDD2B4' },
-  'eletro-velho-sombra': { tipo: 'liso', cor: '#AE9F80' },
+    'pedra-clara': { tipo: 'liso', cor: '#CFCAC1' },
   carvao: { tipo: 'liso', cor: '#2C2B2D' },
   madeira: { tipo: 'liso', cor: '#966A4A' },
 };
@@ -94,17 +94,17 @@ const receita = {
   },
   PLANO: {
     categoria: 'moveis',
-    objeto: 'geladeira antiga de 750 por 700 mm de pegada e cerca de 1,6 m de altura, uma porta, puxador curto e grosso, cantos bem arredondados',
+    objeto: 'geladeira antiga de 750 por 700 mm de pegada e cerca de 1,45 m de altura, uma porta, puxador curto e grosso, cantos bem arredondados',
     referencias: ['referencias/alvo.md'],
-    escala: { medida: 'altura total', milimetros: 1600 },
+    escala: { medida: 'altura total', milimetros: 1450 },
     partes: [
-      { nome: 'corpo', forma: 'volume contínuo de 750 por 1555 por 640 mm (corpo e porta juntos), todas as arestas arredondadas em 120 mm, tampo limpo', tecnica: 'cubo com arredondarAresta' },
-      { nome: 'peTrasDireito', forma: 'pé curto escuro de 90 mm', tecnica: 'cubo com arredondarAresta' },
-      { nome: 'peTrasEsquerdo', forma: 'pé curto escuro de 90 mm', tecnica: 'cubo com arredondarAresta' },
-      { nome: 'peFrenteDireito', forma: 'pé curto escuro de 90 mm', tecnica: 'cubo com arredondarAresta' },
-      { nome: 'peFrenteEsquerdo', forma: 'pé curto escuro, mais baixo, sobre o calço', tecnica: 'cubo com arredondarAresta' },
+      { nome: 'corpo', forma: 'volume contínuo de 750 por 1350 por 640 mm (corpo e porta juntos), todas as arestas arredondadas em 170 mm, topo abaulado, tampo limpo', tecnica: 'cubo com arredondarAresta' },
+      { nome: 'peTrasDireito', forma: 'perna escura de 80 por 100 mm', tecnica: 'cubo com arredondarAresta' },
+      { nome: 'peTrasEsquerdo', forma: 'perna escura de 80 por 100 mm', tecnica: 'cubo com arredondarAresta' },
+      { nome: 'peFrenteDireito', forma: 'perna escura de 80 por 100 mm', tecnica: 'cubo com arredondarAresta' },
+      { nome: 'peFrenteEsquerdo', forma: 'perna escura mais baixa sobre o calço', tecnica: 'cubo com arredondarAresta' },
       { nome: 'calco', forma: 'bloco de madeira sob o pé frontal esquerdo', tecnica: 'cubo com arredondarAresta' },
-      { nome: 'puxador', forma: 'puxador curto e grosso de 70 por 300 por 60 mm, pontas arredondadas, perto da borda direita da frente', tecnica: 'cubo com arredondarAresta' },
+      { nome: 'puxador', forma: 'puxador horizontal grosso de pedra-clara de 180 por 60 por 60 mm, pontas arredondadas', tecnica: 'cubo com arredondarAresta' },
     ],
     criteriosDeReprovacao: ['pegada diferente de 750 por 700 mm', 'cores fora da paleta v2', 'sem calço de madeira', 'quina viva à vista', 'grade, barra ou placa colada no tampo'],
   },

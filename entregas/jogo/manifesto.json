@@ -390,13 +390,13 @@
     {
       "peca": "jogo-geladeira-n1",
       "receita": "procedural/pecas/jogo-geladeira-n1/receita.js",
-      "commit": "2fb2ccc043a899391f0d1f6a3da6425cde11eeda",
+      "commit": "33d6e50b059183da7388a6babf58f6da1674e3cd",
       "triangulos": 388,
-      "kb": 12.98,
+      "kb": 13,
       "cores": [
         "#2C2B2D",
         "#966A4A",
-        "#AE9F80",
+        "#CFCAC1",
         "#DDD2B4"
       ],
       "partes": [
@@ -413,7 +413,7 @@
     {
       "peca": "jogo-geladeira-n2",
       "receita": "procedural/pecas/jogo-geladeira-n2/receita.js",
-      "commit": "2fb2ccc043a899391f0d1f6a3da6425cde11eeda",
+      "commit": "33d6e50b059183da7388a6babf58f6da1674e3cd",
       "triangulos": 212,
       "kb": 6.62,
       "cores": [
@@ -430,13 +430,13 @@
     {
       "peca": "jogo-geladeira-n3",
       "receita": "procedural/pecas/jogo-geladeira-n3/receita.js",
-      "commit": "2fb2ccc043a899391f0d1f6a3da6425cde11eeda",
-      "triangulos": 464,
-      "kb": 15.82,
+      "commit": "33d6e50b059183da7388a6babf58f6da1674e3cd",
+      "triangulos": 456,
+      "kb": 15.4,
       "cores": [
-        "#3D6FC4",
+        "#2C2B2D",
         "#BEC7CF",
-        "#EEF1F3"
+        "#CFCAC1"
       ],
       "partes": [
         "corpo",
@@ -445,8 +445,8 @@
         "peFrenteEsquerdo",
         "peTrasDireito",
         "peTrasEsquerdo",
-        "puxadorFreezer",
-        "puxadorGeladeira"
+        "puxadorDireito",
+        "puxadorEsquerdo"
       ],
       "ancoras": []
     },
