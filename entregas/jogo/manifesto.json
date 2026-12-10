@@ -138,9 +138,9 @@
     {
       "peca": "jogo-geladeira-nova",
       "receita": "procedural/pecas/jogo-geladeira-nova/receita.js",
-      "commit": "49050919cd953544cb56fc64d7268cc2e0198dad",
-      "triangulos": 396,
-      "kb": 10.17,
+      "commit": "f2b4736fdcbaa87d681f0d27dcf5433b8594b0a4",
+      "triangulos": 372,
+      "kb": 9.89,
       "cores": [
         "#3E78D6",
         "#C5D3DE",
@@ -162,9 +162,9 @@
     {
       "peca": "jogo-geladeira-velha",
       "receita": "procedural/pecas/jogo-geladeira-velha/receita.js",
-      "commit": "49050919cd953544cb56fc64d7268cc2e0198dad",
-      "triangulos": 396,
-      "kb": 10.24,
+      "commit": "f2b4736fdcbaa87d681f0d27dcf5433b8594b0a4",
+      "triangulos": 508,
+      "kb": 12.69,
       "cores": [
         "#2F2A2B",
         "#B06B3A",
@@ -175,12 +175,14 @@
         "base",
         "calco",
         "corpo",
+        "divisoria",
         "grade",
         "peFrenteDireito",
         "peFrenteEsquerdo",
+        "peTrasDireito",
+        "peTrasEsquerdo",
         "porta",
-        "puxador",
-        "tampo"
+        "puxador"
       ],
       "ancoras": []
     },
