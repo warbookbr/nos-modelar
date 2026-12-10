@@ -352,9 +352,49 @@
       ]
     },
     {
-      "peca": "jogo-geladeira-nova",
-      "receita": "procedural/pecas/jogo-geladeira-nova/receita.js",
-      "commit": "c7680792e2fff246ae2b2c53a79c3e670d211462",
+      "peca": "jogo-geladeira-n1",
+      "receita": "procedural/pecas/jogo-geladeira-n1/receita.js",
+      "commit": "e33a23462b12bfe2eb2e5c925bb87e0dfd214ba0",
+      "triangulos": 388,
+      "kb": 12.98,
+      "cores": [
+        "#2C2B2D",
+        "#966A4A",
+        "#AE9F80",
+        "#DDD2B4"
+      ],
+      "partes": [
+        "calco",
+        "corpo",
+        "peFrenteDireito",
+        "peFrenteEsquerdo",
+        "peTrasDireito",
+        "peTrasEsquerdo",
+        "puxador"
+      ],
+      "ancoras": []
+    },
+    {
+      "peca": "jogo-geladeira-n2",
+      "receita": "procedural/pecas/jogo-geladeira-n2/receita.js",
+      "commit": "e33a23462b12bfe2eb2e5c925bb87e0dfd214ba0",
+      "triangulos": 212,
+      "kb": 6.62,
+      "cores": [
+        "#BEC7CF",
+        "#EEF1F3"
+      ],
+      "partes": [
+        "base",
+        "corpo",
+        "puxador"
+      ],
+      "ancoras": []
+    },
+    {
+      "peca": "jogo-geladeira-n3",
+      "receita": "procedural/pecas/jogo-geladeira-n3/receita.js",
+      "commit": "e33a23462b12bfe2eb2e5c925bb87e0dfd214ba0",
       "triangulos": 464,
       "kb": 15.82,
       "cores": [
@@ -371,29 +411,6 @@
         "peTrasEsquerdo",
         "puxadorFreezer",
         "puxadorGeladeira"
-      ],
-      "ancoras": []
-    },
-    {
-      "peca": "jogo-geladeira-velha",
-      "receita": "procedural/pecas/jogo-geladeira-velha/receita.js",
-      "commit": "c7680792e2fff246ae2b2c53a79c3e670d211462",
-      "triangulos": 388,
-      "kb": 12.96,
-      "cores": [
-        "#2C2B2D",
-        "#966A4A",
-        "#AE9F80",
-        "#DDD2B4"
-      ],
-      "partes": [
-        "calco",
-        "corpo",
-        "peFrenteDireito",
-        "peFrenteEsquerdo",
-        "peTrasDireito",
-        "peTrasEsquerdo",
-        "puxador"
       ],
       "ancoras": []
     },
