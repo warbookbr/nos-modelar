@@ -1,0 +1,396 @@
+/* lataria-pela-prancha — gerador da lataria de um carro a partir das pranchas lateral, superior e frontal dele e de um orçamento de triângulos.
+ * Devolve os passos da lataria inteira (chapa, vidros, arcos, rodas, para-choques, luzes e extras) e o que `conferir-lateral` lê.
+ *
+ * O que sai de cada prancha (milímetro, referencial do carro: y para cima, frente em +z, centro da pegada em x = 0 e z = 0):
+ *   lateral  : os contornos `contorno: true` fecham a silhueta. Sem os arcos (cada `arco*` vira a corda entre as pontas) ela dá, em cada z, o piso B(z) e o topo T(z) da chapa;
+ *              a camada `cintura` (se houver) dá a altura da linha de cintura; as camadas de classe `vidro` abrem os vãos laterais (vista x); as `arco*` recortam os arcos;
+ *              as camadas de classe `roda` dão o diâmetro e a posição das rodas; `aroDianteiro` dá o raio do cubo.
+ *   superior : a camada `silhueta` dá a meia largura W(z); as de classe `vidro` (paraBrisa, vidroTraseiro) viram placas coladas na pele, vistas de cima.
+ *   frontal  : a camada `silhueta` dá a meia largura hf(y) por altura (o formato da seção); as de classe `roda` dão a bitola e a largura da roda; `parachoqueTopo` dá o topo do para-choque.
+ * A meia largura de um nível da seção é min(W(z), hf(y)): a casca visual das três vistas.
+ *
+ * A chapa é UMA `subdivisao` de nível 1 de uma gaiola de `gaiolaPorEstacoes` (simetria x, 8 colunas: fundo, soleira, baixo, meio, vinco, cintura, quina, centro, de rascunho-jogo/carro-comum.mjs).
+ * As estações em z saem de Ramer-Douglas-Peucker sobre T(z), B(z) e W(z) no miolo e de duas estações fixas em cada ponta; o `eps` do RDP é o que o orçamento ajusta.
+ * Depois de uma execução de prova só da chapa, cada estação é empurrada pelo erro medido do topo, do piso e da largura, e a ponta pelo erro do comprimento, de modo que a casca
+ * sai sobre a silhueta apesar do encolhimento da subdivisão; o topo medido da chapa também limita o contorno dos vidros laterais (o vão tem de caber na projeção da chapa).
+ * Vidro lateral: `aberturaPorContorno` com `lente` (a chapa é um sólido, e o prisma atravessa a largura: a lente fica no vão e a parede, escura, mostra só a fresta de `recuoDaLente`).
+ * Vidro visto de cima: placa por `conformarNaChapa` (a `aberturaPorContorno` recusa a vista y; ver o plano, seção Fora).
+ * Arco: `rebaixoPorContorno` na vista x pelo contorno `arco*` fechado por baixo (a operação aceita a borda de baixo, que a `aberturaPorContorno` recusa), com o forro escuro
+ * por dentro (as faces a menos do raio do arco em torno do eixo da roda) e nenhum anel por fora. */
+import { gaiola, m } from './carro-comum.mjs';
+import { anelDaSilhueta, contornosDaPrancha, cortesDoAnel } from './contornos-da-prancha.mjs';
+import { conformarNaChapa } from '../procedural/nucleo/conformar-na-chapa.js';
+import { rebaixoPorContorno } from '../procedural/nucleo/rebaixo-por-contorno.js';
+import { triangulosDaReceita } from '../tools/modelar/triangulos-da-receita.mjs';
+import { extensoesPorFatia } from '../tools/modelar/silhueta-da-superficie.mjs';
+
+/* ---------- geometria 2D ---------- */
+const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+
+/** Ramer-Douglas-Peucker sobre uma função amostrada [[x, v]]: os índices que ficam. */
+function rdp(amostras, eps) {
+  const fica = new Set([0, amostras.length - 1]);
+  const pilha = [[0, amostras.length - 1]];
+  while (pilha.length) {
+    const [i, j] = pilha.pop();
+    let pior = -1, dm = 0;
+    for (let k = i + 1; k < j; k += 1) {
+      const t = (amostras[k][0] - amostras[i][0]) / (amostras[j][0] - amostras[i][0]);
+      const d = Math.abs(amostras[k][1] - (amostras[i][1] + t * (amostras[j][1] - amostras[i][1])));
+      if (d > dm) { dm = d; pior = k; }
+    }
+    if (dm > eps) { fica.add(pior); pilha.push([i, pior], [pior, j]); }
+  }
+  return fica;
+}
+
+/** Reduz uma polilinha a `eps` mm de erro (Ramer-Douglas-Peucker 2D), mantendo as pontas. */
+export function reduzirPolilinha(pts, eps) {
+  const fica = new Set([0, pts.length - 1]);
+  const pilha = [[0, pts.length - 1]];
+  while (pilha.length) {
+    const [i, j] = pilha.pop();
+    const a = pts[i], b = pts[j];
+    const L = dist(a, b) || 1;
+    let pior = -1, dm = 0;
+    for (let k = i + 1; k < j; k += 1) {
+      const d = Math.abs((b[0] - a[0]) * (a[1] - pts[k][1]) - (a[0] - pts[k][0]) * (b[1] - a[1])) / L;
+      if (d > dm) { dm = d; pior = k; }
+    }
+    if (dm > eps) { fica.add(pior); pilha.push([i, pior], [pior, j]); }
+  }
+  return [...fica].sort((p, q) => p - q).map((i) => pts[i]);
+}
+
+/** Reduz um anel fechado a `eps` mm: parte o anel em dois no ponto mais longe do primeiro, reduz cada metade e tira os pontos colineares. */
+export function reduzirAnel(ring, eps) {
+  let j = 0, dm = 0;
+  ring.forEach((p, i) => { const d = dist(p, ring[0]); if (d > dm) { dm = d; j = i; } });
+  const A = reduzirPolilinha(ring.slice(0, j + 1), eps), B = reduzirPolilinha([...ring.slice(j), ring[0]], eps);
+  let r = [...A, ...B.slice(1, -1)];
+  for (let mudou = true; mudou;) {
+    mudou = false;
+    for (let i = 0; i < r.length && r.length > 3; i += 1) {
+      const a = r[(i + r.length - 1) % r.length], b = r[i], c = r[(i + 1) % r.length];
+      const cr = (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]);
+      if (Math.abs(cr) / (dist(a, b) * dist(b, c) || 1) < 0.01) { r.splice(i, 1); mudou = true; break; }
+    }
+  }
+  return r;
+}
+
+/** Um anel fechado reamostrado a no máximo `passo` mm entre pontos (os cantos ficam). */
+function reamostrarAnel(pts, passo) {
+  const out = [];
+  for (let i = 0; i < pts.length; i += 1) {
+    const a = pts[i], b = pts[(i + 1) % pts.length];
+    const n = Math.max(1, Math.ceil(dist(a, b) / passo));
+    for (let k = 0; k < n; k += 1) out.push([a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n]);
+  }
+  return out;
+}
+
+const interp = (tab, x) => {
+  if (x <= tab[0][0]) return tab[0][1];
+  for (let i = 0; i < tab.length - 1; i += 1) {
+    if (x <= tab[i + 1][0]) return tab[i][1] + ((tab[i + 1][1] - tab[i][1]) * (x - tab[i][0])) / (tab[i + 1][0] - tab[i][0] || 1);
+  }
+  return tab.at(-1)[1];
+};
+
+/* ---------- leitura das pranchas ---------- */
+export function lerPranchas({ lateral, superior, frontal }, opcoes = {}) {
+  const L = contornosDaPrancha(lateral, opcoes);
+  const S = contornosDaPrancha(superior, opcoes);
+  const F = contornosDaPrancha(frontal, opcoes);
+  const arcos = [...L.values()].filter((c) => /^arco/.test(c.nome));
+  const anel = anelDaSilhueta(L);
+  const anelSemArcos = anelDaSilhueta(L, { semArcos: true });
+  const zs = anel.map((p) => p[0]);
+  const silPlanta = S.get('silhueta')?.pts, silFrontal = F.get('silhueta')?.pts?.map(([x, y]) => [y, x]);
+  if (!silPlanta || !silFrontal) throw new Error('as pranchas superior e frontal precisam da camada `silhueta`');
+  const largura = (ring, c) => { const v = cortesDoAnel(ring, c); return v.length ? Math.max(...v.map(Math.abs)) : 0; };
+  const cintura = L.get('cintura')?.pts;
+  const rodasL = [...L.values()].filter((c) => c.classe === 'roda');
+  const rodasF = [...F.values()].filter((c) => c.classe === 'roda');
+  const xsRoda = rodasF.flatMap((c) => c.pts.map((p) => Math.abs(p[0])));
+  return {
+    L, S, F, anel, anelSemArcos, arcos, zMin: Math.min(...zs), zMax: Math.max(...zs),
+    faixa: (z) => { const v = cortesDoAnel(anelSemArcos, z); return v.length ? [Math.min(...v), Math.max(...v)] : null; },
+    zNaAltura: (lado, y) => { const v = cortesDoAnel(anel.map(([z, yy]) => [yy, z]), y); return v.length ? (lado > 0 ? Math.max(...v) : Math.min(...v)) : null; },
+    W: (z) => largura(silPlanta, z),
+    hf: (y) => largura(silFrontal, y),
+    silPlanta,
+    cintura: cintura ? (z) => interp([...cintura].sort((p, q) => p[0] - q[0]), z) : null,
+    rodas: rodasL.map((c) => {
+      const as = c.pts.map((p) => p[0]), bs = c.pts.map((p) => p[1]);
+      return { nome: c.nome, z: (Math.min(...as) + Math.max(...as)) / 2, raio: (Math.max(...bs) - Math.min(...bs)) / 2, yc: (Math.max(...bs) + Math.min(...bs)) / 2 };
+    }),
+    pneuX: xsRoda.length ? { dentro: Math.min(...xsRoda), fora: Math.max(...xsRoda) } : { dentro: 580, fora: 785 },
+    topoParachoque: F.get('parachoqueTopo')?.pts[0][1] ?? null,
+    raioCubo: (() => { const a = L.get('aroDianteiro'); return a ? (Math.max(...a.pts.map((p) => p[1])) - Math.min(...a.pts.map((p) => p[1]))) / 2 : 105; })(),
+    vidros: [...L.values(), ...S.values()].filter((c) => c.classe === 'vidro'),
+  };
+}
+
+/* ---------- estações ---------- */
+/** As estações em z: duas em cada ponta (a `pontas` mm do extremo) e as do RDP no miolo. */
+export function estacoesDaPrancha(P, { eps, pontas = [8, 70], ajuste = [] }) {
+  const zA = P.zMin + pontas[1], zB = P.zMax - pontas[1];
+  const N = Math.round((zB - zA) / 8);
+  const am = { T: [], B: [], W: [] };
+  for (let i = 0; i <= N; i += 1) {
+    const z = zA + ((zB - zA) * i) / N;
+    const f = P.faixa(z);
+    if (!f) continue;
+    am.T.push([z, f[1]]); am.B.push([z, f[0]]); am.W.push([z, P.W(z)]);
+  }
+  const fica = new Set([0, am.T.length - 1]);
+  for (const [k, e] of [['T', eps], ['B', eps], ['W', eps * 0.7]]) for (const i of rdp(am[k], e)) fica.add(i);
+  const miolo = [...fica].sort((a, b) => a - b).map((i) => am.T[i][0]);
+  const todos = [P.zMin + pontas[0], P.zMin + pontas[1], ...miolo, P.zMax - pontas[1], P.zMax - pontas[0]];
+  const unicos = [...new Set(todos.map((z) => Math.round(z * 10) / 10))].sort((a, b) => a - b);
+  return unicos.map((z, i) => {
+    const [B, T] = P.faixa(z);
+    const a = ajuste[i] ?? { T: 0, B: 0, kx: 1, z: 0 };
+    return { z: z + a.z, B: B + a.B, T: T + a.T, kx: a.kx ?? 1, alvo: { z, B, T, W: P.W(z) } };
+  });
+}
+
+const FRACOES = [0.25, 0.55, 0.83];
+/** A seção de uma estação: [soleira, baixo, meio, vinco, cintura, quina] como [x, y], e o y do eixo. */
+function secaoDaEstacao(P, { z, B, T, kx = 1, alvo }) {
+  const zr = alvo?.z ?? z;
+  const cinY = P.cintura ? P.cintura(zr) : B + 0.85 * (T - B);
+  const cin = Math.min(cinY, B + 0.96 * (T - B));
+  const ys = [B, ...FRACOES.map((f) => B + f * (cin - B)), cin, T - Math.min(17, 0.5 * (T - cin))];
+  const W = P.W(zr);
+  const s = ys.map((y) => [Math.max(30, Math.min(W, P.hf(y))) * kx, y]);
+  return { s, eixo: T };
+}
+
+/* ---------- passos ---------- */
+const CONTORNO_RETO = (pts) => ({ inicio: [m(pts[0][0]), m(pts[0][1])], trechos: [...pts.slice(1), pts[0]].map(([a, b]) => ({ reto: [m(a), m(b)] })) });
+
+function gaiolaDas(P, cfg, estacoes) {
+  const T = {
+    estacoes: estacoes.map((e, i) => { const { s, eixo } = secaoDaEstacao(P, e); return { nome: `e${i}`, z: e.z, s: [...s, eixo] }; }),
+    vincos: cfg.vincos ?? { lateral: 1, cintura: 0.28, quina: 0.14 },
+  };
+  return gaiola(T);
+}
+
+const receitaDe = (PASSOS, TOPO, cfg) => ({ PASSOS, PARAMS: {}, TOPO, MATERIAIS: { ...(cfg.materiais ?? {}) }, meta: { nome: 'lataria-pela-prancha' } });
+
+/** Só a chapa, para medir. */
+export function medirChapa(P, cfg, estacoes) {
+  const g = gaiolaDas(P, cfg, estacoes);
+  const PASSOS = [['subdivisao', { origemId: 1, ...g.passo, niveis: 1, liso: 50 }], ['parte', { nome: 'carroceria', sel: { origem: { op: 'subdivisao', id: 1 } }, material: cfg.cores.corpo }]];
+  const { tris } = triangulosDaReceita(receitaDe(PASSOS, g.pontos, cfg));
+  return tris.map((t) => t.p);
+}
+
+/** Uma rodada de correção: o erro medido do topo, do piso e da largura em cada estação e do comprimento nas pontas. */
+function corrigir(P, cfg, estacoes) {
+  const tris = medirChapa(P, cfg, estacoes);
+  const fatias = estacoes.map((e) => ({ de: e.z - 3, ate: e.z + 3 }));
+  const ext = extensoesPorFatia(tris, 2, fatias);
+  const todos = tris.flat();
+  const zMax = Math.max(...todos.map((p) => p[2])), zMin = Math.min(...todos.map((p) => p[2]));
+  const n = estacoes.length;
+  const ajuste = estacoes.map((e, i) => {
+    const x = ext[i];
+    const a = e.ajuste ?? { T: 0, B: 0, kx: 1, z: 0 };
+    if (!x || i === 0 || i === n - 1) return { ...a };
+    const larguraAlvo = Math.max(...secaoDaEstacao(P, { ...e, kx: 1 }).s.map((p) => p[0]));
+    const k = (a.kx ?? 1) * (larguraAlvo / (x.max[0] || 1)) ** 0.8;
+    return { T: a.T + 0.9 * (e.alvo.T - x.max[1]), B: a.B + 0.9 * (e.alvo.B - x.min[1]), kx: Math.min(1.1, Math.max(0.92, k)), z: a.z };
+  });
+  ajuste[0].z += (P.zMin - zMin) * 0.8;
+  ajuste[n - 1].z += (P.zMax - zMax) * 0.8;
+  return { ajuste, erroZ: [P.zMin - zMin, P.zMax - zMax] };
+}
+
+/** As estações de um `eps`, depois de `voltas` rodadas de correção pelo que a chapa mede. */
+export function estacoesAjustadas(P, cfg, eps, voltas = 2) {
+  let ajuste = [];
+  let est = estacoesDaPrancha(P, { eps, pontas: cfg.pontas, ajuste });
+  for (let v = 0; v < voltas; v += 1) {
+    est = est.map((e, i) => ({ ...e, ajuste: ajuste[i] }));
+    ajuste = corrigir(P, cfg, est).ajuste;
+    est = estacoesDaPrancha(P, { eps, pontas: cfg.pontas, ajuste });
+  }
+  return est.map((e, i) => ({ ...e, ajuste: ajuste[i] }));
+}
+
+/** O topo da chapa vista de lado, em z (a projeção que o vão precisa caber), medido na chapa sem cortes. */
+function topoDaChapa(P, cfg, estacoes) {
+  const tris = medirChapa(P, cfg, estacoes);
+  const passo = 12;
+  const fatias = [];
+  for (let z = P.zMin; z < P.zMax; z += passo) fatias.push({ de: z, ate: z + passo });
+  const ext = extensoesPorFatia(tris, 2, fatias);
+  const tab = fatias.map((f, i) => [(f.de + f.ate) / 2, ext[i] ? ext[i].max[1] : -Infinity]).filter((p) => p[1] > -Infinity);
+  return (z) => interp(tab, z);
+}
+
+const zNaPonta = (P, lado) => (lado > 0 ? P.zMax : P.zMin);
+
+/** Os passos de tudo, dado o conjunto de estações. `cfg` traz cores, vidros e extras. */
+export function montar(P, cfg, estacoes) {
+  const g = gaiolaDas(P, cfg, estacoes);
+  const PASSOS = [];
+  let id = 1;
+  const proximo = () => id++;
+  const casca = proximo();
+  PASSOS.push(['subdivisao', { origemId: casca, ...g.passo, niveis: 1, liso: 50 }]);
+  let corpo = { origem: { op: 'subdivisao', id: casca } };
+  const topo = topoDaChapa(P, cfg, estacoes);
+  const forro = cfg.cores.forro ?? 'carvao';
+
+  /* vidros laterais: o vão pelo contorno da camada (vista x, [z, y]) com a lente. A chapa é um sólido: o prisma atravessa a largura e a lente fica no vão.
+     O contorno é limitado pelo topo da chapa menos `folgaDoVao` mm: o vão precisa caber na projeção dela. */
+  const lateral = P.vidros.filter((c) => c.vista === 'lateral');
+  const emPlanta = P.vidros.filter((c) => c.vista === 'planta' && !lateral.some((l) => l.nome === c.nome));
+  const vidroIds = [];
+  for (const c of cfg.sem?.includes('laterais') ? [] : lateral) {
+    const pts = reamostrarAnel(c.pts, 40).map(([z, y]) => [z, Math.min(y, topo(z) - (cfg.folgaDoVao ?? 4))]);
+    const idA = proximo();
+    PASSOS.push(['aberturaPorContorno', { origemId: idA, chapa: corpo, vista: 'x', lente: true, recuoDaLente: m(cfg.recuoDaLente ?? 2), segmentosArco: 2, contorno: CONTORNO_RETO(reduzirAnel(pts, 1.5)) }]);
+    corpo = { origem: { op: 'aberturaPorContorno', id: idA } };
+    vidroIds.push({ nome: c.nome, id: idA });
+  }
+
+  /* arcos: um prisma na vista x pelo contorno `arco*` fechado por baixo, de cada lado, subtraído da chapa de uma vez; o fundo do arco é o plano da face de dentro do pneu
+     menos uma folga. (O `rebaixoPorContorno` também recorta o arco, mas o fundo dele copia a pele e custa 250 triângulos por arco; este custa um décimo.) */
+  const pneu = P.pneuX;
+  const arcosIds = [];
+  const yBase = Math.min(...estacoes.map((e) => e.B)) - 80;
+  const prismas = [];
+  for (const arco of cfg.sem?.includes('arcos') ? [] : P.arcos) {
+    const zc = arco.pts.reduce((s, p) => s + p[0], 0) / arco.pts.length;
+    const roda = P.rodas.find((r) => Math.abs(r.z - zc) < 120) ?? null;
+    const red = reduzirPolilinha(arco.pts, cfg.arcoErro ?? 3);
+    const poli = [...red, [red.at(-1)[0], yBase], [red[0][0], yBase]];
+    const xIn = pneu.dentro - (cfg.folgaDoArco ?? 15), L = 600;
+    for (const sx of [1, -1]) {
+      const i = proximo();
+      PASSOS.push(['extrusao', { origemId: i, perfil: poli.map(([z, y]) => [m(-y), m(z)]), altura: m(L), eixo: 'x', em: [m(sx > 0 ? xIn : -xIn - L), 0, 0] }]);
+      prismas.push({ origem: { op: 'extrusao', id: i } });
+      arcosIds.push({ nome: arco.nome, sx, roda });
+    }
+  }
+  if (prismas.length) {
+    const idS = proximo();
+    PASSOS.push(['subtrair', { origemId: idS, solidos: [corpo, ...prismas] }]);
+    corpo = { origem: { op: 'subtrair', id: idS } };
+  }
+
+  /* vidros vistos de cima (para-brisa, vidro traseiro): a `aberturaPorContorno` recusa o contorno na vista y e a casca por interseção sai aberta (veja o plano);
+     a placa é o contorno projetado na pele final da chapa (`conformarNaChapa`), `espessuraVidro` mm de espessura, a `sobraVidro` mm para fora da pele. */
+  const placas = [];
+  for (const c of emPlanta) {
+    const idPl = proximo();
+    const r = conformarNaChapa({
+      malha: { passos: PASSOS.slice(), origem: corpo.origem, topo: g.pontos }, unidade: 'm', vista: 'y', sentido: '+',
+      contorno: reduzirAnel(c.pts.map(([z, x]) => [x, z]), 1.5).map(([u, v]) => [m(u), m(v)]),
+      espessuraMm: cfg.espessuraVidro ?? 8, deslocamentoMm: cfg.sobraVidro ?? 1, gradeMm: cfg.gradeVidro ?? 600, amostragemMm: cfg.amostragemVidro ?? 200, nome: c.nome, parte: false, origemId: idPl,
+    });
+    PASSOS.push(...r.passos);
+    placas.push({ nome: c.nome, id: idPl });
+  }
+
+  const partes = ['carroceria'];
+  const parte = (nome, sel, material, angulo = 55) => { PASSOS.push(['parte', { nome, sel, material }], ['liso', { angulo, sel }]); if (!partes.includes(nome)) partes.push(nome); };
+  PASSOS.push(['parte', { nome: 'carroceria', sel: corpo, material: cfg.cores.corpo }], ['liso', { angulo: 50, sel: corpo }]);
+  for (const a of arcosIds.filter((x) => x.roda)) {
+    PASSOS.push(['material', { sel: { origem: corpo.origem, onde: { radial: { eixo: 'x', por: [0, m(a.roda.yc), m(a.roda.z)], max: m(a.roda.raio + 62) } } }, usa: forro }]);
+  }
+  for (const v of placas) parte(v.nome, { origem: { op: 'subdivisao', id: v.id } }, cfg.cores.vidro, 60);
+  for (const v of vidroIds) {
+    parte(v.nome, { origem: { op: 'aberturaPorContorno', id: v.id, parte: 'lente' } }, cfg.cores.vidro, 60);
+    PASSOS.push(['material', { sel: { origem: { op: 'aberturaPorContorno', id: v.id, parte: 'parede' } }, usa: forro }]);
+  }
+  /* pinturas por região (o para-lama de outra cor do n1): faces da chapa por caixa e normal */
+  for (const p of cfg.pinturas ?? []) {
+    const sel = { origem: corpo.origem, regiao: { min: p.min.map(m), max: p.max.map(m) } };
+    if (p.normal) sel.onde = { normal: { dir: p.normal, ate: p.ate ?? 60 } };
+    PASSOS.push(['material', { sel, usa: p.cor }]);
+  }
+
+  /* rodas, no diâmetro e na posição da prancha */
+  const hw = (pneu.fora - pneu.dentro) / 2, xc = (pneu.fora + pneu.dentro) / 2;
+  const ch = cfg.rodaChanfro ?? 0, lados = cfg.rodaLados ?? 14;
+  const revolucao = (nome, perfil, ladosR, centro, material, extra = {}) => {
+    const i = proximo();
+    const sel = { origem: { op: 'lathe', id: i } };
+    PASSOS.push(['lathe', { origemId: i, perfil: perfil.map(([r, y]) => [m(r), m(y)]), lados: ladosR, segmentosArco: 1, ...extra }]);
+    PASSOS.push(['rotaciona', { eixo: 'z', graus: 90, pivo: [0, 0, 0], sel }]);
+    PASSOS.push(['transladar', { d: centro.map(m), sel }]);
+    parte(nome, sel, material);
+  };
+  for (const sx of [-1, 1]) {
+    for (const r of P.rodas) {
+      const R = r.raio;
+      const perfil = ch > 0 ? [[0, -hw], [R - ch, -hw], [R, -hw + ch], [R, hw - ch], [R - ch, hw], [0, hw]] : [[0, -hw], [R, -hw], [R, hw], [0, hw]];
+      revolucao('pneu', perfil, lados, [sx * xc, r.yc, r.z], cfg.cores.pneu);
+      revolucao('cubo', sx > 0 ? [[P.raioCubo, 0], [0, 0]] : [[0, 0], [P.raioCubo, 0]], cfg.cuboLados ?? 8, [sx * (pneu.fora + 2), r.yc, r.z], cfg.cores.cubo, { superficie: true });
+    }
+  }
+
+  /* para-choques: faixa fina rente à lataria em volta de cada ponta, do topo declarado (`parachoqueTopo`) para baixo */
+  for (const [lado, nomeP, pc] of [[1, 'paraChoqueDianteiro', cfg.paraChoques?.dianteiro], [-1, 'paraChoqueTraseiro', cfg.paraChoques?.traseiro]]) {
+    if (!pc) continue;
+    const yTopo = pc.topo ?? P.topoParachoque ?? 515;
+    const alt = pc.altura ?? 90, esp = pc.espessura ?? 16, embute = pc.embute ?? 3;
+    const yb = yTopo - alt, yc = yTopo - alt / 2;
+    const zFim = P.zNaAltura(lado, yc) ?? zNaPonta(P, lado);
+    const metade = P.silPlanta.filter(([z, x]) => x >= 0 && (lado > 0 ? z >= zFim - (pc.alcance ?? 420) : z <= zFim + (pc.alcance ?? 420)));
+    metade.sort((a, b) => (lado > 0 ? a[0] - b[0] : b[0] - a[0]));
+    const meia = reduzirPolilinha(metade.map(([z, x]) => [z + (zFim - zNaPonta(P, lado)) - lado * embute, Math.min(x, P.hf(yc)) - embute]), 3);
+    const caminho = [...meia.map(([z, x]) => [x, yb, z]), ...meia.slice(0, -1).reverse().map(([z, x]) => [-x, yb, z])];
+    const i = proximo();
+    PASSOS.push(['friso', { origemId: i, linha: { nome: `${nomeP}-${i}`, pontos: caminho.map((p) => p.map(m)) }, normal: [0, 1, 0], perfil: { retangulo: { largura: m(esp), profundidade: m(alt), centro: [0, m(alt / 2)] } }, segmentosArco: 1 }]);
+    const sel = { origem: { op: 'friso', id: i } };
+    if (pc.giro) PASSOS.push(['rotaciona', { eixo: 'z', graus: pc.giro, pivo: [0, m(yc), 0], sel }]);
+    parte(nomeP, sel, cfg.cores.paraChoque ?? cfg.cores.pneu, 60);
+  }
+
+  /* luzes: placas nas faces de frente e de trás, a z lido da silhueta lateral na altura delas */
+  for (const l of cfg.luzes ?? []) {
+    const lado = l.lado === 'tras' ? -1 : 1;
+    const z0 = P.zNaAltura(lado, l.y) ?? zNaPonta(P, lado);
+    const zc = z0 - lado * (l.prof / 2 - (l.sobra ?? 4));
+    const i = proximo();
+    PASSOS.push(['cubo', { origemId: i, larg: m(l.larg), alt: m(l.alt), prof: m(l.prof), em: [m(l.x), m(l.y), m(zc)] }]);
+    parte(l.nome, { origem: { op: 'cubo', id: i } }, l.cor, 60);
+  }
+
+  /* rack de teto: dois trilhos longitudinais e travessas de tubo redondo, apoiados no teto plano */
+  if (cfg.rack) {
+    const r = cfg.rack;
+    const tubo = (nomeP, pontos) => {
+      const i = proximo();
+      PASSOS.push(['friso', { origemId: i, linha: { nome: `${nomeP}-${i}`, pontos: pontos.map((p) => p.map(m)) }, normal: [0, 1, 0], perfil: { circulo: { raio: m(r.raio) } }, segmentosArco: 1 }]);
+      parte(nomeP, { origem: { op: 'friso', id: i } }, r.cor, 60);
+    };
+    for (const sx of [-1, 1]) tubo('trilho', [[sx * r.x, r.y, r.z0], [sx * r.x, r.y, r.z1]]);
+    for (const z of r.travessas) tubo('travessa', [[-r.x - 30, r.y + r.raio, z], [r.x + 30, r.y + r.raio, z]]);
+  }
+  return { PASSOS, TOPO: g.pontos, partes, vidros: [...vidroIds.map((v) => v.nome), ...placas.map((v) => v.nome)], arcos: P.arcos.map((a) => a.nome) };
+}
+
+/** O orçamento: do `eps` mais fino para o mais grosso, a primeira lataria que cabe em `orcamento.triangulos`. */
+export function gerarLataria(pranchas, cfg) {
+  const P = lerPranchas(pranchas, cfg.prancha);
+  const limite = cfg.orcamento?.triangulos ?? Infinity;
+  const tentativas = [];
+  for (const eps of cfg.eps ?? [10, 14, 20, 28, 40, 55, 75, 100]) {
+    const est = estacoesAjustadas(P, cfg, eps, cfg.voltas ?? 2);
+    const r = montar(P, cfg, est);
+    const { tris } = triangulosDaReceita(receitaDe(r.PASSOS, r.TOPO, cfg));
+    tentativas.push({ eps, estacoes: est.length, triangulos: tris.length });
+    if (tris.length <= limite) return { ...r, P, estacoes: est, eps, triangulos: tris.length, tentativas, conferencia: { lataria: r.partes.filter((p) => p === 'carroceria' || r.vidros.includes(p)), vidros: r.vidros, arcos: r.arcos } };
+  }
+  throw new Error(`nenhuma lataria coube em ${limite} triângulos: ${JSON.stringify(tentativas)}`);
+}
