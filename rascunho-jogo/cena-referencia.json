@@ -69,7 +69,7 @@
   "fov_graus": 30,
   "distancia": 40
  },
- "moveis": "geladeira, fogão, cama e mesa entram nas âncoras ancora-geladeira, ancora-fogao, ancora-cama e ancora-mesa da casa; as versões velha e nova têm a mesma pegada",
+ "moveis": "geladeira, fogão, cama e mesa entram nas âncoras ancora-geladeira, ancora-fogao, ancora-cama e ancora-mesa da casa; cada um tem os níveis n1, n2 e n3 com a mesma pegada (a geladeira é geladeira-n1/n2/n3.glb, 750 por 700 mm)",
  "itens": [
   {
    "id": "arbusto-1",
@@ -205,7 +205,7 @@
   },
   {
    "id": "cerca-canto-1",
-   "peca": "cerca-canto.glb",
+   "peca": "cerca-canto-n1.glb",
    "pos": [
     -10,
     0,
@@ -221,7 +221,7 @@
   },
   {
    "id": "cerca-canto-2",
-   "peca": "cerca-canto.glb",
+   "peca": "cerca-canto-n1.glb",
    "pos": [
     10,
     0,
@@ -237,7 +237,7 @@
   },
   {
    "id": "cerca-canto-3",
-   "peca": "cerca-canto.glb",
+   "peca": "cerca-canto-n1.glb",
    "pos": [
     -10,
     0,
@@ -253,7 +253,7 @@
   },
   {
    "id": "cerca-canto-4",
-   "peca": "cerca-canto.glb",
+   "peca": "cerca-canto-n1.glb",
    "pos": [
     10,
     0,
@@ -269,7 +269,7 @@
   },
   {
    "id": "cerca-direita-01",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     10.0,
     0,
@@ -285,7 +285,7 @@
   },
   {
    "id": "cerca-direita-02",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     10.0,
     0,
@@ -301,7 +301,7 @@
   },
   {
    "id": "cerca-direita-03",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     10.0,
     0,
@@ -317,7 +317,7 @@
   },
   {
    "id": "cerca-direita-04",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     10.0,
     0,
@@ -333,7 +333,7 @@
   },
   {
    "id": "cerca-direita-05",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     10.0,
     0,
@@ -349,7 +349,7 @@
   },
   {
    "id": "cerca-direita-06",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     10.0,
     0,
@@ -365,7 +365,7 @@
   },
   {
    "id": "cerca-direita-07",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     10.0,
     0,
@@ -381,7 +381,7 @@
   },
   {
    "id": "cerca-direita-08",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     10.0,
     0,
@@ -397,7 +397,7 @@
   },
   {
    "id": "cerca-direita-09",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     10.0,
     0,
@@ -413,7 +413,7 @@
   },
   {
    "id": "cerca-direita-10",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     10.0,
     0,
@@ -429,7 +429,7 @@
   },
   {
    "id": "cerca-direita-11",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     10.0,
     0,
@@ -445,7 +445,7 @@
   },
   {
    "id": "cerca-direita-12",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     10.0,
     0,
@@ -461,7 +461,7 @@
   },
   {
    "id": "cerca-direita-13",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     10.0,
     0,
@@ -477,7 +477,7 @@
   },
   {
    "id": "cerca-direita-14",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     10.0,
     0,
@@ -493,7 +493,7 @@
   },
   {
    "id": "cerca-direita-15",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     10.0,
     0,
@@ -509,7 +509,7 @@
   },
   {
    "id": "cerca-direita-16",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     10.0,
     0,
@@ -525,7 +525,7 @@
   },
   {
    "id": "cerca-esquerda-01",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     -10.0,
     0,
@@ -541,7 +541,7 @@
   },
   {
    "id": "cerca-esquerda-02",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     -10.0,
     0,
@@ -557,7 +557,7 @@
   },
   {
    "id": "cerca-esquerda-03",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     -10.0,
     0,
@@ -573,7 +573,7 @@
   },
   {
    "id": "cerca-esquerda-04",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     -10.0,
     0,
@@ -589,7 +589,7 @@
   },
   {
    "id": "cerca-esquerda-05",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     -10.0,
     0,
@@ -605,7 +605,7 @@
   },
   {
    "id": "cerca-esquerda-06",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     -10.0,
     0,
@@ -621,7 +621,7 @@
   },
   {
    "id": "cerca-esquerda-07",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     -10.0,
     0,
@@ -637,7 +637,7 @@
   },
   {
    "id": "cerca-esquerda-08",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     -10.0,
     0,
@@ -653,7 +653,7 @@
   },
   {
    "id": "cerca-esquerda-09",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     -10.0,
     0,
@@ -669,7 +669,7 @@
   },
   {
    "id": "cerca-esquerda-10",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     -10.0,
     0,
@@ -685,7 +685,7 @@
   },
   {
    "id": "cerca-esquerda-11",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     -10.0,
     0,
@@ -701,7 +701,7 @@
   },
   {
    "id": "cerca-esquerda-12",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     -10.0,
     0,
@@ -717,7 +717,7 @@
   },
   {
    "id": "cerca-esquerda-13",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     -10.0,
     0,
@@ -733,7 +733,7 @@
   },
   {
    "id": "cerca-esquerda-14",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     -10.0,
     0,
@@ -749,7 +749,7 @@
   },
   {
    "id": "cerca-esquerda-15",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     -10.0,
     0,
@@ -765,7 +765,7 @@
   },
   {
    "id": "cerca-esquerda-16",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     -10.0,
     0,
@@ -781,7 +781,7 @@
   },
   {
    "id": "cerca-frente-01",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     -9.5,
     0,
@@ -797,7 +797,7 @@
   },
   {
    "id": "cerca-frente-02",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     -8.5,
     0,
@@ -813,7 +813,7 @@
   },
   {
    "id": "cerca-frente-03",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     -7.5,
     0,
@@ -829,7 +829,7 @@
   },
   {
    "id": "cerca-frente-04",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     -6.5,
     0,
@@ -845,7 +845,7 @@
   },
   {
    "id": "cerca-frente-05",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     -5.5,
     0,
@@ -861,7 +861,7 @@
   },
   {
    "id": "cerca-frente-06",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     -4.5,
     0,
@@ -877,7 +877,7 @@
   },
   {
    "id": "cerca-frente-07",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     -3.5,
     0,
@@ -893,7 +893,7 @@
   },
   {
    "id": "cerca-frente-09",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     -1.5,
     0,
@@ -909,7 +909,7 @@
   },
   {
    "id": "cerca-frente-10",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     -0.5,
     0,
@@ -925,7 +925,7 @@
   },
   {
    "id": "cerca-frente-11",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     0.5,
     0,
@@ -941,7 +941,7 @@
   },
   {
    "id": "cerca-frente-12",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     1.5,
     0,
@@ -957,7 +957,7 @@
   },
   {
    "id": "cerca-frente-13",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     2.5,
     0,
@@ -973,7 +973,7 @@
   },
   {
    "id": "cerca-frente-14",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     3.5,
     0,
@@ -989,7 +989,7 @@
   },
   {
    "id": "cerca-frente-15",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     4.5,
     0,
@@ -1005,7 +1005,7 @@
   },
   {
    "id": "cerca-frente-16",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     5.5,
     0,
@@ -1021,7 +1021,7 @@
   },
   {
    "id": "cerca-frente-17",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     6.5,
     0,
@@ -1037,7 +1037,7 @@
   },
   {
    "id": "cerca-frente-18",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     7.5,
     0,
@@ -1053,7 +1053,7 @@
   },
   {
    "id": "cerca-frente-19",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     8.5,
     0,
@@ -1069,7 +1069,7 @@
   },
   {
    "id": "cerca-frente-20",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     9.5,
     0,
@@ -1085,7 +1085,7 @@
   },
   {
    "id": "cerca-fundo-01",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     -9.5,
     0,
@@ -1101,7 +1101,7 @@
   },
   {
    "id": "cerca-fundo-02",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     -8.5,
     0,
@@ -1117,7 +1117,7 @@
   },
   {
    "id": "cerca-fundo-03",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     -7.5,
     0,
@@ -1133,7 +1133,7 @@
   },
   {
    "id": "cerca-fundo-04",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     -6.5,
     0,
@@ -1149,7 +1149,7 @@
   },
   {
    "id": "cerca-fundo-05",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     -5.5,
     0,
@@ -1165,7 +1165,7 @@
   },
   {
    "id": "cerca-fundo-06",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     -4.5,
     0,
@@ -1181,7 +1181,7 @@
   },
   {
    "id": "cerca-fundo-07",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     -3.5,
     0,
@@ -1197,7 +1197,7 @@
   },
   {
    "id": "cerca-fundo-08",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     -2.5,
     0,
@@ -1213,7 +1213,7 @@
   },
   {
    "id": "cerca-fundo-09",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     -1.5,
     0,
@@ -1229,7 +1229,7 @@
   },
   {
    "id": "cerca-fundo-10",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     -0.5,
     0,
@@ -1245,7 +1245,7 @@
   },
   {
    "id": "cerca-fundo-11",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     0.5,
     0,
@@ -1261,7 +1261,7 @@
   },
   {
    "id": "cerca-fundo-12",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     1.5,
     0,
@@ -1277,7 +1277,7 @@
   },
   {
    "id": "cerca-fundo-13",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     2.5,
     0,
@@ -1293,7 +1293,7 @@
   },
   {
    "id": "cerca-fundo-14",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     3.5,
     0,
@@ -1309,7 +1309,7 @@
   },
   {
    "id": "cerca-fundo-15",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     4.5,
     0,
@@ -1325,7 +1325,7 @@
   },
   {
    "id": "cerca-fundo-16",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     5.5,
     0,
@@ -1341,7 +1341,7 @@
   },
   {
    "id": "cerca-fundo-17",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     6.5,
     0,
@@ -1357,7 +1357,7 @@
   },
   {
    "id": "cerca-fundo-18",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     7.5,
     0,
@@ -1373,7 +1373,7 @@
   },
   {
    "id": "cerca-fundo-19",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     8.5,
     0,
@@ -1389,7 +1389,7 @@
   },
   {
    "id": "cerca-fundo-20",
-   "peca": "cerca.glb",
+   "peca": "cerca-n1.glb",
    "pos": [
     9.5,
     0,
@@ -1422,7 +1422,7 @@
   },
   {
    "id": "portao",
-   "peca": "portao.glb",
+   "peca": "portao-n1.glb",
    "pos": [
     -2.5,
     0,

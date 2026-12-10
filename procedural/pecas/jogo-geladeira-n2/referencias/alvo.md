@@ -1,0 +1,1 @@
+Geladeira branca simples e limpa, 750 por 700 mm de pegada, cerca de 1,7 m, uma porta (freezer interno), um puxador vertical rente, raio médio de 60 mm, sem painel e sem desgaste. Sem imagem de referência (rascunho do jogo).

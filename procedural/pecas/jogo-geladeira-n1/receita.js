@@ -1,5 +1,5 @@
-/* jogo-geladeira-velha — geladeira antiga para o jogo (rascunho, estilo v2 sem quina viva, volume contínuo).
- * Mesma pegada, origem e frente da jogo-geladeira-nova (750 por 700 mm, frente +z). y para cima, chão em y = 0, centro da pegada em x = 0 e z = 0.
+/* jogo-geladeira-n1 — geladeira antiga para o jogo (rascunho, estilo v2 sem quina viva, volume contínuo).
+ * Mesma pegada, origem e frente da jogo-geladeira-n3 (750 por 700 mm, frente +z). y para cima, chão em y = 0, centro da pegada em x = 0 e z = 0.
  * Corpo e porta são um só volume gordinho de cantos bem arredondados (arredondarAresta de 120 mm nas arestas verticais e de cima), tampo limpo,
  * puxador curto e grosso de pontas arredondadas, pezinhos visíveis e um calço de madeira sob o pé da frente à esquerda como único desgaste. */
 const m = (mm) => mm / 1000;
@@ -18,7 +18,7 @@ export const TABELA = {
   pe_altura: 45, pe_lado: 90, pe_recuo: 70, pe_raio: 30,
   calco_altura: 30, calco_lado: 120,
   corpo_altura: 1555, corpo_raio: 120, corpo_raio_base: 60, corpo_paineis: 4,
-  puxador_largura: 70, puxador_altura: 300, puxador_prof: 60, puxador_x: 285, puxador_y: 700, puxador_raio: 28,
+  puxador_largura: 70, puxador_altura: 300, puxador_prof: 60, puxador_x: 210, puxador_y: 700, puxador_raio: 28,
   paineis: 2,
 };
 
@@ -84,7 +84,7 @@ export const MATERIAIS = {
 };
 
 const receita = {
-  meta: { nome: 'jogo-geladeira-velha', desc: 'geladeira antiga low poly de volume contínuo e cantos bem arredondados: porta única, puxador curto e grosso, pezinhos e calço de madeira' },
+  meta: { nome: 'jogo-geladeira-n1', desc: 'geladeira antiga low poly de volume contínuo e cantos bem arredondados: porta única, puxador curto e grosso, pezinhos e calço de madeira' },
   PARAMS: TABELA,
   MATERIAIS,
   ALIASES,

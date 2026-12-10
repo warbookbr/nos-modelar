@@ -1,5 +1,5 @@
-/* jogo-geladeira-nova — geladeira moderna para o jogo (rascunho, estilo v2 sem quina viva, volume contínuo).
- * Mesma pegada, origem e frente da jogo-geladeira-velha (750 por 700 mm, frente +z). y para cima, chão em y = 0, centro da pegada em x = 0 e z = 0.
+/* jogo-geladeira-n3 — geladeira moderna para o jogo (rascunho, estilo v2 sem quina viva, volume contínuo).
+ * Mesma pegada, origem e frente da jogo-geladeira-n1 (750 por 700 mm, frente +z). y para cima, chão em y = 0, centro da pegada em x = 0 e z = 0.
  * Corpo e portas são um só volume de linhas retas (arredondarAresta de 35 mm em todas as arestas); a divisão das portas é um sulco raso (subtrair),
  * o painel azul do dispenser é embutido rente à porta (bolsão subtraído e preenchido), os puxadores são pílulas finas e longas de pontas arredondadas. */
 const m = (mm) => mm / 1000;
@@ -97,7 +97,7 @@ export const MATERIAIS = {
 };
 
 const receita = {
-  meta: { nome: 'jogo-geladeira-nova', desc: 'geladeira moderna low poly de volume contínuo: duas portas por um sulco raso, painel azul embutido, puxadores finos e longos de pontas arredondadas' },
+  meta: { nome: 'jogo-geladeira-n3', desc: 'geladeira moderna low poly de volume contínuo: duas portas por um sulco raso, painel azul embutido, puxadores finos e longos de pontas arredondadas' },
   PARAMS: TABELA,
   MATERIAIS,
   ALIASES,
