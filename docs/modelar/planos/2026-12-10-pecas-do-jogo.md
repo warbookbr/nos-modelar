@@ -67,6 +67,8 @@ Fatia 1 feita em 2026-12-10: `exportar:gltf` aceita `--paleta`, `--orcamento`, `
 
 Fatia 2 feita em 2026-12-10: caixa, garrafa, lata, pacote e fruta em `procedural/pecas/jogo-produtos/`, com GLB e manifesto em `entregas/jogo/` e a folha em `docs/modelar/banco-de-provas/pecas-do-jogo-2026-12-10/fatia2/`; o estilo foi aprovado com as correções registradas na decisão.
 
+Correções da fatia 2 e fatia 3 feitas em 2026-12-10: o pacote ganhou os selos nas pontas (176 triângulos), a caixa trocou a aba pela faixa vermelha (132), a garrafa passou a 8 lados com gargalo (172) e a lata ganhou o aro na borda de cima (192), com a folha em `fatia2-correcoes/`. O carrinho (1.040 triângulos, 77,55 KB), a gôndola (528, 43,8 KB, 18 âncoras) e a caixa registradora (396, 32,0 KB) têm a rodada 1 registrada, com notas 8, 8 e 9 do crítico e as vistas em `fatia3/`. Os defeitos apontados na gôndola e no carrinho são sulcos nas juntas que a medição de contato dá como encostadas, onde o chanfro das duas peças forma um V, e a roda presa ao suporte só pela face, que é a forma do plano. O lote soma 214 KB, e a casa precisa caber em 186 KB para o lote não passar de 400 KB. Os modeladores apontaram três atritos que o processo não pegou sozinho: o worktree de agente nasce da main e não do ramo da sessão, o campo `commit` do manifesto grava o commit anterior ao da peça, e a recusa do nome de parte não diz que o sublinhado é proibido; o cilindro em `eixo: 'x'` posiciona `em` no começo, e não no centro.
+
 ## Fechamento
 
 Preencher ao concluir ou cancelar.

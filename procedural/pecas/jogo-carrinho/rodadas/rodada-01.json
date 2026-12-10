@@ -1,0 +1,1131 @@
+{
+  "formato": "mecanifica.rodada-de-modelagem",
+  "versao": 1,
+  "peca": "jogo-carrinho",
+  "numero": 1,
+  "medidas": {
+    "passou": true,
+    "relatorio": "descrever (veredito), guarda:acervo, guarda:referencial, promessas medidas: ok",
+    "faces": 560,
+    "segundos": 0.3,
+    "cachePorPasso": {
+      "recomecouDoPasso": 0,
+      "total": 70
+    }
+  },
+  "veredito": {
+    "formato": "mecanifica.veredito-de-forma",
+    "versao": 1,
+    "alvo": "sem alvo: a receita não refina esboço aprovado e o pedido não traz imagem de referência",
+    "nota": 8,
+    "defeitos": [
+      {
+        "parte": "montanteFe",
+        "tipo": "uniao",
+        "onde": "topo, contra a face inferior do fundo",
+        "sentido": "afastado",
+        "evidencia": "Nas vistas frontal e direita há uma faixa de fundo de cerca de 4 a 5 mm entre a base do fundo e o topo dos montantes. Vale para os quatro; confirmar por contato."
+      },
+      {
+        "parte": "painelEsquerda",
+        "tipo": "espessura",
+        "onde": "janela passante, cantos e vão",
+        "sentido": "maior",
+        "evidencia": "Vista direita: a janela mede cerca de 540 por 240 mm com cantos cortados em 45°, contra 560 por 260 prometidos. Vale também para painelDireita. Detalhe de acabamento."
+      },
+      {
+        "parte": "rodaFe",
+        "tipo": "uniao",
+        "onde": "face interna da roda contra a lateral do suporte",
+        "sentido": "afastado",
+        "evidencia": "Nas vistas frontal e direita a roda só encosta no bloco pela face lateral, sem eixo ou garfo. Vale para as quatro rodas; baixa confiança, pode ser a forma prometida."
+      }
+    ],
+    "observacao": "Conjunto coerente com o plano: alça atrás, cesto de 900 por 550 mm e chassi de quatro rodas; as dúvidas estão nas junções entre pilar e fundo e entre roda e suporte."
+  },
+  "partes": [
+    {
+      "nome": "fundo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "painelFrente",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "painelTraseira",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "painelEsquerda",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "painelDireita",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "longarinaEsquerda",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "longarinaDireita",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "montanteFe",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "montanteFd",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "montanteTe",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "montanteTd",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "suporteFe",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "suporteFd",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "suporteTe",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "suporteTd",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "rodaFe",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "rodaFd",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "rodaTe",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "rodaTd",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "hasteEsquerda",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "hasteDireita",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "alca",
+      "confere": true,
+      "observacao": ""
+    }
+  ],
+  "atrito": [
+    "o PLANO recusa nome de parte com underscore (letras e digitos) sem a mensagem dizer isso; custou uma volta",
+    "cilindro com eixo x poe o em no comeco do cilindro, nao no centro; a roda saiu interpenetrando o suporte ate corrigir o deslocamento",
+    "o commit do manifesto grava o HEAD de antes do commit da peca, como na fatia 2"
+  ],
+  "notaDePassagem": "Cesto em paineis chamferBox de 22 mm com janela grande por subtrair so nas laterais, sem arame. Rodas ao lado dos suportes (face contra face) para nao haver interpenetracao; alca sobre hastes que terminam em y 982. Cilindros selecionados por alias (lateral e tampas) para nao deixar face orfa.",
+  "receita": {
+    "sha256": "sha256:7de8e38fcbf9a9f81b6c00835873a619ea53147bea057943c19876ab6c645a53",
+    "fontes": "sha256:7de8e38fcbf9a9f81b6c00835873a619ea53147bea057943c19876ab6c645a53",
+    "diferenca": {
+      "primeira": true,
+      "removidas": 0,
+      "acrescentadas": 180,
+      "linhas": [
+        {
+          "tipo": "+",
+          "linha": 1,
+          "texto": "/* jogo-carrinho — carrinho de supermercado cartoon low poly para o jogo educativo (plano 2026-12-10-pecas-do-jogo, fatia 3)."
+        },
+        {
+          "tipo": "+",
+          "linha": 2,
+          "texto": " *"
+        },
+        {
+          "tipo": "+",
+          "linha": 3,
+          "texto": " * Cesto de painéis lisos azuis (fundo, frente, traseira e duas laterais com uma janela grande cada), chassi cinza de duas longarinas sobre"
+        },
+        {
+          "tipo": "+",
+          "linha": 4,
+          "texto": " * quatro suportes de rodízio e quatro montantes que seguram o cesto, quatro rodas grafite e uma alça vermelho tomate sobre duas hastes"
+        },
+        {
+          "tipo": "+",
+          "linha": 5,
+          "texto": " * atrás. Sem marca nem texto, sem grade de arame. O exagero cartoon fica na espessura dos painéis e dos perfis e nos chanfros; a alça"
+        },
+        {
+          "tipo": "+",
+          "linha": 6,
+          "texto": " * fica a 1,0 m do chão."
+        },
+        {
+          "tipo": "+",
+          "linha": 7,
+          "texto": " * Referencial da receita: y para cima, o chão em y = 0, o centro em x = 0 e z = 0; a frente (o lado do cesto) aponta para +z, a alça fica em -z. */"
+        },
+        {
+          "tipo": "+",
+          "linha": 8,
+          "texto": "const m = (mm) => mm / 1000;"
+        },
+        {
+          "tipo": "+",
+          "linha": 9,
+          "texto": "const cap = (t) => t[0].toUpperCase() + t.slice(1);"
+        },
+        {
+          "tipo": "+",
+          "linha": 10,
+          "texto": ""
+        },
+        {
+          "tipo": "+",
+          "linha": 11,
+          "texto": "export const TABELA = {"
+        },
+        {
+          "tipo": "+",
+          "linha": 12,
+          "texto": "  cesto_comprimento: 900, cesto_largura: 550, painel_espessura: 22, fundo_espessura: 22, painel_altura: 480, painel_chanfro: 6,"
+        },
+        {
+          "tipo": "+",
+          "linha": 13,
+          "texto": "  janela_comprimento: 560, janela_altura: 260, janela_base: 100, janela_chanfro: 20,"
+        },
+        {
+          "tipo": "+",
+          "linha": 14,
+          "texto": "  perfil: 44, longarina_y: 110, longarina_altura: 40, longarina_frente: 420, longarina_tras: 500,"
+        },
+        {
+          "tipo": "+",
+          "linha": 15,
+          "texto": "  montante_altura: 180, montante_z_frente: 380, montante_z_tras: 380,"
+        },
+        {
+          "tipo": "+",
+          "linha": 16,
+          "texto": "  suporte_altura: 50, suporte_comprimento: 56, suporte_z_frente: 392, suporte_z_tras: 400,"
+        },
+        {
+          "tipo": "+",
+          "linha": 17,
+          "texto": "  roda_raio: 50, roda_largura: 34, roda_lados: 10,"
+        },
+        {
+          "tipo": "+",
+          "linha": 18,
+          "texto": "  haste_raio: 18, haste_lados: 8, haste_z: 482,"
+        },
+        {
+          "tipo": "+",
+          "linha": 19,
+          "texto": "  alca_altura_centro: 1000, alca_largura: 480, alca_secao: 36, alca_chanfro: 8,"
+        },
+        {
+          "tipo": "+",
+          "linha": 20,
+          "texto": "  chanfro_perfil: 5,"
+        },
+        {
+          "tipo": "+",
+          "linha": 21,
+          "texto": "};"
+        },
+        {
+          "tipo": "+",
+          "linha": 22,
+          "texto": ""
+        },
+        {
+          "tipo": "+",
+          "linha": 23,
+          "texto": "export function derivar(T) {"
+        },
+        {
+          "tipo": "+",
+          "linha": 24,
+          "texto": "  const longarinaTopo = T.longarina_y + T.longarina_altura;"
+        },
+        {
+          "tipo": "+",
+          "linha": 25,
+          "texto": "  const fundoY = longarinaTopo + T.montante_altura;"
+        },
+        {
+          "tipo": "+",
+          "linha": 26,
+          "texto": "  const paredeY = fundoY + T.fundo_espessura;"
+        },
+        {
+          "tipo": "+",
+          "linha": 27,
+          "texto": "  const x = T.cesto_largura / 2;"
+        },
+        {
+          "tipo": "+",
+          "linha": 28,
+          "texto": "  const z = T.cesto_comprimento / 2;"
+        },
+        {
+          "tipo": "+",
+          "linha": 29,
+          "texto": "  const alcaBase = T.alca_altura_centro - T.alca_secao / 2;"
+        },
+        {
+          "tipo": "+",
+          "linha": 30,
+          "texto": "  return {"
+        },
+        {
+          "tipo": "+",
+          "linha": 31,
+          "texto": "    longarinaTopo, fundoY, paredeY, alcaBase,"
+        },
+        {
+          "tipo": "+",
+          "linha": 32,
+          "texto": "    xLongarina: 200,"
+        },
+        {
+          "tipo": "+",
+          "linha": 33,
+          "texto": "    longarinaComprimento: T.longarina_frente + T.longarina_tras,"
+        },
+        {
+          "tipo": "+",
+          "linha": 34,
+          "texto": "    longarinaZ: (T.longarina_frente - T.longarina_tras) / 2,"
+        },
+        {
+          "tipo": "+",
+          "linha": 35,
+          "texto": "    zPainelFrente: z - T.painel_espessura / 2,"
+        },
+        {
+          "tipo": "+",
+          "linha": 36,
+          "texto": "    lateralComprimento: T.cesto_comprimento - 2 * T.painel_espessura,"
+        },
+        {
+          "tipo": "+",
+          "linha": 37,
+          "texto": "    xLateral: x - T.painel_espessura / 2,"
+        },
+        {
+          "tipo": "+",
+          "linha": 38,
+          "texto": "    janelaY: paredeY + T.janela_base,"
+        },
+        {
+          "tipo": "+",
+          "linha": 39,
+          "texto": "    janelaEspessura: T.painel_espessura + 20,"
+        },
+        {
+          "tipo": "+",
+          "linha": 40,
+          "texto": "    suporteBase: T.longarina_y - T.suporte_altura,"
+        },
+        {
+          "tipo": "+",
+          "linha": 41,
+          "texto": "    xRoda: 200 + T.perfil / 2 + T.roda_largura / 2,"
+        },
+        {
+          "tipo": "+",
+          "linha": 42,
+          "texto": "    hasteAltura: alcaBase - longarinaTopo,"
+        },
+        {
+          "tipo": "+",
+          "linha": 43,
+          "texto": "  };"
+        },
+        {
+          "tipo": "+",
+          "linha": 44,
+          "texto": "}"
+        },
+        {
+          "tipo": "+",
+          "linha": 45,
+          "texto": ""
+        },
+        {
+          "tipo": "+",
+          "linha": 46,
+          "texto": "const ID = { fundo: 1, frente: 2, traseira: 3, lateral: 4, janela: 6, longarina: 10, montante: 14, suporte: 20, roda: 30, haste: 40, alca: 50 };"
+        },
+        {
+          "tipo": "+",
+          "linha": 47,
+          "texto": "const RODAS = [['fe', -1, 1], ['fd', 1, 1], ['te', -1, -1], ['td', 1, -1]];"
+        },
+        {
+          "tipo": "+",
+          "linha": 48,
+          "texto": "const aliasRoda = (k) => `roda${cap(k)}`;"
+        },
+        {
+          "tipo": "+",
+          "linha": 49,
+          "texto": "const aliasHaste = (k) => `haste_${k}`;"
+        },
+        {
+          "tipo": "+",
+          "linha": 50,
+          "texto": "const tresFaces = (id) => ({ unir: ["
+        },
+        {
+          "tipo": "+",
+          "linha": 51,
+          "texto": "  { origem: { op: 'cilindro', id } }, { origem: { op: 'cilindro', id, tampa: 'fundo' } }, { origem: { op: 'cilindro', id, tampa: 'topo' } },"
+        },
+        {
+          "tipo": "+",
+          "linha": 52,
+          "texto": "] });"
+        },
+        {
+          "tipo": "+",
+          "linha": 53,
+          "texto": "export const ALIASES = ["
+        },
+        {
+          "tipo": "+",
+          "linha": 54,
+          "texto": "  ...RODAS.map(([k], i) => [aliasRoda(k), tresFaces(ID.roda + i)]),"
+        },
+        {
+          "tipo": "+",
+          "linha": 55,
+          "texto": "  ...[['esquerda', 0], ['direita', 1]].map(([k, i]) => [aliasHaste(k), tresFaces(ID.haste + i)]),"
+        },
+        {
+          "tipo": "+",
+          "linha": 56,
+          "texto": "];"
+        },
+        {
+          "tipo": "+",
+          "linha": 57,
+          "texto": ""
+        },
+        {
+          "tipo": "+",
+          "linha": 58,
+          "texto": "export function gerarPassos(T) {"
+        },
+        {
+          "tipo": "+",
+          "linha": 59,
+          "texto": "  const D = derivar(T);"
+        },
+        {
+          "tipo": "+",
+          "linha": 60,
+          "texto": "  const P = [];"
+        },
+        {
+          "tipo": "+",
+          "linha": 61,
+          "texto": "  const caixa = (id, nome, material, larg, alt, prof, x, y, z, chanfro) => {"
+        },
+        {
+          "tipo": "+",
+          "linha": 62,
+          "texto": "    const sel = { origem: { op: 'chamferBox', id } };"
+        },
+        {
+          "tipo": "+",
+          "linha": 63,
+          "texto": "    P.push(['chamferBox', { origemId: id, larg: m(larg), alt: m(alt), prof: m(prof), chanfro: m(chanfro), em: [m(x), m(y), m(z)] }]);"
+        },
+        {
+          "tipo": "+",
+          "linha": 64,
+          "texto": "    P.push(['parte', { nome, sel }], ['material', { sel, usa: material }]);"
+        },
+        {
+          "tipo": "+",
+          "linha": 65,
+          "texto": "  };"
+        },
+        {
+          "tipo": "+",
+          "linha": 66,
+          "texto": "  const lado = (v) => (v < 0 ? 'esquerda' : 'direita');"
+        },
+        {
+          "tipo": "+",
+          "linha": 67,
+          "texto": ""
+        },
+        {
+          "tipo": "+",
+          "linha": 68,
+          "texto": "  caixa(ID.fundo, 'fundo', 'azul', T.cesto_largura, T.fundo_espessura, T.cesto_comprimento, 0, D.fundoY, 0, T.painel_chanfro);"
+        },
+        {
+          "tipo": "+",
+          "linha": 69,
+          "texto": "  caixa(ID.frente, 'painelFrente', 'azul', T.cesto_largura, T.painel_altura, T.painel_espessura, 0, D.paredeY, D.zPainelFrente, T.painel_chanfro);"
+        },
+        {
+          "tipo": "+",
+          "linha": 70,
+          "texto": "  caixa(ID.traseira, 'painelTraseira', 'azul', T.cesto_largura, T.painel_altura, T.painel_espessura, 0, D.paredeY, -D.zPainelFrente, T.painel_chanfro);"
+        },
+        {
+          "tipo": "+",
+          "linha": 71,
+          "texto": ""
+        },
+        {
+          "tipo": "+",
+          "linha": 72,
+          "texto": "  /* Cada lateral é uma chapa com uma janela grande tirada por `subtrair`; a parte é o resultado da subtração. */"
+        },
+        {
+          "tipo": "+",
+          "linha": 73,
+          "texto": "  for (const [i, s] of [-1, 1].entries()) {"
+        },
+        {
+          "tipo": "+",
+          "linha": 74,
+          "texto": "    const chapa = ID.lateral + i, janela = ID.janela + i, res = ID.janela + 2 + i;"
+        },
+        {
+          "tipo": "+",
+          "linha": 75,
+          "texto": "    P.push(['chamferBox', { origemId: chapa, larg: m(T.painel_espessura), alt: m(T.painel_altura), prof: m(D.lateralComprimento), chanfro: m(T.painel_chanfro), em: [m(s * D.xLateral), m(D.paredeY), 0] }]);"
+        },
+        {
+          "tipo": "+",
+          "linha": 76,
+          "texto": "    P.push(['chamferBox', { origemId: janela, larg: m(D.janelaEspessura), alt: m(T.janela_altura), prof: m(T.janela_comprimento), chanfro: m(T.janela_chanfro), em: [m(s * D.xLateral), m(D.janelaY), 0] }]);"
+        },
+        {
+          "tipo": "+",
+          "linha": 77,
+          "texto": "    const sel = { origem: { op: 'subtrair', id: res } };"
+        },
+        {
+          "tipo": "+",
+          "linha": 78,
+          "texto": "    P.push(['subtrair', { origemId: res, solidos: [{ origem: { op: 'chamferBox', id: chapa } }, { origem: { op: 'chamferBox', id: janela } }] }]);"
+        },
+        {
+          "tipo": "+",
+          "linha": 79,
+          "texto": "    P.push(['parte', { nome: `painel${cap(lado(s))}`, sel }], ['material', { sel, usa: 'azul' }]);"
+        },
+        {
+          "tipo": "+",
+          "linha": 80,
+          "texto": "  }"
+        },
+        {
+          "tipo": "+",
+          "linha": 81,
+          "texto": ""
+        },
+        {
+          "tipo": "+",
+          "linha": 82,
+          "texto": "  for (const [i, s] of [-1, 1].entries()) {"
+        },
+        {
+          "tipo": "+",
+          "linha": 83,
+          "texto": "    caixa(ID.longarina + i, `longarina${cap(lado(s))}`, 'cinza-claro', T.perfil, T.longarina_altura, D.longarinaComprimento, s * D.xLongarina, T.longarina_y, D.longarinaZ, T.chanfro_perfil);"
+        },
+        {
+          "tipo": "+",
+          "linha": 84,
+          "texto": "  }"
+        },
+        {
+          "tipo": "+",
+          "linha": 85,
+          "texto": "  RODAS.forEach(([k, s, f], i) => {"
+        },
+        {
+          "tipo": "+",
+          "linha": 86,
+          "texto": "    const zM = f > 0 ? T.montante_z_frente : -T.montante_z_tras;"
+        },
+        {
+          "tipo": "+",
+          "linha": 87,
+          "texto": "    const zS = f > 0 ? T.suporte_z_frente : -T.suporte_z_tras;"
+        },
+        {
+          "tipo": "+",
+          "linha": 88,
+          "texto": "    caixa(ID.montante + i, `montante${cap(k)}`, 'cinza-claro', T.perfil, T.montante_altura, T.perfil, s * D.xLongarina, D.longarinaTopo, zM, T.chanfro_perfil);"
+        },
+        {
+          "tipo": "+",
+          "linha": 89,
+          "texto": "    caixa(ID.suporte + i, `suporte${cap(k)}`, 'cinza-claro', T.perfil, T.suporte_altura, T.suporte_comprimento, s * D.xLongarina, D.suporteBase, zS, T.chanfro_perfil);"
+        },
+        {
+          "tipo": "+",
+          "linha": 90,
+          "texto": "    P.push(['cilindro', { origemId: ID.roda + i, raio: m(T.roda_raio), altura: m(T.roda_largura), lados: T.roda_lados, eixo: 'x', em: [m(s * D.xRoda- T.roda_largura / 2), m(T.roda_raio), m(zS)] }]);"
+        },
+        {
+          "tipo": "+",
+          "linha": 91,
+          "texto": "    P.push(['parte', { nome: `roda${cap(k)}`, sel: { alias: aliasRoda(k) } }], ['material', { sel: { alias: aliasRoda(k) }, usa: 'grafite' }]);"
+        },
+        {
+          "tipo": "+",
+          "linha": 92,
+          "texto": "  });"
+        },
+        {
+          "tipo": "+",
+          "linha": 93,
+          "texto": "  [-1, 1].forEach((s, i) => {"
+        },
+        {
+          "tipo": "+",
+          "linha": 94,
+          "texto": "    P.push(['cilindro', { origemId: ID.haste + i, raio: m(T.haste_raio), altura: m(D.hasteAltura), lados: T.haste_lados, em: [m(s * D.xLongarina), m(D.longarinaTopo), m(-T.haste_z)] }]);"
+        },
+        {
+          "tipo": "+",
+          "linha": 95,
+          "texto": "    P.push(['parte', { nome: `haste${cap(lado(s))}`, sel: { alias: aliasHaste(lado(s)) } }], ['material', { sel: { alias: aliasHaste(lado(s)) }, usa: 'cinza-claro' }]);"
+        },
+        {
+          "tipo": "+",
+          "linha": 96,
+          "texto": "  });"
+        },
+        {
+          "tipo": "+",
+          "linha": 97,
+          "texto": "  caixa(ID.alca, 'alca', 'vermelho-tomate', T.alca_largura, T.alca_secao, T.alca_secao, 0, D.alcaBase, -T.haste_z, T.alca_chanfro);"
+        },
+        {
+          "tipo": "+",
+          "linha": 98,
+          "texto": "  return P;"
+        },
+        {
+          "tipo": "+",
+          "linha": 99,
+          "texto": "}"
+        },
+        {
+          "tipo": "+",
+          "linha": 100,
+          "texto": ""
+        },
+        {
+          "tipo": "+",
+          "linha": 101,
+          "texto": "export const MATERIAIS = {"
+        },
+        {
+          "tipo": "+",
+          "linha": 102,
+          "texto": "  azul: { tipo: 'liso', cor: '#4F7CAC' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 103,
+          "texto": "  'cinza-claro': { tipo: 'liso', cor: '#D9D9D9' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 104,
+          "texto": "  grafite: { tipo: 'liso', cor: '#4A4A4A' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 105,
+          "texto": "  'vermelho-tomate': { tipo: 'liso', cor: '#E06C5A' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 106,
+          "texto": "};"
+        },
+        {
+          "tipo": "+",
+          "linha": 107,
+          "texto": ""
+        },
+        {
+          "tipo": "+",
+          "linha": 108,
+          "texto": "const CANTOS = ['Fe', 'Fd', 'Te', 'Td'];"
+        },
+        {
+          "tipo": "+",
+          "linha": 109,
+          "texto": "const LONGARINA = { Fe: 'Esquerda', Te: 'Esquerda', Fd: 'Direita', Td: 'Direita' };"
+        },
+        {
+          "tipo": "+",
+          "linha": 110,
+          "texto": "const CONTATOS = ["
+        },
+        {
+          "tipo": "+",
+          "linha": 111,
+          "texto": "  ...['Frente', 'Traseira', 'Esquerda', 'Direita'].map((n) => ({ par: ['fundo', `painel${n}`], motivo: `o painel ${n.toLowerCase()} assenta na face de cima do fundo, em y 352` })),"
+        },
+        {
+          "tipo": "+",
+          "linha": 112,
+          "texto": "  ...['Esquerda', 'Direita'].flatMap((l) => ['Frente', 'Traseira'].map((n) => ({ par: [`painel${n}`, `painel${l}`], motivo: `a lateral ${l.toLowerCase()} encosta no painel ${n.toLowerCase()}, em z 428` }))),"
+        },
+        {
+          "tipo": "+",
+          "linha": 113,
+          "texto": "  ...CANTOS.flatMap((c) => ["
+        },
+        {
+          "tipo": "+",
+          "linha": 114,
+          "texto": "    { par: [`longarina${LONGARINA[c]}`, `montante${c}`], motivo: 'o montante assenta no topo da longarina, em y 150' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 115,
+          "texto": "    { par: [`montante${c}`, 'fundo'], motivo: 'o montante sustenta o fundo, em y 330' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 116,
+          "texto": "    { par: [`longarina${LONGARINA[c]}`, `suporte${c}`], motivo: 'o suporte do rodízio fica sob a longarina, em y 110' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 117,
+          "texto": "    { par: [`suporte${c}`, `roda${c}`], motivo: 'a roda encosta na face de fora do suporte, em x 222' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 118,
+          "texto": "  ]),"
+        },
+        {
+          "tipo": "+",
+          "linha": 119,
+          "texto": "  ...['Esquerda', 'Direita'].flatMap((l) => ["
+        },
+        {
+          "tipo": "+",
+          "linha": 120,
+          "texto": "    { par: [`longarina${l}`, `haste${l}`], motivo: 'a haste nasce no topo da longarina, em y 150' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 121,
+          "texto": "    { par: [`haste${l}`, 'alca'], motivo: 'a alça assenta no topo da haste, em y 982' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 122,
+          "texto": "  ]),"
+        },
+        {
+          "tipo": "+",
+          "linha": 123,
+          "texto": "];"
+        },
+        {
+          "tipo": "+",
+          "linha": 124,
+          "texto": ""
+        },
+        {
+          "tipo": "+",
+          "linha": 125,
+          "texto": "const receita = {"
+        },
+        {
+          "tipo": "+",
+          "linha": 126,
+          "texto": "  meta: { nome: 'jogo-carrinho', desc: 'carrinho de supermercado cartoon low poly: cesto azul de painéis lisos com janela nas laterais, chassi cinza, quatro rodas grafite e alça vermelho tomate a 1,0 m' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 127,
+          "texto": "  PARAMS: TABELA,"
+        },
+        {
+          "tipo": "+",
+          "linha": 128,
+          "texto": "  MATERIAIS,"
+        },
+        {
+          "tipo": "+",
+          "linha": 129,
+          "texto": "  ALIASES,"
+        },
+        {
+          "tipo": "+",
+          "linha": 130,
+          "texto": "  TOPO: {"
+        },
+        {
+          "tipo": "+",
+          "linha": 131,
+          "texto": "    origem: 'chão entre as quatro rodas, no meio da largura; y para cima',"
+        },
+        {
+          "tipo": "+",
+          "linha": 132,
+          "texto": "    frenteDaPeca: '+z',"
+        },
+        {
+          "tipo": "+",
+          "linha": 133,
+          "texto": "    'ancora-cesto': [0, m(derivar(TABELA).paredeY), 0],"
+        },
+        {
+          "tipo": "+",
+          "linha": 134,
+          "texto": "    'ancora-alca': [0, m(TABELA.alca_altura_centro), -m(TABELA.haste_z)],"
+        },
+        {
+          "tipo": "+",
+          "linha": 135,
+          "texto": "  },"
+        },
+        {
+          "tipo": "+",
+          "linha": 136,
+          "texto": "  PLANO: {"
+        },
+        {
+          "tipo": "+",
+          "linha": 137,
+          "texto": "    objeto: 'carrinho de supermercado de cesto de 900 por 550 mm em painéis lisos, chassi com quatro rodízios simples e alça reta a 1,0 m do chão, atrás',"
+        },
+        {
+          "tipo": "+",
+          "linha": 138,
+          "texto": "    referencias: ['referencias/alvo.md'],"
+        },
+        {
+          "tipo": "+",
+          "linha": 139,
+          "texto": "    escala: { medida: 'altura da alça', milimetros: 1000 },"
+        },
+        {
+          "tipo": "+",
+          "linha": 140,
+          "texto": "    partes: ["
+        },
+        {
+          "tipo": "+",
+          "linha": 141,
+          "texto": "      { nome: 'fundo', forma: 'placa de 550 por 22 por 900 mm com quinas chanfradas, em y 330 a 352', tecnica: 'chamferBox' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 142,
+          "texto": "      { nome: 'painelFrente', forma: 'painel liso de 550 por 480 por 22 mm sobre o fundo, em +Z', tecnica: 'chamferBox' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 143,
+          "texto": "      { nome: 'painelTraseira', forma: 'painel liso de 550 por 480 por 22 mm sobre o fundo, em -Z', tecnica: 'chamferBox' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 144,
+          "texto": "      { nome: 'painelEsquerda', forma: 'painel liso de 22 por 480 por 856 mm em -X, com uma janela passante grande de 560 por 260 mm', tecnica: 'chamferBox e subtrair' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 145,
+          "texto": "      { nome: 'painelDireita', forma: 'painel liso de 22 por 480 por 856 mm em +X, com uma janela passante grande de 560 por 260 mm', tecnica: 'chamferBox e subtrair' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 146,
+          "texto": "      { nome: 'longarinaEsquerda', forma: 'barra de 44 por 40 por 920 mm em -X, de z -500 a +420', tecnica: 'chamferBox' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 147,
+          "texto": "      { nome: 'longarinaDireita', forma: 'barra de 44 por 40 por 920 mm em +X, de z -500 a +420', tecnica: 'chamferBox' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 148,
+          "texto": "      { nome: 'montanteFe', forma: 'pilar de 44 por 180 por 44 mm entre a longarina e o fundo, frente esquerda', tecnica: 'chamferBox' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 149,
+          "texto": "      { nome: 'montanteFd', forma: 'pilar de 44 por 180 por 44 mm entre a longarina e o fundo, frente direita', tecnica: 'chamferBox' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 150,
+          "texto": "      { nome: 'montanteTe', forma: 'pilar de 44 por 180 por 44 mm entre a longarina e o fundo, traseira esquerda', tecnica: 'chamferBox' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 151,
+          "texto": "      { nome: 'montanteTd', forma: 'pilar de 44 por 180 por 44 mm entre a longarina e o fundo, traseira direita', tecnica: 'chamferBox' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 152,
+          "texto": "      { nome: 'suporteFe', forma: 'bloco de 44 por 50 por 56 mm sob a longarina, garfo do rodízio frente esquerda', tecnica: 'chamferBox' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 153,
+          "texto": "      { nome: 'suporteFd', forma: 'bloco de 44 por 50 por 56 mm sob a longarina, garfo do rodízio frente direita', tecnica: 'chamferBox' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 154,
+          "texto": "      { nome: 'suporteTe', forma: 'bloco de 44 por 50 por 56 mm sob a longarina, garfo do rodízio traseira esquerda', tecnica: 'chamferBox' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 155,
+          "texto": "      { nome: 'suporteTd', forma: 'bloco de 44 por 50 por 56 mm sob a longarina, garfo do rodízio traseira direita', tecnica: 'chamferBox' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 156,
+          "texto": "      { nome: 'rodaFe', forma: 'cilindro de 10 lados, 100 mm de diâmetro e 34 mm de largura, eixo em x, ao lado do suporte, frente esquerda', tecnica: 'cilindro' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 157,
+          "texto": "      { nome: 'rodaFd', forma: 'cilindro de 10 lados, 100 mm de diâmetro e 34 mm de largura, eixo em x, ao lado do suporte, frente direita', tecnica: 'cilindro' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 158,
+          "texto": "      { nome: 'rodaTe', forma: 'cilindro de 10 lados, 100 mm de diâmetro e 34 mm de largura, eixo em x, ao lado do suporte, traseira esquerda', tecnica: 'cilindro' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 159,
+          "texto": "      { nome: 'rodaTd', forma: 'cilindro de 10 lados, 100 mm de diâmetro e 34 mm de largura, eixo em x, ao lado do suporte, traseira direita', tecnica: 'cilindro' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 160,
+          "texto": "      { nome: 'hasteEsquerda', forma: 'cilindro de 8 lados e 36 mm de diâmetro, da longarina até a alça, em z -482', tecnica: 'cilindro' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 161,
+          "texto": "      { nome: 'hasteDireita', forma: 'cilindro de 8 lados e 36 mm de diâmetro, da longarina até a alça, em z -482', tecnica: 'cilindro' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 162,
+          "texto": "      { nome: 'alca', forma: 'barra reta de 480 por 36 por 36 mm centrada em y 1000 e z -482', tecnica: 'chamferBox' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 163,
+          "texto": "    ],"
+        },
+        {
+          "tipo": "+",
+          "linha": 164,
+          "texto": "    criteriosDeReprovacao: ["
+        },
+        {
+          "tipo": "+",
+          "linha": 165,
+          "texto": "      'grade de arame ou um cilindro por arame no cesto',"
+        },
+        {
+          "tipo": "+",
+          "linha": 166,
+          "texto": "      'alça fora de y 1000 no centro',"
+        },
+        {
+          "tipo": "+",
+          "linha": 167,
+          "texto": "      'a alça do lado +Z',"
+        },
+        {
+          "tipo": "+",
+          "linha": 168,
+          "texto": "      'cesto fora de 900 por 550 mm',"
+        },
+        {
+          "tipo": "+",
+          "linha": 169,
+          "texto": "      'parte aberta ou flutuando',"
+        },
+        {
+          "tipo": "+",
+          "linha": 170,
+          "texto": "      'mais de quatro cores',"
+        },
+        {
+          "tipo": "+",
+          "linha": 171,
+          "texto": "      'texto, marca ou logotipo',"
+        },
+        {
+          "tipo": "+",
+          "linha": 172,
+          "texto": "      'mais de 2000 triângulos',"
+        },
+        {
+          "tipo": "+",
+          "linha": 173,
+          "texto": "    ],"
+        },
+        {
+          "tipo": "+",
+          "linha": 174,
+          "texto": "  },"
+        },
+        {
+          "tipo": "+",
+          "linha": 175,
+          "texto": "  contatos: CONTATOS,"
+        },
+        {
+          "tipo": "+",
+          "linha": 176,
+          "texto": "  get PASSOS() { return gerarPassos(this.PARAMS); },"
+        },
+        {
+          "tipo": "+",
+          "linha": 177,
+          "texto": "};"
+        },
+        {
+          "tipo": "+",
+          "linha": 178,
+          "texto": ""
+        },
+        {
+          "tipo": "+",
+          "linha": 179,
+          "texto": "export default receita;"
+        },
+        {
+          "tipo": "+",
+          "linha": 180,
+          "texto": ""
+        }
+      ],
+      "cortada": false
+    }
+  },
+  "registradaEm": "2026-12-10T11:44:37.638Z",
+  "facesFinas": {
+    "total": 0,
+    "porParte": {}
+  },
+  "impressaoDasPartes": {
+    "malhas": {
+      "alca": "ea340c1fc28fb7e8e5efc07d59cbf2bbda6b220621512f64dba709465932ee8c",
+      "fundo": "3f0c89439657268383fb9183dea25f29909f69cd48341d9ee36e44876c17dc86",
+      "hasteDireita": "1a9aff3e9c8b88c55d47a9bb47597322528f7616ddb2c3ef5e90f25caec02bfc",
+      "hasteEsquerda": "d392a2d306193fa4122e8da04239c04296a69e18622b77cb5517dc031e8ef334",
+      "longarinaDireita": "aa77cba272e0442977540c88ff87b88f7437f29ef96c903a28d281742790a490",
+      "longarinaEsquerda": "f29a896973457d7d03e6c59e321cdfb78644f189ac67b060e146f917d04f72bd",
+      "montanteFd": "020bf340ea6eae48c70a0266db2e29c1c1c3cbd3577881c745148948da932d12",
+      "montanteFe": "9c62c857c66d058efef5a8d6b3c4108232f078a0d4f28d469bb25250997ade83",
+      "montanteTd": "ed200713f5f0ae011dc672d2c8d4a2e80234b499b07630ce08c134285c04e75b",
+      "montanteTe": "6ab3342b430246ad9ec375514e325d189a3b3c081380d7cbf2272b3351d900d1",
+      "painelDireita": "deb36383753fe1c88778381bac1887b32ada4a08bf4455c7259680f2226baf6d",
+      "painelEsquerda": "7774211c910da3aab69a0092bc17e07a7f86db1f41139d4f56b18cc9d741e68a",
+      "painelFrente": "04c5ec14972ef944fed4bf4d995e5bd1096326ae7e9a9d5472ee2859aef0e030",
+      "painelTraseira": "4a642fc5c456d0f6116ac20ee235d7dcb9123b37d55d7d96b78b751714c331b7",
+      "rodaFd": "0e2896485541869a389aa6fce1a6e47352462ff3ff20800c8b1ea45fe4d2ab78",
+      "rodaFe": "e03a4736be1677915ddf1b68a12c54fa86e8f3e5d7c81097f24afd47872627cb",
+      "rodaTd": "d9d4087a3f83b3232e1a777972ccd511fc5f54eaa14c4cb520dc8551142f766d",
+      "rodaTe": "c315bc874d407cdf5343d35c4d676b1e951b4351b39b52f1e1e3836aa09d6bf0",
+      "suporteFd": "6e563118686d598188006c0b95332b86c02f72dbc1d7db03779550e75ba12c0d",
+      "suporteFe": "14b333643a73ffcb8d0a0d4f01374d650252097ac1a321b3729b1707d6cf857a",
+      "suporteTd": "5826a0ed3be2a153f3c447e70de9d2e6ee4e3cfcee3e84749282e4c4122588f1",
+      "suporteTe": "00b40105965f18d8b8270cdaca3f919eadbac07d905f5c5f5ad8d2279d13750f"
+    },
+    "promessas": {
+      "alca": "fa1ce1d76ac491ecb383dd1f38b0b446e67d40df9d05c4fd0716f464e5fcc682",
+      "fundo": "888d620f73589dc26423b4a251915d8ee846ac2fa792d9e32d4d3b64e2e0f7a4",
+      "hasteDireita": "86fa127778c7fbe172e12a193720ffaf0a7d37d314fab8ec96cc1f42586d3f1c",
+      "hasteEsquerda": "41929e37e6e408a75c194ec25e64f9f6a180cda306c20d29a9cb3611c9e86cb4",
+      "longarinaDireita": "05ce0308205084e6d537a679152f7f2c56ab55cba680f8f4b2d2136b6c29f361",
+      "longarinaEsquerda": "fbccb4054e6adcbdcb3cfd8ed7bec2a2276096f8769126c61fcc18a0f2310a2c",
+      "montanteFd": "02b0fe1eb64a3b89aa82ab7dddbe81b3f473f8e74fcd8087b957fec77c7f4cb8",
+      "montanteFe": "c3f71b048afbf5274a8663ba5c99b84066986c511c03dc566944c48bce8cd870",
+      "montanteTd": "dbfbca3f43f079f6eaae5fb02ae00a51ec62608d731f254a34dccfa341d443c4",
+      "montanteTe": "7cf96178a7c08b81b9ef0e6ef5f9df28b66774587510007865ec4703d4b38161",
+      "painelDireita": "a62d98e71f7f253cc301ad209b10db71f580a63f8e70333fe90e0c588a2771f4",
+      "painelEsquerda": "0676ebb3e9dc288825b94e4690bb4e79ff858380d6c40487350503b97ce46012",
+      "painelFrente": "31377a5541b120e53d1f8cace1b0bb7a93ab201bbcd8458fc3c09dc11406271e",
+      "painelTraseira": "2513c6a77054b5729fb29646e32fdd5c16a0e46b550b2f4ab0a94823a9c4dc30",
+      "rodaFd": "32675c5880a63b5e8d7d2eb969756f6250ac6a91177423ad15eeccb288749096",
+      "rodaFe": "65b08563250f911dcfe7068837aad9fce98cc524f88f1e897fd440ae567ffa79",
+      "rodaTd": "817f029f54bad0240c284faede69d4997733058871080d90555c9fc25a79fdb7",
+      "rodaTe": "dce65be3883593ba831fb145a34471a1071cc06b41c66bf8f2b2ff7aa8259b77",
+      "suporteFd": "fdb2fe73e0d28577ac1cd997170c5c31644882ca25acd9c9ca8496e197b7fdef",
+      "suporteFe": "9e881042d0d5156a7ca12c8ddca2e91c1993dab0b5c7b53fa23d08fb273ee155",
+      "suporteTd": "be9c598a3d2be8b7a7fb208bdaed3e68c0e005400a6638f62a39fd922e76e1bf",
+      "suporteTe": "a6c40373bdbc5b9635c447cb428509c02b3df11067592b6fb8628c4d3c05d53f"
+    }
+  }
+}
