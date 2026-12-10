@@ -1,0 +1,142 @@
+/* jogo-gondola — gôndola de supermercado para o jogo (plano 2026-12-10-pecas-do-jogo, fatia 3).
+ *
+ * Gôndola de um lado só, low poly cartoon, de 1200 por 1600 por 500 mm: base e rodapé, duas laterais, painel de fundo, topo e três
+ * prateleiras (tabuleiro e borda frontal) com seis posições de produto cada. Referencial da receita: y para cima, o chão em y = 0,
+ * o centro em x = 0 e z = 0; a frente, de onde se pegam os produtos, aponta para +z. A prateleira 1 é a de baixo; as posições 01 a 06
+ * vão da esquerda para a direita olhando de frente. */
+const m = (mm) => mm / 1000;
+
+export const TABELA = {
+  largura: 1200, altura: 1600, profundidade: 500,
+  base_altura: 100, base_chanfro: 16,
+  rodape_altura: 80, rodape_espessura: 30, rodape_recuo: 20, rodape_chanfro: 6,
+  lateral_espessura: 40, lateral_chanfro: 8,
+  topo_altura: 60, topo_chanfro: 10,
+  painel_espessura: 24, painel_chanfro: 4,
+  prateleira_1_topo: 400, prateleira_passo: 400,
+  tabuleiro_espessura: 30, tabuleiro_chanfro: 5,
+  borda_espessura: 24, borda_altura: 55, borda_chanfro: 4,
+  produto_passo: 180, produto_recuo: 90,
+};
+
+export function derivar(T) {
+  const larguraUtil = T.largura - 2 * T.lateral_espessura;
+  const alturaMiolo = T.altura - T.base_altura - T.topo_altura;
+  const zFrente = T.profundidade / 2;
+  const zFundo = -T.profundidade / 2 + T.painel_espessura;
+  const tabuleiroProfundidade = zFrente - T.borda_espessura - zFundo;
+  const prateleiras = [0, 1, 2].map((i) => {
+    const topo = T.prateleira_1_topo + i * T.prateleira_passo;
+    return { topo, baseTabuleiro: topo - T.tabuleiro_espessura };
+  });
+  return {
+    larguraUtil, alturaMiolo, zFrente, zFundo, tabuleiroProfundidade, prateleiras,
+    lateralX: (T.largura - T.lateral_espessura) / 2,
+    painelZ: -T.profundidade / 2 + T.painel_espessura / 2,
+    tabuleiroZ: (zFundo + zFrente - T.borda_espessura) / 2,
+    bordaZ: zFrente - T.borda_espessura / 2,
+    rodapeZ: zFrente - T.rodape_recuo - T.rodape_espessura / 2,
+    produtoZ: T.produto_recuo,
+    produtoX: [0, 1, 2, 3, 4, 5].map((j) => (j - 2.5) * T.produto_passo),
+  };
+}
+
+export function gerarPassos(T) {
+  const D = derivar(T);
+  const passos = [];
+  let id = 0;
+  const caixa = (nome, larg, alt, prof, chanfro, em, material) => {
+    id += 1;
+    const sel = { origem: { op: 'chamferBox', id } };
+    passos.push(['chamferBox', { origemId: id, larg: m(larg), alt: m(alt), prof: m(prof), chanfro: m(chanfro), em: [m(em[0]), m(em[1]), m(em[2])] }]);
+    passos.push(['parte', { nome, sel }], ['material', { sel, usa: material }]);
+  };
+  caixa('base', T.largura, T.base_altura, T.profundidade, T.base_chanfro, [0, 0, 0], 'cinza-claro');
+  caixa('rodape', T.largura - 2 * T.lateral_espessura, T.rodape_altura, T.rodape_espessura, T.rodape_chanfro, [0, T.base_altura, D.rodapeZ], 'cinza-claro');
+  caixa('lateralesq', T.lateral_espessura, D.alturaMiolo, T.profundidade, T.lateral_chanfro, [-D.lateralX, T.base_altura, 0], 'branco-quente');
+  caixa('lateraldir', T.lateral_espessura, D.alturaMiolo, T.profundidade, T.lateral_chanfro, [D.lateralX, T.base_altura, 0], 'branco-quente');
+  caixa('painel', D.larguraUtil, D.alturaMiolo, T.painel_espessura, T.painel_chanfro, [0, T.base_altura, D.painelZ], 'branco-quente');
+  caixa('topo', T.largura, T.topo_altura, T.profundidade, T.topo_chanfro, [0, T.altura - T.topo_altura, 0], 'branco-quente');
+  D.prateleiras.forEach((p, i) => {
+    caixa(`tabuleiro${i + 1}`, D.larguraUtil, T.tabuleiro_espessura, D.tabuleiroProfundidade, T.tabuleiro_chanfro, [0, p.baseTabuleiro, D.tabuleiroZ], 'cinza-claro');
+    caixa(`borda${i + 1}`, D.larguraUtil, T.borda_altura, T.borda_espessura, T.borda_chanfro, [0, p.baseTabuleiro, D.bordaZ], 'laranja');
+  });
+  return passos;
+}
+
+export const MATERIAIS = {
+  'branco-quente': { tipo: 'liso', cor: '#FBF7F0' },
+  'cinza-claro': { tipo: 'liso', cor: '#D9D9D9' },
+  laranja: { tipo: 'liso', cor: '#F2A65A' },
+};
+
+function ancoras(T) {
+  const D = derivar(T);
+  const a = {};
+  D.prateleiras.forEach((p, i) => D.produtoX.forEach((x, j) => {
+    a[`ancora-prateleira-${i + 1}-${String(j + 1).padStart(2, '0')}`] = [m(x), m(p.topo), m(D.produtoZ)];
+  }));
+  return a;
+}
+
+const receita = {
+  meta: { nome: 'jogo-gondola', desc: 'gôndola de supermercado low poly cartoon: três prateleiras de seis posições, base com rodapé, painel de fundo, laterais e topo' },
+  PARAMS: TABELA,
+  MATERIAIS,
+  TOPO: {
+    origem: 'chão sob a gôndola, no meio da largura e da profundidade; y para cima',
+    frenteDaPeca: '+z',
+    ...ancoras(TABELA),
+  },
+  PLANO: {
+    objeto: 'gôndola de supermercado de um lado só, de 1200 por 1600 por 500 mm, com três prateleiras de seis posições de produto',
+    referencias: ['referencias/alvo.md'],
+    escala: { medida: 'altura da gôndola', milimetros: 1600 },
+    partes: [
+      { nome: 'base', forma: 'bloco de 1200 por 100 por 500 mm com cantos chanfrados', tecnica: 'chamferBox' },
+      { nome: 'rodape', forma: 'faixa de 1120 por 80 por 30 mm sobre a base, recuada 20 mm da frente', tecnica: 'chamferBox' },
+      { nome: 'lateralesq', forma: 'painel de 40 por 1440 por 500 mm na esquerda', tecnica: 'chamferBox' },
+      { nome: 'lateraldir', forma: 'painel de 40 por 1440 por 500 mm na direita', tecnica: 'chamferBox' },
+      { nome: 'painel', forma: 'painel de fundo de 1120 por 1440 por 24 mm entre as laterais', tecnica: 'chamferBox' },
+      { nome: 'topo', forma: 'tampo de 1200 por 60 por 500 mm', tecnica: 'chamferBox' },
+      { nome: 'tabuleiro1', forma: 'tabuleiro de 1120 por 30 mm com topo em y 400', tecnica: 'chamferBox' },
+      { nome: 'borda1', forma: 'borda frontal de 55 mm de altura e 24 mm de espessura, em laranja', tecnica: 'chamferBox' },
+      { nome: 'tabuleiro2', forma: 'tabuleiro de 1120 por 30 mm com topo em y 800', tecnica: 'chamferBox' },
+      { nome: 'borda2', forma: 'borda frontal de 55 mm de altura e 24 mm de espessura, em laranja', tecnica: 'chamferBox' },
+      { nome: 'tabuleiro3', forma: 'tabuleiro de 1120 por 30 mm com topo em y 1200', tecnica: 'chamferBox' },
+      { nome: 'borda3', forma: 'borda frontal de 55 mm de altura e 24 mm de espessura, em laranja', tecnica: 'chamferBox' },
+    ],
+    criteriosDeReprovacao: [
+      'altura, largura ou fundo diferentes de 1600, 1200 e 500 mm',
+      'vão acima de um tabuleiro menor que 300 mm',
+      'menos de três prateleiras ou de 18 âncoras',
+      'uma âncora fora da superfície do tabuleiro',
+      'mais de três cores, ou cor fora da paleta',
+      'marca, texto ou logotipo',
+    ],
+  },
+  contatos: [
+    { par: ['base', 'rodape'], motivo: 'o rodapé assenta na face de cima da base, em y 100' },
+    { par: ['base', 'lateralesq'], motivo: 'a lateral assenta na face de cima da base' },
+    { par: ['base', 'lateraldir'], motivo: 'a lateral assenta na face de cima da base' },
+    { par: ['base', 'painel'], motivo: 'o painel assenta na face de cima da base' },
+    { par: ['topo', 'lateralesq'], motivo: 'o topo assenta sobre a lateral, em y 1540' },
+    { par: ['topo', 'lateraldir'], motivo: 'o topo assenta sobre a lateral, em y 1540' },
+    { par: ['topo', 'painel'], motivo: 'o topo assenta sobre o painel, em y 1540' },
+    { par: ['painel', 'lateralesq'], motivo: 'o painel encosta na face interna da lateral esquerda, em x -560' },
+    { par: ['painel', 'lateraldir'], motivo: 'o painel encosta na face interna da lateral direita, em x 560' },
+    { par: ['rodape', 'lateralesq'], motivo: 'o rodapé vai de uma lateral à outra e encosta na face interna esquerda' },
+    { par: ['rodape', 'lateraldir'], motivo: 'o rodapé vai de uma lateral à outra e encosta na face interna direita' },
+    ...[1, 2, 3].flatMap((n) => [
+      { par: [`borda${n}`, 'lateralesq'], motivo: 'a borda vai de uma lateral à outra e encosta na face interna esquerda' },
+      { par: [`borda${n}`, 'lateraldir'], motivo: 'a borda vai de uma lateral à outra e encosta na face interna direita' },
+      { par: [`tabuleiro${n}`, 'painel'], motivo: 'o tabuleiro encosta na frente do painel de fundo, em z -226' },
+      { par: [`tabuleiro${n}`, 'lateralesq'], motivo: 'o tabuleiro encosta na face interna da lateral esquerda' },
+      { par: [`tabuleiro${n}`, 'lateraldir'], motivo: 'o tabuleiro encosta na face interna da lateral direita' },
+      { par: [`tabuleiro${n}`, `borda${n}`], motivo: 'a borda continua o tabuleiro na frente, em z 226' },
+    ]),
+  ],
+  get PASSOS() { return gerarPassos(this.PARAMS); },
+};
+
+export default receita;

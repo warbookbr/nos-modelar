@@ -1,0 +1,707 @@
+{
+  "formato": "mecanifica.rodada-de-modelagem",
+  "versao": 1,
+  "peca": "jogo-caixa-registradora",
+  "numero": 1,
+  "medidas": {
+    "passou": true,
+    "relatorio": "descrever (veredito), guarda:acervo, guarda:referencial: ok",
+    "faces": 234,
+    "segundos": 0.18,
+    "cachePorPasso": {
+      "recomecouDoPasso": 0,
+      "total": 27
+    }
+  },
+  "veredito": {
+    "formato": "mecanifica.veredito-de-forma",
+    "versao": 1,
+    "alvo": "sem alvo: a receita não refina um esboço aprovado e o pedido não traz imagem de referência",
+    "nota": 9,
+    "defeitos": [],
+    "observacao": "Sem alvo e sem escala nas imagens: a forma de cada parte bate com a prometida, mas as dimensões de 1840 por 640 mm só foram avaliadas por proporção, e o ensacamento tem contraste mínimo com o tampo."
+  },
+  "partes": [
+    {
+      "nome": "corpo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "tampo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "calha",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "esteira",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "registradora",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "gaveta",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "haste",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "monitor",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "ensacamento",
+      "confere": true,
+      "observacao": ""
+    }
+  ],
+  "atrito": [
+    "o worktree nasceu sem procedural/pecas/jogo-produtos e tools/fixtures/jogo; o merge --ff-only respondeu 'Already up to date' e os arquivos apareceram, depois de eu ter restaurado e apagado cópias por git restore",
+    "o campo commit do manifesto sai com o hash do HEAD anterior ao commit da peça (989206ef3), e não o do commit que a inclui"
+  ],
+  "notaDePassagem": "Balcão centrado pelo tampo (1840 por 640 mm), para a origem do chão não deslocar nada e as âncoras do TOPO valerem no GLB. A gaveta fica rente à borda −Z do tampo e a registradora assenta ao lado da gaveta, para o operador ficar do lado −Z. O ensacamento encosta na face +x da registradora. Cinco cores só: a gaveta vermelha é o destaque.",
+  "receita": {
+    "sha256": "sha256:9a50e6b3efc1cec5ef3b5c021d4a054887a4db74b964511805347c9c723dcc40",
+    "fontes": "sha256:9a50e6b3efc1cec5ef3b5c021d4a054887a4db74b964511805347c9c723dcc40",
+    "diferenca": {
+      "primeira": true,
+      "removidas": 0,
+      "acrescentadas": 118,
+      "linhas": [
+        {
+          "tipo": "+",
+          "linha": 1,
+          "texto": "/* jogo-caixa-registradora — balcão de caixa de supermercado com esteira, para o jogo (plano 2026-12-10-pecas-do-jogo, fatia 3)."
+        },
+        {
+          "tipo": "+",
+          "linha": 2,
+          "texto": " *"
+        },
+        {
+          "tipo": "+",
+          "linha": 3,
+          "texto": " * Balcão de 1800 por 600 mm com o tampo a 900 mm, low poly cartoon: corpo branco quente, tampo areia mais grosso e saliente, esteira grafite"
+        },
+        {
+          "tipo": "+",
+          "linha": 4,
+          "texto": " * sobre uma calha cinza com as pontas chanfradas, registradora cinza com gaveta vermelha e monitor simples junto à borda do operador e,"
+        },
+        {
+          "tipo": "+",
+          "linha": 5,
+          "texto": " * no fim, um espaço de ensacamento. Sem marca, sem texto, sem número na tela."
+        },
+        {
+          "tipo": "+",
+          "linha": 6,
+          "texto": " * Referencial da receita: y para cima, o chão em y = 0, o centro do tampo em x = 0 e z = 0; a frente (o lado do cliente) aponta para +z,"
+        },
+        {
+          "tipo": "+",
+          "linha": 7,
+          "texto": " * o operador fica do lado -z; a esteira corre ao longo de x, do começo em -x ao ensacamento em +x. */"
+        },
+        {
+          "tipo": "+",
+          "linha": 8,
+          "texto": "const m = (mm) => mm / 1000;"
+        },
+        {
+          "tipo": "+",
+          "linha": 9,
+          "texto": ""
+        },
+        {
+          "tipo": "+",
+          "linha": 10,
+          "texto": "export const TABELA = {"
+        },
+        {
+          "tipo": "+",
+          "linha": 11,
+          "texto": "  corpo_largura: 1800, corpo_altura: 860, corpo_profundidade: 600, corpo_chanfro: 20,"
+        },
+        {
+          "tipo": "+",
+          "linha": 12,
+          "texto": "  tampo_altura: 40, tampo_folga: 20, tampo_chanfro: 14,"
+        },
+        {
+          "tipo": "+",
+          "linha": 13,
+          "texto": "  calha_comprimento: 1220, calha_largura: 400, calha_altura: 10, calha_chanfro: 3, calha_z: 60, calha_recuo: 20,"
+        },
+        {
+          "tipo": "+",
+          "linha": 14,
+          "texto": "  esteira_comprimento: 1200, esteira_largura: 360, esteira_altura: 24, esteira_chanfro: 10, esteira_ancora_recuo: 60,"
+        },
+        {
+          "tipo": "+",
+          "linha": 15,
+          "texto": "  reg_largura: 240, reg_altura: 110, reg_profundidade: 240, reg_chanfro: 14,"
+        },
+        {
+          "tipo": "+",
+          "linha": 16,
+          "texto": "  gaveta_largura: 200, gaveta_altura: 50, gaveta_profundidade: 40, gaveta_chanfro: 6, gaveta_y: 25,"
+        },
+        {
+          "tipo": "+",
+          "linha": 17,
+          "texto": "  haste_largura: 40, haste_altura: 60, haste_chanfro: 4,"
+        },
+        {
+          "tipo": "+",
+          "linha": 18,
+          "texto": "  monitor_largura: 180, monitor_altura: 130, monitor_espessura: 24, monitor_chanfro: 6,"
+        },
+        {
+          "tipo": "+",
+          "linha": 19,
+          "texto": "  ensac_largura: 260, ensac_altura: 30, ensac_chanfro: 8, ensac_folga: 40, ensac_recuo_z: 20,"
+        },
+        {
+          "tipo": "+",
+          "linha": 20,
+          "texto": "  operador_recuo: 160,"
+        },
+        {
+          "tipo": "+",
+          "linha": 21,
+          "texto": "};"
+        },
+        {
+          "tipo": "+",
+          "linha": 22,
+          "texto": ""
+        },
+        {
+          "tipo": "+",
+          "linha": 23,
+          "texto": "export function derivar(T) {"
+        },
+        {
+          "tipo": "+",
+          "linha": 24,
+          "texto": "  const tampoLargura = T.corpo_largura + 2 * T.tampo_folga;"
+        },
+        {
+          "tipo": "+",
+          "linha": 25,
+          "texto": "  const tampoProfundidade = T.corpo_profundidade + 2 * T.tampo_folga;"
+        },
+        {
+          "tipo": "+",
+          "linha": 26,
+          "texto": "  const topoY = T.corpo_altura + T.tampo_altura;"
+        },
+        {
+          "tipo": "+",
+          "linha": 27,
+          "texto": "  const borda = tampoProfundidade / 2;"
+        },
+        {
+          "tipo": "+",
+          "linha": 28,
+          "texto": "  const calhaX0 = -tampoLargura / 2 + T.calha_recuo;"
+        },
+        {
+          "tipo": "+",
+          "linha": 29,
+          "texto": "  const calhaCx = calhaX0 + T.calha_comprimento / 2;"
+        },
+        {
+          "tipo": "+",
+          "linha": 30,
+          "texto": "  const esteiraY = topoY + T.calha_altura;"
+        },
+        {
+          "tipo": "+",
+          "linha": 31,
+          "texto": "  const esteiraTopo = esteiraY + T.esteira_altura;"
+        },
+        {
+          "tipo": "+",
+          "linha": 32,
+          "texto": "  const esteiraX0 = calhaCx - T.esteira_comprimento / 2;"
+        },
+        {
+          "tipo": "+",
+          "linha": 33,
+          "texto": "  const ensacX1 = tampoLargura / 2 - T.ensac_folga;"
+        },
+        {
+          "tipo": "+",
+          "linha": 34,
+          "texto": "  const ensacX0 = ensacX1 - T.ensac_largura;"
+        },
+        {
+          "tipo": "+",
+          "linha": 35,
+          "texto": "  const regX1 = ensacX0;"
+        },
+        {
+          "tipo": "+",
+          "linha": 36,
+          "texto": "  const regCx = regX1 - T.reg_largura / 2;"
+        },
+        {
+          "tipo": "+",
+          "linha": 37,
+          "texto": "  const regZ0 = -borda + T.gaveta_profundidade;"
+        },
+        {
+          "tipo": "+",
+          "linha": 38,
+          "texto": "  const regCz = regZ0 + T.reg_profundidade / 2;"
+        },
+        {
+          "tipo": "+",
+          "linha": 39,
+          "texto": "  return {"
+        },
+        {
+          "tipo": "+",
+          "linha": 40,
+          "texto": "    tampoLargura, tampoProfundidade, topoY, borda, calhaCx, esteiraY, esteiraTopo, esteiraX0,"
+        },
+        {
+          "tipo": "+",
+          "linha": 41,
+          "texto": "    ensacCx: (ensacX0 + ensacX1) / 2, ensacProfundidade: tampoProfundidade - 2 * (T.tampo_folga + T.ensac_recuo_z),"
+        },
+        {
+          "tipo": "+",
+          "linha": 42,
+          "texto": "    regCx, regZ0, regCz, gavetaCz: -borda + T.gaveta_profundidade / 2,"
+        },
+        {
+          "tipo": "+",
+          "linha": 43,
+          "texto": "  };"
+        },
+        {
+          "tipo": "+",
+          "linha": 44,
+          "texto": "}"
+        },
+        {
+          "tipo": "+",
+          "linha": 45,
+          "texto": ""
+        },
+        {
+          "tipo": "+",
+          "linha": 46,
+          "texto": "export function gerarPassos(T) {"
+        },
+        {
+          "tipo": "+",
+          "linha": 47,
+          "texto": "  const D = derivar(T);"
+        },
+        {
+          "tipo": "+",
+          "linha": 48,
+          "texto": "  const sel = (id) => ({ origem: { op: 'chamferBox', id } });"
+        },
+        {
+          "tipo": "+",
+          "linha": 49,
+          "texto": "  const caixa = (id, larg, alt, prof, chanfro, x, y, z) =>"
+        },
+        {
+          "tipo": "+",
+          "linha": 50,
+          "texto": "    ['chamferBox', { origemId: id, larg: m(larg), alt: m(alt), prof: m(prof), chanfro: m(chanfro), em: [m(x), m(y), m(z)] }];"
+        },
+        {
+          "tipo": "+",
+          "linha": 51,
+          "texto": "  const parte = (id, nome, material) => [['parte', { nome, sel: sel(id) }], ['material', { sel: sel(id), usa: material }]];"
+        },
+        {
+          "tipo": "+",
+          "linha": 52,
+          "texto": "  const haste = D.topoY + T.reg_altura;"
+        },
+        {
+          "tipo": "+",
+          "linha": 53,
+          "texto": "  return ["
+        },
+        {
+          "tipo": "+",
+          "linha": 54,
+          "texto": "    caixa(1, T.corpo_largura, T.corpo_altura, T.corpo_profundidade, T.corpo_chanfro, 0, 0, 0), ...parte(1, 'corpo', 'branco-quente'),"
+        },
+        {
+          "tipo": "+",
+          "linha": 55,
+          "texto": "    caixa(2, D.tampoLargura, T.tampo_altura, D.tampoProfundidade, T.tampo_chanfro, 0, T.corpo_altura, 0), ...parte(2, 'tampo', 'areia'),"
+        },
+        {
+          "tipo": "+",
+          "linha": 56,
+          "texto": "    caixa(3, T.calha_comprimento, T.calha_altura, T.calha_largura, T.calha_chanfro, D.calhaCx, D.topoY, T.calha_z), ...parte(3, 'calha', 'cinza-claro'),"
+        },
+        {
+          "tipo": "+",
+          "linha": 57,
+          "texto": "    caixa(4, T.esteira_comprimento, T.esteira_altura, T.esteira_largura, T.esteira_chanfro, D.calhaCx, D.esteiraY, T.calha_z), ...parte(4, 'esteira', 'grafite'),"
+        },
+        {
+          "tipo": "+",
+          "linha": 58,
+          "texto": "    caixa(5, T.reg_largura, T.reg_altura, T.reg_profundidade, T.reg_chanfro, D.regCx, D.topoY, D.regCz), ...parte(5, 'registradora', 'cinza-claro'),"
+        },
+        {
+          "tipo": "+",
+          "linha": 59,
+          "texto": "    caixa(6, T.gaveta_largura, T.gaveta_altura, T.gaveta_profundidade, T.gaveta_chanfro, D.regCx, D.topoY + T.gaveta_y, D.gavetaCz), ...parte(6, 'gaveta', 'vermelho-tomate'),"
+        },
+        {
+          "tipo": "+",
+          "linha": 60,
+          "texto": "    caixa(7, T.haste_largura, T.haste_altura, T.haste_largura, T.haste_chanfro, D.regCx, haste, D.regCz), ...parte(7, 'haste', 'grafite'),"
+        },
+        {
+          "tipo": "+",
+          "linha": 61,
+          "texto": "    caixa(8, T.monitor_largura, T.monitor_altura, T.monitor_espessura, T.monitor_chanfro, D.regCx, haste + T.haste_altura, D.regCz), ...parte(8, 'monitor', 'grafite'),"
+        },
+        {
+          "tipo": "+",
+          "linha": 62,
+          "texto": "    caixa(9, T.ensac_largura, T.ensac_altura, D.ensacProfundidade, T.ensac_chanfro, D.ensacCx, D.topoY, 0), ...parte(9, 'ensacamento', 'branco-quente'),"
+        },
+        {
+          "tipo": "+",
+          "linha": 63,
+          "texto": "  ];"
+        },
+        {
+          "tipo": "+",
+          "linha": 64,
+          "texto": "}"
+        },
+        {
+          "tipo": "+",
+          "linha": 65,
+          "texto": ""
+        },
+        {
+          "tipo": "+",
+          "linha": 66,
+          "texto": "export const MATERIAIS = {"
+        },
+        {
+          "tipo": "+",
+          "linha": 67,
+          "texto": "  'branco-quente': { tipo: 'liso', cor: '#FBF7F0' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 68,
+          "texto": "  areia: { tipo: 'liso', cor: '#E8C9A0' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 69,
+          "texto": "  'cinza-claro': { tipo: 'liso', cor: '#D9D9D9' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 70,
+          "texto": "  grafite: { tipo: 'liso', cor: '#4A4A4A' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 71,
+          "texto": "  'vermelho-tomate': { tipo: 'liso', cor: '#E06C5A' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 72,
+          "texto": "};"
+        },
+        {
+          "tipo": "+",
+          "linha": 73,
+          "texto": ""
+        },
+        {
+          "tipo": "+",
+          "linha": 74,
+          "texto": "const D0 = derivar(TABELA);"
+        },
+        {
+          "tipo": "+",
+          "linha": 75,
+          "texto": ""
+        },
+        {
+          "tipo": "+",
+          "linha": 76,
+          "texto": "const receita = {"
+        },
+        {
+          "tipo": "+",
+          "linha": 77,
+          "texto": "  meta: { nome: 'jogo-caixa-registradora', desc: 'balcão de caixa de supermercado low poly cartoon: esteira grafite no tampo, registradora cinza com gaveta vermelha e monitor, e espaço de ensacamento' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 78,
+          "texto": "  PARAMS: TABELA,"
+        },
+        {
+          "tipo": "+",
+          "linha": 79,
+          "texto": "  MATERIAIS,"
+        },
+        {
+          "tipo": "+",
+          "linha": 80,
+          "texto": "  TOPO: {"
+        },
+        {
+          "tipo": "+",
+          "linha": 81,
+          "texto": "    origem: 'chão sob o balcão, no meio do comprimento e da profundidade do tampo; y para cima',"
+        },
+        {
+          "tipo": "+",
+          "linha": 82,
+          "texto": "    frenteDaPeca: '+z',"
+        },
+        {
+          "tipo": "+",
+          "linha": 83,
+          "texto": "    'ancora-esteira': [m(D0.esteiraX0 + TABELA.esteira_ancora_recuo), m(D0.esteiraTopo), m(TABELA.calha_z)],"
+        },
+        {
+          "tipo": "+",
+          "linha": 84,
+          "texto": "    'ancora-operador': [m(D0.regCx), 0, m(-D0.borda - TABELA.operador_recuo)],"
+        },
+        {
+          "tipo": "+",
+          "linha": 85,
+          "texto": "  },"
+        },
+        {
+          "tipo": "+",
+          "linha": 86,
+          "texto": "  PLANO: {"
+        },
+        {
+          "tipo": "+",
+          "linha": 87,
+          "texto": "    objeto: 'balcão de caixa de supermercado de 1800 por 600 mm, com o tampo a 900 mm, esteira rolante, registradora com monitor e gaveta e um espaço de ensacamento',"
+        },
+        {
+          "tipo": "+",
+          "linha": 88,
+          "texto": "    referencias: ['referencias/alvo.md'],"
+        },
+        {
+          "tipo": "+",
+          "linha": 89,
+          "texto": "    escala: { medida: 'altura do tampo', milimetros: 900 },"
+        },
+        {
+          "tipo": "+",
+          "linha": 90,
+          "texto": "    partes: ["
+        },
+        {
+          "tipo": "+",
+          "linha": 91,
+          "texto": "      { nome: 'corpo', forma: 'caixa de 1800 por 860 por 600 mm com cantos chanfrados de 20 mm, do chão até y 860', tecnica: 'chamferBox' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 92,
+          "texto": "      { nome: 'tampo', forma: 'laje de 1840 por 40 por 640 mm sobre o corpo, saliente 20 mm em cada lado, de y 860 a y 900', tecnica: 'chamferBox' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 93,
+          "texto": "      { nome: 'calha', forma: 'base baixa de 1220 por 10 por 400 mm sobre o tampo, a que a esteira assenta', tecnica: 'chamferBox' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 94,
+          "texto": "      { nome: 'esteira', forma: 'faixa escura de 1200 por 24 por 360 mm com as pontas chanfradas de 10 mm, que sugerem os roletes', tecnica: 'chamferBox' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 95,
+          "texto": "      { nome: 'registradora', forma: 'caixa de 240 por 110 por 240 mm sobre o tampo, junto à borda do operador, entre a esteira e o ensacamento', tecnica: 'chamferBox' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 96,
+          "texto": "      { nome: 'gaveta', forma: 'gaveta de 200 por 50 por 40 mm saída da face -z da registradora, até a borda do tampo', tecnica: 'chamferBox' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 97,
+          "texto": "      { nome: 'haste', forma: 'haste de 40 por 60 por 40 mm sobre a registradora', tecnica: 'chamferBox' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 98,
+          "texto": "      { nome: 'monitor', forma: 'placa lisa de 180 por 130 por 24 mm sobre a haste, sem número nem texto', tecnica: 'chamferBox' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 99,
+          "texto": "      { nome: 'ensacamento', forma: 'plataforma baixa de 260 por 30 mm no fim do tampo, encostada na registradora', tecnica: 'chamferBox' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 100,
+          "texto": "    ],"
+        },
+        {
+          "tipo": "+",
+          "linha": 101,
+          "texto": "    criteriosDeReprovacao: ['tampo fora de y 900', 'comprimento diferente de 1840 mm ou largura diferente de 640 mm', 'a esteira sem as pontas chanfradas', 'a registradora do lado do cliente (+z)', 'mais de cinco cores', 'texto, marca ou número na tela', 'parte aberta ou parte que atravessa outra'],"
+        },
+        {
+          "tipo": "+",
+          "linha": 102,
+          "texto": "  },"
+        },
+        {
+          "tipo": "+",
+          "linha": 103,
+          "texto": "  contatos: ["
+        },
+        {
+          "tipo": "+",
+          "linha": 104,
+          "texto": "    { par: ['corpo', 'tampo'], motivo: 'o tampo assenta na face de cima do corpo, em y 860' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 105,
+          "texto": "    { par: ['tampo', 'calha'], motivo: 'a calha assenta no tampo, em y 900' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 106,
+          "texto": "    { par: ['calha', 'esteira'], motivo: 'a esteira assenta na calha, em y 910' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 107,
+          "texto": "    { par: ['tampo', 'registradora'], motivo: 'a registradora assenta no tampo, em y 900' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 108,
+          "texto": "    { par: ['registradora', 'gaveta'], motivo: 'a gaveta sai da face -z da registradora' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 109,
+          "texto": "    { par: ['registradora', 'haste'], motivo: 'a haste assenta no topo da registradora, em y 1010' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 110,
+          "texto": "    { par: ['haste', 'monitor'], motivo: 'o monitor assenta no topo da haste, em y 1070' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 111,
+          "texto": "    { par: ['registradora', 'ensacamento'], motivo: 'o ensacamento encosta na face +x da registradora' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 112,
+          "texto": "    { par: ['tampo', 'ensacamento'], motivo: 'o ensacamento assenta no tampo, em y 900' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 113,
+          "texto": "  ],"
+        },
+        {
+          "tipo": "+",
+          "linha": 114,
+          "texto": "  get PASSOS() { return gerarPassos(this.PARAMS); },"
+        },
+        {
+          "tipo": "+",
+          "linha": 115,
+          "texto": "};"
+        },
+        {
+          "tipo": "+",
+          "linha": 116,
+          "texto": ""
+        },
+        {
+          "tipo": "+",
+          "linha": 117,
+          "texto": "export default receita;"
+        },
+        {
+          "tipo": "+",
+          "linha": 118,
+          "texto": ""
+        }
+      ],
+      "cortada": false
+    }
+  },
+  "registradaEm": "2026-12-10T11:43:09.841Z",
+  "facesFinas": {
+    "total": 0,
+    "porParte": {}
+  },
+  "impressaoDasPartes": {
+    "malhas": {
+      "calha": "1cb7ae8b5ef81b93f08808eba0c10ada7e69fa43ed0f7e59b5fb7b3534b93c86",
+      "corpo": "f783ad97dfc6cd1b1b67a54c0ab0e34011eb819a1124a7fe69f9391fd197c356",
+      "ensacamento": "67e9907148e0a6c387b6169d281a3a08b16147d1e2ad240a9a1650cc52670706",
+      "esteira": "97baa903384c91c4167df4cfe70bc4cc5cd9dbef893abbde3f1df50a3f596790",
+      "gaveta": "7ded6b48646962b67bcf677dacbcec501a50026216889646d5990bc54e5234ad",
+      "haste": "4f8ac596119cde8687c62e1ec692aecd2f343873163a222ef8622130730e19da",
+      "monitor": "13987f5478fb7f4df173c5788c55f9ed1626261194093c3ac0d56c0fdb985ce8",
+      "registradora": "452a4ceff38ff99d41af08d296d82cf8a2585cc33af57b28d2162a3fbc1d81b9",
+      "tampo": "c405bf06ee372d539768dfb425fb8fc0cd4cc5d41d0cb5c33ca3bb5dad583683"
+    },
+    "promessas": {
+      "calha": "f66b954924b8678bbffa32c80bcc9c81e9342f26c5f88bcc6bbacdadb917cfd2",
+      "corpo": "edeedc40bfeee66b502f2c684dd7a65b15ee318b002cedd82a7bf7e47423b44a",
+      "ensacamento": "ca5d7e600bd4a5ff4d79fe6d4176c8a6be6625a547f322a87dbdc4e22fa866ae",
+      "esteira": "033da28900d54aea570d9d1c73117fff2ffc91f2991d414889b86bb4d1f0fef5",
+      "gaveta": "cfdb503b092ac91c15c11c93f61363ec92474f1dd386eaa73ad6cc61cf82c0d5",
+      "haste": "b51e1da9b972094fa1ccce6c083676802e47bfdd297c6dcebd2f7e88108133cf",
+      "monitor": "91221638d82aa8f25d71e9d50d75b9f56200c037bf227883c0b6ff9a5999886f",
+      "registradora": "7babcf26bed317bf97b264db16ad11af13e429740b5748cdc5d09a36d0498afb",
+      "tampo": "728d94bae676cac47b54c522c88d619c851869cc259b1d7de1ca84cdf55903b2"
+    }
+  }
+}

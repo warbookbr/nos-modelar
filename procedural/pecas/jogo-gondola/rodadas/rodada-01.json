@@ -1,0 +1,868 @@
+{
+  "formato": "mecanifica.rodada-de-modelagem",
+  "versao": 1,
+  "peca": "jogo-gondola",
+  "numero": 1,
+  "medidas": {
+    "passou": true,
+    "relatorio": "descrever (veredito), guarda:acervo, guarda:referencial: ok",
+    "faces": 312,
+    "segundos": 0.05,
+    "cachePorPasso": {
+      "recomecouDoPasso": 0,
+      "total": 36
+    }
+  },
+  "veredito": {
+    "formato": "mecanifica.veredito-de-forma",
+    "versao": 1,
+    "alvo": "sem alvo: a receita não refina um esboço aprovado e o pedido não traz imagem de referência",
+    "nota": 8,
+    "defeitos": [
+      {
+        "parte": "lateraldir",
+        "tipo": "uniao",
+        "onde": "extremidades superior e inferior, nas juntas com topo e base",
+        "sentido": "afastado",
+        "evidencia": "Frontal e direita: o mesmo sulco claro entre a lateral e o tampo, e entre a lateral e a base. Pode ser o chanfro das duas peças vizinhas."
+      },
+      {
+        "parte": "lateralesq",
+        "tipo": "uniao",
+        "onde": "extremidades superior e inferior, nas juntas com topo e base",
+        "sentido": "afastado",
+        "evidencia": "Frontal e direita: sulco claro de uns 12 a 15 px entre a lateral e o tampo, e entre a lateral e a base. Pode ser o chanfro das duas peças vizinhas; a imagem não distingue de um vão."
+      }
+    ],
+    "observacao": "Conjunto coerente e legível, com os três tabuleiros e as bordas laranja no lugar; as 18 âncoras não aparecem em nenhuma vista e a imagem não separa chanfro de vão nas juntas das laterais."
+  },
+  "partes": [
+    {
+      "nome": "base",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "rodape",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "lateralesq",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "lateraldir",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "painel",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "topo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "tabuleiro1",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "borda1",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "tabuleiro2",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "borda2",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "tabuleiro3",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "borda3",
+      "confere": true,
+      "observacao": ""
+    }
+  ],
+  "atrito": [
+    "o descrever acusou 8 contatos nao declarados (bordas e rodape com as laterais) que a receita so passou a declarar depois da primeira medicao",
+    "o manifesto grava o hash do commit-base e nao o do commit que contem a peca"
+  ],
+  "notaDePassagem": "Prateleiras a 400, 800 e 1200 mm de topo, vao de 300 mm para o produto de 250. Tabuleiro e borda separados para a borda ter cor de destaque. Produtos a z 90 mm, passo de 180 mm em x. Tudo em chamferBox, sem lathe.",
+  "receita": {
+    "sha256": "sha256:fbac60b5c1a8bf7ed2e9b2097f2024b60954ac37bcbf3c3cfc35e7f770f8ce51",
+    "fontes": "sha256:fbac60b5c1a8bf7ed2e9b2097f2024b60954ac37bcbf3c3cfc35e7f770f8ce51",
+    "diferenca": {
+      "primeira": true,
+      "removidas": 0,
+      "acrescentadas": 143,
+      "linhas": [
+        {
+          "tipo": "+",
+          "linha": 1,
+          "texto": "/* jogo-gondola — gôndola de supermercado para o jogo (plano 2026-12-10-pecas-do-jogo, fatia 3)."
+        },
+        {
+          "tipo": "+",
+          "linha": 2,
+          "texto": " *"
+        },
+        {
+          "tipo": "+",
+          "linha": 3,
+          "texto": " * Gôndola de um lado só, low poly cartoon, de 1200 por 1600 por 500 mm: base e rodapé, duas laterais, painel de fundo, topo e três"
+        },
+        {
+          "tipo": "+",
+          "linha": 4,
+          "texto": " * prateleiras (tabuleiro e borda frontal) com seis posições de produto cada. Referencial da receita: y para cima, o chão em y = 0,"
+        },
+        {
+          "tipo": "+",
+          "linha": 5,
+          "texto": " * o centro em x = 0 e z = 0; a frente, de onde se pegam os produtos, aponta para +z. A prateleira 1 é a de baixo; as posições 01 a 06"
+        },
+        {
+          "tipo": "+",
+          "linha": 6,
+          "texto": " * vão da esquerda para a direita olhando de frente. */"
+        },
+        {
+          "tipo": "+",
+          "linha": 7,
+          "texto": "const m = (mm) => mm / 1000;"
+        },
+        {
+          "tipo": "+",
+          "linha": 8,
+          "texto": ""
+        },
+        {
+          "tipo": "+",
+          "linha": 9,
+          "texto": "export const TABELA = {"
+        },
+        {
+          "tipo": "+",
+          "linha": 10,
+          "texto": "  largura: 1200, altura: 1600, profundidade: 500,"
+        },
+        {
+          "tipo": "+",
+          "linha": 11,
+          "texto": "  base_altura: 100, base_chanfro: 16,"
+        },
+        {
+          "tipo": "+",
+          "linha": 12,
+          "texto": "  rodape_altura: 80, rodape_espessura: 30, rodape_recuo: 20, rodape_chanfro: 6,"
+        },
+        {
+          "tipo": "+",
+          "linha": 13,
+          "texto": "  lateral_espessura: 40, lateral_chanfro: 8,"
+        },
+        {
+          "tipo": "+",
+          "linha": 14,
+          "texto": "  topo_altura: 60, topo_chanfro: 10,"
+        },
+        {
+          "tipo": "+",
+          "linha": 15,
+          "texto": "  painel_espessura: 24, painel_chanfro: 4,"
+        },
+        {
+          "tipo": "+",
+          "linha": 16,
+          "texto": "  prateleira_1_topo: 400, prateleira_passo: 400,"
+        },
+        {
+          "tipo": "+",
+          "linha": 17,
+          "texto": "  tabuleiro_espessura: 30, tabuleiro_chanfro: 5,"
+        },
+        {
+          "tipo": "+",
+          "linha": 18,
+          "texto": "  borda_espessura: 24, borda_altura: 55, borda_chanfro: 4,"
+        },
+        {
+          "tipo": "+",
+          "linha": 19,
+          "texto": "  produto_passo: 180, produto_recuo: 90,"
+        },
+        {
+          "tipo": "+",
+          "linha": 20,
+          "texto": "};"
+        },
+        {
+          "tipo": "+",
+          "linha": 21,
+          "texto": ""
+        },
+        {
+          "tipo": "+",
+          "linha": 22,
+          "texto": "export function derivar(T) {"
+        },
+        {
+          "tipo": "+",
+          "linha": 23,
+          "texto": "  const larguraUtil = T.largura - 2 * T.lateral_espessura;"
+        },
+        {
+          "tipo": "+",
+          "linha": 24,
+          "texto": "  const alturaMiolo = T.altura - T.base_altura - T.topo_altura;"
+        },
+        {
+          "tipo": "+",
+          "linha": 25,
+          "texto": "  const zFrente = T.profundidade / 2;"
+        },
+        {
+          "tipo": "+",
+          "linha": 26,
+          "texto": "  const zFundo = -T.profundidade / 2 + T.painel_espessura;"
+        },
+        {
+          "tipo": "+",
+          "linha": 27,
+          "texto": "  const tabuleiroProfundidade = zFrente - T.borda_espessura - zFundo;"
+        },
+        {
+          "tipo": "+",
+          "linha": 28,
+          "texto": "  const prateleiras = [0, 1, 2].map((i) => {"
+        },
+        {
+          "tipo": "+",
+          "linha": 29,
+          "texto": "    const topo = T.prateleira_1_topo + i * T.prateleira_passo;"
+        },
+        {
+          "tipo": "+",
+          "linha": 30,
+          "texto": "    return { topo, baseTabuleiro: topo - T.tabuleiro_espessura };"
+        },
+        {
+          "tipo": "+",
+          "linha": 31,
+          "texto": "  });"
+        },
+        {
+          "tipo": "+",
+          "linha": 32,
+          "texto": "  return {"
+        },
+        {
+          "tipo": "+",
+          "linha": 33,
+          "texto": "    larguraUtil, alturaMiolo, zFrente, zFundo, tabuleiroProfundidade, prateleiras,"
+        },
+        {
+          "tipo": "+",
+          "linha": 34,
+          "texto": "    lateralX: (T.largura - T.lateral_espessura) / 2,"
+        },
+        {
+          "tipo": "+",
+          "linha": 35,
+          "texto": "    painelZ: -T.profundidade / 2 + T.painel_espessura / 2,"
+        },
+        {
+          "tipo": "+",
+          "linha": 36,
+          "texto": "    tabuleiroZ: (zFundo + zFrente - T.borda_espessura) / 2,"
+        },
+        {
+          "tipo": "+",
+          "linha": 37,
+          "texto": "    bordaZ: zFrente - T.borda_espessura / 2,"
+        },
+        {
+          "tipo": "+",
+          "linha": 38,
+          "texto": "    rodapeZ: zFrente - T.rodape_recuo - T.rodape_espessura / 2,"
+        },
+        {
+          "tipo": "+",
+          "linha": 39,
+          "texto": "    produtoZ: T.produto_recuo,"
+        },
+        {
+          "tipo": "+",
+          "linha": 40,
+          "texto": "    produtoX: [0, 1, 2, 3, 4, 5].map((j) => (j - 2.5) * T.produto_passo),"
+        },
+        {
+          "tipo": "+",
+          "linha": 41,
+          "texto": "  };"
+        },
+        {
+          "tipo": "+",
+          "linha": 42,
+          "texto": "}"
+        },
+        {
+          "tipo": "+",
+          "linha": 43,
+          "texto": ""
+        },
+        {
+          "tipo": "+",
+          "linha": 44,
+          "texto": "export function gerarPassos(T) {"
+        },
+        {
+          "tipo": "+",
+          "linha": 45,
+          "texto": "  const D = derivar(T);"
+        },
+        {
+          "tipo": "+",
+          "linha": 46,
+          "texto": "  const passos = [];"
+        },
+        {
+          "tipo": "+",
+          "linha": 47,
+          "texto": "  let id = 0;"
+        },
+        {
+          "tipo": "+",
+          "linha": 48,
+          "texto": "  const caixa = (nome, larg, alt, prof, chanfro, em, material) => {"
+        },
+        {
+          "tipo": "+",
+          "linha": 49,
+          "texto": "    id += 1;"
+        },
+        {
+          "tipo": "+",
+          "linha": 50,
+          "texto": "    const sel = { origem: { op: 'chamferBox', id } };"
+        },
+        {
+          "tipo": "+",
+          "linha": 51,
+          "texto": "    passos.push(['chamferBox', { origemId: id, larg: m(larg), alt: m(alt), prof: m(prof), chanfro: m(chanfro), em: [m(em[0]), m(em[1]), m(em[2])] }]);"
+        },
+        {
+          "tipo": "+",
+          "linha": 52,
+          "texto": "    passos.push(['parte', { nome, sel }], ['material', { sel, usa: material }]);"
+        },
+        {
+          "tipo": "+",
+          "linha": 53,
+          "texto": "  };"
+        },
+        {
+          "tipo": "+",
+          "linha": 54,
+          "texto": "  caixa('base', T.largura, T.base_altura, T.profundidade, T.base_chanfro, [0, 0, 0], 'cinza-claro');"
+        },
+        {
+          "tipo": "+",
+          "linha": 55,
+          "texto": "  caixa('rodape', T.largura - 2 * T.lateral_espessura, T.rodape_altura, T.rodape_espessura, T.rodape_chanfro, [0, T.base_altura, D.rodapeZ], 'cinza-claro');"
+        },
+        {
+          "tipo": "+",
+          "linha": 56,
+          "texto": "  caixa('lateralesq', T.lateral_espessura, D.alturaMiolo, T.profundidade, T.lateral_chanfro, [-D.lateralX, T.base_altura, 0], 'branco-quente');"
+        },
+        {
+          "tipo": "+",
+          "linha": 57,
+          "texto": "  caixa('lateraldir', T.lateral_espessura, D.alturaMiolo, T.profundidade, T.lateral_chanfro, [D.lateralX, T.base_altura, 0], 'branco-quente');"
+        },
+        {
+          "tipo": "+",
+          "linha": 58,
+          "texto": "  caixa('painel', D.larguraUtil, D.alturaMiolo, T.painel_espessura, T.painel_chanfro, [0, T.base_altura, D.painelZ], 'branco-quente');"
+        },
+        {
+          "tipo": "+",
+          "linha": 59,
+          "texto": "  caixa('topo', T.largura, T.topo_altura, T.profundidade, T.topo_chanfro, [0, T.altura - T.topo_altura, 0], 'branco-quente');"
+        },
+        {
+          "tipo": "+",
+          "linha": 60,
+          "texto": "  D.prateleiras.forEach((p, i) => {"
+        },
+        {
+          "tipo": "+",
+          "linha": 61,
+          "texto": "    caixa(`tabuleiro${i + 1}`, D.larguraUtil, T.tabuleiro_espessura, D.tabuleiroProfundidade, T.tabuleiro_chanfro, [0, p.baseTabuleiro, D.tabuleiroZ], 'cinza-claro');"
+        },
+        {
+          "tipo": "+",
+          "linha": 62,
+          "texto": "    caixa(`borda${i + 1}`, D.larguraUtil, T.borda_altura, T.borda_espessura, T.borda_chanfro, [0, p.baseTabuleiro, D.bordaZ], 'laranja');"
+        },
+        {
+          "tipo": "+",
+          "linha": 63,
+          "texto": "  });"
+        },
+        {
+          "tipo": "+",
+          "linha": 64,
+          "texto": "  return passos;"
+        },
+        {
+          "tipo": "+",
+          "linha": 65,
+          "texto": "}"
+        },
+        {
+          "tipo": "+",
+          "linha": 66,
+          "texto": ""
+        },
+        {
+          "tipo": "+",
+          "linha": 67,
+          "texto": "export const MATERIAIS = {"
+        },
+        {
+          "tipo": "+",
+          "linha": 68,
+          "texto": "  'branco-quente': { tipo: 'liso', cor: '#FBF7F0' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 69,
+          "texto": "  'cinza-claro': { tipo: 'liso', cor: '#D9D9D9' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 70,
+          "texto": "  laranja: { tipo: 'liso', cor: '#F2A65A' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 71,
+          "texto": "};"
+        },
+        {
+          "tipo": "+",
+          "linha": 72,
+          "texto": ""
+        },
+        {
+          "tipo": "+",
+          "linha": 73,
+          "texto": "function ancoras(T) {"
+        },
+        {
+          "tipo": "+",
+          "linha": 74,
+          "texto": "  const D = derivar(T);"
+        },
+        {
+          "tipo": "+",
+          "linha": 75,
+          "texto": "  const a = {};"
+        },
+        {
+          "tipo": "+",
+          "linha": 76,
+          "texto": "  D.prateleiras.forEach((p, i) => D.produtoX.forEach((x, j) => {"
+        },
+        {
+          "tipo": "+",
+          "linha": 77,
+          "texto": "    a[`ancora-prateleira-${i + 1}-${String(j + 1).padStart(2, '0')}`] = [m(x), m(p.topo), m(D.produtoZ)];"
+        },
+        {
+          "tipo": "+",
+          "linha": 78,
+          "texto": "  }));"
+        },
+        {
+          "tipo": "+",
+          "linha": 79,
+          "texto": "  return a;"
+        },
+        {
+          "tipo": "+",
+          "linha": 80,
+          "texto": "}"
+        },
+        {
+          "tipo": "+",
+          "linha": 81,
+          "texto": ""
+        },
+        {
+          "tipo": "+",
+          "linha": 82,
+          "texto": "const receita = {"
+        },
+        {
+          "tipo": "+",
+          "linha": 83,
+          "texto": "  meta: { nome: 'jogo-gondola', desc: 'gôndola de supermercado low poly cartoon: três prateleiras de seis posições, base com rodapé, painel de fundo, laterais e topo' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 84,
+          "texto": "  PARAMS: TABELA,"
+        },
+        {
+          "tipo": "+",
+          "linha": 85,
+          "texto": "  MATERIAIS,"
+        },
+        {
+          "tipo": "+",
+          "linha": 86,
+          "texto": "  TOPO: {"
+        },
+        {
+          "tipo": "+",
+          "linha": 87,
+          "texto": "    origem: 'chão sob a gôndola, no meio da largura e da profundidade; y para cima',"
+        },
+        {
+          "tipo": "+",
+          "linha": 88,
+          "texto": "    frenteDaPeca: '+z',"
+        },
+        {
+          "tipo": "+",
+          "linha": 89,
+          "texto": "    ...ancoras(TABELA),"
+        },
+        {
+          "tipo": "+",
+          "linha": 90,
+          "texto": "  },"
+        },
+        {
+          "tipo": "+",
+          "linha": 91,
+          "texto": "  PLANO: {"
+        },
+        {
+          "tipo": "+",
+          "linha": 92,
+          "texto": "    objeto: 'gôndola de supermercado de um lado só, de 1200 por 1600 por 500 mm, com três prateleiras de seis posições de produto',"
+        },
+        {
+          "tipo": "+",
+          "linha": 93,
+          "texto": "    referencias: ['referencias/alvo.md'],"
+        },
+        {
+          "tipo": "+",
+          "linha": 94,
+          "texto": "    escala: { medida: 'altura da gôndola', milimetros: 1600 },"
+        },
+        {
+          "tipo": "+",
+          "linha": 95,
+          "texto": "    partes: ["
+        },
+        {
+          "tipo": "+",
+          "linha": 96,
+          "texto": "      { nome: 'base', forma: 'bloco de 1200 por 100 por 500 mm com cantos chanfrados', tecnica: 'chamferBox' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 97,
+          "texto": "      { nome: 'rodape', forma: 'faixa de 1120 por 80 por 30 mm sobre a base, recuada 20 mm da frente', tecnica: 'chamferBox' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 98,
+          "texto": "      { nome: 'lateralesq', forma: 'painel de 40 por 1440 por 500 mm na esquerda', tecnica: 'chamferBox' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 99,
+          "texto": "      { nome: 'lateraldir', forma: 'painel de 40 por 1440 por 500 mm na direita', tecnica: 'chamferBox' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 100,
+          "texto": "      { nome: 'painel', forma: 'painel de fundo de 1120 por 1440 por 24 mm entre as laterais', tecnica: 'chamferBox' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 101,
+          "texto": "      { nome: 'topo', forma: 'tampo de 1200 por 60 por 500 mm', tecnica: 'chamferBox' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 102,
+          "texto": "      { nome: 'tabuleiro1', forma: 'tabuleiro de 1120 por 30 mm com topo em y 400', tecnica: 'chamferBox' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 103,
+          "texto": "      { nome: 'borda1', forma: 'borda frontal de 55 mm de altura e 24 mm de espessura, em laranja', tecnica: 'chamferBox' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 104,
+          "texto": "      { nome: 'tabuleiro2', forma: 'tabuleiro de 1120 por 30 mm com topo em y 800', tecnica: 'chamferBox' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 105,
+          "texto": "      { nome: 'borda2', forma: 'borda frontal de 55 mm de altura e 24 mm de espessura, em laranja', tecnica: 'chamferBox' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 106,
+          "texto": "      { nome: 'tabuleiro3', forma: 'tabuleiro de 1120 por 30 mm com topo em y 1200', tecnica: 'chamferBox' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 107,
+          "texto": "      { nome: 'borda3', forma: 'borda frontal de 55 mm de altura e 24 mm de espessura, em laranja', tecnica: 'chamferBox' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 108,
+          "texto": "    ],"
+        },
+        {
+          "tipo": "+",
+          "linha": 109,
+          "texto": "    criteriosDeReprovacao: ["
+        },
+        {
+          "tipo": "+",
+          "linha": 110,
+          "texto": "      'altura, largura ou fundo diferentes de 1600, 1200 e 500 mm',"
+        },
+        {
+          "tipo": "+",
+          "linha": 111,
+          "texto": "      'vão acima de um tabuleiro menor que 300 mm',"
+        },
+        {
+          "tipo": "+",
+          "linha": 112,
+          "texto": "      'menos de três prateleiras ou de 18 âncoras',"
+        },
+        {
+          "tipo": "+",
+          "linha": 113,
+          "texto": "      'uma âncora fora da superfície do tabuleiro',"
+        },
+        {
+          "tipo": "+",
+          "linha": 114,
+          "texto": "      'mais de três cores, ou cor fora da paleta',"
+        },
+        {
+          "tipo": "+",
+          "linha": 115,
+          "texto": "      'marca, texto ou logotipo',"
+        },
+        {
+          "tipo": "+",
+          "linha": 116,
+          "texto": "    ],"
+        },
+        {
+          "tipo": "+",
+          "linha": 117,
+          "texto": "  },"
+        },
+        {
+          "tipo": "+",
+          "linha": 118,
+          "texto": "  contatos: ["
+        },
+        {
+          "tipo": "+",
+          "linha": 119,
+          "texto": "    { par: ['base', 'rodape'], motivo: 'o rodapé assenta na face de cima da base, em y 100' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 120,
+          "texto": "    { par: ['base', 'lateralesq'], motivo: 'a lateral assenta na face de cima da base' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 121,
+          "texto": "    { par: ['base', 'lateraldir'], motivo: 'a lateral assenta na face de cima da base' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 122,
+          "texto": "    { par: ['base', 'painel'], motivo: 'o painel assenta na face de cima da base' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 123,
+          "texto": "    { par: ['topo', 'lateralesq'], motivo: 'o topo assenta sobre a lateral, em y 1540' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 124,
+          "texto": "    { par: ['topo', 'lateraldir'], motivo: 'o topo assenta sobre a lateral, em y 1540' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 125,
+          "texto": "    { par: ['topo', 'painel'], motivo: 'o topo assenta sobre o painel, em y 1540' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 126,
+          "texto": "    { par: ['painel', 'lateralesq'], motivo: 'o painel encosta na face interna da lateral esquerda, em x -560' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 127,
+          "texto": "    { par: ['painel', 'lateraldir'], motivo: 'o painel encosta na face interna da lateral direita, em x 560' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 128,
+          "texto": "    { par: ['rodape', 'lateralesq'], motivo: 'o rodapé vai de uma lateral à outra e encosta na face interna esquerda' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 129,
+          "texto": "    { par: ['rodape', 'lateraldir'], motivo: 'o rodapé vai de uma lateral à outra e encosta na face interna direita' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 130,
+          "texto": "    ...[1, 2, 3].flatMap((n) => ["
+        },
+        {
+          "tipo": "+",
+          "linha": 131,
+          "texto": "      { par: [`borda${n}`, 'lateralesq'], motivo: 'a borda vai de uma lateral à outra e encosta na face interna esquerda' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 132,
+          "texto": "      { par: [`borda${n}`, 'lateraldir'], motivo: 'a borda vai de uma lateral à outra e encosta na face interna direita' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 133,
+          "texto": "      { par: [`tabuleiro${n}`, 'painel'], motivo: 'o tabuleiro encosta na frente do painel de fundo, em z -226' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 134,
+          "texto": "      { par: [`tabuleiro${n}`, 'lateralesq'], motivo: 'o tabuleiro encosta na face interna da lateral esquerda' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 135,
+          "texto": "      { par: [`tabuleiro${n}`, 'lateraldir'], motivo: 'o tabuleiro encosta na face interna da lateral direita' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 136,
+          "texto": "      { par: [`tabuleiro${n}`, `borda${n}`], motivo: 'a borda continua o tabuleiro na frente, em z 226' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 137,
+          "texto": "    ]),"
+        },
+        {
+          "tipo": "+",
+          "linha": 138,
+          "texto": "  ],"
+        },
+        {
+          "tipo": "+",
+          "linha": 139,
+          "texto": "  get PASSOS() { return gerarPassos(this.PARAMS); },"
+        },
+        {
+          "tipo": "+",
+          "linha": 140,
+          "texto": "};"
+        },
+        {
+          "tipo": "+",
+          "linha": 141,
+          "texto": ""
+        },
+        {
+          "tipo": "+",
+          "linha": 142,
+          "texto": "export default receita;"
+        },
+        {
+          "tipo": "+",
+          "linha": 143,
+          "texto": ""
+        }
+      ],
+      "cortada": false
+    }
+  },
+  "registradaEm": "2026-12-10T11:43:09.035Z",
+  "facesFinas": {
+    "total": 0,
+    "porParte": {}
+  },
+  "impressaoDasPartes": {
+    "malhas": {
+      "base": "73593512b1f68af1ca71a7e39e300d59446ef3fde36e565ed81f474c490e1e09",
+      "borda1": "f2edd8468d9875f72b847042b2e182e33f8821a020fc2db46cfa9c714f14206d",
+      "borda2": "48cd0387c1576a18b9e08fb7c0b470ca3d53de8358aa7b38241b1f5a856f44a9",
+      "borda3": "6c0c164ddb2a35d11c152df407e5d3eeb61e68b60502cea9d60bf4fc07a9c2ef",
+      "lateraldir": "148a41b9ad936f79b97a6128246c830cb33b118141b16f48f585644e9ff9333a",
+      "lateralesq": "d891df0954922baca9d05472ff988998ff7551787a727c46baf821fc52ade37e",
+      "painel": "9314e9909087d553807549862fe8a5d58ff4aa6cf151ae3c1b38e3730d9705da",
+      "rodape": "54dbf92c0cd1f2d9ea74059b75cd5dad756949bb23cbc703cd94db6b3631abb7",
+      "tabuleiro1": "749c9b1eec94de78f4795e89c7363524c38c6cf92c97a4db59a9425d114a7a46",
+      "tabuleiro2": "543e91ff607875756de84646e89f31ab13e492d44514da6e01578b8f3918b1d3",
+      "tabuleiro3": "cadeb7ea75db7e6afb6d66527b34076b4a6666423975e4eef0415e46a45e0ea7",
+      "topo": "1f4017df93df954e096207022dbf8229aca5da85c66ee7a4cf77e1b0fb505c3e"
+    },
+    "promessas": {
+      "base": "75d4590d9e42e7153eba7b5c5fd56baf69d28a7b89396c22f6c646458788604f",
+      "borda1": "771088f738f5473d199b9f18be18b36e4df3d5d6e9bc6cb2fd8012a1a4f730a5",
+      "borda2": "e2ae308061917c93bb81e9dc6ecd8f97da940d139c3bde53162d1bcfdbf9a64f",
+      "borda3": "f4f674a7ce8483bee2f033bbe8229032a453f677e22f2df5f30a1025eb46d4d3",
+      "lateraldir": "37be5367fef640ceb55d9f7125f4aa59238a9ed4ac80954f425e7aa0f1a45192",
+      "lateralesq": "838468c46d586f8c79cd0cc096e58291d53a286c4b35b1fbfa0223b0528d0a04",
+      "painel": "f2e82312f0c4ea702624ac20898d56980dae7b2acc9984a5a265827a2a1088e4",
+      "rodape": "fa59a08897b8acc7061595473b518ee664823c311e11612070f62424c1c750c9",
+      "tabuleiro1": "caa7de70226487a4e004021db8eb01d2c046e4a391e15ce01724f0609bed381b",
+      "tabuleiro2": "84bbd28d28ce52a914ba970af1ea7b6f69d4800817a7a13425c6d52cda7f8f63",
+      "tabuleiro3": "f8d5cca7b9abf5d866e82551d4b66b8305e63b1615576a322dc9faed6707689d",
+      "topo": "29aa8d26dd087d431aab86754fe3ca7f67855e92483472548ba6a1c38bbb3692"
+    }
+  }
+}
