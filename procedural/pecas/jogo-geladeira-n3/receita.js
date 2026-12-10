@@ -14,51 +14,54 @@ const PONTAS = (r) => [[CIMA, 'x', 'max'], [CIMA, 'x', 'min'], [CIMA, 'z', 'max'
   [FRENTE, 'x', 'max'], [FRENTE, 'x', 'min'], [TRAS, 'x', 'max'], [TRAS, 'x', 'min']].map((a) => [...a, r]);
 
 
-/* gaiola de uma caixa chanfrada (26 faces): a subdivisão de Catmull-Clark dela dá a caixa de cantos arredondados do ícone 3D; centro (cx, cy, cz) e meias medidas em mm, chanfro k */
-function gaiolaDaCaixa(cx, cy, cz, a, b, c, k) {
+/* gaiola de uma caixa de cantos arredondados (raio r, 4 painéis por quina): a malha já é o sólido final (subdivisao de nível 0), as faces ficam planas e só as quinas curvam.
+ * Cada vértice é o ponto de uma grade de 6 estações por eixo levado à caixa interna por clamp mais r vezes a direção que sobra. Centro (cx, cy, cz) e meias medidas em mm. */
+function gaiolaDaCaixa(cx, cy, cz, a, b, c, r) {
+  const estacoes = (H) => { const n = H - r; return [-H, -(n + r * Math.tan(Math.PI / 8)), -n, n, n + r * Math.tan(Math.PI / 8), H]; };
+  const E = [estacoes(a), estacoes(b), estacoes(c)];
+  const nucleo = [a - r, b - r, c - r];
   const vertices = [];
   const idx = new Map();
-  const v = (sx, sy, sz, tipo) => {
-    const chave = `${sx},${sy},${sz},${tipo}`;
+  const v = (i, j, k) => {
+    const chave = `${i},${j},${k}`;
     if (!idx.has(chave)) {
-      const p = tipo === 'x' ? [sx * a, sy * (b - k), sz * (c - k)] : tipo === 'y' ? [sx * (a - k), sy * b, sz * (c - k)] : [sx * (a - k), sy * (b - k), sz * c];
+      const p = [E[0][i], E[1][j], E[2][k]];
+      const q = p.map((x, e) => Math.max(-nucleo[e], Math.min(nucleo[e], x)));
+      const d = p.map((x, e) => x - q[e]);
+      const len = Math.hypot(...d);
+      const w = len > 1e-9 ? d.map((x) => (x / len) * r) : d;
       idx.set(chave, vertices.length);
-      vertices.push([m(cx + p[0]), m(cy + p[1]), m(cz + p[2])]);
+      vertices.push([m(cx + q[0] + w[0]), m(cy + q[1] + w[1]), m(cz + q[2] + w[2])]);
     }
     return idx.get(chave);
   };
-  const S = [-1, 1];
   const faces = [];
-  const orienta = (ids, fora) => {
-    const P = ids.map((i) => vertices[i]);
-    const cen = [0, 1, 2].map((e) => P.reduce((t, p) => t + p[e], 0) / P.length);
-    const n = fora;
-    const u = Math.abs(n[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0];
-    const e1 = [n[1] * u[2] - n[2] * u[1], n[2] * u[0] - n[0] * u[2], n[0] * u[1] - n[1] * u[0]];
-    const e2 = [n[1] * e1[2] - n[2] * e1[1], n[2] * e1[0] - n[0] * e1[2], n[0] * e1[1] - n[1] * e1[0]];
-    const ang = (i) => { const d = [0, 1, 2].map((e) => vertices[i][e] - cen[e]); return Math.atan2(d[0] * e2[0] + d[1] * e2[1] + d[2] * e2[2], d[0] * e1[0] + d[1] * e1[1] + d[2] * e1[2]); };
-    return [...ids].sort((p, q) => ang(p) - ang(q));
-  };
-  /* as 6 faces grandes */
-  for (const sx of S) faces.push(orienta(S.flatMap((sy) => S.map((sz) => v(sx, sy, sz, 'x'))), [sx, 0, 0]));
-  for (const sy of S) faces.push(orienta(S.flatMap((sx) => S.map((sz) => v(sx, sy, sz, 'y'))), [0, sy, 0]));
-  for (const sz of S) faces.push(orienta(S.flatMap((sx) => S.map((sy) => v(sx, sy, sz, 'z'))), [0, 0, sz]));
-  /* as 12 faces das arestas: duas arestas de cada tipo de par de eixos */
-  for (const sy of S) for (const sz of S) faces.push(orienta(S.flatMap((sx) => [v(sx, sy, sz, 'y'), v(sx, sy, sz, 'z')]), [0, sy, sz]));
-  for (const sx of S) for (const sz of S) faces.push(orienta(S.flatMap((sy) => [v(sx, sy, sz, 'x'), v(sx, sy, sz, 'z')]), [sx, 0, sz]));
-  for (const sx of S) for (const sy of S) faces.push(orienta(S.flatMap((sz) => [v(sx, sy, sz, 'x'), v(sx, sy, sz, 'y')]), [sx, sy, 0]));
-  /* os 8 cantos */
-  for (const sx of S) for (const sy of S) for (const sz of S) faces.push(orienta([v(sx, sy, sz, 'x'), v(sx, sy, sz, 'y'), v(sx, sy, sz, 'z')], [sx, sy, sz]));
+  const N = 5;
+  const idxs = (eixo, s, p, q) => { const t = [0, 0, 0]; t[eixo] = s > 0 ? N : 0; t[(eixo + 1) % 3] = p; t[(eixo + 2) % 3] = q; return v(t[0], t[1], t[2]); };
+  for (let eixo = 0; eixo < 3; eixo++) {
+    for (const s of [-1, 1]) {
+      for (let p = 0; p < N; p++) {
+        for (let q = 0; q < N; q++) {
+          const quad = [idxs(eixo, s, p, q), idxs(eixo, s, p + 1, q), idxs(eixo, s, p + 1, q + 1), idxs(eixo, s, p, q + 1)];
+          /* anti-horário visto de fora: confere a normal com o sentido do eixo */
+          const P = quad.map((i) => vertices[i]);
+          const u = [0, 1, 2].map((e) => P[1][e] - P[0][e]);
+          const w = [0, 1, 2].map((e) => P[3][e] - P[0][e]);
+          const n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
+          faces.push(n[eixo] * s > 0 ? quad : [...quad].reverse());
+        }
+      }
+    }
+  }
   return { vertices, faces };
 }
 
-
 export const TABELA = {
   largura: 750, prof_total: 700, prof_corpo: 664,
-  pe_altura: 40, pe_lado: 80, pe_recuo: 130, pe_raio: 25,
-  corpo_topo: 1900, corpo_chanfro: 70, paineis: 2,
-  sulco_largura: 24, sulco_fundo: 18,
-  painel_largura: 130, painel_altura: 80, painel_fundo: 14, painel_x: -160, painel_y: 1600,
+  pe_altura: 40, pe_lado: 80, pe_recuo: 80, pe_raio: 25,
+  corpo_topo: 1900, corpo_raio: 70, paineis: 2,
+  sulco_largura: 30, sulco_fundo: 34,
+  painel_largura: 170, painel_altura: 110, painel_fundo: 14, painel_x: -165, painel_y: 1600,
   puxador_largura: 36, puxador_prof: 36, puxador_altura: 650, puxador_x: 55, puxador_raio: 16,
   puxador_freezer_y: 880, puxador_geladeira_y: 880, puxador_freezer_altura: 650,
 };
@@ -73,7 +76,7 @@ export function derivar(T) {
     peX: T.largura / 2 - T.pe_recuo - T.pe_lado / 2,
     peZFrente: zFrente - T.pe_recuo - T.pe_lado / 2,
     peZTras: zTras + T.pe_recuo + T.pe_lado / 2,
-    puxadorCz: zFrente - 1.927214 + T.puxador_prof / 2,
+    puxadorCz: zFrente + T.puxador_prof / 2,
   };
 }
 
@@ -110,18 +113,18 @@ export function gerarPassos(T) {
     passos.push(['material', { sel, usa: a.mat }]);
     passos.push(['liso', { angulo: 50, sel: { alias: `${a.nome}Paineis` } }]);
   };
-  const g = gaiolaDaCaixa(0, D.corpoY + D.corpoAltura / 2, D.corpoCz, T.largura / 2, D.corpoAltura / 2, T.prof_corpo / 2, T.corpo_chanfro);
-  passos.push(['subdivisao', { origemId: 1, vertices: g.vertices, faces: g.faces, niveis: 1, liso: 50 }]);
+  const g = gaiolaDaCaixa(0, D.corpoY + D.corpoAltura / 2, D.corpoCz, T.largura / 2, D.corpoAltura / 2, T.prof_corpo / 2, T.corpo_raio);
+  passos.push(['subdivisao', { origemId: 1, vertices: g.vertices, faces: g.faces, niveis: 0, liso: 50 }]);
   /* sulco raso entre as portas e bolsão do painel: cortadores que atravessam o que precisam cortar */
   passos.push(['cubo', { origemId: 30, larg: m(T.sulco_largura), alt: m(D.corpoAltura + 100), prof: m(T.sulco_fundo + 20), em: [0, m(D.corpoY - 50), m(D.zFrente - T.sulco_fundo + (T.sulco_fundo + 20) / 2)] }]);
   passos.push(['cubo', { origemId: 31, larg: m(T.painel_largura), alt: m(T.painel_altura), prof: m(T.painel_fundo + 20), em: [m(T.painel_x), m(T.painel_y), m(D.zFrente - T.painel_fundo + (T.painel_fundo + 20) / 2)] }]);
   passos.push(['subtrair', { origemId: 33, solidos: [{ origem: { op: 'subdivisao', id: 1 } }, { origem: { op: 'cubo', id: 30 } }, { origem: { op: 'cubo', id: 31 } }] }]);
   passos.push(['parte', { nome: 'corpo', sel: { origem: { op: 'subtrair', id: 33 } } }]);
   passos.push(['material', { sel: { origem: { op: 'subtrair', id: 33 } }, usa: 'eletro-novo-sombra' }]);
-  bloco(3, T.pe_lado, T.pe_altura + 10.961912, T.pe_lado, D.peX, 0, D.peZTras); marca(3, { alias: 'peTrasDireitoTodo' });
-  bloco(4, T.pe_lado, T.pe_altura + 10.961912, T.pe_lado, -D.peX, 0, D.peZTras); marca(4, { alias: 'peTrasEsquerdoTodo' });
-  bloco(5, T.pe_lado, T.pe_altura + 10.961912, T.pe_lado, D.peX, 0, D.peZFrente); marca(5, { alias: 'peFrenteDireitoTodo' });
-  bloco(6, T.pe_lado, T.pe_altura + 10.961912, T.pe_lado, -D.peX, 0, D.peZFrente); marca(6, { alias: 'peFrenteEsquerdoTodo' });
+  bloco(3, T.pe_lado, T.pe_altura, T.pe_lado, D.peX, 0, D.peZTras); marca(3, { alias: 'peTrasDireitoTodo' });
+  bloco(4, T.pe_lado, T.pe_altura, T.pe_lado, -D.peX, 0, D.peZTras); marca(4, { alias: 'peTrasEsquerdoTodo' });
+  bloco(5, T.pe_lado, T.pe_altura, T.pe_lado, D.peX, 0, D.peZFrente); marca(5, { alias: 'peFrenteDireitoTodo' });
+  bloco(6, T.pe_lado, T.pe_altura, T.pe_lado, -D.peX, 0, D.peZFrente); marca(6, { alias: 'peFrenteEsquerdoTodo' });
   bloco(8, T.puxador_largura, T.puxador_freezer_altura, T.puxador_prof, -T.puxador_x, T.puxador_freezer_y, D.puxadorCz); marca(8, { alias: 'puxadorEsquerdoTodo' });
   bloco(9, T.puxador_largura, T.puxador_altura, T.puxador_prof, T.puxador_x, T.puxador_geladeira_y, D.puxadorCz); marca(9, { alias: 'puxadorDireitoTodo' });
   passos.push(['cubo', { origemId: 40, larg: m(T.painel_largura), alt: m(T.painel_altura), prof: m(T.painel_fundo), em: [m(T.painel_x), m(T.painel_y), m(D.zFrente - T.painel_fundo / 2)] }]);
