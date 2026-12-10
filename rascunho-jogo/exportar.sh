@@ -42,3 +42,12 @@ x jogo-carro-n2 carro-n2 1500,45
 x jogo-carro-n3 carro-n3 1500,45
 x jogo-arvore arvore 400,15
 x jogo-arbusto arbusto 150,7
+x jogo-fogao-n1 fogao-n1 700,25
+x jogo-fogao-n2 fogao-n2 700,25
+x jogo-fogao-n3 fogao-n3 700,25
+x jogo-cama-n1 cama-n1 700,25
+x jogo-cama-n2 cama-n2 700,25
+x jogo-cama-n3 cama-n3 900,30
+x jogo-mesa-n1 mesa-n1 700,25
+x jogo-mesa-n2 mesa-n2 700,25
+x jogo-mesa-n3 mesa-n3 900,30
