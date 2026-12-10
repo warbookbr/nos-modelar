@@ -1,62 +1,48 @@
-/* jogo-geladeira-velha — geladeira antiga para o jogo (rascunho, estilo v2 sem quina viva).
+/* jogo-geladeira-velha — geladeira antiga para o jogo (rascunho, estilo v2 sem quina viva, volume contínuo).
  * Mesma pegada, origem e frente da jogo-geladeira-nova (750 por 700 mm, frente +z). y para cima, chão em y = 0, centro da pegada em x = 0 e z = 0.
- * Todas as arestas à vista são arredondadas (arredondarAresta) e o puxador é um tubo redondo; só os painéis arredondados levam sombreado suave (liso).
- * Desgaste legível: a porta está deslocada para o lado e para baixo, e o pé da frente à esquerda está calçado com um bloco de madeira. */
+ * Corpo e porta são um só volume gordinho de cantos bem arredondados (arredondarAresta de 120 mm nas arestas verticais e de cima), tampo limpo,
+ * puxador curto e grosso de pontas arredondadas, pezinhos visíveis e um calço de madeira sob o pé da frente à esquerda como único desgaste. */
 const m = (mm) => mm / 1000;
 const CIMA = [0, 1, 0];
 const BAIXO = [0, -1, 0];
 const FRENTE = [0, 0, 1];
 const TRAS = [0, 0, -1];
-const VERTICAIS = [[FRENTE, 'x', 'max'], [FRENTE, 'x', 'min'], [TRAS, 'x', 'max'], [TRAS, 'x', 'min']];
-const TOPO_ARESTAS = [[CIMA, 'x', 'max'], [CIMA, 'x', 'min'], [CIMA, 'z', 'max'], [CIMA, 'z', 'min']];
-const BASE_ARESTAS = [[BAIXO, 'x', 'max'], [BAIXO, 'x', 'min'], [BAIXO, 'z', 'max'], [BAIXO, 'z', 'min']];
-const FRENTE_ARESTAS = [[FRENTE, 'x', 'max'], [FRENTE, 'x', 'min'], [FRENTE, 'y', 'max'], [FRENTE, 'y', 'min']];
+const VERTICAIS = (r) => [[FRENTE, 'x', 'max'], [FRENTE, 'x', 'min'], [TRAS, 'x', 'max'], [TRAS, 'x', 'min']].map((a) => [...a, r]);
+const TOPO_ARESTAS = (r) => [[CIMA, 'x', 'max'], [CIMA, 'x', 'min'], [CIMA, 'z', 'max'], [CIMA, 'z', 'min']].map((a) => [...a, r]);
+const BASE_ARESTAS = (r) => [[BAIXO, 'x', 'max'], [BAIXO, 'x', 'min'], [BAIXO, 'z', 'max'], [BAIXO, 'z', 'min']].map((a) => [...a, r]);
+const PONTAS = (r) => [[CIMA, 'x', 'max'], [CIMA, 'x', 'min'], [CIMA, 'z', 'max'], [CIMA, 'z', 'min'], [BAIXO, 'x', 'max'], [BAIXO, 'x', 'min'], [BAIXO, 'z', 'max'], [BAIXO, 'z', 'min'],
+  [FRENTE, 'x', 'max'], [FRENTE, 'x', 'min'], [TRAS, 'x', 'max'], [TRAS, 'x', 'min']].map((a) => [...a, r]);
 
 export const TABELA = {
-  largura: 750, prof_total: 700, prof_corpo: 570,
-  pe_altura: 45, pe_lado: 80, pe_recuo: 40,
-  calco_altura: 30, calco_lado: 110,
-  base_altura: 50, base_folga: 40,
-  corpo_altura: 1435, corpo_raio: 80,
-  porta_espessura: 70, porta_folga: 40, porta_raio: 30, porta_desvio_x: 18, porta_desvio_y: -22, porta_topo_folga: 30,
-  puxador_raio: 30, puxador_altura: 600, puxador_x: 270, puxador_y: 450,
-  div_raio: 15, div_y: 1160,
-  grade_largura: 520, grade_altura: 70, grade_prof: 110, grade_recuo: 30, grade_raio: 30,
-  paineis: 2, corpo_paineis: 4,
+  largura: 750, prof_total: 700, prof_corpo: 640,
+  pe_altura: 45, pe_lado: 90, pe_recuo: 70, pe_raio: 30,
+  calco_altura: 30, calco_lado: 120,
+  corpo_altura: 1555, corpo_raio: 120, corpo_raio_base: 60, corpo_paineis: 4,
+  puxador_largura: 70, puxador_altura: 300, puxador_prof: 60, puxador_x: 285, puxador_y: 700, puxador_raio: 28,
+  paineis: 2,
 };
 
 export function derivar(T) {
   const zTras = -T.prof_total / 2;
-  const zCorpoFrente = zTras + T.prof_corpo;
-  const corpoY = T.pe_altura + T.base_altura;
-  const topoCorpo = corpoY + T.corpo_altura;
+  const zFrente = zTras + T.prof_corpo;
   return {
-    zTras, zCorpoFrente, corpoY, topoCorpo,
-    corpoCz: (zTras + zCorpoFrente) / 2,
-    baseLarg: T.largura - 2 * T.base_folga, baseProf: T.prof_corpo - 2 * T.base_folga,
-    portaLarg: T.largura - 2 * T.porta_folga,
-    portaAlt: T.corpo_altura - 2 * T.porta_folga - T.porta_topo_folga,
-    portaCz: zCorpoFrente + T.porta_espessura / 2,
-    portaY: corpoY + T.porta_folga + T.porta_desvio_y,
+    zTras, zFrente, corpoY: T.pe_altura,
+    corpoCz: (zTras + zFrente) / 2,
     peX: T.largura / 2 - T.pe_recuo - T.pe_lado / 2,
-    peZFrente: zCorpoFrente - T.pe_recuo - T.pe_lado / 2,
+    peZFrente: zFrente - T.pe_recuo - T.pe_lado / 2,
     peZTras: zTras + T.pe_recuo + T.pe_lado / 2,
-    puxadorZ: zCorpoFrente + T.porta_espessura + T.puxador_raio,
-    gradeCz: zTras + T.grade_recuo + T.grade_prof / 2,
+    puxadorCz: zFrente + T.puxador_prof / 2,
   };
 }
 
-/* um cubo por parte, com as arestas arredondadas que a lista diz; ids de arredondamento a partir de 100 * id */
 const ARESTAS = {
-  1: { nome: 'corpo', mat: 'eletro-velho', arestas: [...VERTICAIS, ...TOPO_ARESTAS, ...BASE_ARESTAS] },
-  2: { nome: 'base', mat: 'carvao', arestas: VERTICAIS },
-  3: { nome: 'peTrasDireito', mat: 'carvao', arestas: VERTICAIS },
-  4: { nome: 'peTrasEsquerdo', mat: 'carvao', arestas: VERTICAIS },
-  5: { nome: 'peFrenteDireito', mat: 'carvao', arestas: VERTICAIS },
-  6: { nome: 'peFrenteEsquerdo', mat: 'carvao', arestas: VERTICAIS },
-  7: { nome: 'calco', mat: 'madeira', arestas: VERTICAIS },
-  8: { nome: 'porta', mat: 'eletro-velho', arestas: FRENTE_ARESTAS },
-  9: { nome: 'grade', mat: 'carvao', arestas: [...VERTICAIS, ...TOPO_ARESTAS] },
+  1: { nome: 'corpo', mat: 'eletro-velho', arestas: [...VERTICAIS(120), ...TOPO_ARESTAS(120), ...BASE_ARESTAS(120)] },
+  3: { nome: 'peTrasDireito', mat: 'carvao', arestas: VERTICAIS(30) },
+  4: { nome: 'peTrasEsquerdo', mat: 'carvao', arestas: VERTICAIS(30) },
+  5: { nome: 'peFrenteDireito', mat: 'carvao', arestas: VERTICAIS(30) },
+  6: { nome: 'peFrenteEsquerdo', mat: 'carvao', arestas: VERTICAIS(30) },
+  7: { nome: 'calco', mat: 'madeira', arestas: VERTICAIS(30) },
+  8: { nome: 'puxador', mat: 'eletro-velho-sombra', arestas: PONTAS(28) },
 };
 
 export const ALIASES = Object.entries(ARESTAS).flatMap(([id, a]) => {
@@ -67,10 +53,10 @@ export const ALIASES = Object.entries(ARESTAS).flatMap(([id, a]) => {
 export function gerarPassos(T) {
   const D = derivar(T);
   const passos = [];
-  const bloco = (id, larg, alt, prof, x, y, z, raio) => {
+  const bloco = (id, larg, alt, prof, x, y, z) => {
     const a = ARESTAS[id];
     passos.push(['cubo', { origemId: id, larg: m(larg), alt: m(alt), prof: m(prof), em: [m(x), m(y), m(z)] }]);
-    a.arestas.forEach(([dir, eixo, lado], k) => {
+    a.arestas.forEach(([dir, eixo, lado, raio], k) => {
       passos.push(['arredondarAresta', {
         origemId: 100 * id + k, raio: m(raio), paineis: id === 1 ? T.corpo_paineis : T.paineis,
         sel: { origem: { op: 'cubo', id }, onde: { alvo: 'aresta', normal: { dir, ate: 5 }, extremo: { eixo, lado } } },
@@ -80,36 +66,13 @@ export function gerarPassos(T) {
     passos.push(['material', { sel: { alias: `${a.nome}Todo` }, usa: a.mat }]);
     passos.push(['liso', { angulo: 50, sel: { alias: `${a.nome}Paineis` } }]);
   };
-  bloco(1, T.largura, T.corpo_altura, T.prof_corpo, 0, D.corpoY, D.corpoCz, T.corpo_raio);
-  bloco(2, D.baseLarg, T.base_altura, D.baseProf, 0, T.pe_altura, D.corpoCz, 30);
-  bloco(3, T.pe_lado, T.pe_altura, T.pe_lado, D.peX, 0, D.peZTras, 30);
-  bloco(4, T.pe_lado, T.pe_altura, T.pe_lado, -D.peX, 0, D.peZTras, 30);
-  bloco(5, T.pe_lado, T.pe_altura, T.pe_lado, D.peX, 0, D.peZFrente, 30);
-  bloco(6, T.pe_lado, T.pe_altura - T.calco_altura, T.pe_lado, -D.peX, T.calco_altura, D.peZFrente, 30);
-  bloco(7, T.calco_lado, T.calco_altura, T.calco_lado, -D.peX, 0, D.peZFrente, 30);
-  bloco(8, D.portaLarg, D.portaAlt, T.porta_espessura, T.porta_desvio_x, D.portaY, D.portaCz, T.porta_raio);
-  bloco(9, T.grade_largura, T.grade_altura, T.grade_prof, 0, D.topoCorpo, D.gradeCz, T.grade_raio);
-  /* puxador: tubo redondo vertical sobre a porta, de seção circular com 2 segmentos por quarto */
-  const px = T.puxador_x + T.porta_desvio_x;
-  const y0 = D.corpoY + T.puxador_y + T.porta_desvio_y;
-  passos.push(['friso', {
-    origemId: 20, linha: { nome: 'puxador', pontos: [[m(px), m(y0), m(D.puxadorZ)], [m(px), m(y0 + T.puxador_altura), m(D.puxadorZ)]] },
-    normal: FRENTE, perfil: { circulo: { raio: m(T.puxador_raio) } }, segmentosArco: 2,
-  }]);
-  passos.push(['parte', { nome: 'puxador', sel: { origem: { op: 'friso', id: 20 } } }]);
-  passos.push(['material', { sel: { origem: { op: 'friso', id: 20 } }, usa: 'eletro-velho-sombra' }]);
-  passos.push(['liso', { angulo: 50, sel: { origem: { op: 'friso', id: 20 } } }]);
-  /* divisória do freezer: tubo fino horizontal sobre a porta, em sombra */
-  const yd = D.corpoY + T.div_y + T.porta_desvio_y;
-  const zd = D.zCorpoFrente + T.porta_espessura + T.div_raio;
-  const xd = D.portaLarg / 2 - 40;
-  passos.push(['friso', {
-    origemId: 21, linha: { nome: 'divisoria', pontos: [[m(T.porta_desvio_x - xd), m(yd), m(zd)], [m(T.porta_desvio_x + xd), m(yd), m(zd)]] },
-    normal: FRENTE, perfil: { circulo: { raio: m(T.div_raio) } }, segmentosArco: 2,
-  }]);
-  passos.push(['parte', { nome: 'divisoria', sel: { origem: { op: 'friso', id: 21 } } }]);
-  passos.push(['material', { sel: { origem: { op: 'friso', id: 21 } }, usa: 'eletro-velho-sombra' }]);
-  passos.push(['liso', { angulo: 50, sel: { origem: { op: 'friso', id: 21 } } }]);
+  bloco(1, T.largura, T.corpo_altura, T.prof_corpo, 0, D.corpoY, D.corpoCz);
+  bloco(3, T.pe_lado, T.pe_altura, T.pe_lado, D.peX, 0, D.peZTras);
+  bloco(4, T.pe_lado, T.pe_altura, T.pe_lado, -D.peX, 0, D.peZTras);
+  bloco(5, T.pe_lado, T.pe_altura, T.pe_lado, D.peX, 0, D.peZFrente);
+  bloco(6, T.pe_lado, T.pe_altura - T.calco_altura, T.pe_lado, -D.peX, T.calco_altura, D.peZFrente);
+  bloco(7, T.calco_lado, T.calco_altura, T.calco_lado, -D.peX, 0, D.peZFrente);
+  bloco(8, T.puxador_largura, T.puxador_altura, T.puxador_prof, T.puxador_x, T.puxador_y, D.puxadorCz);
   return passos;
 }
 
@@ -121,7 +84,7 @@ export const MATERIAIS = {
 };
 
 const receita = {
-  meta: { nome: 'jogo-geladeira-velha', desc: 'geladeira antiga low poly sem quina viva: porta única desalinhada, puxador tubular, pé calçado com madeira, grade traseira no topo' },
+  meta: { nome: 'jogo-geladeira-velha', desc: 'geladeira antiga low poly de volume contínuo e cantos bem arredondados: porta única, puxador curto e grosso, pezinhos e calço de madeira' },
   PARAMS: TABELA,
   MATERIAIS,
   ALIASES,
@@ -131,35 +94,27 @@ const receita = {
   },
   PLANO: {
     categoria: 'moveis',
-    objeto: 'geladeira antiga de 750 por 700 mm de pegada e cerca de 1,6 m de altura, uma porta, puxador tubular vertical, arestas arredondadas',
+    objeto: 'geladeira antiga de 750 por 700 mm de pegada e cerca de 1,6 m de altura, uma porta, puxador curto e grosso, cantos bem arredondados',
     referencias: ['referencias/alvo.md'],
     escala: { medida: 'altura total', milimetros: 1600 },
     partes: [
-      { nome: 'corpo', forma: 'caixa de 750 por 1435 por 570 mm com as arestas verticais, de cima e de baixo arredondadas em 80 mm', tecnica: 'cubo com arredondarAresta' },
-      { nome: 'base', forma: 'sapata escura recuada sob o corpo', tecnica: 'cubo com arredondarAresta' },
-      { nome: 'peTrasDireito', forma: 'pé curto escuro de cantos arredondados', tecnica: 'cubo com arredondarAresta' },
-      { nome: 'peTrasEsquerdo', forma: 'pé curto escuro de cantos arredondados', tecnica: 'cubo com arredondarAresta' },
-      { nome: 'peFrenteDireito', forma: 'pé curto escuro de cantos arredondados', tecnica: 'cubo com arredondarAresta' },
+      { nome: 'corpo', forma: 'volume contínuo de 750 por 1555 por 640 mm (corpo e porta juntos), todas as arestas arredondadas em 120 mm, tampo limpo', tecnica: 'cubo com arredondarAresta' },
+      { nome: 'peTrasDireito', forma: 'pé curto escuro de 90 mm', tecnica: 'cubo com arredondarAresta' },
+      { nome: 'peTrasEsquerdo', forma: 'pé curto escuro de 90 mm', tecnica: 'cubo com arredondarAresta' },
+      { nome: 'peFrenteDireito', forma: 'pé curto escuro de 90 mm', tecnica: 'cubo com arredondarAresta' },
       { nome: 'peFrenteEsquerdo', forma: 'pé curto escuro, mais baixo, sobre o calço', tecnica: 'cubo com arredondarAresta' },
       { nome: 'calco', forma: 'bloco de madeira sob o pé frontal esquerdo', tecnica: 'cubo com arredondarAresta' },
-      { nome: 'porta', forma: 'porta única de 70 mm com a frente arredondada em 30 mm, deslocada 18 mm para o lado e 22 mm para baixo', tecnica: 'cubo com arredondarAresta' },
-      { nome: 'puxador', forma: 'tubo redondo vertical de 60 mm de diâmetro e 600 mm de comprimento sobre a porta', tecnica: 'friso com perfil circulo' },
-      { nome: 'divisoria', forma: 'tubo fino horizontal em sombra sobre a porta, marcando o freezer', tecnica: 'friso com perfil circulo' },
-      { nome: 'grade', forma: 'grade traseira escura de 520 por 70 por 110 mm sobre o corpo, arredondada em 30 mm', tecnica: 'cubo com arredondarAresta' },
+      { nome: 'puxador', forma: 'puxador curto e grosso de 70 por 300 por 60 mm, pontas arredondadas, perto da borda direita da frente', tecnica: 'cubo com arredondarAresta' },
     ],
-    criteriosDeReprovacao: ['pegada diferente de 750 por 700 mm', 'cores fora da paleta v2', 'porta alinhada e sem calço (sem desgaste legível)', 'quina viva à vista'],
+    criteriosDeReprovacao: ['pegada diferente de 750 por 700 mm', 'cores fora da paleta v2', 'sem calço de madeira', 'quina viva à vista', 'grade, barra ou placa colada no tampo'],
   },
   contatos: [
-    { par: ['base', 'corpo'], motivo: 'o corpo assenta sobre a sapata recuada' },
-    { par: ['base', 'peTrasDireito'], motivo: 'o pé fica colado sob a face de baixo da base' },
-    { par: ['base', 'peTrasEsquerdo'], motivo: 'o pé fica colado sob a face de baixo da base' },
-    { par: ['base', 'peFrenteDireito'], motivo: 'o pé fica colado sob a face de baixo da base' },
-    { par: ['base', 'peFrenteEsquerdo'], motivo: 'o pé fica colado sob a face de baixo da base' },
+    { par: ['corpo', 'peTrasDireito'], motivo: 'o pé fica colado sob a face de baixo do corpo' },
+    { par: ['corpo', 'peTrasEsquerdo'], motivo: 'o pé fica colado sob a face de baixo do corpo' },
+    { par: ['corpo', 'peFrenteDireito'], motivo: 'o pé fica colado sob a face de baixo do corpo' },
+    { par: ['corpo', 'peFrenteEsquerdo'], motivo: 'o pé fica colado sob a face de baixo do corpo' },
     { par: ['calco', 'peFrenteEsquerdo'], motivo: 'o pé assenta sobre o calço de madeira' },
-    { par: ['corpo', 'grade'], motivo: 'a grade assenta no topo do corpo, atrás' },
-    { par: ['corpo', 'porta'], motivo: 'a porta assenta na frente do corpo' },
-    { par: ['porta', 'divisoria'], motivo: 'o tubo da divisória encosta na face da porta' },
-    { par: ['porta', 'puxador'], motivo: 'o tubo do puxador encosta na face da porta' },
+    { par: ['corpo', 'puxador'], motivo: 'o puxador assenta na face da frente do corpo' },
   ],
   get PASSOS() { return gerarPassos(this.PARAMS); },
 };
