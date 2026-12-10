@@ -66,3 +66,15 @@ x jogo-cama-n3 cama-n3 900,30
 x jogo-mesa-n1 mesa-n1 700,25
 x jogo-mesa-n2 mesa-n2 700,25
 x jogo-mesa-n3 mesa-n3 900,30
+x jogo-casa-jogador-tampa casa-jogador-tampa 100,6
+x jogo-comodo-expansao comodo-expansao 300,12
+x jogo-entrada-carro entrada-carro 100,6
+x jogo-garagem-n1 garagem-n1 900,35
+x jogo-garagem-n2 garagem-n2 900,35
+x jogo-garagem-n3 garagem-n3 900,35
+x jogo-arvore-n1 arvore-n1 200,8
+x jogo-arvore-n2 arvore-n2 400,15
+x jogo-arvore-n3 arvore-n3 700,25
+x jogo-horta-n1 horta-n1 200,8
+x jogo-horta-n2 horta-n2 600,18
+x jogo-horta-n3 horta-n3 700,22

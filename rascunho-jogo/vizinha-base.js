@@ -4,6 +4,8 @@ export const m = (mm) => mm / 1000;
 
 export const caixa = (nome, mat, x, y, z, o = {}) => ({ tipo: 'caixa', nome, mat, x, y, z, ...o });
 export const aguas = (nome, mat, x, z, yBase, yBeiral, yCume) => ({ tipo: 'aguas', nome, mat, x, z, yBase, yBeiral, yCume });
+/* prisma de perfil qualquer no plano z-y, extrudado ao longo de x: pts = [[z, y], ...] em mm, em sentido horário visto de +x (como as águas) */
+export const perfilX = (nome, mat, x, pts) => ({ tipo: 'perfilX', nome, mat, x, pts });
 export const arbusto = (nome, mat, cx, cz, raio, alt) => ({ tipo: 'arbusto', nome, mat, cx, cz, raio, alt });
 
 function ondeDaAresta(dir) {
@@ -35,6 +37,11 @@ export function passosDe(itens, T) {
     } else if (it.tipo === 'aguas') {
       const hz = (it.z[1] - it.z[0]) / 2; const zc = (it.z[0] + it.z[1]) / 2;
       const perfil = [[-hz, it.yBase], [hz, it.yBase], [hz, it.yBeiral], [0, it.yCume], [-hz, it.yBeiral]].map(([z, y]) => [-m(y), m(z + zc)]);
+      p.push(['extrusao', { origemId: id, eixo: 'x', perfil, altura: m(it.x[1] - it.x[0]), em: [m(it.x[0]), 0, 0] }]);
+      p.push(['parte', { nome: it.nome, sel: { origem: { op: 'extrusao', id } } }]);
+      p.push(['material', { sel: { origem: { op: 'extrusao', id } }, usa: it.mat }]);
+    } else if (it.tipo === 'perfilX') {
+      const perfil = it.pts.map(([z, y]) => [-m(y), m(z)]);
       p.push(['extrusao', { origemId: id, eixo: 'x', perfil, altura: m(it.x[1] - it.x[0]), em: [m(it.x[0]), 0, 0] }]);
       p.push(['parte', { nome: it.nome, sel: { origem: { op: 'extrusao', id } } }]);
       p.push(['material', { sel: { origem: { op: 'extrusao', id } }, usa: it.mat }]);

@@ -22,110 +22,148 @@ function prng(semente) {
   return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
 
-/* ---- configurações do lote do jogador: módulo de 2 m para o chão, de 1 m para a cerca ---- */
+/* ---- terreno do jogador em três níveis: módulo de 2 m para o chão, de 1 m para a cerca ---- */
 const MOD = 2;
-const INICIAL = { x: [-10, 2], z: [-6, 8] }; /* 12 por 14 m */
-const MAXIMO = { x: [-10, 10], z: [-8, 8] }; /* 20 por 16 m, o lote da vizinha simples */
+const NIVEIS = { n1: { x: [-10, 2], z: [-6, 8] }, n2: { x: [-10, 10], z: [-6, 8] }, n3: { x: [-10, 10], z: [-14, 8] } }; /* 12 por 14, 20 por 14 e 20 por 22 m */
+const AREA_TOTAL = { x: [-10, 10], z: [-14, 8] };
 const FRENTE = 8;
 const PORTAO_PED = -0.5; /* centro, em x: o caminho de pedra chega aqui */
-const PORTAO_CARRO = -7.5; /* vão de 3 m: de -9 a -6 */
+const PORTAO_CARRO = { n1: -7.5, n2: 7.5, n3: 7.5 }; /* vão de 3 m: de -9 a -6 no n1; de 6 a 9 do n2 em diante */
 const CASA = { x: -4.5, z: -2.4 }; /* 1,85 m mais para a frente que antes (-4,25) */
 const PORTA_X = CASA.x + 1.8;
+const GARAGEM = { x: 7.5, z: -2.0 }; /* 4 por 6 m: x 5,5 a 9,5, z -5 a 1, abre para +z */
+const ARVORE = [3.85, 5.5]; /* tronco; a árvore do nível 2 (2,9 m de largura) fica a 0,55 m da entrada de carro (x 6 a 9) e a 1 m da cerca da frente */
+const HORTA = { x: 5, z: -10 }; /* 6 por 4 m: x 2 a 8, z -12 a -8 */
 
-/* origem do GLB do caminho (centro da caixa) de modo que ancora-porta caia na porta e ancora-portao no portão de pedestre */
-const ancoraDoGlb = (nome, anc) => { const b = readFileSync(resolve(raiz, 'entregas/jogo', nome)); const j = JSON.parse(b.slice(20, 20 + b.readUInt32LE(12)).toString()); return j.nodes.find((n) => n.name === anc).translation; };
+/* âncoras do GLB (posição do nó na malha já centrada) */
+const nosDoGlb = (nome) => { const b = readFileSync(resolve(raiz, 'entregas/jogo', nome)); return JSON.parse(b.slice(20, 20 + b.readUInt32LE(12)).toString()).nodes; };
+const ancoraDoGlb = (nome, anc) => nosDoGlb(nome).find((n) => n.name === anc).translation;
 const aPorta = ancoraDoGlb('caminho-n1.glb', 'ancora-porta');
 const CAMINHO = [r2(PORTA_X - aPorta[0]), r2(CASA.z + 2.79 + 0.06 - aPorta[2])]; /* a primeira pedra a 6 cm da porta */
+/* peça com âncora própria que cai sobre uma âncora de outra peça (as duas dadas no mesmo ponto do mundo) */
+const aCasa = ancoraDoGlb('casa-jogador.glb', 'ancora-expansao');
+const casaAncMundo = [CASA.x + aCasa[0], aCasa[1], CASA.z + aCasa[2]]; /* x -5,3; z -5,19 */
+const sobreAncora = (glbNome, anc) => { const a = ancoraDoGlb(glbNome, anc); return [r2(casaAncMundo[0] - a[0]), r2(casaAncMundo[1] - a[1]), r2(casaAncMundo[2] - a[2])]; };
+const POS_TAMPA = sobreAncora('casa-jogador-tampa.glb', 'ancora-expansao');
+const POS_COMODO = sobreAncora('comodo-expansao.glb', 'ancora-casa');
+const posTronco = (glbNome) => { const a = ancoraDoGlb(glbNome, 'ancora-tronco'); return [r2(ARVORE[0] - a[0]), 0.04, r2(ARVORE[1] - a[2])]; };
 /* distância do ponto (x, z) da cena ao eixo do caminho, em metro */
 const distCaminho = (x, z) => { let d = 9; for (let zl = -TRACADO.comprimento / 2; zl <= TRACADO.comprimento / 2; zl += 50) d = Math.min(d, Math.hypot(x - CAMINHO[0] - aPorta[0] - (centroX(TRACADO, zl) - centroX(TRACADO, -TRACADO.comprimento / 2)) / 1000, z - CAMINHO[1] - aPorta[2] - (zl + TRACADO.comprimento / 2) / 1000)); return d; };
 const BUSTOS = [[-1.2, 0.9], [-5.5, 0.9]];
 const dentro = (c, x, z) => x >= c.x[0] && x <= c.x[1] && z >= c.z[0] && z <= c.z[1];
-const itens = [];
-const item = (o) => { itens.push({ ...o, rotY: o.rotY ?? 0, grupo: o.grupo ?? 'casa' }); return o.id; };
 const por = (n, w = 2) => String(n).padStart(w, '0');
+const fmt = (v) => String(v).replace('-', 'm').replace('.', 'p');
+const rotPlaca = (x, z) => [0, 90, 180, 270][((Math.round((x + 11) / MOD) * 7 + Math.round((z + 9) / MOD) * 13) % 4 + 4) % 4];
 
 function placas(cfg, prefixo, filtro = () => true) {
   const out = [];
-  for (let x = cfg.x[0] + MOD / 2, i = 0; x < cfg.x[1]; x += MOD, i++) for (let z = cfg.z[0] + MOD / 2, j = 0; z < cfg.z[1]; z += MOD, j++) {
+  for (let x = cfg.x[0] + MOD / 2; x < cfg.x[1]; x += MOD) for (let z = cfg.z[0] + MOD / 2; z < cfg.z[1]; z += MOD) {
     if (!filtro(x, z)) continue;
-    const rot = [0, 90, 180, 270][(Math.round((x + 11) / MOD) * 7 + Math.round((z + 9) / MOD) * 13) % 4];
-    out.push({ id: `${prefixo}-${por(Math.round((x + 11) / MOD))}-${por(Math.round((z + 9) / MOD))}`, peca: 'patio-placa.glb', pos: [x, 0, z], rotY: rot, tamanho: [MOD, 0.16, MOD], grupo: 'casa' });
+    out.push({ id: `${prefixo}-${por(Math.round((x + 11) / MOD))}-${por(Math.round((z + 15) / MOD))}`, peca: 'patio-placa.glb', pos: [x, 0, z], rotY: rotPlaca(x, z), tamanho: [MOD, 0.16, MOD], grupo: 'casa' });
   }
   return out;
 }
 
-/* cerca: módulos de 1 m, mourão na ponta -x; laterais girados 90 graus; cantos em cerca-canto */
-function perimetro(cfg, prefixo, abertoNaFrente) {
+/* cerca: módulos de 1 m, mourão na ponta -x; laterais girados 90 graus; cantos em cerca-canto. O id vem da posição, para o mesmo módulo ter o mesmo id em todos os níveis */
+function perimetro(cfg, aberto) {
   const out = [];
   const [x0, x1] = cfg.x; const [z0, z1] = cfg.z;
   const mod = (id, x, z, rotY) => out.push({ id, peca: 'cerca-n1.glb', pos: [x, 0, z], rotY, tamanho: [1.0, 0.75, 0.12], grupo: 'casa' });
-  for (let x = x0 + 0.5; x < x1; x += 1) if (!abertoNaFrente(x)) mod(`${prefixo}-frente-${por(Math.round(x - x0 + 0.5))}`, x, z1, 0);
-  for (let x = x0 + 0.5; x < x1; x += 1) mod(`${prefixo}-fundo-${por(Math.round(x - x0 + 0.5))}`, x, z0, 0);
-  for (let z = z0 + 0.5; z < z1; z += 1) { mod(`${prefixo}-esquerda-${por(Math.round(z - z0 + 0.5))}`, x0, z, 90); mod(`${prefixo}-direita-${por(Math.round(z - z0 + 0.5))}`, x1, z, 90); }
+  for (let x = x0 + 0.5; x < x1; x += 1) if (!aberto(x)) mod(`cerca-frente-${fmt(x)}`, x, z1, 0);
+  for (let x = x0 + 0.5; x < x1; x += 1) mod(`cerca-fundo-${fmt(x)}-z${fmt(z0)}`, x, z0, 0);
+  for (let z = z0 + 0.5; z < z1; z += 1) { mod(`cerca-esquerda-${fmt(z)}`, x0, z, 90); mod(`cerca-direita-x${fmt(x1)}-${fmt(z)}`, x1, z, 90); }
   return out;
 }
-const cantos = (cfg, prefixo) => [[cfg.x[0], cfg.z[0]], [cfg.x[1], cfg.z[0]], [cfg.x[0], cfg.z[1]], [cfg.x[1], cfg.z[1]]].map(([x, z], k) => ({ id: `${prefixo}-canto-${k + 1}`, peca: 'cerca-canto-n1.glb', pos: [x, 0, z], rotY: 0, tamanho: [0.16, 0.85, 0.16], grupo: 'casa' }));
-const vaoDosPortoes = (x) => Math.abs(x - PORTAO_PED) < 0.51 || Math.abs(x - PORTAO_CARRO) < 1.51;
+const cantos = (cfg) => [[cfg.x[0], cfg.z[0]], [cfg.x[1], cfg.z[0]], [cfg.x[0], cfg.z[1]], [cfg.x[1], cfg.z[1]]].map(([x, z]) => ({ id: `cerca-canto-${fmt(x)}-${fmt(z)}`, peca: 'cerca-canto-n1.glb', pos: [x, 0, z], rotY: 0, tamanho: [0.16, 0.85, 0.16], grupo: 'casa' }));
+const vaoDosPortoes = (n) => (x) => Math.abs(x - PORTAO_PED) < 0.51 || Math.abs(x - PORTAO_CARRO[n]) < 1.51;
 
 /* ---- grama alta: espalhada por sorteio com semente fixa, longe de tudo que ocupa o chão ---- */
 const gA = glb('grama-alta-a.glb'); const gB = glb('grama-alta-b.glb'); const gC = glb('grama-alta-c.glb');
 const variantes = [['grama-alta-a.glb', gA], ['grama-alta-b.glb', gB], ['grama-alta-c.glb', gC]];
-const reservas = [ /* [x0, x1, z0, z1] */
+const COMODO_ZONA = [-7.5, -3.1, -10.3, -5.0]; /* o cômodo de expansão (x -7,05 a -3,55, z -9,84 a -5,19) mais folga */
+const reservasBase = [ /* [x0, x1, z0, z1] */
   [CASA.x - 3.9, CASA.x + 3.9, CASA.z - 3.2, CASA.z + 3.3], /* casa e beiral */
-  [PORTAO_CARRO - 1.6, PORTAO_CARRO + 1.6, 1.8, 8.2], /* pátio do carro */
+  [PORTAO_CARRO.n1 - 1.6, PORTAO_CARRO.n1 + 1.6, 1.8, 8.2], /* pátio do carro do n1 */
+  COMODO_ZONA,
 ];
-const ARVORE = [0.5, -4.6]; /* atrás e à direita da casa, a 0,5 m ou mais das cercas (x 2 e z -6) e do beiral (x -0,7), longe do carro e do caminho */
-function gramaAlta(cfg, semente, quantos, prefixo, filtro) {
-  const rnd = prng(semente); const out = []; const pts = [];
-  for (let k = 0; k < 6000 && out.length < quantos; k++) {
+const reservasFuturas = [ /* o que os níveis 2 e 3 põem no chão */
+  [GARAGEM.x - 2.5, GARAGEM.x + 2.5, GARAGEM.z - 3.5, GARAGEM.z + 3.5], /* garagem */
+  [5.5, 9.5, 0.5, 8.3], /* entrada de carro */
+  [ARVORE[0] - 2.0, ARVORE[0] + 2.0, ARVORE[1] - 2.0, ARVORE[1] + 2.0], /* árvore */
+  [HORTA.x - 3.5, HORTA.x + 3.5, HORTA.z - 2.5, HORTA.z + 2.5], /* horta */
+];
+function gramaAlta(cfg, semente, quantos, prefixo, filtro, reservas, pts = []) {
+  const rnd = prng(semente); const out = [];
+  for (let k = 0; k < 9000 && out.length < quantos; k++) {
     const x = cfg.x[0] + 0.7 + rnd() * (cfg.x[1] - cfg.x[0] - 1.4); const z = cfg.z[0] + 0.7 + rnd() * (cfg.z[1] - cfg.z[0] - 1.4);
     const v = Math.floor(rnd() * 3); const rot = Math.round(rnd() * 360);
     if (!filtro(x, z)) continue;
     if (distCaminho(x, z) < 1.0) continue;
     if (BUSTOS.some(([bx, bz]) => Math.hypot(x - bx, z - bz) < 0.9)) continue;
     if (reservas.some(([a, b, c, d]) => x > a && x < b && z > c && z < d)) continue;
-    if (Math.hypot(x - ARVORE[0], z - ARVORE[1]) < 1.4) continue;
     if (pts.some(([px, pz]) => Math.hypot(px - x, pz - z) < 0.7)) continue;
     pts.push([x, z]);
-    out.push({ id: `${prefixo}-${por(out.length + 1, 3)}`, peca: variantes[v][0], pos: [r2(x), 0.04, r2(z)], rotY: rot, tamanho: variantes[v][1].tam, grupo: 'casa', nota: out.length === 0 ? 'tufos soltos para o minijogo de cortar grama; semente fixa' : undefined });
+    out.push({ id: `${prefixo}-${por(out.length + 1, 3)}`, peca: variantes[v][0], pos: [r2(x), 0.04, r2(z)], rotY: rot, tamanho: variantes[v][1].tam, grupo: 'casa' });
   }
   return out;
 }
 
-/* ---- itens da cena n1: lote inicial ---- */
-placas(INICIAL, 'placa').forEach(item);
-perimetro(INICIAL, 'cerca', vaoDosPortoes).forEach(item);
-cantos(INICIAL, 'cerca').forEach(item);
-item({ id: 'portao', peca: 'portao-n1.glb', pos: [PORTAO_PED, 0, FRENTE], tamanho: [1.0, 0.92, 0.14], nota: 'portão de pedestre; dobradiça em x = -1,0; o caminho de pedra chega aqui' });
-item({ id: 'portao-carro', peca: 'portao-carro-n1.glb', pos: [PORTAO_CARRO, 0, FRENTE], tamanho: [3.0, 0.92, 0.14], nota: 'portão de carro de 3 m; dobradiça em x = -9,0; o carro fica no pátio, atrás dele' });
-item({ id: 'casa', peca: 'casa-jogador.glb', pos: [CASA.x, 0, CASA.z], tamanho: [7.08, 2.7, 5.58], nota: '1,85 m mais perto da rua que na versão anterior; porta na frente (+z), centro em x = -2,7; banheiro no canto de trás à esquerda; os móveis entram pelas âncoras da casa' });
-item({ id: 'fachada', peca: 'casa-jogador-fachada.glb', pos: [CASA.x, 0.6, CASA.z + 0.125], tamanho: [7.0, 2.1, 5.25], nota: 'parte de cima das paredes da frente e da direita; o jogo liga junto com o telhado e esconde quando olha para dentro' });
-item({ id: 'telhado', peca: 'casa-jogador-telhado.glb', pos: [CASA.x, 2.7, CASA.z], tamanho: [7.6, 1.49, 6.1], nota: 'mesmo x e z da casa, apoiado em y = 2,7 (ancora-telhado da casa); o jogo esconde quando olha para dentro' });
-item({ id: 'caminho', peca: 'caminho-n1.glb', pos: [CAMINHO[0], 0, CAMINHO[1]], tamanho: [2.92, 0.15, 7.24], nota: 'caminho de pedra n1 (caminho-n1/n2/n3.glb, mesmo traçado): sai da porta (x = -2,7, z = 0,4), segue reto e faz uma curva suave de 2,2 m para +x até o portão de pedestre (x = -0,5, z = 8)' });
-item({ id: 'arbusto-1', peca: 'arbusto.glb', pos: [-1.2, 0, 0.9], tamanho: [0.9, 0.7, 0.9] });
-item({ id: 'arbusto-2', peca: 'arbusto.glb', pos: [-5.5, 0, 0.9], tamanho: [0.9, 0.7, 0.9] });
-item({ id: 'arvore-seca', peca: 'arvore-seca.glb', pos: [ARVORE[0], 0.04, ARVORE[1]], tamanho: [1.66, 2.44, 1.46], nota: 'árvore seca do terreno n1, sem folhas, escala 0,6; substitui a árvore viva e os canteiros do n1' });
-item({ id: 'carro', peca: 'carro-n1.glb', pos: [PORTAO_CARRO, 0.04, 4.5], tamanho: [1.84, 1.51, 4.11], nota: 'no pátio, atrás do portão de carro, com 1,4 m de folga até o portão e 2 m até a casa; frente para +z' });
-/* terreno baldio: placas de terra na área que o lote ocupará ao crescer, sem cerca; saem no lote máximo */
+/* terreno baldio: placas de terra na área que o lote ocupará ao crescer, sem cerca; uma lista fixa sorteada uma vez, e cada nível fica com as que sobram fora do seu lote */
 const rndBaldio = prng(20261212);
-const baldio = placas(MAXIMO, 'baldio', (x, z) => !dentro(INICIAL, x, z)).map((b, k) => ({ ...b, peca: rndBaldio() < 0.5 ? 'terreno-baldio-a.glb' : 'terreno-baldio-b.glb', rotY: [0, 90, 180, 270][Math.floor(rndBaldio() * 4)], tamanho: [MOD, 0.14, MOD], nota: k === 0 ? 'terreno baldio: placas de terra de 2 por 2 m sem cerca, na área que o lote ocupa ao crescer; somem no lote máximo (modulos_removidos)' : undefined }));
-baldio.forEach(item);
-gramaAlta(INICIAL, 20261210, 150, 'grama-alta', () => true).forEach((g) => item(g));
-
-/* ---- configuração máxima: o que se soma e o que sai ---- */
-const extrasPlacas = placas(MAXIMO, 'placa', (x, z) => !dentro(INICIAL, x, z));
-const extrasCerca = perimetro(MAXIMO, 'cercaM', vaoDosPortoes).filter((m) => !(m.pos[2] === FRENTE && m.pos[0] < INICIAL.x[1]) && !(m.id.includes('-fundo-') && false));
-const novosCantos = cantos(MAXIMO, 'cerca').filter((c) => !itens.some((i) => i.id === c.id && i.pos[0] === c.pos[0] && i.pos[2] === c.pos[2]));
-const idsIniciais = new Set(itens.map((i) => i.id));
-/* o que a expansão tira: cerca do lado direito e do fundo do lote inicial (agora interior) e os cantos que deixam de ser canto */
-const cercaInicial = itens.filter((i) => i.peca === 'cerca-n1.glb' || i.peca === 'cerca-canto-n1.glb');
-const mantidas = new Set([...perimetro(MAXIMO, 'cercaM', vaoDosPortoes), ...cantos(MAXIMO, 'cerca')].map((m) => `${m.peca}@${m.pos[0]},${m.pos[2]},${m.rotY}`));
-const removidos = [...baldio.map((b) => b.id), ...cercaInicial.filter((i) => !mantidas.has(`${i.peca}@${i.pos[0]},${i.pos[2]},${i.rotY}`)).map((i) => i.id)];
-const modulosExtras = [
-  ...extrasPlacas,
-  ...[...extrasCerca, ...cantos(MAXIMO, 'cerca')].filter((m) => !cercaInicial.some((i) => i.peca === m.peca && i.pos[0] === m.pos[0] && i.pos[2] === m.pos[2] && i.rotY === m.rotY)).map((m) => ({ ...m, id: m.id.replace('cerca-canto', 'cercaM-canto') })),
-  ...gramaAlta(MAXIMO, 20261211, 150, 'grama-alta-M', (x, z) => !dentro(INICIAL, x, z)),
+const baldioTodos = placas(AREA_TOTAL, 'baldio', (x, z) => !dentro(NIVEIS.n1, x, z)).map((b) => ({ ...b, peca: rndBaldio() < 0.5 ? 'terreno-baldio-a.glb' : 'terreno-baldio-b.glb', rotY: [0, 90, 180, 270][Math.floor(rndBaldio() * 4)], tamanho: [MOD, 0.14, MOD] }));
+const PTS = []; /* pontos de grama já ocupados, para os tufos novos não colarem nos antigos */
+const tufos1 = gramaAlta(NIVEIS.n1, 20261210, 150, 'grama-alta', () => true, reservasBase, PTS);
+const tufos2 = [
+  ...gramaAlta({ x: [-9.4, -5.6], z: [1.4, 8] }, 20261213, 9, 'grama-alta-2a', () => true, [], PTS), /* onde ficava o carro do n1 */
+  ...gramaAlta({ x: [2, 10], z: [-6, 8] }, 20261211, 45, 'grama-alta-2b', () => true, [...reservasBase.slice(2), ...reservasFuturas], PTS),
 ];
+const tufos3 = gramaAlta({ x: [-10, 10], z: [-14, -6] }, 20261214, 45, 'grama-alta-3', () => true, [...reservasBase.slice(2), ...reservasFuturas], PTS);
+
+/* ---- os itens do terreno em cada nível (lista completa de cada um; a diferença vira modulos_extras e modulos_removidos) ---- */
+function nivel(n) {
+  const cfg = NIVEIS[n]; const out = []; const add = (o) => out.push({ rotY: 0, grupo: 'casa', ...o });
+  placas(cfg, 'placa').forEach(add);
+  perimetro(cfg, vaoDosPortoes(n)).forEach(add);
+  cantos(cfg).forEach(add);
+  add({ id: 'portao', peca: 'portao-n1.glb', pos: [PORTAO_PED, 0, FRENTE], tamanho: [1.0, 0.92, 0.14], nota: 'portão de pedestre; dobradiça em x = -1,0; o caminho de pedra chega aqui' });
+  add({ id: 'portao-carro', peca: 'portao-carro-n1.glb', pos: [PORTAO_CARRO[n], 0, FRENTE], tamanho: [3.0, 0.92, 0.14], nota: n === 'n1' ? 'portão de carro de 3 m; dobradiça em x = -9,0; o carro fica no pátio, atrás dele' : 'portão de carro de 3 m, de x = 6 a 9, em frente à entrada reta da garagem; o do n1 (x -9 a -6) virou cerca' });
+  add({ id: 'casa', peca: 'casa-jogador.glb', pos: [CASA.x, 0, CASA.z], tamanho: [7.08, 2.7, 5.58], nota: 'porta na frente (+z), centro em x = -2,7; banheiro no canto de trás à esquerda; vão previsto de 1 m na parede de trás (x -5,3) para a porta da expansão; os móveis entram pelas âncoras da casa' });
+  add({ id: 'casa-tampa', peca: 'casa-jogador-tampa.glb', pos: POS_TAMPA, tamanho: [1.0, 2.2, 0.34], nota: 'fecha o vão da parede de trás enquanto o cômodo de expansão não existe; posta pela ancora-expansao da casa; sai quando o cômodo entra' });
+  add({ id: 'fachada', peca: 'casa-jogador-fachada.glb', pos: [CASA.x, 0.6, CASA.z + 0.125], tamanho: [7.0, 2.1, 5.25], nota: 'parte de cima das paredes da frente e da direita; o jogo liga junto com o telhado e esconde quando olha para dentro' });
+  add({ id: 'telhado', peca: 'casa-jogador-telhado.glb', pos: [CASA.x, 2.7, CASA.z], tamanho: [7.6, 1.49, 6.1], nota: 'mesmo x e z da casa, apoiado em y = 2,7 (ancora-telhado da casa); o jogo esconde quando olha para dentro' });
+  add({ id: 'caminho', peca: 'caminho-n1.glb', pos: [CAMINHO[0], 0, CAMINHO[1]], tamanho: [2.92, 0.15, 7.24], nota: 'caminho de pedra (caminho-n1/n2/n3.glb, mesmo traçado): sai da porta (x = -2,7, z = 0,4), segue reto e faz uma curva suave de 2,2 m para +x até o portão de pedestre (x = -0,5, z = 8)' });
+  add({ id: 'arbusto-1', peca: 'arbusto.glb', pos: [-1.2, 0, 0.9], tamanho: [0.9, 0.7, 0.9] });
+  add({ id: 'arbusto-2', peca: 'arbusto.glb', pos: [-5.5, 0, 0.9], tamanho: [0.9, 0.7, 0.9] });
+  baldioTodos.filter((b) => !dentro(cfg, b.pos[0], b.pos[2])).forEach(add);
+  tufos1.forEach(add);
+  if (n === 'n1') {
+    add({ id: 'carro', peca: 'carro-n1.glb', pos: [PORTAO_CARRO.n1, 0.04, 4.5], tamanho: [1.84, 1.51, 4.11], nota: 'no pátio, atrás do portão de carro, com 1,4 m de folga até o portão e 2 m até a casa; frente para +z' });
+  } else {
+    tufos2.forEach(add);
+    const niv = n === 'n2' ? 1 : 2;
+    add({ id: 'garagem', peca: `garagem-n${niv}.glb`, pos: [GARAGEM.x, 0, GARAGEM.z], tamanho: [4.0, niv === 1 ? 3.2 : 3.4, 6.0], nota: `garagem de 4 por 6 m (x 5,5 a 9,5, z -5 a 1) encostada na cerca da direita, abre para +z; ${n === 'n2' ? 'cobertura em pilares (garagem-n1)' : 'garagem de alvenaria aberta (garagem-n2)'}` });
+    for (let k = 0; k < 7; k++) add({ id: `entrada-${k + 1}`, peca: 'entrada-carro.glb', pos: [GARAGEM.x, 0, 1.5 + k], tamanho: [3.0, 0.07, 1.0], nota: k === 0 ? 'entrada de carro reta, 7 módulos de 3 por 1 m, da garagem (z = 1) ao portão de carro (z = 8)' : undefined });
+    add({ id: 'carro', peca: 'carro-n1.glb', pos: [GARAGEM.x, 0.05, GARAGEM.z], tamanho: [1.84, 1.51, 4.11], nota: 'dentro da garagem, frente para +z' });
+    add({ id: 'arvore', peca: `arvore-n${niv}.glb`, pos: posTronco(`arvore-n${niv}.glb`), tamanho: niv === 1 ? [0.96, 1.52, 0.96] : [2.9, 4.5, 2.84], nota: `tronco em (${ARVORE[0]}; ${ARVORE[1]}), à esquerda da entrada de carro; ${n === 'n2' ? 'muda (arvore-n1)' : 'a árvore do jogo (arvore-n2)'}` });
+  }
+  if (n === 'n3') {
+    tufos3.forEach(add);
+    add({ id: 'horta', peca: 'horta-n1.glb', pos: [HORTA.x, 0, HORTA.z], tamanho: [6.0, 0.54, 4.0], nota: 'horta de 6 por 4 m (x 2 a 8, z -12 a -8), no fundo à direita, horta-n1' });
+  }
+  return out;
+}
+
+/* ---- diferença entre níveis: extras e removidos; ids únicos no conjunto todo ---- */
+const chave = (i) => `${i.peca}|${i.pos.join(',')}|${i.rotY}`;
+const L = { n1: nivel('n1'), n2: nivel('n2'), n3: nivel('n3') };
+const usados = new Map();
+for (const n of ['n1', 'n2', 'n3']) for (const i of L[n]) {
+  const c = chave(i);
+  if (usados.has(i.id) && usados.get(i.id) !== c) i.id = `${i.id}-${n}`;
+  usados.set(i.id, c);
+}
+const dif = (a, b) => { const ka = new Set(a.map(chave)); const kb = new Set(b.map(chave)); return { modulos_extras: b.filter((i) => !ka.has(chave(i))), modulos_removidos: a.filter((i) => !kb.has(chave(i))).map((i) => i.id) }; };
+const d2 = dif(L.n1, L.n2); const d3 = dif(L.n2, L.n3);
 
 /* ---- carros das vizinhas chiques: dentro da garagem aberta de cada lote ---- */
 const sem = cena.itens.filter((i) => i.grupo !== 'casa' && !i.id.startsWith('carro-vizinho'));
@@ -133,66 +171,86 @@ const carrosViz = [
   { id: 'carro-vizinho-1', peca: 'carro-vizinho-1.glb', pos: [26.3, 0.14, -8.5], rotY: 0, tamanho: [1.92, 1.4, 4.1], nota: 'dentro da garagem aberta da vizinha chique 1 (garagem local x 3,3 a 7,3 e z -8,2 a -2,5; piscina em x -2,3 a 2,7)', grupo: 'vizinhos' },
   { id: 'carro-vizinho-2', peca: 'carro-vizinho-2.glb', pos: [-26.75, 0.14, -8.6], rotY: 0, tamanho: [1.94, 1.52, 4.4], nota: 'dentro da garagem aberta da vizinha chique 2 (garagem local x -8,2 a -3,0 e z -8,7 a -3,0; piscina em x 4,6 a 9,6)', grupo: 'vizinhos' },
 ];
-
-cena.itens = [...itens, ...sem, ...carrosViz].sort((a, b) => (a.grupo === b.grupo ? 0 : 0));
+cena.itens = [...L.n1, ...sem, ...carrosViz];
+const nomeNivel = { n1: 'terreno pequeno: 12 por 14 m, cerca com portão de pedestre e portão de carro, pátio com o carro, terra batida ao redor (baldio), sem árvore', n2: 'o terreno cresce para o lado: 20 por 14 m; garagem (garagem-n1) com entrada de carro reta até um portão novo (x 6 a 9), o portão antigo vira cerca e o pátio vira grama; muda de árvore (arvore-n1)', n3: 'o terreno cresce para o fundo: 20 por 22 m, alinhado ao fundo das vizinhas chiques; horta (horta-n1) no fundo à direita, garagem de alvenaria (garagem-n2), árvore (arvore-n2) e espaço livre atrás da casa para a expansão (cômodo de 3,5 por 4,5 m)' };
 cena.lotes.jogador = {
-  centro: [0, 0, 0], tamanho: [20, 16], tamanho_maximo: [20, 16],
-  inicial: { x: INICIAL.x, z: INICIAL.z, tamanho: [12, 14], modulo_chao: MOD, modulo_cerca: 1 },
-  maximo: { x: MAXIMO.x, z: MAXIMO.z, tamanho: [20, 16], modulos_extras: modulosExtras, modulos_removidos: removidos,
-    nota: 'o lote cresce de 12 por 14 m (42 placas de 2 m) até 20 por 16 m, o tamanho do lote da vizinha simples (80 placas); modulos_extras se somam à cena inicial e modulos_removidos saem dela (cerca que passa a ficar no interior)' },
+  centro: [0, 0, 0], tamanho: [20, 14], tamanho_maximo: [20, 22],
+  nota: 'três níveis de terreno; a cena mostra o n1; n2 se soma ao n1 e n3 se soma ao n2 (modulos_extras entram, modulos_removidos saem)',
+  n1: { x: NIVEIS.n1.x, z: NIVEIS.n1.z, tamanho: [12, 14], modulo_chao: MOD, modulo_cerca: 1, nota: nomeNivel.n1 },
+  n2: { x: NIVEIS.n2.x, z: NIVEIS.n2.z, tamanho: [20, 14], modulos_extras: d2.modulos_extras, modulos_removidos: d2.modulos_removidos, nota: nomeNivel.n2 },
+  n3: { x: NIVEIS.n3.x, z: NIVEIS.n3.z, tamanho: [20, 22], modulos_extras: d3.modulos_extras, modulos_removidos: d3.modulos_removidos, nota: nomeNivel.n3 },
+  expansao: { peca: 'comodo-expansao.glb', pos: POS_COMODO, ancora_na_casa: 'ancora-expansao', mundo_da_ancora: casaAncMundo.map(r2), x: [-7.05, -3.55], z: [-9.84, -5.19], nota: 'o cômodo de 3,5 por 4,5 m não está nas cenas; o espaço atrás da casa fica livre no n3 e o cômodo entra no lugar da tampa (casa-tampa)' },
 };
 cena.lotes['vizinha-chique-1'].garagem = { x: [24.3, 28.3], z: [-11.2, -5.5], nota: 'interior da garagem aberta, em coordenadas da cena' };
 cena.lotes['vizinha-chique-2'].garagem = { x: [-29.2, -24.0], z: [-11.7, -6.0], nota: 'interior da garagem aberta, em coordenadas da cena' };
-cena.descricao = cena.descricao.replace(/ Todas as casas/, ' O lote do jogador é modular: a cena mostra a configuração inicial (12 por 14 m, em lotes.jogador.inicial) e lotes.jogador.maximo lista os módulos que o levam a 20 por 16 m. Todas as casas');
-cena.terreno_n1 = 'sem horta (sem canteiros), árvore seca e muita grama alta em tufos soltos (grama-alta-a, b e c) para o minijogo de cortar grama; o n2 volta com canteiros e árvore viva';
+cena.descricao = cena.descricao.replace(/ O lote do jogador é modular:.*?Todas as casas/, ' Todas as casas').replace(/ Todas as casas/, ' O terreno do jogador tem três níveis: a cena mostra o n1 (12 por 14 m) e lotes.jogador.n2 (20 por 14 m) e lotes.jogador.n3 (20 por 22 m) listam os módulos que se somam e saem de um nível para o seguinte. Todas as casas');
+cena.terreno_n1 = 'sem horta, sem árvore, terra batida ao redor e muita grama alta em tufos soltos (grama-alta-a, b e c) para o minijogo de cortar grama; árvore e horta entram nos níveis 2 e 3';
 writeFileSync(arq, JSON.stringify(cena, null, 1) + '\n');
 
-/* ---- conferência de sobreposição no plano (caixas alinhadas) ---- */
+/* ---- conferência de cada nível: sobreposições no plano e na tela ---- */
 const g = {};
 const caixa = (i) => { g[i.peca] ??= glb(i.peca); const { mn, mx } = g[i.peca]; const c = Math.cos(i.rotY * Math.PI / 180); const s = Math.sin(i.rotY * Math.PI / 180);
   const cant = [[mn[0], mn[2]], [mx[0], mn[2]], [mn[0], mx[2]], [mx[0], mx[2]]].map(([x, z]) => [i.pos[0] + x * c + z * s, i.pos[2] - x * s + z * c]);
   return [Math.min(...cant.map((p) => p[0])), Math.max(...cant.map((p) => p[0])), Math.min(...cant.map((p) => p[1])), Math.max(...cant.map((p) => p[1])), i.pos[1] + mn[1], i.pos[1] + mx[1]]; };
-const ignora = (i) => i.peca === 'patio-placa.glb' || i.peca.startsWith('terreno-baldio') || i.peca === 'cerca-n1.glb' || i.peca === 'cerca-canto-n1.glb' || i.peca.startsWith('portao') || i.peca === 'casa-jogador-fachada.glb' || i.peca === 'casa-jogador-telhado.glb' || i.grupo === 'rua';
-const alvo = cena.itens.filter((i) => !ignora(i) && !i.peca.startsWith('grama-alta') && i.peca !== 'caminho-n1.glb' && !i.peca.startsWith('vizinha-chique'));
-const achados = [];
-for (let a = 0; a < alvo.length; a++) for (let b = a + 1; b < alvo.length; b++) {
-  const A = caixa(alvo[a]); const B = caixa(alvo[b]);
-  if (A[0] < B[1] && B[0] < A[1] && A[2] < B[3] && B[2] < A[3]) achados.push(`${alvo[a].id} x ${alvo[b].id}`);
-}
-/* cercas e portões contra casa, carro, árvore, arbustos, caminho */
-const solidos = cena.itens.filter((i) => i.grupo === 'casa' && ['casa-jogador.glb', 'carro-n1.glb', 'arvore-seca.glb', 'arbusto.glb'].includes(i.peca));
-const limites = cena.itens.filter((i) => i.peca === 'cerca-n1.glb' || i.peca === 'cerca-canto-n1.glb' || i.peca.startsWith('portao'));
-for (const s of solidos) for (const l of limites) { const A = caixa(s); const B = caixa(l); if (A[0] < B[1] && B[0] < A[1] && A[2] < B[3] && B[2] < A[3]) achados.push(`${s.id} x ${l.id}`); }
-/* telhado e fachada contra cerca */
-for (const s of cena.itens.filter((i) => i.peca === 'casa-jogador-telhado.glb')) for (const l of limites) { const A = caixa(s); const B = caixa(l); if (A[0] < B[1] && B[0] < A[1] && A[2] < B[3] && B[2] < A[3]) achados.push(`${s.id} x ${l.id}`); }
-/* carros contra as piscinas (em coordenadas da cena) e dentro da garagem */
-const piscinas = [['vizinha-chique-1', [18.7, 23.7, -1.0, 6.0]], ['vizinha-chique-2', [-16.4, -11.4, -1.7, 5.3]]];
-for (const c of cena.itens.filter((i) => i.peca.startsWith('carro'))) for (const [n, p] of piscinas) { const A = caixa(c); if (A[0] < p[1] && p[0] < A[1] && A[2] < p[3] && p[2] < A[3]) achados.push(`${c.id} SOBRE A PISCINA de ${n}`); }
-for (const [id, lote] of [['carro-vizinho-1', 'vizinha-chique-1'], ['carro-vizinho-2', 'vizinha-chique-2']]) { const A = caixa(cena.itens.find((i) => i.id === id)); const ga = cena.lotes[lote].garagem; if (!(A[0] >= ga.x[0] && A[1] <= ga.x[1] && A[2] >= ga.z[0] && A[3] <= ga.z[1])) achados.push(`${id} fora da garagem`); }
-for (const i of cena.itens.filter((i) => i.peca === 'arbusto.glb' || i.peca === 'arvore-seca.glb' || i.peca === 'carro-n1.glb')) { const d = distCaminho(i.pos[0], i.pos[2]); if (d < 1.2) achados.push(`${i.id} a ${d.toFixed(2)} m do eixo do caminho`); }
-/* tronco da árvore (círculo de 0,3 m) contra as caixas de carro, casa e cerca, e distância ao caminho */
-const arv = cena.itens.find((i) => i.id === 'arvore-seca');
-for (const o of cena.itens.filter((i) => ['carro-n1.glb', 'casa-jogador.glb', 'cerca-n1.glb', 'cerca-canto-n1.glb'].includes(i.peca) || i.peca.startsWith('portao'))) {
-  const B = caixa(o); const dx = Math.max(B[0] - arv.pos[0], 0, arv.pos[0] - B[1]); const dz = Math.max(B[2] - arv.pos[2], 0, arv.pos[2] - B[3]);
-  if (Math.hypot(dx, dz) < 0.3 + 0.2) achados.push(`tronco da árvore a ${Math.hypot(dx, dz).toFixed(2)} m de ${o.id}`);
-}
-/* a árvore (caixa inteira, com os galhos) fica dentro do lote, a 0,5 m ou mais de qualquer cerca */
-{ const A = caixa(arv); for (const c of cena.itens.filter((i) => i.peca === 'cerca-n1.glb' || i.peca === 'cerca-canto-n1.glb')) { const B = caixa(c); const d = Math.hypot(Math.max(B[0] - A[1], 0, A[0] - B[1]), Math.max(B[2] - A[3], 0, A[2] - B[3])); if (d < 0.5) achados.push(`árvore seca a ${d.toFixed(2)} m de ${c.id} (mínimo 0,5 m)`); } }
-/* sobreposição na tela da câmera do jogo (olhando para -x -z, elevação de 45 graus): árvore contra carro, casa e portões */
+const cruza = (A, B) => A[0] < B[1] && B[0] < A[1] && A[2] < B[3] && B[2] < A[3];
+const dist2 = (A, B) => Math.hypot(Math.max(B[0] - A[1], 0, A[0] - B[1]), Math.max(B[2] - A[3], 0, A[2] - B[3]));
+const ehArvore = (i) => i.peca.startsWith('arvore-n');
+const ehCerca = (i) => i.peca === 'cerca-n1.glb' || i.peca === 'cerca-canto-n1.glb';
+const ehPortao = (i) => i.peca.startsWith('portao');
+const ehSolido = (i) => ['casa-jogador.glb', 'carro-n1.glb', 'arbusto.glb'].includes(i.peca) || ehArvore(i) || i.peca.startsWith('garagem') || i.peca.startsWith('horta');
 const fw = [-0.5, -Math.SQRT1_2, -0.5]; const dr = [1 / Math.SQRT2, 0, -1 / Math.SQRT2];
 const up = [-fw[1] * dr[2] + fw[2] * dr[1], fw[0] * dr[2] - fw[2] * dr[0], -fw[0] * dr[1] + fw[1] * dr[0]];
 const tela = (i) => { const B = caixa(i); const xs = []; const ys = []; for (const x of [B[0], B[1]]) for (const z of [B[2], B[3]]) for (const y of [B[4], B[5]]) { xs.push(x * dr[0] + y * dr[1] + z * dr[2]); ys.push(x * up[0] + y * up[1] + z * up[2]); } return [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]; };
-const TA = tela(arv);
-for (const o of cena.itens.filter((i) => ['carro-n1.glb', 'casa-jogador.glb'].includes(i.peca) || i.peca.startsWith('portao'))) { /* o telhado fica de fora: a caixa projetada do beiral é grossa demais para esta conferência */
-  const T2 = tela(o);
-  const prof = (q) => q.pos[0] * 0.5 + q.pos[2] * 0.5; /* maior = mais perto da câmera */
-  const ov = Math.max(0, Math.min(TA[1], T2[1]) - Math.max(TA[0], T2[0])) * Math.max(0, Math.min(TA[3], T2[3]) - Math.max(TA[2], T2[2]));
-  const frac = ov / ((TA[1] - TA[0]) * (TA[3] - TA[2])); /* parte da caixa da árvore na tela que cai sobre o outro item */
-  if ((o.peca.startsWith('carro') && ov > 0) || (frac > 0.25 && prof(arv) > prof(o))) achados.push(`árvore seca na frente de ${o.id} na tela (${(frac * 100).toFixed(0)} % da caixa dela), ou encostada no carro`);
+const piscinas = [['vizinha-chique-1', [18.7, 23.7, -1.0, 6.0]], ['vizinha-chique-2', [-16.4, -11.4, -1.7, 5.3]]];
+const lotesVizinhos = [[11, 31, -14, 8], [-31, -11, -14, 8]]; /* x0, x1, z0, z1 dos lotes das vizinhas chiques */
+const comodoBox = (() => { const c = { peca: 'comodo-expansao.glb', pos: POS_COMODO, rotY: 0 }; return caixa(c); })();
+function conferir(n, lista) {
+  const achados = []; const falha = (t) => achados.push(`[${n}] ${t}`);
+  const todos = [...lista, ...sem, ...carrosViz];
+  const ign = (i) => i.peca === 'patio-placa.glb' || i.peca.startsWith('terreno-baldio') || ehCerca(i) || ehPortao(i) || i.peca === 'casa-jogador-fachada.glb' || i.peca === 'casa-jogador-telhado.glb' || i.peca === 'casa-jogador-tampa.glb' || i.grupo === 'rua' || i.peca.startsWith('grama-alta') || i.peca === 'caminho-n1.glb' || i.peca.startsWith('vizinha-chique') || i.peca === 'entrada-carro.glb';
+  const alvo = todos.filter((i) => !ign(i));
+  for (let a = 0; a < alvo.length; a++) for (let b = a + 1; b < alvo.length; b++) if (!([alvo[a], alvo[b]].some((q) => q.peca.startsWith('garagem')) && [alvo[a], alvo[b]].some((q) => q.peca === 'carro-n1.glb')) && cruza(caixa(alvo[a]), caixa(alvo[b]))) falha(`${alvo[a].id} x ${alvo[b].id}`);
+  const limites = lista.filter((i) => ehCerca(i) || ehPortao(i));
+  for (const s of lista.filter((i) => ehSolido(i) || i.peca === 'casa-jogador-telhado.glb')) for (const l of limites) if (cruza(caixa(s), caixa(l))) falha(`${s.id} x ${l.id}`);
+  for (const c of todos.filter((i) => i.peca.startsWith('carro'))) for (const [nome, p] of piscinas) if (cruza(caixa(c), p)) falha(`${c.id} SOBRE A PISCINA de ${nome}`);
+  for (const [id, lote] of [['carro-vizinho-1', 'vizinha-chique-1'], ['carro-vizinho-2', 'vizinha-chique-2']]) { const A = caixa(carrosViz.find((i) => i.id === id)); const ga = cena.lotes[lote].garagem; if (!(A[0] >= ga.x[0] && A[1] <= ga.x[1] && A[2] >= ga.z[0] && A[3] <= ga.z[1])) falha(`${id} fora da garagem`); }
+  for (const i of lista.filter((i) => i.peca === 'arbusto.glb' || ehArvore(i) || i.peca === 'carro-n1.glb' || i.peca.startsWith('garagem') || i.peca.startsWith('horta'))) { const d = i.peca === 'arbusto.glb' || i.peca === 'carro-n1.glb' || ehArvore(i) ? distCaminho(i.pos[0], i.pos[2]) : 9; if (d < 1.2) falha(`${i.id} a ${d.toFixed(2)} m do eixo do caminho`); }
+  /* tudo do lote do jogador fica fora dos lotes das vizinhas chiques */
+  for (const i of lista.filter((i) => !ign(i) || i.peca.startsWith('terreno-baldio') || ehCerca(i) || ehPortao(i) || i.peca === 'patio-placa.glb')) { const B = caixa(i); for (const [a, b, c, d] of lotesVizinhos) if (cruza(B, [a, b, c, d])) falha(`${i.id} entra no lote de uma vizinha chique`); }
+  /* a árvore: tronco (círculo de 0,3 m) a 0,5 m ou mais de carro, casa, cerca, portão, garagem e entrada; a caixa inteira a 0,5 m ou mais das cercas, da garagem e da entrada */
+  for (const arv of lista.filter(ehArvore)) {
+    const [tx, , tz] = [arv.pos[0] + ancoraDoGlb(arv.peca, 'ancora-tronco')[0], 0, arv.pos[2] + ancoraDoGlb(arv.peca, 'ancora-tronco')[2]];
+    const A = caixa(arv);
+    for (const o of lista.filter((i) => ['carro-n1.glb', 'casa-jogador.glb', 'entrada-carro.glb'].includes(i.peca) || ehCerca(i) || ehPortao(i) || i.peca.startsWith('garagem'))) {
+      const B = caixa(o); const d = Math.hypot(Math.max(B[0] - tx, 0, tx - B[1]), Math.max(B[2] - tz, 0, tz - B[3]));
+      if (d < 0.3 + 0.2) falha(`tronco da árvore a ${d.toFixed(2)} m de ${o.id}`);
+    }
+    for (const o of lista.filter((i) => ehCerca(i) || i.peca === 'entrada-carro.glb' || i.peca.startsWith('garagem'))) { const d = dist2(A, caixa(o)); if (d < 0.5) falha(`árvore a ${d.toFixed(2)} m de ${o.id} (mínimo 0,5 m)`); }
+    /* tela da câmera do jogo: a árvore não cobre carro, casa, garagem nem portão (mais de 25 % da caixa dela, estando mais perto da câmera) */
+    const TA = tela(arv); const prof = (q) => q.pos[0] * 0.5 + q.pos[2] * 0.5;
+    for (const o of lista.filter((i) => ['carro-n1.glb', 'casa-jogador.glb'].includes(i.peca) || ehPortao(i) || i.peca.startsWith('garagem'))) {
+      const T2 = tela(o); const ov = Math.max(0, Math.min(TA[1], T2[1]) - Math.max(TA[0], T2[0])) * Math.max(0, Math.min(TA[3], T2[3]) - Math.max(TA[2], T2[2]));
+      const frac = ov / ((TA[1] - TA[0]) * (TA[3] - TA[2]));
+      if ((o.peca.startsWith('carro') && ov > 0) || (frac > 0.25 && prof(arv) > prof(o))) falha(`árvore na frente de ${o.id} na tela (${(frac * 100).toFixed(0)} % da caixa dela)`);
+    }
+  }
+  /* portão de carro na linha da calçada; o carro atrás dele (n1) ou dentro da garagem, no eixo do portão (n2 e n3) */
+  const pc = lista.find((i) => i.peca === 'portao-carro-n1.glb'); const car = lista.find((i) => i.peca === 'carro-n1.glb');
+  if (pc.pos[2] !== cena.lotes.rua.calcada[0]) falha('portão de carro fora da linha da calçada');
+  const C = caixa(car);
+  if (!(C[3] < pc.pos[2] && C[0] >= pc.pos[0] - 1.5 && C[1] <= pc.pos[0] + 1.5)) falha('carro não está atrás do portão de carro');
+  const gar = lista.find((i) => i.peca.startsWith('garagem')); if (gar) { const G = caixa(gar); if (!(C[0] >= G[0] && C[1] <= G[1] && C[2] >= G[2] && C[3] <= G[3])) falha('carro fora da garagem'); }
+  /* entrada: de ponta a ponta entre a garagem e o portão */
+  const ent = lista.filter((i) => i.peca === 'entrada-carro.glb'); if (ent.length) { const zs = ent.map((e) => caixa(e)); const z0 = Math.min(...zs.map((b) => b[2])); const z1 = Math.max(...zs.map((b) => b[3])); const G = caixa(gar); if (Math.abs(z0 - G[3]) > 0.01 || Math.abs(z1 - pc.pos[2]) > 0.01) falha(`entrada vai de z ${z0} a ${z1}, e a garagem acaba em ${G[3]} e o portão fica em ${pc.pos[2]}`); }
+  /* o espaço do cômodo de expansão (n3): nada do lote ocupa x -7,05 a -3,55, z -9,84 a -5,19, e ele cabe dentro da cerca */
+  const casaB = null;
+  for (const i of lista.filter((i) => i.id !== 'casa' && i.peca !== 'casa-jogador-tampa.glb' && i.peca !== 'casa-jogador-fachada.glb' && i.peca !== 'patio-placa.glb' && !i.peca.startsWith('terreno-baldio') && i.peca !== 'casa-jogador-telhado.glb')) {
+    if (n === 'n3' && cruza(comodoBox, caixa(i))) falha(`${i.id} dentro do espaço do cômodo de expansão`);
+  }
+  if (n === 'n3' && !(comodoBox[2] > NIVEIS.n3.z[0] + 0.5 && comodoBox[0] > NIVEIS.n3.x[0] + 0.5)) falha('cômodo de expansão não cabe dentro da cerca');
+  void casaB;
+  return achados;
 }
-/* portão de carro: na linha da calçada, voltado para a rua e à frente do carro */
-const pc = cena.itens.find((i) => i.id === 'portao-carro'); const car = cena.itens.find((i) => i.id === 'carro');
-if (pc.pos[2] !== cena.lotes.rua.calcada[0]) achados.push('portão de carro fora da linha da calçada');
-if (!(caixa(car)[3] < pc.pos[2] && caixa(car)[0] >= pc.pos[0] - 1.5 && caixa(car)[1] <= pc.pos[0] + 1.5)) achados.push('carro não está atrás do portão de carro');
-console.log(`itens: ${cena.itens.length}; extras do máximo: ${modulosExtras.length}; removidos: ${removidos.length}`);
-console.log(achados.length ? 'sobreposições:\n' + achados.join('\n') : 'nenhuma sobreposição');
+const todosAchados = [...conferir('n1', L.n1), ...conferir('n2', L.n2), ...conferir('n3', L.n3)];
+console.log(`itens n1: ${L.n1.length}, n2: ${L.n2.length} (+${d2.modulos_extras.length} -${d2.modulos_removidos.length}), n3: ${L.n3.length} (+${d3.modulos_extras.length} -${d3.modulos_removidos.length}); cômodo de expansão em x ${comodoBox[0].toFixed(2)}..${comodoBox[1].toFixed(2)}, z ${comodoBox[2].toFixed(2)}..${comodoBox[3].toFixed(2)}`);
+console.log(todosAchados.length ? 'sobreposições:\n' + todosAchados.join('\n') : 'nenhuma sobreposição');

@@ -1,1 +1,309 @@
-{"largura": 1800, "altura": 6586, "modo": "prancha", "colunas": 3, "titulo": "Peças do jogo: níveis 1, 2 e 3", "itens": [{"rotulo": "geladeira n1", "glbs": ["/home/user/wt-j-cena/entregas/jogo/geladeira-n1.glb"]}, {"rotulo": "geladeira n2", "glbs": ["/home/user/wt-j-cena/entregas/jogo/geladeira-n2.glb"]}, {"rotulo": "geladeira n3", "glbs": ["/home/user/wt-j-cena/entregas/jogo/geladeira-n3.glb"]}, {"rotulo": "fogao n1", "glbs": ["/home/user/wt-j-cena/entregas/jogo/fogao-n1.glb"]}, {"rotulo": "fogao n2", "glbs": ["/home/user/wt-j-cena/entregas/jogo/fogao-n2.glb"]}, {"rotulo": "fogao n3", "glbs": ["/home/user/wt-j-cena/entregas/jogo/fogao-n3.glb"]}, {"rotulo": "cama n1", "glbs": ["/home/user/wt-j-cena/entregas/jogo/cama-n1.glb"]}, {"rotulo": "cama n2", "glbs": ["/home/user/wt-j-cena/entregas/jogo/cama-n2.glb"]}, {"rotulo": "cama n3", "glbs": ["/home/user/wt-j-cena/entregas/jogo/cama-n3.glb"]}, {"rotulo": "mesa n1", "glbs": ["/home/user/wt-j-cena/entregas/jogo/mesa-n1.glb"]}, {"rotulo": "mesa n2", "glbs": ["/home/user/wt-j-cena/entregas/jogo/mesa-n2.glb"]}, {"rotulo": "mesa n3", "glbs": ["/home/user/wt-j-cena/entregas/jogo/mesa-n3.glb"]}, {"rotulo": "janela n1", "glbs": ["/home/user/wt-j-cena/entregas/jogo/janela-n1.glb"]}, {"rotulo": "janela n2", "glbs": ["/home/user/wt-j-cena/entregas/jogo/janela-n2.glb"]}, {"rotulo": "janela n3", "glbs": ["/home/user/wt-j-cena/entregas/jogo/janela-n3.glb"]}, {"rotulo": "janela-pequena n1", "glbs": ["/home/user/wt-j-cena/entregas/jogo/janela-pequena-n1.glb"]}, {"rotulo": "janela-pequena n2", "glbs": ["/home/user/wt-j-cena/entregas/jogo/janela-pequena-n2.glb"]}, {"rotulo": "janela-pequena n3", "glbs": ["/home/user/wt-j-cena/entregas/jogo/janela-pequena-n3.glb"]}, {"rotulo": "porta n1", "glbs": ["/home/user/wt-j-cena/entregas/jogo/porta-n1.glb"]}, {"rotulo": "porta n2", "glbs": ["/home/user/wt-j-cena/entregas/jogo/porta-n2.glb"]}, {"rotulo": "porta n3", "glbs": ["/home/user/wt-j-cena/entregas/jogo/porta-n3.glb"]}, {"rotulo": "cerca n1", "glbs": ["/home/user/wt-j-cena/entregas/jogo/cerca-n1.glb"]}, {"rotulo": "cerca n2", "glbs": ["/home/user/wt-j-cena/entregas/jogo/cerca-n2.glb"]}, {"rotulo": "cerca n3", "glbs": ["/home/user/wt-j-cena/entregas/jogo/cerca-n3.glb"]}, {"rotulo": "portao n1", "glbs": ["/home/user/wt-j-cena/entregas/jogo/portao-n1.glb"]}, {"rotulo": "portao n2", "glbs": ["/home/user/wt-j-cena/entregas/jogo/portao-n2.glb"]}, {"rotulo": "portao n3", "glbs": ["/home/user/wt-j-cena/entregas/jogo/portao-n3.glb"]}, {"rotulo": "carro n1", "glbs": ["/home/user/wt-j-cena/entregas/jogo/carro-n1.glb"]}, {"rotulo": "carro n2", "glbs": ["/home/user/wt-j-cena/entregas/jogo/carro-n2.glb"]}, {"rotulo": "carro n3", "glbs": ["/home/user/wt-j-cena/entregas/jogo/carro-n3.glb"]}, {"rotulo": "caminho n1", "glbs": ["/home/user/wt-j-cena/entregas/jogo/caminho-n1.glb"]}, {"rotulo": "caminho n2", "glbs": ["/home/user/wt-j-cena/entregas/jogo/caminho-n2.glb"]}, {"rotulo": "caminho n3", "glbs": ["/home/user/wt-j-cena/entregas/jogo/caminho-n3.glb"]}, {"rotulo": "portao de carro n1", "glbs": ["/home/user/wt-j-cena/entregas/jogo/portao-carro-n1.glb"]}, {"rotulo": "portao de carro n2", "glbs": ["/home/user/wt-j-cena/entregas/jogo/portao-carro-n2.glb"]}, {"rotulo": "portao de carro n3", "glbs": ["/home/user/wt-j-cena/entregas/jogo/portao-carro-n3.glb"]}, {"rotulo": "terreno baldio a", "glbs": ["/home/user/wt-j-cena/entregas/jogo/terreno-baldio-a.glb"]}, {"rotulo": "terreno baldio b", "glbs": ["/home/user/wt-j-cena/entregas/jogo/terreno-baldio-b.glb"]}]}
+{
+ "largura": 1800,
+ "altura": 8602,
+ "modo": "prancha",
+ "colunas": 3,
+ "titulo": "Peças do jogo: níveis 1, 2 e 3",
+ "itens": [
+  {
+   "rotulo": "geladeira n1",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/geladeira-n1.glb"
+   ]
+  },
+  {
+   "rotulo": "geladeira n2",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/geladeira-n2.glb"
+   ]
+  },
+  {
+   "rotulo": "geladeira n3",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/geladeira-n3.glb"
+   ]
+  },
+  {
+   "rotulo": "fogao n1",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/fogao-n1.glb"
+   ]
+  },
+  {
+   "rotulo": "fogao n2",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/fogao-n2.glb"
+   ]
+  },
+  {
+   "rotulo": "fogao n3",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/fogao-n3.glb"
+   ]
+  },
+  {
+   "rotulo": "cama n1",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/cama-n1.glb"
+   ]
+  },
+  {
+   "rotulo": "cama n2",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/cama-n2.glb"
+   ]
+  },
+  {
+   "rotulo": "cama n3",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/cama-n3.glb"
+   ]
+  },
+  {
+   "rotulo": "mesa n1",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/mesa-n1.glb"
+   ]
+  },
+  {
+   "rotulo": "mesa n2",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/mesa-n2.glb"
+   ]
+  },
+  {
+   "rotulo": "mesa n3",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/mesa-n3.glb"
+   ]
+  },
+  {
+   "rotulo": "janela n1",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/janela-n1.glb"
+   ]
+  },
+  {
+   "rotulo": "janela n2",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/janela-n2.glb"
+   ]
+  },
+  {
+   "rotulo": "janela n3",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/janela-n3.glb"
+   ]
+  },
+  {
+   "rotulo": "janela-pequena n1",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/janela-pequena-n1.glb"
+   ]
+  },
+  {
+   "rotulo": "janela-pequena n2",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/janela-pequena-n2.glb"
+   ]
+  },
+  {
+   "rotulo": "janela-pequena n3",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/janela-pequena-n3.glb"
+   ]
+  },
+  {
+   "rotulo": "porta n1",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/porta-n1.glb"
+   ]
+  },
+  {
+   "rotulo": "porta n2",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/porta-n2.glb"
+   ]
+  },
+  {
+   "rotulo": "porta n3",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/porta-n3.glb"
+   ]
+  },
+  {
+   "rotulo": "cerca n1",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/cerca-n1.glb"
+   ]
+  },
+  {
+   "rotulo": "cerca n2",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/cerca-n2.glb"
+   ]
+  },
+  {
+   "rotulo": "cerca n3",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/cerca-n3.glb"
+   ]
+  },
+  {
+   "rotulo": "portao n1",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/portao-n1.glb"
+   ]
+  },
+  {
+   "rotulo": "portao n2",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/portao-n2.glb"
+   ]
+  },
+  {
+   "rotulo": "portao n3",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/portao-n3.glb"
+   ]
+  },
+  {
+   "rotulo": "carro n1",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/carro-n1.glb"
+   ]
+  },
+  {
+   "rotulo": "carro n2",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/carro-n2.glb"
+   ]
+  },
+  {
+   "rotulo": "carro n3",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/carro-n3.glb"
+   ]
+  },
+  {
+   "rotulo": "caminho n1",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/caminho-n1.glb"
+   ]
+  },
+  {
+   "rotulo": "caminho n2",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/caminho-n2.glb"
+   ]
+  },
+  {
+   "rotulo": "caminho n3",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/caminho-n3.glb"
+   ]
+  },
+  {
+   "rotulo": "portao de carro n1",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/portao-carro-n1.glb"
+   ]
+  },
+  {
+   "rotulo": "portao de carro n2",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/portao-carro-n2.glb"
+   ]
+  },
+  {
+   "rotulo": "portao de carro n3",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/portao-carro-n3.glb"
+   ]
+  },
+  {
+   "rotulo": "terreno baldio a",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/terreno-baldio-a.glb"
+   ]
+  },
+  {
+   "rotulo": "terreno baldio b",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/terreno-baldio-b.glb"
+   ]
+  },
+  {
+   "rotulo": "garagem n1",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/garagem-n1.glb"
+   ]
+  },
+  {
+   "rotulo": "garagem n2",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/garagem-n2.glb"
+   ]
+  },
+  {
+   "rotulo": "garagem n3",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/garagem-n3.glb"
+   ]
+  },
+  {
+   "rotulo": "árvore n1",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/arvore-n1.glb"
+   ]
+  },
+  {
+   "rotulo": "árvore n2",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/arvore-n2.glb"
+   ]
+  },
+  {
+   "rotulo": "árvore n3",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/arvore-n3.glb"
+   ]
+  },
+  {
+   "rotulo": "horta n1",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/horta-n1.glb"
+   ]
+  },
+  {
+   "rotulo": "horta n2",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/horta-n2.glb"
+   ]
+  },
+  {
+   "rotulo": "horta n3",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/horta-n3.glb"
+   ]
+  },
+  {
+   "rotulo": "cômodo de expansão",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/comodo-expansao.glb"
+   ]
+  },
+  {
+   "rotulo": "tampa do vão da casa",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/casa-jogador-tampa.glb"
+   ]
+  },
+  {
+   "rotulo": "entrada de carro",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/entrada-carro.glb"
+   ]
+  }
+ ]
+}

@@ -40,7 +40,8 @@ const loader = new GLTFLoader();
 const esp = cfg.contorno ?? 0;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
 const pmrem = new THREE.PMREMGenerator(renderer); const amb = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-const dir = new THREE.Vector3(Math.cos(Math.PI/4)*Math.sin(Math.PI/4), Math.sin(Math.PI/4), Math.cos(Math.PI/4)*Math.cos(Math.PI/4)).normalize();
+const az = (cfg.azimute ?? 45) * Math.PI / 180; /* 45 é a câmera do jogo; outro valor só para olhar por trás */
+const dir = new THREE.Vector3(Math.cos(Math.PI/4)*Math.sin(az), Math.sin(Math.PI/4), Math.cos(Math.PI/4)*Math.cos(az)).normalize();
 function contorno(obj) {
   const cascas = [];
   obj.traverse((m) => {
