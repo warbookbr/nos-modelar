@@ -41,7 +41,7 @@ export function partesDaCasa(T) {
   const r = T.rodape_esp; const yr = yP + T.rodape_alt;
   const A = [];
   const P = (n, mat, x, y, z, d, furos) => A.push({ nome: n, mat, x, y, z, ch: 0, forma: d, furos });
-  A.push({ nome: 'piso', mat: 'madeira-clara', x: [-hx - b, hx + b], y: [0, yP], z: [-hz - b, hz + b], ch: 0, forma: 'laje do piso de 7080 por 100 por 5580 mm, de y 0 a y 100, madeira clara, arestas de cima arredondadas' });
+  A.push({ nome: 'piso', mat: 'piso', x: [-hx - b, hx + b], y: [0, yP], z: [-hz - b, hz + b], ch: 0, forma: 'laje do piso de 7080 por 100 por 5580 mm, de y 0 a y 100, madeira clara, arestas de cima arredondadas' });
   P('pisoBanheiro', 'pedra-clara', [-ix, bx - d2], [yP, yP + T.piso_banho_esp], [-iz, bz - d2], 'piso do banheiro em pedra clara, 30 mm sobre o piso de madeira');
   // base bege por fora
   P('baseFundo', 'bege', [-hx - b, hx + b], [yP, bt], [-hz - b, -hz], 'faixa de base bege de 400 mm por fora da parede de trás');
@@ -84,6 +84,7 @@ export function partesDaCasa(T) {
   P('rodapeFundoA', 'bege', [-hx + e, bx - d2], [yP, yr], [-hz + e, -hz + e + r], 'rodapé bege de 120 mm no fundo do banheiro');
   P('rodapeFundoB', 'bege', [bx + d2, hx], [yP, yr], [-hz + e, -hz + e + r], 'rodapé bege de 120 mm no fundo do cômodo principal');
   P('rodapeEsq', 'bege', [-hx + e, -hx + e + r], [yP, yr], [bz + d2, iz], 'rodapé bege de 120 mm na parede da esquerda, no cômodo principal');
+  A.filter((q) => q.nome.startsWith('divisoria')).forEach((q) => { q.mat = 'parede-interna'; });
   return A;
 }
 
@@ -117,6 +118,9 @@ function arestasDe(p, T) {
   const longoX = (p.x[1] - p.x[0]) >= (p.z[1] - p.z[0]);
   return { r: T.raio, n: longoX ? [[0, 1, 1], [0, 1, -1]] : [[1, 1, 0], [-1, 1, 0]] };
 }
+
+/* Face de dentro de cada parede (normal para dentro do cômodo): vai para o material `parede-interna`, que o jogo troca por nível. As meias-paredes do banheiro são interna dos dois lados, inteiras. */
+const INTERNA = { fundo: [0, 0, 1], esq: [1, 0, 0], muretaDireita: [-1, 0, 0], muretaFrenteA: [0, 0, -1], muretaFrenteB: [0, 0, -1] };
 
 /* Aresta do topo de uma parede com furos: a face perpendicular dá a normal e o extremo y máximo escolhe a aresta de cima (o parapeito do vão não é extremo em y). */
 const ondeDoTopo = (dir) => ({ alvo: 'aresta', normal: { dir, ate: 5 }, extremo: { eixo: 'y', lado: 'max' } });
@@ -152,6 +156,7 @@ export function gerarPassos(T) {
       passos.push(['material', { sel: { origem }, usa: p.mat }]);
       if (liso[k - 1] && k > 0) passos.push(['liso', { sel: { origem } }]);
     });
+    if (INTERNA[p.nome]) passos.push(['material', { sel: { origem: base, onde: { normal: { dir: INTERNA[p.nome], ate: 5 } } }, usa: 'parede-interna' }]);
   });
   return passos;
 }
@@ -161,6 +166,8 @@ export const MATERIAIS = {
   madeira: { tipo: 'liso', cor: '#966A4A' },
   'madeira-escura': { tipo: 'liso', cor: '#634632' },
   creme: { tipo: 'liso', cor: '#E9E0CE' },
+  'parede-interna': { tipo: 'liso', cor: '#E9E0CE' },
+  piso: { tipo: 'liso', cor: '#C49A72' },
   bege: { tipo: 'liso', cor: '#D3C2A3' },
   'pedra-clara': { tipo: 'liso', cor: '#CFCAC1' },
 };

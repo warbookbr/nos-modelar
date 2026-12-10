@@ -197,6 +197,7 @@
     {
       "peca": "jogo-casa-jogador",
       "receita": "procedural/pecas/jogo-casa-jogador/receita.js",
+<<<<<<< HEAD
       "commit": "c7680792e2fff246ae2b2c53a79c3e670d211462",
 <<<<<<< HEAD
       "triangulos": 996,
@@ -204,6 +205,11 @@
 =======
       "triangulos": 1010,
       "kb": 40.13,
+>>>>>>> rascunho/jogo-casa
+=======
+      "commit": "7c4010330a3889bcec4cee1241281adc7ae1a892",
+      "triangulos": 1010,
+      "kb": 42.23,
 >>>>>>> rascunho/jogo-casa
       "cores": [
         "#634632",
@@ -258,6 +264,7 @@
     {
       "peca": "jogo-casa-jogador-fachada",
       "receita": "procedural/pecas/jogo-casa-jogador-fachada/receita.js",
+<<<<<<< HEAD
       "commit": "c7680792e2fff246ae2b2c53a79c3e670d211462",
 <<<<<<< HEAD
       "triangulos": 672,
@@ -265,6 +272,11 @@
 =======
       "triangulos": 680,
       "kb": 21.14,
+>>>>>>> rascunho/jogo-casa
+=======
+      "commit": "7c4010330a3889bcec4cee1241281adc7ae1a892",
+      "triangulos": 680,
+      "kb": 22.04,
 >>>>>>> rascunho/jogo-casa
       "cores": [
         "#966A4A",
@@ -291,7 +303,7 @@
     {
       "peca": "jogo-casa-jogador-telhado",
       "receita": "procedural/pecas/jogo-casa-jogador-telhado/receita.js",
-      "commit": "c7680792e2fff246ae2b2c53a79c3e670d211462",
+      "commit": "7c4010330a3889bcec4cee1241281adc7ae1a892",
       "triangulos": 96,
       "kb": 4.07,
       "cores": [
@@ -350,8 +362,12 @@
     {
       "peca": "jogo-geladeira-nova",
       "receita": "procedural/pecas/jogo-geladeira-nova/receita.js",
+<<<<<<< HEAD
       "commit": "c7680792e2fff246ae2b2c53a79c3e670d211462",
 <<<<<<< HEAD
+=======
+      "commit": "7c4010330a3889bcec4cee1241281adc7ae1a892",
+>>>>>>> rascunho/jogo-casa
       "triangulos": 372,
       "kb": 13.54,
 =======
@@ -378,8 +394,12 @@
     {
       "peca": "jogo-geladeira-velha",
       "receita": "procedural/pecas/jogo-geladeira-velha/receita.js",
+<<<<<<< HEAD
       "commit": "c7680792e2fff246ae2b2c53a79c3e670d211462",
 <<<<<<< HEAD
+=======
+      "commit": "7c4010330a3889bcec4cee1241281adc7ae1a892",
+>>>>>>> rascunho/jogo-casa
       "triangulos": 508,
       "kb": 17.68,
 =======
