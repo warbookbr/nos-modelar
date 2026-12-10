@@ -9,8 +9,13 @@ x jogo-casa-jogador-telhado casa-jogador-telhado 600,20
 x jogo-geladeira-n1 geladeira-n1 700,25
 x jogo-geladeira-n2 geladeira-n2 700,25
 x jogo-geladeira-n3 geladeira-n3 700,25
-x jogo-cerca cerca 200,10
-x jogo-cerca-canto cerca-canto 80,5
-x jogo-portao portao 200,10
+x jogo-cerca-n1 cerca-n1 200,10
+x jogo-cerca-canto-n1 cerca-canto-n1 80,5
+x jogo-portao-n1 portao-n1 200,10
+x jogo-cerca-n2 cerca-n2 200,10
+x jogo-cerca-canto-n2 cerca-canto-n2 80,5
+x jogo-portao-n2 portao-n2 200,10
+x jogo-cerca-n3 cerca-n3 200,10
+x jogo-cerca-canto-n3 cerca-canto-n3 80,5
+x jogo-portao-n3 portao-n3 200,10
 x jogo-carrinho-referencia carrinho-referencia 2500,70
-x jogo-carrinho-adulto carrinho-adulto 2500,70

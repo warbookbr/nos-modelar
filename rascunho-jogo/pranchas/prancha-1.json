@@ -2,18 +2,18 @@
  "largura": 1920,
  "altura": 1620,
  "modo": "prancha",
- "colunas": 4,
+ "colunas": 3,
  "titulo": "Prancha 1 · peças-chave no guia v2",
  "itens": [
   {
    "rotulo": "casa do jogador",
+   "sub": "sem fachada e telhado (visão de dentro)",
    "glbs": [
     "/home/user/wt-rascunho/entregas/jogo/casa-jogador.glb"
    ]
   },
   {
    "rotulo": "casa com fachada e telhado",
-   "sub": "o jogo liga fachada e telhado juntos",
    "glbs": [
     "/home/user/wt-rascunho/entregas/jogo/casa-jogador.glb",
     {
@@ -35,23 +35,35 @@
    ]
   },
   {
-   "rotulo": "geladeira velha",
+   "rotulo": "carrinho (estilo escolhido)",
    "glbs": [
-    "/home/user/wt-rascunho/entregas/jogo/geladeira-velha.glb"
+    "/home/user/wt-rascunho/entregas/jogo/carrinho-referencia.glb"
    ]
   },
   {
-   "rotulo": "geladeira nova",
+   "rotulo": "geladeira n1 · inicial",
    "glbs": [
-    "/home/user/wt-rascunho/entregas/jogo/geladeira-nova.glb"
+    "/home/user/wt-rascunho/entregas/jogo/geladeira-n1.glb"
    ]
   },
   {
-   "rotulo": "cerca em sequência",
-   "sub": "3 módulos, portão, 2 módulos, mourão de canto",
+   "rotulo": "geladeira n2 · arrumado",
+   "glbs": [
+    "/home/user/wt-rascunho/entregas/jogo/geladeira-n2.glb"
+   ]
+  },
+  {
+   "rotulo": "geladeira n3 · melhor",
+   "glbs": [
+    "/home/user/wt-rascunho/entregas/jogo/geladeira-n3.glb"
+   ]
+  },
+  {
+   "rotulo": "cerca n1 · inicial",
+   "sub": "3 módulos, portão, 2 módulos e canto",
    "glbs": [
     {
-     "arq": "/home/user/wt-rascunho/entregas/jogo/cerca.glb",
+     "arq": "/home/user/wt-rascunho/entregas/jogo/cerca-n1.glb",
      "pos": [
       -3,
       0,
@@ -59,7 +71,7 @@
      ]
     },
     {
-     "arq": "/home/user/wt-rascunho/entregas/jogo/cerca.glb",
+     "arq": "/home/user/wt-rascunho/entregas/jogo/cerca-n1.glb",
      "pos": [
       -2,
       0,
@@ -67,7 +79,7 @@
      ]
     },
     {
-     "arq": "/home/user/wt-rascunho/entregas/jogo/cerca.glb",
+     "arq": "/home/user/wt-rascunho/entregas/jogo/cerca-n1.glb",
      "pos": [
       -1,
       0,
@@ -75,7 +87,7 @@
      ]
     },
     {
-     "arq": "/home/user/wt-rascunho/entregas/jogo/portao.glb",
+     "arq": "/home/user/wt-rascunho/entregas/jogo/portao-n1.glb",
      "pos": [
       0,
       0,
@@ -83,7 +95,7 @@
      ]
     },
     {
-     "arq": "/home/user/wt-rascunho/entregas/jogo/cerca.glb",
+     "arq": "/home/user/wt-rascunho/entregas/jogo/cerca-n1.glb",
      "pos": [
       1,
       0,
@@ -91,7 +103,7 @@
      ]
     },
     {
-     "arq": "/home/user/wt-rascunho/entregas/jogo/cerca.glb",
+     "arq": "/home/user/wt-rascunho/entregas/jogo/cerca-n1.glb",
      "pos": [
       2,
       0,
@@ -99,7 +111,7 @@
      ]
     },
     {
-     "arq": "/home/user/wt-rascunho/entregas/jogo/cerca-canto.glb",
+     "arq": "/home/user/wt-rascunho/entregas/jogo/cerca-canto-n1.glb",
      "pos": [
       2.5,
       0,
@@ -109,33 +121,127 @@
    ]
   },
   {
-   "rotulo": "módulo de cerca",
+   "rotulo": "cerca n2 · arrumado",
+   "sub": "3 módulos, portão, 2 módulos e canto",
    "glbs": [
-    "/home/user/wt-rascunho/entregas/jogo/cerca.glb"
+    {
+     "arq": "/home/user/wt-rascunho/entregas/jogo/cerca-n2.glb",
+     "pos": [
+      -3,
+      0,
+      0
+     ]
+    },
+    {
+     "arq": "/home/user/wt-rascunho/entregas/jogo/cerca-n2.glb",
+     "pos": [
+      -2,
+      0,
+      0
+     ]
+    },
+    {
+     "arq": "/home/user/wt-rascunho/entregas/jogo/cerca-n2.glb",
+     "pos": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "arq": "/home/user/wt-rascunho/entregas/jogo/portao-n2.glb",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "arq": "/home/user/wt-rascunho/entregas/jogo/cerca-n2.glb",
+     "pos": [
+      1,
+      0,
+      0
+     ]
+    },
+    {
+     "arq": "/home/user/wt-rascunho/entregas/jogo/cerca-n2.glb",
+     "pos": [
+      2,
+      0,
+      0
+     ]
+    },
+    {
+     "arq": "/home/user/wt-rascunho/entregas/jogo/cerca-canto-n2.glb",
+     "pos": [
+      2.5,
+      0,
+      0
+     ]
+    }
    ]
   },
   {
-   "rotulo": "portão",
+   "rotulo": "cerca n3 · melhor",
+   "sub": "3 módulos, portão, 2 módulos e canto",
    "glbs": [
-    "/home/user/wt-rascunho/entregas/jogo/portao.glb"
-   ]
-  },
-  {
-   "rotulo": "mourão de canto",
-   "glbs": [
-    "/home/user/wt-rascunho/entregas/jogo/cerca-canto.glb"
-   ]
-  },
-  {
-   "rotulo": "carrinho · perto da referência (escolhido)",
-   "glbs": [
-    "/home/user/wt-rascunho/entregas/jogo/carrinho-referencia.glb"
-   ]
-  },
-  {
-   "rotulo": "carrinho · acabamento adulto",
-   "glbs": [
-    "/home/user/wt-rascunho/entregas/jogo/carrinho-adulto.glb"
+    {
+     "arq": "/home/user/wt-rascunho/entregas/jogo/cerca-n3.glb",
+     "pos": [
+      -3,
+      0,
+      0
+     ]
+    },
+    {
+     "arq": "/home/user/wt-rascunho/entregas/jogo/cerca-n3.glb",
+     "pos": [
+      -2,
+      0,
+      0
+     ]
+    },
+    {
+     "arq": "/home/user/wt-rascunho/entregas/jogo/cerca-n3.glb",
+     "pos": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "arq": "/home/user/wt-rascunho/entregas/jogo/portao-n3.glb",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "arq": "/home/user/wt-rascunho/entregas/jogo/cerca-n3.glb",
+     "pos": [
+      1,
+      0,
+      0
+     ]
+    },
+    {
+     "arq": "/home/user/wt-rascunho/entregas/jogo/cerca-n3.glb",
+     "pos": [
+      2,
+      0,
+      0
+     ]
+    },
+    {
+     "arq": "/home/user/wt-rascunho/entregas/jogo/cerca-canto-n3.glb",
+     "pos": [
+      2.5,
+      0,
+      0
+     ]
+    }
    ]
   }
  ]
