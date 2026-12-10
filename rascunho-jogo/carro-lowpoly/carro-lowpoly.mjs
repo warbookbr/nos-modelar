@@ -26,8 +26,8 @@ export const PADROES = {
   traseira: 'hatch',
   comprimento: 4000, largura: 1680, altura: 1450, entreEixos: 2400, balancoDianteiro: null, balancoTraseiro: null,
   alturaSoleira: 255, alturaSoleiraTras: null, alturaCintura: 930, alturaCapo: 880, alturaNariz: null, capoRampa: 260, degrauDoCapo: 220,
-  parabrisaPe: 1500, parabrisaInclinacao: 52, colunaB: 2350, larguraColunaA: 90, larguraColunaB: 140, colunaC: null, larguraColunaC: 90,
-  tetoFim: 3600, vidroTraseiroInclinacao: 24, afunilamentoEstufa: 110, ombro: 40, moldura: 75, chanfroDoTeto: 0,
+  parabrisaPe: 1250, parabrisaInclinacao: 55, colunaB: 2700, larguraColunaA: 90, larguraColunaB: 140, colunaC: null, larguraColunaC: 90,
+  tetoFim: 3500, vidroTraseiroInclinacao: 30, afunilamentoEstufa: 110, ombro: 40, moldura: 75, chanfroDoTeto: 0,
   caimentoDaTampa: null, tampaInicio: null, alturaCacamba: 260,
   estreitamentoFrente: 80, estreitamentoTras: 60,
   rodaDiametro: 600, rodaLargura: 200, rodaLados: 16, rodaChanfro: null, folgaDaRoda: 40, raioDoArco: null, arcoLados: 12,
@@ -38,7 +38,7 @@ export const PADROES = {
   extras: { retrovisores: true, grade: false, paraLamas: false, tomadaDeAr: false, bagageiro: false },
   cores: {},
   pranchaLateral: null,
-  pranchaCamadas: null,
+  pranchaCamadas: null, toleranciaDaPrancha: 2,
 };
 
 const CORES_PADRAO = {
@@ -138,10 +138,28 @@ function vaziosDoAro(R, zc, n, rInt, rExt, largRaio) {
   return vazios;
 }
 
+/** Douglas-Peucker numa polilinha aberta: tira os pontos a menos de `tol` mm da reta que une os vizinhos mantidos; as duas pontas e os `manter` pontos de cada ponta ficam. */
+function simplificar(pts, tol, manter = 0) {
+  if (pts.length <= 2 + 2 * manter || tol <= 0) return pts;
+  const meio = pts.slice(manter, pts.length - manter);
+  const dist = (p, a, b) => {
+    const dx = b[0] - a[0]; const dy = b[1] - a[1]; const L2 = dx * dx + dy * dy || 1;
+    const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2));
+    return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
+  };
+  const rec = (a, b) => {
+    let imax = -1; let dmax = tol;
+    for (let i = a + 1; i < b; i += 1) { const d = dist(meio[i], meio[a], meio[b]); if (d > dmax) { dmax = d; imax = i; } }
+    if (imax < 0) return [meio[a]];
+    return [...rec(a, imax), ...rec(imax, b)];
+  };
+  return [...pts.slice(0, manter), ...rec(0, meio.length - 1), meio.at(-1), ...pts.slice(pts.length - manter)];
+}
+
 /* ------------------------------------------------------------------ prancha lateral (opcional) ------------------------------------------------------------------ */
 
 /** Lê da prancha lateral o que o perfil precisa: o contorno do corpo, o teto, as janelas, as rodas. Devolve `{ erros, d }`. */
-function lerPrancha(espec, nomes) {
+function lerPrancha(espec, nomes, tol = 0) {
   const N = { ...CAMADAS_DA_PRANCHA, ...(nomes ?? {}) };
   const mapa = contornosDaPrancha(espec);
   const erros = [];
@@ -172,6 +190,7 @@ function lerPrancha(espec, nomes) {
     if (i < 0) break;
     const [c] = sobra.splice(i, 1);
     if (!perto(c.pts[0], ponta)) c.pts.reverse();
+    c.pts = simplificar(c.pts, tol);
     cadeia.push(c);
     ponta = c.pts.at(-1);
   }
@@ -183,7 +202,7 @@ function lerPrancha(espec, nomes) {
   const pontasDoTeto = [teto.pts[0], teto.pts.at(-1)];
   const frenteDoTeto = pontasDoTeto[0][0] > pontasDoTeto[1][0] ? pontasDoTeto[0] : pontasDoTeto[1];
   const trasDoTeto = frenteDoTeto === pontasDoTeto[0] ? pontasDoTeto[1] : pontasDoTeto[0];
-  const tetoOrd = frenteDoTeto === teto.pts[0] ? teto.pts : [...teto.pts].reverse();
+  const tetoOrd = simplificar(frenteDoTeto === teto.pts[0] ? teto.pts : [...teto.pts].reverse(), tol, 2);
   /* corpo em ordem: sai da ponta mais à frente do topo (primeira camada, que começa embaixo na frente) e fecha */
   const zs = bruta.map((p) => p[0]);
   const ys = [...bruta, ...teto.pts].map((p) => p[1]);
@@ -196,7 +215,7 @@ function lerPrancha(espec, nomes) {
       cadeia, tetoOrd, frenteDoTeto, trasDoTeto,
       zF: Math.max(...zs), zT: Math.min(...zs), altura: Math.max(...ys),
       zFrente: cf[0], zTras: ct[0], R: cf[2], soleira: sol.pts[0][1],
-      arcoD: ad.pts, arcoT: at.pts, janelaFrente: janelaFrente?.pts ?? null, janelaTras: janelaTras?.pts ?? null,
+      arcoD: simplificar(ad.pts, tol), arcoT: simplificar(at.pts, tol), janelaFrente: janelaFrente ? simplificar([...janelaFrente.pts, janelaFrente.pts[0]], tol).slice(0, -1) : null, janelaTras: janelaTras ? simplificar([...janelaTras.pts, janelaTras.pts[0]], tol).slice(0, -1) : null,
       nomeJanelaFrente: janelaFrente?.nome, nomeJanelaTras: janelaTras?.nome,
       comprimento: espec.envelope?.comprimento ?? Math.max(...zs) - Math.min(...zs),
     },
@@ -231,7 +250,7 @@ export function resolverCarro(entrada = {}) {
   /* a prancha, quando vem, dá o contorno, as rodas e as medidas de perfil */
   let pr = null;
   if (comPrancha) {
-    const r = lerPrancha(P.pranchaLateral, P.pranchaCamadas);
+    const r = lerPrancha(P.pranchaLateral, P.pranchaCamadas, P.toleranciaDaPrancha);
     if (r.erros.length) return { erros: r.erros, C: null };
     pr = r.d;
     P.comprimento = Math.round(pr.comprimento);
@@ -430,6 +449,10 @@ function perfilParametrico(C, erros) {
   const tampaIni = P.tampaInicio !== null ? zd(P.tampaInicio) : zFoot;
   const caimento = P.caimentoDaTampa ?? (tipo === 'sedan' ? 28 : 0);
   const yTampaTopo = (tipo === 'picape' ? cintura - P.alturaCacamba : cintura) - caimento;
+  if (tipo === 'picape' && yTampaTopo < Math.max(R + Rarc, soleiraTras) + 20) {
+    erros.push(`alturaCacamba (${P.alturaCacamba} mm) deixa o piso da caçamba em y ${Math.round(yTampaTopo)} mm, abaixo do topo do arco traseiro (y ${Math.round(R + Rarc)} mm); use no máximo ${Math.round(cintura - R - Rarc - 20)} mm`);
+    return null;
+  }
   const topo = [[zF, nariz], [capoFimZ, capo]];
   if (degrau) topo.push([zA0 + degrau, capo]);
   topo.push([zA0, cintura]);
