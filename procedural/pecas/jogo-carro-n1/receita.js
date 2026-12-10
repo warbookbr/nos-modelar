@@ -23,18 +23,22 @@ export const TABELA = {
   vincos: { lateral: 1, cintura: 0.28, quina: 0.14 },
   /* vidros: caixa (mm) e direções de normal; as colunas A (832 a 310), B (-440 a -345) e C (-1480 a -1620) ficam na cor da carroceria */
   vidros: [
-    { min: [-900, 890, -340], max: [900, 1420, 305], dirs: [[1, 0, 0], [-1, 0, 0]], ate: 65 },
-    { min: [-900, 890, -1475], max: [900, 1420, -445], dirs: [[1, 0, 0], [-1, 0, 0]], ate: 65 },
     { min: [-900, 800, 200], max: [900, 1500, 900], dirs: [[0, 0.76, 0.65]], ate: 28 },
     { min: [-900, 900, -1900], max: [900, 1420, -1610], dirs: [[0, 0.7, -0.72]], ate: 28 },
+  ],
+  /* vidros laterais: placas finas com o contorno azul da prancha lateral do carro-quadrado [z, y], no plano da estufa (da cintura, x 775 em y 945, à quina, x 612 em y 1362) */
+  placas: [
+    { nome: 'vidroPorta', pele: { x0: 775, y0: 945, x1: 612, y1: 1362 }, fora: 6, espessura: 12, cor: 'carvao', pts: [[610, 955], [235, 1340], [-345, 1348], [-345, 955]] },
+    { nome: 'vidroTraseiroLateral', pele: { x0: 775, y0: 945, x1: 612, y1: 1362 }, fora: 6, espessura: 12, cor: 'carvao', pts: [[-430, 955], [-430, 1345], [-1455, 1340], [-1620, 1169], [-1620, 955]] },
   ],
   paraChoques: [
     { min: [-900, 200, 1650], max: [900, 569, 1960] },
     { min: [-900, 200, -1920], max: [900, 599, -1700] },
   ],
   cor_corpo: 'bege', cor_vidro: 'carvao', cor_pc: 'carvao', cor_pneu: 'carvao', cor_cubo: 'terra',
-  roda_raio: 290, roda_largura: 205, roda_chanfro: 24, roda_lados: 10, roda_x: 700, cubo_raio: 105, cubo_lados: 10, eixo_frente: 1235, eixo_tras: 1125,
-  arco_folga: 40, arco_fundo: 260,
+  roda_raio: 290, roda_largura: 205, roda_chanfro: 24, roda_lados: 20, roda_x: 700, cubo_raio: 105, cubo_lados: 8, eixo_frente: 1235, eixo_tras: 1125,
+  labio: { raio: 20, fora: 6, cor: 'carvao' },
+  arco_raio: 350, arco_lados: 24, arco_fundo: 260,
   luzes: [
     { nome: 'farolE', em: [-520, 690, 1925], larg: 250, alt: 130, prof: 40, cor: 'amarelo' },
     { nome: 'farolD', em: [520, 690, 1925], larg: 250, alt: 130, prof: 40, cor: 'amarelo' },
@@ -42,11 +46,24 @@ export const TABELA = {
     { nome: 'lanternaD', em: [700, 700, -1885], larg: 90, alt: 300, prof: 40, cor: 'vermelho' },
   ],
   rack: { x: 380, y: 1405, raio: 18, z0: -1250, z1: 250, travessas: [-1150, -500, 100], cor: 'carvao' },
-  tubos: [{ nome: 'paraChoqueCaido', pontos: [[250, 345, 1940], [600, 320, 1940], [800, 190, 1890]], raio: 42, cor: 'carvao' }],
-  paralama: { x: [825, 880], y: [600, 880], z: [830, 1640], cor: 'azul-escuro' },
+  tubos: [{ nome: 'paraChoqueCaido', pontos: [[-800, 400, 1560], [-740, 400, 1830], [-420, 400, 1925], [420, 400, 1925], [740, 400, 1830], [800, 400, 1560]], raio: 80, cor: 'carvao', arco: 1, giro: { graus: -4, pivo: [0, 400, 0] } }],
+  paralama: { zs: [830, 1235, 1640], linhas: [[650, 836], [770, 822], [860, 780]], fora: 14, espessura: 22, cor: 'azul-escuro' },
 };
 
-export function gerarPassos(T) { return gerar(T); }
+/* lábio de tubo de seção redonda na borda de cada arco: círculo de raio `arco_raio` em torno do eixo da roda, a x da pele naquela altura */
+const PELE = [[255, 795], [425, 825], [632, 840], [782, 816], [858, 775]];
+const xPele = (y) => { for (let i = 0; i < PELE.length - 1; i += 1) { const [y0, x0] = PELE[i], [y1, x1] = PELE[i + 1]; if (y <= y1) return x0 + ((x1 - x0) * (y - y0)) / (y1 - y0); } return PELE[PELE.length - 1][1]; };
+function labiosDosArcos(T) {
+  const N = 8, a0 = -0.08, a1 = Math.PI + 0.08;
+  const tubos = [];
+  for (const sx of [-1, 1]) for (const zc of [T.eixo_frente, -T.eixo_tras]) {
+    const pts = Array.from({ length: N + 1 }, (_, k) => { const a = a0 + ((a1 - a0) * k) / N; const y = 290 + T.arco_raio * Math.sin(a); return [sx * (xPele(Math.max(y, 255)) + T.labio.fora), y, zc + T.arco_raio * Math.cos(a)]; });
+    tubos.push({ nome: 'labioDoArco', pontos: pts, raio: T.labio.raio, cor: T.labio.cor, arco: 1 });
+  }
+  return tubos;
+}
+
+export function gerarPassos(T) { return gerar({ ...T, tubos: [...T.tubos, ...labiosDosArcos(T)] }); }
 
 export const MATERIAIS = {
   bege: { tipo: 'liso', cor: '#D3C2A3' }, carvao: { tipo: 'liso', cor: '#2C2B2D' }, terra: { tipo: 'liso', cor: '#76583F' }, 'azul-escuro': { tipo: 'liso', cor: '#2E4C80' },

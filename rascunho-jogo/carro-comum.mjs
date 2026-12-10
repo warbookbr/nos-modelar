@@ -53,9 +53,9 @@ export function gerarPassos(T) {
     for (const zc of [T.eixo_frente, -T.eixo_tras]) {
       const i = proximo();
       const sel = { origem: { op: 'lathe', id: i } };
-      const h = T.arco_fundo / 2, rc = R + T.arco_folga;
+      const h = T.arco_fundo / 2, rc = T.arco_raio ?? (R + T.arco_folga);
       const xFora = T.roda_x + hw + 20;
-      P.push(['lathe', { origemId: i, perfil: [[0, -h], [rc, -h], [rc, h], [0, h]].map(([r, y]) => [m(r), m(y)]), lados: 16, segmentosArco: 1 }]);
+      P.push(['lathe', { origemId: i, perfil: [[0, -h], [rc, -h], [rc, h], [0, h]].map(([r, y]) => [m(r), m(y)]), lados: T.arco_lados ?? 16, segmentosArco: 1 }]);
       P.push(['rotaciona', { eixo: 'z', graus: 90, pivo: [0, 0, 0], sel }]);
       P.push(['transladar', { d: [m(sx * (xFora - h)), m(R), m(zc)], sel }]);
       cortes.push(sel);
@@ -64,12 +64,28 @@ export function gerarPassos(T) {
   const sub = proximo();
   P.push(['subtrair', { origemId: sub, solidos: [CASCA, ...cortes] }]);
   const SUB = { origem: { op: 'subtrair', id: sub } };
+  if (T.arco_borda) { const rc = proximo(); P.push(['arredondarCostura', { origemId: rc, de: { op: 'subtrair', id: sub }, raio: m(T.arco_borda.raio), paineis: T.arco_borda.paineis, arestas: T.arco_borda.arestas ?? 'convexas' }]); }
   P.push(['parte', { nome: 'carroceria', sel: SUB, material: T.cor_corpo }]);
   P.push(['liso', { angulo: 50, sel: SUB }]);
   /* vidros e para-choques: faces da chapa pintadas por caixa (mm) e normal; as colunas ficam na cor da carroceria */
   for (const v of T.vidros) {
     const regiao = { min: v.min.map(m), max: v.max.map(m) };
     for (const dir of v.dirs) P.push(['material', { sel: { regiao, onde: { normal: { dir, ate: v.ate } } }, usa: v.cor ?? T.cor_vidro }]);
+  }
+  /* vidros laterais: placas finas com o contorno da prancha, no plano inclinado da estufa (da cintura à quina), encostadas na pele */
+  for (const pl of T.placas ?? []) {
+    const k = pl.pele;
+    const ang = Math.atan2(k.x0 - k.x1, k.y1 - k.y0);
+    const cos = Math.cos(ang), gr = (ang * 180) / Math.PI;
+    for (const sx of [-1, 1]) {
+      const i = proximo();
+      const sel = { origem: { op: 'extrusao', id: i } };
+      const perfil = pl.pts.map(([z, y]) => [m(-(k.y0 + (y - k.y0) / cos)), m(z)]);
+      const xFora = k.x0 + pl.fora;
+      P.push(['extrusao', { origemId: i, eixo: 'x', altura: m(pl.espessura), perfil, em: [m(sx > 0 ? xFora - pl.espessura : -xFora), 0, 0] }]);
+      P.push(['rotaciona', { eixo: 'z', graus: sx * gr, pivo: [m(sx * xFora), m(k.y0), 0], sel }]);
+      parte(pl.nome, sel, pl.cor, 60);
+    }
   }
   for (const b of T.paraChoques) {
     const regiao = { min: b.min.map(m), max: b.max.map(m) };
@@ -113,18 +129,35 @@ export function gerarPassos(T) {
   /* tubos soltos (o para-choque caído do n1) */
   for (const t of T.tubos ?? []) {
     const i = proximo();
-    P.push(['friso', { origemId: i, linha: { nome: `${t.nome}-${i}`, pontos: t.pontos.map(em3) }, normal: [0, 1, 0], perfil: { circulo: { raio: m(t.raio) } }, segmentosArco: 2 }]);
-    parte(t.nome, { origem: { op: 'friso', id: i } }, t.cor, 60);
+    P.push(['friso', { origemId: i, linha: { nome: `${t.nome}-${i}`, pontos: t.pontos.map(em3) }, normal: [0, 1, 0], perfil: { circulo: { raio: m(t.raio) } }, segmentosArco: t.arco ?? 2 }]);
+    const selT = { origem: { op: 'friso', id: i } };
+    if (t.giro) P.push(['rotaciona', { eixo: 'z', graus: t.giro.graus, pivo: t.giro.pivo.map(m), sel: selT }]);
+    parte(t.nome, selT, t.cor, 60);
   }
-  /* para-lama trocado (peça separada): almofada arredondada sobre o arco da roda dianteira */
+  /* para-lama trocado (peça separada): casca fina que segue a pele da lateral, do topo do arco à cintura, sobre a roda dianteira */
   if (T.paralama) {
     const q = T.paralama;
-    const [x0, x1] = q.x, [y0, y1] = q.y, [z0, z1] = q.z;
-    const v = [];
-    for (const y of [y0, y1]) for (const [x, z] of [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]) v.push(em3([x, y, z]));
+    const O = q.linhas.map(([y, x]) => q.zs.map((z) => em3([x + q.fora, y, z])));
+    const I = q.linhas.map(([y, x]) => q.zs.map((z) => em3([x - q.espessura, y, z])));
+    const R2 = O.length - 1, C2 = q.zs.length - 1;
+    const faces = [];
+    const vertices = [...O.flat(), ...I.flat()];
+    const o = (r, c) => r * q.zs.length + c, ii = (r, c) => O.length * q.zs.length + r * q.zs.length + c;
+    for (let r = 0; r < R2; r += 1) for (let c = 0; c < C2; c += 1) {
+      faces.push([o(r, c), o(r + 1, c), o(r + 1, c + 1), o(r, c + 1)]);
+      faces.push([ii(r, c), ii(r, c + 1), ii(r + 1, c + 1), ii(r + 1, c)]);
+    }
+    for (let c = 0; c < C2; c += 1) {
+      faces.push([o(0, c), o(0, c + 1), ii(0, c + 1), ii(0, c)]);
+      faces.push([o(R2, c), ii(R2, c), ii(R2, c + 1), o(R2, c + 1)]);
+    }
+    for (let r = 0; r < R2; r += 1) {
+      faces.push([o(r, C2), o(r + 1, C2), ii(r + 1, C2), ii(r, C2)]);
+      faces.push([o(r, 0), ii(r, 0), ii(r + 1, 0), o(r + 1, 0)]);
+    }
     const id2 = proximo();
     const sel = { origem: { op: 'subdivisao', id: id2 } };
-    P.push(['subdivisao', { origemId: id2, vertices: v, faces: [[3, 2, 1, 0], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]], niveis: 1, liso: 50 }]);
+    P.push(['subdivisao', { origemId: id2, vertices, faces, niveis: 1, liso: 50 }]);
     parte('paraLama', sel, q.cor);
   }
   return P;
