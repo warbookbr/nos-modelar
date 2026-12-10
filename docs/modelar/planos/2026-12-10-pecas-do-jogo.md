@@ -61,6 +61,8 @@ Decidido pela sessão do jogo em 2026-12-10, por delegação de Tiago ("oque ela
 
 ## Andamento
 
+Fatia 1 feita em 2026-12-10: `exportar:gltf` aceita `--paleta`, `--orcamento`, `--frente`, `--origem=chao` e `--manifesto`, com a conferência em `modulos/exportador-gltf/src/conferencia.js`, e responde a `--ajuda`; sem as opções as peças do acervo saem iguais byte a byte. A receita declara a frente em `TOPO.frenteDaPeca` (`+z`, `-z`, `+x` ou `-x`; o nome evita a fusão do `TOPO` com `PARAMS`) e cada âncora como ponto do `TOPO` chamado `ancora-<uso>-<n>`, em metro, que sai como nó vazio orientado pela frente da peça. A peça de prova (`tools/fixtures/jogo/caixa-de-prova/`) sai com 88 triângulos e 7,57 KB. Nada declarava a frente de uma receita de forma legível por máquina, e a recusa agora diz como declarar; uma chave nova em `TOPO` pode sombrear um parâmetro de peça sem gate que acuse, o que vai ao backlog no fechamento.
+
 ## Fechamento
 
 Preencher ao concluir ou cancelar.
