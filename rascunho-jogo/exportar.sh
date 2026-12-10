@@ -40,6 +40,7 @@ x jogo-caminho-n1 caminho-n1 450,16
 x jogo-caminho-n2 caminho-n2 350,12
 x jogo-caminho-n3 caminho-n3 650,20
 x jogo-patio-placa patio-placa 100,6
+x jogo-terreno-baldio terreno-baldio 100,6
 x jogo-canteiro-vazio canteiro-vazio 400,15
 x jogo-canteiro-horta canteiro-horta 400,15
 x jogo-calcada calcada 100,6

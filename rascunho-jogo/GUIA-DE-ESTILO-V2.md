@@ -68,6 +68,10 @@ O GLB sem normais custa cerca de 25 bytes por triângulo mais uns 400 bytes por 
 | Módulo de cerca ou portão | 200 | 10 |
 | Módulo de rua ou calçada | 100 | 6 |
 | Canteiro | 400 | 15 |
+| Caminho de pedra do jogador (n1 a n3, 7,4 m com curva) | 650 | 18 |
+| Portão de carro de 3 m (n1 a n3; n3 tem 14 ripas) | 400 | 21 |
+| Placa de chão de 2 por 2 m (grama ou terreno baldio) | 100 | 6 |
+| Tufo de grama alta | 150 | 7 |
 
 A cena de referência inteira deve ficar perto de 25 mil triângulos e 800 KB.
 
