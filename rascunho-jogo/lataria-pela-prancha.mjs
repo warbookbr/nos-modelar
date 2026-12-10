@@ -190,7 +190,7 @@ const receitaDe = (PASSOS, TOPO, cfg) => ({ PASSOS, PARAMS: {}, TOPO, MATERIAIS:
 /** Só a chapa, para medir. */
 export function medirChapa(P, cfg, estacoes) {
   const g = gaiolaDas(P, cfg, estacoes);
-  const PASSOS = [['subdivisao', { origemId: 1, ...g.passo, niveis: 1, liso: 50 }], ['parte', { nome: 'carroceria', sel: { origem: { op: 'subdivisao', id: 1 } }, material: cfg.cores.corpo }]];
+  const PASSOS = [['subdivisao', { origemId: 1, ...g.passo, niveis: 1, liso: cfg.liso ?? 50 }], ['parte', { nome: 'carroceria', sel: { origem: { op: 'subdivisao', id: 1 } }, material: cfg.cores.corpo }]];
   const { tris } = triangulosDaReceita(receitaDe(PASSOS, g.pontos, cfg));
   return tris.map((t) => t.p);
 }
@@ -199,8 +199,8 @@ export function medirChapa(P, cfg, estacoes) {
 function corrigir(P, cfg, estacoes) {
   const tris = medirChapa(P, cfg, estacoes);
   const n = estacoes.length;
-  /* três amostras por estação: nela e a 35% do vão para cada lado; o erro do topo e do piso é a média ponderada, para o vão inteiro cair perto */
-  const zEm = (i, f) => (i + f < 0 || i + f >= n ? estacoes[i].z : estacoes[i].z + (estacoes[i + f].z - estacoes[i].z) * 0.35);
+  /* três amostras por estação: nela e a 40% do vão para cada lado; o erro do topo e do piso é a média ponderada, para o vão inteiro cair perto */
+  const zEm = (i, f) => (i + f < 0 || i + f >= n ? estacoes[i].z : estacoes[i].z + (estacoes[i + f].z - estacoes[i].z) * 0.4);
   const fatias = [];
   estacoes.forEach((e, i) => { for (const z of [e.z, zEm(i, -1), zEm(i, 1)]) fatias.push({ de: z - 3, ate: z + 3 }); });
   const extTodos = extensoesPorFatia(tris, 2, fatias);
@@ -250,7 +250,7 @@ export function estacoesAjustadas(P, cfg, eps, voltas = 2) {
       const fx = P.faixa(z);
       if (!fx || !ext[i]) return;
       const d = Math.abs(ext[i].max[1] - fx[1]);
-      if (d > (cfg.refino ?? 20) && (!pior || d > pior.d) && est.every((e) => Math.abs(e.z - z) > 90)) pior = { z, d };
+      if (d > (cfg.refino ?? 20) && (!pior || d > pior.d) && est.every((e) => Math.abs(e.z - z) > (cfg.refinoDist ?? 90))) pior = { z, d };
     });
     if (!pior) break;
     extras.push(pior.z);
@@ -279,7 +279,7 @@ export function montar(P, cfg, estacoes) {
   let id = 1;
   const proximo = () => id++;
   const casca = proximo();
-  PASSOS.push(['subdivisao', { origemId: casca, ...g.passo, niveis: 1, liso: 50 }]);
+  PASSOS.push(['subdivisao', { origemId: casca, ...g.passo, niveis: 1, liso: cfg.liso ?? 50 }]);
   let corpo = { origem: { op: 'subdivisao', id: casca } };
   const topo = topoDaChapa(P, cfg, estacoes);
   const forro = cfg.cores.forro ?? 'carvao';
@@ -292,7 +292,7 @@ export function montar(P, cfg, estacoes) {
   for (const c of cfg.sem?.includes('laterais') ? [] : lateral) {
     const pts = reamostrarAnel(c.pts, 40).map(([z, y]) => [z, Math.min(y, topo(z) - (cfg.folgaDoVao ?? 4))]);
     const idA = proximo();
-    PASSOS.push(['aberturaPorContorno', { origemId: idA, chapa: corpo, vista: 'x', lente: true, recuoDaLente: m(cfg.recuoDaLente ?? 2), segmentosArco: 2, contorno: CONTORNO_RETO(reduzirAnel(pts, 1.5)) }]);
+    PASSOS.push(['aberturaPorContorno', { origemId: idA, chapa: corpo, vista: 'x', lente: true, recuoDaLente: m(cfg.recuoDaLente ?? 2), segmentosArco: 2, contorno: CONTORNO_RETO(reduzirAnel(pts, cfg.erroVidro ?? 1.5)) }]);
     corpo = { origem: { op: 'aberturaPorContorno', id: idA } };
     vidroIds.push({ nome: c.nome, id: idA });
   }

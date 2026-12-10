@@ -111,7 +111,7 @@ function extremosPorFatia(tris, fatias) {
 const regiaoDe = (z, zMin, zMax) => { const t = (z - zMin) / (zMax - zMin); return t < 1 / 3 ? 'traseira' : t < 2 / 3 ? 'meio' : 'frente'; };
 
 /** conferirLateral({ tris, espec, partes, escala, deslocamento, tolSilhueta, tolBordas }) -> relatório. `tris`: [{ p: [[x,y,z]*3] em mm, parte }]. */
-export function conferirLateral({ tris, espec, partes = null, escala = 1, deslocamento = [0, 0], tolSilhueta = 25, tolBordas = 15, passoDaFatia = 20, celula = 3 }) {
+export function conferirLateral({ tris, espec, partes = null, escala = 1, deslocamento = [0, 0], tolSilhueta = 25, tolBordas = 15, passoDaFatia = 20, pontaDoArco = 30, celula = 3 }) {
   const lataria = tris.filter((t) => (partes ? partes.includes(t.parte) : !nao.test(t.parte)));
   const mapa = contornosDaPrancha(espec, { escala, deslocamento });
   const anel = anelDaSilhueta(mapa, { semArcos: true });
@@ -151,13 +151,16 @@ export function conferirLateral({ tris, espec, partes = null, escala = 1, desloc
       if (id < 0) { relatorio.bordas.push({ nome: c.nome, tipo: 'vidro', ausente: true }); relatorio.falhas.push(`${c.nome}: a receita não tem a parte de mesmo nome`); continue; }
       E = bordas(img, { parte: id });
     }
-    const pts = amostrar(c.pts, 10, c.fechado);
+    let pts = amostrar(c.pts, 10, c.fechado);
+    /* o arco abre pela borda de baixo: os pontos a menos de `pontaDoArco` mm do piso da prancha caem na quina do piso, que a silhueta (piso) já mede */
+    if (arco) pts = pts.filter((p) => distanciaAoAnel(p, anel) > pontaDoArco);
     const ds = pts.map((p) => { let m = Infinity; for (const q of E) { const d = dist(p, q); if (d < m) m = d; } return m; });
     const porReg = {};
     pts.forEach((p, i) => { (porReg[regiaoDe(p[0], zMin, zMax)] ??= []).push(ds[i]); });
     const max = Math.max(...ds);
-    relatorio.bordas.push({ nome: c.nome, tipo: arco ? 'arco' : 'vidro', max, media: media(ds), pontos: pts.length, regioes: Object.fromEntries(Object.entries(porReg).map(([r, v]) => [r, { max: Math.max(...v), media: media(v) }])) });
-    if (!(max <= tolBordas)) relatorio.falhas.push(`${c.nome}: desvio máx ${max.toFixed(1)} mm (tolerância ${tolBordas})`);
+    const emPonto = pts[ds.indexOf(max)];
+    relatorio.bordas.push({ nome: c.nome, tipo: arco ? 'arco' : 'vidro', max, emPonto, media: media(ds), pontos: pts.length, regioes: Object.fromEntries(Object.entries(porReg).map(([r, v]) => [r, { max: Math.max(...v), media: media(v) }])) });
+    if (!(max <= tolBordas)) relatorio.falhas.push(`${c.nome}: desvio máx ${max.toFixed(1)} mm em [z, y] = [${emPonto.map((v) => v.toFixed(0))}] (tolerância ${tolBordas})`);
   }
   relatorio.passou = relatorio.falhas.length === 0;
   return relatorio;
