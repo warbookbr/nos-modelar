@@ -86,9 +86,9 @@
     {
       "peca": "jogo-casa",
       "receita": "procedural/pecas/jogo-casa/receita.js",
-      "commit": "5aa393769e7233b175ecd30e0e3bb10d537dcdc0",
-      "triangulos": 1232,
-      "kb": 30.57,
+      "commit": "caaba0838aa2e9366accae73a83bfae937715a8a",
+      "triangulos": 1190,
+      "kb": 29.52,
       "cores": [
         "#4F7CAC",
         "#8A5A3B",
@@ -114,7 +114,7 @@
         "peitoralJanelaB",
         "peitoralJanelaE",
         "piso",
-        "porta",
+        "portal",
         "rodapeDirA",
         "rodapeDirB",
         "rodapeDirC",
@@ -124,8 +124,7 @@
         "varanda",
         "vergaJanelaA",
         "vergaJanelaB",
-        "vergaJanelaE",
-        "vergaPorta"
+        "vergaJanelaE"
       ],
       "ancoras": [
         "ancora-cama",
