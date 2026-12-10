@@ -19,3 +19,8 @@ x jogo-cerca-n3 cerca-n3 200,10
 x jogo-cerca-canto-n3 cerca-canto-n3 80,5
 x jogo-portao-n3 portao-n3 200,10
 x jogo-carrinho-referencia carrinho-referencia 2500,70
+x jogo-carro-n1 carro-n1 1500,45
+x jogo-carro-n2 carro-n2 1500,45
+x jogo-carro-n3 carro-n3 1500,45
+x jogo-arvore arvore 400,15
+x jogo-arbusto arbusto 150,7
