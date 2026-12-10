@@ -1,44 +1,48 @@
-/* jogo-carro-n2 — o mesmo carro pequeno, arrumado: hatch de duas volumes em azul-escuro sóbrio, pintura inteira, para-choques retos, pneus bons e cubo cinza. Um pouco mais baixo e comprido que o n1.
- * Carroceria e cabine são uma superfície por subdivisão de uma gaiola de estações; ver rascunho-jogo/carro-comum.mjs. Referencial: y para cima, chão em y = 0, centro em x = 0 e z = 0, frente em +z. */
-import { gerarPassos as gerar } from '../../../rascunho-jogo/carro-comum.mjs';
+/* jogo-carro-n2 — hatch popular arrumado de duas portas, azul-escuro sóbrio, pintura inteira, para-choques pretos retos e pneus bons.
+ * Mesma pegada do n1 (perua quadrada: 4050 por 1670 mm, entre-eixos 2360, pneu de 580) e a mesma construção de lataria: chapa contínua por subdivisão de uma gaiola de estações (rascunho-jogo/carro-comum.mjs), vincos na cintura, nas bordas e nas colunas, vidros e para-choques como grupos de faces e arcos de roda recortados. Referencial: y para cima, chão em y = 0, frente em +z. */
+import { gerarPassos as gerar, topoDaGaiola } from '../../../rascunho-jogo/carro-comum.mjs';
 
-const S = (z, bw, w, rw, yb, yl, yw, yt) => ({ z, bw, w, rw, yb, yl, yw, yt });
+/* nome, z, w (meia largura na cintura), bw (fundo), yb (fundo), yl (topo do para-choque), yw (cintura), top (teto ou capô), rx (meia largura da borda de cima), crown, gf (fração do vidro), w4 */
+const S = (nome, z, w, bw, yb, yl, yw, top, rx, crown = 0, gf = 0.5, w4) => ({ nome, z, w, bw, yb, yl, yw, top, rx, crown, gf, w4 });
 export const TABELA = {
   estacoes: [
-    S(1830, 450, 500, 440, 340, 430, 690, 760),
-    S(1780, 600, 730, 650, 285, 380, 770, 860),
-    S(800, 620, 750, 660, 275, 375, 800, 900),
-    S(380, 620, 750, 630, 275, 375, 830, 1400),
-    S(-1100, 620, 750, 630, 275, 375, 830, 1400),
-    S(-1700, 620, 750, 670, 275, 375, 810, 980),
-    S(-1790, 600, 710, 600, 300, 390, 780, 900),
-    S(-1830, 480, 590, 520, 330, 420, 760, 860),
+    S('tCap', -2025, 640, 520, 330, 430, 600, 760, 560, 0, 0.5, 600),
+    S('t1', -1960, 760, 650, 300, 450, 820, 940, 700, 0, 0.5, 760),
+    S('r', -1420, 805, 690, 290, 450, 930, 1360, 600, 0, 0.06, 805),
+    S('b2', -430, 810, 690, 255, 450, 930, 1370, 610, 0, 0.06),
+    S('b1', -330, 810, 690, 255, 450, 930, 1370, 610, 0, 0.06),
+    S('f', 260, 805, 690, 255, 450, 930, 1350, 500, 0, 0.06),
+    S('ws', 880, 800, 690, 255, 450, 820, 920, 690, 15, 0.5),
+    S('h', 1420, 790, 680, 255, 450, 790, 840, 700, 25, 0.5),
+    S('hb', 1700, 760, 650, 285, 440, 760, 790, 695, 20, 0.5),
+    S('n1', 1985, 690, 600, 335, 500, 690, 740, 650, 10, 0.5),
+    S('nCap', 2025, 620, 540, 380, 500, 640, 680, 580, 0, 0.5)
   ],
-  vidro_z: [-1800, 780], vidro_y: 920, teto_angulo: 22,
-  cor_corpo: 'azul-escuro', cor_vidro: 'agua', cor_pneu: 'carvao', cor_cubo: 'cinza-cubo', cor_pc: 'carvao',
-  roda_raio: 300, roda_largura: 190, roda_chanfro: 22, roda_lados: 12, roda_x: 740, cubo_raio: 115, cubo_lados: 10, eixo_frente: 1110, eixo_tras: 1090,
-  pc_raio: 42, pc_frente: [[-630, 350, 1700], [-470, 350, 1840], [470, 350, 1840], [630, 350, 1700]],
-  pc_tras: [[-630, 350, -1700], [-470, 350, -1840], [470, 350, -1840], [630, 350, -1700]],
+  janelas: { baseParabrisa: 'ws', tetoFrente: 'f', A: 'f', B1: 'b1', B2: 'b2', C1: 'r', tetoTras: 'r', fundoTraseiro: 't1', pcFrenteDe: 'hb', pcTrasAte: 'r' },
+  vinco_nitidez: 0.6,
+  cor_corpo: 'azul-escuro', cor_vidro: 'carvao', cor_pc: 'carvao', cor_pneu: 'carvao', cor_cubo: 'cinza-cubo',
   luzes: [
-    { nome: 'farolE', em: [-500, 660, 1810], raio: 75, altura: 60, cor: 'amarelo' },
-    { nome: 'farolD', em: [500, 660, 1810], raio: 75, altura: 60, cor: 'amarelo' },
-    { nome: 'lanternaE', em: [-520, 660, -1830], raio: 55, altura: 50, cor: 'vermelho' },
-    { nome: 'lanternaD', em: [520, 660, -1830], raio: 55, altura: 50, cor: 'vermelho' },
+    { nome: 'farolE', em: [-520, 620, 2020], larg: 220, alt: 100, prof: 50, cor: 'amarelo' },
+    { nome: 'farolD', em: [520, 620, 2020], larg: 220, alt: 100, prof: 50, cor: 'amarelo' },
+    { nome: 'lanternaE', em: [-690, 650, -2030], larg: 80, alt: 260, prof: 40, cor: 'vermelho' },
+    { nome: 'lanternaD', em: [690, 650, -2030], larg: 80, alt: 260, prof: 40, cor: 'vermelho' },
   ],
+  roda_raio: 290, roda_largura: 190, roda_chanfro: 22, roda_lados: 12, roda_x: 712, cubo_raio: 105, cubo_lados: 10, eixo_frente: 1235, eixo_tras: 1125,
+  arco_folga: 55, arco_fundo: 260,
 };
 
 export function gerarPassos(T) { return gerar(T); }
 
 export const MATERIAIS = {
-  'azul-escuro': { tipo: 'liso', cor: '#2E4C80' }, agua: { tipo: 'liso', cor: '#5A9DB8' }, carvao: { tipo: 'liso', cor: '#2C2B2D' },
-  'cinza-cubo': { tipo: 'liso', cor: '#B8BCC2' }, amarelo: { tipo: 'liso', cor: '#DDB04E' }, vermelho: { tipo: 'liso', cor: '#BE544F' },
+  'azul-escuro': { tipo: 'liso', cor: '#2E4C80' }, carvao: { tipo: 'liso', cor: '#2C2B2D' }, 'cinza-cubo': { tipo: 'liso', cor: '#B8BCC2' },
+  amarelo: { tipo: 'liso', cor: '#DDB04E' }, vermelho: { tipo: 'liso', cor: '#BE544F' },
 };
 
 const receita = {
-  meta: { nome: 'jogo-carro-n2', desc: 'carro pequeno arrumado de duas volumes, azul-escuro, para-choques retos e pneus bons' },
+  meta: { nome: 'jogo-carro-n2', desc: 'hatch popular arrumado, azul-escuro, lataria contínua com vincos, vidros por colunas e arcos de roda' },
   PARAMS: TABELA,
   MATERIAIS,
-  TOPO: { origem: 'centro da pegada no chão; y para cima', frenteDaPeca: '+z' },
+  get TOPO() { return { origem: 'centro da pegada no chão; y para cima', frenteDaPeca: '+z', ...topoDaGaiola(this.PARAMS) }; },
   get PASSOS() { return gerarPassos(this.PARAMS); },
 };
 export default receita;
