@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2699 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2703 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -2681,6 +2681,22 @@
 ## procedural/pecas/jipe-aberto/referencias/
 
 - `alvo.md` — Alvo do jipe-aberto
+
+## procedural/pecas/jogo-caixa-registradora/
+
+- `receita.js` — jogo-caixa-registradora — balcão de caixa de supermercado com esteira, para o jogo (plano 2026-12-10-pecas-do-jogo, fatia 3).
+
+## procedural/pecas/jogo-caixa-registradora/referencias/
+
+- `alvo.md` — Alvo: balcão de caixa de supermercado com esteira
+
+## procedural/pecas/jogo-gondola/
+
+- `receita.js` — jogo-gondola — gôndola de supermercado para o jogo (plano 2026-12-10-pecas-do-jogo, fatia 3).
+
+## procedural/pecas/jogo-gondola/referencias/
+
+- `alvo.md` — Alvo: gôndola de supermercado
 
 ## procedural/pecas/jogo-produtos/caixa/
 
