@@ -24,6 +24,7 @@ const PX_DOS_FLOCOS = 256;
 const SEMENTE_DOS_MAPAS = 1;
 
 const COMPONENTE_FLOAT = 5126;
+const COMPONENTE_U16 = 5123;
 const COMPONENTE_U32 = 5125;
 const ALVO_VERTICES = 34962;
 const ALVO_INDICES = 34963;
@@ -207,7 +208,9 @@ function projecaoDoMaterial(def, posicoes, parte) {
  * @param {{nome?: string, neutro: object, materiais?: object, ambiente?: 'estudio'|'ceu'}} opcoes
  * @returns {{json: object, bin: Uint8Array, bytes: Uint8Array, diagnostico: object}}
  */
-export function gerarGltf({ nome = 'peca', neutro, materiais = {}, ambiente = 'estudio', poses = null, arvore = null }) {
+/* `semNormais`: o destino calcula a normal na hora (flatShading), então o arquivo sai sem o atributo NORMAL, os cantos de mesma posição
+   (e uv) viram um vértice só e o índice sai em 16 bits quando cabe; sem a opção a saída é a de sempre, byte a byte. */
+export function gerarGltf({ nome = 'peca', neutro, materiais = {}, ambiente = 'estudio', poses = null, arvore = null, semNormais = false }) {
   if (!AMBIENTES.includes(ambiente)) {
     throw new ErroExportacaoGltf('ambiente-invalido', `Ambiente '${ambiente}' desconhecido. Aceitos: ${AMBIENTES.join(', ')}.`, { ambiente });
   }
@@ -393,7 +396,7 @@ export function gerarGltf({ nome = 'peca', neutro, materiais = {}, ambiente = 'e
       const indices = [];
       const ordem = [];
       for (let c = 0; c < lote.cantos.length; c += 1) {
-        const k = `${lote.cantos[c]}|${norF[3 * c]}|${norF[3 * c + 1]}|${norF[3 * c + 2]}${uv ? `|${uv[2 * c]}|${uv[2 * c + 1]}` : ''}`;
+        const k = `${lote.cantos[c]}${semNormais ? '' : `|${norF[3 * c]}|${norF[3 * c + 1]}|${norF[3 * c + 2]}`}${uv ? `|${uv[2 * c]}|${uv[2 * c + 1]}` : ''}`;
         let i = indice.get(k);
         if (i === undefined) { i = ordem.length; indice.set(k, i); ordem.push(c); }
         indices.push(i);
@@ -406,12 +409,11 @@ export function gerarGltf({ nome = 'peca', neutro, materiais = {}, ambiente = 'e
         normal.set(norF.subarray(3 * c, 3 * c + 3), 3 * i);
         if (coord) coord.set(uv.subarray(2 * c, 2 * c + 2), 2 * i);
       });
-      const atributos = {
-        POSITION: acessor(posicao, 'VEC3', COMPONENTE_FLOAT, ALVO_VERTICES, true),
-        NORMAL: acessor(normal, 'VEC3', COMPONENTE_FLOAT, ALVO_VERTICES, false),
-      };
+      const atributos = { POSITION: acessor(posicao, 'VEC3', COMPONENTE_FLOAT, ALVO_VERTICES, true) };
+      if (!semNormais) atributos.NORMAL = acessor(normal, 'VEC3', COMPONENTE_FLOAT, ALVO_VERTICES, false);
       if (coord) atributos.TEXCOORD_0 = acessor(coord, 'VEC2', COMPONENTE_FLOAT, ALVO_VERTICES, false);
-      const idx = acessor(Uint32Array.from(indices), 'SCALAR', COMPONENTE_U32, ALVO_INDICES, false);
+      const curto = semNormais && ordem.length <= 65535;
+      const idx = acessor(curto ? Uint16Array.from(indices) : Uint32Array.from(indices), 'SCALAR', curto ? COMPONENTE_U16 : COMPONENTE_U32, ALVO_INDICES, false);
       primitivas.push({ attributes: atributos, indices: idx, material: materialGltf(lote, medidas, mapasKey), mode: 4 });
       totalTriangulos += indices.length / 3;
       totalVertices += ordem.length;

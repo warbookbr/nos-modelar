@@ -202,9 +202,34 @@ describe('--manifesto', () => {
   });
 });
 
+describe('--sem-normais', () => {
+  it('tira o NORMAL, junta os cantos de mesma posição, indexa em 16 bits e mantém a caixa e os triângulos', async () => {
+    const com = await exportar({}, 'n1');
+    const sem = await exportar({ semNormais: true }, 'n2');
+    const { json } = ler(sem.caminhoSaida);
+    for (const malha of json.meshes) {
+      for (const prim of malha.primitives) {
+        expect(Object.keys(prim.attributes)).toEqual(['POSITION']);
+        expect(json.accessors[prim.indices].componentType).toBe(5123);
+      }
+    }
+    expect(sem.diagnostico.triangulos).toBe(com.diagnostico.triangulos);
+    expect(sem.diagnostico.vertices).toBeLessThan(com.diagnostico.vertices);
+    expect(sem.tamanhoBytes).toBeLessThan(com.tamanhoBytes * 0.7);
+    expect(caixaDoArquivo(sem.caminhoSaida)).toEqual(caixaDoArquivo(com.caminhoSaida));
+    expect(ler(com.caminhoSaida).json.meshes[0].primitives[0].attributes.NORMAL).toBeDefined();
+  });
+
+  it('não leva valor e não vale para montagem', async () => {
+    expect(parseArgs(['p', '--sem-normais']).semNormais).toBe(true);
+    expect(() => parseArgs(['p', '--sem-normais=sim'])).toThrow('não leva valor');
+    expect(await recusado(() => exportarArquivoGltf({ peca: 'braco-robotico', semNormais: true }))).toContain('--sem-normais');
+  });
+});
+
 describe('determinismo e uso', () => {
   it('a mesma receita com todas as opções dá o mesmo GLB em duas execuções', async () => {
-    const todas = { paleta: PALETA, orcamento: '200,20', frente: '+x', origem: 'chao' };
+    const todas = { paleta: PALETA, orcamento: '200,20', frente: '+x', origem: 'chao', semNormais: true };
     await exportar(todas, 'd1');
     await exportar(todas, 'd2');
     expect(Buffer.compare(readFileSync(join(pasta, 'd1.glb')), readFileSync(join(pasta, 'd2.glb')))).toBe(0);
@@ -214,6 +239,6 @@ describe('determinismo e uso', () => {
     expect(() => parseArgs(['p', '--paleta', 'x.json'])).toThrow("leva '='");
     expect(parseArgs(['p', '--orcamento=1,2']).orcamento).toBe('1,2');
     const saida = execFileSync('node', ['tools/modelar/exportar-gltf.mjs', '--ajuda'], { cwd: REPO, encoding: 'utf8' });
-    for (const opcao of ['--paleta=', '--orcamento=', '--frente=', '--origem=chao', '--manifesto=', 'ancora-<uso>']) expect(saida).toContain(opcao);
+    for (const opcao of ['--paleta=', '--orcamento=', '--frente=', '--origem=chao', '--manifesto=', '--sem-normais', 'ancora-<uso>']) expect(saida).toContain(opcao);
   });
 });
