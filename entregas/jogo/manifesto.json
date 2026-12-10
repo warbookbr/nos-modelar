@@ -678,9 +678,9 @@
     {
       "peca": "jogo-fogao-n3",
       "receita": "procedural/pecas/jogo-fogao-n3/receita.js",
-      "commit": "fbbb652a18543cf94b20077de99a50a604c4273d",
-      "triangulos": 648,
-      "kb": 21.32,
+      "commit": "1b09c7d1dcd96c4dd1b55ec26f66f63afbfac830",
+      "triangulos": 624,
+      "kb": 17.44,
       "cores": [
         "#2C2B2D",
         "#9A948A",
@@ -688,14 +688,13 @@
       ],
       "partes": [
         "base",
-        "boca",
-        "botao",
         "corpo",
-        "grelha",
         "janela",
-        "painel",
+        "ponto",
         "puxador",
-        "vidro"
+        "toque",
+        "vidro",
+        "zona"
       ],
       "ancoras": []
     },
