@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2689 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2699 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -2681,6 +2681,46 @@
 ## procedural/pecas/jipe-aberto/referencias/
 
 - `alvo.md` — Alvo do jipe-aberto
+
+## procedural/pecas/jogo-produtos/caixa/
+
+- `receita.js` — jogo-produtos/caixa — caixa de cereal genérica para o jogo (plano 2026-12-10-pecas-do-jogo, fatia 2).
+
+## procedural/pecas/jogo-produtos/caixa/referencias/
+
+- `alvo.md` — Alvo: caixa de cereal genérica
+
+## procedural/pecas/jogo-produtos/fruta/
+
+- `receita.js` — jogo-produtos/fruta — maçã verde com cabinho e folha para o jogo (plano 2026-12-10-pecas-do-jogo, fatia 2).
+
+## procedural/pecas/jogo-produtos/fruta/referencias/
+
+- `alvo.md` — Alvo: maçã verde
+
+## procedural/pecas/jogo-produtos/garrafa/
+
+- `receita.js` — jogo-produtos/garrafa — garrafa de leite ou suco genérica para o jogo (plano 2026-12-10-pecas-do-jogo, fatia 2).
+
+## procedural/pecas/jogo-produtos/garrafa/referencias/
+
+- `alvo.md` — Alvo: garrafa de leite ou suco genérica
+
+## procedural/pecas/jogo-produtos/lata/
+
+- `receita.js` — jogo-produtos/lata — lata de refrigerante genérica para o jogo (plano 2026-12-10-pecas-do-jogo, fatia 2).
+
+## procedural/pecas/jogo-produtos/lata/referencias/
+
+- `alvo.md` — Alvo: lata de refrigerante genérica
+
+## procedural/pecas/jogo-produtos/pacote/
+
+- `receita.js` — jogo-produtos/pacote — pacote de salgadinho ou biscoito genérico para o jogo (plano 2026-12-10-pecas-do-jogo, fatia 2).
+
+## procedural/pecas/jogo-produtos/pacote/referencias/
+
+- `alvo.md` — Alvo: pacote de salgadinho genérico
 
 ## procedural/pecas/junta-do-cabecote/
 
