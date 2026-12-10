@@ -296,9 +296,9 @@
     {
       "peca": "jogo-carro-n1",
       "receita": "procedural/pecas/jogo-carro-n1/receita.js",
-      "commit": "4b6540454a1a2bfa89c46c500c77d15b28318486",
-      "triangulos": 1688,
-      "kb": 67.04,
+      "commit": "2c9337cd90e88e5796f8b620ccfadc2f123b0a18",
+      "triangulos": 1672,
+      "kb": 66.49,
       "cores": [
         "#2C2B2D",
         "#2E4C80",
@@ -346,9 +346,9 @@
     {
       "peca": "jogo-carro-n2",
       "receita": "procedural/pecas/jogo-carro-n2/receita.js",
-      "commit": "4b6540454a1a2bfa89c46c500c77d15b28318486",
-      "triangulos": 1192,
-      "kb": 47.58,
+      "commit": "2c9337cd90e88e5796f8b620ccfadc2f123b0a18",
+      "triangulos": 1178,
+      "kb": 47.04,
       "cores": [
         "#2C2B2D",
         "#2E4C80",
@@ -389,9 +389,9 @@
     {
       "peca": "jogo-carro-n3",
       "receita": "procedural/pecas/jogo-carro-n3/receita.js",
-      "commit": "4b6540454a1a2bfa89c46c500c77d15b28318486",
-      "triangulos": 1192,
-      "kb": 47.36,
+      "commit": "2c9337cd90e88e5796f8b620ccfadc2f123b0a18",
+      "triangulos": 1176,
+      "kb": 47.24,
       "cores": [
         "#2C2B2D",
         "#2E4C80",

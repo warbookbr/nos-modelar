@@ -50,8 +50,47 @@ describe('validação dos parâmetros', () => {
   });
 });
 
+describe('rodas e para-choques', () => {
+  it('recusa arco que passa de roda + 50 mm de folga, ou menos de 30 mm', () => {
+    expect(erros({ rodaDiametro: 560, folgaDaRoda: 90 })).toMatch(/a folga tem de ficar entre 30 e 50 mm/);
+    expect(erros({ rodaDiametro: 600, raioDoArco: 320 })).toMatch(/a folga tem de ficar entre 30 e 50 mm/);
+    expect(erros({ rodaDiametro: 600, folgaDaRoda: 40 })).toBe('');
+  });
+  it('a roda enche o arco: folga uniforme de 30 a 50 mm e pneu rente à lateral ou até 10 mm para fora', () => {
+    for (const nome of ['hatch-compacto', 'hatch-moderno', 'perua-quadrada']) {
+      const r = gerarCarroDaPredefinicao(nome);
+      const { tris } = triangulosDaReceita(r);
+      const L = r.PARAMS.largura / 2;
+      const pneu = tris.filter((t) => t.parte === 'pneuFrenteDir').flatMap((t) => t.p);
+      const xMax = Math.max(...pneu.map((q) => q[0]));
+      expect(xMax - L).toBeGreaterThanOrEqual(-1);
+      expect(xMax - L).toBeLessThanOrEqual(10 + 1);
+      expect(Math.max(...pneu.map((q) => q[1]))).toBeCloseTo(r.PARAMS.rodaDiametro, 0);
+      /* o forro do arco (caixaRodaFrente) fica a 30 a 50 mm do pneu, ao longo de todo o arco */
+      const zc = r.PARAMS.balancoDianteiro && (r.PARAMS.comprimento / 2 - r.PARAMS.balancoDianteiro);
+      const forro = tris.filter((t) => t.parte === 'caixaRodaFrente').flatMap((t) => t.p).filter((q) => q[1] > r.PARAMS.alturaSoleira + 5);
+      const R = r.PARAMS.rodaDiametro / 2;
+      const folgas = forro.map((q) => Math.hypot(q[2] - zc, q[1] - R) - R);
+      expect(Math.min(...folgas)).toBeGreaterThanOrEqual(29);
+      expect(Math.max(...folgas)).toBeLessThanOrEqual(51);
+    }
+  });
+  it('o para-choque é uma faixa de 120 a 150 mm de altura e 40 a 60 mm de saliência por padrão', () => {
+    const r = gerarCarroDaPredefinicao('hatch-compacto');
+    const { tris } = triangulosDaReceita(r);
+    const pc = tris.filter((t) => t.parte === 'paraChoqueFrente').flatMap((t) => t.p);
+    const alt = Math.max(...pc.map((q) => q[1])) - Math.min(...pc.map((q) => q[1]));
+    expect(alt).toBeGreaterThanOrEqual(120);
+    expect(alt).toBeLessThanOrEqual(150);
+    expect(Math.max(...pc.map((q) => q[2]))).toBeCloseTo(r.PARAMS.comprimento / 2, 0);
+    expect(r.PARAMS.paraChoqueSalienciaFrente).toBeGreaterThanOrEqual(40);
+    expect(r.PARAMS.paraChoqueSalienciaFrente).toBeLessThanOrEqual(60);
+  });
+});
+
 describe('os carros do jogo', () => {
-  const casos = [['n1', n1, 4050], ['n2', n2, 3900], ['n3', n3, 4100]];
+  /* n1 lê a prancha, cujo lábio já traz o para-choque: ele sai 32 mm além dos 4.050 mm */
+  const casos = [['n1', n1, 4114], ['n2', n2, 3900], ['n3', n3, 4100]];
   for (const [nome, receita, comprimento] of casos) {
     it(`${nome}: dentro de 4.500 triângulos, com o comprimento declarado e as rodas no chão`, () => {
       const { tris, partes } = triangulosDaReceita(receita);
@@ -73,6 +112,14 @@ describe('os carros do jogo', () => {
     const a = gerarCarroDaPredefinicao('hatch-compacto', { cores: { carroceria: 'azul-escuro' } });
     const b = gerarCarroDaPredefinicao('hatch-compacto', { cores: { carroceria: 'azul-escuro' } });
     expect(JSON.stringify(a.PASSOS)).toBe(JSON.stringify(b.PASSOS));
+  });
+  it('as silhuetas se distinguem: o n3 é mais baixo, tem capô mais baixo e teto que cai para trás', () => {
+    const topo = (rec, f) => Math.max(...triangulosDaReceita(rec).tris.filter((t) => t.parte === 'cabine').flatMap((t) => t.p).filter((q) => f(q[2])).map((q) => q[1]));
+    expect(n3.PARAMS.altura).toBeLessThan(n2.PARAMS.altura);
+    expect(n3.PARAMS.alturaCapo).toBeLessThan(n2.PARAMS.alturaCapo);
+    expect(n3.PARAMS.quedaDoTeto).toBeGreaterThan(0);
+    expect(topo(n3, (z) => z > -300)).toBeGreaterThan(topo(n3, (z) => z < -1500) + 100);
+    expect(Math.abs(topo(n2, (z) => z > -300) - topo(n2, (z) => z < -1400))).toBeLessThan(1);
   });
   it('um parâmetro muda a forma: carro 100 mm mais alto fica 100 mm mais alto', () => {
     const base = gerarCarroDaPredefinicao('hatch-compacto');

@@ -28,11 +28,11 @@ export const PADROES = {
   alturaSoleira: 255, alturaSoleiraTras: null, alturaCintura: 930, alturaCapo: 880, alturaNariz: null, capoRampa: 260, degrauDoCapo: 220,
   parabrisaPe: 1250, parabrisaInclinacao: 55, colunaB: 2700, larguraColunaA: 90, larguraColunaB: 140, colunaC: null, larguraColunaC: 90,
   tetoFim: 3500, vidroTraseiroInclinacao: 30, afunilamentoEstufa: 110, ombro: 40, moldura: 75, chanfroDoTeto: 0,
-  caimentoDaTampa: null, tampaInicio: null, alturaCacamba: 260,
+  caimentoDaTampa: null, tampaInicio: null, quedaDoTeto: 0, alturaCacamba: 260,
   estreitamentoFrente: 80, estreitamentoTras: 60,
   rodaDiametro: 600, rodaLargura: 200, rodaLados: 16, rodaChanfro: null, folgaDaRoda: 40, raioDoArco: null, arcoLados: 12,
   aro: 'cubo', cuboRaio: null, cuboLados: 12, pneuFaceExterna: null,
-  alturaParaChoques: null, alturaParaChoqueBaixo: null, paraChoqueSalienciaFrente: 80, paraChoqueSalienciaTras: 80, raioParaChoque: 100, paraChoqueFrenteGiro: 0,
+  paraChoqueAltura: 135, alturaParaChoqueBaixo: null, paraChoqueSalienciaFrente: 50, paraChoqueSalienciaTras: 50, paraChoqueFrenteGiro: 0,
   farolX0: null, farolX1: null, farolAltura: 110, farolY1: null, farolEsp: 14,
   lanternaX0: null, lanternaX1: null, lanternaAltura: 110, lanternaY1: null, lanternaEsp: 12,
   extras: { retrovisores: true, grade: false, paraLamas: false, tomadaDeAr: false, bagageiro: false },
@@ -214,7 +214,7 @@ function lerPrancha(espec, nomes, tol = 0) {
     d: {
       cadeia, tetoOrd, frenteDoTeto, trasDoTeto,
       zF: Math.max(...zs), zT: Math.min(...zs), altura: Math.max(...ys),
-      zFrente: cf[0], zTras: ct[0], R: cf[2], soleira: sol.pts[0][1],
+      zFrente: cf[0], zTras: ct[0], R: cf[2], soleira: sol.pts[0][1], arcoRaio: ad.pts.reduce((t, q) => t + Math.hypot(q[0] - cf[0], q[1] - cf[1]), 0) / ad.pts.length,
       arcoD: simplificar(ad.pts, tol), arcoT: simplificar(at.pts, tol), janelaFrente: janelaFrente ? simplificar([...janelaFrente.pts, janelaFrente.pts[0]], tol).slice(0, -1) : null, janelaTras: janelaTras ? simplificar([...janelaTras.pts, janelaTras.pts[0]], tol).slice(0, -1) : null,
       nomeJanelaFrente: janelaFrente?.nome, nomeJanelaTras: janelaTras?.nome,
       comprimento: espec.envelope?.comprimento ?? Math.max(...zs) - Math.min(...zs),
@@ -255,7 +255,6 @@ export function resolverCarro(entrada = {}) {
     pr = r.d;
     P.comprimento = Math.round(pr.comprimento);
     P.altura = Math.round(pr.altura);
-    P.rodaDiametro = Math.round(2 * pr.R);
     P.entreEixos = Math.round(pr.zFrente - pr.zTras);
     P.alturaSoleira = Math.round(pr.soleira);
     P.balancoDianteiro = Math.round(P.comprimento / 2 - pr.zFrente);
@@ -272,12 +271,16 @@ export function resolverCarro(entrada = {}) {
   if (E < C0 && Math.abs(baD + E + baT - C0) > 1) erros.push(`balanços (${baD} + ${baT} mm) mais entreEixos (${E} mm) dão ${baD + E + baT} mm, e o comprimento é ${C0} mm; deixe um dos balanços de fora que ele é calculado`);
   if (baD < 0 || baT < 0) erros.push(`balanço negativo (dianteiro ${baD} mm, traseiro ${baT} mm): o entreEixos mais os balanços passam do comprimento`);
   const R = P.rodaDiametro / 2;
-  const Rarc = P.raioDoArco ?? R + P.folgaDaRoda;
-  if (Rarc < R) erros.push(`raioDoArco (${Rarc} mm) menor que o raio da roda (${R} mm)`);
+  const Rarc = pr ? pr.arcoRaio : P.raioDoArco ?? R + P.folgaDaRoda;
+  const folgaReal = Rarc - R;
+  if (folgaReal < 30 - 1 || folgaReal > 50 + 1) {
+    erros.push(`o arco${pr ? ' da prancha' : ''} (raio ${Math.round(Rarc)} mm) fica ${Math.round(folgaReal)} mm maior que a roda (raio ${R} mm), e a folga tem de ficar entre 30 e 50 mm: ${pr ? `use rodaDiametro entre ${Math.round(2 * (Rarc - 50))} e ${Math.round(2 * (Rarc - 30))} mm` : `ajuste rodaDiametro (para ${Math.round(2 * (Rarc - 40))} mm) ou ${P.raioDoArco === null ? 'folgaDaRoda' : 'raioDoArco'}`}`);
+  }
   const soleira = P.alturaSoleira;
   const soleiraTras = P.alturaSoleiraTras ?? soleira;
-  const salF = comPrancha ? Math.min(P.paraChoqueSalienciaFrente, 18) : P.paraChoqueSalienciaFrente;
-  const salT = comPrancha ? Math.min(P.paraChoqueSalienciaTras, 18) : P.paraChoqueSalienciaTras;
+  /* com a prancha o corpo termina 18 mm antes da ponta (a prancha já traz o lábio do para-choque) e o para-choque sai desse plano */
+  const salF = comPrancha ? 18 : P.paraChoqueSalienciaFrente;
+  const salT = comPrancha ? 18 : P.paraChoqueSalienciaTras;
   const cintura = P.alturaCintura;
   const capo = comPrancha ? Math.min(P.alturaCapo, cintura) : P.alturaCapo;
   const altura = P.altura;
@@ -334,11 +337,12 @@ export function resolverCarro(entrada = {}) {
   const yFarolBase = yFarolTopo - P.farolAltura;
   const yLanternaTopo = P.lanternaY1 ?? perfil.yTampaTopo - 50;
   const yLanternaBase = yLanternaTopo - P.lanternaAltura;
-  const pcTopo = P.alturaParaChoques ?? Math.round(Math.min(yFarolBase, yLanternaBase) - 12);
-  const pcBaixo = P.alturaParaChoqueBaixo ?? soleira - 6;
-  if (!(pcTopo > pcBaixo + 100)) erros.push(`alturaParaChoques (${pcTopo} mm) a menos de 100 mm do fundo do para-choque (${pcBaixo} mm)`);
-  if (yFarolBase < pcTopo - 5) erros.push(`o farol (base em y ${Math.round(yFarolBase)} mm) invade o para-choque (topo em ${pcTopo} mm): baixe alturaParaChoques ou suba farolY1`);
-  if (yLanternaBase < pcTopo - 5) erros.push(`a lanterna (base em y ${Math.round(yLanternaBase)} mm) invade o para-choque (topo em ${pcTopo} mm): baixe alturaParaChoques ou suba lanternaY1`);
+  const pcBaixo = P.alturaParaChoqueBaixo ?? soleira;
+  const pcTopo = pcBaixo + P.paraChoqueAltura;
+  if (!(P.paraChoqueAltura >= 60 && P.paraChoqueAltura <= 400)) erros.push(`paraChoqueAltura (${P.paraChoqueAltura} mm) fora da faixa 60 a 400 mm`);
+  for (const k of ['paraChoqueSalienciaFrente', 'paraChoqueSalienciaTras']) if (!(P[k] >= 10 && P[k] <= 150)) erros.push(`${k} (${P[k]} mm) fora da faixa 10 a 150 mm`);
+  if (yFarolBase < pcTopo - 5) erros.push(`o farol (base em y ${Math.round(yFarolBase)} mm) invade o para-choque (topo em ${pcTopo} mm): baixe paraChoqueAltura ou suba farolY1`);
+  if (yLanternaBase < pcTopo - 5) erros.push(`a lanterna (base em y ${Math.round(yLanternaBase)} mm) invade o para-choque (topo em ${pcTopo} mm): baixe paraChoqueAltura ou suba lanternaY1`);
   const fx1 = P.farolX1 ?? wN - 40;
   const fx0 = P.farolX0 ?? Math.max(120, fx1 - 360);
   if (!(fx0 < fx1)) erros.push(`farolX0 (${fx0} mm) não é menor que farolX1 (${fx1} mm)`);
@@ -352,6 +356,7 @@ export function resolverCarro(entrada = {}) {
   /* extras */
   if (extras.bagageiro) {
     const b = extras.bagageiro;
+    if (perfil.queda > 0) erros.push(`bagageiro precisa de teto plano, e quedaDoTeto é ${perfil.queda} mm`);
     const d0 = b.inicio ?? perfil.tetoInicio + 150;
     const d1 = b.fim ?? perfil.tetoFimD - 150;
     if (b.cor) { const r = resolverCor(b.cor); if (!r) erros.push(`cor '${b.cor}' (extras.bagageiro.cor) não está na paleta`); else C.cor.bagageiro = r; }
@@ -396,6 +401,12 @@ function perfilParametrico(C, erros) {
   if (P.vidroTraseiroInclinacao < 0 || P.vidroTraseiroInclinacao > 80) erros.push(`vidroTraseiroInclinacao (${P.vidroTraseiroInclinacao} graus) fora da faixa 0 a 80 graus da vertical`);
   if (erros.length) return null;
   const hEst = altura - cintura;
+  const queda = P.quedaDoTeto;
+  const yRR = altura - queda;
+  if (!(queda >= 0 && queda <= 300)) erros.push(`quedaDoTeto (${queda} mm) fora da faixa 0 a 300 mm`);
+  if (!(yRR > cintura + 200)) erros.push(`quedaDoTeto (${queda} mm) deixa o fim do teto a menos de 200 mm da cintura`);
+  if (erros.length) return null;
+  const hR = yRR - cintura;
   const zA0 = zd(P.parabrisaPe);
   const zRF = zA0 - tanA * hEst;
   const zRR = zd(P.tetoFim);
@@ -416,7 +427,7 @@ function perfilParametrico(C, erros) {
   const dTail = C0 - C.salT;
   let zFoot;
   let yFoot;
-  const dFootCintura = P.tetoFim + tanC * hEst;
+  const dFootCintura = P.tetoFim + tanC * hR;
   if (tipo === 'sedan' || tipo === 'picape') {
     if (dFootCintura > dTail - 120) erros.push(`vidro traseiro passa da traseira: com tetoFim ${P.tetoFim} mm e inclinação ${P.vidroTraseiroInclinacao} graus o pé do vidro cai em ${Math.round(dFootCintura)} mm da frente e a traseira está em ${Math.round(dTail)} mm; avance tetoFim, deite menos o vidro, ou use traseira 'hatch'`);
     zFoot = zd(dFootCintura);
@@ -426,8 +437,8 @@ function perfilParametrico(C, erros) {
     yFoot = cintura;
   } else {
     zFoot = zT;
-    yFoot = altura - (dTail - P.tetoFim) / Math.max(tanC, 1e-6);
-    if (yFoot > altura - 150) erros.push(`vidro traseiro quase inexistente: tetoFim (${P.tetoFim} mm da frente) fica a ${Math.round(dTail - P.tetoFim)} mm da traseira com ${P.vidroTraseiroInclinacao} graus de inclinação (o pé do vidro subiria a y ${Math.round(yFoot)} mm); recue o tetoFim ou deite mais o vidro`);
+    yFoot = yRR - (dTail - P.tetoFim) / Math.max(tanC, 1e-6);
+    if (yFoot > yRR - 150) erros.push(`vidro traseiro quase inexistente: tetoFim (${P.tetoFim} mm da frente) fica a ${Math.round(dTail - P.tetoFim)} mm da traseira com ${P.vidroTraseiroInclinacao} graus de inclinação (o pé do vidro subiria a y ${Math.round(yFoot)} mm); recue o tetoFim ou deite mais o vidro`);
   }
   if (erros.length) return null;
 
@@ -437,10 +448,11 @@ function perfilParametrico(C, erros) {
   const pA = [zA0, cintura];
   const cabinePts = [];
   cabinePts.push(prolongar([zRF, altura], pA, cintura - 50));
+  const yTeto = (z) => altura - (queda * (zRF - z)) / (zRF - zRR);
   if (hz > 0) {
-    cabinePts.push([zNaReta(pA, [zRF, altura], altura - hy), altura - hy], [zRF - hz, altura], [zRR + hz, altura], [zRR - tanC * hy, altura - hy]);
-  } else cabinePts.push([zRF, altura], [zRR, altura]);
-  const aRear = hz > 0 ? [zRR - tanC * hy, altura - hy] : [zRR, altura];
+    cabinePts.push([zNaReta(pA, [zRF, altura], altura - hy), altura - hy], [zRF - hz, yTeto(zRF - hz)], [zRR + hz, yTeto(zRR + hz)], [zRR - tanC * hy, yRR - hy]);
+  } else cabinePts.push([zRF, altura], [zRR, yRR]);
+  const aRear = hz > 0 ? [zRR - tanC * hy, yRR - hy] : [zRR, yRR];
   cabinePts.push([zFoot, yFoot]);
   cabinePts.push(yFoot > cintura ? [zFoot, cintura - 50] : prolongar([zFoot, yFoot], aRear, cintura - 50));
   const aFront = hz > 0 ? [zNaReta(pA, [zRF, altura], altura - hy), altura - hy] : [zRF, altura];
@@ -471,14 +483,15 @@ function perfilParametrico(C, erros) {
   const zBc = zd(P.colunaB);
   const zBfrente = zBc + P.larguraColunaB / 2;
   const zBtras = zBc - P.larguraColunaB / 2;
-  const janelaFrente = [[zA(yWb) - 2 * P.larguraColunaA, yWb], [zA(yWt) - P.larguraColunaA, yWt], [zBfrente, yWt], [zBfrente, yWb]];
-  const zLinhaVidro = (y) => zRR - tanC * (altura - y);
+  const janelaFrente = [[zA(yWb) - 2 * P.larguraColunaA, yWb], [zA(yWt) - P.larguraColunaA, yWt], [zBfrente, yTeto(zBfrente) - mo], [zBfrente, yWb]];
+  const zLinhaVidro = (y) => zRR - tanC * (yRR - y);
   let dC = P.colunaC ?? Math.min(C0 / 2 - zLinhaVidro(yWb) - P.larguraColunaC, dTail - 140);
   const zEb = zd(dC);
   const zE = (y) => zEb + tanC * (y - yWb);
-  let janelaTras = [[zBtras, yWb], [zBtras, yWt], [zE(yWt), yWt], [zE(yWb), yWb]];
+  const yWtR = yRR - mo;
+  let janelaTras = [[zBtras, yWb], [zBtras, yTeto(zBtras) - mo], [zE(yWtR), yWtR], [zE(yWb), yWb]];
   if (P.colunaC !== null && !(P.colunaC > P.colunaB)) erros.push(`coluna C (${P.colunaC} mm da frente) à frente da B (${P.colunaB} mm)`);
-  const largTras = Math.min(zBtras - zE(yWb), zBtras - zE(yWt));
+  const largTras = Math.min(zBtras - zE(yWb), zBtras - zE(yWtR));
   let temJanelaTras = true;
   if (largTras < 150) {
     if (tipo === 'picape') temJanelaTras = false;
@@ -498,10 +511,10 @@ function perfilParametrico(C, erros) {
   if (erros.length) return null;
 
   return {
-    zA0, zRF, zRR, zFoot, yFoot, aFront, aRear, cabine: cabinePts, lado, yNariz: nariz, yTampaTopo, tetoInicio: tetoIniD, tetoFimD: P.tetoFim, paraBrisaPe: P.parabrisaPe,
+    zA0, zRF, zRR, zFoot, yFoot, aFront, aRear, cabine: cabinePts, lado, yNariz: nariz, yTampaTopo, tetoInicio: tetoIniD, tetoFimD: P.tetoFim, paraBrisaPe: P.parabrisaPe, queda,
     pA, centro, janelaFrente, janelaTras: temJanelaTras ? janelaTras : null, nomeJanelaFrente: null, nomeJanelaTras: null, wB, wTeto: wB - afun, meiaLarguraTeto: wB - afun,
     arcoD: null, arcoT: null, ladoLimites: null, zBfrente, zBtras,
-    yJanelaBase: yWb, yJanelaTopo: yWt, yParabrisa: [cintura + mo, altura - mo - 20], yTraseiro: [Math.max(yFoot, cintura) + mo, altura - mo - 20], tipo, cabineBaseY: cintura,
+    yJanelaBase: yWb, yJanelaTopo: yWt, yParabrisa: [cintura + mo, altura - mo - 20], yTraseiro: [Math.max(yFoot, cintura) + mo, yRR - mo - 20], tipo, cabineBaseY: cintura,
   };
 }
 
@@ -663,18 +676,31 @@ function derivarFormas(C) {
     formas.push({ nome: 'tampaCacamba', tipo: 'cubo', material: mat('cacamba'), larg: 2 * (L - e), alt: cintura - yBase, prof: e, xc: 0, y0: yBase, zc: zT + e / 2 });
   }
 
-  /* para-choques */
-  const rrPc = Math.min(P.raioParaChoque, C.salT + 20 - 8);
-  const pcF = C.wN;
-  const pcPonta = pcF * 0.95;
-  const zPF = C.comprimento / 2;
+  /* para-choques: faixa rente à lataria que segue a planta da ponta (a mesma da carroceria) e sai `saliencia` mm do plano da face */
+  const faixaDoParaChoque = (frente) => {
+    const sinal = frente ? 1 : -1;
+    const z0 = frente ? zF : zT;
+    const w0 = frente ? C.wN : C.wT;
+    const sal = frente ? P.paraChoqueSalienciaFrente : P.paraChoqueSalienciaTras;
+    const meio = L + 60;
+    const nz = 380;
+    const larguraEm = (d) => Math.min(L, d <= 110 ? w0 + ((0.6 * (meio - w0)) * d) / 110 : w0 + 0.6 * (meio - w0) + ((0.4 * (meio - w0)) * (d - 110)) / (nz - 110));
+    const borda = frente ? zFrente + Math.sqrt(Math.max(0, Rarc * Rarc - (soleira - R) ** 2)) : zTras - Math.sqrt(Math.max(0, Rarc * Rarc - (soleiraTras - R) ** 2));
+    const dFim = Math.max(80, Math.min(nz, (frente ? z0 - borda : borda - z0) - 30));
+    const meia = [[larguraEm(0), z0 + sinal * sal]];
+    if (dFim > 130) meia.push([larguraEm(110), z0 - sinal * 110 + sinal * sal * 0.6]);
+    meia.push([larguraEm(dFim), z0 - sinal * dFim], [larguraEm(dFim) - 20, z0 - sinal * dFim], [larguraEm(0) - 20, z0 - sinal * 20]);
+    return espelhar(meia);
+  };
+  const pcAlt = P.paraChoqueAltura;
+  const pcBaixoTras = C.pcBaixo + (soleiraTras - soleira);
   formas.push({
-    nome: 'paraChoqueFrente', tipo: 'prisma', material: mat('paraChoques'), giro: P.paraChoqueFrenteGiro ? { graus: P.paraChoqueFrenteGiro, pivoY: (C.pcBaixo + C.pcTopo) / 2 } : null,
-    solido: prismaY([[-pcF, zF - 20], [pcF, zF - 20], [pcPonta, zPF], [-pcPonta, zPF]], C.pcBaixo, C.pcTopo),
+    nome: 'paraChoqueFrente', tipo: 'prisma', material: mat('paraChoques'), giro: P.paraChoqueFrenteGiro ? { graus: P.paraChoqueFrenteGiro, pivoY: C.pcBaixo + pcAlt / 2 } : null,
+    solido: prismaY(faixaDoParaChoque(true), C.pcBaixo, C.pcBaixo + pcAlt),
   });
   formas.push({
     nome: 'paraChoqueTras', tipo: 'prisma', material: mat('paraChoques'),
-    solido: prismaY({ contorno: { inicio: [-C.wT, zT + 20], trechos: [{ reto: [C.wT, zT + 20] }, { reto: [C.wT, -C.comprimento / 2] }, { concordancia: rrPc }, { reto: [-C.wT, -C.comprimento / 2] }, { concordancia: rrPc }] } }, C.pcBaixo + (soleiraTras - soleira) + 3, C.pcTopo),
+    solido: prismaY(faixaDoParaChoque(false), pcBaixoTras, pcBaixoTras + pcAlt),
   });
 
   /* faróis, grade e lanternas */
@@ -702,7 +728,7 @@ function derivarFormas(C) {
     for (const s of [-1, 1]) {
       const lado2 = s > 0 ? 'Dir' : 'Esq';
       const comPL = C.paraLamasQuais?.includes(`${ponta.toLowerCase()}${lado2}`);
-      const xo = P.pneuFaceExterna ?? (comPL ? Lf : L) - 25;
+      const xo = P.pneuFaceExterna ?? (comPL ? Lf : L) + 5;
       rodas.push({ ponta, lado: lado2, s, zc, xo, xi: xo - W });
     }
   }
