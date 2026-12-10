@@ -6,6 +6,15 @@ x() { node tools/modelar/exportar-gltf.mjs procedural/pecas/$1/receita.js --pale
 x jogo-casa-jogador casa-jogador 4000,110
 x jogo-casa-jogador-fachada casa-jogador-fachada 1000,35
 x jogo-casa-jogador-telhado casa-jogador-telhado 600,20
+x jogo-janela-n1 janela-n1 300,12
+x jogo-janela-pequena-n1 janela-pequena-n1 300,12
+x jogo-porta-n1 porta-n1 400,15
+x jogo-janela-n2 janela-n2 300,12
+x jogo-janela-pequena-n2 janela-pequena-n2 300,12
+x jogo-porta-n2 porta-n2 400,15
+x jogo-janela-n3 janela-n3 300,12
+x jogo-janela-pequena-n3 janela-pequena-n3 300,12
+x jogo-porta-n3 porta-n3 400,15
 x jogo-geladeira-n1 geladeira-n1 700,25
 x jogo-geladeira-n2 geladeira-n2 700,25
 x jogo-geladeira-n3 geladeira-n3 700,25
