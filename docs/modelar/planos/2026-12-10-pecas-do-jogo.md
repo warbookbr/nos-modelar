@@ -1,6 +1,6 @@
 # Peças do jogo: GLB low poly de paleta fixa, com orçamento conferido na exportação
 
-**Estado:** ativo
+**Estado:** concluído
 
 **Núcleo:** não
 
@@ -79,4 +79,4 @@ Ajustes da fatia 3 e fatia 4 feitas em 2026-12-10, todas exportadas sem normais:
 
 ## Fechamento
 
-Preencher ao concluir ou cancelar.
+Concluído em 2026-12-10. As nove peças do lote inicial estão em `entregas/jogo/`, exportadas sem normais e com o manifesto conferido contra os arquivos: caixa (100 triângulos, 3,63 KB), fruta (148, 4,21), garrafa (172, 4,5), lata (192, 4,7), pacote (112, 4,32), caixa registradora (408, 11,55), gôndola (468, 16,64), carrinho (1.912, 39,33) e casa (1.190, 29,52), 118,40 KB no total. No gate de saída: cada GLB passou na exportação com o orçamento da sua classe, sem textura e só com cores da paleta (1); as nove reexportadas saíram iguais byte a byte às entregues (2); a sessão do jogo aprovou a forma de todas por imagem, com a casa de parede direita baixa e portal sem folha (3); o gate de recebimento do jogo roda do lado do jogo, sobre a cópia em `public/modelos/` (4). A casa, na rodada 2, ficou com um achado de acabamento, o portal sem chanfro, que é o estilo das juntas retas. O plano deixou `exportar:gltf` com `--paleta`, `--orcamento`, `--frente`, `--origem=chao`, `--manifesto` e `--sem-normais`, e as âncoras `ancora-*` do `TOPO` como nós vazios. Os achados que o processo não pegou sozinho foram ao backlog: o worktree de agente nascido da main, o `commit` do manifesto, a chave de `TOPO` que sombreia parâmetro, a origem pela caixa envolvente e as fichas e recusas de cilindro, extrusão, loft e nome de parte.

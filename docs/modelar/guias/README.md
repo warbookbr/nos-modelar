@@ -1,6 +1,6 @@
 # Guias
 
-Guias de como fazer uma tarefa de modelagem ou de autoria que ainda citam plano, histórico ou documento de desenvolvimento: carroceria, veículo, chassi e lataria, o fluxo de modelagem, a bancada e a leitura por tarefa.
+Guias de como fazer uma tarefa de modelagem ou de autoria que ainda citam plano, histórico ou documento de desenvolvimento: carroceria, veículo, chassi e lataria, [peças low poly de paleta fixa](modelar-pecas-low-poly.md), o fluxo de modelagem, a bancada e a leitura por tarefa.
 
 Não moram aqui:
 

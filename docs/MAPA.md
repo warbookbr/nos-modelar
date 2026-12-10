@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2711 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2713 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -582,6 +582,10 @@
 - `decisoes-planos-encerrados-1.md` — Decisões em vigor, lote 1
 - `decisoes-planos-encerrados-2.md` — Decisões em vigor, lote 2
 
+## docs/modelar/banco-de-provas/pecas-do-jogo-2026-12-10/fatia3/
+
+- `TENTATIVAS.md` — Tentativas das peças do jogo
+
 ## docs/modelar/banco-de-provas/perna-estreita-2026-11-27/
 
 - `README.md` — Perna estreita: as provas
@@ -846,6 +850,7 @@
 - `LEITURA-POR-TAREFA.md` — Leitura por tarefa
 - `README.md` — Guias
 - `modelar-carroceria.md` — Modelar carroceria de chapa contínua
+- `modelar-pecas-low-poly.md` — Modelar peças low poly de paleta fixa
 - `modelar-veiculo-em-chassi-e-lataria.md` — Modelar um veículo em chassi e lataria
 - `modelar-veiculos.md` — Modelar veículos a partir de uma fonte de referência
 
@@ -2716,7 +2721,7 @@
 
 ## procedural/pecas/jogo-casa/rodadas/
 
-- `receita-01.js` — jogo-casa — casa simples cartoon low poly para o jogo educativo (plano 2026-12-10-pecas-do-jogo, fatia 4).
+- `receita-02.js` — jogo-casa — casa simples cartoon low poly para o jogo educativo (plano 2026-12-10-pecas-do-jogo, fatia 4).
 
 ## procedural/pecas/jogo-gondola/
 
