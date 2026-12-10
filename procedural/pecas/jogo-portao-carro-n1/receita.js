@@ -112,9 +112,9 @@ const receita = {
   TOPO: {
     origem: 'chão, no centro da peça em x e z; y para cima',
     frenteDaPeca: '+z',
-    'ancora-encaixe-a': [m(-TABELA.passo / 2), 0, 0],
-    'ancora-encaixe-b': [m(TABELA.passo / 2), 0, 0],
-    'ancora-dobradica': [m(-TABELA.passo / 2), 0, 0],
+    'ancora-encaixe-a': [m(-TABELA.passo / 2), 0, 0, 0],
+    'ancora-encaixe-b': [m(TABELA.passo / 2), 0, 0, 0],
+    'ancora-dobradica': [m(-TABELA.passo / 2), 0, 0, 0],
   },
   PLANO: {
     categoria: 'moveis',

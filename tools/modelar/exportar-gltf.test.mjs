@@ -8,7 +8,7 @@ import { join, resolve } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { exportarGltf, lerGlb } from '../../modulos/exportador-gltf/src/index.js';
 import {
-  atualizarManifesto, conferirOrcamento, conferirPaleta, deslocamentoParaOChao, lerOrcamento, lerPaleta, transladar,
+  ancorasDoTopo, atualizarManifesto, conferirOrcamento, conferirPaleta, deslocamentoParaOChao, lerOrcamento, lerPaleta, nosDasAncoras, transladar,
 } from '../../modulos/exportador-gltf/src/conferencia.js';
 import { executarReceita } from '../../src/autoria/executar-receita.js';
 import { carregarReceita } from './exportar-obj.mjs';
@@ -251,5 +251,28 @@ describe('determinismo e uso', () => {
     expect(parseArgs(['p', '--orcamento=1,2']).orcamento).toBe('1,2');
     const saida = execFileSync('node', ['tools/modelar/exportar-gltf.mjs', '--ajuda'], { cwd: REPO, encoding: 'utf8' });
     for (const opcao of ['--paleta=', '--orcamento=', '--frente=', '--origem=chao', '--manifesto=', '--sem-normais', 'ancora-<uso>']) expect(saida).toContain(opcao);
+  });
+});
+
+describe('rotação das âncoras', () => {
+  const topo = { frenteDaPeca: '+z', 'ancora-janela-1': [1, 2, 3, 180], 'ancora-janela-2': [0, 0, 0, 270], 'ancora-porta-1': [0, 0, 0, 45], 'ancora-sem-giro': [0, 0, 0] };
+  const no = (nome, opcoes = {}) => nosDasAncoras(ancorasDoTopo(topo), { frente: '+z', ...opcoes }).find((n) => n.name === nome);
+
+  it('grava no nó o giro em y declarado e o repete em extras.rotY', () => {
+    expect(no('ancora-janela-1').rotation).toEqual([0, 1, 0, 0]);
+    expect(no('ancora-janela-1').extras.rotY).toBe(180);
+    expect(no('ancora-janela-2').rotation[1]).toBeCloseTo(-Math.SQRT1_2, 6);
+    expect(no('ancora-janela-2').extras.rotY).toBe(270);
+    expect(no('ancora-porta-1').rotation[1]).toBeCloseTo(Math.sin(Math.PI / 8), 6);
+  });
+
+  it('soma o giro da peça ao giro declarado e a âncora sem giro continua com a frente da peça', () => {
+    expect(no('ancora-janela-1', { quartos: 1 }).extras.rotY).toBe(270);
+    expect(no('ancora-sem-giro').extras.rotY).toBeUndefined();
+    expect(no('ancora-sem-giro').rotation).toEqual([0, 0, 0, 1]);
+  });
+
+  it('recusa âncora com cinco números', () => {
+    expect(() => ancorasDoTopo({ 'ancora-x': [0, 0, 0, 0, 0] })).toThrow(/ancora-x/);
   });
 });

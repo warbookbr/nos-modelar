@@ -15,7 +15,7 @@ export const TABELA = {
   banho_x: -1500, banho_z: -500, divisoria: 200, divisoria_alt: 1500,
   banho_porta_cx: -2300, banho_porta_vao: 1000, batente: 100, banho_porta_alt: 2100, raio: 50, paineis: 3, raio_vao: 40, folha_esp: 60, piso_banho_esp: 30,
   entrada_cx: 1800, entrada_larg: 1000, entrada_alt: 2100,
-  geladeira_x: 2700, fogao_x: 700, mesa_x: -300, mesa_z: 600, cama_x: -2250, cama_z: 1300,
+  geladeira_x: 2700, fogao_x: 700, mesa_x: -300, mesa_z: 600, cama_x: -2250, cama_z: 1300, sofa_x: 2800, sofa_z: 200,
 };
 
 export function derivar(T) {
@@ -229,18 +229,21 @@ const receita = {
   TOPO: {
     origem: 'chão sob o centro da planta; y para cima',
     frenteDaPeca: '+z',
-    'ancora-geladeira': ancora(TABELA.geladeira_x, -D0.iz + 400),
-    'ancora-fogao': ancora(TABELA.fogao_x, -D0.iz + 400),
-    'ancora-mesa': ancora(TABELA.mesa_x, TABELA.mesa_z),
-    'ancora-cama': ancora(TABELA.cama_x, TABELA.cama_z),
-    'ancora-porta': ancora(TABELA.entrada_cx, D0.hz),
+    /* O quarto número é o giro em y, em graus, que a peça encaixada recebe (o exportador grava no nó e em extras.rotY); a frente de cada peça é +z. */
+    'ancora-geladeira': [...ancora(TABELA.geladeira_x, -D0.iz + 400), 0],
+    'ancora-fogao': [...ancora(TABELA.fogao_x, -D0.iz + 400), 0],
+    'ancora-mesa': [...ancora(TABELA.mesa_x, TABELA.mesa_z), 0],
+    'ancora-cama': [...ancora(TABELA.cama_x, TABELA.cama_z), 0], /* cabeceira em -z, pé para a frente */
+    /* O sofá encosta na mureta da direita, entre a geladeira e a porta, longe das janelas, com o encosto em +x e a frente voltada para o centro da sala (-x): giro de 270 graus. */
+    'ancora-sofa': [...ancora(TABELA.sofa_x, TABELA.sofa_z), 270],
+    'ancora-porta': [...ancora(TABELA.entrada_cx, D0.hz), 0],
     /* Vãos para as peças de janela e porta do jogo: centro da base do vão, no plano do meio da parede. A frente da peça é o lado de fora (+z da peça): giro em y de 180 graus
      * na parede de trás, de 270 na da esquerda, e 0 nas portas, que abrem para o lado de -z. */
-    'ancora-janela-1': ancora(TABELA.janela_cx, -D0.hz + D0.e / 2, D0.yP + TABELA.janela_peitoral),
-    'ancora-janela-2': ancora(-D0.hx + D0.e / 2, TABELA.janB_cz, D0.yP + TABELA.janB_peitoral),
-    'ancora-porta-entrada': ancora(TABELA.entrada_cx, D0.hz - D0.e / 2),
-    'ancora-porta-banheiro': ancora(TABELA.banho_porta_cx, TABELA.banho_z),
-    'ancora-telhado': ancora(0, 0, D0.yTopo),
+    'ancora-janela-1': [...ancora(TABELA.janela_cx, -D0.hz + D0.e / 2, D0.yP + TABELA.janela_peitoral), 180],
+    'ancora-janela-2': [...ancora(-D0.hx + D0.e / 2, TABELA.janB_cz, D0.yP + TABELA.janB_peitoral), 270],
+    'ancora-porta-entrada': [...ancora(TABELA.entrada_cx, D0.hz - D0.e / 2), 0],
+    'ancora-porta-banheiro': [...ancora(TABELA.banho_porta_cx, TABELA.banho_z), 0],
+    'ancora-telhado': [...ancora(0, 0, D0.yTopo), 0],
   },
   PLANO: {
     objeto: 'casa de 7000 por 5500 mm, pé-direito de 2600 mm, cômodo principal mais banheiro, paredes de trás e esquerda inteiras, muretas de 500 mm na frente e na direita, entrada de 1000 por 2100 mm com folha',

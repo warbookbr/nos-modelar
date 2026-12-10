@@ -2,7 +2,7 @@
  * constante, alternando pedra-clara e pedra. Traçado, origem e frente iguais aos do n1 e do n3 (ver rascunho-jogo/caminho-base.js). */
 import { TRACADO, amostras, emS, lajeRetangular, receitaDeCaminho, MATERIAIS_CAMINHO } from '../../../rascunho-jogo/caminho-base.js';
 
-export const TABELA = { laje_comp: 560, laje_larg: 980, fresta: 120, esp: 70, corte: 60 };
+export const TABELA = { laje_comp: 560, laje_larg: 980, fresta: 120, esp: 110, corte: 60 };
 
 export function lajotas(T) {
   const pts = amostras(TRACADO);
@@ -19,5 +19,5 @@ export function gerar(T, A) {
 export default receitaDeCaminho({
   nome: 'jogo-caminho-n2', desc: 'caminho de lajotas arrumadas em curva suave da porta ao portão de pedestre', TABELA, gerar, materiais: MATERIAIS_CAMINHO,
   objeto: 'caminho de lajotas retangulares arrumadas, em curva suave da porta ao portão de pedestre',
-  partes: [{ nome: 'lajotas', forma: 'lajotas de 560 por 980 mm e 70 mm, de cantos cortados, alternando pedra-clara e pedra', tecnica: 'extrusao' }],
+  partes: [{ nome: 'lajotas', forma: 'lajotas de 560 por 980 mm e 110 mm, de cantos cortados, alternando pedra-clara e pedra', tecnica: 'extrusao' }],
 });

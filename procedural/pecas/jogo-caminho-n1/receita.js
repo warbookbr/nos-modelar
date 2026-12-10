@@ -3,7 +3,7 @@
 import { TRACADO, amostras, emS, prng, lajeIrregular, receitaDeCaminho, MATERIAIS_CAMINHO } from '../../../rascunho-jogo/caminho-base.js';
 
 export const TABELA = {
-  semente: 5, passo_medio: 620, pedra_comp: 560, pedra_larg: 900, esp_min: 55, esp_max: 80, lados: 7,
+  semente: 5, passo_medio: 620, pedra_comp: 560, pedra_larg: 900, esp_min: 90, esp_max: 130, lados: 7,
   falhas: [3, 8], /* índices de pedras que faltam, para a grama aparecer */
   tufos: 9, tufo_raio: 70, tufo_altura: 150, tufo_lados: 5,
 };
@@ -43,7 +43,7 @@ export default receitaDeCaminho({
   nome: 'jogo-caminho-n1', desc: 'caminho de pedra gasto: pedras irregulares com falhas e grama entre elas, da porta ao portão de pedestre', TABELA, gerar, materiais: MATERIAIS_CAMINHO,
   objeto: 'caminho de pedras irregulares e desencontradas, com falhas e tufos de grama, em curva suave da porta ao portão de pedestre',
   partes: [
-    { nome: 'pedras', forma: 'pedras irregulares de sete lados, de 55 a 80 mm, alternando pedra-clara e pedra', tecnica: 'extrusao' },
+    { nome: 'pedras', forma: 'pedras irregulares de sete lados, de 90 a 130 mm, alternando pedra-clara e pedra', tecnica: 'extrusao' },
     { nome: 'grama', forma: 'tufos baixos de grama nas falhas e nas emendas', tecnica: 'lathe' },
   ],
 });

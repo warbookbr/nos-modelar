@@ -25,7 +25,7 @@ export default receitaDeCaminho({
   nome: 'jogo-caminho-n3', desc: 'caminho de lajotas arrumadas com balizas de LED nas bordas, da porta ao portão de pedestre', TABELA, gerar, materiais: MATERIAIS_CAMINHO,
   objeto: 'caminho de lajotas arrumadas com balizas baixas de LED de topo amarelo nas duas bordas, em curva suave da porta ao portão de pedestre',
   partes: [
-    { nome: 'lajotas', forma: 'lajotas de 560 por 980 mm e 70 mm, iguais às do n2', tecnica: 'extrusao' },
+    { nome: 'lajotas', forma: 'lajotas de 560 por 980 mm e 110 mm, iguais às do n2', tecnica: 'extrusao' },
     { nome: 'postes', forma: 'postes baixos de quatro lados em carvão, de 380 mm, a 640 mm do eixo', tecnica: 'lathe' },
     { nome: 'luzes', forma: 'topo claro amarelo de 140 mm de largura e 90 mm, sobre cada poste', tecnica: 'lathe' },
   ],

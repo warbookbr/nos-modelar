@@ -13,10 +13,16 @@ const QUARTOS_DE_VOLTA = Object.freeze({ '+z': 0, '+x': 1, '-z': 2, '-x': 3 });
 const SENO_E_COSSENO = Object.freeze([[0, 1], [1, 0], [0, -1], [-1, 0]]);
 const SEN_METADE = Math.SQRT1_2;
 const QUATERNIO_EM_Y = Object.freeze([[0, 0, 0, 1], [0, SEN_METADE, 0, SEN_METADE], [0, 1, 0, 0], [0, -SEN_METADE, 0, SEN_METADE]]);
+/* Quaternio de um giro em y em graus (positivo leva +z a +x), exato nos múltiplos de 90. */
+function quaternioEmY(graus) {
+  if (graus % 90 === 0) return [...QUATERNIO_EM_Y[(graus / 90) % 4]];
+  const r = (graus * Math.PI) / 360;
+  return [0, Math.round(Math.sin(r) * 1e9) / 1e9, 0, Math.round(Math.cos(r) * 1e9) / 1e9];
+}
 const PADRAO_DA_ANCORA = /^ancora-[a-z0-9]+(-[a-z0-9]+)*$/;
 
 export const COMO_DECLARAR_FRENTE = "declare na receita `TOPO: { ..., frenteDaPeca: '+z' }` (um de +z, -z, +x, -x: o eixo da receita para onde a frente da peça aponta)";
-export const COMO_DECLARAR_ANCORA = 'declare em `TOPO` um ponto [x, y, z] em metro, no referencial da receita, com o nome `ancora-<uso>` ou `ancora-<uso>-<n>` (minúsculas, dígitos e hífen)';
+export const COMO_DECLARAR_ANCORA = 'declare em `TOPO` um ponto [x, y, z] em metro, no referencial da receita, com o nome `ancora-<uso>` ou `ancora-<uso>-<n>` (minúsculas, dígitos e hífen); um quarto número opcional [x, y, z, rotY] é o giro em y, em graus, que a peça encaixada deve receber (o nó do glTF grava essa rotação)';
 
 const recusa = (codigo, mensagem, detalhes = {}) => new ErroExportacaoGltf(codigo, mensagem, detalhes);
 const sRgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
@@ -181,8 +187,8 @@ export function ancorasDoTopo(topo) {
   for (const [nome, valor] of Object.entries(topo ?? {})) {
     if (!nome.startsWith('ancora-')) continue;
     if (!PADRAO_DA_ANCORA.test(nome)) throw recusa('ancora-invalida', `TOPO.${nome}: o nome não segue 'ancora-<uso>' nem 'ancora-<uso>-<n>'. Conserto: ${COMO_DECLARAR_ANCORA}.`, { nome });
-    if (!Array.isArray(valor) || valor.length !== 3 || valor.some((v) => !Number.isFinite(v))) throw recusa('ancora-invalida', `TOPO.${nome}: recebido ${JSON.stringify(valor)}; esperado [x, y, z] em metro. Conserto: ${COMO_DECLARAR_ANCORA}.`, { nome });
-    saida.push({ nome, posicao: valor });
+    if (!Array.isArray(valor) || (valor.length !== 3 && valor.length !== 4) || valor.some((v) => !Number.isFinite(v))) throw recusa('ancora-invalida', `TOPO.${nome}: recebido ${JSON.stringify(valor)}; esperado [x, y, z] em metro, com um quarto número opcional de giro em y, em graus. Conserto: ${COMO_DECLARAR_ANCORA}.`, { nome });
+    saida.push({ nome, posicao: valor.slice(0, 3), ...(valor.length === 4 ? { rotY: valor[3] } : {}) });
   }
   return saida.sort((a, b) => (a.nome < b.nome ? -1 : 1));
 }
@@ -190,11 +196,13 @@ export function ancorasDoTopo(topo) {
 /* Os nós vazios das âncoras, já transformados (giro e deslocamento da peça). A frente da âncora é a da peça depois das opções: o nó leva o +z local nela. */
 export function nosDasAncoras(ancoras, { quartos = 0, deslocamento = [0, 0, 0], frente = null }) {
   const arredonda = (v) => Math.round(v * 1e6) / 1e6;
-  return ancoras.map(({ nome, posicao }) => {
+  return ancoras.map(({ nome, posicao, rotY }) => {
     const girado = girarPontoEmY(posicao, quartos);
     const translation = girado.map((v, i) => arredonda(v + deslocamento[i]));
-    const rotation = frente ? QUATERNIO_EM_Y[QUARTOS_DE_VOLTA[frente]] : null;
-    return { name: nome, translation, ...(rotation ? { rotation: [...rotation] } : {}), extras: { ancora: true, ...(frente ? { frente } : {}) } };
+    /* Com `rotY` declarado, o nó leva o giro em y que a peça encaixada recebe (o da receita mais o giro da peça); sem ele, a frente da peça. */
+    const graus = rotY === undefined ? null : (((rotY + 90 * quartos) % 360) + 360) % 360;
+    const rotation = graus !== null ? quaternioEmY(graus) : frente ? [...QUATERNIO_EM_Y[QUARTOS_DE_VOLTA[frente]]] : null;
+    return { name: nome, translation, ...(rotation ? { rotation } : {}), extras: { ancora: true, ...(frente ? { frente } : {}), ...(graus !== null ? { rotY: graus } : {}) } };
   });
 }
 

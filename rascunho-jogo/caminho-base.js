@@ -1,9 +1,9 @@
 /* Base comum do caminho de pedra do jogador nos três níveis (rascunho fora dos gates). O traçado é o mesmo nos três: sai da porta (z = -3700 mm) para a frente, segue reto,
- * faz uma curva suave de 2 m para +x e chega reto ao portão de pedestre (z = +3700 mm). Origem no centro do traçado em z e no meio do desvio em x; frente +z. Medidas em mm.
+ * faz uma curva suave de 2,2 m para +x e chega reto ao portão de pedestre (z = +3700 mm). Origem no centro do traçado em z e no meio do desvio em x; frente +z. Medidas em mm.
  * Os níveis mudam só o acabamento: n1 pedras irregulares com falhas e grama, n2 lajotas arrumadas, n3 as lajotas do n2 com balizas de LED nas bordas. */
 export const m = (mm) => mm / 1000;
 
-export const TRACADO = { comprimento: 7400, reto_ini: 1200, reto_fim: 800, desvio: 2000 };
+export const TRACADO = { comprimento: 7400, reto_ini: 1200, reto_fim: 800, desvio: 2200 };
 
 const suave = (u) => { const t = Math.min(1, Math.max(0, u)); return t * t * t * (t * (6 * t - 15) + 10); };
 
@@ -83,8 +83,8 @@ export function receitaDeCaminho({ nome, desc, objeto, TABELA, partes, gerar, ma
     PARAMS: TABELA,
     MATERIAIS: materiais,
     TOPO: { origem: 'chão, no centro do traçado em z e a meio do desvio em x; y para cima; a porta fica em -z e o portão de pedestre em +z', frenteDaPeca: '+z',
-      'ancora-porta': [m(centroX(TRACADO, -TRACADO.comprimento / 2)), 0, m(-TRACADO.comprimento / 2)],
-      'ancora-portao': [m(centroX(TRACADO, TRACADO.comprimento / 2)), 0, m(TRACADO.comprimento / 2)] },
+      'ancora-porta': [m(centroX(TRACADO, -TRACADO.comprimento / 2)), 0, m(-TRACADO.comprimento / 2), 0],
+      'ancora-portao': [m(centroX(TRACADO, TRACADO.comprimento / 2)), 0, m(TRACADO.comprimento / 2), 0] },
     PLANO: {
       categoria: 'utensilios', objeto, referencias: ['rascunho-jogo/GUIA-DE-ESTILO-V2.md'],
       escala: { medida: 'comprimento do traçado', milimetros: TRACADO.comprimento },

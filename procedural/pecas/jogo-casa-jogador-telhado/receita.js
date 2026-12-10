@@ -51,7 +51,7 @@ const receita = {
   meta: { nome: 'jogo-casa-jogador-telhado', desc: 'telhado de duas águas da casa do jogador, com beiral de 300 mm, origem da casa' },
   PARAMS: TABELA,
   MATERIAIS,
-  TOPO: { origem: 'centro da planta em x e z, y = 0 na face de baixo do beiral; assenta em y = 2,7 m da casa', frenteDaPeca: '+z', 'ancora-assento': [0, 0, 0] },
+  TOPO: { origem: 'centro da planta em x e z, y = 0 na face de baixo do beiral; assenta em y = 2,7 m da casa', frenteDaPeca: '+z', 'ancora-assento': [0, 0, 0, 0] },
   PLANO: {
     objeto: 'telhado de duas águas de 7600 por 6100 mm com beiral de 300 mm sobre a casa de 7000 por 5500 mm',
     referencias: ['referencias/alvo.md'],

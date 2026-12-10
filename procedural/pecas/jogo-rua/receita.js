@@ -31,8 +31,8 @@ const receita = {
   TOPO: {
     origem: 'chão, no centro do módulo em x e z; y para cima',
     frenteDaPeca: '+z',
-    'ancora-encaixe-a': [m(-TABELA.larg / 2), 0, 0],
-    'ancora-encaixe-b': [m(TABELA.larg / 2), 0, 0],
+    'ancora-encaixe-a': [m(-TABELA.larg / 2), 0, 0, 0],
+    'ancora-encaixe-b': [m(TABELA.larg / 2), 0, 0, 0],
   },
   PLANO: {
     categoria: 'utensilios',

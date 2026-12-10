@@ -14,3 +14,20 @@ Pendências gerais do ramo: a opção `--sem-normais=quebras` e a aspereza vinda
 - Os carros n1 a n3 saem de `rascunho-jogo/carro-lowpoly/` (aprovados pela pessoa em 2026-12-10). Na homologação seguem o plano em rascunho `docs/modelar/planos/2026-12-10-carro-lowpoly-pela-interseccao.md` (no ramo claude/charming-pasteur-4hgj0c): a interseção de vistas vai ao núcleo e o resto vira família.
 - `lataria-pela-prancha.mjs` (lataria suavizada) fica como tentativa registrada e não entra; `contornos-da-prancha.mjs` e `conferir-lateral.mjs` entram como ferramentas registradas.
 - Orçamento dos carros: 4.500 triângulos e 110 KB (o n1 usa 105,6 KB).
+
+## Exportador: rotação das âncoras (a homologar)
+
+- Mudança de exportador em `modulos/exportador-gltf/src/conferencia.js` (`ancorasDoTopo` e `nosDasAncoras`), com teste em `tools/modelar/exportar-gltf.test.mjs` (describe "rotação das âncoras"): uma âncora de `TOPO` pode ter quatro números, `[x, y, z, rotY]`, e o nó vazio do glTF grava a rotação em y de `rotY` graus (somada ao giro da peça pela `--frente`) e repete o valor em `extras.rotY`. Sem o quarto número vale o comportamento anterior (a frente da peça). Como mexe no exportador, passa pelos gates e pelo `docs` do exportador na homologação (a mensagem de `COMO_DECLARAR_ANCORA` mudou).
+- Todas as âncoras das peças do jogo exportadas por `exportar.sh` (casa, fachada, telhado, cercas, cantos, portões, calçada, rua e caminhos) declaram `rotY`. As peças antigas fora do `exportar.sh` (jogo-casa, carrinho, caixa registradora, produtos) ficam como estavam.
+
+## Casa do jogador: âncora do sofá
+
+- `ancora-sofa` em x 2,8, y 0,1, z 0,2 m, giro 270: encostada na mureta da direita, entre a geladeira (z -2,1) e a porta (z 2,75), a 3,5 m das janelas e a 2,5 m da porta, com a frente do sofá voltada para o centro da sala (-x). Não existe peça de sofá ainda; só a âncora.
+- O rodapé já faz parte da malha da casa (partes `rodapeFundoA`, `rodapeFundoB` e `rodapeEsq`, bege, 120 por 40 mm); a mureta da direita, onde o sofá encosta, não tem rodapé.
+
+## Cena do lote do jogador (rodada de 2026-12-10)
+
+- Peças novas, todas pelo `exportar.sh`: `jogo-caminho-n1/n2/n3` (base em `rascunho-jogo/caminho-base.js`), `jogo-portao-carro-n1/n2/n3`, `jogo-patio-placa` (placa de 2 por 2 m do chão modular), `jogo-grama-alta-a/b/c` (base em `rascunho-jogo/grama-alta-base.js`), `jogo-arvore-seca`, `jogo-carro-vizinho-1/2`. `jogo-patio` e `jogo-caminho` antigos ficam no `exportar.sh` mas a cena não os usa mais.
+- `jogo-vizinha-chique-1/2` refeitas: piscina girada (5 por 7 m), garagem aberta com pergolado e carro dentro, caminho de pedra da porta ao portão, portão de pedestre e portão de garagem na frente. A garagem aberta troca a caixa maciça de antes, que não podia abrigar carro.
+- `cena-referencia.json` é gerado por `node rascunho-jogo/gerar-cena.mjs` (determinístico, confere sobreposição e carro sobre piscina); as imagens saem de `node rascunho-jogo/montar-cena.mjs --saida=<png> [--maximo]`. Tamanhos do lote do jogador: inicial 12 por 14 m (42 placas de 2 m), máximo 20 por 16 m (80 placas), a lista dos módulos extras e dos removidos está em `lotes.jogador.maximo`.
+- Os três caminhos têm o mesmo traçado, mas a caixa de cada GLB difere (n3 tem balizas fora das lajotas); o jogo deve posicionar pelas âncoras `ancora-porta` e `ancora-portao`, não pelo centro da caixa. Os portões de carro n3 (396 triângulos, 20 KB) e os caminhos (444, 308 e 628 triângulos) passam do orçamento de módulo de 300 triângulos: o `exportar.sh` usa tetos próprios, a aprovar.

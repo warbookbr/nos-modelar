@@ -112,10 +112,10 @@ const receita = {
   meta: { nome: 'jogo-casa-jogador-fachada', desc: 'parte alta das paredes da frente e da direita da casa do jogador, com vão da entrada e uma janela grande em cada uma' },
   PARAMS: TABELA,
   MATERIAIS,
-  TOPO: { origem: 'a da casa; centro da planta em x e z, chão em y = 0', frenteDaPeca: '+z', 'ancora-assento': [0, m(D0.yM), m(125)],
+  TOPO: { origem: 'a da casa; centro da planta em x e z, chão em y = 0', frenteDaPeca: '+z', 'ancora-assento': [0, m(D0.yM), m(125), 0],
     /* Vãos das janelas, centro da base do vão no plano do meio da parede (coordenadas da casa; a exportação desloca o GLB pelo ancora-assento). Frente da peça = lado de fora: giro em y de 0 na parede da frente e de 90 na da direita. */
-    'ancora-janela-3': [m(TABELA.janF_cx), m(D0.yP + TABELA.jan_peitoral), m(D0.hz - D0.e / 2)],
-    'ancora-janela-4': [m(D0.hx - D0.e / 2), m(D0.yP + TABELA.jan_peitoral), m(TABELA.janD_cz)], },
+    'ancora-janela-3': [m(TABELA.janF_cx), m(D0.yP + TABELA.jan_peitoral), m(D0.hz - D0.e / 2), 0], /* parede da frente: o lado de fora é +z */
+    'ancora-janela-4': [m(D0.hx - D0.e / 2), m(D0.yP + TABELA.jan_peitoral), m(TABELA.janD_cz), 90], },
   PLANO: {
     objeto: 'parte alta das paredes da frente e da direita da casa do jogador, de y 600 a y 2700 mm, com vão da entrada e duas janelas furadas, sem moldura',
     referencias: ['referencias/alvo.md'],

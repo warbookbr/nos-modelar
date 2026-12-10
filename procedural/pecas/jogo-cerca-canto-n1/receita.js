@@ -72,7 +72,7 @@ const receita = {
   TOPO: {
     origem: 'chão, no centro da peça em x e z; y para cima',
     frenteDaPeca: '+z',
-    'ancora-encaixe': [0, 0, 0],
+    'ancora-encaixe': [0, 0, 0, 0],
   },
   PLANO: {
     categoria: 'moveis',
