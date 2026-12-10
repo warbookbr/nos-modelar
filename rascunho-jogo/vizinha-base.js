@@ -5,7 +5,7 @@ export const m = (mm) => mm / 1000;
 export const caixa = (nome, mat, x, y, z, o = {}) => ({ tipo: 'caixa', nome, mat, x, y, z, ...o });
 export const aguas = (nome, mat, x, z, yBase, yBeiral, yCume) => ({ tipo: 'aguas', nome, mat, x, z, yBase, yBeiral, yCume });
 /* prisma de perfil qualquer no plano z-y, extrudado ao longo de x: pts = [[z, y], ...] em mm, em sentido horário visto de +x (como as águas) */
-export const perfilX = (nome, mat, x, pts) => ({ tipo: 'perfilX', nome, mat, x, pts });
+export const perfilX = (nome, mat, x, pts, furos) => ({ tipo: 'perfilX', nome, mat, x, pts, furos });
 export const arbusto = (nome, mat, cx, cz, raio, alt) => ({ tipo: 'arbusto', nome, mat, cx, cz, raio, alt });
 
 function ondeDaAresta(dir) {
@@ -43,8 +43,14 @@ export function passosDe(itens, T) {
     } else if (it.tipo === 'perfilX') {
       const perfil = it.pts.map(([z, y]) => [-m(y), m(z)]);
       p.push(['extrusao', { origemId: id, eixo: 'x', perfil, altura: m(it.x[1] - it.x[0]), em: [m(it.x[0]), 0, 0] }]);
-      p.push(['parte', { nome: it.nome, sel: { origem: { op: 'extrusao', id } } }]);
-      p.push(['material', { sel: { origem: { op: 'extrusao', id } }, usa: it.mat }]);
+      let fim = { op: 'extrusao', id };
+      if (it.furos) { /* vãos de lado a lado, como na casa: cubos subtraídos da parede contínua; cada furo {x, y, z} em mm */
+        it.furos.forEach((f, k) => p.push(['cubo', { origemId: 10000 + id * 10 + k, larg: m(f.x[1] - f.x[0]), alt: m(f.y[1] - f.y[0]), prof: m(f.z[1] - f.z[0]), em: [m((f.x[0] + f.x[1]) / 2), m(f.y[0]), m((f.z[0] + f.z[1]) / 2)] }]));
+        p.push(['subtrair', { origemId: id * 100 + 90, solidos: [{ origem: { op: 'extrusao', id } }, ...it.furos.map((f, k) => ({ origem: { op: 'cubo', id: 10000 + id * 10 + k } }))] }]);
+        fim = { op: 'subtrair', id: id * 100 + 90 };
+      }
+      p.push(['parte', { nome: it.nome, sel: { origem: fim } }]);
+      p.push(['material', { sel: { origem: fim }, usa: it.mat }]);
     } else if (it.tipo === 'arbusto') {
       p.push(['esfera', { origemId: id, raio: m(it.raio), aneis: 3, lados: 6, em: [m(it.cx), m(it.alt / 2), m(it.cz)] }]);
       p.push(['parte', { nome: it.nome, sel: { origem: { op: 'esfera', id } } }]);

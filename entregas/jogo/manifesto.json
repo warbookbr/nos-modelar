@@ -1036,9 +1036,9 @@
     {
       "peca": "jogo-comodo-expansao",
       "receita": "procedural/pecas/jogo-comodo-expansao/receita.js",
-      "commit": "a807c1723de34e987a0ce049992215bea8a838cb",
-      "triangulos": 168,
-      "kb": 9.18,
+      "commit": "68e26f7870f754b5910b8b1487ff21e2c36a757f",
+      "triangulos": 208,
+      "kb": 10.13,
       "cores": [
         "#966A4A",
         "#B05E48",
@@ -1055,7 +1055,8 @@
         "telhado"
       ],
       "ancoras": [
-        "ancora-casa"
+        "ancora-casa",
+        "ancora-janela-1"
       ]
     },
     {

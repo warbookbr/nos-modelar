@@ -21,6 +21,11 @@ if (process.argv.includes('--comodo')) { /* o cômodo de expansão no lugar da t
   const e = cena.lotes.jogador.expansao;
   itens = [...itens.filter((i) => i.peca !== 'casa-jogador-tampa.glb'), { id: 'comodo-expansao', peca: e.peca, pos: e.pos, rotY: 0 }];
 }
+if (process.argv.includes('--janela')) { /* janela-n2 posta pela ancora-janela-1 do cômodo, sem giro à mão: posição e rotY vêm da âncora */
+  const b = readFileSync(resolve(raiz, 'entregas/jogo/comodo-expansao.glb')); const no = JSON.parse(b.slice(20, 20 + b.readUInt32LE(12)).toString()).nodes.find((n) => n.name === 'ancora-janela-1');
+  const e = cena.lotes.jogador.expansao;
+  itens = [...itens, { id: 'janela-comodo', peca: 'janela-n2.glb', pos: [0, 1, 2].map((k) => Math.round((e.pos[k] + no.translation[k]) * 1000) / 1000), rotY: no.extras.rotY }];
+}
 if (arg('sem')) { const fora = arg('sem').split(','); itens = itens.filter((i) => !fora.some((f) => i.peca.startsWith(f))); } /* --sem=casa-jogador-telhado,casa-jogador-fachada: esconde peças pelo começo do nome do arquivo */
 const alvo = arg('alvo') ? arg('alvo').split(',').map(Number) : cena.camera.alvo;
 const cfg = {
