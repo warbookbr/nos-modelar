@@ -42,6 +42,10 @@ São 34 cores em `tools/fixtures/jogo/paleta-v2.json`, com saturação moderada 
 
 Cada material usa no máximo duas cores da sua família: a clara no corpo e a escura no que fica embaixo, atrás ou em recuo. Não há textura nem gradiente pintado; a variação de luz vem do sombreamento suave e a de tom vem da troca de cor por parte.
 
+## Níveis de melhoria
+
+Tudo que o jogador melhora (cerca, portão, janelas, móveis, eletrodomésticos, piso, paredes e a casa) tem três níveis, com sufixo `-n1`, `-n2` e `-n3` no arquivo: n1 é o inicial, simples e gasto; n2 é bom e arrumado; n3 é o melhor sem virar luxo de mansão, para não competir com as vizinhas chiques. Os três têm a mesma pegada, a mesma origem e a mesma frente; se o tamanho precisar variar, a diferença vai para `cena-referencia.json`. Itens em grupo, como módulos de cerca e janelas, são peças independentes, para trocar um por um. Paredes internas e piso mudam só de cor: a casa sai com os materiais `parede-interna` e `piso`, e o jogo troca a cor deles por nível (n1 creme, n2 branco-quente, n3 um destaque claro da paleta), sem peça a mais.
+
 ## Velho e novo
 
 As versões velha e nova de um móvel ou eletrodoméstico têm a mesma pegada no chão, a mesma origem e a mesma frente, e saem como GLBs separados (`geladeira-velha.glb`, `geladeira-nova.glb`), para o jogo trocar uma pela outra na mesma âncora. O velho é amarelado, com cantos mais arredondados, linhas mais baixas e um sinal discreto de desgaste (porta desalinhada, pé calçado). O novo é branco frio, com linhas mais retas, um detalhe em azul e um elemento a mais que mostre a melhora.
@@ -69,4 +73,4 @@ A cena de referência inteira deve ficar perto de 25 mil triângulos e 800 KB.
 
 ## Convenções de exportação
 
-Cada peça sai com `--sem-normais=quebras`, `--frente=+z`, `--origem=chao` e `--paleta=tools/fixtures/jogo/paleta-v2.json`, e entra em `entregas/jogo/manifesto.json`. Na receita, o nome do material é o nome da cor na paleta (`azul`, `madeira-clara`). As âncoras são nós vazios `ancora-<uso>[-<n>]` em metros. Os módulos de cerca, rua e calçada têm `ancora-encaixe-a` e `ancora-encaixe-b` nas pontas, para o jogo encadear um módulo no outro sem conta. A casa tem as âncoras dos móveis no piso e o telhado sai como peça separada (`casa-jogador-telhado.glb`) com a mesma origem da casa, para o jogo esconder o telhado quando a câmera olha para dentro.
+Cada peça sai com `--sem-normais=quebras`, `--frente=+z`, `--origem=chao` e `--paleta=tools/fixtures/jogo/paleta-v2.json`, e entra em `entregas/jogo/manifesto.json`. Na receita, o nome do material é o nome da cor na paleta (`azul`, `madeira-clara`), exceto `parede-interna` e `piso`, que o jogo recolore. As âncoras são nós vazios `ancora-<uso>[-<n>]` em metros. Os módulos de cerca, rua e calçada têm `ancora-encaixe-a` e `ancora-encaixe-b` nas pontas, para o jogo encadear um módulo no outro sem conta. A casa tem as âncoras dos móveis no piso e o telhado sai como peça separada (`casa-jogador-telhado.glb`) com a mesma origem da casa, para o jogo esconder o telhado quando a câmera olha para dentro.
