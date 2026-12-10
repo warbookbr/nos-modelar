@@ -390,9 +390,9 @@
     {
       "peca": "jogo-geladeira-n1",
       "receita": "procedural/pecas/jogo-geladeira-n1/receita.js",
-      "commit": "f270727ff508041393bda2e3ea296fd6f11ed04b",
-      "triangulos": 472,
-      "kb": 13.89,
+      "commit": "a9d6be45bd62559a6dc24538b5fb0704e0c9d633",
+      "triangulos": 580,
+      "kb": 14.47,
       "cores": [
         "#2C2B2D",
         "#966A4A",
@@ -413,9 +413,9 @@
     {
       "peca": "jogo-geladeira-n2",
       "receita": "procedural/pecas/jogo-geladeira-n2/receita.js",
-      "commit": "f270727ff508041393bda2e3ea296fd6f11ed04b",
-      "triangulos": 296,
-      "kb": 7.46,
+      "commit": "a9d6be45bd62559a6dc24538b5fb0704e0c9d633",
+      "triangulos": 404,
+      "kb": 8.12,
       "cores": [
         "#BEC7CF",
         "#EEF1F3"
@@ -430,9 +430,9 @@
     {
       "peca": "jogo-geladeira-n3",
       "receita": "procedural/pecas/jogo-geladeira-n3/receita.js",
-      "commit": "f270727ff508041393bda2e3ea296fd6f11ed04b",
-      "triangulos": 538,
-      "kb": 16.13,
+      "commit": "a9d6be45bd62559a6dc24538b5fb0704e0c9d633",
+      "triangulos": 656,
+      "kb": 16.68,
       "cores": [
         "#2C2B2D",
         "#BEC7CF",
