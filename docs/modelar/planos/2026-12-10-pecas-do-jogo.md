@@ -75,6 +75,8 @@ Correções da fatia 2 e fatia 3 feitas em 2026-12-10: o pacote ganhou os selos 
 
 `exportar:gltf --sem-normais` feito em 2026-12-10: grava sem o atributo NORMAL, junta os cantos de mesma posição num vértice e indexa em 16 bits quando cabe; sem a opção a saída é a de sempre. As nove peças reexportadas com ela somam 103,97 KB, contra 311 KB antes, e nenhuma tem NORMAL, extensão, buffer externo nem alfa abaixo de 1.
 
+Ajustes da fatia 3 e fatia 4 feitas em 2026-12-10, todas exportadas sem normais: a caixa com a faixa na planta do corpo (100 triângulos), o pacote com os selos rentes (112), a gôndola com as faixas verdes e as juntas retas (468, rodada 3, nota 8), a caixa registradora com a faixa azul (408, rodada 2, nota 8), a casa (1.232 triângulos e 30,57 KB, rodada 1, nota 8, vistas em `fatia4/casa/`) e o carrinho redesenhado (1.912 triângulos e 39,33 KB, rodada 3, nota 8, vistas em `fatia3-carrinho-novo/`). O lote soma 119,45 KB. No carrinho a ferramenta das rodadas parou por falta de convergência porque cada rodada julgou uma forma diferente (a pedida pela sessão do jogo mudou duas vezes); os defeitos restantes são os cantos arredondados de poucos segmentos, que são o estilo low poly, e a forma vai à sessão do jogo. Atritos novos dos modeladores: a ficha do loft não diz que o contorno em y é lido como [z, x], a recusa do loft por contorno a `subtrair` não aponta a saída por polo, e `--origem=chao` centra pela caixa envolvente, o que levou a casa a ganhar uma varanda espelhada ao canteiro para o pivô cair no centro.
+
 ## Fechamento
 
 Preencher ao concluir ou cancelar.
