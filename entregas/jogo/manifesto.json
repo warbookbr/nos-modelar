@@ -2,6 +2,47 @@
   "versao": 1,
   "pecas": [
     {
+      "peca": "jogo-carrinho",
+      "receita": "procedural/pecas/jogo-carrinho/receita.js",
+      "commit": "989206ef3f507bdcc48ab8c5a49325b27ec4dc19",
+      "triangulos": 1040,
+      "kb": 77.55,
+      "cores": [
+        "#4A4A4A",
+        "#4F7CAC",
+        "#D9D9D9",
+        "#E06C5A"
+      ],
+      "partes": [
+        "alca",
+        "fundo",
+        "hasteDireita",
+        "hasteEsquerda",
+        "longarinaDireita",
+        "longarinaEsquerda",
+        "montanteFd",
+        "montanteFe",
+        "montanteTd",
+        "montanteTe",
+        "painelDireita",
+        "painelEsquerda",
+        "painelFrente",
+        "painelTraseira",
+        "rodaFd",
+        "rodaFe",
+        "rodaTd",
+        "rodaTe",
+        "suporteFd",
+        "suporteFe",
+        "suporteTd",
+        "suporteTe"
+      ],
+      "ancoras": [
+        "ancora-alca",
+        "ancora-cesto"
+      ]
+    },
+    {
       "peca": "jogo-produtos/caixa",
       "receita": "procedural/pecas/jogo-produtos/caixa/receita.js",
       "commit": "09432ace6e1eaa860fbba0bdbc84ea67837a77e2",
