@@ -1,5 +1,5 @@
 {
- "descricao": "Cena de referência da casa do jogador. Origem no centro do lote do jogador, no chão. Metros. y para cima, +z aponta para a rua (frente das peças, perto da câmera), +x para a direita de quem olha da rua. A câmera do jogo fica do lado +x +z, alta, a 45°. pos é a origem da peça (centro da pegada no chão, como sai com --origem=chao); rotY em graus em torno de y, no sentido anti-horário visto de cima; tamanho é [largura x, altura y, profundidade z] alvo da peça antes do giro. Tamanhos são alvos: a medida final de cada GLB entra aqui quando a peça sair.",
+ "descricao": "Cena de referência da casa do jogador. Origem no centro do lote do jogador, no chão. Metros. y para cima, +z aponta para a rua (frente das peças, perto da câmera), +x para a direita de quem olha da rua. A câmera do jogo fica do lado +x +z, alta, a 45°. pos é a origem da peça (centro da pegada no chão, como sai com --origem=chao); rotY em graus em torno de y, no sentido anti-horário visto de cima; tamanho é [largura x, altura y, profundidade z] alvo da peça antes do giro. Todas as casas têm a frente para a mesma rua, em +z, lado a lado: chique-2, simples, jogador e chique-1, da esquerda para a direita. Tamanhos são alvos: a medida final de cada GLB entra aqui quando a peça sair.",
  "lotes": {
   "jogador": {
    "centro": [
@@ -25,23 +25,23 @@
   },
   "vizinha-chique-1": {
    "centro": [
+    21,
     0,
-    0,
-    -19
+    -3
    ],
    "tamanho": [
-    20,
+    22,
     22
    ]
   },
   "vizinha-chique-2": {
    "centro": [
-    -20,
+    -41,
     0,
-    -19
+    -3
    ],
    "tamanho": [
-    20,
+    22,
     22
    ]
   },
@@ -55,7 +55,9 @@
    "leito": [
     10.0,
     16.0
-   ]
+   ],
+   "de_x": -52,
+   "ate_x": 32
   }
  },
  "camera": {
@@ -1472,234 +1474,61 @@
    "grupo": "casa"
   },
   {
-   "id": "calcada-01",
-   "peca": "calcada.glb",
+   "id": "vizinha-chique-1",
+   "peca": "vizinha-chique-1.glb",
    "pos": [
-    -28,
+    21,
     0,
-    9.0
+    -3
    ],
    "rotY": 0,
    "tamanho": [
-    4.0,
-    0.15,
-    2.0
+    20,
+    7.35,
+    22
    ],
-   "grupo": "rua"
+   "nota": "sobrado grande, jardim e piscina; frente para a mesma rua da casa do jogador",
+   "grupo": "vizinhos"
   },
   {
-   "id": "calcada-02",
-   "peca": "calcada.glb",
+   "id": "vizinha-chique-2",
+   "peca": "vizinha-chique-2.glb",
    "pos": [
-    -24,
+    -41,
     0,
-    9.0
+    -3
    ],
    "rotY": 0,
    "tamanho": [
-    4.0,
-    0.15,
-    2.0
+    20,
+    7.5,
+    22
    ],
-   "grupo": "rua"
+   "nota": "outro sobrado chique, diferente do 1, com piscina; frente para a mesma rua da casa do jogador",
+   "grupo": "vizinhos"
   },
   {
-   "id": "calcada-03",
-   "peca": "calcada.glb",
+   "id": "vizinha-simples",
+   "peca": "vizinha-simples.glb",
    "pos": [
     -20,
     0,
-    9.0
+    0
    ],
    "rotY": 0,
    "tamanho": [
-    4.0,
-    0.15,
-    2.0
+    18,
+    4.5,
+    16
    ],
-   "grupo": "rua"
+   "nota": "lote de 20 por 16 com casa de uns 8 por 6 m, quintal e cerca própria; frente para a mesma rua da casa do jogador",
+   "grupo": "vizinhos"
   },
   {
-   "id": "calcada-04",
+   "id": "calcada-01",
    "peca": "calcada.glb",
    "pos": [
-    -16,
-    0,
-    9.0
-   ],
-   "rotY": 0,
-   "tamanho": [
-    4.0,
-    0.15,
-    2.0
-   ],
-   "grupo": "rua"
-  },
-  {
-   "id": "calcada-05",
-   "peca": "calcada.glb",
-   "pos": [
-    -12,
-    0,
-    9.0
-   ],
-   "rotY": 0,
-   "tamanho": [
-    4.0,
-    0.15,
-    2.0
-   ],
-   "grupo": "rua"
-  },
-  {
-   "id": "calcada-06",
-   "peca": "calcada.glb",
-   "pos": [
-    -8,
-    0,
-    9.0
-   ],
-   "rotY": 0,
-   "tamanho": [
-    4.0,
-    0.15,
-    2.0
-   ],
-   "grupo": "rua"
-  },
-  {
-   "id": "calcada-07",
-   "peca": "calcada.glb",
-   "pos": [
-    -4,
-    0,
-    9.0
-   ],
-   "rotY": 0,
-   "tamanho": [
-    4.0,
-    0.15,
-    2.0
-   ],
-   "grupo": "rua"
-  },
-  {
-   "id": "calcada-08",
-   "peca": "calcada.glb",
-   "pos": [
-    0,
-    0,
-    9.0
-   ],
-   "rotY": 0,
-   "tamanho": [
-    4.0,
-    0.15,
-    2.0
-   ],
-   "grupo": "rua"
-  },
-  {
-   "id": "calcada-09",
-   "peca": "calcada.glb",
-   "pos": [
-    4,
-    0,
-    9.0
-   ],
-   "rotY": 0,
-   "tamanho": [
-    4.0,
-    0.15,
-    2.0
-   ],
-   "grupo": "rua"
-  },
-  {
-   "id": "calcada-10",
-   "peca": "calcada.glb",
-   "pos": [
-    8,
-    0,
-    9.0
-   ],
-   "rotY": 0,
-   "tamanho": [
-    4.0,
-    0.15,
-    2.0
-   ],
-   "grupo": "rua"
-  },
-  {
-   "id": "calcada-11",
-   "peca": "calcada.glb",
-   "pos": [
-    12,
-    0,
-    9.0
-   ],
-   "rotY": 0,
-   "tamanho": [
-    4.0,
-    0.15,
-    2.0
-   ],
-   "grupo": "rua"
-  },
-  {
-   "id": "calcada-12",
-   "peca": "calcada.glb",
-   "pos": [
-    16,
-    0,
-    9.0
-   ],
-   "rotY": 0,
-   "tamanho": [
-    4.0,
-    0.15,
-    2.0
-   ],
-   "grupo": "rua"
-  },
-  {
-   "id": "calcada-13",
-   "peca": "calcada.glb",
-   "pos": [
-    20,
-    0,
-    9.0
-   ],
-   "rotY": 0,
-   "tamanho": [
-    4.0,
-    0.15,
-    2.0
-   ],
-   "grupo": "rua"
-  },
-  {
-   "id": "calcada-14",
-   "peca": "calcada.glb",
-   "pos": [
-    24,
-    0,
-    9.0
-   ],
-   "rotY": 0,
-   "tamanho": [
-    4.0,
-    0.15,
-    2.0
-   ],
-   "grupo": "rua"
-  },
-  {
-   "id": "calcada-15",
-   "peca": "calcada.glb",
-   "pos": [
-    28,
+    -50,
     0,
     9.0
    ],
@@ -1715,7 +1544,7 @@
    "id": "rua-01",
    "peca": "rua.glb",
    "pos": [
-    -28,
+    -50,
     0,
     13.0
    ],
@@ -1724,6 +1553,22 @@
     4.0,
     0.05,
     6.0
+   ],
+   "grupo": "rua"
+  },
+  {
+   "id": "calcada-02",
+   "peca": "calcada.glb",
+   "pos": [
+    -46,
+    0,
+    9.0
+   ],
+   "rotY": 0,
+   "tamanho": [
+    4.0,
+    0.15,
+    2.0
    ],
    "grupo": "rua"
   },
@@ -1731,7 +1576,7 @@
    "id": "rua-02",
    "peca": "rua.glb",
    "pos": [
-    -24,
+    -46,
     0,
     13.0
    ],
@@ -1740,6 +1585,22 @@
     4.0,
     0.05,
     6.0
+   ],
+   "grupo": "rua"
+  },
+  {
+   "id": "calcada-03",
+   "peca": "calcada.glb",
+   "pos": [
+    -42,
+    0,
+    9.0
+   ],
+   "rotY": 0,
+   "tamanho": [
+    4.0,
+    0.15,
+    2.0
    ],
    "grupo": "rua"
   },
@@ -1747,7 +1608,7 @@
    "id": "rua-03",
    "peca": "rua.glb",
    "pos": [
-    -20,
+    -42,
     0,
     13.0
    ],
@@ -1756,6 +1617,22 @@
     4.0,
     0.05,
     6.0
+   ],
+   "grupo": "rua"
+  },
+  {
+   "id": "calcada-04",
+   "peca": "calcada.glb",
+   "pos": [
+    -38,
+    0,
+    9.0
+   ],
+   "rotY": 0,
+   "tamanho": [
+    4.0,
+    0.15,
+    2.0
    ],
    "grupo": "rua"
   },
@@ -1763,7 +1640,7 @@
    "id": "rua-04",
    "peca": "rua.glb",
    "pos": [
-    -16,
+    -38,
     0,
     13.0
    ],
@@ -1772,6 +1649,22 @@
     4.0,
     0.05,
     6.0
+   ],
+   "grupo": "rua"
+  },
+  {
+   "id": "calcada-05",
+   "peca": "calcada.glb",
+   "pos": [
+    -34,
+    0,
+    9.0
+   ],
+   "rotY": 0,
+   "tamanho": [
+    4.0,
+    0.15,
+    2.0
    ],
    "grupo": "rua"
   },
@@ -1779,7 +1672,7 @@
    "id": "rua-05",
    "peca": "rua.glb",
    "pos": [
-    -12,
+    -34,
     0,
     13.0
    ],
@@ -1788,6 +1681,22 @@
     4.0,
     0.05,
     6.0
+   ],
+   "grupo": "rua"
+  },
+  {
+   "id": "calcada-06",
+   "peca": "calcada.glb",
+   "pos": [
+    -30,
+    0,
+    9.0
+   ],
+   "rotY": 0,
+   "tamanho": [
+    4.0,
+    0.15,
+    2.0
    ],
    "grupo": "rua"
   },
@@ -1795,7 +1704,7 @@
    "id": "rua-06",
    "peca": "rua.glb",
    "pos": [
-    -8,
+    -30,
     0,
     13.0
    ],
@@ -1804,6 +1713,22 @@
     4.0,
     0.05,
     6.0
+   ],
+   "grupo": "rua"
+  },
+  {
+   "id": "calcada-07",
+   "peca": "calcada.glb",
+   "pos": [
+    -26,
+    0,
+    9.0
+   ],
+   "rotY": 0,
+   "tamanho": [
+    4.0,
+    0.15,
+    2.0
    ],
    "grupo": "rua"
   },
@@ -1811,7 +1736,7 @@
    "id": "rua-07",
    "peca": "rua.glb",
    "pos": [
-    -4,
+    -26,
     0,
     13.0
    ],
@@ -1820,6 +1745,22 @@
     4.0,
     0.05,
     6.0
+   ],
+   "grupo": "rua"
+  },
+  {
+   "id": "calcada-08",
+   "peca": "calcada.glb",
+   "pos": [
+    -22,
+    0,
+    9.0
+   ],
+   "rotY": 0,
+   "tamanho": [
+    4.0,
+    0.15,
+    2.0
    ],
    "grupo": "rua"
   },
@@ -1827,7 +1768,7 @@
    "id": "rua-08",
    "peca": "rua.glb",
    "pos": [
-    0,
+    -22,
     0,
     13.0
    ],
@@ -1836,6 +1777,22 @@
     4.0,
     0.05,
     6.0
+   ],
+   "grupo": "rua"
+  },
+  {
+   "id": "calcada-09",
+   "peca": "calcada.glb",
+   "pos": [
+    -18,
+    0,
+    9.0
+   ],
+   "rotY": 0,
+   "tamanho": [
+    4.0,
+    0.15,
+    2.0
    ],
    "grupo": "rua"
   },
@@ -1843,7 +1800,7 @@
    "id": "rua-09",
    "peca": "rua.glb",
    "pos": [
-    4,
+    -18,
     0,
     13.0
    ],
@@ -1852,6 +1809,22 @@
     4.0,
     0.05,
     6.0
+   ],
+   "grupo": "rua"
+  },
+  {
+   "id": "calcada-10",
+   "peca": "calcada.glb",
+   "pos": [
+    -14,
+    0,
+    9.0
+   ],
+   "rotY": 0,
+   "tamanho": [
+    4.0,
+    0.15,
+    2.0
    ],
    "grupo": "rua"
   },
@@ -1859,7 +1832,7 @@
    "id": "rua-10",
    "peca": "rua.glb",
    "pos": [
-    8,
+    -14,
     0,
     13.0
    ],
@@ -1868,6 +1841,22 @@
     4.0,
     0.05,
     6.0
+   ],
+   "grupo": "rua"
+  },
+  {
+   "id": "calcada-11",
+   "peca": "calcada.glb",
+   "pos": [
+    -10,
+    0,
+    9.0
+   ],
+   "rotY": 0,
+   "tamanho": [
+    4.0,
+    0.15,
+    2.0
    ],
    "grupo": "rua"
   },
@@ -1875,7 +1864,7 @@
    "id": "rua-11",
    "peca": "rua.glb",
    "pos": [
-    12,
+    -10,
     0,
     13.0
    ],
@@ -1884,6 +1873,22 @@
     4.0,
     0.05,
     6.0
+   ],
+   "grupo": "rua"
+  },
+  {
+   "id": "calcada-12",
+   "peca": "calcada.glb",
+   "pos": [
+    -6,
+    0,
+    9.0
+   ],
+   "rotY": 0,
+   "tamanho": [
+    4.0,
+    0.15,
+    2.0
    ],
    "grupo": "rua"
   },
@@ -1891,7 +1896,7 @@
    "id": "rua-12",
    "peca": "rua.glb",
    "pos": [
-    16,
+    -6,
     0,
     13.0
    ],
@@ -1900,6 +1905,22 @@
     4.0,
     0.05,
     6.0
+   ],
+   "grupo": "rua"
+  },
+  {
+   "id": "calcada-13",
+   "peca": "calcada.glb",
+   "pos": [
+    -2,
+    0,
+    9.0
+   ],
+   "rotY": 0,
+   "tamanho": [
+    4.0,
+    0.15,
+    2.0
    ],
    "grupo": "rua"
   },
@@ -1907,7 +1928,7 @@
    "id": "rua-13",
    "peca": "rua.glb",
    "pos": [
-    20,
+    -2,
     0,
     13.0
    ],
@@ -1916,6 +1937,22 @@
     4.0,
     0.05,
     6.0
+   ],
+   "grupo": "rua"
+  },
+  {
+   "id": "calcada-14",
+   "peca": "calcada.glb",
+   "pos": [
+    2,
+    0,
+    9.0
+   ],
+   "rotY": 0,
+   "tamanho": [
+    4.0,
+    0.15,
+    2.0
    ],
    "grupo": "rua"
   },
@@ -1923,7 +1960,7 @@
    "id": "rua-14",
    "peca": "rua.glb",
    "pos": [
-    24,
+    2,
     0,
     13.0
    ],
@@ -1932,6 +1969,22 @@
     4.0,
     0.05,
     6.0
+   ],
+   "grupo": "rua"
+  },
+  {
+   "id": "calcada-15",
+   "peca": "calcada.glb",
+   "pos": [
+    6,
+    0,
+    9.0
+   ],
+   "rotY": 0,
+   "tamanho": [
+    4.0,
+    0.15,
+    2.0
    ],
    "grupo": "rua"
   },
@@ -1939,7 +1992,7 @@
    "id": "rua-15",
    "peca": "rua.glb",
    "pos": [
-    28,
+    6,
     0,
     13.0
    ],
@@ -1952,55 +2005,196 @@
    "grupo": "rua"
   },
   {
-   "id": "vizinha-chique-1",
-   "peca": "vizinha-chique-1.glb",
+   "id": "calcada-16",
+   "peca": "calcada.glb",
    "pos": [
+    10,
     0,
-    0,
-    -19.0
+    9.0
    ],
    "rotY": 0,
    "tamanho": [
-    20,
-    7.35,
-    22
+    4.0,
+    0.15,
+    2.0
    ],
-   "nota": "sobrado grande, jardim e piscina; a peça inclui o lote",
-   "grupo": "vizinhos"
+   "grupo": "rua"
   },
   {
-   "id": "vizinha-chique-2",
-   "peca": "vizinha-chique-2.glb",
+   "id": "rua-16",
+   "peca": "rua.glb",
    "pos": [
-    -20.0,
+    10,
     0,
-    -19.0
+    13.0
    ],
    "rotY": 0,
    "tamanho": [
-    20,
-    7.5,
-    22
+    4.0,
+    0.05,
+    6.0
    ],
-   "nota": "outro sobrado chique, diferente do 1, com piscina",
-   "grupo": "vizinhos"
+   "grupo": "rua"
   },
   {
-   "id": "vizinha-simples",
-   "peca": "vizinha-simples.glb",
+   "id": "calcada-17",
+   "peca": "calcada.glb",
    "pos": [
-    -20.0,
+    14,
     0,
-    0
+    9.0
    ],
    "rotY": 0,
    "tamanho": [
+    4.0,
+    0.15,
+    2.0
+   ],
+   "grupo": "rua"
+  },
+  {
+   "id": "rua-17",
+   "peca": "rua.glb",
+   "pos": [
+    14,
+    0,
+    13.0
+   ],
+   "rotY": 0,
+   "tamanho": [
+    4.0,
+    0.05,
+    6.0
+   ],
+   "grupo": "rua"
+  },
+  {
+   "id": "calcada-18",
+   "peca": "calcada.glb",
+   "pos": [
     18,
-    4.5,
-    16
+    0,
+    9.0
    ],
-   "nota": "lote de 20 por 16 com casa de uns 8 por 6 m, quintal e cerca própria; a peça inclui o lote",
-   "grupo": "vizinhos"
+   "rotY": 0,
+   "tamanho": [
+    4.0,
+    0.15,
+    2.0
+   ],
+   "grupo": "rua"
+  },
+  {
+   "id": "rua-18",
+   "peca": "rua.glb",
+   "pos": [
+    18,
+    0,
+    13.0
+   ],
+   "rotY": 0,
+   "tamanho": [
+    4.0,
+    0.05,
+    6.0
+   ],
+   "grupo": "rua"
+  },
+  {
+   "id": "calcada-19",
+   "peca": "calcada.glb",
+   "pos": [
+    22,
+    0,
+    9.0
+   ],
+   "rotY": 0,
+   "tamanho": [
+    4.0,
+    0.15,
+    2.0
+   ],
+   "grupo": "rua"
+  },
+  {
+   "id": "rua-19",
+   "peca": "rua.glb",
+   "pos": [
+    22,
+    0,
+    13.0
+   ],
+   "rotY": 0,
+   "tamanho": [
+    4.0,
+    0.05,
+    6.0
+   ],
+   "grupo": "rua"
+  },
+  {
+   "id": "calcada-20",
+   "peca": "calcada.glb",
+   "pos": [
+    26,
+    0,
+    9.0
+   ],
+   "rotY": 0,
+   "tamanho": [
+    4.0,
+    0.15,
+    2.0
+   ],
+   "grupo": "rua"
+  },
+  {
+   "id": "rua-20",
+   "peca": "rua.glb",
+   "pos": [
+    26,
+    0,
+    13.0
+   ],
+   "rotY": 0,
+   "tamanho": [
+    4.0,
+    0.05,
+    6.0
+   ],
+   "grupo": "rua"
+  },
+  {
+   "id": "calcada-21",
+   "peca": "calcada.glb",
+   "pos": [
+    30,
+    0,
+    9.0
+   ],
+   "rotY": 0,
+   "tamanho": [
+    4.0,
+    0.15,
+    2.0
+   ],
+   "grupo": "rua"
+  },
+  {
+   "id": "rua-21",
+   "peca": "rua.glb",
+   "pos": [
+    30,
+    0,
+    13.0
+   ],
+   "rotY": 0,
+   "tamanho": [
+    4.0,
+    0.05,
+    6.0
+   ],
+   "grupo": "rua"
   }
  ]
 }
