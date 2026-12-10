@@ -138,9 +138,9 @@
     {
       "peca": "jogo-casa-jogador",
       "receita": "procedural/pecas/jogo-casa-jogador/receita.js",
-      "commit": "49050919cd953544cb56fc64d7268cc2e0198dad",
+      "commit": "1f128ce22d27021e3d9f71f5cc8323c85b7f7e62",
       "triangulos": 708,
-      "kb": 29.01,
+      "kb": 38.1,
       "cores": [
         "#634632",
         "#966A4A",
@@ -200,9 +200,9 @@
     {
       "peca": "jogo-casa-jogador-telhado",
       "receita": "procedural/pecas/jogo-casa-jogador-telhado/receita.js",
-      "commit": "49050919cd953544cb56fc64d7268cc2e0198dad",
+      "commit": "1f128ce22d27021e3d9f71f5cc8323c85b7f7e62",
       "triangulos": 96,
-      "kb": 3.41,
+      "kb": 4.07,
       "cores": [
         "#86453A",
         "#B05E48"
@@ -215,6 +215,97 @@
       "ancoras": [
         "ancora-assento"
       ]
+    },
+    {
+      "peca": "jogo-cerca",
+      "receita": "procedural/pecas/jogo-cerca/receita.js",
+      "commit": "1f128ce22d27021e3d9f71f5cc8323c85b7f7e62",
+      "triangulos": 176,
+      "kb": 9.04,
+      "cores": [
+        "#966A4A",
+        "#C49A72"
+      ],
+      "partes": [
+        "mourao",
+        "ripa1",
+        "ripa2",
+        "ripa3",
+        "ripa4",
+        "travessa1",
+        "travessa2"
+      ],
+      "ancoras": [
+        "ancora-encaixe-a",
+        "ancora-encaixe-b"
+      ]
+    },
+    {
+      "peca": "jogo-cerca-canto",
+      "receita": "procedural/pecas/jogo-cerca-canto/receita.js",
+      "commit": "1f128ce22d27021e3d9f71f5cc8323c85b7f7e62",
+      "triangulos": 32,
+      "kb": 1.92,
+      "cores": [
+        "#966A4A"
+      ],
+      "partes": [
+        "mourao"
+      ],
+      "ancoras": [
+        "ancora-encaixe"
+      ]
+    },
+    {
+      "peca": "jogo-geladeira-nova",
+      "receita": "procedural/pecas/jogo-geladeira-nova/receita.js",
+      "commit": "1f128ce22d27021e3d9f71f5cc8323c85b7f7e62",
+      "triangulos": 372,
+      "kb": 13.54,
+      "cores": [
+        "#3D6FC4",
+        "#BEC7CF",
+        "#EEF1F3"
+      ],
+      "partes": [
+        "base",
+        "corpo",
+        "friso",
+        "grade",
+        "painel",
+        "portaFreezer",
+        "portaGeladeira",
+        "puxadorFreezer",
+        "puxadorGeladeira"
+      ],
+      "ancoras": []
+    },
+    {
+      "peca": "jogo-geladeira-velha",
+      "receita": "procedural/pecas/jogo-geladeira-velha/receita.js",
+      "commit": "1f128ce22d27021e3d9f71f5cc8323c85b7f7e62",
+      "triangulos": 508,
+      "kb": 17.68,
+      "cores": [
+        "#2C2B2D",
+        "#966A4A",
+        "#AE9F80",
+        "#DDD2B4"
+      ],
+      "partes": [
+        "base",
+        "calco",
+        "corpo",
+        "divisoria",
+        "grade",
+        "peFrenteDireito",
+        "peFrenteEsquerdo",
+        "peTrasDireito",
+        "peTrasEsquerdo",
+        "porta",
+        "puxador"
+      ],
+      "ancoras": []
     },
     {
       "peca": "jogo-gondola",
@@ -264,6 +355,33 @@
         "ancora-prateleira-3-04",
         "ancora-prateleira-3-05",
         "ancora-prateleira-3-06"
+      ]
+    },
+    {
+      "peca": "jogo-portao",
+      "receita": "procedural/pecas/jogo-portao/receita.js",
+      "commit": "1f128ce22d27021e3d9f71f5cc8323c85b7f7e62",
+      "triangulos": 192,
+      "kb": 9.95,
+      "cores": [
+        "#966A4A",
+        "#BE544F",
+        "#C49A72"
+      ],
+      "partes": [
+        "diagonal",
+        "montantedir",
+        "montanteesq",
+        "mouraodobradica",
+        "mouraofecho",
+        "travessa1",
+        "travessa2",
+        "trinco"
+      ],
+      "ancoras": [
+        "ancora-dobradica",
+        "ancora-encaixe-a",
+        "ancora-encaixe-b"
       ]
     },
     {

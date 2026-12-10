@@ -97,9 +97,9 @@ export function gerarPassos(T) {
 }
 
 export const MATERIAIS = {
-  'eletro-novo': { tipo: 'liso', cor: '#F4F8FB' },
-  'eletro-novo-sombra': { tipo: 'liso', cor: '#C5D3DE' },
-  azul: { tipo: 'liso', cor: '#3E78D6' },
+  'eletro-novo': { tipo: 'liso', cor: '#EEF1F3' },
+  'eletro-novo-sombra': { tipo: 'liso', cor: '#BEC7CF' },
+  azul: { tipo: 'liso', cor: '#3D6FC4' },
 };
 
 const receita = {

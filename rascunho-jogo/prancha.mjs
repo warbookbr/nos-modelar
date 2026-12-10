@@ -2,7 +2,7 @@
 // (normais recalculadas na carga, MeshStandardMaterial com a aspereza do GLB, ambiente de estúdio e sombra macia); contorno opcional.
 // Uso: node rascunho-jogo/prancha.mjs <config.json> --saida=<png>
 // config: { largura, altura, modo: "prancha" | "cena", colunas, titulo, contorno (m, padrão 0), fundo,
-//           itens: [{ rotulo, glbs: [caminho...], pos: [x, y, z], rotY (graus) }] }
+//           itens: [{ rotulo, sub?, glbs: [caminho | { arq, pos, rotY }...], pos: [x, y, z], rotY (graus) }] }
 // Na prancha cada item ocupa uma célula com enquadramento próprio e escala comum (a da maior peça) quando "escalaComum" é true.
 import http from 'node:http';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -17,7 +17,7 @@ const saida = (args.find((a) => a.startsWith('--saida=')) || '').slice(8);
 if (!cfgPath || !saida) { console.error('uso: node rascunho-jogo/prancha.mjs <config.json> --saida=<png>'); process.exit(2); }
 const cfg = JSON.parse(readFileSync(cfgPath, 'utf8'));
 const baseCfg = dirname(resolve(cfgPath));
-for (const it of cfg.itens) it.glbs = it.glbs.map((g) => '/arq' + resolve(baseCfg, g));
+for (const it of cfg.itens) it.glbs = it.glbs.map((g) => (typeof g === 'string' ? { arq: '/arq' + resolve(baseCfg, g) } : { ...g, arq: '/arq' + resolve(baseCfg, g.arq) }));
 
 const nm = resolve(raiz, 'node_modules/three');
 const tipos = { '.js': 'text/javascript', '.glb': 'model/gltf-binary', '.html': 'text/html' };
@@ -74,7 +74,7 @@ function luzes(cena, raio = 5, centro = new THREE.Vector3()) {
 }
 async function carregar(it) {
   const g = new THREE.Group();
-  for (const u of it.glbs) { const r = await loader.loadAsync(u); g.add(r.scene); }
+  for (const u of it.glbs) { const r = await loader.loadAsync(u.arq); if (u.pos) r.scene.position.fromArray(u.pos); if (u.rotY) r.scene.rotation.y = u.rotY * Math.PI / 180; g.add(r.scene); }
   g.updateMatrixWorld(true); materiais(g); if (esp > 0) contorno(g);
   if (it.pos) g.position.fromArray(it.pos); if (it.rotY) g.rotation.y = it.rotY * Math.PI / 180;
   return g;

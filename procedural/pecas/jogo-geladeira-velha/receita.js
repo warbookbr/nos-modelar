@@ -114,10 +114,10 @@ export function gerarPassos(T) {
 }
 
 export const MATERIAIS = {
-  'eletro-velho': { tipo: 'liso', cor: '#E6D8A8' },
-  'eletro-velho-sombra': { tipo: 'liso', cor: '#B9A77A' },
-  carvao: { tipo: 'liso', cor: '#2F2A2B' },
-  madeira: { tipo: 'liso', cor: '#B06B3A' },
+  'eletro-velho': { tipo: 'liso', cor: '#DDD2B4' },
+  'eletro-velho-sombra': { tipo: 'liso', cor: '#AE9F80' },
+  carvao: { tipo: 'liso', cor: '#2C2B2D' },
+  madeira: { tipo: 'liso', cor: '#966A4A' },
 };
 
 const receita = {

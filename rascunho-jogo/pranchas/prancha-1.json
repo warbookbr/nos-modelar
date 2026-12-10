@@ -1,0 +1,121 @@
+{
+ "largura": 1920,
+ "altura": 1080,
+ "modo": "prancha",
+ "colunas": 4,
+ "titulo": "Prancha 1 · peças-chave no guia v2",
+ "itens": [
+  {
+   "rotulo": "casa do jogador",
+   "glbs": [
+    "/home/user/wt-rascunho/entregas/jogo/casa-jogador.glb"
+   ]
+  },
+  {
+   "rotulo": "casa com telhado",
+   "glbs": [
+    "/home/user/wt-rascunho/entregas/jogo/casa-jogador.glb",
+    {
+     "arq": "/home/user/wt-rascunho/entregas/jogo/casa-jogador-telhado.glb",
+     "pos": [
+      0,
+      2.7,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "rotulo": "geladeira velha",
+   "glbs": [
+    "/home/user/wt-rascunho/entregas/jogo/geladeira-velha.glb"
+   ]
+  },
+  {
+   "rotulo": "geladeira nova",
+   "glbs": [
+    "/home/user/wt-rascunho/entregas/jogo/geladeira-nova.glb"
+   ]
+  },
+  {
+   "rotulo": "cerca em sequência",
+   "sub": "3 módulos, portão, 2 módulos, mourão de canto",
+   "glbs": [
+    {
+     "arq": "/home/user/wt-rascunho/entregas/jogo/cerca.glb",
+     "pos": [
+      -3,
+      0,
+      0
+     ]
+    },
+    {
+     "arq": "/home/user/wt-rascunho/entregas/jogo/cerca.glb",
+     "pos": [
+      -2,
+      0,
+      0
+     ]
+    },
+    {
+     "arq": "/home/user/wt-rascunho/entregas/jogo/cerca.glb",
+     "pos": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "arq": "/home/user/wt-rascunho/entregas/jogo/portao.glb",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "arq": "/home/user/wt-rascunho/entregas/jogo/cerca.glb",
+     "pos": [
+      1,
+      0,
+      0
+     ]
+    },
+    {
+     "arq": "/home/user/wt-rascunho/entregas/jogo/cerca.glb",
+     "pos": [
+      2,
+      0,
+      0
+     ]
+    },
+    {
+     "arq": "/home/user/wt-rascunho/entregas/jogo/cerca-canto.glb",
+     "pos": [
+      2.5,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "rotulo": "módulo de cerca",
+   "glbs": [
+    "/home/user/wt-rascunho/entregas/jogo/cerca.glb"
+   ]
+  },
+  {
+   "rotulo": "portão",
+   "glbs": [
+    "/home/user/wt-rascunho/entregas/jogo/portao.glb"
+   ]
+  },
+  {
+   "rotulo": "mourão de canto",
+   "glbs": [
+    "/home/user/wt-rascunho/entregas/jogo/cerca-canto.glb"
+   ]
+  }
+ ]
+}
