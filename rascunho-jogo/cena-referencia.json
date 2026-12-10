@@ -1,5 +1,5 @@
 {
- "descricao": "Cena de referência da casa do jogador. Origem no centro do lote do jogador, no chão. Metros. y para cima, +z aponta para a rua (frente das peças, perto da câmera), +x para a direita de quem olha da rua. A câmera do jogo fica do lado +x +z, alta, a 45°. pos é a origem da peça (centro da pegada no chão, como sai com --origem=chao); rotY em graus em torno de y, no sentido anti-horário visto de cima; tamanho é [largura x, altura y, profundidade z] alvo da peça antes do giro. Todas as casas têm a frente para a mesma rua, em +z, lado a lado: chique-2, simples, jogador e chique-1, da esquerda para a direita. Tamanhos são alvos: a medida final de cada GLB entra aqui quando a peça sair.",
+ "descricao": "Cena de referência da casa do jogador. Origem no centro do lote do jogador, no chão. Metros. y para cima, +z aponta para a rua (frente das peças, perto da câmera), +x para a direita de quem olha da rua. A câmera do jogo fica do lado +x +z, alta, a 45°. pos é a origem da peça (centro da pegada no chão, como sai com --origem=chao); rotY em graus em torno de y, no sentido anti-horário visto de cima; tamanho é [largura x, altura y, profundidade z] alvo da peça antes do giro. Todas as casas têm a frente para a mesma rua, em +z, lado a lado: chique-2, jogador, chique-1 e simples (na borda da vista), da esquerda para a direita. Tamanhos são alvos: a medida final de cada GLB entra aqui quando a peça sair.",
  "lotes": {
   "jogador": {
    "centro": [
@@ -14,7 +14,7 @@
   },
   "vizinha-simples": {
    "centro": [
-    -20,
+    42,
     0,
     0
    ],
@@ -36,7 +36,7 @@
   },
   "vizinha-chique-2": {
    "centro": [
-    -41,
+    -21,
     0,
     -3
    ],
@@ -56,8 +56,8 @@
     10.0,
     16.0
    ],
-   "de_x": -52,
-   "ate_x": 32
+   "de_x": -32,
+   "ate_x": 52
   }
  },
  "camera": {
@@ -1494,7 +1494,7 @@
    "id": "vizinha-chique-2",
    "peca": "vizinha-chique-2.glb",
    "pos": [
-    -41,
+    -21,
     0,
     -3
    ],
@@ -1511,7 +1511,7 @@
    "id": "vizinha-simples",
    "peca": "vizinha-simples.glb",
    "pos": [
-    -20,
+    42,
     0,
     0
    ],
@@ -1528,7 +1528,7 @@
    "id": "calcada-01",
    "peca": "calcada.glb",
    "pos": [
-    -50,
+    -30,
     0,
     9.0
    ],
@@ -1544,7 +1544,7 @@
    "id": "rua-01",
    "peca": "rua.glb",
    "pos": [
-    -50,
+    -30,
     0,
     13.0
    ],
@@ -1560,7 +1560,7 @@
    "id": "calcada-02",
    "peca": "calcada.glb",
    "pos": [
-    -46,
+    -26,
     0,
     9.0
    ],
@@ -1576,7 +1576,7 @@
    "id": "rua-02",
    "peca": "rua.glb",
    "pos": [
-    -46,
+    -26,
     0,
     13.0
    ],
@@ -1592,7 +1592,7 @@
    "id": "calcada-03",
    "peca": "calcada.glb",
    "pos": [
-    -42,
+    -22,
     0,
     9.0
    ],
@@ -1608,7 +1608,7 @@
    "id": "rua-03",
    "peca": "rua.glb",
    "pos": [
-    -42,
+    -22,
     0,
     13.0
    ],
@@ -1624,7 +1624,7 @@
    "id": "calcada-04",
    "peca": "calcada.glb",
    "pos": [
-    -38,
+    -18,
     0,
     9.0
    ],
@@ -1640,7 +1640,7 @@
    "id": "rua-04",
    "peca": "rua.glb",
    "pos": [
-    -38,
+    -18,
     0,
     13.0
    ],
@@ -1656,7 +1656,7 @@
    "id": "calcada-05",
    "peca": "calcada.glb",
    "pos": [
-    -34,
+    -14,
     0,
     9.0
    ],
@@ -1672,7 +1672,7 @@
    "id": "rua-05",
    "peca": "rua.glb",
    "pos": [
-    -34,
+    -14,
     0,
     13.0
    ],
@@ -1688,7 +1688,7 @@
    "id": "calcada-06",
    "peca": "calcada.glb",
    "pos": [
-    -30,
+    -10,
     0,
     9.0
    ],
@@ -1704,7 +1704,7 @@
    "id": "rua-06",
    "peca": "rua.glb",
    "pos": [
-    -30,
+    -10,
     0,
     13.0
    ],
@@ -1720,7 +1720,7 @@
    "id": "calcada-07",
    "peca": "calcada.glb",
    "pos": [
-    -26,
+    -6,
     0,
     9.0
    ],
@@ -1736,7 +1736,7 @@
    "id": "rua-07",
    "peca": "rua.glb",
    "pos": [
-    -26,
+    -6,
     0,
     13.0
    ],
@@ -1752,7 +1752,7 @@
    "id": "calcada-08",
    "peca": "calcada.glb",
    "pos": [
-    -22,
+    -2,
     0,
     9.0
    ],
@@ -1768,7 +1768,7 @@
    "id": "rua-08",
    "peca": "rua.glb",
    "pos": [
-    -22,
+    -2,
     0,
     13.0
    ],
@@ -1784,7 +1784,7 @@
    "id": "calcada-09",
    "peca": "calcada.glb",
    "pos": [
-    -18,
+    2,
     0,
     9.0
    ],
@@ -1800,7 +1800,7 @@
    "id": "rua-09",
    "peca": "rua.glb",
    "pos": [
-    -18,
+    2,
     0,
     13.0
    ],
@@ -1816,7 +1816,7 @@
    "id": "calcada-10",
    "peca": "calcada.glb",
    "pos": [
-    -14,
+    6,
     0,
     9.0
    ],
@@ -1832,7 +1832,7 @@
    "id": "rua-10",
    "peca": "rua.glb",
    "pos": [
-    -14,
+    6,
     0,
     13.0
    ],
@@ -1848,7 +1848,7 @@
    "id": "calcada-11",
    "peca": "calcada.glb",
    "pos": [
-    -10,
+    10,
     0,
     9.0
    ],
@@ -1864,7 +1864,7 @@
    "id": "rua-11",
    "peca": "rua.glb",
    "pos": [
-    -10,
+    10,
     0,
     13.0
    ],
@@ -1880,7 +1880,7 @@
    "id": "calcada-12",
    "peca": "calcada.glb",
    "pos": [
-    -6,
+    14,
     0,
     9.0
    ],
@@ -1896,7 +1896,7 @@
    "id": "rua-12",
    "peca": "rua.glb",
    "pos": [
-    -6,
+    14,
     0,
     13.0
    ],
@@ -1912,7 +1912,7 @@
    "id": "calcada-13",
    "peca": "calcada.glb",
    "pos": [
-    -2,
+    18,
     0,
     9.0
    ],
@@ -1928,7 +1928,7 @@
    "id": "rua-13",
    "peca": "rua.glb",
    "pos": [
-    -2,
+    18,
     0,
     13.0
    ],
@@ -1944,7 +1944,7 @@
    "id": "calcada-14",
    "peca": "calcada.glb",
    "pos": [
-    2,
+    22,
     0,
     9.0
    ],
@@ -1960,7 +1960,7 @@
    "id": "rua-14",
    "peca": "rua.glb",
    "pos": [
-    2,
+    22,
     0,
     13.0
    ],
@@ -1976,7 +1976,7 @@
    "id": "calcada-15",
    "peca": "calcada.glb",
    "pos": [
-    6,
+    26,
     0,
     9.0
    ],
@@ -1992,7 +1992,7 @@
    "id": "rua-15",
    "peca": "rua.glb",
    "pos": [
-    6,
+    26,
     0,
     13.0
    ],
@@ -2008,7 +2008,7 @@
    "id": "calcada-16",
    "peca": "calcada.glb",
    "pos": [
-    10,
+    30,
     0,
     9.0
    ],
@@ -2024,7 +2024,7 @@
    "id": "rua-16",
    "peca": "rua.glb",
    "pos": [
-    10,
+    30,
     0,
     13.0
    ],
@@ -2040,7 +2040,7 @@
    "id": "calcada-17",
    "peca": "calcada.glb",
    "pos": [
-    14,
+    34,
     0,
     9.0
    ],
@@ -2056,7 +2056,7 @@
    "id": "rua-17",
    "peca": "rua.glb",
    "pos": [
-    14,
+    34,
     0,
     13.0
    ],
@@ -2072,7 +2072,7 @@
    "id": "calcada-18",
    "peca": "calcada.glb",
    "pos": [
-    18,
+    38,
     0,
     9.0
    ],
@@ -2088,7 +2088,7 @@
    "id": "rua-18",
    "peca": "rua.glb",
    "pos": [
-    18,
+    38,
     0,
     13.0
    ],
@@ -2104,7 +2104,7 @@
    "id": "calcada-19",
    "peca": "calcada.glb",
    "pos": [
-    22,
+    42,
     0,
     9.0
    ],
@@ -2120,7 +2120,7 @@
    "id": "rua-19",
    "peca": "rua.glb",
    "pos": [
-    22,
+    42,
     0,
     13.0
    ],
@@ -2136,7 +2136,7 @@
    "id": "calcada-20",
    "peca": "calcada.glb",
    "pos": [
-    26,
+    46,
     0,
     9.0
    ],
@@ -2152,7 +2152,7 @@
    "id": "rua-20",
    "peca": "rua.glb",
    "pos": [
-    26,
+    46,
     0,
     13.0
    ],
@@ -2168,7 +2168,7 @@
    "id": "calcada-21",
    "peca": "calcada.glb",
    "pos": [
-    30,
+    50,
     0,
     9.0
    ],
@@ -2184,7 +2184,7 @@
    "id": "rua-21",
    "peca": "rua.glb",
    "pos": [
-    30,
+    50,
     0,
     13.0
    ],
