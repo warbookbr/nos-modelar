@@ -17,12 +17,13 @@
  * Vidro visto de cima: placa por `conformarNaChapa` (a `aberturaPorContorno` recusa a vista y; ver o plano, seção Fora).
  * Arco: `rebaixoPorContorno` na vista x pelo contorno `arco*` fechado por baixo (a operação aceita a borda de baixo, que a `aberturaPorContorno` recusa), com o forro escuro
  * por dentro (as faces a menos do raio do arco em torno do eixo da roda) e nenhum anel por fora. */
-import { gaiola, m } from './carro-comum.mjs';
+import { m } from './carro-comum.mjs';
+import { gaiolaPorEstacoes } from '../procedural/nucleo/gaiola-por-estacoes.js';
 import { anelDaSilhueta, contornosDaPrancha, cortesDoAnel } from './contornos-da-prancha.mjs';
 import { conformarNaChapa } from '../procedural/nucleo/conformar-na-chapa.js';
 import { rebaixoPorContorno } from '../procedural/nucleo/rebaixo-por-contorno.js';
 import { triangulosDaReceita } from '../tools/modelar/triangulos-da-receita.mjs';
-import { extensoesPorFatia } from '../tools/modelar/silhueta-da-superficie.mjs';
+import { extensoesPorFatia, recortarAoSlab } from '../tools/modelar/silhueta-da-superficie.mjs';
 
 /* ---------- geometria 2D ---------- */
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -99,10 +100,11 @@ const interp = (tab, x) => {
 };
 
 /* ---------- leitura das pranchas ---------- */
-export function lerPranchas({ lateral, superior, frontal }, opcoes = {}) {
+export function lerPranchas({ lateral, superior, frontal, traseira }, opcoes = {}) {
   const L = contornosDaPrancha(lateral, opcoes);
   const S = contornosDaPrancha(superior, opcoes);
   const F = contornosDaPrancha(frontal, opcoes);
+  const T = traseira ? contornosDaPrancha(traseira, opcoes) : new Map();
   const arcos = [...L.values()].filter((c) => /^arco/.test(c.nome));
   const anel = anelDaSilhueta(L);
   const anelSemArcos = anelDaSilhueta(L, { semArcos: true });
@@ -130,6 +132,8 @@ export function lerPranchas({ lateral, superior, frontal }, opcoes = {}) {
     topoParachoque: F.get('parachoqueTopo')?.pts[0][1] ?? null,
     raioCubo: (() => { const a = L.get('aroDianteiro'); return a ? (Math.max(...a.pts.map((p) => p[1])) - Math.min(...a.pts.map((p) => p[1]))) / 2 : 105; })(),
     vidros: [...L.values(), ...S.values()].filter((c) => c.classe === 'vidro'),
+    /* os vidros de frente e de trás, vistos ao longo de z: [x, y]; `sentido` é o lado de onde se olha */
+    vidrosZ: [...[...F.values()].map((c) => ({ ...c, sentido: '+' })), ...[...T.values()].map((c) => ({ ...c, sentido: '-' }))].filter((c) => c.classe === 'vidro'),
   };
 }
 
@@ -162,27 +166,50 @@ export function estacoesDaPrancha(P, { eps, pontas = [8, 70], ajuste = [], vaoMa
   });
 }
 
+/* Os níveis de cada seção, do fundo ao eixo: soleira, `FRACOES` entre a soleira e a cintura, a cintura, `CABINE` entre a cintura e a quina, e a quina.
+   Mais níveis na cabine e na quina seguram o contorno do teto e das colunas com menos estações. */
 const FRACOES = [0.25, 0.55, 0.83];
-/** A seção de uma estação: [soleira, baixo, meio, vinco, cintura, quina] como [x, y], e o y do eixo. */
-function secaoDaEstacao(P, { z, B, T, kx = 1, alvo }) {
+const CABINE = [0.5];
+const niveisDe = (cfg) => ({ baixo: cfg.fracoes ?? FRACOES, cabine: cfg.cabine ?? CABINE });
+
+/** A seção de uma estação: [soleira, ...abaixo da cintura, cintura, ...cabine, quina] como [x, y], e o y do eixo. */
+function secaoDaEstacao(P, { z, B, T, kx = 1, alvo }, niv = niveisDe({})) {
   const zr = alvo?.z ?? z;
   const cinY = P.cintura ? P.cintura(zr) : B + 0.85 * (T - B);
   const cin = Math.min(cinY, B + 0.96 * (T - B));
-  const ys = [B, ...FRACOES.map((f) => B + f * (cin - B)), cin, T - Math.min(17, 0.5 * (T - cin))];
+  const quina = T - Math.min(17, 0.5 * (T - cin));
+  const ys = [B, ...niv.baixo.map((f) => B + f * (cin - B)), cin, ...niv.cabine.map((f) => cin + f * (quina - cin)), quina];
   const W = P.W(zr);
   const s = ys.map((y) => [Math.max(30, Math.min(W, P.hf(y))) * kx, y]);
-  return { s, eixo: T };
+  return { s, eixo: T, iCintura: 1 + niv.baixo.length, iVinco: niv.baixo.length, iQuina: ys.length - 1 };
 }
 
 /* ---------- passos ---------- */
 const CONTORNO_RETO = (pts) => ({ inicio: [m(pts[0][0]), m(pts[0][1])], trechos: [...pts.slice(1), pts[0]].map(([a, b]) => ({ reto: [m(a), m(b)] })) });
 
+/** A gaiola por estações com os níveis de `niveisDe`: o `gaiola` do carro-comum fixa 6 níveis e serve ao n2 e ao n3. */
 function gaiolaDas(P, cfg, estacoes) {
-  const T = {
-    estacoes: estacoes.map((e, i) => { const { s, eixo } = secaoDaEstacao(P, e); return { nome: `e${i}`, z: e.z, s: [...s, eixo] }; }),
-    vincos: cfg.vincos ?? { lateral: 1, cintura: 0.28, quina: 0.14 },
-  };
-  return gaiola(T);
+  const niv = niveisDe(cfg);
+  const vincos = cfg.vincos ?? { lateral: 1, cintura: 0.28, quina: 0.14 };
+  let info;
+  const ests = estacoes.map((e, i) => {
+    const { s, eixo, ...r } = secaoDaEstacao(P, e, niv);
+    info = r;
+    const pts = [[0, s[0][1]], ...s, [0, eixo]];
+    return { nome: `e${i}`, em: m(e.z), colunas: pts.map((q, j) => ({ nome: `c${j}`, em: [m(q[0]), m(q[1]), 0] })) };
+  });
+  const g = gaiolaPorEstacoes({
+    eixo: 'z', simetria: 'x', estacoes: ests,
+    vincos: [
+      { nome: 'vincoLateral', coluna: `c${info.iVinco + 1}`, nitidez: vincos.lateral },
+      { nome: 'cintura', coluna: `c${info.iCintura + 1}`, nitidez: vincos.cintura },
+      { nome: 'quina', coluna: `c${info.iQuina + 1}`, nitidez: vincos.quina },
+    ],
+    niveis: 1,
+  });
+  const tampa = (e) => ests[0].colunas.map((c, j) => `${e}_c${j}`);
+  const faces = [...g.passo.faces, tampa(ests[0].nome).slice().reverse(), tampa(ests.at(-1).nome)];
+  return { pontos: g.pontos, passo: { ...g.passo, faces } };
 }
 
 const receitaDe = (PASSOS, TOPO, cfg) => ({ PASSOS, PARAMS: {}, TOPO, MATERIAIS: { ...(cfg.materiais ?? {}) }, meta: { nome: 'lataria-pela-prancha' } });
@@ -267,7 +294,20 @@ function topoDaChapa(P, cfg, estacoes) {
   for (let z = P.zMin; z < P.zMax; z += passo) fatias.push({ de: z, ate: z + passo });
   const ext = extensoesPorFatia(tris, 2, fatias);
   const tab = fatias.map((f, i) => [(f.de + f.ate) / 2, ext[i] ? ext[i].max[1] : -Infinity]).filter((p) => p[1] > -Infinity);
-  return (z) => interp(tab, z);
+  /* o topo na ombreira: o prisma do vão atravessa a largura, e onde o teto é mais baixo do que no eixo a lente apareceria por cima. Mede-se só onde |x| >= 85% da largura da cabine (a do quadro frontal à altura do teto). */
+  const tabO = [];
+  for (const f of fatias) {
+    const zc = (f.de + f.ate) / 2, lim = 0.85 * Math.min(P.W(zc), P.hf(interp(tab, zc) - 40));
+    let top = -Infinity;
+    for (const t of tris) {
+      if (Math.max(t[0][2], t[1][2], t[2][2]) < f.de || Math.min(t[0][2], t[1][2], t[2][2]) > f.ate) continue;
+      for (const q of recortarAoSlab(t, 2, f.de, f.ate)) if (Math.abs(q[0]) >= lim && q[1] > top) top = q[1];
+    }
+    if (top > -Infinity) tabO.push([zc, top]);
+  }
+  const topo = (z) => interp(tab, z);
+  topo.ombreira = (z) => (tabO.length ? interp(tabO, z) : topo(z));
+  return topo;
 }
 
 const zNaPonta = (P, lado) => (lado > 0 ? P.zMax : P.zMin);
@@ -289,8 +329,10 @@ export function montar(P, cfg, estacoes) {
   const lateral = P.vidros.filter((c) => c.vista === 'lateral');
   const emPlanta = P.vidros.filter((c) => c.vista === 'planta' && !lateral.some((l) => l.nome === c.nome));
   const vidroIds = [];
-  for (const c of cfg.sem?.includes('laterais') ? [] : lateral) {
-    const pts = reamostrarAnel(c.pts, 40).map(([z, y]) => [z, Math.min(y, topo(z) - (cfg.folgaDoVao ?? 4))]);
+  const lateraisPorPlaca = cfg.vidroLateral === 'placa';
+  for (const c of cfg.sem?.includes('laterais') || lateraisPorPlaca ? [] : lateral) {
+    const yMin = Math.min(...c.pts.map((p) => p[1]));
+    const pts = reamostrarAnel(c.pts, 40).map(([z, y]) => [z, Math.min(y, Math.max(cfg.vaoPelaOmbreira ? topo.ombreira(z) : topo(z), yMin + 60) - (cfg.folgaDoVao ?? 4))]);
     const idA = proximo();
     PASSOS.push(['aberturaPorContorno', { origemId: idA, chapa: corpo, vista: 'x', lente: true, recuoDaLente: m(cfg.recuoDaLente ?? 2), segmentosArco: 2, contorno: CONTORNO_RETO(reduzirAnel(pts, cfg.erroVidro ?? 1.5)) }]);
     corpo = { origem: { op: 'aberturaPorContorno', id: idA } };
@@ -325,13 +367,34 @@ export function montar(P, cfg, estacoes) {
   /* vidros vistos de cima (para-brisa, vidro traseiro): a `aberturaPorContorno` recusa o contorno na vista y e a casca por interseção sai aberta (veja o plano);
      a placa é o contorno projetado na pele final da chapa (`conformarNaChapa`), `espessuraVidro` mm de espessura, a `sobraVidro` mm para fora da pele. */
   const placas = [];
+  /* cada placa: o contorno, a vista e o lado de onde se olha. O vidro lateral por placa vai nos dois lados (vista x, sentido + e -); o de topo, pela prancha frontal ou traseira (vista z) quando há. */
+  const itensDePlaca = [];
+  if (lateraisPorPlaca) for (const c of lateral) for (const sentido of ['+', '-']) itensDePlaca.push({ nome: c.nome, vista: 'x', sentido, contorno: reduzirAnel(c.pts.map(([zz, y]) => [y, zz]), cfg.erroVidro ?? 1.5).map(([u, v]) => [m(u), m(v)]) });
   for (const c of emPlanta) {
+    const z = P.vidrosZ?.find((v) => v.nome === c.nome && !cfg.vidrosPelaPlanta?.includes(c.nome));
+    /* numa perua o vidro de trás é quase vertical e o para-brisa é inclinado: visto de cima o contorno escorrega pelo teto; a prancha frontal ou traseira dá o contorno na vista z */
+    itensDePlaca.push(z
+      ? { nome: c.nome, vista: 'z', sentido: z.sentido, contorno: reduzirAnel(z.pts, cfg.erroVidro ?? 1.5).map(([u, v]) => [m(u), m(v)]) }
+      : { nome: c.nome, vista: 'y', sentido: '+', contorno: reduzirAnel(c.pts.map(([zz, x]) => [x, zz]), 1.5).map(([u, v]) => [m(u), m(v)]) });
+  }
+  for (const { nome, vista, sentido, contorno } of itensDePlaca) {
     const idPl = proximo();
-    const r = conformarNaChapa({
-      malha: { passos: PASSOS.slice(), origem: corpo.origem, topo: g.pontos }, unidade: 'm', vista: 'y', sentido: '+',
-      contorno: reduzirAnel(c.pts.map(([z, x]) => [x, z]), 1.5).map(([u, v]) => [m(u), m(v)]),
-      espessuraMm: cfg.espessuraVidro ?? 8, deslocamentoMm: cfg.sobraVidro ?? 1, gradeMm: cfg.gradeVidro ?? 600, amostragemMm: cfg.amostragemVidro ?? 200, nome: c.nome, parte: false, origemId: idPl,
-    });
+    const c = { nome };
+    const z = { sentido };
+    /* a pele arredondada pode ficar uns milímetros dentro do contorno da prancha: o contorno encolhe para o centro, em passos de 1,5%, até caber na pele */
+    const cx = contorno.reduce((q, p) => q + p[0], 0) / contorno.length, cy = contorno.reduce((q, p) => q + p[1], 0) / contorno.length;
+    let r, ultimo;
+    for (let k = 0; k < 12 && !r; k += 1) {
+      const f = (vista === 'z' ? (cfg.encolheVidroZ ?? 1) : 1) - 0.02 * k;
+      try {
+        r = conformarNaChapa({
+          malha: { passos: PASSOS.slice(), origem: corpo.origem, topo: g.pontos }, unidade: 'm', vista, sentido: z ? z.sentido : '+',
+          contorno: contorno.map(([u, v]) => [cx + (u - cx) * f, cy + (v - cy) * f]),
+          espessuraMm: cfg.espessuraVidro ?? 8, deslocamentoMm: cfg.sobraVidro ?? 1, gradeMm: cfg.gradeVidro ?? 600, amostragemMm: cfg.amostragemVidro ?? 200, nome: c.nome, parte: false, origemId: idPl,
+        });
+      } catch (e) { ultimo = e; if (!/não atingiu a malha-alvo|rasante/.test(e.message)) throw e; }
+    }
+    if (!r) throw ultimo;
     PASSOS.push(...r.passos);
     placas.push({ nome: c.nome, id: idPl });
   }

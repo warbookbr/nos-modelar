@@ -32,5 +32,5 @@ A lataria sai de `rascunho-jogo/lataria-pela-prancha.mjs` (`gerarLataria`), não
 - Faça o n1 primeiro e só passe para n2 e n3 depois de olhar o n1.
 - Gere com `rascunho-jogo/prancha.mjs` o close (modo prancha) e as vistas lateral e frontal ortográficas, e compare a lateral do n1 com `procedural/pecas/carro-quadrado/referencias/lateral.prancha.svg` (converta para png se precisar). A silhueta lateral tem de bater.
 - Gere a câmera do jogo (modo cena, distância 40, fov 30, 1280x720) com os três lado a lado e confirme que se distinguem.
-- Teto por carro: 2.500 triângulos e 70 KB. Pegada comum: 1,67 × 4,05 m (n2 e n3 podem ser mais curtos; a pegada declarada é a maior).
+- Teto por carro: 4.500 triângulos e 110 KB. Pegada comum: 1,67 × 4,05 m (n2 e n3 podem ser mais curtos; a pegada declarada é a maior).
 - Exporte com `--sem-normais=quebras`, `--frente=+z`, `--origem=chao` e a paleta v2.

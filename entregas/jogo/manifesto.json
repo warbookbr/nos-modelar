@@ -296,9 +296,9 @@
     {
       "peca": "jogo-carro-n1",
       "receita": "procedural/pecas/jogo-carro-n1/receita.js",
-      "commit": "3a6a818cb8e476d0013f313c713c1831c14e9fa3",
-      "triangulos": 2928,
-      "kb": 57.97,
+      "commit": "2de8e5a32a798f26fbc4a6de565320cbc09b9930",
+      "triangulos": 4296,
+      "kb": 77.19,
       "cores": [
         "#2C2B2D",
         "#2E4C80",

@@ -62,7 +62,7 @@ O GLB sem normais custa cerca de 25 bytes por triângulo mais uns 400 bytes por 
 | Vizinha chique | 2.000 | 60 |
 | Móvel ou eletrodoméstico | 700 | 25 |
 | Carrinho de mercado | 2.500 | 70 |
-| Carro | 1.500 | 45 |
+| Carro | 4.500 | 110 |
 | Árvore | 400 | 15 |
 | Arbusto | 150 | 7 |
 | Módulo de cerca ou portão | 200 | 10 |

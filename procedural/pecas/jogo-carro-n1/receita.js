@@ -9,6 +9,7 @@ import { gerarLataria } from '../../../rascunho-jogo/lataria-pela-prancha.mjs';
 import { ESPEC as lateral } from '../carro-quadrado/referencias/lateral.prancha.mjs';
 import { ESPEC as superior } from '../carro-quadrado/referencias/superior.prancha.mjs';
 import { ESPEC as frontal } from '../carro-quadrado/referencias/frontal.prancha.mjs';
+import { ESPEC as traseira } from '../carro-quadrado/referencias/traseira.prancha.mjs';
 
 export const MATERIAIS = {
   bege: { tipo: 'liso', cor: '#D3C2A3' }, carvao: { tipo: 'liso', cor: '#2C2B2D' }, terra: { tipo: 'liso', cor: '#76583F' }, 'azul-escuro': { tipo: 'liso', cor: '#2E4C80' },
@@ -17,19 +18,24 @@ export const MATERIAIS = {
 
 export const CONFIG = {
   materiais: MATERIAIS,
-  orcamento: { triangulos: 3000 },
-  eps: [250],
-  refinos: 5,
+  orcamento: { triangulos: 4500 },
+  eps: [100],
+  refinos: 8,
   refino: 8,
   refinoDist: 70,
   vaoMax: 1200,
   voltas: 4,
   cores: { corpo: 'bege', vidro: 'carvao', forro: 'carvao', pneu: 'carvao', cubo: 'terra', paraChoque: 'carvao' },
-  rodaLados: 10,
-  arcoErro: 6,
-  erroVidro: 3,
+  rodaLados: 16,
+  arcoErro: 3,
+  erroVidro: 1.5,
+  vidroLateral: 'placa',
+  encolheVidroZ: 0.93,
+  sobraVidro: 8,
+  gradeVidro: 200,
+  amostragemVidro: 100,
   /* o para-choque dianteiro caído: a faixa gira 4 graus em torno do eixo z */
-  paraChoques: { dianteiro: { giro: -4 }, traseiro: {} },
+  paraChoques: { dianteiro: { altura: 140, giro: -4 }, traseiro: { altura: 140 } },
   luzes: [
     { nome: 'farolE', lado: 'frente', x: -480, y: 640, larg: 250, alt: 130, prof: 40, cor: 'amarelo' },
     { nome: 'farolD', lado: 'frente', x: 480, y: 640, larg: 250, alt: 130, prof: 40, cor: 'amarelo' },
@@ -38,11 +44,11 @@ export const CONFIG = {
   ],
   rack: { x: 380, y: 1405, raio: 18, z0: -1250, z1: 250, travessas: [-1150, -500, 100], cor: 'carvao' },
   /* o para-lama dianteiro direito trocado, em azul-escuro: as faces da chapa dessa região que olham para +x */
-  pinturas: [{ min: [600, 360, 800], max: [900, 900, 1700], cor: 'azul-escuro' }],
+  pinturas: [{ min: [600, 255, 800], max: [900, 960, 2040], cor: 'azul-escuro' }],
 };
 
 let gerado;
-const lataria = () => (gerado ??= gerarLataria({ lateral, superior, frontal }, CONFIG));
+const lataria = () => (gerado ??= gerarLataria({ lateral, superior, frontal, traseira }, CONFIG));
 
 const receita = {
   meta: { nome: 'jogo-carro-n1', desc: 'perua quadrada velha de duas portas, bege desbotado, para-lama azul trocado e para-choque torto, gerada pelas pranchas do carro-quadrado' },
