@@ -136,6 +136,87 @@
       ]
     },
     {
+      "peca": "jogo-casa-jogador",
+      "receita": "procedural/pecas/jogo-casa-jogador/receita.js",
+      "commit": "49050919cd953544cb56fc64d7268cc2e0198dad",
+      "triangulos": 708,
+      "kb": 29.01,
+      "cores": [
+        "#634632",
+        "#966A4A",
+        "#C49A72",
+        "#CFCAC1",
+        "#D3C2A3",
+        "#E9E0CE"
+      ],
+      "partes": [
+        "baseDir",
+        "baseEsq",
+        "baseFrenteA",
+        "baseFrenteB",
+        "baseFundo",
+        "batenteBanhoDir",
+        "batenteBanhoEsq",
+        "batenteEntradaDir",
+        "batenteEntradaEsq",
+        "divisoriaLeste",
+        "divisoriaSulA",
+        "divisoriaSulB",
+        "esqA",
+        "esqB",
+        "esqPeitoral",
+        "esqVerga",
+        "folhaBanho",
+        "folhaEntrada",
+        "fundoA",
+        "fundoB",
+        "fundoPeitoral",
+        "fundoVerga",
+        "molduraBaixo",
+        "molduraCima",
+        "molduraCruz",
+        "molduraDir",
+        "molduraEsq",
+        "muretaDireita",
+        "muretaFrenteA",
+        "muretaFrenteB",
+        "piso",
+        "pisoBanheiro",
+        "rodapeEsq",
+        "rodapeFundoA",
+        "rodapeFundoB",
+        "vergaBanho",
+        "vergaEntrada"
+      ],
+      "ancoras": [
+        "ancora-cama",
+        "ancora-fogao",
+        "ancora-geladeira",
+        "ancora-mesa",
+        "ancora-porta",
+        "ancora-telhado"
+      ]
+    },
+    {
+      "peca": "jogo-casa-jogador-telhado",
+      "receita": "procedural/pecas/jogo-casa-jogador-telhado/receita.js",
+      "commit": "49050919cd953544cb56fc64d7268cc2e0198dad",
+      "triangulos": 96,
+      "kb": 3.41,
+      "cores": [
+        "#86453A",
+        "#B05E48"
+      ],
+      "partes": [
+        "aguas",
+        "cumeeira",
+        "forro"
+      ],
+      "ancoras": [
+        "ancora-assento"
+      ]
+    },
+    {
       "peca": "jogo-gondola",
       "receita": "procedural/pecas/jogo-gondola/receita.js",
       "commit": "0042ca13d070aba48cd20399683ed003485cb1b3",
