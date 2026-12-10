@@ -123,7 +123,7 @@
   },
   {
    "id": "caminho",
-   "peca": "calcada.glb",
+   "peca": "caminho.glb",
    "pos": [
     -2.5,
     0,
@@ -132,7 +132,7 @@
    "rotY": 0,
    "tamanho": [
     1.2,
-    0.05,
+    0.07,
     6.7
    ],
    "nota": "caminho de pedra da porta ao portão",
@@ -149,7 +149,7 @@
    "rotY": 0,
    "tamanho": [
     2.4,
-    0.35,
+    0.32,
     1.2
    ],
    "grupo": "casa"
@@ -165,7 +165,7 @@
    "rotY": 0,
    "tamanho": [
     2.4,
-    0.6,
+    0.52,
     1.2
    ],
    "nota": "com horta; mesma pegada do vazio para o jogo trocar",
@@ -1416,7 +1416,7 @@
    "rotY": 0,
    "tamanho": [
     20,
-    0.05,
+    0.168,
     16
    ],
    "nota": "grama do lote inteiro do jogador",
@@ -1551,7 +1551,7 @@
    "rotY": 0,
    "tamanho": [
     4.0,
-    0.05,
+    0.063,
     6.0
    ],
    "grupo": "rua"
@@ -1583,7 +1583,7 @@
    "rotY": 0,
    "tamanho": [
     4.0,
-    0.05,
+    0.063,
     6.0
    ],
    "grupo": "rua"
@@ -1615,7 +1615,7 @@
    "rotY": 0,
    "tamanho": [
     4.0,
-    0.05,
+    0.063,
     6.0
    ],
    "grupo": "rua"
@@ -1647,7 +1647,7 @@
    "rotY": 0,
    "tamanho": [
     4.0,
-    0.05,
+    0.063,
     6.0
    ],
    "grupo": "rua"
@@ -1679,7 +1679,7 @@
    "rotY": 0,
    "tamanho": [
     4.0,
-    0.05,
+    0.063,
     6.0
    ],
    "grupo": "rua"
@@ -1711,7 +1711,7 @@
    "rotY": 0,
    "tamanho": [
     4.0,
-    0.05,
+    0.063,
     6.0
    ],
    "grupo": "rua"
@@ -1743,7 +1743,7 @@
    "rotY": 0,
    "tamanho": [
     4.0,
-    0.05,
+    0.063,
     6.0
    ],
    "grupo": "rua"
@@ -1775,7 +1775,7 @@
    "rotY": 0,
    "tamanho": [
     4.0,
-    0.05,
+    0.063,
     6.0
    ],
    "grupo": "rua"
@@ -1807,7 +1807,7 @@
    "rotY": 0,
    "tamanho": [
     4.0,
-    0.05,
+    0.063,
     6.0
    ],
    "grupo": "rua"
@@ -1839,7 +1839,7 @@
    "rotY": 0,
    "tamanho": [
     4.0,
-    0.05,
+    0.063,
     6.0
    ],
    "grupo": "rua"
@@ -1871,7 +1871,7 @@
    "rotY": 0,
    "tamanho": [
     4.0,
-    0.05,
+    0.063,
     6.0
    ],
    "grupo": "rua"
@@ -1903,7 +1903,7 @@
    "rotY": 0,
    "tamanho": [
     4.0,
-    0.05,
+    0.063,
     6.0
    ],
    "grupo": "rua"
@@ -1935,7 +1935,7 @@
    "rotY": 0,
    "tamanho": [
     4.0,
-    0.05,
+    0.063,
     6.0
    ],
    "grupo": "rua"
@@ -1967,7 +1967,7 @@
    "rotY": 0,
    "tamanho": [
     4.0,
-    0.05,
+    0.063,
     6.0
    ],
    "grupo": "rua"
@@ -1999,7 +1999,7 @@
    "rotY": 0,
    "tamanho": [
     4.0,
-    0.05,
+    0.063,
     6.0
    ],
    "grupo": "rua"
@@ -2031,7 +2031,7 @@
    "rotY": 0,
    "tamanho": [
     4.0,
-    0.05,
+    0.063,
     6.0
    ],
    "grupo": "rua"
@@ -2063,7 +2063,7 @@
    "rotY": 0,
    "tamanho": [
     4.0,
-    0.05,
+    0.063,
     6.0
    ],
    "grupo": "rua"
@@ -2095,7 +2095,7 @@
    "rotY": 0,
    "tamanho": [
     4.0,
-    0.05,
+    0.063,
     6.0
    ],
    "grupo": "rua"
@@ -2127,7 +2127,7 @@
    "rotY": 0,
    "tamanho": [
     4.0,
-    0.05,
+    0.063,
     6.0
    ],
    "grupo": "rua"
@@ -2159,7 +2159,7 @@
    "rotY": 0,
    "tamanho": [
     4.0,
-    0.05,
+    0.063,
     6.0
    ],
    "grupo": "rua"
@@ -2191,7 +2191,7 @@
    "rotY": 0,
    "tamanho": [
     4.0,
-    0.05,
+    0.063,
     6.0
    ],
    "grupo": "rua"
