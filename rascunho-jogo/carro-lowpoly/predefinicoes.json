@@ -1,0 +1,81 @@
+{
+  "sedan-classico": {
+    "descricao": "Reproduz de perto o sedã de caixa do acervo (procedural/pecas/carro-sedan-classico): 4400 x 1720 x 1523 mm, cabine longa que afunila, tomada de ar no capô, para-lamas salientes, aro de raios.",
+    "params": {
+      "traseira": "sedan",
+      "comprimento": 4400, "largura": 1720, "altura": 1523, "entreEixos": 2430, "balancoDianteiro": 951,
+      "alturaSoleira": 419, "alturaSoleiraTras": 460, "alturaCintura": 1000, "alturaCapo": 1000, "alturaNariz": 970, "capoRampa": 243,
+      "parabrisaPe": 1512, "parabrisaInclinacao": 37.9, "larguraColunaA": 92,
+      "colunaB": 2975, "larguraColunaB": 155, "colunaC": 3390,
+      "tetoFim": 3272, "vidroTraseiroInclinacao": 24.7, "chanfroDoTeto": 51,
+      "afunilamentoEstufa": 120, "ombro": 10, "moldura": 75, "tampaInicio": 3621, "caimentoDaTampa": 28,
+      "estreitamentoFrente": 90, "estreitamentoTras": 0,
+      "rodaDiametro": 728, "rodaLargura": 205, "rodaLados": 32, "rodaChanfro": 24, "folgaDaRoda": 40, "arcoLados": 12,
+      "aro": "raios", "cuboRaio": 62, "cuboLados": 16, "pneuFaceExterna": 910,
+      "alturaParaChoques": 745, "alturaParaChoqueBaixo": 413, "paraChoqueSalienciaFrente": 78, "paraChoqueSalienciaTras": 113, "raioParaChoque": 100,
+      "farolX0": 330, "farolX1": 760, "farolAltura": 190, "farolY1": 945, "farolEsp": 14,
+      "lanternaX0": 440, "lanternaX1": 840, "lanternaAltura": 110, "lanternaY1": 925, "lanternaEsp": 12,
+      "extras": {
+        "retrovisores": true,
+        "grade": { "meiaLargura": 283, "y0": 765, "y1": 935, "esp": 22 },
+        "paraLamas": { "saliencia": 75 },
+        "tomadaDeAr": { "inicio": 335, "fim": 1345, "altura": 98, "rampa": 100, "meiaLarguraFrente": 446, "meiaLarguraTras": 213 }
+      },
+      "cores": { "carroceria": "vermelho", "vidros": "carvao", "farois": "creme", "lanternas": "vermelho", "forro": "carvao", "grade": "carvao" }
+    }
+  },
+  "perua-quadrada": {
+    "descricao": "A perua quadrada do repositório (procedural/pecas/carro-quadrado): 4050 x 1620 x 1390 mm, entre-eixos 2360, pneu de 580, caixa alta, frente chata, vidro traseiro que desce até a traseira.",
+    "params": {
+      "traseira": "perua",
+      "comprimento": 4050, "largura": 1620, "altura": 1390, "entreEixos": 2360, "balancoDianteiro": 790,
+      "alturaSoleira": 255, "alturaSoleiraTras": 315, "alturaCintura": 935, "alturaCapo": 935, "alturaNariz": 765, "capoRampa": 1000,
+      "parabrisaPe": 1180, "parabrisaInclinacao": 50.4, "larguraColunaA": 100,
+      "colunaB": 2412, "larguraColunaB": 85, "colunaC": 3826, "larguraColunaC": 90,
+      "tetoFim": 3529, "vidroTraseiroInclinacao": 46,
+      "afunilamentoEstufa": 80, "ombro": 40, "moldura": 40,
+      "estreitamentoFrente": 60, "estreitamentoTras": 40,
+      "rodaDiametro": 580, "rodaLargura": 190, "rodaLados": 16, "folgaDaRoda": 60,
+      "aro": "cubo", "cuboRaio": 105,
+      "paraChoqueSalienciaFrente": 80, "paraChoqueSalienciaTras": 80,
+      "farolX0": 355, "farolX1": 605, "farolAltura": 130, "farolY1": 770,
+      "lanternaX0": 515, "lanternaX1": 605, "lanternaAltura": 200, "lanternaY1": 840,
+      "extras": { "retrovisores": true },
+      "cores": { "carroceria": "bege", "vidros": "carvao", "paraChoques": "carvao", "pneus": "carvao", "aros": "terra", "farois": "amarelo", "lanternas": "vermelho", "forro": "carvao" }
+    }
+  },
+  "hatch-compacto": {
+    "descricao": "Hatch compacto de duas portas, 1450 mm de altura: capô curto, traseira quase vertical, cintura baixa e vidros altos.",
+    "params": {
+      "traseira": "hatch",
+      "comprimento": 3900, "largura": 1660, "altura": 1450, "entreEixos": 2400, "balancoDianteiro": 700,
+      "alturaSoleira": 255, "alturaCintura": 920, "alturaCapo": 830, "alturaNariz": 760, "capoRampa": 220, "degrauDoCapo": 240,
+      "parabrisaPe": 1100, "parabrisaInclinacao": 55, "larguraColunaA": 90,
+      "colunaB": 2850, "larguraColunaB": 140, "larguraColunaC": 90,
+      "tetoFim": 3700, "vidroTraseiroInclinacao": 10,
+      "afunilamentoEstufa": 100, "ombro": 40, "moldura": 70,
+      "rodaDiametro": 580, "rodaLargura": 190, "rodaLados": 16, "folgaDaRoda": 55,
+      "aro": "cubo", "cuboRaio": 105,
+      "extras": { "retrovisores": true },
+      "cores": { "carroceria": "azul-escuro", "vidros": "carvao", "paraChoques": "carvao", "pneus": "carvao", "aros": "cinza-cubo", "farois": "amarelo", "lanternas": "vermelho" }
+    }
+  },
+  "hatch-moderno": {
+    "descricao": "Hatch moderno, 1400 mm de altura: para-brisa mais deitado, cintura mais alta, vidros finos, faróis rasgados e lanternas em tira.",
+    "params": {
+      "traseira": "hatch",
+      "comprimento": 4100, "largura": 1700, "altura": 1400, "entreEixos": 2500, "balancoDianteiro": 800,
+      "alturaSoleira": 255, "alturaCintura": 960, "alturaCapo": 860, "alturaNariz": 790, "capoRampa": 260, "degrauDoCapo": 260,
+      "parabrisaPe": 1250, "parabrisaInclinacao": 62, "larguraColunaA": 90,
+      "colunaB": 2900, "larguraColunaB": 130, "larguraColunaC": 90,
+      "tetoFim": 3750, "vidroTraseiroInclinacao": 28,
+      "afunilamentoEstufa": 130, "ombro": 40, "moldura": 55,
+      "rodaDiametro": 600, "rodaLargura": 200, "rodaLados": 16, "folgaDaRoda": 50,
+      "aro": "cubo", "cuboRaio": 110,
+      "farolAltura": 60, "farolX0": 150, "farolX1": 770, "farolY1": 820,
+      "lanternaAltura": 60, "lanternaX0": 100, "lanternaX1": 760, "lanternaY1": 900,
+      "extras": { "retrovisores": true },
+      "cores": { "carroceria": "branco-quente", "teto": "carvao", "vidros": "carvao", "paraChoques": "carvao", "pneus": "carvao", "aros": "cinza-cubo", "farois": "branco-vivo", "lanternas": "vermelho" }
+    }
+  }
+}
