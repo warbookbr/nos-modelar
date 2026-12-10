@@ -91,9 +91,36 @@ export function partesDaCasa(T) {
   return A;
 }
 
-/* Arestas de cima arredondadas (raio da TABELA, 2 painéis) nas partes longas que ficam à vista: piso, paredes inteiras, muretas e meias-paredes.
- * As duas arestas longas do topo; as pontas ficam vivas porque encostam em outra parte. */
+/* Arestas arredondadas (2 ou 3 painéis, faces `liso`). Partes longas à vista: as duas arestas longas do topo, com o raio da TABELA. Batentes e molduras: as arestas que dão
+ * para o vão ou para dentro do cômodo, escolhidas pela normal da aresta (bissetriz das duas faces), com raio menor. As pontas e o que encosta em outra parte ficam vivos. */
 const ARREDONDA = /^(piso$|fundoA|fundoB|esqA|esqB|muretaDireita|muretaFrenteA|muretaFrenteB|divisoria)/;
+const ARESTAS = {
+  batenteEntradaEsq: { r: 30, n: [[1, 0, 1], [1, 0, -1]] },
+  batenteEntradaDir: { r: 30, n: [[-1, 0, 1], [-1, 0, -1]] },
+  vergaEntrada: { r: 30, n: [[0, -1, 1], [0, -1, -1]] },
+  batenteBanhoEsq: { r: 30, n: [[1, 0, 1], [1, 0, -1]] },
+  batenteBanhoDir: { r: 30, n: [[-1, 0, 1], [-1, 0, -1]] },
+  vergaBanho: { r: 30, n: [[0, -1, 1], [0, -1, -1]] },
+  molduraBaixo: { r: 25, n: [[0, 1, 1], [0, 1, -1]] },
+  molduraCima: { r: 25, n: [[0, -1, 1], [0, -1, -1]] },
+  molduraEsq: { r: 25, n: [[1, 0, 1], [1, 0, -1]] },
+  molduraDir: { r: 25, n: [[-1, 0, 1], [-1, 0, -1]] },
+  molduraCruz: { r: 25, n: [[1, 0, 1], [1, 0, -1], [-1, 0, 1], [-1, 0, -1]] },
+};
+
+/* A aresta entre duas faces de uma caixa: a normal da primeira face não nula de `dir` e o extremo da segunda (a aresta fica no plano máximo ou mínimo daquele eixo). */
+function ondeDaAresta(dir) {
+  const eixos = ['x', 'y', 'z']; const k = dir.map((v, i) => (v !== 0 ? i : -1)).filter((i) => i >= 0);
+  const [a, b] = k; const normal = [0, 0, 0]; normal[a] = dir[a];
+  return { alvo: 'aresta', normal: { dir: normal, ate: 5 }, extremo: { eixo: eixos[b], lado: dir[b] > 0 ? 'max' : 'min' } };
+}
+
+function arestasDe(p, T) {
+  if (ARESTAS[p.nome]) return { r: ARESTAS[p.nome].r, n: ARESTAS[p.nome].n };
+  if (!ARREDONDA.test(p.nome)) return null;
+  const longoX = (p.x[1] - p.x[0]) >= (p.z[1] - p.z[0]);
+  return { r: T.raio, n: longoX ? [[0, 1, 1], [0, 1, -1]] : [[1, 1, 0], [-1, 1, 0]] };
+}
 
 export function gerarPassos(T) {
   const passos = [];
@@ -103,11 +130,11 @@ export function gerarPassos(T) {
     const dim = { origemId: id, larg: m(x1 - x0), alt: m(y1 - y0), prof: m(z1 - z0), em: [m((x0 + x1) / 2), m(y0), m((z0 + z1) / 2)] };
     passos.push(['cubo', dim]);
     const origens = [{ op: 'cubo', id }];
-    if (ARREDONDA.test(p.nome)) {
-      const eixo = (x1 - x0) >= (z1 - z0) ? 'z' : 'x';
-      ['max', 'min'].forEach((lado, k) => {
+    const ar = arestasDe(p, T);
+    if (ar) {
+      ar.n.forEach((dir, k) => {
         const oid = id * 100 + k + 1;
-        passos.push(['arredondarAresta', { origemId: oid, sel: { origem: { op: 'cubo', id }, onde: { alvo: 'aresta', normal: { dir: [0, 1, 0], ate: 5 }, extremo: { eixo, lado } } }, raio: m(T.raio), paineis: T.paineis }]);
+        passos.push(['arredondarAresta', { origemId: oid, sel: { origem: { op: 'cubo', id }, onde: ondeDaAresta(dir) }, raio: m(ar.r), paineis: T.paineis }]);
         origens.push({ op: 'arredondarAresta', id: oid });
       });
     }
@@ -204,7 +231,7 @@ const receita = {
     objeto: 'casa de 7000 por 5500 mm, pé-direito de 2600 mm, cômodo principal mais banheiro, paredes de trás e esquerda inteiras, muretas de 500 mm na frente e na direita, entrada de 1000 por 2100 mm com folha',
     referencias: ['referencias/alvo.md'],
     escala: { medida: 'pé-direito', milimetros: 2600 },
-    partes: PARTES0.map((p) => ({ nome: p.nome, forma: p.forma, tecnica: ARREDONDA.test(p.nome) ? 'arredondarAresta' : 'cubo' })),
+    partes: PARTES0.map((p) => ({ nome: p.nome, forma: p.forma, tecnica: arestasDe(p, TABELA) ? 'arredondarAresta' : 'cubo' })),
     criteriosDeReprovacao: ['planta diferente de 7000 por 5500 mm', 'parede da frente ou da direita mais alta que a mureta', 'cor fora da paleta v2', 'parte aberta ou que atravessa outra', 'móvel modelado dentro da casa'],
   },
   contatos: CONTATOS,

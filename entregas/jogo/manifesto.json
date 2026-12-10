@@ -138,9 +138,9 @@
     {
       "peca": "jogo-casa-jogador",
       "receita": "procedural/pecas/jogo-casa-jogador/receita.js",
-      "commit": "1f128ce22d27021e3d9f71f5cc8323c85b7f7e62",
-      "triangulos": 708,
-      "kb": 38.1,
+      "commit": "b68b6dc595f6bd9d48d58978bd7491454c1564bb",
+      "triangulos": 996,
+      "kb": 43.76,
       "cores": [
         "#634632",
         "#966A4A",
@@ -198,9 +198,45 @@
       ]
     },
     {
+      "peca": "jogo-casa-jogador-fachada",
+      "receita": "procedural/pecas/jogo-casa-jogador-fachada/receita.js",
+      "commit": "b68b6dc595f6bd9d48d58978bd7491454c1564bb",
+      "triangulos": 672,
+      "kb": 26.13,
+      "cores": [
+        "#966A4A",
+        "#E9E0CE"
+      ],
+      "partes": [
+        "direitaA",
+        "direitaB",
+        "direitaPeitoral",
+        "direitaVerga",
+        "frenteA",
+        "frenteB",
+        "frenteC",
+        "frentePeitoral",
+        "frenteSobrePorta",
+        "frenteVerga",
+        "molduraDireitaBaixo",
+        "molduraDireitaCima",
+        "molduraDireitaCruz",
+        "molduraDireitaDir",
+        "molduraDireitaEsq",
+        "molduraFrenteBaixo",
+        "molduraFrenteCima",
+        "molduraFrenteCruz",
+        "molduraFrenteDir",
+        "molduraFrenteEsq"
+      ],
+      "ancoras": [
+        "ancora-assento"
+      ]
+    },
+    {
       "peca": "jogo-casa-jogador-telhado",
       "receita": "procedural/pecas/jogo-casa-jogador-telhado/receita.js",
-      "commit": "1f128ce22d27021e3d9f71f5cc8323c85b7f7e62",
+      "commit": "b68b6dc595f6bd9d48d58978bd7491454c1564bb",
       "triangulos": 96,
       "kb": 4.07,
       "cores": [
@@ -219,7 +255,7 @@
     {
       "peca": "jogo-cerca",
       "receita": "procedural/pecas/jogo-cerca/receita.js",
-      "commit": "1f128ce22d27021e3d9f71f5cc8323c85b7f7e62",
+      "commit": "b68b6dc595f6bd9d48d58978bd7491454c1564bb",
       "triangulos": 176,
       "kb": 9.04,
       "cores": [
@@ -243,7 +279,7 @@
     {
       "peca": "jogo-cerca-canto",
       "receita": "procedural/pecas/jogo-cerca-canto/receita.js",
-      "commit": "1f128ce22d27021e3d9f71f5cc8323c85b7f7e62",
+      "commit": "b68b6dc595f6bd9d48d58978bd7491454c1564bb",
       "triangulos": 32,
       "kb": 1.92,
       "cores": [
@@ -259,7 +295,7 @@
     {
       "peca": "jogo-geladeira-nova",
       "receita": "procedural/pecas/jogo-geladeira-nova/receita.js",
-      "commit": "1f128ce22d27021e3d9f71f5cc8323c85b7f7e62",
+      "commit": "b68b6dc595f6bd9d48d58978bd7491454c1564bb",
       "triangulos": 372,
       "kb": 13.54,
       "cores": [
@@ -283,7 +319,7 @@
     {
       "peca": "jogo-geladeira-velha",
       "receita": "procedural/pecas/jogo-geladeira-velha/receita.js",
-      "commit": "1f128ce22d27021e3d9f71f5cc8323c85b7f7e62",
+      "commit": "b68b6dc595f6bd9d48d58978bd7491454c1564bb",
       "triangulos": 508,
       "kb": 17.68,
       "cores": [
@@ -360,7 +396,7 @@
     {
       "peca": "jogo-portao",
       "receita": "procedural/pecas/jogo-portao/receita.js",
-      "commit": "1f128ce22d27021e3d9f71f5cc8323c85b7f7e62",
+      "commit": "b68b6dc595f6bd9d48d58978bd7491454c1564bb",
       "triangulos": 192,
       "kb": 9.95,
       "cores": [

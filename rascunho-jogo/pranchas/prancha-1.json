@@ -12,9 +12,18 @@
    ]
   },
   {
-   "rotulo": "casa com telhado",
+   "rotulo": "casa com fachada e telhado",
+   "sub": "o jogo liga fachada e telhado juntos",
    "glbs": [
     "/home/user/wt-rascunho/entregas/jogo/casa-jogador.glb",
+    {
+     "arq": "/home/user/wt-rascunho/entregas/jogo/casa-jogador-fachada.glb",
+     "pos": [
+      0,
+      0.6,
+      0.125
+     ]
+    },
     {
      "arq": "/home/user/wt-rascunho/entregas/jogo/casa-jogador-telhado.glb",
      "pos": [

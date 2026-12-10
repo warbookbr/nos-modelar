@@ -1438,6 +1438,23 @@
    "nota": "dobradiça em x = -3,0, alinhado à porta da casa"
   },
   {
+   "id": "fachada",
+   "peca": "casa-jogador-fachada.glb",
+   "pos": [
+    -4.5,
+    0.6,
+    -4.125
+   ],
+   "rotY": 0,
+   "tamanho": [
+    7.0,
+    2.1,
+    5.25
+   ],
+   "nota": "parte de cima das paredes da frente e da direita; o jogo liga junto com o telhado e esconde quando olha para dentro",
+   "grupo": "casa"
+  },
+  {
    "id": "telhado",
    "peca": "casa-jogador-telhado.glb",
    "pos": [
