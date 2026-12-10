@@ -1,0 +1,767 @@
+{
+  "formato": "mecanifica.rodada-de-modelagem",
+  "versao": 1,
+  "peca": "jogo-carrinho",
+  "numero": 2,
+  "medidas": {
+    "passou": true,
+    "relatorio": "descrever (veredito), guarda:acervo, guarda:referencial, promessas medidas: ok",
+    "faces": 292,
+    "segundos": 0.48,
+    "cachePorPasso": {
+      "recomecouDoPasso": 0,
+      "total": 82
+    }
+  },
+  "veredito": {
+    "formato": "mecanifica.veredito-de-forma",
+    "versao": 1,
+    "alvo": "sem alvo: a receita não refina um esboço aprovado e o pedido não traz imagem de referência",
+    "nota": 6,
+    "defeitos": [
+      {
+        "parte": "painelDireita",
+        "tipo": "comprimento",
+        "onde": "janela passante, largura e altura",
+        "sentido": "menor",
+        "evidencia": "mesma janela vista alinhada à da esquerda na direita e na traseira: cerca de 540 por 240 mm contra 560 por 260 prometidos"
+      },
+      {
+        "parte": "painelEsquerda",
+        "tipo": "comprimento",
+        "onde": "janela passante, largura e altura",
+        "sentido": "menor",
+        "evidencia": "direita, escala 1,065 px/mm: janela x 235-811 e y 519-775, cerca de 540 por 240 mm contra 560 por 260 prometidos"
+      },
+      {
+        "parte": "painelFrente",
+        "tipo": "superficie",
+        "onde": "junta vertical com painelEsquerda e cantos superiores do cesto",
+        "sentido": "anguloso",
+        "evidencia": "isometrica: entalhe em V em (655,232), (55,510), (1035,402) e linha dupla em x≈430 e x≈1032; superior: entalhes diagonais nos 4 cantos"
+      }
+    ],
+    "observacao": "Proporção, posição da alça e o chassi com garfos conferem com o prometido; o que pesou foi a junta em V entre painéis e a janela das laterais menor que a prometida."
+  },
+  "partes": [
+    {
+      "nome": "fundo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "painelFrente",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "painelTraseira",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "painelEsquerda",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "painelDireita",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "longarinaEsquerda",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "longarinaDireita",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "montanteFe",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "montanteFd",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "montanteTe",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "montanteTd",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "suporteFe",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "suporteFd",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "suporteTe",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "suporteTd",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "rodaFe",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "rodaFd",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "rodaTe",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "rodaTd",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "garfoFe",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "garfoFd",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "garfoTe",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "garfoTd",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "hasteEsquerda",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "hasteDireita",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "alca",
+      "confere": true,
+      "observacao": ""
+    }
+  ],
+  "atrito": [
+    "a extrusão com eixo z inverte o eixo v do perfil para -y, e a ficha da operação não diz"
+  ],
+  "notaDePassagem": "Juntas encostadas sem chanfro (cubo ou extrusão de planta chanfrada) para não formar V; o garfo em U passa 4 mm acima da roda para não a atravessar e encosta na face de fora dela. O alto garfo e o chassi em cubo cortaram o tamanho de 77,55 para 53,7 KB.",
+  "receita": {
+    "sha256": "sha256:c368e88584bfe65585a333d50bf335c591359ca55d675a1d32472cc2342841f5",
+    "fontes": "sha256:c368e88584bfe65585a333d50bf335c591359ca55d675a1d32472cc2342841f5",
+    "diferenca": {
+      "primeira": false,
+      "removidas": 33,
+      "acrescentadas": 69,
+      "linhas": [
+        {
+          "tipo": "-",
+          "linha": 5,
+          "texto": " * atrás. Sem marca nem texto, sem grade de arame. O exagero cartoon fica na espessura dos painéis e dos perfis e nos chanfros; a alça"
+        },
+        {
+          "tipo": "+",
+          "linha": 5,
+          "texto": " * atrás. Sem marca nem texto, sem grade de arame. O exagero cartoon fica na espessura dos painéis e dos perfis e nos cantos chanfrados dos painéis; as juntas encostadas são retas, sem chanfro nas faces que se tocam, e cada rodízio tem um garfo em U sobre e ao lado da roda; a alça"
+        },
+        {
+          "tipo": "-",
+          "linha": 19,
+          "texto": "  alca_altura_centro: 1000, alca_largura: 480, alca_secao: 36, alca_chanfro: 8,"
+        },
+        {
+          "tipo": "-",
+          "linha": 20,
+          "texto": "  chanfro_perfil: 5,"
+        },
+        {
+          "tipo": "+",
+          "linha": 19,
+          "texto": "  alca_altura_centro: 1000, alca_largura: 480, alca_secao: 36,"
+        },
+        {
+          "tipo": "+",
+          "linha": 20,
+          "texto": "  garfo_espessura: 10, garfo_folga_roda: 4, garfo_pe: 20,"
+        },
+        {
+          "tipo": "+",
+          "linha": 43,
+          "texto": "    /* Garfo do rodízio: uma ponte de espessura garfo_espessura sobre a roda, saindo da face de fora do suporte, e um braço que desce pela face de fora da roda. */"
+        },
+        {
+          "tipo": "+",
+          "linha": 44,
+          "texto": "    garfoBaseY: T.roda_raio * 2 + T.garfo_folga_roda,"
+        },
+        {
+          "tipo": "+",
+          "linha": 45,
+          "texto": "    garfoTopoY: T.roda_raio * 2 + T.garfo_folga_roda + T.garfo_espessura,"
+        },
+        {
+          "tipo": "+",
+          "linha": 46,
+          "texto": "    xGarfoDentro: 200 + T.perfil / 2,"
+        },
+        {
+          "tipo": "+",
+          "linha": 47,
+          "texto": "    xGarfoRoda: 200 + T.perfil / 2 + T.roda_largura,"
+        },
+        {
+          "tipo": "+",
+          "linha": 48,
+          "texto": "    xGarfoFora: 200 + T.perfil / 2 + T.roda_largura + T.garfo_espessura,"
+        },
+        {
+          "tipo": "-",
+          "linha": 46,
+          "texto": "const ID = { fundo: 1, frente: 2, traseira: 3, lateral: 4, janela: 6, longarina: 10, montante: 14, suporte: 20, roda: 30, haste: 40, alca: 50 };"
+        },
+        {
+          "tipo": "+",
+          "linha": 52,
+          "texto": "const ID = { fundo: 1, frente: 2, traseira: 3, lateral: 4, janela: 6, longarina: 10, montante: 14, suporte: 20, roda: 30, haste: 40, alca: 50, garfo: 60 };"
+        },
+        {
+          "tipo": "-",
+          "linha": 61,
+          "texto": "  const caixa = (id, nome, material, larg, alt, prof, x, y, z, chanfro) => {"
+        },
+        {
+          "tipo": "-",
+          "linha": 62,
+          "texto": "    const sel = { origem: { op: 'chamferBox', id } };"
+        },
+        {
+          "tipo": "-",
+          "linha": 63,
+          "texto": "    P.push(['chamferBox', { origemId: id, larg: m(larg), alt: m(alt), prof: m(prof), chanfro: m(chanfro), em: [m(x), m(y), m(z)] }]);"
+        },
+        {
+          "tipo": "+",
+          "linha": 67,
+          "texto": "  /* Sólido liso (sem chanfro) de base em y e centro em (x, z): as juntas encostadas ficam retas, sem o V que dois chanfros formam. */"
+        },
+        {
+          "tipo": "+",
+          "linha": 68,
+          "texto": "  const bloco = (id, nome, material, larg, alt, prof, x, y, z) => {"
+        },
+        {
+          "tipo": "+",
+          "linha": 69,
+          "texto": "    const sel = { origem: { op: 'cubo', id } };"
+        },
+        {
+          "tipo": "+",
+          "linha": 70,
+          "texto": "    P.push(['cubo', { origemId: id, larg: m(larg), alt: m(alt), prof: m(prof), em: [m(x), m(y), m(z)] }]);"
+        },
+        {
+          "tipo": "+",
+          "linha": 73,
+          "texto": "  /* Prisma de planta retangular com os quatro cantos verticais chanfrados (planta de oito lados), de faces de cima e de baixo planas. */"
+        },
+        {
+          "tipo": "+",
+          "linha": 74,
+          "texto": "  const planta = (larg, prof, c) => {"
+        },
+        {
+          "tipo": "+",
+          "linha": 75,
+          "texto": "    const x = m(larg) / 2, z = m(prof) / 2, k = m(c);"
+        },
+        {
+          "tipo": "+",
+          "linha": 76,
+          "texto": "    return [[-x + k, -z], [x - k, -z], [x, -z + k], [x, z - k], [x - k, z], [-x + k, z], [-x, z - k], [-x, -z + k]];"
+        },
+        {
+          "tipo": "+",
+          "linha": 77,
+          "texto": "  };"
+        },
+        {
+          "tipo": "+",
+          "linha": 78,
+          "texto": "  const prisma = (id, nome, material, perfil, alt, x, y, z) => {"
+        },
+        {
+          "tipo": "+",
+          "linha": 79,
+          "texto": "    const sel = { origem: { op: 'extrusao', id } };"
+        },
+        {
+          "tipo": "+",
+          "linha": 80,
+          "texto": "    P.push(['extrusao', { origemId: id, perfil, altura: m(alt), em: [m(x), m(y), m(z)] }]);"
+        },
+        {
+          "tipo": "+",
+          "linha": 81,
+          "texto": "    P.push(['parte', { nome, sel }], ['material', { sel, usa: material }]);"
+        },
+        {
+          "tipo": "+",
+          "linha": 82,
+          "texto": "  };"
+        },
+        {
+          "tipo": "-",
+          "linha": 68,
+          "texto": "  caixa(ID.fundo, 'fundo', 'azul', T.cesto_largura, T.fundo_espessura, T.cesto_comprimento, 0, D.fundoY, 0, T.painel_chanfro);"
+        },
+        {
+          "tipo": "-",
+          "linha": 69,
+          "texto": "  caixa(ID.frente, 'painelFrente', 'azul', T.cesto_largura, T.painel_altura, T.painel_espessura, 0, D.paredeY, D.zPainelFrente, T.painel_chanfro);"
+        },
+        {
+          "tipo": "-",
+          "linha": 70,
+          "texto": "  caixa(ID.traseira, 'painelTraseira', 'azul', T.cesto_largura, T.painel_altura, T.painel_espessura, 0, D.paredeY, -D.zPainelFrente, T.painel_chanfro);"
+        },
+        {
+          "tipo": "+",
+          "linha": 85,
+          "texto": "  prisma(ID.fundo, 'fundo', 'azul', planta(T.cesto_largura, T.cesto_comprimento, T.painel_chanfro), T.fundo_espessura, 0, D.fundoY, 0);"
+        },
+        {
+          "tipo": "+",
+          "linha": 86,
+          "texto": "  prisma(ID.frente, 'painelFrente', 'azul', planta(T.cesto_largura, T.painel_espessura, T.painel_chanfro), T.painel_altura, 0, D.paredeY, D.zPainelFrente);"
+        },
+        {
+          "tipo": "+",
+          "linha": 87,
+          "texto": "  prisma(ID.traseira, 'painelTraseira', 'azul', planta(T.cesto_largura, T.painel_espessura, T.painel_chanfro), T.painel_altura, 0, D.paredeY, -D.zPainelFrente);"
+        },
+        {
+          "tipo": "-",
+          "linha": 75,
+          "texto": "    P.push(['chamferBox', { origemId: chapa, larg: m(T.painel_espessura), alt: m(T.painel_altura), prof: m(D.lateralComprimento), chanfro: m(T.painel_chanfro), em: [m(s * D.xLateral), m(D.paredeY), 0] }]);"
+        },
+        {
+          "tipo": "+",
+          "linha": 92,
+          "texto": "    P.push(['extrusao', { origemId: chapa, perfil: { retangulo: { largura: m(T.painel_espessura), profundidade: m(D.lateralComprimento) } }, altura: m(T.painel_altura), em: [m(s * D.xLateral), m(D.paredeY), 0] }]);"
+        },
+        {
+          "tipo": "-",
+          "linha": 78,
+          "texto": "    P.push(['subtrair', { origemId: res, solidos: [{ origem: { op: 'chamferBox', id: chapa } }, { origem: { op: 'chamferBox', id: janela } }] }]);"
+        },
+        {
+          "tipo": "+",
+          "linha": 95,
+          "texto": "    P.push(['subtrair', { origemId: res, solidos: [{ origem: { op: 'extrusao', id: chapa } }, { origem: { op: 'chamferBox', id: janela } }] }]);"
+        },
+        {
+          "tipo": "-",
+          "linha": 83,
+          "texto": "    caixa(ID.longarina + i, `longarina${cap(lado(s))}`, 'cinza-claro', T.perfil, T.longarina_altura, D.longarinaComprimento, s * D.xLongarina, T.longarina_y, D.longarinaZ, T.chanfro_perfil);"
+        },
+        {
+          "tipo": "+",
+          "linha": 100,
+          "texto": "    bloco(ID.longarina + i, `longarina${cap(lado(s))}`, 'cinza-claro', T.perfil, T.longarina_altura, D.longarinaComprimento, s * D.xLongarina, T.longarina_y, D.longarinaZ);"
+        },
+        {
+          "tipo": "-",
+          "linha": 88,
+          "texto": "    caixa(ID.montante + i, `montante${cap(k)}`, 'cinza-claro', T.perfil, T.montante_altura, T.perfil, s * D.xLongarina, D.longarinaTopo, zM, T.chanfro_perfil);"
+        },
+        {
+          "tipo": "-",
+          "linha": 89,
+          "texto": "    caixa(ID.suporte + i, `suporte${cap(k)}`, 'cinza-claro', T.perfil, T.suporte_altura, T.suporte_comprimento, s * D.xLongarina, D.suporteBase, zS, T.chanfro_perfil);"
+        },
+        {
+          "tipo": "+",
+          "linha": 105,
+          "texto": "    bloco(ID.montante + i, `montante${cap(k)}`, 'cinza-claro', T.perfil, T.montante_altura, T.perfil, s * D.xLongarina, D.longarinaTopo, zM);"
+        },
+        {
+          "tipo": "+",
+          "linha": 106,
+          "texto": "    bloco(ID.suporte + i, `suporte${cap(k)}`, 'cinza-claro', T.perfil, T.suporte_altura, T.suporte_comprimento, s * D.xLongarina, D.suporteBase, zS);"
+        },
+        {
+          "tipo": "+",
+          "linha": 109,
+          "texto": "    /* Garfo: perfil em U (ponte sobre a roda e braço pela face de fora) extrudido em z, do lado de fora do suporte. */"
+        },
+        {
+          "tipo": "+",
+          "linha": 110,
+          "texto": "    const xs = [D.xGarfoDentro, D.xGarfoRoda, D.xGarfoFora].map((v) => m(s * v));"
+        },
+        {
+          "tipo": "+",
+          "linha": 111,
+          "texto": "    /* Na extrusão em z o eixo v do perfil aponta para -y, por isso os y entram com o sinal trocado. */"
+        },
+        {
+          "tipo": "+",
+          "linha": 112,
+          "texto": "    const yb = -m(D.garfoBaseY), yt = -m(D.garfoTopoY), yp = -m(T.garfo_pe);"
+        },
+        {
+          "tipo": "+",
+          "linha": 113,
+          "texto": "    const perfil = s > 0"
+        },
+        {
+          "tipo": "+",
+          "linha": 114,
+          "texto": "      ? [[xs[0], yt], [xs[2], yt], [xs[2], yp], [xs[1], yp], [xs[1], yb], [xs[0], yb]]"
+        },
+        {
+          "tipo": "+",
+          "linha": 115,
+          "texto": "      : [[xs[0], yt], [xs[0], yb], [xs[1], yb], [xs[1], yp], [xs[2], yp], [xs[2], yt]];"
+        },
+        {
+          "tipo": "+",
+          "linha": 116,
+          "texto": "    const sel = { origem: { op: 'extrusao', id: ID.garfo + i } };"
+        },
+        {
+          "tipo": "+",
+          "linha": 117,
+          "texto": "    P.push(['extrusao', { origemId: ID.garfo + i, perfil, altura: m(T.suporte_comprimento), eixo: 'z', em: [0, 0, m(zS - T.suporte_comprimento / 2)] }]);"
+        },
+        {
+          "tipo": "+",
+          "linha": 118,
+          "texto": "    P.push(['parte', { nome: `garfo${cap(k)}`, sel }], ['material', { sel, usa: 'cinza-claro' }]);"
+        },
+        {
+          "tipo": "-",
+          "linha": 97,
+          "texto": "  caixa(ID.alca, 'alca', 'vermelho-tomate', T.alca_largura, T.alca_secao, T.alca_secao, 0, D.alcaBase, -T.haste_z, T.alca_chanfro);"
+        },
+        {
+          "tipo": "+",
+          "linha": 124,
+          "texto": "  bloco(ID.alca, 'alca', 'vermelho-tomate', T.alca_largura, T.alca_secao, T.alca_secao, 0, D.alcaBase, -T.haste_z);"
+        },
+        {
+          "tipo": "+",
+          "linha": 145,
+          "texto": "    { par: [`suporte${c}`, `garfo${c}`], motivo: 'a ponte do garfo sai da face de fora do suporte, em x 222' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 146,
+          "texto": "    { par: [`longarina${LONGARINA[c]}`, `garfo${c}`], motivo: 'a ponte do garfo encosta na face de fora da longarina, em x 222' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 147,
+          "texto": "    { par: [`garfo${c}`, `roda${c}`], motivo: 'o braço do garfo encosta na face de fora da roda, em x 256' },"
+        },
+        {
+          "tipo": "-",
+          "linha": 137,
+          "texto": "    objeto: 'carrinho de supermercado de cesto de 900 por 550 mm em painéis lisos, chassi com quatro rodízios simples e alça reta a 1,0 m do chão, atrás',"
+        },
+        {
+          "tipo": "+",
+          "linha": 167,
+          "texto": "    objeto: 'carrinho de supermercado de cesto de 900 por 550 mm em painéis lisos, chassi com quatro rodízios de garfo e alça reta a 1,0 m do chão, atrás',"
+        },
+        {
+          "tipo": "-",
+          "linha": 141,
+          "texto": "      { nome: 'fundo', forma: 'placa de 550 por 22 por 900 mm com quinas chanfradas, em y 330 a 352', tecnica: 'chamferBox' },"
+        },
+        {
+          "tipo": "-",
+          "linha": 142,
+          "texto": "      { nome: 'painelFrente', forma: 'painel liso de 550 por 480 por 22 mm sobre o fundo, em +Z', tecnica: 'chamferBox' },"
+        },
+        {
+          "tipo": "-",
+          "linha": 143,
+          "texto": "      { nome: 'painelTraseira', forma: 'painel liso de 550 por 480 por 22 mm sobre o fundo, em -Z', tecnica: 'chamferBox' },"
+        },
+        {
+          "tipo": "-",
+          "linha": 144,
+          "texto": "      { nome: 'painelEsquerda', forma: 'painel liso de 22 por 480 por 856 mm em -X, com uma janela passante grande de 560 por 260 mm', tecnica: 'chamferBox e subtrair' },"
+        },
+        {
+          "tipo": "-",
+          "linha": 145,
+          "texto": "      { nome: 'painelDireita', forma: 'painel liso de 22 por 480 por 856 mm em +X, com uma janela passante grande de 560 por 260 mm', tecnica: 'chamferBox e subtrair' },"
+        },
+        {
+          "tipo": "-",
+          "linha": 146,
+          "texto": "      { nome: 'longarinaEsquerda', forma: 'barra de 44 por 40 por 920 mm em -X, de z -500 a +420', tecnica: 'chamferBox' },"
+        },
+        {
+          "tipo": "-",
+          "linha": 147,
+          "texto": "      { nome: 'longarinaDireita', forma: 'barra de 44 por 40 por 920 mm em +X, de z -500 a +420', tecnica: 'chamferBox' },"
+        },
+        {
+          "tipo": "-",
+          "linha": 148,
+          "texto": "      { nome: 'montanteFe', forma: 'pilar de 44 por 180 por 44 mm entre a longarina e o fundo, frente esquerda', tecnica: 'chamferBox' },"
+        },
+        {
+          "tipo": "-",
+          "linha": 149,
+          "texto": "      { nome: 'montanteFd', forma: 'pilar de 44 por 180 por 44 mm entre a longarina e o fundo, frente direita', tecnica: 'chamferBox' },"
+        },
+        {
+          "tipo": "-",
+          "linha": 150,
+          "texto": "      { nome: 'montanteTe', forma: 'pilar de 44 por 180 por 44 mm entre a longarina e o fundo, traseira esquerda', tecnica: 'chamferBox' },"
+        },
+        {
+          "tipo": "-",
+          "linha": 151,
+          "texto": "      { nome: 'montanteTd', forma: 'pilar de 44 por 180 por 44 mm entre a longarina e o fundo, traseira direita', tecnica: 'chamferBox' },"
+        },
+        {
+          "tipo": "-",
+          "linha": 152,
+          "texto": "      { nome: 'suporteFe', forma: 'bloco de 44 por 50 por 56 mm sob a longarina, garfo do rodízio frente esquerda', tecnica: 'chamferBox' },"
+        },
+        {
+          "tipo": "-",
+          "linha": 153,
+          "texto": "      { nome: 'suporteFd', forma: 'bloco de 44 por 50 por 56 mm sob a longarina, garfo do rodízio frente direita', tecnica: 'chamferBox' },"
+        },
+        {
+          "tipo": "-",
+          "linha": 154,
+          "texto": "      { nome: 'suporteTe', forma: 'bloco de 44 por 50 por 56 mm sob a longarina, garfo do rodízio traseira esquerda', tecnica: 'chamferBox' },"
+        },
+        {
+          "tipo": "-",
+          "linha": 155,
+          "texto": "      { nome: 'suporteTd', forma: 'bloco de 44 por 50 por 56 mm sob a longarina, garfo do rodízio traseira direita', tecnica: 'chamferBox' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 171,
+          "texto": "      { nome: 'fundo', forma: 'placa de 550 por 22 por 900 mm com os quatro cantos verticais chanfrados e faces planas, em y 330 a 352', tecnica: 'extrusao' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 172,
+          "texto": "      { nome: 'painelFrente', forma: 'painel liso de 550 por 480 por 22 mm sobre o fundo, em +Z', tecnica: 'extrusao' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 173,
+          "texto": "      { nome: 'painelTraseira', forma: 'painel liso de 550 por 480 por 22 mm sobre o fundo, em -Z', tecnica: 'extrusao' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 174,
+          "texto": "      { nome: 'painelEsquerda', forma: 'painel liso de 22 por 480 por 856 mm em -X, com uma janela passante grande de 560 por 260 mm', tecnica: 'extrusao e subtrair' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 175,
+          "texto": "      { nome: 'painelDireita', forma: 'painel liso de 22 por 480 por 856 mm em +X, com uma janela passante grande de 560 por 260 mm', tecnica: 'extrusao e subtrair' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 176,
+          "texto": "      { nome: 'longarinaEsquerda', forma: 'barra de 44 por 40 por 920 mm em -X, de z -500 a +420', tecnica: 'cubo' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 177,
+          "texto": "      { nome: 'longarinaDireita', forma: 'barra de 44 por 40 por 920 mm em +X, de z -500 a +420', tecnica: 'cubo' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 178,
+          "texto": "      { nome: 'montanteFe', forma: 'pilar de 44 por 180 por 44 mm entre a longarina e o fundo, frente esquerda', tecnica: 'cubo' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 179,
+          "texto": "      { nome: 'montanteFd', forma: 'pilar de 44 por 180 por 44 mm entre a longarina e o fundo, frente direita', tecnica: 'cubo' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 180,
+          "texto": "      { nome: 'montanteTe', forma: 'pilar de 44 por 180 por 44 mm entre a longarina e o fundo, traseira esquerda', tecnica: 'cubo' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 181,
+          "texto": "      { nome: 'montanteTd', forma: 'pilar de 44 por 180 por 44 mm entre a longarina e o fundo, traseira direita', tecnica: 'cubo' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 182,
+          "texto": "      { nome: 'suporteFe', forma: 'bloco de 44 por 50 por 56 mm sob a longarina, bloco do rodízio frente esquerda', tecnica: 'cubo' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 183,
+          "texto": "      { nome: 'suporteFd', forma: 'bloco de 44 por 50 por 56 mm sob a longarina, bloco do rodízio frente direita', tecnica: 'cubo' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 184,
+          "texto": "      { nome: 'suporteTe', forma: 'bloco de 44 por 50 por 56 mm sob a longarina, bloco do rodízio traseira esquerda', tecnica: 'cubo' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 185,
+          "texto": "      { nome: 'suporteTd', forma: 'bloco de 44 por 50 por 56 mm sob a longarina, bloco do rodízio traseira direita', tecnica: 'cubo' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 190,
+          "texto": "      { nome: 'garfoFe', forma: 'perfil em U de 10 mm de espessura e 56 mm de largura em z: ponte sobre a roda saindo da face de fora do suporte e braço pela face de fora da roda, frente esquerda', tecnica: 'extrusao' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 191,
+          "texto": "      { nome: 'garfoFd', forma: 'perfil em U de 10 mm de espessura e 56 mm de largura em z: ponte sobre a roda saindo da face de fora do suporte e braço pela face de fora da roda, frente direita', tecnica: 'extrusao' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 192,
+          "texto": "      { nome: 'garfoTe', forma: 'perfil em U de 10 mm de espessura e 56 mm de largura em z: ponte sobre a roda saindo da face de fora do suporte e braço pela face de fora da roda, traseira esquerda', tecnica: 'extrusao' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 193,
+          "texto": "      { nome: 'garfoTd', forma: 'perfil em U de 10 mm de espessura e 56 mm de largura em z: ponte sobre a roda saindo da face de fora do suporte e braço pela face de fora da roda, traseira direita', tecnica: 'extrusao' },"
+        },
+        {
+          "tipo": "-",
+          "linha": 162,
+          "texto": "      { nome: 'alca', forma: 'barra reta de 480 por 36 por 36 mm centrada em y 1000 e z -482', tecnica: 'chamferBox' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 196,
+          "texto": "      { nome: 'alca', forma: 'barra reta de 480 por 36 por 36 mm centrada em y 1000 e z -482', tecnica: 'cubo' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 204,
+          "texto": "      'roda presa ao suporte só pela face, sem garfo',"
+        },
+        {
+          "tipo": "+",
+          "linha": 205,
+          "texto": "      'V de dois chanfros numa junta encostada',"
+        }
+      ],
+      "cortada": false
+    }
+  },
+  "registradaEm": "2026-12-10T12:25:26.453Z",
+  "facesFinas": {
+    "total": 0,
+    "porParte": {}
+  },
+  "impressaoDasPartes": {
+    "malhas": {
+      "alca": "48dc8f803874283e0b0a4ff020810eb79ea2bbd527e6564bd1a0fe2eb4bde8cf",
+      "fundo": "efe468f278b21957ee6ee8730c52e682b712ed2baf81ea7c0c291cf3909de05e",
+      "garfoFd": "591a9de88de48f49527ce99af712aefc7fa01b610d09b51aaf8639ce9de3c56b",
+      "garfoFe": "8d1b8f97725067550b0b076500671a82c2f4795285758d810095fd7834982d14",
+      "garfoTd": "99a58d815cd963fd7a362ed77b6257496f2b4576b6bf69b7e5ede67e2f6ecb31",
+      "garfoTe": "f13929399c1dfd15defecebd7a17ab414beb1fb4a2195e4c88f2e3e8d9805881",
+      "hasteDireita": "1a9aff3e9c8b88c55d47a9bb47597322528f7616ddb2c3ef5e90f25caec02bfc",
+      "hasteEsquerda": "d392a2d306193fa4122e8da04239c04296a69e18622b77cb5517dc031e8ef334",
+      "longarinaDireita": "74ba9b962555168c1a1ff3541e59ba0dadef71f239dc336d1380c60b00a88702",
+      "longarinaEsquerda": "b00ec0ea118aacc65c790b17588393e4b138c032712d55dc72d70f9cbb26ba27",
+      "montanteFd": "a9748e2f7848bbc5a99e473568737c4b89132121157aeb7acd0939f4fe9c7f2c",
+      "montanteFe": "0d682719fd09d8fed4e2145826318b352a519a0fbaa9ef16d2fa75f9deffb144",
+      "montanteTd": "6b09ef207703534bf1d8ecf4f50910dcdb4ad0416c35f249ef80adfe1880a71e",
+      "montanteTe": "95d009ac55cf78b918f71f7ff41415028550b3a32ebc4f12e40a847e137d0c05",
+      "painelDireita": "8ff3dc385ad6d0d61b004e0aa38ff70b911a055f71b49e74b53c816a1e3230cf",
+      "painelEsquerda": "9d16c95731fe10df0ecf806c8ae00efe4ca06989702ba262bc04c6641b4209a3",
+      "painelFrente": "31a965613888ca6f10068ce69fd983055eebc53d34e90952e94fb7e7e0de6421",
+      "painelTraseira": "90b7a33fbe86ed5477eba4068837b04d91b03b6f4e94a361933b9b701b1bcee4",
+      "rodaFd": "0e2896485541869a389aa6fce1a6e47352462ff3ff20800c8b1ea45fe4d2ab78",
+      "rodaFe": "e03a4736be1677915ddf1b68a12c54fa86e8f3e5d7c81097f24afd47872627cb",
+      "rodaTd": "d9d4087a3f83b3232e1a777972ccd511fc5f54eaa14c4cb520dc8551142f766d",
+      "rodaTe": "c315bc874d407cdf5343d35c4d676b1e951b4351b39b52f1e1e3836aa09d6bf0",
+      "suporteFd": "29e82b55ddd44f65deecfd44e05eba84d20182bf1ee4382f67864b9028c46ef7",
+      "suporteFe": "b5da715a27c608bfbf96dd7df2f9b52571ad03bcc6f2747cf2b0ebb4a4f36579",
+      "suporteTd": "fb1a32303b971702896e299fe906acc3b85e9ec196118025338e487aeeeabe47",
+      "suporteTe": "42389616862d0b1c64c5f419258acf2c0dbf1015a3b20a6799e1cf11b1d1e4ed"
+    },
+    "promessas": {
+      "alca": "2389f8d56d0ba43db41e1c2aae7ade8ed1f6dc8c857f9c8203f289bc4a7e03c1",
+      "fundo": "c3a9fa4f77ec1d45ad6e9b4f394809e95a4ef2c943cbb8c35abf5c863b1fe07b",
+      "garfoFd": "303c6fd966378a9f2d1ec689270de26d208b72a31e6a80b3869889d37290f8e8",
+      "garfoFe": "545872e676b07abcd2e67f57409c43b6709b9085fea98cf4e169df4ba335325e",
+      "garfoTd": "275388d130c261456467b81c3f3d562f6b2405781988b97cbbd34f9d2f3a089d",
+      "garfoTe": "8a35d0ffaeefcbbfc354d018ea90b8200b26d7fe5071c9cb6e122aea8696baac",
+      "hasteDireita": "86fa127778c7fbe172e12a193720ffaf0a7d37d314fab8ec96cc1f42586d3f1c",
+      "hasteEsquerda": "41929e37e6e408a75c194ec25e64f9f6a180cda306c20d29a9cb3611c9e86cb4",
+      "longarinaDireita": "9c4a1ac87637f2e8423395fb68a661da3e1415b6c21d4519f1b345937f62842e",
+      "longarinaEsquerda": "594848843e6d91c581aae195f7513fe3555881e990d0a64b93e459fba6699cf2",
+      "montanteFd": "2aa9320ff29c2f64bf589c7b05ae3949733f250ea776c56799c1450e563db839",
+      "montanteFe": "08455c8088be81f6cb6ba5446c717430fd204cdee41671a284bcaebf7b4bbced",
+      "montanteTd": "b2d2943afc8c4d0982fa21924b9f6fe9f761333193aef2db53f533ed6a8cc289",
+      "montanteTe": "e20e33778d367b29e560de10c2eeb61f98c6499e18eeb2b8f152c2c5991d4fc4",
+      "painelDireita": "be1a18d23c1991822c83a46c8dd8025cdd9d7e155d2fce766162e8af7cdf39b9",
+      "painelEsquerda": "a2bb67a93ee5a665997da05cae3c5d3b8af5c2c5042d31abf88ede6db235b0d8",
+      "painelFrente": "b3f69e2d414790491164902e9a0566894854e722ec458660aa6f114d83f97c20",
+      "painelTraseira": "3ffcf05edcb4aaa06fe1f1970bd59ee626be02d650f33394c0df9c2e97a5d4d6",
+      "rodaFd": "32675c5880a63b5e8d7d2eb969756f6250ac6a91177423ad15eeccb288749096",
+      "rodaFe": "65b08563250f911dcfe7068837aad9fce98cc524f88f1e897fd440ae567ffa79",
+      "rodaTd": "817f029f54bad0240c284faede69d4997733058871080d90555c9fc25a79fdb7",
+      "rodaTe": "dce65be3883593ba831fb145a34471a1071cc06b41c66bf8f2b2ff7aa8259b77",
+      "suporteFd": "213c61a7d0c46f9dc510c0ab877ca9fc438d97b2c0a8419c4af453fa0482087a",
+      "suporteFe": "e49f198f982ab05f9550e15a7836c62cb379a9ff918ab2e8a1fc5a5641414f83",
+      "suporteTd": "431b03ddcebdb6dd463564cee49610ad40f451fc535844813cc70f272f7469f4",
+      "suporteTe": "b29662b3d13b10fe079b0ec320d28d4085cc22a588c041db9d0b65a8f0aa0388"
+    }
+  }
+}

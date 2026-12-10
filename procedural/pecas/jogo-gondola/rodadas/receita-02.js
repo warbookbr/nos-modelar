@@ -1,6 +1,6 @@
 /* jogo-gondola — gôndola de supermercado para o jogo (plano 2026-12-10-pecas-do-jogo, fatia 3).
  *
- * Gôndola de um lado só, low poly cartoon, de 1200 por 1600 por 500 mm: base e rodapé, duas laterais, painel de fundo, topo e três
+ * Gôndola de um lado só, low poly cartoon, de 1200 por 1600 por 500 mm: base e rodapé, duas laterais, faixas verde folha na frente da base e das laterais, painel de fundo, topo e três
  * prateleiras (tabuleiro e borda frontal) com seis posições de produto cada. Referencial da receita: y para cima, o chão em y = 0,
  * o centro em x = 0 e z = 0; a frente, de onde se pegam os produtos, aponta para +z. A prateleira 1 é a de baixo; as posições 01 a 06
  * vão da esquerda para a direita olhando de frente. */
@@ -16,8 +16,11 @@ export const TABELA = {
   prateleira_1_topo: 400, prateleira_passo: 400,
   tabuleiro_espessura: 30, tabuleiro_chanfro: 5,
   borda_espessura: 24, borda_altura: 55, borda_chanfro: 4,
+  faixa_espessura: 8,
   produto_passo: 180, produto_recuo: 90,
 };
+
+const D_alturaMiolo = (T) => T.altura - T.base_altura - T.topo_altura;
 
 export function derivar(T) {
   const larguraUtil = T.largura - 2 * T.lateral_espessura;
@@ -36,6 +39,9 @@ export function derivar(T) {
     tabuleiroZ: (zFundo + zFrente - T.borda_espessura) / 2,
     bordaZ: zFrente - T.borda_espessura / 2,
     rodapeZ: zFrente - T.rodape_recuo - T.rodape_espessura / 2,
+    /* Cada faixa verde cobre exatamente a face plana da frente da peça que ela veste (a que sobra do chanfro) e sai faixa_espessura para a frente. */
+    faixaBase: { x: 0, y: T.base_chanfro, larg: T.largura - 2 * T.base_chanfro, alt: T.base_altura - 2 * T.base_chanfro },
+    faixaLateral: { y: T.base_altura + T.lateral_chanfro, larg: T.lateral_espessura - 2 * T.lateral_chanfro, alt: D_alturaMiolo(T) - 2 * T.lateral_chanfro },
     produtoZ: T.produto_recuo,
     produtoX: [0, 1, 2, 3, 4, 5].map((j) => (j - 2.5) * T.produto_passo),
   };
@@ -57,6 +63,16 @@ export function gerarPassos(T) {
   caixa('lateraldir', T.lateral_espessura, D.alturaMiolo, T.profundidade, T.lateral_chanfro, [D.lateralX, T.base_altura, 0], 'branco-quente');
   caixa('painel', D.larguraUtil, D.alturaMiolo, T.painel_espessura, T.painel_chanfro, [0, T.base_altura, D.painelZ], 'branco-quente');
   caixa('topo', T.largura, T.topo_altura, T.profundidade, T.topo_chanfro, [0, T.altura - T.topo_altura, 0], 'branco-quente');
+  /* Faixas verdes na frente (+z): uma na base e uma em cada lateral, extrudidas em z a partir da face plana da frente. O eixo v do perfil aponta para -y. */
+  const faixa = (nome, larg, alt, x, y) => {
+    id += 1;
+    const sel = { origem: { op: 'extrusao', id } };
+    passos.push(['extrusao', { origemId: id, perfil: { retangulo: { largura: m(larg), profundidade: m(alt), centro: [m(x), -m(y + alt / 2)] } }, altura: m(T.faixa_espessura), eixo: 'z', em: [0, 0, m(D.zFrente)] }]);
+    passos.push(['parte', { nome, sel }], ['material', { sel, usa: 'verde-folha' }]);
+  };
+  faixa('faixabase', D.faixaBase.larg, D.faixaBase.alt, 0, D.faixaBase.y);
+  faixa('faixalateralesq', D.faixaLateral.larg, D.faixaLateral.alt, -D.lateralX, D.faixaLateral.y);
+  faixa('faixalateraldir', D.faixaLateral.larg, D.faixaLateral.alt, D.lateralX, D.faixaLateral.y);
   D.prateleiras.forEach((p, i) => {
     caixa(`tabuleiro${i + 1}`, D.larguraUtil, T.tabuleiro_espessura, D.tabuleiroProfundidade, T.tabuleiro_chanfro, [0, p.baseTabuleiro, D.tabuleiroZ], 'cinza-claro');
     caixa(`borda${i + 1}`, D.larguraUtil, T.borda_altura, T.borda_espessura, T.borda_chanfro, [0, p.baseTabuleiro, D.bordaZ], 'laranja');
@@ -68,6 +84,7 @@ export const MATERIAIS = {
   'branco-quente': { tipo: 'liso', cor: '#FBF7F0' },
   'cinza-claro': { tipo: 'liso', cor: '#D9D9D9' },
   laranja: { tipo: 'liso', cor: '#F2A65A' },
+  'verde-folha': { tipo: 'liso', cor: '#7FB77E' },
 };
 
 function ancoras(T) {
@@ -99,6 +116,9 @@ const receita = {
       { nome: 'lateraldir', forma: 'painel de 40 por 1440 por 500 mm na direita', tecnica: 'chamferBox' },
       { nome: 'painel', forma: 'painel de fundo de 1120 por 1440 por 24 mm entre as laterais', tecnica: 'chamferBox' },
       { nome: 'topo', forma: 'tampo de 1200 por 60 por 500 mm', tecnica: 'chamferBox' },
+      { nome: 'faixabase', forma: 'faixa verde folha de 1168 por 68 por 8 mm colada na frente da base, sobre a face plana que o chanfro deixa', tecnica: 'extrusao' },
+      { nome: 'faixalateralesq', forma: 'faixa verde folha de 24 por 1424 por 8 mm colada na frente da lateral esquerda', tecnica: 'extrusao' },
+      { nome: 'faixalateraldir', forma: 'faixa verde folha de 24 por 1424 por 8 mm colada na frente da lateral direita', tecnica: 'extrusao' },
       { nome: 'tabuleiro1', forma: 'tabuleiro de 1120 por 30 mm com topo em y 400', tecnica: 'chamferBox' },
       { nome: 'borda1', forma: 'borda frontal de 55 mm de altura e 24 mm de espessura, em laranja', tecnica: 'chamferBox' },
       { nome: 'tabuleiro2', forma: 'tabuleiro de 1120 por 30 mm com topo em y 800', tecnica: 'chamferBox' },
@@ -111,11 +131,15 @@ const receita = {
       'vão acima de um tabuleiro menor que 300 mm',
       'menos de três prateleiras ou de 18 âncoras',
       'uma âncora fora da superfície do tabuleiro',
-      'mais de três cores, ou cor fora da paleta',
+      'mais de quatro cores, ou cor fora da paleta',
+      'faixa verde folha ausente na base ou nas laterais, ou fora da frente',
       'marca, texto ou logotipo',
     ],
   },
   contatos: [
+    { par: ['base', 'faixabase'], motivo: 'a faixa verde assenta na face plana da frente da base, em z 250' },
+    { par: ['lateralesq', 'faixalateralesq'], motivo: 'a faixa verde assenta na face plana da frente da lateral esquerda, em z 250' },
+    { par: ['lateraldir', 'faixalateraldir'], motivo: 'a faixa verde assenta na face plana da frente da lateral direita, em z 250' },
     { par: ['base', 'rodape'], motivo: 'o rodapé assenta na face de cima da base, em y 100' },
     { par: ['base', 'lateralesq'], motivo: 'a lateral assenta na face de cima da base' },
     { par: ['base', 'lateraldir'], motivo: 'a lateral assenta na face de cima da base' },

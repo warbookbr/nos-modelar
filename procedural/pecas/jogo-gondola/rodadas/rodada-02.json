@@ -1,0 +1,313 @@
+{
+  "formato": "mecanifica.rodada-de-modelagem",
+  "versao": 1,
+  "peca": "jogo-gondola",
+  "numero": 2,
+  "medidas": {
+    "passou": true,
+    "relatorio": "descrever (veredito), guarda:acervo, guarda:referencial: ok",
+    "faces": 330,
+    "segundos": 0.24,
+    "cachePorPasso": {
+      "recomecouDoPasso": 0,
+      "total": 45
+    }
+  },
+  "veredito": {
+    "formato": "mecanifica.veredito-de-forma",
+    "versao": 1,
+    "alvo": "sem alvo: a receita não refina esboço aprovado e o pedido não traz imagem de referência",
+    "nota": 7,
+    "defeitos": [
+      {
+        "parte": "lateraldir",
+        "tipo": "uniao",
+        "onde": "extremidade inferior contra a base, e extremidade superior contra o topo",
+        "sentido": "afastado",
+        "evidencia": "Frontal e direita: fresta clara entre o fim da lateral e a base, com cerca de 20 mm, e entre o topo e a lateral, com cerca de 8 mm."
+      },
+      {
+        "parte": "lateralesq",
+        "tipo": "uniao",
+        "onde": "extremidade inferior contra a base, e extremidade superior contra o topo",
+        "sentido": "afastado",
+        "evidencia": "Frontal: fresta clara de cerca de 20 mm sob a lateral esquerda, acima da base, e de cerca de 8 mm sob o topo. A isométrica mostra a mesma fresta no lado direito."
+      }
+    ],
+    "observacao": "Proporção e faixas verdes conferem, mas sem alvo a nota é opinião, e as 18 âncoras não aparecem em nenhuma das imagens que vieram no pedido."
+  },
+  "partes": [
+    {
+      "nome": "base",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "rodape",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "lateralesq",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "lateraldir",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "painel",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "topo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "faixabase",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "faixalateralesq",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "faixalateraldir",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "tabuleiro1",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "borda1",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "tabuleiro2",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "borda2",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "tabuleiro3",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "borda3",
+      "confere": true,
+      "observacao": ""
+    }
+  ],
+  "atrito": [
+    "a extrusão com eixo z inverte o eixo v do perfil para -y, e a ficha da operação não diz"
+  ],
+  "notaDePassagem": "Cada faixa verde cobre exatamente a face plana da frente que o chanfro deixa (base 1168 por 68, laterais 24 por 1424), com 8 mm de saliência, para encostar sem vão. As 18 âncoras não mudaram.",
+  "receita": {
+    "sha256": "sha256:66cf55c9ae00bfc18db1d8c43cd85da855f2bc724c989501f464385fc74af4f3",
+    "fontes": "sha256:66cf55c9ae00bfc18db1d8c43cd85da855f2bc724c989501f464385fc74af4f3",
+    "diferenca": {
+      "primeira": false,
+      "removidas": 2,
+      "acrescentadas": 26,
+      "linhas": [
+        {
+          "tipo": "-",
+          "linha": 3,
+          "texto": " * Gôndola de um lado só, low poly cartoon, de 1200 por 1600 por 500 mm: base e rodapé, duas laterais, painel de fundo, topo e três"
+        },
+        {
+          "tipo": "+",
+          "linha": 3,
+          "texto": " * Gôndola de um lado só, low poly cartoon, de 1200 por 1600 por 500 mm: base e rodapé, duas laterais, faixas verde folha na frente da base e das laterais, painel de fundo, topo e três"
+        },
+        {
+          "tipo": "+",
+          "linha": 19,
+          "texto": "  faixa_espessura: 8,"
+        },
+        {
+          "tipo": "+",
+          "linha": 23,
+          "texto": "const D_alturaMiolo = (T) => T.altura - T.base_altura - T.topo_altura;"
+        },
+        {
+          "tipo": "+",
+          "linha": 24,
+          "texto": ""
+        },
+        {
+          "tipo": "+",
+          "linha": 42,
+          "texto": "    /* Cada faixa verde cobre exatamente a face plana da frente da peça que ela veste (a que sobra do chanfro) e sai faixa_espessura para a frente. */"
+        },
+        {
+          "tipo": "+",
+          "linha": 43,
+          "texto": "    faixaBase: { x: 0, y: T.base_chanfro, larg: T.largura - 2 * T.base_chanfro, alt: T.base_altura - 2 * T.base_chanfro },"
+        },
+        {
+          "tipo": "+",
+          "linha": 44,
+          "texto": "    faixaLateral: { y: T.base_altura + T.lateral_chanfro, larg: T.lateral_espessura - 2 * T.lateral_chanfro, alt: D_alturaMiolo(T) - 2 * T.lateral_chanfro },"
+        },
+        {
+          "tipo": "+",
+          "linha": 66,
+          "texto": "  /* Faixas verdes na frente (+z): uma na base e uma em cada lateral, extrudidas em z a partir da face plana da frente. O eixo v do perfil aponta para -y. */"
+        },
+        {
+          "tipo": "+",
+          "linha": 67,
+          "texto": "  const faixa = (nome, larg, alt, x, y) => {"
+        },
+        {
+          "tipo": "+",
+          "linha": 68,
+          "texto": "    id += 1;"
+        },
+        {
+          "tipo": "+",
+          "linha": 69,
+          "texto": "    const sel = { origem: { op: 'extrusao', id } };"
+        },
+        {
+          "tipo": "+",
+          "linha": 70,
+          "texto": "    passos.push(['extrusao', { origemId: id, perfil: { retangulo: { largura: m(larg), profundidade: m(alt), centro: [m(x), -m(y + alt / 2)] } }, altura: m(T.faixa_espessura), eixo: 'z', em: [0, 0, m(D.zFrente)] }]);"
+        },
+        {
+          "tipo": "+",
+          "linha": 71,
+          "texto": "    passos.push(['parte', { nome, sel }], ['material', { sel, usa: 'verde-folha' }]);"
+        },
+        {
+          "tipo": "+",
+          "linha": 72,
+          "texto": "  };"
+        },
+        {
+          "tipo": "+",
+          "linha": 73,
+          "texto": "  faixa('faixabase', D.faixaBase.larg, D.faixaBase.alt, 0, D.faixaBase.y);"
+        },
+        {
+          "tipo": "+",
+          "linha": 74,
+          "texto": "  faixa('faixalateralesq', D.faixaLateral.larg, D.faixaLateral.alt, -D.lateralX, D.faixaLateral.y);"
+        },
+        {
+          "tipo": "+",
+          "linha": 75,
+          "texto": "  faixa('faixalateraldir', D.faixaLateral.larg, D.faixaLateral.alt, D.lateralX, D.faixaLateral.y);"
+        },
+        {
+          "tipo": "+",
+          "linha": 87,
+          "texto": "  'verde-folha': { tipo: 'liso', cor: '#7FB77E' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 119,
+          "texto": "      { nome: 'faixabase', forma: 'faixa verde folha de 1168 por 68 por 8 mm colada na frente da base, sobre a face plana que o chanfro deixa', tecnica: 'extrusao' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 120,
+          "texto": "      { nome: 'faixalateralesq', forma: 'faixa verde folha de 24 por 1424 por 8 mm colada na frente da lateral esquerda', tecnica: 'extrusao' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 121,
+          "texto": "      { nome: 'faixalateraldir', forma: 'faixa verde folha de 24 por 1424 por 8 mm colada na frente da lateral direita', tecnica: 'extrusao' },"
+        },
+        {
+          "tipo": "-",
+          "linha": 114,
+          "texto": "      'mais de três cores, ou cor fora da paleta',"
+        },
+        {
+          "tipo": "+",
+          "linha": 134,
+          "texto": "      'mais de quatro cores, ou cor fora da paleta',"
+        },
+        {
+          "tipo": "+",
+          "linha": 135,
+          "texto": "      'faixa verde folha ausente na base ou nas laterais, ou fora da frente',"
+        },
+        {
+          "tipo": "+",
+          "linha": 140,
+          "texto": "    { par: ['base', 'faixabase'], motivo: 'a faixa verde assenta na face plana da frente da base, em z 250' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 141,
+          "texto": "    { par: ['lateralesq', 'faixalateralesq'], motivo: 'a faixa verde assenta na face plana da frente da lateral esquerda, em z 250' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 142,
+          "texto": "    { par: ['lateraldir', 'faixalateraldir'], motivo: 'a faixa verde assenta na face plana da frente da lateral direita, em z 250' },"
+        }
+      ],
+      "cortada": false
+    }
+  },
+  "registradaEm": "2026-12-10T12:25:27.337Z",
+  "facesFinas": {
+    "total": 0,
+    "porParte": {}
+  },
+  "impressaoDasPartes": {
+    "malhas": {
+      "base": "73593512b1f68af1ca71a7e39e300d59446ef3fde36e565ed81f474c490e1e09",
+      "borda1": "f2edd8468d9875f72b847042b2e182e33f8821a020fc2db46cfa9c714f14206d",
+      "borda2": "48cd0387c1576a18b9e08fb7c0b470ca3d53de8358aa7b38241b1f5a856f44a9",
+      "borda3": "6c0c164ddb2a35d11c152df407e5d3eeb61e68b60502cea9d60bf4fc07a9c2ef",
+      "faixabase": "95bf37f6b5dfcefdf22639b4640bd2e28de7f1f798b3f54ea29ae6951d98db55",
+      "faixalateraldir": "a1150e7f7446c2d5cef1b5acfb09ab8976352a031ad01eaeb384e32e6690ebc4",
+      "faixalateralesq": "e1f81cfc064117f7037fe427e6d197ce27f19b6e0e7932e04cd9d60c197a66c4",
+      "lateraldir": "148a41b9ad936f79b97a6128246c830cb33b118141b16f48f585644e9ff9333a",
+      "lateralesq": "d891df0954922baca9d05472ff988998ff7551787a727c46baf821fc52ade37e",
+      "painel": "9314e9909087d553807549862fe8a5d58ff4aa6cf151ae3c1b38e3730d9705da",
+      "rodape": "54dbf92c0cd1f2d9ea74059b75cd5dad756949bb23cbc703cd94db6b3631abb7",
+      "tabuleiro1": "749c9b1eec94de78f4795e89c7363524c38c6cf92c97a4db59a9425d114a7a46",
+      "tabuleiro2": "543e91ff607875756de84646e89f31ab13e492d44514da6e01578b8f3918b1d3",
+      "tabuleiro3": "cadeb7ea75db7e6afb6d66527b34076b4a6666423975e4eef0415e46a45e0ea7",
+      "topo": "1f4017df93df954e096207022dbf8229aca5da85c66ee7a4cf77e1b0fb505c3e"
+    },
+    "promessas": {
+      "base": "75d4590d9e42e7153eba7b5c5fd56baf69d28a7b89396c22f6c646458788604f",
+      "borda1": "771088f738f5473d199b9f18be18b36e4df3d5d6e9bc6cb2fd8012a1a4f730a5",
+      "borda2": "e2ae308061917c93bb81e9dc6ecd8f97da940d139c3bde53162d1bcfdbf9a64f",
+      "borda3": "f4f674a7ce8483bee2f033bbe8229032a453f677e22f2df5f30a1025eb46d4d3",
+      "faixabase": "248d6595dd70d2ce1e703ad7b13c45f24fbc0c52238c4b530362d386d5f914a6",
+      "faixalateraldir": "29de16a85478e7d230e668e26a1a7d7e1d821d63ba33d33b0b479acc58b80045",
+      "faixalateralesq": "9314439b3b0bddac7a74c83e3cdffed4a6cdb424fb19af3bbebcc1e979cc7c34",
+      "lateraldir": "37be5367fef640ceb55d9f7125f4aa59238a9ed4ac80954f425e7aa0f1a45192",
+      "lateralesq": "838468c46d586f8c79cd0cc096e58291d53a286c4b35b1fbfa0223b0528d0a04",
+      "painel": "f2e82312f0c4ea702624ac20898d56980dae7b2acc9984a5a265827a2a1088e4",
+      "rodape": "fa59a08897b8acc7061595473b518ee664823c311e11612070f62424c1c750c9",
+      "tabuleiro1": "caa7de70226487a4e004021db8eb01d2c046e4a391e15ce01724f0609bed381b",
+      "tabuleiro2": "84bbd28d28ce52a914ba970af1ea7b6f69d4800817a7a13425c6d52cda7f8f63",
+      "tabuleiro3": "f8d5cca7b9abf5d866e82551d4b66b8305e63b1615576a322dc9faed6707689d",
+      "topo": "29aa8d26dd087d431aab86754fe3ca7f67855e92483472548ba6a1c38bbb3692"
+    }
+  }
+}

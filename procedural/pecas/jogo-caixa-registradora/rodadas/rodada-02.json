@@ -1,0 +1,183 @@
+{
+  "formato": "mecanifica.rodada-de-modelagem",
+  "versao": 1,
+  "peca": "jogo-caixa-registradora",
+  "numero": 2,
+  "medidas": {
+    "passou": true,
+    "relatorio": "descrever (veredito), guarda:acervo, guarda:referencial: ok",
+    "faces": 240,
+    "segundos": 0.21,
+    "cachePorPasso": {
+      "recomecouDoPasso": 0,
+      "total": 30
+    }
+  },
+  "veredito": {
+    "formato": "mecanifica.veredito-de-forma",
+    "versao": 1,
+    "alvo": "sem alvo: o pedido não traz imagem de referência nem esboço aprovado, só o brief textual e os critérios de reprovação",
+    "nota": 8,
+    "defeitos": [],
+    "observacao": "Nenhum critério de reprovação disparou e a faixa azul confere com a caixa informada; sem alvo, o julgamento de forma é opinião, e lista vazia não é aprovação."
+  },
+  "partes": [
+    {
+      "nome": "corpo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "faixafrente",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "tampo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "calha",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "esteira",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "registradora",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "gaveta",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "haste",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "monitor",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "ensacamento",
+      "confere": true,
+      "observacao": ""
+    }
+  ],
+  "atrito": [
+    "a extrusão com eixo z inverte o eixo v do perfil para -y, e a ficha da operação não diz"
+  ],
+  "notaDePassagem": "A faixa azul assenta na face plana da frente do corpo (1760 por 300 mm, y 180 a 480), abaixo do tampo que sobra 20 mm; as âncoras esteira e operador não mudaram.",
+  "receita": {
+    "sha256": "sha256:e8938c07aba64674449e4aa893e4b9257f71efc9da72bc25a6e81088a0a5f32a",
+    "fontes": "sha256:e8938c07aba64674449e4aa893e4b9257f71efc9da72bc25a6e81088a0a5f32a",
+    "diferenca": {
+      "primeira": false,
+      "removidas": 2,
+      "acrescentadas": 10,
+      "linhas": [
+        {
+          "tipo": "-",
+          "linha": 3,
+          "texto": " * Balcão de 1800 por 600 mm com o tampo a 900 mm, low poly cartoon: corpo branco quente, tampo areia mais grosso e saliente, esteira grafite"
+        },
+        {
+          "tipo": "+",
+          "linha": 3,
+          "texto": " * Balcão de 1800 por 600 mm com o tampo a 900 mm, low poly cartoon: corpo branco quente com uma faixa azul na frente, tampo areia mais grosso e saliente, esteira grafite"
+        },
+        {
+          "tipo": "+",
+          "linha": 20,
+          "texto": "  faixa_y: 180, faixa_altura: 300, faixa_espessura: 8,"
+        },
+        {
+          "tipo": "+",
+          "linha": 43,
+          "texto": "    faixaLargura: T.corpo_largura - 2 * T.corpo_chanfro, faixaCentroY: T.faixa_y + T.faixa_altura / 2,"
+        },
+        {
+          "tipo": "+",
+          "linha": 64,
+          "texto": "    /* Faixa azul na frente (+z) do corpo: extrudida em z a partir da face plana da frente (a que sobra do chanfro); o eixo v do perfil aponta para -y. */"
+        },
+        {
+          "tipo": "+",
+          "linha": 65,
+          "texto": "    ['extrusao', { origemId: 10, perfil: { retangulo: { largura: m(D.faixaLargura), profundidade: m(T.faixa_altura), centro: [0, -m(D.faixaCentroY)] } }, altura: m(T.faixa_espessura), eixo: 'z', em: [0, 0, m(T.corpo_profundidade / 2)] }],"
+        },
+        {
+          "tipo": "+",
+          "linha": 66,
+          "texto": "    ['parte', { nome: 'faixafrente', sel: { origem: { op: 'extrusao', id: 10 } } }], ['material', { sel: { origem: { op: 'extrusao', id: 10 } }, usa: 'azul' }],"
+        },
+        {
+          "tipo": "+",
+          "linha": 77,
+          "texto": "  azul: { tipo: 'liso', cor: '#4F7CAC' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 98,
+          "texto": "      { nome: 'faixafrente', forma: 'faixa azul de 1760 por 300 por 8 mm colada na frente (+z) do corpo, de y 180 a y 480, sobre a face plana que o chanfro deixa', tecnica: 'extrusao' },"
+        },
+        {
+          "tipo": "-",
+          "linha": 101,
+          "texto": "    criteriosDeReprovacao: ['tampo fora de y 900', 'comprimento diferente de 1840 mm ou largura diferente de 640 mm', 'a esteira sem as pontas chanfradas', 'a registradora do lado do cliente (+z)', 'mais de cinco cores', 'texto, marca ou número na tela', 'parte aberta ou parte que atravessa outra'],"
+        },
+        {
+          "tipo": "+",
+          "linha": 108,
+          "texto": "    criteriosDeReprovacao: ['tampo fora de y 900', 'comprimento diferente de 1840 mm ou largura diferente de 640 mm', 'a esteira sem as pontas chanfradas', 'a registradora do lado do cliente (+z)', 'mais de seis cores', 'faixa azul ausente na frente (+z) do balcão', 'texto, marca ou número na tela', 'parte aberta ou parte que atravessa outra'],"
+        },
+        {
+          "tipo": "+",
+          "linha": 112,
+          "texto": "    { par: ['corpo', 'faixafrente'], motivo: 'a faixa azul assenta na face plana da frente do corpo, em z 300' },"
+        }
+      ],
+      "cortada": false
+    }
+  },
+  "registradaEm": "2026-12-10T12:25:28.243Z",
+  "facesFinas": {
+    "total": 0,
+    "porParte": {}
+  },
+  "impressaoDasPartes": {
+    "malhas": {
+      "calha": "1cb7ae8b5ef81b93f08808eba0c10ada7e69fa43ed0f7e59b5fb7b3534b93c86",
+      "corpo": "f783ad97dfc6cd1b1b67a54c0ab0e34011eb819a1124a7fe69f9391fd197c356",
+      "ensacamento": "67e9907148e0a6c387b6169d281a3a08b16147d1e2ad240a9a1650cc52670706",
+      "esteira": "97baa903384c91c4167df4cfe70bc4cc5cd9dbef893abbde3f1df50a3f596790",
+      "faixafrente": "e3fbc77287bfa46a4a9ef5e737a3339bb7750e466e6eb70fb872fadc9df79177",
+      "gaveta": "7ded6b48646962b67bcf677dacbcec501a50026216889646d5990bc54e5234ad",
+      "haste": "4f8ac596119cde8687c62e1ec692aecd2f343873163a222ef8622130730e19da",
+      "monitor": "13987f5478fb7f4df173c5788c55f9ed1626261194093c3ac0d56c0fdb985ce8",
+      "registradora": "452a4ceff38ff99d41af08d296d82cf8a2585cc33af57b28d2162a3fbc1d81b9",
+      "tampo": "c405bf06ee372d539768dfb425fb8fc0cd4cc5d41d0cb5c33ca3bb5dad583683"
+    },
+    "promessas": {
+      "calha": "f66b954924b8678bbffa32c80bcc9c81e9342f26c5f88bcc6bbacdadb917cfd2",
+      "corpo": "edeedc40bfeee66b502f2c684dd7a65b15ee318b002cedd82a7bf7e47423b44a",
+      "ensacamento": "ca5d7e600bd4a5ff4d79fe6d4176c8a6be6625a547f322a87dbdc4e22fa866ae",
+      "esteira": "033da28900d54aea570d9d1c73117fff2ffc91f2991d414889b86bb4d1f0fef5",
+      "faixafrente": "c0110fc2e6a538d2b6ec6c66b7d3932908acebd7360de568767875ac4e970d9a",
+      "gaveta": "cfdb503b092ac91c15c11c93f61363ec92474f1dd386eaa73ad6cc61cf82c0d5",
+      "haste": "b51e1da9b972094fa1ccce6c083676802e47bfdd297c6dcebd2f7e88108133cf",
+      "monitor": "91221638d82aa8f25d71e9d50d75b9f56200c037bf227883c0b6ff9a5999886f",
+      "registradora": "7babcf26bed317bf97b264db16ad11af13e429740b5748cdc5d09a36d0498afb",
+      "tampo": "728d94bae676cac47b54c522c88d619c851869cc259b1d7de1ca84cdf55903b2"
+    }
+  }
+}

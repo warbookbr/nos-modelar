@@ -2692,7 +2692,7 @@
 
 ## procedural/pecas/jogo-caixa-registradora/rodadas/
 
-- `receita-01.js` — jogo-caixa-registradora — balcão de caixa de supermercado com esteira, para o jogo (plano 2026-12-10-pecas-do-jogo, fatia 3).
+- `receita-02.js` — jogo-caixa-registradora — balcão de caixa de supermercado com esteira, para o jogo (plano 2026-12-10-pecas-do-jogo, fatia 3).
 
 ## procedural/pecas/jogo-carrinho/
 
@@ -2704,7 +2704,7 @@
 
 ## procedural/pecas/jogo-carrinho/rodadas/
 
-- `receita-01.js` — jogo-carrinho — carrinho de supermercado cartoon low poly para o jogo educativo (plano 2026-12-10-pecas-do-jogo, fatia 3).
+- `receita-02.js` — jogo-carrinho — carrinho de supermercado cartoon low poly para o jogo educativo (plano 2026-12-10-pecas-do-jogo, fatia 3).
 
 ## procedural/pecas/jogo-casa/
 
@@ -2728,7 +2728,7 @@
 
 ## procedural/pecas/jogo-gondola/rodadas/
 
-- `receita-01.js` — jogo-gondola — gôndola de supermercado para o jogo (plano 2026-12-10-pecas-do-jogo, fatia 3).
+- `receita-02.js` — jogo-gondola — gôndola de supermercado para o jogo (plano 2026-12-10-pecas-do-jogo, fatia 3).
 
 ## procedural/pecas/jogo-produtos/caixa/
 
