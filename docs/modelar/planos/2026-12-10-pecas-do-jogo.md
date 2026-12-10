@@ -1,0 +1,66 @@
+# Peças do jogo: GLB low poly de paleta fixa, com orçamento conferido na exportação
+
+**Estado:** rascunho
+
+**Núcleo:** não
+
+**Território:** a declarar ao ativar: `tools/modelar/exportar-gltf.mjs`, `modulos/exportador-gltf/`, os testes ao lado deles, `tools/fixtures/jogo/`, `procedural/pecas/jogo-*/`, `entregas/jogo/` e o banco de provas deste plano.
+
+**Responsável:** a IA desta sessão implementa, orquestra modeladores e críticos e prepara as folhas; a sessão do jogo (que orquestra o jogo educativo de finanças e alimentação, no repositório `warbookbr/desafio-IA_QRCODE`) decide os detalhes e aprova a forma por imagem, por delegação de Tiago em 2026-12-10 ("oque ela pedir da pra fazer e voces se ajudarem"); o que mudar o Modelar além das peças e capacidades do jogo volta a Tiago.
+
+**Repositório e base:** `warbookbr/nos-modelar`, main de 2026-12-10.
+
+## Problema observado
+
+O jogo pede peças cartoon low poly em GLB: formas simples e arredondadas com chanfro, cor lisa de uma paleta fixa de 14 cores sem textura, metros, origem no chão, frente em -Z, partes nomeadas, sem marca nem texto legível, e orçamento por arquivo (produto até 300 triângulos e 20 KB, objeto até 2.000 e 80 KB, cenário até 5.000 e 200 KB, o lote até 400 KB). O `exportar:gltf` já grava GLB em metro com y para cima, nomeia as partes e relata triângulos, tamanho, materiais e texturas, e o material `liso` com `cor` já existe. Nada confere a cor contra uma paleta, a falta de textura, o orçamento, a frente nem a origem; a frente das peças do acervo é declarada por receita, e o acervo é de peças de precisão, sem instrução para o estilo low poly. A regra do projeto pede plano para paleta nova.
+
+## Resultado
+
+As peças do lote inicial do jogo saem do Modelar como GLB que passam no gate de recebimento do jogo na primeira entrega, com a receita de origem de cada uma e a forma aprovada pela sessão do jogo.
+
+## Filtro Agent-First
+
+ENVOLVER o `exportar:gltf` com opções declaradas (`--paleta=<arquivo.json>`, `--orcamento=<triangulos>,<kb>`, `--frente=-z`, `--origem=chao`, `--manifesto=<arquivo>`), que recusam com o recebido, o esperado e o comando que conserta; sem as opções a saída é igual byte a byte. USAR DIRETO o núcleo, as famílias e o laço de modelagem para as peças. ADIAR sombreamento cartoon, que o jogo aplica.
+
+## Incluído
+
+- a paleta do jogo como arquivo de dados declarado no pedido, sem entrar no núcleo nem nas peças do acervo;
+- as opções da exportação acima, com teste nos dois sentidos e o manifesto do lote (peça, receita, commit, triângulos, KB, cores);
+- a instrução de estilo low poly para o modelador (lados baixos, chanfro simples, sem subdivisão, proporção exagerada), dentro do brief das peças `jogo-*`;
+- o lote inicial: produtos genéricos (caixa, garrafa, lata, pacote, fruta), carrinho de mercado, gôndola com âncoras nomeadas para os produtos, caixa registradora com esteira e casa simples com âncoras para as melhorias;
+- a entrega em `entregas/jogo/`: os GLB e o manifesto, que a sessão do jogo copia para `public/modelos/`.
+
+## Excluído
+
+- material novo no núcleo, textura, PBR e sombreamento cartoon;
+- mudança em peça do acervo;
+- as melhorias da casa (geladeira, horta, fogão), que vêm depois com as âncoras prontas.
+
+## Gate de saída
+
+1. Cada GLB do lote passa nas opções da exportação com o orçamento da sua classe, sem textura e só com cores da paleta.
+2. A mesma receita dá o mesmo GLB byte a byte em duas execuções.
+3. A forma de cada peça aprovada pela sessão do jogo por imagem.
+4. O gate de recebimento do jogo verde sobre `entregas/jogo/`.
+
+## Fatias
+
+1. A exportação com paleta, orçamento, frente, origem e manifesto, provada numa peça de prova em `tools/fixtures/jogo/`.
+2. Os cinco produtos genéricos, que fixam o estilo com a sessão do jogo antes dos objetos maiores.
+3. Carrinho, gôndola com âncoras e caixa registradora com esteira, em paralelo, um modelador e um crítico por peça.
+4. A casa com as âncoras das melhorias.
+5. A entrega do lote e o fechamento.
+
+## Riscos e parada
+
+O carrinho de mercado em grade de arame passa de 2.000 triângulos se cada arame for um cilindro; a proposta é painéis lisos com poucos recortes, e a decisão é da sessão do jogo por imagem. Se o estilo dos produtos não fechar em duas rodadas, para e volta à sessão do jogo com as opções lado a lado antes dos objetos maiores.
+
+## Decisão da pessoa
+
+A registrar.
+
+## Andamento
+
+## Fechamento
+
+Preencher ao concluir ou cancelar.
