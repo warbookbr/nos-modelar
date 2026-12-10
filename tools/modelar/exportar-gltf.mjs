@@ -2,8 +2,12 @@
    Uso: npm run exportar:gltf -- <peça ou montagem> [--saida <arquivo>] [--ambiente estudio|ceu] */
 import { existsSync, mkdirSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { basename, dirname, extname, isAbsolute, relative, resolve } from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { AMBIENTES, NOME_DO_SCRIPT_DO_CABO, NOME_DO_ZIP_DO_ADDON, exportarGltf, exportarMontagemGltf, lerScriptDoCaboVivo, zipDoAddonDoCabo } from '../../modulos/exportador-gltf/src/index.js';
+import {
+  AMBIENTES, COMO_DECLARAR_ANCORA, COMO_DECLARAR_FRENTE, ErroExportacaoGltf, NOME_DO_SCRIPT_DO_CABO, NOME_DO_ZIP_DO_ADDON, ancorasDoTopo, atualizarManifesto, conferirOrcamento, conferirPaleta, coresUsadas,
+  deslocamentoParaOChao, exportarGltf, exportarMontagemGltf, frenteDeclarada, girarEmY, lerFrente, lerOrcamento, lerPaleta, lerScriptDoCaboVivo, nosDasAncoras, quartosDeVolta, transladar, zipDoAddonDoCabo,
+} from '../../modulos/exportador-gltf/src/index.js';
 import { executarReceita } from '../../src/autoria/executar-receita.js';
 import { lerMontagemPersistida } from '../../src/autoria/ler-montagem-persistida.js';
 import { resolverMontagemPersistida } from '../../src/autoria/resolver-montagem-persistida.js';
@@ -15,16 +19,26 @@ const AQUI = dirname(fileURLToPath(import.meta.url));
 export const REPO = resolve(AQUI, '../..');
 
 const USO = 'Uso: npm run exportar:gltf -- <peça> [--saida <arquivo>] [--ambiente estudio|ceu] [--articulacoes <arquivo.json>] [--cabos <arquivo.json>]\n'
+  + '       [--paleta=<arquivo.json>] [--orcamento=<triangulos>,<kb>] [--frente=+z|-z|+x|-x] [--origem=chao] [--manifesto=<arquivo.json>] [--ajuda]\n'
   + '  <peça>               nome ou caminho da receita (o mesmo que a bancada aceita), ou a montagem: o objeto com montagem.json\n'
   + '                       (braco-robotico) ou o caminho do .json; sai um nó por instância, na pose de repouso da montagem\n'
   + '  --saida <arquivo>    destino do .glb (padrão: exportacoes/gltf/<peça>.glb); sobrescreve o que houver\n'
   + '  --articulacoes <arq> (só montagem) lista JSON de declarações de junta; cada peça que uma junta move sai filha do nó `junta-<id>`, no pivô e com o eixo dela\n'
   + '  --cabos <arquivo>    (só montagem) lista JSON de pedidos de cabo por portas ({ de: { instancia, porta }, para: { instancia, porta }, comprimento, diametro, ... });\n'
   + `                       sai o cabo na pose de repouso, os nós das pontas, os dados em extras, o script do Blender (${NOME_DO_SCRIPT_DO_CABO}) e o addon instalável (${NOME_DO_ZIP_DO_ADDON}) ao lado do .glb\n`
-  + `  --ambiente <nome>    ${AMBIENTES.join(' ou ')} (padrão estudio); vai como metadado (extras), porque o glTF não leva ambiente\n`;
+  + `  --ambiente <nome>    ${AMBIENTES.join(' ou ')} (padrão estudio); vai como metadado (extras), porque o glTF não leva ambiente\n`
+  + '  As opções abaixo valem para peça (não para montagem), levam `=` e, sem nenhuma delas, a saída é a de sempre, byte a byte.\n'
+  + '  --paleta=<arq.json>  lista de cores sRGB em hexadecimal (["#F4E9D8", ...] ou [{ "nome", "cor" }]); recusa material de cor fora da lista (dizendo a parte, o material, a cor e a mais próxima),\n'
+  + '                       material com textura ou mapa (relevo, flocos, tipo madeira ou tecido) e face sem material\n'
+  + '  --orcamento=<t>,<kb> recusa o GLB com mais de <t> triângulos ou mais de <kb> KB (bytes/1024), dizendo o medido e o limite; o arquivo não é gravado\n'
+  + `  --frente=<eixo>      gira a peça em y para a frente dela ficar em +z, -z, +x ou -x; a receita declara a frente: ${COMO_DECLARAR_FRENTE}; sem a declaração o comando recusa\n`
+  + '  --origem=chao        translada a peça para a base da caixa envolvente ficar em y = 0 e o centro dela em x = 0 e z = 0 (depois do giro)\n'
+  + '  --manifesto=<arq>    acrescenta ou troca a entrada da peça (peça, receita, commit, triângulos, KB, cores, partes, âncoras) no manifesto, que guarda as peças em ordem de nome\n'
+  + `  Âncoras: cada ponto de TOPO chamado ancora-<uso> ou ancora-<uso>-<n> sai como nó vazio de mesmo nome, com a posição e a frente da peça (${COMO_DECLARAR_ANCORA})\n`
+  + '  --ajuda              mostra este texto\n';
 
 export function parseArgs(args = process.argv.slice(2)) {
-  const opcoes = { peca: null, saida: null, ambiente: 'estudio', articulacoes: null, cabos: null };
+  const opcoes = { peca: null, saida: null, ambiente: 'estudio', articulacoes: null, cabos: null, paleta: null, orcamento: null, frente: null, origem: null, manifesto: null, ajuda: false };
   const valor = (i, nome) => {
     const v = args[i + 1];
     if (v === undefined || v.startsWith('--')) throw new Error(`${nome} pede um valor.\n${USO}`);
@@ -36,11 +50,19 @@ export function parseArgs(args = process.argv.slice(2)) {
     else if (arg === '--articulacoes') { opcoes.articulacoes = valor(i, arg); i += 1; } else if (arg.startsWith('--articulacoes=')) opcoes.articulacoes = arg.slice('--articulacoes='.length);
     else if (arg === '--cabos') { opcoes.cabos = valor(i, arg); i += 1; } else if (arg.startsWith('--cabos=')) opcoes.cabos = arg.slice('--cabos='.length);
     else if (arg === '--ambiente') { opcoes.ambiente = valor(i, arg); i += 1; } else if (arg.startsWith('--ambiente=')) opcoes.ambiente = arg.slice('--ambiente='.length);
-    else if (arg.startsWith('--')) throw new Error(`opção desconhecida '${arg}'.\n${USO}`);
+    else if (arg === '--ajuda') opcoes.ajuda = true;
+    else if (/^--(paleta|orcamento|frente|origem|manifesto)$/.test(arg)) throw new Error(`${arg} leva '=': recebido '${arg}'; esperado ${arg}=<valor>. Conserto: escreva ${arg}=<valor>, sem espaço.\n${USO}`);
+    else if (/^--(paleta|orcamento|frente|origem|manifesto)=/.test(arg)) {
+      const [nome, ...resto] = arg.slice(2).split('=');
+      const valor = resto.join('=');
+      if (!valor) throw new Error(`--${nome}= está vazio. Conserto: escreva --${nome}=<valor>.\n${USO}`);
+      opcoes[nome] = valor;
+    } else if (arg.startsWith('--')) throw new Error(`opção desconhecida '${arg}'.\n${USO}`);
     else if (!opcoes.peca) opcoes.peca = arg;
     else throw new Error(`argumento a mais '${arg}'.\n${USO}`);
   }
   if (!AMBIENTES.includes(opcoes.ambiente)) throw new Error(`ambiente '${opcoes.ambiente}' desconhecido. Aceitos: ${AMBIENTES.join(', ')}.`);
+  if (opcoes.origem !== null && opcoes.origem !== 'chao') throw new Error(`--origem: recebido '${opcoes.origem}'; esperado 'chao'. Conserto: escreva --origem=chao.`);
   return opcoes;
 }
 
@@ -188,10 +210,25 @@ const lerLista = (arquivo, nome) => {
   return dado;
 };
 
-export async function exportarArquivoGltf({ peca, saida = null, ambiente = 'estudio', articulacoes = null, cabos = null }) {
+const lerJson = (arquivo, opcao) => {
+  const caminho = isAbsolute(arquivo) ? arquivo : resolve(process.cwd(), arquivo);
+  if (!existsSync(caminho)) throw new Error(`${opcao}: o arquivo '${arquivo}' não existe. Conserto: passe o caminho de um JSON existente, ${opcao}=<arquivo.json>.`);
+  try { return JSON.parse(readFileSync(caminho, 'utf8')); } catch (err) { throw new Error(`${opcao}: '${arquivo}' não é JSON válido (${err.message}). Conserto: corrija o arquivo.`); }
+};
+
+const commitDoRepositorio = () => {
+  try { return execFileSync('git', ['-C', REPO, 'rev-parse', 'HEAD'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return null; }
+};
+
+export async function exportarArquivoGltf({
+  peca, saida = null, ambiente = 'estudio', articulacoes = null, cabos = null, paleta = null, orcamento = null, frente = null, origem = null, manifesto = null,
+}) {
   if (!peca) throw new Error(`Informe a peça.\n${USO}`);
+  const doDestino = { paleta, orcamento, frente, origem, manifesto };
+  const pedidas = Object.keys(doDestino).filter((k) => doDestino[k] !== null);
   const caminhoMontagem = caminhoDaMontagem(peca);
   if (caminhoMontagem) {
+    if (pedidas.length) throw new Error(`--${pedidas.join(', --')} valem para peça; '${peca}' é uma montagem. Conserto: exporte a montagem sem essas opções, ou exporte cada peça dela.\n${USO}`);
     const listaDeArticulacoes = typeof articulacoes === 'string' ? lerLista(articulacoes, '--articulacoes') : (articulacoes ?? []);
     const listaDeCabos = typeof cabos === 'string' ? lerLista(cabos, '--cabos') : (cabos ?? []);
     const { resultado, nomeArquivo } = await exportarMontagem(caminhoMontagem, ambiente, listaDeArticulacoes, listaDeCabos);
@@ -207,20 +244,66 @@ export async function exportarArquivoGltf({ peca, saida = null, ambiente = 'estu
   if (articulacoes || cabos) throw new Error(`--articulacoes e --cabos valem para montagem; '${peca}' é uma peça.\n${USO}`);
   const caminhoReceita = resolverCaminhoReceita(peca, { raiz: REPO });
   const { receita, nome } = await carregarReceita(caminhoReceita);
-  const { neutro } = executarReceita(receita);
-  conferirSemOrfaos(nome, neutro.orfaos);
-  const resultado = exportarGltf({ nome, neutro, materiais: receita.MATERIAIS ?? {}, ambiente });
+  const { neutro: executado, entrada } = executarReceita(receita);
+  conferirSemOrfaos(nome, executado.orfaos);
+  const materiais = receita.MATERIAIS ?? {};
+
+  /* As opções do destino com regras próprias; sem nenhuma, a malha e as opções do exportador são as de sempre. */
+  let neutro = executado;
+  if (paleta !== null) conferirPaleta({ neutro, materiais, paleta: lerPaleta(lerJson(paleta, '--paleta'), paleta) });
+  const limite = orcamento !== null ? lerOrcamento(orcamento) : null;
+  const declarada = frenteDeclarada(entrada.TOPO);
+  let quartos = 0;
+  let frenteFinal = declarada;
+  if (frente !== null) {
+    const pedida = lerFrente(frente);
+    if (declarada === null) throw new ErroExportacaoGltf('frente-nao-declarada', `--frente=${pedida}: a receita '${nome}' não declara a frente dela, e o comando não a adivinha. Conserto: ${COMO_DECLARAR_FRENTE}; depois rode de novo o mesmo comando.`, { peca: nome });
+    quartos = quartosDeVolta(declarada, pedida);
+    frenteFinal = pedida;
+    neutro = girarEmY(neutro, quartos);
+  }
+  let deslocamento = [0, 0, 0];
+  if (origem === 'chao') {
+    deslocamento = deslocamentoParaOChao(neutro);
+    neutro = transladar(neutro, deslocamento);
+  }
+  /* uma âncora declarada na receita sai sempre, e acompanha o giro e o deslocamento da peça; as peças sem âncora não mudam */
+  const ancoras = ancorasDoTopo(entrada.TOPO);
+  const arvore = ancoras.length ? { vazios: nosDasAncoras(ancoras, { quartos, deslocamento, frente: frenteFinal }) } : null;
+  const resultado = exportarGltf({ nome, neutro, materiais, ambiente, ...(arvore ? { arvore } : {}) });
+  if (limite) conferirOrcamento({ triangulos: resultado.diagnostico.triangulos, bytes: resultado.bytes.length }, limite);
   const destino = saida
     ? (isAbsolute(saida) ? resolve(saida) : resolve(process.cwd(), saida))
     : resolve(REPO, 'exportacoes/gltf', `${nomeDoArquivo(caminhoReceita)}.glb`);
   mkdirSync(dirname(destino), { recursive: true });
   gravarAtomico(destino, resultado.bytes);
-  return { caminhoSaida: destino, tamanhoBytes: statSync(destino).size, diagnostico: resultado.diagnostico };
+  const retorno = { caminhoSaida: destino, tamanhoBytes: statSync(destino).size, diagnostico: resultado.diagnostico };
+  if (manifesto !== null) {
+    const caminhoManifesto = isAbsolute(manifesto) ? manifesto : resolve(process.cwd(), manifesto);
+    const antigo = existsSync(caminhoManifesto) ? lerJson(manifesto, '--manifesto') : null;
+    const doRepo = relative(REPO, caminhoReceita);
+    const entradaDaPeca = {
+      peca: nome,
+      receita: doRepo.startsWith('..') ? caminhoReceita : doRepo.split('\\').join('/'),
+      commit: commitDoRepositorio(),
+      triangulos: resultado.diagnostico.triangulos,
+      kb: Math.round((resultado.bytes.length / 1024) * 100) / 100,
+      cores: coresUsadas(neutro, materiais),
+      partes: (resultado.json.meshes ?? []).map((m) => m.name).sort(),
+      ancoras: ancoras.map((a) => a.nome),
+    };
+    mkdirSync(dirname(caminhoManifesto), { recursive: true });
+    gravarAtomico(caminhoManifesto, `${JSON.stringify(atualizarManifesto(antigo, entradaDaPeca), null, 2)}\n`);
+    retorno.caminhoManifesto = caminhoManifesto;
+    retorno.entradaDoManifesto = entradaDaPeca;
+  }
+  return retorno;
 }
 
 async function main() {
   try {
     const opcoes = parseArgs();
+    if (opcoes.ajuda) { process.stdout.write(USO); return; }
     if (!opcoes.peca) { process.stderr.write(USO); process.exit(1); }
     const res = await exportarArquivoGltf(opcoes);
     const d = res.diagnostico;

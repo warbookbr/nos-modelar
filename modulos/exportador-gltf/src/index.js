@@ -58,3 +58,9 @@ export function exportarMontagemGltf(opcoes) {
   const { bytes, json, bin, diagnostico } = gerarGltfDeMontagem(opcoes);
   return { formato: 'glTF 2.0 binário', bytes, json, bin, extensao: '.glb', mime: 'model/gltf-binary', diagnostico };
 }
+
+/* As conferências e transformações opcionais da exportação para um destino com regras próprias (paleta, orçamento, frente, origem, âncoras, manifesto). */
+export {
+  COMO_DECLARAR_ANCORA, COMO_DECLARAR_FRENTE, FRENTES, ancorasDoTopo, atualizarManifesto, caixaDaMalha, conferirOrcamento, conferirPaleta, coresUsadas,
+  deslocamentoParaOChao, frenteDeclarada, girarEmY, lerFrente, lerOrcamento, lerPaleta, nosDasAncoras, quartosDeVolta, transladar,
+} from './conferencia.js';
