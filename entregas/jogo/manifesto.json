@@ -197,9 +197,9 @@
     {
       "peca": "jogo-casa-jogador",
       "receita": "procedural/pecas/jogo-casa-jogador/receita.js",
-      "commit": "c7680792e2fff246ae2b2c53a79c3e670d211462",
+      "commit": "7c4010330a3889bcec4cee1241281adc7ae1a892",
       "triangulos": 1010,
-      "kb": 40.13,
+      "kb": 42.23,
       "cores": [
         "#634632",
         "#966A4A",
@@ -253,9 +253,9 @@
     {
       "peca": "jogo-casa-jogador-fachada",
       "receita": "procedural/pecas/jogo-casa-jogador-fachada/receita.js",
-      "commit": "c7680792e2fff246ae2b2c53a79c3e670d211462",
+      "commit": "7c4010330a3889bcec4cee1241281adc7ae1a892",
       "triangulos": 680,
-      "kb": 21.14,
+      "kb": 22.04,
       "cores": [
         "#966A4A",
         "#E9E0CE"
@@ -281,7 +281,7 @@
     {
       "peca": "jogo-casa-jogador-telhado",
       "receita": "procedural/pecas/jogo-casa-jogador-telhado/receita.js",
-      "commit": "c7680792e2fff246ae2b2c53a79c3e670d211462",
+      "commit": "7c4010330a3889bcec4cee1241281adc7ae1a892",
       "triangulos": 96,
       "kb": 4.07,
       "cores": [
@@ -340,7 +340,7 @@
     {
       "peca": "jogo-geladeira-nova",
       "receita": "procedural/pecas/jogo-geladeira-nova/receita.js",
-      "commit": "c7680792e2fff246ae2b2c53a79c3e670d211462",
+      "commit": "7c4010330a3889bcec4cee1241281adc7ae1a892",
       "triangulos": 372,
       "kb": 13.54,
       "cores": [
@@ -364,7 +364,7 @@
     {
       "peca": "jogo-geladeira-velha",
       "receita": "procedural/pecas/jogo-geladeira-velha/receita.js",
-      "commit": "c7680792e2fff246ae2b2c53a79c3e670d211462",
+      "commit": "7c4010330a3889bcec4cee1241281adc7ae1a892",
       "triangulos": 508,
       "kb": 17.68,
       "cores": [

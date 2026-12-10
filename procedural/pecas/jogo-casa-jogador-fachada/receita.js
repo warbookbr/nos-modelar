@@ -77,6 +77,9 @@ function arestasDe(p, T) {
   return { r, n: mm[1] === 'Direita' ? rodaParaZ(n) : n };
 }
 
+/* Face de dentro de cada parede (normal para dentro do cômodo): vai para o material `parede-interna`, que o jogo troca por nível. */
+const INTERNA = { frente: [0, 0, -1], direita: [-1, 0, 0] };
+
 /* Aresta do topo de uma parede com furos: a face perpendicular dá a normal e o extremo y máximo escolhe a aresta de cima (o parapeito do vão não é extremo em y). */
 const ondeDoTopo = (dir) => ({ alvo: 'aresta', normal: { dir, ate: 5 }, extremo: { eixo: 'y', lado: 'max' } });
 
@@ -109,11 +112,12 @@ export function gerarPassos(T) {
       passos.push(['material', { sel: { origem }, usa: p.mat }]);
       if (liso) passos.push(['liso', { sel: { origem } }]);
     });
+    if (INTERNA[p.nome]) passos.push(['material', { sel: { origem: base, onde: { normal: { dir: INTERNA[p.nome], ate: 5 } } }, usa: 'parede-interna' }]);
   });
   return passos;
 }
 
-export const MATERIAIS = { creme: { tipo: 'liso', cor: '#E9E0CE' }, madeira: { tipo: 'liso', cor: '#966A4A' } };
+export const MATERIAIS = { creme: { tipo: 'liso', cor: '#E9E0CE' }, 'parede-interna': { tipo: 'liso', cor: '#E9E0CE' }, madeira: { tipo: 'liso', cor: '#966A4A' } };
 const D0 = derivar(TABELA);
 const PARTES0 = partesDaFachada(TABELA);
 
