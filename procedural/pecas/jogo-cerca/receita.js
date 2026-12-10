@@ -62,8 +62,8 @@ function mourao(A, nome, x, T) {
 }
 
 export const MATERIAIS = {
-  madeira: { tipo: 'liso', cor: '#B06B3A' },
-  'madeira-clara': { tipo: 'liso', cor: '#D99A5B' },
+  madeira: { tipo: 'liso', cor: '#966A4A' },
+  'madeira-clara': { tipo: 'liso', cor: '#C49A72' },
 };
 
 const receita = {

@@ -35,7 +35,7 @@ function ajudantes(passos) {
   return { tubo, estaca };
 }
 
-export const MATERIAIS = { madeira: { tipo: 'liso', cor: '#B06B3A' } };
+export const MATERIAIS = { madeira: { tipo: 'liso', cor: '#966A4A' } };
 
 const receita = {
   meta: { nome: 'jogo-cerca-canto', desc: 'mourão de canto redondo da cerca de madeira cartoon, um pouco mais alto que o dos módulos' },

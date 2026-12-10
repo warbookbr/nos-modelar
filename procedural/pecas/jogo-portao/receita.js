@@ -37,8 +37,8 @@ export function gerarPassos(T) {
   mourao(A, 'mouraofecho', D.xDir, T);
   A.tubo('montanteesq', T.montante_raio, D.alturaMontante, 6, [-T.montante_x, D.yMontanteIni, 0], 'madeira-clara');
   A.tubo('montantedir', T.montante_raio, D.alturaMontante, 6, [T.montante_x, D.yMontanteIni, 0], 'madeira-clara');
-  A.tubo('travessa1', T.travessa_raio, D.comprimentoTravessa, 6, [D.xTravessaIni, T.travessa_1_y, 0], 'madeira-clara', 'x');
-  A.tubo('travessa2', T.travessa_raio, D.comprimentoTravessa, 6, [D.xTravessaIni, T.travessa_2_y, 0], 'madeira-clara', 'x');
+  A.tubo('travessa1', T.travessa_raio, D.comprimentoTravessa, 5, [D.xTravessaIni, T.travessa_1_y, 0], 'madeira-clara', 'x');
+  A.tubo('travessa2', T.travessa_raio, D.comprimentoTravessa, 5, [D.xTravessaIni, T.travessa_2_y, 0], 'madeira-clara', 'x');
   A.tubo('diagonal', T.diagonal_raio, D.diagonal.comprimento, 5, [D.diagonal.x0, D.diagonal.y0, 0], 'madeira-clara', 'x', { eixo: 'z', graus: D.diagonal.graus, pivo: [D.diagonal.x0, D.diagonal.y0, 0] });
   A.tubo('trinco', T.trinco_raio, D.trincoComprimento, 5, [T.trinco_x_ini, T.trinco_y, T.trinco_z], 'vermelho', 'x');
   return passos;
@@ -68,9 +68,9 @@ function mourao(A, nome, x, T) {
 }
 
 export const MATERIAIS = {
-  madeira: { tipo: 'liso', cor: '#B06B3A' },
-  'madeira-clara': { tipo: 'liso', cor: '#D99A5B' },
-  vermelho: { tipo: 'liso', cor: '#E44B4B' },
+  madeira: { tipo: 'liso', cor: '#966A4A' },
+  'madeira-clara': { tipo: 'liso', cor: '#C49A72' },
+  vermelho: { tipo: 'liso', cor: '#BE544F' },
 };
 
 const receita = {

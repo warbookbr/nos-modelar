@@ -138,12 +138,12 @@
     {
       "peca": "jogo-cerca",
       "receita": "procedural/pecas/jogo-cerca/receita.js",
-      "commit": "49050919cd953544cb56fc64d7268cc2e0198dad",
+      "commit": "56f49c82aae326157973c2792c5313c0ca112cb6",
       "triangulos": 176,
-      "kb": 6.54,
+      "kb": 9.04,
       "cores": [
-        "#B06B3A",
-        "#D99A5B"
+        "#966A4A",
+        "#C49A72"
       ],
       "partes": [
         "mourao",
@@ -162,11 +162,11 @@
     {
       "peca": "jogo-cerca-canto",
       "receita": "procedural/pecas/jogo-cerca-canto/receita.js",
-      "commit": "49050919cd953544cb56fc64d7268cc2e0198dad",
+      "commit": "56f49c82aae326157973c2792c5313c0ca112cb6",
       "triangulos": 32,
-      "kb": 1.46,
+      "kb": 1.92,
       "cores": [
-        "#B06B3A"
+        "#966A4A"
       ],
       "partes": [
         "mourao"
@@ -228,13 +228,13 @@
     {
       "peca": "jogo-portao",
       "receita": "procedural/pecas/jogo-portao/receita.js",
-      "commit": "49050919cd953544cb56fc64d7268cc2e0198dad",
-      "triangulos": 200,
-      "kb": 7.73,
+      "commit": "56f49c82aae326157973c2792c5313c0ca112cb6",
+      "triangulos": 192,
+      "kb": 9.95,
       "cores": [
-        "#B06B3A",
-        "#D99A5B",
-        "#E44B4B"
+        "#966A4A",
+        "#BE544F",
+        "#C49A72"
       ],
       "partes": [
         "diagonal",
