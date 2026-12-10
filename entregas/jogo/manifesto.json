@@ -133,9 +133,9 @@
     {
       "peca": "jogo-gondola",
       "receita": "procedural/pecas/jogo-gondola/receita.js",
-      "commit": "5aa393769e7233b175ecd30e0e3bb10d537dcdc0",
-      "triangulos": 564,
-      "kb": 17.78,
+      "commit": "730582c312e7fccf6e3536e2a5f345462ccbc95d",
+      "triangulos": 468,
+      "kb": 16.64,
       "cores": [
         "#7FB77E",
         "#D9D9D9",

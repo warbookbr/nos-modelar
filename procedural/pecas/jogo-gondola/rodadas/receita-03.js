@@ -57,12 +57,27 @@ export function gerarPassos(T) {
     passos.push(['chamferBox', { origemId: id, larg: m(larg), alt: m(alt), prof: m(prof), chanfro: m(chanfro), em: [m(em[0]), m(em[1]), m(em[2])] }]);
     passos.push(['parte', { nome, sel }], ['material', { sel, usa: material }]);
   };
-  caixa('base', T.largura, T.base_altura, T.profundidade, T.base_chanfro, [0, 0, 0], 'cinza-claro');
+  /* Base e topo: prisma de planta chanfrada só nos cantos verticais (faces de cima e de baixo planas), e laterais em cubo liso: a junta lateral-base e lateral-topo fica reta, sem o V de dois chanfros. */
+  const prisma = (nome, larg, prof, c, alt, y, material) => {
+    id += 1;
+    const x = m(larg) / 2, z = m(prof) / 2, k = m(c);
+    const perfil = [[-x + k, -z], [x - k, -z], [x, -z + k], [x, z - k], [x - k, z], [-x + k, z], [-x, z - k], [-x, -z + k]];
+    const sel = { origem: { op: 'extrusao', id } };
+    passos.push(['extrusao', { origemId: id, perfil, altura: m(alt), em: [0, m(y), 0] }]);
+    passos.push(['parte', { nome, sel }], ['material', { sel, usa: material }]);
+  };
+  const bloco = (nome, larg, alt, prof, em, material) => {
+    id += 1;
+    const sel = { origem: { op: 'cubo', id } };
+    passos.push(['cubo', { origemId: id, larg: m(larg), alt: m(alt), prof: m(prof), em: [m(em[0]), m(em[1]), m(em[2])] }]);
+    passos.push(['parte', { nome, sel }], ['material', { sel, usa: material }]);
+  };
+  prisma('base', T.largura, T.profundidade, T.base_chanfro, T.base_altura, 0, 'cinza-claro');
   caixa('rodape', T.largura - 2 * T.lateral_espessura, T.rodape_altura, T.rodape_espessura, T.rodape_chanfro, [0, T.base_altura, D.rodapeZ], 'cinza-claro');
-  caixa('lateralesq', T.lateral_espessura, D.alturaMiolo, T.profundidade, T.lateral_chanfro, [-D.lateralX, T.base_altura, 0], 'branco-quente');
-  caixa('lateraldir', T.lateral_espessura, D.alturaMiolo, T.profundidade, T.lateral_chanfro, [D.lateralX, T.base_altura, 0], 'branco-quente');
+  bloco('lateralesq', T.lateral_espessura, D.alturaMiolo, T.profundidade, [-D.lateralX, T.base_altura, 0], 'branco-quente');
+  bloco('lateraldir', T.lateral_espessura, D.alturaMiolo, T.profundidade, [D.lateralX, T.base_altura, 0], 'branco-quente');
   caixa('painel', D.larguraUtil, D.alturaMiolo, T.painel_espessura, T.painel_chanfro, [0, T.base_altura, D.painelZ], 'branco-quente');
-  caixa('topo', T.largura, T.topo_altura, T.profundidade, T.topo_chanfro, [0, T.altura - T.topo_altura, 0], 'branco-quente');
+  prisma('topo', T.largura, T.profundidade, T.topo_chanfro, T.topo_altura, T.altura - T.topo_altura, 'branco-quente');
   /* Faixas verdes na frente (+z): uma na base e uma em cada lateral, extrudidas em z a partir da face plana da frente. O eixo v do perfil aponta para -y. */
   const faixa = (nome, larg, alt, x, y) => {
     id += 1;
@@ -110,13 +125,13 @@ const receita = {
     referencias: ['referencias/alvo.md'],
     escala: { medida: 'altura da gôndola', milimetros: 1600 },
     partes: [
-      { nome: 'base', forma: 'bloco de 1200 por 100 por 500 mm com cantos chanfrados', tecnica: 'chamferBox' },
+      { nome: 'base', forma: 'placa de 1200 por 100 por 500 mm com os quatro cantos verticais chanfrados e faces de cima e de baixo planas', tecnica: 'extrusao' },
       { nome: 'rodape', forma: 'faixa de 1120 por 80 por 30 mm sobre a base, recuada 20 mm da frente', tecnica: 'chamferBox' },
-      { nome: 'lateralesq', forma: 'painel de 40 por 1440 por 500 mm na esquerda', tecnica: 'chamferBox' },
-      { nome: 'lateraldir', forma: 'painel de 40 por 1440 por 500 mm na direita', tecnica: 'chamferBox' },
+      { nome: 'lateralesq', forma: 'painel liso de 40 por 1440 por 500 mm na esquerda, sem chanfro', tecnica: 'cubo' },
+      { nome: 'lateraldir', forma: 'painel liso de 40 por 1440 por 500 mm na direita, sem chanfro', tecnica: 'cubo' },
       { nome: 'painel', forma: 'painel de fundo de 1120 por 1440 por 24 mm entre as laterais', tecnica: 'chamferBox' },
-      { nome: 'topo', forma: 'tampo de 1200 por 60 por 500 mm', tecnica: 'chamferBox' },
-      { nome: 'faixabase', forma: 'faixa verde folha de 1168 por 68 por 8 mm colada na frente da base, sobre a face plana que o chanfro deixa', tecnica: 'extrusao' },
+      { nome: 'topo', forma: 'tampo de 1200 por 60 por 500 mm com os quatro cantos verticais chanfrados e faces planas', tecnica: 'extrusao' },
+      { nome: 'faixabase', forma: 'faixa verde folha de 1168 por 68 por 8 mm colada na frente da base, sobre a face plana da frente da base', tecnica: 'extrusao' },
       { nome: 'faixalateralesq', forma: 'faixa verde folha de 24 por 1424 por 8 mm colada na frente da lateral esquerda', tecnica: 'extrusao' },
       { nome: 'faixalateraldir', forma: 'faixa verde folha de 24 por 1424 por 8 mm colada na frente da lateral direita', tecnica: 'extrusao' },
       { nome: 'tabuleiro1', forma: 'tabuleiro de 1120 por 30 mm com topo em y 400', tecnica: 'chamferBox' },

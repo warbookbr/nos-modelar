@@ -1,0 +1,321 @@
+{
+  "formato": "mecanifica.rodada-de-modelagem",
+  "versao": 1,
+  "peca": "jogo-gondola",
+  "numero": 3,
+  "medidas": {
+    "passou": true,
+    "relatorio": "descrever (veredito), guarda:acervo, guarda:referencial: ok",
+    "faces": 258,
+    "segundos": 0.2,
+    "cachePorPasso": {
+      "recomecouDoPasso": 0,
+      "total": 45
+    }
+  },
+  "veredito": {
+    "formato": "mecanifica.veredito-de-forma",
+    "versao": 1,
+    "alvo": "sem alvo: a receita não refina esboço aprovado e o pedido não traz imagem de referência",
+    "nota": 8,
+    "defeitos": [],
+    "observacao": "Sem alvo, só vi conformidade com o pedido (proporção, vãos acima de 300 mm, faixas na frente, partes prometidas); as 18 âncoras não aparecem em nenhuma imagem e não dá para confirmar."
+  },
+  "partes": [
+    {
+      "nome": "base",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "rodape",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "lateralesq",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "lateraldir",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "painel",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "topo",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "faixabase",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "faixalateralesq",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "faixalateraldir",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "tabuleiro1",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "borda1",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "tabuleiro2",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "borda2",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "tabuleiro3",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "borda3",
+      "confere": true,
+      "observacao": ""
+    }
+  ],
+  "atrito": [],
+  "notaDePassagem": "Base e topo em extrusão de planta chanfrada e laterais em cubo, como o carrinho fez nos montantes, para o V sair das juntas sem mexer nas faixas nem nas âncoras. O painel e os tabuleiros mantêm chanfro pequeno de 4 a 5 mm, que não aparece nas juntas apontadas pelo crítico.",
+  "receita": {
+    "sha256": "sha256:6ca190dc317420c2c042c204be4de5a8692c07c70c93a61372af522f8d12b085",
+    "fontes": "sha256:6ca190dc317420c2c042c204be4de5a8692c07c70c93a61372af522f8d12b085",
+    "diferenca": {
+      "primeira": false,
+      "removidas": 9,
+      "acrescentadas": 24,
+      "linhas": [
+        {
+          "tipo": "-",
+          "linha": 60,
+          "texto": "  caixa('base', T.largura, T.base_altura, T.profundidade, T.base_chanfro, [0, 0, 0], 'cinza-claro');"
+        },
+        {
+          "tipo": "+",
+          "linha": 60,
+          "texto": "  /* Base e topo: prisma de planta chanfrada só nos cantos verticais (faces de cima e de baixo planas), e laterais em cubo liso: a junta lateral-base e lateral-topo fica reta, sem o V de dois chanfros. */"
+        },
+        {
+          "tipo": "+",
+          "linha": 61,
+          "texto": "  const prisma = (nome, larg, prof, c, alt, y, material) => {"
+        },
+        {
+          "tipo": "+",
+          "linha": 62,
+          "texto": "    id += 1;"
+        },
+        {
+          "tipo": "+",
+          "linha": 63,
+          "texto": "    const x = m(larg) / 2, z = m(prof) / 2, k = m(c);"
+        },
+        {
+          "tipo": "+",
+          "linha": 64,
+          "texto": "    const perfil = [[-x + k, -z], [x - k, -z], [x, -z + k], [x, z - k], [x - k, z], [-x + k, z], [-x, z - k], [-x, -z + k]];"
+        },
+        {
+          "tipo": "+",
+          "linha": 65,
+          "texto": "    const sel = { origem: { op: 'extrusao', id } };"
+        },
+        {
+          "tipo": "+",
+          "linha": 66,
+          "texto": "    passos.push(['extrusao', { origemId: id, perfil, altura: m(alt), em: [0, m(y), 0] }]);"
+        },
+        {
+          "tipo": "+",
+          "linha": 67,
+          "texto": "    passos.push(['parte', { nome, sel }], ['material', { sel, usa: material }]);"
+        },
+        {
+          "tipo": "+",
+          "linha": 68,
+          "texto": "  };"
+        },
+        {
+          "tipo": "+",
+          "linha": 69,
+          "texto": "  const bloco = (nome, larg, alt, prof, em, material) => {"
+        },
+        {
+          "tipo": "+",
+          "linha": 70,
+          "texto": "    id += 1;"
+        },
+        {
+          "tipo": "+",
+          "linha": 71,
+          "texto": "    const sel = { origem: { op: 'cubo', id } };"
+        },
+        {
+          "tipo": "+",
+          "linha": 72,
+          "texto": "    passos.push(['cubo', { origemId: id, larg: m(larg), alt: m(alt), prof: m(prof), em: [m(em[0]), m(em[1]), m(em[2])] }]);"
+        },
+        {
+          "tipo": "+",
+          "linha": 73,
+          "texto": "    passos.push(['parte', { nome, sel }], ['material', { sel, usa: material }]);"
+        },
+        {
+          "tipo": "+",
+          "linha": 74,
+          "texto": "  };"
+        },
+        {
+          "tipo": "+",
+          "linha": 75,
+          "texto": "  prisma('base', T.largura, T.profundidade, T.base_chanfro, T.base_altura, 0, 'cinza-claro');"
+        },
+        {
+          "tipo": "-",
+          "linha": 62,
+          "texto": "  caixa('lateralesq', T.lateral_espessura, D.alturaMiolo, T.profundidade, T.lateral_chanfro, [-D.lateralX, T.base_altura, 0], 'branco-quente');"
+        },
+        {
+          "tipo": "-",
+          "linha": 63,
+          "texto": "  caixa('lateraldir', T.lateral_espessura, D.alturaMiolo, T.profundidade, T.lateral_chanfro, [D.lateralX, T.base_altura, 0], 'branco-quente');"
+        },
+        {
+          "tipo": "+",
+          "linha": 77,
+          "texto": "  bloco('lateralesq', T.lateral_espessura, D.alturaMiolo, T.profundidade, [-D.lateralX, T.base_altura, 0], 'branco-quente');"
+        },
+        {
+          "tipo": "+",
+          "linha": 78,
+          "texto": "  bloco('lateraldir', T.lateral_espessura, D.alturaMiolo, T.profundidade, [D.lateralX, T.base_altura, 0], 'branco-quente');"
+        },
+        {
+          "tipo": "-",
+          "linha": 65,
+          "texto": "  caixa('topo', T.largura, T.topo_altura, T.profundidade, T.topo_chanfro, [0, T.altura - T.topo_altura, 0], 'branco-quente');"
+        },
+        {
+          "tipo": "+",
+          "linha": 80,
+          "texto": "  prisma('topo', T.largura, T.profundidade, T.topo_chanfro, T.topo_altura, T.altura - T.topo_altura, 'branco-quente');"
+        },
+        {
+          "tipo": "-",
+          "linha": 113,
+          "texto": "      { nome: 'base', forma: 'bloco de 1200 por 100 por 500 mm com cantos chanfrados', tecnica: 'chamferBox' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 128,
+          "texto": "      { nome: 'base', forma: 'placa de 1200 por 100 por 500 mm com os quatro cantos verticais chanfrados e faces de cima e de baixo planas', tecnica: 'extrusao' },"
+        },
+        {
+          "tipo": "-",
+          "linha": 115,
+          "texto": "      { nome: 'lateralesq', forma: 'painel de 40 por 1440 por 500 mm na esquerda', tecnica: 'chamferBox' },"
+        },
+        {
+          "tipo": "-",
+          "linha": 116,
+          "texto": "      { nome: 'lateraldir', forma: 'painel de 40 por 1440 por 500 mm na direita', tecnica: 'chamferBox' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 130,
+          "texto": "      { nome: 'lateralesq', forma: 'painel liso de 40 por 1440 por 500 mm na esquerda, sem chanfro', tecnica: 'cubo' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 131,
+          "texto": "      { nome: 'lateraldir', forma: 'painel liso de 40 por 1440 por 500 mm na direita, sem chanfro', tecnica: 'cubo' },"
+        },
+        {
+          "tipo": "-",
+          "linha": 118,
+          "texto": "      { nome: 'topo', forma: 'tampo de 1200 por 60 por 500 mm', tecnica: 'chamferBox' },"
+        },
+        {
+          "tipo": "-",
+          "linha": 119,
+          "texto": "      { nome: 'faixabase', forma: 'faixa verde folha de 1168 por 68 por 8 mm colada na frente da base, sobre a face plana que o chanfro deixa', tecnica: 'extrusao' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 133,
+          "texto": "      { nome: 'topo', forma: 'tampo de 1200 por 60 por 500 mm com os quatro cantos verticais chanfrados e faces planas', tecnica: 'extrusao' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 134,
+          "texto": "      { nome: 'faixabase', forma: 'faixa verde folha de 1168 por 68 por 8 mm colada na frente da base, sobre a face plana da frente da base', tecnica: 'extrusao' },"
+        }
+      ],
+      "cortada": false
+    }
+  },
+  "registradaEm": "2026-12-10T12:28:47.142Z",
+  "facesFinas": {
+    "total": 0,
+    "porParte": {}
+  },
+  "impressaoDasPartes": {
+    "malhas": {
+      "base": "9b8040adeed838d5a80b3a7ec0dcdf783ce4835cb3c85f36b8df3ef02ff9d406",
+      "borda1": "f2edd8468d9875f72b847042b2e182e33f8821a020fc2db46cfa9c714f14206d",
+      "borda2": "48cd0387c1576a18b9e08fb7c0b470ca3d53de8358aa7b38241b1f5a856f44a9",
+      "borda3": "6c0c164ddb2a35d11c152df407e5d3eeb61e68b60502cea9d60bf4fc07a9c2ef",
+      "faixabase": "95bf37f6b5dfcefdf22639b4640bd2e28de7f1f798b3f54ea29ae6951d98db55",
+      "faixalateraldir": "a1150e7f7446c2d5cef1b5acfb09ab8976352a031ad01eaeb384e32e6690ebc4",
+      "faixalateralesq": "e1f81cfc064117f7037fe427e6d197ce27f19b6e0e7932e04cd9d60c197a66c4",
+      "lateraldir": "97aa624c2e28d4bd5953694d5e12260ea66c72af859df9de9fc04a1ce5e40b5c",
+      "lateralesq": "6ad3ffc1254339765cc79b38a6aa427c0f0c0c7dfaea6227a2e8ee5cb84744f0",
+      "painel": "9314e9909087d553807549862fe8a5d58ff4aa6cf151ae3c1b38e3730d9705da",
+      "rodape": "54dbf92c0cd1f2d9ea74059b75cd5dad756949bb23cbc703cd94db6b3631abb7",
+      "tabuleiro1": "749c9b1eec94de78f4795e89c7363524c38c6cf92c97a4db59a9425d114a7a46",
+      "tabuleiro2": "543e91ff607875756de84646e89f31ab13e492d44514da6e01578b8f3918b1d3",
+      "tabuleiro3": "cadeb7ea75db7e6afb6d66527b34076b4a6666423975e4eef0415e46a45e0ea7",
+      "topo": "8b4de0a49ac428cf22525d13b0f8bceaaa6c50b89177d398e5ba6287222e1f34"
+    },
+    "promessas": {
+      "base": "0f03a5282d4c8a758777b45b30d9d3e86502a14fff77173d1fbe085298a784ec",
+      "borda1": "771088f738f5473d199b9f18be18b36e4df3d5d6e9bc6cb2fd8012a1a4f730a5",
+      "borda2": "e2ae308061917c93bb81e9dc6ecd8f97da940d139c3bde53162d1bcfdbf9a64f",
+      "borda3": "f4f674a7ce8483bee2f033bbe8229032a453f677e22f2df5f30a1025eb46d4d3",
+      "faixabase": "c735d27acab4dff6a4dbc97a0ef01d8b5e26cb039c1354fe7bf404d7131f20fe",
+      "faixalateraldir": "29de16a85478e7d230e668e26a1a7d7e1d821d63ba33d33b0b479acc58b80045",
+      "faixalateralesq": "9314439b3b0bddac7a74c83e3cdffed4a6cdb424fb19af3bbebcc1e979cc7c34",
+      "lateraldir": "7805c8325c8481f0003981e3909e9c5cdd910e0283cbe214b99b2c37b76d1898",
+      "lateralesq": "300fe15d7c02a45a04756afac27b349e95b4ce1fd57aa8dfb5efdb5b3cb7801c",
+      "painel": "f2e82312f0c4ea702624ac20898d56980dae7b2acc9984a5a265827a2a1088e4",
+      "rodape": "fa59a08897b8acc7061595473b518ee664823c311e11612070f62424c1c750c9",
+      "tabuleiro1": "caa7de70226487a4e004021db8eb01d2c046e4a391e15ce01724f0609bed381b",
+      "tabuleiro2": "84bbd28d28ce52a914ba970af1ea7b6f69d4800817a7a13425c6d52cda7f8f63",
+      "tabuleiro3": "f8d5cca7b9abf5d866e82551d4b66b8305e63b1615576a322dc9faed6707689d",
+      "topo": "cc077f5eeb9e3d97c961d09564e92b1609cc9500fc6477e3daa731159c14ea7d"
+    }
+  }
+}
