@@ -2728,7 +2728,7 @@
 
 ## procedural/pecas/jogo-gondola/rodadas/
 
-- `receita-02.js` — jogo-gondola — gôndola de supermercado para o jogo (plano 2026-12-10-pecas-do-jogo, fatia 3).
+- `receita-03.js` — jogo-gondola — gôndola de supermercado para o jogo (plano 2026-12-10-pecas-do-jogo, fatia 3).
 
 ## procedural/pecas/jogo-produtos/caixa/
 
