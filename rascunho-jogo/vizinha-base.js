@@ -1,0 +1,65 @@
+/* Gerador comum das vizinhas (rascunho fora dos gates). Medidas em mm, convertidas para metro num lugar só. Peças: caixa (cubo, com topo arredondado opcional),
+ * telhado de águas (extrusão, cumeeira ao longo de x) e esfera baixa para arbusto. Nome do material = nome da cor da paleta v2. */
+export const m = (mm) => mm / 1000;
+
+export const caixa = (nome, mat, x, y, z, o = {}) => ({ tipo: 'caixa', nome, mat, x, y, z, ...o });
+export const aguas = (nome, mat, x, z, yBase, yBeiral, yCume) => ({ tipo: 'aguas', nome, mat, x, z, yBase, yBeiral, yCume });
+export const arbusto = (nome, mat, cx, cz, raio, alt) => ({ tipo: 'arbusto', nome, mat, cx, cz, raio, alt });
+
+function ondeDaAresta(dir) {
+  const eixos = ['x', 'y', 'z']; const k = dir.map((v, i) => (v !== 0 ? i : -1)).filter((i) => i >= 0);
+  const [a, b] = k; const normal = [0, 0, 0]; normal[a] = dir[a];
+  return { alvo: 'aresta', normal: { dir: normal, ate: 5 }, extremo: { eixo: eixos[b], lado: dir[b] > 0 ? 'max' : 'min' } };
+}
+
+export function passosDe(itens, T) {
+  const p = [];
+  itens.forEach((it, i) => {
+    const id = i + 1;
+    if (it.tipo === 'caixa') {
+      const [x0, x1] = it.x; const [y0, y1] = it.y; const [z0, z1] = it.z;
+      p.push(['cubo', { origemId: id, larg: m(x1 - x0), alt: m(y1 - y0), prof: m(z1 - z0), em: [m((x0 + x1) / 2), m(y0), m((z0 + z1) / 2)] }]);
+      const origens = [{ op: 'cubo', id }];
+      if (it.arr) {
+        it.arr.forEach((dir, k) => {
+          const oid = id * 100 + k + 1;
+          p.push(['arredondarAresta', { origemId: oid, sel: { origem: { op: 'cubo', id }, onde: ondeDaAresta(dir) }, raio: m(it.r || T.raio), paineis: 2 }]);
+          origens.push({ op: 'arredondarAresta', id: oid });
+        });
+      }
+      origens.forEach((origem, k) => {
+        p.push(['parte', { nome: it.nome, sel: { origem } }]);
+        p.push(['material', { sel: { origem }, usa: it.mat }]);
+        if (k > 0) p.push(['liso', { sel: { origem } }]);
+      });
+    } else if (it.tipo === 'aguas') {
+      const hz = (it.z[1] - it.z[0]) / 2; const zc = (it.z[0] + it.z[1]) / 2;
+      const perfil = [[-hz, it.yBase], [hz, it.yBase], [hz, it.yBeiral], [0, it.yCume], [-hz, it.yBeiral]].map(([z, y]) => [-m(y), m(z + zc)]);
+      p.push(['extrusao', { origemId: id, eixo: 'x', perfil, altura: m(it.x[1] - it.x[0]), em: [m(it.x[0]), 0, 0] }]);
+      p.push(['parte', { nome: it.nome, sel: { origem: { op: 'extrusao', id } } }]);
+      p.push(['material', { sel: { origem: { op: 'extrusao', id } }, usa: it.mat }]);
+    } else if (it.tipo === 'arbusto') {
+      p.push(['esfera', { origemId: id, raio: m(it.raio), aneis: 3, lados: 6, em: [m(it.cx), m(it.alt / 2), m(it.cz)] }]);
+      p.push(['parte', { nome: it.nome, sel: { origem: { op: 'esfera', id } } }]);
+      p.push(['material', { sel: { origem: { op: 'esfera', id } }, usa: it.mat }]);
+      p.push(['liso', { sel: { origem: { op: 'esfera', id } } }]);
+    }
+  });
+  return p;
+}
+
+export function paraReceita({ nome, desc, TABELA, itens, objeto, escala, criterios, materiais }) {
+  return {
+    meta: { nome, desc },
+    PARAMS: TABELA,
+    MATERIAIS: materiais,
+    TOPO: { origem: 'centro do lote no chão, y para cima', frenteDaPeca: '+z' },
+    PLANO: {
+      objeto, referencias: ['referencias/alvo.md'], escala,
+      partes: itens.map((it) => ({ nome: it.nome, forma: it.forma || it.nome, tecnica: it.tipo === 'aguas' ? 'extrusao' : it.arr ? 'arredondarAresta' : it.tipo === 'arbusto' ? 'esfera' : 'cubo' })),
+      criteriosDeReprovacao: criterios,
+    },
+    contatos: [],
+    get PASSOS() { return passosDe(itens, this.PARAMS); },
+  };
+}

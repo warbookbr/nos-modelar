@@ -28,3 +28,6 @@ x jogo-cerca-n3 cerca-n3 300,14
 x jogo-cerca-canto-n3 cerca-canto-n3 100,6
 x jogo-portao-n3 portao-n3 300,14
 x jogo-carrinho-referencia carrinho-referencia 2500,70
+x jogo-vizinha-simples vizinha-simples 1000,35
+x jogo-vizinha-chique-1 vizinha-chique-1 2000,60
+x jogo-vizinha-chique-2 vizinha-chique-2 2000,60
