@@ -2,6 +2,52 @@
   "versao": 1,
   "pecas": [
     {
+      "peca": "jogo-gondola",
+      "receita": "procedural/pecas/jogo-gondola/receita.js",
+      "commit": "989206ef3f507bdcc48ab8c5a49325b27ec4dc19",
+      "triangulos": 528,
+      "kb": 43.8,
+      "cores": [
+        "#D9D9D9",
+        "#F2A65A",
+        "#FBF7F0"
+      ],
+      "partes": [
+        "base",
+        "borda1",
+        "borda2",
+        "borda3",
+        "lateraldir",
+        "lateralesq",
+        "painel",
+        "rodape",
+        "tabuleiro1",
+        "tabuleiro2",
+        "tabuleiro3",
+        "topo"
+      ],
+      "ancoras": [
+        "ancora-prateleira-1-01",
+        "ancora-prateleira-1-02",
+        "ancora-prateleira-1-03",
+        "ancora-prateleira-1-04",
+        "ancora-prateleira-1-05",
+        "ancora-prateleira-1-06",
+        "ancora-prateleira-2-01",
+        "ancora-prateleira-2-02",
+        "ancora-prateleira-2-03",
+        "ancora-prateleira-2-04",
+        "ancora-prateleira-2-05",
+        "ancora-prateleira-2-06",
+        "ancora-prateleira-3-01",
+        "ancora-prateleira-3-02",
+        "ancora-prateleira-3-03",
+        "ancora-prateleira-3-04",
+        "ancora-prateleira-3-05",
+        "ancora-prateleira-3-06"
+      ]
+    },
+    {
       "peca": "jogo-produtos/caixa",
       "receita": "procedural/pecas/jogo-produtos/caixa/receita.js",
       "commit": "989206ef3f507bdcc48ab8c5a49325b27ec4dc19",
