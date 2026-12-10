@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2686 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2685 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -870,7 +870,6 @@
 - `2026-11-25-acabamento-hard-surface.md` — Acabamento de hard surface: chanfro e arredondamento em qualquer aresta, linhas de painel e recortes na casca
 - `2026-11-26-ferramentas-e-documentacao.md` — Ferramentas e documentação: toda ferramenta registrada e achada, e o roteador cobrindo o trabalho inteiro
 - `2026-11-26-processo-e-ci.md` — Processo e CI: o envio entra na main sem vermelho falso, e as regras de texto viram régua
-- `2026-11-30-gaiola-rala-na-origem.md` — Menos polígonos na origem: a receita do furgão, a tolerância nas ferramentas e a subdivisão que junta o plano
 - `2026-12-04-instrucoes-curtas.md` — Instruções curtas: o essencial de cada skill e agente em poucas centenas de palavras, e o resto aberto só quando a situação pede
 - `BACKLOG.md` — Backlog aberto
 - `MODELO.md` — [ID] — resultado curto
