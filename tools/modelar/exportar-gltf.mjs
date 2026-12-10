@@ -19,7 +19,7 @@ const AQUI = dirname(fileURLToPath(import.meta.url));
 export const REPO = resolve(AQUI, '../..');
 
 const USO = 'Uso: npm run exportar:gltf -- <peça> [--saida <arquivo>] [--ambiente estudio|ceu] [--articulacoes <arquivo.json>] [--cabos <arquivo.json>]\n'
-  + '       [--paleta=<arquivo.json>] [--orcamento=<triangulos>,<kb>] [--frente=+z|-z|+x|-x] [--origem=chao] [--manifesto=<arquivo.json>] [--sem-normais] [--ajuda]\n'
+  + '       [--paleta=<arquivo.json>] [--orcamento=<triangulos>,<kb>] [--frente=+z|-z|+x|-x] [--origem=chao] [--manifesto=<arquivo.json>] [--sem-normais[=quebras]] [--ajuda]\n'
   + '  <peça>               nome ou caminho da receita (o mesmo que a bancada aceita), ou a montagem: o objeto com montagem.json\n'
   + '                       (braco-robotico) ou o caminho do .json; sai um nó por instância, na pose de repouso da montagem\n'
   + '  --saida <arquivo>    destino do .glb (padrão: exportacoes/gltf/<peça>.glb); sobrescreve o que houver\n'
@@ -28,12 +28,13 @@ const USO = 'Uso: npm run exportar:gltf -- <peça> [--saida <arquivo>] [--ambien
   + `                       sai o cabo na pose de repouso, os nós das pontas, os dados em extras, o script do Blender (${NOME_DO_SCRIPT_DO_CABO}) e o addon instalável (${NOME_DO_ZIP_DO_ADDON}) ao lado do .glb\n`
   + `  --ambiente <nome>    ${AMBIENTES.join(' ou ')} (padrão estudio); vai como metadado (extras), porque o glTF não leva ambiente\n`
   + '  As opções abaixo valem para peça (não para montagem), levam `=` e, sem nenhuma delas, a saída é a de sempre, byte a byte.\n'
-  + '  --paleta=<arq.json>  lista de cores sRGB em hexadecimal (["#F4E9D8", ...] ou [{ "nome", "cor" }]); recusa material de cor fora da lista (dizendo a parte, o material, a cor e a mais próxima),\n'
+  + '  --paleta=<arq.json>  lista de cores sRGB em hexadecimal (["#F4E9D8", ...] ou [{ "nome", "cor", "aspereza"? }], a aspereza vai ao material daquela cor, sem metal); recusa material de cor fora da lista (dizendo a parte, o material, a cor e a mais próxima),\n'
   + '                       material com textura ou mapa (relevo, flocos, tipo madeira ou tecido) e face sem material\n'
   + '  --orcamento=<t>,<kb> recusa o GLB com mais de <t> triângulos ou mais de <kb> KB (bytes/1024), dizendo o medido e o limite; o arquivo não é gravado\n'
   + `  --frente=<eixo>      gira a peça em y para a frente dela ficar em +z, -z, +x ou -x; a receita declara a frente: ${COMO_DECLARAR_FRENTE}; sem a declaração o comando recusa\n`
   + '  --origem=chao        translada a peça para a base da caixa envolvente ficar em y = 0 e o centro dela em x = 0 e z = 0 (depois do giro)\n'
-  + '  --sem-normais        grava sem o atributo NORMAL, para destino que calcula a normal na hora (flatShading); os cantos de mesma posição viram um vértice e o índice sai em 16 bits quando cabe\n'
+  + '  --sem-normais        grava sem o atributo NORMAL, para destino que calcula a normal na hora (flatShading); os cantos de mesma posição viram um vértice e o índice sai em 16 bits quando cabe;\n'
+  + '                       com =quebras, o canto só se junta ao vizinho de mesma normal, para o destino recalcular a normal suave (computeVertexNormals) com as quebras das faces sólidas\n'
   + '  --manifesto=<arq>    acrescenta ou troca a entrada da peça (peça, receita, commit, triângulos, KB, cores, partes, âncoras) no manifesto, que guarda as peças em ordem de nome\n'
   + `  Âncoras: cada ponto de TOPO chamado ancora-<uso> ou ancora-<uso>-<n> sai como nó vazio de mesmo nome, com a posição e a frente da peça (${COMO_DECLARAR_ANCORA})\n`
   + '  --ajuda              mostra este texto\n';
@@ -53,7 +54,8 @@ export function parseArgs(args = process.argv.slice(2)) {
     else if (arg === '--ambiente') { opcoes.ambiente = valor(i, arg); i += 1; } else if (arg.startsWith('--ambiente=')) opcoes.ambiente = arg.slice('--ambiente='.length);
     else if (arg === '--ajuda') opcoes.ajuda = true;
     else if (arg === '--sem-normais') opcoes.semNormais = true;
-    else if (arg.startsWith('--sem-normais=')) throw new Error(`--sem-normais não leva valor: recebido '${arg}'. Conserto: escreva só --sem-normais.\n${USO}`);
+    else if (arg === '--sem-normais=quebras') opcoes.semNormais = 'quebras';
+    else if (arg.startsWith('--sem-normais=')) throw new Error(`--sem-normais aceita só o valor 'quebras': recebido '${arg}'. Conserto: escreva --sem-normais ou --sem-normais=quebras.\n${USO}`);
     else if (/^--(paleta|orcamento|frente|origem|manifesto)$/.test(arg)) throw new Error(`${arg} leva '=': recebido '${arg}'; esperado ${arg}=<valor>. Conserto: escreva ${arg}=<valor>, sem espaço.\n${USO}`);
     else if (/^--(paleta|orcamento|frente|origem|manifesto)=/.test(arg)) {
       const [nome, ...resto] = arg.slice(2).split('=');
@@ -249,7 +251,13 @@ export async function exportarArquivoGltf({
   const { receita, nome } = await carregarReceita(caminhoReceita);
   const { neutro: executado, entrada } = executarReceita(receita);
   conferirSemOrfaos(nome, executado.orfaos);
-  const materiais = receita.MATERIAIS ?? {};
+  let materiais = receita.MATERIAIS ?? {};
+  /* a paleta em objetos pode trazer `aspereza` por cor: o material liso daquela cor sai com essa aspereza e sem metal */
+  if (paleta !== null) {
+    const bruta = lerJson(paleta, '--paleta');
+    const porCor = new Map((Array.isArray(bruta) ? bruta : []).filter((c) => c && typeof c === 'object' && typeof c.aspereza === 'number').map((c) => [String(c.cor).toUpperCase(), c.aspereza]));
+    if (porCor.size) materiais = Object.fromEntries(Object.entries(materiais).map(([k, m]) => [k, m && porCor.has(String(m.cor).toUpperCase()) ? { ...m, aspereza: porCor.get(String(m.cor).toUpperCase()), metalicidade: 0 } : m]));
+  }
 
   /* As opções do destino com regras próprias; sem nenhuma, a malha e as opções do exportador são as de sempre. */
   let neutro = executado;
