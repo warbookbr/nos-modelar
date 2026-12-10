@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2712 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2716 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -2688,6 +2688,7 @@
 
 ## procedural/pecas/jogo-caixa-registradora/
 
+- `DOSSIE.md` — Dossiê: jogo-caixa-registradora
 - `receita.js` — jogo-caixa-registradora — balcão de caixa de supermercado com esteira, para o jogo (plano 2026-12-10-pecas-do-jogo, fatia 3).
 
 ## procedural/pecas/jogo-caixa-registradora/referencias/
@@ -2700,6 +2701,7 @@
 
 ## procedural/pecas/jogo-carrinho/
 
+- `DOSSIE.md` — Dossiê: jogo-carrinho
 - `receita.js` — jogo-carrinho — carrinho de supermercado cartoon low poly, o protagonista da corrida do jogo educativo (plano 2026-12-10-pecas-do-jogo, fatia 3, carrinho novo).
 
 ## procedural/pecas/jogo-carrinho/referencias/
@@ -2712,6 +2714,7 @@
 
 ## procedural/pecas/jogo-casa/
 
+- `DOSSIE.md` — Dossiê: jogo-casa
 - `receita.js` — jogo-casa — casa simples cartoon low poly para o jogo educativo (plano 2026-12-10-pecas-do-jogo, fatia 4).
 
 ## procedural/pecas/jogo-casa/referencias/
@@ -2724,6 +2727,7 @@
 
 ## procedural/pecas/jogo-gondola/
 
+- `DOSSIE.md` — Dossiê: jogo-gondola
 - `receita.js` — jogo-gondola — gôndola de supermercado para o jogo (plano 2026-12-10-pecas-do-jogo, fatia 3).
 
 ## procedural/pecas/jogo-gondola/referencias/
