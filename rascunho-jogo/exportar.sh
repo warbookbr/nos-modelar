@@ -37,3 +37,8 @@ x jogo-canteiro-vazio canteiro-vazio 400,15
 x jogo-canteiro-horta canteiro-horta 400,15
 x jogo-calcada calcada 100,6
 x jogo-rua rua 100,6
+x jogo-carro-n1 carro-n1 1500,45
+x jogo-carro-n2 carro-n2 1500,45
+x jogo-carro-n3 carro-n3 1500,45
+x jogo-arvore arvore 400,15
+x jogo-arbusto arbusto 150,7
