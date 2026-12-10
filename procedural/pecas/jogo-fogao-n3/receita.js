@@ -1,7 +1,6 @@
-/* jogo-fogao-n3 — fogão inox claro de 5 bocas com tampo de vidro escuro, para o jogo (nível 3, rascunho, estilo v2).
+/* jogo-fogao-n3 — fogão inox claro de indução com tampo de vidro escuro, para o jogo (nível 3, rascunho, estilo v2).
  * Mesma pegada, origem e frente dos jogo-fogao-n1 e n2 (600 por 600 mm, altura 900 mm, frente +z). Corpo em pedra-clara por subdivisão de gaiola chanfrada (cantos macios)
- * sobre base recuada que esconde os pés; tampo inteiro de vidro liso (carvao) com cinco bocas rasas e grelhas simples de tubo carvao; painel fino com cinco botões
- * cilíndricos de aço; porta com vidro escuro grande de cantos arredondados e puxador longo de tubo de aço. */
+ * sobre base recuada que esconde os pés; tampo inteiro de vidro liso (carvao) com cinco zonas de indução em anéis finos e uma faixa de toque; frente lisa sem botões; porta com vidro escuro grande de cantos arredondados e puxador longo de tubo de aço. */
 const m = (mm) => mm / 1000;
 const CIMA = [0, 1, 0];
 const BAIXO = [0, -1, 0];
@@ -95,10 +94,10 @@ function construir(T) {
       passos.push(['parte', { nome, sel, material: mat }], ['liso', { angulo: 60, sel }]);
     },
     /* sólido de revolução: perfil [raio, posição no eixo (, concordância)] em mm, eixo 'y' ou 'z', centro em mm */
-    cil(nome, mat, perfil, lados, centro, { eixo = 'y', arco = 1, liso = 55 } = {}) {
+    cil(nome, mat, perfil, lados, centro, { eixo = 'y', arco = 1, liso = 55, aberto = false } = {}) {
       const i = ++id;
       const sel = { origem: { op: 'lathe', id: i } };
-      passos.push(['lathe', { origemId: i, perfil: perfil.map(([r, y, c]) => (c ? [m(r), m(y), m(c)] : [m(r), m(y)])), lados, segmentosArco: arco, eixo, em: centro.map(m) }]);
+      passos.push(['lathe', { origemId: i, perfil: perfil.map(([r, y, c]) => (c ? [m(r), m(y), m(c)] : [m(r), m(y)])), lados, segmentosArco: arco, eixo, em: centro.map(m), ...(aberto ? { superficie: true } : {}) }]);
       passos.push(['parte', { nome, sel, material: mat }], ['liso', { angulo: liso, sel }]);
     },
   };
@@ -112,26 +111,23 @@ export const TABELA = {
   vidro_larg: 520, vidro_prof: 460, vidro_esp: 10, vidro_raio: 8,
   janela_larg: 460, janela_alt: 330, janela_y: 150, janela_raio: 16,
   puxador_raio: 14, puxador_semilarg: 230, puxador_y: 540, puxador_saida: 34,
-  painel_larg: 500, painel_alt: 96, painel_esp: 10, painel_y: 752,
-  botao_raio: 24, botao_alt: 26, botao_dx: 100,
-  boca_raio: 56, boca_x: 135, boca_z1: -85, boca_z2: 105, boca_centro_raio: 46, boca_centro_z: 10, boca_alt: 6,
-  grelha_raio: 7, grelha_alt: 16,
+    boca_raio: 56, boca_x: 135, boca_z1: -85, boca_z2: 105, boca_centro_raio: 46, boca_centro_z: 10, anel_larg: 9, anel_alt: 2.5, anel_lados: 24,
+  toque_larg: 220, toque_alt: 3, toque_prof: 34,
 };
 const NOME = 'jogo-fogao-n3';
-const DESC = 'fogão inox claro de 5 bocas com tampo de vidro escuro liso, grelhas de tubo, painel fino com botões de aço e porta de vidro grande';
+const DESC = 'fogão inox claro de indução com tampo de vidro escuro liso, cooktop de indução com anéis finos e faixa de toque, porta de vidro grande';
 const ORIGEM = 'chão, no centro da pegada de 600 por 600 mm; y para cima';
-const OBJETO = 'fogão inox claro de 5 bocas de 600 por 600 mm de pegada e 900 mm de altura, tampo de vidro escuro liso, sem tampa levantada';
+const OBJETO = 'fogão inox claro de cooktop de indução de 5 zonas, de 600 por 600 mm de pegada e 900 mm de altura, tampo de vidro escuro liso, sem bocas nem grelhas';
 const ALTURA = 900;
-const CRITERIOS = ['pegada diferente de 600 por 600 mm', 'cores fora da paleta v2', 'menos de cinco bocas', 'tampa levantada solta', 'quina viva à vista'];
+const CRITERIOS = ['pegada diferente de 600 por 600 mm', 'cores fora da paleta v2', 'menos de cinco zonas', 'tampa levantada solta', 'quina viva à vista'];
 const MATS = [['pedra-clara', '#CFCAC1'], ['pedra', '#9A948A'], ['carvao', '#2C2B2D']];
 const PARTES = [
   { nome: 'base', forma: 'base recuada de 60 mm em sombra que esconde os pés', tecnica: 'cubo com arredondarAresta' },
   { nome: 'corpo', forma: 'volume único de 600 por 810 por 540 mm de cantos macios', tecnica: 'subdivisao de caixa chanfrada' },
   { nome: 'vidro', forma: 'tampo inteiro de vidro escuro liso', tecnica: 'cubo com arredondarAresta' },
-  { nome: 'boca', forma: 'cinco bocas em disco raso de aço', tecnica: 'lathe' },
-  { nome: 'grelha', forma: 'grelha simples de dois tubos cruzados sobre cada boca', tecnica: 'friso circulo' },
-  { nome: 'painel', forma: 'painel frontal fino sob o tampo', tecnica: 'cubo com arredondarAresta' },
-  { nome: 'botao', forma: 'cinco botões cilíndricos de aço', tecnica: 'lathe' },
+  { nome: 'zona', forma: 'cinco zonas de indução, anéis finos e rasos de 16 lados', tecnica: 'lathe' },
+  { nome: 'toque', forma: 'faixa clara fina de toque na frente do vidro', tecnica: 'cubo com arredondarAresta' },
+  { nome: 'ponto', forma: 'três pontos escuros na faixa de toque', tecnica: 'lathe' },
   { nome: 'janela', forma: 'vidro escuro grande do forno, cantos arredondados', tecnica: 'cubo com arredondarAresta' },
   { nome: 'puxador', forma: 'tubo horizontal longo em U', tecnica: 'friso circulo' },
 ];
@@ -144,18 +140,13 @@ function desenhar(T, h) {
   h.bloco('base', 'pedra', T.larg - 2 * T.base_folga, T.base_alt + 6, T.corpo_prof - 2 * T.base_folga, 0, 0, zc, 14, { modo: 'vert' });
   h.caixa('corpo', 'pedra-clara', T.larg, T.corpo_alt, T.corpo_prof, 0, T.base_alt, zc, T.corpo_chanfro);
   h.bloco('vidro', 'carvao', T.vidro_larg, T.vidro_esp, T.vidro_prof, 0, yTopoCorpo - 2, zc, T.vidro_raio, { modo: 'topo' });
-  const bocas = [[-T.boca_x, T.boca_z1, T.boca_raio], [T.boca_x, T.boca_z1, T.boca_raio], [-T.boca_x, T.boca_z2, T.boca_raio], [T.boca_x, T.boca_z2, T.boca_raio], [0, T.boca_centro_z, T.boca_centro_raio]];
-  for (const [x, z, r] of bocas) {
-    h.cil('boca', 'pedra-clara', [[0, 0], [r, 0], [r, T.boca_alt], [0, T.boca_alt]], 6, [x, yVidro, zc + z]);
-    const y = yVidro + T.boca_alt + T.grelha_alt - T.grelha_raio;
-    const e = r * 0.85;
-    h.tubo('grelha', 'carvao', [[x - e, y, zc + z], [x + e, y, zc + z]], T.grelha_raio, 1);
-    h.tubo('grelha', 'carvao', [[x, y, zc + z - e], [x, y, zc + z + e]], T.grelha_raio, 1);
+  const zonas = [[-T.boca_x, T.boca_z1, T.boca_raio], [T.boca_x, T.boca_z1, T.boca_raio], [-T.boca_x, T.boca_z2, T.boca_raio], [T.boca_x, T.boca_z2, T.boca_raio], [0, T.boca_centro_z, T.boca_centro_raio]];
+  for (const [x, z, r] of zonas) {
+    h.cil('zona', 'pedra-clara', [[r - T.anel_larg, T.anel_alt], [r, T.anel_alt]], T.anel_lados, [x, yVidro, zc + z], { aberto: true, liso: 20 });
   }
-  h.bloco('painel', 'pedra', T.painel_larg, T.painel_alt, T.painel_esp, 0, T.painel_y, zf - 2, 8, { modo: 'topo' });
-  for (const k of [-2, -1, 0, 1, 2]) {
-    h.cil('botao', 'pedra-clara', [[0, 0], [T.botao_raio, 0], [T.botao_raio - 3, T.botao_alt], [0, T.botao_alt]], 6, [k * T.botao_dx, T.painel_y + T.painel_alt / 2, zf + T.painel_esp - 4], { eixo: 'z' });
-  }
+  const zToque = zc + T.vidro_prof / 2 - 40;
+  h.bloco('toque', 'pedra-clara', T.toque_larg, T.toque_alt, T.toque_prof, 0, yVidro - 1, zToque, 3, { modo: 'topo' });
+  for (const k of [-1, 0, 1]) h.cil('ponto', 'carvao', [[0, 0], [9, 0], [9, 1.5], [0, 1.5]], 8, [k * 50, yVidro - 1 + T.toque_alt, zToque]);
   h.bloco('janela', 'carvao', T.janela_larg, T.janela_alt, 14, 0, T.janela_y, zf + 3, T.janela_raio, { modo: 'semBase' });
   const zp = zf + T.puxador_saida;
   h.tubo('puxador', 'pedra', [[-T.puxador_semilarg, T.puxador_y, zf - 4], [-T.puxador_semilarg, T.puxador_y, zp], [T.puxador_semilarg, T.puxador_y, zp], [T.puxador_semilarg, T.puxador_y, zf - 4]], T.puxador_raio, 1);

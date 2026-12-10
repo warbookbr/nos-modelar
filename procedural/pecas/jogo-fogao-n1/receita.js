@@ -94,10 +94,10 @@ function construir(T) {
       passos.push(['parte', { nome, sel, material: mat }], ['liso', { angulo: 60, sel }]);
     },
     /* sólido de revolução: perfil [raio, posição no eixo (, concordância)] em mm, eixo 'y' ou 'z', centro em mm */
-    cil(nome, mat, perfil, lados, centro, { eixo = 'y', arco = 1, liso = 55 } = {}) {
+    cil(nome, mat, perfil, lados, centro, { eixo = 'y', arco = 1, liso = 55, aberto = false } = {}) {
       const i = ++id;
       const sel = { origem: { op: 'lathe', id: i } };
-      passos.push(['lathe', { origemId: i, perfil: perfil.map(([r, y, c]) => (c ? [m(r), m(y), m(c)] : [m(r), m(y)])), lados, segmentosArco: arco, eixo, em: centro.map(m) }]);
+      passos.push(['lathe', { origemId: i, perfil: perfil.map(([r, y, c]) => (c ? [m(r), m(y), m(c)] : [m(r), m(y)])), lados, segmentosArco: arco, eixo, em: centro.map(m), ...(aberto ? { superficie: true } : {}) }]);
       passos.push(['parte', { nome, sel, material: mat }], ['liso', { angulo: liso, sel }]);
     },
   };
