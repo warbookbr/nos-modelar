@@ -1,0 +1,7 @@
+# Alvo: casa do jogo
+
+Casa simples cartoon low poly, cenário de um jogo educativo visto de cima em três quartos por uma câmera em terceira pessoa. Planta de 8 por 6 m com pé-direito de 2,6 m: um cômodo integrado de cozinha e sala, com a cozinha no canto de trás à esquerda, e um quarto no canto de trás à direita, separado por meias-paredes de 1,4 m com uma porta aberta (vão de 0,9 m). O exagero cartoon fica na espessura das paredes (0,2 m) e nos chanfros (30 mm), não na altura.
+
+Piso de madeira clara de 8 por 6 m. Paredes em branco quente com rodapé azul. A parede da frente (lado +Z) é só uma mureta de 0,4 m em azul céu, para a câmera enxergar dentro; não há telhado. Janelas são vãos simples sem vidro: duas na parede do fundo (cozinha e quarto) e uma na parede da esquerda (sala). A porta de entrada, vermelha, fica na parede da direita, na frente, e dá na sala. Do lado de fora, à esquerda, um canteiro de terra de 1,8 por 2,0 m espera a horta, e à direita um deck de 1,8 por 2,0 m diante da porta, que espelha o canteiro para o centro da peça ficar no centro da casa.
+
+Os móveis e as melhorias (geladeira, fogão, mesa, cama, horta) são peças separadas depois. A casa só reserva o espaço livre e publica as âncoras: `ancora-geladeira` e `ancora-fogao` junto à parede do fundo na cozinha, `ancora-mesa` na sala, `ancora-cama` no quarto, `ancora-porta` na soleira da porta de entrada e `ancora-horta` no canteiro. Frente em +Z. Sem marca nem texto e sem imagem de terceiro: a forma vem da descrição.
