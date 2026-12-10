@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2708 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2711 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -2705,6 +2705,18 @@
 ## procedural/pecas/jogo-carrinho/rodadas/
 
 - `receita-01.js` — jogo-carrinho — carrinho de supermercado cartoon low poly para o jogo educativo (plano 2026-12-10-pecas-do-jogo, fatia 3).
+
+## procedural/pecas/jogo-casa/
+
+- `receita.js` — jogo-casa — casa simples cartoon low poly para o jogo educativo (plano 2026-12-10-pecas-do-jogo, fatia 4).
+
+## procedural/pecas/jogo-casa/referencias/
+
+- `alvo.md` — Alvo: casa do jogo
+
+## procedural/pecas/jogo-casa/rodadas/
+
+- `receita-01.js` — jogo-casa — casa simples cartoon low poly para o jogo educativo (plano 2026-12-10-pecas-do-jogo, fatia 4).
 
 ## procedural/pecas/jogo-gondola/
 
