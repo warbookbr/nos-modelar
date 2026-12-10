@@ -1,6 +1,6 @@
 # Tentativas das peças do jogo
 
-Peças low poly de paleta fixa do plano [peças do jogo](../../../planos/2026-12-10-pecas-do-jogo.md), julgadas pelo crítico e aprovadas por imagem pela sessão do jogo. As vistas de cada fatia ficam nas pastas irmãs.
+Peças low poly de paleta fixa do plano [peças do jogo](../../../decisoes/PLANOS-ENCERRADOS.md), julgadas pelo crítico e aprovadas por imagem pela sessão do jogo. As vistas de cada fatia ficam nas pastas irmãs.
 
 | Hipótese | Ensaio | Resultado medido | Destino |
 | --- | --- | --- | --- |

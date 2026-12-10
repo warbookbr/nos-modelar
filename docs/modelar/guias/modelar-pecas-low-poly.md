@@ -1,6 +1,6 @@
 # Modelar peças low poly de paleta fixa
 
-Guia das peças cartoon low poly que saem do Modelar para um destino com orçamento por arquivo, como as do plano [peças do jogo](../planos/2026-12-10-pecas-do-jogo.md).
+Guia das peças cartoon low poly que saem do Modelar para um destino com orçamento por arquivo, como as do plano [peças do jogo](../decisoes/PLANOS-ENCERRADOS.md).
 
 A forma é feita de poucos sólidos fechados, um por parte, com chanfro simples e sem subdivisão, e o exagero cartoon vai na espessura e nos arredondamentos, e não na altura. O chanfro só vai nas arestas que ficam à vista: duas peças com chanfro encostadas formam um V que lê como fresta, então a face que encosta em outra sai sem chanfro (cubo, ou extrusão de planta chanfrada só nos cantos verticais). Uma peça de canto contínuo, como um cesto, sai de uma casca só, e não de painéis que se encontram no canto.
 

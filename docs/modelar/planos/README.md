@@ -8,7 +8,6 @@
 2. [ferramentas e documentação](2026-11-26-ferramentas-e-documentacao.md). Território: o registro de ferramentas, o `tools/README.md`, o roteador e os roteiros, a página de entrada, cinco agentes, `.claude/settings.json` e `.mcp.json`. Toda ferramenta registrada e o roteador cobrindo o trabalho inteiro.
 3. [robô humanoide](2026-11-14-modelagem-de-robo.md). Território: o robô e o esqueleto.
 4. [instruções curtas](2026-12-04-instrucoes-curtas.md). Território: as skills fora de `criar-peca`, o revisor adversarial, o gate `instrucoes:check`, a medida das transcrições e os testes que leem as instruções. O corpo de cada skill e agente em até 500 palavras, o resto em arquivos de apoio abertos quando a situação pede, sem regra perdida e com ensaio pareado.
-5. [peças do jogo](2026-12-10-pecas-do-jogo.md). Território: a exportação glTF e o módulo dela, as peças `jogo-*`, a entrega em `entregas/jogo/`. Os GLB low poly de paleta fixa do jogo educativo, com paleta, orçamento, frente e origem conferidos na exportação.
 
 A lista está em ordem de prioridade. A ordem desempata quando dois planos precisam do mesmo arquivo: o de menor prioridade espera ou pede à pessoa que mude o território.
 
