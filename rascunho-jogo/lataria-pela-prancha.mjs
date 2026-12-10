@@ -135,7 +135,7 @@ export function lerPranchas({ lateral, superior, frontal }, opcoes = {}) {
 
 /* ---------- estações ---------- */
 /** As estações em z: duas em cada ponta (a `pontas` mm do extremo) e as do RDP no miolo. */
-export function estacoesDaPrancha(P, { eps, pontas = [8, 70], ajuste = [] }) {
+export function estacoesDaPrancha(P, { eps, pontas = [8, 70], ajuste = [], vaoMax = Infinity, extras = [] }) {
   const zA = P.zMin + pontas[1], zB = P.zMax - pontas[1];
   const N = Math.round((zB - zA) / 8);
   const am = { T: [], B: [], W: [] };
@@ -148,8 +148,13 @@ export function estacoesDaPrancha(P, { eps, pontas = [8, 70], ajuste = [] }) {
   const fica = new Set([0, am.T.length - 1]);
   for (const [k, e] of [['T', eps], ['B', eps], ['W', eps * 0.7]]) for (const i of rdp(am[k], e)) fica.add(i);
   const miolo = [...fica].sort((a, b) => a - b).map((i) => am.T[i][0]);
-  const todos = [P.zMin + pontas[0], P.zMin + pontas[1], ...miolo, P.zMax - pontas[1], P.zMax - pontas[0]];
-  const unicos = [...new Set(todos.map((z) => Math.round(z * 10) / 10))].sort((a, b) => a - b);
+  const todos = [P.zMin + pontas[0], P.zMin + pontas[1], ...miolo, ...extras, P.zMax - pontas[1], P.zMax - pontas[0]];
+  let unicos = [...new Set(todos.map((z) => Math.round(z * 10) / 10))].sort((a, b) => a - b);
+  /* um vão longo entre estações estufa na subdivisão: parte-se ao meio até caber em `vaoMax` */
+  for (let i = unicos.length - 2; i >= 0; i -= 1) {
+    const n = Math.ceil((unicos[i + 1] - unicos[i]) / vaoMax);
+    for (let k = n - 1; k >= 1; k -= 1) unicos.splice(i + 1, 0, Math.round((unicos[i] + ((unicos[i + 1] - unicos[i]) * k) / n) * 10) / 10);
+  }
   return unicos.map((z, i) => {
     const [B, T] = P.faixa(z);
     const a = ajuste[i] ?? { T: 0, B: 0, kx: 1, z: 0 };
@@ -193,18 +198,25 @@ export function medirChapa(P, cfg, estacoes) {
 /** Uma rodada de correção: o erro medido do topo, do piso e da largura em cada estação e do comprimento nas pontas. */
 function corrigir(P, cfg, estacoes) {
   const tris = medirChapa(P, cfg, estacoes);
-  const fatias = estacoes.map((e) => ({ de: e.z - 3, ate: e.z + 3 }));
-  const ext = extensoesPorFatia(tris, 2, fatias);
+  const n = estacoes.length;
+  /* três amostras por estação: nela e a 35% do vão para cada lado; o erro do topo e do piso é a média ponderada, para o vão inteiro cair perto */
+  const zEm = (i, f) => (i + f < 0 || i + f >= n ? estacoes[i].z : estacoes[i].z + (estacoes[i + f].z - estacoes[i].z) * 0.35);
+  const fatias = [];
+  estacoes.forEach((e, i) => { for (const z of [e.z, zEm(i, -1), zEm(i, 1)]) fatias.push({ de: z - 3, ate: z + 3 }); });
+  const extTodos = extensoesPorFatia(tris, 2, fatias);
+  const ext = estacoes.map((e, i) => extTodos[i * 3]);
   const todos = tris.flat();
   const zMax = Math.max(...todos.map((p) => p[2])), zMin = Math.min(...todos.map((p) => p[2]));
-  const n = estacoes.length;
   const ajuste = estacoes.map((e, i) => {
     const x = ext[i];
     const a = e.ajuste ?? { T: 0, B: 0, kx: 1, z: 0 };
     if (!x || i === 0 || i === n - 1) return { ...a };
     const larguraAlvo = Math.max(...secaoDaEstacao(P, { ...e, kx: 1 }).s.map((p) => p[0]));
     const k = (a.kx ?? 1) * (larguraAlvo / (x.max[0] || 1)) ** 0.8;
-    return { T: a.T + 0.9 * (e.alvo.T - x.max[1]), B: a.B + 0.9 * (e.alvo.B - x.min[1]), kx: Math.min(1.1, Math.max(0.92, k)), z: a.z };
+    const eT = (x.max[1] - e.alvo.T), eB = (x.min[1] - e.alvo.B);
+    const vz = (idx, k) => { const m = extTodos[i * 3 + 1 + k]; if (!m) return null; const zq = zEm(i, k === 0 ? -1 : 1); const f = P.faixa(zq); return f ? m[idx === 'T' ? 'max' : 'min'][1] - f[idx === 'T' ? 1 : 0] : null; };
+    const media = (idx, e0) => { const v = [vz(idx, 0), vz(idx, 1)].filter((q) => q !== null); return v.length ? (2 * e0 + v.reduce((q, r) => q + r, 0)) / (2 + v.length) : e0; };
+    return { T: a.T - 0.9 * media('T', eT), B: a.B - 0.9 * media('B', eB), kx: Math.min(1.1, Math.max(0.92, k)), z: a.z };
   });
   ajuste[0].z += (P.zMin - zMin) * 0.8;
   ajuste[n - 1].z += (P.zMax - zMax) * 0.8;
@@ -213,12 +225,36 @@ function corrigir(P, cfg, estacoes) {
 
 /** As estações de um `eps`, depois de `voltas` rodadas de correção pelo que a chapa mede. */
 export function estacoesAjustadas(P, cfg, eps, voltas = 2) {
+  const extras = [];
   let ajuste = [];
-  let est = estacoesDaPrancha(P, { eps, pontas: cfg.pontas, ajuste });
-  for (let v = 0; v < voltas; v += 1) {
-    est = est.map((e, i) => ({ ...e, ajuste: ajuste[i] }));
-    ajuste = corrigir(P, cfg, est).ajuste;
-    est = estacoesDaPrancha(P, { eps, pontas: cfg.pontas, ajuste });
+  let est;
+  const refazer = () => {
+    ajuste = [];
+    est = estacoesDaPrancha(P, { eps, pontas: cfg.pontas, ajuste, vaoMax: cfg.vaoMax, extras });
+    for (let v = 0; v < voltas; v += 1) {
+      est = est.map((e, i) => ({ ...e, ajuste: ajuste[i] }));
+      ajuste = corrigir(P, cfg, est).ajuste;
+      est = estacoesDaPrancha(P, { eps, pontas: cfg.pontas, ajuste, vaoMax: cfg.vaoMax, extras });
+    }
+  };
+  refazer();
+  /* refino: onde o topo medido entre estações se afasta do da prancha mais que `refino` mm, entra uma estação */
+  for (let r = 0; r < (cfg.refinos ?? 0); r += 1) {
+    const tris = medirChapa(P, cfg, est.map((e, i) => ({ ...e, ajuste: ajuste[i] })));
+    const fatias = [];
+    for (let z = P.zMin + 100; z < P.zMax - 100; z += 20) fatias.push({ de: z - 4, ate: z + 4 });
+    const ext = extensoesPorFatia(tris, 2, fatias);
+    let pior = null;
+    fatias.forEach((f, i) => {
+      const z = (f.de + f.ate) / 2;
+      const fx = P.faixa(z);
+      if (!fx || !ext[i]) return;
+      const d = Math.abs(ext[i].max[1] - fx[1]);
+      if (d > (cfg.refino ?? 20) && (!pior || d > pior.d) && est.every((e) => Math.abs(e.z - z) > 90)) pior = { z, d };
+    });
+    if (!pior) break;
+    extras.push(pior.z);
+    refazer();
   }
   return est.map((e, i) => ({ ...e, ajuste: ajuste[i] }));
 }
