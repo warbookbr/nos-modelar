@@ -419,3 +419,5 @@ Decidida pela pessoa em 2026-12-03 e detalhada em 2026-12-04: refazer o `furgao-
 5. Troca: o furgão novo substitui o atual só depois de todos os grupos aprovados.
 
 O ponto de partida são os números do plano dos polígonos na origem: 400.330 triângulos no furgão, 129.624 na carroceria, o piso do redutor de 259.240 a 0,5 mm e 10 graus na malha de 481.976 (banco de provas `gaiola-rala-2026-11-30/`), e os dois achados de acabamento da rodada 26.
+
+O pacote `sharp` é importado por `tools/modelar/comparar-lado.mjs` e por `tools/modelar/luz-rasante.mjs` sem estar declarado no `package.json`; só aparece no `package-lock.json`, como dependência de outro pacote. Se sair do lock, as duas ferramentas quebram sem gate que avise (achado do registro da luz rasante, 2026-12-10).
