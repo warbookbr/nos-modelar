@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2716 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2717 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -569,6 +569,10 @@
 ## docs/modelar/banco-de-provas/nucleo-para-receita-2026-11-14/
 
 - `prova-memoria-do-sedan.mjs` — prova-memoria-do-sedan.mjs — a memória de execução na carroceria do sedã: o tempo e o neutro bit a bit. Uso, da raiz do repositório (cada modo leva de 3 a 4 …
+
+## docs/modelar/banco-de-provas/opcoes-de-material-furgao-2026-12-03/
+
+- `README.md` — Opções de material do furgão: brancos, plásticos e aços de roda
 
 ## docs/modelar/banco-de-provas/operacoes-repartidas-2026-11-26/
 

@@ -1,0 +1,5 @@
+{
+  "tmp-branco-a": { "tipo": "liso", "cor": "#ece5d6", "aspereza": 0.35, "metalicidade": 0.3, "verniz": 0.9, "asperezaDoVerniz": 0.08, "flocos": 0.3 },
+  "tmp-branco-b": { "tipo": "liso", "cor": "#e4ebf0", "aspereza": 0.3, "metalicidade": 0.45, "verniz": 0.85, "asperezaDoVerniz": 0.1, "flocos": 0.8 },
+  "tmp-branco-c": { "tipo": "liso", "cor": "#f5f5f3", "aspereza": 0.4, "metalicidade": 0.2, "verniz": 1, "asperezaDoVerniz": 0.02, "flocos": 0.15 }
+}

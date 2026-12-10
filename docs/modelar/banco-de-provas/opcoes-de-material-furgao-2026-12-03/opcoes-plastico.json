@@ -1,0 +1,14 @@
+{
+  "tmp-plastico-p1": {
+    "azul": { "tipo": "liso", "cor": "#e4ebf0", "aspereza": 0.3, "metalicidade": 0.45, "verniz": 0.85, "asperezaDoVerniz": 0.1, "flocos": 0.8 },
+    "plastico": { "tipo": "liso", "cor": "#2a2b2e", "aspereza": 0.8, "metalicidade": 0, "relevo": { "tipo": "granulado", "escala": 0.4, "intensidade": 0.35 } }
+  },
+  "tmp-plastico-p2": {
+    "azul": { "tipo": "liso", "cor": "#e4ebf0", "aspereza": 0.3, "metalicidade": 0.45, "verniz": 0.85, "asperezaDoVerniz": 0.1, "flocos": 0.8 },
+    "plastico": { "tipo": "liso", "cor": "#343639", "aspereza": 0.88, "metalicidade": 0, "relevo": { "tipo": "granulado", "escala": 0.6, "intensidade": 0.5 } }
+  },
+  "tmp-plastico-p3": {
+    "azul": { "tipo": "liso", "cor": "#e4ebf0", "aspereza": 0.3, "metalicidade": 0.45, "verniz": 0.85, "asperezaDoVerniz": 0.1, "flocos": 0.8 },
+    "plastico": { "tipo": "liso", "cor": "#3e4044", "aspereza": 0.95, "metalicidade": 0, "relevo": { "tipo": "granulado", "escala": 0.8, "intensidade": 0.6 } }
+  }
+}

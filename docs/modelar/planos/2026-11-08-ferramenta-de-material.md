@@ -39,7 +39,7 @@ repetidas com `--ambiente=estudio` depois de o agente ler o código. A comparaç
 imagem (de 0,8 a 0, no máximo 5 níveis de cinza, inteiro e a 40 cm), embora o branco escolhido pela pessoa declare 0,8:
 hoje o campo vira só um mapa de aspereza, sem cor nem cintilância, e o comentário de `src/autoria/adaptar-three.js` ainda
 diz que flocos e relevo estão guardados. A escolha da pessoa foi aplicada trocando linhas da receita à mão, e nada confere a
-linha contra a opção aprovada.
+linha contra a opção aprovada. As nove opções, as folhas e o efeito medido de cada campo estão no [banco de provas das opções de material do furgão](../banco-de-provas/opcoes-de-material-furgao-2026-12-03/README.md).
 
 ## Resultado
 

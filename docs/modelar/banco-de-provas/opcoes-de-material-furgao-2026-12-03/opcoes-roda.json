@@ -1,0 +1,17 @@
+{
+  "tmp-roda-r1": {
+    "azul": { "tipo": "liso", "cor": "#e4ebf0", "aspereza": 0.3, "metalicidade": 0.45, "verniz": 0.85, "asperezaDoVerniz": 0.1, "flocos": 0.8 },
+    "plastico": { "tipo": "liso", "cor": "#343639", "aspereza": 0.88, "metalicidade": 0, "relevo": { "tipo": "granulado", "escala": 0.6, "intensidade": 0.5 } },
+    "aco": { "tipo": "metal", "acabamento": "pintado", "cor": "#b4b8bd", "aspereza": 0.35, "metalicidade": 0.9, "verniz": 0.6, "asperezaDoVerniz": 0.2 }
+  },
+  "tmp-roda-r2": {
+    "azul": { "tipo": "liso", "cor": "#e4ebf0", "aspereza": 0.3, "metalicidade": 0.45, "verniz": 0.85, "asperezaDoVerniz": 0.1, "flocos": 0.8 },
+    "plastico": { "tipo": "liso", "cor": "#343639", "aspereza": 0.88, "metalicidade": 0, "relevo": { "tipo": "granulado", "escala": 0.6, "intensidade": 0.5 } },
+    "aco": { "tipo": "metal", "acabamento": "pintado", "cor": "#c6cacf", "aspereza": 0.2, "metalicidade": 0.95, "verniz": 0.9, "asperezaDoVerniz": 0.06 }
+  },
+  "tmp-roda-r3": {
+    "azul": { "tipo": "liso", "cor": "#e4ebf0", "aspereza": 0.3, "metalicidade": 0.45, "verniz": 0.85, "asperezaDoVerniz": 0.1, "flocos": 0.8 },
+    "plastico": { "tipo": "liso", "cor": "#343639", "aspereza": 0.88, "metalicidade": 0, "relevo": { "tipo": "granulado", "escala": 0.6, "intensidade": 0.5 } },
+    "aco": { "tipo": "metal", "acabamento": "pintado", "cor": "#a8acb2", "aspereza": 0.28, "metalicidade": 0.9, "verniz": 0.8, "asperezaDoVerniz": 0.12, "flocos": 0.4 }
+  }
+}
