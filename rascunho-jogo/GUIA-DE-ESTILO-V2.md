@@ -20,7 +20,7 @@ O GLB continua sem o atributo NORMAL, por peso. A exportação usa `--sem-normai
 
 ## Escala e espessuras
 
-A escala é real em metros, com y para cima, a frente da peça para +z e a origem no chão. A referência humana é uma pessoa adulta de 1,7 m de altura e 0,5 m de ombros; o pé-direito da casa é de 2,6 m e a porta tem 1,0 por 2,1 m. A parede tem 200 a 250 mm de espessura, o menor detalhe visível tem 80 mm e nenhum tubo ou perfil fica abaixo de 30 mm de diâmetro.
+A escala é real em metros, com y para cima, a frente da peça para +z e a origem no chão. A referência humana é uma pessoa adulta de 1,7 m de altura e 0,5 m de ombros; o pé-direito da casa é de 2,6 m e a porta tem 1,0 por 2,1 m. A parede tem 200 a 250 mm de espessura, o menor detalhe visível tem 80 mm, nenhum tubo ou perfil fica abaixo de 30 mm de diâmetro, e peças longas e finas vistas de longe (cerca, grade, corrimão) têm mourão de pelo menos 140 mm e tábua de pelo menos 90 por 40 mm.
 
 ## Paleta v2
 
@@ -44,7 +44,7 @@ Cada material usa no máximo duas cores da sua família: a clara no corpo e a es
 
 ## Níveis de melhoria
 
-Tudo que o jogador melhora (cerca, portão, janelas, móveis, eletrodomésticos, piso, paredes e a casa) tem três níveis, com sufixo `-n1`, `-n2` e `-n3` no arquivo: n1 é o inicial, simples e gasto; n2 é bom e arrumado; n3 é o melhor sem virar luxo de mansão, para não competir com as vizinhas chiques. Os três têm a mesma pegada, a mesma origem e a mesma frente; se o tamanho precisar variar, a diferença vai para `cena-referencia.json`. Itens em grupo, como módulos de cerca e janelas, são peças independentes, para trocar um por um. Paredes internas e piso mudam só de cor: a casa sai com os materiais `parede-interna` e `piso`, e o jogo troca a cor deles por nível (n1 creme, n2 branco-quente, n3 um destaque claro da paleta), sem peça a mais.
+Tudo que o jogador melhora (cerca, portão, janelas, móveis, eletrodomésticos, piso, paredes e a casa) tem três níveis, com sufixo `-n1`, `-n2` e `-n3` no arquivo: n1 é o inicial, simples e gasto; n2 é bom e arrumado; n3 é o melhor sem virar luxo de mansão, para não competir com as vizinhas chiques. Os três têm a mesma pegada, a mesma origem e a mesma frente; se o tamanho precisar variar, a diferença vai para `cena-referencia.json`. Itens em grupo, como módulos de cerca e janelas, são peças independentes, para trocar um por um. A diferença entre níveis precisa ler na câmera do jogo, de longe: mude a silhueta (altura, número de portas, forma do topo, peças faltando ou a mais), não só a cor. O carrinho escolhido é o padrão de acabamento: arredondado generoso, peças grossas, poucos detalhes bem definidos. Paredes internas e piso mudam só de cor: a casa sai com os materiais `parede-interna` e `piso`, e o jogo troca a cor deles por nível (n1 creme, n2 branco-quente, n3 um destaque claro da paleta), sem peça a mais.
 
 ## Velho e novo
 
