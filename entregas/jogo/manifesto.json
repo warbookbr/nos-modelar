@@ -2,6 +2,35 @@
   "versao": 1,
   "pecas": [
     {
+      "peca": "jogo-caixa-registradora",
+      "receita": "procedural/pecas/jogo-caixa-registradora/receita.js",
+      "commit": "9777cd19d848511cf9570d6d01b46ad0e16bca8c",
+      "triangulos": 396,
+      "kb": 32.02,
+      "cores": [
+        "#4A4A4A",
+        "#D9D9D9",
+        "#E06C5A",
+        "#E8C9A0",
+        "#FBF7F0"
+      ],
+      "partes": [
+        "calha",
+        "corpo",
+        "ensacamento",
+        "esteira",
+        "gaveta",
+        "haste",
+        "monitor",
+        "registradora",
+        "tampo"
+      ],
+      "ancoras": [
+        "ancora-esteira",
+        "ancora-operador"
+      ]
+    },
+    {
       "peca": "jogo-gondola",
       "receita": "procedural/pecas/jogo-gondola/receita.js",
       "commit": "989206ef3f507bdcc48ab8c5a49325b27ec4dc19",
