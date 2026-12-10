@@ -349,8 +349,8 @@ export function montar(P, cfg, estacoes) {
   }
   /* pinturas por região (o para-lama de outra cor do n1): faces da chapa por caixa e normal */
   for (const p of cfg.pinturas ?? []) {
-    const sel = { origem: corpo.origem, regiao: { min: p.min.map(m), max: p.max.map(m) } };
-    if (p.normal) sel.onde = { normal: { dir: p.normal, ate: p.ate ?? 60 } };
+    /* os campos do seletor se unem: a caixa vai sozinha (as faces inteiras dentro dela), sem `origem` nem `onde`, que juntariam a chapa toda */
+    const sel = { regiao: { min: p.min.map(m), max: p.max.map(m) } };
     PASSOS.push(['material', { sel, usa: p.cor }]);
   }
 

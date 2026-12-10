@@ -296,9 +296,9 @@
     {
       "peca": "jogo-carro-n1",
       "receita": "procedural/pecas/jogo-carro-n1/receita.js",
-      "commit": "75665fd96912381861be2478664afc7a90e5ab3f",
-      "triangulos": 2964,
-      "kb": 55.09,
+      "commit": "3a6a818cb8e476d0013f313c713c1831c14e9fa3",
+      "triangulos": 2928,
+      "kb": 57.97,
       "cores": [
         "#2C2B2D",
         "#2E4C80",
@@ -312,15 +312,16 @@
         "cubo",
         "farolD",
         "farolE",
-        "labioDoArco",
         "lanternaD",
         "lanternaE",
-        "paraChoqueCaido",
-        "paraLama",
+        "paraBrisa",
+        "paraChoqueDianteiro",
+        "paraChoqueTraseiro",
         "pneu",
         "travessa",
         "trilho",
-        "vidroPorta",
+        "vidroDaPorta",
+        "vidroTraseiro",
         "vidroTraseiroLateral"
       ],
       "ancoras": []

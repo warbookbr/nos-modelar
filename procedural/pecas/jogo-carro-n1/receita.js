@@ -38,7 +38,7 @@ export const CONFIG = {
   ],
   rack: { x: 380, y: 1405, raio: 18, z0: -1250, z1: 250, travessas: [-1150, -500, 100], cor: 'carvao' },
   /* o para-lama dianteiro direito trocado, em azul-escuro: as faces da chapa dessa região que olham para +x */
-  pinturas: [{ min: [500, 360, 800], max: [900, 900, 1700], normal: [1, 0.15, 0], ate: 70, cor: 'azul-escuro' }],
+  pinturas: [{ min: [600, 360, 800], max: [900, 900, 1700], cor: 'azul-escuro' }],
 };
 
 let gerado;

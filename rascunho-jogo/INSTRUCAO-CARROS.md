@@ -23,6 +23,10 @@ Três carros (n1, n2, n3) que leiam de longe, na câmera alta a 45°, como carro
 6. Arcos de roda: `subtrair` da chapa um lathe de perfil fechado (não `cilindro`, que não fecha as tampas), com raio 40 mm maior que o pneu. As rodas são lathe de perfil de pneu arredondado com cubo.
 7. Materiais aplicados depois do `subtrair`. Nome do material = nome da cor da paleta.
 
+## A forma vem da prancha
+
+A lataria sai de `rascunho-jogo/lataria-pela-prancha.mjs` (`gerarLataria`), não de seções escritas à mão: as pranchas lateral, superior e frontal e o orçamento de triângulos dão as estações. O arco de roda é o recorte da lataria pelo contorno `arco*` da prancha lateral, com o forro escuro por dentro e sem anel por fora. O vidro lateral é o vão aberto pelo contorno `vidro*` com `lente`; o de topo é a placa recortada pelo mesmo contorno. A peça só volta para revisão com `node rascunho-jogo/conferir-lateral.mjs <receita> <prancha>` passando (silhueta até 25 mm, arcos e vidros até 15 mm). A receita declara só o que a prancha não diz (cores, para-choque caído, pintura do para-lama, luzes, rack); o n1 é o exemplo.
+
 ## Como conferir antes de entregar
 
 - Faça o n1 primeiro e só passe para n2 e n3 depois de olhar o n1.
