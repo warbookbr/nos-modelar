@@ -22,7 +22,7 @@ diz o commit onde está; não governa trabalho novo.
 
 ## Estado atual
 
-- Planos ativos: <!-- planos-ativos:inicio -->[processo e CI](planos/2026-11-26-processo-e-ci.md), [ferramentas e documentação](planos/2026-11-26-ferramentas-e-documentacao.md), [robô humanoide](planos/2026-11-14-modelagem-de-robo.md) e [instruções curtas](planos/2026-12-04-instrucoes-curtas.md).<!-- planos-ativos:fim -->
+- Planos ativos: <!-- planos-ativos:inicio -->[processo e CI](planos/2026-11-26-processo-e-ci.md), [ferramentas e documentação](planos/2026-11-26-ferramentas-e-documentacao.md), [robô humanoide](planos/2026-11-14-modelagem-de-robo.md), [instruções curtas](planos/2026-12-04-instrucoes-curtas.md) e [peças do jogo](planos/2026-12-10-pecas-do-jogo.md).<!-- planos-ativos:fim -->
 - Encerrados recentes: [abertura em qualquer direção](./decisoes/PLANOS-ENCERRADOS.md), [limites do sólido por laços](./decisoes/PLANOS-ENCERRADOS.md), [esboço pelo núcleo](./decisoes/PLANOS-ENCERRADOS.md) e [sólido por laços](./decisoes/PLANOS-ENCERRADOS.md); os outros na [crônica](./decisoes/PLANOS-ENCERRADOS.md).
 - A [exportação CAD/STEP modular](./decisoes/PLANOS-ENCERRADOS.md)
   entregou `modulos/exportador-cad/`, `modulos/exportador-obj/` e as CLIs

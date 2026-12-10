@@ -1,10 +1,10 @@
 # Peças do jogo: GLB low poly de paleta fixa, com orçamento conferido na exportação
 
-**Estado:** rascunho
+**Estado:** ativo
 
 **Núcleo:** não
 
-**Território:** a declarar ao ativar: `tools/modelar/exportar-gltf.mjs`, `modulos/exportador-gltf/`, os testes ao lado deles, `tools/fixtures/jogo/`, `procedural/pecas/jogo-*/`, `entregas/jogo/` e o banco de provas deste plano.
+**Território:** `tools/modelar/exportar-gltf.mjs`, `tools/modelar/exportar-gltf.test.mjs`, `modulos/exportador-gltf/`, `tools/fixtures/jogo/`, `procedural/pecas/jogo-produtos/`, `procedural/pecas/jogo-carrinho/`, `procedural/pecas/jogo-gondola/`, `procedural/pecas/jogo-caixa-registradora/`, `procedural/pecas/jogo-casa/`, `entregas/jogo/`, `docs/modelar/banco-de-provas/pecas-do-jogo-2026-12-10/`.
 
 **Responsável:** a IA desta sessão implementa, orquestra modeladores e críticos e prepara as folhas; a sessão do jogo (que orquestra o jogo educativo de finanças e alimentação, no repositório `warbookbr/desafio-IA_QRCODE`) decide os detalhes e aprova a forma por imagem, por delegação de Tiago em 2026-12-10 ("oque ela pedir da pra fazer e voces se ajudarem"); o que mudar o Modelar além das peças e capacidades do jogo volta a Tiago.
 
@@ -12,7 +12,7 @@
 
 ## Problema observado
 
-O jogo pede peças cartoon low poly em GLB: formas simples e arredondadas com chanfro, cor lisa de uma paleta fixa de 14 cores sem textura, metros, origem no chão, frente em -Z, partes nomeadas, sem marca nem texto legível, e orçamento por arquivo (produto até 300 triângulos e 20 KB, objeto até 2.000 e 80 KB, cenário até 5.000 e 200 KB, o lote até 400 KB). O `exportar:gltf` já grava GLB em metro com y para cima, nomeia as partes e relata triângulos, tamanho, materiais e texturas, e o material `liso` com `cor` já existe. Nada confere a cor contra uma paleta, a falta de textura, o orçamento, a frente nem a origem; a frente das peças do acervo é declarada por receita, e o acervo é de peças de precisão, sem instrução para o estilo low poly. A regra do projeto pede plano para paleta nova.
+O jogo pede peças cartoon low poly em GLB: formas simples e arredondadas com chanfro, cor lisa de uma paleta fixa de 14 cores sem textura, metros, origem no chão, frente em +Z, partes nomeadas, sem marca nem texto legível, e orçamento por arquivo (produto até 300 triângulos (200 pela decisão abaixo) e 20 KB, objeto até 2.000 e 80 KB, cenário até 5.000 e 200 KB, o lote até 400 KB). O `exportar:gltf` já grava GLB em metro com y para cima, nomeia as partes e relata triângulos, tamanho, materiais e texturas, e o material `liso` com `cor` já existe. Nada confere a cor contra uma paleta, a falta de textura, o orçamento, a frente nem a origem; a frente das peças do acervo é declarada por receita, e o acervo é de peças de precisão, sem instrução para o estilo low poly. A regra do projeto pede plano para paleta nova.
 
 ## Resultado
 
@@ -20,7 +20,7 @@ As peças do lote inicial do jogo saem do Modelar como GLB que passam no gate de
 
 ## Filtro Agent-First
 
-ENVOLVER o `exportar:gltf` com opções declaradas (`--paleta=<arquivo.json>`, `--orcamento=<triangulos>,<kb>`, `--frente=-z`, `--origem=chao`, `--manifesto=<arquivo>`), que recusam com o recebido, o esperado e o comando que conserta; sem as opções a saída é igual byte a byte. USAR DIRETO o núcleo, as famílias e o laço de modelagem para as peças. ADIAR sombreamento cartoon, que o jogo aplica.
+ENVOLVER o `exportar:gltf` com opções declaradas (`--paleta=<arquivo.json>`, `--orcamento=<triangulos>,<kb>`, `--frente=+z`, `--origem=chao`, `--manifesto=<arquivo>`), que recusam com o recebido, o esperado e o comando que conserta; sem as opções a saída é igual byte a byte. USAR DIRETO o núcleo, as famílias e o laço de modelagem para as peças. ADIAR sombreamento cartoon, que o jogo aplica.
 
 ## Incluído
 
@@ -57,7 +57,7 @@ O carrinho de mercado em grade de arame passa de 2.000 triângulos se cada arame
 
 ## Decisão da pessoa
 
-A registrar.
+Decidido pela sessão do jogo em 2026-12-10, por delegação de Tiago ("oque ela pedir da pra fazer e voces se ajudarem"): o plano está aprovado e ativo. O carrinho é um cesto de painéis lisos com poucos recortes grandes. As âncoras são nós vazios nomeados `ancora-<uso>-<n>`, com dois dígitos onde houver série: a gôndola tem 3 prateleiras de 6 produtos (`ancora-prateleira-1-01` a `ancora-prateleira-3-06`), a casa tem `ancora-geladeira`, `ancora-fogao`, `ancora-horta`, `ancora-porta` e as que as melhorias futuras pedirem, e o carrinho tem `ancora-cesto` e `ancora-alca`. A paleta tem 16 cores, com branco quente #FBF7F0 e preto suave #2E2E2E somados às 14 do pedido. O produto vai até 200 triângulos e a fruta até 150; objeto e cenário ficam como no pedido. A escala é a de mercado (alça do carrinho a 1,0 m), com o exagero cartoon na espessura e nos arredondamentos, não na altura; a câmera do jogo fica em terceira pessoa a cerca de 1,6 m. A frente é +Z, convenção do glTF e do `lookAt` do Three.js. Ao fim de cada fatia, a sessão do jogo recebe as imagens para aprovar a forma.
 
 ## Andamento
 
