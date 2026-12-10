@@ -2696,15 +2696,15 @@
 
 ## procedural/pecas/jogo-carrinho/
 
-- `receita.js` — jogo-carrinho — carrinho de supermercado cartoon low poly para o jogo educativo (plano 2026-12-10-pecas-do-jogo, fatia 3).
+- `receita.js` — jogo-carrinho — carrinho de supermercado cartoon low poly, o protagonista da corrida do jogo educativo (plano 2026-12-10-pecas-do-jogo, fatia 3, carrinho novo).
 
 ## procedural/pecas/jogo-carrinho/referencias/
 
-- `alvo.md` — Alvo: carrinho de supermercado cartoon
+- `alvo.md` — Alvo: carrinho de supermercado cartoon, protagonista da corrida
 
 ## procedural/pecas/jogo-carrinho/rodadas/
 
-- `receita-02.js` — jogo-carrinho — carrinho de supermercado cartoon low poly para o jogo educativo (plano 2026-12-10-pecas-do-jogo, fatia 3).
+- `receita-03.js` — jogo-carrinho — carrinho de supermercado cartoon low poly, o protagonista da corrida do jogo educativo (plano 2026-12-10-pecas-do-jogo, fatia 3, carrinho novo).
 
 ## procedural/pecas/jogo-casa/
 

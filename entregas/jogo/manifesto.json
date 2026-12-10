@@ -35,7 +35,7 @@
     {
       "peca": "jogo-carrinho",
       "receita": "procedural/pecas/jogo-carrinho/receita.js",
-      "commit": "730582c312e7fccf6e3536e2a5f345462ccbc95d",
+      "commit": "9ca011f49b12cde130de72031018d7c875cfd259",
       "triangulos": 1912,
       "kb": 39.33,
       "cores": [

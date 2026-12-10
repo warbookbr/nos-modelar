@@ -1,0 +1,1280 @@
+{
+  "formato": "mecanifica.rodada-de-modelagem",
+  "versao": 1,
+  "peca": "jogo-carrinho",
+  "numero": 3,
+  "medidas": {
+    "passou": true,
+    "relatorio": "descrever (veredito), guarda:acervo, guarda:referencial, promessas medidas: ok",
+    "faces": 881,
+    "segundos": 0.65,
+    "cachePorPasso": {
+      "recomecouDoPasso": 0,
+      "total": 102
+    }
+  },
+  "veredito": {
+    "formato": "mecanifica.veredito-de-forma",
+    "versao": 1,
+    "alvo": "sem alvo: o pedido não traz imagem de referência nem esboço aprovado",
+    "nota": 8,
+    "defeitos": [
+      {
+        "parte": "alca",
+        "tipo": "superficie",
+        "onde": "cantos da seção do punho, visíveis na face de topo e na vista direita",
+        "sentido": "facetado",
+        "evidencia": "Seção de 44 por 44 com cantos em poucos segmentos, quase octogonal. Isométrica da alça e vista direita do conjunto, topo da haste."
+      },
+      {
+        "parte": "assento",
+        "tipo": "superficie",
+        "onde": "quatro cantos da placa, vistos de frente na isométrica e na traseira",
+        "sentido": "facetado",
+        "evidencia": "Cantos prometidos como arredondados saem com 2 a 3 segmentos e leem como chanfro. Isométrica do assento e frontal do conjunto, região da placa amarela."
+      },
+      {
+        "parte": "cesto",
+        "tipo": "superficie",
+        "onde": "cantos das janelas laterais e frontais",
+        "sentido": "facetado",
+        "evidencia": "Janelas de cantos arredondados leem como retângulos chanfrados. Direita e frontal do conjunto, janelas da parede; triangulação em leque no arame isométrico e no raio X traseiro."
+      }
+    ],
+    "observacao": "Conjunto coerente e legível. Só o acabamento dos cantos arredondados fica abaixo do prometido. Sem alvo, e só parte das vistas por parte foi aberta, a nota mede forma prometida e não fidelidade."
+  },
+  "partes": [
+    {
+      "nome": "cesto",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "aro",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "assento",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "bandeja",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "longarinaEsquerda",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "longarinaDireita",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "montanteFe",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "montanteFd",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "montanteTe",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "montanteTd",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "suporteFe",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "suporteFd",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "suporteTe",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "suporteTd",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "rodaFe",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "rodaFd",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "rodaTe",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "rodaTd",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "calotaFe",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "calotaFd",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "calotaTe",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "calotaTd",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "garfoFe",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "garfoFd",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "garfoTe",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "garfoTd",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "hasteEsquerda",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "hasteDireita",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "alca",
+      "confere": true,
+      "observacao": ""
+    }
+  ],
+  "atrito": [
+    "loft por contorno recusa subtrair porque so fecha com polo; a recusa nao aponta a saida (polo alem da face mais lajes tiradas)",
+    "a ficha do loft nao diz que o contorno em y e lido como [z, x]",
+    "duas faces finas no fundo do cesto que mudam com cantos_segmentos (4 e 5 reprovam, 6 passa)"
+  ],
+  "notaDePassagem": "Cesto e aro saem de lofts de planta arredondada com polos alem das faces e lajes tiradas, para ter fundo e borda planos sem V nem entalhe nos cantos. A calota assenta na face de fora do garfo. A bandeja fica 4 mm acima da base da longarina para nao tocar os suportes pela quina.",
+  "receita": {
+    "sha256": "sha256:3ec6aefea92d937c35748253232eb0207dcfc833a687ba0caa293f4760820259",
+    "fontes": "sha256:3ec6aefea92d937c35748253232eb0207dcfc833a687ba0caa293f4760820259",
+    "diferenca": {
+      "primeira": false,
+      "removidas": 114,
+      "acrescentadas": 190,
+      "linhas": [
+        {
+          "tipo": "-",
+          "linha": 1,
+          "texto": "/* jogo-carrinho — carrinho de supermercado cartoon low poly para o jogo educativo (plano 2026-12-10-pecas-do-jogo, fatia 3)."
+        },
+        {
+          "tipo": "+",
+          "linha": 1,
+          "texto": "/* jogo-carrinho — carrinho de supermercado cartoon low poly, o protagonista da corrida do jogo educativo (plano 2026-12-10-pecas-do-jogo, fatia 3, carrinho novo)."
+        },
+        {
+          "tipo": "-",
+          "linha": 3,
+          "texto": " * Cesto de painéis lisos azuis (fundo, frente, traseira e duas laterais com uma janela grande cada), chassi cinza de duas longarinas sobre"
+        },
+        {
+          "tipo": "-",
+          "linha": 4,
+          "texto": " * quatro suportes de rodízio e quatro montantes que seguram o cesto, quatro rodas grafite e uma alça vermelho tomate sobre duas hastes"
+        },
+        {
+          "tipo": "-",
+          "linha": 5,
+          "texto": " * atrás. Sem marca nem texto, sem grade de arame. O exagero cartoon fica na espessura dos painéis e dos perfis e nos cantos chanfrados dos painéis; as juntas encostadas são retas, sem chanfro nas faces que se tocam, e cada rodízio tem um garfo em U sobre e ao lado da roda; a alça"
+        },
+        {
+          "tipo": "-",
+          "linha": 6,
+          "texto": " * fica a 1,0 m do chão."
+        },
+        {
+          "tipo": "+",
+          "linha": 3,
+          "texto": " * Cesto azul afunilado (mais largo em cima que embaixo), de casca contínua com os cantos verticais arredondados: um loft de planta arredondada menos o miolo e"
+        },
+        {
+          "tipo": "+",
+          "linha": 4,
+          "texto": " * menos as janelas de cantos arredondados (3 em cada lateral, 2 na frente). Aro grosso e arredondado branco quente na borda de cima. Chassi grafite: duas"
+        },
+        {
+          "tipo": "+",
+          "linha": 5,
+          "texto": " * longarinas, quatro montantes que seguram o cesto, uma bandeja inferior entre as rodas e quatro suportes de rodízio. Rodas pretas com calota cinza claro, cada"
+        },
+        {
+          "tipo": "+",
+          "linha": 6,
+          "texto": " * uma presa por um garfo visível. Alça de punho arredondado vermelho tomate sobre duas hastes grafite atrás, a 1,0 m, e um assento infantil amarelo dobrado em"
+        },
+        {
+          "tipo": "+",
+          "linha": 7,
+          "texto": " * pé sobre o aro de trás, entre as hastes. Sem marca nem texto. As juntas encostadas são retas, sem chanfro nas faces que se tocam."
+        },
+        {
+          "tipo": "-",
+          "linha": 12,
+          "texto": "  cesto_comprimento: 900, cesto_largura: 550, painel_espessura: 22, fundo_espessura: 22, painel_altura: 480, painel_chanfro: 6,"
+        },
+        {
+          "tipo": "-",
+          "linha": 13,
+          "texto": "  janela_comprimento: 560, janela_altura: 260, janela_base: 100, janela_chanfro: 20,"
+        },
+        {
+          "tipo": "-",
+          "linha": 14,
+          "texto": "  perfil: 44, longarina_y: 110, longarina_altura: 40, longarina_frente: 420, longarina_tras: 500,"
+        },
+        {
+          "tipo": "-",
+          "linha": 15,
+          "texto": "  montante_altura: 180, montante_z_frente: 380, montante_z_tras: 380,"
+        },
+        {
+          "tipo": "-",
+          "linha": 16,
+          "texto": "  suporte_altura: 50, suporte_comprimento: 56, suporte_z_frente: 392, suporte_z_tras: 400,"
+        },
+        {
+          "tipo": "-",
+          "linha": 17,
+          "texto": "  roda_raio: 50, roda_largura: 34, roda_lados: 10,"
+        },
+        {
+          "tipo": "-",
+          "linha": 18,
+          "texto": "  haste_raio: 18, haste_lados: 8, haste_z: 482,"
+        },
+        {
+          "tipo": "-",
+          "linha": 19,
+          "texto": "  alca_altura_centro: 1000, alca_largura: 480, alca_secao: 36,"
+        },
+        {
+          "tipo": "-",
+          "linha": 20,
+          "texto": "  garfo_espessura: 10, garfo_folga_roda: 4, garfo_pe: 20,"
+        },
+        {
+          "tipo": "+",
+          "linha": 13,
+          "texto": "  /* cesto: planta de cima e de baixo (comprimento em z, largura em x), raio dos cantos verticais e alturas */"
+        },
+        {
+          "tipo": "+",
+          "linha": 14,
+          "texto": "  topo_comprimento: 900, topo_largura: 550, topo_raio: 70, base_comprimento: 820, base_largura: 460, base_raio: 56,"
+        },
+        {
+          "tipo": "+",
+          "linha": 15,
+          "texto": "  corpo_altura: 470, parede: 20, fundo_espessura: 24, cantos_segmentos: 6,"
+        },
+        {
+          "tipo": "+",
+          "linha": 16,
+          "texto": "  /* aro: faixa grossa na borda de cima, com barriga de 6 mm para fora e lábio de 5 mm para dentro */"
+        },
+        {
+          "tipo": "+",
+          "linha": 17,
+          "texto": "  aro_altura: 36, aro_barriga: 6, aro_folga_fora: 2, aro_labio: 5,"
+        },
+        {
+          "tipo": "+",
+          "linha": 18,
+          "texto": "  /* janelas: 3 por lateral e 2 na frente, de cantos arredondados */"
+        },
+        {
+          "tipo": "+",
+          "linha": 19,
+          "texto": "  janela_base: 120, janela_altura: 230, janela_raio: 40, janela_segmentos: 3,"
+        },
+        {
+          "tipo": "+",
+          "linha": 20,
+          "texto": "  janela_lateral_comprimento: 200, janela_lateral_vao: 60, janela_frente_largura: 150, janela_frente_vao: 50,"
+        },
+        {
+          "tipo": "+",
+          "linha": 21,
+          "texto": "  /* chassi */"
+        },
+        {
+          "tipo": "+",
+          "linha": 22,
+          "texto": "  perfil: 44, longarina_x: 185, longarina_y: 150, longarina_altura: 40, longarina_frente: 420, longarina_tras: 500,"
+        },
+        {
+          "tipo": "+",
+          "linha": 23,
+          "texto": "  montante_altura: 140, montante_z: 350,"
+        },
+        {
+          "tipo": "+",
+          "linha": 24,
+          "texto": "  bandeja_espessura: 24, bandeja_folga_y: 4, bandeja_comprimento: 780, bandeja_raio: 24,"
+        },
+        {
+          "tipo": "+",
+          "linha": 25,
+          "texto": "  suporte_altura: 60, suporte_comprimento: 64, suporte_z_frente: 384, suporte_z_tras: 400,"
+        },
+        {
+          "tipo": "+",
+          "linha": 26,
+          "texto": "  /* rodas */"
+        },
+        {
+          "tipo": "+",
+          "linha": 27,
+          "texto": "  roda_raio: 62, roda_largura: 36, roda_lados: 12, calota_raio: 28, calota_espessura: 8, calota_lados: 10,"
+        },
+        {
+          "tipo": "+",
+          "linha": 28,
+          "texto": "  garfo_espessura: 10, garfo_folga_roda: 4, garfo_pe: 24,"
+        },
+        {
+          "tipo": "+",
+          "linha": 29,
+          "texto": "  /* alça */"
+        },
+        {
+          "tipo": "+",
+          "linha": 30,
+          "texto": "  haste_raio: 14, haste_lados: 8, haste_z: 482, alca_altura_centro: 1000, alca_comprimento: 440, alca_secao: 44, alca_raio: 14,"
+        },
+        {
+          "tipo": "+",
+          "linha": 31,
+          "texto": "  /* assento infantil dobrado */"
+        },
+        {
+          "tipo": "+",
+          "linha": 32,
+          "texto": "  assento_largura: 330, assento_altura: 150, assento_espessura: 24, assento_raio: 28,"
+        },
+        {
+          "tipo": "-",
+          "linha": 26,
+          "texto": "  const paredeY = fundoY + T.fundo_espessura;"
+        },
+        {
+          "tipo": "-",
+          "linha": 27,
+          "texto": "  const x = T.cesto_largura / 2;"
+        },
+        {
+          "tipo": "-",
+          "linha": 28,
+          "texto": "  const z = T.cesto_comprimento / 2;"
+        },
+        {
+          "tipo": "+",
+          "linha": 38,
+          "texto": "  const topoY = fundoY + T.corpo_altura;"
+        },
+        {
+          "tipo": "+",
+          "linha": 39,
+          "texto": "  const aroTopoY = topoY + T.aro_altura;"
+        },
+        {
+          "tipo": "+",
+          "linha": 41,
+          "texto": "  /* planta externa do cesto na altura y (interpolada entre a base e o topo) */"
+        },
+        {
+          "tipo": "+",
+          "linha": 42,
+          "texto": "  const planta = (y) => {"
+        },
+        {
+          "tipo": "+",
+          "linha": 43,
+          "texto": "    const t = (y - fundoY) / T.corpo_altura;"
+        },
+        {
+          "tipo": "+",
+          "linha": 44,
+          "texto": "    const l = (a, b) => a + (b - a) * t;"
+        },
+        {
+          "tipo": "+",
+          "linha": 45,
+          "texto": "    return { c: l(T.base_comprimento, T.topo_comprimento), w: l(T.base_largura, T.topo_largura), r: l(T.base_raio, T.topo_raio) };"
+        },
+        {
+          "tipo": "+",
+          "linha": 46,
+          "texto": "  };"
+        },
+        {
+          "tipo": "+",
+          "linha": 47,
+          "texto": "  const roda = T.roda_raio * 2 + T.garfo_folga_roda;"
+        },
+        {
+          "tipo": "+",
+          "linha": 48,
+          "texto": "  const xSuporteFora = T.longarina_x + T.perfil / 2;"
+        },
+        {
+          "tipo": "-",
+          "linha": 31,
+          "texto": "    longarinaTopo, fundoY, paredeY, alcaBase,"
+        },
+        {
+          "tipo": "-",
+          "linha": 32,
+          "texto": "    xLongarina: 200,"
+        },
+        {
+          "tipo": "+",
+          "linha": 50,
+          "texto": "    longarinaTopo, fundoY, topoY, aroTopoY, alcaBase, planta,"
+        },
+        {
+          "tipo": "+",
+          "linha": 51,
+          "texto": "    fundoTopoY: fundoY + T.fundo_espessura,"
+        },
+        {
+          "tipo": "-",
+          "linha": 35,
+          "texto": "    zPainelFrente: z - T.painel_espessura / 2,"
+        },
+        {
+          "tipo": "-",
+          "linha": 36,
+          "texto": "    lateralComprimento: T.cesto_comprimento - 2 * T.painel_espessura,"
+        },
+        {
+          "tipo": "-",
+          "linha": 37,
+          "texto": "    xLateral: x - T.painel_espessura / 2,"
+        },
+        {
+          "tipo": "-",
+          "linha": 38,
+          "texto": "    janelaY: paredeY + T.janela_base,"
+        },
+        {
+          "tipo": "-",
+          "linha": 39,
+          "texto": "    janelaEspessura: T.painel_espessura + 20,"
+        },
+        {
+          "tipo": "-",
+          "linha": 41,
+          "texto": "    xRoda: 200 + T.perfil / 2 + T.roda_largura / 2,"
+        },
+        {
+          "tipo": "+",
+          "linha": 55,
+          "texto": "    xSuporteFora,"
+        },
+        {
+          "tipo": "+",
+          "linha": 56,
+          "texto": "    xRodaFora: xSuporteFora + T.roda_largura,"
+        },
+        {
+          "tipo": "+",
+          "linha": 57,
+          "texto": "    xGarfoFora: xSuporteFora + T.roda_largura + T.garfo_espessura,"
+        },
+        {
+          "tipo": "+",
+          "linha": 58,
+          "texto": "    garfoBaseY: roda, garfoTopoY: roda + T.garfo_espessura,"
+        },
+        {
+          "tipo": "+",
+          "linha": 59,
+          "texto": "    xBandeja: T.longarina_x - T.perfil / 2,"
+        },
+        {
+          "tipo": "+",
+          "linha": 60,
+          "texto": "    janelaY: fundoY + T.fundo_espessura + T.janela_base,"
+        },
+        {
+          "tipo": "-",
+          "linha": 43,
+          "texto": "    /* Garfo do rodízio: uma ponte de espessura garfo_espessura sobre a roda, saindo da face de fora do suporte, e um braço que desce pela face de fora da roda. */"
+        },
+        {
+          "tipo": "-",
+          "linha": 44,
+          "texto": "    garfoBaseY: T.roda_raio * 2 + T.garfo_folga_roda,"
+        },
+        {
+          "tipo": "-",
+          "linha": 45,
+          "texto": "    garfoTopoY: T.roda_raio * 2 + T.garfo_folga_roda + T.garfo_espessura,"
+        },
+        {
+          "tipo": "-",
+          "linha": 46,
+          "texto": "    xGarfoDentro: 200 + T.perfil / 2,"
+        },
+        {
+          "tipo": "-",
+          "linha": 47,
+          "texto": "    xGarfoRoda: 200 + T.perfil / 2 + T.roda_largura,"
+        },
+        {
+          "tipo": "-",
+          "linha": 48,
+          "texto": "    xGarfoFora: 200 + T.perfil / 2 + T.roda_largura + T.garfo_espessura,"
+        },
+        {
+          "tipo": "+",
+          "linha": 62,
+          "texto": "    zAssento: -(T.topo_comprimento - T.parede - T.aro_labio + T.aro_folga_fora) / 2,"
+        },
+        {
+          "tipo": "-",
+          "linha": 52,
+          "texto": "const ID = { fundo: 1, frente: 2, traseira: 3, lateral: 4, janela: 6, longarina: 10, montante: 14, suporte: 20, roda: 30, haste: 40, alca: 50, garfo: 60 };"
+        },
+        {
+          "tipo": "+",
+          "linha": 66,
+          "texto": "const ID = { cesto: 1, miolo: 2, aro: 3, aroMiolo: 4, cestoFinal: 5, aroFinal: 6, mioloPlano: 7, lajeMiolo: 8, lajeBaixo: 9, lajeCima: 20, lajeAroBaixo: 21, lajeAroCima: 22, janela: 10, assento: 30, longarina: 40, montante: 44, bandeja: 48, suporte: 50, roda: 60, calota: 64, garfo: 70, haste: 80, alca: 90 };"
+        },
+        {
+          "tipo": "+",
+          "linha": 69,
+          "texto": "const aliasCalota = (k) => `calota${cap(k)}`;"
+        },
+        {
+          "tipo": "+",
+          "linha": 76,
+          "texto": "  ...RODAS.map(([k], i) => [aliasCalota(k), tresFaces(ID.calota + i)]),"
+        },
+        {
+          "tipo": "-",
+          "linha": 67,
+          "texto": "  /* Sólido liso (sem chanfro) de base em y e centro em (x, z): as juntas encostadas ficam retas, sem o V que dois chanfros formam. */"
+        },
+        {
+          "tipo": "+",
+          "linha": 83,
+          "texto": "  const lado = (v) => (v < 0 ? 'esquerda' : 'direita');"
+        },
+        {
+          "tipo": "+",
+          "linha": 84,
+          "texto": "  const fecha = (id, op, nome, material) => {"
+        },
+        {
+          "tipo": "+",
+          "linha": 85,
+          "texto": "    const sel = { origem: { op, id } };"
+        },
+        {
+          "tipo": "+",
+          "linha": 86,
+          "texto": "    P.push(['parte', { nome, sel }], ['material', { sel, usa: material }]);"
+        },
+        {
+          "tipo": "+",
+          "linha": 87,
+          "texto": "  };"
+        },
+        {
+          "tipo": "-",
+          "linha": 69,
+          "texto": "    const sel = { origem: { op: 'cubo', id } };"
+        },
+        {
+          "tipo": "-",
+          "linha": 71,
+          "texto": "    P.push(['parte', { nome, sel }], ['material', { sel, usa: material }]);"
+        },
+        {
+          "tipo": "+",
+          "linha": 90,
+          "texto": "    fecha(id, 'cubo', nome, material);"
+        },
+        {
+          "tipo": "-",
+          "linha": 73,
+          "texto": "  /* Prisma de planta retangular com os quatro cantos verticais chanfrados (planta de oito lados), de faces de cima e de baixo planas. */"
+        },
+        {
+          "tipo": "-",
+          "linha": 74,
+          "texto": "  const planta = (larg, prof, c) => {"
+        },
+        {
+          "tipo": "-",
+          "linha": 75,
+          "texto": "    const x = m(larg) / 2, z = m(prof) / 2, k = m(c);"
+        },
+        {
+          "tipo": "-",
+          "linha": 76,
+          "texto": "    return [[-x + k, -z], [x - k, -z], [x, -z + k], [x, z - k], [x - k, z], [-x + k, z], [-x, z - k], [-x, -z + k]];"
+        },
+        {
+          "tipo": "+",
+          "linha": 92,
+          "texto": "  /* Planta de retângulo de canto arredondado (o loft em y lê o ponto como [z, x]: comprimento em z, largura em x), anti-horária, com o mesmo número de pontos em toda seção. */"
+        },
+        {
+          "tipo": "+",
+          "linha": 93,
+          "texto": "  const contorno = (c, w, r) => {"
+        },
+        {
+          "tipo": "+",
+          "linha": 94,
+          "texto": "    const pts = [];"
+        },
+        {
+          "tipo": "+",
+          "linha": 95,
+          "texto": "    const ca = [c / 2 - r, -(c / 2 - r), -(c / 2 - r), c / 2 - r], cb = [w / 2 - r, w / 2 - r, -(w / 2 - r), -(w / 2 - r)];"
+        },
+        {
+          "tipo": "+",
+          "linha": 96,
+          "texto": "    for (let q = 0; q < 4; q += 1) {"
+        },
+        {
+          "tipo": "+",
+          "linha": 97,
+          "texto": "      for (let k = 0; k <= T.cantos_segmentos; k += 1) {"
+        },
+        {
+          "tipo": "+",
+          "linha": 98,
+          "texto": "        const a = ((q + k / T.cantos_segmentos) * Math.PI) / 2;"
+        },
+        {
+          "tipo": "+",
+          "linha": 99,
+          "texto": "        pts.push([m(ca[q] + r * Math.cos(a)), m(cb[q] + r * Math.sin(a))]);"
+        },
+        {
+          "tipo": "+",
+          "linha": 100,
+          "texto": "      }"
+        },
+        {
+          "tipo": "+",
+          "linha": 101,
+          "texto": "    }"
+        },
+        {
+          "tipo": "+",
+          "linha": 102,
+          "texto": "    return pts;"
+        },
+        {
+          "tipo": "-",
+          "linha": 78,
+          "texto": "  const prisma = (id, nome, material, perfil, alt, x, y, z) => {"
+        },
+        {
+          "tipo": "-",
+          "linha": 79,
+          "texto": "    const sel = { origem: { op: 'extrusao', id } };"
+        },
+        {
+          "tipo": "-",
+          "linha": 80,
+          "texto": "    P.push(['extrusao', { origemId: id, perfil, altura: m(alt), em: [m(x), m(y), m(z)] }]);"
+        },
+        {
+          "tipo": "-",
+          "linha": 81,
+          "texto": "    P.push(['parte', { nome, sel }], ['material', { sel, usa: material }]);"
+        },
+        {
+          "tipo": "+",
+          "linha": 104,
+          "texto": "  const secao = (y, c, w, r) => ({ pos: [0, m(y), 0], contorno: contorno(c, w, r) });"
+        },
+        {
+          "tipo": "+",
+          "linha": 105,
+          "texto": ""
+        },
+        {
+          "tipo": "+",
+          "linha": 106,
+          "texto": "  /* O loft só fecha com a ponta em polo: cada solido de loft passa das duas faces planas e termina num polo, e duas lajes tiradas (ou uma interseção) deixam as faces planas. */"
+        },
+        {
+          "tipo": "+",
+          "linha": 107,
+          "texto": "  const ponta = (y) => ({ pos: [0, m(y), 0], raio: 0 });"
+        },
+        {
+          "tipo": "+",
+          "linha": 108,
+          "texto": "  const NL = contorno(1, 1, 0.1).length;"
+        },
+        {
+          "tipo": "+",
+          "linha": 109,
+          "texto": "  const laje = (id, y0, y1) => {"
+        },
+        {
+          "tipo": "+",
+          "linha": 110,
+          "texto": "    P.push(['cubo', { origemId: id, larg: m(1200), alt: m(y1 - y0), prof: m(1500), em: [0, m(y0), 0] }]);"
+        },
+        {
+          "tipo": "+",
+          "linha": 111,
+          "texto": "    return { origem: { op: 'cubo', id } };"
+        },
+        {
+          "tipo": "-",
+          "linha": 83,
+          "texto": "  const lado = (v) => (v < 0 ? 'esquerda' : 'direita');"
+        },
+        {
+          "tipo": "+",
+          "linha": 113,
+          "texto": "  const plantaEm = (y, d = 0) => { const q = D.planta(y); return secao(y, q.c + 2 * d, q.w + 2 * d, q.r + d); };"
+        },
+        {
+          "tipo": "+",
+          "linha": 114,
+          "texto": "  const e = T.parede, g = 30;"
+        },
+        {
+          "tipo": "-",
+          "linha": 85,
+          "texto": "  prisma(ID.fundo, 'fundo', 'azul', planta(T.cesto_largura, T.cesto_comprimento, T.painel_chanfro), T.fundo_espessura, 0, D.fundoY, 0);"
+        },
+        {
+          "tipo": "-",
+          "linha": 86,
+          "texto": "  prisma(ID.frente, 'painelFrente', 'azul', planta(T.cesto_largura, T.painel_espessura, T.painel_chanfro), T.painel_altura, 0, D.paredeY, D.zPainelFrente);"
+        },
+        {
+          "tipo": "-",
+          "linha": 87,
+          "texto": "  prisma(ID.traseira, 'painelTraseira', 'azul', planta(T.cesto_largura, T.painel_espessura, T.painel_chanfro), T.painel_altura, 0, D.paredeY, -D.zPainelFrente);"
+        },
+        {
+          "tipo": "+",
+          "linha": 116,
+          "texto": "  /* Cesto: loft afunilado externo menos o miolo (também afunilado, de fundo plano) menos as lajes de cima e de baixo menos as janelas. */"
+        },
+        {
+          "tipo": "+",
+          "linha": 117,
+          "texto": "  P.push(['loft', { origemId: ID.cesto, lados: NL, secoes: [ponta(D.fundoY - g - 1), plantaEm(D.fundoY - g), plantaEm(D.topoY + g), ponta(D.topoY + g + 1)] }]);"
+        },
+        {
+          "tipo": "+",
+          "linha": 118,
+          "texto": "  const mi = (y) => { const q = D.planta(y); return secao(y, q.c - 2 * e, q.w - 2 * e, q.r - e); };"
+        },
+        {
+          "tipo": "+",
+          "linha": 119,
+          "texto": "  P.push(['loft', { origemId: ID.miolo, lados: NL, secoes: [ponta(D.fundoTopoY - 21), mi(D.fundoTopoY - 20), mi(D.topoY + g), ponta(D.topoY + g + 1)] }]);"
+        },
+        {
+          "tipo": "+",
+          "linha": 120,
+          "texto": "  P.push(['intersectar', { origemId: ID.mioloPlano, solidos: [{ origem: { op: 'loft', id: ID.miolo } }, laje(ID.lajeMiolo, D.fundoTopoY, D.topoY + 100)] }]);"
+        },
+        {
+          "tipo": "+",
+          "linha": 121,
+          "texto": "  const cortes = [{ origem: { op: 'loft', id: ID.cesto } }, { origem: { op: 'intersectar', id: ID.mioloPlano } },"
+        },
+        {
+          "tipo": "+",
+          "linha": 122,
+          "texto": "    laje(ID.lajeBaixo, D.fundoY - 200, D.fundoY), laje(ID.lajeCima, D.topoY, D.topoY + 200)];"
+        },
+        {
+          "tipo": "+",
+          "linha": 123,
+          "texto": "  const zl = T.janela_lateral_comprimento, passoL = zl + T.janela_lateral_vao;"
+        },
+        {
+          "tipo": "+",
+          "linha": 124,
+          "texto": "  const xf = T.janela_frente_largura, passoF = xf + T.janela_frente_vao;"
+        },
+        {
+          "tipo": "+",
+          "linha": 125,
+          "texto": "  /* Extrusão em x: o eixo u do perfil vai para y e o v para z. Atravessa as duas laterais de uma vez. */"
+        },
+        {
+          "tipo": "+",
+          "linha": 126,
+          "texto": "  [-1, 0, 1].forEach((k, i) => {"
+        },
+        {
+          "tipo": "+",
+          "linha": 127,
+          "texto": "    P.push(['extrusao', { origemId: ID.janela + i, perfil: { retangulo: { largura: m(T.janela_altura), profundidade: m(zl), cantos: m(T.janela_raio) } }, segmentosArco: T.janela_segmentos, altura: m(T.topo_largura + 100), eixo: 'x', em: [m(-(T.topo_largura + 100) / 2), m(D.janelaY + T.janela_altura / 2), m(k * passoL)] }]);"
+        },
+        {
+          "tipo": "+",
+          "linha": 128,
+          "texto": "    cortes.push({ origem: { op: 'extrusao', id: ID.janela + i } });"
+        },
+        {
+          "tipo": "+",
+          "linha": 129,
+          "texto": "  });"
+        },
+        {
+          "tipo": "+",
+          "linha": 130,
+          "texto": "  /* Extrusão em z: u vai para x e v para y. Só a frente (z de 300 a 520), para a traseira ficar inteira. */"
+        },
+        {
+          "tipo": "+",
+          "linha": 131,
+          "texto": "  [-1, 1].forEach((k, i) => {"
+        },
+        {
+          "tipo": "+",
+          "linha": 132,
+          "texto": "    P.push(['extrusao', { origemId: ID.janela + 3 + i, perfil: { retangulo: { largura: m(xf), profundidade: m(T.janela_altura), cantos: m(T.janela_raio) } }, segmentosArco: T.janela_segmentos, altura: m(220), eixo: 'z', em: [m(k * passoF / 2), m(D.janelaY + T.janela_altura / 2), m(300)] }]);"
+        },
+        {
+          "tipo": "+",
+          "linha": 133,
+          "texto": "    cortes.push({ origem: { op: 'extrusao', id: ID.janela + 3 + i } });"
+        },
+        {
+          "tipo": "+",
+          "linha": 134,
+          "texto": "  });"
+        },
+        {
+          "tipo": "+",
+          "linha": 135,
+          "texto": "  P.push(['subtrair', { origemId: ID.cestoFinal, solidos: cortes }]);"
+        },
+        {
+          "tipo": "+",
+          "linha": 136,
+          "texto": "  fecha(ID.cestoFinal, 'subtrair', 'cesto', 'azul');"
+        },
+        {
+          "tipo": "-",
+          "linha": 89,
+          "texto": "  /* Cada lateral é uma chapa com uma janela grande tirada por `subtrair`; a parte é o resultado da subtração. */"
+        },
+        {
+          "tipo": "-",
+          "linha": 90,
+          "texto": "  for (const [i, s] of [-1, 1].entries()) {"
+        },
+        {
+          "tipo": "-",
+          "linha": 91,
+          "texto": "    const chapa = ID.lateral + i, janela = ID.janela + i, res = ID.janela + 2 + i;"
+        },
+        {
+          "tipo": "-",
+          "linha": 92,
+          "texto": "    P.push(['extrusao', { origemId: chapa, perfil: { retangulo: { largura: m(T.painel_espessura), profundidade: m(D.lateralComprimento) } }, altura: m(T.painel_altura), em: [m(s * D.xLateral), m(D.paredeY), 0] }]);"
+        },
+        {
+          "tipo": "-",
+          "linha": 93,
+          "texto": "    P.push(['chamferBox', { origemId: janela, larg: m(D.janelaEspessura), alt: m(T.janela_altura), prof: m(T.janela_comprimento), chanfro: m(T.janela_chanfro), em: [m(s * D.xLateral), m(D.janelaY), 0] }]);"
+        },
+        {
+          "tipo": "-",
+          "linha": 94,
+          "texto": "    const sel = { origem: { op: 'subtrair', id: res } };"
+        },
+        {
+          "tipo": "-",
+          "linha": 95,
+          "texto": "    P.push(['subtrair', { origemId: res, solidos: [{ origem: { op: 'extrusao', id: chapa } }, { origem: { op: 'chamferBox', id: janela } }] }]);"
+        },
+        {
+          "tipo": "-",
+          "linha": 96,
+          "texto": "    P.push(['parte', { nome: `painel${cap(lado(s))}`, sel }], ['material', { sel, usa: 'azul' }]);"
+        },
+        {
+          "tipo": "-",
+          "linha": 97,
+          "texto": "  }"
+        },
+        {
+          "tipo": "+",
+          "linha": 138,
+          "texto": "  /* Aro: loft de barriga (mais largo no meio) menos o miolo com lábio, menos as lajes. */"
+        },
+        {
+          "tipo": "+",
+          "linha": 139,
+          "texto": "  const top = D.planta(D.topoY);"
+        },
+        {
+          "tipo": "+",
+          "linha": 140,
+          "texto": "  const aroY1 = D.topoY + T.aro_altura / 2;"
+        },
+        {
+          "tipo": "+",
+          "linha": 141,
+          "texto": "  const aro = (y, d) => secao(y, top.c + 2 * d, top.w + 2 * d, top.r + d);"
+        },
+        {
+          "tipo": "+",
+          "linha": 142,
+          "texto": "  P.push(['loft', { origemId: ID.aro, lados: NL, secoes: [ponta(D.topoY - g - 1), aro(D.topoY - g, T.aro_folga_fora), aro(D.topoY, T.aro_folga_fora), aro(aroY1, T.aro_barriga), aro(D.aroTopoY, T.aro_folga_fora), aro(D.aroTopoY + g, T.aro_folga_fora), ponta(D.aroTopoY + g + 1)] }]);"
+        },
+        {
+          "tipo": "+",
+          "linha": 143,
+          "texto": "  const li = (y) => secao(y, top.c - 2 * e - 2 * T.aro_labio, top.w - 2 * e - 2 * T.aro_labio, top.r - e - T.aro_labio);"
+        },
+        {
+          "tipo": "+",
+          "linha": 144,
+          "texto": "  P.push(['loft', { origemId: ID.aroMiolo, lados: NL, secoes: [ponta(D.topoY - g - 1), li(D.topoY - g), li(D.aroTopoY + g), ponta(D.aroTopoY + g + 1)] }]);"
+        },
+        {
+          "tipo": "+",
+          "linha": 145,
+          "texto": "  P.push(['subtrair', { origemId: ID.aroFinal, solidos: [{ origem: { op: 'loft', id: ID.aro } }, { origem: { op: 'loft', id: ID.aroMiolo } },"
+        },
+        {
+          "tipo": "+",
+          "linha": 146,
+          "texto": "    laje(ID.lajeAroBaixo, D.topoY - 200, D.topoY), laje(ID.lajeAroCima, D.aroTopoY, D.aroTopoY + 200)] }]);"
+        },
+        {
+          "tipo": "+",
+          "linha": 147,
+          "texto": "  fecha(ID.aroFinal, 'subtrair', 'aro', 'branco-quente');"
+        },
+        {
+          "tipo": "+",
+          "linha": 149,
+          "texto": "  /* Assento infantil dobrado: placa em pé de cantos arredondados sobre o aro de trás, entre as hastes. */"
+        },
+        {
+          "tipo": "+",
+          "linha": 150,
+          "texto": "  P.push(['extrusao', { origemId: ID.assento, perfil: { retangulo: { largura: m(T.assento_largura), profundidade: m(T.assento_altura), cantos: m(T.assento_raio) } }, segmentosArco: T.janela_segmentos, altura: m(T.assento_espessura), eixo: 'z', em: [0, m(D.aroTopoY + T.assento_altura / 2), m(D.zAssento - T.assento_espessura / 2)] }]);"
+        },
+        {
+          "tipo": "+",
+          "linha": 151,
+          "texto": "  fecha(ID.assento, 'extrusao', 'assento', 'amarelo');"
+        },
+        {
+          "tipo": "+",
+          "linha": 152,
+          "texto": ""
+        },
+        {
+          "tipo": "+",
+          "linha": 153,
+          "texto": "  /* Chassi */"
+        },
+        {
+          "tipo": "-",
+          "linha": 100,
+          "texto": "    bloco(ID.longarina + i, `longarina${cap(lado(s))}`, 'cinza-claro', T.perfil, T.longarina_altura, D.longarinaComprimento, s * D.xLongarina, T.longarina_y, D.longarinaZ);"
+        },
+        {
+          "tipo": "+",
+          "linha": 155,
+          "texto": "    bloco(ID.longarina + i, `longarina${cap(lado(s))}`, 'grafite', T.perfil, T.longarina_altura, D.longarinaComprimento, s * T.longarina_x, T.longarina_y, D.longarinaZ);"
+        },
+        {
+          "tipo": "+",
+          "linha": 157,
+          "texto": "  P.push(['extrusao', { origemId: ID.bandeja, perfil: { retangulo: { largura: m(2 * D.xBandeja), profundidade: m(T.bandeja_comprimento), cantos: m(T.bandeja_raio) } }, segmentosArco: 2, altura: m(T.bandeja_espessura), em: [0, m(T.longarina_y + T.bandeja_folga_y), m(D.longarinaZ)] }]);"
+        },
+        {
+          "tipo": "+",
+          "linha": 158,
+          "texto": "  fecha(ID.bandeja, 'extrusao', 'bandeja', 'grafite');"
+        },
+        {
+          "tipo": "-",
+          "linha": 103,
+          "texto": "    const zM = f > 0 ? T.montante_z_frente : -T.montante_z_tras;"
+        },
+        {
+          "tipo": "+",
+          "linha": 160,
+          "texto": "    const zM = f * T.montante_z;"
+        },
+        {
+          "tipo": "-",
+          "linha": 105,
+          "texto": "    bloco(ID.montante + i, `montante${cap(k)}`, 'cinza-claro', T.perfil, T.montante_altura, T.perfil, s * D.xLongarina, D.longarinaTopo, zM);"
+        },
+        {
+          "tipo": "-",
+          "linha": 106,
+          "texto": "    bloco(ID.suporte + i, `suporte${cap(k)}`, 'cinza-claro', T.perfil, T.suporte_altura, T.suporte_comprimento, s * D.xLongarina, D.suporteBase, zS);"
+        },
+        {
+          "tipo": "-",
+          "linha": 107,
+          "texto": "    P.push(['cilindro', { origemId: ID.roda + i, raio: m(T.roda_raio), altura: m(T.roda_largura), lados: T.roda_lados, eixo: 'x', em: [m(s * D.xRoda- T.roda_largura / 2), m(T.roda_raio), m(zS)] }]);"
+        },
+        {
+          "tipo": "-",
+          "linha": 108,
+          "texto": "    P.push(['parte', { nome: `roda${cap(k)}`, sel: { alias: aliasRoda(k) } }], ['material', { sel: { alias: aliasRoda(k) }, usa: 'grafite' }]);"
+        },
+        {
+          "tipo": "-",
+          "linha": 109,
+          "texto": "    /* Garfo: perfil em U (ponte sobre a roda e braço pela face de fora) extrudido em z, do lado de fora do suporte. */"
+        },
+        {
+          "tipo": "-",
+          "linha": 110,
+          "texto": "    const xs = [D.xGarfoDentro, D.xGarfoRoda, D.xGarfoFora].map((v) => m(s * v));"
+        },
+        {
+          "tipo": "-",
+          "linha": 111,
+          "texto": "    /* Na extrusão em z o eixo v do perfil aponta para -y, por isso os y entram com o sinal trocado. */"
+        },
+        {
+          "tipo": "+",
+          "linha": 162,
+          "texto": "    bloco(ID.montante + i, `montante${cap(k)}`, 'grafite', T.perfil, T.montante_altura, T.perfil, s * T.longarina_x, D.longarinaTopo, zM);"
+        },
+        {
+          "tipo": "+",
+          "linha": 163,
+          "texto": "    bloco(ID.suporte + i, `suporte${cap(k)}`, 'grafite', T.perfil, T.suporte_altura, T.suporte_comprimento, s * T.longarina_x, D.suporteBase, zS);"
+        },
+        {
+          "tipo": "+",
+          "linha": 164,
+          "texto": "    const x0 = s > 0 ? D.xSuporteFora : -D.xRodaFora;"
+        },
+        {
+          "tipo": "+",
+          "linha": 165,
+          "texto": "    P.push(['cilindro', { origemId: ID.roda + i, raio: m(T.roda_raio), altura: m(T.roda_largura), lados: T.roda_lados, eixo: 'x', em: [m(x0), m(T.roda_raio), m(zS)] }]);"
+        },
+        {
+          "tipo": "+",
+          "linha": 166,
+          "texto": "    fecha2(aliasRoda(k), `roda${cap(k)}`, 'preto-suave');"
+        },
+        {
+          "tipo": "+",
+          "linha": 167,
+          "texto": "    const c0 = s > 0 ? D.xGarfoFora : -(D.xGarfoFora + T.calota_espessura);"
+        },
+        {
+          "tipo": "+",
+          "linha": 168,
+          "texto": "    P.push(['cilindro', { origemId: ID.calota + i, raio: m(T.calota_raio), altura: m(T.calota_espessura), lados: T.calota_lados, eixo: 'x', em: [m(c0), m(T.roda_raio), m(zS)] }]);"
+        },
+        {
+          "tipo": "+",
+          "linha": 169,
+          "texto": "    fecha2(aliasCalota(k), `calota${cap(k)}`, 'cinza-claro');"
+        },
+        {
+          "tipo": "+",
+          "linha": 170,
+          "texto": "    /* Garfo: perfil em U (ponte sobre a roda e braço pela face de fora) extrudido em z; na extrusão em z o eixo v do perfil aponta para -y. */"
+        },
+        {
+          "tipo": "+",
+          "linha": 171,
+          "texto": "    const xs = [D.xSuporteFora, D.xRodaFora, D.xGarfoFora].map((v) => m(s * v));"
+        },
+        {
+          "tipo": "-",
+          "linha": 116,
+          "texto": "    const sel = { origem: { op: 'extrusao', id: ID.garfo + i } };"
+        },
+        {
+          "tipo": "-",
+          "linha": 118,
+          "texto": "    P.push(['parte', { nome: `garfo${cap(k)}`, sel }], ['material', { sel, usa: 'cinza-claro' }]);"
+        },
+        {
+          "tipo": "+",
+          "linha": 177,
+          "texto": "    fecha(ID.garfo + i, 'extrusao', `garfo${cap(k)}`, 'grafite');"
+        },
+        {
+          "tipo": "+",
+          "linha": 179,
+          "texto": "  function fecha2(alias, nome, material) {"
+        },
+        {
+          "tipo": "+",
+          "linha": 180,
+          "texto": "    P.push(['parte', { nome, sel: { alias } }], ['material', { sel: { alias }, usa: material }]);"
+        },
+        {
+          "tipo": "+",
+          "linha": 181,
+          "texto": "  }"
+        },
+        {
+          "tipo": "+",
+          "linha": 182,
+          "texto": ""
+        },
+        {
+          "tipo": "+",
+          "linha": 183,
+          "texto": "  /* Alça: duas hastes grafite e um punho de seção arredondada vermelho tomate, mais grosso. */"
+        },
+        {
+          "tipo": "-",
+          "linha": 121,
+          "texto": "    P.push(['cilindro', { origemId: ID.haste + i, raio: m(T.haste_raio), altura: m(D.hasteAltura), lados: T.haste_lados, em: [m(s * D.xLongarina), m(D.longarinaTopo), m(-T.haste_z)] }]);"
+        },
+        {
+          "tipo": "-",
+          "linha": 122,
+          "texto": "    P.push(['parte', { nome: `haste${cap(lado(s))}`, sel: { alias: aliasHaste(lado(s)) } }], ['material', { sel: { alias: aliasHaste(lado(s)) }, usa: 'cinza-claro' }]);"
+        }
+      ],
+      "cortada": true
+    }
+  },
+  "registradaEm": "2026-12-10T12:36:41.676Z",
+  "facesFinas": {
+    "total": 0,
+    "porParte": {}
+  },
+  "impressaoDasPartes": {
+    "malhas": {
+      "alca": "28c0d6452b969ae814ac026421ab4c46c86585ba0da4eb8a03dd05c744103bf9",
+      "aro": "56b3ecc6751e946aa77bd921b25deaef6c6dd4ec1572cf5d5141cf04aa285fcb",
+      "assento": "c45d8eb5d1b24c8010298cdb102774ef1ceeedfeba97eee8c6be05d816aebb07",
+      "bandeja": "6a620d0f56e9a55288766ab85ff3767e2438efaecb1ee38c55711a004a3d6c04",
+      "calotaFd": "1d9ccce8f70bc096cb3c3b12c76ab0ebfebbb48a77f9fa079dc23819866696fd",
+      "calotaFe": "948fbf70dbcfabb5013194434bd9220dc17e100449a3a4104bfdfc3627e849db",
+      "calotaTd": "e1ac9f35eac96fe7030c7284bc01a29964658a3da608298789793362ed44b6c3",
+      "calotaTe": "6ff0b376d98f36cde5c8748d2e3671cc4782bce3330c7da53175e646c35af0af",
+      "cesto": "34f15ea5a610c3015005e9059d01b576f2ab2d0418b3b770883f79b5e89d718f",
+      "garfoFd": "c39c12155d8dca2316d7734079f33ac3e227cb0ff107daa1790eb9fda9095d76",
+      "garfoFe": "5a00f6233dbbd8635074fcdad732dcee5d1774fd68f59886d08efeea57abfdf9",
+      "garfoTd": "51129437481b04567212628125466dd04b5700295df5e969cd52f5a7ea13ed4f",
+      "garfoTe": "2912dc0459525afc33d71ff56813d70d0cb61a48d8a77c8d34ff44c3eab79ea0",
+      "hasteDireita": "980d7365e79b346d5957041f620499fcbbb362fc127d597b5c6d6d2682e03e33",
+      "hasteEsquerda": "365286444455120f3080212c5d19a3eee6279a849312745c352b4f6f2a81c36c",
+      "longarinaDireita": "b759b6a6633ae5a4f45267b6e8bc06f4b64c3192834c9d4c77e0df102a7c75bd",
+      "longarinaEsquerda": "174bb3764ca245b575828b18d616b6d6f370358cdf66fbc8fa6c362c61278d62",
+      "montanteFd": "4ae972f039546e442fff6c889d5bbf778d174b638f7830b33c70bc05fe60416c",
+      "montanteFe": "2548a53bd8f121143906233e9d54bedcf840b03e0a92ef786d09d7149d4afade",
+      "montanteTd": "79d7351a274b6b117bd5ef882e8a6d558a678637162f834f6eebd98c35cf9c5c",
+      "montanteTe": "9170e35d4316ec6a81992df9acaddafc152cee0951ffd2a11040fcf0a8ac3e80",
+      "rodaFd": "64493c7ec2eb103f16f3ac508f5b8846cb4a32aff7954a14de42d1a60c4e881c",
+      "rodaFe": "5b871193a0a3942d93e048f8a758c348387f1c23990c9e669fde453952be6551",
+      "rodaTd": "9773eb72fe49879a42e6603ad83d1b5bdd09ad28dfd06e5b69a2bcd8948103e5",
+      "rodaTe": "f9a0672035f22db2a2c59331ac05d59e4d8e7b08365aa36e23c8149cde7e65b7",
+      "suporteFd": "3de74069c1eb777356416fec2ef3b350932c01d34f00fb5c1480a48121b5b245",
+      "suporteFe": "0eb67940ab6a89bed9166f337131bf12347877abcd965c98d9acc3a9bf018451",
+      "suporteTd": "74b11d20f826db629d1f58b49a6744e307180f1680faa3a87c71eae4a86db853",
+      "suporteTe": "84dee92c7c623813a9cbd9d459dacad7c706990831465bef5244497631ada031"
+    },
+    "promessas": {
+      "alca": "cda1dacd4a2dfa2f7a569b6c7f5733f11503bf4b7a297fdf08c49fb813315449",
+      "aro": "557225e2cb588571ec0a9325fea58d1fc78644f0e3838431fc72a14b51d0bd1e",
+      "assento": "aaa7776c0956fc2f807eaaf84582fdc8cba0bc6bfcedf4c1afa7be015c11d7d9",
+      "bandeja": "3ae5b61a1abd07af5668f53d290945c286efe21b2cebcfacf6ac3bf91084b48f",
+      "calotaFd": "4d22e41df7395b9893dcec299854a01953416398b08b3589150c9faa0af582b1",
+      "calotaFe": "8ec6bdcebc1d22554ef5016b26cfffdf43ff0df9d7901b00d6ef2eb90a945b6b",
+      "calotaTd": "b0d6c7c90d1a068fdb9ed5424a147acd2694e741f13fe2c5abb9ada2bfed06dc",
+      "calotaTe": "9147a7a44a8077034580939101f14caec32f6f79a5a0da0d6bb40c826a245ae5",
+      "cesto": "ad26aed7b187161a3ce7116151689fca90a9e6ba8c76a237f4e8ea5ae5cb61f2",
+      "garfoFd": "86acbce6d3e3db695d6a41177b0e5042da64e5fcd174e3f73ca35285deaaf568",
+      "garfoFe": "66010749ad39d9d4dc0ecdb804453d7f4b93c63f8952fceb6bcf20631ad5ad1f",
+      "garfoTd": "9e62317ac26dfe9185adf8618df79395cf8ca6fffcd193c36e67c796420cfc0b",
+      "garfoTe": "df0d880b75a9178e69c41cf8d6a9fada6f82af5410086abb28a9a9766c507701",
+      "hasteDireita": "9e2e2a1181b96069284be723b18f6eed95641e047dcca16130d53ca9fd691b07",
+      "hasteEsquerda": "c7e597edff33730a77df6f228948631ffe384df2bc9e43a85f99e8d54fe75a3a",
+      "longarinaDireita": "9c4a1ac87637f2e8423395fb68a661da3e1415b6c21d4519f1b345937f62842e",
+      "longarinaEsquerda": "594848843e6d91c581aae195f7513fe3555881e990d0a64b93e459fba6699cf2",
+      "montanteFd": "d35007297e277af24799fd6572a2c2e3190ef0aaee384461427b23ac9800b219",
+      "montanteFe": "37b15e15e4a7e5440eecb2ab30fe88dec28f8f15a41de6b688c3a82f891defc4",
+      "montanteTd": "5dfc78dc637fb7ff4720c63aa1c4de02d1c6ebe8aadc37ad2b915b21bed3075a",
+      "montanteTe": "148993af84a6f9e52a5c40b73b666b3500ae84d425d522eed2c56c781c9d7c2e",
+      "rodaFd": "59dc0bb5a0f9a13d76a78a431f15e9f7ab608a46ed3ea7f3196ce70b5a770598",
+      "rodaFe": "3a734bdd80a523cf9fafe2f74e96c6abfca6cb0c329f15b8c442b9fe8bf4251a",
+      "rodaTd": "31cfbfb506f16dcb0e3ab19baaea36259d8b586f63eebeb143b701f3fe71fae3",
+      "rodaTe": "071a7659307af998a038dafd25ebb319e6195aeec5004da05e913fd98abc8a9f",
+      "suporteFd": "043de459bd13a1326340067fd0b1591db15017dbccd8a5d24a0386d49df49d5b",
+      "suporteFe": "20c2915cb20471408f939a40d8faae2e01cf1d60d9df219e51e31f7f1802f0ff",
+      "suporteTd": "e3df3223dc8f4715c46191f5af4680a353539300db7c200aa0a09231f90194ef",
+      "suporteTe": "a43c811cce81b04ea3449fb09c4f1cfecb7e5124e494aa2258936174e457f2ff"
+    }
+  }
+}
