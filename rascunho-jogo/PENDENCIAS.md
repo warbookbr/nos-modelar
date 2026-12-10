@@ -7,4 +7,4 @@ Para toda peça nova: categoria no PLANO, DOSSIE.md com as seções à mão, rod
 | Peça | Estado | Falta para homologar |
 |---|---|---|
 
-Pendências gerais do ramo: a opção `--sem-normais=quebras` e a aspereza vinda da paleta no exportador precisam de teste próprio e passam pelos gates na homologação; a paleta v2 com aspereza é paleta nova e pede plano antes de entrar na main; o script `rascunho-jogo/prancha.mjs` decide-se na homologação se vira ferramenta ou fica fora. `rascunho-jogo/paleta-v2-referencia.json` só existe para a comparação do carrinho e não entra.
+Pendências gerais do ramo: a opção `--sem-normais=quebras` e a aspereza vinda da paleta no exportador precisam de teste próprio e passam pelos gates na homologação; a paleta v2 com aspereza é paleta nova e pede plano antes de entrar na main; o script `rascunho-jogo/prancha.mjs` decide-se na homologação se vira ferramenta ou fica fora. O carrinho escolhido foi o perto da referência (jogo-carrinho-referencia); ele substitui o carrinho da primeira entrega na homologação, e a variação adulta (jogo-carrinho-adulto) não entra.

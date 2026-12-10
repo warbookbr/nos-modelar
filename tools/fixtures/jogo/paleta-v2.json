@@ -148,5 +148,25 @@
     "nome": "carvao",
     "cor": "#2C2B2D",
     "aspereza": 0.8
+  },
+  {
+    "nome": "azul-vivo",
+    "cor": "#2F6BEA",
+    "aspereza": 0.35
+  },
+  {
+    "nome": "branco-vivo",
+    "cor": "#FAFAFA",
+    "aspereza": 0.35
+  },
+  {
+    "nome": "cinza-cubo",
+    "cor": "#B8BCC2",
+    "aspereza": 0.35
+  },
+  {
+    "nome": "preto-vivo",
+    "cor": "#1E1E22",
+    "aspereza": 0.45
   }
 ]

@@ -11,5 +11,5 @@ x jogo-geladeira-nova geladeira-nova 700,25
 x jogo-cerca cerca 200,10
 x jogo-cerca-canto cerca-canto 80,5
 x jogo-portao portao 200,10
-x jogo-carrinho-referencia carrinho-referencia 2500,70 rascunho-jogo/paleta-v2-referencia.json
+x jogo-carrinho-referencia carrinho-referencia 2500,70
 x jogo-carrinho-adulto carrinho-adulto 2500,70

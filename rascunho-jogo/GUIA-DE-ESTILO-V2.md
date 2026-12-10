@@ -24,7 +24,7 @@ A escala é real em metros, com y para cima, a frente da peça para +z e a orige
 
 ## Paleta v2
 
-São 30 cores em `tools/fixtures/jogo/paleta-v2.json`, com saturação moderada e harmonizadas pelo azul #3D6FC4. Cada família tem tom claro e escuro, e cada cor traz a sua aspereza.
+São 34 cores em `tools/fixtures/jogo/paleta-v2.json`, com saturação moderada e harmonizadas pelo azul #3D6FC4. Cada família tem tom claro e escuro, e cada cor traz a sua aspereza.
 
 | Família | Cores | Aspereza |
 |---|---|---|
@@ -37,6 +37,7 @@ São 30 cores em `tools/fixtures/jogo/paleta-v2.json`, com saturação moderada 
 | Eletrodoméstico novo | eletro-novo #EEF1F3, eletro-novo-sombra #BEC7CF | 0,4 |
 | Eletrodoméstico velho | eletro-velho #DDD2B4, eletro-velho-sombra #AE9F80 | 0,55 |
 | Pedra e rua | pedra-clara #CFCAC1, pedra #9A948A, asfalto #4D5055 | 0,85, 0,95 |
+| Carrinho de mercado (escolhido perto da referência) | azul-vivo #2F6BEA, branco-vivo #FAFAFA, cinza-cubo #B8BCC2, preto-vivo #1E1E22 | 0,35, 0,45 |
 | Escuro (borracha, grade) | carvao #2C2B2D | 0,8 |
 
 Cada material usa no máximo duas cores da sua família: a clara no corpo e a escura no que fica embaixo, atrás ou em recuo. Não há textura nem gradiente pintado; a variação de luz vem do sombreamento suave e a de tom vem da troca de cor por parte.
