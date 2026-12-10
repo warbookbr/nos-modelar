@@ -11,6 +11,48 @@ const VERT = (r) => [[FRENTE, 'x', 'max'], [FRENTE, 'x', 'min'], [TRAS, 'x', 'ma
 const BASE = (r) => [[BAIXO, 'x', 'max'], [BAIXO, 'x', 'min'], [BAIXO, 'z', 'max'], [BAIXO, 'z', 'min']].map((a) => [...a, r]);
 const MODOS = { todas: (r) => [...VERT(r), ...TOPO(r), ...BASE(r)], semBase: (r) => [...VERT(r), ...TOPO(r)], topo: TOPO, vert: VERT };
 
+
+/* gaiola de uma caixa de cantos arredondados (raio r, pn painéis por quina, 2 ou 4): a malha já é o sólido final (subdivisao de nível 0), as faces ficam planas e só as quinas
+ * curvam. Cada vértice é o ponto de uma grade de estações por eixo levado à caixa interna por clamp mais r vezes a direção que sobra. Centro e meias medidas em mm. */
+function gaiolaDaCaixa(cx, cy, cz, a, b, c, r, pn) {
+  const estacoes = (H) => { const n = H - r; return pn === 4 ? [-H, -(n + r * Math.tan(Math.PI / 8)), -n, n, n + r * Math.tan(Math.PI / 8), H] : [-H, -n, n, H]; };
+  const E = [estacoes(a), estacoes(b), estacoes(c)];
+  const N = E[0].length - 1;
+  const nucleo = [a - r, b - r, c - r];
+  const vertices = [];
+  const idx = new Map();
+  const v = (i, j, k) => {
+    const chave = `${i},${j},${k}`;
+    if (!idx.has(chave)) {
+      const p = [E[0][i], E[1][j], E[2][k]];
+      const q = p.map((x, e) => Math.max(-nucleo[e], Math.min(nucleo[e], x)));
+      const d = p.map((x, e) => x - q[e]);
+      const len = Math.hypot(...d);
+      const w = len > 1e-9 ? d.map((x) => (x / len) * r) : d;
+      idx.set(chave, vertices.length);
+      vertices.push([m(cx + q[0] + w[0]), m(cy + q[1] + w[1]), m(cz + q[2] + w[2])]);
+    }
+    return idx.get(chave);
+  };
+  const faces = [];
+  const idxs = (eixo, s, p, q) => { const t = [0, 0, 0]; t[eixo] = s > 0 ? N : 0; t[(eixo + 1) % 3] = p; t[(eixo + 2) % 3] = q; return v(t[0], t[1], t[2]); };
+  for (let eixo = 0; eixo < 3; eixo++) {
+    for (const s of [-1, 1]) {
+      for (let p = 0; p < N; p++) {
+        for (let q = 0; q < N; q++) {
+          const quad = [idxs(eixo, s, p, q), idxs(eixo, s, p + 1, q), idxs(eixo, s, p + 1, q + 1), idxs(eixo, s, p, q + 1)];
+          const P = quad.map((i) => vertices[i]);
+          const u = [0, 1, 2].map((e) => P[1][e] - P[0][e]);
+          const w = [0, 1, 2].map((e) => P[3][e] - P[0][e]);
+          const n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
+          faces.push(n[eixo] * s > 0 ? quad : [...quad].reverse());
+        }
+      }
+    }
+  }
+  return { vertices, faces };
+}
+
 /* Monta os passos de uma peça pelos auxiliares: bloco (cubo de arestas arredondadas, y0 = face de baixo, x e z = centro), tubo (friso de seção redonda)
  * e cil (revolução). Tudo em milímetro; a conversão para metro fica aqui. */
 function construir(T) {
@@ -34,6 +76,16 @@ function construir(T) {
       if (arr.length) passos.push(['liso', { angulo: liso, sel: { alias: `b${i}Arr` } }]);
       for (const r of rot) passos.push(['rotaciona', { eixo: r.eixo, graus: r.graus, pivo: r.pivo.map(m), sel: { alias: `b${i}Todo` } }]);
     },
+    /* caixa de cantos arredondados por gaiola de raio exato e subdivisão de nível 0 (faces planas); r em mm, pn painéis por quina (2 ou 4); rot como em bloco */
+    caixa(nome, mat, larg, alt, prof, x, y0, z, r, { pn = 2, liso = 50, rot = [] } = {}) {
+      const i = ++id;
+      r = Math.min(r, Math.floor(0.45 * Math.min(larg, alt, prof)));
+      const g = gaiolaDaCaixa(x, y0 + alt / 2, z, larg / 2, alt / 2, prof / 2, r, pn);
+      const sel = { origem: { op: 'subdivisao', id: i } };
+      passos.push(['subdivisao', { origemId: i, vertices: g.vertices, faces: g.faces, niveis: 0, liso }]);
+      passos.push(['parte', { nome, sel }], ['material', { sel, usa: mat }]);
+      for (const r2 of rot) passos.push(['rotaciona', { eixo: r2.eixo, graus: r2.graus, pivo: r2.pivo.map(m), sel }]);
+    },
     /* tubo de seção redonda ao longo de uma polilinha em mm */
     tubo(nome, mat, pontos, raio, arco = 2) {
       const i = ++id;
@@ -55,7 +107,7 @@ function construir(T) {
 export const TABELA = {
   larg: 600, prof: 600, corpo_prof: 540, corpo_z: -30,
   base_alt: 70, base_folga: 30,
-  corpo_alt: 816, corpo_raio: 40,
+  corpo_alt: 816, corpo_raio: 40, corpo_chanfro: 60,
   janela_larg: 460, janela_alt: 300, janela_y: 190, janela_raio: 14,
   puxador_raio: 14, puxador_semilarg: 215, puxador_y: 560, puxador_saida: 34,
   botao_raio: 22, botao_alt: 22, botao_x: 190, painel_y: 785,
@@ -84,7 +136,7 @@ function desenhar(T, h) {
   const zf = zc + T.corpo_prof / 2;
   const yTopo = T.base_alt + T.corpo_alt;
   h.bloco('base', 'eletro-novo-sombra', T.larg - 2 * T.base_folga, T.base_alt + 6, T.corpo_prof - 2 * T.base_folga, 0, 0, zc, 14, { modo: 'vert' });
-  h.bloco('corpo', 'eletro-novo', T.larg, T.corpo_alt, T.corpo_prof, 0, T.base_alt, zc, T.corpo_raio);
+  h.caixa("corpo", "eletro-novo", T.larg, T.corpo_alt, T.corpo_prof, 0, T.base_alt, zc, T.corpo_chanfro);
   h.bloco('janela', 'carvao', T.janela_larg, T.janela_alt, 16, 0, T.janela_y, zf + 4, T.janela_raio, { modo: 'semBase' });
   const zp = zf + T.puxador_saida;
   h.tubo('puxador', 'eletro-novo-sombra', [[-T.puxador_semilarg, T.puxador_y, zf - 4], [-T.puxador_semilarg, T.puxador_y, zp], [T.puxador_semilarg, T.puxador_y, zp], [T.puxador_semilarg, T.puxador_y, zf - 4]], T.puxador_raio, 1);
