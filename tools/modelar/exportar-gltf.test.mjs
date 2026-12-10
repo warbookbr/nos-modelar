@@ -220,9 +220,20 @@ describe('--sem-normais', () => {
     expect(ler(com.caminhoSaida).json.meshes[0].primitives[0].attributes.NORMAL).toBeDefined();
   });
 
-  it('não leva valor e não vale para montagem', async () => {
+  it('com =quebras só junta cantos de mesma normal: fica entre a saída com NORMAL e a toda junta, sem o atributo', async () => {
+    const com = await exportar({}, 'q1');
+    const junta = await exportar({ semNormais: true }, 'q2');
+    const quebras = await exportar({ semNormais: 'quebras' }, 'q3');
+    expect(ler(quebras.caminhoSaida).json.meshes[0].primitives[0].attributes.NORMAL).toBeUndefined();
+    expect(quebras.diagnostico.vertices).toBe(com.diagnostico.vertices);
+    expect(quebras.diagnostico.vertices).toBeGreaterThan(junta.diagnostico.vertices);
+    expect(quebras.diagnostico.triangulos).toBe(com.diagnostico.triangulos);
+  });
+
+  it('só aceita o valor quebras e não vale para montagem', async () => {
     expect(parseArgs(['p', '--sem-normais']).semNormais).toBe(true);
-    expect(() => parseArgs(['p', '--sem-normais=sim'])).toThrow('não leva valor');
+    expect(parseArgs(['p', '--sem-normais=quebras']).semNormais).toBe('quebras');
+    expect(() => parseArgs(['p', '--sem-normais=sim'])).toThrow("aceita só o valor 'quebras'");
     expect(await recusado(() => exportarArquivoGltf({ peca: 'braco-robotico', semNormais: true }))).toContain('--sem-normais');
   });
 });

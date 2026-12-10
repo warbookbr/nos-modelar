@@ -209,7 +209,8 @@ function projecaoDoMaterial(def, posicoes, parte) {
  * @returns {{json: object, bin: Uint8Array, bytes: Uint8Array, diagnostico: object}}
  */
 /* `semNormais`: o destino calcula a normal na hora (flatShading), então o arquivo sai sem o atributo NORMAL, os cantos de mesma posição
-   (e uv) viram um vértice só e o índice sai em 16 bits quando cabe; sem a opção a saída é a de sempre, byte a byte. */
+   (e uv) viram um vértice só e o índice sai em 16 bits quando cabe; com `semNormais: 'quebras'` o canto só se junta ao de mesma normal, para o
+   destino recalcular a normal suave com computeVertexNormals e manter a quebra das faces sólidas; sem a opção a saída é a de sempre, byte a byte. */
 export function gerarGltf({ nome = 'peca', neutro, materiais = {}, ambiente = 'estudio', poses = null, arvore = null, semNormais = false }) {
   if (!AMBIENTES.includes(ambiente)) {
     throw new ErroExportacaoGltf('ambiente-invalido', `Ambiente '${ambiente}' desconhecido. Aceitos: ${AMBIENTES.join(', ')}.`, { ambiente });
@@ -396,7 +397,7 @@ export function gerarGltf({ nome = 'peca', neutro, materiais = {}, ambiente = 'e
       const indices = [];
       const ordem = [];
       for (let c = 0; c < lote.cantos.length; c += 1) {
-        const k = `${lote.cantos[c]}${semNormais ? '' : `|${norF[3 * c]}|${norF[3 * c + 1]}|${norF[3 * c + 2]}`}${uv ? `|${uv[2 * c]}|${uv[2 * c + 1]}` : ''}`;
+        const k = `${lote.cantos[c]}${semNormais === true ? '' : `|${norF[3 * c]}|${norF[3 * c + 1]}|${norF[3 * c + 2]}`}${uv ? `|${uv[2 * c]}|${uv[2 * c + 1]}` : ''}`;
         let i = indice.get(k);
         if (i === undefined) { i = ordem.length; indice.set(k, i); ordem.push(c); }
         indices.push(i);
