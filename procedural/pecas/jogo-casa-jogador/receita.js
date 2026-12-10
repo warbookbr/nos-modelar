@@ -13,7 +13,7 @@ export const TABELA = {
   janela_cx: 700, janela_larg: 1600, janela_peitoral: 900, janela_alt: 1200, moldura: 80,
   janB_cz: -1500, janB_larg: 800, janB_peitoral: 1200, janB_alt: 800,
   banho_x: -1500, banho_z: -500, divisoria: 200, divisoria_alt: 1500,
-  banho_porta_cx: -2300, banho_porta_vao: 1000, batente: 100, banho_porta_alt: 2100, raio: 50, paineis: 3, folha_esp: 60, piso_banho_esp: 30,
+  banho_porta_cx: -2300, banho_porta_vao: 1000, batente: 100, banho_porta_alt: 2100, raio: 50, paineis: 3, raio_vao: 40, folha_esp: 60, piso_banho_esp: 30,
   entrada_cx: 1800, entrada_larg: 1000, entrada_alt: 2100,
   geladeira_x: 2700, fogao_x: 700, mesa_x: -300, mesa_z: 600, cama_x: -2250, cama_z: 1300,
 };
@@ -40,7 +40,7 @@ export function partesDaCasa(T) {
   const by = yP + T.banho_porta_alt; const bs = T.batente;
   const r = T.rodape_esp; const yr = yP + T.rodape_alt;
   const A = [];
-  const P = (n, mat, x, y, z, d) => A.push({ nome: n, mat, x, y, z, ch: 0, forma: d });
+  const P = (n, mat, x, y, z, d, furos) => A.push({ nome: n, mat, x, y, z, ch: 0, forma: d, furos });
   A.push({ nome: 'piso', mat: 'madeira-clara', x: [-hx - b, hx + b], y: [0, yP], z: [-hz - b, hz + b], ch: 0, forma: 'laje do piso de 7080 por 100 por 5580 mm, de y 0 a y 100, madeira clara, arestas de cima arredondadas' });
   P('pisoBanheiro', 'pedra-clara', [-ix, bx - d2], [yP, yP + T.piso_banho_esp], [-iz, bz - d2], 'piso do banheiro em pedra clara, 30 mm sobre o piso de madeira');
   // base bege por fora
@@ -49,22 +49,18 @@ export function partesDaCasa(T) {
   P('baseDir', 'bege', [hx, hx + b], [yP, bt], [-hz, hz], 'faixa de base bege por fora da mureta da direita');
   P('baseFrenteA', 'bege', [-hx - b, ex0], [yP, bt], [hz, hz + b], 'faixa de base bege por fora da mureta da frente, à esquerda da entrada');
   P('baseFrenteB', 'bege', [ex1, hx + b], [yP, bt], [hz, hz + b], 'faixa de base bege por fora da mureta da frente, à direita da entrada');
-  // parede de trás (inteira) com janela grande
-  P('fundoA', 'creme', [-hx, jx0], [yP, yTopo], [-hz, -hz + e], 'parede de trás inteira, trecho à esquerda da janela grande');
-  P('fundoPeitoral', 'creme', [jx0, jx1], [yP, jy0], [-hz, -hz + e], 'peitoral sob a janela grande da cozinha');
-  P('fundoVerga', 'creme', [jx0, jx1], [jy1, yTopo], [-hz, -hz + e], 'verga sobre a janela grande');
-  P('fundoB', 'creme', [jx1, hx], [yP, yTopo], [-hz, -hz + e], 'parede de trás inteira, trecho à direita da janela grande, até o canto');
+  // parede de trás (inteira): um sólido só, com o vão da janela grande aberto por subtração
+  P('fundo', 'creme', [-hx, hx], [yP, yTopo], [-hz, -hz + e], 'parede de trás inteira, de ponta a ponta, num sólido só com o vão da janela grande furado de lado a lado',
+    [{ x: [jx0, jx1], y: [jy0, jy1], z: [-hz - 100, -hz + e + 100] }]);
   // moldura da janela grande (madeira), dentro do vão
   P('molduraBaixo', 'madeira', [jx0, jx1], [jy0, jy0 + mo], [-hz + 60, -hz + e - 60], 'moldura de madeira do vão da janela grande, lado de baixo (peitoril)');
   P('molduraCima', 'madeira', [jx0, jx1], [jy1 - mo, jy1], [-hz + 60, -hz + e - 60], 'moldura de madeira do vão da janela grande, lado de cima');
   P('molduraEsq', 'madeira', [jx0, jx0 + mo], [jy0 + mo, jy1 - mo], [-hz + 60, -hz + e - 60], 'moldura de madeira do vão da janela grande, lado esquerdo');
   P('molduraDir', 'madeira', [jx1 - mo, jx1], [jy0 + mo, jy1 - mo], [-hz + 60, -hz + e - 60], 'moldura de madeira do vão da janela grande, lado direito');
   P('molduraCruz', 'madeira', [T.janela_cx - mo / 2, T.janela_cx + mo / 2], [jy0 + mo, jy1 - mo], [-hz + 60, -hz + e - 60], 'travessa vertical de madeira no meio da janela grande');
-  // parede da esquerda (inteira) com janela pequena do banheiro
-  P('esqA', 'creme', [-hx, -hx + e], [yP, yTopo], [-iz, kz0], 'parede da esquerda inteira, do fundo até a janela do banheiro');
-  P('esqPeitoral', 'creme', [-hx, -hx + e], [yP, ky0], [kz0, kz1], 'peitoral sob a janela do banheiro');
-  P('esqVerga', 'creme', [-hx, -hx + e], [ky1, yTopo], [kz0, kz1], 'verga sobre a janela do banheiro');
-  P('esqB', 'creme', [-hx, -hx + e], [yP, yTopo], [kz1, iz], 'parede da esquerda inteira, da janela do banheiro até a mureta da frente');
+  // parede da esquerda (inteira): um sólido só, com o vão da janela do banheiro
+  P('esq', 'creme', [-hx, -hx + e], [yP, yTopo], [-iz, iz], 'parede da esquerda inteira, do fundo até a mureta da frente, num sólido só com o vão da janela do banheiro furado de lado a lado',
+    [{ x: [-hx - 100, -hx + e + 100], y: [ky0, ky1], z: [kz0, kz1] }]);
   // muretas
   P('muretaDireita', 'creme', [ix, hx], [yP, yMur], [-iz, iz], 'mureta de 500 mm no lugar da parede da direita');
   P('muretaFrenteA', 'creme', [-hx, ex0], [yP, yMur], [iz, hz], 'mureta de 500 mm da frente, à esquerda da entrada');
@@ -93,7 +89,7 @@ export function partesDaCasa(T) {
 
 /* Arestas arredondadas (2 ou 3 painéis, faces `liso`). Partes longas à vista: as duas arestas longas do topo, com o raio da TABELA. Batentes e molduras: as arestas que dão
  * para o vão ou para dentro do cômodo, escolhidas pela normal da aresta (bissetriz das duas faces), com raio menor. As pontas e o que encosta em outra parte ficam vivos. */
-const ARREDONDA = /^(piso$|fundoA|fundoB|esqA|esqB|muretaDireita|muretaFrenteA|muretaFrenteB|divisoria)/;
+const ARREDONDA = /^(piso$|fundo$|esq$|muretaDireita|muretaFrenteA|muretaFrenteB|divisoria)/;
 const ARESTAS = {
   batenteEntradaEsq: { r: 30, n: [[1, 0, 1], [1, 0, -1]] },
   batenteEntradaDir: { r: 30, n: [[-1, 0, 1], [-1, 0, -1]] },
@@ -122,6 +118,9 @@ function arestasDe(p, T) {
   return { r: T.raio, n: longoX ? [[0, 1, 1], [0, 1, -1]] : [[1, 1, 0], [-1, 1, 0]] };
 }
 
+/* Aresta do topo de uma parede com furos: a face perpendicular dá a normal e o extremo y máximo escolhe a aresta de cima (o parapeito do vão não é extremo em y). */
+const ondeDoTopo = (dir) => ({ alvo: 'aresta', normal: { dir, ate: 5 }, extremo: { eixo: 'y', lado: 'max' } });
+
 export function gerarPassos(T) {
   const passos = [];
   partesDaCasa(T).forEach((p, i) => {
@@ -129,19 +128,29 @@ export function gerarPassos(T) {
     const [x0, x1] = p.x; const [y0, y1] = p.y; const [z0, z1] = p.z;
     const dim = { origemId: id, larg: m(x1 - x0), alt: m(y1 - y0), prof: m(z1 - z0), em: [m((x0 + x1) / 2), m(y0), m((z0 + z1) / 2)] };
     passos.push(['cubo', dim]);
-    const origens = [{ op: 'cubo', id }];
+    let base = { op: 'cubo', id };
+    const origens = [];
+    const liso = [];
+    if (p.furos) {
+      p.furos.forEach((f, k) => passos.push(['cubo', { origemId: 10000 + id * 10 + k, larg: m(f.x[1] - f.x[0]), alt: m(f.y[1] - f.y[0]), prof: m(f.z[1] - f.z[0]), em: [m((f.x[0] + f.x[1]) / 2), m(f.y[0]), m((f.z[0] + f.z[1]) / 2)] }]));
+      passos.push(['subtrair', { origemId: id * 100 + 90, solidos: [{ origem: { op: 'cubo', id } }, ...p.furos.map((f, k) => ({ origem: { op: 'cubo', id: 10000 + id * 10 + k } }))] }]);
+      base = { op: 'subtrair', id: id * 100 + 90 };
+      passos.push(['arredondarCostura', { origemId: id * 100 + 91, de: base, raio: m(T.raio_vao), paineis: 2, arestas: 'convexas' }]);
+      origens.push(base, { op: 'arredondarCostura', id: id * 100 + 91 }); liso.push(1);
+    } else origens.push(base);
     const ar = arestasDe(p, T);
     if (ar) {
-      ar.n.forEach((dir, k) => {
+      const dirs = p.furos ? ((x1 - x0) >= (z1 - z0) ? [[0, 0, 1], [0, 0, -1]] : [[1, 0, 0], [-1, 0, 0]]) : ar.n;
+      dirs.forEach((dir, k) => {
         const oid = id * 100 + k + 1;
-        passos.push(['arredondarAresta', { origemId: oid, sel: { origem: { op: 'cubo', id }, onde: ondeDaAresta(dir) }, raio: m(ar.r), paineis: T.paineis }]);
-        origens.push({ op: 'arredondarAresta', id: oid });
+        passos.push(['arredondarAresta', { origemId: oid, sel: { origem: base, onde: p.furos ? ondeDoTopo(dir) : ondeDaAresta(dir) }, raio: m(ar.r), paineis: T.paineis }]);
+        origens.push({ op: 'arredondarAresta', id: oid }); liso.push(1);
       });
     }
-    origens.forEach((origem) => {
+    origens.forEach((origem, k) => {
       passos.push(['parte', { nome: p.nome, sel: { origem } }]);
       passos.push(['material', { sel: { origem }, usa: p.mat }]);
-      if (origem.op !== 'cubo') passos.push(['liso', { sel: { origem } }]);
+      if (liso[k - 1] && k > 0) passos.push(['liso', { sel: { origem } }]);
     });
   });
   return passos;
@@ -213,6 +222,14 @@ const CONTATOS = [
   emenda('esqB', 'rodapeEsq', 'o rodapé encosta na face interna da parede da esquerda'),
 ];
 
+/* As paredes de trás e da esquerda agora são um sólido só cada: os contatos escritos por trecho passam para o nome novo e os repetidos ou entre a mesma parte saem. */
+const RENOMEIA = { fundoA: 'fundo', fundoB: 'fundo', fundoPeitoral: 'fundo', fundoVerga: 'fundo', esqA: 'esq', esqB: 'esq', esqPeitoral: 'esq', esqVerga: 'esq' };
+const NOMES = new Set(PARTES0.map((p) => p.nome));
+const vistos = new Set();
+const CONTATOS_VALIDOS = CONTATOS.map((c) => ({ par: c.par.map((n) => RENOMEIA[n] || n), motivo: c.motivo }))
+  .filter((c) => c.par[0] !== c.par[1] && c.par.every((n) => NOMES.has(n)))
+  .filter((c) => { const k = [...c.par].sort().join('|'); if (vistos.has(k)) return false; vistos.add(k); return true; });
+
 const receita = {
   meta: { nome: 'jogo-casa-jogador', desc: 'casa do jogador em diorama: cômodo principal e banheiro, paredes de trás e esquerda inteiras, muretas na frente e na direita, entrada com folha, sem telhado' },
   PARAMS: TABELA,
@@ -234,7 +251,7 @@ const receita = {
     partes: PARTES0.map((p) => ({ nome: p.nome, forma: p.forma, tecnica: arestasDe(p, TABELA) ? 'arredondarAresta' : 'cubo' })),
     criteriosDeReprovacao: ['planta diferente de 7000 por 5500 mm', 'parede da frente ou da direita mais alta que a mureta', 'cor fora da paleta v2', 'parte aberta ou que atravessa outra', 'móvel modelado dentro da casa'],
   },
-  contatos: CONTATOS,
+  contatos: CONTATOS_VALIDOS,
   get PASSOS() { return gerarPassos(this.PARAMS); },
 };
 
