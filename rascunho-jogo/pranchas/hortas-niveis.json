@@ -1,0 +1,27 @@
+{
+ "largura": 2400,
+ "altura": 900,
+ "modo": "prancha",
+ "colunas": 3, "escalaComum": true,
+ "titulo": "Hortas do jogo: níveis 1, 2 e 3",
+ "itens": [
+  {
+   "rotulo": "horta n1",
+   "glbs": [
+    "../../entregas/jogo/horta-n1.glb"
+   ]
+  },
+  {
+   "rotulo": "horta n2",
+   "glbs": [
+    "../../entregas/jogo/horta-n2.glb"
+   ]
+  },
+  {
+   "rotulo": "horta n3",
+   "glbs": [
+    "../../entregas/jogo/horta-n3.glb"
+   ]
+  }
+ ]
+}

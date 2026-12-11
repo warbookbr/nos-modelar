@@ -9,15 +9,15 @@
    "rotulo": "casa do jogador",
    "sub": "sem fachada e telhado (visão de dentro)",
    "glbs": [
-    "/home/user/wt-rascunho/entregas/jogo/casa-jogador.glb"
+    "entregas/jogo/casa-jogador.glb"
    ]
   },
   {
    "rotulo": "casa com fachada e telhado",
    "glbs": [
-    "/home/user/wt-rascunho/entregas/jogo/casa-jogador.glb",
+    "entregas/jogo/casa-jogador.glb",
     {
-     "arq": "/home/user/wt-rascunho/entregas/jogo/casa-jogador-fachada.glb",
+     "arq": "entregas/jogo/casa-jogador-fachada.glb",
      "pos": [
       0,
       0.6,
@@ -25,7 +25,7 @@
      ]
     },
     {
-     "arq": "/home/user/wt-rascunho/entregas/jogo/casa-jogador-telhado.glb",
+     "arq": "entregas/jogo/casa-jogador-telhado.glb",
      "pos": [
       0,
       2.7,
@@ -37,25 +37,25 @@
   {
    "rotulo": "carrinho (estilo escolhido)",
    "glbs": [
-    "/home/user/wt-rascunho/entregas/jogo/carrinho-referencia.glb"
+    "entregas/jogo/carrinho-referencia.glb"
    ]
   },
   {
    "rotulo": "geladeira n1 · inicial",
    "glbs": [
-    "/home/user/wt-rascunho/entregas/jogo/geladeira-n1.glb"
+    "entregas/jogo/geladeira-n1.glb"
    ]
   },
   {
    "rotulo": "geladeira n2 · arrumado",
    "glbs": [
-    "/home/user/wt-rascunho/entregas/jogo/geladeira-n2.glb"
+    "entregas/jogo/geladeira-n2.glb"
    ]
   },
   {
    "rotulo": "geladeira n3 · melhor",
    "glbs": [
-    "/home/user/wt-rascunho/entregas/jogo/geladeira-n3.glb"
+    "entregas/jogo/geladeira-n3.glb"
    ]
   },
   {
@@ -63,7 +63,7 @@
    "sub": "3 módulos, portão, 2 módulos e canto",
    "glbs": [
     {
-     "arq": "/home/user/wt-rascunho/entregas/jogo/cerca-n1.glb",
+     "arq": "entregas/jogo/cerca-n1.glb",
      "pos": [
       -3,
       0,
@@ -71,7 +71,7 @@
      ]
     },
     {
-     "arq": "/home/user/wt-rascunho/entregas/jogo/cerca-n1.glb",
+     "arq": "entregas/jogo/cerca-n1.glb",
      "pos": [
       -2,
       0,
@@ -79,7 +79,7 @@
      ]
     },
     {
-     "arq": "/home/user/wt-rascunho/entregas/jogo/cerca-n1.glb",
+     "arq": "entregas/jogo/cerca-n1.glb",
      "pos": [
       -1,
       0,
@@ -87,7 +87,7 @@
      ]
     },
     {
-     "arq": "/home/user/wt-rascunho/entregas/jogo/portao-n1.glb",
+     "arq": "entregas/jogo/portao-n1.glb",
      "pos": [
       0,
       0,
@@ -95,7 +95,7 @@
      ]
     },
     {
-     "arq": "/home/user/wt-rascunho/entregas/jogo/cerca-n1.glb",
+     "arq": "entregas/jogo/cerca-n1.glb",
      "pos": [
       1,
       0,
@@ -103,7 +103,7 @@
      ]
     },
     {
-     "arq": "/home/user/wt-rascunho/entregas/jogo/cerca-n1.glb",
+     "arq": "entregas/jogo/cerca-n1.glb",
      "pos": [
       2,
       0,
@@ -111,7 +111,7 @@
      ]
     },
     {
-     "arq": "/home/user/wt-rascunho/entregas/jogo/cerca-canto-n1.glb",
+     "arq": "entregas/jogo/cerca-canto-n1.glb",
      "pos": [
       2.5,
       0,
@@ -125,7 +125,7 @@
    "sub": "3 módulos, portão, 2 módulos e canto",
    "glbs": [
     {
-     "arq": "/home/user/wt-rascunho/entregas/jogo/cerca-n2.glb",
+     "arq": "entregas/jogo/cerca-n2.glb",
      "pos": [
       -3,
       0,
@@ -133,7 +133,7 @@
      ]
     },
     {
-     "arq": "/home/user/wt-rascunho/entregas/jogo/cerca-n2.glb",
+     "arq": "entregas/jogo/cerca-n2.glb",
      "pos": [
       -2,
       0,
@@ -141,7 +141,7 @@
      ]
     },
     {
-     "arq": "/home/user/wt-rascunho/entregas/jogo/cerca-n2.glb",
+     "arq": "entregas/jogo/cerca-n2.glb",
      "pos": [
       -1,
       0,
@@ -149,7 +149,7 @@
      ]
     },
     {
-     "arq": "/home/user/wt-rascunho/entregas/jogo/portao-n2.glb",
+     "arq": "entregas/jogo/portao-n2.glb",
      "pos": [
       0,
       0,
@@ -157,7 +157,7 @@
      ]
     },
     {
-     "arq": "/home/user/wt-rascunho/entregas/jogo/cerca-n2.glb",
+     "arq": "entregas/jogo/cerca-n2.glb",
      "pos": [
       1,
       0,
@@ -165,7 +165,7 @@
      ]
     },
     {
-     "arq": "/home/user/wt-rascunho/entregas/jogo/cerca-n2.glb",
+     "arq": "entregas/jogo/cerca-n2.glb",
      "pos": [
       2,
       0,
@@ -173,7 +173,7 @@
      ]
     },
     {
-     "arq": "/home/user/wt-rascunho/entregas/jogo/cerca-canto-n2.glb",
+     "arq": "entregas/jogo/cerca-canto-n2.glb",
      "pos": [
       2.5,
       0,
@@ -187,7 +187,7 @@
    "sub": "3 módulos, portão, 2 módulos e canto",
    "glbs": [
     {
-     "arq": "/home/user/wt-rascunho/entregas/jogo/cerca-n3.glb",
+     "arq": "entregas/jogo/cerca-n3.glb",
      "pos": [
       -3,
       0,
@@ -195,7 +195,7 @@
      ]
     },
     {
-     "arq": "/home/user/wt-rascunho/entregas/jogo/cerca-n3.glb",
+     "arq": "entregas/jogo/cerca-n3.glb",
      "pos": [
       -2,
       0,
@@ -203,7 +203,7 @@
      ]
     },
     {
-     "arq": "/home/user/wt-rascunho/entregas/jogo/cerca-n3.glb",
+     "arq": "entregas/jogo/cerca-n3.glb",
      "pos": [
       -1,
       0,
@@ -211,7 +211,7 @@
      ]
     },
     {
-     "arq": "/home/user/wt-rascunho/entregas/jogo/portao-n3.glb",
+     "arq": "entregas/jogo/portao-n3.glb",
      "pos": [
       0,
       0,
@@ -219,7 +219,7 @@
      ]
     },
     {
-     "arq": "/home/user/wt-rascunho/entregas/jogo/cerca-n3.glb",
+     "arq": "entregas/jogo/cerca-n3.glb",
      "pos": [
       1,
       0,
@@ -227,7 +227,7 @@
      ]
     },
     {
-     "arq": "/home/user/wt-rascunho/entregas/jogo/cerca-n3.glb",
+     "arq": "entregas/jogo/cerca-n3.glb",
      "pos": [
       2,
       0,
@@ -235,7 +235,7 @@
      ]
     },
     {
-     "arq": "/home/user/wt-rascunho/entregas/jogo/cerca-canto-n3.glb",
+     "arq": "entregas/jogo/cerca-canto-n3.glb",
      "pos": [
       2.5,
       0,
