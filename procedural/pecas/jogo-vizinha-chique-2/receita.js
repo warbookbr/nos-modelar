@@ -3,7 +3,7 @@ import { caixa, aguas, arbusto, paraReceita } from '../../../rascunho-jogo/vizin
 
 export const TABELA = { lote_x: 20000, lote_z: 22000, chao: 100, andar: 3000, muro_alt: 2000, muro_esp: 250, portao_x0: -8000, portao_x1: -4600, raio: 70 };
 
-/* pórtico da entrada, de casa rica: laje fina de 120 mm sob a sacada, duas colunas revestidas de pedra (base, fuste e capitel), degrau de pedra na porta, duas luminárias presas às colunas e dois vasos com planta */
+/* pórtico da entrada, de casa rica: laje fina de 120 mm sob a sacada, duas colunas revestidas de pedra (base, fuste e capitel), degrau de pedra na porta, duas luminárias de vidro encostadas nas colunas e dois vasos com planta */
 export function portico(T, zf) {
   const y0 = T.chao; const ylaje = 2950; const out = [];
   out.push(caixa('degrau', 'pedra-clara', [1350, 2850], [y0, y0 + 150], [zf + 60, zf + 700], { arr: [[0, 1, 1]], r: 40, forma: 'degrau de pedra na porta de entrada' }));
@@ -16,9 +16,7 @@ export function portico(T, zf) {
   }
   for (const cx of [1150, 3050]) { /* luminárias presas à frente das colunas, abaixo da laje, onde a câmera as vê */
     const zc = zf + 1400;
-    out.push(caixa('luminariaFundo', 'carvao', [cx - 40, cx + 40], [1680, 2000], [zc, zc + 25], { forma: 'chapa de fixação da luminária' }));
-    out.push(caixa('luminariaVidro', 'amarelo', [cx - 70, cx + 70], [1740, 1980], [zc + 25, zc + 170], { forma: 'luminária de coluna, vidro aceso' }));
-    out.push(caixa('luminariaTampa', 'carvao', [cx - 90, cx + 90], [1980, 2020], [zc + 20, zc + 190], { forma: 'tampa da luminária' }));
+    out.push(caixa('luminariaVidro', 'amarelo', [cx - 70, cx + 70], [1740, 1980], [zc, zc + 170], { forma: 'luminária de coluna, vidro aceso encostado na coluna' }));
   }
   for (const cx of [1050, 3150]) {
     out.push(caixa('vaso', 'telha', [cx - 200, cx + 200], [y0, y0 + 430], [zf + 80, zf + 480], { arr: [[0, 1, 1], [0, 1, -1]], r: 40, forma: 'vaso de barro ao lado da entrada' }));

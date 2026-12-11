@@ -438,9 +438,9 @@
     {
       "peca": "jogo-cama-n3",
       "receita": "procedural/pecas/jogo-cama-n3/receita.js",
-      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
-      "triangulos": 900,
-      "kb": 23.83,
+      "commit": "4598573a53672ddbc36bcf482f2090cc8770627f",
+      "triangulos": 676,
+      "kb": 20.29,
       "cores": [
         "#2E4C80",
         "#3D6FC4",
@@ -1034,9 +1034,9 @@
     {
       "peca": "jogo-casa-jogador-fachada-n1",
       "receita": "procedural/pecas/jogo-casa-jogador-fachada-n1/receita.js",
-      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
-      "triangulos": 808,
-      "kb": 24.61,
+      "commit": "4598573a53672ddbc36bcf482f2090cc8770627f",
+      "triangulos": 792,
+      "kb": 24.33,
       "cores": [
         "#634632",
         "#86453A",
@@ -1056,9 +1056,9 @@
     {
       "peca": "jogo-casa-jogador-fachada-n2",
       "receita": "procedural/pecas/jogo-casa-jogador-fachada-n2/receita.js",
-      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
-      "triangulos": 304,
-      "kb": 9.19,
+      "commit": "4598573a53672ddbc36bcf482f2090cc8770627f",
+      "triangulos": 288,
+      "kb": 8.91,
       "cores": [
         "#E9E0CE"
       ],
@@ -2166,9 +2166,9 @@
     {
       "peca": "jogo-mesa-n3",
       "receita": "procedural/pecas/jogo-mesa-n3/receita.js",
-      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
-      "triangulos": 872,
-      "kb": 24.82,
+      "commit": "4598573a53672ddbc36bcf482f2090cc8770627f",
+      "triangulos": 656,
+      "kb": 21.3,
       "cores": [
         "#3D6FC4",
         "#966A4A",
@@ -2455,16 +2455,14 @@
     {
       "peca": "jogo-portao-n3",
       "receita": "procedural/pecas/jogo-portao-n3/receita.js",
-      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
-      "triangulos": 196,
-      "kb": 10.96,
+      "commit": "4598573a53672ddbc36bcf482f2090cc8770627f",
+      "triangulos": 200,
+      "kb": 9.91,
       "cores": [
         "#2C2B2D",
         "#F5F2EB"
       ],
       "partes": [
-        "capdir",
-        "capesq",
         "mouraodobradica",
         "mouraofecho",
         "ripa1",
@@ -2859,9 +2857,9 @@
     {
       "peca": "jogo-vizinha-chique-2",
       "receita": "procedural/pecas/jogo-vizinha-chique-2/receita.js",
-      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
-      "triangulos": 1124,
-      "kb": 61.97,
+      "commit": "4598573a53672ddbc36bcf482f2090cc8770627f",
+      "triangulos": 1076,
+      "kb": 59.53,
       "cores": [
         "#2C2B2D",
         "#3A5A38",
@@ -2913,8 +2911,6 @@
         "laje9",
         "lajePortico",
         "lote",
-        "luminariaFundo",
-        "luminariaTampa",
         "luminariaVidro",
         "muroDir",
         "muroEsq",

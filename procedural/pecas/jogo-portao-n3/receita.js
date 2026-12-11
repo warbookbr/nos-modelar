@@ -26,17 +26,15 @@ function partes(T) {
   const D = derivar(T);
   const h = T.ripa_meia, k = T.ripa_arredonda, top = T.ripa_corpo + k;
   const ripa = (x) => [[x - h, 0], [x + h, 0], [x + h, T.ripa_corpo], [x + h / 2, top], [x - h / 2, top], [x - h, T.ripa_corpo]];
-  const mourao = (nome, x, cap) => [
-    P(nome, 'mourão quadrado de 140 mm com os quatro cantos arredondados, 760 mm de altura', 'extrusao',
-      (A) => A.prisma(nome, D.mourao.map(([u, z]) => [u + x, z]), T.mourao_altura, [0, 0, 0], 'branco-quente')),
-    P(cap, 'capitel arredondado de seis lados, raio 70 mm e 50 mm, no topo do mourão', 'lathe',
-      (A) => A.rev(cap, [[0, 0], [T.capitel_raio, 0], [0, T.capitel_altura]], 6, [x, T.mourao_altura, 0], 'branco-quente')),
+  const mourao = (nome, x) => [
+    P(nome, 'mourão quadrado de 140 mm com os quatro cantos arredondados, 760 mm de altura, com capitel de seis lados, raio 70 mm e 50 mm, fundido no topo', 'extrusao e lathe unidos',
+      (A) => A.mourao3(nome, D.mourao, T.mourao_altura, x, T.capitel_raio, T.capitel_altura, 'branco-quente')),
   ];
   const trilho = (nome, y) => P(nome, 'trilho plano de 90 por 40 mm entre as faces dos mourões', 'cubo',
     (A) => A.cubo(nome, D.comprimento, T.trilho_alt, T.trilho_esp, [(D.xIni + D.xFim) / 2, y, T.trilho_z], 'branco-quente'));
   return [
-    ...mourao('mouraodobradica', D.xEsq, 'capesq'),
-    ...mourao('mouraofecho', D.xDir, 'capdir'),
+    ...mourao('mouraodobradica', D.xEsq),
+    ...mourao('mouraofecho', D.xDir),
     trilho('trilho1', T.trilho_1_y),
     trilho('trilho2', T.trilho_2_y),
     ...D.ripasX.map((x, i) => P(`ripa${i + 1}`, 'ripa branca de 90 por 40 mm e 640 mm com topo arredondado', 'extrusao',
@@ -94,7 +92,7 @@ export const MATERIAIS = {
   'carvao': { tipo: 'liso', cor: '#2C2B2D' },
 };
 
-export const CONTATOS = [{"par": ["ripa1", "trilho2"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.001}, {"par": ["ripa2", "trilho2"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.001}, {"par": ["ripa3", "trilho2"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.001}, {"par": ["ripa4", "trilho2"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.001}, {"par": ["capdir", "mouraofecho"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.001}, {"par": ["capesq", "mouraodobradica"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.001}, {"par": ["mouraodobradica", "trilho1"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.001}, {"par": ["mouraodobradica", "trilho2"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.001}, {"par": ["mouraofecho", "trilho1"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.001}, {"par": ["mouraofecho", "trilho2"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.001}, {"par": ["ripa1", "trilho1"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.001}, {"par": ["ripa2", "trilho1"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.001}, {"par": ["ripa3", "trilho1"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.001}, {"par": ["ripa4", "trilho1"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.001}, {"par": ["ripa4", "trinco"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.001}];
+export const CONTATOS = [{"par": ["ripa1", "trilho2"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.001}, {"par": ["ripa2", "trilho2"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.001}, {"par": ["ripa3", "trilho2"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.001}, {"par": ["ripa4", "trilho2"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.001}, {"par": ["mouraodobradica", "trilho1"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.001}, {"par": ["mouraodobradica", "trilho2"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.001}, {"par": ["mouraofecho", "trilho1"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.001}, {"par": ["mouraofecho", "trilho2"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.001}, {"par": ["ripa1", "trilho1"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.001}, {"par": ["ripa2", "trilho1"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.001}, {"par": ["ripa3", "trilho1"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.001}, {"par": ["ripa4", "trilho1"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.001}, {"par": ["ripa4", "trinco"], "motivo": "junta de encaixe entre as duas partes", "penetracaoMaxima": 0.001}];
 
 const receita = {
   meta: { nome: 'jogo-portao-n3', desc: "portão da cerquinha branca com trinco discreto" },

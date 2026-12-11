@@ -145,13 +145,13 @@ function desenhar(T, h) {
   h.bloco('base', 'madeira-escura', T.larg - 2 * T.base_folga, T.base_alt + 6, comp - 2 * T.base_folga, 0, 0, zCorpo, 14, { modo: 'vert' });
   h.caixa('caixa', 'bege', T.larg, T.caixa_alt, comp, 0, T.base_alt, zCorpo, T.caixa_raio);
   const yColchao = T.base_alt + T.caixa_alt - 4;
-  h.caixa('colchao', 'branco-quente', T.colchao_larg, T.colchao_alt, comp - 10, 0, yColchao, zCorpo + 2, T.colchao_raio);
+  h.bloco('colchao', 'branco-quente', T.colchao_larg, T.colchao_alt, comp - 10, 0, yColchao, zCorpo + 2, T.colchao_raio);
   const yTopo = yColchao + T.colchao_alt;
   for (const sx of [-1, 1]) {
-    h.caixa('travesseiro', 'branco-quente', T.travesseiro_larg, T.travesseiro_alt, T.travesseiro_prof, sx * T.travesseiro_x, yTopo - 6, zIni + 70 + T.travesseiro_prof / 2, T.travesseiro_raio);
+    h.bloco('travesseiro', 'branco-quente', T.travesseiro_larg, T.travesseiro_alt, T.travesseiro_prof, sx * T.travesseiro_x, yTopo - 6, zIni + 70 + T.travesseiro_prof / 2, T.travesseiro_raio);
   }
   const zManta = zFrente - 20 - T.manta_prof / 2;
-  h.caixa('manta', 'azul', T.larg, T.manta_alt, T.manta_prof, 0, yTopo - 6, zManta, T.manta_raio);
+  h.bloco('manta', 'azul', T.larg, T.manta_alt, T.manta_prof, 0, yTopo - 6, zManta, T.manta_raio);
   h.bloco('dobra', 'azul-escuro', T.dobra_larg, T.dobra_alt, T.dobra_prof, 0, yTopo - 6 + T.manta_alt - 14, zManta - 40, T.manta_raio);
 }
 

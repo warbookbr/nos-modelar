@@ -129,16 +129,16 @@ const PARTES = [
 ];
 
 function desenhar(T, h) {
-  h.caixa('tampo', 'branco-quente', T.tampo_larg, T.tampo_alt, T.tampo_prof, 0, T.tampo_y, 0, T.tampo_raio, { modo: 'semBase' });
+  h.bloco('tampo', 'branco-quente', T.tampo_larg, T.tampo_alt, T.tampo_prof, 0, T.tampo_y, 0, T.tampo_raio, { modo: 'semBase' });
   h.bloco('cinta', 'madeira-clara', T.cinta_larg, T.cinta_alt + 6, T.cinta_prof, 0, T.tampo_y - T.cinta_alt, 0, 14, { modo: 'vert' });
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-    h.tubo('perna', 'madeira', [[sx * T.perna_x, 0, sz * T.perna_z], [sx * T.perna_x, T.tampo_y - T.cinta_alt + 30, sz * T.perna_z]], T.perna_raio, 2);
+    h.tubo('perna', 'madeira', [[sx * T.perna_x, 0, sz * T.perna_z], [sx * T.perna_x, T.tampo_y - T.cinta_alt + 30, sz * T.perna_z]], T.perna_raio, 1);
   }
   for (const sz of [-1, 1]) for (const sx of [-1, 1]) {
     const cx = sx * T.cad_x;
     const zc = sz * T.cad_z;
     const zFora = sz * (T.cad_z + T.cad_prof / 2);
-    h.bloco('assento', 'azul', T.cad_larg, T.cad_assento_alt, T.cad_prof, cx, T.cad_assento_y, zc, T.cad_raio, { modo: 'semBase' });
+    h.bloco('assento', 'azul', T.cad_larg, T.cad_assento_alt, T.cad_prof, cx, T.cad_assento_y, zc, T.cad_raio, { modo: 'topo' });
     h.bloco('encosto', 'azul', T.cad_encosto_larg, T.cad_encosto_alt, T.cad_encosto_esp, cx, T.cad_assento_y + T.cad_assento_alt - 6, zFora - sz * T.cad_encosto_esp / 2, T.cad_raio, { modo: 'semBase' });
     for (const dx of [-1, 1]) for (const f of [0.12, 0.88]) {
       const z = sz * (T.cad_z - T.cad_prof / 2) + sz * (f * T.cad_prof);
