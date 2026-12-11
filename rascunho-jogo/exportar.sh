@@ -91,6 +91,9 @@ x jogo-tv-n3 tv-n3 300,12
 x jogo-cozinha-n1 cozinha-n1 400,15
 x jogo-cozinha-n2 cozinha-n2 400,15
 x jogo-cozinha-n3 cozinha-n3 400,15
+x jogo-sofa-n1 sofa-n1 700,25
+x jogo-sofa-n2 sofa-n2 700,25
+x jogo-sofa-n3 sofa-n3 700,25
 x jogo-banheiro-n1 banheiro-n1 600,22
 x jogo-banheiro-n2 banheiro-n2 600,22
 x jogo-banheiro-n3 banheiro-n3 600,22

@@ -150,7 +150,7 @@ function nivel(n) {
   poe('porta-entrada', `porta-n${cn}.glb`, 'ancora-porta-entrada'); poe('porta-banheiro', `porta-n${cn}.glb`, 'ancora-porta-banheiro');
   poe('janela-1', `janela-n${cn}.glb`, 'ancora-janela-1'); poe('janela-2', `janela-pequena-n${cn}.glb`, 'ancora-janela-2');
   poe('janela-3', `janela-n${cn}.glb`, 'ancora-janela-3', `casa-jogador-fachada-n${cn}.glb`, [CASA.x, 0.6, CASA.z + 0.125]);
-  for (const [mov, anc] of [['cama', 'cama'], ['mesa', 'mesa'], ['fogao', 'fogao'], ['geladeira', 'geladeira'], ['tv', 'tv'], ['cozinha', 'cozinha'], ['banheiro', 'banheiro']]) poe(`movel-${mov}`, `${mov}-n${cn}.glb`, `ancora-${anc}`);
+  for (const [mov, anc] of [['cama', 'cama'], ['mesa', 'mesa'], ['fogao', 'fogao'], ['geladeira', 'geladeira'], ['tv', 'tv'], ['cozinha', 'cozinha'], ['banheiro', 'banheiro'], ['sofa', 'sofa']]) poe(`movel-${mov}`, `${mov}-n${cn}.glb`, `ancora-${anc}`);
   add({ id: 'fachada', peca: `casa-jogador-fachada-n${cn}.glb`, pos: [CASA.x, 0.6, CASA.z + 0.125], tamanho: [7.0, 2.1, 5.25], nota: 'parte de cima das paredes da frente e da direita; o jogo liga junto com o telhado e esconde quando olha para dentro' });
   add({ id: 'telhado', peca: `casa-jogador-telhado-n${cn}.glb`, pos: [CASA.x, 2.7, CASA.z], tamanho: [7.6, 1.49, 6.1], nota: 'mesmo x e z da casa, apoiado em y = 2,7 (ancora-telhado da casa); o jogo esconde quando olha para dentro' });
   add({ id: 'caminho', peca: 'caminho-n1.glb', pos: [CAMINHO[0], 0, CAMINHO[1]], tamanho: [2.92, 0.15, 7.24], nota: 'caminho de pedra (caminho-n1/n2/n3.glb, mesmo traçado): sai da porta (x = -2,7, z = 0,4), segue reto e faz uma curva suave de 2,2 m para +x até o portão de pedestre (x = -0,5, z = 8)' });
@@ -239,7 +239,7 @@ const up = [-fw[1] * dr[2] + fw[2] * dr[1], fw[0] * dr[2] - fw[2] * dr[0], -fw[0
 const tela = (i) => { const B = caixa(i); const xs = []; const ys = []; for (const x of [B[0], B[1]]) for (const z of [B[2], B[3]]) for (const y of [B[4], B[5]]) { xs.push(x * dr[0] + y * dr[1] + z * dr[2]); ys.push(x * up[0] + y * up[1] + z * up[2]); } return [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]; };
 const piscinas = [['vizinha-chique-1', [18.7, 23.7, -1.0, 6.0]], ['vizinha-chique-2', [-16.4, -11.4, -1.7, 5.3]]];
 const lotesVizinhos = [[11, 31, -14, 8], [-31, -11, -14, 8]]; /* x0, x1, z0, z1 dos lotes das vizinhas chiques */
-const ehMovel = (i) => /^(cama|mesa|fogao|geladeira|tv|cozinha|banheiro|porta|janela|janela-pequena)-n\d\.glb$/.test(i.peca);
+const ehMovel = (i) => /^(cama|mesa|fogao|geladeira|tv|cozinha|banheiro|sofa|porta|janela|janela-pequena)-n\d\.glb$/.test(i.peca);
 const ehMovelGrande = (i) => ehMovel(i) && !/^(porta|janela|janela-pequena)-/.test(i.peca);
 function conferir(n, lista) {
   const achados = []; const falha = (t) => achados.push(`[${n}] ${t}`);

@@ -80,6 +80,7 @@ O GLB sem normais custa cerca de 25 bytes por triângulo mais uns 400 bytes por 
 | Tampa do vão da ala (n1 a n3) | 300 | 12 |
 | TV com rack (n1 tubo, n2 tela fina, n3 tela grande em painel) | 300 | 12 |
 | Cozinha, pia com armário e gavetas (n1 inox e aço gasto, n2 madeira, n3 pedra e armários planejados) | 400 | 15 |
+| Sofá, pegada de 2000 por 900 mm (n1 velho com assento afundado e manta, n2 de 3 lugares, n3 com chaise) | 700 | 25 |
 | Banheiro em grupo, peça única com vaso, pia, toalheiro, papel, lixeira e (n2 e n3) box | 600 | 22 |
 | Entrada de carro (módulo de 3 por 1 m) e placa de chão lisa, sem tufo | 100 | 6 |
 

@@ -1,6 +1,6 @@
 {
  "largura": 3600,
- "altura": 6112,
+ "altura": 6621,
  "modo": "prancha",
  "colunas": 6,
  "titulo": "Peças do jogo: níveis 1, 2 e 3",
@@ -435,6 +435,24 @@
    "rotulo": "tampa da ala n3",
    "glbs": [
     "../../entregas/jogo/casa-jogador-tampa-n3.glb"
+   ]
+  },
+  {
+   "rotulo": "sofa n1",
+   "glbs": [
+    "../../entregas/jogo/sofa-n1.glb"
+   ]
+  },
+  {
+   "rotulo": "sofa n2",
+   "glbs": [
+    "../../entregas/jogo/sofa-n2.glb"
+   ]
+  },
+  {
+   "rotulo": "sofa n3",
+   "glbs": [
+    "../../entregas/jogo/sofa-n3.glb"
    ]
   }
  ]

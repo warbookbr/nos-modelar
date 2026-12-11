@@ -1,0 +1,28 @@
+{
+ "largura": 2400,
+ "altura": 900,
+ "modo": "prancha",
+ "colunas": 3,
+ "escalaComum": true,
+ "titulo": "Sofás: níveis 1, 2 e 3",
+ "itens": [
+  {
+   "rotulo": "sofa n1",
+   "glbs": [
+    "../../entregas/jogo/sofa-n1.glb"
+   ]
+  },
+  {
+   "rotulo": "sofa n2",
+   "glbs": [
+    "../../entregas/jogo/sofa-n2.glb"
+   ]
+  },
+  {
+   "rotulo": "sofa n3",
+   "glbs": [
+    "../../entregas/jogo/sofa-n3.glb"
+   ]
+  }
+ ]
+}

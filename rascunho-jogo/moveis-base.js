@@ -5,7 +5,7 @@ import { caixa, cilindro, paraReceita } from './vizinha-base.js';
 const c = caixa; const cil = cilindro;
 export const MATERIAIS_MOVEIS = Object.fromEntries(Object.entries({
   'branco-quente': '#F5F2EB', creme: '#E9E0CE', bege: '#D3C2A3', 'madeira-clara': '#C49A72', madeira: '#966A4A', 'madeira-escura': '#634632', 'pedra-clara': '#CFCAC1', pedra: '#9A948A', carvao: '#2C2B2D',
-  'eletro-novo': '#EEF1F3', 'eletro-novo-sombra': '#BEC7CF', 'eletro-velho': '#DDD2B4', 'eletro-velho-sombra': '#AE9F80', azul: '#3D6FC4', 'azul-escuro': '#2E4C80', 'agua-clara': '#A7CFD8', agua: '#5A9DB8', lilas: '#9387B5',
+  terra: '#76583F', telha: '#B05E48', 'telha-escura': '#86453A', amarelo: '#DDB04E', laranja: '#CE8250', 'eletro-novo': '#EEF1F3', 'eletro-novo-sombra': '#BEC7CF', 'eletro-velho': '#DDD2B4', 'eletro-velho-sombra': '#AE9F80', azul: '#3D6FC4', 'azul-escuro': '#2E4C80', 'agua-clara': '#A7CFD8', agua: '#5A9DB8', lilas: '#9387B5',
 }).map(([k, v]) => [k, { tipo: 'liso', cor: v }]));
 
 /* ---- TV: rack de 1200 por 440 mm nos três níveis ---- */
@@ -141,7 +141,52 @@ export function banheiroItens(n) {
   return o;
 }
 
+/* ---- sofá: pegada 2000 por 900 mm (x por z), frente +z, 900 mm de altura no encosto. n1 velho com assento afundado e manta; n2 de 3 lugares; n3 com chaise à direita dentro da mesma caixa ---- */
+export function sofaItens(n) {
+  const o = [];
+  const topo = (r = 25) => ({ arr: [[0, 1, 1], [0, 1, -1]], r });
+  if (n === 1) {
+    /* sofá velho de tecido gasto: assento do meio afundado, uma almofada caída e uma manta azul jogada por cima do lado direito */
+    for (const x of [-960, 920]) for (const z of [-410, 370]) o.push(c('pé', 'madeira-escura', [x, x + 40], [0, 70], [z, z + 40], { forma: 'pé de madeira' }));
+    o.push(c('base', 'terra', [-1000, 1000], [70, 300], [-450, 450], { forma: 'caixa do sofá' }));
+    o.push(c('encosto', 'terra', [-860, 860], [300, 800], [-450, -230], { forma: 'encosto, mais alto que o assento', arr: [[0, 1, 1]], r: 40 }));
+    o.push(c('braço', 'terra', [-1000, -860], [300, 620], [-450, 450], { forma: 'braço da esquerda', arr: [[1, 1, 0], [-1, 1, 0]], r: 40 }));
+    o.push(c('braço', 'terra', [860, 1000], [300, 580], [-450, 450], { forma: 'braço da direita, mais gasto e baixo', arr: [[1, 1, 0], [-1, 1, 0]], r: 40 }));
+    o.push(c('assento', 'madeira', [-860, -300], [300, 410], [-230, 450], { forma: 'almofada do assento esquerdo', ...topo() }));
+    o.push(c('assento', 'madeira', [-300, 300], [300, 345], [-230, 450], { forma: 'assento do meio, afundado', ...topo(18) }));
+    o.push(c('assento', 'madeira', [300, 860], [300, 410], [-230, 450], { forma: 'almofada do assento direito', ...topo() }));
+    o.push(c('almofada', 'telha-escura', [-840, -520], [410, 680], [-210, -110], { forma: 'almofada de encosto caída para o lado' }));
+    o.push(c('manta', 'azul', [80, 840], [410, 420], [-230, 460], { forma: 'manta jogada sobre o assento da direita' }));
+    o.push(c('manta', 'azul', [80, 840], [250, 420], [450, 460], { forma: 'ponta da manta caída pela frente' }));
+    o.push(c('manta', 'azul-escuro', [200, 700], [420, 430], [-100, 300], { forma: 'dobra da manta sobre ela mesma' }));
+  } else if (n === 2) {
+    /* sofá de tecido simples de 3 lugares: encosto e braços retos, três almofadas de assento e duas de apoio */
+    for (const x of [-940, 900]) for (const z of [-400, 360]) o.push(c('pé', 'madeira', [x, x + 40], [0, 90], [z, z + 40], { forma: 'pé de madeira' }));
+    o.push(c('base', 'bege', [-1000, 1000], [90, 300], [-450, 450], { forma: 'caixa do sofá', arr: [[0, -1, 1], [1, -1, 0], [-1, -1, 0]], r: 30 }));
+    o.push(c('encosto', 'bege', [-860, 860], [300, 820], [-450, -230], { forma: 'encosto reto', arr: [[0, 1, 1]], r: 45 }));
+    o.push(c('braço', 'bege', [-1000, -860], [300, 640], [-450, 450], { forma: 'braço da esquerda', arr: [[1, 1, 0], [-1, 1, 0]], r: 50 }));
+    o.push(c('braço', 'bege', [860, 1000], [300, 640], [-450, 450], { forma: 'braço da direita', arr: [[1, 1, 0], [-1, 1, 0]], r: 50 }));
+    for (let k = 0; k < 3; k++) { const x0 = -860 + k * 574; o.push(c('assento', 'creme', [x0 + 3, x0 + 571], [300, 420], [-230, 450], { forma: 'almofada do assento', ...topo() })); }
+    o.push(c('almofada', 'azul', [-800, -520], [420, 700], [-230, -110], { forma: 'almofada de apoio' }));
+    o.push(c('almofada', 'amarelo', [520, 800], [420, 700], [-230, -110], { forma: 'almofada de apoio' }));
+  } else {
+    /* sofá com chaise à direita, dentro da mesma caixa: dois lugares e a chaise que avança até a frente da pegada */
+    for (const [x, z] of [[-940, -400], [-940, 160], [260, 160], [900, -400], [900, 360], [320, 410]]) o.push(c('pé', 'madeira-escura', [x, x + 40], [0, 90], [z, z + 40], { forma: 'pé de madeira' }));
+    o.push(c('base', 'azul-escuro', [-1000, 300], [90, 300], [-450, 200], { forma: 'caixa dos dois lugares', arr: [[0, -1, 1], [-1, -1, 0]], r: 30 }));
+    o.push(c('base', 'azul-escuro', [300, 1000], [90, 300], [-450, 450], { forma: 'caixa da chaise', arr: [[0, -1, 1], [1, -1, 0]], r: 30 }));
+    o.push(c('encosto', 'azul-escuro', [-860, 1000], [300, 840], [-450, -220], { forma: 'encosto corrido até o fim da chaise', arr: [[0, 1, 1], [1, 1, 0]], r: 50 }));
+    o.push(c('braço', 'azul-escuro', [-1000, -860], [300, 660], [-450, 200], { forma: 'braço da esquerda', arr: [[1, 1, 0], [-1, 1, 0]], r: 50 }));
+    o.push(c('braço', 'azul-escuro', [940, 1000], [300, 480], [-220, 450], { forma: 'borda baixa da chaise' }));
+    for (let k = 0; k < 2; k++) { const x0 = -860 + k * 580; o.push(c('assento', 'azul', [x0 + 3, x0 + 577], [300, 430], [-220, 200], { forma: 'almofada do assento', ...topo() })); }
+    o.push(c('assento', 'azul', [303, 940], [300, 430], [-220, 450], { forma: 'almofada longa da chaise', ...topo() }));
+    o.push(c('almofada', 'amarelo', [-800, -520], [430, 710], [-220, -100], { forma: 'almofada de apoio' }));
+    o.push(c('almofada', 'creme', [640, 900], [430, 640], [-220, -100], { forma: 'almofada de apoio da chaise' }));
+  }
+  return o;
+}
+
 const feitas = {
+  sofa: { itens: sofaItens, desc: ['sofá velho com assento afundado e manta jogada', 'sofá de tecido de 3 lugares', 'sofá com chaise à direita'], escala: ['largura', 2000], objeto: 'sofá de 2000 por 900 mm' },
   tv: { itens: tvItens, desc: ['TV de tubo pequena num rack simples de madeira escura', 'tela fina num rack baixo de madeira', 'tela grande em painel de madeira sobre um console branco'], escala: ['largura', 1200], objeto: 'TV com rack de 1200 por 440 mm' },
   cozinha: { itens: cozinhaItens, desc: ['pia de inox simples num armário de aço gasto', 'armário de madeira com porta, três gavetas e pia', 'bancada de pedra com armários planejados brancos e gavetas'], escala: ['largura', 1200], objeto: 'balcão de pia de 1200 por 600 mm' },
   banheiro: { itens: banheiroItens, desc: ['vaso, pia, toalheiro, papel e lixeira, sem box', 'vaso, pia, toalheiro, papel, lixeira e box com cortina', 'vaso, pia com gabinete, toalheiro, papel, lixeira e box de vidro'], escala: ['profundidade', 1900], objeto: 'banheiro de 1650 por 1900 mm com todas as louças e o box' },

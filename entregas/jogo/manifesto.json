@@ -2602,6 +2602,77 @@
       ]
     },
     {
+      "peca": "jogo-sofa-n1",
+      "receita": "procedural/pecas/jogo-sofa-n1/receita.js",
+      "commit": "eae86c58537c8a26970fe34a7d62ac8a6470d7b2",
+      "triangulos": 268,
+      "kb": 12.18,
+      "cores": [
+        "#2E4C80",
+        "#3D6FC4",
+        "#634632",
+        "#76583F",
+        "#86453A",
+        "#966A4A"
+      ],
+      "partes": [
+        "almofada",
+        "assento",
+        "base",
+        "braço",
+        "encosto",
+        "manta",
+        "pé"
+      ],
+      "ancoras": []
+    },
+    {
+      "peca": "jogo-sofa-n2",
+      "receita": "procedural/pecas/jogo-sofa-n2/receita.js",
+      "commit": "eae86c58537c8a26970fe34a7d62ac8a6470d7b2",
+      "triangulos": 260,
+      "kb": 11.09,
+      "cores": [
+        "#3D6FC4",
+        "#966A4A",
+        "#D3C2A3",
+        "#DDB04E",
+        "#E9E0CE"
+      ],
+      "partes": [
+        "almofada",
+        "assento",
+        "base",
+        "braço",
+        "encosto",
+        "pé"
+      ],
+      "ancoras": []
+    },
+    {
+      "peca": "jogo-sofa-n3",
+      "receita": "procedural/pecas/jogo-sofa-n3/receita.js",
+      "commit": "eae86c58537c8a26970fe34a7d62ac8a6470d7b2",
+      "triangulos": 292,
+      "kb": 12.06,
+      "cores": [
+        "#2E4C80",
+        "#3D6FC4",
+        "#634632",
+        "#DDB04E",
+        "#E9E0CE"
+      ],
+      "partes": [
+        "almofada",
+        "assento",
+        "base",
+        "braço",
+        "encosto",
+        "pé"
+      ],
+      "ancoras": []
+    },
+    {
       "peca": "jogo-terreno-baldio-a",
       "receita": "procedural/pecas/jogo-terreno-baldio-a/receita.js",
       "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
