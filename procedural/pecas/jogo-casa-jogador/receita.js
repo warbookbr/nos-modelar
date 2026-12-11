@@ -17,7 +17,7 @@ export const TABELA = {
   banho_porta_cx: -2140, banho_porta_vao: 1000, batente: 100, banho_porta_alt: 2100, raio: 50, paineis: 3, raio_vao: 40, folha_esp: 60, piso_banho_esp: 30,
   entrada_cx: 1800, entrada_larg: 1000, entrada_alt: 2100,
   /* âncoras do mobiliário (centro da pegada, mm) e giro em y; mobiliário 1,2 vez maior, sem tocar as faixas de passagem de 0,8 m das portas e do vão da ala */
-  tv_x: 1100, tv_z: 500, tv_rot: 90, cozinha_x: 700, cozinha_z: -2090, cozinha_rot: 0, geladeira_x: -490, geladeira_z: -2040, fogao_x: 1800, fogao_z: -2105, mesa_x: -50, mesa_z: 900, mesa_rot: 90, cama_x: -2030, cama_z: 1640, cama_rot: 90, sofa_x: 2710, sofa_z: 500, sofa_rot: 270,
+  tv_x: 1100, tv_z: 500, tv_rot: 90, cozinha_x: 700, cozinha_z: -2090, cozinha_rot: 0, geladeira_x: -490, geladeira_z: -2040, fogao_x: 1800, fogao_z: -2105, mesa_x: -200, mesa_z: -600, mesa_rot: 90, cama_x: -2030, cama_z: 1640, cama_rot: 90, sofa_x: 2710, sofa_z: 500, sofa_rot: 270,
 };
 
 export function derivar(T) {

@@ -4866,9 +4866,9 @@
       "id": "movel-mesa-n3",
       "peca": "mesa-n2.glb",
       "pos": [
-       -4.55,
+       -4.7,
        0.1,
-       -1.5
+       -3
       ],
       "tamanho": [
        1.44,
@@ -8975,9 +8975,9 @@
       "id": "movel-mesa-n3",
       "peca": "mesa-n2.glb",
       "pos": [
-       -4.55,
+       -4.7,
        0.1,
-       -1.5
+       -3
       ],
       "tamanho": [
        1.44,
@@ -11817,9 +11817,9 @@
    "id": "movel-mesa",
    "peca": "mesa-n1.glb",
    "pos": [
-    -4.55,
+    -4.7,
     0.1,
-    -1.5
+    -3
    ],
    "tamanho": [
     1.31,
