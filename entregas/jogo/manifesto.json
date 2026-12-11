@@ -2246,7 +2246,7 @@
     {
       "peca": "jogo-micro-ondas",
       "receita": "procedural/pecas/jogo-micro-ondas/receita.js",
-      "commit": "dff48fe5c844584ed7cc304da25c1cb5f646a1c8",
+      "commit": "09ee2f969e79023880194584b7ca817c6b01533e",
       "triangulos": 172,
       "kb": 9.46,
       "cores": [

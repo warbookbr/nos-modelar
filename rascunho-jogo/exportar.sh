@@ -2,7 +2,10 @@
 # Reexporta as peças do rascunho com as opções do guia v2. Uso: sh rascunho-jogo/exportar.sh
 set -e
 P=tools/fixtures/jogo/paleta-v2.json
-x() { node tools/modelar/exportar-gltf.mjs procedural/pecas/$1/receita.js --paleta=${4:-$P} --orcamento=$3 --frente=+z --origem=chao --sem-normais=quebras --saida=entregas/jogo/$2.glb --manifesto=entregas/jogo/manifesto.json | tail -1; }
+# uso: sh rascunho-jogo/exportar.sh [receita...] — sem argumento exporta tudo; com nomes de receita (jogo-sofa-n1 ...) exporta só essas
+SO=" $* "
+quer() { [ "$SO" = "  " ] || case "$SO" in *" $1 "*) ;; *) return 1;; esac; }
+x() { quer $1 || return 0; node tools/modelar/exportar-gltf.mjs procedural/pecas/$1/receita.js --paleta=${4:-$P} --orcamento=$3 --frente=+z --origem=chao --sem-normais=quebras --saida=entregas/jogo/$2.glb --manifesto=entregas/jogo/manifesto.json | tail -1; }
 x jogo-casa-jogador-n1 casa-jogador-n1 1500,60
 x jogo-casa-jogador-fachada-n1 casa-jogador-fachada-n1 900,32
 x jogo-casa-jogador-telhado-n1 casa-jogador-telhado-n1 600,24
@@ -104,7 +107,7 @@ x jogo-banheiro-n2 banheiro-n2 600,22
 x jogo-banheiro-n3 banheiro-n3 600,22
 x jogo-patio-placa-lisa patio-placa-lisa 100,6
 # hortas: a origem é a da receita (centro da borda da frente, z = 0 na frente), então sem --origem=chao, que recentraria a caixa
-xh() { node tools/modelar/exportar-gltf.mjs procedural/pecas/$1/receita.js --paleta=$P --orcamento=$3 --frente=+z --sem-normais=quebras --saida=entregas/jogo/$2.glb --manifesto=entregas/jogo/manifesto.json | tail -1; }
+xh() { quer $1 || return 0; node tools/modelar/exportar-gltf.mjs procedural/pecas/$1/receita.js --paleta=$P --orcamento=$3 --frente=+z --sem-normais=quebras --saida=entregas/jogo/$2.glb --manifesto=entregas/jogo/manifesto.json | tail -1; }
 xh jogo-horta-n1 horta-n1 700,25
 xh jogo-horta-n2 horta-n2 700,22
 xh jogo-horta-n3 horta-n3 700,22
