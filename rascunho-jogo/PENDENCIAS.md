@@ -57,7 +57,7 @@ Pendências gerais do ramo: a opção `--sem-normais=quebras` e a aspereza vinda
 
 ## Correções dos closes (rodada de 2026-12-11, segunda passada)
 
-Chique-2: o pergolado antigo (sacada de madeira, guarda-corpo e dois pilares) saiu; a laje do pórtico (y 2950 a 3070) é a única cobertura e as colunas brancas a sustentam. A `janelaA2` ("porta de vidro para a sacada") continua na fachada do andar, sem sacada à frente. Chique-2 com 1124 triângulos.
+Chique-2: o pergolado antigo (sacada de madeira, guarda-corpo e dois pilares) saiu; a laje do pórtico (y 2950 a 3070) é a única cobertura e as colunas brancas a sustentam. A `janelaA2` virou janela comum do andar (y 800 a 2400 sobre o piso do andar, como as outras). Chique-2 com 1124 triângulos.
 
 Telhado da casa n1 e da garagem n1: sem remendo colorido, lona nem telha de outra cor. Grade de telhas (300 por 330 mm na casa, 300 por 320 na garagem) com poucos defeitos, todos numa célula: telha faltando (vão escuro de uma e de duas telhas), telha levantada pela borda de baixo e, na casa, uma telha desalinhada que deixa fresta escura. No beiral da frente faltam uma e duas telhas (entalhe no prisma das águas, `entalhar` em `chapas.js`), o que muda a silhueta. Calha torta mantida na casa; fiadas retas só em tom de telha. Casa n1: telhado 416 triângulos.
 

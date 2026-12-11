@@ -40,7 +40,7 @@ export function itensDaVizinha(T) {
     caixa('portaEntrada', 'madeira-escura', [1500, 2700], [y0, 2300], [zf - 20, zf + 60], { forma: 'porta de entrada sob a varanda' }),
     caixa('janelaT1', 'agua-clara', [4900, 6700], [y0 + 800, y0 + 2300], [zf - 20, zf + 50], { forma: 'janela do térreo' }),
     caixa('janelaA1', 'agua-clara', [-2600, -1000], [y1 + 800, y1 + 2400], [zf - 20, zf + 50], { forma: 'janela do andar' }),
-    caixa('janelaA2', 'agua-clara', [1500, 3000], [y1 + 400, y1 + 2600], [zf - 20, zf + 50], { forma: 'porta de vidro para a sacada' }),
+    caixa('janelaA2', 'agua-clara', [1500, 3000], [y1 + 800, y1 + 2400], [zf - 20, zf + 50], { forma: 'janela do andar' }),
     caixa('janelaA3', 'agua-clara', [5200, 6800], [y1 + 800, y1 + 2400], [zf - 20, zf + 50], { forma: 'janela do andar' }),
     caixa('pedraPiscina', 'pedra-clara', pl.x, [y0, y0 + 250], pl.z, { forma: 'borda de pedra da piscina de 5 por 7 m, girada para a frente' }),
     caixa('agua', 'agua', [pl.x[0] + 500, pl.x[1] - 500], [y0 + 250, y0 + 290], [pl.z[0] + 500, pl.z[1] - 500], { forma: 'espelho de água de 4 por 6 m' }),
