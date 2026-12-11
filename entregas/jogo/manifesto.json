@@ -1101,9 +1101,9 @@
     {
       "peca": "jogo-casa-jogador-n1",
       "receita": "procedural/pecas/jogo-casa-jogador-n1/receita.js",
-      "commit": "18aa62cb59d19174cfb40d8e248d5824851a11a4",
+      "commit": "03c08aa79f83ac29c6c0b8e1f0559e1ac89c9257",
       "triangulos": 948,
-      "kb": 39.42,
+      "kb": 39.46,
       "cores": [
         "#634632",
         "#76583F",
@@ -1157,9 +1157,9 @@
     {
       "peca": "jogo-casa-jogador-n2",
       "receita": "procedural/pecas/jogo-casa-jogador-n2/receita.js",
-      "commit": "18aa62cb59d19174cfb40d8e248d5824851a11a4",
+      "commit": "03c08aa79f83ac29c6c0b8e1f0559e1ac89c9257",
       "triangulos": 636,
-      "kb": 29.01,
+      "kb": 29.05,
       "cores": [
         "#C49A72",
         "#CFCAC1",
@@ -1208,9 +1208,9 @@
     {
       "peca": "jogo-casa-jogador-n3",
       "receita": "procedural/pecas/jogo-casa-jogador-n3/receita.js",
-      "commit": "18aa62cb59d19174cfb40d8e248d5824851a11a4",
+      "commit": "03c08aa79f83ac29c6c0b8e1f0559e1ac89c9257",
       "triangulos": 732,
-      "kb": 33.15,
+      "kb": 33.18,
       "cores": [
         "#C49A72",
         "#CFCAC1",

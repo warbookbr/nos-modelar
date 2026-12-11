@@ -4861,14 +4861,14 @@
       ]
      },
      {
-      "rotY": 0,
+      "rotY": 90,
       "grupo": "casa",
       "id": "movel-mesa-n3",
       "peca": "mesa-n2.glb",
       "pos": [
-       -4.48,
+       -4.55,
        0.1,
-       -0.526
+       -1.5
       ],
       "tamanho": [
        1.44,
@@ -8970,14 +8970,14 @@
       ]
      },
      {
-      "rotY": 0,
+      "rotY": 90,
       "grupo": "casa",
       "id": "movel-mesa-n3",
       "peca": "mesa-n2.glb",
       "pos": [
-       -4.48,
+       -4.55,
        0.1,
-       -0.526
+       -1.5
       ],
       "tamanho": [
        1.44,
@@ -11812,14 +11812,14 @@
    ]
   },
   {
-   "rotY": 0,
+   "rotY": 90,
    "grupo": "casa",
    "id": "movel-mesa",
    "peca": "mesa-n1.glb",
    "pos": [
-    -4.48,
+    -4.55,
     0.1,
-    -0.526
+    -1.5
    ],
    "tamanho": [
     1.31,

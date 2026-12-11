@@ -17,7 +17,7 @@ export const TABELA = {
   banho_porta_cx: -2140, banho_porta_vao: 1000, batente: 100, banho_porta_alt: 2100, raio: 50, paineis: 3, raio_vao: 40, folha_esp: 60, piso_banho_esp: 30,
   entrada_cx: 1800, entrada_larg: 1000, entrada_alt: 2100,
   /* âncoras do mobiliário (centro da pegada, mm) e giro em y; mobiliário 1,2 vez maior, sem tocar as faixas de passagem de 0,8 m das portas e do vão da ala */
-  tv_x: 1100, tv_z: 500, tv_rot: 90, cozinha_x: 700, cozinha_z: -2090, cozinha_rot: 0, geladeira_x: -490, geladeira_z: -2040, fogao_x: 1800, fogao_z: -2105, mesa_x: 20, mesa_z: 1874, cama_x: -2030, cama_z: 1640, cama_rot: 90, sofa_x: 2710, sofa_z: 500, sofa_rot: 270,
+  tv_x: 1100, tv_z: 500, tv_rot: 90, cozinha_x: 700, cozinha_z: -2090, cozinha_rot: 0, geladeira_x: -490, geladeira_z: -2040, fogao_x: 1800, fogao_z: -2105, mesa_x: -50, mesa_z: 900, mesa_rot: 90, cama_x: -2030, cama_z: 1640, cama_rot: 90, sofa_x: 2710, sofa_z: 500, sofa_rot: 270,
 };
 
 export function derivar(T) {
@@ -239,7 +239,7 @@ const receita = {
     /* O quarto número é o giro em y, em graus, que a peça encaixada recebe (o exportador grava no nó e em extras.rotY); a frente de cada peça é +z. */
     'ancora-geladeira': [...ancora(TABELA.geladeira_x, TABELA.geladeira_z), 0],
     'ancora-fogao': [...ancora(TABELA.fogao_x, TABELA.fogao_z), 0],
-    'ancora-mesa': [...ancora(TABELA.mesa_x, TABELA.mesa_z), 0],
+    'ancora-mesa': [...ancora(TABELA.mesa_x, TABELA.mesa_z), TABELA.mesa_rot], /* girada 90 graus, no piso livre entre a divisória do banheiro e a TV */
     'ancora-cama': [...ancora(TABELA.cama_x, TABELA.cama_z), TABELA.cama_rot], /* girada 90 graus: cabeceira em -x, encostada na parede da esquerda, pé para +x */
     /* O sofá fica solto no meio da sala, de frente para a TV (-x, giro de 270 graus), fora da faixa do vão da ala e da porta de entrada. */
     'ancora-sofa': [...ancora(TABELA.sofa_x, TABELA.sofa_z), TABELA.sofa_rot],
