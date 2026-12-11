@@ -147,7 +147,7 @@ function nivel(n) {
   /* porta, janelas e móveis do nível da casa, postos pelas âncoras dela, com o giro da âncora */
   const casaGlb = `casa-jogador-n${cn}.glb`; const casaPos = [CASA.x, 0, CASA.z];
   const poe = (id, peca, anc, mae = casaGlb, maePos = casaPos) => { const q = porAncora(mae, maePos, anc); add({ id, peca, pos: q.pos, rotY: q.rotY, tamanho: glb(peca).tam }); };
-  poe('porta-entrada', `porta-n${cn}.glb`, 'ancora-porta-entrada'); poe('porta-banheiro', `porta-n${cn}.glb`, 'ancora-porta-banheiro');
+  poe('porta-entrada', `porta-n${cn}.glb`, 'ancora-porta-entrada'); /* o vão da divisória do banheiro fica sem folha (ancora-porta-banheiro só marca o vão e a faixa de passagem) */
   poe('janela-1', `janela-n${cn}.glb`, 'ancora-janela-1'); poe('janela-2', `janela-pequena-n${cn}.glb`, 'ancora-janela-2');
   poe('janela-3', `janela-n${cn}.glb`, 'ancora-janela-3', `casa-jogador-fachada-n${cn}.glb`, [CASA.x, 0.6, CASA.z + 0.125]);
   for (const [mov, anc] of [['cama', 'cama'], ['mesa', 'mesa'], ['fogao', 'fogao'], ['geladeira', 'geladeira'], ['tv', 'tv'], ['cozinha', 'cozinha'], ['banheiro', 'banheiro'], ['sofa', 'sofa']]) poe(`movel-${mov}`, `${mov}-n${cn}.glb`, `ancora-${anc}`);
@@ -305,8 +305,33 @@ function conferir(n, lista) {
   const casaB = caixa(lista.find(ehCasa)); const moveis = lista.filter(ehMovelGrande);
   for (const mv of moveis) { const B = caixa(mv); if (!(B[0] >= casaB[0] && B[1] <= casaB[1] && B[2] >= casaB[2] && B[3] <= casaB[3])) falha(`${mv.id} fora da casa`); }
   for (let a = 0; a < moveis.length; a++) for (let b = a + 1; b < moveis.length; b++) if (cruza(caixa(moveis[a]), caixa(moveis[b]))) falha(`móveis se tocam: ${moveis[a].id} e ${moveis[b].id}`);
+  falhasDeFaixa(lista, casaB).forEach(falha);
   return achados;
+}
+/* faixas de passagem de 0,8 m de profundidade: porta de entrada e vão da ala (do lado de dentro da parede) e vão do banheiro (do lado de fora, na sala); largura de 1 m, a do vão. Nenhum móvel grande pode entrar numa faixa. */
+const PROF_FAIXA = 0.8; const LARG_FAIXA = 1.0; const PAREDE = 0.25;
+function faixasDaCasa(casa) {
+  const a = (nome) => { const t = ancoraDoGlb(casa.peca, nome); return [casa.pos[0] + t[0], casa.pos[2] + t[2]]; };
+  const [ex, ez] = a('ancora-porta-entrada'); const [px, pz] = a('ancora-expansao'); const [bx, bz] = a('ancora-porta-banheiro');
+  const h = LARG_FAIXA / 2; /* ancora-porta-entrada está no plano do meio da mureta da frente: a face de dentro fica 0,125 m para dentro */
+  return [
+    { nome: 'porta de entrada', caixa: [ex - h, ex + h, ez - PAREDE / 2 - PROF_FAIXA, ez - PAREDE / 2] },
+    { nome: 'vão da ala', caixa: [px - PAREDE / 2 - PROF_FAIXA, px - PAREDE / 2, pz - h, pz + h] },
+    { nome: 'vão do banheiro', caixa: [bx - h, bx + h, bz + 0.1, bz + 0.1 + PROF_FAIXA] },
+  ];
+}
+function falhasDeFaixa(lista, casa) {
+  const out = [];
+  const moveis = lista.filter(ehMovelGrande);
+  for (const f of faixasDaCasa(lista.find(ehCasa))) for (const mv of moveis) { const B = caixa(mv); if (cruza(B, f.caixa)) out.push(`${mv.id} na faixa de passagem de 0,8 m da ${f.nome}`); }
+  return out;
 }
 const todosAchados = [...conferir('n1', L.n1), ...conferir('n2', L.n2), ...conferir('n3', L.n3)];
 console.log(`itens n1: ${L.n1.length}, n2: ${L.n2.length} (+${d2.modulos_extras.length} -${d2.modulos_removidos.length}), n3: ${L.n3.length} (+${d3.modulos_extras.length} -${d3.modulos_removidos.length}); ala em x ${alaBox(1)[0].toFixed(2)}..${alaBox(1)[1].toFixed(2)}, z ${alaBox(1)[2].toFixed(2)}..${alaBox(1)[3].toFixed(2)}`);
+/* caso proposital: um móvel posto no meio de cada faixa tem de ser reprovado; se a conferência não o acusar, ela mesma está quebrada */
+{ const casa = L.n1.find(ehCasa); const fx = faixasDaCasa(casa); const prop = { rotY: 0, grupo: 'casa', peca: 'geladeira-n1.glb' };
+  fx.forEach((f, k) => { const g = glb(prop.peca); const cx = (f.caixa[0] + f.caixa[1]) / 2; const cz = (f.caixa[2] + f.caixa[3]) / 2;
+    const ach = falhasDeFaixa([casa, { ...prop, id: `movel-proposital-${k}`, pos: [cx, 0, cz] }], casa).filter((t) => t.includes(f.nome));
+    if (ach.length !== 1) todosAchados.push(`AUTOTESTE: o móvel proposital no centro da faixa da ${f.nome} não foi reprovado`); });
+  console.log('autoteste das faixas de passagem: ' + fx.map((f) => f.nome).join(', ') + ' acusam o móvel proposital'); }
 console.log(todosAchados.length ? 'sobreposições:\n' + todosAchados.join('\n') : 'nenhuma sobreposição');

@@ -1,7 +1,9 @@
 /* jogo-geladeira-n2 — geladeira branca simples e limpa para o jogo (nível 2, rascunho, estilo v2 sem quina viva).
  * Mesma pegada, origem e frente das jogo-geladeira-n1 e n3 (750 por 700 mm, frente +z). y para cima, chão em y = 0, centro da pegada em x = 0 e z = 0.
  * Um só volume de uma porta, arestas arredondadas em 180 mm, base recuada em sombra e um puxador vertical rente; sem painel e sem desgaste. */
-const m = (mm) => mm / 1000;
+/* Escala do mobiliário do jogo: as medidas da TABELA e do texto abaixo são as do projeto, em mm; TABELA.escala (1,2) as leva ao tamanho final na conversão para metro, que fica só aqui. */
+let K = 1.2;
+const m = (mm) => (mm * K) / 1000;
 const CIMA = [0, 1, 0];
 const BAIXO = [0, -1, 0];
 const FRENTE = [0, 0, 1];
@@ -56,6 +58,7 @@ function gaiolaDaCaixa(cx, cy, cz, a, b, c, r) {
 }
 
 export const TABELA = {
+  escala: 1.2,
   largura: 750, prof_total: 700, prof_corpo: 664,
   base_altura: 60, base_folga: 115, base_raio: 30,
   corpo_topo: 1700, corpo_raio: 110, paineis: 2,
@@ -85,6 +88,7 @@ export const ALIASES = Object.entries(ARESTAS).flatMap(([id, a]) => {
 });
 
 export function gerarPassos(T) {
+  K = T.escala ?? 1;
   const D = derivar(T);
   const passos = [];
   const bloco = (id, larg, alt, prof, x, y, z) => {
@@ -120,20 +124,20 @@ const receita = {
   MATERIAIS,
   ALIASES,
   TOPO: {
-    origem: 'chão, no centro da pegada de 750 por 700 mm; y para cima',
+    origem: 'chão, no centro da pegada de 900 por 840 mm; y para cima',
     frenteDaPeca: '+z',
   },
   PLANO: {
     categoria: 'moveis',
-    objeto: 'geladeira branca simples de 750 por 700 mm de pegada e cerca de 1,7 m, uma porta com freezer interno, um puxador vertical rente',
+    objeto: 'geladeira branca simples de 900 por 840 mm de pegada e cerca de 1,7 m, uma porta com freezer interno, um puxador vertical rente',
     referencias: ['referencias/alvo.md'],
-    escala: { medida: 'altura total', milimetros: 1700 },
+    escala: { medida: 'altura total', milimetros: 2040 },
     partes: [
       { nome: 'corpo', forma: 'volume contínuo de 750 por 1640 por 664 mm, todas as arestas arredondadas em 180 mm, tampo limpo', tecnica: 'subdivisao de caixa chanfrada' },
       { nome: 'base', forma: 'base recuada de 60 mm de altura em sombra sob o corpo', tecnica: 'cubo com arredondarAresta' },
       { nome: 'puxador', forma: 'puxador vertical rente de 40 por 420 mm de pontas arredondadas na frente', tecnica: 'cubo com arredondarAresta' },
     ],
-    criteriosDeReprovacao: ['pegada diferente de 750 por 700 mm', 'cores fora da paleta v2', 'painel azul ou desgaste', 'quina viva à vista'],
+    criteriosDeReprovacao: ['pegada diferente de 900 por 840 mm', 'cores fora da paleta v2', 'painel azul ou desgaste', 'quina viva à vista'],
   },
   contatos: [
     { par: ['base', 'corpo'], motivo: 'o corpo assenta sobre a base recuada' },

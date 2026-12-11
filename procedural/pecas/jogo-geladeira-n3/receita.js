@@ -2,7 +2,9 @@
  * Mesma pegada, origem e frente da jogo-geladeira-n1 (750 por 700 mm, frente +z). y para cima, chão em y = 0, centro da pegada em x = 0 e z = 0.
  * Corpo e portas são um só volume de linhas retas (arredondarAresta de 35 mm em todas as arestas); a divisão das portas é um sulco raso (subtrair),
  * o painel pequeno é embutido rente à porta (bolsão subtraído e preenchido), os puxadores são pílulas finas e longas de pontas arredondadas. */
-const m = (mm) => mm / 1000;
+/* Escala do mobiliário do jogo: as medidas da TABELA e do texto abaixo são as do projeto, em mm; TABELA.escala (1,2) as leva ao tamanho final na conversão para metro, que fica só aqui. */
+let K = 1.2;
+const m = (mm) => (mm * K) / 1000;
 const CIMA = [0, 1, 0];
 const BAIXO = [0, -1, 0];
 const FRENTE = [0, 0, 1];
@@ -57,6 +59,7 @@ function gaiolaDaCaixa(cx, cy, cz, a, b, c, r) {
 }
 
 export const TABELA = {
+  escala: 1.2,
   largura: 750, prof_total: 700, prof_corpo: 664,
   pe_altura: 40, pe_lado: 80, pe_recuo: 80, pe_raio: 25,
   corpo_topo: 1900, corpo_raio: 70, paineis: 2,
@@ -95,6 +98,7 @@ export const ALIASES = Object.entries(ARESTAS).flatMap(([id, a]) => {
 });
 
 export function gerarPassos(T) {
+  K = T.escala ?? 1;
   const D = derivar(T);
   const passos = [];
   const bloco = (id, larg, alt, prof, x, y, z) => {
@@ -145,14 +149,14 @@ const receita = {
   MATERIAIS,
   ALIASES,
   TOPO: {
-    origem: 'chão, no centro da pegada de 750 por 700 mm; y para cima',
+    origem: 'chão, no centro da pegada de 900 por 840 mm; y para cima',
     frenteDaPeca: '+z',
   },
   PLANO: {
     categoria: 'moveis',
-    objeto: 'geladeira moderna cinza inox de 750 por 700 mm de pegada e cerca de 1,9 m, portas duplas lado a lado, dois puxadores verticais longos de aço e um visor escuro pequeno embutido',
+    objeto: 'geladeira moderna cinza inox de 900 por 840 mm de pegada e cerca de 1,9 m, portas duplas lado a lado, dois puxadores verticais longos de aço e um visor escuro pequeno embutido',
     referencias: ['referencias/alvo.md'],
-    escala: { medida: 'altura total', milimetros: 1900 },
+    escala: { medida: 'altura total', milimetros: 2280 },
     partes: [
       { nome: 'corpo', forma: 'volume contínuo cinza inox de 750 por 1860 por 664 mm de cantos arredondados, com sulco vertical raso de 24 mm entre as duas portas e bolsão de 130 por 80 mm na porta da esquerda', tecnica: 'subdivisao de caixa chanfrada e subtrair' },
       { nome: 'painel', forma: 'visor escuro simples de 130 por 80 mm, embutido rente à porta da esquerda a 1,6 m, sem dispenser', tecnica: 'cubo' },
@@ -163,7 +167,7 @@ const receita = {
       { nome: 'puxadorEsquerdo', forma: 'puxador vertical longo de aço (pedra-clara) de 36 por 650 mm, pontas arredondadas, ao lado do sulco, na porta da esquerda', tecnica: 'cubo com arredondarAresta' },
       { nome: 'puxadorDireito', forma: 'puxador vertical longo de aço (pedra-clara) de 36 por 650 mm, pontas arredondadas, ao lado do sulco, na porta da direita', tecnica: 'cubo com arredondarAresta' },
     ],
-    criteriosDeReprovacao: ['pegada diferente de 750 por 700 mm', 'cores fora da paleta v2', 'visor ausente ou saliente', 'azul ou dispenser', 'quina viva à vista', 'grade, barra ou placa colada no tampo'],
+    criteriosDeReprovacao: ['pegada diferente de 900 por 840 mm', 'cores fora da paleta v2', 'visor ausente ou saliente', 'azul ou dispenser', 'quina viva à vista', 'grade, barra ou placa colada no tampo'],
   },
   contatos: [
     { par: ['corpo', 'painel'], motivo: 'o painel preenche o bolsão da porta, rente à face da frente' },

@@ -1,6 +1,8 @@
 /* jogo-cama-n1 — cama inicial do jogo: colchão fino sobre estrado baixo de madeira escura, lençol amassado e tábua simples de cabeceira (nível 1, rascunho, estilo v2).
  * Pegada 1.400 por 2.000 mm, cabeceira em -z, origem no chão no centro da pegada, frente (pé da cama) +z, y para cima. Altura de 520 mm na tábua. */
-const m = (mm) => mm / 1000;
+/* Escala do mobiliário do jogo: as medidas da TABELA e do texto abaixo são as do projeto, em mm; TABELA.escala (1,2) as leva ao tamanho final na conversão para metro, que fica só aqui. */
+let K = 1.2;
+const m = (mm) => (mm * K) / 1000;
 const CIMA = [0, 1, 0];
 const BAIXO = [0, -1, 0];
 const FRENTE = [0, 0, 1];
@@ -55,6 +57,7 @@ function gaiolaDaCaixa(cx, cy, cz, a, b, c, r, pn) {
 /* Monta os passos de uma peça pelos auxiliares: bloco (cubo de arestas arredondadas, y0 = face de baixo, x e z = centro), tubo (friso de seção redonda)
  * e cil (revolução). Tudo em milímetro; a conversão para metro fica aqui. */
 function construir(T) {
+  K = T.escala ?? 1;
   const passos = [];
   const aliases = [];
   let id = 0;
@@ -104,6 +107,7 @@ function construir(T) {
   return { passos, aliases };
 }
 export const TABELA = {
+  escala: 1.2,
   larg: 1400, prof: 2000,
   tabua_esp: 40, tabua_alt: 520,
   estrado_alt: 170, estrado_raio: 24,
@@ -114,10 +118,10 @@ export const TABELA = {
 };
 const NOME = 'jogo-cama-n1';
 const DESC = 'cama simples: colchão fino sobre estrado baixo de madeira escura, lençol amassado, travesseiro chato e tábua de cabeceira';
-const ORIGEM = 'chão, no centro da pegada de 1.400 por 2.000 mm; y para cima';
-const OBJETO = 'cama de solteiro-casal inicial de 1.400 por 2.000 mm de pegada, estrado baixo de madeira escura, colchão fino, lençol amassado e tábua simples de cabeceira';
+const ORIGEM = 'chão, no centro da pegada de 1.680 por 2.400 mm; y para cima';
+const OBJETO = 'cama de solteiro-casal inicial de 1.680 por 2.400 mm de pegada, estrado baixo de madeira escura, colchão fino, lençol amassado e tábua simples de cabeceira';
 const ALTURA = 520;
-const CRITERIOS = ['pegada diferente de 1.400 por 2.000 mm', 'cores fora da paleta v2', 'cabeceira estofada ou cama alta', 'quina viva à vista'];
+const CRITERIOS = ['pegada diferente de 1.680 por 2.400 mm', 'cores fora da paleta v2', 'cabeceira estofada ou cama alta', 'quina viva à vista'];
 const MATS = [['madeira-escura', '#634632'], ['madeira', '#966A4A'], ['bege', '#D3C2A3'], ['creme', '#E9E0CE'], ['branco-quente', '#F5F2EB']];
 const PARTES = [
   { nome: 'estrado', forma: 'estrado baixo de madeira escura de 170 mm', tecnica: 'cubo com arredondarAresta' },
@@ -152,7 +156,7 @@ const receita = {
   MATERIAIS: Object.fromEntries(MATS.map(([n, cor]) => [n, { tipo: 'liso', cor }])),
   ALIASES,
   TOPO: { origem: ORIGEM, frenteDaPeca: '+z' },
-  PLANO: { categoria: 'moveis', objeto: OBJETO, referencias: ['referencias/alvo.md'], escala: { medida: 'altura total', milimetros: ALTURA }, partes: PARTES, criteriosDeReprovacao: CRITERIOS },
+  PLANO: { categoria: 'moveis', objeto: OBJETO, referencias: ['referencias/alvo.md'], escala: { medida: 'altura total', milimetros: Math.round(ALTURA * 1.2) }, partes: PARTES, criteriosDeReprovacao: CRITERIOS },
   get PASSOS() { return gerarPassos(this.PARAMS); },
 };
 

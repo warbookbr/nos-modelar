@@ -1,7 +1,9 @@
 /* jogo-mesa-n2 — mesa de madeira clara com duas cadeiras de encosto (nível 2, rascunho, estilo v2).
  * Pegada 1.200 por 800 mm contendo as cadeiras (a mesa mesma tem 1.200 por 640 mm), origem no chão no centro, frente +z, y para cima. Tampo liso de raio 18 mm,
  * pernas de tubo e uma cadeira em cada lado comprido, de frente uma para a outra, com encosto e assento de madeira. */
-const m = (mm) => mm / 1000;
+/* Escala do mobiliário do jogo: as medidas da TABELA e do texto abaixo são as do projeto, em mm; TABELA.escala (1,2) as leva ao tamanho final na conversão para metro, que fica só aqui. */
+let K = 1.2;
+const m = (mm) => (mm * K) / 1000;
 const CIMA = [0, 1, 0];
 const BAIXO = [0, -1, 0];
 const FRENTE = [0, 0, 1];
@@ -56,6 +58,7 @@ function gaiolaDaCaixa(cx, cy, cz, a, b, c, r, pn) {
 /* Monta os passos de uma peça pelos auxiliares: bloco (cubo de arestas arredondadas, y0 = face de baixo, x e z = centro), tubo (friso de seção redonda)
  * e cil (revolução). Tudo em milímetro; a conversão para metro fica aqui. */
 function construir(T) {
+  K = T.escala ?? 1;
   const passos = [];
   const aliases = [];
   let id = 0;
@@ -105,6 +108,7 @@ function construir(T) {
   return { passos, aliases };
 }
 export const TABELA = {
+  escala: 1.2,
   larg: 1200, prof: 800,
   tampo_larg: 1200, tampo_prof: 640, tampo_alt: 40, tampo_y: 700, tampo_raio: 18,
   perna_raio: 30, perna_x: 540, perna_z: 260,
@@ -113,10 +117,10 @@ export const TABELA = {
 };
 const NOME = 'jogo-mesa-n2';
 const DESC = 'mesa de madeira clara de tampo liso com duas cadeiras de encosto, uma em cada lado comprido';
-const ORIGEM = 'chão, no centro da pegada de 1.200 por 800 mm; y para cima';
-const OBJETO = 'mesa de madeira clara com duas cadeiras, em pegada de 1.200 por 800 mm, 740 mm de altura de tampo e cadeiras de 830 mm';
+const ORIGEM = 'chão, no centro da pegada de 1.440 por 960 mm; y para cima';
+const OBJETO = 'mesa de madeira clara com duas cadeiras, em pegada de 1.440 por 960 mm, 740 mm de altura de tampo e cadeiras de 830 mm';
 const ALTURA = 830;
-const CRITERIOS = ['pegada maior que 1.200 por 800 mm', 'cores fora da paleta v2', 'banquinho sem encosto', 'mais ou menos de duas cadeiras', 'quina viva à vista'];
+const CRITERIOS = ['pegada maior que 1.440 por 960 mm', 'cores fora da paleta v2', 'banquinho sem encosto', 'mais ou menos de duas cadeiras', 'quina viva à vista'];
 const MATS = [['madeira-clara', '#C49A72'], ['madeira', '#966A4A']];
 const PARTES = [
   { nome: 'tampo', forma: 'tampo liso de 1.200 por 640 por 40 mm, raio 18', tecnica: 'cubo com arredondarAresta' },
@@ -152,7 +156,7 @@ const receita = {
   MATERIAIS: Object.fromEntries(MATS.map(([n, cor]) => [n, { tipo: 'liso', cor }])),
   ALIASES,
   TOPO: { origem: ORIGEM, frenteDaPeca: '+z' },
-  PLANO: { categoria: 'moveis', objeto: OBJETO, referencias: ['referencias/alvo.md'], escala: { medida: 'altura total', milimetros: ALTURA }, partes: PARTES, criteriosDeReprovacao: CRITERIOS },
+  PLANO: { categoria: 'moveis', objeto: OBJETO, referencias: ['referencias/alvo.md'], escala: { medida: 'altura total', milimetros: Math.round(ALTURA * 1.2) }, partes: PARTES, criteriosDeReprovacao: CRITERIOS },
   get PASSOS() { return gerarPassos(this.PARAMS); },
 };
 

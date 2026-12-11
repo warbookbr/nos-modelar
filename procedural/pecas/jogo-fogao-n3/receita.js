@@ -1,7 +1,9 @@
 /* jogo-fogao-n3 — fogão inox claro de indução com tampo de vidro escuro, para o jogo (nível 3, rascunho, estilo v2).
  * Mesma pegada, origem e frente dos jogo-fogao-n1 e n2 (600 por 600 mm, altura 900 mm, frente +z). Corpo em pedra-clara por subdivisão de gaiola chanfrada (cantos macios)
  * sobre base recuada que esconde os pés; tampo inteiro de vidro liso (carvao) com cinco zonas de indução em anéis finos e uma faixa de toque; frente lisa sem botões; porta com vidro escuro grande de cantos arredondados e puxador longo de tubo de aço. */
-const m = (mm) => mm / 1000;
+/* Escala do mobiliário do jogo: as medidas da TABELA e do texto abaixo são as do projeto, em mm; TABELA.escala (1,2) as leva ao tamanho final na conversão para metro, que fica só aqui. */
+let K = 1.2;
+const m = (mm) => (mm * K) / 1000;
 const CIMA = [0, 1, 0];
 const BAIXO = [0, -1, 0];
 const FRENTE = [0, 0, 1];
@@ -56,6 +58,7 @@ function gaiolaDaCaixa(cx, cy, cz, a, b, c, r, pn) {
 /* Monta os passos de uma peça pelos auxiliares: bloco (cubo de arestas arredondadas, y0 = face de baixo, x e z = centro), tubo (friso de seção redonda)
  * e cil (revolução). Tudo em milímetro; a conversão para metro fica aqui. */
 function construir(T) {
+  K = T.escala ?? 1;
   const passos = [];
   const aliases = [];
   let id = 0;
@@ -105,6 +108,7 @@ function construir(T) {
   return { passos, aliases };
 }
 export const TABELA = {
+  escala: 1.2,
   larg: 600, prof: 600, corpo_prof: 540, corpo_z: -30,
   base_alt: 60, base_folga: 40,
   corpo_alt: 810, corpo_chanfro: 50,
@@ -116,10 +120,10 @@ export const TABELA = {
 };
 const NOME = 'jogo-fogao-n3';
 const DESC = 'fogão inox claro de indução com tampo de vidro escuro liso, cooktop de indução com anéis finos e faixa de toque, porta de vidro grande';
-const ORIGEM = 'chão, no centro da pegada de 600 por 600 mm; y para cima';
-const OBJETO = 'fogão inox claro de cooktop de indução de 5 zonas, de 600 por 600 mm de pegada e 900 mm de altura, tampo de vidro escuro liso, sem bocas nem grelhas';
+const ORIGEM = 'chão, no centro da pegada de 720 por 720 mm; y para cima';
+const OBJETO = 'fogão inox claro de cooktop de indução de 5 zonas, de 720 por 720 mm de pegada e 900 mm de altura, tampo de vidro escuro liso, sem bocas nem grelhas';
 const ALTURA = 900;
-const CRITERIOS = ['pegada diferente de 600 por 600 mm', 'cores fora da paleta v2', 'menos de cinco zonas', 'tampa levantada solta', 'quina viva à vista'];
+const CRITERIOS = ['pegada diferente de 720 por 720 mm', 'cores fora da paleta v2', 'menos de cinco zonas', 'tampa levantada solta', 'quina viva à vista'];
 const MATS = [['pedra-clara', '#CFCAC1'], ['pedra', '#9A948A'], ['carvao', '#2C2B2D']];
 const PARTES = [
   { nome: 'base', forma: 'base recuada de 60 mm em sombra que esconde os pés', tecnica: 'cubo com arredondarAresta' },
@@ -161,7 +165,7 @@ const receita = {
   MATERIAIS: Object.fromEntries(MATS.map(([n, cor]) => [n, { tipo: 'liso', cor }])),
   ALIASES,
   TOPO: { origem: ORIGEM, frenteDaPeca: '+z' },
-  PLANO: { categoria: 'moveis', objeto: OBJETO, referencias: ['referencias/alvo.md'], escala: { medida: 'altura total', milimetros: ALTURA }, partes: PARTES, criteriosDeReprovacao: CRITERIOS },
+  PLANO: { categoria: 'moveis', objeto: OBJETO, referencias: ['referencias/alvo.md'], escala: { medida: 'altura total', milimetros: Math.round(ALTURA * 1.2) }, partes: PARTES, criteriosDeReprovacao: CRITERIOS },
   get PASSOS() { return gerarPassos(this.PARAMS); },
 };
 

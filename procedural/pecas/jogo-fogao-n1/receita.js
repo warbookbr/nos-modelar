@@ -1,7 +1,9 @@
 /* jogo-fogao-n1 — fogão velho de 4 bocas, esmalte creme amarelado, para o jogo (nível 1, rascunho, estilo v2).
  * Pegada 600 por 600 mm, altura 880 mm, origem no chão no centro da pegada, frente +z, y para cima. Quatro pés aparentes, resguardo traseiro,
  * painel com quatro botões grandes, porta do forno um pouco torta e puxador de tubo. Arestas arredondadas de 14 a 30 mm. */
-const m = (mm) => mm / 1000;
+/* Escala do mobiliário do jogo: as medidas da TABELA e do texto abaixo são as do projeto, em mm; TABELA.escala (1,2) as leva ao tamanho final na conversão para metro, que fica só aqui. */
+let K = 1.2;
+const m = (mm) => (mm * K) / 1000;
 const CIMA = [0, 1, 0];
 const BAIXO = [0, -1, 0];
 const FRENTE = [0, 0, 1];
@@ -56,6 +58,7 @@ function gaiolaDaCaixa(cx, cy, cz, a, b, c, r, pn) {
 /* Monta os passos de uma peça pelos auxiliares: bloco (cubo de arestas arredondadas, y0 = face de baixo, x e z = centro), tubo (friso de seção redonda)
  * e cil (revolução). Tudo em milímetro; a conversão para metro fica aqui. */
 function construir(T) {
+  K = T.escala ?? 1;
   const passos = [];
   const aliases = [];
   let id = 0;
@@ -105,6 +108,7 @@ function construir(T) {
   return { passos, aliases };
 }
 export const TABELA = {
+  escala: 1.2,
   larg: 600, prof: 600, pe_alt: 90, pe_raio: 28, pe_x: 240, pe_z: 215,
   corpo_larg: 590, corpo_prof: 500, corpo_z: -20, corpo_alt: 680, corpo_raio: 30, corpo_chanfro: 55,
   tampo_alt: 36, resguardo_alt: 74, resguardo_prof: 36,
@@ -116,10 +120,10 @@ export const TABELA = {
 };
 const NOME = 'jogo-fogao-n1';
 const DESC = 'fogão velho de 4 bocas esmaltado creme amarelado, pés aparentes, resguardo, botões grandes e porta torta';
-const ORIGEM = 'chão, no centro da pegada de 600 por 600 mm; y para cima';
-const OBJETO = 'fogão velho de 4 bocas de 600 por 600 mm de pegada e 880 mm de altura, esmalte creme amarelado, pés aparentes e botões grandes';
+const ORIGEM = 'chão, no centro da pegada de 720 por 720 mm; y para cima';
+const OBJETO = 'fogão velho de 4 bocas de 720 por 720 mm de pegada e 880 mm de altura, esmalte creme amarelado, pés aparentes e botões grandes';
 const ALTURA = 880;
-const CRITERIOS = ['pegada diferente de 600 por 600 mm', 'cores fora da paleta v2', 'sem pés aparentes', 'quina viva à vista'];
+const CRITERIOS = ['pegada diferente de 720 por 720 mm', 'cores fora da paleta v2', 'sem pés aparentes', 'quina viva à vista'];
 const MATS = [['eletro-velho', '#DDD2B4'], ['eletro-velho-sombra', '#AE9F80'], ['carvao', '#2C2B2D']];
 const PARTES = [
   { nome: 'pe', forma: 'quatro pés cônicos de 90 mm', tecnica: 'lathe' },
@@ -169,7 +173,7 @@ const receita = {
   MATERIAIS: Object.fromEntries(MATS.map(([n, cor]) => [n, { tipo: 'liso', cor }])),
   ALIASES,
   TOPO: { origem: ORIGEM, frenteDaPeca: '+z' },
-  PLANO: { categoria: 'moveis', objeto: OBJETO, referencias: ['referencias/alvo.md'], escala: { medida: 'altura total', milimetros: ALTURA }, partes: PARTES, criteriosDeReprovacao: CRITERIOS },
+  PLANO: { categoria: 'moveis', objeto: OBJETO, referencias: ['referencias/alvo.md'], escala: { medida: 'altura total', milimetros: Math.round(ALTURA * 1.2) }, partes: PARTES, criteriosDeReprovacao: CRITERIOS },
   get PASSOS() { return gerarPassos(this.PARAMS); },
 };
 

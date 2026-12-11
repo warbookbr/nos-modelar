@@ -1,7 +1,9 @@
 /* jogo-cama-n2 — cama de madeira clara com cabeceira, colchão, travesseiro e manta (nível 2, rascunho, estilo v2).
  * Mesma pegada, origem e frente das jogo-cama-n1 e n3 (1.400 por 2.000 mm, cabeceira em -z). Quadro de madeira sobre quatro pés, cabeceira alta de 950 mm,
  * colchão creme, travesseiro largo e manta azul com a dobra em azul escuro. */
-const m = (mm) => mm / 1000;
+/* Escala do mobiliário do jogo: as medidas da TABELA e do texto abaixo são as do projeto, em mm; TABELA.escala (1,2) as leva ao tamanho final na conversão para metro, que fica só aqui. */
+let K = 1.2;
+const m = (mm) => (mm * K) / 1000;
 const CIMA = [0, 1, 0];
 const BAIXO = [0, -1, 0];
 const FRENTE = [0, 0, 1];
@@ -56,6 +58,7 @@ function gaiolaDaCaixa(cx, cy, cz, a, b, c, r, pn) {
 /* Monta os passos de uma peça pelos auxiliares: bloco (cubo de arestas arredondadas, y0 = face de baixo, x e z = centro), tubo (friso de seção redonda)
  * e cil (revolução). Tudo em milímetro; a conversão para metro fica aqui. */
 function construir(T) {
+  K = T.escala ?? 1;
   const passos = [];
   const aliases = [];
   let id = 0;
@@ -105,6 +108,7 @@ function construir(T) {
   return { passos, aliases };
 }
 export const TABELA = {
+  escala: 1.2,
   larg: 1400, prof: 2000,
   pe_alt: 100, pe_raio: 40, pe_x: 640,
   quadro_alt: 200, quadro_raio: 30, quadro_esp_cab: 50,
@@ -116,10 +120,10 @@ export const TABELA = {
 };
 const NOME = 'jogo-cama-n2';
 const DESC = 'cama de madeira clara com cabeceira alta, quadro sobre pés, colchão creme, travesseiro e manta azul dobrada';
-const ORIGEM = 'chão, no centro da pegada de 1.400 por 2.000 mm; y para cima';
-const OBJETO = 'cama de madeira clara de 1.400 por 2.000 mm de pegada com cabeceira de 950 mm, colchão, um travesseiro e manta azul';
+const ORIGEM = 'chão, no centro da pegada de 1.680 por 2.400 mm; y para cima';
+const OBJETO = 'cama de madeira clara de 1.680 por 2.400 mm de pegada com cabeceira de 950 mm, colchão, um travesseiro e manta azul';
 const ALTURA = 950;
-const CRITERIOS = ['pegada diferente de 1.400 por 2.000 mm', 'cores fora da paleta v2', 'sem cabeceira', 'cabeceira estofada', 'quina viva à vista'];
+const CRITERIOS = ['pegada diferente de 1.680 por 2.400 mm', 'cores fora da paleta v2', 'sem cabeceira', 'cabeceira estofada', 'quina viva à vista'];
 const MATS = [['madeira-clara', '#C49A72'], ['madeira', '#966A4A'], ['creme', '#E9E0CE'], ['branco-quente', '#F5F2EB'], ['azul', '#3D6FC4'], ['azul-escuro', '#2E4C80']];
 const PARTES = [
   { nome: 'pe', forma: 'quatro pés cônicos de 100 mm', tecnica: 'lathe' },
@@ -161,7 +165,7 @@ const receita = {
   MATERIAIS: Object.fromEntries(MATS.map(([n, cor]) => [n, { tipo: 'liso', cor }])),
   ALIASES,
   TOPO: { origem: ORIGEM, frenteDaPeca: '+z' },
-  PLANO: { categoria: 'moveis', objeto: OBJETO, referencias: ['referencias/alvo.md'], escala: { medida: 'altura total', milimetros: ALTURA }, partes: PARTES, criteriosDeReprovacao: CRITERIOS },
+  PLANO: { categoria: 'moveis', objeto: OBJETO, referencias: ['referencias/alvo.md'], escala: { medida: 'altura total', milimetros: Math.round(ALTURA * 1.2) }, partes: PARTES, criteriosDeReprovacao: CRITERIOS },
   get PASSOS() { return gerarPassos(this.PARAMS); },
 };
 

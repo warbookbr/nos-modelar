@@ -2,7 +2,9 @@
  * Mesma pegada, origem e frente da jogo-geladeira-n3 (750 por 700 mm, frente +z). y para cima, chão em y = 0, centro da pegada em x = 0 e z = 0.
  * Corpo e porta são um só volume gordinho de cantos bem arredondados (arredondarAresta de 120 mm nas arestas verticais e de cima), tampo limpo,
  * puxador curto e grosso de pontas arredondadas, pezinhos visíveis e um calço de madeira sob o pé da frente à esquerda como único desgaste. */
-const m = (mm) => mm / 1000;
+/* Escala do mobiliário do jogo: as medidas da TABELA e do texto abaixo são as do projeto, em mm; TABELA.escala (1,2) as leva ao tamanho final na conversão para metro, que fica só aqui. */
+let K = 1.2;
+const m = (mm) => (mm * K) / 1000;
 const CIMA = [0, 1, 0];
 const BAIXO = [0, -1, 0];
 const FRENTE = [0, 0, 1];
@@ -56,6 +58,7 @@ function gaiolaDaCaixa(cx, cy, cz, a, b, c, r) {
 }
 
 export const TABELA = {
+  escala: 1.2,
   largura: 750, prof_total: 700, prof_corpo: 640,
   corpo_y: 100, pe_altura: 118, pe_lado: 80, pe_recuo: 100, pe_raio: 30,
   calco_altura: 30, calco_lado: 120,
@@ -92,6 +95,7 @@ export const ALIASES = Object.entries(ARESTAS).flatMap(([id, a]) => {
 });
 
 export function gerarPassos(T) {
+  K = T.escala ?? 1;
   const D = derivar(T);
   const passos = [];
   const bloco = (id, larg, alt, prof, x, y, z) => {
@@ -133,14 +137,14 @@ const receita = {
   MATERIAIS,
   ALIASES,
   TOPO: {
-    origem: 'chão, no centro da pegada de 750 por 700 mm; y para cima',
+    origem: 'chão, no centro da pegada de 900 por 840 mm; y para cima',
     frenteDaPeca: '+z',
   },
   PLANO: {
     categoria: 'moveis',
-    objeto: 'geladeira antiga de 750 por 700 mm de pegada e cerca de 1,45 m de altura, uma porta, puxador curto e grosso, cantos bem arredondados',
+    objeto: 'geladeira antiga de 900 por 840 mm de pegada e cerca de 1,45 m de altura, uma porta, puxador curto e grosso, cantos bem arredondados',
     referencias: ['referencias/alvo.md'],
-    escala: { medida: 'altura total', milimetros: 1450 },
+    escala: { medida: 'altura total', milimetros: 1740 },
     partes: [
       { nome: 'corpo', forma: 'volume contínuo de 750 por 1350 por 640 mm (corpo e porta juntos), todas as arestas arredondadas em 220 mm, topo abaulado, tampo limpo', tecnica: 'cubo com arredondarAresta' },
       { nome: 'peTrasDireito', forma: 'perna escura de 80 por 100 mm', tecnica: 'cubo com arredondarAresta' },
@@ -150,7 +154,7 @@ const receita = {
       { nome: 'calco', forma: 'bloco de madeira sob o pé frontal esquerdo', tecnica: 'cubo com arredondarAresta' },
       { nome: 'puxador', forma: 'puxador horizontal grosso de pedra-clara de 140 por 60 por 60 mm, pontas arredondadas', tecnica: 'cubo com arredondarAresta' },
     ],
-    criteriosDeReprovacao: ['pegada diferente de 750 por 700 mm', 'cores fora da paleta v2', 'sem calço de madeira', 'quina viva à vista', 'grade, barra ou placa colada no tampo'],
+    criteriosDeReprovacao: ['pegada diferente de 900 por 840 mm', 'cores fora da paleta v2', 'sem calço de madeira', 'quina viva à vista', 'grade, barra ou placa colada no tampo'],
   },
   contatos: [
     { par: ['corpo', 'peTrasDireito'], motivo: 'o pé fica colado sob a face de baixo do corpo' },

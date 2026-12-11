@@ -13,10 +13,11 @@ export const TABELA = {
   janela_cx: 700, janela_larg: 1600, janela_peitoral: 900, janela_alt: 1200, moldura: 80,
   janB_cz: -1500, janB_larg: 800, janB_peitoral: 1200, janB_alt: 800,
   exp_cz: -1200, exp_larg: 1000, exp_alt: 2100, /* vão da ala de expansão na parede da direita */
-  banho_x: -1500, banho_z: -500, divisoria: 200, divisoria_alt: 1500,
-  banho_porta_cx: -2300, banho_porta_vao: 1000, batente: 100, banho_porta_alt: 2100, raio: 50, paineis: 3, raio_vao: 40, folha_esp: 60, piso_banho_esp: 30,
+  banho_x: -1170, banho_z: -120, divisoria: 200, divisoria_alt: 1100, /* banheiro de 1980 por 2280 entre as paredes (o mobiliário do jogo está 1,2 vez maior); divisórias de 1,1 m, num corte de casa de bonecas */
+  banho_porta_cx: -2140, banho_porta_vao: 1000, batente: 100, banho_porta_alt: 2100, raio: 50, paineis: 3, raio_vao: 40, folha_esp: 60, piso_banho_esp: 30,
   entrada_cx: 1800, entrada_larg: 1000, entrada_alt: 2100,
-  tv_x: 1100, tv_z: 200, cozinha_x: 1660, geladeira_x: 2700, fogao_x: 700, mesa_x: -300, mesa_z: 600, cama_x: -2250, cama_z: 1300, sofa_x: 2800, sofa_z: 200,
+  /* âncoras do mobiliário (centro da pegada, mm) e giro em y; mobiliário 1,2 vez maior, sem tocar as faixas de passagem de 0,8 m das portas e do vão da ala */
+  tv_x: -783, tv_z: -300, tv_rot: 90, cozinha_x: 2860, cozinha_z: 100, cozinha_rot: 270, geladeira_x: 1990, geladeira_z: -2060, fogao_x: 2840, fogao_z: -2120, mesa_x: 20, mesa_z: 1874, cama_x: -2030, cama_z: 1640, cama_rot: 90, sofa_x: 940, sofa_z: -300, sofa_rot: 270,
 };
 
 export function derivar(T) {
@@ -235,17 +236,17 @@ const receita = {
     origem: 'chão sob o centro da planta; y para cima',
     frenteDaPeca: '+z',
     /* O quarto número é o giro em y, em graus, que a peça encaixada recebe (o exportador grava no nó e em extras.rotY); a frente de cada peça é +z. */
-    'ancora-geladeira': [...ancora(TABELA.geladeira_x, -D0.iz + 400), 0],
-    'ancora-fogao': [...ancora(TABELA.fogao_x, -D0.iz + 400), 0],
+    'ancora-geladeira': [...ancora(TABELA.geladeira_x, TABELA.geladeira_z), 0],
+    'ancora-fogao': [...ancora(TABELA.fogao_x, TABELA.fogao_z), 0],
     'ancora-mesa': [...ancora(TABELA.mesa_x, TABELA.mesa_z), 0],
-    'ancora-cama': [...ancora(TABELA.cama_x, TABELA.cama_z), 0], /* cabeceira em -z, pé para a frente */
-    /* O sofá encosta na mureta da direita, entre a geladeira e a porta, longe das janelas, com o encosto em +x e a frente voltada para o centro da sala (-x): giro de 270 graus. */
-    'ancora-sofa': [...ancora(TABELA.sofa_x, TABELA.sofa_z), 270],
+    'ancora-cama': [...ancora(TABELA.cama_x, TABELA.cama_z), TABELA.cama_rot], /* girada 90 graus: cabeceira em -x, encostada na parede da esquerda, pé para +x */
+    /* O sofá fica solto no meio da sala, de frente para a TV (-x, giro de 270 graus), fora da faixa do vão da ala e da porta de entrada. */
+    'ancora-sofa': [...ancora(TABELA.sofa_x, TABELA.sofa_z), TABELA.sofa_rot],
     /* centro do vão da porta da ala de expansão, no plano do meio da parede da direita (x 3375); a ala é modelada alinhada ao mundo e sai para +x, então o giro é 0 */
     'ancora-expansao': [...ancora(D0.hx - D0.e / 2, TABELA.exp_cz), 0],
     /* móveis novos: a TV na sala, de frente para o sofá (a frente dela, +z, vira para +x com 90 graus; o sofá olha para -x); a cozinha na parede de trás entre o fogão e a geladeira; o banheiro, com tudo dentro, no centro do piso do banheiro (y 130) */
-    'ancora-tv': [...ancora(TABELA.tv_x, TABELA.tv_z), 90],
-    'ancora-cozinha': [...ancora(TABELA.cozinha_x, -D0.iz + 400), 0],
+    'ancora-tv': [...ancora(TABELA.tv_x, TABELA.tv_z), TABELA.tv_rot],
+    'ancora-cozinha': [...ancora(TABELA.cozinha_x, TABELA.cozinha_z), TABELA.cozinha_rot], /* na mureta da direita, de frente para -x */
     'ancora-banheiro': [...ancora((-D0.ix + (TABELA.banho_x - TABELA.divisoria / 2)) / 2, (-D0.iz + (TABELA.banho_z - TABELA.divisoria / 2)) / 2, y0 + TABELA.piso_banho_esp), 0],
     'ancora-porta': [...ancora(TABELA.entrada_cx, D0.hz), 0],
     /* Vãos para as peças de janela e porta do jogo: centro da base do vão, no plano do meio da parede. A frente da peça é o lado de fora (+z da peça): giro em y de 180 graus
@@ -253,6 +254,7 @@ const receita = {
     'ancora-janela-1': [...ancora(TABELA.janela_cx, -D0.hz + D0.e / 2, D0.yP + TABELA.janela_peitoral), 180],
     'ancora-janela-2': [...ancora(-D0.hx + D0.e / 2, TABELA.janB_cz, D0.yP + TABELA.janB_peitoral), 270],
     'ancora-porta-entrada': [...ancora(TABELA.entrada_cx, D0.hz - D0.e / 2), 0],
+    /* o vão da divisória do banheiro fica sem folha: a âncora marca o centro do vão, e o gerar-cena guarda a faixa de passagem dele */
     'ancora-porta-banheiro': [...ancora(TABELA.banho_porta_cx, TABELA.banho_z), 0],
     'ancora-telhado': [...ancora(0, 0, D0.yTopo), 0],
   },
