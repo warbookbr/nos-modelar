@@ -87,7 +87,7 @@ O GLB sem normais custa cerca de 25 bytes por triângulo mais uns 400 bytes por 
 
 ## Exceção de transparência
 
-A paleta v2 é toda opaca, com duas exceções: `tela-sombrite` (preto #111111, opacidade 0,55) e `plastico-estufa` (branco leitoso #EDEFEA, opacidade 0,6), ambos com metal zero, usados só pelas hortas n2 e n3 para que os canteiros apareçam através da cobertura. Na receita o material leva `mistura: 'transparente'` e `opacidade`, e o exportador grava `alphaMode` BLEND, o alfa no `baseColorFactor` e `doubleSided`. Nenhum outro material pode ter transparência.
+A paleta v2 é toda opaca, com duas exceções: `tela-sombreamento` (preto #111111, opacidade 0,55) e `plastico-estufa` (branco leitoso #EDEFEA, opacidade 0,6), ambos com metal zero, usados só pelas hortas n2 e n3 para que os canteiros apareçam através da cobertura. Na receita o material leva `mistura: 'transparente'` e `opacidade`, e o exportador grava `alphaMode` BLEND, o alfa no `baseColorFactor` e `doubleSided`. Nenhum outro material pode ter transparência.
 
 A cena de referência inteira deve ficar perto de 25 mil triângulos e 800 KB.
 

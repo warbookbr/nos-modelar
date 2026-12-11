@@ -175,7 +175,7 @@ function nivel(n) {
   }
   if (n === 'n3') {
     tufos3.forEach(add);
-    add({ id: 'horta', peca: 'horta-n2.glb', pos: [HORTA.x, 0, HORTA.z + 1.75], tamanho: [5.0, 2.27, 3.5], nota: 'horta de 5 por 3,5 m sob sombrite (x 2,5 a 7,5, z -11,75 a -8,25), origem no centro da borda da frente, horta-n2' });
+    add({ id: 'horta', peca: 'horta-n2.glb', pos: [HORTA.x, 0, HORTA.z + 1.75], tamanho: [5.0, 2.27, 3.5], nota: 'horta de 5 por 3,5 m sob tela de sombreamento (x 2,5 a 7,5, z -11,75 a -8,25), origem no centro da borda da frente, horta-n2' });
   }
   return out;
 }

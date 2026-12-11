@@ -1915,7 +1915,7 @@
     {
       "peca": "jogo-horta-n1",
       "receita": "procedural/pecas/jogo-horta-n1/receita.js",
-      "commit": "f3b4d4b3270a1de065a5ac8399d97bda73f17baa",
+      "commit": "f32caa8da90ac9b50893a9a1bc95b4bdc13f1a3a",
       "triangulos": 174,
       "kb": 9.21,
       "cores": [
@@ -1938,9 +1938,9 @@
     {
       "peca": "jogo-horta-n2",
       "receita": "procedural/pecas/jogo-horta-n2/receita.js",
-      "commit": "4598573a53672ddbc36bcf482f2090cc8770627f",
+      "commit": "f32caa8da90ac9b50893a9a1bc95b4bdc13f1a3a",
       "triangulos": 508,
-      "kb": 20.28,
+      "kb": 20.3,
       "cores": [
         "#111111",
         "#3A5A38",
@@ -1957,7 +1957,7 @@
         "estrutura",
         "mudas",
         "porta",
-        "sombrite",
+        "tela de sombreamento",
         "terra"
       ],
       "ancoras": []
@@ -1965,7 +1965,7 @@
     {
       "peca": "jogo-horta-n3",
       "receita": "procedural/pecas/jogo-horta-n3/receita.js",
-      "commit": "4598573a53672ddbc36bcf482f2090cc8770627f",
+      "commit": "f32caa8da90ac9b50893a9a1bc95b4bdc13f1a3a",
       "triangulos": 568,
       "kb": 21.78,
       "cores": [

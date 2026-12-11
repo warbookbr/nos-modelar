@@ -1,8 +1,8 @@
 /* Gerador das três hortas do jogo (rascunho fora dos gates). Medidas em mm, convertidas para metro num lugar só (m).
  * Pegadas diferentes por nível: n1 4 por 3 m, n2 5 por 3,5 m (5 m em x, a frente), n3 8 por 5 m (túnel de 8 m em x, arcos de 5 m em z). Origem no chão, no centro da borda da frente (z = 0 na frente, a peça cresce para -z); frente +z.
- * n1: três canteiros no chão, de tábua ou tijolo, com mudas. n2: estrutura de madeira coberta por inteiro de tela de sombrite (teto e as quatro laterais), com uma portinha na lateral esquerda (-x) e quatro canteiros vistos através da tela.
+ * n1: três canteiros no chão, de tábua ou tijolo, com mudas. n2: estrutura de madeira coberta por inteiro de tela de tela de sombreamento (teto e as quatro laterais), com uma portinha na lateral esquerda (-x) e quatro canteiros vistos através da tela.
  * n3: túnel de arcos escuros ao longo de x, plástico de estufa (translúcido) cobrindo tudo, inclusive as duas pontas em semicírculo, porta na ponta esquerda (-x) e quatro canteiros vistos através do plástico.
- * Os dois materiais translúcidos (tela-sombrite e plastico-estufa) são a única exceção de transparência do guia v2. */
+ * Os dois materiais translúcidos (tela-sombreamento e plastico-estufa) são a única exceção de transparência do guia v2. */
 import { caixa, passosDe, m } from './vizinha-base.js';
 
 export const TABELA = {
@@ -43,7 +43,7 @@ export function itens(nivel) {
     L.push(caixa('estrutura', 'madeira', [-hx, hx], [yv, y0 + H], [-p, 0], { forma: 'viga da frente' }), caixa('estrutura', 'madeira', [-hx, hx], [yv, y0 + H], [-T.prof, -T.prof + p], { forma: 'viga do fundo' }),
       caixa('estrutura', 'madeira', [-hx, -hx + p], [yv, y0 + H], [-T.prof + p, -p], { forma: 'viga da esquerda' }), caixa('estrutura', 'madeira', [hx - p, hx], [yv, y0 + H], [-T.prof + p, -p], { forma: 'viga da direita' }));
     /* a tela veste a estrutura por fora: teto e quatro laterais, com a face externa rente à pegada de 5 por 3,5 m */
-    const tela = (x, y, z, forma) => caixa('sombrite', 'tela-sombrite', x, y, z, { forma });
+    const tela = (x, y, z, forma) => caixa('tela de sombreamento', 'tela-sombreamento', x, y, z, { forma });
     L.push(tela([-hx, hx], [y0 + H, y0 + H + t], [-T.prof, 0], 'tela do teto'));
     L.push(tela([-hx, hx], [y0, y0 + H], [-t, 0], 'tela da frente'));
     L.push(tela([-hx, hx], [y0, y0 + H], [-T.prof, -T.prof + t], 'tela do fundo'));
@@ -115,13 +115,13 @@ export function passosMudas(it, id) {
   return [['lathe', { origemId: id, lados: 5, eixo: 'y', perfil: [[0, 0], [m(it.raio), 0], [0, m(it.alt)]], em: [m(it.x), m(it.y - 10), m(it.z)] }], ['parte', { nome: it.nome, sel }], ['material', { sel, usa: it.mat }], ['liso', { sel, angulo: 60 }]];
 }
 
-export const PALETA = { terra: '#76583F', madeira: '#966A4A', 'madeira-clara': '#C49A72', 'madeira-escura': '#634632', folha: '#4E7A47', 'folha-escura': '#3A5A38', carvao: '#2C2B2D', 'grama-clara': '#9DBB78', bege: '#D3C2A3', 'pedra-clara': '#CFCAC1', 'telha-escura': '#86453A', 'branco-quente': '#F5F2EB', 'tela-sombrite': '#111111', 'plastico-estufa': '#EDEFEA' };
+export const PALETA = { terra: '#76583F', madeira: '#966A4A', 'madeira-clara': '#C49A72', 'madeira-escura': '#634632', folha: '#4E7A47', 'folha-escura': '#3A5A38', carvao: '#2C2B2D', 'grama-clara': '#9DBB78', bege: '#D3C2A3', 'pedra-clara': '#CFCAC1', 'telha-escura': '#86453A', 'branco-quente': '#F5F2EB', 'tela-sombreamento': '#111111', 'plastico-estufa': '#EDEFEA' };
 /* os dois únicos materiais translúcidos do guia v2: mistura transparente com a opacidade da paleta (BLEND no glTF) */
-const TRANSLUCIDOS = { 'tela-sombrite': { mistura: 'transparente', opacidade: 0.55, metalicidade: 0 }, 'plastico-estufa': { mistura: 'transparente', opacidade: 0.6, metalicidade: 0 } };
+const TRANSLUCIDOS = { 'tela-sombreamento': { mistura: 'transparente', opacidade: 0.55, metalicidade: 0 }, 'plastico-estufa': { mistura: 'transparente', opacidade: 0.6, metalicidade: 0 } };
 
 const DESC = {
   1: ['horta simples: três canteiros de tábua e tijolo com mudas sobre placa de grama de 4 por 3 m', 'horta de 4 por 3 m com três canteiros simples no chão e mudas', 4000, 'pegada diferente de 4 por 3 m'],
-  2: ['horta sob sombrite: estrutura de madeira de 5 por 3,5 m coberta por inteiro de tela preta translúcida (teto e quatro laterais), com uma portinha na lateral esquerda, e quatro canteiros vistos através da tela', 'horta de 5 por 3,5 m (5 m em x, a frente) sob estrutura de madeira toda coberta de tela de sombreamento, portinha na lateral esquerda (-x) e quatro canteiros dentro', 5000, 'pegada diferente de 5 por 3,5 m'],
+  2: ['horta sob tela de sombreamento: estrutura de madeira de 5 por 3,5 m coberta por inteiro de tela preta translúcida (teto e quatro laterais), com uma portinha na lateral esquerda, e quatro canteiros vistos através da tela', 'horta de 5 por 3,5 m (5 m em x, a frente) sob estrutura de madeira toda coberta de tela de sombreamento, portinha na lateral esquerda (-x) e quatro canteiros dentro', 5000, 'pegada diferente de 5 por 3,5 m'],
   3: ['horta em estufa túnel de 8 m em x com arcos de 5 m de largura, plástico translúcido cobrindo inclusive as duas pontas em semicírculo, porta na ponta esquerda e quatro canteiros vistos através do plástico', 'estufa túnel de 8 por 5 m: arcos paralelos ao longo de x, plástico leitoso sobre tudo (pontas em semicírculo), porta na ponta esquerda (-x) e quatro canteiros dentro', 8000, 'pegada diferente de 8 por 5 m'],
 };
 
@@ -131,9 +131,9 @@ const CONTATOS = [
   [['canteiro', 'chao'], 'o canteiro apoia na placa'],
   [['canteiro', 'mudas'], 'as mudas das pontas encostam nas tábuas'],
   [['chao', 'estrutura'], 'os postes apoiam na placa'],
-  [['estrutura', 'sombrite'], 'a tela é fixada por fora dos postes e das vigas'],
-  [['chao', 'sombrite'], 'a tela das laterais desce até a placa'],
-  [['porta', 'sombrite'], 'os batentes da portinha encostam na tela da lateral esquerda'],
+  [['estrutura', 'tela de sombreamento'], 'a tela é fixada por fora dos postes e das vigas'],
+  [['chao', 'tela de sombreamento'], 'a tela das laterais desce até a placa'],
+  [['porta', 'tela de sombreamento'], 'os batentes da portinha encostam na tela da lateral esquerda'],
   [['chao', 'arcos'], 'os arcos apoiam na placa'],
   [['arcos', 'plastico'], 'o plástico veste os arcos por dentro'],
   [['chao', 'plastico'], 'a casca e as pontas de plástico apoiam na placa'],

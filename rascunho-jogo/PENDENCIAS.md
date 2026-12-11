@@ -79,4 +79,4 @@ Garagem n1: rachaduras trocadas por três faixas de mato de 60 mm (`grama` e `fo
 
 ## Materiais translúcidos das hortas (rodada de 2026-12-11)
 
-- `tela-sombrite` (opacidade 0,55) e `plastico-estufa` (opacidade 0,6) são os dois únicos materiais com transparência da paleta v2 (exceção registrada no guia). Na homologação isso precisa de plano de material, conforme o CLAUDE.md: "PBR e paleta nova, só com plano". Até lá ficam no rascunho.
+- `tela-sombreamento` (opacidade 0,55) e `plastico-estufa` (opacidade 0,6) são os dois únicos materiais com transparência da paleta v2 (exceção registrada no guia). Na homologação isso precisa de plano de material, conforme o CLAUDE.md: "PBR e paleta nova, só com plano". Até lá ficam no rascunho.
