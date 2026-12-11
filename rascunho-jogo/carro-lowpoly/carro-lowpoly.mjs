@@ -32,7 +32,7 @@ export const PADROES = {
   estreitamentoFrente: 80, estreitamentoTras: 60,
   rodaDiametro: 600, rodaLargura: 200, rodaLados: 16, rodaChanfro: null, folgaDaRoda: 40, raioDoArco: null, arcoLados: 12,
   estiloDaRoda: 'aco', aroRaio: null, rodaRaios: null, cuboRaio: null, cuboLados: 12, pneuFaceExterna: null,
-  paraChoqueAltura: 135, alturaParaChoqueBaixo: null, paraChoqueSalienciaFrente: 50, paraChoqueSalienciaTras: 50, paraChoqueFrenteGiro: 0,
+  paraChoqueAltura: 135, paraChoqueDobra: 150, alturaParaChoqueBaixo: null, paraChoqueSalienciaFrente: 50, paraChoqueSalienciaTras: 50, paraChoqueFrenteGiro: 0,
   farolX0: null, farolX1: null, farolAltura: 110, farolY1: null, farolEsp: 5, farolMoldura: 12, piscaLargura: 60, chanfroDoNariz: 0,
   lanternaX0: null, lanternaX1: null, lanternaAltura: 110, lanternaY1: null, lanternaEsp: 12,
   extras: { retrovisores: true, grade: false, paraLamas: false, tomadaDeAr: false, bagageiro: false, capo: false },
@@ -100,7 +100,7 @@ const zNaReta = (a, b, y) => prolongar(a, b, y)[0];
 const semRepetidos = (l) => l.filter((p, i) => i === 0 || Math.hypot(p[0] - l[i - 1][0], p[1] - l[i - 1][1]) > 1e-6);
 
 /** Pontos do arco da roda no perfil lateral, de trás para a frente, do plano da base ao plano da base. */
-function arcoDaRoda(zc, R, Rarc, yb, lados) {
+export function arcoDaRoda(zc, R, Rarc, yb, lados) {
   const yc = R;
   const d = Math.asin(Math.max(-1, Math.min(1, (yb - yc) / Rarc)));
   const pts = [];
@@ -340,6 +340,7 @@ export function resolverCarro(entrada = {}) {
   const yLanternaTopo = P.lanternaY1 ?? perfil.yTampaTopo - 50;
   const yLanternaBase = yLanternaTopo - P.lanternaAltura;
   const pcBaixo = P.alturaParaChoqueBaixo ?? soleira;
+  if (!(P.paraChoqueDobra >= 80 && P.paraChoqueDobra <= 380)) erros.push(`paraChoqueDobra (${P.paraChoqueDobra} mm) fora da faixa 80 a 380 mm`);
   const pcTopo = pcBaixo + P.paraChoqueAltura;
   if (!(P.paraChoqueAltura >= 60 && P.paraChoqueAltura <= 400)) erros.push(`paraChoqueAltura (${P.paraChoqueAltura} mm) fora da faixa 60 a 400 mm`);
   for (const k of ['paraChoqueSalienciaFrente', 'paraChoqueSalienciaTras']) if (!(P[k] >= 10 && P[k] <= 150)) erros.push(`${k} (${P[k]} mm) fora da faixa 10 a 150 mm`);
@@ -362,10 +363,12 @@ export function resolverCarro(entrada = {}) {
   if (extras.bagageiro) {
     const b = extras.bagageiro;
     if (perfil.queda > 0) erros.push(`bagageiro precisa de teto plano, e quedaDoTeto é ${perfil.queda} mm`);
-    const d0 = b.inicio ?? perfil.tetoInicio + 150;
-    const d1 = b.fim ?? perfil.tetoFimD - 150;
+    const mLat = b.margemLateral ?? 70;
+    const mLon = b.margemLongitudinal ?? 100;
+    const d0 = b.inicio ?? perfil.tetoInicio + mLon;
+    const d1 = b.fim ?? perfil.tetoFimD - mLon;
     if (b.cor) { const r = resolverCor(b.cor); if (!r) erros.push(`cor '${b.cor}' (extras.bagageiro.cor) não está na paleta`); else C.cor.bagageiro = r; }
-    C.bagageiro = { d0, d1, z0: C0 / 2 - d1, z1: C0 / 2 - d0, travessas: b.travessas ?? 3, x: b.x ?? perfil.meiaLarguraTeto - 90, tubo: b.tubo ?? 30, elevacao: b.elevacao ?? 60, pes: b.pes ?? 3, cor: b.cor };
+    C.bagageiro = { d0, d1, z0: C0 / 2 - d1, z1: C0 / 2 - d0, travessas: b.travessas ?? 3, x: b.x ?? perfil.meiaLarguraTeto - mLat - (b.tubo ?? 30) / 2, tubo: b.tubo ?? 30, elevacao: b.elevacao ?? 70, pes: b.pes ?? 3, cor: b.cor };
     if (!(d1 - d0 > 300)) erros.push(`bagageiro com menos de 300 mm de comprimento (de ${Math.round(d0)} a ${Math.round(d1)} mm da frente): o teto plano é curto`);
     if (d0 < perfil.tetoInicio + 20 || d1 > perfil.tetoFimD - 20) erros.push(`bagageiro (de ${Math.round(d0)} a ${Math.round(d1)} mm da frente) fora do teto plano (de ${Math.round(perfil.tetoInicio)} a ${Math.round(perfil.tetoFimD)} mm)`);
     if (!(C.bagageiro.x > 100 && C.bagageiro.x <= perfil.meiaLarguraTeto - 20)) erros.push(`bagageiro.x (${Math.round(C.bagageiro.x)} mm) fora do teto (meia largura do teto ${Math.round(perfil.meiaLarguraTeto)} mm)`);
@@ -596,6 +599,20 @@ function planta(C, Lw, mid, comTraseira = true) {
   return espelhar([...f, ...t].map(([z, x]) => [x, z]));
 }
 
+/** Meia largura (mm) da planta da carroceria em z (mm): a mesma curva de `planta`, limitada à meia largura do corpo; fora das pontas vale a largura da ponta. */
+export function meiaLarguraDaPlanta(C, z) {
+  const { zF, zT, wN, wT, L } = C;
+  const mid = L + 60;
+  const nz = 380;
+  const pts = [[zT, wT], [zT + 110, wT + 0.6 * (mid - wT)], [zT + nz, mid], [zF - nz, mid], [zF - 110, wN + 0.6 * (mid - wN)], [zF, wN]];
+  if (z <= pts[0][0]) return wT;
+  if (z >= pts[pts.length - 1][0]) return wN;
+  for (let i = 1; i < pts.length; i += 1) {
+    if (z <= pts[i][0]) { const [z0, x0] = pts[i - 1]; const [z1, x1] = pts[i]; return Math.min(L, x0 + ((x1 - x0) * (z - z0)) / (z1 - z0)); }
+  }
+  return wN;
+}
+
 /** As formas em milímetro: cada uma com `nome`, `material` (chave da cor), `tipo` e as medidas. */
 function derivarFormas(C) {
   const { P, perfil: V, L, Lf, zF, zT, zFrente, zTras, R, Rarc, soleira, soleiraTras, cintura, capo, altura, cor } = C;
@@ -716,24 +733,50 @@ function derivarFormas(C) {
     const sal = frente ? P.paraChoqueSalienciaFrente : P.paraChoqueSalienciaTras;
     const meio = L + 60;
     const nz = 380;
+    /* meia largura da planta da carroceria a d mm da ponta (a mesma curva de `planta`); o para-choque nunca fica mais largo que ela na mesma posição, só avança `sal` mm além do plano da ponta com a largura da ponta */
     const larguraEm = (d) => Math.min(L, d <= 110 ? w0 + ((0.6 * (meio - w0)) * d) / 110 : w0 + 0.6 * (meio - w0) + ((0.4 * (meio - w0)) * (d - 110)) / (nz - 110));
     const borda = frente ? zFrente + Math.sqrt(Math.max(0, Rarc * Rarc - (soleira - R) ** 2)) : zTras - Math.sqrt(Math.max(0, Rarc * Rarc - (soleiraTras - R) ** 2));
-    const dFim = Math.max(80, Math.min(nz, (frente ? z0 - borda : borda - z0) - 30));
-    const meia = [[larguraEm(0), z0 + sinal * sal]];
-    if (dFim > 130) meia.push([larguraEm(110), z0 - sinal * 110 + sinal * sal * 0.6]);
-    meia.push([larguraEm(dFim), z0 - sinal * dFim], [larguraEm(dFim) - 20, z0 - sinal * dFim], [larguraEm(0) - 20, z0 - sinal * 20]);
+    const dFim = Math.max(80, Math.min(nz, P.paraChoqueDobra, (frente ? z0 - borda : borda - z0) - 30));
+    const dQuina = (110 * (L - w0)) / (0.6 * (meio - w0));
+    const ds = [0, ...(dQuina > 0 && dQuina < Math.min(110, dFim) ? [dQuina] : []), ...(dFim > 110 ? [110] : []), dFim];
+    const meia = [[w0, z0 + sinal * sal], ...ds.map((d) => [larguraEm(d), z0 - sinal * d])];
+    meia.push([larguraEm(dFim) - 20, z0 - sinal * dFim], [w0 - 20, z0 - sinal * 20]);
     return espelhar(meia);
   };
+  /* fundo da carroceria em z: o menor y em que o perfil lateral cruza esse z (fora do perfil vale o da ponta) */
+  const fundoDoCorpo = (z) => {
+    const zc = Math.min(zF, Math.max(zT, z));
+    let menor = Infinity;
+    for (let i = 0; i < V.lado.length; i += 1) {
+      const [za, ya] = V.lado[i];
+      const [zb, yb] = V.lado[(i + 1) % V.lado.length];
+      if (za === zb || (zc < Math.min(za, zb)) || (zc > Math.max(za, zb))) continue;
+      menor = Math.min(menor, ya + ((yb - ya) * (zc - za)) / (zb - za));
+    }
+    return menor;
+  };
+  /* a faixa é a planta (prisma em y) cortada por um perfil lateral que segue o fundo da carroceria: a base nunca fica abaixo do fundo do corpo naquele z e não sobra fresta, e a altura é a mesma em todo z */
   const pcAlt = P.paraChoqueAltura;
-  const pcBaixoTras = C.pcBaixo + (soleiraTras - soleira);
-  formas.push({
-    nome: 'paraChoqueFrente', tipo: 'prisma', material: mat('paraChoques'), giro: P.paraChoqueFrenteGiro ? { graus: P.paraChoqueFrenteGiro, pivoY: C.pcBaixo + pcAlt / 2 } : null,
-    solido: prismaY(faixaDoParaChoque(true), C.pcBaixo, C.pcBaixo + pcAlt),
+  const perfilLateralDaFaixa = (frente, base0) => {
+    const sinal = frente ? 1 : -1;
+    const z0 = frente ? zF : zT;
+    const sal = frente ? P.paraChoqueSalienciaFrente : P.paraChoqueSalienciaTras;
+    const dfim = Math.max(80, Math.min(380, P.paraChoqueDobra, (frente ? zF - (zFrente + Math.sqrt(Math.max(0, Rarc * Rarc - (soleira - R) ** 2))) : (zTras - Math.sqrt(Math.max(0, Rarc * Rarc - (soleiraTras - R) ** 2))) - zT) - 30));
+    const zIni = z0 - sinal * (dfim + 10);
+    const zFim = z0 + sinal * (sal + 10);
+    const [za, zb] = zIni < zFim ? [zIni, zFim] : [zFim, zIni];
+    const zs = [...new Set([za, zb, z0, ...V.lado.map(([z]) => z).filter((z) => z > za && z < zb)])].sort((x, y) => x - y);
+    const todos = zs.map((z) => [z, Math.max(base0, fundoDoCorpo(z))]);
+    /* tira os pontos que ficam a menos de 1,5 mm da curva, para não pesar o arquivo */
+    const baixo = simplificar(todos, 1.5);
+    return [...baixo, ...[...baixo].reverse().map(([z, y]) => [z, y + pcAlt])];
+  };
+  const faixaDeParaChoque = (nome, frente, base0, giro) => ({
+    nome, tipo: 'vistas', material: mat('paraChoques'), giro,
+    solidos: [prismaY(faixaDoParaChoque(frente), 0, Y1), prismaX(perfilLateralDaFaixa(frente, base0))],
   });
-  formas.push({
-    nome: 'paraChoqueTras', tipo: 'prisma', material: mat('paraChoques'),
-    solido: prismaY(faixaDoParaChoque(false), pcBaixoTras, pcBaixoTras + pcAlt),
-  });
+  formas.push(faixaDeParaChoque('paraChoqueFrente', true, C.pcBaixo, P.paraChoqueFrenteGiro ? { graus: P.paraChoqueFrenteGiro, pivoY: C.pcBaixo + pcAlt / 2 } : null));
+  formas.push(faixaDeParaChoque('paraChoqueTras', false, C.pcBaixo + (soleiraTras - soleira), null));
 
   /* faróis, grade e lanternas */
   /* faróis embutidos: moldura rente à face, lente que sai 2 mm da moldura e pisca no lado de fora */
