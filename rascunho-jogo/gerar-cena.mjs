@@ -170,7 +170,7 @@ function nivel(n) {
   }
   if (n === 'n3') {
     tufos3.forEach(add);
-    add({ id: 'horta', peca: 'horta-n1.glb', pos: [HORTA.x, 0, HORTA.z], tamanho: [6.0, 0.54, 4.0], nota: 'horta de 6 por 4 m (x 2 a 8, z -12 a -8), no fundo à direita, horta-n1' });
+    add({ id: 'horta', peca: 'horta-n2.glb', pos: [HORTA.x, 0, HORTA.z + 2], tamanho: [6.0, 2.27, 4.0], nota: 'horta de 6 por 4 m sob sombrite (x 2 a 8, z -12 a -8), origem no centro da borda da frente, horta-n2' });
   }
   return out;
 }
@@ -194,7 +194,7 @@ const carrosViz = [
   { id: 'carro-vizinho-2', peca: 'carro-vizinho-2.glb', pos: [-26.75, 0.14, -8.6], rotY: 0, tamanho: [1.94, 1.52, 4.4], nota: 'dentro da garagem aberta da vizinha chique 2 (garagem local x -8,2 a -3,0 e z -8,7 a -3,0; piscina em x 4,6 a 9,6)', grupo: 'vizinhos' },
 ];
 cena.itens = [...L.n1, ...sem, ...carrosViz];
-const nomeNivel = { n1: 'terreno pequeno: 12 por 14 m, cerca com portão de pedestre e portão de carro, pátio com o carro, terra batida ao redor (baldio), sem árvore', n2: 'o terreno cresce para o lado: 20 por 14 m; garagem (garagem-n1) com entrada de carro reta até um portão novo (x 6 a 9), o portão antigo vira cerca e o pátio vira grama; muda de árvore (arvore-n1)', n3: 'o terreno cresce para o fundo: 20 por 22 m, alinhado ao fundo das vizinhas chiques; horta (horta-n1) no fundo à direita, garagem de alvenaria (garagem-n2), árvore (arvore-n2) e espaço livre atrás da casa para a expansão (cômodo de 3,5 por 4,5 m)' };
+const nomeNivel = { n1: 'terreno pequeno: 12 por 14 m, cerca com portão de pedestre e portão de carro, pátio com o carro, terra batida ao redor (baldio), sem árvore', n2: 'o terreno cresce para o lado: 20 por 14 m; garagem (garagem-n1) com entrada de carro reta até um portão novo (x 6 a 9), o portão antigo vira cerca e o pátio vira grama; muda de árvore (arvore-n1)', n3: 'o terreno cresce para o fundo: 20 por 22 m, alinhado ao fundo das vizinhas chiques; horta (horta-n2) no fundo à direita, garagem de alvenaria (garagem-n2), árvore (arvore-n2) e espaço livre atrás da casa para a expansão (cômodo de 3,5 por 4,5 m)' };
 /* a ala e as peças dela, postas pelas âncoras (o nível da casa da cena: 1 nas cenas n1 e n2, 2 na n3) */
 function itensAla(cn) {
   const g = `ala-n${cn}.glb`; const p = posAla(cn); const o = [{ id: 'ala', peca: g, pos: p, rotY: 0, tamanho: glb(g).tam, grupo: 'casa' }];
