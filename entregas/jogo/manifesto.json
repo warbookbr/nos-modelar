@@ -2603,9 +2603,9 @@
     {
       "peca": "jogo-sofa-n1",
       "receita": "procedural/pecas/jogo-sofa-n1/receita.js",
-      "commit": "46121a42e08d89bfd3b0826146fc789fa0f7c033",
-      "triangulos": 300,
-      "kb": 14.96,
+      "commit": "0693e3677be2b440625c6c9a36d0d5aee70f17d6",
+      "triangulos": 324,
+      "kb": 15.06,
       "cores": [
         "#2C2B2D",
         "#634632",
@@ -2614,8 +2614,7 @@
         "#966A4A",
         "#B05E48",
         "#D3C2A3",
-        "#E9E0CE",
-        "#F5F2EB"
+        "#E9E0CE"
       ],
       "partes": [
         "almofada",

@@ -158,7 +158,7 @@ export function sofaItens(n) {
   const o = [];
   const topo = (r = 25) => ({ arr: [[0, 1, 1], [0, 1, -1]], r });
   if (n === 1) {
-    /* sofá velho de dois lugares (1600 por 850, exceção à pegada dos outros níveis): braços e encosto boleados, assento direito afundado, rasgos com espuma clara no assento e no braço direito e um remendo de outra cor no assento esquerdo; sem manta */
+    /* sofá velho de dois lugares (1600 por 850, exceção à pegada dos outros níveis): braços e encosto boleados, assento direito afundado, remendos de outra cor no canto do assento esquerdo e no braço direito e um rasgo irregular com espuma clara no encosto; sem manta */
     for (const x of [-760, 720]) for (const z of [-385, 345]) o.push(c('pé', 'madeira-escura', [x, x + 40], [0, 70], [z, z + 40], { forma: 'pé de madeira' }));
     o.push(c('base', 'terra', [-800, 800], [70, 300], [-425, 425], { forma: 'caixa do sofá', arr: [[0, -1, 1], [1, -1, 0], [-1, -1, 0]], r: 40 }));
     o.push(c('encosto', 'terra', [-680, 680], [300, 800], [-425, -215], { forma: 'encosto boleado, mais alto que o assento', arr: [[0, 1, 1], [0, 1, -1]], r: 95 }));
@@ -167,12 +167,15 @@ export function sofaItens(n) {
     o.push(c('assento', 'madeira', [-680, -10], [300, 410], [-215, 425], { forma: 'almofada do assento esquerdo', ...topo(45) }));
     o.push(c('assento', 'madeira', [10, 680], [300, 345], [-215, 425], { forma: 'assento da direita, afundado', ...topo(30) }));
     o.push(c('almofada', 'telha-escura', [-640, -380], [410, 670], [-205, -105], { forma: 'almofada de encosto caída para o lado' }));
-    o.push(c('remendo', 'bege', [-520, -250], [410, 414], [120, 340], { forma: 'remendo de pano claro no assento esquerdo' }));
-    o.push(c('remendo', 'telha', [-500, -270], [414, 417], [140, 320], { forma: 'pano do remendo, de outra cor' }));
-    o.push(c('espuma', 'branco-quente', [140, 520], [345, 349], [-10, 260], { forma: 'espuma clara aparecendo pelo rasgo do assento afundado' }));
-    o.push(c('rasgo', 'carvao', [180, 480], [349, 351], [110, 140], { forma: 'rasgo escuro no pano do assento' }));
-    o.push(c('espuma', 'creme', [800, 804], [380, 540], [-220, 120], { forma: 'espuma clara aparecendo pelo rasgo do braço direito' }));
-    o.push(c('rasgo', 'carvao', [804, 806], [440, 470], [-190, 90], { forma: 'rasgo escuro no pano do braço direito' }));
+    /* remendos pequenos (12 a 18 cm finais) onde o uso gasta: canto do assento junto ao braço e lateral do braço direito perto da quina de cima; rasgo irregular no encosto com a espuma aparecendo */
+    o.push(c('remendo', 'bege', [-630, -510], [410, 414], [255, 375], { forma: 'remendo de pano claro no canto do assento esquerdo, junto ao braço' }));
+    o.push(c('remendo', 'telha', [-618, -522], [414, 417], [267, 363], { forma: 'pano do remendo, de outra cor' }));
+    o.push(c('remendo', 'bege', [800, 804], [412, 522], [300, 420], { forma: 'remendo de pano claro na lateral do braço direito, perto da quina de cima' }));
+    o.push(c('remendo', 'telha', [804, 807], [424, 510], [312, 408], { forma: 'pano do remendo do braço, de outra cor' }));
+    o.push(c('espuma', 'creme', [215, 335], [600, 645], [-215, -211], { forma: 'espuma clara aparecendo pelo rasgo do encosto' }));
+    o.push(c('espuma', 'creme', [245, 310], [565, 690], [-215, -211], { forma: 'espuma clara aparecendo pelo rasgo do encosto' }));
+    o.push(c('rasgo', 'carvao', [225, 300], [632, 640], [-211, -209], { forma: 'rasgo irregular escuro no pano do encosto' }));
+    o.push(c('rasgo', 'carvao', [270, 296], [590, 632], [-211, -209], { forma: 'rasgo irregular escuro no pano do encosto' }));
   } else if (n === 2) {
     /* sofá de tecido simples de 3 lugares: encosto e braços retos, três almofadas de assento e duas de apoio */
     for (const x of [-940, 900]) for (const z of [-400, 360]) o.push(c('pé', 'madeira', [x, x + 40], [0, 90], [z, z + 40], { forma: 'pé de madeira' }));
@@ -200,7 +203,7 @@ export function sofaItens(n) {
 }
 
 const feitas = {
-  sofa: { itens: sofaItens, desc: ['sofá velho de dois lugares, boleado, com assento afundado, rasgos e remendos', 'sofá de tecido de 3 lugares', 'sofá com chaise à direita'], escala: ['largura', 2000], objeto: 'sofá de 2000 por 900 mm' },
+  sofa: { itens: sofaItens, desc: ['sofá velho de dois lugares, boleado, com assento afundado, remendos e um rasgo', 'sofá de tecido de 3 lugares', 'sofá com chaise à direita'], escala: ['largura', 2000], objeto: 'sofá de 2000 por 900 mm' },
   tv: { itens: tvItens, desc: ['TV de tubo pequena num rack simples de madeira escura', 'tela fina num rack baixo de madeira', 'tela grande em painel de madeira sobre um console branco'], escala: ['largura', 1200], objeto: 'TV com rack de 1200 por 440 mm' },
   cozinha: { itens: cozinhaItens, desc: ['pia de inox simples num armário de aço gasto', 'armário de madeira com porta, três gavetas e pia', 'bancada de pedra com armários planejados brancos e gavetas'], escala: ['largura', 1200], objeto: 'balcão de pia de 1200 por 600 mm' },
   banheiro: { itens: banheiroItens, desc: ['vaso, pia, toalheiro, papel e lixeira, sem box', 'vaso, pia, toalheiro, papel, lixeira e box com cortina', 'vaso, pia com gabinete, toalheiro, papel, lixeira e box de vidro'], escala: ['profundidade', 1900], objeto: 'banheiro de 1650 por 1900 mm com todas as louças e o box' },
