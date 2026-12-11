@@ -1591,18 +1591,22 @@
     {
       "peca": "jogo-horta-n1",
       "receita": "procedural/pecas/jogo-horta-n1/receita.js",
-      "commit": "95fa1796d4e0fc7e1f1f498fb4476364bada6824",
-      "triangulos": 144,
-      "kb": 5.7,
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 174,
+      "kb": 9.21,
       "cores": [
+        "#3A5A38",
         "#4E7A47",
         "#76583F",
-        "#966A4A"
+        "#86453A",
+        "#966A4A",
+        "#9DBB78",
+        "#C49A72"
       ],
       "partes": [
+        "canteiro",
         "chao",
-        "moldura",
-        "plantas",
+        "mudas",
         "terra"
       ],
       "ancoras": []
@@ -1610,19 +1614,25 @@
     {
       "peca": "jogo-horta-n2",
       "receita": "procedural/pecas/jogo-horta-n2/receita.js",
-      "commit": "95fa1796d4e0fc7e1f1f498fb4476364bada6824",
-      "triangulos": 516,
-      "kb": 12.02,
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 412,
+      "kb": 16.91,
       "cores": [
+        "#2C2B2D",
         "#3A5A38",
         "#4E7A47",
+        "#634632",
         "#76583F",
-        "#966A4A"
+        "#966A4A",
+        "#C49A72",
+        "#D3C2A3"
       ],
       "partes": [
+        "canteiro",
         "chao",
-        "moldura",
-        "plantas",
+        "estrutura",
+        "mudas",
+        "sombrite",
         "terra"
       ],
       "ancoras": []
@@ -1630,24 +1640,27 @@
     {
       "peca": "jogo-horta-n3",
       "receita": "procedural/pecas/jogo-horta-n3/receita.js",
-      "commit": "95fa1796d4e0fc7e1f1f498fb4476364bada6824",
-      "triangulos": 564,
-      "kb": 14.74,
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 660,
+      "kb": 24.65,
       "cores": [
         "#2C2B2D",
-        "#3D6FC4",
+        "#3A5A38",
         "#4E7A47",
-        "#634632",
         "#76583F",
-        "#CF9CA6"
+        "#966A4A",
+        "#C49A72",
+        "#CFCAC1",
+        "#F5F2EB"
       ],
       "partes": [
-        "aspersor",
+        "arcos",
+        "canteiro",
         "chao",
-        "moldura",
-        "plantas",
-        "terra",
-        "tubo"
+        "mudas",
+        "plastico",
+        "porta",
+        "terra"
       ],
       "ancoras": []
     },
