@@ -172,10 +172,10 @@ export function sofaItens(n) {
     o.push(c('remendo', 'telha', [-618, -522], [414, 417], [267, 363], { forma: 'pano do remendo, de outra cor' }));
     o.push(c('remendo', 'bege', [800, 804], [412, 522], [300, 420], { forma: 'remendo de pano claro na lateral do braço direito, perto da quina de cima' }));
     o.push(c('remendo', 'telha', [804, 807], [424, 510], [312, 408], { forma: 'pano do remendo do braço, de outra cor' }));
-    o.push(c('espuma', 'creme', [215, 335], [600, 645], [-215, -211], { forma: 'espuma clara aparecendo pelo rasgo do encosto' }));
-    o.push(c('espuma', 'creme', [245, 310], [565, 690], [-215, -211], { forma: 'espuma clara aparecendo pelo rasgo do encosto' }));
-    o.push(c('rasgo', 'carvao', [225, 300], [632, 640], [-211, -209], { forma: 'rasgo irregular escuro no pano do encosto' }));
-    o.push(c('rasgo', 'carvao', [270, 296], [590, 632], [-211, -209], { forma: 'rasgo irregular escuro no pano do encosto' }));
+    o.push(c('espuma', 'bege', [215, 335], [600, 645], [-215, -211], { forma: 'espuma clara aparecendo pelo rasgo do encosto' }));
+    o.push(c('espuma', 'bege', [245, 310], [565, 690], [-215, -211], { forma: 'espuma clara aparecendo pelo rasgo do encosto' }));
+    o.push(c('rasgo', 'madeira-escura', [225, 300], [632, 640], [-211, -209], { forma: 'rasgo irregular escuro no pano do encosto' }));
+    o.push(c('rasgo', 'madeira-escura', [270, 296], [590, 632], [-211, -209], { forma: 'rasgo irregular escuro no pano do encosto' }));
   } else if (n === 2) {
     /* sofá de tecido simples de 3 lugares: encosto e braços retos, três almofadas de assento e duas de apoio */
     for (const x of [-940, 900]) for (const z of [-400, 360]) o.push(c('pé', 'madeira', [x, x + 40], [0, 90], [z, z + 40], { forma: 'pé de madeira' }));
