@@ -79,9 +79,6 @@ x jogo-garagem-n3 garagem-n3 900,35
 x jogo-arvore-n1 arvore-n1 200,8
 x jogo-arvore-n2 arvore-n2 400,15
 x jogo-arvore-n3 arvore-n3 700,25
-x jogo-horta-n1 horta-n1 200,8
-x jogo-horta-n2 horta-n2 600,18
-x jogo-horta-n3 horta-n3 700,22
 x jogo-casa-jogador-tampa-n1 casa-jogador-tampa-n1 300,12
 x jogo-casa-jogador-tampa-n2 casa-jogador-tampa-n2 300,12
 x jogo-casa-jogador-tampa-n3 casa-jogador-tampa-n3 300,12
@@ -98,3 +95,8 @@ x jogo-banheiro-n1 banheiro-n1 600,22
 x jogo-banheiro-n2 banheiro-n2 600,22
 x jogo-banheiro-n3 banheiro-n3 600,22
 x jogo-patio-placa-lisa patio-placa-lisa 100,6
+# hortas: a origem é a da receita (centro da borda da frente, z = 0 na frente), então sem --origem=chao, que recentraria a caixa
+xh() { node tools/modelar/exportar-gltf.mjs procedural/pecas/$1/receita.js --paleta=$P --orcamento=$3 --frente=+z --sem-normais=quebras --saida=entregas/jogo/$2.glb --manifesto=entregas/jogo/manifesto.json | tail -1; }
+xh jogo-horta-n1 horta-n1 700,25
+xh jogo-horta-n2 horta-n2 700,25
+xh jogo-horta-n3 horta-n3 700,25
