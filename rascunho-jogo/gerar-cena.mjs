@@ -31,6 +31,8 @@ const PORTAO_PED = -0.5; /* centro, em x: o caminho de pedra chega aqui */
 const PORTAO_CARRO = { n1: -7.5, n2: 7.5, n3: 7.5 }; /* vão de 3 m: de -9 a -6 no n1; de 6 a 9 do n2 em diante */
 const CASA = { x: -4.5, z: -2.4 }; /* 1,85 m mais para a frente que antes (-4,25) */
 const PORTA_X = CASA.x + 1.8;
+const PLACA_N2 = [3.4, 0.03, 6.8]; /* terreno baldio da direita, a 1,2 m da calçada (z 8) */
+const PLACA_N3 = [1.2, 0.03, -7.0]; /* terreno baldio de trás, a 1 m da cerca dos fundos (z -6), à direita da casa para a câmera enxergar */
 const GARAGEM = { x: 7.5, z: -2.0 }; /* 4 por 6 m: x 5,5 a 9,5, z -5 a 1, abre para +z */
 const ARVORE = [3.85, 5.5]; /* tronco; a árvore do nível 2 (2,9 m de largura) fica a 0,55 m da entrada de carro (x 6 a 9) e a 1 m da cerca da frente */
 const HORTA = { x: 5, z: -10 }; /* 5 por 3,5 m: x 2,5 a 7,5, z -11,75 a -8,25 */
@@ -158,6 +160,9 @@ function nivel(n) {
   add({ id: 'arbusto-2', peca: 'arbusto.glb', pos: [-5.5, 0, 0.9], tamanho: [0.9, 0.7, 0.9] });
   baldioTodos.filter((b) => !dentro(cfg, b.pos[0], b.pos[2])).forEach(add);
   tufos1.forEach(add);
+  /* placa "À VENDA" na área da próxima expansão: o jogo usa a placa como ponto de toque que abre a compra da expansão; virada para a câmera (rotY 45, câmera a 45° de azimute); a do n1 sai no n2 e a do n2 sai no n3 */
+  if (n === 'n1') add({ id: 'placa-a-venda-expansao-n2', peca: 'placa-a-venda.glb', pos: PLACA_N2, rotY: 45, tamanho: glb('placa-a-venda.glb').tam, nota: 'ponto de toque que abre a compra da expansão n2 (terreno da direita, x 2 a 10); perto da calçada, sobre o terreno baldio, virada para a câmera; sai no n2' });
+  if (n === 'n2') add({ id: 'placa-a-venda-expansao-n3', peca: 'placa-a-venda.glb', pos: PLACA_N3, rotY: 45, tamanho: glb('placa-a-venda.glb').tam, nota: 'ponto de toque que abre a compra da expansão n3 (terreno de trás, z -14 a -6); perto da cerca dos fundos, sobre o terreno baldio, virada para a câmera; sai no n3' });
   if (n === 'n1') {
     add({ id: 'carro', peca: 'carro-n1.glb', pos: [PORTAO_CARRO.n1, 0.04, 4.5], tamanho: [1.84, 1.51, 4.11], nota: 'no pátio, atrás do portão de carro, com 1,4 m de folga até o portão e 2 m até a casa; frente para +z' });
   } else {

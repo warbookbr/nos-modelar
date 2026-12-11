@@ -73,6 +73,7 @@ O GLB sem normais custa cerca de 25 bytes por triângulo mais uns 400 bytes por 
 | Portão de carro de 3 m (n1 a n3; n3 tem 14 ripas) | 400 | 21 |
 | Placa de chão de 2 por 2 m (grama ou terreno baldio) | 100 | 6 |
 | Tufo de grama alta | 150 | 7 |
+| Placa "À VENDA" na estaca, 0,6 por 0,4 m e 1,0 m de altura, inclinada 15° para trás, texto em 20 faixas planas azul-escuro (medida 64 triângulos e 4,4 KB; se o texto passar a ter relevo em barras, vai até 250 e 10 KB) | 150 | 8 |
 | Garagem de 4 por 6 m (n1 cobertura em pilares, n2 alvenaria aberta, n3 fechada com portão; medidas 76, 100 e 188 triângulos) | 900 | 35 |
 | Árvore (n1 muda, n2 a árvore do jogo, n3 grande com frutos) | 700 | 25 |
 | Horta (n1 4 por 3 m, três canteiros no chão, 700 / 25; n2 5 por 3,5 m, estrutura de madeira toda coberta de tela de sombreamento com portinha na lateral esquerda, 700 / 22; n3 túnel de 8 por 5 m, arcos e plástico de estufa cobrindo inclusive as pontas, porta na ponta esquerda, 700 / 22; medidas n2 508 triângulos e 20,3 KB, n3 568 e 21,8 KB) | 700 | 22 |

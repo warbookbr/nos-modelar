@@ -454,6 +454,12 @@
    "glbs": [
     "../../entregas/jogo/sofa-n3.glb"
    ]
+  },
+  {
+   "rotulo": "placa à venda",
+   "glbs": [
+    "../../entregas/jogo/placa-a-venda.glb"
+   ]
   }
  ]
 }

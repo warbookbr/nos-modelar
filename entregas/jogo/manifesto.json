@@ -2239,6 +2239,24 @@
       "ancoras": []
     },
     {
+      "peca": "jogo-placa-a-venda",
+      "receita": "procedural/pecas/jogo-placa-a-venda/receita.js",
+      "commit": "cdd7a83e9dd31e909ff0ee1a35112fe767c77828",
+      "triangulos": 64,
+      "kb": 4.37,
+      "cores": [
+        "#2E4C80",
+        "#C49A72",
+        "#F5F2EB"
+      ],
+      "partes": [
+        "estaca",
+        "placa",
+        "texto"
+      ],
+      "ancoras": []
+    },
+    {
       "peca": "jogo-porta-n1",
       "receita": "procedural/pecas/jogo-porta-n1/receita.js",
       "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",

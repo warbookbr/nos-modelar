@@ -59,6 +59,7 @@ x jogo-carro-vizinho-1 carro-vizinho-1 4500,110
 x jogo-carro-vizinho-2 carro-vizinho-2 4500,110
 x jogo-arvore arvore 400,15
 x jogo-arvore-seca arvore-seca 400,15
+x jogo-placa-a-venda placa-a-venda 150,8
 x jogo-grama-alta-a grama-alta-a 150,7
 x jogo-grama-alta-b grama-alta-b 150,7
 x jogo-grama-alta-c grama-alta-c 150,7
