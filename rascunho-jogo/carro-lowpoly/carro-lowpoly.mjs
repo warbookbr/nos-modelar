@@ -742,11 +742,31 @@ function derivarFormas(C) {
     meia.push([larguraEm(dFim) - 20, z0 - sinal * dFim], [w0 - 20, z0 - sinal * 20]);
     return espelhar(meia);
   };
+  /* fundo da carroceria em z: o menor y em que o perfil lateral cruza esse z (fora do perfil vale o da ponta) */
+  const fundoDoCorpo = (z) => {
+    const zc = Math.min(zF, Math.max(zT, z));
+    let menor = Infinity;
+    for (let i = 0; i < V.lado.length; i += 1) {
+      const [za, ya] = V.lado[i];
+      const [zb, yb] = V.lado[(i + 1) % V.lado.length];
+      if (za === zb || (zc < Math.min(za, zb)) || (zc > Math.max(za, zb))) continue;
+      menor = Math.min(menor, ya + ((yb - ya) * (zc - za)) / (zb - za));
+    }
+    return menor;
+  };
+  /* a base da faixa nunca fica abaixo do fundo da carroceria em nenhum z que a faixa cobre (da ponta até o fim da dobra lateral) */
+  const baseDaFaixa = (frente, baixo) => {
+    const dfim = Math.max(80, Math.min(380, (frente ? zF - (zFrente + Math.sqrt(Math.max(0, Rarc * Rarc - (soleira - R) ** 2))) : (zTras - Math.sqrt(Math.max(0, Rarc * Rarc - (soleiraTras - R) ** 2))) - zT) - 30));
+    let b = baixo;
+    for (let k = 0; k <= 20; k += 1) b = Math.max(b, fundoDoCorpo(frente ? zF - (dfim * k) / 20 : zT + (dfim * k) / 20));
+    return b;
+  };
   const pcAlt = P.paraChoqueAltura;
-  const pcBaixoTras = C.pcBaixo + (soleiraTras - soleira);
+  const pcBaixoFrente = baseDaFaixa(true, C.pcBaixo);
+  const pcBaixoTras = baseDaFaixa(false, C.pcBaixo + (soleiraTras - soleira));
   formas.push({
-    nome: 'paraChoqueFrente', tipo: 'prisma', material: mat('paraChoques'), giro: P.paraChoqueFrenteGiro ? { graus: P.paraChoqueFrenteGiro, pivoY: C.pcBaixo + pcAlt / 2 } : null,
-    solido: prismaY(faixaDoParaChoque(true), C.pcBaixo, C.pcBaixo + pcAlt),
+    nome: 'paraChoqueFrente', tipo: 'prisma', material: mat('paraChoques'), giro: P.paraChoqueFrenteGiro ? { graus: P.paraChoqueFrenteGiro, pivoY: pcBaixoFrente + pcAlt / 2 } : null,
+    solido: prismaY(faixaDoParaChoque(true), pcBaixoFrente, pcBaixoFrente + pcAlt),
   });
   formas.push({
     nome: 'paraChoqueTras', tipo: 'prisma', material: mat('paraChoques'),

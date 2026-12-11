@@ -14,6 +14,18 @@ const caixa = (tris) => {
   const ext = (k) => [Math.min(...v(k)), Math.max(...v(k))];
   return { x: ext(0), y: ext(1), z: ext(2) };
 };
+const fundoDaCarroceria = (C, z) => {
+  const lado = C.perfil.lado;
+  const zc = Math.min(C.zF, Math.max(C.zT, z));
+  let menor = Infinity;
+  for (let i = 0; i < lado.length; i += 1) {
+    const [za, ya] = lado[i];
+    const [zb, yb] = lado[(i + 1) % lado.length];
+    if (za === zb || zc < Math.min(za, zb) || zc > Math.max(za, zb)) continue;
+    menor = Math.min(menor, ya + ((yb - ya) * (zc - za)) / (zb - za));
+  }
+  return menor;
+};
 const erros = (p) => validarCarro(p).join(' | ');
 
 describe('validação dos parâmetros', () => {
@@ -230,6 +242,9 @@ describe('os carros do jogo', () => {
           expect(q[2]).toBeLessThanOrEqual(C.zF + sal + 15);
           expect(q[2]).toBeGreaterThanOrEqual(C.zT - sal - 15);
           expect(Math.abs(q[0]) - meiaLarguraDaPlanta(C, q[2])).toBeLessThanOrEqual(15);
+          /* a base da faixa não fica mais de 10 mm abaixo do fundo da carroceria no mesmo z (o giro declarado do para-choque dianteiro cai uma ponta e é descontado) */
+          const permitido = 10 + (nome === 'paraChoqueFrente' ? Math.abs(Math.sin(((C.P.paraChoqueFrenteGiro ?? 0) * Math.PI) / 180)) * 900 : 0);
+          expect(q[1]).toBeGreaterThanOrEqual(fundoDaCarroceria(C, q[2]) - permitido);
         }
       }
     }
