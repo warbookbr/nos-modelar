@@ -86,3 +86,7 @@ Garagem n1: rachaduras trocadas por três faixas de mato de 60 mm (`grama` e `fo
 - Caminho n1: as pedras eram mais estreitas (faixa de 885 mm, pedras de 500 a 740 mm) que as lajotas do n2 e do n3 (980 mm); nada no código, no guia ou nestas notas dizia que era de propósito (o cabeçalho de `caminho-base.js` diz que os níveis mudam só o acabamento). A faixa do n1 passou a ~1010 mm (pedras de 750 a 980 mm), com a irregularidade, as falhas e a grama mantidas.
 - `lotes.jogador.n3` da `cena-referencia.json` ganhou `itens` com a lista completa do terreno n3 (366 itens), além dos `modulos_extras` e `modulos_removidos`.
 - Orçamento de porta e janela no `GUIA-DE-ESTILO-V2.md` e no `exportar.sh`: janela 250 triângulos e 12 KB (medido 160 a 184 e 8,7 a 10,4 KB), porta 200 e 10 KB (medido 132 e 7,7 KB).
+
+## Material translúcido das divisórias do banheiro
+
+- `parede-translucida` (cor #E9E0CE, mistura transparente, opacidade 0,3, metal zero) entrou em `tools/fixtures/jogo/paleta-v2.json` e nas casas n1, n2 e n3, como a terceira exceção de transparência da paleta v2, junto de `tela-sombreamento` e `plastico-estufa`. Material e paleta novos pedem plano de material antes de entrar na main; a ordem de desenho do translúcido na engine do jogo também precisa ser conferida.

@@ -62,7 +62,7 @@ export const TABELA = {
   largura: 750, prof_total: 700, prof_corpo: 640,
   corpo_y: 100, pe_altura: 118, pe_lado: 80, pe_recuo: 100, pe_raio: 30,
   calco_altura: 30, calco_lado: 120,
-  corpo_altura: 1350, corpo_raio: 170,
+  corpo_altura: 1350, corpo_raio: 100,
   puxador_largura: 140, puxador_altura: 60, puxador_prof: 60, puxador_x: 40, puxador_y: 900, puxador_raio: 28,
   paineis: 2,
 };

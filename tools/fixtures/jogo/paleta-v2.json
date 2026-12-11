@@ -184,5 +184,13 @@
     "metalicidade": 0,
     "mistura": "transparente",
     "opacidade": 0.6
+  },
+  {
+    "nome": "parede-translucida",
+    "cor": "#E9E0CE",
+    "aspereza": 0.6,
+    "metalicidade": 0,
+    "mistura": "transparente",
+    "opacidade": 0.3
   }
 ]

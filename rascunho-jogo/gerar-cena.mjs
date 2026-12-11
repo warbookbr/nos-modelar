@@ -231,7 +231,8 @@ const g = {};
 const caixa = (i) => { g[i.peca] ??= glb(i.peca); const { mn, mx } = g[i.peca]; const c = Math.cos(i.rotY * Math.PI / 180); const s = Math.sin(i.rotY * Math.PI / 180);
   const cant = [[mn[0], mn[2]], [mx[0], mn[2]], [mn[0], mx[2]], [mx[0], mx[2]]].map(([x, z]) => [i.pos[0] + x * c + z * s, i.pos[2] - x * s + z * c]);
   return [Math.min(...cant.map((p) => p[0])), Math.max(...cant.map((p) => p[0])), Math.min(...cant.map((p) => p[1])), Math.max(...cant.map((p) => p[1])), i.pos[1] + mn[1], i.pos[1] + mx[1]]; };
-const cruza = (A, B) => A[0] < B[1] && B[0] < A[1] && A[2] < B[3] && B[2] < A[3];
+const EPS = 1e-6; /* encostar não é cruzar: o sofá de 2,4 m do n3 ocupa exatamente o trecho entre a faixa do vão da ala e a da porta */
+const cruza = (A, B) => A[0] < B[1] - EPS && B[0] < A[1] - EPS && A[2] < B[3] - EPS && B[2] < A[3] - EPS;
 const dist2 = (A, B) => Math.hypot(Math.max(B[0] - A[1], 0, A[0] - B[1]), Math.max(B[2] - A[3], 0, A[2] - B[3]));
 const ehArvore = (i) => i.peca.startsWith('arvore-n');
 const ehCerca = (i) => i.peca === 'cerca-n1.glb' || i.peca === 'cerca-canto-n1.glb';
@@ -323,7 +324,7 @@ function faixasDaCasa(casa) {
   return [
     { nome: 'porta de entrada', caixa: [ex - h, ex + h, ez - PAREDE / 2 - PROF_FAIXA, ez - PAREDE / 2] },
     { nome: 'vão da ala', caixa: [px - PAREDE / 2 - PROF_FAIXA, px - PAREDE / 2, pz - h, pz + h] },
-    { nome: 'vão do banheiro', caixa: [bx - h, bx + h, bz + 0.1, bz + 0.1 + PROF_FAIXA] },
+    { nome: 'vão do banheiro', caixa: [bx - h, bx + h, bz + 0.05, bz + 0.05 + PROF_FAIXA] },
   ];
 }
 function falhasDeFaixa(lista, casa) {

@@ -10,14 +10,14 @@ const m = (mm) => mm / 1000;
 export const TABELA = {
   planta_x: 7000, planta_z: 5500, piso_esp: 100, pe_direito: 2600, parede: 250, base_esp: 40, base_alt: 400, mureta_alt: 500,
   rodape_alt: 120, rodape_esp: 40,
-  janela_cx: 700, janela_larg: 1600, janela_peitoral: 900, janela_alt: 1200, moldura: 80,
+  janela_cx: 700, janela_larg: 1600, janela_peitoral: 1230, janela_alt: 1200, moldura: 80,
   janB_cz: -1500, janB_larg: 800, janB_peitoral: 1200, janB_alt: 800,
   exp_cz: -1200, exp_larg: 1000, exp_alt: 2100, /* vão da ala de expansão na parede da direita */
-  banho_x: -1170, banho_z: -120, divisoria: 200, divisoria_alt: 1100, /* banheiro de 1980 por 2280 entre as paredes (o mobiliário do jogo está 1,2 vez maior); divisórias de 1,1 m, num corte de casa de bonecas */
+  banho_x: -1220, banho_z: -170, divisoria: 100, divisoria_alt: 2600, /* banheiro de 1980 por 2280 entre as paredes (o mobiliário do jogo está 1,2 vez maior); divisórias de 100 mm até o teto, quase transparentes (parede-translucida) */
   banho_porta_cx: -2140, banho_porta_vao: 1000, batente: 100, banho_porta_alt: 2100, raio: 50, paineis: 3, raio_vao: 40, folha_esp: 60, piso_banho_esp: 30,
   entrada_cx: 1800, entrada_larg: 1000, entrada_alt: 2100,
   /* âncoras do mobiliário (centro da pegada, mm) e giro em y; mobiliário 1,2 vez maior, sem tocar as faixas de passagem de 0,8 m das portas e do vão da ala */
-  tv_x: -783, tv_z: -300, tv_rot: 90, cozinha_x: 2860, cozinha_z: 100, cozinha_rot: 270, geladeira_x: 1990, geladeira_z: -2060, fogao_x: 2840, fogao_z: -2120, mesa_x: 20, mesa_z: 1874, cama_x: -2030, cama_z: 1640, cama_rot: 90, sofa_x: 940, sofa_z: -300, sofa_rot: 270,
+  tv_x: 1100, tv_z: 500, tv_rot: 90, cozinha_x: 700, cozinha_z: -2090, cozinha_rot: 0, geladeira_x: -490, geladeira_z: -2040, fogao_x: 1800, fogao_z: -2105, mesa_x: 20, mesa_z: 1874, cama_x: -2030, cama_z: 1640, cama_rot: 90, sofa_x: 2710, sofa_z: 500, sofa_rot: 270,
 };
 
 export function derivar(T) {
@@ -74,7 +74,7 @@ export function partesDaCasa(T) {
   P('rodapeFundoA', 'bege', [-hx + e, bx - d2], [yP, yr], [-hz + e, -hz + e + r], 'rodapé bege de 120 mm no fundo do banheiro');
   P('rodapeFundoB', 'bege', [bx + d2, hx], [yP, yr], [-hz + e, -hz + e + r], 'rodapé bege de 120 mm no fundo do cômodo principal');
   P('rodapeEsq', 'bege', [-hx + e, -hx + e + r], [yP, yr], [bz + d2, iz], 'rodapé bege de 120 mm na parede da esquerda, no cômodo principal');
-  A.filter((q) => q.nome.startsWith('divisoria')).forEach((q) => { q.mat = 'parede-interna'; });
+  A.filter((q) => q.nome.startsWith('divisoria')).forEach((q) => { q.mat = 'parede-translucida'; });
   return A;
 }
 
@@ -106,7 +106,7 @@ function arestasDe(p, T) {
   if (ARESTAS[p.nome]) return { r: ARESTAS[p.nome].r, n: ARESTAS[p.nome].n };
   if (!ARREDONDA.test(p.nome)) return null;
   const longoX = (p.x[1] - p.x[0]) >= (p.z[1] - p.z[0]);
-  return { r: T.raio, n: longoX ? [[0, 1, 1], [0, 1, -1]] : [[1, 1, 0], [-1, 1, 0]] };
+  return { r: p.nome.startsWith('divisoria') ? Math.min(T.raio, T.divisoria * 0.3) : T.raio, n: longoX ? [[0, 1, 1], [0, 1, -1]] : [[1, 1, 0], [-1, 1, 0]] };
 }
 
 /* Face de dentro de cada parede (normal para dentro do cômodo): vai para o material `parede-interna`, que o jogo troca por nível. As meias-paredes do banheiro são interna dos dois lados, inteiras. */
@@ -157,6 +157,7 @@ export const MATERIAIS = {
   'madeira-escura': { tipo: 'liso', cor: '#634632' },
   creme: { tipo: 'liso', cor: '#E9E0CE' },
   'parede-interna': { tipo: 'liso', cor: '#E9E0CE' },
+  'parede-translucida': { tipo: 'liso', cor: '#E9E0CE', mistura: 'transparente', opacidade: 0.3, metalicidade: 0 },
   piso: { tipo: 'liso', cor: '#C49A72' },
   bege: { tipo: 'liso', cor: '#D3C2A3' },
   'pedra-clara': { tipo: 'liso', cor: '#CFCAC1' },
