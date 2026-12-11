@@ -33,7 +33,7 @@ const CASA = { x: -4.5, z: -2.4 }; /* 1,85 m mais para a frente que antes (-4,25
 const PORTA_X = CASA.x + 1.8;
 const GARAGEM = { x: 7.5, z: -2.0 }; /* 4 por 6 m: x 5,5 a 9,5, z -5 a 1, abre para +z */
 const ARVORE = [3.85, 5.5]; /* tronco; a árvore do nível 2 (2,9 m de largura) fica a 0,55 m da entrada de carro (x 6 a 9) e a 1 m da cerca da frente */
-const HORTA = { x: 5, z: -10 }; /* 6 por 4 m: x 2 a 8, z -12 a -8 */
+const HORTA = { x: 5, z: -10 }; /* 5 por 3,5 m: x 2,5 a 7,5, z -11,75 a -8,25 */
 
 /* âncoras do GLB (posição do nó na malha já centrada) */
 const nosDoGlb = (nome) => { const b = readFileSync(resolve(raiz, 'entregas/jogo', nome)); return JSON.parse(b.slice(20, 20 + b.readUInt32LE(12)).toString()).nodes; };
@@ -105,7 +105,7 @@ const reservasFuturas = [ /* o que os níveis 2 e 3 põem no chão */
   [GARAGEM.x - 2.5, GARAGEM.x + 2.5, GARAGEM.z - 3.5, GARAGEM.z + 3.5], /* garagem */
   [5.5, 9.5, 0.5, 8.3], /* entrada de carro */
   [ARVORE[0] - 2.0, ARVORE[0] + 2.0, ARVORE[1] - 2.0, ARVORE[1] + 2.0], /* árvore */
-  [HORTA.x - 3.5, HORTA.x + 3.5, HORTA.z - 2.5, HORTA.z + 2.5], /* horta */
+  [HORTA.x - 3.0, HORTA.x + 3.0, HORTA.z - 2.25, HORTA.z + 2.25], /* horta */
 ];
 function gramaAlta(cfg, semente, quantos, prefixo, filtro, reservas, pts = []) {
   const rnd = prng(semente); const out = [];
@@ -170,7 +170,7 @@ function nivel(n) {
   }
   if (n === 'n3') {
     tufos3.forEach(add);
-    add({ id: 'horta', peca: 'horta-n2.glb', pos: [HORTA.x, 0, HORTA.z + 2], tamanho: [6.0, 2.27, 4.0], nota: 'horta de 6 por 4 m sob sombrite (x 2 a 8, z -12 a -8), origem no centro da borda da frente, horta-n2' });
+    add({ id: 'horta', peca: 'horta-n2.glb', pos: [HORTA.x, 0, HORTA.z + 1.75], tamanho: [5.0, 2.27, 3.5], nota: 'horta de 5 por 3,5 m sob sombrite (x 2,5 a 7,5, z -11,75 a -8,25), origem no centro da borda da frente, horta-n2' });
   }
   return out;
 }

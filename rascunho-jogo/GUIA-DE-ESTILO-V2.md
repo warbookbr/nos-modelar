@@ -24,7 +24,7 @@ A escala é real em metros, com y para cima, a frente da peça para +z e a orige
 
 ## Paleta v2
 
-São 34 cores em `tools/fixtures/jogo/paleta-v2.json`, com saturação moderada e harmonizadas pelo azul #3D6FC4. Cada família tem tom claro e escuro, e cada cor traz a sua aspereza.
+São 36 cores (34 opacas e as duas translúcidas da exceção abaixo) em `tools/fixtures/jogo/paleta-v2.json`, com saturação moderada e harmonizadas pelo azul #3D6FC4. Cada família tem tom claro e escuro, e cada cor traz a sua aspereza.
 
 | Família | Cores | Aspereza |
 |---|---|---|
@@ -75,7 +75,7 @@ O GLB sem normais custa cerca de 25 bytes por triângulo mais uns 400 bytes por 
 | Tufo de grama alta | 150 | 7 |
 | Garagem de 4 por 6 m (n1 cobertura em pilares, n2 alvenaria aberta, n3 fechada com portão; medidas 76, 100 e 188 triângulos) | 900 | 35 |
 | Árvore (n1 muda, n2 a árvore do jogo, n3 grande com frutos) | 700 | 25 |
-| Horta de 6 por 4 m sobre placa de terra (n1 um canteiro, n2 dois, n3 elevados com irrigação) | 700 | 22 |
+| Horta (n1 4 por 3 m, três canteiros no chão, 700 / 25; n2 5 por 3,5 m, estrutura de madeira toda coberta de tela de sombreamento com portinha na lateral esquerda, 700 / 22; n3 túnel de 8 por 5 m, arcos e plástico de estufa cobrindo inclusive as pontas, porta na ponta esquerda, 700 / 22; medidas n2 508 triângulos e 20,3 KB, n3 568 e 21,8 KB) | 700 | 22 |
 | Ala de expansão de 5,0 por 4,5 m na parede da direita da casa (sala, quarto, porta de ligação, 3 janelas; n1 1500/55, n2 500/18, n3 800/28) | 1500 | 55 |
 | Tampa do vão da ala (n1 a n3) | 300 | 12 |
 | TV com rack (n1 tubo, n2 tela fina, n3 tela grande em painel) | 300 | 12 |
@@ -83,6 +83,10 @@ O GLB sem normais custa cerca de 25 bytes por triângulo mais uns 400 bytes por 
 | Sofá (n2 e n3 de 2400 por 1080 mm, o n1 é exceção: dois lugares, 1920 por 1020 mm, boleado, com assento afundado, rasgos com espuma clara e remendo, sem manta; n2 de 3 lugares, n3 com chaise) | 700 | 25 |
 | Banheiro em grupo, peça única com vaso, pia, toalheiro, papel, lixeira e (n2 e n3) box | 600 | 22 |
 | Entrada de carro (módulo de 3 por 1 m) e placa de chão lisa, sem tufo | 100 | 6 |
+
+## Exceção de transparência
+
+A paleta v2 é toda opaca, com duas exceções: `tela-sombrite` (preto #111111, opacidade 0,55) e `plastico-estufa` (branco leitoso #EDEFEA, opacidade 0,6), ambos com metal zero, usados só pelas hortas n2 e n3 para que os canteiros apareçam através da cobertura. Na receita o material leva `mistura: 'transparente'` e `opacidade`, e o exportador grava `alphaMode` BLEND, o alfa no `baseColorFactor` e `doubleSided`. Nenhum outro material pode ter transparência.
 
 A cena de referência inteira deve ficar perto de 25 mil triângulos e 800 KB.
 

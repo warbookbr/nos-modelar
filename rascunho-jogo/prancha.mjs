@@ -59,8 +59,10 @@ function materiais(obj) {
     if (!m.isMesh || m.material.isMeshBasicMaterial) return;
     if (!m.geometry.attributes.normal) m.geometry.computeVertexNormals();
     const o = m.material;
-    m.material = new THREE.MeshStandardMaterial({ color: o.color, roughness: o.roughness ?? 0.55, metalness: o.metalness ?? 0, side: THREE.DoubleSide });
-    m.castShadow = true; m.receiveShadow = true;
+    const alfa = o.transparent && o.opacity < 1; /* respeita o alphaMode BLEND do GLB: opacidade do baseColorFactor, sem escrever profundidade e sem sombra */
+    m.material = new THREE.MeshStandardMaterial({ color: o.color, roughness: o.roughness ?? 0.55, metalness: o.metalness ?? 0, side: THREE.DoubleSide, transparent: !!alfa, opacity: alfa ? o.opacity : 1, depthWrite: !alfa });
+    if (alfa) m.renderOrder = 10;
+    m.castShadow = !alfa; m.receiveShadow = true;
   });
 }
 function luzes(cena, raio = 5, centro = new THREE.Vector3()) {

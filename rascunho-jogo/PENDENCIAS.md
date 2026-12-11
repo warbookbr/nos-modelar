@@ -76,3 +76,7 @@ Garagem n1: rachaduras trocadas por três faixas de mato de 60 mm (`grama` e `fo
 - Pendente: a ala não tem móveis nem âncora de cama ou sofá; falta peça de sofá; as muretas de baixo da casa n1 não têm junta.
 
 - Sofá em três níveis (`jogo-sofa-n1/n2/n3`, `moveis-base.js`): pegada de 2000 por 900 mm (x por z), origem no centro da base, frente +z, posto pela `ancora-sofa` (2,8; 0,1; 0,2, rotY 270), de frente para a TV; ocupa x 2,35 a 3,25 e z -0,8 a 1,2 do interior, a 5 cm da parede direita (x 3,3). A chaise do n3 fica à direita (+x local) dentro da mesma caixa, então os dois lugares do n3 têm 650 mm de profundidade contra 900 mm do n1 e n2. No n1 a manta passa 10 mm da frente (0,91 m de profundidade). Os sofás entraram no `gerar-cena` como móvel da casa. Falta ainda cama e sofá na ala.
+
+## Materiais translúcidos das hortas (rodada de 2026-12-11)
+
+- `tela-sombrite` (opacidade 0,55) e `plastico-estufa` (opacidade 0,6) são os dois únicos materiais com transparência da paleta v2 (exceção registrada no guia). Na homologação isso precisa de plano de material, conforme o CLAUDE.md: "PBR e paleta nova, só com plano". Até lá ficam no rascunho.

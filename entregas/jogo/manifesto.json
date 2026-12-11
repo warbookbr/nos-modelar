@@ -1938,11 +1938,11 @@
     {
       "peca": "jogo-horta-n2",
       "receita": "procedural/pecas/jogo-horta-n2/receita.js",
-      "commit": "f3b4d4b3270a1de065a5ac8399d97bda73f17baa",
-      "triangulos": 412,
-      "kb": 16.91,
+      "commit": "4598573a53672ddbc36bcf482f2090cc8770627f",
+      "triangulos": 508,
+      "kb": 20.28,
       "cores": [
-        "#2C2B2D",
+        "#111111",
         "#3A5A38",
         "#4E7A47",
         "#634632",
@@ -1956,6 +1956,7 @@
         "chao",
         "estrutura",
         "mudas",
+        "porta",
         "sombrite",
         "terra"
       ],
@@ -1964,9 +1965,9 @@
     {
       "peca": "jogo-horta-n3",
       "receita": "procedural/pecas/jogo-horta-n3/receita.js",
-      "commit": "f3b4d4b3270a1de065a5ac8399d97bda73f17baa",
-      "triangulos": 660,
-      "kb": 24.65,
+      "commit": "4598573a53672ddbc36bcf482f2090cc8770627f",
+      "triangulos": 568,
+      "kb": 21.78,
       "cores": [
         "#2C2B2D",
         "#3A5A38",
@@ -1975,7 +1976,7 @@
         "#966A4A",
         "#C49A72",
         "#CFCAC1",
-        "#F5F2EB"
+        "#EDEFEA"
       ],
       "partes": [
         "arcos",
