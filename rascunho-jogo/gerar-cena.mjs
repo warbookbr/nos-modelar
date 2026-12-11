@@ -154,6 +154,7 @@ function nivel(n) {
   poe('janela-1', `janela-n${cn}.glb`, 'ancora-janela-1'); poe('janela-2', `janela-pequena-n${cn}.glb`, 'ancora-janela-2');
   poe('janela-3', `janela-n${cn}.glb`, 'ancora-janela-3', `casa-jogador-fachada-n${cn}.glb`, [CASA.x, 0.6, CASA.z + 0.125]);
   for (const [mov, anc] of [['cama', 'cama'], ['mesa', 'mesa'], ['fogao', 'fogao'], ['geladeira', 'geladeira'], ['tv', 'tv'], ['cozinha', 'cozinha'], ['banheiro', 'banheiro'], ['sofa', 'sofa']]) poe(`movel-${mov}`, `${mov}-n${cn}.glb`, `ancora-${anc}`);
+  poe('movel-micro-ondas', 'micro-ondas.glb', 'ancora-micro-ondas'); /* peça única nos três níveis, em cima do tampo da bancada da cozinha */
   add({ id: 'fachada', peca: `casa-jogador-fachada-n${cn}.glb`, pos: [CASA.x, 0.6, CASA.z + 0.125], tamanho: [7.0, 2.1, 5.25], nota: 'parte de cima das paredes da frente e da direita; o jogo liga junto com o telhado e esconde quando olha para dentro' });
   add({ id: 'telhado', peca: `casa-jogador-telhado-n${cn}.glb`, pos: [CASA.x, 2.7, CASA.z], tamanho: [7.6, 1.49, 6.1], nota: 'mesmo x e z da casa, apoiado em y = 2,7 (ancora-telhado da casa); o jogo esconde quando olha para dentro' });
   add({ id: 'caminho', peca: 'caminho-n1.glb', pos: [CAMINHO[0], 0, CAMINHO[1]], tamanho: [2.92, 0.15, 7.24], nota: 'caminho de pedra (caminho-n1/n2/n3.glb, mesmo traçado): sai da porta (x = -2,7, z = 0,4), segue reto e faz uma curva suave de 2,2 m para +x até o portão de pedestre (x = -0,5, z = 8)' });
@@ -246,7 +247,8 @@ const up = [-fw[1] * dr[2] + fw[2] * dr[1], fw[0] * dr[2] - fw[2] * dr[0], -fw[0
 const tela = (i) => { const B = caixa(i); const xs = []; const ys = []; for (const x of [B[0], B[1]]) for (const z of [B[2], B[3]]) for (const y of [B[4], B[5]]) { xs.push(x * dr[0] + y * dr[1] + z * dr[2]); ys.push(x * up[0] + y * up[1] + z * up[2]); } return [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]; };
 const piscinas = [['vizinha-chique-1', [18.7, 23.7, -1.0, 6.0]], ['vizinha-chique-2', [-16.4, -11.4, -1.7, 5.3]]];
 const lotesVizinhos = [[11, 31, -14, 8], [-31, -11, -14, 8]]; /* x0, x1, z0, z1 dos lotes das vizinhas chiques */
-const ehMovel = (i) => /^(cama|mesa|fogao|geladeira|tv|cozinha|banheiro|sofa|porta|janela|janela-pequena)-n\d\.glb$/.test(i.peca);
+const ehMovel = (i) => /^(cama|mesa|fogao|geladeira|tv|cozinha|banheiro|sofa|porta|janela|janela-pequena)-n\d\.glb$/.test(i.peca) || i.peca === 'micro-ondas.glb';
+const ehMicro = (i) => i.peca === 'micro-ondas.glb'; const ehCozinha = (i) => /^cozinha-n\d\.glb$/.test(i.peca);
 const ehMovelGrande = (i) => ehMovel(i) && !/^(porta|janela|janela-pequena)-/.test(i.peca);
 function conferir(n, lista) {
   const achados = []; const falha = (t) => achados.push(`[${n}] ${t}`);
@@ -311,7 +313,15 @@ function conferir(n, lista) {
   /* móveis: dentro da casa e sem se tocar (porta e janela não contam) */
   const casaB = caixa(lista.find(ehCasa)); const moveis = lista.filter(ehMovelGrande);
   for (const mv of moveis) { const B = caixa(mv); if (!(B[0] >= casaB[0] && B[1] <= casaB[1] && B[2] >= casaB[2] && B[3] <= casaB[3])) falha(`${mv.id} fora da casa`); }
-  for (let a = 0; a < moveis.length; a++) for (let b = a + 1; b < moveis.length; b++) if (cruza(caixa(moveis[a]), caixa(moveis[b]))) falha(`móveis se tocam: ${moveis[a].id} e ${moveis[b].id}`);
+  for (let a = 0; a < moveis.length; a++) for (let b = a + 1; b < moveis.length; b++) if (cruza(caixa(moveis[a]), caixa(moveis[b])) && !(([moveis[a], moveis[b]].some(ehMicro)) && [moveis[a], moveis[b]].some(ehCozinha))) falha(`móveis se tocam: ${moveis[a].id} e ${moveis[b].id}`);
+  /* micro-ondas: o contato com a bancada da cozinha é o único esperado; a base assenta no tampo (1,02 m acima do piso da cozinha), a pegada fica dentro da cozinha e a caixa em 3D não cruza janela, fogão nem geladeira */
+  const micro = lista.find(ehMicro); const coz = lista.find(ehCozinha);
+  if (micro && coz) {
+    const M = caixa(micro); const Z = caixa(coz); const baseY = micro.pos[1] + glb(micro.peca).mn[1]; const topoY = micro.pos[1] + glb(micro.peca).mx[1];
+    if (Math.abs(baseY - (coz.pos[1] + 1.02)) > 0.005) falha(`micro-ondas com a base em y ${baseY.toFixed(3)}, e o tampo da cozinha está em ${(coz.pos[1] + 1.02).toFixed(3)}`);
+    if (!(M[0] >= Z[0] && M[1] <= Z[1] && M[2] >= Z[2] && M[3] <= Z[3])) falha('micro-ondas fora do tampo da cozinha');
+    for (const o of lista.filter((i) => /^(janela|janela-pequena|fogao|geladeira)-n\d\.glb$/.test(i.peca))) { const O = caixa(o); const g2 = glb(o.peca); if (cruza(M, O) && baseY < o.pos[1] + g2.mx[1] && topoY > o.pos[1] + g2.mn[1]) falha(`micro-ondas cruza ${o.id} em 3D`); }
+  }
   falhasDeFaixa(lista, casaB).forEach(falha);
   return achados;
 }

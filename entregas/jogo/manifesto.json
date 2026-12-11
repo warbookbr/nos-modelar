@@ -1101,9 +1101,9 @@
     {
       "peca": "jogo-casa-jogador-n1",
       "receita": "procedural/pecas/jogo-casa-jogador-n1/receita.js",
-      "commit": "b34c4ac68a4aee3f4f3e98ddd2393274d13b66e1",
+      "commit": "dff48fe5c844584ed7cc304da25c1cb5f646a1c8",
       "triangulos": 948,
-      "kb": 39.46,
+      "kb": 39.59,
       "cores": [
         "#634632",
         "#76583F",
@@ -1146,6 +1146,7 @@
         "ancora-janela-1",
         "ancora-janela-2",
         "ancora-mesa",
+        "ancora-micro-ondas",
         "ancora-porta",
         "ancora-porta-banheiro",
         "ancora-porta-entrada",
@@ -1157,9 +1158,9 @@
     {
       "peca": "jogo-casa-jogador-n2",
       "receita": "procedural/pecas/jogo-casa-jogador-n2/receita.js",
-      "commit": "b34c4ac68a4aee3f4f3e98ddd2393274d13b66e1",
+      "commit": "dff48fe5c844584ed7cc304da25c1cb5f646a1c8",
       "triangulos": 636,
-      "kb": 29.05,
+      "kb": 29.18,
       "cores": [
         "#C49A72",
         "#CFCAC1",
@@ -1197,6 +1198,7 @@
         "ancora-janela-1",
         "ancora-janela-2",
         "ancora-mesa",
+        "ancora-micro-ondas",
         "ancora-porta",
         "ancora-porta-banheiro",
         "ancora-porta-entrada",
@@ -1208,9 +1210,9 @@
     {
       "peca": "jogo-casa-jogador-n3",
       "receita": "procedural/pecas/jogo-casa-jogador-n3/receita.js",
-      "commit": "b34c4ac68a4aee3f4f3e98ddd2393274d13b66e1",
+      "commit": "dff48fe5c844584ed7cc304da25c1cb5f646a1c8",
       "triangulos": 732,
-      "kb": 33.18,
+      "kb": 33.31,
       "cores": [
         "#C49A72",
         "#CFCAC1",
@@ -1251,6 +1253,7 @@
         "ancora-janela-1",
         "ancora-janela-2",
         "ancora-mesa",
+        "ancora-micro-ondas",
         "ancora-porta",
         "ancora-porta-banheiro",
         "ancora-porta-entrada",
@@ -2237,6 +2240,30 @@
         "perna",
         "perna-cadeira",
         "tampo"
+      ],
+      "ancoras": []
+    },
+    {
+      "peca": "jogo-micro-ondas",
+      "receita": "procedural/pecas/jogo-micro-ondas/receita.js",
+      "commit": "dff48fe5c844584ed7cc304da25c1cb5f646a1c8",
+      "triangulos": 172,
+      "kb": 9.46,
+      "cores": [
+        "#2C2B2D",
+        "#9A948A",
+        "#BEC7CF",
+        "#EEF1F3"
+      ],
+      "partes": [
+        "base",
+        "botao",
+        "corpo",
+        "moldura",
+        "painel",
+        "puxador",
+        "vidro",
+        "visor"
       ],
       "ancoras": []
     },

@@ -24,6 +24,7 @@ x jogo-porta-n3 porta-n3 200,10
 x jogo-geladeira-n1 geladeira-n1 700,25
 x jogo-geladeira-n2 geladeira-n2 700,25
 x jogo-geladeira-n3 geladeira-n3 700,25
+x jogo-micro-ondas micro-ondas 700,25
 x jogo-cerca-n1 cerca-n1 300,14
 x jogo-cerca-canto-n1 cerca-canto-n1 100,6
 x jogo-portao-n1 portao-n1 300,14

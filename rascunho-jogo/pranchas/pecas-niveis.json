@@ -384,6 +384,12 @@
    ]
   },
   {
+   "rotulo": "micro-ondas",
+   "glbs": [
+    "../../entregas/jogo/micro-ondas.glb"
+   ]
+  },
+  {
    "rotulo": "banheiro n1",
    "glbs": [
     "../../entregas/jogo/banheiro-n1.glb"

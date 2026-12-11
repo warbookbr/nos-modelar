@@ -4975,6 +4975,22 @@
      {
       "rotY": 0,
       "grupo": "casa",
+      "id": "movel-micro-ondas",
+      "peca": "micro-ondas.glb",
+      "pos": [
+       -3.4,
+       1.12,
+       -4.61
+      ],
+      "tamanho": [
+       0.504,
+       0.3,
+       0.366
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
       "id": "fachada-n3",
       "peca": "casa-jogador-fachada-n2.glb",
       "pos": [
@@ -11921,6 +11937,22 @@
     1.928,
     0.96,
     1.02
+   ]
+  },
+  {
+   "rotY": 0,
+   "grupo": "casa",
+   "id": "movel-micro-ondas",
+   "peca": "micro-ondas.glb",
+   "pos": [
+    -3.4,
+    1.12,
+    -4.61
+   ],
+   "tamanho": [
+    0.504,
+    0.3,
+    0.366
    ]
   },
   {

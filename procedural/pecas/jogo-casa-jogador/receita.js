@@ -17,7 +17,7 @@ export const TABELA = {
   banho_porta_cx: -2140, banho_porta_vao: 1000, batente: 100, banho_porta_alt: 2100, raio: 50, paineis: 3, raio_vao: 40, folha_esp: 60, piso_banho_esp: 30,
   entrada_cx: 1800, entrada_larg: 1000, entrada_alt: 2100,
   /* âncoras do mobiliário (centro da pegada, mm) e giro em y; mobiliário 1,2 vez maior, sem tocar as faixas de passagem de 0,8 m das portas e do vão da ala */
-  tv_x: 1100, tv_z: 500, tv_rot: 90, cozinha_x: 700, cozinha_z: -2090, cozinha_rot: 0, geladeira_x: -490, geladeira_z: -2040, fogao_x: 1800, fogao_z: -2105, mesa_x: -200, mesa_z: -600, mesa_rot: 90, cama_x: -2030, cama_z: 1640, cama_rot: 90, sofa_x: 2710, sofa_z: 500, sofa_rot: 270,
+  tv_x: 1100, tv_z: 500, tv_rot: 90, cozinha_x: 700, cozinha_z: -2090, cozinha_rot: 0, micro_x: 1100, micro_z: -2210, micro_alt: 1020, geladeira_x: -490, geladeira_z: -2040, fogao_x: 1800, fogao_z: -2105, mesa_x: -200, mesa_z: -600, mesa_rot: 90, cama_x: -2030, cama_z: 1640, cama_rot: 90, sofa_x: 2710, sofa_z: 500, sofa_rot: 270,
 };
 
 export function derivar(T) {
@@ -248,6 +248,8 @@ const receita = {
     /* móveis novos: a TV na sala, de frente para o sofá (a frente dela, +z, vira para +x com 90 graus; o sofá olha para -x); a cozinha na parede de trás entre o fogão e a geladeira; o banheiro, com tudo dentro, no centro do piso do banheiro (y 130) */
     'ancora-tv': [...ancora(TABELA.tv_x, TABELA.tv_z), TABELA.tv_rot],
     'ancora-cozinha': [...ancora(TABELA.cozinha_x, TABELA.cozinha_z), TABELA.cozinha_rot], /* na mureta da direita, de frente para -x */
+    /* o micro-ondas (uma peça só nos três níveis) assenta no tampo da bancada da cozinha (1020 mm acima do piso), à direita da pia, encostado no fundo à frente do espelho de pedra (micro_x = cozinha_x + 400, micro_z = cozinha_z - 120); frente +z */
+    'ancora-micro-ondas': [...ancora(TABELA.micro_x, TABELA.micro_z, y0 + TABELA.micro_alt), 0],
     'ancora-banheiro': [...ancora((-D0.ix + (TABELA.banho_x - TABELA.divisoria / 2)) / 2, (-D0.iz + (TABELA.banho_z - TABELA.divisoria / 2)) / 2, y0 + TABELA.piso_banho_esp), 0],
     'ancora-porta': [...ancora(TABELA.entrada_cx, D0.hz), 0],
     /* Vãos para as peças de janela e porta do jogo: centro da base do vão, no plano do meio da parede. A frente da peça é o lado de fora (+z da peça): giro em y de 180 graus
