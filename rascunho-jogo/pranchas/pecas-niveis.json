@@ -420,21 +420,39 @@
    ]
   },
   {
-   "rotulo": "tampa da ala n1",
+   "rotulo": "tampa baixa da ala n1",
    "glbs": [
-    "../../entregas/jogo/casa-jogador-tampa-n1.glb"
+    "../../entregas/jogo/casa-jogador-tampa-baixa-n1.glb"
    ]
   },
   {
-   "rotulo": "tampa da ala n2",
+   "rotulo": "tampa alta da ala n1",
    "glbs": [
-    "../../entregas/jogo/casa-jogador-tampa-n2.glb"
+    "../../entregas/jogo/casa-jogador-tampa-alta-n1.glb"
    ]
   },
   {
-   "rotulo": "tampa da ala n3",
+   "rotulo": "tampa baixa da ala n2",
    "glbs": [
-    "../../entregas/jogo/casa-jogador-tampa-n3.glb"
+    "../../entregas/jogo/casa-jogador-tampa-baixa-n2.glb"
+   ]
+  },
+  {
+   "rotulo": "tampa alta da ala n2",
+   "glbs": [
+    "../../entregas/jogo/casa-jogador-tampa-alta-n2.glb"
+   ]
+  },
+  {
+   "rotulo": "tampa baixa da ala n3",
+   "glbs": [
+    "../../entregas/jogo/casa-jogador-tampa-baixa-n3.glb"
+   ]
+  },
+  {
+   "rotulo": "tampa alta da ala n3",
+   "glbs": [
+    "../../entregas/jogo/casa-jogador-tampa-alta-n3.glb"
    ]
   },
   {

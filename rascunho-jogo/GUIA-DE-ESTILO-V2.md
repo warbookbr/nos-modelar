@@ -78,7 +78,9 @@ O GLB sem normais custa cerca de 25 bytes por triângulo mais uns 400 bytes por 
 | Árvore (n1 muda, n2 a árvore do jogo, n3 grande com frutos) | 700 | 25 |
 | Horta (n1 4 por 3 m, três canteiros no chão, 700 / 25; n2 5 por 3,5 m, estrutura de madeira toda coberta de tela de sombreamento com portinha na lateral esquerda, 700 / 22; n3 túnel de 8 por 5 m, arcos e plástico de estufa cobrindo inclusive as pontas, porta na ponta esquerda, 700 / 22; medidas n2 508 triângulos e 20,3 KB, n3 568 e 21,8 KB) | 700 | 22 |
 | Ala de expansão de 5,0 por 4,5 m na parede da direita da casa (sala, quarto, porta de ligação, 3 janelas; n1 1500/55, n2 500/18, n3 800/28) | 1500 | 55 |
-| Tampa do vão da ala (n1 a n3) | 300 | 12 |
+| Tampa do vão da ala, parte baixa e parte alta (cada uma, n1 a n3; corte em y 600, como corpo e fachada da casa) | 200 | 8 |
+| Janela, grande ou pequena (n1 a n3; medidas 160 a 184 triângulos e 8,7 a 10,4 KB) | 250 | 12 |
+| Porta de entrada (n1 a n3; medida 132 triângulos e 7,7 KB) | 200 | 10 |
 | TV com rack (n1 tubo, n2 tela fina, n3 tela grande em painel) | 300 | 12 |
 | Cozinha, pia com armário e gavetas (n1 inox e aço gasto, n2 madeira, n3 pedra e armários planejados) | 400 | 15 |
 | Sofá (n2 e n3 de 2400 por 1080 mm, o n1 é exceção: dois lugares, 1920 por 1020 mm, boleado, com assento afundado, rasgos com espuma clara e remendo, sem manta; n2 de 3 lugares, n3 com chaise) | 700 | 25 |

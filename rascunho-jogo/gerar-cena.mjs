@@ -46,7 +46,7 @@ const CAMINHO = [r2(PORTA_X - aPorta[0]), r2(CASA.z + 2.79 + 0.06 - aPorta[2])];
 const aCasa = ancoraDoGlb('casa-jogador-n2.glb', 'ancora-expansao');
 const casaAncMundo = [CASA.x + aCasa[0], aCasa[1], CASA.z + aCasa[2]]; /* x -1,125; z -3,6: o vão da parede da direita, onde entram a tampa e a ala (as duas alinhadas ao mundo, giro 0) */
 const sobreAncora = (glbNome, anc) => { const a = ancoraDoGlb(glbNome, anc); return [r2(casaAncMundo[0] - a[0]), r2(casaAncMundo[1] - a[1]), r2(casaAncMundo[2] - a[2])]; };
-const posTampa = (cn) => sobreAncora(`casa-jogador-tampa-n${cn}.glb`, 'ancora-expansao');
+const posTampa = (cn, parte) => sobreAncora(`casa-jogador-tampa-${parte}-n${cn}.glb`, 'ancora-expansao');
 const posAla = (cn) => sobreAncora(`ala-n${cn}.glb`, 'ancora-casa');
 const rotDoGlb = (nome, anc) => nosDoGlb(nome).find((n) => n.name === anc).extras?.rotY ?? 0;
 /* peça posta por uma âncora de outra peça (posição de mundo e giro); a posição de mundo da peça-mãe vem de `mae` */
@@ -145,7 +145,8 @@ function nivel(n) {
   add({ id: 'portao', peca: 'portao-n1.glb', pos: [PORTAO_PED, 0, FRENTE], tamanho: [1.0, 0.92, 0.14], nota: 'portão de pedestre; dobradiça em x = -1,0; o caminho de pedra chega aqui' });
   add({ id: 'portao-carro', peca: 'portao-carro-n1.glb', pos: [PORTAO_CARRO[n], 0, FRENTE], tamanho: [3.0, 0.92, 0.14], nota: n === 'n1' ? 'portão de carro de 3 m; dobradiça em x = -9,0; o carro fica no pátio, atrás dele' : 'portão de carro de 3 m, de x = 6 a 9, em frente à entrada reta da garagem; o do n1 (x -9 a -6) virou cerca' });
   add({ id: 'casa', peca: `casa-jogador-n${cn}.glb`, pos: [CASA.x, 0, CASA.z], tamanho: [7.08, 2.7, 5.58], nota: 'porta na frente (+z), centro em x = -2,7; banheiro no canto de trás à esquerda; vão de 1 m na parede da direita (z -3,6) para a porta da ala de expansão; os móveis, a porta e as janelas entram pelas âncoras da casa' });
-  add({ id: 'casa-tampa', peca: `casa-jogador-tampa-n${cn}.glb`, pos: posTampa(cn), tamanho: [0.31, 2.2, 1.0], nota: 'fecha o vão da parede da direita enquanto a ala de expansão não existe; posta pela ancora-expansao da casa (giro 0); sai quando a ala entra' });
+  add({ id: 'casa-tampa-baixa', peca: `casa-jogador-tampa-baixa-n${cn}.glb`, pos: posTampa(cn, 'baixa'), tamanho: [0.29, 0.6, 1.0], nota: 'parte baixa (y 0 a 0,6) da tampa do vão da parede da direita, até o topo da mureta como o corpo da casa; sempre visível; posta pela ancora-expansao da casa (giro 0); sai quando a ala entra' });
+  add({ id: 'casa-tampa-alta', peca: `casa-jogador-tampa-alta-n${cn}.glb`, pos: posTampa(cn, 'alta'), tamanho: [0.252, 1.6, 1.0], nota: 'parte alta (y 0,6 a 2,2) da tampa, como a fachada da casa: o jogo esconde junto com a fachada e o telhado no corte de casa de bonecas; posta pela ancora-expansao da casa (giro 0); sai quando a ala entra' });
   /* porta, janelas e móveis do nível da casa, postos pelas âncoras dela, com o giro da âncora */
   const casaGlb = `casa-jogador-n${cn}.glb`; const casaPos = [CASA.x, 0, CASA.z];
   const poe = (id, peca, anc, mae = casaGlb, maePos = casaPos) => { const q = porAncora(mae, maePos, anc); add({ id, peca, pos: q.pos, rotY: q.rotY, tamanho: glb(peca).tam }); };
@@ -212,9 +213,9 @@ cena.lotes.jogador = {
   nota: 'três níveis de terreno; a cena mostra o n1; n2 se soma ao n1 e n3 se soma ao n2 (modulos_extras entram, modulos_removidos saem)',
   n1: { x: NIVEIS.n1.x, z: NIVEIS.n1.z, tamanho: [12, 14], modulo_chao: MOD, modulo_cerca: 1, nota: nomeNivel.n1 },
   n2: { x: NIVEIS.n2.x, z: NIVEIS.n2.z, tamanho: [20, 14], modulos_extras: d2.modulos_extras, modulos_removidos: d2.modulos_removidos, nota: nomeNivel.n2 },
-  n3: { x: NIVEIS.n3.x, z: NIVEIS.n3.z, tamanho: [20, 22], modulos_extras: d3.modulos_extras, modulos_removidos: d3.modulos_removidos, nota: nomeNivel.n3 },
+  n3: { x: NIVEIS.n3.x, z: NIVEIS.n3.z, tamanho: [20, 22], itens: L.n3, modulos_extras: d3.modulos_extras, modulos_removidos: d3.modulos_removidos, nota: nomeNivel.n3 },
   expansao: {
-    nota: 'a ala de expansão (sala e quarto, 5,0 por 4,5 m) entra a partir do terreno n2, no vão da parede da direita da casa, no lugar da tampa (casa-tampa); a cena de expansão mostra a ala, com a porta de ligação e as três janelas postas pelas âncoras dela',
+    nota: 'a ala de expansão (sala e quarto, 5,0 por 4,5 m) entra a partir do terreno n2, no vão da parede da direita da casa, no lugar da tampa (casa-tampa-baixa e casa-tampa-alta); a cena de expansão mostra a ala, com a porta de ligação e as três janelas postas pelas âncoras dela',
     x: [r2(alaBox(1)[0]), r2(alaBox(1)[1])], z: [r2(alaBox(1)[2]), r2(alaBox(1)[3])], passagem_ate_a_garagem_m: r2(GARAGEM.x - 2 - alaBox(1)[1]), mundo_da_ancora: casaAncMundo.map(r2),
     n1: itensAla(1), n2: itensAla(2),
   },
@@ -256,7 +257,7 @@ function conferir(n, lista) {
     const ov = Math.max(0, Math.min(A[1], B[1]) - Math.max(A[0], B[0])) * Math.max(0, Math.min(A[3], B[3]) - Math.max(A[2], B[2]));
     if (ov > 1e-4 && Math.abs(topoDoPiso(pisos[a]) - topoDoPiso(pisos[b])) < 0.005) falha(`pisos coplanares: ${pisos[a].id} e ${pisos[b].id} (topo ${topoDoPiso(pisos[a])} m, ${ov.toFixed(2)} m2 em comum)`);
   }
-  const ign = (i) => i.peca.startsWith('patio-placa') || i.peca.startsWith('terreno-baldio') || ehCerca(i) || ehPortao(i) || ehFachada(i) || ehTelhado(i) || /^casa-jogador-tampa-n\d\.glb$/.test(i.peca) || ehMovel(i) || i.grupo === 'rua' || i.peca.startsWith('grama-alta') || i.peca === 'caminho-n1.glb' || i.peca.startsWith('vizinha-chique') || i.peca === 'entrada-carro.glb';
+  const ign = (i) => i.peca.startsWith('patio-placa') || i.peca.startsWith('terreno-baldio') || ehCerca(i) || ehPortao(i) || ehFachada(i) || ehTelhado(i) || /^casa-jogador-tampa-(baixa|alta)-n\d\.glb$/.test(i.peca) || ehMovel(i) || i.grupo === 'rua' || i.peca.startsWith('grama-alta') || i.peca === 'caminho-n1.glb' || i.peca.startsWith('vizinha-chique') || i.peca === 'entrada-carro.glb';
   const alvo = todos.filter((i) => !ign(i));
   for (let a = 0; a < alvo.length; a++) for (let b = a + 1; b < alvo.length; b++) if (!([alvo[a], alvo[b]].some((q) => q.peca.startsWith('garagem')) && [alvo[a], alvo[b]].some((q) => q.peca === 'carro-n1.glb')) && cruza(caixa(alvo[a]), caixa(alvo[b]))) falha(`${alvo[a].id} x ${alvo[b].id}`);
   const limites = lista.filter((i) => ehCerca(i) || ehPortao(i));
@@ -294,7 +295,7 @@ function conferir(n, lista) {
   /* a ala de expansão (n2 e n3; no n1 o lote termina em x = 2): nada do lote ocupa o espaço dela, e sobra 1 m ou mais de passagem até a garagem */
   const AB = alaBox(n === 'n3' ? 2 : 1); const cenaAla = [AB[0], AB[1], AB[2], AB[3]];
   if (n !== 'n1') {
-    for (const i of lista.filter((i) => !ehCasa(i) && !/^casa-jogador-tampa-n\d\.glb$/.test(i.peca) && !ehFachada(i) && !i.peca.startsWith('patio-placa') && !i.peca.startsWith('terreno-baldio') && !ehTelhado(i) && !ehMovel(i))) if (cruza(cenaAla, caixa(i))) falha(`${i.id} dentro do espaço da ala de expansão`);
+    for (const i of lista.filter((i) => !ehCasa(i) && !/^casa-jogador-tampa-(baixa|alta)-n\d\.glb$/.test(i.peca) && !ehFachada(i) && !i.peca.startsWith('patio-placa') && !i.peca.startsWith('terreno-baldio') && !ehTelhado(i) && !ehMovel(i))) if (cruza(cenaAla, caixa(i))) falha(`${i.id} dentro do espaço da ala de expansão`);
     const gar = lista.find((i) => i.peca.startsWith('garagem')); const G = caixa(gar); const passagem = G[0] - AB[1];
     if (passagem < 1) falha(`passagem até a garagem de ${passagem.toFixed(2)} m (mínimo 1 m)`);
   }

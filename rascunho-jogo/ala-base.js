@@ -14,21 +14,22 @@ export const T = {
 const PAREDE_DE_FORA = { 1: 'telha-escura', 2: 'creme', 3: 'branco-quente' };
 const ex = (nivel) => PAREDE_DE_FORA[nivel];
 
-/* tampa do vão (1000 por 2200 por 250 mm), alinhada ao mundo: x -125 a 125 (a espessura da parede), z -500 a 500. Fora: camada de 40 mm na cor da parede (no n1, terra até y 600 e tijolo acima); dentro: parede-interna. */
-export function tampaItens(nivel) {
-  const out = [];
-  out.push(caixa('tampa', 'parede-interna', [-125, -85], [0, 2200], [-500, 500], { forma: 'camada de dentro, parede-interna' }));
-  out.push(caixa('tampa', ex(nivel), [-85, 85], [0, 2200], [-500, 500], { forma: 'miolo da tampa na cor da parede' }));
-  if (nivel === 1) {
-    out.push(caixa('tampa', 'terra', [85, 125], [0, 600], [-500, 500], { forma: 'faixa úmida de baixo, como a mureta da casa n1' }));
-    out.push(caixa('tampa', 'telha-escura', [85, 125], [600, 2200], [-500, 500], { forma: 'tijolo aparente acima da mureta' }));
-  } else out.push(caixa('tampa', ex(nivel), [85, 125], [0, 2200], [-500, 500], { forma: 'camada de fora na cor da parede' }));
-  out.push(caixa('base', 'bege', [125, 165], [100, 500], [-500, 500], { forma: 'faixa de base bege por fora, 40 mm, como a da casa' }));
+/* tampa do vão (1000 por 2200 por 250 mm), alinhada ao mundo: x -125 a 125 (a espessura da parede), z -500 a 500. Fora: camada de 40 mm na cor da parede (no n1, terra até y 600 e tijolo acima); dentro: parede-interna.
+ * Como a casa (corpo e fachada), a tampa é de duas peças cortadas em y 600 (topo da mureta da casa, `yP + mureta_alt`): a baixa (y 0 a 600, com a faixa de base) e a alta (y 600 a 2200), para o jogo esconder só a alta no corte de casa de bonecas.
+ * As duas guardam a `ancora-expansao` no mesmo ponto da receita, então o jogo põe as duas pela mesma âncora e elas se encontram em y 600 sem fresta. */
+export const Y_CORTE_TAMPA = 600;
+export function tampaItens(nivel, parte = 'baixa') {
+  const out = []; const B = parte === 'baixa'; const [y0, y1] = B ? [0, Y_CORTE_TAMPA] : [Y_CORTE_TAMPA, 2200];
+  out.push(caixa('tampa', 'parede-interna', [-125, -85], [y0, y1], [-500, 500], { forma: `camada de dentro, parede-interna (parte ${parte})` }));
+  out.push(caixa('tampa', ex(nivel), [-85, 85], [y0, y1], [-500, 500], { forma: `miolo da tampa na cor da parede (parte ${parte})` }));
+  if (nivel === 1) out.push(caixa('tampa', B ? 'terra' : 'telha-escura', [85, 125], [y0, y1], [-500, 500], { forma: B ? 'faixa úmida de baixo, como a mureta da casa n1' : 'tijolo aparente acima da mureta' }));
+  else out.push(caixa('tampa', ex(nivel), [85, 125], [y0, y1], [-500, 500], { forma: `camada de fora na cor da parede (parte ${parte})` }));
+  if (B) out.push(caixa('base', 'bege', [125, 165], [100, 500], [-500, 500], { forma: 'faixa de base bege por fora, 40 mm, como a da casa' }));
   return out;
 }
-export function tampaPassos(nivel) {
-  const p = passosDe(tampaItens(nivel), { raio: 20 });
-  if (nivel !== 1) return p;
+export function tampaPassos(nivel, parte = 'baixa') {
+  const p = passosDe(tampaItens(nivel, parte), { raio: 20 });
+  if (nivel !== 1 || parte === 'baixa') return p;
   const cr = criador(60000);
   for (let v = 700; v <= 2100; v += 200) cr.chapa({ nome: 'junta', mat: 'madeira-escura', c: [126, v, 0], d: [2, 14, 940] });
   return [...p, ...cr.P];
@@ -97,6 +98,10 @@ function extras(nivel) {
       for (const [a0, a1] of sem(v, [[-800, 800]], -Z, Z)) cr.chapa({ nome: 'junta', mat: 'madeira-escura', c: [L + 1, v, (a0 + a1) / 2], d: [2, 14, a1 - a0] });
     }
   }
+  if (nivel === 2) {
+    /* calha reta nas duas bordas (pedra), como a do n3: iguala a caixa em z à do n1 e do n3 */
+    for (const lado of [1, -1]) cr.chapa({ nome: 'calha', mat: 'pedra', c: [xc, 2700 + 130, lado * (T.hzTelha + 38)], d: [comp, 110, 76] });
+  }
   if (nivel === 3) {
     for (const lado of [1, -1]) {
       A.sobre(cr, lado, xc, A.comprimento - 120, [comp - 100, 44, 280], 0, 6, { o: { nome: 'capaCumeeira', mat: 'telha-escura' } });
@@ -150,13 +155,13 @@ export function receitaAla(nivel) {
   return r;
 }
 
-export function receitaTampa(nivel) {
-  const itens = tampaItens(nivel);
+export function receitaTampa(nivel, parte = 'baixa') {
+  const itens = tampaItens(nivel, parte); const [y0, y1] = parte === 'baixa' ? [0, Y_CORTE_TAMPA] : [Y_CORTE_TAMPA, 2200];
   const r = paraReceita({
-    nome: `jogo-casa-jogador-tampa-n${nivel}`, desc: `tampa do vão da ala na parede da direita da casa, nível ${nivel}`, TABELA: { larg: 1000, alt: 2200, parede: 250 }, itens, materiais: MATERIAIS_ALA,
-    objeto: 'bloco de parede de 1000 por 2200 por 250 mm que fecha o vão da ala, igual à parede da casa do nível', escala: { medida: 'altura', milimetros: 2200 }, criterios: ['vão diferente de 1000 por 2200 mm', 'cor fora da paleta v2'],
+    nome: `jogo-casa-jogador-tampa-${parte}-n${nivel}`, desc: `tampa do vão da ala na parede da direita da casa, parte ${parte} (y ${y0} a ${y1}), nível ${nivel}`, TABELA: { larg: 1000, alt: y1 - y0, parede: 250 }, itens, materiais: MATERIAIS_ALA,
+    objeto: `parte ${parte} (y ${y0} a ${y1}) do bloco de parede de 1000 por 2200 por 250 mm que fecha o vão da ala, igual à parede da casa do nível, cortado no topo da mureta`, escala: { medida: 'altura', milimetros: y1 - y0 }, criterios: ['vão diferente de 1000 mm', 'corte fora de y 600', 'cor fora da paleta v2'],
   });
   r.TOPO = { origem: 'centro do vão na espessura da parede, no chão; alinhada ao mundo (fora para +x)', frenteDaPeca: '+z', 'ancora-expansao': [0, 0.1, 0, 0] };
-  Object.defineProperty(r, 'PASSOS', { get() { return tampaPassos(nivel); }, enumerable: true });
+  Object.defineProperty(r, 'PASSOS', { get() { return tampaPassos(nivel, parte); }, enumerable: true });
   return r;
 }

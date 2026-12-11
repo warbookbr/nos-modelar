@@ -133,6 +133,10 @@ export function extrasTelhado(nivel) {
     /* calha torta: três trechos, cada um com altura e inclinação diferentes, com vão entre eles, nas duas bordas (a de trás quase não aparece) */
     for (const lado of [1, -1]) [[-3800, -1500, 140, 1.5], [-1450, 1250, 130, -2.5], [1350, 3800, 155, 2.8]].forEach(([a, b, y, t]) => cr.chapa({ nome: 'calha', mat: 'pedra', c: [(a + b) / 2, y, lado * (hz + 38)], d: [b - a, 110, 76], rot: [['z', lado * t]] }));
   }
+  if (nivel === 2) {
+    /* calha reta nas duas bordas, como a do n3 (pedra): iguala a caixa do n2 (6,25 m em z) à do n1 e do n3, que tinham calha e deixavam o n2 com 15 cm a menos de beiral */
+    for (const lado of [1, -1]) cr.chapa({ nome: 'calha', mat: 'pedra', c: [0, 130, lado * (hz + 38)], d: [7600, 110, 76] });
+  }
   if (nivel === 3) {
     /* cumeeira bem marcada (duas abas largas) e fiadas retas; calha reta e branca nas duas bordas */
     for (const lado of [1, -1]) {
