@@ -12,11 +12,11 @@ export const TABELA = {
   rodape_alt: 120, rodape_esp: 40,
   janela_cx: 700, janela_larg: 1600, janela_peitoral: 900, janela_alt: 1200, moldura: 80,
   janB_cz: -1500, janB_larg: 800, janB_peitoral: 1200, janB_alt: 800,
-  exp_cx: -800, exp_larg: 1000, exp_alt: 2100,
+  exp_cz: -1200, exp_larg: 1000, exp_alt: 2100, /* vão da ala de expansão na parede da direita */
   banho_x: -1500, banho_z: -500, divisoria: 200, divisoria_alt: 1500,
   banho_porta_cx: -2300, banho_porta_vao: 1000, batente: 100, banho_porta_alt: 2100, raio: 50, paineis: 3, raio_vao: 40, folha_esp: 60, piso_banho_esp: 30,
   entrada_cx: 1800, entrada_larg: 1000, entrada_alt: 2100,
-  geladeira_x: 2700, fogao_x: 700, mesa_x: -300, mesa_z: 600, cama_x: -2250, cama_z: 1300, sofa_x: 2800, sofa_z: 200,
+  tv_x: 1100, tv_z: 200, cozinha_x: 1660, geladeira_x: 2700, fogao_x: 700, mesa_x: -300, mesa_z: 600, cama_x: -2250, cama_z: 1300, sofa_x: 2800, sofa_z: 200,
 };
 
 export function derivar(T) {
@@ -36,7 +36,7 @@ export function partesDaCasa(T) {
   const ky0 = yP + T.janB_peitoral; const ky1 = ky0 + T.janB_alt;
   const ex0 = T.entrada_cx - T.entrada_larg / 2; const ex1 = T.entrada_cx + T.entrada_larg / 2;
   const ey = yP + T.entrada_alt;
-  const ex_0 = T.exp_cx - T.exp_larg / 2; const ex_1 = T.exp_cx + T.exp_larg / 2; const eyv = yP - 100; const eyt = yP + T.exp_alt; /* vão previsto da porta do cômodo de expansão, na parede de trás */
+  const ez0 = T.exp_cz - T.exp_larg / 2; const ez1 = T.exp_cz + T.exp_larg / 2; const eyv = yP - 100; const eyt = yP + T.exp_alt; /* vão da porta da ala de expansão, na parede da direita */
   const bx = T.banho_x; const bz = T.banho_z; const d2 = T.divisoria / 2; const dh = yP + T.divisoria_alt;
   const px0 = T.banho_porta_cx - T.banho_porta_vao / 2; const px1 = T.banho_porta_cx + T.banho_porta_vao / 2;
   const by = yP + T.banho_porta_alt; const bs = T.batente;
@@ -46,21 +46,22 @@ export function partesDaCasa(T) {
   A.push({ nome: 'piso', mat: 'piso', x: [-hx - b, hx + b], y: [0, yP], z: [-hz - b, hz + b], ch: 0, forma: 'laje do piso de 7080 por 100 por 5580 mm, de y 0 a y 100, madeira clara, arestas de cima arredondadas' });
   P('pisoBanheiro', 'pedra-clara', [-ix, bx - d2], [yP, yP + T.piso_banho_esp], [-iz, bz - d2], 'piso do banheiro em pedra clara, 30 mm sobre o piso de madeira');
   // base bege por fora
-  P('baseFundo', 'bege', [-hx - b, hx + b], [yP, bt], [-hz - b, -hz], 'faixa de base bege de 400 mm por fora da parede de trás, aberta no vão da porta da expansão',
-    [{ x: [ex_0, ex_1], y: [eyv, eyt], z: [-hz - b - 100, -hz + 100] }]);
+  P('baseFundo', 'bege', [-hx - b, hx + b], [yP, bt], [-hz - b, -hz], 'faixa de base bege de 400 mm por fora da parede de trás');
   P('baseEsq', 'bege', [-hx - b, -hx], [yP, bt], [-hz, hz], 'faixa de base bege por fora da parede da esquerda');
-  P('baseDir', 'bege', [hx, hx + b], [yP, bt], [-hz, hz], 'faixa de base bege por fora da mureta da direita');
+  P('baseDir', 'bege', [hx, hx + b], [yP, bt], [-hz, hz], 'faixa de base bege por fora da mureta da direita, aberta no vão da porta da ala',
+    [{ x: [hx - 100, hx + b + 100], y: [eyv, eyt], z: [ez0, ez1] }]);
   P('baseFrenteA', 'bege', [-hx - b, ex0], [yP, bt], [hz, hz + b], 'faixa de base bege por fora da mureta da frente, à esquerda da entrada');
   P('baseFrenteB', 'bege', [ex1, hx + b], [yP, bt], [hz, hz + b], 'faixa de base bege por fora da mureta da frente, à direita da entrada');
   // parede de trás (inteira): um sólido só, com o vão da janela grande aberto por subtração
   P('fundo', 'creme', [-hx, hx], [yP, yTopo], [-hz, -hz + e], 'parede de trás inteira, de ponta a ponta, num sólido só com o vão da janela grande furado de lado a lado',
-    [{ x: [jx0, jx1], y: [jy0, jy1], z: [-hz - 100, -hz + e + 100] }, { x: [ex_0, ex_1], y: [eyv, eyt], z: [-hz - 100, -hz + e + 100] }]);
+    [{ x: [jx0, jx1], y: [jy0, jy1], z: [-hz - 100, -hz + e + 100] }]);
   // moldura da janela grande (madeira), dentro do vão
   // parede da esquerda (inteira): um sólido só, com o vão da janela do banheiro
   P('esq', 'creme', [-hx, -hx + e], [yP, yTopo], [-iz, iz], 'parede da esquerda inteira, do fundo até a mureta da frente, num sólido só com o vão da janela do banheiro furado de lado a lado',
     [{ x: [-hx - 100, -hx + e + 100], y: [ky0, ky1], z: [kz0, kz1] }]);
   // muretas
-  P('muretaDireita', 'creme', [ix, hx], [yP, yMur], [-iz, iz], 'mureta de 500 mm no lugar da parede da direita');
+  P('muretaDireitaA', 'creme', [ix, hx], [yP, yMur], [-iz, ez0], 'mureta de 500 mm no lugar da parede da direita, do fundo até o vão da ala');
+  P('muretaDireitaB', 'creme', [ix, hx], [yP, yMur], [ez1, iz], 'mureta de 500 mm da direita, do vão da ala até a frente');
   P('muretaFrenteA', 'creme', [-hx, ex0], [yP, yMur], [iz, hz], 'mureta de 500 mm da frente, à esquerda da entrada');
   P('muretaFrenteB', 'creme', [ex1, hx], [yP, yMur], [iz, hz], 'mureta de 500 mm da frente, à direita da entrada');
   // entrada: batentes e folha aberta
@@ -70,8 +71,7 @@ export function partesDaCasa(T) {
   P('divisoriaSulB', 'creme', [px1, bx - d2], [yP, dh], [bz - d2, bz + d2], 'meia-parede de 1500 mm do banheiro, lado sul, à direita da porta');
   // rodapé bege por dentro
   P('rodapeFundoA', 'bege', [-hx + e, bx - d2], [yP, yr], [-hz + e, -hz + e + r], 'rodapé bege de 120 mm no fundo do banheiro');
-  P('rodapeFundoB', 'bege', [bx + d2, hx], [yP, yr], [-hz + e, -hz + e + r], 'rodapé bege de 120 mm no fundo do cômodo principal, aberto no vão da porta da expansão',
-    [{ x: [ex_0, ex_1], y: [eyv, eyt], z: [-hz, -hz + e + r + 100] }]);
+  P('rodapeFundoB', 'bege', [bx + d2, hx], [yP, yr], [-hz + e, -hz + e + r], 'rodapé bege de 120 mm no fundo do cômodo principal');
   P('rodapeEsq', 'bege', [-hx + e, -hx + e + r], [yP, yr], [bz + d2, iz], 'rodapé bege de 120 mm na parede da esquerda, no cômodo principal');
   A.filter((q) => q.nome.startsWith('divisoria')).forEach((q) => { q.mat = 'parede-interna'; });
   return A;
@@ -79,7 +79,7 @@ export function partesDaCasa(T) {
 
 /* Arestas arredondadas (2 ou 3 painéis, faces `liso`). Partes longas à vista: as duas arestas longas do topo, com o raio da TABELA. Batentes e molduras: as arestas que dão
  * para o vão ou para dentro do cômodo, escolhidas pela normal da aresta (bissetriz das duas faces), com raio menor. As pontas e o que encosta em outra parte ficam vivos. */
-const ARREDONDA = /^(piso$|fundo$|esq$|muretaDireita|muretaFrenteA|muretaFrenteB|divisoria)/;
+const ARREDONDA = /^(piso$|fundo$|esq$|muretaDireitaA|muretaDireitaB|muretaFrenteA|muretaFrenteB|divisoria)/;
 const ARESTAS = {
   batenteEntradaEsq: { r: 30, n: [[1, 0, 1], [1, 0, -1]] },
   batenteEntradaDir: { r: 30, n: [[-1, 0, 1], [-1, 0, -1]] },
@@ -109,7 +109,7 @@ function arestasDe(p, T) {
 }
 
 /* Face de dentro de cada parede (normal para dentro do cômodo): vai para o material `parede-interna`, que o jogo troca por nível. As meias-paredes do banheiro são interna dos dois lados, inteiras. */
-const INTERNA = { fundo: [0, 0, 1], esq: [1, 0, 0], muretaDireita: [-1, 0, 0], muretaFrenteA: [0, 0, -1], muretaFrenteB: [0, 0, -1] };
+const INTERNA = { fundo: [0, 0, 1], esq: [1, 0, 0], muretaDireitaA: [-1, 0, 0], muretaDireitaB: [-1, 0, 0], muretaFrenteA: [0, 0, -1], muretaFrenteB: [0, 0, -1] };
 
 /* Aresta do topo de uma parede com furos: a face perpendicular dá a normal e o extremo y máximo escolhe a aresta de cima (o parapeito do vão não é extremo em y). */
 const ondeDoTopo = (dir) => ({ alvo: 'aresta', normal: { dir, ate: 5 }, extremo: { eixo: 'y', lado: 'max' } });
@@ -188,9 +188,11 @@ const CONTATOS = [
   emenda('esqPeitoral', 'esqB', 'emenda do vão da janela do banheiro'),
   emenda('esqA', 'esqVerga', 'a verga encosta no trecho cheio'),
   emenda('esqVerga', 'esqB', 'a verga encosta no trecho cheio'),
-  emenda('fundoB', 'muretaDireita', 'a mureta da direita sai da face interna da parede de trás'),
+  emenda('fundoB', 'muretaDireitaA', 'a mureta da direita sai da face interna da parede de trás'),
+  emenda('muretaDireitaA', 'baseDir', 'a base bege encosta por fora da mureta da direita'),
+  emenda('muretaDireitaB', 'baseDir', 'a base bege encosta por fora da mureta da direita'),
   emenda('esqB', 'muretaFrenteA', 'a mureta da frente encosta no fim da parede da esquerda'),
-  emenda('muretaDireita', 'muretaFrenteB', 'a mureta da frente encosta no fim da mureta da direita'),
+  emenda('muretaDireitaB', 'muretaFrenteB', 'a mureta da frente encosta no fim da mureta da direita'),
   emenda('muretaFrenteA', 'batenteEntradaEsq', 'o batente da entrada encosta na ponta da mureta'),
   emenda('muretaFrenteB', 'batenteEntradaDir', 'o batente da entrada encosta na ponta da mureta'),
   emenda('batenteEntradaEsq', 'vergaEntrada', 'a travessa apoia no batente'),
@@ -210,7 +212,6 @@ const CONTATOS = [
   emenda('pisoBanheiro', 'fundoA', 'o piso de pedra termina na parede de trás'),
   emenda('fundoA', 'baseFundo', 'a base bege encosta por fora da parede de trás'),
   emenda('esqA', 'baseEsq', 'a base bege encosta por fora da parede da esquerda'),
-  emenda('muretaDireita', 'baseDir', 'a base bege encosta por fora da mureta da direita'),
   emenda('muretaFrenteA', 'baseFrenteA', 'a base bege encosta por fora da mureta da frente'),
   emenda('muretaFrenteB', 'baseFrenteB', 'a base bege encosta por fora da mureta da frente'),
   emenda('fundoA', 'rodapeFundoA', 'o rodapé encosta na face interna da parede de trás'),
@@ -240,7 +241,12 @@ const receita = {
     'ancora-cama': [...ancora(TABELA.cama_x, TABELA.cama_z), 0], /* cabeceira em -z, pé para a frente */
     /* O sofá encosta na mureta da direita, entre a geladeira e a porta, longe das janelas, com o encosto em +x e a frente voltada para o centro da sala (-x): giro de 270 graus. */
     'ancora-sofa': [...ancora(TABELA.sofa_x, TABELA.sofa_z), 270],
-    'ancora-expansao': [...ancora(TABELA.exp_cx, -D0.hz + D0.e / 2), 0], /* centro do vão da porta do cômodo de expansão, na parede de trás; o cômodo sai para -z */
+    /* centro do vão da porta da ala de expansão, no plano do meio da parede da direita (x 3375); a ala é modelada alinhada ao mundo e sai para +x, então o giro é 0 */
+    'ancora-expansao': [...ancora(D0.hx - D0.e / 2, TABELA.exp_cz), 0],
+    /* móveis novos: a TV na sala, de frente para o sofá (a frente dela, +z, vira para +x com 90 graus; o sofá olha para -x); a cozinha na parede de trás entre o fogão e a geladeira; o banheiro, com tudo dentro, no centro do piso do banheiro (y 130) */
+    'ancora-tv': [...ancora(TABELA.tv_x, TABELA.tv_z), 90],
+    'ancora-cozinha': [...ancora(TABELA.cozinha_x, -D0.iz + 400), 0],
+    'ancora-banheiro': [...ancora((-D0.ix + (TABELA.banho_x - TABELA.divisoria / 2)) / 2, (-D0.iz + (TABELA.banho_z - TABELA.divisoria / 2)) / 2, y0 + TABELA.piso_banho_esp), 0],
     'ancora-porta': [...ancora(TABELA.entrada_cx, D0.hz), 0],
     /* Vãos para as peças de janela e porta do jogo: centro da base do vão, no plano do meio da parede. A frente da peça é o lado de fora (+z da peça): giro em y de 180 graus
      * na parede de trás, de 270 na da esquerda, e 0 nas portas, que abrem para o lado de -z. */

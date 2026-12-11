@@ -4,10 +4,10 @@ set -e
 P=tools/fixtures/jogo/paleta-v2.json
 x() { node tools/modelar/exportar-gltf.mjs procedural/pecas/$1/receita.js --paleta=${4:-$P} --orcamento=$3 --frente=+z --origem=chao --sem-normais=quebras --saida=entregas/jogo/$2.glb --manifesto=entregas/jogo/manifesto.json | tail -1; }
 x jogo-casa-jogador-n1 casa-jogador-n1 1500,60
-x jogo-casa-jogador-fachada-n1 casa-jogador-fachada-n1 800,28
+x jogo-casa-jogador-fachada-n1 casa-jogador-fachada-n1 900,32
 x jogo-casa-jogador-telhado-n1 casa-jogador-telhado-n1 600,24
 x jogo-casa-jogador-n2 casa-jogador-n2 900,32
-x jogo-casa-jogador-fachada-n2 casa-jogador-fachada-n2 300,10
+x jogo-casa-jogador-fachada-n2 casa-jogador-fachada-n2 350,12
 x jogo-casa-jogador-telhado-n2 casa-jogador-telhado-n2 150,6
 x jogo-casa-jogador-n3 casa-jogador-n3 1000,36
 x jogo-casa-jogador-fachada-n3 casa-jogador-fachada-n3 500,18
@@ -72,8 +72,6 @@ x jogo-cama-n3 cama-n3 900,30
 x jogo-mesa-n1 mesa-n1 700,25
 x jogo-mesa-n2 mesa-n2 700,25
 x jogo-mesa-n3 mesa-n3 900,30
-x jogo-casa-jogador-tampa casa-jogador-tampa 100,6
-x jogo-comodo-expansao comodo-expansao 300,12
 x jogo-entrada-carro entrada-carro 100,6
 x jogo-garagem-n1 garagem-n1 900,35
 x jogo-garagem-n2 garagem-n2 900,35
@@ -84,3 +82,19 @@ x jogo-arvore-n3 arvore-n3 700,25
 x jogo-horta-n1 horta-n1 200,8
 x jogo-horta-n2 horta-n2 600,18
 x jogo-horta-n3 horta-n3 700,22
+x jogo-casa-jogador-tampa-n1 casa-jogador-tampa-n1 300,12
+x jogo-casa-jogador-tampa-n2 casa-jogador-tampa-n2 300,12
+x jogo-casa-jogador-tampa-n3 casa-jogador-tampa-n3 300,12
+x jogo-ala-n1 ala-n1 1500,55
+x jogo-ala-n2 ala-n2 500,18
+x jogo-ala-n3 ala-n3 800,28
+x jogo-tv-n1 tv-n1 300,12
+x jogo-tv-n2 tv-n2 300,12
+x jogo-tv-n3 tv-n3 300,12
+x jogo-cozinha-n1 cozinha-n1 400,15
+x jogo-cozinha-n2 cozinha-n2 400,15
+x jogo-cozinha-n3 cozinha-n3 400,15
+x jogo-banheiro-n1 banheiro-n1 600,22
+x jogo-banheiro-n2 banheiro-n2 600,22
+x jogo-banheiro-n3 banheiro-n3 600,22
+x jogo-patio-placa-lisa patio-placa-lisa 100,6

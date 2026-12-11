@@ -9,7 +9,7 @@ const m = (mm) => mm / 1000;
 
 export const TABELA = {
   planta_x: 7000, planta_z: 5500, piso_esp: 100, pe_direito: 2600, parede: 250, mureta_alt: 500, raio: 50, paineis: 3, raio_vao: 40,
-  entrada_cx: 1800, entrada_larg: 1000, entrada_alt: 2100, batente: 100,
+  entrada_cx: 1800, entrada_larg: 1000, entrada_alt: 2100, batente: 100, exp_cz: -1200, exp_larg: 1000, exp_alt: 2100,
   janF_cx: -1500, janD_cz: 0, jan_larg: 1600, jan_peitoral: 900, jan_alt: 1200, moldura: 80,
 };
 
@@ -30,7 +30,9 @@ export function partesDaFachada(T) {
     // um sólido por parede, com o vão da entrada (aberto por baixo, continuando o da mureta) e as janelas abertas por subtração
   P('frente', 'creme', [-hx, hx], [yM, yTopo], [iz, hz], 'parede da frente de y 600 a y 2700 num sólido só, com o vão da entrada aberto por baixo até y 2300 e a janela grande furada de lado a lado',
     [{ x: [ex0, ex1], y: [yM - 100, yPorta], z: [iz - 100, hz + 100] }, { x: [fx0, fx1], y: [jy0, jy1], z: [iz - 100, hz + 100] }]);
-  P('direita', 'creme', [ix, hx], [yM, yTopo], [-iz, iz], 'parede da direita de y 600 a y 2700 num sólido só, cheia (sem janela)');
+  const ez0 = T.exp_cz - T.exp_larg / 2; const ez1 = T.exp_cz + T.exp_larg / 2;
+  P('direita', 'creme', [ix, hx], [yM, yTopo], [-iz, iz], 'parede da direita de y 600 a y 2700 num sólido só, sem janela, com o vão da ala aberto por baixo até y 2200',
+    [{ x: [ix - 100, hx + 100], y: [yM - 100, yP + T.exp_alt], z: [ez0, ez1] }]);
   return A;
 }
 

@@ -89,13 +89,15 @@ export function extrasFachada(nivel) {
     /* tijolo aparente: fiadas de junta fina (14 mm) em chapas de 2 mm, de 200 em 200 mm de y 700 a 2600, cortadas nos vãos da porta (x 1300 a 2300, até y 2200) e da janela (x -2300 a -700, y 1000 a 2200) */
     const cortes = (v) => { const vaos = []; if (v < 2300) vaos.push([1240, 2360]); if (v > 940 && v < 2260) vaos.push([-2360, -640]); vaos.sort((p, q) => p[0] - q[0]); const seg = []; let x = -3500; for (const [a0, a1] of vaos) { seg.push([x, a0]); x = a1; } seg.push([x, 3500]); return seg; };
     for (let v = 700; v <= 2600; v += 200) for (const [a0, a1] of cortes(v)) naParede(cr, 'frenteO', { nome: 'junta', mat: 'madeira-escura', u: (a0 + a1) / 2, v, w: a1 - a0, h: 14, esp: 2 });
-    for (let v = 700; v <= 2600; v += 200) naParede(cr, 'direitaO', { nome: 'junta', mat: 'madeira-escura', u: 0, v, w: 4900, h: 14, esp: 2 });
+    /* na parede da direita as fiadas pulam o vão da ala (z -1700 a -700, até y 2200) */
+    for (let v = 700; v <= 2600; v += 200) for (const [a0, a1] of (v < 2260 ? [[-2450, -1760], [-640, 2450]] : [[-2450, 2450]])) naParede(cr, 'direitaO', { nome: 'junta', mat: 'madeira-escura', u: (a0 + a1) / 2, v, w: a1 - a0, h: 14, esp: 2 });
   }
   if (nivel === 3) {
     const f = 'bege'; const k = 3;
     for (const [face, u0, w] of [['frenteO', 0, 7000], ['direitaO', 0, 5000]]) {
       naParede(cr, face, { nome: 'friso', mat: f, u: u0, v: 2640, w, h: 100, esp: k });
-      naParede(cr, face, { nome: 'friso', mat: f, u: u0, v: 680, w, h: 120, esp: k });
+      if (face === 'direitaO') for (const [a0, a1] of [[-2450, -1760], [-640, 2450]]) naParede(cr, face, { nome: 'friso', mat: f, u: (a0 + a1) / 2, v: 680, w: a1 - a0, h: 120, esp: k });
+      else naParede(cr, face, { nome: 'friso', mat: f, u: u0, v: 680, w, h: 120, esp: k });
     }
     for (const u of [-3440, 3440]) naParede(cr, 'frenteO', { nome: 'cantoneira', mat: f, u, v: 1650, w: 120, h: 2100, esp: k });
     for (const u of [-2440, 2440]) naParede(cr, 'direitaO', { nome: 'cantoneira', mat: f, u, v: 1650, w: 120, h: 2100, esp: k });

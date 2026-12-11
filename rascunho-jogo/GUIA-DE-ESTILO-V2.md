@@ -76,8 +76,12 @@ O GLB sem normais custa cerca de 25 bytes por triângulo mais uns 400 bytes por 
 | Garagem de 4 por 6 m (n1 cobertura em pilares, n2 alvenaria aberta, n3 fechada com portão; medidas 76, 100 e 188 triângulos) | 900 | 35 |
 | Árvore (n1 muda, n2 a árvore do jogo, n3 grande com frutos) | 700 | 25 |
 | Horta de 6 por 4 m sobre placa de terra (n1 um canteiro, n2 dois, n3 elevados com irrigação) | 700 | 22 |
-| Cômodo de expansão de 3,5 por 4,5 m, colado à casa | 300 | 12 |
-| Entrada de carro (módulo de 3 por 1 m) e tampa do vão da casa | 100 | 6 |
+| Ala de expansão de 5,0 por 4,5 m na parede da direita da casa (sala, quarto, porta de ligação, 3 janelas; n1 1500/55, n2 500/18, n3 800/28) | 1500 | 55 |
+| Tampa do vão da ala (n1 a n3) | 300 | 12 |
+| TV com rack (n1 tubo, n2 tela fina, n3 tela grande em painel) | 300 | 12 |
+| Cozinha, pia com armário e gavetas (n1 inox e aço gasto, n2 madeira, n3 pedra e armários planejados) | 400 | 15 |
+| Banheiro em grupo, peça única com vaso, pia, toalheiro, papel, lixeira e (n2 e n3) box | 600 | 22 |
+| Entrada de carro (módulo de 3 por 1 m) e placa de chão lisa, sem tufo | 100 | 6 |
 
 A cena de referência inteira deve ficar perto de 25 mil triângulos e 800 KB.
 

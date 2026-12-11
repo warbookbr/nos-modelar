@@ -1,8 +1,8 @@
 {
- "largura": 1800,
- "altura": 10120,
+ "largura": 3600,
+ "altura": 6112,
  "modo": "prancha",
- "colunas": 3,
+ "colunas": 6,
  "titulo": "Peças do jogo: níveis 1, 2 e 3",
  "itens": [
   {
@@ -288,18 +288,6 @@
    ]
   },
   {
-   "rotulo": "cômodo de expansão",
-   "glbs": [
-    "/home/user/wt-j-cena/entregas/jogo/comodo-expansao.glb"
-   ]
-  },
-  {
-   "rotulo": "tampa do vão da casa",
-   "glbs": [
-    "/home/user/wt-j-cena/entregas/jogo/casa-jogador-tampa.glb"
-   ]
-  },
-  {
    "rotulo": "entrada de carro",
    "glbs": [
     "/home/user/wt-j-cena/entregas/jogo/entrada-carro.glb"
@@ -357,6 +345,96 @@
    "rotulo": "telhado n3",
    "glbs": [
     "/home/user/wt-j-cena/entregas/jogo/casa-jogador-telhado-n3.glb"
+   ]
+  },
+  {
+   "rotulo": "tv n1",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/tv-n1.glb"
+   ]
+  },
+  {
+   "rotulo": "tv n2",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/tv-n2.glb"
+   ]
+  },
+  {
+   "rotulo": "tv n3",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/tv-n3.glb"
+   ]
+  },
+  {
+   "rotulo": "cozinha n1",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/cozinha-n1.glb"
+   ]
+  },
+  {
+   "rotulo": "cozinha n2",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/cozinha-n2.glb"
+   ]
+  },
+  {
+   "rotulo": "cozinha n3",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/cozinha-n3.glb"
+   ]
+  },
+  {
+   "rotulo": "banheiro n1",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/banheiro-n1.glb"
+   ]
+  },
+  {
+   "rotulo": "banheiro n2",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/banheiro-n2.glb"
+   ]
+  },
+  {
+   "rotulo": "banheiro n3",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/banheiro-n3.glb"
+   ]
+  },
+  {
+   "rotulo": "ala n1",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/ala-n1.glb"
+   ]
+  },
+  {
+   "rotulo": "ala n2",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/ala-n2.glb"
+   ]
+  },
+  {
+   "rotulo": "ala n3",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/ala-n3.glb"
+   ]
+  },
+  {
+   "rotulo": "tampa da ala n1",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/casa-jogador-tampa-n1.glb"
+   ]
+  },
+  {
+   "rotulo": "tampa da ala n2",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/casa-jogador-tampa-n2.glb"
+   ]
+  },
+  {
+   "rotulo": "tampa da ala n3",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/casa-jogador-tampa-n3.glb"
    ]
   }
  ]

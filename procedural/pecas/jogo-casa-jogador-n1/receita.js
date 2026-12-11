@@ -6,5 +6,5 @@ import { extrasCasa, tijoloAparente, MATERIAIS_EXTRA } from '../../../rascunho-j
 export { TABELA } from '../jogo-casa-jogador/receita.js';
 export const MATERIAIS = { ...base.MATERIAIS, ...MATERIAIS_EXTRA };
 const receita = { ...base, meta: { nome: 'jogo-casa-jogador-n1', desc: 'a casa do jogador, nível 1: precário: tijolo aparente sem reboco, mureta escura de umidade e rachaduras por dentro' }, MATERIAIS };
-Object.defineProperty(receita, 'PASSOS', { get() { const b = base.PASSOS; return [...tijoloAparente(b, { fundo: 'telha-escura', esq: 'telha-escura', muretaDireita: 'terra', muretaFrenteA: 'terra', muretaFrenteB: 'terra' }), ...extrasCasa(1)]; }, enumerable: true });
+Object.defineProperty(receita, 'PASSOS', { get() { const b = base.PASSOS; return [...tijoloAparente(b, { fundo: 'telha-escura', esq: 'telha-escura', muretaDireitaA: 'terra', muretaDireitaB: 'terra', muretaFrenteA: 'terra', muretaFrenteB: 'terra' }), ...extrasCasa(1)]; }, enumerable: true });
 export default receita;

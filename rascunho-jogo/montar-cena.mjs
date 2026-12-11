@@ -1,6 +1,6 @@
 // Monta a imagem da cena de referência na câmera do jogo a partir de rascunho-jogo/cena-referencia.json.
-// Uso: node rascunho-jogo/montar-cena.mjs --saida=<png> [--nivel=n1|n2|n3] [--comodo] [--alvo=x,y,z] [--distancia=40] [--largura=1280] [--altura=720] [--titulo=texto]
-// --nivel=n2|n3 soma modulos_extras e tira modulos_removidos de cada nível (n3 inclui o n2); --comodo troca a tampa da casa pelo cômodo de expansão.
+// Uso: node rascunho-jogo/montar-cena.mjs --saida=<png> [--nivel=n1|n2|n3] [--ala] [--alvo=x,y,z] [--distancia=40] [--largura=1280] [--altura=720] [--titulo=texto]
+// --nivel=n2|n3 soma modulos_extras e tira modulos_removidos de cada nível (n3 inclui o n2); --ala troca a tampa da casa pela ala de expansão.
 import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve, dirname } from 'node:path';
@@ -17,14 +17,9 @@ for (const n of nivel === 'n1' ? [] : nivel === 'n2' ? ['n2'] : ['n2', 'n3']) {
   const d = cena.lotes.jogador[n]; const fora = new Set(d.modulos_removidos);
   itens = [...itens.filter((i) => !fora.has(i.id)), ...d.modulos_extras];
 }
-if (process.argv.includes('--comodo')) { /* o cômodo de expansão no lugar da tampa */
-  const e = cena.lotes.jogador.expansao;
-  itens = [...itens.filter((i) => i.peca !== 'casa-jogador-tampa.glb'), { id: 'comodo-expansao', peca: e.peca, pos: e.pos, rotY: 0 }];
-}
-if (process.argv.includes('--janela')) { /* janela-n2 posta pela ancora-janela-1 do cômodo, sem giro à mão: posição e rotY vêm da âncora */
-  const b = readFileSync(resolve(raiz, 'entregas/jogo/comodo-expansao.glb')); const no = JSON.parse(b.slice(20, 20 + b.readUInt32LE(12)).toString()).nodes.find((n) => n.name === 'ancora-janela-1');
-  const e = cena.lotes.jogador.expansao;
-  itens = [...itens, { id: 'janela-comodo', peca: 'janela-n2.glb', pos: [0, 1, 2].map((k) => Math.round((e.pos[k] + no.translation[k]) * 1000) / 1000), rotY: no.extras.rotY }];
+if (process.argv.includes('--ala')) { /* a ala de expansão no lugar da tampa, com a porta de ligação e as três janelas postas pelas âncoras dela (o nível da casa da cena: 1 nas cenas n1 e n2, 2 na n3) */
+  const e = cena.lotes.jogador.expansao[nivel === 'n3' ? 'n2' : 'n1'];
+  itens = [...itens.filter((i) => !i.peca.startsWith('casa-jogador-tampa')), ...e];
 }
 if (arg('sem')) { const fora = arg('sem').split(','); itens = itens.filter((i) => !fora.some((f) => i.peca.startsWith(f))); } /* --sem=casa-jogador-telhado,casa-jogador-fachada: esconde peças pelo começo do nome do arquivo */
 const alvo = arg('alvo') ? arg('alvo').split(',').map(Number) : cena.camera.alvo;
