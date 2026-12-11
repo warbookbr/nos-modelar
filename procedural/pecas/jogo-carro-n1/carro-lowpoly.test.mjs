@@ -1,7 +1,7 @@
 /* Testes de `rascunho-jogo/carro-lowpoly/carro-lowpoly.mjs`: a validação dos parâmetros (mensagens claras, com defeito plantado em cada regra) e os carros do jogo
  * (n1, n2, n3) dentro do orçamento de triângulos, com as medidas declaradas e a mesma saída para os mesmos parâmetros. */
 import { describe, it, expect } from 'vitest';
-import { gerarCarro, gerarCarroDaPredefinicao, validarCarro, carregarPredefinicoes, resolverCarro, parametrosDaPredefinicao, meiaLarguraDaPlanta, ErroDeCarro } from '../../../rascunho-jogo/carro-lowpoly/carro-lowpoly.mjs';
+import { gerarCarro, gerarCarroDaPredefinicao, validarCarro, carregarPredefinicoes, resolverCarro, parametrosDaPredefinicao, meiaLarguraDaPlanta, arcoDaRoda, ErroDeCarro } from '../../../rascunho-jogo/carro-lowpoly/carro-lowpoly.mjs';
 import { triangulosDaReceita } from '../../../tools/modelar/triangulos-da-receita.mjs';
 import n1, { AJUSTES as aj1 } from './receita.js';
 import n2, { AJUSTES as aj2 } from '../jogo-carro-n2/receita.js';
@@ -245,6 +245,60 @@ describe('os carros do jogo', () => {
           /* a base da faixa não fica mais de 10 mm abaixo do fundo da carroceria no mesmo z (o giro declarado do para-choque dianteiro cai uma ponta e é descontado) */
           const permitido = 10 + (nome === 'paraChoqueFrente' ? Math.abs(Math.sin(((C.P.paraChoqueFrenteGiro ?? 0) * Math.PI) / 180)) * 900 : 0);
           expect(q[1]).toBeGreaterThanOrEqual(fundoDaCarroceria(C, q[2]) - permitido);
+        }
+      }
+    }
+  });
+  it('o forro da caixa de roda não tem vértice fora do contorno do arco visto de lado e fica recuado da face lateral', () => {
+    const dentro = (pt, poli) => {
+      let d = false;
+      for (let i = 0, j = poli.length - 1; i < poli.length; j = i, i += 1) {
+        const [zi, yi] = poli[i];
+        const [zj, yj] = poli[j];
+        if (yi > pt[1] !== yj > pt[1] && pt[0] < ((zj - zi) * (pt[1] - yi)) / (yj - yi) + zi) d = !d;
+      }
+      return d;
+    };
+    const dist = (pt, poli) => Math.min(...poli.map(([za, ya], i) => {
+      const [zb, yb] = poli[(i + 1) % poli.length];
+      const t = Math.max(0, Math.min(1, ((pt[0] - za) * (zb - za) + (pt[1] - ya) * (yb - ya)) / ((zb - za) ** 2 + (yb - ya) ** 2 || 1)));
+      return Math.hypot(pt[0] - (za + t * (zb - za)), pt[1] - (ya + t * (yb - ya)));
+    }));
+    const casos = [['perua-quadrada', aj1], ['hatch-compacto', aj2], ['hatch-moderno', aj3], ['sedan-classico', ajv2]];
+    for (const [pre, ajustes] of casos) {
+      const receita = gerarCarroDaPredefinicao(pre, ajustes);
+      const { C } = resolverCarro(parametrosDaPredefinicao(pre, ajustes));
+      const tris = triangulosDaReceita(receita).tris;
+      for (const [ponta, zc, arcoPrancha, soleira] of [['Frente', C.zFrente, C.perfil.arcoD, C.soleira], ['Tras', C.zTras, C.perfil.arcoT, C.soleiraTras]]) {
+        const arco = arcoPrancha ?? arcoDaRoda(zc, C.R, C.Rarc, soleira, C.P.arcoLados);
+        const v = tris.filter((x) => x.parte === `caixaRoda${ponta}`).flatMap((x) => x.p);
+        expect(v.length).toBeGreaterThan(0);
+        for (const q of v) {
+          expect(dentro([q[2], q[1]], arco) || dist([q[2], q[1]], arco) <= 1).toBe(true);
+          expect(Math.abs(q[0])).toBeLessThanOrEqual(C.L - 50);
+        }
+      }
+    }
+  });
+  it('a dobra lateral do para-choque tem no máximo 150 mm por padrão e recusa valor fora de 80 a 380 mm', () => {
+    const tris = triangulosDaReceita(n1).tris.filter((t) => t.parte === 'paraChoqueTras').flatMap((t) => t.p);
+    const zs = tris.map((q) => q[2]);
+    expect(Math.max(...zs) - Math.min(...zs)).toBeLessThanOrEqual(50 + 150 + 1);
+    expect(erros({ paraChoqueDobra: 20 })).toMatch(/paraChoqueDobra/);
+  });
+  it('o n1 não tem giro no para-choque e nenhum para-choque deixa fresta maior que 5 mm entre a base da faixa e o fundo da carroceria', () => {
+    expect(n1.PARAMS.paraChoqueFrenteGiro).toBeFalsy();
+    for (const [pre, ajustes] of [['perua-quadrada', aj1], ['hatch-compacto', aj2], ['hatch-moderno', aj3], ['hatch-moderno', ajv1]]) {
+      const receita = gerarCarroDaPredefinicao(pre, ajustes);
+      const { C } = resolverCarro(parametrosDaPredefinicao(pre, ajustes));
+      const tris = triangulosDaReceita(receita).tris;
+      for (const nome of ['paraChoqueFrente', 'paraChoqueTras']) {
+        const v = tris.filter((x) => x.parte === nome).flatMap((x) => x.p);
+        const base = new Map();
+        for (const q of v) { const z = Math.round(q[2]); base.set(z, Math.min(base.get(z) ?? Infinity, q[1])); }
+        for (const [z, y] of base) {
+          expect(y - fundoDaCarroceria(C, z)).toBeLessThanOrEqual(5);
+          expect(y - fundoDaCarroceria(C, z)).toBeGreaterThanOrEqual(-10);
         }
       }
     }
