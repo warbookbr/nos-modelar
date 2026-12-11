@@ -216,7 +216,7 @@ cena.lotes.jogador = {
 };
 cena.lotes['vizinha-chique-1'].garagem = { x: [24.3, 28.3], z: [-11.2, -5.5], nota: 'interior da garagem aberta, em coordenadas da cena' };
 cena.lotes['vizinha-chique-2'].garagem = { x: [-29.2, -24.0], z: [-11.7, -6.0], nota: 'interior da garagem aberta, em coordenadas da cena' };
-cena.descricao = cena.descricao.replace(/ O lote do jogador é modular:.*?Todas as casas/, ' Todas as casas').replace(/ Todas as casas/, ' O terreno do jogador tem três níveis: a cena mostra o n1 (12 por 14 m) e lotes.jogador.n2 (20 por 14 m) e lotes.jogador.n3 (20 por 22 m) listam os módulos que se somam e saem de um nível para o seguinte. Todas as casas');
+cena.descricao = cena.descricao.replace(/ O lote do jogador é modular:.*?Todas as casas/, ' Todas as casas').replace(/ O terreno do jogador tem três níveis:.*?Todas as casas/, ' Todas as casas').replace(/ Todas as casas/, ' O terreno do jogador tem três níveis: a cena mostra o n1 (12 por 14 m) e lotes.jogador.n2 (20 por 14 m) e lotes.jogador.n3 (20 por 22 m) listam os módulos que se somam e saem de um nível para o seguinte. Todas as casas');
 cena.terreno_n1 = 'sem horta, sem árvore, terra batida ao redor e muita grama alta em tufos soltos (grama-alta-a, b e c) para o minijogo de cortar grama; árvore e horta entram nos níveis 2 e 3';
 writeFileSync(arq, JSON.stringify(cena, null, 1) + '\n');
 
