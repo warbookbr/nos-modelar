@@ -816,24 +816,19 @@
     {
       "peca": "jogo-casa-jogador-fachada-n1",
       "receita": "procedural/pecas/jogo-casa-jogador-fachada-n1/receita.js",
-      "commit": "95fa1796d4e0fc7e1f1f498fb4476364bada6824",
-      "triangulos": 692,
-      "kb": 24.29,
+      "commit": "b2d674816de207aae10070bd305648b60a596751",
+      "triangulos": 656,
+      "kb": 20.81,
       "cores": [
         "#634632",
         "#86453A",
-        "#B05E48",
-        "#D3C2A3",
         "#E9E0CE"
       ],
       "partes": [
         "calco",
         "direita",
         "frente",
-        "orla",
-        "rachadura",
-        "tijolo",
-        "umidade"
+        "junta"
       ],
       "ancoras": [
         "ancora-assento",
@@ -886,13 +881,13 @@
     {
       "peca": "jogo-casa-jogador-n1",
       "receita": "procedural/pecas/jogo-casa-jogador-n1/receita.js",
-      "commit": "95fa1796d4e0fc7e1f1f498fb4476364bada6824",
-      "triangulos": 1358,
-      "kb": 50.55,
+      "commit": "b2d674816de207aae10070bd305648b60a596751",
+      "triangulos": 1058,
+      "kb": 39.75,
       "cores": [
         "#634632",
+        "#76583F",
         "#86453A",
-        "#B05E48",
         "#C49A72",
         "#CFCAC1",
         "#D3C2A3",
@@ -909,18 +904,15 @@
         "divisoriaSulB",
         "esq",
         "fundo",
-        "junta",
         "muretaDireita",
         "muretaFrenteA",
         "muretaFrenteB",
-        "orla",
         "piso",
         "pisoBanheiro",
         "rachadura",
         "rodapeEsq",
         "rodapeFundoA",
         "rodapeFundoB",
-        "tijolo",
         "umidade"
       ],
       "ancoras": [
@@ -1057,30 +1049,24 @@
     {
       "peca": "jogo-casa-jogador-telhado-n1",
       "receita": "procedural/pecas/jogo-casa-jogador-telhado-n1/receita.js",
-      "commit": "95fa1796d4e0fc7e1f1f498fb4476364bada6824",
-      "triangulos": 480,
-      "kb": 21.2,
+      "commit": "b2d674816de207aae10070bd305648b60a596751",
+      "triangulos": 416,
+      "kb": 16.39,
       "cores": [
         "#2C2B2D",
-        "#2E4C80",
-        "#3D6FC4",
         "#86453A",
         "#9A948A",
-        "#B05E48",
-        "#BE544F",
-        "#C49A72"
+        "#B05E48"
       ],
       "partes": [
         "aguas",
-        "buraco",
-        "caco",
         "calha",
-        "cinta",
         "cumeeira",
         "fiada",
         "forro",
-        "lona",
-        "telhaOutraCor"
+        "telhaDesalinhada",
+        "telhaFaltando",
+        "telhaLevantada"
       ],
       "ancoras": [
         "ancora-assento"
@@ -1360,34 +1346,32 @@
     {
       "peca": "jogo-garagem-n1",
       "receita": "procedural/pecas/jogo-garagem-n1/receita.js",
-      "commit": "95fa1796d4e0fc7e1f1f498fb4476364bada6824",
-      "triangulos": 744,
-      "kb": 32.1,
+      "commit": "b2d674816de207aae10070bd305648b60a596751",
+      "triangulos": 484,
+      "kb": 23.09,
       "cores": [
         "#2C2B2D",
         "#4E7A47",
-        "#634632",
         "#73985A",
         "#86453A",
         "#966A4A",
         "#9A948A",
         "#B05E48",
-        "#BE544F",
         "#C49A72",
         "#CFCAC1"
       ],
       "partes": [
-        "buraco",
-        "caco",
         "cinta",
         "fiada",
         "mato",
+        "matoFaixa",
         "pilar",
         "pilarTorto",
         "piso",
-        "rachadura",
+        "placaRemendo",
         "remendo",
-        "telhaOutraCor",
+        "telhaFaltando",
+        "telhaLevantada",
         "telhado"
       ],
       "ancoras": [
@@ -2388,9 +2372,9 @@
     {
       "peca": "jogo-vizinha-chique-2",
       "receita": "procedural/pecas/jogo-vizinha-chique-2/receita.js",
-      "commit": "95fa1796d4e0fc7e1f1f498fb4476364bada6824",
-      "triangulos": 1172,
-      "kb": 65.31,
+      "commit": "b2d674816de207aae10070bd305648b60a596751",
+      "triangulos": 1124,
+      "kb": 61.97,
       "cores": [
         "#2C2B2D",
         "#3A5A38",
@@ -2426,7 +2410,6 @@
         "garagemChao",
         "garagemEsq",
         "garagemFundo",
-        "guardaCorpo",
         "janelaA1",
         "janelaA2",
         "janelaA3",
@@ -2453,8 +2436,6 @@
         "muroFrenteC",
         "muroFundo",
         "pedraPiscina",
-        "pilarA",
-        "pilarB",
         "pilarPedA",
         "pilarPedB",
         "pilarPortaoA",
@@ -2473,7 +2454,6 @@
         "ripa7",
         "ripa8",
         "ripa9",
-        "sacada",
         "telhado",
         "terreo",
         "vaso"

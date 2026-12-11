@@ -39,14 +39,22 @@ function rachadura(cr, face, u, v, segs, k, r, sobe = 1) {
   });
 }
 
+/* n1: paredes de tijolo aparente, sem reboco. Troca a cor das paredes de fora (creme) para telha-escura, as muretas de baixo (faixa úmida mais escura) para terra, e deixa as divisórias de dentro e as faces de dentro como estão.
+ * Cada `material` creme vem logo depois do `parte` da peça; o nome da parte decide a cor. */
+export function tijoloAparente(passos, aparte) {
+  let nome = ''; return passos.map((p) => {
+    if (p[0] === 'parte') nome = p[1].nome;
+    if (p[0] === 'material' && p[1].usa === 'creme' && aparte[nome]) return [p[0], { ...p[1], usa: aparte[nome] }];
+    return p;
+  });
+}
+
 /* ---- CASA (corpo) ---- */
 export function extrasCasa(nivel) {
   const cr = criador(60000); const r = prng(20261301 + nivel);
   if (nivel === 1) {
     /* de dentro: as faces que a câmera do jogo vê (fundo e esquerda); k = 3 mm */
     const k = 3;
-    [[-2700, 1900, 800, 620], [-400, 2420, 520, 320], [2250, 1750, 650, 520]].forEach(([u, v, w, h]) => tijolo(cr, 'fundoI', u, v, w, h, k, r, true));
-    [[300, 1800, 760, 600], [1750, 2250, 520, 360]].forEach(([u, v, w, h]) => tijolo(cr, 'esqI', u, v, w, h, k, r, true));
     [[-2750, 330, 700, 440], [-850, 300, 560, 380], [650, 340, 620, 420], [2150, 320, 700, 400]].forEach(([u, v, w, h]) => umidade(cr, 'fundoI', u, v, w, h, k, r));
     [[-600, 360, 800, 480], [1450, 320, 700, 420], [-2200, 340, 520, 400]].forEach(([u, v, w, h]) => umidade(cr, 'esqI', u, v, w, h, k, r));
     rachadura(cr, 'fundoI', 1560, 1650, [320, 300, 280], k, r); rachadura(cr, 'fundoI', -3050, 900, [330, 320, 300], k, r);
@@ -70,19 +78,18 @@ export function extrasCasa(nivel) {
 
 /* ---- FACHADA ---- */
 export function extrasFachada(nivel) {
-  const cr = criador(60000); const r = prng(20261401 + nivel);
+  const cr = criador(60000);
+  const cc = nivel === 1 ? 'telha-escura' : 'creme';
   /* calços de 3 mm, um em cada extremo da caixa, em todos os níveis (mesma caixa e mesmo centro) */
-  cr.chapa({ nome: 'calco', mat: 'creme', c: [0, 1500, HZ + 1.5], d: [200, 200, 3] });
-  cr.chapa({ nome: 'calco', mat: 'creme', c: [HX + 1.5, 1500, 0], d: [3, 200, 200] });
-  cr.chapa({ nome: 'calco', mat: 'creme', c: [-HX - 1.5, 1500, HZ - 125], d: [3, 200, 200] });
-  cr.chapa({ nome: 'calco', mat: 'creme', c: [HX - 125, 1500, -2500 - 1.5], d: [200, 200, 3] });
+  cr.chapa({ nome: 'calco', mat: cc, c: [0, 1500, HZ + 1.5], d: [200, 200, 3] });
+  cr.chapa({ nome: 'calco', mat: cc, c: [HX + 1.5, 1500, 0], d: [3, 200, 200] });
+  cr.chapa({ nome: 'calco', mat: cc, c: [-HX - 1.5, 1500, HZ - 125], d: [3, 200, 200] });
+  cr.chapa({ nome: 'calco', mat: cc, c: [HX - 125, 1500, -2500 - 1.5], d: [200, 200, 3] });
   if (nivel === 1) {
-    [[-3000, 2000, 640, 520], [250, 2350, 460, 300], [2900, 1500, 560, 560]].forEach(([u, v, w, h]) => tijolo(cr, 'frenteO', u, v, w, h, 1, r, false));
-    [[-1700, 1800, 700, 560], [300, 2300, 520, 340], [1700, 1250, 640, 520]].forEach(([u, v, w, h]) => tijolo(cr, 'direitaO', u, v, w, h, 1, r, false));
-    [[-3000, 830, 600, 240], [-100, 820, 700, 230], [3000, 830, 560, 240]].forEach(([u, v, w, h]) => umidade(cr, 'frenteO', u, v, w, h, 1, r));
-    [[-1800, 830, 700, 240], [1500, 820, 760, 230]].forEach(([u, v, w, h]) => umidade(cr, 'direitaO', u, v, w, h, 1, r));
-    rachadura(cr, 'frenteO', -600, 2250, [300, 320, 280], 1, r, -1); rachadura(cr, 'frenteO', 2700, 2560, [300, 300, 280], 1, r, -1);
-    rachadura(cr, 'direitaO', -400, 2560, [320, 300, 300], 1, r, -1);
+    /* tijolo aparente: fiadas de junta fina (14 mm) em chapas de 2 mm, de 200 em 200 mm de y 700 a 2600, cortadas nos vãos da porta (x 1300 a 2300, até y 2200) e da janela (x -2300 a -700, y 1000 a 2200) */
+    const cortes = (v) => { const vaos = []; if (v < 2300) vaos.push([1240, 2360]); if (v > 940 && v < 2260) vaos.push([-2360, -640]); vaos.sort((p, q) => p[0] - q[0]); const seg = []; let x = -3500; for (const [a0, a1] of vaos) { seg.push([x, a0]); x = a1; } seg.push([x, 3500]); return seg; };
+    for (let v = 700; v <= 2600; v += 200) for (const [a0, a1] of cortes(v)) naParede(cr, 'frenteO', { nome: 'junta', mat: 'madeira-escura', u: (a0 + a1) / 2, v, w: a1 - a0, h: 14, esp: 2 });
+    for (let v = 700; v <= 2600; v += 200) naParede(cr, 'direitaO', { nome: 'junta', mat: 'madeira-escura', u: 0, v, w: 4900, h: 14, esp: 2 });
   }
   if (nivel === 3) {
     const f = 'bege'; const k = 3;
@@ -106,24 +113,21 @@ export function extrasFachada(nivel) {
 
 /* ---- TELHADO ---- */
 export function extrasTelhado(nivel) {
-  const cr = criador(60000); const r = prng(20261501 + nivel);
+  const cr = criador(60000);
   const hz = 3050; const A = agua({ hz, yBeiral: 220, yCume: 1360 });
   const f = (lado, x, s, d, rot, o, tilt = 0) => A.sobre(cr, lado, x, s, d, rot, 0, { tilt, o });
   if (nivel === 1) {
-    /* telhas faltando: buracos escuros; cacos tortos; fiadas tortas com falhas */
-    [[-2400, 800, 600, 450, 6], [-900, 1900, 500, 400, -10], [1500, 1200, 650, 480, 12], [2700, 2300, 420, 350, 4]].forEach(([x, s, w, d, rot]) => f(1, x, s, [w, 14, d], rot, { nome: 'buraco', mat: 'carvao' }));
-    f(-1, 800, 900, [600, 14, 450], -8, { nome: 'buraco', mat: 'carvao' });
-    [[-2600, 1500, 3], [-1500, 900, 5], [0, 2600, 4], [1900, 1800, 6], [2300, 700, 3], [-300, 600, 5]].forEach(([x, s, t]) => f(1, x + (r() - 0.5) * 100, s, [380 + Math.round(r() * 120), 16, 300], Math.round((r() - 0.5) * 28), { nome: 'caco', mat: 'telha-escura' }, t * 2));
-    /* remendos: lona azul presa por duas cintas, e telhas de outra cor */
-    f(1, -300, 1500, [1100, 12, 1500], -3, { nome: 'lona', mat: 'azul' });
-    for (const s of [1000, 2000]) f(1, -300, s, [1100, 16, 40], -3, { nome: 'cinta', mat: 'azul-escuro' });
-    f(1, 2000, 500, [620, 12, 460], 5, { nome: 'telhaOutraCor', mat: 'vermelho' });
-    f(1, -2500, 2500, [520, 12, 420], -6, { nome: 'telhaOutraCor', mat: 'madeira-clara' });
-    for (let kk = 1; kk <= 7; kk++) {
-      const x0 = -3500 + Math.round(r() * 900); const x1 = Math.min(3500, x0 + 2800 + Math.round(r() * 2500));
-      f(1, (x0 + x1) / 2, 380 * kk + Math.round((r() - 0.5) * 70), [x1 - x0, 8, 26], Math.round((r() - 0.5) * 3), { nome: 'fiada', mat: 'telha-escura' });
-    }
-    for (const kk of [1, 2, 3]) f(-1, 0, 700 * kk + Math.round((r() - 0.5) * 80), [4200, 8, 26], Math.round((r() - 0.5) * 2), { nome: 'fiada', mat: 'telha-escura' });
+    /* grade de telhas de 300 por 330 mm (coluna c no x -3600 + 300 c, fiada k no s 165 + 330 k); só quatro defeitos na água da frente, sempre numa célula da grade, e nenhuma cor fora a da telha e a da sombra */
+    const cel = (c) => -3600 + 300 * c; const lin = (k) => 165 + 330 * k;
+    const falta = (c, k, n = 1) => f(1, cel(c) + 150 * (n - 1), lin(k), [300 * n - 10, 14, 320], 0, { nome: 'telhaFaltando', mat: 'carvao' });
+    falta(6, 3); falta(15, 5, 2);
+    /* telha levantada: célula escura por baixo e telha subindo pela borda de baixo, a que fica mais perto do beiral */
+    falta(10, 1); A.sobre(cr, 1, cel(10), lin(1) + 12, [290, 14, 310], 0, 6, { tilt: 9, o: { nome: 'telhaLevantada', mat: 'telha' } });
+    /* telha desalinhada: escorregou 70 mm na fiada e 40 mm de lado, deixando uma fresta escura */
+    falta(19, 6); A.sobre(cr, 1, cel(19) + 40, lin(6) + 70, [290, 14, 310], 0, 3, { o: { nome: 'telhaDesalinhada', mat: 'telha' } });
+    /* fiadas retas nas divisas das telhas (linha de sombra), nas duas águas */
+    for (let kk = 1; kk <= 8; kk++) f(1, 0, 330 * kk, [7000, 8, 24], 0, { nome: 'fiada', mat: 'telha-escura' });
+    for (const kk of [1, 2, 3, 4]) f(-1, 0, 330 * kk, [7000, 8, 24], 0, { nome: 'fiada', mat: 'telha-escura' });
     /* calha torta: três trechos, cada um com altura e inclinação diferentes, com vão entre eles, nas duas bordas (a de trás quase não aparece) */
     for (const lado of [1, -1]) [[-3800, -1500, 140, 1.5], [-1450, 1250, 130, -2.5], [1350, 3800, 155, 2.8]].forEach(([a, b, y, t]) => cr.chapa({ nome: 'calha', mat: 'pedra', c: [(a + b) / 2, y, lado * (hz + 38)], d: [b - a, 110, 76], rot: [['z', lado * t]] }));
   }
@@ -141,7 +145,7 @@ export function extrasTelhado(nivel) {
 export const MATERIAIS_EXTRA = {
   'branco-quente': { tipo: 'liso', cor: '#F5F2EB' }, bege: { tipo: 'liso', cor: '#D3C2A3' }, telha: { tipo: 'liso', cor: '#B05E48' }, 'telha-escura': { tipo: 'liso', cor: '#86453A' }, carvao: { tipo: 'liso', cor: '#2C2B2D' },
   azul: { tipo: 'liso', cor: '#3D6FC4' }, 'azul-escuro': { tipo: 'liso', cor: '#2E4C80' }, vermelho: { tipo: 'liso', cor: '#BE544F' }, 'madeira-clara': { tipo: 'liso', cor: '#C49A72' }, 'madeira-escura': { tipo: 'liso', cor: '#634632' },
-  pedra: { tipo: 'liso', cor: '#9A948A' }, creme: { tipo: 'liso', cor: '#E9E0CE' },
+  pedra: { tipo: 'liso', cor: '#9A948A' }, terra: { tipo: 'liso', cor: '#76583F' }, creme: { tipo: 'liso', cor: '#E9E0CE' },
 };
 
 /* n3: pintura nova, as paredes de creme passam a branco-quente (o resto da receita é o da casa) */

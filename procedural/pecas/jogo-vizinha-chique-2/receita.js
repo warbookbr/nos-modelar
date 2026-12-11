@@ -5,9 +5,9 @@ export const TABELA = { lote_x: 20000, lote_z: 22000, chao: 100, andar: 3000, mu
 
 /* pórtico da entrada, de casa rica: laje fina de 120 mm sob a sacada, duas colunas revestidas de pedra (base, fuste e capitel), degrau de pedra na porta, duas luminárias presas às colunas e dois vasos com planta */
 export function portico(T, zf) {
-  const y0 = T.chao; const ylaje = 2830; const out = [];
+  const y0 = T.chao; const ylaje = 2950; const out = [];
   out.push(caixa('degrau', 'pedra-clara', [1350, 2850], [y0, y0 + 150], [zf + 60, zf + 700], { arr: [[0, 1, 1]], r: 40, forma: 'degrau de pedra na porta de entrada' }));
-  out.push(caixa('lajePortico', 'branco-quente', [800, 3400], [ylaje, ylaje + 120], [zf - 60, zf + 1500], { arr: [[0, 1, 1]], r: 30, forma: 'laje fina do pórtico, sob a sacada' }));
+  out.push(caixa('lajePortico', 'branco-quente', [800, 3400], [ylaje, ylaje + 120], [zf - 60, zf + 1500], { arr: [[0, 1, 1]], r: 30, forma: 'laje fina do pórtico, única cobertura da entrada' }));
   for (const [x0, x1] of [[1000, 1300], [2900, 3200]]) {
     const z0 = zf + 1100; const z1 = zf + 1400;
     out.push(caixa('colunaBase', 'pedra', [x0 - 40, x1 + 40], [y0, y0 + 200], [z0 - 40, z1 + 40], { arr: [[0, 1, 1], [0, 1, -1]], r: 30, forma: 'base da coluna revestida' }));
@@ -37,10 +37,6 @@ export function itensDaVizinha(T) {
     caixa('terreo', 'bege', [-3000, 7500], [y0, y1], [-9500, zf], { arr, r: T.raio, forma: 'pavimento térreo de 10,5 por 6,5 m' }),
     caixa('andar', 'madeira-clara', [-3000, 7500], [y1, y2], [-9500, zf], { forma: 'pavimento de cima em madeira clara' }),
     aguas('telhado', 'carvao', [-3300, 7800], [-9800, zf + 300], y2 - 20, y2 + 150, y2 + 1400),
-    caixa('sacada', 'madeira', [0, 4500], [y1 - 150, y1 + 50], [zf, zf + 1500], { forma: 'laje da sacada do andar, que cobre a varanda' }),
-    caixa('guardaCorpo', 'carvao', [0, 4500], [y1 + 50, y1 + 950], [zf + 1400, zf + 1500], { forma: 'guarda-corpo da sacada' }),
-    caixa('pilarA', 'madeira-escura', [150, 450], [y0, y1 - 150], [zf + 1100, zf + 1400], { forma: 'pilar da varanda' }),
-    caixa('pilarB', 'madeira-escura', [4050, 4350], [y0, y1 - 150], [zf + 1100, zf + 1400], { forma: 'pilar da varanda' }),
     caixa('portaEntrada', 'madeira-escura', [1500, 2700], [y0, 2300], [zf - 20, zf + 60], { forma: 'porta de entrada sob a varanda' }),
     caixa('janelaT1', 'agua-clara', [4900, 6700], [y0 + 800, y0 + 2300], [zf - 20, zf + 50], { forma: 'janela do térreo' }),
     caixa('janelaA1', 'agua-clara', [-2600, -1000], [y1 + 800, y1 + 2400], [zf - 20, zf + 50], { forma: 'janela do andar' }),

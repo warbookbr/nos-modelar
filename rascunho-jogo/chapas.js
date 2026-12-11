@@ -39,3 +39,20 @@ export function agua({ hz, yBeiral, yCume }) {
     },
   };
 }
+
+/* Entalhes numa extrusão já criada: depois do passo `extrusao` de origemId `id`, subtrai as caixas dadas ([x0,x1], [y0,y1], [z0,z1] em mm) e passa a resultado `subtrair` de `novoId` no lugar da extrusão em todas as seleções seguintes
+ * (parte e material). Serve para tirar telha da borda do beiral e mudar a silhueta. */
+export function entalhar(passos, id, caixas, novoId) {
+  const de = JSON.stringify({ op: 'extrusao', id }); const para = JSON.stringify({ op: 'subtrair', id: novoId });
+  const out = []; let feito = false;
+  for (const p of passos) {
+    const q = feito ? JSON.parse(JSON.stringify(p).split(de).join(para)) : p;
+    out.push(q);
+    if (!feito && p[0] === 'extrusao' && p[1].origemId === id) {
+      caixas.forEach((c, k) => out.push(['cubo', { origemId: 80000 + novoId * 10 + k, larg: m(c.x[1] - c.x[0]), alt: m(c.y[1] - c.y[0]), prof: m(c.z[1] - c.z[0]), em: [m((c.x[0] + c.x[1]) / 2), m(c.y[0]), m((c.z[0] + c.z[1]) / 2)] }]));
+      out.push(['subtrair', { origemId: novoId, solidos: [{ origem: { op: 'extrusao', id } }, ...caixas.map((c, k) => ({ origem: { op: 'cubo', id: 80000 + novoId * 10 + k } }))] }]);
+      feito = true;
+    }
+  }
+  return out;
+}

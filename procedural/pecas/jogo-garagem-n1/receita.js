@@ -2,7 +2,7 @@
  * telhado de duas águas com telhas faltando e quebradas. Mesma pegada, origem e frente dos níveis 2 e 3: 4 por 6 m, origem no centro da base, frente (abertura) em +z.
  * O piso sobe 80 mm (os outros níveis também), 30 mm acima da placa de grama de 50 mm, para não brigar com ela (z-fighting). */
 import { caixa, aguas, passosDe, paraReceita } from '../../../rascunho-jogo/vizinha-base.js';
-import { criador, agua, prng } from '../../../rascunho-jogo/chapas.js';
+import { criador, agua, prng, entalhar } from '../../../rascunho-jogo/chapas.js';
 
 export const TABELA = { larg: 4000, prof: 6000, piso: 80, pilar: 160, pilar_alt: 2450, beiral: 100, cume: 700, raio: 40 };
 
@@ -28,29 +28,24 @@ export function abandono(T) {
   chapa({ nome: 'remendo', mat: 'madeira-clara', c: [px + p / 2 + 14, T.piso + 900, pz], d: [28, 800, 120] });
   chapa({ nome: 'remendo', mat: 'madeira-clara', c: [px, T.piso + 900, pz + p / 2 + 14], d: [120, 800, 28] });
   for (const y of [1000, 1500]) chapa({ nome: 'cinta', mat: 'carvao', c: [px, T.piso + y, pz], d: [p + 60, 40, p + 60] });
-  /* piso rachado: três rachaduras em zigue-zague e tufos de mato nas frestas */
-  const yP = T.piso + 3;
-  const rachadura = (x0, z0, segs, rumo) => { let x = x0; let z = z0; let a = rumo; segs.forEach((s, k) => { a += (k % 2 ? -1 : 1) * (28 + r() * 20); const rad = (a * Math.PI) / 180; const cx = x + (Math.sin(rad) * s) / 2; const cz = z + (Math.cos(rad) * s) / 2; chapa({ nome: 'rachadura', mat: 'pedra', c: [cx, yP, cz], d: [28, 6, s], rot: [['y', a]] }); x += Math.sin(rad) * s; z += Math.cos(rad) * s; if (k % 2 === 0) cone({ nome: 'mato', mat: k % 4 === 0 ? 'folha' : 'grama', c: [x, T.piso, z], r: 55, h: 210 + Math.round(r() * 120) }); }); };
-  rachadura(-900, -2700, [700, 600, 650, 700, 500, 600], 10);
-  rachadura(700, -1200, [600, 550, 650, 500, 550], -15);
-  rachadura(-600, 800, [500, 600, 450, 550], 5);
-  cone({ nome: 'mato', mat: 'grama', c: [1500, T.piso, 2400], r: 55, h: 230 }); cone({ nome: 'mato', mat: 'folha', c: [-1400, T.piso, -400], r: 50, h: 200 });
-  /* telhado: buracos (telha faltando, deixa ver o vão escuro), cacos tortos e uma telha fora de cor */
+  /* piso: uma placa de cimento de outra cor (mais escura, 3 mm acima) e três faixas de mato de 60 mm nas juntas, com tufos */
+  chapa({ nome: 'placaRemendo', mat: 'pedra', c: [500, T.piso + 1.5, 900], d: [1300, 3, 1100] });
+  const faixa = (x0, z0, segs, rumo) => { let x = x0; let z = z0; let a = rumo; segs.forEach((s, k) => { a += (k % 2 ? -1 : 1) * (22 + r() * 18); const rad = (a * Math.PI) / 180; const cx = x + (Math.sin(rad) * s) / 2; const cz = z + (Math.cos(rad) * s) / 2; chapa({ nome: 'matoFaixa', mat: k % 2 ? 'folha' : 'grama', c: [cx, T.piso + 6, cz], d: [60, 12, s], rot: [['y', a]] }); x += Math.sin(rad) * s; z += Math.cos(rad) * s; cone({ nome: 'mato', mat: k % 2 ? 'grama' : 'folha', c: [x, T.piso, z], r: 55, h: 190 + Math.round(r() * 100) }); }); };
+  faixa(-900, -2700, [800, 700, 800], 8);
+  faixa(1000, -900, [700, 650, 700], -12);
+  faixa(-700, 600, [650, 700], 4);
+  /* telhado: grade de telhas de 300 por 320 mm; poucos defeitos, sempre na grade (1 ou 2 telhas) */
   const A = agua({ hz, yBeiral: yb + T.beiral, yCume: yb + T.cume });
-  [[-1100, 900, 700, 520, 8], [900, 1700, 560, 420, -12], [-300, 2300, 480, 380, 5]].forEach(([x, s, w, d, rot]) => A.sobre({ chapa }, 1, x, s, [w, 12, d], rot, 0, { o: { nome: 'buraco', mat: 'carvao' } }));
-  [[1500, 700, 560, 400, 6], [-1500, 1700, 500, 380, -9]].forEach(([x, s, w, d, rot]) => A.sobre({ chapa }, -1, x, s, [w, 12, d], rot, 0, { o: { nome: 'buraco', mat: 'carvao' } }));
-  [[-1100, 560, 3, 8], [-1100, 1300, 3, 3], [900, 1300, 4, 2], [200, 2000, 5, -2], [1700, 1700, 4, 10], [-200, 700, 3, 7]].forEach(([x, s, w, t]) => A.sobre({ chapa }, 1, x + (r() - 0.5) * 80, s, [w * 100, 14, 360], Math.round((r() - 0.5) * 24), 0, { tilt: t * 1.5, o: { nome: 'caco', mat: 'telha' } }));
-  A.sobre({ chapa }, 1, -1500, 1300, [520, 10, 420], -4, 0, { o: { nome: 'telhaOutraCor', mat: 'madeira-clara' } });
-  A.sobre({ chapa }, 1, 1550, 2500, [460, 10, 360], 6, 0, { o: { nome: 'telhaOutraCor', mat: 'vermelho' } });
-  /* fiadas tortas: linhas finas de telha escura, deslocadas e giradas ao acaso, com falhas */
-  for (let k = 1; k <= 8; k++) {
-    const g0 = -1900 + Math.round(r() * 500); const g1 = g0 + 1300 + Math.round(r() * 500); const h0 = g1 + 250 + Math.round(r() * 300); const h1 = Math.min(1900, h0 + 900 + Math.round(r() * 800));
-    for (const [x0, x1] of [[g0, g1], [h0, h1]]) if (x1 - x0 > 200) A.sobre({ chapa }, 1, (x0 + x1) / 2, 330 * k + Math.round((r() - 0.5) * 60), [x1 - x0, 8, 26], Math.round((r() - 0.5) * 3), 0, { o: { nome: 'fiada', mat: 'madeira-escura' } });
-  }
+  const cel = (c) => -1800 + 300 * c; const lin = (k) => 160 + 320 * k;
+  const falta = (lado, c, k, n = 1) => A.sobre({ chapa }, lado, cel(c) + (150 * (n - 1)), lin(k), [300 * n - 10, 12, 310], 0, 0, { o: { nome: 'telhaFaltando', mat: 'carvao' } });
+  /* telha levantada: a célula fica escura por baixo e a telha, na cor do telhado, sobe pela borda de baixo */
+  const levanta = (lado, c, k) => { falta(lado, c, k); A.sobre({ chapa }, lado, cel(c), lin(k) + 10, [290, 12, 300], 0, 6, { tilt: 9, o: { nome: 'telhaLevantada', mat: 'telha-escura' } }); };
+  falta(1, 4, 3); levanta(1, 10, 6); falta(-1, 6, 4, 2);
+  for (let k = 1; k <= 8; k++) A.sobre({ chapa }, 1, 0, 320 * k, [3800, 8, 22], 0, 0, { o: { nome: 'fiada', mat: 'telha' } });
   return P;
 }
 
-export const MATERIAIS = { 'pedra-clara': { tipo: 'liso', cor: '#CFCAC1' }, pedra: { tipo: 'liso', cor: '#9A948A' }, madeira: { tipo: 'liso', cor: '#966A4A' }, 'madeira-clara': { tipo: 'liso', cor: '#C49A72' }, 'madeira-escura': { tipo: 'liso', cor: '#634632' }, carvao: { tipo: 'liso', cor: '#2C2B2D' }, 'telha-escura': { tipo: 'liso', cor: '#86453A' }, telha: { tipo: 'liso', cor: '#B05E48' }, vermelho: { tipo: 'liso', cor: '#BE544F' }, folha: { tipo: 'liso', cor: '#4E7A47' }, grama: { tipo: 'liso', cor: '#73985A' } };
+export const MATERIAIS = { 'pedra-clara': { tipo: 'liso', cor: '#CFCAC1' }, pedra: { tipo: 'liso', cor: '#9A948A' }, madeira: { tipo: 'liso', cor: '#966A4A' }, 'madeira-clara': { tipo: 'liso', cor: '#C49A72' }, 'madeira-escura': { tipo: 'liso', cor: '#634632' }, carvao: { tipo: 'liso', cor: '#2C2B2D' }, 'telha-escura': { tipo: 'liso', cor: '#86453A' }, telha: { tipo: 'liso', cor: '#B05E48' }, folha: { tipo: 'liso', cor: '#4E7A47' }, grama: { tipo: 'liso', cor: '#73985A' } };
 
 const it = itens(TABELA);
 const receita = paraReceita({
@@ -58,6 +53,6 @@ const receita = paraReceita({
   objeto: 'cobertura de carro de 4 por 6 m com cara de abandonada: piso de cimento rachado com mato, quatro pilares de madeira (um torto e um remendado) e telhado de duas águas com telhas quebradas ou faltando, aberta', escala: { medida: 'comprimento', milimetros: 6000 },
   criterios: ['pegada diferente de 4 por 6 m', 'pilar fora do canto', 'cor fora da paleta v2', 'mais de 900 triângulos'],
 });
-Object.defineProperty(receita, 'PASSOS', { get() { return [...passosDe(it, this.PARAMS), ...abandono(this.PARAMS)]; }, enumerable: true });
+Object.defineProperty(receita, 'PASSOS', { get() { const hz = this.PARAMS.prof / 2; const yb = this.PARAMS.piso + this.PARAMS.pilar_alt; /* duas telhas da borda de +z faltando: uma e duas */ return [...entalhar(passosDe(it, this.PARAMS), 5, [{ x: [-1350, -1050], y: [yb - 120, yb + 300], z: [hz - 330, hz + 100] }, { x: [450, 1050], y: [yb - 120, yb + 300], z: [hz - 330, hz + 100] }], 9005), ...abandono(this.PARAMS)]; }, enumerable: true });
 receita.TOPO = { origem: 'chão, no centro da pegada de 4 por 6 m; y para cima', frenteDaPeca: '+z', 'ancora-carro': [0, 0.08, 0, 0], 'ancora-entrada': [0, 0, 3, 0] };
 export default receita;
