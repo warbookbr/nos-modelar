@@ -3,6 +3,30 @@ import { caixa, aguas, arbusto, paraReceita } from '../../../rascunho-jogo/vizin
 
 export const TABELA = { lote_x: 20000, lote_z: 22000, chao: 100, andar: 3000, muro_alt: 2000, muro_esp: 250, portao_x0: -8000, portao_x1: -4600, raio: 70 };
 
+/* pórtico da entrada, de casa rica: laje fina de 120 mm sob a sacada, duas colunas revestidas de pedra (base, fuste e capitel), degrau de pedra na porta, duas luminárias presas às colunas e dois vasos com planta */
+export function portico(T, zf) {
+  const y0 = T.chao; const ylaje = 2830; const out = [];
+  out.push(caixa('degrau', 'pedra-clara', [1350, 2850], [y0, y0 + 150], [zf + 60, zf + 700], { arr: [[0, 1, 1]], r: 40, forma: 'degrau de pedra na porta de entrada' }));
+  out.push(caixa('lajePortico', 'branco-quente', [800, 3400], [ylaje, ylaje + 120], [zf - 60, zf + 1500], { arr: [[0, 1, 1]], r: 30, forma: 'laje fina do pórtico, sob a sacada' }));
+  for (const [x0, x1] of [[1000, 1300], [2900, 3200]]) {
+    const z0 = zf + 1100; const z1 = zf + 1400;
+    out.push(caixa('colunaBase', 'pedra', [x0 - 40, x1 + 40], [y0, y0 + 200], [z0 - 40, z1 + 40], { arr: [[0, 1, 1], [0, 1, -1]], r: 30, forma: 'base da coluna revestida' }));
+    out.push(caixa('colunaFuste', 'pedra-clara', [x0, x1], [y0 + 200, ylaje - 150], [z0, z1], { forma: 'fuste da coluna revestido de pedra clara' }));
+    out.push(caixa('colunaCapitel', 'pedra', [x0 - 40, x1 + 40], [ylaje - 150, ylaje], [z0 - 40, z1 + 40], { arr: [[0, -1, 1], [0, -1, -1]], r: 30, forma: 'capitel da coluna' }));
+  }
+  for (const cx of [1150, 3050]) { /* luminárias presas à frente das colunas, abaixo da laje, onde a câmera as vê */
+    const zc = zf + 1400;
+    out.push(caixa('luminariaFundo', 'carvao', [cx - 40, cx + 40], [1680, 2000], [zc, zc + 25], { forma: 'chapa de fixação da luminária' }));
+    out.push(caixa('luminariaVidro', 'amarelo', [cx - 70, cx + 70], [1740, 1980], [zc + 25, zc + 170], { forma: 'luminária de coluna, vidro aceso' }));
+    out.push(caixa('luminariaTampa', 'carvao', [cx - 90, cx + 90], [1980, 2020], [zc + 20, zc + 190], { forma: 'tampa da luminária' }));
+  }
+  for (const cx of [1050, 3150]) {
+    out.push(caixa('vaso', 'telha', [cx - 200, cx + 200], [y0, y0 + 430], [zf + 80, zf + 480], { arr: [[0, 1, 1], [0, 1, -1]], r: 40, forma: 'vaso de barro ao lado da entrada' }));
+    out.push(arbusto('plantaVaso', 'folha', cx, zf + 280, 280, 2 * (y0 + 430 + 190)));
+  }
+  return out;
+}
+
 export function itensDaVizinha(T) {
   const hx = T.lote_x / 2; const hz = T.lote_z / 2; const y0 = T.chao; const e = T.muro_esp; const ym = y0 + T.muro_alt;
   const y1 = y0 + T.andar; const y2 = y1 + T.andar; const zf = -3000;
@@ -66,6 +90,7 @@ export function itensDaVizinha(T) {
     caixa('pilarPedB', 'madeira-escura', [2600, 2850], [y0, ym + 300], [hz - e, hz], { forma: 'pilar do portão de pedestre' }),
     caixa('deck', 'madeira-clara', [pl.x[0] - 300, pl.x[0]], [y0, y0 + 160], pl.z, { forma: 'faixa de deck ao lado da piscina' }),
     caixa('muroFrenteB', 'bege', [T.portao_x1 + 250, 1350], [y0, ym], [hz - e, hz], { forma: 'muro alto da frente entre os dois portões' }),
+    ...portico(T, zf),
     caixa('muroFrenteC', 'bege', [2850, hx], [y0, ym], [hz - e, hz], { arr, r: 60, forma: 'muro alto da frente, à direita do portão de pedestre' }),
   ];
 }
@@ -74,6 +99,7 @@ export const MATERIAIS = {
   'grama-clara': { tipo: 'liso', cor: '#9DBB78' }, bege: { tipo: 'liso', cor: '#D3C2A3' }, 'madeira-clara': { tipo: 'liso', cor: '#C49A72' }, madeira: { tipo: 'liso', cor: '#966A4A' },
   'madeira-escura': { tipo: 'liso', cor: '#634632' }, carvao: { tipo: 'liso', cor: '#2C2B2D' }, 'agua-clara': { tipo: 'liso', cor: '#A7CFD8' },
   agua: { tipo: 'liso', cor: '#5A9DB8' }, 'pedra-clara': { tipo: 'liso', cor: '#CFCAC1' }, pedra: { tipo: 'liso', cor: '#9A948A' }, folha: { tipo: 'liso', cor: '#4E7A47' }, 'folha-escura': { tipo: 'liso', cor: '#3A5A38' },
+  'branco-quente': { tipo: 'liso', cor: '#F5F2EB' }, amarelo: { tipo: 'liso', cor: '#DDB04E' }, telha: { tipo: 'liso', cor: '#B05E48' },
 };
 
 export default paraReceita({

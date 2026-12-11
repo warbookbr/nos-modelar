@@ -1,6 +1,6 @@
 {
  "largura": 1800,
- "altura": 8602,
+ "altura": 10120,
  "modo": "prancha",
  "colunas": 3,
  "titulo": "Peças do jogo: níveis 1, 2 e 3",
@@ -303,6 +303,60 @@
    "rotulo": "entrada de carro",
    "glbs": [
     "/home/user/wt-j-cena/entregas/jogo/entrada-carro.glb"
+   ]
+  },
+  {
+   "rotulo": "casa n1",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/casa-jogador-n1.glb"
+   ]
+  },
+  {
+   "rotulo": "fachada n1",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/casa-jogador-fachada-n1.glb"
+   ]
+  },
+  {
+   "rotulo": "telhado n1",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/casa-jogador-telhado-n1.glb"
+   ]
+  },
+  {
+   "rotulo": "casa n2",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/casa-jogador-n2.glb"
+   ]
+  },
+  {
+   "rotulo": "fachada n2",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/casa-jogador-fachada-n2.glb"
+   ]
+  },
+  {
+   "rotulo": "telhado n2",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/casa-jogador-telhado-n2.glb"
+   ]
+  },
+  {
+   "rotulo": "casa n3",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/casa-jogador-n3.glb"
+   ]
+  },
+  {
+   "rotulo": "fachada n3",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/casa-jogador-fachada-n3.glb"
+   ]
+  },
+  {
+   "rotulo": "telhado n3",
+   "glbs": [
+    "/home/user/wt-j-cena/entregas/jogo/casa-jogador-telhado-n3.glb"
    ]
   }
  ]

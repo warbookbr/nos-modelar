@@ -3,9 +3,15 @@
 set -e
 P=tools/fixtures/jogo/paleta-v2.json
 x() { node tools/modelar/exportar-gltf.mjs procedural/pecas/$1/receita.js --paleta=${4:-$P} --orcamento=$3 --frente=+z --origem=chao --sem-normais=quebras --saida=entregas/jogo/$2.glb --manifesto=entregas/jogo/manifesto.json | tail -1; }
-x jogo-casa-jogador casa-jogador 4000,110
-x jogo-casa-jogador-fachada casa-jogador-fachada 1000,35
-x jogo-casa-jogador-telhado casa-jogador-telhado 600,20
+x jogo-casa-jogador-n1 casa-jogador-n1 1500,60
+x jogo-casa-jogador-fachada-n1 casa-jogador-fachada-n1 800,28
+x jogo-casa-jogador-telhado-n1 casa-jogador-telhado-n1 600,24
+x jogo-casa-jogador-n2 casa-jogador-n2 900,32
+x jogo-casa-jogador-fachada-n2 casa-jogador-fachada-n2 300,10
+x jogo-casa-jogador-telhado-n2 casa-jogador-telhado-n2 150,6
+x jogo-casa-jogador-n3 casa-jogador-n3 1000,36
+x jogo-casa-jogador-fachada-n3 casa-jogador-fachada-n3 500,18
+x jogo-casa-jogador-telhado-n3 casa-jogador-telhado-n3 400,15
 x jogo-janela-n1 janela-n1 300,12
 x jogo-janela-pequena-n1 janela-pequena-n1 300,12
 x jogo-porta-n1 porta-n1 400,15
@@ -33,7 +39,7 @@ x jogo-portao-carro-n3 portao-carro-n3 400,21
 x jogo-carrinho-referencia carrinho-referencia 2500,70
 x jogo-vizinha-simples vizinha-simples 1000,35
 x jogo-vizinha-chique-1 vizinha-chique-1 2000,60
-x jogo-vizinha-chique-2 vizinha-chique-2 2000,60
+x jogo-vizinha-chique-2 vizinha-chique-2 2000,80
 x jogo-patio patio 300,12
 x jogo-caminho caminho 300,12
 x jogo-caminho-n1 caminho-n1 450,16

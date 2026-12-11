@@ -56,8 +56,9 @@ O GLB sem normais custa cerca de 25 bytes por triângulo mais uns 400 bytes por 
 
 | Tipo | Triângulos | KB |
 |---|---|---|
-| Casa do jogador (sem telhado) | 4.000 | 110 |
-| Telhado da casa | 600 | 20 |
+| Casa do jogador n1 / n2 / n3, três peças por nível (corpo, fachada, telhado); total por casa 4.000 triângulos e 110 KB | corpo 1.500 / 900 / 1.000 | corpo 60 / 32 / 36 |
+| Fachada da casa n1 / n2 / n3 | 800 / 300 / 500 | 28 / 10 / 18 |
+| Telhado da casa n1 / n2 / n3 | 600 / 150 / 400 | 24 / 6 / 15 |
 | Vizinha simples | 1.000 | 35 |
 | Vizinha chique | 2.000 | 60 |
 | Móvel ou eletrodoméstico | 700 | 25 |
@@ -82,4 +83,4 @@ A cena de referência inteira deve ficar perto de 25 mil triângulos e 800 KB.
 
 ## Convenções de exportação
 
-Cada peça sai com `--sem-normais=quebras`, `--frente=+z`, `--origem=chao` e `--paleta=tools/fixtures/jogo/paleta-v2.json`, e entra em `entregas/jogo/manifesto.json`. Na receita, o nome do material é o nome da cor na paleta (`azul`, `madeira-clara`), exceto `parede-interna` e `piso`, que o jogo recolore. As âncoras são nós vazios `ancora-<uso>[-<n>]` em metros. Os módulos de cerca, rua e calçada têm `ancora-encaixe-a` e `ancora-encaixe-b` nas pontas, para o jogo encadear um módulo no outro sem conta. A casa tem as âncoras dos móveis no piso e o telhado sai como peça separada (`casa-jogador-telhado.glb`) com a mesma origem da casa, para o jogo esconder o telhado quando a câmera olha para dentro.
+Cada peça sai com `--sem-normais=quebras`, `--frente=+z`, `--origem=chao` e `--paleta=tools/fixtures/jogo/paleta-v2.json`, e entra em `entregas/jogo/manifesto.json`. Na receita, o nome do material é o nome da cor na paleta (`azul`, `madeira-clara`), exceto `parede-interna` e `piso`, que o jogo recolore. As âncoras são nós vazios `ancora-<uso>[-<n>]` em metros. Os módulos de cerca, rua e calçada têm `ancora-encaixe-a` e `ancora-encaixe-b` nas pontas, para o jogo encadear um módulo no outro sem conta. A casa tem as âncoras dos móveis no piso e o telhado sai como peça separada (`casa-jogador-telhado-n1/n2/n3.glb`, e `casa-jogador-fachada-n*.glb` para a parte alta das paredes da frente e da direita) com a mesma origem da casa, para o jogo esconder o telhado quando a câmera olha para dentro.

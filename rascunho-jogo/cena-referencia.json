@@ -1,5 +1,5 @@
 {
- "descricao": "Cena de referência da casa do jogador. Origem no centro do lote do jogador, no chão. Metros. y para cima, +z aponta para a rua (frente das peças, perto da câmera), +x para a direita de quem olha da rua. A câmera do jogo fica do lado +x +z, alta, a 45°. pos é a origem da peça (centro da pegada no chão, como sai com --origem=chao); rotY em graus em torno de y, no sentido anti-horário visto de cima; tamanho é [largura x, altura y, profundidade z] alvo da peça antes do giro. O terreno do jogador tem três níveis: a cena mostra o n1 (12 por 14 m) e lotes.jogador.n2 (20 por 14 m) e lotes.jogador.n3 (20 por 22 m) listam os módulos que se somam e saem de um nível para o seguinte. O terreno do jogador tem três níveis: a cena mostra o n1 (12 por 14 m) e lotes.jogador.n2 (20 por 14 m) e lotes.jogador.n3 (20 por 22 m) listam os módulos que se somam e saem de um nível para o seguinte. O terreno do jogador tem três níveis: a cena mostra o n1 (12 por 14 m) e lotes.jogador.n2 (20 por 14 m) e lotes.jogador.n3 (20 por 22 m) listam os módulos que se somam e saem de um nível para o seguinte. O terreno do jogador tem três níveis: a cena mostra o n1 (12 por 14 m) e lotes.jogador.n2 (20 por 14 m) e lotes.jogador.n3 (20 por 22 m) listam os módulos que se somam e saem de um nível para o seguinte. O terreno do jogador tem três níveis: a cena mostra o n1 (12 por 14 m) e lotes.jogador.n2 (20 por 14 m) e lotes.jogador.n3 (20 por 22 m) listam os módulos que se somam e saem de um nível para o seguinte. O terreno do jogador tem três níveis: a cena mostra o n1 (12 por 14 m) e lotes.jogador.n2 (20 por 14 m) e lotes.jogador.n3 (20 por 22 m) listam os módulos que se somam e saem de um nível para o seguinte. Todas as casas têm a frente para a mesma rua, em +z, lado a lado: chique-2, jogador, chique-1 e simples (na borda da vista), da esquerda para a direita. Tamanhos são alvos: a medida final de cada GLB entra aqui quando a peça sair.",
+ "descricao": "Cena de referência da casa do jogador. Origem no centro do lote do jogador, no chão. Metros. y para cima, +z aponta para a rua (frente das peças, perto da câmera), +x para a direita de quem olha da rua. A câmera do jogo fica do lado +x +z, alta, a 45°. pos é a origem da peça (centro da pegada no chão, como sai com --origem=chao); rotY em graus em torno de y, no sentido anti-horário visto de cima; tamanho é [largura x, altura y, profundidade z] alvo da peça antes do giro. O terreno do jogador tem três níveis: a cena mostra o n1 (12 por 14 m) e lotes.jogador.n2 (20 por 14 m) e lotes.jogador.n3 (20 por 22 m) listam os módulos que se somam e saem de um nível para o seguinte. O terreno do jogador tem três níveis: a cena mostra o n1 (12 por 14 m) e lotes.jogador.n2 (20 por 14 m) e lotes.jogador.n3 (20 por 22 m) listam os módulos que se somam e saem de um nível para o seguinte. O terreno do jogador tem três níveis: a cena mostra o n1 (12 por 14 m) e lotes.jogador.n2 (20 por 14 m) e lotes.jogador.n3 (20 por 22 m) listam os módulos que se somam e saem de um nível para o seguinte. O terreno do jogador tem três níveis: a cena mostra o n1 (12 por 14 m) e lotes.jogador.n2 (20 por 14 m) e lotes.jogador.n3 (20 por 22 m) listam os módulos que se somam e saem de um nível para o seguinte. O terreno do jogador tem três níveis: a cena mostra o n1 (12 por 14 m) e lotes.jogador.n2 (20 por 14 m) e lotes.jogador.n3 (20 por 22 m) listam os módulos que se somam e saem de um nível para o seguinte. O terreno do jogador tem três níveis: a cena mostra o n1 (12 por 14 m) e lotes.jogador.n2 (20 por 14 m) e lotes.jogador.n3 (20 por 22 m) listam os módulos que se somam e saem de um nível para o seguinte. O terreno do jogador tem três níveis: a cena mostra o n1 (12 por 14 m) e lotes.jogador.n2 (20 por 14 m) e lotes.jogador.n3 (20 por 22 m) listam os módulos que se somam e saem de um nível para o seguinte. O terreno do jogador tem três níveis: a cena mostra o n1 (12 por 14 m) e lotes.jogador.n2 (20 por 14 m) e lotes.jogador.n3 (20 por 22 m) listam os módulos que se somam e saem de um nível para o seguinte. O terreno do jogador tem três níveis: a cena mostra o n1 (12 por 14 m) e lotes.jogador.n2 (20 por 14 m) e lotes.jogador.n3 (20 por 22 m) listam os módulos que se somam e saem de um nível para o seguinte. Todas as casas têm a frente para a mesma rua, em +z, lado a lado: chique-2, jogador, chique-1 e simples (na borda da vista), da esquerda para a direita. Tamanhos são alvos: a medida final de cada GLB entra aqui quando a peça sair.",
  "lotes": {
   "jogador": {
    "centro": [
@@ -1817,7 +1817,7 @@
       "peca": "carro-n1.glb",
       "pos": [
        7.5,
-       0.05,
+       0.08,
        -2
       ],
       "tamanho": [
@@ -3160,6 +3160,57 @@
      {
       "rotY": 0,
       "grupo": "casa",
+      "id": "casa-n3",
+      "peca": "casa-jogador-n2.glb",
+      "pos": [
+       -4.5,
+       0,
+       -2.4
+      ],
+      "tamanho": [
+       7.08,
+       2.7,
+       5.58
+      ],
+      "nota": "porta na frente (+z), centro em x = -2,7; banheiro no canto de trás à esquerda; vão previsto de 1 m na parede de trás (x -5,3) para a porta da expansão; os móveis entram pelas âncoras da casa"
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "fachada-n3",
+      "peca": "casa-jogador-fachada-n2.glb",
+      "pos": [
+       -4.5,
+       0.6,
+       -2.275
+      ],
+      "tamanho": [
+       7,
+       2.1,
+       5.25
+      ],
+      "nota": "parte de cima das paredes da frente e da direita; o jogo liga junto com o telhado e esconde quando olha para dentro"
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "telhado-n3",
+      "peca": "casa-jogador-telhado-n2.glb",
+      "pos": [
+       -4.5,
+       2.7,
+       -2.4
+      ],
+      "tamanho": [
+       7.6,
+       1.49,
+       6.1
+      ],
+      "nota": "mesmo x e z da casa, apoiado em y = 2,7 (ancora-telhado da casa); o jogo esconde quando olha para dentro"
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
       "id": "garagem-n3",
       "peca": "garagem-n2.glb",
       "pos": [
@@ -3952,6 +4003,9 @@
      "cerca-fundo-9p5-zm6",
      "cerca-canto-m10-m6",
      "cerca-canto-10-m6",
+     "casa",
+     "fachada",
+     "telhado",
      "baldio-01-01",
      "baldio-01-02",
      "baldio-01-03",
@@ -5646,7 +5700,7 @@
    "rotY": 0,
    "grupo": "casa",
    "id": "casa",
-   "peca": "casa-jogador.glb",
+   "peca": "casa-jogador-n1.glb",
    "pos": [
     -4.5,
     0,
@@ -5680,7 +5734,7 @@
    "rotY": 0,
    "grupo": "casa",
    "id": "fachada",
-   "peca": "casa-jogador-fachada.glb",
+   "peca": "casa-jogador-fachada-n1.glb",
    "pos": [
     -4.5,
     0.6,
@@ -5697,7 +5751,7 @@
    "rotY": 0,
    "grupo": "casa",
    "id": "telhado",
-   "peca": "casa-jogador-telhado.glb",
+   "peca": "casa-jogador-telhado-n1.glb",
    "pos": [
     -4.5,
     2.7,

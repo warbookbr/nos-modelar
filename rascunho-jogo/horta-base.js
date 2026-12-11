@@ -2,7 +2,7 @@
  * Nível 1: um canteiro simples. Nível 2: dois canteiros arrumados com fileiras. Nível 3: dois canteiros elevados com tubo de irrigação e aspersores. */
 import { caixa, arbusto, paraReceita } from './vizinha-base.js';
 
-export const TABELA = { larg: 6000, prof: 4000, placa: 40, cl: 2400, cp: 1200, tabua: 70, raio: 25 };
+export const TABELA = { larg: 6000, prof: 4000, placa: 60, cl: 2400, cp: 1200, tabua: 70, raio: 25 };
 
 const moldura = (T, cx, cz, alt, mat) => {
   const hx = T.cl / 2; const hz = T.cp / 2; const t = T.tabua; const y0 = T.placa; const y1 = T.placa + alt;
@@ -19,7 +19,7 @@ const plantas = (T, cx, cz, alt, cor, n, raio, h) => Array.from({ length: n }, (
 const sobe = (it, y) => ({ ...it, _y: y });
 
 export function itens(T, nivel) {
-  const base = [caixa('chao', 'terra', [-T.larg / 2, T.larg / 2], [0, T.placa], [-T.prof / 2, T.prof / 2], { forma: 'placa de terra de 6 por 4 m e 40 mm' })];
+  const base = [caixa('chao', 'terra', [-T.larg / 2, T.larg / 2], [0, T.placa], [-T.prof / 2, T.prof / 2], { forma: 'placa de terra de 6 por 4 m e 60 mm' })];
   const planta = (cx, cz, yb, cor, n, r, h) => Array.from({ length: n }, (_, k) => arbusto('plantas', cor, cx - T.cl / 2 + 350 + k * ((T.cl - 700) / (n - 1)), cz, r, 2 * (yb + h / 2) / 1)).map((a, i) => ({ ...a, forma: `planta ${i + 1} da fileira` }));
   if (nivel === 1) {
     return [...base, ...moldura(T, 0, 0, 160, 'madeira'), ...planta(0, 0, T.placa + 160 - 40, 'folha', 3, 160, 120)];
