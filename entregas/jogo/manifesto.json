@@ -439,9 +439,9 @@
     {
       "peca": "jogo-carro-n1",
       "receita": "procedural/pecas/jogo-carro-n1/receita.js",
-      "commit": "a807c1723de34e987a0ce049992215bea8a838cb",
-      "triangulos": 2528,
-      "kb": 105.57,
+      "commit": "95fa1796d4e0fc7e1f1f498fb4476364bada6824",
+      "triangulos": 2560,
+      "kb": 106.22,
       "cores": [
         "#2C2B2D",
         "#2E4C80",
@@ -523,9 +523,9 @@
     {
       "peca": "jogo-carro-n2",
       "receita": "procedural/pecas/jogo-carro-n2/receita.js",
-      "commit": "a807c1723de34e987a0ce049992215bea8a838cb",
-      "triangulos": 2678,
-      "kb": 90.12,
+      "commit": "95fa1796d4e0fc7e1f1f498fb4476364bada6824",
+      "triangulos": 2710,
+      "kb": 90.78,
       "cores": [
         "#2C2B2D",
         "#2E4C80",
@@ -583,9 +583,9 @@
     {
       "peca": "jogo-carro-n3",
       "receita": "procedural/pecas/jogo-carro-n3/receita.js",
-      "commit": "a807c1723de34e987a0ce049992215bea8a838cb",
-      "triangulos": 3064,
-      "kb": 97.22,
+      "commit": "95fa1796d4e0fc7e1f1f498fb4476364bada6824",
+      "triangulos": 3096,
+      "kb": 97.88,
       "cores": [
         "#2C2B2D",
         "#2E4C80",
@@ -642,9 +642,9 @@
     {
       "peca": "jogo-carro-vizinho-1",
       "receita": "procedural/pecas/jogo-carro-vizinho-1/receita.js",
-      "commit": "a807c1723de34e987a0ce049992215bea8a838cb",
-      "triangulos": 3064,
-      "kb": 97.23,
+      "commit": "95fa1796d4e0fc7e1f1f498fb4476364bada6824",
+      "triangulos": 3096,
+      "kb": 97.88,
       "cores": [
         "#2C2B2D",
         "#2E4C80",
@@ -701,9 +701,9 @@
     {
       "peca": "jogo-carro-vizinho-2",
       "receita": "procedural/pecas/jogo-carro-vizinho-2/receita.js",
-      "commit": "a807c1723de34e987a0ce049992215bea8a838cb",
-      "triangulos": 2732,
-      "kb": 92.55,
+      "commit": "95fa1796d4e0fc7e1f1f498fb4476364bada6824",
+      "triangulos": 2748,
+      "kb": 92.88,
       "cores": [
         "#1E1E22",
         "#2C2B2D",

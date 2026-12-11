@@ -362,10 +362,12 @@ export function resolverCarro(entrada = {}) {
   if (extras.bagageiro) {
     const b = extras.bagageiro;
     if (perfil.queda > 0) erros.push(`bagageiro precisa de teto plano, e quedaDoTeto é ${perfil.queda} mm`);
-    const d0 = b.inicio ?? perfil.tetoInicio + 150;
-    const d1 = b.fim ?? perfil.tetoFimD - 150;
+    const mLat = b.margemLateral ?? 70;
+    const mLon = b.margemLongitudinal ?? 100;
+    const d0 = b.inicio ?? perfil.tetoInicio + mLon;
+    const d1 = b.fim ?? perfil.tetoFimD - mLon;
     if (b.cor) { const r = resolverCor(b.cor); if (!r) erros.push(`cor '${b.cor}' (extras.bagageiro.cor) não está na paleta`); else C.cor.bagageiro = r; }
-    C.bagageiro = { d0, d1, z0: C0 / 2 - d1, z1: C0 / 2 - d0, travessas: b.travessas ?? 3, x: b.x ?? perfil.meiaLarguraTeto - 90, tubo: b.tubo ?? 30, elevacao: b.elevacao ?? 60, pes: b.pes ?? 3, cor: b.cor };
+    C.bagageiro = { d0, d1, z0: C0 / 2 - d1, z1: C0 / 2 - d0, travessas: b.travessas ?? 3, x: b.x ?? perfil.meiaLarguraTeto - mLat - (b.tubo ?? 30) / 2, tubo: b.tubo ?? 30, elevacao: b.elevacao ?? 70, pes: b.pes ?? 3, cor: b.cor };
     if (!(d1 - d0 > 300)) erros.push(`bagageiro com menos de 300 mm de comprimento (de ${Math.round(d0)} a ${Math.round(d1)} mm da frente): o teto plano é curto`);
     if (d0 < perfil.tetoInicio + 20 || d1 > perfil.tetoFimD - 20) erros.push(`bagageiro (de ${Math.round(d0)} a ${Math.round(d1)} mm da frente) fora do teto plano (de ${Math.round(perfil.tetoInicio)} a ${Math.round(perfil.tetoFimD)} mm)`);
     if (!(C.bagageiro.x > 100 && C.bagageiro.x <= perfil.meiaLarguraTeto - 20)) erros.push(`bagageiro.x (${Math.round(C.bagageiro.x)} mm) fora do teto (meia largura do teto ${Math.round(perfil.meiaLarguraTeto)} mm)`);
@@ -596,6 +598,20 @@ function planta(C, Lw, mid, comTraseira = true) {
   return espelhar([...f, ...t].map(([z, x]) => [x, z]));
 }
 
+/** Meia largura (mm) da planta da carroceria em z (mm): a mesma curva de `planta`, limitada à meia largura do corpo; fora das pontas vale a largura da ponta. */
+export function meiaLarguraDaPlanta(C, z) {
+  const { zF, zT, wN, wT, L } = C;
+  const mid = L + 60;
+  const nz = 380;
+  const pts = [[zT, wT], [zT + 110, wT + 0.6 * (mid - wT)], [zT + nz, mid], [zF - nz, mid], [zF - 110, wN + 0.6 * (mid - wN)], [zF, wN]];
+  if (z <= pts[0][0]) return wT;
+  if (z >= pts[pts.length - 1][0]) return wN;
+  for (let i = 1; i < pts.length; i += 1) {
+    if (z <= pts[i][0]) { const [z0, x0] = pts[i - 1]; const [z1, x1] = pts[i]; return Math.min(L, x0 + ((x1 - x0) * (z - z0)) / (z1 - z0)); }
+  }
+  return wN;
+}
+
 /** As formas em milímetro: cada uma com `nome`, `material` (chave da cor), `tipo` e as medidas. */
 function derivarFormas(C) {
   const { P, perfil: V, L, Lf, zF, zT, zFrente, zTras, R, Rarc, soleira, soleiraTras, cintura, capo, altura, cor } = C;
@@ -716,12 +732,14 @@ function derivarFormas(C) {
     const sal = frente ? P.paraChoqueSalienciaFrente : P.paraChoqueSalienciaTras;
     const meio = L + 60;
     const nz = 380;
+    /* meia largura da planta da carroceria a d mm da ponta (a mesma curva de `planta`); o para-choque nunca fica mais largo que ela na mesma posição, só avança `sal` mm além do plano da ponta com a largura da ponta */
     const larguraEm = (d) => Math.min(L, d <= 110 ? w0 + ((0.6 * (meio - w0)) * d) / 110 : w0 + 0.6 * (meio - w0) + ((0.4 * (meio - w0)) * (d - 110)) / (nz - 110));
     const borda = frente ? zFrente + Math.sqrt(Math.max(0, Rarc * Rarc - (soleira - R) ** 2)) : zTras - Math.sqrt(Math.max(0, Rarc * Rarc - (soleiraTras - R) ** 2));
     const dFim = Math.max(80, Math.min(nz, (frente ? z0 - borda : borda - z0) - 30));
-    const meia = [[larguraEm(0), z0 + sinal * sal]];
-    if (dFim > 130) meia.push([larguraEm(110), z0 - sinal * 110 + sinal * sal * 0.6]);
-    meia.push([larguraEm(dFim), z0 - sinal * dFim], [larguraEm(dFim) - 20, z0 - sinal * dFim], [larguraEm(0) - 20, z0 - sinal * 20]);
+    const dQuina = (110 * (L - w0)) / (0.6 * (meio - w0));
+    const ds = [0, ...(dQuina > 0 && dQuina < Math.min(110, dFim) ? [dQuina] : []), ...(dFim > 110 ? [110] : []), dFim];
+    const meia = [[w0, z0 + sinal * sal], ...ds.map((d) => [larguraEm(d), z0 - sinal * d])];
+    meia.push([larguraEm(dFim) - 20, z0 - sinal * dFim], [w0 - 20, z0 - sinal * 20]);
     return espelhar(meia);
   };
   const pcAlt = P.paraChoqueAltura;

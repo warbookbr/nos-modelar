@@ -1,11 +1,13 @@
 /* Testes de `rascunho-jogo/carro-lowpoly/carro-lowpoly.mjs`: a validação dos parâmetros (mensagens claras, com defeito plantado em cada regra) e os carros do jogo
  * (n1, n2, n3) dentro do orçamento de triângulos, com as medidas declaradas e a mesma saída para os mesmos parâmetros. */
 import { describe, it, expect } from 'vitest';
-import { gerarCarro, gerarCarroDaPredefinicao, validarCarro, carregarPredefinicoes, ErroDeCarro } from '../../../rascunho-jogo/carro-lowpoly/carro-lowpoly.mjs';
+import { gerarCarro, gerarCarroDaPredefinicao, validarCarro, carregarPredefinicoes, resolverCarro, parametrosDaPredefinicao, meiaLarguraDaPlanta, ErroDeCarro } from '../../../rascunho-jogo/carro-lowpoly/carro-lowpoly.mjs';
 import { triangulosDaReceita } from '../../../tools/modelar/triangulos-da-receita.mjs';
-import n1 from './receita.js';
-import n2 from '../jogo-carro-n2/receita.js';
-import n3 from '../jogo-carro-n3/receita.js';
+import n1, { AJUSTES as aj1 } from './receita.js';
+import n2, { AJUSTES as aj2 } from '../jogo-carro-n2/receita.js';
+import n3, { AJUSTES as aj3 } from '../jogo-carro-n3/receita.js';
+import { AJUSTES as ajv1 } from '../jogo-carro-vizinho-1/receita.js';
+import { AJUSTES as ajv2 } from '../jogo-carro-vizinho-2/receita.js';
 
 const caixa = (tris) => {
   const v = (k) => tris.flatMap((t) => t.p.map((q) => q[k]));
@@ -140,7 +142,7 @@ describe('os carros do jogo', () => {
     const f = (rec) => triangulosDaReceita(rec).tris.filter((t) => t.parte === 'aroRaiosFrenteDir').length;
     expect(f(n3)).toBeGreaterThan(f(n2));
   });
-  it('o bagageiro do n1 tem 3 pés por trilho, 3 travessas, perfil de 30 mm e 60 mm de elevação', () => {
+  it('o bagageiro do n1 tem 3 pés por trilho, 3 travessas, perfil de 30 mm, elevação de 60 a 80 mm e ocupa quase toda a largura e o comprimento do teto', () => {
     const p = n1.partes;
     expect(p.filter((x) => /^peBagageiroDir/.test(x))).toHaveLength(3);
     expect(p.filter((x) => /^travessa/.test(x))).toHaveLength(3);
@@ -149,7 +151,19 @@ describe('os carros do jogo', () => {
     expect(trilho.y[1] - trilho.y[0]).toBeCloseTo(30, 0);
     expect(trilho.x[1] - trilho.x[0]).toBeCloseTo(30, 0);
     const pe = caixa(tris.filter((t) => t.parte === 'peBagageiroDir1'));
-    expect(pe.y[1] - pe.y[0]).toBeCloseTo(60, 0);
+    expect(pe.y[1] - pe.y[0]).toBeGreaterThanOrEqual(60);
+    expect(pe.y[1] - pe.y[0]).toBeLessThanOrEqual(80);
+    /* o teto: vértices da cabine a menos de 40 mm do ponto mais alto */
+    const topo = tris.filter((t) => t.parte === 'cabine').flatMap((t) => t.p);
+    const yTeto = Math.max(...topo.map((q) => q[1]));
+    const teto = topo.filter((q) => q[1] > yTeto - 40);
+    const meia = Math.max(...teto.map((q) => q[0]));
+    const folga = meia - trilho.x[1];
+    expect(folga).toBeGreaterThanOrEqual(55);
+    expect(folga).toBeLessThanOrEqual(85);
+    const zs = teto.map((q) => q[2]);
+    const longTeto = Math.max(...zs) - Math.min(...zs);
+    expect(trilho.z[1] - trilho.z[0]).toBeGreaterThan(0.8 * longTeto);
   });
   it('faróis embutidos: moldura rasa, lente 2 mm adiante e pisca no lado de fora', () => {
     for (const r of [n1, n2]) {
@@ -202,5 +216,22 @@ describe('os carros do jogo', () => {
     const f = caixa(tris.filter((t) => t.parte === 'farolDir'));
     expect(f.y[1] - f.y[0]).toBeCloseTo(200, 0);
     expect(f.y[1]).toBeLessThanOrEqual(n1.PARAMS.alturaNariz);
+  });
+  it('os para-choques das quatro pontas não passam 15 mm da planta da carroceria somada à saliência declarada', () => {
+    const casos = [['perua-quadrada', aj1], ['hatch-compacto', aj2], ['hatch-moderno', aj3], ['hatch-moderno', ajv1], ['sedan-classico', ajv2], [null, { traseira: 'picape' }]];
+    for (const [pre, ajustes] of casos) {
+      const receita = pre ? gerarCarroDaPredefinicao(pre, ajustes) : gerarCarro(ajustes);
+      const { C } = resolverCarro(pre ? parametrosDaPredefinicao(pre, ajustes) : ajustes);
+      const tris = triangulosDaReceita(receita).tris;
+      for (const [nome, sal] of [['paraChoqueFrente', C.P.paraChoqueSalienciaFrente], ['paraChoqueTras', C.P.paraChoqueSalienciaTras]]) {
+        const v = tris.filter((t) => t.parte === nome).flatMap((t) => t.p);
+        expect(v.length).toBeGreaterThan(0);
+        for (const q of v) {
+          expect(q[2]).toBeLessThanOrEqual(C.zF + sal + 15);
+          expect(q[2]).toBeGreaterThanOrEqual(C.zT - sal - 15);
+          expect(Math.abs(q[0]) - meiaLarguraDaPlanta(C, q[2])).toBeLessThanOrEqual(15);
+        }
+      }
+    }
   });
 });

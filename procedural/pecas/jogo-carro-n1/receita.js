@@ -11,7 +11,7 @@ export const AJUSTES = {
   paraChoqueFrenteGiro: -4,
   extras: {
     paraLamas: { saliencia: 40, quais: ['frenteDir'], cor: 'azul-escuro' },
-    bagageiro: { x: 380 },
+    bagageiro: {},
   },
   cores: { carroceria: 'branco-quente', vidros: 'carvao', paraChoques: 'carvao', pneus: 'carvao', aros: 'cinza-cubo', farois: 'branco-quente', lanternas: 'vermelho' },
 };
