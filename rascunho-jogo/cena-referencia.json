@@ -1003,9 +1003,9 @@
        -7
       ],
       "tamanho": [
-       0.6,
        1,
-       0.133
+       1.4,
+       0.22
       ],
       "nota": "ponto de toque que abre a compra da expansão n3 (terreno de trás, z -14 a -6); perto da cerca dos fundos, sobre o terreno baldio, virada para a câmera; sai no n3"
      },
@@ -8351,9 +8351,9 @@
     6.8
    ],
    "tamanho": [
-    0.6,
     1,
-    0.133
+    1.4,
+    0.22
    ],
    "nota": "ponto de toque que abre a compra da expansão n2 (terreno da direita, x 2 a 10); perto da calçada, sobre o terreno baldio, virada para a câmera; sai no n2"
   },

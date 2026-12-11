@@ -2241,9 +2241,9 @@
     {
       "peca": "jogo-placa-a-venda",
       "receita": "procedural/pecas/jogo-placa-a-venda/receita.js",
-      "commit": "cdd7a83e9dd31e909ff0ee1a35112fe767c77828",
+      "commit": "112c50330d4e72abb63f921eca7609db5707ae92",
       "triangulos": 64,
-      "kb": 4.37,
+      "kb": 4.46,
       "cores": [
         "#2E4C80",
         "#C49A72",

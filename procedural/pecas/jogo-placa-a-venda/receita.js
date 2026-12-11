@@ -5,9 +5,9 @@ const m = (mm) => mm / 1000;
 const rad = Math.PI / 180;
 
 export const TABELA = {
-  placa: { larg: 600, alt: 400, esp: 30 }, inclina: 15, alturaTotal: 1000,
-  estaca: { larg: 50, prof: 30 },
-  texto: { alt: 140, traco: 17, vc: 10, folga: 14, espaco: 32, relevo: 3, larguras: { A: 68, V: 68, E: 54, N: 64, D: 64 }, acento: { comp: 44, graus: 55, sobe: 26 } },
+  placa: { larg: 1000, alt: 700, esp: 40 }, inclina: 15, alturaTotal: 1400,
+  estaca: { larg: 80, prof: 45 },
+  texto: { alt: 233, traco: 28, vc: 17, folga: 23, espaco: 53, relevo: 3, larguras: { A: 113, V: 113, E: 90, N: 107, D: 107 }, acento: { comp: 73, graus: 55, sobe: 43 } },
 };
 
 export function derivar(T) {
@@ -94,7 +94,7 @@ const receita = {
     categoria: 'utensilios',
     objeto: 'placa de venda de 0,6 por 0,4 m, clara, numa estaca de madeira, 1,0 m de altura total, com o texto "À VENDA" em faixas escuras',
     referencias: ['rascunho-jogo/GUIA-DE-ESTILO-V2.md'],
-    escala: { medida: 'altura total', milimetros: 1000 },
+    escala: { medida: 'altura total', milimetros: 1400 },
     partes: partes(TABELA),
     criteriosDeReprovacao: ['altura total diferente de 1,0 m', 'texto ilegível na câmera do jogo', 'telefone, nome ou marca no texto', 'cor fora da paleta v2', 'abaixo de y = 0'],
   },
