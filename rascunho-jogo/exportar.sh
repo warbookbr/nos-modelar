@@ -101,5 +101,5 @@ x jogo-patio-placa-lisa patio-placa-lisa 100,6
 # hortas: a origem é a da receita (centro da borda da frente, z = 0 na frente), então sem --origem=chao, que recentraria a caixa
 xh() { node tools/modelar/exportar-gltf.mjs procedural/pecas/$1/receita.js --paleta=$P --orcamento=$3 --frente=+z --sem-normais=quebras --saida=entregas/jogo/$2.glb --manifesto=entregas/jogo/manifesto.json | tail -1; }
 xh jogo-horta-n1 horta-n1 700,25
-xh jogo-horta-n2 horta-n2 700,25
-xh jogo-horta-n3 horta-n3 700,25
+xh jogo-horta-n2 horta-n2 700,22
+xh jogo-horta-n3 horta-n3 700,22

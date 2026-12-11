@@ -168,5 +168,21 @@
     "nome": "preto-vivo",
     "cor": "#1E1E22",
     "aspereza": 0.45
+  },
+  {
+    "nome": "tela-sombrite",
+    "cor": "#111111",
+    "aspereza": 0.9,
+    "metalicidade": 0,
+    "mistura": "transparente",
+    "opacidade": 0.55
+  },
+  {
+    "nome": "plastico-estufa",
+    "cor": "#EDEFEA",
+    "aspereza": 0.3,
+    "metalicidade": 0,
+    "mistura": "transparente",
+    "opacidade": 0.6
   }
 ]
