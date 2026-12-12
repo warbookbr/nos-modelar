@@ -1,6 +1,6 @@
 /* Base comum do caminho de pedra do jogador nos três níveis (rascunho fora dos gates). O traçado é o mesmo nos três: sai da porta (z = -3700 mm) para a frente, segue reto,
  * faz uma curva suave de 2,2 m para +x e chega reto ao portão de pedestre (z = +3700 mm). Origem no centro do traçado em z e no meio do desvio em x; frente +z. Medidas em mm.
- * Os níveis mudam só o acabamento: n1 pedras irregulares com falhas e grama, n2 lajotas arrumadas, n3 as lajotas do n2 com balizas de LED nas bordas. */
+ * Os níveis mudam só o acabamento: n1 pedras soltas irregulares com grama entre elas, n2 lajotas retangulares de tamanhos alternados com junta de grama, n3 piso contínuo com borda. */
 export const m = (mm) => mm / 1000;
 
 export const TRACADO = { comprimento: 7400, reto_ini: 1200, reto_fim: 800, desvio: 2200 };
@@ -56,6 +56,47 @@ export function lajeIrregular(rnd, cx, cz, ang, rx, rz, n) {
   }
   /* anti-horário no plano x-z: ordena por ângulo em torno do centro */
   return pts.sort((p, q) => Math.atan2(p[1] - cz, p[0] - cx) - Math.atan2(q[1] - cz, q[0] - cx));
+}
+
+/* garante o sentido anti-horário (área positiva) no plano x-z, o sentido que a extrusão espera */
+export function orientar(pts) {
+  let a = 0; pts.forEach(([x, z], i) => { const [x2, z2] = pts[(i + 1) % pts.length]; a += x * z2 - x2 * z; });
+  return a >= 0 ? pts : [...pts].reverse();
+}
+
+/* faixa contínua que segue o traçado de s0 a s1 (comprimento de arco), de v0 a v1 de cada lado do eixo (v pode variar linearmente: [v0 ini, v0 fim] e [v1 ini, v1 fim]), com n amostras */
+export function faixa(pts, s0, s1, esq, dir, n) {
+  const lado = (v, t) => (Array.isArray(v) ? v[0] + (v[1] - v[0]) * t : v);
+  const a = []; const b = [];
+  for (let k = 0; k < n; k += 1) {
+    const t = k / (n - 1); const c = emS(pts, s0 + (s1 - s0) * t);
+    a.push(pontoGirado(c.x, c.z, c.ang, 0, lado(esq, t))); b.push(pontoGirado(c.x, c.z, c.ang, 0, lado(dir, t)));
+  }
+  return orientar([...a, ...b.reverse()]);
+}
+
+/* pedra solta: polígono de n vértices (7 a 10), arredondado e irregular, em coordenadas locais (u ao longo do caminho, v lateral) em torno da origem e girado por giro.
+ * irreg é a fração máxima do raio que cada vértice perde, e o espaçamento angular também varia, então nenhuma pedra sai igual a outra */
+export function pedraSolta(rnd, comp, larg, n, irreg, giro) {
+  const fase = rnd() * 2 * Math.PI; const loc = [];
+  for (let k = 0; k < n; k += 1) {
+    const t = fase + (2 * Math.PI * (k + (rnd() - 0.5) * 0.55)) / n; const r = 1 - irreg * rnd();
+    const u = (comp / 2) * r * Math.sin(t); const v = (larg / 2) * r * Math.cos(t);
+    loc.push([u * Math.cos(giro) - v * Math.sin(giro), u * Math.sin(giro) + v * Math.cos(giro)]);
+  }
+  return loc;
+}
+
+/* distância de um ponto a um polígono (zero dentro dele) */
+export function distPoligono(px, pz, poli) {
+  let dentro = false; let d = Infinity;
+  poli.forEach(([x1, z1], i) => {
+    const [x2, z2] = poli[(i + 1) % poli.length];
+    if ((z1 > pz) !== (z2 > pz) && px < ((x2 - x1) * (pz - z1)) / (z2 - z1) + x1) dentro = !dentro;
+    const dx = x2 - x1; const dz = z2 - z1; const k = Math.min(1, Math.max(0, ((px - x1) * dx + (pz - z1) * dz) / (dx * dx + dz * dz)));
+    d = Math.min(d, Math.hypot(px - x1 - k * dx, pz - z1 - k * dz));
+  });
+  return dentro ? 0 : d;
 }
 
 export function criador(passos) {

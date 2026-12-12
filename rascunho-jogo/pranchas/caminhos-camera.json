@@ -1,0 +1,6 @@
+{ "largura": 1800, "altura": 720, "modo": "prancha", "colunas": 3, "escalaComum": true, "titulo": "Caminhos do jardim na câmera do jogo (elevação 45, azimute 45), em escala comum",
+  "itens": [
+    { "rotulo": "n1 pedras soltas",  "glbs": ["../../entregas/jogo/caminho-n1.glb"] },
+    { "rotulo": "n2 lajotas com junta de grama",  "glbs": ["../../entregas/jogo/caminho-n2.glb"] },
+    { "rotulo": "n3 piso contínuo com borda",  "glbs": ["../../entregas/jogo/caminho-n3.glb"] }
+  ] }

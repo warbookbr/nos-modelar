@@ -2,7 +2,8 @@
 // (normais recalculadas na carga, MeshStandardMaterial com a aspereza do GLB, ambiente de estúdio e sombra macia); contorno opcional.
 // Uso: node rascunho-jogo/prancha.mjs <config.json> --saida=<png>
 // config: { largura, altura, modo: "prancha" | "cena", colunas, titulo, contorno (m, padrão 0), fundo,
-//           itens: [{ rotulo, sub?, glbs: [caminho | { arq, pos, rotY }...], pos: [x, y, z], rotY (graus) }] }
+//           itens: [{ rotulo, sub?, vista?: "lateral" | "frontal" | "topo", glbs: [caminho | { arq, pos, rotY }...], pos: [x, y, z], rotY (graus) }] }
+// vista "topo": câmera ortográfica de cima, com -z para o alto da imagem; com escalaComum o enquadramento é o mesmo para todos os itens (cabe a maior pegada).
 // Na prancha cada item ocupa uma célula com enquadramento próprio e escala comum (a da maior peça) quando "escalaComum" é true.
 import http from 'node:http';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -95,18 +96,24 @@ if (cfg.modo === 'cena') {
 } else {
   const n = cfg.itens.length, cols = cfg.colunas || Math.ceil(Math.sqrt(n)), linhas = Math.ceil(n / cols);
   const topo = cfg.titulo ? 40 : 0, cw = W / cols, ch = (H - topo) / linhas;
-  const grupos = []; let maior = 0;
+  const grupos = []; let maior = 0, maiorX = 0, maiorZ = 0;
   for (const it of cfg.itens) {
     const g = await carregar(it); const cena = new THREE.Scene(); cena.add(g);
     const box = new THREE.Box3().setFromObject(g); const esf = box.getBoundingSphere(new THREE.Sphere()); luzes(cena, esf.radius, esf.center);
     maior = Math.max(maior, esf.radius); grupos.push({ it, cena, esf, box });
+    maiorX = Math.max(maiorX, (box.max.x - box.min.x) / 2); maiorZ = Math.max(maiorZ, (box.max.z - box.min.z) / 2);
   }
   renderer.clear();
   grupos.forEach(({ it, cena, esf, box }, i) => {
     const cx = (i % cols) * cw, cy = topo + Math.floor(i / cols) * ch;
     const r = (cfg.escalaComum ? maior : esf.radius) * 1.15, asp = cw / (ch - 34);
-    const cam = new THREE.OrthographicCamera(-r * Math.max(asp, 1), r * Math.max(asp, 1), r / Math.min(asp, 1), -r / Math.min(asp, 1), 0.01, 1000);
-    const dv = it.vista === 'lateral' ? new THREE.Vector3(-1, 0, 0) : it.vista === 'frontal' ? new THREE.Vector3(0, 0, 1) : dir;
+    let cam = new THREE.OrthographicCamera(-r * Math.max(asp, 1), r * Math.max(asp, 1), r / Math.min(asp, 1), -r / Math.min(asp, 1), 0.01, 1000);
+    if (it.vista === 'topo') { /* meia largura que cabe a maior pegada (de todos os itens, com escalaComum) nos dois sentidos da célula */
+      const ex = cfg.escalaComum ? maiorX : (box.max.x - box.min.x) / 2, ez = cfg.escalaComum ? maiorZ : (box.max.z - box.min.z) / 2;
+      const hw = Math.max(ex * 1.1, ez * 1.1 * asp);
+      cam = new THREE.OrthographicCamera(-hw, hw, hw / asp, -hw / asp, 0.01, 1000); cam.up.set(0, 0, -1);
+    }
+    const dv = it.vista === 'topo' ? new THREE.Vector3(0, 1, 0) : it.vista === 'lateral' ? new THREE.Vector3(-1, 0, 0) : it.vista === 'frontal' ? new THREE.Vector3(0, 0, 1) : dir;
     cam.position.copy(esf.center).addScaledVector(dv, 100); cam.lookAt(esf.center); cam.updateMatrixWorld(true); cam.updateProjectionMatrix();
     renderer.setViewport(cx, H - cy - ch + 34, cw, ch - 34); renderer.setScissor(cx, H - cy - ch + 34, cw, ch - 34); renderer.setScissorTest(true);
     renderer.render(cena, cam);

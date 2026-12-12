@@ -1,0 +1,6 @@
+{ "largura": 1500, "altura": 1000, "modo": "prancha", "colunas": 3, "escalaComum": true, "titulo": "Caminhos do jardim vistos de cima, em escala comum",
+  "itens": [
+    { "rotulo": "n1 pedras soltas", "vista": "topo", "glbs": ["../../entregas/jogo/caminho-n1.glb"] },
+    { "rotulo": "n2 lajotas com junta de grama", "vista": "topo", "glbs": ["../../entregas/jogo/caminho-n2.glb"] },
+    { "rotulo": "n3 piso contínuo com borda", "vista": "topo", "glbs": ["../../entregas/jogo/caminho-n3.glb"] }
+  ] }

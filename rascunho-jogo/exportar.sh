@@ -46,9 +46,9 @@ x jogo-vizinha-chique-1 vizinha-chique-1 2000,60
 x jogo-vizinha-chique-2 vizinha-chique-2 2000,80
 x jogo-patio patio 300,12
 x jogo-caminho caminho 300,12
-x jogo-caminho-n1 caminho-n1 450,16
-x jogo-caminho-n2 caminho-n2 350,12
-x jogo-caminho-n3 caminho-n3 650,20
+x jogo-caminho-n1 caminho-n1 650,18
+x jogo-caminho-n2 caminho-n2 650,18
+x jogo-caminho-n3 caminho-n3 650,18
 x jogo-patio-placa patio-placa 100,6
 x jogo-terreno-baldio-a terreno-baldio-a 100,6
 x jogo-terreno-baldio-b terreno-baldio-b 100,6
