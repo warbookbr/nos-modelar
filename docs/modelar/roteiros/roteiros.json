@@ -843,7 +843,7 @@
       ],
       "passo": "Descreva a peça com npm run descrever e siga a skill auditar-peca.",
       "conferido": "O relato com os defeitos por vista e região e o que não foi conferido, com o motivo.",
-      "orcamentoBytes": 24000,
+      "orcamentoBytes": 18000,
       "linhaDeBase": {
         "bytes": 24773,
         "data": "2026-10-08"
@@ -880,7 +880,7 @@
       ],
       "passo": "Descreva a árvore com npm run descrever:montagem:persistida e siga a skill auditar-montagem.",
       "conferido": "O relato por relação, impacto de revalidação e vistas.",
-      "orcamentoBytes": 27000,
+      "orcamentoBytes": 23500,
       "linhaDeBase": {
         "bytes": 27936,
         "data": "2026-10-08"

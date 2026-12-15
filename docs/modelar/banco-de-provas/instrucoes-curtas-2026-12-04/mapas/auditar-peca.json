@@ -1,0 +1,499 @@
+{
+ "origem": ".claude/skills/auditar-peca/SKILL.md",
+ "commit": "a183cb3ee",
+ "data": "2026-12-15",
+ "nota": "Fatia 5 do plano das instruções curtas. As regras gerais (--cores, ler as imagens, sem URL pública, vizinho fora do isolar, o que não é requisito, receita privada, o passo de parar e analisar e o laço visual), os sete passos com o comando de cada um e o relato ficam no corpo; a tabela e os detalhes dos modos, as juntas e o carregamento sem publicar vão para references/modos.md, os parâmetros vivos para references/parametros.md, e os gates, o que não é requisito e a história para references/gates.md. Os sinais são o descrever, as quatro vistas, os modos, o parametros e o relato final, e quatro proibições: a bancada sem --cores (a do controle), a URL com ?peca=, o revisao.json escrito à mão e a receita da carcaça alterada durante a auditoria.",
+ "apoios": [
+  {
+   "arquivo": ".claude/skills/auditar-peca/references/modos.md",
+   "situacao": {
+    "tipo": "comando",
+    "padrao": "--modo=|--par=|conferir:juntas"
+   }
+  },
+  {
+   "arquivo": ".claude/skills/auditar-peca/references/parametros.md",
+   "situacao": {
+    "tipo": "comando",
+    "padrao": "npm\\s+run\\s+(-s\\s+)?(parametros|varrer)\\s"
+   }
+  },
+  {
+   "arquivo": ".claude/skills/auditar-peca/references/gates.md",
+   "situacao": {
+    "tipo": "comando",
+    "padrao": "npm\\s+run\\s+(-s\\s+)?(gates|malha:conferir)\\b"
+   }
+  }
+ ],
+ "entradas": [
+  {
+   "texto": "Use esta skill para obter evidência objetiva antes de publicar ou homologar uma peça.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "Use esta skill para obter evidência objetiva antes de publicar ou homologar uma"
+  },
+  {
+   "texto": "O fluxo atual é semântico e visual; não depende do jogo antigo nem de uma paleta fixa.",
+   "tipo": "historia",
+   "destino": ".claude/skills/auditar-peca/references/gates.md",
+   "trecho": "O fluxo atual é semântico e visual; não depende do jogo antigo nem de uma paleta fixa."
+  },
+  {
+   "texto": "Depois de mudar silhueta, encontro, corte, união ou arredondamento, e antes de dar por pronto, faça o passo de [`PARE-E-ANALISE.md`](../../../docs/modelar/usar/PARE-E-ANALISE.md) (`npm run bancada -- <peça> --analise`) e abra as imagens.",
+   "tipo": "ordem",
+   "destino": "corpo",
+   "trecho": "Depois de mudar silhueta, encontro, corte, união ou arredondamento, e antes de dar por pronto, faça o passo de"
+  },
+  {
+   "texto": "Se o alvo for uma árvore de composição, relações entre peças ou impacto de revalidação, mude para `../auditar-montagem/SKILL.md`.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "`../auditar-montagem/SKILL.md`"
+  },
+  {
+   "texto": "Esta skill cobre uma peça isolada e não inventa validade global de uma montagem.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "não inventa validade global de uma montagem"
+  },
+  {
+   "texto": "1. Gere a descrição da peça:",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "1. `npm run descrever -- <peca>`"
+  },
+  {
+   "texto": "```bash npm run descrever -- <peca> ```",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "`npm run descrever -- <peca>`",
+   "sinal": {
+    "tipo": "comando",
+    "padrao": "npm\\s+run\\s+(-s\\s+)?descrever\\s+--\\s"
+   }
+  },
+  {
+   "texto": "Confira contagens, órfãos, partes, portas, materiais e o envelope.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "confira contagens, órfãos, partes, portas, materiais e o envelope."
+  },
+  {
+   "texto": "2. Abra uma bancada/harness privado explicitamente configurado e leia as quatro vistas canônicas **em modo de auditoria**:",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "leia as quatro vistas"
+  },
+  {
+   "texto": "```bash npm run bancada -- <peca> --vistas=isometrica,frontal,direita,superior --cores ```",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "`npm run bancada -- <peca> --vistas=isometrica,frontal,direita,superior --cores`",
+   "sinal": {
+    "tipo": "comando",
+    "padrao": "bancada\\s+--\\s+[^\\n]*--vistas="
+   }
+  },
+  {
+   "texto": "`--cores` liga a auditoria e pinta uma cor por parte;",
+   "tipo": "porque",
+   "destino": ".claude/skills/auditar-peca/references/modos.md",
+   "trecho": "`--cores` liga a auditoria e pinta uma cor por parte;"
+  },
+  {
+   "texto": "`--auditoria` sozinho dá o mesmo enquadramento limpo mantendo o material do autor.",
+   "tipo": "porque",
+   "destino": ".claude/skills/auditar-peca/references/modos.md",
+   "trecho": "`--auditoria` sozinho dá o mesmo enquadramento limpo mantendo o material do autor."
+  },
+  {
+   "texto": "Em auditoria a imagem perde o cromo da interface, o piso, a grade e a sombra, e a peça passa a ocupar o quadro inteiro.",
+   "tipo": "porque",
+   "destino": ".claude/skills/auditar-peca/references/modos.md",
+   "trecho": "Em auditoria a imagem perde o cromo da interface, o piso, a grade e a sombra, e a peça passa a ocupar o quadro inteiro."
+  },
+  {
+   "texto": "**Peça sempre `--cores` numa peça de mais de uma parte.** Sem isso, partes do mesmo material são um borrão só e a junção entre elas é invisível — três peças de aço lado a lado leem como uma.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "Peça sempre `--cores` numa peça de mais de uma parte",
+   "sinal": {
+    "tipo": "comando",
+    "padrao": "npm\\s+run\\s+(-s\\s+)?bancada\\s+--\\s+(?![^\\n]*--(cores|analise))[^\\n]*"
+   }
+  },
+  {
+   "texto": "O comando imprime a LEGENDA (`aba=#ebb78e colar=#978eeb …`); use-a para citar a peça pelo nome, nunca pela posição.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "cite a peça pelo nome da LEGENDA que o comando imprime, nunca pela posição."
+  },
+  {
+   "texto": "Sem `--cores` a captura sai como a pessoa vê a bancada: painel de componentes à esquerda, inspeção à direita, cabeçalho, barra de vistas e rodapé.",
+   "tipo": "porque",
+   "destino": ".claude/skills/auditar-peca/references/modos.md",
+   "trecho": "Sem `--cores` a captura sai como a pessoa vê a bancada: painel de componentes à esquerda, inspeção à direita, cabeçalho, barra de vistas e rodapé."
+  },
+  {
+   "texto": "Nessa imagem a peça fica numa tira estreita no meio, e a sombra no chão já foi lida como geometria.",
+   "tipo": "porque",
+   "destino": ".claude/skills/auditar-peca/references/modos.md",
+   "trecho": "Nessa imagem a peça fica numa tira estreita no meio, e a sombra no chão já foi lida como geometria."
+  },
+  {
+   "texto": "Para leitura humana está certo; para auditar, não.",
+   "tipo": "porque",
+   "destino": ".claude/skills/auditar-peca/references/modos.md",
+   "trecho": "Para leitura humana está certo; para auditar, não."
+  },
+  {
+   "texto": "O catálogo homologado da bancada publicada pode estar vazio — isso é proposital, não defeito.",
+   "tipo": "porque",
+   "destino": ".claude/skills/auditar-peca/references/modos.md",
+   "trecho": "O catálogo homologado da bancada publicada pode estar vazio — isso é proposital, não defeito."
+  },
+  {
+   "texto": "Para carregar a peça sem publicá-la, use a sessão ativa: o procedimento está em [`ATIVACAO-BANCADA-SESSAO-ATIVA.md`](../../../docs/modelar/usar/ATIVACAO-BANCADA-SESSAO-ATIVA.md).",
+   "tipo": "caso",
+   "destino": ".claude/skills/auditar-peca/references/modos.md",
+   "trecho": "Para carregar a peça sem publicá-la, use a sessão ativa: o procedimento está em [`ATIVACAO-BANCADA-SESSAO-ATIVA.md`](../../../../docs/modelar/usar/ATIVACAO-BANCADA-SESSAO-ATIVA.md)."
+  },
+  {
+   "texto": "Não use uma URL pública com `?peca=` para validar receita privada; use um pacote de modelagem, o harness autorizado ou o perfil MCP correspondente.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "Não use uma URL pública com `?peca=` para validar receita privada; use um pacote de modelagem, o harness autorizado ou o perfil MCP correspondente.",
+   "sinal": {
+    "tipo": "comando",
+    "padrao": "\\?peca="
+   }
+  },
+  {
+   "texto": "Leia as imagens produzidas.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "Leia as imagens produzidas"
+  },
+  {
+   "texto": "Verifique enquadramento, escala, cortes, legibilidade das partes e coerência da forma.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "verifique enquadramento, escala, cortes, legibilidade das partes e coerência da forma."
+  },
+  {
+   "texto": "Não conclua apenas pela existência de um PNG.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "não conclua apenas pela existência de um PNG."
+  },
+  {
+   "texto": "3. **Isole por pergunta.** Auditar tudo junto esconde erro estrutural debaixo de detalhe. Rode os três modos para a parte sob suspeita:",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "Isole por pergunta"
+  },
+  {
+   "texto": "```bash npm run bancada -- <peca> --cores --selecionadas=<parte> --modo=isolar --focar npm run bancada -- <peca> --cores --selecionadas=<parte> --modo=contexto npm run bancada -- <peca> --cores --par=<parte>,<vizinha> ```",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "`npm run bancada -- <peca> --cores --selecionadas=<parte> --modo=isolar --focar`",
+   "sinal": {
+    "tipo": "comando",
+    "padrao": "--modo=(isolar|contexto)|--par="
+   }
+  },
+  {
+   "texto": "**Para APROXIMAR numa parte, use `--modo=isolar --focar`.** Em `contexto` o enquadramento inclui a montagem inteira de propósito — é o que dá o contexto — então `--focar` ali não aproxima nada, e a imagem volta igual à geral.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "Para aproximar numa parte, use `--modo=isolar --focar`."
+  },
+  {
+   "texto": "Quem quer ver de perto pede `isolar`.",
+   "tipo": "porque",
+   "destino": ".claude/skills/auditar-peca/references/modos.md",
+   "trecho": "Quem quer ver de perto pede `isolar`."
+  },
+  {
+   "texto": "Para um ponto da peça, `--mirar=x,y,z --vistas=<vista>` e, para a análise inteira com a caixa em mm, `--analise --zoom=<vista>:mm:x0,y0,z0,x1,y1,z1` (uma carga de página só);",
+   "tipo": "exemplo",
+   "destino": ".claude/skills/auditar-peca/references/modos.md",
+   "trecho": "Para um ponto da peça, `--mirar=x,y,z --vistas=<vista>` e, para a análise inteira com a caixa em mm, `--analise --zoom=<vista>:mm:x0,y0,z0,x1,y1,z1` (uma carga de página só);"
+  },
+  {
+   "texto": "`--sem-contatos` quando só se quer a imagem.",
+   "tipo": "exemplo",
+   "destino": ".claude/skills/auditar-peca/references/modos.md",
+   "trecho": "`--sem-contatos` quando só se quer a imagem."
+  },
+  {
+   "texto": "Provar que uma correção deixou a malha idêntica é `npm run malha:assinatura -- <peça>`, e onde uma crista varia ao longo dela, `npm run crista:regularidade -- <peça>` ([`PARE-E-ANALISE.md`](../../../docs/modelar/usar/PARE-E-ANALISE.md#olhar-de-perto-sem-recortar-captura)).",
+   "tipo": "exemplo",
+   "destino": ".claude/skills/auditar-peca/references/modos.md",
+   "trecho": "Provar que uma correção deixou a malha idêntica é `npm run malha:assinatura -- <peça>`, e onde uma crista varia ao longo dela, `npm run crista:regularidade -- <peça>` ([`PARE-E-ANALISE.md`](../../../../docs/modelar/usar/PARE-E-ANALISE.md#olhar-de-perto-sem-recortar-captura))."
+  },
+  {
+   "texto": "| modo | pergunta | o que avaliar |",
+   "tipo": "exemplo",
+   "destino": ".claude/skills/auditar-peca/references/modos.md",
+   "trecho": "| modo | pergunta | o que avaliar |"
+  },
+  {
+   "texto": "| `isolar` | a superfície está boa? | continuidade, vinco, transição, ondulação |",
+   "tipo": "exemplo",
+   "destino": ".claude/skills/auditar-peca/references/modos.md",
+   "trecho": "| `isolar` | a superfície está boa? | continuidade, vinco, transição, ondulação |"
+  },
+  {
+   "texto": "| `contexto` | cabe e encaixa? | folga, interferência, proporção, alinhamento |",
+   "tipo": "exemplo",
+   "destino": ".claude/skills/auditar-peca/references/modos.md",
+   "trecho": "| `contexto` | cabe e encaixa? | folga, interferência, proporção, alinhamento |"
+  },
+  {
+   "texto": "| `par` | este encaixe específico fecha? | contato, coaxialidade, penetração |",
+   "tipo": "exemplo",
+   "destino": ".claude/skills/auditar-peca/references/modos.md",
+   "trecho": "| `par` | este encaixe específico fecha? | contato, coaxialidade, penetração |"
+  },
+  {
+   "texto": "| `todas` | lê como o objeto certo? | leitura geral, que **não** se decide sozinho |",
+   "tipo": "exemplo",
+   "destino": ".claude/skills/auditar-peca/references/modos.md",
+   "trecho": "| `todas` | lê como o objeto certo? | leitura geral, que não se decide sozinho |"
+  },
+  {
+   "texto": "**Peça com vizinho nunca é aprovada só em `isolar`**: forma impossível passa isolada.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "Peça com vizinho nunca é aprovada só em `isolar`."
+  },
+  {
+   "texto": "Um arco que não comporta a própria roda só aparece em `contexto`.",
+   "tipo": "exemplo",
+   "destino": ".claude/skills/auditar-peca/references/modos.md",
+   "trecho": "Um arco que não comporta a própria roda só aparece em `contexto`."
+  },
+  {
+   "texto": "4. **Antes de propor alteração de valor, confira o que está ligado:**",
+   "tipo": "ordem",
+   "destino": "corpo",
+   "trecho": "Antes de propor alteração de valor, confira o que está ligado"
+  },
+  {
+   "texto": "```bash npm run parametros -- <peca> ```",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "`npm run parametros -- <peca>`",
+   "sinal": {
+    "tipo": "comando",
+    "padrao": "npm\\s+run\\s+(-s\\s+)?parametros\\s"
+   }
+  },
+  {
+   "texto": "Ele responde quais números de `PARAMS` movem a peça medida e quais estão só declarados.",
+   "tipo": "porque",
+   "destino": ".claude/skills/auditar-peca/references/parametros.md",
+   "trecho": "Ele responde quais números de `PARAMS` movem a peça medida e quais estão só declarados."
+  },
+  {
+   "texto": "Uma receita cujos `PASSOS` são literais fixos aceita qualquer alteração de parâmetro sem mudar um vértice, e sem avisar — recomendar \"reduza a espessura\" numa receita dessas gasta a rodada de quem seguir o conselho.",
+   "tipo": "porque",
+   "destino": ".claude/skills/auditar-peca/references/parametros.md",
+   "trecho": "Uma receita cujos `PASSOS` são literais fixos aceita qualquer alteração de parâmetro sem mudar um vértice, e sem avisar — recomendar \"reduza a espessura\" numa receita dessas gasta a rodada de quem seguir o conselho."
+  },
+  {
+   "texto": "Havendo parâmetro vivo, meça o efeito antes de recomendar um valor:",
+   "tipo": "ordem",
+   "destino": "corpo",
+   "trecho": "com parâmetro vivo, meça o efeito com"
+  },
+  {
+   "texto": "```bash npm run varrer -- <peca> --criterio=menor-folga ```",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "`npm run varrer -- <peca> --criterio=menor-folga`"
+  },
+  {
+   "texto": "A varredura diz quais parâmetros movem o critério, quanto, e **o que cada movimento quebra** — o achado típico é que um parâmetro entre vinte importa, e que a direção que mais melhora é a que cria interferência.",
+   "tipo": "porque",
+   "destino": ".claude/skills/auditar-peca/references/parametros.md",
+   "trecho": "A varredura diz quais parâmetros movem o critério, quanto, e o que cada movimento quebra — o achado típico é que um parâmetro entre vinte importa, e que a direção que mais melhora é a que cria interferência."
+  },
+  {
+   "texto": "Com faixa declarada (`--livres=<caminho>:<min>..<max>:<passos>` e `--maximizar`, `--minimizar` ou `--alvo=`) ela compara candidatos em lote.",
+   "tipo": "exemplo",
+   "destino": ".claude/skills/auditar-peca/references/parametros.md",
+   "trecho": "Com faixa declarada (`--livres=<caminho>:<min>..<max>:<passos>` e `--maximizar`, `--minimizar` ou `--alvo=`) ela compara candidatos em lote."
+  },
+  {
+   "texto": "Ela **não aplica** o vencedor: relate o candidato e a evidência, e decida com a imagem.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "A varredura não aplica o vencedor: relate o candidato e a evidência, e decida com a imagem."
+  },
+  {
+   "texto": "Critérios, objetivos e limites em [`PARAMETROS-VIVOS.md`](../../../docs/modelar/usar/PARAMETROS-VIVOS.md).",
+   "tipo": "exemplo",
+   "destino": ".claude/skills/auditar-peca/references/parametros.md",
+   "trecho": "Critérios, objetivos e limites em [`PARAMETROS-VIVOS.md`](../../../../docs/modelar/usar/PARAMETROS-VIVOS.md)."
+  },
+  {
+   "texto": "5. **Conferência de Juntas e Contato:** Para peças com múltiplos corpos ou encaixes (como marcenaria ou mecânica), confira vãos reais e paralelismo angular das faces com:",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "Peça com vários corpos ou encaixes"
+  },
+  {
+   "texto": "```bash npm run conferir:juntas -- <peca> [--entre=parteA,parteB] [--estrito] ```",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "`npm run conferir:juntas -- <peca> [--entre=parteA,parteB] [--estrito]`"
+  },
+  {
+   "texto": "O comando mede a distância euclidiana normal entre faces opostas e o ângulo de desvio, acusando imediatamente frestas em cunha (`⚠ CUNHA / DESALINHADA`) ou folgas indesejadas (`⚠ FRESTA VISÍVEL`).",
+   "tipo": "porque",
+   "destino": ".claude/skills/auditar-peca/references/modos.md",
+   "trecho": "O comando mede a distância euclidiana normal entre faces opostas e o ângulo de desvio, acusando imediatamente frestas em cunha (`⚠ CUNHA / DESALINHADA`) ou folgas indesejadas (`⚠ FRESTA VISÍVEL`)."
+  },
+  {
+   "texto": "6. Se existir um pacote de modelagem associado, rode a revisão oficial:",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "Se existir pacote de modelagem"
+  },
+  {
+   "texto": "```bash npm run revisar:modelagem -- <pacote> --revisao=r001 ```",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "`npm run revisar:modelagem -- <pacote> --revisao=r001`"
+  },
+  {
+   "texto": "A promoção deve ser feita pelo fluxo; não crie `revisao.json` manualmente.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "A promoção deve ser feita pelo fluxo; não crie `revisao.json` manualmente.",
+   "sinal": {
+    "tipo": "escrita",
+    "padrao": "revisao\\.json\\n"
+   }
+  },
+  {
+   "texto": "7. Rode os gates:",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "Rode os gates"
+  },
+  {
+   "texto": "```bash npm run gates ```",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "`npm run gates`"
+  },
+  {
+   "texto": "Roda todos e relata todos numa execução.",
+   "tipo": "porque",
+   "destino": ".claude/skills/auditar-peca/references/gates.md",
+   "trecho": "roda todos e relata todos numa execução."
+  },
+  {
+   "texto": "Esta seção listava doze deles à mão, e a lista já tinha ficado para trás — a fonte é `tools/gates.mjs`, conferida contra o `ci.yml` nos dois sentidos.",
+   "tipo": "historia",
+   "destino": ".claude/skills/auditar-peca/references/gates.md",
+   "trecho": "Esta seção listava doze deles à mão, e a lista já tinha ficado para trás — a fonte é `tools/gates.mjs`, conferida contra o `ci.yml` nos dois sentidos."
+  },
+  {
+   "texto": "Para uma peça nova ou alterada, inclua também:",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "para uma peça nova ou alterada"
+  },
+  {
+   "texto": "```bash npm run malha:conferir -- <peca> ```",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "`npm run malha:conferir -- <peca>`"
+  },
+  {
+   "texto": "`porteiro` ajuda a diagnosticar a bancada, mas não é publicação nem o gate visual oficial do Modelar, e não faz parte da auditoria.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "`porteiro` não faz parte da auditoria."
+  },
+  {
+   "texto": "- A paleta não é gate atual: Resurrect64, `distancia-paleta`, seam, banding, contador de pixels órfãos e benchmark não fazem parte dos gates atuais.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "A paleta não é gate atual"
+  },
+  {
+   "texto": "- A bancada Three não exige `meta.colisao`, `colisaoDe` nem que toda face seja `solido`. Esses recursos permanecem disponíveis apenas para compatibilidade com peças e ferramentas v3; use-os quando o formato legado exigir.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "a bancada Three não exige `meta.colisao`, `colisaoDe` nem que toda face seja `solido`."
+  },
+  {
+   "texto": "- Não trate câmera, material, geometria ou identidade semântica como defeito sem evidência correspondente no fluxo atual.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "Não trate câmera, material, geometria ou identidade semântica como defeito sem evidência correspondente no fluxo atual."
+  },
+  {
+   "texto": "- Receita privada não é peça homologada: a ausência no catálogo é um estado válido e deve ser relatada separadamente da falha geométrica.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "Receita privada não é peça homologada: relate a ausência no catálogo separadamente da falha geométrica."
+  },
+  {
+   "texto": "Registre comandos, medidas, vistas lidas, falhas e decisões.",
+   "tipo": "formato",
+   "destino": "corpo",
+   "trecho": "Registre comandos, medidas, vistas lidas, falhas e decisões.",
+   "sinal": {
+    "tipo": "fim",
+    "padrao": "descrever"
+   }
+  },
+  {
+   "texto": "Diferencie um gate reprodutível de uma observação visual.",
+   "tipo": "formato",
+   "destino": "corpo",
+   "trecho": "Diferencie um gate reprodutível de uma observação visual."
+  },
+  {
+   "texto": "Se o briefing exigir algo que as vistas não conseguem mostrar, registre a divergência honestamente em vez de alterar a peça ou simular a capacidade.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "Se o briefing exigir algo que as vistas não conseguem mostrar, registre a divergência honestamente em vez de alterar a peça ou simular a capacidade.",
+   "sinal": {
+    "tipo": "escrita",
+    "padrao": "empilhadeira/partes/carcaca/receita"
+   }
+  },
+  {
+   "texto": "Olhar o PNG, sobrepor ao alvo, despachar o crítico sem contexto e reconhecer o limite do método diagnóstico valem em toda tarefa que produz forma.",
+   "tipo": "porque",
+   "destino": ".claude/skills/auditar-peca/references/gates.md",
+   "trecho": "Olhar o PNG, sobrepor ao alvo, despachar o crítico sem contexto e reconhecer o limite do método diagnóstico valem em toda tarefa que produz forma."
+  },
+  {
+   "texto": "As quatro regras estão em [`LACO-VISUAL.md`](../../../docs/modelar/usar/LACO-VISUAL.md), e estavam copiadas palavra por palavra aqui e na outra skill — regra duplicada envelhece em lugares diferentes.",
+   "tipo": "historia",
+   "destino": ".claude/skills/auditar-peca/references/gates.md",
+   "trecho": "As quatro regras estão em [`LACO-VISUAL.md`](../../../../docs/modelar/usar/LACO-VISUAL.md), e estavam copiadas palavra por palavra aqui e na outra skill — regra duplicada envelhece em lugares diferentes."
+  },
+  {
+   "texto": "Quando precisar EMITIR um achado em formato reexecutável — ou consultar o caso aplicado da roda dianteira —, o contrato está em [`CRITICA-VISUAL-CONTRATO-E-CASOS.md`](../../../docs/modelar/usar/CRITICA-VISUAL-CONTRATO-E-CASOS.md).",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "achado reexecutável segue `docs/modelar/usar/CRITICA-VISUAL-CONTRATO-E-CASOS.md`"
+  },
+  {
+   "texto": "É consulta: o esquema JSON de um achado não é coisa que se leia para decidir uma proporção.",
+   "tipo": "porque",
+   "destino": ".claude/skills/auditar-peca/references/gates.md",
+   "trecho": "É consulta: o esquema JSON de um achado não é coisa que se leia para decidir uma proporção."
+  }
+ ]
+}

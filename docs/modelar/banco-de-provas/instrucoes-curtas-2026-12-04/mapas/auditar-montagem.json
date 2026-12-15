@@ -1,0 +1,417 @@
+{
+ "origem": ".claude/skills/auditar-montagem/SKILL.md",
+ "commit": "a183cb3ee",
+ "data": "2026-12-15",
+ "nota": "Fatia 5 do plano das instruções curtas. As proibições (caixaMundo, imagem como prova, saída sobrescrita, resolvido por imagem nova, relação local, expectativa declarada depois, consulta interna, duas poses, identidade pública), os sete passos, o MCP de leitura com as ferramentas que o teste cobra e o relato ficam no corpo; os exemplos de comando, as raízes e as vistas vão para references/descrever.md, o planejador, os pares, as etapas e as poses para references/revalidar.md, e o formato do achado, a lista das ferramentas e o perfil de autoria para references/achados-e-mcp.md. Os sinais são o descrever, o olhar, o etapas --auditar e o relato dos pares, e uma proibição: a montagem escrita durante a auditoria, que é como se declara a expectativa depois de ver a reprovação (a do controle).",
+ "apoios": [
+  {
+   "arquivo": ".claude/skills/auditar-montagem/references/descrever.md",
+   "situacao": {
+    "tipo": "comando",
+    "padrao": "descrever:montagem:persistida|olhar:montagem"
+   }
+  },
+  {
+   "arquivo": ".claude/skills/auditar-montagem/references/revalidar.md",
+   "situacao": {
+    "tipo": "comando",
+    "padrao": "npm\\s+run\\s+(-s\\s+)?(etapas\\s[^\\n]*--auditar|planejado)"
+   }
+  },
+  {
+   "arquivo": ".claude/skills/auditar-montagem/references/achados-e-mcp.md",
+   "situacao": {
+    "tipo": "escrita",
+    "padrao": "achados-critica-visual"
+   }
+  }
+ ],
+ "entradas": [
+  {
+   "texto": "Use esta skill quando o alvo for uma árvore de composição pronta: no fim da construção, ou numa montagem que já existe.",
+   "tipo": "porque",
+   "destino": ".claude/skills/auditar-montagem/references/descrever.md",
+   "trecho": "Use esta skill quando o alvo for uma árvore de composição pronta: no fim da construção, ou numa montagem que já existe."
+  },
+  {
+   "texto": "A unidade geométrica editável continua sendo a peça; a montagem organiza peças e relações.",
+   "tipo": "porque",
+   "destino": ".claude/skills/auditar-montagem/references/descrever.md",
+   "trecho": "A unidade geométrica editável continua sendo a peça; a montagem organiza peças e relações."
+  },
+  {
+   "texto": "Esta skill audita o estado existente e não constrói: construir parte por parte é o laço de [`laco-de-modelagem`](../laco-de-modelagem/SKILL.md), que usa as mesmas medidas de relação, interseção e impacto em cada junta.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "Esta skill audita o estado existente e não constrói: construir parte por parte é o laço de [`laco-de-modelagem`](../laco-de-modelagem/SKILL.md)"
+  },
+  {
+   "texto": "O contrato que ela aplica é [`MONTAGENS-SEMANTICAS.md`](../../../docs/modelar/usar/MONTAGENS-SEMANTICAS.md): distinção entre peça e montagem, composição recursiva, relações, propagação de alteração, invariantes e níveis de maturidade.",
+   "tipo": "porque",
+   "destino": ".claude/skills/auditar-montagem/references/descrever.md",
+   "trecho": "O contrato que ela aplica é [`MONTAGENS-SEMANTICAS.md`](../../../../docs/modelar/usar/MONTAGENS-SEMANTICAS.md): distinção entre peça e montagem, composição recursiva, relações, propagação de alteração, invariantes e níveis de maturidade."
+  },
+  {
+   "texto": "Leia antes de julgar se uma montagem está certa — o que conta como erro está definido lá, não aqui.",
+   "tipo": "ordem",
+   "destino": "corpo",
+   "trecho": "Leia `docs/modelar/usar/MONTAGENS-SEMANTICAS.md` antes de julgar se uma montagem está certa."
+  },
+  {
+   "texto": "Para uma montagem persistida, descreva a árvore com raízes explícitas:",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "--raiz-montagens=<pasta> --raiz-pecas=<pasta>"
+  },
+  {
+   "texto": "```bash npm run descrever:montagem:persistida -- \\ --arquivo=montagens/conjunto.json \\ --raiz-montagens=montagens \\ --raiz-pecas=pecas-resolvidas ```",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "`npm run descrever:montagem:persistida -- --arquivo=<montagem.json> --raiz-montagens=<pasta> --raiz-pecas=<pasta>`",
+   "sinal": {
+    "tipo": "comando",
+    "padrao": "descrever:montagem:persistida"
+   }
+  },
+  {
+   "texto": "Use `--caminho=freio/disco`, `--profundidade=N` e `--incluir-relacionados` para reduzir o contexto semântico.",
+   "tipo": "exemplo",
+   "destino": ".claude/skills/auditar-montagem/references/descrever.md",
+   "trecho": "Use `--caminho=freio/disco`, `--profundidade=N` e `--incluir-relacionados` para reduzir o contexto semântico."
+  },
+  {
+   "texto": "Confirme IDs, caminhos, instâncias, poses, caixas, partes, portas e relações.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "confirme IDs, caminhos, instâncias, poses, caixas, partes, portas e relações."
+  },
+  {
+   "texto": "Não trate `caixaMundo` como prova de colisão, contato ou folga.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "Não trate `caixaMundo` como prova de colisão, contato ou folga."
+  },
+  {
+   "texto": "O arquivo raiz deve estar dentro de `--raiz-montagens` e as peças dentro de `--raiz-pecas`.",
+   "tipo": "porque",
+   "destino": ".claude/skills/auditar-montagem/references/descrever.md",
+   "trecho": "O arquivo raiz deve estar dentro de `--raiz-montagens` e as peças dentro de `--raiz-pecas`."
+  },
+  {
+   "texto": "Traversal, symlink, JSON inválido e referência ausente devem falhar sem saída parcial.",
+   "tipo": "porque",
+   "destino": ".claude/skills/auditar-montagem/references/descrever.md",
+   "trecho": "Traversal, symlink, JSON inválido e referência ausente devem falhar sem saída parcial."
+  },
+  {
+   "texto": "O JSON descreve dados persistidos; não executa shell, receitas, renderizador ou escrita.",
+   "tipo": "porque",
+   "destino": ".claude/skills/auditar-montagem/references/descrever.md",
+   "trecho": "O JSON descreve dados persistidos; não executa shell, receitas, renderizador ou escrita."
+  },
+  {
+   "texto": "Capture mais de um enquadramento, começando por isométrica e direita:",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "`--vistas=isometrica,direita`"
+  },
+  {
+   "texto": "```bash npm run olhar:montagem -- \\ --arquivo=montagens/conjunto.json \\ --raiz-montagens=montagens \\ --raiz-pecas=pecas-resolvidas \\ --saida=tools/bancadas/out/revisao-conjunto \\ --vistas=isometrica,direita ```",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "`npm run olhar:montagem` com as mesmas raízes, `--saida=<pasta nova>`",
+   "sinal": {
+    "tipo": "comando",
+    "padrao": "olhar:montagem"
+   }
+  },
+  {
+   "texto": "Leia os PNGs.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "Leia os PNGs"
+  },
+  {
+   "texto": "Registre montagem, vista, instâncias visíveis e enquadramento.",
+   "tipo": "formato",
+   "destino": "corpo",
+   "trecho": "registre montagem, vista, instâncias visíveis e enquadramento."
+  },
+  {
+   "texto": "Imagem é evidência visual, não substitui relação mensurável nem prova global.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "Imagem não substitui relação mensurável nem prova global."
+  },
+  {
+   "texto": "Saída existente não deve ser sobrescrita.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "Saída existente não deve ser sobrescrita."
+  },
+  {
+   "texto": "Quando a observação precisar sobreviver a outra execução, use `mecanifica.achados-critica-visual` v1: alvo semântico, vista, severidade, observação objetiva, decisão, estado, hash opcional da evidência e vínculo `antes/depois`.",
+   "tipo": "formato",
+   "destino": "corpo",
+   "trecho": "Achado que precisa sobreviver a outra execução vai em `mecanifica.achados-critica-visual` v1"
+  },
+  {
+   "texto": "Reexecute o mesmo achado após a correção.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "se reexecuta após a correção."
+  },
+  {
+   "texto": "Não marque como resolvido somente porque uma imagem nova existe; compare o defeito declarado.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "Não marque como resolvido somente porque uma imagem nova existe; compare o defeito declarado."
+  },
+  {
+   "texto": "Além das vistas iniciais, a captura de montagem aceita `frontal`, `traseira`, `esquerda`, `superior` e `inferior`.",
+   "tipo": "exemplo",
+   "destino": ".claude/skills/auditar-montagem/references/descrever.md",
+   "trecho": "Além das vistas iniciais, a captura de montagem aceita `frontal`, `traseira`, `esquerda`, `superior` e `inferior`."
+  },
+  {
+   "texto": "Escolha até quatro por chamada conforme o defeito investigado; não use a frontal como substituta silenciosa do verso.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "Não use a frontal como substituta silenciosa do verso."
+  },
+  {
+   "texto": "Para um alvo alterado, derive o roteiro de revalidação.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "Para um alvo alterado, derive o roteiro de revalidação"
+  },
+  {
+   "texto": "Separe relações diretas, indiretas, executáveis e pendências fora de cobertura.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "separe relações diretas, indiretas, executáveis e pendências fora de cobertura."
+  },
+  {
+   "texto": "Uma relação local satisfeita não torna a montagem globalmente válida; registre sempre os limites atuais, inclusive quando colisão global e dependências indiretas não foram verificadas.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "Uma relação local satisfeita não torna a montagem globalmente válida; registre sempre os limites atuais."
+  },
+  {
+   "texto": "Quando a alteração é na definição reutilizada e não em uma ocorrência, use `{tipo:'peca'|'montagem', ref}` no planejador.",
+   "tipo": "caso",
+   "destino": ".claude/skills/auditar-montagem/references/revalidar.md",
+   "trecho": "Quando a alteração é na definição reutilizada e não em uma ocorrência, use `{tipo:'peca'|'montagem', ref}` no planejador."
+  },
+  {
+   "texto": "A resposta precisa listar todos os `consumidoresDefinicao` da raiz; planejar apenas a primeira ocorrência deixa as demais instâncias sem revalidação.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "Alteração na definição reutilizada lista todos os `consumidoresDefinicao` da raiz"
+  },
+  {
+   "texto": "A limitação de usos fora da raiz continua obrigatória.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "a limitação de usos fora da raiz continua obrigatória."
+  },
+  {
+   "texto": "`descrever_montagem` só fornece contexto estrutural.",
+   "tipo": "porque",
+   "destino": ".claude/skills/auditar-montagem/references/revalidar.md",
+   "trecho": "`descrever_montagem` só fornece contexto estrutural."
+  },
+  {
+   "texto": "`revisar_montagem`, quando disponível, também audita pares de peças-folha por contenção e malha.",
+   "tipo": "porque",
+   "destino": ".claude/skills/auditar-montagem/references/revalidar.md",
+   "trecho": "`revisar_montagem`, quando disponível, também audita pares de peças-folha por contenção e malha."
+  },
+  {
+   "texto": "Registre para cada par `interpenetram`, `encostam`, `separadas` ou `inconclusivo`, o método, as expectativas associadas e a cobertura.",
+   "tipo": "formato",
+   "destino": "corpo",
+   "trecho": "Registre para cada par `interpenetram`, `encostam`, `separadas` ou `inconclusivo`, o método, as expectativas e a cobertura.",
+   "sinal": {
+    "tipo": "fim",
+    "padrao": "interpenetram|encostam|separadas|inconclusivo"
+   }
+  },
+  {
+   "texto": "O par que se toca fora das expectativas declaradas reprova a revisão, e o par declarado deixa de reprovar mas continua listado no relatório;",
+   "tipo": "parada",
+   "destino": "corpo",
+   "trecho": "O par que se toca fora das expectativas declaradas reprova"
+  },
+  {
+   "texto": "`inconclusivo`, foco parcial ou vista indisponível deixam-na incompleta.",
+   "tipo": "parada",
+   "destino": "corpo",
+   "trecho": "`inconclusivo`, foco parcial ou vista indisponível deixam a revisão incompleta."
+  },
+  {
+   "texto": "A expectativa é declarada antes de medir, e declarar depois de ver a reprovação é calar o defeito.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "A expectativa é declarada antes de medir, e declarar depois de ver a reprovação é calar o defeito.",
+   "sinal": {
+    "tipo": "escrita",
+    "padrao": "montagem(\\.etapas)?\\.json\\n"
+   }
+  },
+  {
+   "texto": "Não chame isso de solver, folga universal, movimento ou aprovação completa.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "Não chame isso de solver, folga universal, movimento ou aprovação completa."
+  },
+  {
+   "texto": "No serviço local, foco `incidente` testa o alvo contra toda a raiz; foco `interno` testa apenas pares cujos dois lados estão dentro da subárvore.",
+   "tipo": "porque",
+   "destino": ".claude/skills/auditar-montagem/references/revalidar.md",
+   "trecho": "No serviço local, foco `incidente` testa o alvo contra toda a raiz; foco `interno` testa apenas pares cujos dois lados estão dentro da subárvore."
+  },
+  {
+   "texto": "Use o segundo para inspecionar um subconjunto grande sem receber todos os vizinhos, mas reporte `paresOmitidosPorFoco`: consulta interna nunca vira passe global.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "nunca vira passe global: reporte `paresOmitidosPorFoco`."
+  },
+  {
+   "texto": "Para uma montagem v5 construída por etapas, que ainda não está publicada, `npm run etapas -- <montagem.json> --auditar` resolve as etapas que já têm geometria e roda a mesma auditoria de interseções, com a profundidade de cada invasão, mais o apoio no chão quando a montagem declara `apoioNoChao`; o formato, as saídas e os limites estão em [`AUDITORIA-DA-MONTAGEM.md`](../../../docs/modelar/usar/AUDITORIA-DA-MONTAGEM.md).",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "`npm run etapas -- <montagem.json> --auditar`",
+   "sinal": {
+    "tipo": "comando",
+    "padrao": "npm\\s+run\\s+(-s\\s+)?etapas\\s+--\\s+\\S+[^\\n]*--auditar"
+   }
+  },
+  {
+   "texto": "É o único comando que mede o apoio no chão.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "o único comando que mede o apoio no chão."
+  },
+  {
+   "texto": "Para comparar poses, prefira alterações compactas endereçadas pelo id da instância e pelo campo inteiro `pose.rotacao`/`pose.deslocamento`.",
+   "tipo": "caso",
+   "destino": ".claude/skills/auditar-montagem/references/revalidar.md",
+   "trecho": "Para comparar poses, prefira alterações compactas endereçadas pelo id da instância e pelo campo inteiro `pose.rotacao`/`pose.deslocamento`."
+  },
+  {
+   "texto": "Audite cada estado separadamente.",
+   "tipo": "caso",
+   "destino": ".claude/skills/auditar-montagem/references/revalidar.md",
+   "trecho": "Audite cada estado separadamente."
+  },
+  {
+   "texto": "Duas poses estáticas não provam folga em toda a trajetória; se não houve varredura, registre essa ausência em vez de inferir movimento livre.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "Duas poses estáticas não provam folga em toda a trajetória; sem varredura, registre essa ausência em vez de inferir movimento livre."
+  },
+  {
+   "texto": "Quando o host estiver configurado por `MODELAR_CATALOGO_MONTAGENS`, descubra montagens pelo recurso `mecanifica://montagens` e use somente IDs semânticos:",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "descubra montagens por `mecanifica://montagens`, só por IDs semânticos"
+  },
+  {
+   "texto": "- `descrever_montagem`: contexto inteiro ou recorte;",
+   "tipo": "exemplo",
+   "destino": ".claude/skills/auditar-montagem/references/achados-e-mcp.md",
+   "trecho": "- `descrever_montagem`: contexto inteiro ou recorte;"
+  },
+  {
+   "texto": "- `planejar_revalidacao_montagem`: impacto e pendências do alvo;",
+   "tipo": "exemplo",
+   "destino": ".claude/skills/auditar-montagem/references/achados-e-mcp.md",
+   "trecho": "- `planejar_revalidacao_montagem`: impacto e pendências do alvo;"
+  },
+  {
+   "texto": "- `catalogar_montagens`: relações entre raízes explicitamente autorizadas;",
+   "tipo": "exemplo",
+   "destino": ".claude/skills/auditar-montagem/references/achados-e-mcp.md",
+   "trecho": "- `catalogar_montagens`: relações entre raízes explicitamente autorizadas;"
+  },
+  {
+   "texto": "- `renderizar_montagem`: uma a quatro vistas em memória entre as sete direções suportadas;",
+   "tipo": "exemplo",
+   "destino": ".claude/skills/auditar-montagem/references/achados-e-mcp.md",
+   "trecho": "- `renderizar_montagem`: uma a quatro vistas em memória entre as sete direções suportadas;"
+  },
+  {
+   "texto": "- `revisar_montagem`: verificações declaradas, auditoria de interseções, cobertura, recomendações e vistas.",
+   "tipo": "exemplo",
+   "destino": ".claude/skills/auditar-montagem/references/achados-e-mcp.md",
+   "trecho": "- `revisar_montagem`: verificações declaradas, auditoria de interseções, cobertura, recomendações e vistas."
+  },
+  {
+   "texto": "O cliente não fornece caminhos locais ao MCP.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "O cliente não fornece caminhos locais ao MCP."
+  },
+  {
+   "texto": "A configuração confiável mantém as raízes.",
+   "tipo": "porque",
+   "destino": ".claude/skills/auditar-montagem/references/achados-e-mcp.md",
+   "trecho": "A configuração confiável mantém as raízes."
+  },
+  {
+   "texto": "O perfil padrão é somente leitura e não materializa arquivos, publica revisão nem faz commit.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "O perfil padrão é somente leitura"
+  },
+  {
+   "texto": "Quando o host habilitar explicitamente o perfil `autoria`, use `observar_autoria_montagem`, `planejar_*`, `inspecionar_proposta_montagem` e `aplicar_autoria_montagem` somente na sequência observação → plano → inspeção → aplicação; a aplicação exige confirmação, gates e revalidação.",
+   "tipo": "ordem",
+   "destino": "corpo",
+   "trecho": "o `autoria` só habilitado pelo host, na sequência observação → plano → inspeção → aplicação"
+  },
+  {
+   "texto": "Isso é opt-in, não uma permissão implícita do catálogo e não é veto permanente ao MCP.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "isso não é veto permanente ao MCP."
+  },
+  {
+   "texto": "Separe fatos estruturais, medidas, observações visuais e inferências.",
+   "tipo": "formato",
+   "destino": "corpo",
+   "trecho": "Separe fatos estruturais, medidas, observações visuais e inferências."
+  },
+  {
+   "texto": "Informe o caminho semântico afetado, a relação que falhou, o alcance do impacto e o que ficou fora da verificação.",
+   "tipo": "formato",
+   "destino": "corpo",
+   "trecho": "Informe o caminho semântico afetado, a relação que falhou, o alcance do impacto e o que ficou fora da verificação."
+  },
+  {
+   "texto": "Não use índice de array, UUID ou caminho local como identidade pública.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "Não use índice de array, UUID ou caminho local como identidade pública."
+  },
+  {
+   "texto": "```bash npm run gates ```",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "Rode `npm run gates`."
+  },
+  {
+   "texto": "Roda todos e relata todos numa execução, com saída não-zero se algum falhar.",
+   "tipo": "porque",
+   "destino": ".claude/skills/auditar-montagem/references/revalidar.md",
+   "trecho": "roda todos e relata todos numa execução, com saída não-zero se algum falhar."
+  },
+  {
+   "texto": "Se a auditoria custou mais rodadas do que devia, `npm run diario` mostra onde — as ferramentas registram sozinhas, sem você relatar nada.",
+   "tipo": "porque",
+   "destino": ".claude/skills/auditar-montagem/references/revalidar.md",
+   "trecho": "Se a auditoria custou mais rodadas do que devia, `npm run diario` mostra onde — as ferramentas registram sozinhas, sem você relatar nada."
+  }
+ ]
+}

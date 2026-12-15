@@ -360,7 +360,7 @@ Conferido no fim: O registro de etapas com cada etapa fixa pelo aceite da pessoa
 
 Obter evidência objetiva de uma peça antes de publicar ou homologar.
 
-Ler antes de começar, num orçamento de 24.000 bytes (linha de base de 24.773 bytes em 2026-10-08):
+Ler antes de começar, num orçamento de 18.000 bytes (linha de base de 24.773 bytes em 2026-10-08):
 
 - `CLAUDE.md`
 - `.claude/skills/auditar-peca/SKILL.md`
@@ -386,7 +386,7 @@ Conferido no fim: O relato com os defeitos por vista e região e o que não foi 
 
 Conferir composição, relações, encaixes e impacto de um conjunto montado.
 
-Ler antes de começar, num orçamento de 27.000 bytes (linha de base de 27.936 bytes em 2026-10-08):
+Ler antes de começar, num orçamento de 23.500 bytes (linha de base de 27.936 bytes em 2026-10-08):
 
 - `CLAUDE.md`
 - `.claude/skills/auditar-montagem/SKILL.md`

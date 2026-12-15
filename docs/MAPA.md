@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2746 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2756 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -50,9 +50,21 @@
 
 - `SKILL.md` — Auditar uma montagem persistida do Modelar por contexto semântico, relações, impacto de revalidação e vistas visuais. Use quando a tarefa envolver composição…
 
+## .claude/skills/auditar-montagem/references/
+
+- `achados-e-mcp.md` — O achado reexecutável e as ferramentas MCP
+- `descrever.md` — Descrever e olhar a montagem
+- `revalidar.md` — Revalidar o impacto, auditar as interseções e comparar poses
+
 ## .claude/skills/auditar-peca/
 
 - `SKILL.md` — Verificar uma peça do Modelar pelo fluxo atual de descrição, bancada neutra, revisão do pacote e gates do repositório.
+
+## .claude/skills/auditar-peca/references/
+
+- `gates.md` — Os gates e o que não é requisito
+- `modos.md` — Os modos da bancada e a conferência das juntas
+- `parametros.md` — Parâmetros vivos e varredura
 
 ## .claude/skills/contorno-da-imagem/
 
@@ -111,6 +123,12 @@
 ## .claude/skills/prancha-dos-contornos/
 
 - `SKILL.md` — Faz a prancha de uma vista (lateral, topo ou frontal) pelos contornos do mapa de partes, com desenhista de cotas e crítico. Use depois do mapa, antes da mode…
+
+## .claude/skills/prancha-dos-contornos/references/
+
+- `cotas.md` — As cotas da prancha
+- `fechamento.md` — O aceite humano e a série nova
+- `vistas.md` — A vista da prancha
 
 ## docs/
 
@@ -561,6 +579,7 @@
 
 - `ENSAIO-ALINHAR-E-LACO.md` — Prova das skills `alinhar-modelagem` e `laco-de-modelagem`: a preparação
 - `ENSAIO-CONTORNO-DA-IMAGEM.md` — Ensaio da skill `contorno-da-imagem`: a preparação
+- `ENSAIO-PRANCHA-E-AUDITORIAS.md` — Ensaios das skills `prancha-dos-contornos`, `auditar-peca` e `auditar-montagem`: a preparação
 - `ENSAIOS.md` — A tarefa do ensaio pareado de cada arquivo
 - `PILOTO-DESENHAR-PRANCHA.md` — Piloto da skill `desenhar-prancha`: a preparação do ensaio pareado
 - `README.md` — Instruções curtas: a medida de partida
