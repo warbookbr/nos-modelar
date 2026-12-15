@@ -5,8 +5,40 @@
    imagem mostra. */
 import { PNG } from 'pngjs';
 import { carregarOpenCV } from './opencv.js';
+import { MAXIMO_DO_BURACO_PX2, MAXIMO_DO_DENTE_PX2, ALCANCE_DO_SEM_DONO_PX } from './regioes.js';
+import { TOLERANCIA_DO_TRACO_PX } from './borda-subpixel.js';
 
 export const MINIMO_NA_BORDA = 0.8;
+
+/* Quem fica abaixo do mínimo. A parte em `foraDoModelo` não entra no modelo e
+   muitas vezes não tem borda nítida (a sombra em degradê da lateral da
+   empilhadeira, que travou os sete ensaios de 2026-12-15): o valor dela continua
+   medido e vai para `avisos`, mas só `bloqueiam` manda a rodada de volta ao
+   desenhador. */
+export function abaixoDoMinimo(naBorda, foraDoModelo = [], minimo = MINIMO_NA_BORDA) {
+  const abaixo = Object.entries(naBorda).filter(([, v]) => v < minimo).map(([nome]) => nome);
+  return { bloqueiam: abaixo.filter((n) => !foraDoModelo.includes(n)), avisos: abaixo.filter((n) => foraDoModelo.includes(n)) };
+}
+
+/* Os parâmetros de silhueta e borda do arquivo de regiões e o padrão de cada
+   um. Um bloco copiado de outro objeto desligava a borda subpixel, os dentes e
+   o anexo sem aviso nenhum (ensaio N3, 2026-12-15). */
+export const PADROES_DA_BORDA = {
+  realce: false,
+  buracoMaximo: MAXIMO_DO_BURACO_PX2,
+  denteMaximo: MAXIMO_DO_DENTE_PX2,
+  alcanceSemDono: ALCANCE_DO_SEM_DONO_PX,
+  bordaSubpixel: true,
+  toleranciaDoTraco: TOLERANCIA_DO_TRACO_PX,
+  fundo: 'mediana do cinza fora da silhueta',
+};
+
+/** Cada parâmetro de borda declarado com valor diferente do padrão: `[{ parametro, valor, padrao }]`. */
+export function parametrosForaDoPadrao(config = {}) {
+  return Object.entries(PADROES_DA_BORDA)
+    .filter(([nome, padrao]) => config[nome] !== undefined && config[nome] !== padrao)
+    .map(([parametro, padrao]) => ({ parametro, valor: config[parametro], padrao }));
+}
 
 export async function proximidadeDaBorda(pngBuffer, segmentacao, { distancia = 2, canny = [20, 60] } = {}) {
   const { cv } = await carregarOpenCV();

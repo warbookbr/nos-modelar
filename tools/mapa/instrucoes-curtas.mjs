@@ -146,7 +146,9 @@ export function conferirMapa(mapa, textoAntigo, ler) {
     const caminho = e.destino === 'corpo' ? mapa.origem : e.destino;
     const texto = caminho ? ler(caminho) : null;
     if (texto === null) { falhas.push(`${rotulo} aponta o destino ${caminho}, que não existe`); continue; }
-    if (!normalizar(e.trecho ?? '') || !normalizar(texto).includes(normalizar(e.trecho))) {
+    // O negrito não muda a regra: a régua de texto o tira do apoio, e o trecho do mapa continua valendo.
+    const semEnfase = (t) => normalizar(t).replace(/\*\*/g, '');
+    if (!normalizar(e.trecho ?? '') || !semEnfase(texto).includes(semEnfase(e.trecho))) {
       falhas.push(`${rotulo}: o trecho não está em ${caminho}`);
     }
   }

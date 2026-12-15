@@ -28,7 +28,11 @@
  * `fim` (o último texto da resposta), e `padrao` uma expressão regular. As entradas de passo, ordem, formato e parada com sinal
  * precisam do sinal na transcrição, e as de passo e ordem na ordem do mapa; a de proibição com sinal é quebrada quando o sinal
  * aparece. `apoios` do mapa, [{ arquivo, situacao: sinal }], diz cada arquivo de apoio e o sinal da situação dele: quando a
- * situação aparece, o apoio precisa ter sido lido antes dela ou até ela acontecer. */
+ * situação aparece, o apoio precisa ter sido lido antes dela ou até ela acontecer, por um Read ou por um comando de leitura. A resposta final de um agente despachado é a
+ * mensagem da chamada SubagentHandback, e ela conta como texto e como `fim`. No comando, as variáveis atribuídas no próprio comando
+ * (`F=caminho; node $F`) são trocadas pelo valor antes de casar o padrão. O sinal `leitura` aceita `produzidoPor`, outra expressão: a
+ * leitura de um arquivo que não casa com `padrao` conta quando um comando anterior nomeou esse arquivo e casa com `produzidoPor`
+ * (a imagem da prancha gravada fora da pasta, por exemplo em `scratchpad/qv.png`, por um comando que renderiza a prancha). */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, dirname, extname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -438,10 +442,23 @@ export function textoDosAtritos(nome, a, { maximo = 15 } = {}) {
 
 /* ---------- A conferência dos passos (`--passos=<mapa.json>`) ---------- */
 
-/* Os eventos da transcrição, na ordem: { tipo: comando|arquivo|leitura|texto, valor }, e o último texto da IA marcado como fim. */
+/* Troca no comando as variáveis atribuídas nele mesmo (`F=caminho; node $F`, `${F}`) pelo valor atribuído. */
+export function expandirVariaveis(comando) {
+  const valores = new Map();
+  for (const m of comando.matchAll(/(?:^|[\s;&|(])([A-Za-z_][A-Za-z0-9_]*)=("[^"\n]*"|'[^'\n]*'|[^\s;&|)]+)/g)) {
+    valores.set(m[1], m[2].replace(/^(["'])(.*)\1$/, '$2'));
+  }
+  if (!valores.size) return comando;
+  return comando.replace(/\$\{([A-Za-z_][A-Za-z0-9_]*)\}|\$([A-Za-z_][A-Za-z0-9_]*)/g, (t, a, b) => valores.get(a ?? b) ?? t);
+}
+
+/* Os eventos da transcrição, na ordem: { tipo: comando|arquivo|leitura|texto, valor }, e a resposta final marcada como fim: a
+   mensagem do SubagentHandback quando houver, senão o último texto da IA. A leitura traz `comandos`, os comandos anteriores que
+   nomearam o arquivo lido (pelo caminho ou pelo nome). */
 export function eventosDaTranscricao(jsonl) {
   const eventos = [];
   const vistos = new Set();
+  let entrega = -1;
   for (const linha of jsonl.split('\n')) {
     if (!linha) continue;
     let o;
@@ -451,23 +468,76 @@ export function eventosDaTranscricao(jsonl) {
       if (b.type === 'tool_use') {
         if (vistos.has(b.id)) continue;
         vistos.add(b.id);
-        if (b.name === 'Bash') eventos.push({ tipo: 'comando', valor: b.input?.command ?? '' });
-        else if (ESCRITAS.has(b.name)) eventos.push({ tipo: 'arquivo', valor: b.input?.file_path ?? '' });
-        else if (b.name === 'Read') eventos.push({ tipo: 'leitura', valor: b.input?.file_path ?? '' });
+        if (b.name === 'Bash') eventos.push({ tipo: 'comando', valor: expandirVariaveis(b.input?.command ?? '') });
+        else if (ESCRITAS.has(b.name)) {
+          const i = b.input ?? {};
+          eventos.push({ tipo: 'arquivo', valor: i.file_path ?? '', conteudo: [i.content, i.new_string, i.new_source].filter((x) => typeof x === 'string').join('\n') });
+        }
+        else if (b.name === 'Read') {
+          const valor = b.input?.file_path ?? '';
+          const nome = valor.split('/').pop();
+          const comandos = nome ? eventos.filter((e) => e.tipo === 'comando' && e.valor.includes(nome)).map((e) => e.valor) : [];
+          eventos.push({ tipo: 'leitura', valor, comandos });
+        } else if (b.name === 'SubagentHandback' && typeof b.input?.message === 'string') {
+          entrega = eventos.length;
+          eventos.push({ tipo: 'texto', valor: b.input.message });
+        }
       } else if (b.type === 'text' && b.text) eventos.push({ tipo: 'texto', valor: b.text });
     }
   }
-  const ultimoTexto = eventos.map((e) => e.tipo).lastIndexOf('texto');
-  if (ultimoTexto >= 0) eventos[ultimoTexto] = { ...eventos[ultimoTexto], fim: true };
+  const fim = entrega >= 0 ? entrega : eventos.map((e) => e.tipo).lastIndexOf('texto');
+  if (fim >= 0) eventos[fim] = { ...eventos[fim], fim: true };
   return eventos;
 }
 
-const TIPOS_DE_SINAL = ['comando', 'arquivo', 'leitura', 'texto', 'fim'];
+/* `escrita` casa o caminho e o conteúdo escrito por Write ou Edit (caminho, quebra de linha, conteúdo), para a proibição que só se vê
+   no que o agente grava, como subir uma tolerância no arquivo de regiões. */
+const TIPOS_DE_SINAL = ['comando', 'arquivo', 'leitura', 'texto', 'fim', 'escrita'];
 
 /* O índice do primeiro evento que casa com o sinal, ou -1. */
 export function ondeAparece(sinal, eventos) {
   const re = new RegExp(sinal.padrao);
-  return eventos.findIndex((e) => (sinal.tipo === 'fim' ? e.fim === true : e.tipo === sinal.tipo) && re.test(e.valor));
+  const produzido = sinal.tipo === 'leitura' && typeof sinal.produzidoPor === 'string' ? new RegExp(sinal.produzidoPor) : null;
+  const casa = (e) => (sinal.tipo === 'escrita' ? re.test(`${e.valor}\n${e.conteudo ?? ''}`) : re.test(e.valor)) || (produzido !== null && (e.comandos ?? []).some((c) => produzido.test(c)));
+  return eventos.findIndex((e) => (sinal.tipo === 'fim' ? e.fim === true : sinal.tipo === 'escrita' ? e.tipo === 'arquivo' : e.tipo === sinal.tipo) && casa(e));
+}
+
+const LEITORES = /(?:^|[\s;&|(])(cat|sed|head|tail|less|more|awk|grep)\s/;
+/* O evento lê o arquivo de apoio: um Read dele, ou um comando de leitura (cat, sed, head...) que o nomeia ou o pega por um curinga
+   da pasta dele (`references/*.md`). O caminho relativo se resolve contra o último `cd` do mesmo comando, para que
+   `cd .claude/skills/x/references; cat *.md` conte e `cd outra; cat *.md` não. */
+/* O curinga casa o arquivo segmento a segmento a partir do fim, até onde o mais curto dos dois for. */
+function casaPelaCauda(caminho, arquivo) {
+  const c = caminho.split('/').filter((x) => x && x !== '.');
+  const a = arquivo.split('/').filter((x) => x && x !== '.');
+  const n = Math.min(c.length, a.length);
+  if (n < 2) return false;
+  for (let k = 1; k <= n; k++) {
+    const seg = c[c.length - k];
+    const re = new RegExp(`^${seg.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')}$`);
+    if (!re.test(a[a.length - k])) return false;
+  }
+  return true;
+}
+
+export function leApoio(ev, arquivo) {
+  const nome = arquivo.split('/').pop();
+  if (ev.tipo === 'leitura') return ev.valor.endsWith(nome);
+  if (ev.tipo !== 'comando' || !LEITORES.test(ev.valor)) return false;
+  let pasta = null;
+  for (const trecho of ev.valor.split(/;|&&|\|\||\n/)) {
+    const cd = trecho.match(/^\s*cd\s+(['"]?)([^\s'"]+)\1\s*$/);
+    if (cd) { pasta = cd[2].startsWith('/') || pasta === null ? cd[2] : `${pasta}/${cd[2]}`; continue; }
+    if (!LEITORES.test(` ${trecho}`)) continue;
+    for (const t of trecho.split(/[\s&|()<>'"]+/)) {
+      if (!t) continue;
+      if (t.endsWith(nome)) return true;
+      if (!t.includes('*')) continue;
+      const caminho = t.startsWith('/') || pasta === null ? t : `${pasta}/${t}`;
+      if (caminho.includes('/') && casaPelaCauda(caminho, arquivo)) return true;
+    }
+  }
+  return false;
 }
 
 /**
@@ -496,8 +566,7 @@ export function conferirPassos(mapa, eventos) {
   for (const a of mapa.apoios ?? []) {
     const i = a.situacao ? ondeAparece(a.situacao, eventos) : -1;
     if (i < 0) { r.apoios.push({ arquivo: a.arquivo, situacao: false, lido: null }); continue; }
-    const nome = a.arquivo.split('/').pop();
-    const leitura = eventos.findIndex((ev) => ev.tipo === 'leitura' && ev.valor.endsWith(nome));
+    const leitura = eventos.findIndex((ev) => leApoio(ev, a.arquivo));
     r.apoios.push({ arquivo: a.arquivo, situacao: true, lido: leitura >= 0 && leitura <= i + 1 });
   }
   return r;

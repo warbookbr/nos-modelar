@@ -42,6 +42,12 @@ describe('o mapa', () => {
     const f = conferirMapa(mapa(entradas().filter((e) => e.tipo !== 'proibicao')), ANTIGO, ler);
     expect(f.join('\n')).toMatch(/não tem entrada no mapa: "Nunca edite o plano\."/);
   });
+  it('o trecho com negrito vale no destino sem negrito, e a palavra trocada continua reprovando', () => {
+    const e = entradas().map((x) => (x.tipo === 'caso' ? { ...x, trecho: 'o **ombro** mostrou o caso' } : x));
+    expect(conferirMapa(mapa(e), ANTIGO, ler)).toEqual([]);
+    const trocada = entradas().map((x) => (x.tipo === 'caso' ? { ...x, trecho: 'o **cotovelo** mostrou o caso' } : x));
+    expect(conferirMapa(mapa(trocada), ANTIGO, ler).join('\n')).toMatch(/o trecho não está em skill\/casos\.md/);
+  });
   it('2. o trecho ausente do destino reprova', () => {
     const e = entradas(); e[6].trecho = 'o cotovelo mostrou o caso';
     expect(conferirMapa(mapa(e), ANTIGO, ler).join('\n')).toMatch(/o trecho não está em skill\/casos\.md/);
