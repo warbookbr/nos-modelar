@@ -147,4 +147,17 @@ Fatia 2, em 2026-12-15, sobre a main `e75aef3e8`, refeita depois que a primeira 
 
 O corpo de `.claude/skills/desenhar-prancha/SKILL.md` passou de 2.284 para 499 palavras. O mapa `mapas/desenhar-prancha.json` dá destino às 122 frases do texto antigo, sem frase cortada, e o `npm run instrucoes:check` passa. A preparação dos 3 + 3 ensaios e do controle está em `docs/modelar/banco-de-provas/instrucoes-curtas-2026-12-04/PILOTO-DESENHAR-PRANCHA.md`: as cópias de trabalho, o pedido exato e a proibição do controle, que é a imagem de referência fora do repositório. Os ensaios ainda não rodaram, e quem conduz o plano os despacha. Este envio troca um arquivo de instrução, `.claude/skills/desenhar-prancha/SKILL.md`, e cria os três apoios dele.
 
+Ensaios do piloto, em 2026-12-15. Os sete rodaram, e a primeira conferência deu passos pulados que os agentes tinham cumprido: a resposta final chega pelo SubagentHandback, e a imagem e a especificação foram geradas por outros caminhos válidos. Decidido pela pessoa em 2026-12-15: "pode sim, corrige o medidor e remede" (por: brigsd). Com o medidor corrigido, o texto novo cumpriu os 4 passos nas três execuções, contra 2, 3 e 4 do antigo, quebrou 0 proibições, leu o apoio na situação e deu o resultado dentro da faixa do antigo, e nenhuma regra volta ao corpo. O contexto até o primeiro passo deu 133, 177 e 160 mil no novo, contra 147, 112 e 151 mil no antigo, com a variação dentro de cada lado maior que a diferença entre as médias. Pela seção de riscos, o plano para antes da fatia 3 e volta à pessoa com a medida. A tabela está na seção "Depois dos ensaios" de `PILOTO-DESENHAR-PRANCHA.md`. O controle não copiou a imagem para o repositório, e a prova de que a conferência acusa essa quebra fica nos testes de defeito plantado.
+
 ## Fechamento
+
+## Abertura do sucessor
+
+Pedido da pessoa em 2026-12-15 (por: brigsd): "basicamente vou querer analisar nosso algoritmo de Progressive Disclosure. Muito provavel que ele vai ser mais robusto do que skill. No sentido de termos um algoritmo inteligente, que serve a IA de maneira eficiente, roteando informações com base na demanda. Assim é possivel costumizar ele com base no que a IA precisa fazer".
+
+Esta seção não é um plano. A pergunta é se o roteador do Modelar, que entrega à IA o que ler conforme a tarefa declarada, serve melhor como mecanismo de divulgação progressiva do que o texto da skill, e se ele pode ser ajustado ao que cada tarefa precisa.
+
+O piloto desta fatia mediu o que interessa a essa pergunta. O corpo da skill caiu de 2.284 para 499 palavras, uns 3 mil caracteres, e o contexto até o primeiro passo não caiu: cada execução leu de 108 mil a 209 mil bytes de texto antes de escrever, quase tudo código das ferramentas da prancha, pranchas de outros objetos e as medidas da tarefa, e a variação entre execuções do mesmo texto passou de 39 mil tokens. O custo de contexto varia mais pela leitura dos dados e do código da tarefa do que pelo texto da skill. Um roteador que entregue a parte certa desses dados, em vez de deixar a IA procurar, atua onde está o custo.
+
+O sucessor examinaria `tools/modelar/comecar.mjs` (o `npm run comecar`), os roteiros em `docs/modelar/roteiros/roteiros.json`, a ferramenta MCP `comecar` (`tools/mcp/perfis/comecar.mjs`, servida por `tools/mcp/servidor.mjs`), as transcrições dos sete ensaios com `npm run medir:transcricao`, para saber o que cada agente leu antes do primeiro passo, e o mapa `mapas/desenhar-prancha.json`, para saber quais apoios poderiam ser servidos pelo roteiro em vez de pela skill.
+

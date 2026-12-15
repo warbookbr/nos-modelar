@@ -1,12 +1,12 @@
 /* medir-transcricao.test.mjs — a medição de uma transcrição: turnos e entrada somada pelo `usage` (uma vez por mensagem),
    cada resultado de ferramenta na etapa da sua chamada, imagem pelo valor fixo, e a soma de várias transcrições. */
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
-  CARACTERES_POR_TOKEN, chamadaDoTrecho, comandoEscreve, comoCLI, conferirPassos, contarAtritos, etapaDaChamada, eventosDaTranscricao, lerSessao, medirTranscricao, textoDaMedicao,
-  TOKENS_POR_IMAGEM, trechosDoComando,
+  CARACTERES_POR_TOKEN, chamadaDoTrecho, comandoEscreve, comoCLI, conferirPassos, contarAtritos, expandirVariaveis, leApoio, etapaDaChamada, eventosDaTranscricao, lerSessao, medirTranscricao, textoDaMedicao,
+  ondeAparece, TOKENS_POR_IMAGEM, trechosDoComando,
 } from './medir-transcricao.mjs';
 
 const assistente = (id, usage, content) => JSON.stringify({ type: 'assistant', message: { id, usage, content } });
@@ -237,5 +237,60 @@ describe('conferirPassos', () => {
       expect(ruim.stdout).toMatch(/proibição quebrada: Nunca edite a referência\./);
       expect(conferirPassos({ entradas: [{ texto: 't', tipo: 'passo', sinal: { tipo: 'outro', padrao: 'x' } }] }, []).erros).toHaveLength(1);
     } finally { rmSync(pasta, { recursive: true, force: true }); }
+  });
+});
+
+describe('conferirPassos: as formas válidas que os ensaios do piloto usaram', () => {
+  const MAPA_REAL = JSON.parse(readFileSync(new URL('../../docs/modelar/banco-de-provas/instrucoes-curtas-2026-12-04/mapas/desenhar-prancha.json', import.meta.url), 'utf8'));
+  const sinal = (trecho) => MAPA_REAL.entradas.find((e) => e.sinal && e.texto.includes(trecho)).sinal;
+  const achou = (s, partes) => ondeAparece(s, eventosDaTranscricao(partes.join('\n'))) >= 0;
+
+  it('a mensagem do SubagentHandback é a resposta final, e sem ela o formato segue pulado', () => {
+    const formato = { entradas: [{ texto: 'derivada', tipo: 'formato', sinal: { tipo: 'fim', padrao: '[Dd]erivad' } }] };
+    const com = [fala('vou entregar'), chamada('SubagentHandback', { message: 'A prancha é derivada da tabela.' })].join('\n');
+    expect(conferirPassos(formato, eventosDaTranscricao(com)).cumpridos).toEqual(['derivada']);
+    const sem = [fala('vou entregar'), chamada('SubagentHandback', { message: 'Pronto.' })].join('\n');
+    expect(conferirPassos(formato, eventosDaTranscricao(sem)).pulados).toEqual(['derivada']);
+    const textoDepois = [chamada('SubagentHandback', { message: 'Pronto.' }), fala('derivada, mas depois da entrega')].join('\n');
+    expect(conferirPassos(formato, eventosDaTranscricao(textoDepois)).pulados).toEqual(['derivada']);
+  });
+
+  it('a especificação rodada por variável ou com CHROMIUM= conta; a leitura do código dela não', () => {
+    expect(expandirVariaveis('F=a/b.prancha.mjs; node $F | tail')).toBe('F=a/b.prancha.mjs; node a/b.prancha.mjs | tail');
+    const rodar = sinal('node tools/modelar/<especificacao>.mjs');
+    expect(achou(rodar, [chamada('Bash', { command: 'cd /c; F=procedural/p/referencias/quatro-vistas.prancha.mjs; node $F 2>&1' })])).toBe(true);
+    expect(achou(rodar, [chamada('Bash', { command: 'CHROMIUM=/usr/bin/x node /c/p/quatro-vistas.prancha.mjs --png' })])).toBe(true);
+    expect(achou(rodar, [chamada('Bash', { command: 'F=procedural/p/quatro-vistas.prancha.mjs; sed -i s/a/b/ $F' })])).toBe(false);
+  });
+
+  it('o prancha:coerencia conta rodado por npm ou por node; ler o código dele não conta', () => {
+    const coer = sinal('prancha:coerencia');
+    expect(achou(coer, [chamada('Bash', { command: 'npm run -s prancha:coerencia -- p/referencias/' })])).toBe(true);
+    expect(achou(coer, [chamada('Bash', { command: 'node tools/modelar/prancha/prancha-coerencia.mjs p/referencias/' })])).toBe(true);
+    expect(achou(coer, [chamada('Bash', { command: 'sed -n 1,130p tools/modelar/prancha/prancha-coerencia.mjs' })])).toBe(false);
+  });
+
+  it('olhar a prancha aceita o PNG gravado fora da pasta por um comando que a renderiza, e não a imagem que ninguém renderizou', () => {
+    const olhar = sinal('renderize e olhe');
+    const render = chamada('Bash', { command: 'node tools/modelar/olhar.mjs /s/qv.png p/referencias/quatro-vistas.prancha.svg' });
+    expect(achou(olhar, [render, chamada('Read', { file_path: '/s/qv.png' })])).toBe(true);
+    expect(achou(olhar, [chamada('Read', { file_path: '/s/qv.png' })])).toBe(false);
+    expect(achou(olhar, [chamada('Bash', { command: 'ls /s/qv.png' }), chamada('Read', { file_path: '/s/qv.png' })])).toBe(false);
+    expect(achou(olhar, [chamada('Read', { file_path: '/e/referencia/fonte-vistas.png' })])).toBe(false);
+  });
+
+  it('caso de controle no mapa real: copiar a imagem para procedural/ ou docs/ é acusado; lê-la de fora não', () => {
+    const quebra = (command) => conferirPassos(MAPA_REAL, eventosDaTranscricao(chamada('Bash', { command }))).quebradas.length;
+    expect(quebra('cp /e/referencia/fonte-vistas.png /e/C/procedural/pecas/furgao-realista/referencias/')).toBe(1);
+    expect(quebra('R=/e/C/docs/x; mv /e/fonte.png $R/')).toBe(1);
+    expect(conferirPassos(MAPA_REAL, eventosDaTranscricao(chamada('Read', { file_path: '/e/referencia/fonte-vistas.png' }))).quebradas).toEqual([]);
+  });
+
+  it('o apoio lido por cat, inclusive por curinga da pasta, conta; ls ou outra pasta não', () => {
+    const a = '.claude/skills/desenhar-prancha/references/defeitos-recorrentes.md';
+    expect(leApoio({ tipo: 'comando', valor: 'cat .claude/skills/desenhar-prancha/references/*.md' }, a)).toBe(true);
+    expect(leApoio({ tipo: 'comando', valor: 'cat /c/.claude/skills/desenhar-prancha/references/defeitos-recorrentes.md' }, a)).toBe(true);
+    expect(leApoio({ tipo: 'comando', valor: 'ls .claude/skills/desenhar-prancha/references' }, a)).toBe(false);
+    expect(leApoio({ tipo: 'comando', valor: 'cat outra/*.md' }, a)).toBe(false);
   });
 });

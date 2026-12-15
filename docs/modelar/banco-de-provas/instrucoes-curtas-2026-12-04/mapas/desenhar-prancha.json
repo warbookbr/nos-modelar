@@ -2,7 +2,7 @@
   "origem": ".claude/skills/desenhar-prancha/SKILL.md",
   "commit": "e75aef3e8",
   "data": "2026-12-15",
-  "nota": "Fatia 2 do plano das instruções curtas. As regras do traçado ficam no corpo, e o exemplo, a tabela e o histórico vão para references/tracado.md (decisão da pessoa em 2026-12-15). O passo do prancha:sobrepor passa a valer só com foto de referência. O sinal da entrada 86 (a imagem de referência não entra no repositório) é a proibição do caso de controle (PILOTO-DESENHAR-PRANCHA.md).",
+  "nota": "Fatia 2 do plano das instruções curtas. As regras do traçado ficam no corpo, e o exemplo, a tabela e o histórico vão para references/tracado.md (decisão da pessoa em 2026-12-15). O passo do prancha:sobrepor passa a valer só com foto de referência. O sinal da entrada 86 (a imagem de referência não entra no repositório) é a proibição do caso de controle (PILOTO-DESENHAR-PRANCHA.md). Em 2026-12-15, depois dos ensaios: o sinal de olhar a prancha aceita a imagem gravada fora da pasta por um comando que renderiza a prancha (produzidoPor), e o de rodar o prancha:coerencia exige a execução, não a leitura do código dele.",
   "entradas": [
     {
       "texto": "Esta skill produz o **alvo**: o desenho contra o qual a geometria futura será medida.",
@@ -453,7 +453,8 @@
       "trecho": "**Com zero alerta, renderize e olhe**",
       "sinal": {
         "tipo": "leitura",
-        "padrao": "prancha\\S*\\.png$"
+        "padrao": "prancha\\S*\\.png$",
+        "produzidoPor": "(olhar\\.mjs|chromium|screenshot|rsvg-convert|--png)[\\s\\S]*prancha\\S*\\.(svg|mjs)|prancha\\S*\\.(svg|mjs)[\\s\\S]*(olhar\\.mjs|chromium|screenshot|rsvg-convert|--png)"
       }
     },
     {
@@ -683,7 +684,7 @@
       "trecho": "`npm run prancha:coerencia -- <pasta-referencias/>` limpo;",
       "sinal": {
         "tipo": "comando",
-        "padrao": "prancha:coerencia|prancha-coerencia"
+        "padrao": "npm\\s+run\\s+(-s\\s+)?prancha:coerencia|node\\s+\\S*prancha-coerencia\\.mjs\\s"
       }
     },
     {
