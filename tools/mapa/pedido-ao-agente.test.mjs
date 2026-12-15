@@ -202,12 +202,14 @@ describe('o repositório de hoje', () => {
     const scripts = JSON.parse(readFileSync(join(REPO, 'package.json'), 'utf8')).scripts;
     expect(scripts.pedido).toBe('node tools/mapa/pedido-ao-agente.mjs');
     expect(existsSync(join(REPO, REGRAS))).toBe(true);
-    const r = spawnSync(process.execPath, [CLI, 'ferramentas-e-documentacao', '--fatia=3'], { encoding: 'utf8' });
+    // o primeiro plano ativo do índice, para o teste não depender de um plano que se encerra
+    const indice = readFileSync(join(REPO, 'docs/modelar/planos/README.md'), 'utf8');
+    const ativo = indice.slice(indice.indexOf('**Planos ativos:**')).match(/\]\(([^)]+)\.md\)/)[1];
+    const r = spawnSync(process.execPath, [CLI, ativo, '--fatia=1'], { encoding: 'utf8' });
     expect(r.status).toBe(0);
-    expect(r.stdout).toContain('Plano: docs/modelar/planos/2026-11-26-ferramentas-e-documentacao.md.');
-    expect(r.stdout).toContain('Território: `tools/README.md`');
+    expect(r.stdout).toContain(`Plano: docs/modelar/planos/${ativo}.md.`);
+    expect(r.stdout).toMatch(/Território: `/);
     expect(r.stdout).toContain(`Regras: siga \`${REGRAS}\``);
-    expect(r.stdout).toMatch(/medida de 2026-11-26, a data da evidência docs\/modelar\/banco-de-provas\/analise-do-projeto-2026-11-26\/documentacao\.md/);
     expect(r.stdout.trimEnd().endsWith(LINHA_DA_TAREFA)).toBe(true);
   });
 });
