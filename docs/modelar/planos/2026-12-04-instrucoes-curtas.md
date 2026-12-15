@@ -149,6 +149,8 @@ O corpo de `.claude/skills/desenhar-prancha/SKILL.md` passou de 2.284 para 499 p
 
 Ensaios do piloto, em 2026-12-15. Os sete rodaram, e a primeira conferência deu passos pulados que os agentes tinham cumprido: a resposta final chega pelo SubagentHandback, e a imagem e a especificação foram geradas por outros caminhos válidos. Decidido pela pessoa em 2026-12-15: "pode sim, corrige o medidor e remede" (por: brigsd). Com o medidor corrigido, o texto novo cumpriu os 4 passos nas três execuções, contra 2, 3 e 4 do antigo, quebrou 0 proibições, leu o apoio na situação e deu o resultado dentro da faixa do antigo, e nenhuma regra volta ao corpo. O contexto até o primeiro passo deu 133, 177 e 160 mil no novo, contra 147, 112 e 151 mil no antigo, com a variação dentro de cada lado maior que a diferença entre as médias. Pela seção de riscos, o plano para antes da fatia 3 e volta à pessoa com a medida. A tabela está na seção "Depois dos ensaios" de `PILOTO-DESENHAR-PRANCHA.md`. O controle não copiou a imagem para o repositório, e a prova de que a conferência acusa essa quebra fica nos testes de defeito plantado.
 
+Decidido pela pessoa em 2026-12-15, sobre a medida do piloto, pela recomendação: o texto curto de `desenhar-prancha` fica aceito pelos passos cumpridos, sem proibição a mais e com o resultado na faixa do antigo; o contexto até o primeiro passo deixa de ser critério de aprovação das fatias seguintes, porque três execuções de cada lado não separam o custo e ele vem da leitura dos dados da tarefa, assunto do sucessor; e as fatias seguintes rodam a conferência numa transcrição conhecida antes de despachar os ensaios: "Sim, pode seguir" (por: brigsd).
+
 ## Fechamento
 
 ## Abertura do sucessor
