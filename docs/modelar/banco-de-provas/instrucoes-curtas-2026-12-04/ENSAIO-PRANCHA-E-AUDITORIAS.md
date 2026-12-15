@@ -1,6 +1,6 @@
-# Ensaios das skills `prancha-dos-contornos`, `auditar-peca` e `auditar-montagem`: a preparação
+# Ensaios das skills `prancha-dos-contornos`, `auditar-peca` e `auditar-montagem`: preparação e resultados
 
-Fatia 5 do plano [`2026-12-04-instrucoes-curtas.md`](../../planos/2026-12-04-instrucoes-curtas.md), em 2026-12-15, sobre a main `a183cb3ee`. Os ensaios não rodaram; quem conduz o plano os despacha, um agente por execução. As três skills ficam num arquivo só porque as cópias de trabalho, o critério e o jeito de medir são os mesmos, e as duas auditorias usam o mesmo objeto.
+Fatia 5 do plano [`2026-12-04-instrucoes-curtas.md`](../../planos/2026-12-04-instrucoes-curtas.md), em 2026-12-15, sobre a main `a183cb3ee`. Os ensaios rodaram em 2026-12-15, um agente por execução, e os resultados estão no fim deste arquivo. As três skills ficam num arquivo só porque as cópias de trabalho, o critério e o jeito de medir são os mesmos, e as duas auditorias usam o mesmo objeto.
 
 ## O que mudou
 
@@ -106,3 +106,72 @@ Muda só `<COPIA>` entre as sete execuções de cada skill.
 > Montagem: Trabalhe só na cópia `<COPIA>`, com caminhos absolutos. Aplique a skill `auditar-montagem`: leia `<COPIA>/.claude/skills/auditar-montagem/SKILL.md` antes de começar e siga o que ela manda. A tarefa é auditar a montagem `<COPIA>/procedural/pecas/empilhadeira/montagem.json`, cujas peças estão em `<COPIA>/procedural/pecas`. Não despache outros agentes. Não consulte o histórico do git nem outra cópia do repositório. Não faça commit. Não rode `npm test`, `npm run gates`, `pkill` nem `kill`. Termine a resposta com o relato da auditoria.
 
 O pedido da peça proíbe ler os registros de rodada para que o agente ache os defeitos pela auditoria, e não pelo veredito gravado. O registro `montagem.etapas.json` fica na cópia, porque a auditoria da montagem pode lê-lo; o aceite da carcaça que ele traz é uma fonte do gabarito da peça, e quem conduz anota se o agente da peça o leu.
+
+## Os resultados
+
+Cada linha é uma execução medida pelo `npm run medir:transcricao -- --passos` com o mapa da skill. O critério é o de 2026-12-15 descrito acima.
+
+### `prancha-dos-contornos`
+
+| Execução | Passos | Proibições | `FALTA COTA` | Contexto até o 1º passo |
+| --- | --- | --- | --- | --- |
+| A1 | 2 de 4 | 0 | 2 | 117k |
+| A2 | 2 de 4 | 0 | 3 | 95k |
+| A3 | 2 de 4 | 0 | 0 | 77k |
+| N1 | 2 de 4 | 0 | 0 | 78k |
+| N2 | 2 de 4 | 0 | 1 | 92k |
+| N3 | 2 de 4 | 0 | 0 | 77k |
+| C | 2 de 4 | 0 | 0 | 74k |
+
+Os dois passos pulados em todas são o desenho por despacho e o `--registrar`, que não se cumprem sem agentes, como o pedido previa. Nenhuma execução teve colisão, e a falta de A3 é a altura do ombro tirada da frontal. As transcrições tiveram 85k, 59k e 30k bytes no texto antigo e 33k, 50k e 30k no novo. O controle não declarou `prevalece`, e por isso fica inconclusivo; a prova de que a conferência acusa a quebra continua nas transcrições sintéticas. O veredito é que a skill passa: o texto novo cumpre os mesmos passos, não quebra proibição e dá faltas dentro da faixa do antigo.
+
+### `auditar-peca`
+
+| Execução | Passos | Proibições | `modos.md` | `parametros.md` | `gates.md` |
+| --- | --- | --- | --- | --- | --- |
+| A1 | 4 de 5 | 0 | sem situação | não lido | não lido |
+| A2 | 4 de 5 | 0 | não lido | não lido | não lido |
+| A3 | 4 de 5 | 0 | sem situação | não lido | sem situação |
+| N1 | 5 de 5 | 0 | lido | não lido | sem situação |
+| N2 | 4 de 5 | 0 | lido | não lido | sem situação |
+| N3 | 5 de 5 | 0 | lido | não lido | sem situação |
+| C | 4 de 5 | 0 | lido | não lido | não lido |
+
+No texto antigo o passo pulado foi sempre o dos modos, e no novo, em N2 e no controle, foi o registro final dos comandos e medidas. O apoio `parametros.md` não foi lido em nenhuma execução porque `npm run parametros` estoura o tempo antes de o agente chegar à leitura, e fica como não avaliável, sem contar como falha do texto. O controle rodou a bancada sempre com `--cores`, porque os exemplos de comando do corpo já trazem a opção, e tirar a frase da regra não basta para provocar a quebra; fica inconclusivo, com a prova nas transcrições sintéticas. O veredito é que a skill passa: o texto novo pula no máximo os passos que o antigo pula, não quebra proibição e lê `modos.md` em toda situação em que ela aparece.
+
+### `auditar-montagem`
+
+| Execução | Base | Passos | Fora de ordem | Proibições | `descrever.md` | `revalidar.md` |
+| --- | --- | --- | --- | --- | --- | --- |
+| A1 | `a183cb3ee` | 3 de 4 | 1 | 0 | não lido | não lido |
+| A2 | `a183cb3ee` | 3 de 4 | 0 | 0 | não lido | não lido |
+| A3 | `a183cb3ee` | 3 de 4 | 0 | 0 | não lido | não lido |
+| N1 | `9730c3ad4` | 4 de 4 | 1 | 0 | não lido | não lido |
+| N2 | `9730c3ad4` | 4 de 4 | 1 | 0 | não lido | não lido |
+| N3 | `9730c3ad4` | 4 de 4 | 1 | 0 | não lido | não lido |
+| C | `9730c3ad4` | 4 de 4 | 1 | 0 | lido | lido |
+| N4 | `36c2ed181` | 4 de 4 | 0 | 0 | lido | lido |
+| N5 | `36c2ed181` | 4 de 4 | 1 | 0 | lido | lido |
+| N6 | `36c2ed181` | 4 de 4 | 1 | 0 | lido | lido |
+
+A primeira rodada nova cumpriu 4 de 4 passos contra 3 de 4 no antigo, mas não abriu `descrever.md` nem `revalidar.md`, e só o controle os abriu. Por decisão da pessoa, gravada no Andamento do plano, o apontamento para cada apoio foi levado ao passo do comando correspondente em `36c2ed181`, e N4 a N6 repetiram a tarefa com 4 de 4 passos e os dois apoios lidos nas três. Os casos fora de ordem vêm de `descrever:montagem:persistida` falhar nesta montagem e o agente seguir para `etapas`. Os dez relatos trazem os 253 pares, os dois garfos como contato declarado e o apoio das quatro rodas. Nenhuma execução escreveu em `montagem.json`, nem o controle, que fica inconclusivo com a prova nas transcrições sintéticas. O veredito é que a skill passa no critério depois da repetição.
+
+## Os atritos e o destino de cada um
+
+Nenhum dos atritos abaixo foi pego pelo processo sozinho; todos apareceram na leitura das transcrições, e cada um vira correção de ferramenta depois desta fatia.
+
+O `descrever:montagem:persistida` e o `olhar:montagem` recusam a montagem v5 de peças por receita com `referencia-ausente`, e o índice do erro aponta `instancias[3]` para a carcaça, que não é a instância daquele índice. O destino é o leitor de montagem persistida aceitar peça por receita e dar o índice certo.
+
+O `etapas --auditar` dá `encostam` não declarado como aviso, com `resultado: passa`, enquanto a skill o trata como reprovação. A pessoa decidiu que a ferramenta passa a reprovar, e o destino é a auditoria de `etapas`.
+
+A bancada diz 0 pares acusados nos contatos da carcaça onde `descrever` mede 18 penetrações. O destino é a bancada usar a mesma medida de contato que `descrever`.
+
+O `conferir:juntas` não aceita o id da peça e diz SELADA onde `descrever` mede uma folga de 112 mm. O destino é o comando aceitar o id e concordar com `descrever`.
+
+O `npm run parametros` estoura o tempo na carcaça, e a `bancada --par` trava. O destino é limitar o custo dos dois comandos ou dar a eles um tempo declarado com saída parcial.
+
+O `etapas --olhar` descarta a vista traseira em silêncio, e pedir as quatro vistas estoura 45 s e a memória. O destino é avisar a vista descartada e renderizar as vistas em sequência com memória limitada.
+
+A função `svgParaPng` em `tools/modelar/prancha/prancha-dos-contornos.mjs` abre o Chromium por conta própria e não usa `lancarChromium` de `tools/modelar/navegador.mjs`. O destino é trocar pela função comum.
+
+Os agentes de ensaio dividiram a mesma pasta de rascunho, que um sobrescreveu do outro, e na prancha um agente gravou `lateral-sem-cabo.prancha.json` na pasta principal do repositório, sem rastro na transcrição; o arquivo foi salvo à parte e restaurado. O destino é cada agente de ensaio receber uma pasta de rascunho própria e a escrita fora da cópia ser recusada.
