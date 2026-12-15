@@ -504,17 +504,38 @@ export function ondeAparece(sinal, eventos) {
 
 const LEITORES = /(?:^|[\s;&|(])(cat|sed|head|tail|less|more|awk|grep)\s/;
 /* O evento lê o arquivo de apoio: um Read dele, ou um comando de leitura (cat, sed, head...) que o nomeia ou o pega por um curinga
-   da pasta dele (`references/*.md`). */
+   da pasta dele (`references/*.md`). O caminho relativo se resolve contra o último `cd` do mesmo comando, para que
+   `cd .claude/skills/x/references; cat *.md` conte e `cd outra; cat *.md` não. */
+/* O curinga casa o arquivo segmento a segmento a partir do fim, até onde o mais curto dos dois for. */
+function casaPelaCauda(caminho, arquivo) {
+  const c = caminho.split('/').filter((x) => x && x !== '.');
+  const a = arquivo.split('/').filter((x) => x && x !== '.');
+  const n = Math.min(c.length, a.length);
+  if (n < 2) return false;
+  for (let k = 1; k <= n; k++) {
+    const seg = c[c.length - k];
+    const re = new RegExp(`^${seg.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')}$`);
+    if (!re.test(a[a.length - k])) return false;
+  }
+  return true;
+}
+
 export function leApoio(ev, arquivo) {
   const nome = arquivo.split('/').pop();
   if (ev.tipo === 'leitura') return ev.valor.endsWith(nome);
   if (ev.tipo !== 'comando' || !LEITORES.test(ev.valor)) return false;
-  for (const t of ev.valor.split(/[\s;&|()<>'"]+/)) {
-    if (!t) continue;
-    if (t.endsWith(nome)) return true;
-    if (!t.includes('*')) continue;
-    const re = new RegExp(`(^|/)${t.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[^/]*')}$`);
-    if (t.includes('/') && re.test(arquivo)) return true;
+  let pasta = null;
+  for (const trecho of ev.valor.split(/;|&&|\|\||\n/)) {
+    const cd = trecho.match(/^\s*cd\s+(['"]?)([^\s'"]+)\1\s*$/);
+    if (cd) { pasta = cd[2].startsWith('/') || pasta === null ? cd[2] : `${pasta}/${cd[2]}`; continue; }
+    if (!LEITORES.test(` ${trecho}`)) continue;
+    for (const t of trecho.split(/[\s&|()<>'"]+/)) {
+      if (!t) continue;
+      if (t.endsWith(nome)) return true;
+      if (!t.includes('*')) continue;
+      const caminho = t.startsWith('/') || pasta === null ? t : `${pasta}/${t}`;
+      if (caminho.includes('/') && casaPelaCauda(caminho, arquivo)) return true;
+    }
   }
   return false;
 }

@@ -9,7 +9,7 @@ Você conduz e não desenha. Quem põe as sementes é o agente `desenhador-de-co
 
 ## Regras
 
-- O arquivo de regiões fica ao lado da imagem, como `referencias/<imagem>.regioes.json`, com duas âncoras de pixel a milímetro, o limiar do fundo e o nome de cada parte, que vem do alinhamento da peça.
+- O arquivo de regiões fica ao lado da imagem, como `referencias/<imagem>.regioes.json`, com duas âncoras de pixel a milímetro, o limiar do fundo e o nome de cada parte, que vem do alinhamento da peça. Pontos soltos: `[[[x, y]], [[x, y]]]`.
 - A região é o que aparece, e parte escondida atrás de outra fica só com o pedaço visível.
 - Imagem fora do repositório pede `--fora-do-repositorio="<motivo>"`; a guarda do acervo reprova contorno sem origem.
 - Não suba a tolerância da forma declarada para calar o aviso.
@@ -35,8 +35,8 @@ O contorno em milímetro fica em `<imagem>.contornos.json`, e o mapa de partes (
 
 ## Apoios
 
-- `references/varias-imagens.md`: quando o objeto tem mais de uma imagem.
+- `references/varias-imagens.md`: quando o objeto tem várias imagens.
 - `references/borda.md`: quando ajustar parâmetro da silhueta ou da borda, ou um aviso ou o crítico falar da borda.
 - `references/forma-declarada.md`: quando o desenhador declarar `formas` ou o comando avisar desvio de forma.
 - `references/roteiro.md`: quando o crítico se perder no roteiro ou acusar a fresta pintada.
-- `references/fechamento.md`: ao gravar o aceite humano, ou quando o contorno seguir ao crítico da peça.
+- `references/fechamento.md`: ao gravar o aceite humano ou passar o contorno ao crítico da peça.

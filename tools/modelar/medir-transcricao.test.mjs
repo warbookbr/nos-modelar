@@ -302,4 +302,13 @@ describe('conferirPassos: as formas válidas que os ensaios do piloto usaram', (
     expect(leApoio({ tipo: 'comando', valor: 'ls .claude/skills/desenhar-prancha/references' }, a)).toBe(false);
     expect(leApoio({ tipo: 'comando', valor: 'cat outra/*.md' }, a)).toBe(false);
   });
+
+  it('o caminho relativo se resolve contra o cd do mesmo comando', () => {
+    const a = '.claude/skills/contorno-da-imagem/references/borda.md';
+    expect(leApoio({ tipo: 'comando', valor: 'cd /c/N3; sed -n 1,60p .claude/skills/contorno-da-imagem/references/borda.md' }, a)).toBe(true);
+    expect(leApoio({ tipo: 'comando', valor: 'cd /c/N3/.claude/skills/contorno-da-imagem/references; cat *.md' }, a)).toBe(true);
+    expect(leApoio({ tipo: 'comando', valor: 'cd /c/N3/.claude/skills; cat contorno-da-imagem/references/*.md' }, a)).toBe(true);
+    expect(leApoio({ tipo: 'comando', valor: 'cd /c/N3/.claude/skills/outra/references; cat *.md' }, a)).toBe(false);
+    expect(leApoio({ tipo: 'comando', valor: 'cd /c/N3; cat *.md' }, a)).toBe(false);
+  });
 });
