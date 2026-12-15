@@ -9,16 +9,16 @@ Todos já aconteceram. Confira antes de entregar:
 - contorno não fecha nas pontas — nariz e traseira em planta são os campeões;
 - linha de detalhe passando do contorno em vista frontal ou traseira;
 - polígono fechado traçado com `suave`, estourando acima da silhueta — vidro e
-  corte de painel são **retos**, use `filete` ou `poli`;
+  corte de painel são retos, use `filete` ou `poli`;
 - linha inferior da lateral atravessando a roda em vez de ser interrompida pelo
   arco, que é abertura real;
 - cota colidindo com legenda, rótulo ou outra cota;
 - rótulo de landmark cortado na margem;
 - pneu mais largo que a carroceria — sempre verifique o item 1;
 - vista lateral desenhada com a frente para o lado errado;
-- **`foraDoContorno` aplicado por hábito.** Este é o pior da lista, porque
-  desliga um teste que funcionava. Ele vale por camada **e por vista**: uma roda
-  escapa legitimamente na lateral, onde desce abaixo da soleira, e **nunca** na
+- `foraDoContorno` aplicado por hábito. Este é o pior da lista, porque
+  desliga um teste que funcionava. Ele vale por camada e por vista: uma roda
+  escapa legitimamente na lateral, onde desce abaixo da soleira, e nunca na
   planta, onde estar fora da carroceria é o defeito. Foi assim que um pneu passou
   12 mm para fora sem ninguém ver. Todo uso que sobreviver leva comentário
   dizendo por que aquela camada tem direito de sair, naquela vista;

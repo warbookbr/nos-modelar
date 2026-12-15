@@ -10,11 +10,11 @@ node tools/modelar/<especificacao>.mjs
 
 O script deve imprimir `imprimirRelatorio(relatorio)`. Ordem:
 
-1. **zero alerta?** Se não, corrija a especificação e rode de novo. Não
+1. zero alerta? Se não, corrija a especificação e rode de novo. Não
    renderize ainda.
 2. renderize e olhe:
    `node -e "…chromium…"` com `deviceScaleFactor: 2`.
-3. compare com a referência e anote **diferenças, não impressões**: "a linha do
+3. compare com a referência e anote diferenças, não impressões: "a linha do
    teto está abaulada", não "está estranho".
 4. com imagem de referência, não compare de olho: rode a leitura combinada
    (grade e partes, três críticos cada, e `--consolidar`) de
@@ -38,26 +38,26 @@ const ref = paraMilimetros(env, cal, { qual: 'topo' });
 const c = compararSilhuetas(ref, minhaSilhueta);
 ```
 
-Leia primeiro o **resíduo** da calibração. Ele compara duas medidas
+Leia primeiro o resíduo da calibração. Ele compara duas medidas
 independentes contra o que a escala prevê; `calibrarPorRodas` recusa acima de 3%
 (`maxErroRelativo`), porque a prancha está fora de esquadro e o resto da
 comparação carregaria esse erro. A calibração por âncoras de
 `conferir:referencia`, contra foto, é outra e recusa acima de 2%.
 
-Depois leia o desvio **por região** — traseira, teto, para-brisa, capô, nariz —
+Depois leia o desvio por região — traseira, teto, para-brisa, capô, nariz —
 e não só o total. O agregado esconde: um desenho com 45 mm de desvio médio pode
 ter capô perfeito e traseira 112 mm alta.
 
-**Dois limites que valem mais que o resultado:**
+Dois limites que valem mais que o resultado:
 
 - a imagem de referência não entra no repositório, só as coordenadas derivadas.
   Ver `docs/modelar/usar/CONTRATO-AUTORIA-PRANCHA.md`;
-- **desvio é confiável, curvatura de raster não é.** Numa prancha de 736 px, o
+- desvio é confiável, curvatura de raster não é. Numa prancha de 736 px, o
   desvio médio é estável sob suavização e a contagem de inversões varia de 31 a
   51 sem convergir. Julgue proporção e posição pela referência; julgue caráter
   de superfície pelas métricas do seu próprio traçado.
 
-Um efeito colateral honesto disto: a medida pode **contrariar** sua leitura
+Um efeito colateral honesto disto: a medida pode contrariar sua leitura
 visual. No estudo do fastback eu havia afirmado que o erro grave era a linha do
 teto abaulada; medindo, o teto desviava 17 mm e os erros reais eram a traseira
 alta em 112 mm e a ponta do nariz em 314 mm. Quando medida e olho divergem, a

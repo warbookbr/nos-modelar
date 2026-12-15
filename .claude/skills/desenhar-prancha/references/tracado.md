@@ -2,7 +2,7 @@
 
 Aberto pela skill `desenhar-prancha` quando houver dúvida numa regra do traçado. Traz, de cada regra do corpo, o exemplo, a tabela, o porquê e o caso que a motivou, no texto de antes da migração (2026-12-15).
 
-Esta skill produz o **alvo**: o desenho contra o qual a geometria futura será
+Esta skill produz o alvo: o desenho contra o qual a geometria futura será
 medida. Não produz malha, não toca o núcleo procedural e não substitui a
 bancada.
 
@@ -22,18 +22,18 @@ Antes de traçar, inclua `autoria` conforme o
 [`CONTRATO-AUTORIA-PRANCHA.md`](../../../../docs/modelar/usar/CONTRATO-AUTORIA-PRANCHA.md):
 intenção, fonte com evidência, confiança e incertezas. Sem medida independente
 ou quatro vistas coerentes, declare `estado: 'bloqueada'`, confiança baixa e a
-incerteza que bloqueia. O motor desenha o diagnóstico, mas ele **não** pode
+incerteza que bloqueia. O motor desenha o diagnóstico, mas ele não pode
 orientar modelagem precisa. `modo: 'quatro-vistas'` só é válido se lateral,
 frontal, traseira e planta forem desenhadas de fato.
 
 ## A regra que governa tudo
 
-> **Nunca julgue o desenho só olhando.**
+> Nunca julgue o desenho só olhando.
 
 O modo de falha desta tarefa é sempre o mesmo: desenhar, olhar, achar ruim,
 mexer, repetir. Isso não converge — produz forma genérica arredondada e consome
-rodadas. O motor emite um relatório medido da própria saída; **leia o relatório
-antes de olhar o desenho.** Se o relatório acusa, corrija sem renderizar.
+rodadas. O motor emite um relatório medido da própria saída; leia o relatório
+antes de olhar o desenho. Se o relatório acusa, corrija sem renderizar.
 
 O olho entra depois, e só para o que a métrica não cobre: caráter e intenção.
 
@@ -68,9 +68,9 @@ sistemático. Milímetro absoluto só onde a medida é rígida.
 
 ## 3. Traçar com filete, não com spline
 
-**Esta é a decisão de forma mais importante da skill.**
+Esta é a decisão de forma mais importante da skill.
 
-Carroceria é feita de **trechos retos ou quase retos ligados por raios curtos**.
+Carroceria é feita de trechos retos ou quase retos ligados por raios curtos.
 Spline por pontos (`suave`) distribui a curvatura pela linha inteira e produz
 sabonete: teto vira cúpula, ombro vira bolha, aresta de tampa desaparece.
 
@@ -91,10 +91,10 @@ perfil de capô. Se estiver em dúvida, use filete.
 
 Uma de cada vez, medindo entre elas. Não desenhe tudo de uma vez.
 
-1. **silhueta** de cada vista, fechada nas pontas;
-2. **aberturas** — arcos de roda, vãos envidraçados — como loops;
-3. **cortes de painel** — portas, capô, tampa;
-4. **cotas, landmarks e legenda**.
+1. silhueta de cada vista, fechada nas pontas;
+2. aberturas — arcos de roda, vãos envidraçados — como loops;
+3. cortes de painel — portas, capô, tampa;
+4. cotas, landmarks e legenda.
 
 Com imagem de referência, a prancha guarda só o esqueleto (medidas, silhueta,
 vidros, cortes de painel, arcos e curvas de caráter). Farol, lanterna,
@@ -116,7 +116,7 @@ Toda vista declara o que ela é:
 - `leitura: 'projecao'` — enxerga o corpo inteiro, como uma prancha de convenção.
   Tem de bater com o extremo global daquele eixo;
 - `leitura: 'secao'` — corta numa estação, como uma frontal desenhada no eixo
-  dianteiro. Só precisa **caber dentro** do corpo.
+  dianteiro. Só precisa caber dentro do corpo.
 
 O motor compara as vistas pelos eixos que elas compartilham: lateral e planta
 compartilham `z`; lateral, frontal e traseira compartilham `y`; planta, frontal
@@ -126,7 +126,7 @@ discordar sobre o mesmo corpo e ninguém percebe.
 Declare também o `envelope` — comprimento, largura, altura — e o motor confere
 contra o que foi de fato traçado, no lugar de `throw` escrito à mão.
 
-**Não declare `secao` para calar um desacordo.** Se todas as vistas de um eixo
+Não declare `secao` para calar um desacordo. Se todas as vistas de um eixo
 forem seção, ninguém estabelece a extensão do corpo naquele eixo, e o motor
 acusa exatamente isso.
 
@@ -150,8 +150,8 @@ Métricas emitidas por camada nomeada:
 | `inversoes` | trocas de sinal de curvatura | 0 em linha de caráter; >0 é ondulação |
 | `raioMin` | menor raio do traçado | confirma que o filete pedido existe |
 
-`concentracao` é o discriminador principal. **Retidão sozinha não separa rampa
-de cúpula** — uma spline por três pontos também é quase toda reta, ela só espalha
+`concentracao` é o discriminador principal. Retidão sozinha não separa rampa
+de cúpula — uma spline por três pontos também é quase toda reta, ela só espalha
 a curva pelo meio.
 
 Por vista, o relatório também dá `contornoFechado` e `pontosForaDoContorno`.
