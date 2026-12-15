@@ -915,10 +915,10 @@
 - `2026-12-14-entrega-por-guia.md` — Entrega por guia: âncora com giro, variantes intercambiáveis e limites lidos do guia
 - `2026-12-14-material-com-transparencia.md` — Material com transparência
 - `2026-12-14-vistas-de-revisao-e-corte.md` — Vistas de revisão e corte de peça por plano
-- `2026-12-15-cerebro-memoria-piloto.md` — Cérebro, plano 4: piloto da Memória em nós
-- `2026-12-15-cerebro-registro-das-instrucoes.md` — Cérebro, plano 2: o registro único das Instruções
-- `2026-12-15-cerebro-roteador-serve-o-estado.md` — Cérebro, plano 1: o Roteador servindo o Estado do objeto
-- `2026-12-15-cerebro-trilhas-e-despacho.md` — Cérebro, plano 3: Trilhas pelos eixos da demanda, com despacho de agentes
+- `2026-12-15-cerebro-conhecimento-piloto.md` — Cérebro, plano 4: piloto do Conhecimento em nós
+- `2026-12-15-cerebro-indice-unico.md` — Cérebro, plano 1: o índice único das Instruções e do Conhecimento
+- `2026-12-15-cerebro-roteador-serve-a-situacao.md` — Cérebro, plano 2: o Roteador servindo a Situação do objeto, nos pontos do harness
+- `2026-12-15-cerebro-roteiros-por-eixos.md` — Cérebro, plano 3: roteiros por eixos da demanda, com lacuna declarada e despacho
 - `BACKLOG.md` — Backlog aberto
 - `MODELO.md` — [ID] — resultado curto
 - `README.md` — Planos do Modelar
