@@ -36,7 +36,7 @@ O contorno em milímetro fica em `<imagem>.contornos.json`, e o mapa de partes (
 ## Apoios
 
 - `references/varias-imagens.md`: quando o objeto tem várias imagens.
-- `references/borda.md`: quando ajustar parâmetro da silhueta ou da borda, ou um aviso ou o crítico falar da borda.
+- `references/borda.md`: no AVISO DE BORDA, ao mexer na silhueta ou na borda, ou se o crítico falar dela.
 - `references/forma-declarada.md`: quando o desenhador declarar `formas` ou o comando avisar desvio de forma.
 - `references/roteiro.md`: quando o crítico se perder no roteiro ou acusar a fresta pintada.
 - `references/fechamento.md`: ao gravar o aceite humano ou passar o contorno ao crítico da peça.

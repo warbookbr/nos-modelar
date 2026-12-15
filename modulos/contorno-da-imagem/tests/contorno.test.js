@@ -556,3 +556,25 @@ describe('pixel sem dono vizinho de uma parte', () => {
     expect([...disputa]).toEqual([3, 2, 2]);
   });
 });
+
+describe('bloqueio e avisos da borda', () => {
+  it('a parte em foraDoModelo abaixo do mínimo avisa e não trava a rodada (defeito plantado: a mesma parte fora da lista trava)', async () => {
+    const { abaixoDoMinimo } = await import('../src/index.js');
+    const naBorda = { lateral: 0.95, sombra: 0.41, ressalto: 0.7 };
+    expect(abaixoDoMinimo(naBorda, ['sombra'])).toEqual({ bloqueiam: ['ressalto'], avisos: ['sombra'] });
+    expect(abaixoDoMinimo(naBorda, [])).toEqual({ bloqueiam: ['sombra', 'ressalto'], avisos: [] });
+    expect(abaixoDoMinimo({ sombra: 0.9 }, ['sombra'])).toEqual({ bloqueiam: [], avisos: [] });
+  });
+
+  it('acusa cada parâmetro de borda fora do padrão com valor e padrão (defeito plantado: o bloco copiado do ensaio N3)', async () => {
+    const { parametrosForaDoPadrao } = await import('../src/index.js');
+    expect(parametrosForaDoPadrao({ regioes: {} })).toEqual([]);
+    expect(parametrosForaDoPadrao({ denteMaximo: MAXIMO_DO_DENTE_PX2, bordaSubpixel: true, buracoMaximo: MAXIMO_DO_BURACO_PX2 })).toEqual([]);
+    expect(parametrosForaDoPadrao({ denteMaximo: 0, alcanceSemDono: 0, bordaSubpixel: false })).toEqual([
+      { parametro: 'denteMaximo', valor: 0, padrao: MAXIMO_DO_DENTE_PX2 },
+      { parametro: 'alcanceSemDono', valor: 0, padrao: ALCANCE_DO_SEM_DONO_PX },
+      { parametro: 'bordaSubpixel', valor: false, padrao: true },
+    ]);
+    expect(parametrosForaDoPadrao({ buracoMaximo: 0, realce: true, toleranciaDoTraco: 1, fundo: 240 }).map((p) => p.parametro)).toEqual(['realce', 'buracoMaximo', 'toleranciaDoTraco', 'fundo']);
+  });
+});

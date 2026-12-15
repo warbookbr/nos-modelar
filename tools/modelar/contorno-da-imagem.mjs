@@ -73,7 +73,7 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
-  segmentar, silhuetaEmPedacos, sobreposicao, svgDoMapa, etiquetasFora, FONTE_DA_ETIQUETA, recortesDasDivisas, folhasDasDivisas, roteiroDoCritico, proximidadeDaBorda, MINIMO_NA_BORDA,
+  segmentar, silhuetaEmPedacos, sobreposicao, svgDoMapa, etiquetasFora, FONTE_DA_ETIQUETA, recortesDasDivisas, folhasDasDivisas, roteiroDoCritico, proximidadeDaBorda, MINIMO_NA_BORDA, abaixoDoMinimo, parametrosForaDoPadrao,
 } from '../../modulos/contorno-da-imagem/src/index.js';
 import { calibrarPorAncoras } from './conferir-contra-referencia.mjs';
 import { lancarChromium } from './navegador.mjs';
@@ -185,7 +185,7 @@ export async function mapaRotulado(pngBuffer, segmentacao, { opacidade = 0.2 } =
   }
 }
 
-export async function gravarPacote(pngBuffer, segmentacao, pasta, { opacidade = 0.2, imagemAlvo = '(imagem alvo)', formas = null } = {}) {
+export async function gravarPacote(pngBuffer, segmentacao, pasta, { opacidade = 0.2, imagemAlvo = '(imagem alvo)', formas = null, config = {} } = {}) {
   rmSync(pasta, { recursive: true, force: true });
   mkdirSync(join(pasta, 'divisas'), { recursive: true });
   const pintada = await mapaRotulado(pngBuffer, segmentacao, { opacidade });
@@ -203,8 +203,9 @@ export async function gravarPacote(pngBuffer, segmentacao, pasta, { opacidade = 
   });
   writeFileSync(join(pasta, 'roteiro.md'), roteiroDoCritico({ alvo: imagemAlvo, mapaDePartes: join(pasta, 'mapa-de-partes.png'), folhas, buracos: segmentacao.buracosFechados }));
   const naBorda = await proximidadeDaBorda(pngBuffer, segmentacao);
-  const abaixo = Object.entries(naBorda).filter(([, v]) => v < MINIMO_NA_BORDA).map(([nome]) => nome);
-  const medidas = { naBorda, minimo: MINIMO_NA_BORDA, abaixo, semDonoPx: segmentacao.semDono, semDonoAnexadosPx: segmentacao.semDonoAnexados, mascaraSuavizada: segmentacao.mascaraSuavizada, buracosFechados: segmentacao.buracosFechados, divisas: recortes.map(({ a, b, caixa }) => ({ a, b, caixa })) };
+  /* `abaixo` trava a rodada; a parte em `foraDoModelo` abaixo do mínimo só avisa. */
+  const { bloqueiam: abaixo, avisos: abaixoForaDoModelo } = abaixoDoMinimo(naBorda, config.foraDoModelo ?? []);
+  const medidas = { naBorda, minimo: MINIMO_NA_BORDA, abaixo, abaixoForaDoModelo, parametrosForaDoPadrao: parametrosForaDoPadrao(config), semDonoPx: segmentacao.semDono, semDonoAnexadosPx: segmentacao.semDonoAnexados, mascaraSuavizada: segmentacao.mascaraSuavizada, buracosFechados: segmentacao.buracosFechados, divisas: recortes.map(({ a, b, caixa }) => ({ a, b, caixa })) };
   /* O traço: se a borda passou pelo meio-tom ou pela máscara de pixel, e o
      que a imagem tem de fundo; a máscara dá degrau de 1 px na borda inclinada. */
   medidas.traco = { bordaSubpixel: Boolean(segmentacao.tracado), ...(segmentacao.tracado ? { fundoTom: segmentacao.fundoTom, tolerancia: segmentacao.tracado.tolerancia, subamostras: segmentacao.tracado.K } : {}) };
@@ -269,9 +270,11 @@ async function principal(argv) {
     return 2;
   }
   {
-    const medidas = await gravarPacote(png, segmentacao, pasta, { opacidade: valor('opacidade') ? Number(valor('opacidade')) : undefined, imagemAlvo: imagem, formas: resultado.formas ?? null });
+    const medidas = await gravarPacote(png, segmentacao, pasta, { opacidade: valor('opacidade') ? Number(valor('opacidade')) : undefined, imagemAlvo: imagem, formas: resultado.formas ?? null, config });
     process.stdout.write(`  pacote em ${pasta}: mapa de partes, ${medidas.divisas.length} divisa(s), medidas\n`);
     if (medidas.abaixo.length) process.stdout.write(`  ABAIXO DO MÍNIMO NA BORDA (${medidas.minimo}): ${medidas.abaixo.join(', ')} — volta ao desenhador antes do crítico\n`);
+    if (medidas.abaixoForaDoModelo.length) process.stdout.write(`  aviso: abaixo do mínimo na borda (${medidas.minimo}) em foraDoModelo, sem travar a rodada: ${medidas.abaixoForaDoModelo.map((n) => `${n} ${medidas.naBorda[n]}`).join(', ')}\n`);
+    for (const p of medidas.parametrosForaDoPadrao) process.stdout.write(`  AVISO DE BORDA: "${p.parametro}": ${JSON.stringify(p.valor)} fora do padrão (${JSON.stringify(p.padrao)}); veja references/borda.md da skill contorno-da-imagem\n`);
     if (medidas.semDonoPx > 0) process.stdout.write(`  ${medidas.semDonoPx} pixel(s) da silhueta sem dono\n`);
     if (medidas.semDonoAnexadosPx > 0) process.stdout.write(`  ${medidas.semDonoAnexadosPx} pixel(s) sem dono, vizinhos de uma parte, passaram à parte mais próxima; a borda da silhueta perdeu ${medidas.mascaraSuavizada.tirados} pixel(s) de dente e ganhou ${medidas.mascaraSuavizada.postos} de reentrância\n`);
     if (medidas.buracosFechados.buracos > 0) process.stdout.write(`  ${medidas.buracosFechados.buracos} buraco(s) pequeno(s) cercado(s) pela silhueta fechado(s), ${medidas.buracosFechados.pixels} pixel(s)\n`);

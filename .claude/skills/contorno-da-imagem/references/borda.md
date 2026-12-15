@@ -1,6 +1,8 @@
 # A silhueta e a linha de cada borda
 
-Apoio da skill `contorno-da-imagem`. Abra quando ajustar parâmetro da silhueta ou da borda no arquivo de regiões, ou quando um aviso do comando ou o crítico falar da borda.
+Apoio da skill `contorno-da-imagem`. Abra quando o comando imprimir `AVISO DE BORDA`, quando ajustar parâmetro da silhueta ou da borda no arquivo de regiões, ou quando outro aviso do comando ou o crítico falar da borda.
+
+O comando avisa cada parâmetro desta página declarado fora do padrão (`realce`, `buracoMaximo`, `denteMaximo`, `alcanceSemDono`, `bordaSubpixel`, `toleranciaDoTraco` e `fundo`), com o valor e o padrão, e `medidas.json` traz a lista em `parametrosForaDoPadrao`. Um bloco copiado de outro objeto não serve de padrão: cada valor fora dele precisa de motivo nesta imagem. A parte em `foraDoModelo` abaixo do mínimo na borda, como uma sombra em degradê sem borda nítida, não trava a rodada: o valor sai em `abaixoForaDoModelo` e na saída como aviso, e só `abaixo`, das partes do modelo, volta ao desenhador.
 
 O módulo é `modulos/contorno-da-imagem`, e a porta de linha de comando é `npm run contorno`. As âncoras do arquivo de regiões seguem o mesmo formato do `conferir:referencia`.
 
