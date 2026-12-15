@@ -20,9 +20,9 @@ Esta skill audita o estado existente e não constrói: construir parte por parte
 
 ## Passos
 
-1. `npm run descrever:montagem:persistida -- --arquivo=<montagem.json> --raiz-montagens=<pasta> --raiz-pecas=<pasta>`; confirme IDs, caminhos, instâncias, poses, caixas, partes, portas e relações.
+1. Abra `references/descrever.md` e rode `npm run descrever:montagem:persistida -- --arquivo=<montagem.json> --raiz-montagens=<pasta> --raiz-pecas=<pasta>`; confirme IDs, caminhos, instâncias, poses, caixas, partes, portas e relações.
 2. `npm run olhar:montagem` com as mesmas raízes, `--saida=<pasta nova>` e `--vistas=isometrica,direita`, até quatro vistas por chamada. Leia os PNGs e registre montagem, vista, instâncias visíveis e enquadramento.
-3. Montagem v5 por etapas: `npm run etapas -- <montagem.json> --auditar`, o único comando que mede o apoio no chão.
+3. Montagem v5 por etapas: abra `references/revalidar.md` e rode `npm run etapas -- <montagem.json> --auditar`, o único comando que mede o apoio no chão.
 4. Para um alvo alterado, derive o roteiro de revalidação e separe relações diretas, indiretas, executáveis e pendências fora de cobertura. Alteração na definição reutilizada lista todos os `consumidoresDefinicao` da raiz, e a limitação de usos fora da raiz continua obrigatória.
 5. Registre para cada par `interpenetram`, `encostam`, `separadas` ou `inconclusivo`, o método, as expectativas e a cobertura. O par que se toca fora das expectativas declaradas reprova; `inconclusivo`, foco parcial ou vista indisponível deixam a revisão incompleta.
 6. Achado que precisa sobreviver a outra execução vai em `mecanifica.achados-critica-visual` v1 e se reexecuta após a correção.
@@ -38,6 +38,4 @@ Separe fatos estruturais, medidas, observações visuais e inferências. Informe
 
 ## Apoios
 
-- `references/descrever.md`: ao rodar `descrever:montagem:persistida` ou `olhar:montagem`.
-- `references/revalidar.md`: ao rodar `etapas` com `--auditar` ou `planejado`.
 - `references/achados-e-mcp.md`: ao escrever um achado `achados-critica-visual` ou usar o perfil `autoria`.
