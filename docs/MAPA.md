@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2726 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2733 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -50,6 +50,14 @@
 ## .claude/skills/contorno-da-imagem/
 
 - `SKILL.md` — Mapeia as partes de uma referência por watershed com sementes nomeadas e tira o contorno de cada uma em milímetro, com desenhador e crítico. Use quando a ref…
+
+## .claude/skills/contorno-da-imagem/references/
+
+- `borda.md` — A silhueta e a linha de cada borda
+- `fechamento.md` — O aceite e o contorno no pacote da peça
+- `forma-declarada.md` — A forma declarada de um trecho de borda
+- `roteiro.md` — O roteiro do crítico
+- `varias-imagens.md` — Objeto com mais de uma imagem
 
 ## .claude/skills/criar-peca/
 
@@ -538,9 +546,11 @@
 
 ## docs/modelar/banco-de-provas/instrucoes-curtas-2026-12-04/
 
+- `ENSAIO-CONTORNO-DA-IMAGEM.md` — Ensaio da skill `contorno-da-imagem`: a preparação
 - `ENSAIOS.md` — A tarefa do ensaio pareado de cada arquivo
 - `PILOTO-DESENHAR-PRANCHA.md` — Piloto da skill `desenhar-prancha`: a preparação do ensaio pareado
 - `README.md` — Instruções curtas: a medida de partida
+- `comparar-contornos.mjs` — comparar-contornos.mjs — mede o resultado do ensaio da skill contorno-da-imagem (fatia 3 do plano das instruções curtas): para cada parte do contorno aceito,…
 - `medir.mjs` — medir.mjs — a medida de partida do plano das instruções curtas: palavras e bytes de cada instrução do escopo, a leitura de partida de cada roteiro pelo `come…
 
 ## docs/modelar/banco-de-provas/kukri-2026-11-13/
