@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2722 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2726 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -67,6 +67,12 @@
 ## .claude/skills/desenhar-prancha/
 
 - `SKILL.md` — Desenha a prancha ortográfica alvo (silhueta, aberturas, painéis e cotas nas vistas lateral, frontal, traseira e superior). Use para produzir ou corrigir o d…
+
+## .claude/skills/desenhar-prancha/references/
+
+- `defeitos-recorrentes.md` — Defeitos recorrentes da prancha
+- `referencia.md` — Apoio da comparação com a referência e do crítico
+- `tracado.md` — Apoio do traçado da prancha
 
 ## .claude/skills/esbocar-opcoes/
 
@@ -533,6 +539,7 @@
 ## docs/modelar/banco-de-provas/instrucoes-curtas-2026-12-04/
 
 - `ENSAIOS.md` — A tarefa do ensaio pareado de cada arquivo
+- `PILOTO-DESENHAR-PRANCHA.md` — Piloto da skill `desenhar-prancha`: a preparação do ensaio pareado
 - `README.md` — Instruções curtas: a medida de partida
 - `medir.mjs` — medir.mjs — a medida de partida do plano das instruções curtas: palavras e bytes de cada instrução do escopo, a leitura de partida de cada roteiro pelo `come…
 
