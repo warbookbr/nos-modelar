@@ -31,6 +31,7 @@ Um formato de cabeçalho só (YAML no topo, que as skills já usam e o Obsidian 
 - O orçamento: o corpo da skill soma no orçamento do roteiro, e cada apoio entra como custo condicional à parte.
 - `REGRAS-DOS-AGENTES.md` e a instrução do servidor MCP no índice.
 - A conferência dos planos (`planos.mjs`) recusando gate de saída de ensaio ou medida sem número.
+- A devolução ao Cérebro: o Fechamento de todo plano concluído declara o que entrou no Cérebro (nó novo, nó atualizado, roteiro, verificação, ou nada com o motivo), com o caminho de cada um, e `planos.mjs` e `encerrarPlano` recusam o fechamento sem essa declaração ou com caminho inexistente.
 
 ## Excluído
 
@@ -41,7 +42,7 @@ Um formato de cabeçalho só (YAML no topo, que as skills já usam e o Obsidian 
 
 1. O gate reprova a skill, o agente e o apoio fora do índice, com defeito plantado, e passa a árvore em dia.
 2. Toda skill e todo agente citado ou declarado, contados na ativação.
-3. `planos.mjs` reprova o gate de saída sem número, com teste.
+3. `planos.mjs` reprova o gate de saída sem número e o fechamento sem a devolução ao Cérebro, com teste.
 4. CI verde até a main.
 
 ## Fatias

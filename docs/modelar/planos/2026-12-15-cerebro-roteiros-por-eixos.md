@@ -8,7 +8,7 @@
 
 **Responsável:** a definir
 
-**Repositório e base:** este repositório, depois do plano 2 do Cérebro. Antes de ativar, a pessoa escreve de cinco a dez demandas alvo, que são o conjunto de aceite.
+**Repositório e base:** este repositório, depois dos planos 2 e 6 do Cérebro. Antes de ativar, a pessoa escreve de cinco a dez demandas alvo, que são o conjunto de aceite.
 
 ## Problema observado
 
@@ -28,6 +28,7 @@ O roteiro, que hoje é a intenção declarada, ganha eixos. Os blocos (o que ler
 
 - Fatia A: eixos, blocos, resolução, lacuna e cobertura.
 - Fatia B: o despacho na resposta do Roteador.
+- A triagem de entrada: toda resposta do Roteador a uma demanda nova a classifica como reuso direto, lacuna de roteiro, ferramenta nova, documentação, melhoria do núcleo (que pede plano com `**Núcleo:** sim`) ou fora de escopo, pelo índice e pela cobertura, e a lacuna entra na fila do que estudar.
 
 ## Excluído
 
@@ -40,8 +41,9 @@ O roteiro, que hoje é a intenção declarada, ganha eixos. Os blocos (o que ler
 2. O Roteador declara a lacuna numa combinação vazia, com teste, e para no rigor completo.
 3. Cada demanda alvo tem roteiro resolvido ou lacuna declarada.
 4. Obediência: em uma execução real por demanda de controle, a transcrição mostra os agentes na ordem que o roteiro deu, contra um caso de controle sem o despacho.
-5. O gate de identificador de conferência reprova o inexistente, com defeito plantado.
-6. CI verde até a main.
+5. O gate de identificador de conferência reprova o inexistente, com defeito plantado, usando o índice do contrato das verificações (plano 6).
+6. A triagem dá a classe certa para as demandas alvo e para um caso plantado de cada classe, com teste.
+7. CI verde até a main.
 
 ## Fatias
 
