@@ -14,6 +14,7 @@ Nenhum plano na árvore cobre a pasta deste objeto.
 
 Planos encerrados que citam o objeto (o texto está no git, no commit que a crônica indica):
 
+- `2026-11-26-ferramentas-e-documentacao.md`: registro de ferramentas com gate, roteador cobrindo rodada, montagem e exportação, vigia, pedido ao agente, dossiê do objeto e tabela de tentativas, estreados no carro quadrado (commit `01ed7439f`)
 - `2026-11-24-topologia-ortogonal-de-vao-em-contorno.md`: Topologia ortogonal de vão em contorno (2026-12-06): o modo vao de faixaDeContornoNaRede com as âncoras calibradas, o anel morfado e o alinhamento entre os vértices, provado no estudo dos arcos, e a lataria do carro quadrado corrigida contra as referências, fatia por fatia, com a forma aprovada pel… (commit `f078cbd9`)
 - `2026-11-10-rebaixo-por-contorno.md`: ajudante rebaixoPorContorno (rebaixo fechado, faixa em volta e sulco com raio opcional), provado em corpo curvo e no rebaixo da placa traseira do carro-quadrado (commit `ca686749`)
 - `2026-11-20-conformacao-na-chapa-e-sobreposicao-3d.md`: entregou modelo:sobrepor e conformarNaChapa no núcleo com 14 testes, revisão adversarial sem bloqueios e prova no carro quadrado (commit `681870c9`)
