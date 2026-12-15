@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2717 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2722 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -880,6 +880,11 @@
 - `2026-11-26-ferramentas-e-documentacao.md` — Ferramentas e documentação: toda ferramenta registrada e achada, e o roteador cobrindo o trabalho inteiro
 - `2026-11-26-processo-e-ci.md` — Processo e CI: o envio entra na main sem vermelho falso, e as regras de texto viram régua
 - `2026-12-04-instrucoes-curtas.md` — Instruções curtas: o essencial de cada skill e agente em poucas centenas de palavras, e o resto aberto só quando a situação pede
+- `2026-12-10-carro-lowpoly-pela-interseccao.md` — Carro low poly paramétrico — a interseção de três vistas no núcleo e a família de carro sobre ela
+- `2026-12-14-conferencias-de-montagem.md` — Conferências de montagem vindas da cena do jogo
+- `2026-12-14-entrega-por-guia.md` — Entrega por guia: âncora com giro, variantes intercambiáveis e limites lidos do guia
+- `2026-12-14-material-com-transparencia.md` — Material com transparência
+- `2026-12-14-vistas-de-revisao-e-corte.md` — Vistas de revisão e corte de peça por plano
 - `BACKLOG.md` — Backlog aberto
 - `MODELO.md` — [ID] — resultado curto
 - `README.md` — Planos do Modelar
