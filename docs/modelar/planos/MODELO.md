@@ -34,7 +34,7 @@ backlog o que não bloquear o resultado.
 - mudança estritamente necessária;
 - prova em fixture geral;
 - prova em produto somente quando o resultado exigir;
-- plano de modelagem (território em `procedural/pecas/`, `procedural/familias/` ou `procedural/nucleo/`): o banco de provas dele entra no território e guarda a tabela de tentativas, preenchida durante o trabalho, no modelo de `../banco-de-provas/MODELO-DE-TENTATIVAS.md`.
+- plano de modelagem (território em `procedural/pecas/`, `procedural/familias/` ou `procedural/nucleo/`): o banco de provas dele entra no território e guarda a tabela de tentativas, preenchida durante o trabalho, no [modelo de tentativas](../banco-de-provas/MODELO-DE-TENTATIVAS.md).
 
 ## Excluído
 

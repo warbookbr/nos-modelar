@@ -1,6 +1,6 @@
 # Ferramentas e documentação: o registro de ferramentas e a lista do que está sem chamador
 
-Pasta do plano [ferramentas e documentação](../../planos/2026-11-26-ferramentas-e-documentacao.md), fatia 2. A evidência de partida é a [frente das ferramentas](../analise-do-projeto-2026-11-26/ferramentas.md) da análise do projeto, recomendações 1 e 7.
+Pasta do plano [ferramentas e documentação](../../decisoes/PLANOS-ENCERRADOS.md), fatia 2. A evidência de partida é a [frente das ferramentas](../analise-do-projeto-2026-11-26/ferramentas.md) da análise do projeto, recomendações 1 e 7.
 
 ## O que foi medido em 2026-11-26
 
