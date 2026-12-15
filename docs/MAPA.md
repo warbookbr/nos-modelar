@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2733 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2741 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -38,6 +38,13 @@
 ## .claude/skills/alinhar-modelagem/
 
 - `SKILL.md` — Conduz o alinhamento antes de modelar: levanta com a pessoa objeto, referências, escala, partes, contatos e critérios de reprovação, e fecha no PLANO da rece…
+
+## .claude/skills/alinhar-modelagem/references/
+
+- `familia-e-lataria.md` — Regras da família e lataria
+- `imagem-e-escala.md` — A imagem de referência e a escala
+- `pasta-e-plano.md` — A pasta da peça e o PLANO
+- `sem-pessoa.md` — O alinhamento sem pessoa na rodada
 
 ## .claude/skills/auditar-montagem/
 
@@ -94,6 +101,12 @@
 - `processo-leve.md` — O processo leve, para objeto de uma família
 - `refino.md` — O refino depois da entrega
 - `registro-a-mao.md` — O registro montado à mão
+
+## .claude/skills/laco-de-modelagem/references/
+
+- `despacho.md` — O despacho do modelador e do crítico
+- `limite.md` — O limite e a decisão da pessoa
+- `registro.md` — O registro da rodada
 
 ## .claude/skills/prancha-dos-contornos/
 
@@ -546,6 +559,7 @@
 
 ## docs/modelar/banco-de-provas/instrucoes-curtas-2026-12-04/
 
+- `ENSAIO-ALINHAR-E-LACO.md` — Prova das skills `alinhar-modelagem` e `laco-de-modelagem`: a preparação
 - `ENSAIO-CONTORNO-DA-IMAGEM.md` — Ensaio da skill `contorno-da-imagem`: a preparação
 - `ENSAIOS.md` — A tarefa do ensaio pareado de cada arquivo
 - `PILOTO-DESENHAR-PRANCHA.md` — Piloto da skill `desenhar-prancha`: a preparação do ensaio pareado

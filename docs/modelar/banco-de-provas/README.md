@@ -69,6 +69,7 @@ Evidência não governa trabalho novo. Cada linha do índice é o documento de e
   - [Censo da gaiola da chapa do furgão](gaiola-rala-2026-11-30/censo.md) — `gaiola-rala-2026-11-30`
 - [Fonte do objeto-prova da importação de código](importar-objeto-2026-10-15/FONTE.md) — `importar-objeto-2026-10-15`
 - [Instruções curtas: a medida de partida](instrucoes-curtas-2026-12-04/README.md) — `instrucoes-curtas-2026-12-04`
+  - [Prova das skills `alinhar-modelagem` e `laco-de-modelagem`: a preparação](instrucoes-curtas-2026-12-04/ENSAIO-ALINHAR-E-LACO.md) — `instrucoes-curtas-2026-12-04`
   - [Ensaio da skill `contorno-da-imagem`: a preparação](instrucoes-curtas-2026-12-04/ENSAIO-CONTORNO-DA-IMAGEM.md) — `instrucoes-curtas-2026-12-04`
   - [Piloto da skill `desenhar-prancha`: a preparação do ensaio pareado](instrucoes-curtas-2026-12-04/PILOTO-DESENHAR-PRANCHA.md) — `instrucoes-curtas-2026-12-04`
 - [Kukri: o custo de modelar um objeto simples](kukri-2026-11-13/README.md) — `kukri-2026-11-13`

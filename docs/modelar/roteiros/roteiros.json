@@ -526,7 +526,7 @@
       "lista": "operacoes",
       "passo": "Com peça nova, parta da forma de referência ou da medida (conversão, modelo de referência, imagem, prancha), combine o alvo pela skill alinhar-modelagem; depois escreva a receita pela skill criar-peca.",
       "conferido": "A análise da bancada aberta e lida, o crítico visual sem contexto e npm run gates.",
-      "orcamentoBytes": 26500,
+      "orcamentoBytes": 19900,
       "linhaDeBase": {
         "bytes": 62482,
         "data": "2026-10-08"
@@ -741,7 +741,7 @@
       ],
       "passo": "Rode npm run rodada -- <peça> --acao, que mede a receita atual e diz a próxima ação, e conduza a rodada pela skill laco-de-modelagem.",
       "conferido": "A rodada gravada com o relato do modelador, o veredito do crítico e a decisão da pessoa, e npm run gates.",
-      "orcamentoBytes": 11900,
+      "orcamentoBytes": 6000,
       "linhaDeBase": {
         "bytes": 32617,
         "data": "2026-11-26"

@@ -94,7 +94,7 @@ describe('os ramos de rodada, montagem e exportação e a soma da skill, no repo
     expect(skillsSomadas(nova)).toEqual(['.claude/skills/alinhar-modelagem/SKILL.md']);
     const medido = medirRoteiro(nova);
     const skill = medido.arquivos.find((a) => a.skillDoPasso);
-    expect(skill.bytes).toBeGreaterThan(5000);
+    expect(skill.bytes).toBeGreaterThan(3000);
     expect(medido.total).toBe(medido.arquivos.filter((a) => !a.skillDoPasso).reduce((s, a) => s + a.bytes, 0) + skill.bytes);
     for (const r of roteiros) {
       expect(medirRoteiro(r).total, r.id).toBeLessThan(r.linhaDeBase.bytes);

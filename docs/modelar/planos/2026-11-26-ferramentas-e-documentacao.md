@@ -61,6 +61,8 @@ Em 2026-12-04 a pessoa aprovou ("pode seguir sim") que `.claude/agents/modelador
 
 Em 2026-12-06, pela revisão da superfície como dado no plano da reconstrução rápida, a regra de quem decidiu, que `tools/modelar/fluxo-do-objeto.mjs` (deste plano de ferramentas e documentação) tinha só para si, passou ao módulo comum `tools/modelar/quem-decidiu.mjs`, do plano da reconstrução rápida, e o `fluxo-do-objeto` a importa (`nomeiaPessoa`), como o gate `superficie:check`. A regra ficou mais larga: recusa também ChatGPT, Codex, Copilot, DeepSeek, Grok, o3 e afins, agent e AI, Anthropic, OpenAI e robô. Os testes de `fluxo-do-objeto` seguem verdes, e o teste do módulo comum falha com a regra de antes.
 
+Em 2026-12-15, pela fatia 4 do plano das instruções curtas (Coordenação daquele plano), aquele plano baixou em `docs/modelar/roteiros/roteiros.json` o orçamento de `modelar/rodada` de 11.900 para 6.000 bytes (leitura de 5.889) e o de `modelar/peca/nova` de 26.500 para 19.900 (leitura de 19.797), porque as skills `laco-de-modelagem` e `alinhar-modelagem` encurtaram; regenerou `CLAUDE.md`, `docs/modelar/roteiros/ROTEIROS.md` e `tools/registro-de-ferramentas.json`, e baixou em `tools/mapa/roteiros.test.mjs` o piso do tamanho da skill de alinhamento de 5.000 para 3.000 bytes.
+
 ## Riscos e parada
 
 Se o registro acusar ferramenta que alguém usa por fora do repositório, ela fica registrada como externa, com o motivo.

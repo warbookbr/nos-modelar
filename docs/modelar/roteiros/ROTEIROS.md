@@ -186,7 +186,7 @@ Conferido no fim: A análise da bancada aberta e lida, o crítico visual sem con
 
 Nenhuma família serve, e a receita nova se escreve com as operações do motor.
 
-Ler antes de começar, num orçamento de 26.500 bytes (linha de base de 62.482 bytes em 2026-10-08):
+Ler antes de começar, num orçamento de 19.900 bytes (linha de base de 62.482 bytes em 2026-10-08):
 
 - `CLAUDE.md`
 - `.claude/skills/criar-peca/SKILL.md`
@@ -307,7 +307,7 @@ Conferido no fim: A pessoa escolhe pela imagem, e a escolha vira decisão escrit
 
 A peça já tem alvo combinado, e o trabalho é conduzir modelador e crítico rodada a rodada até a pessoa decidir.
 
-Ler antes de começar, num orçamento de 11.900 bytes (linha de base de 32.617 bytes em 2026-11-26):
+Ler antes de começar, num orçamento de 6.000 bytes (linha de base de 32.617 bytes em 2026-11-26):
 
 - `CLAUDE.md`
 - `.claude/skills/laco-de-modelagem/SKILL.md`

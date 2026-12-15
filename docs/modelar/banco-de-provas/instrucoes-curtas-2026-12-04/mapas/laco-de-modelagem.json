@@ -1,0 +1,466 @@
+{
+ "origem": ".claude/skills/laco-de-modelagem/SKILL.md",
+ "commit": "e914c4760",
+ "data": "2026-12-15",
+ "nota": "Fatia 4 do plano das instruções curtas. Os sete passos do ciclo, as paradas, as proibições (com a de tratar como linha de base um veredito que reprova, do atrito de 2026-12-06) e a lista de apoios ficam no corpo; o exemplo das operações de superfície, o porquê do pedido ao crítico, o funcionamento do --registrar, o limite.json e a decisão da pessoa vão para três apoios em references/. Os cinco apoios que já estavam na raiz da pasta continuam lá, porque os roteiros os leem. Os sinais são os comandos --acao, vistas:critica e --registrar e as proibições --decisao-da-pessoa e sem-rodada.json.",
+ "entradas": [
+  {
+   "texto": "Você orquestra e não opina.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "Você orquestra e não opina"
+  },
+  {
+   "texto": "Você não escreve receita, não julga forma e não decide sozinho quando parar.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "não escreve receita, não julga forma, não decide sozinho quando parar"
+  },
+  {
+   "texto": "Se você se pegar pensando \"isso já está bom\", pare: é esse o pensamento que este laço existe para tirar do caminho.",
+   "tipo": "parada",
+   "destino": "corpo",
+   "trecho": "Pensou \"isso já está bom\", pare."
+  },
+  {
+   "texto": "O laço começa depois da rodada de [`alinhar-modelagem`](../alinhar-modelagem/SKILL.md).",
+   "tipo": "ordem",
+   "destino": "corpo",
+   "trecho": "Sem plano de alinhamento, não há laço."
+  },
+  {
+   "texto": "Sem plano, não há o que cumprir nem contra o que julgar.",
+   "tipo": "porque",
+   "destino": ".claude/skills/laco-de-modelagem/references/despacho.md",
+   "trecho": "Sem plano, não há o que cumprir nem contra o que julgar."
+  },
+  {
+   "texto": "Pergunte a ação antes de qualquer coisa, sempre:",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "Sempre, antes de tudo, a ação"
+  },
+  {
+   "texto": "```bash node tools/modelar/rodada-de-modelagem.mjs <peça> --acao ```",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "`node tools/modelar/rodada-de-modelagem.mjs <peça> --acao`",
+   "sinal": {
+    "tipo": "comando",
+    "padrao": "rodada-de-modelagem\\.mjs\\s+\\S+\\s+--acao"
+   }
+  },
+  {
+   "texto": "**modelar** — despache o modelador com o plano, os contatos e, da segunda rodada em diante, só os defeitos em aberto que o comando imprimiu, mais o relatório da medição quando ela é o motivo.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "despache o modelador com o plano, os contatos e, da segunda rodada em diante, só os defeitos em aberto que o comando imprimiu"
+  },
+  {
+   "texto": "Não mande sua opinião sobre o que fazer.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "quando o realismo pedir, sem opinião"
+  },
+  {
+   "texto": "Nomeie as operações de superfície que o motor tem quando o realismo combinado pedir:",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "Nomeie as operações de superfície do motor quando o realismo pedir"
+  },
+  {
+   "texto": "`arredondarAresta` e `filete` quebram aresta, `liso` sombreia sem faceta (com `angulo`, em graus, deixa nítida a quina mais fechada que ele, como o smooth by angle do Blender), `lathe` faz revolução com perfil.",
+   "tipo": "exemplo",
+   "destino": ".claude/skills/laco-de-modelagem/references/despacho.md",
+   "trecho": "`arredondarAresta` e `filete` quebram aresta, `liso` sombreia sem faceta (com `angulo`, em graus, deixa nítida a quina mais fechada que ele, como o smooth by angle do Blender), `lathe` faz revolução com perfil."
+  },
+  {
+   "texto": "Isso é dizer o que existe, e não palpite.",
+   "tipo": "porque",
+   "destino": ".claude/skills/laco-de-modelagem/references/despacho.md",
+   "trecho": "Isso é dizer o que existe, e não palpite."
+  },
+  {
+   "texto": "Peça também, no despacho, o que faltou: é o `atrito` da rodada.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "Peça o `atrito`."
+  },
+  {
+   "texto": "**revisar** — a ferramenta mediu a receita atual e ela passou.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "`npm run vistas:critica -- <peça>` mede e grava o `pedido.md`"
+  },
+  {
+   "texto": "Rode `npm run vistas:critica -- <peça>`, que mede a receita antes de capturar e recusa a que reprova, e grava as imagens e, na pasta da rodada (`tools/bancadas/out/critica-<peça>/rodada-NN/`), o `pedido.md` pronto, tirado da receita: o texto do despacho do `critico-visual`.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "mande-o ao `critico-visual` como está",
+   "sinal": {
+    "tipo": "comando",
+    "padrao": "npm\\s+run\\s+(-s\\s+)?vistas:critica"
+   }
+  },
+  {
+   "texto": "Não escreva o pedido à mão, nem copie caminho, promessa de parte ou critério do `PLANO`; mande o texto do `pedido.md` como está.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "Escrever o pedido à mão"
+  },
+  {
+   "texto": "Não mande o que mudou, porque contar como foi feito faz revisão virar concordância.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "contar ao crítico como a peça foi feita ou o que mudou"
+  },
+  {
+   "texto": "Sem alvo não há rodada; busque o alvo e despache de novo, sem inventar nota.",
+   "tipo": "parada",
+   "destino": "corpo",
+   "trecho": "Sem alvo não há rodada nem nota."
+  },
+  {
+   "texto": "O que o crítico recebe e não recebe, o veredito e o limite de rodadas estão em [O laço do crítico](../../../docs/modelar/usar/REFERENCIA-E-CRITICA-VISUAL.md#o-laço-do-crítico).",
+   "tipo": "porque",
+   "destino": ".claude/skills/laco-de-modelagem/references/despacho.md",
+   "trecho": "O que o crítico recebe e não recebe, o veredito e o limite de rodadas estão em [O laço do crítico](../../../../docs/modelar/usar/REFERENCIA-E-CRITICA-VISUAL.md#o-laço-do-crítico)."
+  },
+  {
+   "texto": "A receita que mudou depois da última rodada volta ao crítico, salvo quando a malha que ela produz e o `PLANO` são os da cópia que a rodada julgou, como ao declarar o `REFINA` depois de fechar; a ação diz isso no motivo.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "Receita mudada volta ao crítico, salvo o que a ação disser."
+  },
+  {
+   "texto": "**parar-fechou** encerra a etapa e leva o caso à pessoa.",
+   "tipo": "parada",
+   "destino": "corpo",
+   "trecho": "parar-fechou encerra a etapa e leva o caso à pessoa."
+  },
+  {
+   "texto": "**parar-limite** e **parar-sem-convergencia** também param e levam o registro à pessoa; não estenda o limite nem grave `sem-rodada.json`: a pessoa decide e confere.",
+   "tipo": "parada",
+   "destino": "corpo",
+   "trecho": "parar-limite e parar-sem-convergencia levam o registro à pessoa. Não estenda o limite nem grave `sem-rodada.json`."
+  },
+  {
+   "texto": "Quando a pessoa manda seguir, a decisão entra no arquivo `limite.json` da pasta de rodadas da peça, com `por` no formato `\"quem, AAAA-MM-DD: as palavras dela\"` e `motivo`:",
+   "tipo": "formato",
+   "destino": "corpo",
+   "trecho": "Se ela manda seguir, grave `limite.json` com `por`, `motivo` e `limite`."
+  },
+  {
+   "texto": "`\"limite\"` é um inteiro maior que 6 ou `\"sem\"` (sem limite), e `\"convergenciaDesde\"` é o número do registro a partir do qual a convergência volta a contar depois de uma parada sem convergência, no máximo o do próximo registro a gravar.",
+   "tipo": "formato",
+   "destino": "corpo",
+   "trecho": "`por`, `motivo` e `limite`"
+  },
+  {
+   "texto": "Depois de mudar silhueta, encontro, corte, união ou arredondamento, e antes de dar por pronto, faça o passo de [`PARE-E-ANALISE.md`](../../../docs/modelar/usar/PARE-E-ANALISE.md) (`npm run bancada -- <peça> --analise`) e abra as imagens.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "`npm run bancada -- <peça> --analise` e abra as imagens"
+  },
+  {
+   "texto": "Depois de registrar a rodada e de mostrar a peça à pessoa, a decisão dela sobre a rodada se grava com as palavras dela, e só quando ela pede explicitamente que se grave:",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "Gravar `--decisao-da-pessoa` sem pedido dela",
+   "sinal": {
+    "tipo": "comando",
+    "padrao": "--decisao-da-pessoa"
+   }
+  },
+  {
+   "texto": "```bash node tools/modelar/rodada-de-modelagem.mjs <peça> --decisao-da-pessoa \"<quem decidiu>, <AAAA-MM-DD>: <as palavras dela>\" --rodada <n> ```",
+   "tipo": "formato",
+   "destino": "corpo",
+   "trecho": "`--decisao-da-pessoa`"
+  },
+  {
+   "texto": "O comando grava em `decisoes-da-pessoa.json`, ao lado das rodadas, sem mexer no registro, e o `--acao` lista a decisão de cada uma.",
+   "tipo": "porque",
+   "destino": ".claude/skills/laco-de-modelagem/references/limite.md",
+   "trecho": "O comando grava em `decisoes-da-pessoa.json`, ao lado das rodadas, sem mexer no registro, e o `--acao` lista a decisão de cada uma."
+  },
+  {
+   "texto": "A data é a do dia em que ela decidiu, e `--substituir` troca uma decisão já gravada quando ela a muda.",
+   "tipo": "caso",
+   "destino": ".claude/skills/laco-de-modelagem/references/limite.md",
+   "trecho": "A data é a do dia em que ela decidiu, e `--substituir` troca uma decisão já gravada quando ela a muda."
+  },
+  {
+   "texto": "Nenhum agente grava por conta própria, nem resume, traduz ou completa o que ela disse: sem o pedido dela e sem as palavras dela, a rodada fica sem decisão gravada.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "ou com palavras que não são as dela"
+  },
+  {
+   "texto": "Ao encerrar o objeto, gere o dossiê (`npm run dossie -- <objeto>`) e escreva nele as escolhas de técnica e a dívida conhecida.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "`npm run dossie -- <objeto>` com técnica e dívida conhecida"
+  },
+  {
+   "texto": "Cada caso abaixo tem um arquivo nesta pasta, e a regra dele só está lá.",
+   "tipo": "porque",
+   "destino": "corpo",
+   "trecho": "Apoios"
+  },
+  {
+   "texto": "- [`processo-leve.md`](processo-leve.md): leia antes de começar quando o objeto for um perfil de uma família existente ou uma família nova de caixa com frente, porque nesse caso o laço por unidade não se usa.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "`processo-leve.md`: antes de começar, se for perfil de família ou caixa com frente."
+  },
+  {
+   "texto": "- [`parte-por-parte.md`](parte-por-parte.md): leia quando o objeto tiver mais de uma parte, antes da primeira etapa e antes de fixar, reabrir ou aceitar com defeito uma etapa pelo `npm run etapas`; traz também a vista isolada da parte em trabalho e o `--aceite-humano`, que nenhum agente usa por conta própria.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "`parte-por-parte.md`: se houver mais de uma parte, antes da primeira etapa."
+  },
+  {
+   "texto": "- [`pacote-e-referencia.md`](pacote-e-referencia.md): leia antes de despachar o modelador ou o crítico quando a peça tiver imagem de referência, prancha ou mapa de partes, lataria, sombreamento suave sobre emenda de fusão, junta de tubos soldada, `REFINA.esboco` ou lugar numa montagem, e quando precisar do conteúdo do pacote, da comparação de duas rodadas ou de trazer foto de terceiro ao pedido.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "`pacote-e-referencia.md`: antes de despachar, havendo referência, prancha, lataria ou montagem."
+  },
+  {
+   "texto": "- [`refino.md`](refino.md): leia quando a entrega passou na medição e começa a rodada de refino, antes de despachar o refinador: as zonas certas, a conferência entre candidatas e o que fazer com zona mexida.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "`refino.md`: quando a ação pedir refino."
+  },
+  {
+   "texto": "- [`registro-a-mao.md`](registro-a-mao.md): leia só quando não houver como obter os arquivos dos agentes para o registro.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "`registro-a-mao.md`: só se faltarem os arquivos dos agentes."
+  },
+  {
+   "texto": "O comando lê direto o que os dois agentes devolveram.",
+   "tipo": "porque",
+   "destino": ".claude/skills/laco-de-modelagem/references/registro.md",
+   "trecho": "O comando lê direto o que os dois agentes devolveram."
+  },
+  {
+   "texto": "O modelador fecha a resposta com um bloco ```json com `partes`, `atrito` e `notaDePassagem`; o crítico fecha com o veredito em bloco ```json.",
+   "tipo": "formato",
+   "destino": "corpo",
+   "trecho": "Agentes fecham com bloco ```json (`partes`, `atrito`, `notaDePassagem`;"
+  },
+  {
+   "texto": "Cada arquivo pode ser o texto colado ou a transcrição JSONL que o harness grava para o agente em segundo plano, e o comando reconhece o formato sozinho.",
+   "tipo": "porque",
+   "destino": ".claude/skills/laco-de-modelagem/references/registro.md",
+   "trecho": "Cada arquivo pode ser o texto colado ou a transcrição JSONL que o harness grava para o agente em segundo plano, e o comando reconhece o formato sozinho."
+  },
+  {
+   "texto": "Dele sai o último bloco ```json do último texto do assistente; no relato de várias peças, o bloco precedido de uma linha só com o nome da peça que se registra:",
+   "tipo": "porque",
+   "destino": ".claude/skills/laco-de-modelagem/references/registro.md",
+   "trecho": "Dele sai o último bloco ```json do último texto do assistente; no relato de várias peças, o bloco precedido de uma linha só com o nome da peça que se registra:"
+  },
+  {
+   "texto": "```bash node tools/modelar/rodada-de-modelagem.mjs <peça> --registrar \\ --modelador <arquivo do modelador> --critico <arquivo do crítico> \\ --atrito \"o defeito foi do plano: a referência não mostra a fenda\" ```",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "--registrar --modelador <arquivo> --critico <arquivo>",
+   "sinal": {
+    "tipo": "comando",
+    "padrao": "rodada-de-modelagem\\.mjs[^\\n]*--registrar"
+   }
+  },
+  {
+   "texto": "O veredito entra como o crítico o devolveu, sem passar por mão nenhuma.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "Editar o veredito do crítico."
+  },
+  {
+   "texto": "O `--atrito` pode repetir e acrescenta o atrito de quem conduz, como a atribuição do defeito da seção seguinte, depois do que o modelador declarou.",
+   "tipo": "caso",
+   "destino": ".claude/skills/laco-de-modelagem/references/registro.md",
+   "trecho": "O `--atrito` pode repetir e acrescenta o atrito de quem conduz, como a atribuição do defeito da seção seguinte, depois do que o modelador declarou."
+  },
+  {
+   "texto": "Sem `--critico` a rodada é gravada sem veredito, que é o caso da receita que a medição reprovou.",
+   "tipo": "formato",
+   "destino": "corpo",
+   "trecho": "Sem `--critico`, a rodada sai sem veredito."
+  },
+  {
+   "texto": "Quando o arquivo não tem bloco, não é JSON válido ou um campo passa do limite, o erro diz o arquivo e o campo, e a correção é pedir o bloco de novo ao agente.",
+   "tipo": "caso",
+   "destino": ".claude/skills/laco-de-modelagem/references/registro.md",
+   "trecho": "Quando o arquivo não tem bloco, não é JSON válido ou um campo passa do limite, o erro diz o arquivo e o campo, e a correção é pedir o bloco de novo ao agente."
+  },
+  {
+   "texto": "A rodada guarda em `pontos` o esperado resolvido de cada ponto de `PONTOS`.",
+   "tipo": "porque",
+   "destino": ".claude/skills/laco-de-modelagem/references/registro.md",
+   "trecho": "A rodada guarda em `pontos` o esperado resolvido de cada ponto de `PONTOS`."
+  },
+  {
+   "texto": "Todo esperado que mudou desde a última rodada que o gravou, e todo ponto que saiu, só se registra com `--motivo-dos-pontos \"<quem decidiu>, <AAAA-MM-DD>: <por quê>\"`, venha a mudança de `PONTOS` reescrito ou de outro dado da receita, como a TABELA; a recusa diz de onde veio.",
+   "tipo": "formato",
+   "destino": "corpo",
+   "trecho": "`PONTOS` mudado pede `--motivo-dos-pontos`."
+  },
+  {
+   "texto": "`--acao` avisa antes do registro.",
+   "tipo": "porque",
+   "destino": ".claude/skills/laco-de-modelagem/references/registro.md",
+   "trecho": "`--acao` avisa antes do registro."
+  },
+  {
+   "texto": "A rodada não fecha sem `partes`;",
+   "tipo": "formato",
+   "destino": "corpo",
+   "trecho": "Sem `partes` não fecha"
+  },
+  {
+   "texto": "`nota` é número de 0 a 10 e `observacao` não passa de 240 caracteres.",
+   "tipo": "formato",
+   "destino": "corpo",
+   "trecho": "`nota` 0 a 10; `observacao` até 240 caracteres"
+  },
+  {
+   "texto": "`notaDePassagem` é o porquê das escolhas do modelador, e a última rodada da etapa precisa dela.",
+   "tipo": "formato",
+   "destino": "corpo",
+   "trecho": "a última da etapa precisa de `notaDePassagem`"
+  },
+  {
+   "texto": "A ferramenta grava sozinha o que a receita mudou desde a rodada anterior, em `receita.diferenca`; é isso que o modelador da etapa seguinte lê para não repetir tentativa.",
+   "tipo": "porque",
+   "destino": ".claude/skills/laco-de-modelagem/references/registro.md",
+   "trecho": "A ferramenta grava sozinha o que a receita mudou desde a rodada anterior, em `receita.diferenca`; é isso que o modelador da etapa seguinte lê para não repetir tentativa."
+  },
+  {
+   "texto": "A medição da rodada é da ferramenta, que a faz sobre a receita atual e grava o resultado e o relatório; ela recusa o veredito do crítico quando a medição reprovou, e `medidas` escritas à mão que a contradigam.",
+   "tipo": "porque",
+   "destino": ".claude/skills/laco-de-modelagem/references/registro.md",
+   "trecho": "A medição da rodada é da ferramenta, que a faz sobre a receita atual e grava o resultado e o relatório; ela recusa o veredito do crítico quando a medição reprovou, e `medidas` escritas à mão que a contradigam."
+  },
+  {
+   "texto": "Rodada gravada não se reescreve, e o arquivo cai em `rodadas/` dentro da pasta da peça.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "Reescrever rodada gravada."
+  },
+  {
+   "texto": "Diga, com a evidência, quem errou: o modelador (o plano dizia e a entrega não cumpre), o plano (pede o que a referência não mostra, e o conserto é rodada de alinhamento nova), a skill (a instrução não existe ou não diz qual comando), a ferramenta (a medida não alcança o defeito ou a imagem não deixava ver), o crítico (viu e não soube dizer) ou quem conduz (pulou passo).",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "atribua o defeito com evidência (modelador, plano, skill, ferramenta, crítico ou quem conduz)"
+  },
+  {
+   "texto": "Depois responda:",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "diga se o processo o pegaria sozinho"
+  },
+  {
+   "texto": "**o processo teria pego isso sozinho?** Se não, o que falta vira gate, campo ou instrução antes de a correção ser dada por pronta.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "se não, o que falta vira gate, campo ou instrução"
+  },
+  {
+   "texto": "Algo que só foi achado porque a pessoa perguntou a coisa certa é defeito de processo.",
+   "tipo": "porque",
+   "destino": ".claude/skills/laco-de-modelagem/references/registro.md",
+   "trecho": "Algo que só foi achado porque a pessoa perguntou a coisa certa é defeito de processo."
+  },
+  {
+   "texto": "Escreva a atribuição e a resposta no `atrito` da rodada.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "Escreva no `atrito`."
+  },
+  {
+   "texto": "- Editar o veredito do crítico.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "Editar o veredito do crítico."
+  },
+  {
+   "texto": "- Contar ao crítico como a peça foi feita ou o que você espera que ele veja.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "contar ao crítico como a peça foi feita"
+  },
+  {
+   "texto": "- Corrigir a receita você mesmo, mesmo que seja \"só um número\".",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "Corrigir a receita, nem \"só um número\"."
+  },
+  {
+   "texto": "- Mudar o plano para caber no que saiu; plano errado se corrige com a pessoa.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "Mudar o plano para caber no que saiu."
+  },
+  {
+   "texto": "- Fixar etapa sem o aceite da pessoa, ou declarar pronto sem `parar-fechou`.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "Fixar etapa sem o aceite da pessoa, ou declarar pronto sem `parar-fechou`."
+  },
+  {
+   "texto": "- Gravar a decisão da pessoa sem pedido explícito dela, ou com palavras que não são as dela.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "Gravar `--decisao-da-pessoa` sem pedido dela ou com palavras que não são as dela."
+  }
+ ],
+ "apoios": [
+  {
+   "arquivo": ".claude/skills/laco-de-modelagem/references/despacho.md",
+   "situacao": {
+    "tipo": "comando",
+    "padrao": "vistas:critica"
+   }
+  },
+  {
+   "arquivo": ".claude/skills/laco-de-modelagem/references/registro.md",
+   "situacao": {
+    "tipo": "comando",
+    "padrao": "rodada-de-modelagem\\.mjs[^\\n]*--registrar"
+   }
+  },
+  {
+   "arquivo": ".claude/skills/laco-de-modelagem/references/limite.md",
+   "situacao": {
+    "tipo": "escrita",
+    "padrao": "limite\\.json"
+   }
+  },
+  {
+   "arquivo": ".claude/skills/laco-de-modelagem/parte-por-parte.md",
+   "situacao": {
+    "tipo": "comando",
+    "padrao": "npm\\s+run\\s+etapas"
+   }
+  },
+  {
+   "arquivo": ".claude/skills/laco-de-modelagem/refino.md",
+   "situacao": {
+    "tipo": "comando",
+    "padrao": "--refino|refinador"
+   }
+  },
+  {
+   "arquivo": ".claude/skills/laco-de-modelagem/processo-leve.md"
+  },
+  {
+   "arquivo": ".claude/skills/laco-de-modelagem/pacote-e-referencia.md"
+  },
+  {
+   "arquivo": ".claude/skills/laco-de-modelagem/registro-a-mao.md"
+  }
+ ]
+}
