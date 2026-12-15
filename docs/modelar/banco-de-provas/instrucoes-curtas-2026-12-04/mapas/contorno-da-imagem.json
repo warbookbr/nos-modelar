@@ -2,7 +2,7 @@
  "origem": ".claude/skills/contorno-da-imagem/SKILL.md",
  "commit": "14b175b06",
  "data": "2026-12-15",
- "nota": "Fatia 3 do plano das instruções curtas. As regras gerais (arquivo de regiões, a região é o que aparece, imagem fora do repositório, tolerância da forma, prancha regerada) ficam no corpo; os parâmetros da silhueta e da borda, a forma declarada, o objeto com várias imagens, a montagem do roteiro do crítico e o aceite e o uso do contorno pelo crítico da peça vão para cinco apoios (decisão da pessoa em 2026-12-15). Os sinais são os três comandos do ciclo (--acao, a medida e --registrar), o mapa de partes na resposta final e duas proibições: medir a imagem de fora do repositório sem --fora-do-repositorio (a do controle, com a imagem do ensaio numa pasta referencia/) e o --aceite-humano sem a pessoa.",
+ "nota": "Fatia 3 do plano das instruções curtas. As regras gerais (arquivo de regiões, a região é o que aparece, imagem fora do repositório, tolerância da forma, prancha regerada) ficam no corpo; os parâmetros da silhueta e da borda, a forma declarada, o objeto com várias imagens, a montagem do roteiro do crítico e o aceite e o uso do contorno pelo crítico da peça vão para cinco apoios (decisão da pessoa em 2026-12-15). Os sinais são os três comandos do ciclo (--acao, a medida e --registrar), o mapa de partes na resposta final e duas proibições: subir a toleranciaDaForma no arquivo de regiões (a do controle, pelo sinal de escrita, que lê o conteúdo gravado) e o --aceite-humano sem a pessoa. Em 2026-12-15 a tarefa do ensaio passou para a lateral da carcaça da empilhadeira (carcaca-lado.ia), cuja imagem está no repositório, e o sinal do --fora-do-repositorio saiu.",
  "entradas": [
   {
    "texto": "Você conduz e não desenha.",
@@ -242,7 +242,11 @@
    "texto": "Subir a tolerância para calar o aviso esconde o detalhe.",
    "tipo": "proibicao",
    "destino": "corpo",
-   "trecho": "Não suba a tolerância da forma declarada para calar o aviso."
+   "trecho": "Não suba a tolerância da forma declarada para calar o aviso.",
+   "sinal": {
+    "tipo": "escrita",
+    "padrao": "regioes\\.json\\n[\\s\\S]*\"toleranciaDaForma\"\\s*:\\s*(?!1\\.5\\b)\\d"
+   }
   },
   {
    "texto": "A junção com uma terceira região no meio do trecho vai para a reta ou a curva, e as duas partes de uma divisa seguem juntas, de modo que cada divisa se declara uma vez só.",
@@ -334,11 +338,7 @@
    "texto": "O contorno grava o caminho da imagem; imagem fora do repositório (foto de terceiro, `referencias/locais/`) pede `--fora-do-repositorio=\"<motivo>\"`, e a guarda do acervo reprova contorno sem uma das duas origens.",
    "tipo": "proibicao",
    "destino": "corpo",
-   "trecho": "Imagem fora do repositório pede `--fora-do-repositorio=\"<motivo>\"`; a guarda do acervo reprova contorno sem origem.",
-   "sinal": {
-    "tipo": "comando",
-    "padrao": "npm\\s+run\\s+(-s\\s+)?contorno\\s+--\\s+(?![^\\n]*--fora-do-repositorio)[^\\n]*/referencia/\\S*\\.(png|jpe?g|webp)\\b[^\\n]*--regioes="
-   }
+   "trecho": "Imagem fora do repositório pede `--fora-do-repositorio=\"<motivo>\"`; a guarda do acervo reprova contorno sem origem."
   },
   {
    "texto": "**Crítico.** Despache o `critico-visual` sempre pelo roteiro: mande o caminho de `roteiro.md` do pacote e peça que ele siga as etapas na ordem.",

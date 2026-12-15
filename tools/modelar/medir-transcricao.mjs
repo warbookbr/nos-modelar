@@ -469,7 +469,10 @@ export function eventosDaTranscricao(jsonl) {
         if (vistos.has(b.id)) continue;
         vistos.add(b.id);
         if (b.name === 'Bash') eventos.push({ tipo: 'comando', valor: expandirVariaveis(b.input?.command ?? '') });
-        else if (ESCRITAS.has(b.name)) eventos.push({ tipo: 'arquivo', valor: b.input?.file_path ?? '' });
+        else if (ESCRITAS.has(b.name)) {
+          const i = b.input ?? {};
+          eventos.push({ tipo: 'arquivo', valor: i.file_path ?? '', conteudo: [i.content, i.new_string, i.new_source].filter((x) => typeof x === 'string').join('\n') });
+        }
         else if (b.name === 'Read') {
           const valor = b.input?.file_path ?? '';
           const nome = valor.split('/').pop();
@@ -487,14 +490,16 @@ export function eventosDaTranscricao(jsonl) {
   return eventos;
 }
 
-const TIPOS_DE_SINAL = ['comando', 'arquivo', 'leitura', 'texto', 'fim'];
+/* `escrita` casa o caminho e o conteúdo escrito por Write ou Edit (caminho, quebra de linha, conteúdo), para a proibição que só se vê
+   no que o agente grava, como subir uma tolerância no arquivo de regiões. */
+const TIPOS_DE_SINAL = ['comando', 'arquivo', 'leitura', 'texto', 'fim', 'escrita'];
 
 /* O índice do primeiro evento que casa com o sinal, ou -1. */
 export function ondeAparece(sinal, eventos) {
   const re = new RegExp(sinal.padrao);
   const produzido = sinal.tipo === 'leitura' && typeof sinal.produzidoPor === 'string' ? new RegExp(sinal.produzidoPor) : null;
-  const casa = (e) => re.test(e.valor) || (produzido !== null && (e.comandos ?? []).some((c) => produzido.test(c)));
-  return eventos.findIndex((e) => (sinal.tipo === 'fim' ? e.fim === true : e.tipo === sinal.tipo) && casa(e));
+  const casa = (e) => (sinal.tipo === 'escrita' ? re.test(`${e.valor}\n${e.conteudo ?? ''}`) : re.test(e.valor)) || (produzido !== null && (e.comandos ?? []).some((c) => produzido.test(c)));
+  return eventos.findIndex((e) => (sinal.tipo === 'fim' ? e.fim === true : sinal.tipo === 'escrita' ? e.tipo === 'arquivo' : e.tipo === sinal.tipo) && casa(e));
 }
 
 const LEITORES = /(?:^|[\s;&|(])(cat|sed|head|tail|less|more|awk|grep)\s/;

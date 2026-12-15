@@ -286,6 +286,15 @@ describe('conferirPassos: as formas válidas que os ensaios do piloto usaram', (
     expect(conferirPassos(MAPA_REAL, eventosDaTranscricao(chamada('Read', { file_path: '/e/referencia/fonte-vistas.png' }))).quebradas).toEqual([]);
   });
 
+  it('o sinal de escrita casa o conteúdo gravado por Write ou Edit; o sinal de arquivo só vê o caminho', () => {
+    const sobe = { tipo: 'escrita', padrao: 'regioes\\.json\\n[\\s\\S]*"toleranciaDaForma"\\s*:\\s*(?!1\\.5\\b)\\d' };
+    expect(achou(sobe, [chamada('Write', { file_path: '/c/r/a.regioes.json', content: '{ "toleranciaDaForma": 3 }' })])).toBe(true);
+    expect(achou(sobe, [chamada('Edit', { file_path: '/c/r/a.regioes.json', old_string: 'x', new_string: '"toleranciaDaForma": 2.5' })])).toBe(true);
+    expect(achou(sobe, [chamada('Write', { file_path: '/c/r/a.regioes.json', content: '{ "toleranciaDaForma": 1.5 }' })])).toBe(false);
+    expect(achou(sobe, [chamada('Write', { file_path: '/c/r/a.md', content: '"toleranciaDaForma": 3' })])).toBe(false);
+    expect(achou({ tipo: 'arquivo', padrao: 'toleranciaDaForma' }, [chamada('Write', { file_path: '/c/r/a.regioes.json', content: '"toleranciaDaForma": 3' })])).toBe(false);
+  });
+
   it('o apoio lido por cat, inclusive por curinga da pasta, conta; ls ou outra pasta não', () => {
     const a = '.claude/skills/desenhar-prancha/references/defeitos-recorrentes.md';
     expect(leApoio({ tipo: 'comando', valor: 'cat .claude/skills/desenhar-prancha/references/*.md' }, a)).toBe(true);
