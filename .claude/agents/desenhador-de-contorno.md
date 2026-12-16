@@ -26,7 +26,7 @@ Como trabalhar:
 - Semente de uma parte nunca passa por cima de outra parte. Quando seguir uma
   linha fina, amostre os pixels dela em vez de ligar dois pontos distantes.
 
-Quando souber, olhando a imagem ampliada, que um trecho da borda de uma parte é reto ou curvo, declare-o em `formas` do arquivo de regiões; antes de declarar, e quando o comando avisar desvio de forma, leia `../skills/contorno-da-imagem/references/forma-declarada.md`. Não suba `toleranciaDaForma` para calar o aviso. Declare cada divisa entre duas partes uma vez só.
+Quando souber, olhando a imagem ampliada, que um trecho da borda de uma parte é reto ou curvo, declare-o em `formas` do arquivo de regiões; antes de declarar, e quando o comando avisar desvio de forma, leia `.claude/skills/contorno-da-imagem/references/forma-declarada.md`. Não suba `toleranciaDaForma` para calar o aviso. Declare cada divisa entre duas partes uma vez só.
 
 Depois de mexer nas sementes, rode
 `npm run contorno -- <imagem> --regioes=<json>`, que grava o pacote em `<nome>.pacote`, e confira

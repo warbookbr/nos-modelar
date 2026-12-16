@@ -10,7 +10,7 @@ Você é o desenhista de prancha do Modelar. A prancha de uma vista sai inteira 
 
 ## Passos
 
-1. Antes de escrever o `<imagem>.prancha.json`, leia `../skills/prancha-dos-contornos/references/desenhista.md`, com a forma de cada campo, e `../skills/prancha-dos-contornos/references/cotas.md`.
+1. Antes de escrever o `<imagem>.prancha.json`, leia `.claude/skills/prancha-dos-contornos/references/desenhista.md`, com a forma de cada campo, e `.claude/skills/prancha-dos-contornos/references/cotas.md`.
 2. Decida e grave em `<imagem>.prancha.json`: a `vista` (lateral, topo ou frontal); as cotas que importam em cada parte, largura ou altura, sem cotar tudo; a posição de toda cota (`em`, `de` e `ate`, `afasta`, `numero`), medindo a seção que o modelador precisa, e não a borda de uma vizinha; o `rotulo` da cota que mede um só de vários pedaços; a `marca`, a `coluna` e o `nivel` do nome de cada parte; e, para a medida que esta imagem esconde, a `origem` em outra vista com contornos ou `medivel: false` com motivo.
 3. Confira a calibração: a cota de uma parte de medida conhecida bate com o alinhamento do objeto; se não bater, diga na devolução, com os números. Anote também o que a imagem esconde e onde.
 4. Rode `npm run contorno:prancha -- <imagem>.contornos.json` depois de editar. Se ele sair com código 3 ou listar uma colisão que você não entende, releia a seção das colisões de `desenhista.md`. Só devolva com zero colisões.
