@@ -579,7 +579,7 @@
 
 - `ENSAIO-ALINHAR-E-LACO.md` — Prova das skills `alinhar-modelagem` e `laco-de-modelagem`: a preparação
 - `ENSAIO-CONTORNO-DA-IMAGEM.md` — Ensaio da skill `contorno-da-imagem`: a preparação
-- `ENSAIO-PRANCHA-E-AUDITORIAS.md` — Ensaios das skills `prancha-dos-contornos`, `auditar-peca` e `auditar-montagem`: a preparação
+- `ENSAIO-PRANCHA-E-AUDITORIAS.md` — Ensaios das skills `prancha-dos-contornos`, `auditar-peca` e `auditar-montagem`: preparação e resultados
 - `ENSAIOS.md` — A tarefa do ensaio pareado de cada arquivo
 - `PILOTO-DESENHAR-PRANCHA.md` — Piloto da skill `desenhar-prancha`: a preparação do ensaio pareado
 - `README.md` — Instruções curtas: a medida de partida
