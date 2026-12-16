@@ -67,7 +67,7 @@
    "texto": "Os casos que mostraram cada regra deste papel estão em [`casos-do-modelador.md`](../skills/criar-peca/references/casos-do-modelador.md), para consulta; a regra fica aqui.",
    "tipo": "porque",
    "destino": "corpo",
-   "trecho": "Se uma regra parecer arbitrária, leia `../skills/criar-peca/references/casos-do-modelador.md`."
+   "trecho": "Se uma regra parecer arbitrária, leia `.claude/skills/criar-peca/references/casos-do-modelador.md`."
   },
   {
    "texto": "- **plano** — o `PLANO` da receita: objeto, imagens de referência, a medida que dá a escala, as partes com nome, forma e técnica, e os critérios que reprovam este objeto;",
@@ -251,7 +251,7 @@
    "texto": "Para pôr a vista da peça ao lado da foto, conferir se a receita gera sem recusa, refazer a saída da bancada ou isolar uma cópia de parte repetida, use os comandos de [`comparar-com-a-referencia.md`](../skills/criar-peca/references/comparar-com-a-referencia.md):",
    "tipo": "passo",
    "destino": "corpo",
-   "trecho": "Antes de pôr a vista ao lado da foto ou escrever script de imagem, abra `../skills/criar-peca/references/comparar-com-a-referencia.md`."
+   "trecho": "Antes de pôr a vista ao lado da foto ou escrever script de imagem, abra `.claude/skills/criar-peca/references/comparar-com-a-referencia.md`."
   },
   {
    "texto": "`node tools/modelar/prancha-de-referencia.mjs <peça> --foto=... --regua=...`, com `--regiao`, `--vistas`, `--parte`, `--copia` e `--espelhar` conforme o caso;",
