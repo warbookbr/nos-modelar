@@ -53,20 +53,18 @@ export const TETOS = {
   '.claude/agents/implementador.md': 385,
 };
 
-/* Onde mora o apoio de cada corpo: a pasta da skill, e, para o agente, a da skill que ele aplica. */
+/* Onde mora o apoio de cada corpo: a pasta da skill, e, para o agente, a da skill que ele aplica. As regras comuns não aplicam skill e
+   têm pasta própria, fora de `.claude/agents/`, onde todo `.md` vira definição de agente. */
 export const PASTA_DO_APOIO = {
   '.claude/agents/modelador.md': '.claude/skills/criar-peca',
   '.claude/agents/desenhista-de-prancha.md': '.claude/skills/prancha-dos-contornos',
   '.claude/agents/desenhador-de-contorno.md': '.claude/skills/contorno-da-imagem',
+  '.claude/REGRAS-DOS-AGENTES.md': '.claude/regras-dos-agentes',
 };
 
-/* Os apoios que hoje são apontados sem a frase de quando abri-los, todos em arquivos que só passam a este plano na fatia 6. A lista só
+/* Os apoios apontados sem a frase de quando abri-los. A lista esvaziou na fatia 6, quando os corpos que os apontavam passaram a este plano, e só
    encolhe: o apoio que passa a ser apontado com a situação tem de sair dela, e o gate reprova a entrada que já não falha. */
-export const APONTAMENTOS_PENDENTES = [
-  '.claude/skills/criar-peca/references/casos-do-modelador.md',
-  '.claude/skills/criar-peca/references/eletronica.md',
-  '.claude/skills/criar-peca/references/operacoes-procedurais.md',
-];
+export const APONTAMENTOS_PENDENTES = [];
 
 export const TIPOS = ['passo', 'ordem', 'proibicao', 'formato', 'parada', 'exemplo', 'caso', 'historia', 'porque'];
 export const TIPOS_DO_CORPO = ['passo', 'ordem', 'proibicao', 'formato', 'parada'];

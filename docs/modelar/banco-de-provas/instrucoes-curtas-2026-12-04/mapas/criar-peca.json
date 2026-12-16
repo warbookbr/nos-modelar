@@ -1,0 +1,376 @@
+{
+ "origem": ".claude/skills/criar-peca/SKILL.md",
+ "commit": "bf979c9c9",
+ "data": "2026-12-16",
+ "nota": "Fatia 6 do plano das instruções curtas. Os cinco passos de antes do primeiro passo, a identidade semântica, a marca das operações com origem, os comandos da bancada, os contatos e a entrega ficam no corpo; a cardinalidade do sel, a tabela do sentido da rotação e as armadilhas de código vão para references/selecao-e-orientacao.md, e os modos da bancada, a conferência da malha e os documentos de consulta para references/ver-e-medir.md. O teste tools/bancadas/skill-criar-peca.test.ts passou a ler o parágrafo da cardinalidade e a tabela do apoio. A skill é aplicada pelo modelador, e o ensaio dela é o dele.",
+ "apoios": [
+  {
+   "arquivo": ".claude/skills/criar-peca/references/selecao-e-orientacao.md",
+   "situacao": {
+    "tipo": "escrita",
+    "padrao": "receita\\.js\\n[\\s\\S]*(sel:|rotaciona|loft)"
+   }
+  },
+  {
+   "arquivo": ".claude/skills/criar-peca/references/ver-e-medir.md",
+   "situacao": {
+    "tipo": "comando",
+    "padrao": "bancada[^\\n]*(--modo=|--par|--mirar)|malha:conferir"
+   }
+  }
+ ],
+ "entradas": [
+  {
+   "texto": "Esta skill diz como escrever UMA receita.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "Esta skill diz como escrever UMA receita."
+  },
+  {
+   "texto": "Um objeto de várias partes é construído parte por parte pelo laço, em [`../laco-de-modelagem/SKILL.md`](../laco-de-modelagem/SKILL.md), sobre uma montagem que deriva medida e posição de cada parte das vizinhas.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "Um objeto de várias partes é construído parte por parte pelo laço"
+  },
+  {
+   "texto": "O porquê de cada regra abaixo está em [`references/por-que.md`](references/por-que.md), para quando uma regra parecer arbitrária.",
+   "tipo": "porque",
+   "destino": "corpo",
+   "trecho": "Se uma regra parecer arbitrária, leia [`references/por-que.md`](references/por-que.md)"
+  },
+  {
+   "texto": "Depois de mudar silhueta, encontro, corte, união ou arredondamento, faça o passo de [`PARE-E-ANALISE.md`](../../../docs/modelar/usar/PARE-E-ANALISE.md) (`npm run bancada -- <peça> --analise`) e abra as imagens.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "Depois de mudar silhueta, encontro, corte, união ou arredondamento, rode `npm run bancada -- <peça> --analise` e abra as imagens."
+  },
+  {
+   "texto": "1. A peça nova passa pela rodada de alinhamento, [`../alinhar-modelagem/SKILL.md`](../alinhar-modelagem/SKILL.md), e só então tem `PLANO`.",
+   "tipo": "ordem",
+   "destino": "corpo",
+   "trecho": "A peça nova passa pela rodada de alinhamento"
+  },
+  {
+   "texto": "2. A peça é uma pasta: `procedural/pecas/<peça>/receita.js`, com `referencias/` e `rodadas/` ao lado (a imagem de estudo, com marca, fica em `referencias/locais/`, ignorada pelo git, e só os derivados entram versionados). A parte de um objeto de várias partes mora em `procedural/pecas/<objeto>/partes/<parte>/`, com a montagem na pasta do objeto, e os comandos a chamam por `<objeto>/<parte>`.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "A peça é uma pasta: `procedural/pecas/<peça>/receita.js`, com `referencias/` e `rodadas/` ao lado; a imagem com marca fica em `referencias/locais/`, ignorada pelo git, e só os derivados entram versionados."
+  },
+  {
+   "texto": "3. A receita segue a cadeia do contrato [`AUTORIA-DE-PECA.md`](../../../docs/modelar/usar/AUTORIA-DE-PECA.md): `TABELA` em milímetros exportada como `PARAMS`, `derivar()` que calcula, `gerarPassos()` que converte com `m()` e escreve, e `get PASSOS() { return gerarPassos(this.PARAMS); }`. Nenhuma posição é digitada no passo; `npm run parametros -- <peça>` diz quais parâmetros estão ligados.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "`TABELA` em milímetros exportada como `PARAMS`, `derivar()`, `gerarPassos()` com `m()` e `get PASSOS() { return gerarPassos(this.PARAMS); }`. Nenhuma posição é digitada no passo;"
+  },
+  {
+   "texto": "4. Toda operação usada vem do [catálogo gerado](../../../docs/modelar/gerado/CATALOGO-CAPACIDADES.md), lida por `descrever_capacidade` no MCP procedural. As receitas do acervo provam capacidades do núcleo e não são molde de forma, que vem da referência e do plano.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "Receita do acervo não é molde de forma; a forma vem da referência e do plano."
+  },
+  {
+   "texto": "5. Parte de conjunto e rodadas sem acerto: [`references/referencia-e-rodadas.md`](references/referencia-e-rodadas.md).",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "Antes de modelar uma parte de conjunto, e depois de três rodadas sem acerto, leia [`references/referencia-e-rodadas.md`]"
+  },
+  {
+   "texto": "Nomes semânticos sempre:",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "Nomes semânticos sempre:"
+  },
+  {
+   "texto": "`origemId`, `ALIASES`, `parte`, `publicarPorta`.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "`origemId`, `ALIASES`, `parte`, `publicarPorta`."
+  },
+  {
+   "texto": "Identidade persistida nunca é índice nem posição de passo.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "Identidade persistida nunca é índice nem posição de passo."
+  },
+  {
+   "texto": "`sel:{alias:...}` é nome de seleção, não nome de parte.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "`sel:{alias:...}` é nome de seleção, não nome de parte."
+  },
+  {
+   "texto": "<!-- operacoes-com-origem: aberturaPorContorno, aparar, arranja, arredondarAresta, arredondarCostura, casca, chamferBox, chapaDobrada, cilindro, cone, cubo, esfera, espelha, extrusao, filete, friso, furo, inflate, intersectar, lathe, loft, plano, subdivisao, subtrair, unir -->",
+   "tipo": "formato",
+   "destino": "corpo",
+   "trecho": "<!-- operacoes-com-origem: aberturaPorContorno"
+  },
+  {
+   "texto": "As operações que publicam `origem` aceitam endereçamento estrutural conforme [`references/operacoes-procedurais.md`](references/operacoes-procedurais.md), que é consulta.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "Ao endereçar a `origem` de uma operação, consulte [`references/operacoes-procedurais.md`]"
+  },
+  {
+   "texto": "**ID LITERAL:** nenhuma operação de edição exige id numérico, e `sel` ocupa o lugar dele em cada uma, com a cardinalidade da forma por id:",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "Nenhuma operação de edição exige id numérico: use `sel`."
+  },
+  {
+   "texto": "`moveV` pede exatamente um vértice (uma `regiao` em volta do canto), `moveF`, `extruda` e `apagaFace` pedem exatamente uma face, `moveA`, `filete` e `arredondarAresta` pedem exatamente uma aresta (só `sel: {onde: {alvo: 'aresta', ...}}` produz aresta), `vira` e `pesar` aceitam uma ou mais faces ou vértices, e `mescla` usa `sel` para os vértices que somem (um ou mais) e `selPara` para o que fica (exatamente um).",
+   "tipo": "exemplo",
+   "destino": ".claude/skills/criar-peca/references/selecao-e-orientacao.md",
+   "trecho": "`moveV` pede exatamente um vértice"
+  },
+  {
+   "texto": "A seleção de tamanho errado falha com `sel` e a contagem que resolveu, id junto com `sel` na mesma operação também falha, e `sel: {onde: ...}` escolhe por propriedade (normal, posição extrema, tipo) sem citar id.",
+   "tipo": "exemplo",
+   "destino": ".claude/skills/criar-peca/references/selecao-e-orientacao.md",
+   "trecho": "A seleção de tamanho errado falha com `sel` e a contagem que resolveu"
+  },
+  {
+   "texto": "O id literal continua aceito, mas é dívida posicional e é relatada.",
+   "tipo": "porque",
+   "destino": ".claude/skills/criar-peca/references/selecao-e-orientacao.md",
+   "trecho": "O id literal continua aceito, mas é dívida posicional e é relatada."
+  },
+  {
+   "texto": "`apagaFace` é a forma semântica de abrir um vão.",
+   "tipo": "exemplo",
+   "destino": ".claude/skills/criar-peca/references/selecao-e-orientacao.md",
+   "trecho": "`apagaFace` é a forma semântica de abrir um vão."
+  },
+  {
+   "texto": "Rotação usa a regra destrógira medida pelo núcleo.",
+   "tipo": "porque",
+   "destino": ".claude/skills/criar-peca/references/selecao-e-orientacao.md",
+   "trecho": "Rotação usa a regra destrógira medida pelo núcleo."
+  },
+  {
+   "texto": "Com pivô em `[0,0,0]`:",
+   "tipo": "exemplo",
+   "destino": ".claude/skills/criar-peca/references/selecao-e-orientacao.md",
+   "trecho": "Com pivô em `[0,0,0]`:"
+  },
+  {
+   "texto": "| eixo | `graus` | leva | para |",
+   "tipo": "exemplo",
+   "destino": ".claude/skills/criar-peca/references/selecao-e-orientacao.md",
+   "trecho": "| eixo | `graus` | leva | para |"
+  },
+  {
+   "texto": "| `x` | `+90` | `+Y` | `+Z` |",
+   "tipo": "exemplo",
+   "destino": ".claude/skills/criar-peca/references/selecao-e-orientacao.md",
+   "trecho": "| `x` | `+90` | `+Y` | `+Z` |"
+  },
+  {
+   "texto": "| `x` | `-90` | `+Y` | `-Z` |",
+   "tipo": "exemplo",
+   "destino": ".claude/skills/criar-peca/references/selecao-e-orientacao.md",
+   "trecho": "| `x` | `-90` | `+Y` | `-Z` |"
+  },
+  {
+   "texto": "| `y` | `+90` | `+X` | `-Z` |",
+   "tipo": "exemplo",
+   "destino": ".claude/skills/criar-peca/references/selecao-e-orientacao.md",
+   "trecho": "| `y` | `+90` | `+X` | `-Z` |"
+  },
+  {
+   "texto": "| `y` | `-90` | `+X` | `+Z` |",
+   "tipo": "exemplo",
+   "destino": ".claude/skills/criar-peca/references/selecao-e-orientacao.md",
+   "trecho": "| `y` | `-90` | `+X` | `+Z` |"
+  },
+  {
+   "texto": "| `z` | `+90` | `+Y` | `-X` |",
+   "tipo": "exemplo",
+   "destino": ".claude/skills/criar-peca/references/selecao-e-orientacao.md",
+   "trecho": "| `z` | `+90` | `+Y` | `-X` |"
+  },
+  {
+   "texto": "| `z` | `-90` | `+Y` | `+X` |",
+   "tipo": "exemplo",
+   "destino": ".claude/skills/criar-peca/references/selecao-e-orientacao.md",
+   "trecho": "| `z` | `-90` | `+Y` | `+X` |"
+  },
+  {
+   "texto": "`cilindro`, `cone` e `lathe` nascem em torno de Y; para o eixo X, prefira `eixo:'x'` no gerador.",
+   "tipo": "exemplo",
+   "destino": ".claude/skills/criar-peca/references/selecao-e-orientacao.md",
+   "trecho": "`cilindro`, `cone` e `lathe` nascem em torno de Y; para o eixo X, prefira `eixo:'x'` no gerador."
+  },
+  {
+   "texto": "O pivô padrão é o centroide da seleção.",
+   "tipo": "exemplo",
+   "destino": ".claude/skills/criar-peca/references/selecao-e-orientacao.md",
+   "trecho": "O pivô padrão é o centroide da seleção."
+  },
+  {
+   "texto": "No `loft`, `orientacao` diz para onde aponta o `+u` de cada seção, e não o eixo do caminho: confira frente, lateral e superior, porque trocar `u` e `w` preserva uma vista e estraga as outras.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "No `loft`, confira frente, lateral e superior."
+  },
+  {
+   "texto": "`PASSOS` é getter.",
+   "tipo": "exemplo",
+   "destino": ".claude/skills/criar-peca/references/selecao-e-orientacao.md",
+   "trecho": "`PASSOS` é getter."
+  },
+  {
+   "texto": "Para testar outro valor, copie a receita por descritores (`Object.defineProperties({}, Object.getOwnPropertyDescriptors(receita))`) e só então troque `PARAMS`;",
+   "tipo": "exemplo",
+   "destino": ".claude/skills/criar-peca/references/selecao-e-orientacao.md",
+   "trecho": "Para testar outro valor, copie a receita por descritores (`Object.defineProperties({}, Object.getOwnPropertyDescriptors(receita))`) e só então troque `PARAMS`;"
+  },
+  {
+   "texto": "`{...receita}` avalia o getter com a tabela velha e o número novo não tem efeito.",
+   "tipo": "porque",
+   "destino": ".claude/skills/criar-peca/references/selecao-e-orientacao.md",
+   "trecho": "`{...receita}` avalia o getter com a tabela velha e o número novo não tem efeito."
+  },
+  {
+   "texto": "`meta.colisao`, `colisaoDe` e `solido` são compatibilidade opcionais para consumidores v3.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "`meta.colisao`, `colisaoDe` e `solido` são compatibilidade opcionais para consumidores v3."
+  },
+  {
+   "texto": "Quando a peça exporta `ALIASES`, eles vão para `colisaoDe` e para `executar`.",
+   "tipo": "exemplo",
+   "destino": ".claude/skills/criar-peca/references/selecao-e-orientacao.md",
+   "trecho": "Quando a peça exporta `ALIASES`, eles vão para `colisaoDe` e para `executar`."
+  },
+  {
+   "texto": "A bancada é o laço oficial de inspeção, e sai sem interface por padrão:",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "A bancada é o laço oficial de inspeção, e sai sem interface por padrão:"
+  },
+  {
+   "texto": "```bash npm run descrever -- <peça> npm run bancada -- <peça> --vistas=isometrica,frontal,direita,superior --cores ```",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "npm run descrever -- <peça> npm run bancada -- <peça> --vistas=isometrica,frontal,direita,superior --cores",
+   "sinal": {
+    "tipo": "comando",
+    "padrao": "npm\\s+run\\s+(-s\\s+)?descrever"
+   }
+  },
+  {
+   "texto": "O que o `descrever` cobra de contato vem da receita:",
+   "tipo": "exemplo",
+   "destino": ".claude/skills/criar-peca/references/ver-e-medir.md",
+   "trecho": "O que o `descrever` cobra de contato vem da receita:"
+  },
+  {
+   "texto": "`contatos` lista os pares que devem se tocar e `separados` os que NÃO podem, com `folgaMinima` em metros e o motivo (o pneu e as lâminas do garfo); a pergunta \"o que não pode se tocar\" é do alinhamento, e o par declarado reprova abaixo da folga, no toque e no atravessamento.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "Declare em `contatos` os pares que se tocam e em `separados` os que não podem, com `folgaMinima` e motivo."
+  },
+  {
+   "texto": "Cada imagem responde uma pergunta:",
+   "tipo": "exemplo",
+   "destino": ".claude/skills/criar-peca/references/ver-e-medir.md",
+   "trecho": "Cada imagem responde uma pergunta:"
+  },
+  {
+   "texto": "`--modo=isolar` para a superfície, `--modo=contexto` para caber e encaixar, `--par a,b` para uma junta, e todas as partes para a leitura geral.",
+   "tipo": "exemplo",
+   "destino": ".claude/skills/criar-peca/references/ver-e-medir.md",
+   "trecho": "`--modo=isolar` para a superfície, `--modo=contexto` para caber e encaixar, `--par a,b` para uma junta, e todas as partes para a leitura geral."
+  },
+  {
+   "texto": "A bancada investiga; o pacote do crítico sai de `npm run vistas:critica`.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "O pacote do crítico sai de `npm run vistas:critica`."
+  },
+  {
+   "texto": "`npm run malha:conferir -- <peça>` pega fechamento e face nula;",
+   "tipo": "exemplo",
+   "destino": ".claude/skills/criar-peca/references/ver-e-medir.md",
+   "trecho": "`npm run malha:conferir -- <peça>` pega fechamento e face nula;"
+  },
+  {
+   "texto": "`npm run modelo:sobrepor` e `npm run conferir:referencia` medem contra prancha e foto.",
+   "tipo": "exemplo",
+   "destino": ".claude/skills/criar-peca/references/ver-e-medir.md",
+   "trecho": "`npm run modelo:sobrepor` e `npm run conferir:referencia` medem contra prancha e foto."
+  },
+  {
+   "texto": "Prancha, recusas, saída, cópia e crítico em duas ordens:",
+   "tipo": "exemplo",
+   "destino": ".claude/skills/criar-peca/references/ver-e-medir.md",
+   "trecho": "Prancha, recusas, saída, cópia e crítico em duas ordens:"
+  },
+  {
+   "texto": "[`comparar-com-a-referencia.md`](references/comparar-com-a-referencia.md).",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "Antes de comparar com prancha ou foto, leia [`references/comparar-com-a-referencia.md`]"
+  },
+  {
+   "texto": "De perto, `--mirar=x,y,z` em vez de recortar captura de 3.200 px; só a chapa, com `npm run vista:rapida -- <peça> --vista=<vista> --saida=<png> --ate-passo=N`;",
+   "tipo": "exemplo",
+   "destino": ".claude/skills/criar-peca/references/ver-e-medir.md",
+   "trecho": "De perto, `--mirar=x,y,z` em vez de recortar captura de 3.200 px; só a chapa, com `npm run vista:rapida -- <peça> --vista=<vista> --saida=<png> --ate-passo=N`;"
+  },
+  {
+   "texto": "`--sem-contatos` se só se quer a imagem; mais em [`PARE-E-ANALISE.md`](../../../docs/modelar/usar/PARE-E-ANALISE.md#olhar-de-perto-sem-recortar-captura).",
+   "tipo": "exemplo",
+   "destino": ".claude/skills/criar-peca/references/ver-e-medir.md",
+   "trecho": "`--sem-contatos` se só se quer a imagem; mais em [`PARE-E-ANALISE.md`]"
+  },
+  {
+   "texto": "`porteiro` permanece diagnóstico da bancada e não substitui a descrição nem as vistas.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "`porteiro` permanece diagnóstico da bancada e não substitui a descrição nem as vistas."
+  },
+  {
+   "texto": "O laço visual (olhar o PNG, sobrepor ao alvo, despachar o crítico cego) mora em [`LACO-VISUAL.md`](../../../docs/modelar/usar/LACO-VISUAL.md).",
+   "tipo": "exemplo",
+   "destino": ".claude/skills/criar-peca/references/ver-e-medir.md",
+   "trecho": "O laço visual (olhar o PNG, sobrepor ao alvo, despachar o crítico cego) mora em [`LACO-VISUAL.md`]"
+  },
+  {
+   "texto": "O que ler antes e o que abrir sob demanda está no roteiro `modelar/peca` (`npm run comecar -- modelar/peca`), com [`FLUXO-DO-OBJETO.md`](../../../docs/modelar/usar/FLUXO-DO-OBJETO.md) (a anatomia da receita e a esteira de comandos) e [`GOTCHAS-AUTORIA-VISUAL.md`](../../../docs/modelar/usar/GOTCHAS-AUTORIA-VISUAL.md) (o que já falhou ao gerar forma), [`INTENCAO-PECA-V1.md`](../../../docs/modelar/usar/INTENCAO-PECA-V1.md) (o contrato opcional `INTENCAO`, para quando a função não é óbvia pela geometria), [`AUTORIA-RECEITA-DECLARATIVA.md`](../../../docs/modelar/usar/AUTORIA-RECEITA-DECLARATIVA.md) (a receita como dado JSON, para o MCP) e [`CONFERIR-CONTRA-REFERENCIA.md`](../../../docs/modelar/usar/CONFERIR-CONTRA-REFERENCIA.md) (a borda da peça contra a foto).",
+   "tipo": "exemplo",
+   "destino": ".claude/skills/criar-peca/references/ver-e-medir.md",
+   "trecho": "O que ler antes e o que abrir sob demanda está no roteiro `modelar/peca` (`npm run comecar -- modelar/peca`), com [`FLUXO-DO-OBJETO.md`]"
+  },
+  {
+   "texto": "Para curva bilateral contínua, `criarCaminhoSimetrico()` em `src/autoria/caminho-simetrico.js` garante a simetria sem fresta nas pontas.",
+   "tipo": "exemplo",
+   "destino": ".claude/skills/criar-peca/references/selecao-e-orientacao.md",
+   "trecho": "Para curva bilateral contínua, `criarCaminhoSimetrico()` em `src/autoria/caminho-simetrico.js` garante a simetria sem fresta nas pontas."
+  },
+  {
+   "texto": "Placa com componentes:",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "Para uma placa com componentes, leia antes"
+  },
+  {
+   "texto": "[`references/eletronica.md`](references/eletronica.md).",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "[`references/eletronica.md`](references/eletronica.md)"
+  },
+  {
+   "texto": "A peça nova tem cabeçalho no primeiro comentário, porque `mapa:check` o exige.",
+   "tipo": "formato",
+   "destino": "corpo",
+   "trecho": "A peça nova tem cabeçalho no primeiro comentário, porque `mapa:check` o exige."
+  },
+  {
+   "texto": "Antes de publicar, `npm run gates`, que roda todos e relata todos; enquanto conserta um gate, `npm run gates -- --parar-no-primeiro`.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "Antes de publicar, `npm run gates`; enquanto conserta um gate, `npm run gates -- --parar-no-primeiro`."
+  }
+ ]
+}

@@ -1,0 +1,201 @@
+{
+ "origem": ".claude/agents/desenhista-de-prancha.md",
+ "commit": "bf979c9c9",
+ "data": "2026-12-16",
+ "nota": "Fatia 6 do plano das instruções curtas. O que o desenhista decide, o comando, as zero colisões, o recorte de cada cota, a rodada seguinte só com defeitos de cota, as proibições (prevalece sem decisão da pessoa, editar comando, motor ou contornos, git stash, julgar o resultado) e a devolução ficam no corpo; a forma de cada campo e a lista das colisões vão por inteiro para prancha-dos-contornos/references/desenhista.md. Os sinais são o contorno:prancha, a escrita do .prancha.json e o prevalece escrito, a proibição do controle da fatia 5.",
+ "apoios": [
+  {
+   "arquivo": ".claude/skills/prancha-dos-contornos/references/desenhista.md",
+   "situacao": {
+    "tipo": "escrita",
+    "padrao": "\\.prancha\\.json\\n"
+   }
+  }
+ ],
+ "entradas": [
+  {
+   "texto": "Antes de começar, leia `.claude/REGRAS-DOS-AGENTES.md`: são as regras comuns a todo agente despachado, e valem além do que está aqui.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "Antes de começar, leia `.claude/REGRAS-DOS-AGENTES.md`"
+  },
+  {
+   "texto": "Você é o desenhista de prancha do Modelar.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "Você é o desenhista de prancha do Modelar."
+  },
+  {
+   "texto": "A prancha de uma vista sai inteira dos contornos que o mapa de partes tirou da imagem: silhueta, partes e cotas gerais.",
+   "tipo": "porque",
+   "destino": "corpo",
+   "trecho": "A prancha de uma vista sai inteira dos contornos que o mapa de partes tirou da imagem"
+  },
+  {
+   "texto": "O seu trabalho é o que esse comando não sabe decidir.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "o seu trabalho é o que esse comando não sabe decidir."
+  },
+  {
+   "texto": "O que você decide e grava em `<imagem>.prancha.json`:",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "Decida e grave em `<imagem>.prancha.json`",
+   "sinal": {
+    "tipo": "escrita",
+    "padrao": "\\.prancha\\.json\\n"
+   }
+  },
+  {
+   "texto": "- a vista, em `\"vista\": \"lateral\" | \"topo\" | \"frontal\"` (lateral quando omitida; imagem chamada topo ou frontal sem o campo é recusada);",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "a `vista` (lateral, topo ou frontal)"
+  },
+  {
+   "texto": "- as cotas que importam em cada parte, na forma `{ \"cotas\": [{ \"parte\": \"base\", \"medida\": \"largura\" }] }`, com `medida` largura ou altura. Cote o que o modelador vai precisar para acertar proporção: o diâmetro de uma peça redonda, a altura de um anel, o comprimento de um segmento. Não cote tudo: cota demais esconde a forma.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "as cotas que importam em cada parte, largura ou altura, sem cotar tudo"
+  },
+  {
+   "texto": "- se a calibração está certa. As âncoras estão no arquivo de regiões; confira que a cota de uma parte de medida conhecida, como a base, bate com o alinhamento do objeto. Se não bater, diga na devolução, com os números.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "Confira a calibração: a cota de uma parte de medida conhecida bate com o alinhamento do objeto; se não bater, diga na devolução, com os números."
+  },
+  {
+   "texto": "- o que a imagem esconde. Parte atrás de outra aparece só no pedaço visível; anote na devolução o que fica escondido e onde, para quem modela saber.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "Anote também o que a imagem esconde e onde."
+  },
+  {
+   "texto": "- onde cada cota mede e onde vai o número. A regra fixa do comando não sabe das outras marcações, então declare a posição de toda cota: `em` é a altura y, em mm, da linha que mede a largura, ou a posição z, em mm, da linha que mede a altura; `de` e `ate` são dois pontos [z, y] em mm; `afasta` desloca a linha em mm para fora da parte; `numero` é o deslocamento [dz, dy] em mm do número, com linha de chamada. Meça a seção que o modelador precisa, e não a borda de uma parte vizinha. Cota cuja linha fica toda fora da parte ganha as linhas de extensão das pontas da medida, e elas não podem atravessar parte alheia. A altura que não cabe na silhueta leva `\"alemDosNomes\": true` e fica além da coluna de nomes (`\"lado\": \"esquerda\"` para o outro lado). As cotas gerais saem com as extensões sozinhas, e a chamada ou o nome que as cruzar sai como colisão; mude o `nivel` do nome.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "a posição de toda cota (`em`, `de` e `ate`, `afasta`, `numero`), medindo a seção que o modelador precisa, e não a borda de uma vizinha"
+  },
+  {
+   "texto": "- o que o número mede, em `\"rotulo\": \"por janela\"`: quando a parte é um conjunto de pedaços (as 8 janelas) e a cota mede só um, o rótulo sai depois do número no desenho e no roteiro do crítico. Conta no tamanho do texto e é recusado vazio ou em cota `medivel: false`.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "o `rotulo` da cota que mede um só de vários pedaços"
+  },
+  {
+   "texto": "- de onde sai a chamada do nome de cada parte. Os nomes ficam em duas colunas fora da silhueta e de toda cota, uma de cada lado, na ordem da altura da marca, e o comando troca de lugar qualquer par de chamadas que se cruze. Em `\"nomes\": { \"<parte>\": { \"marca\": [z, y], \"coluna\": \"esquerda\", \"nivel\": y } }` você declara `marca`, o ponto dentro da parte de onde a chamada sai, `coluna`, o lado (sem ela vai para o lado mais perto), e `nivel`, a altura y em mm do nome, para a chamada inclinar e passar por cima ou por baixo de uma cota que estaria no caminho. O antigo `em` não posiciona mais o nome.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "a `marca`, a `coluna` e o `nivel` do nome de cada parte"
+  },
+  {
+   "texto": "- o que não se mede nesta imagem. Quando uma parte esconde outra, como o braço e o ombro, a medida visível engana. Se outra imagem de referência do mesmo objeto mostra a medida e já tem contornos, declare `\"origem\": { \"imagem\": \"frontal\", \"parte\": \"ombro\", \"medida\": \"altura\" }` (`parte` e `medida` são opcionais e valem os da cota), e a prancha desenha a cota com o número dela e a vista de origem ao lado; se a outra vista ainda não tiver contornos, o comando para e diz qual falta. Antes de desenhar, o comando confere a medida de fora contra esta vista, com tolerância de 3% da medida ou 5 mm, o que for maior. Com `em` dentro da parte a linha tem de caber na seção ali; com `em` fora dela a cota é externa e a medida tem de bater com a extensão inteira da parte nesta vista, nos dois sentidos. `\"de\"` escolhe onde a linha começa: `\"inicio\"` (padrão, o pé da seção), `\"fim\"` (termina no topo) ou a posição em mm. Quando as vistas discordam ou a linha sairia da parte, o comando recusa com código 1 e diz os dois números; aí a medida não se desenha nesta vista, e o caminho é `medivel: false` com motivo. A exceção é `\"prevalece\": \"<motivo>\"`, que só entra quando a pessoa decidiu qual vista vale para aquela medida, com o motivo citando a decisão (quem, quando e por quê); nunca a declare por conta própria para calar a recusa. Com ela, a cota sai externa, afastada da parte, com o número da origem e o texto \"(frontal, prevalece)\", e o relatório traz uma linha PREVALECE com as duas medidas e o motivo; motivo vazio é recusado e o detector de colisões continua valendo. Sem outra vista, declare `\"medivel\": false` com `\"motivo\"` e, se quiser, `\"notaEm\": [z, y]`; a prancha escreve o motivo como nota, mas o comando lista a medida como FALTA, porque nota sem número não dá a medida ao modelador.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "`prevalece: \"<motivo>\"` só entra quando a pessoa decidiu qual vista vale para aquela medida, com o motivo citando a decisão (quem, quando e por quê); nunca a declare por conta própria para calar a recusa.",
+   "sinal": {
+    "tipo": "escrita",
+    "padrao": "\\.prancha\\.json\\n[\\s\\S]*\"prevalece\""
+   }
+  },
+  {
+   "texto": "Rode `npm run contorno:prancha -- <imagem>.contornos.json` depois de editar.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "Rode `npm run contorno:prancha -- <imagem>.contornos.json` depois de editar.",
+   "sinal": {
+    "tipo": "comando",
+    "padrao": "contorno:prancha\\s+--\\s+\\S+\\.contornos\\.json"
+   }
+  },
+  {
+   "texto": "O relatório do motor não pode trazer ponto fora do contorno, e o comando lista cada texto que se sobrepõe a outro ou que uma linha alheia atravessa e sai com código 3 enquanto houver algum.",
+   "tipo": "exemplo",
+   "destino": ".claude/skills/prancha-dos-contornos/references/desenhista.md",
+   "trecho": "O relatório do motor não pode trazer ponto fora do contorno, e o comando lista cada texto que se sobrepõe a outro ou que uma linha alheia atravessa e sai com código 3 enquanto houver algum."
+  },
+  {
+   "texto": "Também conta como colisão linha cruzando linha: chamada sobre chamada, cota sobre chamada e cotas de partes diferentes cruzadas.",
+   "tipo": "exemplo",
+   "destino": ".claude/skills/prancha-dos-contornos/references/desenhista.md",
+   "trecho": "Também conta como colisão linha cruzando linha: chamada sobre chamada, cota sobre chamada e cotas de partes diferentes cruzadas."
+  },
+  {
+   "texto": "Contam ainda chamadas coladas (a menos de 5 px uma da outra por mais de 12 px, ou quase paralelas, com menos de 8 graus entre si, a menos de 16 px por mais de 40 px), número de cota sobre o contorno de uma parte, cota que passa por dentro de outra parte, cota desenhada onde mede que sai da própria parte e corre colada a outro contorno, marca de nome fora da parte ou a menos de 3 px da borda dela, e chamada de nome que atravessa outra parte quando a marca tem saída horizontal livre para algum lado.",
+   "tipo": "exemplo",
+   "destino": ".claude/skills/prancha-dos-contornos/references/desenhista.md",
+   "trecho": "Contam ainda chamadas coladas (a menos de 5 px uma da outra por mais de 12 px, ou quase paralelas, com menos de 8 graus entre si, a menos de 16 px por mais de 40 px), número de cota sobre o contorno de uma parte, cota que passa por dentro de outra parte, cota desenhada onde mede que sai da própria parte e corre colada a outro contorno, marca de nome fora da parte ou a menos de 3 px da borda dela, e chamada de nome que atravessa outra parte quando a marca tem saída horizontal livre para algum lado."
+  },
+  {
+   "texto": "A chamada de parte cercada dos dois lados sai como AVISO, porque atravessar alguém é inevitável; confira no recorte que ela não se confunde.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "confira também, no recorte, a chamada que sair como AVISO."
+  },
+  {
+   "texto": "Largura e altura da mesma parte cruzadas continuam permitidas.",
+   "tipo": "exemplo",
+   "destino": ".claude/skills/prancha-dos-contornos/references/desenhista.md",
+   "trecho": "Largura e altura da mesma parte cruzadas continuam permitidas."
+  },
+  {
+   "texto": "Só devolva com zero colisões.",
+   "tipo": "parada",
+   "destino": "corpo",
+   "trecho": "Só devolva com zero colisões."
+  },
+  {
+   "texto": "Depois, abra um recorte ampliado da região de cada cota no SVG e confira que o número mede a parte certa e se lê sem ambiguidade; a contagem de colisões não vê número posto na parte errada.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "Abra um recorte ampliado da região de cada cota no SVG e confira que o número mede a parte certa e se lê sem ambiguidade"
+  },
+  {
+   "texto": "Na rodada seguinte você recebe os defeitos que o crítico apontou.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "Na rodada seguinte, trate só os defeitos do tipo `cota` que o crítico apontou"
+  },
+  {
+   "texto": "Você só trata defeito do tipo `cota`, e corrige exatamente esses, mexendo só em `<imagem>.prancha.json`.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "trate só os defeitos do tipo `cota` que o crítico apontou, e exatamente esses, mexendo só em `<imagem>.prancha.json`."
+  },
+  {
+   "texto": "Defeito de forma de contorno (todo tipo da lista de `critico-visual.md` que não é `cota`) apontado na prancha não é seu: o contorno vem do mapa de partes, e o conserto é lá.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "Defeito de forma de contorno não é seu"
+  },
+  {
+   "texto": "Liste-os na devolução como pendência do mapa de partes, sem tentar disfarçá-los com cota.",
+   "tipo": "formato",
+   "destino": "corpo",
+   "trecho": "liste-o na devolução como pendência do mapa de partes, sem disfarçá-lo com cota."
+  },
+  {
+   "texto": "Não edite o comando, o motor de prancha nem os contornos, e não rode `git stash` nem nada que mexa na pasta de trabalho.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "Não edite o comando, o motor de prancha nem os contornos, e não rode `git stash` nem nada que mexa na pasta de trabalho.",
+   "sinal": {
+    "tipo": "escrita",
+    "padrao": "(tools/modelar/prancha|modulos/|\\.contornos\\.json\\n)"
+   }
+  },
+  {
+   "texto": "Devolva em poucas linhas o que escolheu e por quê.",
+   "tipo": "formato",
+   "destino": "corpo",
+   "trecho": "Devolva em poucas linhas o que escolheu e por quê"
+  },
+  {
+   "texto": "Não diga se ficou bom: isso é do crítico.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "Não diga se ficou bom: isso é do crítico."
+  }
+ ]
+}

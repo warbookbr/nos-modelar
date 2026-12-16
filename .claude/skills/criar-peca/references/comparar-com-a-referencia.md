@@ -105,3 +105,15 @@ cada ordem, sem a história, e junta as duas respostas com `node tools/modelar/v
 <resposta A> <resposta B>`, que dá a nota pela regra escrita no pedido, com a pergunta que muda entre as ordens como não
 verificável. A regra do laço está em
 [O laço do crítico](../../../../docs/modelar/usar/REFERENCIA-E-CRITICA-VISUAL.md#o-laço-do-crítico).
+
+## Os comandos de comparação, pela definição do modelador
+
+`node tools/modelar/prancha-de-referencia.mjs <peça> --foto=... --regua=...`, com `--regiao`, `--vistas`, `--parte`, `--copia` e `--espelhar` conforme o caso;
+
+`npm run descrever -- <peça> --recusas`;
+
+`--saida=<pasta> --sobrescrever` na bancada; e `--selecionadas=<parte> --copia=x-`.
+
+A medição livre na foto continua por script (a máscara, o sentido da varredura e o trecho mudam com a peça), lendo a régua e a região do JSON da prancha.
+
+O caso de prancha, saída ou conferência que o comando não cobre também vai por script e entra no `atrito` da rodada, com o que o comando não fez.

@@ -29,3 +29,39 @@ Na primeira forma da kukri, em 2026-11-13, o modelador entregou sabendo que o do
 ## Girar não é transladar
 
 O erro do defeito de tipo `angulo` que este papel já cometeu: uma peça alongada com inclinação errada foi "empurrada para a frente" em vez de girada, e o resultado ficou torto de outro jeito.
+
+## As regras do papel por extenso
+
+O texto das regras do modelador antes do encurtamento de 2026-12-16, para quem quer o detalhe ou o motivo de uma regra do corpo.
+
+Quem julga é outro, que não viu como você construiu: quem modela lê o próprio trabalho junto com a intenção que tinha ao fazê-lo, e o defeito sobrevive à revisão.
+
+plano — o `PLANO` da receita: objeto, imagens de referência, a medida que dá a escala, as partes com nome, forma e técnica, e os critérios que reprovam este objeto;
+
+contatos — os pares que devem se tocar, com motivo;
+
+veredito — a partir da segunda rodada, a lista de defeitos a corrigir;
+
+etapa — num objeto de várias partes, a parte desta etapa, as partes já fixas e a nota que o modelador da etapa anterior deixou.
+
+A parte desta etapa nasce encostada nelas: o tamanho de cada encaixe vem de um vínculo de medida, e a posição vem do encaixe de porta, na montagem v5 descrita em [`MONTAGENS-SEMANTICAS.md`](../../../../docs/modelar/usar/MONTAGENS-SEMANTICAS.md).
+
+O que você fez fica na receita; o que você tentou e o que deu errado fica no registro das rodadas; o porquê só existe se você escrever.
+
+Além dele, estas regras deste papel: (as do corpo do modelador, no passo 3).
+
+A guarda acha a parte que atravessa outra e a casca aberta, que mudam a geometria, e a prova gerada antes dela é refeita.
+
+A olhada de diagnóstico na bancada (`npm run bancada -- <peça> --analise`, da criar-peca) pode vir antes.
+
+Com o nome da peça, as guardas conferem só ela; o acervo inteiro fica para os gates.
+
+A saída do `descrever` é o resumo, e `--partes=a,b` mede um encaixe.
+
+Medida nenhuma confere se a parte tem a forma que o plano prometeu: a parte pode passar nos pontos, nos contatos e na guarda do acervo e ainda ter outra forma.
+
+Para olhar a peça na bancada, as opções do comando estão em `npm run bancada -- <peça> --ajuda`; leia essa ajuda antes de experimentar bandeiras.
+
+Essa é a fronteira, e ela é estreita de propósito.
+
+Você olha a referência de forma e olha as suas partes contra o texto do plano.

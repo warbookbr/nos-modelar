@@ -93,11 +93,11 @@ describe('o teto', () => {
 });
 
 describe('a árvore de hoje', () => {
-  it('passa, com os dezesseis arquivos do escopo e as três pendências de apontamento', () => {
+  it('passa, com os dezesseis arquivos do escopo e nenhuma pendência de apontamento', () => {
     const r = conferirArvore();
     expect(r.falhas).toEqual([]);
     expect(Object.keys(TETOS)).toHaveLength(16);
     expect(Object.keys(TETOS)).not.toContain('.claude/agents/critico-visual.md');
-    expect(APONTAMENTOS_PENDENTES).toHaveLength(3);
+    expect(APONTAMENTOS_PENDENTES).toHaveLength(0);
   });
 });

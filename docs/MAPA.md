@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2756 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2765 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -30,6 +30,12 @@
 - `implementador.md` — Implementa mudanças delimitadas no Modelar, especialmente no núcleo procedural, receitas, bancada e validação, sempre provadas por medição. Use para um brief…
 - `modelador.md` — Escreve e corrige a receita procedural de UMA peça a partir do plano e, depois, do veredito de defeitos. Não julga o próprio resultado nem decide quando para…
 - `revisor-adversarial.md` — Revisor adversarial do Modelar: tenta quebrar mudanças de núcleo, formato salvo, autoria, montagem ou julgamento antes da integração. Use quando a mudança te…
+
+## .claude/regras-dos-agentes/
+
+- `atritos.md` — O atrito no diário do objeto
+- `medida-como-prova.md` — A medida usada como prova
+- `porque.md` — Por que as regras comuns dos agentes são assim
 
 ## .claude/skills/absorver-ajuste-da-bancada/
 
@@ -87,9 +93,13 @@
 - `casos-do-modelador.md` — Casos que mostraram as regras do modelador
 - `comparar-com-a-referencia.md` — Comparar com a referência por comando
 - `eletronica.md` — Placa de circuito e componentes eletrônicos
+- `entrega-do-modelador.md` — A entrega do modelador
 - `operacoes-procedurais.md` — Referência de operações procedurais
 - `por-que.md` — Por que cada regra da skill `criar-peca` existe
 - `referencia-e-rodadas.md` — Referência por medida e rodadas fora do laço
+- `responder-ao-veredito.md` — Responder ao veredito
+- `selecao-e-orientacao.md` — Seleção, orientação e armadilhas da receita
+- `ver-e-medir.md` — Ver e medir a peça
 
 ## .claude/skills/desenhar-prancha/
 
@@ -127,6 +137,7 @@
 ## .claude/skills/prancha-dos-contornos/references/
 
 - `cotas.md` — As cotas da prancha
+- `desenhista.md` — O desenhista de prancha: os campos e as colisões
 - `fechamento.md` — O aceite humano e a série nova
 - `vistas.md` — A vista da prancha
 
@@ -579,6 +590,7 @@
 
 - `ENSAIO-ALINHAR-E-LACO.md` — Prova das skills `alinhar-modelagem` e `laco-de-modelagem`: a preparação
 - `ENSAIO-CONTORNO-DA-IMAGEM.md` — Ensaio da skill `contorno-da-imagem`: a preparação
+- `ENSAIO-MODELADOR-E-HERDADOS.md` — Ensaio do modelador e prova dos arquivos herdados do plano de ferramentas: preparação
 - `ENSAIO-PRANCHA-E-AUDITORIAS.md` — Ensaios das skills `prancha-dos-contornos`, `auditar-peca` e `auditar-montagem`: preparação e resultados
 - `ENSAIOS.md` — A tarefa do ensaio pareado de cada arquivo
 - `PILOTO-DESENHAR-PRANCHA.md` — Piloto da skill `desenhar-prancha`: a preparação do ensaio pareado

@@ -136,7 +136,7 @@ Conferido no fim: Nada a conferir: pesquisa não muda o repositório, e o que de
 
 A peça é um caso de uma família que já existe, como aparelho, móvel, cadeira ou roda.
 
-Ler antes de começar, num orçamento de 16.500 bytes (linha de base de 62.482 bytes em 2026-10-08):
+Ler antes de começar, num orçamento de 11.900 bytes (linha de base de 62.482 bytes em 2026-10-08):
 
 - `CLAUDE.md`
 - `.claude/skills/criar-peca/SKILL.md`
@@ -186,7 +186,7 @@ Conferido no fim: A análise da bancada aberta e lida, o crítico visual sem con
 
 Nenhuma família serve, e a receita nova se escreve com as operações do motor.
 
-Ler antes de começar, num orçamento de 19.900 bytes (linha de base de 62.482 bytes em 2026-10-08):
+Ler antes de começar, num orçamento de 16.000 bytes (linha de base de 62.482 bytes em 2026-10-08):
 
 - `CLAUDE.md`
 - `.claude/skills/criar-peca/SKILL.md`
@@ -236,7 +236,7 @@ Conferido no fim: A análise da bancada aberta e lida, o crítico visual sem con
 
 Corrigir ou refinar uma peça que já está no acervo, ou absorver um ajuste feito na bancada.
 
-Ler antes de começar, num orçamento de 15.000 bytes (linha de base de 62.482 bytes em 2026-10-08):
+Ler antes de começar, num orçamento de 9.700 bytes (linha de base de 62.482 bytes em 2026-10-08):
 
 - `CLAUDE.md`
 - `.claude/skills/criar-peca/SKILL.md`

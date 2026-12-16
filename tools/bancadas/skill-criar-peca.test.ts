@@ -30,6 +30,9 @@ import { nucleo, OPERACOES_COM_ORIGEM } from '../../procedural/nucleo/entrada.js
 
 const SKILL = join(import.meta.dirname, '../../.claude/skills/criar-peca/SKILL.md');
 const texto = readFileSync(SKILL, 'utf8');
+/* O parágrafo da cardinalidade do `sel` e a tabela do sentido da rotação moram no apoio da skill, aberto antes da primeira seleção ou
+   rotação (fatia 6 do plano das instruções curtas); o resto que este teste cobra continua no corpo. */
+const SELECAO = readFileSync(join(import.meta.dirname, '../../.claude/skills/criar-peca/references/selecao-e-orientacao.md'), 'utf8');
 const OPERACOES_DOC = join(import.meta.dirname, '../../.claude/skills/criar-peca/references/operacoes-procedurais.md');
 const textoOperacoes = readFileSync(OPERACOES_DOC, 'utf8');
 const AUDITORIA = readFileSync(join(import.meta.dirname, '../../.claude/skills/auditar-peca/SKILL.md'), 'utf8');
@@ -78,8 +81,8 @@ function aceitaSel(op: string) {
 
 /* O parágrafo (bloco entre linhas em branco) que carrega a afirmação. */
 function paragrafoCom(marca: string) {
-  const p = texto.split(/\n\s*\n/).filter((b) => b.includes(marca));
-  expect(p.length, `esperava UM parágrafo com ${JSON.stringify(marca)} no SKILL.md, achei ${p.length}`).toBe(1);
+  const p = SELECAO.split(/\n\s*\n/).filter((b) => b.includes(marca));
+  expect(p.length, `esperava UM parágrafo com ${JSON.stringify(marca)} em references/selecao-e-orientacao.md, achei ${p.length}`).toBe(1);
   return p[0];
 }
 describe('SKILL criar-peca x núcleo — quem aceita `sel`', () => {
@@ -224,9 +227,9 @@ function paraOnde(eixo: string, graus: number, de: [number, number, number]) {
 
 /* Lê a tabela `| eixo | graus | leva | para |` da seção do sentido da rotação. */
 function tabelaDoSentido() {
-  const linhas = texto.split('\n');
+  const linhas = SELECAO.split('\n');
   const cabecalho = linhas.findIndex((l) => /^\|\s*eixo\s*\|\s*`graus`\s*\|\s*leva\s*\|\s*para\s*\|/.test(l));
-  expect(cabecalho, 'o SKILL.md não tem a tabela do SENTIDO da rotação (| eixo | `graus` | leva | para |)').toBeGreaterThan(-1);
+  expect(cabecalho, 'references/selecao-e-orientacao.md não tem a tabela do SENTIDO da rotação (| eixo | `graus` | leva | para |)').toBeGreaterThan(-1);
   const linhasDaTabela: { eixo: string; graus: number; de: string; para: string }[] = [];
   for (let i = cabecalho + 1; i < linhas.length; i++) {
     const l = linhas[i];

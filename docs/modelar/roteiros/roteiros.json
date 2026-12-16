@@ -396,7 +396,7 @@
       "lista": "familias",
       "passo": "Escolha a família e o perfil mais perto do pedido, escreva a receita que a chama com os parâmetros da TABELA e prove a peça na bancada.",
       "conferido": "A análise da bancada aberta e lida, o crítico visual sem contexto e npm run gates.",
-      "orcamentoBytes": 16500,
+      "orcamentoBytes": 11900,
       "linhaDeBase": {
         "bytes": 62482,
         "data": "2026-10-08"
@@ -526,7 +526,7 @@
       "lista": "operacoes",
       "passo": "Com peça nova, parta da forma de referência ou da medida (conversão, modelo de referência, imagem, prancha), combine o alvo pela skill alinhar-modelagem; depois escreva a receita pela skill criar-peca.",
       "conferido": "A análise da bancada aberta e lida, o crítico visual sem contexto e npm run gates.",
-      "orcamentoBytes": 19900,
+      "orcamentoBytes": 16000,
       "linhaDeBase": {
         "bytes": 62482,
         "data": "2026-10-08"
@@ -659,7 +659,7 @@
       "lista": "pecas",
       "passo": "Leia a receita da peça e o veredito ou o ajuste que pede a correção, mude a TABELA ou os passos e prove de novo na bancada.",
       "conferido": "A análise da bancada aberta e lida, o crítico visual sem contexto e npm run gates.",
-      "orcamentoBytes": 15000,
+      "orcamentoBytes": 9700,
       "linhaDeBase": {
         "bytes": 62482,
         "data": "2026-10-08"

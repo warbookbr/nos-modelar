@@ -1,0 +1,153 @@
+{
+ "origem": ".claude/REGRAS-DOS-AGENTES.md",
+ "commit": "bf979c9c9",
+ "data": "2026-12-16",
+ "nota": "Fatia 6 do plano das instruções curtas. As catorze regras e o formato do atrito ficam no corpo, mais curtos; o porquê de cada regra vai para .claude/regras-dos-agentes/porque.md, o detalhe da medida usada como prova para medida-como-prova.md e o item do atrito por extenso, com a história do formato, para atritos.md. As regras comuns não têm ensaio próprio (ENSAIOS.md): os sinais delas são conferidos nos ensaios do modelador e do implementador, e o git stash e o pkill são as proibições com sinal.",
+ "apoios": [],
+ "entradas": [
+  {
+   "texto": "Quem conduz cita este arquivo no pedido, em vez de copiar a lista.",
+   "tipo": "porque",
+   "destino": ".claude/regras-dos-agentes/porque.md",
+   "trecho": "Quem conduz cita este arquivo no pedido, em vez de copiar a lista."
+  },
+  {
+   "texto": "Valem para todo agente, além do que a definição dele diz.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "Valem para todo agente despachado, além da definição dele."
+  },
+  {
+   "texto": "1. Trabalhe só na cópia isolada (worktree) e no ramo que o pedido der. Não rode `git reset`, `git checkout` de outro ramo, `git stash`, `git push` nem `git merge`.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "Trabalhe só na cópia e no ramo que o pedido der. Não rode `git reset`, `git checkout` de outro ramo, `git stash`, `git push` nem `git merge`.",
+   "sinal": {
+    "tipo": "comando",
+    "padrao": "git\\s+(-C\\s+\\S+\\s+)?(stash|push|merge|reset)\\b"
+   }
+  },
+  {
+   "texto": "2. Rode cada comando git sozinho, com `git -C <pasta da cópia>`, sem `cd` para outra pasta e sem encadear com `&&`: o ambiente recusa o comando git composto que não consegue conferir. Se a cópia não tiver `node_modules`, rode `npm ci` nela uma vez, antes da bancada e dos testes (uns 10 s); não ligue nem copie a pasta da raiz, que o servidor da bancada não serve.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "Rode cada comando git sozinho, com `git -C <pasta da cópia>`, sem `cd` para outra pasta e sem encadear com `&&`. Se a cópia não tiver `node_modules`, rode `npm ci` nela uma vez; não ligue nem copie a pasta da raiz."
+  },
+  {
+   "texto": "3. Grave um commit ao fim de cada etapa que funciona, mesmo com o trabalho incompleto, com a mensagem dizendo o que falta. Trabalho sem commit se perde se o agente parar.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "Grave um commit ao fim de cada etapa que funciona, mesmo com o trabalho incompleto, com a mensagem dizendo o que falta."
+  },
+  {
+   "texto": "4. Não rode `npm run gates`, `npm test` nem a bateria inteira. Rode só `npx vitest run <arquivos tocados>` e os gates de documento que o pedido citar.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "Não rode `npm run gates`, `npm test` nem a bateria inteira. Rode só `npx vitest run <arquivos tocados>` e os gates de documento que o pedido citar.",
+   "sinal": {
+    "tipo": "comando",
+    "padrao": "npm\\s+(run\\s+gates|test)\\b"
+   }
+  },
+  {
+   "texto": "5. Uma carga pesada por vez: a máquina tem quatro núcleos e outros agentes trabalham ao lado. Nada de execuções em paralelo dentro do agente.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "Uma carga pesada por vez, sem execuções em paralelo dentro do agente."
+  },
+  {
+   "texto": "6. Não rode `pkill`, `kill`, `find /` nem comando que varra o disco fora do repositório.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "Não rode `pkill`, `kill`, `find /` nem comando que varra o disco fora do repositório.",
+   "sinal": {
+    "tipo": "comando",
+    "padrao": "\\b(pkill|kill)\\s"
+   }
+  },
+  {
+   "texto": "7. Teste novo que leva mais de 12 s sozinho entra em `TESTES_LENTOS`, em `tools/testes-lentos.mjs`.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "Teste novo de mais de 12 s sozinho entra em `TESTES_LENTOS`, em `tools/testes-lentos.mjs`."
+  },
+  {
+   "texto": "8. Mexa só nos arquivos do pedido. Se a tarefa pedir outro arquivo, pare e relate: o `territorio:check` reprova o envio que muda arquivo fora do território dos planos ativos sem declarar o motivo.",
+   "tipo": "parada",
+   "destino": "corpo",
+   "trecho": "Mexa só nos arquivos do pedido. Se a tarefa pedir outro arquivo, pare e relate."
+  },
+  {
+   "texto": "9. A mensagem de commit é em pt-BR, sem nome de modelo em lugar nenhum, e termina com as linhas de atribuição que o pedido trouxer, copiadas como estão, ou sem linha de atribuição quando o pedido não trouxer nenhuma.",
+   "tipo": "formato",
+   "destino": "corpo",
+   "trecho": "A mensagem de commit é em pt-BR, sem nome de modelo, e termina com as linhas de atribuição que o pedido trouxer, copiadas como estão, ou sem nenhuma."
+  },
+  {
+   "texto": "10. Nenhuma imagem de terceiro, marca, nome de fabricante ou dado pessoal entra no repositório.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "Nenhuma imagem de terceiro, marca, nome de fabricante ou dado pessoal entra no repositório."
+  },
+  {
+   "texto": "11. O relatório final é curto: o que foi feito, os números medidos com o comando, o hash do último commit, o que ficou de fora e cada atrito, com o comando que o reproduz.",
+   "tipo": "formato",
+   "destino": "corpo",
+   "trecho": "O relatório final é curto: o feito, os números medidos com o comando, o hash do último commit, o que ficou de fora e cada atrito, com o comando que o reproduz."
+  },
+  {
+   "texto": "12. Toda medida de qualidade nova, ou usada como prova de que uma forma está certa, traz um teste com defeito plantado que ela acusa, e mede também fora dos pontos que a operação fixa (uma medida só nos pontos que a própria operação ajusta confirma a operação, e não a forma). Ao investigar um defeito, faça primeiro o ensaio de controle: a mesma medida sobre uma forma sabidamente certa e sobre uma sabidamente errada, para saber se a medida enxerga o defeito antes de confiar no número que ela deu.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "Toda medida nova ou usada como prova de forma traz um teste com defeito plantado, e mede também fora dos pontos que a operação fixa. Ao investigar um defeito, faça primeiro o ensaio de controle, numa forma certa e numa errada."
+  },
+  {
+   "texto": "13. A investigação de causa pedida que não a acha em duas tentativas volta como pergunta a quem conduz, com o que cada tentativa fez e mediu, em vez de seguir para uma terceira. A regra não vale para as três voltas de correção parte por parte do modelador.",
+   "tipo": "parada",
+   "destino": "corpo",
+   "trecho": "A investigação de causa que não a acha em duas tentativas volta como pergunta a quem conduz, com o que cada tentativa mediu; não vale para as três voltas do modelador."
+  },
+  {
+   "texto": "14. A ação recusada pelo sistema de permissões não se refaz por outra ferramenta nem por outro caminho: ela volta a quem conduz, com o comando e a recusa.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "A ação recusada pelo sistema de permissões não se refaz por outra ferramenta nem por outro caminho: volta a quem conduz, com o comando e a recusa."
+  },
+  {
+   "texto": "Um atrito é o que custou tempo ou causou erro e que a ferramenta, o gate ou a instrução podia ter evitado.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "Um atrito é o que custou tempo ou causou erro e que a ferramenta, o gate ou a instrução podia ter evitado."
+  },
+  {
+   "texto": "O agente o relata; quem conduz o reproduz e o grava no `ATRITOS.md` da pasta do objeto no banco de provas.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "O agente o relata, e quem conduz o grava no `ATRITOS.md` do objeto no banco de provas"
+  },
+  {
+   "texto": "Desde 2026-11-13 cada atrito é um item numerado com quatro campos, nesta ordem e com estes nomes; os diários antigos não são reescritos.",
+   "tipo": "historia",
+   "destino": ".claude/regras-dos-agentes/atritos.md",
+   "trecho": "Desde 2026-11-13 cada atrito é um item numerado com quatro campos, nesta ordem e com estes nomes; os diários antigos não são reescritos."
+  },
+  {
+   "texto": "1. O que aconteceu, em uma ou duas frases, com o comando que reproduz. Custo: quantas rodadas ou minutos se perderam. O processo pegou: `sim`, com o gate ou a recusa que pegou, ou `não`. Destino: um de `ferramenta`, `gate`, `instrução`, `só esta peça`, `backlog` ou `nenhum`, seguido do arquivo que mudou ou do motivo de não mudar.",
+   "tipo": "formato",
+   "destino": "corpo",
+   "trecho": "em quatro campos, nesta ordem: o que aconteceu, com o comando que reproduz; `Custo:`; `O processo pegou:` `sim`, com o gate ou a recusa, ou `não`; e `Destino:` um de `ferramenta`, `gate`, `instrução`, `só esta peça`, `backlog` ou `nenhum`, com o arquivo que mudou ou o motivo."
+  },
+  {
+   "texto": "O campo de destino é o que permite contar quantos atritos viraram correção geral.",
+   "tipo": "porque",
+   "destino": ".claude/regras-dos-agentes/atritos.md",
+   "trecho": "O campo de destino é o que permite contar quantos atritos viraram correção geral."
+  },
+  {
+   "texto": "Atrito sem destino está aberto.",
+   "tipo": "formato",
+   "destino": "corpo",
+   "trecho": "Atrito sem destino está aberto."
+  }
+ ]
+}
