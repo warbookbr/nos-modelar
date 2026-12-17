@@ -810,11 +810,17 @@ export async function olharBancada({
   /* A etapa é uma propriedade com aviso: ao entrar numa etapa longa a captura diz qual é, antes de começá-la, porque a de medir os
      contatos executa a receita na thread principal (uns 2 min no furgão) e nada mais pode falar enquanto ela corre. */
   let etapaAtual = 'preparar a captura';
+  /* o tempo de cada etapa, em ms, que o resultado devolve em `tempos` (a folha de opções de material o soma por opção) */
+  const temposDasEtapas = {};
+  let inicioDaEtapa = performance.now();
   const progresso = {
     peca, vista: null, inicio: performance.now(), feitas: 0, total: 0,
     get etapa() { return etapaAtual; },
     set etapa(nova) {
       if (nova === etapaAtual) return;
+      const agora = performance.now();
+      temposDasEtapas[etapaAtual] = (temposDasEtapas[etapaAtual] ?? 0) + (agora - inicioDaEtapa);
+      inicioDaEtapa = agora;
       etapaAtual = nova;
       if (aoProgredir && ETAPAS_LONGAS.has(nova)) aoProgredir(`bancada: ${nova}${peca ? ` (${peca})` : ''}, ${Math.round((performance.now() - this.inicio) / 1000)} s desde o começo`);
     },
@@ -1019,7 +1025,7 @@ export async function olharBancada({
             varrerSessoesAbandonadas(SESSOES, { emUso: [sessaoDaCaptura, ...[...(compartilhada?.sessoes.values() ?? [])].map((x) => x.arquivo)] });
             const inicioDaAtivacao = performance.now();
             const ativada = await ativar({ alvo: caminhoReceita, raiz: REPO, arquivoDaSessao: sessaoDaCaptura, cache: cacheDeContatos, cachePorPrefixo: cacheDeContatos, ...(compartilhada ? { neutroPorPartes: true } : {}) });
-            if (compartilhada) compartilhada.sessoes.set(peca, { arquivo: sessaoDaCaptura, pares: null, fontes: fontesAgora, versao: (anterior?.versao ?? 0) + 1, materiaisDaReceita: JSON.parse(readFileSync(sessaoDaCaptura, 'utf8')).receita?.MATERIAIS ?? {}, trocado: Boolean(materiaisDeclarados) });
+            if (compartilhada) compartilhada.sessoes.set(peca, { arquivo: sessaoDaCaptura, pares: null, fontes: fontesAgora, versao: (anterior?.versao ?? 0) + 1, materiaisDaReceita: existsSync(sessaoDaCaptura) ? JSON.parse(readFileSync(sessaoDaCaptura, 'utf8')).receita?.MATERIAIS ?? {} : null, trocado: Boolean(materiaisDeclarados) });
             for (const aviso of ativada?.avisos ?? []) registrar(relato, logger, 'stderr', `ativação: aviso: ${aviso}`);
             if (logger) logger('info', `Peça '${peca}' ativada na sessão da bancada.`);
             if (materiaisDeclarados) {
@@ -1290,6 +1296,7 @@ export async function olharBancada({
        abaixo, como em toda página reaproveitada. */
     if (!paginaNova && versaoDaSessao !== versaoNaPagina) {
       progresso.etapa = 'mandar à página as partes mudadas';
+      const inicioDaSessaoNova = performance.now();
       const payload = JSON.parse(readFileSync(sessaoDaCaptura, 'utf8'));
       const origem = await page.evaluate((p) => {
         const b = window.__mecanificaBancada;
@@ -1300,6 +1307,7 @@ export async function olharBancada({
       if (!origem.carregado || !['gravado', 'executado'].includes(origem.origem?.origem)) {
         throw new Error(`a página aberta não desenhou a sessão nova da peça (${JSON.stringify(origem.origem)}); repita a captura.`);
       }
+      registrar(relato, logger, 'stdout', `página: sessão nova desenhada em ${Math.round((performance.now() - inicioDaSessaoNova) / 100) / 10} s.`);
       if (origem.origem.origem === 'executado') {
         registrar(relato, logger, 'stdout', `página: a sessão nova executou a receita na página${origem.origem.motivo ? ` (o neutro gravado não serviu: ${origem.origem.motivo})` : ''}.`);
       }
@@ -1439,6 +1447,7 @@ export async function olharBancada({
          isso depois da espera capturaria o quadro do layout velho. */
       if (auditoriaEfetiva) {
         /* O modo de auditoria, as cores, o arame e a seleção valem para todas as vistas da chamada: ficam da primeira. */
+        progresso.etapa = 'ligar a auditoria';
         if (indice === 0) legendaDeAuditoria = await page.evaluate(
           ([cores, ar]) => window.__mecanificaBancada.auditoria({ cores, arame: ar }),
           [coresPorParte, arame],
@@ -1454,6 +1463,7 @@ export async function olharBancada({
            auditoria isso aparecia como uma imagem sem foco e sem fantasma, com o
            argumento aceito e ignorado em silêncio. */
         /* numa página reaproveitada a seleção anterior precisa sair, e por isso a ordem vai também com a lista vazia */
+        progresso.etapa = 'aplicar a seleção';
         if (indice === 0 && (selecionadas.length || !paginaNova)) {
           await page.evaluate(([nomes, m]) => {
             window.__mecanificaBancada.selecionar(nomes);
@@ -1465,6 +1475,7 @@ export async function olharBancada({
            de contato ficou sem efeito com `--cores`, aceito e desfeito em
            silêncio, que é exatamente o defeito que o comentário acima descreve
            para a seleção. */
+        progresso.etapa = 'enquadrar a auditoria';
         if (par && focar) {
           await page.evaluate((partes) => window.__mecanificaBancada.focarContato(partes), par);
         } else if (focar || parPedida) {
@@ -1706,6 +1717,7 @@ export async function olharBancada({
       peca: pecaRelatada, falhas: falhasRelatadas, vistas: vistasRelatadas, arquivos: arquivosPlanejados,
       paresAcusados: contatos.estado === 'pulados' || contatos.estado === 'falhou' ? null : paresAcusados, contatos, paresCapturados, cargasDePagina, neutroDaPagina,
       dicas: dicas.listar(),
+      tempos: Object.fromEntries(Object.entries({ ...temposDasEtapas, [etapaAtual]: (temposDasEtapas[etapaAtual] ?? 0) + (performance.now() - inicioDaEtapa) }).map(([e, ms]) => [e, Math.round(ms / 100) / 10])),
       ...(capturarEmMemoria ? { capturas } : {}),
       ...(visao !== null ? { visao: { id: visao, ...(legendaDaVisao ?? { dados: {}, titulo: null, linhas: [] }) } } : {}),
     };
@@ -1866,6 +1878,45 @@ export function aplicarMateriaisNaSessao(arquivoDaSessao, materiais, { raiz = RE
   }
   gravar(arquivoDaSessao, JSON.stringify(payload, null, 2));
   return { trocados, neutroAjustado, ...(motivo ? { motivo } : {}) };
+}
+
+/**
+ * A TROCA DE MATERIAL NA PÁGINA ABERTA, sem refazer o modelo (plano da ferramenta de material, fatia 3). Depois de uma captura da
+ * peça na abertura compartilhada, a página fica aberta com a câmera, a seleção e a auditoria daquela captura; aqui ela recebe o
+ * MATERIAIS da receita com `materiais` por cima (cada um substitui a declaração inteira, como `--materiais`), desenha dois quadros e
+ * é fotografada em `arquivo`, com a mesma redução da captura. A página fica marcada como de outra versão, e a captura seguinte pelo
+ * caminho de sempre manda a sessão de novo. Devolve `{ trocado: true, malhas, segundos }` ou `{ trocado: false, motivo }`, sem foto,
+ * quando a página não serve (outra peça, nenhuma aberta) ou a divisão das malhas mudaria.
+ */
+export async function fotografarTrocaDeMaterial({ compartilhada, peca, materiais, arquivo }) {
+  const inicio = performance.now();
+  const aberta = compartilhada?.pagina;
+  const sessao = compartilhada?.sessoes.get(peca);
+  if (!aberta || !sessao?.materiaisDaReceita) return { trocado: false, motivo: 'nenhuma página aberta desta peça' };
+  if (!JSON.parse(aberta.chave).sessao || JSON.parse(aberta.chave).peca !== peca) return { trocado: false, motivo: 'a página aberta é de outra peça' };
+  for (const nome of Object.keys(materiais)) {
+    if (!Object.hasOwn(sessao.materiaisDaReceita, nome)) throw new ErroDeUso(`--materiais: '${nome}' não é material da receita; os declarados são ${Object.keys(sessao.materiaisDaReceita).join(', ')}.`);
+    try { normalizarMaterial(nome, materiais[nome]); } catch (erro) { throw new ErroDeUso(`--materiais: ${erro.message}`); }
+  }
+  const { page } = aberta;
+  const marca = () => Math.round((performance.now() - inicio) / 100) / 10;
+  const r = await page.evaluate((m) => {
+    const t0 = performance.now();
+    const feito = window.__mecanificaBancada.trocarMateriais(m);
+    return { ...feito, msNaPagina: Math.round(performance.now() - t0) };
+  }, { ...sessao.materiaisDaReceita, ...materiais });
+  if (!r.trocado) return r;
+  const tempos = { troca: marca() };
+  aberta.versao = null;
+  await page.evaluate(() => window.__modelarQuadros?.retomar());
+  /* um quadro: o laço da bancada, que volta à fila antes desta espera, desenha a cena com os materiais novos, e a espera para o laço */
+  await page.evaluate(esperarCameraEPararQuadros, [0, LIMITE_DA_TRANSICAO_MS, true, null]);
+  tempos.quadros = marca();
+  const bruto = await page.screenshot({ type: 'png' });
+  tempos.screenshot = marca();
+  writeFileSync(arquivo, await reduzirPorMedia(bruto));
+  tempos.foto = marca();
+  return { ...r, tempos, segundos: marca() };
 }
 
 /* As opções que só valem para a chamada inteira de `--capturas`, fora da lista: a peça, a pasta, o relatório e o que decide a medida

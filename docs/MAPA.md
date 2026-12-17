@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2788 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2790 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -3553,6 +3553,8 @@
 - `sessao-da-bancada.test.js` — sessao-da-bancada.test.js — a peça escolhida à mão não é trocada pela sessão: a entrega espera como oferta e só carrega quando aceita; sem peça, a bancada es…
 - `sessao.test.js` — sessao.test.js — testes do motor de sessão ativa e sincronização em tempo real.
 - `sincronizador.js` — sincronizador.js — gerenciador de sincronização em tempo real para a Sessão Ativa.
+- `trocar-materiais.js` — trocar-materiais.js — troca os materiais do modelo já desenhado na página, sem refazer o modelo nem a câmera.
+- `trocar-materiais.test.js` — trocar-materiais.test.js — a troca de materiais do modelo desenhado: iguala o modelo refeito, não muda nada com o material da receita e recusa a divisão de m…
 
 ## src/bancada/temas/
 

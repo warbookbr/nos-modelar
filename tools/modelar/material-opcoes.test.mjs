@@ -40,6 +40,7 @@ describe('material:opcoes', () => {
 
   it('a folha usa uma abertura, passa a opção por --materiais e grava o registro com o sha256 da folha', async () => {
     const chamadas = [];
+    const rapidas = [];
     const png = new PNG({ width: 4, height: 4 });
     const imagem = join(pasta, 'v.png');
     writeFileSync(imagem, PNG.sync.write(png));
@@ -49,18 +50,27 @@ describe('material:opcoes', () => {
         aberturas += 1;
         return { cargas: 1, fechar: async () => {}, browser: { newPage: async () => ({ setContent: async () => {}, screenshot: async () => Buffer.from('folha'), close: async () => {} }) } };
       },
+      async fotografarTrocaDeMaterial({ materiais, arquivo }) {
+        rapidas.push(materiais);
+        if (rapidas.length > 1) return { trocado: false, motivo: 'divisão mudaria' };
+        writeFileSync(arquivo, PNG.sync.write(png));
+        return { trocado: true, malhas: 3, msNaPagina: 1, tempos: {} };
+      },
       async comoCLI(argv) {
         chamadas.push({ argv, materiais: JSON.parse(readFileSync(join(REPO, argv.find((a) => a.startsWith('--materiais=')).slice(12)), 'utf8')) });
         return { ok: true, resultado: { arquivos: [imagem] } };
       },
     };
     const saida = relative(REPO, join(pasta, 'folha'));
-    const registro = await folhaDeOpcoes({ peca: 'p', material: 'lataria', opcoes: { a: { cor: '#fff' }, b: { cor: '#000' } }, saida, dependencias: { bancada: falsa } });
+    const registro = await folhaDeOpcoes({ peca: 'p', material: 'lataria', opcoes: { a: { cor: '#fff' }, b: { cor: '#000' }, c: { cor: '#111' } }, saida, dependencias: { bancada: falsa } });
     expect(aberturas).toBe(1);
-    expect(chamadas.map((c) => c.materiais)).toEqual([{ lataria: { cor: '#fff' } }, { lataria: { cor: '#000' } }]);
+    /* a primeira pela captura de sempre, a segunda na página aberta, a terceira volta à captura quando a troca não serve */
+    expect(chamadas.map((c) => c.materiais)).toEqual([{ lataria: { cor: '#fff' } }, { lataria: { cor: '#111' } }]);
+    expect(rapidas).toEqual([{ lataria: { cor: '#000' } }, { lataria: { cor: '#111' } }]);
+    expect(registro.avisos).toEqual([expect.stringMatching(/opção 'c'.*divisão mudaria/)]);
     expect(chamadas[0].argv).toContain('--ambiente=estudio');
     expect(registro.sha256).toMatch(/^[0-9a-f]{64}$/);
     expect(existsSync(join(REPO, saida, 'folha.json'))).toBe(true);
-    expect(JSON.parse(readFileSync(join(REPO, saida, 'folha.json'), 'utf8')).opcoes).toEqual({ a: { cor: '#fff' }, b: { cor: '#000' } });
+    expect(JSON.parse(readFileSync(join(REPO, saida, 'folha.json'), 'utf8')).opcoes).toEqual({ a: { cor: '#fff' }, b: { cor: '#000' }, c: { cor: '#111' } });
   });
 });

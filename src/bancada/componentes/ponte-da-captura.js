@@ -8,6 +8,8 @@ import { definirAnguloDaZebra, definirLarguraDaZebra } from '../visoes/visao-zeb
 import { definirCaixasDaPintura } from '../visoes/visao-pintura.js';
 import { definirAzimuteDaLuzRasante } from '../visoes/visao-luz-rasante.js';
 import { estadoDaCurvatura } from '../visoes/visao-curvatura.js';
+import { trocarMateriaisDoModelo } from '../sessao/trocar-materiais.js';
+import { memoriaDoAdaptadorDaPagina } from '../sessao/carregar-sessao.js';
 
 const PRAZO_DA_VISAO_MS = 60_000;
 
@@ -15,7 +17,7 @@ export const CHAVES_DA_PONTE = Object.freeze([
   'ready', 'peca', 'pecasDisponiveis', 'nomePeca', 'carregado', 'partes', 'estatisticas', 'neutroDaSessao', 'imagemReferencia',
   'diagnosticos', 'portas', 'selecaoIgnorada', 'controlador', 'ambiente', 'edicaoDeMalha', 'edicaoDeMalhaDesenhaMalha',
   'sincronizador', 'selecionar', 'modo', 'vista', 'projecao', 'explosao', 'focar', 'focarContato', 'inspecionarPar',
-  'enquadrar', 'enquadramento', 'visao', 'visaoPronta', 'auditoria', 'semAuditoria', 'corte', 'carregarPayloadSessao', 'estado', 'marcadoresDePar', 'url',
+  'enquadrar', 'enquadramento', 'visao', 'visaoPronta', 'auditoria', 'semAuditoria', 'corte', 'carregarPayloadSessao', 'trocarMateriais', 'estado', 'marcadoresDePar', 'url',
 ]);
 
 export function criarPonteDaCaptura({
@@ -144,6 +146,13 @@ export function criarPonteDaCaptura({
     /* `{ comoNova: true }`: a sessão nova da mesma peça, que a captura da abertura compartilhada (o residente) manda à página já aberta,
        entra como numa página nova: a peça é encaixada no estúdio e enquadrada de novo, e não herda nada da anterior */
     carregarPayloadSessao: (payload, opcoes = {}) => sincronizador.definirPayload(payload, opcoes),
+    /* A troca de materiais do modelo já desenhado (a folha de opções de material): o MATERIAIS inteiro da receita; a câmera, a seleção
+       e a auditoria ficam como estão. Devolve `{ trocado, malhas }` ou `{ trocado: false, motivo }`. */
+    trocarMateriais: (materiais) => {
+      const r = trocarMateriaisDoModelo(cena.modelo, materiais, { memoria: memoriaDoAdaptadorDaPagina() });
+      if (r.trocado) cena.controlador?.reconhecerMateriais?.();
+      return r;
+    },
     estado: () => ({
       peca: estado.obter('nomePeca'),
       ...(cena.controlador ? cena.controlador.estado() : {}),

@@ -33,6 +33,8 @@ function lerNeutroDaSessao(arquivo) {
    do neutro é lido só quando alguém o pede. `guardadas` é a memória da página: as partes da última leitura e as da anterior. */
 const PARTES_GUARDADAS = new Map();
 const MEMORIA_DO_ADAPTADOR = criarMemoriaDoAdaptador();
+/** A memória do adaptador desta página, para a troca de materiais (`trocar-materiais.js`) reaproveitar a triangulação. */
+export const memoriaDoAdaptadorDaPagina = () => MEMORIA_DO_ADAPTADOR;
 const CAMPOS_GUARDADOS = new Map();
 function lerBinarioDaSessao(caminho) {
   if (typeof XMLHttpRequest === 'undefined') throw new Error('sem XMLHttpRequest (fora do navegador)');

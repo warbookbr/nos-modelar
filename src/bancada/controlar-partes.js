@@ -522,6 +522,12 @@ export function criarControladorPartes({ raiz, partes, hierarquia = [], aoMudar,
        malhas têm agora: a visão de conferência troca os materiais e, ao
        desfazer, devolve os do autor, que precisam receber o estado de hoje. */
     reaplicar() { aplicarVisual(); },
+    /* Os materiais que a troca de materiais pôs nas malhas (`trocar-materiais.js`) passam a ser a base da seleção e do fantasma, como os
+       do autor na criação, e recebem o estado em vigor. */
+    reconhecerMateriais() {
+      for (const nome of nomes) for (const material of materiaisDoGrupo(partes.get(nome))) guardarMaterial(material);
+      aplicarVisual();
+    },
     destruir() {
       cancelAnimationFrame(animacaoExplosao);
       for (const nome of nomes) {

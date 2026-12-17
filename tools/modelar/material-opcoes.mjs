@@ -11,7 +11,7 @@
  */
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join, relative, resolve } from 'node:path';
+import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { CAMPOS, normalizarMaterial } from '../../src/autoria/material-da-receita.js';
 import { lerArgumentos } from './argumentos.mjs';
@@ -33,7 +33,7 @@ sobre a malha da página aberta, na mesma câmera e luz, com o ambiente de refle
   --varrer=<campo>:<de>..<até>:<n>  n opções do campo numérico, de <de> a <até>, sobre a base (ex.: aspereza:0.3..0.9:4)
   --base=<arquivo.json>    a declaração de partida da varredura; sem ela, a da receita
   --saida=<pasta>          padrão tmp/material-opcoes/<peça>
-  --vistas=<vista>         padrão isometrica (uma vista por opção)
+  --vistas=<vista>         padrão isometrica (uma vista só; uma folha por vista)
   --selecionadas=<partes>  recorte por partes; --modo e --focar como na bancada
   --ambiente=<id>          padrão estudio (o ambiente de reflexo)
   --res=<LxA>              como na bancada
@@ -107,6 +107,7 @@ export async function folhaDeOpcoes({ peca, material, opcoes, origem = null, sai
   const inicio = performance.now();
   const compartilhada = await bancada.abrirCapturaCompartilhada();
   const itens = [];
+  const avisos = [];
   try {
     for (const [nome, declaracao] of Object.entries(opcoes)) {
       const arquivo = join(pasta, `opcao-${nome}.json`);
@@ -114,12 +115,24 @@ export async function folhaDeOpcoes({ peca, material, opcoes, origem = null, sai
       const argumentos = [peca, `--materiais=${rel(arquivo)}`, `--saida=${rel(join(pasta, nome))}`, '--sobrescrever', '--sem-contatos', `--vistas=${vistas}`, `--ambiente=${ambiente}`,
         ...(selecionadas ? [`--selecionadas=${selecionadas}`] : []), ...(modo ? [`--modo=${modo}`] : []), ...(focar ? ['--focar'] : []), ...(res ? [`--res=${res}`] : [])];
       const antes = performance.now();
+      /* da segunda opção em diante, a troca vai à página aberta sem refazer o modelo; se ela não servir, a captura de sempre */
+      if (itens.length) {
+        const destino = join(pasta, nome, basename(itens[0].imagem));
+        mkdirSync(dirname(destino), { recursive: true });
+        const rapida = await bancada.fotografarTrocaDeMaterial({ compartilhada, peca, materiais: { [material]: declaracao }, arquivo: destino });
+        if (rapida.trocado) {
+          const segundos = Math.round((performance.now() - antes) / 100) / 10;
+          itens.push({ nome, declaracao, segundos, relato: `materiais: ${material} trocado na página aberta, ${rapida.malhas} malha(s), sem refazer o modelo; ${rapida.msNaPagina} ms na página, marcas ${JSON.stringify(rapida.tempos)} s.\n`, png: readFileSync(destino), imagem: rel(destino) });
+          continue;
+        }
+        avisos.push(`opção '${nome}': a troca na página aberta não serviu (${rapida.motivo}); capturada pelo caminho de sempre.`);
+      }
       const r = await bancada.comoCLI(argumentos, { compartilhada });
       const segundos = Math.round((performance.now() - antes) / 100) / 10;
       if (!r.ok) throw new Error(`a captura da opção '${nome}' falhou:\n${r.stderr || r.stdout}`);
       const png = (r.resultado?.arquivos ?? []).find((a) => /\.png$/.test(a));
       if (!png) throw new Error(`a captura da opção '${nome}' não devolveu imagem.`);
-      itens.push({ nome, declaracao, segundos, relato: r.stdout ?? '', png: readFileSync(resolve(REPO, png)), imagem: rel(resolve(REPO, png)) });
+      itens.push({ nome, declaracao, segundos, relato: `${r.stdout ?? ''}tempos por etapa (s): ${JSON.stringify(r.resultado?.tempos ?? {})}\n`, png: readFileSync(resolve(REPO, png)), imagem: rel(resolve(REPO, png)) });
     }
     const pagina = await compartilhada.browser.newPage({ viewport: { width: 520 * itens.length, height: 600 } });
     await pagina.setContent(htmlDaFolha({ peca, material, itens }), { waitUntil: 'load' });
@@ -129,7 +142,7 @@ export async function folhaDeOpcoes({ peca, material, opcoes, origem = null, sai
     const registro = {
       peca, material, origem, folha: rel(join(pasta, 'folha.png')), sha256: createHash('sha256').update(folha).digest('hex'),
       vistas, ambiente, selecionadas, opcoes, imagens: Object.fromEntries(itens.map((i) => [i.nome, i.imagem])), segundosPorOpcao: Object.fromEntries(itens.map((i) => [i.nome, i.segundos])),
-      segundos: Math.round((performance.now() - inicio) / 100) / 10, cargasDePagina: compartilhada.cargas,
+      segundos: Math.round((performance.now() - inicio) / 100) / 10, cargasDePagina: compartilhada.cargas, avisos,
     };
     writeFileSync(join(pasta, 'relato.txt'), itens.map((i) => `opção ${i.nome} (${i.segundos} s)\n${i.relato}`).join('\n'));
     writeFileSync(join(pasta, 'folha.json'), `${JSON.stringify(registro, null, 2)}\n`);
@@ -169,12 +182,13 @@ export async function comoCLI(argv) {
       if (material && material !== lidas.material) throw new ErroDeUso(`--material=${material} não é o material do arquivo (${lidas.material}).`);
       ({ material, opcoes } = lidas);
     }
+    if (String(lido.opcao('vistas') ?? '').includes(',')) throw new ErroDeUso(`--vistas leva uma vista só na folha (veio '${lido.opcao('vistas')}'); faça uma folha por vista.`);
     const registro = await folhaDeOpcoes({
       peca, material, opcoes, origem: arquivo ?? `--varrer=${varrer}`, saida: lido.opcao('saida') ?? `tmp/material-opcoes/${peca}`,
       vistas: lido.opcao('vistas') ?? 'isometrica', selecionadas: lido.opcao('selecionadas'), modo: lido.opcao('modo'), focar: lido.bandeira('focar'),
       ambiente: lido.opcao('ambiente') ?? 'estudio', res: lido.opcao('res'),
     });
-    return { codigo: 0, stdout: `folha: ${registro.folha} (${Object.keys(opcoes).length} opções de '${material}', ${registro.segundos} s, ${registro.cargasDePagina} carga(s) de página)\nregistro: ${registro.folha.replace(/folha\.png$/, 'folha.json')}\n`, registro };
+    return { codigo: 0, stdout: `${registro.avisos.map((a) => `aviso: ${a}\n`).join('')}folha: ${registro.folha} (${Object.keys(opcoes).length} opções de '${material}', ${registro.segundos} s, ${registro.cargasDePagina} carga(s) de página)\nregistro: ${registro.folha.replace(/folha\.png$/, 'folha.json')}\n`, registro };
   } catch (erro) {
     return { codigo: erro instanceof ErroDeUso || /não conheço|precisa de valor|bandeira/.test(erro.message) ? 2 : 1, stderr: `material:opcoes: ${erro.message}\n` };
   }
