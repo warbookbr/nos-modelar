@@ -95,4 +95,6 @@ Em 2026-12-17 a fatia 6 foi feita. `npm run gates` diz no início se o envio toc
 
 No mesmo dia a pessoa aceitou que, no envio que não toca o núcleo nem o formato salvo, os testes rápidos, a montagem do site e a conferência dos dossiês fiquem só no CI: "Sim, pode fazer assim" (por: brigsd, 2026-12-17).
 
+O tempo do CI antes e depois da separação por risco, lido pela API (`actions/runs?head_sha=`, da criação à última atualização da execução do CI), ficou no mesmo patamar, como se esperava, porque o CI roda a bateria inteira em todo envio: antes, 15,6 min em 7fa722a55 e 13,1 min em f5f7ae03b; depois, 14,4 min em 1baa4d2b0, 18,2 min em ff8b95700, 14,4 min em d8e91ec60 e 15,5 min em 45b9d4781. O ganho da fatia 6 é só local, de mais de 600 s para 3 a 4 s no envio sem risco.
+
 ## Fechamento
