@@ -33,8 +33,6 @@ npm run exportar:gltf -- <peça ou objeto montado> [--saida <arquivo.glb>] [--am
 
 O padrão grava `exportacoes/gltf/<peça>.glb` por cima do que houver. O que a bancada mostra e o arquivo não leva está em `modulos/exportador-gltf/README.md`.
 
-Para uma prancha de revisão repetível dos GLBs exportados, com câmera e escala gravadas, use `npm run prancha:revisao -- <configuração.json>`: ela grava ao lado da imagem a configuração resolvida, que refaz a mesma imagem byte a byte. O formato da configuração está em `tools/fixtures/prancha-de-revisao/`.
-
 ## Ficha do objeto, para a simulação mecatrônica
 
 Use quando o objeto montado vai para a simulação de ligações, circuito e física. O objeto precisa de `montagem.json` e de `ponte.json` na pasta dele, e a ponte declara os conjuntos, as juntas e os materiais.

@@ -264,6 +264,8 @@ ocupa ao menos 70% da largura e a página não transborda para os lados. As
 afirmações que só faziam sentido com três temas (o laço pelos temas, a mesa da
 peça com a referência, a escolha gravada) saíram com os temas Foco e Revisão.
 
+Fora da bancada, a prancha de revisão desenha os GLBs exportados com câmera e escala gravadas, para comparar a mesma vista entre duas versões: `npm run prancha:revisao -- <configuração.json> --saida=<png>`, com `--comparar=<png>` para medir a diferença. A configuração resolvida fica ao lado da imagem e refaz a mesma imagem byte a byte; o formato está em `tools/fixtures/prancha-de-revisao/`.
+
 ## A imagem de referência
 
 A imagem que a receita declara em `PLANO.referencias` aparece na aba
