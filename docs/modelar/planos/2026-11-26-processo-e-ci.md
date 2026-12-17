@@ -93,4 +93,6 @@ No mesmo dia a fatia 2 ficou completa: o teto de `tools/modelar/custo-de-importa
 
 Em 2026-12-17 a fatia 6 foi feita. `npm run gates` diz no início se o envio toca o núcleo ou o formato salvo e com quais arquivos (`tools/gates/risco.mjs`, com teste nos dois sentidos); quando não toca, roda só as conferências rápidas e diz que o resto fica para o CI, e quando toca roda a bateria como antes, com os lentos ligados ao que mudou, que já existiam desde `tools/gates/lentos-ligados.mjs`. `--bateria-inteira` roda tudo aqui, e `GATES_BASE` fixa a base para simular um envio. Medido no commit 07df38778, com `--sem-seletor`: o envio só de documento passou de mais de 600 s sem terminar a 3 s, e o que toca o núcleo levou 1947 s antes e depois, pelo mesmo caminho; a tabela está no [banco de provas](../banco-de-provas/processo-e-ci-2026-11-26/README.md). Falta medir o tempo das verificações no CI depois da separação, que só aparece nos envios seguintes.
 
+No mesmo dia a pessoa aceitou que, no envio que não toca o núcleo nem o formato salvo, os testes rápidos, a montagem do site e a conferência dos dossiês fiquem só no CI: "Sim, pode fazer assim" (por: brigsd, 2026-12-17).
+
 ## Fechamento
