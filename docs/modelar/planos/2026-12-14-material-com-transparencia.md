@@ -46,7 +46,7 @@ Uma receita declara um material transparente pela paleta, o exportador recusa a 
 
 1. `npx vitest run modulos/exportador-gltf/tests/exportador-gltf.test.js tools/modelar/exportar-gltf.test.mjs src/autoria/adaptar-three.test.js` verde, com estes casos: os três materiais saem com `alphaMode` BLEND, `baseColorFactor[3]` igual a 0,55, 0,6 e 0,3 e `doubleSided` verdadeiro; a paleta com opacidade 1,2 ou 0 numa entrada transparente é recusada com o código `paleta-invalida`; a receita com `opacidade` 0,5 contra a entrada 0,55 de mesma cor é recusada dizendo parte, material e valor esperado; e um material opaco sai sem `alphaMode`, byte a byte igual ao de antes.
 2. A conferência da regra de uso conta camadas transparentes atravessadas por raios verticais e pela direção da câmera do jogo (elevação 45°, azimute 45°), numa grade de 50 mm sobre a pegada: a fixture de três placas empilhadas reprova com o teto de 2 camadas e passa com duas placas; a contagem sai no diagnóstico do exportador.
-3. Na cópia do ramo, `horta-n2`, `horta-n3` e `casa-jogador-n1` exportadas com `--paleta=tools/fixtures/paleta/paleta-com-transparencia.json` pela main nova saem com os blocos `materials` iguais aos de `entregas/jogo/*.glb` do commit 94930b61a, e a malha igual em contagem de triângulos e em bytes do buffer; a diferença, se houver, é listada campo a campo no banco de provas.
+3. A fixture geral `tools/fixtures/material-transparente/`, exportada com `--paleta=tools/fixtures/paleta/paleta-com-transparencia.json` pela main nova, sai com os três materiais transparentes do item 1, a malha com a mesma contagem de triângulos e de bytes do buffer da exportação opaca, e duas exportações iguais byte a byte; os números vão ao banco de provas.
 4. A bancada com a fixture mostra o bloco atrás das placas: o material transparente sai com `depthWrite` falso e a malha com `castShadow` falso, conferidos por teste; a captura da fixture com `--ambiente=estudio` fica no banco de provas.
 5. A prancha de revisão com os três materiais, aprovada pela pessoa por imagem.
 6. `territorio:check`, `planos:check` e `docs:links:check` verdes.
@@ -56,7 +56,7 @@ Uma receita declara um material transparente pela paleta, o exportador recusa a 
 1. Paleta e exportador. Arquivos: `conferencia.js`, os dois testes do exportador, `tools/fixtures/paleta/paleta-com-transparencia.json`, `tools/fixtures/material-transparente/`. Prova: o item 1 do gate, com o teste de defeito plantado (opacidade fora da faixa e receita divergente).
 2. Revisão na bancada. Arquivos: `adaptar-three.js` e o teste dele. Prova: o item 4 do gate e a captura da fixture antes e depois, com a diferença de pixels medida na região do bloco atrás das placas.
 3. Regra de uso. Arquivos: `conferencia.js`, `exportar-gltf.mjs` e o teste dele, o guia low poly. Prova: o item 2 do gate, medindo também fora da pegada (raio que não cruza placa conta zero).
-4. Medida no jogo e fechamento. Arquivos: só o banco de provas na main; a mudança das receitas fica no ramo. Prova: o item 3 do gate e a prancha do item 5.
+4. Medida numa peça geral e fechamento. Arquivos: o banco de provas e o teste do exportador. Prova: o item 3 do gate e a prancha do item 5.
 
 ## Coordenação
 
@@ -73,6 +73,8 @@ A fatia 1 está feita. A `lerPaleta` agora guarda de cada entrada a mistura, que
 A fatia 2 está feita. Na bancada, o material transparente deixou de escrever profundidade e a malha dele deixou de lançar sombra, e o opaco e o vidro com transmissão seguem como antes; o teste da fixture confere os dois sentidos e reprova com o adaptador anterior. As capturas antes e depois, com `--ambiente=estudio`, estão no [banco de provas](../banco-de-provas/material-transparencia-2026-12-14/README.md): na faixa do bloco atrás das placas, 247 de 57.000 pixels mudam mais de 2 níveis, com maior diferença 8, porque o bloco já aparecia antes e o que muda é a sombra das placas sobre ele.
 
 A fatia 3 está feita. O exportador ganhou `--camadas=<teto>`, com `--vista-obliqua=<elevacao>,<azimute>` opcional (padrão 45,45), que conta as partes transparentes distintas atravessadas por retas verticais e pela vista oblíqua, uma por ponto de uma grade de 50 mm centrada na pegada, recusa com `camadas-excedidas` antes de gravar e põe a contagem em `diagnostico.camadasTransparentes`; sem a opção a saída não muda. A fixture ganhou o parâmetro `placas`, que vale 3 e não muda a peça. Medido em `tools/modelar/exportar-gltf.test.mjs`: com três placas, 25 retas, máximo 3 na vertical (no ponto x = -100 mm, z = -100 mm) e 3 na vista oblíqua, recusado com o teto 2; com duas placas, 2 e 2, aceito; com uma, 1 e 1; as retas fora da pegada (x = 300 mm, o canto a 125 mm e uma oblíqua a 600 mm) contam 0, e a peça sem material transparente conta 0. Três defeitos plantados, um por vez (contar triângulos em vez de partes, contar também o material opaco e usar semirreta em vez de reta), derrubam 4 dos 43 casos cada um.
+
+Em 2026-12-17 a pessoa trocou a medida nas peças do ramo pela prova numa peça geral, porque aquele trabalho foi concluído: "Sim, pode trocar pela peça geral" (por: brigsd, 2026-12-17). O item 3 do gate e a fatia 4 passaram a usar a fixture geral.
 
 ## Fechamento
 
