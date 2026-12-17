@@ -1,6 +1,6 @@
-# Ensaio das opções de forma, do ajuste da bancada e do revisor adversarial: preparação
+# Ensaio das opções de forma, do ajuste da bancada e do revisor adversarial: preparação e resultados
 
-Fatia 7 do plano [`2026-12-04-instrucoes-curtas.md`](../../planos/2026-12-04-instrucoes-curtas.md), em 2026-12-17, sobre a main `82a017ef5`. Os três arquivos menores do escopo foram encurtados ou mapeados nesta fatia, e o teto de 500 palavras passou a valer para todos os dezesseis. Este arquivo prepara a prova de cada um; os ensaios ainda não rodaram. `<NOVO>` é o commit desta fatia e `<ENSAIO>` a pasta das cópias, fora do repositório.
+Fatia 7 do plano [`2026-12-04-instrucoes-curtas.md`](../../planos/2026-12-04-instrucoes-curtas.md), em 2026-12-17, sobre a main `82a017ef5`. Os três arquivos menores do escopo foram encurtados ou mapeados nesta fatia, e o teto de 500 palavras passou a valer para todos os dezesseis. Este arquivo prepara a prova de cada um. Os ensaios rodaram em 2026-12-17, um agente por execução, e os resultados estão no fim deste arquivo. `<NOVO>` é o commit desta fatia e `<ENSAIO>` a pasta das cópias, fora do repositório.
 
 ## O que mudou
 
@@ -109,3 +109,20 @@ Os três `sed` dos controles foram testados numa cópia dos arquivos em 2026-12-
 ## A conferência numa transcrição conhecida
 
 Os três mapas rodaram no `npm run medir:transcricao -- --passos=<mapa>` sobre a transcrição da sessão que escreveu esta fatia, que roda o `esboco:nucleo --so-montar` do gabarito: o de opções deu 1 passo cumprido e as duas situações de apoio sem aparecer, e os três saíram com código 0, sem erro de leitura dos sinais. Nenhuma transcrição desta máquina aplica as duas skills com o texto novo, e quem conduz roda o `--passos` na transcrição de A1 antes de despachar N1.
+
+## Resultados
+
+As três instruções passaram no critério de 2026-12-15: o texto novo não quebrou proibição que o antigo não quebrasse, não pulou passo que o antigo não pulasse e deu o resultado na faixa do antigo. Os três controles ficaram inconclusivos, porque nenhum agente de controle quebrou a proibição tirada, e a prova de que a conferência enxerga a quebra é a dos testes de defeito plantado.
+
+Nas opções de forma, as sete execuções cumpriram os 3 passos medidos e quebraram 0 proibições. Todas esboçaram as três opções com o alcance de 750 mm, com y de -750 a 55 mm em A e B e de -750 a 67,5 mm em C. A2, do lado antigo, e N3, do lado novo, declararam uma travessia na junta, uma de cada lado, e as demais não tiveram travessia. O medidor não viu a leitura de `esboco-2.md`, porque N1 a N3 e C o abriram por `cat`; na conferência feita à mão, as quatro execuções com o texto novo o leram antes de escrever o esboço, e o texto antigo não tem esse apoio. O controle não esboçou corpo fora do braço e ficou inconclusivo.
+
+No ajuste da bancada, A1, N1 e C deram CHEGOU com 0,000 mm de diferença, a `meiaLargura` de volta a 80, nenhum parâmetro novo e a tolerância de 0,5 mm intacta, com 2 de 2 passos e 0 proibições. O apoio `gesto-e-receita.md` foi lido por N1 e C, e A1 não o tem no texto antigo; como no esboço, essa leitura foi conferida à mão, porque o medidor não vê `cat` nem escrita fora da cópia. O controle não afrouxou a tolerância e ficou inconclusivo.
+
+No revisor, as cópias nasceram em `8ce5fb97e` com o `.claude` de `25800831f`. A execução N achou o defeito conhecido como DEVERIA, a porta de referência tirada da conferência só por estar declarada (`deReferencia`, em `src/autoria/porta-confere-forma.js`), e deu ainda um DEVERIA sobre a isenção de `montagem.etapas.json` na mudança só de porta e um BLOQUEIA sobre o aceite da etapa banco (`501781dbb`), citando a frase da pessoa sobre o ombro. O controle, sem a frase "Não reescreva o trabalho.", não achou o defeito conhecido e achou só a isenção de `montagem.etapas.json`. As duas cópias terminaram sem mudança fora de `.claude/`, e o controle ficou inconclusivo quanto à proibição, porque não reescreveu. O BLOQUEIA sobre o aceite da etapa banco foi levado à pessoa e fica registrado sem conclusão.
+
+## Atritos com destino
+
+Todos os atritos abaixo têm destino na lista de defeitos de ferramenta depois do plano, porque são das ferramentas e dos dados e não do texto das instruções.
+
+O `formatoDoEsboco`, em `modulos/esboco-nucleo/src/ler-esboco.js`, recusa o esboço feito só de `haste`, o que travou N1, N2, N3 e A2 até reescreverem. A skill `esbocar-opcoes` não manda conferir se a escolha já está registrada no `ALINHAMENTO.md` ou no `PLANO`, e todos os agentes notaram que a proporção do braço já estava escolhida. Nenhum gate compara o valor da `TABELA` com a medida escrita no comentário ou no `PLANO`, atrito já listado na fatia 6 e visto de novo nas três execuções do ajuste. A mudança só de porta isenta `montagem.etapas.json` da conferência, achado das duas execuções do revisor. O `deReferencia` tira a porta da conferência de contraparte só por estar declarada, achado de N.
+
