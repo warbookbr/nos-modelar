@@ -50,8 +50,10 @@ Levantamento de 2026-12-17 pela API do GitHub (`actions/runs?created=>=2026-12-1
 | e906b82cc | 2026-12-17 | vermelho por defeito: a lista de planos com os três ativados passou 269 bytes do orçamento de leitura do roteiro `mudar/plano` (`roteiros.test`, `comecar.test`); 78624a420, 7e44bec21 e f6510a4df foram no mesmo envio | não conta |
 | f5f7ae03b | 2026-12-17 | verde; a publicação do Pages falhou por infraestrutura do GitHub e não conta | 5 |
 | 1baa4d2b0 | 2026-12-17 | verde | 6 |
+| 22867c44f | 2026-12-17 | vermelho por defeito: os campos do índice no cabeçalho do crítico visual mudaram a impressão que a calibração grava (`calibracao:check`, `comecar.test`) | não conta |
+| ff8b95700 | 2026-12-17 | verde, a primeira junção sob a regra de proteção da main | 7 |
 
-A série atual está em 6. Os três zeramentos do período foram o mesmo teto, o de `tools/modelar/custo-de-importar-receita.test.mjs`, que no CI reprovava a 36 s; o processo os pegou sozinho, pela reprovação do CI, e a fatia 2 de 2026-12-17 passou esse teto a aviso no CI com o número, como os outros tetos de tempo do plano. Os envios dos ramos `rascunho/jogo` e `rascunho/jogo-carro` (17 vermelhos entre 2026-12-10 e 2026-12-12, todos com os testes rápidos, o acervo e o referencial reprovados juntos) são ensaios fora de plano e ficam fora da série.
+A série atual está em 7. Os três zeramentos do período foram o mesmo teto, o de `tools/modelar/custo-de-importar-receita.test.mjs`, que no CI reprovava a 36 s; o processo os pegou sozinho, pela reprovação do CI, e a fatia 2 de 2026-12-17 passou esse teto a aviso no CI com o número, como os outros tetos de tempo do plano. Os envios dos ramos `rascunho/jogo` e `rascunho/jogo-carro` (17 vermelhos entre 2026-12-10 e 2026-12-12, todos com os testes rápidos, o acervo e o referencial reprovados juntos) são ensaios fora de plano e ficam fora da série.
 
 ## Tempo da bateria local na separação por risco
 
