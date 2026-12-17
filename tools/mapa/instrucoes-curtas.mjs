@@ -76,6 +76,14 @@ export const TIPOS_DO_CORPO = ['passo', 'ordem', 'proibicao', 'formato', 'parada
 /* A frase que aponta o apoio diz a situação em que se abre. */
 const DIZ_QUANDO = /\b(quando|antes d[eoa]|depois d[eoa]|ao |se |só se|leia|abra)/i;
 
+/* Os campos que o índice do Cérebro (tools/mapa/indice-do-cerebro.mjs) acrescenta ao cabeçalho YAML. São metadado do índice e não
+   leitura, e por isso saem da conta das réguas de tamanho: o teto de palavras daqui e o orçamento de bytes de tools/mapa/roteiros.mjs. */
+export const CAMPOS_DO_INDICE = ['tipo', 'assuntos', 'vigencia', 'substitui', 'apoia-se', 'abertura'];
+const LINHA_DO_INDICE = new RegExp(`^(?:${CAMPOS_DO_INDICE.join('|')}):.*\\n`, 'gm');
+export function semCamposDoIndice(texto) {
+  const m = /^---\r?\n[\s\S]*?\r?\n---/.exec(texto);
+  return m ? m[0].replace(LINHA_DO_INDICE, '') + texto.slice(m[0].length) : texto;
+}
 export const contarPalavras = (texto) => texto.split(/\s+/).filter(Boolean).length;
 export const normalizar = (texto) => texto.replace(/\s+/g, ' ').trim();
 
@@ -241,7 +249,7 @@ export function conferirArvore(raiz = RAIZ, lerDoCommit = (commit, caminho) => e
     try { antigo = lerDoCommit(mapa.commit, mapa.origem); } catch { falhas.push(`${n}: não deu para ler ${mapa.origem} no commit ${mapa.commit}`); continue; }
     falhas.push(...conferirMapa(mapa, antigo, ler));
   }
-  const palavras = Object.fromEntries(Object.keys(TETOS).filter((c) => ler(c) !== null).map((c) => [c, contarPalavras(ler(c))]));
+  const palavras = Object.fromEntries(Object.keys(TETOS).filter((c) => ler(c) !== null).map((c) => [c, contarPalavras(semCamposDoIndice(ler(c)))]));
   falhas.push(...conferirTetos(palavras, TETOS, corposDaArvore(raiz)));
   const corpos = Object.fromEntries(Object.keys(TETOS).filter((c) => ler(c) !== null).map((c) => [c, ler(c)]));
   const apoios = Object.fromEntries(apoiosDaArvore(raiz).map((c) => [c, ler(c)]));

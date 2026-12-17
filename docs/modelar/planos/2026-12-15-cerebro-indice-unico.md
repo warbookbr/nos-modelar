@@ -6,7 +6,7 @@
 
 **Núcleo:** não
 
-**Território:** `tools/mapa/indice-do-cerebro.mjs`, `tools/mapa/indice-do-cerebro.test.mjs`, `tools/mapa/roteiros.mjs`, `tools/mapa/roteiros.test.mjs`, `docs/modelar/roteiros/`, a página gerada indice-do-cerebro.md em `docs/modelar/gerado/`, `.claude/skills/`, `.claude/agents/`, `.claude/REGRAS-DOS-AGENTES.md`, `docs/modelar/banco-de-provas/cerebro-indice-2026-12-15/`
+**Território:** `tools/mapa/indice-do-cerebro.mjs`, `tools/mapa/indice-do-cerebro.test.mjs`, `tools/mapa/roteiros.mjs`, `tools/mapa/roteiros.test.mjs`, `tools/mapa/instrucoes-curtas.mjs`, `tools/mapa/instrucoes-curtas.test.mjs`, `docs/modelar/roteiros/`, a página gerada indice-do-cerebro.md em `docs/modelar/gerado/`, `.claude/skills/`, `.claude/agents/`, `.claude/REGRAS-DOS-AGENTES.md`, `docs/modelar/banco-de-provas/cerebro-indice-2026-12-15/`
 
 **Responsável:** sessão que conduz o Cérebro
 
@@ -60,7 +60,7 @@ Parar se o índice passar a repetir o texto das instruções em vez de apontar p
 
 ## Andamento
 
-Em 2026-12-17 a fatia 1 ganhou os campos tipo, assuntos, vigencia, substitui, apoia-se e abertura no cabeçalho YAML de 10 skills e de 5 agentes, sem tocar o corpo, o gerador `tools/mapa/indice-do-cerebro.mjs` com teste de defeito plantado e a página gerada indice-do-cerebro.md em `docs/modelar/gerado/`, que lista os 16 nós, os 46 apoios com o corpo que aponta cada um e as duas instruções avulsas. A medida do gate 2 dá 1 de 16 fora contra 9 de 16 antes, e o que fica fora é o agente crítico visual, cujo arquivo a pessoa não deixou tocar nesta fatia. A fatia está parada por um conflito com dois gates fora do território: o `instrucoes:check` conta o cabeçalho no teto de 500 palavras e reprova 8 corpos que estavam rentes ao teto, e o orçamento do roteiro modelar/rodada passa de 6000 para 6030 bytes com o cabeçalho da skill. Falta a pessoa decidir se o cabeçalho do índice sai da conta das duas réguas, o que pede `tools/mapa/instrucoes-curtas.mjs` no território, e se o crítico visual recebe os campos.
+Em 2026-12-17 a fatia 1 ganhou os campos tipo, assuntos, vigencia, substitui, apoia-se e abertura no cabeçalho YAML de 10 skills e de 5 agentes, sem tocar o corpo, o gerador `tools/mapa/indice-do-cerebro.mjs` com teste de defeito plantado e a página gerada indice-do-cerebro.md em `docs/modelar/gerado/`, que lista os 16 nós, os 46 apoios com o corpo que aponta cada um e as duas instruções avulsas. A medida do gate 2 dá 1 de 16 fora contra 9 de 16 antes, e o que fica fora é o agente crítico visual, cujo arquivo a pessoa não deixou tocar nesta fatia. A fatia parou num conflito com dois gates: o `instrucoes:check` contava o cabeçalho no teto de 500 palavras e reprovava 8 corpos rentes ao teto, e o orçamento do roteiro modelar/rodada passava de 6000 para 6030 bytes. A pessoa decidiu "Sim, pode fazer as duas coisas" (por: brigsd, 2026-12-17), e com isso os campos do índice saíram da conta das duas réguas por `semCamposDoIndice` em `tools/mapa/instrucoes-curtas.mjs`, que entrou no território com o teste dele, sem subir nenhum orçamento, e o crítico visual recebeu os campos só no cabeçalho. A medida do gate 2 fecha em 0 de 16 fora, contra 9 de 16 antes.
 
 ## Fechamento
 

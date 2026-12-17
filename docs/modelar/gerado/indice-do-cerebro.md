@@ -4,7 +4,7 @@
 
 Este índice aponta para as Instruções e não repete o texto delas. Um nó está citado quando um roteiro de `docs/modelar/roteiros/roteiros.json` traz o nome dele, e declarado quando o cabeçalho diz que ele se abre só pela descrição.
 
-Fora: 1 de 16.
+Fora: 0 de 16.
 
 ## Skills e agentes
 
@@ -20,7 +20,7 @@ Fora: 1 de 16.
 | `.claude/skills/esbocar-opcoes/SKILL.md` | skill | modelagem, critica | vigente | critico-visual | — | roteiro | sim |
 | `.claude/skills/laco-de-modelagem/SKILL.md` | skill | modelagem, processo, critica | vigente | modelador, critico-visual | — | roteiro | sim |
 | `.claude/skills/prancha-dos-contornos/SKILL.md` | skill | prancha, referencia | vigente | contorno-da-imagem, desenhista-de-prancha | — | descricao | não |
-| `.claude/agents/critico-visual.md` | — | — | — | — | — | — | FORA |
+| `.claude/agents/critico-visual.md` | agente | critica | vigente | laco-de-modelagem, esbocar-opcoes | — | descricao | não |
 | `.claude/agents/desenhador-de-contorno.md` | agente | referencia | vigente | contorno-da-imagem | — | descricao | não |
 | `.claude/agents/desenhista-de-prancha.md` | agente | prancha | vigente | prancha-dos-contornos | — | descricao | não |
 | `.claude/agents/implementador.md` | agente | implementacao | vigente | — | — | descricao | não |

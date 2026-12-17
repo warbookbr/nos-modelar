@@ -15,6 +15,7 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { semCamposDoIndice } from './instrucoes-curtas.mjs';
 
 export const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 export const PASTA = 'docs/modelar/roteiros';
@@ -229,7 +230,7 @@ export function validarRoteiros(dados, raiz = RAIZ) {
 export function medirRoteiro(roteiro, raiz = RAIZ) {
   const medir = (relativo, mais = {}) => {
     const texto = textoDaLeitura(relativo, raiz);
-    return { relativo, bytes: texto === null ? 0 : Buffer.byteLength(texto), ...mais };
+    return { relativo, bytes: texto === null ? 0 : Buffer.byteLength(semCamposDoIndice(texto)), ...mais };
   };
   const arquivos = [...roteiro.ler.map((relativo) => medir(relativo)), ...skillsSomadas(roteiro).map((relativo) => medir(relativo, { skillDoPasso: true }))];
   return { arquivos, total: arquivos.reduce((soma, a) => soma + a.bytes, 0) };

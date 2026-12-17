@@ -12,7 +12,7 @@
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { apoiosDaArvore, frases } from './instrucoes-curtas.mjs';
+import { apoiosDaArvore, CAMPOS_DO_INDICE, frases } from './instrucoes-curtas.mjs';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const PAGINA = 'docs/modelar/gerado/indice-do-cerebro.md';
@@ -22,7 +22,7 @@ export const AVULSAS = [
   { caminho: '.claude/REGRAS-DOS-AGENTES.md', tipo: 'regras', abertura: 'todo agente despachado a lê antes de começar' },
   { caminho: 'tools/mcp/servidor.mjs', tipo: 'instrucao-mcp', abertura: 'o servidor MCP a entrega ao conectar (INSTRUCOES_AGENTE)' },
 ];
-const CAMPOS = ['tipo', 'assuntos', 'vigencia', 'substitui', 'apoia-se', 'abertura'];
+const CAMPOS = CAMPOS_DO_INDICE;
 const ordem = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 
 /** O cabeçalho YAML do topo, só `chave: valor` e listas `[a, b]`. */
