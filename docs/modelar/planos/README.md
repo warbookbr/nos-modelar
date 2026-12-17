@@ -25,22 +25,8 @@ Plano concluído ou cancelado não fica nesta pasta. Ao fechar, o plano tem o Fe
 | MCP para agentes | [`mcp/INDEX.md`](mcp/INDEX.md) | leitura, autoria de montagem e receita declarativa opt-in aprovadas |
 
 O painel de programa acompanha dependências e resultados, mas não conta como
-plano executivo ativo. A Fatia 1A somente leitura foi aprovada e encerrada em
-[`mcp/concluidos/01-fatia-1a-piloto-leitura.md`](mcp/concluidos/01-fatia-1a-piloto-leitura.md),
-a Fatia 1B visual foi encerrada em
-[`2026-08-05-mcp-fatia-1b-visual.md`](../decisoes/PLANOS-ENCERRADOS.md), a
-avaliação consolidada foi concluída com decisão `corrigir` em
-[`2026-08-05-mcp-avaliacao-consolidada.md`](../decisoes/PLANOS-ENCERRADOS.md),
-a correção de descoberta foi concluída com decisão `aprovar` em
-[`2026-08-05-mcp-correcao-descoberta.md`](../decisoes/PLANOS-ENCERRADOS.md)
-e a primeira fatia de autoria controlada foi concluída com decisão `interromper`
-em [`2026-08-05-mcp-autoria-controlada.md`](../decisoes/PLANOS-ENCERRADOS.md).
-
-A primeira autoria controlada de pacotes não foi publicada. O PR #25 foi fechado sem merge porque a
-implementação portátil não demonstrou simultaneamente publicação do pacote
-completo em uma única transição e recusa atômica de sobrescrita contra destino
-concorrente. Uma retomada exige plano técnico separado. Edição de receita,
-revisões, materiais, Git e distribuição permanecem fora.
+plano executivo ativo. A história das fatias do MCP, inclusive a autoria
+controlada interrompida no PR #25, está no próprio painel.
 
 ## Contrato de plano
 
