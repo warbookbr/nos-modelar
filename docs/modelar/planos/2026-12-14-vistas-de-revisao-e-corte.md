@@ -59,6 +59,10 @@ O Modelar gera pranchas de revisão repetíveis, com câmera e escala declaradas
 
 Parar se o corte precisar conhecer parede, telhado ou qualquer conceito do objeto cortado.
 
+## Andamento
+
+Em 2026-12-17 a pessoa escolheu a prancha de revisão como ferramenta nova, `tools/modelar/prancha-de-revisao.mjs`, que lê o GLB exportado, em vez de pô-la na bancada, que fica com o plano da ferramenta de material: "pode seguir com a ferramenta nova" (por: brigsd, 2026-12-17).
+
 ## Fechamento
 
 A preencher.
