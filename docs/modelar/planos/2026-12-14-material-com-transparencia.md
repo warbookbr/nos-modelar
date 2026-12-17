@@ -1,6 +1,6 @@
 # Material com transparência
 
-**Estado:** ativo
+**Estado:** concluído
 
 **Decisão:** "Sim, pode conferir e ativar os três" (por: brigsd, 2026-12-17), sobre ativar, nesta ordem, este plano, o da ferramenta de material e o das vistas de revisão e corte, com a transparência antes da ferramenta de material.
 
@@ -78,6 +78,10 @@ Em 2026-12-17 a pessoa trocou a medida nas peças do ramo pela prova numa peça 
 
 A fatia 4 está medida. Em `tools/modelar/exportar-gltf.test.mjs`, a fixture geral exportada com `--paleta=tools/fixtures/paleta/paleta-com-transparencia.json` sai com `tela`, `plastico` e `divisoria` em BLEND, alfa 0,55, 0,6 e 0,3 e face dupla, 176 triângulos e buffer de 11.328 bytes, iguais aos da exportação sem a paleta, e as duas exportações com ela são iguais byte a byte (GLB de 14.996 bytes, o mesmo sha256 da exportação sem paleta, porque a receita já declara a transparência e a paleta só confere). A prancha de revisão do item 5, lida do GLB exportado, está no [banco de provas](../banco-de-provas/material-transparencia-2026-12-14/README.md) com a configuração e a tabela de tentativas das quatro fatias, e espera a aprovação da pessoa.
 
+Em 2026-12-17 a pessoa aprovou a prancha de revisão do item 5, `prancha-revisao.png` no banco de provas: "Sim, pode aprovar e encerrar o plano" (por: brigsd, 2026-12-17).
+
 ## Fechamento
 
-A preencher.
+Concluído em 2026-12-17. O item 1 fechou com os três materiais em BLEND, alfa 0,55, 0,6 e 0,3 e face dupla, e a paleta e a receita divergentes recusadas. O item 2 fechou com a conferência de camadas, que recusa três placas com teto 2, aceita duas e conta 0 fora da pegada. O item 3 fechou na fixture geral, com 176 triângulos e 11.328 bytes de buffer com e sem a paleta e duas exportações iguais byte a byte. O item 4 fechou com o transparente sem escrever profundidade nem lançar sombra, 247 de 57.000 pixels mudados na região do bloco, e o furgão realista com 60 de 921.600 pixels mudados, aceito pela pessoa. O item 5 fechou com a prancha aprovada pela pessoa, e o item 6 com as conferências verdes.
+
+Devolução ao Cérebro: `docs/modelar/guias/modelar-pecas-low-poly.md`, com a regra de uso das camadas transparentes, e `docs/modelar/planos/BACKLOG.md`, com a prancha de revisão que ignora câmera por quadro e o teste de exportação sem defeito plantado.
