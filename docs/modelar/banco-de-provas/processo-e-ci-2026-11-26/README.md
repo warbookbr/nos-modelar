@@ -13,3 +13,39 @@ Pasta do plano [processo e CI](../../planos/2026-11-26-processo-e-ci.md), gate d
 | ec7dd931 | 2026-11-27 | verde, a main andou e o Pages publicou | 4 |
 
 O vermelho de e7716db5 é de infraestrutura e o processo o pegou sozinho, pela reprovação do CI. A correção tira a fonte da Microsoft antes de instalar as bibliotecas do navegador (`.github/actions/preparar/action.yml`), e a série recomeça no envio dela.
+
+## Envios desde 2026-12-10
+
+Levantamento de 2026-12-17 pela API do GitHub (`actions/runs?created=>=2026-12-10`), com os envios dos ramos de sessão em ordem de horário. O envio refeito conta pela primeira tentativa, lida em `actions/runs/<id>/attempts/1/jobs`, porque a tentativa seguinte esconde o vermelho que a série mede. A regra da série é a de cima: o vermelho de infraestrutura, de teto de tempo ou de junção perdida zera; o vermelho por defeito do envio não conta nem zera; a execução cancelada pelo envio seguinte do mesmo ramo não conta, salvo quando uma tarefa dela já tinha reprovado. Pela decisão da pessoa de 2026-12-17, a falha da publicação do Pages por infraestrutura do GitHub não conta e só se registra aqui. Os envios cancelados de 2026-12-10, 2026-12-15 e 2026-12-17 que nenhuma tarefa reprovou ficam fora da tabela.
+
+| Envio | Data | CI | Na série |
+| --- | --- | --- | --- |
+| e1bd864fb | 2026-12-10 | vermelho por defeito: `acervo-receitas.test.js` (categoria outros acima de um décimo) e `termos-proibidos.test.mjs` (malha no índice) | não conta |
+| fbe0b59e2 | 2026-12-10 | vermelho por defeito: os mesmos dois e o registro de ferramentas | não conta |
+| d821b6ecd | 2026-12-10 | verde | 1 |
+| c7016b72b | 2026-12-10 | verde e a main andou; a publicação do Pages falhou no GitHub ("Fetching artifact metadata failed"), anotada e não contada | 2 |
+| ad8c8d9f5 | 2026-12-10 | vermelho por defeito: mapa desatualizado | não conta |
+| 9b2f339e7 | 2026-12-14 | vermelho por defeito: mapa desatualizado | não conta |
+| e75aef3e8 | 2026-12-15 | verde | 3 |
+| 2ba5ab6d8 | 2026-12-15 | vermelho por defeito: negrito novo no meio do texto em três referências da skill desenhar-prancha | não conta |
+| 14b175b06 | 2026-12-15 | verde e a main andou; a publicação do Pages falhou no GitHub pelo mesmo erro, anotada e não contada | 4 |
+| e914c4760 | 2026-12-15 | primeira tentativa vermelha por teto de tempo: a lataria do carro quadrado levou 36,6 s em `custo-de-importar-receita.test.mjs` contra 36 s; a segunda passou, e a publicação do Pages falhou de novo no GitHub, anotada | zera |
+| 4f0b4658b | 2026-12-15 | verde pelo disparo manual; a execução do pedido de junção falhou sem nenhuma tarefa iniciada, sem causa na API, e não conta | 1 |
+| d3f34175f | 2026-12-15 | vermelho por defeito: dois arquivos fora do território (`territorio:check`) | não conta |
+| fd0108c35 | 2026-12-15 | verde | 2 |
+| 0e01bcda1 | 2026-12-15 | verde | 3 |
+| a183cb3ee | 2026-12-15 | verde | 4 |
+| edf5d1eac | 2026-12-15 | vermelho por defeito: mapa desatualizado | não conta |
+| bf979c9c9 | 2026-12-16 | verde | 5 |
+| 82a017ef5 | 2026-12-17 | primeira tentativa vermelha por teto de tempo: a mesma receita a 36,1 s contra 36 s; a segunda passou | zera |
+| bf04b5cfc | 2026-12-17 | vermelho por defeito: registro de ferramentas | não conta |
+| 18398a653 | 2026-12-17 | verde | 1 |
+| b16524101 | 2026-12-17 | verde | 2 |
+| 245ce3124 | 2026-12-17 | vermelho por teto de tempo: a mesma receita a 36,8 s contra 36 s, antes de o envio seguinte cancelar a execução | zera |
+| cc33e4b33 | 2026-12-17 | verde | 1 |
+| 947b7935a | 2026-12-17 | verde | 2 |
+| 9ec4a3137 | 2026-12-17 | verde | 3 |
+| 2ac53b453 | 2026-12-17 | vermelho por defeito: duas referências a um arquivo gerado que não resolviam (`docs:links`) | não conta |
+| 7fa722a55 | 2026-12-17 | em curso no levantamento | |
+
+A série atual está em 3. Os três zeramentos do período foram o mesmo teto, o de `tools/modelar/custo-de-importar-receita.test.mjs`, que no CI reprovava a 36 s; o processo os pegou sozinho, pela reprovação do CI, e a fatia 2 de 2026-12-17 passou esse teto a aviso no CI com o número, como os outros tetos de tempo do plano. Os envios dos ramos `rascunho/jogo` e `rascunho/jogo-carro` (17 vermelhos entre 2026-12-10 e 2026-12-12, todos com os testes rápidos, o acervo e o referencial reprovados juntos) são ensaios fora de plano e ficam fora da série.
