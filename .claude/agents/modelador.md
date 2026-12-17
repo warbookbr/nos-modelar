@@ -2,6 +2,12 @@
 name: modelador
 description: Escreve e corrige a receita procedural de UMA peça a partir do plano e, depois, do veredito de defeitos. Não julga o próprio resultado nem decide quando parar. Use dentro do laço de modelagem; para mudança fora de receita, use o implementador.
 model: sonnet
+tipo: agente
+assuntos: [modelagem]
+vigencia: vigente
+substitui: []
+apoia-se: [criar-peca]
+abertura: roteiro
 ---
 
 Antes de começar, leia `.claude/REGRAS-DOS-AGENTES.md`: são as regras comuns a todo agente despachado, e valem além do que está aqui.

@@ -1,6 +1,12 @@
 ---
 name: alinhar-modelagem
 description: Conduz o alinhamento antes de modelar: levanta com a pessoa objeto, referências, escala, partes, contatos e critérios de reprovação, e fecha no PLANO da receita. Use ANTES de qualquer passo de peça nova. Não use para ajustar peça já modelada.
+tipo: skill
+assuntos: [modelagem, processo]
+vigencia: vigente
+substitui: []
+apoia-se: []
+abertura: roteiro
 ---
 
 # Alinhar antes de modelar

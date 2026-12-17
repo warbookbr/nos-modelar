@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2776 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2779 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -919,6 +919,7 @@
 
 - `CATALOGO-CAPACIDADES.md` — Catálogo de capacidades procedural
 - `INDEX.md` — Artefatos gerados do catálogo procedural
+- `indice-do-cerebro.md` — Índice do Cérebro
 
 ## docs/modelar/guias/
 
@@ -4416,6 +4417,8 @@
 - `gates-saida-guardada.test.mjs` — gates-saida-guardada.test.mjs — a saída inteira de um gate que falha vai para `tmp/gates/`, ignorado pelo git, e a linha de falha diz o caminho. Gate que pas…
 - `indice-do-banco.mjs` — indice-do-banco.mjs — gera o índice de `docs/modelar/banco-de-provas/README.md` das pastas, e confere que ele está em dia.
 - `indice-do-banco.test.mjs` — indice-do-banco.test.mjs — o índice do banco de provas sai das pastas, e o repositório está em dia com ele.
+- `indice-do-cerebro.mjs` — indice-do-cerebro.mjs — gera o índice único das Instruções (`docs/modelar/gerado/indice-do-cerebro.md`) do cabeçalho YAML das skills e dos agentes, e confere…
+- `indice-do-cerebro.test.mjs` — indice-do-cerebro.test.mjs — o índice único das Instruções: a árvore de hoje medida e cada defeito plantado reprovado.
 - `instrucoes-curtas.mjs` — instrucoes-curtas.mjs — o gate das instruções curtas (`npm run instrucoes:check`), do plano docs/modelar/planos/2026-12-04-instrucoes-curtas.md.
 - `instrucoes-curtas.test.mjs` — instrucoes-curtas.test.mjs — o gate das instruções curtas acusa cada um dos seis defeitos plantados e passa na árvore de hoje.
 - `leitura-obrigatoria.mjs` — leitura-obrigatoria.mjs — quanto cada intenção precisa LER antes de começar.

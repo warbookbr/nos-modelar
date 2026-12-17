@@ -1,6 +1,12 @@
 ---
 name: laco-de-modelagem
 description: Conduzir o laço de modelagem de uma peça: despachar o modelador com o plano, medir, despachar o crítico sem a história da construção e registrar cada rodada até fechar ou parar. Use depois do alinhamento. Não use para ajuste pontual de peça pronta.
+tipo: skill
+assuntos: [modelagem, processo, critica]
+vigencia: vigente
+substitui: []
+apoia-se: [modelador, critico-visual]
+abertura: roteiro
 ---
 
 # Conduzir o laço de modelagem

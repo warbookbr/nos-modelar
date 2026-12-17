@@ -1,6 +1,12 @@
 ---
 name: prancha-dos-contornos
 description: Faz a prancha de uma vista (lateral, topo ou frontal) pelos contornos do mapa de partes, com desenhista de cotas e crítico. Use depois do mapa, antes da modelagem. Não use para carroceria por medida declarada (é a desenhar-prancha).
+tipo: skill
+assuntos: [prancha, referencia]
+vigencia: vigente
+substitui: []
+apoia-se: [contorno-da-imagem, desenhista-de-prancha]
+abertura: descricao
 ---
 
 # Prancha dos contornos

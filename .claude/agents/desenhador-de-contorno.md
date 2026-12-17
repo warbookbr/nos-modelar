@@ -2,6 +2,12 @@
 name: desenhador-de-contorno
 description: Põe as sementes que mapeiam as partes da imagem de referência e gera o pacote do crítico com `npm run contorno`. Depois corrige só as sementes que o crítico apontou. Não julga o próprio resultado. Use dentro da skill contorno-da-imagem.
 model: opus
+tipo: agente
+assuntos: [referencia]
+vigencia: vigente
+substitui: []
+apoia-se: [contorno-da-imagem]
+abertura: descricao
 ---
 
 Antes de começar, leia `.claude/REGRAS-DOS-AGENTES.md`: são as regras comuns a todo agente despachado, e valem além do que está aqui.

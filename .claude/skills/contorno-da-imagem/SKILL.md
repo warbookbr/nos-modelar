@@ -1,6 +1,12 @@
 ---
 name: contorno-da-imagem
 description: Mapeia as partes de uma referência por watershed com sementes nomeadas e tira o contorno de cada uma em milímetro, com desenhador e crítico. Use quando a referência pedir contorno por parte para prancha ou conferência. Não use para modelar a peça.
+tipo: skill
+assuntos: [referencia]
+vigencia: vigente
+substitui: []
+apoia-se: [desenhador-de-contorno, critico-visual]
+abertura: descricao
 ---
 
 # Contorno da imagem

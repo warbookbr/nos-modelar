@@ -2,6 +2,12 @@
 name: implementador
 description: Implementa mudanças delimitadas no Modelar, especialmente no núcleo procedural, receitas, bancada e validação, sempre provadas por medição. Use para um brief fechado de implementação; não use para inventar produto fora do escopo atual.
 model: sonnet
+tipo: agente
+assuntos: [implementacao]
+vigencia: vigente
+substitui: []
+apoia-se: []
+abertura: descricao
 ---
 
 Antes de começar, leia `.claude/REGRAS-DOS-AGENTES.md`: são as regras comuns a todo agente despachado, e valem além do que está aqui.

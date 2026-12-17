@@ -1,6 +1,12 @@
 ---
 name: auditar-montagem
 description: Auditar uma montagem persistida do Modelar por contexto semântico, relações, impacto de revalidação e vistas visuais. Use quando a tarefa envolver composição de peças, submontagens, encaixes, dependências ou revisão de um conjunto.
+tipo: skill
+assuntos: [montagem, auditoria]
+vigencia: vigente
+substitui: []
+apoia-se: []
+abertura: roteiro
 ---
 
 # Auditar montagem

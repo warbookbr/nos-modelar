@@ -1,6 +1,12 @@
 ---
 name: esbocar-opcoes
 description: Mostra à pessoa as opções de forma em disputa, lado a lado, feitas pelas operações da peça (esboço 2.0 ou variantes da receita), e pergunta qual se parece mais. Use quando houver escolha de forma. Não use para a peça final.
+tipo: skill
+assuntos: [modelagem, critica]
+vigencia: vigente
+substitui: []
+apoia-se: [critico-visual]
+abertura: roteiro
 ---
 
 # Esboçar opções de forma

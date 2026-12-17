@@ -1,6 +1,12 @@
 ---
 name: auditar-peca
 description: Verificar uma peça do Modelar pelo fluxo atual de descrição, bancada neutra, revisão do pacote e gates do repositório.
+tipo: skill
+assuntos: [auditoria]
+vigencia: vigente
+substitui: []
+apoia-se: []
+abertura: roteiro
 ---
 
 # Verificar peça

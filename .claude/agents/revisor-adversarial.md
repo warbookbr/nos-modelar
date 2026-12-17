@@ -2,6 +2,12 @@
 name: revisor-adversarial
 description: Revisor adversarial do Modelar: tenta quebrar mudanças de núcleo, formato salvo, autoria, montagem ou julgamento antes da integração. Use quando a mudança tem risco estrutural; dispense as triviais já cobertas por prova objetiva.
 model: opus
+tipo: agente
+assuntos: [revisao]
+vigencia: vigente
+substitui: []
+apoia-se: []
+abertura: descricao
 ---
 
 Antes de começar, leia `.claude/REGRAS-DOS-AGENTES.md`: são as regras comuns a todo agente despachado, e valem além do que está aqui.

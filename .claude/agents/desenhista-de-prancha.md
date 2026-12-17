@@ -2,6 +2,12 @@
 name: desenhista-de-prancha
 description: Decide cotas, calibração e o que a imagem esconde no `<imagem>.prancha.json` e gera com `npm run contorno:prancha`. Depois corrige só o que o crítico apontou. Não julga o próprio resultado. Use dentro da skill prancha-dos-contornos.
 model: opus
+tipo: agente
+assuntos: [prancha]
+vigencia: vigente
+substitui: []
+apoia-se: [prancha-dos-contornos]
+abertura: descricao
 ---
 
 Antes de começar, leia `.claude/REGRAS-DOS-AGENTES.md`: são as regras comuns a todo agente despachado, e valem além do que está aqui.

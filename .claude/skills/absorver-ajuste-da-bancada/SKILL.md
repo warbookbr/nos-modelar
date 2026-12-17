@@ -1,6 +1,12 @@
 ---
 name: absorver-ajuste-da-bancada
 description: Transforma ajuste da bancada em receita: reescreve TABELA e mede se a receita chega onde a peça ficou. Use ao receber `ajuste-*.json` ou quando a pessoa salvar um ajuste na bancada. Não use para peça nova nem para ajuste só escrito.
+tipo: skill
+assuntos: [modelagem]
+vigencia: vigente
+substitui: []
+apoia-se: [criar-peca]
+abertura: descricao
 ---
 
 # Absorver o ajuste da bancada

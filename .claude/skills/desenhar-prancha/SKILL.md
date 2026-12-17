@@ -1,6 +1,12 @@
 ---
 name: desenhar-prancha
 description: Desenha a prancha ortográfica alvo (silhueta, aberturas, painéis e cotas nas vistas lateral, frontal, traseira e superior). Use para produzir ou corrigir o desenho de referência de carroceria, carenagem ou invólucro antes da geometria 3D.
+tipo: skill
+assuntos: [prancha, referencia]
+vigencia: vigente
+substitui: []
+apoia-se: []
+abertura: descricao
 ---
 
 # Desenhar prancha ortográfica

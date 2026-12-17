@@ -58,6 +58,10 @@ Um formato de cabeçalho só (YAML no topo, que as skills já usam e o Obsidian 
 
 Parar se o índice passar a repetir o texto das instruções em vez de apontar para elas, ou se os orçamentos recém baixados estourarem.
 
+## Andamento
+
+Em 2026-12-17 a fatia 1 ganhou os campos tipo, assuntos, vigencia, substitui, apoia-se e abertura no cabeçalho YAML de 10 skills e de 5 agentes, sem tocar o corpo, o gerador `tools/mapa/indice-do-cerebro.mjs` com teste de defeito plantado e a página gerada indice-do-cerebro.md em `docs/modelar/gerado/`, que lista os 16 nós, os 46 apoios com o corpo que aponta cada um e as duas instruções avulsas. A medida do gate 2 dá 1 de 16 fora contra 9 de 16 antes, e o que fica fora é o agente crítico visual, cujo arquivo a pessoa não deixou tocar nesta fatia. A fatia está parada por um conflito com dois gates fora do território: o `instrucoes:check` conta o cabeçalho no teto de 500 palavras e reprova 8 corpos que estavam rentes ao teto, e o orçamento do roteiro modelar/rodada passa de 6000 para 6030 bytes com o cabeçalho da skill. Falta a pessoa decidir se o cabeçalho do índice sai da conta das duas réguas, o que pede `tools/mapa/instrucoes-curtas.mjs` no território, e se o crítico visual recebe os campos.
+
 ## Fechamento
 
 A preencher.
