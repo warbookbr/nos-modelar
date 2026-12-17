@@ -7,7 +7,6 @@
 1. [robô humanoide](2026-11-14-modelagem-de-robo.md). Território: o robô e o esqueleto.
 2. [material com transparência](2026-12-14-material-com-transparencia.md). Território: a conferência da paleta no exportador, a paleta do jogo, a fixture transparente e o adaptador da bancada. A opacidade na paleta, a revisão sem profundidade nem sombra e a regra de uso com teto de camadas.
 3. [ferramenta de material](2026-11-08-ferramenta-de-material.md). Território: o normalizador de material, a textura, o cache da bancada, a captura e os comandos novos de material. Espera o plano da transparência para tocar o adaptador da bancada.
-4. [vistas de revisão e corte](../decisoes/PLANOS-ENCERRADOS.md), de núcleo. Território: a operação de corte por plano e o registro do núcleo, a ferramenta de prancha de revisão e as fixtures. As pranchas repetíveis com câmera e escala gravadas e o corte de peça por plano.
 
 A lista está em ordem de prioridade. A ordem desempata quando dois planos precisam do mesmo arquivo: o de menor prioridade espera ou pede à pessoa que mude o território.
 
