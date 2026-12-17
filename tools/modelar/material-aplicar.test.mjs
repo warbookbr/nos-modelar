@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
 import { aplicarEscolha, comoCLI, escolhaDaFolha, trocarNoTexto } from './material-aplicar.mjs';
 
@@ -11,13 +11,15 @@ const FIXTURE = join(REPO, 'tools/fixtures/acervo/materiais-de-prova/receita.js'
 const criadas = [];
 afterAll(() => { for (const p of criadas) rmSync(p, { recursive: true, force: true }); });
 
-/* uma cópia da receita de prova (que não importa nada) e uma folha falsa ao lado, em tmp/ do repositório */
+/* uma cópia da receita de prova (com o import da biblioteca reescrito) e uma folha falsa ao lado, em tmp/ do repositório */
 function preparar() {
   mkdirSync(join(REPO, 'tmp'), { recursive: true });
   const pasta = mkdtempSync(join(REPO, 'tmp/teste-material-aplicar-'));
   criadas.push(pasta);
   const receita = join(pasta, 'receita.js');
-  copyFileSync(FIXTURE, receita);
+  /* a cópia mora em outra profundidade: o import da biblioteca de materiais passa a apontar para o mesmo arquivo do repositório */
+  writeFileSync(receita, readFileSync(FIXTURE, 'utf8').replace("'../../../../src/autoria/biblioteca-de-materiais.js'",
+    JSON.stringify(pathToFileURL(join(REPO, 'src/autoria/biblioteca-de-materiais.js')).href)));
   const png = Buffer.from('folha de prova');
   writeFileSync(join(pasta, 'folha.png'), png);
   const registro = {
@@ -57,7 +59,7 @@ describe('material:aplicar', () => {
     const texto = readFileSync(receita, 'utf8');
     expect(texto).toMatch(/opção 'azul' da folha .*folha\.png \(sha256 [0-9a-f]{12}\)/);
     expect(texto).toContain('tintaComVerniz: { tipo: "liso", cor: "#2040c0", aspereza: 0.5 },');
-    expect(texto).toMatch(/vidro: \{/);
+    expect(texto).toContain("vidro: comBase('vidroClaro'");
     expect(readFileSync(FIXTURE, 'utf8')).not.toContain('#2040c0');
   });
 

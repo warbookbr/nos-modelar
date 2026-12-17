@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2791 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2793 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -3250,6 +3250,8 @@
 - `auditar-intersecoes-montagem.js` — auditoria de interseções de montagem — serviço neutro, sem Three.js.
 - `auditar-intersecoes-montagem.test.mjs` — A expectativa da montagem passou a JULGAR: par que se toque fora da lista sai em `naoDeclarados`. Estes testes montam uma montagem sintética de dois cubos, p…
 - `base-forma-global.js` — Base comum da forma global N2: o erro com código e caminho, e as duas verificações de estrutura que todo normalizador usa. Fica à parte para que o contrato (…
+- `biblioteca-de-materiais.js` — biblioteca-de-materiais.js — os materiais nomeados por caráter, que a receita estende com `comBase(nome, ajustes)`.
+- `biblioteca-de-materiais.test.js` — biblioteca-de-materiais.test.js — as bases nomeadas, a origem dos campos e a adoção na peça de prova sem mudar a cena.
 - `calibracao-do-critico.js` — calibracao-do-critico.js — o formato `mecanifica.calibracao-do-critico@1`: o conjunto de imagens com defeito conhecido em que o crítico visual é medido.
 - `calibracao-do-critico.test.js` — calibracao-do-critico.test.js — o formato do conjunto de calibração do crítico: o que ele aceita e o que recusa.
 - `caminho-simetrico.js` — caminho-simetrico.js — utilitário declarativo para construção de caminhos bilaterais simétricos para a primitiva `loft` no motor procedural do Modelar.
@@ -4725,7 +4727,7 @@
 - `material-amostra.mjs` — material-amostra.mjs — a amostra rápida de um material numa forma de prova, sem montar a peça.
 - `material-amostra.test.mjs` — material-amostra.test.mjs — a amostra rápida: a forma de prova escolhida, as recusas e o PNG determinístico nos dois sentidos.
 - `material-aplicar.mjs` — material-aplicar.mjs — grava na receita a opção de material que a pessoa escolheu numa folha de `material:opcoes`.
-- `material-aplicar.test.mjs` — uma cópia da receita de prova (que não importa nada) e uma folha falsa ao lado, em tmp/ do repositório
+- `material-aplicar.test.mjs` — uma cópia da receita de prova (com o import da biblioteca reescrito) e uma folha falsa ao lado, em tmp/ do repositório
 - `material-da-peca.mjs` — material-da-peca.mjs — imprime tudo que pertence a uma peça e onde está.
 - `material-da-peca.test.mjs` — material-da-peca.test.mjs — o retrato do espalhamento, antes de arrumar.
 - `material-opcoes.mjs` — material-opcoes.mjs — a folha de opções de material de uma peça, numa abertura só da bancada.

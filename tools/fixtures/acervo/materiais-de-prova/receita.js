@@ -15,6 +15,8 @@
  *
  * Referencial: Y para cima, o chão em y = 0, as sete peças em fila ao longo de x (a sétima é a placa da lente com prismas), 260 mm entre centros, de frente para +z. */
 
+import { comBase } from '../../../../src/autoria/biblioteca-de-materiais.js';
+
 const m = (mm) => mm / 1000;
 
 export const TABELA = {
@@ -173,48 +175,32 @@ export const ALIASES = [
   ] }],
 ];
 
-/* Os seis materiais do plano, declarados uma vez com os campos novos. As cores e a aspereza partem das do furgão realista (azul da
+/* Os seis materiais do plano, declarados uma vez com os campos novos; os que têm caráter na biblioteca (`biblioteca-de-materiais.js`) partem da base e declaram só a cor e o relevo. As cores e a aspereza partem das do furgão realista (azul da
    lataria, aço prateado, plástico preto, borracha preta, vidro claro de leve tom verde). */
 export const MATERIAIS = {
   /* tinta sólida com verniz: base de aspereza média, verniz inteiro e liso por cima */
-  tintaComVerniz: {
-    tipo: 'liso', cor: '#5d75c9', aspereza: 0.5, metalicidade: 0.05, verniz: 1, asperezaDoVerniz: 0.04,
-  },
+  tintaComVerniz: comBase('tintaSolidaComVerniz', { cor: '#5d75c9' }),
   /* vidro claro com leve tom verde: transmite quase tudo, índice de refração de vidro comum */
-  vidro: {
-    tipo: 'liso', cor: '#e4f0ee', mistura: 'transparente', opacidade: 0.25, aspereza: 0.03, metalicidade: 0,
-    transmissao: 1, indiceDeRefracao: 1.5, tomDoVidro: '#a8cdbd',
-  },
+  vidro: comBase('vidroClaro', { cor: '#e4f0ee', tomDoVidro: '#a8cdbd' }),
   /* o anteparo escuro atrás do vidro: tinta lisa e fosca, só para o vidro ter o que mostrar */
   anteparoDoVidro: {
     tipo: 'liso', cor: '#2a2e35', aspereza: 0.7, metalicidade: 0,
   },
   /* metal espelhado: quase sem aspereza e todo metal */
-  metalEspelhado: {
-    tipo: 'metal', acabamento: 'pintado', cor: '#e8eaed', aspereza: 0.02, metalicidade: 1,
-  },
+  metalEspelhado: comBase('metalEspelhado', { cor: '#e8eaed' }),
   /* aço pintado de prata acetinado: metal sob tinta, com um verniz fosco por cima */
-  acoPintado: {
-    tipo: 'metal', acabamento: 'pintado', cor: '#6f737b', aspereza: 0.32, metalicidade: 0.85, verniz: 0.5, asperezaDoVerniz: 0.35,
-  },
+  acoPintado: comBase('acoPintado', { cor: '#6f737b' }),
   /* borracha preta fosca com o relevo da banda de rodagem */
-  borrachaComRelevo: {
-    tipo: 'liso', cor: '#1f1f23', aspereza: 0.92, metalicidade: 0, relevo: { tipo: 'bandaDeRodagem', escala: 15, intensidade: 0.8, desenho: 'costelas' },
-  },
+  borrachaComRelevo: comBase('borracha', { cor: '#1f1f23', relevo: { tipo: 'bandaDeRodagem', escala: 15, intensidade: 0.8, desenho: 'costelas' } }),
   /* os flancos do pneu: a mesma borracha (um fio mais lisa, porque o flanco não rola), com as marcações do flanco em relevo: a medida principal de 6,5 mm, textos menores genéricos, anéis, faixa serrilhada e grão fino (sem marca) */
-  borrachaDoFlanco: {
-    tipo: 'liso', cor: '#1f1f23', aspereza: 0.9, metalicidade: 0, relevo: { tipo: 'flanco', escala: 6.5, intensidade: 0.9 },
-  },
+  borrachaDoFlanco: comBase('borracha', { cor: '#1f1f23', aspereza: 0.9, relevo: { tipo: 'flanco', escala: 6.5, intensidade: 0.9 } }),
   /* a lente de lanterna: vermelho com verniz e a grade de prismas */
   lenteDePrismas: {
     tipo: 'liso', cor: '#b3202a', aspereza: 0.18, metalicidade: 0, verniz: 0.8, asperezaDoVerniz: 0.06,
     relevo: { tipo: 'prismas', escala: 6, intensidade: 0.5 },
   },
   /* plástico preto acetinado, entre o fosco e o brilhante, com granulado fino */
-  plasticoGranulado: {
-    tipo: 'liso', cor: '#141416', aspereza: 0.5, metalicidade: 0, verniz: 0.6, asperezaDoVerniz: 0.35,
-    relevo: { tipo: 'granulado', escala: 0.4, intensidade: 0.35 },
-  },
+  plasticoGranulado: comBase('plasticoAcetinado', { cor: '#141416', relevo: { tipo: 'granulado', escala: 0.4, intensidade: 0.35 } }),
 };
 
 export const receitaMateriaisDeProva = {

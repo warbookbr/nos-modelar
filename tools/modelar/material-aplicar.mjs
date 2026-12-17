@@ -61,13 +61,15 @@ export function trocarNoTexto(texto, material, declaracao, comentario) {
   let fim = abre;
   for (let p = 1; p > 0;) { fim += 1; if (texto[fim] === '{') p += 1; else if (texto[fim] === '}') p -= 1; if (fim >= texto.length) throw new ErroDeUso('MATERIAIS não fecha.'); }
   const bloco = texto.slice(abre, fim);
-  const chave = new RegExp(`\\n([ \\t]*)(?:'${material}'|"${material}"|${material})\\s*:\\s*\\{`, 'g');
+  const chave = new RegExp(`\\n([ \\t]*)(?:'${material}'|"${material}"|${material})\\s*:\\s*(?:\\{|comBase\\()`, 'g');
   const achados = [...bloco.matchAll(chave)];
   if (achados.length !== 1) throw new ErroDeUso(`MATERIAIS da receita traz ${achados.length} declaração(ões) de '${material}' em literal; aplique à mão.`);
   const [achado] = achados;
   const comeco = abre + achado.index;
   let fecha = abre + achado.index + achado[0].length - 1;
-  for (let p = 1; p > 0;) { fecha += 1; if (texto[fecha] === '{') p += 1; else if (texto[fecha] === '}') p -= 1; }
+  /* a declaração é um literal `{ ... }` ou uma chamada `comBase(...)` da biblioteca; a opção aplicada a substitui inteira */
+  const [abreCom, fechaCom] = texto[fecha] === '(' ? ['(', ')'] : ['{', '}'];
+  for (let p = 1; p > 0;) { fecha += 1; if (texto[fecha] === abreCom) p += 1; else if (texto[fecha] === fechaCom) p -= 1; }
   let depois = fecha + 1;
   if (texto[depois] === ',') depois += 1;
   const recuo = achado[1];

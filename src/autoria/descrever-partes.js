@@ -80,6 +80,7 @@
    uma origem, a mesma de `sel:{origem}` e de `origemId`. */
 
 import { CAMPOS_DA_APARENCIA, materialEfetivo, normalizarMaterial } from './material-da-receita.js';
+import { baseDaDeclaracao } from './biblioteca-de-materiais.js';
 import { sha256Hex } from './assinatura-geometria.js';
 import { auditarParDeSolidos, exigirMemoriaDoNeutro, prepararSolido, solidoEmMemoria } from './contato-de-solidos.js';
 
@@ -843,7 +844,11 @@ export function descreverPeca(neutro, { partes = null, tolerancia = TOLERANCIA_C
      Fica fora de `aparencia`, que é o contrato persistido da revisão, para as revisões gravadas não mudarem. */
   const catalogo = neutro.materiais ?? {};
   const materiaisEfetivos = aparencia.materiais.map(({ nome }) => {
-    const { valores, origem } = materialEfetivo(nome, catalogo[nome]);
+    /* a declaração que saiu de `comBase` diz a base e os ajustes; as demais valem inteiras como receita */
+    const daBiblioteca = baseDaDeclaracao(catalogo[nome]);
+    const { valores, origem } = daBiblioteca
+      ? materialEfetivo(nome, daBiblioteca.ajustes, { base: daBiblioteca.base })
+      : materialEfetivo(nome, catalogo[nome]);
     return { nome, campos: Object.keys(valores).map((campo) => ({ campo, valor: valores[campo], origem: origem[campo] })) };
   });
   /* O que um passo fez de diferente do pedido, ou deixou de defeito visível, sem falhar: `neutro.avisos` (o raio que o
