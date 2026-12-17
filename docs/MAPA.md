@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2781 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2782 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -4619,6 +4619,7 @@
 - `descrever-composicoes.test.mjs` — descrever-composicoes.test.mjs — a porta de avisos das operações de composição no `descrever`: o que o resultado da operação traz e o que a conferência dela …
 - `descrever-densidade.test.mjs` — descrever-densidade.test.mjs — o aviso de densidade do `descrever` (plano "reduzir polígonos", fatia 2): a parte densa é avisada, a normal não, e o aviso não…
 - `descrever-gesto.mjs` — descrever-gesto.mjs — ler a edição da bancada em palavras, antes de reescrever.
+- `descrever-materiais.test.mjs` — descrever-materiais.test.mjs — `descrever --materiais` mostra o material efetivo de cada material usado, com a origem de cada campo, e sem a bandeira a saída…
 - `descrever-montagem-persistida.mjs` — descrever-montagem-persistida.mjs — CLI confinada do contexto JSON para IA.
 - `descrever-montagem-persistida.test.ts` — Prova a CLI confinada que descreve montagem persistida arbitrária em JSON.
 - `descrever-montagem.mjs` — descrever-montagem.mjs — lê uma montagem piloto e imprime o diagnóstico declarativo do encaixe. Não abre renderizador, não aplica pose e não conhece automóve…
