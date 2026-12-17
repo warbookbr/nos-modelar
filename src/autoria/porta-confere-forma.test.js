@@ -3,7 +3,7 @@
    listada, e as portas das partes fixas do braço passam. */
 import { describe, expect, it } from 'vitest';
 import { nucleo } from '../../procedural/nucleo/nucleo.js';
-import { conferirPortasNaForma, portasDeReferencia } from './porta-confere-forma.js';
+import { conferirContrapartes, conferirPortasNaForma, portasDeReferencia } from './porta-confere-forma.js';
 import { executarReceita } from './executar-receita.js';
 
 const cilindro = (interfaceDaPorta) => [
@@ -170,6 +170,20 @@ describe('a porta confere com a forma', () => {
     expect(n.orfaos).toEqual([]);
     expect(conferirPortasNaForma(n)).toEqual([]);
     expect(portasDeReferencia(n)).toEqual([{ porta: 'pose', motivo: 'plano de pose do encaixe' }]);
+  });
+
+  it('a porta de referência é conferida contra a contraparte: o mesmo ponto com a normal oposta passa, e o deslocado ou de mesma normal reprova', () => {
+    const ref = nucleo(comPlano({ deReferencia: { motivo: 'plano de pose do encaixe' } }), {}, {}, {}, null, []);
+    const lado = (ponto, normal) => nucleo([cilindro(anel(0.03, 0.05))[0], ['publicarPorta', { nome: 'pose', de: { op: 'lathe', id: 1 }, interface: { ...planoDePose, ponto, normal } }]], {}, {}, {}, null, []);
+    expect(conferirContrapartes([{ peca: 'a', neutro: ref }, { peca: 'b', neutro: lado([0, 0.05, 0], [0, 1, 0]) }])).toEqual([]);
+    const deslocada = conferirContrapartes([{ peca: 'a', neutro: ref }, { peca: 'b', neutro: lado([0, 0.051, 0], [0, 1, 0]) }]);
+    expect(deslocada).toMatchObject([{ peca: 'a', porta: 'pose', codigo: 'porta-de-referencia-sem-contraparte' }]);
+    expect(deslocada[0].desvio).toBeCloseTo(0.001, 9);
+    expect(conferirContrapartes([{ peca: 'a', neutro: ref }, { peca: 'b', neutro: lado([0, 0.05, 0], [0, -1, 0]) }])).toHaveLength(1);
+    /* a própria peça não serve de contraparte, e sem outra peça a referência reprova */
+    expect(conferirContrapartes([{ peca: 'a', neutro: ref }])).toMatchObject([{ codigo: 'porta-de-referencia-sem-contraparte' }]);
+    /* a porta comum sem contraparte não é cobrada aqui */
+    expect(conferirContrapartes([{ peca: 'b', neutro: lado([0, 0.05, 0], [0, 1, 0]) }])).toEqual([]);
   });
 
   it('a porta de referência sem motivo é recusada', () => {

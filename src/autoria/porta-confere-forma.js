@@ -39,7 +39,9 @@
 
    A porta de referência (`deReferencia: { motivo }` no passo `publicarPorta`) fica fora da forma de propósito, como o plano de
    pose que os dois lados de um encaixe publicam no mesmo ponto sem face da peça nele: ela não é conferida contra a forma, e
-   `portasDeReferencia` a lista com o motivo, para quem confere ver o que ficou de fora.
+   `portasDeReferencia` a lista com o motivo, para quem confere ver o que ficou de fora. Ela é conferida contra a contraparte:
+   `conferirContrapartes` pede, em outra peça do mesmo objeto, uma porta de plano no mesmo ponto com a normal oposta, e acusa a de
+   referência que não tem. Até 2026-12-17 a de referência saía da conferência sem que nada olhasse a contraparte.
 
    Recebe o resultado do núcleo, com `facesDasPortas`, e devolve os achados. */
 export const TOLERANCIA = 0.0001;
@@ -329,4 +331,36 @@ export function conferirPortasNaForma(neutro) {
 /** As portas declaradas de referência, fora da forma de propósito, com o motivo: [{ porta, motivo }]. */
 export function portasDeReferencia(neutro) {
   return [...(neutro.portas ?? new Map())].filter(([, p]) => p.deReferencia).map(([porta, p]) => ({ porta, motivo: p.deReferencia.motivo }));
+}
+
+/* a distância entre os pontos e o desvio da normal oposta (1 + cosseno) aceitos na contraparte */
+export const TOLERANCIA_DA_CONTRAPARTE = { ponto: TOLERANCIA, normal: 1e-6 };
+
+/**
+ * A porta de referência conferida contra a contraparte. `pecas` é a lista `[{ peca, neutro }]` das peças de um objeto; cada porta com
+ * `deReferencia` precisa de uma porta de plano em outra peça, no mesmo ponto e com a normal oposta. Devolve os achados
+ * `{ peca, porta, codigo, mensagem, desvio }`, com o desvio da contraparte mais perto, em metro, quando há porta de plano em outra peça.
+ */
+export function conferirContrapartes(pecas) {
+  const planos = [];
+  for (const { peca, neutro } of pecas) {
+    for (const [porta, p] of neutro.portas ?? new Map()) if (p.interface?.forma === 'plano') planos.push({ peca, porta, p, I: p.interface });
+  }
+  const unit = (v) => { const n = Math.hypot(...v); return v.map((x) => x / n); };
+  const achados = [];
+  for (const ref of planos.filter((x) => x.p.deReferencia)) {
+    const nr = unit(ref.I.normal);
+    let melhor = null;
+    for (const o of planos) {
+      if (o.peca === ref.peca) continue;
+      const dist = Math.hypot(...sub(o.I.ponto, ref.I.ponto));
+      const oposta = 1 + dot(unit(o.I.normal), nr);
+      if (!melhor || dist + oposta < melhor.dist + melhor.oposta) melhor = { ...o, dist, oposta };
+    }
+    if (melhor && melhor.dist <= TOLERANCIA_DA_CONTRAPARTE.ponto && melhor.oposta <= TOLERANCIA_DA_CONTRAPARTE.normal) continue;
+    const perto = melhor ? `; a porta de plano mais perto, '${melhor.porta}' de '${melhor.peca}', está a ${mm(melhor.dist)} e com a normal ${melhor.oposta <= TOLERANCIA_DA_CONTRAPARTE.normal ? 'oposta' : 'não oposta'}` : '; nenhuma outra peça publica porta de plano';
+    achados.push({ peca: ref.peca, porta: ref.porta, codigo: 'porta-de-referencia-sem-contraparte', desvio: melhor?.dist ?? null,
+      mensagem: `a porta de referência '${ref.porta}' de '${ref.peca}' não tem contraparte (porta de plano de outra peça no mesmo ponto, com a normal oposta)${perto}.` });
+  }
+  return achados;
 }

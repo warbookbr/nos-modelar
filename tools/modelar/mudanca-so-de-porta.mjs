@@ -24,6 +24,8 @@
  *      (forma, parâmetros, juntas, as portas citadas e as anteriores) fora a pose e a interface das portas citadas, e os mesmos defeitos
  *      aceitos (`refixacaoSoDePorta`). Como a montagem e as formas não mudaram, a pose e a interface só mudam pela porta, e a guarda das
  *      etapas confere o aceite novo contra a medida de agora. Até 2026-12-04 o registro era isento por inteiro, e um aceite forjado passava.
+ *      O registro mudado sem receita alguma no envio não é só de porta: nenhuma execução prova a porta mudada (até 2026-12-17 saía isento
+ *      com 0 receitas executadas).
  * A prova é a execução, e não declaração: nenhum arquivo diz que a mudança é de porta.
  *
  * A BASE. A versão da base do objeto (a base comum com a main, a mesma de `arquivosMudadosNoEnvio`) é tirada com `git archive` para uma
@@ -300,6 +302,9 @@ async function umObjeto(raiz, copia, objeto, mudados, cache, pastaGuardada) {
     if (motivo) return nao(`${REGISTRO_DAS_ETAPAS}: ${motivo}`);
   }
   const tocadas = receitasAgora.filter((r) => doObjeto.some((c) => fontes.get(r).has(c)));
+  /* o registro das etapas mudado sem receita nenhuma: a refixação só vale pela porta que a execução prova mudada, e sem receita
+     executada nada prova que a porta mudou ou que a forma ficou a mesma. Até 2026-12-17 este envio saía só de porta com 0 receitas. */
+  if (!tocadas.length) return nao(`${REGISTRO_DAS_ETAPAS} mudou sem receita do objeto no envio, e a refixação não tem a execução que a prove (0 receitas executadas)`);
   const receitas = [];
   for (const r of tocadas) {
     const memoria = await memoriaPara(join(agora, r), cache);

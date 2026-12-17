@@ -101,6 +101,13 @@ describe('a mudança só de porta', () => {
     expect((await objetosSoDePorta(r, semCache)).get('objeto')).toMatchObject({ soDePorta: false, motivo: expect.stringMatching(/não é fonte de receita \(montagem\.json\)/) });
   });
 
+  it('o registro das etapas mudado sozinho, sem receita executada, não é só de porta', async () => {
+    const { r, obj } = repositorio({ comRegistro: true });
+    escrever(join(obj, 'montagem.etapas.json'), registro(aceite(), reabertura, aceite({ y: 0.01, pose: 0.01 })));
+    const res = (await objetosSoDePorta(r, semCache)).get('objeto');
+    expect(res).toMatchObject({ soDePorta: false, motivo: expect.stringMatching(/0 receitas executadas/), receitas: [] });
+  });
+
   it('o aceite forjado no registro das etapas reprova, com a porta mudada junto', async () => {
     const { r, obj } = repositorio({ comRegistro: true });
     escrever(join(obj, 'partes/b/receita.js'), parte({ lado: 0.2, y: 0.01 }));
