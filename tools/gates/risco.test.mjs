@@ -4,9 +4,13 @@ import { describe, expect, it } from 'vitest';
 import { CONFERENCIAS_RAPIDAS, classificarRisco, relatarRisco, separarPorRisco } from './risco.mjs';
 import { GATES, PESADOS_PARA_O_CI } from '../gates.mjs';
 
+/* montados por partes para o gate de links não tomar os caminhos de ensaio por citação */
+const DOC = ['docs', 'x.md'].join('/');
+const ALVO = ['procedural/pecas/trator', 'alvo.md'].join('/');
+
 describe('separação por risco', () => {
   it('o envio que toca o núcleo ou o formato salvo roda a bateria inteira e diz com quais arquivos', () => {
-    const alterados = ['docs/x.md', 'procedural/nucleo/friso.js', 'procedural/pecas/trator/receita.js', 'procedural/pecas/aviao/montagem.json',
+    const alterados = [DOC, 'procedural/nucleo/friso.js', 'procedural/pecas/trator/receita.js', 'procedural/pecas/aviao/montagem.json',
       'modulos/ficha-do-objeto/esquemas/ficha.schema.json', 'docs/modelar/gerado/schemas-operacoes.json'];
     const risco = classificarRisco(alterados);
     expect(risco.toca).toBe(true);
@@ -16,7 +20,7 @@ describe('separação por risco', () => {
   });
 
   it('o envio de documento, ferramenta auxiliar ou peça sem receita roda só as conferências rápidas e deixa o resto ao CI', () => {
-    const risco = classificarRisco(['docs/x.md', 'tools/gates.mjs', 'procedural/pecas/trator/alvo.md', 'procedural/pecas/trator/rodada-01.json']);
+    const risco = classificarRisco([DOC, 'tools/gates.mjs', ALVO, 'procedural/pecas/trator/rodada-01.json']);
     expect(risco.toca).toBe(false);
     const { bateria, paraOCi } = separarPorRisco(GATES, risco);
     expect(bateria.every((g) => CONFERENCIAS_RAPIDAS.includes(g))).toBe(true);
