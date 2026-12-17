@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2790 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2792 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -4723,6 +4723,8 @@
 - `mapa-de-desvio.mjs` — mapa-de-desvio.mjs — pinta uma peça pela distância, com sinal e em milímetro, a uma superfície lisa ajustada a ela.
 - `mapa-de-desvio.test.mjs` — mapa-de-desvio.test.mjs — o mapa de desvio na chapa abaulada de prova: com o amassado declarado (1,2 mm de fundo e 80 mm de raio em x 400 e y 300) ele mede a…
 - `mapa-dependencias.test.ts` — mapa-dependencias.test.ts — provas da R02 sobre o snapshot da R01.
+- `material-amostra.mjs` — material-amostra.mjs — a amostra rápida de um material numa forma de prova, sem montar a peça.
+- `material-amostra.test.mjs` — material-amostra.test.mjs — a amostra rápida: a forma de prova escolhida, as recusas e o PNG determinístico nos dois sentidos.
 - `material-aplicar.mjs` — material-aplicar.mjs — grava na receita a opção de material que a pessoa escolheu numa folha de `material:opcoes`.
 - `material-aplicar.test.mjs` — uma cópia da receita de prova (que não importa nada) e uma folha falsa ao lado, em tmp/ do repositório
 - `material-da-peca.mjs` — material-da-peca.mjs — imprime tudo que pertence a uma peça e onde está.
