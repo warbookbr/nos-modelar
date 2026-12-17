@@ -52,8 +52,10 @@ Levantamento de 2026-12-17 pela API do GitHub (`actions/runs?created=>=2026-12-1
 | 1baa4d2b0 | 2026-12-17 | verde | 6 |
 | 22867c44f | 2026-12-17 | vermelho por defeito: os campos do índice no cabeçalho do crítico visual mudaram a impressão que a calibração grava (`calibracao:check`, `comecar.test`) | não conta |
 | ff8b95700 | 2026-12-17 | verde, a primeira junção sob a regra de proteção da main | 7 |
+| 0fc0edf51 | 2026-12-17 | vermelho por defeito: `tools/oficina/oficina.test.ts` esperava a opacidade padrão antiga, 1, num lento que o teto de `lentos-ligados.mjs` deixou ao CI | não conta |
+| d8e91ec60 | 2026-12-17 | verde | 8 |
 
-A série atual está em 7. Os três zeramentos do período foram o mesmo teto, o de `tools/modelar/custo-de-importar-receita.test.mjs`, que no CI reprovava a 36 s; o processo os pegou sozinho, pela reprovação do CI, e a fatia 2 de 2026-12-17 passou esse teto a aviso no CI com o número, como os outros tetos de tempo do plano. Os envios dos ramos `rascunho/jogo` e `rascunho/jogo-carro` (17 vermelhos entre 2026-12-10 e 2026-12-12, todos com os testes rápidos, o acervo e o referencial reprovados juntos) são ensaios fora de plano e ficam fora da série.
+A série atual está em 8. Os três zeramentos do período foram o mesmo teto, o de `tools/modelar/custo-de-importar-receita.test.mjs`, que no CI reprovava a 36 s; o processo os pegou sozinho, pela reprovação do CI, e a fatia 2 de 2026-12-17 passou esse teto a aviso no CI com o número, como os outros tetos de tempo do plano. Os envios dos ramos `rascunho/jogo` e `rascunho/jogo-carro` (17 vermelhos entre 2026-12-10 e 2026-12-12, todos com os testes rápidos, o acervo e o referencial reprovados juntos) são ensaios fora de plano e ficam fora da série.
 
 ## Tempo da bateria local na separação por risco
 
