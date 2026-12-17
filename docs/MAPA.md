@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2770 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2772 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -2095,6 +2095,7 @@
 ## procedural/pecas/braco-robotico/
 
 - `ALINHAMENTO.md` — Braço robótico — rodada de alinhamento
+- `DOSSIE.md` — Dossiê: braco-robotico
 
 ## procedural/pecas/braco-robotico/partes/anel-antebraco/
 
@@ -2448,6 +2449,7 @@
 ## procedural/pecas/empilhadeira/
 
 - `ALINHAMENTO.md` — Empilhadeira — alinhamento
+- `DOSSIE.md` — Dossiê: empilhadeira
 
 ## procedural/pecas/empilhadeira/partes/alca/
 
