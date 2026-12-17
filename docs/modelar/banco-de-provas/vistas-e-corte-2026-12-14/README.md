@@ -1,6 +1,6 @@
 # Vistas de revisão e corte por plano — as medidas
 
-Provas do plano [vistas de revisão e corte de peça por plano](../../planos/2026-12-14-vistas-de-revisao-e-corte.md).
+Provas do plano [vistas de revisão e corte de peça por plano](../../decisoes/PLANOS-ENCERRADOS.md).
 
 ## Fatia 1: a prancha de revisão
 

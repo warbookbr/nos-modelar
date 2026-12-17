@@ -60,7 +60,7 @@ Uma receita declara um material transparente pela paleta, o exportador recusa a 
 
 ## Coordenação
 
-Os ativos na main em 2026-12-17 são o processo e CI, o robô humanoide e, na cópia local que ainda não chegou à main, o plano 1 do Cérebro. Nenhum dos três declara caminho deste território. O plano da [ferramenta de material](2026-11-08-ferramenta-de-material.md) espera este fechar para mudar `src/autoria/adaptar-three.js`, que é deste plano, e começa pelas fatias que não o tocam. O plano das [vistas de revisão e corte](2026-12-14-vistas-de-revisao-e-corte.md) corre ao lado: a prancha de revisão dele usa a mesma regra de profundidade e sombra que a fatia 2 escreve na bancada. O rascunho da [entrega por guia](2026-12-14-entrega-por-guia.md) prevê `modulos/exportador-gltf/` e `tools/modelar/exportar-gltf.mjs`; ao ser ativado, ele espera este fechar ou pede à pessoa a divisão dos arquivos.
+Os ativos na main em 2026-12-17 são o processo e CI, o robô humanoide e, na cópia local que ainda não chegou à main, o plano 1 do Cérebro. Nenhum dos três declara caminho deste território. O plano da [ferramenta de material](2026-11-08-ferramenta-de-material.md) espera este fechar para mudar `src/autoria/adaptar-three.js`, que é deste plano, e começa pelas fatias que não o tocam. O plano das [vistas de revisão e corte](../decisoes/PLANOS-ENCERRADOS.md) corre ao lado: a prancha de revisão dele usa a mesma regra de profundidade e sombra que a fatia 2 escreve na bancada. O rascunho da [entrega por guia](2026-12-14-entrega-por-guia.md) prevê `modulos/exportador-gltf/` e `tools/modelar/exportar-gltf.mjs`; ao ser ativado, ele espera este fechar ou pede à pessoa a divisão dos arquivos.
 
 ## Riscos e parada
 

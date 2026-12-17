@@ -112,7 +112,7 @@ veio cada valor e quais campos não chegam à imagem.
 
 ## Coordenação
 
-Este plano espera o do [material com transparência](2026-12-14-material-com-transparencia.md): os dois tratam de material, e `src/autoria/adaptar-three.js` é daquele plano até ele fechar, por isso a conferência dos campos e o comentário do adaptador ficaram na fatia 7, e as fatias 1 a 6 não tocam o adaptador. Os ativos na main em 2026-12-17 (processo e CI, robô humanoide) e o plano 1 do Cérebro, ativo na cópia local, não declaram caminho deste território; o robô declara arquivos próprios em `src/autoria/` que este plano não toca, e a biblioteca não é adotada no robô enquanto aquele plano estiver ativo. O plano das [vistas de revisão e corte](2026-12-14-vistas-de-revisao-e-corte.md) não toca a bancada nem o material.
+Este plano espera o do [material com transparência](2026-12-14-material-com-transparencia.md): os dois tratam de material, e `src/autoria/adaptar-three.js` é daquele plano até ele fechar, por isso a conferência dos campos e o comentário do adaptador ficaram na fatia 7, e as fatias 1 a 6 não tocam o adaptador. Os ativos na main em 2026-12-17 (processo e CI, robô humanoide) e o plano 1 do Cérebro, ativo na cópia local, não declaram caminho deste território; o robô declara arquivos próprios em `src/autoria/` que este plano não toca, e a biblioteca não é adotada no robô enquanto aquele plano estiver ativo. O plano das [vistas de revisão e corte](../decisoes/PLANOS-ENCERRADOS.md) não toca a bancada nem o material.
 
 ## Riscos e parada
 
