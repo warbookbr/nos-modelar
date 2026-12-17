@@ -1,57 +1,70 @@
 # Material com transparência
 
-**Estado:** rascunho
+**Estado:** ativo
+
+**Decisão:** "Sim, pode conferir e ativar os três" (por: brigsd, 2026-12-17), sobre ativar, nesta ordem, este plano, o da ferramenta de material e o das vistas de revisão e corte, com a transparência antes da ferramenta de material.
 
 **Núcleo:** não
 
-**Território:** a declarar ao ativar. Previsto: `modulos/exportador-gltf/`, `modulos/textura/` se precisar, as paletas em `tools/fixtures/` e `docs/modelar/banco-de-provas/material-transparencia-2026-12-14/`.
+**Território:** `modulos/exportador-gltf/src/conferencia.js`, `modulos/exportador-gltf/tests/exportador-gltf.test.js`, `tools/modelar/exportar-gltf.mjs`, `tools/modelar/exportar-gltf.test.mjs`, `tools/fixtures/jogo/`, `tools/fixtures/material-transparente/`, `src/autoria/adaptar-three.js`, `src/autoria/adaptar-three.test.js`, `docs/modelar/guias/modelar-pecas-low-poly.md`, `docs/modelar/banco-de-provas/material-transparencia-2026-12-14/`
 
-**Responsável:** a definir
+**Responsável:** sessão que conduz os planos de material; a pessoa aprova a prancha da fatia 3.
 
-**Repositório e base:** este repositório, a partir do ramo `rascunho/jogo` (`tela-sombreamento`, `plastico-estufa` e `parede-translucida`). Conversa com o rascunho [Ferramenta de material](2026-11-08-ferramenta-de-material.md), que não trata de transparência.
+**Repositório e base:** este repositório, sobre a main de 2026-12-17. O material de partida está no ramo `rascunho/jogo` (último commit conferido 94930b61a) e ainda não chegou à main: a paleta `tools/fixtures/jogo/paleta-v2.json` (commit 03c08aa79, com `tela-sombreamento`, `plastico-estufa` e `parede-translucida`), a exceção escrita em `rascunho-jogo/GUIA-DE-ESTILO-V2.md` (seção "Exceção de transparência"), as receitas que usam os três materiais (`rascunho-jogo/horta-base.js` para as hortas n2 e n3 e `procedural/pecas/jogo-casa-jogador/receita.js` para as divisórias) e a correção do alfa no renderizador de pranchas (`rascunho-jogo/prancha.mjs`, linhas 63 e 64). O que já está na main e não precisa vir do ramo: o schema de material aceita `mistura: 'transparente'` e `opacidade` (`src/autoria/material-da-receita.js`), e o exportador grava `alphaMode` BLEND, o alfa no `baseColorFactor` e `doubleSided` (`modulos/exportador-gltf/src/gerar-gltf.js`, linhas 296 a 308).
 
 ## Problema observado
 
-O projeto só admite material novo com plano, e transparência não tinha plano. No jogo, três materiais entraram como exceção aprovada pela pessoa: a tela da horta (alfa 0,55), o plástico da estufa (0,6) e as divisórias do banheiro (0,3), todos com alphaMode BLEND e face dupla. O exportador já aceitava `mistura: 'transparente'` com `opacidade`, mas a paleta não carrega o campo, o renderizador de revisão ignorava o alfa até ser corrigido, e não há regra de quando a transparência é permitida.
+O projeto só admite material novo com plano, e transparência não tinha plano. No jogo, três materiais entraram como exceção aprovada pela pessoa: a tela da horta (alfa 0,55), o plástico da estufa (0,6) e as divisórias do banheiro (0,3), todos com alphaMode BLEND e face dupla. Conferido na main em 2026-12-17: `lerPaleta` (`modulos/exportador-gltf/src/conferencia.js`, linha 27) guarda só nome e cor de cada entrada, de modo que a `mistura` e a `opacidade` que a `paleta-v2.json` do ramo já declara são descartadas e nada confere a receita contra elas; a receita repete o valor (a casa declara `parede-translucida` inteira dentro dela). A bancada aplica `transparent` e `opacity` (`src/autoria/adaptar-three.js`, linhas 190 e 191), mas mantém a escrita de profundidade e a sombra (linha 622), ao contrário da correção feita no `prancha.mjs` do ramo. Não há regra escrita de quando a transparência é permitida fora do guia do jogo.
 
 ## Resultado
 
-Uma receita declara um material transparente pela paleta, o exportador o grava de forma conferida, a revisão o mostra como o destino vai ver, e a regra diz quando ele é permitido.
+Uma receita declara um material transparente pela paleta, o exportador recusa a divergência entre receita e paleta e grava o material de forma conferida, a bancada o mostra como o destino vai ver, e a regra de uso diz quando ele é permitido, com uma conferência numérica.
 
 ## Filtro Agent-First
 
-- Campo de opacidade na paleta: REFATORAR, para a paleta carregar o que hoje vem da receita.
-- Gravação no GLB: USAR DIRETO o que o exportador já faz, com teste de alphaMode, alfa e face dupla.
-- Renderização de revisão: USAR DIRETO a correção feita no renderizador de pranchas (opacidade mantida, sem escrita de profundidade, sem sombra).
-- Regra de uso: ENVOLVER como critério declarado (o que fica atrás precisa ser visto, e há um teto de peças transparentes sobrepostas na mesma vista).
+- Campo de opacidade na paleta: REFATORAR `lerPaleta` e `conferirPaleta` para a paleta carregar `mistura` e `opacidade`, com faixa validada e recusa quando a receita diverge.
+- Gravação no GLB: USAR DIRETO o que o exportador já faz, com teste de alphaMode, alfa e face dupla nos três materiais.
+- Renderização de revisão na bancada: REFATORAR `adaptar-three.js` com a correção do `prancha.mjs` (opacidade mantida, sem escrita de profundidade, sem lançar sombra).
+- Regra de uso: ENVOLVER como conferência no exportador, com o teto de camadas transparentes sobrepostas medido.
 
 ## Incluído
 
-- O campo de opacidade e a mistura na paleta, com validação de faixa.
-- O teste do exportador para os três materiais do jogo.
-- A regra de uso e a sua conferência, ao lado da exceção registrada nos guias.
-- A migração das três exceções do jogo para o formato oficial.
+- O campo de opacidade e a mistura na paleta, com validação de faixa (opacidade maior que 0 e menor que 1 quando a mistura é transparente).
+- A `paleta-v2.json` do ramo trazida para `tools/fixtures/jogo/` como fixture oficial dos três materiais.
+- Uma fixture geral em `tools/fixtures/material-transparente/` (três placas paralelas, uma por material, sobre um bloco opaco), sem objeto do jogo.
+- A regra de uso e a sua conferência, escrita em `docs/modelar/guias/modelar-pecas-low-poly.md`.
+- A medida das três peças do jogo exportadas pelo formato oficial, feita numa cópia do ramo `rascunho/jogo`; a mudança das receitas do jogo para a paleta fica no ramo, que a traz junto quando for à main.
 
 ## Excluído
 
 - PBR completo, transmissão, refração e vidro físico.
-- A ferramenta de material por parâmetros, que tem rascunho próprio.
+- A ferramenta de material por parâmetros, que é o plano seguinte e espera este fechar.
+- Trazer para a main as peças, as entregas ou o `prancha.mjs` do jogo; as pranchas repetíveis são do plano das vistas de revisão e corte.
+- Ordenação de desenho no destino.
 
 ## Gate de saída
 
-1. `npm run gates` verde, com os testes de paleta e exportador.
-2. As três peças do jogo exportadas pelo formato oficial, iguais às atuais.
-3. A prancha de revisão com os três materiais, aprovada pela pessoa.
+1. `npx vitest run modulos/exportador-gltf/tests/exportador-gltf.test.js tools/modelar/exportar-gltf.test.mjs src/autoria/adaptar-three.test.js` verde, com estes casos: os três materiais saem com `alphaMode` BLEND, `baseColorFactor[3]` igual a 0,55, 0,6 e 0,3 e `doubleSided` verdadeiro; a paleta com opacidade 1,2 ou 0 numa entrada transparente é recusada com o código `paleta-invalida`; a receita com `opacidade` 0,5 contra a entrada 0,55 de mesma cor é recusada dizendo parte, material e valor esperado; e um material opaco sai sem `alphaMode`, byte a byte igual ao de antes.
+2. A conferência da regra de uso conta camadas transparentes atravessadas por raios verticais e pela direção da câmera do jogo (elevação 45°, azimute 45°), numa grade de 50 mm sobre a pegada: a fixture de três placas empilhadas reprova com o teto de 2 camadas e passa com duas placas; a contagem sai no diagnóstico do exportador.
+3. Na cópia do ramo, `horta-n2`, `horta-n3` e `casa-jogador-n1` exportadas com `--paleta=tools/fixtures/jogo/paleta-v2.json` pela main nova saem com os blocos `materials` iguais aos de `entregas/jogo/*.glb` do commit 94930b61a, e a malha igual em contagem de triângulos e em bytes do buffer; a diferença, se houver, é listada campo a campo no banco de provas.
+4. A bancada com a fixture mostra o bloco atrás das placas: o material transparente sai com `depthWrite` falso e a malha com `castShadow` falso, conferidos por teste; a captura da fixture com `--ambiente=estudio` fica no banco de provas.
+5. A prancha de revisão com os três materiais, aprovada pela pessoa por imagem.
+6. `territorio:check`, `planos:check` e `docs:links:check` verdes.
 
 ## Fatias
 
-1. Paleta e exportador.
-2. Revisão e regra de uso.
-3. Migração do jogo e fechamento.
+1. Paleta e exportador. Arquivos: `conferencia.js`, os dois testes do exportador, `tools/fixtures/jogo/paleta-v2.json`, `tools/fixtures/material-transparente/`. Prova: o item 1 do gate, com o teste de defeito plantado (opacidade fora da faixa e receita divergente).
+2. Revisão na bancada. Arquivos: `adaptar-three.js` e o teste dele. Prova: o item 4 do gate e a captura da fixture antes e depois, com a diferença de pixels medida na região do bloco atrás das placas.
+3. Regra de uso. Arquivos: `conferencia.js`, `exportar-gltf.mjs` e o teste dele, o guia low poly. Prova: o item 2 do gate, medindo também fora da pegada (raio que não cruza placa conta zero).
+4. Medida no jogo e fechamento. Arquivos: só o banco de provas na main; a mudança das receitas fica no ramo. Prova: o item 3 do gate e a prancha do item 5.
+
+## Coordenação
+
+Os ativos na main em 2026-12-17 são o processo e CI, o robô humanoide e, na cópia local que ainda não chegou à main, o plano 1 do Cérebro. Nenhum dos três declara caminho deste território. O plano da [ferramenta de material](2026-11-08-ferramenta-de-material.md) espera este fechar para mudar `src/autoria/adaptar-three.js`, que é deste plano, e começa pelas fatias que não o tocam. O plano das [vistas de revisão e corte](2026-12-14-vistas-de-revisao-e-corte.md) corre ao lado: a prancha de revisão dele usa a mesma regra de profundidade e sombra que a fatia 2 escreve na bancada. O rascunho da [entrega por guia](2026-12-14-entrega-por-guia.md) prevê `modulos/exportador-gltf/` e `tools/modelar/exportar-gltf.mjs`; ao ser ativado, ele espera este fechar ou pede à pessoa a divisão dos arquivos.
 
 ## Riscos e parada
 
-Parar se a transparência exigir ordenação de desenho que dependa do destino, porque isso é do motor, não da peça.
+Parar se a transparência exigir ordenação de desenho que dependa do destino, porque isso é do motor, não da peça. Parar e trazer à pessoa se a medida do item 3 mostrar diferença na malha (não só no material), porque aí a exportação do ramo diverge da main por outro motivo.
 
 ## Fechamento
 

@@ -1,16 +1,16 @@
 # Ferramenta de material para o agente: criar, ver, comparar e aplicar materiais sem rodar a peça inteira
 
-**Estado:** rascunho
+**Estado:** ativo
+
+**Decisão:** "Sim, pode conferir e ativar os três" (por: brigsd, 2026-12-17), sobre ativar, nesta ordem, o plano do material com transparência, este e o das vistas de revisão e corte, com a transparência antes deste.
 
 **Núcleo:** não
 
-**Território:** a declarar ao ativar; o plano dos [materiais realistas](../decisoes/PLANOS-ENCERRADOS.md), que dividia
-com este `src/autoria/material-da-receita.js`, `modulos/textura/` e `src/bancada/`, fechou em 2026-11-08; o `--ambiente` da captura já existe, e a câmera
-por ponto e o nome curto passaram ao plano das [ferramentas de conferência e de vista](../decisoes/PLANOS-ENCERRADOS.md).
+**Território:** `src/autoria/material-da-receita.js`, `src/autoria/material-da-receita.test.js`, `src/autoria/material-da-receita.acervo.test.js`, `src/autoria/material-fisico.test.js`, `src/autoria/material-da-peca.js`, `src/autoria/descrever-partes.js`, `src/autoria/descrever-partes.test.mjs`, `src/autoria/biblioteca-de-materiais.js`, `src/autoria/biblioteca-de-materiais.test.js`, `modulos/textura/`, `src/bancada/cache-da-execucao.js`, `src/bancada/cache-da-execucao.test.js`, `tools/modelar/olhar-bancada.mjs`, `tools/modelar/material-amostra.mjs`, `tools/modelar/material-amostra.test.mjs`, `tools/modelar/material-opcoes.mjs`, `tools/modelar/material-opcoes.test.mjs`, `tools/modelar/material-aplicar.mjs`, `tools/modelar/material-aplicar.test.mjs`, `tools/modelar/campos-de-material.mjs`, `tools/modelar/campos-de-material.test.mjs`, `tools/fixtures/acervo/materiais-de-prova/`, `docs/modelar/banco-de-provas/ferramenta-de-material-2026-12-17/`
 
 **Responsável:** Tiago (aprovação por imagem) e a IA da sessão (implementação)
 
-**Repositório e base:** `warbookbr/nos-modelar`, main no fechamento do plano dos materiais realistas.
+**Repositório e base:** `warbookbr/nos-modelar`, sobre a main de 2026-12-17. Nada deste plano vem do ramo `rascunho/jogo`. A linha de base de tempo é a medida de 2026-12-03, guardada no commit f06c4e69f; a fatia 2 a remede na mesma máquina antes de mudar o cache, e o gate usa a remedida.
 
 ## Problema observado
 
@@ -48,6 +48,14 @@ de prova, com o ambiente de reflexo, e aplica a opção que a pessoa escolheu po
 material como uma base nomeada da biblioteca com poucos ajustes; e a bancada diz o material efetivo de cada parte, de onde
 veio cada valor e quais campos não chegam à imagem.
 
+## Filtro Agent-First
+
+- Material efetivo com origem: REFATORAR o normalizador de `material-da-receita.js` para devolver a origem de cada campo.
+- Troca sobre a malha em cache: REFATORAR o cache da bancada para não depender do material.
+- Folha de opções, amostra e aplicação: ENVOLVER a captura da bancada em comandos de uma linha, com a ficha da capacidade.
+- Biblioteca: ENVOLVER como `base` nomeada que a receita estende, sem paleta nova.
+- Flocos visíveis: ADIAR, com o item no backlog.
+
 ## Incluído
 
 - **Amostra rápida:** `npm run material:amostra -- <peça>:<material>` (ou um material avulso em JSON) grava uma folha com a
@@ -75,6 +83,7 @@ veio cada valor e quais campos não chegam à imagem.
 
 ## Excluído
 
+- `src/autoria/adaptar-three.js` enquanto o plano do material com transparência estiver ativo (ver Coordenação).
 - Mudança de aparência de peça do acervo pela biblioteca: ela nasce com os valores já aprovados.
 - Flocos visíveis, com cor, brilho e normal por floco: é tradução nova de material e pede plano próprio, que este deixa
   anotado no backlog com a medida de 2026-12-03.
@@ -82,29 +91,32 @@ veio cada valor e quais campos não chegam à imagem.
 
 ## Gate de saída
 
-1. A amostra de um material sai em menos de 30 s nesta máquina, determinística, e a folha de três opções de material do
-   `furgao-realista` sai em menos de um quinto do tempo medido em 2026-12-03, sem arquivo avulso.
-2. O pneu de prova volta a um material só, com a mesma imagem de antes.
-3. As peças que adotarem a biblioteca saem com a cena idêntica à de antes.
-4. O material efetivo aparece no `descrever` com a origem de cada campo.
-5. Um agente de estudo, com só a ficha da capacidade, cria um material novo, mostra a folha de opções e aplica a escolha
-   sem ler o código e sem escrever arquivo avulso, contado no registro dele.
-6. Nenhum campo do schema fica sem declaração de efeito, e o comentário do adaptador bate com o código.
+1. `npm run material:amostra -- materiais-de-prova:<material>` sai em menos de 30 s, medido três vezes, e duas execuções dão o mesmo PNG byte a byte. A folha de três opções de material do `furgao-realista` sai em no máximo um quinto do tempo de três capturas da linha de base remedida (em 2026-12-03 eram de 160 a 280 s por captura, então o teto ali seria 96 s), sem arquivo avulso.
+2. O pneu da peça de prova `materiais-de-prova` volta a um material só, com relevo composto, e a captura dele difere da de antes em no máximo 2 níveis de cinza em 99,5% dos pixels da parte.
+3. Cada peça que adotar a biblioteca sai com o estado canônico da cena igual byte a byte ao de antes; a que diferir para a adoção.
+4. O `descrever` mostra o material efetivo de cada parte com a origem de cada campo (padrão, base ou receita), com teste que planta uma receita sobre uma base e confere as três origens.
+5. Um agente de estudo, com só a ficha da capacidade, cria um material novo, mostra a folha de opções e aplica a escolha com 0 arquivos avulsos e 0 leituras de `src/` ou `modulos/`, contados por script no registro dele.
+6. Nenhum campo do schema fica sem declaração de efeito (traduzido, guardado ou sem efeito), conferido por gate nos dois sentidos, e o comentário do adaptador bate com o código.
+7. `npx vitest run` nos arquivos tocados, `territorio:check`, `planos:check` e `ferramentas:registro:check` verdes.
 
 ## Fatias
 
-1. Conferência dos campos e material efetivo com origem.
-2. Troca de material sobre a malha em cache, com a medida de tempo contra a de 2026-12-03.
-3. Folha de opções de material, varredura de campo e aplicação da escolha.
-4. Amostra rápida na forma de prova.
-5. Relevo composto, com o pneu de prova num material.
-6. Biblioteca de materiais e a adoção nas peças que já declaram material físico.
-7. Agente de estudo e fechamento.
+1. Material efetivo com origem. Arquivos: `material-da-receita.js`, `descrever-partes.js` e os testes deles. Prova: o item 4 do gate.
+2. Troca de material sobre a malha em cache. Arquivos: `cache-da-execucao.js`, `olhar-bancada.mjs` e os testes. Prova: a linha de base remedida e o tempo de uma captura com `--materiais=` contra ela, no banco de provas; a mesma captura com o material da receita dá o mesmo PNG que sem a opção.
+3. Folha de opções, varredura de campo e aplicação da escolha. Arquivos: `material-opcoes.mjs`, `material-aplicar.mjs` e os testes. Prova: o tempo do item 1 do gate e um teste em que `material:aplicar` recusa opção que não está na folha.
+4. Amostra rápida na forma de prova. Arquivos: `material-amostra.mjs` e o teste. Prova: o primeiro tempo do item 1 do gate.
+5. Relevo composto. Arquivos: `material-da-receita.js`, `modulos/textura/`, `tools/fixtures/acervo/materiais-de-prova/`. Prova: o item 2 do gate.
+6. Biblioteca de materiais e a adoção. Arquivos: `biblioteca-de-materiais.js` e o teste; cada peça que adotar entra no território por edição deste plano, uma por vez, só se nenhum plano ativo a tiver. Prova: o item 3 do gate, por peça.
+7. Conferência dos campos e comentário do adaptador, depois do fechamento do plano da transparência. Arquivos: `campos-de-material.mjs` e o teste, e `src/autoria/adaptar-three.js`, que entra no território nessa hora. Prova: o item 6 do gate com um campo plantado sem declaração, que reprova.
+8. Agente de estudo e fechamento. Prova: o item 5 do gate.
+
+## Coordenação
+
+Este plano espera o do [material com transparência](2026-12-14-material-com-transparencia.md): os dois tratam de material, e `src/autoria/adaptar-three.js` é daquele plano até ele fechar, por isso a conferência dos campos e o comentário do adaptador ficaram na fatia 7, e as fatias 1 a 6 não tocam o adaptador. Os ativos na main em 2026-12-17 (processo e CI, robô humanoide) e o plano 1 do Cérebro, ativo na cópia local, não declaram caminho deste território; o robô declara arquivos próprios em `src/autoria/` que este plano não toca, e a biblioteca não é adotada no robô enquanto aquele plano estiver ativo. O plano das [vistas de revisão e corte](2026-12-14-vistas-de-revisao-e-corte.md) não toca a bancada nem o material.
 
 ## Riscos e parada
 
-Ao ativar, conferir o território contra o do plano do [laço de modelagem mais rápido](2026-11-26-laco-de-modelagem-mais-rapido.md),
-que também mexe no cache e na captura. Se a amostra não ficar rápida sem a bancada inteira (o navegador por software leva perto de 1 s por quadro), parar e trazer
+O plano do laço de modelagem mais rápido, que também mexia no cache e na captura, fechou em 2026-12-03. Se a amostra não ficar rápida sem a bancada inteira (o navegador por software leva perto de 1 s por quadro), parar e trazer
 à pessoa a troca entre resolução menor e tempo. A biblioteca não pode virar paleta nova: se um valor da biblioteca mudar a
 aparência de uma peça já aprovada, a adoção para naquela peça.
 
