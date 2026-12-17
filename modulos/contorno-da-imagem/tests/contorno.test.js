@@ -557,6 +557,28 @@ describe('pixel sem dono vizinho de uma parte', () => {
     expect(parametrosForaDoPadrao({ semDonoMaximo: 0.5 })).toEqual([{ parametro: 'semDonoMaximo', valor: 0.5, padrao: SEM_DONO_MAXIMO }]);
   });
 
+  it('a medida e a recusa SEM DONO dizem a caixa em pixel de cada pedaço sem dono (defeito plantado: dois blocos sem semente)', async () => {
+    const { pedacosSemDono, textoDoSemDono, semDonoAcima } = await import('../src/index.js');
+    const seg = await segmentar(imagemDe(160, 60, (x, y) => {
+      if (x >= 120 && x < 150 && y >= 15 && y < 45) return 150;
+      if (x >= 2 && x < 12 && y >= 40 && y < 50) return 150;
+      return corpo(x, y) ? (x === 60 ? 110 : 150) : 250;
+    }), config);
+    const pedacos = pedacosSemDono(seg.rotulos, seg.silhueta, seg.largura, seg.altura);
+    expect(pedacos.reduce((n, p) => n + p.px, 0)).toBe(seg.semDono);
+    expect(pedacos[0]).toEqual({ x0: 120, y0: 15, x1: 149, y1: 44, px: 900 });
+    expect(pedacos[1]).toEqual({ x0: 2, y0: 40, x1: 11, y1: 49, px: 100 });
+    const silhueta = seg.silhueta.reduce((n, v) => n + (v ? 1 : 0), 0);
+    const texto = textoDoSemDono(semDonoAcima(seg.semDono, silhueta), pedacos);
+    expect(texto).toMatch(/^SEM DONO ACIMA DO LIMITE/);
+    expect(texto).toContain('900 px em x 120–149, y 15–44');
+    expect(texto).toContain('100 px em x 2–11, y 40–49');
+    expect(textoDoSemDono(semDonoAcima(seg.semDono, silhueta), pedacos, 1)).toContain('e mais 1 pedaço(s)');
+    /* Controle: sem os blocos não sobra pedaço sem dono. */
+    const limpo = await segmentar(imagemDe(160, 60, (x, y) => (corpo(x, y) ? (x === 60 ? 110 : 150) : 250)), config);
+    expect(pedacosSemDono(limpo.rotulos, limpo.silhueta, limpo.largura, limpo.altura).reduce((n, p) => n + p.px, 0)).toBe(limpo.semDono);
+  });
+
   it('anexarSemDono, direto: a onda anda de camada em camada, pára no alcance, e a divisa entre partes não é cruzada', () => {
     expect(ALCANCE_DO_SEM_DONO_PX).toBe(4);
     /* Uma linha: parte 2, divisa de contorno (-1), cinco pixels de halo (1). */

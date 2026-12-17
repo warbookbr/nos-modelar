@@ -34,6 +34,46 @@ export function semDonoAcima(semDonoPx, silhuetaPx, maximo = SEM_DONO_MAXIMO) {
   return { acima: semDonoPx > limitePx, semDonoPx, silhuetaPx, fracao: Number(fracao.toFixed(4)), maximo, limitePx };
 }
 
+/* Cada pedaço sem dono da silhueta (pixel da silhueta com o rótulo do fundo,
+   1, ligado aos vizinhos nas oito direções), com a caixa em pixel da imagem
+   (`x0`, `y0`, `x1`, `y1`, inclusivas) e a contagem (`px`), do maior para o
+   menor e, no empate, de cima para baixo e da esquerda para a direita. A
+   contagem só dizia quanto ficou sem dono e não onde pôr a semente. */
+export function pedacosSemDono(rotulos, silhueta, largura, altura) {
+  const n = largura * altura;
+  const visto = new Uint8Array(n);
+  const pedacos = [];
+  for (let inicio = 0; inicio < n; inicio += 1) {
+    if (visto[inicio] || !silhueta[inicio] || rotulos[inicio] !== 1) continue;
+    visto[inicio] = 1;
+    const pilha = [inicio];
+    let x0 = largura; let y0 = altura; let x1 = -1; let y1 = -1; let px = 0;
+    while (pilha.length) {
+      const p = pilha.pop();
+      const x = p % largura; const y = (p - x) / largura;
+      px += 1;
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      for (let dy = -1; dy <= 1; dy += 1) for (let dx = -1; dx <= 1; dx += 1) {
+        const a = x + dx; const b = y + dy;
+        if ((!dx && !dy) || a < 0 || b < 0 || a >= largura || b >= altura) continue;
+        const q = b * largura + a;
+        if (!visto[q] && silhueta[q] && rotulos[q] === 1) { visto[q] = 1; pilha.push(q); }
+      }
+    }
+    pedacos.push({ x0, y0, x1, y1, px });
+  }
+  return pedacos.sort((a, b) => b.px - a.px || a.y0 - b.y0 || a.x0 - b.x0);
+}
+
+/* A linha da recusa SEM DONO, com a caixa de cada pedaço (no máximo `maximo`
+   deles, e quantos ficaram de fora). */
+export function textoDoSemDono(semDono, pedacos, maximo = 10) {
+  const fmt = (p) => `${p.px} px em x ${p.x0}–${p.x1}, y ${p.y0}–${p.y1}`;
+  const lista = pedacos.slice(0, maximo).map(fmt).join('; ');
+  const resto = pedacos.length > maximo ? `; e mais ${pedacos.length - maximo} pedaço(s)` : '';
+  return `SEM DONO ACIMA DO LIMITE: ${semDono.semDonoPx} pixel(s), ${(semDono.fracao * 100).toFixed(2)}% da silhueta, limite ${(semDono.maximo * 100).toFixed(2)}% (${semDono.limitePx} px), em ${pedacos.length} pedaço(s): ${lista}${resto} — volta ao desenhador antes do crítico; ponha sementes nessas caixas`;
+}
+
 /* Os parâmetros de silhueta e borda do arquivo de regiões e o padrão de cada
    um. Um bloco copiado de outro objeto desligava a borda subpixel, os dentes e
    o anexo sem aviso nenhum (ensaio N3, 2026-12-15). */
