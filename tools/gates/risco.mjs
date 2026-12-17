@@ -30,7 +30,7 @@ export const CONFERENCIAS_RAPIDAS = Object.freeze([
   'mapa:check', 'reguas:check',
   'docs:toc:check', 'docs:links:check', 'planos:check', 'territorio:check', 'reguas:texto:check', 'decisoes:check', 'docs:estrutura:check',
   'docs:citacoes:check', 'mecanismos:check', 'leitura:obrigatoria', 'catalogo:check', 'ferramentas:check', 'ferramentas:registro:check',
-  'rodadas:check', 'instrucoes:check', 'banco-de-provas:check', 'calibracao:check',
+  'rodadas:check', 'instrucoes:check', 'cerebro:check', 'banco-de-provas:check', 'calibracao:check',
 ]);
 
 /* `alterados`: o que o envio mudou, ou null se não deu para saber. Devolve se toca e, quando toca, cada arquivo com o motivo. */

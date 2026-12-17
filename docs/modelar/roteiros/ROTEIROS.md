@@ -144,6 +144,8 @@ Ler antes de começar, num orçamento de 11.900 bytes (linha de base de 62.482 b
 - `procedural/familias/exemplo/receita.js`
 - `docs/modelar/usar/LACO-VISUAL.md#3-despachar-o-crítico-sem-contexto`
 
+Custo condicional à parte do orçamento: 183.453 bytes em 10 arquivos de apoio das skills, cada um aberto só na situação que o corpo da skill aponta.
+
 Lista gerada na hora: familias.
 
 Abrir só quando a condição aparecer:
@@ -194,6 +196,8 @@ Ler antes de começar, num orçamento de 16.000 bytes (linha de base de 62.482 b
 - `docs/modelar/usar/LACO-VISUAL.md#3-despachar-o-crítico-sem-contexto`
 - `.claude/skills/alinhar-modelagem/SKILL.md`, a skill que o passo seguinte manda aplicar
 
+Custo condicional à parte do orçamento: 191.881 bytes em 14 arquivos de apoio das skills, cada um aberto só na situação que o corpo da skill aponta.
+
 Lista gerada na hora: operacoes.
 
 Abrir só quando a condição aparecer:
@@ -243,6 +247,8 @@ Ler antes de começar, num orçamento de 9.700 bytes (linha de base de 62.482 by
 - `docs/modelar/usar/FLUXO-DO-OBJETO.md#esteira-canônica-de-validação-local`
 - `docs/modelar/usar/LACO-VISUAL.md#3-despachar-o-crítico-sem-contexto`
 
+Custo condicional à parte do orçamento: 183.453 bytes em 10 arquivos de apoio das skills, cada um aberto só na situação que o corpo da skill aponta.
+
 Lista gerada na hora: pecas.
 
 Abrir só quando a condição aparecer:
@@ -291,6 +297,8 @@ Ler antes de começar, num orçamento de 5.700 bytes (linha de base de 6.830 byt
 - `CLAUDE.md`
 - `.claude/skills/esbocar-opcoes/SKILL.md`
 
+Custo condicional à parte do orçamento: 1.812 bytes em 2 arquivos de apoio das skills, cada um aberto só na situação que o corpo da skill aponta.
+
 Abrir só quando a condição aparecer:
 
 - `modulos/esboco-nucleo/README.md`, quando a opção pede um campo do esboço 2.0 que a skill não traz.
@@ -311,6 +319,8 @@ Ler antes de começar, num orçamento de 6.000 bytes (linha de base de 32.617 by
 
 - `CLAUDE.md`
 - `.claude/skills/laco-de-modelagem/SKILL.md`
+
+Custo condicional à parte do orçamento: 25.564 bytes em 8 arquivos de apoio das skills, cada um aberto só na situação que o corpo da skill aponta.
 
 Abrir só quando a condição aparecer:
 
@@ -366,6 +376,8 @@ Ler antes de começar, num orçamento de 18.000 bytes (linha de base de 24.773 b
 - `.claude/skills/auditar-peca/SKILL.md`
 - `docs/modelar/usar/REFERENCIA-E-CRITICA-VISUAL.md`
 
+Custo condicional à parte do orçamento: 5.727 bytes em 3 arquivos de apoio das skills, cada um aberto só na situação que o corpo da skill aponta.
+
 Abrir só quando a condição aparecer:
 
 - `docs/modelar/usar/PARE-E-ANALISE.md`, quando a silhueta, um encontro ou um corte mudou.
@@ -391,6 +403,8 @@ Ler antes de começar, num orçamento de 23.500 bytes (linha de base de 27.936 b
 - `CLAUDE.md`
 - `.claude/skills/auditar-montagem/SKILL.md`
 - `docs/modelar/usar/MONTAGENS-SEMANTICAS.md`
+
+Custo condicional à parte do orçamento: 5.686 bytes em 3 arquivos de apoio das skills, cada um aberto só na situação que o corpo da skill aponta.
 
 Abrir só quando a condição aparecer:
 

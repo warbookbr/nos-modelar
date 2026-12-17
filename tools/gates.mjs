@@ -138,6 +138,9 @@ export const GATES = [
   /* O teto de palavras de cada skill e agente, o mapa de cada instrução migrada (nenhuma regra some) e o apontamento dos arquivos de
      apoio com a situação em que se abrem (plano das instruções curtas). */
   'instrucoes:check',
+  /* O índice único das Instruções (plano Cérebro 1): a página gerada em dia, toda skill e agente citado por um roteiro ou declarado,
+     os assuntos da lista fechada e as duas instruções avulsas no lugar que o índice aponta. */
+  'cerebro:check',
   'banco-de-provas:check',
   /* O hash da geometria dos três pontos de cada família registrada em `procedural/familias`, preso ao `aprovacao.json`.
      Geometria que muda sem reaprovação reprova dizendo o ponto; sem família registrada, passa dizendo isso. */
@@ -247,7 +250,7 @@ export const GATES_CURTOS = [
   'mapa:check', 'reguas:check',
   'docs:toc:check', 'docs:links:check', 'planos:check', 'territorio:check', 'reguas:texto:check', 'decisoes:check', 'docs:estrutura:check',
   'docs:citacoes:check', 'mecanismos:check', 'leitura:obrigatoria', 'catalogo:check', 'ferramentas:check', 'ferramentas:registro:check',
-  'dossie:check', 'rodadas:check', 'superficie:check', 'instrucoes:check', 'banco-de-provas:check', 'calibracao:check',
+  'dossie:check', 'rodadas:check', 'superficie:check', 'instrucoes:check', 'cerebro:check', 'banco-de-provas:check', 'calibracao:check',
 ];
 
 export function escolherBateria(alterados) {

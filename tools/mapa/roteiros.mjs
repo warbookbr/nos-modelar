@@ -233,6 +233,22 @@ export function medirRoteiro(roteiro, raiz = RAIZ) {
     return { relativo, bytes: texto === null ? 0 : Buffer.byteLength(semCamposDoIndice(texto)), ...mais };
   };
   const arquivos = [...roteiro.ler.map((relativo) => medir(relativo)), ...skillsSomadas(roteiro).map((relativo) => medir(relativo, { skillDoPasso: true }))];
+  return { arquivos, total: arquivos.reduce((soma, a) => soma + a.bytes, 0), condicional: custoCondicional(roteiro, raiz) };
+}
+
+/* Os arquivos de apoio das skills que o roteiro aplica (os `.md` da pasta da skill além do `SKILL.md`), cada um aberto só na
+   situação que o corpo aponta. Entram como custo condicional à parte e não somam no orçamento. */
+export function custoCondicional(roteiro, raiz = RAIZ) {
+  const arquivos = [];
+  const varrer = (pasta) => {
+    if (!existsSync(join(raiz, pasta))) return;
+    for (const n of readdirSync(join(raiz, pasta), { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))) {
+      const rel = `${pasta}/${n.name}`;
+      if (n.isDirectory()) varrer(rel);
+      else if (n.name.endsWith('.md') && n.name !== 'SKILL.md') arquivos.push({ relativo: rel, bytes: Buffer.byteLength(readFileSync(join(raiz, rel))) });
+    }
+  };
+  for (const nome of skillsDoPasso(roteiro)) varrer(dirname(caminhoDaSkill(nome)));
   return { arquivos, total: arquivos.reduce((soma, a) => soma + a.bytes, 0) };
 }
 
@@ -329,6 +345,8 @@ export function gerarRoteirosMd(dados) {
     partes.push(`Ler antes de começar, num orçamento de ${milhar(r.orcamentoBytes)} bytes (linha de base de ${milhar(r.linhaDeBase.bytes)} bytes em ${r.linhaDeBase.data}):`, '');
     for (const relativo of r.ler) partes.push(`- ${codigo(relativo)}`);
     for (const relativo of skillsSomadas(r)) partes.push(`- ${codigo(relativo)}, a skill que o passo seguinte manda aplicar`);
+    const cond = custoCondicional(r);
+    if (cond.arquivos.length > 0) partes.push('', `Custo condicional à parte do orçamento: ${milhar(cond.total)} bytes em ${cond.arquivos.length} arquivos de apoio das skills, cada um aberto só na situação que o corpo da skill aponta.`);
     if (r.lista) partes.push('', `Lista gerada na hora: ${r.lista}.`);
     if ((r.sobDemanda ?? []).length > 0) {
       partes.push('', 'Abrir só quando a condição aparecer:', '');

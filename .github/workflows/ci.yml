@@ -238,6 +238,11 @@ jobs:
         if: ${{ !cancelled() }}
         run: npm run instrucoes:check
 
+      # O índice único das Instruções em dia, com toda skill e agente citado por um roteiro ou declarado.
+      - name: Índice do Cérebro em dia e sem nó fora
+        if: ${{ !cancelled() }}
+        run: npm run cerebro:check
+
       # O banco de provas e registro de custo mantém o documento de custo sincronizado
       # com o JSON de medições e objetos selecionados.
       - name: Banco de provas e registro de custo em dia com o JSON

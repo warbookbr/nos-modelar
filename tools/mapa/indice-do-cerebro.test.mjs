@@ -40,6 +40,16 @@ describe('indice-do-cerebro', () => {
     expect(f).toMatch(/REGRAS-DOS-AGENTES\.md: instrução avulsa do índice não existe/);
     expect(f).toMatch(/servidor\.mjs: instrução avulsa do índice não existe/);
   });
+  it('reprova a instrução do MCP que sai do lugar apontado e passa quando volta', () => {
+    const raiz = mkdtempSync(path.join(tmpdir(), 'cerebro-'));
+    mkdirSync(path.join(raiz, '.claude'), { recursive: true });
+    mkdirSync(path.join(raiz, 'tools/mcp'), { recursive: true });
+    writeFileSync(path.join(raiz, '.claude/REGRAS-DOS-AGENTES.md'), '# regras\n');
+    writeFileSync(path.join(raiz, 'tools/mcp/servidor.mjs'), 'export const OUTRA = 1;\n');
+    expect(montar(raiz).falhas.join()).toMatch(/servidor\.mjs: não traz mais INSTRUCOES_AGENTE/);
+    writeFileSync(path.join(raiz, 'tools/mcp/servidor.mjs'), 'export const INSTRUCOES_AGENTE = [];\n');
+    expect(montar(raiz).falhas).toEqual([]);
+  });
   it('a página não repete o corpo das instruções', () => {
     const r = classificar([no('a', completo('descricao'))], '');
     expect(gerarPagina(r, [])).not.toMatch(/TEXTO-DO-CORPO-XYZ/);

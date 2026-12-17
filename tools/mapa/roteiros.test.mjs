@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { conferirLeituraObrigatoria } from './leitura-obrigatoria.mjs';
 import {
   ancoraDe, CAMINHO_CLAUDE, CAMINHO_JSON, CAMINHO_ROTEIROS, carregarRoteiros, filhosDoNo, gerarBlocoInvariantes, gerarClaude, gerarRoteirosMd,
-  MARCADORES, medirRoteiro, paginasDesatualizadas, RAIZ, skillsDoPasso, skillsSomadas, TETO_DA_FRASE, validarRoteiros,
+  custoCondicional, MARCADORES, medirRoteiro, paginasDesatualizadas, RAIZ, skillsDoPasso, skillsSomadas, TETO_DA_FRASE, validarRoteiros,
 } from './roteiros.mjs';
 
 const CLAUDE_MODELO = `# Teste\n\n${MARCADORES.roteiros.join('\n')}\n\n${MARCADORES.invariantes.join('\n')}\n`;
@@ -217,6 +217,26 @@ describe('o gate leitura:obrigatoria recusa', () => {
     expect(conferirLeituraObrigatoria(raiz).problemas.join('\n')).toMatch(/1 acima do orçamento de \d+\. Cortar significa mover para "sobDemanda"/);
     regravar(roteiro(dados, { orcamentoBytes: 10000, linhaDeBase: { bytes: medido.total, data: '2026-10-08' } }));
     expect(conferirLeituraObrigatoria(raiz).problemas.join('\n')).toContain(`precisa ficar abaixo da linha de base de ${medido.total}`);
+  });
+
+  it('o apoio da skill entra como custo condicional à parte, sem somar no orçamento, e cresce quando o apoio cresce', () => {
+    const SKILL = '.claude/skills/alinhar-modelagem/SKILL.md';
+    const { raiz, dados, gravar } = repositorio((d) => roteiro(d, { passo: 'Combine o alvo pela skill alinhar-modelagem.' }));
+    gravar(SKILL, 'a'.repeat(400));
+    const antes = medirRoteiro(dados.roteiros[0], raiz);
+    expect(antes.condicional.arquivos.filter((a) => a.relativo.startsWith('.claude/skills/alinhar-modelagem/'))).toEqual([]);
+    gravar('.claude/skills/alinhar-modelagem/references/caso.md', 'b'.repeat(300));
+    const depois = medirRoteiro(dados.roteiros[0], raiz);
+    expect(depois.total).toBe(antes.total);
+    expect(depois.condicional.total).toBe(antes.condicional.total + 300);
+    expect(depois.condicional.arquivos.map((a) => a.relativo)).toContain('.claude/skills/alinhar-modelagem/references/caso.md');
+  });
+
+  it('a página gerada traz o custo condicional dos apoios do roteiro real', () => {
+    const real = carregarRoteiros();
+    const com = real.roteiros.find((r) => custoCondicional(r).arquivos.length > 0);
+    expect(com).toBeTruthy();
+    expect(gerarRoteirosMd(real)).toContain(`Custo condicional à parte do orçamento: ${custoCondicional(com).total.toLocaleString('pt-BR')} bytes`);
   });
 
   it('a skill que já está na lista de leitura não soma duas vezes, e a página gerada diz qual skill o passo soma', () => {

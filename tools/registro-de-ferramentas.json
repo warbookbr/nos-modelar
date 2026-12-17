@@ -20,7 +20,7 @@
     {"arquivo":"tools/mapa/decisoes.mjs","comandos":["decisoes:check","decisoes:gerar"],"faz":"Gera a lista das decisões em vigor a partir dos registros de decisão e confere que ela está em dia.","tipo":"gate"},
     {"arquivo":"tools/mapa/estrutura-docs.mjs","comandos":["docs:estrutura","docs:estrutura:check"],"faz":"Confere que a documentação de uso não cita a de desenvolvimento, e imprime a estrutura das pastas.","tipo":"gate"},
     {"arquivo":"tools/mapa/indice-do-banco.mjs","comandos":["banco:indice:gerar"],"faz":"Gera o índice de docs/modelar/banco-de-provas/README.md das pastas, e confere que ele está em dia.","tipo":"interna"},
-    {"arquivo":"tools/mapa/indice-do-cerebro.mjs","comandos":[],"faz":"Gera o índice único das Instruções (docs/modelar/gerado/indice-do-cerebro.md) do cabeçalho YAML das skills e dos agentes, e confere que ele está em dia e que todo nó está citado por um roteiro ou declarado.","tipo":"interna"},
+    {"arquivo":"tools/mapa/indice-do-cerebro.mjs","comandos":["cerebro:check"],"faz":"Gera o índice único das Instruções (docs/modelar/gerado/indice-do-cerebro.md) do cabeçalho YAML das skills e dos agentes, e confere que ele está em dia e que todo nó está citado por um roteiro ou declarado.","tipo":"gate"},
     {"arquivo":"tools/mapa/instrucoes-curtas.mjs","comandos":["instrucoes:check"],"faz":"Confere o teto de palavras de cada skill e agente, o mapa de cada instrução migrada (nenhuma frase sem lugar novo) e que todo arquivo de apoio é apontado pelo corpo com a situação em que se abre.","tipo":"gate"},
     {"arquivo":"tools/mapa/leitura-obrigatoria.mjs","comandos":["leitura:obrigatoria"],"faz":"Mede quanto cada roteiro manda ler antes de começar e reprova o que passa do orçamento.","tipo":"gate"},
     {"arquivo":"tools/mapa/links.mjs","comandos":["docs:links","docs:links:check"],"faz":"Confere que toda menção a documento aponta para arquivo que existe e que todo documento é alcançável do índice.","tipo":"gate"},
@@ -260,7 +260,6 @@
     {"arquivo":"tools/modelar/conferir-retrato-do-acervo.mjs","motivo":"à espera da decisão da pessoa (apagar ou religar)"},
     {"arquivo":"tools/modelar/derivar-campanha-revalidacao.mjs","motivo":"à espera da decisão da pessoa (apagar ou religar)"},
     {"arquivo":"tools/modelar/familia-com-esboco.mjs","motivo":"fica pela decisão da pessoa em 2026-11-26: o contrato da família (docs/modelar/contratos/CONTRATO-DA-FAMILIA.md) o descreve como o adaptador da conferência com o esboço, e tirá-lo muda o contrato e pede plano próprio"},
-    {"arquivo":"tools/modelar/visor-montagem.js","motivo":"carregado por caminho calculado: a página visor-montagem.html, que a captura de montagem abre, o carrega","por":"tools/modelar/capturar-montagem.mjs"},
-    {"arquivo":"tools/mapa/indice-do-cerebro.mjs","motivo":"a fatia 2 do plano Cérebro 1 o liga como cerebro:check no package.json, nos gates e no CI"}
+    {"arquivo":"tools/modelar/visor-montagem.js","motivo":"carregado por caminho calculado: a página visor-montagem.html, que a captura de montagem abre, o carrega","por":"tools/modelar/capturar-montagem.mjs"}
   ]
 }

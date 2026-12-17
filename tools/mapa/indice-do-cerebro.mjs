@@ -20,7 +20,7 @@ export const ROTEIROS = 'docs/modelar/roteiros/roteiros.json';
 export const ASSUNTOS = ['auditoria', 'critica', 'implementacao', 'modelagem', 'montagem', 'prancha', 'processo', 'referencia', 'revisao'];
 export const AVULSAS = [
   { caminho: '.claude/REGRAS-DOS-AGENTES.md', tipo: 'regras', abertura: 'todo agente despachado a lê antes de começar' },
-  { caminho: 'tools/mcp/servidor.mjs', tipo: 'instrucao-mcp', abertura: 'o servidor MCP a entrega ao conectar (INSTRUCOES_AGENTE)' },
+  { caminho: 'tools/mcp/servidor.mjs', tipo: 'instrucao-mcp', abertura: 'o servidor MCP a entrega ao conectar (INSTRUCOES_AGENTE)', marca: 'INSTRUCOES_AGENTE' },
 ];
 const CAMPOS = CAMPOS_DO_INDICE;
 const ordem = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
@@ -102,7 +102,10 @@ export function montar(raiz = REPO) {
   const ler = (c) => readFileSync(path.join(raiz, c), 'utf8');
   const corpos = Object.fromEntries([...nos.map((n) => [n.caminho, n.texto]), ...(existsSync(path.join(raiz, AVULSAS[0].caminho)) ? [[AVULSAS[0].caminho, ler(AVULSAS[0].caminho)]] : [])]);
   const apoios = apontadores(corpos, Object.fromEntries(apoiosDaArvore(raiz).map((c) => [c, ler(c)])));
-  for (const a of AVULSAS) if (!existsSync(path.join(raiz, a.caminho))) r.falhas.push(`${a.caminho}: instrução avulsa do índice não existe`);
+  for (const a of AVULSAS) {
+    if (!existsSync(path.join(raiz, a.caminho))) r.falhas.push(`${a.caminho}: instrução avulsa do índice não existe`);
+    else if (a.marca && !ler(a.caminho).includes(a.marca)) r.falhas.push(`${a.caminho}: não traz mais ${a.marca}; a instrução avulsa saiu do lugar que o índice aponta`);
+  }
   return { ...r, apoios, pagina: gerarPagina(r, apoios) };
 }
 
