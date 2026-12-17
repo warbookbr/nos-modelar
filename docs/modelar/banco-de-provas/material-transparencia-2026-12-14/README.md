@@ -1,6 +1,6 @@
 # Material com transparência — as medidas
 
-Provas do plano [material com transparência](../../planos/2026-12-14-material-com-transparencia.md).
+Provas do plano [material com transparência](../../decisoes/PLANOS-ENCERRADOS.md).
 
 ## Fatia 2: a revisão na bancada
 
