@@ -247,6 +247,33 @@ export function lerSessao(arquivo) {
   return registros;
 }
 
+/* Os arquivos que um comando de shell grava, com o conteúdo quando ele está no comando: o redirecionamento (`cat > x <<EOF`,
+   `echo ... > x`, `tee x`), com o corpo do heredoc da mesma linha como conteúdo, e o `writeFileSync('x', ...)` de um `node -e` ou
+   de um heredoc de script, com o resto do comando como conteúdo. Sem o heredoc, o conteúdo fica vazio e o caminho ainda conta. */
+export function escritasDoComando(comando) {
+  const linhas = String(comando).split('\n');
+  const escritas = [];
+  for (let i = 0; i < linhas.length; i++) {
+    const linha = linhas[i];
+    const doc = /<<-?\s*(['"]?)([A-Za-z_][A-Za-z0-9_]*)\1/.exec(linha);
+    let corpo = '';
+    let fim = i;
+    if (doc) {
+      const resto = [];
+      for (fim = i + 1; fim < linhas.length && linhas[fim].trim() !== doc[2]; fim++) resto.push(linhas[fim]);
+      corpo = resto.join('\n');
+    }
+    for (const m of linha.matchAll(/(?:(?:^|[^0-9&>\-<])>{1,2}|\btee(?:\s+-a)?)\s*([^\s;&|<>()]+)/g)) {
+      const alvo = m[1].replace(/^['"]|['"]$/g, '');
+      if (!alvo || alvo.startsWith('&') || alvo.startsWith('/dev/')) continue;
+      escritas.push({ caminho: alvo, conteudo: corpo });
+    }
+    for (const m of [linha, corpo].join('\n').matchAll(/writeFileSync\(\s*(['"`])([^'"`]+)\1/g)) escritas.push({ caminho: m[2], conteudo: String(comando) });
+    if (doc) i = fim;
+  }
+  return escritas;
+}
+
 /* O comando sem o corpo dos heredocs (o código de um `python3 - <<'EOF'` não é comando de shell). */
 function semHeredoc(comando) {
   const saida = [];
@@ -468,7 +495,12 @@ export function eventosDaTranscricao(jsonl) {
       if (b.type === 'tool_use') {
         if (vistos.has(b.id)) continue;
         vistos.add(b.id);
-        if (b.name === 'Bash') eventos.push({ tipo: 'comando', valor: expandirVariaveis(b.input?.command ?? '') });
+        if (b.name === 'Bash') {
+          const comando = expandirVariaveis(b.input?.command ?? '');
+          eventos.push({ tipo: 'comando', valor: comando });
+          /* a escrita por shell é escrita como a do Write: o sinal `escrita` a vê pelo caminho e pelo conteúdo */
+          for (const e of escritasDoComando(comando)) eventos.push({ tipo: 'arquivo', valor: e.caminho, conteudo: e.conteudo, porComando: true });
+        }
         else if (ESCRITAS.has(b.name)) {
           const i = b.input ?? {};
           eventos.push({ tipo: 'arquivo', valor: i.file_path ?? '', conteudo: [i.content, i.new_string, i.new_source].filter((x) => typeof x === 'string').join('\n') });

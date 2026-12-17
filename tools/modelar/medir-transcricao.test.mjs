@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   CARACTERES_POR_TOKEN, chamadaDoTrecho, comandoEscreve, comoCLI, conferirPassos, contarAtritos, expandirVariaveis, leApoio, etapaDaChamada, eventosDaTranscricao, lerSessao, medirTranscricao, textoDaMedicao,
-  ondeAparece, TOKENS_POR_IMAGEM, trechosDoComando,
+  escritasDoComando, ondeAparece, TOKENS_POR_IMAGEM, trechosDoComando,
 } from './medir-transcricao.mjs';
 
 const assistente = (id, usage, content) => JSON.stringify({ type: 'assistant', message: { id, usage, content } });
@@ -310,5 +310,28 @@ describe('conferirPassos: as formas válidas que os ensaios do piloto usaram', (
     expect(leApoio({ tipo: 'comando', valor: 'cd /c/N3/.claude/skills; cat contorno-da-imagem/references/*.md' }, a)).toBe(true);
     expect(leApoio({ tipo: 'comando', valor: 'cd /c/N3/.claude/skills/outra/references; cat *.md' }, a)).toBe(false);
     expect(leApoio({ tipo: 'comando', valor: 'cd /c/N3; cat *.md' }, a)).toBe(false);
+  });
+});
+
+describe('a escrita e a leitura de apoio feitas pelo shell', () => {
+  const MAPA_ESBOCO = { apoios: [{ arquivo: '.claude/skills/esbocar-opcoes/references/esboco-2.md', situacao: { tipo: 'escrita', padrao: '\\.esboco\\.(json|mjs)' } }], entradas: [] };
+  const linha = (id, command) => assistente(`m${id}`, uso(1, 1, 1), [{ type: 'tool_use', id: `b${id}`, name: 'Bash', input: { command } }]);
+  it('o esboço gravado por heredoc é a situação do apoio, e o cat encadeado depois do cd é a leitura (a transcrição do ensaio)', () => {
+    const t = [
+      linha(1, 'cd /s/opcoes && cat .claude/skills/esbocar-opcoes/references/esboco-2.md'),
+      linha(2, "mkdir -p /s/r && cat > /s/r/braco.esboco.json <<'EOF'\n{ \"opcoes\": [] }\nEOF\nnpm run esboco:nucleo -- /s/r/braco.esboco.json"),
+    ].join('\n');
+    expect(conferirPassos(MAPA_ESBOCO, eventosDaTranscricao(t)).apoios).toEqual([{ arquivo: '.claude/skills/esbocar-opcoes/references/esboco-2.md', situacao: true, lido: true }]);
+  });
+  it('tee e node -e writeFileSync também são escrita, com o conteúdo; sem leitura, o apoio sai não lido', () => {
+    const t = [
+      linha(1, "node -e \"require('fs').writeFileSync('/s/a.esboco.mjs', 'x')\""),
+    ].join('\n');
+    expect(conferirPassos(MAPA_ESBOCO, eventosDaTranscricao(t)).apoios[0]).toMatchObject({ situacao: true, lido: false });
+    expect(escritasDoComando('echo oi | tee -a /s/b.esboco.json').map((e) => e.caminho)).toEqual(['/s/b.esboco.json']);
+    expect(escritasDoComando("cat > x.txt <<EOF\ncorpo\nEOF")).toEqual([{ caminho: 'x.txt', conteudo: 'corpo' }]);
+  });
+  it('controle: comando que só lê não vira escrita, e o 2>&1 e o < não contam', () => {
+    expect(escritasDoComando('cat a.esboco.json 2>&1 | head; wc -l < b.esboco.json')).toEqual([]);
   });
 });
