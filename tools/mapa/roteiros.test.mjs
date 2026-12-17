@@ -38,7 +38,7 @@ function repositorio(ajustar = (d) => d) {
   });
   gravar(CAMINHO_JSON, JSON.stringify(dados));
   gravar(CAMINHO_CLAUDE, gerarClaude(CLAUDE_MODELO, dados));
-  gravar(CAMINHO_ROTEIROS, gerarRoteirosMd(dados));
+  gravar(CAMINHO_ROTEIROS, gerarRoteirosMd(dados, raiz));
   return { raiz, dados, gravar };
 }
 
@@ -185,7 +185,7 @@ describe('o gate leitura:obrigatoria recusa', () => {
   it('a leitura que não fica abaixo da linha de base, dizendo quanto cortar (igual já reprova)', () => {
     const { raiz, dados, gravar } = repositorio();
     const total = medirRoteiro(dados.roteiros[0], raiz).total;
-    const regravar = (d) => { gravar(CAMINHO_JSON, JSON.stringify(d)); gravar(CAMINHO_ROTEIROS, gerarRoteirosMd(d)); gravar(CAMINHO_CLAUDE, gerarClaude(CLAUDE_MODELO, d)); };
+    const regravar = (d) => { gravar(CAMINHO_JSON, JSON.stringify(d)); gravar(CAMINHO_ROTEIROS, gerarRoteirosMd(d, raiz)); gravar(CAMINHO_CLAUDE, gerarClaude(CLAUDE_MODELO, d)); };
     regravar(roteiro(dados, { linhaDeBase: { bytes: total, data: '2026-10-08' } }));
     expect(conferirLeituraObrigatoria(raiz).problemas.join('\n')).toContain(`precisa ficar abaixo da linha de base de ${total}; corte pelo menos 1 byte.`);
     regravar(roteiro(dados, { linhaDeBase: { bytes: total + 1, data: '2026-10-08' } }));
@@ -212,7 +212,7 @@ describe('o gate leitura:obrigatoria recusa', () => {
     expect(medido.total).toBe(semSkill + Buffer.byteLength('skill\n') + 400);
     expect(medido.arquivos.filter((a) => a.skillDoPasso).map((a) => a.relativo)).toEqual(['.claude/skills/criar-peca/SKILL.md', SKILL]);
     expect(conferirLeituraObrigatoria(raiz).problemas).toEqual([]);
-    const regravar = (d) => { gravar(CAMINHO_JSON, JSON.stringify(d)); gravar(CAMINHO_ROTEIROS, gerarRoteirosMd(d)); gravar(CAMINHO_CLAUDE, gerarClaude(CLAUDE_MODELO, d)); };
+    const regravar = (d) => { gravar(CAMINHO_JSON, JSON.stringify(d)); gravar(CAMINHO_ROTEIROS, gerarRoteirosMd(d, raiz)); gravar(CAMINHO_CLAUDE, gerarClaude(CLAUDE_MODELO, d)); };
     regravar(roteiro(dados, { orcamentoBytes: medido.total - 1 }));
     expect(conferirLeituraObrigatoria(raiz).problemas.join('\n')).toMatch(/1 acima do orçamento de \d+\. Cortar significa mover para "sobDemanda"/);
     regravar(roteiro(dados, { orcamentoBytes: 10000, linhaDeBase: { bytes: medido.total, data: '2026-10-08' } }));
@@ -230,6 +230,8 @@ describe('o gate leitura:obrigatoria recusa', () => {
     expect(depois.total).toBe(antes.total);
     expect(depois.condicional.total).toBe(antes.condicional.total + 300);
     expect(depois.condicional.arquivos.map((a) => a.relativo)).toContain('.claude/skills/alinhar-modelagem/references/caso.md');
+    expect(gerarRoteirosMd(dados, raiz)).toContain('Custo condicional à parte do orçamento: 300 bytes em 1 arquivos');
+    expect(paginasDesatualizadas(dados, raiz).map((p) => p.relativo)).toContain(CAMINHO_ROTEIROS);
   });
 
   it('a página gerada traz o custo condicional dos apoios do roteiro real', () => {

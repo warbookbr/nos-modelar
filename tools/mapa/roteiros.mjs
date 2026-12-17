@@ -312,7 +312,7 @@ export function gerarClaude(textoAtual, dados) {
   return comRoteiros === null ? null : trocarEntreMarcadores(comRoteiros, 'invariantes', gerarBlocoInvariantes(dados));
 }
 
-export function gerarRoteirosMd(dados) {
+export function gerarRoteirosMd(dados, raiz = RAIZ) {
   const partes = [
     '# Roteiros de leitura por intenção',
     '',
@@ -345,7 +345,7 @@ export function gerarRoteirosMd(dados) {
     partes.push(`Ler antes de começar, num orçamento de ${milhar(r.orcamentoBytes)} bytes (linha de base de ${milhar(r.linhaDeBase.bytes)} bytes em ${r.linhaDeBase.data}):`, '');
     for (const relativo of r.ler) partes.push(`- ${codigo(relativo)}`);
     for (const relativo of skillsSomadas(r)) partes.push(`- ${codigo(relativo)}, a skill que o passo seguinte manda aplicar`);
-    const cond = custoCondicional(r);
+    const cond = custoCondicional(r, raiz);
     if (cond.arquivos.length > 0) partes.push('', `Custo condicional à parte do orçamento: ${milhar(cond.total)} bytes em ${cond.arquivos.length} arquivos de apoio das skills, cada um aberto só na situação que o corpo da skill aponta.`);
     if (r.lista) partes.push('', `Lista gerada na hora: ${r.lista}.`);
     if ((r.sobDemanda ?? []).length > 0) {
@@ -366,7 +366,7 @@ export function paginasDesatualizadas(dados, raiz = RAIZ) {
   const lido = (relativo) => (existsSync(join(raiz, relativo)) ? readFileSync(join(raiz, relativo), 'utf8') : null);
   const claude = lido(CAMINHO_CLAUDE);
   return [
-    { relativo: CAMINHO_ROTEIROS, esperado: gerarRoteirosMd(dados), atual: lido(CAMINHO_ROTEIROS) },
+    { relativo: CAMINHO_ROTEIROS, esperado: gerarRoteirosMd(dados, raiz), atual: lido(CAMINHO_ROTEIROS) },
     { relativo: CAMINHO_CLAUDE, esperado: claude === null ? null : gerarClaude(claude, dados), atual: claude },
   ].filter(({ esperado, atual }) => esperado === null || atual !== esperado).map(({ relativo, esperado }) => ({ relativo, esperado }));
 }
