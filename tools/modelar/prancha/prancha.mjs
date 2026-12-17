@@ -442,8 +442,10 @@ export function prancha(spec) {
     }
     const mx = (ax + bx) / 2 + dx; const my = (ay + by) / 2 + dy;
     const vert = Math.abs(bx - ax) < Math.abs(by - ay);
-    /* `numero` tira o número do meio da linha, em pixel de tela, com uma
-       linha de chamada até ela; sem ele o número fica colado na linha. */
+    /* `numero` tira o número do meio da linha, com uma linha de chamada até
+       ela; sem ele o número fica colado na linha. Aqui, no motor, ele está em
+       pixel de tela; no `.prancha.json` da prancha dos contornos ele é escrito
+       em mm, e `specDosContornos` o converte (e recusa o que não for [dz, dy]). */
     if (c.numero) {
       const [tx, ty] = [mx + c.numero[0], my + c.numero[1]];
       put(`<text x="${n(tx)}" y="${n(ty)}" class="cotat" text-anchor="middle">${c.texto}</text>`);

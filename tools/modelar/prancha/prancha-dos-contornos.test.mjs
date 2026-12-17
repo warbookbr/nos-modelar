@@ -245,8 +245,62 @@ describe('prancha dos contornos', () => {
   it('a prancha declarada do braço da série anterior agora acusa os defeitos que só o crítico achava', () => {
     const { desenho } = prancha(specDosContornos(contornos, { escolhas: escolhasDoBraco }));
     const tipos = new Set(colisoesDoDesenho(desenho).map((c) => c.tipo));
-    for (const t of ['cota sobre outra parte', 'chamada atravessa parte', 'marca fora da parte', 'chamadas coladas']) expect(tipos).toContain(t);
+    for (const t of ['cota sobre outra parte', 'chamada atravessa parte', 'marca fora da parte']) expect(tipos).toContain(t);
     expect([...tipos].filter((t) => t === 'texto sobre texto')).toEqual([]);
+  });
+
+  /* Consertos de ferramenta, fatia 3. As chamadas de nomes coladas na mesma
+     coluna eram só acusadas; agora o comando afasta o par. A lateral do braço
+     sem cabo, aceita, com o nível dos nomes do cotovelo e do antebraço
+     apagado, saía com três pares colados; o controle é a prancha aceita, que
+     não tem par colado e sai igual. */
+  const semCabo = JSON.parse(readFileSync(new URL('../../../procedural/pecas/braco-robotico/referencias/lateral-sem-cabo.contornos.json', import.meta.url), 'utf8'));
+  const escolhasSemCabo = () => JSON.parse(readFileSync(new URL('../../../procedural/pecas/braco-robotico/referencias/lateral-sem-cabo.prancha.json', import.meta.url), 'utf8'));
+  const frontalDoBraco = JSON.parse(readFileSync(new URL('../../../procedural/pecas/braco-robotico/referencias/frontal.contornos.json', import.meta.url), 'utf8'));
+  const lerVistaDoBraco = (n) => (n === 'frontal' ? frontalDoBraco : null);
+  const pares = (spec) => colisoesDoDesenho(prancha(spec).desenho).filter((c) => c.tipo === 'chamadas coladas').map((c) => [c.a, c.b].sort().join(' × '));
+
+  it('afasta o par de chamadas de nomes colado na mesma coluna, e a prancha aceita sai igual', () => {
+    const escolhas = escolhasSemCabo();
+    for (const k of ['juntaCotovelo', 'anelAntebraco', 'antebraco', 'cotovelo']) delete escolhas.nomes[k].nivel;
+    const spec = specDosContornos(semCabo, { escolhas, lerVista: lerVistaDoBraco });
+    const restantes = pares(spec);
+    expect(restantes).not.toContain('chamada de anelAntebraco × chamada de juntaCotovelo');
+    expect(restantes).not.toContain('chamada de anelAntebraco × chamada de antebraco');
+    expect(restantes.length).toBeLessThan(3);
+    expect(Object.keys(spec.resumo.nomesAfastados).length).toBeGreaterThan(0);
+    const aceita = specDosContornos(semCabo, { escolhas: escolhasSemCabo(), lerVista: lerVistaDoBraco });
+    expect(aceita.resumo.nomesAfastados).toEqual({});
+    expect(pares(aceita)).toEqual([]);
+  });
+
+  it('o numero do .prancha.json é mm e vira pixel de tela; o que não for [dz, dy] é recusado', () => {
+    const spec = specDosContornos(contornos, { escolhas: { cotas: [{ parte: 'base', medida: 'largura', em: 60, numero: [10, -20] }] } });
+    expect(spec.cotas.find((c) => c.dono === 'base.largura').numero).toEqual([10 * spec.escala, 20 * spec.escala]);
+    for (const ruim of [[5], ['10', 0], 12, [NaN, 1]]) {
+      expect(() => specDosContornos(contornos, { escolhas: { cotas: [{ parte: 'base', medida: 'largura', em: 60, numero: ruim }] } })).toThrow(/numero da cota 'base\.largura'.*mm/);
+    }
+  });
+
+  it('sem a imagem de referência no repositório, o roteiro diz que ela falta e não aponta arquivo inexistente', async () => {
+    const { imagemDoAlvo } = await import('./prancha-dos-contornos.mjs');
+    const base = new URL('../../../procedural/pecas/braco-robotico/referencias/lateral-sem-cabo', import.meta.url).pathname;
+    expect(imagemDoAlvo(base)).toBeNull();
+    const spec = specDosContornos(semCabo, { escolhas: escolhasSemCabo(), lerVista: lerVistaDoBraco });
+    const r = roteiroDaPrancha({ alvo: imagemDoAlvo(base), prancha: 'p.png', spec });
+    expect(r).not.toMatch(/lateral-sem-cabo\.png|null|undefined/);
+    expect(r).toMatch(/imagem de referência não está no repositório/);
+    expect(roteiroDaPrancha({ alvo: 'a.png', prancha: 'p.png', spec })).toMatch(/Abra o alvo \(a\.png\)/);
+  });
+
+  it('svgParaPng lança o navegador por lancarChromium, com os argumentos comuns', async () => {
+    const { svgParaPng } = await import('./prancha-dos-contornos.mjs');
+    const { ARGUMENTOS_DO_CHROMIUM } = await import('../navegador.mjs');
+    const pedidos = [];
+    const chromium = { launch: async (pedido) => { pedidos.push(pedido); return { newPage: async () => ({ setContent: async () => {}, screenshot: async () => {} }), close: async () => {} }; } };
+    await svgParaPng('<svg viewBox="0 0 10 10"></svg>', '/dev/null', { chromium });
+    expect(pedidos).toHaveLength(1);
+    expect(pedidos[0]?.args).toEqual(expect.arrayContaining([...ARGUMENTOS_DO_CHROMIUM]));
   });
 
   it('toda parte tem largura e altura obrigatórias, cada uma num estado, e a falta sai listada por parte', () => {

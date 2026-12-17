@@ -64,6 +64,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { prancha, imprimirRelatorio, examinarDesenho } from './prancha.mjs';
+import { lancarChromium } from '../navegador.mjs';
 import { dentro } from './prancha-geometria.mjs';
 import { acaoDaPasta, aceitar, registrarRodada, novaSerie } from '../rodadas-com-critico.mjs';
 import { empilharColuna } from '../../../modulos/contorno-da-imagem/src/index.js';
@@ -119,7 +120,62 @@ export function vistaDasEscolhas(escolhas = {}) {
   return vista;
 }
 
-export function specDosContornos(contornos, { titulo, fonte = 'imagem de referência', escolhas = {}, lerVista = null } = {}) {
+/* Chamadas de nomes coladas na mesma coluna: quando a parte é estreita entre
+   vizinhas, as marcas ficam próximas e as chamadas correm juntas até a coluna
+   (juntaCotovelo e anelAntebraco, na lateral do braço sem nomes declarados,
+   saíam coladas em 276 px). Para cada par colado, o nome mais alto sobe ou o
+   mais baixo desce na coluna, de ABRIR_PASSO em ABRIR_PASSO px de tela, até
+   ABRIR_PASSO_MAX, e a prancha fica com o primeiro afastamento em que o detector não acha mais
+   aquele par colado e o total de colisões cai. Par que não estava colado não
+   se mexe, então a prancha que já saía sem essa colisão sai igual. Se nenhum
+   afastamento resolver, o par fica onde estava e a colisão continua acusada. */
+export const ABRIR_PASSO = 4;
+export const ABRIR_PASSO_MAX = 60;
+
+function paresColados(spec) {
+  const { colunas, partes } = spec.resumo;
+  const { colisoes } = examinarDesenho(prancha(spec).desenho);
+  const nome = (t) => t.replace(/^chamada de /, '');
+  const pares = [];
+  for (const c of colisoes) {
+    if (c.tipo !== 'chamadas coladas') continue;
+    const [a, b] = [nome(c.a), nome(c.b)];
+    if (!partes.includes(a) || !partes.includes(b)) continue;
+    if (['esquerda', 'direita'].some((col) => colunas[col].includes(a) && colunas[col].includes(b))) pares.push([a, b]);
+  }
+  return { pares, total: colisoes.length };
+}
+
+export function specDosContornos(contornos, opcoes = {}) {
+  let spec = specComPasso(contornos, opcoes, {});
+  let atual = paresColados(spec);
+  const abrir = {};
+  const tentados = new Set();
+  while (atual.pares.length) {
+    const par = atual.pares.find(([a, b]) => !tentados.has(`${a}|${b}`));
+    if (!par) break;
+    tentados.add(`${par[0]}|${par[1]}`);
+    /* O mais alto dos dois sobe ou o mais baixo desce, o que resolver com o
+       menor afastamento; no empate, o que sobe. */
+    const y = (id) => spec.landmarks.find((l) => l.id === id).rotuloEm[1];
+    const [alto, baixo] = y(par[0]) >= y(par[1]) ? par : [par[1], par[0]];
+    const chave = [...par].sort().join('|');
+    procura: for (let extra = ABRIR_PASSO; extra <= ABRIR_PASSO_MAX; extra += ABRIR_PASSO) {
+      for (const [nome, sinal] of [[alto, 1], [baixo, -1]]) {
+        const novo = { ...abrir, [nome]: (abrir[nome] ?? 0) + sinal * extra };
+        const tentativa = specComPasso(contornos, opcoes, novo);
+        const medida = paresColados(tentativa);
+        if (!medida.pares.some((p) => [...p].sort().join('|') === chave) && medida.total < atual.total) {
+          Object.assign(abrir, novo); spec = tentativa; atual = medida; break procura;
+        }
+      }
+    }
+  }
+  spec.resumo.nomesAfastados = abrir;
+  return spec;
+}
+
+function specComPasso(contornos, { titulo, fonte = 'imagem de referência', escolhas = {}, lerVista = null } = {}, abrir = {}) {
   const vista = vistaDasEscolhas(escolhas);
   const { palavras, rotulo } = VISTAS_DA_PRANCHA[vista];
   /* Contorno que vem do módulo `desenho-por-restricoes` traz `origem` (o arquivo de desenho e o resolvedor) no lugar de `imagem`, `mmPorPx` e
@@ -180,6 +236,14 @@ export function specDosContornos(contornos, { titulo, fonte = 'imagem de referê
      `notaEm` ([z, y] em mm, padrão o centro da caixa da parte), porque um
      número tirado de parte escondida engana quem modela. */
   const px = ([dz, dy]) => [dz * escala, -dy * escala];
+  /* A unidade de `numero` no `.prancha.json` é milímetro, como `em`, `de` e
+     `afasta`; aqui ele vira pixel de tela, a unidade do motor
+     (`prancha.mjs`). Valor que não seja o par [dz, dy] de números é recusado,
+     para um número escrito em outra forma não sair em NaN. */
+  const numeroEmPx = (dono, numero) => {
+    if (!Array.isArray(numero) || numero.length !== 2 || !numero.every(Number.isFinite)) throw new Error(`o numero da cota '${dono}' é o deslocamento [dz, dy] em mm, dois números, e veio ${JSON.stringify(numero)}.`);
+    return px(numero);
+  };
   const anotacoes = [];
   /* Medida que esta vista não mostra e que só uma nota de texto explica fica
      em falta: a nota diz por que falta, mas não dá o número ao modelador. */
@@ -208,7 +272,7 @@ export function specDosContornos(contornos, { titulo, fonte = 'imagem de referê
     const vs = pedacosDe(reg).flat().map((q) => q[eixo]);
     const valor = Math.max(...vs) - Math.min(...vs);
     const texto = `${mm(valor)} (${origem.imagem})`;
-    const extra = numero ? { numero: px(numero) } : {};
+    const extra = numero !== undefined ? { numero: numeroEmPx(`${parte}.${medida}`, numero) } : {};
     /* Antes de desenhar, a medida de fora é conferida contra o que esta vista
        mostra da parte na linha onde a cota vai. A linha começa em `de` (a
        posição em mm ao longo da medida, 'inicio' ou 'fim' da seção; padrão
@@ -283,7 +347,7 @@ export function specDosContornos(contornos, { titulo, fonte = 'imagem de referê
       anotacoes.push({ vista, dono, em: notaEm ?? [(bz0 + bz1) / 2, (by0 + by1) / 2], texto: `${parte} ${palavras[medida] ?? medida}: ${motivo}` });
       return [];
     }
-    const extra = numero ? { numero: px(numero) } : {};
+    const extra = numero !== undefined ? { numero: numeroEmPx(`${parte}.${medida}`, numero) } : {};
     if (de || ate) {
       if (!de || !ate) throw new Error(`a cota '${dono}' declara pontos e precisa de de e ate.`);
       /* Largura e altura por dois pontos dizem a extensão da parte, então cada
@@ -346,7 +410,7 @@ export function specDosContornos(contornos, { titulo, fonte = 'imagem de referê
     return feitas.map((c) => ({ ...c, alem: cota.lado ?? 'direita' }));
   });
   const alem = { direita: cotasDasPartes.filter((c) => c.alem === 'direita').length, esquerda: cotasDasPartes.filter((c) => c.alem === 'esquerda').length };
-  const layout = nomesEmColunas({ vista, contornos, nomes, escolhas, cotas: cotasDasPartes.filter((c) => !c.alem), alem, zMin, zMax, yMin, yMax, escala, centro });
+  const layout = nomesEmColunas({ vista, contornos, nomes, escolhas, cotas: cotasDasPartes.filter((c) => !c.alem), alem, zMin, zMax, yMin, yMax, escala, centro, abrir });
   /* Cada cota além dos nomes ocupa uma faixa de PASSO_ALEM_DOS_NOMES px, a
      primeira logo depois do texto mais largo da coluna. */
   const usadas = { direita: 0, esquerda: 0 };
@@ -465,7 +529,7 @@ function marcaDentro(pts, y) {
   return melhor ? [(melhor[0] + melhor[1]) / 2, y] : null;
 }
 
-function nomesEmColunas({ vista, contornos, nomes, escolhas, cotas, alem = { direita: 0, esquerda: 0 }, zMin, zMax, yMin, yMax, escala, centro }) {
+function nomesEmColunas({ vista, contornos, nomes, escolhas, cotas, alem = { direita: 0, esquerda: 0 }, zMin, zMax, yMin, yMax, escala, centro, abrir = {} }) {
   const sx = (z) => (z - zMin) * escala;
   const sy = (y) => (yMax - y) * escala;
   const largSil = sx(zMax);
@@ -500,7 +564,7 @@ function nomesEmColunas({ vista, contornos, nomes, escolhas, cotas, alem = { dir
   const colunas = { esquerda: [], direita: [] };
   for (const col of ['esquerda', 'direita']) {
     const lista = itens.filter((i) => i.coluna === col);
-    for (const i of lista) i.alvo = sy(i.nivel ?? i.marca[1]) + 3;
+    for (const i of lista) i.alvo = sy(i.nivel ?? i.marca[1]) + 3 - (abrir[i.nome] ?? 0);
     const ponto = (i) => [sx(i.marca[0]), sy(i.marca[1])];
     const proximas = lista.some((a, k) => lista.slice(k + 1).some((b) => Math.hypot(ponto(a)[0] - ponto(b)[0], ponto(a)[1] - ponto(b)[1]) < MARCAS_PROXIMAS));
     empilharColuna(lista, colunaX[col], { passo: proximas ? PASSO_DOS_NOMES_PROXIMOS : PASSO_DOS_NOMES, desvio: -3, ponto });
@@ -552,6 +616,13 @@ export function linhasDeCotasEmFalta(faltas) {
 /* O roteiro que o crítico da prancha segue, no espírito do mapa de partes: uma
    etapa por parte, com a largura, a altura, o nome e as linhas dela, porque
    quem olha a prancha inteira de uma vez aprova número na parte errada. */
+/* A imagem de referência ao lado dos contornos, ou null quando ela não está no
+   repositório (o contorno pode declará-la fora dele). Antes o roteiro apontava
+   `<base>.png` mesmo sem o arquivo. */
+export function imagemDoAlvo(base) {
+  return ['png', 'jpg', 'jpeg', 'webp'].map((e) => `${base}.${e}`).find((f) => existsSync(f)) ?? null;
+}
+
 export function roteiroDaPrancha({ alvo, prancha: png, spec }) {
   const { partes, faltas, colunas, vista } = spec.resumo;
   /* As palavras da vista: na horizontal e na vertical da imagem cada vista
@@ -570,7 +641,7 @@ export function roteiroDaPrancha({ alvo, prancha: png, spec }) {
     '# Roteiro da crítica da prancha', '',
     'Siga as etapas na ordem e não pule nenhuma. Abra o alvo e a prancha em cada etapa e olhe só a parte da etapa.', '',
     '## Etapa 1 — visão geral', '',
-    `Abra o alvo (${alvo}) e a prancha (${png}). A vista é ${vista}: na horizontal a prancha mede ${w.largura} e na vertical ${w.altura}. Confira se a silhueta da prancha segue a do alvo e se as cotas gerais de ${w.largura} e ${w.altura} estão nas bordas do objeto.`, '',
+    `${alvo ? `Abra o alvo (${alvo}) e a prancha (${png}).` : `A imagem de referência não está no repositório, então não há alvo para abrir: abra a prancha (${png}) e confira pela silhueta e pelos contornos que ela desenha.`} A vista é ${vista}: na horizontal a prancha mede ${w.largura} e na vertical ${w.altura}. Confira se a silhueta da prancha segue a ${alvo ? 'do alvo' : 'dos contornos'} e se as cotas gerais de ${w.largura} e ${w.altura} estão nas bordas do objeto.`, '',
   ];
   ordem.forEach((parte, i) => {
     const col = colunas.esquerda.includes(parte) ? 'esquerda' : 'direita';
@@ -593,9 +664,11 @@ export function linhasDePrevalencia(prevalencias = []) {
   return prevalencias.map((p) => `  PREVALECE ${p.dono}: vista ${p.origem} dá ${Math.round(p.deFora)} mm e esta mostra ${Math.round(p.daqui)} mm; motivo: ${p.motivo}`);
 }
 
-async function svgParaPng(svg, destino) {
-  const { chromium } = (await import('playwright')).default;
-  const navegador = await chromium.launch();
+/* `lancarChromium` cai no Chromium alternativo quando o lançamento normal é
+   recusado, como nas outras ferramentas que abrem o navegador. */
+export async function svgParaPng(svg, destino, { chromium } = {}) {
+  chromium ??= (await import('playwright')).default.chromium;
+  const navegador = await lancarChromium(chromium, { webgl: false });
   try {
     const [, w, h] = svg.match(/viewBox="0 0 (\d+) (\d+)"/) ?? [0, 1200, 900];
     const pagina = await navegador.newPage({ viewport: { width: Number(w), height: Number(h) } });
@@ -666,8 +739,7 @@ async function principal(argv) {
   await svgParaPng(svg, `${base}.prancha.png`);
   const pacote = `${base}.prancha.pacote`;
   mkdirSync(pacote, { recursive: true });
-  const imagemAlvo = ['png', 'jpg', 'jpeg', 'webp'].map((e) => `${base}.${e}`).find((f) => existsSync(f)) ?? `${base}.png`;
-  writeFileSync(join(pacote, 'roteiro.md'), roteiroDaPrancha({ alvo: imagemAlvo, prancha: `${base}.prancha.png`, spec }));
+  writeFileSync(join(pacote, 'roteiro.md'), roteiroDaPrancha({ alvo: imagemDoAlvo(base), prancha: `${base}.prancha.png`, spec }));
   const { faltas } = spec.resumo;
   const textoPrevalencias = linhasDePrevalencia(spec.resumo.prevalencias).map((l) => `${l}\n`).join('');
   const textoFaltas = faltas.length ? `${faltas.length} medida(s) em falta, com nota e sem número:\n${faltas.map((f) => `  FALTA ${f.dono}: ${f.motivo}`).join('\n')}\n  declare origem: { imagem: '<outra vista>' } quando outra referência mostrar a medida.\n` : '';

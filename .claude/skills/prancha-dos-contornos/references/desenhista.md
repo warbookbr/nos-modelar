@@ -23,7 +23,8 @@ Apoio do agente `desenhista-de-prancha` (`.claude/agents/desenhista-de-prancha.m
   y, em mm, da linha que mede a largura, ou a posição z, em mm, da linha que
   mede a altura; `de` e `ate` são dois pontos [z, y] em mm; `afasta` desloca
   a linha em mm para fora da parte; `numero` é o deslocamento [dz, dy] em mm
-  do número, com linha de chamada. Meça a seção que o modelador precisa, e não
+  do número, com linha de chamada (o comando o converte para pixel de tela e
+  recusa o que não for dois números). Meça a seção que o modelador precisa, e não
   a borda de uma parte vizinha. Cota cuja linha fica toda fora da parte ganha
   as linhas de extensão das pontas da medida, e elas não podem atravessar
   parte alheia. A altura que não cabe na silhueta leva `"alemDosNomes": true`
@@ -81,7 +82,10 @@ menos de 16 px por mais de 40 px), número de cota sobre o contorno de uma
 parte, cota que passa por dentro de outra parte, cota desenhada onde mede que
 sai da própria parte e corre colada a outro contorno, marca de nome fora da
 parte ou a menos de 3 px da borda dela, e chamada de nome que atravessa outra
-parte quando a marca tem saída horizontal livre para algum lado. A chamada de
+parte quando a marca tem saída horizontal livre para algum lado. Antes de acusar chamadas de nomes coladas na mesma
+coluna, o comando tenta subir o nome mais alto ou descer o mais baixo do par,
+até 60 px, e só fica com o afastamento que tira o par e diminui as colisões.
+A chamada de
 parte cercada dos dois lados sai como AVISO, porque atravessar alguém é
 inevitável; confira no recorte que ela não se confunde. Largura e altura da
 mesma parte cruzadas continuam permitidas. Só devolva com zero colisões. Depois,
