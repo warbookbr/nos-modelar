@@ -87,4 +87,8 @@ Em 2026-12-03 o seletor dos gates locais passou a rodar, junto com o grafo de im
 
 Em 2026-12-04, atrito para a fatia 6: um teste quebrado pelo envio do custo fixo da reconstrução rápida (`tools/modelar/entrada-de-medida.test.mjs`, que está em `TESTES_LENTOS`) passou pela bateria local verde, porque ela deixa os testes lentos ao CI, e só o agente o achou depois. Com a bateria local reduzida pela separação por risco, a fatia 6 passa a rodar localmente os testes lentos que importam um arquivo mudado no envio, pelo mesmo registro de leituras do seletor.
 
+Em 2026-12-17 a pessoa decidiu ("Sim, pode seguir com as três recomendações", por: brigsd, 2026-12-17) três pontos deste plano. A falha da publicação do Pages por infraestrutura do GitHub não conta na série dos dez envios do gate de saída 2 e só se registra no banco de provas. O formato salvo, para a separação por risco da fatia 6, são as receitas, as montagens, os schemas de pacote e o contrato gerado. A guarda que reprova no CI a peça comum lenta de `tools/modelar/acervo-real.test.mjs` sai deste plano e vai ao `BACKLOG.md`.
+
+No mesmo dia a fatia 2 ficou completa: o teto de `tools/modelar/custo-de-importar-receita.test.mjs`, que no CI era só guarda contra travamento a 36 s, passou a 12 s nas duas máquinas, reprovando só na máquina local e avisando no CI com a receita e o número, pela mesma `tetoReprova` dos testes lentos, com teste nos dois sentidos.
+
 ## Fechamento
