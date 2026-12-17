@@ -72,6 +72,8 @@ A fatia 1 está feita. A `lerPaleta` agora guarda de cada entrada a mistura, que
 
 A fatia 2 está feita. Na bancada, o material transparente deixou de escrever profundidade e a malha dele deixou de lançar sombra, e o opaco e o vidro com transmissão seguem como antes; o teste da fixture confere os dois sentidos e reprova com o adaptador anterior. As capturas antes e depois, com `--ambiente=estudio`, estão no [banco de provas](../banco-de-provas/material-transparencia-2026-12-14/README.md): na faixa do bloco atrás das placas, 247 de 57.000 pixels mudam mais de 2 níveis, com maior diferença 8, porque o bloco já aparecia antes e o que muda é a sombra das placas sobre ele.
 
+A fatia 3 está feita. O exportador ganhou `--camadas=<teto>`, com `--vista-obliqua=<elevacao>,<azimute>` opcional (padrão 45,45), que conta as partes transparentes distintas atravessadas por retas verticais e pela vista oblíqua, uma por ponto de uma grade de 50 mm centrada na pegada, recusa com `camadas-excedidas` antes de gravar e põe a contagem em `diagnostico.camadasTransparentes`; sem a opção a saída não muda. A fixture ganhou o parâmetro `placas`, que vale 3 e não muda a peça. Medido em `tools/modelar/exportar-gltf.test.mjs`: com três placas, 25 retas, máximo 3 na vertical (no ponto x = -100 mm, z = -100 mm) e 3 na vista oblíqua, recusado com o teto 2; com duas placas, 2 e 2, aceito; com uma, 1 e 1; as retas fora da pegada (x = 300 mm, o canto a 125 mm e uma oblíqua a 600 mm) contam 0, e a peça sem material transparente conta 0. Três defeitos plantados, um por vez (contar triângulos em vez de partes, contar também o material opaco e usar semirreta em vez de reta), derrubam 4 dos 43 casos cada um.
+
 ## Fechamento
 
 A preencher.

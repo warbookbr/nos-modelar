@@ -11,3 +11,5 @@ node tools/modelar/exportar-gltf.mjs <receita> --paleta=<paleta.json> --orcament
 ```
 
 `--origem=chao` centra a peça pela caixa envolvente, então uma peça assimétrica tem o pivô fora do centro dela; as âncoras acompanham o deslocamento.
+
+O material transparente só entra pela paleta, com a mistura e a opacidade da entrada repetidas no material, e a peça que o usa sai com `--camadas=2`, que conta as peças transparentes atravessadas por retas verticais e pela vista oblíqua padrão (elevação 45°, azimute 45°, trocada por `--vista-obliqua=<elevacao>,<azimute>`) numa grade de 50 mm sobre a pegada e recusa a peça em que uma reta atravessa mais de duas.

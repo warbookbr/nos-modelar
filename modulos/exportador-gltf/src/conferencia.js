@@ -225,3 +225,105 @@ export function atualizarManifesto(manifesto, entrada) {
   const pecas = atual.pecas.filter((p) => p.peca !== entrada.peca).concat([entrada]).sort((a, b) => (a.peca < b.peca ? -1 : a.peca > b.peca ? 1 : 0));
   return { versao: 1, pecas };
 }
+
+/* ---------------- camadas transparentes sobrepostas ---------------- */
+
+/* A vista oblíqua padrão da regra de uso: câmera a 45° de elevação e 45° de azimute (de +x para +z, olhando para baixo). */
+export const VISTA_OBLIQUA_PADRAO = Object.freeze({ elevacao: 45, azimute: 45 });
+export const PASSO_DA_GRADE_MM = 50;
+
+export function lerTetoDeCamadas(texto) {
+  const n = Number(texto);
+  if (String(texto ?? '').trim() === '' || !Number.isInteger(n) || n < 1) {
+    throw recusa('camadas-invalido', `--camadas: recebido '${texto}'; esperado um inteiro de 1 para cima, o teto de camadas transparentes que um raio pode atravessar. Conserto: escreva --camadas=2.`, { texto });
+  }
+  return n;
+}
+
+export function lerVistaObliqua(texto) {
+  const partes = String(texto ?? '').split(',').map((v) => (v.trim() === '' ? NaN : Number(v)));
+  const [elevacao, azimute] = partes;
+  if (partes.length !== 2 || !Number.isFinite(elevacao) || !Number.isFinite(azimute) || elevacao <= 0 || elevacao > 90) {
+    throw recusa('vista-obliqua-invalida', `--vista-obliqua: recebido '${texto}'; esperado elevação (maior que 0 e até 90) e azimute em graus, como --vista-obliqua=45,45. Conserto: escreva --vista-obliqua=<elevacao>,<azimute>.`, { texto });
+  }
+  return { elevacao, azimute };
+}
+
+/* A direção do raio da vista: da câmera para a peça. */
+export function direcaoDaVista({ elevacao, azimute }) {
+  const e = (elevacao * Math.PI) / 180;
+  const a = (azimute * Math.PI) / 180;
+  return [-Math.cos(e) * Math.sin(a), -Math.sin(e), -Math.cos(e) * Math.cos(a)];
+}
+
+/* Os triângulos (leque de cada face) das faces com material transparente, com a parte. */
+export function triangulosTransparentes(neutro, materiais) {
+  const transparentes = new Set();
+  for (const f of facesComMaterial(neutro, materiais)) if (f.def?.mistura === 'transparente') transparentes.add(f.id);
+  const saida = [];
+  for (const [mapId, f] of neutro.F) {
+    if (!transparentes.has(f?.id ?? mapId)) continue;
+    const pts = f.vs.map((id) => neutro.V.get(id)).filter(Boolean);
+    for (let i = 1; i + 1 < pts.length; i += 1) saida.push({ parte: f.parte ?? '(sem parte)', a: pts[0], b: pts[i], c: pts[i + 1] });
+  }
+  return saida;
+}
+
+const sub = (p, q) => [p[0] - q[0], p[1] - q[1], p[2] - q[2]];
+const vet = (p, q) => [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]];
+const esc = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2];
+
+/* A reta (infinita nos dois sentidos) cruza o triângulo? Möller–Trumbore, sem limite em t. */
+function retaCruza(origem, d, { a, b, c }) {
+  const e1 = sub(b, a); const e2 = sub(c, a);
+  const p = vet(d, e2);
+  const det = esc(e1, p);
+  if (Math.abs(det) < 1e-12) return false;
+  const s = sub(origem, a);
+  const u = esc(s, p) / det;
+  if (u < 0 || u > 1) return false;
+  const v = esc(d, vet(s, e1)) / det;
+  return v >= 0 && u + v <= 1;
+}
+
+/* Quantas partes transparentes distintas a reta atravessa (uma placa fechada conta uma camada, não as duas faces dela). */
+export function camadasNaReta(triangulos, origem, direcao) {
+  const partes = new Set();
+  for (const t of triangulos) if (!partes.has(t.parte) && retaCruza(origem, direcao, t)) partes.add(t.parte);
+  return partes.size;
+}
+
+/* Conta as camadas transparentes atravessadas por retas verticais e pela vista oblíqua, uma por ponto de uma grade de 50 mm sobre a
+   pegada (a caixa da malha em x e z, com a grade centrada nela), cada reta passando pelo ponto na meia altura da caixa. Devolve o máximo
+   de cada direção e o ponto (mm) onde ele ocorre; com `teto`, recusa quando um máximo passa dele. */
+export function conferirCamadasTransparentes({ neutro, materiais, teto = null, vista = VISTA_OBLIQUA_PADRAO, passoMm = PASSO_DA_GRADE_MM }) {
+  const triangulos = triangulosTransparentes(neutro, materiais);
+  const { min, max } = caixaDaMalha(neutro);
+  const passo = passoMm / 1000;
+  const eixo = (k) => {
+    const n = Math.floor((max[k] - min[k]) / passo + 1e-9) + 1;
+    const inicio = (min[k] + max[k]) / 2 - ((n - 1) * passo) / 2;
+    return Array.from({ length: n }, (_, i) => inicio + i * passo);
+  };
+  const xs = eixo(0); const zs = eixo(2);
+  const yMeio = (min[1] + max[1]) / 2;
+  const medir = (direcao) => {
+    let maximo = 0; let ponto = null;
+    for (const x of xs) for (const z of zs) {
+      const n = camadasNaReta(triangulos, [x, yMeio, z], direcao);
+      if (n > maximo) { maximo = n; ponto = [x, z].map((v) => Math.round(v * 1000)); }
+    }
+    return { maximo, ponto };
+  };
+  const vertical = medir([0, -1, 0]);
+  const obliqua = { ...medir(direcaoDaVista(vista)), elevacao: vista.elevacao, azimute: vista.azimute };
+  const resultado = { teto, passoMm, raios: xs.length * zs.length, vertical, obliqua };
+  if (teto !== null) {
+    const excessos = [['vertical', vertical], [`vista oblíqua ${vista.elevacao}°/${vista.azimute}°`, obliqua]]
+      .filter(([, m]) => m.maximo > teto).map(([nome, m]) => `${nome}: ${m.maximo} camadas no ponto x=${m.ponto[0]} mm, z=${m.ponto[1]} mm`);
+    if (excessos.length) {
+      throw recusa('camadas-excedidas', `--camadas=${teto}: ${excessos.join('; ')}, acima do teto de ${teto}. Conserto: afaste ou tire uma das peças transparentes que se sobrepõem, ou troque uma delas por material opaco da paleta; o arquivo não foi gravado.`, resultado);
+    }
+  }
+  return resultado;
+}
