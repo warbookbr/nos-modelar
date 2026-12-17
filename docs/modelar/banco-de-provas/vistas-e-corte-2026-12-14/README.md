@@ -17,3 +17,14 @@ A operação é `cortarPorPlano`, em `procedural/nucleo/operacoes/cortar-por-pla
 ## Fatia 3: o corte como passo de receita
 
 O passo `['cortarPorPlano', { ponto, normal, ficar, nomes }]` está em `procedural/nucleo/operacoes/cortar-por-plano.js` e trabalha sobre os polígonos do estado. A prova usa `tools/fixtures/corte-por-plano/receitas.mjs`, e em `npx vitest run procedural/nucleo/operacoes/cortar-por-plano.test.ts` (14 testes, 0,3 s em 2026-12-17) o exemplo do contrato roda sem grito e dá as partes `superior` e `inferior`. O cilindro de 12 lados cortado pelo plano de normal (0,3; 1; 0,2) pelo centro, ficando com o lado de baixo como `base`, dá uma casca fechada de 14 faces, com volume igual à metade do cilindro inteiro a menos de 1e-12 e todos os vértices abaixo do plano. O cubo de 1 m cortado em y = 0,4, ficando com os dois lados, dá as partes `superior` e `inferior`, fechadas, sem vértice em comum, com 0,6 e 0,4 m³ a menos de 1e-9. Duas execuções dão o mesmo neutro canônico. Ficar inválido, nome faltando com os dois lados, plano que não deixa nada e normal nula gritam com o campo certo e deixam a malha igual à de antes do passo. O catálogo refeito tem 44 operações e 42.008 bytes, e a linha de base do motor (`node procedural/nucleo/linha-de-base-do-nucleo.mjs --atualizar`, 44 casos e 0 diagnósticos) ganhou só o caso do exemplo.
+
+## Tentativas
+
+| Hipótese | Ensaio | Resultado medido | Destino |
+| --- | --- | --- | --- |
+| a prancha aprovada se refaz só com a câmera gravada num arquivo | `npm run prancha:revisao` sobre a configuração da prancha de três níveis, comparada à aprovada | 100% dos pixels dentro de 2 níveis, maior diferença 0 | ficou |
+| as vistas de montagem já cobrem peças posicionadas, sem modo cena | leitura de `capturar-montagem.mjs` e da fixture de montagem | a fixture desenha peças posicionadas | ficou, modo cena fora |
+| o corte fora dos vértices de uma face inclinada deixa ponto fora da face | cunha cortada em `cortar-por-plano.test.ts` | pontos novos a menos de 1e-12 da face, volumes 0,245 e 0,255 m³ | descartada, o corte fica na face |
+| uma operação nova muda só o registro | bateria inteira depois de registrar `cortarPorPlano` | três testes contavam 43 operações, e o mapa do motor pedia a operação escrita como método | ficou, a lista foi ao backlog |
+
+Lição: uma operação nova do núcleo muda também o teto do catálogo, a linha de base do motor, o catálogo gerado e os testes que contam operações; a lista está em `docs/modelar/planos/BACKLOG.md`.
