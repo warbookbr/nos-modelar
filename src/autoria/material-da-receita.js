@@ -20,6 +20,8 @@
  *
  * Nada aqui lê disco, relógio ou acaso: a mesma declaração dá sempre o mesmo material. */
 
+import { OPACIDADE_TRANSPARENTE_PADRAO } from '../../procedural/nucleo/adaptador.js';
+
 const HEX = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
 
 const faixa = (min, max, padrao, unidade = '') => ({ tipo: 'numero', min, max, padrao, unidade });
@@ -183,7 +185,7 @@ export function normalizarMaterial(nome, definicao = {}) {
     saida[campo] = valor === undefined ? CAMPOS[campo].padrao : campoNormalizado(nome, campo, valor);
   }
   /* A opacidade padrão depende da mistura, como no adaptador do Three.js: 0,58 quando é transparente, 1 nos demais. */
-  if (saida.opacidade === null) saida.opacidade = saida.mistura === 'transparente' ? 0.58 : 1;
+  if (saida.opacidade === null) saida.opacidade = saida.mistura === 'transparente' ? OPACIDADE_TRANSPARENTE_PADRAO : 1;
   return Object.freeze(saida);
 }
 

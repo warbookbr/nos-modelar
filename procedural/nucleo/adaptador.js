@@ -53,6 +53,10 @@ function eixoDominante(n) {
 }
 const OUTROS_EIXOS = [[1, 2], [0, 2], [0, 1]];   // eixos de projeção por eixo dominante
 
+/* A opacidade de um material `mistura:'transparente'` sem `opacidade` declarada. Fonte única: o normalizador
+   (`src/autoria/material-da-receita.js`) importa daqui, porque o núcleo não importa de `src/`. */
+export const OPACIDADE_TRANSPARENTE_PADRAO = 0.58;
+
 export function adaptarV3(neutro, ctx, MATERIAIS = {}) {
   const { V, F } = neutro;
   const faces = [...F.values()].sort((a, b) => a.id - b.id);
@@ -226,7 +230,7 @@ export function adaptarV3(neutro, ctx, MATERIAIS = {}) {
      0..1 -> uCorMul); `contorno` é o uRim POR MATERIAL; emissivo/aspereza/semLuz seguem
      o padrão do uRim no render.js (default = efeito nenhum). Os nomes CASAM os uniforms.
      PASSO 12b — MISTURA: `mistura:'transparente'` marca o lote (`transparente:true` +
-     `opacidade` 0..1, default 1) pra o render desenhar numa PASSADA EXTRA (blend alpha,
+     `opacidade` 0..1, default OPACIDADE_TRANSPARENTE_PADRAO, o mesmo do normalizador) pra o render desenhar numa PASSADA EXTRA (blend alpha,
      ordenada de trás pra frente). `opaco`/`recorte`/ausente = opaco como hoje: o lote NÃO
      ganha esses campos, então o render o mantém no passe de cena — byte-idêntico. */
   const lotes = [];
@@ -239,7 +243,7 @@ export function adaptarV3(neutro, ctx, MATERIAIS = {}) {
       if (m.aspereza) L.aspereza = +m.aspereza;
       if (m.semLuz) L.semLuz = 1;
       if (m.contorno) L.rim = +m.contorno;
-      if (m.mistura === 'transparente') { L.transparente = true; L.opacidade = m.opacidade == null ? 1 : Math.min(1, Math.max(0, +m.opacidade)); }   // 12b: só 'transparente' pede a passada extra
+      if (m.mistura === 'transparente') { L.transparente = true; L.opacidade = m.opacidade == null ? OPACIDADE_TRANSPARENTE_PADRAO : Math.min(1, Math.max(0, +m.opacidade)); }   // 12b: só 'transparente' pede a passada extra
     }
     if (skin) { L.esqueleto = true; L.nOssos = nOssos; }   // 14a: lote skinado (mesh 16 floats) -> render usa o caminho skinado SEPARADO
     lotes.push(L);

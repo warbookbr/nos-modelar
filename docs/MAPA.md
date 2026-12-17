@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2780 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2781 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -1675,6 +1675,7 @@
 - `normal-da-gaiola.js` — normal-da-gaiola.js — confere para onde olha a normal das faces de uma gaiola, e avisa quando ela olha para dentro
 - `normal-da-gaiola.test.ts` — normal-da-gaiola.test.ts — o aviso de normal ao contrário: `fora` declarado em gaiolaPorEstacoes e o volume da gaiola fechada. Fixtures sem domínio: um paine…
 - `nucleo.js` — nucleo.js — implementação única da OFICINA procedural (passo 1). Executa a lista de PASSOS de uma peça-objeto e devolve o objeto pronto pro visor. Duas camad…
+- `opacidade-padrao.test.js` — opacidade-padrao.test.js — o adaptador da Oficina e o normalizador do material dão a mesma opacidade ao material transparente.
 - `operador-das-medidas.test.mjs` — operador-das-medidas.test.mjs — a gaiola ajustada pelas medidas vista como transformação linear da declarada.
 - `paineis-por-vaos-aba.test.mjs` — paineis-por-vaos-aba.test.mjs — a opção `aba` de `paineisPorVaos`: a borda de cada painel cortado dobra para dentro com uma perna, e o vão entre dois painéis…
 - `paineis-por-vaos-curva.test.ts` — paineis-por-vaos-curva.test.ts — a linha de vão dada como curva 3D sobre a chapa (`linhas[i].curva`), que sobe a quina arredondada. A chapa é a de `fixtures/…
