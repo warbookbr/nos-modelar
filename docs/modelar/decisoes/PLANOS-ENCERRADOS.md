@@ -4,6 +4,7 @@ O texto inteiro de cada plano está no git, no commit `a60c067b`, em `docs/model
 
 Plano encerrado não governa trabalho novo: não abre implementação, não reabre escopo e não autoriza nada por analogia. As decisões que continuam valendo estão em `registros/`, nesta pasta; o plano em jogo mora em `../planos/README.md`, e o que saiu de cena por mudança de rota e pode voltar, em `../planos/congelados/README.md`.
 
+- `2026-12-15-cerebro-indice-unico.md`: o índice único das skills e dos agentes, gerado e conferido por cerebro:check, e as recusas do gate sem número e do fechamento sem devolução, só para frente. O texto está no commit `cf7d58ae9`, em `docs/modelar/planos/2026-12-15-cerebro-indice-unico.md`.
 - `2026-11-26-processo-e-ci.md`: o envio sem vermelho falso (dez envios limpos seguidos), as réguas de texto, a conferência do território e a separação por risco da bateria local. O texto está no commit `fb1e861e8`, em `docs/modelar/planos/2026-11-26-processo-e-ci.md`.
 - `2026-11-26-ferramentas-e-documentacao.md`: registro de ferramentas com gate, roteador cobrindo rodada, montagem e exportação, vigia, pedido ao agente, dossiê do objeto e tabela de tentativas, estreados no carro quadrado. O texto está no commit `01ed7439f`, em `docs/modelar/planos/2026-11-26-ferramentas-e-documentacao.md`.
 - `2026-12-10-pecas-do-jogo.md`: Peças do jogo: nove GLB low poly de paleta fixa, sem normais, 118 KB, com a forma aprovada pela sessão do jogo. O texto está no commit `2d76576a8`, em `docs/modelar/planos/2026-12-10-pecas-do-jogo.md`.
