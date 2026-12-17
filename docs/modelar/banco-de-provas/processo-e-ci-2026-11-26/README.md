@@ -54,8 +54,10 @@ Levantamento de 2026-12-17 pela API do GitHub (`actions/runs?created=>=2026-12-1
 | ff8b95700 | 2026-12-17 | verde, a primeira junção sob a regra de proteção da main | 7 |
 | 0fc0edf51 | 2026-12-17 | vermelho por defeito: `tools/oficina/oficina.test.ts` esperava a opacidade padrão antiga, 1, num lento que o teto de `lentos-ligados.mjs` deixou ao CI | não conta |
 | d8e91ec60 | 2026-12-17 | verde | 8 |
+| 45b9d4781 | 2026-12-17 | verde | 9 |
+| d563de2aa | 2026-12-17 | vermelho por defeito: a captura compartilhada lia o arquivo de sessão que a ativação falsa de `olhar-bancada.test.mjs` não grava, num lento que o teto de `lentos-ligados.mjs` deixou ao CI; bd795e503 foi cancelado por ele | não conta |
 
-A série atual está em 8. Os três zeramentos do período foram o mesmo teto, o de `tools/modelar/custo-de-importar-receita.test.mjs`, que no CI reprovava a 36 s; o processo os pegou sozinho, pela reprovação do CI, e a fatia 2 de 2026-12-17 passou esse teto a aviso no CI com o número, como os outros tetos de tempo do plano. Os envios dos ramos `rascunho/jogo` e `rascunho/jogo-carro` (17 vermelhos entre 2026-12-10 e 2026-12-12, todos com os testes rápidos, o acervo e o referencial reprovados juntos) são ensaios fora de plano e ficam fora da série.
+A série atual está em 9. Os três zeramentos do período foram o mesmo teto, o de `tools/modelar/custo-de-importar-receita.test.mjs`, que no CI reprovava a 36 s; o processo os pegou sozinho, pela reprovação do CI, e a fatia 2 de 2026-12-17 passou esse teto a aviso no CI com o número, como os outros tetos de tempo do plano. Os envios dos ramos `rascunho/jogo` e `rascunho/jogo-carro` (17 vermelhos entre 2026-12-10 e 2026-12-12, todos com os testes rápidos, o acervo e o referencial reprovados juntos) são ensaios fora de plano e ficam fora da série.
 
 ## Tempo da bateria local na separação por risco
 
