@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { semCamposDoIndice } from '../mapa/instrucoes-curtas.mjs';
 import { carregarRoteiros, CAMINHO_JSON, medirRoteiro, partesDaLeitura, RAIZ, skillsSomadas, textoDaLeitura } from '../mapa/roteiros.mjs';
 import {
   buscarNome, buscarTopico, CAMINHO_DO_REGISTRO, CAMINHO_POR_OBJETO, comecar, ferramentasDasSkills, listaDeFamilias, listaDePecas, paraOObjeto, planosAtivos,
@@ -82,8 +83,8 @@ describe('comecar <roteiro>', () => {
   it('a peça nova soma na leitura a skill de alinhamento, que o passo manda aplicar e a lista de leitura não traz', () => {
     const r = comecar({ roteiro: 'modelar/peca/nova' });
     expect(r.resultado.skillsDoPasso).toEqual(['.claude/skills/alinhar-modelagem/SKILL.md']);
-    const soLista = r.resultado.ler.reduce((soma, a) => soma + Buffer.byteLength(textoDaLeitura(a)), 0);
-    expect(r.resultado.leituraBytes).toBe(soLista + Buffer.byteLength(textoDaLeitura('.claude/skills/alinhar-modelagem/SKILL.md')));
+    const soLista = r.resultado.ler.reduce((soma, a) => soma + Buffer.byteLength(semCamposDoIndice(textoDaLeitura(a))), 0);
+    expect(r.resultado.leituraBytes).toBe(soLista + Buffer.byteLength(semCamposDoIndice(textoDaLeitura('.claude/skills/alinhar-modelagem/SKILL.md'))));
     expect(comecar({ roteiro: 'modelar/peca/familia' }).resultado.skillsDoPasso).toEqual([]);
   });
 

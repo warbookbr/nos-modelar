@@ -39,6 +39,7 @@
  */
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { semCamposDoIndice } from '../mapa/instrucoes-curtas.mjs';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -408,7 +409,9 @@ export function hashDoAgente(arquivo = AGENTE_DO_CRITICO, raiz = RAIZ) {
   const lido = textoDoAgente(arquivo, raiz);
   const cabecalho = cabecalhoDoAgente(lido);
   const semModelo = cabecalho.split('\n').filter((linha) => !/^model:/.test(linha)).join('\n');
-  return sha256(cabecalho === '' ? lido : lido.replace(cabecalho, semModelo));
+  // Os campos do índice do Cérebro (tipo, assuntos, vigencia, substitui, apoia-se, abertura) são ficha da ferramenta e não
+  // mudam o crítico, como decidiu a pessoa em 2026-12-17; ficam fora da impressão, como nas réguas de tamanho.
+  return sha256(semCamposDoIndice(cabecalho === '' ? lido : lido.replace(cabecalho, semModelo)));
 }
 
 /** O vocabulário de defeito que o agente escreve (`- **tipo** — ...: `sentido`, ...`), por tipo. */

@@ -270,6 +270,14 @@ describe('o modelo do crítico só avisa', () => {
     expect(saida.linhas.log.join('\n')).toMatch(/^aviso: a definição do crítico declara o modelo 'opus'/m);
   });
 
+  it('os campos do índice no cabeçalho não entram na impressão do agente, e uma palavra do corpo entra', () => {
+    const antes = hashDoAgente(AGENTE_DO_CRITICO, raiz);
+    escrever(raiz, AGENTE_DO_CRITICO, AGENTE.replace('model: sonnet', 'model: sonnet\ntipo: agente\nassuntos: [critica]\nabertura: descricao'));
+    expect(hashDoAgente(AGENTE_DO_CRITICO, raiz)).toBe(antes);
+    escrever(raiz, AGENTE_DO_CRITICO, AGENTE.replace('model: sonnet', 'model: sonnet\ntipo: agente').replace('dizer a verdade', 'dizer o que acha'));
+    expect(hashDoAgente(AGENTE_DO_CRITICO, raiz)).not.toBe(antes);
+  });
+
   it('julgamentos de modelos diferentes, ou de outro modelo que o medido, dão aviso e não reprovam', () => {
     const conj = regravar(raiz, (c) => {
       c.critico.modelo.medido = 'modelo-a';
