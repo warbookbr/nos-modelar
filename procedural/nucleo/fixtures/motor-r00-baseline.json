@@ -44,7 +44,8 @@
     "aberturaPorContorno",
     "limparLascas",
     "aparar",
-    "divisaoPorContorno"
+    "divisaoPorContorno",
+    "cortarPorPlano"
   ],
   "casos": [
     {
@@ -475,6 +476,16 @@
       "hashCanonico": "24c305ff407e4758c72f654dd0705c5099057b46ecc943b55de98612912e85dd",
       "vertices": 198,
       "faces": 212,
+      "diagnosticos": 0
+    },
+    {
+      "id": "r00/cortarPorPlano",
+      "operacoes": [
+        "cortarPorPlano"
+      ],
+      "hashCanonico": "376b995a2e16f0c9826c8985050d20eb47422dd87d064075592270d371ccc9ad",
+      "vertices": 16,
+      "faces": 12,
       "diagnosticos": 0
     }
   ]

@@ -242,3 +242,157 @@ export function cortarPorPlano(malha, plano) {
     partes: [montar(nomeAcima, trisAcima, tampa, 1), montar(nomeAbaixo, trisAbaixo, tampaAbaixo, -1)],
   };
 }
+
+/* O PASSO DE RECEITA. `['cortarPorPlano', { ponto, normal, ficar, nomes }]` corta a malha inteira do estado pelo plano. `ficar` diz
+   o que sobra: 'acima' (o lado para onde a normal aponta), 'abaixo' ou 'ambos'; com 'ambos' as duas partes viram cascas separadas
+   (os vértices do plano são duplicados para a de baixo), e cada lado ganha o nome de parte de `nomes`, que nesse caso é obrigatório.
+   Trabalha sobre os polígonos do estado, sem triangular: a face inteira de um lado fica com id, cantos e atributos; a face cruzada
+   (convexa) é recortada, fica com o id no lado que sobra e, com 'ambos', o pedaço de baixo ganha id novo com os mesmos atributos;
+   cada laço do corte vira uma face de tampa por lado. Os ids novos seguem a ordem das chaves, no bloco do passo. Recusa, antes de
+   mexer na malha: malha não fechada, face cruzada não convexa, laço dentro de outro laço e plano que não deixa nada do lado pedido. */
+export function criarOperacoesCortarPorPlano(servicos) {
+  const { idDoPasso, grita, addV, addF, nomeDeParteInvalido, parte, tirarDosPedacosDaDivisao } = servicos;
+  const OP = 'cortarPorPlano';
+
+  function cortar(st, a, i) {
+    const ponto = a.ponto != null ? st.vec(a.ponto) : null;
+    const bruto = a.normal != null ? st.vec(a.normal) : null;
+    if (!ponto || ponto.some((x) => !Number.isFinite(x))) return grita(st, i, OP, 'ponto', `ponto é um ponto do plano [x, y, z]; veio ${JSON.stringify(a.ponto)}`);
+    const tam = bruto ? Math.hypot(...bruto) : 0;
+    if (!(tam > 0) || !Number.isFinite(tam)) return grita(st, i, OP, 'normal', `normal é um vetor [x, y, z] não nulo; veio ${JSON.stringify(a.normal)}`);
+    const n = bruto.map((x) => x / tam);
+    if (!['acima', 'abaixo', 'ambos'].includes(a.ficar)) return grita(st, i, OP, 'ficar', `ficar é 'acima' (lado da normal), 'abaixo' ou 'ambos'; veio ${JSON.stringify(a.ficar)}`);
+    const nomes = a.nomes ?? {};
+    if (typeof nomes !== 'object' || Array.isArray(nomes) || Object.keys(nomes).some((k) => k !== 'acima' && k !== 'abaixo')) return grita(st, i, OP, 'nomes', `nomes é { acima, abaixo }; veio ${JSON.stringify(a.nomes)}`);
+    const fica = { 1: a.ficar !== 'abaixo', [-1]: a.ficar !== 'acima' };
+    for (const [lado, s] of [['acima', 1], ['abaixo', -1]]) {
+      if (a.ficar === 'ambos' && nomes[lado] == null) return grita(st, i, OP, `nomes.${lado}`, "com ficar 'ambos' cada lado precisa de nome de parte");
+      if (nomes[lado] != null) {
+        if (!fica[s]) return grita(st, i, OP, `nomes.${lado}`, `o lado '${lado}' não fica (ficar '${a.ficar}') e não pode ter nome`);
+        const erro = nomeDeParteInvalido(nomes[lado]);
+        if (erro) return grita(st, i, OP, `nomes.${lado}`, `nome de parte inválido: ${erro}`);
+      }
+    }
+    if (a.ficar === 'ambos' && nomes.acima === nomes.abaixo) return grita(st, i, OP, 'nomes', `as duas partes têm o mesmo nome '${nomes.acima}'`);
+
+    const faces = [...st.F.values()].sort((x, y) => x.id - y.id);
+    if (!faces.length) return grita(st, i, OP, 'malha', 'não há malha a cortar');
+    const contagem = new Map();
+    for (const f of faces) for (let k = 0; k < f.vs.length; k++) {
+      const chave = `${f.vs[k]},${f.vs[(k + 1) % f.vs.length]}`;
+      contagem.set(chave, (contagem.get(chave) ?? 0) + 1);
+    }
+    for (const [chave, c] of contagem) {
+      const [p, q] = chave.split(',');
+      if (c !== 1 || contagem.get(`${q},${p}`) !== 1) return grita(st, i, OP, 'malha', `a malha não é fechada e orientada: a aresta ${p}→${q} aparece ${c} vez(es) e a oposta ${contagem.get(`${q},${p}`) ?? 0}`);
+    }
+    let escala = 1;
+    for (const f of faces) for (const v of f.vs) for (const c of st.V.get(v)) escala = Math.max(escala, Math.abs(c));
+    const tol = Math.max(1e-15, 1e-12 * escala);
+    const d = new Map();
+    for (const f of faces) for (const v of f.vs) if (!d.has(v)) { const x = dot(sub(st.V.get(v), ponto), n); d.set(v, Math.abs(x) <= tol ? 0 : x); }
+
+    /* Planejamento: nada muda no estado até o fim das conferências. */
+    const cruz = new Map();
+    const chaveCruz = (p, q) => {
+      const x = Math.min(p, q), y = Math.max(p, q), chave = `e${x},${y}`;
+      if (!cruz.has(chave)) {
+        const t = d.get(x) / (d.get(x) - d.get(y)), va = st.V.get(x), vb = st.V.get(y);
+        cruz.set(chave, [va[0] + (vb[0] - va[0]) * t, va[1] + (vb[1] - va[1]) * t, va[2] + (vb[2] - va[2]) * t]);
+      }
+      return chave;
+    };
+    const pos = (k) => (k[0] === 'e' ? cruz.get(k) : st.V.get(Number(k.slice(1))));
+    const planos = [];   // { f, lado, vs: chaves, inteira }
+    const saem = [];
+    for (const f of faces) {
+      const ds = f.vs.map((v) => d.get(v));
+      if (ds.every((x) => x === 0)) { saem.push(f.id); continue; }
+      const temMais = ds.some((x) => x > 0), temMenos = ds.some((x) => x < 0);
+      if (!(temMais && temMenos)) { planos.push({ f, lado: temMais ? 1 : -1, vs: f.vs.map((v) => `v${v}`), inteira: true }); continue; }
+      /* Convexa no plano da própria face (normal de Newell). */
+      const P = f.vs.map((v) => st.V.get(v));
+      const nf = [0, 0, 0];
+      for (let k = 0; k < P.length; k++) { const c = cross(P[k], P[(k + 1) % P.length]); nf[0] += c[0]; nf[1] += c[1]; nf[2] += c[2]; }
+      for (let k = 0; k < P.length; k++) {
+        const g = dot(cross(sub(P[(k + 1) % P.length], P[k]), sub(P[(k + 2) % P.length], P[(k + 1) % P.length])), nf);
+        if (g < -tol * tol) return grita(st, i, OP, f.id, `a face ${f.id} que o plano cruza não é convexa; divida-a antes do corte`);
+      }
+      for (const s of [1, -1]) {
+        const vs = [];
+        for (let k = 0; k < f.vs.length; k++) {
+          const p = f.vs[k], q = f.vs[(k + 1) % f.vs.length], dp = d.get(p) * s, dq = d.get(q) * s;
+          if (dp >= 0) vs.push(`v${p}`);
+          if ((dp > 0 && dq < 0) || (dp < 0 && dq > 0)) vs.push(chaveCruz(p, q));
+        }
+        planos.push({ f, lado: s, vs, inteira: false });
+      }
+    }
+    const lado = (s) => planos.filter((p) => p.lado === s);
+    const dirigidas = new Set();
+    for (const p of lado(1)) for (let k = 0; k < p.vs.length; k++) dirigidas.add(`${p.vs[k]}|${p.vs[(k + 1) % p.vs.length]}`);
+    const proxima = new Map();
+    for (const chave of [...dirigidas].sort()) {
+      const [p, q] = chave.split('|');
+      if (dirigidas.has(`${q}|${p}`)) continue;
+      if (proxima.has(p)) return grita(st, i, OP, 'plano', `a borda do corte passa duas vezes pelo ponto ${JSON.stringify(pos(p))}`);
+      proxima.set(p, q);
+    }
+    const lacos = []; const vistos = new Set();
+    for (const inicio of [...proxima.keys()].sort()) {
+      if (vistos.has(inicio)) continue;
+      const laco = []; let atual = inicio;
+      while (atual !== undefined && !vistos.has(atual)) { vistos.add(atual); laco.push(atual); atual = proxima.get(atual); }
+      if (atual !== inicio) return grita(st, i, OP, 'plano', 'a borda do corte não fecha em laço');
+      lacos.push(laco);
+    }
+    const [bu, bv] = baseDoPlano(n);
+    const lacos2d = lacos.map((l) => l.map((k) => { const r = sub(pos(k), ponto); return [dot(r, bu), dot(r, bv)]; }));
+    for (let x = 0; x < lacos2d.length; x++) for (let y = 0; y < lacos2d.length; y++) {
+      if (x !== y && pontoNoPoligono(lacos2d[x][0], lacos2d[y])) return grita(st, i, OP, 'plano', 'um laço do corte fica dentro de outro (corte com furo no plano, fora desta versão)');
+    }
+    for (const s of [1, -1]) if (fica[s] && !lado(s).length) return grita(st, i, OP, 'plano', `o plano não deixa nada do lado '${s > 0 ? 'acima' : 'abaixo'}' que ficaria`);
+
+    /* Mutação. */
+    let k = 0;
+    const novoId = () => idDoPasso(i, k++);
+    const idDe = { 1: new Map(), [-1]: new Map() };
+    const ambos = a.ficar === 'ambos';
+    for (const chave of [...cruz.keys()].sort()) { const id = novoId(); addV(st, id, [...cruz.get(chave)]); idDe[1].set(chave, id); idDe[-1].set(chave, id); }
+    if (ambos) {
+      const doPlano = new Set();
+      for (const p of planos) for (const c of p.vs) if (c[0] === 'e' || d.get(Number(c.slice(1))) === 0) doPlano.add(c);
+      for (const chave of [...doPlano].sort()) { const id = novoId(); addV(st, id, [...pos(chave)]); idDe[-1].set(chave, id); }
+    }
+    const resolve = (s, c) => idDe[s].get(c) ?? Number(c.slice(1));
+    const daParte = { 1: [], [-1]: [] };
+    const usados = new Set(faces.flatMap((f) => f.vs));
+    for (const p of planos) {
+      if (!fica[p.lado]) { if (!p.inteira && fica[-p.lado]) continue; saem.push(p.f.id); continue; }
+      const vs = p.vs.map((c) => resolve(p.lado, c));
+      const ficaComId = p.inteira || p.lado === 1 || !fica[1];
+      if (ficaComId) { p.f.vs = vs; daParte[p.lado].push(p.f.id); } else {
+        const id = novoId(); addF(st, id, vs);
+        const nova = st.F.get(id);
+        Object.assign(nova, { ...p.f, id, vs, tinta: [...(p.f.tinta ?? [])] });
+        daParte[p.lado].push(id);
+      }
+    }
+    for (const laco of lacos) for (const s of [1, -1]) {
+      if (!fica[s]) continue;
+      const ordem = s === 1 ? [...laco].reverse() : laco;
+      const id = novoId(); addF(st, id, ordem.map((c) => resolve(s, c)));
+      daParte[s].push(id);
+    }
+    const unicos = [...new Set(saem)].sort((x, y) => x - y);
+    for (const id of unicos) st.F.delete(id);
+    if (unicos.length) tirarDosPedacosDaDivisao(st, unicos);
+    const vivos = new Set([...st.F.values()].flatMap((f) => f.vs));
+    for (const v of [...usados].sort((x, y) => x - y)) if (!vivos.has(v)) st.V.delete(v);
+    for (const [ladoNome, s] of [['acima', 1], ['abaixo', -1]]) {
+      if (nomes[ladoNome] != null) parte(st, { nome: nomes[ladoNome], substituir: true, faces: daParte[s].sort((x, y) => x - y) }, i);
+    }
+  }
+
+  return { cortarPorPlano: cortar };
+}

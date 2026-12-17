@@ -33,7 +33,8 @@ import { criarOperacoesAtributos } from './operacoes/atributos.js';
 import { criarOperacoesBooleanas } from './operacoes/booleanas.js';
 import { criarOperacoesAberturaPorContorno } from './operacoes/abertura-por-contorno.js';
 import { criarOperacoesDivisaoPorContorno } from './operacoes/divisao-por-contorno.js';
-import { comOsPedacosDaDivisao, ehPedacoDaDivisao, faceDeAntesDaDivisao } from './pedacos-da-divisao.js';
+import { criarOperacoesCortarPorPlano } from './operacoes/cortar-por-plano.js';
+import { comOsPedacosDaDivisao, ehPedacoDaDivisao, faceDeAntesDaDivisao, tirarDosPedacosDaDivisao } from './pedacos-da-divisao.js';
 import { criarOperacoesLimparLascas } from './operacoes/limpar-lascas.js';
 import { erroDaCargaDaManifold, manifoldCarregada } from './manifold.js';
 import { lerOnde, resolverOnde } from './selecao-geometrica.js';
@@ -3060,6 +3061,7 @@ function resolverAlvosFRastreado(st, a, op, i, opcoes) {
 }
 const operacoesAtributos = criarOperacoesAtributos({ FORMATO, Face, grita, nomeDeParteInvalido, temNomeDeParte, resolverAlvosF: resolverAlvosFRastreado, resolverSelecao, neutroCanonico });
 const operacoesDivisaoPorContorno = criarOperacoesDivisaoPorContorno({ idDoPasso, grita, addV, addF, resolverSelecao, nomeDeParteInvalido, temNomeDeParte, parte: operacoesAtributos.parte });
+const operacoesCortarPorPlano = criarOperacoesCortarPorPlano({ idDoPasso, grita, addV, addF, nomeDeParteInvalido, parte: operacoesAtributos.parte, tirarDosPedacosDaDivisao });
 
 const OPS_IMPLEMENTADAS = {
   ...operacoesPrimitivasBasicas,
@@ -3075,6 +3077,7 @@ const OPS_IMPLEMENTADAS = {
   ...operacoesFriso,
   ...operacoesAberturaPorContorno,
   ...operacoesDivisaoPorContorno,
+  ...operacoesCortarPorPlano,
   ...operacoesLimparLascas,
 };
 
@@ -3087,7 +3090,7 @@ const NOMES_DAS_OPERACOES = [
   'espelha', 'arranja', 'furo', 'arredondarAresta', 'filete', 'unir',
   'subtrair', 'intersectar', 'arredondarCostura', 'pincel',
   'solido', 'liso', 'material', 'parte', 'pesar', 'subdivisao', 'friso',
-  'aberturaPorContorno', 'limparLascas', 'aparar', 'divisaoPorContorno',
+  'aberturaPorContorno', 'limparLascas', 'aparar', 'divisaoPorContorno', 'cortarPorPlano',
 ];
 export const OPS = Object.freeze(Object.fromEntries(NOMES_DAS_OPERACOES.map((nome) => [nome, OPS_IMPLEMENTADAS[nome]])));
 

@@ -1,7 +1,7 @@
 {
   "formato": "mecanifica.schemas-operacoes@1",
-  "assinatura": "sha256:7441ea9ad787d208ab7309f4792dd86bf40d1e694b0f3814f3654835d687fcd4",
-  "total": 43,
+  "assinatura": "sha256:46d67273e2bb89859516d3c3aa60965e942e2ea6d8ea6f36b984ab63ea8dc959",
+  "total": 44,
   "operacoes": [
     {
       "id": "mecanifica.operacao.aberturaPorContorno",
@@ -1422,6 +1422,115 @@
         "precondicoes": [],
         "limites": [],
         "diagnosticos": []
+      }
+    },
+    {
+      "id": "mecanifica.operacao.cortarPorPlano",
+      "nome": "cortarPorPlano",
+      "uso": {
+        "formato": "mecanifica.uso-operacao@1",
+        "intencao": "Cortar a malha inteira por um plano e ficar com um lado ou com os dois, cada lado fechado por uma tampa no plano e com nome de parte.",
+        "schemaArgumentos": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "$id": "mecanifica.argumentos.cortarPorPlano@1",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "ponto",
+            "normal",
+            "ficar"
+          ],
+          "properties": {
+            "ponto": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "array",
+                  "minItems": 3,
+                  "maxItems": 3
+                }
+              ],
+              "description": "Um ponto do plano."
+            },
+            "normal": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "array",
+                  "minItems": 3,
+                  "maxItems": 3
+                }
+              ],
+              "description": "Normal do plano, não nula; o lado 'acima' é para onde ela aponta."
+            },
+            "ficar": {
+              "type": "string",
+              "minLength": 1,
+              "description": "'acima', 'abaixo' ou 'ambos'."
+            },
+            "nomes": {
+              "type": "object",
+              "description": "{ acima, abaixo }: nome de parte de cada lado que fica; obrigatório para os dois lados com ficar 'ambos'."
+            }
+          }
+        },
+        "exemplo": {
+          "formato": "mecanifica.exemplo-operacao@1",
+          "PASSOS": [
+            [
+              "cubo",
+              {
+                "origemId": 1,
+                "larg": 1,
+                "alt": 1,
+                "prof": 1
+              }
+            ],
+            [
+              "cortarPorPlano",
+              {
+                "ponto": [
+                  0,
+                  0.1,
+                  0
+                ],
+                "normal": [
+                  0,
+                  1,
+                  0
+                ],
+                "ficar": "ambos",
+                "nomes": {
+                  "acima": "superior",
+                  "abaixo": "inferior"
+                }
+              }
+            ]
+          ],
+          "PARAMS": {},
+          "TOPO": {},
+          "MATERIAIS": {},
+          "ESQUELETO": null,
+          "ALIASES": []
+        },
+        "precondicoes": [
+          "A malha do estado é fechada e orientada, e cada face que o plano cruza é convexa."
+        ],
+        "limites": [
+          "A face inteira de um lado fica com id, cantos e atributos; a face cruzada fica com o id no lado que sobra (o de cima, com ficar ambos) e o pedaço do outro lado ganha id novo com os mesmos atributos, fora das listas de origem. Cada laço do corte vira uma face de tampa por lado, sem material.",
+          "Com ficar 'ambos' as partes são cascas separadas: os vértices sobre o plano são duplicados para a de baixo.",
+          "Gritam, antes de mexer na malha: a malha aberta, a face cruzada não convexa, o laço dentro de outro laço (corte com furo no plano) e o plano que não deixa nada do lado que fica."
+        ],
+        "diagnosticos": [
+          {
+            "quando": "O passo grita que a face cruzada não é convexa.",
+            "acao": "Divida a face antes do corte, ou desloque o plano para não cruzá-la."
+          }
+        ]
       }
     },
     {
@@ -5464,7 +5573,7 @@
       }
     }
   ],
-  "assinaturaComExtensoes": "sha256:0e7e2030a7f4996252451b827a9359124998d2cb833a2acaf6f436b1fa2d9dac",
+  "assinaturaComExtensoes": "sha256:13ed086c67116cb7c2be759e11437ff76dcf72549c32f22047f0f0023da42ee7",
   "totalExtensoes": 5,
   "extensoes": [
     {

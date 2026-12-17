@@ -362,6 +362,27 @@ const definicoes = {
     ],
     diagnosticos: [{ quando: 'O passo grita que o corte deixaria um pedaço fino.', acao: 'Aumente o encaixe ou desloque o contorno uma fração de milímetro; a mensagem diz a face e o lugar.' }],
   },
+  cortarPorPlano: {
+    intencao: 'Cortar a malha inteira por um plano e ficar com um lado ou com os dois, cada lado fechado por uma tampa no plano e com nome de parte.',
+    campos: {
+      ponto: ['vetor3', 'Um ponto do plano.'],
+      normal: ['vetor3', "Normal do plano, não nula; o lado 'acima' é para onde ela aponta."],
+      ficar: ['texto', "'acima', 'abaixo' ou 'ambos'."],
+      nomes: ['objeto', "{ acima, abaixo }: nome de parte de cada lado que fica; obrigatório para os dois lados com ficar 'ambos'."],
+    },
+    obrigatorios: ['ponto', 'normal', 'ficar'],
+    passos: [
+      ['cubo', { origemId: 1, larg: 1, alt: 1, prof: 1 }],
+      ['cortarPorPlano', { ponto: [0, 0.1, 0], normal: [0, 1, 0], ficar: 'ambos', nomes: { acima: 'superior', abaixo: 'inferior' } }],
+    ],
+    precondicoes: ['A malha do estado é fechada e orientada, e cada face que o plano cruza é convexa.'],
+    limites: [
+      'A face inteira de um lado fica com id, cantos e atributos; a face cruzada fica com o id no lado que sobra (o de cima, com ficar ambos) e o pedaço do outro lado ganha id novo com os mesmos atributos, fora das listas de origem. Cada laço do corte vira uma face de tampa por lado, sem material.',
+      "Com ficar 'ambos' as partes são cascas separadas: os vértices sobre o plano são duplicados para a de baixo.",
+      'Gritam, antes de mexer na malha: a malha aberta, a face cruzada não convexa, o laço dentro de outro laço (corte com furo no plano) e o plano que não deixa nada do lado que fica.',
+    ],
+    diagnosticos: [{ quando: 'O passo grita que a face cruzada não é convexa.', acao: 'Divida a face antes do corte, ou desloque o plano para não cruzá-la.' }],
+  },
   aparar: {
     intencao: 'Aparar um sólido pelo lado de dentro de uma ou mais chapas subdivididas, deixando-o a uma folga da pele de dentro delas.',
     campos: {

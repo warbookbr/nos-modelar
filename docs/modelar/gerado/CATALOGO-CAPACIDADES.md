@@ -2,9 +2,9 @@
 
 > Gerado por `npm run catalogo:gerar`; não edite à mão. A fonte é o registro explícito do motor e as cinco extensões nativas.
 
-Assinatura do registro: `sha256:7441ea9ad787d208ab7309f4792dd86bf40d1e694b0f3814f3654835d687fcd4`.
+Assinatura do registro: `sha256:46d67273e2bb89859516d3c3aa60965e942e2ea6d8ea6f36b984ab63ea8dc959`.
 
-Há 43 operações em 1 módulo(s).
+Há 44 operações em 1 módulo(s).
 
 | operação | intenção | entra/sai | interfaces | custo | schema |
 |---|---|---|---|---:|---|
@@ -17,6 +17,7 @@ Há 43 operações em 1 módulo(s).
 | `chamferBox` | Criar caixa de faces planas com quinas chanfradas. | — → `mecanifica.malha-poligonal@1` | — → — | 1 | `mecanifica.argumentos.chamferBox@1` |
 | `cilindro` | Criar cilindro fechado com laterais e duas tampas endereçáveis. | — → `mecanifica.malha-poligonal@1` | — → — | 1 | `mecanifica.argumentos.cilindro@1` |
 | `cone` | Criar cone fechado com base circular. | — → `mecanifica.malha-poligonal@1` | — → — | 1 | `mecanifica.argumentos.cone@1` |
+| `cortarPorPlano` | Cortar a malha inteira por um plano e ficar com um lado ou com os dois, cada lado fechado por uma tampa no plano e com nome de parte. | `mecanifica.malha-poligonal@1` → `mecanifica.malha-poligonal@1` | — → — | 1 | `mecanifica.argumentos.cortarPorPlano@1` |
 | `cubo` | Criar uma caixa retangular apoiada em y=0. | — → `mecanifica.malha-poligonal@1` | — → — | 1 | `mecanifica.argumentos.cubo@1` |
 | `displace` | Deslocar seleção ao longo das normais por ruído determinístico. | `mecanifica.malha-poligonal@1` → `mecanifica.malha-poligonal@1` | — → — | 1 | `mecanifica.argumentos.displace@1` |
 | `divisaoPorContorno` | Dividir uma chapa em partes pelo contorno desenhado numa vista: as faces são cortadas na curva e a região de dentro vira parte nova, sem sair da peça. | `mecanifica.malha-poligonal@1` → `mecanifica.malha-poligonal@1` | — → — | 1 | `mecanifica.argumentos.divisaoPorContorno@1` |
@@ -54,7 +55,7 @@ Há 43 operações em 1 módulo(s).
 
 ## Extensões
 
-Há 5 extensões nativas em `procedural/extensoes/`. Elas não estão em `REGISTRO_OPERACOES`: só existem num registro montado por `criarRegistroComExtensoes({ registroBase, extensoes })`, e a receita que as usa precisa ser executada com esse registro. Assinatura do registro com extensões: `sha256:0e7e2030a7f4996252451b827a9359124998d2cb833a2acaf6f436b1fa2d9dac`.
+Há 5 extensões nativas em `procedural/extensoes/`. Elas não estão em `REGISTRO_OPERACOES`: só existem num registro montado por `criarRegistroComExtensoes({ registroBase, extensoes })`, e a receita que as usa precisa ser executada com esse registro. Assinatura do registro com extensões: `sha256:13ed086c67116cb7c2be759e11437ff76dcf72549c32f22047f0f0023da42ee7`.
 
 | extensão | intenção | entra/sai | interfaces | custo | schema | liga-se por |
 |---|---|---|---|---:|---|---|

@@ -6,7 +6,7 @@
 
 **Núcleo:** sim
 
-**Território:** `procedural/nucleo/operacoes/cortar-por-plano.js`, `procedural/nucleo/operacoes/cortar-por-plano.test.ts`, `procedural/nucleo/registro.js`, `tools/modelar/prancha-de-revisao.mjs`, `tools/modelar/prancha-de-revisao.test.mjs`, `tools/fixtures/corte-por-plano/`, `tools/fixtures/prancha-de-revisao/`, `docs/modelar/banco-de-provas/vistas-e-corte-2026-12-14/`
+**Território:** `procedural/nucleo/operacoes/cortar-por-plano.js`, `procedural/nucleo/operacoes/cortar-por-plano.test.ts`, `procedural/nucleo/registro.js`, `procedural/nucleo/nucleo.js`, `procedural/nucleo/uso-operacoes.js`, `procedural/nucleo/catalogo.test.mjs`, `procedural/nucleo/fixtures/motor-r00-baseline.json`, `docs/modelar/gerado/`, `tools/modelar/prancha-de-revisao.mjs`, `tools/modelar/prancha-de-revisao.test.mjs`, `tools/fixtures/corte-por-plano/`, `tools/fixtures/prancha-de-revisao/`, `docs/modelar/banco-de-provas/vistas-e-corte-2026-12-14/`
 
 **Responsável:** sessão que conduz o plano; a pessoa compara a prancha refeita com a aprovada.
 
@@ -42,14 +42,14 @@ O Modelar gera pranchas de revisão repetíveis, com câmera e escala declaradas
 
 1. `npx vitest run procedural/nucleo/operacoes/cortar-por-plano.test.ts tools/modelar/prancha-de-revisao.test.mjs` verde, com estes casos: o corte de um cubo de 1 m pelo plano y = 0,3 dá duas partes nomeadas fechadas, de volumes 0,3 e 0,7 m³ com erro abaixo de 1e-9, e a soma dos triângulos de borda igual dos dois lados; o plano que não cruza a peça devolve uma parte só e uma vazia, declarada; as âncoras ficam na parte em que estão; duas execuções dão a mesma malha bit a bit; e a prancha recusa configuração sem câmera, dizendo o campo.
 2. Na cópia do ramo, a prancha `hortas-niveis` refeita só pelo arquivo de configuração novo (com elevação, azimute, campo de visão, distância e escala gravados) difere da aprovada em no máximo 2 níveis de cinza em 99,5% dos pixels; o arquivo vai ao banco de provas com a imagem.
-3. Na cópia do ramo, as seis tampas refeitas pelo corte da tampa inteira dão, cada uma, a mesma contagem de triângulos, a mesma caixa envolvente em 0,1 mm e o mesmo volume com erro abaixo de 1e-6 que as atuais.
+3. O passo de receita `cortarPorPlano` numa peça geral, na fixture `tools/fixtures/corte-por-plano/receitas.mjs`: a receita que fica com um lado dá uma casca fechada com o volume esperado, a que fica com os dois dá duas partes nomeadas, fechadas e separadas, com os volumes esperados, e duas execuções dão o mesmo neutro canônico.
 4. A operação entra no registro com schema e exemplo que roda, `npm run catalogo:gerar` refeito, e `npm run arquitetura:check`, `territorio:check`, `planos:check` e `reguas:texto:check` (zero nome de objeto novo no núcleo) verdes.
 
 ## Fatias
 
 1. Prancha de revisão com configuração gravada. Arquivos: `prancha-de-revisao.mjs`, o teste e `tools/fixtures/prancha-de-revisao/`. Prova: a recusa sem câmera, a mesma imagem byte a byte em duas execuções da fixture, e o item 2 do gate. Na primeira medida decide-se o modo cena: se a fixture de montagem de `capturar-montagem.mjs` já cobre peças posicionadas, o modo cena fica fora e isso se registra aqui.
 2. Corte por plano no núcleo. Arquivos: `cortar-por-plano.js`, o teste, `registro.js` e `tools/fixtures/corte-por-plano/`. Prova: o item 1 do gate na fixture geral, medindo também uma face inclinada que o plano corta fora dos vértices.
-3. Provas com o jogo e fechamento. Arquivos: só o banco de provas na main; as tampas e as configurações novas do jogo ficam no ramo. Prova: os itens 2 e 3 do gate.
+3. O corte como passo de receita e fechamento. Arquivos: `nucleo.js`, `uso-operacoes.js`, o teste e a fixture do corte, e o banco de provas. Prova: os itens 3 e 4 do gate (o item 2 já fechou na fatia 1).
 
 ## Coordenação
 
@@ -66,6 +66,10 @@ Em 2026-12-17 a pessoa escolheu a prancha de revisão como ferramenta nova, `too
 A fatia 1 fechou em 2026-12-17 com `tools/modelar/prancha-de-revisao.mjs`, o comando `npm run prancha:revisao` e a fixture `tools/fixtures/prancha-de-revisao/`: a prancha recusa a configuração sem câmera dizendo o campo, duas execuções da fixture dão o mesmo PNG byte a byte, a configuração gravada ao lado da imagem refaz a mesma imagem, e a prancha aprovada de três níveis do ramo, refeita só pela configuração nova, ficou idêntica à aprovada (100% dos pixels dentro de 2 níveis, maior diferença 0). O modo cena ficou fora, porque as vistas de montagem de `capturar-montagem.mjs` já desenham peças posicionadas. Os números estão no [banco de provas](../banco-de-provas/vistas-e-corte-2026-12-14/README.md).
 
 A fatia 2 avançou em 2026-12-17 com `procedural/nucleo/operacoes/cortar-por-plano.js`, o teste e a fixture geral `tools/fixtures/corte-por-plano/`: o cubo de 1 m cortado por y = 0,3 dá duas partes nomeadas fechadas de 0,3 e 0,7 m³ dentro de 1e-9, com a mesma contagem de triângulos de tampa dos dois lados; o plano que não cruza devolve uma parte vazia declarada; as âncoras ficam na parte em que estão; duas execuções dão a mesma malha bit a bit; e a cunha cortada fora dos vértices da face inclinada deixa os pontos novos a menos de 1e-12 dessa face, com volumes 0,245 e 0,255 m³. A entrada no registro ficou pendente, porque as operações nativas se registram em `procedural/nucleo/nucleo.js` e o contrato de uso em `procedural/nucleo/uso-operacoes.js`, fora do território, e porque um passo de receita opera sobre uma malha só, enquanto o corte devolve duas partes; o território e a forma da entrada esperam a decisão de quem conduz. Os números estão no [banco de provas](../banco-de-provas/vistas-e-corte-2026-12-14/README.md).
+
+Em 2026-12-17 a pessoa decidiu ligar o corte às receitas na forma geral, um passo que fica com um lado ou com os dois, cada lado com nome de parte: "Sim, pode ligar o corte às receitas" (por: brigsd, 2026-12-17). Como o jogo foi concluído, o item 3 do gate, que refazia as seis tampas do ramo, foi trocado pela prova numa peça geral, e o item 2 continua o que a fatia 1 já mediu. O território ganhou `nucleo.js` e `uso-operacoes.js`, que nenhum outro plano ativo declara, e os dois arquivos que mudam junto com toda operação nova: o teto e a contagem do catálogo em `catalogo.test.mjs` e a linha de base do motor em `fixtures/motor-r00-baseline.json`, além do catálogo gerado em `docs/modelar/gerado/`.
+
+O passo `cortarPorPlano` entrou no registro com schema e exemplo que roda, e o catálogo foi refeito: são 44 operações e 42.008 bytes, com o teto passando de 41.500 para 42.500 bytes, e a linha de base do motor ganhou o caso do exemplo sem mudar o hash de nenhum outro. Na fixture geral, o cilindro de 12 lados cortado pelo plano inclinado pelo centro, ficando com o lado de baixo, dá uma casca fechada com metade do volume do cilindro inteiro a menos de 1e-12, toda abaixo do plano. O cubo cortado em y = 0,4, ficando com os dois lados, dá as partes `superior` e `inferior`, fechadas, sem vértice em comum e com 0,6 e 0,4 m³ a menos de 1e-9. Duas execuções dão o mesmo neutro canônico, e a recusa de ficar inválido, de nome faltando, de plano que não deixa nada e de normal nula grita sem mexer na malha.
 
 ## Fechamento
 

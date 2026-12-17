@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2800 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2801 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -3950,6 +3950,7 @@
 
 ## tools/fixtures/corte-por-plano/
 
+- `receitas.mjs` — receitas.mjs — duas receitas gerais com o passo `cortarPorPlano`, para a prova que substitui a das peças do jogo: um cilindro de 12 lados cortado por um plan…
 - `solidos.mjs` — solidos.mjs — malhas triangulares fechadas e gerais para a prova do corte por plano: um cubo de 1 m e uma cunha (prisma de seção triangular retângula) cuja f…
 
 ## tools/fixtures/costuras-e-furos/

@@ -3,6 +3,9 @@
 import { describe, expect, it } from 'vitest';
 import { cortarPorPlano, malhaFechada, volumeDaMalha } from './cortar-por-plano.js';
 import { cubo, cunha } from '../../../tools/fixtures/corte-por-plano/solidos.mjs';
+import { doisLados, semCorte, umLado } from '../../../tools/fixtures/corte-por-plano/receitas.mjs';
+import { neutroCanonico, nucleo, REGISTRO_OPERACOES } from '../nucleo.js';
+import { usoDaOperacao } from '../uso-operacoes.js';
 
 const nomes = { acima: 'superior', abaixo: 'inferior' };
 
@@ -82,5 +85,68 @@ describe('cortarPorPlano', () => {
     expect(() => cortarPorPlano(aberta, { ponto: [0, 0.3, 0], normal: [0, 1, 0] })).toThrow(/não é fechada/);
     expect(() => cortarPorPlano(cubo(), { ponto: [0, 0.3, 0], normal: [0, 0, 0] })).toThrow(/normal é nula/);
     expect(() => cortarPorPlano(cubo(), { ponto: [0, 0.3, 0], normal: [0, 1, 0], nomes: { acima: 'x', abaixo: 'x' } })).toThrow(/mesmo nome/);
+  });
+});
+
+/* O passo de receita: as faces do estado viram triângulos em leque (as faces da fixture são convexas) para medir. */
+function malhaDaParte(neutro, parte = null) {
+  const ids = new Map(); const vertices = []; const triangulos = [];
+  const id = (v) => { if (!ids.has(v)) { ids.set(v, vertices.length); vertices.push(neutro.V.get(v)); } return ids.get(v); };
+  for (const f of [...neutro.F.values()].sort((a, b) => a.id - b.id)) {
+    if (parte !== null && f.parte !== parte) continue;
+    for (let k = 1; k + 1 < f.vs.length; k++) triangulos.push([id(f.vs[0]), id(f.vs[k]), id(f.vs[k + 1])]);
+  }
+  return { vertices, triangulos };
+}
+
+describe('passo cortarPorPlano', () => {
+  it('está no registro com schema, e o exemplo do contrato roda sem grito', () => {
+    expect(REGISTRO_OPERACOES.resolver('cortarPorPlano')?.uso?.schemaArgumentos?.required.slice().sort()).toEqual(['ficar', 'normal', 'ponto']);
+    const neutro = nucleo(usoDaOperacao('cortarPorPlano').exemplo.PASSOS);
+    expect(neutro.orfaos).toEqual([]);
+    expect(Object.keys(neutro.partes).sort()).toEqual(['inferior', 'superior']);
+  });
+
+  it('fica com um lado: o cilindro cortado pelo plano inclinado pelo centro dá metade fechada do volume', () => {
+    const inteiro = malhaDaParte(nucleo(semCorte));
+    const neutro = nucleo(umLado);
+    expect(neutro.orfaos).toEqual([]);
+    const base = malhaDaParte(neutro, 'base');
+    expect(base.triangulos.length).toBe(malhaDaParte(neutro).triangulos.length);
+    expect(malhaFechada(base.triangulos)).toBe(true);
+    expect(Math.abs(volumeDaMalha(base.vertices, base.triangulos) - volumeDaMalha(inteiro.vertices, inteiro.triangulos) / 2)).toBeLessThan(1e-12);
+    expect(base.vertices.every((v) => 0.3 * v[0] + (v[1] - 0.5) + 0.2 * v[2] <= 1e-12)).toBe(true);
+  });
+
+  it('fica com os dois lados: duas partes nomeadas, cascas fechadas e separadas, de 0,6 e 0,4 m³', () => {
+    const neutro = nucleo(doisLados);
+    expect(neutro.orfaos).toEqual([]);
+    const sup = malhaDaParte(neutro, 'superior'), inf = malhaDaParte(neutro, 'inferior');
+    expect(sup.triangulos.length + inf.triangulos.length).toBe(malhaDaParte(neutro).triangulos.length);
+    expect(malhaFechada(sup.triangulos) && malhaFechada(inf.triangulos)).toBe(true);
+    expect(Math.abs(volumeDaMalha(sup.vertices, sup.triangulos) - 0.6)).toBeLessThan(1e-9);
+    expect(Math.abs(volumeDaMalha(inf.vertices, inf.triangulos) - 0.4)).toBeLessThan(1e-9);
+    const idsSup = new Set([...neutro.F.values()].filter((f) => f.parte === 'superior').flatMap((f) => f.vs));
+    expect([...neutro.F.values()].filter((f) => f.parte === 'inferior').some((f) => f.vs.some((v) => idsSup.has(v)))).toBe(false);
+  });
+
+  it('duas execuções dão o mesmo neutro canônico', () => {
+    for (const passos of [umLado, doisLados]) expect(JSON.stringify(neutroCanonico(nucleo(passos)))).toBe(JSON.stringify(neutroCanonico(nucleo(passos))));
+  });
+
+  it('grita sem mexer na malha: ficar inválido, nomes faltando com ambos, plano que não deixa nada', () => {
+    const base = [['cubo', { origemId: 1, larg: 1, alt: 1, prof: 1 }]];
+    const antes = JSON.stringify(neutroCanonico(nucleo(base)));
+    for (const [args, campo] of [
+      [{ ponto: [0, 0, 0], normal: [0, 1, 0], ficar: 'meio' }, 'ficar'],
+      [{ ponto: [0, 0, 0], normal: [0, 1, 0], ficar: 'ambos', nomes: { acima: 'a' } }, 'nomes.abaixo'],
+      [{ ponto: [0, 2, 0], normal: [0, 1, 0], ficar: 'acima' }, 'plano'],
+      [{ ponto: [0, 0, 0], normal: [0, 0, 0], ficar: 'acima' }, 'normal'],
+    ]) {
+      const neutro = nucleo([...base, ['cortarPorPlano', args]]);
+      expect(neutro.orfaos.map((o) => o.ref)).toEqual([campo]);
+      expect(JSON.stringify(neutroCanonico({ ...neutro, orfaos: [] }))).toBe(JSON.stringify(neutroCanonico({ ...nucleo(base), orfaos: [] })));
+    }
+    expect(antes).toBe(JSON.stringify(neutroCanonico(nucleo(base))));
   });
 });

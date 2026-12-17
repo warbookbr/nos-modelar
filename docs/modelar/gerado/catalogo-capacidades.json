@@ -1,6 +1,6 @@
 {
   "formato": "mecanifica.catalogo-capacidades@1",
-  "assinatura": "sha256:7441ea9ad787d208ab7309f4792dd86bf40d1e694b0f3814f3654835d687fcd4",
+  "assinatura": "sha256:46d67273e2bb89859516d3c3aa60965e942e2ea6d8ea6f36b984ab63ea8dc959",
   "modulos": [
     {
       "id": "mecanifica.motor.nucleo",
@@ -282,6 +282,39 @@
             "intencao": "Criar cone fechado com base circular.",
             "schema": "mecanifica.argumentos.cone@1",
             "obrigatorios": []
+          }
+        },
+        {
+          "id": "mecanifica.operacao.cortarPorPlano",
+          "nome": "cortarPorPlano",
+          "versao": "1.0.0",
+          "categoria": "procedural",
+          "artefatos": {
+            "entra": [
+              "mecanifica.malha-poligonal@1"
+            ],
+            "sai": [
+              "mecanifica.malha-poligonal@1"
+            ]
+          },
+          "interfaces": {
+            "entra": [],
+            "sai": []
+          },
+          "requisitos": [],
+          "custo": 1,
+          "efeitos": [
+            "transforma-malha"
+          ],
+          "identidade": "preserva-ou-deriva",
+          "uso": {
+            "intencao": "Cortar a malha inteira por um plano e ficar com um lado ou com os dois, cada lado fechado por uma tampa no plano e com nome de parte.",
+            "schema": "mecanifica.argumentos.cortarPorPlano@1",
+            "obrigatorios": [
+              "ponto",
+              "normal",
+              "ficar"
+            ]
           }
         },
         {
@@ -1586,6 +1619,39 @@
       }
     },
     {
+      "id": "mecanifica.operacao.cortarPorPlano",
+      "nome": "cortarPorPlano",
+      "versao": "1.0.0",
+      "categoria": "procedural",
+      "artefatos": {
+        "entra": [
+          "mecanifica.malha-poligonal@1"
+        ],
+        "sai": [
+          "mecanifica.malha-poligonal@1"
+        ]
+      },
+      "interfaces": {
+        "entra": [],
+        "sai": []
+      },
+      "requisitos": [],
+      "custo": 1,
+      "efeitos": [
+        "transforma-malha"
+      ],
+      "identidade": "preserva-ou-deriva",
+      "uso": {
+        "intencao": "Cortar a malha inteira por um plano e ficar com um lado ou com os dois, cada lado fechado por uma tampa no plano e com nome de parte.",
+        "schema": "mecanifica.argumentos.cortarPorPlano@1",
+        "obrigatorios": [
+          "ponto",
+          "normal",
+          "ficar"
+        ]
+      }
+    },
+    {
       "id": "mecanifica.operacao.cubo",
       "nome": "cubo",
       "versao": "1.0.0",
@@ -2606,7 +2672,7 @@
       }
     }
   ],
-  "assinaturaComExtensoes": "sha256:0e7e2030a7f4996252451b827a9359124998d2cb833a2acaf6f436b1fa2d9dac",
+  "assinaturaComExtensoes": "sha256:13ed086c67116cb7c2be759e11437ff76dcf72549c32f22047f0f0023da42ee7",
   "extensoes": [
     {
       "id": "mecanifica.operacao.articulacao",
