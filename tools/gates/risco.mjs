@@ -11,8 +11,10 @@
 
 export const CAMINHOS_DE_RISCO = Object.freeze([
   { nome: 'núcleo', re: /^procedural\/nucleo\// },
-  { nome: 'receita', re: /^procedural\/(pecas|familias)\/.+\/receita[^/]*\.js$/ },
-  { nome: 'montagem', re: /^procedural\/pecas\/.+\/montagem[^/]*\.json$/ },
+  /* a receita inteira num arquivo, e a repartida em pasta (`partes/<parte>/receita/*.js`) */
+  { nome: 'receita', re: /^procedural\/(pecas|familias)\/.+\/(receita[^/]*\.js|receita\/.+)$/ },
+  /* a montagem persistida da peça (JSON) e a montagem de família (`procedural/familias/<família>/montagem.js`) */
+  { nome: 'montagem', re: /^procedural\/(pecas|familias)\/.+\/montagem[^/]*\.(json|js)$/ },
   { nome: 'schema de pacote', re: /(\.schema\.json$|^modulos\/[^/]+\/esquemas\/)/ },
   { nome: 'contrato gerado', re: /^docs\/modelar\/gerado\// },
 ]);
@@ -49,4 +51,24 @@ export function relatarRisco(risco) {
   const lista = risco.arquivos.map((a) => `${a.arquivo} (${a.tipo})`);
   const mostrados = lista.slice(0, 10).join(', ') + (lista.length > 10 ? ` e mais ${lista.length - 10}` : '');
   return `o envio toca o núcleo ou o formato salvo em ${risco.arquivos.length} arquivo(s): ${mostrados}; roda a bateria, com os lentos ligados ao que mudou.`;
+}
+
+/* O que o envio mudou desde `base`, commitado ou não, com os dois lados de cada renomeação (a receita renomeada para fora do
+   formato salvo também o toca) e os caminhos acentuados crus (-z, sem as aspas e escapes do core.quotePath). `git(args)` devolve
+   { status, stdout }. Sem base, ou com o git recusando, devolve null. */
+export function listarAlterados(git, base) {
+  if (!base) return null;
+  const commitados = git(['diff', '--name-only', '--no-renames', '-z', `${base}...HEAD`]);
+  const soltos = git(['status', '--porcelain', '--untracked-files=all', '--no-renames', '-z']);
+  if (commitados.status !== 0 || soltos.status !== 0) return null;
+  const lista = commitados.stdout.split('\0');
+  const partes = soltos.stdout.split('\0');
+  for (let i = 0; i < partes.length; i++) {
+    const entrada = partes[i];
+    if (entrada.length < 4) continue;
+    lista.push(entrada.slice(3));
+    /* com -z, a renomeação ou cópia traz o nome antigo como o campo seguinte */
+    if (/[RC]/.test(entrada.slice(0, 2))) lista.push(partes[++i]);
+  }
+  return [...new Set(lista.filter(Boolean))];
 }

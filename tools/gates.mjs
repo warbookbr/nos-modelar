@@ -30,7 +30,7 @@ import { rodarGuardaLocal } from './gates/guarda-local.mjs';
 import { aplicarTeto, duracaoGuardada, lentosLigados, lerPesos, relatarLentosLigados } from './gates/lentos-ligados.mjs';
 import { TESTES_LENTOS, ARQUIVO_DOS_PESOS } from './testes-lentos.mjs';
 import { lerHistorico } from './vitest-duracoes.mjs';
-import { classificarRisco, relatarRisco, separarPorRisco } from './gates/risco.mjs';
+import { classificarRisco, listarAlterados, relatarRisco, separarPorRisco } from './gates/risco.mjs';
 import { decidir, guardaDoAcervoLocal, diretorioDasLeituras, fotografar, gravarVerdes, lerLeiturasDoGate, lerVerdes, registroVerde, rodouInteiro } from './gates/seletor.mjs';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -293,25 +293,15 @@ function baseDoEnvio() {
 }
 
 function arquivosAlterados() {
-  const git = (args) => spawnSync('git', args, { encoding: 'utf8' });
-  const base = baseDoEnvio();
-  if (!base) return null;
-  const commitados = git(['diff', '--name-only', `${base}...HEAD`]);
-  const soltos = git(['status', '--porcelain', '--untracked-files=all']);
-  if (commitados.status !== 0 || soltos.status !== 0) return null;
-  const lista = [
-    ...commitados.stdout.split('\n'),
-    ...soltos.stdout.split('\n').map((l) => l.slice(3).split(' -> ').pop()),
-  ].map((f) => f.trim().replace(/^"|"$/g, '')).filter(Boolean);
-  return [...new Set(lista)];
+  return listarAlterados((args) => spawnSync('git', args, { encoding: 'utf8' }), baseDoEnvio());
 }
 
 /* Dentre o que o envio mudou, o que apareceu ou sumiu: a listagem de uma pasta só muda de resposta por esses. */
 function arquivosEstruturais(alterados, foto) {
   const git = (args) => spawnSync('git', args, { encoding: 'utf8' });
   const base = baseDoEnvio();
-  const mudaram = base ? git(['diff', '--name-only', '--diff-filter=AD', `${base}...HEAD`]).stdout.split('\n').filter(Boolean) : [];
-  const soltos = git(['status', '--porcelain', '--untracked-files=all']).stdout.split('\n').filter((l) => /^(\?\?|A|.A|D|.D)/.test(l)).map((l) => l.slice(3).split(' -> ').pop().trim().replace(/^"|"$/g, ''));
+  const mudaram = base ? git(['-c', 'core.quotePath=false', 'diff', '--no-renames', '--name-only', '--diff-filter=AD', `${base}...HEAD`]).stdout.split('\n').filter(Boolean) : [];
+  const soltos = git(['-c', 'core.quotePath=false', 'status', '--no-renames', '--porcelain', '--untracked-files=all']).stdout.split('\n').filter((l) => /^(\?\?|A|.A|D|.D)/.test(l)).map((l) => l.slice(3).split(' -> ').pop().trim().replace(/^"|"$/g, ''));
   return [...new Set([...mudaram, ...soltos, ...alterados.filter((c) => !foto[c])])];
 }
 
