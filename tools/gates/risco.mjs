@@ -15,6 +15,9 @@ export const CAMINHOS_DE_RISCO = Object.freeze([
   { nome: 'receita', re: /^procedural\/(pecas|familias)\/.+\/(receita[^/]*\.js|receita\/.+)$/ },
   /* a montagem persistida da peça (JSON) e a montagem de família (`procedural/familias/<família>/montagem.js`) */
   { nome: 'montagem', re: /^procedural\/(pecas|familias)\/.+\/montagem[^/]*\.(json|js)$/ },
+  /* o código compartilhado da família (geometria, derivação, familia.json), que muda todas as peças dela: formato salvo pela
+     decisão da pessoa em 2026-12-17 ("Sim, pode incluir o código das famílias") */
+  { nome: 'código de família', re: /^procedural\/familias\// },
   { nome: 'schema de pacote', re: /(\.schema\.json$|^modulos\/[^/]+\/esquemas\/)/ },
   { nome: 'contrato gerado', re: /^docs\/modelar\/gerado\// },
 ]);

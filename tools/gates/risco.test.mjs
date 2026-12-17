@@ -33,6 +33,13 @@ describe('separação por risco', () => {
     expect(relatarRisco(risco)).toMatch(/não toca o núcleo nem o formato salvo.*fica para o CI/);
   });
 
+  it('o código compartilhado de família conta como formato salvo, e o de extensão ainda não', () => {
+    for (const f of ['procedural/familias/mola/geometria.js', 'procedural/familias/roda-dentada/derivar.js', 'procedural/familias/mola/familia.json']) {
+      expect(classificarRisco([f]).toca, f).toBe(true);
+    }
+    expect(classificarRisco(['procedural/extensoes/x/manifesto.js']).toca).toBe(false);
+  });
+
   it('sem saber o que mudou, conta como tocando', () => {
     const risco = classificarRisco(null);
     expect(risco.toca).toBe(true);
