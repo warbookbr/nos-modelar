@@ -100,19 +100,19 @@ describe('--paleta', () => {
 });
 
 describe('--paleta com mistura e opacidade', () => {
-  const PALETA_V2 = resolve(REPO, 'tools/fixtures/jogo/paleta-v2.json');
+  const PALETA_TRANSP = resolve(REPO, 'tools/fixtures/paleta/paleta-com-transparencia.json');
   const TRANSPARENTE = 'tools/fixtures/material-transparente/receita.js';
   const comPeca = (opcoes, nome) => exportarArquivoGltf({ peca: TRANSPARENTE, saida: join(pasta, `${nome}.glb`), ...opcoes });
 
-  it('lê a mistura e a opacidade das três entradas transparentes da paleta-v2, e o opaco sem opacidade', () => {
-    const lida = lerPaleta(JSON.parse(readFileSync(PALETA_V2, 'utf8')));
+  it('lê a mistura e a opacidade das três entradas transparentes da paleta com transparência, e o opaco sem opacidade', () => {
+    const lida = lerPaleta(JSON.parse(readFileSync(PALETA_TRANSP, 'utf8')));
     expect(lida.filter((p) => p.mistura === 'transparente').map((p) => [p.nome, p.opacidade]))
       .toEqual([['tela-sombreamento', 0.55], ['plastico-estufa', 0.6], ['parede-translucida', 0.3]]);
     expect(lida.find((p) => p.nome === 'creme')).toEqual({ nome: 'creme', cor: '#E9E0CE', mistura: 'opaco', opacidade: null });
   });
 
-  it('a fixture passa com a paleta-v2 e os três materiais saem com BLEND, o alfa da paleta e face dupla; o bloco sai opaco', async () => {
-    await comPeca({ paleta: PALETA_V2 }, 'transparente');
+  it('a fixture passa com a paleta com transparência e os três materiais saem com BLEND, o alfa da paleta e face dupla; o bloco sai opaco', async () => {
+    await comPeca({ paleta: PALETA_TRANSP }, 'transparente');
     const { json } = ler(join(pasta, 'transparente.glb'));
     const porNome = Object.fromEntries(json.materials.map((m) => [m.name, m]));
     for (const [nome, alfa] of [['tela', 0.55], ['plastico', 0.6], ['divisoria', 0.3]]) {
@@ -163,7 +163,7 @@ describe('--paleta com mistura e opacidade', () => {
   });
 
   it('a fixture com uma opacidade divergente é recusada pelo comando e o arquivo não é gravado', async () => {
-    const lista = JSON.parse(readFileSync(PALETA_V2, 'utf8')).map((p) => (p.nome === 'plastico-estufa' ? { ...p, opacidade: 0.65 } : p));
+    const lista = JSON.parse(readFileSync(PALETA_TRANSP, 'utf8')).map((p) => (p.nome === 'plastico-estufa' ? { ...p, opacidade: 0.65 } : p));
     const divergente = join(pasta, 'paleta-divergente.json');
     (await import('node:fs')).writeFileSync(divergente, JSON.stringify(lista));
     const msg = await recusado(() => comPeca({ paleta: divergente }, 'divergente'));

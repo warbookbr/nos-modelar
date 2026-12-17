@@ -1,7 +1,7 @@
 /* material-transparente — a peça de prova do material transparente (plano 2026-12-14-material-com-transparencia).
  *
  * Um bloco opaco no chão e, sobre ele, três placas horizontais paralelas, uma por material transparente da paleta de
- * `tools/fixtures/jogo/paleta-v2.json` (tela 0,55, plástico 0,6, divisória 0,3). Serve para provar a paleta com mistura e
+ * `tools/fixtures/paleta/paleta-com-transparencia.json` (tela 0,55, plástico 0,6, divisória 0,3). Serve para provar a paleta com mistura e
  * opacidade no exportador, a bancada que mostra o bloco atrás das placas e o teto de camadas sobrepostas; não é peça do acervo.
  *
  * Referencial: y para cima, o chão em y = 0, o centro em x = 0 e z = 0. */

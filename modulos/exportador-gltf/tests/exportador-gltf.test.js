@@ -105,7 +105,7 @@ describe('exportador glTF: materiais e extensões', () => {
     expect(m.doubleSided).toBe(true);
   });
 
-  /* os três materiais transparentes da paleta-v2 do jogo (tela, plástico, divisória), e o opaco de mesma cor da divisória */
+  /* os três materiais transparentes da paleta com transparência (tela, plástico, divisória), e o opaco de mesma cor da divisória */
   it.each([['tela', '#111111', 0.9, 0.55], ['plastico', '#EDEFEA', 0.3, 0.6], ['divisoria', '#E9E0CE', 0.6, 0.3]])(
     'o material transparente %s sai com BLEND, o alfa da paleta e face dupla',
     (_, cor, aspereza, opacidade) => {

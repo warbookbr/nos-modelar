@@ -16,7 +16,7 @@ O addon do Blender (`blender/addon_cabo_vivo/`, gravado como `modelar_cabo_vivo.
 
 ## Exportação conferida para um destino com regras próprias
 
-`npm run exportar:gltf -- <peça> --paleta=<arquivo.json> --orcamento=<triângulos>,<kb> --frente=+z|-z|+x|-x --origem=chao --manifesto=<arquivo.json>`. Sem nenhuma das opções a saída é a de sempre, byte a byte. As conferências e as transformações moram em `src/conferencia.js` (sem disco e sem peça pelo nome); a peça de prova é `tools/fixtures/jogo/caixa-de-prova`.
+`npm run exportar:gltf -- <peça> --paleta=<arquivo.json> --orcamento=<triângulos>,<kb> --frente=+z|-z|+x|-x --origem=chao --manifesto=<arquivo.json>`. Sem nenhuma das opções a saída é a de sempre, byte a byte. As conferências e as transformações moram em `src/conferencia.js` (sem disco e sem peça pelo nome); a peça de prova é `tools/fixtures/jogo/caixa-de-prova`. A entrada da paleta pode declarar `"mistura": "transparente"` e `"opacidade"` (maior que 0 e menor que 1), e o material da receita de mesma cor a repete ou é recusado; a paleta de prova é `tools/fixtures/paleta/paleta-com-transparencia.json` e a peça é `tools/fixtures/material-transparente`.
 
 - A receita declara a frente em `TOPO.frenteDaPeca` (`'+z'`, `'-z'`, `'+x'` ou `'-x'`, o eixo da receita para onde a frente aponta). Sem a declaração, `--frente` recusa e diz como declarar.
 - A receita declara uma âncora como ponto de `TOPO` chamado `ancora-<uso>` ou `ancora-<uso>-<n>`, com `[x, y, z]` em metro no referencial da receita. Sai um nó vazio de mesmo nome, com a posição depois do giro e do deslocamento, e a frente da peça no `rotation` (o +z do nó) e em `extras.frente`.
