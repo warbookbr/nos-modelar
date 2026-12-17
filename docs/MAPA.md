@@ -4726,7 +4726,7 @@
 - `material-da-peca.mjs` — material-da-peca.mjs — imprime tudo que pertence a uma peça e onde está.
 - `material-da-peca.test.mjs` — material-da-peca.test.mjs — o retrato do espalhamento, antes de arrumar.
 - `material-opcoes.mjs` — material-opcoes.mjs — a folha de opções de material de uma peça, numa abertura só da bancada.
-- `material-opcoes.test.mjs` — **SEM CABEÇALHO**
+- `material-opcoes.test.mjs` — material-opcoes.test.mjs — a folha de opções de material: as capturas sobre a malha em cache, a varredura de campo e as recusas.
 - `mcp-degrau-1-preparacao.test.mjs` — Provas da fatia preparatória: importação silenciosa, serviço estruturado e limpeza.
 - `medidas-da-fonte.mjs` — medidas-da-fonte.mjs — tira de `fonte-partes.json`, em milímetro, o ponto de partida das três vistas da carroceria: o perfil lateral, a planta, a seção front…
 - `medidas-da-fonte.test.mjs` — Testes de medidas-da-fonte.mjs sobre a fonte sintética da fixture de caixas: perfil, seção, planta, rodas, o trecho de receita que o núcleo executa e a recus…

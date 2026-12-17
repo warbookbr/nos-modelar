@@ -1,3 +1,4 @@
+/* material-opcoes.test.mjs — a folha de opções de material: as capturas sobre a malha em cache, a varredura de campo e as recusas. */
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
