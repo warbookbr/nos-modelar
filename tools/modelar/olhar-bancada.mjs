@@ -28,6 +28,8 @@ import { PASTA_DO_CACHE, assinaturaConfiavel, executarReceitaGuardada } from './
 import { FATOR_DE_AMOSTRAGEM, reduzirPorMedia } from './capturar-montagem.mjs';
 import { reduzirEmParalelo } from './reduzir-em-paralelo.mjs';
 import { lancarChromium } from './navegador.mjs';
+import { normalizarMaterial } from '../../src/autoria/material-da-receita.js';
+import { impressaoDaReceita } from '../../procedural/nucleo/planejador/neutro-em-texto.js';
 import { CONTROLES_DA_CAPTURA, IDS_DAS_VISOES_DA_CAPTURA as IDS_DAS_VISOES } from '../../src/autoria/visoes-da-captura.js';
 
 /* a sessão de uma captura, com o neutro em texto e a cabeça do neutro por partes ao lado; as partes ficam na pasta, para a varredura */
@@ -740,6 +742,8 @@ export async function olharBancada({
   enquadrar: enquadrarNaPeca = false,
   /* `--copia`: a cópia de uma parte repetida, um lado por eixo (`'x-'`, `'x+,z-'` ou a lista lida por `lerCopia`); ver `lerCopia`. */
   copia: copiaDeclarada = null,
+  /* `--materiais`: o caminho de um .json `{ nome: declaração }` que troca, por nome, materiais da receita sobre a malha já executada (ver `aplicarMateriaisNaSessao`). */
+  materiais: materiaisDeclarados = null,
   res: resDeclarada = 1280,
   espera: esperaDeclarada = 1200,
   saida: saidaDeclarada = null,
@@ -972,6 +976,7 @@ export async function olharBancada({
     const ehFixtureHarness = Boolean(peca && FIXTURES_HARNESS.includes(peca));
 
     let caminhoDaReceita = null;
+    if (materiaisDeclarados && (!peca || ehFixtureHarness)) erroDeUso('--materiais troca material da receita de uma peça do repositório; dê a peça (ex.: npm run bancada -- materiais-de-prova --materiais=tmp/opcao.json).');
     if (peca && !ehFixtureHarness) {
       let caminhoReceita;
       try {
@@ -1006,6 +1011,12 @@ export async function olharBancada({
             if (compartilhada) compartilhada.sessoes.set(peca, { arquivo: sessaoDaCaptura, pares: null, fontes: fontesAgora, versao: (anterior?.versao ?? 0) + 1 });
             for (const aviso of ativada?.avisos ?? []) registrar(relato, logger, 'stderr', `ativação: aviso: ${aviso}`);
             if (logger) logger('info', `Peça '${peca}' ativada na sessão da bancada.`);
+            if (materiaisDeclarados) {
+              const troca = aplicarMateriaisNaSessao(sessaoDaCaptura, lerMateriaisDaCaptura(materiaisDeclarados));
+              registrar(relato, logger, 'stdout', troca.neutroAjustado
+                ? `materiais: ${troca.trocados.join(', ')} trocado(s) sobre a malha da ativação, sem executar a receita de novo.`
+                : `materiais: ${troca.trocados.join(', ')} trocado(s); ${troca.motivo}`);
+            }
             const segundosDaAtivacao = Math.round((performance.now() - inicioDaAtivacao) / 100) / 10;
             registrar(relato, logger, 'stdout', ativada?.doCache
               ? `ativação: execução da receita lida do cache (tmp/cache-de-medida/; a receita não mudou desde a última execução), em ${segundosDaAtivacao} s; --sem-cache executa de novo.`
@@ -1732,7 +1743,7 @@ export async function olharBancada({
 
 /* A AJUDA. Em 2026-11-03 um modelador gastou chamadas para descobrir o que o comando oferecia: ele recusava `--ajuda` e
    listava só os nomes das opções. Cada linha diz o que a opção faz; o detalhe da análise mora em PARE-E-ANALISE.md. */
-export const OPCOES_DA_CLI = ['capturas', 'peca', 'vistas', 'selecionadas', 'par', 'modo', 'projecao', 'explosao', 'res', 'espera', 'prazo', 'saida', 'relatorio', 'parte', 'zoom', 'zoom-antes', 'corte', 'corte-lado', 'ambiente', 'mirar', 'distancia', 'visao', 'largura-da-zebra', 'angulo-da-zebra', 'azimute', 'caixas-de-luz', 'copia'];
+export const OPCOES_DA_CLI = ['capturas', 'peca', 'vistas', 'selecionadas', 'par', 'modo', 'projecao', 'explosao', 'res', 'espera', 'prazo', 'saida', 'relatorio', 'parte', 'zoom', 'zoom-antes', 'corte', 'corte-lado', 'ambiente', 'mirar', 'distancia', 'visao', 'largura-da-zebra', 'angulo-da-zebra', 'azimute', 'caixas-de-luz', 'copia', 'materiais'];
 export const BANDEIRAS_DA_CLI = ['analise', 'listar', 'estrito', 'focar', 'revisar', 'auditoria', 'tela', 'cores', 'arame', 'wireframe', 'raio-x', 'sem-contatos', 'sem-cache', 'enquadrar', 'sobrescrever'];
 export const AJUDA = `npm run bancada -- <peça> [opções]  (node tools/modelar/olhar-bancada.mjs)
 Captura a peça ou montagem na bancada, sem interface.
@@ -1780,6 +1791,7 @@ Captura a peça ou montagem na bancada, sem interface.
   --estrito              termina com erro se algo da captura falhar
   --auditoria            aceito por compatibilidade; a imagem já sai sem interface
   --peca=<nome>          a peça, no lugar do argumento posicional
+  --materiais=<arquivo.json>  troca materiais da receita por nome ({ "pintura": { "cor": "#c03020", "aspereza": 0.4 } }), cada um substituindo a declaração inteira, sobre a malha já executada: a receita não executa de novo; nome fora de MATERIAIS da receita é recusado
 
 Detalhe e leitura das imagens: docs/modelar/usar/PARE-E-ANALISE.md
 `;
@@ -1794,9 +1806,59 @@ export function agendarEncerramento(codigo, { esperaMs = ESPERA_DO_ENCERRAMENTO_
   return temporizador;
 }
 
+/** Lê o `--materiais`: o caminho, relativo ao repositório, de um .json com o dicionário `{ nome: declaração }`. */
+export function lerMateriaisDaCaptura(caminho, { raiz = REPO } = {}) {
+  const arquivo = resolve(raiz, String(caminho));
+  if (!/\.json$/.test(String(caminho)) || !existsSync(arquivo)) throw new ErroDeUso(`--materiais espera o caminho de um .json que existe, e veio '${caminho}'; ex.: --materiais=tmp/opcao.json com {"pintura":{"cor":"#c03020"}}.`);
+  let lido;
+  try { lido = JSON.parse(readFileSync(arquivo, 'utf8')); } catch (erro) { throw new ErroDeUso(`--materiais: '${caminho}' não é JSON válido (${erro.message}).`); }
+  if (!lido || typeof lido !== 'object' || Array.isArray(lido) || !Object.keys(lido).length) throw new ErroDeUso(`--materiais: '${caminho}' precisa ser um objeto { nome: declaração } com ao menos um material, e veio ${JSON.stringify(lido)?.slice(0, 120)}.`);
+  return lido;
+}
+
+/**
+ * A TROCA DE MATERIAL SOBRE A MALHA EM CACHE. A ativação grava a sessão (com a receita) e, ao lado, o neutro já executado, marcado
+ * com a impressão da receita (o hash dela inteira, MATERIAIS incluído); a página só aceita o neutro se a impressão bate. Trocar o
+ * material na receita da sessão mudaria a impressão e a página executaria tudo de novo. Aqui a receita da sessão recebe os materiais
+ * trocados e a impressão gravada no neutro (texto ou cabeça por partes, onde ela aparece uma vez, com o mesmo tamanho) passa a ser a
+ * da receita nova: a geometria é a mesma, porque o material só entra na malha pelo adaptador da página. Cada material trocado
+ * substitui a declaração inteira e passa pelo normalizador; nome que a receita não declara é recusado. Devolve
+ * `{ trocados, neutroAjustado, motivo? }`.
+ */
+export function aplicarMateriaisNaSessao(arquivoDaSessao, materiais, { raiz = REPO } = {}) {
+  const payload = JSON.parse(readFileSync(arquivoDaSessao, 'utf8'));
+  const receita = payload.receita ?? {};
+  const declarados = receita.MATERIAIS ?? {};
+  const trocados = Object.keys(materiais);
+  for (const nome of trocados) {
+    if (!Object.hasOwn(declarados, nome)) throw new ErroDeUso(`--materiais: '${nome}' não é material da receita; os declarados são ${Object.keys(declarados).join(', ') || 'nenhum'}.`);
+    try { normalizarMaterial(nome, materiais[nome]); } catch (erro) { throw new ErroDeUso(`--materiais: ${erro.message}`); }
+  }
+  const antes = impressaoDaReceita(receita);
+  payload.receita = { ...receita, MATERIAIS: { ...declarados, ...materiais } };
+  const depois = impressaoDaReceita(payload.receita);
+  const gravar = (arquivo, dado) => { const parcial = `${arquivo}.${process.pid}.parcial`; writeFileSync(parcial, dado); renameSync(parcial, arquivo); };
+  let neutroAjustado = antes === depois;
+  let motivo = null;
+  if (!neutroAjustado) {
+    const citado = payload.neutro?.arquivo ? resolve(raiz, payload.neutro.arquivo) : null;
+    const bytes = citado && existsSync(citado) ? readFileSync(citado) : null;
+    const posicao = bytes ? bytes.indexOf(antes, 0, 'latin1') : -1;
+    if (posicao >= 0 && bytes.indexOf(antes, posicao + 1, 'latin1') < 0) {
+      bytes.write(depois, posicao, 'latin1');
+      gravar(citado, bytes);
+      neutroAjustado = true;
+    } else {
+      motivo = 'o neutro da ativação não traz a impressão da receita uma vez só; a página executa a receita.';
+    }
+  }
+  gravar(arquivoDaSessao, JSON.stringify(payload, null, 2));
+  return { trocados, neutroAjustado, ...(motivo ? { motivo } : {}) };
+}
+
 /* As opções que só valem para a chamada inteira de `--capturas`, fora da lista: a peça, a pasta, o relatório e o que decide a medida
    e a carga, que são de uma vez para todas as capturas. */
-export const OPCOES_SO_DA_CHAMADA = ['capturas', 'peca', 'saida', 'relatorio', 'sobrescrever', 'prazo', 'sem-contatos', 'sem-cache', 'estrito', 'analise', 'listar', 'tela', 'auditoria', 'parte', 'zoom', 'zoom-antes'];
+export const OPCOES_SO_DA_CHAMADA = ['capturas', 'peca', 'saida', 'relatorio', 'sobrescrever', 'prazo', 'sem-contatos', 'sem-cache', 'estrito', 'analise', 'listar', 'tela', 'auditoria', 'parte', 'zoom', 'zoom-antes', 'materiais'];
 
 /**
  * `--capturas=<json ou arquivo .json>` lido: a lista de objetos de opções, cada um conferido contra as opções da ajuda. Lança `ErroDeUso`
@@ -1956,6 +2018,7 @@ export function comoCLI(argv, { aoProgredir = null, compartilhada = null } = {})
     visao: lido.opcao('visao') ?? null, larguraDaZebra: lido.opcao('largura-da-zebra') ?? null, anguloDaZebra: lido.opcao('angulo-da-zebra') ?? null, azimute: lido.opcao('azimute') ?? null, caixasDaPintura: lido.opcao('caixas-de-luz') ?? null,
     enquadrar: lido.bandeira('enquadrar'),
     copia: lido.opcao('copia') ?? null,
+    materiais: lido.opcao('materiais') ?? null,
     /* SEM INTERFACE POR PADRÃO desde 2026-09-23. Quem usa este comando é quase
        sempre a IA olhando a peça, e a imagem com painéis, cabeçalho, piso e
        grade deixava a peça numa faixa estreita no meio; a imagem limpa

@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2782 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2784 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -498,6 +498,10 @@
 ## docs/modelar/banco-de-provas/familias-de-desenho-2026-10-14/prova/familia/
 
 - `NOTAS.md` — A carcaça da descrição pela família de desenho
+
+## docs/modelar/banco-de-provas/ferramenta-de-material-2026-12-17/
+
+- `README.md` — Banco de provas da ferramenta de material (2026-12-17)
 
 ## docs/modelar/banco-de-provas/ferramentas-das-rodadas-2026-11-18/
 
@@ -4743,6 +4747,7 @@
 - `objeto.test.mjs` — objeto.test.mjs — a ferramenta lê cada etapa do fluxo no disco e aponta a primeira que falta.
 - `obter-peca.mjs` — obter-peca.mjs — a função única que devolve os produtos de uma peça (plano da reconstrução rápida, fatia 4).
 - `olhar-bancada-capturas.test.mjs` — olhar-bancada-capturas.test.mjs — `--capturas`, várias capturas numa abertura da bancada (plano do laço mais rápido, fatia 5): a lista lida e conferida, os a…
+- `olhar-bancada-materiais.test.mjs` — olhar-bancada-materiais.test.mjs — o `--materiais` da captura (plano da ferramenta de material, fatia 2): a troca de material na sessão da ativação mantém o …
 - `olhar-bancada-visoes.test.mjs` — olhar-bancada-visoes.test.mjs — a captura por comando das visões de reflexo (`--visao`, `--largura-da-zebra`, `--angulo-da-zebra`, `--azimute`, `--enquadrar`).
 - `olhar-bancada.mjs` — olhar-bancada.mjs — serviço headless de vistas e sua CLI fina.
 - `olhar-bancada.test.mjs` — olhar-bancada.test.mjs — validação antecipada de peças e mitigação de timeout em capturas headless.
