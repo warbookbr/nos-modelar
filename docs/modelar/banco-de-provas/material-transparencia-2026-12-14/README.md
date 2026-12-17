@@ -1,0 +1,9 @@
+# Material com transparência — as medidas
+
+Provas do plano [material com transparência](../../planos/2026-12-14-material-com-transparencia.md).
+
+## Fatia 2: a revisão na bancada
+
+O `adaptar-three.js` passou a criar o material transparente com `depthWrite` falso e a malha dele com `castShadow` falso; o opaco e o vidro com transmissão, que deixa de ser transparente por mistura, continuam escrevendo profundidade e lançando sombra. Em `npx vitest run src/autoria/adaptar-three.test.js` (10 testes, 4,9 s em 2026-12-17) as três placas da fixture `tools/fixtures/material-transparente/` saem com opacidade 0,55, 0,6 e 0,3, `depthWrite` falso e `castShadow` falso, e o bloco opaco sai com os dois verdadeiros. Com o `adaptar-three.js` da main anterior, o caso das placas reprova.
+
+As capturas são `npm run bancada -- tools/fixtures/material-transparente/receita.js --ambiente=estudio --vistas=isometrica --sem-contatos`, de 1280 por 720 px, antes ([fixture-antes.png](fixture-antes.png)) e depois ([fixture-depois.png](fixture-depois.png)) da mudança. A diferença foi contada por pixel, pelo maior desvio entre os canais RGB. Na imagem inteira, 330 de 921.600 pixels passam de 2 níveis, com maior diferença 13. Na faixa do bloco atrás das placas (x de 450 a 830, y de 330 a 480), 247 de 57.000 pixels passam de 2 níveis, com maior diferença 8 e média 0,024; nas faces laterais do bloco, abaixo das placas (y de 480 a 600), e no fundo acima da peça, nenhum pixel muda. O bloco já aparecia através das placas antes, porque cada placa é uma malha separada e o renderizador desenha as transparentes de trás para frente; o que mudou na imagem é a sombra das placas, que deixou de escurecer o topo do bloco como se fossem opacas. A falta de escrita de profundidade só aparece quando duas superfícies transparentes da mesma malha se cruzam, o que a fixture não tem.

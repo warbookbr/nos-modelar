@@ -125,3 +125,38 @@ describe('adaptarThree — parte com muitas faces', () => {
     expect(partes.get('chapa').userData.faces).toHaveLength(n);
   });
 });
+
+describe('adaptarThree — material transparente na revisão', async () => {
+  const { executarReceita } = await import('./executar-receita.js');
+  const { default: receita, MATERIAIS } = await import('../../tools/fixtures/material-transparente/receita.js');
+  const { neutro } = executarReceita(receita);
+  const { partes } = adaptarThree(neutro, { materiais: MATERIAIS });
+  const malhaDe = (parte) => partes.get(parte).children[0];
+
+  it('as três placas transparentes não escrevem profundidade nem lançam sombra, e mantêm a opacidade da receita', () => {
+    for (const [parte, alfa] of [['placa-tela', 0.55], ['placa-plastico', 0.6], ['placa-divisoria', 0.3]]) {
+      const malha = malhaDe(parte);
+      expect(malha.material.transparent).toBe(true);
+      expect(malha.material.opacity).toBe(alfa);
+      expect(malha.material.depthWrite).toBe(false);
+      expect(malha.castShadow).toBe(false);
+      expect(malha.receiveShadow).toBe(true);
+    }
+  });
+
+  it('o bloco opaco continua escrevendo profundidade e lançando sombra', () => {
+    const malha = malhaDe('bloco');
+    expect(malha.material.transparent).toBe(false);
+    expect(malha.material.depthWrite).toBe(true);
+    expect(malha.castShadow).toBe(true);
+  });
+
+  it('o vidro com transmissão volta a escrever profundidade, porque deixa de ser transparente por mistura', () => {
+    const vidro = { ...MATERIAIS.plastico, transmissao: 0.9 };
+    const { partes: p } = adaptarThree(neutro, { materiais: { ...MATERIAIS, plastico: vidro } });
+    const malha = p.get('placa-plastico').children[0];
+    expect(malha.material.transparent).toBe(false);
+    expect(malha.material.depthWrite).toBe(true);
+    expect(malha.castShadow).toBe(true);
+  });
+});

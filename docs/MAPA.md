@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2800 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2801 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -636,6 +636,10 @@
 ## docs/modelar/banco-de-provas/malha-entre-motores-2026-11-29/
 
 - `README.md` — Mesma malha em qualquer motor: a medida (fatia 1)
+
+## docs/modelar/banco-de-provas/material-transparencia-2026-12-14/
+
+- `README.md` — Material com transparência — as medidas
 
 ## docs/modelar/banco-de-provas/navegacao-de-receitas-2026-11-05/
 

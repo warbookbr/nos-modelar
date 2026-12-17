@@ -81,6 +81,7 @@ Evidência não governa trabalho novo. Cada linha do índice é o documento de e
 - [Resultado da medida de leitura](leitura-por-demanda-2026-10/RESULTADO.md) — `leitura-por-demanda-2026-10`
 - [Limites do sólido por laços — provas das fatias 1 a 3](limites-do-solido-por-lacos-2026-11-05/README.md) — `limites-do-solido-por-lacos-2026-11-05`
 - [Mesma malha em qualquer motor: a medida (fatia 1)](malha-entre-motores-2026-11-29/README.md) — `malha-entre-motores-2026-11-29`
+- [Material com transparência — as medidas](material-transparencia-2026-12-14/README.md) — `material-transparencia-2026-12-14`
 - [Navegação de receitas, 2026-11-05](navegacao-de-receitas-2026-11-05/README.md) — `navegacao-de-receitas-2026-11-05`
 - `nucleo-para-receita-2026-11-14`
 - [Opções de material do furgão: brancos, plásticos e aços de roda](opcoes-de-material-furgao-2026-12-03/README.md) — `opcoes-de-material-furgao-2026-12-03`

@@ -190,6 +190,8 @@ function criarMaterial(info, medidas = null) {
     transparent: info.transparente,
     opacity: info.opacidade,
     side: THREE.DoubleSide,
+    /* o transparente não escreve profundidade: escrevendo, a placa desenhada antes apagava o que fica atrás dela */
+    depthWrite: !info.transparente,
   };
   const mapas = mapasDoMaterial(info.declarado, medidas);
   if (mapas) {
@@ -199,7 +201,7 @@ function criarMaterial(info, medidas = null) {
   if (!pedeMaterialFisico(info.declarado)) return new THREE.MeshStandardMaterial(base);
   /* Com transmissão o vidro deixa passar a luz pelo próprio passe do renderizador: a opacidade e a mistura transparente
      dariam um vidro apagado em cima de um vidro que já transmite. */
-  if (info.declarado.transmissao > 0) { base.transparent = false; base.opacity = 1; base.side = THREE.FrontSide; }
+  if (info.declarado.transmissao > 0) { base.transparent = false; base.opacity = 1; base.side = THREE.FrontSide; base.depthWrite = true; }
   return new THREE.MeshPhysicalMaterial({ ...base, ...propriedadesFisicas(info.declarado) });
 }
 
@@ -619,7 +621,8 @@ export function adaptarThree(neutro, { materiais = {}, nome = 'peca-procedural',
 
     const malha = new THREE.Mesh(geometria, criarMaterial(lote.material, medidas));
     malha.name = `${lote.parte}:${grupoParte.children.length}`;
-    malha.castShadow = true;
+    /* a superfície transparente não lança sombra: a sombra cheia escurecia o bloco atrás dela como se fosse opaca */
+    malha.castShadow = !malha.material.transparent;
     malha.receiveShadow = true;
     malha.userData = {
       tipo: 'superficie',
