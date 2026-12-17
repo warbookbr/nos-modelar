@@ -107,7 +107,7 @@ veio cada valor e quais campos não chegam à imagem.
 4. Amostra rápida na forma de prova. Arquivos: `material-amostra.mjs` e o teste. Prova: o primeiro tempo do item 1 do gate.
 5. Relevo composto. Arquivos: `material-da-receita.js`, `modulos/textura/`, `tools/fixtures/acervo/materiais-de-prova/`. Prova: o item 2 do gate.
 6. Biblioteca de materiais e a adoção. Arquivos: `biblioteca-de-materiais.js` e o teste; cada peça que adotar entra no território por edição deste plano, uma por vez, só se nenhum plano ativo a tiver. Prova: o item 3 do gate, por peça.
-7. Conferência dos campos e comentário do adaptador, depois do fechamento do plano da transparência. Arquivos: `campos-de-material.mjs` e o teste, e `src/autoria/adaptar-three.js`, que entra no território nessa hora. Prova: o item 6 do gate com um campo plantado sem declaração, que reprova.
+7. Conferência dos campos e comentário do adaptador, depois do fechamento do plano da transparência. Cobre também a receita cujo passo lê um valor de material para gerar geometria, que a troca da fatia 2 sobre a malha em cache deixaria velha sem aviso. Arquivos: `campos-de-material.mjs` e o teste, e `src/autoria/adaptar-three.js`, que entra no território nessa hora. Prova: o item 6 do gate com um campo plantado sem declaração, que reprova.
 8. Agente de estudo e fechamento. Prova: o item 5 do gate.
 
 ## Coordenação
