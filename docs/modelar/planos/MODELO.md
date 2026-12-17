@@ -43,7 +43,7 @@ backlog o que não bloquear o resultado.
 
 ## Gate de saída
 
-1. comportamento mensurável;
+1. comportamento mensurável, com o número (o item que fala em medida ou ensaio sem número é recusado no plano ativado depois de 2026-12-17);
 2. compatibilidade e determinismo;
 3. prova visual quando a mudança afeta leitura visual;
 4. testes e documentação proporcionais ao risco;
@@ -67,3 +67,5 @@ Preencher somente ao concluir ou cancelar: estado final, commit/PR, gates,
 resultado observado e candidatos devolvidos ao backlog. No plano de modelagem,
 leve a lição da tabela de tentativas ao guia da técnica; `npm run planos:check`
 recusa o plano de modelagem `concluído` cujo banco de provas não tem a tabela.
+O Fechamento traz a linha `Devolução ao Cérebro:` com os caminhos entre crases do que
+voltou às instruções, ou `nada` e o motivo; `npm run planos:encerrar` a exige.
