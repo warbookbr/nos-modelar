@@ -338,3 +338,42 @@ describe('encerrar um plano', () => {
       .toBe('[p](../../decisoes/PLANOS-ENCERRADOS.md)');
   });
 });
+
+describe('Cérebro 1, fatia 3: gate sem número e fechamento sem devolução, só para frente', async () => {
+  const { gatesSemNumero, problemaDaDevolucao, problemasDoCerebro } = await import('./planos.mjs');
+  const { readdirSync: ler } = await import('node:fs');
+  const plano = ({ estado = 'ativo', decisao = '2026-12-18', gate = '1. A medida da folga fica abaixo de 0,5 mm.', fech = '' } = {}) =>
+    `# P\n\n**Estado:** ${estado}\n\n**Decisão:** "sim" (por: x, ${decisao}).\n\n## Gate de saída\n\n${gate}\n2. CI verde.\n\n## Fechamento\n\n${fech}\n`;
+  it('reprova o gate de medida sem número no plano ativado depois do corte e passa com o número', () => {
+    expect(problemasDoCerebro('p.md', 'ativo', plano({ gate: '1. A medida da folga fica pequena.' })).join()).toMatch(/sem número/);
+    expect(problemasDoCerebro('p.md', 'ativo', plano())).toEqual([]);
+    expect(gatesSemNumero(plano({ gate: '1. O ensaio passa.\n   continua sem valor.' }))).toHaveLength(1);
+  });
+  it('não reprova o plano ativado até o corte', () => {
+    expect(problemasDoCerebro('p.md', 'ativo', plano({ decisao: '2026-12-17', gate: '1. A medida fica pequena.' }))).toEqual([]);
+  });
+  it('reprova o concluído depois do corte sem devolução, com caminho inexistente ou nada sem motivo, e passa a certa', () => {
+    const c = (linha) => problemasDoCerebro('p.md', 'concluído', plano({ estado: 'concluído', fech: `Concluído em 2026-12-20.\n\n${linha}` }));
+    expect(c('').join()).toMatch(/não declara a linha "Devolução ao Cérebro:"/);
+    expect(c('Devolução ao Cérebro: `nao/existe.md`').join()).toMatch(/caminho inexistente: nao\/existe\.md/);
+    expect(c('Devolução ao Cérebro: nada').join()).toMatch(/precisa do motivo/);
+    expect(c('Devolução ao Cérebro: `tools/mapa/planos.mjs`, verificação nova.')).toEqual([]);
+    expect(c('Devolução ao Cérebro: nada, porque o plano só mudou geometria.')).toEqual([]);
+    expect(problemaDaDevolucao(plano({ fech: 'Devolução ao Cérebro: `CLAUDE.md`' }))).toBeNull();
+  });
+  it('não reprova o concluído até o corte', () => {
+    expect(problemasDoCerebro('p.md', 'concluído', plano({ estado: 'concluído', fech: 'Concluído em 2026-12-17.' }))).toEqual([]);
+  });
+  it('os planos de hoje não são recusados, inclusive os quatro medidos que a regra sem corte recusaria', () => {
+    const pasta = join(import.meta.dirname, '../../docs/modelar/planos');
+    const nomes = ler(pasta).filter((n) => /^\d{4}-/.test(n));
+    for (const n of ['2026-11-14-modelagem-de-robo.md', '2026-11-25-acabamento-hard-surface.md', '2026-12-04-instrucoes-curtas.md', '2026-12-17-consertos-de-ferramenta.md']) expect(nomes).toContain(n);
+    for (const n of nomes) {
+      const t = readFileSync(join(pasta, n), 'utf8');
+      const estado = t.match(/^\*\*Estado:\*\*\s*(.+?)\s*$/mi)?.[1]?.toLowerCase();
+      expect(problemasDoCerebro(n, estado, t), n).toEqual([]);
+    }
+    const robo = readFileSync(join(pasta, '2026-11-14-modelagem-de-robo.md'), 'utf8');
+    expect(gatesSemNumero(robo).length).toBeGreaterThan(0);
+  });
+});

@@ -159,7 +159,7 @@ describe('o que é tabela de tentativas', () => {
 describe('o plano que sai da raiz no envio', () => {
   const AQUI = dirname(fileURLToPath(import.meta.url));
   const git = (r, ...a) => execFileSync('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', ...a], { cwd: r, encoding: 'utf8' });
-  const concluido = (t) => `# P\n\n**Estado:** concluído\n\n**Núcleo:** não\n\n**Território:** ${t}\n\n## Fechamento\n\nfeito\n`;
+  const concluido = (t) => `# P\n\n**Estado:** concluído\n\n**Núcleo:** não\n\n**Território:** ${t}\n\n## Fechamento\n\nfeito\n\nDevolução ao Cérebro: nada, porque é um plano de teste.\n`;
   const CRONICA = 'docs/modelar/decisoes/PLANOS-ENCERRADOS.md';
   const base = (extra = {}) => {
     const r = raiz({ [`${PLANOS}/README.md`]: '**Planos ativos:** nenhum.\n', [CRONICA]: '# C\n\n- `x.md`: y. O texto está no commit `abc`, em `x`.\n', ...extra });
@@ -174,6 +174,12 @@ describe('o plano que sai da raiz no envio', () => {
     expect(() => encerrarPlano('2026-11-27-a.md', 'feito', { raiz: r })).toThrow(/plano de modelagem concluído e o banco de provas .* não tem a tabela de tentativas/);
     expect(existsSync(join(r, PLANOS, '2026-11-27-a.md'))).toBe(true);
     expect(readFileSync(join(r, CRONICA), 'utf8')).not.toContain('2026-11-27-a.md');
+    expect(git(r, 'status', '--porcelain')).toBe('');
+  });
+
+  it('encerrarPlano recusa o fechamento sem devolução ao Cérebro antes de mexer em qualquer coisa (Cérebro 1, fatia 3)', () => {
+    const r = base({ [`${PLANOS}/2026-11-27-d.md`]: concluido('`tools/d.mjs`').replace(/Devolução ao Cérebro:.*\n/, '') });
+    expect(() => encerrarPlano('2026-11-27-d.md', 'feito', { raiz: r })).toThrow(/não declara a linha "Devolução ao Cérebro:"/);
     expect(git(r, 'status', '--porcelain')).toBe('');
   });
 

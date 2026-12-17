@@ -169,6 +169,56 @@ export function ativosDoIndice(texto, marca = MARCA_DE_ATIVOS) {
   return nomes;
 }
 
+/* Cérebro 1, fatia 3, pela decisão "A segunda vamos seguir suas recomendações" (por: brigsd, 2026-12-17): as duas recusas valem
+   só para frente, a partir do dia seguinte a DATA_DE_CORTE, e nenhum plano anterior é reescrito. */
+export const DATA_DE_CORTE = '2026-12-17';
+const secao = (texto, titulo) => {
+  const m = new RegExp(`^## ${titulo}\\s*$([\\s\\S]*?)(?=^## |(?![\\s\\S]))`, 'm').exec(texto);
+  return m ? m[1] : null;
+};
+/* A data da ativação: a do `(por: ..., AAAA-MM-DD)` da linha **Decisão:**. */
+export const dataDaDecisao = (texto) => /^\*\*Decisão:\*\*.*?\(por:[^)]*?(\d{4}-\d{2}-\d{2})\)/m.exec(texto)?.[1] ?? null;
+/* A data do fechamento: o primeiro "Concluído em AAAA-MM-DD" (ou "Cancelado em") do Fechamento. */
+export const dataDoFechamento = (texto) => /(?:Concluído|Cancelado) em (\d{4}-\d{2}-\d{2})/i.exec(secao(texto, 'Fechamento') ?? '')?.[1] ?? null;
+
+/* Os itens do Gate de saída que falam em medida ou ensaio e não trazem número além do da própria lista. */
+export function gatesSemNumero(texto) {
+  const g = secao(texto, 'Gate de saída') ?? '';
+  return g.split(/\n(?=\d+\.\s)/).map((i) => i.trim()).filter((i) => /^\d+\.\s/.test(i))
+    .filter((i) => /\b(medida|mede|medir|medido|ensaio)/i.test(i) && !/\d/.test(i.replace(/^\d+\.\s*/, '')))
+    .map((i) => i.slice(0, 80));
+}
+
+/* A devolução ao Cérebro no Fechamento: a linha `Devolução ao Cérebro:` com caminhos entre crases que existem, ou `nada,` com o
+   motivo. Devolve o problema, ou null. */
+export function problemaDaDevolucao(texto, raiz = RAIZ) {
+  const f = secao(texto, 'Fechamento') ?? '';
+  const m = /^Devolução ao Cérebro:\s*(.*)$/m.exec(f);
+  if (!m) return 'o Fechamento não declara a linha "Devolução ao Cérebro:" (nó novo, nó atualizado, roteiro ou verificação com o caminho de cada um, ou "nada, porque <motivo>")';
+  const v = m[1].trim();
+  if (/^nada\b/i.test(v)) return /^nada\W+\S+\s+\S+/i.test(v) ? null : 'a devolução "nada" precisa do motivo ("nada, porque <motivo>")';
+  const caminhos = [...v.matchAll(/`([^`]+)`/g)].map((x) => x[1].replace(/#.*$/, ''));
+  if (!caminhos.length) return 'a devolução ao Cérebro não traz caminho entre crases';
+  const faltam = caminhos.filter((c) => !existsSync(join(raiz, c)));
+  return faltam.length ? `a devolução ao Cérebro cita caminho inexistente: ${faltam.join(', ')}` : null;
+}
+
+/* As duas recusas do plano, só para frente: gate sem número no plano ativado depois do corte, e fechamento sem devolução no
+   plano concluído depois do corte. */
+export function problemasDoCerebro(nome, estado, texto, raiz = RAIZ) {
+  const p = [];
+  const ativ = dataDaDecisao(texto);
+  if ((estado === 'ativo' || estado === 'pronto') && ativ && ativ > DATA_DE_CORTE) {
+    for (const i of gatesSemNumero(texto)) p.push(`${nome}: o item do Gate de saída "${i}" fala em medida ou ensaio sem número; escreva o valor que aprova`);
+  }
+  const fech = dataDoFechamento(texto);
+  if (estado === 'concluído' && fech && fech > DATA_DE_CORTE) {
+    const d = problemaDaDevolucao(texto, raiz);
+    if (d) p.push(`${nome}: ${d}`);
+  }
+  return p;
+}
+
 export function conferirPlanos({
   pasta = join(RAIZ, 'docs/modelar/planos'),
   indice = join(pasta, 'README.md'),
@@ -231,6 +281,8 @@ export function conferirPlanos({
     if (planos.some((p) => p.nome.split('/').pop() === r.nome) || r.estado === 'concluído' || r.estado === 'cancelado') continue;
     problemas.push(`${r.nome}: o envio tirou o plano da raiz de planos/ com o último Estado gravado '${r.estado ?? 'ausente'}'; só sai plano concluído ou cancelado (npm run planos:encerrar), ou mova-o para uma subpasta`);
   }
+
+  for (const p of planos) if (p.naRaiz) problemas.push(...problemasDoCerebro(p.nome, p.estado, textoDe[p.nome], raiz));
 
   const ativos = planos.filter((plano) => plano.estado === 'ativo');
   const comuns = ativos.filter((p) => p.nucleo !== true);
@@ -434,6 +486,8 @@ export function encerrarPlano(nome, linha, { raiz = RAIZ } = {}) {
   const estado = texto.match(/^\*\*Estado:\*\*\s*(.+?)\s*$/mi)?.[1]?.toLowerCase();
   if (estado !== 'concluído' && estado !== 'cancelado') throw new Error(`${nome}: o Estado é '${estado}'; encerra-se plano concluído ou cancelado`);
   if (/## Fechamento\s+Preencher ao concluir ou cancelar/.test(texto)) throw new Error(`${nome}: o Fechamento não foi preenchido`);
+  /* a devolução ao Cérebro vale em todo encerramento daqui em diante (Cérebro 1, fatia 3) */
+  if (estado === 'concluído') { const d = problemaDaDevolucao(texto, raiz); if (d) throw new Error(`${nome}: ${d}`); }
   /* a mesma recusa da conferência dos planos, antes de a crônica e o `git rm` mudarem qualquer coisa */
   const deTentativas = problemasDeTentativas([{ nome, estado, texto }], raiz);
   if (deTentativas.length) throw new Error(deTentativas.join('; '));
