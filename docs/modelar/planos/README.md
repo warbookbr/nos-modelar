@@ -6,7 +6,6 @@
 
 1. [processo e CI](2026-11-26-processo-e-ci.md). Território: `.github/workflows/`, `tools/gates.mjs`, `tools/mapa/planos.mjs`, `tools/mapa/mapa.mjs`, `docs/MAPA.md`, `tools/reguas-de-texto/` e os testes. O envio sem vermelho falso, as regras de texto como régua e o limite de planos de núcleo.
 2. [robô humanoide](2026-11-14-modelagem-de-robo.md). Território: o robô e o esqueleto.
-3. [consertos de ferramenta](2026-12-17-consertos-de-ferramenta.md). Território: o esboço, o contorno, a prancha, as conferências de montagem, a mudança só de porta e o medidor de transcrição. Os erros mensuráveis que valem para qualquer objeto.
 
 A lista está em ordem de prioridade. A ordem desempata quando dois planos precisam do mesmo arquivo: o de menor prioridade espera ou pede à pessoa que mude o território.
 
