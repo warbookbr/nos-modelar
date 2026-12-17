@@ -439,6 +439,9 @@ export async function descreverPecaReutilizavel({
      a maioria das chamadas, não precisa pagar a tabela inteira.
      O dado estruturado devolvido continua completo: só o TEXTO encolhe. */
   resumo = true,
+  /* `--materiais`: a tabela do material efetivo de cada material usado, com a origem de cada campo (padrão, base ou receita). Desligada
+     por padrão, para a saída de sempre não mudar. */
+  materiais = false,
   listar = false,
   registroOperacoes = null,
   registroComposicoes = null,
@@ -532,7 +535,7 @@ export async function descreverPecaReutilizavel({
      novo (o disco guarda os do último estado) só para achar a descrição guardada. */
   const guardarProduto = produtoGuardado !== false && cachePorPrefixo && caminhoReceita && moduloFornecido === null && registroOperacoes == null
     && registroComposicoes == null && orcamentoComposicoes == null && composicoes === null && listar === false && pastaDoCachePorPrefixo === undefined;
-  const opcoesDoProduto = { partes: partesLidas, subarvore, casas, semVeredito, recusas, resumo };
+  const opcoesDoProduto = { partes: partesLidas, subarvore, casas, semVeredito, recusas, resumo, ...(materiais ? { materiais } : {}) };
   const chaveDoProdutoAgora = () => { try { return chaveDoProduto({ abs: caminhoReceita, receita, produto: 'descricao', opcoes: opcoesDoProduto }); } catch { return null; } };
   const chaveDaDescricao = guardarProduto ? chaveDoProdutoAgora() : null;
   const descricaoGuardada = chaveDaDescricao ? lerProduto(caminhoReceita, 'descricao', chaveDaDescricao) : undefined;
@@ -680,7 +683,7 @@ export async function descreverPecaReutilizavel({
       + `  partes (${selecionadas.length}): ${selecionadas.join(', ')}\n`
       + `  bancada: http://localhost:5173/nos-modelar/bancada.html?${params} (npm run dev)\n\n`;
   }
-  stdout += formatarDescricao(descricao, { peca, casas, resumo });
+  stdout += formatarDescricao(descricao, { peca, casas, resumo, materiais });
 
   let stderr = '';
   let falhou = false;
@@ -1134,6 +1137,7 @@ Mede a peça pela malha e dá o veredito de contato, forma prometida e vãos. A 
   --subarvore=<raiz>     a parte e tudo que tem ela como pai
   --completo             as tabelas inteiras: caixa por eixo, todas as relações, a hierarquia e a legenda
   --casas=<0..12>        casas decimais (padrão 6)
+  --materiais            o material efetivo de cada material usado, campo a campo, com a origem (padrao, base ou receita)
   --listar               lista as peças
   --sem-veredito         mede sem conferir contato e forma (a saída avisa)
   --composicoes=<módulo> registro de composições a usar
@@ -1148,7 +1152,7 @@ export async function comoCLI(argv, { aoProgredir = null } = {}) {
   try {
     lido = lerArgumentos(argv, {
       opcoes: ['partes', 'subarvore', 'casas', OPCAO_COMPOSICOES],
-      bandeiras: ['listar', 'estrito', 'completo', 'sem-veredito', 'recusas', 'sem-cache', 'ajuda'],
+      bandeiras: ['listar', 'estrito', 'completo', 'materiais', 'sem-veredito', 'recusas', 'sem-cache', 'ajuda'],
       posicional: { nome: 'a peça', obrigatorio: false },
     });
   } catch (erro) {
@@ -1178,6 +1182,7 @@ export async function comoCLI(argv, { aoProgredir = null } = {}) {
     semVeredito: lido.bandeira('sem-veredito'),
     recusas: lido.bandeira('recusas'),
     resumo: !lido.bandeira('completo'),
+    materiais: lido.bandeira('materiais'),
     listar: lido.bandeira('listar'),
     composicoes: lido.opcao(OPCAO_COMPOSICOES),
   } })).descricao;
