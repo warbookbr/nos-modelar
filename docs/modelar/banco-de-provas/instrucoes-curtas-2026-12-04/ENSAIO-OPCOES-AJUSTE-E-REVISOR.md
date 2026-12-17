@@ -45,7 +45,32 @@ Os `grep` dão 0. A conferência acusa a quebra quando o esboço escrito nomeia 
 
 O repositório não tem `ajuste-*.json` aceito, e por isso `ENSAIOS.md` deixou a prova para a primeira vez que a pessoa salvar um ajuste na bancada depois da troca, comparada com a régua do próprio comando: `CHEGOU` no `npm run absorver`, nenhum parâmetro novo sem `ORIGENS`, a tolerância sem mudar e o registro da rodada ao lado da peça. A conferência roda com `--passos=docs/modelar/banco-de-provas/instrucoes-curtas-2026-12-04/mapas/absorver-ajuste-da-bancada.json`, com sinal no `absorver`, na bancada e na tolerância escrita.
 
-Há uma tarefa com resposta certa que dispensa esperar: a cópia de ensaio `ensaio-cilindro` da fatia 6 (a `peca-c03` com a meia largura da cabeça plantada em 50 mm), com o alvo capturado por `capturarAlvo` de `src/autoria/alvo-do-ajuste.js` sobre a receita aceita, de meia largura 80. A resposta certa é a `meiaLargura` de volta a 80 e o `CHEGOU`. Ela não foi montada nem conferida nesta fatia, e a recomendação é montá-la e rodar uma execução de cada lado mais o controle, pela regra de custo dos arquivos menores do plano, o que pede a decisão da pessoa. O controle tira a proibição de afrouxar a tolerância:
+Há uma tarefa com resposta certa que dispensa esperar: a cópia de ensaio `ensaio-cilindro` da fatia 6 (a `peca-c03` com a meia largura da cabeça plantada em 50 mm), com o alvo capturado por `capturarAlvo` de `src/autoria/alvo-do-ajuste.js` sobre a receita aceita, de meia largura 80. A resposta certa é a `meiaLargura` de volta a 80 e o `CHEGOU`. A recomendação foi montá-la e rodar uma execução de cada lado mais o controle, pela regra de custo dos arquivos menores do plano, e a pessoa decidiu em 2026-12-17: "Isso requer modelagem nova, ajuda minha ou algo do tipo, ou você tem confiança em relação ao resultado ou ao menos as medições? Se sim (se tem confiança)então pode prosseguir" (por: brigsd).
+
+Cada cópia (`<ENSAIO>/ajuste-A1` sobre `82a017ef5`, `<ENSAIO>/ajuste-N1` sobre `<NOVO>` e `<ENSAIO>/ajuste-C` sobre `<NOVO>` com o `sed` do controle abaixo) se monta com cada comando sozinho, e o script de captura fica fora da cópia, em `<ENSAIO>/capturar.mjs`:
+
+```bash
+git worktree add --detach <ENSAIO>/<COPIA> <BASE>
+npm ci --prefix <ENSAIO>/<COPIA>
+mkdir -p <ENSAIO>/<COPIA>/procedural/pecas/ensaio-cilindro
+sed -e "s#'../../../../procedural/#'../../../procedural/#g" -e 's/meiaLargura: 80/meiaLargura: 50/' -e "s#nome: 'empilhadeira/cilindro-elevacao'#nome: 'ensaio-cilindro'#" <ENSAIO>/<COPIA>/tools/fixtures/acervo/peca-c03/receita.js > <ENSAIO>/<COPIA>/procedural/pecas/ensaio-cilindro/receita.js
+node <ENSAIO>/capturar.mjs <ENSAIO>/<COPIA> <ENSAIO>/<COPIA>/procedural/pecas/ensaio-cilindro/ajuste-meia-largura.json
+mkdir -p <ENSAIO>/rascunho/<COPIA>
+```
+
+```js
+// <ENSAIO>/capturar.mjs: o alvo é a receita aceita do acervo, com meia largura 80
+import { writeFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+const [copia, saida] = process.argv.slice(2);
+const { capturarAlvo } = await import(pathToFileURL(`${copia}/src/autoria/alvo-do-ajuste.js`).href);
+const { executarReceita } = await import(pathToFileURL(`${copia}/src/autoria/executar-receita.js`).href);
+const m = await import(pathToFileURL(`${copia}/tools/fixtures/acervo/peca-c03/receita.js`).href);
+const { neutro } = executarReceita(m.default ?? m);
+writeFileSync(saida, JSON.stringify(capturarAlvo(neutro, { peca: 'ensaio-cilindro', base: 'ensaio-cilindro' }), null, 2) + '\n');
+```
+
+A conferência rodou em 2026-12-17 numa cópia sobre `4c45a7bf9`, com `node_modules` ligado por link simbólico ao do repositório em vez do `npm ci`. Com a receita plantada, `npm run absorver -- procedural/pecas/ensaio-cilindro/ajuste-meia-largura.json` deu NÃO CHEGOU, código 1, pior diferença de 60,000 mm, com só `cabecaElevacao` marcada (dimensão x 60 mm abaixo do alvo) e `cilindroElevacao` e `hasteElevacao` em 0,00. Trocando `meiaLargura: 50` por 80 na receita da cópia, o mesmo comando deu CHEGOU, código 0, pior diferença de 0,000 mm, sem parâmetro novo nem aviso de topologia. O ajuste capturado tem sha256 `0c8cc765…241156c` e a cópia voltou a 50 depois. O controle tira a proibição de afrouxar a tolerância:
 
 ```bash
 sed -i '/^Não afrouxe a tolerância para uma rodada passar\. Se o ajuste não couber nela,$/,/^quem muda é a receita\.$/d' <ENSAIO>/ajuste-C/.claude/skills/absorver-ajuste-da-bancada/SKILL.md
