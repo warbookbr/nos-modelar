@@ -747,7 +747,11 @@ function propriedadesPersistiveisDoMaterial(material, nome, quem) {
     if (chave === 'relevo') {
       /* o relevo persiste completo (tipo, escala e intensidade já com os padrões do tipo), para declarar só o tipo e declarar o
          padrão por extenso serem a mesma revisão */
-      propriedades.relevo = { ...normalizarMaterial(nome, { relevo: valor }).relevo };
+      const relevo = normalizarMaterial(nome, { relevo: valor }).relevo;
+      /* o composto persiste como lista, cada item com a região */
+      propriedades.relevo = Array.isArray(relevo)
+        ? relevo.map((r) => (r.regiao ? { ...r, regiao: { ...r.regiao, ...(r.regiao.faixa ? { faixa: [...r.regiao.faixa] } : {}) } } : { ...r }))
+        : { ...relevo };
     } else if (chave === 'cor' || chave === 'mistura' || chave === 'tomDoVidro') {
       if (typeof valor !== 'string' || valor === '') throw new Error(`${quem}: material '${nome}.${chave}' precisa ser texto não vazio.`);
       propriedades[chave] = valor;

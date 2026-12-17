@@ -188,3 +188,27 @@ describe('materialEfetivo — origem de cada campo', () => {
     expect(() => materialEfetivo('m', {}, { base: { brilhoso: 1 } })).toThrow(/m \(base\).*brilhoso/);
   });
 });
+
+describe('relevo composto', () => {
+  const banda = { tipo: 'bandaDeRodagem', escala: 15 };
+  const flanco = { tipo: 'flanco', regiao: { lado: 'tampa' } };
+
+  it('aceita a lista, normaliza cada item com os padrões do tipo e guarda a região', () => {
+    const { relevo } = normalizarMaterial('pneu', { relevo: [flanco, banda] });
+    expect(relevo).toHaveLength(2);
+    expect(relevo[0]).toMatchObject({ tipo: 'flanco', escala: 6.5, projecao: 'cilindrica', eixo: 'y', regiao: { lado: 'tampa' } });
+    expect(relevo[1]).toEqual({ tipo: 'bandaDeRodagem', escala: 15, intensidade: 0.6, projecao: 'cilindrica', eixo: 'y', desenho: 'costelas' });
+    expect(normalizarMaterial('pneu', { relevo: [{ tipo: 'letras', regiao: { faixa: [0, 0.5] } }] }).relevo[0].regiao).toEqual({ faixa: [0, 0.5] });
+  });
+
+  it('recusa item sem região fora do último, região vazia ou errada, lista vazia e região no relevo simples', () => {
+    expect(() => normalizarMaterial('p', { relevo: [banda, flanco] })).toThrow(/relevo\[0\]\.regiao' falta/);
+    expect(() => normalizarMaterial('p', { relevo: [{ ...banda, regiao: {} }, flanco] })).toThrow(/relevo\[0\]\.regiao' precisa declarar/);
+    expect(() => normalizarMaterial('p', { relevo: [{ ...banda, regiao: { lado: 'frente' } }] })).toThrow(/regiao\.lado/);
+    expect(() => normalizarMaterial('p', { relevo: [{ ...banda, regiao: { faixa: [0.6, 0.2] } }] })).toThrow(/regiao\.faixa/);
+    expect(() => normalizarMaterial('p', { relevo: [{ ...banda, regiao: { lado: 'tampa', cor: 1 } }] })).toThrow(/regiao\.cor' desconhecido/);
+    expect(() => normalizarMaterial('p', { relevo: [] })).toThrow(/de 1 a 8 itens/);
+    expect(() => normalizarMaterial('p', { relevo: { ...banda, regiao: { lado: 'tampa' } } })).toThrow(/relevo\.regiao' desconhecido/);
+    expect(() => normalizarMaterial('p', { relevo: [{ ...banda, escala: 900 }] })).toThrow(/relevo\[0\]\.escala' fora da faixa/);
+  });
+});

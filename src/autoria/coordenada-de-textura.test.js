@@ -1,6 +1,6 @@
 // Testes da coordenada de textura: faixa contínua num cilindro, grade regular numa placa, caixa num cubo inclinado e determinismo.
 import { describe, expect, it } from 'vitest';
-import { coordenadasDeTextura, medidasDaProjecao } from './coordenada-de-textura.js';
+import { coordenadasDeTextura, itensDaRegiao, medidasDaProjecao } from './coordenada-de-textura.js';
 import { normalizarMaterial } from './material-da-receita.js';
 
 const relevo = (tipo, extra = {}) => normalizarMaterial('t', { relevo: { tipo, ...extra } }).relevo;
@@ -182,5 +182,44 @@ describe('o relevo normalizado com projeção', () => {
     expect(relevo('prismas', { projecao: 'plana', eixo: 'x' })).toMatchObject({ projecao: 'plana', eixo: 'x' });
     expect(() => relevo('prismas', { projecao: 'esferica' })).toThrow(/relevo\.projecao/);
     expect(() => relevo('prismas', { eixo: 'w' })).toThrow(/relevo\.eixo/);
+  });
+});
+
+/* A região do relevo composto, num prisma de 4 faces de lateral e duas tampas, eixo y de 0 a 1: cada face é um quadrado de dois
+   triângulos (a tampa) ou um retângulo cortado em duas faixas de altura (a lateral, faces 10+ embaixo e 20+ em cima). */
+describe('região do relevo composto', () => {
+  const tris = []; const faces = [];
+  const quad = (a, b, c, d, id) => { tris.push(...a, ...b, ...c, ...a, ...c, ...d); faces.push(id, id); };
+  quad([0, 0, 0], [1, 0, 0], [1, 0, 1], [0, 0, 1], 1); // fundo
+  quad([0, 1, 0], [0, 1, 1], [1, 1, 1], [1, 1, 0], 2); // topo
+  for (const [y0, y1, base] of [[0, 0.5, 10], [0.5, 1, 20]]) {
+    quad([0, y0, 0], [0, y1, 0], [1, y1, 0], [1, y0, 0], base);
+    quad([1, y0, 1], [1, y1, 1], [0, y1, 1], [0, y0, 1], base + 1);
+  }
+  const P = new Float32Array(tris);
+  const relevo = (regiao) => ({ ...normalizarMaterial('t', { relevo: { tipo: 'granulado' } }).relevo, ...(regiao ? { regiao } : {}) });
+
+  it('lado: as tampas vão ao primeiro item e o resto ao segundo, sem regiao', () => {
+    const itens = Array.from(itensDaRegiao(P, faces, [relevo({ lado: 'tampa' }), relevo()]));
+    expect(itens).toEqual([0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1]);
+  });
+
+  it('faixa: a metade de cima da extensão da parte; a face sem item fica com -1', () => {
+    const itens = Array.from(itensDaRegiao(P, faces, [relevo({ lado: 'lateral', faixa: [0.5, 1] })]));
+    expect(itens).toEqual([-1, -1, -1, -1, -1, -1, -1, -1, 0, 0, 0, 0]);
+  });
+
+  it('a decisão é por face: os dois triângulos de uma face ficam sempre juntos, e o resultado se repete', () => {
+    const itens = itensDaRegiao(P, faces, [relevo({ faixa: [0, 0.5] }), relevo()]);
+    for (let t = 0; t < faces.length; t += 2) expect(itens[t]).toBe(itens[t + 1]);
+    expect(Array.from(itens)).toEqual(Array.from(itensDaRegiao(P, faces, [relevo({ faixa: [0, 0.5] }), relevo()])));
+  });
+
+  it('controle: a faixa medida só nas posições da lista, e não na parte inteira, muda a divisão', () => {
+    const lateralDeCima = P.slice(8 * 9);
+    const daParte = itensDaRegiao(lateralDeCima, faces.slice(8), [relevo({ faixa: [0.6, 1] })], P);
+    const daLista = itensDaRegiao(lateralDeCima, faces.slice(8), [relevo({ faixa: [0.6, 1] })]);
+    expect(Array.from(daParte)).toEqual([0, 0, 0, 0]);
+    expect(Array.from(daLista)).not.toEqual(Array.from(daParte));
   });
 });

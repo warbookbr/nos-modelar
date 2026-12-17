@@ -47,7 +47,8 @@ export function formaDaAmostra(normalizado, pedida = null) {
     if (!FORMAS.includes(pedida)) throw new ErroDeUso(`--forma=${pedida} não existe; as formas são ${FORMAS.join(', ')}.`);
     return pedida;
   }
-  const relevo = normalizado.relevo;
+  /* o relevo composto escolhe a forma pelo primeiro item */
+  const relevo = Array.isArray(normalizado.relevo) ? normalizado.relevo[0] : normalizado.relevo;
   if (!relevo) return 'esfera';
   const projecao = relevo.projecao ?? RELEVOS[relevo.tipo]?.projecao;
   return projecao === 'cilindrica' ? 'cilindro' : 'placa';
@@ -189,7 +190,7 @@ export async function amostraDoMaterial({ nome, declaracao, origem, forma: pedid
   let normalizado;
   try { normalizado = normalizarMaterial(nome, declaracao); } catch (erro) { throw new ErroDeUso(erro.message); }
   const forma = formaDaAmostra(normalizado, pedida);
-  const receita = receitaDaForma(forma, nome, declaracao, { eixo: normalizado.relevo?.eixo ?? 'y' });
+  const receita = receitaDaForma(forma, nome, declaracao, { eixo: (Array.isArray(normalizado.relevo) ? normalizado.relevo[0] : normalizado.relevo)?.eixo ?? 'y' });
   const arquivo = resolve(REPO, saida ?? `tmp/material-amostra/${nome}.png`);
   mkdirSync(resolve(arquivo, '..'), { recursive: true });
   const inicio = performance.now();

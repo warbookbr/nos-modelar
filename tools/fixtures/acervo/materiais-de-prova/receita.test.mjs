@@ -58,6 +58,36 @@ describe('peça de prova dos materiais', () => {
     expect(Object.keys(porRelevo)).toHaveLength(2);
   });
 
+  /* O RELEVO COMPOSTO (fatia 5 do plano da ferramenta de material): um material só, com as marcações do flanco na região 'tampa' e a
+     banda no resto, posto nos dois nomes do pneu (a mesma declaração vira um lote só), dá ao pneu as MESMAS malhas, posições, uv e
+     mapas que os dois materiais da receita. A aspereza fica fora do retrato, porque o material único tem uma só (a da base). O
+     controle troca a região e tem de reprovar. A receita ainda declara os dois materiais: o exportador glTF e a revisão gravada não
+     leem o relevo em lista. */
+  const COMPOSTO = {
+    ...MATERIAIS.borrachaComRelevo,
+    relevo: [{ ...MATERIAIS.borrachaDoFlanco.relevo, regiao: { lado: 'tampa' } }, MATERIAIS.borrachaComRelevo.relevo],
+  };
+  const comComposto = (composto) => adaptarThree(malha(), { materiais: { ...MATERIAIS, borrachaComRelevo: composto, borrachaDoFlanco: composto } });
+  const retrato = (cena) => cena.partes.get('pneuDeBorracha').children.map((g) => ({
+    faces: g.userData.faces.join(','),
+    pos: Array.from(g.geometry.getAttribute('position').array).join(','),
+    uv: Array.from(g.geometry.getAttribute('uv').array).join(','),
+    normal: g.material.normalMap.image.data,
+    aspereza: g.material.roughnessMap.image.data,
+  }));
+
+  it('o relevo composto num material só dá ao pneu as mesmas malhas, posições, uv e mapas que os dois materiais', () => {
+    const composto = comComposto(COMPOSTO);
+    expect(composto.partes.get('pneuDeBorracha').children).toHaveLength(2);
+    expect(new Set(composto.partes.get('pneuDeBorracha').children.map((g) => g.material.roughness)).size).toBe(1);
+    expect(retrato(composto)).toEqual(retrato(adaptarThree(malha(), { materiais: MATERIAIS })));
+  });
+
+  it('controle: com a região trocada (as marcações na lateral) o pneu deixa de coincidir', () => {
+    const trocado = { ...COMPOSTO, relevo: [{ ...COMPOSTO.relevo[0], regiao: { lado: 'lateral' } }, COMPOSTO.relevo[1]] };
+    expect(retrato(comComposto(trocado))).not.toEqual(retrato(adaptarThree(malha(), { materiais: MATERIAIS })));
+  });
+
   it('só o material com relevo ganha uv e mapas; os outros seguem sem coordenada de textura', () => {
     const { partes } = adaptarThree(malha(), { materiais: MATERIAIS });
     const malhaDe = (nome, i = 0) => partes.get(nome).children[i];

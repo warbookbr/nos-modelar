@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { anguloDoCanto, chaveDoCantoLiso, fatorDaFaceLisa, normalLisaDoCanto } from '../../procedural/nucleo/liso-por-angulo.js';
 import { normalizarMaterial, normalizarMateriais } from './material-da-receita.js';
-import { coordenadasDeTextura, caixaDaParte, medidasDaProjecao } from './coordenada-de-textura.js';
+import { coordenadasDeTextura, caixaDaParte, itensDaRegiao, medidasDaProjecao } from './coordenada-de-textura.js';
 import { gerarMapaDeFlocos, gerarMapasDoRelevo, metrosPorTileDoRelevo, METROS_POR_TILE_DOS_FLOCOS } from '../../modulos/textura/src/mapas.js';
 import { triangularConvexa, triangularSemDegenerado } from '../../procedural/nucleo/triangulacao-face.js';
 
@@ -508,6 +508,50 @@ function gruposDeTriangulacao(neutro) {
   return chaveDe;
 }
 
+/* O RELEVO COMPOSTO (`relevo` em lista, cada item com a sua região; o contrato está em `material-da-receita.js`). O lote de um
+   material composto se parte em um lote por item, com os triângulos das faces que a região do item pega (`itensDaRegiao`, por face,
+   medida na parte inteira), e cada lote leva a declaração com o relevo daquele item só, sem a região: o mapa, a projeção e a
+   coordenada de textura saem como os de um material de relevo simples. As faces que nenhum item pega ficam num lote sem relevo.
+   Os lotes saem na ordem da menor face de cada um, a mesma em que dois materiais separados sairiam. O material de relevo simples
+   passa sem mudança. */
+function separarRelevoComposto(lotes) {
+  if (!lotes.some((l) => Array.isArray(l.material.declarado.relevo))) return lotes;
+  const posicoesDaParte = new Map();
+  for (const lote of lotes) {
+    if (!posicoesDaParte.has(lote.parte)) posicoesDaParte.set(lote.parte, []);
+    posicoesDaParte.get(lote.parte).push(lote.posicoes);
+  }
+  const saida = [];
+  for (const lote of lotes) {
+    const lista = lote.material.declarado.relevo;
+    if (!Array.isArray(lista)) { saida.push(lote); continue; }
+    const precisaDaParte = lista.some((r) => r.regiao?.faixa);
+    const daParte = precisaDaParte ? posicoesDaParte.get(lote.parte).flat() : lote.posicoes;
+    const faceDoTriangulo = lote.origens.filter((_, i) => i % 3 === 0);
+    const itens = itensDaRegiao(lote.posicoes, faceDoTriangulo, lista, daParte);
+    const porItem = new Map();
+    for (let t = 0; t < itens.length; t += 1) {
+      const i = itens[t];
+      let sub = porItem.get(i);
+      if (!sub) {
+        const relevo = i < 0 ? null : (({ regiao, ...r }) => Object.freeze(r))(lista[i]);
+        sub = {
+          parte: lote.parte,
+          material: { ...lote.material, declarado: Object.freeze({ ...lote.material.declarado, relevo }) },
+          posicoes: [], normais: [], origens: [], vertices: [], faces: [], primeira: faceDoTriangulo[t],
+        };
+        porItem.set(i, sub);
+      }
+      for (let k = t * 9; k < t * 9 + 9; k += 1) { sub.posicoes.push(lote.posicoes[k]); sub.normais.push(lote.normais[k]); }
+      for (let c = t * 3; c < t * 3 + 3; c += 1) { sub.origens.push(lote.origens[c]); sub.vertices.push(lote.vertices[c]); }
+      if (sub.faces[sub.faces.length - 1] !== faceDoTriangulo[t]) sub.faces.push(faceDoTriangulo[t]);
+    }
+    const subs = [...porItem.values()].sort((a, b) => a.primeira - b.primeira);
+    for (const sub of subs) { delete sub.primeira; saida.push(sub); }
+  }
+  return saida;
+}
+
 /** A memória do adaptador para a página que vive entre as capturas: a malha triangulada de cada grupo de partes, pela chave. */
 export function criarMemoriaDoAdaptador() {
   return { grupos: new Map(), feitos: 0, guardados: 0 };
@@ -572,16 +616,18 @@ export function adaptarThree(neutro, { materiais = {}, nome = 'peca-procedural',
     lote.faces.push(face.id);
   }
 
+  const lotes = separarRelevoComposto([...grupos.values()]);
+
   /* a caixa da parte inteira (todas as malhas dela), para a projeção cilíndrica de duas malhas da mesma parte coincidir */
   const posicoesDaParte = new Map();
-  for (const lote of grupos.values()) {
+  for (const lote of lotes) {
     if (!pedeMapas(lote.material.declarado)) continue;
     if (!posicoesDaParte.has(lote.parte)) posicoesDaParte.set(lote.parte, []);
     posicoesDaParte.get(lote.parte).push(lote.posicoes);
   }
 
   const partes = new Map();
-  for (const lote of grupos.values()) {
+  for (const lote of lotes) {
     let grupoParte = partes.get(lote.parte);
     if (!grupoParte) {
       grupoParte = new THREE.Group();
@@ -653,7 +699,7 @@ export function adaptarThree(neutro, { materiais = {}, nome = 'peca-procedural',
     estatisticas: {
       verticesNeutros: neutro.V.size,
       facesNeutras: neutro.F.size,
-      triangulos: [...grupos.values()].reduce((total, lote) => total + lote.posicoes.length / 9, 0),
+      triangulos: lotes.reduce((total, lote) => total + lote.posicoes.length / 9, 0),
       partes: partes.size,
       facesSemParte: facesSemParte.length,
     },

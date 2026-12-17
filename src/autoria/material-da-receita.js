@@ -98,6 +98,54 @@ export const TIPOS_DE_RELEVO = Object.freeze(Object.keys(RELEVOS));
 
 const CAMPOS_DO_RELEVO = Object.freeze(['tipo', 'escala', 'intensidade', 'projecao', 'eixo', 'desenho']);
 
+/* O RELEVO COMPOSTO é uma lista de relevos, cada um com a `regiao` da parte que ele cobre, para um só material levar dois desenhos
+   (a banda e as letras do pneu). A região é medida no `eixo` do próprio item, por face: `lado` 'tampa' pega a face cuja normal fica
+   quase paralela ao eixo (|n·eixo| > 0,8, o mesmo limite da projeção cilíndrica) e 'lateral' a demais; `faixa` [de, até] pega a face
+   cujo centro cai nessa fração da extensão da parte ao longo do eixo (0 é o mínimo, 1 o máximo; de incluso, até excluso, e o 1
+   incluso). Com os dois, valem juntos. Cada face fica com o PRIMEIRO item da lista que a pega; só o último item pode vir sem
+   região, e então pega o resto. A face que nenhum item pega fica sem relevo. */
+export const LADOS_DA_REGIAO = Object.freeze(['tampa', 'lateral']);
+const CAMPOS_DA_REGIAO = Object.freeze(['lado', 'faixa']);
+export const MAXIMO_DE_RELEVOS = 8;
+
+function regiaoNormalizada(nome, campo, valor) {
+  if (!valor || typeof valor !== 'object' || Array.isArray(valor)) {
+    throw recusa(nome, campo, `precisa ser objeto { lado?, faixa? } (recebido ${dizer(valor)}).`);
+  }
+  for (const chave of Object.keys(valor)) {
+    if (!CAMPOS_DA_REGIAO.includes(chave)) throw recusa(nome, `${campo}.${chave}`, `desconhecido. Aceitos em regiao: ${CAMPOS_DA_REGIAO.join(', ')}.`);
+  }
+  if (valor.lado === undefined && valor.faixa === undefined) throw recusa(nome, campo, 'precisa declarar lado, faixa ou os dois.');
+  const saida = {};
+  if (valor.lado !== undefined) {
+    if (!LADOS_DA_REGIAO.includes(valor.lado)) throw recusa(nome, `${campo}.lado`, `precisa ser um de ${LADOS_DA_REGIAO.join(', ')} (recebido ${dizer(valor.lado)}).`);
+    saida.lado = valor.lado;
+  }
+  if (valor.faixa !== undefined) {
+    const f = valor.faixa;
+    const ok = Array.isArray(f) && f.length === 2 && f.every((x) => typeof x === 'number' && Number.isFinite(x) && x >= 0 && x <= 1) && f[0] < f[1];
+    if (!ok) throw recusa(nome, `${campo}.faixa`, `precisa ser [de, até] com 0 <= de < até <= 1 (recebido ${JSON.stringify(f)}).`);
+    saida.faixa = Object.freeze([Object.is(f[0], -0) ? 0 : f[0], f[1]]);
+  }
+  return Object.freeze(saida);
+}
+
+function relevoComposto(nome, lista) {
+  if (lista.length === 0 || lista.length > MAXIMO_DE_RELEVOS) {
+    throw recusa(nome, 'relevo', `composto precisa ter de 1 a ${MAXIMO_DE_RELEVOS} itens (recebido ${lista.length}).`);
+  }
+  return Object.freeze(lista.map((item, i) => {
+    const campo = `relevo[${i}]`;
+    if (!item || typeof item !== 'object' || Array.isArray(item)) throw recusa(nome, campo, `precisa ser objeto (recebido ${dizer(item)}).`);
+    const { regiao, ...resto } = item;
+    if (regiao === undefined && i < lista.length - 1) {
+      throw recusa(nome, `${campo}.regiao`, 'falta: só o último item do relevo composto pode vir sem região (ele pega o resto da parte).');
+    }
+    const simples = relevoNormalizado(nome, resto, campo);
+    return Object.freeze(regiao === undefined ? { ...simples } : { ...simples, regiao: regiaoNormalizada(nome, `${campo}.regiao`, regiao) });
+  }));
+}
+
 const dizer = (v) => (typeof v === 'string' ? JSON.stringify(v) : String(v));
 
 function recusa(nome, campo, motivo) {
@@ -114,33 +162,34 @@ function numeroNaFaixa(nome, campo, valor, spec) {
   return Object.is(valor, -0) ? 0 : valor;
 }
 
-function relevoNormalizado(nome, valor) {
+function relevoNormalizado(nome, valor, campo = 'relevo') {
+  if (campo === 'relevo' && Array.isArray(valor)) return relevoComposto(nome, valor);
   if (!valor || typeof valor !== 'object' || Array.isArray(valor)) {
-    throw recusa(nome, 'relevo', `precisa ser objeto { tipo, escala?, intensidade?, projecao?, eixo?, desenho? } (recebido ${dizer(valor)}).`);
+    throw recusa(nome, campo, `precisa ser objeto { tipo, escala?, intensidade?, projecao?, eixo?, desenho? } ou lista deles com regiao (recebido ${dizer(valor)}).`);
   }
   for (const chave of Object.keys(valor)) {
     if (!CAMPOS_DO_RELEVO.includes(chave)) {
-      throw recusa(nome, `relevo.${chave}`, `desconhecido. Aceitos em relevo: ${CAMPOS_DO_RELEVO.join(', ')}.`);
+      throw recusa(nome, `${campo}.${chave}`, `desconhecido. Aceitos em relevo: ${CAMPOS_DO_RELEVO.join(', ')}.`);
     }
   }
   if (!TIPOS_DE_RELEVO.includes(valor.tipo)) {
-    throw recusa(nome, 'relevo.tipo', `precisa ser um de ${TIPOS_DE_RELEVO.join(', ')} (recebido ${dizer(valor.tipo)}).`);
+    throw recusa(nome, `${campo}.tipo`, `precisa ser um de ${TIPOS_DE_RELEVO.join(', ')} (recebido ${dizer(valor.tipo)}).`);
   }
   const spec = RELEVOS[valor.tipo];
-  const escala = valor.escala === undefined ? spec.escala.padrao : numeroNaFaixa(nome, 'relevo.escala', valor.escala, spec.escala);
+  const escala = valor.escala === undefined ? spec.escala.padrao : numeroNaFaixa(nome, `${campo}.escala`, valor.escala, spec.escala);
   const intensidade = valor.intensidade === undefined
     ? spec.intensidade.padrao
-    : numeroNaFaixa(nome, 'relevo.intensidade', valor.intensidade, spec.intensidade);
+    : numeroNaFaixa(nome, `${campo}.intensidade`, valor.intensidade, spec.intensidade);
   const projecao = valor.projecao === undefined ? spec.projecao : valor.projecao;
-  if (!PROJECOES.includes(projecao)) throw recusa(nome, 'relevo.projecao', `precisa ser um de ${PROJECOES.join(', ')} (recebido ${dizer(valor.projecao)}).`);
+  if (!PROJECOES.includes(projecao)) throw recusa(nome, `${campo}.projecao`, `precisa ser um de ${PROJECOES.join(', ')} (recebido ${dizer(valor.projecao)}).`);
   const eixo = valor.eixo === undefined ? 'y' : valor.eixo;
-  if (!EIXOS_DA_PROJECAO.includes(eixo)) throw recusa(nome, 'relevo.eixo', `precisa ser um de ${EIXOS_DA_PROJECAO.join(', ')} (recebido ${dizer(valor.eixo)}).`);
+  if (!EIXOS_DA_PROJECAO.includes(eixo)) throw recusa(nome, `${campo}.eixo`, `precisa ser um de ${EIXOS_DA_PROJECAO.join(', ')} (recebido ${dizer(valor.eixo)}).`);
   const saida = { tipo: valor.tipo, escala, intensidade, projecao, eixo };
   if (valor.tipo === 'bandaDeRodagem') {
     saida.desenho = valor.desenho === undefined ? 'costelas' : valor.desenho;
-    if (!DESENHOS_DA_BANDA.includes(saida.desenho)) throw recusa(nome, 'relevo.desenho', `precisa ser um de ${DESENHOS_DA_BANDA.join(', ')} (recebido ${dizer(valor.desenho)}).`);
+    if (!DESENHOS_DA_BANDA.includes(saida.desenho)) throw recusa(nome, `${campo}.desenho`, `precisa ser um de ${DESENHOS_DA_BANDA.join(', ')} (recebido ${dizer(valor.desenho)}).`);
   } else if (valor.desenho !== undefined) {
-    throw recusa(nome, 'relevo.desenho', `só existe no relevo bandaDeRodagem (o relevo é ${valor.tipo}).`);
+    throw recusa(nome, `${campo}.desenho`, `só existe no relevo bandaDeRodagem (o relevo é ${valor.tipo}).`);
   }
   return Object.freeze(saida);
 }

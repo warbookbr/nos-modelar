@@ -171,3 +171,70 @@ export function coordenadasDeTextura(posicoes, relevo, metrosPorTile, parte = {}
   }
   return saida;
 }
+
+/** A extensão, ao longo do eixo, de uma lista de posições: { min, max } (o que a `faixa` da região mede). */
+export function extensaoNoEixo(posicoes, eixo = 'y') {
+  const a = INDICE[eixo];
+  let min = Infinity; let max = -Infinity;
+  for (let i = a; i < posicoes.length; i += 3) { if (posicoes[i] < min) min = posicoes[i]; if (posicoes[i] > max) max = posicoes[i]; }
+  return { min, max };
+}
+
+/* A REGIÃO DO RELEVO COMPOSTO (`material-da-receita.js` diz o contrato). A decisão é por FACE, para a face não se partir entre dois
+   mapas: a normal da face é a soma das normais dos triângulos dela pesadas pela área, e o centro dela é a média dos centros pesada
+   pela área. Cada face fica com o primeiro item cuja região a pega, ou -1 quando nenhum pega. */
+function faceNaRegiao(regiao, eixo, normal, centro, extensao) {
+  if (!regiao) return true;
+  const a = INDICE[eixo];
+  if (regiao.lado) {
+    const axial = Math.abs(normal[a]) > LIMITE_AXIAL;
+    if ((regiao.lado === 'tampa') !== axial) return false;
+  }
+  if (regiao.faixa) {
+    const { min, max } = extensao[eixo];
+    const t = max > min ? (centro[a] - min) / (max - min) : 0;
+    const [de, ate] = regiao.faixa;
+    if (t < de || (ate < 1 ? t >= ate : t > ate)) return false;
+  }
+  return true;
+}
+
+/**
+ * O item do relevo composto de cada triângulo, decidido por face.
+ * @param {ArrayLike<number>} posicoes triângulos não indexados, x y z em metro
+ * @param {ArrayLike<number>} faceDoTriangulo o id da face de origem de cada triângulo
+ * @param {Array<{eixo: string, regiao?: object}>} relevos a lista normalizada
+ * @param {ArrayLike<number>} [posicoesDaParte] as posições da parte inteira, para a `faixa` (sem ela, as da própria lista)
+ * @returns {Int32Array} o índice do item por triângulo, ou -1
+ */
+export function itensDaRegiao(posicoes, faceDoTriangulo, relevos, posicoesDaParte = posicoes) {
+  const nTri = posicoes.length / 9;
+  const extensao = {};
+  for (const r of relevos) if (r.regiao?.faixa && !extensao[r.eixo]) extensao[r.eixo] = extensaoNoEixo(posicoesDaParte, r.eixo);
+  const porFace = new Map();
+  for (let t = 0; t < nTri; t += 1) {
+    const o = t * 9;
+    const ux = posicoes[o + 3] - posicoes[o]; const uy = posicoes[o + 4] - posicoes[o + 1]; const uz = posicoes[o + 5] - posicoes[o + 2];
+    const vx = posicoes[o + 6] - posicoes[o]; const vy = posicoes[o + 7] - posicoes[o + 1]; const vz = posicoes[o + 8] - posicoes[o + 2];
+    const n = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx];
+    const area = Math.hypot(n[0], n[1], n[2]);
+    const id = faceDoTriangulo[t];
+    let f = porFace.get(id);
+    if (!f) { f = { n: [0, 0, 0], c: [0, 0, 0], area: 0 }; porFace.set(id, f); }
+    for (let k = 0; k < 3; k += 1) {
+      f.n[k] += n[k];
+      f.c[k] += area * (posicoes[o + k] + posicoes[o + 3 + k] + posicoes[o + 6 + k]) / 3;
+    }
+    f.area += area;
+  }
+  const itemDaFace = new Map();
+  for (const [id, f] of porFace) {
+    const t = Math.hypot(...f.n) || 1;
+    const normal = f.n.map((x) => x / t);
+    const centro = f.c.map((x) => x / (f.area || 1));
+    itemDaFace.set(id, relevos.findIndex((r) => faceNaRegiao(r.regiao, r.eixo ?? 'y', normal, centro, extensao)));
+  }
+  const saida = new Int32Array(nTri);
+  for (let t = 0; t < nTri; t += 1) saida[t] = itemDaFace.get(faceDoTriangulo[t]);
+  return saida;
+}
