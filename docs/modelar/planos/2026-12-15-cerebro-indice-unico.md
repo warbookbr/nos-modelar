@@ -6,7 +6,7 @@
 
 **Núcleo:** não
 
-**Território:** `tools/mapa/indice-do-cerebro.mjs`, `tools/mapa/indice-do-cerebro.test.mjs`, `tools/mapa/roteiros.mjs`, `tools/mapa/roteiros.test.mjs`, `docs/modelar/roteiros/`, `docs/modelar/gerado/indice-do-cerebro.md`, `.claude/skills/`, `.claude/agents/`, `.claude/REGRAS-DOS-AGENTES.md`, `docs/modelar/banco-de-provas/cerebro-indice-2026-12-15/`
+**Território:** `tools/mapa/indice-do-cerebro.mjs`, `tools/mapa/indice-do-cerebro.test.mjs`, `tools/mapa/roteiros.mjs`, `tools/mapa/roteiros.test.mjs`, `docs/modelar/roteiros/`, a página gerada indice-do-cerebro.md em `docs/modelar/gerado/`, `.claude/skills/`, `.claude/agents/`, `.claude/REGRAS-DOS-AGENTES.md`, `docs/modelar/banco-de-provas/cerebro-indice-2026-12-15/`
 
 **Responsável:** sessão que conduz o Cérebro
 
@@ -50,7 +50,7 @@ Um formato de cabeçalho só (YAML no topo, que as skills já usam e o Obsidian 
 
 ## Fatias
 
-1. Formato do cabeçalho e índice gerado: os campos novos no YAML das 10 skills e 6 agentes (sem tocar o corpo), o gerador e a página gerada em `docs/modelar/gerado/indice-do-cerebro.md`; prova pelo gate 2.
+1. Formato do cabeçalho e índice gerado: os campos novos no YAML das 10 skills e 6 agentes (sem tocar o corpo), o gerador e a página gerada indice-do-cerebro.md em `docs/modelar/gerado/`; prova pelo gate 2.
 2. Gate e orçamento condicional: o `cerebro:check` ligado em `tools/gates.mjs`, no `package.json` e no CI, e a conta do corpo da skill no orçamento em `tools/mapa/roteiros.mjs`; prova pelos gates 1 e 3.
 3. Recusa de gate sem número e do fechamento sem devolução, em `tools/mapa/planos.mjs` e `encerrarPlano`. Esses arquivos estão no território do plano ativo de processo e CI, que tem prioridade; a fatia espera ele fechar ou a pessoa ceder o arquivo, e então este plano acrescenta `tools/mapa/planos.mjs` e `tools/mapa/planos.test.mjs` ao território. Prova pelo gate 4.
 
