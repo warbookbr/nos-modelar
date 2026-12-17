@@ -1,6 +1,6 @@
 # Cérebro, plano 1: o índice único das Instruções e do Conhecimento
 
-**Estado:** ativo
+**Estado:** concluído
 
 **Decisão:** "Esse plano esta bem detalhado? Pode ativar ele sim" (por: brigsd, 2026-12-17).
 
@@ -66,4 +66,7 @@ Na fatia 2 o índice virou o gate `cerebro:check`, ligado no `package.json`, em 
 
 ## Fechamento
 
-A preencher.
+Concluído em 2026-12-17. As três fatias entraram: o cabeçalho YAML com os seis campos do índice nas 10 skills e nos 6 agentes (no crítico visual, só o cabeçalho, pela decisão da pessoa), fora da conta das réguas de tamanho e da impressão da calibração; o gerador `tools/mapa/indice-do-cerebro.mjs` e a página gerada, ligados como `npm run cerebro:check` na bateria local e no CI; e as recusas do gate sem número e do fechamento sem devolução em `tools/mapa/planos.mjs`, só para os planos ativados ou concluídos depois de 2026-12-17, pela decisão da pessoa. O gate 1 está nos testes de defeito plantado; o gate 2 mediu 0 de 16 nós fora, contra 9 de 16 antes, com 46 apoios e as duas instruções avulsas no índice; no gate 3 nenhum orçamento subiu; o gate 4 tem teste nos dois sentidos e na data de corte; e o CI ficou verde até a main. Os quatro planos que as regras novas recusariam ficaram como estavam.
+
+Devolução ao Cérebro: `docs/modelar/planos/MODELO.md`, `tools/CLAUDE.md`
+
