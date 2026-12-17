@@ -69,6 +69,8 @@
     "vistas:superficie": "node tools/modelar/vistas-de-superficie.mjs",
     "guarda:referencial": "node tools/modelar/guardas/guarda-referencial.mjs",
     "material": "node tools/modelar/material-da-peca.mjs",
+    "material:opcoes": "node tools/modelar/material-opcoes.mjs",
+    "material:aplicar": "node tools/modelar/material-aplicar.mjs",
     "descrever": "node tools/modelar/descrever-peca.mjs",
     "receita:mapa": "node tools/modelar/mapa-da-receita.mjs",
     "receita:esqueleto": "node tools/modelar/receita-esqueleto.mjs",

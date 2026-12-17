@@ -62,7 +62,9 @@ Quem trabalha chama, com `npm run <comando> -- <argumentos>`; a que não tem com
 | `luz:rasante` | Compara duas malhas (a original e a nova) em luz rasante. |
 | `receita:mapa` | O mapa de uma receita do acervo, para ler só o trecho que se precisa. |
 | `desvio` | Pinta uma peça pela distância, com sinal e em milímetro, a uma superfície lisa ajustada a ela. |
+| `material:aplicar` | Grava na receita a opção de material que a pessoa escolheu numa folha de material:opcoes. |
 | `material` | Imprime tudo que pertence a uma peça e onde está. |
+| `material:opcoes` | A folha de opções de material de uma peça, numa abertura só da bancada. |
 | `node tools/modelar/medir-importar-receita.mjs` | O tempo de importar cada receita e gerar os passos dela, num processo novo. |
 | `modelo:referencia` | A entrada do estudo de modelo de terceiros: estuda uma malha (OBJ, FBX ou glTF) como referência de forma, sem a levar ao repositório, e leva aos passos do grupo (medidas, silhueta, folha, vistas e texturizadas). |
 | `modelo:sobrepor` | Projeta a silhueta ortográfica da malha sobre a prancha ou sobre a imagem de referência calibrada. |

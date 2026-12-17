@@ -996,6 +996,17 @@ export async function olharBancada({
         const daPeca = cacheDeContatos && anterior && anterior.fontes != null && anterior.fontes === fontesAgora ? anterior : null;
         if (daPeca) {
           sessaoDaCaptura = daPeca.arquivo;
+          /* A TROCA NA SESSÃO JÁ ABERTA (fatia 3 do plano da ferramenta de material): cada chamada parte dos materiais da receita
+             como a ativação os gravou, e não da troca anterior; a versão sobe e a página aberta recebe a sessão pela ponte, sem nova
+             carga nem execução, porque o neutro por partes não muda. */
+          if (materiaisDeclarados || daPeca.trocado) {
+            const troca = aplicarMateriaisNaSessao(sessaoDaCaptura, materiaisDeclarados ? lerMateriaisDaCaptura(materiaisDeclarados) : {}, { base: daPeca.materiaisDaReceita });
+            daPeca.trocado = Boolean(materiaisDeclarados);
+            daPeca.versao += 1;
+            if (materiaisDeclarados) registrar(relato, logger, 'stdout', troca.neutroAjustado
+              ? `materiais: ${troca.trocados.join(', ')} trocado(s) sobre a malha da página aberta, sem executar a receita de novo.`
+              : `materiais: ${troca.trocados.join(', ')} trocado(s); ${troca.motivo}`);
+          }
         } else {
           try {
             const ativar = dependencias.ativarReceitaBancada ?? ativarReceitaBancada;
@@ -1008,7 +1019,7 @@ export async function olharBancada({
             varrerSessoesAbandonadas(SESSOES, { emUso: [sessaoDaCaptura, ...[...(compartilhada?.sessoes.values() ?? [])].map((x) => x.arquivo)] });
             const inicioDaAtivacao = performance.now();
             const ativada = await ativar({ alvo: caminhoReceita, raiz: REPO, arquivoDaSessao: sessaoDaCaptura, cache: cacheDeContatos, cachePorPrefixo: cacheDeContatos, ...(compartilhada ? { neutroPorPartes: true } : {}) });
-            if (compartilhada) compartilhada.sessoes.set(peca, { arquivo: sessaoDaCaptura, pares: null, fontes: fontesAgora, versao: (anterior?.versao ?? 0) + 1 });
+            if (compartilhada) compartilhada.sessoes.set(peca, { arquivo: sessaoDaCaptura, pares: null, fontes: fontesAgora, versao: (anterior?.versao ?? 0) + 1, materiaisDaReceita: JSON.parse(readFileSync(sessaoDaCaptura, 'utf8')).receita?.MATERIAIS ?? {}, trocado: Boolean(materiaisDeclarados) });
             for (const aviso of ativada?.avisos ?? []) registrar(relato, logger, 'stderr', `ativação: aviso: ${aviso}`);
             if (logger) logger('info', `Peça '${peca}' ativada na sessão da bancada.`);
             if (materiaisDeclarados) {
@@ -1825,10 +1836,11 @@ export function lerMateriaisDaCaptura(caminho, { raiz = REPO } = {}) {
  * substitui a declaração inteira e passa pelo normalizador; nome que a receita não declara é recusado. Devolve
  * `{ trocados, neutroAjustado, motivo? }`.
  */
-export function aplicarMateriaisNaSessao(arquivoDaSessao, materiais, { raiz = REPO } = {}) {
+export function aplicarMateriaisNaSessao(arquivoDaSessao, materiais, { raiz = REPO, base = null } = {}) {
   const payload = JSON.parse(readFileSync(arquivoDaSessao, 'utf8'));
   const receita = payload.receita ?? {};
-  const declarados = receita.MATERIAIS ?? {};
+  /* `base`: os materiais da receita como a ativação os gravou, para a troca seguinte na mesma sessão não herdar a anterior */
+  const declarados = base ?? receita.MATERIAIS ?? {};
   const trocados = Object.keys(materiais);
   for (const nome of trocados) {
     if (!Object.hasOwn(declarados, nome)) throw new ErroDeUso(`--materiais: '${nome}' não é material da receita; os declarados são ${Object.keys(declarados).join(', ') || 'nenhum'}.`);

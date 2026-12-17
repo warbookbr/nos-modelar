@@ -43,6 +43,21 @@ describe('--materiais sobre a malha da ativação', () => {
     expect(abrirNaPagina(arquivo).origemDoNeutro.origem).toBe('gravado');
   }, 120_000);
 
+  it('trocas seguidas na mesma sessão partem da receita com base, e a página segue sem executar', async () => {
+    const arquivo = await ativar('seguidas', { neutroPorPartes: true });
+    const base = JSON.parse(readFileSync(arquivo, 'utf8')).receita.MATERIAIS;
+    aplicarMateriaisNaSessao(arquivo, { vidro: { cor: '#203040' }, tintaComVerniz: { cor: '#c03020' } }, { raiz: RAIZ, base });
+    expect(aplicarMateriaisNaSessao(arquivo, { vidro: { cor: '#405060' } }, { raiz: RAIZ, base }).neutroAjustado).toBe(true);
+    const materiais = JSON.parse(readFileSync(arquivo, 'utf8')).receita.MATERIAIS;
+    expect(materiais.vidro).toEqual({ cor: '#405060' });
+    expect(materiais.tintaComVerniz).toEqual(base.tintaComVerniz);
+    expect(abrirNaPagina(arquivo).origemDoNeutro.origem).toBe('gravado');
+    /* controle: sem a base, a segunda troca herda a tinta da primeira */
+    aplicarMateriaisNaSessao(arquivo, { tintaComVerniz: { cor: '#c03020' } }, { raiz: RAIZ });
+    aplicarMateriaisNaSessao(arquivo, { vidro: { cor: '#102030' } }, { raiz: RAIZ });
+    expect(JSON.parse(readFileSync(arquivo, 'utf8')).receita.MATERIAIS.tintaComVerniz).toEqual({ cor: '#c03020' });
+  }, 120_000);
+
   it('o material da própria receita não muda byte nenhum da sessão nem do neutro', async () => {
     const arquivo = await ativar('igual');
     const payload = JSON.parse(readFileSync(arquivo, 'utf8'));
