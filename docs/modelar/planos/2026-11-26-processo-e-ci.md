@@ -1,6 +1,6 @@
 # Processo e CI: o envio entra na main sem vermelho falso, e as regras de texto viram régua
 
-**Estado:** ativo
+**Estado:** concluído
 
 **Núcleo:** não
 
@@ -100,3 +100,5 @@ O tempo do CI antes e depois da separação por risco, lido pela API (`actions/r
 A revisão adversarial final apontou que o código compartilhado das famílias (259 arquivos com os das extensões, como a geometria da mola) contava como envio sem risco, e a pessoa decidiu: "Sim, pode incluir o código das famílias" (por: brigsd, 2026-12-17). `procedural/familias/` inteiro passou a contar como formato salvo em `tools/gates/risco.mjs`, com teste; e logo depois as extensões, `procedural/extensoes/`: "Sim, pode incluir as extensões também" (por: brigsd, 2026-12-17).
 
 ## Fechamento
+
+Concluído em 2026-12-17. As seis fatias entraram: o limite de planos com o campo Núcleo e o `--ajuda` do mapa; o navegador em cache e o teto de tempo como aviso no CI, inclusive o do custo de importar a receita; a junção que tenta de novo e o mapa fora do caminho dos conflitos; a conferência do território e as réguas de texto; o link trocado pelo encerramento aceito como gerado; e a separação por risco, em que `npm run gates` roda só as conferências rápidas (3 a 4 s, contra mais de 600 s) quando o envio não toca o núcleo nem o formato salvo, que pelas decisões da pessoa são as receitas, as montagens, os schemas de pacote, o contrato gerado e o código das famílias e das extensões. O gate de saída 1 está nos testes de cada mudança, nos dois sentidos. O gate de saída 2 fechou com dez envios seguidos sem vermelho falso, de cc33e4b33 a 30bc2a934, contados no [banco de provas](../banco-de-provas/processo-e-ci-2026-11-26/README.md). No gate 3, a revisão adversarial final não deixou bloqueio (o achado do código de família virou decisão da pessoa, o da pendência no backlog estava lá, e o tempo do CI foi medido); o CI ficou verde, e a bateria inteira local deu 32 de 38 verdes e 5 ao CI, com um só vermelho, o custo de importar a lataria do carro quadrado (23,2 s contra 12 s nesta máquina), que a pessoa mandou anotar como pendência do carro no `BACKLOG.md` e que no CI só avisa. A guarda da peça comum lenta do `acervo-real` também ficou no backlog. A pessoa criou em 2026-12-17 a regra de proteção da main no GitHub, e a junção automática passa por ela.

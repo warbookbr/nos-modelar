@@ -4,12 +4,11 @@
 
 **Planos ativos:**
 
-1. [processo e CI](2026-11-26-processo-e-ci.md). Território: `.github/workflows/`, `tools/gates.mjs`, `tools/mapa/planos.mjs`, `tools/mapa/mapa.mjs`, `docs/MAPA.md`, `tools/reguas-de-texto/` e os testes. O envio sem vermelho falso, as regras de texto como régua e o limite de planos de núcleo.
-2. [robô humanoide](2026-11-14-modelagem-de-robo.md). Território: o robô e o esqueleto.
-3. [Cérebro, o índice único](2026-12-15-cerebro-indice-unico.md). Território: o gerador e o gate do índice em `tools/mapa/`, `roteiros.mjs`, os roteiros, o cabeçalho das skills e dos agentes. A fatia que muda `planos.mjs` espera o plano de processo e CI.
-4. [material com transparência](2026-12-14-material-com-transparencia.md). Território: a conferência da paleta no exportador, a paleta do jogo, a fixture transparente e o adaptador da bancada. A opacidade na paleta, a revisão sem profundidade nem sombra e a regra de uso com teto de camadas.
-5. [ferramenta de material](2026-11-08-ferramenta-de-material.md). Território: o normalizador de material, a textura, o cache da bancada, a captura e os comandos novos de material. Espera o plano da transparência para tocar o adaptador da bancada.
-6. [vistas de revisão e corte](2026-12-14-vistas-de-revisao-e-corte.md), de núcleo. Território: a operação de corte por plano e o registro do núcleo, a ferramenta de prancha de revisão e as fixtures. As pranchas repetíveis com câmera e escala gravadas e o corte de peça por plano.
+1. [robô humanoide](2026-11-14-modelagem-de-robo.md). Território: o robô e o esqueleto.
+2. [Cérebro, o índice único](2026-12-15-cerebro-indice-unico.md). Território: o gerador e o gate do índice em `tools/mapa/`, `roteiros.mjs`, os roteiros, o cabeçalho das skills e dos agentes. A fatia que muda `planos.mjs` ficou livre com o fechamento do plano de processo e CI.
+3. [material com transparência](2026-12-14-material-com-transparencia.md). Território: a conferência da paleta no exportador, a paleta do jogo, a fixture transparente e o adaptador da bancada. A opacidade na paleta, a revisão sem profundidade nem sombra e a regra de uso com teto de camadas.
+4. [ferramenta de material](2026-11-08-ferramenta-de-material.md). Território: o normalizador de material, a textura, o cache da bancada, a captura e os comandos novos de material. Espera o plano da transparência para tocar o adaptador da bancada.
+5. [vistas de revisão e corte](2026-12-14-vistas-de-revisao-e-corte.md), de núcleo. Território: a operação de corte por plano e o registro do núcleo, a ferramenta de prancha de revisão e as fixtures. As pranchas repetíveis com câmera e escala gravadas e o corte de peça por plano.
 
 A lista está em ordem de prioridade. A ordem desempata quando dois planos precisam do mesmo arquivo: o de menor prioridade espera ou pede à pessoa que mude o território.
 
