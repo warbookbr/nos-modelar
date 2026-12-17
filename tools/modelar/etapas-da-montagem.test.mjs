@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { registrarRodada } from '../../src/autoria/laco-de-modelagem.js';
 import { ErroEtapaDeConstrucao } from '../../src/autoria/etapas-de-construcao.js';
-import { arquivoDoRegistro, auditarEtapas, comoCLI, descreverAuditoria, estadoDasEtapas, fixar, gravarRegistro, medirAgora, montagemAteAGeometria, olharEtapas, reabrir, registroComEstado } from './etapas-da-montagem.mjs';
+import { arquivoDoRegistro, auditarEtapas, comoCLI, descreverAuditoria, estadoDasEtapas, fixar, gravarRegistro, medirAgora, montagemAteAGeometria, olharEtapas, reabrir, registroComEstado, valorDaOpcao } from './etapas-da-montagem.mjs';
 import { aceitesDasEtapas } from './custo-por-peca.mjs';
 import { etapaQueEspera } from './guardas/guarda-acervo.mjs';
 import { estadoDoObjeto } from './objeto.mjs';
@@ -1245,3 +1245,11 @@ describe('o registro da versão 3 pelos comandos', () => {
   });
 });
 
+
+describe('opções da linha de comando', () => {
+  it('lê o valor com igual, e a vista traseira pedida assim não some', () => {
+    expect(valorDaOpcao(['m.json', '--olhar', '--vistas=frontal,traseira'], '--vistas')).toBe('frontal,traseira');
+    expect(valorDaOpcao(['m.json', '--olhar', '--vistas', 'frontal,traseira'], '--vistas')).toBe('frontal,traseira');
+    expect(valorDaOpcao(['m.json', '--olhar'], '--vistas')).toBeUndefined();
+  });
+});

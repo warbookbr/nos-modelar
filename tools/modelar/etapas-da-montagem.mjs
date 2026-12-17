@@ -514,11 +514,20 @@ export function gravarRegistro(arquivoMontagem, registro) {
   return true;
 }
 
+/* O valor de uma opção nas duas formas, `--vistas frontal` e `--vistas=frontal`. A segunda era ignorada em silêncio: `--olhar
+   --vistas=frontal,traseira` desenhava as três vistas padrão e a traseira sumia sem aviso. */
+export function valorDaOpcao(argv, nome) {
+  const comIgual = argv.find((a) => a.startsWith(`${nome}=`));
+  if (comIgual !== undefined) return comIgual.slice(nome.length + 1);
+  const i = argv.indexOf(nome);
+  return i >= 0 ? argv[i + 1] : undefined;
+}
+
 export async function comoCLI(argv) {
   const arquivo = argv.find((a) => !a.startsWith('--') && a.endsWith('.json'));
   if (!arquivo) return { codigo: 1, texto: 'diga a montagem: etapas-da-montagem.mjs <montagem.json> [--fixar <instância> --por <quem>]' };
   const caminho = resolve(arquivo);
-  const valor = (nome) => { const i = argv.indexOf(nome); return i >= 0 ? argv[i + 1] : undefined; };
+  const valor = (nome) => valorDaOpcao(argv, nome);
   if (argv.includes('--auditar')) {
     const auditoria = await auditarEtapas(caminho);
     return { codigo: auditoria.codigo, texto: argv.includes('--json') ? JSON.stringify(auditoria, null, 2) : descreverAuditoria(auditoria), saida: true };

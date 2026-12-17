@@ -7,6 +7,9 @@ import { resolverMontagemPersistida } from '../../src/autoria/resolver-montagem-
 import { lerArgumentos } from './argumentos.mjs';
 import { capturarMontagem } from './capturar-montagem.mjs';
 import { criarDiretorioConfinado, verificarCaminhoConfinado } from './caminho-confinado.mjs';
+import { importarReceita, receitaDoModulo } from './importar-receita.mjs';
+import { pecaResolvidaComParametros } from './peca-com-parametros.mjs';
+import { resolverCaminhoReceita } from './resolver-caminho-receita.mjs';
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const args = lerArgumentos(process.argv.slice(2), {
@@ -28,9 +31,22 @@ const ler = (caminho, raiz) => {
   verificarCaminhoConfinado(caminho, { raiz });
   return JSON.parse(readFileSync(caminho, 'utf8'));
 };
+/* A peça sem JSON resolvido em --raiz-pecas é a peça por receita da montagem
+   v5 (`empilhadeira/carcaca`): a receita do nome é executada, como em
+   `descrever:montagem:persistida`. Sem JSON nem receita, a recusa é a da leitura. */
+const receitas = new Map();
+const receitaDe = async (ref) => {
+  if (!receitas.has(ref)) receitas.set(ref, receitaDoModulo(await importarReceita(resolverCaminhoReceita(ref))));
+  return receitas.get(ref);
+};
 const resolvida = await resolverMontagemPersistida(ler(arquivo, raizMontagens), {
   carregarMontagem: async (ref) => ler(resolve(raizMontagens, `${ref}.json`), raizMontagens),
-  carregarPeca: async (ref) => ler(resolve(raizPecas, `${ref}.json`), raizPecas),
+  carregarPeca: async (ref) => {
+    const json = resolve(raizPecas, `${ref}.json`);
+    if (existsSync(json)) return ler(json, raizPecas);
+    return pecaResolvidaComParametros(ref, await receitaDe(ref));
+  },
+  carregarPecaComParametros: async (ref, parametros) => pecaResolvidaComParametros(ref, await receitaDe(ref), parametros),
 });
 const caminho = args.opcao('caminho')?.split('/').filter(Boolean) ?? [];
 const vistas = (args.opcao('vistas') ?? 'isometrica,direita').split(',').filter(Boolean);

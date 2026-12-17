@@ -8,16 +8,23 @@
  * 2. Paralelismo angular das normais (detectando cortes inclinados e cunhas);
  * 3. Coplanaridade e selagem das interfaces de marcenaria e mecânica.
  */
-import { readdirSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { lerArgumentos } from './argumentos.mjs';
 import { executarReceita } from '../../src/autoria/executar-receita.js';
 import { importarReceita, receitaDoModulo } from './importar-receita.mjs';
+import { resolverCaminhoReceita } from './resolver-caminho-receita.mjs';
 
-const HERE = dirname(fileURLToPath(import.meta.url));
-const REPO = resolve(HERE, '../..');
-const PECAS = join(REPO, 'procedural/pecas');
+/* O alvo é um arquivo que existe, ou um nome de receita resolvido como a
+   montagem o resolve (`empilhadeira/carcaca` acha `partes/carcaca/receita.js`).
+   Antes o nome com barra virava caminho relativo à pasta corrente, e a peça de
+   uma montagem não era achada. */
+export function caminhoDoAlvo(alvo) {
+  const arquivo = resolve(process.cwd(), alvo);
+  if (alvo.endsWith('.js') && existsSync(arquivo)) return arquivo;
+  return resolverCaminhoReceita(alvo);
+}
 
 function calcularNormal(vs, V) {
   if (vs.length < 3) return [0, 1, 0];
@@ -94,7 +101,9 @@ export function analisarJuntas(neutro, { filtroEntre = null } = {}) {
             if (dist < menorDist) {
               menorDist = dist;
               const anguloOposicao = Math.acos(Math.max(-1, Math.min(1, -dot))) * (180 / Math.PI);
-              const vaoNormal = Math.abs((cb[0] - ca[0]) * na[0] + (cb[1] - ca[1]) * na[1] + (cb[2] - ca[2]) * na[2]);
+              /* Vão com sinal, ao longo da normal de saída da face de A: positivo é folga, negativo é a face de B
+                 dentro de A. O valor absoluto dava SELADA a uma penetração de até 1,5 mm. */
+              const vaoNormal = (cb[0] - ca[0]) * na[0] + (cb[1] - ca[1]) * na[1] + (cb[2] - ca[2]) * na[2];
 
               melhorEncontro = {
                 parteA,
@@ -114,6 +123,8 @@ export function analisarJuntas(neutro, { filtroEntre = null } = {}) {
         let status = '✓ SELADA (FLUSH)';
         if (melhorEncontro.anguloDesvioGraus > 8.0) {
           status = '⚠ CUNHA / DESALINHADA';
+        } else if (melhorEncontro.vaoMm < -0.01) {
+          status = '⚠ PENETRAÇÃO';
         } else if (melhorEncontro.vaoMm > 1.5) {
           status = '⚠ FRESTA VISÍVEL';
         }
@@ -139,9 +150,7 @@ export async function conferirJuntasCli(args = process.argv.slice(2)) {
   }
 
   const alvo = lido.posicional;
-  let caminho = alvo.endsWith('.js') || alvo.includes('/') || alvo.includes('\\')
-    ? resolve(process.cwd(), alvo)
-    : join(PECAS, `${alvo}.js`);
+  const caminho = caminhoDoAlvo(alvo);
 
   const mod = await importarReceita(caminho);
   const receita = receitaDoModulo(mod);
@@ -186,7 +195,7 @@ export async function conferirJuntasCli(args = process.argv.slice(2)) {
 
   console.log('');
   if (temProblema && lido.bandeira('estrito')) {
-    console.error('Falha em --estrito: foram encontradas juntas com fresta ou desvio angular.');
+    console.error('Falha em --estrito: foram encontradas juntas com fresta, penetração ou desvio angular.');
     return 1;
   }
 

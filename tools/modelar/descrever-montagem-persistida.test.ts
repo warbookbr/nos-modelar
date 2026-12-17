@@ -177,3 +177,18 @@ describe('o veredito da montagem sai no código de saída', () => {
     expect(JSON.parse(r.stdout).veredito).toMatchObject({ aplicado: false });
   });
 });
+
+describe('descrever:montagem:persistida — peça por receita', () => {
+  /* A montagem v5 cita peças pelo nome da receita, e não há JSON resolvido
+     delas em --raiz-pecas. Antes a referência saía ausente; agora a receita do
+     nome é executada, como o resolvedor das etapas faz. */
+  it('descreve a montagem cuja peça só existe como receita', () => {
+    const temp = temporario();
+    const arquivo = join(temp.montagens, 'receita.json');
+    writeFileSync(arquivo, JSON.stringify(montagemComPeca('peca-c01')));
+    const saida = correr([`--arquivo=${arquivo}`, `--raiz-montagens=${temp.montagens}`, `--raiz-pecas=${temp.pecas}`]);
+    expect(saida.stderr).toBe('');
+    expect(saida.codigo).toBe(0);
+    expect(JSON.parse(saida.stdout).instancias[0].alvo.ref).toBe('peca-c01');
+  });
+});

@@ -7,6 +7,9 @@ import { auditarIntersecoesMontagem } from '../../src/autoria/auditar-intersecoe
 import { resolverMontagemPersistida } from '../../src/autoria/resolver-montagem-persistida.js';
 import { lerArgumentos } from './argumentos.mjs';
 import { verificarCaminhoConfinado } from './caminho-confinado.mjs';
+import { importarReceita, receitaDoModulo } from './importar-receita.mjs';
+import { pecaResolvidaComParametros } from './peca-com-parametros.mjs';
+import { resolverCaminhoReceita } from './resolver-caminho-receita.mjs';
 
 class ErroEntradaContexto extends Error {
   constructor(codigo, campo, mensagem, acao) {
@@ -100,8 +103,31 @@ try {
   const arquivo = resolve(exigir(argumentos.opcao('arquivo'), 'arquivo'));
   const raiz = lerJsonConfinado(arquivo, raizMontagens, 'arquivo');
   const carregarMontagem = async (ref) => lerJsonConfinado(resolve(raizMontagens, `${ref}.json`), raizMontagens, 'raiz-montagens');
-  const carregarPeca = async (ref) => lerJsonConfinado(resolve(raizPecas, `${ref}.json`), raizPecas, 'raiz-pecas');
-  const resolvida = await resolverMontagemPersistida(raiz, { carregarPeca, carregarMontagem });
+  /* A PEÇA POR RECEITA. A montagem v5 cita a peça pelo nome da receita
+     (`empilhadeira/carcaca`), e não há JSON resolvido dela em --raiz-pecas: a
+     referência saía ausente. Sem o JSON, a receita do nome é executada, como
+     nas etapas da montagem; sem JSON nem receita, a recusa é a de antes. */
+  const receitas = new Map();
+  const receitaDe = async (ref, erroDoJson) => {
+    if (!receitas.has(ref)) {
+      let caminho;
+      try { caminho = resolverCaminhoReceita(ref); } catch { throw erroDoJson; }
+      receitas.set(ref, receitaDoModulo(await importarReceita(caminho)));
+    }
+    return receitas.get(ref);
+  };
+  const carregarPeca = async (ref) => {
+    try {
+      return lerJsonConfinado(resolve(raizPecas, `${ref}.json`), raizPecas, 'raiz-pecas');
+    } catch (erro) {
+      if (erro?.codigo !== 'arquivo-indisponivel') throw erro;
+      return pecaResolvidaComParametros(ref, await receitaDe(ref, erro));
+    }
+  };
+  const carregarPecaComParametros = async (ref, parametros) => pecaResolvidaComParametros(
+    ref, await receitaDe(ref, new Error(`receita '${ref}' não existe.`)), parametros,
+  );
+  const resolvida = await resolverMontagemPersistida(raiz, { carregarPeca, carregarPecaComParametros, carregarMontagem });
   const opcoes = {
     ...(argumentos.opcao('caminho') !== null ? { caminho: caminhoDaConsulta(argumentos.opcao('caminho')) } : {}),
     ...(argumentos.opcao('profundidade') !== null ? { profundidade: profundidadeDaConsulta(argumentos.opcao('profundidade')) } : {}),
