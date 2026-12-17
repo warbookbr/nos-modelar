@@ -156,3 +156,14 @@ describe('os seis tipos das opções de forma', () => {
     expect(r.recusas[0].motivo).toMatch(/parametros/);
   });
 });
+
+describe('o formato do esboço', () => {
+  it('o esboço do 2.0 só de hastes é lido como 2.0, e o antigo continua antigo', () => {
+    const soHaste = { opcoes: [{ titulo: 'barra', formas: [{ id: 'b', haste: { de: [0, 0, 0], para: [0, 0, 100], raio: 5 } }] }] };
+    const r = lerEsboco(soHaste);
+    expect(r.formato).toBe('nucleo');
+    expect(r.recusas).toEqual([]);
+    const antigo = { opcoes: [{ titulo: 'x', formas: [{ id: 'c', tipo: 'caixa', dimensoes: [10, 10, 10] }] }] };
+    expect(lerEsboco(antigo).formato).toBe('antigo');
+  });
+});

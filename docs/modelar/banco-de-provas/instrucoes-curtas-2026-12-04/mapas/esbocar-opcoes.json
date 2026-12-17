@@ -30,7 +30,7 @@
    "texto": "Sempre que o alinhamento ou a modelagem chegar a uma escolha de forma (em pé ou deitado, encostado na face ou na ponta, a ponta em bico ou arredondada), mostre as opções em imagem em vez de descrevê-las em texto.",
    "tipo": "passo",
    "destino": "corpo",
-   "trecho": "Sempre que o alinhamento ou a modelagem chegar a uma escolha de forma (em pé ou deitado, encostado na face ou na ponta, a ponta em bico ou arredondada), mostre as opções em imagem em vez de descrevê-las em texto."
+   "trecho": "Sempre que houver uma escolha de forma (em pé ou deitado, a ponta em bico ou arredondada), mostre as opções em imagem em vez de descrevê-las em texto."
   },
   {
    "texto": "As opções saem das operações do núcleo, as mesmas que a peça usa, e por isso mostram o que a peça consegue ser.",
@@ -100,7 +100,7 @@
    "texto": "Antes de escrever, decida por escrito, em um parágrafo curto por decisão, o que está em disputa e o que fica igual em todas as opções, quantas opções (duas ou três, cada uma com uma diferença que se vê), a vista que mostra a diferença e a parte da peça que entra.",
    "tipo": "passo",
    "destino": "corpo",
-   "trecho": "Antes de escrever, decida por escrito, em um parágrafo curto por decisão, o que está em disputa e o que fica igual em todas as opções, quantas opções (duas ou três, cada uma com uma diferença que se vê), a vista que mostra a diferença e a parte da peça que entra."
+   "trecho": "Antes de escrever, decida por escrito, o que está em disputa e o que fica igual em todas as opções, quantas opções (duas ou três, cada uma com uma diferença que se vê), a vista que mostra a diferença e a parte da peça que entra."
   },
   {
    "texto": "Esboce só o que está em disputa.",
@@ -168,7 +168,7 @@
    "texto": "Depois rode sem ele, abra a imagem com `Read` e confira que cada opção mostra a diferença em disputa, que a câmera é a mesma (a ferramenta imprime onde a caixa comum caiu em cada captura) e que nada foi cortado pelo quadro.",
    "tipo": "passo",
    "destino": "corpo",
-   "trecho": "Depois rode sem ele, abra a imagem com `Read` e confira que cada opção mostra a diferença em disputa, que a câmera é a mesma (a ferramenta imprime onde a caixa comum caiu em cada captura) e que nada foi cortado pelo quadro.",
+   "trecho": "Depois rode sem ele, abra a imagem com `Read` e confira que cada opção mostra a diferença, que a câmera é a mesma (a ferramenta imprime onde a caixa comum caiu) e que nada foi cortado.",
    "sinal": {
     "tipo": "leitura",
     "padrao": "\\.png$"

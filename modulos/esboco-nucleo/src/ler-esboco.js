@@ -394,11 +394,11 @@ export function traduzirForma(f) {
 /** A vista da bancada que corresponde à do esboço antigo. */
 export const VISTA_DA_BANCADA = Object.freeze({ frontal: 'frontal', lateral: 'direita', superior: 'superior', isometrica: 'isometrica', traseira: 'traseira', inferior: 'inferior', esquerda: 'esquerda', direita: 'direita' });
 
-/** Um esboço do 2.0 tem opções com `passos` ou formas com `op`/`ajudante`; o antigo tem formas com `tipo`. */
+/** Um esboço do 2.0 tem opções com `passos` ou formas com `op`, `ajudante` ou `haste`; o antigo tem formas com `tipo`. */
 export function formatoDoEsboco(json) {
   const formas = (json?.opcoes ?? []).flatMap((o) => o?.formas ?? []);
   if (json?.formato === 'esboco-nucleo@1') return 'nucleo';
-  if ((json?.opcoes ?? []).some((o) => o?.passos) || formas.some((f) => f?.op || f?.ajudante)) return 'nucleo';
+  if ((json?.opcoes ?? []).some((o) => o?.passos) || formas.some((f) => f?.op || f?.ajudante || f?.haste)) return 'nucleo';
   return 'antigo';
 }
 
