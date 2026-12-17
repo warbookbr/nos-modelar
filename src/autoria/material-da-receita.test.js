@@ -2,7 +2,7 @@
    e mantém o sentido dos campos que existiam antes do plano de materiais realistas. */
 import { describe, expect, it } from 'vitest';
 import {
-  CAMPOS, CAMPOS_ACEITOS, RELEVOS, TIPOS_DE_RELEVO, normalizarMaterial, normalizarMateriais,
+  CAMPOS, CAMPOS_ACEITOS, RELEVOS, TIPOS_DE_RELEVO, materialEfetivo, normalizarMaterial, normalizarMateriais,
 } from './material-da-receita.js';
 
 describe('normalizarMaterial — campo desconhecido', () => {
@@ -155,5 +155,36 @@ describe('a chave que agrupa as malhas', () => {
     expect(chave('a')).not.toBe(chave('b'));
     expect(chave('a')).not.toBe(chave('d'));
     expect(chave('d')).toBe(chave('e'));
+  });
+});
+
+describe('materialEfetivo — origem de cada campo', () => {
+  it('a receita sobre uma base dá as três origens, e o valor é o da camada de cima', () => {
+    const { valores, origem } = materialEfetivo('tinta', { aspereza: 0.2 }, { base: { aspereza: 0.5, verniz: 0.9 } });
+    expect(valores.aspereza).toBe(0.2);
+    expect(origem.aspereza).toBe('receita');
+    expect(valores.verniz).toBe(0.9);
+    expect(origem.verniz).toBe('base');
+    expect(valores.metalicidade).toBe(0.12);
+    expect(origem.metalicidade).toBe('padrao');
+    expect(Object.keys(origem)).toEqual(CAMPOS_ACEITOS);
+  });
+
+  it('sem base, nenhum campo diz base, e os valores são os de normalizarMaterial', () => {
+    const def = { cor: '#ffffff', mistura: 'transparente' };
+    const { valores, origem } = materialEfetivo('vidro', def);
+    expect(valores).toEqual(normalizarMaterial('vidro', def));
+    expect(Object.values(origem)).not.toContain('base');
+    expect(origem.opacidade).toBe('padrao');
+    expect(origem.cor).toBe('receita');
+  });
+
+  it('a mesma declaração na receita e na base conta como receita (defeito plantado: inverter a precedência reprova)', () => {
+    const { origem } = materialEfetivo('m', { verniz: 0.3 }, { base: { verniz: 0.3 } });
+    expect(origem.verniz).toBe('receita');
+  });
+
+  it('recusa campo desconhecido na base dizendo que é da base', () => {
+    expect(() => materialEfetivo('m', {}, { base: { brilhoso: 1 } })).toThrow(/m \(base\).*brilhoso/);
   });
 });

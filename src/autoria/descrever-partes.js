@@ -79,7 +79,7 @@
    pior que nome nenhum; aqui a coluna se chama `origem` porque é exatamente
    uma origem, a mesma de `sel:{origem}` e de `origemId`. */
 
-import { CAMPOS_DA_APARENCIA, normalizarMaterial } from './material-da-receita.js';
+import { CAMPOS_DA_APARENCIA, materialEfetivo, normalizarMaterial } from './material-da-receita.js';
 import { sha256Hex } from './assinatura-geometria.js';
 import { auditarParDeSolidos, exigirMemoriaDoNeutro, prepararSolido, solidoEmMemoria } from './contato-de-solidos.js';
 
@@ -839,6 +839,13 @@ export function descreverPeca(neutro, { partes = null, tolerancia = TOLERANCIA_C
       .filter((material) => typeof material === 'string' && material !== ''),
   );
   const aparencia = aparenciaSemantica(neutro, nomes, quem);
+  /* O material efetivo de cada material usado pelas partes escolhidas, com a origem de cada campo (padrão, base ou receita).
+     Fica fora de `aparencia`, que é o contrato persistido da revisão, para as revisões gravadas não mudarem. */
+  const catalogo = neutro.materiais ?? {};
+  const materiaisEfetivos = aparencia.materiais.map(({ nome }) => {
+    const { valores, origem } = materialEfetivo(nome, catalogo[nome]);
+    return { nome, campos: Object.keys(valores).map((campo) => ({ campo, valor: valores[campo], origem: origem[campo] })) };
+  });
   /* O que um passo fez de diferente do pedido, ou deixou de defeito visível, sem falhar: `neutro.avisos` (o raio que o
      `arredondarCostura` reduziu, o arredondamento que terminou em degrau). Não filtrados por `partes`: o aviso é do passo. */
   const avisos = (Array.isArray(neutro.avisos) ? neutro.avisos : []).map((aviso) => ({ ...aviso }));
@@ -860,6 +867,7 @@ export function descreverPeca(neutro, { partes = null, tolerancia = TOLERANCIA_C
     relacoes,
     portas,
     aparencia,
+    materiaisEfetivos,
     geometria: geometriaSemantica(neutro, nomes, { memoria }),
     avisos,
   };
@@ -895,7 +903,7 @@ function tabela(colunas, linhas) {
    entre duas partes distantes é geometria trivial, não achado. */
 const FOLGAS_NO_RESUMO = 5;
 
-export function formatarDescricao(descricao, { peca = null, casas = 6, resumo = false } = {}) {
+export function formatarDescricao(descricao, { peca = null, casas = 6, resumo = false, materiais = false } = {}) {
   const quem = 'formatarDescricao';
   if (!descricao?.totais || !Array.isArray(descricao.partes) || !Array.isArray(descricao.relacoes)) {
     throw new Error(`${quem}: esperava a descrição devolvida por descreverPeca().`);
@@ -929,6 +937,19 @@ export function formatarDescricao(descricao, { peca = null, casas = 6, resumo = 
     for (const aviso of avisos) {
       linhas.push(`  passo ${aviso.passo} (${aviso.op}${aviso.ref ? `, ${aviso.ref}` : ''}): ${aviso.motivo}`);
       if (aviso.sugestao) linhas.push(`    sugestão: ${aviso.sugestao}`);
+    }
+    linhas.push('');
+  }
+
+  /* Só com `materiais`, para a saída de sempre não mudar: cada campo do material efetivo, com o valor e de onde veio. */
+  if (materiais) {
+    const efetivos = Array.isArray(descricao.materiaisEfetivos) ? descricao.materiaisEfetivos : [];
+    linhas.push('MATERIAL EFETIVO — valor de cada campo e a origem (padrao, base ou receita)');
+    if (!efetivos.length) linhas.push('(nenhum material usado)');
+    for (const material of efetivos) {
+      linhas.push(`material ${material.nome}`);
+      linhas.push(...tabela([{ titulo: 'campo' }, { titulo: 'valor' }, { titulo: 'origem' }],
+        material.campos.map(({ campo, valor, origem }) => [campo, valor === null ? '—' : (typeof valor === 'object' ? JSON.stringify(valor) : String(valor)), origem])));
     }
     linhas.push('');
   }

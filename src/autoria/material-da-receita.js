@@ -189,6 +189,31 @@ export function normalizarMaterial(nome, definicao = {}) {
   return Object.freeze(saida);
 }
 
+/* AS ORIGENS DE UM CAMPO NO MATERIAL EFETIVO: `padrao` quando nem a receita nem a base o declaram, `base` quando vem da base
+   nomeada que a receita estende, `receita` quando a receita o declara (por cima da base, se houver). */
+export const ORIGENS_DO_CAMPO = Object.freeze(['padrao', 'base', 'receita']);
+
+/**
+ * O material efetivo com a origem de cada campo. `base` é a declaração de que a receita parte (a base nomeada da biblioteca,
+ * quando ela existir); a declaração da receita vale campo a campo por cima dela, e o que nenhuma das duas declara fica no
+ * padrão. Os valores são os de `normalizarMaterial` sobre a junção, então o material efetivo é o mesmo que a cena usa. A
+ * opacidade que nenhuma declara sai da mistura e conta como `padrao`.
+ */
+export function materialEfetivo(nome, definicao = {}, { base = null } = {}) {
+  const daBase = base === null ? {} : base;
+  /* as duas declarações passam pelo validador sozinhas, para a recusa dizer de qual veio o campo errado */
+  normalizarMaterial(`${nome} (base)`, daBase);
+  normalizarMaterial(nome, definicao);
+  const valores = normalizarMaterial(nome, { ...daBase, ...definicao });
+  const origem = {};
+  for (const campo of CAMPOS_ACEITOS) {
+    if (definicao[campo] !== undefined) origem[campo] = 'receita';
+    else if (daBase[campo] !== undefined) origem[campo] = 'base';
+    else origem[campo] = 'padrao';
+  }
+  return Object.freeze({ valores, origem: Object.freeze(origem) });
+}
+
 /** Normaliza o dicionário `MATERIAIS` inteiro, nome a nome, na ordem declarada. */
 export function normalizarMateriais(materiais = {}) {
   if (materiais === null || typeof materiais !== 'object' || Array.isArray(materiais)) {

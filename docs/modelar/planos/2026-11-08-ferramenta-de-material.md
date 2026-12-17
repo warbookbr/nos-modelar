@@ -120,6 +120,10 @@ O plano do laço de modelagem mais rápido, que também mexia no cache e na capt
 à pessoa a troca entre resolução menor e tempo. A biblioteca não pode virar paleta nova: se um valor da biblioteca mudar a
 aparência de uma peça já aprovada, a adoção para naquela peça.
 
+## Andamento
+
+A fatia 1 entrou em 2026-12-17. O normalizador ganhou `materialEfetivo(nome, declaração, { base })`, que devolve os valores de `normalizarMaterial` sobre a junção da base com a receita e, para cada campo, a origem `padrao`, `base` ou `receita`; a base ainda não vem da biblioteca, que é a fatia 6, e por ora é só o parâmetro. O `descreverPeca` devolve `materiaisEfetivos`, um por material usado pelas partes escolhidas, fora de `aparencia` para as revisões gravadas não mudarem, e o `formatarDescricao` mostra a tabela com a opção `materiais`, desligada por padrão para a saída de hoje não mudar. Os testes plantam uma receita sobre uma base e conferem as três origens, conferem que a mesma declaração nas duas camadas conta como receita e que a recusa de campo da base diz que veio da base. Falta a opção na linha de comando do `descrever` (`tools/modelar/descrever-peca.mjs`), que está fora do território deste plano e precisa entrar nele por edição antes de a bancada e o CLI mostrarem o material efetivo.
+
 ## Fechamento
 
 Preencher ao concluir ou cancelar.

@@ -6,7 +6,7 @@
  * invade a outra parte enquanto o sólido só a encosta.
  */
 import { describe, expect, it } from 'vitest';
-import { descreverPeca } from './descrever-partes.js';
+import { descreverPeca, formatarDescricao } from './descrever-partes.js';
 
 const retangulo = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
 const L = [[0, 0], [4, 0], [4, 1], [1, 1], [1, 4], [0, 4]];
@@ -94,5 +94,30 @@ describe('relação entre partes corpo a corpo', () => {
       ['b', retangulo(2, 1, 3, 2), 1, 2],
     ]);
     expect(descreverPeca(n())).toEqual(descreverPeca(n()));
+  });
+});
+
+describe('material efetivo na descrição', () => {
+  const comMaterial = () => {
+    const neutro = criarNeutro([['a', retangulo(0, 0, 1, 1), 0, 1], ['b', retangulo(2, 0, 3, 1), 0, 1]]);
+    for (const face of neutro.F.values()) face.material = face.parte === 'a' ? 'tinta' : null;
+    neutro.materiais = { tinta: { aspereza: 0.3 }, sobra: { verniz: 1 } };
+    return neutro;
+  };
+
+  it('lista só o material usado, com a origem de cada campo', () => {
+    const d = descreverPeca(comMaterial());
+    expect(d.materiaisEfetivos.map((m) => m.nome)).toEqual(['tinta']);
+    const campos = Object.fromEntries(d.materiaisEfetivos[0].campos.map((c) => [c.campo, c]));
+    expect(campos.aspereza).toEqual({ campo: 'aspereza', valor: 0.3, origem: 'receita' });
+    expect(campos.verniz.origem).toBe('padrao');
+  });
+
+  it('o texto mostra o material efetivo só quando pedido', () => {
+    const d = descreverPeca(comMaterial());
+    expect(formatarDescricao(d)).not.toMatch(/MATERIAL EFETIVO/);
+    const texto = formatarDescricao(d, { materiais: true });
+    expect(texto).toMatch(/MATERIAL EFETIVO/);
+    expect(texto).toMatch(/aspereza\s+0\.3\s+receita/);
   });
 });
