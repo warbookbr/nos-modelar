@@ -286,7 +286,7 @@ Conferido no fim: A análise da bancada aberta e lida, o crítico visual sem con
 
 Há escolha de forma no alinhamento ou na modelagem: as opções saem lado a lado pelo esboço 2.0 ou pelas variantes da receita.
 
-Ler antes de começar, num orçamento de 12.000 bytes (linha de base de 6.830 bytes em 2026-11-05):
+Ler antes de começar, num orçamento de 5.700 bytes (linha de base de 6.830 bytes em 2026-11-05):
 
 - `CLAUDE.md`
 - `.claude/skills/esbocar-opcoes/SKILL.md`

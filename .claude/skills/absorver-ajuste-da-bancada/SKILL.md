@@ -5,34 +5,21 @@ description: Transforma ajuste da bancada em receita: reescreve TABELA e mede se
 
 # Absorver o ajuste da bancada
 
-O contrato desta rodada — o que o arquivo salvo contém, por que a tolerância é
-meio milímetro e o que `ORIGENS` exige — está em
-[`docs/modelar/usar/AJUSTE-DA-BANCADA.md`](../../../docs/modelar/usar/AJUSTE-DA-BANCADA.md).
-
-A bancada é o espaço da pessoa e a receita é o que a IA lê. Esta rodada é a
-tradução entre os dois, e ela existe porque as duas coisas brigavam: para a
-receita continuar legível, todo gesto tinha de cair num parâmetro nomeado no
-instante do arrasto, e num quadro em treliça nenhum parâmetro empurra um tubo
-inteiro sem descolar as juntas. Agora a pessoa arrasta os cantos livremente, e
-quem organiza é esta rodada, depois, com tempo de perguntar.
-
-O que chega até você não é malha. É um arquivo com o nome de cada parte, os dois
-cantos da caixa que ela passou a ocupar, e a lista de juntas que a pessoa puxou.
-O que sai é a receita reescrita, sem nenhum resíduo do gesto.
+O contrato desta rodada (o que o arquivo salvo contém, por que a tolerância é
+meio milímetro e o que `ORIGENS` exige) está em
+`docs/modelar/usar/AJUSTE-DA-BANCADA.md`. O que sai é a receita reescrita, sem
+nenhum resíduo do gesto.
 
 ## O que é proibido
 
 Não escreva id de vértice, índice de array nem posição de passo no arquivo
 salvo. Se o ajuste só puder ser expresso assim, a rodada para e você diz isso à
-pessoa — não invente uma camada de correções por cima da receita.
+pessoa; não invente uma camada de correções por cima da receita.
 
-Não afrouxe a tolerância para uma rodada passar. Ela é meio milímetro porque a
-tabela é medida em milímetro inteiro; se o ajuste não couber nela, quem muda é a
-receita.
+Não afrouxe a tolerância para uma rodada passar. Se o ajuste não couber nela,
+quem muda é a receita.
 
-Não acrescente parâmetro sem dizer de onde ele veio. `ORIGENS` é conferido pelo
-gate `origens:check`, e é o que impede a tabela de virar uma lista de termos
-inventados para fechar a conta.
+Não acrescente parâmetro sem dizer de onde ele veio.
 
 ## Fluxo
 
@@ -46,19 +33,18 @@ inventados para fechar a conta.
    milímetro, e marca com `->` quem não cabe na tolerância. Comece lendo os
    gestos no topo: eles dizem quais cantos a pessoa puxou e para onde.
 
-2. Decida o que cada gesto significa na receita. Um mesmo deslocamento costuma
-   ter mais de uma leitura — puxar a ponteira 12 mm para trás pode ser balanço
-   mais longo ou roda mais atrás, e as duas produzem a mesma malha. Quando duas
-   leituras couberem na medida, **pergunte à pessoa**; quando só uma couber,
-   resolva e diga qual escolheu.
+2. Decida o que cada gesto significa na receita. Antes de decidir, na primeira
+   rodada, leia `.claude/skills/absorver-ajuste-da-bancada/references/gesto-e-receita.md`.
+   Quando duas leituras couberem na medida, pergunte à pessoa; quando só uma
+   couber, resolva e diga qual escolheu.
 
 3. Reescreva `TABELA`, `derivar` e `gerarPassos`. Prefira mexer em número que já
    existe. Parâmetro novo precisa de entrada em `ORIGENS` dizendo de onde ele
-   saiu — medição, norma, padrão de fabricação.
+   saiu: medição, norma, padrão de fabricação.
 
 4. Meça de novo com o mesmo comando até dar `CHEGOU`. Se as rodadas pararem de
    convergir, ou se acertar exigir termos sem significado físico, pare e leve o
-   caso à pessoa: isso é o risco declarado no plano, não teimosia sua.
+   caso à pessoa.
 
 5. Olhe a peça. Medida dentro da tolerância não aprova forma:
 
@@ -73,7 +59,7 @@ inventados para fechar a conta.
 
 ## O que esta rodada não decide
 
-Não decide se a forma ficou boa — quem aprova forma é a pessoa. Não decide
-modelar peça nova: para isso vale `../criar-peca/SKILL.md` e o laço de
-modelagem. E não trata de pedido escrito sem gesto na bancada, que é ajuste
+Não decide se a forma ficou boa: quem aprova forma é a pessoa. Não decide
+modelar peça nova: para isso vale `.claude/skills/criar-peca/SKILL.md` e o laço
+de modelagem. E não trata de pedido escrito sem gesto na bancada, que é ajuste
 comum de parâmetro.

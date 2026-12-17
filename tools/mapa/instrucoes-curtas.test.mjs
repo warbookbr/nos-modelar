@@ -83,12 +83,17 @@ describe('o apontamento dos apoios', () => {
 });
 
 describe('o teto', () => {
-  it('6. o corpo uma palavra acima do teto reprova, e o migrado desce a 500', () => {
+  it('6. o corpo uma palavra acima de 500 reprova, mesmo com a partida maior na tabela', () => {
     const tetos = { 'a.md': 600 };
-    expect(conferirTetos({ 'a.md': 600 }, new Set(), tetos)).toEqual([]);
-    expect(conferirTetos({ 'a.md': 601 }, new Set(), tetos)).toEqual(['a.md tem 601 palavras e o teto é 600']);
-    expect(conferirTetos({ 'a.md': TETO_MIGRADO + 1 }, new Set(['a.md']), tetos)).toEqual([`a.md tem ${TETO_MIGRADO + 1} palavras e o teto é ${TETO_MIGRADO}`]);
+    expect(conferirTetos({ 'a.md': TETO_MIGRADO }, tetos)).toEqual([]);
+    expect(conferirTetos({ 'a.md': TETO_MIGRADO + 1 }, tetos)).toEqual([`a.md tem ${TETO_MIGRADO + 1} palavras e o teto é ${TETO_MIGRADO}`]);
     expect(contarPalavras(' um  dois\ntrês ')).toBe(3);
+  });
+
+  it('6b. a skill ou o agente novo fora da tabela reprova, e o excluído pelo plano não', () => {
+    const tetos = { 'a.md': 600 };
+    expect(conferirTetos({ 'a.md': 10 }, tetos, ['a.md', '.claude/agents/critico-visual.md'])).toEqual([]);
+    expect(conferirTetos({ 'a.md': 10 }, tetos, ['.claude/skills/nova/SKILL.md']).join('\n')).toMatch(/nova\/SKILL\.md é skill ou agente fora da tabela/);
   });
 });
 

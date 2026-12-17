@@ -8,8 +8,8 @@
  *   3. as entradas de tipo passo, ordem, proibição, formato e parada têm destino no corpo;
  *   4. nenhuma entrada é cortada sem o campo `decisao` com a data e as palavras da pessoa;
  *   5. todo arquivo de apoio é apontado por um corpo numa frase que diz quando abri-lo, e nenhum é apontado só por outro apoio;
- *   6. o corpo de cada arquivo do escopo cabe no teto dele (o tamanho medido em 2026-12-04 para o não migrado, 500 palavras para o
- *      migrado), de modo que o teto só desce.
+ *   6. o corpo de cada arquivo do escopo cabe em 500 palavras, e toda skill de `.claude/skills/` e todo agente de `.claude/agents/`
+ *      está no escopo, fora o excluído pelo plano (o crítico visual, cuja impressão o `calibracao:check` grava).
  *
  * Os mapas moram em docs/modelar/banco-de-provas/instrucoes-curtas-2026-12-04/mapas/, um JSON por arquivo migrado:
  *   { "origem": "<caminho>", "commit": "<hash do texto de antes>", "entradas": [
@@ -33,7 +33,8 @@ export const TETO_MIGRADO = 500;
 
 /* O tamanho de hoje, medido sobre 5ee4966b em 2026-12-07 pela contagem deste gate (sequências separadas por espaço, cabeçalho
    incluído; dá de 1% a 4% acima do `wc -w` da tabela do plano, que não conta como palavra o travessão e a seta soltos); ver
-   docs/modelar/banco-de-provas/instrucoes-curtas-2026-12-04/medida.json. O número só desce: o arquivo migrado passa a 500. */
+   docs/modelar/banco-de-provas/instrucoes-curtas-2026-12-04/medida.json. Desde a fatia 7, em 2026-12-17, a tabela é só o registro da
+   partida e a lista do escopo: o teto é 500 para todos, migrados ou não, sem exceção. */
 export const TETOS = {
   '.claude/skills/desenhar-prancha/SKILL.md': 2284,
   '.claude/skills/contorno-da-imagem/SKILL.md': 2140,
@@ -52,6 +53,9 @@ export const TETOS = {
   '.claude/agents/revisor-adversarial.md': 460,
   '.claude/agents/implementador.md': 385,
 };
+
+/* Fora do teto pela seção Excluído do plano: o crítico visual não é alterado, porque o `calibracao:check` grava a impressão dele. */
+export const FORA_DO_TETO = ['.claude/agents/critico-visual.md'];
 
 /* Onde mora o apoio de cada corpo: a pasta da skill, e, para o agente, a da skill que ele aplica. As regras comuns não aplicam skill e
    têm pasta própria, fora de `.claude/agents/`, onde todo `.md` vira definição de agente. */
@@ -184,15 +188,26 @@ export function conferirApontamentos(corpos, apoios, pendentes = []) {
   return falhas;
 }
 
-/** O teto de cada arquivo: o da tabela, ou 500 quando há mapa dele. */
-export function conferirTetos(palavras, migrados, tetos = TETOS) {
+/** O teto: 500 palavras para todo arquivo do escopo, e nenhuma skill ou agente da árvore fora do escopo sem estar em FORA_DO_TETO. */
+export function conferirTetos(palavras, tetos = TETOS, daArvore = [], fora = FORA_DO_TETO) {
   const falhas = [];
-  for (const [caminho, teto] of Object.entries(tetos)) {
+  for (const caminho of Object.keys(tetos)) {
     if (!(caminho in palavras)) { falhas.push(`${caminho} está na tabela de tetos e não existe`); continue; }
-    const limite = migrados.has(caminho) ? Math.min(teto, TETO_MIGRADO) : teto;
-    if (palavras[caminho] > limite) falhas.push(`${caminho} tem ${palavras[caminho]} palavras e o teto é ${limite}`);
+    if (palavras[caminho] > TETO_MIGRADO) falhas.push(`${caminho} tem ${palavras[caminho]} palavras e o teto é ${TETO_MIGRADO}`);
+  }
+  for (const caminho of daArvore) {
+    if (!(caminho in tetos) && !fora.includes(caminho)) falhas.push(`${caminho} é skill ou agente fora da tabela TETOS de tools/mapa/instrucoes-curtas.mjs; entra nela com o teto de ${TETO_MIGRADO}`);
   }
   return falhas;
+}
+
+/** As skills e os agentes da árvore: todo `.claude/skills/<nome>/SKILL.md` e todo `.md` direto em `.claude/agents/`. */
+export function corposDaArvore(raiz = RAIZ) {
+  const skills = existsSync(join(raiz, '.claude/skills')) ? readdirSync(join(raiz, '.claude/skills'))
+    .map((n) => `.claude/skills/${n}/SKILL.md`).filter((c) => existsSync(join(raiz, c))) : [];
+  const agentes = existsSync(join(raiz, '.claude/agents')) ? readdirSync(join(raiz, '.claude/agents'))
+    .filter((n) => n.endsWith('.md')).map((n) => `.claude/agents/${n}`) : [];
+  return [...skills, ...agentes];
 }
 
 function arquivosMd(pasta) {
@@ -227,7 +242,7 @@ export function conferirArvore(raiz = RAIZ, lerDoCommit = (commit, caminho) => e
     falhas.push(...conferirMapa(mapa, antigo, ler));
   }
   const palavras = Object.fromEntries(Object.keys(TETOS).filter((c) => ler(c) !== null).map((c) => [c, contarPalavras(ler(c))]));
-  falhas.push(...conferirTetos(palavras, migrados));
+  falhas.push(...conferirTetos(palavras, TETOS, corposDaArvore(raiz)));
   const corpos = Object.fromEntries(Object.keys(TETOS).filter((c) => ler(c) !== null).map((c) => [c, ler(c)]));
   const apoios = Object.fromEntries(apoiosDaArvore(raiz).map((c) => [c, ler(c)]));
   falhas.push(...conferirApontamentos(corpos, apoios, APONTAMENTOS_PENDENTES));
@@ -242,7 +257,7 @@ function executar() {
   const r = conferirArvore();
   if (process.argv.includes('--medir')) {
     for (const [c, n] of Object.entries(r.palavras).sort((a, b) => b[1] - a[1])) {
-      console.log(`${String(n).padStart(5)} / ${r.migrados.has(c) ? TETO_MIGRADO : TETOS[c]}  ${c}`);
+      console.log(`${String(n).padStart(5)} / ${TETO_MIGRADO}  ${c}`);
     }
   }
   if (r.falhas.length) {

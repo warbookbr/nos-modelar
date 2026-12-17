@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2765 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2769 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -40,6 +40,10 @@
 ## .claude/skills/absorver-ajuste-da-bancada/
 
 - `SKILL.md` — Transforma ajuste da bancada em receita: reescreve TABELA e mede se a receita chega onde a peça ficou. Use ao receber `ajuste-*.json` ou quando a pessoa salv…
+
+## .claude/skills/absorver-ajuste-da-bancada/references/
+
+- `gesto-e-receita.md` — O gesto e a receita
 
 ## .claude/skills/alinhar-modelagem/
 
@@ -114,6 +118,11 @@
 ## .claude/skills/esbocar-opcoes/
 
 - `SKILL.md` — Mostra à pessoa as opções de forma em disputa, lado a lado, feitas pelas operações da peça (esboço 2.0 ou variantes da receita), e pergunta qual se parece ma…
+
+## .claude/skills/esbocar-opcoes/references/
+
+- `esboco-2.md` — O esboço 2.0
+- `variantes.md` — Variantes da receita
 
 ## .claude/skills/laco-de-modelagem/
 
@@ -591,6 +600,7 @@
 - `ENSAIO-ALINHAR-E-LACO.md` — Prova das skills `alinhar-modelagem` e `laco-de-modelagem`: a preparação
 - `ENSAIO-CONTORNO-DA-IMAGEM.md` — Ensaio da skill `contorno-da-imagem`: a preparação
 - `ENSAIO-MODELADOR-E-HERDADOS.md` — Ensaio do modelador e prova dos arquivos herdados do plano de ferramentas: preparação e resultados
+- `ENSAIO-OPCOES-AJUSTE-E-REVISOR.md` — Ensaio das opções de forma, do ajuste da bancada e do revisor adversarial: preparação
 - `ENSAIO-PRANCHA-E-AUDITORIAS.md` — Ensaios das skills `prancha-dos-contornos`, `auditar-peca` e `auditar-montagem`: preparação e resultados
 - `ENSAIOS.md` — A tarefa do ensaio pareado de cada arquivo
 - `PILOTO-DESENHAR-PRANCHA.md` — Piloto da skill `desenhar-prancha`: a preparação do ensaio pareado

@@ -687,7 +687,7 @@
       ],
       "passo": "Escreva as opções como variantes da receita ou como esboço do 2.0, confira com --so-montar e mostre a imagem à pessoa com a referência.",
       "conferido": "A pessoa escolhe pela imagem, e a escolha vira decisão escrita no PLANO e valor da TABELA.",
-      "orcamentoBytes": 12000,
+      "orcamentoBytes": 5700,
       "linhaDeBase": {
         "bytes": 6830,
         "data": "2026-11-05"

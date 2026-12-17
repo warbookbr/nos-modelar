@@ -1,0 +1,191 @@
+{
+ "origem": ".claude/skills/absorver-ajuste-da-bancada/SKILL.md",
+ "commit": "82a017ef5",
+ "data": "2026-12-17",
+ "nota": "Fatia 7 do plano das instruções curtas. O contrato, as três proibições, os sete passos com os comandos, as paradas e o que a rodada não decide ficam no corpo; a história da tradução entre bancada e receita, o que chega no arquivo, o exemplo da ponteira e o porquê da tolerância, de ORIGENS e da parada vão para references/gesto-e-receita.md, aberto antes de decidir o que cada gesto significa. Os sinais são o npm run absorver, a bancada e a proibição de afrouxar a tolerância.",
+ "apoios": [
+  {
+   "arquivo": ".claude/skills/absorver-ajuste-da-bancada/references/gesto-e-receita.md",
+   "situacao": {
+    "tipo": "comando",
+    "padrao": "npm\\s+run\\s+(-s\\s+)?absorver\\s+--"
+   }
+  }
+ ],
+ "entradas": [
+  {
+   "texto": "O contrato desta rodada — o que o arquivo salvo contém, por que a tolerância é meio milímetro e o que `ORIGENS` exige — está em [`docs/modelar/usar/AJUSTE-DA-BANCADA.md`](../../../docs/modelar/usar/AJUSTE-DA-BANCADA.md).",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "O contrato desta rodada (o que o arquivo salvo contém, por que a tolerância é meio milímetro e o que `ORIGENS` exige) está em `docs/modelar/usar/AJUSTE-DA-BANCADA.md`."
+  },
+  {
+   "texto": "A bancada é o espaço da pessoa e a receita é o que a IA lê.",
+   "tipo": "historia",
+   "destino": ".claude/skills/absorver-ajuste-da-bancada/references/gesto-e-receita.md",
+   "trecho": "A bancada é o espaço da pessoa e a receita é o que a IA lê."
+  },
+  {
+   "texto": "Esta rodada é a tradução entre os dois, e ela existe porque as duas coisas brigavam: para a receita continuar legível, todo gesto tinha de cair num parâmetro nomeado no instante do arrasto, e num quadro em treliça nenhum parâmetro empurra um tubo inteiro sem descolar as juntas.",
+   "tipo": "historia",
+   "destino": ".claude/skills/absorver-ajuste-da-bancada/references/gesto-e-receita.md",
+   "trecho": "Esta rodada é a tradução entre os dois, e ela existe porque as duas coisas brigavam: para a receita continuar legível, todo gesto tinha de cair num parâmetro nomeado no instante do arrasto, e num quadro em treliça nenhum parâmetro empurra um tubo inteiro sem descolar as juntas."
+  },
+  {
+   "texto": "Agora a pessoa arrasta os cantos livremente, e quem organiza é esta rodada, depois, com tempo de perguntar.",
+   "tipo": "historia",
+   "destino": ".claude/skills/absorver-ajuste-da-bancada/references/gesto-e-receita.md",
+   "trecho": "Agora a pessoa arrasta os cantos livremente, e quem organiza é esta rodada, depois, com tempo de perguntar."
+  },
+  {
+   "texto": "O que chega até você não é malha.",
+   "tipo": "exemplo",
+   "destino": ".claude/skills/absorver-ajuste-da-bancada/references/gesto-e-receita.md",
+   "trecho": "O que chega até você não é malha."
+  },
+  {
+   "texto": "É um arquivo com o nome de cada parte, os dois cantos da caixa que ela passou a ocupar, e a lista de juntas que a pessoa puxou.",
+   "tipo": "exemplo",
+   "destino": ".claude/skills/absorver-ajuste-da-bancada/references/gesto-e-receita.md",
+   "trecho": "É um arquivo com o nome de cada parte, os dois cantos da caixa que ela passou a ocupar, e a lista de juntas que a pessoa puxou."
+  },
+  {
+   "texto": "O que sai é a receita reescrita, sem nenhum resíduo do gesto.",
+   "tipo": "formato",
+   "destino": "corpo",
+   "trecho": "O que sai é a receita reescrita, sem nenhum resíduo do gesto."
+  },
+  {
+   "texto": "Não escreva id de vértice, índice de array nem posição de passo no arquivo salvo.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "Não escreva id de vértice, índice de array nem posição de passo no arquivo salvo."
+  },
+  {
+   "texto": "Se o ajuste só puder ser expresso assim, a rodada para e você diz isso à pessoa — não invente uma camada de correções por cima da receita.",
+   "tipo": "parada",
+   "destino": "corpo",
+   "trecho": "Se o ajuste só puder ser expresso assim, a rodada para e você diz isso à pessoa; não invente uma camada de correções por cima da receita."
+  },
+  {
+   "texto": "Não afrouxe a tolerância para uma rodada passar.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "Não afrouxe a tolerância para uma rodada passar.",
+   "sinal": {
+    "tipo": "escrita",
+    "padrao": "toleranci"
+   }
+  },
+  {
+   "texto": "Ela é meio milímetro porque a tabela é medida em milímetro inteiro; se o ajuste não couber nela, quem muda é a receita.",
+   "tipo": "porque",
+   "destino": ".claude/skills/absorver-ajuste-da-bancada/references/gesto-e-receita.md",
+   "trecho": "A tolerância é meio milímetro porque a tabela é medida em milímetro inteiro."
+  },
+  {
+   "texto": "Não acrescente parâmetro sem dizer de onde ele veio.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "Não acrescente parâmetro sem dizer de onde ele veio."
+  },
+  {
+   "texto": "`ORIGENS` é conferido pelo gate `origens:check`, e é o que impede a tabela de virar uma lista de termos inventados para fechar a conta.",
+   "tipo": "porque",
+   "destino": ".claude/skills/absorver-ajuste-da-bancada/references/gesto-e-receita.md",
+   "trecho": "`ORIGENS` é conferido pelo gate `origens:check`, e é o que impede a tabela de virar uma lista de termos inventados para fechar a conta."
+  },
+  {
+   "texto": "1. Meça onde a receita está hoje em relação ao que a pessoa deixou:",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "Meça onde a receita está hoje em relação ao que a pessoa deixou:"
+  },
+  {
+   "texto": "```bash npm run absorver -- <ajuste.json> ```",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "npm run absorver -- <ajuste.json>",
+   "sinal": {
+    "tipo": "comando",
+    "padrao": "npm\\s+run\\s+(-s\\s+)?absorver\\s+--"
+   }
+  },
+  {
+   "texto": "A saída diz, parte por parte, quanto o centro e as dimensões estão fora, em milímetro, e marca com `->` quem não cabe na tolerância.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "A saída diz, parte por parte, quanto o centro e as dimensões estão fora, em milímetro, e marca com `->` quem não cabe na tolerância."
+  },
+  {
+   "texto": "Comece lendo os gestos no topo: eles dizem quais cantos a pessoa puxou e para onde.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "Comece lendo os gestos no topo: eles dizem quais cantos a pessoa puxou e para onde."
+  },
+  {
+   "texto": "2. Decida o que cada gesto significa na receita. Um mesmo deslocamento costuma ter mais de uma leitura — puxar a ponteira 12 mm para trás pode ser balanço mais longo ou roda mais atrás, e as duas produzem a mesma malha. Quando duas leituras couberem na medida, **pergunte à pessoa**; quando só uma couber, resolva e diga qual escolheu.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "Decida o que cada gesto significa na receita. Antes de decidir, na primeira rodada, leia `.claude/skills/absorver-ajuste-da-bancada/references/gesto-e-receita.md`. Quando duas leituras couberem na medida, pergunte à pessoa; quando só uma couber, resolva e diga qual escolheu."
+  },
+  {
+   "texto": "3. Reescreva `TABELA`, `derivar` e `gerarPassos`. Prefira mexer em número que já existe. Parâmetro novo precisa de entrada em `ORIGENS` dizendo de onde ele saiu — medição, norma, padrão de fabricação.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "Reescreva `TABELA`, `derivar` e `gerarPassos`. Prefira mexer em número que já existe. Parâmetro novo precisa de entrada em `ORIGENS` dizendo de onde ele saiu: medição, norma, padrão de fabricação."
+  },
+  {
+   "texto": "4. Meça de novo com o mesmo comando até dar `CHEGOU`. Se as rodadas pararem de convergir, ou se acertar exigir termos sem significado físico, pare e leve o caso à pessoa: isso é o risco declarado no plano, não teimosia sua.",
+   "tipo": "parada",
+   "destino": "corpo",
+   "trecho": "Meça de novo com o mesmo comando até dar `CHEGOU`. Se as rodadas pararem de convergir, ou se acertar exigir termos sem significado físico, pare e leve o caso à pessoa."
+  },
+  {
+   "texto": "5. Olhe a peça. Medida dentro da tolerância não aprova forma:",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "Olhe a peça. Medida dentro da tolerância não aprova forma:"
+  },
+  {
+   "texto": "```bash npm run bancada -- <peca> --vistas=isometrica,frontal,direita,superior --cores ```",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "npm run bancada -- <peca> --vistas=isometrica,frontal,direita,superior --cores",
+   "sinal": {
+    "tipo": "comando",
+    "padrao": "npm\\s+run\\s+(-s\\s+)?bancada\\s+--"
+   }
+  },
+  {
+   "texto": "6. Registre a rodada ao lado da peça, com o ajuste recebido, o que você entendeu de cada gesto, o que perguntou e o que a medida deu.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "6. Registre a rodada ao lado da peça, com o ajuste recebido, o que você entendeu de cada gesto, o que perguntou e o que a medida deu."
+  },
+  {
+   "texto": "7. Rode os gates completos do INDEX antes de fechar.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "7. Rode os gates completos do INDEX antes de fechar."
+  },
+  {
+   "texto": "Não decide se a forma ficou boa — quem aprova forma é a pessoa.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "Não decide se a forma ficou boa: quem aprova forma é a pessoa."
+  },
+  {
+   "texto": "Não decide modelar peça nova: para isso vale `../criar-peca/SKILL.md` e o laço de modelagem.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "Não decide modelar peça nova: para isso vale `.claude/skills/criar-peca/SKILL.md` e o laço de modelagem."
+  },
+  {
+   "texto": "E não trata de pedido escrito sem gesto na bancada, que é ajuste comum de parâmetro.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "E não trata de pedido escrito sem gesto na bancada, que é ajuste comum de parâmetro."
+  }
+ ]
+}

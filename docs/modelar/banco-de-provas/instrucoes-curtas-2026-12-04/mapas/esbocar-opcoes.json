@@ -1,0 +1,208 @@
+{
+ "origem": ".claude/skills/esbocar-opcoes/SKILL.md",
+ "commit": "82a017ef5",
+ "data": "2026-12-17",
+ "nota": "Fatia 7 do plano das instruções curtas. O planejamento por escrito, os dois caminhos com o comando de cada um (variantes da receita e esboço 2.0), a conferência antes de mostrar, o conferir:vistas do rascunho que segue referência, as proibições (esboçar fora do que está em disputa e mostrar a opção que o núcleo recusa) e a forma de mostrar ficam no corpo; o exemplo da mesa e a garantia da receita do acervo vão para references/variantes.md, e o porquê, o README, o exemplo do farol, o conteúdo do esboço e o atalho de formas vão para references/esboco-2.md. Os sinais são o npm run variantes ou esboco:nucleo, o --so-montar e a imagem lida.",
+ "apoios": [
+  {
+   "arquivo": ".claude/skills/esbocar-opcoes/references/variantes.md",
+   "situacao": {
+    "tipo": "escrita",
+    "padrao": "VARIANTES"
+   }
+  },
+  {
+   "arquivo": ".claude/skills/esbocar-opcoes/references/esboco-2.md",
+   "situacao": {
+    "tipo": "escrita",
+    "padrao": "\\.esboco\\.(json|mjs)"
+   }
+  }
+ ],
+ "entradas": [
+  {
+   "texto": "A pessoa entende forma vendo, e não lendo medidas.",
+   "tipo": "porque",
+   "destino": ".claude/skills/esbocar-opcoes/references/esboco-2.md",
+   "trecho": "A pessoa entende forma vendo, e não lendo medidas."
+  },
+  {
+   "texto": "Sempre que o alinhamento ou a modelagem chegar a uma escolha de forma (em pé ou deitado, encostado na face ou na ponta, a ponta em bico ou arredondada), mostre as opções em imagem em vez de descrevê-las em texto.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "Sempre que o alinhamento ou a modelagem chegar a uma escolha de forma (em pé ou deitado, encostado na face ou na ponta, a ponta em bico ou arredondada), mostre as opções em imagem em vez de descrevê-las em texto."
+  },
+  {
+   "texto": "As opções saem das operações do núcleo, as mesmas que a peça usa, e por isso mostram o que a peça consegue ser.",
+   "tipo": "porque",
+   "destino": ".claude/skills/esbocar-opcoes/references/esboco-2.md",
+   "trecho": "As opções saem das operações do núcleo, as mesmas que a peça usa, e por isso mostram o que a peça consegue ser."
+  },
+  {
+   "texto": "A referência dos campos está no [README do esboço 2.0](../../../modulos/esboco-nucleo/README.md).",
+   "tipo": "exemplo",
+   "destino": ".claude/skills/esbocar-opcoes/references/esboco-2.md",
+   "trecho": "A referência dos campos está no README do esboço 2.0, em `modulos/esboco-nucleo/README.md`."
+  },
+  {
+   "texto": "Quando a peça já existe e a escolha é de valores (a espessura do tampo, o raio da ponta, a altura do vão), declare as opções como variantes da receita: a receita exporta `VARIANTES:",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "Quando a peça já existe e a escolha é de valores (a espessura do tampo, o raio da ponta, a altura do vão), declare as opções como variantes da receita: a receita exporta `VARIANTES:"
+  },
+  {
+   "texto": "[{ nome, nota, tabela: { chave: valor } }]`, cada variante troca valores da `TABELA`, e `npm run variantes -- <peça>` roda a receita com cada troca e junta as capturas numa imagem, com a mesma câmera.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "[{ nome, nota, tabela: { chave: valor } }]`, cada variante troca valores da `TABELA`, e `npm run variantes -- <peça>` roda a receita com cada troca e junta as capturas numa imagem, com a mesma câmera.",
+   "sinal": {
+    "tipo": "comando",
+    "padrao": "npm\\s+run\\s+(-s\\s+)?(variantes|esboco:nucleo)\\s+--"
+   }
+  },
+  {
+   "texto": "A receita do acervo não muda, e a variante com os valores aceitos dá a mesma malha de antes.",
+   "tipo": "porque",
+   "destino": ".claude/skills/esbocar-opcoes/references/variantes.md",
+   "trecho": "A receita do acervo não muda, e a variante com os valores aceitos dá a mesma malha de antes."
+  },
+  {
+   "texto": "O exemplo é a [cópia de prova da mesa com três espessuras de tampo](../../../docs/modelar/banco-de-provas/esboco-pelo-nucleo-2026-11-05/mesa-com-variantes.js).",
+   "tipo": "exemplo",
+   "destino": ".claude/skills/esbocar-opcoes/references/variantes.md",
+   "trecho": "O exemplo é a cópia de prova da mesa com três espessuras de tampo, em `docs/modelar/banco-de-provas/esboco-pelo-nucleo-2026-11-05/mesa-com-variantes.js`."
+  },
+  {
+   "texto": "Quando a peça ainda não existe, ou a escolha é de forma e não de valor, escreva um esboço do 2.0: cada opção é uma pequena receita do núcleo, com `passos` crus (todo o catálogo, as gaiolas, `aberturaPorContorno`, as famílias por `chamar`), `topo` com os pontos nomeados e o atalho `formas`, que posiciona formas simples por relação.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "Quando a peça ainda não existe, ou a escolha é de forma e não de valor, escreva um esboço do 2.0"
+  },
+  {
+   "texto": "Rode `npm run esboco:nucleo -- <arquivo>`; o arquivo é um `.esboco.json` ou um módulo `.mjs` cujo default é o esboço, para a opção que precisa de código.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "rode `npm run esboco:nucleo -- <arquivo>`; o arquivo é um `.esboco.json` ou um módulo `.mjs` cujo default é o esboço, para a opção que precisa de código."
+  },
+  {
+   "texto": "O exemplo é [`farol-na-chapa.esboco.mjs`](../../../docs/modelar/banco-de-provas/esboco-pelo-nucleo-2026-11-05/farol-na-chapa.esboco.mjs).",
+   "tipo": "exemplo",
+   "destino": ".claude/skills/esbocar-opcoes/references/esboco-2.md",
+   "trecho": "O exemplo é `docs/modelar/banco-de-provas/esboco-pelo-nucleo-2026-11-05/farol-na-chapa.esboco.mjs`."
+  },
+  {
+   "texto": "Os `.esboco.json` de opções de forma escritos antes do 2.0 abrem sem reescrita.",
+   "tipo": "caso",
+   "destino": ".claude/skills/esbocar-opcoes/references/esboco-2.md",
+   "trecho": "Os `.esboco.json` de opções de forma escritos antes do 2.0 abrem sem reescrita."
+  },
+  {
+   "texto": "Antes de escrever, decida por escrito, em um parágrafo curto por decisão, o que está em disputa e o que fica igual em todas as opções, quantas opções (duas ou três, cada uma com uma diferença que se vê), a vista que mostra a diferença e a parte da peça que entra.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "Antes de escrever, decida por escrito, em um parágrafo curto por decisão, o que está em disputa e o que fica igual em todas as opções, quantas opções (duas ou três, cada uma com uma diferença que se vê), a vista que mostra a diferença e a parte da peça que entra."
+  },
+  {
+   "texto": "Esboce só o que está em disputa.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "Esboce só o que está em disputa.",
+   "sinal": {
+    "tipo": "escrita",
+    "padrao": "\\.esboco\\.(json|mjs)\\n[\\s\\S]*\\b(cabeca|tronco|torso|pelve|quadril|perna|coxa|pescoco)\\b"
+   }
+  },
+  {
+   "texto": "A opção que o núcleo recusa, com o motivo, não é opção para a peça.",
+   "tipo": "proibicao",
+   "destino": "corpo",
+   "trecho": "A opção que o núcleo recusa, com o motivo, não é opção para a peça."
+  },
+  {
+   "texto": "O esboço é em milímetro.",
+   "tipo": "formato",
+   "destino": "corpo",
+   "trecho": "escreva um esboço do 2.0, em milímetro"
+  },
+  {
+   "texto": "Cada forma tem `id` e o gerador, `op` e `args` de um gerador do catálogo ou `ajudante` e `args` de uma gaiola, e a posição sai da malha das outras, sem conta:",
+   "tipo": "exemplo",
+   "destino": ".claude/skills/esbocar-opcoes/references/esboco-2.md",
+   "trecho": "Cada forma tem `id` e o gerador, `op` e `args` de um gerador do catálogo ou `ajudante` e `args` de uma gaiola, e a posição sai da malha das outras, sem conta:"
+  },
+  {
+   "texto": "`encosta: { id, lado }` leva a forma até tocar a outra, `alinha: { \"+z\":",
+   "tipo": "exemplo",
+   "destino": ".claude/skills/esbocar-opcoes/references/esboco-2.md",
+   "trecho": "`encosta: { id, lado }` leva a forma até tocar a outra, `alinha: { \"+z\":"
+  },
+  {
+   "texto": "\"corpo\" }` a deixa rente a uma face, `centro` aceita a âncora `\"corpo.+y\"`, e `rotacao` com `pivo` gira na junta.",
+   "tipo": "exemplo",
+   "destino": ".claude/skills/esbocar-opcoes/references/esboco-2.md",
+   "trecho": "\"corpo\" }` a deixa rente a uma face, `centro` aceita a âncora `\"corpo.+y\"`, e `rotacao` com `pivo` gira na junta."
+  },
+  {
+   "texto": "`npm run esboco:nucleo -- --ajuda` traz o resto e um exemplo.",
+   "tipo": "exemplo",
+   "destino": ".claude/skills/esbocar-opcoes/references/esboco-2.md",
+   "trecho": "`npm run esboco:nucleo -- --ajuda` traz o resto e um exemplo."
+  },
+  {
+   "texto": "`--so-montar` monta e confere as receitas e imprime, por opção, as partes, a caixa em milímetro e o relato de contatos, sem abrir a bancada;",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "`--so-montar` monta e confere as receitas e imprime, por opção, as partes, a caixa em milímetro e o relato de contatos, sem abrir a bancada;",
+   "sinal": {
+    "tipo": "comando",
+    "padrao": "--so-montar"
+   }
+  },
+  {
+   "texto": "`--estrito` recusa a travessia que a forma não declarou em `contato`.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "`--estrito` recusa a travessia que a forma não declarou em `contato`."
+  },
+  {
+   "texto": "Depois rode sem ele, abra a imagem com `Read` e confira que cada opção mostra a diferença em disputa, que a câmera é a mesma (a ferramenta imprime onde a caixa comum caiu em cada captura) e que nada foi cortado pelo quadro.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "Depois rode sem ele, abra a imagem com `Read` e confira que cada opção mostra a diferença em disputa, que a câmera é a mesma (a ferramenta imprime onde a caixa comum caiu em cada captura) e que nada foi cortado pelo quadro.",
+   "sinal": {
+    "tipo": "leitura",
+    "padrao": "\\.png$"
+   }
+  },
+  {
+   "texto": "Quando a escolha é de medida, meça a malha (`--so-montar` dá a caixa;",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "Quando a escolha é de medida, meça a malha (`--so-montar` dá a caixa;"
+  },
+  {
+   "texto": "`npm run descrever` dá o resto) em vez de confiar na imagem.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "`npm run descrever` dá o resto) em vez de confiar na imagem."
+  },
+  {
+   "texto": "Rascunho que segue referência: antes de mostrar, rode `npm run conferir:vistas` (com prancha, a leitura combinada com `--modelo`) e leve cada `pedido.md` a um crítico.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "Rascunho que segue referência: antes de mostrar, rode `npm run conferir:vistas` (com prancha, a leitura combinada com `--modelo`) e leve cada `pedido.md` a um crítico."
+  },
+  {
+   "texto": "Mostre à pessoa a referência e a imagem das opções juntas, uma frase curta por opção dizendo o que muda entre elas, e termine com a pergunta \"qual se parece mais com o objeto?\".",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "Mostre à pessoa a referência e a imagem das opções juntas, uma frase curta por opção dizendo o que muda entre elas, e termine com a pergunta \"qual se parece mais com o objeto?\"."
+  },
+  {
+   "texto": "A resposta vira decisão escrita no PLANO, como na skill [alinhar-modelagem](../alinhar-modelagem/SKILL.md), e a variante escolhida vira o valor da `TABELA`.",
+   "tipo": "passo",
+   "destino": "corpo",
+   "trecho": "A resposta vira decisão escrita no PLANO, como na skill `.claude/skills/alinhar-modelagem/SKILL.md`, e a variante escolhida vira o valor da `TABELA`."
+  }
+ ]
+}
