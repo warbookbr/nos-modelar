@@ -170,6 +170,7 @@ Outra ferramenta chama, ou é ferramenta de manutenção, que ninguém chama ao 
 - `arquitetura/termos-proibidos.mjs`
 - `blender/imagens.py`
 - `mapa/indice-do-banco.mjs`
+- `mapa/indice-do-cerebro.mjs`
 - `mcp/servidor.mjs`
 - `modelar/aprovacao-da-familia-fio.mjs`
 - `modelar/comparar-silhueta.mjs`
@@ -216,3 +217,4 @@ Nenhum comando, import de ferramenta viva, skill ou configuração chama o que e
 - `modelar/derivar-campanha-revalidacao.mjs`: à espera da decisão da pessoa (apagar ou religar)
 - `modelar/familia-com-esboco.mjs`: fica pela decisão da pessoa em 2026-11-26: o contrato da família (docs/modelar/contratos/CONTRATO-DA-FAMILIA.md) o descreve como o adaptador da conferência com o esboço, e tirá-lo muda o contrato e pede plano próprio
 - `modelar/visor-montagem.js`: carregado por caminho calculado: a página visor-montagem.html, que a captura de montagem abre, o carrega, por `modelar/capturar-montagem.mjs`
+- `mapa/indice-do-cerebro.mjs`: a fatia 2 do plano Cérebro 1 o liga como cerebro:check no package.json, nos gates e no CI
