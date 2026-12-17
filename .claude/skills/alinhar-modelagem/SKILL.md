@@ -22,7 +22,7 @@ description: Conduz o alinhamento antes de modelar: levanta com a pessoa objeto,
 3. Com imagem, abra com `Read`, diga o que vê corpo por corpo, peça correção e, antes de modelar, confira por medida a referência de cada parte por `criar-peca/references/referencia-e-rodadas.md`.
 4. Perguntas fixas, nesta ordem: `objeto` (o recorte); `referencias` (vista de cada uma); `escala` (medida real em mm; divergência entre vistas acima de 5% vai à pessoa); `partes` (cada item do `ALINHAMENTO.md` com o nome da pasta `partes/<peça>/`); grau de realismo; forma e técnica por parte; `contatos` e `separados` (com `folgaMinima` em metros e motivo); `criteriosDeReprovacao` (frases verificáveis). Em mecanismo, o curso de cada movimento.
 5. `node tools/modelar/perguntas-do-alinhamento.mjs <peça>` (sem receita, `--familia <família>`); escreva no `PLANO` a resposta de cada pergunta impressa.
-6. Feche o `PLANO` com os cinco campos, os `contatos` ao lado e `familia`, `familiaProcedural` ou `lataria` quando couber.
+6. Feche o `PLANO` com os cinco campos, os `contatos` ao lado e `familia`, `familiaProcedural` ou `lataria` quando couber, e `medidas`.
 7. Rode e mostre `npm run guarda:acervo` (peça em arquivo solto reprova em `npm run guarda:acervo`); leia em voz alta o que ficou escrito e pergunte se é isso.
 
 ## Sem pessoa na rodada

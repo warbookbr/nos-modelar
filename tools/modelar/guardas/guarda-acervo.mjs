@@ -37,6 +37,7 @@ import { limiteRelativo, medirFaceDegenerada } from '../reguas-de-malha/face-deg
 import { medirTrianguloInvertido } from '../reguas-de-malha/triangulo-invertido.mjs';
 import { analisarTopologia } from '../../../procedural/nucleo/topologia.js';
 import { contornosSemOrigem } from './origem-dos-contornos.mjs';
+import { motivoDoPlanoDaReceita } from '../conferir-plano-da-receita.mjs';
 
 const REPO = resolve(fileURLToPath(new URL('../../..', import.meta.url)));
 const ACERVO = join(REPO, 'procedural/pecas');
@@ -337,6 +338,10 @@ async function conferirPecaSemGuardar(peca, { cachePorPrefixo = false } = {}) {
     reprovadas.push({ peca, motivo: `CADEIA DA RECEITA INCOMPLETA\n${faltas.map((f) => `  ${f}`).join('\n')}\n  A tabela é a única fonte das medidas, e os passos precisam sair dela a cada leitura.` });
     return { reprovadas, esperando };
   }
+  /* AS MEDIDAS DO PLANO CONTRA A TABELA. Os PONTOS saem da TABELA e não pegam a TABELA errada; a medida declarada em `PLANO.medidas`
+     pega. Plano sem o campo não é conferido. */
+  const doPlano = motivoDoPlanoDaReceita(medida.resultado.plano, modulo.TABELA, { peca });
+  if (doPlano) { reprovadas.push({ peca, motivo: doPlano }); return { reprovadas, esperando }; }
   /* IDENTIDADE POR NOME. Id da malha, índice de array ou posição de passo não
      é identidade persistida; a regra que diz o que é id posicional mora em
      `procedural/nucleo/referencia-posicional.js`, e o gate que a cobrava saiu

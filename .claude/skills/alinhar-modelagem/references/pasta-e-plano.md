@@ -27,3 +27,7 @@ No `ALINHAMENTO.md` cada item da lista de partes é uma peça, e o nome dele é 
 Essa ordem é a ordem das etapas de construção. Cada parte nasce encostada nas que já estão prontas, e tira delas o tamanho e a posição: o furo tem o raio do eixo que passa por ele, e fica no eixo dele. A superfície de contato é furo, pino, assento ou face. Isso vale mesmo sem imagem nenhuma: a função dá as proporções que a foto não dá.
 
 Num objeto de várias partes, a ordem do passo 1 vai para `etapas` da montagem v5, e cada encaixe anotado vira um vínculo de medida ou uma posição por porta, conforme [`MONTAGENS-SEMANTICAS.md`](../../../../docs/modelar/usar/MONTAGENS-SEMANTICAS.md). Aqui, a ordem é a do passo 2 da skill. O alinhamento parte da forma de referência ou da medida.
+
+## Medidas ligadas à TABELA
+
+O campo opcional `medidas` do `PLANO` liga cada medida escrita ao número da TABELA que a produz, para que a TABELA errada não passe calada: `medidas: [{ nome: 'largura da cabeça', milimetros: 160, tabela: 'cabeca.meiaLargura', fator: 2 }]`. O `tabela` é o caminho do número na TABELA, com ponto entre os nomes, e o `fator` leva esse número à medida (2 para uma meia largura, 1 para a medida inteira). A `npm run guarda:acervo` reprova quando a TABELA vezes o fator difere dos milímetros em mais de 0,5 mm, ou quando o caminho não é número na TABELA. Liste só as poucas medidas que a referência ou a pessoa fixam; a receita sem o campo não é conferida.

@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2772 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2774 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -4582,6 +4582,8 @@
 - `conferir-pedido.test.mjs` — conferir-pedido.test.mjs — LENTO (está em `TESTES_LENTOS`: exporta a ficha do braço inteiro duas vezes, uns 70 s). Plano da ponte com a mecatrônica, gate 4: …
 - `conferir-placa.mjs` — conferir-placa.mjs — confere o cobre traçado de uma placa declarada e desenha o mapa das redes.
 - `conferir-placa.test.mjs` — conferir-placa.test.mjs — o comando que confere o cobre de uma placa declarada e desenha o mapa das redes.
+- `conferir-plano-da-receita.mjs` — Confere as `medidas` declaradas no PLANO contra a TABELA da receita: cada medida diz os milímetros, o caminho na TABELA e o fator que leva o número da TABELA…
+- `conferir-plano-da-receita.test.mjs` — conferir-plano-da-receita.test.mjs — a medida do PLANO contra a TABELA, com a meia largura plantada da peca-c03.
 - `conferir-pontos.mjs` — conferir-pontos.mjs — mede os PONTOS DECLARADOS de uma peça contra a malha que a receita produz, e devolve o desvio de cada um em milímetro.
 - `conferir-retrato-do-acervo.mjs` — conferir-retrato-do-acervo.mjs — prova que o rastreio declarado do retrato (`ESCRITA_DAS_OPERACOES`) não muda nada na malha.
 - `conferir-retrato-do-acervo.test.mjs` — conferir-retrato-do-acervo.test.mjs — prova que a conferência do retrato acha igual a receita mínima e a peça pequena, e que o hash distingue malhas.

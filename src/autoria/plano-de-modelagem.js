@@ -45,7 +45,12 @@ export const CAMPOS_PLANO = Object.freeze([
    peça aceita, em milímetro, para todas as partes ou só para as listadas: sem ele o `descrever` mostra a espessura por parte só como informação, e com ele
    avisa a parte que passa abaixo. `categoria` é o rótulo com que a janela Abrir da bancada agrupa o objeto (`categorias-de-objeto.js`); ela só
    navega, e não escolhe critério nem pergunta, que é o que `familia` faz. */
-export const CAMPOS_OPCIONAIS_DO_PLANO = Object.freeze(['familia', 'familiaProcedural', 'categoria', 'lataria', 'dobrasAceitas', 'saliencias', 'espessuraMinima', 'referenciasNaoConstruidas']);
+export const CAMPOS_OPCIONAIS_DO_PLANO = Object.freeze(['familia', 'familiaProcedural', 'categoria', 'lataria', 'dobrasAceitas', 'saliencias', 'espessuraMinima', 'referenciasNaoConstruidas', 'medidas']);
+/* `medidas` liga a medida escrita do plano ao número da TABELA: cada item diz o `nome`, os `milimetros`, o caminho na TABELA
+   (`tabela: 'cabeca.meiaLargura'`) e o `fator` que leva o número da TABELA à medida (2 para meia largura). Quem confere é
+   `tools/modelar/conferir-plano-da-receita.mjs`, com tolerância de 0,5 mm; plano sem o campo não é conferido. */
+export const CAMPOS_MEDIDA = Object.freeze(['nome', 'milimetros', 'tabela', 'fator']);
+const CAMINHO_NA_TABELA = /^[A-Za-z_$][\w$]*(\.[\w$]+)*$/;
 /* `referenciasNaoConstruidas` lista, entre as de `referencias`, as imagens que a receita atual NÃO constrói (a outra variante, a alternativa descartada): o pedido do crítico
    as tira da comparação e diz que a receita não as constrói. Precisa sobrar ao menos uma referência construída. */
 export const CAMPOS_ESCALA = Object.freeze(['medida', 'milimetros']);
@@ -175,6 +180,24 @@ function normalizarEspessuraMinima(valor, nomes, quem) {
   return saida;
 }
 
+function normalizarMedidas(valor, quem) {
+  const exemplo = `esperado lista não vazia de { nome, milimetros, tabela: 'parte.campo', fator }`;
+  if (!Array.isArray(valor) || valor.length === 0) falhar(quem, `'medidas' recebeu ${JSON.stringify(valor)}; ${exemplo}.`);
+  const itens = valor.map((m, i) => {
+    const campo = `medidas[${i}]`;
+    if (!m || typeof m !== 'object' || Array.isArray(m)) falhar(quem, `'${campo}' precisa ser objeto; ${exemplo}.`);
+    chavesExatas(m, CAMPOS_MEDIDA, quem, campo);
+    const nome = texto(m.nome, quem, `${campo}.nome`);
+    if (typeof m.milimetros !== 'number' || !Number.isFinite(m.milimetros) || m.milimetros <= 0) falhar(quem, `'${campo}.milimetros' precisa ser número finito maior que zero; veio ${JSON.stringify(m.milimetros)}.`);
+    if (typeof m.tabela !== 'string' || !CAMINHO_NA_TABELA.test(m.tabela)) falhar(quem, `'${campo}.tabela' precisa ser caminho na TABELA com ponto entre os nomes ('cabeca.meiaLargura'); veio ${JSON.stringify(m.tabela)}.`);
+    if (typeof m.fator !== 'number' || !Number.isFinite(m.fator) || m.fator === 0) falhar(quem, `'${campo}.fator' precisa ser número finito diferente de zero; veio ${JSON.stringify(m.fator)}.`);
+    return { nome, milimetros: m.milimetros, tabela: m.tabela, fator: m.fator };
+  }).sort((a, b) => compararTexto(a.nome, b.nome));
+  const nomes = itens.map((m) => m.nome);
+  if (new Set(nomes).size !== nomes.length) falhar(quem, "'medidas' não pode repetir nome.");
+  return itens;
+}
+
 function normalizarReferenciasNaoConstruidas(valor, referencias, quem) {
   const campo = 'referenciasNaoConstruidas';
   const exemplo = `declare em ${quem}.${campo} só caminhos que estão em ${quem}.referencias (${referencias.join(', ')}) e deixe ao menos uma de fora; confira com \`npm run vistas:critica -- <peça>\``;
@@ -240,6 +263,7 @@ export function normalizarPlanoDeModelagem(valor, { quem = 'PLANO' } = {}) {
     ...(valor.saliencias === undefined ? {} : { saliencias: normalizarSaliencias(valor.saliencias, { quem }) }),
     ...(valor.espessuraMinima === undefined ? {} : { espessuraMinima: normalizarEspessuraMinima(valor.espessuraMinima, nomes, quem) }),
     ...(valor.referenciasNaoConstruidas === undefined ? {} : { referenciasNaoConstruidas: normalizarReferenciasNaoConstruidas(valor.referenciasNaoConstruidas, referencias, quem) }),
+    ...(valor.medidas === undefined ? {} : { medidas: normalizarMedidas(valor.medidas, quem) }),
   };
 }
 
