@@ -32,7 +32,7 @@ import { chaveDoProduto, gravarProduto, lerProduto } from '../produto-guardado.m
 import { ocorrenciasPosicionais, rotularOcorrencias } from '../../../procedural/nucleo/referencia-posicional.js';
 import { nucleo } from '../../../procedural/nucleo/nucleo.js';
 import { REGISTRO_DA_RECEITA, entradaDaReceita } from '../../../src/autoria/executar-receita.js';
-import { conferirPortasNaForma, portasDeReferencia } from '../../../src/autoria/porta-confere-forma.js';
+import { conferirContrapartes, conferirPortasNaForma, portasDeReferencia } from '../../../src/autoria/porta-confere-forma.js';
 import { limiteRelativo, medirFaceDegenerada } from '../reguas-de-malha/face-degenerada.mjs';
 import { medirTrianguloInvertido } from '../reguas-de-malha/triangulo-invertido.mjs';
 import { analisarTopologia } from '../../../procedural/nucleo/topologia.js';
@@ -376,7 +376,37 @@ async function conferirPecaSemGuardar(peca, { cachePorPrefixo = false } = {}) {
   if (aberta) reprovadas.push({ peca, motivo: aberta });
   /* a porta de referência não é conferida contra a forma, e sai listada com o motivo */
   const referencias = portasDeReferencia(forma).map((r) => ({ peca, ...r }));
-  return { reprovadas, esperando, avisos: [...(aviso ? [{ peca, motivo: aviso }] : []), ...(cruzada ? [{ peca, motivo: cruzada }] : [])], referencias, cachePorPasso: medida.resultado.cachePorPasso ?? null };
+  return { reprovadas, esperando, avisos: [...(aviso ? [{ peca, motivo: aviso }] : []), ...(cruzada ? [{ peca, motivo: cruzada }] : [])], referencias, portasDePlano: portasDePlano(forma), cachePorPasso: medida.resultado.cachePorPasso ?? null };
+}
+
+/* As portas de plano da forma, em dado simples que atravessa o fio de trabalho e o veredito guardado: a conferência da contraparte
+   da porta de referência pede as peças do objeto juntas, e roda depois da varredura peça a peça. */
+export function portasDePlano(forma) {
+  return [...(forma.portas ?? new Map())].filter(([, p]) => p.interface?.forma === 'plano')
+    .map(([porta, p]) => ({ porta, ponto: [...p.interface.ponto], normal: [...p.interface.normal], deReferencia: p.deReferencia ? { motivo: p.deReferencia.motivo ?? null } : null }));
+}
+
+/* A PORTA DE REFERÊNCIA CONFERIDA CONTRA A CONTRAPARTE (plano dos consertos de ferramenta, fatia 6). A porta `deReferencia` sai da
+   conferência na forma da própria peça, e o que a dispensa é a porta de plano de outra peça do mesmo objeto, no mesmo ponto e com a
+   normal oposta (`conferirContrapartes`). O objeto é o primeiro trecho do nome (`sedan-chassi-e-lataria/vidros`); só se confere o
+   objeto cujas peças do acervo estão todas na varredura, porque a contraparte pode estar numa peça não pedida, e o objeto com peça
+   de veredito sem `portasDePlano` (guardado antes desta conferência) também fica de fora. `todas` é a lista do acervo. */
+export function reprovadasDeContraparte(pecas, porPeca, { todas = pecasDoAcervo() } = {}) {
+  const objetos = new Map();
+  pecas.forEach((peca, i) => {
+    const objeto = peca.split('/')[0];
+    if (!objetos.has(objeto)) objetos.set(objeto, []);
+    objetos.get(objeto).push({ peca, veredito: porPeca[i] });
+  });
+  const reprovadas = [];
+  for (const [objeto, membros] of objetos) {
+    const doAcervo = todas.filter((p) => p.split('/')[0] === objeto);
+    if (doAcervo.some((p) => !membros.some((m) => m.peca === p))) continue;
+    if (membros.some((m) => !Array.isArray(m.veredito?.portasDePlano))) continue;
+    const entrada = membros.map(({ peca, veredito }) => ({ peca, neutro: { portas: new Map(veredito.portasDePlano.map((p) => [p.porta, { interface: { forma: 'plano', ponto: p.ponto, normal: p.normal }, deReferencia: p.deReferencia }])) } }));
+    for (const achado of conferirContrapartes(entrada)) reprovadas.push({ peca: achado.peca, motivo: `PORTA DE REFERÊNCIA SEM CONTRAPARTE\n  ${achado.mensagem}\n  A porta de referência não é conferida na forma da peça; o que a dispensa é a porta de plano da outra peça do objeto, no mesmo ponto e com a normal oposta.` });
+  }
+  return reprovadas;
 }
 
 /* A VARREDURA REPARTE AS PEÇAS ENTRE OS PROCESSADORES. As peças do acervo não dependem umas das outras e a conta de cada
@@ -392,7 +422,7 @@ export async function conferirAcervo(pecas = pecasDoAcervo(), { fios = processos
     : await repartida(pecas, fios);
   return {
     pecas,
-    reprovadas: porPeca.flatMap((r) => r.reprovadas),
+    reprovadas: [...porPeca.flatMap((r) => r.reprovadas), ...reprovadasDeContraparte(pecas, porPeca)],
     esperando: porPeca.flatMap((r) => r.esperando),
     avisos: porPeca.flatMap((r) => r.avisos ?? []),
     referencias: porPeca.flatMap((r) => r.referencias ?? []),
@@ -459,7 +489,7 @@ export async function guardaDasPedidas(argv) {
   const { obterPeca } = await import('../obter-peca.mjs');
   const porPeca = [];
   for (const peca of pedidas) porPeca.push((await obterPeca(peca, ['guarda'], { cache })).guarda);
-  const reprovadas = porPeca.flatMap((r) => r.reprovadas);
+  const reprovadas = [...porPeca.flatMap((r) => r.reprovadas), ...reprovadasDeContraparte(pedidas, porPeca)];
   const esperando = porPeca.flatMap((r) => r.esperando);
   const avisos = porPeca.flatMap((r) => r.avisos ?? []);
   const referencias = porPeca.flatMap((r) => r.referencias ?? []);

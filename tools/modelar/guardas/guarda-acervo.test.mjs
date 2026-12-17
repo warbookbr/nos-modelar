@@ -25,7 +25,7 @@ import { describe, expect, it } from 'vitest';
 import { descreverPecaReutilizavel } from '../descrever-peca.mjs';
 import {
   conferirAcervo, DECLARACAO_DE_VAZIO, emArquivoSolto, pecasDoAcervo, vazioDeclarado,
-  faltasDaCadeia, lerArgumentosDaGuarda,
+  faltasDaCadeia, lerArgumentosDaGuarda, portasDePlano, reprovadasDeContraparte,
 } from './guarda-acervo.mjs';
 
 const MOTIVO = 'as duas metades são soldadas uma na outra';
@@ -311,5 +311,29 @@ describe('guarda-acervo --ajuda', () => {
     expect(() => lerArgumentosDaGuarda(['--sem-cache', '--com-cache'])).toThrow(/se contradizem/);
     expect(() => lerArgumentosDaGuarda(['--com-cache'])).toThrow(/só vale com nomes de peça/);
     expect(() => lerArgumentosDaGuarda(['--nada'])).toThrow(/bandeira desconhecida: --nada/);
+  });
+});
+
+describe('porta de referência conferida contra a contraparte', () => {
+  const ref = { porta: 'naCarroceria', ponto: [0, 0, 1], normal: [0, 0, -1], deReferencia: { motivo: 'teste' } };
+  const veredito = (portasDePlano) => ({ reprovadas: [], esperando: [], portasDePlano });
+  const todas = ['obj/a', 'obj/b'];
+  it('REPROVA a porta de referência cuja contraparte está deslocada ou ausente, e aceita a certa', () => {
+    const certa = { porta: 'vidros', ponto: [0, 0, 1], normal: [0, 0, 1], deReferencia: null };
+    expect(reprovadasDeContraparte(todas, [veredito([ref]), veredito([certa])], { todas })).toEqual([]);
+    const deslocada = { ...certa, ponto: [0, 0, 1.001] };
+    const r = reprovadasDeContraparte(todas, [veredito([ref]), veredito([deslocada])], { todas });
+    expect(r).toHaveLength(1);
+    expect(r[0].peca).toBe('obj/a');
+    expect(r[0].motivo).toMatch(/PORTA DE REFERÊNCIA SEM CONTRAPARTE/);
+    expect(reprovadasDeContraparte(todas, [veredito([ref]), veredito([])], { todas })).toHaveLength(1);
+  });
+  it('não confere o objeto com peça fora da varredura nem com veredito sem as portas de plano', () => {
+    expect(reprovadasDeContraparte(['obj/a'], [veredito([ref])], { todas })).toEqual([]);
+    expect(reprovadasDeContraparte(todas, [veredito([ref]), { reprovadas: [] }], { todas })).toEqual([]);
+  });
+  it('portasDePlano tira da forma só as portas de plano, em dado simples', () => {
+    const forma = { portas: new Map([['p', { interface: { forma: 'plano', ponto: [1, 2, 3], normal: [0, 1, 0] }, deReferencia: { motivo: 'm' } }], ['c', { interface: { forma: 'cilindro' } }]]) };
+    expect(portasDePlano(forma)).toEqual([{ porta: 'p', ponto: [1, 2, 3], normal: [0, 1, 0], deReferencia: { motivo: 'm' } }]);
   });
 });
