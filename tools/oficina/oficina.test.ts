@@ -556,9 +556,9 @@ describe('passo 12b — mistura transparente', () => {
     for (const L of r.lotes) if (L !== vidro) { expect(L.transparente).toBeUndefined(); expect(L.opacidade).toBeUndefined(); }
   });
 
-  it('2) opacidade: default 1 quando ausente; clamp em [0,1]', () => {
+  it('2) opacidade: default 0,58 quando ausente, o mesmo do normalizador; clamp em [0,1]', () => {
     const t = adaptarV3(nucleo([cubo, ['material', { faces: [0], usa: 'fumaca' }]], {}, {}, MAT), fakeCtx, MAT).lotes.find((L: any) => L.transparente);
-    expect(t.opacidade).toBe(1);   // 'transparente' sem opacidade -> 1
+    expect(t.opacidade).toBe(0.58);   // 'transparente' sem opacidade -> OPACIDADE_TRANSPARENTE_PADRAO
     const M2 = { a: { mistura: 'transparente', opacidade: 2 }, b: { mistura: 'transparente', opacidade: -0.5 } };
     const ra: any = adaptarV3(nucleo([cubo, ['material', { faces: [0], usa: 'a' }]], {}, {}, M2), fakeCtx, M2);
     const rb: any = adaptarV3(nucleo([cubo, ['material', { faces: [0], usa: 'b' }]], {}, {}, M2), fakeCtx, M2);
