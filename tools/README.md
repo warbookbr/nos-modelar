@@ -81,6 +81,7 @@ Quem trabalha chama, com `npm run <comando> -- <argumentos>`; a que não tem com
 | `node tools/modelar/perguntas-do-alinhamento.mjs` | As perguntas do alinhamento da família declarada, filtradas pelas partes. |
 | `planejado` | Compara o andaime planejado com a montagem executada, parte por parte, no quadro do conjunto. |
 | `node tools/modelar/prancha-de-referencia.mjs` | Põe a vista da peça ao lado da foto de referência, as duas na mesma escala em milímetro. |
+| `prancha:revisao` | A prancha de revisão de peças exportadas em GLB, com câmera e escala declaradas e a configuração gravada ao lado da imagem. |
 | `prancha:coerencia` | Confere coerência geométrica entre pranchas parciais do mesmo objeto (lateral, frontal, traseira, planta/topo). |
 | `contorno:prancha` | A prancha de uma vista desenhada com os contornos que npm run contorno tirou da imagem de referência, em milímetro. |
 | `node tools/modelar/prancha/prancha-referencia.mjs` | Lê uma prancha rasterizada, calibra pixel para milímetro por duas medidas e extrai a silhueta em milímetro. |

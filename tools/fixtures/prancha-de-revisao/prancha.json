@@ -1,0 +1,12 @@
+{
+ "largura": 480,
+ "altura": 240,
+ "colunas": 2,
+ "escala": "comum",
+ "titulo": "Prova da prancha de revisão",
+ "camera": { "elevacao": 45, "azimute": 45, "campoDeVisao": 30, "distancia": 100 },
+ "itens": [
+  { "rotulo": "caixa grande", "glbs": ["caixa-grande.glb"] },
+  { "rotulo": "caixa com tampa", "glbs": ["caixa-com-tampa.glb"] }
+ ]
+}

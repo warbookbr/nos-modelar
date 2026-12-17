@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2793 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2797 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -861,6 +861,10 @@
 ## docs/modelar/banco-de-provas/tubulacao-2026-11-23/
 
 - `README.md` — Tubulação com conexões
+
+## docs/modelar/banco-de-provas/vistas-e-corte-2026-12-14/
+
+- `README.md` — Vistas de revisão e corte por plano — as medidas
 
 ## docs/modelar/blender/
 
@@ -4209,6 +4213,10 @@
 
 - `casos.mjs` — casos.mjs — fixture do gate argumentos-essenciais (tools/gates/argumentos-essenciais.mjs): só a chamada real da linha 23 é acusada. Comentário de bloco em li…
 
+## tools/fixtures/prancha-de-revisao/
+
+- `caixas.mjs` — caixas.mjs — GLBs mínimos de caixas para a prancha de revisão: uma caixa opaca e uma com material translúcido (alphaMode BLEND), escritos em bytes sem export…
+
 ## tools/fixtures/proporcoes/estante/pecas/montante/
 
 - `receita.js` — montante da estante de prova: fixture neutra da conferência de proporções.
@@ -4796,6 +4804,8 @@
 - `portas-espelho-arranja.test.ts` — portas-espelho-arranja.test.ts — prova adversarial de AUT-2026-15: uma interface não pode permanecer no espaço da fonte quando a sua geometria foi copiada. C…
 - `prancha-de-referencia.mjs` — prancha-de-referencia.mjs — a prancha modelo e foto: a vista da peça (ou de uma parte isolada) ao lado da foto de referência, as duas na mesma escala em mm, …
 - `prancha-de-referencia.test.mjs` — Testes da prancha modelo e foto (régua, região, plano, pedido, montagem no navegador) e da cópia de parte repetida da bancada.
+- `prancha-de-revisao.mjs` — prancha-de-revisao.mjs — a prancha de revisão de peças exportadas em GLB, com câmera e escala declaradas e a configuração gravada ao lado da imagem.
+- `prancha-de-revisao.test.mjs` — prancha-de-revisao.test.mjs — a prancha de revisão: a recusa sem câmera, a mesma imagem byte a byte em duas execuções, a transparência que muda a imagem, a c…
 - `preenchimento-da-rede.mjs` — preenchimento-da-rede.mjs — diz, de cada rede de curvas de uma receita, como o preenchimento do miolo pelas curvas vizinhas usou os vizinhos: quantos lados d…
 - `preenchimento-da-rede.test.mjs` — preenchimento-da-rede.test.mjs — o diagnóstico do preenchimento pelas curvas vizinhas, medido nas chapas de prova e pela linha de comando.
 - `procedencia-check.mjs` — Gate N3: contrato reduzido e explícito de procedência da fonte de restrições.

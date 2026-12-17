@@ -63,6 +63,8 @@ Parar se o corte precisar conhecer parede, telhado ou qualquer conceito do objet
 
 Em 2026-12-17 a pessoa escolheu a prancha de revisão como ferramenta nova, `tools/modelar/prancha-de-revisao.mjs`, que lê o GLB exportado, em vez de pô-la na bancada, que fica com o plano da ferramenta de material: "pode seguir com a ferramenta nova" (por: brigsd, 2026-12-17).
 
+A fatia 1 fechou em 2026-12-17 com `tools/modelar/prancha-de-revisao.mjs`, o comando `npm run prancha:revisao` e a fixture `tools/fixtures/prancha-de-revisao/`: a prancha recusa a configuração sem câmera dizendo o campo, duas execuções da fixture dão o mesmo PNG byte a byte, a configuração gravada ao lado da imagem refaz a mesma imagem, e a prancha aprovada de três níveis do ramo, refeita só pela configuração nova, ficou idêntica à aprovada (100% dos pixels dentro de 2 níveis, maior diferença 0). O modo cena ficou fora, porque as vistas de montagem de `capturar-montagem.mjs` já desenham peças posicionadas. Os números estão no [banco de provas](../banco-de-provas/vistas-e-corte-2026-12-14/README.md).
+
 ## Fechamento
 
 A preencher.
