@@ -20,6 +20,20 @@ export function abaixoDoMinimo(naBorda, foraDoModelo = [], minimo = MINIMO_NA_BO
   return { bloqueiam: abaixo.filter((n) => !foraDoModelo.includes(n)), avisos: abaixo.filter((n) => foraDoModelo.includes(n)) };
 }
 
+/* Fração máxima da silhueta que pode ficar sem dono depois do anexo. Medido
+   em 2026-12-17: os mapas aceitos do repositório ficam em até 190 px (0,26% da
+   silhueta, braço robótico); a lateral da carcaça da empilhadeira parou em
+   13.413 a 14.920 px (10,5% a 11,7%) no ensaio da fatia 6. */
+export const SEM_DONO_MAXIMO = 0.02;
+
+/* Os pixels sem dono acima do limite mandam a rodada de volta ao desenhador,
+   como a parte abaixo do mínimo na borda. `maximo` é fração da silhueta. */
+export function semDonoAcima(semDonoPx, silhuetaPx, maximo = SEM_DONO_MAXIMO) {
+  const fracao = silhuetaPx > 0 ? semDonoPx / silhuetaPx : 0;
+  const limitePx = Math.floor(maximo * silhuetaPx);
+  return { acima: semDonoPx > limitePx, semDonoPx, silhuetaPx, fracao: Number(fracao.toFixed(4)), maximo, limitePx };
+}
+
 /* Os parâmetros de silhueta e borda do arquivo de regiões e o padrão de cada
    um. Um bloco copiado de outro objeto desligava a borda subpixel, os dentes e
    o anexo sem aviso nenhum (ensaio N3, 2026-12-15). */
@@ -31,6 +45,7 @@ export const PADROES_DA_BORDA = {
   bordaSubpixel: true,
   toleranciaDoTraco: TOLERANCIA_DO_TRACO_PX,
   fundo: 'mediana do cinza fora da silhueta',
+  semDonoMaximo: SEM_DONO_MAXIMO,
 };
 
 /** Cada parâmetro de borda declarado com valor diferente do padrão: `[{ parametro, valor, padrao }]`. */

@@ -73,7 +73,7 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
-  segmentar, silhuetaEmPedacos, sobreposicao, svgDoMapa, etiquetasFora, FONTE_DA_ETIQUETA, recortesDasDivisas, folhasDasDivisas, roteiroDoCritico, proximidadeDaBorda, MINIMO_NA_BORDA, abaixoDoMinimo, parametrosForaDoPadrao,
+  segmentar, silhuetaEmPedacos, sobreposicao, svgDoMapa, etiquetasFora, FONTE_DA_ETIQUETA, recortesDasDivisas, folhasDasDivisas, roteiroDoCritico, proximidadeDaBorda, MINIMO_NA_BORDA, abaixoDoMinimo, parametrosForaDoPadrao, semDonoAcima, SEM_DONO_MAXIMO,
 } from '../../modulos/contorno-da-imagem/src/index.js';
 import { calibrarPorAncoras } from './conferir-contra-referencia.mjs';
 import { lancarChromium } from './navegador.mjs';
@@ -206,6 +206,8 @@ export async function gravarPacote(pngBuffer, segmentacao, pasta, { opacidade = 
   /* `abaixo` trava a rodada; a parte em `foraDoModelo` abaixo do mínimo só avisa. */
   const { bloqueiam: abaixo, avisos: abaixoForaDoModelo } = abaixoDoMinimo(naBorda, config.foraDoModelo ?? []);
   const medidas = { naBorda, minimo: MINIMO_NA_BORDA, abaixo, abaixoForaDoModelo, parametrosForaDoPadrao: parametrosForaDoPadrao(config), semDonoPx: segmentacao.semDono, semDonoAnexadosPx: segmentacao.semDonoAnexados, mascaraSuavizada: segmentacao.mascaraSuavizada, buracosFechados: segmentacao.buracosFechados, divisas: recortes.map(({ a, b, caixa }) => ({ a, b, caixa })) };
+  /* O sem-dono acima do limite trava a rodada pelo mesmo caminho da borda. */
+  medidas.semDono = semDonoAcima(segmentacao.semDono, segmentacao.silhueta.reduce((n, v) => n + (v ? 1 : 0), 0), config.semDonoMaximo ?? SEM_DONO_MAXIMO);
   /* O traço: se a borda passou pelo meio-tom ou pela máscara de pixel, e o
      que a imagem tem de fundo; a máscara dá degrau de 1 px na borda inclinada. */
   medidas.traco = { bordaSubpixel: Boolean(segmentacao.tracado), ...(segmentacao.tracado ? { fundoTom: segmentacao.fundoTom, tolerancia: segmentacao.tracado.tolerancia, subamostras: segmentacao.tracado.K } : {}) };
@@ -275,7 +277,8 @@ async function principal(argv) {
     if (medidas.abaixo.length) process.stdout.write(`  ABAIXO DO MÍNIMO NA BORDA (${medidas.minimo}): ${medidas.abaixo.join(', ')} — volta ao desenhador antes do crítico\n`);
     if (medidas.abaixoForaDoModelo.length) process.stdout.write(`  aviso: abaixo do mínimo na borda (${medidas.minimo}) em foraDoModelo, sem travar a rodada: ${medidas.abaixoForaDoModelo.map((n) => `${n} ${medidas.naBorda[n]}`).join(', ')}\n`);
     for (const p of medidas.parametrosForaDoPadrao) process.stdout.write(`  AVISO DE BORDA: "${p.parametro}": ${JSON.stringify(p.valor)} fora do padrão (${JSON.stringify(p.padrao)}); veja references/borda.md da skill contorno-da-imagem\n`);
-    if (medidas.semDonoPx > 0) process.stdout.write(`  ${medidas.semDonoPx} pixel(s) da silhueta sem dono\n`);
+    if (medidas.semDono.acima) process.stdout.write(`  SEM DONO ACIMA DO LIMITE: ${medidas.semDonoPx} pixel(s), ${(medidas.semDono.fracao * 100).toFixed(2)}% da silhueta, limite ${(medidas.semDono.maximo * 100).toFixed(2)}% (${medidas.semDono.limitePx} px) — volta ao desenhador antes do crítico; ponha sementes onde a silhueta ficou sem parte\n`);
+    else if (medidas.semDonoPx > 0) process.stdout.write(`  ${medidas.semDonoPx} pixel(s) da silhueta sem dono\n`);
     if (medidas.semDonoAnexadosPx > 0) process.stdout.write(`  ${medidas.semDonoAnexadosPx} pixel(s) sem dono, vizinhos de uma parte, passaram à parte mais próxima; a borda da silhueta perdeu ${medidas.mascaraSuavizada.tirados} pixel(s) de dente e ganhou ${medidas.mascaraSuavizada.postos} de reentrância\n`);
     if (medidas.buracosFechados.buracos > 0) process.stdout.write(`  ${medidas.buracosFechados.buracos} buraco(s) pequeno(s) cercado(s) pela silhueta fechado(s), ${medidas.buracosFechados.pixels} pixel(s)\n`);
     if (!medidas.traco.bordaSubpixel) process.stdout.write('  borda pela máscara de pixel (bordaSubpixel: false): a borda inclinada sai em degrau de 1 px\n');

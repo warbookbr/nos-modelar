@@ -535,6 +535,28 @@ describe('pixel sem dono vizinho de uma parte', () => {
     for (let y = 15; y < 45; y += 1) for (let x = 120; x < 150; x += 1) expect(seg.rotulos[y * 160 + x]).toBe(1);
   });
 
+  it('sem dono acima do limite trava a rodada (defeito plantado: bloco sem semente; sem o bloco passa; o limite declarado muda o resultado)', async () => {
+    const { semDonoAcima, SEM_DONO_MAXIMO, parametrosForaDoPadrao } = await import('../src/index.js');
+    const daSilhueta = (seg) => seg.silhueta.reduce((n, v) => n + (v ? 1 : 0), 0);
+    const comBloco = await segmentar(imagemDe(160, 60, (x, y) => {
+      if (x >= 120 && x < 150 && y >= 15 && y < 45) return 150;
+      return corpo(x, y) ? (x === 60 ? 110 : 150) : 250;
+    }), config);
+    const silhueta = daSilhueta(comBloco);
+    expect(comBloco.semDono / silhueta).toBeGreaterThan(SEM_DONO_MAXIMO);
+    const reprova = semDonoAcima(comBloco.semDono, silhueta);
+    expect(reprova.acima).toBe(true);
+    expect(reprova.limitePx).toBe(Math.floor(SEM_DONO_MAXIMO * silhueta));
+    const semBloco = await segmentar(imagemDe(160, 60, (x, y) => (corpo(x, y) ? (x === 60 ? 110 : 150) : 250)), config);
+    expect(semDonoAcima(semBloco.semDono, daSilhueta(semBloco)).acima).toBe(false);
+    /* Logo abaixo e logo acima do limite, com o mesmo número de pixels. */
+    expect(semDonoAcima(20, 1000).acima).toBe(false);
+    expect(semDonoAcima(21, 1000).acima).toBe(true);
+    /* O limite declarado no arquivo de regiões solta a mesma rodada e entra no aviso de borda. */
+    expect(semDonoAcima(comBloco.semDono, silhueta, 0.5).acima).toBe(false);
+    expect(parametrosForaDoPadrao({ semDonoMaximo: 0.5 })).toEqual([{ parametro: 'semDonoMaximo', valor: 0.5, padrao: SEM_DONO_MAXIMO }]);
+  });
+
   it('anexarSemDono, direto: a onda anda de camada em camada, pára no alcance, e a divisa entre partes não é cruzada', () => {
     expect(ALCANCE_DO_SEM_DONO_PX).toBe(4);
     /* Uma linha: parte 2, divisa de contorno (-1), cinco pixels de halo (1). */

@@ -31,7 +31,8 @@ Quando souber, olhando a imagem ampliada, que um trecho da borda de uma parte é
 Depois de mexer nas sementes, rode
 `npm run contorno -- <imagem> --regioes=<json>`, que grava o pacote em `<nome>.pacote`, e confira
 `medidas.json`: nenhuma parte pode ficar abaixo do mínimo na borda, `semDonoPx`
-precisa ser pequeno e `formas.avisos`, se declarou formas, precisa estar vazio ou
+não pode passar de 2% da silhueta (o comando recusa acima disso; ponha
+sementes onde a silhueta ficou sem parte) e `formas.avisos`, se declarou formas, precisa estar vazio ou
 explicado. Olhe o mapa de partes (`mapa-de-partes.png`) e os recortes de divisa
 antes de devolver.
 
