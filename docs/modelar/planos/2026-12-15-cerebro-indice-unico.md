@@ -1,20 +1,22 @@
 # Cérebro, plano 1: o índice único das Instruções e do Conhecimento
 
-**Estado:** rascunho
+**Estado:** ativo
+
+**Decisão:** "Esse plano esta bem detalhado? Pode ativar ele sim" (por: brigsd, 2026-12-17).
 
 **Núcleo:** não
 
-**Território:** a declarar ao ativar. Previsto: um gerador de índice e um gate em `tools/mapa/`, com testes, o cabeçalho das skills e dos agentes em `.claude/` (depois do fechamento das instruções curtas), `docs/modelar/roteiros/roteiros.json` só para as citações, e `docs/modelar/banco-de-provas/cerebro-indice-2026-12-15/`.
+**Território:** `tools/mapa/indice-do-cerebro.mjs`, `tools/mapa/indice-do-cerebro.test.mjs`, `tools/mapa/roteiros.mjs`, `tools/mapa/roteiros.test.mjs`, `docs/modelar/roteiros/`, `docs/modelar/gerado/indice-do-cerebro.md`, `.claude/skills/`, `.claude/agents/`, `.claude/REGRAS-DOS-AGENTES.md`, `docs/modelar/banco-de-provas/cerebro-indice-2026-12-15/`
 
-**Responsável:** a definir
+**Responsável:** sessão que conduz o Cérebro
 
-**Repositório e base:** este repositório, depois do fechamento de [instruções curtas](2026-12-04-instrucoes-curtas.md), que detém as skills, os agentes, `roteiros.json` e `roteiros.test.mjs`.
+**Repositório e base:** este repositório, sobre a main de 2026-12-17 (9ec4a3137), depois do fechamento do plano das instruções curtas e do plano dos consertos de ferramenta, que liberaram as skills, os agentes e os roteiros.
 
 ## Problema observado
 
 O Cérebro é o sistema de informação da IA no Modelar, com quatro partes: Instruções (o que diz à IA como trabalhar e o harness carrega ou um roteiro manda ler), Conhecimento (o resto dos documentos, em nós), Situação do objeto (derivada dos arquivos do objeto em trabalho) e Roteador (recebe a tarefa, resolve o roteiro pelos eixos e entrega em camadas). Cérebro é nome de conversa, não de arquivo, campo ou comando.
 
-Hoje as Instruções têm dois índices que divergem, o `roteiros.json` e o cabeçalho das skills e dos agentes. Pela busca do nome em `roteiros.json` em 2026-12-15, quatro skills (absorver-ajuste-da-bancada, contorno-da-imagem, desenhar-prancha, prancha-dos-contornos) e cinco dos seis agentes não aparecem em roteiro nenhum; a contagem se refaz na ativação. A instrução do servidor MCP e o `REGRAS-DOS-AGENTES.md` também ficam fora de qualquer índice. Nenhuma conferência pega isso.
+Hoje as Instruções têm dois índices que divergem, o `roteiros.json` e o cabeçalho das skills e dos agentes. Pela busca do nome em `roteiros.json` refeita na ativação, em 2026-12-17, quatro das dez skills (absorver-ajuste-da-bancada, contorno-da-imagem, desenhar-prancha, prancha-dos-contornos) e cinco dos seis agentes (critico-visual, desenhador-de-contorno, desenhista-de-prancha, implementador, revisor-adversarial) não aparecem em roteiro nenhum, os mesmos números de 2026-12-15. Há 46 arquivos de apoio das skills e agentes, contados pelo `instrucoes:check`, que o `instrucoes:check` já obriga a ter frase de abertura no corpo; este plano reutiliza essa conferência e não a duplica. A instrução do servidor MCP e o `REGRAS-DOS-AGENTES.md` também ficam fora de qualquer índice. Nenhuma conferência pega isso.
 
 ## Resultado
 
@@ -40,16 +42,17 @@ Um formato de cabeçalho só (YAML no topo, que as skills já usam e o Obsidian 
 
 ## Gate de saída
 
-1. O gate reprova a skill, o agente e o apoio fora do índice, com defeito plantado, e passa a árvore em dia.
-2. Toda skill e todo agente citado ou declarado, contados na ativação.
-3. `planos.mjs` reprova o gate de saída sem número e o fechamento sem a devolução ao Cérebro, com teste.
-4. CI verde até a main.
+1. O gate novo (`npm run cerebro:check`, em `tools/mapa/indice-do-cerebro.mjs`) reprova, com um teste de defeito plantado para cada caso, a skill sem citação nem declaração, o agente sem citação nem declaração, o nó com assunto fora da lista fechada, o índice gerado fora de dia e a `REGRAS-DOS-AGENTES.md` ou a instrução do MCP fora do índice, e passa a árvore em dia.
+2. Medida: as 10 skills e os 6 agentes de 2026-12-17 ficam citados por um roteiro ou declarados, com 0 de 16 fora contra 9 de 16 hoje, e o índice gerado lista também os 46 apoios e as duas instruções avulsas.
+3. Os orçamentos de `roteiros.json` continuam passando depois de o corpo das skills citadas entrar na conta, sem subir nenhum orçamento; se subir for necessário, para (ver Riscos).
+4. `planos.mjs` reprova o gate de saída sem número e o fechamento sem a devolução ao Cérebro, com teste de defeito plantado para cada um.
+5. CI verde até a main.
 
 ## Fatias
 
-1. Formato do cabeçalho e índice gerado.
-2. Gate e orçamento condicional.
-3. Recusa de gate sem número e fechamento.
+1. Formato do cabeçalho e índice gerado: os campos novos no YAML das 10 skills e 6 agentes (sem tocar o corpo), o gerador e a página gerada em `docs/modelar/gerado/indice-do-cerebro.md`; prova pelo gate 2.
+2. Gate e orçamento condicional: o `cerebro:check` ligado em `tools/gates.mjs`, no `package.json` e no CI, e a conta do corpo da skill no orçamento em `tools/mapa/roteiros.mjs`; prova pelos gates 1 e 3.
+3. Recusa de gate sem número e do fechamento sem devolução, em `tools/mapa/planos.mjs` e `encerrarPlano`. Esses arquivos estão no território do plano ativo de processo e CI, que tem prioridade; a fatia espera ele fechar ou a pessoa ceder o arquivo, e então este plano acrescenta `tools/mapa/planos.mjs` e `tools/mapa/planos.test.mjs` ao território. Prova pelo gate 4.
 
 ## Riscos e parada
 
