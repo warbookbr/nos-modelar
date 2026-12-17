@@ -175,6 +175,7 @@ export const TESTES_LENTOS = [
   'tools/modelar/guardas/guarda-acervo.test.mjs',
   'tools/modelar/mcp-degrau-1-preparacao.test.mjs',
   'tools/modelar/olhar-bancada.test.mjs',
+  'tools/modelar/material-amostra.test.mjs',   // 17 s: abre o navegador e desenha a amostra (2026-12-17)
   'tools/modelar/ondulacao-aneis.test.mjs',
   'tools/modelar/ondulacao-da-superficie.test.mjs',
   'tools/modelar/ondulacao-gota.test.mjs',
