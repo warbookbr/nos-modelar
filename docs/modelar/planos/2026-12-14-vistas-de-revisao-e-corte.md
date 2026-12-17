@@ -1,6 +1,6 @@
 # Vistas de revisão e corte de peça por plano
 
-**Estado:** ativo
+**Estado:** concluído
 
 **Decisão:** "Sim, pode conferir e ativar os três" (por: brigsd, 2026-12-17), sobre ativar, nesta ordem, o plano do material com transparência, o da ferramenta de material e este, que corre ao lado dos dois.
 
@@ -73,4 +73,6 @@ O passo `cortarPorPlano` entrou no registro com schema e exemplo que roda, e o c
 
 ## Fechamento
 
-A preencher.
+Concluído em 2026-12-17. Os quatro itens do gate fecharam: o item 1 com o corte do cubo em 0,3 e 0,7 m³ a menos de 1e-9 e a malha igual bit a bit; o item 2 com a prancha aprovada refeita só pela configuração, 100% dos pixels dentro de 2 níveis; o item 3 com o passo `cortarPorPlano` na peça geral, o cilindro cortado com metade do volume a menos de 1e-12 e o cubo em duas partes de 0,6 e 0,4 m³; e o item 4 com a operação no registro, o catálogo em 44 operações e as conferências verdes no CI que levou 140ca396f à main.
+
+Devolução ao Cérebro: `docs/modelar/planos/BACKLOG.md`, com a lista dos arquivos que toda operação nova do núcleo muda.
