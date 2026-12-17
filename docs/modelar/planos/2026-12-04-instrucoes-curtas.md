@@ -179,6 +179,8 @@ Fatia 6, em 2026-12-16, sobre a main `bf979c9c9`, em parte. Os corpos passaram, 
 
 Em 2026-12-17, depois do ensaio da fatia 6 em que o desenhador de contorno com o texto novo parou com 13 a 15 mil pixels sem dono na lateral da carcaça da empilhadeira, a pessoa decidiu que a ferramenta passa a recusar acima de um limite: "Sim, aprovado, pode prosseguir!" (por: brigsd). O `npm run contorno` recusa a rodada quando os pixels sem dono passam de 2% da silhueta (`semDonoMaximo`, declarável no arquivo de regiões), pelo mesmo caminho da parte abaixo do mínimo na borda.
 
+Fatia 6 feita em 2026-12-17. Os ensaios rodaram e os resultados estão em `docs/modelar/banco-de-provas/instrucoes-curtas-2026-12-04/ENSAIO-MODELADOR-E-HERDADOS.md`: o modelador, o desenhista de prancha e o desenhador de contorno passaram nos três critérios, com 0 proibições quebradas, passos na faixa do antigo e resultado na faixa do antigo, e os três controles ficaram inconclusivos. O modelador acertou o resultado em 10 de 10 execuções e não leu os apoios na situação, falha registrada e aceita. O desenhador falhou na primeira rodada, com 13 a 15 mil pixels sem dono contra 706 a 7.475 no antigo; depois da correção na ferramenta (`2b8adc7b7`), a repetição deu 688, 556 e 2.481. Os atritos da fatia vão para a lista de defeitos de ferramenta depois do plano.
+
 ## Fechamento
 
 ## Abertura do sucessor
