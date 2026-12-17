@@ -89,7 +89,7 @@
     {
       "id": "gates",
       "secao": "qualidade",
-      "texto": "`npm run gates` antes de enviar só se toca núcleo ou formato salvo; o resto o CI confere e junta à main verde. Siga o CI até a main. Agente despachado testa só o que mudou.",
+      "texto": "`npm run gates` antes do envio, por quem conduz: sem núcleo nem formato salvo roda o rápido, com eles tudo, em segundo plano. Siga o CI até a main. Agente despachado testa só o que mudou.",
       "gate": null
     },
     {
