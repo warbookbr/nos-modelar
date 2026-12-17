@@ -264,13 +264,19 @@ describe('a auditoria da montagem construída (--auditar)', () => {
     expect(descreverAuditoria(sem)).not.toContain('profundidade');
   });
 
-  it('a roda no chão e o corpo rente em cima passam: o encosto não declarado avisa e não reprova', async () => {
+  it('o corpo rente em cima da roda sem declaração reprova, e a declaração do contato o faz passar', async () => {
     const r = await auditarEtapas(escreverCarro({ extras: { apoioNoChao: CHAO } }), { receitas: CUBO });
-    expect(r.codigo).toBe(0);
+    expect(r.codigo).toBe(1);
     expect(r.construidas).toEqual(['roda', 'corpo']);
     expect(r.intersecoes.naoDeclarados.map((par) => par.estado)).toEqual(['encostam']);
     expect(r.apoio.apoios[0]).toMatchObject({ caminho: ['roda'], estado: 'apoia' });
-    expect(descreverAuditoria(r)).toContain('resultado: passa.');
+    expect(descreverAuditoria(r)).toMatch(/REPROVA corpo x roda: encostam/);
+    expect(descreverAuditoria(r)).toContain('resultado: REPROVA.');
+
+    const declarado = await auditarEtapas(escreverCarro({ extras: { apoioNoChao: CHAO, auditoriaIntersecoes: { toleranciaNumerica: 1e-9, expectativas: [EXPECTATIVA] } } }), { receitas: CUBO });
+    expect(declarado.codigo).toBe(0);
+    expect(descreverAuditoria(declarado)).toMatch(/declara corpo x roda: encostam .*declarado 'corpo-na-roda'/);
+    expect(descreverAuditoria(declarado)).toContain('resultado: passa.');
   });
 
   it('a roda 17 mm acima do chão reprova no apoio, com a altura no relatório', async () => {

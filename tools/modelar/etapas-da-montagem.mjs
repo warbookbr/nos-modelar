@@ -393,8 +393,9 @@ export async function olharEtapas(arquivoMontagem, {
    mas a auditoria é incompleta (algum par não pôde ser medido, ou há etapas
    ainda sem geometria: inconclusivo e não construído não são livres), 0 no
    resto.
-   Par que só encosta, sem declaração, aparece no relatório e não reprova, como
-   na auditoria de interseções. */
+   Par que encosta sem declaração também reprova (decisão da pessoa em
+   2026-12-17, plano de consertos de ferramenta, fatia 5): só avisava, e o
+   contato que a montagem não diz não se distinguia do acidental. */
 export async function auditarEtapas(arquivoMontagem, { receitas: injetadas = null, toleranciaNumerica } = {}) {
   const dado = JSON.parse(readFileSync(arquivoMontagem, 'utf8'));
   const montagem = lerMontagemPersistida(dado);
@@ -416,7 +417,7 @@ export async function auditarEtapas(arquivoMontagem, { receitas: injetadas = nul
   const apoio = apoioDeclarado
     ? medirApoioNoChao(resolvida, toleranciaNumerica === undefined ? {} : { toleranciaNumerica })
     : null;
-  const invadem = intersecoes.naoDeclarados.filter((par) => par.estado === 'interpenetram');
+  const invadem = intersecoes.naoDeclarados.filter((par) => par.estado === 'interpenetram' || par.estado === 'encostam');
   const reprova = invadem.length > 0 || (apoio !== null && !apoio.aprovado);
   const foraDasEtapas = montagem.etapas.filter((id) => !construidas.includes(id));
   const incompleta = intersecoes.cobertura.inconclusivos > 0 || foraDasEtapas.length > 0;
@@ -458,7 +459,7 @@ export function descreverAuditoria(auditoria) {
   const declarados = intersecoes.pares.filter((par) => par.expectativa && (par.estado === 'interpenetram' || par.estado === 'encostam'))
     .sort((x, y) => (x.estado === y.estado ? 0 : x.estado === 'interpenetram' ? -1 : 1));
   if (!intersecoes.naoDeclarados.length) linhas.push('  nenhum par sem declaração se invade ou encosta.');
-  for (const par of intersecoes.naoDeclarados) linhas.push(linhaDoPar(par, par.estado === 'interpenetram' ? 'REPROVA' : 'avisa  '));
+  for (const par of intersecoes.naoDeclarados) linhas.push(linhaDoPar(par, 'REPROVA'));
   if (declarados.length) {
     linhas.push('pares declarados em contato:');
     for (const par of declarados) linhas.push(linhaDoPar(par, 'declara'));

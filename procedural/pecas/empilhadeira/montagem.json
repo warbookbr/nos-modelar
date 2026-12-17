@@ -806,6 +806,188 @@
           ]
         },
         "motivo": "a face de trás da haste do garfo direito assenta na face da frente das duas barras do carro, em z 480, face sobre face; as arestas das barras correm sobre a face da haste no plano comum, e a auditoria as dá como cruzamento de superfícies sem profundidade"
+      },
+      {
+        "id": "canalInternoEncostaEmCorrentes",
+        "a": {
+          "caminho": [
+            "canalInterno"
+          ]
+        },
+        "b": {
+          "caminho": [
+            "correntes"
+          ]
+        },
+        "motivo": "contato face sobre face de canalInterno com correntes na junta da montagem, sem penetração; declarado em 2026-12-17 sem mudar forma, posição ou porta"
+      },
+      {
+        "id": "carcacaEncostaEmEixoTraseiro",
+        "a": {
+          "caminho": [
+            "carcaca"
+          ]
+        },
+        "b": {
+          "caminho": [
+            "eixoTraseiro"
+          ]
+        },
+        "motivo": "contato face sobre face de carcaca com eixoTraseiro na junta da montagem, sem penetração; declarado em 2026-12-17 sem mudar forma, posição ou porta"
+      },
+      {
+        "id": "carcacaEncostaEmProtetor",
+        "a": {
+          "caminho": [
+            "carcaca"
+          ]
+        },
+        "b": {
+          "caminho": [
+            "protetor"
+          ]
+        },
+        "motivo": "contato face sobre face de carcaca com protetor na junta da montagem, sem penetração; declarado em 2026-12-17 sem mudar forma, posição ou porta"
+      },
+      {
+        "id": "carcacaEncostaEmTorre",
+        "a": {
+          "caminho": [
+            "carcaca"
+          ]
+        },
+        "b": {
+          "caminho": [
+            "torre"
+          ]
+        },
+        "motivo": "contato face sobre face de carcaca com torre na junta da montagem, sem penetração; declarado em 2026-12-17 sem mudar forma, posição ou porta"
+      },
+      {
+        "id": "carroEncostaEmCorrentes",
+        "a": {
+          "caminho": [
+            "carro"
+          ]
+        },
+        "b": {
+          "caminho": [
+            "correntes"
+          ]
+        },
+        "motivo": "contato face sobre face de carro com correntes na junta da montagem, sem penetração; declarado em 2026-12-17 sem mudar forma, posição ou porta"
+      },
+      {
+        "id": "cilindroElevacaoEncostaEmCorrentes",
+        "a": {
+          "caminho": [
+            "cilindroElevacao"
+          ]
+        },
+        "b": {
+          "caminho": [
+            "correntes"
+          ]
+        },
+        "motivo": "contato face sobre face de cilindroElevacao com correntes na junta da montagem, sem penetração; declarado em 2026-12-17 sem mudar forma, posição ou porta"
+      },
+      {
+        "id": "cilindroElevacaoEncostaEmTorre",
+        "a": {
+          "caminho": [
+            "cilindroElevacao"
+          ]
+        },
+        "b": {
+          "caminho": [
+            "torre"
+          ]
+        },
+        "motivo": "contato face sobre face de cilindroElevacao com torre na junta da montagem, sem penetração; declarado em 2026-12-17 sem mudar forma, posição ou porta"
+      },
+      {
+        "id": "cilindroInclinacaoDireitoEncostaEmTorre",
+        "a": {
+          "caminho": [
+            "cilindroInclinacaoDireito"
+          ]
+        },
+        "b": {
+          "caminho": [
+            "torre"
+          ]
+        },
+        "motivo": "contato face sobre face de cilindroInclinacaoDireito com torre na junta da montagem, sem penetração; declarado em 2026-12-17 sem mudar forma, posição ou porta"
+      },
+      {
+        "id": "cilindroInclinacaoEsquerdoEncostaEmTorre",
+        "a": {
+          "caminho": [
+            "cilindroInclinacaoEsquerdo"
+          ]
+        },
+        "b": {
+          "caminho": [
+            "torre"
+          ]
+        },
+        "motivo": "contato face sobre face de cilindroInclinacaoEsquerdo com torre na junta da montagem, sem penetração; declarado em 2026-12-17 sem mudar forma, posição ou porta"
+      },
+      {
+        "id": "eixoDianteiroEncostaEmRodaDianteiraDireita",
+        "a": {
+          "caminho": [
+            "eixoDianteiro"
+          ]
+        },
+        "b": {
+          "caminho": [
+            "rodaDianteiraDireita"
+          ]
+        },
+        "motivo": "contato face sobre face de eixoDianteiro com rodaDianteiraDireita na junta da montagem, sem penetração; declarado em 2026-12-17 sem mudar forma, posição ou porta"
+      },
+      {
+        "id": "eixoDianteiroEncostaEmRodaDianteiraEsquerda",
+        "a": {
+          "caminho": [
+            "eixoDianteiro"
+          ]
+        },
+        "b": {
+          "caminho": [
+            "rodaDianteiraEsquerda"
+          ]
+        },
+        "motivo": "contato face sobre face de eixoDianteiro com rodaDianteiraEsquerda na junta da montagem, sem penetração; declarado em 2026-12-17 sem mudar forma, posição ou porta"
+      },
+      {
+        "id": "eixoTraseiroEncostaEmRodaTraseiraDireita",
+        "a": {
+          "caminho": [
+            "eixoTraseiro"
+          ]
+        },
+        "b": {
+          "caminho": [
+            "rodaTraseiraDireita"
+          ]
+        },
+        "motivo": "contato face sobre face de eixoTraseiro com rodaTraseiraDireita na junta da montagem, sem penetração; declarado em 2026-12-17 sem mudar forma, posição ou porta"
+      },
+      {
+        "id": "eixoTraseiroEncostaEmRodaTraseiraEsquerda",
+        "a": {
+          "caminho": [
+            "eixoTraseiro"
+          ]
+        },
+        "b": {
+          "caminho": [
+            "rodaTraseiraEsquerda"
+          ]
+        },
+        "motivo": "contato face sobre face de eixoTraseiro com rodaTraseiraEsquerda na junta da montagem, sem penetração; declarado em 2026-12-17 sem mudar forma, posição ou porta"
       }
     ]
   },

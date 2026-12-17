@@ -699,5 +699,164 @@
       "unidade": "mm",
       "afastamento": 0
     }
-  ]
+  ],
+  "auditoriaIntersecoes": {
+    "toleranciaNumerica": 1e-9,
+    "expectativas": [
+      {
+        "id": "anelAntebracoEncostaEmAntebraco",
+        "a": {
+          "caminho": [
+            "anelAntebraco"
+          ]
+        },
+        "b": {
+          "caminho": [
+            "antebraco"
+          ]
+        },
+        "motivo": "contato face sobre face de anelAntebraco com antebraco na junta da montagem, sem penetração; declarado em 2026-12-17 sem mudar forma, posição ou porta"
+      },
+      {
+        "id": "anelAntebracoEncostaEmBraco",
+        "a": {
+          "caminho": [
+            "anelAntebraco"
+          ]
+        },
+        "b": {
+          "caminho": [
+            "braco"
+          ]
+        },
+        "motivo": "contato face sobre face de anelAntebraco com braco na junta da montagem, sem penetração; declarado em 2026-12-17 sem mudar forma, posição ou porta"
+      },
+      {
+        "id": "anelCinturaEncostaEmBase",
+        "a": {
+          "caminho": [
+            "anelCintura"
+          ]
+        },
+        "b": {
+          "caminho": [
+            "base"
+          ]
+        },
+        "motivo": "contato face sobre face de anelCintura com base na junta da montagem, sem penetração; declarado em 2026-12-17 sem mudar forma, posição ou porta"
+      },
+      {
+        "id": "anelCinturaEncostaEmOmbro",
+        "a": {
+          "caminho": [
+            "anelCintura"
+          ]
+        },
+        "b": {
+          "caminho": [
+            "ombro"
+          ]
+        },
+        "motivo": "contato face sobre face de anelCintura com ombro na junta da montagem, sem penetração; declarado em 2026-12-17 sem mudar forma, posição ou porta"
+      },
+      {
+        "id": "anelPunho4EncostaEmAntebraco",
+        "a": {
+          "caminho": [
+            "anelPunho4"
+          ]
+        },
+        "b": {
+          "caminho": [
+            "antebraco"
+          ]
+        },
+        "motivo": "contato face sobre face de anelPunho4 com antebraco na junta da montagem, sem penetração; declarado em 2026-12-17 sem mudar forma, posição ou porta"
+      },
+      {
+        "id": "anelPunho4EncostaEmEloPunho4",
+        "a": {
+          "caminho": [
+            "anelPunho4"
+          ]
+        },
+        "b": {
+          "caminho": [
+            "eloPunho4"
+          ]
+        },
+        "motivo": "contato face sobre face de anelPunho4 com eloPunho4 na junta da montagem, sem penetração; declarado em 2026-12-17 sem mudar forma, posição ou porta"
+      },
+      {
+        "id": "anelPunho5EncostaEmEloPunho4",
+        "a": {
+          "caminho": [
+            "anelPunho5"
+          ]
+        },
+        "b": {
+          "caminho": [
+            "eloPunho4"
+          ]
+        },
+        "motivo": "contato face sobre face de anelPunho5 com eloPunho4 na junta da montagem, sem penetração; declarado em 2026-12-17 sem mudar forma, posição ou porta"
+      },
+      {
+        "id": "anelPunho5EncostaEmEloPunho5",
+        "a": {
+          "caminho": [
+            "anelPunho5"
+          ]
+        },
+        "b": {
+          "caminho": [
+            "eloPunho5"
+          ]
+        },
+        "motivo": "contato face sobre face de anelPunho5 com eloPunho5 na junta da montagem, sem penetração; declarado em 2026-12-17 sem mudar forma, posição ou porta"
+      },
+      {
+        "id": "anelPunho6EncostaEmEloPunho5",
+        "a": {
+          "caminho": [
+            "anelPunho6"
+          ]
+        },
+        "b": {
+          "caminho": [
+            "eloPunho5"
+          ]
+        },
+        "motivo": "contato face sobre face de anelPunho6 com eloPunho5 na junta da montagem, sem penetração; declarado em 2026-12-17 sem mudar forma, posição ou porta"
+      },
+      {
+        "id": "anelPunho6EncostaEmFlange",
+        "a": {
+          "caminho": [
+            "anelPunho6"
+          ]
+        },
+        "b": {
+          "caminho": [
+            "flange"
+          ]
+        },
+        "motivo": "contato face sobre face de anelPunho6 com flange na junta da montagem, sem penetração; declarado em 2026-12-17 sem mudar forma, posição ou porta"
+      },
+      {
+        "id": "bracoEncostaEmOmbro",
+        "a": {
+          "caminho": [
+            "braco"
+          ]
+        },
+        "b": {
+          "caminho": [
+            "ombro"
+          ]
+        },
+        "motivo": "contato face sobre face de braco com ombro na junta da montagem, sem penetração; declarado em 2026-12-17 sem mudar forma, posição ou porta"
+      }
+    ]
+  }
 }
