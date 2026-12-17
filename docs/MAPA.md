@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2769 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2770 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -962,6 +962,7 @@
 - `2026-12-15-cerebro-indice-unico.md` — Cérebro, plano 1: o índice único das Instruções e do Conhecimento
 - `2026-12-15-cerebro-roteador-serve-a-situacao.md` — Cérebro, plano 2: o Roteador servindo a Situação do objeto, nos pontos do harness
 - `2026-12-15-cerebro-roteiros-por-eixos.md` — Cérebro, plano 3: roteiros por eixos da demanda, com lacuna declarada e despacho
+- `2026-12-17-consertos-de-ferramenta.md` — Consertos de ferramenta: os erros mensuráveis que valem para qualquer objeto
 - `BACKLOG.md` — Backlog aberto
 - `MODELO.md` — [ID] — resultado curto
 - `README.md` — Planos do Modelar
