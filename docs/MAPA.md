@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2774 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2776 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -4392,6 +4392,8 @@
 - `lentos-ligados.test.mjs` — lentos-ligados.test.mjs — que lentos o envio liga ao que mudou, e o teto da bateria local.
 - `recusas-exercitadas.mjs` — recusas-exercitadas.mjs — confere que cada recusa de entrada das fontes vigiadas tem um teste que a exercita.
 - `recusas-exercitadas.test.mjs` — recusas-exercitadas.test.mjs — o gate que recusa recusa de entrada sem teste: acha a mensagem de cada `grita`, `throw`, `erro:` e `erroAcionavel`, reprova a …
+- `risco.mjs` — risco.mjs — a separação por risco da bateria local (fatia 6 do plano de processo e CI, 2026-11-26).
+- `risco.test.mjs` — risco.test.mjs — a separação por risco da bateria local, nos dois sentidos: o envio que toca o núcleo ou o formato salvo roda a bateria inteira, e o que não …
 - `seletor.mjs` — seletor.mjs — decide o que cada gate precisa rodar, comparando o repositório de agora com o da última vez que o gate passou.
 - `seletor.test.mjs` — seletor.test.mjs — o gate roda só se algo do que ele lê mudou desde a última rodada verde, e os testes vão pelo grafo de imports mais os que o registro de le…
 - `vigia.mjs` — vigia.mjs — o vigia contínuo: um processo em segundo plano que roda os gates que a edição afeta enquanto o trabalho acontece.

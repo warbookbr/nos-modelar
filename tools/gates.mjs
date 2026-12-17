@@ -30,6 +30,7 @@ import { rodarGuardaLocal } from './gates/guarda-local.mjs';
 import { aplicarTeto, duracaoGuardada, lentosLigados, lerPesos, relatarLentosLigados } from './gates/lentos-ligados.mjs';
 import { TESTES_LENTOS, ARQUIVO_DOS_PESOS } from './testes-lentos.mjs';
 import { lerHistorico } from './vitest-duracoes.mjs';
+import { classificarRisco, relatarRisco, separarPorRisco } from './gates/risco.mjs';
 import { decidir, guardaDoAcervoLocal, diretorioDasLeituras, fotografar, gravarVerdes, lerLeiturasDoGate, lerVerdes, registroVerde, rodouInteiro } from './gates/seletor.mjs';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -284,6 +285,8 @@ function baseDoEnvio() {
   /* SEM RAMO REMOTO CONFIGURADO, A BASE É A MAIN. O ramo de trabalho que envia para um ramo de outro nome não tem `@{u}`, e a bateria
      caía em "não deu para saber o que mudou": rodava tudo e deixava a guarda das peças mudadas para o CI, sem dizer por quê. Medido em
      2026-11-13, com 42 peças mudadas e nenhuma guarda rodada aqui. O que o envio muda em relação à main é a resposta que serve. */
+  /* GATES_BASE fixa a base, para medir a bateria de um envio simulado (fatia 6 do plano de processo e CI). */
+  if (process.env.GATES_BASE) return process.env.GATES_BASE;
   const remoto = git(['rev-parse', '--abbrev-ref', '@{u}']);
   return remoto.status === 0 ? remoto.stdout.trim()
     : git(['rev-parse', '--verify', '--quiet', 'origin/main']).status === 0 ? 'origin/main' : null;
@@ -439,9 +442,15 @@ async function executar() {
   const alterados = completo ? null : arquivosAlterados();
   const escolha = completo ? { bateria: GATES, motivo: '--completo' } : escolherBateria(alterados);
   const { bateria: semPulados, pulados } = filtrarPorCaminho(escolha.bateria, alterados);
-  const bateria = semPulados;
+  /* A SEPARAÇÃO POR RISCO (tools/gates/risco.mjs): o envio que não toca o núcleo nem o formato salvo roda só as conferências
+     rápidas, e o resto fica para o CI. Fora dela no CI, no `--completo` e no `--bateria-inteira`. */
+  const risco = classificarRisco(alterados);
+  const comRisco = !completo && !process.env.CI && !process.argv.includes('--bateria-inteira');
+  if (comRisco) console.log(`gates — ${relatarRisco(risco)}`);
+  const { bateria, paraOCi: foraPorRisco } = comRisco ? separarPorRisco(semPulados, risco) : { bateria: semPulados, paraOCi: [] };
   const motivo = escolha.motivo + (pulados.length ? `; fora: ${pulados.join(', ')} (nada do que conferem mudou)` : '');
   console.log(`gates — ${motivo}.`);
+  if (foraPorRisco.length) console.log(`gates — ficam para o CI, pela separação por risco: ${foraPorRisco.join(', ')}.`);
 
   /* O SELETOR. Fora do CI e do `--completo`, cada gate roda só se algo do que ele lê mudou desde a última vez que passou, e os
      testes só os ligados ao que mudou (tools/gates/seletor.mjs). A foto é tirada uma vez, aqui, e é ela que fica guardada como
@@ -494,7 +503,7 @@ async function executar() {
   for (const gate of guardados) porGate.set(gate, { gate, codigo: 0, duracao: 0, arquivo: null, lentos: null, guardado: true });
   if (guardaLocal && !guardaLocal.length) porGate.set('guarda:acervo', { gate: 'guarda:acervo', codigo: 0, duracao: 0, arquivo: null, lentos: null, semPeca: true });
   if (lentosLocais && !lentosLocais.rodam.length) porGate.set('test:lentos', { gate: 'test:lentos', codigo: 0, duracao: 0, arquivo: null, lentos: null, semLento: true });
-  for (const gate of paraOCi) porGate.set(gate, { gate, codigo: 0, duracao: 0, arquivo: null, lentos: null, paraOCi: true });
+  for (const gate of [...paraOCi, ...foraPorRisco]) porGate.set(gate, { gate, codigo: 0, duracao: 0, arquivo: null, lentos: null, paraOCi: true });
   const duracoesDosGates = lerDuracoesDosGates();
   const estagios = separarEstagios(bateria.filter((g) => !guardados.includes(g) && !paraOCi.includes(g) && !porGate.has(g)), duracoesDosGates);
   let fila = [];
@@ -580,7 +589,7 @@ async function executar() {
   const naoRodados = bateria.length - resultados.length;
   console.log('─'.repeat(52));
   console.log(
-    `${resultados.length - falhos.length - paraOCi.length}/${bateria.length} gates verdes${bateria.length === GATES.length ? '' : ` (de ${GATES.length})`}${paraOCi.length ? `, ${paraOCi.length} para o CI` : ''} em ${Math.round(decorrido / 1000)}s`
+    `${resultados.length - falhos.length - paraOCi.length}/${bateria.length} gates verdes${bateria.length === GATES.length ? '' : ` (de ${GATES.length})`}${paraOCi.length ? `, ${paraOCi.length} para o CI` : ''}${foraPorRisco.length ? `, ${foraPorRisco.length} deixados ao CI pela separação por risco` : ''} em ${Math.round(decorrido / 1000)}s`
     + (concorrencia > 1 ? ` (${Math.round(total / 1000)}s somados, ${concorrencia} de cada vez)` : '')
     + (falhos.length ? ` — falharam: ${falhos.map((r) => r.gate).join(', ')}` : '')
     + (naoRodados ? ` — ${naoRodados} não rodaram (${baratoFalhou ? 'um gate barato falhou' : '--parar-no-primeiro'})` : ''),
