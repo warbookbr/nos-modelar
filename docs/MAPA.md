@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2797 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2800 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -1807,6 +1807,8 @@
 - `booleanas.js` — booleanas.js — `unir`, `subtrair` e `intersectar`: dois ou mais SÓLIDOS fechados viram uma superfície fechada só, sem face interna.
 - `booleanas.test.ts` — booleanas.test.ts — fatias 1 a 3 do plano "União de sólidos" (docs/modelar/planos/encerrados/2026-09-28-uniao-de-solidos.md). A fixture é neutra: dois cubos …
 - `cantos-arredondados.js` — cantos-arredondados.js — o remate do vértice onde duas ou três arestas arredondadas (ou chanfradas) se encontram.
+- `cortar-por-plano.js` — cortar-por-plano.js (operação) — `cortarPorPlano`: corta uma malha triangular fechada por um plano e devolve duas partes nomeadas e fechadas, a de cima (lado…
+- `cortar-por-plano.test.ts` — cortar-por-plano.test.ts — prova da fatia 2 do plano de vistas e corte: volumes, fechamento, tampas iguais, âncoras, parte vazia, determinismo, face inclinad…
 - `divisao-por-contorno-origens.test.mjs` — divisao-por-contorno-origens.test.mjs — a `divisaoPorContorno` e quem cita as faces depois dela: a origem de cada gerador, a cópia (espelha e arranja, com a …
 - `divisao-por-contorno.js` — divisao-por-contorno.js (operação) — `divisaoPorContorno`: uma chapa se divide em partes ao longo de um contorno desenhado numa vista. As faces que o contorn…
 - `divisao-por-contorno.test.mjs` — divisao-por-contorno.test.mjs — a operação `divisaoPorContorno` numa chapa de teste (a chapa por grade de `tools/fixtures/aberturas-em-teste/chapas.js`, de d…
@@ -3945,6 +3947,10 @@
 ## tools/fixtures/corte-das-aberturas/
 
 - `prova-da-guarda.ts` — prova-da-guarda.ts — o que os testes da guarda da chapa do `aberturaPorContorno` repartem (plano `docs/modelar/planos/2026-11-26-operacoes-repartidas-entre-n…
+
+## tools/fixtures/corte-por-plano/
+
+- `solidos.mjs` — solidos.mjs — malhas triangulares fechadas e gerais para a prova do corte por plano: um cubo de 1 m e uma cunha (prisma de seção triangular retângula) cuja f…
 
 ## tools/fixtures/costuras-e-furos/
 
