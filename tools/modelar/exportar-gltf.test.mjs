@@ -128,6 +128,23 @@ describe('--paleta com mistura e opacidade', () => {
     expect(porNome.bloco.pbrMetallicRoughness.baseColorFactor[3]).toBe(1);
   }, 60000);
 
+  it('item 3 do gate: com a paleta transparente a malha tem os mesmos triângulos e bytes de buffer que sem ela, e duas exportações são iguais byte a byte', async () => {
+    await comPeca({}, 'sem-paleta');
+    await comPeca({ paleta: PALETA_TRANSP }, 'g1');
+    await comPeca({ paleta: PALETA_TRANSP }, 'g2');
+    const medir = (nome) => {
+      const { json } = ler(join(pasta, `${nome}.glb`));
+      const triangulos = json.meshes.flatMap((m) => m.primitives).reduce((s, p) => s + json.accessors[p.indices].count / 3, 0);
+      const transp = json.materials.filter((m) => m.alphaMode === 'BLEND').map((m) => [m.name, m.pbrMetallicRoughness.baseColorFactor[3], m.doubleSided]);
+      return { triangulos, buffer: json.buffers[0].byteLength, transp };
+    };
+    const sem = medir('sem-paleta'); const com = medir('g1');
+    expect(com.triangulos).toBe(sem.triangulos);
+    expect(com.buffer).toBe(sem.buffer);
+    expect([...com.transp].sort()).toEqual([['divisoria', 0.3, true], ['plastico', 0.6, true], ['tela', 0.55, true]]);
+    expect(Buffer.compare(readFileSync(join(pasta, 'g1.glb')), readFileSync(join(pasta, 'g2.glb')))).toBe(0);
+  }, 60000);
+
   it.each([[1.2], [0], [null], [1]])('recusa a entrada transparente com opacidade %s, com paleta-invalida', (opacidade) => {
     const dado = [{ nome: 'tela', cor: '#111111', mistura: 'transparente', ...(opacidade === null ? {} : { opacidade }) }];
     try { lerPaleta(dado); throw new Error('esperava uma recusa'); } catch (e) {

@@ -76,6 +76,8 @@ A fatia 3 está feita. O exportador ganhou `--camadas=<teto>`, com `--vista-obli
 
 Em 2026-12-17 a pessoa trocou a medida nas peças do ramo pela prova numa peça geral, porque aquele trabalho foi concluído: "Sim, pode trocar pela peça geral" (por: brigsd, 2026-12-17). O item 3 do gate e a fatia 4 passaram a usar a fixture geral.
 
+A fatia 4 está medida. Em `tools/modelar/exportar-gltf.test.mjs`, a fixture geral exportada com `--paleta=tools/fixtures/paleta/paleta-com-transparencia.json` sai com `tela`, `plastico` e `divisoria` em BLEND, alfa 0,55, 0,6 e 0,3 e face dupla, 176 triângulos e buffer de 11.328 bytes, iguais aos da exportação sem a paleta, e as duas exportações com ela são iguais byte a byte (GLB de 14.996 bytes, o mesmo sha256 da exportação sem paleta, porque a receita já declara a transparência e a paleta só confere). A prancha de revisão do item 5, lida do GLB exportado, está no [banco de provas](../banco-de-provas/material-transparencia-2026-12-14/README.md) com a configuração e a tabela de tentativas das quatro fatias, e espera a aprovação da pessoa.
+
 ## Fechamento
 
 A preencher.
