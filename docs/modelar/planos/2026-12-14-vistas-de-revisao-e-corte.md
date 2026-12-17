@@ -6,7 +6,7 @@
 
 **Núcleo:** sim
 
-**Território:** `procedural/nucleo/operacoes/cortar-por-plano.js`, `procedural/nucleo/operacoes/cortar-por-plano.test.ts`, `procedural/nucleo/registro.js`, `procedural/nucleo/nucleo.js`, `procedural/nucleo/uso-operacoes.js`, `procedural/nucleo/catalogo.test.mjs`, `procedural/nucleo/fixtures/motor-r00-baseline.json`, `docs/modelar/gerado/`, `tools/modelar/prancha-de-revisao.mjs`, `tools/modelar/prancha-de-revisao.test.mjs`, `tools/fixtures/corte-por-plano/`, `tools/fixtures/prancha-de-revisao/`, `docs/modelar/banco-de-provas/vistas-e-corte-2026-12-14/`
+**Território:** `procedural/nucleo/operacoes/cortar-por-plano.js`, `procedural/nucleo/operacoes/cortar-por-plano.test.ts`, `procedural/nucleo/registro.js`, `procedural/nucleo/nucleo.js`, `procedural/nucleo/uso-operacoes.js`, `procedural/nucleo/catalogo.test.mjs`, `procedural/nucleo/fixtures/motor-r00-baseline.json`, `docs/modelar/gerado/`, `tools/arquitetura/mapear-motor-procedural.test.mjs`, `tools/mcp/procedural.test.mjs`, `tools/modelar/prancha-de-revisao.mjs`, `tools/modelar/prancha-de-revisao.test.mjs`, `tools/fixtures/corte-por-plano/`, `tools/fixtures/prancha-de-revisao/`, `docs/modelar/banco-de-provas/vistas-e-corte-2026-12-14/`
 
 **Responsável:** sessão que conduz o plano; a pessoa compara a prancha refeita com a aprovada.
 

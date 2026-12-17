@@ -254,7 +254,9 @@ export function criarOperacoesCortarPorPlano(servicos) {
   const { idDoPasso, grita, addV, addF, nomeDeParteInvalido, parte, tirarDosPedacosDaDivisao } = servicos;
   const OP = 'cortarPorPlano';
 
-  function cortar(st, a, i) {
+  /* Escrito como método `nome(st, a, i)`, a forma que o mapa do motor (`tools/arquitetura/mapear-motor-procedural.mjs`) lê. */
+  const operacoes = {
+  cortarPorPlano(st, a, i) {
     const ponto = a.ponto != null ? st.vec(a.ponto) : null;
     const bruto = a.normal != null ? st.vec(a.normal) : null;
     if (!ponto || ponto.some((x) => !Number.isFinite(x))) return grita(st, i, OP, 'ponto', `ponto é um ponto do plano [x, y, z]; veio ${JSON.stringify(a.ponto)}`);
@@ -392,7 +394,7 @@ export function criarOperacoesCortarPorPlano(servicos) {
     for (const [ladoNome, s] of [['acima', 1], ['abaixo', -1]]) {
       if (nomes[ladoNome] != null) parte(st, { nome: nomes[ladoNome], substituir: true, faces: daParte[s].sort((x, y) => x - y) }, i);
     }
-  }
-
-  return { cortarPorPlano: cortar };
+  },
+  };
+  return operacoes;
 }
