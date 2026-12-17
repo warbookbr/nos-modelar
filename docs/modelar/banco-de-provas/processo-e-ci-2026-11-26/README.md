@@ -1,6 +1,6 @@
 # Processo e CI: a série dos dez envios sem vermelho falso
 
-Pasta do plano [processo e CI](../../planos/2026-11-26-processo-e-ci.md), gate de saída 2. Cada linha é um envio da sessão ao ramo dela, com o resultado do CI conferido por `gh api repos/warbookbr/nos-modelar/actions/runs?head_sha=<commit>`. Conta como vermelho falso o que reprova por infraestrutura, por teto de tempo ou por junção perdida; o vermelho por defeito do envio não conta nem zera a série, porque é o que o CI existe para pegar.
+Pasta do plano [processo e CI](../../decisoes/PLANOS-ENCERRADOS.md), gate de saída 2. Cada linha é um envio da sessão ao ramo dela, com o resultado do CI conferido por `gh api repos/warbookbr/nos-modelar/actions/runs?head_sha=<commit>`. Conta como vermelho falso o que reprova por infraestrutura, por teto de tempo ou por junção perdida; o vermelho por defeito do envio não conta nem zera a série, porque é o que o CI existe para pegar.
 
 | Envio | Data | CI | Na série |
 | --- | --- | --- | --- |
