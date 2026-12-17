@@ -74,7 +74,7 @@ robótico, e `npm run comecar -- modelar/peca/corrigir` lista as peças. Os gate
 vez por `npm run gates`, e `reguas:check` reprova quando a lista local e a do CI
 divergem.
 
-Planos ativos: <!-- planos-ativos:inicio -->[robô humanoide](docs/modelar/planos/2026-11-14-modelagem-de-robo.md), [material com transparência](docs/modelar/planos/2026-12-14-material-com-transparencia.md), [ferramenta de material](docs/modelar/planos/2026-11-08-ferramenta-de-material.md) e [vistas de revisão e corte](docs/modelar/planos/2026-12-14-vistas-de-revisao-e-corte.md).<!-- planos-ativos:fim -->
+Planos ativos: <!-- planos-ativos:inicio -->[robô humanoide](docs/modelar/planos/2026-11-14-modelagem-de-robo.md), [material com transparência](docs/modelar/planos/2026-12-14-material-com-transparencia.md), [ferramenta de material](docs/modelar/planos/2026-11-08-ferramenta-de-material.md) e [vistas de revisão e corte](docs/modelar/decisoes/PLANOS-ENCERRADOS.md).<!-- planos-ativos:fim -->
 
 Já fecharam [ajustes no núcleo dos veículos](./docs/modelar/decisoes/PLANOS-ENCERRADOS.md) em 2026-10-30;
 Já fecharam [veículos de referência livre](./docs/modelar/decisoes/PLANOS-ENCERRADOS.md) em 2026-10-20; [objetos externos
