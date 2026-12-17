@@ -1,4 +1,5 @@
 /* exportador-gltf.test.js — estrutura do glTF, extensões, TEXCOORD só com relevo, determinismo, unidade e o validador oficial. */
+import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import validator from 'gltf-validator';
 import { ErroExportacaoGltf, exportarGltf, lerGlb } from '../src/index.js';
@@ -102,6 +103,25 @@ describe('exportador glTF: materiais e extensões', () => {
     expect(m.alphaMode).toBe('BLEND');
     expect(m.pbrMetallicRoughness.baseColorFactor[3]).toBe(0.4);
     expect(m.doubleSided).toBe(true);
+  });
+
+  /* os três materiais transparentes da paleta-v2 do jogo (tela, plástico, divisória), e o opaco de mesma cor da divisória */
+  it.each([['tela', '#111111', 0.9, 0.55], ['plastico', '#EDEFEA', 0.3, 0.6], ['divisoria', '#E9E0CE', 0.6, 0.3]])(
+    'o material transparente %s sai com BLEND, o alfa da paleta e face dupla',
+    (_, cor, aspereza, opacidade) => {
+      const m = mat({ cor, aspereza, metalicidade: 0, mistura: 'transparente', opacidade }).materials[0];
+      expect(m.alphaMode).toBe('BLEND');
+      expect(m.pbrMetallicRoughness.baseColorFactor[3]).toBe(opacidade);
+      expect(m.doubleSided).toBe(true);
+    },
+  );
+
+  it('o material opaco sai sem alphaMode, com alfa 1 e o GLB byte a byte igual ao de antes da transparência na paleta', () => {
+    const r = exportarGltf({ neutro: cubo('m'), materiais: { m: { cor: '#E9E0CE', aspereza: 0.6 } } });
+    expect(r.json.materials[0].alphaMode).toBeUndefined();
+    expect(r.json.materials[0].pbrMetallicRoughness.baseColorFactor[3]).toBe(1);
+    /* o hash gravado antes da fatia 1 do plano 2026-12-14-material-com-transparencia */
+    expect(createHash('sha256').update(r.bytes).digest('hex')).toBe('72417cbcd2a3344caa967e4ce0a4f3f32db0e33f67c6426f37322bb16d63e2ff');
   });
 
   it('a cor sai em luz linear', () => {

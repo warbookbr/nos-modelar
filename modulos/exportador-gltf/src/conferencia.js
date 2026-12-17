@@ -23,14 +23,22 @@ const sRgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 
 /* ---------------- paleta ---------------- */
 
-/* A paleta: uma lista de '#rrggbb' ou de { nome, cor }; devolve [{ nome, cor }] com a cor em maiúsculas. */
+/* A paleta: uma lista de '#rrggbb' ou de { nome, cor, mistura?, opacidade? }; devolve [{ nome, cor, mistura, opacidade }] com a cor em
+   maiúsculas. A mistura é 'opaco' quando não dita; a entrada 'transparente' exige opacidade maior que 0 e menor que 1. */
 export function lerPaleta(dado, arquivo = 'paleta') {
-  const conserto = `Conserto: escreva ${arquivo} como lista JSON de cores sRGB, por exemplo ["#F4E9D8", "#2E2E2E"] ou [{ "nome": "creme", "cor": "#F4E9D8" }].`;
+  const conserto = `Conserto: escreva ${arquivo} como lista JSON de cores sRGB, por exemplo ["#F4E9D8", "#2E2E2E"] ou [{ "nome": "creme", "cor": "#F4E9D8" }], e a entrada transparente como { "nome": "tela", "cor": "#4A4A4A", "mistura": "transparente", "opacidade": 0.55 }.`;
   if (!Array.isArray(dado) || !dado.length) throw recusa('paleta-invalida', `--paleta: recebido ${JSON.stringify(dado)?.slice(0, 60)}; esperado uma lista não vazia de cores hexadecimais. ${conserto}`, { arquivo });
   const saida = dado.map((item, i) => {
     const cor = typeof item === 'string' ? item : item?.cor;
     if (typeof cor !== 'string' || !HEX.test(cor)) throw recusa('paleta-invalida', `--paleta: o item ${i} é ${JSON.stringify(item)}; esperado '#rrggbb' (seis dígitos hexadecimais). ${conserto}`, { arquivo, item: i });
-    return { nome: typeof item === 'string' ? null : (item.nome ?? null), cor: cor.toUpperCase() };
+    const mistura = typeof item === 'string' ? 'opaco' : (item.mistura ?? 'opaco');
+    if (mistura !== 'opaco' && mistura !== 'transparente') throw recusa('paleta-invalida', `--paleta: o item ${i} tem mistura ${JSON.stringify(mistura)}; esperado 'opaco' ou 'transparente'. ${conserto}`, { arquivo, item: i });
+    const opacidade = typeof item === 'string' ? null : (item.opacidade ?? null);
+    if (mistura === 'transparente' && !(typeof opacidade === 'number' && opacidade > 0 && opacidade < 1)) {
+      throw recusa('paleta-invalida', `--paleta: o item ${i} é transparente com opacidade ${JSON.stringify(opacidade)}; esperado um número maior que 0 e menor que 1. ${conserto}`, { arquivo, item: i });
+    }
+    if (mistura === 'opaco' && opacidade !== null && opacidade !== 1) throw recusa('paleta-invalida', `--paleta: o item ${i} é opaco com opacidade ${JSON.stringify(opacidade)}; esperado sem opacidade ou 1, ou mistura 'transparente'. ${conserto}`, { arquivo, item: i });
+    return { nome: typeof item === 'string' ? null : (item.nome ?? null), cor: cor.toUpperCase(), mistura, opacidade: mistura === 'transparente' ? opacidade : null };
   });
   return saida;
 }
@@ -47,6 +55,7 @@ function maisProxima(cor, paleta) {
 }
 
 const dizerCor = (p) => (p.nome ? `${p.cor} (${p.nome})` : p.cor);
+const dizerMistura = (mistura, opacidade) => (mistura === 'transparente' ? `mistura 'transparente' com opacidade ${opacidade}` : "mistura 'opaco'");
 
 /* Cada face com a parte, o material, a cor que o glTF vai gravar e a definição do material; `semMaterial` quando a face não nomeia material declarado. */
 export function facesComMaterial(neutro, materiais) {
@@ -77,13 +86,22 @@ export function conferirPaleta({ neutro, materiais, paleta }) {
     if (f.def.relevo) mapas.push(`relevo '${f.def.relevo.tipo}'`);
     if (f.def.flocos > 0) mapas.push('flocos');
     if (mapas.length) uma(`mapa|${f.parte}|${f.material}`, `a parte '${f.parte}', material '${f.material}', pede textura ou mapa (${mapas.join(', ')}); esperado cor lisa sem mapa`);
-    if (!paleta.some((p) => p.cor === f.cor)) {
+    const mesmaCor = paleta.filter((p) => p.cor === f.cor);
+    if (!mesmaCor.length) {
       uma(`cor|${f.parte}|${f.material}|${f.cor}`, `a parte '${f.parte}', material '${f.material}', tem a cor ${f.cor}, fora da paleta; a mais próxima é ${dizerCor(maisProxima(f.cor, paleta))}`);
+      continue;
+    }
+    /* a transparência é da paleta: a receita repete a mistura e a opacidade de uma entrada de mesma cor, ou é recusada */
+    const mistura = f.def.mistura === 'transparente' ? 'transparente' : 'opaco';
+    const opacidade = mistura === 'transparente' ? f.def.opacidade : null;
+    if (!mesmaCor.some((p) => p.mistura === mistura && p.opacidade === opacidade)) {
+      const esperado = mesmaCor.map((p) => `${dizerMistura(p.mistura, p.opacidade)} (${dizerCor(p)})`).join(' ou ');
+      uma(`mistura|${f.parte}|${f.material}`, `a parte '${f.parte}', material '${f.material}', tem ${dizerMistura(mistura, opacidade)}, divergente da paleta; esperado ${esperado}`);
     }
   }
   if (!achados.length) return;
   throw recusa('paleta-recusada', `--paleta: ${achados.length} recusa(s).\n${achados.map((a) => `  - ${a}`).join('\n')}\n`
-    + 'Conserto: troque a cor do material por uma da paleta (a mais próxima está dita acima), tire o relevo, os flocos e o tipo madeira ou tecido do material, e dê material a toda face; depois rode de novo o mesmo comando.', { achados });
+    + 'Conserto: troque a cor do material por uma da paleta (a mais próxima está dita acima), copie a mistura e a opacidade da entrada da paleta para o material, tire o relevo, os flocos e o tipo madeira ou tecido do material, e dê material a toda face; depois rode de novo o mesmo comando.', { achados });
 }
 
 /* As cores de fato usadas (maiúsculas, sem repetição, em ordem), das faces com material. */

@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2779 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2780 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -4188,6 +4188,10 @@
 ## tools/fixtures/leitura-por-partes/
 
 - `caixa.prancha.mjs` — caixa.prancha.mjs — prancha neutra para a leitura por partes: um bloco de 1000 x 400 mm visto de lado, com uma janela e um recorte embaixo, e uma roda fora d…
+
+## tools/fixtures/material-transparente/
+
+- `receita.js` — material-transparente — a peça de prova do material transparente (plano 2026-12-14-material-com-transparencia).
 
 ## tools/fixtures/nivel-zero/
 

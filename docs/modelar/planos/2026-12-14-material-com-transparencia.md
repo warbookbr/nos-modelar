@@ -66,6 +66,10 @@ Os ativos na main em 2026-12-17 são o processo e CI, o robô humanoide e, na c�
 
 Parar se a transparência exigir ordenação de desenho que dependa do destino, porque isso é do motor, não da peça. Parar e trazer à pessoa se a medida do item 3 mostrar diferença na malha (não só no material), porque aí a exportação do ramo diverge da main por outro motivo.
 
+## Andamento
+
+A fatia 1 está feita. A `lerPaleta` agora guarda de cada entrada a mistura, que vale `opaco` quando não dita, e a opacidade, e recusa com `paleta-invalida` a entrada transparente cuja opacidade não fica entre 0 e 1 exclusivos, a opaca com opacidade menor que 1 e a mistura desconhecida. A `conferirPaleta` exige que o material da receita repita a mistura e a opacidade de uma entrada de mesma cor e, quando diverge, recusa com `paleta-recusada` dizendo a parte, o material, o valor recebido e o esperado; a cor que a paleta tem opaca e transparente, como o creme e a parede translúcida, passa nas duas formas. A `paleta-v2.json` do commit 03c08aa79 entrou em `tools/fixtures/jogo/`, e a fixture geral em `tools/fixtures/material-transparente/` põe três placas paralelas, uma por material transparente, sobre um bloco opaco. O gerador do GLB não mudou: os testes provam BLEND, o alfa 0,55, 0,6 e 0,3 e a face dupla, e o material opaco sai com o mesmo hash de antes. O defeito plantado (conferência sem a opacidade e faixa aberta) derruba cinco casos.
+
 ## Fechamento
 
 A preencher.

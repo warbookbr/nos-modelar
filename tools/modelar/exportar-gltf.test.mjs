@@ -99,6 +99,79 @@ describe('--paleta', () => {
   });
 });
 
+describe('--paleta com mistura e opacidade', () => {
+  const PALETA_V2 = resolve(REPO, 'tools/fixtures/jogo/paleta-v2.json');
+  const TRANSPARENTE = 'tools/fixtures/material-transparente/receita.js';
+  const comPeca = (opcoes, nome) => exportarArquivoGltf({ peca: TRANSPARENTE, saida: join(pasta, `${nome}.glb`), ...opcoes });
+
+  it('lê a mistura e a opacidade das três entradas transparentes da paleta-v2, e o opaco sem opacidade', () => {
+    const lida = lerPaleta(JSON.parse(readFileSync(PALETA_V2, 'utf8')));
+    expect(lida.filter((p) => p.mistura === 'transparente').map((p) => [p.nome, p.opacidade]))
+      .toEqual([['tela-sombreamento', 0.55], ['plastico-estufa', 0.6], ['parede-translucida', 0.3]]);
+    expect(lida.find((p) => p.nome === 'creme')).toEqual({ nome: 'creme', cor: '#E9E0CE', mistura: 'opaco', opacidade: null });
+  });
+
+  it('a fixture passa com a paleta-v2 e os três materiais saem com BLEND, o alfa da paleta e face dupla; o bloco sai opaco', async () => {
+    await comPeca({ paleta: PALETA_V2 }, 'transparente');
+    const { json } = ler(join(pasta, 'transparente.glb'));
+    const porNome = Object.fromEntries(json.materials.map((m) => [m.name, m]));
+    for (const [nome, alfa] of [['tela', 0.55], ['plastico', 0.6], ['divisoria', 0.3]]) {
+      expect(porNome[nome].alphaMode).toBe('BLEND');
+      expect(porNome[nome].pbrMetallicRoughness.baseColorFactor[3]).toBe(alfa);
+      expect(porNome[nome].doubleSided).toBe(true);
+    }
+    expect(porNome.bloco.alphaMode).toBeUndefined();
+    expect(porNome.bloco.pbrMetallicRoughness.baseColorFactor[3]).toBe(1);
+  }, 60000);
+
+  it.each([[1.2], [0], [null], [1]])('recusa a entrada transparente com opacidade %s, com paleta-invalida', (opacidade) => {
+    const dado = [{ nome: 'tela', cor: '#111111', mistura: 'transparente', ...(opacidade === null ? {} : { opacidade }) }];
+    try { lerPaleta(dado); throw new Error('esperava uma recusa'); } catch (e) {
+      expect(e.codigo).toBe('paleta-invalida');
+      expect(e.message).toContain('maior que 0 e menor que 1');
+    }
+  });
+
+  it('recusa mistura desconhecida e opaco com opacidade menor que 1', () => {
+    expect(() => lerPaleta([{ cor: '#111111', mistura: 'vidro' }])).toThrow("esperado 'opaco' ou 'transparente'");
+    expect(() => lerPaleta([{ cor: '#111111', opacidade: 0.5 }])).toThrow("mistura 'transparente'");
+    expect(lerPaleta([{ cor: '#111111', opacidade: 1 }])[0]).toMatchObject({ mistura: 'opaco', opacidade: null });
+  });
+
+  const neutro = { F: new Map([[1, { id: 1, parte: 'tela-da-horta', material: 'tela', vs: [] }]]) };
+  const paleta = lerPaleta([{ nome: 'tela-sombreamento', cor: '#111111', mistura: 'transparente', opacidade: 0.55 }, { nome: 'creme', cor: '#E9E0CE' }]);
+
+  it('passa a receita que repete a opacidade da entrada de mesma cor', () => {
+    expect(() => conferirPaleta({ neutro, materiais: { tela: { cor: '#111111', mistura: 'transparente', opacidade: 0.55 } }, paleta })).not.toThrow();
+  });
+
+  it('recusa a receita com opacidade 0,5 contra a entrada 0,55, dizendo parte, material e valor esperado', () => {
+    try {
+      conferirPaleta({ neutro, materiais: { tela: { cor: '#111111', mistura: 'transparente', opacidade: 0.5 } }, paleta });
+      throw new Error('esperava uma recusa');
+    } catch (e) {
+      expect(e.codigo).toBe('paleta-recusada');
+      expect(e.message).toContain("a parte 'tela-da-horta', material 'tela', tem mistura 'transparente' com opacidade 0.5, divergente da paleta");
+      expect(e.message).toContain("esperado mistura 'transparente' com opacidade 0.55 (#111111 (tela-sombreamento))");
+    }
+  });
+
+  it('recusa a receita opaca de uma cor que a paleta só tem transparente, e a transparente de uma cor só opaca', () => {
+    expect(() => conferirPaleta({ neutro, materiais: { tela: { cor: '#111111' } }, paleta })).toThrow("tem mistura 'opaco', divergente da paleta");
+    expect(() => conferirPaleta({ neutro, materiais: { tela: { cor: '#E9E0CE', mistura: 'transparente', opacidade: 0.3 } }, paleta }))
+      .toThrow("esperado mistura 'opaco' (#E9E0CE (creme))");
+  });
+
+  it('a fixture com uma opacidade divergente é recusada pelo comando e o arquivo não é gravado', async () => {
+    const lista = JSON.parse(readFileSync(PALETA_V2, 'utf8')).map((p) => (p.nome === 'plastico-estufa' ? { ...p, opacidade: 0.65 } : p));
+    const divergente = join(pasta, 'paleta-divergente.json');
+    (await import('node:fs')).writeFileSync(divergente, JSON.stringify(lista));
+    const msg = await recusado(() => comPeca({ paleta: divergente }, 'divergente'));
+    expect(msg).toContain("a parte 'placa-plastico', material 'plastico', tem mistura 'transparente' com opacidade 0.6, divergente da paleta; esperado mistura 'transparente' com opacidade 0.65");
+    expect(existsSync(join(pasta, 'divergente.glb'))).toBe(false);
+  }, 60000);
+});
+
 describe('--orcamento', () => {
   it('passa dentro dos dois limites', async () => {
     await expect(exportar({ orcamento: '200,20' }, 'orc')).resolves.toBeTruthy();

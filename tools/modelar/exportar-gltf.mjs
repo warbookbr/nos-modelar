@@ -29,7 +29,8 @@ const USO = 'Uso: npm run exportar:gltf -- <peça> [--saida <arquivo>] [--ambien
   + `  --ambiente <nome>    ${AMBIENTES.join(' ou ')} (padrão estudio); vai como metadado (extras), porque o glTF não leva ambiente\n`
   + '  As opções abaixo valem para peça (não para montagem), levam `=` e, sem nenhuma delas, a saída é a de sempre, byte a byte.\n'
   + '  --paleta=<arq.json>  lista de cores sRGB em hexadecimal (["#F4E9D8", ...] ou [{ "nome", "cor" }]); recusa material de cor fora da lista (dizendo a parte, o material, a cor e a mais próxima),\n'
-  + '                       material com textura ou mapa (relevo, flocos, tipo madeira ou tecido) e face sem material\n'
+  + '                       material com textura ou mapa (relevo, flocos, tipo madeira ou tecido) e face sem material; a entrada pode dizer\n'
+  + '                       "mistura": "transparente" e "opacidade" (maior que 0 e menor que 1), e o material da receita de mesma cor a repete ou é recusado\n'
   + '  --orcamento=<t>,<kb> recusa o GLB com mais de <t> triângulos ou mais de <kb> KB (bytes/1024), dizendo o medido e o limite; o arquivo não é gravado\n'
   + `  --frente=<eixo>      gira a peça em y para a frente dela ficar em +z, -z, +x ou -x; a receita declara a frente: ${COMO_DECLARAR_FRENTE}; sem a declaração o comando recusa\n`
   + '  --origem=chao        translada a peça para a base da caixa envolvente ficar em y = 0 e o centro dela em x = 0 e z = 0 (depois do giro)\n'
