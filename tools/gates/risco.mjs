@@ -18,6 +18,8 @@ export const CAMINHOS_DE_RISCO = Object.freeze([
   /* o código compartilhado da família (geometria, derivação, familia.json), que muda todas as peças dela: formato salvo pela
      decisão da pessoa em 2026-12-17 ("Sim, pode incluir o código das famílias") */
   { nome: 'código de família', re: /^procedural\/familias\// },
+  /* o código das extensões, que muda tudo o que as usa ("Sim, pode incluir as extensões também", 2026-12-17) */
+  { nome: 'código de extensão', re: /^procedural\/extensoes\// },
   { nome: 'schema de pacote', re: /(\.schema\.json$|^modulos\/[^/]+\/esquemas\/)/ },
   { nome: 'contrato gerado', re: /^docs\/modelar\/gerado\// },
 ]);

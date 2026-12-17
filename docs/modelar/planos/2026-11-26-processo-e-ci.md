@@ -97,6 +97,6 @@ No mesmo dia a pessoa aceitou que, no envio que não toca o núcleo nem o format
 
 O tempo do CI antes e depois da separação por risco, lido pela API (`actions/runs?head_sha=`, da criação à última atualização da execução do CI), ficou no mesmo patamar, como se esperava, porque o CI roda a bateria inteira em todo envio: antes, 15,6 min em 7fa722a55 e 13,1 min em f5f7ae03b; depois, 14,4 min em 1baa4d2b0, 18,2 min em ff8b95700, 14,4 min em d8e91ec60 e 15,5 min em 45b9d4781. O ganho da fatia 6 é só local, de mais de 600 s para 3 a 4 s no envio sem risco.
 
-A revisão adversarial final apontou que o código compartilhado das famílias (259 arquivos com os das extensões, como a geometria da mola) contava como envio sem risco, e a pessoa decidiu: "Sim, pode incluir o código das famílias" (por: brigsd, 2026-12-17). `procedural/familias/` inteiro passou a contar como formato salvo em `tools/gates/risco.mjs`, com teste; o código das extensões continua fora, por não estar na decisão.
+A revisão adversarial final apontou que o código compartilhado das famílias (259 arquivos com os das extensões, como a geometria da mola) contava como envio sem risco, e a pessoa decidiu: "Sim, pode incluir o código das famílias" (por: brigsd, 2026-12-17). `procedural/familias/` inteiro passou a contar como formato salvo em `tools/gates/risco.mjs`, com teste; e logo depois as extensões, `procedural/extensoes/`: "Sim, pode incluir as extensões também" (por: brigsd, 2026-12-17).
 
 ## Fechamento
