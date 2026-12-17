@@ -49,3 +49,14 @@ Levantamento de 2026-12-17 pela API do GitHub (`actions/runs?created=>=2026-12-1
 | 7fa722a55 | 2026-12-17 | em curso no levantamento | |
 
 A série atual está em 3. Os três zeramentos do período foram o mesmo teto, o de `tools/modelar/custo-de-importar-receita.test.mjs`, que no CI reprovava a 36 s; o processo os pegou sozinho, pela reprovação do CI, e a fatia 2 de 2026-12-17 passou esse teto a aviso no CI com o número, como os outros tetos de tempo do plano. Os envios dos ramos `rascunho/jogo` e `rascunho/jogo-carro` (17 vermelhos entre 2026-12-10 e 2026-12-12, todos com os testes rápidos, o acervo e o referencial reprovados juntos) são ensaios fora de plano e ficam fora da série.
+
+## Tempo da bateria local na separação por risco
+
+Medido em 2026-12-17 sobre o commit 07df38778 da fatia 6, nesta máquina, com `--sem-seletor` para nenhum gate sair guardado, a base do envio fixada por `GATES_BASE` e o antes pela opção `--bateria-inteira`, que roda o caminho anterior à separação.
+
+| Envio | Base simulada | Antes | Depois |
+| --- | --- | --- | --- |
+| só de documento (uma linha a mais neste README) | HEAD | mais de 600 s sem terminar, parado pelo limite da execução | 3 s, 20 conferências rápidas verdes e 7 gates deixados ao CI |
+| que toca o núcleo e o contrato gerado (34 arquivos desde c99f06a53~1) | c99f06a53~1 | igual ao depois, pelo mesmo caminho | 1947 s, 33 de 38 gates verdes e 5 para o CI, com 8 lentos ligados e o acervo inteiro rodados aqui |
+
+O envio que toca o núcleo leva o mesmo tempo antes e depois, porque a separação só muda a bateria de quem não o toca; por isso foi medido uma vez. O envio de ferramenta auxiliar, medido com a base no commit anterior ao da fatia, levou 4 s e deixou 10 gates ao CI.
