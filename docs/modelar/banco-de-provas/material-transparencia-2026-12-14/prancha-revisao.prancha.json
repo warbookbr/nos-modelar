@@ -1,0 +1,29 @@
+{
+ "largura": 960,
+ "altura": 480,
+ "fundo": "#F1ECE2",
+ "titulo": "Material com transparência: fixture geral, três placas sobre bloco opaco",
+ "colunas": 2,
+ "escala": "comum",
+ "camera": {
+  "elevacao": 45,
+  "azimute": 45,
+  "campoDeVisao": 30,
+  "distancia": 100
+ },
+ "itens": [
+  {
+   "rotulo": "oblíqua 45/45",
+   "glbs": [
+    "fixture-transparente.glb"
+   ]
+  },
+  {
+   "rotulo": "lateral",
+   "vista": "lateral",
+   "glbs": [
+    "fixture-transparente.glb"
+   ]
+  }
+ ]
+}

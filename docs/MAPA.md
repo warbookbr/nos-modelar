@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2800 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2799 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -966,7 +966,6 @@
 - `2026-12-10-carro-lowpoly-pela-interseccao.md` — Carro low poly paramétrico — a interseção de três vistas no núcleo e a família de carro sobre ela
 - `2026-12-14-conferencias-de-montagem.md` — Conferências de montagem vindas da cena do jogo
 - `2026-12-14-entrega-por-guia.md` — Entrega por guia: âncora com giro, variantes intercambiáveis e limites lidos do guia
-- `2026-12-14-material-com-transparencia.md` — Material com transparência
 - `2026-12-15-cerebro-bateria-de-tarefas.md` — Cérebro, plano 5: a bateria permanente de tarefas padrão
 - `2026-12-15-cerebro-conhecimento-piloto.md` — Cérebro, plano 4: piloto do Conhecimento em nós
 - `2026-12-15-cerebro-contrato-das-verificacoes.md` — Cérebro, plano 6: o contrato das verificações

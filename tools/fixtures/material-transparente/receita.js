@@ -9,7 +9,7 @@ const m = (mm) => mm / 1000;
 
 export const TABELA = {
   bloco_largura: 200, bloco_altura: 80, bloco_profundidade: 200,
-  placa_largura: 240, placa_espessura: 4, placa_profundidade: 240, placa_folga: 40, chanfro: 1,
+  placa_largura: 240, placa_espessura: 4, placa_profundidade: 240, placa_folga: 40, chanfro: 1, placas: 3,
 };
 
 const PLACAS = [['placa-tela', 'tela'], ['placa-plastico', 'plastico'], ['placa-divisoria', 'divisoria']];
@@ -20,7 +20,8 @@ export function gerarPassos(T) {
     ['chamferBox', { origemId: 1, larg: m(T.bloco_largura), alt: m(T.bloco_altura), prof: m(T.bloco_profundidade), chanfro: m(T.chanfro) }],
     ['parte', { nome: 'bloco', sel: bloco }], ['material', { sel: bloco, usa: 'bloco' }],
   ];
-  PLACAS.forEach(([nome, material], i) => {
+  /* `placas` (1 a 3) deixa a mesma peça provar o teto de camadas com três placas empilhadas e com duas */
+  PLACAS.slice(0, T.placas ?? 3).forEach(([nome, material], i) => {
     const sel = { origem: { op: 'chamferBox', id: 2 + i } };
     const y = T.bloco_altura + (i + 1) * T.placa_folga;
     passos.push(

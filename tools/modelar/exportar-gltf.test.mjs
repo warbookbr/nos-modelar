@@ -10,6 +10,10 @@ import { exportarGltf, lerGlb } from '../../modulos/exportador-gltf/src/index.js
 import {
   atualizarManifesto, conferirOrcamento, conferirPaleta, deslocamentoParaOChao, lerOrcamento, lerPaleta, transladar,
 } from '../../modulos/exportador-gltf/src/conferencia.js';
+import {
+  camadasNaReta, conferirCamadasTransparentes, direcaoDaVista, lerTetoDeCamadas, lerVistaObliqua, triangulosTransparentes,
+} from '../../modulos/exportador-gltf/src/conferencia.js';
+import transparente, { TABELA as TABELA_TRANSP, gerarPassos as passosTransp } from '../fixtures/material-transparente/receita.js';
 import { executarReceita } from '../../src/autoria/executar-receita.js';
 import { carregarReceita } from './exportar-obj.mjs';
 import { REPO, exportarArquivoGltf, parseArgs } from './exportar-gltf.mjs';
@@ -122,6 +126,23 @@ describe('--paleta com mistura e opacidade', () => {
     }
     expect(porNome.bloco.alphaMode).toBeUndefined();
     expect(porNome.bloco.pbrMetallicRoughness.baseColorFactor[3]).toBe(1);
+  }, 60000);
+
+  it('item 3 do gate: com a paleta transparente a malha tem os mesmos triângulos e bytes de buffer que sem ela, e duas exportações são iguais byte a byte', async () => {
+    await comPeca({}, 'sem-paleta');
+    await comPeca({ paleta: PALETA_TRANSP }, 'g1');
+    await comPeca({ paleta: PALETA_TRANSP }, 'g2');
+    const medir = (nome) => {
+      const { json } = ler(join(pasta, `${nome}.glb`));
+      const triangulos = json.meshes.flatMap((m) => m.primitives).reduce((s, p) => s + json.accessors[p.indices].count / 3, 0);
+      const transp = json.materials.filter((m) => m.alphaMode === 'BLEND').map((m) => [m.name, m.pbrMetallicRoughness.baseColorFactor[3], m.doubleSided]);
+      return { triangulos, buffer: json.buffers[0].byteLength, transp };
+    };
+    const sem = medir('sem-paleta'); const com = medir('g1');
+    expect(com.triangulos).toBe(sem.triangulos);
+    expect(com.buffer).toBe(sem.buffer);
+    expect([...com.transp].sort()).toEqual([['divisoria', 0.3, true], ['plastico', 0.6, true], ['tela', 0.55, true]]);
+    expect(Buffer.compare(readFileSync(join(pasta, 'g1.glb')), readFileSync(join(pasta, 'g2.glb')))).toBe(0);
   }, 60000);
 
   it.each([[1.2], [0], [null], [1]])('recusa a entrada transparente com opacidade %s, com paleta-invalida', (opacidade) => {
@@ -314,4 +335,69 @@ describe('determinismo e uso', () => {
     const saida = execFileSync('node', ['tools/modelar/exportar-gltf.mjs', '--ajuda'], { cwd: REPO, encoding: 'utf8' });
     for (const opcao of ['--paleta=', '--orcamento=', '--frente=', '--origem=chao', '--manifesto=', '--sem-normais', 'ancora-<uso>']) expect(saida).toContain(opcao);
   });
+});
+
+describe('--camadas: o teto de camadas transparentes sobrepostas', () => {
+  const comPlacas = (placas) => {
+    const T = { ...TABELA_TRANSP, placas };
+    return executarReceita({ ...transparente, PARAMS: T, PASSOS: passosTransp(T) }).neutro;
+  };
+  const MAT = transparente.MATERIAIS;
+
+  it('três placas empilhadas contam 3 na vertical e na vista oblíqua 45/45, e o teto 2 recusa dizendo direção, contagem e ponto', () => {
+    const r = conferirCamadasTransparentes({ neutro: comPlacas(3), materiais: MAT });
+    expect(r.raios).toBe(25);
+    expect(r.vertical).toEqual({ maximo: 3, ponto: [-100, -100] });
+    expect(r.obliqua.maximo).toBe(3);
+    let erro = null;
+    try { conferirCamadasTransparentes({ neutro: comPlacas(3), materiais: MAT, teto: 2 }); } catch (e) { erro = e; }
+    expect(erro.codigo).toBe('camadas-excedidas');
+    expect(erro.message).toMatch(/vertical: 3 camadas no ponto x=-100 mm, z=-100 mm/);
+    expect(erro.message).toMatch(/vista oblíqua 45°\/45°: 3 camadas/);
+  });
+
+  it('duas placas passam com o teto 2, e uma placa conta 1', () => {
+    const r = conferirCamadasTransparentes({ neutro: comPlacas(2), materiais: MAT, teto: 2 });
+    expect([r.vertical.maximo, r.obliqua.maximo]).toEqual([2, 2]);
+    const uma = conferirCamadasTransparentes({ neutro: comPlacas(1), materiais: MAT, teto: 2 });
+    expect([uma.vertical.maximo, uma.obliqua.maximo]).toEqual([1, 1]);
+  });
+
+  it('fora da pegada a reta não cruza placa e conta zero; o bloco opaco nunca conta', () => {
+    const neutro = comPlacas(3);
+    const tris = triangulosTransparentes(neutro, MAT);
+    expect(tris.length).toBe(132);
+    const oblq = direcaoDaVista({ elevacao: 45, azimute: 45 });
+    /* controle dentro da pegada: o centro conta as três placas na vertical */
+    expect(camadasNaReta(tris, [0, 0.1, 0], [0, -1, 0])).toBe(3);
+    /* fora da pegada (as placas vão até 120 mm): a reta não cruza placa e conta zero, nas duas direções */
+    expect(camadasNaReta(tris, [0.3, 0.1, 0], [0, -1, 0])).toBe(0);
+    expect(camadasNaReta(tris, [0.125, 0.1, 0.125], [0, -1, 0])).toBe(0);
+    expect(camadasNaReta(tris, [0.6, 0.1, -0.6], oblq)).toBe(0);
+    /* o bloco opaco nunca conta: sem transparência na receita, nenhuma camada */
+    const semTransparencia = Object.fromEntries(Object.entries(MAT).map(([k, v]) => [k, { tipo: 'liso', cor: v.cor, aspereza: v.aspereza }]));
+    expect(conferirCamadasTransparentes({ neutro, materiais: semTransparencia }).vertical.maximo).toBe(0);
+  });
+
+  it('a vista oblíqua é parametrizável e a direção é a da câmera para baixo', () => {
+    const d = direcaoDaVista({ elevacao: 45, azimute: 45 });
+    expect(d.map((v) => Math.round(v * 1000) / 1000)).toEqual([-0.5, -0.707, -0.5]);
+    expect(lerVistaObliqua('30,90')).toEqual({ elevacao: 30, azimute: 90 });
+    expect(() => lerVistaObliqua('0,45')).toThrow('--vista-obliqua=<elevacao>,<azimute>');
+    expect(() => lerTetoDeCamadas('1.5')).toThrow('--camadas=2');
+    /* rasante (5°) a reta pelo centro sai pelas bordas das placas antes de atravessar as três */
+    const rasante = conferirCamadasTransparentes({ neutro: comPlacas(3), materiais: MAT, vista: { elevacao: 5, azimute: 0 } });
+    expect(rasante.obliqua.maximo).toBeLessThan(3);
+  });
+
+  it('pelo comando: o teto 2 recusa a fixture sem gravar, o teto 3 grava e põe a contagem no diagnóstico', async () => {
+    const saida = join(pasta, 'camadas.glb');
+    const msg = await recusado(() => exportarArquivoGltf({ peca: 'tools/fixtures/material-transparente/receita.js', saida, camadas: '2' }));
+    expect(msg).toMatch(/--camadas=2: vertical: 3 camadas/);
+    expect(existsSync(saida)).toBe(false);
+    const ok = await exportarArquivoGltf({ peca: 'tools/fixtures/material-transparente/receita.js', saida, camadas: '3', vistaObliqua: '45,45' });
+    expect(ok.diagnostico.camadasTransparentes).toMatchObject({ teto: 3, passoMm: 50, raios: 25, vertical: { maximo: 3 }, obliqua: { maximo: 3, elevacao: 45, azimute: 45 } });
+    expect(parseArgs(['x', '--camadas=2', '--vista-obliqua=30,10'])).toMatchObject({ camadas: '2', vistaObliqua: '30,10' });
+    await expect(exportarArquivoGltf({ peca: 'tools/fixtures/material-transparente/receita.js', saida, vistaObliqua: '45,45' })).rejects.toThrow('só vale com --camadas');
+  }, 60000);
 });
