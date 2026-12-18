@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { CAMPOS, cabecalhoDaVerificacao, classificar, conferir } from './indice-das-verificacoes.mjs';
+import { CAMPOS, cabecalhoDaVerificacao, classificar, conferir, conferirPendentes, declaracaoGerada } from './indice-das-verificacoes.mjs';
 
 const FIX = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'fixtures', 'indice-das-verificacoes');
 const ler = (c) => readFileSync(path.join(FIX, c), 'utf8');
@@ -66,6 +66,22 @@ describe('indice-das-verificacoes', () => {
     expect(r.contagem).toMatchObject({ pendentes: 1, gatesPendentes: 1 });
   });
 
+  it('a verificação antiga sem cabeçalho ganha a declaração gerada, só do que é versionado', () => {
+    const contexto = { lentos: new Set(['sem-prova.mjs']), segundos: { 'sem-prova.mjs': 30 }, origens: { 'sem-prova.mjs': 'abc1234 2026-01-02' } };
+    const r = classificar({ verificacoes: [{ caminho: 'sem-prova.mjs', tipo: 'teste' }, { caminho: COMPLETA, tipo: 'teste' }], antigas: new Set(['sem-prova.mjs', COMPLETA]), ler,
+      declarar: (c, t) => declaracaoGerada(c, t, contexto) });
+    expect(r.linhas.find((l) => l.caminho === 'sem-prova.mjs').declaracao).toEqual({ gerada: true, camada: 'lento', segundos: 30, origem: 'abc1234 2026-01-02' });
+    expect(r.linhas.find((l) => l.caminho === COMPLETA).declaracao).toBeUndefined();
+    expect(declaracaoGerada('x.test.mjs', 'teste', { lentos: new Set(), segundos: {}, origens: {} })).toEqual({ gerada: true, camada: 'rapido' });
+  });
+
+  it('defeito plantado: a contagem de pendentes que sobe 1 reprova; a que fica ou cai passa', () => {
+    expect(conferirPendentes(783, 782)).toEqual(['a contagem de pendentes subiu de 782 para 783; ela só pode cair (dê o cabeçalho completo à verificação)']);
+    expect(conferirPendentes(782, 782)).toEqual([]);
+    expect(conferirPendentes(700, 782)).toEqual([]);
+    expect(conferirPendentes(783, null)).toEqual([]);
+  });
+
   it('a árvore em dia passa, em menos de 3 s', () => {
     const t = performance.now();
     const r = conferir();
@@ -73,6 +89,7 @@ describe('indice-das-verificacoes', () => {
     expect(r.falhas).toEqual([]);
     expect(r.contagem.gates).toBeGreaterThanOrEqual(46);
     expect(r.contagem.gatesPendentes).toBe(0);
+    expect(r.linhas.filter((l) => !l.completo && !l.declaracao?.gerada)).toEqual([]);
     expect(r.linhas.find((l) => l.caminho === 'tools/mapa/indice-das-verificacoes.mjs').completo).toBe(true);
   });
 });

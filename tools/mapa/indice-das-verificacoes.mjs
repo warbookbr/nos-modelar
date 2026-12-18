@@ -8,7 +8,10 @@
  * campos: `defeito`, `escopo`, `camada` (rapido, lento ou ci), `teto` (em segundos), `origem` (o achado e a data) e `prova` (o
  * teste ou caso de defeito plantado). Verificação nova é a que não existia na BASE (a ativação do plano): sem um campo, reprova
  * dizendo o campo. O tempo real não se declara: vem de `duracaoGuardada` sobre o histórico das baterias, e a verificação nova cuja
- * medida passa do teto reprova dizendo os dois. As antigas sem cabeçalho ficam pendentes, com a contagem impressa.
+ * medida passa do teto reprova dizendo os dois. As antigas sem cabeçalho ficam pendentes (fatia 3) com uma `declaracao` gerada do
+ * que já se mede, marcada `gerada: true`: a camada pela lista `TESTES_LENTOS`, o tempo pelos pesos versionados
+ * (`tools/testes-lentos-pesos.json`, nunca o histórico local de `tmp/`, que o CI não tem) e a origem pelo primeiro commit do arquivo
+ * no Git. A contagem de pendentes só cai: o check compara com a do índice no ponto em que o ramo saiu da main e reprova o aumento.
  *
  *   node tools/mapa/indice-das-verificacoes.mjs --gerar    regrava o índice
  *   node tools/mapa/indice-das-verificacoes.mjs --check    reprova o índice velho e a verificação nova incompleta
@@ -27,7 +30,7 @@ import { fileURLToPath } from 'node:url';
 import { cabecalho } from './indice-do-cerebro.mjs';
 import { duracaoGuardada } from '../gates/lentos-ligados.mjs';
 import { lerHistorico } from '../vitest-duracoes.mjs';
-import { ARQUIVO_DOS_PESOS } from '../testes-lentos.mjs';
+import { ARQUIVO_DOS_PESOS, TESTES_LENTOS } from '../testes-lentos.mjs';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const INDICE = 'docs/modelar/gerado/verificacoes.json';
@@ -70,7 +73,7 @@ export function problemasDoCabecalho(c) {
  * Classifica as verificações. `verificacoes`: [{ caminho, tipo, comandos? }]. `antigas`: Set dos caminhos da BASE. `ler(c)`: texto.
  * `historico`: { arquivo: [ms] } e `pesos`: { arquivo: s }, a medida guardada.
  */
-export function classificar({ verificacoes, antigas, ler, historico = {}, pesos = {} }) {
+export function classificar({ verificacoes, antigas, ler, historico = {}, pesos = {}, declarar = null }) {
   const falhas = [];
   const linhas = verificacoes.map(({ caminho, tipo, comandos }) => {
     const c = cabecalhoDaVerificacao(ler(caminho));
@@ -87,6 +90,7 @@ export function classificar({ verificacoes, antigas, ler, historico = {}, pesos 
     const l = { id, caminho, tipo, nova, completo: !problemas.length };
     if (comandos) l.comandos = comandos;
     if (!problemas.length) l.cabecalho = Object.fromEntries(CAMPOS.map((k) => [k, c[k]]));
+    else if (declarar && !nova) l.declaracao = declarar(caminho, tipo);
     return l;
   }).sort((a, b) => ordem(a.caminho, b.caminho));
   const contar = (f) => linhas.filter(f).length;
@@ -104,6 +108,48 @@ export function classificar({ verificacoes, antigas, ler, historico = {}, pesos 
 export const gerarIndice = ({ linhas, contagem }) =>
   `${JSON.stringify({ gerado: `node tools/mapa/indice-das-verificacoes.mjs --gerar; não edite à mão`, base: BASE, campos: CAMPOS, contagem, verificacoes: linhas }, null, 1)}\n`;
 
+/** A declaração gerada de uma verificação antiga sem cabeçalho: só o que já se mede fora de `tmp/`. `lentos`: Set de TESTES_LENTOS;
+ *  `segundos`: os pesos versionados; `origens`: { caminho: 'sha data' } do primeiro commit. */
+export function declaracaoGerada(caminho, tipo, { lentos, segundos, origens }) {
+  const d = { gerada: true };
+  if (tipo === 'teste') d.camada = lentos.has(caminho) ? 'lento' : 'rapido';
+  if (segundos[caminho] > 0) d.segundos = segundos[caminho];
+  if (origens[caminho]) d.origem = origens[caminho];
+  return d;
+}
+
+/** Reprova o aumento da contagem de pendentes em relação à gravada no ponto de partida do ramo. */
+export function conferirPendentes(atual, anterior) {
+  if (anterior == null || atual <= anterior) return [];
+  return [`a contagem de pendentes subiu de ${anterior} para ${atual}; ela só pode cair (dê o cabeçalho completo à verificação)`];
+}
+
+/** Os pendentes gravados no índice no ponto em que este ramo saiu de cada ramo principal conhecido (main e master, locais e
+ *  remotos), o menor deles, ou null se não houver referência. O menor, porque uma referência velha só pode ter mais pendentes. */
+export function pendentesDaReferencia() {
+  const valores = [];
+  for (const ref of ['origin/main', 'main', 'origin/master', 'master']) {
+    try {
+      const base = execFileSync('git', ['merge-base', 'HEAD', ref], { cwd: REPO, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+      const texto = execFileSync('git', ['show', `${base}:${INDICE}`], { cwd: REPO, encoding: 'utf8', maxBuffer: 64 << 20, stdio: ['ignore', 'pipe', 'ignore'] });
+      const n = JSON.parse(texto).contagem?.pendentes;
+      if (Number.isFinite(n)) valores.push(n);
+    } catch { /* referência ausente ou sem índice */ }
+  }
+  return valores.length ? Math.min(...valores) : null;
+}
+
+/** O primeiro commit (sha curto e data) de cada caminho, numa só passada do histórico. */
+function origensNoGit() {
+  const origens = {};
+  let atual = null;
+  for (const l of git(['log', '--reverse', '--diff-filter=A', '--no-renames', '--format=@@%h %as', '--name-only'])) {
+    if (l.startsWith('@@')) atual = l.slice(2);
+    else if (!(l in origens)) origens[l] = atual;
+  }
+  return origens;
+}
+
 const git = (args) => execFileSync('git', args, { cwd: REPO, encoding: 'utf8', maxBuffer: 64 << 20 }).split('\n').filter(Boolean);
 
 export function montar() {
@@ -115,7 +161,9 @@ export function montar() {
   const historico = { ...lerHistorico('rapidos', REPO), ...lerHistorico('lentos', REPO) };
   let pesos = {};
   try { pesos = JSON.parse(readFileSync(ARQUIVO_DOS_PESOS, 'utf8')); } catch { /* sem pesos, só o histórico */ }
-  const r = classificar({ verificacoes: [...gates, ...testes], antigas, ler: (c) => readFileSync(path.join(REPO, c), 'utf8'), historico, pesos });
+  const contexto = { lentos: new Set(TESTES_LENTOS), segundos: pesos.segundos ?? {}, origens: origensNoGit() };
+  const r = classificar({ verificacoes: [...gates, ...testes], antigas, ler: (c) => readFileSync(path.join(REPO, c), 'utf8'), historico, pesos: pesos.segundos ?? {},
+    declarar: (c, t) => declaracaoGerada(c, t, contexto) });
   return { ...r, indice: gerarIndice(r) };
 }
 
@@ -123,6 +171,7 @@ export function conferir() {
   const m = montar();
   const atual = existsSync(path.join(REPO, INDICE)) ? readFileSync(path.join(REPO, INDICE), 'utf8') : null;
   const falhas = [...m.falhas];
+  falhas.push(...conferirPendentes(m.contagem.pendentes, pendentesDaReferencia()));
   if (atual !== m.indice) falhas.push(`${INDICE} está fora de dia; rode \`npm run verificacoes:gerar\``);
   return { ...m, falhas };
 }
