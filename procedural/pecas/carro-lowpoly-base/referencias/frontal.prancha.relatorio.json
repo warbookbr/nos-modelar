@@ -1,0 +1,171 @@
+{
+  "medidas": {
+    "comprimento": 4000,
+    "altura": 1420,
+    "largura": 1650,
+    "entreEixos": 2420,
+    "balancoDianteiro": 730,
+    "balancoTraseiro": 850,
+    "diametroPneu": 620,
+    "alturaDaCintura": 910,
+    "picoDoTeto": 30,
+    "inclinacaoDoParaBrisa": 40,
+    "larguraPneu": 205,
+    "recuoDaRoda": 20,
+    "alturaDaSoleira": 225,
+    "raioDoArco": 360,
+    "salienciaDoOmbro": 60,
+    "alturaDoOmbro": 0.5
+  },
+  "relatorio": {
+    "porVista": {
+      "frontal": {
+        "caixa": {
+          "xMin": -825,
+          "xMax": 825,
+          "yMin": 225,
+          "yMax": 1420
+        },
+        "contornoFechado": true,
+        "trechosSoltos": 0,
+        "autoIntersecoes": 0,
+        "pontosForaDoContorno": 0,
+        "camadasQueEscaparam": []
+      }
+    },
+    "porCamada": {
+      "fundo": {
+        "vista": "frontal",
+        "comprimento": 1580,
+        "retidao": 1,
+        "concentracao": 0,
+        "inversoes": 0,
+        "raioMin": null
+      },
+      "corpoDeBaixoEsq": {
+        "vista": "frontal",
+        "comprimento": 699.85,
+        "retidao": 0.884,
+        "concentracao": 0.085,
+        "inversoes": 0,
+        "raioMin": 125
+      },
+      "estufa": {
+        "vista": "frontal",
+        "comprimento": 2288.11,
+        "retidao": 0.839,
+        "concentracao": 0.111,
+        "inversoes": 0,
+        "raioMin": 492
+      },
+      "corpoDeBaixoDir": {
+        "vista": "frontal",
+        "comprimento": 699.85,
+        "retidao": 0.884,
+        "concentracao": 0.085,
+        "inversoes": 0,
+        "raioMin": 125
+      },
+      "paraBrisa": {
+        "vista": "frontal",
+        "comprimento": 3365.23,
+        "retidao": 0.884,
+        "concentracao": 0.08,
+        "inversoes": 0,
+        "raioMin": 691
+      },
+      "bordaDoNariz": {
+        "vista": "frontal",
+        "comprimento": 1530,
+        "retidao": 1,
+        "concentracao": 0,
+        "inversoes": 0,
+        "raioMin": null
+      },
+      "paraChoqueDianteiro": {
+        "vista": "frontal",
+        "comprimento": 3300,
+        "retidao": 0.884,
+        "concentracao": 0.08,
+        "inversoes": 0,
+        "raioMin": 763
+      },
+      "cintura": {
+        "vista": "frontal",
+        "comprimento": 1520,
+        "retidao": 1,
+        "concentracao": 0,
+        "inversoes": 0,
+        "raioMin": null
+      },
+      "pneuDianteiroEsq": {
+        "vista": "frontal",
+        "comprimento": 655,
+        "retidao": 0.92,
+        "concentracao": 0.055,
+        "inversoes": 0,
+        "raioMin": 152
+      },
+      "pneuDianteiroDir": {
+        "vista": "frontal",
+        "comprimento": 655,
+        "retidao": 0.92,
+        "concentracao": 0.055,
+        "inversoes": 0,
+        "raioMin": 152
+      }
+    },
+    "porLandmark": {
+      "pico": {
+        "sobre": "estufa",
+        "desvio": 0
+      },
+      "cintura": {
+        "sobre": "cintura",
+        "desvio": 0
+      },
+      "nariz": {
+        "sobre": "bordaDoNariz",
+        "desvio": 0
+      },
+      "soleira": {
+        "sobre": "fundo",
+        "desvio": 0
+      }
+    },
+    "coerencia": {
+      "porEixo": {},
+      "envelope": {
+        "largura": {
+          "medido": 1650,
+          "declarado": 1650,
+          "desvio": 0
+        },
+        "altura": {
+          "medido": 1420,
+          "declarado": 1420,
+          "desvio": 0
+        }
+      },
+      "simetria": {
+        "frontal": 0
+      }
+    },
+    "alertas": [],
+    "autoria": {
+      "estado": "pronta",
+      "confianca": "media",
+      "bloqueada": false,
+      "procedencias": [
+        "tabela",
+        "carater"
+      ],
+      "incertezas": [
+        "estufa",
+        "pneu"
+      ]
+    }
+  },
+  "colisoes": [],
+  "avisos": []
+}

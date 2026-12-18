@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1560 1080" width="1560" height="1080" font-family="ui-sans-serif, system-ui, sans-serif">
+<rect width="1560" height="1080" fill="#fbfbfa"/>
+<style>
+  .contorno{fill:none;stroke:#12233b;stroke-width:2.1;stroke-linejoin:round;stroke-linecap:round}
+  .painel{fill:none;stroke:#2f4562;stroke-width:1.25;stroke-linejoin:round;stroke-linecap:round}
+  .vidro{fill:none;stroke:#3d6b86;stroke-width:1.35;stroke-linejoin:round}
+  .cromo{fill:none;stroke:#8a94a2;stroke-width:1.4;stroke-linejoin:round}
+  .roda{fill:none;stroke:#8a94a2;stroke-width:1.6}
+  .aro{fill:none;stroke:#c0c6cf;stroke-width:1.1}
+  .oculta{fill:none;stroke:#8a94a2;stroke-width:1.1;stroke-dasharray:5 3}
+  .eixo{fill:none;stroke:#c8ccd2;stroke-width:1;stroke-dasharray:9 4 2 4}
+  .carater{fill:none;stroke:#b3593d;stroke-width:1.7;stroke-dasharray:6 3}
+  .corte{fill:none;stroke:#6a4c93;stroke-width:1.9;stroke-dasharray:12 3 2 3}
+  .cortet{fill:#6a4c93;font-size:11px;font-weight:700}
+  .cota{stroke:#b3593d;stroke-width:1;fill:none}
+  .ext{stroke:#b3593d;stroke-width:0.7;fill:none}
+  .cotat{fill:#b3593d;font-size:11px}
+  .lm{fill:#1f6f5c}
+  .lmt{fill:#1f6f5c;font-size:9.5px}
+  .tit{fill:#12233b;font-size:15px;font-weight:600}
+  .sub{fill:#6b7481;font-size:11px}
+  .rot{fill:#8b93a0;font-size:10.5px;letter-spacing:.06em}
+</style>
+<text x="40" y="34" class="tit">carro low poly de base — vista superior (mm)</text>
+<text x="40" y="53" class="sub">Planta, com a região do ombro do arco tracejada. Derivada da tabela de medidas fixada pela pessoa em 2026-12-18.</text>
+<text x="150" y="130" class="rot">SUPERIOR (PLANTA), FRENTE À DIREITA</text>
+<path class="contorno" d="M 1248 240 L 1335 256.5 L 1350 277.5 L 1350 697.5 L 1335 718.5 L 1248 735"/>
+<path class="contorno" d="M 1248 735 L 273 735"/>
+<path class="contorno" d="M 273 735 L 171 723 L 150 703.5 L 150 271.5 L 171 252 L 273 240"/>
+<path class="contorno" d="M 273 240 L 1248 240"/>
+<path class="vidro" d="M 1015.29 280.5 L 1015.29 694.5 L 875.91 664.5 L 875.91 310.5 L 1015.29 280.5"/>
+<path class="vidro" d="M 345.63 283.5 L 345.63 691.5 L 459.75 664.5 L 459.75 310.5 L 345.63 283.5"/>
+<path class="painel" d="M 861.6 292.5 L 861.6 682.5 L 471 682.5 L 471 292.5 L 861.6 292.5"/>
+<path class="painel" d="M 666.3 313.5 L 666.3 661.5"/>
+<path class="painel" d="M 1329.9 259.5 L 1329.9 715.5"/>
+<path class="painel" d="M 169.2 258 L 169.2 717"/>
+<path class="carater" d="M 1033.2 259.5 L 1033.2 715.5 L 336 715.5 L 336 259.5 L 1033.2 259.5"/>
+<path class="oculta" d="M 1038 667.5 L 1224 667.5 L 1224 729 L 1038 729 L 1038 667.5"/>
+<path class="oculta" d="M 1038 307.5 L 1224 307.5 L 1224 246 L 1038 246 L 1038 307.5"/>
+<path class="oculta" d="M 312 667.5 L 498 667.5 L 498 729 L 312 729 L 312 667.5"/>
+<path class="oculta" d="M 312 307.5 L 498 307.5 L 498 246 L 312 246 L 312 307.5"/>
+<path class="oculta" d="M 987.12 735 L 1041 753 L 1221 753 L 1274.88 735"/>
+<path class="oculta" d="M 987.12 240 L 1041 222 L 1221 222 L 1274.88 240"/>
+<path class="oculta" d="M 261.12 735 L 315 753 L 495 753 L 548.88 735"/>
+<path class="oculta" d="M 261.12 240 L 315 222 L 495 222 L 548.88 240"/>
+<path class="cota" d="M 150 178 L 1350 178"/>
+<path class="ext" d="M 150 240 L 150 175"/>
+<path class="ext" d="M 1350 240 L 1350 175"/>
+<text x="750" y="172" class="cotat" text-anchor="middle">comprimento 4.000</text>
+<path class="cota" d="M 405 208 L 1131 208"/>
+<path class="ext" d="M 405 240 L 405 205"/>
+<path class="ext" d="M 1131 240 L 1131 205"/>
+<text x="768" y="202" class="cotat" text-anchor="middle">entreEixos 2.420</text>
+<path class="cota" d="M 1410 240 L 1410 735"/>
+<path class="ext" d="M 1350 240 L 1413 240"/>
+<path class="ext" d="M 1350 735 L 1413 735"/>
+<text x="1404" y="487.5" class="cotat" text-anchor="middle" transform="rotate(-90 1404 487.5)">largura 1.650</text>
+<path class="cota" d="M 1460 222 L 1460 753"/>
+<path class="ext" d="M 1350 222 L 1463 222"/>
+<path class="ext" d="M 1350 753 L 1463 753"/>
+<text x="1454" y="487.5" class="cotat" text-anchor="middle" transform="rotate(-90 1454 487.5)">com ombro 1.770</text>
+<circle class="lm" cx="1350" cy="487.5" r="2.6"/>
+<text class="lmt" x="1278" y="367.5" text-anchor="end">pontaDianteira</text>
+<path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 1350 487.5 L 1278 369.4"/>
+<circle class="lm" cx="150" cy="487.5" r="2.6"/>
+<text class="lmt" x="132" y="451.5" text-anchor="end">pontaTraseira</text>
+<path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 150 487.5 L 132 453.4"/>
+<circle class="lm" cx="1323" cy="487.5" r="2.6"/>
+<text class="lmt" x="1263" y="412.5" text-anchor="end">nariz</text>
+<path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 1323 487.5 L 1263 414.4"/>
+<circle class="lm" cx="1026" cy="487.5" r="2.6"/>
+<text class="lmt" x="1068" y="523.5">basePB</text>
+<path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 1026 487.5 L 1068 515.9"/>
+<circle class="lm" cx="861.6" cy="487.5" r="2.6"/>
+<text class="lmt" x="813" y="451.5">topoPB</text>
+<path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 861.6 487.5 L 846.06 453.4"/>
+<circle class="lm" cx="666.3" cy="487.5" r="2.6"/>
+<text class="lmt" x="678" y="451.5">pico</text>
+<path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 666.3 487.5 L 678 453.4"/>
+<circle class="lm" cx="471" cy="487.5" r="2.6"/>
+<text class="lmt" x="483" y="523.5">topoTras</text>
+<path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 471 487.5 L 483 515.9"/>
+<circle class="lm" cx="336" cy="487.5" r="2.6"/>
+<text class="lmt" x="288" y="523.5" text-anchor="end">baseTampa</text>
+<path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 336 487.5 L 288 515.9"/>
+<circle class="lm" cx="1131" cy="698.25" r="2.6"/>
+<text class="lmt" x="1161" y="790.5">centroDaRodaDianteira</text>
+<path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 1131 698.25 L 1161 782.9"/>
+<circle class="lm" cx="405" cy="698.25" r="2.6"/>
+<text class="lmt" x="375" y="790.5" text-anchor="end">centroDaRodaTraseira</text>
+<path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 405 698.25 L 375 782.9"/>
+<text x="150" y="830" class="rot">LEGENDA</text>
+<line x1="150" y1="848" x2="172" y2="848" stroke="#12233b" stroke-width="2.2"/>
+<text x="180" y="852" class="sub">silhueta em trechos: frente, ladoEsq, traseira, ladoDir; frente e traseira são escolha no motor</text>
+<line x1="150" y1="868" x2="172" y2="868" stroke="#3d6b86" stroke-width="2.2"/>
+<text x="180" y="872" class="sub">para-brisa e vidro traseiro, pela borda de fora</text>
+<line x1="150" y1="888" x2="172" y2="888" stroke="#2f4562" stroke-width="2.2"/>
+<text x="180" y="892" class="sub">teto, aresta do pico e emendas dos para-choques</text>
+<line x1="150" y1="908" x2="172" y2="908" stroke="#b3593d" stroke-width="2.2"/>
+<text x="180" y="912" class="sub">tracejado laranja: cintura, a base da estufa</text>
+<line x1="150" y1="928" x2="172" y2="928" stroke="#8a94a2" stroke-width="2.2"/>
+<text x="180" y="932" class="sub">tracejado cinza: pneus sob a lataria e região do ombro do arco, fora da silhueta (o carro de base não tem ombro)</text>
+<text x="150" y="970" class="sub">Ombro: saliência 60, de z 730 a 1.690 na frente; aparado pela frente da planta, que afunila a partir de z 1.600.</text>
+</svg>

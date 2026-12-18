@@ -1,0 +1,286 @@
+{
+  "medidas": {
+    "comprimento": 4000,
+    "altura": 1420,
+    "largura": 1650,
+    "entreEixos": 2420,
+    "balancoDianteiro": 730,
+    "balancoTraseiro": 850,
+    "diametroPneu": 620,
+    "alturaDaCintura": 910,
+    "picoDoTeto": 30,
+    "inclinacaoDoParaBrisa": 40,
+    "larguraPneu": 205,
+    "recuoDaRoda": 20,
+    "alturaDaSoleira": 225,
+    "raioDoArco": 360,
+    "salienciaDoOmbro": 60,
+    "alturaDoOmbro": 0.5
+  },
+  "relatorio": {
+    "porVista": {
+      "lateral": {
+        "caixa": {
+          "xMin": -2060,
+          "xMax": 1940,
+          "yMin": 225,
+          "yMax": 1420
+        },
+        "contornoFechado": true,
+        "trechosSoltos": 0,
+        "autoIntersecoes": 0,
+        "pontosForaDoContorno": 0,
+        "camadasQueEscaparam": []
+      }
+    },
+    "porCamada": {
+      "frente": {
+        "vista": "lateral",
+        "comprimento": 1907.13,
+        "retidao": 0.709,
+        "concentracao": 0.176,
+        "inversoes": 4,
+        "raioMin": 73
+      },
+      "paraBrisa": {
+        "vista": "lateral",
+        "comprimento": 715.47,
+        "retidao": 1,
+        "concentracao": 0,
+        "inversoes": 0,
+        "raioMin": null
+      },
+      "teto": {
+        "vista": "lateral",
+        "comprimento": 1303.38,
+        "retidao": 0.965,
+        "concentracao": 0.03,
+        "inversoes": 0,
+        "raioMin": 7078
+      },
+      "traseira": {
+        "vista": "lateral",
+        "comprimento": 2287.45,
+        "retidao": 0.663,
+        "concentracao": 0.201,
+        "inversoes": 6,
+        "raioMin": 82
+      },
+      "arcoTraseiro": {
+        "vista": "lateral",
+        "comprimento": 1276.64,
+        "retidao": 0.01,
+        "concentracao": 0.879,
+        "inversoes": 0,
+        "raioMin": 358
+      },
+      "soleira": {
+        "vista": "lateral",
+        "comprimento": 1720.36,
+        "retidao": 1,
+        "concentracao": 0,
+        "inversoes": 0,
+        "raioMin": null
+      },
+      "arcoDianteiro": {
+        "vista": "lateral",
+        "comprimento": 1286.81,
+        "retidao": 0.01,
+        "concentracao": 0.879,
+        "inversoes": 0,
+        "raioMin": 358
+      },
+      "janelaDianteira": {
+        "vista": "lateral",
+        "comprimento": 2377.16,
+        "retidao": 0.879,
+        "concentracao": 0.08,
+        "inversoes": 0,
+        "raioMin": 295
+      },
+      "janelaTraseira": {
+        "vista": "lateral",
+        "comprimento": 2201.15,
+        "retidao": 0.879,
+        "concentracao": 0.08,
+        "inversoes": 0,
+        "raioMin": 333
+      },
+      "portaDianteira": {
+        "vista": "lateral",
+        "comprimento": 3842.21,
+        "retidao": 0.839,
+        "concentracao": 0.106,
+        "inversoes": 0,
+        "raioMin": 579
+      },
+      "portaTraseira": {
+        "vista": "lateral",
+        "comprimento": 2384.24,
+        "retidao": 0.729,
+        "concentracao": 0.181,
+        "inversoes": 2,
+        "raioMin": 281
+      },
+      "paraChoqueDianteiro": {
+        "vista": "lateral",
+        "comprimento": 656,
+        "retidao": 0.92,
+        "concentracao": 0.055,
+        "inversoes": 0,
+        "raioMin": 147
+      },
+      "paraChoqueTraseiro": {
+        "vista": "lateral",
+        "comprimento": 642,
+        "retidao": 0.92,
+        "concentracao": 0.055,
+        "inversoes": 0,
+        "raioMin": 144
+      },
+      "cintura": {
+        "vista": "lateral",
+        "comprimento": 2324,
+        "retidao": 1,
+        "concentracao": 0,
+        "inversoes": 0,
+        "raioMin": null
+      },
+      "ombroDianteiro": {
+        "vista": "lateral",
+        "comprimento": 1546.81,
+        "retidao": 0.111,
+        "concentracao": 0.633,
+        "inversoes": 0,
+        "raioMin": 480
+      },
+      "ombroTraseiro": {
+        "vista": "lateral",
+        "comprimento": 1546.81,
+        "retidao": 0.111,
+        "concentracao": 0.633,
+        "inversoes": 0,
+        "raioMin": 480
+      },
+      "pneuDianteiro": {
+        "vista": "lateral",
+        "comprimento": 1925.62,
+        "retidao": 0.573,
+        "concentracao": 0.307,
+        "inversoes": 0,
+        "raioMin": 310
+      },
+      "pneuTraseiro": {
+        "vista": "lateral",
+        "comprimento": 1925.62,
+        "retidao": 0.573,
+        "concentracao": 0.307,
+        "inversoes": 0,
+        "raioMin": 310
+      },
+      "calotaDianteira": {
+        "vista": "lateral",
+        "comprimento": 1081.55,
+        "retidao": 0.683,
+        "concentracao": 0.246,
+        "inversoes": 0,
+        "raioMin": 175
+      },
+      "calotaTraseira": {
+        "vista": "lateral",
+        "comprimento": 1081.55,
+        "retidao": 0.683,
+        "concentracao": 0.246,
+        "inversoes": 0,
+        "raioMin": 175
+      }
+    },
+    "porLandmark": {
+      "pontaDianteira": {
+        "sobre": "frente",
+        "desvio": 0
+      },
+      "nariz": {
+        "sobre": "frente",
+        "desvio": 0
+      },
+      "basePB": {
+        "sobre": "paraBrisa",
+        "desvio": 0
+      },
+      "topoPB": {
+        "sobre": "paraBrisa",
+        "desvio": 0
+      },
+      "pico": {
+        "sobre": "teto",
+        "desvio": 0
+      },
+      "topoTras": {
+        "sobre": "teto",
+        "desvio": 0
+      },
+      "baseTampa": {
+        "sobre": "traseira",
+        "desvio": 0
+      },
+      "cauda": {
+        "sobre": "traseira",
+        "desvio": 0
+      },
+      "pontaTraseira": {
+        "sobre": "traseira",
+        "desvio": 0
+      },
+      "topoDoArcoDianteiro": {
+        "sobre": "arcoDianteiro",
+        "desvio": 0.26
+      },
+      "topoDoArcoTraseiro": {
+        "sobre": "arcoTraseiro",
+        "desvio": 0.34
+      },
+      "soleira": {
+        "sobre": "soleira",
+        "desvio": 0
+      },
+      "cintura": {
+        "sobre": "cintura",
+        "desvio": 0
+      }
+    },
+    "coerencia": {
+      "porEixo": {},
+      "envelope": {
+        "comprimento": {
+          "medido": 4000,
+          "declarado": 4000,
+          "desvio": 0
+        },
+        "altura": {
+          "medido": 1420,
+          "declarado": 1420,
+          "desvio": 0
+        }
+      },
+      "simetria": {}
+    },
+    "alertas": [],
+    "autoria": {
+      "estado": "pronta",
+      "confianca": "media",
+      "bloqueada": false,
+      "procedencias": [
+        "tabela",
+        "carater"
+      ],
+      "incertezas": [
+        "pico",
+        "arcos",
+        "linhas"
+      ]
+    }
+  },
+  "colisoes": [],
+  "avisos": []
+}

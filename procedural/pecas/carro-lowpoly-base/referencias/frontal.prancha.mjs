@@ -1,0 +1,107 @@
+#!/usr/bin/env node
+/* frontal.prancha.mjs — a vista frontal cotada do carro low poly de base, em projeção (skill desenhar-prancha).
+ *
+ *   node procedural/pecas/carro-lowpoly-base/referencias/frontal.prancha.mjs
+ *
+ * A largura de 1.650 é da tabela da pessoa (nenhuma imagem mostra o carro de frente); a forma da estufa e do chanfro da
+ * cintura vem da imagem de três quartos, como caráter. A silhueta é dividida nas camadas do motor: `corpoDeBaixo` (da
+ * soleira à cintura, camada 1) e `estufa` (da cintura ao teto, camada 2). O x positivo, à direita do desenho, é o lado
+ * esquerdo do carro. Sem farol nem grade: a prancha guarda o esqueleto.
+ */
+import { writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { examinarDesenho, imprimirRelatorio, prancha } from '../../../../tools/modelar/prancha/prancha.mjs';
+import {
+  ESTUFA, M, MEIA_SILHUETA_DE_FRENTE as S, P, PARACHOQUE, VIDROS, espelharX, meiaBitola, meiaLargura, mil, xPneuDentro, xPneuFora, zFrente, zTras,
+} from './esqueleto.mjs';
+
+export { M };
+
+const AQUI = dirname(fileURLToPath(import.meta.url));
+const BASE = join(AQUI, 'frontal.prancha');
+
+const ySol = M.alturaDaSoleira;
+const pc = PARACHOQUE.dianteiro;
+const vb = VIDROS.paraBrisa;
+const pneu = (s) => [[s * xPneuDentro, ySol], [s * xPneuDentro, 0], [s * xPneuFora, 0], [s * xPneuFora, ySol]];
+const motivoRoda = 'de frente o pneu aparece só abaixo da soleira, entre ela e o chão';
+const espelhoInverso = (pts) => espelharX(pts).reverse();
+
+const ESCALA = 0.3;
+const V = { frontal: { x: 120, y: 150, leitura: 'projecao', rotuloEm: [120, 100], rotulo: 'FRONTAL, EM PROJEÇÃO' } };
+
+export const ESPEC = {
+  titulo: 'carro low poly de base — vista frontal (mm)',
+  subtitulo: 'Projeção. Derivada da tabela de medidas fixada pela pessoa em 2026-12-18.',
+  escala: ESCALA,
+  tela: { largura: 820, altura: 860 },
+  limites: { zMin: zTras, zMax: zFrente, yMax: M.altura, xMax: meiaLargura },
+  vistas: V,
+  envelope: { largura: M.largura, altura: M.altura },
+  autoria: {
+    versao: 'mecanifica.prancha-autoria@1',
+    estado: 'pronta',
+    modo: 'parcial',
+    confianca: 'media',
+    intencao: 'vista frontal do sedã low poly de base, com as camadas corpo de baixo e estufa do motor',
+    procedencias: [
+      { id: 'tabela', tipo: 'medidas-declaradas', evidencia: 'ALINHAMENTO.md, medidas fixadas pela pessoa em 2026-12-18: largura da lataria 1650 sem ombro, altura 1420, pneu 620, cintura 910' },
+      { id: 'carater', tipo: 'referencia-raster-derivada', evidencia: 'referencias/tres-quartos.jpg, gerada por IA: afunilamento da estufa e chanfro da cintura, como caráter; não dá medida' },
+    ],
+    incertezas: [
+      { id: 'estufa', sobre: 'larguras da estufa (760 na cintura, 650 na borda do teto, 580 no alto)', fonte: 'carater', efeito: 'diagnostico', motivo: 'lidas a olho na imagem de três quartos, que tem perspectiva' },
+      { id: 'pneu', sobre: 'largura do pneu 205 e recuo da roda 20', fonte: 'tabela', efeito: 'diagnostico', motivo: 'padrões da revisão do motor; a pessoa não os fixou' },
+    ],
+  },
+  camadas: [
+    /* 1. silhueta em quatro trechos, no sentido anti-horário a partir do fundo */
+    { vista: 'frontal', contorno: true, nome: 'fundo', tipo: 'poli', pts: [[-S.corpoDeBaixo[0][0], ySol], S.corpoDeBaixo[0]], esperado: { inversoesMax: 0 } },
+    { vista: 'frontal', contorno: true, nome: 'corpoDeBaixoEsq', tipo: 'poli', pts: S.corpoDeBaixo, esperado: { inversoesMax: 0 } },
+    { vista: 'frontal', contorno: true, nome: 'estufa', tipo: 'poli', pts: [...S.estufa, ...espelhoInverso(S.estufa)], esperado: { inversoesMax: 0 } },
+    { vista: 'frontal', contorno: true, nome: 'corpoDeBaixoDir', tipo: 'poli', pts: espelhoInverso(S.corpoDeBaixo), esperado: { inversoesMax: 0 } },
+    /* 2. aberturas */
+    { vista: 'frontal', classe: 'vidro', nome: 'paraBrisa', tipo: 'poli', fechado: true, pts: [[-vb.xBase, vb.yDe], [vb.xBase, vb.yDe], [vb.xTopo, vb.yAte], [-vb.xTopo, vb.yAte]] },
+    /* 3. cortes de painel */
+    { vista: 'frontal', classe: 'painel', nome: 'bordaDoNariz', tipo: 'poli', pts: [[-765, P.nariz[1]], [765, P.nariz[1]]] },
+    { vista: 'frontal', classe: 'painel', nome: 'paraChoqueDianteiro', tipo: 'poli', fechado: true, pts: [[-pc.meiaLargura, pc.yDe], [pc.meiaLargura, pc.yDe], [pc.meiaLargura, pc.yAte], [-pc.meiaLargura, pc.yAte]] },
+    /* 4. caráter */
+    { vista: 'frontal', classe: 'carater', nome: 'cintura', tipo: 'poli', pts: [[-ESTUFA.xCintura, M.alturaDaCintura], [ESTUFA.xCintura, M.alturaDaCintura]], esperado: { inversoesMax: 0 } },
+    /* rodas */
+    { vista: 'frontal', classe: 'roda', nome: 'pneuDianteiroEsq', tipo: 'poli', pts: pneu(1), foraDoContorno: true, motivoForaDoContorno: motivoRoda },
+    { vista: 'frontal', classe: 'roda', nome: 'pneuDianteiroDir', tipo: 'poli', pts: pneu(-1), foraDoContorno: true, motivoForaDoContorno: motivoRoda },
+  ],
+  landmarks: [
+    { id: 'pico', vista: 'frontal', em: [0, M.altura], sobre: 'estufa', rotuloEm: [60, M.altura + 70] },
+    { id: 'basePB', vista: 'frontal', em: [0, P.basePB[1]], rotuloEm: [60, 1030] },
+    { id: 'cintura', vista: 'frontal', em: [0, M.alturaDaCintura], sobre: 'cintura', rotuloEm: [-300, 840], rotuloAncora: 'end' },
+    { id: 'nariz', vista: 'frontal', em: [0, P.nariz[1]], sobre: 'bordaDoNariz', rotuloEm: [60, 650] },
+    { id: 'soleira', vista: 'frontal', em: [0, ySol], sobre: 'fundo', rotuloEm: [60, 120] },
+  ],
+  cotas: [
+    { vista: 'frontal', de: [-meiaLargura, 0], ate: [meiaLargura, 0], desloca: [0, 64], extensao: true, texto: `largura ${mil(M.largura)}` },
+    { vista: 'frontal', de: [-meiaBitola, 0], ate: [meiaBitola, 0], desloca: [0, 32], extensao: true, texto: `bitola ${mil(2 * meiaBitola)}` },
+    { vista: 'frontal', de: [meiaLargura, 0], ate: [meiaLargura, M.altura], desloca: [50, 0], extensao: true, texto: `altura ${mil(M.altura)}` },
+  ],
+  legenda: {
+    x: 120, y: 690,
+    itens: [
+      ['#12233b', 'silhueta: corpoDeBaixo (da soleira à cintura) e estufa'],
+      ['#3d6b86', 'para-brisa, pela borda de fora'],
+      ['#b3593d', 'tracejado: cintura; cotas em mm'],
+    ],
+    notas: [`Pneu ${M.larguraPneu} de largura, face de fora ${M.recuoDaRoda} mm dentro da lataria.`],
+  },
+};
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  const { svg, relatorio, desenho } = prancha(ESPEC);
+  const exame = examinarDesenho(desenho);
+  console.log(imprimirRelatorio(relatorio));
+  console.log(`  colisões do desenho: ${exame.colisoes.length}, avisos: ${exame.avisos.length}`);
+  for (const c of exame.colisoes) console.log(`  COLISÃO ${c.tipo}: ${c.a} × ${c.b}`);
+  for (const a of exame.avisos) console.log(`  AVISO ${a.tipo}: ${a.a} × ${a.b} (${a.motivo})`);
+  writeFileSync(`${BASE}.svg`, svg);
+  writeFileSync(`${BASE}.relatorio.json`, `${JSON.stringify({ medidas: M, relatorio, colisoes: exame.colisoes, avisos: exame.avisos }, null, 2)}\n`);
+  if (relatorio.alertas.length || exame.colisoes.length) process.exitCode = 1;
+}
