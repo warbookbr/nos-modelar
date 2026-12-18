@@ -54,9 +54,9 @@ describe('indice-do-cerebro', () => {
     const r = classificar([no('a', completo('descricao'))], '');
     expect(gerarPagina(r, [])).not.toMatch(/TEXTO-DO-CORPO-XYZ/);
   });
-  it('mede a árvore: 16 nós, 46 apoios, as duas avulsas e nenhum fora', () => {
+  it('mede a árvore: 17 nós, 46 apoios, as duas avulsas e nenhum fora', () => {
     const m = montar();
-    expect(m.linhas.length).toBe(16);
+    expect(m.linhas.length).toBe(17);
     expect(m.apoios.length).toBe(46);
     expect(m.apoios.every((a) => a.por.length > 0)).toBe(true);
     expect(m.linhas.filter((l) => l.fora).map((l) => l.nome)).toEqual([]);
