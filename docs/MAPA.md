@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2802 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2805 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -501,6 +501,7 @@
 
 ## docs/modelar/banco-de-provas/ferramenta-de-material-2026-12-17/
 
+- `FICHA-DO-MATERIAL.md` — Ficha da capacidade de material
 - `README.md` — Banco de provas da ferramenta de material (2026-12-17)
 
 ## docs/modelar/banco-de-provas/ferramentas-das-rodadas-2026-11-18/
@@ -4626,6 +4627,8 @@
 - `conferir-vistas.mjs` — conferir-vistas.mjs — a rodada inteira de conferência de um rascunho contra as imagens de referência num comando só: o esboço é montado uma vez, e para cada …
 - `conferir-vistas.test.mjs` — conferir-vistas.test.mjs — a rodada de conferência sobre uma cena sintética, sem navegador: dois cubos de cores diferentes lado a lado, uma referência em PNG…
 - `configuracao-composicoes.mjs` — configuracao-composicoes.mjs — o registro de composições que um comando recebe.
+- `contar-registro-de-estudo.mjs` — contar-registro-de-estudo.mjs — conta, no registro JSONL de um agente de estudo, os arquivos avulsos e as leituras de código: `node tools/modelar/contar-regi…
+- `contar-registro-de-estudo.test.mjs` — contar-registro-de-estudo.test.mjs — confere a contagem de arquivos avulsos e leituras de código num registro sintético, com o registro limpo (zero e zero) e…
 - `contexto-montagem-estudo.test.ts` — Repete R001/R002 no descritor de contexto e mede a economia Agent-First.
 - `continuidade-nas-emendas.mjs` — continuidade-nas-emendas.mjs — percorre as linhas onde dois trechos da chapa se encontram e mede, ponto a ponto, a fresta (mm), o ângulo entre as normais dos…
 - `continuidade-nas-emendas.test.mjs` — continuidade-nas-emendas.test.mjs — a continuidade nas emendas nas chapas de calibração do reflexo (`tools/fixtures/reflexo-calibracao/`): acha o degrau (G0)…

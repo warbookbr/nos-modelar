@@ -37,6 +37,7 @@ Quem trabalha chama, com `npm run <comando> -- <argumentos>`; a que não tem com
 | `conferir:pontos` | Mede os PONTOS DECLARADOS de uma peça contra a malha que a receita produz, e devolve o desvio de cada um em milímetro. |
 | `node tools/modelar/conferir-retrato-do-acervo.mjs` | Prova que o rastreio declarado do retrato (ESCRITA_DAS_OPERACOES) não muda nada na malha. |
 | `conferir:vistas` | A rodada inteira de conferência de um rascunho contra as imagens de referência num comando só. |
+| `node tools/modelar/contar-registro-de-estudo.mjs` | Conta, no registro JSONL de um agente de estudo, os arquivos avulsos e as leituras de src/ ou modulos/. |
 | `emendas` | Mede, nas linhas onde dois trechos da chapa se encontram, a fresta, o ângulo entre as normais e o salto de curvatura. |
 | `contorno` | Separa as partes de uma imagem de referência por watershed com sementes nomeadas e tira o contorno de cada uma. |
 | `custo:peca` | A tabela de custo de cada peça de um objeto, lida dos registros de rodada e do registro das etapas. |
@@ -218,6 +219,7 @@ Nenhum comando, import de ferramenta viva, skill ou configuração chama o que e
 
 - `blender/`, a pasta: ferramentas opcionais do Blender, fora do CI e rodadas à mão; uso em docs/modelar/blender/REGUA-E-PACOTE-CEGO.md
 - `modelar/conferir-retrato-do-acervo.mjs`: à espera da decisão da pessoa (apagar ou religar)
+- `modelar/contar-registro-de-estudo.mjs`: rodado à mão por quem conduz sobre o registro do agente de estudo, item 5 do gate do plano da ferramenta de material; o Andamento do plano o cita
 - `modelar/derivar-campanha-revalidacao.mjs`: à espera da decisão da pessoa (apagar ou religar)
 - `modelar/familia-com-esboco.mjs`: fica pela decisão da pessoa em 2026-11-26: o contrato da família (docs/modelar/contratos/CONTRATO-DA-FAMILIA.md) o descreve como o adaptador da conferência com o esboço, e tirá-lo muda o contrato e pede plano próprio
 - `modelar/visor-montagem.js`: carregado por caminho calculado: a página visor-montagem.html, que a captura de montagem abre, o carrega, por `modelar/capturar-montagem.mjs`
