@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2808 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2807 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -967,7 +967,6 @@
 - `2026-12-14-entrega-por-guia.md` — Entrega por guia: âncora com giro, variantes intercambiáveis e limites lidos do guia
 - `2026-12-15-cerebro-bateria-de-tarefas.md` — Cérebro, plano 5: a bateria permanente de tarefas padrão
 - `2026-12-15-cerebro-conhecimento-piloto.md` — Cérebro, plano 4: piloto do Conhecimento em nós
-- `2026-12-15-cerebro-contrato-das-verificacoes.md` — Cérebro, plano 6: o contrato das verificações
 - `2026-12-15-cerebro-roteador-serve-a-situacao.md` — Cérebro, plano 2: o Roteador servindo a Situação do objeto, nos pontos do harness
 - `2026-12-15-cerebro-roteiros-por-eixos.md` — Cérebro, plano 3: roteiros por eixos da demanda, com lacuna declarada e despacho
 - `2026-12-17-consertos-de-ferramenta.md` — Consertos de ferramenta: os erros mensuráveis que valem para qualquer objeto
