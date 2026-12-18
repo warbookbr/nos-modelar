@@ -22,6 +22,10 @@ A interseção de três vistas fica no núcleo como ajudante sem domínio, e a f
 
 A pessoa pediu que o motor seja bem pensado antes. Antes de ativar, o plano fecha com ela: a lista de parâmetros e as faixas de cada um, quais variações entram no armário e em que ordem, o que é parâmetro numérico e o que é escolha entre formas prontas, e como cada variação se mostra lado a lado para a pessoa escolher.
 
+## Revisão de 2026-12-18
+
+A [revisão do motor](../banco-de-provas/carro-lowpoly-base-2026-12-18/REVISAO-DO-MOTOR.md) propõe o mecanismo que este plano adota como ponto de partida do planejamento com a pessoa: o carro em camadas com dono (esqueleto, corpo, estufa, ombro do arco, vidros, detalhes, rodas), cada variação escrevendo só na sua camada e provada por um teste de invariância por hash; um vocabulário só entre prancha, família e sólido; a prova 2D dos contornos da família contra a prancha antes da malha; e o armário que cresce colhendo formas de carros aprovados. Antes de ativar, resolvem-se três pendências que a revisão confirmou: o tipo `escolha` no contrato de família, a roda low poly (a `roda-pneu` tem no mínimo 96 lados) e o conferidor contra a prancha, que este plano citava e não existe no repositório.
+
 ## Filtro Agent-First
 
 - Interseção de três vistas: REFATORAR para o núcleo como ajudante sem domínio, porque serve a carroceria, gabinete, móvel ou casco.

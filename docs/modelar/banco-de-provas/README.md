@@ -25,7 +25,9 @@ Evidência não governa trabalho novo. Cada linha do índice é o documento de e
   - [Custo por peça do carrinho de mão](carrinho-de-mao-2026-11-11/CUSTO-POR-PECA.md) — `carrinho-de-mao-2026-11-11`
 - [Atritos](carrinho-refeito-2026-10-08/ATRITOS.md) — `carrinho-refeito-2026-10-08`
 - [Carro fastback: quanto custa o ajuste da chapa quando ela cresce](carro-fastback-2026-11-14/README.md) — `carro-fastback-2026-11-14`
+- [Revisão dos planos do carro low poly (revisor em Fable, 2026-12-18)](carro-lowpoly-base-2026-12-18/REVISAO-DO-MOTOR.md) — `carro-lowpoly-base-2026-12-18`
 - [Casca, chapa dobrada e gabinete](casca-chapa-e-gabinete-2026-11-24/README.md) — `casca-chapa-e-gabinete-2026-11-24`
+- [Revisão dos planos do Cérebro e do Roteador (2026-12-18)](cerebro-revisao-2026-12-18/README.md) — `cerebro-revisao-2026-12-18`
 - [Chapa plana sem subdivisão a mais: a medida da fatia 1](chapa-plana-2026-11-30/README.md) — `chapa-plana-2026-11-30`
 - [Comparar com a referência: a linha de base dos comandos repetidos e onde a prancha é montada](comparar-com-a-referencia-2026-11-16/README.md) — `comparar-com-a-referencia-2026-11-16`
 - [Componentes eletrônicos (2026-11-16): provas do gate de saída e limitações conhecidas](componentes-eletronicos-2026-11-16/README.md) — `componentes-eletronicos-2026-11-16`

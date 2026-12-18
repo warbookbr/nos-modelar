@@ -22,7 +22,13 @@ O carro de base tem descrição combinada com a pessoa, imagens geradas por IA a
 
 A hipótese é que uma descrição combinada antes e medidas fixadas pela pessoa tornam a prancha prática: aprovada em até 3 rodadas, com até 2 intervenções da pessoa por vista. Mede-se, por rodada: o tempo de relógio, os tokens, as intervenções da pessoa e o motivo de cada uma, e os defeitos por tipo (proporção, silhueta, cota, coerência entre vistas).
 
+Cada rodada grava uma linha em `registro.jsonl` no banco de provas, no formato que a bateria de tarefas e o Roteador vão aproveitar: a etapa, o modelo, os arquivos servidos e lidos, as buscas, o resultado, cada intervenção da pessoa com a causa (descrição, imagem, ferramenta ou skill), cada defeito com o tipo e a atribuição (a informação não existia, existia e não foi servida, ou foi servida e não foi usada), o tempo e os tokens.
+
 O carro é a base dos outros carros low poly, então a descrição já prevê o que o motor do plano 2 vai variar: entre-eixos, balanços, altura, inclinação do para-brisa e da traseira e, como primeira variação, o ombro do arco da roda.
+
+## Ajustes da revisão de 2026-12-18
+
+A [revisão do motor](../banco-de-provas/carro-lowpoly-base-2026-12-18/REVISAO-DO-MOTOR.md) pediu quatro coisas a este plano, aplicadas aqui. A prancha usa desde já os nomes do esqueleto do motor (comprimento, entreEixos, balancoDianteiro, diametroPneu, alturaDaCintura e os outros da tabela), com 10 a 20 pontos nomeados, para o plano 2 tirar os parâmetros dela por conta direta. Além das quatro vistas, a prancha traz a seção frontal pelo eixo da roda dianteira e a vista de cima com o ombro do arco, que é onde o ombro aparece, e marca como camadas nomeadas os trechos que serão escolha no motor (frente, traseira, ombro). A procedência das medidas é a pessoa: a imagem gerada dá o caráter, a lateral manda em comprimento e altura, a frontal em largura, e a incoerência entre as imagens se mede à parte, sem contar como defeito da ferramenta de prancha.
 
 ## Filtro Agent-First
 
@@ -45,9 +51,11 @@ O carro é a base dos outros carros low poly, então a descrição já prevê o 
 ## Gate de saída
 
 1. A prancha das quatro vistas aprovada pela pessoa, com `npm run prancha:coerencia` limpo (0 incoerências entre vistas).
-2. O banco de provas com a tabela de tentativas e os números de cada rodada: rodadas até a aprovação, intervenções da pessoa por vista, defeitos por tipo, tempo e tokens.
-3. Cada atrito da prancha com o comando que o reproduz, e a correção levada à ferramenta, à skill ou ao backlog.
-4. `territorio:check`, `planos:check` e `cerebro:check` verdes.
+2. A prancha com 10 a 20 pontos nomeados pelo vocabulário do motor, a seção frontal pelo eixo da roda e a vista de cima com o ombro.
+3. O banco de provas com a tabela de tentativas e os números de cada rodada: rodadas até a aprovação, intervenções da pessoa por vista, defeitos por tipo, tempo e tokens.
+4. `registro.jsonl` com uma linha por rodada, no formato descrito em Hipóteses e medidas.
+5. Cada atrito da prancha com o comando que o reproduz, e a correção levada à ferramenta, à skill ou ao backlog.
+6. `territorio:check`, `planos:check` e `cerebro:check` verdes.
 
 ## Fatias
 

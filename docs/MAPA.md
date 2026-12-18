@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2811 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2813 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -363,9 +363,17 @@
 - `README.md` — Carro fastback: quanto custa o ajuste da chapa quando ela cresce
 - `ensaio-de-escala.mjs` — ensaio-de-escala.mjs — quanto custa o ajuste da gaiola da lataria do carro-fastback quando a rede cresce até o tamanho do carro inteiro. A rede do quarto tra…
 
+## docs/modelar/banco-de-provas/carro-lowpoly-base-2026-12-18/
+
+- `REVISAO-DO-MOTOR.md` — Revisão dos planos do carro low poly (revisor em Fable, 2026-12-18)
+
 ## docs/modelar/banco-de-provas/casca-chapa-e-gabinete-2026-11-24/
 
 - `README.md` — Casca, chapa dobrada e gabinete
+
+## docs/modelar/banco-de-provas/cerebro-revisao-2026-12-18/
+
+- `README.md` — Revisão dos planos do Cérebro e do Roteador (2026-12-18)
 
 ## docs/modelar/banco-de-provas/chapa-plana-2026-11-30/
 
