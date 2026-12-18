@@ -1,6 +1,6 @@
 ---
 name: objeto-de-estudo
-description: O que fazer quando a pessoa diz que um objeto é "objeto de estudo": o objeto serve para melhorar o projeto, e a entrega são as ferramentas, skills, instruções e conferências que ele ensina, medidas rodada a rodada. Use ao planejar ou conduzir o trabalho num objeto assim. Não use para uma peça que é só entrega.
+description: O que fazer quando a pessoa diz que um objeto é objeto de estudo: a entrega são as ferramentas, skills e instruções que ele ensina, medidas rodada a rodada. Use ao planejar ou conduzir esse trabalho. Não use para peça que é só entrega.
 tipo: skill
 assuntos: [modelagem, processo]
 vigencia: vigente
