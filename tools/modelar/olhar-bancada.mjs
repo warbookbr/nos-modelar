@@ -6,6 +6,7 @@
  * devolve resultado estruturado. Importar este módulo não lê argv, não sobe
  * Vite/Playwright, não grava arquivos e não encerra o processo.
  */
+import { avisoDaTrocaSobreMalha } from './campos-de-material.mjs';
 import { createHash, randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
@@ -992,6 +993,11 @@ export async function olharBancada({
         erroDeUso(`Peça '${peca}' não encontrada no catálogo de fixtures nem em procedural/{pecas,maquinas}/.`);
       }
 
+      if (caminhoReceita && materiaisDeclarados) {
+        /* a troca reaproveita o neutro: a receita que lê valor de material num passo ficaria com o valor velho (fatia 7 do plano da ferramenta de material) */
+        const aviso = avisoDaTrocaSobreMalha(caminhoReceita, { raiz: REPO });
+        if (aviso) registrar(relato, logger, 'stderr', `materiais: aviso: ${aviso}`);
+      }
       if (caminhoReceita) {
         /* `--sem-cache` (`cacheDeContatos: false`) ativa a receita de novo mesmo com a sessão da peça já aberta, como sem a abertura
            compartilhada (revisão adversarial das fatias 4 e 7). A sessão da peça na abertura compartilhada serve enquanto as fontes da

@@ -14,9 +14,8 @@
  * adaptador do Three.js lhes dava (aspereza 0,68; metalicidade 0,12; emissivo 0; opacidade 1, ou 0,58 quando a mistura é
  * transparente), de modo que a cena das receitas de hoje não muda.
  *
- * OS CAMPOS NOVOS são validados e guardados, mas ainda não mudam a cena: a tradução para o material físico do Three.js (verniz,
- * transmissão, relevo) é a fatia 2 do plano de materiais realistas, e a do arquivo glTF é a fatia 4. Isto é o contrato, não a
- * tradução.
+ * Isto é o contrato, não a tradução: o efeito de cada campo na cena do Three.js está declarado em `EFEITO_DOS_CAMPOS`, de
+ * `adaptar-three.js`, e `tools/modelar/campos-de-material.mjs` confere que todo campo desta tabela tem declaração lá.
  *
  * Nada aqui lê disco, relógio ou acaso: a mesma declaração dá sempre o mesmo material. */
 

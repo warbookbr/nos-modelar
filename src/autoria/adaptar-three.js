@@ -43,10 +43,49 @@ export function idsDeOrigem(atributo) {
 
 const MATERIAL_SEM_DECLARACAO = normalizarMaterial('(sem declaração)');
 
+/* OS EFEITOS DOS CAMPOS NESTE ADAPTADOR. Cada campo do schema (`CAMPOS` de `material-da-receita.js`) tem aqui uma declaração só, e
+   `tools/modelar/campos-de-material.mjs` confere os dois sentidos: campo do schema sem declaração ou declaração sem campo reprova,
+   e o efeito é medido, mudando o campo do padrão sobre um quadrado e comparando o material e a geometria que saem. `traduzido`
+   muda o material da cena (com os campos de `com` postos, quando o efeito depende deles); `guardado` é validado e guardado, e
+   outro consumidor o lê (`por`), mas a cena do Three.js não muda; `semEfeito` ninguém lê. A lista abaixo também é conferida
+   contra a tabela, por categoria:
+     traduzido: cor, mistura, opacidade, aspereza, metalicidade, emissivo, verniz, asperezaDoVerniz, transmissao, indiceDeRefracao, tomDoVidro, flocos, relevo
+     guardado: tipo, semLuz, contorno, acabamento, brilho, desgaste, veio, borda, tabuas, ferrugem, manchas, rasgos
+     semEfeito: (nenhum)
+   `flocos` vira só um mapa de aspereza, sem cor nem cintilância por floco; a medida de 2026-12-03 deu no máximo 5 níveis de
+   cinza na imagem, e os flocos visíveis ficam para um plano próprio. */
+export const EFEITO_DOS_CAMPOS = Object.freeze({
+  cor: { efeito: 'traduzido' },
+  mistura: { efeito: 'traduzido' },
+  opacidade: { efeito: 'traduzido', com: { mistura: 'transparente' } },
+  aspereza: { efeito: 'traduzido' },
+  metalicidade: { efeito: 'traduzido' },
+  emissivo: { efeito: 'traduzido' },
+  verniz: { efeito: 'traduzido' },
+  asperezaDoVerniz: { efeito: 'traduzido', com: { verniz: 1 } },
+  transmissao: { efeito: 'traduzido' },
+  indiceDeRefracao: { efeito: 'traduzido' },
+  tomDoVidro: { efeito: 'traduzido' },
+  flocos: { efeito: 'traduzido' },
+  relevo: { efeito: 'traduzido' },
+  tipo: { efeito: 'guardado', por: 'exportador OBJ e módulo de textura' },
+  semLuz: { efeito: 'guardado', por: 'adaptador da Oficina' },
+  contorno: { efeito: 'guardado', por: 'adaptador da Oficina' },
+  acabamento: { efeito: 'guardado', por: 'exportador OBJ e módulo de textura' },
+  brilho: { efeito: 'guardado', por: 'exportador OBJ' },
+  desgaste: { efeito: 'guardado', por: 'exportador OBJ e módulo de textura' },
+  veio: { efeito: 'guardado', por: 'exportador OBJ e módulo de textura' },
+  borda: { efeito: 'guardado', por: 'exportador OBJ e módulo de textura' },
+  tabuas: { efeito: 'guardado', por: 'exportador OBJ e módulo de textura' },
+  ferrugem: { efeito: 'guardado', por: 'exportador OBJ e módulo de textura' },
+  manchas: { efeito: 'guardado', por: 'exportador OBJ e módulo de textura' },
+  rasgos: { efeito: 'guardado', por: 'exportador OBJ e módulo de textura' },
+});
+
 /* O MATERIAL DA FACE sai do catálogo já NORMALIZADO (`normalizarMateriais`), que recusa campo desconhecido e dá os padrões; aqui
    viajam a cor, a aspereza, a metalicidade, o emissivo, a transparência e a opacidade, e `declarado` leva a declaração inteira para
-   `criarMaterial`, que traduz verniz, transmissão, índice de refração e tom do vidro para o material físico (fatia 2 do plano de
-   materiais realistas); flocos e relevo seguem guardados até a fatia 3. Os campos novos já entram na `chave` que agrupa as malhas,
+   `criarMaterial`, que traduz verniz, transmissão, índice de refração e tom do vidro para o material físico e flocos e relevo para os
+   mapas (o efeito de cada campo está em `EFEITO_DOS_CAMPOS`). Os campos novos já entram na `chave` que agrupa as malhas,
    para duas declarações que diferem só no verniz não virarem a mesma malha; com todos nos padrões, a chave agrupa como antes. */
 export function materialDaFace(face, catalogo) {
   const definicao = face.material && Object.hasOwn(catalogo, face.material) ? catalogo[face.material] : MATERIAL_SEM_DECLARACAO;
@@ -80,7 +119,7 @@ export function materialDaFace(face, catalogo) {
 
 /* O MATERIAL FÍSICO só nasce quando a declaração traz algum campo físico novo fora do padrão: verniz, transmissão, tom do vidro ou
    índice de refração diferente do vidro comum (1,5). Sem eles o material é o `MeshStandardMaterial` de sempre, com as mesmas
-   propriedades, e a cena das receitas de hoje não muda. `flocos` e `relevo` são da fatia 3 do plano e aqui só ficam guardados.
+   propriedades, e a cena das receitas de hoje não muda. `flocos` e `relevo` não pedem o material físico: viram mapas (abaixo).
    O `tomDoVidro` é a cor que a luz toma ao atravessar 2 cm de vidro (a distância de atenuação), numa chapa de 1 cm de espessura
    de referência: o tom vale pela metade do caminho, o que dá o leve tom verde do vidro comum sem tingir a vista toda. */
 export const ESPESSURA_DO_VIDRO = 0.01;

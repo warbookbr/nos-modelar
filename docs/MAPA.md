@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2800 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2802 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -4589,6 +4589,8 @@
 - `caminho-confinado.mjs` — caminho-confinado.mjs — guarda de escrita para artefatos que um CLI aceita por caminho. A checagem lexical sozinha não basta: um diretório relativo pode cont…
 - `caminho-confinado.test.ts` — caminho-confinado.test.ts — prova do confinamento sem precisar criar links.
 - `caminho-procedural.test.ts` — caminho-procedural.test.ts — a raiz procedural é neutra: não volta a `fps`, que era o nome do jogo removido, nem a `prototipos`, que dizia experimento sobre …
+- `campos-de-material.mjs` — campos-de-material.mjs — a conferência dos campos de material: o efeito declarado de cada campo e a receita que lê valor de material.
+- `campos-de-material.test.mjs` — campos-de-material.test.mjs — o gate do efeito de cada campo de material e da receita que lê valor de material, com os defeitos plantados.
 - `capacidade-symlink.mjs` — capacidade-symlink.mjs — este ambiente consegue criar vínculo simbólico?
 - `capacidade.mjs` — capacidade.mjs — a primeira parada de quem vai usar um ajudante de gaiola: `npm run capacidade` lista, `npm run capacidade -- <nome>` dá a ficha.
 - `capacidade.test.mjs` — capacidade.test.mjs — a ficha de cada capacidade de gaiola: recortada do cabeçalho, em até 60 linhas, com os campos no código e o exemplo executável
