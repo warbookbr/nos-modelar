@@ -72,7 +72,7 @@ Parar e levar à pessoa se a prancha não for aprovada em 5 rodadas: o estudo en
 
 Ativado em 2026-12-18.
 
-Fatia 1, 2026-12-18: a proposta da descrição e dos dois textos para a IA de imagem está em [DESCRICAO.md](../banco-de-provas/carro-lowpoly-base-2026-12-18/DESCRICAO.md), à espera da correção da pessoa.
+Fatia 1, 2026-12-18: a proposta da descrição e dos dois textos para a IA de imagem está em [DESCRICAO.md](../banco-de-provas/carro-lowpoly-base-2026-12-18/DESCRICAO.md). A pessoa aprovou sem correção: "Aprovo o sedã de três volumes, vou gerar as imagens" (por: brigsd, 2026-12-18). A fatia 2 começa quando as duas imagens chegarem.
 
 ## Fechamento
 
