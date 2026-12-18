@@ -1,6 +1,6 @@
 # Banco de provas da ferramenta de material (2026-12-17)
 
-Provas do plano [ferramenta de material](../../planos/2026-11-08-ferramenta-de-material.md).
+Provas do plano [ferramenta de material](../../decisoes/PLANOS-ENCERRADOS.md).
 
 ## Fatia 2: troca de material sobre a malha em cache
 

@@ -1,6 +1,6 @@
 # Ficha da capacidade de material
 
-Ficha do plano [ferramenta de material](../../planos/2026-11-08-ferramenta-de-material.md), item 5 do gate: com ela basta criar um material por parâmetros, ver a amostra, mostrar a folha de opções e aplicar a escolha, sem abrir código. Os comandos rodam na raiz do repositório. Cada comando responde a `--ajuda`. Não leia `src/` nem `modulos/`, e não escreva script próprio: os únicos arquivos que você grava são o material avulso e o arquivo de opções, em JSON, que os comandos recebem.
+Ficha do plano [ferramenta de material](../../decisoes/PLANOS-ENCERRADOS.md), item 5 do gate: com ela basta criar um material por parâmetros, ver a amostra, mostrar a folha de opções e aplicar a escolha, sem abrir código. Os comandos rodam na raiz do repositório. Cada comando responde a `--ajuda`. Não leia `src/` nem `modulos/`, e não escreva script próprio: os únicos arquivos que você grava são o material avulso e o arquivo de opções, em JSON, que os comandos recebem.
 
 ## O material
 
