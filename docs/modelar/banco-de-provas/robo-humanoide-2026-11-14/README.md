@@ -1,6 +1,6 @@
 # Robô humanoide: as provas
 
-Evidência do plano [modelagem de robô humanoide](../../planos/2026-11-14-modelagem-de-robo.md).
+Evidência do plano [modelagem de robô humanoide](../../planos/congelados/2026-11-14-modelagem-de-robo.md).
 
 ## Fatia 1 do método dos encaixes: a conta de pose única (2026-11-29)
 

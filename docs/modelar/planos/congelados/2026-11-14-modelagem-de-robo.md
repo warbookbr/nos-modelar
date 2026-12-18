@@ -1,6 +1,10 @@
 # Modelagem de robô humanoide: o que já serve, o que falta na montagem e por onde começar
 
-**Estado:** ativo
+**Estado:** congelado
+
+Congelado em 2026-12-18.
+
+Congelado pela pessoa em 2026-12-18 ("Congela o plano do robô pra ficar mais limpo o trabalho voltado e focado no cérebro e ativa o plano do cerebro", por: brigsd, 2026-12-18). Por que: a rota passou a concentrar o trabalho nos planos do Cérebro; nada no plano foi refutado. Condição de descongelamento: a pessoa pedir o robô de volta. Levado para outro plano: nada. Fica parado junto com ele: a peça `procedural/pecas/robo-humanoide/`, o banco de provas dele e as ferramentas do território, que continuam no repositório e nos testes.
 
 **Núcleo:** não
 
