@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2811 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2812 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -2352,6 +2352,10 @@
 - `lateral.prancha.mjs` — lateral.prancha.mjs — a vista lateral cotada do carro-fastback, primeira das quatro vistas da prancha alvo (skill desenhar-prancha, contrato docs/modelar/usa…
 - `superior.prancha.mjs` — superior.prancha.mjs — a vista de cima cotada do carro-fastback, quarta das quatro vistas da prancha alvo (skill desenhar-prancha, contrato docs/modelar/usar…
 - `traseira.prancha.mjs` — traseira.prancha.mjs — a vista traseira cotada do carro-fastback, terceira das quatro vistas da prancha alvo (skill desenhar-prancha, contrato docs/modelar/u…
+
+## procedural/pecas/carro-lowpoly-base/
+
+- `ALINHAMENTO.md` — Carro low poly de base: alinhamento
 
 ## procedural/pecas/carro-perua/
 

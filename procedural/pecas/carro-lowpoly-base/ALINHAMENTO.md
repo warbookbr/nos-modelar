@@ -1,0 +1,27 @@
+# Carro low poly de base: alinhamento
+
+Leitura conjunta das imagens aprovada pela pessoa em 2026-12-18: "Sim, confirmo a leitura e aprovo" e, sobre o teto, "Pode ser os 3 sim" (por: brigsd, 2026-12-18). É a fatia 2 do [plano 1](../../../docs/modelar/planos/2026-12-18-carro-lowpoly-base-prancha.md), a partir da [descrição combinada](../../../docs/modelar/banco-de-provas/carro-lowpoly-base-2026-12-18/DESCRICAO.md). O carro é objeto de estudo: serve de base às outras modelagens de carro low poly e ao motor do plano 2.
+
+## O objeto e as referências
+
+O objeto é um sedã compacto de três volumes, genérico e sem marca, inteiro, em low poly de faces planas e arestas vivas. As duas imagens foram geradas por IA pela pessoa e valem como caráter da forma, nunca como medida: `referencias/lateral.jpg` é a principal, lateral sem perspectiva com a linha do chão, e `referencias/tres-quartos.jpg` é apoio, com a frente, o capô e o teto (`referencias/papeis.json`). Nenhuma das duas tem marca, logotipo ou texto.
+
+Medida na lateral, tomando 4.000 mm de comprimento, a imagem dá 1.424 mm de altura, entre-eixos de 0,61 do comprimento, balanço dianteiro de 0,18 e traseiro de 0,21, base das janelas a 0,64 da altura e pneu perto de 650 mm. A escala e as medidas da prancha são fixadas pela pessoa na fatia 3.
+
+## Partes lidas na imagem
+
+A lataria, com capô descendo para a frente, cabine e porta-malas curto e reto, e os arcos de roda recortados nela. A estufa, com o para-brisa bem inclinado, o vidro traseiro e duas janelas laterais escuras por lado, com colunas na cor da lataria. Quatro portas marcadas só por sulco. Os para-choques dianteiro e traseiro, blocos cinza-escuros que saem da lataria. Os dois faróis amarelos e a grade escura entre eles. As duas lanternas vermelhas estreitas. As quatro rodas, com pneu poligonal de cerca de 12 lados e calota de 10.
+
+## Decisões sobre o que a imagem mostra diferente
+
+- O arco da roda é redondo e sem lábio na prancha, embora a imagem o mostre poligonal com um lábio leve: o lábio é o ombro do arco, a primeira variação do armário, e o carro de base fica sem ele.
+- O teto tem um pico de cerca de 30 mm no meio da cabine, em duas faces planas que se encontram numa aresta, como na imagem (medido: sobe 30 mm da borda do para-brisa ao meio e desce 30 mm até a borda do vidro traseiro). É o ponto `pico` do vocabulário do motor.
+- A ponta do escapamento sob o para-choque traseiro fica de fora.
+
+## Critérios de reprovação
+
+- A lateral perde a leitura dos três volumes: capô, cabine e porta-malas não se distinguem na silhueta.
+- O arco da roda aparece com lábio, ombro ou alargador no carro de base.
+- O teto sai reto ou com o pico fora do meio da cabine.
+- As rodas não tocam a linha do chão, ou os dois eixos têm pneus de tamanhos diferentes.
+- Alguma vista traz superfície curva suave em vez de faces planas.

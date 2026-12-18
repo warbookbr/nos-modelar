@@ -74,6 +74,8 @@ Ativado em 2026-12-18.
 
 Fatia 1, 2026-12-18: a proposta da descrição e dos dois textos para a IA de imagem está em [DESCRICAO.md](../banco-de-provas/carro-lowpoly-base-2026-12-18/DESCRICAO.md). A pessoa aprovou sem correção: "Aprovo o sedã de três volumes, vou gerar as imagens" (por: brigsd, 2026-12-18). A fatia 2 começa quando as duas imagens chegarem.
 
+Fatia 2, 2026-12-18: a pessoa gerou as duas imagens (lateral e três quartos), sem marca, e aprovou a leitura conjunta, o arco redondo sem lábio, o teto com pico de 30 mm e o escapamento de fora. A pasta da peça tem as imagens, os papéis e o [alinhamento](../../../procedural/pecas/carro-lowpoly-base/ALINHAMENTO.md); o `PLANO` vai para a receita quando ela nascer, no plano 2, porque este plano não tem geometria. A lateral medida bate com a descrição a menos de 0,02 em cada razão. Uma rodada, uma pergunta da pessoa (o pico do teto, causa: imagem), nenhuma correção da leitura.
+
 ## Fechamento
 
 A preencher.

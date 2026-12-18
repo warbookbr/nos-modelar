@@ -1,0 +1,6 @@
+{
+  "imagens": {
+    "lateral": { "papel": "principal" },
+    "tres-quartos": { "papel": "apoio", "motivo": "dá o caráter da frente, do capô e do teto que a lateral não mostra; não dá medida" }
+  }
+}
