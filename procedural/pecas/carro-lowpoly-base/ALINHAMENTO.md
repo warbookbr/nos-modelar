@@ -8,6 +8,22 @@ O objeto é um sedã compacto de três volumes, genérico e sem marca, inteiro, 
 
 Medida na lateral, tomando 4.000 mm de comprimento, a imagem dá 1.424 mm de altura, entre-eixos de 0,61 do comprimento, balanço dianteiro de 0,18 e traseiro de 0,21, base das janelas a 0,64 da altura e pneu perto de 650 mm. A escala e as medidas da prancha são fixadas pela pessoa na fatia 3.
 
+## Medidas fixadas pela pessoa
+
+Propostas pela IA da sessão a partir da lateral e da descrição, e aprovadas pela pessoa em 2026-12-18: "Vamos com suas medidas" (por: brigsd, 2026-12-18). A largura vem da descrição, porque nenhuma imagem a mostra de frente.
+
+| medida (nome no motor) | valor |
+|---|---|
+| comprimento | 4.000 mm |
+| altura | 1.420 mm |
+| largura da lataria, sem ombro | 1.650 mm |
+| entreEixos | 2.420 mm |
+| balancoDianteiro e balanço traseiro | 730 mm e 850 mm |
+| diametroPneu | 620 mm |
+| alturaDaCintura (base das janelas) | 910 mm |
+| pico do teto | 30 mm acima das bordas do para-brisa e do vidro traseiro |
+| para-brisa | cerca de 40° em relação ao chão |
+
 ## Partes lidas na imagem
 
 A lataria, com capô descendo para a frente, cabine e porta-malas curto e reto, e os arcos de roda recortados nela. A estufa, com o para-brisa bem inclinado, o vidro traseiro e duas janelas laterais escuras por lado, com colunas na cor da lataria. Quatro portas marcadas só por sulco. Os para-choques dianteiro e traseiro, blocos cinza-escuros que saem da lataria. Os dois faróis amarelos e a grade escura entre eles. As duas lanternas vermelhas estreitas. As quatro rodas, com pneu poligonal de cerca de 12 lados e calota de 10.

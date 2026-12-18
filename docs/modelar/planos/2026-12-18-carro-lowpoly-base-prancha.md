@@ -76,6 +76,8 @@ Fatia 1, 2026-12-18: a proposta da descrição e dos dois textos para a IA de im
 
 Fatia 2, 2026-12-18: a pessoa gerou as duas imagens (lateral e três quartos), sem marca, e aprovou a leitura conjunta, o arco redondo sem lábio, o teto com pico de 30 mm e o escapamento de fora. A pasta da peça tem as imagens, os papéis e o [alinhamento](../../../procedural/pecas/carro-lowpoly-base/ALINHAMENTO.md); o `PLANO` vai para a receita quando ela nascer, no plano 2, porque este plano não tem geometria. A lateral medida bate com a descrição a menos de 0,02 em cada razão. Uma rodada, uma pergunta da pessoa (o pico do teto, causa: imagem), nenhuma correção da leitura.
 
+Fatia 3, 2026-12-18: a IA mediu a lateral e propôs as medidas arredondadas, e a pessoa as fixou sem mudança: "Vamos com suas medidas" (por: brigsd, 2026-12-18). A tabela está no alinhamento. Uma rodada, nenhuma intervenção além da aprovação.
+
 ## Fechamento
 
 A preencher.
