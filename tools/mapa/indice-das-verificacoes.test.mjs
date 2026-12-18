@@ -1,0 +1,68 @@
+/* indice-das-verificacoes.test.mjs — o gate do índice das verificações reprova pelo defeito plantado (plano Cérebro 6, fatia 1).
+ * ---
+ * defeito: gate que aceita verificação nova sem um campo do cabeçalho ou com tempo guardado acima do teto, ou que reprova a árvore em dia
+ * escopo: [tools/mapa/indice-das-verificacoes.mjs, tools/fixtures/indice-das-verificacoes]
+ * camada: rapido
+ * teto: 10
+ * origem: brecha notada pela pessoa no contrato das verificações, 2026-12-15
+ * prova: tools/mapa/indice-das-verificacoes.test.mjs
+ * --- */
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+import { CAMPOS, cabecalhoDaVerificacao, classificar, conferir } from './indice-das-verificacoes.mjs';
+
+const FIX = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'fixtures', 'indice-das-verificacoes');
+const ler = (c) => readFileSync(path.join(FIX, c), 'utf8');
+const COMPLETA = 'completa.mjs';
+const rodar = (verificacoes, extra = {}) => classificar({ verificacoes: verificacoes.map((caminho) => ({ caminho, tipo: 'teste' })), antigas: new Set(), ler, ...extra });
+
+describe('indice-das-verificacoes', () => {
+  it('lê os seis campos do bloco do comentário', () => {
+    const c = cabecalhoDaVerificacao(ler(COMPLETA));
+    expect(CAMPOS.filter((k) => !(k in c))).toEqual([]);
+    expect(c.escopo).toEqual(['src/soma.mjs']);
+  });
+
+  it('a verificação completa e dentro do teto passa', () => {
+    const r = rodar([COMPLETA], { historico: { [COMPLETA]: [1000, 1500, 1200] } });
+    expect(r.falhas).toEqual([]);
+    expect(r.contagem.completas).toBe(1);
+  });
+
+  it('defeito plantado: verificação nova sem `prova` reprova dizendo o campo', () => {
+    const r = rodar(['sem-prova.mjs']);
+    expect(r.falhas).toHaveLength(1);
+    expect(r.falhas[0]).toMatch(/sem-prova\.mjs: verificação nova com cabeçalho sem prova$/);
+  });
+
+  it('defeito plantado: cada um dos seis campos que falta é nomeado', () => {
+    const base = ler(COMPLETA);
+    for (const campo of CAMPOS) {
+      const texto = base.replace(new RegExp(`^ \\* ${campo}:.*\\n`, 'm'), '');
+      const r = classificar({ verificacoes: [{ caminho: 'x.test.mjs', tipo: 'teste' }], antigas: new Set(), ler: () => texto });
+      expect(r.falhas).toEqual([`x.test.mjs: verificação nova com cabeçalho sem ${campo}`]);
+    }
+  });
+
+  it('defeito plantado: tempo guardado acima do teto reprova dizendo o tempo e o teto', () => {
+    const r = rodar([COMPLETA], { historico: { [COMPLETA]: [3000, 4000, 5000] } });
+    expect(r.falhas).toEqual([`${COMPLETA}: tempo guardado 4.0 s passa do teto declarado 2 s`]);
+  });
+
+  it('a verificação antiga sem cabeçalho fica pendente e não reprova', () => {
+    const r = classificar({ verificacoes: [{ caminho: 'sem-prova.mjs', tipo: 'gate' }], antigas: new Set(['sem-prova.mjs']), ler });
+    expect(r.falhas).toEqual([]);
+    expect(r.contagem).toMatchObject({ pendentes: 1, gatesPendentes: 1 });
+  });
+
+  it('a árvore em dia passa, em menos de 3 s', () => {
+    const t = performance.now();
+    const r = conferir();
+    expect(performance.now() - t).toBeLessThan(3000);
+    expect(r.falhas).toEqual([]);
+    expect(r.contagem.gates).toBeGreaterThanOrEqual(46);
+    expect(r.linhas.find((l) => l.caminho === 'tools/mapa/indice-das-verificacoes.mjs').completo).toBe(true);
+  });
+});

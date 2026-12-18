@@ -243,6 +243,11 @@ jobs:
         if: ${{ !cancelled() }}
         run: npm run cerebro:check
 
+      # O índice das verificações em dia, com toda verificação nova trazendo os seis campos do cabeçalho.
+      - name: Índice das verificações em dia e verificação nova com cabeçalho
+        if: ${{ !cancelled() }}
+        run: npm run verificacoes:check
+
       # O banco de provas e registro de custo mantém o documento de custo sincronizado
       # com o JSON de medições e objetos selecionados.
       - name: Banco de provas e registro de custo em dia com o JSON

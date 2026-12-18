@@ -57,6 +57,8 @@ Parar se a declaração gerada dos testes antigos precisar de revisão à mão d
 
 Ativado em 2026-12-18, com o plano do robô congelado no mesmo dia por decisão da pessoa.
 
+Fatia 1 feita em 2026-12-18. O cabeçalho de verificação é um bloco entre `---` dentro do primeiro comentário do arquivo, lido pelo mesmo `cabecalho()` do índice do Cérebro, com os seis campos `defeito`, `escopo`, `camada` (rapido, lento ou ci), `teto` (segundos), `origem` e `prova`. `tools/mapa/indice-das-verificacoes.mjs` gera `docs/modelar/gerado/verificacoes.json` (`npm run verificacoes:gerar`) e o `verificacoes:check` reprova o índice velho e a verificação nova (ausente no commit de ativação `babca9fd`) sem um campo, dizendo qual, ou com o tempo de `duracaoGuardada` (histórico das baterias rapidos e lentos, depois os pesos) acima do teto, dizendo os dois. O gate entrou em `tools/gates.mjs`, nas conferências rápidas de `tools/gates/risco.mjs` e no CI, e roda em 0,15 s. Hoje: 829 verificações, 46 gates e 783 arquivos de teste (os 782 da base, 69 deles em `tools/fixtures/`, mais o teste novo), 2 completas (o gate novo e o teste dele) e 827 pendentes, 45 delas os gates antigos. O teste tem 7 casos verdes, entre eles cada um dos seis campos retirado e o tempo guardado de 4,0 s contra teto de 2 s.
+
 ## Fechamento
 
 A preencher.

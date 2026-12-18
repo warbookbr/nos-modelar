@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2804 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2808 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -4185,6 +4185,11 @@
 - `helice.test.mjs` — helice.test.mjs — o caminho helicoidal: raio, passo, voltas, sentido e pontas medidos nos pontos, e o friso que ele dá sai sólido fechado, com o perfil giran…
 - `receita.js` — helice — a peça de teste neutra do caminho helicoidal: o fio redondo de uma mola de espiras encostadas nas pontas e o filete triangular de uma rosca sobre um…
 
+## tools/fixtures/indice-das-verificacoes/
+
+- `completa.mjs` — completa.mjs — fixture do índice das verificações: verificação nova com os seis campos do cabeçalho. --- defeito: soma errada
+- `sem-prova.mjs` — sem-prova.mjs — fixture do índice das verificações: verificação nova à qual falta o campo `prova`. --- defeito: soma errada
+
 ## tools/fixtures/jogo/caixa-de-prova/
 
 - `receita.js` — caixa-de-prova — a peça de prova da exportação glTF com as regras do jogo (plano 2026-12-10-pecas-do-jogo, fatia 1).
@@ -4443,6 +4448,8 @@
 - `gates-lentos.test.mjs` — gates-lentos.test.mjs — depois do gate `test`, o resumo lista os cinco arquivos de teste mais lentos e avisa o que passa do teto, lendo a duração que o repór…
 - `gates-ordem.test.mjs` — gates-ordem.test.mjs — os gates baratos rodam antes e os caros do mais longo para o mais curto (tools/gates.mjs).
 - `gates-saida-guardada.test.mjs` — gates-saida-guardada.test.mjs — a saída inteira de um gate que falha vai para `tmp/gates/`, ignorado pelo git, e a linha de falha diz o caminho. Gate que pas…
+- `indice-das-verificacoes.mjs` — indice-das-verificacoes.mjs — gera o índice das verificações (`docs/modelar/gerado/verificacoes.json`) e confere o cabeçalho de cada verificação nova (plano …
+- `indice-das-verificacoes.test.mjs` — indice-das-verificacoes.test.mjs — o gate do índice das verificações reprova pelo defeito plantado (plano Cérebro 6, fatia 1). --- defeito: gate que aceita v…
 - `indice-do-banco.mjs` — indice-do-banco.mjs — gera o índice de `docs/modelar/banco-de-provas/README.md` das pastas, e confere que ele está em dia.
 - `indice-do-banco.test.mjs` — indice-do-banco.test.mjs — o índice do banco de provas sai das pastas, e o repositório está em dia com ele.
 - `indice-do-cerebro.mjs` — indice-do-cerebro.mjs — gera o índice único das Instruções (`docs/modelar/gerado/indice-do-cerebro.md`) do cabeçalho YAML das skills e dos agentes, e confere…

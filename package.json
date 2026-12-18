@@ -173,6 +173,8 @@
     "superficie:check": "node tools/modelar/guardas/superficie-em-funcao.mjs",
     "instrucoes:check": "node tools/mapa/instrucoes-curtas.mjs",
     "cerebro:check": "node tools/mapa/indice-do-cerebro.mjs --check",
+    "verificacoes:gerar": "node tools/mapa/indice-das-verificacoes.mjs --gerar",
+    "verificacoes:check": "node tools/mapa/indice-das-verificacoes.mjs --check",
     "prancha:revisao": "node tools/modelar/prancha-de-revisao.mjs",
     "vista:rapida": "node tools/modelar/vista-rapida.mjs",
     "crista:regularidade": "node tools/modelar/regularidade-da-crista.mjs",
