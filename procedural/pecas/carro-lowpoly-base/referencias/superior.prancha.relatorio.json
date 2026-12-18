@@ -1,0 +1,251 @@
+{
+  "medidas": {
+    "comprimento": 4000,
+    "altura": 1420,
+    "largura": 1650,
+    "entreEixos": 2420,
+    "balancoDianteiro": 730,
+    "balancoTraseiro": 850,
+    "diametroPneu": 620,
+    "alturaDaCintura": 910,
+    "picoDoTeto": 30,
+    "inclinacaoDoParaBrisa": 40,
+    "larguraPneu": 205,
+    "recuoDaRoda": 20,
+    "alturaDaSoleira": 225,
+    "raioDoArco": 360,
+    "salienciaDoOmbro": 60,
+    "alturaDoOmbro": 0.5
+  },
+  "relatorio": {
+    "porVista": {
+      "planta": {
+        "caixa": {
+          "xMin": -2060,
+          "xMax": 1940,
+          "yMin": -825,
+          "yMax": 825
+        },
+        "contornoFechado": true,
+        "trechosSoltos": 0,
+        "autoIntersecoes": 0,
+        "pontosForaDoContorno": 0,
+        "camadasQueEscaparam": []
+      }
+    },
+    "porCamada": {
+      "frente": {
+        "vista": "planta",
+        "comprimento": 2162.39,
+        "retidao": 0.839,
+        "concentracao": 0.111,
+        "inversoes": 0,
+        "raioMin": 262
+      },
+      "ladoEsq": {
+        "vista": "planta",
+        "comprimento": 3250,
+        "retidao": 1,
+        "concentracao": 0,
+        "inversoes": 0,
+        "raioMin": null
+      },
+      "traseira": {
+        "vista": "planta",
+        "comprimento": 2315.74,
+        "retidao": 0.839,
+        "concentracao": 0.111,
+        "inversoes": 0,
+        "raioMin": 359
+      },
+      "ladoDir": {
+        "vista": "planta",
+        "comprimento": 3250,
+        "retidao": 1,
+        "concentracao": 0,
+        "inversoes": 0,
+        "raioMin": null
+      },
+      "paraBrisa": {
+        "vista": "planta",
+        "comprimento": 3510.48,
+        "retidao": 0.879,
+        "concentracao": 0.08,
+        "inversoes": 0,
+        "raioMin": 696
+      },
+      "vidroTraseiro": {
+        "vista": "planta",
+        "comprimento": 3321.8,
+        "retidao": 0.879,
+        "concentracao": 0.08,
+        "inversoes": 0,
+        "raioMin": 681
+      },
+      "teto": {
+        "vista": "planta",
+        "comprimento": 5204,
+        "retidao": 0.884,
+        "concentracao": 0.08,
+        "inversoes": 0,
+        "raioMin": 920
+      },
+      "arestaDoPico": {
+        "vista": "planta",
+        "comprimento": 1160,
+        "retidao": 1,
+        "concentracao": 0,
+        "inversoes": 0,
+        "raioMin": null
+      },
+      "emendaDoParaChoqueDianteiro": {
+        "vista": "planta",
+        "comprimento": 1520,
+        "retidao": 1,
+        "concentracao": 0,
+        "inversoes": 0,
+        "raioMin": null
+      },
+      "emendaDoParaChoqueTraseiro": {
+        "vista": "planta",
+        "comprimento": 1530,
+        "retidao": 1,
+        "concentracao": 0,
+        "inversoes": 0,
+        "raioMin": null
+      },
+      "cintura": {
+        "vista": "planta",
+        "comprimento": 7688,
+        "retidao": 0.884,
+        "concentracao": 0.08,
+        "inversoes": 0,
+        "raioMin": 1388
+      },
+      "pneuDianteiroEsq": {
+        "vista": "planta",
+        "comprimento": 1650,
+        "retidao": 0.884,
+        "concentracao": 0.08,
+        "inversoes": 0,
+        "raioMin": 327
+      },
+      "pneuDianteiroDir": {
+        "vista": "planta",
+        "comprimento": 1650,
+        "retidao": 0.884,
+        "concentracao": 0.08,
+        "inversoes": 0,
+        "raioMin": 327
+      },
+      "pneuTraseiroEsq": {
+        "vista": "planta",
+        "comprimento": 1650,
+        "retidao": 0.884,
+        "concentracao": 0.08,
+        "inversoes": 0,
+        "raioMin": 327
+      },
+      "pneuTraseiroDir": {
+        "vista": "planta",
+        "comprimento": 1650,
+        "retidao": 0.884,
+        "concentracao": 0.08,
+        "inversoes": 0,
+        "raioMin": 327
+      },
+      "ombroDianteiroEsq": {
+        "vista": "planta",
+        "comprimento": 978.71,
+        "retidao": 0.92,
+        "concentracao": 0.06,
+        "inversoes": 0,
+        "raioMin": 1234
+      },
+      "ombroDianteiroDir": {
+        "vista": "planta",
+        "comprimento": 978.71,
+        "retidao": 0.92,
+        "concentracao": 0.06,
+        "inversoes": 0,
+        "raioMin": 1234
+      },
+      "ombroTraseiroEsq": {
+        "vista": "planta",
+        "comprimento": 978.71,
+        "retidao": 0.92,
+        "concentracao": 0.06,
+        "inversoes": 0,
+        "raioMin": 1234
+      },
+      "ombroTraseiroDir": {
+        "vista": "planta",
+        "comprimento": 978.71,
+        "retidao": 0.92,
+        "concentracao": 0.06,
+        "inversoes": 0,
+        "raioMin": 1234
+      }
+    },
+    "porLandmark": {
+      "pontaDianteira": {
+        "sobre": "frente",
+        "desvio": 0
+      },
+      "pontaTraseira": {
+        "sobre": "traseira",
+        "desvio": 0
+      },
+      "topoPB": {
+        "sobre": "teto",
+        "desvio": 0
+      },
+      "pico": {
+        "sobre": "arestaDoPico",
+        "desvio": 0
+      },
+      "topoTras": {
+        "sobre": "teto",
+        "desvio": 0
+      },
+      "baseTampa": {
+        "sobre": "cintura",
+        "desvio": 0
+      }
+    },
+    "coerencia": {
+      "porEixo": {},
+      "envelope": {
+        "comprimento": {
+          "medido": 4000,
+          "declarado": 4000,
+          "desvio": 0
+        },
+        "largura": {
+          "medido": 1650,
+          "declarado": 1650,
+          "desvio": 0
+        }
+      },
+      "simetria": {
+        "planta": 0
+      }
+    },
+    "alertas": [],
+    "autoria": {
+      "estado": "pronta",
+      "confianca": "media",
+      "bloqueada": false,
+      "procedencias": [
+        "tabela",
+        "carater"
+      ],
+      "incertezas": [
+        "cantos",
+        "ombro"
+      ]
+    }
+  },
+  "colisoes": [],
+  "avisos": []
+}

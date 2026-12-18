@@ -1,0 +1,139 @@
+#!/usr/bin/env node
+/* superior.prancha.mjs — a vista de cima (planta) cotada do carro low poly de base (skill desenhar-prancha).
+ *
+ *   node procedural/pecas/carro-lowpoly-base/referencias/superior.prancha.mjs
+ *
+ * Comprimento e largura da tabela da pessoa; o afunilamento da frente e da traseira vem da imagem de três quartos, como
+ * caráter. A silhueta é dividida nos trechos do motor: `frente` e `traseira` (escolhas no motor) e os dois lados retos na
+ * meia largura de 825. A região do ombro do arco, onde o ombro entra no motor e que passa do plano da lataria, vem
+ * tracejada nas quatro rodas (`ombro...`); o carro de base não tem ombro. Os pneus, embaixo da lataria, vão em linha
+ * oculta e ficam dentro da silhueta. Frente à direita; o x positivo (lado esquerdo do carro) fica embaixo no desenho.
+ */
+import { writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { examinarDesenho, imprimirRelatorio, prancha } from '../../../../tools/modelar/prancha/prancha.mjs';
+import {
+  ESTUFA, M, P, PARACHOQUE, VIDROS, Y_PE_DO_OMBRO, dz, meiaBitola, meiaLargura, mil, raioDoOmbro, xOmbro, xPneuDentro, xPneuFora,
+  zD, zFrente, zNoParaBrisa, zNoVidroTraseiro, zT, zTras,
+} from './esqueleto.mjs';
+
+export { M };
+
+const AQUI = dirname(fileURLToPath(import.meta.url));
+const BASE = join(AQUI, 'superior.prancha');
+
+/* meio lado (x > 0), da frente para trás; o outro lado é o espelho */
+const FRENTE = [[1600, meiaLargura], [1890, 770], [zFrente, 700]];
+const TRASEIRA = [[-1650, meiaLargura], [-1990, 785], [zTras, 720]];
+const esp = (pts) => pts.map(([z, x]) => [z, -x]);
+const vb = VIDROS.paraBrisa;
+const vt = VIDROS.vidroTraseiro;
+const zPBde = Math.round(zNoParaBrisa(vb.yDe) * 10) / 10;
+const zPBate = Math.round(zNoParaBrisa(vb.yAte) * 10) / 10;
+const zVTde = Math.round(zNoVidroTraseiro(vt.yDe) * 10) / 10;
+const zVTate = Math.round(zNoVidroTraseiro(vt.yAte) * 10) / 10;
+const zCinturaFrente = Math.round(zNoParaBrisa(M.alturaDaCintura));
+
+/* pneu visto de cima, oculto sob a lataria */
+const pneu = (zc, s) => [[zc - M.diametroPneu / 2, s * xPneuDentro], [zc + M.diametroPneu / 2, s * xPneuDentro], [zc + M.diametroPneu / 2, s * xPneuFora], [zc - M.diametroPneu / 2, s * xPneuFora]];
+/* região do ombro: das pontas do ombro na lateral (raio 480 no pé de 290) até a saliência de 60 sobre o arco */
+const meiaExtensao = Math.round(dz(raioDoOmbro, Y_PE_DO_OMBRO) * 10) / 10;
+const ombro = (zc, s) => [[zc - meiaExtensao, s * meiaLargura], [zc - M.raioDoArco + 60, s * xOmbro], [zc + M.raioDoArco - 60, s * xOmbro], [zc + meiaExtensao, s * meiaLargura]];
+const motivoOmbro = 'é a região reservada ao ombro do arco, que no motor passa do plano da lataria (x 825); o carro de base não tem ombro e a silhueta fica em 825';
+
+const ESCALA = 0.3;
+const V = { planta: { x: 150, y: 240, leitura: 'projecao', rotuloEm: [150, 130], rotulo: 'SUPERIOR (PLANTA), FRENTE À DIREITA' } };
+
+export const ESPEC = {
+  titulo: 'carro low poly de base — vista superior (mm)',
+  subtitulo: 'Planta, com a região do ombro do arco tracejada. Derivada da tabela de medidas fixada pela pessoa em 2026-12-18.',
+  escala: ESCALA,
+  tela: { largura: 1560, altura: 1080 },
+  limites: { zMin: zTras, zMax: zFrente, yMax: M.altura, xMax: meiaLargura },
+  vistas: V,
+  envelope: { comprimento: M.comprimento, largura: M.largura },
+  autoria: {
+    versao: 'mecanifica.prancha-autoria@1',
+    estado: 'pronta',
+    modo: 'parcial',
+    confianca: 'media',
+    intencao: 'planta do sedã low poly de base, com a região do ombro do arco e os trechos de escolha do motor',
+    procedencias: [
+      { id: 'tabela', tipo: 'medidas-declaradas', evidencia: 'ALINHAMENTO.md, medidas fixadas pela pessoa em 2026-12-18: comprimento 4000, largura 1650, entre-eixos 2420, balanços 730 e 850' },
+      { id: 'carater', tipo: 'referencia-raster-derivada', evidencia: 'referencias/tres-quartos.jpg, gerada por IA: cantos chanfrados da frente e da traseira e o teto mais estreito que a cintura, como caráter' },
+    ],
+    incertezas: [
+      { id: 'cantos', sobre: 'afunilamento da frente (700 na ponta) e da traseira (720)', fonte: 'carater', efeito: 'diagnostico', motivo: 'lidos a olho na imagem de três quartos, que tem perspectiva' },
+      { id: 'ombro', sobre: 'saliência de 60 e extensão de 1,33 raio do arco da região do ombro', fonte: 'tabela', efeito: 'diagnostico', motivo: 'padrões da revisão do motor; só marcam onde o ombro entra' },
+    ],
+  },
+  camadas: [
+    /* 1. silhueta em quatro trechos */
+    { vista: 'planta', contorno: true, nome: 'frente', tipo: 'poli', pts: [...esp(FRENTE), ...FRENTE.slice().reverse()], esperado: { inversoesMax: 0 } },
+    { vista: 'planta', contorno: true, nome: 'ladoEsq', tipo: 'poli', pts: [FRENTE[0], TRASEIRA[0]], esperado: { inversoesMax: 0 } },
+    { vista: 'planta', contorno: true, nome: 'traseira', tipo: 'poli', pts: [...TRASEIRA, ...esp(TRASEIRA).reverse()], esperado: { inversoesMax: 0 } },
+    { vista: 'planta', contorno: true, nome: 'ladoDir', tipo: 'poli', pts: [esp(TRASEIRA)[0], esp(FRENTE)[0]], esperado: { inversoesMax: 0 } },
+    /* 2. aberturas: para-brisa e vidro traseiro, pela borda de fora */
+    { vista: 'planta', classe: 'vidro', nome: 'paraBrisa', tipo: 'poli', fechado: true, pts: [[zPBde, -vb.xBase], [zPBde, vb.xBase], [zPBate, vb.xTopo], [zPBate, -vb.xTopo]] },
+    { vista: 'planta', classe: 'vidro', nome: 'vidroTraseiro', tipo: 'poli', fechado: true, pts: [[zVTde, -vt.xBase], [zVTde, vt.xBase], [zVTate, vt.xTopo], [zVTate, -vt.xTopo]] },
+    /* 3. cortes de painel e arestas: teto, aresta do pico, nariz e emendas dos para-choques */
+    { vista: 'planta', classe: 'painel', nome: 'teto', tipo: 'poli', fechado: true, pts: [[P.topoPB[0], -ESTUFA.xBordaDoTeto], [P.topoPB[0], ESTUFA.xBordaDoTeto], [P.topoTras[0], ESTUFA.xBordaDoTeto], [P.topoTras[0], -ESTUFA.xBordaDoTeto]] },
+    { vista: 'planta', classe: 'painel', nome: 'arestaDoPico', tipo: 'poli', pts: [[P.pico[0], -ESTUFA.xTeto], [P.pico[0], ESTUFA.xTeto]] },
+    { vista: 'planta', classe: 'painel', nome: 'emendaDoParaChoqueDianteiro', tipo: 'poli', pts: [[PARACHOQUE.dianteiro.zLataria, -PARACHOQUE.dianteiro.meiaLargura], [PARACHOQUE.dianteiro.zLataria, PARACHOQUE.dianteiro.meiaLargura]] },
+    { vista: 'planta', classe: 'painel', nome: 'emendaDoParaChoqueTraseiro', tipo: 'poli', pts: [[PARACHOQUE.traseiro.zLataria, -PARACHOQUE.traseiro.meiaLargura], [PARACHOQUE.traseiro.zLataria, PARACHOQUE.traseiro.meiaLargura]] },
+    /* 4. caráter: a cintura, base da estufa, do para-brisa ao pé do vidro traseiro */
+    { vista: 'planta', classe: 'carater', nome: 'cintura', tipo: 'poli', fechado: true, pts: [[zCinturaFrente, -ESTUFA.xCintura], [zCinturaFrente, ESTUFA.xCintura], [P.baseTampa[0], ESTUFA.xCintura], [P.baseTampa[0], -ESTUFA.xCintura]] },
+    /* pneus ocultos sob a lataria: aqui não têm direito de sair do contorno */
+    { vista: 'planta', classe: 'oculta', nome: 'pneuDianteiroEsq', tipo: 'poli', fechado: true, pts: pneu(zD, 1) },
+    { vista: 'planta', classe: 'oculta', nome: 'pneuDianteiroDir', tipo: 'poli', fechado: true, pts: pneu(zD, -1) },
+    { vista: 'planta', classe: 'oculta', nome: 'pneuTraseiroEsq', tipo: 'poli', fechado: true, pts: pneu(zT, 1) },
+    { vista: 'planta', classe: 'oculta', nome: 'pneuTraseiroDir', tipo: 'poli', fechado: true, pts: pneu(zT, -1) },
+    /* 5. escolha no motor: a região do ombro, fora da silhueta por definição */
+    { vista: 'planta', classe: 'oculta', nome: 'ombroDianteiroEsq', tipo: 'poli', pts: ombro(zD, 1), foraDoContorno: true, motivoForaDoContorno: motivoOmbro },
+    { vista: 'planta', classe: 'oculta', nome: 'ombroDianteiroDir', tipo: 'poli', pts: ombro(zD, -1), foraDoContorno: true, motivoForaDoContorno: motivoOmbro },
+    { vista: 'planta', classe: 'oculta', nome: 'ombroTraseiroEsq', tipo: 'poli', pts: ombro(zT, 1), foraDoContorno: true, motivoForaDoContorno: motivoOmbro },
+    { vista: 'planta', classe: 'oculta', nome: 'ombroTraseiroDir', tipo: 'poli', pts: ombro(zT, -1), foraDoContorno: true, motivoForaDoContorno: motivoOmbro },
+  ],
+  landmarks: [
+    { id: 'pontaDianteira', vista: 'planta', em: [zFrente, 0], sobre: 'frente', rotuloEm: [1700, -400], rotuloAncora: 'end' },
+    { id: 'pontaTraseira', vista: 'planta', em: [zTras, 0], sobre: 'traseira', rotuloEm: [zTras - 60, -120], rotuloAncora: 'end' },
+    { id: 'nariz', vista: 'planta', em: [P.nariz[0], 0], rotuloEm: [1650, -250], rotuloAncora: 'end' },
+    { id: 'basePB', vista: 'planta', em: [P.basePB[0], 0], rotuloEm: [1000, 120] },
+    { id: 'topoPB', vista: 'planta', em: [P.topoPB[0], 0], sobre: 'teto', rotuloEm: [150, -120] },
+    { id: 'pico', vista: 'planta', em: [P.pico[0], 0], sobre: 'arestaDoPico', rotuloEm: [-300, -120] },
+    { id: 'topoTras', vista: 'planta', em: [P.topoTras[0], 0], sobre: 'teto', rotuloEm: [-950, 120] },
+    { id: 'baseTampa', vista: 'planta', em: [P.baseTampa[0], 0], sobre: 'cintura', rotuloEm: [-1600, 120], rotuloAncora: 'end' },
+    { id: 'centroDaRodaDianteira', vista: 'planta', em: [zD, meiaBitola], rotuloEm: [zD + 100, 1010] },
+    { id: 'centroDaRodaTraseira', vista: 'planta', em: [zT, meiaBitola], rotuloEm: [zT - 100, 1010], rotuloAncora: 'end' },
+  ],
+  cotas: [
+    { vista: 'planta', de: [zTras, -meiaLargura], ate: [zFrente, -meiaLargura], desloca: [0, -62], extensao: true, texto: `comprimento ${mil(M.comprimento)}` },
+    { vista: 'planta', de: [zT, -meiaLargura], ate: [zD, -meiaLargura], desloca: [0, -32], extensao: true, texto: `entreEixos ${mil(M.entreEixos)}` },
+    { vista: 'planta', de: [zFrente, -meiaLargura], ate: [zFrente, meiaLargura], desloca: [60, 0], extensao: true, texto: `largura ${mil(M.largura)}` },
+    { vista: 'planta', de: [zFrente, -xOmbro], ate: [zFrente, xOmbro], desloca: [110, 0], extensao: true, texto: `com ombro ${mil(2 * xOmbro)}` },
+  ],
+  legenda: {
+    x: 150, y: 830,
+    itens: [
+      ['#12233b', 'silhueta em trechos: frente, ladoEsq, traseira, ladoDir; frente e traseira são escolha no motor'],
+      ['#3d6b86', 'para-brisa e vidro traseiro, pela borda de fora'],
+      ['#2f4562', 'teto, aresta do pico e emendas dos para-choques'],
+      ['#b3593d', 'tracejado laranja: cintura, a base da estufa'],
+      ['#8a94a2', 'tracejado cinza: pneus sob a lataria e região do ombro do arco, fora da silhueta (o carro de base não tem ombro)'],
+    ],
+    notas: [`Ombro: saliência ${M.salienciaDoOmbro}, de z ${mil(zD - meiaExtensao)} a ${mil(zD + meiaExtensao)} na frente; aparado pela frente da planta, que afunila a partir de z 1.600.`],
+  },
+};
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  const { svg, relatorio, desenho } = prancha(ESPEC);
+  const exame = examinarDesenho(desenho);
+  console.log(imprimirRelatorio(relatorio));
+  console.log(`  colisões do desenho: ${exame.colisoes.length}, avisos: ${exame.avisos.length}`);
+  for (const c of exame.colisoes) console.log(`  COLISÃO ${c.tipo}: ${c.a} × ${c.b}`);
+  for (const a of exame.avisos) console.log(`  AVISO ${a.tipo}: ${a.a} × ${a.b} (${a.motivo})`);
+  writeFileSync(`${BASE}.svg`, svg);
+  writeFileSync(`${BASE}.relatorio.json`, `${JSON.stringify({ medidas: M, relatorio, colisoes: exame.colisoes, avisos: exame.avisos }, null, 2)}\n`);
+  if (relatorio.alertas.length || exame.colisoes.length) process.exitCode = 1;
+}

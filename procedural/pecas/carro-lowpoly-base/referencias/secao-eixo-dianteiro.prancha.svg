@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 820" width="980" height="820" font-family="ui-sans-serif, system-ui, sans-serif">
+<rect width="980" height="820" fill="#fbfbfa"/>
+<style>
+  .contorno{fill:none;stroke:#12233b;stroke-width:2.1;stroke-linejoin:round;stroke-linecap:round}
+  .painel{fill:none;stroke:#2f4562;stroke-width:1.25;stroke-linejoin:round;stroke-linecap:round}
+  .vidro{fill:none;stroke:#3d6b86;stroke-width:1.35;stroke-linejoin:round}
+  .cromo{fill:none;stroke:#8a94a2;stroke-width:1.4;stroke-linejoin:round}
+  .roda{fill:none;stroke:#8a94a2;stroke-width:1.6}
+  .aro{fill:none;stroke:#c0c6cf;stroke-width:1.1}
+  .oculta{fill:none;stroke:#8a94a2;stroke-width:1.1;stroke-dasharray:5 3}
+  .eixo{fill:none;stroke:#c8ccd2;stroke-width:1;stroke-dasharray:9 4 2 4}
+  .carater{fill:none;stroke:#b3593d;stroke-width:1.7;stroke-dasharray:6 3}
+  .corte{fill:none;stroke:#6a4c93;stroke-width:1.9;stroke-dasharray:12 3 2 3}
+  .cortet{fill:#6a4c93;font-size:11px;font-weight:700}
+  .cota{stroke:#b3593d;stroke-width:1;fill:none}
+  .ext{stroke:#b3593d;stroke-width:0.7;fill:none}
+  .cotat{fill:#b3593d;font-size:11px}
+  .lm{fill:#1f6f5c}
+  .lmt{fill:#1f6f5c;font-size:9.5px}
+  .tit{fill:#12233b;font-size:15px;font-weight:600}
+  .sub{fill:#6b7481;font-size:11px}
+  .rot{fill:#8b93a0;font-size:10.5px;letter-spacing:.06em}
+</style>
+<text x="40" y="34" class="tit">carro low poly de base — seção frontal pelo eixo dianteiro (mm)</text>
+<text x="40" y="53" class="sub">A seção que mostra onde o ombro do arco entra no motor. Derivada da tabela de medidas fixada pela pessoa em 2026-12-18.</text>
+<text x="120" y="110" class="rot">SEÇÃO PELO EIXO DIANTEIRO (z 1210)</text>
+<path class="contorno" d="M 163.2 310 L 757.2 310"/>
+<path class="contorno" d="M 757.2 310 L 757.2 263.2 L 747.12 239.44 L 712.2 232.71"/>
+<path class="contorno" d="M 712.2 232.71 L 208.2 232.71"/>
+<path class="contorno" d="M 208.2 232.71 L 173.28 239.44 L 163.2 263.2 L 163.2 310"/>
+<path class="roda" d="M 676.2 551.2 L 750 551.2 L 750 328 L 676.2 328 L 676.2 551.2"/>
+<path class="roda" d="M 244.2 551.2 L 170.4 551.2 L 170.4 328 L 244.2 328 L 244.2 551.2"/>
+<path class="oculta" d="M 757.2 310 L 778.8 299.2 L 778.8 277.6 L 757.2 266.8"/>
+<path class="oculta" d="M 163.2 310 L 141.6 299.2 L 141.6 277.6 L 163.2 266.8"/>
+<path class="cota" d="M 163.2 192.71 L 757.2 192.71"/>
+<path class="ext" d="M 163.2 263.2 L 163.2 189.71"/>
+<path class="ext" d="M 757.2 263.2 L 757.2 189.71"/>
+<text x="460.2" y="186.71" class="cotat" text-anchor="middle">largura 1.650</text>
+<path class="cota" d="M 141.6 162.71 L 778.8 162.71"/>
+<path class="ext" d="M 141.6 277.6 L 141.6 159.71"/>
+<path class="ext" d="M 778.8 277.6 L 778.8 159.71"/>
+<text x="460.2" y="156.71" class="cotat" text-anchor="middle">com ombro 1.770</text>
+<path class="cota" d="M 676.2 581.2 L 750 581.2"/>
+<path class="ext" d="M 676.2 551.2 L 676.2 584.2"/>
+<path class="ext" d="M 750 551.2 L 750 584.2"/>
+<text x="618.1" y="585.2" class="cotat" text-anchor="middle">larguraPneu 205</text>
+<path class="cota" stroke-dasharray="2 2" d="M 713.1 581.2 L 665.95 581.2"/>
+<path class="cota" d="M 207.3 613.2 L 713.1 613.2"/>
+<path class="ext" d="M 207.3 551.2 L 207.3 616.2"/>
+<path class="ext" d="M 713.1 551.2 L 713.1 616.2"/>
+<text x="460.2" y="607.2" class="cotat" text-anchor="middle">bitola 1.405</text>
+<path class="cota" d="M 808.8 328 L 808.8 310"/>
+<path class="ext" d="M 750 328 L 811.8 328"/>
+<path class="ext" d="M 778.8 310 L 811.8 310"/>
+<text x="856.8" y="323" class="cotat" text-anchor="middle">folga 50</text>
+<path class="cota" stroke-dasharray="2 2" d="M 808.8 319 L 831.28 319"/>
+<path class="cota" d="M 111.6 310 L 111.6 266.8"/>
+<path class="ext" d="M 141.6 310 L 108.6 310"/>
+<path class="ext" d="M 141.6 266.8 L 108.6 266.8"/>
+<text x="105.6" y="288.4" class="cotat" text-anchor="middle" transform="rotate(-90 105.6 288.4)">ombro 120</text>
+<circle class="lm" cx="460.2" cy="310" r="2.6"/>
+<text class="lmt" x="417" y="364" text-anchor="end">topoDoArcoDianteiro</text>
+<path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 460.2 310 L 417 356.4"/>
+<circle class="lm" cx="713.1" cy="439.6" r="2.6"/>
+<text class="lmt" x="611.4" y="493.6" text-anchor="end">centroDaRodaDianteira</text>
+<path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 713.1 439.6 L 611.4 486"/>
+<text x="120" y="680" class="rot">LEGENDA</text>
+<line x1="120" y1="698" x2="142" y2="698" stroke="#12233b" stroke-width="2.2"/>
+<text x="150" y="702" class="sub">lataria cortada na estação do eixo, do topo do arco ao capô</text>
+<line x1="120" y1="718" x2="142" y2="718" stroke="#8a94a2" stroke-width="2.2"/>
+<text x="150" y="722" class="sub">pneu cortado; tracejado: região do ombro do arco (o carro de base não tem ombro)</text>
+<text x="120" y="760" class="sub">Recuo da roda 20: a face de fora do pneu em x 805, a lataria em 825, o ombro em 885. Capô no eixo em y 884.7.</text>
+</svg>
