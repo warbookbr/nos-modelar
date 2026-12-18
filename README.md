@@ -24,6 +24,16 @@ dependências são dado estruturado do sistema, e MCP, CLI e API são portas par
 ele. A definição completa está em
 [`docs/modelar/usar/FLUXO-DO-OBJETO.md`](docs/modelar/usar/FLUXO-DO-OBJETO.md#por-que-o-modelo-é-assim).
 
+Uma modelagem nova tem quatro etapas. Primeiro vem o alinhamento com a pessoa,
+que fica escrito na receita: o objeto, as imagens de referência, a medida que dá
+a escala, as partes, quais partes se tocam e o que reprova a peça. Se houver
+imagem, pode vir antes o contorno por partes e a prancha com cotas. Depois vem o
+laço de modelagem: um agente modelador escreve a receita, a peça é medida na
+bancada neutra, e um crítico que não sabe como ela foi feita julga as imagens.
+Por fim, a pessoa aprova a forma, porque nenhuma métrica aprova sozinha. O
+material entra só como escolha por parte na receita. O caminho com mais detalhe
+está em [`docs/COMECE-AQUI.md`](docs/COMECE-AQUI.md#como-uma-peça-nasce-e-é-aprovada).
+
 ## Ferramentas
 
 - **esboço 2.0** ([`modulos/esboco-nucleo`](modulos/esboco-nucleo/README.md), skill
@@ -74,7 +84,7 @@ robótico, e `npm run comecar -- modelar/peca/corrigir` lista as peças. Os gate
 vez por `npm run gates`, e `reguas:check` reprova quando a lista local e a do CI
 divergem.
 
-Planos ativos: <!-- planos-ativos:inicio -->nenhum.<!-- planos-ativos:fim -->
+Planos ativos: <!-- planos-ativos:inicio -->[Carro low poly de base, plano 1: descrição, imagens e prancha](docs/modelar/planos/2026-12-18-carro-lowpoly-base-prancha.md).<!-- planos-ativos:fim -->
 
 Já fecharam [ajustes no núcleo dos veículos](./docs/modelar/decisoes/PLANOS-ENCERRADOS.md) em 2026-10-30;
 Já fecharam [veículos de referência livre](./docs/modelar/decisoes/PLANOS-ENCERRADOS.md) em 2026-10-20; [objetos externos

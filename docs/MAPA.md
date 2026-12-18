@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2807 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2810 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -138,6 +138,10 @@
 - `despacho.md` — O despacho do modelador e do crítico
 - `limite.md` — O limite e a decisão da pessoa
 - `registro.md` — O registro da rodada
+
+## .claude/skills/objeto-de-estudo/
+
+- `SKILL.md` — O que fazer quando a pessoa diz que um objeto é "objeto de estudo": o objeto serve para melhorar o projeto, e a entrega são as ferramentas, skills, instruçõe…
 
 ## .claude/skills/prancha-dos-contornos/
 
@@ -962,7 +966,6 @@
 - `2026-11-22-curva-paralela-na-rede.md` — Curva paralela na rede de curvas: os anéis em volta de um vão sem desenhar ponto a ponto
 - `2026-11-25-acabamento-hard-surface.md` — Acabamento de hard surface: chanfro e arredondamento em qualquer aresta, linhas de painel e recortes na casca
 - `2026-12-04-instrucoes-curtas.md` — Instruções curtas: o essencial de cada skill e agente em poucas centenas de palavras, e o resto aberto só quando a situação pede
-- `2026-12-10-carro-lowpoly-pela-interseccao.md` — Carro low poly paramétrico — a interseção de três vistas no núcleo e a família de carro sobre ela
 - `2026-12-14-conferencias-de-montagem.md` — Conferências de montagem vindas da cena do jogo
 - `2026-12-14-entrega-por-guia.md` — Entrega por guia: âncora com giro, variantes intercambiáveis e limites lidos do guia
 - `2026-12-15-cerebro-bateria-de-tarefas.md` — Cérebro, plano 5: a bateria permanente de tarefas padrão
@@ -970,6 +973,9 @@
 - `2026-12-15-cerebro-roteador-serve-a-situacao.md` — Cérebro, plano 2: o Roteador servindo a Situação do objeto, nos pontos do harness
 - `2026-12-15-cerebro-roteiros-por-eixos.md` — Cérebro, plano 3: roteiros por eixos da demanda, com lacuna declarada e despacho
 - `2026-12-17-consertos-de-ferramenta.md` — Consertos de ferramenta: os erros mensuráveis que valem para qualquer objeto
+- `2026-12-18-carro-lowpoly-base-prancha.md` — Carro low poly de base, plano 1: descrição, imagens e prancha
+- `2026-12-18-carro-lowpoly-estudo-de-caminhos.md` — Carro low poly de base, plano 3: caminhos comparados e a skill de carro low poly
+- `2026-12-18-motor-de-carro-lowpoly.md` — Carro low poly de base, plano 2: o motor de carro low poly
 - `BACKLOG.md` — Backlog aberto
 - `MODELO.md` — [ID] — resultado curto
 - `README.md` — Planos do Modelar

@@ -1,0 +1,60 @@
+# Carro low poly de base, plano 2: o motor de carro low poly
+
+**Estado:** rascunho
+
+**Núcleo:** sim
+
+**Território:** a declarar ao ativar. Previsto: um arquivo novo em `procedural/nucleo/` para a interseção de três vistas, com o teste e a fixture geral, `procedural/familias/carro-lowpoly/`, `procedural/pecas/carro-lowpoly-base/` e `docs/modelar/banco-de-provas/carro-lowpoly-motor-2026-12-18/`.
+
+**Responsável:** a definir
+
+**Repositório e base:** este repositório, depois do plano 1 ([descrição, imagens e prancha](2026-12-18-carro-lowpoly-base-prancha.md)), cuja prancha aprovada é a entrada deste.
+
+## Problema observado
+
+O carro low poly é objeto de estudo (skill `objeto-de-estudo`). A pessoa quer um carro de base que sirva às outras modelagens de carro low poly, e um motor que gere carros por parâmetros com nome, de modo que a IA varie números em vez de escrever geometria. Carros feitos por lataria suavizada erram porque a subdivisão arrasta a malha para longe das linhas do desenho. A técnica que evita isso faz cada volume como a interseção do perfil lateral, da seção frontal e da planta, e as faces de encontro coincidem com o desenho por construção. Um gerador antigo com essa técnica existe fora do acervo homologado; ele serve de ponto de partida e se mede de novo, sem herdar resultado antigo.
+
+## Resultado
+
+A interseção de três vistas fica no núcleo como ajudante sem domínio, e a família `carro-lowpoly` gera o carro de base pela prancha aprovada, com um armário de variações por parâmetro. A primeira variação é o ombro do arco da roda, escolhida pela pessoa por ser a que menos mexe na lataria; formato da porta e da traseira vêm depois, cada uma decidida antes de entrar.
+
+## Planejamento antes de ativar
+
+A pessoa pediu que o motor seja bem pensado antes. Antes de ativar, o plano fecha com ela: a lista de parâmetros e as faixas de cada um, quais variações entram no armário e em que ordem, o que é parâmetro numérico e o que é escolha entre formas prontas, e como cada variação se mostra lado a lado para a pessoa escolher.
+
+## Filtro Agent-First
+
+- Interseção de três vistas: REFATORAR para o núcleo como ajudante sem domínio, porque serve a carroceria, gabinete, móvel ou casco.
+- Gerador de carro: ENVOLVER como família sobre o ajudante, com validação que diz o parâmetro e o valor que servem.
+- Conferidor da lateral contra a prancha: USAR DIRETO como ferramenta registrada para qualquer peça com prancha.
+
+## Incluído
+
+- O ajudante de interseção no núcleo, com teste numa fixture geral que não seja carro.
+- A família `carro-lowpoly`, com o carro de base como predefinição e o armário de variações começando pelo ombro do arco.
+- A conferência do carro contra a prancha aprovada, antes do crítico.
+- As medidas do estudo em cada rodada, como no plano 1.
+
+## Excluído
+
+- Lataria suavizada.
+- Material além da escolha por parte.
+
+## Gate de saída
+
+A fechar no planejamento, com número em cada item de medida ou de teste: a distância do carro de base à prancha em cada vista, a sobreposição de silhueta, o determinismo da família e a aprovação da pessoa às variações lado a lado.
+
+## Fatias
+
+1. Planejamento do motor com a pessoa: parâmetros, faixas e armário.
+2. O ajudante de interseção no núcleo, com a fixture geral.
+3. A família e o carro de base pela prancha, com a conferência contra a prancha.
+4. O armário de variações, começando pelo ombro do arco, e fechamento.
+
+## Riscos e parada
+
+Parar e redesenhar se o ajudante precisar saber de roda, vidro ou qualquer conceito de veículo para funcionar.
+
+## Fechamento
+
+A preencher.
