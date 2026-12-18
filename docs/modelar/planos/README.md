@@ -2,8 +2,7 @@
 
 ## Estado
 
-**Planos ativos:**
-
+**Planos ativos:** nenhum.
 
 A lista está em ordem de prioridade. A ordem desempata quando dois planos precisam do mesmo arquivo: o de menor prioridade espera ou pede à pessoa que mude o território.
 
