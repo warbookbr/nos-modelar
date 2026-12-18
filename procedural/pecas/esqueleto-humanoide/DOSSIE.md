@@ -8,7 +8,7 @@ Sem `ALINHAMENTO.md` na pasta: o aceite da pessoa ao alinhamento não está grav
 
 ## Planos que cobrem a pasta
 
-- [Modelagem de robô humanoide: o que já serve, o que falta na montagem e por onde começar](../../../docs/modelar/planos/2026-11-14-modelagem-de-robo.md) (ativo)
+- [Modelagem de robô humanoide: o que já serve, o que falta na montagem e por onde começar](../../../docs/modelar/planos/congelados/2026-11-14-modelagem-de-robo.md) (congelado)
   - banco de provas: [robo-humanoide-2026-11-14](../../../docs/modelar/banco-de-provas/robo-humanoide-2026-11-14); tabela de tentativas: [README.md](../../../docs/modelar/banco-de-provas/robo-humanoide-2026-11-14/README.md); sem ATRITOS.md
     - as quatro contas de pose dão a mesma pose | ensaio: os testes que já existiam da perna de prova, da perna estreita, do cabo e da articulação, rodados sobre o módulo novo:… | resultado: 212 testes passam sem mudar o esperado, e `npm run familias:check` confere os hashes aprovados de atuador-de-junta, elo-entre-juntas e cabo… | destino: ficou
     - a perna na pose sentado bate com as bolas do esqueleto | ensaio: `npx vitest run tools/fixtures/elo-entre-juntas/perna-estreita-pose.test.mjs` | resultado: seis testes passam; diferença menor que 0,0001 mm em y e z nas quatro poses; joelho a 80° passa de 10 vezes a tolerância | destino: ficou
