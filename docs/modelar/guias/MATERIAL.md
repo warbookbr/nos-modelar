@@ -1,6 +1,6 @@
 # Ficha da capacidade de material
 
-Ficha do plano [ferramenta de material](../decisoes/PLANOS-ENCERRADOS.md), item 5 do gate: com ela basta criar um material por parâmetros, ver a amostra, mostrar a folha de opções e aplicar a escolha, sem abrir código. Os comandos rodam na raiz do repositório. Cada comando responde a `--ajuda`. Não leia `src/` nem `modulos/`, e não escreva script próprio: os únicos arquivos que você grava são o material avulso e o arquivo de opções, em JSON, que os comandos recebem.
+Com ela basta criar um material por parâmetros, ver a amostra, mostrar a folha de opções e aplicar a escolha, sem abrir código. Os comandos rodam na raiz do repositório. Cada comando responde a `--ajuda`. Não leia `src/` nem `modulos/`, e não escreva script próprio: os únicos arquivos que você grava são o material avulso e o arquivo de opções, em JSON, que os comandos recebem.
 
 ## O material
 
@@ -33,13 +33,13 @@ Pontos de partida de caráter, para copiar e mudar: tinta com verniz `{"tipo":"l
 
 Os comandos rodam na raiz do repositório com as dependências instaladas; numa cópia nova sem `node_modules`, rode `npm ci` antes. O nome de cada opção é em minúsculas, com letras, dígitos e hífens (`azul-satinado`), e o comando recusa outro formato.
 
-A peça de prova é `materiais-de-prova`. Os materiais dela são `tintaComVerniz`, `vidro`, `anteparoDoVidro`, `metalEspelhado`, `acoPintado`, `borrachaComRelevo`, `lenteDePrismas` e `plasticoGranulado`, e as partes são `placaDeTinta`, `placaDeVidro`, `anteparoDoVidro`, `calotaEspelhada`, `discoDeAcoPintado`, `pneuDeBorracha`, `placaDeLente` e `blocoDePlastico`. O nome de material ou parte errado é recusado com a lista certa. Para ver a declaração atual de cada material, com a origem de cada campo: `npm run -s descrever -- materiais-de-prova --materiais`.
+A peça de prova é `materiais-de-prova`. Os materiais dela são `tintaComVerniz`, `vidro`, `anteparoDoVidro`, `metalEspelhado`, `acoPintado`, `borrachaComRelevo`, `lenteDePrismas` e `plasticoGranulado`, e as partes são `placaDeTinta`, `placaDeVidro`, `anteparoDoVidro`, `calotaEspelhada`, `discoDeAcoPintado`, `pneuDeBorracha`, `placaDeLente` e `blocoDePlastico`. O nome de material ou parte errado é recusado com a lista certa. Para ver a declaração atual de cada material, com a origem de cada campo: `npm run descrever -- materiais-de-prova --materiais`.
 
 Amostra de um material sozinho numa forma de prova, no estúdio e no céu aberto, com os mapas ao lado, em uns 5 s. Um material avulso vai num JSON `{ "nome": "<nome>", "material": { ... } }`:
 
 ```
-npm run -s material:amostra -- /caminho/ceramica.json
-npm run -s material:amostra -- materiais-de-prova:tintaComVerniz
+npm run material:amostra -- /caminho/ceramica.json
+npm run material:amostra -- materiais-de-prova:tintaComVerniz
 ```
 
 Sai `tmp/material-amostra/<nome>.png` e o sha256. `--forma=esfera|cilindro|placa` troca a forma, `--lado=<px>` (128 a 1024) o tamanho, `--saida=<arquivo.png>` o destino.
@@ -47,8 +47,8 @@ Sai `tmp/material-amostra/<nome>.png` e o sha256. `--forma=esfera|cilindro|placa
 Folha de opções sobre a peça: as opções substituem, uma por vez, a declaração inteira de um material da receita, na mesma câmera e luz. O arquivo de opções é `{ "material": "<nome na receita>", "opcoes": { "<nome da opção>": { <declaração inteira> }, ... } }`:
 
 ```
-npm run -s material:opcoes -- materiais-de-prova /caminho/opcoes.json --selecionadas=placaDeTinta --modo=isolar --focar
-npm run -s material:opcoes -- materiais-de-prova --material=tintaComVerniz --varrer=aspereza:0.2..0.8:3 --saida=tmp/material-opcoes/varredura --selecionadas=placaDeTinta --modo=isolar --focar
+npm run material:opcoes -- materiais-de-prova /caminho/opcoes.json --selecionadas=placaDeTinta --modo=isolar --focar
+npm run material:opcoes -- materiais-de-prova --material=tintaComVerniz --varrer=aspereza:0.2..0.8:3 --saida=tmp/material-opcoes/varredura --selecionadas=placaDeTinta --modo=isolar --focar
 ```
 
 Sai `tmp/material-opcoes/materiais-de-prova/folha.png`, a folha rotulada que você mostra à pessoa (abra a imagem), e `folha.json`, o registro que a aplicação confere. A varredura gera as opções `<campo>-<valor>` (por exemplo `aspereza-0p2`) a partir da declaração da receita, ou de `--base=<arquivo.json>`. O `--saida` precisa ser pasta relativa dentro do repositório; caminho absoluto é recusado. `--ambiente=<id>` troca o estúdio, `--vistas=<vista>` a vista (padrão `isometrica`). Duas opções levam uns 10 s na peça de prova.
@@ -56,7 +56,7 @@ Sai `tmp/material-opcoes/materiais-de-prova/folha.png`, a folha rotulada que voc
 Aplicar a opção que a pessoa escolheu, conferida contra a folha (a peça, a opção e o sha256 da imagem precisam bater):
 
 ```
-npm run -s material:aplicar -- materiais-de-prova tmp/material-opcoes/materiais-de-prova/folha.json <opção>
+npm run material:aplicar -- materiais-de-prova tmp/material-opcoes/materiais-de-prova/folha.json <opção>
 ```
 
-O comando troca a declaração inteira do material em `MATERIAIS` da receita por a da opção, com um comentário que cita a opção, a folha e o sha256, e relê a receita. Confira com `npm run -s descrever -- materiais-de-prova --materiais`: os campos da opção aparecem com origem `receita`. A escolha é da pessoa, pela imagem; não aplique sem ela.
+O comando troca a declaração inteira do material em `MATERIAIS` da receita por a da opção, com um comentário que cita a opção, a folha e o sha256, e relê a receita. Confira com `npm run descrever -- materiais-de-prova --materiais`: os campos da opção aparecem com origem `receita`. A escolha é da pessoa, pela imagem; não aplique sem ela.

@@ -30,7 +30,7 @@ Medido em 2026-12-17 com `npx vitest run src/autoria/biblioteca-de-materiais.tes
 
 ## Fatia 8: agente de estudo com só a ficha
 
-Em 2026-12-18 um agente sem contexto, numa cópia isolada, recebeu só `docs/modelar/usar/MATERIAL.md` e a tarefa de criar um metal escovado azulado para o disco de aço pintado da peça de prova, mostrar a folha de opções e aplicar a escolha. Ele escreveu três opções, gerou a folha com `material:opcoes`, aplicou `azul-satinado` com `material:aplicar` e conferiu com `descrever --materiais` os campos com origem `receita`, em 6 chamadas de ferramenta e 39 s. `node tools/modelar/contar-registro-de-estudo.mjs <registro>` deu 0 arquivos avulsos e 0 leituras de `src/` ou `modulos/`. Os dois atritos que ele relatou, o formato do nome da opção, que só a recusa do comando mostrou, e a cópia sem `node_modules`, entraram na ficha. A mudança na receita ficou na cópia e não entrou no repositório.
+Em 2026-12-18 um agente sem contexto, numa cópia isolada, recebeu só `docs/modelar/guias/MATERIAL.md` e a tarefa de criar um metal escovado azulado para o disco de aço pintado da peça de prova, mostrar a folha de opções e aplicar a escolha. Ele escreveu três opções, gerou a folha com `material:opcoes`, aplicou `azul-satinado` com `material:aplicar` e conferiu com `descrever --materiais` os campos com origem `receita`, em 6 chamadas de ferramenta e 39 s. `node tools/modelar/contar-registro-de-estudo.mjs <registro>` deu 0 arquivos avulsos e 0 leituras de `src/` ou `modulos/`. Os dois atritos que ele relatou, o formato do nome da opção, que só a recusa do comando mostrou, e a cópia sem `node_modules`, entraram na ficha. A mudança na receita ficou na cópia e não entrou no repositório.
 
 ## Tentativas
 

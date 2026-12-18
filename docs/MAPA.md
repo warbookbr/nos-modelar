@@ -937,6 +937,7 @@
 
 - `BANCADA-E-APRESENTACAO.md` — Bancada e apresentação
 - `LEITURA-POR-TAREFA.md` — Leitura por tarefa
+- `MATERIAL.md` — Ficha da capacidade de material
 - `README.md` — Guias
 - `modelar-carroceria.md` — Modelar carroceria de chapa contínua
 - `modelar-pecas-low-poly.md` — Modelar peças low poly de paleta fixa
@@ -1038,7 +1039,6 @@
 - `GOTCHAS-POR-OPERACAO.md` — Gotchas por operação: os casos completos
 - `INTENCAO-PECA-V1.md` — Intenção semântica opcional de peça — v1
 - `LACO-VISUAL.md` — O laço visual — olhar, sobrepor, despachar
-- `MATERIAL.md` — Ficha da capacidade de material
 - `MEDIDAS-AVULSAS.md` — Medidas avulsas: quando usar cada uma
 - `METODO-DIAGNOSTICO-E-SEU-LIMITE.md` — Método diagnóstico, e onde ele para
 - `MONTAGENS-SEMANTICAS.md` — Montagens semânticas
