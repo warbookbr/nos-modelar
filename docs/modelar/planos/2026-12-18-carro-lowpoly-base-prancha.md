@@ -78,6 +78,8 @@ Fatia 2, 2026-12-18: a pessoa gerou as duas imagens (lateral e três quartos), s
 
 Fatia 3, 2026-12-18: a IA mediu a lateral e propôs as medidas arredondadas, e a pessoa as fixou sem mudança: "Vamos com suas medidas" (por: brigsd, 2026-12-18). A tabela está no alinhamento. Uma rodada, nenhuma intervenção além da aprovação.
 
+Fatia 4, rodada 1, 2026-12-18: um agente desenhou pela skill as quatro vistas e a seção pelo eixo dianteiro em `procedural/pecas/carro-lowpoly-base/referencias/`, com o esqueleto comum em `esqueleto.mjs` e 15 pontos nomeados; `prancha:coerencia` deu 43 verificações e 0 divergências, e `prancha:sobrepor` na lateral, razão 2,817 contra 2,817. Os atritos e os números estão em [ATRITOS.md](../banco-de-provas/carro-lowpoly-base-2026-12-18/ATRITOS.md). Fica para o plano 2: com a extensão padrão do ombro, a ponta do ombro dianteiro (z 730) passa da borda da porta dianteira (z 745) e o raio do ombro traseiro (480) invade a borda da porta traseira (raio 400), e o motor precisa aparar o ombro ou mover a linha de porta.
+
 ## Fechamento
 
 A preencher.

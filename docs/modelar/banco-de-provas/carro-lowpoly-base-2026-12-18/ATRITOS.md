@@ -1,0 +1,18 @@
+# Atritos da prancha do carro low poly de base
+
+Rodada 1 da fatia 4 do [plano 1](../../planos/2026-12-18-carro-lowpoly-base-prancha.md), 2026-12-18. Cada atrito foi relatado por quem desenhou (um agente seguindo a skill `desenhar-prancha`) e tem o comando que o mostra. O destino de cada um (ferramenta, skill ou backlog) se decide no fechamento do plano, e o que a pessoa não precisa decidir vai direto.
+
+1. O passo 4 da skill diz `node tools/modelar/<especificacao>.mjs` sem dizer se é um arquivo por vista ou uma especificação de quatro vistas. `npm run prancha:coerencia` só compara arquivos `*.prancha.mjs` separados, e o desenhista seguiu o precedente de um arquivo por vista.
+2. A skill não diz como desenhar a seção ao lado da frontal em projeção. A seção virou outro arquivo, com vista `frontal` e `leitura: 'secao'`, e `npm run prancha:coerencia -- procedural/pecas/carro-lowpoly-base/referencias/` a rotula como "frontal", sem distingui-la da projeção.
+3. `prancha:coerencia` confere `M.pneuDiametro`, e o vocabulário do motor chama a medida de `diametroPneu`: a conferência pula em silêncio. Como as vistas leem o mesmo `esqueleto.mjs`, as conferências dão 0 mm por construção e só pegam erro de digitação dentro de uma vista.
+4. `node procedural/pecas/carro-lowpoly-base/referencias/lateral.prancha.mjs` acusou "contorno se auto-intersecta em 1 par" sem dizer os trechos nem o ponto; a causa era 0,01 mm de arredondamento entre a ponta do arco e o trecho vizinho, achada com um script à parte.
+5. `examinarDesenho` não confere a legenda: na primeira versão da superior a legenda ficou sobre as cotas com 0 colisão no relatório, e só o olho pegou.
+6. `esperado.inversoesMax` foi pensado para linha suave; numa silhueta low poly com para-choque em degrau o número esperado só conta as voltas desenhadas.
+7. `compararSilhuetas` não dá o desvio por região que `references/referencia.md` pede e mede só na vertical, então uma face vertical deslocada 1 a 3 mm vira pico falso de 154 mm.
+8. `prancha:sobrepor --caixa` pede a caixa em pixel, calculada à mão, e não aceita o resultado de `calibrarPorRodas`; `lerPng` só lê PNG, e a lateral em JPEG precisou de conversão.
+9. `node tools/modelar/guardas/guarda-acervo.mjs` passa de 120 s porque percorre o acervo inteiro.
+10. A skill `desenhar-prancha` diz que a imagem de referência não entra no repositório, e o contrato da raiz restringe isso à imagem com marca, logotipo ou nome de fabricante, admitindo a gerada por IA como caráter. As duas regras divergem (achado de quem conduz).
+
+## Números da rodada 1
+
+Um agente, 70 chamadas de ferramenta, 317 mil tokens e 20 minutos de relógio. Seis rodadas internas de corrigir e rodar de novo (lateral 2, traseira 1, superior 1, seção 1, correção visual da lateral 1, frontal 0). `npm run prancha:coerencia`: 43 verificações e 0 divergências na primeira execução. `prancha:sobrepor` na lateral: razão 2,817 contra 2,817 nos dois modos.

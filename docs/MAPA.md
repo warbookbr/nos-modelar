@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2812 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2819 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -365,6 +365,7 @@
 
 ## docs/modelar/banco-de-provas/carro-lowpoly-base-2026-12-18/
 
+- `ATRITOS.md` — Atritos da prancha do carro low poly de base
 - `DESCRICAO.md` — Carro low poly de base: descrição e texto para a IA de imagem
 - `REVISAO-DO-MOTOR.md` — Revisão dos planos do carro low poly (revisor em Fable, 2026-12-18)
 
@@ -2356,6 +2357,15 @@
 ## procedural/pecas/carro-lowpoly-base/
 
 - `ALINHAMENTO.md` — Carro low poly de base: alinhamento
+
+## procedural/pecas/carro-lowpoly-base/referencias/
+
+- `esqueleto.mjs` — esqueleto.mjs — a tabela de medidas e os pontos nomeados do carro low poly de base, lidos pelas cinco folhas da prancha (lateral, frontal, traseira, superior…
+- `frontal.prancha.mjs` — frontal.prancha.mjs — a vista frontal cotada do carro low poly de base, em projeção (skill desenhar-prancha).
+- `lateral.prancha.mjs` — lateral.prancha.mjs — a vista lateral cotada do carro low poly de base (skill desenhar-prancha, contrato docs/modelar/usar/CONTRATO-AUTORIA-PRANCHA.md).
+- `secao-eixo-dianteiro.prancha.mjs` — secao-eixo-dianteiro.prancha.mjs — a seção frontal pelo eixo da roda dianteira (z = 1210) do carro low poly de base, pedida pela revisão do motor (skill dese…
+- `superior.prancha.mjs` — superior.prancha.mjs — a vista de cima (planta) cotada do carro low poly de base (skill desenhar-prancha).
+- `traseira.prancha.mjs` — traseira.prancha.mjs — a vista traseira cotada do carro low poly de base, em projeção (skill desenhar-prancha).
 
 ## procedural/pecas/carro-perua/
 
