@@ -13,9 +13,9 @@ const ANTEPARO = 'anteparoDoVidro';
 const PARTES = ['placaDeTinta', 'placaDeVidro', 'calotaEspelhada', 'discoDeAcoPintado', 'pneuDeBorracha', 'blocoDePlastico', 'placaDeLente'];
 
 describe('peça de prova dos materiais', () => {
-  it('declara os seis materiais do plano e os da lente, dos flancos do pneu e do anteparo do vidro, e o normalizador os aceita', () => {
+  it('declara os seis materiais do plano e os da lente e do anteparo do vidro, e o normalizador os aceita', () => {
     expect(Object.keys(MATERIAIS).sort()).toEqual(
-      ['acoPintado', 'anteparoDoVidro', 'borrachaComRelevo', 'borrachaDoFlanco', 'lenteDePrismas', 'metalEspelhado', 'plasticoGranulado', 'tintaComVerniz', 'vidro'],
+      ['acoPintado', 'anteparoDoVidro', 'borrachaComRelevo', 'lenteDePrismas', 'metalEspelhado', 'plasticoGranulado', 'tintaComVerniz', 'vidro'],
     );
     const n = normalizarMateriais(MATERIAIS);
     expect(n.tintaComVerniz.verniz).toBe(1);
@@ -25,8 +25,7 @@ describe('peça de prova dos materiais', () => {
     expect(n.acoPintado.metalicidade).toBeGreaterThan(0.4);
     expect(n.acoPintado.metalicidade).toBeLessThan(0.9);
     expect(n.acoPintado.asperezaDoVerniz).toBeGreaterThan(0.2);
-    expect(n.borrachaComRelevo.relevo.tipo).toBe('bandaDeRodagem');
-    expect(n.borrachaDoFlanco.relevo.tipo).toBe('flanco');
+    expect(n.borrachaComRelevo.relevo.map((r) => r.tipo)).toEqual(['flanco', 'bandaDeRodagem']);
     expect(n.lenteDePrismas.relevo.tipo).toBe('prismas');
     expect(n.plasticoGranulado.relevo.tipo).toBe('granulado');
   });
@@ -47,7 +46,7 @@ describe('peça de prova dos materiais', () => {
     expect(new Set(cores).size).toBe(8);
   });
 
-  it('o pneu tem dois materiais: os flancos levam as marcações e a banda com os ombros leva o relevo de rodagem', () => {
+  it('o pneu tem um material de relevo composto, que sai em duas malhas: os flancos com as marcações e a banda com os ombros com o relevo de rodagem', () => {
     const { partes } = adaptarThree(malha(), { materiais: MATERIAIS });
     const malhas = partes.get('pneuDeBorracha').children;
     expect(malhas).toHaveLength(2);
@@ -58,34 +57,38 @@ describe('peça de prova dos materiais', () => {
     expect(Object.keys(porRelevo)).toHaveLength(2);
   });
 
-  /* O RELEVO COMPOSTO (fatia 5 do plano da ferramenta de material): um material só, com as marcações do flanco na região 'tampa' e a
-     banda no resto, posto nos dois nomes do pneu (a mesma declaração vira um lote só), dá ao pneu as MESMAS malhas, posições, uv e
-     mapas que os dois materiais da receita. A aspereza fica fora do retrato, porque o material único tem uma só (a da base). O
-     controle troca a região e tem de reprovar. A receita ainda declara os dois materiais: o exportador glTF e a revisão gravada não
-     leem o relevo em lista. */
-  const COMPOSTO = {
-    ...MATERIAIS.borrachaComRelevo,
-    relevo: [{ ...MATERIAIS.borrachaDoFlanco.relevo, regiao: { lado: 'tampa' } }, MATERIAIS.borrachaComRelevo.relevo],
+  /* O RELEVO COMPOSTO (fatia 5 do plano da ferramenta de material): a receita declara o pneu com um material só, com as marcações
+     do flanco na região 'tampa' e a banda no resto. A linha de base é a receita de antes, copiada aqui: dois materiais e a escolha
+     das faixas 0 e 4 do lathe para o flanco. O pneu tem de sair com as MESMAS malhas, posições, uv e mapas; a aspereza fica fora do
+     retrato, porque o material único tem uma só (0,92 da base) e o flanco de antes tinha 0,9. O controle troca a região e reprova. */
+  const ANTES = {
+    borrachaComRelevo: { ...MATERIAIS.borrachaComRelevo, relevo: { tipo: 'bandaDeRodagem', escala: 15, intensidade: 0.8, desenho: 'costelas' } },
+    borrachaDoFlanco: { ...MATERIAIS.borrachaComRelevo, aspereza: 0.9, relevo: { tipo: 'flanco', escala: 6.5, intensidade: 0.9 } },
   };
-  const comComposto = (composto) => adaptarThree(malha(), { materiais: { ...MATERIAIS, borrachaComRelevo: composto, borrachaDoFlanco: composto } });
+  const malhaDeAntes = () => {
+    const passos = gerarPassos(TABELA);
+    for (const faixa of [0, 4]) passos.push(['material', { sel: { origem: { op: 'lathe', id: 50, faixa } }, usa: 'borrachaDoFlanco' }]);
+    const materiais = { ...MATERIAIS, ...ANTES };
+    return adaptarThree(executarReceita({ ...receita, MATERIAIS: materiais, PASSOS: passos }).neutro, { materiais });
+  };
+  const comRelevo = (relevo) => adaptarThree(malha(), { materiais: { ...MATERIAIS, borrachaComRelevo: { ...MATERIAIS.borrachaComRelevo, relevo } } });
   const retrato = (cena) => cena.partes.get('pneuDeBorracha').children.map((g) => ({
     faces: g.userData.faces.join(','),
     pos: Array.from(g.geometry.getAttribute('position').array).join(','),
     uv: Array.from(g.geometry.getAttribute('uv').array).join(','),
-    normal: g.material.normalMap.image.data,
-    aspereza: g.material.roughnessMap.image.data,
+    normal: Buffer.from(g.material.normalMap.image.data).toString('base64'),
+    aspereza: Buffer.from(g.material.roughnessMap.image.data).toString('base64'),
   }));
 
-  it('o relevo composto num material só dá ao pneu as mesmas malhas, posições, uv e mapas que os dois materiais', () => {
-    const composto = comComposto(COMPOSTO);
-    expect(composto.partes.get('pneuDeBorracha').children).toHaveLength(2);
-    expect(new Set(composto.partes.get('pneuDeBorracha').children.map((g) => g.material.roughness)).size).toBe(1);
-    expect(retrato(composto)).toEqual(retrato(adaptarThree(malha(), { materiais: MATERIAIS })));
+  it('o pneu de um material só com relevo composto sai com as mesmas malhas, posições, uv e mapas que os dois materiais de antes', () => {
+    const cena = adaptarThree(malha(), { materiais: MATERIAIS });
+    expect(new Set(cena.partes.get('pneuDeBorracha').children.map((g) => g.material.roughness)).size).toBe(1);
+    expect(retrato(cena)).toEqual(retrato(malhaDeAntes()));
   });
 
   it('controle: com a região trocada (as marcações na lateral) o pneu deixa de coincidir', () => {
-    const trocado = { ...COMPOSTO, relevo: [{ ...COMPOSTO.relevo[0], regiao: { lado: 'lateral' } }, COMPOSTO.relevo[1]] };
-    expect(retrato(comComposto(trocado))).not.toEqual(retrato(adaptarThree(malha(), { materiais: MATERIAIS })));
+    const [flanco, banda] = MATERIAIS.borrachaComRelevo.relevo;
+    expect(retrato(comRelevo([{ ...flanco, regiao: { lado: 'lateral' } }, banda]))).not.toEqual(retrato(malhaDeAntes()));
   });
 
   it('só o material com relevo ganha uv e mapas; os outros seguem sem coordenada de textura', () => {

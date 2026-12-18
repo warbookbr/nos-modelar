@@ -255,6 +255,29 @@ function portaLegadaDaDescricao(valor, quem, campo) {
    do diff de aparência. */
 const PROPRIEDADES_MATERIAL = CAMPOS_DA_APARENCIA;
 
+function relevoGravado(entrada, quem, campo, composto) {
+  objeto(entrada, quem, campo);
+  chavesExatas(entrada, ['tipo', 'escala', 'intensidade', 'projecao', 'eixo', 'desenho', ...(composto ? ['regiao'] : [])], quem, campo);
+  const relevo = {
+    tipo: texto(entrada.tipo, quem, `${campo}.tipo`),
+    escala: numero(entrada.escala, quem, `${campo}.escala`),
+    intensidade: numero(entrada.intensidade, quem, `${campo}.intensidade`),
+    projecao: texto(entrada.projecao, quem, `${campo}.projecao`),
+    eixo: texto(entrada.eixo, quem, `${campo}.eixo`),
+    ...(Object.hasOwn(entrada, 'desenho') ? { desenho: texto(entrada.desenho, quem, `${campo}.desenho`) } : {}),
+  };
+  if (composto && Object.hasOwn(entrada, 'regiao')) {
+    const r = entrada.regiao;
+    objeto(r, quem, `${campo}.regiao`);
+    chavesExatas(r, ['lado', 'faixa'], quem, `${campo}.regiao`);
+    relevo.regiao = {
+      ...(Object.hasOwn(r, 'lado') ? { lado: texto(r.lado, quem, `${campo}.regiao.lado`) } : {}),
+      ...(Object.hasOwn(r, 'faixa') ? { faixa: [numero(r.faixa?.[0], quem, `${campo}.regiao.faixa[0]`), numero(r.faixa?.[1], quem, `${campo}.regiao.faixa[1]`)] } : {}),
+    };
+  }
+  return relevo;
+}
+
 function propriedadesMaterial(valor, quem, campo) {
   objeto(valor, quem, campo);
   chavesExatas(valor, PROPRIEDADES_MATERIAL, quem, campo);
@@ -263,16 +286,10 @@ function propriedadesMaterial(valor, quem, campo) {
     if (!Object.hasOwn(valor, chave)) continue;
     const entrada = valor[chave];
     if (chave === 'relevo') {
-      objeto(entrada, quem, `${campo}.relevo`);
-      chavesExatas(entrada, ['tipo', 'escala', 'intensidade', 'projecao', 'eixo', 'desenho'], quem, `${campo}.relevo`);
-      resultado.relevo = {
-        tipo: texto(entrada.tipo, quem, `${campo}.relevo.tipo`),
-        escala: numero(entrada.escala, quem, `${campo}.relevo.escala`),
-        intensidade: numero(entrada.intensidade, quem, `${campo}.relevo.intensidade`),
-        projecao: texto(entrada.projecao, quem, `${campo}.relevo.projecao`),
-        eixo: texto(entrada.eixo, quem, `${campo}.relevo.eixo`),
-        ...(Object.hasOwn(entrada, 'desenho') ? { desenho: texto(entrada.desenho, quem, `${campo}.relevo.desenho`) } : {}),
-      };
+      /* o relevo composto vem em lista, cada item com a região; o relevo simples segue como objeto */
+      resultado.relevo = Array.isArray(entrada)
+        ? entrada.map((item, i) => relevoGravado(item, quem, `${campo}.relevo[${i}]`, true))
+        : relevoGravado(entrada, quem, `${campo}.relevo`, false);
     } else if (chave === 'cor' || chave === 'mistura' || chave === 'tomDoVidro') resultado[chave] = texto(entrada, quem, `${campo}.${chave}`);
     else if (chave === 'semLuz') {
       if (typeof entrada !== 'boolean') erro(quem, `'${campo}.${chave}' precisa ser booleano.`);

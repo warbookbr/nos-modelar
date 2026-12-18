@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import validator from 'gltf-validator';
 import { ErroExportacaoGltf, exportarGltf, lerGlb } from '../src/index.js';
-import receitaDeProva, { MATERIAIS as MATERIAIS_DA_PROVA } from '../../../tools/fixtures/acervo/materiais-de-prova/receita.js';
+import receitaDeProva, { MATERIAIS as MATERIAIS_DA_PROVA, TABELA as TABELA_DA_PROVA, gerarPassos as passosDaProva } from '../../../tools/fixtures/acervo/materiais-de-prova/receita.js';
 import { executarReceita } from '../../../src/autoria/executar-receita.js';
 import { coordenadasDeTextura } from '../../../src/autoria/coordenada-de-textura.js';
 
@@ -183,6 +183,56 @@ describe('exportador glTF: relevo, flocos e coordenada de textura', () => {
     const j = exportarGltf({ neutro: cubo('m'), materiais: { m: { flocos: 0.5, relevo: { tipo: 'granulado' } } } }).json;
     expect(j.materials[0].pbrMetallicRoughness.metallicRoughnessTexture.extensions.KHR_texture_transform.scale[0]).toBeGreaterThan(0);
     expect(j.extensionsUsed).toContain('KHR_texture_transform');
+  });
+});
+
+/* O RELEVO COMPOSTO (fatia 5 do plano da ferramenta de material). A linha de base é a peça de prova como era antes de o pneu passar
+   a um material só: dois materiais, cada um com o relevo em objeto, e a escolha das faixas 0 e 4 do lathe para o flanco. Os hashes
+   abaixo foram tirados com o gerar-gltf.js de antes da mudança (commit pai deste teste); peça sem relevo em lista tem de sair com os
+   mesmos bytes. O defeito plantado muda a aspereza do flanco num centésimo e tem de mudar o hash. */
+const ANTES_DO_COMPOSTO = {
+  ...MATERIAIS_DA_PROVA,
+  borrachaComRelevo: { ...MATERIAIS_DA_PROVA.borrachaComRelevo, relevo: { tipo: 'bandaDeRodagem', escala: 15, intensidade: 0.8, desenho: 'costelas' } },
+  borrachaDoFlanco: { ...MATERIAIS_DA_PROVA.borrachaComRelevo, aspereza: 0.9, relevo: { tipo: 'flanco', escala: 6.5, intensidade: 0.9 } },
+};
+function provaDeAntes() {
+  const passos = passosDaProva(TABELA_DA_PROVA);
+  for (const faixa of [0, 4]) passos.push(['material', { sel: { origem: { op: 'lathe', id: 50, faixa } }, usa: 'borrachaDoFlanco' }]);
+  return executarReceita({ ...receitaDeProva, MATERIAIS: ANTES_DO_COMPOSTO, PASSOS: passos }).neutro;
+}
+const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
+
+describe('exportador glTF: relevo composto', () => {
+  const neutroDeAntes = provaDeAntes();
+
+  it('peça sem relevo em lista sai byte a byte igual à de antes da mudança, com e sem normais', () => {
+    expect(sha(exportarGltf({ nome: 'prova', neutro: neutroDeAntes, materiais: ANTES_DO_COMPOSTO }).bytes))
+      .toBe('d201032ab84f6ccd31fb843a4e3359954a0e8f557a0afef627520209fb6f8317');
+    expect(sha(exportarGltf({ nome: 'prova', neutro: neutroDeAntes, materiais: ANTES_DO_COMPOSTO, semNormais: true }).bytes))
+      .toBe('5da63365230c23140bd8e8fc5c18d91dfd05fc25d74eda3e18917bc5d0986fb9');
+  });
+
+  it('controle: um centésimo a mais na aspereza do flanco muda os bytes', () => {
+    const plantado = { ...ANTES_DO_COMPOSTO, borrachaDoFlanco: { ...ANTES_DO_COMPOSTO.borrachaDoFlanco, aspereza: 0.91 } };
+    expect(sha(exportarGltf({ nome: 'prova', neutro: neutroDeAntes, materiais: plantado }).bytes))
+      .not.toBe('d201032ab84f6ccd31fb843a4e3359954a0e8f557a0afef627520209fb6f8317');
+  });
+
+  it('o pneu de um material só sai com as mesmas primitivas, posições, uv e texturas que os dois materiais de antes', () => {
+    const doPneu = (r) => r.json.meshes.find((m) => m.name === 'pneuDeBorracha').primitives.map((p) => {
+      const mat = r.json.materials[p.material];
+      const png = (i) => {
+        const v = r.json.bufferViews[r.json.images[r.json.textures[i].source].bufferView];
+        return sha(r.bin.subarray(v.byteOffset, v.byteOffset + v.byteLength));
+      };
+      return {
+        pos: sha(lerAcessor(r, p.attributes.POSITION)), uv: sha(lerAcessor(r, p.attributes.TEXCOORD_0)), ind: sha(lerAcessor(r, p.indices)),
+        normal: png(mat.normalTexture.index), aspereza: png(mat.pbrMetallicRoughness.metallicRoughnessTexture.index),
+      };
+    });
+    const novo = doPneu(exportarGltf({ nome: 'prova', neutro: executarReceita(receitaDeProva).neutro, materiais: MATERIAIS_DA_PROVA }));
+    expect(novo).toHaveLength(2);
+    expect(novo).toEqual(doPneu(exportarGltf({ nome: 'prova', neutro: neutroDeAntes, materiais: ANTES_DO_COMPOSTO })));
   });
 });
 

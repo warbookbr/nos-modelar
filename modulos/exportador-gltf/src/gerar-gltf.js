@@ -4,7 +4,7 @@
 import { PNG } from 'pngjs';
 import { anguloDoCanto, chaveDoCantoLiso, fatorDaFaceLisa, normalLisaDoCanto } from '../../../procedural/nucleo/liso-por-angulo.js';
 import { normalizarMaterial, normalizarMateriais } from '../../../src/autoria/material-da-receita.js';
-import { caixaDaParte, coordenadasDeTextura, medidasDaProjecao } from '../../../src/autoria/coordenada-de-textura.js';
+import { caixaDaParte, coordenadasDeTextura, itensDaRegiao, medidasDaProjecao } from '../../../src/autoria/coordenada-de-textura.js';
 import { gerarMapaDeFlocos, gerarMapasDoRelevo, metrosPorTileDoRelevo, METROS_POR_TILE_DOS_FLOCOS } from '../../textura/src/mapas.js';
 import { srgbParaLinear } from '../../textura/src/cor.js';
 import { validarMalhaObj } from '../../exportador-obj/src/validar-malha.js';
@@ -204,6 +204,40 @@ function projecaoDoMaterial(def, posicoes, parte) {
   return { relevo: { projecao: 'caixa', eixo: 'y' }, medidas: null, metrosPorTile: METROS_POR_TILE_DOS_FLOCOS };
 }
 
+/* O RELEVO COMPOSTO (`relevo` em lista, cada item com a sua região), como no adaptador da bancada: o lote se parte em um lote por
+   item, com os triângulos das faces que a região do item pega (`itensDaRegiao`, medida na parte inteira), e cada um leva a
+   declaração com o relevo daquele item só, sem a região. As faces que nenhum item pega ficam num lote sem relevo. Os lotes saem na
+   ordem da menor face de cada um. Sem relevo em lista, a lista volta como veio e o arquivo sai byte a byte o de antes. */
+function separarRelevoComposto(lotes) {
+  if (!lotes.some((l) => Array.isArray(l.def.relevo))) return lotes;
+  const daParte = new Map();
+  for (const lote of lotes) {
+    if (!daParte.has(lote.parte)) daParte.set(lote.parte, []);
+    daParte.get(lote.parte).push(lote.posicoes);
+  }
+  const saida = [];
+  for (const lote of lotes) {
+    const lista = lote.def.relevo;
+    if (!Array.isArray(lista)) { saida.push(lote); continue; }
+    const itens = itensDaRegiao(lote.posicoes, lote.faces, lista, daParte.get(lote.parte).flat());
+    const porItem = new Map();
+    for (let t = 0; t < itens.length; t += 1) {
+      const i = itens[t];
+      let sub = porItem.get(i);
+      if (!sub) {
+        const relevo = i < 0 ? null : (({ regiao, ...r }) => r)(lista[i]);
+        sub = { ...lote, def: { ...lote.def, relevo }, posicoes: [], normais: [], cantos: [], faces: [], primeira: lote.faces[t] };
+        porItem.set(i, sub);
+      }
+      for (let k = t * 9; k < t * 9 + 9; k += 1) { sub.posicoes.push(lote.posicoes[k]); sub.normais.push(lote.normais[k]); }
+      for (let c = t * 3; c < t * 3 + 3; c += 1) sub.cantos.push(lote.cantos[c]);
+      sub.faces.push(lote.faces[t]);
+    }
+    for (const sub of [...porItem.values()].sort((a, b) => a.primeira - b.primeira)) { delete sub.primeira; saida.push(sub); }
+  }
+  return saida;
+}
+
 /**
  * @param {{nome?: string, neutro: object, materiais?: object, ambiente?: 'estudio'|'ceu'}} opcoes
  * @returns {{json: object, bin: Uint8Array, bytes: Uint8Array, diagnostico: object}}
@@ -236,7 +270,7 @@ export function gerarGltf({ nome = 'peca', neutro, materiais = {}, ambiente = 'e
     const k = `${f.parte}\u0000${nomeMaterial}\u0000${cor}`;
     let lote = lotes.get(k);
     if (!lote) {
-      lote = { parte: f.parte, nomeMaterial, def, cor, posicoes: [], normais: [], cantos: [] };
+      lote = { parte: f.parte, nomeMaterial, def, cor, posicoes: [], normais: [], cantos: [], faces: [] };
       lotes.set(k, lote);
     }
     for (const tri of f.triangulos) {
@@ -252,12 +286,14 @@ export function gerarGltf({ nome = 'peca', neutro, materiais = {}, ambiente = 'e
         lote.normais.push(...(suave ?? chapada));
         lote.cantos.push(id);
       });
+      lote.faces.push(f.id);
     }
   }
+  const listaDeLotes = separarRelevoComposto([...lotes.values()]);
 
   /* a caixa da parte inteira, para a projeção cilíndrica de duas primitivas da mesma parte coincidir */
   const posicoesDaParte = new Map();
-  for (const lote of lotes.values()) {
+  for (const lote of listaDeLotes) {
     if (!pedeMapas(lote.def)) continue;
     if (!posicoesDaParte.has(lote.parte)) posicoesDaParte.set(lote.parte, []);
     posicoesDaParte.get(lote.parte).push(lote.posicoes);
@@ -373,7 +409,7 @@ export function gerarGltf({ nome = 'peca', neutro, materiais = {}, ambiente = 'e
   };
 
   const lotesPorParte = new Map(nomesDasPartes.map((p) => [p, []]));
-  for (const lote of lotes.values()) lotesPorParte.get(lote.parte).push(lote);
+  for (const lote of listaDeLotes) lotesPorParte.get(lote.parte).push(lote);
 
   for (const parte of nomesDasPartes) {
     const primitivas = [];

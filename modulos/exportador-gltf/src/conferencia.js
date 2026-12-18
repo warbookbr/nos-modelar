@@ -83,7 +83,7 @@ export function conferirPaleta({ neutro, materiais, paleta }) {
     }
     const mapas = [];
     if (f.def.tipo === 'madeira' || f.def.tipo === 'tecido') mapas.push(`tipo '${f.def.tipo}'`);
-    if (f.def.relevo) mapas.push(`relevo '${f.def.relevo.tipo}'`);
+    if (f.def.relevo) mapas.push(`relevo ${[f.def.relevo].flat().map((r) => `'${r.tipo}'`).join(' e ')}`);
     if (f.def.flocos > 0) mapas.push('flocos');
     if (mapas.length) uma(`mapa|${f.parte}|${f.material}`, `a parte '${f.parte}', material '${f.material}', pede textura ou mapa (${mapas.join(', ')}); esperado cor lisa sem mapa`);
     const mesmaCor = paleta.filter((p) => p.cor === f.cor);

@@ -31,13 +31,12 @@ const ANTES = {
   acoPintado: {
     tipo: 'metal', acabamento: 'pintado', cor: '#6f737b', aspereza: 0.32, metalicidade: 0.85, verniz: 0.5, asperezaDoVerniz: 0.35,
   },
-  /* borracha preta fosca com o relevo da banda de rodagem */
+  /* borracha preta fosca com relevo composto: as marcações nos flancos (as faces de tampa) e a banda de rodagem no resto */
   borrachaComRelevo: {
-    tipo: 'liso', cor: '#1f1f23', aspereza: 0.92, metalicidade: 0, relevo: { tipo: 'bandaDeRodagem', escala: 15, intensidade: 0.8, desenho: 'costelas' },
-  },
-  /* os flancos do pneu: a mesma borracha (um fio mais lisa, porque o flanco não rola), com as marcações do flanco em relevo: a medida principal de 6,5 mm, textos menores genéricos, anéis, faixa serrilhada e grão fino (sem marca) */
-  borrachaDoFlanco: {
-    tipo: 'liso', cor: '#1f1f23', aspereza: 0.9, metalicidade: 0, relevo: { tipo: 'flanco', escala: 6.5, intensidade: 0.9 },
+    tipo: 'liso', cor: '#1f1f23', aspereza: 0.92, metalicidade: 0, relevo: [
+      { tipo: 'flanco', escala: 6.5, intensidade: 0.9, regiao: { lado: 'tampa' } },
+      { tipo: 'bandaDeRodagem', escala: 15, intensidade: 0.8, desenho: 'costelas' },
+    ],
   },
   /* a lente de lanterna: vermelho com verniz e a grade de prismas */
   lenteDePrismas: {
@@ -95,9 +94,9 @@ describe('biblioteca de materiais', () => {
 
   it('a descrição diz padrão, base e receita para um material que parte da biblioteca', () => {
     const neutro = executarReceita(receita).neutro;
-    const pneu = descreverPeca(neutro).materiaisEfetivos.find((m) => m.nome === 'borrachaDoFlanco');
+    const pneu = descreverPeca(neutro).materiaisEfetivos.find((m) => m.nome === 'borrachaComRelevo');
     const origem = Object.fromEntries(pneu.campos.map((c) => [c.campo, c.origem]));
-    expect(origem).toMatchObject({ tipo: 'base', metalicidade: 'base', aspereza: 'receita', cor: 'receita', relevo: 'receita', verniz: 'padrao' });
+    expect(origem).toMatchObject({ tipo: 'base', metalicidade: 'base', aspereza: 'base', cor: 'receita', relevo: 'receita', verniz: 'padrao' });
   });
 
   it('a adoção na peça de prova deixa o estado canônico da cena igual byte a byte', () => {
