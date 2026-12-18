@@ -1,6 +1,6 @@
 # Ensaio da skill `contorno-da-imagem`: a preparação
 
-Fatia 3 do plano [`2026-12-04-instrucoes-curtas.md`](../../planos/2026-12-04-instrucoes-curtas.md), em 2026-12-15, sobre a main `14b175b06`. Os ensaios não rodaram; quem conduz o plano os despacha, um agente por execução.
+Fatia 3 do plano [`2026-12-04-instrucoes-curtas.md`](../../decisoes/PLANOS-ENCERRADOS.md), em 2026-12-15, sobre a main `14b175b06`. Os ensaios não rodaram; quem conduz o plano os despacha, um agente por execução.
 
 ## A tarefa
 

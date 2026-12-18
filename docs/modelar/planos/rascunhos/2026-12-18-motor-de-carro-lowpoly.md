@@ -12,7 +12,7 @@
 
 ## Problema observado
 
-O carro low poly é objeto de estudo (skill `objeto-de-estudo`). A pessoa quer um carro de base que sirva às outras modelagens de carro low poly, e um motor que gere carros por parâmetros com nome, de modo que a IA varie números em vez de escrever geometria. Carros feitos por lataria suavizada erram porque a subdivisão arrasta a malha para longe das linhas do desenho. A técnica que evita isso faz cada volume como a interseção do perfil lateral, da seção frontal e da planta, e as faces de encontro coincidem com o desenho por construção. Este plano refaz o [rascunho cancelado do carro low poly pela interseção](../2026-12-10-carro-lowpoly-pela-interseccao.md). Um gerador antigo com essa técnica existe fora do acervo homologado; ele serve de ponto de partida e se mede de novo, sem herdar resultado antigo.
+O carro low poly é objeto de estudo (skill `objeto-de-estudo`). A pessoa quer um carro de base que sirva às outras modelagens de carro low poly, e um motor que gere carros por parâmetros com nome, de modo que a IA varie números em vez de escrever geometria. Carros feitos por lataria suavizada erram porque a subdivisão arrasta a malha para longe das linhas do desenho. A técnica que evita isso faz cada volume como a interseção do perfil lateral, da seção frontal e da planta, e as faces de encontro coincidem com o desenho por construção. Este plano refaz o [rascunho cancelado do carro low poly pela interseção](../../decisoes/PLANOS-ENCERRADOS.md). Um gerador antigo com essa técnica existe fora do acervo homologado; ele serve de ponto de partida e se mede de novo, sem herdar resultado antigo.
 
 ## Resultado
 

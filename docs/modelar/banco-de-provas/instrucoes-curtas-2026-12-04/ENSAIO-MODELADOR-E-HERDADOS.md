@@ -1,6 +1,6 @@
 # Ensaio do modelador e prova dos arquivos herdados do plano de ferramentas: preparação e resultados
 
-Fatia 6 do plano [`2026-12-04-instrucoes-curtas.md`](../../planos/2026-12-04-instrucoes-curtas.md), em 2026-12-16, sobre a main `bf979c9c9`. Os seis arquivos de instrução que o plano de ferramentas e documentação entregou a este plano foram encurtados ou mapeados nesta fatia, e este arquivo prepara o ensaio pareado do modelador e diz qual prova vale para os outros cinco. Os ensaios rodaram em 2026-12-17, um agente por execução, e os resultados estão no fim deste arquivo.
+Fatia 6 do plano [`2026-12-04-instrucoes-curtas.md`](../../decisoes/PLANOS-ENCERRADOS.md), em 2026-12-16, sobre a main `bf979c9c9`. Os seis arquivos de instrução que o plano de ferramentas e documentação entregou a este plano foram encurtados ou mapeados nesta fatia, e este arquivo prepara o ensaio pareado do modelador e diz qual prova vale para os outros cinco. Os ensaios rodaram em 2026-12-17, um agente por execução, e os resultados estão no fim deste arquivo.
 
 ## O que mudou
 

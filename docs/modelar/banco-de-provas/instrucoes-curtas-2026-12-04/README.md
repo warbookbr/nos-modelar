@@ -1,6 +1,6 @@
 # Instruções curtas: a medida de partida
 
-Banco de provas do plano [`2026-12-04-instrucoes-curtas.md`](../../planos/2026-12-04-instrucoes-curtas.md). A medida foi tirada em 2026-12-07 sobre a main `5ee4966b` por `node docs/modelar/banco-de-provas/instrucoes-curtas-2026-12-04/medir.mjs`, que grava [`medida.json`](medida.json). As palavras são contadas pelo gate `npm run instrucoes:check` (sequências separadas por espaço, cabeçalho incluído), que dá de 1% a 4% acima do `wc -w` da tabela do plano, porque o `wc` não conta o travessão e a seta soltos; os tetos do gate usam a contagem dele.
+Banco de provas do plano [`2026-12-04-instrucoes-curtas.md`](../../decisoes/PLANOS-ENCERRADOS.md). A medida foi tirada em 2026-12-07 sobre a main `5ee4966b` por `node docs/modelar/banco-de-provas/instrucoes-curtas-2026-12-04/medir.mjs`, que grava [`medida.json`](medida.json). As palavras são contadas pelo gate `npm run instrucoes:check` (sequências separadas por espaço, cabeçalho incluído), que dá de 1% a 4% acima do `wc -w` da tabela do plano, porque o `wc` não conta o travessão e a seta soltos; os tetos do gate usam a contagem dele.
 
 ## O tamanho de cada instrução
 

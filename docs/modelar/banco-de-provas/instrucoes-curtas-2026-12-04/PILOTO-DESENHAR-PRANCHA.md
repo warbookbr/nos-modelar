@@ -1,6 +1,6 @@
 # Piloto da skill `desenhar-prancha`: a preparação do ensaio pareado
 
-Fatia 2 do plano [`2026-12-04-instrucoes-curtas.md`](../../planos/2026-12-04-instrucoes-curtas.md), refeita em 2026-12-15 sobre a main `e75aef3e8`. A tarefa do ensaio é a de [`ENSAIOS.md`](ENSAIOS.md): refazer a prancha de quatro vistas do furgão realista, aprovada pela pessoa em 2026-10-31. Os ensaios ainda não rodaram; quem conduz o plano os despacha, um agente por execução.
+Fatia 2 do plano [`2026-12-04-instrucoes-curtas.md`](../../decisoes/PLANOS-ENCERRADOS.md), refeita em 2026-12-15 sobre a main `e75aef3e8`. A tarefa do ensaio é a de [`ENSAIOS.md`](ENSAIOS.md): refazer a prancha de quatro vistas do furgão realista, aprovada pela pessoa em 2026-10-31. Os ensaios ainda não rodaram; quem conduz o plano os despacha, um agente por execução.
 
 ## A linha de base do piloto anterior
 

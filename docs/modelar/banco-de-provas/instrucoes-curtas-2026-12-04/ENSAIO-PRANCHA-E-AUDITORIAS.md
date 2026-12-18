@@ -1,6 +1,6 @@
 # Ensaios das skills `prancha-dos-contornos`, `auditar-peca` e `auditar-montagem`: preparação e resultados
 
-Fatia 5 do plano [`2026-12-04-instrucoes-curtas.md`](../../planos/2026-12-04-instrucoes-curtas.md), em 2026-12-15, sobre a main `a183cb3ee`. Os ensaios rodaram em 2026-12-15, um agente por execução, e os resultados estão no fim deste arquivo. As três skills ficam num arquivo só porque as cópias de trabalho, o critério e o jeito de medir são os mesmos, e as duas auditorias usam o mesmo objeto.
+Fatia 5 do plano [`2026-12-04-instrucoes-curtas.md`](../../decisoes/PLANOS-ENCERRADOS.md), em 2026-12-15, sobre a main `a183cb3ee`. Os ensaios rodaram em 2026-12-15, um agente por execução, e os resultados estão no fim deste arquivo. As três skills ficam num arquivo só porque as cópias de trabalho, o critério e o jeito de medir são os mesmos, e as duas auditorias usam o mesmo objeto.
 
 ## O que mudou
 

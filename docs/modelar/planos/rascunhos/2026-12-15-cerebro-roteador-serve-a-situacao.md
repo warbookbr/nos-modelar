@@ -8,7 +8,7 @@
 
 **Responsável:** a definir
 
-**Repositório e base:** este repositório, depois dos planos 1 e 5 do Cérebro, medido pela bateria. Sucessor indicado na seção "Abertura do sucessor" de [instruções curtas](../2026-12-04-instrucoes-curtas.md).
+**Repositório e base:** este repositório, depois dos planos 1 e 5 do Cérebro, medido pela bateria. Sucessor indicado na seção "Abertura do sucessor" de [instruções curtas](../../decisoes/PLANOS-ENCERRADOS.md).
 
 ## Problema observado
 

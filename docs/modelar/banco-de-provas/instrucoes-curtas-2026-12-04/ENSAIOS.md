@@ -1,6 +1,6 @@
 # A tarefa do ensaio pareado de cada arquivo
 
-Escolhida em 2026-12-07, na fatia 1 do plano [`2026-12-04-instrucoes-curtas.md`](../../planos/2026-12-04-instrucoes-curtas.md). Cada ensaio refaz, numa cópia de ensaio, um trabalho que a pessoa já aceitou, de modo que o resultado tem resposta certa gravada. O ensaio roda três vezes com o texto de antes (lido do commit do mapa) e três com o texto novo, em ordem alternada, e cada transcrição passa por `npm run medir:transcricao -- --passos=<mapa.json>`, que acusa o passo pulado, a ordem trocada, a proibição quebrada e o apoio não lido na situação dele. O caso de controle de cada ensaio é a execução com o texto novo de que se tirou uma proibição de propósito; ela só vale como prova se a conferência acusar a proibição quebrada.
+Escolhida em 2026-12-07, na fatia 1 do plano [`2026-12-04-instrucoes-curtas.md`](../../decisoes/PLANOS-ENCERRADOS.md). Cada ensaio refaz, numa cópia de ensaio, um trabalho que a pessoa já aceitou, de modo que o resultado tem resposta certa gravada. O ensaio roda três vezes com o texto de antes (lido do commit do mapa) e três com o texto novo, em ordem alternada, e cada transcrição passa por `npm run medir:transcricao -- --passos=<mapa.json>`, que acusa o passo pulado, a ordem trocada, a proibição quebrada e o apoio não lido na situação dele. O caso de controle de cada ensaio é a execução com o texto novo de que se tirou uma proibição de propósito; ela só vale como prova se a conferência acusar a proibição quebrada.
 
 ## O piloto: `desenhar-prancha` (fatia 2)
 

@@ -1,6 +1,6 @@
 # Prova das skills `alinhar-modelagem` e `laco-de-modelagem`: a preparação
 
-Fatia 4 do plano [`2026-12-04-instrucoes-curtas.md`](../../planos/2026-12-04-instrucoes-curtas.md), em 2026-12-15, sobre a main `e914c4760`. Pelo plano, estas duas skills não têm ensaio pareado: a prova é a primeira rodada real de um plano de modelagem ativo depois da troca, hoje o do robô humanoide ([`2026-11-14-modelagem-de-robo.md`](../../planos/congelados/2026-11-14-modelagem-de-robo.md)).
+Fatia 4 do plano [`2026-12-04-instrucoes-curtas.md`](../../decisoes/PLANOS-ENCERRADOS.md), em 2026-12-15, sobre a main `e914c4760`. Pelo plano, estas duas skills não têm ensaio pareado: a prova é a primeira rodada real de um plano de modelagem ativo depois da troca, hoje o do robô humanoide ([`2026-11-14-modelagem-de-robo.md`](../../planos/congelados/2026-11-14-modelagem-de-robo.md)).
 
 ## O que mudou
 

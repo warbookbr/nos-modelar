@@ -8,7 +8,7 @@
 
 **Responsável:** a definir
 
-**Repositório e base:** este repositório, logo depois dos planos 1 e 6 do Cérebro, para que os planos 2, 3 e 4 já sejam medidos por ela. Reaproveita o método dos ensaios pareados de [instruções curtas](../2026-12-04-instrucoes-curtas.md) e as três tarefas com gabarito que eles já gravaram.
+**Repositório e base:** este repositório, logo depois dos planos 1 e 6 do Cérebro, para que os planos 2, 3 e 4 já sejam medidos por ela. Reaproveita o método dos ensaios pareados de [instruções curtas](../../decisoes/PLANOS-ENCERRADOS.md) e as três tarefas com gabarito que eles já gravaram.
 
 ## Problema observado
 
