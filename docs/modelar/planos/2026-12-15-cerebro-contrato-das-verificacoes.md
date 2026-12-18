@@ -1,6 +1,6 @@
 # Cérebro, plano 6: o contrato das verificações
 
-**Estado:** ativo
+**Estado:** concluído
 
 **Núcleo:** não
 
@@ -65,4 +65,6 @@ Fatia 3 feita em 2026-12-18, sem editar os testes. Cada uma das 782 verificaçõ
 
 ## Fechamento
 
-A preencher.
+Concluído em 2026-12-18. O item 1 fechou com `verificacoes:check` em 0,44 s, que reprova a verificação nova sem um dos seis campos, dizendo o campo, e a que passa do teto, dizendo o tempo e o teto, com defeito plantado nos dois casos. O item 2 fechou com os 45 gates com o cabeçalho completo, 0 pendentes entre eles, e os 782 testes antigos com a declaração gerada (126 lentos e 656 rápidos, 782 origens pelo Git). O item 3 fechou com a contagem de 782 pendentes gravada, e um envio que a leva a 783 reprova, provado no teste e na árvore real. O item 4 fecha com as conferências e a bateria inteira verdes e o CI até a main. Ficaram 19 gates sem teste de defeito plantado, listados no campo `prova` de cada um e no backlog.
+
+Devolução ao Cérebro: `docs/modelar/gerado/verificacoes.json`, o índice das verificações, e `tools/mapa/indice-das-verificacoes.mjs`, que cobra o cabeçalho de toda verificação nova.
