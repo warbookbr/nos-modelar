@@ -1,6 +1,6 @@
 # Revisão dos planos do Cérebro e do Roteador (2026-12-18)
 
-Revisão independente pedida pela pessoa, guardada como insumo dos rascunhos do [Roteador](../../planos/2026-12-15-cerebro-roteador-serve-a-situacao.md) e da [bateria de tarefas](../../planos/2026-12-15-cerebro-bateria-de-tarefas.md). Recomendação, não decisão: cada ponto se mede quando o plano dele for ativado.
+Revisão independente pedida pela pessoa, guardada como insumo dos rascunhos do [Roteador](../../planos/rascunhos/2026-12-15-cerebro-roteador-serve-a-situacao.md) e da [bateria de tarefas](../../planos/rascunhos/2026-12-15-cerebro-bateria-de-tarefas.md). Recomendação, não decisão: cada ponto se mede quando o plano dele for ativado.
 ## A ordem
 
 A bateria antes do Roteador está certa, com três ajustes. O registro do que foi servido e lido, hoje na fatia 3 do plano do Roteador, deve subir para o começo da bateria, porque a bateria e o primeiro passo do Garçom dependem dele. O plano dos eixos deve esperar o estudo de caminhos do carro, porque o eixo "rigor" é o que esse estudo mede. E o formato da tarefa da bateria precisa existir antes do estudo de caminhos, ou o carro grava desde já os números no formato de linha da bateria.

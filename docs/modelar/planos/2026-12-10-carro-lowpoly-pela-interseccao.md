@@ -2,7 +2,7 @@
 
 **Estado:** cancelado
 
-Cancelado em 2026-12-18: a pessoa fez do carro low poly um objeto de estudo em três planos, e este rascunho, preso às peças de um trabalho já concluído, foi refeito como [o motor de carro low poly](2026-12-18-motor-de-carro-lowpoly.md).
+Cancelado em 2026-12-18: a pessoa fez do carro low poly um objeto de estudo em três planos, e este rascunho, preso às peças de um trabalho já concluído, foi refeito como [o motor de carro low poly](rascunhos/2026-12-18-motor-de-carro-lowpoly.md).
 
 **Núcleo:** sim
 

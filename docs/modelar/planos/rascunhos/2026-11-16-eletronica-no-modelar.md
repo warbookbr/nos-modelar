@@ -44,11 +44,11 @@ Os dois planos se provam no braço robótico, escolhido pela pessoa em 2026-11-1
 
 - O núcleo não conhece eletrônica nem simulação. A família mora em `procedural/familias/`, a ponte em `modulos/`, como os exportadores e a textura, e o que precisar da autoria (o tipo de uma porta) entra como capacidade geral com nome geral.
 - Tudo é gerado por script e determinístico; o que é estimativa (corpo de peça, altura, massa) fica declarado como estimativa na peça e na ficha.
-- O Modelar não lê código da mecatrônica nem guarda ligação, circuito ou resultado de simulação; o que atravessa é só a ficha e o pedido. Emenda aceita pela pessoa em 2026-11-17 e aplicada na ativação do [plano das trilhas](../decisoes/PLANOS-ENCERRADOS.md), em 2026-11-23: o Modelar guarda a cópia do pedido recebido, sem editá-la, como entrada da receita da placa, e dela lê só a topologia das redes e as exigências de forma, sem circuito.
+- O Modelar não lê código da mecatrônica nem guarda ligação, circuito ou resultado de simulação; o que atravessa é só a ficha e o pedido. Emenda aceita pela pessoa em 2026-11-17 e aplicada na ativação do [plano das trilhas](../../decisoes/PLANOS-ENCERRADOS.md), em 2026-11-23: o Modelar guarda a cópia do pedido recebido, sem editá-la, como entrada da receita da placa, e dela lê só a topologia das redes e as exigências de forma, sem circuito.
 - Um pedido nunca muda forma sozinho: cumpri-lo é mudar a receita pelo fluxo da bancada, e a pessoa aprova a forma.
 - Material e cor das peças eletrônicas entram como escolha por peça na receita; paleta nova só com o plano que a pedir.
 - Imagem de terceiro (foto de componente com marca) não entra no repositório.
-- O formato salvo da montagem semântica só muda com decisão escrita da pessoa no plano que a pedir (o da ponte, se a porta elétrica precisar), com o caminho de migração das montagens já salvas, segundo [`MONTAGENS-SEMANTICAS.md`](../usar/MONTAGENS-SEMANTICAS.md).
+- O formato salvo da montagem semântica só muda com decisão escrita da pessoa no plano que a pedir (o da ponte, se a porta elétrica precisar), com o caminho de migração das montagens já salvas, segundo [`MONTAGENS-SEMANTICAS.md`](../../usar/MONTAGENS-SEMANTICAS.md).
 
 ## Incluído
 
@@ -63,11 +63,11 @@ Os dois planos se provam no braço robótico, escolhido pela pessoa em 2026-11-1
 
 ### 1. Família de componentes eletrônicos
 
-Escrito em 2026-11-16: [família de componentes eletrônicos](../decisoes/PLANOS-ENCERRADOS.md). Uma família procedural de peças eletrônicas por encapsulamento, com as medidas típicas declaradas como estimativa, e a placa como peça declarada na receita, com cada peça na própria parte para a ficha poder citá-la; vem do Eletrifica a tabela `BODIES` e `MODULES` de `modulos/pcb/render_3d.py`.
+Escrito em 2026-11-16: [família de componentes eletrônicos](../../decisoes/PLANOS-ENCERRADOS.md). Uma família procedural de peças eletrônicas por encapsulamento, com as medidas típicas declaradas como estimativa, e a placa como peça declarada na receita, com cada peça na própria parte para a ficha poder citá-la; vem do Eletrifica a tabela `BODIES` e `MODULES` de `modulos/pcb/render_3d.py`.
 
 ### 2. Ponte com a mecatrônica
 
-Escrito em 2026-11-16: [ponte com a mecatrônica](../decisoes/PLANOS-ENCERRADOS.md). A exportação da ficha do objeto (peças, identificadores, posições, massa quando houver, portas), a declaração de portas elétricas nas peças e a leitura e conferência do pedido que volta (espaço, posição, passagem), num módulo em `modulos/` e na autoria, com nome geral.
+Escrito em 2026-11-16: [ponte com a mecatrônica](../../decisoes/PLANOS-ENCERRADOS.md). A exportação da ficha do objeto (peças, identificadores, posições, massa quando houver, portas), a declaração de portas elétricas nas peças e a leitura e conferência do pedido que volta (espaço, posição, passagem), num módulo em `modulos/` e na autoria, com nome geral.
 
 ### Os planos que migraram
 

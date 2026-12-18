@@ -8,7 +8,7 @@
 
 **Responsável:** a definir
 
-**Repositório e base:** este repositório, depois dos planos 1 e 5 do Cérebro, medido pela bateria. Sucessor indicado na seção "Abertura do sucessor" de [instruções curtas](2026-12-04-instrucoes-curtas.md).
+**Repositório e base:** este repositório, depois dos planos 1 e 5 do Cérebro, medido pela bateria. Sucessor indicado na seção "Abertura do sucessor" de [instruções curtas](../2026-12-04-instrucoes-curtas.md).
 
 ## Problema observado
 
@@ -64,7 +64,7 @@ O Roteador que aprende com o histórico (a pessoa o chamou de Garçom). Cada tar
 
 As perguntas que pedem prova, servidas em momentos fixos. Para o crítico, uma vez por imagem, como as perguntas do brief e as das famílias. Para o modelador, ao terminar cada parte e antes de declarar a peça pronta, com perguntas que pedem número ou comparação e não opinião, como "qual a altura que você fez, e qual a da prancha?" e "que medida desta parte você não tirou de lugar nenhum?". A medida antes de modelar continua sendo a base: a pergunta confere que a medida foi usada.
 
-A [revisão de 2026-12-18](../banco-de-provas/cerebro-revisao-2026-12-18/README.md) trocou o bandido contextual por um Roteador de propostas sobre o sinal de leitura, com limites escritos. Por recomendação de quem conduz, a medir na ativação, cada tarefa registra o caminho seguido (roteiro completo ou atalho) e como terminou; acrescentar ao que se serve pode vir de qualquer tarefa, e cortar só vem de tarefa com roteiro completo e aprovada, com a bateria mostrando que o resultado não piora. A pessoa não valida o mecanismo: ela vê o resultado medido de cada proposta.
+A [revisão de 2026-12-18](../../banco-de-provas/cerebro-revisao-2026-12-18/README.md) trocou o bandido contextual por um Roteador de propostas sobre o sinal de leitura, com limites escritos. Por recomendação de quem conduz, a medir na ativação, cada tarefa registra o caminho seguido (roteiro completo ou atalho) e como terminou; acrescentar ao que se serve pode vir de qualquer tarefa, e cortar só vem de tarefa com roteiro completo e aprovada, com a bateria mostrando que o resultado não piora. A pessoa não valida o mecanismo: ela vê o resultado medido de cada proposta.
 
 ## Fechamento
 

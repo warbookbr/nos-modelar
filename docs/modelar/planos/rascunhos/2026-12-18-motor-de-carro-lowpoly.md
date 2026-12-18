@@ -8,11 +8,11 @@
 
 **Responsável:** a definir
 
-**Repositório e base:** este repositório, depois do plano 1 ([descrição, imagens e prancha](2026-12-18-carro-lowpoly-base-prancha.md)), cuja prancha aprovada é a entrada deste.
+**Repositório e base:** este repositório, depois do plano 1 ([descrição, imagens e prancha](../2026-12-18-carro-lowpoly-base-prancha.md)), cuja prancha aprovada é a entrada deste.
 
 ## Problema observado
 
-O carro low poly é objeto de estudo (skill `objeto-de-estudo`). A pessoa quer um carro de base que sirva às outras modelagens de carro low poly, e um motor que gere carros por parâmetros com nome, de modo que a IA varie números em vez de escrever geometria. Carros feitos por lataria suavizada erram porque a subdivisão arrasta a malha para longe das linhas do desenho. A técnica que evita isso faz cada volume como a interseção do perfil lateral, da seção frontal e da planta, e as faces de encontro coincidem com o desenho por construção. Este plano refaz o [rascunho cancelado do carro low poly pela interseção](2026-12-10-carro-lowpoly-pela-interseccao.md). Um gerador antigo com essa técnica existe fora do acervo homologado; ele serve de ponto de partida e se mede de novo, sem herdar resultado antigo.
+O carro low poly é objeto de estudo (skill `objeto-de-estudo`). A pessoa quer um carro de base que sirva às outras modelagens de carro low poly, e um motor que gere carros por parâmetros com nome, de modo que a IA varie números em vez de escrever geometria. Carros feitos por lataria suavizada erram porque a subdivisão arrasta a malha para longe das linhas do desenho. A técnica que evita isso faz cada volume como a interseção do perfil lateral, da seção frontal e da planta, e as faces de encontro coincidem com o desenho por construção. Este plano refaz o [rascunho cancelado do carro low poly pela interseção](../2026-12-10-carro-lowpoly-pela-interseccao.md). Um gerador antigo com essa técnica existe fora do acervo homologado; ele serve de ponto de partida e se mede de novo, sem herdar resultado antigo.
 
 ## Resultado
 
@@ -24,7 +24,7 @@ A pessoa pediu que o motor seja bem pensado antes. Antes de ativar, o plano fech
 
 ## Revisão de 2026-12-18
 
-A [revisão do motor](../banco-de-provas/carro-lowpoly-base-2026-12-18/REVISAO-DO-MOTOR.md) propõe o mecanismo que este plano adota como ponto de partida do planejamento com a pessoa: o carro em camadas com dono (esqueleto, corpo, estufa, ombro do arco, vidros, detalhes, rodas), cada variação escrevendo só na sua camada e provada por um teste de invariância por hash; um vocabulário só entre prancha, família e sólido; a prova 2D dos contornos da família contra a prancha antes da malha; e o armário que cresce colhendo formas de carros aprovados. Antes de ativar, resolvem-se três pendências que a revisão confirmou: o tipo `escolha` no contrato de família, a roda low poly (a `roda-pneu` tem no mínimo 96 lados) e o conferidor contra a prancha, que este plano citava e não existe no repositório.
+A [revisão do motor](../../banco-de-provas/carro-lowpoly-base-2026-12-18/REVISAO-DO-MOTOR.md) propõe o mecanismo que este plano adota como ponto de partida do planejamento com a pessoa: o carro em camadas com dono (esqueleto, corpo, estufa, ombro do arco, vidros, detalhes, rodas), cada variação escrevendo só na sua camada e provada por um teste de invariância por hash; um vocabulário só entre prancha, família e sólido; a prova 2D dos contornos da família contra a prancha antes da malha; e o armário que cresce colhendo formas de carros aprovados. Antes de ativar, resolvem-se três pendências que a revisão confirmou: o tipo `escolha` no contrato de família, a roda low poly (a `roda-pneu` tem no mínimo 96 lados) e o conferidor contra a prancha, que este plano citava e não existe no repositório.
 
 ## Filtro Agent-First
 

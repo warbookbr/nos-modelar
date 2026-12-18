@@ -12,7 +12,7 @@
 
 A pessoa perguntou, em 2026-11-25, se as famílias de robô (o atuador de junta e o elo entre juntas) dariam o visual de "hard surface": a carenagem de peças duras, com arestas chanfradas ou arredondadas, linhas de painel, entradas de ar, tampas e parafusos embutidos. A resolução não é o limite (o `lathe`, a `extrusao` e a casca pela receita saem tão densos quanto se pedir); o que falta é o acabamento.
 
-O que existe hoje, pelo [mapa de ferramentas por objeto](../pesquisas/FERRAMENTAS-POR-OBJETO.md) e pelo núcleo:
+O que existe hoje, pelo [mapa de ferramentas por objeto](../../pesquisas/FERRAMENTAS-POR-OBJETO.md) e pelo núcleo:
 
 - O arredondamento é parcial. O núcleo tem `arredondarAresta`, `arredondarCadeia`, `arredondarCanto`, `arredondarCostura` e `chamferBox`, e cada caso pede a operação certa; não há um chanfro ou arredondamento de aresta escolhida que sirva a qualquer forma, e o mapa diz isso.
 - O sulco e o rebaixo existem: `rebaixoPorContorno` (`procedural/nucleo/rebaixo-por-contorno.js`) rebaixa uma região, uma faixa em volta de um contorno ou um sulco ao longo de uma linha, numa vista, a uma profundidade, com o fundo acompanhando a superfície. Ele foi feito para a carroceria (tomadas do capô, sulco estampado) e não foi provado sobre uma casca fina, onde o sulco não pode passar da parede.

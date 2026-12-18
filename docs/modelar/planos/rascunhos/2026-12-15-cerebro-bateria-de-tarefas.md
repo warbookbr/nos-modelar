@@ -8,7 +8,7 @@
 
 **Responsável:** a definir
 
-**Repositório e base:** este repositório, logo depois dos planos 1 e 6 do Cérebro, para que os planos 2, 3 e 4 já sejam medidos por ela. Reaproveita o método dos ensaios pareados de [instruções curtas](2026-12-04-instrucoes-curtas.md) e as três tarefas com gabarito que eles já gravaram.
+**Repositório e base:** este repositório, logo depois dos planos 1 e 6 do Cérebro, para que os planos 2, 3 e 4 já sejam medidos por ela. Reaproveita o método dos ensaios pareados de [instruções curtas](../2026-12-04-instrucoes-curtas.md) e as três tarefas com gabarito que eles já gravaram.
 
 ## Problema observado
 
@@ -42,7 +42,7 @@ A bateria tem no máximo oito demandas. Uma nova entra só se outra sair ou se a
 
 ## Revisão de 2026-12-18
 
-A [revisão de 2026-12-18](../banco-de-provas/cerebro-revisao-2026-12-18/README.md) mostrou que, como escrita, a bateria pode não enxergar regressão e pode passar do teto de custo. Antes de ativar, o plano incorpora: a linha da tarefa e a colheita pela transcrição como fatia 0 (o carro low poly já grava nesse formato), a sonda de preparo como camada intermediária, uma âncora congelada por demanda ao lado da faixa móvel, o modelo gravado em cada linha, a cópia de ensaio sem o gabarito, e três defeitos plantados de tipos diferentes no lugar do gate 3.
+A [revisão de 2026-12-18](../../banco-de-provas/cerebro-revisao-2026-12-18/README.md) mostrou que, como escrita, a bateria pode não enxergar regressão e pode passar do teto de custo. Antes de ativar, o plano incorpora: a linha da tarefa e a colheita pela transcrição como fatia 0 (o carro low poly já grava nesse formato), a sonda de preparo como camada intermediária, uma âncora congelada por demanda ao lado da faixa móvel, o modelo gravado em cada linha, a cópia de ensaio sem o gabarito, e três defeitos plantados de tipos diferentes no lugar do gate 3.
 
 ## Filtro Agent-First
 

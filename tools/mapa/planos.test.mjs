@@ -23,7 +23,10 @@ function gravar(pasta, nome, estado, linhas = 4, territorio = `\`src/${nome}/\``
     ...(estado === 'ativo' && territorio !== null ? [`**Território:** ${territorio}`] : []),
   ];
   const corpo = [`# Plano`, '', `**Estado:** ${estado}`, ...cabecalho, ...Array(Math.max(0, linhas - 3 - cabecalho.length)).fill('linha')].join('\n');
-  writeFileSync(join(pasta, nome), corpo);
+  /* rascunho e pronto moram em rascunhos/ */
+  const destino = ['rascunho', 'pronto'].includes(estado) ? join(pasta, 'rascunhos') : pasta;
+  mkdirSync(destino, { recursive: true });
+  writeFileSync(join(destino, nome), corpo);
 }
 
 afterEach(() => {
@@ -188,10 +191,23 @@ describe('gate dos planos curtos', () => {
     expect(conferirPlanos({ pasta }).problemas).toEqual([]);
   });
 
-  it('recusa plano em rascunho ou pronto na raiz que o índice não liga', () => {
+  it('rascunho e pronto moram em rascunhos/, ativo na raiz, e rascunhos/ não guarda concluído', () => {
+    const pasta = ambiente('**Planos ativos:** nenhum.\n\nEm rascunho: [r](rascunhos/2026-08-02-r.md), [s](2026-08-02-s.md).\n');
+    gravar(pasta, '2026-08-02-r.md', 'rascunho');
+    expect(conferirPlanos({ pasta }).problemas).toEqual([]);
+    writeFileSync(join(pasta, '2026-08-02-s.md'), '# Plano\n\n**Estado:** rascunho\n**Núcleo:** não\n');
+    writeFileSync(join(pasta, 'rascunhos', '2026-08-02-t.md'), '# Plano\n\n**Estado:** ativo\n**Núcleo:** não\n**Território:** `src/t/`\n');
+    writeFileSync(join(pasta, 'rascunhos', '2026-08-02-u.md'), '# Plano\n\n**Estado:** concluído\n');
+    const texto = conferirPlanos({ pasta }).problemas.join('\n');
+    expect(texto).toMatch(/2026-08-02-s\.md: está em 'rascunho' fora de rascunhos\/; .*git mv 2026-08-02-s\.md rascunhos\/2026-08-02-s\.md/);
+    expect(texto).toMatch(/rascunhos\/2026-08-02-t\.md: está ativo numa subpasta; .*git mv rascunhos\/2026-08-02-t\.md 2026-08-02-t\.md/);
+    expect(texto).toMatch(/rascunhos\/2026-08-02-u\.md: está em rascunhos\/ com estado 'concluído'/);
+  });
+
+  it('recusa plano em rascunho ou pronto que o índice não liga', () => {
     const pasta = ambiente();
     gravar(pasta, '2026-08-02-esquecido.md', 'pronto');
-    expect(conferirPlanos({ pasta }).problemas.join('\n')).toMatch(/não liga o plano em 'pronto' 2026-08-02-esquecido\.md/);
+    expect(conferirPlanos({ pasta }).problemas.join('\n')).toMatch(/não liga o plano em 'pronto' rascunhos\/2026-08-02-esquecido\.md/);
   });
 
   it('recusa índice que não lista um plano ativo', () => {
@@ -366,8 +382,8 @@ describe('Cérebro 1, fatia 3: gate sem número e fechamento sem devolução, s�
   });
   it('os planos de hoje não são recusados, inclusive os quatro medidos que a regra sem corte recusaria', () => {
     const pasta = join(import.meta.dirname, '../../docs/modelar/planos');
-    const nomes = ler(pasta).filter((n) => /^\d{4}-/.test(n));
-    for (const n of ['2026-11-25-acabamento-hard-surface.md', '2026-12-04-instrucoes-curtas.md', '2026-12-17-consertos-de-ferramenta.md']) expect(nomes).toContain(n);
+    const nomes = [...ler(pasta), ...ler(join(pasta, 'rascunhos')).map((n) => `rascunhos/${n}`)].filter((n) => /^(rascunhos\/)?\d{4}-/.test(n));
+    for (const n of ['rascunhos/2026-11-25-acabamento-hard-surface.md', '2026-12-04-instrucoes-curtas.md', '2026-12-17-consertos-de-ferramenta.md']) expect(nomes).toContain(n);
     for (const n of nomes) {
       const t = readFileSync(join(pasta, n), 'utf8');
       const estado = t.match(/^\*\*Estado:\*\*\s*(.+?)\s*$/mi)?.[1]?.toLowerCase();

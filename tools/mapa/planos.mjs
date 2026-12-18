@@ -28,9 +28,13 @@ const NOME_PLANO = /^\d{4}-\d{2}-\d{2}-.+\.md$/;
  * apoiando nisso sem que ninguém tivesse decidido isso.
  *
  * Agora todas as subpastas são varridas e conferidas. O que continua valendo
- * só para a raiz é QUEM PODE ESTAR EM JOGO: `ativo`, `pronto` e `rascunho`
- * moram na raiz; subpasta guarda o que saiu de cena. */
+ * é QUEM PODE ESTAR EM JOGO e onde: `ativo` mora na raiz, e `rascunho` e
+ * `pronto` moram em `rascunhos/` (decidido pela pessoa em 2026-12-18, para a
+ * raiz mostrar só o que está em andamento). As outras subpastas guardam o que
+ * saiu de cena. O rascunho cancelado espera o encerramento em `rascunhos/`. */
 const ESTADOS_EM_JOGO = new Set(['ativo', 'pronto', 'rascunho']);
+export const PASTA_DOS_RASCUNHOS = 'rascunhos';
+const ESTADOS_DOS_RASCUNHOS = new Set(['rascunho', 'pronto', 'cancelado']);
 
 function planosDe(pasta, prefixo = '') {
   const encontrados = [];
@@ -39,7 +43,7 @@ function planosDe(pasta, prefixo = '') {
     if (entrada.isDirectory()) {
       encontrados.push(...planosDe(join(pasta, entrada.name), relativo));
     } else if (NOME_PLANO.test(entrada.name)) {
-      encontrados.push({ nome: relativo, caminho: join(pasta, entrada.name), naRaiz: prefixo === '' });
+      encontrados.push({ nome: relativo, caminho: join(pasta, entrada.name), naRaiz: prefixo === '', emRascunhos: prefixo === PASTA_DOS_RASCUNHOS });
     }
   }
   return encontrados.sort((a, b) => a.nome.localeCompare(b.nome));
@@ -240,7 +244,7 @@ export function conferirPlanos({
   if (!existsSync(indice)) return { problemas: [`índice de planos ausente: ${indice}`], planos: [], ativos: [] };
 
   const textoDe = {};
-  const planos = planosDe(pasta).map(({ nome, caminho, naRaiz }) => {
+  const planos = planosDe(pasta).map(({ nome, caminho, naRaiz, emRascunhos }) => {
     const texto = readFileSync(caminho, 'utf8');
     const linhas = contarLinhas(texto);
     const estado = texto.match(/^\*\*Estado:\*\*\s*(.+?)\s*$/mi)?.[1]?.toLowerCase();
@@ -257,18 +261,19 @@ export function conferirPlanos({
         'Volte o estado a rascunho e ative um dos planos que ele gera.',
       );
     }
-    if (!naRaiz && estado && ESTADOS_EM_JOGO.has(estado)) {
-      problemas.push(
-        `${nome}: está em subpasta com estado '${estado}'. Plano em jogo mora na raiz de planos/; ` +
-        'subpasta guarda o que saiu de cena.',
-      );
+    if (estado === 'ativo' && !naRaiz) {
+      problemas.push(`${nome}: está ativo numa subpasta; plano ativo mora na raiz de planos/ (git mv ${nome} ${nome.split('/').pop()})`);
+    } else if ((estado === 'rascunho' || estado === 'pronto') && !emRascunhos) {
+      problemas.push(`${nome}: está em '${estado}' fora de ${PASTA_DOS_RASCUNHOS}/; rascunho e pronto moram em ${PASTA_DOS_RASCUNHOS}/ (git mv ${nome} ${PASTA_DOS_RASCUNHOS}/${nome.split('/').pop()})`);
+    } else if (emRascunhos && estado && !ESTADOS_DOS_RASCUNHOS.has(estado)) {
+      problemas.push(`${nome}: está em ${PASTA_DOS_RASCUNHOS}/ com estado '${estado}'; ${PASTA_DOS_RASCUNHOS}/ guarda rascunho, pronto e o rascunho cancelado à espera de npm run planos:encerrar`);
     }
     textoDe[nome] = texto;
-    return { nome, estado, linhas, naRaiz };
+    return { nome, estado, linhas, naRaiz, emJogo: naRaiz || emRascunhos };
   });
 
   for (const plano of planos) {
-    if (!plano.naRaiz || !ESTADOS_EM_JOGO.has(plano.estado)) continue;
+    if (!plano.emJogo || !ESTADOS_EM_JOGO.has(plano.estado)) continue;
     const { problema: problemaNucleo } = problemaDoNucleo(textoDe[plano.nome]);
     if (problemaNucleo) { problemas.push(`${plano.nome}: ${problemaNucleo}`); continue; }
     const nucleo = nucleoDe(textoDe[plano.nome]);
@@ -292,7 +297,7 @@ export function conferirPlanos({
     problemas.push(`${r.nome}: o envio tirou o plano da raiz de planos/ com o último Estado gravado '${r.estado ?? 'ausente'}'; só sai plano concluído ou cancelado (npm run planos:encerrar), ou mova-o para uma subpasta`);
   }
 
-  for (const p of planos) if (p.naRaiz) problemas.push(...problemasDoCerebro(p.nome, p.estado, textoDe[p.nome], raiz));
+  for (const p of planos) if (p.emJogo) problemas.push(...problemasDoCerebro(p.nome, p.estado, textoDe[p.nome], raiz));
 
   const ativos = planos.filter((plano) => plano.estado === 'ativo');
   const comuns = ativos.filter((p) => p.nucleo !== true);
@@ -325,11 +330,11 @@ export function conferirPlanos({
     if (new Set(listados).size !== listados.length) problemas.push('README.md lista o mesmo plano ativo mais de uma vez');
   }
 
-  /* Plano em rascunho ou pronto na raiz precisa de link no índice: em 2026-11-05 quatro planos de agosto estavam
+  /* Plano em rascunho ou pronto precisa de link no índice: em 2026-11-05 quatro planos de agosto estavam
      parados na raiz sem aparecer nele, e ninguém os via. */
   const linkados = new Set([...textoIndice.matchAll(/\]\(([^)]+\.md)(?:#[^)]*)?\)/g)].map((m) => nomeDoLink(m[1])));
   for (const plano of planos) {
-    if (plano.naRaiz && (plano.estado === 'rascunho' || plano.estado === 'pronto') && !linkados.has(plano.nome)) {
+    if (plano.emJogo && (plano.estado === 'rascunho' || plano.estado === 'pronto') && !linkados.has(plano.nome.split('/').pop())) {
       problemas.push(`README.md não liga o plano em '${plano.estado}' ${plano.nome}; ligue-o no índice ou encerre-o`);
     }
   }
@@ -489,8 +494,10 @@ function regerarDossies(raiz) {
 
 export function encerrarPlano(nome, linha, { raiz = RAIZ } = {}) {
   const git = (...args) => execFileSync('git', args, { cwd: raiz, encoding: 'utf8' }).trim();
-  const plano = `docs/modelar/planos/${nome}`;
-  if (!existsSync(join(raiz, plano))) throw new Error(`${plano} não existe na raiz de planos/`);
+  /* o rascunho cancelado se encerra de dentro de rascunhos/ */
+  const naRaiz = `docs/modelar/planos/${nome}`;
+  const plano = existsSync(join(raiz, naRaiz)) ? naRaiz : `docs/modelar/planos/${PASTA_DOS_RASCUNHOS}/${nome}`;
+  if (!existsSync(join(raiz, plano))) throw new Error(`${naRaiz} não existe na raiz de planos/ nem em ${PASTA_DOS_RASCUNHOS}/`);
   if (!linha || !linha.trim()) throw new Error('falta --linha "<o que o plano entregou ou decidiu>"');
   const texto = readFileSync(join(raiz, plano), 'utf8');
   const estado = texto.match(/^\*\*Estado:\*\*\s*(.+?)\s*$/mi)?.[1]?.toLowerCase();
