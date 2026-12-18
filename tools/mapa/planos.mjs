@@ -224,7 +224,7 @@ export function conferirPlanos({
   indice = join(pasta, 'README.md'),
   raiz = RAIZ,
   /* o Git do repositório só fala da pasta real; uma pasta de teste não herda o que o envio de verdade tirou */
-  removidos = pasta === join(RAIZ, 'docs/modelar/planos') ? planosRemovidosNoEnvio(raiz) : [],
+  removidos = pasta === join(raiz, 'docs/modelar/planos') ? planosRemovidosNoEnvio(raiz) : [],
 } = {}) {
   const problemas = [];
   if (!existsSync(pasta)) return { problemas: [`pasta de planos ausente: ${pasta}`], planos: [], ativos: [] };
