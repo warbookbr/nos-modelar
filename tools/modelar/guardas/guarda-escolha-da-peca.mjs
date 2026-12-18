@@ -26,7 +26,15 @@
  * nada no repositório estivesse errado. Guarda que depende de estado local não
  * mede o repositório, mede quem a rodou. A sessão nasce da peça de prova, pela
  * mesma CLI que a bancada usa, numa pasta temporária.
- */
+ *
+ * ---
+ * defeito: peça escolhida na bancada trocada sozinha pela releitura da sessão
+ * escopo: [src/bancada]
+ * camada: ci
+ * teto: 35
+ * origem: a leitura periódica da sessão desfazia a escolha da peça, 2026-09-11
+ * prova: sem teste de defeito plantado; guarda de navegador
+ * --- */
 import { createServer } from 'node:http';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';

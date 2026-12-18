@@ -13,9 +13,9 @@
   "verificacoes": 829,
   "gates": 46,
   "testes": 783,
-  "completas": 2,
-  "pendentes": 827,
-  "gatesPendentes": 45
+  "completas": 47,
+  "pendentes": 782,
+  "gatesPendentes": 0
  },
  "verificacoes": [
   {
@@ -2711,10 +2711,23 @@
    "caminho": "tools/arquitetura/fronteira-da-bancada.mjs",
    "tipo": "gate",
    "nova": false,
-   "completo": false,
+   "completo": true,
    "comandos": [
     "bancada:fronteira:check"
-   ]
+   ],
+   "cabecalho": {
+    "defeito": "núcleo, autoria ou ferramenta da IA que importa código da bancada (src/bancada)",
+    "escopo": [
+     "procedural",
+     "src",
+     "tools",
+     "modulos"
+    ],
+    "camada": "rapido",
+    "teto": "3",
+    "origem": "a bancada vira módulo e a fronteira passa a ser cobrada, 2026-09-16",
+    "prova": "sem teste de defeito plantado"
+   }
   },
   {
    "id": "tools/arquitetura/historico-limpo.test",
@@ -2735,10 +2748,21 @@
    "caminho": "tools/arquitetura/independencia-catalogo.mjs",
    "tipo": "gate",
    "nova": false,
-   "completo": false,
+   "completo": true,
    "comandos": [
     "arquitetura:check"
-   ]
+   ],
+   "cabecalho": {
+    "defeito": "núcleo ou autoria pura que importa peça pelo caminho ou camada acima dele (src, tools, modulos)",
+    "escopo": [
+     "procedural/nucleo",
+     "src/autoria"
+    ],
+    "camada": "rapido",
+    "teto": "3",
+    "origem": "guarda de independência do catálogo, 2026-08-17",
+    "prova": "tools/arquitetura/independencia-catalogo.test.mjs, caso \"recusa import de src/ num fixture temporário\""
+   }
   },
   {
    "id": "tools/arquitetura/independencia-catalogo.test",
@@ -2759,11 +2783,22 @@
    "caminho": "tools/arquitetura/mapear-motor-procedural.mjs",
    "tipo": "gate",
    "nova": false,
-   "completo": false,
+   "completo": true,
    "comandos": [
     "arquitetura:motor",
     "arquitetura:motor:check"
-   ]
+   ],
+   "cabecalho": {
+    "defeito": "mapa estático da fachada procedural fora de dia com o motor",
+    "escopo": [
+     "procedural/nucleo",
+     "docs/modelar/gerado"
+    ],
+    "camada": "rapido",
+    "teto": "3",
+    "origem": "linha de base do motor procedural, 2026-08-18",
+    "prova": "sem teste de defeito plantado; tools/arquitetura/mapear-motor-procedural.test.mjs confere o conteúdo do mapa, sem mapa velho plantado"
+   }
   },
   {
    "id": "tools/arquitetura/mapear-motor-procedural.test",
@@ -2784,10 +2819,20 @@
    "caminho": "tools/arquitetura/nome-antigo.mjs",
    "tipo": "gate",
    "nova": false,
-   "completo": false,
+   "completo": true,
    "comandos": [
     "nome:check"
-   ]
+   ],
+   "cabecalho": {
+    "defeito": "nome antigo do projeto em arquivo rastreado ou caminho, fora das exceções declaradas",
+    "escopo": [
+     "todo arquivo rastreado"
+    ],
+    "camada": "rapido",
+    "teto": "3",
+    "origem": "renomeação para Modelar, gate nome:check, 2026-10-28",
+    "prova": "tools/arquitetura/nome-antigo.test.mjs, caso \"recusa o nome no caminho do arquivo, mesmo com o conteúdo limpo\""
+   }
   },
   {
    "id": "tools/arquitetura/nome-antigo.test",
@@ -2815,10 +2860,21 @@
    "caminho": "tools/bancadas/porteiro.mjs",
    "tipo": "gate",
    "nova": false,
-   "completo": false,
+   "completo": true,
    "comandos": [
     "porteiro"
-   ]
+   ],
+   "cabecalho": {
+    "defeito": "erro de página, tela que não fica pronta ou quadro degenerado no render real das capacidades selecionadas",
+    "escopo": [
+     "src/bancada",
+     "procedural/nucleo"
+    ],
+    "camada": "ci",
+    "teto": "72",
+    "origem": "porteiro visual, gate de render, 2026-07-18",
+    "prova": "sem teste de defeito plantado; é guarda de navegador; tools/modelar/guardas/rodar-guardas.test.mjs prova só o agregador"
+   }
   },
   {
    "id": "tools/bancadas/sem-sessao-no-pacote.test",
@@ -2958,11 +3014,22 @@
    "caminho": "tools/catalogo/gerar-catalogo-capacidades.mjs",
    "tipo": "gate",
    "nova": false,
-   "completo": false,
+   "completo": true,
    "comandos": [
     "catalogo:check",
     "catalogo:gerar"
-   ]
+   ],
+   "cabecalho": {
+    "defeito": "catálogo das operações em docs/modelar/gerado fora de dia com o registro do núcleo",
+    "escopo": [
+     "procedural/nucleo",
+     "docs/modelar/gerado"
+    ],
+    "camada": "rapido",
+    "teto": "3",
+    "origem": "catálogo procedural derivado, 2026-08-18",
+    "prova": "sem teste de defeito plantado; tools/catalogo/catalogo-extensoes.test.mjs confere o conteúdo, sem catálogo velho plantado"
+   }
   },
   {
    "id": "tools/ci/geradores-sem-pacote.test",
@@ -2976,8 +3043,19 @@
    "caminho": "tools/ci/juntar-a-main.sh",
    "tipo": "gate",
    "nova": false,
-   "completo": false,
-   "comandos": []
+   "completo": true,
+   "comandos": [],
+   "cabecalho": {
+    "defeito": "ramo verde que não chega à main quando ela andou, ou junção com conflito que envia mesmo assim",
+    "escopo": [
+     ".github/workflows/ci.yml",
+     "main"
+    ],
+    "camada": "ci",
+    "teto": "30",
+    "origem": "processo e CI fatia 3, a main andada por outra sessão, 2026-11-26",
+    "prova": "tools/ci/juntar-a-main.test.mjs, caso \"com conflito, para sem enviar nada e diz o que fazer\""
+   }
   },
   {
    "id": "tools/ci/juntar-a-main.test",
@@ -3467,20 +3545,42 @@
    "caminho": "tools/gates.mjs",
    "tipo": "gate",
    "nova": false,
-   "completo": false,
+   "completo": true,
    "comandos": [
     "gates"
-   ]
+   ],
+   "cabecalho": {
+    "defeito": "bateria que para no primeiro gate e esconde o estado dos outros, saída de falha perdida e arquivo de teste acima do teto declarado",
+    "escopo": [
+     "package.json",
+     ".github/workflows/ci.yml",
+     "tools/gates"
+    ],
+    "camada": "lento",
+    "teto": "866",
+    "origem": "gates morria no passo 2 de 17 com o estado dos outros desconhecido, 2026-09-07",
+    "prova": "tools/mapa/gates-saida-guardada.test.mjs, casos \"a linha de falha diz o caminho do arquivo\" e \"o arquivo de teste com cabeçalho completo acima do teto reprova\""
+   }
   },
   {
    "id": "tools/gates/argumentos-essenciais",
    "caminho": "tools/gates/argumentos-essenciais.mjs",
    "tipo": "gate",
    "nova": false,
-   "completo": false,
+   "completo": true,
    "comandos": [
     "essenciais:check"
-   ]
+   ],
+   "cabecalho": {
+    "defeito": "operação do núcleo sem argumento essencial declarado ou sem a recusa da ausência",
+    "escopo": [
+     "procedural/nucleo"
+    ],
+    "camada": "rapido",
+    "teto": "3",
+    "origem": "dezoito de 42 operações sem argumento obrigatório, cilindro sem raio, 2026-11-13",
+    "prova": "tools/gates/argumentos-essenciais.test.mjs, casos de recusa no passo com valor e limite"
+   }
   },
   {
    "id": "tools/gates/argumentos-essenciais.test",
@@ -3515,10 +3615,21 @@
    "caminho": "tools/gates/recusas-exercitadas.mjs",
    "tipo": "gate",
    "nova": false,
-   "completo": false,
+   "completo": true,
    "comandos": [
     "recusas:check"
-   ]
+   ],
+   "cabecalho": {
+    "defeito": "recusa de entrada das fontes vigiadas que nenhum teste cita",
+    "escopo": [
+     "procedural/nucleo",
+     "tools/mcp"
+    ],
+    "camada": "lento",
+    "teto": "21",
+    "origem": "49 recusas tiradas sem teste que reprovasse, 2026-11-14",
+    "prova": "tools/gates/recusas-exercitadas.test.mjs, caso \"a recusa nova que nenhum teste cita reprova\""
+   }
   },
   {
    "id": "tools/gates/recusas-exercitadas.test",
@@ -3553,11 +3664,23 @@
    "caminho": "tools/mapa/citacoes.mjs",
    "tipo": "gate",
    "nova": false,
-   "completo": false,
+   "completo": true,
    "comandos": [
     "docs:citacoes",
     "docs:citacoes:check"
-   ]
+   ],
+   "cabecalho": {
+    "defeito": "documento de leitura obrigatória que cita em crase arquivo ou passo de npm que não existe",
+    "escopo": [
+     "docs",
+     ".claude",
+     "CLAUDE.md"
+    ],
+    "camada": "rapido",
+    "teto": "3",
+    "origem": "vinte e duas citações mortas na leitura obrigatória, 2026-09-07",
+    "prova": "tools/mapa/citacoes.test.mjs, caso \"acusa a frase que cita uma área removida como se existisse\""
+   }
   },
   {
    "id": "tools/mapa/citacoes.test",
@@ -3571,11 +3694,21 @@
    "caminho": "tools/mapa/decisoes.mjs",
    "tipo": "gate",
    "nova": false,
-   "completo": false,
+   "completo": true,
    "comandos": [
     "decisoes:check",
     "decisoes:gerar"
-   ]
+   ],
+   "cabecalho": {
+    "defeito": "lista das decisões em vigor fora de dia com os registros, ou registro com substituição inválida",
+    "escopo": [
+     "docs/modelar/decisoes"
+    ],
+    "camada": "rapido",
+    "teto": "3",
+    "origem": "índice gerado das decisões em vigor, 2026-11-13",
+    "prova": "tools/mapa/decisoes.test.mjs, caso \"recusa a lista desatualizada e diz o comando que conserta\""
+   }
   },
   {
    "id": "tools/mapa/decisoes.test",
@@ -3596,11 +3729,22 @@
    "caminho": "tools/mapa/estrutura-docs.mjs",
    "tipo": "gate",
    "nova": false,
-   "completo": false,
+   "completo": true,
    "comandos": [
     "docs:estrutura",
     "docs:estrutura:check"
-   ]
+   ],
+   "cabecalho": {
+    "defeito": "documento de uso que cita o de desenvolvimento, que nenhuma skill cita ou porta acima do teto de linhas",
+    "escopo": [
+     "docs/modelar/usar",
+     ".claude/skills"
+    ],
+    "camada": "rapido",
+    "teto": "3",
+    "origem": "separação da documentação por quem a lê, F3, 2026-08-31",
+    "prova": "tools/mapa/estrutura-docs.test.mjs, caso \"G1 reprova documento de uso que cita documento de desenvolvimento\""
+   }
   },
   {
    "id": "tools/mapa/estrutura-docs.test",
@@ -3703,10 +3847,22 @@
    "caminho": "tools/mapa/indice-do-cerebro.mjs",
    "tipo": "gate",
    "nova": false,
-   "completo": false,
+   "completo": true,
    "comandos": [
     "cerebro:check"
-   ]
+   ],
+   "cabecalho": {
+    "defeito": "índice das Instruções fora de dia, ou skill ou agente sem citação, declaração ou campo do cabeçalho",
+    "escopo": [
+     ".claude/skills",
+     ".claude/agents",
+     "docs/modelar/gerado/indice-do-cerebro.md"
+    ],
+    "camada": "rapido",
+    "teto": "3",
+    "origem": "Cérebro plano 1, fatia 1, 2026-12-17",
+    "prova": "tools/mapa/indice-do-cerebro.test.mjs, caso \"reprova a skill sem citação nem declaração\""
+   }
   },
   {
    "id": "tools/mapa/indice-do-cerebro.test",
@@ -3720,10 +3876,21 @@
    "caminho": "tools/mapa/instrucoes-curtas.mjs",
    "tipo": "gate",
    "nova": false,
-   "completo": false,
+   "completo": true,
    "comandos": [
     "instrucoes:check"
-   ]
+   ],
+   "cabecalho": {
+    "defeito": "skill ou agente acima do teto de palavras, frase migrada sem lugar novo ou apoio sem apontamento",
+    "escopo": [
+     ".claude/skills",
+     ".claude/agents"
+    ],
+    "camada": "rapido",
+    "teto": "3",
+    "origem": "instruções curtas, fatia 1, 2026-12-07",
+    "prova": "tools/mapa/instrucoes-curtas.test.mjs, caso \"1. a frase sem entrada reprova\""
+   }
   },
   {
    "id": "tools/mapa/instrucoes-curtas.test",
@@ -3737,32 +3904,65 @@
    "caminho": "tools/mapa/leitura-obrigatoria.mjs",
    "tipo": "gate",
    "nova": false,
-   "completo": false,
+   "completo": true,
    "comandos": [
     "leitura:obrigatoria"
-   ]
+   ],
+   "cabecalho": {
+    "defeito": "roteiro que manda ler mais que o orçamento de bytes",
+    "escopo": [
+     "docs/modelar/roteiros/roteiros.json",
+     "docs",
+     ".claude"
+    ],
+    "camada": "rapido",
+    "teto": "3",
+    "origem": "119.826 bytes de leitura para criar uma peça, 2026-09-07",
+    "prova": "tools/mapa/roteiros.test.mjs, caso \"a leitura acima do orçamento, dizendo quanto passa e como cortar\""
+   }
   },
   {
    "id": "tools/mapa/links",
    "caminho": "tools/mapa/links.mjs",
    "tipo": "gate",
    "nova": false,
-   "completo": false,
+   "completo": true,
    "comandos": [
     "docs:links",
     "docs:links:check"
-   ]
+   ],
+   "cabecalho": {
+    "defeito": "menção a documento .md que não resolve, ou documento inalcançável do índice",
+    "escopo": [
+     "todo arquivo rastreado"
+    ],
+    "camada": "rapido",
+    "teto": "3",
+    "origem": "gate de referência, rodada 0 da reorganização dos documentos, 2026-07-28",
+    "prova": "sem teste de defeito plantado"
+   }
   },
   {
    "id": "tools/mapa/mapa",
    "caminho": "tools/mapa/mapa.mjs",
    "tipo": "gate",
    "nova": false,
-   "completo": false,
+   "completo": true,
    "comandos": [
     "mapa",
     "mapa:check"
-   ]
+   ],
+   "cabecalho": {
+    "defeito": "docs/MAPA.md fora de dia ou arquivo-fonte sem comentário de cabeçalho",
+    "escopo": [
+     "todo arquivo rastreado",
+     "docs/MAPA.md"
+    ],
+    "camada": "rapido",
+    "teto": "3",
+    "origem": "índice gerado do repositório com gate de frescor, D-70, 2026-07-21",
+    "prova": "sem teste de defeito plantado; tools/mapa/mapa.test.mjs confere só o uso, sem mapa velho plantado"
+   }
   },
   {
    "id": "tools/mapa/mapa.test",
@@ -3783,10 +3983,24 @@
    "caminho": "tools/mapa/mecanismos.mjs",
    "tipo": "gate",
    "nova": false,
-   "completo": false,
+   "completo": true,
    "comandos": [
     "mecanismos:check"
-   ]
+   ],
+   "cabecalho": {
+    "defeito": "pasta de mecanismo que docs/modelar/MECANISMOS.md não cita, ou dispensa que não serve mais",
+    "escopo": [
+     ".claude",
+     "modulos",
+     "procedural",
+     "tools",
+     "docs/modelar"
+    ],
+    "camada": "rapido",
+    "teto": "3",
+    "origem": "conferência da página dos mecanismos, 2026-11-13",
+    "prova": "tools/mapa/mecanismos.test.mjs, caso \"pasta nova sem linha reprova, e a mensagem diz o que fazer\""
+   }
   },
   {
    "id": "tools/mapa/mecanismos.test",
@@ -3807,12 +4021,22 @@
    "caminho": "tools/mapa/planos.mjs",
    "tipo": "gate",
    "nova": false,
-   "completo": false,
+   "completo": true,
    "comandos": [
     "planos:check",
     "planos:encerrar",
     "planos:gerar"
-   ]
+   ],
+   "cabecalho": {
+    "defeito": "planos ativos acima do limite, sem território, com território sobreposto ou campo Núcleo que não bate",
+    "escopo": [
+     "docs/modelar/planos"
+    ],
+    "camada": "rapido",
+    "teto": "3",
+    "origem": "plano mestre aposentado e limite dos planos ativos, 2026-08-02",
+    "prova": "tools/mapa/planos.test.mjs, caso \"recusa ativar plano-raiz e aceita o plano-raiz em rascunho\""
+   }
   },
   {
    "id": "tools/mapa/planos.test",
@@ -3833,10 +4057,22 @@
    "caminho": "tools/mapa/reguas-nos-gates.mjs",
    "tipo": "gate",
    "nova": false,
-   "completo": false,
+   "completo": true,
    "comandos": [
     "reguas:check"
-   ]
+   ],
+   "cabecalho": {
+    "defeito": "comando de verificação de package.json que nem a bateria nem o CI rodam",
+    "escopo": [
+     "package.json",
+     "tools/gates.mjs",
+     ".github/workflows/ci.yml"
+    ],
+    "camada": "rapido",
+    "teto": "3",
+    "origem": "régua órfã em três casos do mesmo dia, 2026-09-11",
+    "prova": "tools/mapa/reguas-nos-gates.test.mjs, caso \"REPROVA régua que não está em gate nenhum\""
+   }
   },
   {
    "id": "tools/mapa/reguas-nos-gates.test",
@@ -3871,10 +4107,21 @@
    "caminho": "tools/mapa/territorio-do-envio.mjs",
    "tipo": "gate",
    "nova": false,
-   "completo": false,
+   "completo": true,
    "comandos": [
     "territorio:check"
-   ]
+   ],
+   "cabecalho": {
+    "defeito": "arquivo mudado pelo envio fora do território dos planos ativos, sem declaração",
+    "escopo": [
+     "docs/modelar/planos",
+     "arquivos do envio"
+    ],
+    "camada": "rapido",
+    "teto": "3",
+    "origem": "processo e CI fatia 4, regra do território só em texto, 2026-11-26",
+    "prova": "tools/mapa/territorio-do-envio.test.mjs, caso \"reprova o arquivo sem dono, e a declaração do arquivo exato o libera\""
+   }
   },
   {
    "id": "tools/mapa/territorio-do-envio.test",
@@ -3888,11 +4135,21 @@
    "caminho": "tools/mapa/toc.mjs",
    "tipo": "gate",
    "nova": false,
-   "completo": false,
+   "completo": true,
    "comandos": [
     "docs:toc",
     "docs:toc:check"
-   ]
+   ],
+   "cabecalho": {
+    "defeito": "sumário entre os marcadores TOC fora de dia com os títulos do documento",
+    "escopo": [
+     "docs/oficina.md"
+    ],
+    "camada": "rapido",
+    "teto": "3",
+    "origem": "índice gerado no topo da oficina, 2026-07-21",
+    "prova": "sem teste de defeito plantado"
+   }
   },
   {
    "id": "tools/mcp/catalogo-montagens.test",
@@ -4151,14 +4408,24 @@
    "caminho": "tools/modelar/banco-de-provas.mjs",
    "tipo": "gate",
    "nova": false,
-   "completo": false,
+   "completo": true,
    "comandos": [
     "banco-de-provas",
     "banco-de-provas:check",
     "banco-de-provas:gerar",
     "banco-de-provas:registrar",
     "banco-de-provas:resumo"
-   ]
+   ],
+   "cabecalho": {
+    "defeito": "catálogo ou registro de custo do banco de provas fora de dia ou com registro mal formado",
+    "escopo": [
+     "docs/modelar/banco-de-provas"
+    ],
+    "camada": "rapido",
+    "teto": "3",
+    "origem": "banco de provas e registro de custo, T013 e T014, 2026-10-07",
+    "prova": "tools/modelar/banco-de-provas.test.mjs, caso \"formato recusa registro sem objeto ou com objeto não listado\""
+   }
   },
   {
    "id": "tools/modelar/banco-de-provas.test",
@@ -4179,11 +4446,22 @@
    "caminho": "tools/modelar/calibracao-do-critico.mjs",
    "tipo": "gate",
    "nova": false,
-   "completo": false,
+   "completo": true,
    "comandos": [
     "calibracao",
     "calibracao:check"
-   ]
+   ],
+   "cabecalho": {
+    "defeito": "conjunto de calibração do crítico desatualizado ou com julgamento, pedido ou agente que não confere",
+    "escopo": [
+     ".claude/agents/critico-visual.md",
+     "docs/modelar/calibracao"
+    ],
+    "camada": "rapido",
+    "teto": "3",
+    "origem": "conjunto de calibração do crítico, 2026-10-11",
+    "prova": "tools/modelar/calibracao-do-critico.test.mjs, caso \"o texto do agente mudou: reprova e diz o comando de propósito\""
+   }
   },
   {
    "id": "tools/modelar/calibracao-do-critico.test",
@@ -4680,11 +4958,21 @@
    "caminho": "tools/modelar/familia.mjs",
    "tipo": "gate",
    "nova": false,
-   "completo": false,
+   "completo": true,
    "comandos": [
     "familia",
     "familias:check"
-   ]
+   ],
+   "cabecalho": {
+    "defeito": "família registrada sem aprovação mecânica ou com geometria aprovada alterada",
+    "escopo": [
+     "procedural/familias"
+    ],
+    "camada": "ci",
+    "teto": "220",
+    "origem": "aprovação mecânica das famílias, 2026-10-11",
+    "prova": "tools/modelar/familia.test.mjs, caso \"reprova a família sem aprovação, a de geometria alterada (dizendo o ponto) e a pasta não registrada\""
+   }
   },
   {
    "id": "tools/modelar/familia.test",
@@ -4698,11 +4986,22 @@
    "caminho": "tools/modelar/ferramentas-por-objeto.mjs",
    "tipo": "gate",
    "nova": false,
-   "completo": false,
+   "completo": true,
    "comandos": [
     "ferramentas:check",
     "ferramentas:gerar"
-   ]
+   ],
+   "cabecalho": {
+    "defeito": "tabela de ferramentas por objeto divergente do JSON ou sem cobrir a lista de famílias",
+    "escopo": [
+     "docs/modelar/ferramentas-por-objeto.json",
+     "docs/modelar/pesquisas/FERRAMENTAS-POR-OBJETO.md"
+    ],
+    "camada": "rapido",
+    "teto": "3",
+    "origem": "documento e JSON divergentes, 2026-10-06",
+    "prova": "tools/modelar/ferramentas-por-objeto.test.mjs, caso \"recusa outro valor, dizendo a ferramenta e o que veio\""
+   }
   },
   {
    "id": "tools/modelar/ferramentas-por-objeto.test",
@@ -4800,10 +5099,20 @@
    "caminho": "tools/modelar/guardas/guarda-acervo.mjs",
    "tipo": "gate",
    "nova": false,
-   "completo": false,
+   "completo": true,
    "comandos": [
     "guarda:acervo"
-   ]
+   ],
+   "cabecalho": {
+    "defeito": "peça do acervo com contato declarado que não acontece, interseção ou parte prometida não entregue",
+    "escopo": [
+     "procedural/pecas"
+    ],
+    "camada": "ci",
+    "teto": "3",
+    "origem": "balanços da bicicleta soltos no ar sem gate que rodasse a régua, 2026-09-11",
+    "prova": "tools/modelar/guardas/guarda-acervo.test.mjs, caso \"REPROVA contato declarado que não acontece, e nomeia o par\""
+   }
   },
   {
    "id": "tools/modelar/guardas/guarda-acervo.test",
@@ -4817,120 +5126,244 @@
    "caminho": "tools/modelar/guardas/guarda-bancada-vazia.mjs",
    "tipo": "gate",
    "nova": false,
-   "completo": false,
+   "completo": true,
    "comandos": [
     "bancada:vazia:check"
-   ]
+   ],
+   "cabecalho": {
+    "defeito": "aplicação publicada que carrega receita ou escolhe peça sem catálogo",
+    "escopo": [
+     "src/bancada",
+     "bancada.html"
+    ],
+    "camada": "ci",
+    "teto": "10",
+    "origem": "gate da bancada sem catálogo, 2026-08-17",
+    "prova": "sem teste de defeito plantado; guarda de navegador"
+   }
   },
   {
    "id": "tools/modelar/guardas/guarda-camera-livre",
    "caminho": "tools/modelar/guardas/guarda-camera-livre.mjs",
    "tipo": "gate",
    "nova": false,
-   "completo": false,
+   "completo": true,
    "comandos": [
     "guarda:camera"
-   ]
+   ],
+   "cabecalho": {
+    "defeito": "órbita da bancada que não vira URL ou URL que não devolve a mesma câmera",
+    "escopo": [
+     "src/bancada"
+    ],
+    "camada": "ci",
+    "teto": "94",
+    "origem": "câmera livre reproduzível, 2026-08-02",
+    "prova": "sem teste de defeito plantado; guarda de navegador"
+   }
   },
   {
    "id": "tools/modelar/guardas/guarda-edicao-de-malha",
    "caminho": "tools/modelar/guardas/guarda-edicao-de-malha.mjs",
    "tipo": "gate",
    "nova": false,
-   "completo": false,
+   "completo": true,
    "comandos": [
     "guarda:edicao"
-   ]
+   ],
+   "cabecalho": {
+    "defeito": "modo de edição de malha ausente da tela ou que não responde ao teclado e ao movimento",
+    "escopo": [
+     "src/bancada"
+    ],
+    "camada": "ci",
+    "teto": "135",
+    "origem": "digitar o valor do movimento trocava de nível, 2026-09-15",
+    "prova": "sem teste de defeito plantado; guarda de navegador"
+   }
   },
   {
    "id": "tools/modelar/guardas/guarda-escolha-da-peca",
    "caminho": "tools/modelar/guardas/guarda-escolha-da-peca.mjs",
    "tipo": "gate",
    "nova": false,
-   "completo": false,
+   "completo": true,
    "comandos": [
     "guarda:escolha"
-   ]
+   ],
+   "cabecalho": {
+    "defeito": "peça escolhida na bancada trocada sozinha pela releitura da sessão",
+    "escopo": [
+     "src/bancada"
+    ],
+    "camada": "ci",
+    "teto": "35",
+    "origem": "a leitura periódica da sessão desfazia a escolha da peça, 2026-09-11",
+    "prova": "sem teste de defeito plantado; guarda de navegador"
+   }
   },
   {
    "id": "tools/modelar/guardas/guarda-gesto",
    "caminho": "tools/modelar/guardas/guarda-gesto.mjs",
    "tipo": "gate",
    "nova": false,
-   "completo": false,
+   "completo": true,
    "comandos": [
     "guarda:gesto"
-   ]
+   ],
+   "cabecalho": {
+    "defeito": "gesto desenhado na bancada que não sai salvo ou não chega legível ao descrever:gesto",
+    "escopo": [
+     "src/bancada",
+     "tools/modelar"
+    ],
+    "camada": "ci",
+    "teto": "16",
+    "origem": "ler o gesto e o salvamento que não existia, fatia 4, 2026-09-17",
+    "prova": "sem teste de defeito plantado; guarda de navegador"
+   }
   },
   {
    "id": "tools/modelar/guardas/guarda-inspecao-par",
    "caminho": "tools/modelar/guardas/guarda-inspecao-par.mjs",
    "tipo": "gate",
    "nova": false,
-   "completo": false,
+   "completo": true,
    "comandos": [
     "guarda:par"
-   ]
+   ],
+   "cabecalho": {
+    "defeito": "par de partes sem vista legível ou com URL que não reproduz a inspeção",
+    "escopo": [
+     "src/bancada"
+    ],
+    "camada": "ci",
+    "teto": "41",
+    "origem": "inspecionar par com câmera reproduzível, 2026-08-03",
+    "prova": "sem teste de defeito plantado; guarda de navegador"
+   }
   },
   {
    "id": "tools/modelar/guardas/guarda-junta-da-bancada",
    "caminho": "tools/modelar/guardas/guarda-junta-da-bancada.mjs",
    "tipo": "gate",
    "nova": false,
-   "completo": false,
+   "completo": true,
    "comandos": [
     "guarda:junta"
-   ]
+   ],
+   "cabecalho": {
+    "defeito": "arrasto de canto que deforma partes que não passam por ele",
+    "escopo": [
+     "src/bancada"
+    ],
+    "camada": "ci",
+    "teto": "39",
+    "origem": "o botão Juntas e o balanço que mudava os quatro, 2026-09-15",
+    "prova": "sem teste de defeito plantado; guarda de navegador"
+   }
   },
   {
    "id": "tools/modelar/guardas/guarda-portas-bancada",
    "caminho": "tools/modelar/guardas/guarda-portas-bancada.mjs",
    "tipo": "gate",
    "nova": false,
-   "completo": false,
+   "completo": true,
    "comandos": [
     "guarda:portas"
-   ]
+   ],
+   "cabecalho": {
+    "defeito": "bancada que não leva à captura as portas que a peça publica",
+    "escopo": [
+     "src/bancada"
+    ],
+    "camada": "ci",
+    "teto": "51",
+    "origem": "o painel de portas ganha a prova que nunca teve, 2026-07-31",
+    "prova": "sem teste de defeito plantado; guarda de navegador"
+   }
   },
   {
    "id": "tools/modelar/guardas/guarda-referencia-da-peca",
    "caminho": "tools/modelar/guardas/guarda-referencia-da-peca.mjs",
    "tipo": "gate",
    "nova": false,
-   "completo": false,
+   "completo": true,
    "comandos": [
     "guarda:referencia"
-   ]
+   ],
+   "cabecalho": {
+    "defeito": "imagem de referência que não chega à bancada a partir da pasta da peça",
+    "escopo": [
+     "src/bancada/referencias",
+     "procedural/pecas"
+    ],
+    "camada": "ci",
+    "teto": "35",
+    "origem": "a imagem saiu de public/ para a pasta da peça, 2026-09-11",
+    "prova": "sem teste de defeito plantado; guarda de navegador"
+   }
   },
   {
    "id": "tools/modelar/guardas/guarda-referencial",
    "caminho": "tools/modelar/guardas/guarda-referencial.mjs",
    "tipo": "gate",
    "nova": false,
-   "completo": false,
+   "completo": true,
    "comandos": [
     "guarda:referencial"
-   ]
+   ],
+   "cabecalho": {
+    "defeito": "peça do acervo em referencial diferente do comum ou apoiada abaixo do chão",
+    "escopo": [
+     "procedural/pecas"
+    ],
+    "camada": "ci",
+    "teto": "702",
+    "origem": "braço robótico que passou em tudo deitado no chão, 2026-09-21",
+    "prova": "sem teste de defeito plantado; tools/modelar/rodada-de-modelagem.test.mjs usa conferirUmaPeca só em peça certa"
+   }
   },
   {
    "id": "tools/modelar/guardas/guarda-temas-e-visoes",
    "caminho": "tools/modelar/guardas/guarda-temas-e-visoes.mjs",
    "tipo": "gate",
    "nova": false,
-   "completo": false,
+   "completo": true,
    "comandos": [
     "guarda:temas"
-   ]
+   ],
+   "cabecalho": {
+    "defeito": "visão de conferência ou tema da bancada que não muda o desenho da cena",
+    "escopo": [
+     "src/bancada"
+    ],
+    "camada": "ci",
+    "teto": "206",
+    "origem": "prova das visões e da interface, 2026-11-01",
+    "prova": "sem teste de defeito plantado; guarda de navegador"
+   }
   },
   {
    "id": "tools/modelar/guardas/guarda-tempo-do-descrever",
    "caminho": "tools/modelar/guardas/guarda-tempo-do-descrever.mjs",
    "tipo": "gate",
    "nova": false,
-   "completo": false,
+   "completo": true,
    "comandos": [
     "guarda:tempo"
-   ]
+   ],
+   "cabecalho": {
+    "defeito": "descrever da peça mais pesada, carga, execução ou imagem acima do orçamento de tempo",
+    "escopo": [
+     "procedural/nucleo",
+     "tools/modelar"
+    ],
+    "camada": "ci",
+    "teto": "694",
+    "origem": "descrever do furgão realista em 862 s, 2026-11-03",
+    "prova": "tools/modelar/guardas/guarda-tempo-do-descrever.test.mjs, caso \"reprova acima do orçamento com o tempo medido e o orçamento\""
+   }
   },
   {
    "id": "tools/modelar/guardas/guarda-tempo-do-descrever.test",
@@ -4951,10 +5384,21 @@
    "caminho": "tools/modelar/guardas/rodar-guardas.mjs",
    "tipo": "gate",
    "nova": false,
-   "completo": false,
+   "completo": true,
    "comandos": [
     "bancada:guardas"
-   ]
+   ],
+   "cabecalho": {
+    "defeito": "guarda de navegador que falha, passa do tempo ou esconde a falha de outra",
+    "escopo": [
+     "tools/modelar/guardas",
+     "tools/bancadas/porteiro.mjs"
+    ],
+    "camada": "ci",
+    "teto": "258",
+    "origem": "dez guardas com um Chromium e um servidor cada, 254 s somados, 2026-10-28",
+    "prova": "tools/modelar/guardas/rodar-guardas.test.mjs, caso \"a falha de uma guarda não esconde as outras\""
+   }
   },
   {
    "id": "tools/modelar/guardas/rodar-guardas.test",
@@ -4968,10 +5412,21 @@
    "caminho": "tools/modelar/guardas/superficie-em-funcao.mjs",
    "tipo": "gate",
    "nova": false,
-   "completo": false,
+   "completo": true,
    "comandos": [
     "superficie:check"
-   ]
+   ],
+   "cabecalho": {
+    "defeito": "receita com superfície de retalho em código sem a declaração da pessoa",
+    "escopo": [
+     "procedural/pecas",
+     "procedural/familias"
+    ],
+    "camada": "lento",
+    "teto": "32",
+    "origem": "decisão da pessoa sobre a superfície como dado, 2026-12-06",
+    "prova": "tools/modelar/guardas/superficie-em-funcao.test.mjs, caso \"defeito plantado: a receita nova com superfície em função reprova sem a declaração da pessoa\""
+   }
   },
   {
    "id": "tools/modelar/guardas/superficie-em-funcao.test",
@@ -5293,10 +5748,20 @@
    "caminho": "tools/modelar/origens-check.mjs",
    "tipo": "gate",
    "nova": false,
-   "completo": false,
+   "completo": true,
    "comandos": [
     "origens:check"
-   ]
+   ],
+   "cabecalho": {
+    "defeito": "receita que declara a origem de parte dos números e não de todos",
+    "escopo": [
+     "procedural/pecas"
+    ],
+    "camada": "lento",
+    "teto": "22",
+    "origem": "rodada de absorção e a deriva de parâmetro, 2026-09-15",
+    "prova": "sem teste de defeito plantado"
+   }
   },
   {
    "id": "tools/modelar/papeis-do-laco.test",
@@ -5961,10 +6426,22 @@
    "caminho": "tools/reguas-de-texto/reguas-de-texto.mjs",
    "tipo": "gate",
    "nova": false,
-   "completo": false,
+   "completo": true,
    "comandos": [
     "reguas:texto:check"
-   ]
+   ],
+   "cabecalho": {
+    "defeito": "negrito no meio do texto ou nome de objeto no núcleo acima da linha de base",
+    "escopo": [
+     "docs",
+     ".claude",
+     "procedural/nucleo"
+    ],
+    "camada": "rapido",
+    "teto": "3",
+    "origem": "regras de texto que viviam só no contrato, 2026-11-26",
+    "prova": "tools/reguas-de-texto/reguas-de-texto.test.mjs, caso \"reprova a conta que sobe e o arquivo novo com contagem, e aceita a que desce\""
+   }
   },
   {
    "id": "tools/reguas-de-texto/reguas-de-texto.test",
@@ -5978,11 +6455,21 @@
    "caminho": "tools/testes-lentos.mjs",
    "tipo": "gate",
    "nova": false,
-   "completo": false,
+   "completo": true,
    "comandos": [
     "test:lentos",
     "test:rapidos"
-   ]
+   ],
+   "cabecalho": {
+    "defeito": "teste rápido acima do teto de 12 s fora da lista dos lentos, ou lento que não roda no CI",
+    "escopo": [
+     "todo arquivo de teste"
+    ],
+    "camada": "lento",
+    "teto": "665",
+    "origem": "a suíte levava 18 minutos, 59 arquivos acima de 5 s, 2026-10-16",
+    "prova": "tools/testes-lentos.test.mjs, caso \"o teto reprova o rápido que passa dele e ignora o que já está na lista dos lentos\""
+   }
   },
   {
    "id": "tools/testes-lentos.test",

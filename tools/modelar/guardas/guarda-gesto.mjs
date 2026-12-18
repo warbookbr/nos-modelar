@@ -19,7 +19,15 @@
  *
  * Precisa de navegador, por isso não entra em `npm test`; entra nos gates e no
  * `ci.yml`.
- */
+ *
+ * ---
+ * defeito: gesto desenhado na bancada que não sai salvo ou não chega legível ao descrever:gesto
+ * escopo: [src/bancada, tools/modelar]
+ * camada: ci
+ * teto: 16
+ * origem: ler o gesto e o salvamento que não existia, fatia 4, 2026-09-17
+ * prova: sem teste de defeito plantado; guarda de navegador
+ * --- */
 import { createServer } from 'node:http';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync } from 'node:fs';

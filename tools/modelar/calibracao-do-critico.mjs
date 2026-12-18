@@ -36,7 +36,15 @@
  *   npm run calibracao -- registrar <id> --arquivo=<resposta do crítico> --modelo=<modelo que julgou>
  *   npm run calibracao -- resumo                         a pontuação por caso e a do conjunto
  *   npm run calibracao -- recalibrar --de-proposito      apaga os julgamentos e grava o agente e o modelo de agora, para julgar tudo de novo
- */
+ *
+ * ---
+ * defeito: conjunto de calibração do crítico desatualizado ou com julgamento, pedido ou agente que não confere
+ * escopo: [.claude/agents/critico-visual.md, docs/modelar/calibracao]
+ * camada: rapido
+ * teto: 3
+ * origem: conjunto de calibração do crítico, 2026-10-11
+ * prova: tools/modelar/calibracao-do-critico.test.mjs, caso "o texto do agente mudou: reprova e diz o comando de propósito"
+ * --- */
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { semCamposDoIndice } from '../mapa/instrucoes-curtas.mjs';

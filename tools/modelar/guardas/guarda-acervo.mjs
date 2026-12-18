@@ -16,7 +16,15 @@
  * plano nenhum; mas peça que entra no acervo sem dizer antes que partes promete
  * volta a ter ausência invisível, que foi como um pneu saiu maciço sem nada
  * acusar.
- */
+ *
+ * ---
+ * defeito: peça do acervo com contato declarado que não acontece, interseção ou parte prometida não entregue
+ * escopo: [procedural/pecas]
+ * camada: ci
+ * teto: 3
+ * origem: balanços da bicicleta soltos no ar sem gate que rodasse a régua, 2026-09-11
+ * prova: tools/modelar/guardas/guarda-acervo.test.mjs, caso "REPROVA contato declarado que não acontece, e nomeia o par"
+ * --- */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { processosDaMaquina } from '../../processos-da-maquina.mjs';
 import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';

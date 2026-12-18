@@ -17,7 +17,15 @@
  * obedece a citação morta procura, não acha, e tem de decidir sozinha se o erro
  * é dela ou do texto — e é justamente a sessão nova, sem histórico, que menos
  * consegue decidir isso.
- */
+ *
+ * ---
+ * defeito: documento de leitura obrigatória que cita em crase arquivo ou passo de npm que não existe
+ * escopo: [docs, .claude, CLAUDE.md]
+ * camada: rapido
+ * teto: 3
+ * origem: vinte e duas citações mortas na leitura obrigatória, 2026-09-07
+ * prova: tools/mapa/citacoes.test.mjs, caso "acusa a frase que cita uma área removida como se existisse"
+ * --- */
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';

@@ -1,5 +1,14 @@
 #!/usr/bin/env node
-/* guarda-camera-livre.mjs — prova real: uma órbita da bancada vira URL e a URL volta igual. */
+/* guarda-camera-livre.mjs — prova real: uma órbita da bancada vira URL e a URL volta igual.
+ *
+ * ---
+ * defeito: órbita da bancada que não vira URL ou URL que não devolve a mesma câmera
+ * escopo: [src/bancada]
+ * camada: ci
+ * teto: 94
+ * origem: câmera livre reproduzível, 2026-08-02
+ * prova: sem teste de defeito plantado; guarda de navegador
+ * --- */
 import { existsSync, mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';

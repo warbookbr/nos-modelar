@@ -19,7 +19,15 @@
  *   G5 — as portas têm teto de linhas. Porta que cresce deixa de ser porta e
  *        vira o catálogo que a reorganização veio desfazer: o INDEX já chegou
  *        a 635 linhas apontando para 158 documentos.
- */
+ *
+ * ---
+ * defeito: documento de uso que cita o de desenvolvimento, que nenhuma skill cita ou porta acima do teto de linhas
+ * escopo: [docs/modelar/usar, .claude/skills]
+ * camada: rapido
+ * teto: 3
+ * origem: separação da documentação por quem a lê, F3, 2026-08-31
+ * prova: tools/mapa/estrutura-docs.test.mjs, caso "G1 reprova documento de uso que cita documento de desenvolvimento"
+ * --- */
 import { execFileSync } from 'node:child_process';
 import { readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';

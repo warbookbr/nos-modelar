@@ -19,7 +19,15 @@
  *
  * Precisa de navegador, por isso não entra em `npm test`; entra nos gates e no
  * `ci.yml`.
- */
+ *
+ * ---
+ * defeito: arrasto de canto que deforma partes que não passam por ele
+ * escopo: [src/bancada]
+ * camada: ci
+ * teto: 39
+ * origem: o botão Juntas e o balanço que mudava os quatro, 2026-09-15
+ * prova: sem teste de defeito plantado; guarda de navegador
+ * --- */
 import { createServer } from 'node:http';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, extname, join, resolve } from 'node:path';

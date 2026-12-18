@@ -8,7 +8,15 @@
  *
  *   npm run decisoes:gerar   regrava a lista no README.md de decisoes/
  *   npm run decisoes:check   reprova formato inválido e lista desatualizada
- */
+ *
+ * ---
+ * defeito: lista das decisões em vigor fora de dia com os registros, ou registro com substituição inválida
+ * escopo: [docs/modelar/decisoes]
+ * camada: rapido
+ * teto: 3
+ * origem: índice gerado das decisões em vigor, 2026-11-13
+ * prova: tools/mapa/decisoes.test.mjs, caso "recusa a lista desatualizada e diz o comando que conserta"
+ * --- */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';

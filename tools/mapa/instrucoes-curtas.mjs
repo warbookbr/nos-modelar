@@ -21,7 +21,15 @@
  *
  * Uso: npm run instrucoes:check            (confere tudo)
  *      npm run instrucoes:check -- --medir (lista as palavras de cada arquivo do escopo contra o teto)
- */
+ *
+ * ---
+ * defeito: skill ou agente acima do teto de palavras, frase migrada sem lugar novo ou apoio sem apontamento
+ * escopo: [.claude/skills, .claude/agents]
+ * camada: rapido
+ * teto: 3
+ * origem: instruções curtas, fatia 1, 2026-12-07
+ * prova: tools/mapa/instrucoes-curtas.test.mjs, caso "1. a frase sem entrada reprova"
+ * --- */
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';

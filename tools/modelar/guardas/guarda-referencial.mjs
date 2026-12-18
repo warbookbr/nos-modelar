@@ -26,7 +26,15 @@
  * legitimamente flutua — o quadro da bicicleta começa a 296 mm do solo, já que
  * quem toca o chão são as rodas, que são outra peça. Afundar, porém, nenhuma
  * peça do acervo tem motivo para fazer.
- */
+ *
+ * ---
+ * defeito: peça do acervo em referencial diferente do comum ou apoiada abaixo do chão
+ * escopo: [procedural/pecas]
+ * camada: ci
+ * teto: 702
+ * origem: braço robótico que passou em tudo deitado no chão, 2026-09-21
+ * prova: sem teste de defeito plantado; tools/modelar/rodada-de-modelagem.test.mjs usa conferirUmaPeca só em peça certa
+ * --- */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';

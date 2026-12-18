@@ -4,7 +4,15 @@
  * permitido no adaptador que recebeu essa responsabilidade; não é permitido
  * no núcleo nem no serviço puro de execução. Também confere a fronteira do próprio núcleo: `procedural/nucleo/` não
  * importa `src/`, `tools/`, `modulos/` nem as camadas de `procedural/` acima dele (veja `verificarFronteiraDoNucleo`).
- */
+ *
+ * ---
+ * defeito: núcleo ou autoria pura que importa peça pelo caminho ou camada acima dele (src, tools, modulos)
+ * escopo: [procedural/nucleo, src/autoria]
+ * camada: rapido
+ * teto: 3
+ * origem: guarda de independência do catálogo, 2026-08-17
+ * prova: tools/arquitetura/independencia-catalogo.test.mjs, caso "recusa import de src/ num fixture temporário"
+ * --- */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';

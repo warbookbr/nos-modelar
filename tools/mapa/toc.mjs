@@ -5,7 +5,16 @@
    apodrece — `npm run docs:toc` refaz, `docs:toc:check` (CI) falha se estiver
    velho. Default: docs/oficina.md; passe outro .md como argumento pra reusar.
    Âncoras no estilo do GitHub (minúsculas, tira pontuação, espaço→hífen, dedup
-   global). Zero dependências — só fs. */
+   global). Zero dependências — só fs.
+ *
+ * ---
+ * defeito: sumário entre os marcadores TOC fora de dia com os títulos do documento
+ * escopo: [docs/oficina.md]
+ * camada: rapido
+ * teto: 3
+ * origem: índice gerado no topo da oficina, 2026-07-21
+ * prova: sem teste de defeito plantado
+ * --- */
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';

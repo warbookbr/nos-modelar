@@ -18,7 +18,15 @@
  * uma linha escrita à mão na lista abaixo, com motivo — do mesmo jeito que as
  * allowlists de links e de estrutura fazem. Exceção barata vira regra, e regra
  * que não custa nada não segura nada.
- */
+ *
+ * ---
+ * defeito: comando de verificação de package.json que nem a bateria nem o CI rodam
+ * escopo: [package.json, tools/gates.mjs, .github/workflows/ci.yml]
+ * camada: rapido
+ * teto: 3
+ * origem: régua órfã em três casos do mesmo dia, 2026-09-11
+ * prova: tools/mapa/reguas-nos-gates.test.mjs, caso "REPROVA régua que não está em gate nenhum"
+ * --- */
 import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';

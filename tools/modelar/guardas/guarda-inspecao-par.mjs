@@ -1,5 +1,14 @@
 #!/usr/bin/env node
-/* guarda-inspecao-par.mjs — prova real de que duas partes recebem vista legível e URL reproduzível. */
+/* guarda-inspecao-par.mjs — prova real de que duas partes recebem vista legível e URL reproduzível.
+ *
+ * ---
+ * defeito: par de partes sem vista legível ou com URL que não reproduz a inspeção
+ * escopo: [src/bancada]
+ * camada: ci
+ * teto: 41
+ * origem: inspecionar par com câmera reproduzível, 2026-08-03
+ * prova: sem teste de defeito plantado; guarda de navegador
+ * --- */
 import { existsSync, mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';

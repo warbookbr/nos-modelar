@@ -51,6 +51,15 @@ describe('indice-das-verificacoes', () => {
     expect(r.falhas).toEqual([`${COMPLETA}: tempo guardado 4.0 s passa do teto declarado 2 s`]);
   });
 
+  it('o script de shell traz o cabeçalho nas linhas `#` do topo', () => {
+    const c = cabecalhoDaVerificacao(ler('completa.sh'));
+    expect(CAMPOS.filter((k) => !(k in c))).toEqual([]);
+    expect(rodar(['completa.sh']).falhas).toEqual([]);
+    const sem = ler('completa.sh').replace(/^# prova:.*\n/m, '');
+    expect(classificar({ verificacoes: [{ caminho: 'x.sh', tipo: 'gate' }], antigas: new Set(), ler: () => sem }).falhas)
+      .toEqual(['x.sh: verificação nova com cabeçalho sem prova']);
+  });
+
   it('a verificação antiga sem cabeçalho fica pendente e não reprova', () => {
     const r = classificar({ verificacoes: [{ caminho: 'sem-prova.mjs', tipo: 'gate' }], antigas: new Set(['sem-prova.mjs']), ler });
     expect(r.falhas).toEqual([]);
@@ -63,6 +72,7 @@ describe('indice-das-verificacoes', () => {
     expect(performance.now() - t).toBeLessThan(3000);
     expect(r.falhas).toEqual([]);
     expect(r.contagem.gates).toBeGreaterThanOrEqual(46);
+    expect(r.contagem.gatesPendentes).toBe(0);
     expect(r.linhas.find((l) => l.caminho === 'tools/mapa/indice-das-verificacoes.mjs').completo).toBe(true);
   });
 });

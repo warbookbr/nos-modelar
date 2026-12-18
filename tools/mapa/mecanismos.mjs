@@ -8,7 +8,16 @@
  * a visão geral.
  *
  *   node tools/mapa/mecanismos.mjs --check
- *   node tools/mapa/mecanismos.mjs --ajuda */
+ *   node tools/mapa/mecanismos.mjs --ajuda
+ *
+ * ---
+ * defeito: pasta de mecanismo que docs/modelar/MECANISMOS.md não cita, ou dispensa que não serve mais
+ * escopo: [.claude, modulos, procedural, tools, docs/modelar]
+ * camada: rapido
+ * teto: 3
+ * origem: conferência da página dos mecanismos, 2026-11-13
+ * prova: tools/mapa/mecanismos.test.mjs, caso "pasta nova sem linha reprova, e a mensagem diz o que fazer"
+ * --- */
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';

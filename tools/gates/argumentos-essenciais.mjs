@@ -8,7 +8,16 @@
  *   3. o exemplo oficial de uma operação com essenciais é recusado por eles;
  *   4. tirar do exemplo um essencial (todas as alternativas dele) não é recusado, citando o campo, ou um campo positivo valendo 0 ou -1
  *      não é recusado citando o valor.
- * Uso: `node tools/gates/argumentos-essenciais.mjs`; sai com 1 e lista cada falha. */
+ * Uso: `node tools/gates/argumentos-essenciais.mjs`; sai com 1 e lista cada falha.
+ *
+ * ---
+ * defeito: operação do núcleo sem argumento essencial declarado ou sem a recusa da ausência
+ * escopo: [procedural/nucleo]
+ * camada: rapido
+ * teto: 3
+ * origem: dezoito de 42 operações sem argumento obrigatório, cilindro sem raio, 2026-11-13
+ * prova: tools/gates/argumentos-essenciais.test.mjs, casos de recusa no passo com valor e limite
+ * --- */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';

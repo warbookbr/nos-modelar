@@ -39,11 +39,15 @@ export const CAMADAS = ['rapido', 'lento', 'ci'];
 export const E_TESTE = /\.test\.(m?js|ts)$/;
 const ordem = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 
-/** O bloco `---` do primeiro comentário do arquivo, como objeto, ou null. */
+/** O bloco `---` do primeiro comentário do arquivo, como objeto, ou null. No script de shell (que abre com `#` depois da linha `#!`), o comentário é o
+ *  bloco de linhas `#` do topo, porque um dos gates registrados (`tools/ci/juntar-a-main.sh`) é shell. */
 export function cabecalhoDaVerificacao(texto) {
-  const m = /\/\*([\s\S]*?)\*\//.exec(texto);
-  if (!m) return null;
-  const linhas = m[1].split(/\r?\n/).map((l) => l.replace(/^\s*\*\s?/, '').trimEnd());
+  const semShebang = texto.replace(/^#!.*(\r?\n|$)/, '');
+  const corpo = semShebang.startsWith('#')
+    ? (/^(#.*(\r?\n|$))+/.exec(semShebang)?.[0] ?? '').split(/\r?\n/).map((l) => l.replace(/^#\s?/, '')).join('\n')
+    : /\/\*([\s\S]*?)\*\//.exec(semShebang)?.[1];
+  if (corpo == null) return null;
+  const linhas = corpo.split(/\r?\n/).map((l) => l.replace(/^\s*\*\s?/, '').trimEnd());
   const i = linhas.findIndex((l) => l.trim() === '---');
   if (i < 0) return null;
   const j = linhas.findIndex((l, k) => k > i && /^---/.test(l.trim()));

@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:f
 import { spawnSync } from 'node:child_process';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { guardarSaidaDoGate, linhaDeFalha } from '../gates.mjs';
+import { estourosDoTeto, guardarSaidaDoGate, linhaDeFalha } from '../gates.mjs';
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -58,5 +58,23 @@ describe('saída de gate que falha', () => {
     expect(existsSync(join(area, 'tmp'))).toBe(false);
     const caminho = guardarSaidaDoGate('porteiro', 'x', 1, area);
     expect(readFileSync(caminho, 'utf8')).toBe('x');
+  });
+});
+
+/* Plano Cérebro 6, fatia 2: o teto declarado no cabeçalho completo da verificação reprova, e o arquivo sem cabeçalho só tem o aviso. */
+describe('o teto declarado da verificação reprova a bateria', () => {
+  const verificacoes = [
+    { caminho: 'a.test.mjs', completo: true, cabecalho: { teto: '2' } },
+    { caminho: 'b.test.mjs', completo: true, cabecalho: { teto: '10' } },
+    { caminho: 'c.test.mjs', completo: false },
+  ];
+
+  it('o arquivo de teste com cabeçalho completo acima do teto reprova, dizendo o tempo e o teto', () => {
+    const r = estourosDoTeto([{ arquivo: 'a.test.mjs', ms: 4_000 }, { arquivo: 'b.test.mjs', ms: 9_000 }], verificacoes);
+    expect(r).toEqual(['a.test.mjs: 4.0 s passa do teto declarado de 2 s']);
+  });
+
+  it('dentro do teto, ou sem cabeçalho completo, não reprova', () => {
+    expect(estourosDoTeto([{ arquivo: 'a.test.mjs', ms: 1_900 }, { arquivo: 'c.test.mjs', ms: 999_000 }], verificacoes)).toEqual([]);
   });
 });

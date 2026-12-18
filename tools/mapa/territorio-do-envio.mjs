@@ -11,7 +11,16 @@
  *
  * Uso: npm run territorio:check [-- --base=<ref>]   (padrão origin/main; sem a ref, avisa e passa fora do CI, e reprova no CI ou
  *                                                    com --base explícito)
- *      --ajuda                                       mostra esta ajuda */
+ *      --ajuda                                       mostra esta ajuda
+ *
+ * ---
+ * defeito: arquivo mudado pelo envio fora do território dos planos ativos, sem declaração
+ * escopo: [docs/modelar/planos, arquivos do envio]
+ * camada: rapido
+ * teto: 3
+ * origem: processo e CI fatia 4, regra do território só em texto, 2026-11-26
+ * prova: tools/mapa/territorio-do-envio.test.mjs, caso "reprova o arquivo sem dono, e a declaração do arquivo exato o libera"
+ * --- */
 import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';

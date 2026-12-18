@@ -3,6 +3,15 @@
 # junta a main ao ramo num commit só, refaz os gerados, envia o ramo e dispara o CI de novo, até três vezes; com conflito, para.
 # Uso: RAMO=<ramo> tools/ci/juntar-a-main.sh, num clone com o remoto `origin`; `gh` dispara o CI. O teste troca o `gh` por um
 # falso e os geradores por GERADORES=<comando> (o repositório de teste não tem os de verdade).
+#
+# ---
+# defeito: ramo verde que não chega à main quando ela andou, ou junção com conflito que envia mesmo assim
+# escopo: [.github/workflows/ci.yml, main]
+# camada: ci
+# teto: 30
+# origem: processo e CI fatia 3, a main andada por outra sessão, 2026-11-26
+# prova: tools/ci/juntar-a-main.test.mjs, caso "com conflito, para sem enviar nada e diz o que fazer"
+# ---
 set -euo pipefail
 
 resumo() { echo "$1"; if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then echo "$1" >> "$GITHUB_STEP_SUMMARY"; fi; }

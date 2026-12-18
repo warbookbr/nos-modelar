@@ -14,7 +14,16 @@
  *
  * EXCEÇÕES. A recusa sem entrada que a alcance (defesa que outra recusa mais cedo já cobre) entra em `SEM_ENTRADA_QUE_ALCANCE`, com o
  * motivo escrito; a exceção que deixa de fazer falta (a recusa já tem teste) também falha, para a lista não envelhecer.
- * Uso: `node tools/gates/recusas-exercitadas.mjs`; sai com 1 e lista cada recusa sem teste. */
+ * Uso: `node tools/gates/recusas-exercitadas.mjs`; sai com 1 e lista cada recusa sem teste.
+ *
+ * ---
+ * defeito: recusa de entrada das fontes vigiadas que nenhum teste cita
+ * escopo: [procedural/nucleo, tools/mcp]
+ * camada: lento
+ * teto: 21
+ * origem: 49 recusas tiradas sem teste que reprovasse, 2026-11-14
+ * prova: tools/gates/recusas-exercitadas.test.mjs, caso "a recusa nova que nenhum teste cita reprova"
+ * --- */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';

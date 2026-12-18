@@ -3,7 +3,15 @@
    nem publica o acervo de `pecas/`: a lista abaixo é a seleção de capacidades
    que precisa de navegador real. Conteúdo homologado, quando existir, ganha
    gate próprio e não entra aqui por acidente.
- */
+ *
+ * ---
+ * defeito: erro de página, tela que não fica pronta ou quadro degenerado no render real das capacidades selecionadas
+ * escopo: [src/bancada, procedural/nucleo]
+ * camada: ci
+ * teto: 72
+ * origem: porteiro visual, gate de render, 2026-07-18
+ * prova: sem teste de defeito plantado; é guarda de navegador; tools/modelar/guardas/rodar-guardas.test.mjs prova só o agregador
+ * --- */
 import { pathToFileURL } from 'node:url';
 import { existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';

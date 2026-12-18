@@ -1,6 +1,15 @@
 /* planos.mjs — confere que os planos ativos são no máximo seis comuns e nove com os de núcleo, cada um com território
    declarado e sem sobreposição, que o campo Núcleo bate com o território, e que nenhum plano executivo ultrapassa o limite
-   curto acordado. */
+   curto acordado.
+ *
+ * ---
+ * defeito: planos ativos acima do limite, sem território, com território sobreposto ou campo Núcleo que não bate
+ * escopo: [docs/modelar/planos]
+ * camada: rapido
+ * teto: 3
+ * origem: plano mestre aposentado e limite dos planos ativos, 2026-08-02
+ * prova: tools/mapa/planos.test.mjs, caso "recusa ativar plano-raiz e aceita o plano-raiz em rascunho"
+ * --- */
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, sep } from 'node:path';

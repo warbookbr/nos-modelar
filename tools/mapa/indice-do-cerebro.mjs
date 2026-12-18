@@ -8,7 +8,16 @@
  * conta) com o corpo que os aponta, e as duas instruções avulsas: as regras comuns dos agentes e a instrução do servidor MCP.
  *
  *   node tools/mapa/indice-do-cerebro.mjs --gerar    regrava a página
- *   node tools/mapa/indice-do-cerebro.mjs --check    reprova a página velha e o nó fora */
+ *   node tools/mapa/indice-do-cerebro.mjs --check    reprova a página velha e o nó fora
+ *
+ * ---
+ * defeito: índice das Instruções fora de dia, ou skill ou agente sem citação, declaração ou campo do cabeçalho
+ * escopo: [.claude/skills, .claude/agents, docs/modelar/gerado/indice-do-cerebro.md]
+ * camada: rapido
+ * teto: 3
+ * origem: Cérebro plano 1, fatia 1, 2026-12-17
+ * prova: tools/mapa/indice-do-cerebro.test.mjs, caso "reprova a skill sem citação nem declaração"
+ * --- */
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

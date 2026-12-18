@@ -22,7 +22,16 @@
  *
  *   npm run bancada:guardas                          todas
  *   npm run bancada:guardas -- --so=guarda:camera    só as nomeadas, separadas por vírgula
- *   npm run bancada:guardas -- --faixas=1            uma de cada vez (o padrão são duas) */
+ *   npm run bancada:guardas -- --faixas=1            uma de cada vez (o padrão são duas)
+ *
+ * ---
+ * defeito: guarda de navegador que falha, passa do tempo ou esconde a falha de outra
+ * escopo: [tools/modelar/guardas, tools/bancadas/porteiro.mjs]
+ * camada: ci
+ * teto: 258
+ * origem: dez guardas com um Chromium e um servidor cada, 254 s somados, 2026-10-28
+ * prova: tools/modelar/guardas/rodar-guardas.test.mjs, caso "a falha de uma guarda não esconde as outras"
+ * --- */
 import { spawn } from 'node:child_process';
 import { existsSync, renameSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';

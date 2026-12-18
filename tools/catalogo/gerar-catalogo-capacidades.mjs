@@ -1,5 +1,14 @@
 #!/usr/bin/env node
-/* Gera projeções publicáveis. O motor permanece puro; somente esta borda lê e escreve disco. */
+/* Gera projeções publicáveis. O motor permanece puro; somente esta borda lê e escreve disco.
+ *
+ * ---
+ * defeito: catálogo das operações em docs/modelar/gerado fora de dia com o registro do núcleo
+ * escopo: [procedural/nucleo, docs/modelar/gerado]
+ * camada: rapido
+ * teto: 3
+ * origem: catálogo procedural derivado, 2026-08-18
+ * prova: sem teste de defeito plantado; tools/catalogo/catalogo-extensoes.test.mjs confere o conteúdo, sem catálogo velho plantado
+ * --- */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';

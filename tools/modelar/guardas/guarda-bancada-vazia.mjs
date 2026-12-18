@@ -5,7 +5,15 @@
  * que a aplicação publicada realmente entra nesse estado sem tentar carregar
  * uma receita ou escolher um fallback. Esta guarda sobe a página real, abre-a
  * com o catálogo homologado atual e verifica o estado observável no navegador.
- */
+ *
+ * ---
+ * defeito: aplicação publicada que carrega receita ou escolhe peça sem catálogo
+ * escopo: [src/bancada, bancada.html]
+ * camada: ci
+ * teto: 10
+ * origem: gate da bancada sem catálogo, 2026-08-17
+ * prova: sem teste de defeito plantado; guarda de navegador
+ * --- */
 import assert from 'node:assert/strict';
 import { existsSync, renameSync } from 'node:fs';
 import { join, resolve } from 'node:path';

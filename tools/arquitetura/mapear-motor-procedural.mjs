@@ -1,5 +1,14 @@
 /* Mapa estático da fachada procedural. É uma evidência de arquitetura: não é
-   importado pelo motor e não participa da execução de receitas. */
+   importado pelo motor e não participa da execução de receitas.
+ *
+ * ---
+ * defeito: mapa estático da fachada procedural fora de dia com o motor
+ * escopo: [procedural/nucleo, docs/modelar/gerado]
+ * camada: rapido
+ * teto: 3
+ * origem: linha de base do motor procedural, 2026-08-18
+ * prova: sem teste de defeito plantado; tools/arquitetura/mapear-motor-procedural.test.mjs confere o conteúdo do mapa, sem mapa velho plantado
+ * --- */
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { relative, resolve } from 'node:path';

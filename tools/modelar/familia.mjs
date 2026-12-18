@@ -12,7 +12,16 @@
  *
  * `--familias=<módulo>` troca o registro por uma lista exportada por um módulo do repositório (`default`, `FAMILIAS` ou
  * `familias`, uma lista de famílias de `definirFamilia`); a pasta de cada família é a do módulo. Serve para as famílias
- * de prova que moram em `tools/fixtures`. */
+ * de prova que moram em `tools/fixtures`.
+ *
+ * ---
+ * defeito: família registrada sem aprovação mecânica ou com geometria aprovada alterada
+ * escopo: [procedural/familias]
+ * camada: ci
+ * teto: 220
+ * origem: aprovação mecânica das famílias, 2026-10-11
+ * prova: tools/modelar/familia.test.mjs, caso "reprova a família sem aprovação, a de geometria alterada (dizendo o ponto) e a pasta não registrada"
+ * --- */
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';

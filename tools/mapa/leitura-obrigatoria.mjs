@@ -20,7 +20,15 @@
  * JSON. O orçamento só desce. A linha de base é a leitura de 2026-10-08: a
  * leitura de cada roteiro precisa ficar abaixo dela, o que o gate de saída do
  * plano o caminho curto da IA pede.
- */
+ *
+ * ---
+ * defeito: roteiro que manda ler mais que o orçamento de bytes
+ * escopo: [docs/modelar/roteiros/roteiros.json, docs, .claude]
+ * camada: rapido
+ * teto: 3
+ * origem: 119.826 bytes de leitura para criar uma peça, 2026-09-07
+ * prova: tools/mapa/roteiros.test.mjs, caso "a leitura acima do orçamento, dizendo quanto passa e como cortar"
+ * --- */
 import { pathToFileURL } from 'node:url';
 import { carregarRoteiros, CAMINHO_JSON, MARCADORES, medirRoteiro, paginasDesatualizadas, RAIZ, validarRoteiros } from './roteiros.mjs';
 

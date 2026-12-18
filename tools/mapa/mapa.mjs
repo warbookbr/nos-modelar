@@ -6,7 +6,16 @@
    mudou cabeçalho, `npm run mapa` refaz; `npm run mapa:check` (CI) falha se o
    commitado estiver velho OU se algum arquivo-fonte estiver sem cabeçalho.
    Sem timestamp de propósito: saída 100% determinística do estado do repo,
-   senão o check nunca bateria. Zero dependências (git ls-files + fs). */
+   senão o check nunca bateria. Zero dependências (git ls-files + fs).
+ *
+ * ---
+ * defeito: docs/MAPA.md fora de dia ou arquivo-fonte sem comentário de cabeçalho
+ * escopo: [todo arquivo rastreado, docs/MAPA.md]
+ * camada: rapido
+ * teto: 3
+ * origem: índice gerado do repositório com gate de frescor, D-70, 2026-07-21
+ * prova: sem teste de defeito plantado; tools/mapa/mapa.test.mjs confere só o uso, sem mapa velho plantado
+ * --- */
 
 import { execFileSync } from 'node:child_process';
 import { conferirIndice } from './indice-do-banco.mjs';

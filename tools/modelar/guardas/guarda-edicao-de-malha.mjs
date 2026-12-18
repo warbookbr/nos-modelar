@@ -18,7 +18,15 @@
  *
  * Precisa de navegador, por isso não entra em `npm test`; entra nos gates e no
  * `ci.yml`.
- */
+ *
+ * ---
+ * defeito: modo de edição de malha ausente da tela ou que não responde ao teclado e ao movimento
+ * escopo: [src/bancada]
+ * camada: ci
+ * teto: 135
+ * origem: digitar o valor do movimento trocava de nível, 2026-09-15
+ * prova: sem teste de defeito plantado; guarda de navegador
+ * --- */
 import { createServer } from 'node:http';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, extname, join, resolve } from 'node:path';

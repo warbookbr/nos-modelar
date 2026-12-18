@@ -17,7 +17,16 @@
  *
  *   npm run guarda:temas
  *
- * Precisa de navegador, por isso não entra em `npm test`: roda no `bancada:guardas`. */
+ * Precisa de navegador, por isso não entra em `npm test`: roda no `bancada:guardas`.
+ *
+ * ---
+ * defeito: visão de conferência ou tema da bancada que não muda o desenho da cena
+ * escopo: [src/bancada]
+ * camada: ci
+ * teto: 206
+ * origem: prova das visões e da interface, 2026-11-01
+ * prova: sem teste de defeito plantado; guarda de navegador
+ * --- */
 import { existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';

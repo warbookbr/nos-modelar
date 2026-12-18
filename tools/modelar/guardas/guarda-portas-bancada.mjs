@@ -57,7 +57,15 @@
  * Precisa de navegador, por isso não entra em `npm test`; entra no
  * `.github/workflows/ci.yml`. Prova fora do CI é
  * prova que ninguém é obrigado a rodar.
- */
+ *
+ * ---
+ * defeito: bancada que não leva à captura as portas que a peça publica
+ * escopo: [src/bancada]
+ * camada: ci
+ * teto: 51
+ * origem: o painel de portas ganha a prova que nunca teve, 2026-07-31
+ * prova: sem teste de defeito plantado; guarda de navegador
+ * --- */
 import { existsSync, mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';

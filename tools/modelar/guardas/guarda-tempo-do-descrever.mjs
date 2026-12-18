@@ -51,7 +51,16 @@
  *
  * Onde roda: `npm run guarda:tempo`, sozinha na bateria local (o peso dela em `tools/gates.mjs` não deixa outro gate rodar junto,
  * porque mede tempo de parede) e no job pesado do CI que já a rodava, que tem o navegador da captura. Fora do CI rápido, porque leva
- * minutos e abre o navegador. */
+ * minutos e abre o navegador.
+ *
+ * ---
+ * defeito: descrever da peça mais pesada, carga, execução ou imagem acima do orçamento de tempo
+ * escopo: [procedural/nucleo, tools/modelar]
+ * camada: ci
+ * teto: 694
+ * origem: descrever do furgão realista em 862 s, 2026-11-03
+ * prova: tools/modelar/guardas/guarda-tempo-do-descrever.test.mjs, caso "reprova acima do orçamento com o tempo medido e o orçamento"
+ * --- */
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';

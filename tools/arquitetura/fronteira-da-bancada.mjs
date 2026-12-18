@@ -31,7 +31,15 @@
  * `src/autoria/`.
  *
  *   npm run bancada:fronteira:check
- */
+ *
+ * ---
+ * defeito: núcleo, autoria ou ferramenta da IA que importa código da bancada (src/bancada)
+ * escopo: [procedural, src, tools, modulos]
+ * camada: rapido
+ * teto: 3
+ * origem: a bancada vira módulo e a fronteira passa a ser cobrada, 2026-09-16
+ * prova: sem teste de defeito plantado
+ * --- */
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';

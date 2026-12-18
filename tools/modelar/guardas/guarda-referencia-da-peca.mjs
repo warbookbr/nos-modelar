@@ -23,7 +23,15 @@
  *
  * Precisa de navegador, por isso não entra em `npm test`; entra nos gates e no
  * `ci.yml`. Prova fora do CI é prova que ninguém é obrigado a rodar.
- */
+ *
+ * ---
+ * defeito: imagem de referência que não chega à bancada a partir da pasta da peça
+ * escopo: [src/bancada/referencias, procedural/pecas]
+ * camada: ci
+ * teto: 35
+ * origem: a imagem saiu de public/ para a pasta da peça, 2026-09-11
+ * prova: sem teste de defeito plantado; guarda de navegador
+ * --- */
 import { createServer } from 'node:http';
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname, extname, join, resolve } from 'node:path';

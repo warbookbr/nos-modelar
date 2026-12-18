@@ -10,7 +10,16 @@
  *
  * Uso: npm run reguas:texto:check             confere contra a linha de base
  *      node tools/reguas-de-texto/reguas-de-texto.mjs --gravar   grava a linha de base de hoje (só desce)
- *      --ajuda                                  mostra esta ajuda */
+ *      --ajuda                                  mostra esta ajuda
+ *
+ * ---
+ * defeito: negrito no meio do texto ou nome de objeto no núcleo acima da linha de base
+ * escopo: [docs, .claude, procedural/nucleo]
+ * camada: rapido
+ * teto: 3
+ * origem: regras de texto que viviam só no contrato, 2026-11-26
+ * prova: tools/reguas-de-texto/reguas-de-texto.test.mjs, caso "reprova a conta que sobe e o arquivo novo com contagem, e aceita a que desce"
+ * --- */
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';

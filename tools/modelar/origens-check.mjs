@@ -14,7 +14,15 @@
  * declara, declara tudo — e não deixa frase explicando parâmetro que já saiu.
  *
  *   npm run origens:check
- */
+ *
+ * ---
+ * defeito: receita que declara a origem de parte dos números e não de todos
+ * escopo: [procedural/pecas]
+ * camada: lento
+ * teto: 22
+ * origem: rodada de absorção e a deriva de parâmetro, 2026-09-15
+ * prova: sem teste de defeito plantado
+ * --- */
 import { pathToFileURL } from 'node:url';
 import { conferirOrigens } from '../../src/autoria/origem-de-parametro.js';
 import { DECLARACAO_DE_VAZIO, pecasDoAcervo, vazioDeclarado } from './guardas/guarda-acervo.mjs';

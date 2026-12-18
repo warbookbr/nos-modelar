@@ -18,7 +18,16 @@
  * globais `window.__mecanifica*` são exceções declaradas porque mudá-los quebra o que já está gravado e quem o lê; a lista
  * `RENOMEAR_DEPOIS`, ao fim, diz quais seriam renomeáveis por um plano próprio. Uma exceção que não casa mais nada é
  * recusada também (`excecoesSemUso`), para a lista não virar passe livre. O teste ao lado confere tudo isso num repositório de
- * ensaio, e não no real. */
+ * ensaio, e não no real.
+ *
+ * ---
+ * defeito: nome antigo do projeto em arquivo rastreado ou caminho, fora das exceções declaradas
+ * escopo: [todo arquivo rastreado]
+ * camada: rapido
+ * teto: 3
+ * origem: renomeação para Modelar, gate nome:check, 2026-10-28
+ * prova: tools/arquitetura/nome-antigo.test.mjs, caso "recusa o nome no caminho do arquivo, mesmo com o conteúdo limpo"
+ * --- */
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';

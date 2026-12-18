@@ -13,7 +13,16 @@
  * Cada receita é importada num processo novo (a árvore inteira de módulos nova: o ajudante comum que guarda a rede não a esconde), com
  * todo getter da receita lido, e com cada variante que ela declara em `VARIANTES` (`modulos/esboco-nucleo/src/variantes.js`).
  * O LIMITE: a superfície em função que só aparece com uma tabela de PARAMS que a receita não declara em `VARIANTES` não é vista; o gate
- * lê a receita como ela está e as variantes que ela declara. */
+ * lê a receita como ela está e as variantes que ela declara.
+ *
+ * ---
+ * defeito: receita com superfície de retalho em código sem a declaração da pessoa
+ * escopo: [procedural/pecas, procedural/familias]
+ * camada: lento
+ * teto: 32
+ * origem: decisão da pessoa sobre a superfície como dado, 2026-12-06
+ * prova: tools/modelar/guardas/superficie-em-funcao.test.mjs, caso "defeito plantado: a receita nova com superfície em função reprova sem a declaração da pessoa"
+ * --- */
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';

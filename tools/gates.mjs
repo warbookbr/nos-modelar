@@ -20,7 +20,15 @@
  * Desde 2026-10-28 os gates baratos rodam antes, todos, e uma falha entre eles
  * para a bateria ali (ver `separarEstagios`): o relatório de todos continua
  * valendo dentro de cada estágio.
- */
+ *
+ * ---
+ * defeito: bateria que para no primeiro gate e esconde o estado dos outros, saída de falha perdida e arquivo de teste acima do teto declarado
+ * escopo: [package.json, .github/workflows/ci.yml, tools/gates]
+ * camada: lento
+ * teto: 866
+ * origem: gates morria no passo 2 de 17 com o estado dos outros desconhecido, 2026-09-07
+ * prova: tools/mapa/gates-saida-guardada.test.mjs, casos "a linha de falha diz o caminho do arquivo" e "o arquivo de teste com cabeçalho completo acima do teto reprova"
+ * --- */
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { processosDaMaquina } from './processos-da-maquina.mjs';
@@ -73,7 +81,11 @@ export function linhaDeFalha(gate, arquivo) {
  * relatório a lê assim que o gate `test` termina (outro gate que rode o Vitest
  * depois sobrescreveria o arquivo) e o resumo lista os cinco mais lentos, com
  * aviso para o que passa de `TETO_POR_ARQUIVO_DE_TESTE_MS`. É aviso e não
- * reprovação: o arquivo lento pede medição por etapa antes de ser dividido. */
+ * reprovação: o arquivo lento pede medição por etapa antes de ser dividido.
+ *
+ * Desde 2026-12-18 (plano Cérebro 6, fatia 2), a verificação com cabeçalho completo no índice
+ * `docs/modelar/gerado/verificacoes.json` declara o próprio teto, e passar dele REPROVA a bateria
+ * (`estourosDoTeto`); o aviso fica para os arquivos ainda sem cabeçalho. */
 export const TETO_POR_ARQUIVO_DE_TESTE_MS = 120_000;
 const arquivoDasDuracoes = (gate) => join('tmp', 'gates', `duracoes-dos-testes-${gate.split(':')[1]}.json`);
 
@@ -81,6 +93,19 @@ export function arquivosMaisLentos(duracoes, quantos = 5, teto = TETO_POR_ARQUIV
   return [...duracoes].sort((a, b) => b.ms - a.ms).slice(0, quantos)
     .map(({ arquivo, ms }) => `${ms > teto ? '⚠' : ' '} ${String(Math.round(ms / 100) / 10).padStart(6)}s  ${arquivo}`
       + (ms > teto ? `  (passa de ${teto / 1000}s; meça por etapa antes de dividir)` : ''));
+}
+
+export const INDICE_DAS_VERIFICACOES = join('docs', 'modelar', 'gerado', 'verificacoes.json');
+
+/* As durações acima do teto declarado no cabeçalho completo da verificação: uma linha de falha por arquivo. */
+export function estourosDoTeto(duracoes, verificacoes) {
+  const teto = new Map(verificacoes.filter((v) => v.completo && Number(v.cabecalho?.teto) > 0).map((v) => [v.caminho, Number(v.cabecalho.teto)]));
+  return duracoes.filter(({ arquivo, ms }) => teto.has(arquivo) && ms > teto.get(arquivo) * 1000)
+    .map(({ arquivo, ms }) => `${arquivo}: ${(ms / 1000).toFixed(1)} s passa do teto declarado de ${teto.get(arquivo)} s`);
+}
+
+function lerVerificacoes(raiz = RAIZ) {
+  try { return JSON.parse(readFileSync(join(raiz, INDICE_DAS_VERIFICACOES), 'utf8')).verificacoes ?? []; } catch { return []; }
 }
 
 /* Só vale o arquivo gravado depois de o gate começar; um de execução anterior
@@ -582,6 +607,8 @@ async function executar() {
     console.log('arquivos de teste mais lentos:');
     for (const linha of arquivosMaisLentos(duracoes)) console.log(linha);
   }
+  const estouros = estourosDoTeto(duracoes, lerVerificacoes());
+  for (const linha of estouros) console.log(`✗ teto: ${linha}`);
   const naoRodados = bateria.length - resultados.length;
   console.log('─'.repeat(52));
   console.log(
@@ -591,7 +618,7 @@ async function executar() {
     + (naoRodados ? ` — ${naoRodados} não rodaram (${baratoFalhou ? 'um gate barato falhou' : '--parar-no-primeiro'})` : ''),
   );
 
-  process.exitCode = falhos.length ? 1 : 0;
+  process.exitCode = falhos.length || estouros.length ? 1 : 0;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await executar();

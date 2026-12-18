@@ -5,7 +5,16 @@
    sai 1 se faltar ou sobrar objeto, se um objeto citar ferramenta que não
    existe, se uma ferramenta não for usada ou se o documento não for o que o
    JSON gera. A análise anterior tinha documento e JSON divergentes porque nada
-   conferia um contra o outro. */
+   conferia um contra o outro.
+ *
+ * ---
+ * defeito: tabela de ferramentas por objeto divergente do JSON ou sem cobrir a lista de famílias
+ * escopo: [docs/modelar/ferramentas-por-objeto.json, docs/modelar/pesquisas/FERRAMENTAS-POR-OBJETO.md]
+ * camada: rapido
+ * teto: 3
+ * origem: documento e JSON divergentes, 2026-10-06
+ * prova: tools/modelar/ferramentas-por-objeto.test.mjs, caso "recusa outro valor, dizendo a ferramenta e o que veio"
+ * --- */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';

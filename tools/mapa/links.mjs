@@ -17,7 +17,16 @@
    Segunda checagem: a ALCANÇABILIDADE. Todo `.md` sob `docs/` precisa ser
    alcançável, direta ou transitivamente, a partir de
    `docs/modelar/INDEX.md`. Assim a porta de entrada pode ser curta e delegar
-   inventário e legado a índices especializados sem esconder documentação. */
+   inventário e legado a índices especializados sem esconder documentação.
+ *
+ * ---
+ * defeito: menção a documento .md que não resolve, ou documento inalcançável do índice
+ * escopo: [todo arquivo rastreado]
+ * camada: rapido
+ * teto: 3
+ * origem: gate de referência, rodada 0 da reorganização dos documentos, 2026-07-28
+ * prova: sem teste de defeito plantado
+ * --- */
 
 import { execFileSync } from 'node:child_process';
 import { readFileSync, existsSync } from 'node:fs';

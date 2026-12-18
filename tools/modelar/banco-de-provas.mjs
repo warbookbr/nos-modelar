@@ -1,7 +1,16 @@
 #!/usr/bin/env node
 /* Catálogo e registro de custo do banco de provas de modelagem.
    Compara autonomia, rodadas, notas e tokens consumidos entre o início e o fim
-   do plano de ferramentas. Gera BANCO-DE-PROVAS.md e valida via --check. */
+   do plano de ferramentas. Gera BANCO-DE-PROVAS.md e valida via --check.
+ *
+ * ---
+ * defeito: catálogo ou registro de custo do banco de provas fora de dia ou com registro mal formado
+ * escopo: [docs/modelar/banco-de-provas]
+ * camada: rapido
+ * teto: 3
+ * origem: banco de provas e registro de custo, T013 e T014, 2026-10-07
+ * prova: tools/modelar/banco-de-provas.test.mjs, caso "formato recusa registro sem objeto ou com objeto não listado"
+ * --- */
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';

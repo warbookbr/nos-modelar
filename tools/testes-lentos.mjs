@@ -8,7 +8,16 @@
  * indiretamente, um arquivo mudado desde o ramo remoto (`vitest --changed`), e roda todos com `--completo` no `npm run gates`
  * (variável GATES_COMPLETO=1), no CI (variável CI) e quando não dá para saber o ramo remoto. Assim nenhum teste deixa de rodar
  * antes de chegar à main. `npm test` continua rodando a suíte inteira de uma vez. A bateria local (`npm run gates`) roda os lentos
- * ligados ao que o envio mudou, com teto de 8 arquivos e 5 minutos (tools/gates/lentos-ligados.mjs); o resto fica para o CI. */
+ * ligados ao que o envio mudou, com teto de 8 arquivos e 5 minutos (tools/gates/lentos-ligados.mjs); o resto fica para o CI.
+ *
+ * ---
+ * defeito: teste rápido acima do teto de 12 s fora da lista dos lentos, ou lento que não roda no CI
+ * escopo: [todo arquivo de teste]
+ * camada: lento
+ * teto: 665
+ * origem: a suíte levava 18 minutos, 59 arquivos acima de 5 s, 2026-10-16
+ * prova: tools/testes-lentos.test.mjs, caso "o teto reprova o rápido que passa dele e ignora o que já está na lista dos lentos"
+ * --- */
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync, appendFileSync } from 'node:fs';
 import { availableParallelism, loadavg } from 'node:os';
