@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2805 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2804 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -957,7 +957,6 @@
 
 ## docs/modelar/planos/
 
-- `2026-11-08-ferramenta-de-material.md` — Ferramenta de material para o agente: criar, ver, comparar e aplicar materiais sem rodar a peça inteira
 - `2026-11-14-modelagem-de-robo.md` — Modelagem de robô humanoide: o que já serve, o que falta na montagem e por onde começar
 - `2026-11-14-prancha-menos-manual.md` — Prancha menos manual: desvio medido, leitura combinada de um comando e o que ficou de fora declarado
 - `2026-11-16-eletronica-no-modelar.md` — O lado Modelar da mecatrônica: plano-raiz que gera a família de componentes e a ponte
