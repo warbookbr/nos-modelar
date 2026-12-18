@@ -140,6 +140,8 @@ A fatia 6 entrou em 2026-12-17. `src/autoria/biblioteca-de-materiais.js` guarda 
 
 Em 2026-12-18 a pessoa pôs o exportador glTF e a revisão de modelagem no território, para a receita do pneu de prova passar ao relevo em lista: "Sim, pode incluir" (por: brigsd, 2026-12-18).
 
+A fatia 5 terminou em 2026-12-18. O exportador glTF parte o lote do material composto como o adaptador (um lote por item, pela região de `itensDaRegiao` medida na parte inteira, na ordem da menor face), a conferência da paleta diz os tipos da lista, e a revisão gravada aceita o relevo em lista, com a região em cada item, e segue gravando o relevo simples como objeto. A peça de prova declara o pneu com um material só, `borrachaComRelevo` em `comBase('borracha')` com o flanco na região 'tampa' e a banda no resto, sem o `borrachaDoFlanco` nem a escolha das faixas do lathe; a fotografia de `biblioteca-de-materiais.test.js` passou ao composto antes da troca. Peça sem relevo em lista exporta os mesmos bytes: a peça de prova com os dois materiais de antes deu o mesmo sha256 com o `gerar-gltf.js` de antes e o de agora (1.746.492 bytes com normais, 1.676.468 sem), o teste fixa os dois hashes e o controle de um centésimo a mais na aspereza do flanco os muda; o pneu composto sai no glTF com as mesmas duas primitivas, posições, índices, uv e texturas que os dois materiais. Item 2 refeito com a receita nova, pelo mesmo comando da bancada, antes com a receita de dois materiais e depois com a de um, e a máscara de `--cores`: dos 94.328 pixels da parte, 99,72 % diferem no máximo 2 níveis de cinza (o maior, 2,9, vindo da aspereza do flanco, 0,9 antes e 0,92 agora), e o controle com as marcações na lateral deixa 35,1 % dentro dos 2 níveis.
+
 ## Fechamento
 
 Preencher ao concluir ou cancelar.

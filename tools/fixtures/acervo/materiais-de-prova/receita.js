@@ -148,9 +148,8 @@ export function gerarPassos(t = TABELA) {
     ],
   }]);
   parte('pneuDeBorracha', { origem: { op: 'lathe', id: ID.borracha } }, 'borrachaComRelevo');
-  /* o perfil tem seis segmentos: 0 é o flanco de baixo, 1 o ombro, 2 a banda, 3 o ombro, 4 o flanco de cima e 5 o aro de dentro.
-     Os dois flancos levam as letras; a banda e os ombros ficam com o relevo de rodagem. */
-  for (const faixa of [0, 4]) passos.push(['material', { sel: { origem: { op: 'lathe', id: ID.borracha, faixa } }, usa: 'borrachaDoFlanco' }]);
+  /* um material só: o relevo composto dá as marcações aos dois flancos (as faces de tampa no eixo do pneu) e a banda de rodagem ao
+     resto (banda, ombros e aro de dentro) */
 
   /* plástico granulado: o bloco de faces planas e largas */
   passos.push(['cubo', {
@@ -190,10 +189,15 @@ export const MATERIAIS = {
   metalEspelhado: comBase('metalEspelhado', { cor: '#e8eaed' }),
   /* aço pintado de prata acetinado: metal sob tinta, com um verniz fosco por cima */
   acoPintado: comBase('acoPintado', { cor: '#6f737b' }),
-  /* borracha preta fosca com o relevo da banda de rodagem */
-  borrachaComRelevo: comBase('borracha', { cor: '#1f1f23', relevo: { tipo: 'bandaDeRodagem', escala: 15, intensidade: 0.8, desenho: 'costelas' } }),
-  /* os flancos do pneu: a mesma borracha (um fio mais lisa, porque o flanco não rola), com as marcações do flanco em relevo: a medida principal de 6,5 mm, textos menores genéricos, anéis, faixa serrilhada e grão fino (sem marca) */
-  borrachaDoFlanco: comBase('borracha', { cor: '#1f1f23', aspereza: 0.9, relevo: { tipo: 'flanco', escala: 6.5, intensidade: 0.9 } }),
+  /* borracha preta fosca com relevo composto: nos flancos, as marcações em relevo (a medida principal de 6,5 mm, textos menores
+     genéricos, anéis, faixa serrilhada e grão fino, sem marca); na banda, nos ombros e no aro, o relevo de rodagem */
+  borrachaComRelevo: comBase('borracha', {
+    cor: '#1f1f23',
+    relevo: [
+      { tipo: 'flanco', escala: 6.5, intensidade: 0.9, regiao: { lado: 'tampa' } },
+      { tipo: 'bandaDeRodagem', escala: 15, intensidade: 0.8, desenho: 'costelas' },
+    ],
+  }),
   /* a lente de lanterna: vermelho com verniz e a grade de prismas */
   lenteDePrismas: {
     tipo: 'liso', cor: '#b3202a', aspereza: 0.18, metalicidade: 0, verniz: 0.8, asperezaDoVerniz: 0.06,
