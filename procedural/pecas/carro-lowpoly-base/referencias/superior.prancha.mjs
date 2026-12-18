@@ -33,7 +33,6 @@ const zPBde = Math.round(zNoParaBrisa(vb.yDe) * 10) / 10;
 const zPBate = Math.round(zNoParaBrisa(vb.yAte) * 10) / 10;
 const zVTde = Math.round(zNoVidroTraseiro(vt.yDe) * 10) / 10;
 const zVTate = Math.round(zNoVidroTraseiro(vt.yAte) * 10) / 10;
-const zCinturaFrente = Math.round(zNoParaBrisa(M.alturaDaCintura));
 
 /* pneu visto de cima, oculto sob a lataria */
 const pneu = (zc, s) => [[zc - M.diametroPneu / 2, s * xPneuDentro], [zc + M.diametroPneu / 2, s * xPneuDentro], [zc + M.diametroPneu / 2, s * xPneuFora], [zc - M.diametroPneu / 2, s * xPneuFora]];
@@ -78,32 +77,35 @@ export const ESPEC = {
     { vista: 'planta', classe: 'vidro', nome: 'paraBrisa', tipo: 'poli', fechado: true, pts: [[zPBde, -vb.xBase], [zPBde, vb.xBase], [zPBate, vb.xTopo], [zPBate, -vb.xTopo]] },
     { vista: 'planta', classe: 'vidro', nome: 'vidroTraseiro', tipo: 'poli', fechado: true, pts: [[zVTde, -vt.xBase], [zVTde, vt.xBase], [zVTate, vt.xTopo], [zVTate, -vt.xTopo]] },
     /* 3. cortes de painel e arestas: teto, aresta do pico, nariz e emendas dos para-choques */
-    { vista: 'planta', classe: 'painel', nome: 'teto', tipo: 'poli', fechado: true, pts: [[P.topoPB[0], -ESTUFA.xBordaDoTeto], [P.topoPB[0], ESTUFA.xBordaDoTeto], [P.topoTras[0], ESTUFA.xBordaDoTeto], [P.topoTras[0], -ESTUFA.xBordaDoTeto]] },
+    { vista: 'planta', classe: 'painel', nome: 'teto', tipo: 'poli', fechado: true, pts: [[P.bordaDoTetoDianteira[0], -ESTUFA.xBordaDoTeto], [P.bordaDoTetoDianteira[0], ESTUFA.xBordaDoTeto], [P.bordaDoTetoTraseira[0], ESTUFA.xBordaDoTeto], [P.bordaDoTetoTraseira[0], -ESTUFA.xBordaDoTeto]] },
     { vista: 'planta', classe: 'painel', nome: 'arestaDoPico', tipo: 'poli', pts: [[P.pico[0], -ESTUFA.xTeto], [P.pico[0], ESTUFA.xTeto]] },
-    { vista: 'planta', classe: 'painel', nome: 'emendaDoParaChoqueDianteiro', tipo: 'poli', pts: [[PARACHOQUE.dianteiro.zLataria, -PARACHOQUE.dianteiro.meiaLargura], [PARACHOQUE.dianteiro.zLataria, PARACHOQUE.dianteiro.meiaLargura]] },
+    /* a borda do capô no nariz e a emenda do para-choque caem na mesma linha de cima: a face da frente é vertical */
+    { vista: 'planta', classe: 'painel', nome: 'bordaDoNariz', tipo: 'poli', pts: [[P.nariz[0], -PARACHOQUE.dianteiro.meiaLargura], [P.nariz[0], PARACHOQUE.dianteiro.meiaLargura]] },
     { vista: 'planta', classe: 'painel', nome: 'emendaDoParaChoqueTraseiro', tipo: 'poli', pts: [[PARACHOQUE.traseiro.zLataria, -PARACHOQUE.traseiro.meiaLargura], [PARACHOQUE.traseiro.zLataria, PARACHOQUE.traseiro.meiaLargura]] },
     /* 4. caráter: a cintura, base da estufa, do para-brisa ao pé do vidro traseiro */
-    { vista: 'planta', classe: 'carater', nome: 'cintura', tipo: 'poli', fechado: true, pts: [[zCinturaFrente, -ESTUFA.xCintura], [zCinturaFrente, ESTUFA.xCintura], [P.baseTampa[0], ESTUFA.xCintura], [P.baseTampa[0], -ESTUFA.xCintura]] },
+    { vista: 'planta', classe: 'carater', nome: 'cintura', tipo: 'poli', fechado: true, pts: [[P.basePB[0], -ESTUFA.xCintura], [P.basePB[0], ESTUFA.xCintura], [P.baseTampa[0], ESTUFA.xCintura], [P.baseTampa[0], -ESTUFA.xCintura]] },
     /* pneus ocultos sob a lataria: aqui não têm direito de sair do contorno */
     { vista: 'planta', classe: 'oculta', nome: 'pneuDianteiroEsq', tipo: 'poli', fechado: true, pts: pneu(zD, 1) },
     { vista: 'planta', classe: 'oculta', nome: 'pneuDianteiroDir', tipo: 'poli', fechado: true, pts: pneu(zD, -1) },
     { vista: 'planta', classe: 'oculta', nome: 'pneuTraseiroEsq', tipo: 'poli', fechado: true, pts: pneu(zT, 1) },
     { vista: 'planta', classe: 'oculta', nome: 'pneuTraseiroDir', tipo: 'poli', fechado: true, pts: pneu(zT, -1) },
     /* 5. escolha no motor: a região do ombro, fora da silhueta por definição */
-    { vista: 'planta', classe: 'oculta', nome: 'ombroDianteiroEsq', tipo: 'poli', pts: ombro(zD, 1), foraDoContorno: true, motivoForaDoContorno: motivoOmbro },
-    { vista: 'planta', classe: 'oculta', nome: 'ombroDianteiroDir', tipo: 'poli', pts: ombro(zD, -1), foraDoContorno: true, motivoForaDoContorno: motivoOmbro },
-    { vista: 'planta', classe: 'oculta', nome: 'ombroTraseiroEsq', tipo: 'poli', pts: ombro(zT, 1), foraDoContorno: true, motivoForaDoContorno: motivoOmbro },
-    { vista: 'planta', classe: 'oculta', nome: 'ombroTraseiroDir', tipo: 'poli', pts: ombro(zT, -1), foraDoContorno: true, motivoForaDoContorno: motivoOmbro },
+    { vista: 'planta', classe: 'oculta', nome: 'ombroDianteiroEsq', tipo: 'poli', pts: ombro(zD, 1), foraDoContorno: true, motivoForaDoContorno: motivoOmbro, foraDaSobreposicao: true, motivoForaDaSobreposicao: motivoOmbro },
+    { vista: 'planta', classe: 'oculta', nome: 'ombroDianteiroDir', tipo: 'poli', pts: ombro(zD, -1), foraDoContorno: true, motivoForaDoContorno: motivoOmbro, foraDaSobreposicao: true, motivoForaDaSobreposicao: motivoOmbro },
+    { vista: 'planta', classe: 'oculta', nome: 'ombroTraseiroEsq', tipo: 'poli', pts: ombro(zT, 1), foraDoContorno: true, motivoForaDoContorno: motivoOmbro, foraDaSobreposicao: true, motivoForaDaSobreposicao: motivoOmbro },
+    { vista: 'planta', classe: 'oculta', nome: 'ombroTraseiroDir', tipo: 'poli', pts: ombro(zT, -1), foraDoContorno: true, motivoForaDoContorno: motivoOmbro, foraDaSobreposicao: true, motivoForaDaSobreposicao: motivoOmbro },
   ],
   landmarks: [
     { id: 'pontaDianteira', vista: 'planta', em: [zFrente, 0], sobre: 'frente', rotuloEm: [1700, -400], rotuloAncora: 'end' },
     { id: 'pontaTraseira', vista: 'planta', em: [zTras, 0], sobre: 'traseira', rotuloEm: [zTras - 60, -120], rotuloAncora: 'end' },
-    { id: 'nariz', vista: 'planta', em: [P.nariz[0], 0], rotuloEm: [1650, -250], rotuloAncora: 'end' },
-    { id: 'basePB', vista: 'planta', em: [P.basePB[0], 0], rotuloEm: [1000, 120] },
-    { id: 'topoPB', vista: 'planta', em: [P.topoPB[0], 0], sobre: 'teto', rotuloEm: [150, -120] },
-    { id: 'pico', vista: 'planta', em: [P.pico[0], 0], sobre: 'arestaDoPico', rotuloEm: [-300, -120] },
-    { id: 'topoTras', vista: 'planta', em: [P.topoTras[0], 0], sobre: 'teto', rotuloEm: [-950, 120] },
-    { id: 'baseTampa', vista: 'planta', em: [P.baseTampa[0], 0], sobre: 'cintura', rotuloEm: [-1600, 120], rotuloAncora: 'end' },
+    { id: 'nariz', vista: 'planta', em: [P.nariz[0], 0], sobre: 'bordaDoNariz', rotuloEm: [1650, -250], rotuloAncora: 'end' },
+    { id: 'basePB', vista: 'planta', em: [P.basePB[0], 0], sobre: 'paraBrisa', rotuloEm: [1000, 120] },
+    { id: 'topoPB', vista: 'planta', em: [P.topoPB[0], 0], sobre: 'paraBrisa', rotuloEm: [450, -150] },
+    { id: 'bordaDoTetoDianteira', vista: 'planta', em: [P.bordaDoTetoDianteira[0], 0], sobre: 'teto', rotuloEm: [280, 150], rotuloAncora: 'end' },
+    { id: 'pico', vista: 'planta', em: [P.pico[0], 0], sobre: 'arestaDoPico', rotuloEm: [-280, -150] },
+    { id: 'bordaDoTetoTraseira', vista: 'planta', em: [P.bordaDoTetoTraseira[0], 0], sobre: 'teto', rotuloEm: [-920, 150] },
+    { id: 'topoTras', vista: 'planta', em: [P.topoTras[0], 0], sobre: 'vidroTraseiro', rotuloEm: [-1060, -150], rotuloAncora: 'end' },
+    { id: 'baseTampa', vista: 'planta', em: [P.baseTampa[0], 0], sobre: 'vidroTraseiro', rotuloEm: [-1460, 150], rotuloAncora: 'end' },
     { id: 'centroDaRodaDianteira', vista: 'planta', em: [zD, meiaBitola], rotuloEm: [zD + 100, 1010] },
     { id: 'centroDaRodaTraseira', vista: 'planta', em: [zT, meiaBitola], rotuloEm: [zT - 100, 1010], rotuloAncora: 'end' },
   ],
@@ -118,7 +120,7 @@ export const ESPEC = {
     itens: [
       ['#12233b', 'silhueta em trechos: frente, ladoEsq, traseira, ladoDir; frente e traseira são escolha no motor'],
       ['#3d6b86', 'para-brisa e vidro traseiro, pela borda de fora'],
-      ['#2f4562', 'teto, aresta do pico e emendas dos para-choques'],
+      ['#2f4562', 'teto entre as abas, aresta do pico, borda do nariz e emenda do para-choque traseiro'],
       ['#b3593d', 'tracejado laranja: cintura, a base da estufa'],
       ['#8a94a2', 'tracejado cinza: pneus sob a lataria e região do ombro do arco, fora da silhueta (o carro de base não tem ombro)'],
     ],

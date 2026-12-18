@@ -28,13 +28,13 @@
 <path class="contorno" d="M 1248 735 L 273 735"/>
 <path class="contorno" d="M 273 735 L 171 723 L 150 703.5 L 150 271.5 L 171 252 L 273 240"/>
 <path class="contorno" d="M 273 240 L 1248 240"/>
-<path class="vidro" d="M 1015.29 280.5 L 1015.29 694.5 L 875.91 664.5 L 875.91 310.5 L 1015.29 280.5"/>
-<path class="vidro" d="M 345.63 283.5 L 345.63 691.5 L 459.75 664.5 L 459.75 310.5 L 345.63 283.5"/>
-<path class="painel" d="M 861.6 292.5 L 861.6 682.5 L 471 682.5 L 471 292.5 L 861.6 292.5"/>
-<path class="painel" d="M 666.3 313.5 L 666.3 661.5"/>
+<path class="vidro" d="M 1026 280.5 L 1026 694.5 L 881.1 664.5 L 881.1 310.5 L 1026 280.5"/>
+<path class="vidro" d="M 345 283.5 L 345 691.5 L 463.8 664.5 L 463.8 310.5 L 345 283.5"/>
+<path class="painel" d="M 867.6 292.5 L 867.6 682.5 L 476.7 682.5 L 476.7 292.5 L 867.6 292.5"/>
+<path class="painel" d="M 672.3 313.5 L 672.3 661.5"/>
 <path class="painel" d="M 1329.9 259.5 L 1329.9 715.5"/>
 <path class="painel" d="M 169.2 258 L 169.2 717"/>
-<path class="carater" d="M 1033.2 259.5 L 1033.2 715.5 L 336 715.5 L 336 259.5 L 1033.2 259.5"/>
+<path class="carater" d="M 1026 259.5 L 1026 715.5 L 345 715.5 L 345 259.5 L 1026 259.5"/>
 <path class="oculta" d="M 1038 667.5 L 1224 667.5 L 1224 729 L 1038 729 L 1038 667.5"/>
 <path class="oculta" d="M 1038 307.5 L 1224 307.5 L 1224 246 L 1038 246 L 1038 307.5"/>
 <path class="oculta" d="M 312 667.5 L 498 667.5 L 498 729 L 312 729 L 312 667.5"/>
@@ -65,24 +65,30 @@
 <circle class="lm" cx="150" cy="487.5" r="2.6"/>
 <text class="lmt" x="132" y="451.5" text-anchor="end">pontaTraseira</text>
 <path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 150 487.5 L 132 453.4"/>
-<circle class="lm" cx="1323" cy="487.5" r="2.6"/>
+<circle class="lm" cx="1329.9" cy="487.5" r="2.6"/>
 <text class="lmt" x="1263" y="412.5" text-anchor="end">nariz</text>
-<path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 1323 487.5 L 1263 414.4"/>
+<path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 1329.9 487.5 L 1263 414.4"/>
 <circle class="lm" cx="1026" cy="487.5" r="2.6"/>
 <text class="lmt" x="1068" y="523.5">basePB</text>
 <path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 1026 487.5 L 1068 515.9"/>
-<circle class="lm" cx="861.6" cy="487.5" r="2.6"/>
-<text class="lmt" x="813" y="451.5">topoPB</text>
-<path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 861.6 487.5 L 846.06 453.4"/>
-<circle class="lm" cx="666.3" cy="487.5" r="2.6"/>
-<text class="lmt" x="678" y="451.5">pico</text>
-<path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 666.3 487.5 L 678 453.4"/>
-<circle class="lm" cx="471" cy="487.5" r="2.6"/>
-<text class="lmt" x="483" y="523.5">topoTras</text>
-<path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 471 487.5 L 483 515.9"/>
-<circle class="lm" cx="336" cy="487.5" r="2.6"/>
-<text class="lmt" x="288" y="523.5" text-anchor="end">baseTampa</text>
-<path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 336 487.5 L 288 515.9"/>
+<circle class="lm" cx="881.1" cy="487.5" r="2.6"/>
+<text class="lmt" x="903" y="442.5">topoPB</text>
+<path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 881.1 487.5 L 903 444.4"/>
+<circle class="lm" cx="867.6" cy="487.5" r="2.6"/>
+<text class="lmt" x="852" y="532.5" text-anchor="end">bordaDoTetoDianteira</text>
+<path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 867.6 487.5 L 852 524.9"/>
+<circle class="lm" cx="672.3" cy="487.5" r="2.6"/>
+<text class="lmt" x="684" y="442.5">pico</text>
+<path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 672.3 487.5 L 684 444.4"/>
+<circle class="lm" cx="476.7" cy="487.5" r="2.6"/>
+<text class="lmt" x="492" y="532.5">bordaDoTetoTraseira</text>
+<path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 476.7 487.5 L 492 524.9"/>
+<circle class="lm" cx="463.8" cy="487.5" r="2.6"/>
+<text class="lmt" x="450" y="442.5" text-anchor="end">topoTras</text>
+<path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 463.8 487.5 L 450 444.4"/>
+<circle class="lm" cx="345" cy="487.5" r="2.6"/>
+<text class="lmt" x="330" y="532.5" text-anchor="end">baseTampa</text>
+<path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 345 487.5 L 330 524.9"/>
 <circle class="lm" cx="1131" cy="698.25" r="2.6"/>
 <text class="lmt" x="1161" y="790.5">centroDaRodaDianteira</text>
 <path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 1131 698.25 L 1161 782.9"/>
@@ -95,7 +101,7 @@
 <line x1="150" y1="868" x2="172" y2="868" stroke="#3d6b86" stroke-width="2.2"/>
 <text x="180" y="872" class="sub">para-brisa e vidro traseiro, pela borda de fora</text>
 <line x1="150" y1="888" x2="172" y2="888" stroke="#2f4562" stroke-width="2.2"/>
-<text x="180" y="892" class="sub">teto, aresta do pico e emendas dos para-choques</text>
+<text x="180" y="892" class="sub">teto entre as abas, aresta do pico, borda do nariz e emenda do para-choque traseiro</text>
 <line x1="150" y1="908" x2="172" y2="908" stroke="#b3593d" stroke-width="2.2"/>
 <text x="180" y="912" class="sub">tracejado laranja: cintura, a base da estufa</text>
 <line x1="150" y1="928" x2="172" y2="928" stroke="#8a94a2" stroke-width="2.2"/>

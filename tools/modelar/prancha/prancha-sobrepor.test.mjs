@@ -73,6 +73,14 @@ describe('prancha-sobrepor', () => {
     expect(geo.envelopeMm).toEqual({ uMin: -1000, uMax: 1000, vMin: 0, vMax: 1000 });
   });
 
+  it('deixa de fora a camada marcada foraDaSobreposicao, lista-a com o motivo e recusa a marcada sem motivo', () => {
+    const marcada = { vista: 'lateral', classe: 'oculta', nome: 'regiaoReservada', tipo: 'poli', pts: [[-900, 0], [-900, 900]], foraDaSobreposicao: true };
+    const geo = extrairGeometriaDaPrancha({ ...SPEC_CAIXA, camadas: [...SPEC_CAIXA.camadas, { ...marcada, motivoForaDaSobreposicao: 'marcação sem correspondente na foto' }] });
+    expect(geo.camadas.map((c) => c.nome)).toEqual(['corpo', 'janela']);
+    expect(geo.deFora).toEqual([{ nome: 'regiaoReservada', motivo: 'marcação sem correspondente na foto' }]);
+    expect(() => extrairGeometriaDaPrancha({ ...SPEC_CAIXA, camadas: [...SPEC_CAIXA.camadas, marcada] })).toThrow(/regiaoReservada.*motivoForaDaSobreposicao/);
+  });
+
   it('separa escala-rigida (proporção da tabela) de proporcao-foto (caixa exata da foto)', () => {
     const geo = extrairGeometriaDaPrancha(SPEC_CAIXA);
     /* Foto com razão 2.5 (1000×400 px) contra prancha de razão 2.0 (2000×1000 mm) */

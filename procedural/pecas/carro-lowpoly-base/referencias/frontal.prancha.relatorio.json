@@ -68,11 +68,19 @@
       },
       "paraBrisa": {
         "vista": "frontal",
-        "comprimento": 3365.23,
-        "retidao": 0.884,
+        "comprimento": 3394.33,
+        "retidao": 0.879,
         "concentracao": 0.08,
         "inversoes": 0,
         "raioMin": 691
+      },
+      "bordaDoTetoDianteira": {
+        "vista": "frontal",
+        "comprimento": 1220,
+        "retidao": 1,
+        "concentracao": 0,
+        "inversoes": 0,
+        "raioMin": null
       },
       "bordaDoNariz": {
         "vista": "frontal",
@@ -118,6 +126,18 @@
     "porLandmark": {
       "pico": {
         "sobre": "estufa",
+        "desvio": 0
+      },
+      "bordaDoTetoDianteira": {
+        "sobre": "bordaDoTetoDianteira",
+        "desvio": 0
+      },
+      "topoPB": {
+        "sobre": "paraBrisa",
+        "desvio": 0
+      },
+      "basePB": {
+        "sobre": "paraBrisa",
         "desvio": 0
       },
       "cintura": {

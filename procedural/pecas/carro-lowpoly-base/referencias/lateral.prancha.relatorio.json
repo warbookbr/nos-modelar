@@ -36,15 +36,15 @@
     "porCamada": {
       "frente": {
         "vista": "lateral",
-        "comprimento": 1907.13,
-        "retidao": 0.709,
-        "concentracao": 0.176,
+        "comprimento": 1922.9,
+        "retidao": 0.734,
+        "concentracao": 0.161,
         "inversoes": 4,
         "raioMin": 73
       },
       "paraBrisa": {
         "vista": "lateral",
-        "comprimento": 715.47,
+        "comprimento": 630.33,
         "retidao": 1,
         "concentracao": 0,
         "inversoes": 0,
@@ -52,17 +52,17 @@
       },
       "teto": {
         "vista": "lateral",
-        "comprimento": 1303.38,
-        "retidao": 0.965,
-        "concentracao": 0.03,
+        "comprimento": 1445.26,
+        "retidao": 0.884,
+        "concentracao": 0.065,
         "inversoes": 0,
-        "raioMin": 7078
+        "raioMin": 461
       },
       "traseira": {
         "vista": "lateral",
-        "comprimento": 2287.45,
-        "retidao": 0.663,
-        "concentracao": 0.201,
+        "comprimento": 2233.6,
+        "retidao": 0.638,
+        "concentracao": 0.216,
         "inversoes": 6,
         "raioMin": 82
       },
@@ -108,7 +108,7 @@
       },
       "portaDianteira": {
         "vista": "lateral",
-        "comprimento": 3842.21,
+        "comprimento": 3842.01,
         "retidao": 0.839,
         "concentracao": 0.106,
         "inversoes": 0,
@@ -124,11 +124,11 @@
       },
       "paraChoqueDianteiro": {
         "vista": "lateral",
-        "comprimento": 656,
+        "comprimento": 654,
         "retidao": 0.92,
         "concentracao": 0.055,
         "inversoes": 0,
-        "raioMin": 147
+        "raioMin": 146
       },
       "paraChoqueTraseiro": {
         "vista": "lateral",
@@ -140,7 +140,7 @@
       },
       "cintura": {
         "vista": "lateral",
-        "comprimento": 2324,
+        "comprimento": 2270,
         "retidao": 1,
         "concentracao": 0,
         "inversoes": 0,
@@ -212,12 +212,20 @@
         "sobre": "paraBrisa",
         "desvio": 0
       },
+      "bordaDoTetoDianteira": {
+        "sobre": "teto",
+        "desvio": 0
+      },
       "pico": {
         "sobre": "teto",
         "desvio": 0
       },
-      "topoTras": {
+      "bordaDoTetoTraseira": {
         "sobre": "teto",
+        "desvio": 0
+      },
+      "topoTras": {
+        "sobre": "traseira",
         "desvio": 0
       },
       "baseTampa": {
@@ -276,6 +284,7 @@
       ],
       "incertezas": [
         "pico",
+        "bordasDoTeto",
         "arcos",
         "linhas"
       ]

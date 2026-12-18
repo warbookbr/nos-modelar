@@ -68,8 +68,8 @@ export const ESPEC = {
     { vista: 'frontal', classe: 'roda', nome: 'pneuDianteiroEsqCortado', tipo: 'poli', fechado: true, pts: pneu(1), foraDoContorno: true, motivoForaDoContorno: motivoRoda },
     { vista: 'frontal', classe: 'roda', nome: 'pneuDianteiroDirCortado', tipo: 'poli', fechado: true, pts: pneu(-1), foraDoContorno: true, motivoForaDoContorno: motivoRoda },
     /* escolha no motor: a região do ombro */
-    { vista: 'frontal', classe: 'oculta', nome: 'ombroDianteiroEsq', tipo: 'poli', pts: ombro(1), foraDoContorno: true, motivoForaDoContorno: motivoOmbro },
-    { vista: 'frontal', classe: 'oculta', nome: 'ombroDianteiroDir', tipo: 'poli', pts: ombro(-1), foraDoContorno: true, motivoForaDoContorno: motivoOmbro },
+    { vista: 'frontal', classe: 'oculta', nome: 'ombroDianteiroEsq', tipo: 'poli', pts: ombro(1), foraDoContorno: true, motivoForaDoContorno: motivoOmbro, foraDaSobreposicao: true, motivoForaDaSobreposicao: motivoOmbro },
+    { vista: 'frontal', classe: 'oculta', nome: 'ombroDianteiroDir', tipo: 'poli', pts: ombro(-1), foraDoContorno: true, motivoForaDoContorno: motivoOmbro, foraDaSobreposicao: true, motivoForaDaSobreposicao: motivoOmbro },
   ],
   landmarks: [
     { id: 'topoDoArcoDianteiro', vista: 'frontal', em: [0, yTopoDoArco], sobre: 'fundoDoArco', rotuloEm: [-120, 520], rotuloAncora: 'end' },

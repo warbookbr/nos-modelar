@@ -62,20 +62,31 @@ export const xOmbro = meiaLargura + M.salienciaDoOmbro; // 885
 export const Y_PE_DO_OMBRO = 290;
 
 /* ------------------------------------------------------------ pontos nomeados, em [z, y] na lateral */
+/* A estufa sobe em três faces de cada lado: a rampa do vidro (para-brisa ou vidro traseiro), a aba chanfrada do teto e a
+   face do teto até o pico. As bordas do teto (fim das abas) ficam em 1390, 30 mm abaixo do pico, como manda a tabela; as
+   rampas param 55 mm abaixo delas, em 1335, onde a imagem põe o topo dos vidros sob a aba. A aba tem a inclinação da
+   imagem (39 mm para trás a cada 48 mm de altura na frente, 34 a cada 44 atrás). */
+export const yTopoDosVidros = 1335;
 const tanPB = Math.tan((M.inclinacaoDoParaBrisa * Math.PI) / 180);
 const basePB = [860, 930]; // imagem: o pé do para-brisa no capô
+const topoPB = [Math.round(basePB[0] - (yTopoDosVidros - basePB[1]) / tanPB), yTopoDosVidros]; // rampa a 40° da tabela: z 377
+const baseTampa = [-1410, 990]; // imagem: pé do vidro traseiro, onde a estufa acaba e a tampa do porta-malas começa
+const topoTras = [Math.round(baseTampa[0] + ((yTopoDosVidros - baseTampa[1]) * 383) / 334), yTopoDosVidros]; // rampa da imagem (41°)
+const aba = (p, dzPorDy) => [Math.round(p[0] + (yBordaDoTeto - p[1]) * dzPorDy), yBordaDoTeto];
 export const P = {
   pontaDianteira: [zFrente, 465], // face do para-choque dianteiro
-  nariz: [1850, 745], // canto de cima da frente, onde o capô começa
+  nariz: [1873, 745], // canto de cima da frente, onde o capô começa, na mesma vertical da face do farol
   basePB,
-  topoPB: [Math.round(basePB[0] - (yBordaDoTeto - basePB[1]) / tanPB), yBordaDoTeto], // 40° da tabela: z 312
-  topoTras: [-990, yBordaDoTeto], // imagem: borda de trás do teto, começo do vidro traseiro
-  baseTampa: [-1440, 970], // imagem: pé do vidro traseiro, onde a estufa acaba e a tampa do porta-malas começa
+  topoPB, // topo da rampa do para-brisa, sob a aba do teto
+  bordaDoTetoDianteira: aba(topoPB, -39 / 48), // fim da aba da frente, começo da face do teto
+  bordaDoTetoTraseira: aba(topoTras, 34 / 44), // fim da aba de trás
+  topoTras, // topo da rampa do vidro traseiro, sob a aba
+  baseTampa,
   cauda: [-1955, 905], // imagem: fim de trás da tampa, antes do chanfro da face traseira
   pontaTraseira: [zTras, 485], // face do para-choque traseiro
 };
 /* O pico fica no meio da cabine, entre as duas bordas do teto (decisão do alinhamento). */
-P.pico = [Math.round((P.topoPB[0] + P.topoTras[0]) / 2), M.altura];
+P.pico = [Math.round((P.bordaDoTetoDianteira[0] + P.bordaDoTetoTraseira[0]) / 2), M.altura];
 P.centroDaRodaDianteira = [zD, R];
 P.centroDaRodaTraseira = [zT, R];
 P.topoDoArcoDianteiro = [zD, yTopoDoArco];
@@ -103,11 +114,14 @@ export const MEIA_SILHUETA_DE_FRENTE = {
 export const QUEBRA_DO_CAPO = [1440, 855];
 export const yDoCapoEm = (z) => QUEBRA_DO_CAPO[1] + ((P.basePB[1] - QUEBRA_DO_CAPO[1]) * (QUEBRA_DO_CAPO[0] - z)) / (QUEBRA_DO_CAPO[0] - P.basePB[0]);
 
-/* Vidros do para-brisa e do traseiro, pela borda de fora da moldura de 30 mm na lateral. */
+/* Para-brisa e vidro traseiro ocupam a rampa inteira, do pé ao topo: as alturas são as dos pontos nomeados, para a
+   frontal, a traseira e a planta não desenharem o vidro numa altura que a lateral não tem. */
 export const VIDROS = {
-  paraBrisa: { yDe: 960, yAte: 1350, xBase: 690, xTopo: 590 },
-  vidroTraseiro: { yDe: 1000, yAte: 1355, xBase: 680, xTopo: 590 },
+  paraBrisa: { yDe: P.basePB[1], yAte: P.topoPB[1], xBase: 690, xTopo: 590 },
+  vidroTraseiro: { yDe: P.baseTampa[1], yAte: P.topoTras[1], xBase: 680, xTopo: 590 },
 };
+/* meia largura da aresta de cima das abas do teto, vista de frente e de trás, sobre a estufa */
+export const xBordaDoTetoDeFrente = 610;
 /* z de um y sobre a reta do para-brisa e do vidro traseiro */
 export const zNoParaBrisa = (y) => P.basePB[0] + ((P.topoPB[0] - P.basePB[0]) * (y - P.basePB[1])) / (P.topoPB[1] - P.basePB[1]);
 export const zNoVidroTraseiro = (y) => P.baseTampa[0] + ((P.topoTras[0] - P.baseTampa[0]) * (y - P.baseTampa[1])) / (P.topoTras[1] - P.baseTampa[1]);
@@ -156,7 +170,7 @@ export function parametrosDoMotor() {
     alturaDaCauda: r3(P.cauda[1] / M.alturaDaCintura),
     baseDoParaBrisa: r3((zD - P.basePB[0]) / M.entreEixos),
     inclinacaoDoParaBrisa: 90 - M.inclinacaoDoParaBrisa, // a revisão mede da vertical
-    comprimentoDoTeto: r3((P.topoPB[0] - P.topoTras[0]) / M.comprimento),
+    comprimentoDoTeto: r3((P.bordaDoTetoDianteira[0] - P.bordaDoTetoTraseira[0]) / M.comprimento),
     fimDaEstufa: r3((P.baseTampa[0] - zT) / M.entreEixos),
     afunilamentoDaEstufa: meiaLargura - ESTUFA.xBordaDoTeto,
     salienciaDoOmbro: M.salienciaDoOmbro,

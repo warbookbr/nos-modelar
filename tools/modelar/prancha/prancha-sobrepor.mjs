@@ -39,7 +39,10 @@ const n = (v) => Number(v.toFixed(2));
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 /* Extrai da prancha só as polilinhas geométricas em mm e o envelope total da vista
-   (incluindo rodas para vistas verticais, de modo que y=0 alinhe com o chão da foto). */
+   (incluindo rodas para vistas verticais, de modo que y=0 alinhe com o chão da foto).
+   A camada com `foraDaSobreposicao: true` é marcação da prancha sem correspondente na foto (a região reservada a uma
+   variação que o objeto de base não tem, por exemplo): fica nas folhas e sai da sobreposição, com o motivo em
+   `motivoForaDaSobreposicao`, e volta listada em `deFora` para a sobreposição não esconder uma camada em silêncio. */
 export function extrairGeometriaDaPrancha(spec, vistaPedida = null) {
   const { relatorio, desenho } = prancha(spec);
   const vistas = Object.keys(spec.vistas);
@@ -48,6 +51,7 @@ export function extrairGeometriaDaPrancha(spec, vistaPedida = null) {
 
   const linhasContorno = desenho.linhas.filter((l) => l.tipo === 'contorno');
   const camadas = [];
+  const deFora = [];
   let uMin = Infinity; let uMax = -Infinity;
   let vMin = Infinity; let vMax = -Infinity;
 
@@ -55,6 +59,13 @@ export function extrairGeometriaDaPrancha(spec, vistaPedida = null) {
     const c = spec.camadas[i];
     const linha = linhasContorno[i];
     if (!linha || c.vista !== vista) continue;
+    if (c.foraDaSobreposicao) {
+      if (!c.motivoForaDaSobreposicao) {
+        throw new Error(`camada "${c.nome ?? i}" veio com foraDaSobreposicao e sem motivoForaDaSobreposicao; esperado o motivo, numa frase, de ela não ter correspondente na foto (ou tire a bandeira para sobrepô-la)`);
+      }
+      deFora.push({ nome: c.nome ?? `camada_${i}`, motivo: c.motivoForaDaSobreposicao });
+      continue;
+    }
     const ptsMm = linha.pts.map((p) => inverterPontoSvg(vista, p, spec));
     const classe = c.contorno ? 'contorno' : (c.classe ?? 'contorno');
     camadas.push({ nome: c.nome ?? `camada_${i}`, classe, contorno: Boolean(c.contorno), foraDoContorno: Boolean(c.foraDoContorno), ptsMm });
@@ -69,7 +80,7 @@ export function extrairGeometriaDaPrancha(spec, vistaPedida = null) {
       }
     }
   }
-  return { vista, camadas, envelopeMm: { uMin, uMax, vMin, vMax }, relatorio };
+  return { vista, camadas, deFora, envelopeMm: { uMin, uMax, vMin, vMax }, relatorio };
 }
 
 /* Mapeia um ponto [u, v] em mm para pixel da foto conforme o modo escolhido. */
@@ -317,6 +328,7 @@ if (process.argv[1] && resolve(fileURLToPath(import.meta.url)) === resolve(proce
     });
     writeFileSync(args.saida, res.svg);
     console.log(`sobreposição gravada em ${args.saida} (${res.geometria.vista}, modo ${modo}, desvio razão ${res.mapeador.desvioRazaoPct.toFixed(1)}%)`);
+    for (const d of res.geometria.deFora) console.log(`  fora da sobreposição: ${d.nome} (${d.motivo})`);
   }
 
   if (args.png) {

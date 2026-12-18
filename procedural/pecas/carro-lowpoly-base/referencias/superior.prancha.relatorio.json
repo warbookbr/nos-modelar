@@ -68,23 +68,23 @@
       },
       "paraBrisa": {
         "vista": "planta",
-        "comprimento": 3510.48,
+        "comprimento": 3546.49,
         "retidao": 0.879,
         "concentracao": 0.08,
         "inversoes": 0,
-        "raioMin": 696
+        "raioMin": 699
       },
       "vidroTraseiro": {
         "vista": "planta",
-        "comprimento": 3321.8,
+        "comprimento": 3352.2,
         "retidao": 0.879,
         "concentracao": 0.08,
         "inversoes": 0,
-        "raioMin": 681
+        "raioMin": 682
       },
       "teto": {
         "vista": "planta",
-        "comprimento": 5204,
+        "comprimento": 5206,
         "retidao": 0.884,
         "concentracao": 0.08,
         "inversoes": 0,
@@ -98,7 +98,7 @@
         "inversoes": 0,
         "raioMin": null
       },
-      "emendaDoParaChoqueDianteiro": {
+      "bordaDoNariz": {
         "vista": "planta",
         "comprimento": 1520,
         "retidao": 1,
@@ -116,11 +116,11 @@
       },
       "cintura": {
         "vista": "planta",
-        "comprimento": 7688,
+        "comprimento": 7580,
         "retidao": 0.884,
         "concentracao": 0.08,
         "inversoes": 0,
-        "raioMin": 1388
+        "raioMin": 1366
       },
       "pneuDianteiroEsq": {
         "vista": "planta",
@@ -196,7 +196,19 @@
         "sobre": "traseira",
         "desvio": 0
       },
+      "nariz": {
+        "sobre": "bordaDoNariz",
+        "desvio": 0
+      },
+      "basePB": {
+        "sobre": "paraBrisa",
+        "desvio": 0
+      },
       "topoPB": {
+        "sobre": "paraBrisa",
+        "desvio": 0
+      },
+      "bordaDoTetoDianteira": {
         "sobre": "teto",
         "desvio": 0
       },
@@ -204,12 +216,16 @@
         "sobre": "arestaDoPico",
         "desvio": 0
       },
-      "topoTras": {
+      "bordaDoTetoTraseira": {
         "sobre": "teto",
         "desvio": 0
       },
+      "topoTras": {
+        "sobre": "vidroTraseiro",
+        "desvio": 0
+      },
       "baseTampa": {
-        "sobre": "cintura",
+        "sobre": "vidroTraseiro",
         "desvio": 0
       }
     },

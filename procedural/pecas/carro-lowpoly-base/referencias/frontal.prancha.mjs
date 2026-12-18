@@ -13,7 +13,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { examinarDesenho, imprimirRelatorio, prancha } from '../../../../tools/modelar/prancha/prancha.mjs';
 import {
-  ESTUFA, M, MEIA_SILHUETA_DE_FRENTE as S, P, PARACHOQUE, VIDROS, espelharX, meiaBitola, meiaLargura, mil, xPneuDentro, xPneuFora, zFrente, zTras,
+  ESTUFA, M, MEIA_SILHUETA_DE_FRENTE as S, P, PARACHOQUE, VIDROS, espelharX, xBordaDoTetoDeFrente, meiaBitola, meiaLargura, mil, xPneuDentro, xPneuFora, zFrente, zTras,
 } from './esqueleto.mjs';
 
 export { M };
@@ -62,7 +62,8 @@ export const ESPEC = {
     { vista: 'frontal', contorno: true, nome: 'corpoDeBaixoDir', tipo: 'poli', pts: espelhoInverso(S.corpoDeBaixo), esperado: { inversoesMax: 0 } },
     /* 2. aberturas */
     { vista: 'frontal', classe: 'vidro', nome: 'paraBrisa', tipo: 'poli', fechado: true, pts: [[-vb.xBase, vb.yDe], [vb.xBase, vb.yDe], [vb.xTopo, vb.yAte], [-vb.xTopo, vb.yAte]] },
-    /* 3. cortes de painel */
+    /* 3. cortes de painel: a aresta de cima da aba do teto, a borda do nariz e o para-choque */
+    { vista: 'frontal', classe: 'painel', nome: 'bordaDoTetoDianteira', tipo: 'poli', pts: [[-xBordaDoTetoDeFrente, P.bordaDoTetoDianteira[1]], [xBordaDoTetoDeFrente, P.bordaDoTetoDianteira[1]]] },
     { vista: 'frontal', classe: 'painel', nome: 'bordaDoNariz', tipo: 'poli', pts: [[-765, P.nariz[1]], [765, P.nariz[1]]] },
     { vista: 'frontal', classe: 'painel', nome: 'paraChoqueDianteiro', tipo: 'poli', fechado: true, pts: [[-pc.meiaLargura, pc.yDe], [pc.meiaLargura, pc.yDe], [pc.meiaLargura, pc.yAte], [-pc.meiaLargura, pc.yAte]] },
     /* 4. caráter */
@@ -73,7 +74,9 @@ export const ESPEC = {
   ],
   landmarks: [
     { id: 'pico', vista: 'frontal', em: [0, M.altura], sobre: 'estufa', rotuloEm: [60, M.altura + 70] },
-    { id: 'basePB', vista: 'frontal', em: [0, P.basePB[1]], rotuloEm: [60, 1030] },
+    { id: 'bordaDoTetoDianteira', vista: 'frontal', em: [0, P.bordaDoTetoDianteira[1]], sobre: 'bordaDoTetoDianteira', rotuloEm: [-300, 1480], rotuloAncora: 'end' },
+    { id: 'topoPB', vista: 'frontal', em: [0, P.topoPB[1]], sobre: 'paraBrisa', rotuloEm: [60, 1250] },
+    { id: 'basePB', vista: 'frontal', em: [0, P.basePB[1]], sobre: 'paraBrisa', rotuloEm: [60, 1010] },
     { id: 'cintura', vista: 'frontal', em: [0, M.alturaDaCintura], sobre: 'cintura', rotuloEm: [-300, 840], rotuloAncora: 'end' },
     { id: 'nariz', vista: 'frontal', em: [0, P.nariz[1]], sobre: 'bordaDoNariz', rotuloEm: [60, 650] },
     { id: 'soleira', vista: 'frontal', em: [0, ySol], sobre: 'fundo', rotuloEm: [60, 120] },
