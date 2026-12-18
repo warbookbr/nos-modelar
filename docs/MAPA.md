@@ -141,7 +141,7 @@
 
 ## .claude/skills/objeto-de-estudo/
 
-- `SKILL.md` — O que fazer quando a pessoa diz que um objeto é "objeto de estudo": o objeto serve para melhorar o projeto, e a entrega são as ferramentas, skills, instruçõe…
+- `SKILL.md` — O que fazer quando a pessoa diz que um objeto é objeto de estudo: a entrega são as ferramentas, skills e instruções que ele ensina, medidas rodada a rodada. …
 
 ## .claude/skills/prancha-dos-contornos/
 
