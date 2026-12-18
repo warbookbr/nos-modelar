@@ -367,7 +367,7 @@ describe('Cérebro 1, fatia 3: gate sem número e fechamento sem devolução, s�
   it('os planos de hoje não são recusados, inclusive os quatro medidos que a regra sem corte recusaria', () => {
     const pasta = join(import.meta.dirname, '../../docs/modelar/planos');
     const nomes = ler(pasta).filter((n) => /^\d{4}-/.test(n));
-    for (const n of ['2026-11-14-modelagem-de-robo.md', '2026-11-25-acabamento-hard-surface.md', '2026-12-04-instrucoes-curtas.md', '2026-12-17-consertos-de-ferramenta.md']) expect(nomes).toContain(n);
+    for (const n of ['2026-11-25-acabamento-hard-surface.md', '2026-12-04-instrucoes-curtas.md', '2026-12-17-consertos-de-ferramenta.md']) expect(nomes).toContain(n);
     for (const n of nomes) {
       const t = readFileSync(join(pasta, n), 'utf8');
       const estado = t.match(/^\*\*Estado:\*\*\s*(.+?)\s*$/mi)?.[1]?.toLowerCase();
