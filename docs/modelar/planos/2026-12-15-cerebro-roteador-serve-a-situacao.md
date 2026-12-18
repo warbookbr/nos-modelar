@@ -56,6 +56,14 @@ O Roteador lê a Situação do objeto, sempre derivada dos arquivos dele (sem ro
 
 Parar se a Situação precisar conhecer um domínio de objeto dentro do código, se a primeira camada passar do teto, ou se um gancho atrasar o início da sessão além do tempo limite.
 
+## Ideias da pessoa para depois da bateria
+
+Registradas em 2026-12-18, a pedido da pessoa ("Sim, pode registrar as duas ideias no rascunho do Roteador", por: brigsd, 2026-12-18). Nenhuma entra antes da bateria de tarefas, que mede se o que o Roteador serve ajuda ou atrapalha.
+
+O Roteador que aprende com o histórico (a pessoa o chamou de Garçom). Cada tarefa grava o que foi servido, como terminou (conferências, aprovação da pessoa) e quanto custou. Em três passos: primeiro o registro e a bateria; depois o Roteador lê o histórico e propõe mudanças no que serve, e a pessoa aprova cada uma; por último, com algumas centenas de tarefas registradas, um teste de escolha automática (bandido contextual) dentro de limites e conferido pela bateria. O aprendizado por reforço do próprio modelo fica fora, porque os pesos não são acessíveis e as tentativas são poucas e caras. A preocupação da pessoa que guia isto: o sistema que serve a coisa errada deixa a IA cega e entrega menos do que o projeto consegue.
+
+As perguntas que pedem prova, servidas em momentos fixos. Para o crítico, uma vez por imagem, como as perguntas do brief e as das famílias. Para o modelador, ao terminar cada parte e antes de declarar a peça pronta, com perguntas que pedem número ou comparação e não opinião, como "qual a altura que você fez, e qual a da prancha?" e "que medida desta parte você não tirou de lugar nenhum?". A medida antes de modelar continua sendo a base: a pergunta confere que a medida foi usada.
+
 ## Fechamento
 
 A preencher.
