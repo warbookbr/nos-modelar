@@ -56,4 +56,6 @@ se aquele parâmetro está ligado em algo. `npm run parametros`.
 
 [`MEDIDAS-AVULSAS.md`](MEDIDAS-AVULSAS.md) diz quando usar cada ferramenta de medida que nenhum outro documento de uso apresenta: as da montagem, as da superfície de chapa e as que comparam o modelo com a imagem de referência.
 
+[`MATERIAL.md`](MATERIAL.md) é a ficha da capacidade de material: os campos com faixa, padrão e efeito, a amostra, a folha de opções (`npm run material:opcoes`) e a aplicação da escolha (`npm run material:aplicar`), para criar ou trocar material sem ler código.
+
 [`EXPORTACAO.md`](EXPORTACAO.md) reúne os quatro formatos de saída (STEP, OBJ, glTF e ficha do objeto), com o comando de cada um e quando ele serve.

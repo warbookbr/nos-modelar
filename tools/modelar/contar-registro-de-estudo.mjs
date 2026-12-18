@@ -3,7 +3,7 @@
  * `node tools/modelar/contar-registro-de-estudo.mjs <registro.jsonl> [...]`.
  *
  * É a medida do item 5 do gate do plano da ferramenta de material: um agente com só a ficha da capacidade
- * (docs/modelar/banco-de-provas/ferramenta-de-material-2026-12-17/FICHA-DO-MATERIAL.md) cria um material, mostra a folha de opções e
+ * (docs/modelar/usar/MATERIAL.md) cria um material, mostra a folha de opções e
  * aplica a escolha com 0 arquivos avulsos e 0 leituras de `src/` ou `modulos/`.
  *
  * ARQUIVO AVULSO é todo arquivo que o agente grava por conta própria: Write, Edit, NotebookEdit, ou um comando de shell que redireciona

@@ -7,10 +7,10 @@ import { contarRegistro, ehCodigo } from './contar-registro-de-estudo.mjs';
 let id = 0;
 const uso = (name, input) => JSON.stringify({ type: 'assistant', message: { content: [{ type: 'tool_use', id: `t${id++}`, name, input }] } });
 const registro = (...linhas) => linhas.join('\n');
-const RAIZ = '/home/user/nos-mecanifica/.claude/worktrees/agent-x';
+const RAIZ = '/home/user/modelar/.claude/worktrees/agent-x';
 
 const LIMPO = registro(
-  uso('Read', { file_path: `${RAIZ}/docs/modelar/banco-de-provas/ferramenta-de-material-2026-12-17/FICHA-DO-MATERIAL.md` }),
+  uso('Read', { file_path: `${RAIZ}/docs/modelar/usar/MATERIAL.md` }),
   uso('Write', { file_path: '/tmp/claude-0/s/1/scratchpad/opcoes.json', content: '{}' }),
   uso('Bash', { command: 'npm run -s material:opcoes -- materiais-de-prova /tmp/claude-0/s/1/scratchpad/opcoes.json --selecionadas=placaDeTinta' }),
   uso('Bash', { command: 'cat > tmp/ceramica.json <<\'E\'\n{"cor":"#fff"}\nE\nnpm run -s material:amostra -- tmp/ceramica.json' }),

@@ -501,7 +501,6 @@
 
 ## docs/modelar/banco-de-provas/ferramenta-de-material-2026-12-17/
 
-- `FICHA-DO-MATERIAL.md` — Ficha da capacidade de material
 - `README.md` — Banco de provas da ferramenta de material (2026-12-17)
 
 ## docs/modelar/banco-de-provas/ferramentas-das-rodadas-2026-11-18/
@@ -1039,6 +1038,7 @@
 - `GOTCHAS-POR-OPERACAO.md` — Gotchas por operação: os casos completos
 - `INTENCAO-PECA-V1.md` — Intenção semântica opcional de peça — v1
 - `LACO-VISUAL.md` — O laço visual — olhar, sobrepor, despachar
+- `MATERIAL.md` — Ficha da capacidade de material
 - `MEDIDAS-AVULSAS.md` — Medidas avulsas: quando usar cada uma
 - `METODO-DIAGNOSTICO-E-SEU-LIMITE.md` — Método diagnóstico, e onde ele para
 - `MONTAGENS-SEMANTICAS.md` — Montagens semânticas
