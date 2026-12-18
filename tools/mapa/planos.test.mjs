@@ -373,7 +373,7 @@ describe('Cérebro 1, fatia 3: gate sem número e fechamento sem devolução, s�
       const estado = t.match(/^\*\*Estado:\*\*\s*(.+?)\s*$/mi)?.[1]?.toLowerCase();
       expect(problemasDoCerebro(n, estado, t), n).toEqual([]);
     }
-    const robo = readFileSync(join(pasta, '2026-11-14-modelagem-de-robo.md'), 'utf8');
+    const robo = readFileSync(join(pasta, 'congelados/2026-11-14-modelagem-de-robo.md'), 'utf8');
     expect(gatesSemNumero(robo).length).toBeGreaterThan(0);
   });
 });
