@@ -63,4 +63,4 @@ Parar e redesenhar se o ajudante precisar saber de roda, vidro ou qualquer conce
 
 ## Fechamento
 
-A preencher.
+Cancelado em 2026-12-18, sem implementação: a pessoa fez do carro low poly um objeto de estudo, e a interseção de vistas e o motor passaram ao rascunho do motor de carro low poly, que traz a revisão do mecanismo.
