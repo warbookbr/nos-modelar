@@ -204,7 +204,12 @@ describe('o repositório de hoje', () => {
     expect(existsSync(join(REPO, REGRAS))).toBe(true);
     // o primeiro plano ativo do índice, para o teste não depender de um plano que se encerra
     const indice = readFileSync(join(REPO, 'docs/modelar/planos/README.md'), 'utf8');
-    const ativo = indice.slice(indice.indexOf('**Planos ativos:**')).match(/\]\(([^)]+)\.md\)/)[1];
+    // só a lista de ativos, até o parágrafo seguinte; sem plano ativo, o pedido de plano ativo não tem o que conferir
+    const inicio = indice.indexOf('**Planos ativos:**');
+    const secao = indice.slice(inicio, indice.indexOf('A lista está', inicio));
+    const achado = secao.match(/\]\(([^)]+)\.md\)/);
+    if (!achado) return;
+    const ativo = achado[1];
     const r = spawnSync(process.execPath, [CLI, ativo, '--fatia=1'], { encoding: 'utf8' });
     expect(r.status).toBe(0);
     expect(r.stdout).toContain(`Plano: docs/modelar/planos/${ativo}.md.`);
