@@ -1,6 +1,6 @@
 # Ferramenta de material para o agente: criar, ver, comparar e aplicar materiais sem rodar a peça inteira
 
-**Estado:** ativo
+**Estado:** concluído
 
 **Decisão:** "Sim, pode conferir e ativar os três" (por: brigsd, 2026-12-17), sobre ativar, nesta ordem, o plano do material com transparência, este e o das vistas de revisão e corte, com a transparência antes deste.
 
@@ -148,4 +148,6 @@ A fatia 8 foi preparada em 2026-12-18, sem rodar o agente de estudo, que fica co
 
 ## Fechamento
 
-Preencher ao concluir ou cancelar.
+Concluído em 2026-12-18. O item 1 fechou com a amostra em cerca de 7 s, igual byte a byte, e a folha de três opções em 126,5 s contra o teto de 141,6 s. O item 2 fechou com o pneu num material só de relevo composto, 99,72% dos pixels dentro de 2 níveis. O item 3 fechou com a peça de prova adotando a biblioteca sem mudar o estado canônico. O item 4 fechou com o `descrever` mostrando a origem de cada campo. O item 5 fechou com o agente de estudo, que usou só a ficha, com 0 arquivos avulsos e 0 leituras de código. O item 6 fechou com os 25 campos declarados e seis defeitos plantados reprovando, e o item 7 com as conferências verdes. O furgão realista ficou igual byte a byte nas fatias 5 e 7.
+
+Devolução ao Cérebro: `docs/modelar/banco-de-provas/ferramenta-de-material-2026-12-17/FICHA-DO-MATERIAL.md`, a ficha que um agente usa sem ler código, e `tools/modelar/campos-de-material.mjs`, que cobra a declaração de cada campo.

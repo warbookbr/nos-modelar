@@ -27,3 +27,21 @@ Medido em 2026-12-17, na mesma máquina, uma execução por vez, com `npm run ma
 ## Fatia 6: biblioteca de materiais e a adoção na peça de prova
 
 Medido em 2026-12-17 com `npx vitest run src/autoria/biblioteca-de-materiais.test.js`. A peça de prova `materiais-de-prova` adotou seis bases (tinta sólida com verniz, vidro claro, metal espelhado, aço pintado, borracha nos dois materiais do pneu e plástico acetinado); o anteparo do vidro e a lente com prismas seguem em literal, sem base que lhes caiba. O estado canônico da cena, com os materiais normalizados, a aparência da descrição e, de cada uma das malhas desenhadas, as faces, as propriedades do material do Three.js, o tamanho dos mapas e as primeiras coordenadas de textura, saiu igual byte a byte ao de antes da adoção, e a declaração serializada em ordem canônica também. O controle, com a aspereza do aço pintado mudada de 0,32 para 0,33, muda o estado. A amostra `npm run material:amostra -- materiais-de-prova:borrachaComRelevo` depois da adoção levou 5,7 s e deu o mesmo PNG da fatia 4, sha256 `d147c2bb17017224…`.
+
+## Fatia 8: agente de estudo com só a ficha
+
+Em 2026-12-18 um agente sem contexto, numa cópia isolada, recebeu só `FICHA-DO-MATERIAL.md` e a tarefa de criar um metal escovado azulado para o disco de aço pintado da peça de prova, mostrar a folha de opções e aplicar a escolha. Ele escreveu três opções, gerou a folha com `material:opcoes`, aplicou `azul-satinado` com `material:aplicar` e conferiu com `descrever --materiais` os campos com origem `receita`, em 6 chamadas de ferramenta e 39 s. `node tools/modelar/contar-registro-de-estudo.mjs <registro>` deu 0 arquivos avulsos e 0 leituras de `src/` ou `modulos/`. Os dois atritos que ele relatou, o formato do nome da opção, que só a recusa do comando mostrou, e a cópia sem `node_modules`, entraram na ficha. A mudança na receita ficou na cópia e não entrou no repositório.
+
+## Tentativas
+
+| Hipótese | Ensaio | Resultado medido | Destino |
+| --- | --- | --- | --- |
+| trocar o material sobre a malha em cache poupa a execução da receita | fatia 2, `olhar-bancada --materiais=` | a captura sai sem reexecutar os passos | ficou |
+| a folha de três opções cabe em um quinto de três capturas | fatia 3, troca na página aberta | 126,5 s contra o teto de 141,6 s | ficou |
+| a amostra numa forma de prova sai rápida e determinística | fatia 4, `material:amostra` | cerca de 7 s e PNG igual byte a byte | ficou |
+| o relevo composto cabe só no normalizador | fatia 5, primeiro despacho | o pneu sairia liso; o adaptador separa por região | descartada, o adaptador e a coordenada de textura entraram |
+| o pneu com um material só iguala o de dois | fatia 5, captura isolada com máscara | 99,72% dos pixels dentro de 2 níveis, controle trocado 35,1% | ficou |
+| todo campo do schema tem efeito declarado | fatia 7, `campos-de-material.mjs` | 13 traduzidos, 12 guardados, seis defeitos plantados reprovam | ficou |
+| a ficha basta para um agente sem contexto | fatia 8, agente de estudo | 0 avulsos e 0 leituras de código | ficou, com dois atritos levados à ficha |
+
+Lição: um agente usa a ferramenta de material só pela ficha quando ela traz a faixa e o efeito de cada campo e a sintaxe exata conferida dos comandos; o formato dos nomes que o comando recusa tem de estar escrito nela.

@@ -31,6 +31,8 @@ Pontos de partida de caráter, para copiar e mudar: tinta com verniz `{"tipo":"l
 
 ## Os comandos
 
+Os comandos rodam na raiz do repositório com as dependências instaladas; numa cópia nova sem `node_modules`, rode `npm ci` antes. O nome de cada opção é em minúsculas, com letras, dígitos e hífens (`azul-satinado`), e o comando recusa outro formato.
+
 A peça de prova é `materiais-de-prova`. Os materiais dela são `tintaComVerniz`, `vidro`, `anteparoDoVidro`, `metalEspelhado`, `acoPintado`, `borrachaComRelevo`, `lenteDePrismas` e `plasticoGranulado`, e as partes são `placaDeTinta`, `placaDeVidro`, `anteparoDoVidro`, `calotaEspelhada`, `discoDeAcoPintado`, `pneuDeBorracha`, `placaDeLente` e `blocoDePlastico`. O nome de material ou parte errado é recusado com a lista certa. Para ver a declaração atual de cada material, com a origem de cada campo: `npm run -s descrever -- materiais-de-prova --materiais`.
 
 Amostra de um material sozinho numa forma de prova, no estúdio e no céu aberto, com os mapas ao lado, em uns 5 s. Um material avulso vai num JSON `{ "nome": "<nome>", "material": { ... } }`:
