@@ -24,3 +24,5 @@ A prancha do item 5 é [prancha-revisao.png](prancha-revisao.png), de `npm run p
 | a paleta transparente pode mudar a malha exportada | fatia 4: fixture exportada com e sem a paleta e duas vezes com ela | 176 triângulos, buffer 11.328 bytes, GLB 14.996 bytes, os três arquivos iguais byte a byte | ficou |
 
 Lição: a paleta confere e não transforma, de modo que a mesma receita sai idêntica com ou sem ela; a prova de que a malha não muda se faz comparando os bytes, e a de material, lendo o `alphaMode` e o alfa do GLB.
+
+O GLB que a prancha lê não fica no repositório, porque malha não entra no índice. Para refazer a prancha, exporte a fixture com `npm run exportar:gltf -- tools/fixtures/material-transparente/receita.js --paleta=tools/fixtures/paleta/paleta-com-transparencia.json --saida <esta pasta>/fixture-transparente.glb`; a exportação é determinística, com sha256 420729ba031cb8a989122a623f9a4c7f4bf54d3dc960c652addff3d15e07efee.
