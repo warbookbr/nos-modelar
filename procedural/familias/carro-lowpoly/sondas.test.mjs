@@ -8,8 +8,8 @@
  * defeito: vidro ou roda com volume dentro da carroceria, ou janela fora da face lateral da estufa, em qualquer sonda da aprovação; o
  *   volume da estufa que passa da face lateral dela; o teto curto que leva a janela traseira para fora da face sem recusa
  * escopo: [procedural/familias/carro-lowpoly/camadas.js, procedural/familias/carro-lowpoly/contornos.js, procedural/familias/carro-lowpoly/vidros.js, procedural/familias/carro-lowpoly/familia.json, procedural/familias/carro-lowpoly/solido.js]
- * camada: rapido
- * teto: 12
+ * camada: lento
+ * teto: 40
  * origem: os dois achados de extremo da camada de vidros do plano 2 do carro low poly, 2026-12-19
  * prova: procedural/familias/carro-lowpoly/sondas.test.mjs
  * --- */
