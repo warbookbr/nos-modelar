@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import {
   ErroFamilia, FERRAMENTAS_DE_FAMILIA, FORMATO_FAMILIA, LIMITE_DA_TOLERANCIA_DA_PORTA_NA_FAMILIA_MM,
   LIMITE_DA_TOLERANCIA_DO_ENVELOPE_NA_FAMILIA_MM, PAPEIS_POR_TIPO_DE_PORTA, SCHEMA_FAMILIA, TIPOS_DE_PORTA, TIPOS_DE_PORTA_COM_VOLUME,
-  TETO_DE_PERGUNTAS_POR_COMPONENTE, VERSAO_CONFERENCIA_ESBOCO, avaliarRestricao, lerFamilia,
+  TETO_DE_PERGUNTAS_POR_COMPONENTE, TIPOS_DE_PARAMETRO, VERSAO_CONFERENCIA_ESBOCO, avaliarRestricao, escolhasDaFamilia, lerFamilia,
 } from './familia.js';
 import { TETO_POR_COMPONENTE } from './perguntas-do-critico.js';
 import { FORMAS_DE_PORTA_DO_ANDAIME } from './forma-global.js';
@@ -94,6 +94,200 @@ describe('familia — perfis, razão e mapa com produto', () => {
   });
 });
 
+/* A escolha: parâmetro de forma pronta, com opções nomeadas. A fixture ganha `ombro` e uma restrição que só vale com ombro
+   saliente; o caso certo e cada defeito plantado saem dela. */
+const OMBRO = Object.freeze({ tipo: 'escolha', opcoes: ['nenhum', 'labio', 'bolha', 'caixa'], padrao: 'nenhum' });
+const LARGURA_COM_OMBRO = Object.freeze({ id: 'largura-com-ombro', quando: { ombro: ['bolha', 'caixa'] }, expressao: 'largura >= 100', motivo: 'o ombro saliente pede ao menos 100 mm de pneu embaixo' });
+const comEscolha = (mudar = () => {}) => variar((f) => {
+  f.parametros.ombro = structuredClone(OMBRO);
+  f.restricoes.push(structuredClone(LARGURA_COM_OMBRO));
+  mudar(f);
+});
+
+describe('familia — o tipo escolha', () => {
+  it('lê a escolha só com tipo, opções na ordem declarada e padrão, e a leitura da leitura devolve o mesmo texto', () => {
+    const lida = lerFamilia(comEscolha());
+    expect(TIPOS_DE_PARAMETRO).toEqual(['numero', 'inteiro', 'escolha']);
+    expect(lida.parametros.ombro).toEqual({ tipo: 'escolha', opcoes: ['nenhum', 'labio', 'bolha', 'caixa'], padrao: 'nenhum' });
+    expect(Object.isFrozen(lida.parametros.ombro.opcoes)).toBe(true);
+    expect(lida.restricoes.find((r) => r.id === 'largura-com-ombro')).toEqual({ ...LARGURA_COM_OMBRO, quando: { ombro: ['bolha', 'caixa'] } });
+    expect(JSON.stringify(lerFamilia(lida))).toBe(JSON.stringify(lida));
+    /* a condição sai na ordem das opções da escolha, qualquer que seja a ordem em que foi escrita */
+    const invertida = lerFamilia(comEscolha((f) => { f.restricoes.at(-1).quando.ombro = ['caixa', 'bolha']; }));
+    expect(JSON.stringify(invertida)).toBe(JSON.stringify(lida));
+  });
+
+  it('a família sem escolha lê os mesmos bytes de antes: a restrição sem quando não ganha campo', () => {
+    const lida = lerFamilia(fixture());
+    expect(lida.restricoes.every((r) => Object.keys(r).join() === 'id,expressao,motivo')).toBe(true);
+  });
+
+  it('a restrição com quando só vale nas opções listadas, e a expressão conta só os números', () => {
+    const escolhas = { ombro: OMBRO.opcoes };
+    const valores = { largura: 80, ombro: 'nenhum' };
+    expect(avaliarRestricao(LARGURA_COM_OMBRO, valores, { escolhas })).toEqual({ id: 'largura-com-ombro', satisfeita: true, dispensada: true, motivo: LARGURA_COM_OMBRO.motivo });
+    expect(avaliarRestricao(LARGURA_COM_OMBRO, { ...valores, ombro: 'labio' }, { escolhas })).toMatchObject({ satisfeita: true, dispensada: true });
+    expect(avaliarRestricao(LARGURA_COM_OMBRO, { ...valores, ombro: 'caixa' }, { escolhas })).toMatchObject({ satisfeita: false, esquerda: 80, direita: 100, condicao: { ombro: 'caixa' } });
+    expect(avaliarRestricao(LARGURA_COM_OMBRO, { largura: 120, ombro: 'caixa' }, { escolhas })).toMatchObject({ satisfeita: true, esquerda: 120 });
+  });
+
+  it('avaliarRestricao recusa a opção que não existe, o valor ausente e a chamada sem as opções, em vez de dispensar em silêncio', () => {
+    const escolhas = { ombro: OMBRO.opcoes };
+    const falha = (fazer) => { try { fazer(); } catch (erro) { expect(erro).toBeInstanceOf(ErroFamilia); return erro; } throw new Error('devia recusar'); };
+    const inexistente = falha(() => avaliarRestricao(LARGURA_COM_OMBRO, { largura: 120, ombro: 'teto' }, { escolhas }));
+    expect(inexistente.campo).toBe('valores.ombro');
+    expect(inexistente.message).toMatch(/valores\.ombro recebeu "teto"; aceito: o nome de uma opção da escolha 'ombro' \(nenhum, labio, bolha, caixa\), que a restrição 'largura-com-ombro' cita no 'quando'; por exemplo \{ ombro: "nenhum" \}/);
+    expect(falha(() => avaliarRestricao(LARGURA_COM_OMBRO, { largura: 120 }, { escolhas })).message).toMatch(/valores\.ombro recebeu nada \(campo ausente\)/);
+    expect(falha(() => avaliarRestricao(LARGURA_COM_OMBRO, { largura: 120, ombro: 'caixa' })).message).toMatch(/escolhas recebeu nada \(campo ausente\); aceito: as opções de cada escolha .*escolhasDaFamilia\(contrato\)/);
+    /* a expressão é compilada e os números conferidos antes da dispensa */
+    expect(falha(() => avaliarRestricao({ ...LARGURA_COM_OMBRO, expressao: 'largura >>= 1' }, { largura: 120, ombro: 'nenhum' }, { escolhas })).campo).toBe("restricao 'largura-com-ombro'.expressao");
+    expect(falha(() => avaliarRestricao(LARGURA_COM_OMBRO, { ombro: 'nenhum' }, { escolhas })).message).toMatch(/valor finito para o parâmetro 'largura'/);
+    expect(escolhasDaFamilia(lerFamilia(comEscolha()))).toEqual({ ombro: ['nenhum', 'labio', 'bolha', 'caixa'] });
+  });
+
+  it('duas escolhas no mesmo quando: vale só com as duas nas opções listadas, e a leitura as põe em ordem alfabética', () => {
+    const TRASEIRA = { tipo: 'escolha', opcoes: ['tres-volumes', 'fastback', 'perua'], padrao: 'tres-volumes' };
+    const dupla = { id: 'perua-com-ombro', quando: { traseira: ['perua'], ombro: ['caixa'] }, expressao: 'largura >= 150', motivo: 'perua com ombro em caixa pede pneu largo' };
+    const familia = comEscolha((f) => { f.parametros.traseira = TRASEIRA; f.restricoes.push(dupla); f.perfis = { perua: { descricao: 'perua de ombro em caixa', parametros: { ombro: 'caixa', traseira: 'perua', largura: 160 } } }; });
+    const lida = lerFamilia(familia);
+    const restricao = lida.restricoes.find((r) => r.id === 'perua-com-ombro');
+    expect(Object.keys(restricao.quando)).toEqual(['ombro', 'traseira']);
+    expect(JSON.stringify(Object.keys(restricao))).toBe('["id","quando","expressao","motivo"]');
+    const escolhas = escolhasDaFamilia(lida);
+    /* só uma das duas nas opções: dispensada; as duas: conferida */
+    expect(avaliarRestricao(restricao, { largura: 100, ombro: 'caixa', traseira: 'fastback' }, { escolhas })).toMatchObject({ dispensada: true });
+    expect(avaliarRestricao(restricao, { largura: 100, ombro: 'labio', traseira: 'perua' }, { escolhas })).toMatchObject({ dispensada: true });
+    expect(avaliarRestricao(restricao, { largura: 100, ombro: 'caixa', traseira: 'perua' }, { escolhas })).toMatchObject({ satisfeita: false, condicao: { ombro: 'caixa', traseira: 'perua' } });
+    /* o perfil que ativa só uma das duas não é recusado por ela */
+    expect(() => lerFamilia(comEscolha((f) => { f.parametros.traseira = TRASEIRA; f.restricoes.push(dupla); f.perfis = { perua: { descricao: 'x', parametros: { ombro: 'labio', traseira: 'perua', largura: 160 } }, caixa: { descricao: 'x', parametros: { ombro: 'caixa', traseira: 'fastback', largura: 140 } } }; }))).not.toThrow();
+    const recusado = recusa(comEscolha((f) => { f.parametros.traseira = TRASEIRA; f.restricoes.push(dupla); f.perfis = { perua: { descricao: 'x', parametros: { ombro: 'caixa', traseira: 'perua', largura: 140 } } }; }));
+    expect(recusado.message).toMatch(/a restrição condicionada 'perua-com-ombro', que vale com ombro=caixa e traseira=perua \(largura >= 150; o lado esquerdo vale 140/);
+  });
+
+  it('a restrição condicionada que nenhuma combinação do padrão ou do médio satisfaz é recusada na leitura, salvo se um perfil a exercitar', () => {
+    for (const expressao of ['largura >= 100000', '1 >= 2']) {
+      const erro = recusa(comEscolha((f) => { f.restricoes.at(-1).expressao = expressao; }));
+      expect(erro.campo).toBe("restricoes['largura-com-ombro'].expressao");
+      expect(erro.message).toMatch(/restrição condicionada que alguma chamada satisfaça: com os parâmetros numéricos no padrão ou no ponto médio e ombro em bolha ou caixa, nenhuma combinação a satisfaz \(com o padrão e ombro=bolha, o lado esquerdo vale/);
+      expect(erro.message).toMatch(/nenhum perfil a exercita\. Declare um perfil que a ative e a satisfaça, por exemplo "perfis": \{ "bolha": \{ "descricao": "\.\.\.", "parametros": \{ "ombro": "bolha"/);
+    }
+    /* a que só o médio satisfaz passa: o padrão de largura é 125 e o médio 200 */
+    expect(() => lerFamilia(comEscolha((f) => { f.restricoes.at(-1).expressao = 'largura >= 150'; }))).not.toThrow();
+    /* a que nem o padrão nem o médio satisfazem passa quando um perfil a exercita com sucesso */
+    const comPerfil = comEscolha((f) => { f.restricoes.at(-1).expressao = 'largura >= 300'; f.parametros.aro.maximo = 600; f.perfis = { larga: { descricao: 'roda larga sob ombro em caixa', parametros: { ombro: 'caixa', largura: 320, aro: 500, diametro: 700 } } }; });
+    expect(lerFamilia(comPerfil).perfis.larga.parametros.ombro).toBe('caixa');
+    /* o perfil que não ativa a condição não a exercita */
+    expect(recusa(comEscolha((f) => { f.restricoes.at(-1).expressao = 'largura >= 300'; f.perfis = { labio: { descricao: 'x', parametros: { ombro: 'labio', largura: 320, aro: 500, diametro: 700 } } }; })).message).toMatch(/nenhum perfil a exercita/);
+  });
+
+  it('o perfil escolhe pela opção, e a restrição condicionada vale sobre o perfil completo', () => {
+    const certo = lerFamilia(comEscolha((f) => {
+      f.perfis = {
+        caixa: { descricao: 'roda sob o ombro em caixa', parametros: { ombro: 'caixa', largura: 120 } },
+        labio: { descricao: 'roda estreita sob o lábio', parametros: { ombro: 'labio', largura: 80 } },
+      };
+    }));
+    expect(certo.perfis.caixa.parametros).toEqual({ largura: 120, ombro: 'caixa' });
+    expect(certo.perfis.labio.parametros).toEqual({ largura: 80, ombro: 'labio' });
+    const plantado = recusa(comEscolha((f) => { f.perfis = { caixa: { descricao: 'x', parametros: { ombro: 'caixa', largura: 80 } } }; }));
+    expect(plantado.campo).toBe('perfis.caixa.parametros');
+    expect(plantado.message).toMatch(/restrição condicionada 'largura-com-ombro', que vale com ombro=caixa \(largura >= 100; o lado esquerdo vale 80 e o direito 100\)/);
+    const fora = recusa(comEscolha((f) => { f.perfis = { teto: { descricao: 'x', parametros: { ombro: 'teto' } } }; }));
+    expect(fora.campo).toBe('perfis.teto.parametros.ombro');
+    expect(fora.message).toMatch(/recebeu "teto"; aceito: uma das opções da escolha 'ombro': nenhum, labio, bolha, caixa; por exemplo "nenhum"/);
+  });
+
+  it('recusa opção fora da lista, lista vazia, de uma opção só ou repetida, e nome de opção que não é identificador', () => {
+    const casos = [
+      [(o) => { o.padrao = 'teto'; }, 'parametros.ombro.padrao', /recebeu "teto"; aceito: uma das opções da escolha: nenhum, labio, bolha, caixa; por exemplo "nenhum"/],
+      [(o) => { o.opcoes = []; }, 'parametros.ombro.opcoes', /recebeu \[\]; aceito: lista com ao menos duas opções nomeadas \(uma opção só é constante\), por exemplo \["nenhum", "labio", "bolha", "caixa"\]/],
+      [(o) => { o.opcoes = ['nenhum']; }, 'parametros.ombro.opcoes', /recebeu \["nenhum"\]; aceito: lista com ao menos duas opções/],
+      [(o) => { delete o.opcoes; }, 'parametros.ombro.opcoes', /recebeu nada \(campo ausente\); aceito: o campo 'opcoes', obrigatório/],
+      [(o) => { o.opcoes = ['nenhum', 'caixa', 'caixa']; }, 'parametros.ombro.opcoes[2]', /recebeu "caixa"; aceito: opção que ainda não foi listada; .*"caixa" já está em \["nenhum","caixa","caixa"\]/],
+      [(o) => { o.opcoes = ['nenhum', 'Caixa']; }, 'parametros.ombro.opcoes[1]', /recebeu "Caixa"; aceito: nome de opção em minúsculas com hífen.*por exemplo "labio" ou "tres-volumes"/],
+      [(o) => { o.opcoes = ['nenhum', 2]; }, 'parametros.ombro.opcoes[1]', /recebeu 2; aceito: nome de opção/],
+      /* a lista esparsa: o buraco é lido como ausente, não pulado */
+      [(o) => { o.opcoes = new Array(2); o.padrao = undefined; }, 'parametros.ombro.opcoes[0]', /recebeu nada \(campo ausente\); aceito: nome de opção/],
+      [(o) => { o.opcoes = ['nenhum', , 'caixa']; }, 'parametros.ombro.opcoes[1]', /recebeu nada \(campo ausente\); aceito: nome de opção/], // eslint-disable-line no-sparse-arrays
+    ];
+    for (const [mudar, campo, mensagem] of casos) {
+      const erro = recusa(comEscolha((f) => mudar(f.parametros.ombro)));
+      expect(erro.campo, campo).toBe(campo);
+      expect(erro.message).toMatch(mensagem);
+    }
+  });
+
+  it('recusa faixa, unidade e ponto médio numa escolha, e opções num número, com um exemplo do que serve', () => {
+    for (const [chave, valor, porque] of [
+      ['minimo', 0, /a escolha não tem faixa; minimo e maximo só valem para numero e inteiro/],
+      ['maximo', 3, /a escolha não tem faixa; minimo e maximo só valem para numero e inteiro/],
+      ['medio', 'labio', /a escolha não tem ponto médio; o ponto médio dela é o padrão/],
+      ['unidade', 'contagem', /a escolha não tem unidade/],
+    ]) {
+      const erro = recusa(comEscolha((f) => { f.parametros.ombro[chave] = valor; }));
+      expect(erro.campo).toBe(`parametros.ombro.${chave}`);
+      expect(erro.message).toMatch(new RegExp(`recebeu ${JSON.stringify(valor).replace(/"/g, '"')}; aceito: nada: `));
+      expect(erro.message).toMatch(porque);
+      expect(erro.message).toMatch(/por exemplo \{ "tipo": "escolha", "opcoes": \["nenhum", "labio", "bolha", "caixa"\], "padrao": "nenhum" \}/);
+    }
+    const noNumero = recusa(variar((f) => { f.parametros.aro.opcoes = ['a', 'b']; }));
+    expect(noNumero.campo).toBe('parametros.aro.opcoes');
+    expect(noNumero.message).toMatch(/aceito: nada: só o tipo 'escolha' declara opções, e este parâmetro é 'numero'/);
+  });
+
+  it("a escolha não entra na conta da restrição nem no mapa do esboço: entra pelo 'quando'", () => {
+    const naConta = recusa(comEscolha((f) => { f.restricoes.at(-1).expressao = 'ombro >= 1'; }));
+    expect(naConta.message).toMatch(/aceito: só parâmetros numéricos na conta .*; 'ombro' é uma escolha \(nenhum, labio, bolha, caixa\) e entra pela condição 'quando', por exemplo \{ "quando": \{ "ombro": \["caixa"\] \}/);
+    const noMapa = recusa(comEscolha((f) => { f.esboco.mapa.aro = 'ombro'; }));
+    expect(noMapa.campo).toBe('esboco.mapa.aro');
+    expect(noMapa.message).toMatch(/um parâmetro da família, .*a escolha \(ombro\) não vira medida do componente/);
+  });
+
+  it('recusa o quando vazio, de parâmetro que não é escolha, com opção fora, repetida ou com todas as opções', () => {
+    const casos = [
+      [(q) => q, {}, 'restricoes[2].quando', /recebeu \{\}; aceito: objeto \{ escolha da família: \[opções\] \} com ao menos uma escolha, por exemplo \{ "quando": \{ "ombro": \["caixa"\] \}/],
+      [(q) => { q.largura = ['caixa']; }, null, 'restricoes[2].quando.largura', /aceito: uma escolha da família: ombro/],
+      [(q) => { q.ombro = []; }, null, 'restricoes[2].quando.ombro', /recebeu \[\]; aceito: lista com ao menos uma das opções de 'ombro' \(nenhum, labio, bolha, caixa\), por exemplo \["caixa"\]/],
+      [(q) => { q.ombro = ['caixa', 'teto']; }, null, 'restricoes[2].quando.ombro[1]', /recebeu "teto"; aceito: uma das opções da escolha 'ombro': nenhum, labio, bolha, caixa/],
+      [(q) => { q.ombro = ['caixa', 'caixa']; }, null, 'restricoes[2].quando.ombro[1]', /recebeu "caixa"; aceito: opção citada uma vez só/],
+      [(q) => { q.ombro = ['caixa', , 'bolha']; }, null, 'restricoes[2].quando.ombro[1]', /recebeu nada \(campo ausente\); aceito: uma das opções/], // eslint-disable-line no-sparse-arrays
+      [(q) => { q.ombro = ['caixa', 'bolha', 'labio', 'nenhum']; }, null, 'restricoes[2].quando.ombro', /aceito: lista que deixa ao menos uma opção de 'ombro' de fora; com todas \(nenhum, labio, bolha, caixa\) a condição vale sempre/],
+    ];
+    for (const [mudar, substituto, campo, mensagem] of casos) {
+      const erro = recusa(comEscolha((f) => { const r = f.restricoes.at(-1); if (substituto) r.quando = substituto; else mudar(r.quando); }));
+      expect(erro.campo, campo).toBe(campo);
+      expect(erro.message).toMatch(mensagem);
+    }
+    const semEscolha = recusa(variar((f) => { f.restricoes[0].quando = { aro: ['x'] }; }));
+    expect(semEscolha.message).toMatch(/aceito: uma escolha da família: a família não declara escolha; declare o parâmetro como \{ "tipo": "escolha"/);
+  });
+
+  it('o padrão e o ponto médio usam a opção padrão: a restrição que vale nela é conferida na leitura', () => {
+    const plantado = recusa(comEscolha((f) => { f.parametros.ombro.padrao = 'caixa'; f.parametros.largura.padrao = 80; }));
+    expect(plantado.campo).toBe("restricoes['largura-com-ombro'].expressao");
+    expect(plantado.message).toMatch(/satisfeita por o padrão dos parâmetros .*ombro=caixa/);
+    expect(lerFamilia(comEscolha((f) => { f.parametros.ombro.padrao = 'labio'; f.parametros.largura.padrao = 80; })).parametros.ombro.padrao).toBe('labio');
+  });
+
+  it('o schema aceita a escolha, o quando e o perfil por opção, e recusa a escolha com faixa ou de uma opção só', () => {
+    const validar = new Ajv2020({ strict: false }).compile(SCHEMA_FAMILIA);
+    const certa = comEscolha((f) => { f.perfis = { caixa: { descricao: 'x', parametros: { ombro: 'caixa', largura: 120 } } }; });
+    expect(validar(certa), JSON.stringify(validar.errors)).toBe(true);
+    expect(validar(lerFamilia(certa)), JSON.stringify(validar.errors)).toBe(true);
+    for (const mudar of [
+      (f) => { f.parametros.ombro.minimo = 0; },
+      (f) => { f.parametros.ombro.opcoes = ['nenhum']; },
+      (f) => { f.parametros.ombro.opcoes = ['nenhum', 'nenhum']; },
+      (f) => { f.restricoes.at(-1).quando = {}; },
+      (f) => { f.perfis = { caixa: { descricao: 'x', parametros: { ombro: 'Caixa' } } }; },
+    ]) {
+      const f = comEscolha(mudar);
+      expect(validar(f), JSON.stringify(f.parametros.ombro)).toBe(false);
+      expect(() => lerFamilia(f)).toThrow(ErroFamilia);
+    }
+  });
+});
+
 describe('familia — a fixture válida', () => {
   it('passa e devolve a leitura normalizada, congelada', () => {
     const lida = lerFamilia(fixture());
@@ -173,7 +367,7 @@ describe('familia — cada defeito é recusado com campo, valor e o que é aceit
 
   it('unidade e tipo desconhecidos, número não finito', () => {
     expect(recusa(variar((f) => { f.parametros.aro.unidade = 'polegadas'; })).message).toMatch(/aro\.unidade recebeu "polegadas"; aceito: um de mm, graus, contagem, razao/);
-    expect(recusa(variar((f) => { f.parametros.aro.tipo = 'texto'; })).message).toMatch(/aro\.tipo recebeu "texto"; aceito: um de numero, inteiro/);
+    expect(recusa(variar((f) => { f.parametros.aro.tipo = 'texto'; })).message).toMatch(/aro\.tipo recebeu "texto"; aceito: um de numero, inteiro, escolha/);
     expect(recusa(variar((f) => { f.parametros.aro.maximo = '600'; })).message).toMatch(/aro\.maximo recebeu "600"; aceito: número finito/);
   });
 

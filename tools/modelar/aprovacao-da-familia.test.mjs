@@ -58,6 +58,41 @@ describe('os pontos e a varredura saem do contrato', () => {
   });
 });
 
+/* O tubo de prova com uma escolha, `ponta`, que o `derivar` ignora: a aprovação percorre cada opção como sonda da varredura. */
+const TUBO_COM_ESCOLHA = (() => {
+  const contrato = structuredClone(TUBO_DE_PROVA.contrato);
+  contrato.parametros.ponta = { tipo: 'escolha', opcoes: ['reta', 'chanfrada', 'arredondada'], padrao: 'reta' };
+  return definirFamilia({ contrato, composicoes: COMPOSICOES_DO_TUBO, derivar: derivarDoTubo });
+})();
+
+describe('a escolha nos pontos e na varredura', () => {
+  it('os três pontos levam a escolha no padrão, e a varredura percorre cada opção com os outros no padrão', () => {
+    const pontos = pontosDaFamilia(TUBO_COM_ESCOLHA.contrato);
+    expect(pontos.minimo).toEqual({ comprimento: 20, diametro: 10, lados: 8, parede: 0, ponta: 'reta' });
+    expect(pontos.maximo.ponta).toBe('reta');
+    const sondas = varreduraDaFamilia(TUBO_COM_ESCOLHA.contrato);
+    expect(sondas.map(({ rotulo }) => rotulo)).toEqual([
+      'comprimento=20', 'comprimento=500', 'diametro=10', 'diametro=200', 'lados=8', 'lados=64', 'parede=0', 'parede=40',
+      'ponta=reta', 'ponta=chanfrada', 'ponta=arredondada',
+    ]);
+    const chanfrada = sondas.find(({ rotulo }) => rotulo === 'ponta=chanfrada');
+    expect(chanfrada).toEqual({ rotulo: 'ponta=chanfrada', parametro: 'ponta', opcao: 'chanfrada', parametros: { comprimento: 120, diametro: 40, lados: 24, parede: 3, ponta: 'chanfrada' } });
+    expect(sondas.some(({ rotulo }) => rotulo.includes('undefined'))).toBe(false);
+    expect(medicoesDaAprovacao(TUBO_COM_ESCOLHA.contrato).map(({ rotulo }) => rotulo).slice(-3)).toEqual(['ponta=reta', 'ponta=chanfrada', 'ponta=arredondada']);
+  });
+
+  it('a aprovação mede cada opção e registra a opção da sonda', () => {
+    const resultado = aprovarFamilia(TUBO_COM_ESCOLHA, { gravar: false });
+    expect(resultado.aprovada, JSON.stringify(resultado.problemas)).toBe(true);
+    expect(resultado.pontos.medio.parametros.ponta).toBe('reta');
+    const daEscolha = resultado.varredura.filter((sonda) => sonda.parametro === 'ponta');
+    expect(daEscolha.map(({ rotulo, opcao, extremo }) => [rotulo, opcao, extremo])).toEqual([
+      ['ponta=reta', 'reta', undefined], ['ponta=chanfrada', 'chanfrada', undefined], ['ponta=arredondada', 'arredondada', undefined],
+    ]);
+    expect(daEscolha.every((sonda) => sonda.estado !== 'recusa-declarada')).toBe(true);
+  }, 120_000);
+});
+
 describe('a aprovação com os pontos medidos em processos à parte', () => {
   const origem = { modulo: new URL('../fixtures/familia-chamavel/familia.js', import.meta.url).href, exportacao: 'TUBO_DE_PROVA' };
 

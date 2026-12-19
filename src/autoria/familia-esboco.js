@@ -18,6 +18,7 @@
  *
  * Este módulo não conhece disco, Three.js, DOM nem domínio. */
 
+import { valorNoPonto } from './familia.js';
 import { conferirRefinamentoGlobal } from './refinamento-global.js';
 
 export const PONTOS_DA_FAMILIA = Object.freeze(['minimo', 'medio', 'maximo']);
@@ -36,11 +37,11 @@ export function motivoDaDispensa(contrato) {
   return null;
 }
 
-/** Os três pontos da família: todos os parâmetros no mínimo, no ponto médio e no máximo. */
+/** Os três pontos da família: todos os parâmetros no mínimo, no ponto médio e no máximo; a escolha fica no padrão nos três. */
 export function pontosDaFamilia(contrato) {
   return PONTOS_DA_FAMILIA.map((ponto) => ({
     ponto,
-    parametros: Object.fromEntries(Object.entries(contrato.parametros).map(([nome, p]) => [nome, p[ponto]])),
+    parametros: Object.fromEntries(Object.entries(contrato.parametros).map(([nome, p]) => [nome, valorNoPonto(p, ponto)])),
   }));
 }
 
