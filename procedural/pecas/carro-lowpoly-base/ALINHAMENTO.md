@@ -22,7 +22,7 @@ Propostas pela IA da sessão a partir da lateral e da descrição, e aprovadas p
 | diametroPneu | 620 mm |
 | alturaDaCintura (base das janelas) | 910 mm |
 | pico do teto | 30 mm acima das bordas do para-brisa e do vidro traseiro |
-| para-brisa | cerca de 40° em relação ao chão |
+| para-brisa | 38° em relação ao chão (era cerca de 40°; mudado pela pessoa em 2026-12-19 ao aprovar a prancha: "Aprovo com o para-brisa a 38 graus", por: brigsd, 2026-12-19) |
 
 ## Partes lidas na imagem
 
@@ -33,6 +33,7 @@ A lataria, com capô descendo para a frente, cabine e porta-malas curto e reto, 
 - O arco da roda é redondo e sem lábio na prancha, embora a imagem o mostre poligonal com um lábio leve: o lábio é o ombro do arco, a primeira variação do armário, e o carro de base fica sem ele.
 - O teto tem um pico de cerca de 30 mm no meio da cabine, em duas faces planas que se encontram numa aresta, como na imagem (medido: sobe 30 mm da borda do para-brisa ao meio e desce 30 mm até a borda do vidro traseiro). É o ponto `pico` do vocabulário do motor.
 - A ponta do escapamento sob o para-choque traseiro fica de fora.
+- A região do ombro do arco termina a 20 mm da linha da porta, na frente e atrás, como nos carros reais, em que o ombro é moldado no para-lama ou na lateral traseira e para antes do vão da porta. Decisão técnica de quem conduz, reversível, depois de a pessoa notar na prancha que a região invadia as portas e dizer que não sabia como é num carro real (2026-12-19). No motor, o ombro lê a posição da porta e nunca passa dela.
 
 ## Critérios de reprovação
 
