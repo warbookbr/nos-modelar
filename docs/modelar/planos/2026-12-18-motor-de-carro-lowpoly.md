@@ -67,6 +67,8 @@ Fatia 1, 2026-12-19: a [ficha do motor](../banco-de-provas/carro-lowpoly-motor-2
 
 Fatia 2, 2026-12-19: o contrato de família ganhou o tipo `escolha` e a restrição condicionada por `quando`, e o território passou a incluir a chamada da família, o contrato de uso e a aprovação da família, que a escolha alcança. A aprovação e a varredura passaram a gerar uma sonda por opção da escolha. A prancha ganhou a folga entre camadas e a largura de faixa declaradas, que recusam os três defeitos que só a pessoa tinha visto no plano 1. Atrito sem gate: rodar as folhas de outras peças regrava `relatorio.json` desatualizados do fastback e do furgão realista, e `npx vitest run tools/modelar/prancha` também pega o teste lento `prancha-de-revisao.test.mjs` pelo prefixo. Os ensaios estão em [TENTATIVAS.md](../banco-de-provas/carro-lowpoly-motor-2026-12-18/TENTATIVAS.md).
 
+Fatia 2, prova 2D, 2026-12-19: os contornos da família, tirados dos parâmetros e das formas colhidas da prancha, passam contra as folhas lateral, frontal e superior pelo conferidor geral `tools/modelar/prancha/prancha-contra-contornos.mjs`, com pior trecho de 4,71 mm e silhueta de pelo menos 0,9974; as mutações reprovam o trecho certo pelo nome. A rodada, de ferramenta nova, custou 225 mil tokens num agente novo. Oito parâmetros não aparecem em nenhum contorno, e a folha passa a declarar os cantos da face central do teto como pontos. Atrito sem gate: o agente abriu a cópia 14 commits atrás do master, e a ferramenta `comecar` disse que não havia plano ativo sem acusar a defasagem.
+
 ## Fechamento
 
 A preencher.
