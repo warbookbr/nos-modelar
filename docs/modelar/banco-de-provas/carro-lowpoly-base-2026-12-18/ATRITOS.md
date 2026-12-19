@@ -18,6 +18,9 @@ Rodada 1 da fatia 4 do [plano 1](../../planos/2026-12-18-carro-lowpoly-base-pran
 
 13. A pessoa viu na prancha da rodada 2 que a região do ombro invadia as portas (15 mm na frente, 80 mm atrás), e nenhuma ferramenta tinha acusado: `node procedural/pecas/carro-lowpoly-base/referencias/lateral.prancha.mjs` dava "sem alertas" com o ombro dianteiro 15 mm dentro da porta, e `prancha:coerencia` não comparava o ombro da lateral com o da planta porque os nomes das camadas diferiam (`ombroDianteiro` contra `ombroDianteiroEsq`). O desenhista tinha avisado no relatório da rodada 1, e quem conduz deixou para o plano 2 em vez de mostrar à pessoa. A rodada 3 pôs a regra no esqueleto da peça (`RESTRICOES.ombroForaDaPorta`, folga de 20 mm, com recusa ao carregar) e igualou os nomes; falta ao motor da prancha aceitar uma folga declarada entre duas camadas e recusar quando ela for furada.
 
+14. A rodada 4 deixou a porta traseira com uma só borda inclinada e o teto esticado, e a pessoa reprovou as portas. A causa foi o brief de quem conduz, que pediu a borda de trás da porta "reta" sem saber como é a porta de um sedã: a borda de cima acompanha a coluna de trás e a de baixo desce ou contorna o arco. Nenhuma ferramenta nem critério de família traz essa regra, e o processo não a teria pego sozinho; ela cabe nos critérios da família `veiculo` ou no motor do plano 2.
+15. A moldura da janela da porta da frente saiu com larguras diferentes, e só a pessoa viu, marcando em amarelo. Nenhuma conferência mede a largura de uma faixa entre duas linhas. A rodada 5 fez a janela nascer da abertura da porta por deslocamento de 40 mm (`janelaDaPorta` em `procedural/pecas/carro-lowpoly-base/referencias/esqueleto.mjs`, com `moldurasDaJanela` medindo cada lado); falta ao motor da prancha aceitar uma largura declarada entre duas camadas e recusar quando ela variar.
+
 ## Números da rodada 1
 
 Um agente, 70 chamadas de ferramenta, 317 mil tokens e 20 minutos de relógio. Seis rodadas internas de corrigir e rodar de novo (lateral 2, traseira 1, superior 1, seção 1, correção visual da lateral 1, frontal 0). `npm run prancha:coerencia`: 43 verificações e 0 divergências na primeira execução. `prancha:sobrepor` na lateral: razão 2,817 contra 2,817 nos dois modos.
@@ -29,3 +32,7 @@ O crítico cego da rodada 1 deu nota 8, com cinco defeitos: cantos do teto 30 a 
 ## Números da rodada 3
 
 O crítico cego da rodada 2 deu nota 8, sem contradição entre vistas e com desvios abaixo de 1% do comprimento. A pessoa aprovou a prancha com o para-brisa a 38° e perguntou pelas portas e os ombros; o ombro passou a terminar a 20 mm das portas, por decisão técnica de quem conduz. O mesmo agente fez as duas mudanças em 19 chamadas, 166 mil tokens e 4,4 minutos, com duas rodadas internas. `prancha:coerencia`: 53 verificações e 0 divergências. Desvio do topo da silhueta contra a foto: para-brisa +1,2 de média e +2,3 no pior ponto (era +16,8 e +41), total +0,8 de média, 3,1 de média absoluta e 9,0 de rms.
+
+## Números da rodada 4 e das variantes
+
+A rodada 4 levou 16 chamadas, 224 mil tokens e 5,3 minutos, com `prancha:coerencia` em 53 verificações e 0 divergências e razão de sobreposição 2,9% menor, que vem da traseira alongada por decisão. A rodada das variantes A (4.000 e 2.420) e A' (4.120 e 2.540), com a porta traseira contornando o arco, levou 10 chamadas, 260 mil tokens e 3,5 minutos. O ombro traseiro de raio cheio coube até 373 mm na A e 380 mm na A', porque a porta que contorna o arco acompanha o próprio arco.
