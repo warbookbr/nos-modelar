@@ -29,8 +29,10 @@
 <path class="contorno" d="M 600 304.5 L 562.5 168 L 541.5 150 L 193.5 150 L 172.5 168 L 135 304.5"/>
 <path class="contorno" d="M 135 304.5 L 127.5 312 L 120 336 L 120 477 L 130.5 508.5"/>
 <path class="vidro" d="M 160.5 297 L 574.5 297 L 544.5 159 L 190.5 159 L 160.5 297"/>
-<path class="painel" d="M 138 352.5 L 597 352.5"/>
-<path class="painel" d="M 139.5 456 L 595.5 456 L 595.5 417 L 139.5 417 L 139.5 456"/>
+<path class="painel" d="M 138 328.5 L 597 328.5"/>
+<path class="painel" d="M 120.3 456 L 614.7 456 L 614.7 417 L 120.3 417 L 120.3 456"/>
+<path class="painel" d="M 595.5 456 L 595.5 417"/>
+<path class="painel" d="M 139.5 456 L 139.5 417"/>
 <path class="carater" d="M 139.5 303 L 595.5 303"/>
 <path class="roda" d="M 547.5 508.5 L 547.5 576 L 609 576 L 609 508.5"/>
 <path class="roda" d="M 187.5 508.5 L 187.5 576 L 126 576 L 126 508.5"/>
@@ -50,17 +52,17 @@
 <text class="lmt" x="385.5" y="129">pico</text>
 <path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 367.5 150 L 385.5 130.9"/>
 <circle class="lm" cx="367.5" cy="159" r="2.6"/>
-<text class="lmt" x="277.5" y="132" text-anchor="end">bordaDoTetoDianteira</text>
-<path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 367.5 159 L 277.5 133.9"/>
+<text class="lmt" x="385.5" y="186">bordaDoTetoDianteira</text>
+<path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 367.5 159 L 385.5 178.4"/>
 <circle class="lm" cx="367.5" cy="297" r="2.6"/>
 <text class="lmt" x="385.5" y="273">basePB</text>
 <path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 367.5 297 L 385.5 274.9"/>
 <circle class="lm" cx="367.5" cy="303" r="2.6"/>
 <text class="lmt" x="277.5" y="324" text-anchor="end">cintura</text>
 <path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 367.5 303 L 277.5 316.4"/>
-<circle class="lm" cx="367.5" cy="352.5" r="2.6"/>
+<circle class="lm" cx="367.5" cy="328.5" r="2.6"/>
 <text class="lmt" x="385.5" y="381">nariz</text>
-<path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 367.5 352.5 L 385.5 373.4"/>
+<path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 367.5 328.5 L 385.5 373.4"/>
 <circle class="lm" cx="367.5" cy="508.5" r="2.6"/>
 <text class="lmt" x="385.5" y="540">soleira</text>
 <path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 367.5 508.5 L 385.5 532.4"/>

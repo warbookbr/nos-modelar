@@ -36,15 +36,15 @@
     "porCamada": {
       "frente": {
         "vista": "planta",
-        "comprimento": 2162.39,
-        "retidao": 0.839,
-        "concentracao": 0.111,
+        "comprimento": 1703.85,
+        "retidao": 0.92,
+        "concentracao": 0.055,
         "inversoes": 0,
-        "raioMin": 262
+        "raioMin": 1122
       },
       "ladoEsq": {
         "vista": "planta",
-        "comprimento": 3370,
+        "comprimento": 3995,
         "retidao": 1,
         "concentracao": 0,
         "inversoes": 0,
@@ -52,15 +52,15 @@
       },
       "traseira": {
         "vista": "planta",
-        "comprimento": 2315.74,
-        "retidao": 0.839,
-        "concentracao": 0.111,
+        "comprimento": 1699.71,
+        "retidao": 0.93,
+        "concentracao": 0.055,
         "inversoes": 0,
-        "raioMin": 359
+        "raioMin": 1125
       },
       "ladoDir": {
         "vista": "planta",
-        "comprimento": 3370,
+        "comprimento": 3995,
         "retidao": 1,
         "concentracao": 0,
         "inversoes": 0,
@@ -98,6 +98,22 @@
         "inversoes": 0,
         "raioMin": null
       },
+      "chanfroDoTetoEsq": {
+        "vista": "planta",
+        "comprimento": 1222.16,
+        "retidao": 0.965,
+        "concentracao": 0.03,
+        "inversoes": 0,
+        "raioMin": 18671
+      },
+      "chanfroDoTetoDir": {
+        "vista": "planta",
+        "comprimento": 1222.16,
+        "retidao": 0.965,
+        "concentracao": 0.03,
+        "inversoes": 0,
+        "raioMin": 18671
+      },
       "bordaDoNariz": {
         "vista": "planta",
         "comprimento": 1520,
@@ -108,7 +124,39 @@
       },
       "emendaDoParaChoqueTraseiro": {
         "vista": "planta",
-        "comprimento": 1530,
+        "comprimento": 1570,
+        "retidao": 1,
+        "concentracao": 0,
+        "inversoes": 0,
+        "raioMin": null
+      },
+      "afunilamentoDaFrenteEsq": {
+        "vista": "planta",
+        "comprimento": 314.71,
+        "retidao": 0.96,
+        "concentracao": 0.025,
+        "inversoes": 0,
+        "raioMin": 214
+      },
+      "afunilamentoDaFrenteDir": {
+        "vista": "planta",
+        "comprimento": 314.71,
+        "retidao": 0.96,
+        "concentracao": 0.025,
+        "inversoes": 0,
+        "raioMin": 214
+      },
+      "afunilamentoDaTraseiraEsq": {
+        "vista": "planta",
+        "comprimento": 348.19,
+        "retidao": 1,
+        "concentracao": 0,
+        "inversoes": 0,
+        "raioMin": null
+      },
+      "afunilamentoDaTraseiraDir": {
+        "vista": "planta",
+        "comprimento": 348.19,
         "retidao": 1,
         "concentracao": 0,
         "inversoes": 0,
@@ -156,19 +204,19 @@
       },
       "ombroDianteiro": {
         "vista": "planta",
-        "comprimento": 904.63,
+        "comprimento": 852.32,
         "retidao": 0.92,
-        "concentracao": 0.06,
+        "concentracao": 0.055,
         "inversoes": 0,
-        "raioMin": 942
+        "raioMin": 569
       },
       "ombroDianteiroDir": {
         "vista": "planta",
-        "comprimento": 904.63,
+        "comprimento": 852.32,
         "retidao": 0.92,
-        "concentracao": 0.06,
+        "concentracao": 0.055,
         "inversoes": 0,
-        "raioMin": 942
+        "raioMin": 569
       },
       "ombroTraseiro": {
         "vista": "planta",

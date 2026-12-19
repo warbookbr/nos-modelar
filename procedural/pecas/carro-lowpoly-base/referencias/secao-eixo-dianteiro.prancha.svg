@@ -25,21 +25,21 @@
 <text x="40" y="53" class="sub">A seção que mostra onde o ombro do arco entra no motor. Derivada da tabela de medidas fixada pela pessoa em 2026-12-18.</text>
 <text x="120" y="110" class="rot">SEÇÃO PELO EIXO DIANTEIRO (z 1270)</text>
 <path class="contorno" d="M 163.2 310 L 757.2 310"/>
-<path class="contorno" d="M 757.2 310 L 757.2 263.2 L 747.12 239.44 L 712.2 232.71"/>
-<path class="contorno" d="M 712.2 232.71 L 208.2 232.71"/>
-<path class="contorno" d="M 208.2 232.71 L 173.28 239.44 L 163.2 263.2 L 163.2 310"/>
+<path class="contorno" d="M 757.2 310 L 757.2 263.2 L 747.12 239.44 L 712.2 225.65"/>
+<path class="contorno" d="M 712.2 225.65 L 208.2 225.65"/>
+<path class="contorno" d="M 208.2 225.65 L 173.28 239.44 L 163.2 263.2 L 163.2 310"/>
 <path class="roda" d="M 676.2 551.2 L 750 551.2 L 750 328 L 676.2 328 L 676.2 551.2"/>
 <path class="roda" d="M 244.2 551.2 L 170.4 551.2 L 170.4 328 L 244.2 328 L 244.2 551.2"/>
 <path class="oculta" d="M 757.2 310 L 778.8 299.2 L 778.8 292 L 757.2 281.2"/>
 <path class="oculta" d="M 163.2 310 L 141.6 299.2 L 141.6 292 L 163.2 281.2"/>
-<path class="cota" d="M 163.2 192.71 L 757.2 192.71"/>
-<path class="ext" d="M 163.2 263.2 L 163.2 189.71"/>
-<path class="ext" d="M 757.2 263.2 L 757.2 189.71"/>
-<text x="460.2" y="186.71" class="cotat" text-anchor="middle">largura 1.650</text>
-<path class="cota" d="M 141.6 162.71 L 778.8 162.71"/>
-<path class="ext" d="M 141.6 292 L 141.6 159.71"/>
-<path class="ext" d="M 778.8 292 L 778.8 159.71"/>
-<text x="460.2" y="156.71" class="cotat" text-anchor="middle">com ombro 1.770</text>
+<path class="cota" d="M 163.2 185.65 L 757.2 185.65"/>
+<path class="ext" d="M 163.2 263.2 L 163.2 182.65"/>
+<path class="ext" d="M 757.2 263.2 L 757.2 182.65"/>
+<text x="460.2" y="179.65" class="cotat" text-anchor="middle">largura 1.650</text>
+<path class="cota" d="M 141.6 155.65 L 778.8 155.65"/>
+<path class="ext" d="M 141.6 292 L 141.6 152.65"/>
+<path class="ext" d="M 778.8 292 L 778.8 152.65"/>
+<text x="460.2" y="149.65" class="cotat" text-anchor="middle">com ombro 1.770</text>
 <path class="cota" d="M 676.2 581.2 L 750 581.2"/>
 <path class="ext" d="M 676.2 551.2 L 676.2 584.2"/>
 <path class="ext" d="M 750 551.2 L 750 584.2"/>
@@ -57,7 +57,7 @@
 <path class="cota" d="M 111.6 310 L 111.6 281.2"/>
 <path class="ext" d="M 141.6 310 L 108.6 310"/>
 <path class="ext" d="M 141.6 281.2 L 108.6 281.2"/>
-<text x="105.6" y="295.6" class="cotat" text-anchor="middle" transform="rotate(-90 105.6 295.6)">ombro 80</text>
+<text x="105.6" y="295.6" class="cotat" text-anchor="middle" transform="rotate(-90 105.6 295.6)">altura do ombro 80</text>
 <circle class="lm" cx="460.2" cy="310" r="2.6"/>
 <text class="lmt" x="417" y="364" text-anchor="end">topoDoArcoDianteiro</text>
 <path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 460.2 310 L 417 356.4"/>
@@ -69,5 +69,5 @@
 <text x="150" y="702" class="sub">lataria cortada na estação do eixo, do topo do arco ao capô</text>
 <line x1="120" y1="718" x2="142" y2="718" stroke="#8a94a2" stroke-width="2.2"/>
 <text x="150" y="722" class="sub">pneu cortado; tracejado: região do ombro do arco (o carro de base não tem ombro)</text>
-<text x="120" y="760" class="sub">Recuo da roda 20: a face de fora do pneu em x 805, a lataria em 825, o ombro em 885. Capô no eixo em y 884.7.</text>
+<text x="120" y="760" class="sub">Recuo da roda 20: a face de fora do pneu em x 805, a lataria em 825, o ombro em 885. Capô no eixo em y 904.3.</text>
 </svg>

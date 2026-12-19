@@ -92,11 +92,27 @@
       },
       "paraChoqueTraseiro": {
         "vista": "traseira",
-        "comprimento": 3360,
+        "comprimento": 3596,
         "retidao": 0.884,
         "concentracao": 0.08,
         "inversoes": 0,
-        "raioMin": 769
+        "raioMin": 827
+      },
+      "quinaDoParaChoqueTraseiroEsq": {
+        "vista": "traseira",
+        "comprimento": 150,
+        "retidao": 1,
+        "concentracao": 0,
+        "inversoes": 0,
+        "raioMin": null
+      },
+      "quinaDoParaChoqueTraseiroDir": {
+        "vista": "traseira",
+        "comprimento": 150,
+        "retidao": 1,
+        "concentracao": 0,
+        "inversoes": 0,
+        "raioMin": null
       },
       "pneuTraseiroEsq": {
         "vista": "traseira",

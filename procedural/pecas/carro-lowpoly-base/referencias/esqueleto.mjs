@@ -84,9 +84,15 @@ const basePB = [naFrente(860), 930]; // imagem: o pé do para-brisa no capô
 /* imagem: pé do vidro traseiro, onde a estufa acaba e a tampa do porta-malas começa. Preso à cabine: com a traseira 120 mm
    para trás, o tampo do porta-malas fica 120 mm mais longo. */
 const baseTampa = [naFrente(-1410), 990];
+/* O capô cai do pé do para-brisa (930) até o nariz, que a imagem põe em 745. Em 2026-12-19 a pessoa achou "a parte
+   frontal do capô muito baixa": o nariz sobe SUBIDA_DO_NARIZ, e o vinco sobe na proporção da queda, de modo que as duas
+   faces do capô guardam a razão de inclinação da imagem. */
+export const SUBIDA_DO_NARIZ = 80;
+const NARIZ_DA_IMAGEM = 745;
+const VINCO_DA_IMAGEM = [1440, 855];
 export const P = {
   pontaDianteira: [zFrente, 465], // face do para-choque dianteiro
-  nariz: [naFrente(1873), 745], // canto de cima da frente, onde o capô começa, na mesma vertical da face do farol
+  nariz: [naFrente(1873), 745 + SUBIDA_DO_NARIZ], // canto de cima da frente, onde o capô começa, na mesma vertical da face do farol
   basePB,
   bordaDoTetoDianteira: [Math.round(basePB[0] - (yBordaDoTeto - basePB[1]) / tanPB), yBordaDoTeto], // topo do para-brisa, começo da face do teto
   bordaDoTetoTraseira: [Math.round(baseTampa[0] + ((yBordaDoTeto - baseTampa[1]) * 383) / 334), yBordaDoTeto], // topo do vidro traseiro
@@ -104,11 +110,17 @@ P.soleira = [0, M.alturaDaSoleira];
 P.cintura = [0, M.alturaDaCintura];
 
 /* Para-choques: blocos que saem da lataria (imagem), com a lataria da frente na vertical do nariz e a de trás em -1996 da
-   imagem. */
+   imagem. Como na imagem, cada um envolve o canto por fora: a face tem `meiaLargura`, um chanfro a 45° leva ao flanco, e
+   no flanco o para-choque corre rente à lataria (`meiaLarguraNoFlanco`, 825) até `zDe`. A lateral, a frontal, a traseira e
+   a planta desenham esse mesmo bloco. */
 export const PARACHOQUE = {
-  dianteiro: { zDe: naFrente(1610), zAte: zFrente, yDe: 400, yAte: 530, zLataria: naFrente(1873), meiaLargura: 760 },
-  traseiro: { zDe: atras(-1750), zAte: zTras, yDe: 410, yAte: 560, zLataria: atras(-1996), meiaLargura: 765 },
+  dianteiro: { zDe: naFrente(1610), zAte: zFrente, yDe: 400, yAte: 530, zLataria: naFrente(1873), meiaLargura: 760, meiaLarguraNoFlanco: meiaLargura },
+  traseiro: { zDe: atras(-1750), zAte: zTras, yDe: 410, yAte: 560, zLataria: atras(-1996), meiaLargura: 765, meiaLarguraNoFlanco: meiaLargura },
 };
+/* z do canto do chanfro no flanco; e, para a restrição do ombro, a faixa da lateral que o para-choque ocupa, do chão ao
+   alto dele: o ombro para antes da borda de trás do para-choque em qualquer altura, sem passar por baixo dele */
+export const zDoCantoDoParaChoque = (pc) => pc.zAte - Math.sign(pc.zAte) * (pc.meiaLarguraNoFlanco - pc.meiaLargura);
+export const caixaLateralDoParaChoque = (pc) => [[pc.zDe, 0], [pc.zAte, 0], [pc.zAte, pc.yAte], [pc.zDe, pc.yAte]];
 
 /* Estufa vista de frente: a cintura a 760 do centro, a borda do teto a 650 e o alto do teto, no pico, a 580. */
 export const ESTUFA = { xCintura: 760, xBordaDoTeto: 650, yBordaLateral: 1360, xTeto: 580 };
@@ -120,8 +132,9 @@ export const MEIA_SILHUETA_DE_FRENTE = {
   estufa: [[775, 905], [ESTUFA.xBordaDoTeto, ESTUFA.yBordaLateral], [ESTUFA.xTeto, M.altura]],
 };
 
-/* A quebra do capô, entre o nariz e a base do para-brisa (imagem). */
-export const QUEBRA_DO_CAPO = [naFrente(1440), 855];
+/* A quebra do capô (o vinco), entre o nariz e a base do para-brisa: a queda do pé do para-brisa ao vinco é a da imagem
+   (75 de 185 mm), na mesma razão da queda total, que encolhe com a subida do nariz. */
+export const QUEBRA_DO_CAPO = [naFrente(VINCO_DA_IMAGEM[0]), Number((P.basePB[1] - ((P.basePB[1] - VINCO_DA_IMAGEM[1]) * (P.basePB[1] - P.nariz[1])) / (P.basePB[1] - NARIZ_DA_IMAGEM)).toFixed(1))];
 export const yDoCapoEm = (z) => QUEBRA_DO_CAPO[1] + ((P.basePB[1] - QUEBRA_DO_CAPO[1]) * (QUEBRA_DO_CAPO[0] - z)) / (QUEBRA_DO_CAPO[0] - P.basePB[0]);
 
 /* Para-brisa e vidro traseiro ocupam a rampa inteira, do pé ao topo: as alturas são as dos pontos nomeados, para a
@@ -168,6 +181,11 @@ export const mil = (v) => Math.round(v).toLocaleString('pt-BR');
    recorte é um polígono circunscrito ao círculo de 460: nenhum lado entra nele. */
 export const yAltoDaPorta = 1345;
 const zColunaB = naFrente(-250);
+/* A borda dianteira da porta dianteira sobe vertical em z 745 da imagem até o joelho em y 960 e dali segue paralela ao
+   para-brisa até o alto da porta, à mesma distância dele do joelho ao canto de cima (pedido da pessoa, 2026-12-19: o
+   espaço entre a porta e a coluna do para-brisa estava "pouco linear" do alto para baixo). */
+const Y_JOELHO_DA_PORTA = 960;
+export const AFASTAMENTO_DA_COLUNA_DIANTEIRA = zNoParaBrisa(Y_JOELHO_DA_PORTA) - naFrente(745); // na horizontal, 76,6
 const naColunaTraseira = (y) => naFrente(-840 + ((-1105 + 840) * (y - 1335)) / (935 - 1335));
 const FOLGA_DO_OMBRO = 20; // a de RESTRICOES.ombroForaDaPorta, declarada abaixo
 export const raioDoRecorteDaPorta = raioDoOmbro + FOLGA_DO_OMBRO; // 460
@@ -190,7 +208,7 @@ function recorteEmVoltaDoArco(de, { lados = 10 } = {}) {
 }
 const PE_DA_COLUNA_TRASEIRA = [naFrente(-1100), 745];
 export const PORTAS = {
-  dianteira: [[naFrente(745), yFundoDaPorta], [naFrente(745), 960], [Math.round(zNoParaBrisa(yAltoDaPorta) - 140), yAltoDaPorta], [zColunaB, yAltoDaPorta], [zColunaB, yFundoDaPorta]],
+  dianteira: [[naFrente(745), yFundoDaPorta], [naFrente(745), Y_JOELHO_DA_PORTA], [Number((zNoParaBrisa(yAltoDaPorta) - AFASTAMENTO_DA_COLUNA_DIANTEIRA).toFixed(1)), yAltoDaPorta], [zColunaB, yAltoDaPorta], [zColunaB, yFundoDaPorta]],
   traseira: [[zColunaB, yAltoDaPorta], [Number(naColunaTraseira(yAltoDaPorta).toFixed(1)), yAltoDaPorta], [naFrente(-1105), 935], PE_DA_COLUNA_TRASEIRA, ...recorteEmVoltaDoArco(PE_DA_COLUNA_TRASEIRA), [zColunaB, yFundoDaPorta]],
 };
 
@@ -266,6 +284,12 @@ export const RESTRICOES = {
     portaDoArco: { dianteiro: 'dianteira', traseiro: 'traseira' },
     regra: 'o ombro do arco lê a posição da porta vizinha e nunca chega a menos de folga mm dela',
   },
+  /* o mesmo para o para-choque, peça à parte que o ombro não invade */
+  ombroForaDoParaChoque: {
+    folga: FOLGA_DO_OMBRO,
+    paraChoqueDoArco: { dianteiro: 'dianteiro', traseiro: 'traseiro' },
+    regra: 'o ombro do arco lê a caixa do para-choque vizinho e nunca chega a menos de folga mm dela',
+  },
 };
 
 function dentroDoPoligono([z, y], pol) {
@@ -304,9 +328,12 @@ function simplificar(pts, tol) {
   return [...simplificar(pts.slice(0, iMax + 1), tol).slice(0, -1), ...simplificar(pts.slice(iMax), tol)];
 }
 /* A região do ombro do arco de centro zc na lateral, de pé a pé (y = Y_PE_DO_OMBRO), de trás para a frente pelo alto: em
-   cada direção a partir do centro da roda, o raio do ombro até onde a porta, mais a folga, deixa. */
-export function regiaoDoOmbro(zc, porta, { folga = RESTRICOES.ombroForaDaPorta.folga, passoGraus = 0.5 } = {}) {
-  const livre = (p) => distanciaAPorta(p, porta) >= folga - 1e-6;
+   cada direção a partir do centro da roda, o raio do ombro até onde as peças vizinhas (a porta e o para-choque), mais a
+   folga, deixam. `vizinhas` é um polígono ou uma lista deles. */
+export function regiaoDoOmbro(zc, vizinhas, { folga = RESTRICOES.ombroForaDaPorta.folga, passoGraus = 0.5 } = {}) {
+  const lista = typeof vizinhas[0][0] === 'number' ? [vizinhas] : vizinhas;
+  const distancia = (p) => Math.min(...lista.map((pol) => distanciaAPorta(p, pol)));
+  const livre = (p) => distancia(p) >= folga - 1e-6;
   const pts = [];
   for (let g = 190; g >= -10; g -= passoGraus) {
     const a = (g * Math.PI) / 180;
@@ -335,15 +362,15 @@ export function regiaoDoOmbro(zc, porta, { folga = RESTRICOES.ombroForaDaPorta.f
   for (let i = 0; i < regiao.length; i += 1) {
     const amostras = [regiao[i], ...(regiao[i + 1] ? [[(regiao[i][0] + regiao[i + 1][0]) / 2, (regiao[i][1] + regiao[i + 1][1]) / 2]] : [])];
     for (const p of amostras) {
-      const d = distanciaAPorta(p, porta);
-      if (d < folga - 0.5) throw new Error(`ombroForaDaPorta: o ombro de centro z ${zc} chega a ${d.toFixed(1)} mm da porta em [${p.map((v) => v.toFixed(1))}]; esperado ao menos ${folga} mm. Corrija em regiaoDoOmbro ou nas PORTAS de esqueleto.mjs.`);
+      const d = distancia(p);
+      if (d < folga - 0.5) throw new Error(`ombroForaDaPorta: o ombro de centro z ${zc} chega a ${d.toFixed(1)} mm da porta ou do para-choque em [${p.map((v) => v.toFixed(1))}]; esperado ao menos ${folga} mm. Corrija em regiaoDoOmbro ou nas PORTAS de esqueleto.mjs.`);
     }
   }
   return regiao;
 }
 export const OMBRO = {
-  dianteiro: regiaoDoOmbro(zD, PORTAS[RESTRICOES.ombroForaDaPorta.portaDoArco.dianteiro]),
-  traseiro: regiaoDoOmbro(zT, PORTAS[RESTRICOES.ombroForaDaPorta.portaDoArco.traseiro]),
+  dianteiro: regiaoDoOmbro(zD, [PORTAS[RESTRICOES.ombroForaDaPorta.portaDoArco.dianteiro], caixaLateralDoParaChoque(PARACHOQUE[RESTRICOES.ombroForaDoParaChoque.paraChoqueDoArco.dianteiro])]),
+  traseiro: regiaoDoOmbro(zT, [PORTAS[RESTRICOES.ombroForaDaPorta.portaDoArco.traseiro], caixaLateralDoParaChoque(PARACHOQUE[RESTRICOES.ombroForaDoParaChoque.paraChoqueDoArco.traseiro])]),
 };
 /* o intervalo em z de cada região, que a planta usa */
 export const extensaoDoOmbroEmZ = (regiao) => [Math.min(...regiao.map((p) => p[0])), Math.max(...regiao.map((p) => p[0]))];
@@ -375,6 +402,7 @@ export function parametrosDoMotor() {
     alturaDoOmbro: Number(M.alturaDoOmbro.toFixed(3)),
     extensaoDoOmbro: r3(dz(raioDoOmbro, Y_PE_DO_OMBRO) / M.raioDoArco), // nominal, antes da restrição da porta
     folgaDoOmbroAPorta: RESTRICOES.ombroForaDaPorta.folga,
+    folgaDoOmbroAoParaChoque: RESTRICOES.ombroForaDoParaChoque.folga,
     raioDoRecorteDaPortaTraseira: raioDoRecorteDaPorta, // concêntrico ao arco: raio do ombro + folga
   };
 }
