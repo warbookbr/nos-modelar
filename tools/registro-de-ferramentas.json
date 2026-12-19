@@ -262,7 +262,6 @@
     ]},
     {"arquivo":"tools/modelar/conferir-retrato-do-acervo.mjs","motivo":"à espera da decisão da pessoa (apagar ou religar)"},
     {"arquivo":"tools/modelar/contar-registro-de-estudo.mjs","motivo":"rodado à mão por quem conduz sobre o registro do agente de estudo, item 5 do gate do plano da ferramenta de material; o Andamento do plano o cita"},
-    {"arquivo":"tools/modelar/prancha/prancha-contra-contornos.mjs","motivo":"rodado por node direto no plano 2 do motor de carro low poly (docs/modelar/planos/2026-12-18-motor-de-carro-lowpoly.md), cujo território não tem package.json; o comando em package.json fica para quem conduz"},
     {"arquivo":"tools/modelar/derivar-campanha-revalidacao.mjs","motivo":"à espera da decisão da pessoa (apagar ou religar)"},
     {"arquivo":"tools/modelar/familia-com-esboco.mjs","motivo":"fica pela decisão da pessoa em 2026-11-26: o contrato da família (docs/modelar/contratos/CONTRATO-DA-FAMILIA.md) o descreve como o adaptador da conferência com o esboço, e tirá-lo muda o contrato e pede plano próprio"},
     {"arquivo":"tools/modelar/visor-montagem.js","motivo":"carregado por caminho calculado: a página visor-montagem.html, que a captura de montagem abre, o carrega","por":"tools/modelar/capturar-montagem.mjs"}
