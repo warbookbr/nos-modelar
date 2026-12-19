@@ -203,6 +203,12 @@ describe('o que a revisão do cache por prefixo achou', () => {
     const extensao = e.arquivos.findIndex(([c]) => c.startsWith('procedural/extensoes/'));
     const outraExtensao = e.arquivos.map(([c, x], k) => [c, k === extensao ? Buffer.concat([Buffer.from(x), Buffer.from(' ')]) : x]);
     expect(versaoDoCodigo({ ...e, arquivos: outraExtensao })).not.toBe(base);
+    /* a operação que uma família traz ao registro da receita também gera estado: mudar o módulo dela muda a versão (o vidro do carro
+       low poly voltava antigo do cache por passo depois de mudar procedural/familias/carro-lowpoly/vidros.js, 2026-12-19) */
+    const familia = e.arquivos.findIndex(([c]) => c.startsWith('procedural/familias/'));
+    expect(familia).toBeGreaterThanOrEqual(0);
+    const outraFamilia = e.arquivos.map(([c, x], k) => [c, k === familia ? Buffer.concat([Buffer.from(x), Buffer.from(' ')]) : x]);
+    expect(versaoDoCodigo({ ...e, arquivos: outraFamilia })).not.toBe(base);
     expect(versaoDoCodigo({ ...e, pacotes: { ...e.pacotes, 'manifold-3d': '0.0.0' } })).not.toBe(base);
     expect(versaoDoCodigo({ ...e, pacotes: { ...e.pacotes, earcut: '0.0.0' } })).not.toBe(base);
     expect(versaoDoCodigo({ ...e, node: 'v0.0.0' })).not.toBe(base);

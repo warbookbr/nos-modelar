@@ -1,7 +1,7 @@
 /* versao-do-codigo.mjs — a versão do código que gera o estado de uma receita, para a chave do cache por prefixo (plano do cache por passo,
  * fatia 3, gate 4): o estado guardado por um código nunca serve a outro.
  *
- * A versão cobre o conteúdo de cada arquivo de código de `procedural/nucleo/` e de `procedural/extensoes/` (as operações que o registro
+ * A versão cobre o conteúdo de cada arquivo de código de `procedural/nucleo/`, de `procedural/extensoes/` e de `procedural/familias/` (as operações que o registro
  * da receita junta ao núcleo), sem os testes; cada pacote que esses arquivos importam pelo nome (a `manifold-3d`, o `earcut`), pelo
  * CONTEÚDO de todos os arquivos dele (o `.wasm` da Manifold inclusive; os dois somam uns 3 MB) e pela versão de cada dependência que
  * ele declara; e a versão e a arquitetura do Node, porque a serialização do estado e a aritmética da biblioteca em WebAssembly são dele.
@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 
 const FORMATO = 'mecanifica.versao-do-codigo@1';
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
-const PASTAS = Object.freeze(['procedural/nucleo', 'procedural/extensoes']);
+const PASTAS = Object.freeze(['procedural/nucleo', 'procedural/extensoes', 'procedural/familias']);
 const CODIGO = /\.(mjs|js|cjs|json)$/;
 const TESTE = /\.test\.[a-z]+$/;
 /* o nome de pacote de um `import` estático ou dinâmico, sem caminho relativo nem `node:` */
