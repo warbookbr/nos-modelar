@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 834,
+  "verificacoes": 835,
   "gates": 46,
-  "testes": 788,
-  "completas": 53,
+  "testes": 789,
+  "completas": 54,
   "pendentes": 781,
   "gatesPendentes": 0
  },
@@ -551,7 +551,7 @@
    "nova": true,
    "completo": true,
    "cabecalho": {
-    "defeito": "família do carro fora do registro ou da receita, parte faltando ou trocada entre carroceria e rodas, perfil que não",
+    "defeito": "família do carro fora do registro ou da receita, parte faltando ou trocada entre carroceria, rodas e vidros, perfil que não",
     "escopo": [
      "procedural/familias/carro-lowpoly/composicoes.js",
      "procedural/familias/carro-lowpoly/derivar.js",
@@ -586,6 +586,26 @@
     "teto": "10",
     "origem": "fatia 3 do plano 2 do carro low poly, 2026-12-19",
     "prova": "procedural/familias/carro-lowpoly/solido.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/vidros.test",
+   "caminho": "procedural/familias/carro-lowpoly/vidros.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "janela fora do contorno da prancha, moldura desigual ou de largura errada, vidro com volume dentro da carroceria, vidro",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/vidros.js",
+     "procedural/familias/carro-lowpoly/contornos.js",
+     "procedural/familias/carro-lowpoly/solido.js",
+     "procedural/pecas/carro-lowpoly-base/referencias/conferencia-do-solido.mjs"
+    ],
+    "camada": "rapido",
+    "teto": "10",
+    "origem": "camada de vidros do plano 2 do carro low poly, 2026-12-19",
+    "prova": "procedural/familias/carro-lowpoly/vidros.test.mjs"
    }
   },
   {

@@ -1,0 +1,162 @@
+/* vidros.js — a camada 4 do carro low poly, os vidros: as vistas, na entrada de `solidoPelasVistas`
+   (procedural/nucleo/lacos-pelas-vistas.js), de cada vidro e, no rebaixado, do recorte que a carroceria perde.
+
+   Cada vidro é uma interseção de três vistas, como as camadas da carroceria, sobre a face da estufa em que ele fica:
+   - as janelas laterais, dianteira e traseira de cada lado: o lado é a janela do esqueleto (`janelas`, o vão das portas
+     deslocado `molduraDaJanela` para dentro, com a coluna B entre as duas); a frente é uma tira da seção da estufa, entre a
+     superfície do lado da estufa (o vidro lateral da seção, aparado pela planta da estufa, que embaixo o faz vertical) e
+     ela deslocada na perpendicular; a planta é um retângulo que passa da tira e da janela.
+   - o para-brisa e o vidro traseiro: o lado é uma tira da reta do vidro, do pé à borda do teto com `MARGEM` mm a menos em
+     cada ponta, entre a reta e ela deslocada na perpendicular; a frente é o trapézio da seção dos vidros com `MARGEM` mm a
+     menos de cada lado; a planta passa da tira.
+
+   As duas técnicas da ficha do motor ("vidro": placa ou rebaixado), como hipótese medida:
+   - `placa`: a tira vai da superfície da estufa a `SALIENCIA` mm para fora. O vidro encosta na face nomeada por fora, sem
+     volume comum com a carroceria, e ela fica inteira.
+   - `rebaixado`: a tira do vidro vai de `RECUO + ESPESSURA` a `RECUO` mm para dentro, e a carroceria perde o recorte, a
+     interseção da mesma janela com a tira de `RECUO + ESPESSURA` mm para dentro a `FOLGA_DO_RECORTE` mm para fora: o vidro
+     fica no fundo do recorte, `RECUO` mm abaixo da face, encostado no fundo dele.
+
+   Referencial do ajudante: [x lateral, y altura, z comprimento]; lado em [z, y], frente em [x, y] e planta em [x, z]. x
+   positivo é o lado esquerdo (`Esq`). Função pura e determinística. */
+
+export const TECNICAS = Object.freeze(['placa', 'rebaixado']);
+/* a técnica escolhida por medida (docs/modelar/banco-de-provas/carro-lowpoly-motor-2026-12-18/TENTATIVAS.md) */
+export const TECNICA_DO_VIDRO = 'placa';
+/* placa: quanto o vidro sai da face, em mm. Com 4 mm, as faces da borda do para-brisa (1.378 mm de largura) e das janelas
+   saíam finas pela régua das lascas (área sobre a maior aresta ao quadrado abaixo de 0,003, que pede ao menos 0,006 da maior
+   aresta), 20 a mais na malha; com 10, nenhuma */
+export const SALIENCIA = 10;
+/* para-brisa e vidro traseiro: quanto o vidro fica para dentro da borda da face, em mm */
+export const MARGEM = 1;
+/* rebaixado: o recuo da face de fora do vidro, a espessura dele (a mesma da placa, pela régua das lascas) e quanto o recorte
+   passa da face para fora, em mm */
+export const RECUO = 15;
+export const ESPESSURA = 10;
+export const FOLGA_DO_RECORTE = 30;
+
+export const JANELAS = Object.freeze(['dianteira', 'traseira']);
+export const LADOS = Object.freeze({ Esq: 1, Dir: -1 });
+const maiuscula = (s) => s[0].toUpperCase() + s.slice(1);
+/** Os nomes dos vidros, na ordem: as quatro janelas, o para-brisa e o vidro traseiro. */
+export const VIDROS = Object.freeze([
+  ...JANELAS.flatMap((j) => Object.keys(LADOS).map((l) => `janela${maiuscula(j)}${l}`)),
+  'paraBrisa', 'vidroTraseiro',
+]);
+
+const naAltura = ([xa, ya], [xb, yb], y) => xa + ((xb - xa) * (y - ya)) / (yb - ya);
+
+/* a polilinha deslocada `d` mm para a direita de quem a percorre, com os cantos onde as retas deslocadas se cruzam */
+function deslocar(pl, d) {
+  const normais = pl.slice(1).map((b, k) => {
+    const a = pl[k];
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    return [(b[1] - a[1]) / L, -(b[0] - a[0]) / L];
+  });
+  return pl.map((p, k) => {
+    const n0 = normais[Math.max(0, k - 1)];
+    const n1 = normais[Math.min(normais.length - 1, k)];
+    const m = [n0[0] + n1[0], n0[1] + n1[1]];
+    const escala = d / (1 + n0[0] * n1[0] + n0[1] * n1[1]);
+    return [p[0] + m[0] * escala, p[1] + m[1] * escala];
+  });
+}
+
+/* a tira entre a polilinha deslocada `de` e `ate` mm para a direita, como anel fechado em trechos: `fundo` e `fora` são as
+   duas linhas, `pe` e `topo`, as pontas */
+function tira(pl, de, ate) {
+  const [a, b] = [deslocar(pl, de), deslocar(pl, ate)];
+  return { fundo: a, topo: [a.at(-1), b.at(-1)], fora: [...b].reverse(), pe: [b[0], a[0]] };
+}
+
+const retangulo = ([u0, u1], [v0, v1]) => ({ ladoU0: [[u0, v0], [u1, v0]], ladoV1: [[u1, v0], [u1, v1]], ladoU1: [[u1, v1], [u0, v1]], ladoV0: [[u0, v1], [u0, v0]] });
+const prefixar = (prefixo, trechos) => Object.fromEntries(Object.entries(trechos).map(([nome, pts]) => [`${prefixo}${maiuscula(nome)}`, pts]));
+/* o espelho em x de um anel de trechos: cada trecho espelhado e invertido, na ordem inversa, para o anel seguir encadeado */
+const espelharX = (trechos) => Object.fromEntries(Object.entries(trechos).reverse().map(([nome, pts]) => [nome, pts.map(([x, y]) => [-x, y]).reverse()]));
+const caixa = (pts, e) => [Math.min(...pts.map((p) => p[e])), Math.max(...pts.map((p) => p[e]))];
+
+/* a superfície do lado da estufa na seção, meio lado (x > 0), de y0 a y1, subindo: o vidro lateral da seção aparado pela
+   planta da estufa (x ≤ xCintura), vertical embaixo onde a seção passa da planta */
+function superficieDoLado(E, y0, y1) {
+  const [pe, borda] = E.estufa;
+  const xC = E.xCinturaDaEstufa;
+  const x = (y) => Math.min(naAltura(pe, borda, y), xC);
+  const linha = [[x(y0), y0]];
+  if (pe[0] > xC) {
+    const yQuebra = pe[1] + ((xC - pe[0]) * (borda[1] - pe[1])) / (borda[0] - pe[0]);
+    if (yQuebra > y0 && yQuebra < y1) linha.push([xC, yQuebra]);
+  }
+  linha.push([x(y1), y1]);
+  return linha;
+}
+
+/* as vistas de uma janela lateral, do lado `sx`, com a tira de `de` a `ate` mm para fora da superfície */
+function vistasDaJanela(E, janela, sx, de, ate, prefixo) {
+  const [y0, y1] = caixa(janela, 1);
+  const [z0, z1] = caixa(janela, 0);
+  /* a tira passa da janela em cima e embaixo mais que o deslocamento, que na parte inclinada a encurta na altura */
+  const alem = Math.max(Math.abs(de), Math.abs(ate)) + 1;
+  const sup = superficieDoLado(E, y0 - alem, y1 + alem);
+  /* subindo pela superfície do lado esquerdo, a direita é para fora */
+  let frente = prefixar(prefixo, tira(sup, de, ate));
+  const xs = Object.values(frente).flat().map(([x]) => x);
+  const [x0, x1] = [Math.min(...xs) - 1, Math.max(...xs) + 1];
+  let planta = prefixar(prefixo, retangulo([x0, x1], [z0 - 1, z1 + 1]));
+  if (sx < 0) { frente = espelharX(frente); planta = espelharX(planta); }
+  return { lado: { trechos: { [`${prefixo}Contorno`]: [...janela, janela[0]] } }, frente: { trechos: frente }, planta: { trechos: planta } };
+}
+
+/* as vistas de um vidro da frente ou de trás: `pe` e `alto` são os pontos da reta do vidro no lado, e a tira vai de `de` a `ate`
+   mm para fora dela, na perpendicular; a frente é o trapézio da seção dos vidros com `MARGEM` a menos de cada lado */
+function vistasDoVidroDeRampa(E, pe, alto, de, ate, prefixo) {
+  const L = Math.hypot(alto[0] - pe[0], alto[1] - pe[1]);
+  const u = [(alto[0] - pe[0]) / L, (alto[1] - pe[1]) / L];
+  const [a, b] = [[pe[0] + u[0] * MARGEM, pe[1] + u[1] * MARGEM], [alto[0] - u[0] * MARGEM, alto[1] - u[1] * MARGEM]];
+  /* a tira para fora: a direita de quem sobe a reta é para fora quando ela sobe para trás (para-brisa, z decrescente), e a
+     esquerda quando sobe para a frente (vidro traseiro) */
+  const sinal = u[0] < 0 ? 1 : -1;
+  const lado = prefixar(prefixo, tira([a, b], sinal * de, sinal * ate));
+  const pts = Object.values(lado).flat();
+  const [yMin, yMax] = caixa(pts, 1);
+  const [vPe, vAlto] = E.vidros;
+  const xEm = (y) => naAltura(vPe, vAlto, y) - MARGEM;
+  const [ya, yb] = [yMin - 1, yMax + 1];
+  const frente = prefixar(prefixo, {
+    baixo: [[-xEm(ya), ya], [xEm(ya), ya]],
+    colunaEsq: [[xEm(ya), ya], [xEm(yb), yb]],
+    alto: [[xEm(yb), yb], [-xEm(yb), yb]],
+    colunaDir: [[-xEm(yb), yb], [-xEm(ya), ya]],
+  });
+  const xMax = Math.max(xEm(ya), xEm(yb)) + 1;
+  const [z0, z1] = caixa(pts, 0);
+  const planta = prefixar(prefixo, retangulo([-xMax, xMax], [z0 - 1, z1 + 1]));
+  return { lado: { trechos: lado }, frente: { trechos: frente }, planta: { trechos: planta } };
+}
+
+/* a tira de cada técnica, em mm para fora da face: o vidro e, no rebaixado, o recorte */
+function tiras(tecnica) {
+  if (tecnica === 'placa') return { vidro: [0, SALIENCIA], recorte: null };
+  if (tecnica === 'rebaixado') return { vidro: [-(RECUO + ESPESSURA), -RECUO], recorte: [-(RECUO + ESPESSURA), FOLGA_DO_RECORTE] };
+  throw new Error(`carro-lowpoly: técnica do vidro ${JSON.stringify(tecnica)}; as que existem são ${TECNICAS.join(' e ')}`);
+}
+
+/**
+ * As vistas de cada vidro (`vidros`, pelo nome de `VIDROS`) e, no rebaixado, do recorte de cada um na carroceria
+ * (`recortes`, pelo mesmo nome; vazio na placa), pelo esqueleto da família.
+ */
+export function vistasDosVidros(E, tecnica = TECNICA_DO_VIDRO) {
+  const { vidro, recorte } = tiras(tecnica);
+  const vidros = {};
+  const recortes = {};
+  for (const janela of JANELAS) for (const [lado, sx] of Object.entries(LADOS)) {
+    const nome = `janela${maiuscula(janela)}${lado}`;
+    vidros[nome] = vistasDaJanela(E, E.janelas[janela], sx, ...vidro, nome);
+    if (recorte) recortes[nome] = vistasDaJanela(E, E.janelas[janela], sx, ...recorte, `recorte${maiuscula(nome)}`);
+  }
+  const rampas = { paraBrisa: [E.basePB, E.bordaD], vidroTraseiro: [E.baseTampa, E.bordaT] };
+  for (const [nome, [pe, alto]] of Object.entries(rampas)) {
+    vidros[nome] = vistasDoVidroDeRampa(E, pe, alto, ...vidro, nome);
+    if (recorte) recortes[nome] = vistasDoVidroDeRampa(E, pe, alto, ...recorte, `recorte${maiuscula(nome)}`);
+  }
+  return { vidros, recortes };
+}

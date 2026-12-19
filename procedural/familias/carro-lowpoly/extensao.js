@@ -2,8 +2,8 @@
    carro sai de uniões pela Manifold e a malha muda de topologia com os parâmetros: nenhuma composição de valores fixos a descreve.
 
    O passo recebe os parâmetros da família, nas unidades do contrato (milímetro, razão, graus, contagem e o nome da opção), e `peca`,
-   que diz o que ele emite: 'carroceria' (a união das camadas) ou 'rodas' (as quatro rodas, já nos centros do esqueleto). As duas
-   peças saem do mesmo `solidoDoCarro` (`solido.js`), em metro, com um triângulo por face. O que não vier sai do carro de base, e o que
+   que diz o que ele emite: 'carroceria' (a união das camadas), 'rodas' (as quatro rodas, já nos centros do esqueleto) ou 'vidros'
+   (as quatro janelas, o para-brisa e o vidro traseiro, `vidros.js`). As três peças saem do mesmo `solidoDoCarro` (`solido.js`), em metro, com um triângulo por face. O que não vier sai do carro de base, e o que
    o contrato recusa é recusado aqui também, com a mensagem de `conferirParametros`. Função pura: o último sólido fica guardado pela
    chave dos parâmetros, porque a composição chama a operação duas vezes seguidas com os mesmos. Não grava malha. */
 import { FORMATO_EXTENSAO_NATIVA } from '../../nucleo/extensoes.js';
@@ -14,7 +14,7 @@ import contrato from './familia.json' with { type: 'json' };
 import { solidoDoCarro } from './solido.js';
 
 export const NOME_DA_OPERACAO = 'carroLowpoly';
-export const PECAS = Object.freeze(['carroceria', 'rodas']);
+export const PECAS = Object.freeze(['carroceria', 'rodas', 'vidros']);
 const MM = 1000;
 const LIDO = lerFamilia(contrato);
 
@@ -30,17 +30,17 @@ export const MANIFESTO = Object.freeze({
     categoria: 'extensao', artefatos: { entra: [], sai: ['mecanifica.malha-poligonal@1'] },
     efeitos: ['cria-geometria'], identidade: 'cria-por-passo',
     uso: criarContratoUsoOperacao(NOME_DA_OPERACAO, {
-      intencao: 'Emitir a carroceria ou as quatro rodas do carro low poly da família carro-lowpoly, pelos parâmetros do contrato da família.',
+      intencao: 'Emitir a carroceria, as quatro rodas ou os seis vidros do carro low poly da família carro-lowpoly, pelos parâmetros do contrato da família.',
       campos: {
         peca: ['texto', `O que o passo emite: ${PECAS.join(' ou ')}.`],
         ...Object.fromEntries(Object.entries(LIDO.parametros).map(([nome, p]) => [nome, [tipoDoCampo(p), descricaoDoCampo(nome, p)]])),
       },
       obrigatorios: ['peca'],
-      passos: [['carroLowpoly', { peca: 'carroceria' }], ['carroLowpoly', { peca: 'rodas' }]],
+      passos: [['carroLowpoly', { peca: 'carroceria' }], ['carroLowpoly', { peca: 'rodas' }], ['carroLowpoly', { peca: 'vidros' }]],
       precondicoes: ['Os parâmetros passam pelo contrato da família: faixa, opção e restrições.'],
       limites: [
-        'A malha sai em triângulos, em metro, com o eixo y para cima, z para a frente e x para o lado; a carroceria é um sólido fechado só, e cada roda outro.',
-        'Chame pela família (chamar ou instanciaDeFamilia), que nomeia as partes carroceria e rodas.',
+        'A malha sai em triângulos, em metro, com o eixo y para cima, z para a frente e x para o lado; a carroceria é um sólido fechado só, e cada roda e cada vidro outro.',
+        'Chame pela família (chamar ou instanciaDeFamilia), que nomeia as partes carroceria, rodas e vidros.',
       ],
       diagnosticos: [{ quando: 'parâmetro fora da faixa, opção sem forma ou restrição violada', acao: 'a mensagem diz o parâmetro, a faixa ou o valor que serve' }],
     }),
@@ -59,7 +59,7 @@ export function implementar(contexto, argumentos = {}) {
   if (!PECAS.includes(peca)) throw new Error(`carroLowpoly: peca recebeu ${JSON.stringify(peca)}; aceito: ${PECAS.join(' ou ')}`);
   const lidos = Object.fromEntries(Object.entries(brutos).map(([nome, valor]) => [nome, LIDO.parametros[nome]?.tipo === 'escolha' ? valor : contexto.numero(valor)]));
   const solido = solidoDe(conferirParametros(LIDO, lidos));
-  const corpos = peca === 'carroceria' ? [solido.carroceria] : Object.values(solido.rodas);
+  const corpos = peca === 'carroceria' ? [solido.carroceria] : peca === 'rodas' ? Object.values(solido.rodas) : Object.values(solido.vidros);
   let base = 0;
   let face = 0;
   for (const corpo of corpos) {

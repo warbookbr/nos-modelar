@@ -105,6 +105,25 @@ const SECAO = Object.freeze({
    meia largura de 760, entre a borda lateral do teto (650) e a lataria (825). */
 const PLANTA_DA_ESTUFA = Object.freeze({ xCintura: ['xBordaDoTeto', 'meiaLargura', 0.628571] });
 
+/* O vão das portas acima da cintura, na lateral, colhido da folha lateral: a borda de fora das portas, de onde as janelas
+   saem por deslocamento de `molduraDaJanela`. A coluna B, emenda das duas portas, vai em z do pé do para-brisa ao pé do vidro
+   traseiro; as alturas vão da cintura à borda do teto. Cada ponto da frente e de trás é dado pela altura e pela fração `t` do
+   caminho entre a borda da face lateral da estufa naquela altura (a coluna do para-brisa ou a do vidro traseiro, que a placa
+   da estufa tem no lado, e a vertical do pé do vidro abaixo dele) e a coluna B, de modo que o vão fica dentro da face quando a
+   estufa muda. A borda da frente da porta dianteira sobe vertical do pé ao joelho e dali segue paralela ao para-brisa até o
+   alto da porta; a borda de trás da traseira desce pela coluna traseira até a cintura. */
+const VAO_DAS_PORTAS = Object.freeze({
+  altoDaPorta: ['yCintura', 'yBordaDoTeto', 0.906207],
+  colunaB: ['zBasePB', 'zBaseTampa', 0.489074],
+  joelho: { y: ['yCintura', 'yBordaDoTeto', 0.103756], t: 0.069598 },
+  /* a borda de trás da porta traseira, do alto da porta à cintura */
+  colunaTraseira: [
+    { y: 'yAltoDaPorta', t: 0.190300 },
+    { y: ['yCintura', 'yBordaDoTeto', 0.051649], t: 0.262819 },
+    { y: 'yCintura', t: 0.263388 },
+  ],
+});
+
 /* ------------------------------------------------------------ conta */
 
 class ErroContornos extends Error {
@@ -179,6 +198,64 @@ function arcoDaRoda(zc, A, yTras, yFrente, lados) {
   });
 }
 
+/* corta um polígono pelo semiplano a·p ≥ c (Sutherland–Hodgman) */
+function cortarPorSemiplano(pol, [a0, a1], c) {
+  const dentro = (q) => a0 * q[0] + a1 * q[1] >= c - 1e-9;
+  const saida = [];
+  pol.forEach((q, i) => {
+    const r = pol[(i + 1) % pol.length];
+    if (dentro(q)) saida.push(q);
+    if (dentro(q) !== dentro(r)) {
+      const t = (c - a0 * q[0] - a1 * q[1]) / (a0 * (r[0] - q[0]) + a1 * (r[1] - q[1]));
+      saida.push([q[0] + t * (r[0] - q[0]), q[1] + t * (r[1] - q[1])]);
+    }
+  });
+  return saida;
+}
+const area2 = (pol) => pol.reduce((s, q, i) => { const r = pol[(i + 1) % pol.length]; return s + q[0] * r[1] - r[0] * q[1]; }, 0);
+
+/** A janela de um vão (polígono convexo em [z, y] acima da cintura): cada lado do vão que não está na cintura deslocado
+    `moldura` mm para dentro, na perpendicular, com os cantos onde as linhas deslocadas se cruzam; embaixo, a janela encosta
+    na cintura. A moldura fica da mesma largura em volta de toda a janela, menos na cintura. Sai sem vértice repetido (a
+    menos de 0,01 mm) nem colinear. */
+export function janelaDoVao(vao, moldura, yCintura) {
+  const sentido = Math.sign(area2(vao));
+  let janela = vao;
+  vao.forEach((q, i) => {
+    const r = vao[(i + 1) % vao.length];
+    if (Math.abs(q[1] - yCintura) < 1e-6 && Math.abs(r[1] - yCintura) < 1e-6) return;
+    const L = Math.hypot(r[0] - q[0], r[1] - q[1]);
+    if (L < 1e-6) return;
+    const n = [(-sentido * (r[1] - q[1])) / L, (sentido * (r[0] - q[0])) / L];
+    janela = cortarPorSemiplano(janela, n, n[0] * q[0] + n[1] * q[1] + moldura);
+  });
+  const limpa = [];
+  for (const v of janela) if (!limpa.length || Math.hypot(v[0] - limpa.at(-1)[0], v[1] - limpa.at(-1)[1]) > 0.01) limpa.push(v);
+  if (limpa.length > 1 && Math.hypot(limpa[0][0] - limpa.at(-1)[0], limpa[0][1] - limpa.at(-1)[1]) <= 0.01) limpa.pop();
+  return limpa.filter((v, i) => {
+    const a = limpa[(i - 1 + limpa.length) % limpa.length];
+    const b = limpa[(i + 1) % limpa.length];
+    return Math.abs((v[0] - a[0]) * (b[1] - a[1]) - (v[1] - a[1]) * (b[0] - a[0])) > 1e-3 * Math.hypot(b[0] - a[0], b[1] - a[1]);
+  });
+}
+
+/* o polígono convexo de uma lista de pontos, na ordem dela e no sentido dela: tira cada ponto que fica para fora do giro dos
+   vizinhos (e o colinear), até não sobrar nenhum */
+function envoltoria(pts) {
+  const sentido = Math.sign(area2(pts)) || 1;
+  let anel = [...pts];
+  let mudou = true;
+  while (mudou && anel.length > 3) {
+    mudou = false;
+    for (let i = 0; i < anel.length; i += 1) {
+      const [a, b, c] = [anel[(i - 1 + anel.length) % anel.length], anel[i], anel[(i + 1) % anel.length]];
+      const cruz = (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]);
+      if (sentido * cruz <= 1e-9 * Math.hypot(b[0] - a[0], b[1] - a[1]) * Math.hypot(c[0] - b[0], c[1] - b[1])) { anel.splice(i, 1); mudou = true; break; }
+    }
+  }
+  return anel;
+}
+
 const espelhoX = (pts) => pts.map(([x, y]) => [-x, y]);
 const espelhoInverso = (pts) => espelhoX(pts).reverse();
 
@@ -200,6 +277,32 @@ export function esqueletoDaFamilia(parametros) {
   const linhaFrente = FRENTE.linha.map((q) => ponto(A, q));
   const linhaTraseira = traseira.linha.map((q) => ponto(A, q));
   const corpo = SECAO.corpoDeBaixo.map((q) => ponto(A, q));
+  const estufa = [corpo.at(-1), ...SECAO.estufa.map((q) => ponto(A, q))];
+  /* o vão das portas acima da cintura e as janelas laterais, em [z, y] */
+  A.yAltoDaPorta = coordenada(A, VAO_DAS_PORTAS.altoDaPorta);
+  const zB = coordenada(A, VAO_DAS_PORTAS.colunaB);
+  const yBordaLateral = estufa[1][1];
+  /* a borda da face lateral da estufa no lado: do pé do vidro à borda do teto acima da borda lateral, e vertical abaixo do pé */
+  const naColuna = ([zPe, yPe], zBorda) => (y) => (y <= yPe ? zPe : zPe + ((zBorda - zPe) * (y - yPe)) / (yBordaLateral - yPe));
+  const colunaDianteira = naColuna([A.zBasePB, A.yBasePB], zBordaD);
+  const colunaTraseira = naColuna([A.zBaseTampa, A.yBaseTampa], zBordaT);
+  /* o ponto da borda da frente ou de trás do vão; nunca a menos de três molduras da coluna B, que deixam a janela com ao menos
+     uma moldura de largura quando a estufa encurta a ponto de a coluna da face passar da coluna B */
+  const daColuna = (coluna, lado, { y, t }) => {
+    const yy = coordenada(A, y);
+    const z = coluna(yy) + t * (zB - coluna(yy));
+    return [lado * (z - zB) < 3 * p.molduraDaJanela ? zB + lado * 3 * p.molduraDaJanela : z, yy];
+  };
+  const joelho = daColuna(colunaDianteira, 1, VAO_DAS_PORTAS.joelho);
+  const zNoParaBrisa = (y) => A.zBasePB - (y - A.yBasePB) * tanPB;
+  const altoDaFrente = [joelho[0] + zNoParaBrisa(A.yAltoDaPorta) - zNoParaBrisa(joelho[1]), A.yAltoDaPorta];
+  /* cada vão é o polígono convexo dos pontos: quando a coluna traseira da face se deita, o canto de cima da borda de trás passa
+     para trás do de baixo, e a borda de trás vira uma reta só */
+  const vaos = {
+    dianteira: envoltoria([[joelho[0], A.yCintura], joelho, altoDaFrente, [zB, A.yAltoDaPorta], [zB, A.yCintura]]),
+    traseira: envoltoria([[zB, A.yCintura], [zB, A.yAltoDaPorta], ...VAO_DAS_PORTAS.colunaTraseira.map((q) => daColuna(colunaTraseira, -1, q))]),
+  };
+  const janelas = Object.fromEntries(Object.entries(vaos).map(([nome, vao]) => [nome, janelaDoVao(vao, p.molduraDaJanela, A.yCintura)]));
   /* planta */
   const tanChanfro = (g) => Math.tan((g * Math.PI) / 180);
   const faceF = A.meiaLargura - (p.afunilamentoDaFrente * p.largura) / 2;
@@ -224,9 +327,12 @@ export function esqueletoDaFamilia(parametros) {
     pontaTraseira: ponto(A, traseira.pontos.pontaTraseira),
     /* seção de frente, meio lado: o corpo de baixo da soleira à cintura e a estufa, que começa no último ponto dele */
     corpo,
-    estufa: [corpo.at(-1), ...SECAO.estufa.map((q) => ponto(A, q))],
+    estufa,
     /* a borda dos vidros de frente e de trás na seção, do pé à borda do teto */
     vidros: SECAO.vidros.map((q) => ponto(A, q)),
+    /* na lateral, o vão das portas acima da cintura (a borda de fora delas) e as janelas, `molduraDaJanela` para dentro */
+    vaos,
+    janelas,
     /* na planta, a meia largura das faces da frente e de trás e o z dos cantos dos chanfros no flanco */
     faceF,
     faceT,
