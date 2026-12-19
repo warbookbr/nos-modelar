@@ -23,13 +23,16 @@
 export const TECNICAS = Object.freeze(['placa', 'rebaixado']);
 /* a técnica escolhida por medida (docs/modelar/banco-de-provas/carro-lowpoly-motor-2026-12-18/TENTATIVAS.md) */
 export const TECNICA_DO_VIDRO = 'placa';
-/* placa: quanto o vidro sai da face, em mm */
-export const SALIENCIA = 4;
+/* placa: quanto o vidro sai da face, em mm. Com 4 mm, as faces da borda do para-brisa (1.378 mm de largura) e das janelas
+   saíam finas pela régua das lascas (área sobre a maior aresta ao quadrado abaixo de 0,003, que pede ao menos 0,006 da maior
+   aresta), 20 a mais na malha; com 10, nenhuma */
+export const SALIENCIA = 10;
 /* para-brisa e vidro traseiro: quanto o vidro fica para dentro da borda da face, em mm */
 export const MARGEM = 1;
-/* rebaixado: o recuo da face de fora do vidro, a espessura dele e quanto o recorte passa da face para fora, em mm */
+/* rebaixado: o recuo da face de fora do vidro, a espessura dele (a mesma da placa, pela régua das lascas) e quanto o recorte
+   passa da face para fora, em mm */
 export const RECUO = 15;
-export const ESPESSURA = 4;
+export const ESPESSURA = 10;
 export const FOLGA_DO_RECORTE = 30;
 
 export const JANELAS = Object.freeze(['dianteira', 'traseira']);

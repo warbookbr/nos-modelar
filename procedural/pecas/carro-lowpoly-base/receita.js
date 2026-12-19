@@ -82,7 +82,7 @@ const receita = {
     partes: [
       { nome: 'carroceria', forma: 'corpo de baixo com capô, porta-malas e arcos redondos sem lábio, unido à estufa com para-brisa a 38 graus, teto de três faces e vidro traseiro', tecnica: 'família carro-lowpoly, operação carroLowpoly: duas camadas, cada uma interseção das vistas lateral, superior e frontal, unidas' },
       { nome: 'rodas', forma: 'quatro pneus poligonais de 12 lados, de 620 mm, iguais nos dois eixos, tocando o chão dentro dos arcos', tecnica: 'família carro-lowpoly, operação carroLowpoly: prisma de ladosDoPneu lados nos centros do esqueleto' },
-      { nome: 'vidros', forma: 'janelas laterais dianteira e traseira de cada lado, com a coluna B de 80 mm entre elas e a moldura de 40 mm até o vão das portas, para-brisa e vidro traseiro ocupando a rampa inteira; placas de 4 mm, azul claro, rentes à estufa', tecnica: 'família carro-lowpoly, técnica placa: janela no lado (vão das portas menos molduraDaJanela) com tira de 4 mm da seção da estufa; para-brisa e vidro traseiro, tira de 4 mm da reta do vidro com o trapézio da seção dos vidros' },
+      { nome: 'vidros', forma: 'janelas laterais dianteira e traseira de cada lado, com a coluna B de 80 mm entre elas e a moldura de 40 mm até o vão das portas, para-brisa e vidro traseiro ocupando a rampa inteira; placas de 10 mm, azul claro, sobre a estufa', tecnica: 'família carro-lowpoly, técnica placa: janela no lado (vão das portas menos molduraDaJanela) com tira de 10 mm da seção da estufa; para-brisa e vidro traseiro, tira de 10 mm da reta do vidro com o trapézio da seção dos vidros' },
     ],
     criteriosDeReprovacao: [
       'A lateral perde a leitura dos três volumes: capô, cabine e porta-malas não se distinguem na silhueta.',
@@ -92,7 +92,11 @@ const receita = {
       'Alguma vista traz superfície curva suave em vez de faces planas.',
     ],
   },
-  /* Sem `contatos` de roda: a roda fica dentro do arco e da caixa de roda com folga, e a família não declara o par. */
+  /* Sem `contatos` de roda: a roda fica dentro do arco e da caixa de roda com folga, e a família não declara o par. Os vidros, em
+     placa, encostam na estufa por fora. */
+  contatos: [
+    { par: ['vidros', 'carroceria'], motivo: 'cada vidro é uma placa de 10 mm com a face de baixo na face da estufa (o vidro lateral da seção, o para-brisa ou o vidro traseiro), sem volume comum com ela' },
+  ],
   ilhas: [{
     contem: 'rodas',
     motivo: 'as quatro rodas da família, apoiadas no chão sob o arco, com a folga do arco até a lataria e até a parede da caixa de roda; o eixo e a suspensão não são modelados',

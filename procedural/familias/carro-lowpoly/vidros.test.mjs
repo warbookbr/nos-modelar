@@ -39,7 +39,7 @@ const volume = ({ vertices, triangulos }) => Math.abs(triangulos.reduce((s, [a, 
   return s + (p[0] * (q[1] * r[2] - q[2] * r[1]) - p[1] * (q[0] * r[2] - q[2] * r[0]) + p[2] * (q[0] * r[1] - q[1] * r[0])) / 6;
 }, 0));
 /* o volume comum que conta: o do arredondamento de float32 entre faces coplanares fica abaixo de um centésimo de milésimo do
-   vidro (de 4 mm de espessura, uma camada de 0,00004 mm); o vidro 2 mm para dentro dá a metade do volume dele */
+   vidro (de 10 mm de espessura, uma camada de 0,0001 mm); o vidro 2 mm para dentro dá um quinto do volume dele */
 const RAZAO_DO_VOLUME_COMUM = 1e-5;
 
 describe('os vidros do carro low poly', () => {
