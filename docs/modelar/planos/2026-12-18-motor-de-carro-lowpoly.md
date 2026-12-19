@@ -65,7 +65,7 @@ Parar e redesenhar se o ajudante precisar saber de roda, vidro ou qualquer conce
 
 Fatia 1, 2026-12-19: a [ficha do motor](../banco-de-provas/carro-lowpoly-motor-2026-12-18/FICHA-DO-MOTOR.md) foi aprovada pela pessoa com os dois eixos deste plano, o ombro do arco e a traseira. A fatia 2 começa pela prova 2D dos contornos da família contra a prancha, antes do ajudante no núcleo, como pede a revisão.
 
-Fatia 2, 2026-12-19: o contrato de família ganhou o tipo `escolha` e a restrição condicionada por `quando`, e o território passou a incluir a chamada da família, o contrato de uso e a aprovação da família, que a escolha alcança. Falta à aprovação e à varredura chamar cada opção da escolha, antes de a família `carro-lowpoly` ser aprovada. Os ensaios estão em [TENTATIVAS.md](../banco-de-provas/carro-lowpoly-motor-2026-12-18/TENTATIVAS.md).
+Fatia 2, 2026-12-19: o contrato de família ganhou o tipo `escolha` e a restrição condicionada por `quando`, e o território passou a incluir a chamada da família, o contrato de uso e a aprovação da família, que a escolha alcança. Falta à aprovação e à varredura chamar cada opção da escolha, antes de a família `carro-lowpoly` ser aprovada. A prancha ganhou a folga entre camadas e a largura de faixa declaradas, que recusam os três defeitos que só a pessoa tinha visto no plano 1. Atrito sem gate: rodar as folhas de outras peças regrava `relatorio.json` desatualizados do fastback e do furgão realista, e `npx vitest run tools/modelar/prancha` também pega o teste lento `prancha-de-revisao.test.mjs` pelo prefixo. Os ensaios estão em [TENTATIVAS.md](../banco-de-provas/carro-lowpoly-motor-2026-12-18/TENTATIVAS.md).
 
 ## Fechamento
 
