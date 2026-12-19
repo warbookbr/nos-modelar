@@ -1,6 +1,8 @@
 /* solido.js — o sólido do carro low poly de base: cada camada de `camadas.js` é uma chamada de `solidoPelasVistas` (o
    ajudante do núcleo), a carroceria é a união delas pela Manifold, com cada face levando o nome da camada e do trecho que
-   a gerou, e as quatro rodas são sólidos à parte, postos nos centros das rodas do esqueleto.
+   a gerou, e as quatro rodas são sólidos à parte, postos nos centros das rodas do esqueleto. Os seis vidros (`vidros.js`)
+   são sólidos à parte também, cada um uma chamada do ajudante: na placa, a escolhida, ficam sobre a estufa por fora; no
+   rebaixado, o ensaio que perdeu, a carroceria perde o recorte de cada um.
 
    A união guarda a identidade das faces pelo faceID, como o ajudante: cada face de cada interseção entra com um faceID
    próprio, e o que sai nomeia a face da carroceria por `<camada>:<vista>.<trecho>`, com a interseção de onde veio (a chave
@@ -12,6 +14,7 @@ import { solidoPelasVistas, sombrasNasVistas } from '../../nucleo/lacos-pelas-vi
 import { manifoldCarregada, erroDaCargaDaManifold } from '../../nucleo/manifold.js';
 import { sha256Hex } from '../../nucleo/sha256.js';
 import { camadasDaFamilia } from './camadas.js';
+import { TECNICA_DO_VIDRO, VIDROS, vistasDosVidros } from './vidros.js';
 
 const r4 = (v) => Math.round(v * 1e4) / 1e4;
 /* a distância, em mm, em cada eixo, abaixo da qual dois vértices da união são o mesmo */
@@ -25,7 +28,7 @@ const erro = (texto) => { throw new Error(`carro-lowpoly: ${texto}`); };
    triângulo, fechada ou não, volume e a sombra em cada vista. A sombra (`projecoes`) é a da borda de fora: a união sem as
    partes `interna`, que ficam dentro das outras na frente e na planta e enchem o arco no meio do carro; `projecoesComAsInternas`
    é a da união inteira. */
-function unir(wasm, partes) {
+function unir(wasm, partes, recortes = []) {
   const nomes = [];
   const manifolds = [];
   const liberar = () => { for (const m of manifolds) m.delete(); };
@@ -43,18 +46,39 @@ function unir(wasm, partes) {
     manifolds.push(m);
     if (m.status() !== 'NoError') { liberar(); erro(`a interseção ${intersecao} não entrou na união (${m.status()})`); }
   }
-  const unido = manifolds.length === 1 ? manifolds[0] : wasm.Manifold.union(manifolds);
+  /* os recortes (o rebaixo dos vidros), que a união perde, com as faces nomeadas `recorte:<vista>.<trecho>` */
+  const doRecorte = [];
+  for (const { nome, solido } of recortes) {
+    const base = nomes.length;
+    for (const f of solido.faces) { nomes.push(f.nomes.map((n) => `recorte:${n}`)); origens.push(`recorte.${nome}`); }
+    const m = new wasm.Manifold(new wasm.Mesh({
+      numProp: 3,
+      vertProperties: Float32Array.from(solido.vertices.flat()),
+      triVerts: Uint32Array.from(solido.triangulos.flat()),
+      faceID: Uint32Array.from(solido.faceDoTriangulo.map((k) => base + k)),
+    }));
+    doRecorte.push(m);
+    if (m.status() !== 'NoError') { liberar(); for (const r of doRecorte) r.delete(); erro(`o recorte ${nome} não entrou na união (${m.status()})`); }
+  }
+  const recorte = doRecorte.length ? wasm.Manifold.union(doRecorte) : null;
+  for (const r of doRecorte) r.delete();
+  const somado = manifolds.length === 1 ? manifolds[0] : wasm.Manifold.union(manifolds);
+  const unido = recorte ? somado.subtract(recorte) : somado;
   const resultado = unido.setTolerance(TOLERANCIA_DA_UNIAO);
-  if (manifolds.length > 1) unido.delete();
+  if (manifolds.length > 1) somado.delete();
+  if (recorte) unido.delete();
   const deFora = manifolds.filter((m, k) => !partes[k].interna);
   let projecoes = null;
   let projecoesComAsInternas = null;
   if (deFora.length < manifolds.length) {
-    const casca = deFora.length === 1 ? deFora[0] : wasm.Manifold.union(deFora);
+    const somada = deFora.length === 1 ? deFora[0] : wasm.Manifold.union(deFora);
+    const casca = recorte ? somada.subtract(recorte) : somada;
     projecoes = sombrasNasVistas(casca);
-    if (deFora.length > 1) casca.delete();
+    if (deFora.length > 1) somada.delete();
+    if (recorte) casca.delete();
   }
   liberar();
+  recorte?.delete();
   const malha = resultado.getMesh();
   const nP = malha.numProp;
   const nV = malha.vertProperties.length / nP;
@@ -123,24 +147,33 @@ function unir(wasm, partes) {
 }
 
 /**
- * O carro de base pelas camadas: `{ esqueleto, vistas, camadas, carroceria, rodas, numeroDeTriangulos, impressao }`.
- * `camadas` traz o resultado do ajudante para cada camada; `carroceria` é a união delas; `rodas` são os quatro sólidos
- * do ajudante, já nos centros. `numeroDeTriangulos` soma a carroceria e as rodas.
+ * O carro de base pelas camadas: `{ esqueleto, vistas, camadas, carroceria, rodas, vidros, numeroDeTriangulos, impressao }`.
+ * `camadas` traz o resultado do ajudante para cada camada; `carroceria` é a união delas, menos os recortes dos vidros no
+ * rebaixado; `rodas` são os quatro sólidos do ajudante, já nos centros; `vidros`, os seis vidros (`vidros.js`), cada um um
+ * sólido do ajudante. `numeroDeTriangulos` soma a carroceria, as rodas e os vidros. `vidro` é a técnica dos vidros, `placa`
+ * (a escolhida) ou `rebaixado`, para o ensaio que as compara.
  */
-export function solidoDoCarro(parametros) {
+export function solidoDoCarro(parametros, { vidro = TECNICA_DO_VIDRO } = {}) {
   const wasm = manifoldCarregada();
   if (!wasm) erro(`a Manifold não carregou (${erroDaCargaDaManifold()?.message ?? 'sem causa registrada'}); a união das camadas precisa dela`);
   const { esqueleto, camadas: vistas, internas, rodas: vistasDasRodas } = camadasDaFamilia(parametros);
   const camadas = Object.fromEntries(Object.entries(vistas).map(([nome, v]) => [nome, solidoPelasVistas(v)]));
-  const carroceria = unir(wasm, Object.entries(camadas).map(([intersecao, solido]) => ({ intersecao, solido, interna: internas.includes(intersecao) })));
+  const { vidros: vistasDosVidro, recortes } = vistasDosVidros(esqueleto, vidro);
+  const vidros = Object.fromEntries(VIDROS.map((nome) => [nome, solidoPelasVistas(vistasDosVidro[nome])]));
+  const carroceria = unir(
+    wasm,
+    Object.entries(camadas).map(([intersecao, solido]) => ({ intersecao, solido, interna: internas.includes(intersecao) })),
+    Object.entries(recortes).map(([nome, v]) => ({ nome, solido: solidoPelasVistas(v) })),
+  );
   const rodas = Object.fromEntries(Object.entries(vistasDasRodas).map(([nome, { centro, vistas: v }]) => {
     const s = solidoPelasVistas(v);
     return [nome, { centro, ...s }];
   }));
-  const numeroDeTriangulos = carroceria.numeroDeTriangulos + Object.values(rodas).reduce((soma, r) => soma + r.numeroDeTriangulos, 0);
+  const numeroDeTriangulos = carroceria.numeroDeTriangulos + [...Object.values(rodas), ...Object.values(vidros)].reduce((soma, r) => soma + r.numeroDeTriangulos, 0);
   const impressao = sha256Hex(JSON.stringify({
     carroceria: [carroceria.vertices, carroceria.triangulos, carroceria.faces.map((f) => f.nomes)],
     rodas: Object.entries(rodas).map(([nome, r]) => [nome, r.vertices, r.triangulos]),
+    vidros: Object.entries(vidros).map(([nome, v]) => [nome, v.vertices, v.triangulos]),
   }));
-  return { esqueleto, vistas, camadas, carroceria, rodas, vistasDasRodas, numeroDeTriangulos, impressao };
+  return { esqueleto, vistas, camadas, carroceria, rodas, vistasDasRodas, vidros, vistasDosVidros: vistasDosVidro, tecnicaDoVidro: vidro, numeroDeTriangulos, impressao };
 }

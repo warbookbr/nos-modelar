@@ -1,9 +1,9 @@
 /* A família carro-lowpoly chamada por uma receita, como as outras do registro: a composição emite pela operação própria
-   `carroLowpoly` a carroceria e as quatro rodas do mesmo sólido de `solido.js`, as partes `carroceria` e `rodas` cobrem todas as
-   faces, a malha é determinística, cada perfil é chamável, e cada restrição recusa dizendo o valor que serve dos parâmetros que
+   `carroLowpoly` a carroceria, as quatro rodas e os seis vidros do mesmo sólido de `solido.js`, as partes `carroceria`, `rodas` e
+   `vidros` cobrem todas as faces, cada vidro achado pelo raio que vem de fora, a malha é determinística, cada perfil é chamável, e cada restrição recusa dizendo o valor que serve dos parâmetros que
    ela nomeia, valor com que o carro então se constrói.
  * ---
- * defeito: família do carro fora do registro ou da receita, parte faltando ou trocada entre carroceria e rodas, perfil que não
+ * defeito: família do carro fora do registro ou da receita, parte faltando ou trocada entre carroceria, rodas e vidros, perfil que não
  *   se chama, recusa de restrição sem o valor que serve ou com um valor que não serve, restrição que deixa de ser inalcançável, ou
  *   face sem área, que o adaptador da bancada recusa e a guarda do acervo reprova
  * escopo: [procedural/familias/carro-lowpoly/composicoes.js, procedural/familias/carro-lowpoly/derivar.js, procedural/familias/carro-lowpoly/extensao.js, procedural/familias/carro-lowpoly/familia.json, procedural/familias/carro-lowpoly/index.js, procedural/familias/index.js]
@@ -38,13 +38,15 @@ describe('a família carro-lowpoly no registro', () => {
     expect(registro.registroOperacoes.resolver('carroLowpoly')).toBeTruthy();
   });
 
-  it('a receita gera a carroceria e as quatro rodas do sólido da família, com as duas partes cobrindo todas as faces, em metro', () => {
+  it('a receita gera a carroceria, as quatro rodas e os seis vidros do sólido da família, com as três partes cobrindo todas as faces, em metro', () => {
     const neutro = rodar();
     const s = carroLowpoly();
+    const soma = (corpos) => Object.values(corpos).reduce((t, r) => t + r.numeroDeTriangulos, 0);
     expect(neutro.orfaos ?? []).toEqual([]);
     expect(facesDa(neutro, 'carroceria')).toHaveLength(s.carroceria.numeroDeTriangulos);
-    expect(facesDa(neutro, 'rodas')).toHaveLength(Object.values(s.rodas).reduce((soma, r) => soma + r.numeroDeTriangulos, 0));
-    expect(facesDa(neutro, 'carroceria').length + facesDa(neutro, 'rodas').length).toBe(neutro.F.size);
+    expect(facesDa(neutro, 'rodas')).toHaveLength(soma(s.rodas));
+    expect(facesDa(neutro, 'vidros')).toHaveLength(soma(s.vidros));
+    expect(facesDa(neutro, 'carroceria').length + facesDa(neutro, 'rodas').length + facesDa(neutro, 'vidros').length).toBe(neutro.F.size);
     /* a roda é o que toca o chão, a carroceria fica acima dele: o raio de cada parte não pegou a outra */
     const alturas = (faces) => faces.flatMap((f) => f.vs.map((v) => neutro.V.get(v)[1]));
     expect(Math.min(...alturas(facesDa(neutro, 'rodas')))).toBeCloseTo(0, 6);

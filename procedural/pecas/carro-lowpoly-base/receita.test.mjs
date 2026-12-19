@@ -1,6 +1,6 @@
 /* A receita do carro low poly de base: o PLANO passa pela normalização com a família, as VARIANTES são os cinco perfis do contrato
-   da família, nem mais nem menos, e cada variante, executada pelo registro da receita (o da bancada e da guarda do acervo), sai sem órfão, com toda face na carroceria
-   ou nas rodas, cada parte fechada (toda aresta em duas faces), e a variante base é a receita sem troca e o sólido da família.
+   da família, nem mais nem menos, e cada variante, executada pelo registro da receita (o da bancada e da guarda do acervo), sai sem órfão, com toda face na carroceria,
+   nas rodas ou nos vidros, cada parte fechada (toda aresta em duas faces), e a variante base é a receita sem troca e o sólido da família.
  * ---
  * defeito: VARIANTES sem um perfil do contrato ou com perfil que o contrato não tem, PLANO recusado, variante com órfão, face sem
  *   parte ou parte aberta, ou a receita de base diferente do sólido da família
@@ -44,7 +44,7 @@ describe('a receita carro-lowpoly-base', () => {
     const plano = normalizarPlanoDeModelagem(receita.PLANO);
     expect(plano.familia).toBe('veiculo');
     expect(plano.familiaProcedural).toBe('carro-lowpoly');
-    expect(plano.partes.map((p) => p.nome)).toEqual(['carroceria', 'rodas']);
+    expect(plano.partes.map((p) => p.nome)).toEqual(['carroceria', 'rodas', 'vidros']);
   });
 
   it('as VARIANTES são os cinco perfis do contrato, e a conferência acusa o perfil que falta e o que sobra', () => {
@@ -62,16 +62,15 @@ describe('a receita carro-lowpoly-base', () => {
       const { neutro } = executarReceita(copia);
       expect(neutro.orfaos ?? [], v.nome).toEqual([]);
       const faces = [...neutro.F.values()];
-      expect(faces.filter((f) => f.parte !== 'carroceria' && f.parte !== 'rodas'), v.nome).toEqual([]);
-      expect(arestasAbertas(neutro, 'carroceria'), v.nome).toBe(0);
-      expect(arestasAbertas(neutro, 'rodas'), v.nome).toBe(0);
+      expect(faces.filter((f) => !['carroceria', 'rodas', 'vidros'].includes(f.parte)), v.nome).toEqual([]);
+      for (const parte of ['carroceria', 'rodas', 'vidros']) expect(arestasAbertas(neutro, parte), `${v.nome} ${parte}`).toBe(0);
+      expect(faces.filter((f) => f.parte === 'vidros').every((f) => f.material === 'vidro'), v.nome).toBe(true);
     }
   });
 
   it('a receita sem troca é o sólido de base da família, com o número de triângulos dele', () => {
     const { neutro } = executarReceita(receita);
     const s = carroLowpoly();
-    const rodas = Object.values(s.rodas).reduce((soma, r) => soma + r.numeroDeTriangulos, 0);
-    expect(neutro.F.size).toBe(s.carroceria.numeroDeTriangulos + rodas);
+    expect(neutro.F.size).toBe(s.numeroDeTriangulos);
   });
 });

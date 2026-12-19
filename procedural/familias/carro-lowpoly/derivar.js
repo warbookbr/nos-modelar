@@ -1,18 +1,34 @@
 /* derivar.js — dos parâmetros completos da família à chamada da composição: os parâmetros passam como vieram, nas unidades do
    contrato, para a operação `carroLowpoly`, e cada roda ganha a semente do raio que a nomeia, em metro, a 10 m abaixo do chão, no
-   centro dela na largura e um décimo do raio à frente do centro no comprimento (fora da aresta do vértice que toca o chão). */
+   centro dela na largura e um décimo do raio à frente do centro no comprimento (fora da aresta do vértice que toca o chão), e
+   cada vidro, a do raio que vem de fora (`DIRECAO_DO_VIDRO`): a 10 m do lado, no meio da caixa da janela, ou a 10 m de
+   altura, na linha de centro e no meio da reta do vidro. */
 import { esqueletoDaFamilia } from './contornos.js';
-import { ID_DO_CARRO, RODAS, sementeDaRoda } from './composicoes.js';
+import { DIRECAO_DO_VIDRO, ID_DO_CARRO, RODAS, sementeDaRoda, sementeDoVidro } from './composicoes.js';
+import { LADOS } from './vidros.js';
 
 const m = (mm) => mm / 1000;
 const BAIXO = -10;
+const FORA = 10;
+const meio = (pts, e) => (Math.min(...pts.map((q) => q[e])) + Math.max(...pts.map((q) => q[e]))) / 2;
 
 export function derivar(parametros) {
-  const { A } = esqueletoDaFamilia(parametros);
+  const E = esqueletoDaFamilia(parametros);
+  const { A } = E;
   const centros = { dianteiraEsq: [A.meiaBitola, A.zD], dianteiraDir: [-A.meiaBitola, A.zD], traseiraEsq: [A.meiaBitola, A.zT], traseiraDir: [-A.meiaBitola, A.zT] };
   const sementes = Object.fromEntries(RODAS.map((roda) => {
     const [x, z] = centros[roda];
     return [sementeDaRoda(roda), [m(x), BAIXO, m(z + A.R / 10)]];
   }));
+  for (const [vidro, dir] of Object.entries(DIRECAO_DO_VIDRO)) {
+    const lado = Object.keys(LADOS).find((l) => vidro.endsWith(l));
+    if (lado) {
+      const janela = E.janelas[vidro.includes('Dianteira') ? 'dianteira' : 'traseira'];
+      sementes[sementeDoVidro(vidro)] = [-dir[0] * FORA, m(meio(janela, 1)), m(meio(janela, 0))];
+    } else {
+      const [pe, alto] = vidro === 'paraBrisa' ? [E.basePB, E.bordaD] : [E.baseTampa, E.bordaT];
+      sementes[sementeDoVidro(vidro)] = [0, FORA, m((pe[0] + alto[0]) / 2)];
+    }
+  }
   return { composicao: ID_DO_CARRO, argumentos: { ...parametros, ...sementes } };
 }

@@ -11,9 +11,14 @@
  *   - as linhas de dentro da prancha que têm face de mesmo nome no sólido (o para-brisa, o vidro traseiro, o teto com os
  *     chanfros, a face central do teto e cada chanfro do teto), pelo pior desvio entre a linha da folha e a borda das
  *     faces com aquele nome, vista de cima ou de frente;
+ *   - os vidros (`conferenciaDosVidros`): a sombra de cada um contra a camada de vidro de mesmo nome das folhas (as janelas
+ *     na lateral, o para-brisa na frontal e na superior, o vidro traseiro na traseira e na superior), a moldura entre a sombra
+ *     de cada janela e o vão das portas da família (a `molduraDaJanela` ± 2 mm, fora da cintura), o fechamento e o volume
+ *     comum com a carroceria;
  *   - os triângulos, o fechamento da união e a impressão da malha.
  * A planta da folha de cima está em [z, x]; a sombra do sólido nela, em [x, z], e é trocada. */
 import { solidoDoCarro } from '../../../familias/carro-lowpoly/solido.js';
+import { manifoldCarregada } from '../../../nucleo/manifold.js';
 import {
   LIMITES, amostrar, desvioEntreLinhas, distanciaALinha, fidelidadeDasVistas, linhaDaCamada,
 } from '../../../../tools/modelar/prancha/prancha-contra-contornos.mjs';
@@ -21,6 +26,7 @@ import { parametrosDoCarroDeBase } from './contornos-da-familia.mjs';
 import { ESPEC as LATERAL } from './lateral.prancha.mjs';
 import { ESPEC as FRONTAL } from './frontal.prancha.mjs';
 import { ESPEC as SUPERIOR } from './superior.prancha.mjs';
+import { ESPEC as TRASEIRA } from './traseira.prancha.mjs';
 
 const troca = (pts) => pts.map(([a, b]) => [b, a]);
 /* as folhas, com a vista do ajudante a que cada uma corresponde e se a sombra precisa ser trocada para o desenho dela */
@@ -110,8 +116,74 @@ export function linhasDeDentro(carroceria) {
   ];
 }
 
-export function conferencia(parametros = parametrosDoCarroDeBase()) {
-  const s = solidoDoCarro(parametros);
+/* a camada de vidro de cada vidro da família nas folhas, com a vista do ajudante e se a sombra precisa ser trocada */
+const VIDROS_NAS_FOLHAS = Object.freeze({
+  janelaDianteiraEsq: [['lateral', 'janelaDianteira']],
+  janelaDianteiraDir: [['lateral', 'janelaDianteira']],
+  janelaTraseiraEsq: [['lateral', 'janelaTraseira']],
+  janelaTraseiraDir: [['lateral', 'janelaTraseira']],
+  paraBrisa: [['frontal', 'paraBrisa'], ['superior', 'paraBrisa']],
+  vidroTraseiro: [['traseira', 'vidroTraseiro'], ['superior', 'vidroTraseiro']],
+});
+const FOLHAS_DOS_VIDROS = Object.freeze({ ...FOLHAS, traseira: { espec: TRASEIRA, vista: 'frente', trocar: false } });
+/* a tolerância da moldura, a da faixa declarada na folha lateral */
+export const TOLERANCIA_DA_MOLDURA = 2;
+const fechar = (anel) => [...anel, anel[0]];
+
+/** A moldura entre o contorno de uma janela e o vão: a menor e a maior distância dos lados da janela fora da cintura até o
+    vão sem o lado da cintura, amostrados a cada mm. */
+export function molduraEntre(janela, vao, yCintura) {
+  const naCintura = (p) => Math.abs(p[1] - yCintura) < 0.5;
+  const k = vao.findIndex((p, i) => naCintura(p) && naCintura(vao[(i + 1) % vao.length]));
+  const borda = [...vao.slice(k + 1), ...vao.slice(0, k + 1)];
+  let [menor, maior] = [Infinity, -Infinity];
+  janela.forEach((p, i) => {
+    const q = janela[(i + 1) % janela.length];
+    if (naCintura(p) && naCintura(q)) return;
+    for (const a of amostrar([p, q])) {
+      if (naCintura(a)) continue;
+      const d = distanciaALinha(a, borda);
+      menor = Math.min(menor, d);
+      maior = Math.max(maior, d);
+    }
+  });
+  return { menor: Number(menor.toFixed(2)), maior: Number(maior.toFixed(2)) };
+}
+
+const manifoldDe = (wasm, c) => new wasm.Manifold(new wasm.Mesh({ numProp: 3, vertProperties: Float32Array.from(c.vertices.flat()), triVerts: Uint32Array.from(c.triangulos.flat()) }));
+
+/** Os vidros do sólido do carro contra as folhas, a moldura e a carroceria. */
+export function conferenciaDosVidros(s) {
+  const wasm = manifoldCarregada();
+  const carroceria = manifoldDe(wasm, s.carroceria);
+  const { A, p, janelas, vaos } = s.esqueleto;
+  try {
+    return Object.fromEntries(Object.entries(s.vidros).map(([nome, v]) => {
+      const contraAsFolhas = VIDROS_NAS_FOLHAS[nome].map(([folha, camada]) => {
+        const { espec, vista, trocar } = FOLHAS_DOS_VIDROS[folha];
+        const sombra = v.projecoes[vista].map((anel) => (trocar ? troca(anel) : anel));
+        const linha = linhaDaCamada(espec.camadas.find((c) => c.nome === camada));
+        const desvio = Math.max(...sombra.map((anel) => desvioEntreLinhas(linha, fechar(anel)).desvio));
+        return { folha, camada, desvio, aneis: sombra.length };
+      });
+      const m = manifoldDe(wasm, v);
+      const comum = wasm.Manifold.intersection(m, carroceria);
+      const volumeComum = Number(comum.volume().toFixed(1));
+      comum.delete();
+      m.delete();
+      const janela = nome.startsWith('janela') ? (nome.includes('Dianteira') ? 'dianteira' : 'traseira') : null;
+      const moldura = janela ? { esperada: p.molduraDaJanela, ...molduraEntre(v.projecoes.lado[0], vaos[janela], A.yCintura) } : null;
+      if (moldura) moldura.ok = moldura.menor >= p.molduraDaJanela - TOLERANCIA_DA_MOLDURA && moldura.maior <= p.molduraDaJanela + TOLERANCIA_DA_MOLDURA;
+      const doContorno = janela ? desvioEntreLinhas(fechar(janelas[janela]), fechar(v.projecoes.lado[0])).desvio : null;
+      return [nome, { triangulos: v.numeroDeTriangulos, fechado: v.fechado, contraAsFolhas, moldura, doContorno, volumeComum }];
+    }));
+  } finally {
+    carroceria.delete();
+  }
+}
+
+export function conferencia(parametros = parametrosDoCarroDeBase(), { vidro } = {}) {
+  const s = solidoDoCarro(parametros, vidro ? { vidro } : {});
   const porCamada = Object.fromEntries(Object.entries(s.camadas).map(([nome, solido]) => [nome, {
     triangulos: solido.numeroDeTriangulos,
     fechado: solido.fechado,
@@ -120,21 +192,29 @@ export function conferencia(parametros = parametrosDoCarroDeBase()) {
     fidelidade: fidelidadeDasVistas({ lado: s.vistas[nome].lado, frente: s.vistas[nome].frente, planta: s.vistas[nome].planta }, solido.projecoes),
   }]));
   return {
-    triangulos: { carroceria: s.carroceria.numeroDeTriangulos, rodas: s.numeroDeTriangulos - s.carroceria.numeroDeTriangulos, total: s.numeroDeTriangulos },
+    tecnicaDoVidro: s.tecnicaDoVidro,
+    triangulos: {
+      carroceria: s.carroceria.numeroDeTriangulos,
+      rodas: Object.values(s.rodas).reduce((soma, r) => soma + r.numeroDeTriangulos, 0),
+      vidros: Object.values(s.vidros).reduce((soma, v) => soma + v.numeroDeTriangulos, 0),
+      total: s.numeroDeTriangulos,
+    },
     fechada: s.carroceria.fechado,
     aneis: Object.fromEntries(Object.entries(s.carroceria.projecoes).map(([v, a]) => [v, a.length])),
     impressao: s.impressao,
     porCamada,
     folhas: sombraContraAsFolhas(s.carroceria),
     linhasDeDentro: linhasDeDentro(s.carroceria),
+    vidros: conferenciaDosVidros(s),
   };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const r = conferencia();
+  const vidro = process.argv.find((a) => a.startsWith('--vidro='))?.slice('--vidro='.length);
+  const r = conferencia(parametrosDoCarroDeBase(), { vidro });
   if (process.argv.includes('--json')) console.log(JSON.stringify(r, null, 2));
   else {
-    console.log(`triângulos: carroceria ${r.triangulos.carroceria}, rodas ${r.triangulos.rodas}, total ${r.triangulos.total}; união fechada ${r.fechada}; anéis da sombra ${JSON.stringify(r.aneis)}`);
+    console.log(`vidros: ${r.tecnicaDoVidro}; triângulos: carroceria ${r.triangulos.carroceria}, rodas ${r.triangulos.rodas}, vidros ${r.triangulos.vidros}, total ${r.triangulos.total}; união fechada ${r.fechada}; anéis da sombra ${JSON.stringify(r.aneis)}`);
     console.log(`impressão ${r.impressao}`);
     for (const [nome, c] of Object.entries(r.porCamada)) {
       console.log(`camada ${nome}: ${c.triangulos} triângulos, fechada ${c.fechado}, sem face ${c.semFace.join(', ') || 'nenhum'}; contra as próprias vistas: ${c.fidelidade.vistas.map((v) => `${v.vista} pior ${Math.max(...v.trechos.map((t) => t.desvio))} mm, silhueta ${v.silhueta?.sobreposicao}`).join('; ')}`);
@@ -142,6 +222,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     for (const [folha, f] of Object.entries(r.folhas)) {
       const v = f.vistas[0];
       console.log(`folha ${folha}: silhueta ${v.silhueta?.sobreposicao} (${v.silhueta?.aneis} anel), trechos ${v.trechos.map((t) => `${t.nome} ${t.desvio}`).join(', ')}${f.ok ? '' : '  FURA'}`);
+    }
+    for (const [nome, v] of Object.entries(r.vidros)) {
+      console.log(`vidro ${nome}: ${v.triangulos} triângulos, fechado ${v.fechado}, volume comum com a carroceria ${v.volumeComum} mm³; contra as folhas ${v.contraAsFolhas.map((c) => `${c.folha}.${c.camada} ${c.desvio} mm`).join(', ')}${v.moldura ? `; moldura de ${v.moldura.menor} a ${v.moldura.maior} mm (${v.moldura.esperada} ± ${TOLERANCIA_DA_MOLDURA})${v.moldura.ok ? '' : ' FURA'}; contra o contorno da família ${v.doContorno} mm` : ''}`);
     }
     for (const l of r.linhasDeDentro) console.log(`linha ${l.vista}.${l.camada} contra ${l.faces}: ${l.desvio} mm${l.em ? ` em (${l.em}) da linha ${l.linha === 'prancha' ? 'da prancha' : 'do sólido'}` : ''}`);
   }
