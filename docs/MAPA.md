@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2827 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2828 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -1678,7 +1678,7 @@
 - `gaiola-por-rede.test.mjs` — gaiola-por-rede.test.mjs — o ajudante que monta a gaiola da subdivisão por uma rede de curvas nomeadas e os retalhos que elas fecham
 - `gaiola-varrida.js` — gaiola-varrida.js — a gaiola de uma superfície varrida: uma seção dada ao longo de um trilho dado, com estações, alargamento e recortes
 - `gaiola-varrida.test.mjs` — gaiola-varrida.test.mjs — a gaiola varrida: uma régua em reta, um friso em arco com as pontas cortadas numa altura, uma seção com borda rolada e alargamento,…
-- `lacos-pelas-vistas.js` — lacos-pelas-vistas.js — os laços de `gaiolaPorLacos` tirados de três vistas: a silhueta de lado, a largura por altura e a planta
+- `lacos-pelas-vistas.js` — lacos-pelas-vistas.js — os laços de `gaiolaPorLacos` tirados de três vistas (a silhueta de lado, a largura por altura e a planta), e o sólido de faces planas…
 - `lacos-pelas-vistas.test.mjs` — lacos-pelas-vistas.test.mjs — os laços tirados de três vistas: a ponta acompanha a planta em toda altura, a gaiola por laços os aceita e as entradas que não …
 - `lacunas.js` — lacunas.js — diagnóstico e planejamento estrutural puros sobre o catálogo. Não executa receita, não grava disco e não decide promoção de capacidade.
 - `lacunas.test.mjs` — lacunas-capacidade.test.mjs — R08: diagnóstico persistível e busca estrutural.
@@ -2371,6 +2371,7 @@
 ## procedural/pecas/carro-lowpoly-base/referencias/
 
 - `contornos-da-familia.mjs` — contornos-da-familia.mjs — os contornos da família carro-lowpoly com os parâmetros do carro de base, para conferir contra as folhas da prancha aprovada:
+- `ensaio-solido-pelas-vistas.mjs` — ensaio-solido-pelas-vistas.mjs — ensaio, não teste: o sólido pela interseção das três vistas (`solidoPelasVistas` do núcleo) com os contornos da família carr…
 - `esqueleto.mjs` — esqueleto.mjs — a tabela de medidas e os pontos nomeados do carro low poly de base, lidos pelas cinco folhas da prancha (lateral, frontal, traseira, superior…
 - `frontal.prancha.mjs` — frontal.prancha.mjs — a vista frontal cotada do carro low poly de base, em projeção (skill desenhar-prancha).
 - `lateral.prancha.mjs` — lateral.prancha.mjs — a vista lateral cotada do carro low poly de base (skill desenhar-prancha, contrato docs/modelar/usar/CONTRATO-AUTORIA-PRANCHA.md).

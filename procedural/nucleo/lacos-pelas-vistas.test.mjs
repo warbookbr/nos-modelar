@@ -1,9 +1,11 @@
 /* lacos-pelas-vistas.test.mjs — os laços tirados de três vistas: a ponta acompanha a planta em toda altura, a gaiola por laços os aceita e
-   as entradas que não dão laço são recusadas com a medida. */
+   as entradas que não dão laço são recusadas com a medida. O sólido pelas vistas, num gabinete de máquina: fechado, de faces nomeadas,
+   com a sombra em cada vista igual à entrada, e a mutação plantada reprovada pelo nome do trecho. */
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { gaiolaPorLacos } from './gaiola-por-lacos.js';
-import { lacosPelasVistas } from './lacos-pelas-vistas.js';
+import { lacosPelasVistas, solidoPelasVistas } from './lacos-pelas-vistas.js';
+import { distanciaALinha, fidelidadeDasVistas } from '../../tools/modelar/prancha/prancha-contra-contornos.mjs';
 import { nucleo } from './nucleo.js';
 
 /* um capô: a ponta do fim tem um bico (640 a 300 de altura) e recua no alto; a planta arredonda o fim em 200 mm */
@@ -174,5 +176,100 @@ describe('lacosPelasVistas', () => {
     expect(() => lacosPelasVistas(vistas({ lado: u, estacoes: [0, 250, 500] }))).toThrow('corta a silhueta de lado em mais de um intervalo');
     /* a silhueta que acaba em ponta: o laço do topo não tem comprimento */
     expect(() => lacosPelasVistas(vistas({ lado: [[0, 0], [600, 0], [300, 500]] }))).toThrow('menos que a espessuraMinima');
+  });
+});
+
+/* um gabinete de máquina: a tampa inclinada sobe da frente para trás e acaba num patamar; a seção de frente tem os cantos de
+   cima chanfrados, e a planta, os quatro cantos chanfrados. Nenhum conceito de objeto: vista, trecho e milímetro. */
+const GABINETE = Object.freeze({
+  lado: { trechos: { base: [[0, 0], [800, 0]], traseira: [[800, 0], [800, 700]], topo: [[800, 700], [650, 700]], tampa: [[650, 700], [0, 550]], frente: [[0, 550], [0, 0]] } },
+  frente: { trechos: { base: [[-250, 0], [250, 0]], ladoDir: [[250, 0], [250, 660]], chanfroDir: [[250, 660], [210, 700]], topo: [[210, 700], [-210, 700]], chanfroEsq: [[-210, 700], [-250, 660]], ladoEsq: [[-250, 660], [-250, 0]] } },
+  planta: { trechos: { frente: [[-190, 0], [190, 0]], chanfroFD: [[190, 0], [250, 60]], ladoDir: [[250, 60], [250, 740]], chanfroTD: [[250, 740], [190, 800]], traseira: [[190, 800], [-190, 800]], chanfroTE: [[-190, 800], [-250, 740]], ladoEsq: [[-250, 740], [-250, 60]], chanfroFE: [[-250, 60], [-190, 0]] } },
+});
+const gabinete = () => structuredClone(GABINETE);
+/* os eixos do desenho de cada vista em [x, y, z] */
+const EIXOS = { lado: [2, 1], frente: [0, 1], planta: [0, 2] };
+const impressao = (s) => createHash('sha256').update(JSON.stringify([s.vertices, s.triangulos, s.faces])).digest('hex');
+
+describe('solidoPelasVistas', () => {
+  it('o gabinete sai fechado, de volume positivo, com cada face nomeada e no desenho do trecho que a nomeia', () => {
+    const s = solidoPelasVistas(gabinete());
+    expect(s.fechado).toBe(true);
+    expect(s.arestasAbertas).toBe(0);
+    expect(s.numeroDeTriangulos).toBe(40);
+    expect(s.faces).toHaveLength(13);
+    expect(s.semFace).toEqual([]);
+    /* o volume pelos triângulos, com sinal, confere com o da interseção */
+    let volume = 0;
+    for (const [a, b, c] of s.triangulos.map((t) => t.map((k) => s.vertices[k]))) {
+      volume += (a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0])) / 6;
+    }
+    expect(s.volume).toBeGreaterThan(0);
+    expect(Math.abs(volume - s.volume) / s.volume).toBeLessThan(1e-6);
+    /* toda face tem nome, e todo canto dela está, no desenho de cada vista que a nomeia, sobre o trecho de mesmo nome */
+    for (const f of s.faces) {
+      expect(f.nomes.length).toBeGreaterThan(0);
+      const cantos = [...new Set(f.triangulos.flatMap((t) => s.triangulos[t]))].map((k) => s.vertices[k]);
+      for (const nome of f.nomes) {
+        const [vista, trecho] = nome.split('.');
+        const linha = GABINETE[vista].trechos[trecho];
+        for (const p of cantos) expect(distanciaALinha([p[EIXOS[vista][0]], p[EIXOS[vista][1]]], linha)).toBeLessThan(0.02);
+      }
+    }
+    /* as faces de encontro: o chão é da base de lado e da base de frente, e a parede de cada lado, do lado da frente e do da planta */
+    const nomes = s.faces.map((f) => f.nomes.join(' + '));
+    expect(nomes).toEqual(expect.arrayContaining(['lado.base + frente.base', 'lado.topo + frente.topo', 'lado.frente + planta.frente',
+      'lado.traseira + planta.traseira', 'frente.ladoDir + planta.ladoDir', 'frente.ladoEsq + planta.ladoEsq', 'lado.tampa', 'planta.chanfroFD']));
+    expect(s.faceDoTriangulo).toHaveLength(s.numeroDeTriangulos);
+    s.faceDoTriangulo.forEach((f, t) => expect(s.faces[f].triangulos).toContain(t));
+  });
+
+  it('a sombra do gabinete em cada vista fica a menos de 1 mm da entrada, trecho a trecho', () => {
+    const s = solidoPelasVistas(gabinete());
+    const r = fidelidadeDasVistas(GABINETE, s.projecoes);
+    expect(r.falhas).toEqual([]);
+    expect(r.ok).toBe(true);
+    for (const v of r.vistas) {
+      expect(v.trechos.map((t) => t.nome)).toEqual(Object.keys(GABINETE[v.vista].trechos));
+      for (const t of v.trechos) expect(t.desvio).toBeLessThan(1);
+      expect(v.silhueta).toEqual({ sobreposicao: 1, aneis: 1 });
+    }
+  });
+
+  it('é determinístico: duas chamadas dão a mesma impressão', () => {
+    expect(impressao(solidoPelasVistas(gabinete()))).toBe(impressao(solidoPelasVistas(gabinete())));
+  });
+
+  it('as mutações plantadas reprovam pelo nome do trecho', () => {
+    /* a planta 20 mm mais curta atrás: a sombra de lado perde a traseira, e a frente do lado fica intacta */
+    const curta = gabinete();
+    curta.planta.trechos.chanfroTD[1][1] = 780;
+    curta.planta.trechos.traseira = [[190, 780], [-190, 780]];
+    curta.planta.trechos.chanfroTE[0][1] = 780;
+    const r = fidelidadeDasVistas(gabinete(), solidoPelasVistas(curta).projecoes);
+    const lado = Object.fromEntries(r.vistas.find((v) => v.vista === 'lado').trechos.map((t) => [t.nome, t]));
+    expect(r.ok).toBe(false);
+    expect(lado.traseira).toMatchObject({ desvio: 20, ok: false });
+    expect(lado.frente).toMatchObject({ desvio: 0, ok: true });
+    expect(r.falhas.some((f) => f.startsWith('lado.traseira: desvio de 20 mm'))).toBe(true);
+    /* a sombra com um canto do meio da tampa 3 mm acima (2,9 mm na normal da tampa inclinada): só a tampa reprova */
+    const s = solidoPelasVistas(gabinete());
+    const torta = structuredClone(s.projecoes);
+    const anel = torta.lado[0];
+    const i = anel.findIndex(([c, a]) => c > 300 && c < 600 && a > 560);
+    anel[i] = [anel[i][0], anel[i][1] + 3];
+    const t = fidelidadeDasVistas(GABINETE, torta);
+    expect(t.falhas).toHaveLength(1);
+    expect(t.falhas[0]).toMatch(/^lado\.tampa: desvio de 2\.9\d mm/);
+  });
+
+  it('recusa com a medida as vistas que não fecham ou não se encontram', () => {
+    const aberta = gabinete();
+    aberta.lado.trechos.tampa = [[650, 700], [0, 540]];
+    expect(() => solidoPelasVistas(aberta)).toThrow('lado: o trecho tampa acaba a 10 mm do começo de frente');
+    const longe = gabinete();
+    longe.planta.trechos = Object.fromEntries(Object.entries(longe.planta.trechos).map(([k, pts]) => [k, pts.map(([l, c]) => [l, c + 5000])]));
+    expect(() => solidoPelasVistas(longe)).toThrow('as três vistas não têm volume em comum');
+    expect(() => solidoPelasVistas({ lado: GABINETE.lado, frente: GABINETE.frente })).toThrow('planta: esperado { trechos');
   });
 });
