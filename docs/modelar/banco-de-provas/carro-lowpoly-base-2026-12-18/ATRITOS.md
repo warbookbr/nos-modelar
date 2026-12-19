@@ -21,6 +21,10 @@ Rodada 1 da fatia 4 do [plano 1](../../planos/2026-12-18-carro-lowpoly-base-pran
 14. A rodada 4 deixou a porta traseira com uma só borda inclinada e o teto esticado, e a pessoa reprovou as portas. A causa foi o brief de quem conduz, que pediu a borda de trás da porta "reta" sem saber como é a porta de um sedã: a borda de cima acompanha a coluna de trás e a de baixo desce ou contorna o arco. Nenhuma ferramenta nem critério de família traz essa regra, e o processo não a teria pego sozinho; ela cabe nos critérios da família `veiculo` ou no motor do plano 2.
 15. A moldura da janela da porta da frente saiu com larguras diferentes, e só a pessoa viu, marcando em amarelo. Nenhuma conferência mede a largura de uma faixa entre duas linhas. A rodada 5 fez a janela nascer da abertura da porta por deslocamento de 40 mm (`janelaDaPorta` em `procedural/pecas/carro-lowpoly-base/referencias/esqueleto.mjs`, com `moldurasDaJanela` medindo cada lado); falta ao motor da prancha aceitar uma largura declarada entre duas camadas e recusar quando ela variar.
 
+16. O crítico da rodada 6 achou o ombro dianteiro entrando 30 a 40 mm no para-choque, e nenhuma ferramenta acusou. A rodada 7 pôs no esqueleto a restrição `ombroForaDoParaChoque`, mas o motor da prancha ainda não tem folga declarada entre duas camadas quaisquer; é o mesmo vazio dos atritos 13 e 15.
+17. O mesmo crítico viu a coluna C adiantada contra a foto, o que não se reproduz: a sobreposição centralizava a prancha de 4.120 mm na foto de 4.000 mm. A rodada 7 deu a `tools/modelar/prancha/prancha-sobrepor.mjs` a opção `--envelope-foto`, que ancora a foto numa faixa da prancha. O desvio por região contra a foto ainda se mede com script de rascunho.
+18. As linhas de chamada cruzavam o desenho em três rodadas seguidas, e só o crítico as via. A rodada 8 deu a `tools/modelar/prancha/prancha.mjs` o aviso "chamada cruza linha" e o rótulo curto do ponto; ficou aviso, e não colisão, porque quatro pranchas de outras peças ainda o disparam (22 no furgão realista, 7 no fastback, 2 no carro quadrado e 1 na fixture caixa).
+
 ## Números da rodada 1
 
 Um agente, 70 chamadas de ferramenta, 317 mil tokens e 20 minutos de relógio. Seis rodadas internas de corrigir e rodar de novo (lateral 2, traseira 1, superior 1, seção 1, correção visual da lateral 1, frontal 0). `npm run prancha:coerencia`: 43 verificações e 0 divergências na primeira execução. `prancha:sobrepor` na lateral: razão 2,817 contra 2,817 nos dois modos.
@@ -36,3 +40,7 @@ O crítico cego da rodada 2 deu nota 8, sem contradição entre vistas e com des
 ## Números da rodada 4 e das variantes
 
 A rodada 4 levou 16 chamadas, 224 mil tokens e 5,3 minutos, com `prancha:coerencia` em 53 verificações e 0 divergências e razão de sobreposição 2,9% menor, que vem da traseira alongada por decisão. A rodada das variantes A (4.000 e 2.420) e A' (4.120 e 2.540), com a porta traseira contornando o arco, levou 10 chamadas, 260 mil tokens e 3,5 minutos. O ombro traseiro de raio cheio coube até 373 mm na A e 380 mm na A', porque a porta que contorna o arco acompanha o próprio arco.
+
+## Números das rodadas 6 a 8
+
+Rodada 6, com os pedidos da pessoa sobre o teto, o fundo traseiro e o recorte da porta em volta do ombro: 18 chamadas, 330 mil tokens e 3,6 minutos, crítico com nota 8. Rodada 7, com os cinco defeitos do crítico, a coluna dianteira e o capô: 48 chamadas, 165 mil tokens e 9,3 minutos, crítico com nota 8. Rodada 8, com o canto da planta e as chamadas: 40 chamadas, 242 mil tokens e 6,9 minutos. `prancha:coerencia` deu 47 verificações e 0 divergências nas três.
