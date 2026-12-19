@@ -260,6 +260,10 @@
           "restricao": "arco-dianteiro-longe-da-frente"
         },
         {
+          "ponto": "alto: comprimentoDoTeto=0.15",
+          "restricao": "janela-traseira-entre-as-colunas"
+        },
+        {
           "ponto": "alto: diametroPneu=0.55",
           "restricao": "topo-do-arco-abaixo-da-cintura"
         },
@@ -406,6 +410,10 @@
         {
           "ponto": "grande: comprimento=2490",
           "restricao": "arco-dianteiro-longe-da-frente"
+        },
+        {
+          "ponto": "grande: comprimentoDoTeto=0.15",
+          "restricao": "janela-traseira-entre-as-colunas"
         },
         {
           "ponto": "grande: comprimentoDoTeto=0.44",
