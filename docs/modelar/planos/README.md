@@ -2,9 +2,7 @@
 
 ## Estado
 
-**Planos ativos:**
-
-1. [Carro low poly de base, plano 1: descrição, imagens e prancha](2026-12-18-carro-lowpoly-base-prancha.md). Território: a pasta do carro de base, o banco de provas dele e a skill de objeto de estudo. O carro low poly como objeto de estudo, começando pela descrição, pelas imagens e pela prancha.
+**Planos ativos:** nenhum.
 
 A lista está em ordem de prioridade. A ordem desempata quando dois planos precisam do mesmo arquivo: o de menor prioridade espera ou pede à pessoa que mude o território.
 

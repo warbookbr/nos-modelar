@@ -368,6 +368,7 @@
 - `ATRITOS.md` — Atritos da prancha do carro low poly de base
 - `DESCRICAO.md` — Carro low poly de base: descrição e texto para a IA de imagem
 - `REVISAO-DO-MOTOR.md` — Revisão dos planos do carro low poly (revisor em Fable, 2026-12-18)
+- `TENTATIVAS.md` — Carro low poly de base: tentativas da prancha
 
 ## docs/modelar/banco-de-provas/casca-chapa-e-gabinete-2026-11-24/
 
@@ -971,7 +972,6 @@
 
 ## docs/modelar/planos/
 
-- `2026-12-18-carro-lowpoly-base-prancha.md` — Carro low poly de base, plano 1: descrição, imagens e prancha
 - `BACKLOG.md` — Backlog aberto
 - `MODELO.md` — [ID] — resultado curto
 - `README.md` — Planos do Modelar

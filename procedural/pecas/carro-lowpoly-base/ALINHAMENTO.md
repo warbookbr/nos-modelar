@@ -1,6 +1,6 @@
 # Carro low poly de base: alinhamento
 
-Leitura conjunta das imagens aprovada pela pessoa em 2026-12-18: "Sim, confirmo a leitura e aprovo" e, sobre o teto, "Pode ser os 3 sim" (por: brigsd, 2026-12-18); a aba chanfrada entre os vidros e o teto saiu depois, a pedido da pessoa (ver as decisões de 2026-12-19). É a fatia 2 do [plano 1](../../../docs/modelar/planos/2026-12-18-carro-lowpoly-base-prancha.md), a partir da [descrição combinada](../../../docs/modelar/banco-de-provas/carro-lowpoly-base-2026-12-18/DESCRICAO.md). O carro é objeto de estudo: serve de base às outras modelagens de carro low poly e ao motor do plano 2.
+Leitura conjunta das imagens aprovada pela pessoa em 2026-12-18: "Sim, confirmo a leitura e aprovo" e, sobre o teto, "Pode ser os 3 sim" (por: brigsd, 2026-12-18); a aba chanfrada entre os vidros e o teto saiu depois, a pedido da pessoa (ver as decisões de 2026-12-19). É a fatia 2 do [plano 1](../../../docs/modelar/decisoes/PLANOS-ENCERRADOS.md), a partir da [descrição combinada](../../../docs/modelar/banco-de-provas/carro-lowpoly-base-2026-12-18/DESCRICAO.md). O carro é objeto de estudo: serve de base às outras modelagens de carro low poly e ao motor do plano 2.
 
 ## O objeto e as referências
 

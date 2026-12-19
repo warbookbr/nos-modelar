@@ -8,7 +8,7 @@
 
 **Responsável:** a definir
 
-**Repositório e base:** este repositório, depois do plano 1 ([descrição, imagens e prancha](../2026-12-18-carro-lowpoly-base-prancha.md)), cuja prancha aprovada é a entrada deste.
+**Repositório e base:** este repositório, depois do plano 1 ([descrição, imagens e prancha](../../decisoes/PLANOS-ENCERRADOS.md)), cuja prancha aprovada é a entrada deste.
 
 ## Problema observado
 

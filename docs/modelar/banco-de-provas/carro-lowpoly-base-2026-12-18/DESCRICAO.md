@@ -1,6 +1,6 @@
 # Carro low poly de base: descrição e texto para a IA de imagem
 
-Fatia 1 do [plano 1](../../planos/2026-12-18-carro-lowpoly-base-prancha.md), proposta em 2026-12-18 pela IA da sessão e aprovada pela pessoa sem correção: "Aprovo o sedã de três volumes, vou gerar as imagens" (por: brigsd, 2026-12-18). A imagem gerada vale como caráter da forma, nunca como medida, e as medidas são fixadas pela pessoa na fatia 3.
+Fatia 1 do [plano 1](../../decisoes/PLANOS-ENCERRADOS.md), proposta em 2026-12-18 pela IA da sessão e aprovada pela pessoa sem correção: "Aprovo o sedã de três volumes, vou gerar as imagens" (por: brigsd, 2026-12-18). A imagem gerada vale como caráter da forma, nunca como medida, e as medidas são fixadas pela pessoa na fatia 3.
 
 ## Descrição
 

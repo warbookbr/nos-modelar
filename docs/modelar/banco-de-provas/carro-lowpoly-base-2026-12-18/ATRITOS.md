@@ -1,6 +1,6 @@
 # Atritos da prancha do carro low poly de base
 
-Rodada 1 da fatia 4 do [plano 1](../../planos/2026-12-18-carro-lowpoly-base-prancha.md), 2026-12-18. Cada atrito foi relatado por quem desenhou (um agente seguindo a skill `desenhar-prancha`) e tem o comando que o mostra. O destino de cada um (ferramenta, skill ou backlog) se decide no fechamento do plano, e o que a pessoa não precisa decidir vai direto.
+Rodada 1 da fatia 4 do [plano 1](../../decisoes/PLANOS-ENCERRADOS.md), 2026-12-18. Cada atrito foi relatado por quem desenhou (um agente seguindo a skill `desenhar-prancha`) e tem o comando que o mostra. O destino de cada um (ferramenta, skill ou backlog) se decide no fechamento do plano, e o que a pessoa não precisa decidir vai direto.
 
 1. O passo 4 da skill diz `node tools/modelar/<especificacao>.mjs` sem dizer se é um arquivo por vista ou uma especificação de quatro vistas. `npm run prancha:coerencia` só compara arquivos `*.prancha.mjs` separados, e o desenhista seguiu o precedente de um arquivo por vista.
 2. A skill não diz como desenhar a seção ao lado da frontal em projeção. A seção virou outro arquivo, com vista `frontal` e `leitura: 'secao'`, e `npm run prancha:coerencia -- procedural/pecas/carro-lowpoly-base/referencias/` a rotula como "frontal", sem distingui-la da projeção.

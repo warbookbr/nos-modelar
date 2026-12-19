@@ -1,6 +1,6 @@
 # Carro low poly de base: tentativas da prancha
 
-Tabela do [plano 1](../../planos/2026-12-18-carro-lowpoly-base-prancha.md), no [modelo de tentativas](../MODELO-DE-TENTATIVAS.md). As medidas de cada rodada estão em [`registro.jsonl`](registro.jsonl) e os atritos em [ATRITOS.md](ATRITOS.md). As folhas são `procedural/pecas/carro-lowpoly-base/referencias/*.prancha.mjs`, e cada uma se repete com `node <folha>`; a coerência entre vistas, com `npm run prancha:coerencia -- procedural/pecas/carro-lowpoly-base/referencias/`.
+Tabela do [plano 1](../../decisoes/PLANOS-ENCERRADOS.md), no [modelo de tentativas](../MODELO-DE-TENTATIVAS.md). As medidas de cada rodada estão em [`registro.jsonl`](registro.jsonl) e os atritos em [ATRITOS.md](ATRITOS.md). As folhas são `procedural/pecas/carro-lowpoly-base/referencias/*.prancha.mjs`, e cada uma se repete com `node <folha>`; a coerência entre vistas, com `npm run prancha:coerencia -- procedural/pecas/carro-lowpoly-base/referencias/`.
 
 | Hipótese | Ensaio | Resultado medido | Destino |
 | --- | --- | --- | --- |
