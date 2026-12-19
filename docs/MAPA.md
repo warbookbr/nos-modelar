@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2838 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2840 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -2376,6 +2376,8 @@
 ## procedural/pecas/carro-lowpoly-base/
 
 - `ALINHAMENTO.md` — Carro low poly de base: alinhamento
+- `receita.js` — carro-lowpoly-base — o sedã compacto de três volumes em low poly, genérico e sem marca, gerado pela família `carro-lowpoly`.
+- `receita.test.mjs` — A receita do carro low poly de base: o PLANO passa pela normalização com a família, as VARIANTES são os cinco perfis do contrato da família, nem mais nem men…
 
 ## procedural/pecas/carro-lowpoly-base/referencias/
 

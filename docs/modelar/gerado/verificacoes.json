@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 833,
+  "verificacoes": 834,
   "gates": 46,
-  "testes": 787,
-  "completas": 51,
+  "testes": 788,
+  "completas": 52,
   "pendentes": 782,
   "gatesPendentes": 0
  },
@@ -3054,6 +3054,23 @@
     "camada": "lento",
     "segundos": 11.7,
     "origem": "5e330d7f1 2026-10-21"
+   }
+  },
+  {
+   "id": "procedural/pecas/carro-lowpoly-base/receita.test",
+   "caminho": "procedural/pecas/carro-lowpoly-base/receita.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "VARIANTES sem um perfil do contrato ou com perfil que o contrato não tem, PLANO recusado, variante com órfão, face sem",
+    "escopo": [
+     "procedural/pecas/carro-lowpoly-base/receita.js"
+    ],
+    "camada": "rapido",
+    "teto": "10",
+    "origem": "plano 2 do carro low poly, a receita do carro de base pela família, 2026-12-19",
+    "prova": "procedural/pecas/carro-lowpoly-base/receita.test.mjs"
    }
   },
   {

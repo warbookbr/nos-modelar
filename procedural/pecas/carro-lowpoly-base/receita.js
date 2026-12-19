@@ -1,0 +1,86 @@
+/* carro-lowpoly-base — o sedã compacto de três volumes em low poly, genérico e sem marca, gerado pela família `carro-lowpoly`.
+ *
+ * A forma é toda da família (`procedural/familias/carro-lowpoly/`): a carroceria em duas camadas, corpo de baixo e estufa, cada uma
+ * uma interseção das vistas, e as quatro rodas de `ladosDoPneu` lados, pela operação própria da família, `carroLowpoly`. A receita
+ * só escolhe o perfil e dá material às duas partes que a família nomeia. O alvo, as medidas fixadas pela pessoa e as decisões estão
+ * em `ALINHAMENTO.md`; as pranchas aprovadas estão em `referencias/`.
+ *
+ * A cadeia: a TABELA diz o perfil do contrato da família (o carro de base é o perfil `base`, e as medidas dele são os padrões do
+ * contrato, em milímetro e em razão); `derivar` chama a família, que recusa valor fora da faixa ou restrição violada; `gerarPassos`
+ * expande a chamada e dá material a cada parte. `VARIANTES` são os cinco perfis declarados no contrato, para a pessoa ver o que a
+ * família consegue ser.
+ *
+ * A operação `carroLowpoly` não está no registro de operações da receita comum (`REGISTRO_DA_RECEITA`): a receita executa com o
+ * registro das famílias (`criarRegistroDeFamilias().registroOperacoes`), como o teste dela faz. Enquanto o registro da receita não
+ * trouxer as operações das famílias, a bancada, as variantes, o `descrever` e a `guarda:acervo` acusam a operação como desconhecida. */
+import { chamar, criarRegistroDeFamilias } from '../../familias/index.js';
+import { expandirChamadasDeComposicao } from '../../nucleo/composicoes.js';
+
+export const TABELA = { perfil: 'base' };
+
+let registro = null;
+const familias = () => { registro ??= criarRegistroDeFamilias(); return registro; };
+
+/* `chamar` completa pelo perfil e pelos padrões do contrato, e recusa o que sai da faixa. */
+export function derivar(t = TABELA) {
+  return chamar(familias().obter('carro-lowpoly'), 'carro', t);
+}
+
+export const MATERIAIS = {
+  lataria: { tipo: 'liso', cor: '#c8473a' },
+  pneu: { tipo: 'liso', cor: '#26272b' },
+};
+
+/* Parte sem material é erro. */
+export const MATERIAL_DA_PARTE = { carroceria: 'lataria', rodas: 'pneu' };
+
+export function gerarPassos(t = TABELA) {
+  const { passos: daFamilia } = expandirChamadasDeComposicao(familias().registroComposicoes, [derivar(t)]);
+  return daFamilia.flatMap((passo) => {
+    const [operacao, argumentos] = passo;
+    if (operacao !== 'parte') return [passo];
+    const usa = MATERIAL_DA_PARTE[argumentos.nome];
+    if (!usa) throw new Error(`carro-lowpoly-base: a parte '${argumentos.nome}' da família não tem material na receita`);
+    return [passo, ['material', { usa, sel: argumentos.sel }]];
+  });
+}
+
+/* Os cinco perfis do contrato da família, na ordem em que o contrato os motiva. */
+export const VARIANTES = [
+  { nome: 'base', nota: 'o carro de base da prancha aprovada, três volumes de 4,12 m', tabela: { perfil: 'base' } },
+  { nome: 'compacto', nota: 'hatch urbano curto, de 3,4 m', tabela: { perfil: 'compacto' } },
+  { nome: 'grande', nota: 'sedã grande, de 5,2 m', tabela: { perfil: 'grande' } },
+  { nome: 'baixo', nota: 'cupê esportivo baixo, de 1,15 m de altura', tabela: { perfil: 'baixo' } },
+  { nome: 'alto', nota: 'utilitário alto, de 1,85 m de altura', tabela: { perfil: 'alto' } },
+];
+
+const receita = {
+  meta: { nome: 'carro-lowpoly-base', desc: 'sedã compacto de três volumes em low poly, pela família carro-lowpoly' },
+  PARAMS: TABELA,
+  MATERIAIS,
+  TOPO: { origem: 'chão sob o centro do carro, y para cima, frente em +z, x para o lado' },
+  VARIANTES,
+  PLANO: {
+    objeto: 'sedã compacto de três volumes, genérico e sem marca, inteiro, em low poly de faces planas e arestas vivas: capô, cabine com estufa mais estreita e porta-malas curto, com quatro rodas',
+    referencias: ['referencias/lateral.jpg', 'referencias/tres-quartos.jpg'],
+    escala: { medida: 'comprimento total', milimetros: 4120 },
+    familia: 'veiculo',
+    familiaProcedural: 'carro-lowpoly',
+    partes: [
+      { nome: 'carroceria', forma: 'corpo de baixo com capô, porta-malas e arcos redondos sem lábio, unido à estufa com para-brisa a 38 graus, teto de três faces e vidro traseiro', tecnica: 'família carro-lowpoly, operação carroLowpoly: duas camadas, cada uma interseção das vistas lateral, superior e frontal, unidas' },
+      { nome: 'rodas', forma: 'quatro pneus poligonais de 12 lados, de 620 mm, iguais nos dois eixos, tocando o chão dentro dos arcos', tecnica: 'família carro-lowpoly, operação carroLowpoly: prisma de ladosDoPneu lados nos centros do esqueleto' },
+    ],
+    criteriosDeReprovacao: [
+      'A lateral perde a leitura dos três volumes: capô, cabine e porta-malas não se distinguem na silhueta.',
+      'O arco da roda aparece com lábio, ombro ou alargador no carro de base.',
+      'O teto sai reto, sem subir das bordas dos vidros à face central, ou com a face central fora do meio da cabine.',
+      'As rodas não tocam a linha do chão, ou os dois eixos têm pneus de tamanhos diferentes.',
+      'Alguma vista traz superfície curva suave em vez de faces planas.',
+    ],
+  },
+  /* Sem `contatos`: a roda fica dentro do arco com folga, e a família não declara o par. */
+  formas: { carroceria: 'solido', rodas: 'solido' },
+  get PASSOS() { return gerarPassos(this.PARAMS); },
+};
+
+export default receita;
