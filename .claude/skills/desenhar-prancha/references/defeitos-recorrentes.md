@@ -25,3 +25,9 @@ Todos já aconteceram. Confira antes de entregar:
 - linha inferior traçada com `suave`: a spline afunda abaixo do ponto declarado.
   Na prancha do P0 ela mergulhava para 94 mm onde a altura livre é 105.
 
+- em carroceria de sedã, porta e janela que não seguem o carro real: a borda
+  dianteira da porta corre paralela à coluna do para-brisa com vão constante, a
+  janela sai da abertura da porta por deslocamento, com moldura igual em todos os
+  lados, a porta vizinha do arco dá a volta por fora do ombro e o teto em faces
+  planas tem o meio plano, sem vinco atravessado. No carro low poly de base essas
+  quatro coisas custaram seis intervenções da pessoa.
