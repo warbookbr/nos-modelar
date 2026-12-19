@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 829,
+  "verificacoes": 831,
   "gates": 46,
-  "testes": 783,
-  "completas": 47,
+  "testes": 785,
+  "completas": 49,
   "pendentes": 782,
   "gatesPendentes": 0
  },
@@ -524,6 +524,24 @@
     "gerada": true,
     "camada": "rapido",
     "origem": "429278944 2026-10-19"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/contornos.test",
+   "caminho": "procedural/familias/carro-lowpoly/contornos.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "contorno da família afastado da prancha aprovada, ou parâmetro que muda trecho que não governa",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/contornos.js",
+     "procedural/pecas/carro-lowpoly-base/referencias/contornos-da-familia.mjs"
+    ],
+    "camada": "rapido",
+    "teto": "5",
+    "origem": "prova 2D do plano 2 do carro low poly, 2026-12-19",
+    "prova": "procedural/familias/carro-lowpoly/contornos.test.mjs"
    }
   },
   {
@@ -9457,6 +9475,23 @@
     "gerada": true,
     "camada": "rapido",
     "origem": "8f1351052 2026-11-20"
+   }
+  },
+  {
+   "id": "tools/modelar/prancha/prancha-contra-contornos.test",
+   "caminho": "tools/modelar/prancha/prancha-contra-contornos.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "trecho, ponto ou silhueta fora da prancha que o conferidor deixa passar, inclusive entre vértices",
+    "escopo": [
+     "tools/modelar/prancha/prancha-contra-contornos.mjs"
+    ],
+    "camada": "rapido",
+    "teto": "3",
+    "origem": "prova 2D do plano 2 do carro low poly, 2026-12-19",
+    "prova": "tools/modelar/prancha/prancha-contra-contornos.test.mjs"
    }
   },
   {

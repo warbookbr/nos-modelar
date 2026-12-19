@@ -1,6 +1,14 @@
 /* A prova 2D da família carro-lowpoly: os contornos que ela tira dos parâmetros do carro de base ficam nos limites do
    gate da ficha do motor contra as folhas lateral, frontal e superior da prancha aprovada, e mudar um parâmetro reprova,
-   pelo nome, o trecho que ele governa e não os outros. */
+   pelo nome, o trecho que ele governa e não os outros.
+ * ---
+ * defeito: contorno da família afastado da prancha aprovada, ou parâmetro que muda trecho que não governa
+ * escopo: [procedural/familias/carro-lowpoly/contornos.js, procedural/pecas/carro-lowpoly-base/referencias/contornos-da-familia.mjs]
+ * camada: rapido
+ * teto: 5
+ * origem: prova 2D do plano 2 do carro low poly, 2026-12-19
+ * prova: procedural/familias/carro-lowpoly/contornos.test.mjs
+ * --- */
 import { describe, expect, it } from 'vitest';
 import { conferirContornos } from '../../../tools/modelar/prancha/prancha-contra-contornos.mjs';
 import { ESPEC as LATERAL } from '../../pecas/carro-lowpoly-base/referencias/lateral.prancha.mjs';

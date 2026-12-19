@@ -1,6 +1,14 @@
 /* Testes do conferidor de contornos contra a prancha, numa fixture geral: uma caixa de 1.000 por 600 mm vista de frente,
    com tampa, laterais e fundo, sem objeto por trás. Cada medida tem o controle certo e o defeito plantado, inclusive
-   entre os vértices, onde a medida só nos pontos dados não enxergaria. */
+   entre os vértices, onde a medida só nos pontos dados não enxergaria.
+ * ---
+ * defeito: trecho, ponto ou silhueta fora da prancha que o conferidor deixa passar, inclusive entre vértices
+ * escopo: [tools/modelar/prancha/prancha-contra-contornos.mjs]
+ * camada: rapido
+ * teto: 3
+ * origem: prova 2D do plano 2 do carro low poly, 2026-12-19
+ * prova: tools/modelar/prancha/prancha-contra-contornos.test.mjs
+ * --- */
 import { describe, expect, it } from 'vitest';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
