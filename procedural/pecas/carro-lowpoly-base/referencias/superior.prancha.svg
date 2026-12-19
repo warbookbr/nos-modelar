@@ -36,8 +36,8 @@
 <path class="painel" d="M 885.3 310.5 L 702 313.5 L 518.7 310.5"/>
 <path class="painel" d="M 1365.9 259.5 L 1365.9 715.5"/>
 <path class="painel" d="M 169.2 252 L 169.2 723"/>
-<path class="painel" d="M 1284 734.7 L 1365.9 715.5"/>
-<path class="painel" d="M 1284 240.3 L 1365.9 259.5"/>
+<path class="painel" d="M 1305 734.7 L 1365.9 715.5"/>
+<path class="painel" d="M 1305 240.3 L 1365.9 259.5"/>
 <path class="painel" d="M 273 734.7 L 169.2 723"/>
 <path class="painel" d="M 273 240.3 L 169.2 252"/>
 <path class="carater" d="M 1062 259.5 L 1062 715.5 L 381 715.5 L 381 259.5 L 1062 259.5"/>
@@ -45,8 +45,8 @@
 <path class="oculta" d="M 1074 307.5 L 1260 307.5 L 1260 246 L 1074 246 L 1074 307.5"/>
 <path class="oculta" d="M 312 667.5 L 498 667.5 L 498 729 L 312 729 L 312 667.5"/>
 <path class="oculta" d="M 312 307.5 L 498 307.5 L 498 246 L 312 246 L 312 307.5"/>
-<path class="oculta" d="M 1035 735 L 1077 753 L 1257 753 L 1281 735"/>
-<path class="oculta" d="M 1035 240 L 1077 222 L 1257 222 L 1281 240"/>
+<path class="oculta" d="M 1035 735 L 1077 753 L 1257 753 L 1299 735"/>
+<path class="oculta" d="M 1035 240 L 1077 222 L 1257 222 L 1299 240"/>
 <path class="oculta" d="M 273 735 L 315 753 L 495 753 L 537 735"/>
 <path class="oculta" d="M 273 240 L 315 222 L 495 222 L 537 240"/>
 <path class="cota" d="M 150 178 L 1386 178"/>
@@ -106,7 +106,7 @@
 <text x="180" y="912" class="sub">tracejado laranja: cintura, a base da estufa</text>
 <line x1="150" y1="928" x2="172" y2="928" stroke="#8a94a2" stroke-width="2.2"/>
 <text x="180" y="932" class="sub">tracejado cinza: pneus sob a lataria e região do ombro do arco, fora da silhueta (o carro de base não tem ombro)</text>
-<text x="150" y="970" class="sub">Ombro: de z 830 a 1.650 na frente, a 20 mm das portas; a 20 mm do para-choque, que dobra o canto e corre no flanco até z 1.670 e -1.810.</text>
+<text x="150" y="970" class="sub">Ombro: de z 830 a 1.710 na frente, a 20 mm das portas; a 20 mm do para-choque, que dobra o canto e corre no flanco até z 1.730 e -1.810.</text>
 <text x="150" y="988" class="sub">Saliência lateral do ombro 60 (em x); a altura do ombro sobre o arco está na seção do eixo.</text>
 <text x="150" y="1006" class="sub">Dentro dos pneus, centroDaRoda é o centroDaRodaDianteira e o centroDaRodaTraseira; a pontaDianteira é a face inteira em z 2.000.</text>
 </svg>

@@ -124,11 +124,11 @@
       },
       "paraChoqueDianteiro": {
         "vista": "lateral",
-        "comprimento": 654,
+        "comprimento": 534,
         "retidao": 0.92,
         "concentracao": 0.055,
         "inversoes": 0,
-        "raioMin": 146
+        "raioMin": 120
       },
       "paraChoqueTraseiro": {
         "vista": "lateral",
@@ -148,11 +148,11 @@
       },
       "ombroDianteiro": {
         "vista": "lateral",
-        "comprimento": 1411.37,
-        "retidao": 0.151,
-        "concentracao": 0.739,
+        "comprimento": 1422.19,
+        "retidao": 0,
+        "concentracao": 0.884,
         "inversoes": 0,
-        "raioMin": 47
+        "raioMin": 392
       },
       "ombroTraseiro": {
         "vista": "lateral",

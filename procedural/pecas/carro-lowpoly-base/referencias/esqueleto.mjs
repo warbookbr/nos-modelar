@@ -112,9 +112,11 @@ P.cintura = [0, M.alturaDaCintura];
 /* Para-choques: blocos que saem da lataria (imagem), com a lataria da frente na vertical do nariz e a de trás em -1996 da
    imagem. Como na imagem, cada um envolve o canto por fora: a face tem `meiaLargura`, um chanfro a 45° leva ao flanco, e
    no flanco o para-choque corre rente à lataria (`meiaLarguraNoFlanco`, 825) até `zDe`. A lateral, a frontal, a traseira e
-   a planta desenham esse mesmo bloco. */
+   a planta desenham esse mesmo bloco. O retorno da frente no flanco é curto, como nos sedãs da época: termina antes do
+   ombro do arco, a FOLGA_DO_PARACHOQUE da ponta dele (zD + raioDoOmbro), e o ombro dianteiro fica inteiro, sem corte. */
+const FOLGA_DO_PARACHOQUE = 20; // a de RESTRICOES.ombroForaDoParaChoque, declarada abaixo
 export const PARACHOQUE = {
-  dianteiro: { zDe: naFrente(1610), zAte: zFrente, yDe: 400, yAte: 530, zLataria: naFrente(1873), meiaLargura: 760, meiaLarguraNoFlanco: meiaLargura },
+  dianteiro: { zDe: zD + raioDoOmbro + FOLGA_DO_PARACHOQUE, zAte: zFrente, yDe: 400, yAte: 530, zLataria: naFrente(1873), meiaLargura: 760, meiaLarguraNoFlanco: meiaLargura },
   traseiro: { zDe: atras(-1750), zAte: zTras, yDe: 410, yAte: 560, zLataria: atras(-1996), meiaLargura: 765, meiaLarguraNoFlanco: meiaLargura },
 };
 /* z do canto do chanfro no flanco; e, para a restrição do ombro, a faixa da lateral que o para-choque ocupa, do chão ao
@@ -286,7 +288,7 @@ export const RESTRICOES = {
   },
   /* o mesmo para o para-choque, peça à parte que o ombro não invade */
   ombroForaDoParaChoque: {
-    folga: FOLGA_DO_OMBRO,
+    folga: FOLGA_DO_PARACHOQUE,
     paraChoqueDoArco: { dianteiro: 'dianteiro', traseiro: 'traseiro' },
     regra: 'o ombro do arco lê a caixa do para-choque vizinho e nunca chega a menos de folga mm dela',
   },

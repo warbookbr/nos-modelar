@@ -25,14 +25,15 @@ const BASE = join(AQUI, 'superior.prancha');
 
 /* meio lado (x > 0), da frente para trás; o outro lado é o espelho */
 /* O contorno da planta é o mais largo de cada z: o para-choque, que dobra o canto e corre no flanco rente à lataria até
-   o chanfro de 45° que o leva à meia largura da face. A lataria de cima (capô e tampa) afunila antes, a partir de z
-   naFrente(1600) e atras(-1650), e vai em linha de painel até a borda do nariz e a emenda do para-choque traseiro. */
+   o chanfro de 45° que o leva à meia largura da face. A lataria de cima (capô e tampa) afunila por dentro dele: na frente
+   a partir da borda de trás do retorno curto do para-choque (que termina antes do ombro), atrás a partir de atras(-1650),
+   e vai em linha de painel até a borda do nariz e a emenda do para-choque traseiro. */
 const pcD = PARACHOQUE.dianteiro;
 const pcT = PARACHOQUE.traseiro;
 const FRENTE = [[zDoCantoDoParaChoque(pcD), meiaLargura], [zFrente, pcD.meiaLargura]];
 const TRASEIRA = [[zDoCantoDoParaChoque(pcT), meiaLargura], [zTras, pcT.meiaLargura]];
 /* termina na borda do nariz: o ponto da imagem em naFrente(1890) caía em z 1950, à frente do nariz (z 1933) */
-const AFUNILA_NA_FRENTE = [[naFrente(1600), meiaLargura], [P.nariz[0], pcD.meiaLargura]];
+const AFUNILA_NA_FRENTE = [[pcD.zDe, meiaLargura], [P.nariz[0], pcD.meiaLargura]];
 const AFUNILA_ATRAS = [[atras(-1650), meiaLargura], [pcT.zLataria, 785]];
 /* o ponto que cai no lado reto do contorno entra 1 mm, para não contar como fora dele */
 const dentro = (pts) => pts.map(([z, x]) => [z, x === meiaLargura ? x - 1 : x]);

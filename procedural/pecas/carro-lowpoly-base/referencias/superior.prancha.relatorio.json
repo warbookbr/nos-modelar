@@ -132,7 +132,7 @@
       },
       "afunilamentoDaFrenteEsq": {
         "vista": "planta",
-        "comprimento": 280.4,
+        "comprimento": 212.85,
         "retidao": 1,
         "concentracao": 0,
         "inversoes": 0,
@@ -140,7 +140,7 @@
       },
       "afunilamentoDaFrenteDir": {
         "vista": "planta",
-        "comprimento": 280.4,
+        "comprimento": 212.85,
         "retidao": 1,
         "concentracao": 0,
         "inversoes": 0,
@@ -204,19 +204,19 @@
       },
       "ombroDianteiro": {
         "vista": "planta",
-        "comprimento": 852.32,
+        "comprimento": 904.63,
         "retidao": 0.92,
-        "concentracao": 0.055,
+        "concentracao": 0.06,
         "inversoes": 0,
-        "raioMin": 569
+        "raioMin": 942
       },
       "ombroDianteiroDir": {
         "vista": "planta",
-        "comprimento": 852.32,
+        "comprimento": 904.63,
         "retidao": 0.92,
-        "concentracao": 0.055,
+        "concentracao": 0.06,
         "inversoes": 0,
-        "raioMin": 569
+        "raioMin": 942
       },
       "ombroTraseiro": {
         "vista": "planta",
