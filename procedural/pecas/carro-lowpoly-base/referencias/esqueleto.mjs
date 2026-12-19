@@ -38,7 +38,7 @@ export const M = {
   alturaDaSoleira: 225, // imagem
   raioDoArco: 360, // imagem: a borda escura do arco 50 mm acima do pneu, sem o lábio
   salienciaDoOmbro: 60, // padrão da revisão, só para marcar a região; o carro de base não tem ombro
-  alturaDoOmbro: 0.5, // padrão da revisão, do topo do arco à cintura
+  alturaDoOmbro: 1 / 3, // do topo do arco à cintura; era 0,5 (padrão da revisão), reduzido em 2026-12-19 a pedido da pessoa ("reduz um pouco o tamanho dos ombros"), para o raio do ombro dar 440
 };
 
 /* Calibração antes do traçado (skill, passo 2). */
@@ -66,10 +66,10 @@ if (M.raioDoArco <= R) throw new Error('arco menor que o pneu');
 /* Alturas da estufa: as bordas do para-brisa e do vidro traseiro no teto ficam 30 mm abaixo do pico. */
 export const yBordaDoTeto = M.altura - M.picoDoTeto; // 1390
 export const yTopoDoArco = R + M.raioDoArco; // 670
-export const yTopoDoOmbro = yTopoDoArco + M.alturaDoOmbro * (M.alturaDaCintura - yTopoDoArco); // 790
-export const raioDoOmbro = yTopoDoOmbro - R; // 480
+export const yTopoDoOmbro = Math.round(yTopoDoArco + M.alturaDoOmbro * (M.alturaDaCintura - yTopoDoArco)); // 750, 80 mm acima do arco
+export const raioDoOmbro = yTopoDoOmbro - R; // 440
 export const xOmbro = meiaLargura + M.salienciaDoOmbro; // 885
-/* O pé do ombro na lateral: a altura do fundo da porta, a mais baixa em que o arco de raio 480 fica dentro da silhueta
+/* O pé do ombro na lateral: a altura do fundo da porta, a mais baixa em que o arco do ombro fica dentro da silhueta
    nas duas pontas (atrás, o fundo do balanço sobe para 272 mm na ponta do ombro). */
 export const yFundoDaPorta = 290;
 export const Y_PE_DO_OMBRO = yFundoDaPorta;
@@ -358,7 +358,7 @@ export function parametrosDoMotor() {
     fimDaEstufa: r3((P.baseTampa[0] - zT) / M.entreEixos),
     afunilamentoDaEstufa: meiaLargura - ESTUFA.xBordaDoTeto,
     salienciaDoOmbro: M.salienciaDoOmbro,
-    alturaDoOmbro: M.alturaDoOmbro,
+    alturaDoOmbro: Number(M.alturaDoOmbro.toFixed(3)),
     extensaoDoOmbro: r3(dz(raioDoOmbro, Y_PE_DO_OMBRO) / M.raioDoArco), // nominal, antes da restrição da porta
     folgaDoOmbroAPorta: RESTRICOES.ombroForaDaPorta.folga,
   };

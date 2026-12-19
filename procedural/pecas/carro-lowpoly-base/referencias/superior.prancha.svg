@@ -39,10 +39,10 @@
 <path class="oculta" d="M 1074 307.5 L 1260 307.5 L 1260 246 L 1074 246 L 1074 307.5"/>
 <path class="oculta" d="M 312 667.5 L 498 667.5 L 498 729 L 312 729 L 312 667.5"/>
 <path class="oculta" d="M 312 307.5 L 498 307.5 L 498 246 L 312 246 L 312 307.5"/>
-<path class="oculta" d="M 1033.5 735 L 1077 753 L 1257 753 L 1311 735"/>
-<path class="oculta" d="M 1033.5 240 L 1077 222 L 1257 222 L 1311 240"/>
-<path class="oculta" d="M 261 735 L 315 753 L 495 753 L 549 735"/>
-<path class="oculta" d="M 261 240 L 315 222 L 495 222 L 549 240"/>
+<path class="oculta" d="M 1035 735 L 1077 753 L 1257 753 L 1299 735"/>
+<path class="oculta" d="M 1035 240 L 1077 222 L 1257 222 L 1299 240"/>
+<path class="oculta" d="M 273 735 L 315 753 L 495 753 L 537 735"/>
+<path class="oculta" d="M 273 240 L 315 222 L 495 222 L 537 240"/>
 <path class="cota" d="M 150 178 L 1386 178"/>
 <path class="ext" d="M 150 240 L 150 175"/>
 <path class="ext" d="M 1386 240 L 1386 175"/>
@@ -106,5 +106,5 @@
 <text x="180" y="912" class="sub">tracejado laranja: cintura, a base da estufa</text>
 <line x1="150" y1="928" x2="172" y2="928" stroke="#8a94a2" stroke-width="2.2"/>
 <text x="180" y="932" class="sub">tracejado cinza: pneus sob a lataria e região do ombro do arco, fora da silhueta (o carro de base não tem ombro)</text>
-<text x="150" y="970" class="sub">Ombro: saliência 60, de z 825 a 1.750 na frente, a 20 mm das portas; aparado pela frente da planta, que afunila a partir de z 1.660.</text>
+<text x="150" y="970" class="sub">Ombro: saliência 60, de z 830 a 1.710 na frente, a 20 mm das portas; aparado pela frente da planta, que afunila a partir de z 1.660.</text>
 </svg>

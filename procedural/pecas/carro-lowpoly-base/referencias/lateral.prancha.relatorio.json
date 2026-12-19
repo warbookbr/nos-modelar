@@ -15,7 +15,7 @@
     "alturaDaSoleira": 225,
     "raioDoArco": 360,
     "salienciaDoOmbro": 60,
-    "alturaDoOmbro": 0.5
+    "alturaDoOmbro": 0.3333333333333333
   },
   "relatorio": {
     "porVista": {
@@ -148,19 +148,19 @@
       },
       "ombroDianteiro": {
         "vista": "lateral",
-        "comprimento": 1543.28,
-        "retidao": 0.106,
-        "concentracao": 0.779,
-        "inversoes": 0,
-        "raioMin": 287
-      },
-      "ombroTraseiro": {
-        "vista": "lateral",
-        "comprimento": 1547.8,
+        "comprimento": 1422.19,
         "retidao": 0,
         "concentracao": 0.884,
         "inversoes": 0,
-        "raioMin": 425
+        "raioMin": 392
+      },
+      "ombroTraseiro": {
+        "vista": "lateral",
+        "comprimento": 1422.2,
+        "retidao": 0,
+        "concentracao": 0.884,
+        "inversoes": 0,
+        "raioMin": 392
       },
       "pneuDianteiro": {
         "vista": "lateral",

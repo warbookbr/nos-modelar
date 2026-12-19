@@ -54,7 +54,7 @@ export const ESPEC = {
       { id: 'lateral', tipo: 'referencia-raster-derivada', evidencia: 'lateral.prancha.mjs: o topo do arco (y 670) e a altura do capô no eixo (y 885) na estação do eixo dianteiro' },
     ],
     incertezas: [
-      { id: 'ombro', sobre: 'saliência de 60 e altura do ombro até y 790', fonte: 'tabela', efeito: 'diagnostico', motivo: 'padrões da revisão do motor; só marcam onde o ombro entra' },
+      { id: 'ombro', sobre: `saliência de 60 e altura do ombro até y ${yTopoDoOmbro}`, fonte: 'tabela', efeito: 'diagnostico', motivo: 'saliência do padrão da revisão do motor; altura reduzida de 0,5 para 1/3 em 2026-12-19 a pedido da pessoa; só marcam onde o ombro entra' },
       { id: 'pneu', sobre: 'largura do pneu 205 e recuo da roda 20', fonte: 'tabela', efeito: 'diagnostico', motivo: 'padrões da revisão do motor; a pessoa não os fixou' },
     ],
   },

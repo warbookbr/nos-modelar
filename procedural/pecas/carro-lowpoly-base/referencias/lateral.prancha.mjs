@@ -91,7 +91,7 @@ export const ESPEC = {
     /* 4. caráter: a cintura na base das janelas, do para-brisa ao pé do vidro traseiro */
     { vista: 'lateral', classe: 'carater', nome: 'cintura', tipo: 'poli', pts: [[P.basePB[0], yCintura], [P.baseTampa[0], yCintura]], esperado: { inversoesMax: 0 } },
     /* 5. escolha no motor: a região do ombro do arco, que o carro de base não tem; sai da sobreposição com a foto. O raio
-       é 480, e onde ele passaria da porta o contorno segue a linha da porta a 20 mm (restrição ombroForaDaPorta). */
+       é `raioDoOmbro` (440), e onde ele passaria da porta o contorno segue a linha da porta a 20 mm (restrição ombroForaDaPorta). */
     { vista: 'lateral', classe: 'oculta', nome: 'ombroDianteiro', tipo: 'poli', pts: OMBRO.dianteiro, foraDaSobreposicao: true, motivoForaDaSobreposicao: motivoOmbro },
     { vista: 'lateral', classe: 'oculta', nome: 'ombroTraseiro', tipo: 'poli', pts: OMBRO.traseiro, foraDaSobreposicao: true, motivoForaDaSobreposicao: motivoOmbro },
     /* rodas: pneu de 12 lados com um vértice no chão e calota de 10, como na imagem */
