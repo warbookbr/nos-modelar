@@ -1,6 +1,6 @@
 # Carro low poly de base, plano 1: descrição, imagens e prancha
 
-**Estado:** ativo
+**Estado:** concluído
 
 **Núcleo:** não
 
