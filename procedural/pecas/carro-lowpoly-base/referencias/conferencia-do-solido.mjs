@@ -89,6 +89,8 @@ export function linhasDeDentro(carroceria) {
   const VT = 'estufa:lado.vidroTraseiro';
   const TETO = ['estufa:lado.teto', 'estufa:frente.teto'];
   const CH = { Esq: 'estufa:frente.chanfroDoTetoEsq', Dir: 'estufa:frente.chanfroDoTetoDir' };
+  /* o chanfro da prancha é a face do chanfro da seção mais os dois cantos do teto daquele lado, cortados pelo plano do canto */
+  const CANTOS = { Esq: ['estufa:corte.cantoDoTetoDianteiroEsq', 'estufa:corte.cantoDoTetoTraseiroEsq'], Dir: ['estufa:corte.cantoDoTetoDianteiroDir', 'estufa:corte.cantoDoTetoTraseiroDir'] };
   const doTeto = (f) => f.nomes.some((n) => [...TETO, PB, VT].includes(n));
   const camada = (folha, nome) => folha.camadas.find((k) => k.nome === nome);
   const medir = (folha, nome, faces, eixos, rotulo, fora) => {
@@ -101,10 +103,10 @@ export function linhasDeDentro(carroceria) {
     medir(SUPERIOR, 'paraBrisa', com(PB), [2, 0], PB),
     medir(FRONTAL, 'paraBrisa', com(PB), [0, 1], PB),
     medir(SUPERIOR, 'vidroTraseiro', com(VT), [2, 0], VT),
-    medir(SUPERIOR, 'teto', com(...TETO, CH.Esq, CH.Dir), [2, 0], 'teto e chanfros da estufa'),
+    medir(SUPERIOR, 'teto', com(...TETO, CH.Esq, CH.Dir, ...CANTOS.Esq, ...CANTOS.Dir), [2, 0], 'teto, chanfros e cantos do teto da estufa'),
     medir(SUPERIOR, 'faceCentralDoTeto', com('estufa:frente.teto'), [2, 0], 'estufa:frente.teto'),
-    medir(SUPERIOR, 'chanfroDoTetoEsq', com(CH.Esq), [2, 0], `${CH.Esq}, aresta com o teto e os vidros`, doTeto),
-    medir(SUPERIOR, 'chanfroDoTetoDir', com(CH.Dir), [2, 0], `${CH.Dir}, aresta com o teto e os vidros`, doTeto),
+    medir(SUPERIOR, 'chanfroDoTetoEsq', com(CH.Esq, ...CANTOS.Esq), [2, 0], `${CH.Esq} e os cantos, aresta com o teto e os vidros`, doTeto),
+    medir(SUPERIOR, 'chanfroDoTetoDir', com(CH.Dir, ...CANTOS.Dir), [2, 0], `${CH.Dir} e os cantos, aresta com o teto e os vidros`, doTeto),
   ];
 }
 
@@ -114,7 +116,8 @@ export function conferencia(parametros = parametrosDoCarroDeBase()) {
     triangulos: solido.numeroDeTriangulos,
     fechado: solido.fechado,
     semFace: solido.semFace,
-    fidelidade: fidelidadeDasVistas(s.vistas[nome], solido.projecoes),
+    /* só as três vistas: os cortes da camada não são vista */
+    fidelidade: fidelidadeDasVistas({ lado: s.vistas[nome].lado, frente: s.vistas[nome].frente, planta: s.vistas[nome].planta }, solido.projecoes),
   }]));
   return {
     triangulos: { carroceria: s.carroceria.numeroDeTriangulos, rodas: s.numeroDeTriangulos - s.carroceria.numeroDeTriangulos, total: s.numeroDeTriangulos },

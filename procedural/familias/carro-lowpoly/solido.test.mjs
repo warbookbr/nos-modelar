@@ -1,7 +1,8 @@
 /* O sólido do carro de base da família carro-lowpoly, em camadas pelo ajudante `solidoPelasVistas`: o contrato tem os
    parâmetros e as faixas da ficha do motor, cada extremo da faixa e cada opção constrói um sólido fechado ou é recusado com
    mensagem, a união das camadas fica fechada, a sombra da carroceria fica no gate da ficha contra as três folhas da prancha
-   aprovada, as linhas de dentro dos vidros e do teto ficam no gate contra as faces de mesmo nome, e mudar um parâmetro
+   aprovada, as linhas de dentro dos vidros, do teto e dos chanfros do teto ficam no gate contra as faces de mesmo nome (a placa
+   cortada nos quatro cantos do teto pelo plano dos três pontos do canto), e mudar um parâmetro
    reprova, pelo nome, o trecho da folha ou a linha de dentro que ele governa, também entre os vértices.
  * ---
  * defeito: carroceria da família afastada da prancha aprovada, para-brisa, vidro traseiro ou teto longe das linhas de dentro,
@@ -106,28 +107,54 @@ describe('sólido do carro de base em camadas', () => {
     expect([...de('estufa:frente.chanfroDoTetoEsq')]).toEqual(['estufa.placa']);
   });
 
-  it('as linhas de dentro dos vidros e do teto ficam a até 5 mm das faces de mesmo nome; o chanfro do teto, a 25 mm', () => {
+  it('as linhas de dentro dos vidros, do teto e dos chanfros do teto ficam a até 5 mm das faces de mesmo nome', () => {
     const porLinha = Object.fromEntries(linhasDeDentro(s.carroceria).map((l) => [`${l.vista}.${l.camada}`, l.desvio]));
-    for (const linha of ['planta.paraBrisa', 'frontal.paraBrisa', 'planta.vidroTraseiro', 'planta.teto', 'planta.faceCentralDoTeto']) {
+    for (const linha of ['planta.paraBrisa', 'frontal.paraBrisa', 'planta.vidroTraseiro', 'planta.teto', 'planta.faceCentralDoTeto',
+      'planta.chanfroDoTetoEsq', 'planta.chanfroDoTetoDir']) {
       expect(porLinha[linha], linha).toBeLessThanOrEqual(LIMITES.trecho);
     }
-    /* fora do gate, a decidir por quem conduz: o canto do teto de quatro águas não é perpendicular a nenhuma vista, e o
-       chanfro plano da seção encontra o teto em x 615 na borda do teto, onde a prancha põe 590. Este limite só impede piorar. */
-    for (const linha of ['planta.chanfroDoTetoEsq', 'planta.chanfroDoTetoDir']) {
-      expect(porLinha[linha], linha).toBeGreaterThan(LIMITES.trecho);
-      expect(porLinha[linha], linha).toBeLessThanOrEqual(25.1);
+  });
+
+  it('corta a placa nos quatro cantos do teto pelo plano dos três pontos do canto, e só ali', () => {
+    const placa = s.camadas['estufa.placa'];
+    const cortes = s.vistas['estufa.placa'].cortes;
+    expect(cortes.map((c) => c.nome)).toEqual(['cantoDoTetoDianteiroEsq', 'cantoDoTetoDianteiroDir', 'cantoDoTetoTraseiroEsq', 'cantoDoTetoTraseiroDir']);
+    expect(placa.fechado).toBe(true);
+    expect(placa.semFace).toEqual([]);
+    const { bordaD, bordaT, vidros } = s.esqueleto;
+    const [, vAlto] = vidros;
+    for (const corte of cortes) {
+      const [p, q, r] = Object.values(corte.pontos);
+      const u = q.map((c, k) => c - p[k]);
+      const w = r.map((c, k) => c - p[k]);
+      const n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
+      const t = Math.hypot(...n);
+      const fora = (x) => (n[0] * (x[0] - p[0]) + n[1] * (x[1] - p[1]) + n[2] * (x[2] - p[2])) / t;
+      /* nenhum vértice da placa fica do lado de fora, e a face do corte fica no plano */
+      for (const v of placa.vertices) expect(fora(v), corte.nome).toBeLessThan(0.02);
+      const face = placa.faces.filter((f) => f.nomes.includes(`corte.${corte.nome}`));
+      expect(face, corte.nome).toHaveLength(1);
+      for (const k of new Set(face[0].triangulos.flatMap((tri) => placa.triangulos[tri]))) expect(Math.abs(fora(placa.vertices[k])), corte.nome).toBeLessThan(0.02);
     }
+    /* o canto da placa na borda do teto fica no canto do vidro (590), e não onde o chanfro plano da seção chegaria (615) */
+    for (const z of [bordaD[0], bordaT[0]]) for (const sx of [1, -1]) {
+      const naBorda = placa.vertices.filter((v) => Math.abs(v[2] - z) < 0.5 && Math.abs(v[1] - vAlto[1]) < 0.5).map((v) => v[0] * sx).filter((x) => x > 0);
+      expect(Math.max(...naBorda), `z ${z}`).toBeCloseTo(vAlto[0], 1);
+    }
+    /* a carroceria leva o nome do corte na face do canto */
+    const nomes = new Set(s.carroceria.faces.flatMap((f) => f.nomes));
+    for (const c of cortes) expect(nomes).toContain(`estufa:corte.${c.nome}`);
   });
 
   it('acusa nas linhas de dentro o defeito plantado, vista a vista: o para-brisa mais deitado e a estufa mais larga', () => {
     const linhas = (p) => Object.fromEntries(linhasDeDentro(carroLowpoly(p).carroceria).map((l) => [`${l.vista}.${l.camada}`, l.desvio]));
     /* deitado, o para-brisa recua o teto inteiro na planta; de frente, as alturas e as larguras do vidro ficam */
     const deitado = linhas({ inclinacaoDoParaBrisa: 56 });
-    for (const linha of ['planta.paraBrisa', 'planta.teto', 'planta.vidroTraseiro']) expect(deitado[linha], linha).toBeGreaterThan(LIMITES.trecho);
+    for (const linha of ['planta.paraBrisa', 'planta.teto', 'planta.vidroTraseiro', 'planta.chanfroDoTetoEsq', 'planta.chanfroDoTetoDir']) expect(deitado[linha], linha).toBeGreaterThan(LIMITES.trecho);
     expect(deitado['frontal.paraBrisa']).toBeLessThanOrEqual(LIMITES.trecho);
     /* com a borda do teto 25 mm para fora, a seção dos vidros alarga com ela, de cima e de frente */
     const larga = linhas({ afunilamentoDaEstufa: 150 });
-    for (const linha of ['planta.paraBrisa', 'frontal.paraBrisa', 'planta.teto', 'planta.faceCentralDoTeto']) expect(larga[linha], linha).toBeGreaterThan(LIMITES.trecho);
+    for (const linha of ['planta.paraBrisa', 'frontal.paraBrisa', 'planta.teto', 'planta.faceCentralDoTeto', 'planta.chanfroDoTetoEsq', 'planta.chanfroDoTetoDir']) expect(larga[linha], linha).toBeGreaterThan(LIMITES.trecho);
   });
 
   it('põe cada roda, prisma de ladosDoPneu lados, no centro de roda do esqueleto, com um vértice no chão', () => {

@@ -4,17 +4,16 @@
 
    A união guarda a identidade das faces pelo faceID, como o ajudante: cada face de cada interseção entra com um faceID
    próprio, e o que sai nomeia a face da carroceria por `<camada>:<vista>.<trecho>`, com a interseção de onde veio (a chave
-   `estufa.miolo` é a parte `miolo` da camada `estufa`). A sombra se simplifica a 0,01 mm, porque a união deixa na sombra
-   lascas de 0,01 mm de largura onde faces de interseções diferentes se projetam na mesma reta. A sombra da carroceria em cada vista sai como no
-   ajudante, para `fidelidadeDasVistas` (tools/modelar/prancha/prancha-contra-contornos.mjs) medir contra a prancha.
+   `estufa.miolo` é a parte `miolo` da camada `estufa`). A sombra da carroceria em cada vista sai pela `sombrasNasVistas` do
+   ajudante, simplificada como a dele, para `fidelidadeDasVistas` (tools/modelar/prancha/prancha-contra-contornos.mjs) medir
+   contra a prancha.
    Função pura e determinística: os mesmos parâmetros dão a mesma malha e a mesma impressão (`impressao`). Não grava malha. */
-import { solidoPelasVistas } from '../../nucleo/lacos-pelas-vistas.js';
+import { solidoPelasVistas, sombrasNasVistas } from '../../nucleo/lacos-pelas-vistas.js';
 import { manifoldCarregada, erroDaCargaDaManifold } from '../../nucleo/manifold.js';
 import { sha256Hex } from '../../nucleo/sha256.js';
 import { camadasDaFamilia } from './camadas.js';
 
 const r4 = (v) => Math.round(v * 1e4) / 1e4;
-const EPS_DA_SOMBRA = 0.01;
 const erro = (texto) => { throw new Error(`carro-lowpoly: ${texto}`); };
 
 /* a malha de um ou mais sólidos do ajudante unidos: vértices soldados, triângulos, a face (índice em `nomes`) de cada
@@ -61,15 +60,7 @@ function unir(wasm, partes) {
     triangulos.push([0, 1, 2].map((c) => indiceDe(malha.triVerts[3 * t + c])));
     faceDoTriangulo.push(malha.faceID[t]);
   }
-  const PERMUTA = { lado: [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1], frente: null, planta: [1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 1] };
-  const projecoes = {};
-  for (const v of Object.keys(PERMUTA)) {
-    const girado = PERMUTA[v] ? resultado.transform(PERMUTA[v]) : resultado;
-    const sombra = girado.project().simplify(EPS_DA_SOMBRA);
-    projecoes[v] = sombra.toPolygons().map((anel) => anel.map(([a, b]) => [r4(a), r4(b)]));
-    sombra.delete();
-    if (girado !== resultado) girado.delete();
-  }
+  const projecoes = sombrasNasVistas(resultado);
   const volume = r4(resultado.volume());
   resultado.delete();
 

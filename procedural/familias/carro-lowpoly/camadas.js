@@ -13,7 +13,10 @@
      as faces das duas levam o nome da camada.
 
    O canto do teto de quatro águas, entre o para-brisa, o teto e o chanfro, não é perpendicular a nenhuma vista: o chanfro
-   plano da seção encontra o teto em x 615 na borda do teto, onde a prancha põe o canto do para-brisa, em 590.
+   plano da seção encontraria o teto em x 615 na borda do teto, onde a prancha põe o canto do para-brisa, em 590. A placa
+   sai então cortada, em cada um dos quatro cantos, pelo plano dos três pontos em que as arestas do canto chegam: o canto do
+   vidro na borda do teto, a borda lateral do teto na mesma estação e o canto da face central (os `cortes` do ajudante). A
+   face nova leva o nome `corte.cantoDoTeto<Dianteiro|Traseiro><Esq|Dir>`.
    - roda: o prisma de `ladosDoPneu` lados, com um vértice no chão, do lado de dentro ao de fora do pneu, posto no centro de
      cada roda do esqueleto.
 
@@ -25,6 +28,22 @@ const troca = (pts) => pts.map(([a, b]) => [b, a]);
 const espelhoInverso = (pts) => pts.map(([x, y]) => [-x, y]).reverse();
 /* o ponto da reta de a a b na altura y */
 const naAltura = ([xa, ya], [xb, yb], y) => [xa + ((xb - xa) * (y - ya)) / (yb - ya), y];
+
+/* os quatro cantos do teto de quatro águas, como cortes da placa: em cada canto, o canto do vidro (de frente ou de trás) na
+   borda do teto, a borda lateral do teto na mesma estação e o canto da face central, em [x, y, z]. Os pontos vão anti-horário
+   vistos de fora do canto; cada espelho (em x ou em z) troca a ordem dos dois últimos. */
+function cantosDoTeto(E, bordaLateral, alto) {
+  const [, vAlto] = E.vidros;
+  const estacoes = { Dianteiro: [E.bordaD[0], E.frenteDaFaceCentral[0], 1], Traseiro: [E.bordaT[0], E.trasDaFaceCentral[0], -1] };
+  const lados = { Esq: 1, Dir: -1 };
+  return Object.entries(estacoes).flatMap(([estacao, [zBorda, zFace, sz]]) => Object.entries(lados).map(([lado, sx]) => {
+    const cantoDoVidro = [sx * vAlto[0], vAlto[1], zBorda];
+    const bordaDoLado = [sx * bordaLateral[0], bordaLateral[1], zBorda];
+    const cantoDaFaceCentral = [sx * alto[0], alto[1], zFace];
+    const pontos = sx * sz > 0 ? { cantoDoVidro, bordaLateral: bordaDoLado, cantoDaFaceCentral } : { cantoDoVidro, cantoDaFaceCentral, bordaLateral: bordaDoLado };
+    return { nome: `cantoDoTeto${estacao}${lado}`, pontos };
+  }));
+}
 
 /** As vistas das interseções de cada camada e das quatro rodas, com o esqueleto de onde saíram. */
 export function camadasDaFamilia(parametros) {
@@ -138,6 +157,7 @@ export function camadasDaFamilia(parametros) {
       },
     },
     planta: plantaDaEstufa,
+    cortes: cantosDoTeto(E, bordaLateral, alto),
   };
 
   /* ---- rodas: o prisma do pneu em x, com o polígono de lado inscrito no círculo do pneu e um vértice no chão. A frente e

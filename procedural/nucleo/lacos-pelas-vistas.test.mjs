@@ -1,6 +1,8 @@
 /* lacos-pelas-vistas.test.mjs — os laços tirados de três vistas: a ponta acompanha a planta em toda altura, a gaiola por laços os aceita e
    as entradas que não dão laço são recusadas com a medida. O sólido pelas vistas, num gabinete de máquina: fechado, de faces nomeadas,
-   com a sombra em cada vista igual à entrada, e a mutação plantada reprovada pelo nome do trecho. */
+   com a sombra em cada vista igual à entrada, e a mutação plantada reprovada pelo nome do trecho; o canto cortado pelo plano de três
+   pontos nomeados, com a face nova no plano e com o nome do corte; e a sombra sem o anel de largura quase nula de uma fenda de
+   0,008 mm, com a fenda de 2 mm como controle. */
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { gaiolaPorLacos } from './gaiola-por-lacos.js';
@@ -252,12 +254,15 @@ describe('solidoPelasVistas', () => {
     expect(lado.traseira).toMatchObject({ desvio: 20, ok: false });
     expect(lado.frente).toMatchObject({ desvio: 0, ok: true });
     expect(r.falhas.some((f) => f.startsWith('lado.traseira: desvio de 20 mm'))).toBe(true);
-    /* a sombra com um canto do meio da tampa 3 mm acima (2,9 mm na normal da tampa inclinada): só a tampa reprova */
+    /* a sombra com um canto novo no meio da tampa, 3 mm acima (2,9 mm na normal da tampa inclinada): só a tampa reprova. A
+       sombra simplificada não tem canto no meio da tampa, e o canto entra entre as duas pontas dela */
     const s = solidoPelasVistas(gabinete());
     const torta = structuredClone(s.projecoes);
     const anel = torta.lado[0];
-    const i = anel.findIndex(([c, a]) => c > 300 && c < 600 && a > 560);
-    anel[i] = [anel[i][0], anel[i][1] + 3];
+    const i = anel.findIndex(([c, a]) => Math.abs(c - 650) < 1e-6 && Math.abs(a - 700) < 1e-6);
+    const j = anel.findIndex(([c, a]) => Math.abs(c) < 1e-6 && Math.abs(a - 550) < 1e-6);
+    expect(Math.abs(i - j) % (anel.length - 2)).toBe(1);
+    anel.splice(Math.max(i, j) === anel.length - 1 && Math.min(i, j) === 0 ? anel.length : Math.max(i, j), 0, [450, 550 + 150 * (450 / 650) + 3]);
     const t = fidelidadeDasVistas(GABINETE, torta);
     expect(t.falhas).toHaveLength(1);
     expect(t.falhas[0]).toMatch(/^lado\.tampa: desvio de 2\.9\d mm/);
@@ -271,5 +276,90 @@ describe('solidoPelasVistas', () => {
     longe.planta.trechos = Object.fromEntries(Object.entries(longe.planta.trechos).map(([k, pts]) => [k, pts.map(([l, c]) => [l, c + 5000])]));
     expect(() => solidoPelasVistas(longe)).toThrow('as três vistas não têm volume em comum');
     expect(() => solidoPelasVistas({ lado: GABINETE.lado, frente: GABINETE.frente })).toThrow('planta: esperado { trechos');
+  });
+});
+
+/* o canto de trás, à direita e no alto do gabinete, cortado pelo plano dos três pontos em que as arestas dele chegam; a ordem
+   é anti-horária vista de fora do canto */
+const CORTE = Object.freeze({ nome: 'cantoTD', pontos: { naTraseira: [190, 560, 800], noLado: [250, 700, 640], noTopo: [100, 700, 800] } });
+const doPlano = ({ pontos }) => {
+  const [p, q, r] = Object.values(pontos);
+  const u = q.map((c, k) => c - p[k]);
+  const w = r.map((c, k) => c - p[k]);
+  const n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
+  const t = Math.hypot(...n);
+  return (x) => (n[0] * (x[0] - p[0]) + n[1] * (x[1] - p[1]) + n[2] * (x[2] - p[2])) / t;
+};
+
+describe('solidoPelasVistas com cortes por plano', () => {
+  it('o canto cortado cai no plano: a face nova fica nele, leva o nome do corte, e nenhum vértice fica do lado de fora', () => {
+    const inteiro = solidoPelasVistas(gabinete());
+    const s = solidoPelasVistas({ ...gabinete(), cortes: [structuredClone(CORTE)] });
+    const fora = doPlano(CORTE);
+    /* o controle: sem o corte, o canto passa 35 mm do plano para fora */
+    expect(Math.max(...inteiro.vertices.map(fora))).toBeGreaterThan(30);
+    expect(s.fechado).toBe(true);
+    expect(s.arestasAbertas).toBe(0);
+    expect(s.semFace).toEqual([]);
+    expect(s.volume).toBeLessThan(inteiro.volume);
+    /* todo vértice do sólido, e não só os três pontos, fica do lado de dentro do plano */
+    for (const v of s.vertices) expect(fora(v)).toBeLessThan(0.02);
+    const cortadas = s.faces.filter((f) => f.nomes.includes('corte.cantoTD'));
+    expect(cortadas).toHaveLength(1);
+    expect(cortadas[0].nomes).toEqual(['corte.cantoTD']);
+    expect(cortadas[0].area).toBeGreaterThan(1000);
+    const cantos = [...new Set(cortadas[0].triangulos.flatMap((t) => s.triangulos[t]))].map((k) => s.vertices[k]);
+    expect(cantos.length).toBeGreaterThanOrEqual(3);
+    for (const p of cantos) expect(Math.abs(fora(p))).toBeLessThan(0.02);
+    /* as outras faces continuam com o nome do trecho de vista */
+    expect(s.faces.filter((f) => f !== cortadas[0]).every((f) => f.nomes.every((n) => /^(lado|frente|planta)\./.test(n)))).toBe(true);
+    expect(s.areaPorTrecho['corte.cantoTD']).toBe(cortadas[0].area);
+  });
+
+  it('é determinístico com o corte, e o corte que não alcança o sólido vai a semFace', () => {
+    const com = () => solidoPelasVistas({ ...gabinete(), cortes: [structuredClone(CORTE)] });
+    expect(impressao(com())).toBe(impressao(com()));
+    const longe = { nome: 'longe', pontos: { a: [0, 5000, 0], b: [0, 5000, 100], c: [100, 5000, 0] } };
+    const s = solidoPelasVistas({ ...gabinete(), cortes: [longe] });
+    expect(s.semFace).toEqual(['corte.longe']);
+    const inteiro = solidoPelasVistas(gabinete());
+    expect(s.volume).toBeCloseTo(inteiro.volume, 0);
+    expect(s.faces.map((f) => f.nomes)).toEqual(inteiro.faces.map((f) => f.nomes));
+  });
+
+  it('recusa com a medida o corte de pontos numa reta, o nome repetido e o plano que tira o sólido inteiro', () => {
+    const reta = { nome: 'torto', pontos: { a: [0, 0, 0], b: [100, 100, 100], c: [200, 200, 200.0001] } };
+    expect(() => solidoPelasVistas({ ...gabinete(), cortes: [reta] })).toThrow(/^solidoPelasVistas: corte torto: os pontos a, b, c estão numa reta \(o triângulo deles tem altura de 0 mm, até 0,001\)/);
+    expect(() => solidoPelasVistas({ ...gabinete(), cortes: [{ nome: 'dois', pontos: { a: [0, 0, 0], b: [1, 0, 0] } }] })).toThrow('corte dois: esperados três pontos nomeados');
+    expect(() => solidoPelasVistas({ ...gabinete(), cortes: [CORTE, CORTE] })).toThrow('o nome cantoTD já foi usado');
+    const tudo = { nome: 'tudo', pontos: { a: [0, 5000, 0], b: [100, 5000, 0], c: [0, 5000, 100] } };
+    expect(() => solidoPelasVistas({ ...gabinete(), cortes: [tudo] })).toThrow('corte tudo: o plano de a, b, c tira o sólido inteiro');
+  });
+});
+
+/* um bloco com uma fenda transversal: a frente estreita a lateral a 10 mm numa faixa de altura, e a planta a começa em 20 mm numa
+   faixa do comprimento; onde as duas faixas se cruzam o sólido não tem lateral, e a sombra de lado ganha um furo da altura da faixa */
+const fenda = (largura) => ({
+  lado: { trechos: { base: [[0, 0], [100, 0]], fundo: [[100, 0], [100, 100]], topo: [[100, 100], [0, 100]], frente: [[0, 100], [0, 0]] } },
+  frente: { trechos: { base: [[0, 0], [30, 0]], lado: [[30, 0], [30, 50]], fendaBaixo: [[30, 50], [10, 50]], fendaFundo: [[10, 50], [10, 50 + largura]],
+    fendaCima: [[10, 50 + largura], [30, 50 + largura]], ladoAlto: [[30, 50 + largura], [30, 100]], topo: [[30, 100], [0, 100]], outro: [[0, 100], [0, 0]] } },
+  planta: { trechos: { frente: [[0, 0], [30, 0]], lado: [[30, 0], [30, 100]], fundo: [[30, 100], [0, 100]], outroAlto: [[0, 100], [0, 60]],
+    recuoAlto: [[0, 60], [20, 60]], recuo: [[20, 60], [20, 40]], recuoBaixo: [[20, 40], [0, 40]], outro: [[0, 40], [0, 0]] } },
+});
+
+describe('solidoPelasVistas: a sombra simplificada', () => {
+  it('a fenda de 0,008 mm, duas faces na mesma reta da vista de lado, não deixa anel na sombra; a de 2 mm deixa o furo', () => {
+    const fina = solidoPelasVistas(fenda(0.008));
+    expect(fina.fechado).toBe(true);
+    /* a fenda está no sólido: há vértices nas duas alturas dela */
+    const alturas = new Set(fina.vertices.map((v) => v[1]));
+    expect(alturas.has(50) && alturas.has(50.008)).toBe(true);
+    expect(fina.projecoes.lado).toEqual([[[100, 100], [0, 100], [0, 0], [100, 0]]]);
+    /* o controle: com 2 mm o furo é forma, e fica como segundo anel, de 20 por 2 mm */
+    const larga = solidoPelasVistas(fenda(2));
+    expect(larga.projecoes.lado).toHaveLength(2);
+    const furo = larga.projecoes.lado.find((anel) => anel.length === 4 && anel.every(([c]) => c >= 40 && c <= 60));
+    expect(furo.map(([, a]) => a).sort((a, b) => a - b)).toEqual([50, 50, 52, 52]);
+    for (const v of ['frente', 'planta']) expect(fina.projecoes[v]).toHaveLength(1);
   });
 });
