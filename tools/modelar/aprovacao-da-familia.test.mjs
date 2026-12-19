@@ -496,7 +496,12 @@ describe('a aprovação por perfis', () => {
     cano: { descricao: 'cano de parede fina', motivo: 'o cano longo de parede fina, perto do diâmetro médio', parametros: { diametro: 60, comprimento: 300, parede: 2 } },
   };
   const PELOS_CANTOS = definirFamilia({ contrato, composicoes: COMPOSICOES_DO_TUBO, derivar: derivarDoTubo });
-  const POR_PERFIS = definirFamilia({ contrato: { ...contrato, aprovacao: 'por-perfis' }, composicoes: COMPOSICOES_DO_TUBO, derivar: derivarDoTubo });
+  /* por perfis, a faixa estreita até o extremo que algum perfil constrói: comprimento 30 (a barra) e parede 15 (o cano); com 20 e 40
+     nenhuma sonda construía o extremo, e a aprovação reprova (extremo-nunca-construido) */
+  const faixasDosPerfis = structuredClone(contrato);
+  faixasDosPerfis.parametros.comprimento.minimo = 30;
+  faixasDosPerfis.parametros.parede.maximo = 15;
+  const POR_PERFIS = definirFamilia({ contrato: { ...faixasDosPerfis, aprovacao: 'por-perfis' }, composicoes: COMPOSICOES_DO_TUBO, derivar: derivarDoTubo });
 
   it('troca os cantos pelo ponto médio e varre a partir de cada perfil cada parâmetro numérico, também o que não é milímetro', () => {
     expect(nomesDosPontos(PELOS_CANTOS.contrato)).toEqual(['minimo', 'medio', 'maximo']);
@@ -505,9 +510,9 @@ describe('a aprovação por perfis', () => {
     /* pelos cantos a escala só leva o milímetro; por perfis, também a contagem `lados` */
     expect(escalasDosPerfis(PELOS_CANTOS.contrato).map(({ rotulo }) => rotulo).filter((r) => r.startsWith('cano'))).toEqual(['cano: comprimento=20', 'cano: comprimento=500', 'cano: diametro=10', 'cano: diametro=200', 'cano: parede=0', 'cano: parede=40']);
     const escalas = escalasDosPerfis(POR_PERFIS.contrato);
-    expect(escalas.map(({ rotulo }) => rotulo).filter((r) => r.startsWith('cano'))).toEqual(['cano: comprimento=20', 'cano: comprimento=500', 'cano: diametro=10', 'cano: diametro=200', 'cano: lados=8', 'cano: lados=64', 'cano: parede=0', 'cano: parede=40']);
+    expect(escalas.map(({ rotulo }) => rotulo).filter((r) => r.startsWith('cano'))).toEqual(['cano: comprimento=30', 'cano: comprimento=500', 'cano: diametro=10', 'cano: diametro=200', 'cano: lados=8', 'cano: lados=64', 'cano: parede=0', 'cano: parede=15']);
     expect(escalas.find(({ rotulo }) => rotulo === 'cano: lados=64').parametros).toEqual({ comprimento: 300, diametro: 60, lados: 64, parede: 2 });
-    expect(medicoesDaAprovacao(POR_PERFIS.contrato).map(({ rotulo }) => rotulo).slice(0, 2)).toEqual(['medio', 'comprimento=20']);
+    expect(medicoesDaAprovacao(POR_PERFIS.contrato).map(({ rotulo }) => rotulo).slice(0, 2)).toEqual(['medio', 'comprimento=30']);
   });
 
   it('o canto máximo recusado reprova a família pelos cantos, e a mesma família por perfis é aprovada, com as recusas declaradas como resposta', () => {
@@ -519,8 +524,7 @@ describe('a aprovação por perfis', () => {
     expect(Object.keys(porPerfis.pontos)).toEqual(['medio']);
     expect(porPerfis.escalas).toHaveLength(16);
     expect(porPerfis.escalas.filter(({ estado }) => estado === 'recusa-declarada').map(({ rotulo, restricao }) => `${rotulo}:${restricao}`)).toEqual([
-      'barra: comprimento=20:mais-comprido-que-largo', 'barra: diametro=200:mais-comprido-que-largo', 'barra: parede=40:parede-nao-fecha-o-furo',
-      'cano: comprimento=20:mais-comprido-que-largo', 'cano: parede=40:parede-nao-fecha-o-furo',
+      'barra: diametro=200:mais-comprido-que-largo', 'barra: parede=15:parede-nao-fecha-o-furo', 'cano: comprimento=30:mais-comprido-que-largo',
     ]);
     const gravada = lerAprovacao(pasta).mecanica;
     expect(Object.keys(gravada.pontos)).toEqual(['medio']);
@@ -582,5 +586,52 @@ describe('a extensão que a família traz', () => {
     expect(registro.registroOperacoes.resolver('prismaTriangular')).toBeTruthy();
     const casca = { manifesto: EXTENSOES_NATIVAS[0].manifesto, implementacao: EXTENSOES_NATIVAS[0].implementacao };
     expect(() => criarRegistroDeFamilias({ familias: [definirFamilia({ contrato, composicoes: [composicao], derivar, extensoes: [PRISMA, casca] })] })).toThrow(/'casca' já vem de as extensões nativas/);
+  });
+});
+
+/* Revisão adversarial (2026-12-19). Os dois casos descrevem o que se espera e FALHAM no código de 161066dc3. */
+describe('a aprovação por perfis e a extensão da família sob ataque (revisão adversarial)', () => {
+  it('o extremo da faixa recusado a partir do padrão e de todos os perfis reprova a aprovação por perfis: ninguém o construiu', () => {
+    const contrato = structuredClone(TUBO_DE_PROVA.contrato);
+    contrato.perfis = {
+      barra: { descricao: 'barra maciça curta', motivo: 'o menor corpo maciço que a família faz', parametros: { diametro: 30, comprimento: 90, parede: 0 } },
+      cano: { descricao: 'cano de parede fina', motivo: 'o cano longo de parede fina', parametros: { diametro: 60, comprimento: 300, parede: 2 } },
+    };
+    contrato.aprovacao = 'por-perfis';
+    const familia = definirFamilia({ contrato, composicoes: COMPOSICOES_DO_TUBO, derivar: derivarDoTubo });
+    const resultado = aprovarFamilia(familia, { gravar: false });
+    /* parede=40 é recusada no padrão, na barra e no cano (parede-nao-fecha-o-furo): metade da faixa de parede nunca virou sólido */
+    const noMaximoDaParede = [...resultado.varredura, ...resultado.escalas].filter(({ parametro, extremo }) => parametro === 'parede' && extremo === 'maximo');
+    expect(noMaximoDaParede.map(({ estado }) => estado)).toEqual(['recusa-declarada', 'recusa-declarada', 'recusa-declarada']);
+    expect(resultado.aprovada).toBe(false);
+    /* a reprovação diz cada extremo e as restrições: também o comprimento 20, mais curto que o diâmetro do padrão e dos dois perfis;
+       o diâmetro 200, recusado no padrão e na barra, o cano constrói */
+    expect(resultado.problemas.map(({ ponto, codigo }) => `${ponto}:${codigo}`)).toEqual(['comprimento=20:extremo-nunca-construido', 'parede=40:extremo-nunca-construido']);
+    expect(resultado.problemas[1].mensagem).toMatch(/o máximo de parede, 40, é recusado no padrão e em todos os 2 perfis \('parede-nao-fecha-o-furo'\); estreite a faixa de parede/);
+  }, 60_000);
+
+  it('a extensão de família com o id de módulo de outra extensão é recusada, e não troca a outra em silêncio', () => {
+    const contrato = { ...structuredClone(TUBO_DE_PROVA.contrato), id: 'prisma-de-prova', restricoes: [] };
+    const composicao = {
+      formato: 'mecanifica.composicao-procedural@1', id: 'prova.prisma', versao: '1.0.0',
+      parametros: { raio: { tipo: 'numero' }, altura: { tipo: 'numero' } }, artefatos: { entra: [], sai: ['mecanifica.malha-poligonal@1', 'mecanifica.parte@1'] },
+      nos: [
+        { id: 'prisma', operacao: 'prismaTriangular', argumentos: { raio: { parametro: 'raio' }, altura: { parametro: 'altura' } } },
+        { id: 'parte', operacao: 'parte', argumentos: { nome: 'corpo', sel: { tudo: true } } },
+      ],
+    };
+    const derivar = ({ diametro, comprimento }) => ({ composicao: 'prova.prisma', argumentos: { raio: diametro / 2000, altura: comprimento / 1000 } });
+    /* o prisma com o id de módulo da casca nativa: a operação tem nome livre, e a casca some do registro */
+    const comIdDaCasca = { manifesto: { ...MANIFESTO_DO_PRISMA, id: EXTENSOES_NATIVAS[0].manifesto.id }, implementacao: implementarPrisma };
+    const familia = definirFamilia({ contrato, composicoes: [composicao], derivar, extensoes: [comIdDaCasca] });
+    let registro = null;
+    try { registro = criarRegistroDeFamilias({ familias: [familia] }); } catch { /* a recusa é o que se espera */ }
+    if (registro) expect(registro.registroOperacoes.resolver(EXTENSOES_NATIVAS[0].manifesto.operacao.nome)).toBeTruthy();
+    expect(() => criarRegistroDeFamilias({ familias: [familia] })).toThrow(new RegExp(`família 'prisma-de-prova': extensoes\\.manifesto\\.id recebeu "${EXTENSOES_NATIVAS[0].manifesto.id.replace(/\./g, '\\.')}"; aceito: id de módulo livre; .* já é o módulo de as extensões nativas`));
+    /* duas famílias com o mesmo id de módulo: a segunda é recusada, dizendo a primeira */
+    const outra = definirFamilia({ contrato: { ...contrato, id: 'prisma-de-prova-dois' }, composicoes: [{ ...composicao, id: 'prova.prisma-dois' }], derivar: () => ({ composicao: 'prova.prisma-dois', argumentos: {} }),
+      extensoes: [{ manifesto: { ...MANIFESTO_DO_PRISMA, operacao: { ...MANIFESTO_DO_PRISMA.operacao, nome: 'prismaTriangularDois' } }, implementacao: implementarPrisma }] });
+    const primeira = definirFamilia({ contrato, composicoes: [composicao], derivar, extensoes: [{ manifesto: MANIFESTO_DO_PRISMA, implementacao: implementarPrisma }] });
+    expect(() => criarRegistroDeFamilias({ familias: [primeira, outra] })).toThrow(/família 'prisma-de-prova-dois': extensoes\.manifesto\.id recebeu .*já é o módulo de a família 'prisma-de-prova'/);
   });
 });

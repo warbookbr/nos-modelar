@@ -61,16 +61,21 @@ export const FAMILIAS = Object.freeze([RODA_PNEU, DOBRADICA, CILINDRO_HIDRAULICO
 /**
  * As extensões que um registro de famílias põe no registro de operações: as quatro nativas e, depois, as que cada família traz
  * (`definirFamilia({ extensoes })`), na ordem da lista. A operação de uma família que repete o nome de outra é recusada, dizendo as
- * duas.
+ * duas, e também o `manifesto.id` repetido ou igual ao de um módulo nativo: no registro de operações o id do módulo é a chave, e o
+ * segundo trocaria o primeiro em silêncio.
  */
 export function extensoesDasFamilias(familias) {
   const extensoes = [...EXTENSOES_NATIVAS];
   const dono = new Map(EXTENSOES_NATIVAS.map(({ manifesto }) => [manifesto.operacao.nome, 'as extensões nativas']));
+  const donoDoId = new Map(EXTENSOES_NATIVAS.map(({ manifesto }) => [manifesto.id, 'as extensões nativas']));
   for (const familia of familias) {
     for (const extensao of familia.extensoes ?? []) {
       const nome = extensao.manifesto.operacao.nome;
+      const id = extensao.manifesto.id;
       if (dono.has(nome)) throw new ErroFamilia({ familia: familia.contrato.id, campo: 'extensoes', valor: nome, aceito: `operação de nome livre; '${nome}' já vem de ${dono.get(nome)}` });
+      if (donoDoId.has(id)) throw new ErroFamilia({ familia: familia.contrato.id, campo: 'extensoes.manifesto.id', valor: id, aceito: `id de módulo livre; '${id}' já é o módulo de ${donoDoId.get(id)}` });
       dono.set(nome, `a família '${familia.contrato.id}'`);
+      donoDoId.set(id, `a família '${familia.contrato.id}'`);
       extensoes.push(extensao);
     }
   }

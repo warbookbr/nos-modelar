@@ -8,14 +8,14 @@ São 27, todos com nome do esqueleto da prancha. Razão quer dizer fração de o
 
 | Camada | Parâmetro | Unidade | Faixa | Carro de base |
 | --- | --- | --- | --- | --- |
-| esqueleto | comprimento | mm | 2.400 a 5.600 | 4.120 |
+| esqueleto | comprimento | mm | 2.490 a 5.600 | 4.120 |
 | esqueleto | largura, nas portas e sem ombro | mm | 1.300 a 2.100 | 1.650 |
 | esqueleto | altura | mm | 1.100 a 2.100 | 1.420 |
 | esqueleto | entreEixos | razão do comprimento | 0,50 a 0,72 | 0,617 |
 | esqueleto | balancoDianteiro | razão do comprimento | 0,12 a 0,26 | 0,177 |
-| esqueleto | diametroPneu | razão da altura | 0,34 a 0,60 | 0,437 |
+| esqueleto | diametroPneu | razão da altura | 0,34 a 0,55 | 0,437 |
 | esqueleto | larguraPneu | razão do diâmetro | 0,25 a 0,50 | 0,331 |
-| esqueleto | recuoDaRoda | mm | −40 a 80 | 20 |
+| esqueleto | recuoDaRoda | mm | 0 a 80 | 20 |
 | esqueleto | alturaDaSoleira | razão do raio do pneu | 0,5 a 1,2 | 0,726 |
 | esqueleto | alturaDaCintura | razão da altura | 0,50 a 0,72 | 0,641 |
 | esqueleto | folgaDoArco | razão do raio do pneu | 0,06 a 0,25 | 0,161 |
@@ -27,14 +27,16 @@ São 27, todos com nome do esqueleto da prancha. Razão quer dizer fração de o
 | corpo | afunilamentoDaTraseira, na planta | razão da largura | 0 a 0,15 | 0,05 |
 | estufa | baseDoParaBrisa, atrás do eixo dianteiro | razão do entre-eixos | −0,15 a 0,35 | 0,138 |
 | estufa | inclinacaoDoParaBrisa, da vertical | graus | 15 a 65 | 52 |
-| estufa | comprimentoDoTeto | razão do comprimento | 0,15 a 0,50 | 0,297 |
+| estufa | comprimentoDoTeto | razão do comprimento | 0,15 a 0,44 | 0,297 |
 | estufa | faceCentralDoTeto | razão do teto | 0 a 0,8 | 0,491 |
-| estufa | picoDoTeto, acima das bordas | mm | 0 a 60 | 30 |
-| estufa | fimDaEstufa, em relação ao eixo traseiro | razão do entre-eixos | −0,30 a 0,30 | −0,031 |
+| estufa | picoDoTeto, acima das bordas | mm | 5 a 60 | 30 |
+| estufa | fimDaEstufa, em relação ao eixo traseiro | razão do entre-eixos | −0,30 a 0,21 | −0,031 |
 | estufa | afunilamentoDaEstufa, por lado | mm | 0 a 200 | 175 |
 | estufa | moldura da janela | mm | 30 a 120 | 40 |
 | ombro | salienciaDoOmbro | mm | 0 a 140 | 60 |
 | ombro | alturaDoOmbro, do topo do arco à cintura | razão | 0 a 1 | 0,333 |
+
+Seis faixas foram estreitadas em 2026-12-19, depois da revisão adversarial, porque a aprovação por perfis passou a reprovar o extremo que nenhuma sonda constrói e esses extremos eram recusados a partir do padrão e de todos os cinco perfis: o recuoDaRoda começa em 0 porque a restrição `pneu-dentro-da-lataria` (recuoDaRoda ≥ 0) recusava toda a metade negativa; o comprimento começa em 2.490, o menor que o padrão constrói sem o arco dianteiro chegar a 80 mm da frente; o diametroPneu acaba em 0,55, o maior que o perfil grande constrói sem o arco passar da cintura; o comprimentoDoTeto acaba em 0,44 e o fimDaEstufa em 0,21, os maiores que o perfil alto constrói com o teto antes do vidro traseiro; e o picoDoTeto começa em 5 mm, o menor que o perfil baixo constrói sem o plano do canto do teto comer o chanfro (`canto-do-teto-nao-come-o-chanfro`). Estreitar foi preferido a declarar perfil novo, porque perfil é forma que a pessoa assina.
 
 Derivados, nunca digitados: o balanço traseiro, a bitola, o raio do arco, a inclinação do vidro traseiro, a extensão do ombro, o recorte da porta em volta do ombro (raio do ombro mais a folga) e o fim do retorno do para-choque. As folgas de 20 mm do ombro à porta e ao para-choque e a largura da moldura são regras, conferidas como folga e largura declaradas (abaixo).
 

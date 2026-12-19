@@ -281,9 +281,9 @@ describe('solidoPelasVistas', () => {
 
 /* o canto de trás, à direita e no alto do gabinete, cortado pelo plano dos três pontos em que as arestas dele chegam; a ordem
    é anti-horária vista de fora do canto */
-const CORTE = Object.freeze({ nome: 'cantoTD', pontos: { naTraseira: [190, 560, 800], noLado: [250, 700, 640], noTopo: [100, 700, 800] } });
+const CORTE = Object.freeze({ nome: 'cantoTD', pontos: [['naTraseira', [190, 560, 800]], ['noLado', [250, 700, 640]], ['noTopo', [100, 700, 800]]] });
 const doPlano = ({ pontos }) => {
-  const [p, q, r] = Object.values(pontos);
+  const [p, q, r] = pontos.map(([, ponto]) => ponto);
   const u = q.map((c, k) => c - p[k]);
   const w = r.map((c, k) => c - p[k]);
   const n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
@@ -319,7 +319,7 @@ describe('solidoPelasVistas com cortes por plano', () => {
   it('é determinístico com o corte, e o corte que não alcança o sólido vai a semFace', () => {
     const com = () => solidoPelasVistas({ ...gabinete(), cortes: [structuredClone(CORTE)] });
     expect(impressao(com())).toBe(impressao(com()));
-    const longe = { nome: 'longe', pontos: { a: [0, 5000, 0], b: [0, 5000, 100], c: [100, 5000, 0] } };
+    const longe = { nome: 'longe', pontos: [['a', [0, 5000, 0]], ['b', [0, 5000, 100]], ['c', [100, 5000, 0]]] };
     const s = solidoPelasVistas({ ...gabinete(), cortes: [longe] });
     expect(s.semFace).toEqual(['corte.longe']);
     const inteiro = solidoPelasVistas(gabinete());
@@ -328,12 +328,31 @@ describe('solidoPelasVistas com cortes por plano', () => {
   });
 
   it('recusa com a medida o corte de pontos numa reta, o nome repetido e o plano que tira o sólido inteiro', () => {
-    const reta = { nome: 'torto', pontos: { a: [0, 0, 0], b: [100, 100, 100], c: [200, 200, 200.0001] } };
+    const reta = { nome: 'torto', pontos: [['a', [0, 0, 0]], ['b', [100, 100, 100]], ['c', [200, 200, 200.0001]]] };
     expect(() => solidoPelasVistas({ ...gabinete(), cortes: [reta] })).toThrow(/^solidoPelasVistas: corte torto: os pontos a, b, c estão numa reta \(o triângulo deles tem altura de 0 mm, até 0,001\)/);
-    expect(() => solidoPelasVistas({ ...gabinete(), cortes: [{ nome: 'dois', pontos: { a: [0, 0, 0], b: [1, 0, 0] } }] })).toThrow('corte dois: esperados três pontos nomeados');
+    expect(() => solidoPelasVistas({ ...gabinete(), cortes: [{ nome: 'dois', pontos: [['a', [0, 0, 0]], ['b', [1, 0, 0]]] }] })).toThrow('corte dois: esperados três pontos nomeados');
     expect(() => solidoPelasVistas({ ...gabinete(), cortes: [CORTE, CORTE] })).toThrow('o nome cantoTD já foi usado');
-    const tudo = { nome: 'tudo', pontos: { a: [0, 5000, 0], b: [100, 5000, 0], c: [0, 5000, 100] } };
+    const tudo = { nome: 'tudo', pontos: [['a', [0, 5000, 0]], ['b', [100, 5000, 0]], ['c', [0, 5000, 100]]] };
     expect(() => solidoPelasVistas({ ...gabinete(), cortes: [tudo] })).toThrow('corte tudo: o plano de a, b, c tira o sólido inteiro');
+  });
+
+  it('recusa o nome com ponto, o ponto repetido e os pontos fora da lista de pares', () => {
+    const [p, q, r] = CORTE.pontos;
+    expect(() => solidoPelasVistas({ ...gabinete(), cortes: [{ ...CORTE, nome: 'canto.td' }] })).toThrow(/cortes\[0\]: esperado um nome de texto sem ponto/);
+    expect(() => solidoPelasVistas({ ...gabinete(), cortes: [{ ...CORTE, pontos: [['na.traseira', p[1]], q, r] }] })).toThrow('corte cantoTD: o ponto "na.traseira" precisa de nome de texto sem ponto');
+    expect(() => solidoPelasVistas({ ...gabinete(), cortes: [{ ...CORTE, pontos: [p, ['naTraseira', q[1]], r] }] })).toThrow('o nome de ponto naTraseira aparece duas vezes');
+    expect(() => solidoPelasVistas({ ...gabinete(), cortes: [{ ...CORTE, pontos: Object.fromEntries(CORTE.pontos) }] })).toThrow('corte cantoTD: esperados três pontos nomeados, na ordem do sentido');
+  });
+
+  it('o corte que deixa sem face um trecho que tinha face é recusado dizendo o corte e o trecho; o de um corte anterior também', () => {
+    /* o controle: no sentido certo nada perde face */
+    expect(solidoPelasVistas({ ...gabinete(), cortes: [structuredClone(CORTE)] }).semFace).toEqual([]);
+    const [p, q, r] = CORTE.pontos;
+    expect(() => solidoPelasVistas({ ...gabinete(), cortes: [{ ...CORTE, pontos: [p, r, q] }] }))
+      .toThrow(/^solidoPelasVistas: corte cantoTD: o plano de naTraseira, noTopo, noLado deixa sem face o trecho [a-z]+\.[A-Za-z]+ \([\d,]+ mm² antes do corte\).* confira o sentido dos pontos/);
+    /* o segundo corte, paralelo ao primeiro e mais para dentro, leva a face inteira do primeiro */
+    const dentro = { nome: 'maisDentro', pontos: CORTE.pontos.map(([nome, [x, y, z]]) => [nome, [x - 40, y - 40, z - 40]]) };
+    expect(() => solidoPelasVistas({ ...gabinete(), cortes: [structuredClone(CORTE), dentro] })).toThrow(/corte maisDentro: .*deixa sem face o trecho corte\.cantoTD/);
   });
 });
 
@@ -361,5 +380,34 @@ describe('solidoPelasVistas: a sombra simplificada', () => {
     const furo = larga.projecoes.lado.find((anel) => anel.length === 4 && anel.every(([c]) => c >= 40 && c <= 60));
     expect(furo.map(([, a]) => a).sort((a, b) => a - b)).toEqual([50, 50, 52, 52]);
     for (const v of ['frente', 'planta']) expect(fina.projecoes[v]).toHaveLength(1);
+  });
+});
+
+/* Revisão adversarial dos cortes (2026-12-19). Os três casos abaixo descrevem o comportamento que se espera e FALHAM no código de
+   8a063e1b1: o corte com os pontos ao contrário é aceito e devolve o canto no lugar da caixa, e a ordem das chaves, que carrega o
+   sentido, muda quando o nome dos pontos é número. */
+describe('solidoPelasVistas: o corte com o sentido trocado (revisão adversarial)', () => {
+  const caixa = (cortes) => solidoPelasVistas({
+    lado: { trechos: { base: [[0, 0], [800, 0]], fundo: [[800, 0], [800, 700]], tampa: [[800, 700], [0, 700]], frente: [[0, 700], [0, 0]] } },
+    frente: { trechos: { base: [[-250, 0], [250, 0]], dir: [[250, 0], [250, 700]], tampa: [[250, 700], [-250, 700]], esq: [[-250, 700], [-250, 0]] } },
+    planta: { trechos: { frente: [[-250, 0], [250, 0]], dir: [[250, 0], [250, 800]], fundo: [[250, 800], [-250, 800]], esq: [[-250, 800], [-250, 0]] } },
+    cortes,
+  });
+  /* o canto de cima, do lado direito e do fundo, a 100 mm de cada aresta: a normal de (naTampa, noLado, noFundo) aponta para fora */
+  const [naTampa, noLado, noFundo] = [[150, 700, 800], [250, 600, 800], [250, 700, 700]];
+
+  it('o controle: no sentido certo o corte tira só o canto, e as seis faces da caixa seguem com face', () => {
+    const s = caixa([{ nome: 'canto', pontos: [['naTampa', naTampa], ['noLado', noLado], ['noFundo', noFundo]] }]);
+    expect(s.volume / 1e6).toBeCloseTo(280 - 1 / 6, 3);
+    expect(s.semFace).toEqual([]);
+  });
+
+  it('os pontos ao contrário, que deixam 0,06% do sólido e seis trechos sem face, são recusados dizendo o sentido', () => {
+    expect(() => caixa([{ nome: 'canto', pontos: [['naTampa', naTampa], ['noFundo', noFundo], ['noLado', noLado]] }])).toThrow(/sentido/);
+  });
+
+  it('o sentido não depende de o nome do ponto ser número: as chaves 10, 9 e 8 valem na ordem escrita', () => {
+    const s = caixa([{ nome: 'canto', pontos: [['10', naTampa], ['9', noLado], ['8', noFundo]] }]);
+    expect(s.volume / 1e6).toBeCloseTo(280 - 1 / 6, 3);
   });
 });

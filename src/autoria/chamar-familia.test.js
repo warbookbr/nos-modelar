@@ -179,15 +179,62 @@ describe('chamar com o valor que serve', () => {
     let erro;
     try { chamar(familia, 'corpo', { parede: 30, comprimento: 500, diametro: 100 }); } catch (e) { erro = e; }
     expect(erro.servem).toEqual({ comprimento: null });
-    expect(erro.message).toMatch(/comprimento nenhum na faixa \[20, 500\] \(veio 500\)/);
+    expect(erro.message).toMatch(/comprimento nenhum achado em 202 amostras da faixa \[20, 500\] \(veio 500\)/);
     const sem = recusa(TUBO_DE_PROVA, 'corpo', { parede: 25, diametro: 50 });
     expect(sem).not.toMatch(/o valor que serve/);
     expect(definirFamilia({ contrato: contrato(), composicoes: COMPOSICOES, derivar }).contrato.restricoes.some((r) => r.ajustar)).toBe(false);
+  });
+
+  it('o valor que serve só à restrição recusada e cai em outra não é dito: a recusa diz que nenhum serve a todas, e onde ele cai', () => {
+    const c = contrato();
+    c.restricoes.push({ id: 'parede-pelo-comprimento', expressao: 'parede * 20 <= comprimento', motivo: 'a parede passa de um vigésimo do comprimento', ajustar: ['comprimento'] });
+    c.restricoes.push({ id: 'comprimento-curto', expressao: 'comprimento <= 300', motivo: 'o corpo cabe na caixa de 300 mm' });
+    const familia = definirFamilia({ contrato: c, composicoes: COMPOSICOES, derivar });
+    let erro;
+    try { chamar(familia, 'corpo', { parede: 20, comprimento: 120, diametro: 100 }); } catch (e) { erro = e; }
+    expect(erro.restricao).toBe('parede-pelo-comprimento');
+    expect(erro.servem).toEqual({ comprimento: null });
+    expect(erro.message).toMatch(/comprimento nenhum que sirva a todas as restrições achado em \d+ amostras da faixa \[20, 500\] \(veio 120\): o mais perto que serve a esta, 400, cai em 'comprimento-curto'/);
+    /* o controle: sem a caixa, o valor que serve é dito e aceito */
+    const livre = comAjuste(['comprimento']);
+    try { chamar(livre, 'corpo', { parede: 20, comprimento: 120, diametro: 100 }); } catch (e) { erro = e; }
+    expect(erro.servem).toEqual({ comprimento: 400 });
   });
 
   it('a leitura recusa ajustar com parâmetro que a conta não cita, vazio ou repetido', () => {
     expect(() => comAjuste(['lados'])).toThrow(/ajustar\[0\] recebeu "lados"; aceito: parâmetro numérico que a expressão cita: comprimento, parede/);
     expect(() => comAjuste([])).toThrow(/ajustar recebeu \[\]; aceito: lista não vazia/);
     expect(() => comAjuste(['parede', 'parede'])).toThrow(/ajustar\[1\] recebeu "parede"; aceito: parâmetro que ainda não foi listado/);
+  });
+});
+
+/* Revisão adversarial do valor que serve (2026-12-19). Os dois casos FALHAM no código de 161066dc3: a faixa é amostrada em 200
+   passos, e o que serve entre duas amostras não é visto. */
+describe('o valor que serve entre duas amostras da faixa (revisão adversarial)', () => {
+  it('a faixa estreita que serve, de 1 mm numa faixa de 480, é achada, e a recusa não diz que nenhum valor serve', () => {
+    const c = contrato();
+    c.restricoes.push({ id: 'comprimento-da-bitola', expressao: 'abs(comprimento - 124.4) <= 0.5', motivo: 'o corpo só entra na bitola de 124,4 mm', ajustar: ['comprimento'] });
+    c.parametros.comprimento.padrao = 124.4;
+    c.parametros.comprimento.medio = 124.4;
+    const familia = definirFamilia({ contrato: c, composicoes: COMPOSICOES, derivar });
+    expect(() => chamar(familia, 'corpo', { comprimento: 124.9 })).not.toThrow();
+    let erro;
+    try { chamar(familia, 'corpo', { comprimento: 300 }); } catch (e) { erro = e; }
+    expect(erro.restricao).toBe('comprimento-da-bitola');
+    expect(erro.servem.comprimento).not.toBeNull();
+    expect(erro.servem.comprimento).toBeCloseTo(124.9, 6);
+  });
+
+  it('o inteiro de faixa maior que 200 recebe o inteiro mais perto que serve, e não a amostra seguinte', () => {
+    const c = contrato();
+    c.parametros.lados.maximo = 5000;
+    c.restricoes.push({ id: 'lados-de-sobra', expressao: 'lados >= 1003', motivo: 'o corpo pede ao menos 1003 lados', ajustar: ['lados'] });
+    c.parametros.lados.padrao = 2000;
+    c.parametros.lados.medio = 2000;
+    const familia = definirFamilia({ contrato: c, composicoes: COMPOSICOES, derivar });
+    let erro;
+    try { chamar(familia, 'corpo', { lados: 10 }); } catch (e) { erro = e; }
+    expect(erro.restricao).toBe('lados-de-sobra');
+    expect(erro.servem).toEqual({ lados: 1003 });
   });
 });

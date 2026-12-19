@@ -37,7 +37,7 @@
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60
         },
-        "hash": "sha256:f09f0d3e26a2d472776184cc5f12c12203a4cb01673ad7936407a2ff54895d4f",
+        "hash": "sha256:4fb8a86197b3ec98ea9072d7ca1df0b66f9e228c72132cb96fe5e9f05e224d9a",
         "medidas": []
       }
     },
@@ -53,16 +53,8 @@
           "restricao": "teto-antes-do-vidro-traseiro"
         },
         {
-          "ponto": "comprimento=2400",
-          "restricao": "arco-dianteiro-longe-da-frente"
-        },
-        {
-          "ponto": "comprimentoDoTeto=0.5",
+          "ponto": "comprimentoDoTeto=0.44",
           "restricao": "teto-antes-do-vidro-traseiro"
-        },
-        {
-          "ponto": "diametroPneu=0.6",
-          "restricao": "topo-do-arco-abaixo-da-cintura"
         },
         {
           "ponto": "entreEixos=0.72",
@@ -73,12 +65,12 @@
           "restricao": "vidro-traseiro-antes-da-cauda"
         },
         {
-          "ponto": "fimDaEstufa=0.3",
+          "ponto": "fimDaEstufa=0.21",
           "restricao": "teto-antes-do-vidro-traseiro"
         },
         {
-          "ponto": "recuoDaRoda=-40",
-          "restricao": "pneu-dentro-da-lataria"
+          "ponto": "picoDoTeto=5",
+          "restricao": "canto-do-teto-nao-come-o-chanfro"
         }
       ]
     },
@@ -116,7 +108,7 @@
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60
         },
-        "hash": "sha256:522f363431650b847b0c4ee361a21f205af21239e57cf1cbc66d2b0361b7db36",
+        "hash": "sha256:19465dfa25052f09ace8e2405b038c34493695ed0c48fff3fae2c682ade3d5d5",
         "medidas": []
       },
       "baixo": {
@@ -151,7 +143,7 @@
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60
         },
-        "hash": "sha256:a37964c791c44b7e5d579ec39c4b9a03a5740ffd209885df975dcbf819f753a8",
+        "hash": "sha256:53d487c2f87be573c0704a7316f7b99940633619387173f3b25af3f1145d28c3",
         "medidas": []
       },
       "base": {
@@ -186,7 +178,7 @@
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60
         },
-        "hash": "sha256:f09f0d3e26a2d472776184cc5f12c12203a4cb01673ad7936407a2ff54895d4f",
+        "hash": "sha256:4fb8a86197b3ec98ea9072d7ca1df0b66f9e228c72132cb96fe5e9f05e224d9a",
         "medidas": []
       },
       "compacto": {
@@ -221,7 +213,7 @@
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60
         },
-        "hash": "sha256:865a0bac5d747bcc947a73a98ddfd1bf1e100b96124b5ebd7fdb8a75fce9a5f8",
+        "hash": "sha256:d8f92711619275e125f6db617a2a7c137a157ac59268849b33d609c1bb5b2e16",
         "medidas": []
       },
       "grande": {
@@ -256,7 +248,7 @@
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60
         },
-        "hash": "sha256:61b32bc236653c01effce5c57a1ab8bdba5ea83bac1922e65ac15b2f9dca8980",
+        "hash": "sha256:d1df5acd243e965c14721a91c92b571e83ae6a70483bd13f5085a5b2de151c6d",
         "medidas": []
       }
     },
@@ -264,15 +256,11 @@
       "sondas": 270,
       "recusasDeclaradas": [
         {
-          "ponto": "alto: comprimento=2400",
+          "ponto": "alto: comprimento=2490",
           "restricao": "arco-dianteiro-longe-da-frente"
         },
         {
-          "ponto": "alto: comprimentoDoTeto=0.5",
-          "restricao": "teto-antes-do-vidro-traseiro"
-        },
-        {
-          "ponto": "alto: diametroPneu=0.6",
+          "ponto": "alto: diametroPneu=0.55",
           "restricao": "topo-do-arco-abaixo-da-cintura"
         },
         {
@@ -284,16 +272,12 @@
           "restricao": "vidro-traseiro-antes-da-cauda"
         },
         {
-          "ponto": "alto: fimDaEstufa=0.3",
-          "restricao": "teto-antes-do-vidro-traseiro"
-        },
-        {
           "ponto": "alto: inclinacaoDoParaBrisa=65",
           "restricao": "teto-antes-do-vidro-traseiro"
         },
         {
-          "ponto": "alto: recuoDaRoda=-40",
-          "restricao": "pneu-dentro-da-lataria"
+          "ponto": "alto: picoDoTeto=5",
+          "restricao": "canto-do-teto-nao-come-o-chanfro"
         },
         {
           "ponto": "baixo: altura=2100",
@@ -308,15 +292,15 @@
           "restricao": "teto-antes-do-vidro-traseiro"
         },
         {
-          "ponto": "baixo: comprimento=2400",
+          "ponto": "baixo: comprimento=2490",
           "restricao": "teto-antes-do-vidro-traseiro"
         },
         {
-          "ponto": "baixo: comprimentoDoTeto=0.5",
+          "ponto": "baixo: comprimentoDoTeto=0.44",
           "restricao": "teto-antes-do-vidro-traseiro"
         },
         {
-          "ponto": "baixo: diametroPneu=0.6",
+          "ponto": "baixo: diametroPneu=0.55",
           "restricao": "topo-do-arco-abaixo-da-cintura"
         },
         {
@@ -328,16 +312,12 @@
           "restricao": "vidro-traseiro-antes-da-cauda"
         },
         {
-          "ponto": "baixo: fimDaEstufa=0.3",
+          "ponto": "baixo: fimDaEstufa=0.21",
           "restricao": "teto-antes-do-vidro-traseiro"
         },
         {
           "ponto": "baixo: folgaDoArco=0.25",
           "restricao": "topo-do-arco-abaixo-da-cintura"
-        },
-        {
-          "ponto": "baixo: recuoDaRoda=-40",
-          "restricao": "pneu-dentro-da-lataria"
         },
         {
           "ponto": "base: alturaDaCintura=0.5",
@@ -348,16 +328,8 @@
           "restricao": "teto-antes-do-vidro-traseiro"
         },
         {
-          "ponto": "base: comprimento=2400",
-          "restricao": "arco-dianteiro-longe-da-frente"
-        },
-        {
-          "ponto": "base: comprimentoDoTeto=0.5",
+          "ponto": "base: comprimentoDoTeto=0.44",
           "restricao": "teto-antes-do-vidro-traseiro"
-        },
-        {
-          "ponto": "base: diametroPneu=0.6",
-          "restricao": "topo-do-arco-abaixo-da-cintura"
         },
         {
           "ponto": "base: entreEixos=0.72",
@@ -368,12 +340,12 @@
           "restricao": "vidro-traseiro-antes-da-cauda"
         },
         {
-          "ponto": "base: fimDaEstufa=0.3",
+          "ponto": "base: fimDaEstufa=0.21",
           "restricao": "teto-antes-do-vidro-traseiro"
         },
         {
-          "ponto": "base: recuoDaRoda=-40",
-          "restricao": "pneu-dentro-da-lataria"
+          "ponto": "base: picoDoTeto=5",
+          "restricao": "canto-do-teto-nao-come-o-chanfro"
         },
         {
           "ponto": "compacto: altura=2100",
@@ -392,15 +364,15 @@
           "restricao": "teto-antes-do-vidro-traseiro"
         },
         {
-          "ponto": "compacto: comprimento=2400",
+          "ponto": "compacto: comprimento=2490",
           "restricao": "arco-traseiro-longe-da-traseira"
         },
         {
-          "ponto": "compacto: comprimentoDoTeto=0.5",
+          "ponto": "compacto: comprimentoDoTeto=0.44",
           "restricao": "teto-antes-do-vidro-traseiro"
         },
         {
-          "ponto": "compacto: diametroPneu=0.6",
+          "ponto": "compacto: diametroPneu=0.55",
           "restricao": "arco-traseiro-longe-da-traseira"
         },
         {
@@ -416,7 +388,7 @@
           "restricao": "vidro-traseiro-antes-da-cauda"
         },
         {
-          "ponto": "compacto: fimDaEstufa=0.3",
+          "ponto": "compacto: fimDaEstufa=0.21",
           "restricao": "teto-antes-do-vidro-traseiro"
         },
         {
@@ -424,32 +396,28 @@
           "restricao": "teto-antes-do-vidro-traseiro"
         },
         {
-          "ponto": "compacto: recuoDaRoda=-40",
-          "restricao": "pneu-dentro-da-lataria"
+          "ponto": "compacto: picoDoTeto=5",
+          "restricao": "canto-do-teto-nao-come-o-chanfro"
         },
         {
           "ponto": "grande: alturaDaCintura=0.5",
           "restricao": "topo-do-arco-abaixo-da-cintura"
         },
         {
-          "ponto": "grande: comprimento=2400",
+          "ponto": "grande: comprimento=2490",
           "restricao": "arco-dianteiro-longe-da-frente"
         },
         {
-          "ponto": "grande: comprimentoDoTeto=0.5",
+          "ponto": "grande: comprimentoDoTeto=0.44",
           "restricao": "teto-antes-do-vidro-traseiro"
         },
         {
-          "ponto": "grande: diametroPneu=0.6",
-          "restricao": "topo-do-arco-abaixo-da-cintura"
-        },
-        {
-          "ponto": "grande: fimDaEstufa=0.3",
+          "ponto": "grande: fimDaEstufa=0.21",
           "restricao": "teto-antes-do-vidro-traseiro"
         },
         {
-          "ponto": "grande: recuoDaRoda=-40",
-          "restricao": "pneu-dentro-da-lataria"
+          "ponto": "grande: picoDoTeto=5",
+          "restricao": "canto-do-teto-nao-come-o-chanfro"
         }
       ]
     }

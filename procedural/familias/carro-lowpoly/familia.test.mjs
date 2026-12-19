@@ -68,12 +68,14 @@ describe('a recusa de cada restrição diz o valor que serve', () => {
     'arco-traseiro-longe-da-traseira': { comprimento: 3000, entreEixos: 0.7 },
     'arco-dianteiro-longe-da-frente': { balancoDianteiro: 0.12, diametroPneu: 0.55 },
     'topo-do-arco-abaixo-da-cintura': { alturaDaCintura: 0.5, diametroPneu: 0.55 },
-    'pneu-dentro-da-lataria': { recuoDaRoda: -20 },
-    'teto-antes-do-vidro-traseiro': { comprimentoDoTeto: 0.5 },
+    'teto-antes-do-vidro-traseiro': { comprimentoDoTeto: 0.44 },
+    'canto-do-teto-nao-come-o-chanfro': { perfil: 'grande', picoDoTeto: 5 },
+    'canto-dianteiro-do-teto-antes-da-coluna': { comprimentoDoTeto: 0.17, faceCentralDoTeto: 0.8, inclinacaoDoParaBrisa: 65, picoDoTeto: 60 },
+    'canto-traseiro-do-teto-antes-da-coluna': { perfil: 'baixo', comprimentoDoTeto: 0.17, faceCentralDoTeto: 0.78, inclinacaoDoParaBrisa: 25.06, picoDoTeto: 43.58 },
     'vidro-traseiro-antes-da-cauda': { fimDaEstufa: -0.3 },
   };
   /* sozinhas: nenhum canto das faixas as viola; dominada: onde ela é violada, outra restrição, de id anterior, já recusou */
-  const SOZINHAS_INALCANCAVEIS = ['para-brisa-atras-do-nariz', 'soleira-abaixo-do-arco', 'teto-de-ao-menos-150'];
+  const SOZINHAS_INALCANCAVEIS = ['para-brisa-atras-do-nariz', 'pneu-dentro-da-lataria', 'soleira-abaixo-do-arco', 'teto-de-ao-menos-150'];
   const DOMINADAS = { 'arcos-nao-se-tocam': ['arco-dianteiro-longe-da-frente', 'arco-traseiro-longe-da-traseira'] };
   const escolhas = Object.fromEntries(Object.entries(CONTRATO_LIDO.parametros).filter(([, p]) => p.tipo === 'escolha').map(([n, p]) => [n, p.opcoes]));
   const base = parametrosDoCarro({});
@@ -123,4 +125,40 @@ describe('a recusa de cada restrição diz o valor que serve', () => {
       }
     });
   }
+});
+
+/* Revisão adversarial (2026-12-19). Os três casos descrevem o que se espera e FALHAM no código de 161066dc3 e 8a063e1b1. */
+describe('a família carro-lowpoly sob ataque (revisão adversarial)', () => {
+  it('o valor que a recusa diz que serve é aceito pela chamada, e não cai em outra restrição', () => {
+    /* 2413,21, o pedido da revisão, saiu da faixa quando o mínimo do comprimento subiu a 2490; 2500 viola a mesma restrição */
+    const pedido = { perfil: 'compacto', comprimento: 2500 };
+    let erro;
+    try { parametrosDoCarro(pedido); } catch (e) { erro = e; }
+    expect(erro).toBeInstanceOf(ErroChamadaDeFamilia);
+    expect(erro.restricao).toBe('arco-traseiro-longe-da-traseira');
+    const recusados = Object.entries(erro.servem).filter(([, valor]) => valor !== null).flatMap(([nome, valor]) => {
+      try { parametrosDoCarro({ ...pedido, [nome]: valor }); return []; } catch (e) { return [`${nome} ${valor}: ${e.restricao}`]; }
+    });
+    expect(recusados).toEqual([]);
+  });
+
+  it('cada extremo de cada faixa é aceito a partir do padrão ou de algum perfil: a faixa não promete o que nenhuma sonda da aprovação constrói', () => {
+    const { parametros, perfis } = CONTRATO_LIDO;
+    const bases = [{}, ...Object.keys(perfis).map((perfil) => ({ perfil }))];
+    const aceito = (pedido) => { try { parametrosDoCarro(pedido); return true; } catch { return false; } };
+    const nunca = Object.entries(parametros).filter(([, p]) => p.tipo !== 'escolha').flatMap(([nome, p]) => ['minimo', 'maximo']
+      .filter((extremo) => !bases.some((base) => aceito({ ...base, [nome]: p[extremo] }))).map((extremo) => `${nome}=${p[extremo]}`));
+    expect(nunca).toEqual([]);
+  });
+
+  it('a combinação aceita pelo contrato não deixa o corte do canto do teto levar uma face nomeada da placa', () => {
+    const pedido = { perfil: 'baixo', comprimentoDoTeto: 0.17, faceCentralDoTeto: 0.78, inclinacaoDoParaBrisa: 25.06, picoDoTeto: 43.58 };
+    /* o controle: no perfil sozinho os quatro cortes somam menos de 1% da placa e nenhum trecho fica sem face */
+    expect(carroLowpoly({ perfil: 'baixo' }).camadas['estufa.placa'].semFace).toEqual([]);
+    let solido = null;
+    try { solido = carroLowpoly(pedido); } catch (e) { expect(e).toBeInstanceOf(ErroChamadaDeFamilia); }
+    /* ou a chamada é recusada com restrição declarada, ou a placa sai com todas as faces: hoje o corte traseiro leva 16% da placa
+       e a face planta.traseira, com 591.807 mm² em cada face de corte (as do perfil têm 7.232) */
+    if (solido) expect(solido.camadas['estufa.placa'].semFace).toEqual([]);
+  });
 });
