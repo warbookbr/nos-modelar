@@ -387,7 +387,7 @@
       }
     },
     "compacto": {
-      "descricao": "um hatch urbano curto, de 3,4 m",
+      "descricao": "um sedã curto, de 3,4 m",
       "motivo": "o menor carro de passeio que a família deve fazer, com o balanço traseiro curto que aperta o arco de trás",
       "parametros": {
         "comprimento": 3400,
@@ -412,7 +412,7 @@
       }
     },
     "baixo": {
-      "descricao": "um cupê esportivo baixo, de 1,15 m de altura",
+      "descricao": "um sedã baixo, de 1,15 m de altura",
       "motivo": "a altura perto do mínimo, com o para-brisa deitado, aperta a estufa e o arco contra a cintura",
       "parametros": {
         "altura": 1150,
@@ -425,7 +425,7 @@
       }
     },
     "alto": {
-      "descricao": "um utilitário alto, de 1,85 m de altura",
+      "descricao": "um sedã alto, de 1,85 m de altura",
       "motivo": "a altura perto do máximo, com a estufa alta e o para-brisa em pé",
       "parametros": {
         "altura": 1850,
