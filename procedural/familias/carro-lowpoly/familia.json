@@ -1,0 +1,410 @@
+{
+  "formato": "mecanifica.familia@1",
+  "id": "carro-lowpoly",
+  "versao": "0.1.0",
+  "nivel": "componente",
+  "parametros": {
+    "comprimento": {
+      "tipo": "numero",
+      "unidade": "mm",
+      "padrao": 4120,
+      "minimo": 2400,
+      "maximo": 5600,
+      "medio": 4120
+    },
+    "largura": {
+      "tipo": "numero",
+      "unidade": "mm",
+      "padrao": 1650,
+      "minimo": 1300,
+      "maximo": 2100,
+      "medio": 1650
+    },
+    "altura": {
+      "tipo": "numero",
+      "unidade": "mm",
+      "padrao": 1420,
+      "minimo": 1100,
+      "maximo": 2100,
+      "medio": 1420
+    },
+    "entreEixos": {
+      "tipo": "numero",
+      "unidade": "razao",
+      "padrao": 0.617,
+      "minimo": 0.5,
+      "maximo": 0.72,
+      "medio": 0.617
+    },
+    "balancoDianteiro": {
+      "tipo": "numero",
+      "unidade": "razao",
+      "padrao": 0.177,
+      "minimo": 0.12,
+      "maximo": 0.26,
+      "medio": 0.177
+    },
+    "diametroPneu": {
+      "tipo": "numero",
+      "unidade": "razao",
+      "padrao": 0.437,
+      "minimo": 0.34,
+      "maximo": 0.6,
+      "medio": 0.437
+    },
+    "larguraPneu": {
+      "tipo": "numero",
+      "unidade": "razao",
+      "padrao": 0.331,
+      "minimo": 0.25,
+      "maximo": 0.5,
+      "medio": 0.331
+    },
+    "recuoDaRoda": {
+      "tipo": "numero",
+      "unidade": "mm",
+      "padrao": 20,
+      "minimo": -40,
+      "maximo": 80,
+      "medio": 20
+    },
+    "alturaDaSoleira": {
+      "tipo": "numero",
+      "unidade": "razao",
+      "padrao": 0.726,
+      "minimo": 0.5,
+      "maximo": 1.2,
+      "medio": 0.726
+    },
+    "alturaDaCintura": {
+      "tipo": "numero",
+      "unidade": "razao",
+      "padrao": 0.641,
+      "minimo": 0.5,
+      "maximo": 0.72,
+      "medio": 0.641
+    },
+    "folgaDoArco": {
+      "tipo": "numero",
+      "unidade": "razao",
+      "padrao": 0.161,
+      "minimo": 0.06,
+      "maximo": 0.25,
+      "medio": 0.161
+    },
+    "ladosDoArco": {
+      "tipo": "inteiro",
+      "unidade": "contagem",
+      "padrao": 12,
+      "minimo": 6,
+      "maximo": 16,
+      "medio": 12
+    },
+    "ladosDoPneu": {
+      "tipo": "inteiro",
+      "unidade": "contagem",
+      "padrao": 12,
+      "minimo": 8,
+      "maximo": 24,
+      "medio": 12
+    },
+    "alturaDoNariz": {
+      "tipo": "numero",
+      "unidade": "razao",
+      "padrao": 0.907,
+      "minimo": 0.75,
+      "maximo": 1,
+      "medio": 0.907
+    },
+    "alturaDaCauda": {
+      "tipo": "numero",
+      "unidade": "razao",
+      "padrao": 0.995,
+      "minimo": 0.8,
+      "maximo": 1.05,
+      "medio": 0.995
+    },
+    "afunilamentoDaFrente": {
+      "tipo": "numero",
+      "unidade": "razao",
+      "padrao": 0.08,
+      "minimo": 0,
+      "maximo": 0.2,
+      "medio": 0.08
+    },
+    "afunilamentoDaTraseira": {
+      "tipo": "numero",
+      "unidade": "razao",
+      "padrao": 0.05,
+      "minimo": 0,
+      "maximo": 0.15,
+      "medio": 0.05
+    },
+    "baseDoParaBrisa": {
+      "tipo": "numero",
+      "unidade": "razao",
+      "padrao": 0.138,
+      "minimo": -0.15,
+      "maximo": 0.35,
+      "medio": 0.138
+    },
+    "inclinacaoDoParaBrisa": {
+      "tipo": "numero",
+      "unidade": "graus",
+      "padrao": 52,
+      "minimo": 15,
+      "maximo": 65,
+      "medio": 52
+    },
+    "comprimentoDoTeto": {
+      "tipo": "numero",
+      "unidade": "razao",
+      "padrao": 0.297,
+      "minimo": 0.15,
+      "maximo": 0.5,
+      "medio": 0.297
+    },
+    "faceCentralDoTeto": {
+      "tipo": "numero",
+      "unidade": "razao",
+      "padrao": 0.491,
+      "minimo": 0,
+      "maximo": 0.8,
+      "medio": 0.491
+    },
+    "picoDoTeto": {
+      "tipo": "numero",
+      "unidade": "mm",
+      "padrao": 30,
+      "minimo": 0,
+      "maximo": 60,
+      "medio": 30
+    },
+    "fimDaEstufa": {
+      "tipo": "numero",
+      "unidade": "razao",
+      "padrao": -0.031,
+      "minimo": -0.3,
+      "maximo": 0.3,
+      "medio": -0.031
+    },
+    "afunilamentoDaEstufa": {
+      "tipo": "numero",
+      "unidade": "mm",
+      "padrao": 175,
+      "minimo": 0,
+      "maximo": 200,
+      "medio": 175
+    },
+    "molduraDaJanela": {
+      "tipo": "numero",
+      "unidade": "mm",
+      "padrao": 40,
+      "minimo": 30,
+      "maximo": 120,
+      "medio": 40
+    },
+    "salienciaDoOmbro": {
+      "tipo": "numero",
+      "unidade": "mm",
+      "padrao": 60,
+      "minimo": 0,
+      "maximo": 140,
+      "medio": 60
+    },
+    "alturaDoOmbro": {
+      "tipo": "numero",
+      "unidade": "razao",
+      "padrao": 0.333,
+      "minimo": 0,
+      "maximo": 1,
+      "medio": 0.333
+    },
+    "ombroDoArco": {
+      "tipo": "escolha",
+      "opcoes": [
+        "nenhum"
+      ],
+      "padrao": "nenhum"
+    },
+    "perfilDaTraseira": {
+      "tipo": "escolha",
+      "opcoes": [
+        "tres-volumes"
+      ],
+      "padrao": "tres-volumes"
+    }
+  },
+  "restricoes": [
+    {
+      "id": "arco-traseiro-longe-da-traseira",
+      "expressao": "comprimento * (1 - entreEixos - balancoDianteiro) - diametroPneu * altura / 2 * (1 + folgaDoArco) >= 80",
+      "motivo": "o arco de trás chega a menos de 80 mm da traseira; diminua o entre-eixos, o balanço dianteiro, o pneu ou a folga do arco, ou alongue o carro",
+      "ajustar": [
+        "entreEixos",
+        "balancoDianteiro",
+        "diametroPneu",
+        "folgaDoArco",
+        "comprimento"
+      ]
+    },
+    {
+      "id": "arco-dianteiro-longe-da-frente",
+      "expressao": "comprimento * balancoDianteiro - diametroPneu * altura / 2 * (1 + folgaDoArco) >= 80",
+      "motivo": "o arco da frente chega a menos de 80 mm da frente; aumente o balanço dianteiro ou diminua o pneu ou a folga do arco",
+      "ajustar": [
+        "balancoDianteiro",
+        "diametroPneu",
+        "folgaDoArco"
+      ]
+    },
+    {
+      "id": "topo-do-arco-abaixo-da-cintura",
+      "expressao": "alturaDaCintura * altura - diametroPneu * altura / 2 * (2 + folgaDoArco) >= 60",
+      "motivo": "o topo do arco fica a menos de 60 mm da cintura; suba a cintura ou diminua o pneu ou a folga do arco",
+      "ajustar": [
+        "alturaDaCintura",
+        "diametroPneu",
+        "folgaDoArco"
+      ]
+    },
+    {
+      "id": "arcos-nao-se-tocam",
+      "expressao": "entreEixos * comprimento - diametroPneu * altura * (1 + folgaDoArco) > 0",
+      "motivo": "os dois arcos se tocam; aumente o entre-eixos ou diminua o pneu ou a folga do arco",
+      "ajustar": [
+        "entreEixos",
+        "diametroPneu",
+        "folgaDoArco"
+      ]
+    },
+    {
+      "id": "soleira-abaixo-do-arco",
+      "expressao": "alturaDaSoleira <= 1 + 0.7 * (1 + folgaDoArco)",
+      "motivo": "a soleira passa do centro da roda mais 0,7 do raio do arco, e o arco não tem onde começar; baixe a soleira",
+      "ajustar": [
+        "alturaDaSoleira"
+      ]
+    },
+    {
+      "id": "pneu-dentro-da-lataria",
+      "expressao": "recuoDaRoda >= 0",
+      "motivo": "sem ombro, a única forma construída do arco, a face de fora do pneu sai da lataria; use recuoDaRoda de 0 para cima",
+      "ajustar": [
+        "recuoDaRoda"
+      ]
+    },
+    {
+      "id": "para-brisa-atras-do-nariz",
+      "expressao": "0.908219 * balancoDianteiro + baseDoParaBrisa * entreEixos > 0",
+      "motivo": "o pé do para-brisa passa à frente do nariz; aumente baseDoParaBrisa ou o balanço dianteiro",
+      "ajustar": [
+        "baseDoParaBrisa",
+        "balancoDianteiro"
+      ]
+    },
+    {
+      "id": "teto-antes-do-vidro-traseiro",
+      "expressao": "comprimento * entreEixos * (1 - baseDoParaBrisa - fimDaEstufa) - (altura - picoDoTeto - alturaDaCintura * altura) * 0.958333 * tan(inclinacaoDoParaBrisa) - comprimentoDoTeto * comprimento > 0",
+      "motivo": "a borda de trás do teto passa do pé do vidro traseiro, e a estufa sai fora de ordem; encurte o teto, ponha o para-brisa mais em pé ou mais à frente, ou leve o fim da estufa para trás",
+      "ajustar": [
+        "comprimentoDoTeto",
+        "inclinacaoDoParaBrisa",
+        "baseDoParaBrisa",
+        "fimDaEstufa"
+      ]
+    },
+    {
+      "id": "teto-de-ao-menos-150",
+      "expressao": "comprimentoDoTeto * comprimento >= 150",
+      "motivo": "o teto fica com menos de 150 mm entre as bordas; aumente comprimentoDoTeto",
+      "ajustar": [
+        "comprimentoDoTeto"
+      ]
+    },
+    {
+      "id": "vidro-traseiro-antes-da-cauda",
+      "expressao": "fimDaEstufa * entreEixos + 0.876471 * (1 - entreEixos - balancoDianteiro) > 0",
+      "motivo": "no três volumes, o pé do vidro traseiro passa da cauda e a tampa some; leve o fim da estufa para a frente",
+      "ajustar": [
+        "fimDaEstufa"
+      ]
+    }
+  ],
+  "portas": [],
+  "ferramentas": [
+    "booleana",
+    "esqueleto",
+    "perfil"
+  ],
+  "perguntas": {
+    "carroceria": [
+      "O corpo de baixo e a estufa leem como um carro de três volumes de base, com a estufa mais estreita que a lataria?",
+      "O para-brisa, o teto e o vidro traseiro ficam nas linhas da prancha, ou alguma coluna sai larga demais?",
+      "Os arcos das rodas ficam redondos o bastante com 12 lados?"
+    ],
+    "roda": [
+      "A roda fica dentro do arco, com o vértice de baixo no chão e a face de fora rente à lataria?"
+    ]
+  },
+  "perfis": {
+    "base": {
+      "descricao": "o carro de base da prancha aprovada, um três volumes compacto de 4,12 m",
+      "motivo": "é a predefinição da família e o carro que a prancha desenha; dele saem as variações do armário",
+      "parametros": {
+        "ombroDoArco": "nenhum"
+      }
+    },
+    "compacto": {
+      "descricao": "um hatch urbano curto, de 3,4 m",
+      "motivo": "o menor carro de passeio que a família deve fazer, com o balanço traseiro curto que aperta o arco de trás",
+      "parametros": {
+        "comprimento": 3400,
+        "largura": 1580,
+        "altura": 1450,
+        "entreEixos": 0.66,
+        "balancoDianteiro": 0.19,
+        "diametroPneu": 0.4,
+        "comprimentoDoTeto": 0.32
+      }
+    },
+    "grande": {
+      "descricao": "um sedã grande, de 5,2 m",
+      "motivo": "o maior carro de passeio que a família deve fazer, com o comprimento e a largura perto do máximo da faixa",
+      "parametros": {
+        "comprimento": 5200,
+        "largura": 1950,
+        "altura": 1480,
+        "entreEixos": 0.6,
+        "balancoDianteiro": 0.18,
+        "comprimentoDoTeto": 0.28
+      }
+    },
+    "baixo": {
+      "descricao": "um cupê esportivo baixo, de 1,15 m de altura",
+      "motivo": "a altura perto do mínimo, com o para-brisa deitado, aperta a estufa e o arco contra a cintura",
+      "parametros": {
+        "altura": 1150,
+        "largura": 1850,
+        "comprimento": 4400,
+        "diametroPneu": 0.52,
+        "alturaDaCintura": 0.62,
+        "inclinacaoDoParaBrisa": 60,
+        "folgaDoArco": 0.12
+      }
+    },
+    "alto": {
+      "descricao": "um utilitário alto, de 1,85 m de altura",
+      "motivo": "a altura perto do máximo, com a estufa alta e o para-brisa em pé",
+      "parametros": {
+        "altura": 1850,
+        "largura": 1850,
+        "comprimento": 4600,
+        "diametroPneu": 0.4,
+        "inclinacaoDoParaBrisa": 35,
+        "alturaDaCintura": 0.6
+      }
+    }
+  },
+  "aprovacao": "por-perfis"
+}

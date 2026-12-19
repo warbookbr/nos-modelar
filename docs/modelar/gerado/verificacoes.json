@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 832,
+  "verificacoes": 833,
   "gates": 46,
-  "testes": 786,
-  "completas": 50,
+  "testes": 787,
+  "completas": 51,
   "pendentes": 782,
   "gatesPendentes": 0
  },
@@ -545,6 +545,28 @@
    }
   },
   {
+   "id": "procedural/familias/carro-lowpoly/familia.test",
+   "caminho": "procedural/familias/carro-lowpoly/familia.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "família do carro fora do registro ou da receita, parte faltando ou trocada entre carroceria e rodas, perfil que não",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/composicoes.js",
+     "procedural/familias/carro-lowpoly/derivar.js",
+     "procedural/familias/carro-lowpoly/extensao.js",
+     "procedural/familias/carro-lowpoly/familia.json",
+     "procedural/familias/carro-lowpoly/index.js",
+     "procedural/familias/index.js"
+    ],
+    "camada": "rapido",
+    "teto": "10",
+    "origem": "fatia 3 do plano 2 do carro low poly, a família no registro, 2026-12-19",
+    "prova": "procedural/familias/carro-lowpoly/familia.test.mjs"
+   }
+  },
+  {
    "id": "procedural/familias/carro-lowpoly/solido.test",
    "caminho": "procedural/familias/carro-lowpoly/solido.test.mjs",
    "tipo": "teste",
@@ -557,6 +579,7 @@
      "procedural/familias/carro-lowpoly/solido.js",
      "procedural/familias/carro-lowpoly/contornos.js",
      "procedural/familias/carro-lowpoly/contrato.js",
+     "procedural/familias/carro-lowpoly/familia.json",
      "procedural/familias/carro-lowpoly/index.js"
     ],
     "camada": "rapido",

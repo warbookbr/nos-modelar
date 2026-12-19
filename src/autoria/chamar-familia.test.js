@@ -151,3 +151,43 @@ describe('chamar com escolha', () => {
     expect(JSON.stringify(chamar(familia, 'corpo', { ponta: 'chanfrada', parede: 4 }))).toBe(JSON.stringify(chamar(familia, 'corpo', { parede: 4, ponta: 'chanfrada' })));
   });
 });
+
+/* A restrição que declara `ajustar`: a recusa diz, além dos dois lados da conta, o valor que serve de cada parâmetro listado, o mais
+   perto do que veio, com os outros como vieram. O valor dito serve, e o passo seguinte da grade na direção do que veio não serve. */
+describe('chamar com o valor que serve', () => {
+  const comAjuste = (ajustar) => {
+    const c = contrato();
+    c.restricoes.push({ id: 'parede-pelo-comprimento', expressao: 'parede * 20 <= comprimento', motivo: 'a parede passa de um vigésimo do comprimento', ajustar });
+    return definirFamilia({ contrato: c, composicoes: COMPOSICOES, derivar });
+  };
+
+  it('diz o valor que serve de cada parâmetro listado, e ele serve onde o vizinho de fora não serve', () => {
+    const familia = comAjuste(['parede', 'comprimento']);
+    let erro;
+    try { chamar(familia, 'corpo', { parede: 10, comprimento: 120 }); } catch (e) { erro = e; }
+    expect(erro).toBeInstanceOf(ErroChamadaDeFamilia);
+    expect(erro.servem).toEqual({ parede: 6, comprimento: 200 });
+    expect(erro.message).toMatch(/\(o lado esquerdo vale 200 e o direito 120; o valor que serve, mais perto do que veio, de cada parâmetro sozinho com os outros como vieram: parede 6 \(veio 10\), comprimento 200 \(veio 120\)\): a parede passa/);
+    expect(() => chamar(familia, 'corpo', { parede: 6, comprimento: 120 })).not.toThrow();
+    expect(() => chamar(familia, 'corpo', { parede: 6.1, comprimento: 120 })).toThrow(ErroChamadaDeFamilia);
+    expect(() => chamar(familia, 'corpo', { parede: 10, comprimento: 200 })).not.toThrow();
+    expect(() => chamar(familia, 'corpo', { parede: 10, comprimento: 199 })).toThrow(ErroChamadaDeFamilia);
+  });
+
+  it('diz que nenhum valor da faixa serve quando o parâmetro sozinho não resolve, e a restrição sem ajustar recusa como antes', () => {
+    const familia = comAjuste(['comprimento']);
+    let erro;
+    try { chamar(familia, 'corpo', { parede: 30, comprimento: 500, diametro: 100 }); } catch (e) { erro = e; }
+    expect(erro.servem).toEqual({ comprimento: null });
+    expect(erro.message).toMatch(/comprimento nenhum na faixa \[20, 500\] \(veio 500\)/);
+    const sem = recusa(TUBO_DE_PROVA, 'corpo', { parede: 25, diametro: 50 });
+    expect(sem).not.toMatch(/o valor que serve/);
+    expect(definirFamilia({ contrato: contrato(), composicoes: COMPOSICOES, derivar }).contrato.restricoes.some((r) => r.ajustar)).toBe(false);
+  });
+
+  it('a leitura recusa ajustar com parâmetro que a conta não cita, vazio ou repetido', () => {
+    expect(() => comAjuste(['lados'])).toThrow(/ajustar\[0\] recebeu "lados"; aceito: parâmetro numérico que a expressão cita: comprimento, parede/);
+    expect(() => comAjuste([])).toThrow(/ajustar recebeu \[\]; aceito: lista não vazia/);
+    expect(() => comAjuste(['parede', 'parede'])).toThrow(/ajustar\[1\] recebeu "parede"; aceito: parâmetro que ainda não foi listado/);
+  });
+});

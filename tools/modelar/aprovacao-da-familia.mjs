@@ -16,6 +16,11 @@
  * de cada perfil varrida (cada parâmetro em milímetro no mínimo e no máximo, os outros nos valores do perfil); o hash de cada
  * perfil entra em `mecanica.perfis` e o gate o confere.
  *
+ * A família que declara `"aprovacao": "por-perfis"` troca os cantos pelos perfis: dos três pontos fica só o médio, porque o
+ * canto com todos os parâmetros no mínimo e o com todos no máximo não são objetos que se constroem, e a escala de cada perfil
+ * varre cada extremo de cada faixa, de qualquer unidade, com os outros no perfil. A recusa por restrição declarada segue valendo
+ * como resposta nessas sondas. A família sem o campo é aprovada como antes, com os mesmos pontos e as mesmas sondas.
+ *
  * Recusa por restrição que a família declara é resposta, não defeito: nos extremos da varredura ela é registrada. Nos
  * três pontos ela reprova, porque ponto aprovado precisa ser chamável.
  *
@@ -41,7 +46,7 @@ import { descreverEstrutura } from '../../procedural/extensoes/estrutura-de-barr
 import { EXTENSOES_NATIVAS, ErroChamadaDeFamilia, chamar } from '../../procedural/familias/index.js';
 import { descreverPeca } from '../../src/autoria/descrever-partes.js';
 import { executarReceita } from '../../src/autoria/executar-receita.js';
-import { TIPO_ESCOLHA, lerFamilia, valorNoPonto } from '../../src/autoria/familia.js';
+import { APROVACAO_POR_PERFIS, TIPO_ESCOLHA, lerFamilia, valorNoPonto } from '../../src/autoria/familia.js';
 import { resolverPortasDeMontagem } from '../../src/autoria/interfaces-montagem.js';
 import { receitaComParametros } from '../../src/autoria/parametros-vivos.js';
 import { conferirPortasNaForma } from '../../src/autoria/porta-confere-forma.js';
@@ -84,11 +89,18 @@ const ordenar = (lista) => [...lista].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0
 
 /* ---------- os pontos ---------- */
 
-/** Os três pontos aprovados: todos os parâmetros no mínimo, no médio e no máximo do contrato; a escolha, sem faixa, fica no
- *  padrão nos três. */
+const porPerfis = (contrato) => contrato.aprovacao === APROVACAO_POR_PERFIS;
+
+/** Os nomes dos pontos que a aprovação mede: os três, ou só o médio na família aprovada por perfis. */
+export function nomesDosPontos(contrato) {
+  return porPerfis(contrato) ? ['medio'] : [...NOMES_DOS_PONTOS];
+}
+
+/** Os pontos aprovados: todos os parâmetros no mínimo, no médio e no máximo do contrato (só no médio, na família aprovada por
+ *  perfis); a escolha, sem faixa, fica no padrão. */
 export function pontosDaFamilia(contrato) {
   const nomes = Object.keys(contrato.parametros);
-  return Object.fromEntries(NOMES_DOS_PONTOS.map((ponto) => [
+  return Object.fromEntries(nomesDosPontos(contrato).map((ponto) => [
     ponto, Object.fromEntries(nomes.map((nome) => [nome, valorNoPonto(contrato.parametros[nome], ponto)])),
   ]));
 }
@@ -119,10 +131,12 @@ export function pontosDosPerfis(contrato) {
 
 /**
  * A varredura de escala dos perfis: cada perfil com cada parâmetro em milímetro no mínimo e no máximo da faixa, os outros nos
- * valores do perfil. Numa família cujas medidas são proporções do diâmetro, é o perfil chamado em qualquer tamanho.
+ * valores do perfil. Numa família cujas medidas são proporções do diâmetro, é o perfil chamado em qualquer tamanho. Na família
+ * aprovada por perfis, a varredura leva cada parâmetro numérico, de qualquer unidade, aos dois extremos.
  */
 export function escalasDosPerfis(contrato) {
-  const mm = Object.entries(contrato.parametros).filter(([, { unidade }]) => unidade === 'mm').map(([nome]) => nome);
+  const todos = porPerfis(contrato);
+  const mm = Object.entries(contrato.parametros).filter(([, { tipo, unidade }]) => (todos ? tipo !== TIPO_ESCOLHA : unidade === 'mm')).map(([nome]) => nome);
   return Object.entries(pontosDosPerfis(contrato)).flatMap(([perfil, base]) => mm.flatMap((nome) => ['minimo', 'maximo'].map((extremo) => ({
     rotulo: `${perfil}: ${nome}=${contrato.parametros[nome][extremo]}`,
     perfil,
@@ -222,8 +236,9 @@ function registroDeComposicoes(familia, medir, registroOperacoes) {
    execução, com o coletor dela: nada que uma execução mede é guardado para a seguinte. */
 export function ambienteDaExecucao(familia, { medir }) {
   const coletor = [];
+  /* as extensões que a família traz entram depois das nativas, sem embrulho: a medida delas é a malha que a aprovação confere */
   const registroOperacoes = criarRegistroComExtensoes({
-    registroBase: REGISTRO_OPERACOES, extensoes: medir ? extensoesMedidas(coletor) : [...EXTENSOES_NATIVAS],
+    registroBase: REGISTRO_OPERACOES, extensoes: [...(medir ? extensoesMedidas(coletor) : EXTENSOES_NATIVAS), ...(familia.extensoes ?? [])],
   });
   const registroComposicoes = registroDeComposicoes(familia, medir, registroOperacoes);
   return { coletor, execucao: execucaoDe({ registroComposicoes, registroOperacoes }) };
@@ -414,7 +429,8 @@ export function aprovarFamilia(familia, { pasta = null, data = null, gravar = tr
     return { aprovada: false, familia: id ?? null, pontos: {}, varredura: [], problemas: [problema('contrato-invalido', erro.message)], gravada: false, esvaziou: false };
   }
   const definidos = pontosDaFamilia(familia.contrato);
-  const pontos = Object.fromEntries(NOMES_DOS_PONTOS.map((nome) => [nome, medir(definidos[nome], nome)]));
+  const nomes = nomesDosPontos(familia.contrato);
+  const pontos = Object.fromEntries(nomes.map((nome) => [nome, medir(definidos[nome], nome)]));
   for (const ponto of Object.values(pontos)) {
     if (ponto.estado === 'recusa-declarada') {
       problemas.push({ ponto: ponto.rotulo, ...problema('ponto-aprovado-recusado', `o ponto '${ponto.rotulo}' é recusado pela restrição '${ponto.restricao}': ${ponto.motivo}`) });
@@ -443,7 +459,8 @@ export function aprovarFamilia(familia, { pasta = null, data = null, gravar = tr
   if (!aprovada || !gravar || !pasta) return resultado;
 
   const anterior = lerAprovacaoGravada(pasta);
-  const mesmaGeometria = Boolean(anterior?.mecanica?.pontos) && NOMES_DOS_PONTOS.every((nome) => anterior.mecanica.pontos[nome]?.hash === pontos[nome].hash)
+  const mesmaGeometria = Boolean(anterior?.mecanica?.pontos) && nomes.every((nome) => anterior.mecanica.pontos[nome]?.hash === pontos[nome].hash)
+    && Object.keys(anterior.mecanica.pontos).length === nomes.length
     && Object.keys(perfis).every((nome) => anterior.mecanica.perfis?.[nome]?.hash === perfis[nome].hash)
     && Object.keys(anterior.mecanica.perfis ?? {}).length === Object.keys(perfis).length;
   /* A pessoa assina a prancha dos perfis (`pessoa.perfis`, com o hash de cada um). Quando todo perfil que ela assinou sai com o mesmo
@@ -457,7 +474,7 @@ export function aprovarFamilia(familia, { pasta = null, data = null, gravar = tr
     versao: familia.contrato.versao,
     mecanica: {
       data: data ?? new Date().toISOString().slice(0, 10),
-      pontos: Object.fromEntries(NOMES_DOS_PONTOS.map((nome) => [nome, pontoGravado(pontos[nome])])),
+      pontos: Object.fromEntries(nomes.map((nome) => [nome, pontoGravado(pontos[nome])])),
       varredura: {
         sondas: varredura.length,
         recusasDeclaradas: varredura.filter((p) => p.estado === 'recusa-declarada').map((p) => ({ ponto: p.rotulo, restricao: p.restricao })),
@@ -478,11 +495,11 @@ export function aprovarFamilia(familia, { pasta = null, data = null, gravar = tr
   return { ...resultado, gravada: true, esvaziou: Boolean(anterior) && !mesmaGeometria && Boolean(anterior.critico || (anterior.pessoa && !pessoaSegue)) };
 }
 
-/** As medições que `aprovarFamilia` pede, na ordem em que as pede: os três pontos, a varredura, os perfis e a escala deles. */
+/** As medições que `aprovarFamilia` pede, na ordem em que as pede: os pontos, a varredura, os perfis e a escala deles. */
 export function medicoesDaAprovacao(contrato) {
   const definidos = pontosDaFamilia(contrato);
   return [
-    ...NOMES_DOS_PONTOS.map((nome) => ({ parametros: definidos[nome], rotulo: nome, opcoes: undefined })),
+    ...nomesDosPontos(contrato).map((nome) => ({ parametros: definidos[nome], rotulo: nome, opcoes: undefined })),
     ...varreduraDaFamilia(contrato).map((sonda) => ({ parametros: sonda.parametros, rotulo: sonda.rotulo, opcoes: { montagem: 'nenhuma' } })),
     ...Object.entries(pontosDosPerfis(contrato)).map(([nome, parametros]) => ({ parametros, rotulo: `perfil ${nome}`, opcoes: undefined })),
     ...escalasDosPerfis(contrato).map((sonda) => ({ parametros: sonda.parametros, rotulo: sonda.rotulo, opcoes: { montagem: 'nenhuma' } })),
@@ -602,11 +619,14 @@ export function conferirAprovacao(familia, { pasta, exigirNomeDaPasta = true } =
     return { ok: false, familia: id, problemas };
   }
   if (aprovacao.formato !== FORMATO_APROVACAO || aprovacao.familia !== id || !aprovacao.mecanica?.pontos) {
-    reprovar('aprovacao-invalida', `${ARQUIVO_APROVACAO} precisa ter formato '${FORMATO_APROVACAO}', familia '${id}' e a camada mecânica com os três pontos`);
+    reprovar('aprovacao-invalida', `${ARQUIVO_APROVACAO} precisa ter formato '${FORMATO_APROVACAO}', familia '${id}' e a camada mecânica com os pontos`);
     return { ok: false, familia: id, problemas };
   }
   const definidos = pontosDaFamilia(familia.contrato);
-  for (const nome of NOMES_DOS_PONTOS) {
+  for (const nome of Object.keys(aprovacao.mecanica.pontos)) {
+    if (!definidos[nome]) reprovar('ponto-removido', `o ponto '${nome}' está na aprovação e o contrato não o pede (${familia.contrato.aprovacao === APROVACAO_POR_PERFIS ? 'a família é aprovada por perfis, só com o ponto médio' : 'os três pontos'}); reaprove com npm run familia -- aprovar ${id}`, nome);
+  }
+  for (const nome of nomesDosPontos(familia.contrato)) {
     const aprovado = aprovacao.mecanica.pontos[nome];
     if (!aprovado?.hash || !aprovado.parametros) {
       reprovar('ponto-nao-aprovado', `o ponto '${nome}' não está na aprovação mecânica; reaprove com npm run familia -- aprovar ${id}`, nome);

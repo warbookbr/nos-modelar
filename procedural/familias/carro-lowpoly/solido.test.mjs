@@ -8,7 +8,7 @@
  * defeito: carroceria da família afastada da prancha aprovada, para-brisa, vidro traseiro ou teto longe das linhas de dentro,
  *   união das camadas aberta, roda fora do centro do esqueleto, orçamento de triângulos furado, malha não determinística ou
  *   contrato fora da ficha do motor
- * escopo: [procedural/familias/carro-lowpoly/camadas.js, procedural/familias/carro-lowpoly/solido.js, procedural/familias/carro-lowpoly/contornos.js, procedural/familias/carro-lowpoly/contrato.js, procedural/familias/carro-lowpoly/index.js]
+ * escopo: [procedural/familias/carro-lowpoly/camadas.js, procedural/familias/carro-lowpoly/solido.js, procedural/familias/carro-lowpoly/contornos.js, procedural/familias/carro-lowpoly/contrato.js, procedural/familias/carro-lowpoly/familia.json, procedural/familias/carro-lowpoly/index.js]
  * camada: rapido
  * teto: 10
  * origem: fatia 3 do plano 2 do carro low poly, 2026-12-19
@@ -20,7 +20,7 @@ import { ErroChamadaDeFamilia } from '../../../src/autoria/chamar-familia.js';
 import { LIMITES } from '../../../tools/modelar/prancha/prancha-contra-contornos.mjs';
 import { parametrosDoCarroDeBase } from '../../pecas/carro-lowpoly-base/referencias/contornos-da-familia.mjs';
 import { linhasDeDentro, sombraContraAsFolhas } from '../../pecas/carro-lowpoly-base/referencias/conferencia-do-solido.mjs';
-import { PARAMETROS } from './contornos.js';
+import { ESCOLHAS, PARAMETROS } from './contornos.js';
 import { CONTRATO_LIDO, carroLowpoly, parametrosDoCarro } from './index.js';
 
 const FICHA = new URL('../../../docs/modelar/banco-de-provas/carro-lowpoly-motor-2026-12-18/FICHA-DO-MOTOR.md', import.meta.url);
@@ -41,14 +41,15 @@ const pior = (relato) => Math.max(...relato.vistas[0].trechos.map((t) => t.desvi
 const fora = (relato) => relato.vistas[0].trechos.filter((t) => !t.ok).map((t) => t.nome).sort();
 
 describe('contrato da família carro-lowpoly', () => {
-  it('tem os 27 parâmetros da ficha, com a faixa e o carro de base dela, e as duas escolhas com a base primeiro', () => {
+  it('tem os 27 parâmetros da ficha, com a faixa e o carro de base dela, e as duas escolhas só com a opção que tem forma', () => {
     const ficha = tabelaDaFicha();
     expect(ficha.map((l) => l.id)).toEqual([...PARAMETROS]);
     for (const { id, minimo, maximo, base } of ficha) {
       expect(CONTRATO_LIDO.parametros[id], id).toMatchObject({ minimo, maximo, padrao: base });
     }
-    expect(CONTRATO_LIDO.parametros.ombroDoArco).toMatchObject({ tipo: 'escolha', opcoes: ['nenhum', 'labio', 'bolha', 'caixa'], padrao: 'nenhum' });
-    expect(CONTRATO_LIDO.parametros.perfilDaTraseira).toMatchObject({ tipo: 'escolha', opcoes: ['tres-volumes', 'dois-volumes', 'fastback', 'perua'], padrao: 'tres-volumes' });
+    /* cada opção da ficha entra no contrato quando tiver forma; até lá a escolha lista só a construída, a mesma de contornos.js */
+    expect(CONTRATO_LIDO.parametros.ombroDoArco).toMatchObject({ tipo: 'escolha', opcoes: [...ESCOLHAS.ombroDoArco], padrao: 'nenhum' });
+    expect(CONTRATO_LIDO.parametros.perfilDaTraseira).toMatchObject({ tipo: 'escolha', opcoes: [...ESCOLHAS.perfilDaTraseira], padrao: 'tres-volumes' });
   });
 
   it('chamada sem parâmetro é o carro de base da prancha', () => {
@@ -63,8 +64,7 @@ describe('contrato da família carro-lowpoly', () => {
         let s;
         try { s = carroLowpoly({ [nome]: valor }); } catch (erro) {
           expect(erro, `${nome}=${valor}`).toBeInstanceOf(ErroChamadaDeFamilia);
-          if (erro.restricao) expect(CONTRATO_LIDO.restricoes.map((r) => r.id)).toContain(erro.restricao);
-          else expect(erro.message, `${nome}=${valor}`).toMatch(new RegExp(`parametros\\.${nome} .*aceito: '${p.padrao}'`));
+          expect(CONTRATO_LIDO.restricoes.map((r) => r.id), `${nome}=${valor}`).toContain(erro.restricao);
           recusas.push(`${nome}=${valor}`);
           continue;
         }
@@ -73,15 +73,15 @@ describe('contrato da família carro-lowpoly', () => {
         maisTriangulos = Math.max(maisTriangulos, s.numeroDeTriangulos);
       }
     }
-    /* as seis opções sem forma, e os extremos que as restrições de construção recusam */
-    expect(recusas.filter((r) => /^(ombroDoArco|perfilDaTraseira)=/.test(r))).toHaveLength(6);
+    /* só os extremos que as restrições de construção recusam: as opções listadas têm forma */
+    expect(recusas.filter((r) => /^(ombroDoArco|perfilDaTraseira)=/.test(r))).toEqual([]);
     expect(recusas.length).toBeLessThan(20);
     expect(maisTriangulos).toBeLessThanOrEqual(2000);
     expect(carroLowpoly({ ladosDoArco: 16, ladosDoPneu: 24 }).numeroDeTriangulos).toBeLessThanOrEqual(2000);
   });
 
   it('recusa a opção sem forma dizendo a que serve, e a restrição violada pelo id', () => {
-    expect(() => parametrosDoCarro({ ombroDoArco: 'bolha' })).toThrow(/parametros\.ombroDoArco recebeu "bolha"; aceito: 'nenhum'/);
+    expect(() => parametrosDoCarro({ ombroDoArco: 'bolha' })).toThrow(/parametros\.ombroDoArco recebeu "bolha"; aceito: uma das opções da escolha 'ombroDoArco': nenhum/);
     expect(() => parametrosDoCarro({ recuoDaRoda: -20 })).toThrow(/pneu-dentro-da-lataria/);
     expect(() => parametrosDoCarro({ comprimentoDoTeto: 0.5 })).toThrow(/teto-antes-do-vidro-traseiro/);
   });

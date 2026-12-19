@@ -48,15 +48,24 @@ export const FERRAMENTAS_DE_FAMILIA = Object.freeze([
   'ressalto', 'rodaPneu', 'rolamento', 'rosca', 'tecido', 'texto', 'textura', 'tubulacao', 'varre', 'vedacao',
 ].sort());
 
-const CAMPOS_DA_FAMILIA = ['formato', 'id', 'versao', 'nivel', 'parametros', 'restricoes', 'portas', 'ferramentas', 'perguntas', 'esboco', 'perfis'];
-const CAMPOS_OPCIONAIS = ['esboco', 'perfis'];
+const CAMPOS_DA_FAMILIA = ['formato', 'id', 'versao', 'nivel', 'parametros', 'restricoes', 'portas', 'ferramentas', 'perguntas', 'esboco', 'perfis', 'aprovacao'];
+const CAMPOS_OPCIONAIS = ['esboco', 'perfis', 'aprovacao'];
 const CAMPOS_OBRIGATORIOS = CAMPOS_DA_FAMILIA.filter((campo) => !CAMPOS_OPCIONAIS.includes(campo));
-const CAMPOS_DO_PERFIL = ['descricao', 'parametros'];
+const CAMPOS_DO_PERFIL = ['descricao', 'motivo', 'parametros'];
+const CAMPOS_OBRIGATORIOS_DO_PERFIL = ['descricao', 'parametros'];
+/* A aprovação mecânica por perfis (`"aprovacao": "por-perfis"`): no lugar dos cantos com todos os parâmetros no mínimo e todos no
+   máximo, a família aprova cada perfil e, de cada perfil, cada extremo de cada faixa com os outros no perfil
+   (`tools/modelar/aprovacao-da-familia.mjs`). Serve à família cujos cantos não são objetos que se constroem; cada perfil diz então
+   o `motivo` de estar na aprovação. Sem o campo, a aprovação é pelos três cantos. */
+export const APROVACAO_POR_PERFIS = 'por-perfis';
+export const MODOS_DE_APROVACAO = Object.freeze([APROVACAO_POR_PERFIS]);
 /* O nome reservado da chamada: `chamar(familia, id, { perfil: 'nome', ...ajustes })` parte dos valores do perfil. */
 export const PARAMETRO_DE_PERFIL = 'perfil';
 const CAMPOS_DO_PARAMETRO = ['tipo', 'unidade', 'padrao', 'minimo', 'maximo', 'medio'];
 const CAMPOS_DA_ESCOLHA = ['tipo', 'opcoes', 'padrao'];
-const CAMPOS_DA_RESTRICAO = ['id', 'quando', 'expressao', 'motivo'];
+/* `ajustar`, opcional: os parâmetros numéricos da conta cujo valor que serve a recusa calcula e diz (`conferirParametros`, em
+   `chamar-familia.js`), cada um sozinho, com os outros como vieram. */
+const CAMPOS_DA_RESTRICAO = ['id', 'quando', 'expressao', 'motivo', 'ajustar'];
 const CAMPOS_OBRIGATORIOS_DA_RESTRICAO = ['id', 'expressao', 'motivo'];
 const CAMPOS_DA_PORTA = ['id', 'tipo', 'papel'];
 const CAMPOS_DO_ESBOCO = ['componente', 'mapa', 'conferencia'];
@@ -296,16 +305,17 @@ export function lerFamilia(bruta, opcoes = {}) {
   const versao = texto(bruta.versao, 'versao', VERSAO, 'versão semântica x.y.z');
   const nivel = uma(bruta.nivel, 'nivel', NIVEIS_DE_FAMILIA);
 
-  /* A escolha: opções nomeadas (minúsculas com hífen), ao menos duas, sem repetir, na ordem declarada, que é a ordem em que
-     a pessoa as lê e em que as variantes as mostram; o padrão é uma delas. Sem unidade, faixa nem ponto médio: o ponto
-     médio de uma escolha é o padrão. */
+  /* A escolha: opções nomeadas (minúsculas com hífen), ao menos uma, sem repetir, na ordem declarada, que é a ordem em que
+     a pessoa as lê e em que as variantes as mostram; o padrão é uma delas. A escolha de uma opção só é o eixo cuja primeira
+     forma existe: as outras entram quando tiverem forma, e até lá nenhuma chamada pede o que não se constrói. Sem unidade,
+     faixa nem ponto médio: o ponto médio de uma escolha é o padrão. */
   function lerEscolha(p, campo) {
     const semFaixa = { unidade: 'a escolha não tem unidade', minimo: 'a escolha não tem faixa; minimo e maximo só valem para numero e inteiro', maximo: 'a escolha não tem faixa; minimo e maximo só valem para numero e inteiro', medio: 'a escolha não tem ponto médio; o ponto médio dela é o padrão' };
     for (const [chave, porque] of Object.entries(semFaixa)) {
       if (Object.hasOwn(p, chave)) recusar(`${campo}.${chave}`, p[chave], `nada: ${porque}. Uma escolha declara só ${lista(CAMPOS_DA_ESCOLHA)}, por exemplo ${EXEMPLO_DE_ESCOLHA}`);
     }
     objetoCom(p, campo, CAMPOS_DA_ESCOLHA);
-    if (!Array.isArray(p.opcoes) || p.opcoes.length < 2) recusar(`${campo}.opcoes`, p.opcoes, `lista com ao menos duas opções nomeadas (uma opção só é constante), por exemplo ["nenhum", "labio", "bolha", "caixa"]`);
+    if (!Array.isArray(p.opcoes) || p.opcoes.length < 1) recusar(`${campo}.opcoes`, p.opcoes, `lista com ao menos uma opção nomeada, só as que têm forma construída, por exemplo ["nenhum", "labio", "bolha", "caixa"]`);
     const vistas = new Set();
     /* por índice, e não por forEach, para que o buraco de uma lista esparsa seja lido como ausente e recusado */
     for (let indice = 0; indice < p.opcoes.length; indice += 1) {
@@ -395,7 +405,20 @@ export function lerFamilia(bruta, opcoes = {}) {
       if (!nomesDosParametros.includes(nome)) recusar(`${campo}.expressao`, expressao, `só parâmetros da família; '${nome}' não existe (parâmetros: ${lista(nomesDosParametros)})`);
     }
     const quando = Object.hasOwn(r, 'quando') ? lerQuando(r.quando, `${campo}.quando`) : undefined;
-    return { id: idDaRestricao, ...(quando ? { quando } : {}), expressao, motivo: textoLivre(r.motivo, `${campo}.motivo`, 'texto com o motivo da recusa') };
+    let ajustar;
+    if (Object.hasOwn(r, 'ajustar')) {
+      const citados = nomesNumericos.filter((nome) => compilada.nomes.includes(nome));
+      if (!Array.isArray(r.ajustar) || !r.ajustar.length) recusar(`${campo}.ajustar`, r.ajustar, `lista não vazia de parâmetros da conta cujo valor que serve a recusa diz: ${lista(citados)}`);
+      r.ajustar.forEach((nome, k) => {
+        if (!citados.includes(nome)) recusar(`${campo}.ajustar[${k}]`, nome, `parâmetro numérico que a expressão cita: ${lista(citados)}`);
+        if (r.ajustar.indexOf(nome) !== k) recusar(`${campo}.ajustar[${k}]`, nome, `parâmetro que ainda não foi listado; '${nome}' já está em ${JSON.stringify(r.ajustar)}`);
+      });
+      ajustar = [...r.ajustar];
+    }
+    return {
+      id: idDaRestricao, ...(quando ? { quando } : {}), expressao, motivo: textoLivre(r.motivo, `${campo}.motivo`, 'texto com o motivo da recusa'),
+      ...(ajustar ? { ajustar } : {}),
+    };
   }).sort((a, b) => comparar(a.id, b.id));
   const escolhas = Object.fromEntries(nomesDasEscolhas.map((nome) => [nome, parametros[nome].opcoes]));
   const pontos = { padrao: 'o padrão', medio: 'o ponto médio' };
@@ -542,8 +565,10 @@ export function lerFamilia(bruta, opcoes = {}) {
     for (const nome of Object.keys(bruta.perfis).sort(comparar)) {
       const campo = `perfis.${nome}`;
       if (!ID_DO_PERFIL.test(nome)) recusar(campo, nome, 'identificador em minúsculas com hífen entre as palavras');
-      const perfil = objetoCom(bruta.perfis[nome], campo, CAMPOS_DO_PERFIL);
+      const perfil = objetoCom(bruta.perfis[nome], campo, CAMPOS_DO_PERFIL, CAMPOS_OBRIGATORIOS_DO_PERFIL);
       const descricao = textoLivre(perfil.descricao, `${campo}.descricao`, 'texto com o objeto que o perfil representa');
+      const motivo = Object.hasOwn(perfil, 'motivo') ? textoLivre(perfil.motivo, `${campo}.motivo`, 'texto com o porquê de o perfil estar na aprovação') : null;
+      if (motivo === null && bruta.aprovacao === APROVACAO_POR_PERFIS) recusar(`${campo}.motivo`, undefined, `texto com o porquê de o perfil estar na aprovação, obrigatório com "aprovacao": "${APROVACAO_POR_PERFIS}", porque o perfil toma o lugar dos cantos`);
       if (!plano(perfil.parametros) || !Object.keys(perfil.parametros).length) recusar(`${campo}.parametros`, perfil.parametros, 'objeto { parâmetro da família: valor } com ao menos um parâmetro');
       const valores = {};
       for (const parametro of Object.keys(perfil.parametros).sort(comparar)) {
@@ -564,7 +589,7 @@ export function lerFamilia(bruta, opcoes = {}) {
         if (!resultado.satisfeita) recusar(`${campo}.parametros`, valores, `parâmetros que satisfaçam ${qual} (${restricao.expressao}; o lado esquerdo vale ${resultado.esquerda} e o direito ${resultado.direita}): ${restricao.motivo}`);
         if (resultado.condicao) exercitadas.add(restricao.id);
       }
-      perfis[nome] = { descricao, parametros: valores };
+      perfis[nome] = { descricao, ...(motivo !== null ? { motivo } : {}), parametros: valores };
     }
   }
 
@@ -576,9 +601,16 @@ export function lerFamilia(bruta, opcoes = {}) {
     recusar(`restricoes['${restricao.id}'].expressao`, restricao.expressao, `restrição condicionada que alguma chamada satisfaça: com os parâmetros numéricos no padrão ou no ponto médio e ${lista(Object.entries(restricao.quando).map(([n, o]) => `${n} em ${o.join(' ou ')}`))}, nenhuma combinação a satisfaz (com ${tentativa.descricao} e ${textoDaCondicao(tentativa.condicao)}, o lado esquerdo vale ${tentativa.resultado.esquerda} e o direito ${tentativa.resultado.direita}), e nenhum perfil a exercita. Declare um perfil que a ative e a satisfaça, por exemplo ${exemplo}, ou corrija a expressão`);
   }
 
+  let aprovacao = null;
+  if (Object.hasOwn(bruta, 'aprovacao')) {
+    aprovacao = uma(bruta.aprovacao, 'aprovacao', MODOS_DE_APROVACAO);
+    if (!perfis) recusar('aprovacao', bruta.aprovacao, `"${APROVACAO_POR_PERFIS}" só com perfis declarados, porque os perfis tomam o lugar dos cantos; declare "perfis" ou omita o campo e aprove pelos três cantos`);
+  }
+
   return congelar({
     formato: FORMATO_FAMILIA, id, versao, nivel, parametros, restricoes, portas,
     ferramentas: [...ferramentas].sort(comparar), perguntas, ...(esboco ? { esboco } : {}), ...(perfis ? { perfis } : {}),
+    ...(aprovacao ? { aprovacao } : {}),
   });
 }
 
@@ -611,7 +643,7 @@ export const SCHEMA_FAMILIA = congelar({
           }),
           objetoFechado({
             tipo: { const: TIPO_ESCOLHA },
-            opcoes: { type: 'array', minItems: 2, uniqueItems: true, items: { type: 'string', pattern: NOME_DA_OPCAO.source } },
+            opcoes: { type: 'array', minItems: 1, uniqueItems: true, items: { type: 'string', pattern: NOME_DA_OPCAO.source } },
             padrao: { type: 'string', pattern: NOME_DA_OPCAO.source },
           }),
         ],
@@ -626,6 +658,7 @@ export const SCHEMA_FAMILIA = congelar({
           additionalProperties: { type: 'array', minItems: 1, uniqueItems: true, items: { type: 'string', pattern: NOME_DA_OPCAO.source } },
         },
         expressao: textoNaoVazio(), motivo: textoNaoVazio(),
+        ajustar: { type: 'array', minItems: 1, uniqueItems: true, items: { type: 'string', pattern: NOME_DE_PARAMETRO.source } },
       }, CAMPOS_OBRIGATORIOS_DA_RESTRICAO),
     },
     portas: {
@@ -667,11 +700,13 @@ export const SCHEMA_FAMILIA = congelar({
       type: 'object', minProperties: 1, propertyNames: { pattern: ID_DO_PERFIL.source },
       additionalProperties: objetoFechado({
         descricao: textoNaoVazio(),
+        motivo: textoNaoVazio(),
         parametros: {
           type: 'object', minProperties: 1, propertyNames: { pattern: NOME_DE_PARAMETRO.source },
           additionalProperties: { oneOf: [{ type: 'number' }, { type: 'string', pattern: NOME_DA_OPCAO.source }] },
         },
-      }),
+      }, CAMPOS_OBRIGATORIOS_DO_PERFIL),
     },
+    aprovacao: { enum: [...MODOS_DE_APROVACAO] },
   }, CAMPOS_OBRIGATORIOS),
 });

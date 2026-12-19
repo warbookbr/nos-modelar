@@ -1,0 +1,126 @@
+/* A família carro-lowpoly chamada por uma receita, como as outras do registro: a composição emite pela operação própria
+   `carroLowpoly` a carroceria e as quatro rodas do mesmo sólido de `solido.js`, as partes `carroceria` e `rodas` cobrem todas as
+   faces, a malha é determinística, cada perfil é chamável, e cada restrição recusa dizendo o valor que serve dos parâmetros que
+   ela nomeia, valor com que o carro então se constrói.
+ * ---
+ * defeito: família do carro fora do registro ou da receita, parte faltando ou trocada entre carroceria e rodas, perfil que não
+ *   se chama, recusa de restrição sem o valor que serve ou com um valor que não serve, ou restrição que deixa de ser inalcançável
+ * escopo: [procedural/familias/carro-lowpoly/composicoes.js, procedural/familias/carro-lowpoly/derivar.js, procedural/familias/carro-lowpoly/extensao.js, procedural/familias/carro-lowpoly/familia.json, procedural/familias/carro-lowpoly/index.js, procedural/familias/index.js]
+ * camada: rapido
+ * teto: 10
+ * origem: fatia 3 do plano 2 do carro low poly, a família no registro, 2026-12-19
+ * prova: procedural/familias/carro-lowpoly/familia.test.mjs
+ * --- */
+import { describe, expect, it } from 'vitest';
+import { executarReceita } from '../../../src/autoria/executar-receita.js';
+import { ErroChamadaDeFamilia } from '../../../src/autoria/chamar-familia.js';
+import { avaliarRestricao } from '../../../src/autoria/familia.js';
+import { hashDe } from '../../../tools/modelar/aprovacao-da-familia.mjs';
+import { FAMILIAS, chamar, criarRegistroDeFamilias } from '../index.js';
+import { CARRO_LOWPOLY, CONTRATO_LIDO, carroLowpoly, parametrosDoCarro } from './index.js';
+
+const registro = criarRegistroDeFamilias();
+const receita = (parametros) => ({
+  get CHAMADAS_COMPOSICOES() { return [chamar(CARRO_LOWPOLY, 'carro', this.PARAMS)]; },
+  PARAMS: { ...parametros }, TOPO: {}, ALIASES: [], MATERIAIS: {},
+});
+const rodar = (parametros = {}) => executarReceita(receita(parametros), registro).neutro;
+const facesDa = (neutro, parte) => [...neutro.F.values()].filter((f) => f.parte === parte);
+
+describe('a família carro-lowpoly no registro', () => {
+  it('está em FAMILIAS, aprovada por perfis, e traz a operação carroLowpoly ao registro de operações', () => {
+    expect(FAMILIAS).toContain(CARRO_LOWPOLY);
+    expect(CONTRATO_LIDO.aprovacao).toBe('por-perfis');
+    expect(Object.keys(CONTRATO_LIDO.perfis)).toEqual(['alto', 'baixo', 'base', 'compacto', 'grande']);
+    for (const perfil of Object.values(CONTRATO_LIDO.perfis)) expect(perfil.motivo).toMatch(/\S/);
+    expect(registro.registroOperacoes.resolver('carroLowpoly')).toBeTruthy();
+  });
+
+  it('a receita gera a carroceria e as quatro rodas do sólido da família, com as duas partes cobrindo todas as faces, em metro', () => {
+    const neutro = rodar();
+    const s = carroLowpoly();
+    expect(neutro.orfaos ?? []).toEqual([]);
+    expect(facesDa(neutro, 'carroceria')).toHaveLength(s.carroceria.numeroDeTriangulos);
+    expect(facesDa(neutro, 'rodas')).toHaveLength(Object.values(s.rodas).reduce((soma, r) => soma + r.numeroDeTriangulos, 0));
+    expect(facesDa(neutro, 'carroceria').length + facesDa(neutro, 'rodas').length).toBe(neutro.F.size);
+    /* a roda é o que toca o chão, a carroceria fica acima dele: o raio de cada parte não pegou a outra */
+    const alturas = (faces) => faces.flatMap((f) => f.vs.map((v) => neutro.V.get(v)[1]));
+    expect(Math.min(...alturas(facesDa(neutro, 'rodas')))).toBeCloseTo(0, 6);
+    expect(Math.min(...alturas(facesDa(neutro, 'carroceria')))).toBeCloseTo(s.carroceria.vertices.reduce((m, v) => Math.min(m, v[1]), Infinity) / 1000, 6);
+    expect(Math.max(...alturas(facesDa(neutro, 'carroceria')))).toBeCloseTo(CONTRATO_LIDO.parametros.altura.padrao / 1000, 6);
+  });
+
+  it('é determinística, cada perfil é chamável pelo nome e muda a malha', () => {
+    const base = hashDe(rodar());
+    expect(hashDe(rodar())).toBe(base);
+    expect(hashDe(rodar({ perfil: 'base' }))).toBe(base);
+    const hashes = new Set(['alto', 'baixo', 'compacto', 'grande'].map((perfil) => hashDe(rodar({ perfil }))));
+    expect(hashes.size).toBe(4);
+    expect(hashes.has(base)).toBe(false);
+  });
+});
+
+/* Para cada restrição que uma chamada alcança, um pedido que a viola: a recusa diz o valor que serve de cada parâmetro que ela
+   nomeia, e o carro com esse valor passa por ela. Quatro não são alcançáveis dentro das faixas, e o teste prova isso nos cantos das
+   faixas dos parâmetros que elas citam (as contas são lineares em cada parâmetro, e o extremo de cada uma fica num canto). */
+describe('a recusa de cada restrição diz o valor que serve', () => {
+  const VIOLACOES = {
+    'arco-traseiro-longe-da-traseira': { comprimento: 3000, entreEixos: 0.7 },
+    'arco-dianteiro-longe-da-frente': { balancoDianteiro: 0.12, diametroPneu: 0.55 },
+    'topo-do-arco-abaixo-da-cintura': { alturaDaCintura: 0.5, diametroPneu: 0.55 },
+    'pneu-dentro-da-lataria': { recuoDaRoda: -20 },
+    'teto-antes-do-vidro-traseiro': { comprimentoDoTeto: 0.5 },
+    'vidro-traseiro-antes-da-cauda': { fimDaEstufa: -0.3 },
+  };
+  /* sozinhas: nenhum canto das faixas as viola; dominada: onde ela é violada, outra restrição, de id anterior, já recusou */
+  const SOZINHAS_INALCANCAVEIS = ['para-brisa-atras-do-nariz', 'soleira-abaixo-do-arco', 'teto-de-ao-menos-150'];
+  const DOMINADAS = { 'arcos-nao-se-tocam': ['arco-dianteiro-longe-da-frente', 'arco-traseiro-longe-da-traseira'] };
+  const escolhas = Object.fromEntries(Object.entries(CONTRATO_LIDO.parametros).filter(([, p]) => p.tipo === 'escolha').map(([n, p]) => [n, p.opcoes]));
+  const base = parametrosDoCarro({});
+  const cantos = (nomes) => nomes.reduce((feitos, nome) => feitos.flatMap((f) => [CONTRATO_LIDO.parametros[nome].minimo, CONTRATO_LIDO.parametros[nome].maximo].map((v) => ({ ...f, [nome]: v }))), [{ ...base }]);
+  const citados = (r) => Object.keys(CONTRATO_LIDO.parametros).filter((n) => new RegExp(`\\b${n}\\b`).test(r.expressao));
+  const avaliar = (id, valores) => avaliarRestricao(CONTRATO_LIDO.restricoes.find((r) => r.id === id), valores, { escolhas }).satisfeita;
+
+  it('cobre todas as restrições, e cada uma nomeia em ajustar os parâmetros que o motivo manda mexer', () => {
+    expect([...Object.keys(VIOLACOES), ...SOZINHAS_INALCANCAVEIS, ...Object.keys(DOMINADAS)].sort()).toEqual(CONTRATO_LIDO.restricoes.map(({ id }) => id));
+    for (const r of CONTRATO_LIDO.restricoes) expect(r.ajustar?.length, r.id).toBeGreaterThan(0);
+  });
+
+  it('as inalcançáveis não são violadas em nenhum canto das faixas, e a dominada só onde a outra já recusa', () => {
+    for (const id of SOZINHAS_INALCANCAVEIS) {
+      const r = CONTRATO_LIDO.restricoes.find((x) => x.id === id);
+      for (const canto of cantos(citados(r))) expect(avaliar(id, canto), `${id} ${JSON.stringify(canto)}`).toBe(true);
+    }
+    for (const [id, antes] of Object.entries(DOMINADAS)) {
+      const r = CONTRATO_LIDO.restricoes.find((x) => x.id === id);
+      let violada = 0;
+      for (const canto of cantos([...new Set([...citados(r), 'balancoDianteiro'])])) {
+        if (avaliar(id, canto)) continue;
+        violada += 1;
+        expect(antes.some((outra) => !avaliar(outra, canto)), `${id} ${JSON.stringify(canto)}`).toBe(true);
+      }
+      expect(violada, id).toBeGreaterThan(0);
+    }
+  });
+
+  for (const [id, pedido] of Object.entries(VIOLACOES)) {
+    it(`${id}: o valor dito serve e o carro passa por ela com ele`, () => {
+      let erro;
+      try { parametrosDoCarro(pedido); } catch (e) { erro = e; }
+      expect(erro).toBeInstanceOf(ErroChamadaDeFamilia);
+      expect(erro.restricao).toBe(id);
+      const restricao = CONTRATO_LIDO.restricoes.find((r) => r.id === id);
+      expect(Object.keys(erro.servem)).toEqual(restricao.ajustar);
+      expect(erro.message).toMatch(/o valor que serve, mais perto do que veio/);
+      const comValor = Object.entries(erro.servem).filter(([, valor]) => valor !== null);
+      expect(comValor.length, id).toBeGreaterThan(0);
+      for (const [nome, valor] of comValor) {
+        expect(erro.message).toContain(`${nome} ${valor} (veio `);
+        let outra = null;
+        try { carroLowpoly({ ...pedido, [nome]: valor }); } catch (e) { outra = e; }
+        /* com o valor dito, esta restrição fica satisfeita; outra restrição pode ainda recusar, mas não esta */
+        if (outra) expect(outra.restricao, `${id} ${nome}=${valor}`).not.toBe(id);
+      }
+    });
+  }
+});
