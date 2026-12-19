@@ -8,6 +8,7 @@
 import * as G from './prancha-geometria.mjs';
 import { validarAutoriaPrancha } from './prancha-autoria.mjs';
 import { conferirRegras } from './prancha-conferencias.mjs';
+import { medirDistancias, validarDistancias } from './prancha-distancias.mjs';
 
 const n = (v) => Number(v.toFixed(2));
 /* Quanto a linha de extensão passa da linha da cota, em pixel de tela. */
@@ -339,6 +340,8 @@ export function prancha(spec) {
   if (erros.length) throw new Error(`prancha inválida: ${erros.join('; ')}`);
   const proj = projetores(spec);
   const camadas = spec.camadas.map((c) => ({ ...c, pl: amostrar(c) }));
+  const errosDeDistancia = validarDistancias(spec, camadas);
+  if (errosDeDistancia.length) throw new Error(`prancha inválida: ${errosDeDistancia.join('; ')}`);
   const relatorio = medir(spec, camadas);
   relatorio.autoria = {
     estado: spec.autoria.estado,
@@ -367,6 +370,12 @@ export function prancha(spec) {
     for (const r of relatorio.regras) for (const a of r.achados) relatorio.alertas.push(`regra ${r.id} (${r.conferencia}): ${a}`);
   }
 
+  /* `folgas` e `faixas` declaram a distância mínima entre duas camadas e a largura constante de uma faixa entre duas
+     linhas (prancha-distancias.mjs). A medida vai ao relatório, e o que fura vai ao exame do desenho como colisão. */
+  const distancias = medirDistancias(spec, camadas);
+  if (spec.folgas) relatorio.folgas = distancias.folgas;
+  if (spec.faixas) relatorio.faixas = distancias.faixas;
+
   const O = [];
   const put = (x) => O.push(x);
   const { largura: W, altura: H } = spec.tela;
@@ -392,7 +401,7 @@ export function prancha(spec) {
      dono de cada uma, para `colisoesDoDesenho` medir sobreposição em vez de o
      olho procurar. A largura do texto é estimada em 0,58 do corpo por
      caractere, que cobre a fonte sem serifa do SVG com folga pequena. */
-  const desenho = { textos: [], linhas: [] };
+  const desenho = { textos: [], linhas: [], distancias: distancias.colisoes };
   const caixaTexto = (x, y, texto, corpo, { ancora = 'start', vertical = false } = {}) => {
     const L = String(texto).length * corpo * 0.58;
     const a0 = ancora === 'middle' ? -L / 2 : ancora === 'end' ? -L : 0;
@@ -651,7 +660,8 @@ export function coberturaDoContorno(minhas, q, { raios = DETECTOR.FENDA_RAIOS, a
 const areaDoPoli = (pts) => Math.abs(pts.reduce((s, a, i) => { const b = pts[(i + 1) % pts.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0) / 2);
 
 export function examinarDesenho(desenho) {
-  const colisoes = [];
+  /* as folgas e faixas declaradas que o desenho fura, medidas em mm de mundo por prancha-distancias.mjs */
+  const colisoes = [...(desenho.distancias ?? [])];
   const avisos = [];
   const T = desenho.textos;
   const D = DETECTOR;
@@ -851,6 +861,12 @@ export function imprimirRelatorio(r) {
   for (const d of r.divisoes ?? []) {
     const menores = d.pares.slice(0, 3).map((p) => `${p.a} × ${p.b} ${p.distancia} mm`).join('; ');
     L.push(`  divisões ${d.vista} (mínimo ${d.minimo} mm): ${menores || 'nenhum par'}`);
+  }
+  for (const f of r.folgas ?? []) {
+    L.push(`  folga ${f.entre.join(' × ')} (${f.vista}): ${f.distancia} mm, mínimo ${f.folgaMinima}${f.tolerancia ? ` − ${f.tolerancia}` : ''}${f.ok ? '' : ' — FURADA'}`);
+  }
+  for (const f of r.faixas ?? []) {
+    L.push(`  faixa ${f.faixa.join(' a ')} (${f.vista}): ${f.menor} a ${f.maior} mm em ${f.amostras} amostras, ${f.largura} ± ${f.tolerancia}${f.ok ? '' : ' — DESIGUAL'}`);
   }
   for (const g of r.regras ?? []) {
     L.push(`  regra ${g.id} (${g.conferencia}): ${g.ok ? 'passa' : 'REPROVA'}${g.medidas.length ? ` — ${g.medidas.join('; ')}` : ''}`);

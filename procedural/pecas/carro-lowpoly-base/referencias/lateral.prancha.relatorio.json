@@ -280,7 +280,165 @@
         "arcos",
         "linhas"
       ]
-    }
+    },
+    "folgas": [
+      {
+        "vista": "lateral",
+        "entre": [
+          "ombroDianteiro",
+          "portaDianteira"
+        ],
+        "folgaMinima": 20,
+        "tolerancia": 0.1,
+        "distancia": 25,
+        "em": {
+          "ombroDianteiro": [
+            830,
+            310
+          ],
+          "portaDianteira": [
+            805,
+            310
+          ]
+        },
+        "ok": true,
+        "motivo": "o ombro é chapa do para-lama e a porta abre: ombroForaDaPorta (pessoa, 2026-12-19: o ombro invadia as portas)"
+      },
+      {
+        "vista": "lateral",
+        "entre": [
+          "ombroTraseiro",
+          "portaTraseira"
+        ],
+        "folgaMinima": 20,
+        "tolerancia": 0.1,
+        "distancia": 19.99,
+        "em": {
+          "ombroTraseiro": [
+            -851.5,
+            446
+          ],
+          "portaTraseira": [
+            -832.41,
+            451.94
+          ]
+        },
+        "ok": true,
+        "motivo": "o ombro é chapa do para-lama e a porta abre: ombroForaDaPorta (pessoa, 2026-12-19: o ombro invadia as portas)"
+      },
+      {
+        "vista": "lateral",
+        "entre": [
+          "ombroDianteiro",
+          "paraChoqueDianteiro"
+        ],
+        "folgaMinima": 20,
+        "tolerancia": 0.1,
+        "distancia": 28.83,
+        "em": {
+          "ombroDianteiro": [
+            1701.65,
+            394.75
+          ],
+          "paraChoqueDianteiro": [
+            1730,
+            400
+          ]
+        },
+        "ok": true,
+        "motivo": "o para-choque é peça à parte que o ombro não invade: ombroForaDoParaChoque (pessoa, 2026-12-19: o ombro dianteiro no para-choque)"
+      },
+      {
+        "vista": "lateral",
+        "entre": [
+          "ombroTraseiro",
+          "paraChoqueTraseiro"
+        ],
+        "folgaMinima": 20,
+        "tolerancia": 0.1,
+        "distancia": 109.32,
+        "em": {
+          "ombroTraseiro": [
+            -1702.51,
+            390.11
+          ],
+          "paraChoqueTraseiro": [
+            -1810,
+            410
+          ]
+        },
+        "ok": true,
+        "motivo": "o para-choque é peça à parte que o ombro não invade: ombroForaDoParaChoque (pessoa, 2026-12-19: o ombro dianteiro no para-choque)"
+      }
+    ],
+    "faixas": [
+      {
+        "vista": "lateral",
+        "faixa": [
+          "janelaDianteira",
+          "portaDianteira"
+        ],
+        "largura": 40,
+        "tolerancia": 2,
+        "amostras": 738,
+        "menor": 39.99,
+        "emMenor": [
+          765,
+          940.5
+        ],
+        "maior": 40.02,
+        "emMaior": [
+          298.79,
+          1304.54
+        ],
+        "ok": true,
+        "motivo": "a janela sai da porta por deslocamento, com a moldura da mesma largura em todo lado (pessoa, 2026-12-19: a moldura desigual)"
+      },
+      {
+        "vista": "lateral",
+        "faixa": [
+          "janelaTraseira",
+          "portaTraseira + portaDianteira"
+        ],
+        "largura": 40,
+        "tolerancia": 2,
+        "amostras": 700,
+        "menor": 39.98,
+        "emMenor": [
+          -1004.7,
+          923.4
+        ],
+        "maior": 40.03,
+        "emMaior": [
+          -1004.3,
+          910
+        ],
+        "ok": true,
+        "motivo": "a janela sai da porta por deslocamento, com a moldura da mesma largura em todo lado (pessoa, 2026-12-19: a moldura desigual)"
+      },
+      {
+        "vista": "lateral",
+        "faixa": [
+          "portaDianteira",
+          "paraBrisa"
+        ],
+        "largura": 47.2,
+        "tolerancia": 2,
+        "amostras": 314,
+        "menor": 47.14,
+        "emMenor": [
+          805,
+          960
+        ],
+        "maior": 47.16,
+        "emMaior": [
+          312,
+          1345
+        ],
+        "ok": true,
+        "motivo": "a porta sobe paralela ao para-brisa do joelho ao alto (pessoa, 2026-12-19: o vão da coluna dianteira estava pouco linear)"
+      }
+    ]
   },
   "colisoes": [],
   "avisos": []
