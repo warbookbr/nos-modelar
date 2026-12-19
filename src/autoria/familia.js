@@ -205,38 +205,58 @@ function calcular(no, valores) {
   return no.op === '+' ? a + b : no.op === '-' ? a - b : no.op === '*' ? a * b : a / b;
 }
 
+/* As opções de cada escolha de uma família lida, `{ nome: [opções] }`: o terceiro argumento de `avaliarRestricao`. */
+export const escolhasDaFamilia = (contrato) => Object.fromEntries(Object.entries(contrato.parametros)
+  .filter(([, p]) => p.tipo === TIPO_ESCOLHA).map(([nome, p]) => [nome, p.opcoes]));
+/* O valor de um parâmetro lido num dos pontos do contrato (`minimo`, `medio`, `maximo` ou `padrao`): a escolha vale o padrão
+   em todos, porque não tem faixa. */
+export const valorNoPonto = (parametro, ponto) => (parametro.tipo === TIPO_ESCOLHA ? parametro.padrao : parametro[ponto]);
+/* A condição que ativou a restrição, como texto: `ombro=caixa e traseira=perua`. */
+export const textoDaCondicao = (condicao) => Object.entries(condicao).map(([nome, opcao]) => `${nome}=${opcao}`).join(' e ');
+
 /**
  * Avalia uma restrição (`{ id, quando?, expressao, motivo }`) sobre os valores dos parâmetros em milímetro, graus ou
  * contagem e, para as escolhas, o nome da opção. Devolve `{ id, satisfeita, esquerda, direita, motivo }`; um lado
  * indefinido (divisão por zero, raiz de negativo) conta como não satisfeita, com `indefinida: true`. A restrição com
- * `quando` ({ escolha: [opções] }) só vale quando cada escolha citada está numa das opções listadas; fora disso devolve
- * `{ id, satisfeita: true, dispensada: true, motivo }` sem calcular a expressão. Lança `ErroFamilia` se a expressão não
- * for válida ou se faltar valor de parâmetro que ela ou o `quando` cita.
+ * `quando` ({ escolha: [opções] }) vale quando cada escolha citada está numa das opções listadas, e então o resultado traz
+ * `condicao` ({ escolha: opção que a ativou }); fora disso devolve `{ id, satisfeita: true, dispensada: true, motivo }`.
+ * A restrição com `quando` pede o terceiro argumento, `{ escolhas }` (`escolhasDaFamilia(contrato)`), para que a opção que
+ * não existe seja recusada em vez de dispensar em silêncio. A expressão é compilada e os números conferidos antes da
+ * dispensa. Lança `ErroFamilia` se a expressão não for válida ou se faltar ou sobrar valor que ela ou o `quando` cita.
  */
-export function avaliarRestricao(restricao, valores) {
-  if (restricao?.quando !== undefined) {
-    const recusarQuando = (aceito) => { throw new ErroFamilia({ campo: `restricao '${restricao?.id ?? '?'}'.quando`, valor: restricao.quando, aceito }); };
-    if (!plano(restricao.quando)) recusarQuando('objeto { escolha: [opções] }');
-    for (const [nome, opcoes] of Object.entries(restricao.quando)) {
-      if (!Array.isArray(opcoes)) recusarQuando(`lista de opções para a escolha '${nome}'`);
-      if (!plano(valores) || typeof valores[nome] !== 'string') recusarQuando(`o nome da opção da escolha '${nome}' em 'valores'`);
-    }
-    const vale = Object.entries(restricao.quando).every(([nome, opcoes]) => opcoes.includes(valores[nome]));
-    if (!vale) return { id: restricao.id, satisfeita: true, dispensada: true, motivo: restricao.motivo };
-  }
-  const campo = `restricao '${restricao?.id ?? '?'}'.expressao`;
+export function avaliarRestricao(restricao, valores, { escolhas } = {}) {
+  const id = restricao?.id ?? '?';
+  const campo = `restricao '${id}'.expressao`;
   const recusar = (aceito) => { throw new ErroFamilia({ campo, valor: restricao?.expressao, aceito }); };
   if (typeof restricao?.expressao !== 'string') recusar('texto com a expressão');
   const compilada = compilarExpressao(restricao.expressao, (problema) => recusar(`expressão válida (${problema})`));
   for (const nome of compilada.nomes) {
     if (!plano(valores) || !Number.isFinite(valores[nome])) recusar(`valor finito para o parâmetro '${nome}' em 'valores'`);
   }
+  let condicao = null;
+  if (restricao.quando !== undefined) {
+    const falhar = (alvo, valor, aceito) => { throw new ErroFamilia({ campo: alvo, valor, aceito }); };
+    const doQuando = `restricao '${id}'.quando`;
+    if (!plano(restricao.quando) || !Object.keys(restricao.quando).length) falhar(doQuando, restricao.quando, `objeto { escolha: [opções] }, por exemplo ${exemploDeQuando('ombro', 'caixa')}`);
+    if (!plano(escolhas)) falhar('escolhas', escolhas, `as opções de cada escolha que o 'quando' cita, no terceiro argumento: avaliarRestricao(restricao, valores, { escolhas: escolhasDaFamilia(contrato) }), por exemplo { escolhas: { ${Object.keys(restricao.quando).map((nome) => `${nome}: ["..."]`).join(', ')} } }`);
+    condicao = {};
+    for (const [nome, listadas] of Object.entries(restricao.quando)) {
+      const opcoes = escolhas[nome];
+      if (!Array.isArray(opcoes)) falhar(`escolhas.${nome}`, opcoes, `a lista de opções da escolha '${nome}', que a restrição '${id}' cita no 'quando'`);
+      if (!Array.isArray(listadas)) falhar(`${doQuando}.${nome}`, listadas, `lista de opções da escolha '${nome}', por exemplo ["${opcoes.at(-1)}"]`);
+      const valor = plano(valores) ? valores[nome] : undefined;
+      if (!opcoes.includes(valor)) falhar(`valores.${nome}`, valor, `o nome de uma opção da escolha '${nome}' (${lista(opcoes)}), que a restrição '${id}' cita no 'quando'; por exemplo { ${nome}: "${opcoes[0]}" }`);
+      condicao[nome] = valor;
+    }
+    const vale = Object.entries(restricao.quando).every(([nome, listadas]) => listadas.includes(valores[nome]));
+    if (!vale) return { id: restricao.id, satisfeita: true, dispensada: true, motivo: restricao.motivo };
+  }
   const esquerda = semZeroNegativo(calcular(compilada.esquerda, valores));
   const direita = semZeroNegativo(calcular(compilada.direita, valores));
   const indefinida = !Number.isFinite(esquerda) || !Number.isFinite(direita);
   return {
     id: restricao.id, satisfeita: !indefinida && COMPARADORES[compilada.comparador](esquerda, direita),
-    esquerda, direita, ...(indefinida ? { indefinida: true } : {}), motivo: restricao.motivo,
+    esquerda, direita, ...(indefinida ? { indefinida: true } : {}), ...(condicao ? { condicao } : {}), motivo: restricao.motivo,
   };
 }
 
@@ -287,11 +307,13 @@ export function lerFamilia(bruta, opcoes = {}) {
     objetoCom(p, campo, CAMPOS_DA_ESCOLHA);
     if (!Array.isArray(p.opcoes) || p.opcoes.length < 2) recusar(`${campo}.opcoes`, p.opcoes, `lista com ao menos duas opções nomeadas (uma opção só é constante), por exemplo ["nenhum", "labio", "bolha", "caixa"]`);
     const vistas = new Set();
-    p.opcoes.forEach((opcao, indice) => {
+    /* por índice, e não por forEach, para que o buraco de uma lista esparsa seja lido como ausente e recusado */
+    for (let indice = 0; indice < p.opcoes.length; indice += 1) {
+      const opcao = p.opcoes[indice];
       if (typeof opcao !== 'string' || !NOME_DA_OPCAO.test(opcao)) recusar(`${campo}.opcoes[${indice}]`, opcao, 'nome de opção em minúsculas com hífen entre as palavras, por exemplo "labio" ou "tres-volumes"');
       if (vistas.has(opcao)) recusar(`${campo}.opcoes[${indice}]`, opcao, `opção que ainda não foi listada; as opções são distintas, e "${opcao}" já está em ${JSON.stringify(p.opcoes)}`);
       vistas.add(opcao);
-    });
+    }
     if (!p.opcoes.includes(p.padrao)) recusar(`${campo}.padrao`, p.padrao, `uma das opções da escolha: ${lista(p.opcoes)}; por exemplo "${p.opcoes[0]}"`);
     return { tipo: TIPO_ESCOLHA, opcoes: [...p.opcoes], padrao: p.padrao };
   }
@@ -346,10 +368,11 @@ export function lerFamilia(bruta, opcoes = {}) {
       const { opcoes } = parametros[nome];
       const itens = quando[nome];
       if (!Array.isArray(itens) || !itens.length) recusar(alvo, itens, `lista com ao menos uma das opções de '${nome}' (${lista(opcoes)}), por exemplo ["${opcoes.at(-1)}"]`);
-      itens.forEach((opcao, indice) => {
+      for (let indice = 0; indice < itens.length; indice += 1) {
+        const opcao = itens[indice];
         opcaoDaEscolha(`${alvo}[${indice}]`, nome, opcao);
         if (itens.indexOf(opcao) !== indice) recusar(`${alvo}[${indice}]`, opcao, `opção citada uma vez só; "${opcao}" já está em ${JSON.stringify(itens)}`);
-      });
+      }
       if (itens.length === opcoes.length) recusar(alvo, itens, `lista que deixa ao menos uma opção de '${nome}' de fora; com todas (${lista(opcoes)}) a condição vale sempre, então omita '${nome}' do 'quando'`);
       lido[nome] = opcoes.filter((opcao) => itens.includes(opcao));
     }
@@ -374,15 +397,29 @@ export function lerFamilia(bruta, opcoes = {}) {
     const quando = Object.hasOwn(r, 'quando') ? lerQuando(r.quando, `${campo}.quando`) : undefined;
     return { id: idDaRestricao, ...(quando ? { quando } : {}), expressao, motivo: textoLivre(r.motivo, `${campo}.motivo`, 'texto com o motivo da recusa') };
   }).sort((a, b) => comparar(a.id, b.id));
+  const escolhas = Object.fromEntries(nomesDasEscolhas.map((nome) => [nome, parametros[nome].opcoes]));
   const pontos = { padrao: 'o padrão', medio: 'o ponto médio' };
+  const valoresNoPonto = (chave) => Object.fromEntries(nomesDosParametros.map((nome) => [nome, valorNoPonto(parametros[nome], chave)]));
   for (const [chave, descricao] of Object.entries(pontos)) {
-    const valores = Object.fromEntries(nomesDosParametros.map((nome) => [nome, parametros[nome].tipo === TIPO_ESCOLHA ? parametros[nome].padrao : parametros[nome][chave]]));
+    const valores = valoresNoPonto(chave);
     restricoes.forEach((restricao) => {
-      const resultado = avaliarRestricao(restricao, valores);
+      const resultado = avaliarRestricao(restricao, valores, { escolhas });
       if (!resultado.satisfeita) {
         recusar(`restricoes['${restricao.id}'].expressao`, restricao.expressao, `expressão satisfeita por ${descricao} dos parâmetros (${lista(nomesDosParametros.map((nome) => `${nome}=${valores[nome]}`))}); aí o lado esquerdo vale ${resultado.esquerda} e o direito ${resultado.direita}`);
       }
     });
+  }
+
+  /* A restrição condicionada a opções que não são o padrão nunca é calculada no padrão nem no ponto médio. A leitura a confere
+     com os números no padrão e no médio e as escolhas em cada combinação das opções do 'quando'; a que nenhuma dessas
+     combinações satisfaz fica pendente, e só passa se algum perfil a exercitar (a leitura do perfil já recusa o que a viola). */
+  const combinacoes = (quando) => Object.entries(quando).reduce((feitas, [nome, opcoes]) => feitas.flatMap((feita) => opcoes.map((opcao) => ({ ...feita, [nome]: opcao }))), [{}]);
+  const pendentes = [];
+  for (const restricao of restricoes.filter((r) => r.quando)) {
+    const tentativas = Object.entries(pontos).flatMap(([chave, descricao]) => combinacoes(restricao.quando).map((condicao) => ({
+      descricao, condicao, resultado: avaliarRestricao(restricao, { ...valoresNoPonto(chave), ...condicao }, { escolhas }),
+    })));
+    if (!tentativas.some(({ resultado }) => resultado.satisfeita)) pendentes.push({ restricao, tentativa: tentativas[0] });
   }
 
   /* Portas */
@@ -498,6 +535,7 @@ export function lerFamilia(bruta, opcoes = {}) {
   /* Perfis: pontos nomeados da família. Cada um preenche parâmetros e a chamada `{ perfil }` parte deles; o que o perfil
      não cita fica no padrão. Um perfil é uma chamada que a família tem de aceitar, então a leitura o confere inteiro. */
   let perfis;
+  const exercitadas = new Set();
   if (Object.hasOwn(bruta, 'perfis')) {
     if (!plano(bruta.perfis) || !Object.keys(bruta.perfis).length) recusar('perfis', bruta.perfis, 'objeto { nome do perfil: { descricao, parametros } } com ao menos um perfil; omita o campo se a família não tem perfis');
     perfis = {};
@@ -521,11 +559,21 @@ export function lerFamilia(bruta, opcoes = {}) {
       }
       const completos = Object.fromEntries(nomesDosParametros.map((parametro) => [parametro, Object.hasOwn(valores, parametro) ? valores[parametro] : parametros[parametro].padrao]));
       for (const restricao of restricoes) {
-        const resultado = avaliarRestricao(restricao, completos);
-        if (!resultado.satisfeita) recusar(`${campo}.parametros`, valores, `parâmetros que satisfaçam a restrição '${restricao.id}' (${restricao.expressao}; o lado esquerdo vale ${resultado.esquerda} e o direito ${resultado.direita}): ${restricao.motivo}`);
+        const resultado = avaliarRestricao(restricao, completos, { escolhas });
+        const qual = resultado.condicao ? `a restrição condicionada '${restricao.id}', que vale com ${textoDaCondicao(resultado.condicao)}` : `a restrição '${restricao.id}'`;
+        if (!resultado.satisfeita) recusar(`${campo}.parametros`, valores, `parâmetros que satisfaçam ${qual} (${restricao.expressao}; o lado esquerdo vale ${resultado.esquerda} e o direito ${resultado.direita}): ${restricao.motivo}`);
+        if (resultado.condicao) exercitadas.add(restricao.id);
       }
       perfis[nome] = { descricao, parametros: valores };
     }
+  }
+
+  for (const { restricao, tentativa } of pendentes) {
+    if (exercitadas.has(restricao.id)) continue;
+    const [nome, opcoes] = Object.entries(restricao.quando)[0];
+    const citados = nomesNumericos.filter((n) => new RegExp(`\\b${n}\\b`).test(restricao.expressao));
+    const exemplo = `"perfis": { "${opcoes[0]}": { "descricao": "...", "parametros": { "${nome}": "${opcoes[0]}"${citados.map((n) => `, "${n}": <valor>`).join('')} } } }`;
+    recusar(`restricoes['${restricao.id}'].expressao`, restricao.expressao, `restrição condicionada que alguma chamada satisfaça: com os parâmetros numéricos no padrão ou no ponto médio e ${lista(Object.entries(restricao.quando).map(([n, o]) => `${n} em ${o.join(' ou ')}`))}, nenhuma combinação a satisfaz (com ${tentativa.descricao} e ${textoDaCondicao(tentativa.condicao)}, o lado esquerdo vale ${tentativa.resultado.esquerda} e o direito ${tentativa.resultado.direita}), e nenhum perfil a exercita. Declare um perfil que a ative e a satisfaça, por exemplo ${exemplo}, ou corrija a expressão`);
   }
 
   return congelar({

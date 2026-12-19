@@ -143,7 +143,7 @@ describe('chamar com escolha', () => {
     const erro = (() => { try { chamar(familia, 'corpo', { ponta: 'chanfrada', parede: 1 }); } catch (e) { return e; } return null; })();
     expect(erro).toBeInstanceOf(ErroChamadaDeFamilia);
     expect(erro.restricao).toBe('chanfro-pede-parede');
-    expect(erro.message).toMatch(/restricao 'chanfro-pede-parede' recebeu \{"parede":1,"ponta":"chanfrada"\}; aceito: parede >= 2 \(o lado esquerdo vale 1 e o direito 2\): o chanfro come a parede/);
+    expect(erro.message).toMatch(/restricao 'chanfro-pede-parede' recebeu \{"parede":1,"ponta":"chanfrada"\}; aceito: restrição condicionada, que vale com ponta=chanfrada: parede >= 2 \(o lado esquerdo vale 1 e o direito 2\): o chanfro come a parede/);
   });
 
   it('é determinística: a mesma escolha dá a mesma chamada', () => {

@@ -76,3 +76,13 @@ describe('o volume que o componente não tem', () => {
     expect(resultado.portasSemVinculo).toEqual([]);
   });
 });
+
+describe('familia-esboco — a escolha nos três pontos', () => {
+  it('a escolha fica no padrão nos três pontos, sem perder a chave', () => {
+    const f = ler('../../tools/fixtures/familia-de-prova/familia.json');
+    f.parametros.ombro = { tipo: 'escolha', opcoes: ['nenhum', 'labio', 'caixa'], padrao: 'labio' };
+    const pontos = pontosDaFamilia(lerFamilia(f));
+    expect(pontos.map(({ ponto, parametros }) => [ponto, parametros.ombro])).toEqual([['minimo', 'labio'], ['medio', 'labio'], ['maximo', 'labio']]);
+    expect(pontos[0].parametros.diametro).toBe(300);
+  });
+});

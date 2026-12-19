@@ -41,7 +41,7 @@ import { descreverEstrutura } from '../../procedural/extensoes/estrutura-de-barr
 import { EXTENSOES_NATIVAS, ErroChamadaDeFamilia, chamar } from '../../procedural/familias/index.js';
 import { descreverPeca } from '../../src/autoria/descrever-partes.js';
 import { executarReceita } from '../../src/autoria/executar-receita.js';
-import { lerFamilia } from '../../src/autoria/familia.js';
+import { TIPO_ESCOLHA, lerFamilia, valorNoPonto } from '../../src/autoria/familia.js';
 import { resolverPortasDeMontagem } from '../../src/autoria/interfaces-montagem.js';
 import { receitaComParametros } from '../../src/autoria/parametros-vivos.js';
 import { conferirPortasNaForma } from '../../src/autoria/porta-confere-forma.js';
@@ -84,23 +84,31 @@ const ordenar = (lista) => [...lista].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0
 
 /* ---------- os pontos ---------- */
 
-/** Os três pontos aprovados: todos os parâmetros no mínimo, no médio e no máximo do contrato. */
+/** Os três pontos aprovados: todos os parâmetros no mínimo, no médio e no máximo do contrato; a escolha, sem faixa, fica no
+ *  padrão nos três. */
 export function pontosDaFamilia(contrato) {
   const nomes = Object.keys(contrato.parametros);
   return Object.fromEntries(NOMES_DOS_PONTOS.map((ponto) => [
-    ponto, Object.fromEntries(nomes.map((nome) => [nome, contrato.parametros[nome][ponto]])),
+    ponto, Object.fromEntries(nomes.map((nome) => [nome, valorNoPonto(contrato.parametros[nome], ponto)])),
   ]));
 }
 
-/** A varredura de sensibilidade: cada parâmetro no mínimo e no máximo, os outros no padrão. */
+/** A varredura de sensibilidade: cada parâmetro numérico no mínimo e no máximo e cada escolha em cada uma das opções, os
+ *  outros no padrão. A sonda da escolha traz `opcao` no lugar de `extremo`. */
 export function varreduraDaFamilia(contrato) {
   const padroes = Object.fromEntries(Object.entries(contrato.parametros).map(([nome, { padrao }]) => [nome, padrao]));
-  return Object.keys(contrato.parametros).flatMap((nome) => ['minimo', 'maximo'].map((extremo) => ({
-    rotulo: `${nome}=${contrato.parametros[nome][extremo]}`,
-    parametro: nome,
-    extremo,
-    parametros: { ...padroes, [nome]: contrato.parametros[nome][extremo] },
-  })));
+  return Object.keys(contrato.parametros).flatMap((nome) => {
+    const p = contrato.parametros[nome];
+    if (p.tipo === TIPO_ESCOLHA) {
+      return p.opcoes.map((opcao) => ({ rotulo: `${nome}=${opcao}`, parametro: nome, opcao, parametros: { ...padroes, [nome]: opcao } }));
+    }
+    return ['minimo', 'maximo'].map((extremo) => ({
+      rotulo: `${nome}=${p[extremo]}`,
+      parametro: nome,
+      extremo,
+      parametros: { ...padroes, [nome]: p[extremo] },
+    }));
+  });
 }
 
 /** Os pontos dos perfis: para cada perfil do contrato, todos os parâmetros completos (o do perfil, senão o padrão). */
@@ -413,7 +421,7 @@ export function aprovarFamilia(familia, { pasta = null, data = null, gravar = tr
     }
     for (const p of ponto.problemas) problemas.push({ ponto: ponto.rotulo, ...p });
   }
-  const varredura = varreduraDaFamilia(familia.contrato).map((sonda) => ({ ...medir(sonda.parametros, sonda.rotulo, { montagem: 'nenhuma' }), parametro: sonda.parametro, extremo: sonda.extremo }));
+  const varredura = varreduraDaFamilia(familia.contrato).map((sonda) => ({ ...medir(sonda.parametros, sonda.rotulo, { montagem: 'nenhuma' }), parametro: sonda.parametro, ...(sonda.opcao === undefined ? { extremo: sonda.extremo } : { opcao: sonda.opcao }) }));
   for (const ponto of varredura) {
     for (const p of ponto.problemas) problemas.push({ ponto: `varredura ${ponto.rotulo}`, ...p });
   }
