@@ -93,6 +93,12 @@ const SECAO = Object.freeze({
     { x: 'xBordaDoTeto', y: ['yCintura', 'yBordaDoTeto', 0.9375] },
     { x: ['zero', 'xBordaDoTeto', 0.892308], y: 'altura' },
   ],
+  /* a seção dos vidros de frente e de trás, colhida das folhas frontal e superior: a borda do para-brisa estreita de 690 no
+     pé a 590 na borda do teto, mais estreita que a estufa (o vidro traseiro, de 680 a 590, segue a mesma reta) */
+  vidros: [
+    { x: ['xBordaDoTeto', 'meiaLargura', 0.228571], y: 'yBasePB' },
+    { x: ['zero', 'xBordaDoTeto', 0.907692], y: 'yBordaDoTeto' },
+  ],
 });
 
 /* A planta da estufa, colhida da folha de cima: a cintura, base da estufa, vai do pé do para-brisa ao pé do vidro traseiro na
@@ -219,6 +225,8 @@ export function esqueletoDaFamilia(parametros) {
     /* seção de frente, meio lado: o corpo de baixo da soleira à cintura e a estufa, que começa no último ponto dele */
     corpo,
     estufa: [corpo.at(-1), ...SECAO.estufa.map((q) => ponto(A, q))],
+    /* a borda dos vidros de frente e de trás na seção, do pé à borda do teto */
+    vidros: SECAO.vidros.map((q) => ponto(A, q)),
     /* na planta, a meia largura das faces da frente e de trás e o z dos cantos dos chanfros no flanco */
     faceF,
     faceT,

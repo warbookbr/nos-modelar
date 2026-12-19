@@ -2,8 +2,10 @@
    ajudante do núcleo), a carroceria é a união delas pela Manifold, com cada face levando o nome da camada e do trecho que
    a gerou, e as quatro rodas são sólidos à parte, postos nos centros das rodas do esqueleto.
 
-   A união guarda a identidade das faces pelo faceID, como o ajudante: cada face de cada camada entra com um faceID próprio,
-   e o que sai nomeia a face da carroceria por `<camada>:<vista>.<trecho>`. A sombra da carroceria em cada vista sai como no
+   A união guarda a identidade das faces pelo faceID, como o ajudante: cada face de cada interseção entra com um faceID
+   próprio, e o que sai nomeia a face da carroceria por `<camada>:<vista>.<trecho>`, com a interseção de onde veio (a chave
+   `estufa.miolo` é a parte `miolo` da camada `estufa`). A sombra se simplifica a 0,01 mm, porque a união deixa na sombra
+   lascas de 0,01 mm de largura onde faces de interseções diferentes se projetam na mesma reta. A sombra da carroceria em cada vista sai como no
    ajudante, para `fidelidadeDasVistas` (tools/modelar/prancha/prancha-contra-contornos.mjs) medir contra a prancha.
    Função pura e determinística: os mesmos parâmetros dão a mesma malha e a mesma impressão (`impressao`). Não grava malha. */
 import { solidoPelasVistas } from '../../nucleo/lacos-pelas-vistas.js';
@@ -12,6 +14,7 @@ import { sha256Hex } from '../../nucleo/sha256.js';
 import { camadasDaFamilia } from './camadas.js';
 
 const r4 = (v) => Math.round(v * 1e4) / 1e4;
+const EPS_DA_SOMBRA = 0.01;
 const erro = (texto) => { throw new Error(`carro-lowpoly: ${texto}`); };
 
 /* a malha de um ou mais sólidos do ajudante unidos: vértices soldados, triângulos, a face (índice em `nomes`) de cada
@@ -20,9 +23,11 @@ function unir(wasm, partes) {
   const nomes = [];
   const manifolds = [];
   const liberar = () => { for (const m of manifolds) m.delete(); };
-  for (const { camada, solido } of partes) {
+  const origens = [];
+  for (const { intersecao, solido } of partes) {
     const base = nomes.length;
-    for (const f of solido.faces) nomes.push(f.nomes.map((nome) => `${camada}:${nome}`));
+    const camada = intersecao.split('.')[0];
+    for (const f of solido.faces) { nomes.push(f.nomes.map((nome) => `${camada}:${nome}`)); origens.push(intersecao); }
     const m = new wasm.Manifold(new wasm.Mesh({
       numProp: 3,
       vertProperties: Float32Array.from(solido.vertices.flat()),
@@ -30,7 +35,7 @@ function unir(wasm, partes) {
       faceID: Uint32Array.from(solido.faceDoTriangulo.map((k) => base + k)),
     }));
     manifolds.push(m);
-    if (m.status() !== 'NoError') { liberar(); erro(`a camada ${camada} não entrou na união (${m.status()})`); }
+    if (m.status() !== 'NoError') { liberar(); erro(`a interseção ${intersecao} não entrou na união (${m.status()})`); }
   }
   const resultado = manifolds.length === 1 ? manifolds[0] : wasm.Manifold.union(manifolds);
   if (manifolds.length > 1) liberar();
@@ -60,7 +65,7 @@ function unir(wasm, partes) {
   const projecoes = {};
   for (const v of Object.keys(PERMUTA)) {
     const girado = PERMUTA[v] ? resultado.transform(PERMUTA[v]) : resultado;
-    const sombra = girado.project();
+    const sombra = girado.project().simplify(EPS_DA_SOMBRA);
     projecoes[v] = sombra.toPolygons().map((anel) => anel.map(([a, b]) => [r4(a), r4(b)]));
     sombra.delete();
     if (girado !== resultado) girado.delete();
@@ -87,7 +92,7 @@ function unir(wasm, partes) {
     vertices,
     triangulos,
     faceDoTriangulo: faceDoTriangulo.map((id) => indice.get(id)),
-    faces: ids.map((id) => ({ nomes: nomes[id], triangulos: porFace.get(id) })),
+    faces: ids.map((id) => ({ nomes: nomes[id], intersecao: origens[id], triangulos: porFace.get(id) })),
     numeroDeTriangulos: triangulos.length,
     volume,
     fechado: abertas === 0,
@@ -106,7 +111,7 @@ export function solidoDoCarro(parametros) {
   if (!wasm) erro(`a Manifold não carregou (${erroDaCargaDaManifold()?.message ?? 'sem causa registrada'}); a união das camadas precisa dela`);
   const { esqueleto, camadas: vistas, rodas: vistasDasRodas } = camadasDaFamilia(parametros);
   const camadas = Object.fromEntries(Object.entries(vistas).map(([nome, v]) => [nome, solidoPelasVistas(v)]));
-  const carroceria = unir(wasm, Object.entries(camadas).map(([camada, solido]) => ({ camada, solido })));
+  const carroceria = unir(wasm, Object.entries(camadas).map(([intersecao, solido]) => ({ intersecao, solido })));
   const rodas = Object.fromEntries(Object.entries(vistasDasRodas).map(([nome, { centro, vistas: v }]) => {
     const s = solidoPelasVistas(v);
     return [nome, { centro, ...s }];

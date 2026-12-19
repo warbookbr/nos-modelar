@@ -5,10 +5,15 @@
    - corpo de baixo: da soleira à cintura. O lado é a silhueta inteira sem a estufa: a frente até o pé do para-brisa, um
      degrau até o alto do corpo, a cintura reta até o pé do vidro traseiro, outro degrau e a traseira. A seção é a do corpo
      de baixo, que acima da cintura segue a reta da estufa até passar do alto do capô e da tampa, e a planta é a do carro.
-   - estufa: da cintura ao teto. O lado é o para-brisa, o teto e o vidro traseiro, fechados embaixo um pouco abaixo do alto
-     do corpo, para as duas camadas se sobreporem por dentro; a seção é a estufa da frente, partida nos nomes da prancha
-     (vidro lateral, chanfro do teto e teto); a planta é a cintura da folha de cima, do pé do para-brisa ao pé do vidro
-     traseiro, mais estreita que a lataria.
+   - estufa: da cintura ao teto, em duas interseções sobre a mesma planta (a cintura da folha de cima, do pé do para-brisa
+     ao pé do vidro traseiro, mais estreita que a lataria), fechadas embaixo um pouco abaixo do alto do corpo, para se
+     sobreporem a ele por dentro. O miolo tem o lado inteiro da estufa (para-brisa, teto e vidro traseiro) e a seção dos
+     vidros, que estreita do pé à borda do teto; a placa tem a seção da estufa (vidro lateral, chanfro do teto e teto) e o
+     lado recuado do para-brisa e do vidro traseiro pela linha da coluna. A chave `estufa.miolo` diz a camada e a parte, e
+     as faces das duas levam o nome da camada.
+
+   O canto do teto de quatro águas, entre o para-brisa, o teto e o chanfro, não é perpendicular a nenhuma vista: o chanfro
+   plano da seção encontra o teto em x 615 na borda do teto, onde a prancha põe o canto do para-brisa, em 590.
    - roda: o prisma de `ladosDoPneu` lados, com um vértice no chão, do lado de dentro ao de fora do pneu, posto no centro de
      cada roda do esqueleto.
 
@@ -21,7 +26,7 @@ const espelhoInverso = (pts) => pts.map(([x, y]) => [-x, y]).reverse();
 /* o ponto da reta de a a b na altura y */
 const naAltura = ([xa, ya], [xb, yb], y) => [xa + ((xb - xa) * (y - ya)) / (yb - ya), y];
 
-/** As vistas das duas camadas e das quatro rodas, com o esqueleto de onde saíram. */
+/** As vistas das interseções de cada camada e das quatro rodas, com o esqueleto de onde saíram. */
 export function camadasDaFamilia(parametros) {
   const E = esqueletoDaFamilia(parametros);
   const { A, p, basePB, baseTampa, bordaD, bordaT, arcoD, arcoT, linhaFrente, linhaTraseira, corpo, estufa } = E;
@@ -66,17 +71,60 @@ export function camadasDaFamilia(parametros) {
     },
   };
 
-  /* ---- estufa: fechada embaixo na altura do chanfro de cima do corpo, por dentro dele */
+  /* ---- estufa, em duas interseções fechadas embaixo na altura do chanfro de cima do corpo, por dentro dele. A coluna e o
+     canto do teto de quatro águas não são perpendiculares a nenhuma vista, e numa interseção só a borda do para-brisa sai na
+     largura da estufa; partida, cada vidro fica com a seção dele. */
   const yFundo = corpo.at(-2)[1];
-  const [pe, bordaLateral, alto] = [naAltura(estufa[0], estufa[1], yFundo), estufa[1], estufa[2]];
+  const fundoDoLado = [baseTampa, [baseTampa[0], yFundo], [basePB[0], yFundo], basePB];
   const xC = E.xCinturaDaEstufa;
-  const camadaEstufa = {
+  const plantaDaEstufa = {
+    trechos: {
+      frente: troca([[basePB[0], -xC], [basePB[0], xC]]),
+      ladoEsq: troca([[basePB[0], xC], [baseTampa[0], xC]]),
+      traseira: troca([[baseTampa[0], xC], [baseTampa[0], -xC]]),
+      ladoDir: troca([[baseTampa[0], -xC], [basePB[0], -xC]]),
+    },
+  };
+  /* o miolo: o para-brisa, o teto e o vidro traseiro, com o lado inteiro da estufa e a seção dos vidros, que estreita do pé
+     à borda do teto e dali sobe ao alto do teto; abaixo do pé, segue a reta dos vidros até o fundo */
+  const [vPe, vAlto] = E.vidros;
+  const alto = estufa[2];
+  const vFundo = naAltura(vPe, vAlto, yFundo);
+  const miolo = {
     lado: {
       trechos: {
         paraBrisa: [basePB, bordaD],
         teto: [bordaD, E.frenteDaFaceCentral, E.trasDaFaceCentral, bordaT],
         vidroTraseiro: [bordaT, baseTampa],
-        fundo: [baseTampa, [baseTampa[0], yFundo], [basePB[0], yFundo], basePB],
+        fundo: fundoDoLado,
+      },
+    },
+    frente: {
+      trechos: {
+        colunaEsq: [vFundo, vAlto],
+        cantoDoTetoEsq: [vAlto, alto],
+        teto: [alto, [-alto[0], alto[1]]],
+        cantoDoTetoDir: [[-alto[0], alto[1]], [-vAlto[0], vAlto[1]]],
+        colunaDir: [[-vAlto[0], vAlto[1]], [-vFundo[0], vFundo[1]]],
+        fundo: [[-vFundo[0], vFundo[1]], vFundo],
+      },
+    },
+    planta: plantaDaEstufa,
+  };
+  /* a placa: o vidro lateral e o chanfro do teto, com a seção da estufa e o lado recuado do para-brisa e do vidro traseiro
+     pela linha da coluna, do pé de cada vidro à borda lateral do teto, onde sobe à borda do teto e segue o teto */
+  const [pe, bordaLateral] = [naAltura(estufa[0], estufa[1], yFundo), estufa[1]];
+  const colunaD = [bordaD[0], bordaLateral[1]];
+  const colunaT = [bordaT[0], bordaLateral[1]];
+  const placa = {
+    lado: {
+      trechos: {
+        colunaDianteira: [basePB, colunaD],
+        frenteDoTeto: [colunaD, bordaD],
+        teto: [bordaD, E.frenteDaFaceCentral, E.trasDaFaceCentral, bordaT],
+        trasDoTeto: [bordaT, colunaT],
+        colunaTraseira: [colunaT, baseTampa],
+        fundo: fundoDoLado,
       },
     },
     frente: {
@@ -89,14 +137,7 @@ export function camadasDaFamilia(parametros) {
         fundo: [[-pe[0], pe[1]], pe],
       },
     },
-    planta: {
-      trechos: {
-        frente: troca([[basePB[0], -xC], [basePB[0], xC]]),
-        ladoEsq: troca([[basePB[0], xC], [baseTampa[0], xC]]),
-        traseira: troca([[baseTampa[0], xC], [baseTampa[0], -xC]]),
-        ladoDir: troca([[baseTampa[0], -xC], [basePB[0], -xC]]),
-      },
-    },
+    planta: plantaDaEstufa,
   };
 
   /* ---- rodas: o prisma do pneu em x, com o polígono de lado inscrito no círculo do pneu e um vértice no chão. A frente e
@@ -128,5 +169,5 @@ export function camadasDaFamilia(parametros) {
     traseiraDir: roda(A.zT, -1),
   };
 
-  return { esqueleto: E, camadas: { corpoDeBaixo, estufa: camadaEstufa }, rodas };
+  return { esqueleto: E, camadas: { corpoDeBaixo, 'estufa.miolo': miolo, 'estufa.placa': placa }, rodas };
 }
