@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2828 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2834 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -1367,8 +1367,13 @@
 
 ## procedural/familias/carro-lowpoly/
 
+- `camadas.js` — camadas.js — as vistas de cada camada do carro low poly de base e das rodas, na entrada de `solidoPelasVistas` (procedural/nucleo/lacos-pelas-vistas.js): cad…
 - `contornos.js` — contornos.js — os contornos 2D da família carro-lowpoly nas vistas lateral, frontal e planta (a de cima), por conta direta dos parâmetros da ficha do motor (…
 - `contornos.test.mjs` — A prova 2D da família carro-lowpoly: os contornos que ela tira dos parâmetros do carro de base ficam nos limites do gate da ficha do motor contra as folhas l…
+- `contrato.js` — contrato.js — o contrato `mecanifica.familia@1` da família carro-lowpoly, lido por `lerFamilia` (src/autoria/familia.js).
+- `index.js` — index.js — a família carro-lowpoly: o contrato lido (`contrato.js`), a chamada que confere os parâmetros como o `chamar` das famílias e o sólido do carro pel…
+- `solido.js` — solido.js — o sólido do carro low poly de base: cada camada de `camadas.js` é uma chamada de `solidoPelasVistas` (o ajudante do núcleo), a carroceria é a uni…
+- `solido.test.mjs` — O sólido do carro de base da família carro-lowpoly, em camadas pelo ajudante `solidoPelasVistas`: o contrato tem os parâmetros e as faixas da ficha do motor,…
 
 ## procedural/familias/cilindro-hidraulico/
 
@@ -2370,6 +2375,7 @@
 
 ## procedural/pecas/carro-lowpoly-base/referencias/
 
+- `conferencia-do-solido.mjs` — conferencia-do-solido.mjs — a conferência do sólido do carro de base da família carro-lowpoly (camadas pelo ajudante `solidoPelasVistas`, unidas) contra as f…
 - `contornos-da-familia.mjs` — contornos-da-familia.mjs — os contornos da família carro-lowpoly com os parâmetros do carro de base, para conferir contra as folhas da prancha aprovada:
 - `ensaio-solido-pelas-vistas.mjs` — ensaio-solido-pelas-vistas.mjs — ensaio, não teste: o sólido pela interseção das três vistas (`solidoPelasVistas` do núcleo) com os contornos da família carr…
 - `esqueleto.mjs` — esqueleto.mjs — a tabela de medidas e os pontos nomeados do carro low poly de base, lidos pelas cinco folhas da prancha (lateral, frontal, traseira, superior…
