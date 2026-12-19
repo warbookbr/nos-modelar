@@ -24,7 +24,7 @@
           "xMin": -825,
           "xMax": 825,
           "yMin": 670,
-          "yMax": 884.7
+          "yMax": 904.3
         },
         "contornoFechado": true,
         "trechosSoltos": 0,
@@ -44,11 +44,11 @@
       },
       "ladoCortadoEsq": {
         "vista": "frontal",
-        "comprimento": 300.48,
-        "retidao": 0.92,
+        "comprimento": 305.98,
+        "retidao": 0.925,
         "concentracao": 0.055,
         "inversoes": 0,
-        "raioMin": 91
+        "raioMin": 114
       },
       "capoNoEixo": {
         "vista": "frontal",
@@ -60,11 +60,11 @@
       },
       "ladoCortadoDir": {
         "vista": "frontal",
-        "comprimento": 300.48,
-        "retidao": 0.92,
+        "comprimento": 305.98,
+        "retidao": 0.925,
         "concentracao": 0.055,
         "inversoes": 0,
-        "raioMin": 91
+        "raioMin": 114
       },
       "pneuDianteiroEsqCortado": {
         "vista": "frontal",

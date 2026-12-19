@@ -84,11 +84,27 @@
       },
       "paraChoqueDianteiro": {
         "vista": "frontal",
-        "comprimento": 3300,
+        "comprimento": 3556,
         "retidao": 0.884,
         "concentracao": 0.08,
         "inversoes": 0,
-        "raioMin": 763
+        "raioMin": 827
+      },
+      "quinaDoParaChoqueDianteiroEsq": {
+        "vista": "frontal",
+        "comprimento": 130,
+        "retidao": 1,
+        "concentracao": 0,
+        "inversoes": 0,
+        "raioMin": null
+      },
+      "quinaDoParaChoqueDianteiroDir": {
+        "vista": "frontal",
+        "comprimento": 130,
+        "retidao": 1,
+        "concentracao": 0,
+        "inversoes": 0,
+        "raioMin": null
       },
       "cintura": {
         "vista": "frontal",

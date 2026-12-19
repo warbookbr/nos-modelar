@@ -23,6 +23,7 @@ const BASE = join(AQUI, 'frontal.prancha');
 
 const ySol = M.alturaDaSoleira;
 const pc = PARACHOQUE.dianteiro;
+const xPc = pc.meiaLarguraNoFlanco - 1;
 const vb = VIDROS.paraBrisa;
 const pneu = (s) => [[s * xPneuDentro, ySol], [s * xPneuDentro, 0], [s * xPneuFora, 0], [s * xPneuFora, ySol]];
 const motivoRoda = 'de frente o pneu aparece só abaixo da soleira, entre ela e o chão';
@@ -62,9 +63,13 @@ export const ESPEC = {
     { vista: 'frontal', contorno: true, nome: 'corpoDeBaixoDir', tipo: 'poli', pts: espelhoInverso(S.corpoDeBaixo), esperado: { inversoesMax: 0 } },
     /* 2. aberturas */
     { vista: 'frontal', classe: 'vidro', nome: 'paraBrisa', tipo: 'poli', fechado: true, pts: [[-vb.xBase, vb.yDe], [vb.xBase, vb.yDe], [vb.xTopo, vb.yAte], [-vb.xTopo, vb.yAte]] },
-    /* 3. cortes de painel: a borda do nariz e o para-choque (sem aba, o alto do para-brisa é a borda do teto) */
+    /* 3. cortes de painel: a borda do nariz e o para-choque (sem aba, o alto do para-brisa é a borda do teto). O para-choque
+       dobra o canto e corre no flanco, rente à lataria: de frente ocupa a largura toda (1 mm para dentro do contorno), e as
+       quinas da face, onde começa o chanfro de 45°, ficam na meia largura da face. */
     { vista: 'frontal', classe: 'painel', nome: 'bordaDoNariz', tipo: 'poli', pts: [[-765, P.nariz[1]], [765, P.nariz[1]]] },
-    { vista: 'frontal', classe: 'painel', nome: 'paraChoqueDianteiro', tipo: 'poli', fechado: true, pts: [[-pc.meiaLargura, pc.yDe], [pc.meiaLargura, pc.yDe], [pc.meiaLargura, pc.yAte], [-pc.meiaLargura, pc.yAte]] },
+    { vista: 'frontal', classe: 'painel', nome: 'paraChoqueDianteiro', tipo: 'poli', fechado: true, pts: [[-xPc, pc.yDe], [xPc, pc.yDe], [xPc, pc.yAte], [-xPc, pc.yAte]] },
+    { vista: 'frontal', classe: 'painel', nome: 'quinaDoParaChoqueDianteiroEsq', tipo: 'poli', pts: [[pc.meiaLargura, pc.yDe], [pc.meiaLargura, pc.yAte]] },
+    { vista: 'frontal', classe: 'painel', nome: 'quinaDoParaChoqueDianteiroDir', tipo: 'poli', pts: [[-pc.meiaLargura, pc.yDe], [-pc.meiaLargura, pc.yAte]] },
     /* 4. caráter */
     { vista: 'frontal', classe: 'carater', nome: 'cintura', tipo: 'poli', pts: [[-ESTUFA.xCintura, M.alturaDaCintura], [ESTUFA.xCintura, M.alturaDaCintura]], esperado: { inversoesMax: 0 } },
     /* rodas */
@@ -73,7 +78,7 @@ export const ESPEC = {
   ],
   landmarks: [
     { id: 'pico', vista: 'frontal', em: [0, M.altura], sobre: 'estufa', rotuloEm: [60, M.altura + 70] },
-    { id: 'bordaDoTetoDianteira', vista: 'frontal', em: [0, P.bordaDoTetoDianteira[1]], sobre: 'paraBrisa', rotuloEm: [-300, 1480], rotuloAncora: 'end' },
+    { id: 'bordaDoTetoDianteira', vista: 'frontal', em: [0, P.bordaDoTetoDianteira[1]], sobre: 'paraBrisa', rotuloEm: [60, 1300] },
     { id: 'basePB', vista: 'frontal', em: [0, P.basePB[1]], sobre: 'paraBrisa', rotuloEm: [60, 1010] },
     { id: 'cintura', vista: 'frontal', em: [0, M.alturaDaCintura], sobre: 'cintura', rotuloEm: [-300, 840], rotuloAncora: 'end' },
     { id: 'nariz', vista: 'frontal', em: [0, P.nariz[1]], sobre: 'bordaDoNariz', rotuloEm: [60, 650] },

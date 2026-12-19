@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { examinarDesenho, imprimirRelatorio, prancha } from '../../../../tools/modelar/prancha/prancha.mjs';
 import {
   ESTUFA, M, OMBRO, atras, naFrente, P, PARACHOQUE, RESTRICOES, VIDROS, extensaoDoOmbroEmZ, meiaBitola, meiaLargura, mil, xOmbro, xPneuDentro, xPneuFora,
-  zD, zFrente, zNoParaBrisa, zNoVidroTraseiro, zT, zTras,
+  zD, zDoCantoDoParaChoque, zFrente, zNoParaBrisa, zNoVidroTraseiro, zT, zTras,
 } from './esqueleto.mjs';
 
 export { M };
@@ -24,8 +24,17 @@ const AQUI = dirname(fileURLToPath(import.meta.url));
 const BASE = join(AQUI, 'superior.prancha');
 
 /* meio lado (x > 0), da frente para trás; o outro lado é o espelho */
-const FRENTE = [[naFrente(1600), meiaLargura], [naFrente(1890), 770], [zFrente, 700]];
-const TRASEIRA = [[atras(-1650), meiaLargura], [atras(-1990), 785], [zTras, 720]];
+/* O contorno da planta é o mais largo de cada z: o para-choque, que dobra o canto e corre no flanco rente à lataria até
+   o chanfro de 45° que o leva à meia largura da face. A lataria de cima (capô e tampa) afunila antes, a partir de z
+   naFrente(1600) e atras(-1650), e vai em linha de painel até a borda do nariz e a emenda do para-choque traseiro. */
+const pcD = PARACHOQUE.dianteiro;
+const pcT = PARACHOQUE.traseiro;
+const FRENTE = [[zDoCantoDoParaChoque(pcD), meiaLargura], [zFrente, pcD.meiaLargura]];
+const TRASEIRA = [[zDoCantoDoParaChoque(pcT), meiaLargura], [zTras, pcT.meiaLargura]];
+const AFUNILA_NA_FRENTE = [[naFrente(1600), meiaLargura], [naFrente(1890), 770], [P.nariz[0], pcD.meiaLargura]];
+const AFUNILA_ATRAS = [[atras(-1650), meiaLargura], [pcT.zLataria, 785]];
+/* o ponto que cai no lado reto do contorno entra 1 mm, para não contar como fora dele */
+const dentro = (pts) => pts.map(([z, x]) => [z, x === meiaLargura ? x - 1 : x]);
 const esp = (pts) => pts.map(([z, x]) => [z, -x]);
 const vb = VIDROS.paraBrisa;
 const vt = VIDROS.vidroTraseiro;
@@ -83,9 +92,18 @@ export const ESPEC = {
     /* 3. cortes de painel e arestas: teto, aresta do pico, nariz e emendas dos para-choques */
     { vista: 'planta', classe: 'painel', nome: 'teto', tipo: 'poli', fechado: true, pts: [[P.bordaDoTetoDianteira[0], -ESTUFA.xBordaDoTeto], [P.bordaDoTetoDianteira[0], ESTUFA.xBordaDoTeto], [P.bordaDoTetoTraseira[0], ESTUFA.xBordaDoTeto], [P.bordaDoTetoTraseira[0], -ESTUFA.xBordaDoTeto]] },
     { vista: 'planta', classe: 'painel', nome: 'arestaDoPico', tipo: 'poli', pts: [[P.pico[0], -ESTUFA.xTeto], [P.pico[0], ESTUFA.xTeto]] },
+    /* o chanfro lateral do teto (de 650 na borda a 580 no alto, como na frontal e na traseira): arestas das pontas do pico
+       aos cantos de cima dos vidros */
+    { vista: 'planta', classe: 'painel', nome: 'chanfroDoTetoEsq', tipo: 'poli', pts: [[zPBate, vb.xTopo], [P.pico[0], ESTUFA.xTeto], [zVTate, vt.xTopo]] },
+    { vista: 'planta', classe: 'painel', nome: 'chanfroDoTetoDir', tipo: 'poli', pts: [[zPBate, -vb.xTopo], [P.pico[0], -ESTUFA.xTeto], [zVTate, -vt.xTopo]] },
     /* a borda do capô no nariz e a emenda do para-choque caem na mesma linha de cima: a face da frente é vertical */
-    { vista: 'planta', classe: 'painel', nome: 'bordaDoNariz', tipo: 'poli', pts: [[P.nariz[0], -PARACHOQUE.dianteiro.meiaLargura], [P.nariz[0], PARACHOQUE.dianteiro.meiaLargura]] },
-    { vista: 'planta', classe: 'painel', nome: 'emendaDoParaChoqueTraseiro', tipo: 'poli', pts: [[PARACHOQUE.traseiro.zLataria, -PARACHOQUE.traseiro.meiaLargura], [PARACHOQUE.traseiro.zLataria, PARACHOQUE.traseiro.meiaLargura]] },
+    { vista: 'planta', classe: 'painel', nome: 'bordaDoNariz', tipo: 'poli', pts: [[P.nariz[0], -pcD.meiaLargura], [P.nariz[0], pcD.meiaLargura]] },
+    { vista: 'planta', classe: 'painel', nome: 'emendaDoParaChoqueTraseiro', tipo: 'poli', pts: [[pcT.zLataria, -785], [pcT.zLataria, 785]] },
+    /* a lataria de cima afunila dentro do contorno do para-choque; a quina da face do para-choque fecha o chanfro */
+    { vista: 'planta', classe: 'painel', nome: 'afunilamentoDaFrenteEsq', tipo: 'poli', pts: dentro(AFUNILA_NA_FRENTE) },
+    { vista: 'planta', classe: 'painel', nome: 'afunilamentoDaFrenteDir', tipo: 'poli', pts: esp(dentro(AFUNILA_NA_FRENTE)) },
+    { vista: 'planta', classe: 'painel', nome: 'afunilamentoDaTraseiraEsq', tipo: 'poli', pts: dentro(AFUNILA_ATRAS) },
+    { vista: 'planta', classe: 'painel', nome: 'afunilamentoDaTraseiraDir', tipo: 'poli', pts: esp(dentro(AFUNILA_ATRAS)) },
     /* 4. caráter: a cintura, base da estufa, do para-brisa ao pé do vidro traseiro */
     { vista: 'planta', classe: 'carater', nome: 'cintura', tipo: 'poli', fechado: true, pts: [[P.basePB[0], -ESTUFA.xCintura], [P.basePB[0], ESTUFA.xCintura], [P.baseTampa[0], ESTUFA.xCintura], [P.baseTampa[0], -ESTUFA.xCintura]] },
     /* pneus ocultos sob a lataria: aqui não têm direito de sair do contorno */
@@ -121,13 +139,13 @@ export const ESPEC = {
   legenda: {
     x: 150, y: 830,
     itens: [
-      ['#12233b', 'silhueta em trechos: frente, ladoEsq, traseira, ladoDir; frente e traseira são escolha no motor'],
+      ['#12233b', 'silhueta em trechos: frente, ladoEsq, traseira, ladoDir; nas pontas é o para-choque, que dobra o canto'],
       ['#3d6b86', 'para-brisa e vidro traseiro, pela borda de fora'],
-      ['#2f4562', 'teto entre os vidros, aresta do pico, borda do nariz e emenda do para-choque traseiro'],
+      ['#2f4562', 'teto entre os vidros, aresta e chanfros do pico, borda do nariz, emenda do para-choque traseiro e afunilamento da lataria de cima'],
       ['#b3593d', 'tracejado laranja: cintura, a base da estufa'],
       ['#8a94a2', 'tracejado cinza: pneus sob a lataria e região do ombro do arco, fora da silhueta (o carro de base não tem ombro)'],
     ],
-    notas: [`Ombro: saliência ${M.salienciaDoOmbro}, de z ${mil(zOmbroDde)} a ${mil(zOmbroDate)} na frente, a ${RESTRICOES.ombroForaDaPorta.folga} mm das portas; aparado pela frente da planta, que afunila a partir de z ${mil(naFrente(1600))}.`],
+    notas: [`Ombro: de z ${mil(zOmbroDde)} a ${mil(zOmbroDate)} na frente, a ${RESTRICOES.ombroForaDaPorta.folga} mm das portas; a ${RESTRICOES.ombroForaDoParaChoque.folga} mm do para-choque, que dobra o canto e corre no flanco até z ${mil(pcD.zDe)} e ${mil(pcT.zDe)}.`, `Saliência lateral do ombro ${M.salienciaDoOmbro} (em x); a altura do ombro sobre o arco está na seção do eixo.`],
   },
 };
 

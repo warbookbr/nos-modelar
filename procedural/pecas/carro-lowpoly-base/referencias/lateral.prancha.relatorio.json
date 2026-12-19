@@ -36,7 +36,7 @@
     "porCamada": {
       "frente": {
         "vista": "lateral",
-        "comprimento": 1922.9,
+        "comprimento": 1990.35,
         "retidao": 0.734,
         "concentracao": 0.161,
         "inversoes": 4,
@@ -92,11 +92,11 @@
       },
       "janelaDianteira": {
         "vista": "lateral",
-        "comprimento": 2368.36,
-        "retidao": 0.874,
+        "comprimento": 2380.95,
+        "retidao": 0.864,
         "concentracao": 0.085,
         "inversoes": 0,
-        "raioMin": 276
+        "raioMin": 299
       },
       "janelaTraseira": {
         "vista": "lateral",
@@ -108,11 +108,11 @@
       },
       "portaDianteira": {
         "vista": "lateral",
-        "comprimento": 3835.28,
+        "comprimento": 3847.52,
         "retidao": 0.839,
         "concentracao": 0.106,
         "inversoes": 0,
-        "raioMin": 571
+        "raioMin": 584
       },
       "portaTraseira": {
         "vista": "lateral",
@@ -148,11 +148,11 @@
       },
       "ombroDianteiro": {
         "vista": "lateral",
-        "comprimento": 1422.19,
-        "retidao": 0,
-        "concentracao": 0.884,
+        "comprimento": 1411.37,
+        "retidao": 0.151,
+        "concentracao": 0.739,
         "inversoes": 0,
-        "raioMin": 392
+        "raioMin": 47
       },
       "ombroTraseiro": {
         "vista": "lateral",

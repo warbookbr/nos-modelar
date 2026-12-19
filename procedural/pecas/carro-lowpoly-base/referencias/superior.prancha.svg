@@ -24,23 +24,29 @@
 <text x="40" y="34" class="tit">carro low poly de base — vista superior (mm)</text>
 <text x="40" y="53" class="sub">Planta, com a região do ombro do arco tracejada. Derivada da tabela de medidas fixada pela pessoa em 2026-12-18.</text>
 <text x="150" y="130" class="rot">SUPERIOR (PLANTA), FRENTE À DIREITA</text>
-<path class="contorno" d="M 1284 240 L 1371 256.5 L 1386 277.5 L 1386 697.5 L 1371 718.5 L 1284 735"/>
-<path class="contorno" d="M 1284 735 L 273 735"/>
-<path class="contorno" d="M 273 735 L 171 723 L 150 703.5 L 150 271.5 L 171 252 L 273 240"/>
-<path class="contorno" d="M 273 240 L 1284 240"/>
+<path class="contorno" d="M 1366.5 240 L 1386 259.5 L 1386 715.5 L 1366.5 735"/>
+<path class="contorno" d="M 1366.5 735 L 168 735"/>
+<path class="contorno" d="M 168 735 L 150 717 L 150 258 L 168 240"/>
+<path class="contorno" d="M 168 240 L 1366.5 240"/>
 <path class="vidro" d="M 1062 280.5 L 1062 694.5 L 885.3 664.5 L 885.3 310.5 L 1062 280.5"/>
 <path class="vidro" d="M 381 283.5 L 381 691.5 L 518.7 664.5 L 518.7 310.5 L 381 283.5"/>
 <path class="painel" d="M 885.3 292.5 L 885.3 682.5 L 518.7 682.5 L 518.7 292.5 L 885.3 292.5"/>
 <path class="painel" d="M 702 313.5 L 702 661.5"/>
+<path class="painel" d="M 885.3 664.5 L 702 661.5 L 518.7 664.5"/>
+<path class="painel" d="M 885.3 310.5 L 702 313.5 L 518.7 310.5"/>
 <path class="painel" d="M 1365.9 259.5 L 1365.9 715.5"/>
-<path class="painel" d="M 169.2 258 L 169.2 717"/>
+<path class="painel" d="M 169.2 252 L 169.2 723"/>
+<path class="painel" d="M 1284 734.7 L 1371 718.5 L 1365.9 715.5"/>
+<path class="painel" d="M 1284 240.3 L 1371 256.5 L 1365.9 259.5"/>
+<path class="painel" d="M 273 734.7 L 169.2 723"/>
+<path class="painel" d="M 273 240.3 L 169.2 252"/>
 <path class="carater" d="M 1062 259.5 L 1062 715.5 L 381 715.5 L 381 259.5 L 1062 259.5"/>
 <path class="oculta" d="M 1074 667.5 L 1260 667.5 L 1260 729 L 1074 729 L 1074 667.5"/>
 <path class="oculta" d="M 1074 307.5 L 1260 307.5 L 1260 246 L 1074 246 L 1074 307.5"/>
 <path class="oculta" d="M 312 667.5 L 498 667.5 L 498 729 L 312 729 L 312 667.5"/>
 <path class="oculta" d="M 312 307.5 L 498 307.5 L 498 246 L 312 246 L 312 307.5"/>
-<path class="oculta" d="M 1035 735 L 1077 753 L 1257 753 L 1299 735"/>
-<path class="oculta" d="M 1035 240 L 1077 222 L 1257 222 L 1299 240"/>
+<path class="oculta" d="M 1035 735 L 1077 753 L 1257 753 L 1281 735"/>
+<path class="oculta" d="M 1035 240 L 1077 222 L 1257 222 L 1281 240"/>
 <path class="oculta" d="M 273 735 L 315 753 L 495 753 L 537 735"/>
 <path class="oculta" d="M 273 240 L 315 222 L 495 222 L 537 240"/>
 <path class="cota" d="M 150 178 L 1386 178"/>
@@ -91,14 +97,15 @@
 <path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 405 698.25 L 375 782.9"/>
 <text x="150" y="830" class="rot">LEGENDA</text>
 <line x1="150" y1="848" x2="172" y2="848" stroke="#12233b" stroke-width="2.2"/>
-<text x="180" y="852" class="sub">silhueta em trechos: frente, ladoEsq, traseira, ladoDir; frente e traseira são escolha no motor</text>
+<text x="180" y="852" class="sub">silhueta em trechos: frente, ladoEsq, traseira, ladoDir; nas pontas é o para-choque, que dobra o canto</text>
 <line x1="150" y1="868" x2="172" y2="868" stroke="#3d6b86" stroke-width="2.2"/>
 <text x="180" y="872" class="sub">para-brisa e vidro traseiro, pela borda de fora</text>
 <line x1="150" y1="888" x2="172" y2="888" stroke="#2f4562" stroke-width="2.2"/>
-<text x="180" y="892" class="sub">teto entre os vidros, aresta do pico, borda do nariz e emenda do para-choque traseiro</text>
+<text x="180" y="892" class="sub">teto entre os vidros, aresta e chanfros do pico, borda do nariz, emenda do para-choque traseiro e afunilamento da lataria de cima</text>
 <line x1="150" y1="908" x2="172" y2="908" stroke="#b3593d" stroke-width="2.2"/>
 <text x="180" y="912" class="sub">tracejado laranja: cintura, a base da estufa</text>
 <line x1="150" y1="928" x2="172" y2="928" stroke="#8a94a2" stroke-width="2.2"/>
 <text x="180" y="932" class="sub">tracejado cinza: pneus sob a lataria e região do ombro do arco, fora da silhueta (o carro de base não tem ombro)</text>
-<text x="150" y="970" class="sub">Ombro: saliência 60, de z 830 a 1.710 na frente, a 20 mm das portas; aparado pela frente da planta, que afunila a partir de z 1.660.</text>
+<text x="150" y="970" class="sub">Ombro: de z 830 a 1.650 na frente, a 20 mm das portas; a 20 mm do para-choque, que dobra o canto e corre no flanco até z 1.670 e -1.810.</text>
+<text x="150" y="988" class="sub">Saliência lateral do ombro 60 (em x); a altura do ombro sobre o arco está na seção do eixo.</text>
 </svg>

@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import {
   criarMapeadorSobrepor,
   extrairGeometriaDaPrancha,
+  lerEnvelopeFoto,
   gerarQuadroSobreposicaoSvg,
   gerarSobreposicaoSvg,
   medirDesvioContorno,
@@ -98,6 +99,23 @@ describe('prancha-sobrepor', () => {
     });
     expect(foto.mmParaPx([-1000, 1000])).toEqual([100, 100]);
     expect(foto.mmParaPx([1000, 0])).toEqual([1100, 500]);
+  });
+
+  it('ancora a caixa da foto na faixa dada por envelopeFoto e recusa envelope malformado', () => {
+    const geo = extrairGeometriaDaPrancha(SPEC_CAIXA);
+    /* a prancha tem 2000 mm; a foto mostra só a faixa -1000..800 dela, na mesma altura */
+    const ancorado = criarMapeadorSobrepor({
+      envelopeMm: geo.envelopeMm, envelopeFoto: lerEnvelopeFoto('-1000,800,0,1000'), caixa: [100, 100, 1000, 600],
+      larguraImg: 1200, alturaImg: 700, modo: 'escala-rigida',
+    });
+    expect(ancorado.desvioRazaoPct).toBeCloseTo(0, 4);
+    expect(ancorado.mmParaPx([-1000, 1000])).toEqual([100, 100]);
+    expect(ancorado.mmParaPx([800, 0])).toEqual([1000, 600]);
+    /* o trecho além da faixa sai da caixa, na mesma escala */
+    expect(ancorado.mmParaPx([1000, 0])[0]).toBeCloseTo(1100, 6);
+    expect(lerEnvelopeFoto(null)).toBe(null);
+    expect(() => lerEnvelopeFoto('1,2,3')).toThrow(/esperado uMin,uMax,vMin,vMax/);
+    expect(() => lerEnvelopeFoto('5,1,0,10')).toThrow(/--envelope-foto=/);
   });
 
   it('gera SVG individual e quadro 2×2 sem título/legenda da prancha', () => {

@@ -81,7 +81,7 @@ export const ESPEC = {
     { vista: 'frontal', de: [xPneuDentro, 0], ate: [xPneuFora, 0], desloca: [0, 30], extensao: true, numero: [-95, 4], texto: `larguraPneu ${mil(M.larguraPneu)}` },
     { vista: 'frontal', de: [-meiaBitola, 0], ate: [meiaBitola, 0], desloca: [0, 62], extensao: true, texto: `bitola ${mil(2 * meiaBitola)}` },
     { vista: 'frontal', de: [xOmbro, M.diametroPneu], ate: [xOmbro, yTopoDoArco], desloca: [30, 0], extensao: true, pe: [[xPneuFora, M.diametroPneu], null], numero: [48, 4], texto: `folga ${mil(yTopoDoArco - M.diametroPneu)}` },
-    { vista: 'frontal', de: [-xOmbro, yTopoDoArco], ate: [-xOmbro, yTopoDoOmbro], desloca: [-30, 0], extensao: true, texto: `ombro ${mil(yTopoDoOmbro - yTopoDoArco)}` },
+    { vista: 'frontal', de: [-xOmbro, yTopoDoArco], ate: [-xOmbro, yTopoDoOmbro], desloca: [-30, 0], extensao: true, texto: `altura do ombro ${mil(yTopoDoOmbro - yTopoDoArco)}` },
   ],
   legenda: {
     x: 120, y: 680,

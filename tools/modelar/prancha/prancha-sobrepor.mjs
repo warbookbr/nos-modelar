@@ -8,7 +8,12 @@
      node tools/modelar/prancha/prancha-sobrepor.mjs \
        --prancha=<vista.prancha.mjs> --imagem=<foto.jpg|png> \
        --caixa=x0,y0,x1,y1 [--espelhar-x] [--modo=escala-rigida|proporcao-foto] \
-       --saida=<out.svg> [--png=<out.png>]
+       [--envelope-foto=uMin,uMax,vMin,vMax] --saida=<out.svg> [--png=<out.png>]
+
+   Sem --envelope-foto, a caixa da foto recebe o envelope da prancha (centrado, no modo
+   escala-rigida). Quando a prancha diverge da foto de propósito num trecho (um balanço
+   alongado, por exemplo), --envelope-foto diz que faixa da prancha, em mm, a caixa da foto
+   representa, e o resto se confere ancorado nela, sem o deslocamento do centramento.
 
    Uso (quadro multi-vista):
      node tools/modelar/prancha/prancha-sobrepor.mjs \
@@ -83,9 +88,21 @@ export function extrairGeometriaDaPrancha(spec, vistaPedida = null) {
   return { vista, camadas, deFora, envelopeMm: { uMin, uMax, vMin, vMax }, relatorio };
 }
 
-/* Mapeia um ponto [u, v] em mm para pixel da foto conforme o modo escolhido. */
-export function criarMapeadorSobrepor({ envelopeMm, caixa, espelharX = false, larguraImg, alturaImg, modo = 'escala-rigida', inverterVertical = false }) {
-  const { uMin, uMax, vMin, vMax } = envelopeMm;
+/* Lê o envelope que a caixa da foto representa: [uMin, uMax, vMin, vMax] em mm da prancha. */
+export function lerEnvelopeFoto(valor) {
+  if (valor == null) return null;
+  const arr = Array.isArray(valor) ? valor.map(Number) : String(valor).split(',').map(Number);
+  if (arr.length !== 4 || arr.some((x) => !Number.isFinite(x)) || !(arr[1] > arr[0]) || !(arr[3] > arr[2])) {
+    throw new Error(`--envelope-foto recebeu "${valor}"; esperado uMin,uMax,vMin,vMax em mm com uMax > uMin e vMax > vMin (ex.: --envelope-foto=-2000,2000,0,1420)`);
+  }
+  const [uMin, uMax, vMin, vMax] = arr;
+  return { uMin, uMax, vMin, vMax };
+}
+
+/* Mapeia um ponto [u, v] em mm para pixel da foto conforme o modo escolhido. Com envelopeFoto, a caixa
+   representa essa faixa da prancha, e não o envelope dela. */
+export function criarMapeadorSobrepor({ envelopeMm, envelopeFoto = null, caixa, espelharX = false, larguraImg, alturaImg, modo = 'escala-rigida', inverterVertical = false }) {
+  const { uMin, uMax, vMin, vMax } = envelopeFoto ?? envelopeMm;
   const eixoH = [uMin, uMax];
   const eixoV = inverterVertical ? [vMax, vMin] : [vMin, vMax];
   const convBase = criarConversor({ caixa, eixoH, eixoV, espelharX, larguraImg, alturaImg });
@@ -133,13 +150,14 @@ export function criarMapeadorSobrepor({ envelopeMm, caixa, espelharX = false, la
   };
 }
 
-function gerarConteudoVistaSvg({ spec, vista, imagemBuf, caixa, espelharX = false, modo = 'escala-rigida', opacidade = 0.92, rotulo = '' }) {
+function gerarConteudoVistaSvg({ spec, vista, imagemBuf, caixa, envelopeFoto = null, espelharX = false, modo = 'escala-rigida', opacidade = 0.92, rotulo = '' }) {
   const dim = lerDimensoesImagem(imagemBuf);
   const geo = extrairGeometriaDaPrancha(spec, vista);
   /* Na vista planta, +x vai para baixo em prancha.mjs; manter orientação consistente. */
   const inverterVertical = geo.vista === 'planta';
   const map = criarMapeadorSobrepor({
     envelopeMm: geo.envelopeMm,
+    envelopeFoto: lerEnvelopeFoto(envelopeFoto),
     caixa,
     espelharX,
     larguraImg: dim.largura,
@@ -165,7 +183,8 @@ function gerarConteudoVistaSvg({ spec, vista, imagemBuf, caixa, espelharX = fals
   }
   partes.push(`</g>`);
 
-  const texto = rotulo || `${geo.vista.toUpperCase()} (${modo}) | razão foto ${map.razaoFoto.toFixed(3)} vs prancha ${map.razaoPrancha.toFixed(3)} (${map.desvioRazaoPct >= 0 ? '+' : ''}${map.desvioRazaoPct.toFixed(1)}%)`;
+  const ancora = envelopeFoto ? ` | caixa = prancha ${lerEnvelopeFoto(envelopeFoto).uMin}..${lerEnvelopeFoto(envelopeFoto).uMax}` : '';
+  const texto = rotulo || `${geo.vista.toUpperCase()} (${modo})${ancora} | razão foto ${map.razaoFoto.toFixed(3)} vs prancha ${map.razaoPrancha.toFixed(3)} (${map.desvioRazaoPct >= 0 ? '+' : ''}${map.desvioRazaoPct.toFixed(1)}%)`;
   const fs = Math.max(22, Math.round(dim.largura * 0.015));
   partes.push(`<rect x="16" y="16" width="${Math.min(dim.largura - 32, Math.round(texto.length * fs * 0.62) + 28)}" height="${Math.round(fs * 1.75)}" rx="6" fill="#11151c" fill-opacity="0.82"/>`);
   partes.push(`<text x="30" y="${Math.round(16 + fs * 1.25)}" fill="#f0f6fc" font-size="${fs}" font-family="ui-monospace, Consolas, monospace">${esc(texto)}</text>`);
@@ -279,11 +298,14 @@ function parseArgs(argv) {
 }
 
 const AJUDA = `uso:
-  npm run prancha:sobrepor -- --prancha=<arq.prancha.mjs> --imagem=<foto.jpg|png> --caixa=x0,y0,x1,y1 [--espelhar-x] [--modo=escala-rigida|proporcao-foto] --saida=<out.svg> [--png=<out.png>]
+  npm run prancha:sobrepor -- --prancha=<arq.prancha.mjs> --imagem=<foto.jpg|png> --caixa=x0,y0,x1,y1 [--espelhar-x] [--modo=escala-rigida|proporcao-foto] [--envelope-foto=uMin,uMax,vMin,vMax] --saida=<out.svg> [--png=<out.png>]
   npm run prancha:sobrepor -- --config=<quadro.json> [--modo=escala-rigida|proporcao-foto] --saida=<quadro.svg> [--png=<quadro.png>]
 
 Formato de <quadro.json>:
-  { "vistas": [ { "prancha": "...prancha.mjs", "vista": "lateral", "imagem": "...jpg", "caixa": [x0,y0,x1,y1], "espelharX": true } ] }`;
+  { "vistas": [ { "prancha": "...prancha.mjs", "vista": "lateral", "imagem": "...jpg", "caixa": [x0,y0,x1,y1], "espelharX": true, "envelopeFoto": [uMin,uMax,vMin,vMax] } ] }
+
+--envelope-foto: a faixa da prancha, em mm, que a caixa da foto representa. Sem ela, a caixa recebe o
+envelope da prancha; com ela, a prancha que diverge da foto de propósito num trecho se confere ancorada.`;
 
 if (process.argv[1] && resolve(fileURLToPath(import.meta.url)) === resolve(process.argv[1])) {
   const args = parseArgs(process.argv.slice(2));
@@ -305,6 +327,7 @@ if (process.argv[1] && resolve(fileURLToPath(import.meta.url)) === resolve(proce
         vista: v.vista ?? null,
         imagemBuf: readFileSync(resolve(v.imagem)),
         caixa: v.caixa,
+        envelopeFoto: v.envelopeFoto ?? null,
         espelharX: Boolean(v.espelharX),
         rotulo: v.rotulo ?? '',
       });
@@ -322,6 +345,7 @@ if (process.argv[1] && resolve(fileURLToPath(import.meta.url)) === resolve(proce
       vista: args.vista ?? null,
       imagemBuf: readFileSync(resolve(args.imagem)),
       caixa: parseNums(args.caixa, 4, '--caixa'),
+      envelopeFoto: args['envelope-foto'] ?? null,
       espelharX: Boolean(args.espelharX),
       modo,
       opacidade,

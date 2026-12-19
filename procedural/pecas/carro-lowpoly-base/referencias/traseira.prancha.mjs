@@ -22,6 +22,7 @@ const BASE = join(AQUI, 'traseira.prancha');
 
 const ySol = M.alturaDaSoleira;
 const pc = PARACHOQUE.traseiro;
+const xPc = pc.meiaLarguraNoFlanco - 1;
 const vb = VIDROS.vidroTraseiro;
 const pneu = (s) => [[s * xPneuDentro, ySol], [s * xPneuDentro, 0], [s * xPneuFora, 0], [s * xPneuFora, ySol]];
 const motivoRoda = 'de trás o pneu aparece só abaixo da soleira, entre ela e o chão';
@@ -65,14 +66,17 @@ export const ESPEC = {
     /* a cauda, fim de trás da tampa, e a borda de baixo do chanfro dela sobre a face traseira */
     { vista: 'traseira', classe: 'painel', nome: 'bordaDaCauda', tipo: 'poli', pts: [[-770, P.cauda[1]], [770, P.cauda[1]]] },
     { vista: 'traseira', classe: 'painel', nome: 'bordaDaTampa', tipo: 'poli', pts: [[-770, 810], [770, 810]] },
-    { vista: 'traseira', classe: 'painel', nome: 'paraChoqueTraseiro', tipo: 'poli', fechado: true, pts: [[-pc.meiaLargura, pc.yDe], [pc.meiaLargura, pc.yDe], [pc.meiaLargura, pc.yAte], [-pc.meiaLargura, pc.yAte]] },
+    /* o para-choque dobra o canto e corre no flanco: de trás ocupa a largura toda, com as quinas da face marcadas */
+    { vista: 'traseira', classe: 'painel', nome: 'paraChoqueTraseiro', tipo: 'poli', fechado: true, pts: [[-xPc, pc.yDe], [xPc, pc.yDe], [xPc, pc.yAte], [-xPc, pc.yAte]] },
+    { vista: 'traseira', classe: 'painel', nome: 'quinaDoParaChoqueTraseiroEsq', tipo: 'poli', pts: [[pc.meiaLargura, pc.yDe], [pc.meiaLargura, pc.yAte]] },
+    { vista: 'traseira', classe: 'painel', nome: 'quinaDoParaChoqueTraseiroDir', tipo: 'poli', pts: [[-pc.meiaLargura, pc.yDe], [-pc.meiaLargura, pc.yAte]] },
     /* rodas */
     { vista: 'traseira', classe: 'roda', nome: 'pneuTraseiroEsq', tipo: 'poli', pts: pneu(1), foraDoContorno: true, motivoForaDoContorno: motivoRoda },
     { vista: 'traseira', classe: 'roda', nome: 'pneuTraseiroDir', tipo: 'poli', pts: pneu(-1), foraDoContorno: true, motivoForaDoContorno: motivoRoda },
   ],
   landmarks: [
     { id: 'pico', vista: 'traseira', em: [0, M.altura], sobre: 'estufa', rotuloEm: [60, M.altura + 70] },
-    { id: 'bordaDoTetoTraseira', vista: 'traseira', em: [0, P.bordaDoTetoTraseira[1]], sobre: 'vidroTraseiro', rotuloEm: [-300, 1480] },
+    { id: 'bordaDoTetoTraseira', vista: 'traseira', em: [0, P.bordaDoTetoTraseira[1]], sobre: 'vidroTraseiro', rotuloEm: [-60, 1300], rotuloAncora: 'end' },
     { id: 'baseTampa', vista: 'traseira', em: [0, P.baseTampa[1]], sobre: 'vidroTraseiro', rotuloEm: [-60, 1060], rotuloAncora: 'end' },
     { id: 'cauda', vista: 'traseira', em: [0, P.cauda[1]], sobre: 'bordaDaCauda', rotuloEm: [-60, 850], rotuloAncora: 'end' },
     { id: 'soleira', vista: 'traseira', em: [0, ySol], sobre: 'fundo', rotuloEm: [60, 120] },
