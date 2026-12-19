@@ -13,6 +13,7 @@
  * A operação `carroLowpoly` vem da família e está também no registro de operações da receita comum (`REGISTRO_DA_RECEITA`), que
  * soma as operações das famílias: a bancada, as variantes, o `descrever` e a `guarda:acervo` executam a receita sem registro próprio. */
 import { chamar, criarRegistroDeFamilias } from '../../familias/index.js';
+import { bolsoesDaCarroceria } from '../../familias/carro-lowpoly/index.js';
 import { expandirChamadasDeComposicao } from '../../nucleo/composicoes.js';
 
 export const TABELA = { perfil: 'base' };
@@ -34,14 +35,21 @@ export const MATERIAIS = {
 /* Parte sem material é erro. */
 export const MATERIAL_DA_PARTE = { carroceria: 'lataria', rodas: 'pneu', vidros: 'vidro' };
 
+/* O bolsão de cada roda (o teto, a parede do fundo e o fundo da caixa de roda, que a família seleciona por `bolsoesDaCarroceria`) sai
+   da lataria e vai ao escuro do pneu: de lado, a parede do fundo olhava para o mesmo lado da lataria, com a mesma cor, e o arco não
+   se lia (rodada 2, 2026-12-19). */
+export const MATERIAL_DOS_BOLSOES = 'pneu';
+
 export function gerarPassos(t = TABELA) {
-  const { passos: daFamilia } = expandirChamadasDeComposicao(familias().registroComposicoes, [derivar(t)]);
+  const chamada = derivar(t);
+  const { passos: daFamilia } = expandirChamadasDeComposicao(familias().registroComposicoes, [chamada]);
+  const bolsoes = bolsoesDaCarroceria(chamada.argumentos).map(({ sel }) => ['material', { usa: MATERIAL_DOS_BOLSOES, sel }]);
   return daFamilia.flatMap((passo) => {
     const [operacao, argumentos] = passo;
     if (operacao !== 'parte') return [passo];
     const usa = MATERIAL_DA_PARTE[argumentos.nome];
     if (!usa) throw new Error(`carro-lowpoly-base: a parte '${argumentos.nome}' da família não tem material na receita`);
-    return [passo, ['material', { usa, sel: argumentos.sel }]];
+    return [passo, ['material', { usa, sel: argumentos.sel }], ...(argumentos.nome === 'carroceria' ? bolsoes : [])];
   });
 }
 
