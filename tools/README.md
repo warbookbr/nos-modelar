@@ -84,6 +84,7 @@ Quem trabalha chama, com `npm run <comando> -- <argumentos>`; a que não tem com
 | `node tools/modelar/prancha-de-referencia.mjs` | Põe a vista da peça ao lado da foto de referência, as duas na mesma escala em milímetro. |
 | `prancha:revisao` | A prancha de revisão de peças exportadas em GLB, com câmera e escala declaradas e a configuração gravada ao lado da imagem. |
 | `prancha:coerencia` | Confere coerência geométrica entre pranchas parciais do mesmo objeto (lateral, frontal, traseira, planta/topo). |
+| `node tools/modelar/prancha/prancha-contra-contornos.mjs` | Confere os contornos 2D nomeados de uma família contra as camadas de contorno e os pontos de uma prancha, por trecho, ponto e silhueta. |
 | `contorno:prancha` | A prancha de uma vista desenhada com os contornos que npm run contorno tirou da imagem de referência, em milímetro. |
 | `node tools/modelar/prancha/prancha-referencia.mjs` | Lê uma prancha rasterizada, calibra pixel para milímetro por duas medidas e extrai a silhueta em milímetro. |
 | `prancha:sobrepor` | Projeta a geometria limpa de uma prancha, em alto contraste, sobre a imagem de referência calibrada. |
@@ -221,6 +222,7 @@ Nenhum comando, import de ferramenta viva, skill ou configuração chama o que e
 - `blender/`, a pasta: ferramentas opcionais do Blender, fora do CI e rodadas à mão; uso em docs/modelar/blender/REGUA-E-PACOTE-CEGO.md
 - `modelar/conferir-retrato-do-acervo.mjs`: à espera da decisão da pessoa (apagar ou religar)
 - `modelar/contar-registro-de-estudo.mjs`: rodado à mão por quem conduz sobre o registro do agente de estudo, item 5 do gate do plano da ferramenta de material; o Andamento do plano o cita
+- `modelar/prancha/prancha-contra-contornos.mjs`: rodado por node direto no plano 2 do motor de carro low poly (docs/modelar/planos/2026-12-18-motor-de-carro-lowpoly.md), cujo território não tem package.json; o comando em package.json fica para quem conduz
 - `modelar/derivar-campanha-revalidacao.mjs`: à espera da decisão da pessoa (apagar ou religar)
 - `modelar/familia-com-esboco.mjs`: fica pela decisão da pessoa em 2026-11-26: o contrato da família (docs/modelar/contratos/CONTRATO-DA-FAMILIA.md) o descreve como o adaptador da conferência com o esboço, e tirá-lo muda o contrato e pede plano próprio
 - `modelar/visor-montagem.js`: carregado por caminho calculado: a página visor-montagem.html, que a captura de montagem abre, o carrega, por `modelar/capturar-montagem.mjs`

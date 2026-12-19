@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2822 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2827 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -1365,6 +1365,11 @@
 - `geometria.js` — geometria.js — as caixas da cadeira a partir dos parâmetros da família, em milímetro.
 - `index.js` — index.js — a família `cadeira` carregada: o contrato `familia.json`, as composições e o `derivar`.
 
+## procedural/familias/carro-lowpoly/
+
+- `contornos.js` — contornos.js — os contornos 2D da família carro-lowpoly nas vistas lateral, frontal e planta (a de cima), por conta direta dos parâmetros da ficha do motor (…
+- `contornos.test.mjs` — A prova 2D da família carro-lowpoly: os contornos que ela tira dos parâmetros do carro de base ficam nos limites do gate da ficha do motor contra as folhas l…
+
 ## procedural/familias/cilindro-hidraulico/
 
 - `cilindro-hidraulico.test.js` — cilindro-hidraulico.test.js — a família `cilindro-hidraulico` medida contra contas feitas à mão: a camisa de casca nativa com a parede pedida, o êmbolo que p…
@@ -2365,6 +2370,7 @@
 
 ## procedural/pecas/carro-lowpoly-base/referencias/
 
+- `contornos-da-familia.mjs` — contornos-da-familia.mjs — os contornos da família carro-lowpoly com os parâmetros do carro de base, para conferir contra as folhas da prancha aprovada:
 - `esqueleto.mjs` — esqueleto.mjs — a tabela de medidas e os pontos nomeados do carro low poly de base, lidos pelas cinco folhas da prancha (lateral, frontal, traseira, superior…
 - `frontal.prancha.mjs` — frontal.prancha.mjs — a vista frontal cotada do carro low poly de base, em projeção (skill desenhar-prancha).
 - `lateral.prancha.mjs` — lateral.prancha.mjs — a vista lateral cotada do carro low poly de base (skill desenhar-prancha, contrato docs/modelar/usar/CONTRATO-AUTORIA-PRANCHA.md).
@@ -5056,6 +5062,8 @@
 - `prancha-coerencia.mjs` — prancha-coerencia.mjs — confere coerência geométrica entre pranchas parciais do mesmo objeto (lateral, frontal, traseira, planta/topo): envelope compartilhad…
 - `prancha-coerencia.test.mjs` — Testes de prancha-coerencia.mjs: conjunto coerente de quatro pranchas parciais e detecção de divergências injetadas em envelope, landmark, camada e medida M.
 - `prancha-conferencias.mjs` — prancha-conferencias.mjs — as conferências gerais que uma regra de desenho de família nomeia (campo `conferencia` de `procedural/criterios/<família>.json`), …
+- `prancha-contra-contornos.mjs` — prancha-contra-contornos.mjs — confere contornos 2D nomeados contra a prancha aprovada, antes de existir malha.
+- `prancha-contra-contornos.test.mjs` — Testes do conferidor de contornos contra a prancha, numa fixture geral: uma caixa de 1.000 por 600 mm vista de frente, com tampa, laterais e fundo, sem objet…
 - `prancha-distancias.mjs` — prancha-distancias.mjs — duas conferências de distância entre camadas que a especificação da prancha declara, em mm de mundo, sobre as mesmas polilinhas que …
 - `prancha-dos-contornos.mjs` — prancha-dos-contornos.mjs — a prancha de uma vista desenhada com os contornos que `npm run contorno` tirou da imagem de referência, em milímetro.
 - `prancha-dos-contornos.test.mjs` — prancha-dos-contornos.test.mjs — a prancha da lateral do braço sai dos contornos gravados, sem parte fora da silhueta e sem a parte fora do modelo.
