@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2840 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2841 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -2390,6 +2390,10 @@
 - `secao-eixo-dianteiro.prancha.mjs` — secao-eixo-dianteiro.prancha.mjs — a seção frontal pelo eixo da roda dianteira (z = 1270) do carro low poly de base, pedida pela revisão do motor (skill dese…
 - `superior.prancha.mjs` — superior.prancha.mjs — a vista de cima (planta) cotada do carro low poly de base (skill desenhar-prancha).
 - `traseira.prancha.mjs` — traseira.prancha.mjs — a vista traseira cotada do carro low poly de base, em projeção (skill desenhar-prancha).
+
+## procedural/pecas/carro-lowpoly-base/rodadas/
+
+- `receita-01.js` — carro-lowpoly-base — o sedã compacto de três volumes em low poly, genérico e sem marca, gerado pela família `carro-lowpoly`.
 
 ## procedural/pecas/carro-perua/
 

@@ -1,0 +1,593 @@
+{
+  "formato": "mecanifica.rodada-de-modelagem",
+  "versao": 1,
+  "peca": "carro-lowpoly-base",
+  "numero": 1,
+  "medidas": {
+    "passou": true,
+    "relatorio": "descrever (veredito), guarda:acervo, guarda:referencial, promessas medidas: ok",
+    "faces": 592,
+    "segundos": 0.07,
+    "cachePorPasso": {
+      "recomecouDoPasso": 14,
+      "total": 14
+    }
+  },
+  "veredito": {
+    "formato": "mecanifica.veredito-de-forma",
+    "versao": 1,
+    "alvo": "procedural/pecas/carro-lowpoly-base/referencias/lateral.prancha.svg",
+    "nota": 8,
+    "defeitos": [
+      {
+        "parte": "carroceria",
+        "tipo": "ausencia",
+        "onde": "face lateral da estufa, entre a base do para-brisa e a base do vidro traseiro",
+        "sentido": "faltando",
+        "evidencia": "prancha-desenhada-sobreposta, vista esquerda: vidros laterais, coluna B e linhas de porta do desenho a 190-360 px e 445-490 px; na direita e na esquerda do modelo a estufa é um plano único"
+      }
+    ],
+    "observacao": "Silhueta lateral, superior e frontal na prancha com diferença de dezenas de mm; rodas de 12 lados no chão e nos arcos; sem eixo nem ligação visível entre roda e corpo, o que o plano não promete."
+  },
+  "partes": [
+    {
+      "nome": "carroceria",
+      "confere": true,
+      "observacao": "corpo de baixo com caixa de roda e estufa em miolo e placa, cada camada uma interseção das três vistas, cantos do teto cortados pelo plano dos três pontos; sombra a 4,71 mm da folha lateral"
+    },
+    {
+      "nome": "rodas",
+      "confere": true,
+      "observacao": "quatro prismas de 12 lados nos centros do esqueleto, face de fora 20 mm para dentro da lataria"
+    }
+  ],
+  "atrito": [
+    "a bancada não conhecia a operação trazida pela família até o registro da receita passar a somá-la",
+    "o pacote do crítico tomou a imagem lateral pelo lado oposto e a imagem gerada por IA como alvo até a receita declarar CRITICA e citar as pranchas"
+  ],
+  "notaDePassagem": "Vidros laterais, coluna B e linhas de porta da prancha ainda não são construídos; entram como camada de vidros e detalhes.",
+  "receita": {
+    "sha256": "sha256:d8553fa26ca43b30ff0468dbea144a72da52826dee039c81136848a76217db15",
+    "fontes": "sha256:d8553fa26ca43b30ff0468dbea144a72da52826dee039c81136848a76217db15",
+    "diferenca": {
+      "primeira": true,
+      "removidas": 0,
+      "acrescentadas": 103,
+      "linhas": [
+        {
+          "tipo": "+",
+          "linha": 1,
+          "texto": "/* carro-lowpoly-base — o sedã compacto de três volumes em low poly, genérico e sem marca, gerado pela família `carro-lowpoly`."
+        },
+        {
+          "tipo": "+",
+          "linha": 2,
+          "texto": " *"
+        },
+        {
+          "tipo": "+",
+          "linha": 3,
+          "texto": " * A forma é toda da família (`procedural/familias/carro-lowpoly/`): a carroceria em duas camadas, corpo de baixo e estufa, cada uma"
+        },
+        {
+          "tipo": "+",
+          "linha": 4,
+          "texto": " * uma interseção das vistas, e as quatro rodas de `ladosDoPneu` lados, pela operação própria da família, `carroLowpoly`. A receita"
+        },
+        {
+          "tipo": "+",
+          "linha": 5,
+          "texto": " * só escolhe o perfil e dá material às duas partes que a família nomeia. O alvo, as medidas fixadas pela pessoa e as decisões estão"
+        },
+        {
+          "tipo": "+",
+          "linha": 6,
+          "texto": " * em `ALINHAMENTO.md`; as pranchas aprovadas estão em `referencias/`."
+        },
+        {
+          "tipo": "+",
+          "linha": 7,
+          "texto": " *"
+        },
+        {
+          "tipo": "+",
+          "linha": 8,
+          "texto": " * A cadeia: a TABELA diz o perfil do contrato da família (o carro de base é o perfil `base`, e as medidas dele são os padrões do"
+        },
+        {
+          "tipo": "+",
+          "linha": 9,
+          "texto": " * contrato, em milímetro e em razão); `derivar` chama a família, que recusa valor fora da faixa ou restrição violada; `gerarPassos`"
+        },
+        {
+          "tipo": "+",
+          "linha": 10,
+          "texto": " * expande a chamada e dá material a cada parte. `VARIANTES` são os cinco perfis declarados no contrato, para a pessoa ver o que a"
+        },
+        {
+          "tipo": "+",
+          "linha": 11,
+          "texto": " * família consegue ser."
+        },
+        {
+          "tipo": "+",
+          "linha": 12,
+          "texto": " *"
+        },
+        {
+          "tipo": "+",
+          "linha": 13,
+          "texto": " * A operação `carroLowpoly` vem da família e está também no registro de operações da receita comum (`REGISTRO_DA_RECEITA`), que"
+        },
+        {
+          "tipo": "+",
+          "linha": 14,
+          "texto": " * soma as operações das famílias: a bancada, as variantes, o `descrever` e a `guarda:acervo` executam a receita sem registro próprio. */"
+        },
+        {
+          "tipo": "+",
+          "linha": 15,
+          "texto": "import { chamar, criarRegistroDeFamilias } from '../../../familias/index.js';"
+        },
+        {
+          "tipo": "+",
+          "linha": 16,
+          "texto": "import { expandirChamadasDeComposicao } from '../../../nucleo/composicoes.js';"
+        },
+        {
+          "tipo": "+",
+          "linha": 17,
+          "texto": ""
+        },
+        {
+          "tipo": "+",
+          "linha": 18,
+          "texto": "export const TABELA = { perfil: 'base' };"
+        },
+        {
+          "tipo": "+",
+          "linha": 19,
+          "texto": ""
+        },
+        {
+          "tipo": "+",
+          "linha": 20,
+          "texto": "let registro = null;"
+        },
+        {
+          "tipo": "+",
+          "linha": 21,
+          "texto": "const familias = () => { registro ??= criarRegistroDeFamilias(); return registro; };"
+        },
+        {
+          "tipo": "+",
+          "linha": 22,
+          "texto": ""
+        },
+        {
+          "tipo": "+",
+          "linha": 23,
+          "texto": "/* `chamar` completa pelo perfil e pelos padrões do contrato, e recusa o que sai da faixa. */"
+        },
+        {
+          "tipo": "+",
+          "linha": 24,
+          "texto": "export function derivar(t = TABELA) {"
+        },
+        {
+          "tipo": "+",
+          "linha": 25,
+          "texto": "  return chamar(familias().obter('carro-lowpoly'), 'carro', t);"
+        },
+        {
+          "tipo": "+",
+          "linha": 26,
+          "texto": "}"
+        },
+        {
+          "tipo": "+",
+          "linha": 27,
+          "texto": ""
+        },
+        {
+          "tipo": "+",
+          "linha": 28,
+          "texto": "export const MATERIAIS = {"
+        },
+        {
+          "tipo": "+",
+          "linha": 29,
+          "texto": "  lataria: { tipo: 'liso', cor: '#c8473a' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 30,
+          "texto": "  pneu: { tipo: 'liso', cor: '#26272b' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 31,
+          "texto": "};"
+        },
+        {
+          "tipo": "+",
+          "linha": 32,
+          "texto": ""
+        },
+        {
+          "tipo": "+",
+          "linha": 33,
+          "texto": "/* Parte sem material é erro. */"
+        },
+        {
+          "tipo": "+",
+          "linha": 34,
+          "texto": "export const MATERIAL_DA_PARTE = { carroceria: 'lataria', rodas: 'pneu' };"
+        },
+        {
+          "tipo": "+",
+          "linha": 35,
+          "texto": ""
+        },
+        {
+          "tipo": "+",
+          "linha": 36,
+          "texto": "export function gerarPassos(t = TABELA) {"
+        },
+        {
+          "tipo": "+",
+          "linha": 37,
+          "texto": "  const { passos: daFamilia } = expandirChamadasDeComposicao(familias().registroComposicoes, [derivar(t)]);"
+        },
+        {
+          "tipo": "+",
+          "linha": 38,
+          "texto": "  return daFamilia.flatMap((passo) => {"
+        },
+        {
+          "tipo": "+",
+          "linha": 39,
+          "texto": "    const [operacao, argumentos] = passo;"
+        },
+        {
+          "tipo": "+",
+          "linha": 40,
+          "texto": "    if (operacao !== 'parte') return [passo];"
+        },
+        {
+          "tipo": "+",
+          "linha": 41,
+          "texto": "    const usa = MATERIAL_DA_PARTE[argumentos.nome];"
+        },
+        {
+          "tipo": "+",
+          "linha": 42,
+          "texto": "    if (!usa) throw new Error(`carro-lowpoly-base: a parte '${argumentos.nome}' da família não tem material na receita`);"
+        },
+        {
+          "tipo": "+",
+          "linha": 43,
+          "texto": "    return [passo, ['material', { usa, sel: argumentos.sel }]];"
+        },
+        {
+          "tipo": "+",
+          "linha": 44,
+          "texto": "  });"
+        },
+        {
+          "tipo": "+",
+          "linha": 45,
+          "texto": "}"
+        },
+        {
+          "tipo": "+",
+          "linha": 46,
+          "texto": ""
+        },
+        {
+          "tipo": "+",
+          "linha": 47,
+          "texto": "/* Os cinco perfis do contrato da família, na ordem em que o contrato os motiva. */"
+        },
+        {
+          "tipo": "+",
+          "linha": 48,
+          "texto": "export const VARIANTES = ["
+        },
+        {
+          "tipo": "+",
+          "linha": 49,
+          "texto": "  { nome: 'base', nota: 'o carro de base da prancha aprovada, três volumes de 4,12 m', tabela: { perfil: 'base' } },"
+        },
+        {
+          "tipo": "+",
+          "linha": 50,
+          "texto": "  { nome: 'compacto', nota: 'sedã curto, de 3,4 m', tabela: { perfil: 'compacto' } },"
+        },
+        {
+          "tipo": "+",
+          "linha": 51,
+          "texto": "  { nome: 'grande', nota: 'sedã grande, de 5,2 m', tabela: { perfil: 'grande' } },"
+        },
+        {
+          "tipo": "+",
+          "linha": 52,
+          "texto": "  { nome: 'baixo', nota: 'sedã baixo, de 1,15 m de altura', tabela: { perfil: 'baixo' } },"
+        },
+        {
+          "tipo": "+",
+          "linha": 53,
+          "texto": "  { nome: 'alto', nota: 'sedã alto, de 1,85 m de altura', tabela: { perfil: 'alto' } },"
+        },
+        {
+          "tipo": "+",
+          "linha": 54,
+          "texto": "];"
+        },
+        {
+          "tipo": "+",
+          "linha": 55,
+          "texto": ""
+        },
+        {
+          "tipo": "+",
+          "linha": 56,
+          "texto": "/* O que só esta peça sabe sobre o pacote do crítico: a imagem lateral, gerada por IA e só de caráter, mostra o lado direito do carro"
+        },
+        {
+          "tipo": "+",
+          "linha": 57,
+          "texto": "   (olha de +x, frente à esquerda); a prancha lateral aprovada olha de -x, com a frente à direita, e o carro está no referencial em mm dela; a superior tem o comprimento na horizontal e gira 90 graus"
+        },
+        {
+          "tipo": "+",
+          "linha": 58,
+          "texto": "   para olhar como a vista de cima da bancada, que tem o comprimento na vertical. */"
+        },
+        {
+          "tipo": "+",
+          "linha": 59,
+          "texto": "export const CRITICA = {"
+        },
+        {
+          "tipo": "+",
+          "linha": 60,
+          "texto": "  referencias: { 'lateral.jpg': 'direita', 'lateral.prancha.svg': 'esquerda', 'frontal.prancha.svg': 'frontal', 'superior.prancha.svg': 'superior' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 61,
+          "texto": "  pranchas: {"
+        },
+        {
+          "tipo": "+",
+          "linha": 62,
+          "texto": "    'lateral.prancha.svg': { referencial: true },"
+        },
+        {
+          "tipo": "+",
+          "linha": 63,
+          "texto": "    'frontal.prancha.svg': { referencial: true },"
+        },
+        {
+          "tipo": "+",
+          "linha": 64,
+          "texto": "    'superior.prancha.svg': { girar: 90, referencial: true },"
+        },
+        {
+          "tipo": "+",
+          "linha": 65,
+          "texto": "  },"
+        },
+        {
+          "tipo": "+",
+          "linha": 66,
+          "texto": "};"
+        },
+        {
+          "tipo": "+",
+          "linha": 67,
+          "texto": ""
+        },
+        {
+          "tipo": "+",
+          "linha": 68,
+          "texto": "const receita = {"
+        },
+        {
+          "tipo": "+",
+          "linha": 69,
+          "texto": "  meta: { nome: 'carro-lowpoly-base', desc: 'sedã compacto de três volumes em low poly, pela família carro-lowpoly' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 70,
+          "texto": "  PARAMS: TABELA,"
+        },
+        {
+          "tipo": "+",
+          "linha": 71,
+          "texto": "  MATERIAIS,"
+        },
+        {
+          "tipo": "+",
+          "linha": 72,
+          "texto": "  TOPO: { origem: 'chão sob o centro do carro, y para cima, frente em +z, x para o lado' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 73,
+          "texto": "  VARIANTES,"
+        },
+        {
+          "tipo": "+",
+          "linha": 74,
+          "texto": "  CRITICA,"
+        },
+        {
+          "tipo": "+",
+          "linha": 75,
+          "texto": "  PLANO: {"
+        },
+        {
+          "tipo": "+",
+          "linha": 76,
+          "texto": "    objeto: 'sedã compacto de três volumes, genérico e sem marca, inteiro, em low poly de faces planas e arestas vivas: capô, cabine com estufa mais estreita e porta-malas curto, com quatro rodas',"
+        },
+        {
+          "tipo": "+",
+          "linha": 77,
+          "texto": "    referencias: ['referencias/lateral.prancha.svg', 'referencias/frontal.prancha.svg', 'referencias/superior.prancha.svg', 'referencias/lateral.jpg', 'referencias/tres-quartos.jpg'],"
+        },
+        {
+          "tipo": "+",
+          "linha": 78,
+          "texto": "    escala: { medida: 'comprimento total', milimetros: 4120 },"
+        },
+        {
+          "tipo": "+",
+          "linha": 79,
+          "texto": "    familia: 'veiculo',"
+        },
+        {
+          "tipo": "+",
+          "linha": 80,
+          "texto": "    familiaProcedural: 'carro-lowpoly',"
+        },
+        {
+          "tipo": "+",
+          "linha": 81,
+          "texto": "    partes: ["
+        },
+        {
+          "tipo": "+",
+          "linha": 82,
+          "texto": "      { nome: 'carroceria', forma: 'corpo de baixo com capô, porta-malas e arcos redondos sem lábio, unido à estufa com para-brisa a 38 graus, teto de três faces e vidro traseiro', tecnica: 'família carro-lowpoly, operação carroLowpoly: duas camadas, cada uma interseção das vistas lateral, superior e frontal, unidas' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 83,
+          "texto": "      { nome: 'rodas', forma: 'quatro pneus poligonais de 12 lados, de 620 mm, iguais nos dois eixos, tocando o chão dentro dos arcos', tecnica: 'família carro-lowpoly, operação carroLowpoly: prisma de ladosDoPneu lados nos centros do esqueleto' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 84,
+          "texto": "    ],"
+        },
+        {
+          "tipo": "+",
+          "linha": 85,
+          "texto": "    criteriosDeReprovacao: ["
+        },
+        {
+          "tipo": "+",
+          "linha": 86,
+          "texto": "      'A lateral perde a leitura dos três volumes: capô, cabine e porta-malas não se distinguem na silhueta.',"
+        },
+        {
+          "tipo": "+",
+          "linha": 87,
+          "texto": "      'O arco da roda aparece com lábio, ombro ou alargador no carro de base.',"
+        },
+        {
+          "tipo": "+",
+          "linha": 88,
+          "texto": "      'O teto sai reto, sem subir das bordas dos vidros à face central, ou com a face central fora do meio da cabine.',"
+        },
+        {
+          "tipo": "+",
+          "linha": 89,
+          "texto": "      'As rodas não tocam a linha do chão, ou os dois eixos têm pneus de tamanhos diferentes.',"
+        },
+        {
+          "tipo": "+",
+          "linha": 90,
+          "texto": "      'Alguma vista traz superfície curva suave em vez de faces planas.',"
+        },
+        {
+          "tipo": "+",
+          "linha": 91,
+          "texto": "    ],"
+        },
+        {
+          "tipo": "+",
+          "linha": 92,
+          "texto": "  },"
+        },
+        {
+          "tipo": "+",
+          "linha": 93,
+          "texto": "  /* Sem `contatos`: a roda fica dentro do arco e da caixa de roda com folga, e a família não declara o par. */"
+        },
+        {
+          "tipo": "+",
+          "linha": 94,
+          "texto": "  ilhas: [{"
+        },
+        {
+          "tipo": "+",
+          "linha": 95,
+          "texto": "    contem: 'rodas',"
+        },
+        {
+          "tipo": "+",
+          "linha": 96,
+          "texto": "    motivo: 'as quatro rodas da família, apoiadas no chão sob o arco, com a folga do arco até a lataria e até a parede da caixa de roda; o eixo e a suspensão não são modelados',"
+        },
+        {
+          "tipo": "+",
+          "linha": 97,
+          "texto": "  }],"
+        },
+        {
+          "tipo": "+",
+          "linha": 98,
+          "texto": "  formas: { carroceria: 'solido', rodas: 'solido' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 99,
+          "texto": "  get PASSOS() { return gerarPassos(this.PARAMS); },"
+        },
+        {
+          "tipo": "+",
+          "linha": 100,
+          "texto": "};"
+        },
+        {
+          "tipo": "+",
+          "linha": 101,
+          "texto": ""
+        },
+        {
+          "tipo": "+",
+          "linha": 102,
+          "texto": "export default receita;"
+        },
+        {
+          "tipo": "+",
+          "linha": 103,
+          "texto": ""
+        }
+      ],
+      "cortada": false
+    }
+  },
+  "registradaEm": "2026-12-19T21:52:01.927Z",
+  "facesFinas": {
+    "total": 33,
+    "porParte": {
+      "carroceria": 33
+    }
+  },
+  "impressaoDasPartes": {
+    "malhas": {
+      "carroceria": "85fc72d2a0c49c1c139750ca7ce0273475aa15697863320629333dda81612544",
+      "rodas": "93f23f7af413cb0f1c1d62185c9eb4796f3143e897931d36eb8f89b53fc72db7"
+    },
+    "promessas": {
+      "carroceria": "d18a3f8e3a18bb8d7fc1d170fcd114179304bd1f97653620d695e41ee7bd3b65",
+      "rodas": "9c9f2f551d05bd58e83f97ba0c4a7fa62a137a2c7cd1a2f61937b0d944059455"
+    }
+  }
+}
