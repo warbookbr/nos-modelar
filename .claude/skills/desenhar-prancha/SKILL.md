@@ -23,7 +23,8 @@ Produz o **alvo** da geometria. Não produz malha, não toca o núcleo nem subst
 - Toda linha de caráter leva `nome` e `esperado`.
 - Com família em `procedural/criterios/`, declare `familia` (dados em `conferencias.<nome>`, números em `medidasNomeadas`).
 - Não aplique `foraDoContorno` por hábito: vale por camada e por vista, com comentário do porquê.
-- A imagem de referência não entra no repositório, só as coordenadas derivadas.
+- Imagem com marca, logotipo ou nome de fabricante e prancha de terceiro não entram no repositório, só as coordenadas derivadas; a imagem gerada por IA sem marca entra como caráter da forma.
+- Em carroceria de sedã, a porta corre paralela à coluna vizinha com vão constante, a janela sai da abertura da porta por deslocamento (moldura igual em todos os lados) e o teto em faces planas tem o meio plano, sem vinco atravessado.
 - Quando medida e olho divergem, a medida ganha.
 
 Abra `references/tracado.md` só quando houver dúvida numa regra.

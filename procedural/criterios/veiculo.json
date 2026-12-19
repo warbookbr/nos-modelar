@@ -288,6 +288,21 @@
         ]
       },
       "origem": "Critérios de reprovação de docs/modelar/banco-de-provas/furgao-realista-2026-10-30/ALINHAMENTO.md."
+    },
+    {
+      "id": "ombro-inteiro",
+      "texto": "O ombro do arco aparece inteiro: a porta vizinha dá a volta por fora dele, num recorte concêntrico com folga, e o para-choque termina antes dele.",
+      "perguntaDoAlinhamento": "Por onde passam a porta e o para-choque vizinhos de cada arco, e a que folga do ombro?",
+      "perguntaDeForma": "Em volta de cada arco, o ombro aparece inteiro, ou alguma porta ou para-choque o corta, e onde?",
+      "condicao": {
+        "forma": [
+          "*ombro*",
+          "*arco*",
+          "*porta*",
+          "*parachoque*"
+        ]
+      },
+      "origem": "Atritos 13, 14 e 16 de docs/modelar/banco-de-provas/carro-lowpoly-base-2026-12-18/ATRITOS.md e pedidos da pessoa na prancha."
     }
   ]
 }

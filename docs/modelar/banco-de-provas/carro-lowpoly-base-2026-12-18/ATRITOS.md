@@ -44,3 +44,7 @@ A rodada 4 levou 16 chamadas, 224 mil tokens e 5,3 minutos, com `prancha:coerenc
 ## Números das rodadas 6 a 8
 
 Rodada 6, com os pedidos da pessoa sobre o teto, o fundo traseiro e o recorte da porta em volta do ombro: 18 chamadas, 330 mil tokens e 3,6 minutos, crítico com nota 8. Rodada 7, com os cinco defeitos do crítico, a coluna dianteira e o capô: 48 chamadas, 165 mil tokens e 9,3 minutos, crítico com nota 8. Rodada 8, com o canto da planta e as chamadas: 40 chamadas, 242 mil tokens e 6,9 minutos. `prancha:coerencia` deu 47 verificações e 0 divergências nas três.
+
+## Números das rodadas 9 e 10
+
+Rodada 9, o retorno curto do para-choque dianteiro: 10 chamadas, 260 mil tokens e 1,1 minuto, e a pessoa aprovou a lateral. Rodada 10, as duas opções de teto e o teto em três faces aplicado: 20 chamadas, 577 mil tokens e 3,1 minutos. `prancha:coerencia` deu 47 verificações e 0 divergências, e a sobreposição ancorada na roda dianteira, 0,0% de diferença de proporção, com o teto 7,1 mm acima da foto em média, porque a foto tem o teto em cumeeira.

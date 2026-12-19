@@ -31,7 +31,7 @@ A lataria, com capô descendo para a frente, cabine e porta-malas curto e reto, 
 ## Decisões sobre o que a imagem mostra diferente
 
 - O arco da roda é redondo e sem lábio na prancha, embora a imagem o mostre poligonal com um lábio leve: o lábio é o ombro do arco, a primeira variação do armário, e o carro de base fica sem ele.
-- O teto tem um pico de cerca de 30 mm no meio da cabine, em duas faces planas que se encontram numa aresta, como na imagem (medido: sobe 30 mm da borda do para-brisa ao meio e desce 30 mm até a borda do vidro traseiro). É o ponto `pico` do vocabulário do motor.
+- O teto tem um pico de cerca de 30 mm no meio da cabine, em duas faces planas que se encontram numa aresta, como na imagem (medido: sobe 30 mm da borda do para-brisa ao meio e desce 30 mm até a borda do vidro traseiro). É o ponto `pico` do vocabulário do motor. Em 2026-12-19 o vinco do meio deu lugar a uma face central plana, pela decisão abaixo.
 - A ponta do escapamento sob o para-choque traseiro fica de fora.
 - Em 2026-12-19 a pessoa pediu, ao ver a prancha, para levar a traseira para trás e sair um pouco da referência porque a porta cortava muito do ombro, e para a borda de cima das janelas não acompanhar as faces do teto: a roda traseira e toda a traseira vão 120 mm para trás (comprimento 4.120, entre-eixos 2.540, balanços de 730 e 850 mantidos), a porta traseira deixa de contornar o arco e a borda de cima das duas janelas fica numa reta paralela ao chão. Aprovado: "sim" (por: brigsd, 2026-12-19).
 - A região do ombro do arco termina a 20 mm da linha da porta, como nos carros reais, em que o ombro é moldado no para-lama ou na lateral traseira e para antes do vão da porta. Decisão técnica de quem conduz, reversível, depois de a pessoa notar na prancha que a região invadia as portas e dizer que não sabia como é num carro real (2026-12-19). No motor, o ombro lê a posição da porta e nunca passa dela.
@@ -41,12 +41,12 @@ A lataria, com capô descendo para a frente, cabine e porta-malas curto e reto, 
 - O recorte da porta traseira em volta do arco passa a ser concêntrico ao arco, no raio do ombro mais a folga de 20 mm, de modo que o ombro aparece inteiro, como uma faixa de largura constante em volta do arco. É a solução da maioria dos sedãs reais, em que a lateral traseira carrega a faixa do arco e a porta dá a volta por fora dela. Decisão técnica de quem conduz, reversível, em resposta ao pedido acima (2026-12-19).
 - Ao ver a prancha com essas mudanças, a pessoa disse: "ta melhor mas essa parte superior entre a porta e a coluna frontal ali do parabrisa, esta com um espacamento não muito bom, pouco linear em relação a parte debaixo ali entre a porta e a coluna. [...] Além disso a parte frontal do capô esta muito baixa" (por: brigsd, 2026-12-19). A borda dianteira da porta da frente ficou paralela ao para-brisa, a 47 mm dele em toda a altura, e a frente do capô subiu, com o nariz 80 mm mais alto (de 745 para 825), à espera da escolha da pessoa entre 50, 80 e 110 mm. A pessoa escolheu: "gostei do 8 cm" (por: brigsd, 2026-12-19).
 - A pessoa perguntou o que fazer com o ombro dianteiro cortado pelo para-choque. O retorno lateral do para-choque dianteiro passou a terminar 20 mm antes do ombro inteiro, em z 1.730, como nos sedãs dessa época, e o ombro dianteiro ficou inteiro. Decisão técnica de quem conduz, reversível (2026-12-19).
-- Lateral aprovada: "assim ficou bom. A lateral estra aprovada" (por: brigsd, 2026-12-19). Em seguida a pessoa perguntou se o teto de um carro é como o da planta, com o vinco transversal do pico, e as opções de teto estão em desenho.
+- Lateral aprovada: "assim ficou bom. A lateral estra aprovada" (por: brigsd, 2026-12-19). Em seguida a pessoa perguntou se o teto de um carro é como o da planta, com o vinco transversal do pico, e as opções de teto foram desenhadas lado a lado. A pessoa delegou a escolha: "vamos escolher oque você recomendar e fechar assim" (por: brigsd, 2026-12-19). Ficou o teto em três faces no comprimento, com a face central plana de 600 mm na altura do pico (1.420) e duas faces curtas que descem 30 mm até as bordas do para-brisa e do vidro traseiro, como o painel abaulado de um teto real.
 
 ## Critérios de reprovação
 
 - A lateral perde a leitura dos três volumes: capô, cabine e porta-malas não se distinguem na silhueta.
 - O arco da roda aparece com lábio, ombro ou alargador no carro de base.
-- O teto sai reto ou com o pico fora do meio da cabine.
+- O teto sai reto, sem subir das bordas dos vidros à face central, ou com a face central fora do meio da cabine.
 - As rodas não tocam a linha do chão, ou os dois eixos têm pneus de tamanhos diferentes.
 - Alguma vista traz superfície curva suave em vez de faces planas.
