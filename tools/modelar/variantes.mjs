@@ -26,9 +26,9 @@ As variantes de uma receita lado a lado, com a mesma câmera: a receita declara
 e cada variante é a receita rodada com a TABELA trocada nessas chaves (a chave pode ser um caminho com ponto, como
 chapa.espessura; a que não existe é recusada). A receita do acervo não muda: cada variante é uma cópia por descritores.
 
-  --vista <v>      isometrica (padrão), frontal, traseira, direita, esquerda, superior ou inferior
-  --saida <png>    onde gravar a imagem (padrão: tools/bancadas/out/variantes-<peça>.png)
-  --largura <px>   a largura de cada variante na imagem (padrão 640)
+  --vista=<v>      isometrica (padrão), frontal, traseira, direita, esquerda, superior ou inferior
+  --saida=<png>    onde gravar a imagem (padrão: tools/bancadas/out/variantes-<peça>.png)
+  --largura=<px>   a largura de cada variante na imagem (padrão 640)
   --sem-cores      a cor dos materiais, em vez de uma cor por parte
   --so-montar      executa as variantes e imprime os números, sem abrir a bancada
   --ajuda          esta mensagem
@@ -52,7 +52,20 @@ export async function montarVariantes(peca) {
 async function principal(argv) {
   if (argv.includes('--ajuda') || !argv.length) { process.stdout.write(AJUDA); return argv.length ? 0 : 2; }
   const COM_VALOR = ['--vista', '--saida', '--largura'];
-  const valor = (f) => { const i = argv.indexOf(f); return i >= 0 ? argv[i + 1] : null; };
+  /* a opção vem como `--vista=direita` ou `--vista direita`; a desconhecida é recusada, porque `--vista=direita` era ignorada em silêncio
+     e a imagem saía na vista padrão, no caminho padrão */
+  const SEM_VALOR = ['--sem-cores', '--so-montar', '--ajuda'];
+  const desconhecidas = argv.filter((a) => a.startsWith('--') && ![...COM_VALOR, ...SEM_VALOR].includes(a.split('=')[0]));
+  if (desconhecidas.length) {
+    console.error(`variantes: opção desconhecida ${desconhecidas.join(', ')}; as válidas são ${[...COM_VALOR, ...SEM_VALOR].join(', ')} (com valor: --vista=direita ou --vista direita)\n\n${AJUDA}`);
+    return 2;
+  }
+  const valor = (f) => {
+    const junta = argv.find((a) => a.startsWith(`${f}=`));
+    if (junta) return junta.slice(f.length + 1);
+    const i = argv.indexOf(f);
+    return i >= 0 ? argv[i + 1] : null;
+  };
   const peca = argv.find((a, i) => !a.startsWith('--') && !COM_VALOR.includes(argv[i - 1]));
   if (!peca) { console.error(`variantes: falta a peça\n\n${AJUDA}`); return 2; }
   let r;

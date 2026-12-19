@@ -13,8 +13,8 @@
   "verificacoes": 834,
   "gates": 46,
   "testes": 788,
-  "completas": 52,
-  "pendentes": 782,
+  "completas": 53,
+  "pendentes": 781,
   "gatesPendentes": 0
  },
  "verificacoes": [
@@ -3524,11 +3524,17 @@
    "caminho": "src/autoria/executar-receita.test.mjs",
    "tipo": "teste",
    "nova": false,
-   "completo": false,
-   "declaracao": {
-    "gerada": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "a execução lê PASSOS ou CHAMADAS_COMPOSICOES mais de uma vez, ou uma família com operação própria não executa pelo",
+    "escopo": [
+     "src/autoria/executar-receita.js",
+     "procedural/familias/index.js"
+    ],
     "camada": "rapido",
-    "origem": "179410f17 2026-11-30"
+    "teto": "10",
+    "origem": "plano 2 do carro low poly, a operação da família fora do registro da receita, 2026-12-19",
+    "prova": "src/autoria/executar-receita.test.mjs"
    }
   },
   {
