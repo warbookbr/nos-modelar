@@ -14,10 +14,10 @@ Propostas pela IA da sessão a partir da lateral e da descrição, e aprovadas p
 
 | medida (nome no motor) | valor |
 |---|---|
-| comprimento | 4.000 mm |
+| comprimento | 4.120 mm (era 4.000; ver a nota de 2026-12-19 abaixo) |
 | altura | 1.420 mm |
 | largura da lataria, sem ombro | 1.650 mm |
-| entreEixos | 2.420 mm |
+| entreEixos | 2.540 mm (era 2.420) |
 | balancoDianteiro e balanço traseiro | 730 mm e 850 mm |
 | diametroPneu | 620 mm |
 | alturaDaCintura (base das janelas) | 910 mm |
@@ -33,6 +33,7 @@ A lataria, com capô descendo para a frente, cabine e porta-malas curto e reto, 
 - O arco da roda é redondo e sem lábio na prancha, embora a imagem o mostre poligonal com um lábio leve: o lábio é o ombro do arco, a primeira variação do armário, e o carro de base fica sem ele.
 - O teto tem um pico de cerca de 30 mm no meio da cabine, em duas faces planas que se encontram numa aresta, como na imagem (medido: sobe 30 mm da borda do para-brisa ao meio e desce 30 mm até a borda do vidro traseiro). É o ponto `pico` do vocabulário do motor.
 - A ponta do escapamento sob o para-choque traseiro fica de fora.
+- Em 2026-12-19 a pessoa pediu, ao ver a prancha, para levar a traseira para trás e sair um pouco da referência porque a porta cortava muito do ombro, e para a borda de cima das janelas não acompanhar as faces do teto: a roda traseira e toda a traseira vão 120 mm para trás (comprimento 4.120, entre-eixos 2.540, balanços de 730 e 850 mantidos), a porta traseira deixa de contornar o arco e a borda de cima das duas janelas fica numa reta paralela ao chão. Aprovado: "sim" (por: brigsd, 2026-12-19).
 - A região do ombro do arco termina a 20 mm da linha da porta, na frente e atrás, como nos carros reais, em que o ombro é moldado no para-lama ou na lateral traseira e para antes do vão da porta. Decisão técnica de quem conduz, reversível, depois de a pessoa notar na prancha que a região invadia as portas e dizer que não sabia como é num carro real (2026-12-19). No motor, o ombro lê a posição da porta e nunca passa dela.
 
 ## Critérios de reprovação
