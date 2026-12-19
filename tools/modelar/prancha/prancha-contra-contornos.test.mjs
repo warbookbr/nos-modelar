@@ -7,7 +7,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { areasDaSobreposicao, conferirContornos, desvioEntreLinhas, encadear, imprimirConferencia } from './prancha-contra-contornos.mjs';
+import { areasDaSobreposicao, conferirContornos, desvioEntreLinhas, encadear, fidelidadeDasVistas, imprimirConferencia } from './prancha-contra-contornos.mjs';
 
 const FERRAMENTA = fileURLToPath(new URL('./prancha-contra-contornos.mjs', import.meta.url));
 
@@ -180,5 +180,32 @@ describe('linha de comando', () => {
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+});
+
+describe('fidelidadeDasVistas', () => {
+  /* um quadrado de 100 mm em quatro trechos, e a sombra que um sólido deixaria nele */
+  const vistas = { lado: { trechos: { base: [[0, 0], [100, 0]], dir: [[100, 0], [100, 100]], topo: [[100, 100], [0, 100]], esq: [[0, 100], [0, 0]] } } };
+
+  it('a sombra igual à entrada passa com desvio zero em cada trecho', () => {
+    const r = fidelidadeDasVistas(vistas, { lado: [[[0, 0], [100, 0], [100, 100], [0, 100]]] });
+    expect(r.ok).toBe(true);
+    expect(r.vistas[0].trechos.map((t) => t.desvio)).toEqual([0, 0, 0, 0]);
+    expect(r.vistas[0].silhueta).toEqual({ sobreposicao: 1, aneis: 1 });
+  });
+
+  it('a sombra que perde o canto de cima à direita reprova os dois trechos do canto, pelo nome, e só eles', () => {
+    const r = fidelidadeDasVistas(vistas, { lado: [[[0, 0], [100, 0], [100, 80], [80, 100], [0, 100]]] });
+    expect(r.ok).toBe(false);
+    const porNome = Object.fromEntries(r.vistas[0].trechos.map((t) => [t.nome, t]));
+    /* o canto (100, 100) fica a 14,14 mm do chanfro, metade da diagonal de 20 */
+    expect(porNome.dir.desvio).toBeCloseTo(14.14, 1);
+    expect(porNome.topo.desvio).toBeCloseTo(14.14, 1);
+    expect(porNome.base.ok && porNome.esq.ok).toBe(true);
+    expect(r.falhas.map((f) => f.split(':')[0])).toEqual(['lado.dir', 'lado.topo']);
+  });
+
+  it('a vista sem sombra reprova com o nome da vista', () => {
+    expect(fidelidadeDasVistas(vistas, {}).falhas).toEqual(['lado: o sólido não tem sombra nesta vista']);
   });
 });

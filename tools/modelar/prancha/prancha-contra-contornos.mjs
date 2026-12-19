@@ -15,7 +15,9 @@
      de união e pelo pior desvio entre os dois anéis.
 
    Trecho da prancha sem par nos contornos, ou dos contornos sem par na prancha, é falha com o nome, assim como ponto da
-   prancha sem par; o ponto dos contornos que a prancha não declara sai listado, sem medida. A ferramenta não conhece
+   prancha sem par; o ponto dos contornos que a prancha não declara sai listado, sem medida. `fidelidadeDasVistas` usa as
+   mesmas medidas para o relato de um sólido feito pelas vistas (`solidoPelasVistas`, procedural/nucleo/lacos-pelas-vistas.js):
+   a sombra dele em cada vista contra os trechos de entrada, trecho a trecho. A ferramenta não conhece
    objeto: conhece vista, trecho, ponto e milímetro. Sai com 1 quando algum limite fura, e com 2 em erro de uso. */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -250,6 +252,64 @@ export function conferirContornos(espec, contornos, { limites = {}, passo = PASS
     }
   }
   return { ok: falhas.length === 0, limites: L, vistas, falhas };
+}
+
+/* ------------------------------------------------------------ o sólido contra as vistas que o geraram */
+
+/* Limite padrão, em mm, do desvio de cada trecho entre a vista de entrada e a sombra do sólido nela. */
+export const LIMITE_DA_FIDELIDADE = 1;
+
+/* O relato de fidelidade de um sólido feito pelas vistas (`solidoPelasVistas` do núcleo): para cada vista, a sombra do
+   sólido (`projecoes[vista]`, anéis no desenho da vista) contra os trechos de entrada (`vistas[vista].trechos`), trecho a
+   trecho, com as mesmas medidas da conferência contra a prancha. O desvio de um trecho é o maior de dois: o de cada amostra
+   do trecho até a sombra, e o de cada amostra da sombra até o trecho mais perto dela, que recebe a amostra. A silhueta é a
+   razão da área de interseção sobre a de união, entre o anel encadeado da entrada e o maior anel da sombra. */
+export function fidelidadeDasVistas(vistas, projecoes, { limite = LIMITE_DA_FIDELIDADE, passo = PASSO } = {}) {
+  if (!vistas || typeof vistas !== 'object' || !projecoes || typeof projecoes !== 'object') {
+    throw new Error('fidelidadeDasVistas: esperados as vistas de entrada { <vista>: { trechos } } e as projeções { <vista>: [anel, ...] } que solidoPelasVistas devolve');
+  }
+  const falhas = [];
+  const saida = [];
+  for (const [vista, dado] of Object.entries(vistas)) {
+    const erros = validarContornos({ [vista]: dado });
+    if (erros.length) throw new Error(`fidelidadeDasVistas: ${erros.join('; ')}`);
+    const trechos = Object.entries(dado.trechos ?? {}).map(([nome, pts]) => ({ nome, pts }));
+    const aneis = (projecoes[vista] ?? []).filter((a) => Array.isArray(a) && a.length >= 3).map((a) => [...a, a[0]]);
+    if (!aneis.length) {
+      falhas.push(`${vista}: o sólido não tem sombra nesta vista`);
+      saida.push({ vista, trechos: trechos.map(({ nome }) => ({ nome, desvio: null, ok: false })), silhueta: null });
+      continue;
+    }
+    const pior = new Map(trechos.map(({ nome }) => [nome, { desvio: 0, em: null, linha: 'entrada' }]));
+    for (const { nome, pts } of trechos) {
+      for (const p of amostrar(pts, passo)) {
+        const d = Math.min(...aneis.map((a) => distanciaALinha(p, a)));
+        if (d > pior.get(nome).desvio) pior.set(nome, { desvio: d, em: p, linha: 'entrada' });
+      }
+    }
+    for (const anel of aneis) {
+      for (const p of amostrar(anel, passo)) {
+        let perto = null;
+        for (const { nome, pts } of trechos) {
+          const d = distanciaALinha(p, pts);
+          if (!perto || d < perto.d) perto = { nome, d };
+        }
+        if (perto.d > pior.get(perto.nome).desvio) pior.set(perto.nome, { desvio: perto.d, em: p, linha: 'sombra' });
+      }
+    }
+    const medidos = trechos.map(({ nome }) => {
+      const r = pior.get(nome);
+      const ok = r.desvio <= limite;
+      if (!ok) falhas.push(`${vista}.${nome}: desvio de ${n(r.desvio)} mm entre a entrada e a sombra do sólido, acima de ${limite}, em ${fmt(r.em)} ${r.linha === 'entrada' ? 'na entrada' : 'na sombra do sólido'}`);
+      return { nome, desvio: n(r.desvio), em: r.em ? r.em.map(n) : null, linha: r.linha, ok };
+    });
+    const entrada = encadear(trechos);
+    const maior = aneis.map((a) => ({ a, area: areasDaSobreposicao(a, a).areaA })).sort((x, y) => y.area - x.area)[0].a;
+    const areas = areasDaSobreposicao(entrada.anel, maior);
+    const sobreposicao = Number((areas.interseccao / areas.uniao).toFixed(4));
+    saida.push({ vista, trechos: medidos, silhueta: { sobreposicao, aneis: aneis.length } });
+  }
+  return { ok: falhas.length === 0, limite, vistas: saida, falhas };
 }
 
 export function imprimirConferencia(r, { titulo = '' } = {}) {

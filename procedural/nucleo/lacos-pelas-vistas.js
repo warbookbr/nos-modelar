@@ -1,4 +1,4 @@
-/* lacos-pelas-vistas.js — os laços de `gaiolaPorLacos` tirados de três vistas: a silhueta de lado, a largura por altura e a planta
+/* lacos-pelas-vistas.js — os laços de `gaiolaPorLacos` tirados de três vistas (a silhueta de lado, a largura por altura e a planta), e o sólido de faces planas que é a interseção das três
  *
  * FICHA lacosPelasVistas
  * serve: laços horizontais de um corpo dado pela silhueta de lado, pela meia largura em cada altura (a vista de frente ou de trás) e
@@ -32,6 +32,42 @@
  * peça: procedural/pecas/empilhadeira/referencias/carcaca-traseira.esboco.mjs (três corpos e uma placa fina).
  * FIM DA FICHA
  *
+ * FICHA solidoPelasVistas
+ * serve: o sólido de faces planas que é a interseção dos três prismas de três vistas (lado, frente e planta), com cada face
+ *   nomeada pelo trecho do desenho que a gerou, o número de triângulos e a sombra do sólido em cada vista, para medir quanto de
+ *   cada trecho sobreviveu.
+ * quando: corpo low poly que se desenha por três vistas e cujas faces devem coincidir com as linhas do desenho por construção
+ *   (gabinete, móvel, carenagem facetada, casco). Para casco arredondado, os laços de `lacosPelasVistas`. O limite aceito: a
+ *   interseção pura só mantém cada vista onde as outras duas a cobrem; a seção de frente vale no comprimento inteiro e a planta
+ *   na altura inteira, sem afunilar com a outra vista.
+ * unidades: mm. Eixos do sólido [x lateral, y altura, z comprimento]; lado em [c, a] = [z, y], frente em [l, a] = [x, y] e
+ *   planta em [l, c] = [x, z], os mesmos de `lacosPelasVistas`.
+ * campos:
+ *   lado: { trechos: { <nome>: [[c, a], ...] } }, os trechos em sequência, cada um começando onde o anterior acaba (até 0,001 mm)
+ *     e o último fechando no primeiro; o sentido do anel é livre.
+ *   frente: { trechos: { <nome>: [[l, a], ...] } }, do mesmo jeito.
+ *   planta: { trechos: { <nome>: [[l, c], ...] } }, do mesmo jeito.
+ * devolve: { vertices, triangulos, faceDoTriangulo, faces, numeroDeTriangulos, volume, fechado, arestasAbertas, areaPorTrecho,
+ *   semFace, projecoes }. Cada face é { nomes, area, triangulos }, com nomes `<vista>.<trecho>` na ordem lado, frente, planta e
+ *   na ordem dos trechos. A face de encontro, a que fica no plano de trechos de duas vistas (o chão que o lado e a frente
+ *   desenham na mesma altura), leva os nomes de todos os trechos cujo plano a contém e cujo segmento cobre a projeção dela
+ *   (até 0,02 mm). `semFace` lista o trecho que só toca o sólido numa aresta; `projecoes[vista]` são os anéis da sombra no
+ *   desenho da vista, que `fidelidadeDasVistas` (tools/modelar/prancha/prancha-contra-contornos.mjs) mede contra a entrada,
+ *   trecho a trecho.
+ * exemplo:
+ *   solidoPelasVistas({ lado: { trechos: { base: [[0, 0], [800, 0]], fundo: [[800, 0], [800, 700]], tampa: [[800, 700], [0, 550]],
+ *     frente: [[0, 550], [0, 0]] } }, frente: { trechos: { base: [[-250, 0], [250, 0]], dir: [[250, 0], [250, 700]],
+ *     topo: [[250, 700], [-250, 700]], esq: [[-250, 700], [-250, 0]] } }, planta: { trechos: { frente: [[-190, 0], [190, 0]],
+ *     chanfro: [[190, 0], [250, 60]], dir: [[250, 60], [250, 800]], fundo: [[250, 800], [-250, 800]], esq: [[-250, 800], [-250, 60]],
+ *     chanfroEsq: [[-250, 60], [-190, 0]] } } })
+ * FIM DA FICHA
+ *
+ * ONDE MORA E POR QUÊ. O ajudante fica ao lado de `lacosPelasVistas`, no mesmo arquivo, e não o estende: as duas funções leem as
+ * mesmas três vistas nos mesmos eixos, mas uma devolve laços para uma gaiola subdividida e a outra um sólido de faces planas;
+ * misturar as duas saídas numa função só faria cada opção valer para uma metade. O cálculo da interseção é o da Manifold, a
+ * mesma das booleanas do núcleo: cada lado de cada anel entra como uma face com faceID próprio, e o faceID que sai nomeia a face.
+ * A medida da fidelidade fica na ferramenta da prancha, que o núcleo não importa; o núcleo só devolve a sombra.
+ *
  * Função pura, sem Three.js e sem domínio. EM CADA ALTURA a silhueta de lado dá o intervalo [c0, c1] do comprimento, o perfil dá a
  * meia largura w, e o laço é a planta recortada em |l - centro| <= w com a ponta do início levada a c0 e a do fim a c1: a borda do início
  * fica em c0 + recuoDoInicio(l) e a do fim em c1 - recuoDoFim(l), onde o recuo é o que a planta mede naquela lateral. O perfil da
@@ -60,6 +96,8 @@
  *
  * AS RECUSAS. Silhueta que uma altura corta em mais de um intervalo, altura fora da silhueta, perfil fora de ordem e planta com
  * menos de três pontos são recusados com a medida. */
+
+import { manifoldCarregada, erroDaCargaDaManifold } from './manifold.js';
 
 const erro = (texto) => { throw new Error(`lacosPelasVistas: ${texto}`); };
 /* a diferença, em mm, entre o quanto a planta vai para cada lado do centro a partir da qual ela entra em `avisos` */
@@ -205,5 +243,280 @@ export function lacosPelasVistas(o) {
     tampa: { de: 'esquerda', ate: 'direita' },
     meiaPlanta,
     avisos,
+  };
+}
+
+/* ------------------------------------------------------------ o sólido de faces planas pela interseção das três vistas */
+
+const erroDoSolido = (texto) => { throw new Error(`solidoPelasVistas: ${texto}`); };
+/* o quanto o fim de um trecho pode ficar do começo do seguinte, em mm */
+const TOLERANCIA_DA_EMENDA = 1e-3;
+/* a distância, em mm, até a qual um canto da face conta como no plano e no segmento de outro trecho (a malha sai em float32) */
+const TOLERANCIA_DO_ENCONTRO = 0.02;
+/* as três vistas: a ordem dos dois eixos do desenho e o eixo livre, em [x lateral, y altura, z comprimento] */
+const VISTAS = Object.freeze({
+  lado: Object.freeze({ eixos: [2, 1], livre: 0, desenho: 'comprimento × altura, [c, a]' }),
+  frente: Object.freeze({ eixos: [0, 1], livre: 2, desenho: 'lateral × altura, [l, a]' }),
+  planta: Object.freeze({ eixos: [0, 2], livre: 1, desenho: 'lateral × comprimento, [l, c]' }),
+});
+const r4 = (v) => Math.round(v * 1e4) / 1e4;
+
+/* o anel de uma vista pelos trechos encadeados, com o nome do trecho de cada lado; os pontos colineares do meio de um
+   trecho saem, e o anel fica no sentido anti-horário */
+function anelDaVista(vista, dado) {
+  const trechos = dado?.trechos;
+  if (!trechos || typeof trechos !== 'object' || Array.isArray(trechos) || Object.keys(trechos).length === 0) {
+    erroDoSolido(`${vista}: esperado { trechos: { <nome>: [[a, b], ...] } }, ${VISTAS[vista].desenho}, trechos em sequência fechando o contorno`);
+  }
+  const nomes = Object.keys(trechos);
+  for (const nome of nomes) {
+    const pts = trechos[nome];
+    if (!Array.isArray(pts) || pts.length < 2 || !pts.every((p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite))) {
+      erroDoSolido(`${vista}.${nome}: esperada uma lista de ao menos dois pontos [a, b] finitos`);
+    }
+  }
+  const pontos = [];
+  const lados = [];
+  nomes.forEach((nome, k) => {
+    const pts = trechos[nome];
+    const seguinte = trechos[nomes[(k + 1) % nomes.length]];
+    const folga = Math.hypot(pts.at(-1)[0] - seguinte[0][0], pts.at(-1)[1] - seguinte[0][1]);
+    if (folga > TOLERANCIA_DA_EMENDA) {
+      erroDoSolido(`${vista}: o trecho ${nome} acaba a ${br(folga)} mm do começo de ${nomes[(k + 1) % nomes.length]} (até ${br(TOLERANCIA_DA_EMENDA)}); dê os trechos em sequência, cada um começando onde o anterior acaba, e o último fechando no primeiro`);
+    }
+    for (let i = 0; i < pts.length - 1; i += 1) {
+      const p = pts[i];
+      const ultimo = pontos.at(-1);
+      if (ultimo && Math.hypot(p[0] - ultimo[0], p[1] - ultimo[1]) <= TOLERANCIA_DA_EMENDA) continue;
+      pontos.push([p[0], p[1]]);
+      lados.push(nome);
+    }
+  });
+  /* tira o ponto repetido no fechamento e o do meio de dois lados colineares do mesmo trecho */
+  let mudou = true;
+  while (mudou && pontos.length > 3) {
+    mudou = false;
+    for (let i = 0; i < pontos.length; i += 1) {
+      const a = pontos[(i + pontos.length - 1) % pontos.length];
+      const b = pontos[i];
+      const c = pontos[(i + 1) % pontos.length];
+      const repetido = Math.hypot(b[0] - a[0], b[1] - a[1]) <= TOLERANCIA_DA_EMENDA;
+      const cruz = (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]);
+      const colinear = lados[(i + lados.length - 1) % lados.length] === lados[i]
+        && Math.abs(cruz) <= 1e-9 * Math.hypot(b[0] - a[0], b[1] - a[1]) * Math.hypot(c[0] - b[0], c[1] - b[1])
+        && (b[0] - a[0]) * (c[0] - b[0]) + (b[1] - a[1]) * (c[1] - b[1]) > 0;
+      if (repetido || colinear) {
+        /* o lado que começa no ponto anterior passa a ir ao seguinte, com o nome do lado que saía do ponto tirado */
+        const anterior = (i + lados.length - 1) % lados.length;
+        if (repetido) lados[anterior] = lados[i];
+        pontos.splice(i, 1);
+        lados.splice(i, 1);
+        mudou = true;
+        break;
+      }
+    }
+  }
+  if (pontos.length < 3) erroDoSolido(`${vista}: o contorno tem ${pontos.length} pontos distintos; precisa de ao menos três`);
+  let area2 = 0;
+  for (let i = 0; i < pontos.length; i += 1) {
+    const [p, q] = [pontos[i], pontos[(i + 1) % pontos.length]];
+    area2 += p[0] * q[1] - q[0] * p[1];
+  }
+  if (!(Math.abs(area2) > 0)) erroDoSolido(`${vista}: o contorno não tem área`);
+  if (area2 < 0) {
+    /* o lado i vai do ponto i ao i+1; virado, o lado i vai do ponto n-1-i ao n-2-i, que era o lado n-2-i */
+    const n = pontos.length;
+    const virados = pontos.slice().reverse();
+    const ladosVirados = virados.map((_, i) => lados[(2 * n - 2 - i) % n]);
+    return { pontos: virados, lados: ladosVirados, nomes };
+  }
+  return { pontos, lados, nomes };
+}
+
+/* o ponto 3D de um ponto do desenho da vista, com o eixo livre em w */
+function ponto3d(vista, [u, v], w) {
+  const { eixos, livre } = VISTAS[vista];
+  const p = [0, 0, 0];
+  p[eixos[0]] = u;
+  p[eixos[1]] = v;
+  p[livre] = w;
+  return p;
+}
+
+/**
+ * O sólido de faces planas que três vistas dão pela interseção dos prismas delas, com cada face nomeada pelo trecho que a gerou.
+ * @param {{ lado: { trechos: Record<string, number[][]> }, frente: { trechos: Record<string, number[][]> }, planta: { trechos: Record<string, number[][]> } }} o
+ */
+export function solidoPelasVistas(o) {
+  if (o == null || typeof o !== 'object') erroDoSolido('espera { lado, frente, planta }, cada uma { trechos }');
+  const wasm = manifoldCarregada();
+  if (!wasm) erroDoSolido(`a Manifold não carregou (${erroDaCargaDaManifold()?.message ?? 'sem causa registrada'}); a interseção precisa dela`);
+  const vistas = Object.keys(VISTAS);
+  const aneis = Object.fromEntries(vistas.map((v) => [v, anelDaVista(v, o[v])]));
+
+  /* a caixa de cada eixo, das vistas que o desenham, e o prisma vai além dela pelo eixo livre */
+  const caixa = [[Infinity, -Infinity], [Infinity, -Infinity], [Infinity, -Infinity]];
+  for (const v of vistas) {
+    for (const p of aneis[v].pontos) {
+      VISTAS[v].eixos.forEach((e, k) => { caixa[e][0] = Math.min(caixa[e][0], p[k]); caixa[e][1] = Math.max(caixa[e][1], p[k]); });
+    }
+  }
+  const alem = caixa.map(([a, b]) => [a - (b - a) * 0.1 - 1, b + (b - a) * 0.1 + 1]);
+
+  /* as faces de entrada: um lado de uma vista é uma face; as tampas dos prismas ficam fora das outras vistas e somem */
+  const entradas = [];
+  const manifolds = [];
+  const liberar = () => { for (const m of manifolds) m.delete(); };
+  for (const v of vistas) {
+    const { pontos, lados } = aneis[v];
+    const n = pontos.length;
+    const [w0, w1] = alem[VISTAS[v].livre];
+    const props = [];
+    for (const w of [w0, w1]) for (const p of pontos) props.push(...ponto3d(v, p, w));
+    const tris = [];
+    const ids = [];
+    for (let i = 0; i < n; i += 1) {
+      const j = (i + 1) % n;
+      const id = entradas.length;
+      entradas.push({ vista: v, trecho: lados[i], de: pontos[i], ate: pontos[j] });
+      tris.push(i, j, n + j, i, n + j, n + i);
+      ids.push(id, id);
+    }
+    const idTampa = entradas.length;
+    entradas.push({ vista: v, trecho: null });
+    for (const [a, b, c] of wasm.triangulate([pontos], 1e-9)) {
+      tris.push(a, c, b, n + a, n + b, n + c);
+      ids.push(idTampa, idTampa);
+    }
+    /* o sentido: o volume com sinal sai positivo, ou todos os triângulos viram */
+    let vol = 0;
+    for (let t = 0; t < tris.length; t += 3) {
+      const [a, b, c] = [tris[t], tris[t + 1], tris[t + 2]].map((k) => props.slice(3 * k, 3 * k + 3));
+      vol += a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0]);
+    }
+    if (vol < 0) for (let t = 0; t < tris.length; t += 3) [tris[t + 1], tris[t + 2]] = [tris[t + 2], tris[t + 1]];
+    try {
+      const m = new wasm.Manifold(new wasm.Mesh({ numProp: 3, vertProperties: Float32Array.from(props), triVerts: Uint32Array.from(tris), faceID: Uint32Array.from(ids) }));
+      manifolds.push(m);
+      if (m.status() !== 'NoError') { liberar(); erroDoSolido(`o prisma da vista ${v} não fechou (${m.status()}); confira se o contorno cruza a si mesmo`); }
+    } catch (e) {
+      liberar();
+      if (String(e?.message ?? '').startsWith('solidoPelasVistas')) throw e;
+      erroDoSolido(`o prisma da vista ${v} foi recusado pela Manifold: ${e?.message ?? e}; confira se o contorno cruza a si mesmo`);
+    }
+  }
+  const resultado = wasm.Manifold.intersection(manifolds);
+  liberar();
+  if (resultado.isEmpty() || !(resultado.volume() > 0)) {
+    resultado.delete();
+    erroDoSolido('as três vistas não têm volume em comum; confira se usam os mesmos eixos e a mesma origem');
+  }
+
+  /* a malha: os cantos soldados, as faces pelo faceID que entrou */
+  const malha = resultado.getMesh();
+  const nP = malha.numProp;
+  const nV = malha.vertProperties.length / nP;
+  const pai = Array.from({ length: nV }, (_, k) => k);
+  const raiz = (k) => { while (pai[k] !== k) { pai[k] = pai[pai[k]]; k = pai[k]; } return k; };
+  for (let k = 0; k < (malha.mergeFromVert?.length ?? 0); k += 1) {
+    const [a, b] = [raiz(malha.mergeFromVert[k]), raiz(malha.mergeToVert[k])];
+    if (a !== b) pai[Math.max(a, b)] = Math.min(a, b);
+  }
+  const indiceNovo = new Map();
+  const vertices = [];
+  const indiceDe = (k) => {
+    const r = raiz(k);
+    if (!indiceNovo.has(r)) { indiceNovo.set(r, vertices.length); vertices.push([0, 1, 2].map((c) => r4(malha.vertProperties[r * nP + c]))); }
+    return indiceNovo.get(r);
+  };
+  const porFace = new Map();
+  const triangulos = [];
+  const faceDoTriangulo = [];
+  for (let t = 0; t < malha.triVerts.length / 3; t += 1) {
+    const tri = [0, 1, 2].map((c) => indiceDe(malha.triVerts[3 * t + c]));
+    const id = malha.faceID[t];
+    if (!entradas[id]?.trecho) { resultado.delete(); erroDoSolido('sobrou face da tampa de um prisma: uma vista passa do alcance das outras'); }
+    if (!porFace.has(id)) porFace.set(id, []);
+    porFace.get(id).push(triangulos.length);
+    triangulos.push(tri);
+    faceDoTriangulo.push(id);
+  }
+
+  /* a projeção do sólido em cada vista, no desenho dela */
+  const PERMUTA = { lado: [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1], frente: null, planta: [1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 1] };
+  const projecoes = {};
+  for (const v of vistas) {
+    const girado = PERMUTA[v] ? resultado.transform(PERMUTA[v]) : resultado;
+    const sombra = girado.project();
+    projecoes[v] = sombra.toPolygons().map((anel) => anel.map(([a, b]) => [r4(a), r4(b)]));
+    sombra.delete();
+    if (girado !== resultado) girado.delete();
+  }
+  const volume = resultado.volume();
+  resultado.delete();
+
+  /* as faces, na ordem das entradas; cada uma leva o nome do trecho que a gerou e o de todo trecho de outra vista (ou da mesma)
+     cujo plano a contém e cujo segmento cobre a projeção dela, como o chão que o lado e a frente desenham na mesma altura */
+  const faces = [...porFace.keys()].sort((a, b) => a - b).map((id) => {
+    const e = entradas[id];
+    const tris = porFace.get(id);
+    const cantos = [...new Set(tris.flatMap((t) => triangulos[t]))].map((k) => vertices[k]);
+    let area = 0;
+    for (const t of tris) {
+      const [a, b, c] = triangulos[t].map((k) => vertices[k]);
+      const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+      const w = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+      area += Math.hypot(u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]) / 2;
+    }
+    const nomes = [];
+    for (const outra of entradas) {
+      if (!outra.trecho) continue;
+      const nome = `${outra.vista}.${outra.trecho}`;
+      if (nomes.includes(nome)) continue;
+      if (outra === e) { nomes.push(nome); continue; }
+      const { eixos } = VISTAS[outra.vista];
+      const [a, b] = [outra.de, outra.ate];
+      const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      const noSegmento = cantos.every((p) => {
+        const q = [p[eixos[0]], p[eixos[1]]];
+        const t = Math.max(0, Math.min(1, ((q[0] - a[0]) * (b[0] - a[0]) + (q[1] - a[1]) * (b[1] - a[1])) / (L * L)));
+        return Math.hypot(q[0] - a[0] - t * (b[0] - a[0]), q[1] - a[1] - t * (b[1] - a[1])) <= TOLERANCIA_DO_ENCONTRO;
+      });
+      if (noSegmento) nomes.push(nome);
+    }
+    return { nomes, area: r4(area), triangulos: tris };
+  });
+
+  const indiceDaFace = new Map([...porFace.keys()].sort((a, b) => a - b).map((id, k) => [id, k]));
+
+  /* fechado: cada aresta em dois triângulos, em sentidos opostos */
+  const arestas = new Map();
+  for (const t of triangulos) for (let k = 0; k < 3; k += 1) {
+    const chave = `${t[k]},${t[(k + 1) % 3]}`;
+    arestas.set(chave, (arestas.get(chave) ?? 0) + 1);
+  }
+  let abertas = 0;
+  for (const [chave, n] of arestas) {
+    const [a, b] = chave.split(',');
+    if (n !== 1 || arestas.get(`${b},${a}`) !== 1) abertas += 1;
+  }
+
+  /* o quanto de cada trecho virou face, em área; o trecho sem face só toca o sólido numa aresta ou num canto */
+  const areaPorTrecho = {};
+  for (const f of faces) for (const nome of f.nomes) areaPorTrecho[nome] = r4((areaPorTrecho[nome] ?? 0) + f.area);
+  const semFace = vistas.flatMap((v) => aneis[v].nomes.filter((nome) => !(`${v}.${nome}` in areaPorTrecho)).map((nome) => `${v}.${nome}`));
+
+  return {
+    vertices,
+    triangulos,
+    faceDoTriangulo: faceDoTriangulo.map((id) => indiceDaFace.get(id)),
+    faces,
+    numeroDeTriangulos: triangulos.length,
+    volume: r4(volume),
+    fechado: abertas === 0,
+    arestasAbertas: abertas,
+    areaPorTrecho,
+    semFace,
+    projecoes,
   };
 }
