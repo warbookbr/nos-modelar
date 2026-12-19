@@ -54,7 +54,12 @@ export function definirFamilia({ contrato, composicoes, derivar }, opcoes = {}) 
   return Object.freeze({ contrato: lido, composicoes: Object.freeze([...composicoes]), derivar });
 }
 
-function conferirParametros(contrato, brutos) {
+/**
+ * Completa e confere os parâmetros de uma chamada contra o contrato lido (`lerFamilia`), sem chamar o `derivar`: devolve os
+ * parâmetros completos ou recusa com `ErroChamadaDeFamilia`, com as mesmas mensagens do `chamar`. Serve à família que gera a
+ * forma fora de uma composição procedural e quer a mesma porta de entrada.
+ */
+export function conferirParametros(contrato, brutos) {
   const recusar = (campo, valor, aceito, extra) => { throw new ErroChamadaDeFamilia({ familia: contrato.id, campo, valor, aceito, ...extra }); };
   if (!plano(brutos)) recusar('parametros', brutos, 'objeto { nome do parâmetro: valor }');
   const nomes = Object.keys(contrato.parametros);

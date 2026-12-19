@@ -1,0 +1,120 @@
+/* solido.js — o sólido do carro low poly de base: cada camada de `camadas.js` é uma chamada de `solidoPelasVistas` (o
+   ajudante do núcleo), a carroceria é a união delas pela Manifold, com cada face levando o nome da camada e do trecho que
+   a gerou, e as quatro rodas são sólidos à parte, postos nos centros das rodas do esqueleto.
+
+   A união guarda a identidade das faces pelo faceID, como o ajudante: cada face de cada camada entra com um faceID próprio,
+   e o que sai nomeia a face da carroceria por `<camada>:<vista>.<trecho>`. A sombra da carroceria em cada vista sai como no
+   ajudante, para `fidelidadeDasVistas` (tools/modelar/prancha/prancha-contra-contornos.mjs) medir contra a prancha.
+   Função pura e determinística: os mesmos parâmetros dão a mesma malha e a mesma impressão (`impressao`). Não grava malha. */
+import { solidoPelasVistas } from '../../nucleo/lacos-pelas-vistas.js';
+import { manifoldCarregada, erroDaCargaDaManifold } from '../../nucleo/manifold.js';
+import { sha256Hex } from '../../nucleo/sha256.js';
+import { camadasDaFamilia } from './camadas.js';
+
+const r4 = (v) => Math.round(v * 1e4) / 1e4;
+const erro = (texto) => { throw new Error(`carro-lowpoly: ${texto}`); };
+
+/* a malha de um ou mais sólidos do ajudante unidos: vértices soldados, triângulos, a face (índice em `nomes`) de cada
+   triângulo, fechada ou não, volume e a sombra em cada vista */
+function unir(wasm, partes) {
+  const nomes = [];
+  const manifolds = [];
+  const liberar = () => { for (const m of manifolds) m.delete(); };
+  for (const { camada, solido } of partes) {
+    const base = nomes.length;
+    for (const f of solido.faces) nomes.push(f.nomes.map((nome) => `${camada}:${nome}`));
+    const m = new wasm.Manifold(new wasm.Mesh({
+      numProp: 3,
+      vertProperties: Float32Array.from(solido.vertices.flat()),
+      triVerts: Uint32Array.from(solido.triangulos.flat()),
+      faceID: Uint32Array.from(solido.faceDoTriangulo.map((k) => base + k)),
+    }));
+    manifolds.push(m);
+    if (m.status() !== 'NoError') { liberar(); erro(`a camada ${camada} não entrou na união (${m.status()})`); }
+  }
+  const resultado = manifolds.length === 1 ? manifolds[0] : wasm.Manifold.union(manifolds);
+  if (manifolds.length > 1) liberar();
+  const malha = resultado.getMesh();
+  const nP = malha.numProp;
+  const nV = malha.vertProperties.length / nP;
+  const pai = Array.from({ length: nV }, (_, k) => k);
+  const raiz = (k) => { while (pai[k] !== k) { pai[k] = pai[pai[k]]; k = pai[k]; } return k; };
+  for (let k = 0; k < (malha.mergeFromVert?.length ?? 0); k += 1) {
+    const [a, b] = [raiz(malha.mergeFromVert[k]), raiz(malha.mergeToVert[k])];
+    if (a !== b) pai[Math.max(a, b)] = Math.min(a, b);
+  }
+  const indiceNovo = new Map();
+  const vertices = [];
+  const indiceDe = (k) => {
+    const r = raiz(k);
+    if (!indiceNovo.has(r)) { indiceNovo.set(r, vertices.length); vertices.push([0, 1, 2].map((c) => r4(malha.vertProperties[r * nP + c]))); }
+    return indiceNovo.get(r);
+  };
+  const triangulos = [];
+  const faceDoTriangulo = [];
+  for (let t = 0; t < malha.triVerts.length / 3; t += 1) {
+    triangulos.push([0, 1, 2].map((c) => indiceDe(malha.triVerts[3 * t + c])));
+    faceDoTriangulo.push(malha.faceID[t]);
+  }
+  const PERMUTA = { lado: [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1], frente: null, planta: [1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 1] };
+  const projecoes = {};
+  for (const v of Object.keys(PERMUTA)) {
+    const girado = PERMUTA[v] ? resultado.transform(PERMUTA[v]) : resultado;
+    const sombra = girado.project();
+    projecoes[v] = sombra.toPolygons().map((anel) => anel.map(([a, b]) => [r4(a), r4(b)]));
+    sombra.delete();
+    if (girado !== resultado) girado.delete();
+  }
+  const volume = r4(resultado.volume());
+  resultado.delete();
+
+  const arestas = new Map();
+  for (const t of triangulos) for (let k = 0; k < 3; k += 1) {
+    const chave = `${t[k]},${t[(k + 1) % 3]}`;
+    arestas.set(chave, (arestas.get(chave) ?? 0) + 1);
+  }
+  let abertas = 0;
+  for (const [chave, n] of arestas) {
+    const [a, b] = chave.split(',');
+    if (n !== 1 || arestas.get(`${b},${a}`) !== 1) abertas += 1;
+  }
+  /* as faces que sobraram, na ordem de entrada, com os triângulos de cada uma */
+  const porFace = new Map();
+  faceDoTriangulo.forEach((id, t) => { if (!porFace.has(id)) porFace.set(id, []); porFace.get(id).push(t); });
+  const ids = [...porFace.keys()].sort((a, b) => a - b);
+  const indice = new Map(ids.map((id, k) => [id, k]));
+  return {
+    vertices,
+    triangulos,
+    faceDoTriangulo: faceDoTriangulo.map((id) => indice.get(id)),
+    faces: ids.map((id) => ({ nomes: nomes[id], triangulos: porFace.get(id) })),
+    numeroDeTriangulos: triangulos.length,
+    volume,
+    fechado: abertas === 0,
+    arestasAbertas: abertas,
+    projecoes,
+  };
+}
+
+/**
+ * O carro de base pelas camadas: `{ esqueleto, vistas, camadas, carroceria, rodas, numeroDeTriangulos, impressao }`.
+ * `camadas` traz o resultado do ajudante para cada camada; `carroceria` é a união delas; `rodas` são os quatro sólidos
+ * do ajudante, já nos centros. `numeroDeTriangulos` soma a carroceria e as rodas.
+ */
+export function solidoDoCarro(parametros) {
+  const wasm = manifoldCarregada();
+  if (!wasm) erro(`a Manifold não carregou (${erroDaCargaDaManifold()?.message ?? 'sem causa registrada'}); a união das camadas precisa dela`);
+  const { esqueleto, camadas: vistas, rodas: vistasDasRodas } = camadasDaFamilia(parametros);
+  const camadas = Object.fromEntries(Object.entries(vistas).map(([nome, v]) => [nome, solidoPelasVistas(v)]));
+  const carroceria = unir(wasm, Object.entries(camadas).map(([camada, solido]) => ({ camada, solido })));
+  const rodas = Object.fromEntries(Object.entries(vistasDasRodas).map(([nome, { centro, vistas: v }]) => {
+    const s = solidoPelasVistas(v);
+    return [nome, { centro, ...s }];
+  }));
+  const numeroDeTriangulos = carroceria.numeroDeTriangulos + Object.values(rodas).reduce((soma, r) => soma + r.numeroDeTriangulos, 0);
+  const impressao = sha256Hex(JSON.stringify({
+    carroceria: [carroceria.vertices, carroceria.triangulos, carroceria.faces.map((f) => f.nomes)],
+    rodas: Object.entries(rodas).map(([nome, r]) => [nome, r.vertices, r.triangulos]),
+  }));
+  return { esqueleto, vistas, camadas, carroceria, rodas, vistasDasRodas, numeroDeTriangulos, impressao };
+}
