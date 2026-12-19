@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 220" width="300" height="220">
+<rect width="300" height="220" fill="#fbfbfa"/>
+<style>.contorno{fill:none;stroke:#12233b;stroke-width:2}.roda{fill:none;stroke:#8a94a2;stroke-width:1.6}.cota{stroke:#b3593d;stroke-width:1;fill:none}.cotat{fill:#b3593d;font-size:11px}</style>
+<text x="20" y="20" class="cotat">lateral com rodas abaixo do contorno (mm)</text>
+<path class="contorno" d="M 50 140 L 250 140 L 250 30 L 50 30 L 50 140"/>
+<path class="roda" d="M 80 160 L 90 140 L 110 140 L 120 160 L 110 180 L 90 180 Z"/>
+<polygon class="roda" points="180,160 190,140 210,140 220,160 210,180 190,180"/>
+<path class="cota" d="M 10 205 L 290 205"/>
+</svg>

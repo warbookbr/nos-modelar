@@ -502,6 +502,9 @@ export function disporPrancha({ titulo, linhas, disposicao = 'lado', alturaDaLin
     relato.push(linhaRelato);
     y = topo + alturaDaLinhaPx + ALTURA_DA_REGUA + ESPACO;
   }
+  /* nenhuma legenda passa da borda direita: a imagem cobre cada texto desenhado, também a segunda linha do sobreposto, que leva o
+     motivo do alinhamento e saía cortada (rodada 2 do carro de base, 2026-12-19) */
+  for (const o of ops) if (o.tipo === 'texto') largura = Math.max(largura, o.em[0] + larguraDoTextoDesenhado(o) + MARGEM);
   return { largura: Math.ceil(Math.max(largura, 900)), altura: Math.ceil(y - ESPACO + MARGEM), fundo: '#f4f4f2', operacoes: ops, escala, linhas: relato };
 }
 
@@ -690,6 +693,8 @@ export function projetorDaVista(projecaoMm, larguraDaImagem) {
 
 /* a largura de uma linha de texto sans-serif, estimada por letra, com folga */
 const larguraDoTexto = (texto, tamanho) => Math.ceil(String(texto).length * tamanho * 0.56);
+/** A largura estimada de uma operação de texto do plano, com o negrito 10% mais largo. */
+export const larguraDoTextoDesenhado = (o) => Math.ceil(larguraDoTexto(o.texto, o.tamanho) * (o.peso === 'bold' ? 1.1 : 1));
 
 const caixaDosPontos = (pontos) => [
   Math.min(...pontos.map((p) => p[0])), Math.min(...pontos.map((p) => p[1])), Math.max(...pontos.map((p) => p[0])), Math.max(...pontos.map((p) => p[1])),
@@ -872,8 +877,9 @@ const TOLERANCIA_DA_CAIXA = 0.05;
  * O recorte da prancha desenhada que cobre a caixa do modelo naquela vista, com `margem` (fração da maior extensão do modelo), para as
  * duas imagens se compararem no mesmo trecho e se sobreporem pelas coordenadas em mm. Os dois lados têm a origem do referencial em px
  * (`origemPx`) e a escala (`pxPorMm`); a caixa do modelo sai da extensão dele e a do desenho é `caixaMm`, `[hMin, vMin, hMax, vMax]`
- * com h para a direita e v para cima na imagem. O modelo precisa caber na caixa do desenho (com 5% de folga): fora dela a origem do
- * desenho não é a do modelo, e a função recusa com o motivo, e quem chama cai no alinhamento pelo centro.
+ * com h para a direita e v para cima na imagem; `prancharDesenhadas` a dá pelo que a folha desenha (`caixaDoDesenhoSvg`: o contorno, as
+ * rodas, os painéis e o resto que a rasterização mantém), e não só pelo contorno. O modelo precisa caber na caixa do desenho (com 5% de
+ * folga): fora dela a origem do desenho não é a do modelo, e a função recusa com o motivo, e quem chama cai no alinhamento pelo centro.
  * Devolve `{ ok: true, regiao: [x0, y0, x1, y1] (px do desenho), caixaMm }` ou `{ ok: false, motivo }`.
  */
 export function alinharPelasCoordenadas({ modelo, desenho, margem = MARGEM_DO_RECORTE }) {
@@ -1065,11 +1071,62 @@ export function caixaDoContornoSvg(texto, nome = 'a prancha') {
   return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
 }
 
+/* os elementos de desenho que a caixa do que a folha desenha lê: o caminho só de M, L e Z, o polígono, a polilinha, a linha, o
+   retângulo, o círculo e a elipse */
+const NUMEROS = /-?\d+(?:\.\d+)?(?:e[+-]?\d+)?/gi;
+const atributo = (atributos, nome) => new RegExp(`\\s${nome}="([^"]*)"`).exec(` ${atributos}`)?.[1];
+const pontosDoElemento = (tag, atributos) => {
+  const n = (nome) => Number(atributo(atributos, nome) ?? 0);
+  const pares = (texto) => { const v = (texto.match(NUMEROS) ?? []).map(Number); const r = []; for (let i = 0; i + 1 < v.length; i += 2) r.push([v[i], v[i + 1]]); return r; };
+  switch (tag) {
+    case 'path': { const d = atributo(atributos, 'd') ?? ''; return /[^MLZ0-9eE.,\s+-]/.test(d) ? null : pares(d); }
+    case 'polygon': case 'polyline': return pares(atributo(atributos, 'points') ?? '');
+    case 'line': return [[n('x1'), n('y1')], [n('x2'), n('y2')]];
+    case 'rect': return [[n('x'), n('y')], [n('x') + n('width'), n('y') + n('height')]];
+    case 'circle': return [[n('cx') - n('r'), n('cy') - n('r')], [n('cx') + n('r'), n('cy') + n('r')]];
+    case 'ellipse': return [[n('cx') - n('rx'), n('cy') - n('ry')], [n('cx') + n('rx'), n('cy') + n('ry')]];
+    default: return [];
+  }
+};
+
+/**
+ * A caixa em px do que a folha DESENHA: o contorno e todo elemento com classe que a rasterização mantém (as rodas, os painéis, os
+ * vidros), sem as classes de `COTAS_ESCONDIDAS` e sem o que não tem classe (o fundo). O contorno da carroceria deixa de fora o que
+ * fica abaixo dele, como as rodas até o chão, e o modelo da bancada as tem: a caixa que só o contorno dá recusava o alinhamento pelas
+ * coordenadas (rodada 2 do carro de base, 2026-12-19). Devolve `{ caixa: [x0, y0, x1, y1], semLeitura }`, com `semLeitura` os
+ * elementos de desenho que ela não lê (o caminho com curva), que ficam fora da caixa.
+ */
+export function caixaDoDesenhoSvg(texto, nome = 'a prancha') {
+  const caixa = [...caixaDoContornoSvg(texto, nome)];
+  const escondidas = new Set(COTAS_ESCONDIDAS.split(',').map((c) => c.trim()).filter((c) => c.startsWith('.')).map((c) => c.slice(1)));
+  const semLeitura = [];
+  for (const [, tag, atributos] of texto.matchAll(/<(path|polygon|polyline|line|rect|circle|ellipse)\b([^>]*)>/g)) {
+    const classes = (atributo(atributos, 'class') ?? '').split(/\s+/).filter(Boolean);
+    if (!classes.length || classes.some((c) => escondidas.has(c))) continue;
+    const pontos = pontosDoElemento(tag, atributos);
+    if (!pontos) { semLeitura.push(`${tag}.${classes.join('.')}`); continue; }
+    for (const [x, y] of pontos) {
+      if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+      caixa[0] = Math.min(caixa[0], x); caixa[1] = Math.min(caixa[1], y); caixa[2] = Math.max(caixa[2], x); caixa[3] = Math.max(caixa[3], y);
+    }
+  }
+  return { caixa, semLeitura };
+}
+
+/* a caixa [x0, y0, x1, y1] em px do desenho de W por H, na imagem girada `girar` graus no sentido horário */
+function girarCaixa([x0, y0, x1, y1], girar, W, H) {
+  if (girar === 90) return [H - y1, x0, H - y0, x1];
+  if (girar === 180) return [W - x1, H - y1, W - x0, H - y0];
+  if (girar === 270) return [y0, W - x1, y1, W - x0];
+  return [x0, y0, x1, y1];
+}
+
 /**
  * Lê uma prancha `<lado>.prancha.svg` com o `<lado>.prancha.relatorio.json` ao lado e a deixa pronta para a prancha modelo e desenho: o
  * SVG ampliado e sem as cotas e os textos (`svg`), a régua e a região em px do raster, e a escala. A escala não é declarada no
  * desenho: vem da caixa do contorno em px e da caixa em mm que o relatório da prancha grava, e as duas direções precisam concordar em 0,5%.
- * Devolve `{ svg, vista, regua, regiao, pxPorMm, caixaMm, larguraMm, alturaMm }`.
+ * Devolve `{ svg, vista, regua, regiao, pxPorMm, caixaMm, caixaImagemMm, caixaDesenhadaMm, semLeitura, origemPx, larguraMm, alturaMm }`, com
+ * `caixaImagemMm` a caixa do contorno e `caixaDesenhadaMm` a do que a folha desenha (`caixaDoDesenhoSvg`), em mm na imagem girada.
  */
 export function lerPranchaDesenhada(caminhoSvg, { ler = (c) => readFileSync(c, 'utf8'), existe = existsSync, girar = 0, vista: vistaDeclarada = null } = {}) {
   if (![0, 90, 180, 270].includes(girar)) recusar(`girar ${girar}: a prancha desenhada gira em múltiplos de 90 graus, no sentido horário (0, 90, 180 ou 270).`);
@@ -1109,9 +1166,7 @@ export function lerPranchaDesenhada(caminhoSvg, { ler = (c) => readFileSync(c, '
     if (classes.some((c) => escondidas.has(c))) continue;
     if (/\btransform\s*[=:]/i.test(atributos)) recusar(`${nome}: há 'transform' em ${tag.slice(0, 60)}… (atributo ou style), que a rasterização mantém, e a caixa do contorno lida em px não vale com ele; desenhe sem transformação.`);
   }
-  if (girar === 90) [x0, y0, x1, y1] = [H - y1, x0, H - y0, x1];
-  else if (girar === 180) [x0, y0, x1, y1] = [W - x1, H - y1, W - x0, H - y0];
-  else if (girar === 270) [x0, y0, x1, y1] = [y0, W - x1, y1, W - x0];
+  [x0, y0, x1, y1] = girarCaixa([x0, y0, x1, y1], girar, W, H);
   const k = (x1 - x0) / larguraMm;
   const kAltura = (y1 - y0) / alturaMm;
   if (!(k > 0) || Math.abs(kAltura - k) > k * CONCORDANCIA_DAS_ESCALAS) {
@@ -1136,7 +1191,15 @@ export function lerPranchaDesenhada(caminhoSvg, { ler = (c) => readFileSync(c, '
   const caixaImagemMm = [Math.min(cantos[0][0], cantos[1][0]), Math.min(cantos[0][1], cantos[1][1]), Math.max(cantos[0][0], cantos[1][0]), Math.max(cantos[0][1], cantos[1][1])];
   /* o canto de cima à esquerda do contorno é (hMin, vMax); a origem em mm cai a `h * k` px dele */
   const origemPx = [x0 * f - caixaImagemMm[0] * k * f, y0 * f + caixaImagemMm[3] * k * f];
-  return { svg, vista, regua: `${Math.round((x1 - x0) * f * 100) / 100}=${Math.round(larguraMm * 100) / 100}`, regiao: regiao.join(','), pxPorMm: k * f, caixaMm: caixa, caixaImagemMm, origemPx, larguraMm, alturaMm };
+  /* a caixa em mm do que a folha desenha (o contorno e o resto que a rasterização mantém, como as rodas), pela mesma escala e origem */
+  const desenhado = caixaDoDesenhoSvg(texto, nome);
+  const [d0, d1, d2, d3] = girarCaixa(desenhado.caixa, girar, W, H);
+  const r1 = (v) => Math.round(v * 10) / 10;
+  const caixaDesenhadaMm = [r1((d0 * f - origemPx[0]) / (k * f)), r1((origemPx[1] - d3 * f) / (k * f)), r1((d2 * f - origemPx[0]) / (k * f)), r1((origemPx[1] - d1 * f) / (k * f))];
+  return {
+    svg, vista, regua: `${Math.round((x1 - x0) * f * 100) / 100}=${Math.round(larguraMm * 100) / 100}`, regiao: regiao.join(','), pxPorMm: k * f, caixaMm: caixa, caixaImagemMm,
+    caixaDesenhadaMm, semLeitura: desenhado.semLeitura, origemPx, larguraMm, alturaMm,
+  };
 }
 
 /**
@@ -1167,7 +1230,7 @@ export async function prancharDesenhadas({ peca, pranchas, saida, disposicao = '
     disposicao, espelhar: espelhar.join(','), saida,
     /* a origem em mm só vale com a peça no referencial do desenho, o que a receita declara em CRITICA.pranchas (referencial: true); fora disso, o centro, dizendo por quê */
     ancoras: lidas.map((l) => (l.referencial === true
-      ? { origemPx: l.origemPx, caixaMm: l.caixaImagemMm }
+      ? { origemPx: l.origemPx, caixaMm: l.caixaDesenhadaMm }
       : { motivo: l.referencial === false ? 'a receita declara referencial: false em CRITICA.pranchas: a peça não está no referencial do desenho, e o alinhamento é pelo centro de propósito' : 'a receita não declara em CRITICA.pranchas que a peça está no referencial do desenho (referencial: true), e a peça de referencial próprio ou em pose de montagem cairia fora do lugar' })),
     ...(sobreposta ? { tambem: { disposicao: 'sobreposto', saida: sobreposta } } : {}),
   }, { ...dependencias, rotulo: 'prancha desenhada', ...(prazoDeCargaMs ? { prazoDeCargaMs } : {}) });

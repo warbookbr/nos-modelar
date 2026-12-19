@@ -8,7 +8,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { ajustarCamera, lerCopia } from './olhar-bancada.mjs';
 import {
   PONTOS_DA_ESCALA, comoCLI, disporPrancha, eixosDaVista, escalaDaVista, extensaoNaImagem, fundoDaCaixa, lerPedido, lerRegiao, lerRegua, lerVistas,
-  passoDaRegua, porVista, prancharReferencia, caixaDoContornoSvg, lerPranchaDesenhada, alinharPelasCoordenadas, prancharDesenhadas,
+  passoDaRegua, porVista, prancharReferencia, caixaDoContornoSvg, caixaDoDesenhoSvg, lerPranchaDesenhada, alinharPelasCoordenadas, prancharDesenhadas,
+  larguraDoTextoDesenhado,
   aoReferencialDaPeca, disporContorno, pontoDoContorno, prancharContorno, projetorDaVista, vistaNaPeca,
   TRACEJADO_DO_ENCONTRO, encontrosDoAnel, ladosDaCaixaNoEncontro, ladosEmTexto, trechosDoAnel,
 } from './prancha-de-referencia.mjs';
@@ -695,4 +696,81 @@ describe('a prancha desenhada pelo prancharDesenhadas real (Chromium, bancada si
     expect(horizontais).toContain(0);
     expect(Math.min(...horizontais)).toBeLessThan(0);
   });
+});
+
+/* A folha que desenha além do contorno: a carroceria do carro de base vai de v 225 a 1420 e as rodas descem ao chão, e a caixa tirada
+   só do contorno recusava o alinhamento pelas coordenadas, porque o modelo da bancada tem as rodas; a sobreposição saía pelo centro e a
+   legenda com o motivo, cortada na borda direita (rodada 2 do carro de base, 2026-12-19). A fixture tem o contorno de v 80 a 300 mm e
+   duas rodas de polígono até v 0, uma em caminho e outra em `polygon`, e uma cota abaixo, que não conta. */
+describe('a prancha desenhada que desenha além do contorno', () => {
+  const FIXTURE = join(REPO, 'tools/fixtures/prancha-com-rodas/lateral.prancha.svg');
+  const texto = readFileSync(FIXTURE, 'utf8');
+
+  it('a caixa do desenho cobre as rodas e deixa de fora a cota, o texto e o fundo; o contorno sozinho começa em v 80', () => {
+    expect(caixaDoContornoSvg(texto)).toEqual([50, 30, 250, 140]);
+    expect(caixaDoDesenhoSvg(texto)).toEqual({ caixa: [50, 30, 250, 180], semLeitura: [] });
+    const r = lerPranchaDesenhada(FIXTURE);
+    expect(r.caixaImagemMm).toEqual([-200, 80, 200, 300]);
+    expect(r.caixaDesenhadaMm).toEqual([-200, 0, 200, 300]);
+    /* girada 90 graus: h = y e v = -x */
+    expect(lerPranchaDesenhada(FIXTURE, { girar: 90 }).caixaDesenhadaMm).toEqual([0, -200, 300, 200]);
+    /* o caminho com curva não se lê, e fica dito */
+    expect(caixaDoDesenhoSvg(texto.replace('L 120 160 L 110 180', 'Q 120 160 110 190')).semLeitura).toEqual(['path.roda']);
+  });
+
+  it('o modelo com as rodas até o chão se alinha pelas coordenadas com a caixa do desenho, e não com a do contorno', () => {
+    const r = lerPranchaDesenhada(FIXTURE);
+    /* o modelo: h -150 a 150 e v 0 a 290 mm, a origem em (400, 700) px a 2 px/mm */
+    const modelo = { origemPx: [400, 700], extensao: [100, 120, 700, 700], pxPorMm: 2 };
+    const desenho = (caixaMm) => ({ caixaMm, pxPorMm: r.pxPorMm, origemPx: r.origemPx, largura: 900, altura: 660 });
+    const peloContorno = alinharPelasCoordenadas({ modelo, desenho: desenho(r.caixaImagemMm) });
+    expect(peloContorno.ok).toBe(false);
+    expect(peloContorno.motivo).toMatch(/80 mm embaixo/);
+    const peloDesenho = alinharPelasCoordenadas({ modelo, desenho: desenho(r.caixaDesenhadaMm) });
+    expect(peloDesenho.ok).toBe(true);
+    expect(peloDesenho.caixaMm).toEqual([-180, -30, 180, 320]);
+  });
+
+  it('nenhuma legenda passa da borda direita, nem o motivo longo do alinhamento pelo centro, em lado e em sobreposto', () => {
+    const motivo = `o modelo passa da caixa do desenho ${'(h -2120 a 2000 e v 225 a 1420 mm) '.repeat(6)}`;
+    const linha = {
+      vista: 'esquerda', alinhamento: { tipo: 'centro', motivo },
+      modelo: { largura: 1000, altura: 500, extensao: [100, 100, 300, 200], pxPorMm: 1, eixos: { frase: 'olha de -x; +y fica em cima, +z fica à direita' } },
+      foto: { nome: 'f.svg', largura: 900, altura: 600, regiao: null, extensao: [450, 150, 750, 350], pxPorMm: 1, espelhar: false, regua: { px: 100, mm: 100 } },
+    };
+    for (const disposicao of ['lado', 'sobreposto']) {
+      const p = disporPrancha({ titulo: 't', linhas: [linha], disposicao });
+      const textos = p.operacoes.filter((o) => o.tipo === 'texto');
+      expect(textos.some((o) => o.texto.includes(motivo)) || disposicao === 'lado', disposicao).toBe(true);
+      for (const o of textos) expect(o.em[0] + larguraDoTextoDesenhado(o), `${disposicao}: ${o.texto.slice(0, 40)}`).toBeLessThanOrEqual(p.largura);
+    }
+  });
+
+  it('pelo prancharDesenhadas real (Chromium, bancada simulada): com as rodas desenhadas, coordenadas; sem elas, centro com o motivo', async () => {
+    /* a vista esquerda: origem em (200, 300) px a 1 px/mm no quadro de 640 por 360; o modelo é a carroceria de h -190 a 190 e v 80 a
+       290 mm e duas rodas de v 0 a 80 */
+    const ESQUERDA = { pixels: [[200, 300], [200, 300], [200, 200], [300, 300]], quadro: [640, 360] };
+    const caixas = [[10, 10, 390, 220], [60, 220, 140, 300], [260, 220, 340, 300]];
+    const png = new PNG({ width: 640, height: 360 });
+    for (let y = 0; y < 360; y++) for (let x = 0; x < 640; x++) {
+      const dentro = caixas.some((c) => x >= c[0] && x < c[2] && y >= c[1] && y < c[3]);
+      png.data.set([...(dentro ? [20, 20, 20] : [241, 243, 242]), 255], (y * 640 + x) * 4);
+    }
+    const dados = PNG.sync.write(png);
+    const olhar = async () => ({ ok: true, resultado: { vistas: [{ projecaoMm: ESQUERDA }], capturas: [{ nome: 'esquerda', largura: 640, altura: 360, dados }] } });
+    const pasta = mkdtempSync(join(REPO, 'tmp', 'prancha-com-rodas-'));
+    try {
+      const com = await prancharDesenhadas({ peca: 'teste', pranchas: [{ caminho: FIXTURE, vista: 'esquerda', referencial: true }], saida: join(pasta, 'c.png'), sobreposta: join(pasta, 'cs.png') }, { olhar });
+      expect(com.lidas[0].alinhamento.tipo).toBe('coordenadas');
+      const sobre = JSON.parse(readFileSync(com.tambem.json, 'utf8'));
+      expect(sobre.linhas[0].alinhamento.tipo).toBe('coordenadas');
+      expect(sobre.linhas[0].alinhamento.cobertura).toBeGreaterThan(0.95);
+      /* o controle: a mesma folha sem as rodas, como a caixa só do contorno a lia */
+      const semRodas = texto.replace(/<path class="roda"[^>]*>\n|<polygon class="roda"[^>]*>\n/g, '');
+      const ler = (c) => (c.endsWith('.json') ? readFileSync(FIXTURE.replace(/\.svg$/, '.relatorio.json'), 'utf8') : semRodas);
+      const sem = await prancharDesenhadas({ peca: 'teste', pranchas: [{ caminho: '/virtual/lateral.prancha.svg', vista: 'esquerda', referencial: true }], saida: join(pasta, 's.png') }, { olhar, leitura: { ler, existe: () => true } });
+      expect(sem.lidas[0].alinhamento.tipo).toBe('centro');
+      expect(sem.lidas[0].alinhamento.motivo).toMatch(/80 mm embaixo/);
+    } finally { rmSync(pasta, { recursive: true, force: true }); }
+  }, 90_000);
 });
