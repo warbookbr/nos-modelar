@@ -27,6 +27,9 @@ Gerado por `npm run dossie -- carro-lowpoly-base` do que já está gravado; não
     - A família entra em FAMILIAS aprovada por perfis no lugar dos cantos, sem mudar a aprovação das outras 25 | ensaio: `"aprovacao": "por-perfis"` no contrato (`src/autoria/familia.js`) e em `tools/modelar/aprovacao-da-familia.mjs`, com c… | resultado: aprovada em 13 s: ponto médio e cinco perfis construídos, 56 sondas da varredura (9 recusas declaradas) e 270 de escala dos perfis (47 recu… | destino: ficou; as quatro restrições inalcançáveis ficam para quem c…
     - Os sete achados da revisão adversarial se corrigem na ferramenta geral e numa restrição declarada da família, sem mudar… | ensaio: as três restrições em `familia.json`, conferidas contra o sólido em 1.600 pedidos sorteados (perfil e doze parâmetros,… | resultado: 66 pedidos com o corte ruim, todos recusados, e 945 bons, todos aceitos (589 caíram antes em outra restrição); os casos da revisão: perfil… | destino: ficou; a recusa do valor que serve passou a avaliar todas a…
     - A receita do carro de base roda na bancada, nas variantes e na guarda do acervo pelo registro da receita, e a caixa de… | ensaio: `REGISTRO_DA_RECEITA` (`src/autoria/executar-receita.js`) com as extensões das famílias (`extensoesTrazidasPelasFamilia… | resultado: toda família com extensão executa pelo registro da receita, e o antigo dá "operação desconhecida 'carroLowpoly'"; nos cinco perfis o vão en… | destino: ficou; a aprovação da família não mede a face sem área: a r…
+    - A camada de vidros sai da família pelos parâmetros, e a técnica se escolhe por medida entre `placa` (o vidro sobre a fa… | ensaio: `procedural/familias/carro-lowpoly/vidros.js` (cada vidro uma interseção de `solidoPelasVistas`: nas janelas, o contorn… | resultado: as janelas da família ficam a 0,22 mm das da folha lateral, com a coluna B de 80 mm e a moldura de 40,0 a 40,0 mm nas quatro (gate 40 ± 2).… | destino: ficou a placa, com 10 mm; o rebaixado fica em `vidros.js` c…
+    - As cinco pendências da camada de vidros: a seção do miolo limitada pela face da placa, a janela traseira com três moldu… | ensaio: `menorXDasCadeias` (`procedural/familias/carro-lowpoly/contornos.js`), a borda do menor x entre a reta dos vidros e a f… | resultado: afunilamento 0: o miolo passava 61,03 mm da face da placa no padrão (67,16 no baixo) e a janela tinha 1,46 milhão de mm³ dentro dele; agora… | destino: ficaram o limite, a restrição e o teste das sondas; a borda…
+    - O pé da estufa em 775 na família e na folha de cima, como na frontal, tira a prateleira da cintura, e a coluna da estuf… | ensaio: `ESTUFA.xCintura` em `procedural/pecas/carro-lowpoly-base/referencias/esqueleto.mjs` de 760 para 775 e a planta da estu… | resultado: 712 triângulos com vidros e rodas passam a 632 (carroceria 416 para 368, vidros 120 para 88, rodas 176); a camada da estufa fecha com 60 tr… | destino: ficou; o teto da folha superior mudou na folha aprovada (os…
 
 ## O alvo
 
@@ -36,6 +39,7 @@ Gerado por `npm run dossie -- carro-lowpoly-base` do que já está gravado; não
 - Partes do plano:
   - `carroceria`: corpo de baixo com capô, porta-malas e arcos redondos sem lábio, unido à estufa com para-brisa a 38 graus, teto de três faces e vidro traseiro. Técnica declarada: família carro-lowpoly, operação carroLowpoly: duas camadas, cada uma interseção das vistas lateral, superior e frontal, unidas
   - `rodas`: quatro pneus poligonais de 12 lados, de 620 mm, iguais nos dois eixos, tocando o chão dentro dos arcos. Técnica declarada: família carro-lowpoly, operação carroLowpoly: prisma de ladosDoPneu lados nos centros do esqueleto
+  - `vidros`: janelas laterais dianteira e traseira de cada lado, com a coluna B de 80 mm entre elas e a moldura de 40 mm até o vão das portas, para-brisa e vidro traseiro ocupando a rampa inteira; placas de 10 mm, azul claro, sobre…. Técnica declarada: família carro-lowpoly, técnica placa: janela no lado (vão das portas menos molduraDaJanela) com tira de 10 mm da seção da estufa; para-brisa e vidro traseiro, tira de 10 mm da reta do vidro com o trapézio da seção dos vidros
 - Critérios de reprovação:
   - A lateral perde a leitura dos três volumes: capô, cabine e porta-malas não se distinguem na silhueta.
   - O arco da roda aparece com lábio, ombro ou alargador no carro de base.
@@ -45,30 +49,33 @@ Gerado por `npm run dossie -- carro-lowpoly-base` do que já está gravado; não
 
 ### Operações
 
-Passos da receita: 14. Operações por parte, lidas do grafo dos passos (uma operação que serve a mais de uma parte aparece em todas):
+Passos da receita: 28. Operações por parte, lidas do grafo dos passos (uma operação que serve a mais de uma parte aparece em todas):
 
 | Parte | Operações (nome ×vezes) |
 | --- | --- |
 | `carroceria` | parte ×1, solido ×1 |
 | `rodas` | parte ×4, solido ×1 |
+| `vidros` | parte ×6, solido ×1 |
 
 ### Rodadas
 
 | Rodada | Registrada | Medidas | Faces | Segundos da guarda | Nota | Defeitos | Decisão da pessoa |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 2026-12-19 | passou | 592 | 0.07 (cache: recomeçou do passo 14 de 14) | 8 | 1 | sem decisão gravada |
+| 2 | 2026-12-19 | passou | 632 | 0.07 (cache: recomeçou do passo 0 de 28) | 8 | 1 | sem decisão gravada |
 
 Faces é o total de faces da malha. Segundos da guarda é o tempo da guarda do acervo na rodada, a primeira execução da receita na medição, e não o custo da receita: depende do cache por passo, que o registro mostra quando o gravou (recomeçou do passo n de total: com n acima de zero o cache estava quente e o tempo é só dos passos que mudaram; zero, a receita executou inteira); a rodada sem a nota do cache não diz o estado dele, e as rodadas sem o número são anteriores à gravação e não foram reescritas.
 
 Atrito e nota de passagem de cada rodada, condensados (o texto inteiro está na rodada gravada):
 
 - rodada 1: nota: Vidros laterais, coluna B e linhas de porta da prancha ainda não são construídos; entram como camada de vidros e detalhes. | atrito: a bancada não conhecia a operação trazida pela família até o registro da receita passar a somá-la; o pacote do crítico tomou a imagem lateral pelo lado oposto e a imagem gerada por IA como alvo até a receita…
+- rodada 2: nota: O ombro da cintura em chanfro duplo e a borda saliente de 10 mm do para-brisa e do vidro traseiro na vista lateral ficam para a decisão seguinte; lin… | atrito: a diferença de 15 mm do pé da estufa entre as folhas frontal e superior passou pela tolerância de 12 mm por c…; a parada da superfície do lado dos vidros dependia da coluna recuada e deixou 253 mil mm³ em comum até ser co…
 
-Defeitos da rodada 1, a última com veredito:
+Defeitos da rodada 2, a última com veredito:
 
-- `carroceria`, ausencia (faltando): face lateral da estufa, entre a base do para-brisa e a base do vidro traseiro
+- `carroceria`, comprimento (menor): raio dos arcos dianteiro e traseiro, borda de cima e laterais do arco
 
-Observação do crítico: Silhueta lateral, superior e frontal na prancha com diferença de dezenas de mm; rodas de 12 lados no chão e nos arcos; sem eixo nem ligação visível entre roda e corpo, o que o plano não promete.
+Observação do crítico: Lateral, superior e frontal coincidem com a prancha; a faixa dos vidros laterais na superior do desenho contradiz a frontal do desenho e ficou fora dos defeitos; as legendas da sobreposta saem cortadas.
 
 A pasta não tem `decisoes-da-pessoa.json`: o julgamento da pessoa sobre as rodadas anteriores não está gravado como decisão.
 
