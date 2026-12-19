@@ -37,6 +37,7 @@ const MONTAGENS_EM_DADOS = import.meta.glob('../../procedural/pecas/*/montagem.j
 export const CATEGORIAS = CATEGORIAS_DE_OBJETO;
 export const CATEGORIA_DA_FAMILIA = Object.freeze({
   veiculo: 'veiculos',
+  'carro-lowpoly': 'veiculos',
   'movel-de-caixa': 'moveis',
   assento: 'moveis',
 });
