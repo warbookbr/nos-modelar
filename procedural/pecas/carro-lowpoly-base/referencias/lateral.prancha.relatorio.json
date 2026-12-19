@@ -9,7 +9,7 @@
     "diametroPneu": 620,
     "alturaDaCintura": 910,
     "picoDoTeto": 30,
-    "inclinacaoDoParaBrisa": 40,
+    "inclinacaoDoParaBrisa": 38,
     "larguraPneu": 205,
     "recuoDaRoda": 20,
     "alturaDaSoleira": 225,
@@ -44,7 +44,7 @@
       },
       "paraBrisa": {
         "vista": "lateral",
-        "comprimento": 630.33,
+        "comprimento": 657.53,
         "retidao": 1,
         "concentracao": 0,
         "inversoes": 0,
@@ -52,11 +52,11 @@
       },
       "teto": {
         "vista": "lateral",
-        "comprimento": 1445.26,
+        "comprimento": 1410.3,
         "retidao": 0.884,
         "concentracao": 0.065,
         "inversoes": 0,
-        "raioMin": 461
+        "raioMin": 450
       },
       "traseira": {
         "vista": "lateral",
@@ -92,11 +92,11 @@
       },
       "janelaDianteira": {
         "vista": "lateral",
-        "comprimento": 2377.16,
+        "comprimento": 2373.41,
         "retidao": 0.879,
-        "concentracao": 0.08,
+        "concentracao": 0.075,
         "inversoes": 0,
-        "raioMin": 295
+        "raioMin": 283
       },
       "janelaTraseira": {
         "vista": "lateral",
@@ -108,11 +108,11 @@
       },
       "portaDianteira": {
         "vista": "lateral",
-        "comprimento": 3842.01,
+        "comprimento": 3835.28,
         "retidao": 0.839,
         "concentracao": 0.106,
         "inversoes": 0,
-        "raioMin": 579
+        "raioMin": 571
       },
       "portaTraseira": {
         "vista": "lateral",
@@ -148,19 +148,19 @@
       },
       "ombroDianteiro": {
         "vista": "lateral",
-        "comprimento": 1546.81,
-        "retidao": 0.111,
-        "concentracao": 0.633,
+        "comprimento": 1543.28,
+        "retidao": 0.106,
+        "concentracao": 0.779,
         "inversoes": 0,
-        "raioMin": 480
+        "raioMin": 287
       },
       "ombroTraseiro": {
         "vista": "lateral",
-        "comprimento": 1546.81,
-        "retidao": 0.111,
-        "concentracao": 0.633,
-        "inversoes": 0,
-        "raioMin": 480
+        "comprimento": 1462.63,
+        "retidao": 0.166,
+        "concentracao": 0.663,
+        "inversoes": 2,
+        "raioMin": 24
       },
       "pneuDianteiro": {
         "vista": "lateral",

@@ -9,7 +9,8 @@
  *
  * A silhueta é dividida nos trechos do motor: `frente` (perfil da frente, escolha no motor), `paraBrisa`, `teto`,
  * `traseira` (perfil da traseira, escolha no motor), os dois arcos e a soleira. O ombro do arco, que o carro de base não
- * tem, entra como região tracejada (`ombroDianteiro`, `ombroTraseiro`). Low poly: todo trecho é reta; só o arco da roda
+ * tem, entra como região tracejada (`ombroDianteiro`, `ombroTraseiro`), afastada das portas pela restrição
+ * `ombroForaDaPorta` do esqueleto. Low poly: todo trecho é reta; só o arco da roda
  * é redondo, por decisão do alinhamento, e o motor o divide em `ladosDoArco`.
  */
 import { writeFileSync } from 'node:fs';
@@ -17,7 +18,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { examinarDesenho, imprimirRelatorio, prancha } from '../../../../tools/modelar/prancha/prancha.mjs';
 import {
-  M, P, QUEBRA_DO_CAPO, R, PARACHOQUE, Y_PE_DO_OMBRO, arco, dz, mil, poligonoRegular, raioDoOmbro, zD, zFrente, zNoParaBrisa, zT, zTras,
+  M, OMBRO, P, PORTAS, QUEBRA_DO_CAPO, R, PARACHOQUE, RESTRICOES, arco, mil, poligonoRegular, zD, zFrente, zNoParaBrisa, zT, zTras,
 } from './esqueleto.mjs';
 
 export { M };
@@ -59,12 +60,12 @@ export const ESPEC = {
     confianca: 'media',
     intencao: 'vista lateral do sedã low poly de base, com os trechos e pontos nomeados do esqueleto do motor',
     procedencias: [
-      { id: 'tabela', tipo: 'medidas-declaradas', evidencia: 'ALINHAMENTO.md, medidas fixadas pela pessoa em 2026-12-18: comprimento 4000, altura 1420, entre-eixos 2420, balanços 730 e 850, pneu 620, cintura 910, pico de 30 mm, para-brisa a 40°' },
+      { id: 'tabela', tipo: 'medidas-declaradas', evidencia: 'ALINHAMENTO.md, medidas fixadas pela pessoa em 2026-12-18: comprimento 4000, altura 1420, entre-eixos 2420, balanços 730 e 850, pneu 620, cintura 910, pico de 30 mm, para-brisa a 38° (decisão da pessoa em 2026-12-19, era 40°)' },
       { id: 'carater', tipo: 'referencia-raster-derivada', evidencia: 'referencias/lateral.jpg, gerada por IA: posições que a tabela não fixa, lidas em mm pela calibração por rodas (resíduo -0,03% no comprimento, +0,14% na altura)' },
     ],
     incertezas: [
       { id: 'pico', sobre: 'z do pico do teto', fonte: 'carater', efeito: 'diagnostico', motivo: `o alinhamento pede o pico no meio da cabine (z ${P.pico[0]}); a imagem o põe em z -240` },
-      { id: 'bordasDoTeto', sobre: 'bordas do teto em 1390 e rampa do para-brisa a 40°', fonte: 'tabela', efeito: 'diagnostico', motivo: 'a tabela põe as bordas 30 mm abaixo do pico (a imagem, 50) e o para-brisa a 40° (a imagem, 38°): perto do teto o contorno fica até uns 30 mm por fora da imagem' },
+      { id: 'bordasDoTeto', sobre: 'bordas do teto em 1390', fonte: 'tabela', efeito: 'diagnostico', motivo: 'a tabela põe as bordas 30 mm abaixo do pico, e a imagem, 50: nos cantos do teto o contorno fica uns 18 mm acima da imagem' },
       { id: 'arcos', sobre: 'raio de 360 dos arcos e soleira em 225', fonte: 'carater', efeito: 'diagnostico', motivo: 'lidos na imagem; a tabela não os fixa' },
       { id: 'linhas', sobre: 'janelas, portas e para-choques', fonte: 'carater', efeito: 'diagnostico', motivo: 'lidos na imagem com erro da ordem de 20 mm; a pessoa aprova a forma' },
     ],
@@ -83,16 +84,18 @@ export const ESPEC = {
     { vista: 'lateral', classe: 'vidro', nome: 'janelaDianteira', tipo: 'poli', fechado: true, pts: [[zColunaA(yCintura), yCintura], [zColunaA(1305), 1305], [-210, 1325], [-210, yCintura]] },
     { vista: 'lateral', classe: 'vidro', nome: 'janelaTraseira', tipo: 'poli', fechado: true, pts: [[-290, yCintura], [-290, 1325], [-830, 1300], [-1075, yCintura]] },
     /* 3. cortes de painel: portas por sulco e os para-choques */
-    { vista: 'lateral', classe: 'painel', nome: 'portaDianteira', tipo: 'poli', fechado: true, pts: [[745, 290], [745, 960], [Math.round(zNoParaBrisa(1345) - 140), 1345], [-250, 1345], [-250, 290]] },
-    { vista: 'lateral', classe: 'painel', nome: 'portaTraseira', tipo: 'poli', pts: [[-250, 1345], [-840, 1335], [-1105, 935], [-1100, 745], ...arcoDaPorta()] },
+    { vista: 'lateral', classe: 'painel', nome: 'portaDianteira', tipo: 'poli', fechado: true, pts: PORTAS.dianteira },
+    /* a traseira divide a coluna B com a dianteira: desenhada aberta, sem repetir o lado da frente */
+    { vista: 'lateral', classe: 'painel', nome: 'portaTraseira', tipo: 'poli', pts: PORTAS.traseira },
     /* as pontas encostam na face da frente, 1 mm por dentro: na própria face o ponto cai na borda e conta como fora */
     { vista: 'lateral', classe: 'painel', nome: 'paraChoqueDianteiro', tipo: 'poli', pts: [[pc.dianteiro.zLataria - 1, pc.dianteiro.yAte], [pc.dianteiro.zDe, pc.dianteiro.yAte], [pc.dianteiro.zDe, pc.dianteiro.yDe], [pc.dianteiro.zLataria - 1, pc.dianteiro.yDe]] },
     { vista: 'lateral', classe: 'painel', nome: 'paraChoqueTraseiro', tipo: 'poli', pts: [[pc.traseiro.zLataria, pc.traseiro.yAte], [pc.traseiro.zDe, pc.traseiro.yAte], [pc.traseiro.zDe, pc.traseiro.yDe], [pc.traseiro.zLataria, pc.traseiro.yDe]] },
     /* 4. caráter: a cintura na base das janelas, do para-brisa ao pé do vidro traseiro */
     { vista: 'lateral', classe: 'carater', nome: 'cintura', tipo: 'poli', pts: [[P.basePB[0], yCintura], [P.baseTampa[0], yCintura]], esperado: { inversoesMax: 0 } },
-    /* 5. escolha no motor: a região do ombro do arco, que o carro de base não tem; sai da sobreposição com a foto */
-    { vista: 'lateral', classe: 'oculta', nome: 'ombroDianteiro', tipo: 'poli', pts: arco(zD, raioDoOmbro, Y_PE_DO_OMBRO, Y_PE_DO_OMBRO, 24), foraDaSobreposicao: true, motivoForaDaSobreposicao: motivoOmbro },
-    { vista: 'lateral', classe: 'oculta', nome: 'ombroTraseiro', tipo: 'poli', pts: arco(zT, raioDoOmbro, Y_PE_DO_OMBRO, Y_PE_DO_OMBRO, 24), foraDaSobreposicao: true, motivoForaDaSobreposicao: motivoOmbro },
+    /* 5. escolha no motor: a região do ombro do arco, que o carro de base não tem; sai da sobreposição com a foto. O raio
+       é 480, e onde ele passaria da porta o contorno segue a linha da porta a 20 mm (restrição ombroForaDaPorta). */
+    { vista: 'lateral', classe: 'oculta', nome: 'ombroDianteiro', tipo: 'poli', pts: OMBRO.dianteiro, foraDaSobreposicao: true, motivoForaDaSobreposicao: motivoOmbro },
+    { vista: 'lateral', classe: 'oculta', nome: 'ombroTraseiro', tipo: 'poli', pts: OMBRO.traseiro, foraDaSobreposicao: true, motivoForaDaSobreposicao: motivoOmbro },
     /* rodas: pneu de 12 lados com um vértice no chão e calota de 10, como na imagem */
     { vista: 'lateral', classe: 'roda', nome: 'pneuDianteiro', tipo: 'poli', fechado: true, pts: poligonoRegular([zD, R], R, 12), foraDoContorno: true, motivoForaDoContorno: motivoRoda },
     { vista: 'lateral', classe: 'roda', nome: 'pneuTraseiro', tipo: 'poli', fechado: true, pts: poligonoRegular([zT, R], R, 12), foraDoContorno: true, motivoForaDoContorno: motivoRoda },
@@ -111,9 +114,9 @@ export const ESPEC = {
     { id: 'baseTampa', vista: 'lateral', em: P.baseTampa, sobre: 'traseira', rotuloEm: [-1700, 1130] },
     { id: 'cauda', vista: 'lateral', em: P.cauda, sobre: 'traseira', rotuloEm: [-2200, 1010] },
     { id: 'pontaTraseira', vista: 'lateral', em: P.pontaTraseira, sobre: 'traseira', rotuloEm: [zTras - 60, 330], rotuloAncora: 'end' },
-    { id: 'centroDaRodaDianteira', vista: 'lateral', em: P.centroDaRodaDianteira, rotuloEm: [1250, 1160] },
+    { id: 'centroDaRodaDianteira', vista: 'lateral', em: P.centroDaRodaDianteira, rotuloEm: [1560, 1190] },
     { id: 'centroDaRodaTraseira', vista: 'lateral', em: P.centroDaRodaTraseira, rotuloEm: [-2100, 130], rotuloAncora: 'end' },
-    { id: 'topoDoArcoDianteiro', vista: 'lateral', em: P.topoDoArcoDianteiro, sobre: 'arcoDianteiro', rotuloEm: [580, 980], rotuloAncora: 'end' },
+    { id: 'topoDoArcoDianteiro', vista: 'lateral', em: P.topoDoArcoDianteiro, sobre: 'arcoDianteiro', rotuloEm: [1080, 1110] },
     { id: 'topoDoArcoTraseiro', vista: 'lateral', em: P.topoDoArcoTraseiro, sobre: 'arcoTraseiro', rotuloEm: [-1950, 1030] },
     { id: 'soleira', vista: 'lateral', em: P.soleira, sobre: 'soleira', rotuloEm: [60, 120] },
     { id: 'cintura', vista: 'lateral', em: P.cintura, sobre: 'cintura', rotuloEm: [60, 830] },
@@ -133,7 +136,7 @@ export const ESPEC = {
       ['#12233b', 'silhueta em trechos: frente, paraBrisa, teto, traseira, arcos e soleira; frente e traseira são escolha no motor'],
       ['#3d6b86', 'janelas laterais, pela borda de fora'],
       ['#2f4562', 'cortes de painel: portas por sulco e para-choques'],
-      ['#8a94a2', 'tracejado cinza: região do ombro do arco (escolha no motor; o carro de base não tem ombro)'],
+      ['#8a94a2', `tracejado cinza: região do ombro do arco, a ${RESTRICOES.ombroForaDaPorta.folga} mm das portas (escolha no motor; o carro de base não tem ombro)`],
       ['#1f6f5c', 'pontos nomeados do esqueleto do motor, em [z, y]'],
     ],
     notas: [
@@ -142,14 +145,6 @@ export const ESPEC = {
     ],
   },
 };
-
-/* a borda de trás da porta traseira contorna o arco a 40 mm dele (raio 400), da coluna C até o fundo da porta */
-function arcoDaPorta() {
-  const raio = M.raioDoArco + 40;
-  const pts = [];
-  for (let y = 544; y >= 290; y -= 254 / 8) pts.push([Number((zT + dz(raio, y)).toFixed(2)), Number(y.toFixed(2))]);
-  return [...pts, [-250, 290]];
-}
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const { svg, relatorio, desenho } = prancha(ESPEC);

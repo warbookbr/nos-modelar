@@ -25,21 +25,21 @@
 <text x="40" y="53" class="sub">Sedã de três volumes. Derivada da tabela de medidas fixada pela pessoa em 2026-12-18: divergiu, a tabela manda.</text>
 <text x="150" y="112" class="rot">LATERAL, FRENTE À DIREITA</text>
 <path class="contorno" d="M 1236.94 524 L 1317 517.4 L 1329.9 476 L 1350 476 L 1350 437 L 1329.9 437 L 1329.9 372.5 L 1200 339.5 L 1026 317"/>
-<path class="contorno" d="M 1026 317 L 881.1 195.5"/>
-<path class="contorno" d="M 881.1 195.5 L 867.6 179 L 672.3 170 L 476.7 179 L 463.8 195.5"/>
+<path class="contorno" d="M 1026 317 L 870.6 195.5"/>
+<path class="contorno" d="M 870.6 195.5 L 857.1 179 L 666.9 170 L 476.7 179 L 463.8 195.5"/>
 <path class="contorno" d="M 463.8 195.5 L 345 299 L 330 307.4 L 181.5 324.5 L 169.2 353 L 169.2 428 L 150 428 L 150 473 L 169.2 473 L 183 510.5 L 240 510.5 L 298.51 521"/>
 <path class="contorno" d="M 298.51 521 L 297.34 511.5 L 297.01 501.93 L 297.52 492.37 L 298.89 482.89 L 301.09 473.57 L 304.1 464.48 L 307.91 455.7 L 312.48 447.28 L 317.78 439.31 L 323.76 431.83 L 330.38 424.92 L 337.59 418.62 L 345.33 412.98 L 353.54 408.05 L 362.15 403.87 L 371.1 400.46 L 380.32 397.86 L 389.72 396.09 L 399.25 395.15 L 408.83 395.07 L 418.37 395.83 L 427.81 397.44 L 437.07 399.87 L 446.08 403.12 L 454.76 407.15 L 463.06 411.93 L 470.9 417.43 L 478.21 423.61 L 484.96 430.4 L 491.08 437.77 L 496.51 445.65 L 501.23 453.98 L 505.2 462.7 L 508.37 471.73 L 510.74 481.01 L 512.27 490.46 L 512.96 500.01 L 512.8 509.58 L 511.79 519.1 L 509.95 528.5"/>
 <path class="contorno" d="M 509.95 528.5 L 1026.05 528.5"/>
 <path class="contorno" d="M 1026.05 528.5 L 1024.2 519.03 L 1023.19 509.43 L 1023.05 499.78 L 1023.76 490.16 L 1025.34 480.63 L 1027.76 471.29 L 1031 462.2 L 1035.05 453.44 L 1039.85 445.07 L 1045.39 437.16 L 1051.61 429.79 L 1058.46 422.99 L 1065.89 416.83 L 1073.84 411.37 L 1082.25 406.63 L 1091.05 402.66 L 1100.17 399.49 L 1109.53 397.15 L 1119.07 395.66 L 1128.7 395.02 L 1138.34 395.25 L 1147.93 396.34 L 1157.39 398.27 L 1166.63 401.05 L 1175.59 404.64 L 1184.2 409.01 L 1192.37 414.13 L 1200.06 419.97 L 1207.2 426.46 L 1213.73 433.57 L 1219.59 441.23 L 1224.76 449.39 L 1229.17 457.97 L 1232.79 466.92 L 1235.61 476.15 L 1237.59 485.59 L 1238.71 495.18 L 1238.98 504.83 L 1238.39 514.46 L 1236.94 524"/>
-<path class="vidro" d="M 977.7 323 L 836.4 204.5 L 705 198.5 L 705 323 L 977.7 323"/>
+<path class="vidro" d="M 978.3 323 L 826.5 204.5 L 705 198.5 L 705 323 L 978.3 323"/>
 <path class="vidro" d="M 681 323 L 681 198.5 L 519 206 L 445.5 323 L 681 323"/>
-<path class="painel" d="M 991.5 509 L 991.5 308 L 835.5 192.5 L 693 192.5 L 693 509 L 991.5 509"/>
+<path class="painel" d="M 991.5 509 L 991.5 308 L 824.7 192.5 L 693 192.5 L 693 509 L 991.5 509"/>
 <path class="painel" d="M 693 192.5 L 516 195.5 L 436.5 315.5 L 438 372.5 L 502.32 432.8 L 508.53 442.32 L 513.55 451.85 L 517.55 461.38 L 520.63 470.9 L 522.86 480.43 L 524.29 489.95 L 524.95 499.47 L 524.85 509 L 693 509"/>
 <path class="painel" d="M 1329.6 437 L 1251 437 L 1251 476 L 1329.6 476"/>
 <path class="painel" d="M 169.2 428 L 243 428 L 243 473 L 169.2 473"/>
 <path class="carater" d="M 1026 323 L 345 323"/>
-<path class="oculta" d="M 987.13 509 L 987.62 489.67 L 990.7 470.58 L 996.3 452.08 L 1004.34 434.49 L 1014.66 418.14 L 1027.08 403.32 L 1041.37 390.3 L 1057.28 379.3 L 1074.51 370.54 L 1092.76 364.17 L 1111.71 360.3 L 1131 359 L 1150.29 360.3 L 1169.23 364.17 L 1187.49 370.54 L 1204.72 379.3 L 1220.63 390.3 L 1234.92 403.32 L 1247.34 418.14 L 1257.66 434.49 L 1265.7 452.08 L 1271.3 470.58 L 1274.38 489.67 L 1274.87 509"/>
-<path class="oculta" d="M 261.13 509 L 261.62 489.67 L 264.7 470.58 L 270.3 452.08 L 278.34 434.49 L 288.66 418.14 L 301.08 403.32 L 315.37 390.3 L 331.27 379.3 L 348.51 370.54 L 366.76 364.17 L 385.71 360.3 L 405 359 L 424.29 360.3 L 443.24 364.17 L 461.49 370.54 L 478.72 379.3 L 494.63 390.3 L 508.92 403.32 L 521.34 418.14 L 531.66 434.49 L 539.7 452.08 L 545.3 470.58 L 548.38 489.67 L 548.87 509"/>
+<path class="oculta" d="M 997.5 509 L 997.5 449.06 L 1002.12 438.74 L 1008.21 427.76 L 1015.23 417.35 L 1023.15 407.57 L 1028.28 402.08 L 1033.71 396.83 L 1039.41 391.88 L 1045.35 387.23 L 1051.53 382.91 L 1057.92 378.92 L 1064.52 375.26 L 1071.27 371.96 L 1078.23 369.02 L 1085.31 366.44 L 1092.51 364.25 L 1099.83 362.42 L 1107.24 360.98 L 1115.94 359.78 L 1123.47 359.21 L 1131 359 L 1137.27 359.15 L 1144.8 359.66 L 1152.27 360.59 L 1159.71 361.88 L 1167.06 363.59 L 1174.29 365.66 L 1181.43 368.12 L 1187.28 370.46 L 1194.12 373.58 L 1199.7 376.46 L 1206.24 380.21 L 1212.57 384.32 L 1218.66 388.76 L 1224.51 393.5 L 1230.12 398.54 L 1234.59 402.98 L 1239.69 408.53 L 1243.71 413.36 L 1248.24 419.39 L 1252.44 425.63 L 1256.34 432.08 L 1259.31 437.63 L 1262.55 444.44 L 1265.43 451.4 L 1267.95 458.51 L 1270.08 465.74 L 1271.58 471.83 L 1273.02 479.24 L 1274.07 486.71 L 1274.73 494.21 L 1275 501.74 L 1274.88 509"/>
+<path class="oculta" d="M 261.12 509 L 261 501.74 L 261.27 494.21 L 261.93 486.71 L 262.98 479.24 L 264.15 473.06 L 265.92 465.74 L 268.05 458.51 L 270.57 451.4 L 273.45 444.44 L 276.12 438.74 L 279.66 432.08 L 283.56 425.63 L 287.76 419.39 L 292.29 413.36 L 296.31 408.53 L 301.41 402.98 L 306.78 397.7 L 311.49 393.5 L 317.34 388.76 L 323.43 384.32 L 328.68 380.87 L 335.19 377.06 L 341.88 373.58 L 348.72 370.46 L 355.74 367.67 L 361.71 365.66 L 368.94 363.59 L 376.29 361.88 L 383.73 360.59 L 389.94 359.78 L 397.47 359.21 L 405 359 L 411.27 359.15 L 418.8 359.66 L 431.25 361.4 L 431.79 365.12 L 431.94 370.55 L 432.33 374.45 L 433.14 376.04 L 497.79 436.82 L 503.22 445.16 L 507.87 453.92 L 511.77 463.07 L 514.86 472.55 L 516.9 481.25 L 518.34 491.09 L 518.94 500.03 L 518.85 509"/>
 <path class="roda" d="M 1131 596 L 1177.5 583.54 L 1211.54 549.5 L 1224 503 L 1211.54 456.5 L 1177.5 422.46 L 1131 410 L 1084.5 422.46 L 1050.46 456.5 L 1038 503 L 1050.46 549.5 L 1084.5 583.54 L 1131 596"/>
 <path class="roda" d="M 405 596 L 451.5 583.54 L 485.54 549.5 L 498 503 L 485.54 456.5 L 451.5 422.46 L 405 410 L 358.5 422.46 L 324.46 456.5 L 312 503 L 324.46 549.5 L 358.5 583.54 L 405 596"/>
 <path class="aro" d="M 1131 555.5 L 1161.86 545.47 L 1180.93 519.22 L 1180.93 486.78 L 1161.86 460.53 L 1131 450.5 L 1100.14 460.53 L 1081.07 486.78 L 1081.07 519.22 L 1100.14 545.47 L 1131 555.5"/>
@@ -80,15 +80,15 @@
 <circle class="lm" cx="1026" cy="317" r="2.6"/>
 <text class="lmt" x="1062" y="296">basePB</text>
 <path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 1026 317 L 1062 297.9"/>
-<circle class="lm" cx="881.1" cy="195.5" r="2.6"/>
+<circle class="lm" cx="870.6" cy="195.5" r="2.6"/>
 <text class="lmt" x="936" y="176">topoPB</text>
-<path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 881.1 195.5 L 936 177.9"/>
-<circle class="lm" cx="867.6" cy="179" r="2.6"/>
+<path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 870.6 195.5 L 936 177.9"/>
+<circle class="lm" cx="857.1" cy="179" r="2.6"/>
 <text class="lmt" x="894" y="146">bordaDoTetoDianteira</text>
-<path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 867.6 179 L 894 147.9"/>
-<circle class="lm" cx="672.3" cy="170" r="2.6"/>
+<path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 857.1 179 L 894 147.9"/>
+<circle class="lm" cx="666.9" cy="170" r="2.6"/>
 <text class="lmt" x="684" y="146">pico</text>
-<path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 672.3 170 L 684 147.9"/>
+<path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 666.9 170 L 684 147.9"/>
 <circle class="lm" cx="476.7" cy="179" r="2.6"/>
 <text class="lmt" x="489" y="146" text-anchor="end">bordaDoTetoTraseira</text>
 <path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 476.7 179 L 476.7 147.9"/>
@@ -105,14 +105,14 @@
 <text class="lmt" x="132" y="497" text-anchor="end">pontaTraseira</text>
 <path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 150 450.5 L 132 489.4"/>
 <circle class="lm" cx="1131" cy="503" r="2.6"/>
-<text class="lmt" x="1143" y="248">centroDaRodaDianteira</text>
-<path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 1131 503 L 1143 249.9"/>
+<text class="lmt" x="1236" y="239">centroDaRodaDianteira</text>
+<path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 1131 503 L 1236 240.9"/>
 <circle class="lm" cx="405" cy="503" r="2.6"/>
 <text class="lmt" x="138" y="557" text-anchor="end">centroDaRodaTraseira</text>
 <path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 405 503 L 138 549.4"/>
 <circle class="lm" cx="1131" cy="395" r="2.6"/>
-<text class="lmt" x="942" y="302" text-anchor="end">topoDoArcoDianteiro</text>
-<path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 1131 395 L 942 303.9"/>
+<text class="lmt" x="1092" y="263">topoDoArcoDianteiro</text>
+<path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 1131 395 L 1131 264.9"/>
 <circle class="lm" cx="405" cy="395" r="2.6"/>
 <text class="lmt" x="183" y="287">topoDoArcoTraseiro</text>
 <path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 405 395 L 282.18 288.9"/>
@@ -130,9 +130,9 @@
 <line x1="150" y1="778" x2="172" y2="778" stroke="#2f4562" stroke-width="2.2"/>
 <text x="180" y="782" class="sub">cortes de painel: portas por sulco e para-choques</text>
 <line x1="150" y1="798" x2="172" y2="798" stroke="#8a94a2" stroke-width="2.2"/>
-<text x="180" y="802" class="sub">tracejado cinza: região do ombro do arco (escolha no motor; o carro de base não tem ombro)</text>
+<text x="180" y="802" class="sub">tracejado cinza: região do ombro do arco, a 20 mm das portas (escolha no motor; o carro de base não tem ombro)</text>
 <line x1="150" y1="818" x2="172" y2="818" stroke="#1f6f5c" stroke-width="2.2"/>
 <text x="180" y="822" class="sub">pontos nomeados do esqueleto do motor, em [z, y]</text>
 <text x="150" y="860" class="sub">Calibração: 850 + 2420 + 730 = 4000; pneu 620, arco de raio 360, soleira 225, cintura 910.</text>
-<text x="150" y="878" class="sub">Teto em duas faces entre as abas: bordas em 1390 e pico em 1420 no meio da cabine (z -319); rampas até 1335; para-brisa a 40° do chão.</text>
+<text x="150" y="878" class="sub">Teto em duas faces entre as abas: bordas em 1390 e pico em 1420 no meio da cabine (z -337); rampas até 1335; para-brisa a 38° do chão.</text>
 </svg>

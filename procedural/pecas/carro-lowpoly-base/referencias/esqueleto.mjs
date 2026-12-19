@@ -26,7 +26,7 @@ export const M = {
   diametroPneu: 620,
   alturaDaCintura: 910, // base das janelas laterais
   picoDoTeto: 30, // acima das bordas do para-brisa e do vidro traseiro
-  inclinacaoDoParaBrisa: 40, // graus, em relação ao chão
+  inclinacaoDoParaBrisa: 38, // graus, em relação ao chão (era 40; a pessoa mudou ao aprovar a prancha, 2026-12-19)
   /* não fixadas pela pessoa: lidas na imagem (caráter) ou do padrão da revisão do motor */
   larguraPneu: 205, // padrão da revisão, 0,33 do diâmetro
   recuoDaRoda: 20, // padrão da revisão: a face de fora do pneu 20 mm para dentro da lataria
@@ -59,7 +59,8 @@ export const raioDoOmbro = yTopoDoOmbro - R; // 480
 export const xOmbro = meiaLargura + M.salienciaDoOmbro; // 885
 /* O pé do ombro na lateral: a altura do fundo da porta, a mais baixa em que o arco de raio 480 fica dentro da silhueta
    nas duas pontas (atrás, o fundo do balanço sobe para 272 mm na ponta do ombro). */
-export const Y_PE_DO_OMBRO = 290;
+export const yFundoDaPorta = 290;
+export const Y_PE_DO_OMBRO = yFundoDaPorta;
 
 /* ------------------------------------------------------------ pontos nomeados, em [z, y] na lateral */
 /* A estufa sobe em três faces de cada lado: a rampa do vidro (para-brisa ou vidro traseiro), a aba chanfrada do teto e a
@@ -69,7 +70,7 @@ export const Y_PE_DO_OMBRO = 290;
 export const yTopoDosVidros = 1335;
 const tanPB = Math.tan((M.inclinacaoDoParaBrisa * Math.PI) / 180);
 const basePB = [860, 930]; // imagem: o pé do para-brisa no capô
-const topoPB = [Math.round(basePB[0] - (yTopoDosVidros - basePB[1]) / tanPB), yTopoDosVidros]; // rampa a 40° da tabela: z 377
+const topoPB = [Math.round(basePB[0] - (yTopoDosVidros - basePB[1]) / tanPB), yTopoDosVidros]; // rampa a 38° da tabela: z 342
 const baseTampa = [-1410, 990]; // imagem: pé do vidro traseiro, onde a estufa acaba e a tampa do porta-malas começa
 const topoTras = [Math.round(baseTampa[0] + ((yTopoDosVidros - baseTampa[1]) * 383) / 334), yTopoDosVidros]; // rampa da imagem (41°)
 const aba = (p, dzPorDy) => [Math.round(p[0] + (yBordaDoTeto - p[1]) * dzPorDy), yBordaDoTeto];
@@ -150,6 +151,112 @@ export function poligonoRegular([zc, yc], raio, lados) {
 export const espelharX = (pts) => pts.map((p) => [-p[0], ...p.slice(1)]);
 export const mil = (v) => Math.round(v).toLocaleString('pt-BR');
 
+/* ------------------------------------------------------------ portas e a restrição do ombro do arco */
+/* As portas, por sulco, em [z, y] na lateral (imagem). A borda de trás da porta traseira contorna o arco a 40 mm dele
+   (raio 400), da coluna C até o fundo da porta; a dianteira começa em z 745, atrás do arco dianteiro. */
+function bordaDaPortaEmVoltaDoArco() {
+  const raio = M.raioDoArco + 40;
+  const pts = [];
+  for (let y = 544; y >= yFundoDaPorta; y -= 254 / 8) pts.push([Number((zT + dz(raio, y)).toFixed(2)), Number(y.toFixed(2))]);
+  return pts;
+}
+export const PORTAS = {
+  dianteira: [[745, yFundoDaPorta], [745, 960], [Math.round(zNoParaBrisa(1345) - 140), 1345], [-250, 1345], [-250, yFundoDaPorta]],
+  traseira: [[-250, 1345], [-840, 1335], [-1105, 935], [-1100, 745], ...bordaDaPortaEmVoltaDoArco(), [-250, yFundoDaPorta]],
+};
+
+/* Restrições nomeadas que o motor do plano 2 cumpre ao gerar a peça. `ombroForaDaPorta`: o ombro do arco é chapa do
+   para-lama, e a porta abre; então o ombro lê a posição da porta vizinha e nunca chega a menos de `folga` mm dela. Onde o
+   raio do ombro passaria da porta, o contorno do ombro segue a linha da porta, afastado da folga; no resto, é o arco de
+   raio `raioDoOmbro`. `regiaoDoOmbro` é a conta, e o carregamento deste módulo recusa a região que fura a folga. */
+export const RESTRICOES = {
+  ombroForaDaPorta: {
+    folga: 20,
+    portaDoArco: { dianteiro: 'dianteira', traseiro: 'traseira' },
+    regra: 'o ombro do arco lê a posição da porta vizinha e nunca chega a menos de folga mm dela',
+  },
+};
+
+function dentroDoPoligono([z, y], pol) {
+  let dentro = false;
+  for (let i = 0, j = pol.length - 1; i < pol.length; j = i, i += 1) {
+    const [zi, yi] = pol[i];
+    const [zj, yj] = pol[j];
+    if (yi > y !== yj > y && z < ((zj - zi) * (y - yi)) / (yj - yi) + zi) dentro = !dentro;
+  }
+  return dentro;
+}
+/* distância de um ponto à região da porta (zero dentro dela) */
+export function distanciaAPorta(p, pol) {
+  if (dentroDoPoligono(p, pol)) return 0;
+  let melhor = Infinity;
+  for (let i = 0; i < pol.length; i += 1) {
+    const a = pol[i];
+    const b = pol[(i + 1) % pol.length];
+    const ab = [b[0] - a[0], b[1] - a[1]];
+    const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * ab[0] + (p[1] - a[1]) * ab[1]) / (ab[0] ** 2 + ab[1] ** 2 || 1)));
+    melhor = Math.min(melhor, Math.hypot(p[0] - a[0] - t * ab[0], p[1] - a[1] - t * ab[1]));
+  }
+  return melhor;
+}
+function simplificar(pts, tol) {
+  if (pts.length < 3) return pts;
+  const [a, b] = [pts[0], pts.at(-1)];
+  const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+  let iMax = 0;
+  let dMax = 0;
+  for (let i = 1; i < pts.length - 1; i += 1) {
+    const d = Math.abs((b[0] - a[0]) * (a[1] - pts[i][1]) - (a[0] - pts[i][0]) * (b[1] - a[1])) / L;
+    if (d > dMax) [iMax, dMax] = [i, d];
+  }
+  if (dMax <= tol) return [a, b];
+  return [...simplificar(pts.slice(0, iMax + 1), tol).slice(0, -1), ...simplificar(pts.slice(iMax), tol)];
+}
+/* A região do ombro do arco de centro zc na lateral, de pé a pé (y = Y_PE_DO_OMBRO), de trás para a frente pelo alto: em
+   cada direção a partir do centro da roda, o raio do ombro até onde a porta, mais a folga, deixa. */
+export function regiaoDoOmbro(zc, porta, { folga = RESTRICOES.ombroForaDaPorta.folga, passoGraus = 0.5 } = {}) {
+  const livre = (p) => distanciaAPorta(p, porta) >= folga;
+  const pts = [];
+  for (let g = 190; g >= -10; g -= passoGraus) {
+    const a = (g * Math.PI) / 180;
+    const em = (r) => [zc + r * Math.cos(a), R + r * Math.sin(a)];
+    let r = M.raioDoArco;
+    while (r < raioDoOmbro && livre(em(Math.min(r + 1, raioDoOmbro)))) r = Math.min(r + 1, raioDoOmbro);
+    if (r < raioDoOmbro) { // afina o último milímetro
+      let [ok, nao] = [r, r + 1];
+      for (let k = 0; k < 12; k += 1) { const m = (ok + nao) / 2; if (livre(em(m))) ok = m; else nao = m; }
+      r = ok;
+    }
+    pts.push(em(r));
+  }
+  /* corta nos pés, interpolando onde o contorno cruza y = Y_PE_DO_OMBRO */
+  const corte = [];
+  for (let i = 0; i < pts.length; i += 1) {
+    const [p, q] = [pts[i], pts[i + 1]];
+    if (p[1] >= Y_PE_DO_OMBRO) corte.push(p);
+    if (q && (p[1] - Y_PE_DO_OMBRO) * (q[1] - Y_PE_DO_OMBRO) < 0) {
+      const t = (Y_PE_DO_OMBRO - p[1]) / (q[1] - p[1]);
+      corte.push([p[0] + t * (q[0] - p[0]), Y_PE_DO_OMBRO]);
+    }
+  }
+  const regiao = simplificar(corte, 0.5).map(([z, y]) => [Number(z.toFixed(1)), Number(y.toFixed(1))]);
+  /* a restrição conferida no contorno que sai, vértices e meios de lado, com 0,5 mm do arredondamento */
+  for (let i = 0; i < regiao.length; i += 1) {
+    const amostras = [regiao[i], ...(regiao[i + 1] ? [[(regiao[i][0] + regiao[i + 1][0]) / 2, (regiao[i][1] + regiao[i + 1][1]) / 2]] : [])];
+    for (const p of amostras) {
+      const d = distanciaAPorta(p, porta);
+      if (d < folga - 0.5) throw new Error(`ombroForaDaPorta: o ombro de centro z ${zc} chega a ${d.toFixed(1)} mm da porta em [${p.map((v) => v.toFixed(1))}]; esperado ao menos ${folga} mm. Corrija em regiaoDoOmbro ou nas PORTAS de esqueleto.mjs.`);
+    }
+  }
+  return regiao;
+}
+export const OMBRO = {
+  dianteiro: regiaoDoOmbro(zD, PORTAS[RESTRICOES.ombroForaDaPorta.portaDoArco.dianteiro]),
+  traseiro: regiaoDoOmbro(zT, PORTAS[RESTRICOES.ombroForaDaPorta.portaDoArco.traseiro]),
+};
+/* o intervalo em z de cada região, que a planta usa */
+export const extensaoDoOmbroEmZ = (regiao) => [Math.min(...regiao.map((p) => p[0])), Math.max(...regiao.map((p) => p[0]))];
+
 /* ------------------------------------------------------------ parâmetros do motor, por conta direta */
 /* As razões da tabela da revisão do motor, tiradas dos pontos nomeados, sem nada digitado de novo. */
 export function parametrosDoMotor() {
@@ -175,6 +282,7 @@ export function parametrosDoMotor() {
     afunilamentoDaEstufa: meiaLargura - ESTUFA.xBordaDoTeto,
     salienciaDoOmbro: M.salienciaDoOmbro,
     alturaDoOmbro: M.alturaDoOmbro,
-    extensaoDoOmbro: r3(dz(raioDoOmbro, Y_PE_DO_OMBRO) / M.raioDoArco),
+    extensaoDoOmbro: r3(dz(raioDoOmbro, Y_PE_DO_OMBRO) / M.raioDoArco), // nominal, antes da restrição da porta
+    folgaDoOmbroAPorta: RESTRICOES.ombroForaDaPorta.folga,
   };
 }

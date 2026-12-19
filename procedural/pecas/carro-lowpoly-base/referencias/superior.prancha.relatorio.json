@@ -9,7 +9,7 @@
     "diametroPneu": 620,
     "alturaDaCintura": 910,
     "picoDoTeto": 30,
-    "inclinacaoDoParaBrisa": 40,
+    "inclinacaoDoParaBrisa": 38,
     "larguraPneu": 205,
     "recuoDaRoda": 20,
     "alturaDaSoleira": 225,
@@ -68,11 +68,11 @@
       },
       "paraBrisa": {
         "vista": "planta",
-        "comprimento": 3546.49,
+        "comprimento": 3615.13,
         "retidao": 0.879,
         "concentracao": 0.08,
         "inversoes": 0,
-        "raioMin": 699
+        "raioMin": 703
       },
       "vidroTraseiro": {
         "vista": "planta",
@@ -84,11 +84,11 @@
       },
       "teto": {
         "vista": "planta",
-        "comprimento": 5206,
+        "comprimento": 5136,
         "retidao": 0.884,
         "concentracao": 0.08,
         "inversoes": 0,
-        "raioMin": 920
+        "raioMin": 908
       },
       "arestaDoPico": {
         "vista": "planta",
@@ -154,37 +154,37 @@
         "inversoes": 0,
         "raioMin": 327
       },
-      "ombroDianteiroEsq": {
+      "ombroDianteiro": {
         "vista": "planta",
-        "comprimento": 978.71,
+        "comprimento": 946.66,
         "retidao": 0.92,
-        "concentracao": 0.06,
+        "concentracao": 0.055,
         "inversoes": 0,
-        "raioMin": 1234
+        "raioMin": 977
       },
       "ombroDianteiroDir": {
         "vista": "planta",
-        "comprimento": 978.71,
+        "comprimento": 946.66,
         "retidao": 0.92,
-        "concentracao": 0.06,
+        "concentracao": 0.055,
         "inversoes": 0,
-        "raioMin": 1234
+        "raioMin": 977
       },
-      "ombroTraseiroEsq": {
+      "ombroTraseiro": {
         "vista": "planta",
-        "comprimento": 978.71,
+        "comprimento": 889.58,
         "retidao": 0.92,
-        "concentracao": 0.06,
+        "concentracao": 0.055,
         "inversoes": 0,
-        "raioMin": 1234
+        "raioMin": 568
       },
       "ombroTraseiroDir": {
         "vista": "planta",
-        "comprimento": 978.71,
+        "comprimento": 889.58,
         "retidao": 0.92,
-        "concentracao": 0.06,
+        "concentracao": 0.055,
         "inversoes": 0,
-        "raioMin": 1234
+        "raioMin": 568
       }
     },
     "porLandmark": {

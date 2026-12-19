@@ -14,7 +14,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { examinarDesenho, imprimirRelatorio, prancha } from '../../../../tools/modelar/prancha/prancha.mjs';
 import {
-  ESTUFA, M, P, PARACHOQUE, VIDROS, Y_PE_DO_OMBRO, dz, meiaBitola, meiaLargura, mil, raioDoOmbro, xOmbro, xPneuDentro, xPneuFora,
+  ESTUFA, M, OMBRO, P, PARACHOQUE, RESTRICOES, VIDROS, extensaoDoOmbroEmZ, meiaBitola, meiaLargura, mil, xOmbro, xPneuDentro, xPneuFora,
   zD, zFrente, zNoParaBrisa, zNoVidroTraseiro, zT, zTras,
 } from './esqueleto.mjs';
 
@@ -36,9 +36,13 @@ const zVTate = Math.round(zNoVidroTraseiro(vt.yAte) * 10) / 10;
 
 /* pneu visto de cima, oculto sob a lataria */
 const pneu = (zc, s) => [[zc - M.diametroPneu / 2, s * xPneuDentro], [zc + M.diametroPneu / 2, s * xPneuDentro], [zc + M.diametroPneu / 2, s * xPneuFora], [zc - M.diametroPneu / 2, s * xPneuFora]];
-/* região do ombro: das pontas do ombro na lateral (raio 480 no pé de 290) até a saliência de 60 sobre o arco */
-const meiaExtensao = Math.round(dz(raioDoOmbro, Y_PE_DO_OMBRO) * 10) / 10;
-const ombro = (zc, s) => [[zc - meiaExtensao, s * meiaLargura], [zc - M.raioDoArco + 60, s * xOmbro], [zc + M.raioDoArco - 60, s * xOmbro], [zc + meiaExtensao, s * meiaLargura]];
+/* região do ombro: em z, o mesmo intervalo da região na lateral (raio 480, aparado a 20 mm das portas pela restrição
+   ombroForaDaPorta), e a saliência de 60 sobre o arco */
+const ombro = (regiao, zc, s) => {
+  const [zDe, zAte] = extensaoDoOmbroEmZ(regiao);
+  return [[zDe, s * meiaLargura], [zc - M.raioDoArco + 60, s * xOmbro], [zc + M.raioDoArco - 60, s * xOmbro], [zAte, s * meiaLargura]];
+};
+const [zOmbroDde, zOmbroDate] = extensaoDoOmbroEmZ(OMBRO.dianteiro);
 const motivoOmbro = 'é a região reservada ao ombro do arco, que no motor passa do plano da lataria (x 825); o carro de base não tem ombro e a silhueta fica em 825';
 
 const ESCALA = 0.3;
@@ -89,11 +93,12 @@ export const ESPEC = {
     { vista: 'planta', classe: 'oculta', nome: 'pneuDianteiroDir', tipo: 'poli', fechado: true, pts: pneu(zD, -1) },
     { vista: 'planta', classe: 'oculta', nome: 'pneuTraseiroEsq', tipo: 'poli', fechado: true, pts: pneu(zT, 1) },
     { vista: 'planta', classe: 'oculta', nome: 'pneuTraseiroDir', tipo: 'poli', fechado: true, pts: pneu(zT, -1) },
-    /* 5. escolha no motor: a região do ombro, fora da silhueta por definição */
-    { vista: 'planta', classe: 'oculta', nome: 'ombroDianteiroEsq', tipo: 'poli', pts: ombro(zD, 1), foraDoContorno: true, motivoForaDoContorno: motivoOmbro, foraDaSobreposicao: true, motivoForaDaSobreposicao: motivoOmbro },
-    { vista: 'planta', classe: 'oculta', nome: 'ombroDianteiroDir', tipo: 'poli', pts: ombro(zD, -1), foraDoContorno: true, motivoForaDoContorno: motivoOmbro, foraDaSobreposicao: true, motivoForaDaSobreposicao: motivoOmbro },
-    { vista: 'planta', classe: 'oculta', nome: 'ombroTraseiroEsq', tipo: 'poli', pts: ombro(zT, 1), foraDoContorno: true, motivoForaDoContorno: motivoOmbro, foraDaSobreposicao: true, motivoForaDaSobreposicao: motivoOmbro },
-    { vista: 'planta', classe: 'oculta', nome: 'ombroTraseiroDir', tipo: 'poli', pts: ombro(zT, -1), foraDoContorno: true, motivoForaDoContorno: motivoOmbro, foraDaSobreposicao: true, motivoForaDaSobreposicao: motivoOmbro },
+    /* 5. escolha no motor: a região do ombro, fora da silhueta por definição. O lado esquerdo (x > 0) leva o mesmo nome
+       da camada da lateral, para prancha:coerencia comparar o intervalo em z das duas folhas. */
+    { vista: 'planta', classe: 'oculta', nome: 'ombroDianteiro', tipo: 'poli', pts: ombro(OMBRO.dianteiro, zD, 1), foraDoContorno: true, motivoForaDoContorno: motivoOmbro, foraDaSobreposicao: true, motivoForaDaSobreposicao: motivoOmbro },
+    { vista: 'planta', classe: 'oculta', nome: 'ombroDianteiroDir', tipo: 'poli', pts: ombro(OMBRO.dianteiro, zD, -1), foraDoContorno: true, motivoForaDoContorno: motivoOmbro, foraDaSobreposicao: true, motivoForaDaSobreposicao: motivoOmbro },
+    { vista: 'planta', classe: 'oculta', nome: 'ombroTraseiro', tipo: 'poli', pts: ombro(OMBRO.traseiro, zT, 1), foraDoContorno: true, motivoForaDoContorno: motivoOmbro, foraDaSobreposicao: true, motivoForaDaSobreposicao: motivoOmbro },
+    { vista: 'planta', classe: 'oculta', nome: 'ombroTraseiroDir', tipo: 'poli', pts: ombro(OMBRO.traseiro, zT, -1), foraDoContorno: true, motivoForaDoContorno: motivoOmbro, foraDaSobreposicao: true, motivoForaDaSobreposicao: motivoOmbro },
   ],
   landmarks: [
     { id: 'pontaDianteira', vista: 'planta', em: [zFrente, 0], sobre: 'frente', rotuloEm: [1700, -400], rotuloAncora: 'end' },
@@ -124,7 +129,7 @@ export const ESPEC = {
       ['#b3593d', 'tracejado laranja: cintura, a base da estufa'],
       ['#8a94a2', 'tracejado cinza: pneus sob a lataria e região do ombro do arco, fora da silhueta (o carro de base não tem ombro)'],
     ],
-    notas: [`Ombro: saliência ${M.salienciaDoOmbro}, de z ${mil(zD - meiaExtensao)} a ${mil(zD + meiaExtensao)} na frente; aparado pela frente da planta, que afunila a partir de z 1.600.`],
+    notas: [`Ombro: saliência ${M.salienciaDoOmbro}, de z ${mil(zOmbroDde)} a ${mil(zOmbroDate)} na frente, a ${RESTRICOES.ombroForaDaPorta.folga} mm das portas; aparado pela frente da planta, que afunila a partir de z 1.600.`],
   },
 };
 
