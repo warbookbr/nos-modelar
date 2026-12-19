@@ -83,6 +83,15 @@ export function extensoesDasFamilias(familias) {
 }
 
 /**
+ * Só as extensões que as famílias trazem, sem as nativas, conferidas como em `extensoesDasFamilias`. O registro da receita de peça
+ * (`REGISTRO_DA_RECEITA`, src/autoria/executar-receita.js) as soma às dele, para que a peça que chama uma família com operação própria
+ * rode na bancada, nas variantes, no `descrever` e na `guarda:acervo`, que usam esse registro.
+ */
+export function extensoesTrazidasPelasFamilias(familias = FAMILIAS) {
+  return extensoesDasFamilias(familias).slice(EXTENSOES_NATIVAS.length);
+}
+
+/**
  * Monta os registros de uma lista de famílias carregadas por `definirFamilia`. Devolve `{ familias, obter,
  * registroOperacoes, registroComposicoes }`; `obter(id)` devolve a família ou lança `ErroFamilia` dizendo as que
  * existem. Recusa lista vazia e id de família repetido; composição repetida é recusada por `criarRegistroComposicoes`.

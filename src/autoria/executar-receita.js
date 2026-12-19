@@ -16,18 +16,25 @@ import { MANIFESTO as MANIFESTO_BARRAS } from '../../procedural/extensoes/estrut
 import { implementar as implementarBarras } from '../../procedural/extensoes/estrutura-de-barras/implementacao.js';
 import { MANIFESTO as MANIFESTO_CASCA } from '../../procedural/extensoes/casca/manifesto.js';
 import { implementar as implementarCasca } from '../../procedural/extensoes/casca/implementacao.js';
+import { extensoesTrazidasPelasFamilias } from '../../procedural/familias/index.js';
 import { normalizarIntencaoPeca } from './intencao-peca.js';
 
 /* O registro de operações da receita de peça: as operações do núcleo e a `estruturaDeBarras`, o tubo entre dois pontos. A estrutura de
    barras só carregava no registro com extensões das famílias, e a receita comum montava cada tubo como um loft de duas seções com o polo
    escrito à mão. A operação fecha as pontas do tubo por conta própria. A `casca`, a parede de espessura constante de um sólido com as
    faces abertas escolhidas, estava no mesmo caso até 2026-11-22: só as famílias a tinham, e a bacia e o tubo oco de uma receita comum
-   não tinham como sair fechados. Quem passa `registroOperacoes` escolhe o seu. */
+   não tinham como sair fechados. As operações que as famílias trazem (`definirFamilia({ extensoes })`, como a `carroLowpoly`) entram
+   depois, desde 2026-12-19: só o registro das famílias as tinha, e a peça que chama uma delas falhava na bancada, nas variantes, no
+   `descrever` e na `guarda:acervo` com "operação desconhecida". O import das famílias não fecha ciclo na carga: o índice das famílias
+   não puxa o executor, e só o cabo na montagem (`procedural/familias/cabo/montagem.js`), fora do índice, o importa. O teste
+   `executar-receita.test.mjs` importa o índice antes do executor, e um ciclo novo nele falharia a carga, e roda toda família com
+   extensão por este registro. Quem passa `registroOperacoes` escolhe o seu. */
 export const REGISTRO_DA_RECEITA = criarRegistroComExtensoes({
   registroBase: REGISTRO_OPERACOES,
   extensoes: [
     Object.freeze({ manifesto: MANIFESTO_BARRAS, implementacao: implementarBarras }),
     Object.freeze({ manifesto: MANIFESTO_CASCA, implementacao: implementarCasca }),
+    ...extensoesTrazidasPelasFamilias(),
   ],
 });
 confiarNaMemoriaDoRegistro(REGISTRO_DA_RECEITA);

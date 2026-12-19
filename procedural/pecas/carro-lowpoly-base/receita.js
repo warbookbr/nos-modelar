@@ -10,9 +10,8 @@
  * expande a chamada e dá material a cada parte. `VARIANTES` são os cinco perfis declarados no contrato, para a pessoa ver o que a
  * família consegue ser.
  *
- * A operação `carroLowpoly` não está no registro de operações da receita comum (`REGISTRO_DA_RECEITA`): a receita executa com o
- * registro das famílias (`criarRegistroDeFamilias().registroOperacoes`), como o teste dela faz. Enquanto o registro da receita não
- * trouxer as operações das famílias, a bancada, as variantes, o `descrever` e a `guarda:acervo` acusam a operação como desconhecida. */
+ * A operação `carroLowpoly` vem da família e está também no registro de operações da receita comum (`REGISTRO_DA_RECEITA`), que
+ * soma as operações das famílias: a bancada, as variantes, o `descrever` e a `guarda:acervo` executam a receita sem registro próprio. */
 import { chamar, criarRegistroDeFamilias } from '../../familias/index.js';
 import { expandirChamadasDeComposicao } from '../../nucleo/composicoes.js';
 

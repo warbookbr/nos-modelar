@@ -1,5 +1,5 @@
 /* A receita do carro low poly de base: o PLANO passa pela normalização com a família, as VARIANTES são os cinco perfis do contrato
-   da família, nem mais nem menos, e cada variante, executada com o registro das famílias, sai sem órfão, com toda face na carroceria
+   da família, nem mais nem menos, e cada variante, executada pelo registro da receita (o da bancada e da guarda do acervo), sai sem órfão, com toda face na carroceria
    ou nas rodas, cada parte fechada (toda aresta em duas faces), e a variante base é a receita sem troca e o sólido da família.
  * ---
  * defeito: VARIANTES sem um perfil do contrato ou com perfil que o contrato não tem, PLANO recusado, variante com órfão, face sem
@@ -14,11 +14,9 @@ import { describe, expect, it } from 'vitest';
 import { executarReceita } from '../../../src/autoria/executar-receita.js';
 import { normalizarPlanoDeModelagem } from '../../../src/autoria/plano-de-modelagem.js';
 import { aplicarTrocas, lerVariantes, receitaComTabela } from '../../../modulos/esboco-nucleo/src/variantes.js';
-import { criarRegistroDeFamilias } from '../../familias/index.js';
 import { CONTRATO_LIDO, carroLowpoly } from '../../familias/carro-lowpoly/index.js';
 import * as modulo from './receita.js';
 
-const registroOperacoes = criarRegistroDeFamilias().registroOperacoes;
 const receita = modulo.default;
 
 /* Os perfis do contrato que faltam nas variantes e os das variantes que o contrato não tem. */
@@ -58,10 +56,10 @@ describe('a receita carro-lowpoly-base', () => {
     expect(perfisForaDoContrato(plantadas, perfis)).toEqual({ faltam: ['alto'], sobram: ['perua'] });
   });
 
-  it('cada variante, com o registro das famílias, sai sem órfão, com toda face numa parte e cada parte fechada', () => {
+  it('cada variante, pelo registro da receita, sai sem órfão, com toda face numa parte e cada parte fechada', () => {
     for (const v of lerVariantes(modulo)) {
       const copia = receitaComTabela(receita, aplicarTrocas(receita.PARAMS, v.tabela));
-      const { neutro } = executarReceita(copia, { registroOperacoes });
+      const { neutro } = executarReceita(copia);
       expect(neutro.orfaos ?? [], v.nome).toEqual([]);
       const faces = [...neutro.F.values()];
       expect(faces.filter((f) => f.parte !== 'carroceria' && f.parte !== 'rodas'), v.nome).toEqual([]);
@@ -71,7 +69,7 @@ describe('a receita carro-lowpoly-base', () => {
   });
 
   it('a receita sem troca é o sólido de base da família, com o número de triângulos dele', () => {
-    const { neutro } = executarReceita(receita, { registroOperacoes });
+    const { neutro } = executarReceita(receita);
     const s = carroLowpoly();
     const rodas = Object.values(s.rodas).reduce((soma, r) => soma + r.numeroDeTriangulos, 0);
     expect(neutro.F.size).toBe(s.carroceria.numeroDeTriangulos + rodas);
