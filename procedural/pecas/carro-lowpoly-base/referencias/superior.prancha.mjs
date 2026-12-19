@@ -36,7 +36,7 @@ const zVTate = Math.round(zNoVidroTraseiro(vt.yAte) * 10) / 10;
 
 /* pneu visto de cima, oculto sob a lataria */
 const pneu = (zc, s) => [[zc - M.diametroPneu / 2, s * xPneuDentro], [zc + M.diametroPneu / 2, s * xPneuDentro], [zc + M.diametroPneu / 2, s * xPneuFora], [zc - M.diametroPneu / 2, s * xPneuFora]];
-/* região do ombro: em z, o mesmo intervalo da região na lateral (raio 480, aparado a 20 mm das portas pela restrição
+/* região do ombro: em z, o mesmo intervalo da região na lateral (raio do ombro de 440, aparado a 20 mm das portas pela restrição
    ombroForaDaPorta), e a saliência de 60 sobre o arco */
 const ombro = (regiao, zc, s) => {
   const [zDe, zAte] = extensaoDoOmbroEmZ(regiao);
@@ -68,7 +68,7 @@ export const ESPEC = {
     ],
     incertezas: [
       { id: 'cantos', sobre: 'afunilamento da frente (700 na ponta) e da traseira (720)', fonte: 'carater', efeito: 'diagnostico', motivo: 'lidos a olho na imagem de três quartos, que tem perspectiva' },
-      { id: 'ombro', sobre: 'saliência de 60 e extensão de 1,33 raio do arco da região do ombro', fonte: 'tabela', efeito: 'diagnostico', motivo: 'padrões da revisão do motor; só marcam onde o ombro entra' },
+      { id: 'ombro', sobre: 'saliência de 60 e raio do ombro de 440 (altura de 1/3 do arco à cintura)', fonte: 'tabela', efeito: 'diagnostico', motivo: 'saliência do padrão da revisão do motor; altura reduzida de 0,5 para 1/3 em 2026-12-19 a pedido da pessoa; só marcam onde o ombro entra' },
     ],
   },
   camadas: [

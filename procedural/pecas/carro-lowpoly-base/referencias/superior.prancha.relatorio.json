@@ -15,7 +15,7 @@
     "alturaDaSoleira": 225,
     "raioDoArco": 360,
     "salienciaDoOmbro": 60,
-    "alturaDoOmbro": 0.5
+    "alturaDoOmbro": 0.3333333333333333
   },
   "relatorio": {
     "porVista": {
@@ -156,35 +156,35 @@
       },
       "ombroDianteiro": {
         "vista": "planta",
-        "comprimento": 946.66,
+        "comprimento": 904.63,
         "retidao": 0.92,
-        "concentracao": 0.055,
+        "concentracao": 0.06,
         "inversoes": 0,
-        "raioMin": 977
+        "raioMin": 942
       },
       "ombroDianteiroDir": {
         "vista": "planta",
-        "comprimento": 946.66,
+        "comprimento": 904.63,
         "retidao": 0.92,
-        "concentracao": 0.055,
+        "concentracao": 0.06,
         "inversoes": 0,
-        "raioMin": 977
+        "raioMin": 942
       },
       "ombroTraseiro": {
         "vista": "planta",
-        "comprimento": 979.47,
+        "comprimento": 904.63,
         "retidao": 0.92,
         "concentracao": 0.06,
         "inversoes": 0,
-        "raioMin": 1237
+        "raioMin": 942
       },
       "ombroTraseiroDir": {
         "vista": "planta",
-        "comprimento": 979.47,
+        "comprimento": 904.63,
         "retidao": 0.92,
         "concentracao": 0.06,
         "inversoes": 0,
-        "raioMin": 1237
+        "raioMin": 942
       }
     },
     "porLandmark": {
