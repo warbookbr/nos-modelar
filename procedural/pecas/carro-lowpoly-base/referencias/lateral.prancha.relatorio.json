@@ -92,11 +92,11 @@
       },
       "janelaDianteira": {
         "vista": "lateral",
-        "comprimento": 2352.92,
-        "retidao": 0.884,
-        "concentracao": 0.08,
+        "comprimento": 2368.36,
+        "retidao": 0.874,
+        "concentracao": 0.085,
         "inversoes": 0,
-        "raioMin": 283
+        "raioMin": 276
       },
       "janelaTraseira": {
         "vista": "lateral",
@@ -104,7 +104,7 @@
         "retidao": 0.879,
         "concentracao": 0.08,
         "inversoes": 0,
-        "raioMin": 349
+        "raioMin": 346
       },
       "portaDianteira": {
         "vista": "lateral",

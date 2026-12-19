@@ -180,21 +180,67 @@ export const PORTAS = {
   traseira: [[zColunaB, yAltoDaPorta], CANTO_DE_CIMA_DA_PORTA_TRASEIRA, CANTO_DE_BAIXO_DA_PORTA_TRASEIRA, [zColunaB, yFundoDaPorta]],
 };
 
-/* Janelas laterais, pela borda de fora. A borda de cima das duas é uma reta só, paralela ao chão, 40 mm abaixo do alto
-   das portas: a moldura acima do vidro tem 40 mm em todo o comprimento, a mesma largura da moldura nas colunas B (de -210
-   e -290 da imagem até a coluna em -250) e na borda de trás da porta traseira, que a janela acompanha a 40 mm. Na frente,
-   a janela segue paralela ao para-brisa, 185 mm atrás dele, como na imagem. Embaixo, a cintura. */
+/* Janelas laterais, pela borda de fora. A regra, para o motor do plano 2: a janela sai da porta por deslocamento. O
+   contorno da janela é o contorno da porta acima da cintura deslocado para dentro pela mesma distância em todos os lados
+   (`MOLDURA_DA_JANELA`, medida na perpendicular de cada lado), com os cantos onde as linhas deslocadas se cruzam; embaixo,
+   a janela encosta na cintura onde a linha deslocada a cruza. Assim a moldura tem a mesma largura em volta de toda a
+   janela, e a borda de cima das duas janelas fica numa reta só, 40 mm abaixo do alto reto das portas. */
 export const MOLDURA_DA_JANELA = 40;
 export const yTopoDasJanelas = yAltoDaPorta - MOLDURA_DA_JANELA; // 1305
-const zColunaA = (y) => Math.round(zNoParaBrisa(y) - 185);
-/* z da borda de trás da porta traseira na altura y, e o da janela, 40 mm para dentro, medidos na perpendicular */
-const zBordaDeTras = (y) => CANTO_DE_BAIXO_DA_PORTA_TRASEIRA[0] + ((CANTO_DE_CIMA_DA_PORTA_TRASEIRA[0] - CANTO_DE_BAIXO_DA_PORTA_TRASEIRA[0]) * (y - yFundoDaPorta)) / (yAltoDaPorta - yFundoDaPorta);
-const inclinacaoDaBordaDeTras = (CANTO_DE_CIMA_DA_PORTA_TRASEIRA[0] - CANTO_DE_BAIXO_DA_PORTA_TRASEIRA[0]) / (yAltoDaPorta - yFundoDaPorta);
-const zJanelaDeTras = (y) => Math.round((zBordaDeTras(y) + MOLDURA_DA_JANELA * Math.hypot(1, inclinacaoDaBordaDeTras)) * 10) / 10;
-export const JANELAS = {
-  dianteira: [[zColunaA(M.alturaDaCintura), M.alturaDaCintura], [zColunaA(yTopoDasJanelas), yTopoDasJanelas], [zColunaB + MOLDURA_DA_JANELA, yTopoDasJanelas], [zColunaB + MOLDURA_DA_JANELA, M.alturaDaCintura]],
-  traseira: [[zColunaB - MOLDURA_DA_JANELA, M.alturaDaCintura], [zColunaB - MOLDURA_DA_JANELA, yTopoDasJanelas], [zJanelaDeTras(yTopoDasJanelas), yTopoDasJanelas], [zJanelaDeTras(M.alturaDaCintura), M.alturaDaCintura]],
-};
+
+/* corta um polígono pelo semiplano a·p ≥ c (Sutherland–Hodgman) */
+function cortarPorSemiplano(pol, [az, ay], c) {
+  const dentro = (p) => az * p[0] + ay * p[1] >= c - 1e-9;
+  const saida = [];
+  for (let i = 0; i < pol.length; i += 1) {
+    const p = pol[i];
+    const q = pol[(i + 1) % pol.length];
+    if (dentro(p)) saida.push(p);
+    if (dentro(p) !== dentro(q)) {
+      const t = (c - az * p[0] - ay * p[1]) / (az * (q[0] - p[0]) + ay * (q[1] - p[1]));
+      saida.push([p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])]);
+    }
+  }
+  return saida;
+}
+const area2 = (pol) => pol.reduce((s, p, i) => { const q = pol[(i + 1) % pol.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0);
+/* A janela de uma porta (polígono em [z, y]; a parte acima da cintura precisa ser convexa). */
+export function janelaDaPorta(porta, { moldura = MOLDURA_DA_JANELA, yCintura = M.alturaDaCintura } = {}) {
+  const acima = cortarPorSemiplano(porta, [0, 1], yCintura);
+  const sentido = Math.sign(area2(acima)); // +1 anti-horário: o lado de dentro fica à esquerda de cada lado
+  let janela = acima;
+  for (let i = 0; i < acima.length; i += 1) {
+    const p = acima[i];
+    const q = acima[(i + 1) % acima.length];
+    if (Math.abs(p[1] - yCintura) < 1e-6 && Math.abs(q[1] - yCintura) < 1e-6) continue; // o corte da cintura não se desloca
+    const L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    if (L < 1e-6) continue;
+    const n = [(-sentido * (q[1] - p[1])) / L, (sentido * (q[0] - p[0])) / L]; // normal para dentro
+    janela = cortarPorSemiplano(janela, n, n[0] * p[0] + n[1] * p[1] + moldura);
+  }
+  /* tira vértices repetidos e colineares que o corte deixa */
+  const limpa = [];
+  for (const v of janela.map(([z, y]) => [Number(z.toFixed(1)), Number(y.toFixed(1))])) {
+    if (!limpa.length || Math.hypot(v[0] - limpa.at(-1)[0], v[1] - limpa.at(-1)[1]) > 0.05) limpa.push(v);
+  }
+  if (limpa.length > 1 && Math.hypot(limpa[0][0] - limpa.at(-1)[0], limpa[0][1] - limpa.at(-1)[1]) <= 0.05) limpa.pop();
+  return limpa.filter((v, i) => {
+    const a = limpa[(i - 1 + limpa.length) % limpa.length];
+    const b = limpa[(i + 1) % limpa.length];
+    return Math.abs((v[0] - a[0]) * (b[1] - a[1]) - (v[1] - a[1]) * (b[0] - a[0])) > 1e-3 * Math.hypot(b[0] - a[0], b[1] - a[1]); // desvio maior que 0,001 mm
+  });
+}
+/* a largura da moldura em cada lado da janela: a distância, na perpendicular, do meio de cada lado à borda da porta */
+export function moldurasDaJanela(janela, porta, { yCintura = M.alturaDaCintura } = {}) {
+  const dist = (p, a, b) => { const ab = [b[0] - a[0], b[1] - a[1]]; const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * ab[0] + (p[1] - a[1]) * ab[1]) / (ab[0] ** 2 + ab[1] ** 2))); return Math.hypot(p[0] - a[0] - t * ab[0], p[1] - a[1] - t * ab[1]); };
+  return janela.map((p, i) => {
+    const q = janela[(i + 1) % janela.length];
+    if (Math.abs(p[1] - yCintura) < 0.1 && Math.abs(q[1] - yCintura) < 0.1) return null;
+    const m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+    return { de: p, ate: q, moldura: Number(Math.min(...porta.map((a, k) => dist(m, a, porta[(k + 1) % porta.length]))).toFixed(1)) };
+  }).filter(Boolean);
+}
+export const JANELAS = { dianteira: janelaDaPorta(PORTAS.dianteira), traseira: janelaDaPorta(PORTAS.traseira) };
 
 /* Restrições nomeadas que o motor do plano 2 cumpre ao gerar a peça. `ombroForaDaPorta`: o ombro do arco é chapa do
    para-lama, e a porta abre; então o ombro lê a posição da porta vizinha e nunca chega a menos de `folga` mm dela. Onde o
