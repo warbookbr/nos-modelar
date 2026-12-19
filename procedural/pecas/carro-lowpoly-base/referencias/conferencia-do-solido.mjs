@@ -19,6 +19,9 @@
  *     comum com a carroceria;
  *   - as faces planas da carroceria mais estreitas que 60 mm (`facesEstreitas`), cada uma com o trecho de contorno de folha que a
  *     explica ou como degrau que nenhuma folha pede;
+ *   - o arco de cada roda como a vista de lado o mostra (`arcoNaVistaDeLado`): a borda entre o bolsão da roda, que a receita pinta de
+ *     escuro, e a lataria voltada para quem olha a folha lateral, contra o trecho do arco de mesmo eixo na folha, com a largura e o
+ *     alto sobre o pneu de cada um; a sombra sem as caixas de roda, que a folha mede acima, não é o que a vista mostra;
  *   - os triângulos, o fechamento da união e a impressão da malha.
  * A planta da folha de cima está em [z, x]; a sombra do sólido nela, em [x, z], e é trocada. */
 import { solidoDoCarro } from '../../../familias/carro-lowpoly/solido.js';
@@ -27,6 +30,7 @@ import {
   LIMITES, amostrar, desvioEntreLinhas, distanciaALinha, fidelidadeDasVistas, linhaDaCamada,
 } from '../../../../tools/modelar/prancha/prancha-contra-contornos.mjs';
 import { contornosDaFamilia } from '../../../familias/carro-lowpoly/contornos.js';
+import { bolsoesDasRodas, noBolsao } from '../../../familias/carro-lowpoly/camadas.js';
 import { parametrosDoCarroDeBase } from './contornos-da-familia.mjs';
 import { ESPEC as LATERAL } from './lateral.prancha.mjs';
 import { ESPEC as FRONTAL } from './frontal.prancha.mjs';
@@ -301,6 +305,55 @@ export function conferenciaDosVidros(s) {
   }
 }
 
+/* ------------------------------------------------------------ o arco na vista de lado */
+/* o trecho de arco da folha lateral de cada bolsão da família, na ordem de `bolsoesDasRodas` */
+const ARCO_DO_BOLSAO = Object.freeze({ bolsaoDianteiro: 'arcoDianteiro', bolsaoTraseiro: 'arcoTraseiro' });
+/* quem olha a folha lateral fica em -x (a vista esquerda da bancada, `CRITICA.referencias` da receita): vê a face cuja normal tem x
+   abaixo disto, também o chanfro de baixo do corpo, que olha mais para o chão que para o lado (no perfil baixo, o pé do arco da
+   frente fica nele); o fundo, de normal sem x, não */
+const VOLTADA_PARA_A_FOLHA = -0.01;
+
+/** O arco de cada roda como a vista de lado o mostra: as arestas entre uma face do bolsão (`bolsoesDasRodas`, as faces que a receita
+    pinta de escuro) e uma face da lataria voltada para quem olha a folha lateral, em [z, y], contra o trecho do arco de mesmo eixo na
+    folha (`trechos`, os da folha lateral; para outros parâmetros, os dos contornos da família). A sombra da carroceria mede o arco sem
+    as caixas de roda, uma sombra que nenhuma vista mostra, porque a caixa enche o meio do carro; aqui se mede a linha que a vista
+    mostra. Devolve `{ ok, arcos: { <trecho>: { arestas, desvio, em, linha, largura, larguraNaFolha, alto, altoNaFolha, ok } } }`,
+    com `alto` o y mais alto do arco e `largura` a extensão em z, em mm; sem aresta, o arco não aparece de lado e reprova. */
+export function arcoNaVistaDeLado(s, { trechos = trechosDaFolha(LATERAL), limite = LIMITES.trecho } = {}) {
+  const { vertices: V, triangulos: T } = s.carroceria;
+  const bolsoes = bolsoesDasRodas(s.esqueleto.A);
+  const centro = (t) => [0, 1, 2].map((e) => (V[t[0]][e] + V[t[1]][e] + V[t[2]][e]) / 3);
+  const normal = (t) => unitario(vetorial(menos(V[t[1]], V[t[0]]), menos(V[t[2]], V[t[0]])));
+  const doBolsao = T.map((t) => bolsoes.findIndex((b) => noBolsao(centro(t), [b])));
+  const voltada = T.map((t) => normal(t)[0] < VOLTADA_PARA_A_FOLHA);
+  const vizinho = new Map();
+  T.forEach((t, k) => t.forEach((a, i) => vizinho.set(`${a},${t[(i + 1) % 3]}`, k)));
+  const segmentos = bolsoes.map(() => []);
+  T.forEach((t, k) => {
+    if (doBolsao[k] < 0) return;
+    t.forEach((a, i) => {
+      const b = t[(i + 1) % 3];
+      const outro = vizinho.get(`${b},${a}`);
+      if (outro === undefined || doBolsao[outro] >= 0 || !voltada[outro]) return;
+      segmentos[doBolsao[k]].push([[V[a][2], V[a][1]], [V[b][2], V[b][1]]]);
+    });
+  });
+  const extensao = (pts) => {
+    const zs = pts.map((p) => p[0]);
+    return { largura: Number((Math.max(...zs) - Math.min(...zs)).toFixed(2)), alto: Number(Math.max(...pts.map((p) => p[1])).toFixed(2)) };
+  };
+  const arcos = Object.fromEntries(bolsoes.map(({ nome }, i) => {
+    const trecho = ARCO_DO_BOLSAO[nome];
+    const linha = trechos[trecho];
+    const folha = extensao(linha);
+    if (!segmentos[i].length) return [trecho, { arestas: 0, desvio: null, ok: false, larguraNaFolha: folha.largura, altoNaFolha: folha.alto }];
+    const r = desvioContraSegmentos(linha, segmentos[i]);
+    const modelo = extensao(segmentos[i].flat());
+    return [trecho, { arestas: segmentos[i].length, ...r, ...modelo, larguraNaFolha: folha.largura, altoNaFolha: folha.alto, ok: r.desvio <= limite }];
+  }));
+  return { ok: Object.values(arcos).every((a) => a.ok), arcos };
+}
+
 export function conferencia(parametros = parametrosDoCarroDeBase(), { vidro } = {}) {
   const s = solidoDoCarro(parametros, vidro ? { vidro } : {});
   const porCamada = Object.fromEntries(Object.entries(s.camadas).map(([nome, solido]) => [nome, {
@@ -326,6 +379,7 @@ export function conferencia(parametros = parametrosDoCarroDeBase(), { vidro } = 
     linhasDeDentro: linhasDeDentro(s.carroceria),
     facesEstreitas: facesEstreitas(s.carroceria),
     vidros: conferenciaDosVidros(s),
+    arcoDeLado: arcoNaVistaDeLado(s),
   };
 }
 
@@ -347,6 +401,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       console.log(`vidro ${nome}: ${v.triangulos} triângulos, fechado ${v.fechado}, volume comum com a carroceria ${v.volumeComum} mm³; contra as folhas ${v.contraAsFolhas.map((c) => `${c.folha}.${c.camada} ${c.desvio} mm (sombra ${c.daSombra})`).join(', ')}${v.moldura ? `; moldura de ${v.moldura.menor} a ${v.moldura.maior} mm (${v.moldura.esperada} ± ${TOLERANCIA_DA_MOLDURA})${v.moldura.ok ? '' : ' FURA'}; contra o contorno da família ${v.doContorno} mm` : ''}`);
     }
     for (const f of r.facesEstreitas) console.log(`face estreita ${f.largura} mm (${f.nomes.join(', ')}, y ${f.alturas.join(' a ')}): ${f.trecho ? `trecho ${f.trecho.folha}.${f.trecho.camada}` : 'DEGRAU, nenhuma folha o pede'}`);
+    for (const [trecho, a] of Object.entries(r.arcoDeLado.arcos)) console.log(`arco de lado ${trecho}: ${a.arestas} arestas entre o bolsão e a lataria, ${a.desvio === null ? 'NÃO APARECE' : `${a.desvio} mm do trecho da folha em (${a.em}) da linha ${a.linha === 'prancha' ? 'da prancha' : 'do sólido'}, largura ${a.largura} mm (folha ${a.larguraNaFolha}), alto em y ${a.alto} (folha ${a.altoNaFolha})`}${a.ok ? '' : '  FURA'}`);
     for (const l of r.linhasDeDentro) console.log(`linha ${l.vista}.${l.camada} contra ${l.faces}: ${l.desvio} mm${l.em ? ` em (${l.em}) da linha ${l.linha === 'prancha' ? 'da prancha' : 'do sólido'}` : ''}`);
   }
 }

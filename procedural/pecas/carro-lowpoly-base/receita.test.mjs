@@ -1,9 +1,11 @@
 /* A receita do carro low poly de base: o PLANO passa pela normalização com a família, as VARIANTES são os cinco perfis do contrato
    da família, nem mais nem menos, e cada variante, executada pelo registro da receita (o da bancada e da guarda do acervo), sai sem órfão, com toda face na carroceria,
-   nas rodas ou nos vidros, cada parte fechada (toda aresta em duas faces), e a variante base é a receita sem troca e o sólido da família.
+   nas rodas ou nos vidros, cada parte fechada (toda aresta em duas faces), a variante base é a receita sem troca e o sólido da família, e
+   o bolsão de cada roda (teto, parede do fundo e fundo da caixa) sai no material escuro da receita, e só ele.
  * ---
  * defeito: VARIANTES sem um perfil do contrato ou com perfil que o contrato não tem, PLANO recusado, variante com órfão, face sem
- *   parte ou parte aberta, ou a receita de base diferente do sólido da família
+ *   parte ou parte aberta, a receita de base diferente do sólido da família, ou o bolsão da roda na cor da lataria, que de lado
+ *   esconde o arco (rodada 2 do carro de base)
  * escopo: [procedural/pecas/carro-lowpoly-base/receita.js]
  * camada: rapido
  * teto: 10
@@ -15,6 +17,7 @@ import { executarReceita } from '../../../src/autoria/executar-receita.js';
 import { normalizarPlanoDeModelagem } from '../../../src/autoria/plano-de-modelagem.js';
 import { aplicarTrocas, lerVariantes, receitaComTabela } from '../../../modulos/esboco-nucleo/src/variantes.js';
 import { CONTRATO_LIDO, carroLowpoly } from '../../familias/carro-lowpoly/index.js';
+import { bolsoesDasRodas, noBolsao } from '../../familias/carro-lowpoly/camadas.js';
 import * as modulo from './receita.js';
 
 const receita = modulo.default;
@@ -72,5 +75,27 @@ describe('a receita carro-lowpoly-base', () => {
     const { neutro } = executarReceita(receita);
     const s = carroLowpoly();
     expect(neutro.F.size).toBe(s.numeroDeTriangulos);
+  });
+
+  it('o bolsão de cada roda sai no material escuro da receita, e só ele; sem os passos do bolsão, a carroceria sai inteira na lataria', () => {
+    /* as faces da carroceria, em mm, com o material de cada uma */
+    const daCarroceria = (passos) => {
+      const { neutro } = executarReceita({ ...receita, get PASSOS() { return passos; } });
+      return [...neutro.F.values()].filter((f) => f.parte === 'carroceria').map((f) => ({
+        material: f.material, centro: [0, 1, 2].map((e) => (f.vs.reduce((soma, v) => soma + neutro.V.get(v)[e], 0) / f.vs.length) * 1000),
+      }));
+    };
+    for (const v of lerVariantes(modulo)) {
+      const copia = receitaComTabela(receita, aplicarTrocas(receita.PARAMS, v.tabela));
+      const bolsoes = bolsoesDasRodas(carroLowpoly(v.tabela).esqueleto.A);
+      const faces = daCarroceria(copia.PASSOS);
+      const pintadas = faces.filter((f) => f.material === modulo.MATERIAL_DOS_BOLSOES).length;
+      expect(pintadas, v.nome).toBeGreaterThan(100);
+      for (const f of faces) expect(f.material === modulo.MATERIAL_DOS_BOLSOES, `${v.nome} ${f.centro}`).toBe(noBolsao(f.centro, bolsoes));
+    }
+    expect(modulo.MATERIAIS[modulo.MATERIAL_DOS_BOLSOES]).toBe(modulo.MATERIAIS[modulo.MATERIAL_DA_PARTE.rodas]);
+    /* defeito plantado: a receita sem os passos de material do bolsão */
+    const sem = receita.PASSOS.filter(([op, a]) => !(op === 'material' && a.usa === modulo.MATERIAL_DOS_BOLSOES && a.sel?.onde));
+    expect(daCarroceria(sem).every((f) => f.material === 'lataria')).toBe(true);
   });
 });

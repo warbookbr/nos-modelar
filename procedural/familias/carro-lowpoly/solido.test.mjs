@@ -9,8 +9,9 @@
  * defeito: carroceria da família afastada da prancha aprovada, para-brisa, vidro traseiro ou teto longe das linhas de dentro,
  *   face plana mais estreita que 60 mm que nenhuma folha pede (a prateleira da estufa mais estreita que o pé da seção),
  *   união das camadas aberta, roda fora do centro do esqueleto, orçamento de triângulos furado, malha não determinística,
- *   contrato fora da ficha do motor, arco da roda recortado na largura inteira (o fundo aparece pelo arco) ou pneu que cruza
- *   a carroceria
+ *   contrato fora da ficha do motor, arco da roda recortado na largura inteira (o fundo aparece pelo arco), pneu que cruza
+ *   a carroceria, ou o arco que a vista de lado mostra (a borda do bolsão da roda com a lataria) longe do trecho do arco da folha,
+ *   como o de 735 mm que o crítico leu na rodada 2
  * escopo: [procedural/familias/carro-lowpoly/camadas.js, procedural/familias/carro-lowpoly/solido.js, procedural/familias/carro-lowpoly/contornos.js, procedural/pecas/carro-lowpoly-base/referencias/conferencia-do-solido.mjs, procedural/familias/carro-lowpoly/contrato.js, procedural/familias/carro-lowpoly/familia.json, procedural/familias/carro-lowpoly/index.js]
  * camada: rapido
  * teto: 10
@@ -20,12 +21,12 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ErroChamadaDeFamilia } from '../../../src/autoria/chamar-familia.js';
-import { LIMITES } from '../../../tools/modelar/prancha/prancha-contra-contornos.mjs';
+import { LIMITES, fidelidadeDasVistas } from '../../../tools/modelar/prancha/prancha-contra-contornos.mjs';
 import { parametrosDoCarroDeBase } from '../../pecas/carro-lowpoly-base/referencias/contornos-da-familia.mjs';
-import { LARGURA_MINIMA_DA_FACE, conferenciaDosVidros, facesEstreitas, linhasDeDentro, referenciaDaFamilia, sombraContraAsFolhas } from '../../pecas/carro-lowpoly-base/referencias/conferencia-do-solido.mjs';
+import { LARGURA_MINIMA_DA_FACE, arcoNaVistaDeLado, conferenciaDosVidros, facesEstreitas, linhasDeDentro, referenciaDaFamilia, sombraContraAsFolhas } from '../../pecas/carro-lowpoly-base/referencias/conferencia-do-solido.mjs';
 import { manifoldCarregada } from '../../nucleo/manifold.js';
 import { solidoPelasVistas, sombrasNasVistas } from '../../nucleo/lacos-pelas-vistas.js';
-import { INTERNAS, camadasDaFamilia, folgaDaCaixa, xDentroDoPneu } from './camadas.js';
+import { INTERNAS, bolsoesDasRodas, camadasDaFamilia, folgaDaCaixa, noBolsao, xDentroDoPneu } from './camadas.js';
 import { ESCOLHAS, PARAMETROS } from './contornos.js';
 import { CONTRATO_LIDO, carroLowpoly, parametrosDoCarro } from './index.js';
 import { carroceriaDasVistas } from './solido.js';
@@ -339,5 +340,66 @@ describe('a caixa de roda do carro low poly', () => {
     const rente = manifold({ vertices: roda.vertices.map(([x, y, z]) => [x - folgaDaCaixa(A) + 1, y, z]), triangulos: roda.triangulos });
     expect(volumeComum(carroceria, rente)).toBe(0);
     for (const m of [carroceria, empurrada, rente]) m.delete();
+  });
+});
+
+/* O arco da roda como a vista de lado o mostra: a borda entre o bolsão (as faces que a receita pinta de escuro) e a lataria voltada
+   para a folha lateral. Na rodada 2 a parede do fundo do bolsão tinha a cor da lataria e olhava para o mesmo lado, o arco não se lia,
+   e o crítico leu nele 735 mm de largura; a sombra da carroceria, que mede o arco sem as caixas de roda, não é o que a vista mostra. */
+describe('o arco da roda na vista de lado', () => {
+  const s = carroLowpoly();
+  const BOLSAO = /:lado\.arco(Dianteiro|Traseiro)$|paredeDaCaixa|fundoDaCaixa|baixoDaCaixa/;
+  const centro = (c, t) => [0, 1, 2].map((e) => (c.vertices[t[0]][e] + c.vertices[t[1]][e] + c.vertices[t[2]][e]) / 3);
+
+  it('o bolsão de cada roda é o teto, a parede do fundo e o fundo da caixa, pelo nome das faces, no carro de base e nos cinco perfis', () => {
+    for (const perfil of [null, ...Object.keys(CONTRATO_LIDO.perfis)]) {
+      const sp = carroLowpoly(perfil ? { perfil } : {});
+      const c = sp.carroceria;
+      const bolsoes = bolsoesDasRodas(sp.esqueleto.A);
+      const pelaRegra = c.triangulos.map((t) => noBolsao(centro(c, t), bolsoes));
+      const peloNome = c.faceDoTriangulo.map((f) => c.faces[f].nomes.some((n) => BOLSAO.test(n)));
+      expect(pelaRegra, perfil ?? 'base').toEqual(peloNome);
+      expect(pelaRegra.filter(Boolean).length, perfil ?? 'base').toBeGreaterThan(100);
+    }
+  });
+
+  it('a borda do bolsão com a lataria fica no gate contra o trecho do arco da folha lateral, com a largura e o alto dela', () => {
+    const r = arcoNaVistaDeLado(s);
+    expect(r.ok).toBe(true);
+    for (const [trecho, a] of Object.entries(r.arcos)) {
+      expect(a.arestas, trecho).toBeGreaterThanOrEqual(parametrosDoCarroDeBase().ladosDoArco);
+      expect(a.desvio, trecho).toBeLessThanOrEqual(LIMITES.trecho);
+      expect(Math.abs(a.largura - a.larguraNaFolha), trecho).toBeLessThanOrEqual(LIMITES.trecho);
+      expect(Math.abs(a.alto - a.altoNaFolha), trecho).toBeLessThanOrEqual(LIMITES.trecho);
+    }
+    /* nos perfis, contra o arco dos contornos da família. No baixo o pé da frente do arco desce a y 188, abaixo do fundo do corpo
+       (217), e o corpo o corta: a sombra da carroceria contra os contornos da família acusa o mesmo trecho, no mesmo ponto
+       (achado de 2026-12-19, fora do carro de base) */
+    for (const perfil of Object.keys(CONTRATO_LIDO.perfis)) {
+      const sp = carroLowpoly({ perfil });
+      const lateral = referenciaDaFamilia(sp).lateral;
+      const r = arcoNaVistaDeLado(sp, { trechos: lateral });
+      if (perfil !== 'baixo') { expect(r.ok, perfil).toBe(true); continue; }
+      expect(r.arcos.arcoTraseiro.ok).toBe(true);
+      const sombra = fidelidadeDasVistas({ lado: { trechos: lateral } }, { lado: sp.carroceria.projecoes.lado }).vistas[0].trechos.find((t) => t.nome === 'arcoDianteiro');
+      expect(r.arcos.arcoDianteiro.desvio).toBeGreaterThan(LIMITES.trecho);
+      expect(r.arcos.arcoDianteiro.em).toEqual(sombra.em.map((v) => Number(v.toFixed(2))));
+    }
+  });
+
+  it('acusa o arco de 735 mm plantado, e o bolsão que não chega à lataria como arco que não aparece', () => {
+    const { A } = s.esqueleto;
+    const plantado = carroLowpoly({ folgaDoArco: 735 / 2 / A.R - 1 });
+    const r = arcoNaVistaDeLado(plantado);
+    expect(r.ok).toBe(false);
+    for (const a of Object.values(r.arcos)) {
+      expect(a.desvio).toBeGreaterThan(LIMITES.trecho);
+      expect(a.largura).toBeGreaterThan(730);
+    }
+    /* sem a lataria voltada para a folha (a vista olhando do outro lado de um carro de uma face só), nenhuma borda: o arco não aparece */
+    const semLataria = { ...s, carroceria: { ...s.carroceria, triangulos: s.carroceria.triangulos.filter((t) => noBolsao(centro(s.carroceria, t), bolsoesDasRodas(A))) } };
+    const sem = arcoNaVistaDeLado(semLataria);
+    expect(sem.ok).toBe(false);
+    expect(Object.values(sem.arcos).map((a) => a.arestas)).toEqual([0, 0]);
   });
 });

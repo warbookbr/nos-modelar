@@ -66,6 +66,21 @@ export const xDentroDoPneu = (A, p) => A.meiaLargura - p.recuoDaRoda - p.largura
 /** A folga da face de dentro do pneu à parede da caixa de roda: a mesma do arco, em mm. */
 export const folgaDaCaixa = (A) => A.raioDoArco - A.R;
 
+/* O bolsão da roda, um por eixo: as faces da carroceria cujo centro fica a até `raioDoArco + FOLGA_DO_BOLSAO` mm do eixo da roda
+   (a reta em x pelo centro dela). São o teto do bolsão (o arco recortado da lataria até a parede), a parede do fundo e o fundo da
+   caixa, por baixo; nenhuma outra face da carroceria chega tão perto do eixo, porque o arco é recortado do lado e a caixa enche o
+   meio (medido no carro de base e nos cinco perfis: a face mais perto fora do bolsão fica a 20 mm ou mais além do raio do arco).
+   De lado a parede do fundo olha para o mesmo lado da lataria, e sem um material próprio o arco não se lê (rodada 2, 2026-12-19):
+   a família diz que faces são, e a receita escolhe o material. */
+export const FOLGA_DO_BOLSAO = 1;
+/** Os bolsões das rodas, em mm: `[{ nome, por: [x, y, z], raio }]`, o eixo da roda em x pelo ponto `por` e a distância máxima. */
+export const bolsoesDasRodas = (A) => [
+  { nome: 'bolsaoDianteiro', por: [0, A.R, A.zD], raio: A.raioDoArco + FOLGA_DO_BOLSAO },
+  { nome: 'bolsaoTraseiro', por: [0, A.R, A.zT], raio: A.raioDoArco + FOLGA_DO_BOLSAO },
+];
+/** O ponto [x, y, z] (o centro de uma face) fica em algum bolsão? */
+export const noBolsao = ([, y, z], bolsoes) => bolsoes.some(({ por, raio }) => Math.hypot(y - por[1], z - por[2]) <= raio);
+
 /** As vistas das interseções de cada camada e das quatro rodas, com o esqueleto de onde saíram, e as camadas de dentro. */
 export function camadasDaFamilia(parametros) {
   const E = esqueletoDaFamilia(parametros);
