@@ -104,9 +104,10 @@ const SECAO = Object.freeze({
 /* O vão das portas acima da cintura, na lateral, colhido da folha lateral: a borda de fora das portas, de onde as janelas
    saem por deslocamento de `molduraDaJanela`. A coluna B, emenda das duas portas, vai em z do pé do para-brisa ao pé do vidro
    traseiro; as alturas vão da cintura à borda do teto. Cada ponto da frente e de trás é dado pela altura e pela fração `t` do
-   caminho entre a borda da face lateral da estufa naquela altura (a coluna do para-brisa ou a do vidro traseiro, que a placa
-   da estufa tem no lado, e a vertical do pé do vidro abaixo dele) e a coluna B, de modo que o vão fica dentro da face quando a
-   estufa muda. A borda da frente da porta dianteira sobe vertical do pé ao joelho e dali segue paralela ao para-brisa até o
+   caminho entre a linha da coluna naquela altura (do pé do para-brisa ou do vidro traseiro à estação da borda do teto na altura da
+   borda lateral, e a vertical do pé do vidro abaixo dele) e a coluna B, de modo que o vão fica dentro da face quando a estufa
+   muda. A linha é a da coluna recuada que a estufa teve até 2026-12-19, guardada como referência das frações colhidas da folha
+   lateral; a coluna da estufa fica agora no plano do vidro, à frente dela, e a face lateral vai até ele. A borda da frente da porta dianteira sobe vertical do pé ao joelho e dali segue paralela ao para-brisa até o
    alto da porta; a borda de trás da traseira desce pela coluna traseira até a cintura. */
 const VAO_DAS_PORTAS = Object.freeze({
   altoDaPorta: ['yCintura', 'yBordaDoTeto', 0.906207],
@@ -321,7 +322,7 @@ export function esqueletoDaFamilia(parametros) {
   A.yAltoDaPorta = coordenada(A, VAO_DAS_PORTAS.altoDaPorta);
   const zB = coordenada(A, VAO_DAS_PORTAS.colunaB);
   const yBordaLateral = estufa[1][1];
-  /* a borda da face lateral da estufa no lado: do pé do vidro à borda do teto acima da borda lateral, e vertical abaixo do pé */
+  /* a linha da coluna de referência do vão: do pé do vidro à borda do teto acima da borda lateral, e vertical abaixo do pé */
   const naColuna = ([zPe, yPe], zBorda) => (y) => (y <= yPe ? zPe : zPe + ((zBorda - zPe) * (y - yPe)) / (yBordaLateral - yPe));
   const colunaDianteira = naColuna([A.zBasePB, A.yBasePB], zBordaD);
   const colunaTraseira = naColuna([A.zBaseTampa, A.yBaseTampa], zBordaT);
@@ -377,10 +378,11 @@ export function esqueletoDaFamilia(parametros) {
     faceT,
     zCantoD: A.zFrente - (A.meiaLargura - faceF) / tanChanfro(FRENTE.planta.chanfroGraus),
     zCantoT: A.zTras + (A.meiaLargura - faceT) / tanChanfro(traseira.planta.chanfroGraus),
-    /* a planta da estufa na cintura (do pé do para-brisa ao pé do vidro traseiro): a meia largura do pé da estufa na seção, o último
-       ponto do corpo de baixo. Era uma fração própria, colhida da folha de cima (760), 15 mm dentro do pé da seção (775), e a
-       interseção resolvia a diferença com uma prateleira, uma parede e dois degraus na carroceria (2026-12-19) */
-    xCinturaDaEstufa: estufa[0][0],
+    /* a planta da estufa na cintura (do pé do para-brisa ao pé do vidro traseiro): a meia largura mais larga da seção da estufa, que
+       é o pé dela (o último ponto do corpo de baixo) e, com a estufa pouco afunilada, a borda lateral do teto; assim a planta nunca
+       apara a seção. Era uma fração própria, colhida da folha de cima (760), 15 mm dentro do pé da seção (775), e a interseção
+       resolvia a diferença com uma prateleira, uma parede e dois degraus na carroceria (2026-12-19) */
+    xCinturaDaEstufa: Math.max(estufa[0][0], estufa[1][0]),
   };
 }
 

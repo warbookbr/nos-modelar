@@ -1,11 +1,12 @@
 /* O carro low poly em todas as sondas da aprovação por perfis (o ponto médio, a varredura, os cinco perfis e a escala deles), e não só
    no carro de base: cada vidro e cada roda sem volume comum com a carroceria, além do arredondamento entre faces coplanares, e cada
-   janela dentro da face lateral da placa da estufa. Os dois achados de extremo da camada de vidros entram como casos: a estufa pouco
-   afunilada, em que a seção dos vidros do miolo passava da face da placa e as janelas ficavam com metade dentro dele, e o teto curto
+   janela dentro da face lateral da estufa. Os dois achados de extremo da camada de vidros entram como casos: a estufa pouco
+   afunilada, em que a seção dos vidros do miolo (a parte da estufa que existiu até 2026-12-19) passava da face lateral e as janelas
+   ficavam com metade dentro dele, e o teto curto
    do perfil alto, em que a coluna do vidro traseiro passava da coluna B e a janela traseira saía da face.
  * ---
  * defeito: vidro ou roda com volume dentro da carroceria, ou janela fora da face lateral da estufa, em qualquer sonda da aprovação; o
- *   miolo da estufa que passa da face da placa; o teto curto que leva a janela traseira para fora da face sem recusa
+ *   volume da estufa que passa da face lateral dela; o teto curto que leva a janela traseira para fora da face sem recusa
  * escopo: [procedural/familias/carro-lowpoly/camadas.js, procedural/familias/carro-lowpoly/contornos.js, procedural/familias/carro-lowpoly/vidros.js, procedural/familias/carro-lowpoly/familia.json, procedural/familias/carro-lowpoly/solido.js]
  * camada: rapido
  * teto: 12
@@ -43,15 +44,19 @@ const dentro = ([px, py], anel) => {
   }
   return d;
 };
-/* os cantos da sombra de lado de cada janela que ficam fora do lado da placa da estufa */
+/* os cantos da sombra de lado de cada janela que ficam fora da face lateral da estufa: do fundo à borda lateral do teto, entre o plano
+   do para-brisa e o do vidro traseiro, onde ficam as colunas (a borda lateral no plano de cada vidro é o ponto dos cortes do canto) */
 const janelasForaDaFace = (s) => {
-  const lado = Object.values(s.vistas['estufa.placa'].lado.trechos).flatMap((pts) => pts.slice(0, -1));
+  const { basePB, baseTampa } = s.esqueleto;
+  const [eD, eT] = ['cantoDoTetoDianteiroEsq', 'cantoDoTetoTraseiroEsq'].map((nome) => s.vistas.estufa.cortes.find((c) => c.nome === nome).pontos.find(([n]) => n === 'bordaLateral')[1]);
+  const yFundo = s.vistas.estufa.lado.trechos.fundo[1][1];
+  const lado = [[basePB[0], yFundo], basePB, [eD[2], eD[1]], [eT[2], eT[1]], baseTampa, [baseTampa[0], yFundo]];
   return Object.entries(s.vidros).filter(([nome]) => nome.startsWith('janela'))
     .flatMap(([nome, v]) => v.projecoes.lado[0].filter((p) => !dentro(p, lado)).map((p) => `${nome} em ${p}`));
 };
 
 describe('o carro low poly em todas as sondas da aprovação', () => {
-  it('cada vidro e cada roda sem volume comum com a carroceria, e cada janela dentro da face da placa', () => {
+  it('cada vidro e cada roda sem volume comum com a carroceria, e cada janela dentro da face da estufa', () => {
     let construidas = 0;
     const achados = [];
     /* a sonda repetida (o ponto médio é o perfil base, e a varredura é a escala do perfil base) é medida uma vez */
@@ -73,31 +78,37 @@ describe('o carro low poly em todas as sondas da aprovação', () => {
     expect(construidas).toBeGreaterThan(200);
   });
 
-  it('a estufa sem afunilamento: a seção do miolo fica na face da placa, e o miolo sem esse limite engole metade da janela', () => {
+  it('a estufa sem afunilamento: a janela fica fora da estufa, e o miolo de antes, com a seção dos vidros inteira, engole metade dela', () => {
     const pedido = { afunilamentoDaEstufa: 0 };
     const s = carroLowpoly(pedido);
     expect(razaoComum(s.vidros.janelaDianteiraEsq, s.carroceria)).toBeLessThanOrEqual(RAZAO_DO_VOLUME_COMUM);
-    /* defeito plantado: o miolo com a seção dos vidros inteira, sem o limite da placa (o de antes da correção) */
+    /* defeito plantado: o miolo com a seção dos vidros inteira, sem o limite da face lateral da estufa (o de antes da correção) */
     const { esqueleto: E, camadas } = camadasDaFamilia(parametrosDoCarro(pedido));
     const [vPe, vAlto] = E.vidros;
     const alto = E.estufa[2];
-    const yFundo = camadas['estufa.miolo'].frente.trechos.fundo[0][1];
+    const yFundo = camadas.estufa.frente.trechos.fundo[0][1];
     const vFundo = [vPe[0] + ((vAlto[0] - vPe[0]) * (yFundo - vPe[1])) / (vAlto[1] - vPe[1]), yFundo];
     const espelho = ([x, y]) => [-x, y];
     const semLimite = solidoPelasVistas({
-      ...camadas['estufa.miolo'],
+      lado: camadas.estufa.lado,
+      planta: camadas.estufa.planta,
       frente: { trechos: { colunaEsq: [vFundo, vAlto], cantoDoTetoEsq: [vAlto, alto], teto: [alto, espelho(alto)], cantoDoTetoDir: [espelho(alto), espelho(vAlto)], colunaDir: [espelho(vAlto), espelho(vFundo)], fundo: [espelho(vFundo), vFundo] } },
     });
     expect(razaoComum(s.vidros.janelaDianteiraEsq, semLimite)).toBeGreaterThan(0.2);
   });
 
-  it('o teto curto no perfil alto é recusado pela coluna do vidro traseiro perto da coluna B, e sem a recusa a janela traseira sai da face', () => {
+  it('o teto curto no perfil alto é recusado pela coluna do vidro traseiro perto da coluna B, e sem a recusa o vão traseiro fica preso a três molduras da coluna B', () => {
     let erro;
     try { parametrosDoCarro({ perfil: 'alto', comprimentoDoTeto: 0.15 }); } catch (e) { erro = e; }
     expect(erro).toBeInstanceOf(ErroChamadaDeFamilia);
     expect(erro.restricao).toBe('janela-traseira-entre-as-colunas');
-    /* defeito plantado: o mesmo carro construído sem passar pelo contrato */
+    /* defeito plantado: o mesmo carro construído sem passar pelo contrato. Com a coluna recuada (até 2026-12-19), a janela traseira saía
+       da face; com a coluna no plano do vidro, a face vai até o vidro traseiro e a janela fica nela, mas a borda de trás do vão deixa de
+       seguir a coluna e fica presa a três molduras da coluna B */
     const s = solidoDoCarro({ ...pontosDosPerfis(CONTRATO_LIDO).alto, comprimentoDoTeto: 0.15 });
-    expect(janelasForaDaFace(s).filter((f) => f.startsWith('janelaTraseira')).length).toBeGreaterThan(0);
+    const { vaos, A, p } = s.esqueleto;
+    const zB = vaos.traseira.find(([, y]) => y === A.yAltoDaPorta)[0];
+    expect(vaos.traseira.some(([z, y]) => y === A.yAltoDaPorta && Math.abs(z - (zB - 3 * p.molduraDaJanela)) < 1e-6)).toBe(true);
+    expect(janelasForaDaFace(s)).toEqual([]);
   });
 });

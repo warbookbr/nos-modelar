@@ -84,11 +84,11 @@
       },
       "teto": {
         "vista": "planta",
-        "comprimento": 5044,
-        "retidao": 0.884,
-        "concentracao": 0.08,
-        "inversoes": 0,
-        "raioMin": 892
+        "comprimento": 5230.4,
+        "retidao": 0.819,
+        "concentracao": 0.106,
+        "inversoes": 3,
+        "raioMin": 727
       },
       "faceCentralDoTeto": {
         "vista": "planta",

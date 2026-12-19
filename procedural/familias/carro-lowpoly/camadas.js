@@ -5,18 +5,17 @@
    - corpo de baixo: da soleira à cintura. O lado é a silhueta inteira sem a estufa: a frente até o pé do para-brisa, um
      degrau até o alto do corpo, a cintura reta até o pé do vidro traseiro, outro degrau e a traseira. A seção é a do corpo
      de baixo, que acima da cintura segue a reta da estufa até passar do alto do capô e da tampa, e a planta é a do carro.
-   - estufa: da cintura ao teto, em duas interseções sobre a mesma planta (a cintura da folha de cima, do pé do para-brisa
-     ao pé do vidro traseiro, mais estreita que a lataria), fechadas embaixo um pouco abaixo do alto do corpo, para se
-     sobreporem a ele por dentro. O miolo tem o lado inteiro da estufa (para-brisa, teto e vidro traseiro) e a seção dos
-     vidros, que estreita do pé à borda do teto; a placa tem a seção da estufa (vidro lateral, chanfro do teto e teto) e o
-     lado recuado do para-brisa e do vidro traseiro pela linha da coluna. A chave `estufa.miolo` diz a camada e a parte, e
-     as faces das duas levam o nome da camada.
+   - estufa: da cintura ao teto, numa interseção sobre a planta da cintura (o pé da estufa na seção, do pé do para-brisa ao pé do
+     vidro traseiro, mais estreita que a lataria), fechada embaixo um pouco abaixo do alto do corpo, para se sobrepor a ele por
+     dentro: a seção da estufa (vidro lateral, chanfro do teto e teto) e o lado inteiro dela, com a coluna no plano do para-brisa
+     e do vidro traseiro.
 
    O canto do teto de quatro águas, entre o para-brisa, o teto e o chanfro, não é perpendicular a nenhuma vista: o chanfro
-   plano da seção encontraria o teto em x 615 na borda do teto, onde a prancha põe o canto do para-brisa, em 590. A placa
+   plano da seção encontraria o teto em x 615 na borda do teto, onde a prancha põe o canto do para-brisa, em 590. A estufa
    sai então cortada, em cada um dos quatro cantos, pelo plano dos três pontos em que as arestas do canto chegam: o canto do
-   vidro na borda do teto, a borda lateral do teto na mesma estação e o canto da face central (os `cortes` do ajudante). A
-   face nova leva o nome `corte.cantoDoTeto<Dianteiro|Traseiro><Esq|Dir>`.
+   vidro na borda do teto, a borda lateral do teto no plano do vidro e o canto da face central (os `cortes` do ajudante). Os três
+   ficam nas arestas da estufa, e o corte tira só o canto, num triângulo. A face nova leva o nome
+   `corte.cantoDoTeto<Dianteiro|Traseiro><Esq|Dir>`.
    - caixas de roda: o corpo de baixo tem o arco recortado na largura inteira, e cada eixo ganha uma caixa que enche o arco
      no meio do carro: a interseção do arco (os vértices empurrados para fora, para dentro da lataria, e a corda entre as pontas
      dele), da largura até a parede da caixa e de uma planta que passa das pontas. O arco então só recorta da lataria até a
@@ -27,23 +26,29 @@
 
    Referencial do ajudante: [x lateral, y altura, z comprimento]; lado em [z, y], frente em [x, y] e planta em [x, z]. A
    planta da família está em [z, x] (como a folha de cima) e aqui é trocada. Função pura e determinística. */
-import { esqueletoDaFamilia, menorXDasCadeias } from './contornos.js';
+import { esqueletoDaFamilia } from './contornos.js';
 
 const troca = (pts) => pts.map(([a, b]) => [b, a]);
 const espelhoInverso = (pts) => pts.map(([x, y]) => [-x, y]).reverse();
 /* o ponto da reta de a a b na altura y */
 const naAltura = ([xa, ya], [xb, yb], y) => [xa + ((xb - xa) * (y - ya)) / (yb - ya), y];
 
-/* os quatro cantos do teto de quatro águas, como cortes da placa: em cada canto, o canto do vidro (de frente ou de trás) na
-   borda do teto, a borda lateral do teto na mesma estação e o canto da face central, em pares [nome, [x, y, z]]. Os pontos vão
+/* os quatro cantos do teto de quatro águas, como cortes da estufa: em cada canto, o canto do vidro (de frente ou de trás) na
+   borda do teto, a borda lateral do teto no plano do vidro (onde a coluna, no plano dele, encontra o chanfro) e o canto da face
+   central, em pares [nome, [x, y, z]]. Os pontos vão
    anti-horário vistos de fora do canto; cada espelho (em x ou em z) troca a ordem dos dois últimos. */
 function cantosDoTeto(E, bordaLateral, alto) {
   const [, vAlto] = E.vidros;
-  const estacoes = { Dianteiro: [E.bordaD[0], E.frenteDaFaceCentral[0], 1], Traseiro: [E.bordaT[0], E.trasDaFaceCentral[0], -1] };
+  /* o z de cada vidro na altura da borda lateral do teto, pela reta do pé à borda do teto */
+  const naReta = ([zPe, yPe], [zAlto, yAlto]) => zPe + ((zAlto - zPe) * (bordaLateral[1] - yPe)) / (yAlto - yPe);
+  const estacoes = {
+    Dianteiro: [E.bordaD[0], naReta(E.basePB, E.bordaD), E.frenteDaFaceCentral[0], 1],
+    Traseiro: [E.bordaT[0], naReta(E.baseTampa, E.bordaT), E.trasDaFaceCentral[0], -1],
+  };
   const lados = { Esq: 1, Dir: -1 };
-  return Object.entries(estacoes).flatMap(([estacao, [zBorda, zFace, sz]]) => Object.entries(lados).map(([lado, sx]) => {
+  return Object.entries(estacoes).flatMap(([estacao, [zBorda, zLateral, zFace, sz]]) => Object.entries(lados).map(([lado, sx]) => {
     const cantoDoVidro = [sx * vAlto[0], vAlto[1], zBorda];
-    const bordaDoLado = [sx * bordaLateral[0], bordaLateral[1], zBorda];
+    const bordaDoLado = [sx * bordaLateral[0], bordaLateral[1], zLateral];
     const cantoDaFaceCentral = [sx * alto[0], alto[1], zFace];
     const pontos = sx * sz > 0
       ? [['cantoDoVidro', cantoDoVidro], ['bordaLateral', bordaDoLado], ['cantoDaFaceCentral', cantoDaFaceCentral]]
@@ -107,65 +112,23 @@ export function camadasDaFamilia(parametros) {
     },
   };
 
-  /* ---- estufa, em duas interseções fechadas embaixo na altura do chanfro de cima do corpo, por dentro dele. A coluna e o
-     canto do teto de quatro águas não são perpendiculares a nenhuma vista, e numa interseção só a borda do para-brisa sai na
-     largura da estufa; partida, cada vidro fica com a seção dele. */
+  /* ---- estufa, numa interseção fechada embaixo na altura do chanfro de cima do corpo, por dentro dele, sobre a planta da
+     cintura (o pé da estufa na seção, do pé do para-brisa ao pé do vidro traseiro): a seção da estufa (vidro lateral, chanfro do
+     teto e teto) e o lado inteiro dela, com a coluna no plano do vidro. O para-brisa e o vidro traseiro saem cada um numa face
+     só com as colunas, e o vidro de `vidros.js` desenha a borda dele por fora. Até 2026-12-19 a estufa era partida em miolo (a
+     seção dos vidros com o lado inteiro) e placa (a seção da estufa com o lado recuado pela linha da coluna), e o miolo ficava
+     saliente sobre as colunas, com paredes e dois degraus no canto do teto. */
   const yFundo = corpo.at(-2)[1];
-  const fundoDoLado = [baseTampa, [baseTampa[0], yFundo], [basePB[0], yFundo], basePB];
   const xC = E.xCinturaDaEstufa;
-  const plantaDaEstufa = {
-    trechos: {
-      frente: troca([[basePB[0], -xC], [basePB[0], xC]]),
-      ladoEsq: troca([[basePB[0], xC], [baseTampa[0], xC]]),
-      traseira: troca([[baseTampa[0], xC], [baseTampa[0], -xC]]),
-      ladoDir: troca([[baseTampa[0], -xC], [basePB[0], -xC]]),
-    },
-  };
-  /* o miolo: o para-brisa, o teto e o vidro traseiro, com o lado inteiro da estufa e a seção dos vidros, que estreita do pé
-     à borda do teto e dali sobe ao alto do teto; abaixo do pé, segue a reta dos vidros até o fundo. A seção nunca passa da face
-     lateral da placa (a reta da estufa e o chanfro do teto): com a estufa pouco afunilada, a reta dos vidros, mais larga embaixo,
-     sairia dela, e as janelas ficariam com metade dentro do miolo; ali a coluna segue a face da placa */
-  const [vPe, vAlto] = E.vidros;
   const alto = estufa[2];
-  const daPlaca = [estufa[0], estufa[1], alto];
-  const coluna = menorXDasCadeias([[vPe, vAlto], daPlaca], yFundo, vAlto[1]);
-  const canto = menorXDasCadeias([[vAlto, alto], daPlaca], vAlto[1], alto[1]);
-  const vFundo = coluna[0];
-  const miolo = {
+  const [pe, bordaLateral] = [naAltura(estufa[0], estufa[1], yFundo), estufa[1]];
+  const estufaDaCamada = {
     lado: {
       trechos: {
         paraBrisa: [basePB, bordaD],
         teto: [bordaD, E.frenteDaFaceCentral, E.trasDaFaceCentral, bordaT],
         vidroTraseiro: [bordaT, baseTampa],
-        fundo: fundoDoLado,
-      },
-    },
-    frente: {
-      trechos: {
-        colunaEsq: coluna,
-        cantoDoTetoEsq: canto,
-        teto: [alto, [-alto[0], alto[1]]],
-        cantoDoTetoDir: espelhoInverso(canto),
-        colunaDir: espelhoInverso(coluna),
-        fundo: [[-vFundo[0], vFundo[1]], vFundo],
-      },
-    },
-    planta: plantaDaEstufa,
-  };
-  /* a placa: o vidro lateral e o chanfro do teto, com a seção da estufa e o lado recuado do para-brisa e do vidro traseiro
-     pela linha da coluna, do pé de cada vidro à borda lateral do teto, onde sobe à borda do teto e segue o teto */
-  const [pe, bordaLateral] = [naAltura(estufa[0], estufa[1], yFundo), estufa[1]];
-  const colunaD = [bordaD[0], bordaLateral[1]];
-  const colunaT = [bordaT[0], bordaLateral[1]];
-  const placa = {
-    lado: {
-      trechos: {
-        colunaDianteira: [basePB, colunaD],
-        frenteDoTeto: [colunaD, bordaD],
-        teto: [bordaD, E.frenteDaFaceCentral, E.trasDaFaceCentral, bordaT],
-        trasDoTeto: [bordaT, colunaT],
-        colunaTraseira: [colunaT, baseTampa],
-        fundo: fundoDoLado,
+        fundo: [baseTampa, [baseTampa[0], yFundo], [basePB[0], yFundo], basePB],
       },
     },
     frente: {
@@ -178,7 +141,14 @@ export function camadasDaFamilia(parametros) {
         fundo: [[-pe[0], pe[1]], pe],
       },
     },
-    planta: plantaDaEstufa,
+    planta: {
+      trechos: {
+        frente: troca([[basePB[0], -xC], [basePB[0], xC]]),
+        ladoEsq: troca([[basePB[0], xC], [baseTampa[0], xC]]),
+        traseira: troca([[baseTampa[0], xC], [baseTampa[0], -xC]]),
+        ladoDir: troca([[baseTampa[0], -xC], [basePB[0], -xC]]),
+      },
+    },
     cortes: cantosDoTeto(E, bordaLateral, alto),
   };
 
@@ -263,7 +233,7 @@ export function camadasDaFamilia(parametros) {
     esqueleto: E,
     camadas: {
       corpoDeBaixo, 'corpoDeBaixo.caixaDianteira': caixa(arcoD, A.zD, 'Dianteira'), 'corpoDeBaixo.caixaTraseira': caixa(arcoT, A.zT, 'Traseira'),
-      'estufa.miolo': miolo, 'estufa.placa': placa,
+      estufa: estufaDaCamada,
     },
     internas: INTERNAS,
     rodas,

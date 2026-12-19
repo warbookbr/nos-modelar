@@ -89,8 +89,8 @@ describe('a recusa de cada restrição diz o valor que serve', () => {
     'topo-do-arco-abaixo-da-cintura': { alturaDaCintura: 0.5, diametroPneu: 0.55 },
     'teto-antes-do-vidro-traseiro': { comprimentoDoTeto: 0.44 },
     'canto-do-teto-nao-come-o-chanfro': { perfil: 'grande', picoDoTeto: 5 },
-    'canto-dianteiro-do-teto-antes-da-coluna': { comprimentoDoTeto: 0.17, faceCentralDoTeto: 0.8, inclinacaoDoParaBrisa: 65, picoDoTeto: 60 },
-    'canto-traseiro-do-teto-antes-da-coluna': { perfil: 'baixo', comprimentoDoTeto: 0.17, faceCentralDoTeto: 0.78, inclinacaoDoParaBrisa: 25.06, picoDoTeto: 43.58 },
+    'canto-dianteiro-do-teto-mais-raso-que-o-para-brisa': { comprimentoDoTeto: 0.17, faceCentralDoTeto: 0.8, inclinacaoDoParaBrisa: 65, picoDoTeto: 60 },
+    'canto-traseiro-do-teto-mais-raso-que-o-vidro-traseiro': { perfil: 'baixo', comprimentoDoTeto: 0.17, faceCentralDoTeto: 0.78, inclinacaoDoParaBrisa: 25.06, picoDoTeto: 43.58 },
     'vidro-traseiro-antes-da-cauda': { fimDaEstufa: -0.3 },
     'janela-traseira-entre-as-colunas': { perfil: 'alto', comprimentoDoTeto: 0.15 },
   };
@@ -171,14 +171,14 @@ describe('a família carro-lowpoly sob ataque (revisão adversarial)', () => {
     expect(nunca).toEqual([]);
   });
 
-  it('a combinação aceita pelo contrato não deixa o corte do canto do teto levar uma face nomeada da placa', () => {
+  it('a combinação aceita pelo contrato não deixa o corte do canto do teto levar uma face nomeada da estufa', () => {
     const pedido = { perfil: 'baixo', comprimentoDoTeto: 0.17, faceCentralDoTeto: 0.78, inclinacaoDoParaBrisa: 25.06, picoDoTeto: 43.58 };
-    /* o controle: no perfil sozinho os quatro cortes somam menos de 1% da placa e nenhum trecho fica sem face */
-    expect(carroLowpoly({ perfil: 'baixo' }).camadas['estufa.placa'].semFace).toEqual([]);
+    /* o controle: no perfil sozinho os quatro cortes somam menos de 1% da estufa e nenhum trecho fica sem face */
+    expect(carroLowpoly({ perfil: 'baixo' }).camadas.estufa.semFace).toEqual([]);
     let solido = null;
     try { solido = carroLowpoly(pedido); } catch (e) { expect(e).toBeInstanceOf(ErroChamadaDeFamilia); }
-    /* ou a chamada é recusada com restrição declarada, ou a placa sai com todas as faces: hoje o corte traseiro leva 16% da placa
+    /* ou a chamada é recusada com restrição declarada, ou a estufa sai com todas as faces: o corte traseiro levava 16% da estufa
        e a face planta.traseira, com 591.807 mm² em cada face de corte (as do perfil têm 7.232) */
-    if (solido) expect(solido.camadas['estufa.placa'].semFace).toEqual([]);
+    if (solido) expect(solido.camadas.estufa.semFace).toEqual([]);
   });
 });

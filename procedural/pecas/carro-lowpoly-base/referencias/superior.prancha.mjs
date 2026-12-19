@@ -45,6 +45,9 @@ const zPBde = Math.round(zNoParaBrisa(vb.yDe) * 10) / 10;
 const zPBate = Math.round(zNoParaBrisa(vb.yAte) * 10) / 10;
 const zVTde = Math.round(zNoVidroTraseiro(vt.yDe) * 10) / 10;
 const zVTate = Math.round(zNoVidroTraseiro(vt.yAte) * 10) / 10;
+/* a borda lateral do teto (y 1360) encontra a coluna no plano do para-brisa e no do vidro traseiro */
+const zLateralD = Math.round(zNoParaBrisa(ESTUFA.yBordaLateral) * 10) / 10;
+const zLateralT = Math.round(zNoVidroTraseiro(ESTUFA.yBordaLateral) * 10) / 10;
 
 /* pneu visto de cima, oculto sob a lataria */
 const pneu = (zc, s) => [[zc - M.diametroPneu / 2, s * xPneuDentro], [zc + M.diametroPneu / 2, s * xPneuDentro], [zc + M.diametroPneu / 2, s * xPneuFora], [zc - M.diametroPneu / 2, s * xPneuFora]];
@@ -93,7 +96,9 @@ export const ESPEC = {
     { vista: 'planta', classe: 'vidro', nome: 'paraBrisa', tipo: 'poli', fechado: true, pts: [[zPBde, -vb.xBase], [zPBde, vb.xBase], [zPBate, vb.xTopo], [zPBate, -vb.xTopo]] },
     { vista: 'planta', classe: 'vidro', nome: 'vidroTraseiro', tipo: 'poli', fechado: true, pts: [[zVTde, -vt.xBase], [zVTde, vt.xBase], [zVTate, vt.xTopo], [zVTate, -vt.xTopo]] },
     /* 3. cortes de painel e arestas: teto, face central do teto, nariz e emendas dos para-choques */
-    { vista: 'planta', classe: 'painel', nome: 'teto', tipo: 'poli', fechado: true, pts: [[P.bordaDoTetoDianteira[0], -ESTUFA.xBordaDoTeto], [P.bordaDoTetoDianteira[0], ESTUFA.xBordaDoTeto], [P.bordaDoTetoTraseira[0], ESTUFA.xBordaDoTeto], [P.bordaDoTetoTraseira[0], -ESTUFA.xBordaDoTeto]] },
+    /* o teto com os chanfros, pela borda de fora: a borda do para-brisa e a do vidro traseiro na largura dos vidros (590), e a borda
+       lateral (650) de coluna a coluna, com as colunas no plano dos vidros; os cantos vão do canto do vidro ao pé do chanfro no vidro */
+    { vista: 'planta', classe: 'painel', nome: 'teto', tipo: 'poli', fechado: true, pts: [[zPBate, -vb.xTopo], [zPBate, vb.xTopo], [zLateralD, ESTUFA.xBordaDoTeto], [zLateralT, ESTUFA.xBordaDoTeto], [zVTate, vt.xTopo], [zVTate, -vt.xTopo], [zLateralT, -ESTUFA.xBordaDoTeto], [zLateralD, -ESTUFA.xBordaDoTeto]] },
     /* a face central plana do teto, entre as duas arestas transversais, na largura do alto do teto (580) */
     { vista: 'planta', classe: 'painel', nome: 'faceCentralDoTeto', tipo: 'poli', fechado: true, pts: [[zFC, -ESTUFA.xTeto], [zFC, ESTUFA.xTeto], [zTC, ESTUFA.xTeto], [zTC, -ESTUFA.xTeto]] },
     /* linha de centro da face central: o pico fica nela, no meio da face, e a conferência do ponto volta a valer em x e

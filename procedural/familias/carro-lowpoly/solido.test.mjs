@@ -1,15 +1,17 @@
 /* O sólido do carro de base da família carro-lowpoly, em camadas pelo ajudante `solidoPelasVistas`: o contrato tem os
    parâmetros e as faixas da ficha do motor, cada extremo da faixa e cada opção constrói um sólido fechado ou é recusado com
    mensagem, a união das camadas fica fechada, a sombra da carroceria fica no gate da ficha contra as três folhas da prancha
-   aprovada, as linhas de dentro dos vidros, do teto e dos chanfros do teto ficam no gate contra as faces de mesmo nome (a placa
-   cortada nos quatro cantos do teto pelo plano dos três pontos do canto), e mudar um parâmetro
-   reprova, pelo nome, o trecho da folha ou a linha de dentro que ele governa, também entre os vértices.
+   aprovada, as linhas de dentro do teto e dos chanfros do teto ficam no gate contra as faces de mesmo nome (a estufa cortada
+   nos quatro cantos do teto pelo plano dos três pontos do canto), as do para-brisa e do vidro traseiro contra a borda do vidro,
+   nenhuma face plana mais estreita que 60 mm fica sem trecho de folha, e mudar um parâmetro reprova, pelo nome, o trecho da
+   folha ou a linha de dentro que ele governa, também entre os vértices.
  * ---
  * defeito: carroceria da família afastada da prancha aprovada, para-brisa, vidro traseiro ou teto longe das linhas de dentro,
+ *   face plana mais estreita que 60 mm que nenhuma folha pede (a prateleira da estufa mais estreita que o pé da seção),
  *   união das camadas aberta, roda fora do centro do esqueleto, orçamento de triângulos furado, malha não determinística,
  *   contrato fora da ficha do motor, arco da roda recortado na largura inteira (o fundo aparece pelo arco) ou pneu que cruza
  *   a carroceria
- * escopo: [procedural/familias/carro-lowpoly/camadas.js, procedural/familias/carro-lowpoly/solido.js, procedural/familias/carro-lowpoly/contornos.js, procedural/familias/carro-lowpoly/contrato.js, procedural/familias/carro-lowpoly/familia.json, procedural/familias/carro-lowpoly/index.js]
+ * escopo: [procedural/familias/carro-lowpoly/camadas.js, procedural/familias/carro-lowpoly/solido.js, procedural/familias/carro-lowpoly/contornos.js, procedural/pecas/carro-lowpoly-base/referencias/conferencia-do-solido.mjs, procedural/familias/carro-lowpoly/contrato.js, procedural/familias/carro-lowpoly/familia.json, procedural/familias/carro-lowpoly/index.js]
  * camada: rapido
  * teto: 10
  * origem: fatia 3 do plano 2 do carro low poly, 2026-12-19
@@ -20,12 +22,13 @@ import { describe, expect, it } from 'vitest';
 import { ErroChamadaDeFamilia } from '../../../src/autoria/chamar-familia.js';
 import { LIMITES } from '../../../tools/modelar/prancha/prancha-contra-contornos.mjs';
 import { parametrosDoCarroDeBase } from '../../pecas/carro-lowpoly-base/referencias/contornos-da-familia.mjs';
-import { linhasDeDentro, sombraContraAsFolhas } from '../../pecas/carro-lowpoly-base/referencias/conferencia-do-solido.mjs';
+import { LARGURA_MINIMA_DA_FACE, conferenciaDosVidros, facesEstreitas, linhasDeDentro, referenciaDaFamilia, sombraContraAsFolhas } from '../../pecas/carro-lowpoly-base/referencias/conferencia-do-solido.mjs';
 import { manifoldCarregada } from '../../nucleo/manifold.js';
 import { solidoPelasVistas, sombrasNasVistas } from '../../nucleo/lacos-pelas-vistas.js';
 import { INTERNAS, camadasDaFamilia, folgaDaCaixa, xDentroDoPneu } from './camadas.js';
 import { ESCOLHAS, PARAMETROS } from './contornos.js';
 import { CONTRATO_LIDO, carroLowpoly, parametrosDoCarro } from './index.js';
+import { carroceriaDasVistas } from './solido.js';
 
 const FICHA = new URL('../../../docs/modelar/banco-de-provas/carro-lowpoly-motor-2026-12-18/FICHA-DO-MOTOR.md', import.meta.url);
 const numeroBr = (texto) => Number(texto.trim().replace(/\./g, '').replace(',', '.').replace('−', '-'));
@@ -94,8 +97,8 @@ describe('contrato da família carro-lowpoly', () => {
 describe('sólido do carro de base em camadas', () => {
   const s = carroLowpoly();
 
-  it('une o corpo de baixo com as duas caixas de roda e a estufa, partida em miolo e placa, numa carroceria fechada, com as rodas, em até 1.500 triângulos', () => {
-    expect(Object.keys(s.camadas)).toEqual(['corpoDeBaixo', 'corpoDeBaixo.caixaDianteira', 'corpoDeBaixo.caixaTraseira', 'estufa.miolo', 'estufa.placa']);
+  it('une o corpo de baixo com as duas caixas de roda e a estufa numa carroceria fechada, com as rodas, em até 1.500 triângulos', () => {
+    expect(Object.keys(s.camadas)).toEqual(['corpoDeBaixo', 'corpoDeBaixo.caixaDianteira', 'corpoDeBaixo.caixaTraseira', 'estufa']);
     for (const c of Object.values(s.camadas)) expect(c.fechado).toBe(true);
     expect(s.carroceria.fechado).toBe(true);
     expect(s.carroceria.arestasAbertas).toBe(0);
@@ -103,25 +106,32 @@ describe('sólido do carro de base em camadas', () => {
     /* cada face da carroceria leva o nome da camada e do trecho que a gerou */
     const nomes = new Set(s.carroceria.faces.flatMap((f) => f.nomes));
     for (const nome of ['estufa:lado.paraBrisa', 'estufa:lado.vidroTraseiro', 'estufa:frente.chanfroDoTetoEsq', 'estufa:frente.teto', 'corpoDeBaixo:lado.arcoDianteiro']) expect(nomes).toContain(nome);
-    /* o para-brisa e o vidro traseiro saem do miolo, e o vidro lateral e o chanfro, da placa */
-    const de = (nome) => new Set(s.carroceria.faces.filter((f) => f.nomes.includes(nome)).map((f) => f.intersecao));
-    expect([...de('estufa:lado.paraBrisa')]).toEqual(['estufa.miolo']);
-    expect([...de('estufa:lado.vidroTraseiro')]).toEqual(['estufa.miolo']);
-    expect([...de('estufa:frente.vidroLateralEsq')]).toEqual(['estufa.placa']);
-    expect([...de('estufa:frente.chanfroDoTetoEsq')]).toEqual(['estufa.placa']);
+    /* a coluna fica no plano do vidro: o para-brisa e o vidro traseiro, com as colunas, são uma face plana cada um */
+    const plana = (nome) => {
+      const faces = s.carroceria.faces.filter((f) => f.nomes.includes(nome));
+      const vs = [...new Set(faces.flatMap((f) => f.triangulos.flatMap((t) => s.carroceria.triangulos[t])))].map((k) => s.carroceria.vertices[k]);
+      const [a, b, c] = s.carroceria.triangulos[faces[0].triangulos[0]].map((k) => s.carroceria.vertices[k]);
+      const u = b.map((v, k) => v - a[k]);
+      const w = c.map((v, k) => v - a[k]);
+      const n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
+      const t = Math.hypot(...n);
+      return Math.max(...vs.map((v) => Math.abs(n.reduce((soma, nk, k) => soma + nk * (v[k] - a[k]), 0) / t)));
+    };
+    expect(plana('estufa:lado.paraBrisa')).toBeLessThan(0.01);
+    expect(plana('estufa:lado.vidroTraseiro')).toBeLessThan(0.01);
   });
 
   it('as linhas de dentro dos vidros, do teto e dos chanfros do teto ficam a até 5 mm das faces de mesmo nome', () => {
     const porLinha = Object.fromEntries(linhasDeDentro(s.carroceria).map((l) => [`${l.vista}.${l.camada}`, l.desvio]));
-    for (const linha of ['planta.paraBrisa', 'frontal.paraBrisa', 'planta.vidroTraseiro', 'planta.teto', 'planta.faceCentralDoTeto',
+    for (const linha of ['planta.teto', 'planta.faceCentralDoTeto',
       'planta.chanfroDoTetoEsq', 'planta.chanfroDoTetoDir']) {
       expect(porLinha[linha], linha).toBeLessThanOrEqual(LIMITES.trecho);
     }
   });
 
-  it('corta a placa nos quatro cantos do teto pelo plano dos três pontos do canto, e só ali', () => {
-    const placa = s.camadas['estufa.placa'];
-    const cortes = s.vistas['estufa.placa'].cortes;
+  it('corta a estufa nos quatro cantos do teto pelo plano dos três pontos do canto, num triângulo cada, e só ali', () => {
+    const placa = s.camadas.estufa;
+    const cortes = s.vistas.estufa.cortes;
     expect(cortes.map((c) => c.nome)).toEqual(['cantoDoTetoDianteiroEsq', 'cantoDoTetoDianteiroDir', 'cantoDoTetoTraseiroEsq', 'cantoDoTetoTraseiroDir']);
     expect(placa.fechado).toBe(true);
     expect(placa.semFace).toEqual([]);
@@ -138,9 +148,13 @@ describe('sólido do carro de base em camadas', () => {
       for (const v of placa.vertices) expect(fora(v), corte.nome).toBeLessThan(0.02);
       const face = placa.faces.filter((f) => f.nomes.includes(`corte.${corte.nome}`));
       expect(face, corte.nome).toHaveLength(1);
+      /* os três pontos ficam nas arestas da estufa, e o corte tira só o canto: a face dele é o triângulo deles, sem outro vértice */
+      for (const k of new Set(face[0].triangulos.flatMap((tri) => placa.triangulos[tri]))) {
+        expect(Math.min(...[p, q, r].map((c) => Math.hypot(...c.map((v, i) => v - placa.vertices[k][i])))), corte.nome).toBeLessThan(0.02);
+      }
       for (const k of new Set(face[0].triangulos.flatMap((tri) => placa.triangulos[tri]))) expect(Math.abs(fora(placa.vertices[k])), corte.nome).toBeLessThan(0.02);
     }
-    /* o canto da placa na borda do teto fica no canto do vidro (590), e não onde o chanfro plano da seção chegaria (615) */
+    /* o canto da estufa na borda do teto fica no canto do vidro (590), e não onde o chanfro plano da seção chegaria (615) */
     for (const z of [bordaD[0], bordaT[0]]) for (const sx of [1, -1]) {
       const naBorda = placa.vertices.filter((v) => Math.abs(v[2] - z) < 0.5 && Math.abs(v[1] - vAlto[1]) < 0.5).map((v) => v[0] * sx).filter((x) => x > 0);
       expect(Math.max(...naBorda), `z ${z}`).toBeCloseTo(vAlto[0], 1);
@@ -150,15 +164,20 @@ describe('sólido do carro de base em camadas', () => {
     for (const c of cortes) expect(nomes).toContain(`estufa:corte.${c.nome}`);
   });
 
-  it('acusa nas linhas de dentro o defeito plantado, vista a vista: o para-brisa mais deitado e a estufa mais larga', () => {
-    const linhas = (p) => Object.fromEntries(linhasDeDentro(carroLowpoly(p).carroceria).map((l) => [`${l.vista}.${l.camada}`, l.desvio]));
+  it('acusa nas linhas de dentro e na borda dos vidros o defeito plantado, vista a vista: o para-brisa mais deitado e a estufa mais larga', () => {
+    const linhas = (p) => {
+      const sp = carroLowpoly(p);
+      const vidros = conferenciaDosVidros(sp);
+      const dosVidros = Object.fromEntries(['paraBrisa', 'vidroTraseiro'].flatMap((nome) => vidros[nome].contraAsFolhas.map((c) => [`${c.folha}.${c.camada}`, c.desvio])));
+      return { ...Object.fromEntries(linhasDeDentro(sp.carroceria).map((l) => [`${l.vista}.${l.camada}`, l.desvio])), ...dosVidros };
+    };
     /* deitado, o para-brisa recua o teto inteiro na planta; de frente, as alturas e as larguras do vidro ficam */
     const deitado = linhas({ inclinacaoDoParaBrisa: 56 });
-    for (const linha of ['planta.paraBrisa', 'planta.teto', 'planta.vidroTraseiro', 'planta.chanfroDoTetoEsq', 'planta.chanfroDoTetoDir']) expect(deitado[linha], linha).toBeGreaterThan(LIMITES.trecho);
+    for (const linha of ['superior.paraBrisa', 'planta.teto', 'superior.vidroTraseiro', 'planta.chanfroDoTetoEsq', 'planta.chanfroDoTetoDir']) expect(deitado[linha], linha).toBeGreaterThan(LIMITES.trecho);
     expect(deitado['frontal.paraBrisa']).toBeLessThanOrEqual(LIMITES.trecho);
     /* com a borda do teto 25 mm para fora, a seção dos vidros alarga com ela, de cima e de frente */
     const larga = linhas({ afunilamentoDaEstufa: 150 });
-    for (const linha of ['planta.paraBrisa', 'frontal.paraBrisa', 'planta.teto', 'planta.faceCentralDoTeto', 'planta.chanfroDoTetoEsq', 'planta.chanfroDoTetoDir']) expect(larga[linha], linha).toBeGreaterThan(LIMITES.trecho);
+    for (const linha of ['superior.paraBrisa', 'frontal.paraBrisa', 'planta.teto', 'planta.faceCentralDoTeto', 'planta.chanfroDoTetoEsq', 'planta.chanfroDoTetoDir']) expect(larga[linha], linha).toBeGreaterThan(LIMITES.trecho);
   });
 
   it('põe cada roda, prisma de ladosDoPneu lados, no centro de roda do esqueleto, com um vértice no chão', () => {
@@ -211,6 +230,41 @@ describe('sólido do carro de base em camadas', () => {
    arco fica dentro dela, e fora da sombra da borda de fora, onde o arco aparece. O pneu não cruza a carroceria (volume da
    interseção nulo). Defeitos plantados: o carro sem as caixas (o arco na largura inteira, como antes de 2026-12-19) e a roda
    empurrada para dentro além da folga. */
+/* A face estreita da carroceria é degrau quando nenhuma folha a pede. A estufa de 760 na planta, contra o pé de 775 da seção, deixava
+   sobre o corpo uma prateleira de 15 mm em y 905, uma parede até y 960 e dois degraus do corpo, e nada a acusava (2026-12-19). */
+describe('as faces estreitas da carroceria do carro low poly', () => {
+  it(`nenhuma face plana mais estreita que ${LARGURA_MINIMA_DA_FACE} mm fica sem trecho de folha, no carro de base e nos cinco perfis`, () => {
+    const base = facesEstreitas(carroLowpoly().carroceria);
+    expect(base.length).toBeGreaterThan(0);
+    expect(base.filter((f) => !f.trecho)).toEqual([]);
+    for (const perfil of Object.keys(CONTRATO_LIDO.perfis)) {
+      const sp = carroLowpoly({ perfil });
+      expect(facesEstreitas(sp.carroceria, { referencia: referenciaDaFamilia(sp) }).filter((f) => !f.trecho), perfil).toEqual([]);
+    }
+  });
+
+  it('acusa a prateleira de 15 mm, a parede e os dois degraus da estufa de 760 sobre o pé de 775, e o controle de 775 não', () => {
+    const { camadas, internas } = camadasDaFamilia(parametrosDoCarro({}));
+    const plantaEm = (x) => {
+      const zF = camadas.estufa.planta.trechos.frente[0][1];
+      const zT = camadas.estufa.planta.trechos.traseira[0][1];
+      return { trechos: { frente: [[-x, zF], [x, zF]], ladoEsq: [[x, zF], [x, zT]], traseira: [[x, zT], [-x, zT]], ladoDir: [[-x, zT], [-x, zF]] } };
+    };
+    const degraus = (x) => facesEstreitas(carroceriaDasVistas({ ...camadas, estufa: { ...camadas.estufa, planta: plantaEm(x) } }, internas)).filter((f) => !f.trecho);
+    /* o controle: a planta no pé da seção, a de hoje */
+    expect(camadas.estufa.planta.trechos.ladoEsq[0][0]).toBeCloseTo(775, 3);
+    expect(degraus(camadas.estufa.planta.trechos.ladoEsq[0][0])).toEqual([]);
+    /* defeito plantado: a planta em 760, a da folha de cima de antes */
+    const achados = degraus(760);
+    const nomes = new Set(achados.flatMap((f) => f.nomes));
+    for (const nome of ['corpoDeBaixo:lado.cintura', 'estufa:planta.ladoEsq', 'estufa:planta.ladoDir', 'corpoDeBaixo:lado.degrauDianteiro', 'corpoDeBaixo:lado.degrauTraseiro']) expect(nomes, nome).toContain(nome);
+    const prateleira = achados.find((f) => f.nomes.includes('corpoDeBaixo:lado.cintura'));
+    expect(prateleira.largura).toBeCloseTo(15, 1);
+    const parede = achados.find((f) => f.nomes.includes('estufa:planta.ladoEsq'));
+    expect(parede.alturas[1]).toBeGreaterThan(955);
+  });
+});
+
 describe('a caixa de roda do carro low poly', () => {
   const wasm = manifoldCarregada();
   const manifold = (c) => new wasm.Manifold(new wasm.Mesh({ numProp: 3, vertProperties: Float32Array.from(c.vertices.flat()), triVerts: Uint32Array.from(c.triangulos.flat()) }));

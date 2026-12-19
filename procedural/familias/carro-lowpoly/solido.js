@@ -6,7 +6,7 @@
 
    A união guarda a identidade das faces pelo faceID, como o ajudante: cada face de cada interseção entra com um faceID
    próprio, e o que sai nomeia a face da carroceria por `<camada>:<vista>.<trecho>`, com a interseção de onde veio (a chave
-   `estufa.miolo` é a parte `miolo` da camada `estufa`). A sombra da carroceria em cada vista sai pela `sombrasNasVistas` do
+   `corpoDeBaixo.caixaDianteira` é a parte `caixaDianteira` da camada `corpoDeBaixo`). A sombra da carroceria em cada vista sai pela `sombrasNasVistas` do
    ajudante, simplificada como a dele, da borda de fora (sem as caixas de roda, camadas de dentro), para `fidelidadeDasVistas` (tools/modelar/prancha/prancha-contra-contornos.mjs) medir
    contra a prancha.
    Função pura e determinística: os mesmos parâmetros dão a mesma malha e a mesma impressão (`impressao`). Não grava malha. */
@@ -144,6 +144,14 @@ function unir(wasm, partes, recortes = []) {
     projecoes,
     projecoesComAsInternas: projecoesComAsInternas ?? projecoes,
   };
+}
+
+/** A carroceria das vistas de cada camada (`camadasDaFamilia`), sem os vidros: a união delas, como em `solidoDoCarro`, para medir
+    uma camada mudada (o defeito plantado de um teste). */
+export function carroceriaDasVistas(vistas, internas = []) {
+  const wasm = manifoldCarregada();
+  if (!wasm) erro(`a Manifold não carregou (${erroDaCargaDaManifold()?.message ?? 'sem causa registrada'}); a união das camadas precisa dela`);
+  return unir(wasm, Object.entries(vistas).map(([intersecao, v]) => ({ intersecao, solido: solidoPelasVistas(v), interna: internas.includes(intersecao) })));
 }
 
 /**

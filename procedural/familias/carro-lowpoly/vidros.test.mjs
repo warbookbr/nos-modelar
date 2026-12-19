@@ -126,10 +126,10 @@ describe('os vidros do carro low poly', () => {
     for (const pedido of [{ entreEixos: 0.5 }, { perfil: 'alto', comprimentoDoTeto: 0.44 }, { inclinacaoDoParaBrisa: 15 }, { baseDoParaBrisa: -0.15 }, { perfil: 'grande', fimDaEstufa: -0.3 }]) {
       const sp = carroLowpoly(pedido);
       const rp = conferenciaDosVidros(sp);
-      const ladoDaPlaca = Object.values(sp.vistas['estufa.placa'].lado.trechos).flatMap((pts) => pts.slice(0, -1));
+      const ladoDaEstufa = Object.values(sp.vistas.estufa.lado.trechos).flatMap((pts) => pts.slice(0, -1));
       for (const nome of VIDROS.filter((v) => v.startsWith('janela'))) {
         expect(rp[nome].moldura.ok, `${JSON.stringify(pedido)} ${nome}`).toBe(true);
-        for (const p of sp.vidros[nome].projecoes.lado[0]) expect(dentro(p, ladoDaPlaca), `${JSON.stringify(pedido)} ${nome} em ${p}`).toBe(true);
+        for (const p of sp.vidros[nome].projecoes.lado[0]) expect(dentro(p, ladoDaEstufa), `${JSON.stringify(pedido)} ${nome} em ${p}`).toBe(true);
       }
     }
     /* defeito plantado: o vão com o canto de baixo da borda de trás que a envoltória tira; a janela sai com a moldura furada */
@@ -144,13 +144,13 @@ describe('os vidros do carro low poly', () => {
     it(`no perfil ${perfil}, cada vidro fica fechado, sem volume na carroceria, e cada janela com a moldura no vão e dentro da face lateral da estufa`, () => {
       const sp = carroLowpoly({ perfil });
       const rp = conferenciaDosVidros(sp);
-      const ladoDaPlaca = Object.values(sp.vistas['estufa.placa'].lado.trechos).flatMap((pts) => pts.slice(0, -1));
+      const ladoDaEstufa = Object.values(sp.vistas.estufa.lado.trechos).flatMap((pts) => pts.slice(0, -1));
       for (const [nome, v] of Object.entries(rp)) {
         expect(v.fechado, `${perfil} ${nome}`).toBe(true);
         expect(v.volumeComum, `${perfil} ${nome}`).toBeLessThanOrEqual(RAZAO_DO_VOLUME_COMUM * volume(sp.vidros[nome]));
         if (!nome.startsWith('janela')) continue;
         expect(v.moldura.ok, `${perfil} ${nome}`).toBe(true);
-        for (const p of sp.vidros[nome].projecoes.lado[0]) expect(dentro(p, ladoDaPlaca), `${perfil} ${nome} em ${p}`).toBe(true);
+        for (const p of sp.vidros[nome].projecoes.lado[0]) expect(dentro(p, ladoDaEstufa), `${perfil} ${nome} em ${p}`).toBe(true);
       }
     });
   }

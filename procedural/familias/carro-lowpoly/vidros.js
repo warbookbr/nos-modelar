@@ -123,8 +123,8 @@ function vistasDoVidroDeRampa(E, pe, alto, de, ate, prefixo) {
   const [yMin, yMax] = caixa(pts, 1);
   const [vPe, vAlto] = E.vidros;
   const [ya, yb] = [yMin - 1, yMax + 1];
-  /* a borda dos vidros na seção, `MARGEM` para dentro, limitada pela face lateral da placa (a reta da estufa, o chanfro do teto e a
-     planta da estufa), como a seção do miolo em que o vidro fica */
+  /* a borda dos vidros na seção, `MARGEM` para dentro, limitada pela face lateral da estufa (a reta da estufa, o chanfro do teto e a
+     planta da estufa): o vidro fica sobre a face do para-brisa ou do vidro traseiro, que vai de coluna a coluna */
   const xC = E.xCinturaDaEstufa;
   const coluna = menorXDasCadeias([[vPe, vAlto], E.estufa, [[xC, 0], [xC, 1]]], ya, yb).map(([x, y]) => [x - MARGEM, y]);
   const frente = prefixar(prefixo, {

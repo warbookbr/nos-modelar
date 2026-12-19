@@ -8,8 +8,8 @@
  *     relato de fidelidade (`fidelidadeDasVistas`, tools/modelar/prancha/prancha-contra-contornos.mjs), trecho a trecho e
  *     pela silhueta, com o limite do gate da ficha (5 mm);
  *   - por camada, a sombra de cada uma contra as vistas que a geraram (0 mm quando a interseção guarda as três);
- *   - as linhas de dentro da prancha que têm face de mesmo nome no sólido (o para-brisa, o vidro traseiro, o teto com os
- *     chanfros, a face central do teto e cada chanfro do teto), pelo pior desvio entre a linha da folha e a borda das
+ *   - as linhas de dentro da prancha que têm face de mesmo nome no sólido (o teto com os chanfros e os cantos, a face central
+ *     do teto e cada chanfro do teto), pelo pior desvio entre a linha da folha e a borda das
  *     faces com aquele nome, vista de cima ou de frente;
  *   - os vidros (`conferenciaDosVidros`): a borda da face do vidro que fica na face da estufa (na placa, a de baixo; no
  *     rebaixado, a de fora, no fundo do recorte) contra a camada de vidro de mesmo nome das folhas (as janelas na lateral, o
@@ -17,6 +17,8 @@
  *     espessura dele, no relato; a moldura entre a sombra
  *     de cada janela e o vão das portas da família (a `molduraDaJanela` ± 2 mm, fora da cintura), o fechamento e o volume
  *     comum com a carroceria;
+ *   - as faces planas da carroceria mais estreitas que 60 mm (`facesEstreitas`), cada uma com o trecho de contorno de folha que a
+ *     explica ou como degrau que nenhuma folha pede;
  *   - os triângulos, o fechamento da união e a impressão da malha.
  * A planta da folha de cima está em [z, x]; a sombra do sólido nela, em [x, z], e é trocada. */
 import { solidoDoCarro } from '../../../familias/carro-lowpoly/solido.js';
@@ -24,6 +26,7 @@ import { manifoldCarregada } from '../../../nucleo/manifold.js';
 import {
   LIMITES, amostrar, desvioEntreLinhas, distanciaALinha, fidelidadeDasVistas, linhaDaCamada,
 } from '../../../../tools/modelar/prancha/prancha-contra-contornos.mjs';
+import { contornosDaFamilia } from '../../../familias/carro-lowpoly/contornos.js';
 import { parametrosDoCarroDeBase } from './contornos-da-familia.mjs';
 import { ESPEC as LATERAL } from './lateral.prancha.mjs';
 import { ESPEC as FRONTAL } from './frontal.prancha.mjs';
@@ -93,13 +96,13 @@ function desvioContraSegmentos(linha, segmentos) {
 /** As linhas de dentro da prancha contra a borda das faces de mesmo nome na carroceria. */
 export function linhasDeDentro(carroceria) {
   const com = (...nomes) => carroceria.faces.filter((f) => f.nomes.some((n) => nomes.includes(n)));
-  const PB = 'estufa:lado.paraBrisa';
-  const VT = 'estufa:lado.vidroTraseiro';
   const TETO = ['estufa:lado.teto', 'estufa:frente.teto'];
   const CH = { Esq: 'estufa:frente.chanfroDoTetoEsq', Dir: 'estufa:frente.chanfroDoTetoDir' };
   /* o chanfro da prancha é a face do chanfro da seção mais os dois cantos do teto daquele lado, cortados pelo plano do canto */
   const CANTOS = { Esq: ['estufa:corte.cantoDoTetoDianteiroEsq', 'estufa:corte.cantoDoTetoTraseiroEsq'], Dir: ['estufa:corte.cantoDoTetoDianteiroDir', 'estufa:corte.cantoDoTetoTraseiroDir'] };
-  const doTeto = (f) => f.nomes.some((n) => [...TETO, PB, VT].includes(n));
+  /* a aresta do chanfro e dos cantos com o teto; a do canto com o para-brisa e com o vidro traseiro, cujas colunas ficam no plano
+     deles, é do contorno do teto, e não do chanfro */
+  const doTeto = (f) => f.nomes.some((n) => TETO.includes(n));
   const camada = (folha, nome) => folha.camadas.find((k) => k.nome === nome);
   const medir = (folha, nome, faces, eixos, rotulo, fora) => {
     const c = camada(folha, nome);
@@ -107,14 +110,13 @@ export function linhasDeDentro(carroceria) {
     const r = desvioContraSegmentos(linha, bordaDasFaces(carroceria, faces, eixos, fora));
     return { vista: c.vista, camada: nome, faces: rotulo, ...r };
   };
+  /* o para-brisa e o vidro traseiro saem da estufa numa face só com as colunas, e a linha deles nas folhas é a borda do vidro,
+     medida em `conferenciaDosVidros` */
   return [
-    medir(SUPERIOR, 'paraBrisa', com(PB), [2, 0], PB),
-    medir(FRONTAL, 'paraBrisa', com(PB), [0, 1], PB),
-    medir(SUPERIOR, 'vidroTraseiro', com(VT), [2, 0], VT),
     medir(SUPERIOR, 'teto', com(...TETO, CH.Esq, CH.Dir, ...CANTOS.Esq, ...CANTOS.Dir), [2, 0], 'teto, chanfros e cantos do teto da estufa'),
     medir(SUPERIOR, 'faceCentralDoTeto', com('estufa:frente.teto'), [2, 0], 'estufa:frente.teto'),
-    medir(SUPERIOR, 'chanfroDoTetoEsq', com(CH.Esq, ...CANTOS.Esq), [2, 0], `${CH.Esq} e os cantos, aresta com o teto e os vidros`, doTeto),
-    medir(SUPERIOR, 'chanfroDoTetoDir', com(CH.Dir, ...CANTOS.Dir), [2, 0], `${CH.Dir} e os cantos, aresta com o teto e os vidros`, doTeto),
+    medir(SUPERIOR, 'chanfroDoTetoEsq', com(CH.Esq, ...CANTOS.Esq), [2, 0], `${CH.Esq} e os cantos, aresta com o teto`, doTeto),
+    medir(SUPERIOR, 'chanfroDoTetoDir', com(CH.Dir, ...CANTOS.Dir), [2, 0], `${CH.Dir} e os cantos, aresta com o teto`, doTeto),
   ];
 }
 
@@ -158,6 +160,113 @@ export function molduraEntre(janela, vao, yCintura) {
 }
 
 const manifoldDe = (wasm, c) => new wasm.Manifold(new wasm.Mesh({ numProp: 3, vertProperties: Float32Array.from(c.vertices.flat()), triVerts: Uint32Array.from(c.triangulos.flat()) }));
+
+/* ------------------------------------------------------------ faces estreitas */
+/* A face da carroceria mais estreita que isto, em mm, é degrau: só fica se for trecho de contorno de uma folha (o chanfro da seção, a
+   face da tampa) e estiver em cima dele na vista dela. A prateleira de 15 mm e a parede de 55 mm que a estufa de 760 deixava sobre o
+   corpo de 775, e os degraus de 25 mm do corpo, eram da técnica e nenhuma folha os pedia (2026-12-19). */
+export const LARGURA_MINIMA_DA_FACE = 60;
+/* a folha de cada vista do nome da face, e a camada de folha de cada corte: o canto do teto é parte do chanfro na de cima */
+const FOLHA_DA_VISTA = Object.freeze({ lado: 'lateral', frente: 'frontal', planta: 'superior' });
+const CAMADA_DO_CORTE = (trecho) => {
+  const m = /^cantoDoTeto(?:Dianteiro|Traseiro)(Esq|Dir)$/.exec(trecho);
+  return m ? `chanfroDoTeto${m[1]}` : null;
+};
+/* As linhas que explicam uma face estreita, por folha e nome: os trechos de contorno e o chanfro do teto. A das folhas do carro de
+   base é esta; a de outros parâmetros sai dos contornos da família, que têm os mesmos nomes (`referenciaDaFamilia`). */
+const doContorno = (espec) => Object.fromEntries(espec.camadas.filter((c) => c.contorno || /^chanfroDoTeto(Esq|Dir)$/.test(c.nome)).map((c) => [c.nome, linhaDaCamada(c)]));
+export const REFERENCIA_DAS_FOLHAS = Object.freeze({ lateral: doContorno(LATERAL), frontal: doContorno(FRONTAL), superior: doContorno(SUPERIOR) });
+/** A referência das faces estreitas para o sólido de outros parâmetros: os trechos dos contornos da família e o chanfro do teto do
+    esqueleto, na planta, do canto do vidro na borda do teto ao canto da face central. */
+export function referenciaDaFamilia(s) {
+  const C = contornosDaFamilia(s.esqueleto.p);
+  const trechos = (vista) => Object.fromEntries(Object.entries(vista.trechos));
+  const { bordaD, bordaT, vidros: [, vAlto], estufa, frenteDaFaceCentral, trasDaFaceCentral } = s.esqueleto;
+  const alto = estufa[2];
+  const chanfro = (sx) => [[bordaD[0], sx * vAlto[0]], [frenteDaFaceCentral[0], sx * alto[0]], [trasDaFaceCentral[0], sx * alto[0]], [bordaT[0], sx * vAlto[0]]];
+  return { lateral: trechos(C.lateral), frontal: trechos(C.frontal), superior: { ...trechos(C.planta), chanfroDoTetoEsq: chanfro(1), chanfroDoTetoDir: chanfro(-1) } };
+}
+/* a folha, a camada e a linha que o nome `camada:vista.trecho` nomeia na referência */
+function linhaDoNome(nome, referencia) {
+  const [, vista, trecho] = /^[^:]+:([^.]+)\.(.+)$/.exec(nome) ?? [];
+  const [folha, camada] = vista === 'corte' ? ['superior', CAMADA_DO_CORTE(trecho)] : [FOLHA_DA_VISTA[vista], trecho];
+  const linha = folha && camada && referencia[folha][camada];
+  return linha ? { folha, camada, linha } : null;
+}
+
+const menos = (a, b) => a.map((v, k) => v - b[k]);
+const vetorial = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const escalar = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const unitario = (a) => { const l = Math.hypot(...a); return a.map((v) => v / l); };
+/* a menor largura de um conjunto de pontos do plano: a menor das alturas da envoltória convexa, sobre cada lado dela */
+function larguraNoPlano(pts) {
+  const p = [...pts].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const giro = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const meia = (lista) => lista.reduce((h, q) => { while (h.length >= 2 && giro(h.at(-2), h.at(-1), q) <= 1e-9) h.pop(); h.push(q); return h; }, []);
+  const env = [...meia(p).slice(0, -1), ...meia([...p].reverse()).slice(0, -1)];
+  if (env.length < 3) return 0;
+  return Math.min(...env.map((a, i) => {
+    const b = env[(i + 1) % env.length];
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    return Math.max(...env.map((q) => Math.abs((b[0] - a[0]) * (a[1] - q[1]) - (a[0] - q[0]) * (b[1] - a[1])) / L));
+  }));
+}
+
+/** As faces planas da carroceria (os triângulos vizinhos no mesmo plano, de qualquer nome, juntos: a emenda entre faces coplanares
+    não se vê) mais estreitas que `largura` mm, com a largura, os nomes e, para cada uma, o trecho de contorno de folha que a explica
+    (`trecho`: o nome com a folha e a camada, quando alguma aresta da borda dela fica a até `LIMITES.trecho` da linha daquela camada
+    na vista da folha) ou `null`, que é degrau que nenhuma folha pede. `referencia` são as linhas de cada folha por nome: as das
+    folhas do carro de base, ou `referenciaDaFamilia(s)` para outros parâmetros. */
+export function facesEstreitas(carroceria, { largura = LARGURA_MINIMA_DA_FACE, referencia = REFERENCIA_DAS_FOLHAS } = {}) {
+  const { vertices: V, triangulos: T, faceDoTriangulo, faces } = carroceria;
+  const planos = T.map((tri) => {
+    const [a, b, c] = tri.map((k) => V[k]);
+    const m = vetorial(menos(b, a), menos(c, a));
+    const n = unitario(m);
+    return { n, d: escalar(n, a), area: Math.hypot(...m) / 2 };
+  });
+  const pai = T.map((_, t) => t);
+  const raiz = (t) => { while (pai[t] !== t) { pai[t] = pai[pai[t]]; t = pai[t]; } return t; };
+  const daAresta = new Map();
+  T.forEach((tri, t) => tri.forEach((k, i) => daAresta.set(`${k},${tri[(i + 1) % 3]}`, t)));
+  /* dois vizinhos estão no mesmo plano quando o canto do menor fica a menos de `PLANO` mm do plano do maior: a normal do triângulo fino
+     da união (lascas de décimos de mm) não serve de medida */
+  const PLANO = 0.05;
+  const mesmoPlano = (s, t) => {
+    const [maior, menor] = planos[s].area >= planos[t].area ? [s, t] : [t, s];
+    if (escalar(planos[s].n, planos[t].n) <= 0) return false;
+    return T[menor].every((k) => Math.abs(escalar(planos[maior].n, V[k]) - planos[maior].d) < PLANO);
+  };
+  T.forEach((tri, t) => tri.forEach((k, i) => {
+    const u = daAresta.get(`${tri[(i + 1) % 3]},${k}`);
+    if (u !== undefined && mesmoPlano(t, u)) pai[raiz(t)] = raiz(u);
+  }));
+  const regioes = new Map();
+  T.forEach((_, t) => { const r = raiz(t); if (!regioes.has(r)) regioes.set(r, []); regioes.get(r).push(t); });
+  const achados = [];
+  for (const tris of regioes.values()) {
+    const { n } = planos[tris.reduce((m, t) => (planos[t].area > planos[m].area ? t : m), tris[0])];
+    const u = unitario(Math.abs(n[0]) < 0.9 ? vetorial(n, [1, 0, 0]) : vetorial(n, [0, 1, 0]));
+    const w = vetorial(n, u);
+    const ks = [...new Set(tris.flatMap((t) => T[t]))];
+    const l = larguraNoPlano(ks.map((k) => [escalar(V[k], u), escalar(V[k], w)]));
+    if (l >= largura) continue;
+    const nomes = [...new Set(tris.flatMap((t) => faces[faceDoTriangulo[t]].nomes))].sort();
+    const naRegiao = new Set(tris);
+    const borda = tris.flatMap((t) => T[t].map((k, i) => [k, T[t][(i + 1) % 3]]).filter(([a, b]) => !naRegiao.has(daAresta.get(`${b},${a}`))));
+    let trecho = null;
+    for (const nome of nomes) {
+      const alvo = linhaDoNome(nome, referencia);
+      if (!alvo) continue;
+      const [i, j] = EIXOS_DA_FOLHA[alvo.folha];
+      const naLinha = (k) => distanciaALinha([V[k][i], V[k][j]], alvo.linha) <= LIMITES.trecho;
+      if (borda.some(([a, b]) => naLinha(a) && naLinha(b))) { trecho = { nome, folha: alvo.folha, camada: alvo.camada }; break; }
+    }
+    const ys = ks.map((k) => V[k][1]);
+    achados.push({ largura: Number(l.toFixed(2)), nomes, triangulos: tris.length, alturas: [Math.min(...ys), Math.max(...ys)].map((y) => Number(y.toFixed(1))), trecho });
+  }
+  return achados.sort((a, b) => a.largura - b.largura || a.nomes.join().localeCompare(b.nomes.join()));
+}
 
 /** Os vidros do sólido do carro contra as folhas, a moldura e a carroceria. */
 export function conferenciaDosVidros(s) {
@@ -215,6 +324,7 @@ export function conferencia(parametros = parametrosDoCarroDeBase(), { vidro } = 
     porCamada,
     folhas: sombraContraAsFolhas(s.carroceria),
     linhasDeDentro: linhasDeDentro(s.carroceria),
+    facesEstreitas: facesEstreitas(s.carroceria),
     vidros: conferenciaDosVidros(s),
   };
 }
@@ -236,6 +346,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     for (const [nome, v] of Object.entries(r.vidros)) {
       console.log(`vidro ${nome}: ${v.triangulos} triângulos, fechado ${v.fechado}, volume comum com a carroceria ${v.volumeComum} mm³; contra as folhas ${v.contraAsFolhas.map((c) => `${c.folha}.${c.camada} ${c.desvio} mm (sombra ${c.daSombra})`).join(', ')}${v.moldura ? `; moldura de ${v.moldura.menor} a ${v.moldura.maior} mm (${v.moldura.esperada} ± ${TOLERANCIA_DA_MOLDURA})${v.moldura.ok ? '' : ' FURA'}; contra o contorno da família ${v.doContorno} mm` : ''}`);
     }
+    for (const f of r.facesEstreitas) console.log(`face estreita ${f.largura} mm (${f.nomes.join(', ')}, y ${f.alturas.join(' a ')}): ${f.trecho ? `trecho ${f.trecho.folha}.${f.trecho.camada}` : 'DEGRAU, nenhuma folha o pede'}`);
     for (const l of r.linhasDeDentro) console.log(`linha ${l.vista}.${l.camada} contra ${l.faces}: ${l.desvio} mm${l.em ? ` em (${l.em}) da linha ${l.linha === 'prancha' ? 'da prancha' : 'do sólido'}` : ''}`);
   }
 }
