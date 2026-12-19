@@ -20,7 +20,7 @@ A interseção de três vistas fica no núcleo como ajudante sem domínio, e a f
 
 ## Planejamento antes de ativar
 
-A pessoa pediu que o motor seja bem pensado antes. Antes de ativar, o plano fecha com ela: a lista de parâmetros e as faixas de cada um, quais variações entram no armário e em que ordem, o que é parâmetro numérico e o que é escolha entre formas prontas, e como cada variação se mostra lado a lado para a pessoa escolher.
+A pessoa pediu que o motor seja bem pensado antes. Antes de ativar, o plano fecha com ela: a lista de parâmetros e as faixas de cada um, quais variações entram no armário e em que ordem, o que é parâmetro numérico e o que é escolha entre formas prontas, e como cada variação se mostra lado a lado para a pessoa escolher. A proposta está na [ficha do motor](../../banco-de-provas/carro-lowpoly-motor-2026-12-18/FICHA-DO-MOTOR.md), de 2026-12-19, com os parâmetros, as escolhas, a ordem do armário, a folha lado a lado e o gate.
 
 ## Revisão de 2026-12-18
 
@@ -37,6 +37,8 @@ A [revisão do motor](../../banco-de-provas/carro-lowpoly-base-2026-12-18/REVISA
 - O ajudante de interseção no núcleo, com teste numa fixture geral que não seja carro.
 - A família `carro-lowpoly`, com o carro de base como predefinição e o armário de variações começando pelo ombro do arco.
 - A conferência do carro contra a prancha aprovada, antes do crítico.
+- A folga e a largura declaradas entre camadas, conferidas na família e na prancha, pedidas pela pessoa ao ver o fechamento do plano 1: "sim, inclui e traz a proposta" (por: brigsd, 2026-12-19).
+- Um agente novo por rodada, com pedido curto, e o custo por rodada medido contra o plano 1.
 - As medidas do estudo em cada rodada, como no plano 1, com cada intervenção da pessoa marcada como correção (o desenho errou contra a referência ou contra o objeto real) ou escolha (a pessoa mudou a forma por gosto), porque só a correção mede o processo; no plano 1 as duas vieram somadas.
 
 ## Excluído
@@ -46,7 +48,7 @@ A [revisão do motor](../../banco-de-provas/carro-lowpoly-base-2026-12-18/REVISA
 
 ## Gate de saída
 
-A fechar no planejamento, com número em cada item de medida ou de teste: a distância do carro de base à prancha em cada vista, a sobreposição de silhueta, o determinismo da família e a aprovação da pessoa às variações lado a lado.
+Proposto na ficha do motor, a fechar com a pessoa: contornos e pontos até 5 mm da prancha, silhueta de pelo menos 0,98 com pior desvio até 15 mm, nenhuma folga ou largura declarada furada, a matriz inteira construída ou recusada com mensagem, a invariância por camada, até 1.500 triângulos no carro de base e 2.000 no pior canto, o determinismo, o custo da rodada pequena abaixo de 100 mil tokens e cada opção dos dois eixos aprovada pela pessoa.
 
 ## Fatias
 
