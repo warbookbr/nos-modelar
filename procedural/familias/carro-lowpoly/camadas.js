@@ -1,0 +1,132 @@
+/* camadas.js — as vistas de cada camada do carro low poly de base e das rodas, na entrada de `solidoPelasVistas`
+   (procedural/nucleo/lacos-pelas-vistas.js): cada camada é uma interseção própria de três vistas, com o lado, a seção e a
+   planta dela, e o carro é a união das camadas.
+
+   - corpo de baixo: da soleira à cintura. O lado é a silhueta inteira sem a estufa: a frente até o pé do para-brisa, um
+     degrau até o alto do corpo, a cintura reta até o pé do vidro traseiro, outro degrau e a traseira. A seção é a do corpo
+     de baixo, que acima da cintura segue a reta da estufa até passar do alto do capô e da tampa, e a planta é a do carro.
+   - estufa: da cintura ao teto. O lado é o para-brisa, o teto e o vidro traseiro, fechados embaixo um pouco abaixo do alto
+     do corpo, para as duas camadas se sobreporem por dentro; a seção é a estufa da frente, partida nos nomes da prancha
+     (vidro lateral, chanfro do teto e teto); a planta é a cintura da folha de cima, do pé do para-brisa ao pé do vidro
+     traseiro, mais estreita que a lataria.
+   - roda: o prisma de `ladosDoPneu` lados, com um vértice no chão, do lado de dentro ao de fora do pneu, posto no centro de
+     cada roda do esqueleto.
+
+   Referencial do ajudante: [x lateral, y altura, z comprimento]; lado em [z, y], frente em [x, y] e planta em [x, z]. A
+   planta da família está em [z, x] (como a folha de cima) e aqui é trocada. Função pura e determinística. */
+import { esqueletoDaFamilia } from './contornos.js';
+
+const troca = (pts) => pts.map(([a, b]) => [b, a]);
+const espelhoInverso = (pts) => pts.map(([x, y]) => [-x, y]).reverse();
+/* o ponto da reta de a a b na altura y */
+const naAltura = ([xa, ya], [xb, yb], y) => [xa + ((xb - xa) * (y - ya)) / (yb - ya), y];
+
+/** As vistas das duas camadas e das quatro rodas, com o esqueleto de onde saíram. */
+export function camadasDaFamilia(parametros) {
+  const E = esqueletoDaFamilia(parametros);
+  const { A, p, basePB, baseTampa, bordaD, bordaT, arcoD, arcoT, linhaFrente, linhaTraseira, corpo, estufa } = E;
+
+  /* ---- corpo de baixo */
+  const yTopoDoCorpo = corpo.at(-1)[1];
+  const alturasDoCorpo = [...linhaFrente, ...linhaTraseira, basePB, baseTampa].map(([, y]) => y);
+  /* a seção sobe pela reta da estufa até passar do ponto mais alto do lado do corpo; acima dele o lado corta, sem face */
+  const ySecao = Math.max(...alturasDoCorpo) + (A.yBordaDoTeto - A.yCintura) * 0.1;
+  const acima = [corpo.at(-1), naAltura(estufa[0], estufa[1], ySecao)];
+  const ML = A.meiaLargura;
+  const corpoDeBaixo = {
+    lado: {
+      trechos: {
+        frente: [arcoD.at(-1), ...linhaFrente, basePB],
+        degrauDianteiro: [basePB, [basePB[0], yTopoDoCorpo]],
+        cintura: [[basePB[0], yTopoDoCorpo], [baseTampa[0], yTopoDoCorpo]],
+        degrauTraseiro: [[baseTampa[0], yTopoDoCorpo], baseTampa],
+        traseira: [baseTampa, ...linhaTraseira, arcoT[0]],
+        arcoTraseiro: arcoT,
+        soleira: [arcoT.at(-1), arcoD[0]],
+        arcoDianteiro: arcoD,
+      },
+    },
+    frente: {
+      trechos: {
+        fundo: [[-corpo[0][0], corpo[0][1]], corpo[0]],
+        corpoDeBaixoEsq: corpo,
+        acimaDaCinturaEsq: acima,
+        topo: [acima[1], [-acima[1][0], acima[1][1]]],
+        acimaDaCinturaDir: espelhoInverso(acima),
+        corpoDeBaixoDir: espelhoInverso(corpo),
+      },
+    },
+    planta: {
+      trechos: {
+        frente: troca([[E.zCantoD, -ML], [A.zFrente, -E.faceF], [A.zFrente, E.faceF], [E.zCantoD, ML]]),
+        ladoEsq: troca([[E.zCantoD, ML], [E.zCantoT, ML]]),
+        traseira: troca([[E.zCantoT, ML], [A.zTras, E.faceT], [A.zTras, -E.faceT], [E.zCantoT, -ML]]),
+        ladoDir: troca([[E.zCantoT, -ML], [E.zCantoD, -ML]]),
+      },
+    },
+  };
+
+  /* ---- estufa: fechada embaixo na altura do chanfro de cima do corpo, por dentro dele */
+  const yFundo = corpo.at(-2)[1];
+  const [pe, bordaLateral, alto] = [naAltura(estufa[0], estufa[1], yFundo), estufa[1], estufa[2]];
+  const xC = E.xCinturaDaEstufa;
+  const camadaEstufa = {
+    lado: {
+      trechos: {
+        paraBrisa: [basePB, bordaD],
+        teto: [bordaD, E.frenteDaFaceCentral, E.trasDaFaceCentral, bordaT],
+        vidroTraseiro: [bordaT, baseTampa],
+        fundo: [baseTampa, [baseTampa[0], yFundo], [basePB[0], yFundo], basePB],
+      },
+    },
+    frente: {
+      trechos: {
+        vidroLateralEsq: [pe, bordaLateral],
+        chanfroDoTetoEsq: [bordaLateral, alto],
+        teto: [alto, [-alto[0], alto[1]]],
+        chanfroDoTetoDir: [[-alto[0], alto[1]], [-bordaLateral[0], bordaLateral[1]]],
+        vidroLateralDir: [[-bordaLateral[0], bordaLateral[1]], [-pe[0], pe[1]]],
+        fundo: [[-pe[0], pe[1]], pe],
+      },
+    },
+    planta: {
+      trechos: {
+        frente: troca([[basePB[0], -xC], [basePB[0], xC]]),
+        ladoEsq: troca([[basePB[0], xC], [baseTampa[0], xC]]),
+        traseira: troca([[baseTampa[0], xC], [baseTampa[0], -xC]]),
+        ladoDir: troca([[baseTampa[0], -xC], [basePB[0], -xC]]),
+      },
+    },
+  };
+
+  /* ---- rodas: o prisma do pneu em x, com o polígono de lado inscrito no círculo do pneu e um vértice no chão. A frente e
+     a planta passam 1 mm do polígono, para só as faces de dentro e de fora do pneu saírem delas. */
+  const n = p.ladosDoPneu;
+  const R = A.R;
+  const larguraDoPneu = p.larguraPneu * 2 * R;
+  const xFora = ML - p.recuoDaRoda;
+  const xDentro = xFora - larguraDoPneu;
+  const roda = (zc, lado) => {
+    const poligono = Array.from({ length: n }, (_, i) => {
+      const a = -Math.PI / 2 + (2 * Math.PI * i) / n;
+      return [zc + R * Math.cos(a), R + R * Math.sin(a)];
+    });
+    const [x0, x1] = lado > 0 ? [xDentro, xFora] : [-xFora, -xDentro];
+    return {
+      centro: [lado * A.meiaBitola, R, zc],
+      vistas: {
+        lado: { trechos: { banda: [...poligono, poligono[0]] } },
+        frente: { trechos: { baixo: [[x0, -1], [x1, -1]], [lado > 0 ? 'fora' : 'dentro']: [[x1, -1], [x1, 2 * R + 1]], cima: [[x1, 2 * R + 1], [x0, 2 * R + 1]], [lado > 0 ? 'dentro' : 'fora']: [[x0, 2 * R + 1], [x0, -1]] } },
+        planta: { trechos: { tras: [[x0, zc - R - 1], [x1, zc - R - 1]], ladoX1: [[x1, zc - R - 1], [x1, zc + R + 1]], frente: [[x1, zc + R + 1], [x0, zc + R + 1]], ladoX0: [[x0, zc + R + 1], [x0, zc - R - 1]] } },
+      },
+    };
+  };
+  const rodas = {
+    dianteiraEsq: roda(A.zD, 1),
+    dianteiraDir: roda(A.zD, -1),
+    traseiraEsq: roda(A.zT, 1),
+    traseiraDir: roda(A.zT, -1),
+  };
+
+  return { esqueleto: E, camadas: { corpoDeBaixo, estufa: camadaEstufa }, rodas };
+}

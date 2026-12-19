@@ -137,7 +137,10 @@ export const ESPEC = {
     { id: 'nariz', vista: 'lateral', em: P.nariz, sobre: 'frente', rotuloEm: [1900, 870] },
     { id: 'basePB', vista: 'lateral', em: P.basePB, sobre: 'paraBrisa', rotuloEm: [980, 1000] },
     { id: 'bordaDoTetoDianteira', vista: 'lateral', em: P.bordaDoTetoDianteira, sobre: 'teto', rotuloEm: [420, 1500] },
+    /* os cantos da face central do teto, onde as duas faces curtas encontram a central plana */
+    { id: 'frenteDaFaceCentral', vista: 'lateral', em: P.frenteDaFaceCentral, sobre: 'teto', rotuloEm: [120, 1580] },
     { id: 'pico', vista: 'lateral', em: P.pico, sobre: 'teto', rotuloEm: [-280, 1500] },
+    { id: 'trasDaFaceCentral', vista: 'lateral', em: P.trasDaFaceCentral, sobre: 'teto', rotuloEm: [-680, 1580], rotuloAncora: 'end' },
     { id: 'bordaDoTetoTraseira', vista: 'lateral', em: P.bordaDoTetoTraseira, sobre: 'teto', rotuloEm: [-930, 1500], rotuloAncora: 'end' },
     { id: 'baseTampa', vista: 'lateral', em: P.baseTampa, sobre: 'traseira', rotuloEm: [-1700, 1130] },
     { id: 'cauda', vista: 'lateral', em: P.cauda, sobre: 'traseira', rotuloEm: [-2200, 1010] },

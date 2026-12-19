@@ -212,7 +212,15 @@
         "sobre": "teto",
         "desvio": 0
       },
+      "frenteDaFaceCentral": {
+        "sobre": "teto",
+        "desvio": 0
+      },
       "pico": {
+        "sobre": "teto",
+        "desvio": 0
+      },
+      "trasDaFaceCentral": {
         "sobre": "teto",
         "desvio": 0
       },

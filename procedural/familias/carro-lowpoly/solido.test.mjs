@@ -1,0 +1,143 @@
+/* O sólido do carro de base da família carro-lowpoly, em camadas pelo ajudante `solidoPelasVistas`: o contrato tem os
+   parâmetros e as faixas da ficha do motor, cada extremo da faixa e cada opção constrói um sólido fechado ou é recusado com
+   mensagem, a união das camadas fica fechada, a sombra da carroceria fica no gate da ficha contra as três folhas da prancha
+   aprovada, e mudar um parâmetro reprova, pelo nome, o trecho da folha que ele governa, também entre os vértices.
+ * ---
+ * defeito: carroceria da família afastada da prancha aprovada, união das camadas aberta, roda fora do centro do esqueleto,
+ *   orçamento de triângulos furado, malha não determinística ou contrato fora da ficha do motor
+ * escopo: [procedural/familias/carro-lowpoly/camadas.js, procedural/familias/carro-lowpoly/solido.js, procedural/familias/carro-lowpoly/contrato.js, procedural/familias/carro-lowpoly/index.js]
+ * camada: rapido
+ * teto: 10
+ * origem: fatia 3 do plano 2 do carro low poly, 2026-12-19
+ * prova: procedural/familias/carro-lowpoly/solido.test.mjs
+ * --- */
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { ErroChamadaDeFamilia } from '../../../src/autoria/chamar-familia.js';
+import { LIMITES } from '../../../tools/modelar/prancha/prancha-contra-contornos.mjs';
+import { parametrosDoCarroDeBase } from '../../pecas/carro-lowpoly-base/referencias/contornos-da-familia.mjs';
+import { sombraContraAsFolhas } from '../../pecas/carro-lowpoly-base/referencias/conferencia-do-solido.mjs';
+import { PARAMETROS } from './contornos.js';
+import { CONTRATO_LIDO, carroLowpoly, parametrosDoCarro } from './index.js';
+
+const FICHA = new URL('../../../docs/modelar/banco-de-provas/carro-lowpoly-motor-2026-12-18/FICHA-DO-MOTOR.md', import.meta.url);
+const numeroBr = (texto) => Number(texto.trim().replace(/\./g, '').replace(',', '.').replace('−', '-'));
+/* a tabela "Parâmetros numéricos" da ficha: nome, faixa e carro de base */
+function tabelaDaFicha() {
+  const texto = readFileSync(FICHA, 'utf8');
+  const secao = texto.slice(texto.indexOf('## Parâmetros numéricos'), texto.indexOf('## Escolhas'));
+  return secao.split('\n').filter((l) => /^\| (esqueleto|corpo|estufa|ombro) \|/.test(l)).map((l) => {
+    const [, , nome, , faixa, base] = l.split('|').map((c) => c.trim());
+    const id = nome === 'moldura da janela' ? 'molduraDaJanela' : nome.split(',')[0].trim();
+    const [minimo, maximo] = faixa.split(' a ').map(numeroBr);
+    return { id, minimo, maximo, base: numeroBr(base) };
+  });
+}
+
+const pior = (relato) => Math.max(...relato.vistas[0].trechos.map((t) => t.desvio));
+const fora = (relato) => relato.vistas[0].trechos.filter((t) => !t.ok).map((t) => t.nome).sort();
+
+describe('contrato da família carro-lowpoly', () => {
+  it('tem os 27 parâmetros da ficha, com a faixa e o carro de base dela, e as duas escolhas com a base primeiro', () => {
+    const ficha = tabelaDaFicha();
+    expect(ficha.map((l) => l.id)).toEqual([...PARAMETROS]);
+    for (const { id, minimo, maximo, base } of ficha) {
+      expect(CONTRATO_LIDO.parametros[id], id).toMatchObject({ minimo, maximo, padrao: base });
+    }
+    expect(CONTRATO_LIDO.parametros.ombroDoArco).toMatchObject({ tipo: 'escolha', opcoes: ['nenhum', 'labio', 'bolha', 'caixa'], padrao: 'nenhum' });
+    expect(CONTRATO_LIDO.parametros.perfilDaTraseira).toMatchObject({ tipo: 'escolha', opcoes: ['tres-volumes', 'dois-volumes', 'fastback', 'perua'], padrao: 'tres-volumes' });
+  });
+
+  it('chamada sem parâmetro é o carro de base da prancha', () => {
+    expect(parametrosDoCarro({})).toEqual(parametrosDoCarroDeBase());
+  });
+
+  it('cada extremo de cada faixa e cada opção constrói um sólido fechado ou é recusado com a restrição ou a opção que serve', () => {
+    const recusas = [];
+    let maisTriangulos = 0;
+    for (const [nome, p] of Object.entries(CONTRATO_LIDO.parametros)) {
+      for (const valor of p.tipo === 'escolha' ? p.opcoes : [p.minimo, p.maximo]) {
+        let s;
+        try { s = carroLowpoly({ [nome]: valor }); } catch (erro) {
+          expect(erro, `${nome}=${valor}`).toBeInstanceOf(ErroChamadaDeFamilia);
+          if (erro.restricao) expect(CONTRATO_LIDO.restricoes.map((r) => r.id)).toContain(erro.restricao);
+          else expect(erro.message, `${nome}=${valor}`).toMatch(new RegExp(`parametros\\.${nome} .*aceito: '${p.padrao}'`));
+          recusas.push(`${nome}=${valor}`);
+          continue;
+        }
+        expect(s.carroceria.fechado, `${nome}=${valor}`).toBe(true);
+        for (const v of ['lado', 'frente', 'planta']) expect(s.carroceria.projecoes[v], `${nome}=${valor} ${v}`).toHaveLength(1);
+        maisTriangulos = Math.max(maisTriangulos, s.numeroDeTriangulos);
+      }
+    }
+    /* as seis opções sem forma, e os extremos que as restrições de construção recusam */
+    expect(recusas.filter((r) => /^(ombroDoArco|perfilDaTraseira)=/.test(r))).toHaveLength(6);
+    expect(recusas.length).toBeLessThan(20);
+    expect(maisTriangulos).toBeLessThanOrEqual(2000);
+    expect(carroLowpoly({ ladosDoArco: 16, ladosDoPneu: 24 }).numeroDeTriangulos).toBeLessThanOrEqual(2000);
+  });
+
+  it('recusa a opção sem forma dizendo a que serve, e a restrição violada pelo id', () => {
+    expect(() => parametrosDoCarro({ ombroDoArco: 'bolha' })).toThrow(/parametros\.ombroDoArco recebeu "bolha"; aceito: 'nenhum'/);
+    expect(() => parametrosDoCarro({ recuoDaRoda: -20 })).toThrow(/pneu-dentro-da-lataria/);
+    expect(() => parametrosDoCarro({ comprimentoDoTeto: 0.5 })).toThrow(/teto-antes-do-vidro-traseiro/);
+  });
+});
+
+describe('sólido do carro de base em camadas', () => {
+  const s = carroLowpoly();
+
+  it('une o corpo de baixo e a estufa numa carroceria fechada, com as rodas, em até 1.500 triângulos', () => {
+    for (const c of Object.values(s.camadas)) expect(c.fechado).toBe(true);
+    expect(s.carroceria.fechado).toBe(true);
+    expect(s.carroceria.arestasAbertas).toBe(0);
+    expect(s.numeroDeTriangulos).toBeLessThanOrEqual(1500);
+    /* cada face da carroceria leva o nome da camada e do trecho que a gerou */
+    const nomes = new Set(s.carroceria.faces.flatMap((f) => f.nomes));
+    for (const nome of ['estufa:lado.paraBrisa', 'estufa:lado.vidroTraseiro', 'estufa:frente.chanfroDoTetoEsq', 'estufa:frente.teto', 'corpoDeBaixo:lado.arcoDianteiro']) expect(nomes).toContain(nome);
+  });
+
+  it('põe cada roda, prisma de ladosDoPneu lados, no centro de roda do esqueleto, com um vértice no chão', () => {
+    const { A } = s.esqueleto;
+    const centros = { dianteiraEsq: [A.meiaBitola, A.R, A.zD], dianteiraDir: [-A.meiaBitola, A.R, A.zD], traseiraEsq: [A.meiaBitola, A.R, A.zT], traseiraDir: [-A.meiaBitola, A.R, A.zT] };
+    for (const [nome, r] of Object.entries(s.rodas)) {
+      expect(r.fechado, nome).toBe(true);
+      const media = [0, 1, 2].map((c) => r.vertices.reduce((soma, v) => soma + v[c], 0) / r.vertices.length);
+      media.forEach((v, c) => expect(v, `${nome}[${c}]`).toBeCloseTo(centros[nome][c], 2));
+      expect(Math.min(...r.vertices.map((v) => v[1])), nome).toBeCloseTo(0, 3);
+    }
+    for (const n of [8, 24]) {
+      const outra = carroLowpoly({ ladosDoPneu: n });
+      expect(outra.rodas.dianteiraEsq.numeroDeTriangulos).toBe(4 * n - 4);
+      expect(outra.rodas.dianteiraEsq.vertices).toHaveLength(2 * n);
+    }
+  });
+
+  it('é determinístico: a mesma chamada dá a mesma impressão da malha', () => {
+    expect(carroLowpoly().impressao).toBe(s.impressao);
+    expect(carroLowpoly({ ladosDoArco: 13 }).impressao).not.toBe(s.impressao);
+  });
+
+  it('a sombra da carroceria fica no gate da ficha contra as folhas lateral, frontal e superior', () => {
+    const r = sombraContraAsFolhas(s.carroceria);
+    for (const [folha, relato] of Object.entries(r)) {
+      expect(relato.falhas, folha).toEqual([]);
+      expect(pior(relato), folha).toBeLessThanOrEqual(LIMITES.trecho);
+      expect(relato.vistas[0].silhueta.sobreposicao, folha).toBeGreaterThanOrEqual(LIMITES.silhuetaSobreposicao);
+      expect(relato.vistas[0].silhueta.aneis, folha).toBe(1);
+    }
+  });
+
+  it('acusa o defeito plantado pelo nome do trecho: o nariz mais baixo, o arco de 6 lados entre os vértices e a frente mais afunilada na planta', () => {
+    const nariz = sombraContraAsFolhas(carroLowpoly({ alturaDoNariz: 0.85 }).carroceria);
+    expect(fora(nariz.lateral)).toEqual(['frente']);
+    expect(nariz.frontal.ok && nariz.superior.ok).toBe(true);
+    /* os vértices do arco ficam no círculo da folha; o desvio é o da corda, entre eles */
+    const arco = sombraContraAsFolhas(carroLowpoly({ ladosDoArco: 6 }).carroceria);
+    expect(fora(arco.lateral)).toEqual(['arcoDianteiro', 'arcoTraseiro']);
+    const planta = sombraContraAsFolhas(carroLowpoly({ afunilamentoDaFrente: 0.15 }).carroceria);
+    /* o canto do chanfro recua no flanco, e os lados encurtam com ele; a traseira fica */
+    expect(fora(planta.superior)).toEqual(['frente', 'ladoDir', 'ladoEsq']);
+    expect(planta.lateral.ok).toBe(true);
+  });
+});
