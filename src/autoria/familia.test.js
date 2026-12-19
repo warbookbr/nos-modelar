@@ -197,11 +197,10 @@ describe('familia — o tipo escolha', () => {
     expect(fora.message).toMatch(/recebeu "teto"; aceito: uma das opções da escolha 'ombro': nenhum, labio, bolha, caixa; por exemplo "nenhum"/);
   });
 
-  it('recusa opção fora da lista, lista vazia, de uma opção só ou repetida, e nome de opção que não é identificador', () => {
+  it('recusa opção fora da lista, lista vazia ou repetida, e nome de opção que não é identificador', () => {
     const casos = [
       [(o) => { o.padrao = 'teto'; }, 'parametros.ombro.padrao', /recebeu "teto"; aceito: uma das opções da escolha: nenhum, labio, bolha, caixa; por exemplo "nenhum"/],
-      [(o) => { o.opcoes = []; }, 'parametros.ombro.opcoes', /recebeu \[\]; aceito: lista com ao menos duas opções nomeadas \(uma opção só é constante\), por exemplo \["nenhum", "labio", "bolha", "caixa"\]/],
-      [(o) => { o.opcoes = ['nenhum']; }, 'parametros.ombro.opcoes', /recebeu \["nenhum"\]; aceito: lista com ao menos duas opções/],
+      [(o) => { o.opcoes = []; }, 'parametros.ombro.opcoes', /recebeu \[\]; aceito: lista com ao menos uma opção nomeada, só as que têm forma construída, por exemplo \["nenhum", "labio", "bolha", "caixa"\]/],
       [(o) => { delete o.opcoes; }, 'parametros.ombro.opcoes', /recebeu nada \(campo ausente\); aceito: o campo 'opcoes', obrigatório/],
       [(o) => { o.opcoes = ['nenhum', 'caixa', 'caixa']; }, 'parametros.ombro.opcoes[2]', /recebeu "caixa"; aceito: opção que ainda não foi listada; .*"caixa" já está em \["nenhum","caixa","caixa"\]/],
       [(o) => { o.opcoes = ['nenhum', 'Caixa']; }, 'parametros.ombro.opcoes[1]', /recebeu "Caixa"; aceito: nome de opção em minúsculas com hífen.*por exemplo "labio" ou "tres-volumes"/],
@@ -269,14 +268,14 @@ describe('familia — o tipo escolha', () => {
     expect(lerFamilia(comEscolha((f) => { f.parametros.ombro.padrao = 'labio'; f.parametros.largura.padrao = 80; })).parametros.ombro.padrao).toBe('labio');
   });
 
-  it('o schema aceita a escolha, o quando e o perfil por opção, e recusa a escolha com faixa ou de uma opção só', () => {
+  it('o schema aceita a escolha, o quando e o perfil por opção, e recusa a escolha com faixa, vazia ou repetida', () => {
     const validar = new Ajv2020({ strict: false }).compile(SCHEMA_FAMILIA);
     const certa = comEscolha((f) => { f.perfis = { caixa: { descricao: 'x', parametros: { ombro: 'caixa', largura: 120 } } }; });
     expect(validar(certa), JSON.stringify(validar.errors)).toBe(true);
     expect(validar(lerFamilia(certa)), JSON.stringify(validar.errors)).toBe(true);
     for (const mudar of [
       (f) => { f.parametros.ombro.minimo = 0; },
-      (f) => { f.parametros.ombro.opcoes = ['nenhum']; },
+      (f) => { f.parametros.ombro.opcoes = []; },
       (f) => { f.parametros.ombro.opcoes = ['nenhum', 'nenhum']; },
       (f) => { f.restricoes.at(-1).quando = {}; },
       (f) => { f.perfis = { caixa: { descricao: 'x', parametros: { ombro: 'Caixa' } } }; },
@@ -285,6 +284,49 @@ describe('familia — o tipo escolha', () => {
       expect(validar(f), JSON.stringify(f.parametros.ombro)).toBe(false);
       expect(() => lerFamilia(f)).toThrow(ErroFamilia);
     }
+  });
+
+  it('aceita a escolha de uma opção só, a do eixo cuja primeira forma existe, e recusa o quando que não deixa opção de fora', () => {
+    const umaSo = variar((f) => { f.parametros.ombro = { tipo: 'escolha', opcoes: ['nenhum'], padrao: 'nenhum' }; });
+    expect(lerFamilia(umaSo).parametros.ombro).toEqual({ tipo: 'escolha', opcoes: ['nenhum'], padrao: 'nenhum' });
+    expect(new Ajv2020({ strict: false }).compile(SCHEMA_FAMILIA)(umaSo)).toBe(true);
+    const condicionada = variar((f) => {
+      f.parametros.ombro = { tipo: 'escolha', opcoes: ['nenhum'], padrao: 'nenhum' };
+      f.restricoes.push({ id: 'largura-sem-ombro', quando: { ombro: ['nenhum'] }, expressao: 'largura >= 1', motivo: 'x' });
+    });
+    expect(() => lerFamilia(condicionada)).toThrow(ErroFamilia);
+  });
+});
+
+/* A aprovação por perfis: a família troca os cantos pelos perfis, e cada perfil diz o motivo. */
+describe('familia — a aprovação por perfis', () => {
+  const porPerfis = (mudar = () => {}) => variar((f) => {
+    f.perfis = { carro: { descricao: 'roda de carro de passeio', motivo: 'o tamanho mais chamado', parametros: { diametro: 650, aro: 440, largura: 200 } } };
+    f.aprovacao = 'por-perfis';
+    mudar(f);
+  });
+
+  it('lê a aprovação por perfis com o motivo de cada perfil, e a leitura sem o campo não muda', () => {
+    const lida = lerFamilia(porPerfis());
+    expect(lida.aprovacao).toBe('por-perfis');
+    expect(lida.perfis.carro.motivo).toBe('o tamanho mais chamado');
+    expect(Object.keys(lida).at(-1)).toBe('aprovacao');
+    expect(JSON.stringify(lerFamilia(lida))).toBe(JSON.stringify(lida));
+    /* sem o campo, nem a chave aparece: a leitura das famílias que não o declaram é a mesma de antes */
+    expect(Object.hasOwn(lerFamilia(comPerfis()), 'aprovacao')).toBe(false);
+    expect(Object.hasOwn(lerFamilia(comPerfis()).perfis.carro, 'motivo')).toBe(false);
+    const validar = new Ajv2020({ strict: false }).compile(SCHEMA_FAMILIA);
+    expect(validar(porPerfis()), JSON.stringify(validar.errors)).toBe(true);
+    expect(validar(porPerfis((f) => { f.aprovacao = 'por-cantos'; }))).toBe(false);
+  });
+
+  it('recusa a aprovação por perfis sem perfis, o perfil sem motivo e o modo desconhecido, dizendo o que é aceito', () => {
+    expect(recusa(porPerfis((f) => { delete f.perfis; })).message).toMatch(/aprovacao recebeu "por-perfis"; aceito: "por-perfis" só com perfis declarados/);
+    const semMotivo = recusa(porPerfis((f) => { delete f.perfis.carro.motivo; }));
+    expect(semMotivo.campo).toBe('perfis.carro.motivo');
+    expect(semMotivo.message).toMatch(/obrigatório com "aprovacao": "por-perfis"/);
+    expect(recusa(porPerfis((f) => { f.aprovacao = 'cantos'; })).message).toMatch(/aprovacao recebeu "cantos"; aceito: um de por-perfis/);
+    expect(recusa(porPerfis((f) => { f.perfis.carro.motivo = '  '; })).campo).toBe('perfis.carro.motivo');
   });
 });
 

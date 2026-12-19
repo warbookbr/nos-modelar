@@ -21,13 +21,62 @@ const comparar = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 /* Recusa de uma chamada. É um `ErroFamilia`, então quem já trata o contrato trata também a chamada; `restricao` e
    `motivo` só existem quando a causa é uma restrição da família. */
 export class ErroChamadaDeFamilia extends ErroFamilia {
-  constructor({ familia, campo, valor, aceito, restricao = null, motivo = null }) {
+  constructor({ familia, campo, valor, aceito, restricao = null, motivo = null, servem = null }) {
     super({ familia, campo, valor, aceito });
     this.name = 'ErroChamadaDeFamilia';
     this.restricao = restricao;
     this.motivo = motivo;
+    this.servem = servem;
   }
 }
+
+/* As amostras da faixa em que se procura o valor que serve; entre a amostra que serve mais perto do pedido e o pedido, a fronteira
+   sai por bissecção, e o valor dito é o da fronteira arredondado na grade decimal mais grossa (de um centésimo da faixa para baixo)
+   em que ele ainda serve. */
+const AMOSTRAS_DA_FAIXA = 200;
+const PASSOS_DA_BISSECCAO = 60;
+
+/**
+ * O valor que serve de cada parâmetro de `restricao.ajustar`, um de cada vez, com os outros como vieram em `completos`: o mais perto
+ * do valor pedido, dentro da faixa do parâmetro, que satisfaz a restrição. Devolve `{ nome: valor }`, com `null` quando nenhum valor da
+ * faixa serve sozinho. Determinística: amostra a faixa em pontos fixos e refina a fronteira por bissecção.
+ */
+export function valoresQueServem(contrato, restricao, completos, escolhas = escolhasDaFamilia(contrato)) {
+  const servem = {};
+  for (const nome of restricao.ajustar ?? []) {
+    const { tipo, minimo, maximo } = contrato.parametros[nome];
+    const pedido = completos[nome];
+    const serve = (valor) => avaliarRestricao(restricao, { ...completos, [nome]: valor }, { escolhas }).satisfeita;
+    const inteiro = tipo === 'inteiro';
+    const amostras = inteiro && maximo - minimo <= AMOSTRAS_DA_FAIXA
+      ? Array.from({ length: maximo - minimo + 1 }, (_, k) => minimo + k)
+      : Array.from({ length: AMOSTRAS_DA_FAIXA + 1 }, (_, k) => (inteiro ? Math.round(minimo + ((maximo - minimo) * k) / AMOSTRAS_DA_FAIXA) : minimo + ((maximo - minimo) * k) / AMOSTRAS_DA_FAIXA));
+    let melhor = null;
+    for (const valor of amostras) if (serve(valor) && (melhor === null || Math.abs(valor - pedido) < Math.abs(melhor - pedido))) melhor = valor;
+    if (melhor === null || inteiro) { servem[nome] = melhor; continue; }
+    let [fora, dentro] = [pedido, melhor];
+    for (let k = 0; k < PASSOS_DA_BISSECCAO; k += 1) {
+      const meio = (fora + dentro) / 2;
+      if (serve(meio)) dentro = meio; else fora = meio;
+    }
+    const sentido = Math.sign(dentro - fora);
+    const ordem = Math.floor(Math.log10(maximo - minimo));
+    let dito = dentro;
+    for (let casas = 2; casas <= 12; casas += 1) {
+      const decimais = Math.max(0, casas - ordem);
+      const grade = 10 ** (ordem - casas);
+      const candidatos = [Math.round(dentro / grade) * grade, Math.round(dentro / grade) * grade + sentido * grade].map((v) => Number(v.toFixed(Math.min(decimais, 20))));
+      const achado = candidatos.find((v) => v >= minimo && v <= maximo && serve(v));
+      if (achado !== undefined) { dito = achado; break; }
+    }
+    servem[nome] = Object.is(dito, -0) ? 0 : dito;
+  }
+  return servem;
+}
+
+const textoDosQueServem = (servem, completos, contrato) => Object.entries(servem).map(([nome, valor]) => (valor === null
+  ? `${nome} nenhum na faixa [${contrato.parametros[nome].minimo}, ${contrato.parametros[nome].maximo}] (veio ${completos[nome]})`
+  : `${nome} ${valor} (veio ${completos[nome]})`)).join(', ');
 
 function congelarFundo(valor) {
   if (valor && typeof valor === 'object' && !Object.isFrozen(valor)) { Object.values(valor).forEach(congelarFundo); Object.freeze(valor); }
@@ -39,8 +88,13 @@ const copiar = (valor) => JSON.parse(JSON.stringify(valor));
  * Carrega uma família: valida o contrato (`lerFamilia`) e confere que as composições e o `derivar` existem.
  * `composicoes` são as composições procedurais da família (formato `mecanifica.composicao-procedural@1`); o `derivar`
  * só pode escolher entre elas. Devolve `{ contrato, composicoes, derivar }`, congelada.
+ *
+ * `extensoes`, opcional, são as extensões nativas que a família traz (`{ manifesto, implementacao }`, o formato de
+ * `procedural/nucleo/extensoes.js`): a operação que gera a forma que nenhuma composição de valores fixos descreve, como o sólido
+ * cuja malha muda de topologia com os parâmetros. O registro de famílias e a aprovação as registram ao lado das nativas, e as
+ * composições da família as citam pelo nome da operação. A família sem extensões sai sem o campo.
  */
-export function definirFamilia({ contrato, composicoes, derivar }, opcoes = {}) {
+export function definirFamilia({ contrato, composicoes, derivar, extensoes }, opcoes = {}) {
   const lido = lerFamilia(contrato, opcoes);
   const recusar = (campo, valor, aceito) => { throw new ErroFamilia({ familia: lido.id, campo, valor, aceito }); };
   if (!Array.isArray(composicoes) || !composicoes.length) recusar('composicoes', composicoes, 'lista com ao menos uma composição procedural da família');
@@ -51,7 +105,19 @@ export function definirFamilia({ contrato, composicoes, derivar }, opcoes = {}) 
     ids.add(composicao.id);
   }
   if (typeof derivar !== 'function') recusar('derivar', derivar, 'função pura (parametros em mm) => { composicao, argumentos em metro }');
-  return Object.freeze({ contrato: lido, composicoes: Object.freeze([...composicoes]), derivar });
+  if (extensoes !== undefined) {
+    if (!Array.isArray(extensoes) || !extensoes.length) recusar('extensoes', extensoes, 'lista não vazia de extensões nativas { manifesto, implementacao }; omita o campo se a família não traz operação própria');
+    const nomes = new Set();
+    for (const extensao of extensoes) {
+      const nome = extensao?.manifesto?.operacao?.nome;
+      if (!plano(extensao) || typeof nome !== 'string' || typeof extensao.implementacao !== 'function') recusar('extensoes', extensao, 'extensão nativa { manifesto, implementacao } com o nome da operação em manifesto.operacao.nome');
+      if (nomes.has(nome)) recusar('extensoes', nome, 'operação citada uma vez só');
+      nomes.add(nome);
+    }
+  }
+  return Object.freeze({
+    contrato: lido, composicoes: Object.freeze([...composicoes]), derivar, ...(extensoes ? { extensoes: Object.freeze([...extensoes]) } : {}),
+  });
 }
 
 /**
@@ -96,7 +162,9 @@ export function conferirParametros(contrato, brutos) {
     if (resultado.satisfeita) continue;
     const citados = Object.fromEntries(nomes.filter((nome) => Object.hasOwn(restricao.quando ?? {}, nome) || new RegExp(`\\b${nome}\\b`).test(restricao.expressao)).map((nome) => [nome, completos[nome]]));
     const condicionada = resultado.condicao ? `restrição condicionada, que vale com ${textoDaCondicao(resultado.condicao)}: ` : '';
-    recusar(`restricao '${restricao.id}'`, citados, `${condicionada}${restricao.expressao} (o lado esquerdo vale ${resultado.esquerda} e o direito ${resultado.direita}): ${restricao.motivo}`, { restricao: restricao.id, motivo: restricao.motivo });
+    const servem = restricao.ajustar ? valoresQueServem(contrato, restricao, completos, escolhas) : null;
+    const queServem = servem ? `; o valor que serve, mais perto do que veio, de cada parâmetro sozinho com os outros como vieram: ${textoDosQueServem(servem, completos, contrato)}` : '';
+    recusar(`restricao '${restricao.id}'`, citados, `${condicionada}${restricao.expressao} (o lado esquerdo vale ${resultado.esquerda} e o direito ${resultado.direita}${queServem}): ${restricao.motivo}`, { restricao: restricao.id, motivo: restricao.motivo, ...(servem ? { servem } : {}) });
   }
   return completos;
 }

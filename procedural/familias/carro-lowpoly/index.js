@@ -1,31 +1,24 @@
-/* index.js — a família carro-lowpoly: o contrato lido (`contrato.js`), a chamada que confere os parâmetros como o `chamar`
-   das famílias e o sólido do carro pelas camadas (`solido.js`).
+/* index.js — a família carro-lowpoly carregada: o contrato `familia.json`, a composição, o `derivar` e a operação própria
+   `carroLowpoly` (`extensao.js`), que gera o sólido pelas camadas (`solido.js`). O registro do produto
+   (`procedural/familias/index.js`) importa `CARRO_LOWPOLY` daqui.
 
-   `parametrosDoCarro` completa os parâmetros com os padrões do contrato, recusa o desconhecido, o que sai da faixa e a
-   restrição violada (as mensagens de `conferirParametros`, src/autoria/chamar-familia.js) e recusa a opção de escolha que
-   a ficha declara e que ainda não tem forma construída, dizendo a que tem. `carroLowpoly` devolve o sólido. */
-import { lerFamilia } from '../../../src/autoria/familia.js';
-import { ErroChamadaDeFamilia, conferirParametros } from '../../../src/autoria/chamar-familia.js';
+   `parametrosDoCarro` completa os parâmetros com os padrões e recusa o desconhecido, o que sai da faixa, a opção que o contrato não
+   lista (só as que têm forma construída) e a restrição violada, com as mensagens de `conferirParametros`
+   (src/autoria/chamar-familia.js), as mesmas do `chamar`. `carroLowpoly` devolve o sólido, fora de uma receita. */
+import { conferirParametros, definirFamilia } from '../../../src/autoria/chamar-familia.js';
 import { CONTRATO } from './contrato.js';
-import { ESCOLHAS } from './contornos.js';
+import { COMPOSICOES } from './composicoes.js';
+import { derivar } from './derivar.js';
+import { EXTENSAO } from './extensao.js';
 import { solidoDoCarro } from './solido.js';
 
 export { CONTRATO };
-export const CONTRATO_LIDO = lerFamilia(CONTRATO);
+export const CARRO_LOWPOLY = definirFamilia({ contrato: CONTRATO, composicoes: COMPOSICOES, derivar, extensoes: [EXTENSAO] });
+export const CONTRATO_LIDO = CARRO_LOWPOLY.contrato;
 
 /** Os parâmetros completos e conferidos de uma chamada; recusa com `ErroChamadaDeFamilia`. */
 export function parametrosDoCarro(parametros = {}) {
-  const completos = conferirParametros(CONTRATO_LIDO, parametros);
-  for (const [nome, construidas] of Object.entries(ESCOLHAS)) {
-    if (construidas.includes(completos[nome])) continue;
-    throw new ErroChamadaDeFamilia({
-      familia: CONTRATO_LIDO.id,
-      campo: `parametros.${nome}`,
-      valor: completos[nome],
-      aceito: `${construidas.map((o) => `'${o}'`).join(', ')}: a opção '${completos[nome]}' está na ficha do motor e ainda não tem forma construída nem aprovada pela pessoa`,
-    });
-  }
-  return completos;
+  return conferirParametros(CONTRATO_LIDO, parametros);
 }
 
 /** O carro low poly pelos parâmetros (o que não vier sai do carro de base). */

@@ -3,8 +3,8 @@
    Uma família mora em `procedural/familias/<id>/` (contrato `familia.json`, composições procedurais e `derivar.js`) e
    entra no registro por import explícito, nunca por varredura de pasta: `FAMILIAS` lista as famílias do produto e
    `criarRegistroDeFamilias({ familias })` monta, a partir de qualquer lista, o registro de operações (as operações do
-   núcleo mais as quatro extensões nativas: casca, chapa dobrada, estrutura de barras e articulação) e o registro de
-   composições com as composições de cada família. A receita que chama uma família importa `chamar` daqui, põe o
+   núcleo mais as quatro extensões nativas: casca, chapa dobrada, estrutura de barras e articulação, e as operações que cada
+   família traz) e o registro de composições com as composições de cada família. A receita que chama uma família importa `chamar` daqui, põe o
    resultado em `CHAMADAS_COMPOSICOES` e a executa com os dois registros. Sem estado global: cada chamada de
    `criarRegistroDeFamilias` devolve registros novos. */
 import {
@@ -43,6 +43,7 @@ import { GABINETE } from './gabinete/index.js';
 import { ATUADOR_DE_JUNTA } from './atuador-de-junta/index.js';
 import { ELO_ENTRE_JUNTAS } from './elo-entre-juntas/index.js';
 import { CABO } from './cabo/index.js';
+import { CARRO_LOWPOLY } from './carro-lowpoly/index.js';
 
 export { ErroChamadaDeFamilia, chamar, definirFamilia } from '../../src/autoria/chamar-familia.js';
 
@@ -55,7 +56,26 @@ export const EXTENSOES_NATIVAS = Object.freeze([
 ]);
 
 /* As famílias do produto. Cada família real (tarefas 6 a 10 da fatia 9) entra aqui por import explícito. */
-export const FAMILIAS = Object.freeze([RODA_PNEU, DOBRADICA, CILINDRO_HIDRAULICO, MOVEL_DE_CAIXA, SUPERFICIE_AERODINAMICA, APARELHO_DE_CAIXA, CADEIRA, COMPONENTE_ELETRONICO, MOLA, FIXADOR, POLIA_E_CORREIA, ENGRENAGEM, CREMALHEIRA, TUBULACAO, PERFIL_ESTRUTURAL, GUIA_LINEAR, ROLAMENTO, FUSO, RODA_DENTADA, CORRENTE, ESTEIRA, GABINETE, ATUADOR_DE_JUNTA, ELO_ENTRE_JUNTAS, CABO]);
+export const FAMILIAS = Object.freeze([RODA_PNEU, DOBRADICA, CILINDRO_HIDRAULICO, MOVEL_DE_CAIXA, SUPERFICIE_AERODINAMICA, APARELHO_DE_CAIXA, CADEIRA, COMPONENTE_ELETRONICO, MOLA, FIXADOR, POLIA_E_CORREIA, ENGRENAGEM, CREMALHEIRA, TUBULACAO, PERFIL_ESTRUTURAL, GUIA_LINEAR, ROLAMENTO, FUSO, RODA_DENTADA, CORRENTE, ESTEIRA, GABINETE, ATUADOR_DE_JUNTA, ELO_ENTRE_JUNTAS, CABO, CARRO_LOWPOLY]);
+
+/**
+ * As extensões que um registro de famílias põe no registro de operações: as quatro nativas e, depois, as que cada família traz
+ * (`definirFamilia({ extensoes })`), na ordem da lista. A operação de uma família que repete o nome de outra é recusada, dizendo as
+ * duas.
+ */
+export function extensoesDasFamilias(familias) {
+  const extensoes = [...EXTENSOES_NATIVAS];
+  const dono = new Map(EXTENSOES_NATIVAS.map(({ manifesto }) => [manifesto.operacao.nome, 'as extensões nativas']));
+  for (const familia of familias) {
+    for (const extensao of familia.extensoes ?? []) {
+      const nome = extensao.manifesto.operacao.nome;
+      if (dono.has(nome)) throw new ErroFamilia({ familia: familia.contrato.id, campo: 'extensoes', valor: nome, aceito: `operação de nome livre; '${nome}' já vem de ${dono.get(nome)}` });
+      dono.set(nome, `a família '${familia.contrato.id}'`);
+      extensoes.push(extensao);
+    }
+  }
+  return extensoes;
+}
 
 /**
  * Monta os registros de uma lista de famílias carregadas por `definirFamilia`. Devolve `{ familias, obter,
@@ -85,7 +105,7 @@ function montarRegistroDeFamilias(familias) {
     if (porId.has(id)) throw new ErroFamilia({ familia: id, campo: 'familias', valor: id, aceito: 'família registrada uma vez só' });
     porId.set(id, familia);
   }
-  const registroOperacoes = criarRegistroComExtensoes({ registroBase: REGISTRO_OPERACOES, extensoes: [...EXTENSOES_NATIVAS] });
+  const registroOperacoes = criarRegistroComExtensoes({ registroBase: REGISTRO_OPERACOES, extensoes: extensoesDasFamilias(familias) });
   const registroComposicoes = criarRegistroComposicoes({
     composicoes: familias.flatMap((familia) => familia.composicoes),
     resolverOperacao: registroOperacoes.resolver,

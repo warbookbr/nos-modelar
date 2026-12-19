@@ -1,7 +1,8 @@
 /* aprovacao-da-familia.test.mjs — a camada mecânica da aprovação de uma família e o hash preso ao `aprovacao.json`.
    A prova: a família de fixture aprovada; a bucha com o raio da porta errado reprovada pela porta; a caixa de parede
    uniforme aprovada e a de entalhe reprovada pela parede da casca; o suporte com chapa e barras lido pelo planificado e
-   pelo corte; e a família alterada depois da aprovação reprovada pelo conferir, dizendo qual ponto mudou. */
+   pelo corte; a família alterada depois da aprovação reprovada pelo conferir, dizendo qual ponto mudou; a família aprovada por
+   perfis no lugar dos cantos; e a família que traz a operação própria. */
 import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -22,8 +23,11 @@ import { criarCaixaOca } from '../fixtures/familia-com-casca/familia.js';
 import { COMPOSICOES as COMPOSICOES_DA_BUCHA, criarBucha } from '../fixtures/familia-com-porta/familia.js';
 import {
   FORMATO_APROVACAO, LIMITE_DA_PAREDE_MAXIMA, aprovarFamilia, aprovarFamiliaEmParalelo, ambienteDaExecucao, conferirAprovacao, escalasDosPerfis, extensoesMedidas, hashDe, medicoesDaAprovacao,
-  medirPonto, pontosDaFamilia, pontosDosPerfis, varreduraDaFamilia,
+  medirPonto, nomesDosPontos, pontosDaFamilia, pontosDosPerfis, varreduraDaFamilia,
 } from './aprovacao-da-familia.mjs';
+import { EXTENSOES_NATIVAS, FAMILIAS, criarRegistroDeFamilias } from '../../procedural/familias/index.js';
+import { MANIFESTO as MANIFESTO_DO_PRISMA } from '../../procedural/extensoes/prisma-triangular/manifesto.js';
+import { implementar as implementarPrisma } from '../../procedural/extensoes/prisma-triangular/implementacao.js';
 
 const raizes = [];
 /* a pasta de uma família aprovada: `<tmp>/<id>/familia.json`, como em procedural/familias/<id>/ */
@@ -479,5 +483,104 @@ describe('o que reprova um ponto', () => {
     const resultado = aprovarFamilia(definirFamilia({ contrato, composicoes: tubo.composicoes, derivar: tubo.derivar }), { gravar: false });
     expect(resultado.aprovada).toBe(false);
     expect(resultado.problemas.map(({ ponto, codigo }) => `${ponto}:${codigo}`)).toContain('maximo:ponto-aprovado-recusado');
+  });
+});
+
+/* A aprovação por perfis (`"aprovacao": "por-perfis"`): a família cujo canto máximo a própria restrição recusa é reprovada pelos
+   cantos e aprovada pelos perfis, com cada extremo de cada faixa, de qualquer unidade, varrido a partir de cada perfil. */
+describe('a aprovação por perfis', () => {
+  const contrato = structuredClone(TUBO_DE_PROVA.contrato);
+  contrato.restricoes.push({ id: 'parede-pelo-comprimento', expressao: 'parede * 20 <= comprimento', motivo: 'a parede passa de um vigésimo do comprimento' });
+  contrato.perfis = {
+    barra: { descricao: 'barra maciça curta', motivo: 'o menor corpo maciço que a família faz', parametros: { diametro: 30, comprimento: 90, parede: 0 } },
+    cano: { descricao: 'cano de parede fina', motivo: 'o cano longo de parede fina, perto do diâmetro médio', parametros: { diametro: 60, comprimento: 300, parede: 2 } },
+  };
+  const PELOS_CANTOS = definirFamilia({ contrato, composicoes: COMPOSICOES_DO_TUBO, derivar: derivarDoTubo });
+  const POR_PERFIS = definirFamilia({ contrato: { ...contrato, aprovacao: 'por-perfis' }, composicoes: COMPOSICOES_DO_TUBO, derivar: derivarDoTubo });
+
+  it('troca os cantos pelo ponto médio e varre a partir de cada perfil cada parâmetro numérico, também o que não é milímetro', () => {
+    expect(nomesDosPontos(PELOS_CANTOS.contrato)).toEqual(['minimo', 'medio', 'maximo']);
+    expect(nomesDosPontos(POR_PERFIS.contrato)).toEqual(['medio']);
+    expect(Object.keys(pontosDaFamilia(POR_PERFIS.contrato))).toEqual(['medio']);
+    /* pelos cantos a escala só leva o milímetro; por perfis, também a contagem `lados` */
+    expect(escalasDosPerfis(PELOS_CANTOS.contrato).map(({ rotulo }) => rotulo).filter((r) => r.startsWith('cano'))).toEqual(['cano: comprimento=20', 'cano: comprimento=500', 'cano: diametro=10', 'cano: diametro=200', 'cano: parede=0', 'cano: parede=40']);
+    const escalas = escalasDosPerfis(POR_PERFIS.contrato);
+    expect(escalas.map(({ rotulo }) => rotulo).filter((r) => r.startsWith('cano'))).toEqual(['cano: comprimento=20', 'cano: comprimento=500', 'cano: diametro=10', 'cano: diametro=200', 'cano: lados=8', 'cano: lados=64', 'cano: parede=0', 'cano: parede=40']);
+    expect(escalas.find(({ rotulo }) => rotulo === 'cano: lados=64').parametros).toEqual({ comprimento: 300, diametro: 60, lados: 64, parede: 2 });
+    expect(medicoesDaAprovacao(POR_PERFIS.contrato).map(({ rotulo }) => rotulo).slice(0, 2)).toEqual(['medio', 'comprimento=20']);
+  });
+
+  it('o canto máximo recusado reprova a família pelos cantos, e a mesma família por perfis é aprovada, com as recusas declaradas como resposta', () => {
+    const pelosCantos = aprovarFamilia(PELOS_CANTOS, { gravar: false });
+    expect(pelosCantos.problemas.map(({ ponto, codigo }) => `${ponto}:${codigo}`)).toEqual(['maximo:ponto-aprovado-recusado']);
+    const pasta = pastaDa(POR_PERFIS);
+    const porPerfis = aprovarFamilia(POR_PERFIS, { pasta, data: '2026-12-19' });
+    expect(porPerfis.problemas).toEqual([]);
+    expect(Object.keys(porPerfis.pontos)).toEqual(['medio']);
+    expect(porPerfis.escalas).toHaveLength(16);
+    expect(porPerfis.escalas.filter(({ estado }) => estado === 'recusa-declarada').map(({ rotulo, restricao }) => `${rotulo}:${restricao}`)).toEqual([
+      'barra: comprimento=20:mais-comprido-que-largo', 'barra: diametro=200:mais-comprido-que-largo', 'barra: parede=40:parede-nao-fecha-o-furo',
+      'cano: comprimento=20:mais-comprido-que-largo', 'cano: parede=40:parede-nao-fecha-o-furo',
+    ]);
+    const gravada = lerAprovacao(pasta).mecanica;
+    expect(Object.keys(gravada.pontos)).toEqual(['medio']);
+    expect(gravada.escalasDosPerfis.sondas).toBe(16);
+    expect(conferirAprovacao(POR_PERFIS, { pasta }).problemas).toEqual([]);
+    /* a aprovação gravada pelos cantos não serve à família por perfis: o ponto que o contrato não pede mais é acusado */
+    writeFileSync(join(pasta, 'aprovacao.json'), JSON.stringify({ ...lerAprovacao(pasta), mecanica: { ...gravada, pontos: { minimo: gravada.pontos.medio, ...gravada.pontos } } }));
+    expect(conferirAprovacao(POR_PERFIS, { pasta }).problemas.map(({ ponto, codigo }) => `${ponto}:${codigo}`)).toEqual(['minimo:ponto-removido']);
+  }, 60_000);
+
+  it('o defeito plantado num extremo que só a varredura por perfis alcança reprova, dizendo o perfil e o extremo', () => {
+    /* o derivar que quebra só no cano com 64 lados: nenhum canto, nenhuma sonda da varredura e nenhuma escala em milímetro o chama */
+    const quebra = (familia) => comOutroDerivar(familia, (derivado, parametros) => (parametros.lados === 64 && parametros.comprimento === 300 ? { composicao: 'prova.inexistente', argumentos: {} } : derivado));
+    const cantos = { ...contrato, restricoes: TUBO_DE_PROVA.contrato.restricoes };
+    expect(aprovarFamilia(quebra(definirFamilia({ contrato: cantos, composicoes: COMPOSICOES_DO_TUBO, derivar: derivarDoTubo })), { gravar: false }).problemas).toEqual([]);
+    const reprovada = aprovarFamilia(quebra(POR_PERFIS), { gravar: false });
+    expect(reprovada.problemas.map(({ ponto, codigo }) => `${ponto}:${codigo}`)).toEqual(['escala cano: lados=64:recusa-fora-das-restricoes']);
+  }, 60_000);
+
+  it('a família sem o campo tem os mesmos pontos e as mesmas sondas que o aprovacao.json gravado de cada uma das famílias do produto', () => {
+    const outras = FAMILIAS.filter(({ contrato: c }) => !c.aprovacao);
+    expect(outras.length).toBeGreaterThanOrEqual(25);
+    for (const familia of outras) {
+      const { id } = familia.contrato;
+      const gravada = JSON.parse(readFileSync(new URL(`../../procedural/familias/${id}/aprovacao.json`, import.meta.url), 'utf8')).mecanica;
+      expect(Object.keys(gravada.pontos), id).toEqual(['minimo', 'medio', 'maximo']);
+      const pontos = pontosDaFamilia(familia.contrato);
+      for (const nome of ['minimo', 'medio', 'maximo']) expect(gravada.pontos[nome].parametros, `${id} ${nome}`).toEqual(pontos[nome]);
+      expect(varreduraDaFamilia(familia.contrato), id).toHaveLength(gravada.varredura.sondas);
+      expect(escalasDosPerfis(familia.contrato), id).toHaveLength(gravada.escalasDosPerfis?.sondas ?? 0);
+      expect(familia.extensoes, id).toBeUndefined();
+    }
+  });
+});
+
+/* A família que traz a operação própria: o registro de famílias e a aprovação a registram ao lado das nativas. */
+describe('a extensão que a família traz', () => {
+  it('a aprovação executa a composição que cita a operação da família, e o registro recusa a operação de nome repetido', () => {
+    const PRISMA = { manifesto: MANIFESTO_DO_PRISMA, implementacao: implementarPrisma };
+    const contrato = { ...structuredClone(TUBO_DE_PROVA.contrato), id: 'prisma-de-prova', restricoes: [] };
+    const composicao = {
+      formato: 'mecanifica.composicao-procedural@1', id: 'prova.prisma', versao: '1.0.0',
+      parametros: { raio: { tipo: 'numero' }, altura: { tipo: 'numero' } }, artefatos: { entra: [], sai: ['mecanifica.malha-poligonal@1', 'mecanifica.parte@1'] },
+      nos: [
+        { id: 'prisma', operacao: 'prismaTriangular', argumentos: { raio: { parametro: 'raio' }, altura: { parametro: 'altura' } } },
+        { id: 'parte', operacao: 'parte', argumentos: { nome: 'corpo', sel: { tudo: true } } },
+      ],
+    };
+    const derivar = ({ diametro, comprimento }) => ({ composicao: 'prova.prisma', argumentos: { raio: diametro / 2000, altura: comprimento / 1000 } });
+    expect(() => definirFamilia({ contrato, composicoes: [composicao], derivar, extensoes: [] })).toThrow(/extensoes recebeu \[\]/);
+    const familia = definirFamilia({ contrato, composicoes: [composicao], derivar, extensoes: [PRISMA] });
+    const ponto = medirPonto(familia, pontosDaFamilia(familia.contrato).medio);
+    expect(ponto.problemas).toEqual([]);
+    /* sem a extensão, a composição cita operação que o registro não tem */
+    const sem = medirPonto(definirFamilia({ contrato, composicoes: [composicao], derivar }), pontosDaFamilia(contrato).medio);
+    expect(sem.problemas.map(({ codigo }) => codigo)).toEqual(['recusa-fora-das-restricoes']);
+    expect(sem.problemas[0].mensagem).toMatch(/prismaTriangular/);
+    const registro = criarRegistroDeFamilias({ familias: [familia] });
+    expect(registro.registroOperacoes.resolver('prismaTriangular')).toBeTruthy();
+    const casca = { manifesto: EXTENSOES_NATIVAS[0].manifesto, implementacao: EXTENSOES_NATIVAS[0].implementacao };
+    expect(() => criarRegistroDeFamilias({ familias: [definirFamilia({ contrato, composicoes: [composicao], derivar, extensoes: [PRISMA, casca] })] })).toThrow(/'casca' já vem de as extensões nativas/);
   });
 });
