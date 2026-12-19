@@ -1,6 +1,7 @@
 /* familia.js — o contrato `mecanifica.familia@1` e o validador, puros e sem nenhum import.
 
-   Uma família é uma peça paramétrica que a IA usa e varia por parâmetros em milímetro, graus ou contagem. O
+   Uma família é uma peça paramétrica que a IA usa e varia por parâmetros em milímetro, graus ou contagem, ou por escolha
+   entre opções nomeadas. O
    `familia.json` de cada pasta `procedural/familias/<id>/` declara o contrato; este arquivo o lê, recusa o que não
    fecha (com o campo, o valor recebido e o que é aceito) e devolve a leitura normalizada: as mesmas chaves, na mesma
    ordem, qualquer que seja a ordem de entrada. Quem chama a família (`chamar`), deriva os argumentos da composição
@@ -13,7 +14,10 @@
 
 export const FORMATO_FAMILIA = 'mecanifica.familia@1';
 export const NIVEIS_DE_FAMILIA = Object.freeze(['componente', 'objeto']);
-export const TIPOS_DE_PARAMETRO = Object.freeze(['numero', 'inteiro']);
+export const TIPOS_DE_PARAMETRO = Object.freeze(['numero', 'inteiro', 'escolha']);
+/* A escolha é um parâmetro de forma pronta: um nome entre opções declaradas, sem unidade nem faixa. Ela não entra na conta
+   da restrição; a restrição que só vale para algumas opções as declara em `quando`. */
+export const TIPO_ESCOLHA = 'escolha';
 export const UNIDADES_DE_PARAMETRO = Object.freeze(['mm', 'graus', 'contagem', 'razao']);
 /* O teto de perguntas do crítico por componente da família. Repete `TETO_POR_COMPONENTE` de `perguntas-do-critico.js` porque o
    arquivo não importa nada; o teste da família confere os dois. */
@@ -51,7 +55,9 @@ const CAMPOS_DO_PERFIL = ['descricao', 'parametros'];
 /* O nome reservado da chamada: `chamar(familia, id, { perfil: 'nome', ...ajustes })` parte dos valores do perfil. */
 export const PARAMETRO_DE_PERFIL = 'perfil';
 const CAMPOS_DO_PARAMETRO = ['tipo', 'unidade', 'padrao', 'minimo', 'maximo', 'medio'];
-const CAMPOS_DA_RESTRICAO = ['id', 'expressao', 'motivo'];
+const CAMPOS_DA_ESCOLHA = ['tipo', 'opcoes', 'padrao'];
+const CAMPOS_DA_RESTRICAO = ['id', 'quando', 'expressao', 'motivo'];
+const CAMPOS_OBRIGATORIOS_DA_RESTRICAO = ['id', 'expressao', 'motivo'];
 const CAMPOS_DA_PORTA = ['id', 'tipo', 'papel'];
 const CAMPOS_DO_ESBOCO = ['componente', 'mapa', 'conferencia'];
 const CAMPOS_DA_CONFERENCIA = ['versao', 'partes', 'portas', 'tolerancia'];
@@ -67,6 +73,9 @@ const NOME_DA_PARTE = /^[a-zA-Z][a-zA-Z0-9]*$/;
 const NOME_DO_COMPONENTE = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 const NOME_NO_COMPONENTE = /^[A-Za-z][A-Za-z0-9_]*$/;
 const ID_DO_PERFIL = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
+const NOME_DA_OPCAO = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
+const EXEMPLO_DE_ESCOLHA = `{ "tipo": "escolha", "opcoes": ["nenhum", "labio", "bolha", "caixa"], "padrao": "nenhum" }`;
+const exemploDeQuando = (nome, opcao) => `{ "quando": { "${nome}": ["${opcao}"] }, "expressao": "...", "motivo": "..." }`;
 /* O valor do mapa do esboço: um parâmetro da família, ou o produto de dois (`a * b`), que leva duas proporções ao milímetro
    do componente (a proporção do aro vezes o diâmetro do pneu). */
 const VALOR_DO_MAPA = /^([a-z][A-Za-z0-9]*)(?:\s*\*\s*([a-z][A-Za-z0-9]*))?$/;
@@ -197,12 +206,24 @@ function calcular(no, valores) {
 }
 
 /**
- * Avalia uma restrição (`{ id, expressao, motivo }`) sobre os valores dos parâmetros em milímetro, graus ou contagem.
- * Devolve `{ id, satisfeita, esquerda, direita, motivo }`; um lado indefinido (divisão por zero, raiz de negativo)
- * conta como não satisfeita, com `indefinida: true`. Lança `ErroFamilia` se a expressão não for válida ou se faltar
- * valor de parâmetro que ela cita.
+ * Avalia uma restrição (`{ id, quando?, expressao, motivo }`) sobre os valores dos parâmetros em milímetro, graus ou
+ * contagem e, para as escolhas, o nome da opção. Devolve `{ id, satisfeita, esquerda, direita, motivo }`; um lado
+ * indefinido (divisão por zero, raiz de negativo) conta como não satisfeita, com `indefinida: true`. A restrição com
+ * `quando` ({ escolha: [opções] }) só vale quando cada escolha citada está numa das opções listadas; fora disso devolve
+ * `{ id, satisfeita: true, dispensada: true, motivo }` sem calcular a expressão. Lança `ErroFamilia` se a expressão não
+ * for válida ou se faltar valor de parâmetro que ela ou o `quando` cita.
  */
 export function avaliarRestricao(restricao, valores) {
+  if (restricao?.quando !== undefined) {
+    const recusarQuando = (aceito) => { throw new ErroFamilia({ campo: `restricao '${restricao?.id ?? '?'}'.quando`, valor: restricao.quando, aceito }); };
+    if (!plano(restricao.quando)) recusarQuando('objeto { escolha: [opções] }');
+    for (const [nome, opcoes] of Object.entries(restricao.quando)) {
+      if (!Array.isArray(opcoes)) recusarQuando(`lista de opções para a escolha '${nome}'`);
+      if (!plano(valores) || typeof valores[nome] !== 'string') recusarQuando(`o nome da opção da escolha '${nome}' em 'valores'`);
+    }
+    const vale = Object.entries(restricao.quando).every(([nome, opcoes]) => opcoes.includes(valores[nome]));
+    if (!vale) return { id: restricao.id, satisfeita: true, dispensada: true, motivo: restricao.motivo };
+  }
   const campo = `restricao '${restricao?.id ?? '?'}'.expressao`;
   const recusar = (aceito) => { throw new ErroFamilia({ campo, valor: restricao?.expressao, aceito }); };
   if (typeof restricao?.expressao !== 'string') recusar('texto com a expressão');
@@ -255,12 +276,39 @@ export function lerFamilia(bruta, opcoes = {}) {
   const versao = texto(bruta.versao, 'versao', VERSAO, 'versão semântica x.y.z');
   const nivel = uma(bruta.nivel, 'nivel', NIVEIS_DE_FAMILIA);
 
+  /* A escolha: opções nomeadas (minúsculas com hífen), ao menos duas, sem repetir, na ordem declarada, que é a ordem em que
+     a pessoa as lê e em que as variantes as mostram; o padrão é uma delas. Sem unidade, faixa nem ponto médio: o ponto
+     médio de uma escolha é o padrão. */
+  function lerEscolha(p, campo) {
+    const semFaixa = { unidade: 'a escolha não tem unidade', minimo: 'a escolha não tem faixa; minimo e maximo só valem para numero e inteiro', maximo: 'a escolha não tem faixa; minimo e maximo só valem para numero e inteiro', medio: 'a escolha não tem ponto médio; o ponto médio dela é o padrão' };
+    for (const [chave, porque] of Object.entries(semFaixa)) {
+      if (Object.hasOwn(p, chave)) recusar(`${campo}.${chave}`, p[chave], `nada: ${porque}. Uma escolha declara só ${lista(CAMPOS_DA_ESCOLHA)}, por exemplo ${EXEMPLO_DE_ESCOLHA}`);
+    }
+    objetoCom(p, campo, CAMPOS_DA_ESCOLHA);
+    if (!Array.isArray(p.opcoes) || p.opcoes.length < 2) recusar(`${campo}.opcoes`, p.opcoes, `lista com ao menos duas opções nomeadas (uma opção só é constante), por exemplo ["nenhum", "labio", "bolha", "caixa"]`);
+    const vistas = new Set();
+    p.opcoes.forEach((opcao, indice) => {
+      if (typeof opcao !== 'string' || !NOME_DA_OPCAO.test(opcao)) recusar(`${campo}.opcoes[${indice}]`, opcao, 'nome de opção em minúsculas com hífen entre as palavras, por exemplo "labio" ou "tres-volumes"');
+      if (vistas.has(opcao)) recusar(`${campo}.opcoes[${indice}]`, opcao, `opção que ainda não foi listada; as opções são distintas, e "${opcao}" já está em ${JSON.stringify(p.opcoes)}`);
+      vistas.add(opcao);
+    });
+    if (!p.opcoes.includes(p.padrao)) recusar(`${campo}.padrao`, p.padrao, `uma das opções da escolha: ${lista(p.opcoes)}; por exemplo "${p.opcoes[0]}"`);
+    return { tipo: TIPO_ESCOLHA, opcoes: [...p.opcoes], padrao: p.padrao };
+  }
+  const opcaoDaEscolha = (alvo, nome, valor) => {
+    const { opcoes } = parametros[nome];
+    if (!opcoes.includes(valor)) recusar(alvo, valor, `uma das opções da escolha '${nome}': ${lista(opcoes)}; por exemplo "${opcoes[0]}"`);
+    return valor;
+  };
+
   /* Parâmetros */
   if (!plano(bruta.parametros) || !Object.keys(bruta.parametros).length) recusar('parametros', bruta.parametros, 'objeto com ao menos um parâmetro, indexado pelo nome');
   const parametros = {};
   for (const nome of Object.keys(bruta.parametros).sort(comparar)) {
     const campo = `parametros.${nome}`;
     if (!NOME_DE_PARAMETRO.test(nome) || Object.hasOwn(FUNCOES, nome) || nome === PARAMETRO_DE_PERFIL) recusar(campo, nome, `nome começando em minúscula, só letras e dígitos, que não seja função da expressão (${lista(Object.keys(FUNCOES))}) nem '${PARAMETRO_DE_PERFIL}', o nome reservado da chamada por perfil`);
+    if (plano(bruta.parametros[nome]) && bruta.parametros[nome].tipo === TIPO_ESCOLHA) { parametros[nome] = lerEscolha(bruta.parametros[nome], campo); continue; }
+    if (plano(bruta.parametros[nome]) && Object.hasOwn(bruta.parametros[nome], 'opcoes')) recusar(`${campo}.opcoes`, bruta.parametros[nome].opcoes, `nada: só o tipo '${TIPO_ESCOLHA}' declara opções, e este parâmetro é '${bruta.parametros[nome].tipo}'; para uma escolha, declare ${EXEMPLO_DE_ESCOLHA}`);
     const p = objetoCom(bruta.parametros[nome], campo, CAMPOS_DO_PARAMETRO);
     const tipo = uma(p.tipo, `${campo}.tipo`, TIPOS_DE_PARAMETRO);
     const unidade = uma(p.unidade, `${campo}.unidade`, UNIDADES_DE_PARAMETRO);
@@ -282,26 +330,53 @@ export function lerFamilia(bruta, opcoes = {}) {
     parametros[nome] = { tipo, unidade, padrao: dentro('padrao'), minimo, maximo, medio: dentro('medio') };
   }
   const nomesDosParametros = Object.keys(parametros);
+  const nomesDasEscolhas = nomesDosParametros.filter((nome) => parametros[nome].tipo === TIPO_ESCOLHA);
+  const nomesNumericos = nomesDosParametros.filter((nome) => parametros[nome].tipo !== TIPO_ESCOLHA);
+
+  /* A condição da restrição: { escolha: [opções] }, cada escolha da família com uma lista não vazia, sem repetir, das
+     opções dela, e que deixa ao menos uma de fora (com todas a condição é sempre verdadeira e sobra). A leitura põe as
+     escolhas em ordem alfabética e as opções na ordem que a escolha declara. */
+  function lerQuando(quando, campo) {
+    const exemplo = nomesDasEscolhas.length ? exemploDeQuando(nomesDasEscolhas[0], parametros[nomesDasEscolhas[0]].opcoes.at(-1)) : `um parâmetro ${EXEMPLO_DE_ESCOLHA} e ${exemploDeQuando('nome', 'caixa')}`;
+    if (!plano(quando) || !Object.keys(quando).length) recusar(campo, quando, `objeto { escolha da família: [opções] } com ao menos uma escolha, por exemplo ${exemplo}`);
+    const lido = {};
+    for (const nome of Object.keys(quando).sort(comparar)) {
+      const alvo = `${campo}.${nome}`;
+      if (!nomesDasEscolhas.includes(nome)) recusar(alvo, quando[nome], `uma escolha da família: ${nomesDasEscolhas.length ? lista(nomesDasEscolhas) : `a família não declara escolha; declare o parâmetro como ${EXEMPLO_DE_ESCOLHA}`}`);
+      const { opcoes } = parametros[nome];
+      const itens = quando[nome];
+      if (!Array.isArray(itens) || !itens.length) recusar(alvo, itens, `lista com ao menos uma das opções de '${nome}' (${lista(opcoes)}), por exemplo ["${opcoes.at(-1)}"]`);
+      itens.forEach((opcao, indice) => {
+        opcaoDaEscolha(`${alvo}[${indice}]`, nome, opcao);
+        if (itens.indexOf(opcao) !== indice) recusar(`${alvo}[${indice}]`, opcao, `opção citada uma vez só; "${opcao}" já está em ${JSON.stringify(itens)}`);
+      });
+      if (itens.length === opcoes.length) recusar(alvo, itens, `lista que deixa ao menos uma opção de '${nome}' de fora; com todas (${lista(opcoes)}) a condição vale sempre, então omita '${nome}' do 'quando'`);
+      lido[nome] = opcoes.filter((opcao) => itens.includes(opcao));
+    }
+    return lido;
+  }
 
   /* Restrições */
   if (!Array.isArray(bruta.restricoes)) recusar('restricoes', bruta.restricoes, 'lista de restrições (pode ser vazia)');
   const idsDeRestricao = new Set();
   const restricoes = bruta.restricoes.map((r, indice) => {
     const campo = `restricoes[${indice}]`;
-    objetoCom(r, campo, CAMPOS_DA_RESTRICAO);
+    objetoCom(r, campo, CAMPOS_DA_RESTRICAO, CAMPOS_OBRIGATORIOS_DA_RESTRICAO);
     const idDaRestricao = texto(r.id, `${campo}.id`, ID_DA_RESTRICAO, 'identificador em minúsculas com hífen entre as palavras');
     if (idsDeRestricao.has(idDaRestricao)) recusar(`${campo}.id`, idDaRestricao, 'id que ainda não foi usado por outra restrição');
     idsDeRestricao.add(idDaRestricao);
     const expressao = textoLivre(r.expressao, `${campo}.expressao`, 'texto com a expressão');
     const compilada = compilarExpressao(expressao, (problema) => recusar(`${campo}.expressao`, expressao, `expressão válida (${problema})`));
     for (const nome of compilada.nomes) {
+      if (nomesDasEscolhas.includes(nome)) recusar(`${campo}.expressao`, expressao, `só parâmetros numéricos na conta (${lista(nomesNumericos)}); '${nome}' é uma escolha (${lista(parametros[nome].opcoes)}) e entra pela condição 'quando', por exemplo ${exemploDeQuando(nome, parametros[nome].opcoes.at(-1))}`);
       if (!nomesDosParametros.includes(nome)) recusar(`${campo}.expressao`, expressao, `só parâmetros da família; '${nome}' não existe (parâmetros: ${lista(nomesDosParametros)})`);
     }
-    return { id: idDaRestricao, expressao, motivo: textoLivre(r.motivo, `${campo}.motivo`, 'texto com o motivo da recusa') };
+    const quando = Object.hasOwn(r, 'quando') ? lerQuando(r.quando, `${campo}.quando`) : undefined;
+    return { id: idDaRestricao, ...(quando ? { quando } : {}), expressao, motivo: textoLivre(r.motivo, `${campo}.motivo`, 'texto com o motivo da recusa') };
   }).sort((a, b) => comparar(a.id, b.id));
   const pontos = { padrao: 'o padrão', medio: 'o ponto médio' };
   for (const [chave, descricao] of Object.entries(pontos)) {
-    const valores = Object.fromEntries(nomesDosParametros.map((nome) => [nome, parametros[nome][chave]]));
+    const valores = Object.fromEntries(nomesDosParametros.map((nome) => [nome, parametros[nome].tipo === TIPO_ESCOLHA ? parametros[nome].padrao : parametros[nome][chave]]));
     restricoes.forEach((restricao) => {
       const resultado = avaliarRestricao(restricao, valores);
       if (!resultado.satisfeita) {
@@ -413,7 +488,7 @@ export function lerFamilia(bruta, opcoes = {}) {
       if (doEsboco && !doEsboco.includes(doComponente)) recusar(campo, doComponente, `um parâmetro do componente '${componente}': ${lista([...doEsboco].sort(comparar))}`);
       const daFamilia = bruta.esboco.mapa[doComponente];
       const citados = typeof daFamilia === 'string' ? parametrosDoValorDoMapa(daFamilia) : null;
-      if (!citados || !citados.every((nome) => nomesDosParametros.includes(nome))) recusar(campo, daFamilia, `um parâmetro da família, ou o produto de dois ('a * b'), entre: ${lista(nomesDosParametros)}`);
+      if (!citados || !citados.every((nome) => nomesNumericos.includes(nome))) recusar(campo, daFamilia, `um parâmetro da família, ou o produto de dois ('a * b'), entre: ${lista(nomesNumericos)}${nomesDasEscolhas.length ? `; a escolha (${lista(nomesDasEscolhas)}) não vira medida do componente` : ''}`);
       mapa[doComponente] = citados.join(' * ');
     }
     esboco = { componente, mapa };
@@ -436,6 +511,7 @@ export function lerFamilia(bruta, opcoes = {}) {
       for (const parametro of Object.keys(perfil.parametros).sort(comparar)) {
         const alvo = `${campo}.parametros.${parametro}`;
         if (!Object.hasOwn(parametros, parametro)) recusar(alvo, perfil.parametros[parametro], `parâmetro da família: ${lista(nomesDosParametros)}`);
+        if (parametros[parametro].tipo === TIPO_ESCOLHA) { valores[parametro] = opcaoDaEscolha(alvo, parametro, perfil.parametros[parametro]); continue; }
         const { tipo, unidade, minimo, maximo } = parametros[parametro];
         const valor = perfil.parametros[parametro];
         if (!Number.isFinite(valor) || (tipo === 'inteiro' && !Number.isInteger(valor)) || valor < minimo || valor > maximo) {
@@ -485,12 +561,24 @@ export const SCHEMA_FAMILIA = congelar({
             tipo: { const: 'inteiro' }, unidade: { const: 'contagem' },
             padrao: numeroDoParametro('inteiro'), minimo: numeroDoParametro('inteiro'), maximo: numeroDoParametro('inteiro'), medio: numeroDoParametro('inteiro'),
           }),
+          objetoFechado({
+            tipo: { const: TIPO_ESCOLHA },
+            opcoes: { type: 'array', minItems: 2, uniqueItems: true, items: { type: 'string', pattern: NOME_DA_OPCAO.source } },
+            padrao: { type: 'string', pattern: NOME_DA_OPCAO.source },
+          }),
         ],
       },
     },
     restricoes: {
       type: 'array',
-      items: objetoFechado({ id: { type: 'string', pattern: ID_DA_RESTRICAO.source }, expressao: textoNaoVazio(), motivo: textoNaoVazio() }),
+      items: objetoFechado({
+        id: { type: 'string', pattern: ID_DA_RESTRICAO.source },
+        quando: {
+          type: 'object', minProperties: 1, propertyNames: { pattern: NOME_DE_PARAMETRO.source },
+          additionalProperties: { type: 'array', minItems: 1, uniqueItems: true, items: { type: 'string', pattern: NOME_DA_OPCAO.source } },
+        },
+        expressao: textoNaoVazio(), motivo: textoNaoVazio(),
+      }, CAMPOS_OBRIGATORIOS_DA_RESTRICAO),
     },
     portas: {
       type: 'array',
@@ -531,7 +619,10 @@ export const SCHEMA_FAMILIA = congelar({
       type: 'object', minProperties: 1, propertyNames: { pattern: ID_DO_PERFIL.source },
       additionalProperties: objetoFechado({
         descricao: textoNaoVazio(),
-        parametros: { type: 'object', minProperties: 1, propertyNames: { pattern: NOME_DE_PARAMETRO.source }, additionalProperties: { type: 'number' } },
+        parametros: {
+          type: 'object', minProperties: 1, propertyNames: { pattern: NOME_DE_PARAMETRO.source },
+          additionalProperties: { oneOf: [{ type: 'number' }, { type: 'string', pattern: NOME_DA_OPCAO.source }] },
+        },
       }),
     },
   }, CAMPOS_OBRIGATORIOS),

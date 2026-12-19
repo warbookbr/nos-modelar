@@ -111,3 +111,43 @@ describe('chamar com perfil', () => {
     expect(recusa(comPerfis(), 'corpo', { perfil: 'cano', comprimento: 40 })).toMatch(/restricao 'mais-comprido-que-largo'/);
   });
 });
+
+describe('chamar com escolha', () => {
+  /* A escolha `ponta` (forma pronta da ponta do tubo) e uma restrição que só vale com a ponta chanfrada. O `derivar` usa a
+     escolha como a família usaria: a ponta chanfrada pede o tubo de parede, nunca a barra. */
+  const comEscolha = (espiao = derivar) => {
+    const c = contrato();
+    c.parametros.ponta = { tipo: 'escolha', opcoes: ['reta', 'chanfrada', 'arredondada'], padrao: 'reta' };
+    c.restricoes.push({ id: 'chanfro-pede-parede', quando: { ponta: ['chanfrada'] }, expressao: 'parede >= 2', motivo: 'o chanfro come a parede; abaixo de 2 mm a ponta some' });
+    c.perfis = { chanfrado: { descricao: 'tubo de ponta chanfrada', parametros: { ponta: 'chanfrada', parede: 4 } } };
+    return definirFamilia({ contrato: c, composicoes: COMPOSICOES, derivar: espiao });
+  };
+
+  it('entrega ao derivar o nome da opção, do chamador, do perfil ou do padrão', () => {
+    const espiao = vi.fn(derivar);
+    const familia = comEscolha(espiao);
+    chamar(familia, 'corpo');
+    chamar(familia, 'corpo', { perfil: 'chanfrado' });
+    chamar(familia, 'corpo', { perfil: 'chanfrado', ponta: 'arredondada' });
+    expect(espiao.mock.calls.map(([p]) => [p.ponta, p.parede])).toEqual([['reta', 3], ['chanfrada', 4], ['arredondada', 4]]);
+  });
+
+  it('recusa a opção fora da lista e o número no lugar da opção, com as opções e um exemplo', () => {
+    expect(recusa(comEscolha(), 'corpo', { ponta: 'quadrada' })).toMatch(/parametros\.ponta recebeu "quadrada"; aceito: uma das opções da escolha 'ponta': reta, chanfrada, arredondada; por exemplo \{ ponta: "arredondada" \}/);
+    expect(recusa(comEscolha(), 'corpo', { ponta: 1 })).toMatch(/parametros\.ponta recebeu 1; aceito: uma das opções/);
+  });
+
+  it('a restrição com quando só recusa na opção que ela cita, e a recusa mostra a escolha', () => {
+    const familia = comEscolha();
+    expect(chamar(familia, 'corpo', { ponta: 'reta', parede: 1 }).composicao).toBe(ID_TUBO);
+    const erro = (() => { try { chamar(familia, 'corpo', { ponta: 'chanfrada', parede: 1 }); } catch (e) { return e; } return null; })();
+    expect(erro).toBeInstanceOf(ErroChamadaDeFamilia);
+    expect(erro.restricao).toBe('chanfro-pede-parede');
+    expect(erro.message).toMatch(/restricao 'chanfro-pede-parede' recebeu \{"parede":1,"ponta":"chanfrada"\}; aceito: parede >= 2 \(o lado esquerdo vale 1 e o direito 2\): o chanfro come a parede/);
+  });
+
+  it('é determinística: a mesma escolha dá a mesma chamada', () => {
+    const familia = comEscolha();
+    expect(JSON.stringify(chamar(familia, 'corpo', { ponta: 'chanfrada', parede: 4 }))).toBe(JSON.stringify(chamar(familia, 'corpo', { parede: 4, ponta: 'chanfrada' })));
+  });
+});

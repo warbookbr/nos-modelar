@@ -7,11 +7,11 @@
    `perfis` aceita também `perfil: 'nome'` entre os parâmetros: o perfil preenche os parâmetros que ele cita, e o que o
    chamador escreve vale mais que o perfil.
 
-   Os parâmetros entram em milímetro, graus ou contagem, como o contrato declara. O `derivar` recebe esses valores já
+   Os parâmetros entram em milímetro, graus ou contagem, como o contrato declara, e a escolha entra pelo nome da opção. O `derivar` recebe esses valores já
    completos e devolve `{ composicao, argumentos }` com os argumentos em metro, porque a composição v1 só substitui
    valores e não converte unidade. A recusa acontece antes de qualquer passo existir, então uma chamada recusada não
    gera malha. O arquivo só depende do contrato da família. */
-import { ErroFamilia, PARAMETRO_DE_PERFIL, avaliarRestricao, lerFamilia } from './familia.js';
+import { ErroFamilia, PARAMETRO_DE_PERFIL, TIPO_ESCOLHA, avaliarRestricao, lerFamilia } from './familia.js';
 
 const ID_DA_CHAMADA = /^[a-z][a-z0-9-]*$/;
 const plano = (valor) => valor !== null && typeof valor === 'object' && !Array.isArray(valor);
@@ -73,8 +73,13 @@ function conferirParametros(contrato, brutos) {
   }
   const completos = {};
   for (const nome of nomes) {
-    const { tipo, unidade, padrao, minimo, maximo } = contrato.parametros[nome];
+    const { tipo, unidade, padrao, minimo, maximo, opcoes } = contrato.parametros[nome];
     const valor = brutos[nome] !== undefined ? brutos[nome] : (Object.hasOwn(doPerfil, nome) ? doPerfil[nome] : padrao);
+    if (tipo === TIPO_ESCOLHA) {
+      if (!opcoes.includes(valor)) recusar(`parametros.${nome}`, valor, `uma das opções da escolha '${nome}': ${lista(opcoes)}; por exemplo { ${nome}: "${opcoes.at(-1)}" }`);
+      completos[nome] = valor;
+      continue;
+    }
     if (typeof valor !== 'number' || !Number.isFinite(valor)) recusar(`parametros.${nome}`, valor, `número finito em ${unidade}, entre ${minimo} e ${maximo}`);
     if (tipo === 'inteiro' && !Number.isInteger(valor)) recusar(`parametros.${nome}`, valor, `número inteiro (contagem), entre ${minimo} e ${maximo}`);
     if (valor < minimo || valor > maximo) recusar(`parametros.${nome}`, valor, `valor em ${unidade} dentro da faixa [${minimo}, ${maximo}]`);
@@ -83,7 +88,7 @@ function conferirParametros(contrato, brutos) {
   for (const restricao of contrato.restricoes) {
     const resultado = avaliarRestricao(restricao, completos);
     if (resultado.satisfeita) continue;
-    const citados = Object.fromEntries(nomes.filter((nome) => new RegExp(`\\b${nome}\\b`).test(restricao.expressao)).map((nome) => [nome, completos[nome]]));
+    const citados = Object.fromEntries(nomes.filter((nome) => Object.hasOwn(restricao.quando ?? {}, nome) || new RegExp(`\\b${nome}\\b`).test(restricao.expressao)).map((nome) => [nome, completos[nome]]));
     recusar(`restricao '${restricao.id}'`, citados, `${restricao.expressao} (o lado esquerdo vale ${resultado.esquerda} e o direito ${resultado.direita}): ${restricao.motivo}`, { restricao: restricao.id, motivo: restricao.motivo });
   }
   return completos;
