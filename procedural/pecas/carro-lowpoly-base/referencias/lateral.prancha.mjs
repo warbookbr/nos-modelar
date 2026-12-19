@@ -18,7 +18,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { examinarDesenho, imprimirRelatorio, prancha } from '../../../../tools/modelar/prancha/prancha.mjs';
 import {
-  JANELAS, M, OMBRO, P, PORTAS, QUEBRA_DO_CAPO, R, PARACHOQUE, RESTRICOES, arco, atras, mil, naFrente, poligonoRegular, zD, zFrente, zT, zTras,
+  AFASTAMENTO_DA_COLUNA_DIANTEIRA, JANELAS, M, MOLDURA_DA_JANELA, OMBRO, P, PORTAS, QUEBRA_DO_CAPO, R, PARACHOQUE, RESTRICOES, arco, atras, mil, naFrente, poligonoRegular, zD, zFrente, zT, zTras,
 } from './esqueleto.mjs';
 
 export { M };
@@ -42,6 +42,17 @@ const ESCALA = 0.3;
 const V = { lateral: { x: 150, y: 170, leitura: 'projecao', rotuloEm: [150, 112], rotulo: 'LATERAL, FRENTE À DIREITA' } };
 const motivoOmbro = 'marca a região reservada ao ombro do arco no motor; o carro de base e a foto não o têm';
 const motivoRoda = 'na lateral a roda desce abaixo da soleira e fica no vão do arco, fora da lataria';
+/* a moldura da janela é medida da ponta da frente à de trás na cintura, pelo alto: na cintura a janela não tem moldura */
+const naCintura = (janela) => janela.filter((p) => Math.abs(p[1] - yCintura) < 0.1).sort((a, b) => b[0] - a[0]);
+const trechoDaMoldura = (janela) => ({ de: naCintura(janela)[0], ate: naCintura(janela)[1] });
+const motivoMoldura = 'a janela sai da porta por deslocamento, com a moldura da mesma largura em todo lado (pessoa, 2026-12-19: a moldura desigual)';
+const folgaOmbroPorta = RESTRICOES.ombroForaDaPorta.folga;
+const folgaOmbroParaChoque = RESTRICOES.ombroForaDoParaChoque.folga;
+/* a região do ombro é escrita a 0,1 mm (regiaoDoOmbro) e encosta na folga de propósito onde segue a porta: o
+   arredondamento a põe até uns centésimos dentro dela */
+const ARREDONDAMENTO_DO_OMBRO = 0.1;
+const motivoFolgaPorta = 'o ombro é chapa do para-lama e a porta abre: ombroForaDaPorta (pessoa, 2026-12-19: o ombro invadia as portas)';
+const motivoFolgaParaChoque = 'o para-choque é peça à parte que o ombro não invade: ombroForaDoParaChoque (pessoa, 2026-12-19: o ombro dianteiro no para-choque)';
 
 export const ESPEC = {
   titulo: 'carro low poly de base — vista lateral (mm)',
@@ -99,6 +110,27 @@ export const ESPEC = {
     { vista: 'lateral', classe: 'roda', nome: 'pneuTraseiro', tipo: 'poli', fechado: true, pts: poligonoRegular([zT, R], R, 12), foraDoContorno: true, motivoForaDoContorno: motivoRoda },
     { vista: 'lateral', classe: 'aro', nome: 'calotaDianteira', tipo: 'poli', fechado: true, pts: poligonoRegular([zD, R], 175, 10), foraDoContorno: true, motivoForaDoContorno: motivoRoda },
     { vista: 'lateral', classe: 'aro', nome: 'calotaTraseira', tipo: 'poli', fechado: true, pts: poligonoRegular([zT, R], 175, 10), foraDoContorno: true, motivoForaDoContorno: motivoRoda },
+  ],
+  /* As folgas e faixas que a pessoa corrigiu no plano 1 e que o exame do desenho recusa quando furam. */
+  folgas: [
+    { entre: ['ombroDianteiro', 'portaDianteira'], folgaMinima: folgaOmbroPorta, tolerancia: ARREDONDAMENTO_DO_OMBRO, motivo: motivoFolgaPorta },
+    { entre: ['ombroTraseiro', 'portaTraseira'], folgaMinima: folgaOmbroPorta, tolerancia: ARREDONDAMENTO_DO_OMBRO, motivo: motivoFolgaPorta },
+    { entre: ['ombroDianteiro', 'paraChoqueDianteiro'], folgaMinima: folgaOmbroParaChoque, tolerancia: ARREDONDAMENTO_DO_OMBRO, motivo: motivoFolgaParaChoque },
+    { entre: ['ombroTraseiro', 'paraChoqueTraseiro'], folgaMinima: folgaOmbroParaChoque, tolerancia: ARREDONDAMENTO_DO_OMBRO, motivo: motivoFolgaParaChoque },
+  ],
+  faixas: [
+    { faixa: ['janelaDianteira', 'portaDianteira'], largura: MOLDURA_DA_JANELA, tolerancia: 2, trecho: trechoDaMoldura(JANELAS.dianteira), motivo: motivoMoldura },
+    /* a coluna B, lado da frente da moldura traseira, é desenhada só na porta dianteira */
+    { faixa: ['janelaTraseira', ['portaTraseira', 'portaDianteira']], largura: MOLDURA_DA_JANELA, tolerancia: 2, trecho: trechoDaMoldura(JANELAS.traseira), motivo: motivoMoldura },
+    /* o vão entre a borda da frente da porta e a coluna do para-brisa, do joelho ao alto da porta: a porta corre paralela
+       ao para-brisa a AFASTAMENTO_DA_COLUNA_DIANTEIRA na horizontal, que na perpendicular é esse vezes o seno da inclinação */
+    {
+      faixa: ['portaDianteira', 'paraBrisa'],
+      largura: Number((AFASTAMENTO_DA_COLUNA_DIANTEIRA * Math.sin((M.inclinacaoDoParaBrisa * Math.PI) / 180)).toFixed(1)),
+      tolerancia: 2,
+      trecho: { de: PORTAS.dianteira[1], ate: PORTAS.dianteira[2] },
+      motivo: 'a porta sobe paralela ao para-brisa do joelho ao alto (pessoa, 2026-12-19: o vão da coluna dianteira estava pouco linear)',
+    },
   ],
   landmarks: [
     { id: 'pontaDianteira', vista: 'lateral', em: P.pontaDianteira, sobre: 'frente', rotuloEm: [1950, 330] },

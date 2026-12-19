@@ -403,3 +403,99 @@ describe('autoria confiável', () => {
     expect(imprimirRelatorio(relatorio)).toMatch(/BLOQUEADA para modelagem precisa/);
   });
 });
+
+/* Folga mínima entre duas camadas e largura constante de uma faixa (prancha-distancias.mjs): o defeito plantado é a
+   camada que fura a folga por 1 mm e a faixa em cunha, e cada caso certo passa. */
+describe('folgas e faixas declaradas', () => {
+  const caixa = { vista: 'lateral', contorno: true, tipo: 'poli', fechado: true, pts: [[-100, 0], [100, 0], [100, 80], [-100, 80]] };
+  const camada = (nome, pts, extra = {}) => ({ vista: 'lateral', classe: 'painel', nome, tipo: 'poli', pts, ...extra });
+  const tampa = camada('tampa', [[-50, 10], [0, 10], [0, 70], [-50, 70]], { fechado: true });
+  const motivo = 'a alça não encosta na tampa';
+  const comFolga = (alca, folga = {}) => prancha({ ...base([caixa, tampa, alca]), folgas: [{ entre: ['tampa', 'alca'], folgaMinima: 20, motivo, ...folga }] });
+
+  it('recusa, no exame do desenho, a camada que fura a folga por 1 mm, com a vista, a distância e o ponto', () => {
+    /* o bico da alça encosta no meio do lado da tampa, longe dos vértices dela */
+    const { relatorio, desenho } = comFolga(camada('alca', [[40, 15], [19, 40], [40, 65]]));
+    const [c] = examinarDesenho(desenho).colisoes;
+    expect(c).toMatchObject({ tipo: 'folga furada', vista: 'lateral', camadas: ['tampa', 'alca'], distancia: 19, folgaMinima: 20 });
+    expect(c.em).toEqual({ tampa: [0, 40], alca: [19, 40] });
+    expect(`${c.a} ${c.b}`).toMatch(/tampa e alca na vista lateral a 19 mm em \(0, 40\) de tampa e \(19, 40\) de alca, menos que a folga mínima de 20 mm/);
+    expect(relatorio.folgas[0]).toMatchObject({ distancia: 19, ok: false });
+    expect(imprimirRelatorio(relatorio)).toMatch(/folga tampa × alca \(lateral\): 19 mm, mínimo 20 — FURADA/);
+  });
+
+  it('passa a mesma alça a 20 mm, medida no meio do lado da tampa, fora dos vértices', () => {
+    const certa = comFolga(camada('alca', [[40, 15], [20, 40], [40, 65]]));
+    expect(examinarDesenho(certa.desenho).colisoes).toHaveLength(0);
+    expect(certa.relatorio.folgas[0]).toMatchObject({ distancia: 20, ok: true });
+    /* a tolerância cobre só o arredondamento: 0,1 mm não salva a alça a 19 mm */
+    expect(comFolga(camada('alca', [[40, 15], [19.95, 40], [40, 65]]), { tolerancia: 0.1 }).relatorio.folgas[0].ok).toBe(true);
+    expect(comFolga(camada('alca', [[40, 15], [19, 40], [40, 65]]), { tolerancia: 0.1 }).relatorio.folgas[0].ok).toBe(false);
+    /* o ponto mais perto da tampa é o meio do lado dela, (0, 40), que não é vértice de nenhuma das duas camadas */
+    expect(certa.relatorio.folgas[0].em).toEqual({ tampa: [0, 40], alca: [20, 40] });
+  });
+
+  it('zera a folga da linha que cruza a outra e da que entra inteira numa camada fechada', () => {
+    expect(comFolga(camada('alca', [[-20, 40], [30, 40]])).relatorio.folgas[0]).toMatchObject({ distancia: 0, ok: false });
+    const dentro = comFolga(camada('alca', [[-30, 30], [-20, 50]]));
+    expect(dentro.relatorio.folgas[0]).toMatchObject({ distancia: 0, ok: false });
+    expect(examinarDesenho(dentro.desenho).colisoes[0].b).toMatch(/alca dentro de tampa/);
+  });
+
+  const aro = camada('aro', [[-50, 20], [50, 20], [50, 70], [-50, 70]], { fechado: true });
+  const visor = (pts) => camada('visor', pts, { fechado: true });
+  const comFaixa = (camadas, faixa = {}) => prancha({ ...base([caixa, ...camadas]), faixas: [{ faixa: ['visor', 'aro'], largura: 10, tolerancia: 1, motivo: 'o aro tem a mesma largura em volta do visor', ...faixa }] });
+
+  it('passa a faixa de largura constante e recusa a faixa em cunha, dizendo onde e quanto', () => {
+    const certa = comFaixa([aro, visor([[-40, 30], [40, 30], [40, 60], [-40, 60]])]);
+    expect(certa.relatorio.faixas[0]).toMatchObject({ menor: 10, maior: 10, ok: true });
+    expect(certa.relatorio.faixas[0].amostras).toBeGreaterThan(100);
+    expect(examinarDesenho(certa.desenho).colisoes).toHaveLength(0);
+    /* o lado de cima do visor sobe para a direita: a faixa vai de 12 a 8 mm */
+    const cunha = comFaixa([aro, visor([[-40, 30], [40, 30], [40, 62], [-40, 58]])]);
+    const [c] = examinarDesenho(cunha.desenho).colisoes;
+    expect(c).toMatchObject({ tipo: 'faixa desigual', vista: 'lateral', camadas: ['visor', 'aro'], emMenor: [40, 62] });
+    expect(c.menor).toBeCloseTo(8, 6);
+    expect(c.b).toMatch(/8 mm em \(40, 62\) \(2 a menos\)/);
+    expect(imprimirRelatorio(cunha.relatorio)).toMatch(/faixa visor a aro \(lateral\): 8 a .* — DESIGUAL/);
+  });
+
+  it('acusa o estreitamento entre os vértices da linha de dentro, onde nenhum ponto fixado o vê', () => {
+    /* os quatro vértices do visor ficam a 10 mm do aro; o aro tem um dente no meio do lado de cima */
+    const dente = camada('aro', [[-50, 20], [50, 20], [50, 70], [5, 70], [0, 64], [-5, 70], [-50, 70]], { fechado: true });
+    const r = comFaixa([dente, visor([[-40, 30], [40, 30], [40, 60], [-40, 60]])]);
+    expect(r.relatorio.faixas[0].ok).toBe(false);
+    expect(r.relatorio.faixas[0].menor).toBeCloseTo(4, 6);
+    expect(r.relatorio.faixas[0].emMenor).toEqual([0, 60]);
+  });
+
+  it('mede só o trecho declarado da linha de dentro, no sentido dos pontos, e aceita a linha de fora em várias camadas', () => {
+    /* aro em U, em duas camadas, sem o lado de baixo: o lado de baixo do visor fica de fora */
+    const u = [camada('aroEsq', [[0, 20], [-50, 20], [-50, 70], [0, 70]]), camada('aroDir', [[0, 70], [50, 70], [50, 20], [0, 20]])];
+    const v = visor([[40, 30], [40, 60], [-40, 60], [-40, 30]]);
+    const faixa = { faixa: ['visor', ['aroEsq', 'aroDir']] };
+    expect(comFaixa([...u, v], faixa).relatorio.faixas[0].ok).toBe(true); // o lado de baixo também está a 10 do U
+    const semFundo = [camada('aroEsq', [[0, 70], [-50, 70], [-50, 20]]), camada('aroDir', [[0, 70], [50, 70], [50, 20]])];
+    expect(comFaixa([...semFundo, v], faixa).relatorio.faixas[0].ok).toBe(false);
+    const trecho = { de: [40, 30], ate: [-40, 30] };
+    const r = comFaixa([...semFundo, v], { ...faixa, trecho });
+    expect(r.relatorio.faixas[0]).toMatchObject({ menor: 10, maior: 10, ok: true, faixa: ['visor', 'aroEsq + aroDir'] });
+    /* o trecho ao contrário é o lado de baixo, que fica a 10 mm só nas pontas */
+    expect(comFaixa([...semFundo, v], { ...faixa, trecho: { de: trecho.ate, ate: trecho.de } }).relatorio.faixas[0].ok).toBe(false);
+  });
+
+  it('recusa campo malformado dizendo o que recebeu, o que esperava e um exemplo', () => {
+    const alca = camada('alca', [[40, 15], [20, 40], [40, 65]]);
+    expect(() => comFolga(alca, { folgaMinima: '20' })).toThrow(/folgas\[0\]\.folgaMinima: recebeu "20"; esperado um número de mm maior que zero; exemplo: \{ entre:/);
+    expect(() => comFolga(alca, { entre: ['tampa', 'cabo'] })).toThrow(/nenhuma vista tem as camadas "tampa" e "cabo"/);
+    expect(() => comFolga(alca, { vista: 'lateral', entre: ['tampa', 'cabo'] })).toThrow(/a camada "cabo" não existe na vista lateral; as camadas com nome dela são tampa, alca/);
+    expect(() => comFolga(alca, { folga: 20 })).toThrow(/recebeu o campo folga, que não existe; esperado só entre, folgaMinima, motivo, vista, tolerancia/);
+    expect(() => comFolga(alca, { tolerancia: 20 })).toThrow(/folgas\[0\]\.tolerancia: recebeu 20; esperado um número de mm, zero ou mais e menor que a folgaMinima/);
+    expect(() => comFolga(alca, { motivo: '' })).toThrow(/folgas\[0\]\.motivo: recebeu ""/);
+    expect(() => prancha({ ...base([caixa, tampa]), folgas: { entre: [] } })).toThrow(/folgas: recebeu .*; esperado uma lista; exemplo: folgas: \[/);
+    const v = visor([[-40, 30], [40, 30], [40, 60], [-40, 60]]);
+    expect(() => comFaixa([aro, v], { faixa: ['visor'] })).toThrow(/faixas\[0\]\.faixa: recebeu \["visor"\]; esperado \[camada de dentro, camada de fora\]/);
+    expect(() => comFaixa([aro, v], { tolerancia: -1 })).toThrow(/faixas\[0\]\.tolerancia: recebeu -1; esperado um número de mm, zero ou mais; exemplo: \{ faixa:/);
+    expect(() => comFaixa([aro, v], { trecho: { de: [40, 30], ate: [0, 45] } })).toThrow(/faixas\[0\]\.trecho\.ate: recebeu \[0,45\], a 15 mm da linha visor na vista lateral; esperado um ponto dela/);
+  });
+});
