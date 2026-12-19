@@ -102,6 +102,12 @@ export const P = {
 };
 /* O pico fica no meio da cabine, entre as duas bordas do teto (decisão do alinhamento). */
 P.pico = [Math.round((P.bordaDoTetoDianteira[0] + P.bordaDoTetoTraseira[0]) / 2), M.altura];
+/* Teto em três faces no comprimento (escolha da pessoa em 2026-12-19, mais perto de um teto real): uma face central
+   plana na altura do pico, de COMPRIMENTO_DA_FACE_CENTRAL centrada nele (perto da metade do vão entre as bordas), e
+   duas faces curtas que descem até as bordas do para-brisa e do vidro traseiro, sem vinco no meio. */
+export const COMPRIMENTO_DA_FACE_CENTRAL = 600;
+P.frenteDaFaceCentral = [P.pico[0] + COMPRIMENTO_DA_FACE_CENTRAL / 2, M.altura];
+P.trasDaFaceCentral = [P.pico[0] - COMPRIMENTO_DA_FACE_CENTRAL / 2, M.altura];
 P.centroDaRodaDianteira = [zD, R];
 P.centroDaRodaTraseira = [zT, R];
 P.topoDoArcoDianteiro = [zD, yTopoDoArco];
@@ -398,6 +404,7 @@ export function parametrosDoMotor() {
     baseDoParaBrisa: r3((zD - P.basePB[0]) / M.entreEixos),
     inclinacaoDoParaBrisa: 90 - M.inclinacaoDoParaBrisa, // a revisão mede da vertical
     comprimentoDoTeto: r3((P.bordaDoTetoDianteira[0] - P.bordaDoTetoTraseira[0]) / M.comprimento),
+    faceCentralDoTeto: r3(COMPRIMENTO_DA_FACE_CENTRAL / (P.bordaDoTetoDianteira[0] - P.bordaDoTetoTraseira[0])), // do vão entre as bordas, centrada no pico
     fimDaEstufa: r3((P.baseTampa[0] - zT) / M.entreEixos),
     afunilamentoDaEstufa: meiaLargura - ESTUFA.xBordaDoTeto,
     salienciaDoOmbro: M.salienciaDoOmbro,

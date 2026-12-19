@@ -39,6 +39,7 @@ const AFUNILA_ATRAS = [[atras(-1650), meiaLargura], [pcT.zLataria, 785]];
 const dentro = (pts) => pts.map(([z, x]) => [z, x === meiaLargura ? x - 1 : x]);
 const esp = (pts) => pts.map(([z, x]) => [z, -x]);
 const vb = VIDROS.paraBrisa;
+const [zFC, zTC] = [P.frenteDaFaceCentral[0], P.trasDaFaceCentral[0]];
 const vt = VIDROS.vidroTraseiro;
 const zPBde = Math.round(zNoParaBrisa(vb.yDe) * 10) / 10;
 const zPBate = Math.round(zNoParaBrisa(vb.yAte) * 10) / 10;
@@ -91,13 +92,17 @@ export const ESPEC = {
     /* 2. aberturas: para-brisa e vidro traseiro, pela borda de fora */
     { vista: 'planta', classe: 'vidro', nome: 'paraBrisa', tipo: 'poli', fechado: true, pts: [[zPBde, -vb.xBase], [zPBde, vb.xBase], [zPBate, vb.xTopo], [zPBate, -vb.xTopo]] },
     { vista: 'planta', classe: 'vidro', nome: 'vidroTraseiro', tipo: 'poli', fechado: true, pts: [[zVTde, -vt.xBase], [zVTde, vt.xBase], [zVTate, vt.xTopo], [zVTate, -vt.xTopo]] },
-    /* 3. cortes de painel e arestas: teto, aresta do pico, nariz e emendas dos para-choques */
+    /* 3. cortes de painel e arestas: teto, face central do teto, nariz e emendas dos para-choques */
     { vista: 'planta', classe: 'painel', nome: 'teto', tipo: 'poli', fechado: true, pts: [[P.bordaDoTetoDianteira[0], -ESTUFA.xBordaDoTeto], [P.bordaDoTetoDianteira[0], ESTUFA.xBordaDoTeto], [P.bordaDoTetoTraseira[0], ESTUFA.xBordaDoTeto], [P.bordaDoTetoTraseira[0], -ESTUFA.xBordaDoTeto]] },
-    { vista: 'planta', classe: 'painel', nome: 'arestaDoPico', tipo: 'poli', pts: [[P.pico[0], -ESTUFA.xTeto], [P.pico[0], ESTUFA.xTeto]] },
-    /* o chanfro lateral do teto (de 650 na borda a 580 no alto, como na frontal e na traseira): arestas das pontas do pico
+    /* a face central plana do teto, entre as duas arestas transversais, na largura do alto do teto (580) */
+    { vista: 'planta', classe: 'painel', nome: 'faceCentralDoTeto', tipo: 'poli', fechado: true, pts: [[zFC, -ESTUFA.xTeto], [zFC, ESTUFA.xTeto], [zTC, ESTUFA.xTeto], [zTC, -ESTUFA.xTeto]] },
+    /* linha de centro da face central: o pico fica nela, no meio da face, e a conferência do ponto volta a valer em x e
+       no intervalo de z da face; o z exato do pico, prancha:coerencia confere contra a lateral */
+    { vista: 'planta', classe: 'eixo', nome: 'linhaDeCentroDoTeto', tipo: 'poli', pts: [[zTC, 0], [zFC, 0]] },
+    /* o chanfro lateral do teto (de 650 na borda a 580 no alto, como na frontal e na traseira): arestas dos cantos da face central
        aos cantos de cima dos vidros */
-    { vista: 'planta', classe: 'painel', nome: 'chanfroDoTetoEsq', tipo: 'poli', pts: [[zPBate, vb.xTopo], [P.pico[0], ESTUFA.xTeto], [zVTate, vt.xTopo]] },
-    { vista: 'planta', classe: 'painel', nome: 'chanfroDoTetoDir', tipo: 'poli', pts: [[zPBate, -vb.xTopo], [P.pico[0], -ESTUFA.xTeto], [zVTate, -vt.xTopo]] },
+    { vista: 'planta', classe: 'painel', nome: 'chanfroDoTetoEsq', tipo: 'poli', pts: [[zPBate, vb.xTopo], [zFC, ESTUFA.xTeto], [zTC, ESTUFA.xTeto], [zVTate, vt.xTopo]] },
+    { vista: 'planta', classe: 'painel', nome: 'chanfroDoTetoDir', tipo: 'poli', pts: [[zPBate, -vb.xTopo], [zFC, -ESTUFA.xTeto], [zTC, -ESTUFA.xTeto], [zVTate, -vt.xTopo]] },
     /* a borda do capô no nariz e a emenda do para-choque caem na mesma linha de cima: a face da frente é vertical */
     { vista: 'planta', classe: 'painel', nome: 'bordaDoNariz', tipo: 'poli', pts: [[P.nariz[0], -pcD.meiaLargura], [P.nariz[0], pcD.meiaLargura]] },
     { vista: 'planta', classe: 'painel', nome: 'emendaDoParaChoqueTraseiro', tipo: 'poli', pts: [[pcT.zLataria, -785], [pcT.zLataria, 785]] },
@@ -127,9 +132,9 @@ export const ESPEC = {
     { id: 'pontaTraseira', vista: 'planta', em: [zTras, 0], sobre: 'traseira', rotuloEm: [zTras - 60, -120], rotuloAncora: 'end' },
     { id: 'nariz', vista: 'planta', em: [P.nariz[0], 0], sobre: 'bordaDoNariz', rotuloEm: [1650, -250], rotuloAncora: 'end' },
     { id: 'basePB', vista: 'planta', em: [P.basePB[0], 0], sobre: 'paraBrisa', rotuloEm: [1000, 120] },
-    { id: 'bordaDoTetoDianteira', vista: 'planta', em: [P.bordaDoTetoDianteira[0], 0], sobre: 'teto', rotuloEm: [280, 150], rotuloAncora: 'end' },
-    { id: 'pico', vista: 'planta', em: [P.pico[0], 0], sobre: 'arestaDoPico', rotuloEm: [-230, -150] },
-    { id: 'bordaDoTetoTraseira', vista: 'planta', em: [P.bordaDoTetoTraseira[0], 0], sobre: 'teto', rotuloEm: [-850, 150] },
+    { id: 'bordaDoTetoDianteira', vista: 'planta', em: [P.bordaDoTetoDianteira[0], 0], sobre: 'teto', rotuloEm: [360, 150] },
+    { id: 'pico', vista: 'planta', em: [P.pico[0], 0], sobre: 'linhaDeCentroDoTeto', rotuloEm: [-230, -150] },
+    { id: 'bordaDoTetoTraseira', vista: 'planta', em: [P.bordaDoTetoTraseira[0], 0], sobre: 'teto', rotuloEm: [-910, 150], rotuloAncora: 'end' },
     { id: 'baseTampa', vista: 'planta', em: [P.baseTampa[0], 0], sobre: 'vidroTraseiro', rotuloEm: [-1520, 150], rotuloAncora: 'end' },
     /* os centros das rodas levam o nome curto dentro do pneu, entre a cintura e a lataria, para a chamada não cruzar outra linha */
     { id: 'centroDaRodaDianteira', rotulo: 'centroDaRoda', vista: 'planta', em: [zD, meiaBitola], rotuloEm: [zD - 60, 750] },
@@ -146,7 +151,7 @@ export const ESPEC = {
     itens: [
       ['#12233b', 'silhueta em trechos: frente, ladoEsq, traseira, ladoDir; nas pontas é o para-choque, que dobra o canto'],
       ['#3d6b86', 'para-brisa e vidro traseiro, pela borda de fora'],
-      ['#2f4562', 'teto entre os vidros, aresta e chanfros do pico, borda do nariz, emenda do para-choque traseiro e afunilamento da lataria de cima'],
+      ['#2f4562', 'teto entre os vidros, face central plana com o pico na linha de centro, chanfros do teto, borda do nariz, emenda do para-choque traseiro e afunilamento da lataria de cima'],
       ['#b3593d', 'tracejado laranja: cintura, a base da estufa'],
       ['#8a94a2', 'tracejado cinza: pneus sob a lataria e região do ombro do arco, fora da silhueta (o carro de base não tem ombro)'],
     ],

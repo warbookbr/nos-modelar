@@ -52,11 +52,11 @@
       },
       "teto": {
         "vista": "lateral",
-        "comprimento": 1223.47,
-        "retidao": 0.965,
-        "concentracao": 0.03,
+        "comprimento": 1224.89,
+        "retidao": 0.93,
+        "concentracao": 0.055,
         "inversoes": 0,
-        "raioMin": 6237
+        "raioMin": 4747
       },
       "traseira": {
         "vista": "lateral",

@@ -26,7 +26,7 @@
 <text x="150" y="112" class="rot">LATERAL, FRENTE À DIREITA</text>
 <path class="contorno" d="M 1272.94 524 L 1353 517.4 L 1365.9 476 L 1386 476 L 1386 437 L 1365.9 437 L 1365.9 348.5 L 1236 329.78 L 1062 317"/>
 <path class="contorno" d="M 1062 317 L 885.3 179"/>
-<path class="contorno" d="M 885.3 179 L 702 170 L 518.7 179"/>
+<path class="contorno" d="M 885.3 179 L 792 170 L 612 170 L 518.7 179"/>
 <path class="contorno" d="M 518.7 179 L 381 299 L 366 307.4 L 181.5 324.5 L 169.2 353 L 169.2 428 L 150 428 L 150 473 L 169.2 473 L 183 510.5 L 297.26 510.5"/>
 <path class="contorno" d="M 297.26 510.5 L 297.01 501.19 L 297.57 491.9 L 298.93 482.69 L 301.07 473.63 L 303.99 464.78 L 307.65 456.23 L 312.05 448.02 L 317.13 440.21 L 322.86 432.88 L 329.2 426.06 L 336.11 419.82 L 343.53 414.2 L 351.41 409.24 L 359.69 404.97 L 368.3 401.43 L 377.18 398.64 L 386.27 396.63 L 395.5 395.42 L 404.8 395 L 414.11 395.38 L 423.34 396.57 L 432.44 398.54 L 441.34 401.3 L 449.96 404.8 L 458.25 409.04 L 466.15 413.98 L 473.59 419.57 L 480.52 425.79 L 486.88 432.58 L 492.65 439.9 L 497.76 447.68 L 502.18 455.88 L 505.88 464.42 L 508.82 473.25 L 511 482.3 L 512.39 491.51 L 512.98 500.8 L 512.77 510.11 L 511.75 519.37 L 509.95 528.5"/>
 <path class="contorno" d="M 509.95 528.5 L 1062.05 528.5"/>
@@ -128,6 +128,6 @@
 <line x1="150" y1="818" x2="172" y2="818" stroke="#1f6f5c" stroke-width="2.2"/>
 <text x="180" y="822" class="sub">pontos nomeados do esqueleto do motor, em [z, y]</text>
 <text x="150" y="860" class="sub">Calibração: 850 + 2540 + 730 = 4120; pneu 620, arco de raio 360, soleira 225, cintura 910.</text>
-<text x="150" y="878" class="sub">Teto em duas faces entre os vidros, que sobem direto até as bordas em 1390; pico em 1420 no meio da cabine (z -280); para-brisa a 38° do chão.</text>
+<text x="150" y="878" class="sub">Teto em três faces: a central plana em 1420, de z -580 a 20 com o pico no meio (z -280), e duas curtas que descem às bordas em 1390; para-brisa a 38° do chão.</text>
 <text x="150" y="896" class="sub">Na roda e no arco os nomes vão curtos, para caberem dentro: centroDaRoda e topoDoArco são os pontos Dianteiro e Traseiro de cada lado.</text>
 </svg>

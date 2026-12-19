@@ -73,7 +73,7 @@ export const ESPEC = {
        queixo e o chanfro de cima mais uma cada: o esperado conta essas e nenhuma outra. */
     { vista: 'lateral', contorno: true, nome: 'frente', tipo: 'poli', pts: [ARCO_D.at(-1), [naFrente(1830), 262], [pc.dianteiro.zLataria, pc.dianteiro.yDe], [zFrente, pc.dianteiro.yDe], [zFrente, pc.dianteiro.yAte], [pc.dianteiro.zLataria, pc.dianteiro.yAte], P.nariz, QUEBRA_DO_CAPO, P.basePB], esperado: { inversoesMax: 4 } },
     { vista: 'lateral', contorno: true, nome: 'paraBrisa', tipo: 'poli', pts: [P.basePB, P.bordaDoTetoDianteira], esperado: { inversoesMax: 0 } },
-    { vista: 'lateral', contorno: true, nome: 'teto', tipo: 'poli', pts: [P.bordaDoTetoDianteira, P.pico, P.bordaDoTetoTraseira], esperado: { inversoesMax: 0 } },
+    { vista: 'lateral', contorno: true, nome: 'teto', tipo: 'poli', pts: [P.bordaDoTetoDianteira, P.frenteDaFaceCentral, P.trasDaFaceCentral, P.bordaDoTetoTraseira], esperado: { inversoesMax: 0 } },
     { vista: 'lateral', contorno: true, nome: 'traseira', tipo: 'poli', pts: [P.bordaDoTetoTraseira, P.baseTampa, QUEBRA_DA_TAMPA, P.cauda, [pc.traseiro.zLataria, 810], [pc.traseiro.zLataria, pc.traseiro.yAte], [zTras, pc.traseiro.yAte], [zTras, pc.traseiro.yDe], [pc.traseiro.zLataria, pc.traseiro.yDe], [atras(-1950), yArcoTras], ARCO_T[0]], esperado: { inversoesMax: 5 } },
     { vista: 'lateral', contorno: true, nome: 'arcoTraseiro', tipo: 'poli', pts: ARCO_T },
     { vista: 'lateral', contorno: true, nome: 'soleira', tipo: 'poli', pts: [ARCO_T.at(-1), ARCO_D[0]], esperado: { inversoesMax: 0 } },
@@ -138,7 +138,7 @@ export const ESPEC = {
     ],
     notas: [
       `Calibração: ${M.balancoTraseiro} + ${M.entreEixos} + ${M.balancoDianteiro} = ${M.comprimento}; pneu ${M.diametroPneu}, arco de raio ${M.raioDoArco}, soleira ${M.alturaDaSoleira}, cintura ${yCintura}.`,
-      `Teto em duas faces entre os vidros, que sobem direto até as bordas em ${M.altura - M.picoDoTeto}; pico em ${M.altura} no meio da cabine (z ${P.pico[0]}); para-brisa a ${M.inclinacaoDoParaBrisa}° do chão.`,
+      `Teto em três faces: a central plana em ${M.altura}, de z ${P.trasDaFaceCentral[0]} a ${P.frenteDaFaceCentral[0]} com o pico no meio (z ${P.pico[0]}), e duas curtas que descem às bordas em ${M.altura - M.picoDoTeto}; para-brisa a ${M.inclinacaoDoParaBrisa}° do chão.`,
       'Na roda e no arco os nomes vão curtos, para caberem dentro: centroDaRoda e topoDoArco são os pontos Dianteiro e Traseiro de cada lado.',
     ],
   },

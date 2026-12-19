@@ -90,9 +90,17 @@
         "inversoes": 0,
         "raioMin": 892
       },
-      "arestaDoPico": {
+      "faceCentralDoTeto": {
         "vista": "planta",
-        "comprimento": 1160,
+        "comprimento": 3520,
+        "retidao": 0.884,
+        "concentracao": 0.08,
+        "inversoes": 0,
+        "raioMin": 653
+      },
+      "linhaDeCentroDoTeto": {
+        "vista": "planta",
+        "comprimento": 600,
         "retidao": 1,
         "concentracao": 0,
         "inversoes": 0,
@@ -100,19 +108,19 @@
       },
       "chanfroDoTetoEsq": {
         "vista": "planta",
-        "comprimento": 1222.16,
-        "retidao": 0.965,
-        "concentracao": 0.03,
+        "comprimento": 1222.32,
+        "retidao": 0.93,
+        "concentracao": 0.055,
         "inversoes": 0,
-        "raioMin": 18671
+        "raioMin": 14174
       },
       "chanfroDoTetoDir": {
         "vista": "planta",
-        "comprimento": 1222.16,
-        "retidao": 0.965,
-        "concentracao": 0.03,
+        "comprimento": 1222.32,
+        "retidao": 0.93,
+        "concentracao": 0.055,
         "inversoes": 0,
-        "raioMin": 18671
+        "raioMin": 14174
       },
       "bordaDoNariz": {
         "vista": "planta",
@@ -257,7 +265,7 @@
         "desvio": 0
       },
       "pico": {
-        "sobre": "arestaDoPico",
+        "sobre": "linhaDeCentroDoTeto",
         "desvio": 0
       },
       "bordaDoTetoTraseira": {
