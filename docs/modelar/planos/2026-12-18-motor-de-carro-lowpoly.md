@@ -1,0 +1,70 @@
+# Carro low poly de base, plano 2: o motor de carro low poly
+
+**Estado:** ativo
+
+**Núcleo:** sim
+
+**Território:** `procedural/nucleo/lacos-pelas-vistas.js`, `procedural/nucleo/lacos-pelas-vistas.test.mjs`, `src/autoria/familia.js`, `src/autoria/familia.test.js`, `procedural/familias/carro-lowpoly/`, `procedural/familias/index.js`, `procedural/pecas/carro-lowpoly-base/`, `tools/modelar/prancha/`, `tools/modelar/variantes.mjs`, `docs/modelar/banco-de-provas/carro-lowpoly-motor-2026-12-18/`
+
+**Responsável:** a IA da sessão conduz, mede e decide o técnico de forma reversível, e a pessoa aprova a ficha, cada opção do armário e o carro de base. Ativado pela pessoa em 2026-12-19: "sim, pode ativar o plano 2" e, sobre a ficha, "sim, aprovo a ficha com o ombro e a traseira" (por: brigsd, 2026-12-19).
+
+**Repositório e base:** este repositório, depois do plano 1 ([descrição, imagens e prancha](../decisoes/PLANOS-ENCERRADOS.md)), cuja prancha aprovada é a entrada deste.
+
+## Problema observado
+
+O carro low poly é objeto de estudo (skill `objeto-de-estudo`). A pessoa quer um carro de base que sirva às outras modelagens de carro low poly, e um motor que gere carros por parâmetros com nome, de modo que a IA varie números em vez de escrever geometria. Carros feitos por lataria suavizada erram porque a subdivisão arrasta a malha para longe das linhas do desenho. A técnica que evita isso faz cada volume como a interseção do perfil lateral, da seção frontal e da planta, e as faces de encontro coincidem com o desenho por construção. Este plano refaz o [rascunho cancelado do carro low poly pela interseção](../decisoes/PLANOS-ENCERRADOS.md). Um gerador antigo com essa técnica existe fora do acervo homologado; ele serve de ponto de partida e se mede de novo, sem herdar resultado antigo.
+
+## Resultado
+
+A interseção de três vistas fica no núcleo como ajudante sem domínio, e a família `carro-lowpoly` gera o carro de base pela prancha aprovada, com um armário de variações por parâmetro. A primeira variação é o ombro do arco da roda, escolhida pela pessoa por ser a que menos mexe na lataria; formato da porta e da traseira vêm depois, cada uma decidida antes de entrar.
+
+## Planejamento antes de ativar
+
+A pessoa pediu que o motor seja bem pensado antes. Antes de ativar, o plano fecha com ela: a lista de parâmetros e as faixas de cada um, quais variações entram no armário e em que ordem, o que é parâmetro numérico e o que é escolha entre formas prontas, e como cada variação se mostra lado a lado para a pessoa escolher. A proposta está na [ficha do motor](../banco-de-provas/carro-lowpoly-motor-2026-12-18/FICHA-DO-MOTOR.md), de 2026-12-19, com os parâmetros, as escolhas, a ordem do armário, a folha lado a lado e o gate.
+
+## Revisão de 2026-12-18
+
+A [revisão do motor](../banco-de-provas/carro-lowpoly-base-2026-12-18/REVISAO-DO-MOTOR.md) propõe o mecanismo que este plano adota como ponto de partida do planejamento com a pessoa: o carro em camadas com dono (esqueleto, corpo, estufa, ombro do arco, vidros, detalhes, rodas), cada variação escrevendo só na sua camada e provada por um teste de invariância por hash; um vocabulário só entre prancha, família e sólido; a prova 2D dos contornos da família contra a prancha antes da malha; e o armário que cresce colhendo formas de carros aprovados. Antes de ativar, resolvem-se três pendências que a revisão confirmou: o tipo `escolha` no contrato de família, a roda low poly (a `roda-pneu` tem no mínimo 96 lados) e o conferidor contra a prancha, que este plano citava e não existe no repositório.
+
+## Filtro Agent-First
+
+- Interseção de três vistas: REFATORAR para o núcleo como ajudante sem domínio, porque serve a carroceria, gabinete, móvel ou casco.
+- Gerador de carro: ENVOLVER como família sobre o ajudante, com validação que diz o parâmetro e o valor que servem.
+- Conferidor da lateral contra a prancha: USAR DIRETO como ferramenta registrada para qualquer peça com prancha.
+
+## Incluído
+
+- O ajudante de interseção no núcleo, com teste numa fixture geral que não seja carro.
+- A família `carro-lowpoly`, com o carro de base como predefinição e o armário de variações começando pelo ombro do arco.
+- A conferência do carro contra a prancha aprovada, antes do crítico.
+- A folga e a largura declaradas entre camadas, conferidas na família e na prancha, pedidas pela pessoa ao ver o fechamento do plano 1: "sim, inclui e traz a proposta" (por: brigsd, 2026-12-19).
+- Um agente novo por rodada, com pedido curto, e o custo por rodada medido contra o plano 1.
+- As medidas do estudo em cada rodada, como no plano 1, com cada intervenção da pessoa marcada como correção (o desenho errou contra a referência ou contra o objeto real) ou escolha (a pessoa mudou a forma por gosto), porque só a correção mede o processo; no plano 1 as duas vieram somadas.
+
+## Excluído
+
+- Lataria suavizada.
+- Material além da escolha por parte.
+
+## Gate de saída
+
+Proposto na ficha do motor, a fechar com a pessoa: contornos e pontos até 5 mm da prancha, silhueta de pelo menos 0,98 com pior desvio até 15 mm, nenhuma folga ou largura declarada furada, a matriz inteira construída ou recusada com mensagem, a invariância por camada, até 1.500 triângulos no carro de base e 2.000 no pior canto, o determinismo, o custo da rodada pequena abaixo de 100 mil tokens e cada opção dos dois eixos aprovada pela pessoa.
+
+## Fatias
+
+1. Planejamento do motor com a pessoa: parâmetros, faixas e armário.
+2. O ajudante de interseção no núcleo, com a fixture geral.
+3. A família e o carro de base pela prancha, com a conferência contra a prancha.
+4. O armário de variações, começando pelo ombro do arco, e fechamento.
+
+## Riscos e parada
+
+Parar e redesenhar se o ajudante precisar saber de roda, vidro ou qualquer conceito de veículo para funcionar.
+
+## Andamento
+
+Fatia 1, 2026-12-19: a [ficha do motor](../banco-de-provas/carro-lowpoly-motor-2026-12-18/FICHA-DO-MOTOR.md) foi aprovada pela pessoa com os dois eixos deste plano, o ombro do arco e a traseira. A fatia 2 começa pela prova 2D dos contornos da família contra a prancha, antes do ajudante no núcleo, como pede a revisão.
+
+## Fechamento
+
+A preencher.

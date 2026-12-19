@@ -372,7 +372,7 @@
 
 ## docs/modelar/banco-de-provas/carro-lowpoly-motor-2026-12-18/
 
-- `FICHA-DO-MOTOR.md` — Ficha do motor de carro low poly (proposta)
+- `FICHA-DO-MOTOR.md` — Ficha do motor de carro low poly
 
 ## docs/modelar/banco-de-provas/casca-chapa-e-gabinete-2026-11-24/
 
@@ -976,6 +976,7 @@
 
 ## docs/modelar/planos/
 
+- `2026-12-18-motor-de-carro-lowpoly.md` — Carro low poly de base, plano 2: o motor de carro low poly
 - `BACKLOG.md` — Backlog aberto
 - `MODELO.md` — [ID] — resultado curto
 - `README.md` — Planos do Modelar
@@ -1036,7 +1037,6 @@
 - `2026-12-15-cerebro-roteador-serve-a-situacao.md` — Cérebro, plano 2: o Roteador servindo a Situação do objeto, nos pontos do harness
 - `2026-12-15-cerebro-roteiros-por-eixos.md` — Cérebro, plano 3: roteiros por eixos da demanda, com lacuna declarada e despacho
 - `2026-12-18-carro-lowpoly-estudo-de-caminhos.md` — Carro low poly de base, plano 3: caminhos comparados e a skill de carro low poly
-- `2026-12-18-motor-de-carro-lowpoly.md` — Carro low poly de base, plano 2: o motor de carro low poly
 
 ## docs/modelar/roteiros/
 
