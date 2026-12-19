@@ -130,6 +130,12 @@ export const ESPEC = {
     { vista: 'planta', classe: 'oculta', nome: 'ombroTraseiro', tipo: 'poli', pts: ombro(OMBRO.traseiro, zT, 1), foraDoContorno: true, motivoForaDoContorno: motivoOmbro, foraDaSobreposicao: true, motivoForaDaSobreposicao: motivoOmbro },
     { vista: 'planta', classe: 'oculta', nome: 'ombroTraseiroDir', tipo: 'poli', pts: ombro(OMBRO.traseiro, zT, -1), foraDoContorno: true, motivoForaDoContorno: motivoOmbro, foraDaSobreposicao: true, motivoForaDaSobreposicao: motivoOmbro },
   ],
+  /* as medidas que outra folha também desenha, lidas do próprio desenho; prancha:coerencia exige o mesmo número em todas */
+  medidasDoDesenho: {
+    peDaEstufa: { camada: 'cintura', ponto: 1, eixo: 'x' },
+    bordaDoTeto: { camada: 'teto', ponto: 2, eixo: 'x' },
+    meiaLargura: { camada: 'ladoEsq', ponto: 0, eixo: 'x' },
+  },
   landmarks: [
     /* a ponta da frente é a face inteira em z 2000; o ponto fica no meio dela, em x 0, como a ponta de trás. Entre a face e a
        borda do nariz cabem 67 mm, e o rótulo do canto cruzaria a borda do nariz: vai à frente da face, curto, antes da cota */

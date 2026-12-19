@@ -77,6 +77,12 @@ export const ESPEC = {
     { vista: 'frontal', classe: 'roda', nome: 'pneuDianteiroEsq', tipo: 'poli', pts: pneu(1), foraDoContorno: true, motivoForaDoContorno: motivoRoda },
     { vista: 'frontal', classe: 'roda', nome: 'pneuDianteiroDir', tipo: 'poli', pts: pneu(-1), foraDoContorno: true, motivoForaDoContorno: motivoRoda },
   ],
+  /* as medidas que outra folha também desenha, lidas do próprio desenho; prancha:coerencia exige o mesmo número em todas */
+  medidasDoDesenho: {
+    peDaEstufa: { camada: 'estufa', ponto: 0, eixo: 'x' },
+    bordaDoTeto: { camada: 'estufa', ponto: 1, eixo: 'x' },
+    meiaLargura: { camada: 'corpoDeBaixoEsq', ponto: 1, eixo: 'x' },
+  },
   landmarks: [
     { id: 'pico', vista: 'frontal', em: [0, M.altura], sobre: 'estufa', rotuloEm: [60, M.altura + 70] },
     { id: 'bordaDoTetoDianteira', vista: 'frontal', em: [0, P.bordaDoTetoDianteira[1]], sobre: 'paraBrisa', rotuloEm: [60, 1300] },

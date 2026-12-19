@@ -2,10 +2,16 @@
 /* prancha-coerencia.mjs — confere coerência geométrica entre pranchas parciais
    do mesmo objeto (lateral, frontal, traseira, planta/topo): envelope compartilhado,
    alturas e posições de landmarks de mesmo id, intervalos de camadas nomeadas
-   compartilhadas e medidas declaradas M.
+   compartilhadas, medidas declaradas M e medidas do desenho de mesmo nome.
+
+   Medida do desenho: a folha nomeia, em `medidasDoDesenho`, uma coordenada de um ponto de uma camada dela, como
+   `peDaEstufa: { camada: 'estufa', ponto: 0, eixo: 'x' }`; a conferência lê o número do próprio desenho e exige o mesmo
+   número (a menos de `--tolerancia-medida`, 0,5 mm) em todas as folhas que nomeiam a medida. O pé da estufa a 775 na
+   frontal e a 760 na de cima passava pela tolerância das camadas compartilhadas (12 mm) e por nenhuma outra, porque o pé
+   da frontal é um vértice do contorno e a cintura de cima, outra camada (2026-12-19).
 
    Uso:
-     node tools/modelar/prancha/prancha-coerencia.mjs <pasta-ou-arquivo.prancha.mjs> [...] [--tolerancia=12] [--tolerancia-envelope=5] [--json] */
+     node tools/modelar/prancha/prancha-coerencia.mjs <pasta-ou-arquivo.prancha.mjs> [...] [--tolerancia=12] [--tolerancia-envelope=5] [--tolerancia-medida=0.5] [--json] */
 
 import { readdirSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -109,12 +115,28 @@ function extrairDadosDaPrancha(spec, medidas = null) {
     };
   }).filter(Boolean);
 
-  return { relatorio, limitesPorVista, camadas: [...camadasPorNome.values()], landmarks, medidas };
+  return { relatorio, limitesPorVista, camadas: [...camadasPorNome.values()], landmarks, medidas, medidasDoDesenho: lerMedidasDoDesenho(spec) };
+}
+
+/** As medidas do desenho de uma folha: para cada nome de `spec.medidasDoDesenho`, o número lido no ponto da camada, ou o erro
+    que diz o que falta. */
+export function lerMedidasDoDesenho(spec) {
+  return Object.entries(spec.medidasDoDesenho ?? {}).map(([nome, ref]) => {
+    const { camada, ponto, eixo } = ref ?? {};
+    const c = (spec.camadas ?? []).find((k) => k.nome === camada && (!ref.vista || k.vista === ref.vista));
+    const base = { nome, camada, ponto, eixo, vista: c?.vista ?? ref?.vista };
+    if (!c) return { ...base, erro: `a camada "${camada}" não existe na folha; esperada uma camada nomeada com pts` };
+    const indice = (EIXOS_DA_VISTA[c.vista] ?? []).indexOf(eixo);
+    if (indice < 0) return { ...base, erro: `o eixo "${eixo}" não está na vista ${c.vista}; esperado um de ${(EIXOS_DA_VISTA[c.vista] ?? []).join(', ')}` };
+    const pt = Array.isArray(c.pts) ? c.pts[ponto] : undefined;
+    if (!pt) return { ...base, erro: `a camada "${camada}" não tem o ponto ${ponto}; tem ${c.pts?.length ?? 0} pontos` };
+    return { ...base, valor: pt[indice] };
+  });
 }
 
 const r2 = (v) => Math.round(v * 100) / 100;
 
-export function conferirCoerencia(entradas, { tolerancia = 12, toleranciaEnvelope = 5 } = {}) {
+export function conferirCoerencia(entradas, { tolerancia = 12, toleranciaEnvelope = 5, toleranciaMedida = 0.5 } = {}) {
   if (!entradas.length) throw new Error('nenhuma prancha fornecida para conferir coerência');
   const analisadas = entradas.map((e) => ({
     arquivo: e.arquivo ?? '(em-memoria)',
@@ -223,6 +245,31 @@ export function conferirCoerencia(entradas, { tolerancia = 12, toleranciaEnvelop
     }
   }
 
+  /* 5. Medidas do desenho de mesmo nome: o mesmo número em todas as folhas que a nomeiam. */
+  const medidasPorNome = new Map();
+  for (const item of analisadas) {
+    for (const m of item.medidasDoDesenho) {
+      const rotulo = `${m.vista}.${m.camada}[${m.ponto}].${m.eixo}`;
+      if (m.erro) {
+        verificacoes.push({ tipo: 'medidaDoDesenho', nome: m.nome, ok: false, detalhe: `${rotulo}: ${m.erro}` });
+        divergencias.push(`medida do desenho "${m.nome}" em ${item.arquivo}: ${m.erro}`);
+        continue;
+      }
+      const arr = medidasPorNome.get(m.nome) ?? [];
+      arr.push({ ...m, rotulo });
+      medidasPorNome.set(m.nome, arr);
+    }
+  }
+  for (const [nome, ocorrencias] of medidasPorNome.entries()) {
+    if (ocorrencias.length < 2) continue;
+    const vals = ocorrencias.map((o) => o.valor);
+    const diff = Math.max(...vals) - Math.min(...vals);
+    const detalhe = ocorrencias.map((o) => `${o.rotulo}=${r2(o.valor)}`).join(' vs ');
+    const ok = diff <= toleranciaMedida;
+    verificacoes.push({ tipo: 'medidaDoDesenho', nome, desvioMm: r2(diff), toleranciaMm: toleranciaMedida, ok, detalhe });
+    if (!ok) divergencias.push(`medida do desenho "${nome}": desvio ${r2(diff)} mm (tolerância ${toleranciaMedida} mm) — ${detalhe}`);
+  }
+
   const vistas = [...new Set(analisadas.flatMap((a) => Object.keys(a.limitesPorVista)))];
   return {
     ok: divergencias.length === 0,
@@ -268,6 +315,8 @@ export function imprimirCoerencia(res) {
       linhas.push(`  [${marca}] landmark ${v.id} (${v.eixo}): desvio ${v.desvioMm} mm (tol ${v.toleranciaMm}) — ${v.detalhe}`);
     } else if (v.tipo === 'camada') {
       linhas.push(`  [${marca}] camada ${v.nome} (${v.eixo}): desvio ${v.desvioMm} mm (tol ${v.toleranciaMm}) — ${v.detalhe}`);
+    } else if (v.tipo === 'medidaDoDesenho') {
+      linhas.push(`  [${marca}] medida do desenho ${v.nome}${v.desvioMm === undefined ? '' : `: desvio ${v.desvioMm} mm (tol ${v.toleranciaMm})`} — ${v.detalhe}`);
     } else {
       linhas.push(`  [${marca}] medida M.${v.chave}: ${v.detalhe}`);
     }
@@ -280,6 +329,7 @@ const AJUDA = `uso: npm run prancha:coerencia -- <pasta-ou-arquivos.prancha.mjs.
 Opções:
   --tolerancia=<mm>           tolerância para landmarks e camadas compartilhadas (padrão: 12)
   --tolerancia-envelope=<mm>  tolerância para envelope compartilhado entre vistas (padrão: 5)
+  --tolerancia-medida=<mm>    tolerância para a mesma medida do desenho (medidasDoDesenho) entre folhas (padrão: 0.5)
   --json                      imprime o relatório em JSON`;
 
 if (process.argv[1] && resolve(fileURLToPath(import.meta.url)) === resolve(process.argv[1])) {
@@ -287,6 +337,7 @@ if (process.argv[1] && resolve(fileURLToPath(import.meta.url)) === resolve(proce
   const alvos = [];
   let tolerancia = 12;
   let toleranciaEnvelope = 5;
+  let toleranciaMedida = 0.5;
   let json = false;
   let ajuda = false;
   for (const a of raw) {
@@ -294,6 +345,7 @@ if (process.argv[1] && resolve(fileURLToPath(import.meta.url)) === resolve(proce
     else if (a === '--json') json = true;
     else if (a.startsWith('--tolerancia=')) tolerancia = Number(a.split('=')[1]);
     else if (a.startsWith('--tolerancia-envelope=')) toleranciaEnvelope = Number(a.split('=')[1]);
+    else if (a.startsWith('--tolerancia-medida=')) toleranciaMedida = Number(a.split('=')[1]);
     else alvos.push(a);
   }
   if (ajuda || !alvos.length) {
@@ -301,7 +353,7 @@ if (process.argv[1] && resolve(fileURLToPath(import.meta.url)) === resolve(proce
     process.exit(ajuda ? 0 : 2);
   }
   const entradas = await carregarPranchas(alvos);
-  const res = conferirCoerencia(entradas, { tolerancia, toleranciaEnvelope });
+  const res = conferirCoerencia(entradas, { tolerancia, toleranciaEnvelope, toleranciaMedida });
   console.log(json ? JSON.stringify(res, null, 2) : imprimirCoerencia(res));
   if (!res.ok) process.exitCode = 1;
 }
