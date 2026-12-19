@@ -83,9 +83,15 @@
 <circle class="lm" cx="885.3" cy="179" r="2.6"/>
 <text class="lmt" x="912" y="146">bordaDoTetoDianteira</text>
 <path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 885.3 179 L 912 147.9"/>
+<circle class="lm" cx="792" cy="170" r="2.6"/>
+<text class="lmt" x="822" y="122">frenteDaFaceCentral</text>
+<path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 792 170 L 822 123.9"/>
 <circle class="lm" cx="702" cy="170" r="2.6"/>
 <text class="lmt" x="702" y="146">pico</text>
 <path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 702 170 L 702 147.9"/>
+<circle class="lm" cx="612" cy="170" r="2.6"/>
+<text class="lmt" x="582" y="122" text-anchor="end">trasDaFaceCentral</text>
+<path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 612 170 L 582 123.9"/>
 <circle class="lm" cx="518.7" cy="179" r="2.6"/>
 <text class="lmt" x="507" y="146" text-anchor="end">bordaDoTetoTraseira</text>
 <path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 518.7 179 L 507 147.9"/>

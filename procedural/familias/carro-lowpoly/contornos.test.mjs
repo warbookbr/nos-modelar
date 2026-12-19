@@ -70,6 +70,13 @@ describe('contornos da família contra a prancha aprovada', () => {
     expect(r.frontal.ok).toBe(true);
   });
 
+  it('com a face central do teto 15% mais longa, reprova os dois cantos dela, que a lateral declara como pontos', () => {
+    const base = parametrosDoCarroDeBase();
+    const r = conferir({ ...base, faceCentralDoTeto: base.faceCentralDoTeto * 1.15 });
+    expect(r.lateral.falhas.filter((f) => /ponto/.test(f)).map((f) => f.split(':')[0]).sort()).toEqual(['lateral.frenteDaFaceCentral', 'lateral.trasDaFaceCentral']);
+    expect(reprovados(r.lateral)).toEqual([]);
+  });
+
   it('com a estufa menos afunilada, reprova só a estufa da frontal', () => {
     const r = conferir({ ...parametrosDoCarroDeBase(), afunilamentoDaEstufa: 120 });
     expect(reprovados(r.frontal)).toEqual(['estufa']);

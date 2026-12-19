@@ -126,9 +126,9 @@ export const ESPEC = {
     { vista: 'planta', classe: 'oculta', nome: 'ombroTraseiroDir', tipo: 'poli', pts: ombro(OMBRO.traseiro, zT, -1), foraDoContorno: true, motivoForaDoContorno: motivoOmbro, foraDaSobreposicao: true, motivoForaDaSobreposicao: motivoOmbro },
   ],
   landmarks: [
-    /* a ponta da frente é a face inteira em z 2000; o ponto vai perto do canto, para a chamada sair pelo chanfro sem correr
-       colada à face nem cruzar a borda do nariz */
-    { id: 'pontaDianteira', vista: 'planta', em: [zFrente, -(PARACHOQUE.dianteiro.meiaLargura - 20)], sobre: 'frente', rotuloEm: [1900, -968], rotuloAncora: 'end' },
+    /* a ponta da frente é a face inteira em z 2000; o ponto fica no meio dela, em x 0, como a ponta de trás. Entre a face e a
+       borda do nariz cabem 67 mm, e o rótulo do canto cruzaria a borda do nariz: vai à frente da face, curto, antes da cota */
+    { id: 'pontaDianteira', rotulo: 'ponta', vista: 'planta', em: [zFrente, 0], sobre: 'frente', rotuloEm: [2030, 120] },
     { id: 'pontaTraseira', vista: 'planta', em: [zTras, 0], sobre: 'traseira', rotuloEm: [zTras - 60, -120], rotuloAncora: 'end' },
     { id: 'nariz', vista: 'planta', em: [P.nariz[0], 0], sobre: 'bordaDoNariz', rotuloEm: [1650, -250], rotuloAncora: 'end' },
     { id: 'basePB', vista: 'planta', em: [P.basePB[0], 0], sobre: 'paraBrisa', rotuloEm: [1000, 120] },
@@ -155,7 +155,7 @@ export const ESPEC = {
       ['#b3593d', 'tracejado laranja: cintura, a base da estufa'],
       ['#8a94a2', 'tracejado cinza: pneus sob a lataria e região do ombro do arco, fora da silhueta (o carro de base não tem ombro)'],
     ],
-    notas: [`Ombro: de z ${mil(zOmbroDde)} a ${mil(zOmbroDate)} na frente, a ${RESTRICOES.ombroForaDaPorta.folga} mm das portas; a ${RESTRICOES.ombroForaDoParaChoque.folga} mm do para-choque, que dobra o canto e corre no flanco até z ${mil(pcD.zDe)} e ${mil(pcT.zDe)}.`, `Saliência lateral do ombro ${M.salienciaDoOmbro} (em x); a altura do ombro sobre o arco está na seção do eixo.`, 'Dentro dos pneus, centroDaRoda é o centroDaRodaDianteira e o centroDaRodaTraseira; a pontaDianteira é a face inteira em z 2.000.'],
+    notas: [`Ombro: de z ${mil(zOmbroDde)} a ${mil(zOmbroDate)} na frente, a ${RESTRICOES.ombroForaDaPorta.folga} mm das portas; a ${RESTRICOES.ombroForaDoParaChoque.folga} mm do para-choque, que dobra o canto e corre no flanco até z ${mil(pcD.zDe)} e ${mil(pcT.zDe)}.`, `Saliência lateral do ombro ${M.salienciaDoOmbro} (em x); a altura do ombro sobre o arco está na seção do eixo.`, 'Dentro dos pneus, centroDaRoda é o centroDaRodaDianteira e o centroDaRodaTraseira; a pontaDianteira, de rótulo ponta, fica no meio da face inteira em z 2.000.'],
   },
 };
 

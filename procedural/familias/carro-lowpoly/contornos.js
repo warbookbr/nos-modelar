@@ -51,8 +51,8 @@ const FRENTE = Object.freeze({
   /* a altura do pé do para-brisa, que nenhum parâmetro dá: da cintura à borda do teto */
   basePB: ['yCintura', 'yBordaDoTeto', 0.041667],
   pontos: { pontaDianteira: { z: 'zFrente', y: ['chao', 'yNariz', 0.563636] } },
-  /* na planta: a face da frente na largura afunilada, com o chanfro a 45° até o flanco; a ponta, sobre a face */
-  planta: { chanfroGraus: 45, pontaDianteira: -0.973684 },
+  /* na planta: a face da frente na largura afunilada, com o chanfro a 45° até o flanco; a ponta fica no meio da face */
+  planta: { chanfroGraus: 45 },
 });
 
 /* Perfil da traseira na lateral, do topo do vidro traseiro ao pé (começo do arco traseiro). O z vai do eixo traseiro à
@@ -94,6 +94,10 @@ const SECAO = Object.freeze({
     { x: ['zero', 'xBordaDoTeto', 0.892308], y: 'altura' },
   ],
 });
+
+/* A planta da estufa, colhida da folha de cima: a cintura, base da estufa, vai do pé do para-brisa ao pé do vidro traseiro na
+   meia largura de 760, entre a borda lateral do teto (650) e a lataria (825). */
+const PLANTA_DA_ESTUFA = Object.freeze({ xCintura: ['xBordaDoTeto', 'meiaLargura', 0.628571] });
 
 /* ------------------------------------------------------------ conta */
 
@@ -172,8 +176,9 @@ function arcoDaRoda(zc, A, yTras, yFrente, lados) {
 const espelhoX = (pts) => pts.map(([x, y]) => [-x, y]);
 const espelhoInverso = (pts) => espelhoX(pts).reverse();
 
-/* Os contornos das três vistas, com os nomes de trecho e de ponto das folhas do carro de base. */
-export function contornosDaFamilia(parametros) {
+/* O esqueleto da família: as âncoras, os pontos do perfil de lado, a seção de frente e os cantos da planta, em mm, que
+   os contornos das três vistas e as camadas do sólido (`camadas.js`) leem. */
+export function esqueletoDaFamilia(parametros) {
   const p = lerParametros(parametros);
   const traseira = TRASEIRA[p.perfilDaTraseira ?? ESCOLHAS.perfilDaTraseira[0]];
   const A = ancorasDaFamilia(p);
@@ -185,39 +190,74 @@ export function contornosDaFamilia(parametros) {
   const zBordaT = zBordaD - vaoDoTeto;
   const zPico = (zBordaD + zBordaT) / 2;
   const meiaFace = (p.faceCentralDoTeto * vaoDoTeto) / 2;
-
-  /* ---- lateral */
-  const basePB = [A.zBasePB, A.yBasePB];
-  const baseTampa = [A.zBaseTampa, A.yBaseTampa];
-  const bordaD = [zBordaD, A.yBordaDoTeto];
-  const bordaT = [zBordaT, A.yBordaDoTeto];
-  const arcoD = arcoDaRoda(A.zD, A, A.ySoleira, coordenada(A, FRENTE.pe), p.ladosDoArco);
-  const arcoT = arcoDaRoda(A.zT, A, coordenada(A, traseira.pe), A.ySoleira, p.ladosDoArco);
+  const nomeados = (forma, linha) => Object.fromEntries(forma.linha.map((q, i) => [q.nome, linha[i]]).filter(([nome]) => nome));
   const linhaFrente = FRENTE.linha.map((q) => ponto(A, q));
   const linhaTraseira = traseira.linha.map((q) => ponto(A, q));
-  const nomeados = (forma, linha) => Object.fromEntries(forma.linha.map((q, i) => [q.nome, linha[i]]).filter(([nome]) => nome));
-  const daFrente = nomeados(FRENTE, linhaFrente);
-  const deTras = nomeados(traseira, linhaTraseira);
+  const corpo = SECAO.corpoDeBaixo.map((q) => ponto(A, q));
+  /* planta */
+  const tanChanfro = (g) => Math.tan((g * Math.PI) / 180);
+  const faceF = A.meiaLargura - (p.afunilamentoDaFrente * p.largura) / 2;
+  const faceT = coordenada(A, traseira.planta.face);
+  return {
+    p,
+    A,
+    basePB: [A.zBasePB, A.yBasePB],
+    baseTampa: [A.zBaseTampa, A.yBaseTampa],
+    bordaD: [zBordaD, A.yBordaDoTeto],
+    bordaT: [zBordaT, A.yBordaDoTeto],
+    pico: [zPico, A.altura],
+    frenteDaFaceCentral: [zPico + meiaFace, A.altura],
+    trasDaFaceCentral: [zPico - meiaFace, A.altura],
+    arcoD: arcoDaRoda(A.zD, A, A.ySoleira, coordenada(A, FRENTE.pe), p.ladosDoArco),
+    arcoT: arcoDaRoda(A.zT, A, coordenada(A, traseira.pe), A.ySoleira, p.ladosDoArco),
+    linhaFrente,
+    linhaTraseira,
+    daFrente: nomeados(FRENTE, linhaFrente),
+    deTras: nomeados(traseira, linhaTraseira),
+    pontaDianteira: ponto(A, FRENTE.pontos.pontaDianteira),
+    pontaTraseira: ponto(A, traseira.pontos.pontaTraseira),
+    /* seção de frente, meio lado: o corpo de baixo da soleira à cintura e a estufa, que começa no último ponto dele */
+    corpo,
+    estufa: [corpo.at(-1), ...SECAO.estufa.map((q) => ponto(A, q))],
+    /* na planta, a meia largura das faces da frente e de trás e o z dos cantos dos chanfros no flanco */
+    faceF,
+    faceT,
+    zCantoD: A.zFrente - (A.meiaLargura - faceF) / tanChanfro(FRENTE.planta.chanfroGraus),
+    zCantoT: A.zTras + (A.meiaLargura - faceT) / tanChanfro(traseira.planta.chanfroGraus),
+    /* a planta da estufa na cintura: a meia largura entre a borda do teto e a lataria, colhida da folha de cima */
+    xCinturaDaEstufa: coordenada(A, PLANTA_DA_ESTUFA.xCintura),
+  };
+}
+
+/* Os contornos das três vistas, com os nomes de trecho e de ponto das folhas do carro de base. */
+export function contornosDaFamilia(parametros) {
+  const E = esqueletoDaFamilia(parametros);
+  const { A, basePB, baseTampa, bordaD, bordaT, arcoD, arcoT, linhaFrente, linhaTraseira, daFrente, deTras } = E;
+  const [zPico] = E.pico;
+
+  /* ---- lateral */
   const lateral = {
     trechos: {
       frente: [arcoD.at(-1), ...linhaFrente, basePB],
       paraBrisa: [basePB, bordaD],
-      teto: [bordaD, [zPico + meiaFace, A.altura], [zPico - meiaFace, A.altura], bordaT],
+      teto: [bordaD, E.frenteDaFaceCentral, E.trasDaFaceCentral, bordaT],
       traseira: [bordaT, baseTampa, ...linhaTraseira, arcoT[0]],
       arcoTraseiro: arcoT,
       soleira: [arcoT.at(-1), arcoD[0]],
       arcoDianteiro: arcoD,
     },
     pontos: {
-      pontaDianteira: ponto(A, FRENTE.pontos.pontaDianteira),
+      pontaDianteira: E.pontaDianteira,
       nariz: daFrente.nariz,
       basePB,
       bordaDoTetoDianteira: bordaD,
-      pico: [zPico, A.altura],
+      frenteDaFaceCentral: E.frenteDaFaceCentral,
+      pico: E.pico,
+      trasDaFaceCentral: E.trasDaFaceCentral,
       bordaDoTetoTraseira: bordaT,
       baseTampa,
       cauda: deTras.cauda,
-      pontaTraseira: ponto(A, traseira.pontos.pontaTraseira),
+      pontaTraseira: E.pontaTraseira,
       centroDaRodaDianteira: [A.zD, A.R],
       centroDaRodaTraseira: [A.zT, A.R],
       topoDoArcoDianteiro: [A.zD, A.R + A.raioDoArco],
@@ -228,8 +268,7 @@ export function contornosDaFamilia(parametros) {
   };
 
   /* ---- frontal */
-  const corpo = SECAO.corpoDeBaixo.map((q) => ponto(A, q));
-  const estufa = [corpo.at(-1), ...SECAO.estufa.map((q) => ponto(A, q))];
+  const { corpo, estufa } = E;
   const frontal = {
     trechos: {
       fundo: [[-corpo[0][0], corpo[0][1]], corpo[0]],
@@ -248,11 +287,7 @@ export function contornosDaFamilia(parametros) {
   };
 
   /* ---- planta */
-  const tanChanfro = (g) => Math.tan((g * Math.PI) / 180);
-  const faceF = A.meiaLargura - (p.afunilamentoDaFrente * p.largura) / 2;
-  const faceT = coordenada(A, traseira.planta.face);
-  const zCantoD = A.zFrente - (A.meiaLargura - faceF) / tanChanfro(FRENTE.planta.chanfroGraus);
-  const zCantoT = A.zTras + (A.meiaLargura - faceT) / tanChanfro(traseira.planta.chanfroGraus);
+  const { faceF, faceT, zCantoD, zCantoT } = E;
   const ML = A.meiaLargura;
   const planta = {
     trechos: {
@@ -262,13 +297,13 @@ export function contornosDaFamilia(parametros) {
       ladoDir: [[zCantoT, -ML], [zCantoD, -ML]],
     },
     pontos: {
-      pontaDianteira: [A.zFrente, FRENTE.planta.pontaDianteira * faceF],
+      pontaDianteira: [A.zFrente, 0],
       pontaTraseira: [A.zTras, 0],
       nariz: [daFrente.nariz[0], 0],
       basePB: [A.zBasePB, 0],
-      bordaDoTetoDianteira: [zBordaD, 0],
+      bordaDoTetoDianteira: [bordaD[0], 0],
       pico: [zPico, 0],
-      bordaDoTetoTraseira: [zBordaT, 0],
+      bordaDoTetoTraseira: [bordaT[0], 0],
       baseTampa: [A.zBaseTampa, 0],
       centroDaRodaDianteira: [A.zD, A.meiaBitola],
       centroDaRodaTraseira: [A.zT, A.meiaBitola],
