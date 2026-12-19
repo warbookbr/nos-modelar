@@ -1,0 +1,92 @@
+# Dossiê: carro-lowpoly-base
+
+Gerado por `npm run dossie -- carro-lowpoly-base` do que já está gravado; não edite fora dos marcadores `a-mao`, porque `npm run dossie -- carro-lowpoly-base --check` recusa o arquivo diferente do gerado. A seção entre os marcadores é escrita à mão e o gerador a preserva.
+
+## Aceite da pessoa ao alinhamento
+
+- alinhamento: registro anterior ao formato: # Carro low poly de base: alinhamento Leitura conjunta das imagens aprovada pela pessoa em 2026-12-18: "Sim, confirmo a leitura e aprovo" e, sobre o teto, "Pode ser os 3 sim" (por: brigsd, 2026-12-18); a aba chanfrada entre os vidros e o t… ([ALINHAMENTO.md](ALINHAMENTO.md))
+- rascunho: sem aceite registrado
+
+## Planos que cobrem a pasta
+
+- [Carro low poly de base, plano 2: o motor de carro low poly](../../../docs/modelar/planos/2026-12-18-motor-de-carro-lowpoly.md) (ativo)
+  - banco de provas: [carro-lowpoly-motor-2026-12-18](../../../docs/modelar/banco-de-provas/carro-lowpoly-motor-2026-12-18); tabela de tentativas: [TENTATIVAS.md](../../../docs/modelar/banco-de-provas/carro-lowpoly-motor-2026-12-18/TENTATIVAS.md); sem ATRITOS.md
+    - A escolha entre formas prontas cabe no contrato de família sem mudar as famílias existentes | ensaio: tipo `escolha` e `quando` em `src/autoria/familia.js`, com `npx vitest run src/autoria/familia.test.js src/autoria/cham… | resultado: 51, 16 e 20 testes passam; o hash das leituras das 25 famílias é o mesmo antes e depois; sem a dispensa do `quando`, 3 testes falham | destino: ficou
+    - A igualdade com o nome da opção dentro da expressão serve às restrições | ensaio: `ombroDoArco == 'caixa'` na conta da restrição | resultado: descartada antes de escrever: a restrição condicional vira indicador 0/1 dentro da conta, a forma ilegível que a revisão apontou | destino: descartada, trocada por `quando`
+    - A folga entre camadas e a largura de faixa, declaradas na prancha, pegam os defeitos que só a pessoa viu no plano 1 | ensaio: `folgas` e `faixas` em `tools/modelar/prancha/prancha-distancias.mjs`, plantando numa cópia o ombro de raio 480, a mold… | resultado: as três plantas recusadas: folga de 0 mm contra 20, faixa de 39,99 a 59,14 contra 40 ± 2, faixa de 37,93 a 47,14 contra 47,2 ± 2; a moldura… | destino: ficou
+    - A leitura da família confere toda restrição pelo padrão e pelo ponto médio | ensaio: revisão adversarial com a restrição condicionada `largura >= 100000` só na opção `caixa` | resultado: a leitura aceitava e toda chamada com `caixa` era recusada; a aprovação e a varredura davam `ombro=undefined` | destino: descartada: a leitura passou a conferir cada combinação de…
+    - Os contornos tirados dos 27 parâmetros e das formas colhidas da prancha ficam no gate da ficha | ensaio: `procedural/familias/carro-lowpoly/contornos.js` contra as três folhas por `tools/modelar/prancha/prancha-contra-contor… | resultado: passa: pior trecho de 4,71 mm (arco dianteiro), pior ponto de 1,13 mm, silhueta de 0,9974, 0,9995 e 0,9999 na lateral, frontal e planta; co… | destino: ficou
+    - O arco em `ladosDoArco` cabe nos 5 mm contra o arco da folha | ensaio: o mesmo conferidor com `ladosDoArco` em 12 e em 6 | resultado: em 12, 4,44 e 4,71 mm, perto do limite só pela flecha das retas; em 6, 15,42 e 16,49 mm: a faixa de 6 a 16 da ficha não cabe no gate de 5 m… | destino: ficou, decidido por quem conduz em 2026-12-19: o gate de 5…
+    - Toda medida da prancha sai de um parâmetro ou de uma forma de escolha | ensaio: colheita das formas para `contornos.js` | resultado: não saem: a altura do pé do para-brisa (930) e do pé do vidro traseiro (990), guardadas nas formas da frente e da traseira como fração da c… | destino: ficou, decidido por quem conduz em 2026-12-19, sem mudança…
+    - A prova 2D enxerga cada um dos 27 parâmetros | ensaio: cada parâmetro 15% acima do carro de base (as contagens, 4 acima), um por vez, contra as três folhas | resultado: 19 reprovam algum trecho ou ponto pelo nome; não reprovam `recuoDaRoda` (3 mm, abaixo do limite), `ladosDoArco` (16 lados chegam mais perto… | destino: a fazer, decidido por quem conduz em 2026-12-19: a folha la…
+    - A interseção pura das três vistas da família dá o corpo do carro de base com as faces nas linhas da prancha | ensaio: `solidoPelasVistas` (`procedural/nucleo/lacos-pelas-vistas.js`) com os contornos do carro de base, por `node procedural… | resultado: o corpo sai fechado, com 256 triângulos, 63 faces, 4.835 L e todo trecho com face; a sombra fica a 0 mm da entrada em todos os trechos das… | destino: ficou o ajudante; decidido por quem conduz em 2026-12-19: a…
+    - O carro de base em duas camadas, cada uma uma interseção própria de `solidoPelasVistas`, fecha a estufa nos 5 mm da pra… | ensaio: `procedural/familias/carro-lowpoly/camadas.js` e `solido.js` (união pela Manifold, com o nome da camada e do trecho em… | resultado: a união fecha, com 284 triângulos na carroceria (240 do corpo e 44 da estufa antes da união) e 176 nas quatro rodas, 460 no carro de base e… | destino: ficou o carro em camadas, com a sombra no gate; a estufa no…
+    - A família entra em FAMILIAS com a aprovação mecânica, como as outras | ensaio: os três pontos de `pontosDaFamilia` (todos os parâmetros no mesmo extremo) e a varredura por opção, chamados por `param… | resultado: o ponto mínimo é recusado por `pneu-dentro-da-lataria` (recuoDaRoda −40 sem ombro) e o máximo por `arco-traseiro-longe-da-traseira` (balanç… | destino: a decidir por quem conduz: o contrato fica em `contrato.js`…
+    - A estufa partida em duas interseções de `solidoPelasVistas`, unidas ao corpo, fecha as linhas de dentro nos 5 mm: o mio… | ensaio: `procedural/familias/carro-lowpoly/camadas.js`, `solido.js` e `contornos.js`, por `node procedural/pecas/carro-lowpoly-… | resultado: a união fecha, com 316 triângulos na carroceria (240 do corpo, 28 do miolo e 44 da placa antes da união), 492 com as rodas e 716 no canto d… | destino: ficou o miolo e a placa, com os vidros, o teto e a face cen…
+    - O corte da placa da estufa pelo plano dos três pontos nomeados de cada canto do teto (o canto do vidro na borda do teto… | ensaio: `cortes` de `solidoPelasVistas` (`procedural/nucleo/lacos-pelas-vistas.js`), pela `trimByPlane` da Manifold, com a face… | resultado: cada chanfro do teto passa de 25,03 a 0,92 mm, e o corte só troca, em cada canto, o vértice (615, 1.390) da placa pelo (590, 1.390), sem ti… | destino: ficou o corte por plano no núcleo e na família, com as sete…
+    - A família entra em FAMILIAS aprovada por perfis no lugar dos cantos, sem mudar a aprovação das outras 25 | ensaio: `"aprovacao": "por-perfis"` no contrato (`src/autoria/familia.js`) e em `tools/modelar/aprovacao-da-familia.mjs`, com c… | resultado: aprovada em 13 s: ponto médio e cinco perfis construídos, 56 sondas da varredura (9 recusas declaradas) e 270 de escala dos perfis (47 recu… | destino: ficou; as quatro restrições inalcançáveis ficam para quem c…
+    - Os sete achados da revisão adversarial se corrigem na ferramenta geral e numa restrição declarada da família, sem mudar… | ensaio: as três restrições em `familia.json`, conferidas contra o sólido em 1.600 pedidos sorteados (perfil e doze parâmetros,… | resultado: 66 pedidos com o corte ruim, todos recusados, e 945 bons, todos aceitos (589 caíram antes em outra restrição); os casos da revisão: perfil… | destino: ficou; a recusa do valor que serve passou a avaliar todas a…
+    - A receita do carro de base roda na bancada, nas variantes e na guarda do acervo pelo registro da receita, e a caixa de… | ensaio: `REGISTRO_DA_RECEITA` (`src/autoria/executar-receita.js`) com as extensões das famílias (`extensoesTrazidasPelasFamilia… | resultado: toda família com extensão executa pelo registro da receita, e o antigo dá "operação desconhecida 'carroLowpoly'"; nos cinco perfis o vão en… | destino: ficou; a aprovação da família não mede a face sem área: a r…
+
+## O alvo
+
+- Objeto: sedã compacto de três volumes, genérico e sem marca, inteiro, em low poly de faces planas e arestas vivas: capô, cabine com estufa mais estreita e porta-malas curto, com quatro rodas
+- Escala: comprimento total, 4120 mm
+- Referências: `referencias/lateral.prancha.svg`, `referencias/frontal.prancha.svg`, `referencias/superior.prancha.svg`, `referencias/lateral.jpg`, `referencias/tres-quartos.jpg`
+- Partes do plano:
+  - `carroceria`: corpo de baixo com capô, porta-malas e arcos redondos sem lábio, unido à estufa com para-brisa a 38 graus, teto de três faces e vidro traseiro. Técnica declarada: família carro-lowpoly, operação carroLowpoly: duas camadas, cada uma interseção das vistas lateral, superior e frontal, unidas
+  - `rodas`: quatro pneus poligonais de 12 lados, de 620 mm, iguais nos dois eixos, tocando o chão dentro dos arcos. Técnica declarada: família carro-lowpoly, operação carroLowpoly: prisma de ladosDoPneu lados nos centros do esqueleto
+- Critérios de reprovação:
+  - A lateral perde a leitura dos três volumes: capô, cabine e porta-malas não se distinguem na silhueta.
+  - O arco da roda aparece com lábio, ombro ou alargador no carro de base.
+  - O teto sai reto, sem subir das bordas dos vidros à face central, ou com a face central fora do meio da cabine.
+  - As rodas não tocam a linha do chão, ou os dois eixos têm pneus de tamanhos diferentes.
+  - Alguma vista traz superfície curva suave em vez de faces planas.
+
+### Operações
+
+Passos da receita: 14. Operações por parte, lidas do grafo dos passos (uma operação que serve a mais de uma parte aparece em todas):
+
+| Parte | Operações (nome ×vezes) |
+| --- | --- |
+| `carroceria` | parte ×1, solido ×1 |
+| `rodas` | parte ×4, solido ×1 |
+
+### Rodadas
+
+| Rodada | Registrada | Medidas | Faces | Segundos da guarda | Nota | Defeitos | Decisão da pessoa |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 2026-12-19 | passou | 592 | 0.07 (cache: recomeçou do passo 14 de 14) | 8 | 1 | sem decisão gravada |
+
+Faces é o total de faces da malha. Segundos da guarda é o tempo da guarda do acervo na rodada, a primeira execução da receita na medição, e não o custo da receita: depende do cache por passo, que o registro mostra quando o gravou (recomeçou do passo n de total: com n acima de zero o cache estava quente e o tempo é só dos passos que mudaram; zero, a receita executou inteira); a rodada sem a nota do cache não diz o estado dele, e as rodadas sem o número são anteriores à gravação e não foram reescritas.
+
+Atrito e nota de passagem de cada rodada, condensados (o texto inteiro está na rodada gravada):
+
+- rodada 1: nota: Vidros laterais, coluna B e linhas de porta da prancha ainda não são construídos; entram como camada de vidros e detalhes. | atrito: a bancada não conhecia a operação trazida pela família até o registro da receita passar a somá-la; o pacote do crítico tomou a imagem lateral pelo lado oposto e a imagem gerada por IA como alvo até a receita…
+
+Defeitos da rodada 1, a última com veredito:
+
+- `carroceria`, ausencia (faltando): face lateral da estufa, entre a base do para-brisa e a base do vidro traseiro
+
+Observação do crítico: Silhueta lateral, superior e frontal na prancha com diferença de dezenas de mm; rodas de 12 lados no chão e nos arcos; sem eixo nem ligação visível entre roda e corpo, o que o plano não promete.
+
+A pasta não tem `decisoes-da-pessoa.json`: o julgamento da pessoa sobre as rodadas anteriores não está gravado como decisão.
+
+### Escolhas de técnica, à mão
+
+<!-- dossie:a-mao:peca:inicio -->
+_Escolhas de técnica e o porquê. Um item por escolha, no modelo `escolha: porquê (a rodada, o plano ou a medida que a mostrou)`. Sem rodada nem medida que a sustente, a frase não entra._
+
+- carroceria pela interseção de três vistas, em camadas (corpo de baixo, caixas de roda, estufa em miolo e placa): a interseção única deixava o para-brisa e o vidro traseiro a 71 a 75 mm da prancha, e em camadas ficam até 3,05 mm (TENTATIVAS do plano 2 do motor).
+- cantos do teto de quatro águas cortados pelo plano dos três pontos nomeados: sem o corte o chanfro do teto ficava a 25 mm, com ele a 0,92 mm (TENTATIVAS do plano 2 do motor).
+- caixa de roda limitada à largura do pneu: o arco recortado na largura inteira deixava ver o fundo pela lateral (rodada de implementação de 2026-12-19, medida no ponto entre o pneu e o arco nos cinco perfis).
+- crítico contra as pranchas aprovadas, e a imagem lateral só como caráter: a imagem é gerada por IA e a pessoa mudou a forma na prancha (rodada 1).
+<!-- dossie:a-mao:peca:fim -->
+
+### Dívida conhecida, à mão
+
+<!-- dossie:a-mao:peca.divida:inicio -->
+_Dívida conhecida: o que a peça ainda não cumpre e foi aceito, e por quem. Um item por dívida, no modelo `defeito: por que ficou (a rodada, a decisão da pessoa ou a medida que o mostra)`. Sem dívida, escreva "nenhuma"._
+
+- vidros laterais, coluna B e linhas de porta da prancha ainda não construídos: a camada de vidros está em andamento no plano 2 do motor (rodada 1, nota 8).
+<!-- dossie:a-mao:peca.divida:fim -->
