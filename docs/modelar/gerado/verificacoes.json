@@ -551,10 +551,11 @@
    "nova": true,
    "completo": true,
    "cabecalho": {
-    "defeito": "carroceria da família afastada da prancha aprovada, união das camadas aberta, roda fora do centro do esqueleto,",
+    "defeito": "carroceria da família afastada da prancha aprovada, para-brisa, vidro traseiro ou teto longe das linhas de dentro,",
     "escopo": [
      "procedural/familias/carro-lowpoly/camadas.js",
      "procedural/familias/carro-lowpoly/solido.js",
+     "procedural/familias/carro-lowpoly/contornos.js",
      "procedural/familias/carro-lowpoly/contrato.js",
      "procedural/familias/carro-lowpoly/index.js"
     ],
