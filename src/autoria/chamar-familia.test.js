@@ -179,10 +179,26 @@ describe('chamar com o valor que serve', () => {
     let erro;
     try { chamar(familia, 'corpo', { parede: 30, comprimento: 500, diametro: 100 }); } catch (e) { erro = e; }
     expect(erro.servem).toEqual({ comprimento: null });
-    expect(erro.message).toMatch(/comprimento nenhum na faixa \[20, 500\] \(veio 500\)/);
+    expect(erro.message).toMatch(/comprimento nenhum achado em 202 amostras da faixa \[20, 500\] \(veio 500\)/);
     const sem = recusa(TUBO_DE_PROVA, 'corpo', { parede: 25, diametro: 50 });
     expect(sem).not.toMatch(/o valor que serve/);
     expect(definirFamilia({ contrato: contrato(), composicoes: COMPOSICOES, derivar }).contrato.restricoes.some((r) => r.ajustar)).toBe(false);
+  });
+
+  it('o valor que serve só à restrição recusada e cai em outra não é dito: a recusa diz que nenhum serve a todas, e onde ele cai', () => {
+    const c = contrato();
+    c.restricoes.push({ id: 'parede-pelo-comprimento', expressao: 'parede * 20 <= comprimento', motivo: 'a parede passa de um vigésimo do comprimento', ajustar: ['comprimento'] });
+    c.restricoes.push({ id: 'comprimento-curto', expressao: 'comprimento <= 300', motivo: 'o corpo cabe na caixa de 300 mm' });
+    const familia = definirFamilia({ contrato: c, composicoes: COMPOSICOES, derivar });
+    let erro;
+    try { chamar(familia, 'corpo', { parede: 20, comprimento: 120, diametro: 100 }); } catch (e) { erro = e; }
+    expect(erro.restricao).toBe('parede-pelo-comprimento');
+    expect(erro.servem).toEqual({ comprimento: null });
+    expect(erro.message).toMatch(/comprimento nenhum que sirva a todas as restrições achado em \d+ amostras da faixa \[20, 500\] \(veio 120\): o mais perto que serve a esta, 400, cai em 'comprimento-curto'/);
+    /* o controle: sem a caixa, o valor que serve é dito e aceito */
+    const livre = comAjuste(['comprimento']);
+    try { chamar(livre, 'corpo', { parede: 20, comprimento: 120, diametro: 100 }); } catch (e) { erro = e; }
+    expect(erro.servem).toEqual({ comprimento: 400 });
   });
 
   it('a leitura recusa ajustar com parâmetro que a conta não cita, vazio ou repetido', () => {

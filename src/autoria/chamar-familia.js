@@ -30,53 +30,103 @@ export class ErroChamadaDeFamilia extends ErroFamilia {
   }
 }
 
-/* As amostras da faixa em que se procura o valor que serve; entre a amostra que serve mais perto do pedido e o pedido, a fronteira
-   sai por bissecção, e o valor dito é o da fronteira arredondado na grade decimal mais grossa (de um centésimo da faixa para baixo)
-   em que ele ainda serve. */
+/* As amostras da faixa em que se procura o valor que serve: 200 passos iguais, mais o padrão, o ponto médio e o valor de cada perfil,
+   onde a faixa estreita que serve costuma estar. Entre a amostra que serve mais perto do pedido e o pedido, a fronteira sai por
+   bissecção (no inteiro, até o inteiro vizinho), e o valor dito é o da fronteira na grade decimal mais grossa que fica a até um
+   bilionésimo da faixa dela, para não dizer 199.99999999 onde a fronteira é 200. */
 const AMOSTRAS_DA_FAIXA = 200;
 const PASSOS_DA_BISSECCAO = 60;
+const FOLGA_DO_ARREDONDAMENTO = 1e-9;
 
-/**
- * O valor que serve de cada parâmetro de `restricao.ajustar`, um de cada vez, com os outros como vieram em `completos`: o mais perto
- * do valor pedido, dentro da faixa do parâmetro, que satisfaz a restrição. Devolve `{ nome: valor }`, com `null` quando nenhum valor da
- * faixa serve sozinho. Determinística: amostra a faixa em pontos fixos e refina a fronteira por bissecção.
- */
-export function valoresQueServem(contrato, restricao, completos, escolhas = escolhasDaFamilia(contrato)) {
-  const servem = {};
-  for (const nome of restricao.ajustar ?? []) {
-    const { tipo, minimo, maximo } = contrato.parametros[nome];
-    const pedido = completos[nome];
-    const serve = (valor) => avaliarRestricao(restricao, { ...completos, [nome]: valor }, { escolhas }).satisfeita;
-    const inteiro = tipo === 'inteiro';
-    const amostras = inteiro && maximo - minimo <= AMOSTRAS_DA_FAIXA
-      ? Array.from({ length: maximo - minimo + 1 }, (_, k) => minimo + k)
-      : Array.from({ length: AMOSTRAS_DA_FAIXA + 1 }, (_, k) => (inteiro ? Math.round(minimo + ((maximo - minimo) * k) / AMOSTRAS_DA_FAIXA) : minimo + ((maximo - minimo) * k) / AMOSTRAS_DA_FAIXA));
+/* As amostras de um parâmetro: as da faixa, o padrão, o ponto médio e o valor de cada perfil, sem repetir, em ordem crescente. */
+function amostrasDoParametro(contrato, nome) {
+  const { tipo, minimo, maximo, padrao, medio } = contrato.parametros[nome];
+  const inteiro = tipo === 'inteiro';
+  const daFaixa = inteiro && maximo - minimo <= AMOSTRAS_DA_FAIXA
+    ? Array.from({ length: maximo - minimo + 1 }, (_, k) => minimo + k)
+    : Array.from({ length: AMOSTRAS_DA_FAIXA + 1 }, (_, k) => (inteiro ? Math.round(minimo + ((maximo - minimo) * k) / AMOSTRAS_DA_FAIXA) : minimo + ((maximo - minimo) * k) / AMOSTRAS_DA_FAIXA));
+  const dosPerfis = Object.values(contrato.perfis ?? {}).map((perfil) => perfil.parametros?.[nome]);
+  const extras = [padrao, medio, ...dosPerfis].filter((v) => Number.isFinite(v) && v >= minimo && v <= maximo && (!inteiro || Number.isInteger(v)));
+  return [...new Set([...daFaixa, ...extras])].sort((x, y) => x - y);
+}
+
+/* O valor que serve de um parâmetro, com os outros como vieram: { valor, amostras, soEsta }. `serve` confere todas as restrições;
+   `soEsta`, quando nenhum valor serve a todas, é o valor mais perto que serve à restrição recusada e a restrição em que ele cai. */
+function valorQueServe(contrato, restricao, completos, escolhas, nome) {
+  const { tipo, minimo, maximo } = contrato.parametros[nome];
+  const pedido = completos[nome];
+  const inteiro = tipo === 'inteiro';
+  const comValor = (valor) => ({ ...completos, [nome]: valor });
+  const serveEsta = (valor) => avaliarRestricao(restricao, comValor(valor), { escolhas }).satisfeita;
+  const primeiraQueFalha = (valor) => contrato.restricoes.find((r) => !avaliarRestricao(r, comValor(valor), { escolhas }).satisfeita) ?? null;
+  const serve = (valor) => primeiraQueFalha(valor) === null;
+  const amostras = amostrasDoParametro(contrato, nome);
+  const maisPerto = (filtro) => {
     let melhor = null;
-    for (const valor of amostras) if (serve(valor) && (melhor === null || Math.abs(valor - pedido) < Math.abs(melhor - pedido))) melhor = valor;
-    if (melhor === null || inteiro) { servem[nome] = melhor; continue; }
+    for (const valor of amostras) if (filtro(valor) && (melhor === null || Math.abs(valor - pedido) < Math.abs(melhor - pedido))) melhor = valor;
+    return melhor;
+  };
+  /* do pedido, que não serve, à amostra que serve: a fronteira por bissecção, e o valor dito arredondado nela */
+  const refinar = (aceita, melhor) => {
     let [fora, dentro] = [pedido, melhor];
+    if (inteiro) {
+      while (Math.abs(dentro - fora) > 1) {
+        const meio = Math.trunc((fora + dentro) / 2);
+        if (aceita(meio)) dentro = meio; else fora = meio;
+      }
+      return dentro;
+    }
     for (let k = 0; k < PASSOS_DA_BISSECCAO; k += 1) {
       const meio = (fora + dentro) / 2;
-      if (serve(meio)) dentro = meio; else fora = meio;
+      if (aceita(meio)) dentro = meio; else fora = meio;
     }
     const sentido = Math.sign(dentro - fora);
     const ordem = Math.floor(Math.log10(maximo - minimo));
-    let dito = dentro;
-    for (let casas = 2; casas <= 12; casas += 1) {
+    const folga = (maximo - minimo) * FOLGA_DO_ARREDONDAMENTO;
+    for (let casas = 2; casas <= 14; casas += 1) {
       const decimais = Math.max(0, casas - ordem);
       const grade = 10 ** (ordem - casas);
       const candidatos = [Math.round(dentro / grade) * grade, Math.round(dentro / grade) * grade + sentido * grade].map((v) => Number(v.toFixed(Math.min(decimais, 20))));
-      const achado = candidatos.find((v) => v >= minimo && v <= maximo && serve(v));
-      if (achado !== undefined) { dito = achado; break; }
+      const achado = candidatos.find((v) => v >= minimo && v <= maximo && Math.abs(v - dentro) <= folga && aceita(v));
+      if (achado !== undefined) return Object.is(achado, -0) ? 0 : achado;
     }
-    servem[nome] = Object.is(dito, -0) ? 0 : dito;
-  }
-  return servem;
+    return Object.is(dentro, -0) ? 0 : dentro;
+  };
+  const melhor = maisPerto(serve);
+  if (melhor !== null) return { valor: refinar(serve, melhor), amostras: amostras.length };
+  const desta = maisPerto(serveEsta);
+  if (desta === null) return { valor: null, amostras: amostras.length, soEsta: null };
+  const valorDesta = refinar(serveEsta, desta);
+  const cai = primeiraQueFalha(valorDesta);
+  /* a fronteira desta restrição pode servir a todas mesmo sem amostra que sirva: então é ela o valor que serve */
+  if (cai === null) return { valor: valorDesta, amostras: amostras.length };
+  return { valor: null, amostras: amostras.length, soEsta: { valor: valorDesta, cai: cai.id } };
 }
 
-const textoDosQueServem = (servem, completos, contrato) => Object.entries(servem).map(([nome, valor]) => (valor === null
-  ? `${nome} nenhum na faixa [${contrato.parametros[nome].minimo}, ${contrato.parametros[nome].maximo}] (veio ${completos[nome]})`
-  : `${nome} ${valor} (veio ${completos[nome]})`)).join(', ');
+/* O valor que serve de cada parâmetro de `restricao.ajustar` e o que a recusa diz dele. */
+function procurarValores(contrato, restricao, completos, escolhas) {
+  const achados = Object.fromEntries((restricao.ajustar ?? []).map((nome) => [nome, valorQueServe(contrato, restricao, completos, escolhas, nome)]));
+  return { servem: Object.fromEntries(Object.entries(achados).map(([nome, { valor }]) => [nome, valor])), achados };
+}
+
+/**
+ * O valor que serve de cada parâmetro de `restricao.ajustar`, um de cada vez, com os outros como vieram em `completos`: o mais perto
+ * do valor pedido, dentro da faixa do parâmetro, que satisfaz todas as restrições do contrato, e não só a recusada. Devolve
+ * `{ nome: valor }`, com `null` quando nenhuma amostra da faixa serve a todas. Determinística: amostra a faixa em pontos fixos (com
+ * o padrão, o ponto médio e os perfis) e refina a fronteira por bissecção, no inteiro até o inteiro mais perto.
+ */
+export function valoresQueServem(contrato, restricao, completos, escolhas = escolhasDaFamilia(contrato)) {
+  return procurarValores(contrato, restricao, completos, escolhas).servem;
+}
+
+const textoDosQueServem = (achados, completos, contrato) => Object.entries(achados).map(([nome, { valor, amostras, soEsta }]) => {
+  if (valor !== null) return `${nome} ${valor} (veio ${completos[nome]})`;
+  const { minimo, maximo } = contrato.parametros[nome];
+  const faixa = `em ${amostras} amostras da faixa [${minimo}, ${maximo}] (veio ${completos[nome]})`;
+  return soEsta
+    ? `${nome} nenhum que sirva a todas as restrições achado ${faixa}: o mais perto que serve a esta, ${soEsta.valor}, cai em '${soEsta.cai}'`
+    : `${nome} nenhum achado ${faixa}`;
+}).join(', ');
 
 function congelarFundo(valor) {
   if (valor && typeof valor === 'object' && !Object.isFrozen(valor)) { Object.values(valor).forEach(congelarFundo); Object.freeze(valor); }
@@ -162,8 +212,9 @@ export function conferirParametros(contrato, brutos) {
     if (resultado.satisfeita) continue;
     const citados = Object.fromEntries(nomes.filter((nome) => Object.hasOwn(restricao.quando ?? {}, nome) || new RegExp(`\\b${nome}\\b`).test(restricao.expressao)).map((nome) => [nome, completos[nome]]));
     const condicionada = resultado.condicao ? `restrição condicionada, que vale com ${textoDaCondicao(resultado.condicao)}: ` : '';
-    const servem = restricao.ajustar ? valoresQueServem(contrato, restricao, completos, escolhas) : null;
-    const queServem = servem ? `; o valor que serve, mais perto do que veio, de cada parâmetro sozinho com os outros como vieram: ${textoDosQueServem(servem, completos, contrato)}` : '';
+    const procura = restricao.ajustar ? procurarValores(contrato, restricao, completos, escolhas) : null;
+    const servem = procura?.servem ?? null;
+    const queServem = procura ? `; o valor que serve, mais perto do que veio, de cada parâmetro sozinho com os outros como vieram: ${textoDosQueServem(procura.achados, completos, contrato)}` : '';
     recusar(`restricao '${restricao.id}'`, citados, `${condicionada}${restricao.expressao} (o lado esquerdo vale ${resultado.esquerda} e o direito ${resultado.direita}${queServem}): ${restricao.motivo}`, { restricao: restricao.id, motivo: restricao.motivo, ...(servem ? { servem } : {}) });
   }
   return completos;

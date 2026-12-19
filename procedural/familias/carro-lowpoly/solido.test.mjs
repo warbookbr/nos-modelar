@@ -124,7 +124,7 @@ describe('sólido do carro de base em camadas', () => {
     const { bordaD, bordaT, vidros } = s.esqueleto;
     const [, vAlto] = vidros;
     for (const corte of cortes) {
-      const [p, q, r] = Object.values(corte.pontos);
+      const [p, q, r] = corte.pontos.map(([, ponto]) => ponto);
       const u = q.map((c, k) => c - p[k]);
       const w = r.map((c, k) => c - p[k]);
       const n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];

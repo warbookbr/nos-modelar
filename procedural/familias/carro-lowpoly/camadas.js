@@ -30,8 +30,8 @@ const espelhoInverso = (pts) => pts.map(([x, y]) => [-x, y]).reverse();
 const naAltura = ([xa, ya], [xb, yb], y) => [xa + ((xb - xa) * (y - ya)) / (yb - ya), y];
 
 /* os quatro cantos do teto de quatro águas, como cortes da placa: em cada canto, o canto do vidro (de frente ou de trás) na
-   borda do teto, a borda lateral do teto na mesma estação e o canto da face central, em [x, y, z]. Os pontos vão anti-horário
-   vistos de fora do canto; cada espelho (em x ou em z) troca a ordem dos dois últimos. */
+   borda do teto, a borda lateral do teto na mesma estação e o canto da face central, em pares [nome, [x, y, z]]. Os pontos vão
+   anti-horário vistos de fora do canto; cada espelho (em x ou em z) troca a ordem dos dois últimos. */
 function cantosDoTeto(E, bordaLateral, alto) {
   const [, vAlto] = E.vidros;
   const estacoes = { Dianteiro: [E.bordaD[0], E.frenteDaFaceCentral[0], 1], Traseiro: [E.bordaT[0], E.trasDaFaceCentral[0], -1] };
@@ -40,7 +40,9 @@ function cantosDoTeto(E, bordaLateral, alto) {
     const cantoDoVidro = [sx * vAlto[0], vAlto[1], zBorda];
     const bordaDoLado = [sx * bordaLateral[0], bordaLateral[1], zBorda];
     const cantoDaFaceCentral = [sx * alto[0], alto[1], zFace];
-    const pontos = sx * sz > 0 ? { cantoDoVidro, bordaLateral: bordaDoLado, cantoDaFaceCentral } : { cantoDoVidro, cantoDaFaceCentral, bordaLateral: bordaDoLado };
+    const pontos = sx * sz > 0
+      ? [['cantoDoVidro', cantoDoVidro], ['bordaLateral', bordaDoLado], ['cantoDaFaceCentral', cantoDaFaceCentral]]
+      : [['cantoDoVidro', cantoDoVidro], ['cantoDaFaceCentral', cantoDaFaceCentral], ['bordaLateral', bordaDoLado]];
     return { nome: `cantoDoTeto${estacao}${lado}`, pontos };
   }));
 }

@@ -19,7 +19,8 @@
  * A família que declara `"aprovacao": "por-perfis"` troca os cantos pelos perfis: dos três pontos fica só o médio, porque o
  * canto com todos os parâmetros no mínimo e o com todos no máximo não são objetos que se constroem, e a escala de cada perfil
  * varre cada extremo de cada faixa, de qualquer unidade, com os outros no perfil. A recusa por restrição declarada segue valendo
- * como resposta nessas sondas. A família sem o campo é aprovada como antes, com os mesmos pontos e as mesmas sondas.
+ * como resposta nessas sondas, mas o extremo de faixa recusado no padrão e em todos os perfis reprova (`extremo-nunca-construido`):
+ * a faixa promete o que nenhuma sonda construiu. A família sem o campo é aprovada como antes, com os mesmos pontos e as mesmas sondas.
  *
  * Recusa por restrição que a família declara é resposta, não defeito: nos extremos da varredura ela é registrada. Nos
  * três pontos ela reprova, porque ponto aprovado precisa ser chamável.
@@ -453,6 +454,21 @@ export function aprovarFamilia(familia, { pasta = null, data = null, gravar = tr
   const escalas = escalasDosPerfis(familia.contrato).map((sonda) => ({ ...medir(sonda.parametros, sonda.rotulo, { montagem: 'nenhuma' }), perfil: sonda.perfil, parametro: sonda.parametro, extremo: sonda.extremo }));
   for (const ponto of escalas) {
     for (const p of ponto.problemas) problemas.push({ ponto: `escala ${ponto.rotulo}`, ...p });
+  }
+  /* na família aprovada por perfis, o extremo de faixa que a varredura e a escala de todo perfil recusam nunca virou sólido: a faixa
+     promete o que nenhuma sonda construiu, e a aprovação reprova até a faixa estreitar ou um perfil alcançá-lo */
+  if (porPerfis(familia.contrato)) {
+    for (const nome of Object.keys(familia.contrato.parametros)) {
+      const p = familia.contrato.parametros[nome];
+      if (p.tipo === TIPO_ESCOLHA) continue;
+      for (const extremo of ['minimo', 'maximo']) {
+        const sondas = [...varredura, ...escalas].filter((s) => s.parametro === nome && s.extremo === extremo);
+        if (sondas.length && sondas.every((s) => s.estado === 'recusa-declarada')) {
+          const restricoes = [...new Set(sondas.map((s) => s.restricao))];
+          problemas.push({ ponto: `${nome}=${p[extremo]}`, ...problema('extremo-nunca-construido', `o ${extremo === 'minimo' ? 'mínimo' : 'máximo'} de ${nome}, ${p[extremo]}, é recusado no padrão e em todos os ${sondas.length - 1} perfis (${restricoes.map((r) => `'${r}'`).join(', ')}); estreite a faixa de ${nome} no familia.json até um valor que algum perfil construa, ou declare um perfil que o alcance, e reaprove com npm run familia -- aprovar ${familia.contrato.id}`) });
+        }
+      }
+    }
   }
   const aprovada = problemas.length === 0;
   const resultado = { aprovada, familia: id, pontos, varredura, perfis, escalas, problemas, gravada: false, esvaziou: false };

@@ -47,17 +47,19 @@
  *     e o último fechando no primeiro; o sentido do anel é livre.
  *   frente: { trechos: { <nome>: [[l, a], ...] } }, do mesmo jeito.
  *   planta: { trechos: { <nome>: [[l, c], ...] } }, do mesmo jeito.
- *   cortes: opcional, [{ nome, pontos: { <nome>: [x, y, z], <nome>: [x, y, z], <nome>: [x, y, z] } }, ...]. Cada corte tira do
- *     sólido o que fica do lado de fora do plano dos três pontos, pela `trimByPlane` da Manifold, e a face nova leva o nome
- *     `corte.<nome>`. Os pontos vão na ordem das chaves, em sentido anti-horário vistos do lado que sai (o de uma face vista
+ *   cortes: opcional, [{ nome, pontos: [[<nome>, [x, y, z]], [<nome>, [x, y, z]], [<nome>, [x, y, z]]] }, ...]. Cada corte tira
+ *     do sólido o que fica do lado de fora do plano dos três pontos, pela `trimByPlane` da Manifold, e a face nova leva o nome
+ *     `corte.<nome>`. Os pontos vão na ordem da lista, em sentido anti-horário vistos do lado que sai (o de uma face vista
  *     de fora): a normal (p2 − p1) × (p3 − p1) aponta para o lado tirado. É o canto que não é perpendicular a nenhuma das
- *     três vistas, dado pelos pontos em que as arestas dele chegam. Os cortes se aplicam na ordem da lista; o nome é único, e
- *     três pontos numa reta são recusados com a medida.
+ *     três vistas, dado pelos pontos em que as arestas dele chegam. Os cortes se aplicam na ordem da lista; o nome do corte é
+ *     único, o de cada ponto é único no corte, e nenhum dos dois leva ponto. São recusados com a medida os três pontos numa
+ *     reta, o plano que tira o sólido inteiro e o que deixa sem face um trecho (de vista ou de corte anterior) que tinha face
+ *     antes dele, que é o sentido trocado ou o plano que passa do canto.
  * devolve: { vertices, triangulos, faceDoTriangulo, faces, numeroDeTriangulos, volume, fechado, arestasAbertas, areaPorTrecho,
  *   semFace, projecoes }. Cada face é { nomes, area, triangulos }, com nomes `<vista>.<trecho>` na ordem lado, frente, planta e
  *   na ordem dos trechos. A face de encontro, a que fica no plano de trechos de duas vistas (o chão que o lado e a frente
  *   desenham na mesma altura), leva os nomes de todos os trechos cujo plano a contém e cujo segmento cobre a projeção dela
- *   (até 0,02 mm). `semFace` lista o trecho que só toca o sólido numa aresta e o corte que não tirou nada; `projecoes[vista]`
+ *   (até 0,02 mm). `semFace` lista o trecho que só toca o sólido numa aresta, já antes dos cortes, e o corte que não tirou nada; `projecoes[vista]`
  *   são os anéis da sombra no desenho da vista, que `fidelidadeDasVistas` (tools/modelar/prancha/prancha-contra-contornos.mjs)
  *   mede contra a entrada, trecho a trecho. A sombra se simplifica a 0,01 mm (`sombrasNasVistas`, exportada para quem une
  *   sólidos do ajudante): faces que caem na mesma reta da vista, depois de um corte ou de uma união, deixavam um anel de
@@ -296,22 +298,30 @@ export function sombrasNasVistas(solido) {
   return projecoes;
 }
 
-/* os cortes por plano: o nome, os três pontos nomeados e o plano { normal unitária, d }, com o lado de fora em normal·p > d */
+/* os cortes por plano: o nome, os três pontos nomeados e o plano { normal unitária, d }, com o lado de fora em normal·p > d. Os
+   pontos vêm numa lista de pares [nome, [x, y, z]], cuja ordem é a que dá o sentido; o nome não leva ponto, que separa o nome
+   da face (`corte.<nome>`). */
+const NOME_SEM_PONTO = (nome) => typeof nome === 'string' && nome.length > 0 && !nome.includes('.');
 function lerCortes(cortes) {
   if (cortes === undefined) return [];
-  if (!Array.isArray(cortes)) erroDoSolido(`cortes: recebido ${typeof cortes}; esperada uma lista [{ nome, pontos: { <nome>: [x, y, z], ... } }]`);
+  if (!Array.isArray(cortes)) erroDoSolido(`cortes: recebido ${typeof cortes}; esperada uma lista [{ nome, pontos: [[<nome>, [x, y, z]], ...] }]`);
   const vistos = new Set();
   return cortes.map((corte, k) => {
     const nome = corte?.nome;
-    if (typeof nome !== 'string' || !nome) erroDoSolido(`cortes[${k}]: esperado um nome de texto, recebido ${JSON.stringify(nome)}`);
+    if (!NOME_SEM_PONTO(nome)) erroDoSolido(`cortes[${k}]: esperado um nome de texto sem ponto (o ponto separa o nome da face, corte.<nome>), recebido ${JSON.stringify(nome)}`);
     if (vistos.has(nome)) erroDoSolido(`cortes[${k}]: o nome ${nome} já foi usado; cada corte tem nome próprio, que vai à face nova`);
     vistos.add(nome);
     const pontos = corte.pontos;
-    const nomes = pontos && typeof pontos === 'object' && !Array.isArray(pontos) ? Object.keys(pontos) : [];
-    if (nomes.length !== 3 || !nomes.every((n) => Array.isArray(pontos[n]) && pontos[n].length === 3 && pontos[n].every(Number.isFinite))) {
-      erroDoSolido(`corte ${nome}: esperados três pontos nomeados { <nome>: [x, y, z], ... }, recebidos ${nomes.length ? nomes.join(', ') : JSON.stringify(pontos)}`);
+    const parValido = (par) => Array.isArray(par) && par.length === 2 && typeof par[0] === 'string' && Array.isArray(par[1]) && par[1].length === 3 && par[1].every(Number.isFinite);
+    if (!Array.isArray(pontos) || pontos.length !== 3 || !pontos.every(parValido)) {
+      erroDoSolido(`corte ${nome}: esperados três pontos nomeados, na ordem do sentido, [[<nome>, [x, y, z]], [<nome>, [x, y, z]], [<nome>, [x, y, z]]], recebidos ${JSON.stringify(pontos)}`);
     }
-    const [p, q, r] = nomes.map((n) => pontos[n]);
+    const nomes = pontos.map(([n]) => n);
+    const semNome = nomes.find((n) => !NOME_SEM_PONTO(n));
+    if (semNome !== undefined) erroDoSolido(`corte ${nome}: o ponto ${JSON.stringify(semNome)} precisa de nome de texto sem ponto`);
+    const repetido = nomes.find((n, i) => nomes.indexOf(n) !== i);
+    if (repetido !== undefined) erroDoSolido(`corte ${nome}: o nome de ponto ${repetido} aparece duas vezes; cada ponto tem nome próprio`);
+    const [p, q, r] = pontos.map(([, ponto]) => ponto);
     const u = [q[0] - p[0], q[1] - p[1], q[2] - p[2]];
     const w = [r[0] - p[0], r[1] - p[1], r[2] - p[2]];
     const n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
@@ -409,6 +419,77 @@ function ponto3d(vista, [u, v], w) {
   return p;
 }
 
+/* as faces nomeadas da malha da Manifold: os cantos soldados, cada triângulo na entrada do faceID que entrou (ou na do corte que
+   criou o trecho da malha dele), a área de cada face e a área de cada nome de trecho */
+function lerFaces(resultado, entradas, origensDosCortes) {
+  /* a malha: os cantos soldados, as faces pelo faceID que entrou */
+  const malha = resultado.getMesh();
+  const nP = malha.numProp;
+  const nV = malha.vertProperties.length / nP;
+  const pai = Array.from({ length: nV }, (_, k) => k);
+  const raiz = (k) => { while (pai[k] !== k) { pai[k] = pai[pai[k]]; k = pai[k]; } return k; };
+  for (let k = 0; k < (malha.mergeFromVert?.length ?? 0); k += 1) {
+    const [a, b] = [raiz(malha.mergeFromVert[k]), raiz(malha.mergeToVert[k])];
+    if (a !== b) pai[Math.max(a, b)] = Math.min(a, b);
+  }
+  const indiceNovo = new Map();
+  const vertices = [];
+  const indiceDe = (k) => {
+    const r = raiz(k);
+    if (!indiceNovo.has(r)) { indiceNovo.set(r, vertices.length); vertices.push([0, 1, 2].map((c) => r4(malha.vertProperties[r * nP + c]))); }
+    return indiceNovo.get(r);
+  };
+  const porFace = new Map();
+  const triangulos = [];
+  const faceDoTriangulo = [];
+  /* a entrada de cada triângulo: a do faceID, ou a do corte que criou o trecho da malha dele */
+  let corrida = 0;
+  for (let t = 0; t < malha.triVerts.length / 3; t += 1) {
+    const tri = [0, 1, 2].map((c) => indiceDe(malha.triVerts[3 * t + c]));
+    while (3 * t >= malha.runIndex[corrida + 1]) corrida += 1;
+    const id = origensDosCortes.get(malha.runOriginalID[corrida]) ?? malha.faceID[t];
+    if (!entradas[id]?.trecho && !entradas[id]?.corte) { resultado.delete(); erroDoSolido('sobrou face da tampa de um prisma: uma vista passa do alcance das outras'); }
+    if (!porFace.has(id)) porFace.set(id, []);
+    porFace.get(id).push(triangulos.length);
+    triangulos.push(tri);
+    faceDoTriangulo.push(id);
+  }
+  /* as faces, na ordem das entradas; cada uma leva o nome do trecho que a gerou e o de todo trecho de outra vista (ou da mesma)
+     cujo plano a contém e cujo segmento cobre a projeção dela, como o chão que o lado e a frente desenham na mesma altura */
+  const faces = [...porFace.keys()].sort((a, b) => a - b).map((id) => {
+    const e = entradas[id];
+    const tris = porFace.get(id);
+    const cantos = [...new Set(tris.flatMap((t) => triangulos[t]))].map((k) => vertices[k]);
+    let area = 0;
+    for (const t of tris) {
+      const [a, b, c] = triangulos[t].map((k) => vertices[k]);
+      const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+      const w = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+      area += Math.hypot(u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]) / 2;
+    }
+    const nomes = e.corte ? [`corte.${e.corte}`] : [];
+    for (const outra of entradas) {
+      if (!outra.trecho) continue;
+      const nome = `${outra.vista}.${outra.trecho}`;
+      if (nomes.includes(nome)) continue;
+      if (outra === e) { nomes.push(nome); continue; }
+      const { eixos } = VISTAS[outra.vista];
+      const [a, b] = [outra.de, outra.ate];
+      const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      const noSegmento = cantos.every((p) => {
+        const q = [p[eixos[0]], p[eixos[1]]];
+        const t = Math.max(0, Math.min(1, ((q[0] - a[0]) * (b[0] - a[0]) + (q[1] - a[1]) * (b[1] - a[1])) / (L * L)));
+        return Math.hypot(q[0] - a[0] - t * (b[0] - a[0]), q[1] - a[1] - t * (b[1] - a[1])) <= TOLERANCIA_DO_ENCONTRO;
+      });
+      if (noSegmento) nomes.push(nome);
+    }
+    return { nomes, area: r4(area), triangulos: tris };
+  });
+  const areaPorTrecho = {};
+  for (const f of faces) for (const nome of f.nomes) areaPorTrecho[nome] = r4((areaPorTrecho[nome] ?? 0) + f.area);
+  return { vertices, triangulos, faceDoTriangulo, porFace, faces, areaPorTrecho };
+}
+
 /**
  * O sólido de faces planas que três vistas dão pela interseção dos prismas delas, com cada face nomeada pelo trecho que a gerou.
  * @param {{ lado: { trechos: Record<string, number[][]> }, frente: { trechos: Record<string, number[][]> }, planta: { trechos: Record<string, number[][]> } }} o
@@ -480,9 +561,12 @@ export function solidoPelasVistas(o) {
   }
 
   /* os cortes, na ordem: a Manifold guarda o lado para onde a normal aponta, e o plano entra com a normal virada. A face que o
-     corte cria vem num trecho da malha de origem nova (runOriginalID), e é por ela que a face leva o nome do corte. */
+     corte cria vem num trecho da malha de origem nova (runOriginalID), e é por ela que a face leva o nome do corte. O corte que
+     deixa sem face um trecho que tinha face antes dele é recusado: o plano passou do canto que devia tirar. O que só toca o
+     sólido numa aresta, antes de qualquer corte, segue em `semFace`. */
   const origensDosCortes = new Map();
   const origensVistas = new Set(resultado.getMesh().runOriginalID);
+  let antes = cortes.length ? lerFaces(resultado, entradas, origensDosCortes) : null;
   for (const corte of cortes) {
     const volumeAntes = resultado.volume();
     const cortado = resultado.trimByPlane(corte.normal.map((c) => -c), -corte.d);
@@ -497,77 +581,22 @@ export function solidoPelasVistas(o) {
     for (const origem of resultado.getMesh().runOriginalID) {
       if (!origensVistas.has(origem)) { origensVistas.add(origem); origensDosCortes.set(origem, id); }
     }
+    const depois = lerFaces(resultado, entradas, origensDosCortes);
+    const perdidos = Object.keys(antes.areaPorTrecho).filter((nome) => !(nome in depois.areaPorTrecho));
+    if (perdidos.length) {
+      const volumeDepois = resultado.volume();
+      resultado.delete();
+      erroDoSolido(`corte ${corte.nome}: o plano de ${corte.pontos.join(', ')} deixa sem face ${perdidos.map((nome) => `o trecho ${nome} (${br(antes.areaPorTrecho[nome])} mm² antes do corte)`).join(', ')} e fica com ${br((100 * volumeDepois) / volumeAntes)}% do volume; confira o sentido dos pontos, anti-horário vistos do lado que sai, e se o plano não passa do canto que devia tirar`);
+    }
+    antes = depois;
   }
 
-  /* a malha: os cantos soldados, as faces pelo faceID que entrou */
-  const malha = resultado.getMesh();
-  const nP = malha.numProp;
-  const nV = malha.vertProperties.length / nP;
-  const pai = Array.from({ length: nV }, (_, k) => k);
-  const raiz = (k) => { while (pai[k] !== k) { pai[k] = pai[pai[k]]; k = pai[k]; } return k; };
-  for (let k = 0; k < (malha.mergeFromVert?.length ?? 0); k += 1) {
-    const [a, b] = [raiz(malha.mergeFromVert[k]), raiz(malha.mergeToVert[k])];
-    if (a !== b) pai[Math.max(a, b)] = Math.min(a, b);
-  }
-  const indiceNovo = new Map();
-  const vertices = [];
-  const indiceDe = (k) => {
-    const r = raiz(k);
-    if (!indiceNovo.has(r)) { indiceNovo.set(r, vertices.length); vertices.push([0, 1, 2].map((c) => r4(malha.vertProperties[r * nP + c]))); }
-    return indiceNovo.get(r);
-  };
-  const porFace = new Map();
-  const triangulos = [];
-  const faceDoTriangulo = [];
-  /* a entrada de cada triângulo: a do faceID, ou a do corte que criou o trecho da malha dele */
-  let corrida = 0;
-  for (let t = 0; t < malha.triVerts.length / 3; t += 1) {
-    const tri = [0, 1, 2].map((c) => indiceDe(malha.triVerts[3 * t + c]));
-    while (3 * t >= malha.runIndex[corrida + 1]) corrida += 1;
-    const id = origensDosCortes.get(malha.runOriginalID[corrida]) ?? malha.faceID[t];
-    if (!entradas[id]?.trecho && !entradas[id]?.corte) { resultado.delete(); erroDoSolido('sobrou face da tampa de um prisma: uma vista passa do alcance das outras'); }
-    if (!porFace.has(id)) porFace.set(id, []);
-    porFace.get(id).push(triangulos.length);
-    triangulos.push(tri);
-    faceDoTriangulo.push(id);
-  }
+  const { vertices, triangulos, faceDoTriangulo, porFace, faces, areaPorTrecho } = antes ?? lerFaces(resultado, entradas, origensDosCortes);
 
   /* a projeção do sólido em cada vista, no desenho dela */
   const projecoes = sombrasNasVistas(resultado);
   const volume = resultado.volume();
   resultado.delete();
-
-  /* as faces, na ordem das entradas; cada uma leva o nome do trecho que a gerou e o de todo trecho de outra vista (ou da mesma)
-     cujo plano a contém e cujo segmento cobre a projeção dela, como o chão que o lado e a frente desenham na mesma altura */
-  const faces = [...porFace.keys()].sort((a, b) => a - b).map((id) => {
-    const e = entradas[id];
-    const tris = porFace.get(id);
-    const cantos = [...new Set(tris.flatMap((t) => triangulos[t]))].map((k) => vertices[k]);
-    let area = 0;
-    for (const t of tris) {
-      const [a, b, c] = triangulos[t].map((k) => vertices[k]);
-      const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
-      const w = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
-      area += Math.hypot(u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]) / 2;
-    }
-    const nomes = e.corte ? [`corte.${e.corte}`] : [];
-    for (const outra of entradas) {
-      if (!outra.trecho) continue;
-      const nome = `${outra.vista}.${outra.trecho}`;
-      if (nomes.includes(nome)) continue;
-      if (outra === e) { nomes.push(nome); continue; }
-      const { eixos } = VISTAS[outra.vista];
-      const [a, b] = [outra.de, outra.ate];
-      const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
-      const noSegmento = cantos.every((p) => {
-        const q = [p[eixos[0]], p[eixos[1]]];
-        const t = Math.max(0, Math.min(1, ((q[0] - a[0]) * (b[0] - a[0]) + (q[1] - a[1]) * (b[1] - a[1])) / (L * L)));
-        return Math.hypot(q[0] - a[0] - t * (b[0] - a[0]), q[1] - a[1] - t * (b[1] - a[1])) <= TOLERANCIA_DO_ENCONTRO;
-      });
-      if (noSegmento) nomes.push(nome);
-    }
-    return { nomes, area: r4(area), triangulos: tris };
-  });
 
   const indiceDaFace = new Map([...porFace.keys()].sort((a, b) => a - b).map((id, k) => [id, k]));
 
@@ -583,9 +612,7 @@ export function solidoPelasVistas(o) {
     if (n !== 1 || arestas.get(`${b},${a}`) !== 1) abertas += 1;
   }
 
-  /* o quanto de cada trecho virou face, em área; o trecho sem face só toca o sólido numa aresta ou num canto */
-  const areaPorTrecho = {};
-  for (const f of faces) for (const nome of f.nomes) areaPorTrecho[nome] = r4((areaPorTrecho[nome] ?? 0) + f.area);
+  /* o trecho sem face só toca o sólido numa aresta ou num canto, e o corte sem face não alcançou o sólido */
   const semFace = [
     ...vistas.flatMap((v) => aneis[v].nomes.filter((nome) => !(`${v}.${nome}` in areaPorTrecho)).map((nome) => `${v}.${nome}`)),
     ...cortes.filter((c) => !(`corte.${c.nome}` in areaPorTrecho)).map((c) => `corte.${c.nome}`),
