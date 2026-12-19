@@ -37,7 +37,7 @@ A [revisão do motor](../../banco-de-provas/carro-lowpoly-base-2026-12-18/REVISA
 - O ajudante de interseção no núcleo, com teste numa fixture geral que não seja carro.
 - A família `carro-lowpoly`, com o carro de base como predefinição e o armário de variações começando pelo ombro do arco.
 - A conferência do carro contra a prancha aprovada, antes do crítico.
-- As medidas do estudo em cada rodada, como no plano 1.
+- As medidas do estudo em cada rodada, como no plano 1, com cada intervenção da pessoa marcada como correção (o desenho errou contra a referência ou contra o objeto real) ou escolha (a pessoa mudou a forma por gosto), porque só a correção mede o processo; no plano 1 as duas vieram somadas.
 
 ## Excluído
 
