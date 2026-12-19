@@ -124,3 +124,38 @@ describe('a recusa de cada restrição diz o valor que serve', () => {
     });
   }
 });
+
+/* Revisão adversarial (2026-12-19). Os três casos descrevem o que se espera e FALHAM no código de 161066dc3 e 8a063e1b1. */
+describe('a família carro-lowpoly sob ataque (revisão adversarial)', () => {
+  it('o valor que a recusa diz que serve é aceito pela chamada, e não cai em outra restrição', () => {
+    const pedido = { perfil: 'compacto', comprimento: 2413.21 };
+    let erro;
+    try { parametrosDoCarro(pedido); } catch (e) { erro = e; }
+    expect(erro).toBeInstanceOf(ErroChamadaDeFamilia);
+    expect(erro.restricao).toBe('arco-traseiro-longe-da-traseira');
+    const recusados = Object.entries(erro.servem).filter(([, valor]) => valor !== null).flatMap(([nome, valor]) => {
+      try { parametrosDoCarro({ ...pedido, [nome]: valor }); return []; } catch (e) { return [`${nome} ${valor}: ${e.restricao}`]; }
+    });
+    expect(recusados).toEqual([]);
+  });
+
+  it('cada extremo de cada faixa é aceito a partir do padrão ou de algum perfil: a faixa não promete o que nenhuma sonda da aprovação constrói', () => {
+    const { parametros, perfis } = CONTRATO_LIDO;
+    const bases = [{}, ...Object.keys(perfis).map((perfil) => ({ perfil }))];
+    const aceito = (pedido) => { try { parametrosDoCarro(pedido); return true; } catch { return false; } };
+    const nunca = Object.entries(parametros).filter(([, p]) => p.tipo !== 'escolha').flatMap(([nome, p]) => ['minimo', 'maximo']
+      .filter((extremo) => !bases.some((base) => aceito({ ...base, [nome]: p[extremo] }))).map((extremo) => `${nome}=${p[extremo]}`));
+    expect(nunca).toEqual([]);
+  });
+
+  it('a combinação aceita pelo contrato não deixa o corte do canto do teto levar uma face nomeada da placa', () => {
+    const pedido = { perfil: 'baixo', comprimentoDoTeto: 0.17, faceCentralDoTeto: 0.78, inclinacaoDoParaBrisa: 25.06, picoDoTeto: 43.58 };
+    /* o controle: no perfil sozinho os quatro cortes somam menos de 1% da placa e nenhum trecho fica sem face */
+    expect(carroLowpoly({ perfil: 'baixo' }).camadas['estufa.placa'].semFace).toEqual([]);
+    let solido = null;
+    try { solido = carroLowpoly(pedido); } catch (e) { expect(e).toBeInstanceOf(ErroChamadaDeFamilia); }
+    /* ou a chamada é recusada com restrição declarada, ou a placa sai com todas as faces: hoje o corte traseiro leva 16% da placa
+       e a face planta.traseira, com 591.807 mm² em cada face de corte (as do perfil têm 7.232) */
+    if (solido) expect(solido.camadas['estufa.placa'].semFace).toEqual([]);
+  });
+});

@@ -191,3 +191,34 @@ describe('chamar com o valor que serve', () => {
     expect(() => comAjuste(['parede', 'parede'])).toThrow(/ajustar\[1\] recebeu "parede"; aceito: parâmetro que ainda não foi listado/);
   });
 });
+
+/* Revisão adversarial do valor que serve (2026-12-19). Os dois casos FALHAM no código de 161066dc3: a faixa é amostrada em 200
+   passos, e o que serve entre duas amostras não é visto. */
+describe('o valor que serve entre duas amostras da faixa (revisão adversarial)', () => {
+  it('a faixa estreita que serve, de 1 mm numa faixa de 480, é achada, e a recusa não diz que nenhum valor serve', () => {
+    const c = contrato();
+    c.restricoes.push({ id: 'comprimento-da-bitola', expressao: 'abs(comprimento - 124.4) <= 0.5', motivo: 'o corpo só entra na bitola de 124,4 mm', ajustar: ['comprimento'] });
+    c.parametros.comprimento.padrao = 124.4;
+    c.parametros.comprimento.medio = 124.4;
+    const familia = definirFamilia({ contrato: c, composicoes: COMPOSICOES, derivar });
+    expect(() => chamar(familia, 'corpo', { comprimento: 124.9 })).not.toThrow();
+    let erro;
+    try { chamar(familia, 'corpo', { comprimento: 300 }); } catch (e) { erro = e; }
+    expect(erro.restricao).toBe('comprimento-da-bitola');
+    expect(erro.servem.comprimento).not.toBeNull();
+    expect(erro.servem.comprimento).toBeCloseTo(124.9, 6);
+  });
+
+  it('o inteiro de faixa maior que 200 recebe o inteiro mais perto que serve, e não a amostra seguinte', () => {
+    const c = contrato();
+    c.parametros.lados.maximo = 5000;
+    c.restricoes.push({ id: 'lados-de-sobra', expressao: 'lados >= 1003', motivo: 'o corpo pede ao menos 1003 lados', ajustar: ['lados'] });
+    c.parametros.lados.padrao = 2000;
+    c.parametros.lados.medio = 2000;
+    const familia = definirFamilia({ contrato: c, composicoes: COMPOSICOES, derivar });
+    let erro;
+    try { chamar(familia, 'corpo', { lados: 10 }); } catch (e) { erro = e; }
+    expect(erro.restricao).toBe('lados-de-sobra');
+    expect(erro.servem).toEqual({ lados: 1003 });
+  });
+});

@@ -363,3 +363,32 @@ describe('solidoPelasVistas: a sombra simplificada', () => {
     for (const v of ['frente', 'planta']) expect(fina.projecoes[v]).toHaveLength(1);
   });
 });
+
+/* Revisão adversarial dos cortes (2026-12-19). Os três casos abaixo descrevem o comportamento que se espera e FALHAM no código de
+   8a063e1b1: o corte com os pontos ao contrário é aceito e devolve o canto no lugar da caixa, e a ordem das chaves, que carrega o
+   sentido, muda quando o nome dos pontos é número. */
+describe('solidoPelasVistas: o corte com o sentido trocado (revisão adversarial)', () => {
+  const caixa = (cortes) => solidoPelasVistas({
+    lado: { trechos: { base: [[0, 0], [800, 0]], fundo: [[800, 0], [800, 700]], tampa: [[800, 700], [0, 700]], frente: [[0, 700], [0, 0]] } },
+    frente: { trechos: { base: [[-250, 0], [250, 0]], dir: [[250, 0], [250, 700]], tampa: [[250, 700], [-250, 700]], esq: [[-250, 700], [-250, 0]] } },
+    planta: { trechos: { frente: [[-250, 0], [250, 0]], dir: [[250, 0], [250, 800]], fundo: [[250, 800], [-250, 800]], esq: [[-250, 800], [-250, 0]] } },
+    cortes,
+  });
+  /* o canto de cima, do lado direito e do fundo, a 100 mm de cada aresta: a normal de (naTampa, noLado, noFundo) aponta para fora */
+  const [naTampa, noLado, noFundo] = [[150, 700, 800], [250, 600, 800], [250, 700, 700]];
+
+  it('o controle: no sentido certo o corte tira só o canto, e as seis faces da caixa seguem com face', () => {
+    const s = caixa([{ nome: 'canto', pontos: { naTampa, noLado, noFundo } }]);
+    expect(s.volume / 1e6).toBeCloseTo(280 - 1 / 6, 3);
+    expect(s.semFace).toEqual([]);
+  });
+
+  it('os pontos ao contrário, que deixam 0,06% do sólido e seis trechos sem face, são recusados dizendo o sentido', () => {
+    expect(() => caixa([{ nome: 'canto', pontos: { naTampa, noFundo, noLado } }])).toThrow(/sentido/);
+  });
+
+  it('o sentido não depende de o nome do ponto ser número: as chaves 10, 9 e 8 valem na ordem escrita', () => {
+    const s = caixa([{ nome: 'canto', pontos: { 10: naTampa, 9: noLado, 8: noFundo } }]);
+    expect(s.volume / 1e6).toBeCloseTo(280 - 1 / 6, 3);
+  });
+});
