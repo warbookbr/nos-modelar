@@ -1,0 +1,8 @@
+# Motor de carro low poly: tentativas
+
+Tabela do [plano 2](../../planos/2026-12-18-motor-de-carro-lowpoly.md), no [modelo de tentativas](../MODELO-DE-TENTATIVAS.md), preenchida ao fim de cada ensaio.
+
+| Hipótese | Ensaio | Resultado medido | Destino |
+| --- | --- | --- | --- |
+| A escolha entre formas prontas cabe no contrato de família sem mudar as famílias existentes | tipo `escolha` e `quando` em `src/autoria/familia.js`, com `npx vitest run src/autoria/familia.test.js src/autoria/chamar-familia.test.js procedural/familias/familias.test.js` | 51, 16 e 20 testes passam; o hash das leituras das 25 famílias é o mesmo antes e depois; sem a dispensa do `quando`, 3 testes falham | ficou |
+| A igualdade com o nome da opção dentro da expressão serve às restrições | `ombroDoArco == 'caixa'` na conta da restrição | descartada antes de escrever: a restrição condicional vira indicador 0/1 dentro da conta, a forma ilegível que a revisão apontou | descartada, trocada por `quando` |

@@ -4,7 +4,7 @@
 
 **Núcleo:** sim
 
-**Território:** `procedural/nucleo/lacos-pelas-vistas.js`, `procedural/nucleo/lacos-pelas-vistas.test.mjs`, `src/autoria/familia.js`, `src/autoria/familia.test.js`, `procedural/familias/carro-lowpoly/`, `procedural/familias/index.js`, `procedural/pecas/carro-lowpoly-base/`, `tools/modelar/prancha/`, `tools/modelar/variantes.mjs`, `docs/modelar/banco-de-provas/carro-lowpoly-motor-2026-12-18/`
+**Território:** `procedural/nucleo/lacos-pelas-vistas.js`, `procedural/nucleo/lacos-pelas-vistas.test.mjs`, `src/autoria/familia.js`, `src/autoria/familia.test.js`, `src/autoria/chamar-familia.js`, `src/autoria/chamar-familia.test.js`, `src/autoria/familia-esboco.js`, `tools/modelar/aprovacao-da-familia.mjs`, `docs/modelar/contratos/CONTRATO-DA-FAMILIA.md`, `procedural/familias/carro-lowpoly/`, `procedural/familias/index.js`, `procedural/pecas/carro-lowpoly-base/`, `tools/modelar/prancha/`, `tools/modelar/variantes.mjs`, `docs/modelar/banco-de-provas/carro-lowpoly-motor-2026-12-18/`
 
 **Responsável:** a IA da sessão conduz, mede e decide o técnico de forma reversível, e a pessoa aprova a ficha, cada opção do armário e o carro de base. Ativado pela pessoa em 2026-12-19: "sim, pode ativar o plano 2" e, sobre a ficha, "sim, aprovo a ficha com o ombro e a traseira" (por: brigsd, 2026-12-19).
 
@@ -64,6 +64,8 @@ Parar e redesenhar se o ajudante precisar saber de roda, vidro ou qualquer conce
 ## Andamento
 
 Fatia 1, 2026-12-19: a [ficha do motor](../banco-de-provas/carro-lowpoly-motor-2026-12-18/FICHA-DO-MOTOR.md) foi aprovada pela pessoa com os dois eixos deste plano, o ombro do arco e a traseira. A fatia 2 começa pela prova 2D dos contornos da família contra a prancha, antes do ajudante no núcleo, como pede a revisão.
+
+Fatia 2, 2026-12-19: o contrato de família ganhou o tipo `escolha` e a restrição condicionada por `quando`, e o território passou a incluir a chamada da família, o contrato de uso e a aprovação da família, que a escolha alcança. Falta à aprovação e à varredura chamar cada opção da escolha, antes de a família `carro-lowpoly` ser aprovada. Os ensaios estão em [TENTATIVAS.md](../banco-de-provas/carro-lowpoly-motor-2026-12-18/TENTATIVAS.md).
 
 ## Fechamento
 

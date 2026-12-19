@@ -30,6 +30,7 @@ Evidência não governa trabalho novo. Cada linha do índice é o documento de e
   - [Revisão dos planos do carro low poly (revisor em Fable, 2026-12-18)](carro-lowpoly-base-2026-12-18/REVISAO-DO-MOTOR.md) — `carro-lowpoly-base-2026-12-18`
   - [Carro low poly de base: tentativas da prancha](carro-lowpoly-base-2026-12-18/TENTATIVAS.md) — `carro-lowpoly-base-2026-12-18`
 - [Ficha do motor de carro low poly](carro-lowpoly-motor-2026-12-18/FICHA-DO-MOTOR.md) — `carro-lowpoly-motor-2026-12-18`
+  - [Motor de carro low poly: tentativas](carro-lowpoly-motor-2026-12-18/TENTATIVAS.md) — `carro-lowpoly-motor-2026-12-18`
 - [Casca, chapa dobrada e gabinete](casca-chapa-e-gabinete-2026-11-24/README.md) — `casca-chapa-e-gabinete-2026-11-24`
 - [Revisão dos planos do Cérebro e do Roteador (2026-12-18)](cerebro-revisao-2026-12-18/README.md) — `cerebro-revisao-2026-12-18`
 - [Chapa plana sem subdivisão a mais: a medida da fatia 1](chapa-plana-2026-11-30/README.md) — `chapa-plana-2026-11-30`
