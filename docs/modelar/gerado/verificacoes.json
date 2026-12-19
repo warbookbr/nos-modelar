@@ -536,7 +536,8 @@
     "defeito": "contorno da família afastado da prancha aprovada, ou parâmetro que muda trecho que não governa",
     "escopo": [
      "procedural/familias/carro-lowpoly/contornos.js",
-     "procedural/pecas/carro-lowpoly-base/referencias/contornos-da-familia.mjs"
+     "procedural/pecas/carro-lowpoly-base/referencias/contornos-da-familia.mjs",
+     "tools/modelar/prancha/prancha-coerencia.mjs"
     ],
     "camada": "rapido",
     "teto": "5",
@@ -578,6 +579,7 @@
      "procedural/familias/carro-lowpoly/camadas.js",
      "procedural/familias/carro-lowpoly/solido.js",
      "procedural/familias/carro-lowpoly/contornos.js",
+     "procedural/pecas/carro-lowpoly-base/referencias/conferencia-do-solido.mjs",
      "procedural/familias/carro-lowpoly/contrato.js",
      "procedural/familias/carro-lowpoly/familia.json",
      "procedural/familias/carro-lowpoly/index.js"
