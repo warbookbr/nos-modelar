@@ -132,19 +132,19 @@
       },
       "afunilamentoDaFrenteEsq": {
         "vista": "planta",
-        "comprimento": 314.71,
-        "retidao": 0.96,
-        "concentracao": 0.025,
+        "comprimento": 280.4,
+        "retidao": 1,
+        "concentracao": 0,
         "inversoes": 0,
-        "raioMin": 214
+        "raioMin": null
       },
       "afunilamentoDaFrenteDir": {
         "vista": "planta",
-        "comprimento": 314.71,
-        "retidao": 0.96,
-        "concentracao": 0.025,
+        "comprimento": 280.4,
+        "retidao": 1,
+        "concentracao": 0,
         "inversoes": 0,
-        "raioMin": 214
+        "raioMin": null
       },
       "afunilamentoDaTraseiraEsq": {
         "vista": "planta",

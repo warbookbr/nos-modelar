@@ -73,7 +73,7 @@ export const ESPEC = {
   ],
   landmarks: [
     { id: 'topoDoArcoDianteiro', vista: 'frontal', em: [0, yTopoDoArco], sobre: 'fundoDoArco', rotuloEm: [-120, 520], rotuloAncora: 'end' },
-    { id: 'centroDaRodaDianteira', vista: 'frontal', em: [meiaBitola, R], rotuloEm: [420, 160], rotuloAncora: 'end' },
+    { id: 'centroDaRodaDianteira', rotulo: 'centroDaRoda', vista: 'frontal', em: [meiaBitola, R], rotuloEm: [meiaBitola - 92, 250] },
   ],
   cotas: [
     { vista: 'frontal', de: [-meiaLargura, yCapo], ate: [meiaLargura, yCapo], desloca: [0, -40], extensao: true, pe: [[-meiaLargura, 800], [meiaLargura, 800]], texto: `largura ${mil(M.largura)}` },

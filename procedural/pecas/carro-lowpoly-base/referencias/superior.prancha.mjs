@@ -31,7 +31,8 @@ const pcD = PARACHOQUE.dianteiro;
 const pcT = PARACHOQUE.traseiro;
 const FRENTE = [[zDoCantoDoParaChoque(pcD), meiaLargura], [zFrente, pcD.meiaLargura]];
 const TRASEIRA = [[zDoCantoDoParaChoque(pcT), meiaLargura], [zTras, pcT.meiaLargura]];
-const AFUNILA_NA_FRENTE = [[naFrente(1600), meiaLargura], [naFrente(1890), 770], [P.nariz[0], pcD.meiaLargura]];
+/* termina na borda do nariz: o ponto da imagem em naFrente(1890) caía em z 1950, à frente do nariz (z 1933) */
+const AFUNILA_NA_FRENTE = [[naFrente(1600), meiaLargura], [P.nariz[0], pcD.meiaLargura]];
 const AFUNILA_ATRAS = [[atras(-1650), meiaLargura], [pcT.zLataria, 785]];
 /* o ponto que cai no lado reto do contorno entra 1 mm, para não contar como fora dele */
 const dentro = (pts) => pts.map(([z, x]) => [z, x === meiaLargura ? x - 1 : x]);
@@ -119,7 +120,9 @@ export const ESPEC = {
     { vista: 'planta', classe: 'oculta', nome: 'ombroTraseiroDir', tipo: 'poli', pts: ombro(OMBRO.traseiro, zT, -1), foraDoContorno: true, motivoForaDoContorno: motivoOmbro, foraDaSobreposicao: true, motivoForaDaSobreposicao: motivoOmbro },
   ],
   landmarks: [
-    { id: 'pontaDianteira', vista: 'planta', em: [zFrente, 0], sobre: 'frente', rotuloEm: [1700, -400], rotuloAncora: 'end' },
+    /* a ponta da frente é a face inteira em z 2000; o ponto vai perto do canto, para a chamada sair pelo chanfro sem correr
+       colada à face nem cruzar a borda do nariz */
+    { id: 'pontaDianteira', vista: 'planta', em: [zFrente, -(PARACHOQUE.dianteiro.meiaLargura - 20)], sobre: 'frente', rotuloEm: [1900, -968], rotuloAncora: 'end' },
     { id: 'pontaTraseira', vista: 'planta', em: [zTras, 0], sobre: 'traseira', rotuloEm: [zTras - 60, -120], rotuloAncora: 'end' },
     { id: 'nariz', vista: 'planta', em: [P.nariz[0], 0], sobre: 'bordaDoNariz', rotuloEm: [1650, -250], rotuloAncora: 'end' },
     { id: 'basePB', vista: 'planta', em: [P.basePB[0], 0], sobre: 'paraBrisa', rotuloEm: [1000, 120] },
@@ -127,8 +130,9 @@ export const ESPEC = {
     { id: 'pico', vista: 'planta', em: [P.pico[0], 0], sobre: 'arestaDoPico', rotuloEm: [-230, -150] },
     { id: 'bordaDoTetoTraseira', vista: 'planta', em: [P.bordaDoTetoTraseira[0], 0], sobre: 'teto', rotuloEm: [-850, 150] },
     { id: 'baseTampa', vista: 'planta', em: [P.baseTampa[0], 0], sobre: 'vidroTraseiro', rotuloEm: [-1520, 150], rotuloAncora: 'end' },
-    { id: 'centroDaRodaDianteira', vista: 'planta', em: [zD, meiaBitola], rotuloEm: [zD + 100, 1010] },
-    { id: 'centroDaRodaTraseira', vista: 'planta', em: [zT, meiaBitola], rotuloEm: [zT - 100, 1010], rotuloAncora: 'end' },
+    /* os centros das rodas levam o nome curto dentro do pneu, entre a cintura e a lataria, para a chamada não cruzar outra linha */
+    { id: 'centroDaRodaDianteira', rotulo: 'centroDaRoda', vista: 'planta', em: [zD, meiaBitola], rotuloEm: [zD - 60, 750] },
+    { id: 'centroDaRodaTraseira', rotulo: 'centroDaRoda', vista: 'planta', em: [zT, meiaBitola], rotuloEm: [zT - 60, 750] },
   ],
   cotas: [
     { vista: 'planta', de: [zTras, -meiaLargura], ate: [zFrente, -meiaLargura], desloca: [0, -62], extensao: true, texto: `comprimento ${mil(M.comprimento)}` },
@@ -145,7 +149,7 @@ export const ESPEC = {
       ['#b3593d', 'tracejado laranja: cintura, a base da estufa'],
       ['#8a94a2', 'tracejado cinza: pneus sob a lataria e região do ombro do arco, fora da silhueta (o carro de base não tem ombro)'],
     ],
-    notas: [`Ombro: de z ${mil(zOmbroDde)} a ${mil(zOmbroDate)} na frente, a ${RESTRICOES.ombroForaDaPorta.folga} mm das portas; a ${RESTRICOES.ombroForaDoParaChoque.folga} mm do para-choque, que dobra o canto e corre no flanco até z ${mil(pcD.zDe)} e ${mil(pcT.zDe)}.`, `Saliência lateral do ombro ${M.salienciaDoOmbro} (em x); a altura do ombro sobre o arco está na seção do eixo.`],
+    notas: [`Ombro: de z ${mil(zOmbroDde)} a ${mil(zOmbroDate)} na frente, a ${RESTRICOES.ombroForaDaPorta.folga} mm das portas; a ${RESTRICOES.ombroForaDoParaChoque.folga} mm do para-choque, que dobra o canto e corre no flanco até z ${mil(pcD.zDe)} e ${mil(pcT.zDe)}.`, `Saliência lateral do ombro ${M.salienciaDoOmbro} (em x); a altura do ombro sobre o arco está na seção do eixo.`, 'Dentro dos pneus, centroDaRoda é o centroDaRodaDianteira e o centroDaRodaTraseira; a pontaDianteira é a face inteira em z 2.000.'],
   },
 };
 

@@ -62,8 +62,8 @@
 <text class="lmt" x="417" y="364" text-anchor="end">topoDoArcoDianteiro</text>
 <path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 460.2 310 L 417 356.4"/>
 <circle class="lm" cx="713.1" cy="439.6" r="2.6"/>
-<text class="lmt" x="611.4" y="493.6" text-anchor="end">centroDaRodaDianteira</text>
-<path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 713.1 439.6 L 611.4 486"/>
+<text class="lmt" x="679.98" y="461.2">centroDaRoda</text>
+<path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 713.1 439.6 L 713.1 453.6"/>
 <text x="120" y="680" class="rot">LEGENDA</text>
 <line x1="120" y1="698" x2="142" y2="698" stroke="#12233b" stroke-width="2.2"/>
 <text x="150" y="702" class="sub">lataria cortada na estação do eixo, do topo do arco ao capô</text>

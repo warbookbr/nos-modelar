@@ -110,10 +110,11 @@ export const ESPEC = {
     { id: 'baseTampa', vista: 'lateral', em: P.baseTampa, sobre: 'traseira', rotuloEm: [-1700, 1130] },
     { id: 'cauda', vista: 'lateral', em: P.cauda, sobre: 'traseira', rotuloEm: [-2200, 1010] },
     { id: 'pontaTraseira', vista: 'lateral', em: P.pontaTraseira, sobre: 'traseira', rotuloEm: [zTras - 60, 330], rotuloAncora: 'end' },
-    { id: 'centroDaRodaDianteira', vista: 'lateral', em: P.centroDaRodaDianteira, rotuloEm: [900, 120], rotuloAncora: 'end' },
-    { id: 'centroDaRodaTraseira', vista: 'lateral', em: P.centroDaRodaTraseira, rotuloEm: [-2100, 130], rotuloAncora: 'end' },
-    { id: 'topoDoArcoDianteiro', vista: 'lateral', em: P.topoDoArcoDianteiro, sobre: 'arcoDianteiro', rotuloEm: [1500, 790], rotuloAncora: 'end' },
-    { id: 'topoDoArcoTraseiro', vista: 'lateral', em: P.topoDoArcoTraseiro, sobre: 'arcoTraseiro', rotuloEm: [-1950, 1030] },
+    /* nomes dentro da calota e da faixa do ombro, encurtados (o id inteiro não cabe), para a chamada não cruzar outra linha */
+    { id: 'centroDaRodaDianteira', rotulo: 'centroDaRoda', vista: 'lateral', em: P.centroDaRodaDianteira, rotuloEm: [zD - 110, 255] },
+    { id: 'centroDaRodaTraseira', rotulo: 'centroDaRoda', vista: 'lateral', em: P.centroDaRodaTraseira, rotuloEm: [zT - 110, 255] },
+    { id: 'topoDoArcoDianteiro', vista: 'lateral', em: P.topoDoArcoDianteiro, rotulo: 'topoDoArco', sobre: 'arcoDianteiro', rotuloEm: [zD - 92, 686] },
+    { id: 'topoDoArcoTraseiro', vista: 'lateral', em: P.topoDoArcoTraseiro, rotulo: 'topoDoArco', sobre: 'arcoTraseiro', rotuloEm: [zT - 92, 686] },
     { id: 'soleira', vista: 'lateral', em: P.soleira, sobre: 'soleira', rotuloEm: [60, 120] },
     { id: 'cintura', vista: 'lateral', em: P.cintura, sobre: 'cintura', rotuloEm: [60, 830] },
   ],
@@ -138,6 +139,7 @@ export const ESPEC = {
     notas: [
       `Calibração: ${M.balancoTraseiro} + ${M.entreEixos} + ${M.balancoDianteiro} = ${M.comprimento}; pneu ${M.diametroPneu}, arco de raio ${M.raioDoArco}, soleira ${M.alturaDaSoleira}, cintura ${yCintura}.`,
       `Teto em duas faces entre os vidros, que sobem direto até as bordas em ${M.altura - M.picoDoTeto}; pico em ${M.altura} no meio da cabine (z ${P.pico[0]}); para-brisa a ${M.inclinacaoDoParaBrisa}° do chão.`,
+      'Na roda e no arco os nomes vão curtos, para caberem dentro: centroDaRoda e topoDoArco são os pontos Dianteiro e Traseiro de cada lado.',
     ],
   },
 };
