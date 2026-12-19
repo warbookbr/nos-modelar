@@ -152,6 +152,14 @@ function tokenizar(fonte, recusar) {
   return tokens;
 }
 
+/* A expressão compilada, guardada pelo texto: a procura do valor que serve avalia todas as restrições em cada amostra, e compilar a
+   cada avaliação custava mais que a conta. Só a compilação que deu certo fica guardada; a que recusa recusa de novo. */
+const COMPILADAS = new Map();
+function expressaoCompilada(fonte, recusar) {
+  if (!COMPILADAS.has(fonte)) COMPILADAS.set(fonte, compilarExpressao(fonte, recusar));
+  return COMPILADAS.get(fonte);
+}
+
 function compilarExpressao(fonte, recusar) {
   const tokens = tokenizar(fonte, recusar);
   let p = 0;
@@ -238,7 +246,7 @@ export function avaliarRestricao(restricao, valores, { escolhas } = {}) {
   const campo = `restricao '${id}'.expressao`;
   const recusar = (aceito) => { throw new ErroFamilia({ campo, valor: restricao?.expressao, aceito }); };
   if (typeof restricao?.expressao !== 'string') recusar('texto com a expressão');
-  const compilada = compilarExpressao(restricao.expressao, (problema) => recusar(`expressão válida (${problema})`));
+  const compilada = expressaoCompilada(restricao.expressao, (problema) => recusar(`expressão válida (${problema})`));
   for (const nome of compilada.nomes) {
     if (!plano(valores) || !Number.isFinite(valores[nome])) recusar(`valor finito para o parâmetro '${nome}' em 'valores'`);
   }

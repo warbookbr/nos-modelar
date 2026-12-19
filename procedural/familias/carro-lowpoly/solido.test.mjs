@@ -82,8 +82,8 @@ describe('contrato da família carro-lowpoly', () => {
 
   it('recusa a opção sem forma dizendo a que serve, e a restrição violada pelo id', () => {
     expect(() => parametrosDoCarro({ ombroDoArco: 'bolha' })).toThrow(/parametros\.ombroDoArco recebeu "bolha"; aceito: uma das opções da escolha 'ombroDoArco': nenhum/);
-    expect(() => parametrosDoCarro({ recuoDaRoda: -20 })).toThrow(/pneu-dentro-da-lataria/);
-    expect(() => parametrosDoCarro({ comprimentoDoTeto: 0.5 })).toThrow(/teto-antes-do-vidro-traseiro/);
+    expect(() => parametrosDoCarro({ picoDoTeto: 5 })).toThrow(/canto-do-teto-nao-come-o-chanfro/);
+    expect(() => parametrosDoCarro({ comprimentoDoTeto: 0.44 })).toThrow(/teto-antes-do-vidro-traseiro/);
   });
 });
 
