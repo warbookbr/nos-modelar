@@ -1,0 +1,165 @@
+{
+  "formato": "mecanifica.rodada-de-modelagem",
+  "versao": 1,
+  "peca": "carro-lowpoly-base",
+  "numero": 2,
+  "medidas": {
+    "passou": true,
+    "relatorio": "descrever (veredito), guarda:acervo, guarda:referencial, promessas medidas: ok",
+    "faces": 632,
+    "segundos": 0.07,
+    "cachePorPasso": {
+      "recomecouDoPasso": 0,
+      "total": 28
+    }
+  },
+  "veredito": {
+    "formato": "mecanifica.veredito-de-forma",
+    "versao": 1,
+    "alvo": "procedural/pecas/carro-lowpoly-base/referencias/lateral.prancha.svg",
+    "nota": 8,
+    "defeitos": [
+      {
+        "parte": "carroceria",
+        "tipo": "comprimento",
+        "onde": "raio dos arcos dianteiro e traseiro, borda de cima e laterais do arco",
+        "sentido": "menor",
+        "evidencia": "sobreposta, vista esquerda: arco da prancha com cerca de 790-800 mm e anel em volta do pneu; modelo com cerca de 735 mm e ~30 mm sobre o pneu (isometrica), arco invisivel nas vistas direita e esquerda"
+      }
+    ],
+    "observacao": "Lateral, superior e frontal coincidem com a prancha; a faixa dos vidros laterais na superior do desenho contradiz a frontal do desenho e ficou fora dos defeitos; as legendas da sobreposta saem cortadas."
+  },
+  "partes": [
+    {
+      "nome": "carroceria",
+      "confere": true,
+      "observacao": "pé da estufa em 775 nas folhas frontal e superior, coluna da estufa no plano do vidro e estufa numa interseção só; sem prateleira nem degrau na cintura; 368 triângulos; sombra lateral 0,9974 com pior trecho de 4,71 mm"
+    },
+    {
+      "nome": "rodas",
+      "confere": true,
+      "observacao": "quatro prismas de 12 lados nos centros do esqueleto, sem mudança"
+    },
+    {
+      "nome": "vidros",
+      "confere": true,
+      "observacao": "para-brisa, vidro traseiro e quatro janelas laterais em placa de 10 mm, janelas a 0,22 mm da folha, sem volume em comum com a carroceria"
+    }
+  ],
+  "atrito": [
+    "a diferença de 15 mm do pé da estufa entre as folhas frontal e superior passou pela tolerância de 12 mm por camada até a coerência da prancha conferir a medida nomeada entre folhas",
+    "a parada da superfície do lado dos vidros dependia da coluna recuada e deixou 253 mil mm³ em comum até ser corrigida"
+  ],
+  "notaDePassagem": "O ombro da cintura em chanfro duplo e a borda saliente de 10 mm do para-brisa e do vidro traseiro na vista lateral ficam para a decisão seguinte; linhas de porta, faróis e grade entram como camada de detalhes.",
+  "receita": {
+    "sha256": "sha256:71e800d2a596e8e2c2ae01f2dd5893208c7a97327781ac85bdc382865fa1ec5b",
+    "fontes": "sha256:71e800d2a596e8e2c2ae01f2dd5893208c7a97327781ac85bdc382865fa1ec5b",
+    "diferenca": {
+      "primeira": false,
+      "removidas": 5,
+      "acrescentadas": 11,
+      "linhas": [
+        {
+          "tipo": "-",
+          "linha": 4,
+          "texto": " * uma interseção das vistas, e as quatro rodas de `ladosDoPneu` lados, pela operação própria da família, `carroLowpoly`. A receita"
+        },
+        {
+          "tipo": "-",
+          "linha": 5,
+          "texto": " * só escolhe o perfil e dá material às duas partes que a família nomeia. O alvo, as medidas fixadas pela pessoa e as decisões estão"
+        },
+        {
+          "tipo": "+",
+          "linha": 4,
+          "texto": " * uma interseção das vistas, as quatro rodas de `ladosDoPneu` lados e os seis vidros em placa sobre a estufa, pela operação própria"
+        },
+        {
+          "tipo": "+",
+          "linha": 5,
+          "texto": " * da família, `carroLowpoly`. A receita só escolhe o perfil e dá material às três partes que a família nomeia. O alvo, as medidas fixadas pela pessoa e as decisões estão"
+        },
+        {
+          "tipo": "+",
+          "linha": 31,
+          "texto": "  vidro: { tipo: 'liso', cor: '#c3dcef' },"
+        },
+        {
+          "tipo": "-",
+          "linha": 34,
+          "texto": "export const MATERIAL_DA_PARTE = { carroceria: 'lataria', rodas: 'pneu' };"
+        },
+        {
+          "tipo": "+",
+          "linha": 35,
+          "texto": "export const MATERIAL_DA_PARTE = { carroceria: 'lataria', rodas: 'pneu', vidros: 'vidro' };"
+        },
+        {
+          "tipo": "+",
+          "linha": 85,
+          "texto": "      { nome: 'vidros', forma: 'janelas laterais dianteira e traseira de cada lado, com a coluna B de 80 mm entre elas e a moldura de 40 mm até o vão das portas, para-brisa e vidro traseiro ocupando a rampa inteira; placas de 10 mm, azul claro, sobre a estufa', tecnica: 'família carro-lowpoly, técnica placa: janela no lado (vão das portas menos molduraDaJanela) com tira de 10 mm da seção da estufa; para-brisa e vidro traseiro, tira de 10 mm da reta do vidro com o trapézio da seção dos vidros' },"
+        },
+        {
+          "tipo": "-",
+          "linha": 93,
+          "texto": "  /* Sem `contatos`: a roda fica dentro do arco e da caixa de roda com folga, e a família não declara o par. */"
+        },
+        {
+          "tipo": "+",
+          "linha": 95,
+          "texto": "  /* Sem `contatos` de roda: a roda fica dentro do arco e da caixa de roda com folga, e a família não declara o par. Os vidros, em"
+        },
+        {
+          "tipo": "+",
+          "linha": 96,
+          "texto": "     placa, encostam na estufa por fora. */"
+        },
+        {
+          "tipo": "+",
+          "linha": 97,
+          "texto": "  contatos: ["
+        },
+        {
+          "tipo": "+",
+          "linha": 98,
+          "texto": "    { par: ['vidros', 'carroceria'], motivo: 'cada vidro é uma placa de 10 mm com a face de baixo na face da estufa (o vidro lateral da seção, o para-brisa ou o vidro traseiro), sem volume comum com ela' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 99,
+          "texto": "  ],"
+        },
+        {
+          "tipo": "-",
+          "linha": 98,
+          "texto": "  formas: { carroceria: 'solido', rodas: 'solido' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 104,
+          "texto": "  formas: { carroceria: 'solido', rodas: 'solido', vidros: 'solido' },"
+        }
+      ],
+      "cortada": false
+    }
+  },
+  "registradaEm": "2026-12-19T23:23:04.561Z",
+  "facesFinas": {
+    "total": 27,
+    "porParte": {
+      "carroceria": 27
+    }
+  },
+  "impressaoDasPartes": {
+    "malhas": {
+      "carroceria": "a8d65c9afebfa18a70268ff13f5b36e51782488c25a6a7a14fb4f6cbf49c77a4",
+      "rodas": "93f23f7af413cb0f1c1d62185c9eb4796f3143e897931d36eb8f89b53fc72db7",
+      "vidros": "8520550d154974ce7457d16d974f6331594ffd07c76ca7645cad93ea4a20d226"
+    },
+    "promessas": {
+      "carroceria": "d18a3f8e3a18bb8d7fc1d170fcd114179304bd1f97653620d695e41ee7bd3b65",
+      "rodas": "9c9f2f551d05bd58e83f97ba0c4a7fa62a137a2c7cd1a2f61937b0d944059455",
+      "vidros": "c45e7d8d09648a45b8bbbacd738367580340f61e09194f0c6c6cd2b5cfeb0b38"
+    }
+  }
+}
