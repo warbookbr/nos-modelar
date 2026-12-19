@@ -3,7 +3,7 @@
    desenho pare de abaular sozinho e que o defeito seja pego por número. */
 import { describe, expect, it } from 'vitest';
 import * as G from './prancha-geometria.mjs';
-import { colisoesDoDesenho, criarAncoras, imprimirRelatorio, prancha } from './prancha.mjs';
+import { colisoesDoDesenho, criarAncoras, examinarDesenho, imprimirRelatorio, prancha } from './prancha.mjs';
 
 const RAMPA = [[0, 0], [1000, 600, 300], [3000, 400]];
 
@@ -202,6 +202,24 @@ describe('métrica', () => {
     expect(relatorio.porLandmark.foraDaBase.desvio).toBe(10);
     expect(relatorio.alertas.join(' ')).toMatch(/landmark foraDaBase: 10 mm fora de "caixa"/);
     expect(relatorio.alertas.join(' ')).not.toMatch(/meioDaBase/);
+  });
+
+  it('avisa a chamada de um ponto que cruza linha de outra camada e mostra o `rotulo` no lugar do id', () => {
+    const espec = base([
+      { vista: 'lateral', contorno: true, nome: 'caixa', tipo: 'poli', fechado: true, pts: [[-100, 0], [100, 0], [100, 80], [-100, 80]] },
+      { vista: 'lateral', classe: 'painel', nome: 'corte', tipo: 'poli', pts: [[-50, 10], [-50, 70]] },
+    ]);
+    espec.escala = 1;
+    espec.tela = { largura: 400, altura: 300 };
+    const ponto = { id: 'meioDaBase', vista: 'lateral', em: [0, 0], sobre: 'caixa' };
+    const cruza = (e) => examinarDesenho(prancha(e).desenho).avisos.filter((a) => a.tipo === 'chamada cruza linha');
+    espec.landmarks = [{ ...ponto, rotuloEm: [-90, 40], rotuloAncora: 'end' }];
+    expect(cruza(espec)).toEqual([expect.objectContaining({ a: 'chamada de meioDaBase', b: 'corte' })]);
+    espec.landmarks = [{ ...ponto, rotuloEm: [10, 40], rotulo: 'meio' }];
+    const { svg, desenho } = prancha(espec);
+    expect(cruza(espec)).toEqual([]);
+    expect(svg).toMatch(/>meio<\/text>/);
+    expect(desenho.textos.find((t) => t.dono === 'meioDaBase' && t.tipo === 'nome').texto).toBe('meio');
   });
 
   /* Com `numero` o texto sai do meio da linha; na vista de cima do furgão

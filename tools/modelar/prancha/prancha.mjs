@@ -480,21 +480,26 @@ export function prancha(spec) {
     put(`<circle class="lm" cx="${n(x)}" cy="${n(y)}" r="2.6"/>`);
     desenho.textos.push({ dono, tipo: 'marcador', texto: '•', caixa: [x - 2.6, y - 2.6, x + 2.6, y + 2.6] });
     if (!l.id) continue;
+    /* `rotulo` troca o texto mostrado quando o id não cabe onde o nome tem de
+       ficar (dentro de uma calota, numa faixa estreita); o id continua sendo
+       o nome do ponto no relatório e na coerência entre vistas. */
+    const nome = l.rotulo ?? l.id;
     /* `rotuloEm` põe o nome em outro ponto da vista, fora da parte, com uma
-       linha de chamada do marcador até a caixa do nome. */
+       linha de chamada do marcador até a caixa do nome. A chamada leva o
+       `sobre` do ponto, para o exame saber que linha ela pode cruzar. */
     if (l.rotuloEm) {
       const [tx, ty] = proj[l.vista](l.rotuloEm);
       const ancora = l.rotuloAncora === 'end' ? 'end' : 'start';
-      put(`<text class="lmt" x="${n(tx)}" y="${n(ty)}"${ancora === 'end' ? ' text-anchor="end"' : ''}>${l.id}</text>`);
-      const caixa = caixaTexto(tx, ty, l.id, 9.5, { ancora });
-      desenho.textos.push({ dono, tipo: 'nome', texto: l.id, caixa });
+      put(`<text class="lmt" x="${n(tx)}" y="${n(ty)}"${ancora === 'end' ? ' text-anchor="end"' : ''}>${nome}</text>`);
+      const caixa = caixaTexto(tx, ty, nome, 9.5, { ancora });
+      desenho.textos.push({ dono, tipo: 'nome', texto: nome, caixa });
       const alvo = pontoMaisPerto(caixa, [x, y]);
       put(`<path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M ${n(x)} ${n(y)} L ${n(alvo[0])} ${n(alvo[1])}"/>`);
-      linha(dono, 'chamada', [[x, y], alvo]);
+      desenho.linhas.push({ dono, tipo: 'chamada', pts: [[x, y], alvo], doMarcador: true, sobre: l.sobre ?? null });
     } else {
       const ty = y + (l.abaixo ? 14 : -6);
-      put(`<text class="lmt" x="${n(x + 6)}" y="${n(ty)}">${l.id}</text>`);
-      desenho.textos.push({ dono, tipo: 'nome', texto: l.id, caixa: caixaTexto(x + 6, ty, l.id, 9.5) });
+      put(`<text class="lmt" x="${n(x + 6)}" y="${n(ty)}">${nome}</text>`);
+      desenho.textos.push({ dono, tipo: 'nome', texto: nome, caixa: caixaTexto(x + 6, ty, nome, 9.5) });
     }
   }
 
@@ -789,6 +794,18 @@ export function examinarDesenho(desenho) {
     const livre = [Math.min(...xs) - 10, Math.max(...xs) + 10].some((x) => partes.every((q) => minhas.includes(q) || trechoDentro(saida(x), q.pts, 1.5) <= D.INVASAO_MIN));
     const registro = { tipo: 'chamada atravessa parte', a: `chamada de ${l.dono}`, b: invadidas.join(', ') };
     if (livre || !ehNome) colisoes.push(registro); else avisos.push({ ...registro, motivo: `${l.dono} não tem saída horizontal livre para nenhum dos lados` });
+  }
+  /* A chamada de um ponto nomeado só pode cruzar a linha da camada em que o
+     ponto está (`sobre`): na lateral do carro de base, a de topoDoArcoTraseiro
+     cruzava o porta-malas e o tracejado do ombro, e a de centroDaRoda o pneu e
+     a calota, e o crítico as leu como apontando para essas linhas. Fica como
+     aviso porque pranchas mais antigas ainda têm chamadas assim; o motivo diz
+     como consertar. */
+  const camadas = desenho.linhas.filter((q) => q.tipo === 'contorno');
+  for (const c of desenho.linhas.filter((q) => q.doMarcador)) {
+    const cruzadas = [...new Set(camadas.filter((q) => q.dono !== c.dono && q.dono !== c.sobre
+      && q.pts.some((p, k) => k > 0 && segmentosSeCruzam(c.pts[0], c.pts[1], q.pts[k - 1], p))).map((q) => q.dono))];
+    if (cruzadas.length) avisos.push({ tipo: 'chamada cruza linha', a: `chamada de ${c.dono}`, b: cruzadas.join(', '), motivo: `a chamada só cruza a linha de ${c.sobre ?? 'nenhuma camada'}; mude o \`rotuloEm\` de ${c.dono} para onde o caminho até o ponto não passe por outra linha, ou encurte o nome com \`rotulo\`` });
   }
   return { colisoes, avisos };
 }
