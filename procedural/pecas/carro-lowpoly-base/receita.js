@@ -47,11 +47,23 @@ export function gerarPassos(t = TABELA) {
 /* Os cinco perfis do contrato da família, na ordem em que o contrato os motiva. */
 export const VARIANTES = [
   { nome: 'base', nota: 'o carro de base da prancha aprovada, três volumes de 4,12 m', tabela: { perfil: 'base' } },
-  { nome: 'compacto', nota: 'hatch urbano curto, de 3,4 m', tabela: { perfil: 'compacto' } },
+  { nome: 'compacto', nota: 'sedã curto, de 3,4 m', tabela: { perfil: 'compacto' } },
   { nome: 'grande', nota: 'sedã grande, de 5,2 m', tabela: { perfil: 'grande' } },
-  { nome: 'baixo', nota: 'cupê esportivo baixo, de 1,15 m de altura', tabela: { perfil: 'baixo' } },
-  { nome: 'alto', nota: 'utilitário alto, de 1,85 m de altura', tabela: { perfil: 'alto' } },
+  { nome: 'baixo', nota: 'sedã baixo, de 1,15 m de altura', tabela: { perfil: 'baixo' } },
+  { nome: 'alto', nota: 'sedã alto, de 1,85 m de altura', tabela: { perfil: 'alto' } },
 ];
+
+/* O que só esta peça sabe sobre o pacote do crítico: a imagem lateral, gerada por IA e só de caráter, mostra o lado direito do carro
+   (olha de +x, frente à esquerda); a prancha lateral aprovada olha de -x, com a frente à direita, e o carro está no referencial em mm dela; a superior tem o comprimento na horizontal e gira 90 graus
+   para olhar como a vista de cima da bancada, que tem o comprimento na vertical. */
+export const CRITICA = {
+  referencias: { 'lateral.jpg': 'direita', 'lateral.prancha.svg': 'esquerda', 'frontal.prancha.svg': 'frontal', 'superior.prancha.svg': 'superior' },
+  pranchas: {
+    'lateral.prancha.svg': { referencial: true },
+    'frontal.prancha.svg': { referencial: true },
+    'superior.prancha.svg': { girar: 90, referencial: true },
+  },
+};
 
 const receita = {
   meta: { nome: 'carro-lowpoly-base', desc: 'sedã compacto de três volumes em low poly, pela família carro-lowpoly' },
@@ -59,9 +71,10 @@ const receita = {
   MATERIAIS,
   TOPO: { origem: 'chão sob o centro do carro, y para cima, frente em +z, x para o lado' },
   VARIANTES,
+  CRITICA,
   PLANO: {
     objeto: 'sedã compacto de três volumes, genérico e sem marca, inteiro, em low poly de faces planas e arestas vivas: capô, cabine com estufa mais estreita e porta-malas curto, com quatro rodas',
-    referencias: ['referencias/lateral.jpg', 'referencias/tres-quartos.jpg'],
+    referencias: ['referencias/lateral.prancha.svg', 'referencias/frontal.prancha.svg', 'referencias/superior.prancha.svg', 'referencias/lateral.jpg', 'referencias/tres-quartos.jpg'],
     escala: { medida: 'comprimento total', milimetros: 4120 },
     familia: 'veiculo',
     familiaProcedural: 'carro-lowpoly',
