@@ -83,7 +83,9 @@ function superficieDoLado(E, y0, y1) {
   const xC = E.xCinturaDaEstufa;
   const x = (y) => Math.min(naAltura(pe, borda, y), xC);
   const linha = [[x(y0), y0]];
-  if (pe[0] > xC) {
+  /* a quebra entra quando a seção passa da planta em y0, também com o pé da seção na própria planta (sem ela, a reta de y0 ao alto
+     cortava por dentro da estufa e a janela entrava 250 mil mm³ nela) */
+  if (naAltura(pe, borda, y0) > xC) {
     const yQuebra = pe[1] + ((xC - pe[0]) * (borda[1] - pe[1])) / (borda[0] - pe[0]);
     if (yQuebra > y0 && yQuebra < y1) linha.push([xC, yQuebra]);
   }

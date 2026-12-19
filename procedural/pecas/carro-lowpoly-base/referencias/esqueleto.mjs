@@ -130,14 +130,23 @@ export const PARACHOQUE = {
 export const zDoCantoDoParaChoque = (pc) => pc.zAte - Math.sign(pc.zAte) * (pc.meiaLarguraNoFlanco - pc.meiaLargura);
 export const caixaLateralDoParaChoque = (pc) => [[pc.zDe, 0], [pc.zAte, 0], [pc.zAte, pc.yAte], [pc.zDe, pc.yAte]];
 
-/* Estufa vista de frente: a cintura a 760 do centro, a borda do teto a 650 e o alto do teto, no pico, a 580. */
-export const ESTUFA = { xCintura: 760, xBordaDoTeto: 650, yBordaLateral: 1360, xTeto: 580 };
+/* Estufa vista de frente: o pé dela a 775 do centro, em y 905, a borda do teto a 650 e o alto do teto, no pico, a 580. O pé
+   da estufa é a mesma medida na frontal, na traseira e na de cima (a cintura da planta): era 760 na de cima e 775 na
+   frontal, e a interseção das vistas resolvia os 15 mm com uma prateleira e uma parede na carroceria (2026-12-19). */
+export const ESTUFA = { xCintura: 775, yPe: 905, xBordaDoTeto: 650, yBordaLateral: 1360, xTeto: 580 };
 
 /* Meia silhueta de frente (x > 0), que a frontal e a traseira projetam igual: o corpo de baixo, da soleira à cintura,
    com a lataria reta em x 825 entre y 330 e 800 e o chanfro do ombro da cintura; e a estufa, que afunila até o teto. */
+const PE_DA_ESTUFA = [ESTUFA.xCintura, ESTUFA.yPe];
 export const MEIA_SILHUETA_DE_FRENTE = {
-  corpoDeBaixo: [[790, M.alturaDaSoleira], [meiaLargura, 330], [meiaLargura, 800], [800, 880], [775, 905]],
-  estufa: [[775, 905], [ESTUFA.xBordaDoTeto, ESTUFA.yBordaLateral], [ESTUFA.xTeto, M.altura]],
+  corpoDeBaixo: [[790, M.alturaDaSoleira], [meiaLargura, 330], [meiaLargura, 800], [800, 880], PE_DA_ESTUFA],
+  estufa: [PE_DA_ESTUFA, [ESTUFA.xBordaDoTeto, ESTUFA.yBordaLateral], [ESTUFA.xTeto, M.altura]],
+};
+
+/* a meia largura da estufa de frente na altura y, pela reta do pé à borda lateral do teto */
+export const xDaEstufaEm = (y) => {
+  const [[x0, y0], [x1, y1]] = MEIA_SILHUETA_DE_FRENTE.estufa;
+  return x0 + ((x1 - x0) * (y - y0)) / (y1 - y0);
 };
 
 /* A quebra do capô (o vinco), entre o nariz e a base do para-brisa: a queda do pé do para-brisa ao vinco é a da imagem

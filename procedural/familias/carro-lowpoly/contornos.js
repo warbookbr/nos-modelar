@@ -101,10 +101,6 @@ const SECAO = Object.freeze({
   ],
 });
 
-/* A planta da estufa, colhida da folha de cima: a cintura, base da estufa, vai do pé do para-brisa ao pé do vidro traseiro na
-   meia largura de 760, entre a borda lateral do teto (650) e a lataria (825). */
-const PLANTA_DA_ESTUFA = Object.freeze({ xCintura: ['xBordaDoTeto', 'meiaLargura', 0.628571] });
-
 /* O vão das portas acima da cintura, na lateral, colhido da folha lateral: a borda de fora das portas, de onde as janelas
    saem por deslocamento de `molduraDaJanela`. A coluna B, emenda das duas portas, vai em z do pé do para-brisa ao pé do vidro
    traseiro; as alturas vão da cintura à borda do teto. Cada ponto da frente e de trás é dado pela altura e pela fração `t` do
@@ -381,8 +377,10 @@ export function esqueletoDaFamilia(parametros) {
     faceT,
     zCantoD: A.zFrente - (A.meiaLargura - faceF) / tanChanfro(FRENTE.planta.chanfroGraus),
     zCantoT: A.zTras + (A.meiaLargura - faceT) / tanChanfro(traseira.planta.chanfroGraus),
-    /* a planta da estufa na cintura: a meia largura entre a borda do teto e a lataria, colhida da folha de cima */
-    xCinturaDaEstufa: coordenada(A, PLANTA_DA_ESTUFA.xCintura),
+    /* a planta da estufa na cintura (do pé do para-brisa ao pé do vidro traseiro): a meia largura do pé da estufa na seção, o último
+       ponto do corpo de baixo. Era uma fração própria, colhida da folha de cima (760), 15 mm dentro do pé da seção (775), e a
+       interseção resolvia a diferença com uma prateleira, uma parede e dois degraus na carroceria (2026-12-19) */
+    xCinturaDaEstufa: estufa[0][0],
   };
 }
 

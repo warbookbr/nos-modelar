@@ -172,11 +172,11 @@
       },
       "cintura": {
         "vista": "planta",
-        "comprimento": 7580,
+        "comprimento": 7640,
         "retidao": 0.884,
         "concentracao": 0.08,
         "inversoes": 0,
-        "raioMin": 1366
+        "raioMin": 1374
       },
       "pneuDianteiroEsq": {
         "vista": "planta",

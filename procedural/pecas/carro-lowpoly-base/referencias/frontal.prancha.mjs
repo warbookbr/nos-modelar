@@ -13,7 +13,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { examinarDesenho, imprimirRelatorio, prancha } from '../../../../tools/modelar/prancha/prancha.mjs';
 import {
-  ESTUFA, M, MEIA_SILHUETA_DE_FRENTE as S, P, PARACHOQUE, VIDROS, espelharX, meiaBitola, meiaLargura, mil, xPneuDentro, xPneuFora, zFrente, zTras,
+  M, MEIA_SILHUETA_DE_FRENTE as S, P, PARACHOQUE, VIDROS, espelharX, xDaEstufaEm, meiaBitola, meiaLargura, mil, xPneuDentro, xPneuFora, zFrente, zTras,
 } from './esqueleto.mjs';
 
 export { M };
@@ -51,7 +51,7 @@ export const ESPEC = {
       { id: 'carater', tipo: 'referencia-raster-derivada', evidencia: 'referencias/tres-quartos.jpg, gerada por IA: afunilamento da estufa e chanfro da cintura, como caráter; não dá medida' },
     ],
     incertezas: [
-      { id: 'estufa', sobre: 'larguras da estufa (760 na cintura, 650 na borda do teto, 580 no alto)', fonte: 'carater', efeito: 'diagnostico', motivo: 'lidas a olho na imagem de três quartos, que tem perspectiva' },
+      { id: 'estufa', sobre: 'larguras da estufa (775 no pé, na cintura, 650 na borda do teto, 580 no alto)', fonte: 'carater', efeito: 'diagnostico', motivo: 'lidas a olho na imagem de três quartos, que tem perspectiva' },
       { id: 'pneu', sobre: 'largura do pneu 205 e recuo da roda 20', fonte: 'tabela', efeito: 'diagnostico', motivo: 'padrões da revisão do motor; a pessoa não os fixou' },
     ],
   },
@@ -71,7 +71,8 @@ export const ESPEC = {
     { vista: 'frontal', classe: 'painel', nome: 'quinaDoParaChoqueDianteiroEsq', tipo: 'poli', pts: [[pc.meiaLargura, pc.yDe], [pc.meiaLargura, pc.yAte]] },
     { vista: 'frontal', classe: 'painel', nome: 'quinaDoParaChoqueDianteiroDir', tipo: 'poli', pts: [[-pc.meiaLargura, pc.yDe], [-pc.meiaLargura, pc.yAte]] },
     /* 4. caráter */
-    { vista: 'frontal', classe: 'carater', nome: 'cintura', tipo: 'poli', pts: [[-ESTUFA.xCintura, M.alturaDaCintura], [ESTUFA.xCintura, M.alturaDaCintura]], esperado: { inversoesMax: 0 } },
+    /* a cintura de frente vai até a estufa na altura dela, 5 mm acima do pé (775 em 905), 1 mm para dentro do contorno */
+    { vista: 'frontal', classe: 'carater', nome: 'cintura', tipo: 'poli', pts: [[1 - xDaEstufaEm(M.alturaDaCintura), M.alturaDaCintura], [xDaEstufaEm(M.alturaDaCintura) - 1, M.alturaDaCintura]], esperado: { inversoesMax: 0 } },
     /* rodas */
     { vista: 'frontal', classe: 'roda', nome: 'pneuDianteiroEsq', tipo: 'poli', pts: pneu(1), foraDoContorno: true, motivoForaDoContorno: motivoRoda },
     { vista: 'frontal', classe: 'roda', nome: 'pneuDianteiroDir', tipo: 'poli', pts: pneu(-1), foraDoContorno: true, motivoForaDoContorno: motivoRoda },

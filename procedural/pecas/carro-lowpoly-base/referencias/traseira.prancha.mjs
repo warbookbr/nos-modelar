@@ -50,7 +50,7 @@ export const ESPEC = {
       { id: 'carater', tipo: 'referencia-raster-derivada', evidencia: 'referencias/lateral.jpg e tres-quartos.jpg, geradas por IA: alturas da tampa e do para-choque traseiro e afunilamento da estufa, como caráter' },
     ],
     incertezas: [
-      { id: 'estufa', sobre: 'larguras da estufa (760 na cintura, 650 na borda do teto, 580 no alto)', fonte: 'carater', efeito: 'diagnostico', motivo: 'lidas a olho na imagem de três quartos, que tem perspectiva' },
+      { id: 'estufa', sobre: 'larguras da estufa (775 no pé, na cintura, 650 na borda do teto, 580 no alto)', fonte: 'carater', efeito: 'diagnostico', motivo: 'lidas a olho na imagem de três quartos, que tem perspectiva' },
       { id: 'pneu', sobre: 'largura do pneu 205 e recuo da roda 20', fonte: 'tabela', efeito: 'diagnostico', motivo: 'padrões da revisão do motor; a pessoa não os fixou' },
     ],
   },

@@ -256,9 +256,11 @@ describe('a caixa de roda do carro low poly', () => {
         expect(volumeComum(carroceria, roda), `${perfil} ${nome}`).toBe(0);
         roda.delete();
       }
-      /* as caixas ficam dentro do resto na frente e na planta: a sombra com elas é a mesma */
-      expect(s.carroceria.projecoesComAsInternas.frente, perfil).toEqual(s.carroceria.projecoes.frente);
-      expect(s.carroceria.projecoesComAsInternas.planta, perfil).toEqual(s.carroceria.projecoes.planta);
+      /* as caixas ficam dentro do resto na frente e na planta: a sombra com elas é a mesma, a menos do arredondamento de float32
+         da união (0,0001 mm) */
+      const r2 = (aneis) => aneis.map((anel) => anel.map((q) => q.map((v) => Math.round(v * 100) / 100)));
+      expect(r2(s.carroceria.projecoesComAsInternas.frente), perfil).toEqual(r2(s.carroceria.projecoes.frente));
+      expect(r2(s.carroceria.projecoesComAsInternas.planta), perfil).toEqual(r2(s.carroceria.projecoes.planta));
       carroceria.delete();
     });
   }
