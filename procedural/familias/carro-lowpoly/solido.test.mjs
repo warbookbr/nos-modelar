@@ -6,8 +6,9 @@
    reprova, pelo nome, o trecho da folha ou a linha de dentro que ele governa, também entre os vértices.
  * ---
  * defeito: carroceria da família afastada da prancha aprovada, para-brisa, vidro traseiro ou teto longe das linhas de dentro,
- *   união das camadas aberta, roda fora do centro do esqueleto, orçamento de triângulos furado, malha não determinística ou
- *   contrato fora da ficha do motor
+ *   união das camadas aberta, roda fora do centro do esqueleto, orçamento de triângulos furado, malha não determinística,
+ *   contrato fora da ficha do motor, arco da roda recortado na largura inteira (o fundo aparece pelo arco) ou pneu que cruza
+ *   a carroceria
  * escopo: [procedural/familias/carro-lowpoly/camadas.js, procedural/familias/carro-lowpoly/solido.js, procedural/familias/carro-lowpoly/contornos.js, procedural/familias/carro-lowpoly/contrato.js, procedural/familias/carro-lowpoly/familia.json, procedural/familias/carro-lowpoly/index.js]
  * camada: rapido
  * teto: 10
@@ -20,6 +21,9 @@ import { ErroChamadaDeFamilia } from '../../../src/autoria/chamar-familia.js';
 import { LIMITES } from '../../../tools/modelar/prancha/prancha-contra-contornos.mjs';
 import { parametrosDoCarroDeBase } from '../../pecas/carro-lowpoly-base/referencias/contornos-da-familia.mjs';
 import { linhasDeDentro, sombraContraAsFolhas } from '../../pecas/carro-lowpoly-base/referencias/conferencia-do-solido.mjs';
+import { manifoldCarregada } from '../../nucleo/manifold.js';
+import { solidoPelasVistas, sombrasNasVistas } from '../../nucleo/lacos-pelas-vistas.js';
+import { INTERNAS, camadasDaFamilia, folgaDaCaixa, xDentroDoPneu } from './camadas.js';
 import { ESCOLHAS, PARAMETROS } from './contornos.js';
 import { CONTRATO_LIDO, carroLowpoly, parametrosDoCarro } from './index.js';
 
@@ -90,8 +94,8 @@ describe('contrato da família carro-lowpoly', () => {
 describe('sólido do carro de base em camadas', () => {
   const s = carroLowpoly();
 
-  it('une o corpo de baixo e a estufa, partida em miolo e placa, numa carroceria fechada, com as rodas, em até 1.500 triângulos', () => {
-    expect(Object.keys(s.camadas)).toEqual(['corpoDeBaixo', 'estufa.miolo', 'estufa.placa']);
+  it('une o corpo de baixo com as duas caixas de roda e a estufa, partida em miolo e placa, numa carroceria fechada, com as rodas, em até 1.500 triângulos', () => {
+    expect(Object.keys(s.camadas)).toEqual(['corpoDeBaixo', 'corpoDeBaixo.caixaDianteira', 'corpoDeBaixo.caixaTraseira', 'estufa.miolo', 'estufa.placa']);
     for (const c of Object.values(s.camadas)) expect(c.fechado).toBe(true);
     expect(s.carroceria.fechado).toBe(true);
     expect(s.carroceria.arestasAbertas).toBe(0);
@@ -199,5 +203,85 @@ describe('sólido do carro de base em camadas', () => {
     /* o canto do chanfro recua no flanco, e os lados encurtam com ele; a traseira fica */
     expect(fora(planta.superior)).toEqual(['frente', 'ladoDir', 'ladoEsq']);
     expect(planta.lateral.ok).toBe(true);
+  });
+});
+
+/* A caixa de roda: o arco recorta só da lataria até a parede, a `folgaDaCaixa` da face de dentro do pneu, e o meio do carro fica
+   cheio. Mede-se pela fatia do meio (|x| até a parede menos 1 mm), projetada de lado: o ponto entre o alto do pneu e o alto do
+   arco fica dentro dela, e fora da sombra da borda de fora, onde o arco aparece. O pneu não cruza a carroceria (volume da
+   interseção nulo). Defeitos plantados: o carro sem as caixas (o arco na largura inteira, como antes de 2026-12-19) e a roda
+   empurrada para dentro além da folga. */
+describe('a caixa de roda do carro low poly', () => {
+  const wasm = manifoldCarregada();
+  const manifold = (c) => new wasm.Manifold(new wasm.Mesh({ numProp: 3, vertProperties: Float32Array.from(c.vertices.flat()), triVerts: Uint32Array.from(c.triangulos.flat()) }));
+  const dentro = ([px, py], anel) => {
+    let d = false;
+    for (let i = 0, j = anel.length - 1; i < anel.length; j = i, i += 1) {
+      const [[xi, yi], [xj, yj]] = [anel[i], anel[j]];
+      if ((yi > py) !== (yj > py) && px < ((xj - xi) * (py - yi)) / (yj - yi) + xi) d = !d;
+    }
+    return d;
+  };
+  const naSombra = (p, aneis) => aneis.filter((anel) => dentro(p, anel)).length % 2 === 1;
+  /* a sombra de lado da fatia |x| <= meia de um sólido, em [z, y] */
+  const ladoDaFatia = (m, meia) => {
+    const fatia = wasm.Manifold.cube([2 * meia, 1e4, 1e4], true);
+    const corte = wasm.Manifold.intersection(m, fatia);
+    const sombra = sombrasNasVistas(corte).lado;
+    fatia.delete(); corte.delete();
+    return sombra;
+  };
+  const volumeComum = (a, b) => { const i = wasm.Manifold.intersection(a, b); const v = i.volume(); i.delete(); return v; };
+  /* os pontos entre o alto do pneu e o alto do arco, em cada eixo */
+  const vaos = ({ A }) => [A.zD, A.zT].map((z) => [z, 2 * A.R + (A.raioDoArco - A.R) / 2]);
+
+  for (const perfil of Object.keys(CONTRATO_LIDO.perfis)) {
+    it(`no perfil ${perfil}, o meio do carro fica cheio, o arco aparece pela borda de fora e o pneu não cruza a carroceria`, () => {
+      const P = parametrosDoCarro({ perfil });
+      const s = carroLowpoly({ perfil });
+      const { A } = s.esqueleto;
+      const xParede = xDentroDoPneu(A, P) - folgaDaCaixa(A);
+      expect(folgaDaCaixa(A), perfil).toBeGreaterThan(0);
+      const paredes = s.carroceria.faces.filter((f) => f.nomes.some((n) => n.includes('paredeDaCaixa')));
+      expect(paredes.length, perfil).toBe(4);
+      for (const f of paredes) for (const t of f.triangulos) for (const k of s.carroceria.triangulos[t]) expect(Math.abs(s.carroceria.vertices[k][0])).toBeCloseTo(xParede, 3);
+      const carroceria = manifold(s.carroceria);
+      const meio = ladoDaFatia(carroceria, xParede - 1);
+      for (const p of vaos(s.esqueleto)) {
+        expect(naSombra(p, meio), `${perfil} meio em ${p}`).toBe(true);
+        expect(naSombra(p, s.carroceria.projecoes.lado), `${perfil} borda de fora em ${p}`).toBe(false);
+      }
+      for (const [nome, r] of Object.entries(s.rodas)) {
+        const roda = manifold(r);
+        expect(volumeComum(carroceria, roda), `${perfil} ${nome}`).toBe(0);
+        roda.delete();
+      }
+      /* as caixas ficam dentro do resto na frente e na planta: a sombra com elas é a mesma */
+      expect(s.carroceria.projecoesComAsInternas.frente, perfil).toEqual(s.carroceria.projecoes.frente);
+      expect(s.carroceria.projecoesComAsInternas.planta, perfil).toEqual(s.carroceria.projecoes.planta);
+      carroceria.delete();
+    });
+  }
+
+  it('acusa o defeito plantado: sem as caixas o fundo aparece pelo arco, e a roda empurrada além da folga cruza a carroceria', () => {
+    const P = parametrosDoCarro({});
+    const { camadas } = camadasDaFamilia(P);
+    const s = carroLowpoly();
+    const { A } = s.esqueleto;
+    const xParede = xDentroDoPneu(A, P) - folgaDaCaixa(A);
+    const partes = Object.entries(camadas).filter(([nome]) => !INTERNAS.includes(nome)).map(([, v]) => manifold(solidoPelasVistas(v)));
+    const semCaixas = wasm.Manifold.union(partes);
+    for (const m of partes) m.delete();
+    const meio = ladoDaFatia(semCaixas, xParede - 1);
+    for (const p of vaos(s.esqueleto)) expect(naSombra(p, meio), `${p}`).toBe(false);
+    semCaixas.delete();
+    const carroceria = manifold(s.carroceria);
+    const roda = s.rodas.dianteiraEsq;
+    const empurrada = manifold({ vertices: roda.vertices.map(([x, y, z]) => [x - folgaDaCaixa(A) - 10, y, z]), triangulos: roda.triangulos });
+    expect(volumeComum(carroceria, empurrada)).toBeGreaterThan(0);
+    /* dentro da folga, a roda empurrada até 1 mm da parede não cruza */
+    const rente = manifold({ vertices: roda.vertices.map(([x, y, z]) => [x - folgaDaCaixa(A) + 1, y, z]), triangulos: roda.triangulos });
+    expect(volumeComum(carroceria, rente)).toBe(0);
+    for (const m of [carroceria, empurrada, rente]) m.delete();
   });
 });

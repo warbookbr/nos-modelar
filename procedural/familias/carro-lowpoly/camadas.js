@@ -17,6 +17,11 @@
    sai então cortada, em cada um dos quatro cantos, pelo plano dos três pontos em que as arestas do canto chegam: o canto do
    vidro na borda do teto, a borda lateral do teto na mesma estação e o canto da face central (os `cortes` do ajudante). A
    face nova leva o nome `corte.cantoDoTeto<Dianteiro|Traseiro><Esq|Dir>`.
+   - caixas de roda: o corpo de baixo tem o arco recortado na largura inteira, e cada eixo ganha uma caixa que enche o arco
+     no meio do carro: a interseção do arco (os vértices empurrados para fora, para dentro da lataria, e a corda entre as pontas
+     dele), da largura até a parede da caixa e de uma planta que passa das pontas. O arco então só recorta da lataria até a
+     parede, que fica a `folgaDaCaixa` da face de dentro do pneu; a folga é a mesma do arco (`raioDoArco - R`), declarada pelo
+     parâmetro `folgaDoArco`. As caixas são camadas de dentro (`internas`): a sombra do lado é a da borda de fora, sem elas.
    - roda: o prisma de `ladosDoPneu` lados, com um vértice no chão, do lado de dentro ao de fora do pneu, posto no centro de
      cada roda do esqueleto.
 
@@ -47,10 +52,20 @@ function cantosDoTeto(E, bordaLateral, alto) {
   }));
 }
 
-/** As vistas das interseções de cada camada e das quatro rodas, com o esqueleto de onde saíram. */
+/* quanto o arco da caixa de roda entra na lataria, em mm, medido do centro da roda para fora */
+export const SOBREPOSICAO_DA_CAIXA = 5;
+/* as camadas de dentro: enchem o meio do carro e não entram na sombra, que é a da borda de fora */
+export const INTERNAS = Object.freeze(['corpoDeBaixo.caixaDianteira', 'corpoDeBaixo.caixaTraseira']);
+/** O x da face de dentro do pneu do lado esquerdo, em mm. */
+export const xDentroDoPneu = (A, p) => A.meiaLargura - p.recuoDaRoda - p.larguraPneu * 2 * A.R;
+/** A folga da face de dentro do pneu à parede da caixa de roda: a mesma do arco, em mm. */
+export const folgaDaCaixa = (A) => A.raioDoArco - A.R;
+
+/** As vistas das interseções de cada camada e das quatro rodas, com o esqueleto de onde saíram, e as camadas de dentro. */
 export function camadasDaFamilia(parametros) {
   const E = esqueletoDaFamilia(parametros);
   const { A, p, basePB, baseTampa, bordaD, bordaT, arcoD, arcoT, linhaFrente, linhaTraseira, corpo, estufa } = E;
+  const R = A.R;
 
   /* ---- corpo de baixo */
   const yTopoDoCorpo = corpo.at(-1)[1];
@@ -162,13 +177,61 @@ export function camadasDaFamilia(parametros) {
     cortes: cantosDoTeto(E, bordaLateral, alto),
   };
 
+  /* ---- caixas de roda, uma por eixo: a parede a `folgaDaCaixa` da face de dentro do pneu, e o arco, de vértices empurrados
+     `SOBREPOSICAO_DA_CAIXA` para fora do centro da roda (as pontas ficam), para a caixa entrar na lataria em volume, sem face
+     coincidente com a do arco. A frente e a planta passam 1 mm do que o lado corta, para só a parede sair delas. */
+  const xParede = xDentroDoPneu(A, p) - folgaDaCaixa(A);
+  const caixa = (arco, zc, eixo) => {
+    const empurrado = arco.map(([z, y], k) => {
+      if (k === 0 || k === arco.length - 1) return [z, y];
+      const [dz, dy] = [z - zc, y - R];
+      const d = Math.hypot(dz, dy);
+      return [z + (dz / d) * SOBREPOSICAO_DA_CAIXA, y + (dy / d) * SOBREPOSICAO_DA_CAIXA];
+    });
+    const zs = empurrado.map(([z]) => z);
+    const [zMin, zMax] = [Math.min(...zs) - 1, Math.max(...zs) + 1];
+    const yAlto = Math.max(...empurrado.map(([, y]) => y)) + 1;
+    /* a seção da caixa é a do corpo de baixo até a parede: o fundo do corpo (a corda do arco pode descer abaixo dele, e o
+       corpo de baixo também é cortado ali pela seção), o pé da lateral do corpo, quando a parede passa da largura do fundo, e
+       a parede reta até acima do arco */
+    const [c0] = corpo;
+    let pe = [];
+    if (xParede > c0[0]) {
+      const k = corpo.findIndex((ponto, i) => i > 0 && ponto[0] >= xParede);
+      const [a, b] = [corpo[k - 1], corpo[k]];
+      const t = (xParede - a[0]) / (b[0] - a[0]);
+      pe = [...corpo.slice(0, k), [xParede, a[1] + t * (b[1] - a[1])]];
+    }
+    const yPe = pe.length ? pe.at(-1)[1] : c0[1];
+    const fundoDaSecao = pe.length ? [[-c0[0], c0[1]], c0] : [[-xParede, c0[1]], [xParede, c0[1]]];
+    return {
+      lado: { trechos: { [`fundoDaCaixa${eixo}`]: [arco[0], arco.at(-1)], [`arcoDaCaixa${eixo}`]: [...empurrado].reverse() } },
+      frente: {
+        trechos: {
+          [`baixoDaCaixa${eixo}`]: fundoDaSecao,
+          ...(pe.length ? { [`peDaCaixa${eixo}Esq`]: pe } : {}),
+          [`paredeDaCaixa${eixo}Esq`]: [[xParede, yPe], [xParede, yAlto]],
+          [`altoDaCaixa${eixo}`]: [[xParede, yAlto], [-xParede, yAlto]],
+          [`paredeDaCaixa${eixo}Dir`]: [[-xParede, yAlto], [-xParede, yPe]],
+          ...(pe.length ? { [`peDaCaixa${eixo}Dir`]: espelhoInverso(pe) } : {}),
+        },
+      },
+      planta: {
+        trechos: {
+          [`trasDaCaixa${eixo}`]: [[-xParede - 1, zMin], [xParede + 1, zMin]],
+          [`ladoDaCaixa${eixo}Esq`]: [[xParede + 1, zMin], [xParede + 1, zMax]],
+          [`frenteDaCaixa${eixo}`]: [[xParede + 1, zMax], [-xParede - 1, zMax]],
+          [`ladoDaCaixa${eixo}Dir`]: [[-xParede - 1, zMax], [-xParede - 1, zMin]],
+        },
+      },
+    };
+  };
+
   /* ---- rodas: o prisma do pneu em x, com o polígono de lado inscrito no círculo do pneu e um vértice no chão. A frente e
      a planta passam 1 mm do polígono, para só as faces de dentro e de fora do pneu saírem delas. */
   const n = p.ladosDoPneu;
-  const R = A.R;
-  const larguraDoPneu = p.larguraPneu * 2 * R;
   const xFora = ML - p.recuoDaRoda;
-  const xDentro = xFora - larguraDoPneu;
+  const xDentro = xDentroDoPneu(A, p);
   const roda = (zc, lado) => {
     const poligono = Array.from({ length: n }, (_, i) => {
       const a = -Math.PI / 2 + (2 * Math.PI * i) / n;
@@ -191,5 +254,13 @@ export function camadasDaFamilia(parametros) {
     traseiraDir: roda(A.zT, -1),
   };
 
-  return { esqueleto: E, camadas: { corpoDeBaixo, 'estufa.miolo': miolo, 'estufa.placa': placa }, rodas };
+  return {
+    esqueleto: E,
+    camadas: {
+      corpoDeBaixo, 'corpoDeBaixo.caixaDianteira': caixa(arcoD, A.zD, 'Dianteira'), 'corpoDeBaixo.caixaTraseira': caixa(arcoT, A.zT, 'Traseira'),
+      'estufa.miolo': miolo, 'estufa.placa': placa,
+    },
+    internas: INTERNAS,
+    rodas,
+  };
 }
