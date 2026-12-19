@@ -68,27 +68,27 @@
       },
       "paraBrisa": {
         "vista": "planta",
-        "comprimento": 3615.13,
+        "comprimento": 3754.86,
         "retidao": 0.879,
         "concentracao": 0.08,
         "inversoes": 0,
-        "raioMin": 703
+        "raioMin": 715
       },
       "vidroTraseiro": {
         "vista": "planta",
-        "comprimento": 3352.2,
+        "comprimento": 3475.48,
         "retidao": 0.879,
         "concentracao": 0.08,
         "inversoes": 0,
-        "raioMin": 682
+        "raioMin": 688
       },
       "teto": {
         "vista": "planta",
-        "comprimento": 5376,
+        "comprimento": 5044,
         "retidao": 0.884,
         "concentracao": 0.08,
         "inversoes": 0,
-        "raioMin": 951
+        "raioMin": 892
       },
       "arestaDoPico": {
         "vista": "planta",
@@ -116,11 +116,11 @@
       },
       "cintura": {
         "vista": "planta",
-        "comprimento": 7820,
+        "comprimento": 7580,
         "retidao": 0.884,
         "concentracao": 0.08,
         "inversoes": 0,
-        "raioMin": 1416
+        "raioMin": 1366
       },
       "pneuDianteiroEsq": {
         "vista": "planta",
@@ -204,10 +204,6 @@
         "sobre": "paraBrisa",
         "desvio": 0
       },
-      "topoPB": {
-        "sobre": "paraBrisa",
-        "desvio": 0
-      },
       "bordaDoTetoDianteira": {
         "sobre": "teto",
         "desvio": 0
@@ -218,10 +214,6 @@
       },
       "bordaDoTetoTraseira": {
         "sobre": "teto",
-        "desvio": 0
-      },
-      "topoTras": {
-        "sobre": "vidroTraseiro",
         "desvio": 0
       },
       "baseTampa": {

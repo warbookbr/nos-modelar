@@ -68,19 +68,11 @@
       },
       "paraBrisa": {
         "vista": "frontal",
-        "comprimento": 3394.33,
+        "comprimento": 3501.49,
         "retidao": 0.879,
         "concentracao": 0.08,
         "inversoes": 0,
-        "raioMin": 691
-      },
-      "bordaDoTetoDianteira": {
-        "vista": "frontal",
-        "comprimento": 1220,
-        "retidao": 1,
-        "concentracao": 0,
-        "inversoes": 0,
-        "raioMin": null
+        "raioMin": 696
       },
       "bordaDoNariz": {
         "vista": "frontal",
@@ -129,10 +121,6 @@
         "desvio": 0
       },
       "bordaDoTetoDianteira": {
-        "sobre": "bordaDoTetoDianteira",
-        "desvio": 0
-      },
-      "topoPB": {
         "sobre": "paraBrisa",
         "desvio": 0
       },

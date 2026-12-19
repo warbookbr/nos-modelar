@@ -28,11 +28,11 @@ const BASE = join(AQUI, 'lateral.prancha');
 
 const ySoleira = M.alturaDaSoleira;
 const yArcoFrente = 240; // ponta da frente do arco dianteiro: o fundo do balanço dianteiro (imagem)
-const yArcoTras = 250; // ponta de trás do arco traseiro: o fundo do balanço traseiro (imagem)
+const yArcoTras = 285; // ponta de trás do arco traseiro, na altura do fundo do balanço traseiro, que segue reto até o para-choque (pessoa, 2026-12-19: "quero reto")
 const pc = PARACHOQUE;
 const yCintura = M.alturaDaCintura;
 /* a tampa do porta-malas desce do pé do vidro traseiro numa face curta antes do plano da tampa (imagem) */
-const QUEBRA_DA_TAMPA = [atras(-1460), 962];
+const QUEBRA_DA_TAMPA = [naFrente(-1460), 962]; // presa ao pé do vidro traseiro, na cabine
 /* os arcos primeiro: as pontas deles são as pontas dos trechos vizinhos, sem recalcular (o arredondamento abria um par
    de trechos quase coincidentes, que o motor acusou como auto-interseção) */
 const ARCO_D = arco(zD, M.raioDoArco, ySoleira, yArcoFrente);
@@ -72,9 +72,9 @@ export const ESPEC = {
     /* 1. silhueta. Em `frente` e `traseira` cada para-choque, bloco que sai da lataria, soma duas trocas de giro, e o
        queixo e o chanfro de cima mais uma cada: o esperado conta essas e nenhuma outra. */
     { vista: 'lateral', contorno: true, nome: 'frente', tipo: 'poli', pts: [ARCO_D.at(-1), [naFrente(1830), 262], [pc.dianteiro.zLataria, pc.dianteiro.yDe], [zFrente, pc.dianteiro.yDe], [zFrente, pc.dianteiro.yAte], [pc.dianteiro.zLataria, pc.dianteiro.yAte], P.nariz, QUEBRA_DO_CAPO, P.basePB], esperado: { inversoesMax: 4 } },
-    { vista: 'lateral', contorno: true, nome: 'paraBrisa', tipo: 'poli', pts: [P.basePB, P.topoPB], esperado: { inversoesMax: 0 } },
-    { vista: 'lateral', contorno: true, nome: 'teto', tipo: 'poli', pts: [P.topoPB, P.bordaDoTetoDianteira, P.pico, P.bordaDoTetoTraseira, P.topoTras], esperado: { inversoesMax: 0 } },
-    { vista: 'lateral', contorno: true, nome: 'traseira', tipo: 'poli', pts: [P.topoTras, P.baseTampa, QUEBRA_DA_TAMPA, P.cauda, [pc.traseiro.zLataria, 810], [pc.traseiro.zLataria, pc.traseiro.yAte], [zTras, pc.traseiro.yAte], [zTras, pc.traseiro.yDe], [pc.traseiro.zLataria, pc.traseiro.yDe], [atras(-1950), 285], [atras(-1760), 285], ARCO_T[0]], esperado: { inversoesMax: 6 } },
+    { vista: 'lateral', contorno: true, nome: 'paraBrisa', tipo: 'poli', pts: [P.basePB, P.bordaDoTetoDianteira], esperado: { inversoesMax: 0 } },
+    { vista: 'lateral', contorno: true, nome: 'teto', tipo: 'poli', pts: [P.bordaDoTetoDianteira, P.pico, P.bordaDoTetoTraseira], esperado: { inversoesMax: 0 } },
+    { vista: 'lateral', contorno: true, nome: 'traseira', tipo: 'poli', pts: [P.bordaDoTetoTraseira, P.baseTampa, QUEBRA_DA_TAMPA, P.cauda, [pc.traseiro.zLataria, 810], [pc.traseiro.zLataria, pc.traseiro.yAte], [zTras, pc.traseiro.yAte], [zTras, pc.traseiro.yDe], [pc.traseiro.zLataria, pc.traseiro.yDe], [atras(-1950), yArcoTras], ARCO_T[0]], esperado: { inversoesMax: 5 } },
     { vista: 'lateral', contorno: true, nome: 'arcoTraseiro', tipo: 'poli', pts: ARCO_T },
     { vista: 'lateral', contorno: true, nome: 'soleira', tipo: 'poli', pts: [ARCO_T.at(-1), ARCO_D[0]], esperado: { inversoesMax: 0 } },
     { vista: 'lateral', contorno: true, nome: 'arcoDianteiro', tipo: 'poli', pts: ARCO_D },
@@ -104,11 +104,9 @@ export const ESPEC = {
     { id: 'pontaDianteira', vista: 'lateral', em: P.pontaDianteira, sobre: 'frente', rotuloEm: [1950, 330] },
     { id: 'nariz', vista: 'lateral', em: P.nariz, sobre: 'frente', rotuloEm: [1900, 870] },
     { id: 'basePB', vista: 'lateral', em: P.basePB, sobre: 'paraBrisa', rotuloEm: [980, 1000] },
-    { id: 'topoPB', vista: 'lateral', em: P.topoPB, sobre: 'paraBrisa', rotuloEm: [560, 1400] },
     { id: 'bordaDoTetoDianteira', vista: 'lateral', em: P.bordaDoTetoDianteira, sobre: 'teto', rotuloEm: [420, 1500] },
     { id: 'pico', vista: 'lateral', em: P.pico, sobre: 'teto', rotuloEm: [-280, 1500] },
     { id: 'bordaDoTetoTraseira', vista: 'lateral', em: P.bordaDoTetoTraseira, sobre: 'teto', rotuloEm: [-930, 1500], rotuloAncora: 'end' },
-    { id: 'topoTras', vista: 'lateral', em: P.topoTras, sobre: 'traseira', rotuloEm: [-1150, 1400], rotuloAncora: 'end' },
     { id: 'baseTampa', vista: 'lateral', em: P.baseTampa, sobre: 'traseira', rotuloEm: [-1700, 1130] },
     { id: 'cauda', vista: 'lateral', em: P.cauda, sobre: 'traseira', rotuloEm: [-2200, 1010] },
     { id: 'pontaTraseira', vista: 'lateral', em: P.pontaTraseira, sobre: 'traseira', rotuloEm: [zTras - 60, 330], rotuloAncora: 'end' },
@@ -139,7 +137,7 @@ export const ESPEC = {
     ],
     notas: [
       `Calibração: ${M.balancoTraseiro} + ${M.entreEixos} + ${M.balancoDianteiro} = ${M.comprimento}; pneu ${M.diametroPneu}, arco de raio ${M.raioDoArco}, soleira ${M.alturaDaSoleira}, cintura ${yCintura}.`,
-      `Teto em duas faces entre as abas: bordas em ${M.altura - M.picoDoTeto} e pico em ${M.altura} no meio da cabine (z ${P.pico[0]}); rampas até ${P.topoPB[1]}; para-brisa a ${M.inclinacaoDoParaBrisa}° do chão.`,
+      `Teto em duas faces entre os vidros, que sobem direto até as bordas em ${M.altura - M.picoDoTeto}; pico em ${M.altura} no meio da cabine (z ${P.pico[0]}); para-brisa a ${M.inclinacaoDoParaBrisa}° do chão.`,
     ],
   },
 };

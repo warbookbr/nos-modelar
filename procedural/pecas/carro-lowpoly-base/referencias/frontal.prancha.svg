@@ -28,8 +28,7 @@
 <path class="contorno" d="M 604.5 508.5 L 615 477 L 615 336 L 607.5 312 L 600 304.5"/>
 <path class="contorno" d="M 600 304.5 L 562.5 168 L 541.5 150 L 193.5 150 L 172.5 168 L 135 304.5"/>
 <path class="contorno" d="M 135 304.5 L 127.5 312 L 120 336 L 120 477 L 130.5 508.5"/>
-<path class="vidro" d="M 160.5 297 L 574.5 297 L 544.5 175.5 L 190.5 175.5 L 160.5 297"/>
-<path class="painel" d="M 184.5 159 L 550.5 159"/>
+<path class="vidro" d="M 160.5 297 L 574.5 297 L 544.5 159 L 190.5 159 L 160.5 297"/>
 <path class="painel" d="M 138 352.5 L 597 352.5"/>
 <path class="painel" d="M 139.5 456 L 595.5 456 L 595.5 417 L 139.5 417 L 139.5 456"/>
 <path class="carater" d="M 139.5 303 L 595.5 303"/>
@@ -53,9 +52,6 @@
 <circle class="lm" cx="367.5" cy="159" r="2.6"/>
 <text class="lmt" x="277.5" y="132" text-anchor="end">bordaDoTetoDianteira</text>
 <path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 367.5 159 L 277.5 133.9"/>
-<circle class="lm" cx="367.5" cy="175.5" r="2.6"/>
-<text class="lmt" x="385.5" y="201">topoPB</text>
-<path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 367.5 175.5 L 385.5 193.4"/>
 <circle class="lm" cx="367.5" cy="297" r="2.6"/>
 <text class="lmt" x="385.5" y="273">basePB</text>
 <path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 367.5 297 L 385.5 274.9"/>

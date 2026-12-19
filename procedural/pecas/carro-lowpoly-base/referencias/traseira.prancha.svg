@@ -28,8 +28,7 @@
 <path class="contorno" d="M 130.5 508.5 L 120 477 L 120 336 L 127.5 312 L 135 304.5"/>
 <path class="contorno" d="M 135 304.5 L 172.5 168 L 193.5 150 L 541.5 150 L 562.5 168 L 600 304.5"/>
 <path class="contorno" d="M 600 304.5 L 607.5 312 L 615 336 L 615 477 L 604.5 508.5"/>
-<path class="vidro" d="M 571.5 279 L 163.5 279 L 190.5 175.5 L 544.5 175.5 L 571.5 279"/>
-<path class="painel" d="M 550.5 159 L 184.5 159"/>
+<path class="vidro" d="M 571.5 279 L 163.5 279 L 190.5 159 L 544.5 159 L 571.5 279"/>
 <path class="painel" d="M 598.5 304.5 L 136.5 304.5"/>
 <path class="painel" d="M 598.5 333 L 136.5 333"/>
 <path class="painel" d="M 597 453 L 138 453 L 138 408 L 597 408 L 597 453"/>
@@ -53,9 +52,6 @@
 <circle class="lm" cx="367.5" cy="159" r="2.6"/>
 <text class="lmt" x="457.5" y="132">bordaDoTetoTraseira</text>
 <path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 367.5 159 L 457.5 133.9"/>
-<circle class="lm" cx="367.5" cy="175.5" r="2.6"/>
-<text class="lmt" x="385.5" y="201" text-anchor="end">topoTras</text>
-<path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 367.5 175.5 L 367.5 193.4"/>
 <circle class="lm" cx="367.5" cy="279" r="2.6"/>
 <text class="lmt" x="385.5" y="258" text-anchor="end">baseTampa</text>
 <path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 367.5 279 L 367.5 259.9"/>
@@ -71,7 +67,7 @@
 <line x1="120" y1="728" x2="142" y2="728" stroke="#3d6b86" stroke-width="2.2"/>
 <text x="150" y="732" class="sub">vidro traseiro, pela borda de fora</text>
 <line x1="120" y1="748" x2="142" y2="748" stroke="#2f4562" stroke-width="2.2"/>
-<text x="150" y="752" class="sub">cortes de painel: aba do teto, cauda, borda da tampa e para-choque</text>
+<text x="150" y="752" class="sub">cortes de painel: cauda, borda da tampa e para-choque</text>
 <line x1="120" y1="768" x2="142" y2="768" stroke="#b3593d" stroke-width="2.2"/>
 <text x="150" y="772" class="sub">cotas em mm</text>
 <text x="120" y="810" class="sub">Pneu 205 de largura, face de fora 20 mm dentro da lataria.</text>

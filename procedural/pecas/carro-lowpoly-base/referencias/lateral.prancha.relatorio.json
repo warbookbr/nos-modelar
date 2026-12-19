@@ -44,7 +44,7 @@
       },
       "paraBrisa": {
         "vista": "lateral",
-        "comprimento": 657.53,
+        "comprimento": 747.34,
         "retidao": 1,
         "concentracao": 0,
         "inversoes": 0,
@@ -52,23 +52,23 @@
       },
       "teto": {
         "vista": "lateral",
-        "comprimento": 1530.17,
-        "retidao": 0.884,
-        "concentracao": 0.065,
+        "comprimento": 1223.47,
+        "retidao": 0.965,
+        "concentracao": 0.03,
         "inversoes": 0,
-        "raioMin": 488
+        "raioMin": 6237
       },
       "traseira": {
         "vista": "lateral",
-        "comprimento": 2233.6,
-        "retidao": 0.638,
-        "concentracao": 0.216,
-        "inversoes": 6,
+        "comprimento": 2429.31,
+        "retidao": 0.683,
+        "concentracao": 0.196,
+        "inversoes": 5,
         "raioMin": 82
       },
       "arcoTraseiro": {
         "vista": "lateral",
-        "comprimento": 1276.64,
+        "comprimento": 1241.42,
         "retidao": 0.01,
         "concentracao": 0.879,
         "inversoes": 0,
@@ -100,11 +100,11 @@
       },
       "janelaTraseira": {
         "vista": "lateral",
-        "comprimento": 1985.58,
-        "retidao": 0.879,
-        "concentracao": 0.08,
+        "comprimento": 2162.35,
+        "retidao": 0.854,
+        "concentracao": 0.095,
         "inversoes": 0,
-        "raioMin": 346
+        "raioMin": 327
       },
       "portaDianteira": {
         "vista": "lateral",
@@ -116,11 +116,11 @@
       },
       "portaTraseira": {
         "vista": "lateral",
-        "comprimento": 2335.61,
-        "retidao": 0.92,
-        "concentracao": 0.055,
-        "inversoes": 0,
-        "raioMin": 603
+        "comprimento": 2412.11,
+        "retidao": 0.698,
+        "concentracao": 0.186,
+        "inversoes": 2,
+        "raioMin": 266
       },
       "paraChoqueDianteiro": {
         "vista": "lateral",
@@ -140,7 +140,7 @@
       },
       "cintura": {
         "vista": "lateral",
-        "comprimento": 2390,
+        "comprimento": 2270,
         "retidao": 1,
         "concentracao": 0,
         "inversoes": 0,
@@ -208,10 +208,6 @@
         "sobre": "paraBrisa",
         "desvio": 0
       },
-      "topoPB": {
-        "sobre": "paraBrisa",
-        "desvio": 0
-      },
       "bordaDoTetoDianteira": {
         "sobre": "teto",
         "desvio": 0
@@ -222,10 +218,6 @@
       },
       "bordaDoTetoTraseira": {
         "sobre": "teto",
-        "desvio": 0
-      },
-      "topoTras": {
-        "sobre": "traseira",
         "desvio": 0
       },
       "baseTampa": {
@@ -246,7 +238,7 @@
       },
       "topoDoArcoTraseiro": {
         "sobre": "arcoTraseiro",
-        "desvio": 0.34
+        "desvio": 0.03
       },
       "soleira": {
         "sobre": "soleira",

@@ -12,7 +12,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { examinarDesenho, imprimirRelatorio, prancha } from '../../../../tools/modelar/prancha/prancha.mjs';
 import {
-  M, MEIA_SILHUETA_DE_FRENTE as S, P, PARACHOQUE, VIDROS, espelharX, xBordaDoTetoDeFrente, meiaBitola, meiaLargura, mil, xPneuDentro, xPneuFora, zFrente, zTras,
+  M, MEIA_SILHUETA_DE_FRENTE as S, P, PARACHOQUE, VIDROS, espelharX, meiaBitola, meiaLargura, mil, xPneuDentro, xPneuFora, zFrente, zTras,
 } from './esqueleto.mjs';
 
 export { M };
@@ -62,7 +62,6 @@ export const ESPEC = {
     /* 2. aberturas */
     { vista: 'traseira', classe: 'vidro', nome: 'vidroTraseiro', tipo: 'poli', fechado: true, pts: [[-vb.xBase, vb.yDe], [vb.xBase, vb.yDe], [vb.xTopo, vb.yAte], [-vb.xTopo, vb.yAte]] },
     /* 3. cortes de painel */
-    { vista: 'traseira', classe: 'painel', nome: 'bordaDoTetoTraseira', tipo: 'poli', pts: [[-xBordaDoTetoDeFrente, P.bordaDoTetoTraseira[1]], [xBordaDoTetoDeFrente, P.bordaDoTetoTraseira[1]]] },
     /* a cauda, fim de trás da tampa, e a borda de baixo do chanfro dela sobre a face traseira */
     { vista: 'traseira', classe: 'painel', nome: 'bordaDaCauda', tipo: 'poli', pts: [[-770, P.cauda[1]], [770, P.cauda[1]]] },
     { vista: 'traseira', classe: 'painel', nome: 'bordaDaTampa', tipo: 'poli', pts: [[-770, 810], [770, 810]] },
@@ -73,8 +72,7 @@ export const ESPEC = {
   ],
   landmarks: [
     { id: 'pico', vista: 'traseira', em: [0, M.altura], sobre: 'estufa', rotuloEm: [60, M.altura + 70] },
-    { id: 'bordaDoTetoTraseira', vista: 'traseira', em: [0, P.bordaDoTetoTraseira[1]], sobre: 'bordaDoTetoTraseira', rotuloEm: [-300, 1480] },
-    { id: 'topoTras', vista: 'traseira', em: [0, P.topoTras[1]], sobre: 'vidroTraseiro', rotuloEm: [-60, 1250], rotuloAncora: 'end' },
+    { id: 'bordaDoTetoTraseira', vista: 'traseira', em: [0, P.bordaDoTetoTraseira[1]], sobre: 'vidroTraseiro', rotuloEm: [-300, 1480] },
     { id: 'baseTampa', vista: 'traseira', em: [0, P.baseTampa[1]], sobre: 'vidroTraseiro', rotuloEm: [-60, 1060], rotuloAncora: 'end' },
     { id: 'cauda', vista: 'traseira', em: [0, P.cauda[1]], sobre: 'bordaDaCauda', rotuloEm: [-60, 850], rotuloAncora: 'end' },
     { id: 'soleira', vista: 'traseira', em: [0, ySol], sobre: 'fundo', rotuloEm: [60, 120] },
@@ -89,7 +87,7 @@ export const ESPEC = {
     itens: [
       ['#12233b', 'silhueta: corpoDeBaixo (da soleira à cintura) e estufa'],
       ['#3d6b86', 'vidro traseiro, pela borda de fora'],
-      ['#2f4562', 'cortes de painel: aba do teto, cauda, borda da tampa e para-choque'],
+      ['#2f4562', 'cortes de painel: cauda, borda da tampa e para-choque'],
       ['#b3593d', 'cotas em mm'],
     ],
     notas: [`Pneu ${M.larguraPneu} de largura, face de fora ${M.recuoDaRoda} mm dentro da lataria.`],

@@ -70,30 +70,26 @@ export const yTopoDoOmbro = Math.round(yTopoDoArco + M.alturaDoOmbro * (M.altura
 export const raioDoOmbro = yTopoDoOmbro - R; // 440
 export const xOmbro = meiaLargura + M.salienciaDoOmbro; // 885
 /* O pé do ombro na lateral: a altura do fundo da porta, a mais baixa em que o arco do ombro fica dentro da silhueta
-   nas duas pontas (atrás, o fundo do balanço sobe para 272 mm na ponta do ombro). */
+   nas duas pontas (atrás, o fundo do balanço segue reto em 285 mm). */
 export const yFundoDaPorta = 290;
 export const Y_PE_DO_OMBRO = yFundoDaPorta;
 
 /* ------------------------------------------------------------ pontos nomeados, em [z, y] na lateral */
-/* A estufa sobe em três faces de cada lado: a rampa do vidro (para-brisa ou vidro traseiro), a aba chanfrada do teto e a
-   face do teto até o pico. As bordas do teto (fim das abas) ficam em 1390, 30 mm abaixo do pico, como manda a tabela; as
-   rampas param 55 mm abaixo delas, em 1335, onde a imagem põe o topo dos vidros sob a aba. A aba tem a inclinação da
-   imagem (39 mm para trás a cada 48 mm de altura na frente, 34 a cada 44 atrás). */
-export const yTopoDosVidros = 1335;
+/* A estufa sobe em duas faces de cada lado: o vidro (para-brisa ou vidro traseiro), da base direto até a borda do teto, e
+   a face do teto até o pico. As bordas do teto ficam em 1390, 30 mm abaixo do pico, como manda a tabela. A aba chanfrada
+   entre os vidros e o teto, com os pontos topoPB e topoTras, saiu em 2026-12-19 a pedido da pessoa ("eu prefiro o carro
+   sem esse topotras e topoPb"). O para-brisa sobe a 38° da tabela; o vidro traseiro, na inclinação da imagem (41°). */
 const tanPB = Math.tan((M.inclinacaoDoParaBrisa * Math.PI) / 180);
 const basePB = [naFrente(860), 930]; // imagem: o pé do para-brisa no capô
-const topoPB = [Math.round(basePB[0] - (yTopoDosVidros - basePB[1]) / tanPB), yTopoDosVidros]; // rampa a 38° da tabela: z 402
-const baseTampa = [atras(-1410), 990]; // imagem: pé do vidro traseiro, onde a estufa acaba e a tampa do porta-malas começa
-const topoTras = [Math.round(baseTampa[0] + ((yTopoDosVidros - baseTampa[1]) * 383) / 334), yTopoDosVidros]; // rampa da imagem (41°)
-const aba = (p, dzPorDy) => [Math.round(p[0] + (yBordaDoTeto - p[1]) * dzPorDy), yBordaDoTeto];
+/* imagem: pé do vidro traseiro, onde a estufa acaba e a tampa do porta-malas começa. Preso à cabine: com a traseira 120 mm
+   para trás, o tampo do porta-malas fica 120 mm mais longo. */
+const baseTampa = [naFrente(-1410), 990];
 export const P = {
   pontaDianteira: [zFrente, 465], // face do para-choque dianteiro
   nariz: [naFrente(1873), 745], // canto de cima da frente, onde o capô começa, na mesma vertical da face do farol
   basePB,
-  topoPB, // topo da rampa do para-brisa, sob a aba do teto
-  bordaDoTetoDianteira: aba(topoPB, -39 / 48), // fim da aba da frente, começo da face do teto
-  bordaDoTetoTraseira: aba(topoTras, 34 / 44), // fim da aba de trás
-  topoTras, // topo da rampa do vidro traseiro, sob a aba
+  bordaDoTetoDianteira: [Math.round(basePB[0] - (yBordaDoTeto - basePB[1]) / tanPB), yBordaDoTeto], // topo do para-brisa, começo da face do teto
+  bordaDoTetoTraseira: [Math.round(baseTampa[0] + ((yBordaDoTeto - baseTampa[1]) * 383) / 334), yBordaDoTeto], // topo do vidro traseiro
   baseTampa,
   cauda: [atras(-1955), 905], // imagem: fim de trás da tampa, antes do chanfro da face traseira
   pontaTraseira: [zTras, 485], // face do para-choque traseiro
@@ -131,14 +127,12 @@ export const yDoCapoEm = (z) => QUEBRA_DO_CAPO[1] + ((P.basePB[1] - QUEBRA_DO_CA
 /* Para-brisa e vidro traseiro ocupam a rampa inteira, do pé ao topo: as alturas são as dos pontos nomeados, para a
    frontal, a traseira e a planta não desenharem o vidro numa altura que a lateral não tem. */
 export const VIDROS = {
-  paraBrisa: { yDe: P.basePB[1], yAte: P.topoPB[1], xBase: 690, xTopo: 590 },
-  vidroTraseiro: { yDe: P.baseTampa[1], yAte: P.topoTras[1], xBase: 680, xTopo: 590 },
+  paraBrisa: { yDe: P.basePB[1], yAte: P.bordaDoTetoDianteira[1], xBase: 690, xTopo: 590 },
+  vidroTraseiro: { yDe: P.baseTampa[1], yAte: P.bordaDoTetoTraseira[1], xBase: 680, xTopo: 590 },
 };
-/* meia largura da aresta de cima das abas do teto, vista de frente e de trás, sobre a estufa */
-export const xBordaDoTetoDeFrente = 610;
 /* z de um y sobre a reta do para-brisa e do vidro traseiro */
-export const zNoParaBrisa = (y) => P.basePB[0] + ((P.topoPB[0] - P.basePB[0]) * (y - P.basePB[1])) / (P.topoPB[1] - P.basePB[1]);
-export const zNoVidroTraseiro = (y) => P.baseTampa[0] + ((P.topoTras[0] - P.baseTampa[0]) * (y - P.baseTampa[1])) / (P.topoTras[1] - P.baseTampa[1]);
+export const zNoParaBrisa = (y) => P.basePB[0] + ((P.bordaDoTetoDianteira[0] - P.basePB[0]) * (y - P.basePB[1])) / (P.bordaDoTetoDianteira[1] - P.basePB[1]);
+export const zNoVidroTraseiro = (y) => P.baseTampa[0] + ((P.bordaDoTetoTraseira[0] - P.baseTampa[0]) * (y - P.baseTampa[1])) / (P.bordaDoTetoTraseira[1] - P.baseTampa[1]);
 
 /* ------------------------------------------------------------ geometria comum */
 /* arco da roda, da ponta de trás à da frente, pelo alto; as pontas nas alturas dadas */
@@ -167,17 +161,37 @@ export const mil = (v) => Math.round(v).toLocaleString('pt-BR');
 /* ------------------------------------------------------------ portas e a restrição do ombro do arco */
 /* As portas, por sulco, em [z, y] na lateral, presas à cabine (eixo dianteiro). As duas têm o alto reto em y 1345. A
    dianteira começa em z 745 da imagem, atrás do arco dianteiro, e sobe paralela ao para-brisa; a coluna B fica em -250 da
-   imagem. A traseira, desde 2026-12-19, não contorna mais o arco: a borda de trás é uma reta do canto de cima, que guarda
-   a largura da coluna C no topo que a imagem dá (174 mm do topo do vidro traseiro), ao canto de baixo, que guarda o fundo
-   da porta que a imagem dá (z -810 da imagem). */
+   imagem. A traseira contorna o arco (pedido da pessoa, 2026-12-19: "o ideal é a porta contorna o arco"): a borda de trás
+   segue a coluna traseira da imagem, de (-840, 1335) a (-1105, 935), desce até y 745 e vai reta, tangente, até o recorte
+   em volta do arco, que é concêntrico a ele no raio do ombro mais a folga de ombroForaDaPorta (440 + 20 = 460). Assim a
+   região do ombro cabe inteira, como faixa de largura constante em volta do arco, e o recorte fica a 20 mm dela. O
+   recorte é um polígono circunscrito ao círculo de 460: nenhum lado entra nele. */
 export const yAltoDaPorta = 1345;
-const LARGURA_DA_COLUNA_C_NO_TOPO = 174; // imagem: do canto da porta (-840) ao topo do vidro traseiro (-1014)
-const CANTO_DE_CIMA_DA_PORTA_TRASEIRA = [P.topoTras[0] + LARGURA_DA_COLUNA_C_NO_TOPO, yAltoDaPorta];
-const CANTO_DE_BAIXO_DA_PORTA_TRASEIRA = [naFrente(-810), yFundoDaPorta];
 const zColunaB = naFrente(-250);
+const naColunaTraseira = (y) => naFrente(-840 + ((-1105 + 840) * (y - 1335)) / (935 - 1335));
+const FOLGA_DO_OMBRO = 20; // a de RESTRICOES.ombroForaDaPorta, declarada abaixo
+export const raioDoRecorteDaPorta = raioDoOmbro + FOLGA_DO_OMBRO; // 460
+function recorteEmVoltaDoArco(de, { lados = 10 } = {}) {
+  const C = [zT, R];
+  const v = [de[0] - C[0], de[1] - C[1]];
+  const d = Math.hypot(...v);
+  const aDe = Math.atan2(v[1], v[0]);
+  /* do ponto de tangência, do lado da frente, até o fundo da porta; os vértices num raio um pouco maior, para os lados do
+     polígono não entrarem no círculo do recorte */
+  const a0 = aDe - Math.acos(raioDoRecorteDaPorta / d);
+  const a1 = Math.asin((yFundoDaPorta - R) / raioDoRecorteDaPorta);
+  const r = raioDoRecorteDaPorta / Math.cos((a0 - a1) / lados / 2);
+  const b0 = aDe - Math.acos(r / d);
+  const b1 = Math.asin((yFundoDaPorta - R) / r);
+  return Array.from({ length: lados + 1 }, (_, i) => {
+    const a = b0 + ((b1 - b0) * i) / lados;
+    return [Number((C[0] + r * Math.cos(a)).toFixed(2)), i === lados ? yFundoDaPorta : Number((C[1] + r * Math.sin(a)).toFixed(2))];
+  });
+}
+const PE_DA_COLUNA_TRASEIRA = [naFrente(-1100), 745];
 export const PORTAS = {
   dianteira: [[naFrente(745), yFundoDaPorta], [naFrente(745), 960], [Math.round(zNoParaBrisa(yAltoDaPorta) - 140), yAltoDaPorta], [zColunaB, yAltoDaPorta], [zColunaB, yFundoDaPorta]],
-  traseira: [[zColunaB, yAltoDaPorta], CANTO_DE_CIMA_DA_PORTA_TRASEIRA, CANTO_DE_BAIXO_DA_PORTA_TRASEIRA, [zColunaB, yFundoDaPorta]],
+  traseira: [[zColunaB, yAltoDaPorta], [Number(naColunaTraseira(yAltoDaPorta).toFixed(1)), yAltoDaPorta], [naFrente(-1105), 935], PE_DA_COLUNA_TRASEIRA, ...recorteEmVoltaDoArco(PE_DA_COLUNA_TRASEIRA), [zColunaB, yFundoDaPorta]],
 };
 
 /* Janelas laterais, pela borda de fora. A regra, para o motor do plano 2: a janela sai da porta por deslocamento. O
@@ -248,7 +262,7 @@ export const JANELAS = { dianteira: janelaDaPorta(PORTAS.dianteira), traseira: j
    raio `raioDoOmbro`. `regiaoDoOmbro` é a conta, e o carregamento deste módulo recusa a região que fura a folga. */
 export const RESTRICOES = {
   ombroForaDaPorta: {
-    folga: 20,
+    folga: FOLGA_DO_OMBRO,
     portaDoArco: { dianteiro: 'dianteira', traseiro: 'traseira' },
     regra: 'o ombro do arco lê a posição da porta vizinha e nunca chega a menos de folga mm dela',
   },
@@ -292,7 +306,7 @@ function simplificar(pts, tol) {
 /* A região do ombro do arco de centro zc na lateral, de pé a pé (y = Y_PE_DO_OMBRO), de trás para a frente pelo alto: em
    cada direção a partir do centro da roda, o raio do ombro até onde a porta, mais a folga, deixa. */
 export function regiaoDoOmbro(zc, porta, { folga = RESTRICOES.ombroForaDaPorta.folga, passoGraus = 0.5 } = {}) {
-  const livre = (p) => distanciaAPorta(p, porta) >= folga;
+  const livre = (p) => distanciaAPorta(p, porta) >= folga - 1e-6;
   const pts = [];
   for (let g = 190; g >= -10; g -= passoGraus) {
     const a = (g * Math.PI) / 180;
@@ -361,5 +375,6 @@ export function parametrosDoMotor() {
     alturaDoOmbro: Number(M.alturaDoOmbro.toFixed(3)),
     extensaoDoOmbro: r3(dz(raioDoOmbro, Y_PE_DO_OMBRO) / M.raioDoArco), // nominal, antes da restrição da porta
     folgaDoOmbroAPorta: RESTRICOES.ombroForaDaPorta.folga,
+    raioDoRecorteDaPortaTraseira: raioDoRecorteDaPorta, // concêntrico ao arco: raio do ombro + folga
   };
 }

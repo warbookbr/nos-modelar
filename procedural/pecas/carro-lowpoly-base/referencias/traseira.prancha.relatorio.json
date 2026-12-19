@@ -68,19 +68,11 @@
       },
       "vidroTraseiro": {
         "vista": "traseira",
-        "comprimento": 3253.09,
+        "comprimento": 3360,
         "retidao": 0.879,
         "concentracao": 0.08,
         "inversoes": 0,
-        "raioMin": 680
-      },
-      "bordaDoTetoTraseira": {
-        "vista": "traseira",
-        "comprimento": 1220,
-        "retidao": 1,
-        "concentracao": 0,
-        "inversoes": 0,
-        "raioMin": null
+        "raioMin": 682
       },
       "bordaDaCauda": {
         "vista": "traseira",
@@ -129,10 +121,6 @@
         "desvio": 0
       },
       "bordaDoTetoTraseira": {
-        "sobre": "bordaDoTetoTraseira",
-        "desvio": 0
-      },
-      "topoTras": {
         "sobre": "vidroTraseiro",
         "desvio": 0
       },
