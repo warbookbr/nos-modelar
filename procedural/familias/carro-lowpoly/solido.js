@@ -14,6 +14,11 @@ import { sha256Hex } from '../../nucleo/sha256.js';
 import { camadasDaFamilia } from './camadas.js';
 
 const r4 = (v) => Math.round(v * 1e4) / 1e4;
+/* a distância, em mm, em cada eixo, abaixo da qual dois vértices da união são o mesmo */
+const SOLDA = 1e-3;
+/* a tolerância da união, em mm: a Manifold tira o triângulo de cantos alinhados a menos disso (a fatia sem área entre duas faces
+   quase no mesmo plano, que o adaptador da bancada recusa), movendo a superfície menos que isso */
+const TOLERANCIA_DA_UNIAO = 0.01;
 const erro = (texto) => { throw new Error(`carro-lowpoly: ${texto}`); };
 
 /* a malha de um ou mais sólidos do ajudante unidos: vértices soldados, triângulos, a face (índice em `nomes`) de cada
@@ -38,7 +43,9 @@ function unir(wasm, partes) {
     manifolds.push(m);
     if (m.status() !== 'NoError') { liberar(); erro(`a interseção ${intersecao} não entrou na união (${m.status()})`); }
   }
-  const resultado = manifolds.length === 1 ? manifolds[0] : wasm.Manifold.union(manifolds);
+  const unido = manifolds.length === 1 ? manifolds[0] : wasm.Manifold.union(manifolds);
+  const resultado = unido.setTolerance(TOLERANCIA_DA_UNIAO);
+  if (manifolds.length > 1) unido.delete();
   const deFora = manifolds.filter((m, k) => !partes[k].interna);
   let projecoes = null;
   let projecoesComAsInternas = null;
@@ -47,7 +54,7 @@ function unir(wasm, partes) {
     projecoes = sombrasNasVistas(casca);
     if (deFora.length > 1) casca.delete();
   }
-  if (manifolds.length > 1) liberar();
+  liberar();
   const malha = resultado.getMesh();
   const nP = malha.numProp;
   const nV = malha.vertProperties.length / nP;
@@ -56,6 +63,15 @@ function unir(wasm, partes) {
   for (let k = 0; k < (malha.mergeFromVert?.length ?? 0); k += 1) {
     const [a, b] = [raiz(malha.mergeFromVert[k]), raiz(malha.mergeToVert[k])];
     if (a !== b) pai[Math.max(a, b)] = Math.min(a, b);
+  }
+  /* a união devolve vértices distintos a menos de um milésimo de mm uns dos outros (o arredondamento de float32 das interseções),
+     e o triângulo entre eles sai sem área, que o adaptador da bancada recusa: os vértices a menos de `SOLDA` viram um, e o
+     triângulo que fica com dois cantos iguais sai da malha, com o vizinho da mesma aresta, sem abrir a casca */
+  const coordenada = (k, c) => malha.vertProperties[k * nP + c];
+  for (let a = 0; a < nV; a += 1) for (let b = a + 1; b < nV; b += 1) {
+    if (Math.abs(coordenada(a, 0) - coordenada(b, 0)) > SOLDA || Math.abs(coordenada(a, 1) - coordenada(b, 1)) > SOLDA || Math.abs(coordenada(a, 2) - coordenada(b, 2)) > SOLDA) continue;
+    const [ra, rb] = [raiz(a), raiz(b)];
+    if (ra !== rb) pai[Math.max(ra, rb)] = Math.min(ra, rb);
   }
   const indiceNovo = new Map();
   const vertices = [];
@@ -67,7 +83,9 @@ function unir(wasm, partes) {
   const triangulos = [];
   const faceDoTriangulo = [];
   for (let t = 0; t < malha.triVerts.length / 3; t += 1) {
-    triangulos.push([0, 1, 2].map((c) => indiceDe(malha.triVerts[3 * t + c])));
+    const tri = [0, 1, 2].map((c) => indiceDe(malha.triVerts[3 * t + c]));
+    if (tri[0] === tri[1] || tri[1] === tri[2] || tri[2] === tri[0]) continue;
+    triangulos.push(tri);
     faceDoTriangulo.push(malha.faceID[t]);
   }
   if (projecoes) projecoesComAsInternas = sombrasNasVistas(resultado);

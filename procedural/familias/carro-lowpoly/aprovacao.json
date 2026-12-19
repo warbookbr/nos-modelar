@@ -37,7 +37,7 @@
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60
         },
-        "hash": "sha256:5cb7a09a18d8474187be43419ff49b195f48664d33d31e551c91e40424d1b20f",
+        "hash": "sha256:cca373ab57f9b01f626468de69263c66c12770fdab40ee3331ed53b64b26c792",
         "medidas": []
       }
     },
@@ -108,7 +108,7 @@
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60
         },
-        "hash": "sha256:48f78fef7104d84e79990be75798e1b083a6565e3a2737c2c0ed418aa886e14f",
+        "hash": "sha256:bd44cc8c9e996b95592c6365fcc45604f31eca816c3676b80fe101a5ec0bb433",
         "medidas": []
       },
       "baixo": {
@@ -143,7 +143,7 @@
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60
         },
-        "hash": "sha256:8797408412ee00c7353a05f0faa97b07730f5e71da72d7a30fffb6ec6d3506d3",
+        "hash": "sha256:13ac6a2150e8558d450d1bb78f6f7822d7a39cefef25896af648aaa4e7f994f3",
         "medidas": []
       },
       "base": {
@@ -178,7 +178,7 @@
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60
         },
-        "hash": "sha256:5cb7a09a18d8474187be43419ff49b195f48664d33d31e551c91e40424d1b20f",
+        "hash": "sha256:cca373ab57f9b01f626468de69263c66c12770fdab40ee3331ed53b64b26c792",
         "medidas": []
       },
       "compacto": {
@@ -213,7 +213,7 @@
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60
         },
-        "hash": "sha256:410d381a60108e9a5152f0fa2a6e4fee1d7169be5b902415fe30bcce0cb4a72f",
+        "hash": "sha256:6506c07cfb41740d228f13177135637670e846413c0b6783aa97769090632139",
         "medidas": []
       },
       "grande": {

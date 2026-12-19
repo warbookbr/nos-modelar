@@ -4,7 +4,8 @@
    ela nomeia, valor com que o carro então se constrói.
  * ---
  * defeito: família do carro fora do registro ou da receita, parte faltando ou trocada entre carroceria e rodas, perfil que não
- *   se chama, recusa de restrição sem o valor que serve ou com um valor que não serve, ou restrição que deixa de ser inalcançável
+ *   se chama, recusa de restrição sem o valor que serve ou com um valor que não serve, restrição que deixa de ser inalcançável, ou
+ *   face sem área, que o adaptador da bancada recusa e a guarda do acervo reprova
  * escopo: [procedural/familias/carro-lowpoly/composicoes.js, procedural/familias/carro-lowpoly/derivar.js, procedural/familias/carro-lowpoly/extensao.js, procedural/familias/carro-lowpoly/familia.json, procedural/familias/carro-lowpoly/index.js, procedural/familias/index.js]
  * camada: rapido
  * teto: 10
@@ -16,6 +17,7 @@ import { executarReceita } from '../../../src/autoria/executar-receita.js';
 import { ErroChamadaDeFamilia } from '../../../src/autoria/chamar-familia.js';
 import { avaliarRestricao } from '../../../src/autoria/familia.js';
 import { hashDe } from '../../../tools/modelar/aprovacao-da-familia.mjs';
+import { medirFaceDegenerada } from '../../../tools/modelar/reguas-de-malha/face-degenerada.mjs';
 import { FAMILIAS, chamar, criarRegistroDeFamilias } from '../index.js';
 import { CARRO_LOWPOLY, CONTRATO_LIDO, carroLowpoly, parametrosDoCarro } from './index.js';
 
@@ -48,6 +50,21 @@ describe('a família carro-lowpoly no registro', () => {
     expect(Math.min(...alturas(facesDa(neutro, 'rodas')))).toBeCloseTo(0, 6);
     expect(Math.min(...alturas(facesDa(neutro, 'carroceria')))).toBeCloseTo(s.carroceria.vertices.reduce((m, v) => Math.min(m, v[1]), Infinity) / 1000, 6);
     expect(Math.max(...alturas(facesDa(neutro, 'carroceria')))).toBeCloseTo(CONTRATO_LIDO.parametros.altura.padrao / 1000, 6);
+  });
+
+  /* a união das camadas deixava triângulos sem área nas colunas e nos cantos do teto (vértices a 0,0001 mm um do outro), e a bancada
+     não abria o carro: a aprovação e os testes não mediam a face sem área, só a guarda do acervo (2026-12-19) */
+  it('nenhum perfil tem face sem área pela régua da bancada e da guarda, e a régua acusa a face plantada', () => {
+    for (const perfil of Object.keys(CONTRATO_LIDO.perfis)) {
+      const medida = medirFaceDegenerada(rodar({ perfil }));
+      expect(medida.faces, perfil).toEqual([]);
+      expect(medida.soNaPecaInteira, perfil).toEqual([]);
+    }
+    /* defeito plantado: uma face da carroceria com o terceiro canto no lugar do segundo */
+    const neutro = rodar();
+    const [id, face] = [...neutro.F.entries()].find(([, f]) => f.parte === 'carroceria');
+    neutro.F.set(id, { ...face, vs: [face.vs[0], face.vs[1], face.vs[1]] });
+    expect(medirFaceDegenerada(neutro).faces.map((f) => f.id)).toEqual([id]);
   });
 
   it('é determinística, cada perfil é chamável pelo nome e muda a malha', () => {

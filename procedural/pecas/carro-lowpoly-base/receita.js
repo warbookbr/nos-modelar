@@ -77,7 +77,11 @@ const receita = {
       'Alguma vista traz superfície curva suave em vez de faces planas.',
     ],
   },
-  /* Sem `contatos`: a roda fica dentro do arco com folga, e a família não declara o par. */
+  /* Sem `contatos`: a roda fica dentro do arco e da caixa de roda com folga, e a família não declara o par. */
+  ilhas: [{
+    contem: 'rodas',
+    motivo: 'as quatro rodas da família, apoiadas no chão sob o arco, com a folga do arco até a lataria e até a parede da caixa de roda; o eixo e a suspensão não são modelados',
+  }],
   formas: { carroceria: 'solido', rodas: 'solido' },
   get PASSOS() { return gerarPassos(this.PARAMS); },
 };
