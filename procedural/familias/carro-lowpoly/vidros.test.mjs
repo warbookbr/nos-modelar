@@ -119,6 +119,27 @@ describe('os vidros do carro low poly', () => {
     expect(carroLowpoly().impressao).toBe(s.impressao);
   });
 
+  /* a borda da frente e a de trás do vão vão pela fração do caminho entre a coluna da face lateral da estufa e a coluna B: com o
+     entre-eixos curto, o teto longo no perfil alto, o para-brisa deitado ou recuado, a janela traseira segue na face e com a
+     moldura; o canto de cima da borda de trás, que passa para trás do de baixo, sai do vão convexo */
+  it('com a estufa curta, longa, deitada ou recuada, cada janela segue dentro da face e com a moldura no vão', () => {
+    for (const pedido of [{ entreEixos: 0.5 }, { perfil: 'alto', comprimentoDoTeto: 0.44 }, { inclinacaoDoParaBrisa: 15 }, { baseDoParaBrisa: -0.15 }, { perfil: 'grande', fimDaEstufa: -0.3 }]) {
+      const sp = carroLowpoly(pedido);
+      const rp = conferenciaDosVidros(sp);
+      const ladoDaPlaca = Object.values(sp.vistas['estufa.placa'].lado.trechos).flatMap((pts) => pts.slice(0, -1));
+      for (const nome of VIDROS.filter((v) => v.startsWith('janela'))) {
+        expect(rp[nome].moldura.ok, `${JSON.stringify(pedido)} ${nome}`).toBe(true);
+        for (const p of sp.vidros[nome].projecoes.lado[0]) expect(dentro(p, ladoDaPlaca), `${JSON.stringify(pedido)} ${nome} em ${p}`).toBe(true);
+      }
+    }
+    /* defeito plantado: o vão com o canto de baixo da borda de trás que a envoltória tira; a janela sai com a moldura furada */
+    const E = esqueletoDaFamilia(parametrosDoCarro({ entreEixos: 0.5 }));
+    const [b0, b1, c1, c3] = E.vaos.traseira;
+    const concavo = [b0, b1, c1, [c3[0] - 0.5, E.A.yCintura + 25], c3];
+    const m = molduraEntre(janelaDoVao(concavo, 40, E.A.yCintura), concavo, E.A.yCintura);
+    expect(m.maior).toBeGreaterThan(40 + TOLERANCIA_DA_MOLDURA);
+  });
+
   for (const perfil of Object.keys(CONTRATO_LIDO.perfis)) {
     it(`no perfil ${perfil}, cada vidro fica fechado, sem volume na carroceria, e cada janela com a moldura no vão e dentro da face lateral da estufa`, () => {
       const sp = carroLowpoly({ perfil });
