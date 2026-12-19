@@ -27,7 +27,7 @@
 
    Referencial do ajudante: [x lateral, y altura, z comprimento]; lado em [z, y], frente em [x, y] e planta em [x, z]. A
    planta da família está em [z, x] (como a folha de cima) e aqui é trocada. Função pura e determinística. */
-import { esqueletoDaFamilia } from './contornos.js';
+import { esqueletoDaFamilia, menorXDasCadeias } from './contornos.js';
 
 const troca = (pts) => pts.map(([a, b]) => [b, a]);
 const espelhoInverso = (pts) => pts.map(([x, y]) => [-x, y]).reverse();
@@ -122,10 +122,15 @@ export function camadasDaFamilia(parametros) {
     },
   };
   /* o miolo: o para-brisa, o teto e o vidro traseiro, com o lado inteiro da estufa e a seção dos vidros, que estreita do pé
-     à borda do teto e dali sobe ao alto do teto; abaixo do pé, segue a reta dos vidros até o fundo */
+     à borda do teto e dali sobe ao alto do teto; abaixo do pé, segue a reta dos vidros até o fundo. A seção nunca passa da face
+     lateral da placa (a reta da estufa e o chanfro do teto): com a estufa pouco afunilada, a reta dos vidros, mais larga embaixo,
+     sairia dela, e as janelas ficariam com metade dentro do miolo; ali a coluna segue a face da placa */
   const [vPe, vAlto] = E.vidros;
   const alto = estufa[2];
-  const vFundo = naAltura(vPe, vAlto, yFundo);
+  const daPlaca = [estufa[0], estufa[1], alto];
+  const coluna = menorXDasCadeias([[vPe, vAlto], daPlaca], yFundo, vAlto[1]);
+  const canto = menorXDasCadeias([[vAlto, alto], daPlaca], vAlto[1], alto[1]);
+  const vFundo = coluna[0];
   const miolo = {
     lado: {
       trechos: {
@@ -137,11 +142,11 @@ export function camadasDaFamilia(parametros) {
     },
     frente: {
       trechos: {
-        colunaEsq: [vFundo, vAlto],
-        cantoDoTetoEsq: [vAlto, alto],
+        colunaEsq: coluna,
+        cantoDoTetoEsq: canto,
         teto: [alto, [-alto[0], alto[1]]],
-        cantoDoTetoDir: [[-alto[0], alto[1]], [-vAlto[0], vAlto[1]]],
-        colunaDir: [[-vAlto[0], vAlto[1]], [-vFundo[0], vFundo[1]]],
+        cantoDoTetoDir: espelhoInverso(canto),
+        colunaDir: espelhoInverso(coluna),
         fundo: [[-vFundo[0], vFundo[1]], vFundo],
       },
     },

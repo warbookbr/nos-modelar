@@ -256,6 +256,49 @@ function envoltoria(pts) {
   return anel;
 }
 
+/* o x de uma cadeia que sobe em y (meio lado), na altura y: no vértice, o x dele; abaixo do primeiro ponto e acima do último, pela
+   reta da ponta */
+function xNaCadeia(cadeia, y) {
+  const noVertice = cadeia.find((q) => q[1] === y);
+  if (noVertice) return noVertice[0];
+  let k = cadeia.findIndex((q) => q[1] > y);
+  if (k <= 0) k = k === 0 ? 1 : cadeia.length - 1;
+  const [[xa, ya], [xb, yb]] = [cadeia[k - 1], cadeia[k]];
+  return xa + ((xb - xa) * (y - ya)) / (yb - ya);
+}
+
+/** A borda de uma seção limitada por outras, meio lado (x > 0): a polilinha, de y0 a y1 subindo, do menor x entre as cadeias (cada
+    uma subindo em y, estendida pelas retas das pontas), com os pontos onde elas se cruzam e sem ponto repetido (a menos de 0,01 mm) nem
+    colinear. Quando a primeira cadeia é a menor em toda a altura, sai com os pontos dela, sem outro. */
+export function menorXDasCadeias(cadeias, y0, y1) {
+  const alturas = new Set([y0, y1]);
+  for (const c of cadeias) for (const [, y] of c) if (y > y0 && y < y1) alturas.add(y);
+  const ordem = [...alturas].sort((a, b) => a - b);
+  const cruzamentos = [];
+  for (let i = 1; i < ordem.length; i += 1) {
+    const [ya, yb] = [ordem[i - 1], ordem[i]];
+    for (let m = 0; m < cadeias.length; m += 1) for (let n = m + 1; n < cadeias.length; n += 1) {
+      const da = xNaCadeia(cadeias[m], ya) - xNaCadeia(cadeias[n], ya);
+      const db = xNaCadeia(cadeias[m], yb) - xNaCadeia(cadeias[n], yb);
+      if (da * db < 0) cruzamentos.push(ya + ((yb - ya) * da) / (da - db));
+    }
+  }
+  const menor = (y) => Math.min(...cadeias.map((c) => xNaCadeia(c, y)));
+  const pts = [...ordem, ...cruzamentos].sort((a, b) => a - b).map((y) => [menor(y), y]);
+  /* as pontas ficam exatas: o ponto a menos de 0,01 mm da de cima sai no lugar dela */
+  const limpa = [];
+  pts.forEach((q, i) => {
+    const perto = limpa.length && Math.hypot(q[0] - limpa.at(-1)[0], q[1] - limpa.at(-1)[1]) <= 0.01;
+    if (!perto) limpa.push(q);
+    else if (i === pts.length - 1 && limpa.length > 1) limpa[limpa.length - 1] = q;
+  });
+  return limpa.filter((q, i) => {
+    if (i === 0 || i === limpa.length - 1) return true;
+    const [a, b] = [limpa[i - 1], limpa[i + 1]];
+    return Math.abs((q[0] - a[0]) * (b[1] - a[1]) - (q[1] - a[1]) * (b[0] - a[0])) > 1e-6 * Math.hypot(b[0] - a[0], b[1] - a[1]);
+  });
+}
+
 const espelhoX = (pts) => pts.map(([x, y]) => [-x, y]);
 const espelhoInverso = (pts) => espelhoX(pts).reverse();
 

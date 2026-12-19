@@ -1,0 +1,103 @@
+/* O carro low poly em todas as sondas da aprovação por perfis (o ponto médio, a varredura, os cinco perfis e a escala deles), e não só
+   no carro de base: cada vidro e cada roda sem volume comum com a carroceria, além do arredondamento entre faces coplanares, e cada
+   janela dentro da face lateral da placa da estufa. Os dois achados de extremo da camada de vidros entram como casos: a estufa pouco
+   afunilada, em que a seção dos vidros do miolo passava da face da placa e as janelas ficavam com metade dentro dele, e o teto curto
+   do perfil alto, em que a coluna do vidro traseiro passava da coluna B e a janela traseira saía da face.
+ * ---
+ * defeito: vidro ou roda com volume dentro da carroceria, ou janela fora da face lateral da estufa, em qualquer sonda da aprovação; o
+ *   miolo da estufa que passa da face da placa; o teto curto que leva a janela traseira para fora da face sem recusa
+ * escopo: [procedural/familias/carro-lowpoly/camadas.js, procedural/familias/carro-lowpoly/contornos.js, procedural/familias/carro-lowpoly/vidros.js, procedural/familias/carro-lowpoly/familia.json, procedural/familias/carro-lowpoly/solido.js]
+ * camada: rapido
+ * teto: 12
+ * origem: os dois achados de extremo da camada de vidros do plano 2 do carro low poly, 2026-12-19
+ * prova: procedural/familias/carro-lowpoly/sondas.test.mjs
+ * --- */
+import { describe, expect, it } from 'vitest';
+import { solidoPelasVistas } from '../../nucleo/lacos-pelas-vistas.js';
+import { manifoldCarregada } from '../../nucleo/manifold.js';
+import { medicoesDaAprovacao, pontosDosPerfis } from '../../../tools/modelar/aprovacao-da-familia.mjs';
+import { ErroChamadaDeFamilia } from '../../../src/autoria/chamar-familia.js';
+import { camadasDaFamilia } from './camadas.js';
+import { CONTRATO_LIDO, carroLowpoly, parametrosDoCarro } from './index.js';
+import { solidoDoCarro } from './solido.js';
+
+/* o volume comum que conta: o do arredondamento de float32 entre faces coplanares fica abaixo de um centésimo de milésimo da peça (no
+   vidro de 10 mm, uma camada de 0,0001 mm; o pior das sondas é 5,5 milionésimos); a janela com metade dentro do miolo dá um terço dela */
+const RAZAO_DO_VOLUME_COMUM = 1e-5;
+
+const wasm = manifoldCarregada();
+const manifold = (s) => new wasm.Manifold(new wasm.Mesh({ numProp: 3, vertProperties: Float32Array.from(s.vertices.flat()), triVerts: Uint32Array.from(s.triangulos.flat()) }));
+/* a razão entre o volume comum de uma peça com outra e o volume da peça */
+function razaoComum(peca, outra) {
+  const [a, b] = [manifold(peca), manifold(outra)];
+  const comum = wasm.Manifold.intersection(a, b);
+  const razao = comum.volume() / a.volume();
+  for (const m of [a, b, comum]) m.delete();
+  return razao;
+}
+const dentro = ([px, py], anel) => {
+  let d = false;
+  for (let i = 0, j = anel.length - 1; i < anel.length; j = i, i += 1) {
+    const [[xi, yi], [xj, yj]] = [anel[i], anel[j]];
+    if ((yi > py) !== (yj > py) && px < ((xj - xi) * (py - yi)) / (yj - yi) + xi) d = !d;
+  }
+  return d;
+};
+/* os cantos da sombra de lado de cada janela que ficam fora do lado da placa da estufa */
+const janelasForaDaFace = (s) => {
+  const lado = Object.values(s.vistas['estufa.placa'].lado.trechos).flatMap((pts) => pts.slice(0, -1));
+  return Object.entries(s.vidros).filter(([nome]) => nome.startsWith('janela'))
+    .flatMap(([nome, v]) => v.projecoes.lado[0].filter((p) => !dentro(p, lado)).map((p) => `${nome} em ${p}`));
+};
+
+describe('o carro low poly em todas as sondas da aprovação', () => {
+  it('cada vidro e cada roda sem volume comum com a carroceria, e cada janela dentro da face da placa', () => {
+    let construidas = 0;
+    const achados = [];
+    /* a sonda repetida (o ponto médio é o perfil base, e a varredura é a escala do perfil base) é medida uma vez */
+    const vistas = new Set();
+    for (const { parametros, rotulo } of medicoesDaAprovacao(CONTRATO_LIDO)) {
+      const chave = JSON.stringify(Object.entries(parametros).sort());
+      if (vistas.has(chave)) continue;
+      vistas.add(chave);
+      let s;
+      try { s = carroLowpoly(parametros); } catch (e) { expect(e, rotulo).toBeInstanceOf(ErroChamadaDeFamilia); continue; }
+      construidas += 1;
+      for (const [nome, peca] of [...Object.entries(s.vidros), ...Object.entries(s.rodas)]) {
+        const razao = razaoComum(peca, s.carroceria);
+        if (razao > RAZAO_DO_VOLUME_COMUM) achados.push(`${rotulo} ${nome}: ${razao}`);
+      }
+      for (const fora of janelasForaDaFace(s)) achados.push(`${rotulo} ${fora}`);
+    }
+    expect(achados).toEqual([]);
+    expect(construidas).toBeGreaterThan(200);
+  });
+
+  it('a estufa sem afunilamento: a seção do miolo fica na face da placa, e o miolo sem esse limite engole metade da janela', () => {
+    const pedido = { afunilamentoDaEstufa: 0 };
+    const s = carroLowpoly(pedido);
+    expect(razaoComum(s.vidros.janelaDianteiraEsq, s.carroceria)).toBeLessThanOrEqual(RAZAO_DO_VOLUME_COMUM);
+    /* defeito plantado: o miolo com a seção dos vidros inteira, sem o limite da placa (o de antes da correção) */
+    const { esqueleto: E, camadas } = camadasDaFamilia(parametrosDoCarro(pedido));
+    const [vPe, vAlto] = E.vidros;
+    const alto = E.estufa[2];
+    const yFundo = camadas['estufa.miolo'].frente.trechos.fundo[0][1];
+    const vFundo = [vPe[0] + ((vAlto[0] - vPe[0]) * (yFundo - vPe[1])) / (vAlto[1] - vPe[1]), yFundo];
+    const espelho = ([x, y]) => [-x, y];
+    const semLimite = solidoPelasVistas({
+      ...camadas['estufa.miolo'],
+      frente: { trechos: { colunaEsq: [vFundo, vAlto], cantoDoTetoEsq: [vAlto, alto], teto: [alto, espelho(alto)], cantoDoTetoDir: [espelho(alto), espelho(vAlto)], colunaDir: [espelho(vAlto), espelho(vFundo)], fundo: [espelho(vFundo), vFundo] } },
+    });
+    expect(razaoComum(s.vidros.janelaDianteiraEsq, semLimite)).toBeGreaterThan(0.2);
+  });
+
+  it('o teto curto no perfil alto é recusado pela coluna do vidro traseiro perto da coluna B, e sem a recusa a janela traseira sai da face', () => {
+    let erro;
+    try { parametrosDoCarro({ perfil: 'alto', comprimentoDoTeto: 0.15 }); } catch (e) { erro = e; }
+    expect(erro).toBeInstanceOf(ErroChamadaDeFamilia);
+    expect(erro.restricao).toBe('janela-traseira-entre-as-colunas');
+    /* defeito plantado: o mesmo carro construído sem passar pelo contrato */
+    const s = solidoDoCarro({ ...pontosDosPerfis(CONTRATO_LIDO).alto, comprimentoDoTeto: 0.15 });
+    expect(janelasForaDaFace(s).filter((f) => f.startsWith('janelaTraseira')).length).toBeGreaterThan(0);
+  });
+});

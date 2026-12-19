@@ -19,6 +19,7 @@
 
    Referencial do ajudante: [x lateral, y altura, z comprimento]; lado em [z, y], frente em [x, y] e planta em [x, z]. x
    positivo é o lado esquerdo (`Esq`). Função pura e determinística. */
+import { menorXDasCadeias } from './contornos.js';
 
 export const TECNICAS = Object.freeze(['placa', 'rebaixado']);
 /* a técnica escolhida por medida (docs/modelar/banco-de-provas/carro-lowpoly-motor-2026-12-18/TENTATIVAS.md) */
@@ -119,15 +120,18 @@ function vistasDoVidroDeRampa(E, pe, alto, de, ate, prefixo) {
   const pts = Object.values(lado).flat();
   const [yMin, yMax] = caixa(pts, 1);
   const [vPe, vAlto] = E.vidros;
-  const xEm = (y) => naAltura(vPe, vAlto, y) - MARGEM;
   const [ya, yb] = [yMin - 1, yMax + 1];
+  /* a borda dos vidros na seção, `MARGEM` para dentro, limitada pela face lateral da placa (a reta da estufa, o chanfro do teto e a
+     planta da estufa), como a seção do miolo em que o vidro fica */
+  const xC = E.xCinturaDaEstufa;
+  const coluna = menorXDasCadeias([[vPe, vAlto], E.estufa, [[xC, 0], [xC, 1]]], ya, yb).map(([x, y]) => [x - MARGEM, y]);
   const frente = prefixar(prefixo, {
-    baixo: [[-xEm(ya), ya], [xEm(ya), ya]],
-    colunaEsq: [[xEm(ya), ya], [xEm(yb), yb]],
-    alto: [[xEm(yb), yb], [-xEm(yb), yb]],
-    colunaDir: [[-xEm(yb), yb], [-xEm(ya), ya]],
+    baixo: [[-coluna[0][0], ya], coluna[0]],
+    colunaEsq: coluna,
+    alto: [coluna.at(-1), [-coluna.at(-1)[0], yb]],
+    colunaDir: coluna.map(([x, y]) => [-x, y]).reverse(),
   });
-  const xMax = Math.max(xEm(ya), xEm(yb)) + 1;
+  const xMax = Math.max(...coluna.map(([x]) => x)) + 1;
   const [z0, z1] = caixa(pts, 0);
   const planta = prefixar(prefixo, retangulo([-xMax, xMax], [z0 - 1, z1 + 1]));
   return { lado: { trechos: lado }, frente: { trechos: frente }, planta: { trechos: planta } };

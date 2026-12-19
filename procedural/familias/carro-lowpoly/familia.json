@@ -360,6 +360,17 @@
         "inclinacaoDoParaBrisa",
         "picoDoTeto"
       ]
+    },
+    {
+      "id": "janela-traseira-entre-as-colunas",
+      "expressao": "0.510926 * comprimento * entreEixos * (1 - baseDoParaBrisa - fimDaEstufa) - 0.959403 * (comprimento * entreEixos * (1 - baseDoParaBrisa - fimDaEstufa) - 0.958333 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) - comprimentoDoTeto * comprimento) >= 3 * molduraDaJanela",
+      "motivo": "no alto da porta, a coluna do vidro traseiro chega a menos de três molduras da coluna B, e a janela traseira sai da face lateral da estufa; alongue o teto, deite o para-brisa, leve o fim da estufa para a frente ou estreite a moldura da janela",
+      "ajustar": [
+        "comprimentoDoTeto",
+        "inclinacaoDoParaBrisa",
+        "fimDaEstufa",
+        "molduraDaJanela"
+      ]
     }
   ],
   "portas": [],
