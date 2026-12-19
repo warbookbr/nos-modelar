@@ -10,6 +10,11 @@
  * Os nomes são os do esqueleto do motor (docs/modelar/banco-de-provas/carro-lowpoly-base-2026-12-18/REVISAO-DO-MOTOR.md),
  * para o plano 2 tirar os parâmetros por conta direta (`parametrosDoMotor`).
  *
+ * Em 2026-12-19 a pessoa levou a roda traseira e toda a traseira 120 mm para trás (comprimento 4.120, entre-eixos 2.540),
+ * com a frente e a cabine no mesmo lugar em relação à roda dianteira. As posições lidas na imagem continuam escritas como
+ * a imagem as dá (entre-eixos de 2.420, origem no meio dele) e passam por `naFrente` ou `atras`, que as prendem ao eixo
+ * de que fazem parte.
+ *
  * Referencial: y para cima com o chão em y = 0, frente em +z, origem no meio do entre-eixos (a convenção de
  * `criarAncoras` e de `paraMilimetros`), simétrico em x. x positivo é o lado esquerdo do carro (mão direita com y para
  * cima e z para a frente).
@@ -17,10 +22,10 @@
 
 /* ------------------------------------------------------------ tabela da pessoa, em mm */
 export const M = {
-  comprimento: 4000,
+  comprimento: 4120, // era 4000; a traseira foi 120 mm para trás (pessoa, 2026-12-19)
   altura: 1420,
   largura: 1650, // lataria nas portas, sem ombro
-  entreEixos: 2420,
+  entreEixos: 2540, // era 2420
   balancoDianteiro: 730,
   balancoTraseiro: 850,
   diametroPneu: 620,
@@ -38,10 +43,17 @@ export const M = {
 
 /* Calibração antes do traçado (skill, passo 2). */
 if (M.balancoDianteiro + M.entreEixos + M.balancoTraseiro !== M.comprimento) throw new Error('balanços + entre-eixos ≠ comprimento');
-export const zD = M.entreEixos / 2; // eixo dianteiro, 1210
-export const zT = -M.entreEixos / 2; // eixo traseiro, -1210
-export const zFrente = zD + M.balancoDianteiro; // 1940
-export const zTras = zT - M.balancoTraseiro; // -2060
+export const zD = M.entreEixos / 2; // eixo dianteiro, 1270
+export const zT = -M.entreEixos / 2; // eixo traseiro, -1270
+export const zFrente = zD + M.balancoDianteiro; // 2000
+export const zTras = zT - M.balancoTraseiro; // -2120
+
+/* Uma posição z lida na imagem (eixos em ±1210) presa ao eixo dianteiro (frente e cabine) ou ao traseiro (a traseira,
+   do vidro traseiro ao para-choque). Com o entre-eixos de 2.540, a frente e a cabine vão 60 mm para +z e a traseira
+   60 mm para -z: a traseira fica 120 mm mais longe da cabine. */
+const EIXO_NA_IMAGEM = 1210;
+export const naFrente = (zImagem) => zD + (zImagem - EIXO_NA_IMAGEM);
+export const atras = (zImagem) => zT + (zImagem + EIXO_NA_IMAGEM);
 export const R = M.diametroPneu / 2; // 310
 export const meiaLargura = M.largura / 2; // 825
 export const xPneuFora = meiaLargura - M.recuoDaRoda; // 805
@@ -69,21 +81,21 @@ export const Y_PE_DO_OMBRO = yFundoDaPorta;
    imagem (39 mm para trás a cada 48 mm de altura na frente, 34 a cada 44 atrás). */
 export const yTopoDosVidros = 1335;
 const tanPB = Math.tan((M.inclinacaoDoParaBrisa * Math.PI) / 180);
-const basePB = [860, 930]; // imagem: o pé do para-brisa no capô
-const topoPB = [Math.round(basePB[0] - (yTopoDosVidros - basePB[1]) / tanPB), yTopoDosVidros]; // rampa a 38° da tabela: z 342
-const baseTampa = [-1410, 990]; // imagem: pé do vidro traseiro, onde a estufa acaba e a tampa do porta-malas começa
+const basePB = [naFrente(860), 930]; // imagem: o pé do para-brisa no capô
+const topoPB = [Math.round(basePB[0] - (yTopoDosVidros - basePB[1]) / tanPB), yTopoDosVidros]; // rampa a 38° da tabela: z 402
+const baseTampa = [atras(-1410), 990]; // imagem: pé do vidro traseiro, onde a estufa acaba e a tampa do porta-malas começa
 const topoTras = [Math.round(baseTampa[0] + ((yTopoDosVidros - baseTampa[1]) * 383) / 334), yTopoDosVidros]; // rampa da imagem (41°)
 const aba = (p, dzPorDy) => [Math.round(p[0] + (yBordaDoTeto - p[1]) * dzPorDy), yBordaDoTeto];
 export const P = {
   pontaDianteira: [zFrente, 465], // face do para-choque dianteiro
-  nariz: [1873, 745], // canto de cima da frente, onde o capô começa, na mesma vertical da face do farol
+  nariz: [naFrente(1873), 745], // canto de cima da frente, onde o capô começa, na mesma vertical da face do farol
   basePB,
   topoPB, // topo da rampa do para-brisa, sob a aba do teto
   bordaDoTetoDianteira: aba(topoPB, -39 / 48), // fim da aba da frente, começo da face do teto
   bordaDoTetoTraseira: aba(topoTras, 34 / 44), // fim da aba de trás
   topoTras, // topo da rampa do vidro traseiro, sob a aba
   baseTampa,
-  cauda: [-1955, 905], // imagem: fim de trás da tampa, antes do chanfro da face traseira
+  cauda: [atras(-1955), 905], // imagem: fim de trás da tampa, antes do chanfro da face traseira
   pontaTraseira: [zTras, 485], // face do para-choque traseiro
 };
 /* O pico fica no meio da cabine, entre as duas bordas do teto (decisão do alinhamento). */
@@ -95,10 +107,11 @@ P.topoDoArcoTraseiro = [zT, yTopoDoArco];
 P.soleira = [0, M.alturaDaSoleira];
 P.cintura = [0, M.alturaDaCintura];
 
-/* Para-choques: blocos que saem da lataria (imagem), com a lataria da frente em z 1873 e a de trás em -1996. */
+/* Para-choques: blocos que saem da lataria (imagem), com a lataria da frente na vertical do nariz e a de trás em -1996 da
+   imagem. */
 export const PARACHOQUE = {
-  dianteiro: { zDe: 1610, zAte: zFrente, yDe: 400, yAte: 530, zLataria: 1873, meiaLargura: 760 },
-  traseiro: { zDe: -1750, zAte: zTras, yDe: 410, yAte: 560, zLataria: -1996, meiaLargura: 765 },
+  dianteiro: { zDe: naFrente(1610), zAte: zFrente, yDe: 400, yAte: 530, zLataria: naFrente(1873), meiaLargura: 760 },
+  traseiro: { zDe: atras(-1750), zAte: zTras, yDe: 410, yAte: 560, zLataria: atras(-1996), meiaLargura: 765 },
 };
 
 /* Estufa vista de frente: a cintura a 760 do centro, a borda do teto a 650 e o alto do teto, no pico, a 580. */
@@ -112,7 +125,7 @@ export const MEIA_SILHUETA_DE_FRENTE = {
 };
 
 /* A quebra do capô, entre o nariz e a base do para-brisa (imagem). */
-export const QUEBRA_DO_CAPO = [1440, 855];
+export const QUEBRA_DO_CAPO = [naFrente(1440), 855];
 export const yDoCapoEm = (z) => QUEBRA_DO_CAPO[1] + ((P.basePB[1] - QUEBRA_DO_CAPO[1]) * (QUEBRA_DO_CAPO[0] - z)) / (QUEBRA_DO_CAPO[0] - P.basePB[0]);
 
 /* Para-brisa e vidro traseiro ocupam a rampa inteira, do pé ao topo: as alturas são as dos pontos nomeados, para a
@@ -152,17 +165,35 @@ export const espelharX = (pts) => pts.map((p) => [-p[0], ...p.slice(1)]);
 export const mil = (v) => Math.round(v).toLocaleString('pt-BR');
 
 /* ------------------------------------------------------------ portas e a restrição do ombro do arco */
-/* As portas, por sulco, em [z, y] na lateral (imagem). A borda de trás da porta traseira contorna o arco a 40 mm dele
-   (raio 400), da coluna C até o fundo da porta; a dianteira começa em z 745, atrás do arco dianteiro. */
-function bordaDaPortaEmVoltaDoArco() {
-  const raio = M.raioDoArco + 40;
-  const pts = [];
-  for (let y = 544; y >= yFundoDaPorta; y -= 254 / 8) pts.push([Number((zT + dz(raio, y)).toFixed(2)), Number(y.toFixed(2))]);
-  return pts;
-}
+/* As portas, por sulco, em [z, y] na lateral, presas à cabine (eixo dianteiro). As duas têm o alto reto em y 1345. A
+   dianteira começa em z 745 da imagem, atrás do arco dianteiro, e sobe paralela ao para-brisa; a coluna B fica em -250 da
+   imagem. A traseira, desde 2026-12-19, não contorna mais o arco: a borda de trás é uma reta do canto de cima, que guarda
+   a largura da coluna C no topo que a imagem dá (174 mm do topo do vidro traseiro), ao canto de baixo, que guarda o fundo
+   da porta que a imagem dá (z -810 da imagem). */
+export const yAltoDaPorta = 1345;
+const LARGURA_DA_COLUNA_C_NO_TOPO = 174; // imagem: do canto da porta (-840) ao topo do vidro traseiro (-1014)
+const CANTO_DE_CIMA_DA_PORTA_TRASEIRA = [P.topoTras[0] + LARGURA_DA_COLUNA_C_NO_TOPO, yAltoDaPorta];
+const CANTO_DE_BAIXO_DA_PORTA_TRASEIRA = [naFrente(-810), yFundoDaPorta];
+const zColunaB = naFrente(-250);
 export const PORTAS = {
-  dianteira: [[745, yFundoDaPorta], [745, 960], [Math.round(zNoParaBrisa(1345) - 140), 1345], [-250, 1345], [-250, yFundoDaPorta]],
-  traseira: [[-250, 1345], [-840, 1335], [-1105, 935], [-1100, 745], ...bordaDaPortaEmVoltaDoArco(), [-250, yFundoDaPorta]],
+  dianteira: [[naFrente(745), yFundoDaPorta], [naFrente(745), 960], [Math.round(zNoParaBrisa(yAltoDaPorta) - 140), yAltoDaPorta], [zColunaB, yAltoDaPorta], [zColunaB, yFundoDaPorta]],
+  traseira: [[zColunaB, yAltoDaPorta], CANTO_DE_CIMA_DA_PORTA_TRASEIRA, CANTO_DE_BAIXO_DA_PORTA_TRASEIRA, [zColunaB, yFundoDaPorta]],
+};
+
+/* Janelas laterais, pela borda de fora. A borda de cima das duas é uma reta só, paralela ao chão, 40 mm abaixo do alto
+   das portas: a moldura acima do vidro tem 40 mm em todo o comprimento, a mesma largura da moldura nas colunas B (de -210
+   e -290 da imagem até a coluna em -250) e na borda de trás da porta traseira, que a janela acompanha a 40 mm. Na frente,
+   a janela segue paralela ao para-brisa, 185 mm atrás dele, como na imagem. Embaixo, a cintura. */
+export const MOLDURA_DA_JANELA = 40;
+export const yTopoDasJanelas = yAltoDaPorta - MOLDURA_DA_JANELA; // 1305
+const zColunaA = (y) => Math.round(zNoParaBrisa(y) - 185);
+/* z da borda de trás da porta traseira na altura y, e o da janela, 40 mm para dentro, medidos na perpendicular */
+const zBordaDeTras = (y) => CANTO_DE_BAIXO_DA_PORTA_TRASEIRA[0] + ((CANTO_DE_CIMA_DA_PORTA_TRASEIRA[0] - CANTO_DE_BAIXO_DA_PORTA_TRASEIRA[0]) * (y - yFundoDaPorta)) / (yAltoDaPorta - yFundoDaPorta);
+const inclinacaoDaBordaDeTras = (CANTO_DE_CIMA_DA_PORTA_TRASEIRA[0] - CANTO_DE_BAIXO_DA_PORTA_TRASEIRA[0]) / (yAltoDaPorta - yFundoDaPorta);
+const zJanelaDeTras = (y) => Math.round((zBordaDeTras(y) + MOLDURA_DA_JANELA * Math.hypot(1, inclinacaoDaBordaDeTras)) * 10) / 10;
+export const JANELAS = {
+  dianteira: [[zColunaA(M.alturaDaCintura), M.alturaDaCintura], [zColunaA(yTopoDasJanelas), yTopoDasJanelas], [zColunaB + MOLDURA_DA_JANELA, yTopoDasJanelas], [zColunaB + MOLDURA_DA_JANELA, M.alturaDaCintura]],
+  traseira: [[zColunaB - MOLDURA_DA_JANELA, M.alturaDaCintura], [zColunaB - MOLDURA_DA_JANELA, yTopoDasJanelas], [zJanelaDeTras(yTopoDasJanelas), yTopoDasJanelas], [zJanelaDeTras(M.alturaDaCintura), M.alturaDaCintura]],
 };
 
 /* Restrições nomeadas que o motor do plano 2 cumpre ao gerar a peça. `ombroForaDaPorta`: o ombro do arco é chapa do

@@ -18,7 +18,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { examinarDesenho, imprimirRelatorio, prancha } from '../../../../tools/modelar/prancha/prancha.mjs';
 import {
-  M, OMBRO, P, PORTAS, QUEBRA_DO_CAPO, R, PARACHOQUE, RESTRICOES, arco, mil, poligonoRegular, zD, zFrente, zNoParaBrisa, zT, zTras,
+  JANELAS, M, OMBRO, P, PORTAS, QUEBRA_DO_CAPO, R, PARACHOQUE, RESTRICOES, arco, atras, mil, naFrente, poligonoRegular, zD, zFrente, zT, zTras,
 } from './esqueleto.mjs';
 
 export { M };
@@ -32,14 +32,12 @@ const yArcoTras = 250; // ponta de trás do arco traseiro: o fundo do balanço t
 const pc = PARACHOQUE;
 const yCintura = M.alturaDaCintura;
 /* a tampa do porta-malas desce do pé do vidro traseiro numa face curta antes do plano da tampa (imagem) */
-const QUEBRA_DA_TAMPA = [-1460, 962];
+const QUEBRA_DA_TAMPA = [atras(-1460), 962];
 /* os arcos primeiro: as pontas deles são as pontas dos trechos vizinhos, sem recalcular (o arredondamento abria um par
    de trechos quase coincidentes, que o motor acusou como auto-interseção) */
 const ARCO_D = arco(zD, M.raioDoArco, ySoleira, yArcoFrente);
 const ARCO_T = arco(zT, M.raioDoArco, yArcoTras, ySoleira);
 
-/* janelas laterais: a da frente paralela ao para-brisa, 185 mm atrás dele; a coluna B entre -210 e -290 */
-const zColunaA = (y) => Math.round(zNoParaBrisa(y) - 185);
 const ESCALA = 0.3;
 const V = { lateral: { x: 150, y: 170, leitura: 'projecao', rotuloEm: [150, 112], rotulo: 'LATERAL, FRENTE À DIREITA' } };
 const motivoOmbro = 'marca a região reservada ao ombro do arco no motor; o carro de base e a foto não o têm';
@@ -60,7 +58,7 @@ export const ESPEC = {
     confianca: 'media',
     intencao: 'vista lateral do sedã low poly de base, com os trechos e pontos nomeados do esqueleto do motor',
     procedencias: [
-      { id: 'tabela', tipo: 'medidas-declaradas', evidencia: 'ALINHAMENTO.md, medidas fixadas pela pessoa em 2026-12-18: comprimento 4000, altura 1420, entre-eixos 2420, balanços 730 e 850, pneu 620, cintura 910, pico de 30 mm, para-brisa a 38° (decisão da pessoa em 2026-12-19, era 40°)' },
+      { id: 'tabela', tipo: 'medidas-declaradas', evidencia: 'ALINHAMENTO.md, medidas fixadas pela pessoa em 2026-12-18: comprimento 4000 (4120 desde 2026-12-19), altura 1420, entre-eixos 2420 (2540 desde 2026-12-19), balanços 730 e 850, pneu 620, cintura 910, pico de 30 mm, para-brisa a 38° (era 40°); em 2026-12-19, comprimento 4120 e entre-eixos 2540, com a traseira 120 mm para trás' },
       { id: 'carater', tipo: 'referencia-raster-derivada', evidencia: 'referencias/lateral.jpg, gerada por IA: posições que a tabela não fixa, lidas em mm pela calibração por rodas (resíduo -0,03% no comprimento, +0,14% na altura)' },
     ],
     incertezas: [
@@ -73,16 +71,16 @@ export const ESPEC = {
   camadas: [
     /* 1. silhueta. Em `frente` e `traseira` cada para-choque, bloco que sai da lataria, soma duas trocas de giro, e o
        queixo e o chanfro de cima mais uma cada: o esperado conta essas e nenhuma outra. */
-    { vista: 'lateral', contorno: true, nome: 'frente', tipo: 'poli', pts: [ARCO_D.at(-1), [1830, 262], [pc.dianteiro.zLataria, pc.dianteiro.yDe], [zFrente, pc.dianteiro.yDe], [zFrente, pc.dianteiro.yAte], [pc.dianteiro.zLataria, pc.dianteiro.yAte], P.nariz, QUEBRA_DO_CAPO, P.basePB], esperado: { inversoesMax: 4 } },
+    { vista: 'lateral', contorno: true, nome: 'frente', tipo: 'poli', pts: [ARCO_D.at(-1), [naFrente(1830), 262], [pc.dianteiro.zLataria, pc.dianteiro.yDe], [zFrente, pc.dianteiro.yDe], [zFrente, pc.dianteiro.yAte], [pc.dianteiro.zLataria, pc.dianteiro.yAte], P.nariz, QUEBRA_DO_CAPO, P.basePB], esperado: { inversoesMax: 4 } },
     { vista: 'lateral', contorno: true, nome: 'paraBrisa', tipo: 'poli', pts: [P.basePB, P.topoPB], esperado: { inversoesMax: 0 } },
     { vista: 'lateral', contorno: true, nome: 'teto', tipo: 'poli', pts: [P.topoPB, P.bordaDoTetoDianteira, P.pico, P.bordaDoTetoTraseira, P.topoTras], esperado: { inversoesMax: 0 } },
-    { vista: 'lateral', contorno: true, nome: 'traseira', tipo: 'poli', pts: [P.topoTras, P.baseTampa, QUEBRA_DA_TAMPA, P.cauda, [pc.traseiro.zLataria, 810], [pc.traseiro.zLataria, pc.traseiro.yAte], [zTras, pc.traseiro.yAte], [zTras, pc.traseiro.yDe], [pc.traseiro.zLataria, pc.traseiro.yDe], [-1950, 285], [-1760, 285], ARCO_T[0]], esperado: { inversoesMax: 6 } },
+    { vista: 'lateral', contorno: true, nome: 'traseira', tipo: 'poli', pts: [P.topoTras, P.baseTampa, QUEBRA_DA_TAMPA, P.cauda, [pc.traseiro.zLataria, 810], [pc.traseiro.zLataria, pc.traseiro.yAte], [zTras, pc.traseiro.yAte], [zTras, pc.traseiro.yDe], [pc.traseiro.zLataria, pc.traseiro.yDe], [atras(-1950), 285], [atras(-1760), 285], ARCO_T[0]], esperado: { inversoesMax: 6 } },
     { vista: 'lateral', contorno: true, nome: 'arcoTraseiro', tipo: 'poli', pts: ARCO_T },
     { vista: 'lateral', contorno: true, nome: 'soleira', tipo: 'poli', pts: [ARCO_T.at(-1), ARCO_D[0]], esperado: { inversoesMax: 0 } },
     { vista: 'lateral', contorno: true, nome: 'arcoDianteiro', tipo: 'poli', pts: ARCO_D },
     /* 2. aberturas: as duas janelas, pela borda de fora */
-    { vista: 'lateral', classe: 'vidro', nome: 'janelaDianteira', tipo: 'poli', fechado: true, pts: [[zColunaA(yCintura), yCintura], [zColunaA(1305), 1305], [-210, 1325], [-210, yCintura]] },
-    { vista: 'lateral', classe: 'vidro', nome: 'janelaTraseira', tipo: 'poli', fechado: true, pts: [[-290, yCintura], [-290, 1325], [-830, 1300], [-1075, yCintura]] },
+    { vista: 'lateral', classe: 'vidro', nome: 'janelaDianteira', tipo: 'poli', fechado: true, pts: JANELAS.dianteira },
+    { vista: 'lateral', classe: 'vidro', nome: 'janelaTraseira', tipo: 'poli', fechado: true, pts: JANELAS.traseira },
     /* 3. cortes de painel: portas por sulco e os para-choques */
     { vista: 'lateral', classe: 'painel', nome: 'portaDianteira', tipo: 'poli', fechado: true, pts: PORTAS.dianteira },
     /* a traseira divide a coluna B com a dianteira: desenhada aberta, sem repetir o lado da frente */

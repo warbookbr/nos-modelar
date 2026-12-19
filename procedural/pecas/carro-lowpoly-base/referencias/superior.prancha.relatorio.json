@@ -1,9 +1,9 @@
 {
   "medidas": {
-    "comprimento": 4000,
+    "comprimento": 4120,
     "altura": 1420,
     "largura": 1650,
-    "entreEixos": 2420,
+    "entreEixos": 2540,
     "balancoDianteiro": 730,
     "balancoTraseiro": 850,
     "diametroPneu": 620,
@@ -21,8 +21,8 @@
     "porVista": {
       "planta": {
         "caixa": {
-          "xMin": -2060,
-          "xMax": 1940,
+          "xMin": -2120,
+          "xMax": 2000,
           "yMin": -825,
           "yMax": 825
         },
@@ -44,7 +44,7 @@
       },
       "ladoEsq": {
         "vista": "planta",
-        "comprimento": 3250,
+        "comprimento": 3370,
         "retidao": 1,
         "concentracao": 0,
         "inversoes": 0,
@@ -60,7 +60,7 @@
       },
       "ladoDir": {
         "vista": "planta",
-        "comprimento": 3250,
+        "comprimento": 3370,
         "retidao": 1,
         "concentracao": 0,
         "inversoes": 0,
@@ -84,11 +84,11 @@
       },
       "teto": {
         "vista": "planta",
-        "comprimento": 5136,
+        "comprimento": 5376,
         "retidao": 0.884,
         "concentracao": 0.08,
         "inversoes": 0,
-        "raioMin": 908
+        "raioMin": 951
       },
       "arestaDoPico": {
         "vista": "planta",
@@ -116,11 +116,11 @@
       },
       "cintura": {
         "vista": "planta",
-        "comprimento": 7580,
+        "comprimento": 7820,
         "retidao": 0.884,
         "concentracao": 0.08,
         "inversoes": 0,
-        "raioMin": 1366
+        "raioMin": 1416
       },
       "pneuDianteiroEsq": {
         "vista": "planta",
@@ -172,19 +172,19 @@
       },
       "ombroTraseiro": {
         "vista": "planta",
-        "comprimento": 889.58,
+        "comprimento": 979.47,
         "retidao": 0.92,
-        "concentracao": 0.055,
+        "concentracao": 0.06,
         "inversoes": 0,
-        "raioMin": 568
+        "raioMin": 1237
       },
       "ombroTraseiroDir": {
         "vista": "planta",
-        "comprimento": 889.58,
+        "comprimento": 979.47,
         "retidao": 0.92,
-        "concentracao": 0.055,
+        "concentracao": 0.06,
         "inversoes": 0,
-        "raioMin": 568
+        "raioMin": 1237
       }
     },
     "porLandmark": {
@@ -233,8 +233,8 @@
       "porEixo": {},
       "envelope": {
         "comprimento": {
-          "medido": 4000,
-          "declarado": 4000,
+          "medido": 4120,
+          "declarado": 4120,
           "desvio": 0
         },
         "largura": {

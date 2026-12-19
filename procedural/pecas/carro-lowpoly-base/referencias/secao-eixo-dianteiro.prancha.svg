@@ -23,7 +23,7 @@
 </style>
 <text x="40" y="34" class="tit">carro low poly de base — seção frontal pelo eixo dianteiro (mm)</text>
 <text x="40" y="53" class="sub">A seção que mostra onde o ombro do arco entra no motor. Derivada da tabela de medidas fixada pela pessoa em 2026-12-18.</text>
-<text x="120" y="110" class="rot">SEÇÃO PELO EIXO DIANTEIRO (z 1210)</text>
+<text x="120" y="110" class="rot">SEÇÃO PELO EIXO DIANTEIRO (z 1270)</text>
 <path class="contorno" d="M 163.2 310 L 757.2 310"/>
 <path class="contorno" d="M 757.2 310 L 757.2 263.2 L 747.12 239.44 L 712.2 232.71"/>
 <path class="contorno" d="M 712.2 232.71 L 208.2 232.71"/>

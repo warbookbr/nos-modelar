@@ -14,7 +14,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { examinarDesenho, imprimirRelatorio, prancha } from '../../../../tools/modelar/prancha/prancha.mjs';
 import {
-  ESTUFA, M, OMBRO, P, PARACHOQUE, RESTRICOES, VIDROS, extensaoDoOmbroEmZ, meiaBitola, meiaLargura, mil, xOmbro, xPneuDentro, xPneuFora,
+  ESTUFA, M, OMBRO, atras, naFrente, P, PARACHOQUE, RESTRICOES, VIDROS, extensaoDoOmbroEmZ, meiaBitola, meiaLargura, mil, xOmbro, xPneuDentro, xPneuFora,
   zD, zFrente, zNoParaBrisa, zNoVidroTraseiro, zT, zTras,
 } from './esqueleto.mjs';
 
@@ -24,8 +24,8 @@ const AQUI = dirname(fileURLToPath(import.meta.url));
 const BASE = join(AQUI, 'superior.prancha');
 
 /* meio lado (x > 0), da frente para trás; o outro lado é o espelho */
-const FRENTE = [[1600, meiaLargura], [1890, 770], [zFrente, 700]];
-const TRASEIRA = [[-1650, meiaLargura], [-1990, 785], [zTras, 720]];
+const FRENTE = [[naFrente(1600), meiaLargura], [naFrente(1890), 770], [zFrente, 700]];
+const TRASEIRA = [[atras(-1650), meiaLargura], [atras(-1990), 785], [zTras, 720]];
 const esp = (pts) => pts.map(([z, x]) => [z, -x]);
 const vb = VIDROS.paraBrisa;
 const vt = VIDROS.vidroTraseiro;
@@ -63,7 +63,7 @@ export const ESPEC = {
     confianca: 'media',
     intencao: 'planta do sedã low poly de base, com a região do ombro do arco e os trechos de escolha do motor',
     procedencias: [
-      { id: 'tabela', tipo: 'medidas-declaradas', evidencia: 'ALINHAMENTO.md, medidas fixadas pela pessoa em 2026-12-18: comprimento 4000, largura 1650, entre-eixos 2420, balanços 730 e 850' },
+      { id: 'tabela', tipo: 'medidas-declaradas', evidencia: 'ALINHAMENTO.md, medidas fixadas pela pessoa em 2026-12-18 e 2026-12-19: comprimento 4120, largura 1650, entre-eixos 2540, balanços 730 e 850' },
       { id: 'carater', tipo: 'referencia-raster-derivada', evidencia: 'referencias/tres-quartos.jpg, gerada por IA: cantos chanfrados da frente e da traseira e o teto mais estreito que a cintura, como caráter' },
     ],
     incertezas: [
@@ -109,8 +109,8 @@ export const ESPEC = {
     { id: 'bordaDoTetoDianteira', vista: 'planta', em: [P.bordaDoTetoDianteira[0], 0], sobre: 'teto', rotuloEm: [280, 150], rotuloAncora: 'end' },
     { id: 'pico', vista: 'planta', em: [P.pico[0], 0], sobre: 'arestaDoPico', rotuloEm: [-280, -150] },
     { id: 'bordaDoTetoTraseira', vista: 'planta', em: [P.bordaDoTetoTraseira[0], 0], sobre: 'teto', rotuloEm: [-920, 150] },
-    { id: 'topoTras', vista: 'planta', em: [P.topoTras[0], 0], sobre: 'vidroTraseiro', rotuloEm: [-1060, -150], rotuloAncora: 'end' },
-    { id: 'baseTampa', vista: 'planta', em: [P.baseTampa[0], 0], sobre: 'vidroTraseiro', rotuloEm: [-1460, 150], rotuloAncora: 'end' },
+    { id: 'topoTras', vista: 'planta', em: [P.topoTras[0], 0], sobre: 'vidroTraseiro', rotuloEm: [-1120, -150], rotuloAncora: 'end' },
+    { id: 'baseTampa', vista: 'planta', em: [P.baseTampa[0], 0], sobre: 'vidroTraseiro', rotuloEm: [-1520, 150], rotuloAncora: 'end' },
     { id: 'centroDaRodaDianteira', vista: 'planta', em: [zD, meiaBitola], rotuloEm: [zD + 100, 1010] },
     { id: 'centroDaRodaTraseira', vista: 'planta', em: [zT, meiaBitola], rotuloEm: [zT - 100, 1010], rotuloAncora: 'end' },
   ],
@@ -129,7 +129,7 @@ export const ESPEC = {
       ['#b3593d', 'tracejado laranja: cintura, a base da estufa'],
       ['#8a94a2', 'tracejado cinza: pneus sob a lataria e região do ombro do arco, fora da silhueta (o carro de base não tem ombro)'],
     ],
-    notas: [`Ombro: saliência ${M.salienciaDoOmbro}, de z ${mil(zOmbroDde)} a ${mil(zOmbroDate)} na frente, a ${RESTRICOES.ombroForaDaPorta.folga} mm das portas; aparado pela frente da planta, que afunila a partir de z 1.600.`],
+    notas: [`Ombro: saliência ${M.salienciaDoOmbro}, de z ${mil(zOmbroDde)} a ${mil(zOmbroDate)} na frente, a ${RESTRICOES.ombroForaDaPorta.folga} mm das portas; aparado pela frente da planta, que afunila a partir de z ${mil(naFrente(1600))}.`],
   },
 };
 

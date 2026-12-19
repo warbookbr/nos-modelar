@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* secao-eixo-dianteiro.prancha.mjs — a seção frontal pelo eixo da roda dianteira (z = 1210) do carro low poly de base,
+/* secao-eixo-dianteiro.prancha.mjs — a seção frontal pelo eixo da roda dianteira (z = 1270) do carro low poly de base,
  * pedida pela revisão do motor (skill desenhar-prancha).
  *
  *   node procedural/pecas/carro-lowpoly-base/referencias/secao-eixo-dianteiro.prancha.mjs
@@ -51,7 +51,7 @@ export const ESPEC = {
     intencao: 'seção frontal pelo eixo dianteiro do sedã low poly de base, com a folga do arco, o recuo da roda e a região do ombro',
     procedencias: [
       { id: 'tabela', tipo: 'medidas-declaradas', evidencia: 'ALINHAMENTO.md, medidas fixadas pela pessoa em 2026-12-18: largura 1650 sem ombro, pneu 620; os demais da revisão do motor' },
-      { id: 'lateral', tipo: 'referencia-raster-derivada', evidencia: 'lateral.prancha.mjs: o topo do arco (y 670) e a altura do capô no eixo (y 885) na estação z 1210' },
+      { id: 'lateral', tipo: 'referencia-raster-derivada', evidencia: 'lateral.prancha.mjs: o topo do arco (y 670) e a altura do capô no eixo (y 885) na estação do eixo dianteiro' },
     ],
     incertezas: [
       { id: 'ombro', sobre: 'saliência de 60 e altura do ombro até y 790', fonte: 'tabela', efeito: 'diagnostico', motivo: 'padrões da revisão do motor; só marcam onde o ombro entra' },
