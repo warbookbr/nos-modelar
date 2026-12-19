@@ -1,0 +1,279 @@
+/* contornos.js — os contornos 2D da família carro-lowpoly nas vistas lateral, frontal e planta (a de cima), por conta
+   direta dos parâmetros da ficha do motor
+   (docs/modelar/banco-de-provas/carro-lowpoly-motor-2026-12-18/FICHA-DO-MOTOR.md), antes de existir malha.
+
+   Função pura, sem estado e sem aleatoriedade: os mesmos parâmetros dão os mesmos contornos. Os nomes de trecho e de
+   ponto são os das folhas da prancha aprovada do carro de base (procedural/pecas/carro-lowpoly-base/referencias/), que
+   tools/modelar/prancha/prancha-contra-contornos.mjs compara trecho a trecho. A família não importa aquelas folhas nem o
+   esqueleto delas: o que é medida sai dos parâmetros; o que é forma de escolha (o perfil da frente, o da traseira e a
+   seção de frente) é forma pronta, guardada aqui como dado, em que cada coordenada é a fração entre duas âncoras
+   calculadas dos parâmetros. Mudar o comprimento ou a altura estica a forma entre as âncoras.
+
+   Referencial das vistas, o mesmo das folhas: lateral em [z, y], frente em +z, chão em y = 0, origem no meio do
+   entre-eixos; frontal em [x, y], com x positivo à direita do desenho; planta em [z, x].
+
+   As formas foram colhidas uma vez da prancha aprovada em 2026-12-19, com os parâmetros sem arredondamento do carro de
+   base; os casos que nenhum parâmetro da ficha dá estão em
+   docs/modelar/banco-de-provas/carro-lowpoly-motor-2026-12-18/TENTATIVAS.md. */
+
+/* Os 27 parâmetros numéricos da ficha, na ordem dela. */
+export const PARAMETROS = Object.freeze([
+  'comprimento', 'largura', 'altura', 'entreEixos', 'balancoDianteiro', 'diametroPneu', 'larguraPneu', 'recuoDaRoda',
+  'alturaDaSoleira', 'alturaDaCintura', 'folgaDoArco', 'ladosDoArco', 'ladosDoPneu',
+  'alturaDoNariz', 'alturaDaCauda', 'afunilamentoDaFrente', 'afunilamentoDaTraseira',
+  'baseDoParaBrisa', 'inclinacaoDoParaBrisa', 'comprimentoDoTeto', 'faceCentralDoTeto', 'picoDoTeto', 'fimDaEstufa',
+  'afunilamentoDaEstufa', 'molduraDaJanela', 'salienciaDoOmbro', 'alturaDoOmbro',
+]);
+
+/* As escolhas entre formas prontas, com as opções que já têm forma colhida. O carro de base é a primeira de cada uma; as
+   outras opções da ficha entram quando a pessoa as aprovar. */
+export const ESCOLHAS = Object.freeze({
+  ombroDoArco: Object.freeze(['nenhum']),
+  perfilDaTraseira: Object.freeze(['tres-volumes']),
+});
+
+/* ------------------------------------------------------------ formas prontas, colhidas da prancha aprovada */
+/* Uma coordenada é o nome de uma âncora, ou [âncora de, âncora até, fração]. */
+
+/* Perfil da frente na lateral: do pé (fim do arco dianteiro) ao pé do para-brisa, que é a âncora da estufa. As alturas de
+   baixo vão do chão ao nariz; o z, do eixo dianteiro à ponta. */
+const FRENTE = Object.freeze({
+  pe: ['chao', 'yNariz', 0.290909],
+  linha: [
+    { z: ['zD', 'zFrente', 0.849315], y: ['chao', 'yNariz', 0.317576] },
+    { z: ['zD', 'zFrente', 0.908219], y: ['chao', 'yNariz', 0.484848] },
+    { z: 'zFrente', y: ['chao', 'yNariz', 0.484848] },
+    { z: 'zFrente', y: ['chao', 'yNariz', 0.642424] },
+    { z: ['zD', 'zFrente', 0.908219], y: ['chao', 'yNariz', 0.642424] },
+    { nome: 'nariz', z: ['zD', 'zFrente', 0.908219], y: 'yNariz' },
+    { z: ['zBasePB', 'zFrente', 0.537037], y: ['yNariz', 'yBasePB', 0.594286] },
+  ],
+  /* a altura do pé do para-brisa, que nenhum parâmetro dá: da cintura à borda do teto */
+  basePB: ['yCintura', 'yBordaDoTeto', 0.041667],
+  pontos: { pontaDianteira: { z: 'zFrente', y: ['chao', 'yNariz', 0.563636] } },
+  /* na planta: a face da frente na largura afunilada, com o chanfro a 45° até o flanco; a ponta, sobre a face */
+  planta: { chanfroGraus: 45, pontaDianteira: -0.973684 },
+});
+
+/* Perfil da traseira na lateral, do topo do vidro traseiro ao pé (começo do arco traseiro). O z vai do eixo traseiro à
+   ponta de trás; as alturas de baixo, do chão à cauda. */
+const TRASEIRA = Object.freeze({
+  'tres-volumes': Object.freeze({
+    pe: ['chao', 'yCauda', 0.314917],
+    /* a altura do pé do vidro traseiro, que nenhum parâmetro dá: da cintura à borda do teto */
+    baseTampa: ['yCintura', 'yBordaDoTeto', 0.166667],
+    linha: [
+      { z: ['zBaseTampa', 'zTras', 0.064935], y: ['yCauda', 'yBaseTampa', 0.670588] },
+      { nome: 'cauda', z: ['zT', 'zTras', 0.876471], y: 'yCauda' },
+      { z: ['zT', 'zTras', 0.924706], y: ['chao', 'yCauda', 0.895028] },
+      { z: ['zT', 'zTras', 0.924706], y: ['chao', 'yCauda', 0.618785] },
+      { z: 'zTras', y: ['chao', 'yCauda', 0.618785] },
+      { z: 'zTras', y: ['chao', 'yCauda', 0.453039] },
+      { z: ['zT', 'zTras', 0.924706], y: ['chao', 'yCauda', 0.453039] },
+      { z: ['zT', 'zTras', 0.870588], y: ['chao', 'yCauda', 0.314917] },
+    ],
+    pontos: { pontaTraseira: { z: 'zTras', y: ['chao', 'yCauda', 0.535912] } },
+    /* na planta: a face de trás em fração da meia largura, com o chanfro a 45° até o flanco */
+    planta: { chanfroGraus: 45, face: ['zero', 'meiaLargura', 0.927273] },
+  }),
+});
+
+/* Seção de frente, meio lado (x > 0): o corpo de baixo, da soleira à cintura, e a estufa, da cintura ao teto. Nenhum
+   parâmetro da ficha dá estas posições além da meia largura, da cintura, da altura e do afunilamento da estufa. */
+const SECAO = Object.freeze({
+  corpoDeBaixo: [
+    { x: ['zero', 'meiaLargura', 0.957576], y: 'ySoleira' },
+    { x: 'meiaLargura', y: ['ySoleira', 'yCintura', 0.153285] },
+    { x: 'meiaLargura', y: ['ySoleira', 'yCintura', 0.839416] },
+    { x: ['zero', 'meiaLargura', 0.969697], y: ['ySoleira', 'yCintura', 0.956204] },
+    { x: ['zero', 'meiaLargura', 0.939394], y: ['ySoleira', 'yCintura', 0.992701] },
+  ],
+  /* a estufa começa no último ponto do corpo de baixo */
+  estufa: [
+    { x: 'xBordaDoTeto', y: ['yCintura', 'yBordaDoTeto', 0.9375] },
+    { x: ['zero', 'xBordaDoTeto', 0.892308], y: 'altura' },
+  ],
+});
+
+/* ------------------------------------------------------------ conta */
+
+class ErroContornos extends Error {
+  constructor(mensagem) { super(mensagem); this.name = 'ErroContornos'; }
+}
+
+function lerParametros(parametros) {
+  if (!parametros || typeof parametros !== 'object') throw new ErroContornos(`parametros: recebido ${typeof parametros}; esperado um objeto com ${PARAMETROS.join(', ')}, ombroDoArco e perfilDaTraseira`);
+  const conhecidos = new Set([...PARAMETROS, ...Object.keys(ESCOLHAS)]);
+  const estranhos = Object.keys(parametros).filter((k) => !conhecidos.has(k));
+  if (estranhos.length) throw new ErroContornos(`parametros: ${estranhos.join(', ')} não são parâmetros da ficha; esperados ${PARAMETROS.join(', ')}, ombroDoArco e perfilDaTraseira`);
+  for (const nome of PARAMETROS) {
+    if (typeof parametros[nome] !== 'number' || !Number.isFinite(parametros[nome])) throw new ErroContornos(`parametros.${nome}: recebido ${JSON.stringify(parametros[nome])}; esperado um número finito, com a unidade da ficha do motor`);
+  }
+  for (const nome of ['ladosDoArco', 'ladosDoPneu']) {
+    if (!Number.isInteger(parametros[nome]) || parametros[nome] < 1) throw new ErroContornos(`parametros.${nome}: recebido ${parametros[nome]}; esperada uma contagem inteira, como 12`);
+  }
+  for (const [nome, opcoes] of Object.entries(ESCOLHAS)) {
+    const v = parametros[nome] ?? opcoes[0];
+    if (!opcoes.includes(v)) throw new ErroContornos(`parametros.${nome}: a opção ${JSON.stringify(v)} não tem forma colhida; as que têm são ${opcoes.join(', ')}`);
+  }
+  return parametros;
+}
+
+/* As âncoras, em mm, que os parâmetros dão. */
+export function ancorasDaFamilia(p) {
+  const L = p.comprimento;
+  const eE = p.entreEixos * L;
+  const zD = eE / 2;
+  const zFrente = zD + p.balancoDianteiro * L;
+  const R = (p.diametroPneu * p.altura) / 2;
+  const meiaLargura = p.largura / 2;
+  const yCintura = p.alturaDaCintura * p.altura;
+  return {
+    chao: 0,
+    zero: 0,
+    zD,
+    zT: -zD,
+    zFrente,
+    zTras: zFrente - L,
+    R,
+    raioDoArco: R * (1 + p.folgaDoArco),
+    ySoleira: p.alturaDaSoleira * R,
+    yCintura,
+    yNariz: p.alturaDoNariz * yCintura,
+    yCauda: p.alturaDaCauda * yCintura,
+    altura: p.altura,
+    yBordaDoTeto: p.altura - p.picoDoTeto,
+    zBasePB: zD - p.baseDoParaBrisa * eE,
+    zBaseTampa: -zD + p.fimDaEstufa * eE,
+    meiaLargura,
+    xBordaDoTeto: meiaLargura - p.afunilamentoDaEstufa,
+    meiaBitola: meiaLargura - p.recuoDaRoda - (p.larguraPneu * 2 * R) / 2,
+  };
+}
+
+const coordenada = (A, c) => {
+  if (typeof c === 'string') return A[c];
+  const [de, ate, t] = c;
+  return A[de] + t * (A[ate] - A[de]);
+};
+const ponto = (A, { z, x, y }) => [coordenada(A, z ?? x), coordenada(A, y)];
+
+/* arco da roda, da ponta de trás à da frente pelo alto, em `lados` retas com os vértices no círculo */
+function arcoDaRoda(zc, A, yTras, yFrente, lados) {
+  const { R, raioDoArco: r } = A;
+  const a0 = Math.PI - Math.asin((yTras - R) / r);
+  const a1 = Math.asin((yFrente - R) / r);
+  return Array.from({ length: lados + 1 }, (_, i) => {
+    const a = a0 + ((a1 - a0) * i) / lados;
+    return [zc + r * Math.cos(a), R + r * Math.sin(a)];
+  });
+}
+
+const espelhoX = (pts) => pts.map(([x, y]) => [-x, y]);
+const espelhoInverso = (pts) => espelhoX(pts).reverse();
+
+/* Os contornos das três vistas, com os nomes de trecho e de ponto das folhas do carro de base. */
+export function contornosDaFamilia(parametros) {
+  const p = lerParametros(parametros);
+  const traseira = TRASEIRA[p.perfilDaTraseira ?? ESCOLHAS.perfilDaTraseira[0]];
+  const A = ancorasDaFamilia(p);
+  A.yBasePB = coordenada(A, FRENTE.basePB);
+  A.yBaseTampa = coordenada(A, traseira.baseTampa);
+  const tanPB = Math.tan((p.inclinacaoDoParaBrisa * Math.PI) / 180); // da vertical: o recuo por altura
+  const zBordaD = A.zBasePB - (A.yBordaDoTeto - A.yBasePB) * tanPB;
+  const vaoDoTeto = p.comprimentoDoTeto * p.comprimento;
+  const zBordaT = zBordaD - vaoDoTeto;
+  const zPico = (zBordaD + zBordaT) / 2;
+  const meiaFace = (p.faceCentralDoTeto * vaoDoTeto) / 2;
+
+  /* ---- lateral */
+  const basePB = [A.zBasePB, A.yBasePB];
+  const baseTampa = [A.zBaseTampa, A.yBaseTampa];
+  const bordaD = [zBordaD, A.yBordaDoTeto];
+  const bordaT = [zBordaT, A.yBordaDoTeto];
+  const arcoD = arcoDaRoda(A.zD, A, A.ySoleira, coordenada(A, FRENTE.pe), p.ladosDoArco);
+  const arcoT = arcoDaRoda(A.zT, A, coordenada(A, traseira.pe), A.ySoleira, p.ladosDoArco);
+  const linhaFrente = FRENTE.linha.map((q) => ponto(A, q));
+  const linhaTraseira = traseira.linha.map((q) => ponto(A, q));
+  const nomeados = (forma, linha) => Object.fromEntries(forma.linha.map((q, i) => [q.nome, linha[i]]).filter(([nome]) => nome));
+  const daFrente = nomeados(FRENTE, linhaFrente);
+  const deTras = nomeados(traseira, linhaTraseira);
+  const lateral = {
+    trechos: {
+      frente: [arcoD.at(-1), ...linhaFrente, basePB],
+      paraBrisa: [basePB, bordaD],
+      teto: [bordaD, [zPico + meiaFace, A.altura], [zPico - meiaFace, A.altura], bordaT],
+      traseira: [bordaT, baseTampa, ...linhaTraseira, arcoT[0]],
+      arcoTraseiro: arcoT,
+      soleira: [arcoT.at(-1), arcoD[0]],
+      arcoDianteiro: arcoD,
+    },
+    pontos: {
+      pontaDianteira: ponto(A, FRENTE.pontos.pontaDianteira),
+      nariz: daFrente.nariz,
+      basePB,
+      bordaDoTetoDianteira: bordaD,
+      pico: [zPico, A.altura],
+      bordaDoTetoTraseira: bordaT,
+      baseTampa,
+      cauda: deTras.cauda,
+      pontaTraseira: ponto(A, traseira.pontos.pontaTraseira),
+      centroDaRodaDianteira: [A.zD, A.R],
+      centroDaRodaTraseira: [A.zT, A.R],
+      topoDoArcoDianteiro: [A.zD, A.R + A.raioDoArco],
+      topoDoArcoTraseiro: [A.zT, A.R + A.raioDoArco],
+      soleira: [0, A.ySoleira],
+      cintura: [0, A.yCintura],
+    },
+  };
+
+  /* ---- frontal */
+  const corpo = SECAO.corpoDeBaixo.map((q) => ponto(A, q));
+  const estufa = [corpo.at(-1), ...SECAO.estufa.map((q) => ponto(A, q))];
+  const frontal = {
+    trechos: {
+      fundo: [[-corpo[0][0], corpo[0][1]], corpo[0]],
+      corpoDeBaixoEsq: corpo,
+      estufa: [...estufa, ...espelhoInverso(estufa)],
+      corpoDeBaixoDir: espelhoInverso(corpo),
+    },
+    pontos: {
+      pico: [0, A.altura],
+      bordaDoTetoDianteira: [0, A.yBordaDoTeto],
+      basePB: [0, A.yBasePB],
+      cintura: [0, A.yCintura],
+      nariz: [0, A.yNariz],
+      soleira: [0, A.ySoleira],
+    },
+  };
+
+  /* ---- planta */
+  const tanChanfro = (g) => Math.tan((g * Math.PI) / 180);
+  const faceF = A.meiaLargura - (p.afunilamentoDaFrente * p.largura) / 2;
+  const faceT = coordenada(A, traseira.planta.face);
+  const zCantoD = A.zFrente - (A.meiaLargura - faceF) / tanChanfro(FRENTE.planta.chanfroGraus);
+  const zCantoT = A.zTras + (A.meiaLargura - faceT) / tanChanfro(traseira.planta.chanfroGraus);
+  const ML = A.meiaLargura;
+  const planta = {
+    trechos: {
+      frente: [[zCantoD, -ML], [A.zFrente, -faceF], [A.zFrente, faceF], [zCantoD, ML]],
+      ladoEsq: [[zCantoD, ML], [zCantoT, ML]],
+      traseira: [[zCantoT, ML], [A.zTras, faceT], [A.zTras, -faceT], [zCantoT, -ML]],
+      ladoDir: [[zCantoT, -ML], [zCantoD, -ML]],
+    },
+    pontos: {
+      pontaDianteira: [A.zFrente, FRENTE.planta.pontaDianteira * faceF],
+      pontaTraseira: [A.zTras, 0],
+      nariz: [daFrente.nariz[0], 0],
+      basePB: [A.zBasePB, 0],
+      bordaDoTetoDianteira: [zBordaD, 0],
+      pico: [zPico, 0],
+      bordaDoTetoTraseira: [zBordaT, 0],
+      baseTampa: [A.zBaseTampa, 0],
+      centroDaRodaDianteira: [A.zD, A.meiaBitola],
+      centroDaRodaTraseira: [A.zT, A.meiaBitola],
+    },
+  };
+
+  return { lateral, frontal, planta };
+}
