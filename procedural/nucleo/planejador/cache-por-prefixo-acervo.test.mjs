@@ -38,6 +38,7 @@ export const PECAS_DA_COBERTURA = Object.freeze([
   'braco-de-prova/partes/base/receita.js', // casca
   'pistao-de-motor/receita.js', // esfera
   'mesa-de-jantar/receita.js', // filete
+  'carro-lowpoly-base/receita.js', // carroLowpoly, operação trazida pela família
 ]);
 /* as operações do acervo que só peça cara usa, cobertas aqui pelo exemplo do registro */
 const SO_EM_PECA_CARA = Object.freeze(['aparar', 'aberturaPorContorno', 'limparLascas', 'divisaoPorContorno']);
