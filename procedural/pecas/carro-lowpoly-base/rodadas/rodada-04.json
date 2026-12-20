@@ -1,0 +1,265 @@
+{
+  "formato": "mecanifica.rodada-de-modelagem",
+  "versao": 1,
+  "peca": "carro-lowpoly-base",
+  "numero": 4,
+  "medidas": {
+    "passou": true,
+    "relatorio": "descrever (veredito), guarda:acervo, guarda:referencial, promessas medidas: ok",
+    "faces": 720,
+    "segundos": 0.07,
+    "cachePorPasso": {
+      "recomecouDoPasso": 0,
+      "total": 30
+    }
+  },
+  "veredito": {
+    "formato": "mecanifica.veredito-de-forma",
+    "versao": 1,
+    "alvo": "procedural/pecas/carro-lowpoly-base/referencias/lateral.prancha.svg",
+    "nota": 6,
+    "defeitos": [
+      {
+        "parte": "carroceria",
+        "tipo": "ausencia",
+        "onde": "frestas das portas, do pe da janela a soleira",
+        "sentido": "faltando",
+        "evidencia": "sobreposta esquerda: linhas da prancha em x~208, 288 e 380, de y 505 a 565, aparecem atraves do modelo, que nao tem fresta"
+      },
+      {
+        "parte": "carroceria",
+        "tipo": "superficie",
+        "onde": "aresta do ombro no trecho do porta-malas e do pe das janelas",
+        "sentido": "segmentado",
+        "evidencia": "direita: faixa clara y 677-703 de ponta a ponta e cunha no tom da estufa sobre o porta-malas (x 866-1030, y 657-677); frontal: contorno dobra em y=605; prancha lateral sem essa linha"
+      },
+      {
+        "parte": "carroceria",
+        "tipo": "superficie",
+        "onde": "pe do vidro traseiro, entre o vidro e a tampa do porta-malas",
+        "sentido": "segmentado",
+        "evidencia": "direita: faceta de ~27 graus em x 866-878, y 657-663 entre vidro (~41) e tampa; traseira: faixa de tom proprio em y 553-570; isometrica: dente em (915,588)"
+      },
+      {
+        "parte": "vidros",
+        "tipo": "comprimento",
+        "onde": "borda de baixo do para-brisa",
+        "sentido": "maior",
+        "evidencia": "frontal: vidro termina em y=590 colado ao capo, sem moldura embaixo (topo 14 px, lados 24 px); pes da coluna A em lasca em x 75-104 e 996-1025; isometrica: cantos (235,662) e (510,787) em ponta"
+      }
+    ],
+    "observacao": "Silhueta, teto plano, vidros e rodas batem com as pranchas; os desvios estao nas bordas de baixo dos vidros e na faixa do ombro. Nenhuma vista mostra eixo nem apoio do corpo sobre as rodas."
+  },
+  "partes": [
+    {
+      "nome": "carroceria",
+      "confere": true,
+      "observacao": "ombro simples e teto plano sem chanfro, escolhas da pessoa em 2026-12-20; estufa reta do pé ao teto; 720 triângulos, 12 faces finas"
+    },
+    {
+      "nome": "rodas",
+      "confere": true,
+      "observacao": "quatro prismas de 12 lados, sem mudança"
+    },
+    {
+      "nome": "vidros",
+      "confere": true,
+      "observacao": "para-brisa e vidro traseiro até o teto, rentes, com moldura de 40 mm nos lados e em cima"
+    }
+  ],
+  "atrito": [
+    "o critério do teto e a descrição dos vidros passavam de 240 caracteres e a normalização do PLANO recusou, uma volta de teste"
+  ],
+  "notaDePassagem": "Moldura de baixo dos vidros de rampa, a quebra da tampa e a cunha da estufa sobre o porta-malas vêm a seguir; frestas de porta entram na camada de detalhes.",
+  "receita": {
+    "sha256": "sha256:d01a71f0ce5cb5512571f49f33a3df1ad63bbc6bfeb1710d3d287e6b60e1b851",
+    "fontes": "sha256:d01a71f0ce5cb5512571f49f33a3df1ad63bbc6bfeb1710d3d287e6b60e1b851",
+    "diferenca": {
+      "primeira": false,
+      "removidas": 5,
+      "acrescentadas": 27,
+      "linhas": [
+        {
+          "tipo": "-",
+          "linha": 11,
+          "texto": " * família consegue ser."
+        },
+        {
+          "tipo": "+",
+          "linha": 11,
+          "texto": " * família consegue ser, e `GRUPOS_DE_VARIANTES` junta a eles as três opções do ombro da cintura e as três do teto."
+        },
+        {
+          "tipo": "-",
+          "linha": 19,
+          "texto": "export const TABELA = { perfil: 'base' };"
+        },
+        {
+          "tipo": "+",
+          "linha": 19,
+          "texto": "/* `ombro` é a escolha do ombro da cintura da família. O padrão da família é o `duplo`; o carro de base é o `simples`, escolhido pela"
+        },
+        {
+          "tipo": "+",
+          "linha": 20,
+          "texto": "   pessoa ao ver as três opções (ALINHAMENTO.md, 2026-12-20). `teto` é a escolha do teto. O padrão da família é o `tres-faces`; o"
+        },
+        {
+          "tipo": "+",
+          "linha": 21,
+          "texto": "   carro de base é o `plano-sem-chanfro`, escolhido pela pessoa ao ver as três opções (ALINHAMENTO.md, 2026-12-20). */"
+        },
+        {
+          "tipo": "+",
+          "linha": 22,
+          "texto": "export const TABELA = { perfil: 'base', ombro: 'simples', teto: 'plano-sem-chanfro' };"
+        },
+        {
+          "tipo": "+",
+          "linha": 70,
+          "texto": "/* Os grupos de variantes que `npm run variantes -- <peça> --grupo=<nome>` roda no lugar de `VARIANTES`: os perfis, que são as"
+        },
+        {
+          "tipo": "+",
+          "linha": 71,
+          "texto": "   `VARIANTES`, e as três opções do ombro da cintura no carro de base, para a pessoa escolher entre os vincos que correm o carro no pé"
+        },
+        {
+          "tipo": "+",
+          "linha": 72,
+          "texto": "   das janelas e nas bordas do capô e do porta-malas. */"
+        },
+        {
+          "tipo": "+",
+          "linha": 73,
+          "texto": "export const GRUPOS_DE_VARIANTES = {"
+        },
+        {
+          "tipo": "+",
+          "linha": 74,
+          "texto": "  perfis: VARIANTES,"
+        },
+        {
+          "tipo": "+",
+          "linha": 75,
+          "texto": "  ombro: ["
+        },
+        {
+          "tipo": "+",
+          "linha": 76,
+          "texto": "    { nome: 'duplo', nota: 'o carro de base: lateral reta até 800, chanfro a 800 em 880 e ao pé da estufa, três vincos', tabela: { ombro: 'duplo' } },"
+        },
+        {
+          "tipo": "+",
+          "linha": 77,
+          "texto": "    { nome: 'simples', nota: 'um chanfro só, da lateral em 800 ao pé da estufa, dois vincos', tabela: { ombro: 'simples' } },"
+        },
+        {
+          "tipo": "+",
+          "linha": 78,
+          "texto": "    { nome: 'reto', nota: 'sem ombro, a lateral sobe reta e a estufa nasce na meia largura, um vinco no pé das janelas', tabela: { ombro: 'reto' } },"
+        },
+        {
+          "tipo": "+",
+          "linha": 79,
+          "texto": "  ],"
+        },
+        {
+          "tipo": "+",
+          "linha": 80,
+          "texto": "  /* as três opções do teto, com o ombro da TABELA (o simples): a rampa do teto e a lataria em volta do para-brisa e do vidro traseiro,"
+        },
+        {
+          "tipo": "+",
+          "linha": 81,
+          "texto": "     que no de três faces afina a zero no canto; o carro de base é o plano sem chanfro */"
+        },
+        {
+          "tipo": "+",
+          "linha": 82,
+          "texto": "  teto: ["
+        },
+        {
+          "tipo": "+",
+          "linha": 83,
+          "texto": "    { nome: 'tres-faces', nota: 'o padrão da família: vidros até 1390, rampas de 311 mm à face central em 1420 e o canto cortado; a lataria afina a zero no canto do vidro', tabela: { teto: 'tres-faces' } },"
+        },
+        {
+          "tipo": "+",
+          "linha": 84,
+          "texto": "    { nome: 'plano', nota: 'vidros até o alto (1420) e o teto numa face só, com o chanfro lateral e sem corte; lataria de 40 mm em volta dos vidros', tabela: { teto: 'plano' } },"
+        },
+        {
+          "tipo": "+",
+          "linha": 85,
+          "texto": "    { nome: 'plano-sem-chanfro', nota: 'o carro de base: o teto plano sem o chanfro lateral: a estufa sobe reta até o alto; lataria de 40 mm em volta dos vidros', tabela: { teto: 'plano-sem-chanfro' } },"
+        },
+        {
+          "tipo": "+",
+          "linha": 86,
+          "texto": "  ],"
+        },
+        {
+          "tipo": "+",
+          "linha": 87,
+          "texto": "};"
+        },
+        {
+          "tipo": "+",
+          "linha": 88,
+          "texto": ""
+        },
+        {
+          "tipo": "-",
+          "linha": 93,
+          "texto": "      { nome: 'carroceria', forma: 'corpo de baixo com capô, porta-malas e arcos redondos sem lábio, unido à estufa com para-brisa a 38 graus, teto de três faces e vidro traseiro', tecnica: 'família carro-lowpoly, operação carroLowpoly: duas camadas, cada uma interseção das vistas lateral, superior e frontal, unidas' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 115,
+          "texto": "      { nome: 'carroceria', forma: 'corpo de baixo com capô, porta-malas e arcos redondos sem lábio, unido à estufa com para-brisa a 38 graus, teto plano numa face só e vidro traseiro, a estufa reta do pé ao teto', tecnica: 'família carro-lowpoly, operação carroLowpoly: duas camadas, cada uma interseção das vistas lateral, superior e frontal, unidas' },"
+        },
+        {
+          "tipo": "-",
+          "linha": 95,
+          "texto": "      { nome: 'vidros', forma: 'janelas laterais dianteira e traseira de cada lado, com a coluna B de 80 mm entre elas e a moldura de 40 mm até o vão das portas, para-brisa e vidro traseiro ocupando a rampa inteira; azul claro, rentes à face da estufa, sem saliência', tecnica: 'família carro-lowpoly, técnica rebaixado rente: a carroceria perde o recorte de 10 mm de cada vidro, e o vidro o enche com a face de fora no plano da estufa; janelas pelo vão das portas menos molduraDaJanela' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 117,
+          "texto": "      { nome: 'vidros', forma: 'janelas laterais dianteira e traseira de cada lado, com a coluna B de 80 mm entre elas e a moldura de 40 mm até o vão das portas, para-brisa e vidro traseiro até o teto, moldura de 40 mm; azul claro, rentes à face da estufa, sem saliência', tecnica: 'família carro-lowpoly, técnica rebaixado rente: a carroceria perde o recorte de 10 mm de cada vidro, e o vidro o enche com a face de fora no plano da estufa; janelas pelo vão das portas menos molduraDaJanela' },"
+        },
+        {
+          "tipo": "-",
+          "linha": 100,
+          "texto": "      'O teto sai reto, sem subir das bordas dos vidros à face central, ou com a face central fora do meio da cabine.',"
+        },
+        {
+          "tipo": "+",
+          "linha": 122,
+          "texto": "      'O teto sai em mais de uma face plana ou não vai do alto do para-brisa ao do vidro traseiro, a estufa dobra entre o pé e o teto em vez de subir reta, ou a lataria em volta do para-brisa e do vidro traseiro não tem largura uniforme.',"
+        }
+      ],
+      "cortada": false
+    }
+  },
+  "registradaEm": "2026-12-20T01:57:43.460Z",
+  "facesFinas": {
+    "total": 12,
+    "porParte": {
+      "carroceria": 12
+    }
+  },
+  "impressaoDasPartes": {
+    "malhas": {
+      "carroceria": "17d21c17d282b59bd71b15246e6944f4445011e31f4fba1a1c8502d71847ba4a",
+      "rodas": "93f23f7af413cb0f1c1d62185c9eb4796f3143e897931d36eb8f89b53fc72db7",
+      "vidros": "b2f983ad65a8a8cc16c309bf8c35d77e4e9816e1ded06ad5d9451a32fbbe7bc2"
+    },
+    "promessas": {
+      "carroceria": "73a053fef8a978fae9aca1b6b5d08bb2e83fcb88b41cdc624e1b15e65ef1224a",
+      "rodas": "9c9f2f551d05bd58e83f97ba0c4a7fa62a137a2c7cd1a2f61937b0d944059455",
+      "vidros": "2f7152af2b68ae11044b0081ca05833f6049fab3a042ebc7cdeee23ce1914e90"
+    }
+  }
+}
