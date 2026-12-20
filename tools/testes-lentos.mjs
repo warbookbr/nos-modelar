@@ -146,6 +146,10 @@ export const TESTES_LENTOS = [
   /* 2026-12-20: o alto dos vidros e o porta-malas do carro low poly em todos os perfis e tetos; 10,9 a 12,5 s e 10 s na bateria local */
   'procedural/familias/carro-lowpoly/topo-dos-vidros.test.mjs',
   'procedural/familias/carro-lowpoly/porta-malas.test.mjs',
+  /* 2026-12-20: a camada de detalhes do carro low poly nos cinco perfis, e a receita do carro de base com os grupos frestas e paraChoque;
+     5,6 s e 15 s sozinhos */
+  'procedural/familias/carro-lowpoly/detalhes.test.mjs',
+  'procedural/pecas/carro-lowpoly-base/receita.test.mjs',
   'procedural/nucleo/friso-contato.test.mjs',
   'procedural/nucleo/paineis-por-vaos-grande.test.ts',
   'procedural/nucleo/limpar-lascas.test.ts',

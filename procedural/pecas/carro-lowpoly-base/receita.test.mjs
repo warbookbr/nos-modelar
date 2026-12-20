@@ -3,14 +3,14 @@
    nas rodas ou nos vidros, cada parte fechada (toda aresta em duas faces), a variante base é a receita sem troca e o sólido da família, e
    o bolsão de cada roda (teto, parede do fundo e fundo da caixa) sai no material escuro próprio da receita, mais escuro que o pneu, e só ele.
  * ---
- * defeito: VARIANTES sem um perfil do contrato ou com perfil que o contrato não tem, o grupo ombro, teto, traseira ou vidroTraseiro sem uma opção do contrato, a TABELA fora das opções escolhidas pela pessoa, PLANO recusado, variante com órfão, face sem
+ * defeito: VARIANTES sem um perfil do contrato ou com perfil que o contrato não tem, o grupo ombro, teto, traseira, vidroTraseiro, frestas ou paraChoque sem uma opção do contrato, a TABELA fora das opções escolhidas pela pessoa, PLANO recusado, variante com órfão, face sem
  *   parte ou parte aberta, a receita de base diferente do sólido da família, o bolsão da roda na cor da lataria, que de lado
  *   esconde o arco (rodada 2 do carro de base), ou na cor do pneu, que de lado não se separa dele; o sólido da TABELA que abre, põe
- *   vidro ou roda na carroceria, deixa degrau, sobe as faces finas, tira um vidro de rampa do alto das janelas ou da moldura, ou fura
+ *   vidro, roda, para-choque ou fresta na carroceria, deixa degrau, tira um detalhe do traçado da folha lateral, sobe as faces finas, tira um vidro de rampa do alto das janelas ou da moldura, ou fura
  *   a sombra de uma folha, e a folha gravada que não é a da TABELA
  * escopo: [procedural/pecas/carro-lowpoly-base/receita.js, tools/modelar/variantes.mjs]
- * camada: rapido
- * teto: 10
+ * camada: lento
+ * teto: 40
  * origem: plano 2 do carro low poly, a receita do carro de base pela família, 2026-12-19
  * prova: procedural/pecas/carro-lowpoly-base/receita.test.mjs
  * --- */
@@ -20,7 +20,7 @@ import { LIMITES, fidelidadeDasVistas } from '../../../tools/modelar/prancha/pra
 import { examinarDesenho, prancha } from '../../../tools/modelar/prancha/prancha.mjs';
 import { manifoldCarregada } from '../../nucleo/manifold.js';
 import { LIMITE_DE_FACE_FINA } from '../../nucleo/topologia.js';
-import { arcoNaVistaDeLado, conferenciaDosVidros, degrausDe, facesEstreitas, larguraDaLataria, referenciaDaFamilia, trechosDaFolha } from './referencias/conferencia-do-solido.mjs';
+import { arcoNaVistaDeLado, conferenciaDosDetalhes, conferenciaDosVidros, degrausDe, facesEstreitas, larguraDaLataria, referenciaDaFamilia, trechosDaFolha } from './referencias/conferencia-do-solido.mjs';
 import * as LATERAL from './referencias/lateral.prancha.mjs';
 import * as FRONTAL from './referencias/frontal.prancha.mjs';
 import * as TRASEIRA from './referencias/traseira.prancha.mjs';
@@ -35,11 +35,13 @@ import * as modulo from './receita.js';
 
 const receita = modulo.default;
 /* as escolhas da TABELA que saem do padrão da família: o sólido da família com elas é a receita sem troca */
-const DA_TABELA = { ombro: modulo.TABELA.ombro, teto: modulo.TABELA.teto, portaMalas: modulo.TABELA.portaMalas, topoDoParaBrisa: modulo.TABELA.topoDoParaBrisa, topoDoVidroTraseiro: modulo.TABELA.topoDoVidroTraseiro };
+const DA_TABELA = { ombro: modulo.TABELA.ombro, teto: modulo.TABELA.teto, portaMalas: modulo.TABELA.portaMalas, topoDoParaBrisa: modulo.TABELA.topoDoParaBrisa, topoDoVidroTraseiro: modulo.TABELA.topoDoVidroTraseiro, paraChoque: modulo.TABELA.paraChoque, fresta: modulo.TABELA.fresta };
+/* as partes da TABELA: as três do corpo e as duas da camada de detalhes (os para-choques e, com a fresta por linha, as frestas) */
+const PARTES = ['carroceria', 'rodas', 'vidros', 'paraChoques', 'frestas'];
 
-/* as faces finas da carroceria da TABELA (a tampa no pé e os dois vidros de rampa nas janelas); com o com-quebra e o vidro traseiro no
-   teto eram 12 */
-const FINAS_DA_TABELA = 8;
+/* as faces finas da carroceria da TABELA (a tampa no pé e os dois vidros de rampa nas janelas eram 8; o sulco da fresta corta duas
+   delas e o fundo dele não deixa outra); com o com-quebra e o vidro traseiro no teto eram 12 */
+const FINAS_DA_TABELA = 2;
 const RAZAO_DO_VOLUME_COMUM = 1e-5;
 const sub = (p, q) => [q[0] - p[0], q[1] - p[1], q[2] - p[2]];
 const cruz = (u, w) => [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
@@ -91,7 +93,7 @@ describe('a receita carro-lowpoly-base', () => {
     const plano = normalizarPlanoDeModelagem(receita.PLANO);
     expect(plano.familia).toBe('veiculo');
     expect(plano.familiaProcedural).toBe('carro-lowpoly');
-    expect(plano.partes.map((p) => p.nome)).toEqual(['carroceria', 'rodas', 'vidros']);
+    expect(plano.partes.map((p) => p.nome).sort()).toEqual([...PARTES].sort());
   });
 
   it('as VARIANTES são os cinco perfis do contrato, e a conferência acusa o perfil que falta e o que sobra', () => {
@@ -143,7 +145,7 @@ describe('a receita carro-lowpoly-base', () => {
     for (const v of doGrupo.filter((x) => x.tabela.portaMalas !== modulo.TABELA.portaMalas)) expect(impressao(v.tabela), v.nome).not.toBe(daReceita);
     for (const v of doGrupo) {
       const { neutro } = executarReceita(receitaComTabela(receita, aplicarTrocas(receita.PARAMS, v.tabela)));
-      for (const parte of ['carroceria', 'rodas', 'vidros']) expect(arestasAbertas(neutro, parte), `${v.nome} ${parte}`).toBe(0);
+      for (const parte of PARTES) expect(arestasAbertas(neutro, parte), `${v.nome} ${parte}`).toBe(0);
     }
   });
 
@@ -166,7 +168,31 @@ describe('a receita carro-lowpoly-base', () => {
       expect(alto(s, 'paraBrisa'), v.nome).toBeCloseTo(s.esqueleto.yTopoDasJanelas, 3);
       expect(alto(s, 'vidroTraseiro') - s.esqueleto.yTopoDasJanelas > 50, v.nome).toBe(v.nome === 'no-teto');
       const { neutro } = executarReceita(receitaComTabela(receita, aplicarTrocas(receita.PARAMS, v.tabela)));
-      for (const parte of ['carroceria', 'rodas', 'vidros']) expect(arestasAbertas(neutro, parte), `${v.nome} ${parte}`).toBe(0);
+      for (const parte of PARTES) expect(arestasAbertas(neutro, parte), `${v.nome} ${parte}`).toBe(0);
+    }
+  });
+
+  it('os grupos frestas e paraChoque têm as opções do contrato, a da TABELA (a linha e a peça) é a receita sem troca, e cada uma sai fechada com as partes dela', () => {
+    for (const [grupo, escolha, daTabela, partes] of [
+      ['frestas', 'fresta', 'linha', { nenhuma: [], vinco: [], linha: ['frestas'] }],
+      ['paraChoque', 'paraChoque', 'peca', { 'na-lataria': [], peca: ['paraChoques'] }],
+    ]) {
+      const opcoes = CONTRATO_LIDO.parametros[escolha].opcoes;
+      const doGrupo = lerVariantes(moduloDoGrupo(modulo, grupo));
+      expect(doGrupo.map((v) => v.tabela[escolha]), grupo).toEqual(opcoes);
+      expect(modulo.TABELA[escolha], grupo).toBe(daTabela);
+      const daReceita = carroLowpoly(DA_TABELA).impressao;
+      const solido = (tabela) => carroLowpoly({ ...modulo.TABELA, ...tabela });
+      expect(solido(doGrupo.find((v) => v.tabela[escolha] === daTabela).tabela).impressao, grupo).toBe(daReceita);
+      /* defeito plantado: as outras opções são outro sólido */
+      for (const v of doGrupo.filter((x) => x.tabela[escolha] !== daTabela)) expect(solido(v.tabela).impressao, v.nome).not.toBe(daReceita);
+      for (const v of doGrupo) {
+        const { neutro } = executarReceita(receitaComTabela(receita, aplicarTrocas(receita.PARAMS, v.tabela)));
+        const outra = grupo === 'frestas' ? 'paraChoques' : (modulo.TABELA.fresta === 'linha' ? 'frestas' : null);
+        const esperadas = ['carroceria', 'rodas', 'vidros', ...(outra ? [outra] : []), ...partes[v.nome]].sort();
+        expect([...new Set([...neutro.F.values()].map((f) => f.parte))].sort(), v.nome).toEqual(esperadas);
+        for (const parte of esperadas) expect(arestasAbertas(neutro, parte), `${v.nome} ${parte}`).toBe(0);
+      }
     }
   });
 
@@ -176,8 +202,8 @@ describe('a receita carro-lowpoly-base', () => {
       const { neutro } = executarReceita(copia);
       expect(neutro.orfaos ?? [], v.nome).toEqual([]);
       const faces = [...neutro.F.values()];
-      expect(faces.filter((f) => !['carroceria', 'rodas', 'vidros'].includes(f.parte)), v.nome).toEqual([]);
-      for (const parte of ['carroceria', 'rodas', 'vidros']) expect(arestasAbertas(neutro, parte), `${v.nome} ${parte}`).toBe(0);
+      expect(faces.filter((f) => !PARTES.includes(f.parte)), v.nome).toEqual([]);
+      for (const parte of PARTES) expect(arestasAbertas(neutro, parte), `${v.nome} ${parte}`).toBe(0);
       expect(faces.filter((f) => f.parte === 'vidros').every((f) => f.material === 'vidro'), v.nome).toBe(true);
     }
   });
@@ -193,7 +219,7 @@ describe('a receita carro-lowpoly-base', () => {
     expect(s.carroceria.fechado).toBe(true);
     expect(s.carroceria.projecoes.frente).toHaveLength(1);
     expect(s.numeroDeTriangulos).toBeLessThanOrEqual(1500);
-    expect(degrausDe(facesEstreitas(s.carroceria, { referencia: referenciaDaFamilia(s), vidros: s.vidros }))).toEqual([]);
+    expect(degrausDe(facesEstreitas(s.carroceria, { referencia: referenciaDaFamilia(s), vidros: { ...s.vidros, ...s.paraChoques, ...s.frestas } }))).toEqual([]);
     expect(finos(s.carroceria)).toBeLessThanOrEqual(FINAS_DA_TABELA);
     for (const [nome, v] of Object.entries(conferenciaDosVidros(s))) {
       expect(v.fechado, nome).toBe(true);
@@ -209,6 +235,15 @@ describe('a receita carro-lowpoly-base', () => {
       expect(comum.volume(), nome).toBe(0);
       comum.delete(); roda.delete();
     }
+    /* os para-choques e as frestas enchem o recorte deles na carroceria, sem volume comum com ela */
+    for (const [nome, d] of Object.entries({ ...s.paraChoques, ...s.frestas })) {
+      expect(d.fechado, nome).toBe(true);
+      const m = manifold(d);
+      const comum = wasm.Manifold.intersection(carroceria, m);
+      expect(comum.volume(), nome).toBeLessThanOrEqual(RAZAO_DO_VOLUME_COMUM * volume(d));
+      comum.delete(); m.delete();
+    }
+    expect(conferenciaDosDetalhes(s).ok).toBe(true);
     carroceria.delete();
     /* os dois vidros de rampa: o alto no alto das janelas, e a moldura de 40 mm nos lados e no pé */
     const moldura = s.esqueleto.p.molduraDaJanela;

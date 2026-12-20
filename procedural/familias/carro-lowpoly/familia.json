@@ -276,6 +276,23 @@
         "nas-janelas"
       ],
       "padrao": "no-teto"
+    },
+    "fresta": {
+      "tipo": "escolha",
+      "opcoes": [
+        "nenhuma",
+        "vinco",
+        "linha"
+      ],
+      "padrao": "nenhuma"
+    },
+    "paraChoque": {
+      "tipo": "escolha",
+      "opcoes": [
+        "na-lataria",
+        "peca"
+      ],
+      "padrao": "na-lataria"
     }
   },
   "restricoes": [

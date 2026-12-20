@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 840,
+  "verificacoes": 841,
   "gates": 46,
-  "testes": 794,
-  "completas": 59,
+  "testes": 795,
+  "completas": 60,
   "pendentes": 781,
   "gatesPendentes": 0
  },
@@ -543,6 +543,30 @@
     "teto": "5",
     "origem": "prova 2D do plano 2 do carro low poly, 2026-12-19",
     "prova": "procedural/familias/carro-lowpoly/contornos.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/detalhes.test",
+   "caminho": "procedural/familias/carro-lowpoly/detalhes.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "a escolha cujo padrão muda o carro de antes, o detalhe fora do trecho da folha (a porta e o retorno do para-choque",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/detalhes.js",
+     "procedural/familias/carro-lowpoly/contornos.js",
+     "procedural/familias/carro-lowpoly/solido.js",
+     "procedural/familias/carro-lowpoly/composicoes.js",
+     "procedural/familias/carro-lowpoly/derivar.js",
+     "procedural/familias/carro-lowpoly/extensao.js",
+     "procedural/familias/carro-lowpoly/familia.json",
+     "procedural/pecas/carro-lowpoly-base/referencias/conferencia-do-solido.mjs"
+    ],
+    "camada": "lento",
+    "teto": "40",
+    "origem": "a camada de detalhes do carro de base, os pontos do crítico da rodada 5, 2026-12-20",
+    "prova": "procedural/familias/carro-lowpoly/detalhes.test.mjs"
    }
   },
   {
@@ -3203,13 +3227,13 @@
    "nova": true,
    "completo": true,
    "cabecalho": {
-    "defeito": "VARIANTES sem um perfil do contrato ou com perfil que o contrato não tem, o grupo ombro, teto, traseira ou vidroTraseiro sem uma opção do contrato, a TABELA fora das opções escolhidas pela pessoa, PLANO recusado, variante com órfão, face sem",
+    "defeito": "VARIANTES sem um perfil do contrato ou com perfil que o contrato não tem, o grupo ombro, teto, traseira, vidroTraseiro, frestas ou paraChoque sem uma opção do contrato, a TABELA fora das opções escolhidas pela pessoa, PLANO recusado, variante com órfão, face sem",
     "escopo": [
      "procedural/pecas/carro-lowpoly-base/receita.js",
      "tools/modelar/variantes.mjs"
     ],
-    "camada": "rapido",
-    "teto": "10",
+    "camada": "lento",
+    "teto": "40",
     "origem": "plano 2 do carro low poly, a receita do carro de base pela família, 2026-12-19",
     "prova": "procedural/pecas/carro-lowpoly-base/receita.test.mjs"
    }

@@ -42,6 +42,10 @@ Gerado por `npm run dossie -- carro-lowpoly-base` do que já está gravado; não
     - A moldura de 40 mm também embaixo do para-brisa e do vidro traseiro, nos tetos planos, tira o pé da coluna A em lasca d… | ensaio: `vistasDoVidroDeRampa` (vidros.js) desloca a borda de baixo do vidro a uma moldura rampa acima do pé, como a de cima; `… | resultado: Lataria de 40,00 mm nos quatro lados dos dois vidros, no carro de base e nos cinco perfis, nos dois tetos planos e nos três porta-malas; o… | destino: ficou
     - A cunha no tom da estufa sobre o porta-malas (rodada 4) vem da tampa acima do pé da estufa: o pé do vidro traseiro fica… | ensaio: escolha `portaMalas` (`com-quebra`, `sem-quebra`, `tampa-no-pe`) no contrato, nas folhas (`especDaFolha({ portaMalas })… | resultado: `sem-quebra`: 716 triângulos, 12 faces finas, a lateral muda 21,6 mm na traseira (a tampa sobe de 962,3 a 983,8 na quebra), as outras folha… | destino: as três ficaram como escolha da família, com o padrão de ho…
     - O alto do para-brisa desce à altura do alto das janelas laterais (1.305) sem mexer nos lados nem no pé do vidro, e a la… | ensaio: escolhas `topoDoParaBrisa` e `topoDoVidroTraseiro` (`no-teto`, o padrão, e `nas-janelas`) no contrato; `vistasDoVidroDe… | resultado: No carro de base (ombro simples, teto plano sem chanfro), o vidro do para-brisa vai de 954,6 a 1.305,0 (era 1.395,4); a lataria acima dele… | destino: o para-brisa nas janelas ficou no carro de base, pela TABEL…
+    - A camada de detalhes, pelos pontos do crítico da rodada 5, sai pela técnica do vidro rente: a carroceria perde o recort… | ensaio: `procedural/familias/carro-lowpoly/detalhes.js`, as escolhas `fresta` (`nenhuma`, `vinco`, `linha`) e `paraChoque` (`na… | resultado: com as escolhas da peça, 718 triângulos sem detalhe, 742 com o para-choque (40 dele), 1.158 com o vinco e 1.422 com a linha (carroceria 782… | destino: ficou; o padrão de cada escolha é o carro de antes, com a m…
+    - O sulco aberto (`vinco`) basta para as linhas de porta se lerem, como a folha diz ("portas por sulco") | ensaio: grupo `frestas` das variantes, vistas direita e isométrica com a cor dos materiais | resultado: de lado, o fundo do sulco olha para o mesmo lado da lataria, com a mesma cor, e a linha não aparece; na isométrica aparece fraca. A linha d… | destino: descartada para o carro de base, que ficou com a `linha`; o…
+    - A régua das faces estreitas explica as paredes do sulco pela linha da porta, como explica as do vidro pela borda dele | ensaio: `facesEstreitas` de `conferencia-do-solido.mjs` com as portas como trecho | resultado: sobravam dois degraus por opção, a parede de baixo do sulco na soleira: as bordas do sulco ficam a meia fresta (4 mm) da linha e o canto de… | destino: ficou; o processo teria pego: o teste das faces estreitas r…
+    - As linhas das portas entram na referência da folha lateral ao lado dos trechos de contorno | ensaio: `referenciaDaFamilia(s).lateral` com as portas | resultado: a sombra do perfil alto contra a lateral da família reprovava, porque a fidelidade das vistas tomava as portas por trecho da sombra; e no e… | destino: as portas foram para a chave `detalhes` da referência, lida…
 
 ## O alvo
 
@@ -52,22 +56,27 @@ Gerado por `npm run dossie -- carro-lowpoly-base` do que já está gravado; não
   - `carroceria`: corpo de baixo com capô, porta-malas de tampa plana no pé da estufa e arcos redondos sem lábio, unido à estufa com para-brisa a 38 graus, teto plano numa face só e vidro traseiro até o pé, a estufa reta do pé ao teto. Técnica declarada: família carro-lowpoly, operação carroLowpoly: duas camadas, cada uma interseção das vistas lateral, superior e frontal, unidas
   - `rodas`: quatro pneus poligonais de 12 lados, de 620 mm, iguais nos dois eixos, tocando o chão dentro dos arcos. Técnica declarada: família carro-lowpoly, operação carroLowpoly: prisma de ladosDoPneu lados nos centros do esqueleto
   - `vidros`: duas janelas laterais por lado, coluna B de 80 mm, moldura de 40 mm; para-brisa e vidro traseiro até o alto das janelas, com lataria larga até o teto e moldura de 40 mm nos lados e no pé; azul claro, rentes à estufa. Técnica declarada: família carro-lowpoly, técnica rebaixado rente: a carroceria perde o recorte de 10 mm de cada vidro, e o vidro o enche com a face de fora no plano da estufa; janelas pelo vão das portas menos molduraDaJanela
+  - `paraChoques`: dois para-choques cinza escuros, rentes à lataria, cada um do canto da frente ou da cauda até o retorno pelo flanco que a folha lateral desenha, entre as alturas do perfil na ponta. Técnica declarada: família carro-lowpoly, camada de detalhes (detalhes.js): a carroceria perde o recorte do para-choque e a peça, interseção das vistas do corpo de baixo cortadas pelo retorno, o enche com a face de fora na da lataria
+  - `frestas`: só com a fresta por linha: as linhas escuras de 8 mm das portas e da soleira, rentes à lataria, pelo traçado da folha lateral. Técnica declarada: família carro-lowpoly, camada de detalhes (detalhes.js): o sulco da fresta sai da lataria pela linha da porta, e com a fresta por linha uma peça o enche rente
 - Critérios de reprovação:
   - A lateral perde a leitura dos três volumes: capô, cabine e porta-malas não se distinguem na silhueta.
   - O arco da roda aparece com lábio, ombro ou alargador no carro de base.
   - O teto sai em mais de uma face plana, a estufa dobra entre o pé e o teto, a lataria nos lados e no pé dos vidros de rampa não tem largura uniforme, ou o alto do para-brisa ou do vidro traseiro não fica no alto das janelas laterais.
   - As rodas não tocam a linha do chão, ou os dois eixos têm pneus de tamanhos diferentes.
   - Alguma vista traz superfície curva suave em vez de faces planas.
+  - As portas, a soleira ou o retorno do para-choque saem a mais de 5 mm do traçado da folha lateral, ou a fresta não se lê de lado.
 
 ### Operações
 
-Passos da receita: 30. Operações por parte, lidas do grafo dos passos (uma operação que serve a mais de uma parte aparece em todas):
+Passos da receita: 42. Operações por parte, lidas do grafo dos passos (uma operação que serve a mais de uma parte aparece em todas):
 
 | Parte | Operações (nome ×vezes) |
 | --- | --- |
 | `carroceria` | parte ×1, material ×2, solido ×1 |
 | `rodas` | parte ×4, solido ×1 |
 | `vidros` | parte ×6, solido ×1 |
+| `paraChoques` | parte ×2, solido ×1 |
+| `frestas` | parte ×2, solido ×1 |
 
 ### Rodadas
 
@@ -106,6 +115,8 @@ _Escolhas de técnica e o porquê. Um item por escolha, no modelo `escolha: porq
 - cantos do teto de quatro águas cortados pelo plano dos três pontos nomeados: sem o corte o chanfro do teto ficava a 25 mm, com ele a 0,92 mm (TENTATIVAS do plano 2 do motor).
 - caixa de roda limitada à largura do pneu: o arco recortado na largura inteira deixava ver o fundo pela lateral (rodada de implementação de 2026-12-19, medida no ponto entre o pneu e o arco nos cinco perfis).
 - crítico contra as pranchas aprovadas, e a imagem lateral só como caráter: a imagem é gerada por IA e a pessoa mudou a forma na prancha (rodada 1).
+- camada de detalhes pela técnica do vidro rente, reversível pelas escolhas `fresta` e `paraChoque` da família, cujo padrão é o carro de antes: a carroceria perde o recorte que a folha lateral desenha e uma peça o enche com a face de fora na da lataria, e a sombra fica a mesma. O para-choque como peça mostra o retorno de 203 mm na frente e 250 atrás pelo flanco, a 2,29 e 3,76 mm da folha; as portas e a soleira são um sulco de 8 mm por 10 de fundo, centrado na linha da folha (1,66 mm), em 4 lados no recorte do arco traseiro, que a folha desenha em 10, para caber em 1.500 triângulos (1.422 no carro de base). Os pontos do crítico da rodada 5 e as medidas estão nas TENTATIVAS do plano 2 do motor.
+- fresta por linha de material, e não por sulco aberto: o sulco aberto não se lê de lado, com o fundo na cor da lataria voltado para o mesmo lado (grupo `frestas` das variantes, 2026-12-20); a linha é o mesmo sulco cheio rente, no escuro do bolsão.
 <!-- dossie:a-mao:peca:fim -->
 
 ### Dívida conhecida, à mão
@@ -113,5 +124,5 @@ _Escolhas de técnica e o porquê. Um item por escolha, no modelo `escolha: porq
 <!-- dossie:a-mao:peca.divida:inicio -->
 _Dívida conhecida: o que a peça ainda não cumpre e foi aceito, e por quem. Um item por dívida, no modelo `defeito: por que ficou (a rodada, a decisão da pessoa ou a medida que o mostra)`. Sem dívida, escreva "nenhuma"._
 
-- vidros laterais, coluna B e linhas de porta da prancha ainda não construídos: a camada de vidros está em andamento no plano 2 do motor (rodada 1, nota 8).
+- faróis, grade e lanternas do ALINHAMENTO não construídos: as folhas aprovadas não os desenham (a frontal diz "sem farol nem grade"), e a camada de detalhes só faz o que a folha traça; entram quando uma folha os desenhar.
 <!-- dossie:a-mao:peca.divida:fim -->
