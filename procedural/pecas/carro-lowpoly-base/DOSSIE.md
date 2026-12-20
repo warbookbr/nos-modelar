@@ -46,6 +46,7 @@ Gerado por `npm run dossie -- carro-lowpoly-base` do que já está gravado; não
     - O sulco aberto (`vinco`) basta para as linhas de porta se lerem, como a folha diz ("portas por sulco") | ensaio: grupo `frestas` das variantes, vistas direita e isométrica com a cor dos materiais | resultado: de lado, o fundo do sulco olha para o mesmo lado da lataria, com a mesma cor, e a linha não aparece; na isométrica aparece fraca. A linha d… | destino: descartada para o carro de base, que ficou com a `linha`; o…
     - A régua das faces estreitas explica as paredes do sulco pela linha da porta, como explica as do vidro pela borda dele | ensaio: `facesEstreitas` de `conferencia-do-solido.mjs` com as portas como trecho | resultado: sobravam dois degraus por opção, a parede de baixo do sulco na soleira: as bordas do sulco ficam a meia fresta (4 mm) da linha e o canto de… | destino: ficou; o processo teria pego: o teste das faces estreitas r…
     - As linhas das portas entram na referência da folha lateral ao lado dos trechos de contorno | ensaio: `referenciaDaFamilia(s).lateral` com as portas | resultado: a sombra do perfil alto contra a lateral da família reprovava, porque a fidelidade das vistas tomava as portas por trecho da sombra; e no e… | destino: as portas foram para a chave `detalhes` da referência, lida…
+    - Faróis, grade e lanternas entram nas folhas como camada de detalhe, por escolha declarada (`farois` e `lanternas` de `e… | ensaio: três versões da frente (`dois-retangulares`, `quatro-quadrados`, `faixa-unica`) e duas de trás (`nos-cantos`, `faixa`),… | resultado: 13 testes passam; em cada versão, com o corpo da TABELA e com o do padrão, zero alerta e zero colisão nas quatro folhas; faróis entre 620 e… | destino: ficou como opção das folhas, sem mudar o padrão, até a pess…
 
 ## O alvo
 
@@ -56,6 +57,10 @@ Gerado por `npm run dossie -- carro-lowpoly-base` do que já está gravado; não
   - `carroceria`: corpo de baixo com capô, tampa plana no pé da estufa e arcos sem lábio, unido à estufa reta com para-brisa a 38 graus, teto plano e vidro traseiro até o pé; sulco de 8 mm de largura e 10 de fundo nas portas e na soleira…. Técnica declarada: família carro-lowpoly, operação carroLowpoly: duas camadas, cada uma interseção das vistas lateral, superior e frontal, unidas; o sulco sai da lataria pela camada de detalhes (detalhes.js), sem peça que o encha
   - `rodas`: quatro pneus poligonais de 12 lados, de 620 mm, iguais nos dois eixos, tocando o chão dentro dos arcos. Técnica declarada: família carro-lowpoly, operação carroLowpoly: prisma de ladosDoPneu lados nos centros do esqueleto
   - `vidros`: duas janelas laterais por lado, coluna B de 80 mm, moldura de 40 mm; para-brisa e vidro traseiro até o alto das janelas, com lataria larga até o teto e moldura de 40 mm nos lados e no pé; azul claro, rentes à estufa. Técnica declarada: família carro-lowpoly, técnica rebaixado rente: a carroceria perde o recorte de 10 mm de cada vidro, e o vidro o enche com a face de fora no plano da estufa; janelas pelo vão das portas menos molduraDaJanela
+  - `farois`: dois faróis retangulares amarelos na face da frente, entre o para-choque e o capô, que dobram o canto pela face do afunilamento, como as folhas frontal, lateral e superior. Técnica declarada: família carro-lowpoly, camada de detalhes (detalhes.js), escolha farois: a lataria acima do para-choque afunila no canto, a carroceria perde o recorte do farol e a peça o enche, rente
+  - `grade`: grade escura entre os faróis, na mesma faixa, na face da frente. Técnica declarada: família carro-lowpoly, camada de detalhes, escolha farois: recorte rente na face da frente
+  - `lanternas`: duas lanternas vermelhas escuras nos cantos da face de trás, que dobram para a lateral pela face do afunilamento. Técnica declarada: família carro-lowpoly, camada de detalhes, escolha lanternas: afunilamento do canto e recorte rente
+  - `calotas`: calota de 10 lados e 175 mm de raio no centro da face de fora de cada pneu, cinza metálica. Técnica declarada: família carro-lowpoly, camada de detalhes, escolha aro: o pneu perde o recorte da calota e ela o enche, rente
   - `paraChoques`: dois para-choques cinza escuros, rentes à lataria, cada um do canto da frente ou da cauda até o retorno pelo flanco que a folha lateral desenha, entre as alturas do perfil na ponta. Técnica declarada: família carro-lowpoly, camada de detalhes (detalhes.js): a carroceria perde o recorte do para-choque e a peça, interseção das vistas do corpo de baixo cortadas pelo retorno, o enche com a face de fora na da lataria
 - Critérios de reprovação:
   - A lateral perde a leitura dos três volumes: capô, cabine e porta-malas não se distinguem na silhueta.
@@ -67,7 +72,7 @@ Gerado por `npm run dossie -- carro-lowpoly-base` do que já está gravado; não
 
 ### Operações
 
-Passos da receita: 36. Operações por parte, lidas do grafo dos passos (uma operação que serve a mais de uma parte aparece em todas):
+Passos da receita: 62. Operações por parte, lidas do grafo dos passos (uma operação que serve a mais de uma parte aparece em todas):
 
 | Parte | Operações (nome ×vezes) |
 | --- | --- |
@@ -75,6 +80,10 @@ Passos da receita: 36. Operações por parte, lidas do grafo dos passos (uma ope
 | `rodas` | parte ×4, solido ×1 |
 | `vidros` | parte ×6, solido ×1 |
 | `paraChoques` | parte ×2, solido ×1 |
+| `farois` | parte ×2, solido ×1 |
+| `grade` | parte ×1, solido ×1 |
+| `lanternas` | parte ×2, solido ×1 |
+| `calotas` | parte ×4, solido ×1 |
 
 ### Rodadas
 

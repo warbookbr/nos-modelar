@@ -193,6 +193,22 @@
         "concentracao": 0.246,
         "inversoes": 0,
         "raioMin": 175
+      },
+      "farolEsq": {
+        "vista": "lateral",
+        "comprimento": 488,
+        "retidao": 0.884,
+        "concentracao": 0.08,
+        "inversoes": 0,
+        "raioMin": 86
+      },
+      "lanternaEsq": {
+        "vista": "lateral",
+        "comprimento": 598,
+        "retidao": 0.884,
+        "concentracao": 0.08,
+        "inversoes": 0,
+        "raioMin": 106
       }
     },
     "porLandmark": {
@@ -377,6 +393,50 @@
         },
         "ok": true,
         "motivo": "o para-choque é peça à parte que o ombro não invade: ombroForaDoParaChoque (pessoa, 2026-12-19: o ombro dianteiro no para-choque)"
+      },
+      {
+        "vista": "lateral",
+        "entre": [
+          "farolEsq",
+          "paraChoqueDianteiro"
+        ],
+        "folgaMinima": 40,
+        "tolerancia": 0,
+        "distancia": 90,
+        "em": {
+          "farolEsq": [
+            1813,
+            620
+          ],
+          "paraChoqueDianteiro": [
+            1813,
+            530
+          ]
+        },
+        "ok": true,
+        "motivo": "os faróis e a grade ficam acima do para-choque e abaixo da borda do capô, sem cruzar nenhum dos dois (pedido da pessoa, 2026-12-20)"
+      },
+      {
+        "vista": "lateral",
+        "entre": [
+          "lanternaEsq",
+          "paraChoqueTraseiro"
+        ],
+        "folgaMinima": 40,
+        "tolerancia": 0,
+        "distancia": 50,
+        "em": {
+          "lanternaEsq": [
+            -2055,
+            610
+          ],
+          "paraChoqueTraseiro": [
+            -2055,
+            560
+          ]
+        },
+        "ok": true,
+        "motivo": "as lanternas ficam abaixo da tampa e acima do para-choque, sem cruzar nenhum dos dois (pedido da pessoa, 2026-12-20)"
       }
     ],
     "faixas": [

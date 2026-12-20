@@ -44,6 +44,8 @@
 <path class="roda" d="M 405 596 L 451.5 583.54 L 485.54 549.5 L 498 503 L 485.54 456.5 L 451.5 422.46 L 405 410 L 358.5 422.46 L 324.46 456.5 L 312 503 L 324.46 549.5 L 358.5 583.54 L 405 596"/>
 <path class="aro" d="M 1167 555.5 L 1197.86 545.47 L 1216.93 519.22 L 1216.93 486.78 L 1197.86 460.53 L 1167 450.5 L 1136.14 460.53 L 1117.07 486.78 L 1117.07 519.22 L 1136.14 545.47 L 1167 555.5"/>
 <path class="aro" d="M 405 555.5 L 435.86 545.47 L 454.93 519.22 L 454.93 486.78 L 435.86 460.53 L 405 450.5 L 374.14 460.53 L 355.07 486.78 L 355.07 519.22 L 374.14 545.47 L 405 555.5"/>
+<path class="vidro" d="M 1329.9 410 L 1365.6 410 L 1365.6 372.5 L 1329.9 372.5 L 1329.9 410"/>
+<path class="vidro" d="M 169.5 413 L 214.2 413 L 214.2 368 L 169.5 368 L 169.5 413"/>
 <path class="cota" d="M 405 626 L 1167 626"/>
 <path class="ext" d="M 405 596 L 405 629"/>
 <path class="ext" d="M 1167 596 L 1167 629"/>
@@ -133,7 +135,10 @@
 <text x="180" y="802" class="sub">tracejado cinza: região do ombro do arco, a 20 mm das portas e dos para-choques (escolha no motor; o carro de base não tem ombro)</text>
 <line x1="150" y1="818" x2="172" y2="818" stroke="#1f6f5c" stroke-width="2.2"/>
 <text x="180" y="822" class="sub">pontos nomeados do esqueleto do motor, em [z, y]</text>
-<text x="150" y="860" class="sub">Calibração: 850 + 2540 + 730 = 4120; pneu 620, arco de raio 360, soleira 225, cintura 910.</text>
-<text x="150" y="878" class="sub">Teto plano em 1420, de z -857 a 293: o para-brisa e o vidro traseiro sobem pela reta deles até o alto; para-brisa a 38° do chão.</text>
-<text x="150" y="896" class="sub">Na roda e no arco os nomes vão curtos, para caberem dentro: centroDaRoda e topoDoArco são os pontos Dianteiro e Traseiro de cada lado.</text>
+<line x1="150" y1="838" x2="172" y2="838" stroke="#3d6b86" stroke-width="2.2"/>
+<text x="180" y="842" class="sub">faróis e lanternas que dobram o canto, rentes à face da frente e à de trás</text>
+<text x="150" y="880" class="sub">Calibração: 850 + 2540 + 730 = 4120; pneu 620, arco de raio 360, soleira 225, cintura 910.</text>
+<text x="150" y="898" class="sub">Teto plano em 1420, de z -857 a 293: o para-brisa e o vidro traseiro sobem pela reta deles até o alto; para-brisa a 38° do chão.</text>
+<text x="150" y="916" class="sub">Na roda e no arco os nomes vão curtos, para caberem dentro: centroDaRoda e topoDoArco são os pontos Dianteiro e Traseiro de cada lado.</text>
+<text x="150" y="934" class="sub">Faróis dois-retangulares; Lanternas nos-cantos.</text>
 </svg>

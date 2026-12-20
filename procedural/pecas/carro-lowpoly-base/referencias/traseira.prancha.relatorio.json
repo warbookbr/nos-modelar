@@ -129,6 +129,38 @@
         "concentracao": 0.055,
         "inversoes": 0,
         "raioMin": 152
+      },
+      "lanternaEsq": {
+        "vista": "traseira",
+        "comprimento": 784.6,
+        "retidao": 0.884,
+        "concentracao": 0.08,
+        "inversoes": 0,
+        "raioMin": 142
+      },
+      "lanternaDir": {
+        "vista": "traseira",
+        "comprimento": 784.6,
+        "retidao": 0.884,
+        "concentracao": 0.08,
+        "inversoes": 0,
+        "raioMin": 142
+      },
+      "dobraLanternaEsq": {
+        "vista": "traseira",
+        "comprimento": 150,
+        "retidao": 1,
+        "concentracao": 0,
+        "inversoes": 0,
+        "raioMin": null
+      },
+      "dobraLanternaDir": {
+        "vista": "traseira",
+        "comprimento": 150,
+        "retidao": 1,
+        "concentracao": 0,
+        "inversoes": 0,
+        "raioMin": null
       }
     },
     "porLandmark": {
@@ -176,7 +208,119 @@
         "estufa",
         "pneu"
       ]
-    }
+    },
+    "folgas": [
+      {
+        "vista": "traseira",
+        "entre": [
+          "lanternaEsq",
+          "paraChoqueTraseiro"
+        ],
+        "folgaMinima": 40,
+        "tolerancia": 0,
+        "distancia": 50,
+        "em": {
+          "lanternaEsq": [
+            560,
+            610
+          ],
+          "paraChoqueTraseiro": [
+            560,
+            560
+          ]
+        },
+        "ok": true,
+        "motivo": "as lanternas ficam abaixo da tampa e acima do para-choque, sem cruzar nenhum dos dois (pedido da pessoa, 2026-12-20)"
+      },
+      {
+        "vista": "traseira",
+        "entre": [
+          "lanternaEsq",
+          "bordaDaTampa"
+        ],
+        "folgaMinima": 40,
+        "tolerancia": 0,
+        "distancia": 50,
+        "em": {
+          "lanternaEsq": [
+            560,
+            760
+          ],
+          "bordaDaTampa": [
+            560,
+            810
+          ]
+        },
+        "ok": true,
+        "motivo": "as lanternas ficam abaixo da tampa e acima do para-choque, sem cruzar nenhum dos dois (pedido da pessoa, 2026-12-20)"
+      },
+      {
+        "vista": "traseira",
+        "entre": [
+          "lanternaDir",
+          "paraChoqueTraseiro"
+        ],
+        "folgaMinima": 40,
+        "tolerancia": 0,
+        "distancia": 50,
+        "em": {
+          "lanternaDir": [
+            -802.3,
+            610
+          ],
+          "paraChoqueTraseiro": [
+            -802.3,
+            560
+          ]
+        },
+        "ok": true,
+        "motivo": "as lanternas ficam abaixo da tampa e acima do para-choque, sem cruzar nenhum dos dois (pedido da pessoa, 2026-12-20)"
+      },
+      {
+        "vista": "traseira",
+        "entre": [
+          "lanternaDir",
+          "bordaDaTampa"
+        ],
+        "folgaMinima": 40,
+        "tolerancia": 0,
+        "distancia": 50,
+        "em": {
+          "lanternaDir": [
+            -560,
+            760
+          ],
+          "bordaDaTampa": [
+            -560,
+            810
+          ]
+        },
+        "ok": true,
+        "motivo": "as lanternas ficam abaixo da tampa e acima do para-choque, sem cruzar nenhum dos dois (pedido da pessoa, 2026-12-20)"
+      },
+      {
+        "vista": "traseira",
+        "entre": [
+          "lanternaEsq",
+          "lanternaDir"
+        ],
+        "folgaMinima": 20,
+        "tolerancia": 0,
+        "distancia": 1120,
+        "em": {
+          "lanternaEsq": [
+            560,
+            610
+          ],
+          "lanternaDir": [
+            -560,
+            610
+          ]
+        },
+        "ok": true,
+        "motivo": "as peças da camada de detalhe não se tocam"
+      }
+    ]
   },
   "colisoes": [],
   "avisos": []

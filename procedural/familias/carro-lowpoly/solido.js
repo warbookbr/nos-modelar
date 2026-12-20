@@ -15,7 +15,7 @@ import { manifoldCarregada, erroDaCargaDaManifold } from '../../nucleo/manifold.
 import { sha256Hex } from '../../nucleo/sha256.js';
 import { camadasDaFamilia } from './camadas.js';
 import { RECUO, TECNICA_DO_VIDRO, VIDROS, vistasDosVidros } from './vidros.js';
-import { vistasDosDetalhes } from './detalhes.js';
+import { vistasDasCalotas, vistasDosDetalhes } from './detalhes.js';
 
 const r4 = (v) => Math.round(v * 1e4) / 1e4;
 /* a distância, em mm, em cada eixo, abaixo da qual dois vértices da união são o mesmo */
@@ -88,6 +88,88 @@ export function trocarDiagonais(vertices, triangulos, faceDoTriangulo) {
   return trocas;
 }
 
+/* o vértice da borda entre duas faces planas fica na reta dos dois vizinhos dela a menos disto, em mm, para sair */
+const COLINEAR = 0.01;
+
+/**
+ * Tira da malha cada vértice que fica no meio da aresta entre duas faces planas, na reta dos dois vizinhos dele nessa aresta, quando ele
+ * toca uma face marcada (`marcada(face)`), juntando-o ao vizinho (o colapso da aresta). O corte de um plano oblíquo a uma face já
+ * triangulada (o afunilamento do canto pelo chanfro do ombro) deixa um vértice onde ele cruza cada diagonal da face, todos na reta do
+ * corte, e a face sai em leque com triângulos finos entre dois deles, que nenhuma troca de diagonal desfaz; sem eles, a face é a mesma.
+ * O colapso só vale quando não vira nem degenera triângulo e quando os vizinhos comuns dos dois vértices são só os dos dois triângulos
+ * da aresta (a casca fica fechada). Determinístico: na ordem dos vértices, até nenhum sair. Devolve a malha nova, com os vértices sem
+ * triângulo fora e os outros na ordem de antes.
+ */
+export function tirarColineares(vertices, triangulos, faceDoTriangulo, marcada) {
+  let tris = triangulos.map((t) => [...t]);
+  let faces = [...faceDoTriangulo];
+  const normal = (t) => {
+    const [a, b, c] = t.map((k) => vertices[k]);
+    const n = vetorial(subtrair(a, b), subtrair(a, c));
+    const L = Math.hypot(...n);
+    return L > 0 ? n.map((v) => v / L) : null;
+  };
+  const escalar = (u, w) => u[0] * w[0] + u[1] * w[1] + u[2] * w[2];
+  for (let passada = 0; passada < MAXIMO_DE_PASSADAS; passada += 1) {
+    const incidentes = vertices.map(() => []);
+    tris.forEach((t, i) => t.forEach((k) => incidentes[k].push(i)));
+    let mudou = false;
+    for (let v = 0; v < vertices.length && !mudou; v += 1) {
+      const meus = incidentes[v];
+      if (!meus.length || !meus.some((i) => marcada(faces[i]))) continue;
+      /* os triângulos de v em planos: dois, cada um plano */
+      const normais = meus.map((i) => normal(tris[i]));
+      if (normais.some((n) => !n)) continue;
+      const grupo = [];
+      const planos = [];
+      meus.forEach((i, k) => {
+        const g = planos.findIndex((n) => escalar(n, normais[k]) > 1 - 1e-4);
+        if (g >= 0) grupo.push(g); else { planos.push(normais[k]); grupo.push(planos.length - 1); }
+      });
+      if (planos.length !== 2) continue;
+      /* os vizinhos de v na aresta entre os dois planos */
+      const deGrupo = new Map(meus.map((i, k) => [i, grupo[k]]));
+      const daAresta = new Map();
+      for (const i of meus) tris[i].forEach((k, j) => daAresta.set(`${k},${tris[i][(j + 1) % 3]}`, i));
+      const vincos = [];
+      for (const i of meus) tris[i].forEach((k, j) => {
+        const x = tris[i][(j + 1) % 3];
+        if (k !== v) return;
+        const outro = daAresta.get(`${x},${v}`);
+        if (outro !== undefined && deGrupo.get(outro) !== deGrupo.get(i)) vincos.push(x);
+      });
+      if (vincos.length !== 2) continue;
+      const [a, b] = vincos;
+      const ab = subtrair(vertices[a], vertices[b]);
+      const av = subtrair(vertices[a], vertices[v]);
+      const t = escalar(av, ab) / escalar(ab, ab);
+      if (!(t > 0 && t < 1)) continue;
+      const fora = Math.hypot(...vetorial(ab, av)) / Math.hypot(...ab);
+      if (fora > COLINEAR) continue;
+      const vizinhos = (k) => new Set(incidentes[k].flatMap((i) => tris[i]).filter((x) => x !== k));
+      for (const alvo of [a, b]) {
+        const daAresta2 = meus.filter((i) => tris[i].includes(alvo));
+        if (daAresta2.length !== 2) continue;
+        const terceiros = new Set(daAresta2.map((i) => tris[i].find((x) => x !== v && x !== alvo)));
+        const comuns = [...vizinhos(v)].filter((x) => vizinhos(alvo).has(x));
+        if (comuns.length !== terceiros.size || !comuns.every((x) => terceiros.has(x))) continue;
+        const novos = meus.filter((i) => !daAresta2.includes(i)).map((i) => [i, tris[i].map((x) => (x === v ? alvo : x))]);
+        if (!novos.every(([i, n]) => { const m = normal(n); return m && escalar(m, normal(tris[i])) > 1 - 1e-4; })) continue;
+        for (const [i, n] of novos) tris[i] = n;
+        const sai = new Set(daAresta2);
+        faces = faces.filter((_, i) => !sai.has(i));
+        tris = tris.filter((_, i) => !sai.has(i));
+        mudou = true;
+        break;
+      }
+    }
+    if (!mudou) break;
+  }
+  const usados = [...new Set(tris.flat())].sort((p, q) => p - q);
+  const novo = new Map(usados.map((k, i) => [k, i]));
+  return { vertices: usados.map((k) => vertices[k]), triangulos: tris.map((t) => t.map((k) => novo.get(k))), faceDoTriangulo: faces };
+}
+
 /* a malha de um ou mais sólidos do ajudante unidos: vértices soldados, triângulos, a face (índice em `nomes`) de cada
    triângulo, fechada ou não, volume e a sombra em cada vista. A sombra (`projecoes`) é a da borda de fora: a união sem as
    partes `interna`, que ficam dentro das outras na frente e na planta e enchem o arco no meio do carro; `projecoesComAsInternas`
@@ -114,7 +196,10 @@ function unir(wasm, partes, recortes = []) {
      de `naSombra` falso (o de um detalhe, que o enche e fica no lugar dele) não sai da sombra */
   const doRecorte = [];
   const daSombra = [];
-  for (const { nome, solido, naSombra = true } of recortes) {
+  /* as faces dos recortes que pedem a limpeza dos vértices colineares (`tirarColineares`) */
+  const colineares = new Set();
+  for (const { nome, solido, naSombra = true, limpar = false } of recortes) {
+    if (limpar) for (let k = 0; k < solido.faces.length; k += 1) colineares.add(nomes.length + k);
     const base = nomes.length;
     for (const f of solido.faces) { nomes.push(f.nomes.map((n) => `recorte:${n}`)); origens.push(`recorte.${nome}`); }
     const m = new wasm.Manifold(new wasm.Mesh({
@@ -190,6 +275,12 @@ function unir(wasm, partes, recortes = []) {
     triangulos.push(tri);
     faceDoTriangulo.push(malha.faceID[t]);
   }
+  if (colineares.size) {
+    const limpa = tirarColineares(vertices, triangulos, faceDoTriangulo, (id) => colineares.has(id));
+    vertices.splice(0, vertices.length, ...limpa.vertices);
+    triangulos.splice(0, triangulos.length, ...limpa.triangulos);
+    faceDoTriangulo.splice(0, faceDoTriangulo.length, ...limpa.faceDoTriangulo);
+  }
   trocarDiagonais(vertices, triangulos, faceDoTriangulo);
   if (!projecoesComAsInternas) {
     if (projecoes) projecoesComAsInternas = sombrasNasVistas(resultado);
@@ -255,7 +346,8 @@ export function solidoDoCarro(parametros, { vidro = TECNICA_DO_VIDRO, recuoDoVid
     Object.entries(camadas).map(([intersecao, solido]) => ({ intersecao, solido, interna: internas.includes(intersecao) })),
     [
       ...Object.entries(recortes).map(([nome, v]) => ({ nome, solido: solidoPelasVistas(v) })),
-      ...Object.entries(vistasDosDetalhe.recortes).map(([nome, v]) => ({ nome, solido: solidoPelasVistas(v), naSombra: false })),
+      /* os das luzes (o afunilamento dos cantos e os recortes rentes) tiram os vértices colineares que o corte oblíquo deixa */
+      ...Object.entries(vistasDosDetalhe.recortes).map(([nome, v]) => ({ nome, solido: solidoPelasVistas(v), naSombra: false, limpar: Object.hasOwn(vistasDosDetalhe.recortesDasLuzes, nome) })),
     ],
   );
   /* os detalhes: cada para-choque um sólido do ajudante, e as frestas de cada lado unidas num sólido só (as cadeias se sobrepõem nas
@@ -263,19 +355,28 @@ export function solidoDoCarro(parametros, { vidro = TECNICA_DO_VIDRO, recuoDoVid
   const paraChoques = Object.fromEntries(Object.entries(vistasDosDetalhe.paraChoques).map(([nome, v]) => [nome, solidoPelasVistas(v)]));
   const pedacos = Object.entries(vistasDosDetalhe.frestas);
   const frestas = pedacos.length ? { frestas: unir(wasm, pedacos.map(([nome, v]) => ({ intersecao: `frestas.${nome}`, solido: solidoPelasVistas(v) }))) } : {};
+  /* as luzes, cada peça um sólido do ajudante, juntas pela parte da receita que as pinta (`farois`, `grade`, `lanternas`) */
+  const luzes = {};
+  for (const [nome, { parte, vistas: v }] of Object.entries(vistasDosDetalhe.luzes)) (luzes[parte] ??= {})[nome] = solidoPelasVistas(v);
+  /* a calota de cada roda, com o aro na `calota`: o pneu perde o recorte dela, e ela o enche, rente à face de fora do pneu */
+  const vistasDaCalota = vistasDasCalotas(esqueleto, vistasDasRodas, esqueleto.A.meiaLargura - esqueleto.p.recuoDaRoda);
+  const calotas = {};
   const rodas = Object.fromEntries(Object.entries(vistasDasRodas).map(([nome, { centro, vistas: v }]) => {
     const s = solidoPelasVistas(v);
-    return [nome, { centro, ...s }];
+    const aro = vistasDaCalota[nome];
+    if (!aro) return [nome, { centro, ...s }];
+    calotas[aro.nome] = solidoPelasVistas(aro.calota);
+    return [nome, { centro, ...unir(wasm, [{ intersecao: 'roda', solido: s }], [{ nome: aro.nome, solido: solidoPelasVistas(aro.recorte) }]) }];
   }));
-  const numeroDeTriangulos = carroceria.numeroDeTriangulos + [...Object.values(rodas), ...Object.values(vidros), ...Object.values(paraChoques), ...Object.values(frestas)].reduce((soma, r) => soma + r.numeroDeTriangulos, 0);
+  const daCamada = { paraChoques, frestas, ...luzes, calotas };
+  const numeroDeTriangulos = carroceria.numeroDeTriangulos + [...Object.values(rodas), ...Object.values(vidros), ...Object.values(daCamada).flatMap((corpos) => Object.values(corpos))].reduce((soma, r) => soma + r.numeroDeTriangulos, 0);
   /* os detalhes entram na impressão só quando existem: o carro sem eles tem a impressão de antes da camada */
   const doDetalhe = (nome, corpos) => (Object.keys(corpos).length ? { [nome]: Object.entries(corpos).map(([k, c]) => [k, c.vertices, c.triangulos]) } : {});
   const impressao = sha256Hex(JSON.stringify({
     carroceria: [carroceria.vertices, carroceria.triangulos, carroceria.faces.map((f) => f.nomes)],
     rodas: Object.entries(rodas).map(([nome, r]) => [nome, r.vertices, r.triangulos]),
     vidros: Object.entries(vidros).map(([nome, v]) => [nome, v.vertices, v.triangulos]),
-    ...doDetalhe('paraChoques', paraChoques),
-    ...doDetalhe('frestas', frestas),
+    ...Object.assign({}, ...Object.entries(daCamada).map(([nome, corpos]) => doDetalhe(nome, corpos))),
   }));
-  return { esqueleto, vistas, camadas, carroceria, rodas, vistasDasRodas, vidros, vistasDosVidros: vistasDosVidro, tecnicaDoVidro: vidro, paraChoques, frestas, vistasDosDetalhes: vistasDosDetalhe, numeroDeTriangulos, impressao };
+  return { esqueleto, vistas, camadas, carroceria, rodas, vistasDasRodas, vidros, vistasDosVidros: vistasDosVidro, tecnicaDoVidro: vidro, paraChoques, frestas, farois: luzes.farois ?? {}, grade: luzes.grade ?? {}, lanternas: luzes.lanternas ?? {}, calotas, vistasDosDetalhes: vistasDosDetalhe, numeroDeTriangulos, impressao };
 }

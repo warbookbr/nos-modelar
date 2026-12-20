@@ -42,6 +42,10 @@ export const ESCOLHAS = Object.freeze({
   /* a camada de detalhes (`detalhes.js`): a fresta das portas e da soleira e o para-choque */
   fresta: Object.freeze(['nenhuma', 'vinco', 'linha']),
   paraChoque: Object.freeze(['na-lataria', 'peca']),
+  /* as luzes e o aro, da mesma camada (`LUZES` e `CALOTA`, abaixo) */
+  farois: Object.freeze(['nenhum', 'dois-retangulares']),
+  lanternas: Object.freeze(['nenhuma', 'nos-cantos']),
+  aro: Object.freeze(['liso', 'calota']),
 });
 
 /* A fresta das portas, a escolha `fresta`, da camada de detalhes (`detalhes.js`), pedida pelo crítico da rodada 5 do carro de base (as
@@ -128,7 +132,7 @@ const TRASEIRA = Object.freeze({
     linha: [
       { nome: 'quebraDaTampa', z: ['zBaseTampa', 'zTras', 0.064935], y: ['yCauda', 'yBaseTampa', 0.670588] },
       { nome: 'cauda', z: ['zT', 'zTras', 0.876471], y: 'yCauda' },
-      { z: ['zT', 'zTras', 0.924706], y: ['chao', 'yCauda', 0.895028] },
+      { nome: 'altoDaFaceTraseira', z: ['zT', 'zTras', 0.924706], y: ['chao', 'yCauda', 0.895028] },
       { z: ['zT', 'zTras', 0.924706], y: ['chao', 'yCauda', 0.618785] },
       { z: 'zTras', y: ['chao', 'yCauda', 0.618785] },
       { z: 'zTras', y: ['chao', 'yCauda', 0.453039] },
@@ -226,6 +230,42 @@ export const LADOS_DO_RECORTE = 4;
    raio do ombro a partir do eixo), derivado; o de trás, numa fração do balanço traseiro, colhida. Nenhum entra no arco: cada um fica ao
    menos `FOLGA_DO_OMBRO` além do raio do arco. A altura é a do bloco da frente e da traseira, que o perfil já tem. */
 const PARA_CHOQUE = Object.freeze({ fimTraseiro: ['zT', 'zTras', 0.635294] });
+
+/* As luzes, a escolha `farois` na face da frente e a `lanternas` na de trás, e o aro, a escolha `aro`, da camada de detalhes (`detalhes.js`),
+   colhidos das folhas da peça (procedural/pecas/carro-lowpoly-base/referencias/detalhes.mjs e lateral.prancha.mjs), em que a pessoa
+   escolheu a frente `dois-retangulares` e a traseira `nos-cantos` (2026-12-20). O padrão de cada uma é o carro sem ela.
+
+   A face de cada luz é a vertical da ponta acima do para-choque: na frente, do alto do bloco do para-choque ao nariz, no z do nariz e
+   na meia largura da face do para-choque (`faceF`); atrás, do alto do bloco à face de trás (`altoDaFaceTraseira`), na meia largura
+   `AFUNILAMENTO_DOS_CANTOS.faceTraseira`. Com a luz, a lataria acima do para-choque afunila nos dois cantos daquela ponta, vista de
+   cima, numa face vertical inclinada, a que a folha de cima desenha (`afunilamentoDa<Frente|Traseira>`): na frente, do fim do retorno
+   do para-choque no flanco até o canto da face; atrás, de `AFUNILAMENTO_DOS_CANTOS.inicioTraseiro` até o canto da face. A luz que
+   dobra o canto continua nessa face por uma fração do comprimento dela em z, a partir da face (`dobra`).
+
+   Cada peça tem a parte da receita que a pinta, a meia largura em fração da da face (`centro`, a que cruza a linha de centro, ou `de`,
+   a borda de dentro) e as alturas em fração do vão da face (`f`). As réguas de dentro da grade, que a folha desenha como linhas, não
+   têm largura nem fundo na folha e ficam de fora. */
+export const AFUNILAMENTO_DOS_CANTOS = Object.freeze({
+  inicioTraseiro: ['zT', 'zTras', 0.517226],
+  faceTraseira: ['zero', 'meiaLargura', 0.951515],
+});
+export const LUZES = Object.freeze({
+  farois: Object.freeze({
+    'dois-retangulares': Object.freeze([
+      { parte: 'grade', nome: 'grade', centro: 0.527009, f: [0.303635, 0.727072] },
+      { parte: 'farois', nome: 'farol', de: 0.579710, dobra: 0.594934, f: [0.303635, 0.727072] },
+    ]),
+  }),
+  lanternas: Object.freeze({
+    'nos-cantos': Object.freeze([
+      { parte: 'lanternas', nome: 'lanterna', de: 0.713376, dobra: 0.433256, f: [0.198196, 0.797753] },
+    ]),
+  }),
+});
+/* A calota da folha lateral, a escolha `aro` na `calota`: o polígono de `lados` lados com um vértice embaixo, de raio `raio` do raio
+   do pneu, no centro da roda, na face de fora do pneu. O círculo pequeno no centro de cada roda da folha é a marca do ponto
+   `centroDaRoda`, e não forma. */
+export const CALOTA = Object.freeze({ raio: 0.564025, lados: 10 });
 
 /* ------------------------------------------------------------ conta */
 
@@ -456,6 +496,33 @@ function paraChoquesDoPerfil(A, raioDoOmbro, linhaFrente, linhaTraseira) {
   };
 }
 
+/* As luzes das duas pontas, em mm: `{ frente, traseira }`, cada uma `null` sem luz ou `{ escolha, opcao, zFace, xFace, yDe, yAte, sentido,
+   afunilamento, pecas }`, com o afunilamento do canto em [z, x] (do flanco ao canto da face, do lado esquerdo) e cada peça
+   `{ parte, nome, centro, x: [de, ate], y: [de, ate], dobra }`: `centro` diz a que cruza a linha de centro (x de -ate a ate), e `dobra`
+   é o fim dela na face do afunilamento, `{ z, x }`, ou `null` na que fica só na face. `sentido` é +1 na frente, -1 atrás: o z cresce
+   para fora da ponta com ele. */
+function luzesDaFamilia(p, A, { faceF, nariz, altoDeTras, paraChoques }) {
+  const pontas = {
+    frente: { escolha: 'farois', zFace: nariz[0], yAte: nariz[1], yDe: paraChoques.dianteiro.yAte, xFace: faceF, zInicio: paraChoques.dianteiro.zDe, sentido: 1 },
+    traseira: { escolha: 'lanternas', zFace: altoDeTras[0], yAte: altoDeTras[1], yDe: paraChoques.traseiro.yAte, xFace: coordenada(A, AFUNILAMENTO_DOS_CANTOS.faceTraseira), zInicio: coordenada(A, AFUNILAMENTO_DOS_CANTOS.inicioTraseiro), sentido: -1 },
+  };
+  return Object.fromEntries(Object.entries(pontas).map(([ponta, { escolha, zInicio, ...face }]) => {
+    const opcao = p[escolha] ?? ESCOLHAS[escolha][0];
+    const formas = LUZES[escolha][opcao];
+    if (!formas) return [ponta, null];
+    const afunilamento = [[zInicio, A.meiaLargura], [face.zFace, face.xFace]];
+    const naReta = (z) => A.meiaLargura + ((face.xFace - A.meiaLargura) * (z - zInicio)) / (face.zFace - zInicio);
+    const pecas = formas.map(({ parte, nome, centro, de, dobra, f }) => {
+      const y = f.map((t) => face.yDe + t * (face.yAte - face.yDe));
+      if (centro) return { parte, nome, centro: true, x: [-centro * face.xFace, centro * face.xFace], y, dobra: null };
+      const zDobra = face.zFace + dobra * (zInicio - face.zFace);
+      const fim = { z: zDobra, x: naReta(zDobra) };
+      return { parte, nome, centro: false, x: [de * face.xFace, fim.x], y, dobra: fim };
+    });
+    return [ponta, { escolha, opcao, ...face, afunilamento, pecas }];
+  }));
+}
+
 /* O esqueleto da família: as âncoras, os pontos do perfil de lado, a seção de frente e os cantos da planta, em mm, que
    os contornos das três vistas e as camadas do sólido (`camadas.js`) leem. */
 export function esqueletoDaFamilia(parametros) {
@@ -592,6 +659,12 @@ export function esqueletoDaFamilia(parametros) {
     paraChoques: paraChoquesDoPerfil(A, raioDoOmbro, linhaFrente, linhaTraseira),
     fresta: p.fresta ?? ESCOLHAS.fresta[0],
     paraChoque: p.paraChoque ?? ESCOLHAS.paraChoque[0],
+    /* as luzes de cada ponta (`luzesDaFamilia`) e o aro */
+    farois: p.farois ?? ESCOLHAS.farois[0],
+    lanternas: p.lanternas ?? ESCOLHAS.lanternas[0],
+    luzes: luzesDaFamilia(p, A, { faceF, nariz: nomeados(FRENTE, linhaFrente).nariz, altoDeTras: nomeados(formaDaTraseira, linhaTraseira).altoDaFaceTraseira, paraChoques: paraChoquesDoPerfil(A, raioDoOmbro, linhaFrente, linhaTraseira) }),
+    aro: p.aro ?? ESCOLHAS.aro[0],
+    calota: { raio: CALOTA.raio * A.R, lados: CALOTA.lados },
     /* na planta, a meia largura das faces da frente e de trás e o z dos cantos dos chanfros no flanco */
     faceF,
     faceT,

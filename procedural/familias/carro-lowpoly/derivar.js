@@ -3,9 +3,10 @@
    centro dela na largura e um décimo do raio à frente do centro no comprimento (fora da aresta do vértice que toca o chão), e
    cada vidro, a do raio que vem de fora (`DIRECAO_DO_VIDRO`): a 10 m do lado, no meio da caixa da janela, ou a 10 m de
    altura, na linha de centro e no meio da reta do vidro (com o alto `nas-janelas`, no meio da parte dela que o vidro cobre). A composição
-   é a da combinação dos detalhes à parte (`idDaComposicao`), com as sementes deles. */
+   é a da combinação dos detalhes à parte (`idDaComposicao`), com as sementes deles: cada luz pelo raio que vem da ponta, no meio da parte
+   dela na face, e cada calota pelo raio que vem do lado, no centro da roda. */
 import { esqueletoDaFamilia } from './contornos.js';
-import { DIRECAO_DA_FRESTA, DIRECAO_DO_PARA_CHOQUE, DIRECAO_DO_VIDRO, LADOS_DAS_FRESTAS, PARA_CHOQUES_DA_COMPOSICAO, RODAS, idDaComposicao, sementeDaFresta, sementeDaRoda, sementeDoParaChoque, sementeDoVidro } from './composicoes.js';
+import { DIRECAO_DA_FRESTA, DIRECAO_DO_PARA_CHOQUE, DIRECAO_DO_VIDRO, LADOS_DAS_FRESTAS, PARA_CHOQUES_DA_COMPOSICAO, RODAS, idDaComposicao, sementeDaFresta, sementeDaLuz, sementeDaRoda, sementeDoParaChoque, sementeDoVidro } from './composicoes.js';
 import { LADOS } from './vidros.js';
 
 const m = (mm) => mm / 1000;
@@ -45,5 +46,24 @@ export function derivar(parametros) {
     const [fundo, joelho] = [E.portas.dianteira.at(-1), E.portas.dianteira[0]];
     for (const lado of LADOS_DAS_FRESTAS) sementes[sementeDaFresta(lado)] = [-DIRECAO_DA_FRESTA[lado][0] * FORA, m(E.yFundoDaPorta), m((fundo[0] + joelho[0]) / 2)];
   }
-  return { composicao: idDaComposicao({ paraChoques, frestas }), argumentos: { ...parametros, ...sementes } };
+  /* as luzes, cada peça pelo raio que vem da ponta, no meio dela na face e nas alturas; a do lado direito no x espelhado */
+  for (const luz of Object.values(E.luzes)) {
+    if (!luz) continue;
+    for (const peca of luz.pecas) {
+      const y = m((peca.y[0] + peca.y[1]) / 2);
+      const z = luz.sentido * FORA;
+      if (peca.centro) { sementes[sementeDaLuz(peca.nome)] = [0, y, z]; continue; }
+      const x = (peca.x[0] + luz.xFace) / 2;
+      sementes[sementeDaLuz(`${peca.nome}Esq`)] = [m(x), y, z];
+      sementes[sementeDaLuz(`${peca.nome}Dir`)] = [m(-x), y, z];
+    }
+  }
+  /* as calotas, cada uma pelo raio que vem do lado da roda, no centro dela */
+  const calotas = E.aro === 'calota';
+  if (calotas) for (const roda of RODAS) {
+    const [x, z] = centros[roda];
+    sementes[sementeDaLuz(`calota${roda[0].toUpperCase()}${roda.slice(1)}`)] = [Math.sign(x) * FORA, m(A.R), m(z)];
+  }
+  const detalhes = { paraChoques, frestas, farois: Boolean(E.luzes.frente), lanternas: Boolean(E.luzes.traseira), calotas };
+  return { composicao: idDaComposicao(detalhes), argumentos: { ...parametros, ...sementes } };
 }

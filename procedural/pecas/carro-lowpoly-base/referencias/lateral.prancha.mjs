@@ -226,10 +226,10 @@ export function especDaFolha({ farois = 'nenhum', lanternas = 'nenhuma', ...corp
   ]);
 }
 
-/* A folha gravada ao lado é a da peça: a do teto que a TABELA da receita escolhe. */
+/* A folha gravada ao lado é a da peça: a do teto, do porta-malas e das luzes que a TABELA da receita escolhe. */
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const { TABELA } = await import('../receita.js');
-  const { svg, relatorio, desenho } = prancha(especDaFolha({ teto: TABELA.teto, portaMalas: TABELA.portaMalas }));
+  const { svg, relatorio, desenho } = prancha(especDaFolha({ teto: TABELA.teto, portaMalas: TABELA.portaMalas, farois: TABELA.farois, lanternas: TABELA.lanternas }));
   const exame = examinarDesenho(desenho);
   console.log(imprimirRelatorio(relatorio));
   console.log(`  colisões do desenho: ${exame.colisoes.length}, avisos: ${exame.avisos.length}`);
