@@ -16,8 +16,9 @@ import { chamar, criarRegistroDeFamilias } from '../../familias/index.js';
 import { bolsoesDaCarroceria } from '../../familias/carro-lowpoly/index.js';
 import { expandirChamadasDeComposicao } from '../../nucleo/composicoes.js';
 
-/* `ombro` é a escolha do ombro da cintura da família, com o carro de base, `duplo`, no padrão */
-export const TABELA = { perfil: 'base', ombro: 'duplo' };
+/* `ombro` é a escolha do ombro da cintura da família. O padrão da família é o `duplo`; o carro de base é o `simples`, escolhido pela
+   pessoa ao ver as três opções (ALINHAMENTO.md, 2026-12-20). */
+export const TABELA = { perfil: 'base', ombro: 'simples' };
 
 let registro = null;
 const familias = () => { registro ??= criarRegistroDeFamilias(); return registro; };

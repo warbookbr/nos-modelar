@@ -22,12 +22,12 @@
   .rot{fill:#8b93a0;font-size:10.5px;letter-spacing:.06em}
 </style>
 <text x="40" y="34" class="tit">carro low poly de base — vista frontal (mm)</text>
-<text x="40" y="53" class="sub">Projeção. Derivada da tabela de medidas fixada pela pessoa em 2026-12-18.</text>
+<text x="40" y="53" class="sub">Projeção. Derivada da tabela de medidas fixada pela pessoa em 2026-12-18. Ombro da cintura: simples.</text>
 <text x="120" y="100" class="rot">FRONTAL, EM PROJEÇÃO</text>
 <path class="contorno" d="M 130.5 508.5 L 604.5 508.5"/>
-<path class="contorno" d="M 604.5 508.5 L 615 477 L 615 336 L 607.5 312 L 600 304.5"/>
+<path class="contorno" d="M 604.5 508.5 L 615 477 L 615 336 L 600 304.5"/>
 <path class="contorno" d="M 600 304.5 L 562.5 168 L 541.5 150 L 193.5 150 L 172.5 168 L 135 304.5"/>
-<path class="contorno" d="M 135 304.5 L 127.5 312 L 120 336 L 120 477 L 130.5 508.5"/>
+<path class="contorno" d="M 135 304.5 L 120 336 L 120 477 L 130.5 508.5"/>
 <path class="vidro" d="M 160.5 297 L 574.5 297 L 544.5 159 L 190.5 159 L 160.5 297"/>
 <path class="painel" d="M 138 328.5 L 597 328.5"/>
 <path class="painel" d="M 120.3 456 L 614.7 456 L 614.7 417 L 120.3 417 L 120.3 456"/>

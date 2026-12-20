@@ -3,7 +3,7 @@
    nas rodas ou nos vidros, cada parte fechada (toda aresta em duas faces), a variante base é a receita sem troca e o sólido da família, e
    o bolsão de cada roda (teto, parede do fundo e fundo da caixa) sai no material escuro próprio da receita, mais escuro que o pneu, e só ele.
  * ---
- * defeito: VARIANTES sem um perfil do contrato ou com perfil que o contrato não tem, o grupo ombro sem uma opção do contrato, PLANO recusado, variante com órfão, face sem
+ * defeito: VARIANTES sem um perfil do contrato ou com perfil que o contrato não tem, o grupo ombro sem uma opção do contrato, a TABELA fora da opção escolhida pela pessoa, PLANO recusado, variante com órfão, face sem
  *   parte ou parte aberta, a receita de base diferente do sólido da família, o bolsão da roda na cor da lataria, que de lado
  *   esconde o arco (rodada 2 do carro de base), ou na cor do pneu, que de lado não se separa dele
  * escopo: [procedural/pecas/carro-lowpoly-base/receita.js, tools/modelar/variantes.mjs]
@@ -60,7 +60,7 @@ describe('a receita carro-lowpoly-base', () => {
     expect(perfisForaDoContrato(plantadas, perfis)).toEqual({ faltam: ['alto'], sobram: ['perua'] });
   });
 
-  it('o grupo ombro das variantes tem as três opções do contrato, o duplo é a receita sem troca, e o grupo que não existe é recusado', () => {
+  it('o grupo ombro das variantes tem as três opções do contrato, a da TABELA (o simples, escolhido pela pessoa) é a receita sem troca, e o grupo que não existe é recusado', () => {
     const opcoes = CONTRATO_LIDO.parametros.ombro.opcoes;
     const doGrupo = lerVariantes(moduloDoGrupo(modulo, 'ombro'));
     expect(doGrupo.map((v) => v.tabela.ombro)).toEqual(opcoes);
@@ -68,7 +68,10 @@ describe('a receita carro-lowpoly-base', () => {
     expect(moduloDoGrupo(modulo, null)).toBe(modulo);
     expect(() => moduloDoGrupo(modulo, 'traseira')).toThrow(/os grupos são perfis, ombro/);
     const faces = (tabela) => executarReceita(receitaComTabela(receita, aplicarTrocas(receita.PARAMS, tabela))).neutro.F.size;
-    expect(faces(doGrupo[0].tabela)).toBe(executarReceita(receita).neutro.F.size);
+    expect(modulo.TABELA.ombro).toBe('simples');
+    const daTabela = doGrupo.find((v) => v.tabela.ombro === modulo.TABELA.ombro);
+    expect(faces(daTabela.tabela)).toBe(executarReceita(receita).neutro.F.size);
+    expect(faces(doGrupo[0].tabela)).not.toBe(executarReceita(receita).neutro.F.size);
     /* defeito plantado: o grupo sem o reto não cobre as opções do contrato */
     expect(doGrupo.filter((v) => v.nome !== 'reto').map((v) => v.tabela.ombro)).not.toEqual(opcoes);
   });
@@ -85,9 +88,9 @@ describe('a receita carro-lowpoly-base', () => {
     }
   });
 
-  it('a receita sem troca é o sólido de base da família, com o número de triângulos dele', () => {
+  it('a receita sem troca é o sólido da família com a TABELA dela, com o número de triângulos dele', () => {
     const { neutro } = executarReceita(receita);
-    const s = carroLowpoly();
+    const s = carroLowpoly({ ombro: modulo.TABELA.ombro });
     expect(neutro.F.size).toBe(s.numeroDeTriangulos);
   });
 

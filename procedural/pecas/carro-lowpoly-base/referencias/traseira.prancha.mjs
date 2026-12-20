@@ -121,8 +121,10 @@ export function especDaFolha({ ombro = 'duplo' } = {}) {
   return { ...ESPEC, subtitulo: `${ESPEC.subtitulo} Ombro da cintura: ${ombro}.`, camadas: ESPEC.camadas.map((c) => trocas[c.nome] ?? c) };
 }
 
+/* A folha gravada ao lado é a da peça: a do ombro da cintura que a TABELA da receita escolhe. */
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const { svg, relatorio, desenho } = prancha(ESPEC);
+  const { TABELA } = await import('../receita.js');
+  const { svg, relatorio, desenho } = prancha(especDaFolha({ ombro: TABELA.ombro }));
   const exame = examinarDesenho(desenho);
   console.log(imprimirRelatorio(relatorio));
   console.log(`  colisões do desenho: ${exame.colisoes.length}, avisos: ${exame.avisos.length}`);

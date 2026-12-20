@@ -44,11 +44,11 @@
       },
       "corpoDeBaixoEsq": {
         "vista": "frontal",
-        "comprimento": 699.85,
-        "retidao": 0.884,
-        "concentracao": 0.085,
+        "comprimento": 696.98,
+        "retidao": 0.92,
+        "concentracao": 0.055,
         "inversoes": 0,
-        "raioMin": 125
+        "raioMin": 671
       },
       "estufa": {
         "vista": "frontal",
@@ -60,11 +60,11 @@
       },
       "corpoDeBaixoDir": {
         "vista": "frontal",
-        "comprimento": 699.85,
-        "retidao": 0.884,
-        "concentracao": 0.085,
+        "comprimento": 696.98,
+        "retidao": 0.92,
+        "concentracao": 0.055,
         "inversoes": 0,
-        "raioMin": 125
+        "raioMin": 671
       },
       "paraBrisa": {
         "vista": "frontal",
