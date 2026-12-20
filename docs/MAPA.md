@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2853 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2862 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -3870,6 +3870,28 @@
 - `gabinete-de-chapa.mjs` — gabinete-de-chapa.mjs — o gabinete de chapa da fatia 3 do plano de casca, chapa e gabinete, com os cantos abertos do alívio, como sai da dobradeira (sem a so…
 - `gabinete-de-chapa.test.mjs` — gabinete-de-chapa.test.mjs — o gabinete de chapa: a base e a tampa saem cada uma num pedaço só, e a tampa só encosta na base, com as abas por fora das da bas…
 
+## tools/fixtures/coerencia-pela-receita/
+
+- `folha.mjs` — folha.mjs — folha neutra para os testes de `prancha:coerencia` com a TABELA da receita: um bloco de 400 x 200 x 100 mm, com uma faixa que corre em z de -100 …
+
+## tools/fixtures/coerencia-pela-receita/certa/
+
+- `receita.js` — receita.js — receita da peça de prova da coerência com a TABELA: só a escolha que as folhas desenham
+
+## tools/fixtures/coerencia-pela-receita/certa/referencias/
+
+- `lateral.prancha.mjs` — lateral.prancha.mjs — a folha lateral da peça de prova certa: desenha a cauda que a TABELA escolhe
+- `planta.prancha.mjs` — planta.prancha.mjs — a folha planta da peça de prova certa: desenha a cauda que a TABELA escolhe
+
+## tools/fixtures/coerencia-pela-receita/errada/
+
+- `receita.js` — receita.js — receita da peça de prova da coerência com a TABELA: só a escolha que as folhas desenham
+
+## tools/fixtures/coerencia-pela-receita/errada/referencias/
+
+- `lateral.prancha.mjs` — lateral.prancha.mjs — a folha lateral da peça de prova errada: desenha a cauda que a TABELA escolhe
+- `planta.prancha.mjs` — planta.prancha.mjs — a folha planta da peça de prova errada: recebe as escolhas da TABELA e ignora a cauda, o defeito plantado
+
 ## tools/fixtures/comparar-com-prancha/
 
 - `receita.js` — Peça de ensaio: o plano cita uma prancha desenhada em mm (referencias/lateral.prancha.svg, com o relatório ao lado) e um texto (referencias/alvo.md). A pranc…
@@ -5088,6 +5110,7 @@
 ## tools/modelar/prancha/
 
 - `prancha-autoria.mjs` — Contrato curto entre a intenção declarada e o vetor que o motor desenha. Ele não tenta adivinhar confiança: exige que a IA exponha fonte, limite e bloqueio p…
+- `prancha-coerencia-receita.test.mjs` — A coerência das folhas com a TABELA da receita: além das folhas no padrão (`ESPEC`), `prancha:coerencia` confere as folhas com as escolhas da TABELA (`especD…
 - `prancha-coerencia.mjs` — prancha-coerencia.mjs — confere coerência geométrica entre pranchas parciais do mesmo objeto (lateral, frontal, traseira, planta/topo): envelope compartilhad…
 - `prancha-coerencia.test.mjs` — Testes de prancha-coerencia.mjs: conjunto coerente de quatro pranchas parciais e detecção de divergências injetadas em envelope, landmark, camada, medida M e…
 - `prancha-conferencias.mjs` — prancha-conferencias.mjs — as conferências gerais que uma regra de desenho de família nomeia (campo `conferencia` de `procedural/criterios/<família>.json`), …
@@ -5102,6 +5125,7 @@
 - `prancha-regras.test.mjs` — As regras de desenho da família ligadas às conferências da prancha (fatia 2 do plano docs/modelar/planos/encerrados/2026-11-03-regras-de-desenho-por-familia.…
 - `prancha-sobrepor.mjs` — prancha-sobrepor.mjs — projeta apenas a geometria limpa de uma ou mais pranchas (sem título, cotas ou legenda) em alto contraste sobre as imagens de referênc…
 - `prancha-sobrepor.test.mjs` — Testes de prancha-sobrepor.mjs: extração limpa só da geometria (sem título/legenda), modos escala-rigida e proporcao-foto, quadro 2×2 e medida de desvio cont…
+- `prancha-tela.test.mjs` — O texto fora da tela: o exame do desenho recusa o texto cuja caixa estimada passa da borda do `viewBox`, da moldura, do desenho ou da legenda, e a mensagem d…
 - `prancha.mjs` — prancha.mjs — motor de prancha ortográfica alvo. Recebe especificação declarativa em milímetros e devolve SVG determinístico MAIS um relatório medido da próp…
 - `prancha.test.mjs` — Testes do motor de prancha: filete, âncora proporcional e métrica. O que se prova aqui é o que o plano 2026-08-19-motor-de-prancha-medida pediu — que o desen…
 - `referencia-grade.mjs` — referencia-grade.mjs — estampa uma grade numerada em milímetros e pixels sobre uma imagem de referência calibrada, com recortes ampliados opcionais, para lei…

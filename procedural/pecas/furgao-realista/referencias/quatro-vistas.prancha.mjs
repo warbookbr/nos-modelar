@@ -1030,7 +1030,7 @@ export const ESPEC = {
       ['#6a4c93', 'traço-ponto roxo: planos dos cortes A a E e I, com a letra junto'],
       ['#b3593d', 'tracejado laranja: vinco de cintura e a marca do detalhe F na lateral'],
       ['#c0c6cf', 'tracejado cinza: pneu escondido sob o corpo; traço-ponto: eixos e a chapa nos cortes'],
-      ['#b3593d', `cortes: A e E na saia (z ${mil(PLANO_A)} presa, z ${mil(PLANO_E)} na porta), B e I no alargamento (radiais no arco traseiro: B na cor da lataria, I no plástico)`],
+      ['#b3593d', `cortes: A e E na saia (z ${mil(PLANO_A)} presa, z ${mil(PLANO_E)} na porta), B e I no alargamento (radiais no arco traseiro: B na lataria, I no plástico)`],
       ['#b3593d', `C em x ${mil(PLANO_C)} (lado -x, à esquerda na frontal), D em x +${mil(PLANO_D)} (lado +x, à esquerda na traseira)`],
     ],
     notas: [
@@ -1049,7 +1049,8 @@ export const ESPEC = {
       `Teto: raio ${RAIO_QUINA_TRASEIRA} na quina traseira (lateral) e ${RAIO_QUINA_TETO} nas quinas com a lateral (frontal e traseira).`,
       `Laterais: verticais em ${mil(M.largura)} até o vinco (${mil(Y_VINCO)}), fechando ${(INCLINACAO_LATERAL).toFixed(1).replace('.', ',')} graus até o teto (${mil(LARGURA_NO_TETO)} no prolongamento, teto plano com ${mil(2 * xTetoPlano)}).`,
       `Vão traseiro: ${mil(1800)} até o vinco e ${mil(2 * xPortaTraseiraTopo)} no topo das portas, sempre ${FOLGA_QUINA_TRASEIRA} mm dentro da lateral; janelas com 740 na base e ${mil(larguraDaJanelaEm(JANELA_TRASEIRA.topo))} no topo.`,
-      `Para-brisa: flecha ${FLECHA_TOPO} em cima e ${Math.round(flechaBase)} embaixo na frontal; coluna em x ±${Math.round(xPontaBase)} na base e ±${Math.round(xPontaTopo)} no topo; de cima, pontas ${Math.round(recuoDaPonta)} mm atrás do centro, dobrando na quina de raio ${QUINA_VIDRO}.`,
+      `Para-brisa: flecha ${FLECHA_TOPO} em cima e ${Math.round(flechaBase)} embaixo na frontal; coluna em x ±${Math.round(xPontaBase)} na base e ±${Math.round(xPontaTopo)} no topo.`,
+      `De cima, as pontas do para-brisa ficam ${Math.round(recuoDaPonta)} mm atrás do centro, dobrando na quina de raio ${QUINA_VIDRO}.`,
       `De cima, o vidro vai de z ${Math.round(zVidroBase)} a ${Math.round(zVidroTopo)}: as bordas dele a ${vidroBaseY} e ${vidroTopoY} de altura, 20 e 25 mm dentro do pé e do topo do para-brisa da lateral.`,
       ...linhasDeLandmarks(),
     ],

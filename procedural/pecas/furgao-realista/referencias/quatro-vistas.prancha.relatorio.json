@@ -1339,6 +1339,66 @@
       "a": "chamada de paraBrisaDeCima",
       "b": "chapaDeCima, capoDeCima",
       "motivo": "paraBrisaDeCima não tem saída horizontal livre para nenhum dos lados"
+    },
+    {
+      "tipo": "chamada cruza linha",
+      "a": "chamada de soleira",
+      "b": "marcaDoDetalheF",
+      "motivo": "a chamada só cruza a linha de soleira; mude o `rotuloEm` de soleira para onde o caminho até o ponto não passe por outra linha, ou encurte o nome com `rotulo`"
+    },
+    {
+      "tipo": "chamada cruza linha",
+      "a": "chamada de arcoD",
+      "b": "molduraArcoDianteiro",
+      "motivo": "a chamada só cruza a linha de arcoDianteiro; mude o `rotuloEm` de arcoD para onde o caminho até o ponto não passe por outra linha, ou encurte o nome com `rotulo`"
+    },
+    {
+      "tipo": "chamada cruza linha",
+      "a": "chamada de arcoT",
+      "b": "molduraArcoTraseiro",
+      "motivo": "a chamada só cruza a linha de arcoTraseiro; mude o `rotuloEm` de arcoT para onde o caminho até o ponto não passe por outra linha, ou encurte o nome com `rotulo`"
+    },
+    {
+      "tipo": "chamada cruza linha",
+      "a": "chamada de cabineT",
+      "b": "teto",
+      "motivo": "a chamada só cruza a linha de portaDaCabine; mude o `rotuloEm` de cabineT para onde o caminho até o ponto não passe por outra linha, ou encurte o nome com `rotulo`"
+    },
+    {
+      "tipo": "chamada cruza linha",
+      "a": "chamada de correrF",
+      "b": "teto",
+      "motivo": "a chamada só cruza a linha de portaDeCorrer; mude o `rotuloEm` de correrF para onde o caminho até o ponto não passe por outra linha, ou encurte o nome com `rotulo`"
+    },
+    {
+      "tipo": "chamada cruza linha",
+      "a": "chamada de correrT",
+      "b": "teto",
+      "motivo": "a chamada só cruza a linha de portaDeCorrer; mude o `rotuloEm` de correrT para onde o caminho até o ponto não passe por outra linha, ou encurte o nome com `rotulo`"
+    },
+    {
+      "tipo": "chamada cruza linha",
+      "a": "chamada de cabineF",
+      "b": "soleira, marcaDoDetalheF, saia, molduraArcoDianteiro",
+      "motivo": "a chamada só cruza a linha de portaDaCabine; mude o `rotuloEm` de cabineF para onde o caminho até o ponto não passe por outra linha, ou encurte o nome com `rotulo`"
+    },
+    {
+      "tipo": "chamada cruza linha",
+      "a": "chamada de chapa",
+      "b": "bordaDoTeto",
+      "motivo": "a chamada só cruza a linha de chapaDeCima; mude o `rotuloEm` de chapa para onde o caminho até o ponto não passe por outra linha, ou encurte o nome com `rotulo`"
+    },
+    {
+      "tipo": "chamada cruza linha",
+      "a": "chamada de plástico",
+      "b": "planoCDeCima",
+      "motivo": "a chamada só cruza a linha de silhuetaDeCima; mude o `rotuloEm` de plástico para onde o caminho até o ponto não passe por outra linha, ou encurte o nome com `rotulo`"
+    },
+    {
+      "tipo": "chamada cruza linha",
+      "a": "chamada de vaoTraseiro",
+      "b": "silhuetaTraseira",
+      "motivo": "a chamada só cruza a linha de portaTraseiraEsq; mude o `rotuloEm` de vaoTraseiro para onde o caminho até o ponto não passe por outra linha, ou encurte o nome com `rotulo`"
     }
   ]
 }

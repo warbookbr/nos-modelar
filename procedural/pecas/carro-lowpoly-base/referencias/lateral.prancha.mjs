@@ -18,7 +18,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { examinarDesenho, imprimirRelatorio, prancha } from '../../../../tools/modelar/prancha/prancha.mjs';
 import {
-  AFASTAMENTO_DA_COLUNA_DIANTEIRA, JANELAS, M, TETOS, baseDaTampa, conferirPortaMalas, topoDosVidros, MOLDURA_DA_JANELA, OMBRO, P, PORTAS, QUEBRA_DO_CAPO, R, PARACHOQUE, RESTRICOES, arco, atras, mil, naFrente, poligonoRegular, zD, zFrente, zT, zTras,
+  AFASTAMENTO_DA_COLUNA_DIANTEIRA, JANELAS, M, TETOS, baseDaTampa, conferirPortaMalas, zNoVidroTraseiro, topoDosVidros, MOLDURA_DA_JANELA, OMBRO, P, PORTAS, QUEBRA_DO_CAPO, R, PARACHOQUE, RESTRICOES, arco, atras, mil, naFrente, poligonoRegular, zD, zFrente, zT, zTras,
 } from './esqueleto.mjs';
 import { conferirFarois, conferirLanternas, detalhesDasLanternas, detalhesDosFarois, somarDetalhes } from './detalhes.mjs';
 
@@ -59,7 +59,8 @@ export const ESPEC = {
   titulo: 'carro low poly de base — vista lateral (mm)',
   subtitulo: 'Sedã de três volumes. Derivada da tabela de medidas fixada pela pessoa em 2026-12-18: divergiu, a tabela manda.',
   escala: ESCALA,
-  tela: { largura: 1560, altura: 900 },
+  /* 940 de altura: com faróis ou lanternas, a legenda ganha um item e uma nota, e a última ia a 936 px */
+  tela: { largura: 1560, altura: 940 },
   limites: { zMin: zTras, zMax: zFrente, yMax: M.altura, xMax: M.largura / 2 },
   vistas: V,
   envelope: { comprimento: M.comprimento, altura: M.altura },
@@ -197,6 +198,9 @@ function especDoCorpo({ teto = 'tres-faces', portaMalas = 'com-quebra' } = {}) {
   const camadas = ESPEC.camadas.map((c) => {
     if (c.nome === 'paraBrisa' && plano) return { ...c, pts: [P.basePB, topoD] };
     if (c.nome === 'teto' && plano) return { ...c, pts: [topoD, topoT] };
+    /* a cintura vai até o pé do vidro traseiro do porta-malas, como na folha de cima, e no tampa-no-pe ficava no pé do com-quebra (z
+       -1.350 contra -1.447,5 de cima); ali o pé (905) fica abaixo dela (910), e ela para na reta do vidro, 1 mm para dentro da lataria, 6,7 mm antes */
+    if (c.nome === 'cintura') return { ...c, pts: [c.pts[0], [Math.max(base[0], Math.round((zNoVidroTraseiro(yCintura) + 1) * 10) / 10), yCintura]] };
     if (c.nome === 'traseira') return { ...c, pts: [topoT, ...c.pts.slice(1).filter((q) => !(semQuebra && q === QUEBRA_DA_TAMPA)).map((q) => (q === P.baseTampa ? base : q))] };
     return c;
   });

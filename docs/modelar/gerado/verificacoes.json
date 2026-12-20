@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 842,
+  "verificacoes": 844,
   "gates": 46,
-  "testes": 796,
-  "completas": 61,
+  "testes": 798,
+  "completas": 63,
   "pendentes": 781,
   "gatesPendentes": 0
  },
@@ -9719,6 +9719,24 @@
    }
   },
   {
+   "id": "tools/modelar/prancha/prancha-coerencia-receita.test",
+   "caminho": "tools/modelar/prancha/prancha-coerencia-receita.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "folha que diverge das outras só com as escolhas da TABELA da peça, que a coerência do padrão deixa passar",
+    "escopo": [
+     "tools/modelar/prancha/prancha-coerencia.mjs",
+     "tools/fixtures/coerencia-pela-receita/"
+    ],
+    "camada": "rapido",
+    "teto": "6",
+    "origem": "a cintura da lateral do carro de base com a TABELA ia a z -1.350 contra -1.447,5 na folha de cima, 2026-12-20",
+    "prova": "tools/modelar/prancha/prancha-coerencia-receita.test.mjs"
+   }
+  },
+  {
    "id": "tools/modelar/prancha/prancha-coerencia.test",
    "caminho": "tools/modelar/prancha/prancha-coerencia.test.mjs",
    "tipo": "teste",
@@ -9793,6 +9811,24 @@
     "gerada": true,
     "camada": "rapido",
     "origem": "8f1351052 2026-11-20"
+   }
+  },
+  {
+   "id": "tools/modelar/prancha/prancha-tela.test",
+   "caminho": "tools/modelar/prancha/prancha-tela.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "subtítulo, nome, cota ou linha da legenda cuja caixa estimada passa da tela e sai cortada na imagem, sem colisão",
+    "escopo": [
+     "tools/modelar/prancha/prancha.mjs",
+     "tools/modelar/prancha/prancha-coerencia.mjs"
+    ],
+    "camada": "rapido",
+    "teto": "10",
+    "origem": "o subtítulo da frontal e da traseira do carro de base com o corpo da TABELA ia a 1.061 e 1.252 px numa tela de 820, 2026-12-20",
+    "prova": "tools/modelar/prancha/prancha-tela.test.mjs"
    }
   },
   {

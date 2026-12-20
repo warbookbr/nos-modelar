@@ -50,7 +50,8 @@ export const ESPEC = {
   titulo: 'carro low poly de base — vista frontal (mm)',
   subtitulo: 'Projeção. Derivada da tabela de medidas fixada pela pessoa em 2026-12-18.',
   escala: ESCALA,
-  tela: { largura: 820, altura: 860 },
+  /* 840 de largura: a nota dos faróis faixa-unica na legenda ia a 828 px */
+  tela: { largura: 840, altura: 860 },
   limites: { zMin: zTras, zMax: zFrente, yMax: M.altura, xMax: meiaLargura },
   vistas: V,
   envelope: { largura: M.largura, altura: M.altura },
@@ -118,6 +119,8 @@ export const ESPEC = {
 };
 
 /* nos tetos planos, a borda do teto (1390) fica no meio do vidro de frente, e o pé do para-brisa uma moldura abaixo dele, sem linha que os carregue */
+/* a lista das escolhas em frase: `a, b e c` */
+const emFrase = (e) => (e.length > 1 ? `${e.slice(0, -1).join(', ')} e ${e.at(-1)}` : e[0]);
 const semSobre = ({ sobre, ...l }) => l;
 /** A folha com o ombro da cintura e o teto dados (as escolhas `ombro` e `teto` da família): a silhueta de frente e a cintura trocadas
     pelo ombro e pelo teto (sem o chanfro, a estufa sobe reta ao alto), e o para-brisa, nos tetos planos, pela moldura
@@ -141,7 +144,9 @@ function especDoCorpo({ ombro = 'duplo', teto = 'tres-faces', portaMalas = 'com-
     const v = vidroNoTopo(vb, topoDoParaBrisa);
     trocas.paraBrisa = { ...camadaDoVidro, pts: [[-v.xBase, v.yDe], [v.xBase, v.yDe], [v.xTopo, v.yAte], [-v.xTopo, v.yAte]] };
   }
-  const subtitulo = `${ESPEC.subtitulo}${ombro === 'duplo' ? '' : ` Ombro da cintura: ${ombro}.`}${plano ? ` Teto: ${teto}.` : ''}${nasJanelas ? ' Para-brisa até o alto das janelas.' : ''}`;
+  /* as escolhas numa frase curta no lugar da procedência, que fica na autoria: somadas à frase do padrão, passavam da tela de 820 */
+  const escolhas = [ombro !== 'duplo' && `ombro ${ombro}`, plano && `teto ${teto}`, nasJanelas && 'para-brisa nas janelas'].filter(Boolean);
+  const subtitulo = `Projeção, com ${emFrase(escolhas)}.`;
   /* nos planos, o pé do para-brisa fica uma moldura abaixo do vidro, e a faixa de 25 mm entre a cintura e o vidro não cabe o nome: a
      chamada cruza a borda de baixo do vidro, um aviso do exame do desenho */
   /* com o alto nas janelas, a borda do teto fica acima do vidro, na lataria, sem linha que a carregue, e o nome dela sobe para a

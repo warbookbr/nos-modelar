@@ -10,11 +10,18 @@
    frontal e a 760 na de cima passava pela tolerância das camadas compartilhadas (12 mm) e por nenhuma outra, porque o pé
    da frontal é um vértice do contorno e a cintura de cima, outra camada (2026-12-19).
 
-   Uso:
-     node tools/modelar/prancha/prancha-coerencia.mjs <pasta-ou-arquivo.prancha.mjs> [...] [--tolerancia=12] [--tolerancia-envelope=5] [--tolerancia-medida=0.5] [--json] */
+   Folhas com as escolhas da receita: a folha que exporta `especDaFolha(escolhas)` desenha também as escolhas da peça, e a coerência
+   confere dois conjuntos, as folhas no padrão (`ESPEC`) e as folhas com a `TABELA` da receita (`especDaFolha(TABELA)`, e `ESPEC` na
+   folha sem `especDaFolha`). A receita é a `receita.js` da pasta das folhas ou da pasta de cima (a peça tem `receita.js` e
+   `referencias/`), ou a declarada em `--receita`. Só o padrão era conferido, e a lateral do carro de base com a TABELA levava a
+   cintura até z -1.350, o pé do vidro traseiro do porta-malas com-quebra, contra -1.447,5 na folha de cima com a tampa no pé
+   (2026-12-20).
 
-import { readdirSync, statSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+   Uso:
+     node tools/modelar/prancha/prancha-coerencia.mjs <pasta-ou-arquivo.prancha.mjs> [...] [--receita=<receita.js>] [--tolerancia=12] [--tolerancia-envelope=5] [--tolerancia-medida=0.5] [--json] */
+
+import { existsSync, readdirSync, statSync } from 'node:fs';
+import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { prancha } from './prancha.mjs';
 
@@ -281,7 +288,7 @@ export function conferirCoerencia(entradas, { tolerancia = 12, toleranciaEnvelop
   };
 }
 
-export async function carregarPranchas(alvos) {
+function arquivosDasPranchas(alvos) {
   const arquivos = [];
   for (const alvo of alvos) {
     const abs = resolve(alvo);
@@ -294,13 +301,48 @@ export async function carregarPranchas(alvos) {
       arquivos.push(abs);
     }
   }
-  const entradas = [];
-  for (const arq of arquivos) {
-    const mod = await import(pathToFileURL(arq).href);
-    if (!mod.ESPEC) throw new Error(`${arq} não exporta ESPEC`);
-    entradas.push({ arquivo: arq, spec: mod.ESPEC, medidas: mod.M ?? null });
+  return arquivos;
+}
+
+async function carregarModulos(alvos) {
+  const modulos = [];
+  for (const arquivo of arquivosDasPranchas(alvos)) {
+    const mod = await import(pathToFileURL(arquivo).href);
+    if (!mod.ESPEC) throw new Error(`${arquivo} não exporta ESPEC`);
+    modulos.push({ arquivo, mod });
   }
-  return entradas;
+  return modulos;
+}
+
+export async function carregarPranchas(alvos) {
+  return (await carregarModulos(alvos)).map(({ arquivo, mod }) => ({ arquivo, spec: mod.ESPEC, medidas: mod.M ?? null }));
+}
+
+/** A `receita.js` da peça das folhas: a da pasta de cada folha ou a da pasta de cima, ou null. Folhas de peças diferentes recusam. */
+export function receitaDasFolhas(arquivos) {
+  const achadas = [...new Set(arquivos.map((a) => [dirname(a), dirname(dirname(a))].map((p) => join(p, 'receita.js')).find((r) => existsSync(r))).filter(Boolean))];
+  if (achadas.length > 1) throw new Error(`as folhas são de ${achadas.length} receitas (${achadas.map((r) => relative(process.cwd(), r)).join(', ')}); esperada uma; confira as folhas de uma peça por vez ou declare --receita=<receita.js>`);
+  return achadas[0] ?? null;
+}
+
+/** Os conjuntos de folhas a conferir: as folhas no padrão (`ESPEC`) e, quando a peça tem receita com `TABELA` e alguma folha exporta
+    `especDaFolha`, as folhas com as escolhas da TABELA. `receita` declara a receita no lugar da descoberta pela pasta. */
+export async function carregarConjuntos(alvos, { receita } = {}) {
+  const modulos = await carregarModulos(alvos);
+  const conjuntos = [{ nome: 'padrão', entradas: modulos.map(({ arquivo, mod }) => ({ arquivo, spec: mod.ESPEC, medidas: mod.M ?? null })) }];
+  const comEscolhas = modulos.filter(({ mod }) => typeof mod.especDaFolha === 'function');
+  const caminho = receita ? resolve(receita) : comEscolhas.length ? receitaDasFolhas(modulos.map((m) => m.arquivo)) : null;
+  if (!caminho) return conjuntos;
+  if (!existsSync(caminho)) throw new Error(`--receita=${receita}: o arquivo não existe; esperada a receita.js da peça das folhas`);
+  const { TABELA } = await import(pathToFileURL(caminho).href);
+  const rotulo = relative(process.cwd(), caminho);
+  if (!TABELA || typeof TABELA !== 'object') throw new Error(`${rotulo} não exporta TABELA; esperado o objeto das escolhas da peça, que as folhas recebem em especDaFolha(TABELA)`);
+  if (!comEscolhas.length) throw new Error(`--receita=${receita}: nenhuma folha exporta especDaFolha(escolhas); esperada ao menos uma folha que desenhe as escolhas da TABELA`);
+  conjuntos.push({
+    nome: `TABELA de ${rotulo}`,
+    entradas: modulos.map(({ arquivo, mod }) => ({ arquivo, spec: typeof mod.especDaFolha === 'function' ? mod.especDaFolha(TABELA) : mod.ESPEC, medidas: mod.M ?? null })),
+  });
+  return conjuntos;
 }
 
 export function imprimirCoerencia(res) {
@@ -327,6 +369,8 @@ export function imprimirCoerencia(res) {
 const AJUDA = `uso: npm run prancha:coerencia -- <pasta-ou-arquivos.prancha.mjs...> [opções]
 
 Opções:
+  --receita=<receita.js>      receita cuja TABELA as folhas com especDaFolha desenham, além do padrão (sem ela, a receita.js
+                              da pasta das folhas ou da pasta de cima)
   --tolerancia=<mm>           tolerância para landmarks e camadas compartilhadas (padrão: 12)
   --tolerancia-envelope=<mm>  tolerância para envelope compartilhado entre vistas (padrão: 5)
   --tolerancia-medida=<mm>    tolerância para a mesma medida do desenho (medidasDoDesenho) entre folhas (padrão: 0.5)
@@ -340,9 +384,11 @@ if (process.argv[1] && resolve(fileURLToPath(import.meta.url)) === resolve(proce
   let toleranciaMedida = 0.5;
   let json = false;
   let ajuda = false;
+  let receita;
   for (const a of raw) {
     if (a === '--ajuda' || a === '-h') ajuda = true;
     else if (a === '--json') json = true;
+    else if (a.startsWith('--receita=')) receita = a.slice('--receita='.length);
     else if (a.startsWith('--tolerancia=')) tolerancia = Number(a.split('=')[1]);
     else if (a.startsWith('--tolerancia-envelope=')) toleranciaEnvelope = Number(a.split('=')[1]);
     else if (a.startsWith('--tolerancia-medida=')) toleranciaMedida = Number(a.split('=')[1]);
@@ -352,8 +398,15 @@ if (process.argv[1] && resolve(fileURLToPath(import.meta.url)) === resolve(proce
     console.log(AJUDA);
     process.exit(ajuda ? 0 : 2);
   }
-  const entradas = await carregarPranchas(alvos);
-  const res = conferirCoerencia(entradas, { tolerancia, toleranciaEnvelope, toleranciaMedida });
-  console.log(json ? JSON.stringify(res, null, 2) : imprimirCoerencia(res));
-  if (!res.ok) process.exitCode = 1;
+  let conjuntos;
+  try {
+    conjuntos = await carregarConjuntos(alvos, { receita });
+  } catch (e) {
+    console.error(`prancha:coerencia: ${e.message}`);
+    process.exit(2);
+  }
+  const resultados = conjuntos.map(({ nome, entradas }) => ({ nome, ...conferirCoerencia(entradas, { tolerancia, toleranciaEnvelope, toleranciaMedida }) }));
+  if (json) console.log(JSON.stringify({ ok: resultados.every((r) => r.ok), conjuntos: resultados }, null, 2));
+  else console.log(resultados.map((r) => `folhas no ${r.nome}:\n${imprimirCoerencia(r)}`).join('\n\n'));
+  if (!resultados.every((r) => r.ok)) process.exitCode = 1;
 }

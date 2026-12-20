@@ -62,7 +62,7 @@ export const ESPEC = {
   titulo: 'carro-fastback — vista frontal cotada (medidas em mm)',
   subtitulo: 'Esqueleto: silhueta, para-brisa, borda do capô e pneus. O detalhe é decidido no 3D contra a referência.',
   escala: ESCALA,
-  tela: { largura: 900, altura: 700 },
+  tela: { largura: 900, altura: 710 }, // a nota da legenda tem a base em 700: a descida das letras passava da tela de 700
   limites: { zMin: -M.comprimento / 2, zMax: M.comprimento / 2, yMax: M.altura, xMax },
   vistas: V,
   envelope: { largura: M.largura, altura: M.altura },

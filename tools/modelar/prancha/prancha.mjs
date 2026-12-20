@@ -401,7 +401,7 @@ export function prancha(spec) {
      dono de cada uma, para `colisoesDoDesenho` medir sobreposição em vez de o
      olho procurar. A largura do texto é estimada em 0,58 do corpo por
      caractere, que cobre a fonte sem serifa do SVG com folga pequena. */
-  const desenho = { textos: [], linhas: [], distancias: distancias.colisoes };
+  const desenho = { textos: [], linhas: [], distancias: distancias.colisoes, tela: { largura: W, altura: H } };
   const caixaTexto = (x, y, texto, corpo, { ancora = 'start', vertical = false } = {}) => {
     const L = String(texto).length * corpo * 0.58;
     const a0 = ancora === 'middle' ? -L / 2 : ancora === 'end' ? -L : 0;
@@ -515,12 +515,20 @@ export function prancha(spec) {
   if (spec.legenda) {
     const { x, y, itens, notas = [] } = spec.legenda;
     put(`<text x="${x}" y="${y}" class="rot">LEGENDA</text>`);
+    /* a legenda fica fora de `textos` (não colide com o desenho, que ela não cobre por construção) e vai ao exame só pela
+       tela: o texto dela que passa da borda é cortado como o subtítulo */
+    desenho.legenda = [{ dono: 'legenda', tipo: 'legenda', texto: 'LEGENDA', caixa: caixaTexto(x, y, 'LEGENDA', 10.5) }];
     itens.forEach(([cor, txt], i) => {
       const ly = y + 22 + i * 20;
       put(`<line x1="${x}" y1="${ly - 4}" x2="${x + 22}" y2="${ly - 4}" stroke="${cor}" stroke-width="2.2"/>`);
       put(`<text x="${x + 30}" y="${ly}" class="sub">${txt}</text>`);
+      desenho.legenda.push({ dono: 'legenda', tipo: 'legenda', texto: txt, caixa: caixaTexto(x + 30, ly, txt, 11) });
     });
-    notas.forEach((t, i) => put(`<text x="${x}" y="${y + 40 + itens.length * 20 + i * 18}" class="sub">${t}</text>`));
+    notas.forEach((t, i) => {
+      const ly = y + 40 + itens.length * 20 + i * 18;
+      put(`<text x="${x}" y="${ly}" class="sub">${t}</text>`);
+      desenho.legenda.push({ dono: 'legenda', tipo: 'legenda', texto: t, caixa: caixaTexto(x, ly, t, 11) });
+    });
   }
 
   put(`</svg>`);
@@ -702,6 +710,22 @@ export function examinarDesenho(desenho) {
       if (l.pts.some((p, k) => k > 0 && segmentoCruzaCaixa(l.pts[k - 1], p, caixa))) {
         colisoes.push({ tipo: t.tipo === 'cota' ? (l.parte ? 'número sobre contorno' : 'linha sobre número') : 'linha sobre texto', a: `${t.tipo} "${t.texto}" (${t.dono})`, b: `${l.tipo} de ${l.dono}` });
       }
+    }
+  }
+  /* Texto fora da tela: a caixa estimada de um texto, da moldura, do desenho ou da legenda, que passa da borda do `viewBox` é
+     cortada na imagem. O subtítulo da frontal e da traseira do carro de base, com as escolhas da TABELA somadas a ele, ia a
+     1.061 e 1.252 px numa tela de 820, e nada o media. */
+  if (desenho.tela) {
+    const { largura: W, altura: H } = desenho.tela;
+    for (const t of [...T, ...(desenho.legenda ?? [])]) {
+      const [x0, y0, x1, y1] = t.caixa;
+      if (x0 >= 0 && y0 >= 0 && x1 <= W && y1 <= H) continue;
+      const passa = [x0 < 0 && `${n(-x0)} px à esquerda`, x1 > W && `${n(x1 - W)} px à direita`, y0 < 0 && `${n(-y0)} px acima`, y1 > H && `${n(y1 - H)} px abaixo`].filter(Boolean).join(', ');
+      colisoes.push({
+        tipo: 'texto fora da tela',
+        a: `${t.tipo} "${t.texto}" (${t.dono})`,
+        b: `caixa estimada de x ${n(x0)} a ${n(x1)} e y ${n(y0)} a ${n(y1)}, ${passa}; esperada dentro da tela, de x 0 a ${W} e y 0 a ${H}; encurte o texto, leve-o para dentro da tela ou aumente \`tela\` na especificação`,
+      });
     }
   }
   /* Linha contra linha: chamada cruzando chamada, cota passando sobre

@@ -33,8 +33,7 @@ describe('camada de detalhe das folhas do carro low poly de base', () => {
     expect(() => frontal.especDaFolha({ farois: 'redondos' })).toThrow(/os que existem são nenhum, dois-retangulares/);
   });
 
-  /* Com o corpo da TABELA, a coerência das folhas sem detalhe já acusa a cintura da lateral (até o pé do vidro traseiro do com-quebra)
-     contra a de cima (no tampa-no-pe): a camada de detalhe não acrescenta divergência a ela. Com o corpo do padrão, nenhuma. */
+  /* A camada de detalhe não acrescenta divergência à coerência das folhas sem detalhe, com o corpo da TABELA e com o do padrão. */
   const coerencia = (s) => conferirCoerencia(Object.entries(s).map(([arquivo, spec]) => ({ arquivo, spec }))).divergencias;
   it.each(VERSOES.map((v) => [JSON.stringify(v), v]))('%s: zero alerta e zero colisão em cada folha, e coerente entre elas', (_, op) => {
     const s = specs(op);

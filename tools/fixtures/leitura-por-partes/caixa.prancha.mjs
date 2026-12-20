@@ -22,5 +22,5 @@ export const ESPEC = {
   ],
   cotas: [{ vista: 'lateral', de: [-500, 0], ate: [500, 0], desloca: [0, 26], extensao: true, texto: '1.000' }],
   landmarks: [{ id: 'canto', vista: 'lateral', em: [500, 400], rotuloEm: [520, 420] }],
-  legenda: { x: 60, y: 340, itens: [['#1c2733', 'contorno']], notas: ['nota'] },
+  legenda: { x: 60, y: 330, itens: [['#1c2733', 'contorno']], notas: ['nota'] },
 };

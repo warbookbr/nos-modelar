@@ -519,7 +519,7 @@
 <line x1="1000" y1="918" x2="1022" y2="918" stroke="#c0c6cf" stroke-width="2.2"/>
 <text x="1030" y="922" class="sub">tracejado cinza: pneu escondido sob o corpo; traço-ponto: eixos e a chapa nos cortes</text>
 <line x1="1000" y1="938" x2="1022" y2="938" stroke="#b3593d" stroke-width="2.2"/>
-<text x="1030" y="942" class="sub">cortes: A e E na saia (z -980 presa, z -200 na porta), B e I no alargamento (radiais no arco traseiro: B na cor da lataria, I no plástico)</text>
+<text x="1030" y="942" class="sub">cortes: A e E na saia (z -980 presa, z -200 na porta), B e I no alargamento (radiais no arco traseiro: B na lataria, I no plástico)</text>
 <line x1="1000" y1="958" x2="1022" y2="958" stroke="#b3593d" stroke-width="2.2"/>
 <text x="1030" y="962" class="sub">C em x -700 (lado -x, à esquerda na frontal), D em x +700 (lado +x, à esquerda na traseira)</text>
 <text x="1000" y="1000" class="sub">Calibração: balanços 980 + entre-eixos 3300 + 1120 = 5400; meia bitola 865 + meio pneu 117,5 = 982,5 < meia largura 1000.</text>
@@ -537,11 +537,12 @@
 <text x="1000" y="1216" class="sub">Teto: raio 180 na quina traseira (lateral) e 300 nas quinas com a lateral (frontal e traseira).</text>
 <text x="1000" y="1234" class="sub">Laterais: verticais em 2.000 até o vinco (1.190), fechando 3,9 graus até o teto (1.820 no prolongamento, teto plano com 1.260).</text>
 <text x="1000" y="1252" class="sub">Vão traseiro: 1.800 até o vinco e 1.636 no topo das portas, sempre 100 mm dentro da lateral; janelas com 740 na base e 706 no topo.</text>
-<text x="1000" y="1270" class="sub">Para-brisa: flecha 50 em cima e 28 embaixo na frontal; coluna em x ±879 na base e ±839 no topo; de cima, pontas 27 mm atrás do centro, dobrando na quina de raio 160.</text>
-<text x="1000" y="1288" class="sub">De cima, o vidro vai de z 1746 a 1336: as bordas dele a 1500 e 2085 de altura, 20 e 25 mm dentro do pé e do topo do para-brisa da lateral.</text>
-<text x="1000" y="1306" class="sub">eixoD [1720, 355]   eixoT [-1580, 355]   frente [2750, 650]   boca [2620, 1100]   baseVidro [1760, 1480]</text>
-<text x="1000" y="1324" class="sub">topoVidro [1319, 2110]   teto [0, 2500]   degrau [-2750, 580]   traseira [-2810, 450]   soleira [0, 300]</text>
-<text x="1000" y="1342" class="sub">arcoD [1720, 775]   arcoT [-1580, 775]   cabineT [550, 1900]   correrF [440, 2100]   correrT [-860, 2100]</text>
-<text x="1000" y="1360" class="sub">cabineF [1169, 500]   bordaTeto [770, -300]   chapa [-2700, 300]   plástico [2750, -500]   largura [1000, 1000]</text>
-<text x="1000" y="1378" class="sub">vinco [1000, 1190]   vaoTraseiro [900, 900]</text>
+<text x="1000" y="1270" class="sub">Para-brisa: flecha 50 em cima e 28 embaixo na frontal; coluna em x ±879 na base e ±839 no topo.</text>
+<text x="1000" y="1288" class="sub">De cima, as pontas do para-brisa ficam 27 mm atrás do centro, dobrando na quina de raio 160.</text>
+<text x="1000" y="1306" class="sub">De cima, o vidro vai de z 1746 a 1336: as bordas dele a 1500 e 2085 de altura, 20 e 25 mm dentro do pé e do topo do para-brisa da lateral.</text>
+<text x="1000" y="1324" class="sub">eixoD [1720, 355]   eixoT [-1580, 355]   frente [2750, 650]   boca [2620, 1100]   baseVidro [1760, 1480]</text>
+<text x="1000" y="1342" class="sub">topoVidro [1319, 2110]   teto [0, 2500]   degrau [-2750, 580]   traseira [-2810, 450]   soleira [0, 300]</text>
+<text x="1000" y="1360" class="sub">arcoD [1720, 775]   arcoT [-1580, 775]   cabineT [550, 1900]   correrF [440, 2100]   correrT [-860, 2100]</text>
+<text x="1000" y="1378" class="sub">cabineF [1169, 500]   bordaTeto [770, -300]   chapa [-2700, 300]   plástico [2750, -500]   largura [1000, 1000]</text>
+<text x="1000" y="1396" class="sub">vinco [1000, 1190]   vaoTraseiro [900, 900]</text>
 </svg>

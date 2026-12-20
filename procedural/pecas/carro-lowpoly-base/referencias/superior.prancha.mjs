@@ -206,6 +206,8 @@ function camadasDoTetoPlano(ombro, teto, portaMalas, topos) {
 }
 
 /* nos tetos planos, a borda do teto (1390) fica dentro do para-brisa e do vidro traseiro, e o pé de cada um uma moldura fora dele, sem linha que os carregue */
+/* a lista das escolhas em frase: `a, b e c` */
+const emFrase = (e) => (e.length > 1 ? `${e.slice(0, -1).join(', ')} e ${e.at(-1)}` : e[0]);
 const semSobre = ({ sobre, ...l }) => l;
 
 /** A folha com o ombro da cintura e o teto dados (as escolhas `ombro` e `teto` da família): a cintura no pé da estufa do ombro e, nos
@@ -248,7 +250,9 @@ function especDoCorpo({ ombro = 'duplo', teto = 'tres-faces', portaMalas = 'com-
   };
   const noTeto = (l) => (dentroDoTeto[l.id] ? { ...l, ...dentroDoTeto[l.id] } : l);
   const landmarks = (plano ? ESPEC.landmarks.map((l) => (/^(bordaDoTeto|base)/.test(l.id) ? semSobre(l) : l)) : ESPEC.landmarks).map(naBase).map(noTeto);
-  const subtitulo = `${ESPEC.subtitulo}${ombro === 'duplo' ? '' : ` Ombro da cintura: ${ombro}.`}${plano ? ` Teto: ${teto}.` : ''}${noPe ? ` Porta-malas: ${portaMalas}.` : ''}${topoDoParaBrisa === 'nas-janelas' ? ' Para-brisa até o alto das janelas.' : ''}${topoDoVidroTraseiro === 'nas-janelas' ? ' Vidro traseiro até o alto das janelas.' : ''}`;
+  /* as escolhas numa frase curta no lugar da procedência, que fica na autoria: somadas à frase do padrão, passavam da tela de 1.560 */
+  const escolhas = [ombro !== 'duplo' && `ombro ${ombro}`, plano && `teto ${teto}`, noPe && `porta-malas ${portaMalas}`, topoDoParaBrisa === 'nas-janelas' && 'para-brisa nas janelas', topoDoVidroTraseiro === 'nas-janelas' && 'vidro traseiro nas janelas'].filter(Boolean);
+  const subtitulo = `Planta, com a região do ombro do arco tracejada; ${emFrase(escolhas)}.`;
   return { ...ESPEC, subtitulo, camadas, landmarks };
 }
 

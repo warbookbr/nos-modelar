@@ -114,6 +114,8 @@ export const ESPEC = {
 };
 
 /* nos tetos planos, a borda do teto (1390) fica no meio do vidro de trás, e o pé do vidro traseiro uma moldura abaixo dele, sem linha que os carregue */
+/* a lista das escolhas em frase: `a, b e c` */
+const emFrase = (e) => (e.length > 1 ? `${e.slice(0, -1).join(', ')} e ${e.at(-1)}` : e[0]);
 const semSobre = ({ sobre, ...l }) => l;
 /** A folha com o ombro da cintura, o teto e o porta-malas dados (as escolhas `ombro`, `teto` e `portaMalas` da família): a silhueta de
     frente trocada pelo ombro e pelo teto, e o vidro traseiro, nos tetos planos, pela moldura (`vidroComMoldura`); no `tampa-no-pe`, o
@@ -137,7 +139,9 @@ function especDoCorpo({ ombro = 'duplo', teto = 'tres-faces', portaMalas = 'com-
   const v = vidroNoTopo(vidroTraseiroDoPortaMalas(portaMalas), topoDoVidroTraseiro);
   if (plano) trocas.vidroTraseiro = { ...vidro, pts: vidroComMoldura('vidroTraseiro', { ombro, teto, portaMalas, topo: topoDoVidroTraseiro }) };
   else if (noPe || nasJanelas) trocas.vidroTraseiro = { ...vidro, pts: [[-v.xBase, v.yDe], [v.xBase, v.yDe], [v.xTopo, v.yAte], [-v.xTopo, v.yAte]] };
-  const subtitulo = `${ESPEC.subtitulo}${ombro === 'duplo' ? '' : ` Ombro da cintura: ${ombro}.`}${plano ? ` Teto: ${teto}.` : ''}${noPe ? ` Porta-malas: ${portaMalas}.` : ''}${nasJanelas ? ' Vidro traseiro até o alto das janelas.' : ''}`;
+  /* as escolhas numa frase curta no lugar da procedência, que fica na autoria: somadas à frase do padrão, passavam da tela de 820 */
+  const escolhas = [ombro !== 'duplo' && `ombro ${ombro}`, plano && `teto ${teto}`, noPe && `porta-malas ${portaMalas}`, nasJanelas && 'vidro traseiro nas janelas'].filter(Boolean);
+  const subtitulo = `Projeção, com ${emFrase(escolhas)}.`;
   const naBase = (l) => (l.id === 'baseTampa' ? { ...l, em: [0, v.yDe] } : l);
   /* com o alto nas janelas, a borda do teto fica acima do vidro, na lataria, sem linha que a carregue, e o nome dela sobe para a
      lataria, acima da borda de cima do vidro */
