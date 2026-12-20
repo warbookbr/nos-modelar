@@ -52,11 +52,11 @@
       },
       "estufa": {
         "vista": "frontal",
-        "comprimento": 2288.11,
-        "retidao": 0.839,
-        "concentracao": 0.111,
+        "comprimento": 2335.2,
+        "retidao": 0.92,
+        "concentracao": 0.055,
         "inversoes": 0,
-        "raioMin": 492
+        "raioMin": 778
       },
       "corpoDeBaixoDir": {
         "vista": "frontal",
@@ -68,11 +68,11 @@
       },
       "paraBrisa": {
         "vista": "frontal",
-        "comprimento": 3501.49,
+        "comprimento": 3619.78,
         "retidao": 0.879,
         "concentracao": 0.08,
         "inversoes": 0,
-        "raioMin": 696
+        "raioMin": 729
       },
       "bordaDoNariz": {
         "vista": "frontal",
@@ -134,10 +134,6 @@
     "porLandmark": {
       "pico": {
         "sobre": "estufa",
-        "desvio": 0
-      },
-      "bordaDoTetoDianteira": {
-        "sobre": "paraBrisa",
         "desvio": 0
       },
       "basePB": {

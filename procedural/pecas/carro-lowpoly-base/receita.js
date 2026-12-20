@@ -17,9 +17,9 @@ import { bolsoesDaCarroceria } from '../../familias/carro-lowpoly/index.js';
 import { expandirChamadasDeComposicao } from '../../nucleo/composicoes.js';
 
 /* `ombro` é a escolha do ombro da cintura da família. O padrão da família é o `duplo`; o carro de base é o `simples`, escolhido pela
-   pessoa ao ver as três opções (ALINHAMENTO.md, 2026-12-20). `teto` é a escolha do teto, com o carro de base, `tres-faces`, no
-   padrão. */
-export const TABELA = { perfil: 'base', ombro: 'simples', teto: 'tres-faces' };
+   pessoa ao ver as três opções (ALINHAMENTO.md, 2026-12-20). `teto` é a escolha do teto. O padrão da família é o `tres-faces`; o
+   carro de base é o `plano-sem-chanfro`, escolhido pela pessoa ao ver as três opções (ALINHAMENTO.md, 2026-12-20). */
+export const TABELA = { perfil: 'base', ombro: 'simples', teto: 'plano-sem-chanfro' };
 
 let registro = null;
 const familias = () => { registro ??= criarRegistroDeFamilias(); return registro; };
@@ -78,11 +78,11 @@ export const GRUPOS_DE_VARIANTES = {
     { nome: 'reto', nota: 'sem ombro, a lateral sobe reta e a estufa nasce na meia largura, um vinco no pé das janelas', tabela: { ombro: 'reto' } },
   ],
   /* as três opções do teto, com o ombro da TABELA (o simples): a rampa do teto e a lataria em volta do para-brisa e do vidro traseiro,
-     que no de três faces afina a zero no canto */
+     que no de três faces afina a zero no canto; o carro de base é o plano sem chanfro */
   teto: [
-    { nome: 'tres-faces', nota: 'o carro de base: vidros até 1390, rampas de 311 mm à face central em 1420 e o canto cortado; a lataria afina a zero no canto do vidro', tabela: { teto: 'tres-faces' } },
+    { nome: 'tres-faces', nota: 'o padrão da família: vidros até 1390, rampas de 311 mm à face central em 1420 e o canto cortado; a lataria afina a zero no canto do vidro', tabela: { teto: 'tres-faces' } },
     { nome: 'plano', nota: 'vidros até o alto (1420) e o teto numa face só, com o chanfro lateral e sem corte; lataria de 40 mm em volta dos vidros', tabela: { teto: 'plano' } },
-    { nome: 'plano-sem-chanfro', nota: 'o teto plano sem o chanfro lateral: a estufa sobe reta até o alto; lataria de 40 mm em volta dos vidros', tabela: { teto: 'plano-sem-chanfro' } },
+    { nome: 'plano-sem-chanfro', nota: 'o carro de base: o teto plano sem o chanfro lateral: a estufa sobe reta até o alto; lataria de 40 mm em volta dos vidros', tabela: { teto: 'plano-sem-chanfro' } },
   ],
 };
 
@@ -112,14 +112,14 @@ const receita = {
     familia: 'veiculo',
     familiaProcedural: 'carro-lowpoly',
     partes: [
-      { nome: 'carroceria', forma: 'corpo de baixo com capô, porta-malas e arcos redondos sem lábio, unido à estufa com para-brisa a 38 graus, teto de três faces e vidro traseiro', tecnica: 'família carro-lowpoly, operação carroLowpoly: duas camadas, cada uma interseção das vistas lateral, superior e frontal, unidas' },
+      { nome: 'carroceria', forma: 'corpo de baixo com capô, porta-malas e arcos redondos sem lábio, unido à estufa com para-brisa a 38 graus, teto plano numa face só e vidro traseiro, a estufa reta do pé ao teto', tecnica: 'família carro-lowpoly, operação carroLowpoly: duas camadas, cada uma interseção das vistas lateral, superior e frontal, unidas' },
       { nome: 'rodas', forma: 'quatro pneus poligonais de 12 lados, de 620 mm, iguais nos dois eixos, tocando o chão dentro dos arcos', tecnica: 'família carro-lowpoly, operação carroLowpoly: prisma de ladosDoPneu lados nos centros do esqueleto' },
-      { nome: 'vidros', forma: 'janelas laterais dianteira e traseira de cada lado, com a coluna B de 80 mm entre elas e a moldura de 40 mm até o vão das portas, para-brisa e vidro traseiro ocupando a rampa inteira; azul claro, rentes à face da estufa, sem saliência', tecnica: 'família carro-lowpoly, técnica rebaixado rente: a carroceria perde o recorte de 10 mm de cada vidro, e o vidro o enche com a face de fora no plano da estufa; janelas pelo vão das portas menos molduraDaJanela' },
+      { nome: 'vidros', forma: 'janelas laterais dianteira e traseira de cada lado, com a coluna B de 80 mm entre elas e a moldura de 40 mm até o vão das portas, para-brisa e vidro traseiro até o teto, moldura de 40 mm; azul claro, rentes à face da estufa, sem saliência', tecnica: 'família carro-lowpoly, técnica rebaixado rente: a carroceria perde o recorte de 10 mm de cada vidro, e o vidro o enche com a face de fora no plano da estufa; janelas pelo vão das portas menos molduraDaJanela' },
     ],
     criteriosDeReprovacao: [
       'A lateral perde a leitura dos três volumes: capô, cabine e porta-malas não se distinguem na silhueta.',
       'O arco da roda aparece com lábio, ombro ou alargador no carro de base.',
-      'O teto sai reto, sem subir das bordas dos vidros à face central, ou com a face central fora do meio da cabine.',
+      'O teto sai em mais de uma face plana ou não vai do alto do para-brisa ao do vidro traseiro, a estufa dobra entre o pé e o teto em vez de subir reta, ou a lataria em volta do para-brisa e do vidro traseiro não tem largura uniforme.',
       'As rodas não tocam a linha do chão, ou os dois eixos têm pneus de tamanhos diferentes.',
       'Alguma vista traz superfície curva suave em vez de faces planas.',
     ],

@@ -68,59 +68,35 @@
       },
       "paraBrisa": {
         "vista": "planta",
-        "comprimento": 3754.86,
+        "comprimento": 3873.46,
+        "retidao": 0.879,
+        "concentracao": 0.08,
+        "inversoes": 0,
+        "raioMin": 744
+      },
+      "vidroTraseiro": {
+        "vista": "planta",
+        "comprimento": 3574.96,
         "retidao": 0.879,
         "concentracao": 0.08,
         "inversoes": 0,
         "raioMin": 715
       },
-      "vidroTraseiro": {
-        "vista": "planta",
-        "comprimento": 3475.48,
-        "retidao": 0.879,
-        "concentracao": 0.08,
-        "inversoes": 0,
-        "raioMin": 688
-      },
       "teto": {
         "vista": "planta",
-        "comprimento": 5230.4,
-        "retidao": 0.819,
-        "concentracao": 0.106,
-        "inversoes": 3,
-        "raioMin": 727
-      },
-      "faceCentralDoTeto": {
-        "vista": "planta",
-        "comprimento": 3520,
+        "comprimento": 4832.4,
         "retidao": 0.884,
         "concentracao": 0.08,
         "inversoes": 0,
-        "raioMin": 653
+        "raioMin": 855
       },
       "linhaDeCentroDoTeto": {
         "vista": "planta",
-        "comprimento": 600,
+        "comprimento": 1149.2,
         "retidao": 1,
         "concentracao": 0,
         "inversoes": 0,
         "raioMin": null
-      },
-      "chanfroDoTetoEsq": {
-        "vista": "planta",
-        "comprimento": 1222.32,
-        "retidao": 0.93,
-        "concentracao": 0.055,
-        "inversoes": 0,
-        "raioMin": 14174
-      },
-      "chanfroDoTetoDir": {
-        "vista": "planta",
-        "comprimento": 1222.32,
-        "retidao": 0.93,
-        "concentracao": 0.055,
-        "inversoes": 0,
-        "raioMin": 14174
       },
       "bordaDoNariz": {
         "vista": "planta",
@@ -260,16 +236,8 @@
         "sobre": "paraBrisa",
         "desvio": 0
       },
-      "bordaDoTetoDianteira": {
-        "sobre": "teto",
-        "desvio": 0
-      },
       "pico": {
         "sobre": "linhaDeCentroDoTeto",
-        "desvio": 0
-      },
-      "bordaDoTetoTraseira": {
-        "sobre": "teto",
         "desvio": 0
       },
       "baseTampa": {

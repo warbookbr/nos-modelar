@@ -3,7 +3,7 @@
    nas rodas ou nos vidros, cada parte fechada (toda aresta em duas faces), a variante base é a receita sem troca e o sólido da família, e
    o bolsão de cada roda (teto, parede do fundo e fundo da caixa) sai no material escuro próprio da receita, mais escuro que o pneu, e só ele.
  * ---
- * defeito: VARIANTES sem um perfil do contrato ou com perfil que o contrato não tem, o grupo ombro sem uma opção do contrato, a TABELA fora da opção escolhida pela pessoa, PLANO recusado, variante com órfão, face sem
+ * defeito: VARIANTES sem um perfil do contrato ou com perfil que o contrato não tem, o grupo ombro ou teto sem uma opção do contrato, a TABELA fora das opções escolhidas pela pessoa, PLANO recusado, variante com órfão, face sem
  *   parte ou parte aberta, a receita de base diferente do sólido da família, o bolsão da roda na cor da lataria, que de lado
  *   esconde o arco (rodada 2 do carro de base), ou na cor do pneu, que de lado não se separa dele
  * escopo: [procedural/pecas/carro-lowpoly-base/receita.js, tools/modelar/variantes.mjs]
@@ -76,6 +76,18 @@ describe('a receita carro-lowpoly-base', () => {
     expect(doGrupo.filter((v) => v.nome !== 'reto').map((v) => v.tabela.ombro)).not.toEqual(opcoes);
   });
 
+  it('o grupo teto das variantes tem as três opções do contrato, e a da TABELA (o plano sem chanfro, escolhido pela pessoa) é a receita sem troca', () => {
+    const opcoes = CONTRATO_LIDO.parametros.teto.opcoes;
+    const doGrupo = lerVariantes(moduloDoGrupo(modulo, 'teto'));
+    expect(doGrupo.map((v) => v.tabela.teto)).toEqual(opcoes);
+    expect(modulo.TABELA.teto).toBe('plano-sem-chanfro');
+    const impressao = (tabela) => carroLowpoly({ ...modulo.TABELA, ...tabela }).impressao;
+    const daReceita = carroLowpoly({ ombro: modulo.TABELA.ombro, teto: modulo.TABELA.teto }).impressao;
+    expect(impressao(doGrupo.find((v) => v.tabela.teto === modulo.TABELA.teto).tabela)).toBe(daReceita);
+    /* defeito plantado: as outras duas opções são outro sólido */
+    for (const v of doGrupo.filter((x) => x.tabela.teto !== modulo.TABELA.teto)) expect(impressao(v.tabela), v.nome).not.toBe(daReceita);
+  });
+
   it('cada variante, pelo registro da receita, sai sem órfão, com toda face numa parte e cada parte fechada', () => {
     for (const v of lerVariantes(modulo)) {
       const copia = receitaComTabela(receita, aplicarTrocas(receita.PARAMS, v.tabela));
@@ -90,7 +102,7 @@ describe('a receita carro-lowpoly-base', () => {
 
   it('a receita sem troca é o sólido da família com a TABELA dela, com o número de triângulos dele', () => {
     const { neutro } = executarReceita(receita);
-    const s = carroLowpoly({ ombro: modulo.TABELA.ombro });
+    const s = carroLowpoly({ ombro: modulo.TABELA.ombro, teto: modulo.TABELA.teto });
     expect(neutro.F.size).toBe(s.numeroDeTriangulos);
   });
 

@@ -44,7 +44,7 @@
       },
       "paraBrisa": {
         "vista": "lateral",
-        "comprimento": 747.34,
+        "comprimento": 796.08,
         "retidao": 1,
         "concentracao": 0,
         "inversoes": 0,
@@ -52,16 +52,16 @@
       },
       "teto": {
         "vista": "lateral",
-        "comprimento": 1224.89,
-        "retidao": 0.93,
-        "concentracao": 0.055,
+        "comprimento": 1149.16,
+        "retidao": 1,
+        "concentracao": 0,
         "inversoes": 0,
-        "raioMin": 4747
+        "raioMin": null
       },
       "traseira": {
         "vista": "lateral",
-        "comprimento": 2429.31,
-        "retidao": 0.683,
+        "comprimento": 2474.98,
+        "retidao": 0.688,
         "concentracao": 0.196,
         "inversoes": 5,
         "raioMin": 82
@@ -209,7 +209,7 @@
         "desvio": 0
       },
       "bordaDoTetoDianteira": {
-        "sobre": "teto",
+        "sobre": "paraBrisa",
         "desvio": 0
       },
       "frenteDaFaceCentral": {
@@ -225,7 +225,7 @@
         "desvio": 0
       },
       "bordaDoTetoTraseira": {
-        "sobre": "teto",
+        "sobre": "traseira",
         "desvio": 0
       },
       "baseTampa": {
