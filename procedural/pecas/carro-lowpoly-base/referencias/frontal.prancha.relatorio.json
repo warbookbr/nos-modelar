@@ -68,11 +68,11 @@
       },
       "paraBrisa": {
         "vista": "frontal",
-        "comprimento": 3555.2,
+        "comprimento": 3417.4,
         "retidao": 0.879,
         "concentracao": 0.08,
         "inversoes": 0,
-        "raioMin": 722
+        "raioMin": 721
       },
       "bordaDoNariz": {
         "vista": "frontal",

@@ -2,7 +2,7 @@
    contrato, para a operação `carroLowpoly`, e cada roda ganha a semente do raio que a nomeia, em metro, a 10 m abaixo do chão, no
    centro dela na largura e um décimo do raio à frente do centro no comprimento (fora da aresta do vértice que toca o chão), e
    cada vidro, a do raio que vem de fora (`DIRECAO_DO_VIDRO`): a 10 m do lado, no meio da caixa da janela, ou a 10 m de
-   altura, na linha de centro e no meio da reta do vidro. */
+   altura, na linha de centro e no meio da reta do vidro (com o alto `nas-janelas`, no meio da parte dela que o vidro cobre). */
 import { esqueletoDaFamilia } from './contornos.js';
 import { DIRECAO_DO_VIDRO, ID_DO_CARRO, RODAS, sementeDaRoda, sementeDoVidro } from './composicoes.js';
 import { LADOS } from './vidros.js';
@@ -26,8 +26,10 @@ export function derivar(parametros) {
       const janela = E.janelas[vidro.includes('Dianteira') ? 'dianteira' : 'traseira'];
       sementes[sementeDoVidro(vidro)] = [-dir[0] * FORA, m(meio(janela, 1)), m(meio(janela, 0))];
     } else {
-      const [pe, alto] = vidro === 'paraBrisa' ? [E.basePB, E.topoD] : [E.baseTampa, E.topoT];
-      sementes[sementeDoVidro(vidro)] = [0, FORA, m((pe[0] + alto[0]) / 2)];
+      const [pe, alto, topo] = vidro === 'paraBrisa' ? [E.basePB, E.topoD, E.topoDoParaBrisa] : [E.baseTampa, E.topoT, E.topoDoVidroTraseiro];
+      /* com o alto nas janelas, o meio vai do pé à reta do vidro na altura do alto das janelas, onde o vidro acaba */
+      const zAlto = topo === 'nas-janelas' ? pe[0] + ((alto[0] - pe[0]) * (E.yTopoDasJanelas - pe[1])) / (alto[1] - pe[1]) : alto[0];
+      sementes[sementeDoVidro(vidro)] = [0, FORA, m((pe[0] + zAlto) / 2)];
     }
   }
   return { composicao: ID_DO_CARRO, argumentos: { ...parametros, ...sementes } };

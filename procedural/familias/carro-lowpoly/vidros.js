@@ -7,8 +7,9 @@
      superfície do lado da estufa (o vidro lateral da seção, aparado pela planta da estufa, que embaixo o faz vertical) e
      ela deslocada na perpendicular; a planta é um retângulo que passa da tira e da janela.
    - o para-brisa e o vidro traseiro: o lado é uma tira da reta do vidro, do pé à borda do teto com `MARGEM` mm a menos em
-     cada ponta, entre a reta e ela deslocada na perpendicular; a frente é o trapézio da seção dos vidros com `MARGEM` mm a
-     menos de cada lado; a planta passa da tira.
+     cada ponta (nos tetos planos, a moldura), entre a reta e ela deslocada na perpendicular, ou, com o alto `nas-janelas`, do pé à
+     altura do alto das janelas laterais; a frente é o trapézio da seção dos vidros com `MARGEM` mm a menos de cada lado; a planta
+     passa da tira.
 
    As duas técnicas da ficha do motor ("vidro": placa ou rebaixado), como hipótese medida:
    - `placa`: a tira vai da superfície da estufa a `SALIENCIA` mm para fora. O vidro encosta na face nomeada por fora, sem
@@ -147,12 +148,15 @@ export function bordaDoVidroComMoldura(E, yPe, yAlto, comprimento, moldura) {
 
 /* as vistas de um vidro da frente ou de trás: `pe` e `alto` são os pontos da reta do vidro no lado, e a tira vai de `de` a `ate`
    mm para fora dela, na perpendicular; a frente é, no `tres-faces`, o trapézio da seção dos vidros com `MARGEM` a menos de cada lado,
-   e, nos outros tetos, a face da rampa com a moldura (`bordaDoVidroComMoldura`), que no lado tira a moldura do alto da tira */
-function vistasDoVidroDeRampa(E, pe, alto, de, ate, prefixo) {
+   e, nos outros tetos, a face da rampa com a moldura (`bordaDoVidroComMoldura`), que no lado tira a moldura do alto da tira. Com o
+   alto `nas-janelas` (`topo`), a tira acaba em cima na altura do alto das janelas laterais (`E.yTopoDasJanelas`), na reta do vidro, em
+   qualquer teto */
+function vistasDoVidroDeRampa(E, pe, alto, de, ate, prefixo, topo = 'no-teto') {
   const L = Math.hypot(alto[0] - pe[0], alto[1] - pe[1]);
   const u = [(alto[0] - pe[0]) / L, (alto[1] - pe[1]) / L];
   const comMoldura = E.teto !== 'tres-faces';
-  const [embaixo, emCima] = comMoldura ? [E.p.molduraDaJanela, E.p.molduraDaJanela] : [MARGEM, MARGEM];
+  const embaixo = comMoldura ? E.p.molduraDaJanela : MARGEM;
+  const emCima = topo === 'nas-janelas' ? (alto[1] - E.yTopoDasJanelas) / u[1] : embaixo;
   const [a, b] = [[pe[0] + u[0] * embaixo, pe[1] + u[1] * embaixo], [alto[0] - u[0] * emCima, alto[1] - u[1] * emCima]];
   /* a tira para fora: a direita de quem sobe a reta é para fora quando ela sobe para trás (para-brisa, z decrescente), e a
      esquerda quando sobe para a frente (vidro traseiro) */
@@ -200,10 +204,10 @@ export function vistasDosVidros(E, tecnica = TECNICA_DO_VIDRO, { recuo = RECUO }
     vidros[nome] = vistasDaJanela(E, E.janelas[janela], sx, ...vidro, nome);
     if (recorte) recortes[nome] = vistasDaJanela(E, E.janelas[janela], sx, ...recorte, `recorte${maiuscula(nome)}`);
   }
-  const rampas = { paraBrisa: [E.basePB, E.topoD], vidroTraseiro: [E.baseTampa, E.topoT] };
-  for (const [nome, [pe, alto]] of Object.entries(rampas)) {
-    vidros[nome] = vistasDoVidroDeRampa(E, pe, alto, ...vidro, nome);
-    if (recorte) recortes[nome] = vistasDoVidroDeRampa(E, pe, alto, ...recorte, `recorte${maiuscula(nome)}`);
+  const rampas = { paraBrisa: [E.basePB, E.topoD, E.topoDoParaBrisa], vidroTraseiro: [E.baseTampa, E.topoT, E.topoDoVidroTraseiro] };
+  for (const [nome, [pe, alto, topo]] of Object.entries(rampas)) {
+    vidros[nome] = vistasDoVidroDeRampa(E, pe, alto, ...vidro, nome, topo);
+    if (recorte) recortes[nome] = vistasDoVidroDeRampa(E, pe, alto, ...recorte, `recorte${maiuscula(nome)}`, topo);
   }
   return { vidros, recortes };
 }

@@ -172,14 +172,16 @@ export function meiaSilhuetaDeFrente(ombro = 'duplo', teto = 'tres-faces') {
 /** O contorno de fora do para-brisa ou do vidro traseiro nos tetos planos, de frente, em [x, y], anti-horário a partir do canto de
     baixo à direita do desenho (x < 0): a borda de fora da face da rampa (a estufa de frente, com o chanfro) deslocada
     `MOLDURA_DA_JANELA` para dentro na perpendicular, no plano da rampa, e as bordas de cima e de baixo a uma moldura do alto e do pé,
-    na rampa. `zNaRampa(y)` dá o z de cada ponto, para a vista de cima. */
-export function vidroComMoldura(nome, { ombro = 'duplo', teto = 'plano', portaMalas = 'com-quebra' } = {}) {
+    na rampa. `zNaRampa(y)` dá o z de cada ponto, para a vista de cima. Com o alto `nas-janelas` (`topo`), a borda de cima fica na
+    altura do alto das janelas laterais (`yTopoDasJanelas`), e a lataria entre ela e o alto, mais larga. */
+export function vidroComMoldura(nome, { ombro = 'duplo', teto = 'plano', portaMalas = 'com-quebra', topo = 'no-teto' } = {}) {
   if (teto === 'tres-faces') throw new Error('vidroComMoldura: o tres-faces não tem moldura; o vidro é VIDROS');
+  conferirTopoDoVidro(topo, 'vidroComMoldura');
   const pe = nome === 'paraBrisa' ? P.basePB : baseDaTampa(portaMalas);
   const alto = topoDosVidros(teto)[nome];
   const yPe = pe[1];
   const k = Math.hypot(alto[0] - pe[0], alto[1] - pe[1]) / (alto[1] - yPe);
-  const sTopo = (alto[1] - yPe) * k - MOLDURA_DA_JANELA;
+  const sTopo = topo === 'nas-janelas' ? (yTopoDasJanelas - yPe) * k : (alto[1] - yPe) * k - MOLDURA_DA_JANELA;
   const sBaixo = MOLDURA_DA_JANELA;
   /* a borda de fora em [x, s], s no comprimento da rampa a partir do pé; cada reta deslocada para dentro (-x), e os cantos onde se
      cruzam */
@@ -195,8 +197,11 @@ export function vidroComMoldura(nome, { ombro = 'duplo', teto = 'plano', portaMa
     const t = ((q.p[0] - r.p[0]) * q.d[1] - (q.p[1] - r.p[1]) * q.d[0]) / (r.d[0] * q.d[1] - r.d[1] * q.d[0]);
     return [r.p[0] + t * r.d[0], r.p[1] + t * r.d[1]];
   };
-  const cantos = retas.slice(1).map((q, i) => cruza(retas[i], q)).filter(([, sc]) => sc > sBaixo && sc < sTopo);
-  const lado = [[xEm(retas[0], sBaixo), sBaixo], ...cantos, [xEm(retas.at(-1), sTopo), sTopo]].map(([x, sc]) => [Number(x.toFixed(2)), Number((yPe + sc / k).toFixed(2))]);
+  const todos = retas.slice(1).map((q, i) => cruza(retas[i], q));
+  const cantos = todos.filter(([, sc]) => sc > sBaixo && sc < sTopo);
+  /* cada ponta na reta da altura dela: a de cima abaixo do canto do chanfro (o alto nas janelas) fica na reta de baixo */
+  const naAltura = (sAlvo) => xEm(retas[todos.filter(([, sc]) => sc < sAlvo).length], sAlvo);
+  const lado = [[naAltura(sBaixo), sBaixo], ...cantos, [naAltura(sTopo), sTopo]].map(([x, sc]) => [Number(x.toFixed(2)), Number((yPe + sc / k).toFixed(2))]);
   return [...espelharX(lado).slice(0, 1), ...lado, ...espelharX(lado).reverse().slice(0, -1)];
 }
 /** O z de um y sobre a reta do vidro dado. */
@@ -245,6 +250,23 @@ export function vidroTraseiroDoPortaMalas(portaMalas = 'com-quebra') {
   const yDe = baseDaTampa(portaMalas)[1];
   if (yDe === v.yDe) return v;
   return { ...v, yDe, xBase: Number((v.xBase + ((v.xBase - v.xTopo) * (v.yDe - yDe)) / (v.yAte - v.yDe)).toFixed(1)) };
+}
+
+/* O alto do para-brisa e o do vidro traseiro são as escolhas `topoDoParaBrisa` e `topoDoVidroTraseiro` da família carro-lowpoly, e a
+   folha que desenha cada vidro (a frontal e a superior o para-brisa, a traseira e a superior o vidro traseiro) o recebe como opção
+   declarada (`especDaFolha({ topoDoParaBrisa, topoDoVidroTraseiro })`), com `no-teto` no padrão: no `nas-janelas`, a borda de cima do
+   vidro fica na altura do alto das janelas laterais (1305), e a lataria acima dele vai até o teto. */
+export const TOPOS_DOS_VIDROS = Object.freeze(['no-teto', 'nas-janelas']);
+export const conferirTopoDoVidro = (topo, folha) => {
+  if (!TOPOS_DOS_VIDROS.includes(topo)) throw new Error(`${folha}: alto do vidro ${JSON.stringify(topo)}; os que existem são ${TOPOS_DOS_VIDROS.join(', ')}`);
+};
+/** O vidro de rampa do tres-faces de frente ({ yDe, yAte, xBase, xTopo }) com o alto dado: o mesmo, ou, no `nas-janelas`, cortado na
+    altura do alto das janelas pela reta da borda dele. */
+export function vidroNoTopo(v, topo = 'no-teto') {
+  conferirTopoDoVidro(topo, 'vidroNoTopo');
+  if (topo === 'no-teto') return v;
+  const yAte = yTopoDasJanelas;
+  return { ...v, yAte, xTopo: Number((v.xBase + ((v.xTopo - v.xBase) * (yAte - v.yDe)) / (v.yAte - v.yDe)).toFixed(1)) };
 }
 
 /* O teto é a escolha `teto` da família carro-lowpoly, e cada folha que o desenha (a lateral, a frontal, a traseira e a superior) o

@@ -260,6 +260,22 @@
         "tampa-no-pe"
       ],
       "padrao": "com-quebra"
+    },
+    "topoDoParaBrisa": {
+      "tipo": "escolha",
+      "opcoes": [
+        "no-teto",
+        "nas-janelas"
+      ],
+      "padrao": "no-teto"
+    },
+    "topoDoVidroTraseiro": {
+      "tipo": "escolha",
+      "opcoes": [
+        "no-teto",
+        "nas-janelas"
+      ],
+      "padrao": "no-teto"
     }
   },
   "restricoes": [

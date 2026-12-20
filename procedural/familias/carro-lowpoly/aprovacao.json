@@ -38,14 +38,16 @@
           "portaMalas": "com-quebra",
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60,
-          "teto": "tres-faces"
+          "teto": "tres-faces",
+          "topoDoParaBrisa": "no-teto",
+          "topoDoVidroTraseiro": "no-teto"
         },
         "hash": "sha256:5ac158e578e35f75b606c4ca89e1ebf07a11b6fe65028fd3eaac8ccc70b4c6c9",
         "medidas": []
       }
     },
     "varredura": {
-      "sondas": 65,
+      "sondas": 69,
       "recusasDeclaradas": [
         {
           "ponto": "afunilamentoDaEstufa=69",
@@ -116,7 +118,9 @@
           "portaMalas": "com-quebra",
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60,
-          "teto": "tres-faces"
+          "teto": "tres-faces",
+          "topoDoParaBrisa": "no-teto",
+          "topoDoVidroTraseiro": "no-teto"
         },
         "hash": "sha256:6b026c1548e9584961c325c2b665761c3957bf2b51834afc10ea23ec5703310d",
         "medidas": []
@@ -154,7 +158,9 @@
           "portaMalas": "com-quebra",
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60,
-          "teto": "tres-faces"
+          "teto": "tres-faces",
+          "topoDoParaBrisa": "no-teto",
+          "topoDoVidroTraseiro": "no-teto"
         },
         "hash": "sha256:fe779d041039358acfe2fae74a6562d97545ce832cf302dfb61d446bce4fee34",
         "medidas": []
@@ -192,7 +198,9 @@
           "portaMalas": "com-quebra",
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60,
-          "teto": "tres-faces"
+          "teto": "tres-faces",
+          "topoDoParaBrisa": "no-teto",
+          "topoDoVidroTraseiro": "no-teto"
         },
         "hash": "sha256:5ac158e578e35f75b606c4ca89e1ebf07a11b6fe65028fd3eaac8ccc70b4c6c9",
         "medidas": []
@@ -230,7 +238,9 @@
           "portaMalas": "com-quebra",
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60,
-          "teto": "tres-faces"
+          "teto": "tres-faces",
+          "topoDoParaBrisa": "no-teto",
+          "topoDoVidroTraseiro": "no-teto"
         },
         "hash": "sha256:2c6f57621154afef2db5519f48921ddcf0c0abaae59cfc4f070afd4f5066f65f",
         "medidas": []
@@ -268,7 +278,9 @@
           "portaMalas": "com-quebra",
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60,
-          "teto": "tres-faces"
+          "teto": "tres-faces",
+          "topoDoParaBrisa": "no-teto",
+          "topoDoVidroTraseiro": "no-teto"
         },
         "hash": "sha256:835e74744fe88b09c5b58b64a5d1d742a3621481c19623ffca1508b63779accb",
         "medidas": []

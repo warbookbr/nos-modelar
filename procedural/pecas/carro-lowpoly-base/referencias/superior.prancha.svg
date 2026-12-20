@@ -22,13 +22,13 @@
   .rot{fill:#8b93a0;font-size:10.5px;letter-spacing:.06em}
 </style>
 <text x="40" y="34" class="tit">carro low poly de base — vista superior (mm)</text>
-<text x="40" y="53" class="sub">Planta, com a região do ombro do arco tracejada. Derivada da tabela de medidas fixada pela pessoa em 2026-12-18. Ombro da cintura: simples. Teto: plano-sem-chanfro.</text>
+<text x="40" y="53" class="sub">Planta, com a região do ombro do arco tracejada. Derivada da tabela de medidas fixada pela pessoa em 2026-12-18. Ombro da cintura: simples. Teto: plano-sem-chanfro. Para-brisa até o alto das janelas.</text>
 <text x="150" y="130" class="rot">SUPERIOR (PLANTA), FRENTE À DIREITA</text>
 <path class="contorno" d="M 1366.5 240 L 1386 259.5 L 1386 715.5 L 1366.5 735"/>
 <path class="contorno" d="M 1366.5 735 L 168 735"/>
 <path class="contorno" d="M 168 735 L 150 717 L 150 258 L 168 240"/>
 <path class="contorno" d="M 168 240 L 1366.5 240"/>
-<path class="vidro" d="M 1052.55 271.26 L 1052.55 703.74 L 883.23 667.41 L 883.23 307.59 L 1052.55 271.26"/>
+<path class="vidro" d="M 1052.55 271.26 L 1052.55 703.74 L 917.94 674.86 L 917.94 300.14 L 1052.55 271.26"/>
 <path class="vidro" d="M 390.06 276.37 L 390.06 698.63 L 519.99 667.53 L 519.99 307.47 L 390.06 276.37"/>
 <path class="painel" d="M 873.78 297.45 L 873.78 677.55 L 529.02 677.55 L 529.02 297.45 L 873.78 297.45"/>
 <path class="eixo" d="M 529.02 487.5 L 873.78 487.5"/>
@@ -76,8 +76,8 @@
 <text class="lmt" x="1086" y="523.5">basePB</text>
 <path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 1062 487.5 L 1086 515.9"/>
 <circle class="lm" cx="885.3" cy="487.5" r="2.6"/>
-<text class="lmt" x="894" y="532.5">bordaDoTetoDianteira</text>
-<path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 885.3 487.5 L 894 524.9"/>
+<text class="lmt" x="867" y="532.5" text-anchor="end">bordaDoTetoDianteira</text>
+<path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 885.3 487.5 L 867 524.9"/>
 <circle class="lm" cx="702" cy="487.5" r="2.6"/>
 <text class="lmt" x="717" y="442.5">pico</text>
 <path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 702 487.5 L 717 444.4"/>

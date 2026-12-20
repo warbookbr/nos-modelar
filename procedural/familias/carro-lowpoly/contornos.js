@@ -36,7 +36,18 @@ export const ESCOLHAS = Object.freeze({
   teto: Object.freeze(['tres-faces', 'plano', 'plano-sem-chanfro']),
   /* o porta-malas, na lateral e na seção acima do pé da estufa (`PORTA_MALAS`) */
   portaMalas: Object.freeze(['com-quebra', 'sem-quebra', 'tampa-no-pe']),
+  /* o alto do para-brisa e o do vidro traseiro, na rampa de cada um (`TOPOS_DOS_VIDROS`) */
+  topoDoParaBrisa: Object.freeze(['no-teto', 'nas-janelas']),
+  topoDoVidroTraseiro: Object.freeze(['no-teto', 'nas-janelas']),
 });
+
+/* O alto do para-brisa e o do vidro traseiro, as escolhas `topoDoParaBrisa` e `topoDoVidroTraseiro`, pedidas pela pessoa em 2026-12-20
+   ("desce o alto do parabrisa, cria tipo uma soleira, digo, aumenta a lataria"):
+   - `no-teto`, o padrão: o vidro sobe pela rampa até a borda do teto no `tres-faces` e, nos planos, até uma moldura abaixo do alto.
+   - `nas-janelas`: a borda de cima do vidro, na face de fora, fica na altura do alto das janelas laterais (`yTopoDasJanelas`, a borda
+     de cima delas, `molduraDaJanela` abaixo do alto das portas), e a lataria entre o vidro e o teto fica mais larga; os lados e o pé
+     do vidro não mudam (`vidros.js`). */
+export const TOPOS_DOS_VIDROS = ESCOLHAS.topoDoParaBrisa;
 
 /* As formas do porta-malas, a escolha `portaMalas`, pedidas para a pessoa comparar na rodada 4 (2026-12-20). No carro de base a tampa
    sobe acima do pé da estufa (990 no pé do vidro traseiro, 962 na quebra e 906 na cauda, contra o pé em 905), e acima do pé o corpo de
@@ -466,6 +477,10 @@ export function esqueletoDaFamilia(parametros) {
     yFundoDaEstufa: coordenada(A, SECAO.fundoDaEstufa[ombro]),
     /* o porta-malas escolhido */
     portaMalas,
+    /* o alto escolhido do para-brisa e do vidro traseiro, e a altura do alto das janelas laterais, onde o `nas-janelas` o põe */
+    topoDoParaBrisa: p.topoDoParaBrisa ?? ESCOLHAS.topoDoParaBrisa[0],
+    topoDoVidroTraseiro: p.topoDoVidroTraseiro ?? ESCOLHAS.topoDoVidroTraseiro[0],
+    yTopoDasJanelas: Math.max(...Object.values(janelas).flat().map(([, y]) => y)),
     /* a borda dos vidros de frente e de trás na seção, do pé à borda do teto */
     vidros: SECAO.vidros.map((q) => ponto(A, q)),
     /* na lateral, o vão das portas acima da cintura (a borda de fora delas) e as janelas, `molduraDaJanela` para dentro */

@@ -68,11 +68,11 @@
       },
       "paraBrisa": {
         "vista": "planta",
-        "comprimento": 3795.51,
+        "comprimento": 3608.5,
         "retidao": 0.879,
         "concentracao": 0.08,
         "inversoes": 0,
-        "raioMin": 734
+        "raioMin": 725
       },
       "vidroTraseiro": {
         "vista": "planta",
@@ -271,5 +271,12 @@
     }
   },
   "colisoes": [],
-  "avisos": []
+  "avisos": [
+    {
+      "tipo": "chamada cruza linha",
+      "a": "chamada de bordaDoTetoDianteira",
+      "b": "teto",
+      "motivo": "a chamada só cruza a linha de nenhuma camada; mude o `rotuloEm` de bordaDoTetoDianteira para onde o caminho até o ponto não passe por outra linha, ou encurte o nome com `rotulo`"
+    }
+  ]
 }
