@@ -203,7 +203,7 @@ function camadasDoTetoPlano(ombro, teto) {
   };
 }
 
-/* nos tetos planos, a borda do teto (1390) fica dentro do para-brisa e do vidro traseiro, sem linha que a carregue */
+/* nos tetos planos, a borda do teto (1390) fica dentro do para-brisa e do vidro traseiro, e o pé de cada um uma moldura fora dele, sem linha que os carregue */
 const semSobre = ({ sobre, ...l }) => l;
 
 /** A folha com o ombro da cintura e o teto dados (as escolhas `ombro` e `teto` da família): a cintura no pé da estufa do ombro e, nos
@@ -219,7 +219,7 @@ export function especDaFolha({ ombro = 'duplo', teto = 'tres-faces' } = {}) {
   const camadas = ESPEC.camadas
     .map((c) => (c.nome === 'cintura' ? cintura : Object.hasOwn(doTeto, c.nome) ? (doTeto[c.nome] && { ...c, ...doTeto[c.nome] }) : c))
     .filter(Boolean);
-  const landmarks = plano ? ESPEC.landmarks.map((l) => (/^bordaDoTeto/.test(l.id) ? semSobre(l) : l)) : ESPEC.landmarks;
+  const landmarks = plano ? ESPEC.landmarks.map((l) => (/^(bordaDoTeto|base)/.test(l.id) ? semSobre(l) : l)) : ESPEC.landmarks;
   const subtitulo = `${ESPEC.subtitulo}${ombro === 'duplo' ? '' : ` Ombro da cintura: ${ombro}.`}${plano ? ` Teto: ${teto}.` : ''}`;
   return { ...ESPEC, subtitulo, camadas, landmarks };
 }

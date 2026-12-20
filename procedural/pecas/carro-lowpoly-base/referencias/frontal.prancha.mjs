@@ -116,7 +116,7 @@ export const ESPEC = {
   },
 };
 
-/* nos tetos planos, a borda do teto (1390) fica no meio do vidro de frente, sem linha que a carregue */
+/* nos tetos planos, a borda do teto (1390) fica no meio do vidro de frente, e o pé do para-brisa uma moldura abaixo dele, sem linha que os carregue */
 const semSobre = ({ sobre, ...l }) => l;
 /** A folha com o ombro da cintura e o teto dados (as escolhas `ombro` e `teto` da família): a silhueta de frente e a cintura trocadas
     pelo ombro e pelo teto (sem o chanfro, a estufa sobe reta ao alto), e o para-brisa, nos tetos planos, pela moldura
@@ -129,7 +129,7 @@ export function especDaFolha({ ombro = 'duplo', teto = 'tres-faces' } = {}) {
   const plano = teto !== 'tres-faces';
   if (plano) trocas.paraBrisa = { ...ESPEC.camadas.find((c) => c.nome === 'paraBrisa'), pts: vidroComMoldura('paraBrisa', { ombro, teto }) };
   const subtitulo = `${ESPEC.subtitulo}${ombro === 'duplo' ? '' : ` Ombro da cintura: ${ombro}.`}${plano ? ` Teto: ${teto}.` : ''}`;
-  const landmarks = plano ? ESPEC.landmarks.map((l) => (l.id === 'bordaDoTetoDianteira' ? semSobre(l) : l)) : ESPEC.landmarks;
+  const landmarks = plano ? ESPEC.landmarks.map((l) => (l.id === 'bordaDoTetoDianteira' || l.id === 'basePB' ? semSobre(l) : l)) : ESPEC.landmarks;
   return { ...ESPEC, subtitulo, camadas: ESPEC.camadas.map((c) => trocas[c.nome] ?? c), landmarks };
 }
 

@@ -171,8 +171,8 @@ export function meiaSilhuetaDeFrente(ombro = 'duplo', teto = 'tres-faces') {
 
 /** O contorno de fora do para-brisa ou do vidro traseiro nos tetos planos, de frente, em [x, y], anti-horário a partir do canto de
     baixo à direita do desenho (x < 0): a borda de fora da face da rampa (a estufa de frente, com o chanfro) deslocada
-    `MOLDURA_DA_JANELA` para dentro na perpendicular, no plano da rampa, e a borda de cima a uma moldura do alto; embaixo, no pé.
-    `zNaRampa(y)` dá o z de cada ponto, para a vista de cima. */
+    `MOLDURA_DA_JANELA` para dentro na perpendicular, no plano da rampa, e as bordas de cima e de baixo a uma moldura do alto e do pé,
+    na rampa. `zNaRampa(y)` dá o z de cada ponto, para a vista de cima. */
 export function vidroComMoldura(nome, { ombro = 'duplo', teto = 'plano' } = {}) {
   if (teto === 'tres-faces') throw new Error('vidroComMoldura: o tres-faces não tem moldura; o vidro é VIDROS');
   const v = VIDROS[nome];
@@ -181,6 +181,7 @@ export function vidroComMoldura(nome, { ombro = 'duplo', teto = 'plano' } = {}) 
   const yPe = v.yDe;
   const k = Math.hypot(alto[0] - pe[0], alto[1] - pe[1]) / (alto[1] - yPe);
   const sTopo = (alto[1] - yPe) * k - MOLDURA_DA_JANELA;
+  const sBaixo = MOLDURA_DA_JANELA;
   /* a borda de fora em [x, s], s no comprimento da rampa a partir do pé; cada reta deslocada para dentro (-x), e os cantos onde se
      cruzam */
   const borda = meiaSilhuetaDeFrente(ombro, teto).estufa.map(([x, y]) => [x, (y - yPe) * k]);
@@ -195,8 +196,8 @@ export function vidroComMoldura(nome, { ombro = 'duplo', teto = 'plano' } = {}) 
     const t = ((q.p[0] - r.p[0]) * q.d[1] - (q.p[1] - r.p[1]) * q.d[0]) / (r.d[0] * q.d[1] - r.d[1] * q.d[0]);
     return [r.p[0] + t * r.d[0], r.p[1] + t * r.d[1]];
   };
-  const cantos = retas.slice(1).map((q, i) => cruza(retas[i], q)).filter(([, sc]) => sc > 0 && sc < sTopo);
-  const lado = [[xEm(retas[0], 0), 0], ...cantos, [xEm(retas.at(-1), sTopo), sTopo]].map(([x, sc]) => [Number(x.toFixed(2)), Number((yPe + sc / k).toFixed(2))]);
+  const cantos = retas.slice(1).map((q, i) => cruza(retas[i], q)).filter(([, sc]) => sc > sBaixo && sc < sTopo);
+  const lado = [[xEm(retas[0], sBaixo), sBaixo], ...cantos, [xEm(retas.at(-1), sTopo), sTopo]].map(([x, sc]) => [Number(x.toFixed(2)), Number((yPe + sc / k).toFixed(2))]);
   return [...espelharX(lado).slice(0, 1), ...lado, ...espelharX(lado).reverse().slice(0, -1)];
 }
 /** O z de um y sobre a reta do vidro dado. */
@@ -230,7 +231,7 @@ export const zNoVidroTraseiro = (y) => P.baseTampa[0] + ((P.bordaDoTetoTraseira[
    para-brisa e o vidro traseiro sobem pela reta deles até o alto (1420), e o teto é uma face só, plana, de um ao outro; o
    `plano-sem-chanfro` não tem o chanfro lateral do teto, e a estufa sobe de frente pela reta do pé à borda lateral até o alto. Nos
    planos, o vidro sai da face da rampa pela moldura da janela (`MOLDURA_DA_JANELA`), na perpendicular e no plano da rampa, com a
-   lataria da mesma largura em volta, também em cima; embaixo, encosta no pé. */
+   lataria da mesma largura em volta, em cima e embaixo (rodada 4: o vidro que encostava no pé deixava o pé da coluna em lasca). */
 /** O alto do para-brisa e do vidro traseiro na lateral, em [z, y], com o teto dado: a borda do teto no `tres-faces`, o alto nos planos. */
 export function topoDosVidros(teto = 'tres-faces') {
   conferirTeto(teto);

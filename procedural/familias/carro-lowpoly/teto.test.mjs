@@ -1,9 +1,9 @@
 /* O teto do carro low poly, a escolha `teto` do contrato: `tres-faces` é o carro de base, com as rampas do pico às bordas dos vidros e o
    canto cortado pelo plano que passa pelo canto do vidro, e a lataria entre o vidro e o corte afina a zero; `plano` e `plano-sem-chanfro`
-   levam o para-brisa e o vidro traseiro ao alto, com o teto numa face, e o vidro sai da face da rampa pela moldura da janela. A largura
-   da lataria em volta de cada vidro é medida na malha: de cada ponto amostrado da borda de fora do vidro (os lados e a borda de cima, sem
-   a de baixo, no pé) à aresta de dobra mais perto da carroceria (faces que dobram mais de 1 grau, fora do recorte, que não estão na borda
-   do vidro nem na altura do pé). Cada opção, no carro de base e nos cinco perfis, passa nas guardas da família e não sobe as faces finas
+   levam o para-brisa e o vidro traseiro ao alto, com o teto numa face, e o vidro sai da face da rampa pela moldura da janela, nos quatro
+   lados. A largura da lataria em volta de cada vidro é medida na malha, lado a lado (baixo, lados e cima): de cada ponto amostrado da
+   borda de fora do vidro à aresta de dobra mais perto da carroceria (faces que dobram mais de 1 grau, fora do recorte, que não estão na
+   borda do vidro); no tres-faces, que encosta o vidro no pé, a borda de baixo e as dobras do pé ficam de fora. Cada opção, no carro de base e nos cinco perfis, passa nas guardas da família e não sobe as faces finas
    do carro de base; as folhas lateral, frontal, traseira e superior desenham cada opção por `especDaFolha({ teto })`, sem alerta, com a
    sombra no gate e o vidro da família sobre o da folha.
  * ---
@@ -76,10 +76,22 @@ function bordaDoVidro(s, nome) {
   return { yPe: pe[1], segmentos: [...conta].filter(([, c]) => c === 1).map(([k]) => k.split(',').map((i) => v.vertices[Number(i)])) };
 }
 
-/** A largura da lataria em volta de um vidro de rampa, em mm: a menor e a maior, sobre os pontos amostrados da borda de fora dele (os
-    lados e a borda de cima, do lado esquerdo), da distância à aresta de dobra mais perto da carroceria. */
-export function larguraDaLataria(s, nome) {
+/** O para-brisa com a borda de baixo descida pela rampa até o pé, como era até a rodada 4: os vértices de baixo do vidro (a borda de
+    baixo da face de fora e da de dentro) vão uma moldura rampa abaixo. Só para o defeito plantado. */
+function encostadoNoPe(s, v) {
+  const { basePB: pe, topoD: alto, p } = s.esqueleto;
+  const u = unit([0, alto[1] - pe[1], alto[0] - pe[0]]);
+  const yBaixo = pe[1] + p.molduraDaJanela * u[1];
+  return { ...v, vertices: v.vertices.map((q) => (q[1] < yBaixo + 0.5 ? q.map((c, e) => c - p.molduraDaJanela * u[e]) : q)) };
+}
+
+/** A largura da lataria em volta de um vidro de rampa, em mm: a menor e a maior, sobre os pontos amostrados da borda de fora dele (do
+    lado esquerdo), da distância à aresta de dobra mais perto da carroceria, no todo e em cada lado (`lados.baixo`, `lados.lado` e
+    `lados.cima`). Com `semOPe`, a borda de baixo e as dobras na altura do pé ficam de fora (o vidro do tres-faces encosta no pé). */
+export function larguraDaLataria(s, nome, { semOPe = s.esqueleto.teto === 'tres-faces' } = {}) {
   const { yPe, segmentos } = bordaDoVidro(s, nome);
+  const ys = segmentos.flat().map((p) => p[1]);
+  const [yBaixo, yCima] = [Math.min(...ys), Math.max(...ys)];
   const naBorda = (p) => segmentos.some(([a, b]) => aoSegmento(p, a, b) < 0.05);
   const { vertices: V, triangulos: T, faces, faceDoTriangulo } = s.carroceria;
   const daAresta = new Map();
@@ -93,20 +105,24 @@ export function larguraDaLataria(s, nome) {
     if (o === undefined || o < i || doRecorte(i) || doRecorte(o)) return;
     if (esc(normal(t), normal(T[o])) > Math.cos(Math.PI / 180)) return;
     const [p, q] = [V[a], V[b]];
-    if (Math.max(p[1], q[1]) < yPe + 1 || (naBorda(p) && naBorda(q))) return;
+    if ((semOPe && Math.max(p[1], q[1]) < yPe + 1) || (naBorda(p) && naBorda(q))) return;
     dobras.push([p, q]);
   }));
   let [menor, maior] = [Infinity, -Infinity];
+  const lados = {};
+  const em = (a, b, y) => Math.abs(a[1] - y) < 0.5 && Math.abs(b[1] - y) < 0.5;
   for (const [a, b] of segmentos) {
-    if (Math.abs(a[1] - yPe) < 0.5 && Math.abs(b[1] - yPe) < 0.5) continue;
+    if (semOPe && em(a, b, yPe)) continue;
+    const lado = em(a, b, yBaixo) ? 'baixo' : em(a, b, yCima) ? 'cima' : 'lado';
     for (let i = 0; i <= 40; i += 1) {
       const p = a.map((c, e) => c + ((b[e] - c) * i) / 40);
       if (p[0] < 0) continue;
       const d = Math.min(...dobras.map(([u, w]) => aoSegmento(p, u, w)));
       [menor, maior] = [Math.min(menor, d), Math.max(maior, d)];
+      lados[lado] = { menor: Math.min(lados[lado]?.menor ?? Infinity, d), maior: Math.max(lados[lado]?.maior ?? -Infinity, d) };
     }
   }
-  return { menor, maior };
+  return { menor, maior, lados };
 }
 
 describe('o teto do carro low poly', () => {
@@ -119,16 +135,21 @@ describe('o teto do carro low poly', () => {
     expect(() => parametrosDoCarro({ teto: 'rampas-curtas' })).toThrow(/teto/);
   });
 
-  it('nos tetos planos a lataria tem a moldura da janela em volta do para-brisa e do vidro traseiro, no base e nos cinco perfis; no tres-faces afina a zero no canto', () => {
+  it('nos tetos planos a lataria tem a moldura da janela nos quatro lados do para-brisa e do vidro traseiro, no base e nos cinco perfis; no tres-faces afina a zero no canto', () => {
     for (const perfil of PERFIS) for (const teto of PLANOS) {
       const s = carroLowpoly({ perfil, ombro: 'simples', teto });
       const moldura = s.esqueleto.p.molduraDaJanela;
       for (const nome of ['paraBrisa', 'vidroTraseiro']) {
-        const { menor, maior } = larguraDaLataria(s, nome);
+        const { menor, maior, lados } = larguraDaLataria(s, nome);
+        expect(Object.keys(lados).sort(), `${perfil} ${teto} ${nome}`).toEqual(['baixo', 'cima', 'lado']);
         expect(menor, `${perfil} ${teto} ${nome}`).toBeGreaterThan(moldura - 0.5);
         expect(maior, `${perfil} ${teto} ${nome}`).toBeLessThan(moldura + 0.5);
       }
     }
+    /* defeito plantado, a forma errada da rodada 4: o vidro que encosta no pé, medido com o pé, tem lataria zero embaixo */
+    const semMolduraEmbaixo = carroLowpoly({ ombro: 'simples', teto: 'plano-sem-chanfro' });
+    const vidros = Object.fromEntries(Object.entries(semMolduraEmbaixo.vidros).map(([nome, v]) => [nome, nome === 'paraBrisa' ? encostadoNoPe(semMolduraEmbaixo, v) : v]));
+    expect(larguraDaLataria({ ...semMolduraEmbaixo, vidros }, 'paraBrisa').lados.baixo.menor).toBeLessThan(0.5);
     /* defeito plantado, a forma errada: no tres-faces o corte do canto passa pelo canto do vidro, e a lataria vai a zero; nos lados, o
        pilar tem de 59 a 77 mm */
     const tres = carroLowpoly({ ombro: 'simples' });
