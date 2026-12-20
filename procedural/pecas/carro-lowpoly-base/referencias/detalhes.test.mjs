@@ -44,6 +44,20 @@ describe('camada de detalhe das folhas do carro low poly de base', () => {
     expect(coerencia(padrao)).toEqual([]);
   });
 
+  /* As folhas gravadas da peça trazem as duas luzes juntas, como a TABELA escolhe: `prancha:coerencia` na pasta lê a ESPEC de cada
+     módulo, que é a folha sem detalhe, e não confere esta combinação. */
+  it('a combinação gravada (os faróis e as lanternas da TABELA juntos): zero alerta e zero colisão, e coerente como o corpo sem detalhe', () => {
+    const op = { farois: TABELA.farois, lanternas: TABELA.lanternas };
+    expect(op).toEqual({ farois: 'dois-retangulares', lanternas: 'nos-cantos' });
+    const s = specs(op);
+    for (const [nome, spec] of Object.entries(s)) expect(exame(spec), nome).toEqual({ alertas: [], colisoes: [] });
+    expect(coerencia(s)).toEqual(coerencia(specs({})));
+    expect(coerencia(Object.fromEntries(Object.entries(FOLHAS).map(([nome, m]) => [nome, m.especDaFolha(op)])))).toEqual([]);
+    /* defeito plantado: a lanterna da lateral 10 mm acima da traseira diverge */
+    const res = conferirCoerencia(Object.entries({ ...s, lateral: mover(s.lateral, 'lanternaEsq', [0, 10]) }).map(([arquivo, spec]) => ({ arquivo, spec })));
+    expect(res.divergencias.length).toBeGreaterThan(coerencia(specs({})).length);
+  });
+
   it('o farol que desce ao para-choque e a lateral fora da altura da frontal são recusados', () => {
     const s = specs({ farois: 'dois-retangulares' });
     expect(exame(mover(s.frontal, 'farolEsq', [0, -100])).colisoes.map((c) => c.camadas)).toContainEqual(['farolEsq', 'paraChoqueDianteiro']);

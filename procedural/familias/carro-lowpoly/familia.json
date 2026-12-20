@@ -293,6 +293,30 @@
         "peca"
       ],
       "padrao": "na-lataria"
+    },
+    "farois": {
+      "tipo": "escolha",
+      "opcoes": [
+        "nenhum",
+        "dois-retangulares"
+      ],
+      "padrao": "nenhum"
+    },
+    "lanternas": {
+      "tipo": "escolha",
+      "opcoes": [
+        "nenhuma",
+        "nos-cantos"
+      ],
+      "padrao": "nenhuma"
+    },
+    "aro": {
+      "tipo": "escolha",
+      "opcoes": [
+        "liso",
+        "calota"
+      ],
+      "padrao": "liso"
     }
   },
   "restricoes": [

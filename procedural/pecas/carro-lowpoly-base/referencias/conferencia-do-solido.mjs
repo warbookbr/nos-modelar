@@ -22,6 +22,9 @@
  *   - o arco de cada roda como a vista de lado o mostra (`arcoNaVistaDeLado`): a borda entre o bolsão da roda, que a receita pinta de
  *     escuro, e a lataria voltada para quem olha a folha lateral, contra o trecho do arco de mesmo eixo na folha, com a largura e o
  *     alto sobre o pneu de cada um; a sombra sem as caixas de roda, que a folha mede acima, não é o que a vista mostra;
+ *   - as luzes e as calotas (`conferenciaDasLuzes`): a sombra de cada farol, da grade, de cada lanterna e de cada calota contra a camada
+ *     de mesmo nome das folhas que a desenham (a frontal, a traseira e a lateral), e a borda de cima do afunilamento de cada canto contra
+ *     a linha dele na folha de cima;
  *   - a sombra da carroceria com os vidros contra as mesmas folhas (`sombraComOsVidros`), e quanto cada vidro passa da sombra
  *     da carroceria em cada vista;
  *   - os triângulos, o fechamento da união e a impressão da malha.
@@ -35,10 +38,10 @@ import { contornosDaFamilia } from '../../../familias/carro-lowpoly/contornos.js
 import { bolsoesDasRodas, noBolsao } from '../../../familias/carro-lowpoly/camadas.js';
 import { CAMADAS_DAS_FRESTAS, LARGURA_DA_FRESTA } from '../../../familias/carro-lowpoly/detalhes.js';
 import { parametrosDoCarroDeBase } from './contornos-da-familia.mjs';
-import { ESPEC as LATERAL } from './lateral.prancha.mjs';
-import { ESPEC as FRONTAL } from './frontal.prancha.mjs';
+import { ESPEC as LATERAL, especDaFolha as lateralDa } from './lateral.prancha.mjs';
+import { ESPEC as FRONTAL, especDaFolha as frontalDa } from './frontal.prancha.mjs';
 import { ESPEC as SUPERIOR } from './superior.prancha.mjs';
-import { ESPEC as TRASEIRA } from './traseira.prancha.mjs';
+import { ESPEC as TRASEIRA, especDaFolha as traseiraDa } from './traseira.prancha.mjs';
 
 const troca = (pts) => pts.map(([a, b]) => [b, a]);
 const fechar = (anel) => [...anel, anel[0]];
@@ -292,9 +295,13 @@ const CAMADA_DO_CORTE = (trecho) => {
 /* As linhas que explicam uma face estreita, por folha e nome: os trechos de contorno e o chanfro do teto. A das folhas do carro de
    base é esta; a de outros parâmetros sai dos contornos da família, que têm os mesmos nomes (`referenciaDaFamilia`). */
 const doContorno = (espec) => Object.fromEntries(espec.camadas.filter((c) => c.contorno || /^chanfroDoTeto(Esq|Dir)$/.test(c.nome)).map((c) => [c.nome, linhaDaCamada(c)]));
+/* o afunilamento dos cantos acima dos para-choques, que a folha de cima desenha como painel: explica a face estreita que o corte dele deixa
+   (atrás, o degrau entre o começo do afunilamento e o fim do retorno do para-choque, no alto do bloco), quando as luzes o trazem */
+const AFUNILAMENTO_DO_TRECHO = /^afunilamentoDa(?:Frente|Traseira)(?:Esq|Dir)/;
+const dosAfunilamentos = (espec) => Object.fromEntries(espec.camadas.filter((c) => AFUNILAMENTO_DO_TRECHO.test(c.nome)).map((c) => [c.nome, linhaDaCamada(c)]));
 /* as linhas das portas da folha lateral ficam à parte, em `detalhes`: explicam a face estreita do sulco, mas não são contorno da sombra */
 const dasPortas = (espec) => Object.fromEntries(espec.camadas.filter((c) => CAMADAS_DOS_DETALHES.includes(c.nome)).map((c) => [c.nome, linhaDaCamada(c)]));
-export const REFERENCIA_DAS_FOLHAS = Object.freeze({ lateral: doContorno(LATERAL), frontal: doContorno(FRONTAL), superior: doContorno(SUPERIOR), detalhes: dasPortas(LATERAL) });
+export const REFERENCIA_DAS_FOLHAS = Object.freeze({ lateral: doContorno(LATERAL), frontal: doContorno(FRONTAL), superior: { ...doContorno(SUPERIOR), ...dosAfunilamentos(SUPERIOR) }, detalhes: dasPortas(LATERAL) });
 /** A referência das faces estreitas para o sólido de outros parâmetros: os trechos dos contornos da família e o chanfro do teto do
     esqueleto, na planta, do canto do vidro na borda do teto ao canto da face central. */
 export function referenciaDaFamilia(s) {
@@ -309,7 +316,11 @@ export function referenciaDaFamilia(s) {
     : [[frenteDaFaceCentral[0], sx * alto[0]], [trasDaFaceCentral[0], sx * alto[0]]]);
   const chanfros = estufa.length > 2 ? { chanfroDoTetoEsq: chanfro(1), chanfroDoTetoDir: chanfro(-1) } : {};
   const portas = { [CAMADAS_DAS_FRESTAS.dianteira]: fechar(s.esqueleto.portas.dianteira), [CAMADAS_DAS_FRESTAS.traseira]: s.esqueleto.portas.traseira };
-  return { lateral: trechos(C.lateral), frontal: trechos(C.frontal), superior: { ...trechos(C.planta), ...chanfros }, detalhes: portas };
+  /* o afunilamento de cada canto com luz, em [z, x], do flanco ao canto da face */
+  const afunilamentos = Object.fromEntries(Object.entries(s.esqueleto.luzes ?? {}).filter(([, luz]) => luz).flatMap(([ponta, luz]) => [['Esq', 1], ['Dir', -1]].map(([lado, sx]) => [
+    `afunilamentoDa${ponta === 'frente' ? 'Frente' : 'Traseira'}${lado}`, luz.afunilamento.map(([z, x]) => [z, sx * x]),
+  ])));
+  return { lateral: trechos(C.lateral), frontal: trechos(C.frontal), superior: { ...trechos(C.planta), ...chanfros, ...afunilamentos }, detalhes: portas };
 }
 /* a camada da folha lateral de um trecho da camada de detalhes (`detalhes.js`): o sulco da fresta, em qualquer vista, tem o nome que começa
    pelo da porta da folha lateral, e a linha dela explica a face estreita do sulco (as paredes e o fundo ficam a meia largura de fresta da
@@ -319,7 +330,8 @@ const DETALHE_DO_TRECHO = (trecho) => CAMADAS_DOS_DETALHES.find((c) => trecho ==
 function linhaDoNome(nome, referencia) {
   const [, vista, trecho] = /^[^:]+:([^.]+)\.(.+)$/.exec(nome) ?? [];
   const detalhe = trecho && DETALHE_DO_TRECHO(trecho);
-  const [folha, camada] = detalhe ? ['lateral', detalhe] : vista === 'corte' ? ['superior', CAMADA_DO_CORTE(trecho)] : [FOLHA_DA_VISTA[vista], trecho];
+  const afunilamento = trecho && AFUNILAMENTO_DO_TRECHO.exec(trecho)?.[0];
+  const [folha, camada] = detalhe ? ['lateral', detalhe] : afunilamento ? ['superior', afunilamento] : vista === 'corte' ? ['superior', CAMADA_DO_CORTE(trecho)] : [FOLHA_DA_VISTA[vista], trecho];
   const linha = folha && camada && (detalhe ? referencia.detalhes?.[camada] : referencia[folha][camada]);
   /* o sulco tem as bordas a meia largura de fresta da linha da porta, e o canto delas a meia largura em cada eixo (4√2 mm com 8 de fresta):
      a distância que explica a face é a que sobra da meia largura */
@@ -632,6 +644,89 @@ export function trechosDosDetalhesDaFamilia(s) {
   };
 }
 
+/* ------------------------------------------------------------ as luzes e as calotas contra as folhas */
+const PONTA_DA_FACE = Object.freeze({ frente: 'Frente', traseira: 'Traseira' });
+/* a vista de frente de cada ponta: a frontal, que olha a frente, e a traseira, que olha de trás (o x dela é o do carro, como na frontal) */
+const FOLHA_DE_FRENTE = Object.freeze({ frente: 'frontal', traseira: 'traseira' });
+
+/** As linhas das luzes e das calotas nas folhas da peça, pelas escolhas do sólido: `{ <folha>: { <camada>: linha } }`, com a frontal (os
+    faróis e a grade), a traseira (as lanternas), a lateral (o que dobra o canto, com o nome do lado esquerdo, e as calotas) e a de cima
+    (o afunilamento de cada canto, como a folha o desenha). */
+export function trechosDasLuzes(s) {
+  const E = s.esqueleto;
+  const comLuzes = { farois: E.farois, lanternas: E.lanternas };
+  const camadas = (espec, filtro) => Object.fromEntries(espec.camadas.filter((c) => c.fechado && filtro(c.nome)).map((c) => [c.nome, linhaDaCamada(c)]));
+  const pecas = (luz) => (luz ? luz.pecas.flatMap((p) => (p.centro ? [p.nome] : [`${p.nome}Esq`, `${p.nome}Dir`])) : []);
+  const daFrente = pecas(E.luzes.frente);
+  const deTras = pecas(E.luzes.traseira);
+  return {
+    frontal: camadas(frontalDa(comLuzes), (n) => daFrente.includes(n)),
+    traseira: camadas(traseiraDa(comLuzes), (n) => deTras.includes(n)),
+    lateral: camadas(lateralDa(comLuzes), (n) => [...daFrente, ...deTras].includes(n) || (E.aro === 'calota' && /^calota(Dianteira|Traseira)$/.test(n))),
+    superior: Object.fromEntries(SUPERIOR.camadas.filter((c) => AFUNILAMENTO_DO_TRECHO.test(c.nome) && E.luzes[c.nome.includes('Frente') ? 'frente' : 'traseira']).map((c) => [c.nome, linhaDaCamada(c)])),
+  };
+}
+
+/** As mesmas linhas pelo esqueleto da família, para outros parâmetros: o retângulo de cada peça de luz na vista de frente e, na que dobra
+    o canto, na lateral, do fim da dobra à face; o polígono da calota na lateral; e a reta do afunilamento de cada canto, em [z, x]. */
+export function trechosDasLuzesDaFamilia(s) {
+  const E = s.esqueleto;
+  const ret = ([u0, u1], [v0, v1]) => [[u0, v0], [u1, v0], [u1, v1], [u0, v1], [u0, v0]];
+  const r = { frontal: {}, traseira: {}, lateral: {}, superior: {} };
+  for (const [ponta, luz] of Object.entries(E.luzes)) {
+    if (!luz) continue;
+    const deFrente = r[FOLHA_DE_FRENTE[ponta]];
+    for (const p of luz.pecas) {
+      if (p.centro) { deFrente[p.nome] = ret(p.x, p.y); continue; }
+      deFrente[`${p.nome}Esq`] = ret(p.x, p.y);
+      deFrente[`${p.nome}Dir`] = ret([-p.x[1], -p.x[0]], p.y);
+      if (p.dobra) r.lateral[`${p.nome}Esq`] = ret([p.dobra.z, luz.zFace].sort((a, b) => a - b), p.y);
+    }
+    for (const [lado, sx] of [['Esq', 1], ['Dir', -1]]) r.superior[`afunilamentoDa${PONTA_DA_FACE[ponta]}${lado}`] = luz.afunilamento.map(([z, x]) => [z, sx * x]);
+  }
+  if (E.aro === 'calota') {
+    for (const [eixo, z] of [['Dianteira', E.A.zD], ['Traseira', E.A.zT]]) {
+      const pts = Array.from({ length: E.calota.lados }, (_, i) => {
+        const a = -Math.PI / 2 + (2 * Math.PI * i) / E.calota.lados;
+        return [z + E.calota.raio * Math.cos(a), E.A.R + E.calota.raio * Math.sin(a)];
+      });
+      r.lateral[`calota${eixo}`] = [...pts, pts[0]];
+    }
+  }
+  return r;
+}
+
+/**
+ * Cada luz e cada calota do sólido contra as folhas (`trechos`, os de `trechosDasLuzes` ou, para outros parâmetros, os de
+ * `trechosDasLuzesDaFamilia`): a sombra de cada peça na vista de frente (a frontal na frente, a traseira atrás) contra a camada de mesmo
+ * nome; na lateral, a sombra das peças do lado esquerdo e do direito contra a camada de nome do lado esquerdo, e a de cada calota contra
+ * a do eixo dela; na de cima, a borda de cima da face do afunilamento de cada canto contra a linha da folha. O desvio é o pior nos dois
+ * sentidos, em mm. Devolve `{ ok, luzes: { <folha>: { <camada>: { <peça>: desvio } } } }`, com `null` sem a peça ou a face.
+ */
+export function conferenciaDasLuzes(s, { trechos = trechosDasLuzes(s), limite = LIMITES.trecho } = {}) {
+  const pecas = { ...s.farois, ...s.grade, ...s.lanternas };
+  const luzes = {};
+  const medir = (folha, camada, nome, desvio) => { ((luzes[folha] ??= {})[camada] ??= {})[nome] = desvio; };
+  const contra = (linha, corpo, vista) => (corpo ? Math.max(...corpo.projecoes[vista].map((anel) => desvioEntreLinhas(linha, fechar(anel)).desvio)) : null);
+  for (const folha of ['frontal', 'traseira']) {
+    for (const [camada, linha] of Object.entries(trechos[folha] ?? {})) medir(folha, camada, camada, contra(linha, pecas[camada], 'frente'));
+  }
+  for (const [camada, linha] of Object.entries(trechos.lateral ?? {})) {
+    const calota = /^calota(Dianteira|Traseira)$/.exec(camada);
+    const nomes = calota ? Object.keys(s.calotas).filter((n) => n.startsWith(camada)) : [camada, camada.replace(/Esq$/, 'Dir')];
+    for (const nome of nomes) medir('lateral', camada, nome, contra(linha, calota ? s.calotas[nome] : pecas[nome], 'lado'));
+  }
+  for (const [camada, linha] of Object.entries(trechos.superior ?? {})) {
+    /* a borda da face do afunilamento com a lataria de cima (o capô, a tampa e o chanfro do ombro), vista de cima, em [z, x] */
+    const faces = s.carroceria.faces.filter((f) => f.nomes.includes(`recorte:planta.${camada}Reta`));
+    const deCima = (f) => !f.nomes.some((n) => n.startsWith('recorte:'));
+    const segmentos = bordaDasFaces(s.carroceria, faces, [2, 0], deCima);
+    medir('superior', camada, camada, segmentos.length ? desvioContraSegmentos(linha, segmentos).desvio : null);
+  }
+  const ok = Object.values(luzes).every((porCamada) => Object.values(porCamada).every((porPeca) => Object.values(porPeca).every((d) => d !== null && d <= limite)));
+  return { ok, luzes };
+}
+
 export function conferencia(parametros = parametrosDoCarroDeBase(), { vidro } = {}) {
   const s = solidoDoCarro(parametros, vidro ? { vidro } : {});
   const comOsVidros = sombraComOsVidros(s);
@@ -658,10 +753,11 @@ export function conferencia(parametros = parametrosDoCarroDeBase(), { vidro } = 
     folhasComOsVidros: sombraContraAsFolhas(comOsVidros),
     vidrosForaDaSombra: comOsVidros.passa,
     linhasDeDentro: linhasDeDentro(s.carroceria),
-    facesEstreitas: facesEstreitas(s.carroceria, { vidros: { ...s.vidros, ...s.paraChoques, ...s.frestas } }),
+    facesEstreitas: facesEstreitas(s.carroceria, { vidros: { ...s.vidros, ...s.paraChoques, ...s.frestas, ...s.farois, ...s.grade, ...s.lanternas } }),
     vidros: conferenciaDosVidros(s),
     arcoDeLado: arcoNaVistaDeLado(s),
     detalhes: conferenciaDosDetalhes(s),
+    luzes: conferenciaDasLuzes(s),
   };
 }
 
@@ -669,7 +765,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const opcao = (nome) => process.argv.find((a) => a.startsWith(`--${nome}=`))?.slice(nome.length + 3);
   const vidro = opcao('vidro');
   /* a camada de detalhes, que a prancha desenha e o carro de base da família não tem: `--fresta=vinco|linha` e `--paraChoque=peca` */
-  const detalhes = Object.fromEntries(['fresta', 'paraChoque'].map((nome) => [nome, opcao(nome)]).filter(([, v]) => v));
+  const detalhes = Object.fromEntries(['fresta', 'paraChoque', 'farois', 'lanternas', 'aro'].map((nome) => [nome, opcao(nome)]).filter(([, v]) => v));
   const r = conferencia({ ...parametrosDoCarroDeBase(), ...detalhes }, { vidro });
   if (process.argv.includes('--json')) console.log(JSON.stringify(r, null, 2));
   else {
@@ -693,6 +789,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     for (const f of r.facesEstreitas) console.log(`face estreita ${f.largura} mm (${f.nomes.join(', ')}, y ${f.alturas.join(' a ')}): ${f.trecho ? `trecho ${f.trecho.folha}.${f.trecho.camada}` : f.coberta ? `coberta pelo vidro ${f.coberta}` : 'DEGRAU, nenhuma folha o pede'}`);
     for (const [trecho, a] of Object.entries(r.arcoDeLado.arcos)) console.log(`arco de lado ${trecho}: ${a.arestas} arestas entre o bolsão e a lataria, ${a.desvio === null ? 'NÃO APARECE' : `${a.desvio} mm do trecho da folha em (${a.em}) da linha ${a.linha === 'prancha' ? 'da prancha' : 'do sólido'}, largura ${a.largura} mm (folha ${a.larguraNaFolha}), alto em y ${a.alto} (folha ${a.altoNaFolha})`}${a.ok ? '' : '  FURA'}`);
     for (const [camada, porLado] of Object.entries(r.detalhes.detalhes)) console.log(`detalhe ${camada} contra a folha lateral: ${Object.entries(porLado).map(([lado, d]) => `${lado} ${d.desvio === null ? 'SEM ARESTA' : `${d.desvio} mm`}`).join(', ')}${Object.values(porLado).every((d) => d.desvio !== null && d.desvio <= LIMITES.trecho) ? '' : '  FURA'}`);
+    for (const [folha, porCamada] of Object.entries(r.luzes.luzes)) for (const [camada, porPeca] of Object.entries(porCamada)) console.log(`luz ${folha}.${camada}: ${Object.entries(porPeca).map(([nome, d]) => `${nome} ${d === null ? 'SEM PEÇA' : `${d} mm`}`).join(', ')}${Object.values(porPeca).every((d) => d !== null && d <= LIMITES.trecho) ? '' : '  FURA'}`);
     for (const l of r.linhasDeDentro) console.log(`linha ${l.vista}.${l.camada} contra ${l.faces}: ${l.desvio} mm${l.em ? ` em (${l.em}) da linha ${l.linha === 'prancha' ? 'da prancha' : 'do sólido'}` : ''}`);
   }
 }

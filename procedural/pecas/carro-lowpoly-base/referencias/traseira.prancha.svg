@@ -36,6 +36,10 @@
 <path class="painel" d="M 597 453 L 597 408"/>
 <path class="roda" d="M 187.5 508.5 L 187.5 576 L 126 576 L 126 508.5"/>
 <path class="roda" d="M 547.5 508.5 L 547.5 576 L 609 576 L 609 508.5"/>
+<path class="vidro" d="M 199.5 393 L 126.81 393 L 126.81 348 L 199.5 348 L 199.5 393"/>
+<path class="vidro" d="M 535.5 348 L 608.19 348 L 608.19 393 L 535.5 393 L 535.5 348"/>
+<path class="painel" d="M 132 393 L 132 348"/>
+<path class="painel" d="M 603 393 L 603 348"/>
 <path class="cota" d="M 615 640 L 120 640"/>
 <path class="ext" d="M 615 576 L 615 643"/>
 <path class="ext" d="M 120 576 L 120 643"/>
@@ -72,5 +76,8 @@
 <text x="150" y="752" class="sub">cortes de painel: cauda, borda da tampa e para-choque</text>
 <line x1="120" y1="768" x2="142" y2="768" stroke="#b3593d" stroke-width="2.2"/>
 <text x="150" y="772" class="sub">cotas em mm</text>
-<text x="120" y="810" class="sub">Pneu 205 de largura, face de fora 20 mm dentro da lataria.</text>
+<line x1="120" y1="788" x2="142" y2="788" stroke="#3d6b86" stroke-width="2.2"/>
+<text x="150" y="792" class="sub">lanternas, pela borda de fora; azul-escuro: a dobra no canto</text>
+<text x="120" y="830" class="sub">Pneu 205 de largura, face de fora 20 mm dentro da lataria.</text>
+<text x="120" y="848" class="sub">Lanternas nos-cantos: duas lanternas retangulares nos cantos, que dobram o canto.</text>
 </svg>

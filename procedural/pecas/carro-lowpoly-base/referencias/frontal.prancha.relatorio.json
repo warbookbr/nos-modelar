@@ -129,6 +129,62 @@
         "concentracao": 0.055,
         "inversoes": 0,
         "raioMin": 152
+      },
+      "grade": {
+        "vista": "frontal",
+        "comprimento": 1850,
+        "retidao": 0.884,
+        "concentracao": 0.08,
+        "inversoes": 0,
+        "raioMin": 405
+      },
+      "barraDaGrade1": {
+        "vista": "frontal",
+        "comprimento": 800,
+        "retidao": 1,
+        "concentracao": 0,
+        "inversoes": 0,
+        "raioMin": null
+      },
+      "barraDaGrade2": {
+        "vista": "frontal",
+        "comprimento": 800,
+        "retidao": 1,
+        "concentracao": 0,
+        "inversoes": 0,
+        "raioMin": null
+      },
+      "farolEsq": {
+        "vista": "frontal",
+        "comprimento": 966.8,
+        "retidao": 0.884,
+        "concentracao": 0.08,
+        "inversoes": 0,
+        "raioMin": 190
+      },
+      "farolDir": {
+        "vista": "frontal",
+        "comprimento": 966.8,
+        "retidao": 0.884,
+        "concentracao": 0.08,
+        "inversoes": 0,
+        "raioMin": 190
+      },
+      "dobraFarolEsq": {
+        "vista": "frontal",
+        "comprimento": 125,
+        "retidao": 1,
+        "concentracao": 0,
+        "inversoes": 0,
+        "raioMin": null
+      },
+      "dobraFarolDir": {
+        "vista": "frontal",
+        "comprimento": 125,
+        "retidao": 1,
+        "concentracao": 0,
+        "inversoes": 0,
+        "raioMin": null
       }
     },
     "porLandmark": {
@@ -180,7 +236,207 @@
         "estufa",
         "pneu"
       ]
-    }
+    },
+    "folgas": [
+      {
+        "vista": "frontal",
+        "entre": [
+          "grade",
+          "paraChoqueDianteiro"
+        ],
+        "folgaMinima": 40,
+        "tolerancia": 0,
+        "distancia": 90,
+        "em": {
+          "grade": [
+            -400,
+            620
+          ],
+          "paraChoqueDianteiro": [
+            -400,
+            530
+          ]
+        },
+        "ok": true,
+        "motivo": "os faróis e a grade ficam acima do para-choque e abaixo da borda do capô, sem cruzar nenhum dos dois (pedido da pessoa, 2026-12-20)"
+      },
+      {
+        "vista": "frontal",
+        "entre": [
+          "grade",
+          "bordaDoNariz"
+        ],
+        "folgaMinima": 40,
+        "tolerancia": 0,
+        "distancia": 80,
+        "em": {
+          "grade": [
+            400,
+            745
+          ],
+          "bordaDoNariz": [
+            400,
+            825
+          ]
+        },
+        "ok": true,
+        "motivo": "os faróis e a grade ficam acima do para-choque e abaixo da borda do capô, sem cruzar nenhum dos dois (pedido da pessoa, 2026-12-20)"
+      },
+      {
+        "vista": "frontal",
+        "entre": [
+          "farolEsq",
+          "paraChoqueDianteiro"
+        ],
+        "folgaMinima": 40,
+        "tolerancia": 0,
+        "distancia": 90,
+        "em": {
+          "farolEsq": [
+            440,
+            620
+          ],
+          "paraChoqueDianteiro": [
+            440,
+            530
+          ]
+        },
+        "ok": true,
+        "motivo": "os faróis e a grade ficam acima do para-choque e abaixo da borda do capô, sem cruzar nenhum dos dois (pedido da pessoa, 2026-12-20)"
+      },
+      {
+        "vista": "frontal",
+        "entre": [
+          "farolEsq",
+          "bordaDoNariz"
+        ],
+        "folgaMinima": 40,
+        "tolerancia": 0,
+        "distancia": 80,
+        "em": {
+          "farolEsq": [
+            440,
+            745
+          ],
+          "bordaDoNariz": [
+            440,
+            825
+          ]
+        },
+        "ok": true,
+        "motivo": "os faróis e a grade ficam acima do para-choque e abaixo da borda do capô, sem cruzar nenhum dos dois (pedido da pessoa, 2026-12-20)"
+      },
+      {
+        "vista": "frontal",
+        "entre": [
+          "farolDir",
+          "paraChoqueDianteiro"
+        ],
+        "folgaMinima": 40,
+        "tolerancia": 0,
+        "distancia": 90,
+        "em": {
+          "farolDir": [
+            -798.4,
+            620
+          ],
+          "paraChoqueDianteiro": [
+            -798.4,
+            530
+          ]
+        },
+        "ok": true,
+        "motivo": "os faróis e a grade ficam acima do para-choque e abaixo da borda do capô, sem cruzar nenhum dos dois (pedido da pessoa, 2026-12-20)"
+      },
+      {
+        "vista": "frontal",
+        "entre": [
+          "farolDir",
+          "bordaDoNariz"
+        ],
+        "folgaMinima": 40,
+        "tolerancia": 0,
+        "distancia": 80,
+        "em": {
+          "farolDir": [
+            -440,
+            745
+          ],
+          "bordaDoNariz": [
+            -440,
+            825
+          ]
+        },
+        "ok": true,
+        "motivo": "os faróis e a grade ficam acima do para-choque e abaixo da borda do capô, sem cruzar nenhum dos dois (pedido da pessoa, 2026-12-20)"
+      },
+      {
+        "vista": "frontal",
+        "entre": [
+          "grade",
+          "farolEsq"
+        ],
+        "folgaMinima": 20,
+        "tolerancia": 0,
+        "distancia": 40,
+        "em": {
+          "grade": [
+            400,
+            620
+          ],
+          "farolEsq": [
+            440,
+            620
+          ]
+        },
+        "ok": true,
+        "motivo": "as peças da camada de detalhe não se tocam"
+      },
+      {
+        "vista": "frontal",
+        "entre": [
+          "grade",
+          "farolDir"
+        ],
+        "folgaMinima": 20,
+        "tolerancia": 0,
+        "distancia": 40,
+        "em": {
+          "grade": [
+            -400,
+            620
+          ],
+          "farolDir": [
+            -440,
+            620
+          ]
+        },
+        "ok": true,
+        "motivo": "as peças da camada de detalhe não se tocam"
+      },
+      {
+        "vista": "frontal",
+        "entre": [
+          "farolEsq",
+          "farolDir"
+        ],
+        "folgaMinima": 20,
+        "tolerancia": 0,
+        "distancia": 880,
+        "em": {
+          "farolEsq": [
+            440,
+            620
+          ],
+          "farolDir": [
+            -440,
+            620
+          ]
+        },
+        "ok": true,
+        "motivo": "as peças da camada de detalhe não se tocam"
+      }
+    ]
   },
   "colisoes": [],
   "avisos": [

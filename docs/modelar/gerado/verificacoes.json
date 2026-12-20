@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 844,
+  "verificacoes": 845,
   "gates": 46,
-  "testes": 798,
-  "completas": 63,
+  "testes": 799,
+  "completas": 64,
   "pendentes": 781,
   "gatesPendentes": 0
  },
@@ -589,6 +589,30 @@
     "teto": "10",
     "origem": "fatia 3 do plano 2 do carro low poly, a família no registro, 2026-12-19",
     "prova": "procedural/familias/carro-lowpoly/familia.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/luzes.test",
+   "caminho": "procedural/familias/carro-lowpoly/luzes.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "a escolha cujo padrão muda o carro de antes, a luz fora da camada da folha (a camada deslocada 8 mm, que a medida acusa), a",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/detalhes.js",
+     "procedural/familias/carro-lowpoly/contornos.js",
+     "procedural/familias/carro-lowpoly/solido.js",
+     "procedural/familias/carro-lowpoly/composicoes.js",
+     "procedural/familias/carro-lowpoly/derivar.js",
+     "procedural/familias/carro-lowpoly/extensao.js",
+     "procedural/familias/carro-lowpoly/familia.json",
+     "procedural/pecas/carro-lowpoly-base/referencias/conferencia-do-solido.mjs"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "as luzes e o aro do carro de base, os pontos do crítico da rodada 6 e a escolha da pessoa (opção A), 2026-12-20",
+    "prova": "procedural/familias/carro-lowpoly/luzes.test.mjs"
    }
   },
   {
@@ -3227,7 +3251,7 @@
    "nova": true,
    "completo": true,
    "cabecalho": {
-    "defeito": "VARIANTES sem um perfil do contrato ou com perfil que o contrato não tem, o grupo ombro, teto, traseira, vidroTraseiro, frestas ou paraChoque sem uma opção do contrato, a TABELA fora das opções escolhidas pela pessoa, PLANO recusado, variante com órfão, face sem",
+    "defeito": "VARIANTES sem um perfil do contrato ou com perfil que o contrato não tem, o grupo ombro, teto, traseira, vidroTraseiro, frestas, paraChoque, luzes ou aro sem uma opção do contrato, a TABELA fora das opções escolhidas pela pessoa, PLANO recusado, variante com órfão, face sem",
     "escopo": [
      "procedural/pecas/carro-lowpoly-base/receita.js",
      "tools/modelar/variantes.mjs"

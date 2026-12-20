@@ -20,7 +20,7 @@
    Referencial do ajudante: [x lateral, y altura, z comprimento]; lado em [z, y], frente em [x, y] e planta em [x, z]. x positivo é o
    lado esquerdo (`Esq`). Função pura e determinística. */
 import { menorXDasCadeias } from './contornos.js';
-import { deslocar, tira } from './vidros.js';
+import { ESPESSURA, deslocar, tira } from './vidros.js';
 
 /* a largura do sulco da fresta, em mm: as paredes ficam a 4 mm da linha da folha na vista de lado, dentro dos 5 mm do gate do trecho */
 export const LARGURA_DA_FRESTA = 8;
@@ -147,6 +147,125 @@ function vistasDoRecorteDoParaChoque(nome, pc, meiaLargura) {
   };
 }
 
+/* ------------------------------------------------------------ luzes e calotas */
+
+/* a espessura de cada luz e da calota, rentes como o vidro: a carroceria (ou o pneu) perde o recorte, e a peça o enche com a face de fora
+   no plano da face em que fica */
+export const ESPESSURA_DA_LUZ = ESPESSURA;
+const PONTAS = Object.freeze({ frente: 'Frente', traseira: 'Traseira' });
+/* o anel de trechos de uma faixa de planta entre duas polilinhas paralelas `a` e `b` (de mesma contagem), com o prefixo */
+const faixaEntre = (prefixo, a, b) => ({
+  [`${prefixo}A`]: a,
+  [`${prefixo}Ponta1`]: [a.at(-1), b.at(-1)],
+  [`${prefixo}B`]: [...b].reverse(),
+  [`${prefixo}Ponta0`]: [b[0], a[0]],
+});
+/* o ponto da reta de p a q, estendida `d` mm além de q */
+const alem = (p, q, d) => {
+  const L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+  return [q[0] + ((q[0] - p[0]) * d) / L, q[1] + ((q[1] - p[1]) * d) / L];
+};
+
+/** O afunilamento de um canto acima do para-choque, como recorte da carroceria, do lado esquerdo: na planta, o que fica para fora da
+    reta do afunilamento (`luz.afunilamento`, do flanco ao canto da face), que passa do flanco e da face `FOLGA_DO_RECORTE` mm; no lado,
+    do alto do bloco do para-choque até acima do carro; a frente passa da largura. */
+function vistasDoAfunilamento(nome, luz, A) {
+  const [[zA, ML], [zF, xF]] = luz.afunilamento;
+  const s = luz.sentido;
+  const F = FOLGA_DO_RECORTE;
+  const fora = alem([xF, zF], [ML, zA], (F * Math.hypot(ML - xF, zA - zF)) / (ML - xF));
+  const planta = [fora, [xF, zF], [xF, zF + s * F], [ML + F, zF + s * F]];
+  const zs = planta.map(([, z]) => z);
+  return {
+    lado: { trechos: retangulo(nome, [Math.min(...zs) - 1, Math.max(...zs) + 1], [luz.yDe, A.altura + 1]) },
+    frente: { trechos: retangulo(`${nome}Frente`, [xF - 1, ML + F + 1], [luz.yDe - 1, A.altura + 2]) },
+    planta: { trechos: { [`${nome}Reta`]: [fora, [xF, zF]], [`${nome}Face`]: [[xF, zF], [xF, zF + s * F]], [`${nome}Fora`]: [[xF, zF + s * F], [ML + F, zF + s * F]], [`${nome}Flanco`]: [[ML + F, zF + s * F], fora] } },
+  };
+}
+
+/** As vistas de uma peça de luz (`peca`, de `luz.pecas`) e do recorte dela na carroceria, do lado esquerdo (a do centro é inteira): na
+    planta, a faixa entre a superfície da ponta (a face e, na que dobra o canto, a reta do afunilamento até o fim da dobra) e ela
+    `ESPESSURA_DA_LUZ` mm para dentro, ou, no recorte, até `FOLGA_DO_RECORTE` mm para fora; na frente, a largura da peça; no lado, o vão
+    dela em z (até o fim da dobra) e as alturas. */
+function vistasDaLuz(nome, luz, peca, { recorte = false } = {}) {
+  const s = luz.sentido;
+  const { zFace: zF, xFace: xF } = luz;
+  const [x0, x1] = peca.x;
+  const [y0, y1] = peca.y;
+  const d = ESPESSURA_DA_LUZ;
+  const F = FOLGA_DO_RECORTE;
+  /* a superfície em [x, z], de dentro para fora, 1 mm além da borda de dentro e 5 mm além do fim da dobra: a frente e o lado cortam as
+     pontas */
+  const superficie = peca.dobra
+    ? [[x0 - 1, zF], [xF, zF], alem([xF, zF], [peca.dobra.x, peca.dobra.z], 5)]
+    : [[x0 - 1, zF], [x1 + 1, zF]];
+  /* subindo o x pela face, a direita é para dentro na frente e para fora atrás */
+  const [a, b] = recorte ? [deslocar(superficie, s * d), deslocar(superficie, -s * F)] : [superficie, deslocar(superficie, s * d)];
+  const xMax = peca.dobra ? luz.afunilamento[0][1] + F + 1 : x1;
+  const zDentro = peca.dobra ? peca.dobra.z : zF - s * (d + 1);
+  const zFora = zF + s * (recorte ? F + 1 : 1);
+  return {
+    lado: { trechos: retangulo(nome, [Math.min(zDentro, zFora), Math.max(zDentro, zFora)], [y0, y1]) },
+    frente: { trechos: retangulo(`${nome}Frente`, [x0, xMax], [y0, y1]) },
+    planta: { trechos: faixaEntre(`${nome}Planta`, a, b) },
+  };
+}
+
+const espelharVistas = (v) => ({ lado: v.lado, frente: { trechos: espelharX(v.frente.trechos) }, planta: { trechos: espelharX(v.planta.trechos) } });
+
+/** As vistas das luzes do esqueleto (`E.luzes`): `{ pecas: { <nome>: { parte, vistas } }, recortes: { <nome>: vistas } }`, com o
+    afunilamento dos dois cantos de cada ponta que tem luz e o recorte de cada peça. A peça do centro sai inteira, com o nome dela; a
+    dos lados, uma por lado, com `Esq` e `Dir`. */
+export function vistasDasLuzes(E) {
+  const pecas = {};
+  const recortes = {};
+  for (const [ponta, luz] of Object.entries(E.luzes ?? {})) {
+    if (!luz) continue;
+    for (const [lado, sx] of Object.entries(LADOS)) {
+      const nome = `afunilamentoDa${PONTAS[ponta]}${lado}`;
+      const v = vistasDoAfunilamento(nome, luz, E.A);
+      recortes[nome] = sx > 0 ? v : espelharVistas(v);
+    }
+    for (const peca of luz.pecas) {
+      const lados = peca.centro ? { '': 1 } : LADOS;
+      for (const [lado, sx] of Object.entries(lados)) {
+        const nome = `${peca.nome}${lado}`;
+        const [v, r] = [vistasDaLuz(nome, luz, peca), vistasDaLuz(`recorte${maiuscula(nome)}`, luz, peca, { recorte: true })];
+        pecas[nome] = { parte: peca.parte, vistas: sx > 0 ? v : espelharVistas(v) };
+        recortes[`recorte${maiuscula(nome)}`] = sx > 0 ? r : espelharVistas(r);
+      }
+    }
+  }
+  return { pecas, recortes };
+}
+
+/** As vistas da calota de cada roda (a escolha `aro` na `calota`) e do recorte dela no pneu: `{ <roda>: { calota, recorte } }`, pelos
+    centros das rodas (`rodas`, de `camadasDaFamilia`) e pela face de fora do pneu, `xFora` mm do centro do carro. O lado é o polígono da
+    calota (`E.calota`), com um vértice embaixo; a frente e a planta, a espessura dela para dentro da face de fora (e, no recorte, até
+    `FOLGA_DO_RECORTE` para fora). */
+export function vistasDasCalotas(E, rodas, xFora) {
+  if (E.aro !== 'calota') return {};
+  const { raio, lados } = E.calota;
+  const d = ESPESSURA_DA_LUZ;
+  return Object.fromEntries(Object.entries(rodas).map(([roda, { centro: [xc, yc, zc] }]) => {
+    const sx = Math.sign(xc);
+    const poligono = Array.from({ length: lados }, (_, i) => {
+      const ang = -Math.PI / 2 + (2 * Math.PI * i) / lados;
+      return [zc + raio * Math.cos(ang), yc + raio * Math.sin(ang)];
+    });
+    const vistas = (prefixo, [de, ate]) => {
+      const xs = [sx * (xFora - de), sx * (xFora + ate)].sort((p, q) => p - q);
+      return {
+        lado: { trechos: { [`${prefixo}Contorno`]: [...poligono, poligono[0]] } },
+        frente: { trechos: retangulo(`${prefixo}Frente`, xs, [yc - raio - 1, yc + raio + 1]) },
+        planta: { trechos: retangulo(`${prefixo}Planta`, xs, [zc - raio - 1, zc + raio + 1]) },
+      };
+    };
+    const nome = `calota${maiuscula(roda)}`;
+    return [roda, { nome, calota: vistas(nome, [d, 0]), recorte: vistas(`recorte${maiuscula(nome)}`, [d, FOLGA_DO_RECORTE]) }];
+  }));
+}
+
 /* ------------------------------------------------------------ a camada */
 
 /**
@@ -175,5 +294,8 @@ export function vistasDosDetalhes(E, camadas) {
       if (E.fresta === 'linha') frestas[chave] = vistasDaFresta(E, cadeia, sx, -PROFUNDIDADE_DA_FRESTA, 0, { fundoReto });
     }
   }
-  return { paraChoques, frestas, recortes };
+  /* as luzes: o afunilamento dos cantos e o recorte de cada peça entram nos recortes da carroceria */
+  const luzes = vistasDasLuzes(E);
+  Object.assign(recortes, luzes.recortes);
+  return { paraChoques, frestas, recortes, luzes: luzes.pecas, recortesDasLuzes: luzes.recortes };
 }
