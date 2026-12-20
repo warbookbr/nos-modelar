@@ -85,6 +85,7 @@ Passos da receita: 36. Operações por parte, lidas do grafo dos passos (uma ope
 | 3 | 2026-12-20 | passou | 750 | 0.07 (cache: recomeçou do passo 0 de 30) | 8 | 2 | sem decisão gravada |
 | 4 | 2026-12-20 | passou | 720 | 0.07 (cache: recomeçou do passo 0 de 30) | 6 | 4 | sem decisão gravada |
 | 5 | 2026-12-20 | passou | 718 | 0.11 (cache: recomeçou do passo 0 de 30) | 8 | 1 | sem decisão gravada |
+| 6 | 2026-12-20 | passou | 1158 | 0.09 (cache: recomeçou do passo 0 de 36) | 8 | 2 | sem decisão gravada |
 
 Faces é o total de faces da malha. Segundos da guarda é o tempo da guarda do acervo na rodada, a primeira execução da receita na medição, e não o custo da receita: depende do cache por passo, que o registro mostra quando o gravou (recomeçou do passo n de total: com n acima de zero o cache estava quente e o tempo é só dos passos que mudaram; zero, a receita executou inteira); a rodada sem a nota do cache não diz o estado dele, e as rodadas sem o número são anteriores à gravação e não foram reescritas.
 
@@ -95,12 +96,14 @@ Atrito e nota de passagem de cada rodada, condensados (o texto inteiro está na 
 - rodada 3: nota: O ombro da cintura em chanfro duplo e o teto de oito lados na folha de cima estão com a pessoa; linhas de porta, faróis e grade entram como camada de… | atrito: a régua das lascas mede triângulos e a nota de uma face comprida dependia da triangulação da união, até a tro…; a sobreposição do pacote alinhava as vistas frontal e lateral pelo centro porque a caixa do desenho deixava a…
 - rodada 4: nota: Moldura de baixo dos vidros de rampa, a quebra da tampa e a cunha da estufa sobre o porta-malas vêm a seguir; frestas de porta entram na camada de de… | atrito: o critério do teto e a descrição dos vidros passavam de 240 caracteres e a normalização do PLANO recusou, uma…
 - rodada 5: nota: Retorno do para-choque no flanco, linhas de porta e soleira, faróis e grade entram na camada de detalhes. | atrito: as variantes do vidro traseiro na isométrica e na direita não mostravam a diferença, que só aparece de trás e…
+- rodada 6: nota: Aro das rodas e o trecho vertical no canto de baixo das janelas laterais ficam para a rodada seguinte, junto de faróis, grade e lanternas. | atrito: o vinco some na vista direita porque o fundo do sulco tem a cor e a normal da lataria
 
-Defeitos da rodada 5, a última com veredito:
+Defeitos da rodada 6, a última com veredito:
 
-- `carroceria`, comprimento (menor): pontas laterais dos para-choques dianteiro e traseiro, onde viram para o flanco
+- `rodas`, ausencia (faltando): face de fora, miolo da roda (aro)
+- `vidros`, angulo (maior): trecho final da borda dianteira do vidro lateral dianteiro, últimos ~37 mm até a cintura; idem na borda traseira do vidro de trás, ~20 mm
 
-Observação do crítico: Silhueta, estufa, vidros e rodas batem com as três pranchas a ~1 px; o desenho lateral tem linhas de porta e soleira que o modelo não tem, e a forma prometida não pede.
+Observação do crítico: Silhueta dentro da prancha nas três vistas, estufa nas linhas, para-brisa e vidro traseiro alinhados no alto das janelas laterais; faltam o aro das rodas e há trechos verticais nos cantos de baixo das janelas.
 
 A pasta não tem `decisoes-da-pessoa.json`: o julgamento da pessoa sobre as rodadas anteriores não está gravado como decisão.
 

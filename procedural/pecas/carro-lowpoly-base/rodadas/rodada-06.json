@@ -1,0 +1,348 @@
+{
+  "formato": "mecanifica.rodada-de-modelagem",
+  "versao": 1,
+  "peca": "carro-lowpoly-base",
+  "numero": 6,
+  "medidas": {
+    "passou": true,
+    "relatorio": "descrever (veredito), guarda:acervo, guarda:referencial, promessas medidas: ok",
+    "faces": 1158,
+    "segundos": 0.09,
+    "cachePorPasso": {
+      "recomecouDoPasso": 0,
+      "total": 36
+    }
+  },
+  "veredito": {
+    "formato": "mecanifica.veredito-de-forma",
+    "versao": 1,
+    "alvo": "procedural/pecas/carro-lowpoly-base/referencias/lateral.prancha.svg",
+    "nota": 8,
+    "defeitos": [
+      {
+        "parte": "rodas",
+        "tipo": "ausencia",
+        "onde": "face de fora, miolo da roda (aro)",
+        "sentido": "faltando",
+        "evidencia": "prancha-desenhada-lado: o desenho traz polígono interno e círculo do aro em cada roda; nas vistas direita e esquerda o pneu do modelo é preto e uniforme"
+      },
+      {
+        "parte": "vidros",
+        "tipo": "angulo",
+        "onde": "trecho final da borda dianteira do vidro lateral dianteiro, últimos ~37 mm até a cintura; idem na borda traseira do vidro de trás, ~20 mm",
+        "sentido": "maior",
+        "evidencia": "vista direita: a borda inclinada para em y≈668 e desce vertical até 677 em x≈347; atrás, x≈782, y 672-677; a vista esquerda repete"
+      }
+    ],
+    "observacao": "Silhueta dentro da prancha nas três vistas, estufa nas linhas, para-brisa e vidro traseiro alinhados no alto das janelas laterais; faltam o aro das rodas e há trechos verticais nos cantos de baixo das janelas."
+  },
+  "partes": [
+    {
+      "nome": "carroceria",
+      "confere": true,
+      "observacao": "fresta por vinco de 8 por 10 mm nas portas e na soleira, escolha da pessoa em 2026-12-20; o recorte do para-choque atravessa a frente e a cauda"
+    },
+    {
+      "nome": "rodas",
+      "confere": true,
+      "observacao": "quatro prismas de 12 lados, sem mudança"
+    },
+    {
+      "nome": "vidros",
+      "confere": true,
+      "observacao": "sem mudança desde a rodada 5"
+    },
+    {
+      "nome": "paraChoques",
+      "confere": true,
+      "observacao": "peça própria cinza escura, da largura da lataria, com retorno de uns 200 mm pelo flanco"
+    }
+  ],
+  "atrito": [
+    "o vinco some na vista direita porque o fundo do sulco tem a cor e a normal da lataria"
+  ],
+  "notaDePassagem": "Aro das rodas e o trecho vertical no canto de baixo das janelas laterais ficam para a rodada seguinte, junto de faróis, grade e lanternas.",
+  "receita": {
+    "sha256": "sha256:2fe867e9bdd9f1ea0da78ae70a777ae838e13bfa73fec0b8c66e39c9a9c20ac1",
+    "fontes": "sha256:2fe867e9bdd9f1ea0da78ae70a777ae838e13bfa73fec0b8c66e39c9a9c20ac1",
+    "diferenca": {
+      "primeira": false,
+      "removidas": 9,
+      "acrescentadas": 41,
+      "linhas": [
+        {
+          "tipo": "-",
+          "linha": 4,
+          "texto": " * uma interseção das vistas, as quatro rodas de `ladosDoPneu` lados e os seis vidros rentes à face da estufa, pela operação própria"
+        },
+        {
+          "tipo": "-",
+          "linha": 5,
+          "texto": " * da família, `carroLowpoly`. A receita só escolhe o perfil e dá material às três partes que a família nomeia. O alvo, as medidas fixadas pela pessoa e as decisões estão"
+        },
+        {
+          "tipo": "+",
+          "linha": 4,
+          "texto": " * uma interseção das vistas, as quatro rodas de `ladosDoPneu` lados, os seis vidros rentes à face da estufa e a camada de detalhes"
+        },
+        {
+          "tipo": "+",
+          "linha": 5,
+          "texto": " * (os dois para-choques e as frestas das portas e da soleira), pela operação própria da família, `carroLowpoly`. A receita só escolhe"
+        },
+        {
+          "tipo": "+",
+          "linha": 6,
+          "texto": " * o perfil e as opções e dá material às cinco partes que a família nomeia. O alvo, as medidas fixadas pela pessoa e as decisões estão"
+        },
+        {
+          "tipo": "-",
+          "linha": 12,
+          "texto": " * porta-malas e as duas do alto do vidro traseiro."
+        },
+        {
+          "tipo": "+",
+          "linha": 13,
+          "texto": " * porta-malas, as duas do alto do vidro traseiro, as três da fresta e as duas do para-choque."
+        },
+        {
+          "tipo": "-",
+          "linha": 26,
+          "texto": "   do alto das janelas laterais e a lataria mais larga entre ele e o teto, pedidos pela pessoa (ALINHAMENTO.md, 2026-12-20). */"
+        },
+        {
+          "tipo": "-",
+          "linha": 27,
+          "texto": "export const TABELA = { perfil: 'base', ombro: 'simples', teto: 'plano-sem-chanfro', portaMalas: 'tampa-no-pe', topoDoParaBrisa: 'nas-janelas', topoDoVidroTraseiro: 'nas-janelas' };"
+        },
+        {
+          "tipo": "+",
+          "linha": 27,
+          "texto": "   do alto das janelas laterais e a lataria mais larga entre ele e o teto, pedidos pela pessoa (ALINHAMENTO.md, 2026-12-20)."
+        },
+        {
+          "tipo": "+",
+          "linha": 28,
+          "texto": "   `paraChoque` e `fresta` são a camada de detalhes. O padrão da família é o carro sem ela (`na-lataria`, `nenhuma`); o carro de base"
+        },
+        {
+          "tipo": "+",
+          "linha": 29,
+          "texto": "   tem o para-choque como peça, com o retorno pelo flanco que a folha lateral desenha, e as frestas das portas e da soleira por vinco"
+        },
+        {
+          "tipo": "+",
+          "linha": 30,
+          "texto": "   (`vinco`): o sulco aberto que a folha lateral desenha (\"portas por sulco\"), de 8 mm de largura e 10 de fundo, na lataria e da cor"
+        },
+        {
+          "tipo": "+",
+          "linha": 31,
+          "texto": "   dela, escolhido pela pessoa ao ver as três opções do grupo `frestas` (ALINHAMENTO.md, 2026-12-20). */"
+        },
+        {
+          "tipo": "+",
+          "linha": 32,
+          "texto": "export const TABELA = { perfil: 'base', ombro: 'simples', teto: 'plano-sem-chanfro', portaMalas: 'tampa-no-pe', topoDoParaBrisa: 'nas-janelas', topoDoVidroTraseiro: 'nas-janelas', paraChoque: 'peca', fresta: 'vinco' };"
+        },
+        {
+          "tipo": "+",
+          "linha": 47,
+          "texto": "  /* o cinza escuro dos para-choques, o mesmo de outras receitas do acervo (#4a4d52) */"
+        },
+        {
+          "tipo": "+",
+          "linha": 48,
+          "texto": "  paraChoque: { tipo: 'liso', cor: '#4a4d52' },"
+        },
+        {
+          "tipo": "-",
+          "linha": 44,
+          "texto": "/* Parte sem material é erro. */"
+        },
+        {
+          "tipo": "-",
+          "linha": 45,
+          "texto": "export const MATERIAL_DA_PARTE = { carroceria: 'lataria', rodas: 'pneu', vidros: 'vidro' };"
+        },
+        {
+          "tipo": "+",
+          "linha": 51,
+          "texto": "/* Parte sem material é erro. O sulco do vinco é da carroceria e fica na lataria, sem cor própria. A parte `frestas` só existe com a"
+        },
+        {
+          "tipo": "+",
+          "linha": 52,
+          "texto": "   fresta por linha, que o carro de base não usa e o grupo `frestas` mostra, e é o escuro do bolsão. */"
+        },
+        {
+          "tipo": "+",
+          "linha": 53,
+          "texto": "export const MATERIAL_DA_PARTE = { carroceria: 'lataria', rodas: 'pneu', vidros: 'vidro', paraChoques: 'paraChoque', frestas: 'bolsao' };"
+        },
+        {
+          "tipo": "+",
+          "linha": 114,
+          "texto": "  /* as três opções da fresta das portas e da soleira (a escolha `fresta` da família), com o para-choque como peça: a folha lateral"
+        },
+        {
+          "tipo": "+",
+          "linha": 115,
+          "texto": "     desenha o traçado; a forma do corte ela deixa em aberto */"
+        },
+        {
+          "tipo": "+",
+          "linha": 116,
+          "texto": "  frestas: ["
+        },
+        {
+          "tipo": "+",
+          "linha": 117,
+          "texto": "    { nome: 'nenhuma', nota: 'o padrão da família: lateral lisa, sem corte de porta nem de soleira', tabela: { fresta: 'nenhuma' } },"
+        },
+        {
+          "tipo": "+",
+          "linha": 118,
+          "texto": "    { nome: 'vinco', nota: 'o carro de base: sulco de 8 mm de largura e 10 de fundo na lataria, pela linha das portas e da soleira da folha lateral, da cor da lataria', tabela: { fresta: 'vinco' } },"
+        },
+        {
+          "tipo": "+",
+          "linha": 119,
+          "texto": "    { nome: 'linha', nota: 'o mesmo sulco cheio por uma peça escura rente à lataria: a fresta vira uma linha de material de 8 mm, sem sombra', tabela: { fresta: 'linha' } },"
+        },
+        {
+          "tipo": "+",
+          "linha": 120,
+          "texto": "  ],"
+        },
+        {
+          "tipo": "+",
+          "linha": 121,
+          "texto": "  /* as duas opções do para-choque (a escolha `paraChoque` da família), com a fresta da TABELA */"
+        },
+        {
+          "tipo": "+",
+          "linha": 122,
+          "texto": "  paraChoque: ["
+        },
+        {
+          "tipo": "+",
+          "linha": 123,
+          "texto": "    { nome: 'na-lataria', nota: 'o padrão da família: o para-choque é a própria lataria, sem corte nem retorno', tabela: { paraChoque: 'na-lataria' } },"
+        },
+        {
+          "tipo": "+",
+          "linha": 124,
+          "texto": "    { nome: 'peca', nota: 'o carro de base: cada para-choque é peça cinza escura, rente à lataria, com o retorno pelo flanco que a folha lateral desenha (203 mm na frente e 250 atrás, do canto da ponta para o arco), de 130 e 150 mm de altura', tabela: { paraChoque: 'peca' } },"
+        },
+        {
+          "tipo": "+",
+          "linha": 125,
+          "texto": "  ],"
+        },
+        {
+          "tipo": "-",
+          "linha": 134,
+          "texto": "      { nome: 'carroceria', forma: 'corpo de baixo com capô, porta-malas de tampa plana no pé da estufa e arcos redondos sem lábio, unido à estufa com para-brisa a 38 graus, teto plano numa face só e vidro traseiro até o pé, a estufa reta do pé ao teto', tecnica: 'família carro-lowpoly, operação carroLowpoly: duas camadas, cada uma interseção das vistas lateral, superior e frontal, unidas' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 154,
+          "texto": "      { nome: 'carroceria', forma: 'corpo de baixo com capô, tampa plana no pé da estufa e arcos sem lábio, unido à estufa reta com para-brisa a 38 graus, teto plano e vidro traseiro até o pé; sulco de 8 mm de largura e 10 de fundo nas portas e na soleira, pela folha lateral', tecnica: 'família carro-lowpoly, operação carroLowpoly: duas camadas, cada uma interseção das vistas lateral, superior e frontal, unidas; o sulco sai da lataria pela camada de detalhes (detalhes.js), sem peça que o encha' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 157,
+          "texto": "      { nome: 'paraChoques', forma: 'dois para-choques cinza escuros, rentes à lataria, cada um do canto da frente ou da cauda até o retorno pelo flanco que a folha lateral desenha, entre as alturas do perfil na ponta', tecnica: 'família carro-lowpoly, camada de detalhes (detalhes.js): a carroceria perde o recorte do para-choque e a peça, interseção das vistas do corpo de baixo cortadas pelo retorno, o enche com a face de fora na da lataria' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 165,
+          "texto": "      'O sulco das portas e da soleira ou o retorno do para-choque saem a mais de 5 mm do traçado da folha lateral, ou o sulco não tem 8 mm de largura e 10 de fundo.',"
+        },
+        {
+          "tipo": "+",
+          "linha": 171,
+          "texto": "    { par: ['paraChoques', 'carroceria'], motivo: 'cada para-choque enche o recorte dele na lataria, com a face de fora na da lataria, encostado no fundo e nas paredes do recorte, sem volume comum com ela' },"
+        },
+        {
+          "tipo": "-",
+          "linha": 155,
+          "texto": "  formas: { carroceria: 'solido', rodas: 'solido', vidros: 'solido' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 178,
+          "texto": "  /* as partes da camada de detalhes existem só com a opção que as faz (`paraChoque: 'peca'`, `fresta: 'linha'`; o vinco do carro de base"
+        },
+        {
+          "tipo": "+",
+          "linha": 179,
+          "texto": "     é só o sulco na carroceria, que não muda a topologia dela); a fresta por linha, em"
+        },
+        {
+          "tipo": "+",
+          "linha": 180,
+          "texto": "     cada lado, é o anel da porta dianteira com o da traseira, que divide a coluna B e a soleira com ele: dois furos por lado */"
+        },
+        {
+          "tipo": "+",
+          "linha": 181,
+          "texto": "  get formas() {"
+        },
+        {
+          "tipo": "+",
+          "linha": 182,
+          "texto": "    return {"
+        },
+        {
+          "tipo": "+",
+          "linha": 183,
+          "texto": "      carroceria: 'solido', rodas: 'solido', vidros: 'solido',"
+        },
+        {
+          "tipo": "+",
+          "linha": 184,
+          "texto": "      ...(this.PARAMS.paraChoque === 'peca' ? { paraChoques: 'solido' } : {}),"
+        },
+        {
+          "tipo": "+",
+          "linha": 185,
+          "texto": "      ...(this.PARAMS.fresta === 'linha' ? { frestas: { furos: 4, corpos: 2 } } : {}),"
+        },
+        {
+          "tipo": "+",
+          "linha": 186,
+          "texto": "    };"
+        },
+        {
+          "tipo": "+",
+          "linha": 187,
+          "texto": "  },"
+        }
+      ],
+      "cortada": false
+    }
+  },
+  "registradaEm": "2026-12-20T21:06:52.206Z",
+  "facesFinas": {
+    "total": 2,
+    "porParte": {
+      "carroceria": 2
+    }
+  },
+  "impressaoDasPartes": {
+    "malhas": {
+      "carroceria": "6b5d80af9001073a7bb38ef1ba759a32431e3e2b66c98407ff59b47096d862a6",
+      "paraChoques": "dcf0995722a6682acf17dd2e6ac45208e9dfe688858712ac8e48e531df055d5d",
+      "rodas": "93f23f7af413cb0f1c1d62185c9eb4796f3143e897931d36eb8f89b53fc72db7",
+      "vidros": "374b538d3fea2e821de61daa3fe93b3b3dffbfc78edae048d32f7361bd02af4f"
+    },
+    "promessas": {
+      "carroceria": "bc67296675ac20dca3c12da9d232bbe4bd3e5152269d9157cc1bd9a297b60d2d",
+      "paraChoques": "554f4a68a21e43083023f891cb3b98728a6621c4da537d0bdcbd8ff3834596e1",
+      "rodas": "9c9f2f551d05bd58e83f97ba0c4a7fa62a137a2c7cd1a2f61937b0d944059455",
+      "vidros": "481bd16fb403a47d259f307d3dce265379d6e93043afc25e83777d027c29c8ef"
+    }
+  }
+}
