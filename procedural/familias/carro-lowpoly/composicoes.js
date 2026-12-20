@@ -1,6 +1,7 @@
-/* composicoes.js — a composição da família `carro-lowpoly`: três passos da operação própria da família (`carroLowpoly`, em
-   `extensao.js`), a carroceria, as quatro rodas e os seis vidros, e as três partes, nomeadas pelo pedaço conexo que um raio
-   toca.
+/* composicoes.js — as composições da família `carro-lowpoly`: os passos da operação própria da família (`carroLowpoly`, em
+   `extensao.js`), a carroceria, as quatro rodas e os seis vidros, e, conforme os detalhes (`detalhes.js`), os para-choques e as frestas,
+   com as partes nomeadas pelo pedaço conexo que um raio toca. Há uma composição por combinação dos detalhes à parte, e o `derivar`
+   escolhe a da chamada: a parte sem pedaço não existe.
 
    A carroceria é o pedaço tocado pelo raio que sobe na linha de centro, de 10 m abaixo do chão, no meio do entre-eixos: o fundo
    do corpo de baixo; nenhuma roda fica na linha de centro, e nenhum vidro embaixo (de cima, o raio achava o para-brisa quando ele
@@ -32,27 +33,63 @@ const BAIXO = -10;
 
 const conexo = (de, dir) => ({ onde: { conexo: { de, dir } } });
 
-export const COMPOSICAO_DO_CARRO = Object.freeze({
-  formato: FORMATO_COMPOSICAO_PROCEDURAL,
-  id: ID_DO_CARRO,
-  versao: '1.0.0',
-  parametros: {
-    ...Object.fromEntries(PARAMETROS_DA_FAMILIA.map((nome) => [nome, { tipo: tipoNaComposicao(contrato.parametros[nome]) }])),
-    ...Object.fromEntries(RODAS.map((roda) => [sementeDaRoda(roda), { tipo: 'vetor3' }])),
-    ...Object.fromEntries(VIDROS.map((vidro) => [sementeDoVidro(vidro), { tipo: 'vetor3' }])),
-  },
-  artefatos: { entra: [], sai: ['mecanifica.malha-poligonal@1', 'mecanifica.parte@1'] },
-  nos: [
-    { id: 'carroceria', operacao: NOME_DA_OPERACAO, argumentos: { peca: 'carroceria', ...daFamilia } },
-    { id: 'rodas', operacao: NOME_DA_OPERACAO, argumentos: { peca: 'rodas', ...daFamilia } },
-    { id: 'vidros', operacao: NOME_DA_OPERACAO, argumentos: { peca: 'vidros', ...daFamilia } },
-    { id: 'parte-carroceria', operacao: 'parte', argumentos: { nome: 'carroceria', sel: conexo([0, BAIXO, 0], [0, 1, 0]) } },
-    ...RODAS.map((roda) => ({ id: `parte-${hifens(roda)}`, operacao: 'parte', argumentos: { nome: 'rodas', sel: conexo(p(sementeDaRoda(roda)), [0, 1, 0]) } })),
-    ...VIDROS.map((vidro) => ({ id: `parte-vidro-${hifens(vidro)}`, operacao: 'parte', argumentos: { nome: 'vidros', sel: conexo(p(sementeDoVidro(vidro)), DIRECAO_DO_VIDRO[vidro]) } })),
-    { id: 'solido-carroceria', operacao: 'solido', argumentos: { sel: { grupo: 'carroceria' } } },
-    { id: 'solido-rodas', operacao: 'solido', argumentos: { sel: { grupo: 'rodas' } } },
-    { id: 'solido-vidros', operacao: 'solido', argumentos: { sel: { grupo: 'vidros' } } },
-  ],
-});
+/** As sementes dos detalhes: a de cada para-choque, pelo raio que vem da ponta, e a das frestas de cada lado, pelo raio que vem do lado. */
+export const PARA_CHOQUES_DA_COMPOSICAO = Object.freeze(['dianteiro', 'traseiro']);
+export const LADOS_DAS_FRESTAS = Object.freeze(['Esq', 'Dir']);
+export const sementeDoParaChoque = (nome) => `sementeParaChoque${nome[0].toUpperCase()}${nome.slice(1)}`;
+export const sementeDaFresta = (lado) => `sementeFresta${lado}`;
+export const DIRECAO_DO_PARA_CHOQUE = Object.freeze({ dianteiro: [0, 0, -1], traseiro: [0, 0, 1] });
+export const DIRECAO_DA_FRESTA = Object.freeze({ Esq: [-1, 0, 0], Dir: [1, 0, 0] });
 
-export const COMPOSICOES = Object.freeze([COMPOSICAO_DO_CARRO]);
+/** O id da composição de cada combinação dos detalhes: os para-choques à parte (o `paraChoque` no `peca`) e as frestas à parte (a
+    `fresta` na `linha`). Sem nenhum dos dois, a composição de antes da camada de detalhes. */
+export function idDaComposicao({ paraChoques = false, frestas = false } = {}) {
+  if (paraChoques && frestas) return `${ID_DO_CARRO}-com-para-choques-e-frestas`;
+  if (paraChoques) return `${ID_DO_CARRO}-com-para-choques`;
+  if (frestas) return `${ID_DO_CARRO}-com-frestas`;
+  return ID_DO_CARRO;
+}
+
+/* A composição de uma combinação dos detalhes: a carroceria, as rodas e os vidros, sempre, e as partes `paraChoques` e `frestas` quando
+   a combinação as tem, cada uma pelo raio que vem de fora até ela (a ponta do para-choque, que só ele tem na altura dele; o meio do
+   fundo da porta dianteira, onde a tira enche o sulco e a carroceria fica no fundo dele). */
+function composicao({ paraChoques = false, frestas = false } = {}) {
+  return Object.freeze({
+    formato: FORMATO_COMPOSICAO_PROCEDURAL,
+    id: idDaComposicao({ paraChoques, frestas }),
+    versao: '1.0.0',
+    parametros: {
+      ...Object.fromEntries(PARAMETROS_DA_FAMILIA.map((nome) => [nome, { tipo: tipoNaComposicao(contrato.parametros[nome]) }])),
+      ...Object.fromEntries(RODAS.map((roda) => [sementeDaRoda(roda), { tipo: 'vetor3' }])),
+      ...Object.fromEntries(VIDROS.map((vidro) => [sementeDoVidro(vidro), { tipo: 'vetor3' }])),
+      ...(paraChoques ? Object.fromEntries(PARA_CHOQUES_DA_COMPOSICAO.map((nome) => [sementeDoParaChoque(nome), { tipo: 'vetor3' }])) : {}),
+      ...(frestas ? Object.fromEntries(LADOS_DAS_FRESTAS.map((lado) => [sementeDaFresta(lado), { tipo: 'vetor3' }])) : {}),
+    },
+    artefatos: { entra: [], sai: ['mecanifica.malha-poligonal@1', 'mecanifica.parte@1'] },
+    nos: [
+      { id: 'carroceria', operacao: NOME_DA_OPERACAO, argumentos: { peca: 'carroceria', ...daFamilia } },
+      { id: 'rodas', operacao: NOME_DA_OPERACAO, argumentos: { peca: 'rodas', ...daFamilia } },
+      { id: 'vidros', operacao: NOME_DA_OPERACAO, argumentos: { peca: 'vidros', ...daFamilia } },
+      ...(paraChoques ? [{ id: 'para-choques', operacao: NOME_DA_OPERACAO, argumentos: { peca: 'paraChoques', ...daFamilia } }] : []),
+      ...(frestas ? [{ id: 'frestas', operacao: NOME_DA_OPERACAO, argumentos: { peca: 'frestas', ...daFamilia } }] : []),
+      { id: 'parte-carroceria', operacao: 'parte', argumentos: { nome: 'carroceria', sel: conexo([0, BAIXO, 0], [0, 1, 0]) } },
+      ...RODAS.map((roda) => ({ id: `parte-${hifens(roda)}`, operacao: 'parte', argumentos: { nome: 'rodas', sel: conexo(p(sementeDaRoda(roda)), [0, 1, 0]) } })),
+      ...VIDROS.map((vidro) => ({ id: `parte-vidro-${hifens(vidro)}`, operacao: 'parte', argumentos: { nome: 'vidros', sel: conexo(p(sementeDoVidro(vidro)), DIRECAO_DO_VIDRO[vidro]) } })),
+      ...(paraChoques ? PARA_CHOQUES_DA_COMPOSICAO.map((nome) => ({ id: `parte-para-choque-${nome}`, operacao: 'parte', argumentos: { nome: 'paraChoques', sel: conexo(p(sementeDoParaChoque(nome)), DIRECAO_DO_PARA_CHOQUE[nome]) } })) : []),
+      ...(frestas ? LADOS_DAS_FRESTAS.map((lado) => ({ id: `parte-fresta-${lado.toLowerCase()}`, operacao: 'parte', argumentos: { nome: 'frestas', sel: conexo(p(sementeDaFresta(lado)), DIRECAO_DA_FRESTA[lado]) } })) : []),
+      { id: 'solido-carroceria', operacao: 'solido', argumentos: { sel: { grupo: 'carroceria' } } },
+      { id: 'solido-rodas', operacao: 'solido', argumentos: { sel: { grupo: 'rodas' } } },
+      { id: 'solido-vidros', operacao: 'solido', argumentos: { sel: { grupo: 'vidros' } } },
+      ...(paraChoques ? [{ id: 'solido-para-choques', operacao: 'solido', argumentos: { sel: { grupo: 'paraChoques' } } }] : []),
+      ...(frestas ? [{ id: 'solido-frestas', operacao: 'solido', argumentos: { sel: { grupo: 'frestas' } } }] : []),
+    ],
+  });
+}
+
+export const COMPOSICAO_DO_CARRO = composicao();
+export const COMPOSICOES = Object.freeze([
+  COMPOSICAO_DO_CARRO,
+  composicao({ paraChoques: true }),
+  composicao({ frestas: true }),
+  composicao({ paraChoques: true, frestas: true }),
+]);

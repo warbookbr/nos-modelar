@@ -39,7 +39,25 @@ export const ESCOLHAS = Object.freeze({
   /* o alto do para-brisa e o do vidro traseiro, na rampa de cada um (`TOPOS_DOS_VIDROS`) */
   topoDoParaBrisa: Object.freeze(['no-teto', 'nas-janelas']),
   topoDoVidroTraseiro: Object.freeze(['no-teto', 'nas-janelas']),
+  /* a camada de detalhes (`detalhes.js`): a fresta das portas e da soleira e o para-choque */
+  fresta: Object.freeze(['nenhuma', 'vinco', 'linha']),
+  paraChoque: Object.freeze(['na-lataria', 'peca']),
 });
+
+/* A fresta das portas, a escolha `fresta`, da camada de detalhes (`detalhes.js`), pedida pelo crítico da rodada 5 do carro de base (as
+   linhas de porta e de soleira que a folha lateral desenha e o modelo não tinha):
+   - `nenhuma`, o padrão: a lataria sem a linha, o carro de antes da camada de detalhes.
+   - `vinco`: a carroceria perde um sulco raso em volta de cada porta, centrado na linha da folha; o fundo e as paredes do sulco ficam à
+     vista, na cor da lataria.
+   - `linha`: o mesmo sulco, cheio por uma tira rente (a parte `frestas`), com a face de fora no plano da lataria, como o vidro rente, a
+     que a receita dá um material próprio: a linha fica desenhada na cor, sem degrau. */
+export const FRESTAS = ESCOLHAS.fresta;
+/* O para-choque, a escolha `paraChoque`, da mesma camada, pedido pelo crítico da rodada 5 (o retorno do para-choque pelo flanco, que a
+   folha lateral desenha com uns 200 mm em cada ponta e que, rente à lataria, não aparecia):
+   - `na-lataria`, o padrão: o para-choque é parte da carroceria, o carro de antes da camada de detalhes.
+   - `peca`: cada para-choque é um sólido à parte (a parte `paraChoques`), a interseção do corpo de baixo com a caixa que a folha lateral
+     desenha, e a carroceria perde esse volume; a face de fora fica onde a lataria estava, e a receita dá a ele um material próprio. */
+export const PARA_CHOQUES = ESCOLHAS.paraChoque;
 
 /* O alto do para-brisa e o do vidro traseiro, as escolhas `topoDoParaBrisa` e `topoDoVidroTraseiro`, pedidas pela pessoa em 2026-12-20
    ("desce o alto do parabrisa, cria tipo uma soleira, digo, aumenta a lataria"):
@@ -191,6 +209,23 @@ const VAO_DAS_PORTAS = Object.freeze({
     { y: 'yCintura', t: 0.263388 },
   ],
 });
+
+/* As portas inteiras na lateral, colhidas da folha lateral: abaixo da cintura, a porta dianteira desce do joelho, na vertical, ao fundo
+   das portas, e a coluna B, do alto ao fundo; a traseira desce da coluna traseira ao pé dela e contorna o arco traseiro por um polígono
+   concêntrico a ele, de `LADOS_DO_RECORTE` lados circunscritos ao raio do ombro do arco mais a folga do ombro à porta (a restrição
+   `ombroForaDaPorta` da folha), até o fundo. As alturas vão da soleira à cintura. */
+const PORTAS = Object.freeze({
+  fundo: ['ySoleira', 'yCintura', 0.094891],
+  peDaColunaTraseira: ['ySoleira', 'yCintura', 0.759124],
+});
+/* a folga do ombro do arco à porta e ao para-choque, em mm: a regra das restrições `ombroForaDaPorta` e `ombroForaDoParaChoque` da folha
+   lateral, que a ficha do motor declara como regra, e não como parâmetro */
+export const FOLGA_DO_OMBRO = 20;
+export const LADOS_DO_RECORTE = 4;
+/* O retorno do para-choque pelo flanco, da folha lateral: o da frente acaba a `FOLGA_DO_OMBRO` da ponta do ombro do arco dianteiro (o
+   raio do ombro a partir do eixo), derivado; o de trás, numa fração do balanço traseiro, colhida. Nenhum entra no arco: cada um fica ao
+   menos `FOLGA_DO_OMBRO` além do raio do arco. A altura é a do bloco da frente e da traseira, que o perfil já tem. */
+const PARA_CHOQUE = Object.freeze({ fimTraseiro: ['zT', 'zTras', 0.635294] });
 
 /* ------------------------------------------------------------ conta */
 
@@ -367,8 +402,59 @@ export function menorXDasCadeias(cadeias, y0, y1) {
   });
 }
 
+/* O pé da porta traseira, da folha lateral (`recorteEmVoltaDoArco` do esqueleto dela): a reta da coluna desce de `acima` ao pé `pe` e o
+   recorte contorna o arco, do ponto de tangência, do lado da frente, da reta que vem do pé, até a altura `yFundo`, em `lados` retas com
+   os vértices num raio um pouco maior que `raio`, para os lados do polígono não entrarem no círculo. Quando o pé cai dentro do recorte
+   (o ombro do arco alto, que a folha do carro de base não tem), a reta da coluna para no círculo e o recorte sai dali. */
+function peDaPortaTraseira(C, raio, acima, pe, yFundo, lados) {
+  const tangente = Math.hypot(pe[0] - C[0], pe[1] - C[1]) > raio ? recorteEmVolta(C, raio, pe, yFundo, lados) : null;
+  if (tangente?.every((q) => q.every(Number.isFinite))) return [pe, ...tangente];
+  const u = [pe[0] - acima[0], pe[1] - acima[1]];
+  const w = [acima[0] - C[0], acima[1] - C[1]];
+  const a = u[0] * u[0] + u[1] * u[1];
+  const b = 2 * (u[0] * w[0] + u[1] * w[1]);
+  const c = w[0] * w[0] + w[1] * w[1] - raio * raio;
+  const disc = b * b - 4 * a * c;
+  if (!(c > 0) || !(disc >= 0)) throw new ErroContornos(`portas: a coluna traseira fica dentro do recorte de raio ${raio.toFixed(1)} em volta do arco`);
+  const t = (-b - Math.sqrt(disc)) / (2 * a);
+  const q = [acima[0] + t * u[0], acima[1] + t * u[1]];
+  const a0 = Math.atan2(q[1] - C[1], q[0] - C[0]);
+  const a1 = Math.asin((yFundo - C[1]) / raio);
+  return [q, ...Array.from({ length: lados }, (_, i) => {
+    const ang = a0 + ((a1 - a0) * (i + 1)) / lados;
+    return [C[0] + raio * Math.cos(ang), i === lados - 1 ? yFundo : C[1] + raio * Math.sin(ang)];
+  })];
+}
+
+function recorteEmVolta(C, raio, de, yFundo, lados) {
+  const v = [de[0] - C[0], de[1] - C[1]];
+  const d = Math.hypot(...v);
+  const aDe = Math.atan2(v[1], v[0]);
+  const a0 = aDe - Math.acos(raio / d);
+  const a1 = Math.asin((yFundo - C[1]) / raio);
+  const r = raio / Math.cos((a0 - a1) / lados / 2);
+  const b0 = aDe - Math.acos(r / d);
+  const b1 = Math.asin((yFundo - C[1]) / r);
+  return Array.from({ length: lados + 1 }, (_, i) => {
+    const a = b0 + ((b1 - b0) * i) / lados;
+    return [C[0] + r * Math.cos(a), i === lados ? yFundo : C[1] + r * Math.sin(a)];
+  });
+}
+
 const espelhoX = (pts) => pts.map(([x, y]) => [-x, y]);
 const espelhoInverso = (pts) => espelhoX(pts).reverse();
+
+/* A caixa de cada para-choque na lateral, em [z, y]: { zDe, zAte, yDe, yAte }, com o bloco de cada ponta do perfil (os dois pontos dele
+   na ponta) e o retorno pelo flanco (`PARA_CHOQUE`). */
+function paraChoquesDoPerfil(A, raioDoOmbro, linhaFrente, linhaTraseira) {
+  const naPonta = (linha, z) => linha.filter((q) => Math.abs(q[0] - z) < 1e-6).map((q) => q[1]).sort((a, b) => a - b);
+  const [yDeD, yAteD] = naPonta(linhaFrente, A.zFrente);
+  const [yDeT, yAteT] = naPonta(linhaTraseira, A.zTras);
+  return {
+    dianteiro: { zDe: Math.max(A.zD + raioDoOmbro + FOLGA_DO_OMBRO, A.zD + A.raioDoArco + FOLGA_DO_OMBRO), zAte: A.zFrente, yDe: yDeD, yAte: yAteD },
+    traseiro: { zDe: Math.min(coordenada(A, PARA_CHOQUE.fimTraseiro), A.zT - A.raioDoArco - FOLGA_DO_OMBRO), zAte: A.zTras, yDe: yDeT, yAte: yAteT },
+  };
+}
 
 /* O esqueleto da família: as âncoras, os pontos do perfil de lado, a seção de frente e os cantos da planta, em mm, que
    os contornos das três vistas e as camadas do sólido (`camadas.js`) leem. */
@@ -434,9 +520,21 @@ export function esqueletoDaFamilia(parametros) {
   const altoDaFrente = [joelho[0] + zNoParaBrisa(A.yAltoDaPorta) - zNoParaBrisa(joelho[1]), A.yAltoDaPorta];
   /* cada vão é o polígono convexo dos pontos: quando a coluna traseira da face se deita, o canto de cima da borda de trás passa
      para trás do de baixo, e a borda de trás vira uma reta só */
+  const colunaDeTras = VAO_DAS_PORTAS.colunaTraseira.map((q) => daColuna(colunaTraseira, -1, q));
   const vaos = {
     dianteira: envoltoria([[joelho[0], A.yCintura], joelho, altoDaFrente, [zB, A.yAltoDaPorta], [zB, A.yCintura]]),
-    traseira: envoltoria([[zB, A.yCintura], [zB, A.yAltoDaPorta], ...VAO_DAS_PORTAS.colunaTraseira.map((q) => daColuna(colunaTraseira, -1, q))]),
+    traseira: envoltoria([[zB, A.yCintura], [zB, A.yAltoDaPorta], ...colunaDeTras]),
+  };
+  /* as portas inteiras, em [z, y]: a dianteira fechada, a traseira aberta na coluna B, que a dianteira desenha */
+  const yFundoDaPorta = coordenada(A, PORTAS.fundo);
+  const raioDoOmbro = A.R + A.raioDoArco + p.alturaDoOmbro * (A.yCintura - A.R - A.raioDoArco) - A.R;
+  const raioDoRecorte = raioDoOmbro + FOLGA_DO_OMBRO;
+  const [c1, c2] = colunaDeTras.slice(-2);
+  const yPe = coordenada(A, PORTAS.peDaColunaTraseira);
+  const peDaColuna = [c1[0] + ((c2[0] - c1[0]) * (yPe - c1[1])) / (c2[1] - c1[1]), yPe];
+  const portas = {
+    dianteira: [[joelho[0], yFundoDaPorta], joelho, altoDaFrente, [zB, A.yAltoDaPorta], [zB, yFundoDaPorta]],
+    traseira: [[zB, A.yAltoDaPorta], ...colunaDeTras.slice(0, -1), ...peDaPortaTraseira([A.zT, A.R], raioDoRecorte, c1, peDaColuna, yFundoDaPorta, LADOS_DO_RECORTE), [zB, yFundoDaPorta]],
   };
   const janelas = Object.fromEntries(Object.entries(vaos).map(([nome, vao]) => [nome, janelaDoVao(vao, p.molduraDaJanela, A.yCintura)]));
   /* planta */
@@ -486,6 +584,14 @@ export function esqueletoDaFamilia(parametros) {
     /* na lateral, o vão das portas acima da cintura (a borda de fora delas) e as janelas, `molduraDaJanela` para dentro */
     vaos,
     janelas,
+    /* as portas inteiras, na lateral (a dianteira fechada, a traseira aberta na coluna B), com o fundo delas e o raio do recorte da
+       traseira em volta do arco, e os dois para-choques, a caixa de cada um na lateral */
+    portas,
+    yFundoDaPorta,
+    raioDoRecorte,
+    paraChoques: paraChoquesDoPerfil(A, raioDoOmbro, linhaFrente, linhaTraseira),
+    fresta: p.fresta ?? ESCOLHAS.fresta[0],
+    paraChoque: p.paraChoque ?? ESCOLHAS.paraChoque[0],
     /* na planta, a meia largura das faces da frente e de trás e o z dos cantos dos chanfros no flanco */
     faceF,
     faceT,

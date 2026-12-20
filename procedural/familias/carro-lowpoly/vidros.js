@@ -55,7 +55,7 @@ export const VIDROS = Object.freeze([
 const naAltura = ([xa, ya], [xb, yb], y) => xa + ((xb - xa) * (y - ya)) / (yb - ya);
 
 /* a polilinha deslocada `d` mm para a direita de quem a percorre, com os cantos onde as retas deslocadas se cruzam */
-function deslocar(pl, d) {
+export function deslocar(pl, d) {
   const normais = pl.slice(1).map((b, k) => {
     const a = pl[k];
     const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -72,7 +72,7 @@ function deslocar(pl, d) {
 
 /* a tira entre a polilinha deslocada `de` e `ate` mm para a direita, como anel fechado em trechos: `fundo` e `fora` são as
    duas linhas, `pe` e `topo`, as pontas */
-function tira(pl, de, ate) {
+export function tira(pl, de, ate) {
   const [a, b] = [deslocar(pl, de), deslocar(pl, ate)];
   return { fundo: a, topo: [a.at(-1), b.at(-1)], fora: [...b].reverse(), pe: [b[0], a[0]] };
 }

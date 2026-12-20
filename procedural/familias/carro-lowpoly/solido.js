@@ -15,6 +15,7 @@ import { manifoldCarregada, erroDaCargaDaManifold } from '../../nucleo/manifold.
 import { sha256Hex } from '../../nucleo/sha256.js';
 import { camadasDaFamilia } from './camadas.js';
 import { RECUO, TECNICA_DO_VIDRO, VIDROS, vistasDosVidros } from './vidros.js';
+import { vistasDosDetalhes } from './detalhes.js';
 
 const r4 = (v) => Math.round(v * 1e4) / 1e4;
 /* a distância, em mm, em cada eixo, abaixo da qual dois vértices da união são o mesmo */
@@ -109,9 +110,11 @@ function unir(wasm, partes, recortes = []) {
     manifolds.push(m);
     if (m.status() !== 'NoError') { liberar(); erro(`a interseção ${intersecao} não entrou na união (${m.status()})`); }
   }
-  /* os recortes (o rebaixo dos vidros), que a união perde, com as faces nomeadas `recorte:<vista>.<trecho>` */
+  /* os recortes (o rebaixo dos vidros e os dos detalhes), que a união perde, com as faces nomeadas `recorte:<vista>.<trecho>`; o recorte
+     de `naSombra` falso (o de um detalhe, que o enche e fica no lugar dele) não sai da sombra */
   const doRecorte = [];
-  for (const { nome, solido } of recortes) {
+  const daSombra = [];
+  for (const { nome, solido, naSombra = true } of recortes) {
     const base = nomes.length;
     for (const f of solido.faces) { nomes.push(f.nomes.map((n) => `recorte:${n}`)); origens.push(`recorte.${nome}`); }
     const m = new wasm.Manifold(new wasm.Mesh({
@@ -121,27 +124,39 @@ function unir(wasm, partes, recortes = []) {
       faceID: Uint32Array.from(solido.faceDoTriangulo.map((k) => base + k)),
     }));
     doRecorte.push(m);
+    daSombra.push(naSombra);
     if (m.status() !== 'NoError') { liberar(); for (const r of doRecorte) r.delete(); erro(`o recorte ${nome} não entrou na união (${m.status()})`); }
   }
   const recorte = doRecorte.length ? wasm.Manifold.union(doRecorte) : null;
+  const naSombra = doRecorte.filter((_, k) => daSombra[k]);
+  /* o recorte que sai da sombra: o mesmo, sem detalhe; só o dos vidros, com detalhe; nenhum, só com detalhe */
+  const comDetalhe = naSombra.length < doRecorte.length;
+  const recorteDaSombra = !comDetalhe ? recorte : naSombra.length ? wasm.Manifold.union(naSombra) : null;
   for (const r of doRecorte) r.delete();
   const somado = manifolds.length === 1 ? manifolds[0] : wasm.Manifold.union(manifolds);
   const unido = recorte ? somado.subtract(recorte) : somado;
   const resultado = unido.setTolerance(TOLERANCIA_DA_UNIAO);
-  if (manifolds.length > 1) somado.delete();
+  const sombraInteira = comDetalhe ? (recorteDaSombra ? somado.subtract(recorteDaSombra) : somado) : null;
   if (recorte) unido.delete();
   const deFora = manifolds.filter((m, k) => !partes[k].interna);
   let projecoes = null;
   let projecoesComAsInternas = null;
   if (deFora.length < manifolds.length) {
     const somada = deFora.length === 1 ? deFora[0] : wasm.Manifold.union(deFora);
-    const casca = recorte ? somada.subtract(recorte) : somada;
+    const casca = recorteDaSombra ? somada.subtract(recorteDaSombra) : somada;
     projecoes = sombrasNasVistas(casca);
     if (deFora.length > 1) somada.delete();
-    if (recorte) casca.delete();
+    if (recorteDaSombra) casca.delete();
   }
+  if (sombraInteira) {
+    projecoesComAsInternas = sombrasNasVistas(sombraInteira);
+    projecoes ??= projecoesComAsInternas;
+    if (sombraInteira !== somado) sombraInteira.delete();
+  }
+  if (manifolds.length > 1) somado.delete();
   liberar();
   recorte?.delete();
+  if (comDetalhe) recorteDaSombra?.delete();
   const malha = resultado.getMesh();
   const nP = malha.numProp;
   const nV = malha.vertProperties.length / nP;
@@ -176,8 +191,10 @@ function unir(wasm, partes, recortes = []) {
     faceDoTriangulo.push(malha.faceID[t]);
   }
   trocarDiagonais(vertices, triangulos, faceDoTriangulo);
-  if (projecoes) projecoesComAsInternas = sombrasNasVistas(resultado);
-  else projecoes = sombrasNasVistas(resultado);
+  if (!projecoesComAsInternas) {
+    if (projecoes) projecoesComAsInternas = sombrasNasVistas(resultado);
+    else projecoes = sombrasNasVistas(resultado);
+  }
   const volume = r4(resultado.volume());
   resultado.delete();
 
@@ -232,20 +249,33 @@ export function solidoDoCarro(parametros, { vidro = TECNICA_DO_VIDRO, recuoDoVid
   const camadas = Object.fromEntries(Object.entries(vistas).map(([nome, v]) => [nome, solidoPelasVistas(v)]));
   const { vidros: vistasDosVidro, recortes } = vistasDosVidros(esqueleto, vidro, { recuo: recuoDoVidro });
   const vidros = Object.fromEntries(VIDROS.map((nome) => [nome, solidoPelasVistas(vistasDosVidro[nome])]));
+  const vistasDosDetalhe = vistasDosDetalhes(esqueleto, vistas);
   const carroceria = unir(
     wasm,
     Object.entries(camadas).map(([intersecao, solido]) => ({ intersecao, solido, interna: internas.includes(intersecao) })),
-    Object.entries(recortes).map(([nome, v]) => ({ nome, solido: solidoPelasVistas(v) })),
+    [
+      ...Object.entries(recortes).map(([nome, v]) => ({ nome, solido: solidoPelasVistas(v) })),
+      ...Object.entries(vistasDosDetalhe.recortes).map(([nome, v]) => ({ nome, solido: solidoPelasVistas(v), naSombra: false })),
+    ],
   );
+  /* os detalhes: cada para-choque um sólido do ajudante, e as frestas de cada lado unidas num sólido só (as cadeias se sobrepõem nas
+     pontas) */
+  const paraChoques = Object.fromEntries(Object.entries(vistasDosDetalhe.paraChoques).map(([nome, v]) => [nome, solidoPelasVistas(v)]));
+  const pedacos = Object.entries(vistasDosDetalhe.frestas);
+  const frestas = pedacos.length ? { frestas: unir(wasm, pedacos.map(([nome, v]) => ({ intersecao: `frestas.${nome}`, solido: solidoPelasVistas(v) }))) } : {};
   const rodas = Object.fromEntries(Object.entries(vistasDasRodas).map(([nome, { centro, vistas: v }]) => {
     const s = solidoPelasVistas(v);
     return [nome, { centro, ...s }];
   }));
-  const numeroDeTriangulos = carroceria.numeroDeTriangulos + [...Object.values(rodas), ...Object.values(vidros)].reduce((soma, r) => soma + r.numeroDeTriangulos, 0);
+  const numeroDeTriangulos = carroceria.numeroDeTriangulos + [...Object.values(rodas), ...Object.values(vidros), ...Object.values(paraChoques), ...Object.values(frestas)].reduce((soma, r) => soma + r.numeroDeTriangulos, 0);
+  /* os detalhes entram na impressão só quando existem: o carro sem eles tem a impressão de antes da camada */
+  const doDetalhe = (nome, corpos) => (Object.keys(corpos).length ? { [nome]: Object.entries(corpos).map(([k, c]) => [k, c.vertices, c.triangulos]) } : {});
   const impressao = sha256Hex(JSON.stringify({
     carroceria: [carroceria.vertices, carroceria.triangulos, carroceria.faces.map((f) => f.nomes)],
     rodas: Object.entries(rodas).map(([nome, r]) => [nome, r.vertices, r.triangulos]),
     vidros: Object.entries(vidros).map(([nome, v]) => [nome, v.vertices, v.triangulos]),
+    ...doDetalhe('paraChoques', paraChoques),
+    ...doDetalhe('frestas', frestas),
   }));
-  return { esqueleto, vistas, camadas, carroceria, rodas, vistasDasRodas, vidros, vistasDosVidros: vistasDosVidro, tecnicaDoVidro: vidro, numeroDeTriangulos, impressao };
+  return { esqueleto, vistas, camadas, carroceria, rodas, vistasDasRodas, vidros, vistasDosVidros: vistasDosVidro, tecnicaDoVidro: vidro, paraChoques, frestas, vistasDosDetalhes: vistasDosDetalhe, numeroDeTriangulos, impressao };
 }

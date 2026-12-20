@@ -2,9 +2,10 @@
    contrato, para a operação `carroLowpoly`, e cada roda ganha a semente do raio que a nomeia, em metro, a 10 m abaixo do chão, no
    centro dela na largura e um décimo do raio à frente do centro no comprimento (fora da aresta do vértice que toca o chão), e
    cada vidro, a do raio que vem de fora (`DIRECAO_DO_VIDRO`): a 10 m do lado, no meio da caixa da janela, ou a 10 m de
-   altura, na linha de centro e no meio da reta do vidro (com o alto `nas-janelas`, no meio da parte dela que o vidro cobre). */
+   altura, na linha de centro e no meio da reta do vidro (com o alto `nas-janelas`, no meio da parte dela que o vidro cobre). A composição
+   é a da combinação dos detalhes à parte (`idDaComposicao`), com as sementes deles. */
 import { esqueletoDaFamilia } from './contornos.js';
-import { DIRECAO_DO_VIDRO, ID_DO_CARRO, RODAS, sementeDaRoda, sementeDoVidro } from './composicoes.js';
+import { DIRECAO_DA_FRESTA, DIRECAO_DO_PARA_CHOQUE, DIRECAO_DO_VIDRO, LADOS_DAS_FRESTAS, PARA_CHOQUES_DA_COMPOSICAO, RODAS, idDaComposicao, sementeDaFresta, sementeDaRoda, sementeDoParaChoque, sementeDoVidro } from './composicoes.js';
 import { LADOS } from './vidros.js';
 
 const m = (mm) => mm / 1000;
@@ -32,5 +33,17 @@ export function derivar(parametros) {
       sementes[sementeDoVidro(vidro)] = [0, FORA, m((pe[0] + zAlto) / 2)];
     }
   }
-  return { composicao: ID_DO_CARRO, argumentos: { ...parametros, ...sementes } };
+  /* os detalhes à parte: cada para-choque pelo raio que vem da ponta, na linha de centro e no meio da altura dele; as frestas de cada lado
+     pelo raio que vem do lado, no meio do fundo da porta dianteira, onde só a tira chega à superfície */
+  const paraChoques = E.paraChoque === 'peca';
+  const frestas = E.fresta === 'linha';
+  if (paraChoques) for (const nome of PARA_CHOQUES_DA_COMPOSICAO) {
+    const pc = E.paraChoques[nome];
+    sementes[sementeDoParaChoque(nome)] = [0, m((pc.yDe + pc.yAte) / 2), -DIRECAO_DO_PARA_CHOQUE[nome][2] * FORA];
+  }
+  if (frestas) {
+    const [fundo, joelho] = [E.portas.dianteira.at(-1), E.portas.dianteira[0]];
+    for (const lado of LADOS_DAS_FRESTAS) sementes[sementeDaFresta(lado)] = [-DIRECAO_DA_FRESTA[lado][0] * FORA, m(E.yFundoDaPorta), m((fundo[0] + joelho[0]) / 2)];
+  }
+  return { composicao: idDaComposicao({ paraChoques, frestas }), argumentos: { ...parametros, ...sementes } };
 }
