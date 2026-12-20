@@ -18,7 +18,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { examinarDesenho, imprimirRelatorio, prancha } from '../../../../tools/modelar/prancha/prancha.mjs';
 import {
-  AFASTAMENTO_DA_COLUNA_DIANTEIRA, JANELAS, M, TETOS, topoDosVidros, MOLDURA_DA_JANELA, OMBRO, P, PORTAS, QUEBRA_DO_CAPO, R, PARACHOQUE, RESTRICOES, arco, atras, mil, naFrente, poligonoRegular, zD, zFrente, zT, zTras,
+  AFASTAMENTO_DA_COLUNA_DIANTEIRA, JANELAS, M, TETOS, baseDaTampa, conferirPortaMalas, topoDosVidros, MOLDURA_DA_JANELA, OMBRO, P, PORTAS, QUEBRA_DO_CAPO, R, PARACHOQUE, RESTRICOES, arco, atras, mil, naFrente, poligonoRegular, zD, zFrente, zT, zTras,
 } from './esqueleto.mjs';
 
 export { M };
@@ -179,34 +179,43 @@ export const ESPEC = {
   },
 };
 
-/** A folha com o teto dado (a escolha `teto` da família). Nos planos, o para-brisa e o vidro traseiro sobem pela reta deles até o
-    alto (`topoDosVidros`), o teto é uma reta só de um ao outro, e a traseira começa no alto do vidro traseiro; as bordas do teto em
-    1390 ficam nas retas dos vidros, e os cantos da face central, nos altos deles. O padrão, `tres-faces`, é a ESPEC aprovada. */
-export function especDaFolha({ teto = 'tres-faces' } = {}) {
+/** A folha com o teto e o porta-malas dados (as escolhas `teto` e `portaMalas` da família). Nos planos, o para-brisa e o vidro traseiro
+    sobem pela reta deles até o alto (`topoDosVidros`), o teto é uma reta só de um ao outro, e a traseira começa no alto do vidro
+    traseiro; as bordas do teto em 1390 ficam nas retas dos vidros, e os cantos da face central, nos altos deles. No `sem-quebra`, a
+    tampa vai reta do pé do vidro traseiro à cauda, sem a `QUEBRA_DA_TAMPA`; no `tampa-no-pe`, o vidro traseiro desce pela reta dele até
+    o pé da estufa (`baseDaTampa`), e a tampa vai reta dali à cauda, na mesma altura. O padrão, `tres-faces` com a quebra, é a ESPEC
+    aprovada. */
+export function especDaFolha({ teto = 'tres-faces', portaMalas = 'com-quebra' } = {}) {
   if (!TETOS.includes(teto)) throw new Error(`lateral.prancha: teto ${JSON.stringify(teto)}; os que existem são ${TETOS.join(', ')}`);
-  if (teto === 'tres-faces') return ESPEC;
+  conferirPortaMalas(portaMalas, 'lateral.prancha');
+  const semQuebra = portaMalas !== 'com-quebra';
+  const base = baseDaTampa(portaMalas);
+  if (teto === 'tres-faces' && !semQuebra) return ESPEC;
+  const plano = teto !== 'tres-faces';
   const { paraBrisa: topoD, vidroTraseiro: topoT } = topoDosVidros(teto);
   const camadas = ESPEC.camadas.map((c) => {
-    if (c.nome === 'paraBrisa') return { ...c, pts: [P.basePB, topoD] };
-    if (c.nome === 'teto') return { ...c, pts: [topoD, topoT] };
-    if (c.nome === 'traseira') return { ...c, pts: [topoT, ...c.pts.slice(1)] };
+    if (c.nome === 'paraBrisa' && plano) return { ...c, pts: [P.basePB, topoD] };
+    if (c.nome === 'teto' && plano) return { ...c, pts: [topoD, topoT] };
+    if (c.nome === 'traseira') return { ...c, pts: [topoT, ...c.pts.slice(1).filter((q) => !(semQuebra && q === QUEBRA_DA_TAMPA)).map((q) => (q === P.baseTampa ? base : q))] };
     return c;
   });
+  const naBase = (l) => (l.id === 'baseTampa' ? { ...l, em: base } : l);
+  if (!plano) return { ...ESPEC, subtitulo: `${ESPEC.subtitulo} Porta-malas: ${portaMalas}.`, camadas, landmarks: ESPEC.landmarks.map(naBase) };
   const trocas = {
     bordaDoTetoDianteira: { sobre: 'paraBrisa' },
     frenteDaFaceCentral: { em: topoD },
     trasDaFaceCentral: { em: topoT },
     bordaDoTetoTraseira: { sobre: 'traseira' },
   };
-  const landmarks = ESPEC.landmarks.map((l) => (trocas[l.id] ? { ...l, ...trocas[l.id] } : l));
+  const landmarks = ESPEC.landmarks.map((l) => (trocas[l.id] ? { ...l, ...trocas[l.id] } : l)).map(naBase);
   const notas = ESPEC.legenda.notas.map((n) => (n.startsWith('Teto em três faces') ? `Teto plano em ${M.altura}, de z ${Math.round(topoT[0])} a ${Math.round(topoD[0])}: o para-brisa e o vidro traseiro sobem pela reta deles até o alto; para-brisa a ${M.inclinacaoDoParaBrisa}° do chão.` : n));
-  return { ...ESPEC, subtitulo: `${ESPEC.subtitulo} Teto: ${teto}.`, camadas, landmarks, legenda: { ...ESPEC.legenda, notas } };
+  return { ...ESPEC, subtitulo: `${ESPEC.subtitulo} Teto: ${teto}.${semQuebra ? ` Porta-malas: ${portaMalas}.` : ''}`, camadas, landmarks, legenda: { ...ESPEC.legenda, notas } };
 }
 
 /* A folha gravada ao lado é a da peça: a do teto que a TABELA da receita escolhe. */
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const { TABELA } = await import('../receita.js');
-  const { svg, relatorio, desenho } = prancha(especDaFolha({ teto: TABELA.teto }));
+  const { svg, relatorio, desenho } = prancha(especDaFolha({ teto: TABELA.teto, portaMalas: TABELA.portaMalas }));
   const exame = examinarDesenho(desenho);
   console.log(imprimirRelatorio(relatorio));
   console.log(`  colisões do desenho: ${exame.colisoes.length}, avisos: ${exame.avisos.length}`);

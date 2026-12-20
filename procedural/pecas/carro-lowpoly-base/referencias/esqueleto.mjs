@@ -173,12 +173,11 @@ export function meiaSilhuetaDeFrente(ombro = 'duplo', teto = 'tres-faces') {
     baixo à direita do desenho (x < 0): a borda de fora da face da rampa (a estufa de frente, com o chanfro) deslocada
     `MOLDURA_DA_JANELA` para dentro na perpendicular, no plano da rampa, e as bordas de cima e de baixo a uma moldura do alto e do pé,
     na rampa. `zNaRampa(y)` dá o z de cada ponto, para a vista de cima. */
-export function vidroComMoldura(nome, { ombro = 'duplo', teto = 'plano' } = {}) {
+export function vidroComMoldura(nome, { ombro = 'duplo', teto = 'plano', portaMalas = 'com-quebra' } = {}) {
   if (teto === 'tres-faces') throw new Error('vidroComMoldura: o tres-faces não tem moldura; o vidro é VIDROS');
-  const v = VIDROS[nome];
-  const pe = nome === 'paraBrisa' ? P.basePB : P.baseTampa;
+  const pe = nome === 'paraBrisa' ? P.basePB : baseDaTampa(portaMalas);
   const alto = topoDosVidros(teto)[nome];
-  const yPe = v.yDe;
+  const yPe = pe[1];
   const k = Math.hypot(alto[0] - pe[0], alto[1] - pe[1]) / (alto[1] - yPe);
   const sTopo = (alto[1] - yPe) * k - MOLDURA_DA_JANELA;
   const sBaixo = MOLDURA_DA_JANELA;
@@ -224,6 +223,29 @@ export const VIDROS = {
 /* z de um y sobre a reta do para-brisa e do vidro traseiro */
 export const zNoParaBrisa = (y) => P.basePB[0] + ((P.bordaDoTetoDianteira[0] - P.basePB[0]) * (y - P.basePB[1])) / (P.bordaDoTetoDianteira[1] - P.basePB[1]);
 export const zNoVidroTraseiro = (y) => P.baseTampa[0] + ((P.bordaDoTetoTraseira[0] - P.baseTampa[0]) * (y - P.baseTampa[1])) / (P.bordaDoTetoTraseira[1] - P.baseTampa[1]);
+
+/* O porta-malas é a escolha `portaMalas` da família carro-lowpoly, e cada folha que ele muda o recebe como opção declarada
+   (`especDaFolha({ portaMalas })`), com o carro de base, `com-quebra`, no padrão: no `sem-quebra`, a lateral perde a faceta entre o
+   vidro traseiro e a tampa (`QUEBRA_DA_TAMPA` da folha lateral); no `tampa-no-pe`, o vidro traseiro desce pela reta dele até o pé da
+   estufa (y 905), e a tampa fica nessa altura até a cauda, sem a quebra, na lateral, na traseira e na de cima. As portas não mudam. */
+export const PORTAS_MALAS = Object.freeze(['com-quebra', 'sem-quebra', 'tampa-no-pe']);
+export const conferirPortaMalas = (portaMalas, folha) => {
+  if (!PORTAS_MALAS.includes(portaMalas)) throw new Error(`${folha}: portaMalas ${JSON.stringify(portaMalas)}; os que existem são ${PORTAS_MALAS.join(', ')}`);
+};
+/** O pé do vidro traseiro na lateral, em [z, y], com o porta-malas dado: `P.baseTampa`, ou, no `tampa-no-pe`, a reta do vidro na
+    altura do pé da estufa. */
+export function baseDaTampa(portaMalas = 'com-quebra') {
+  conferirPortaMalas(portaMalas, 'baseDaTampa');
+  return portaMalas === 'tampa-no-pe' ? [Number(zNoVidroTraseiro(ESTUFA.yPe).toFixed(1)), ESTUFA.yPe] : P.baseTampa;
+}
+/** O vidro traseiro do tres-faces de frente com o porta-malas dado: `VIDROS.vidroTraseiro`, ou, no `tampa-no-pe`, o pé dele descido pela
+    reta da borda até a altura do pé novo. */
+export function vidroTraseiroDoPortaMalas(portaMalas = 'com-quebra') {
+  const v = VIDROS.vidroTraseiro;
+  const yDe = baseDaTampa(portaMalas)[1];
+  if (yDe === v.yDe) return v;
+  return { ...v, yDe, xBase: Number((v.xBase + ((v.xBase - v.xTopo) * (v.yDe - yDe)) / (v.yAte - v.yDe)).toFixed(1)) };
+}
 
 /* O teto é a escolha `teto` da família carro-lowpoly, e cada folha que o desenha (a lateral, a frontal, a traseira e a superior) o
    recebe como opção declarada (`especDaFolha({ teto })`), com o carro de base, `tres-faces`, no padrão: o para-brisa e o vidro

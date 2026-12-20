@@ -14,7 +14,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { examinarDesenho, imprimirRelatorio, prancha } from '../../../../tools/modelar/prancha/prancha.mjs';
 import {
-  ESTUFA, M, OMBRO, OMBROS, TETOS, estufaDoOmbro, meiaSilhuetaDeFrente, topoDosVidros, vidroComMoldura, zNaRampa, atras, naFrente, P, PARACHOQUE, RESTRICOES, VIDROS, extensaoDoOmbroEmZ, meiaBitola, meiaLargura, mil, xOmbro, xPneuDentro, xPneuFora,
+  ESTUFA, M, OMBRO, OMBROS, TETOS, baseDaTampa, conferirPortaMalas, vidroTraseiroDoPortaMalas, estufaDoOmbro, meiaSilhuetaDeFrente, topoDosVidros, vidroComMoldura, zNaRampa, atras, naFrente, P, PARACHOQUE, RESTRICOES, VIDROS, extensaoDoOmbroEmZ, meiaBitola, meiaLargura, mil, xOmbro, xPneuDentro, xPneuFora,
   zD, zDoCantoDoParaChoque, zFrente, zNoParaBrisa, zNoVidroTraseiro, zT, zTras,
 } from './esqueleto.mjs';
 
@@ -62,10 +62,11 @@ const motivoOmbro = 'é a região reservada ao ombro do arco, que no motor passa
 
 /* a cintura, base da estufa, com o ombro da cintura dado: o pé da estufa (`estufaDoOmbro`); no reto, em que o pé fica na meia
    largura, no lado reto do contorno, ela entra 1 mm, como `dentro` */
-const cinturaDoOmbro = (ombro) => {
+const cinturaDoOmbro = (ombro, portaMalas = 'com-quebra') => {
   const { xCintura } = estufaDoOmbro(ombro);
   const x = xCintura === meiaLargura ? xCintura - 1 : xCintura;
-  return { vista: 'planta', classe: 'carater', nome: 'cintura', tipo: 'poli', fechado: true, pts: [[P.basePB[0], -x], [P.basePB[0], x], [P.baseTampa[0], x], [P.baseTampa[0], -x]] };
+  const [zTampa] = baseDaTampa(portaMalas);
+  return { vista: 'planta', classe: 'carater', nome: 'cintura', tipo: 'poli', fechado: true, pts: [[P.basePB[0], -x], [P.basePB[0], x], [zTampa, x], [zTampa, -x]] };
 };
 
 const ESCALA = 0.3;
@@ -183,7 +184,7 @@ export const ESPEC = {
    `plano-sem-chanfro`, a largura do alto, de coluna a coluna); o `chanfroDoTeto` de cada lado é a aresta entre o teto e o chanfro, e a
    face central sai, porque é o teto inteiro. Os vidros vêm de `vidroComMoldura`, com o z de cada ponto na reta do vidro. */
 const r1 = (v) => Math.round(v * 10) / 10;
-function camadasDoTetoPlano(ombro, teto) {
+function camadasDoTetoPlano(ombro, teto, portaMalas) {
   const { paraBrisa: [zTopoD], vidroTraseiro: [zTopoT] } = topoDosVidros(teto);
   const [zd, zt] = [r1(zTopoD), r1(zTopoT)];
   const xAlto = r1(meiaSilhuetaDeFrente(ombro, teto).estufa.at(-1)[0]);
@@ -191,7 +192,7 @@ function camadasDoTetoPlano(ombro, teto) {
   const contornoDoTeto = teto === 'plano-sem-chanfro'
     ? [[zd, -xAlto], [zd, xAlto], [zt, xAlto], [zt, -xAlto]]
     : [[zd, -xAlto], [zd, xAlto], [zLateralD, xb], [zLateralT, xb], [zt, xAlto], [zt, -xAlto], [zLateralT, -xb], [zLateralD, -xb]];
-  const vidro = (nome) => vidroComMoldura(nome, { ombro, teto }).map(([x, y]) => [r1(zNaRampa(nome, y)), x]);
+  const vidro = (nome) => vidroComMoldura(nome, { ombro, teto, portaMalas }).map(([x, y]) => [r1(zNaRampa(nome, y)), x]);
   return {
     paraBrisa: { pts: vidro('paraBrisa') },
     vidroTraseiro: { pts: vidro('vidroTraseiro') },
@@ -209,25 +210,32 @@ const semSobre = ({ sobre, ...l }) => l;
 /** A folha com o ombro da cintura e o teto dados (as escolhas `ombro` e `teto` da família): a cintura no pé da estufa do ombro e, nos
     tetos planos, os vidros pela moldura e o teto de uma face (`camadasDoTetoPlano`); o resto igual. O padrão, `duplo` e `tres-faces`, é
     a ESPEC aprovada. */
-export function especDaFolha({ ombro = 'duplo', teto = 'tres-faces' } = {}) {
+export function especDaFolha({ ombro = 'duplo', teto = 'tres-faces', portaMalas = 'com-quebra' } = {}) {
   if (!OMBROS.includes(ombro)) throw new Error(`superior.prancha: ombro ${JSON.stringify(ombro)}; os que existem são ${OMBROS.join(', ')}`);
   if (!TETOS.includes(teto)) throw new Error(`superior.prancha: teto ${JSON.stringify(teto)}; os que existem são ${TETOS.join(', ')}`);
-  if (ombro === 'duplo' && teto === 'tres-faces') return ESPEC;
+  conferirPortaMalas(portaMalas, 'superior.prancha');
+  /* a quebra da tampa não se vê de cima: o sem-quebra é a folha do com-quebra; no tampa-no-pe, o vidro traseiro e a cintura vão ao pé novo */
+  const noPe = portaMalas === 'tampa-no-pe';
+  if (ombro === 'duplo' && teto === 'tres-faces' && !noPe) return ESPEC;
   const plano = teto !== 'tres-faces';
-  const doTeto = plano ? camadasDoTetoPlano(ombro, teto) : {};
-  const cintura = cinturaDoOmbro(ombro);
+  const v = vidroTraseiroDoPortaMalas(portaMalas);
+  const zDe = Math.round(zNaRampa('vidroTraseiro', v.yDe) * 10) / 10;
+  const doTeto = plano ? camadasDoTetoPlano(ombro, teto, portaMalas)
+    : noPe ? { vidroTraseiro: { pts: [[zDe, -v.xBase], [zDe, v.xBase], [zVTate, v.xTopo], [zVTate, -v.xTopo]] } } : {};
+  const cintura = cinturaDoOmbro(ombro, portaMalas);
   const camadas = ESPEC.camadas
     .map((c) => (c.nome === 'cintura' ? cintura : Object.hasOwn(doTeto, c.nome) ? (doTeto[c.nome] && { ...c, ...doTeto[c.nome] }) : c))
     .filter(Boolean);
-  const landmarks = plano ? ESPEC.landmarks.map((l) => (/^(bordaDoTeto|base)/.test(l.id) ? semSobre(l) : l)) : ESPEC.landmarks;
-  const subtitulo = `${ESPEC.subtitulo}${ombro === 'duplo' ? '' : ` Ombro da cintura: ${ombro}.`}${plano ? ` Teto: ${teto}.` : ''}`;
+  const naBase = (l) => (l.id === 'baseTampa' ? { ...l, em: [baseDaTampa(portaMalas)[0], 0] } : l);
+  const landmarks = (plano ? ESPEC.landmarks.map((l) => (/^(bordaDoTeto|base)/.test(l.id) ? semSobre(l) : l)) : ESPEC.landmarks).map(naBase);
+  const subtitulo = `${ESPEC.subtitulo}${ombro === 'duplo' ? '' : ` Ombro da cintura: ${ombro}.`}${plano ? ` Teto: ${teto}.` : ''}${noPe ? ` Porta-malas: ${portaMalas}.` : ''}`;
   return { ...ESPEC, subtitulo, camadas, landmarks };
 }
 
 /* A folha gravada ao lado é a da peça: a do ombro da cintura e do teto que a TABELA da receita escolhe. */
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const { TABELA } = await import('../receita.js');
-  const { svg, relatorio, desenho } = prancha(especDaFolha({ ombro: TABELA.ombro, teto: TABELA.teto }));
+  const { svg, relatorio, desenho } = prancha(especDaFolha({ ombro: TABELA.ombro, teto: TABELA.teto, portaMalas: TABELA.portaMalas }));
   const exame = examinarDesenho(desenho);
   console.log(imprimirRelatorio(relatorio));
   console.log(`  colisões do desenho: ${exame.colisoes.length}, avisos: ${exame.avisos.length}`);

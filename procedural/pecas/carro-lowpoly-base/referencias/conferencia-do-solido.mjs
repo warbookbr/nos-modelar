@@ -205,6 +205,76 @@ export function molduraEntre(janela, vao, yCintura) {
 
 const manifoldDe = (wasm, c) => new wasm.Manifold(new wasm.Mesh({ numProp: 3, vertProperties: Float32Array.from(c.vertices.flat()), triVerts: Uint32Array.from(c.triangulos.flat()) }));
 
+/* ------------------------------------------------------------ a lataria em volta dos vidros de rampa */
+const sub3 = (p, q) => [q[0] - p[0], q[1] - p[1], q[2] - p[2]];
+const cruz3 = (u, w) => [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
+const esc3 = (u, w) => u[0] * w[0] + u[1] * w[1] + u[2] * w[2];
+const unit3 = (u) => { const L = Math.hypot(...u); return u.map((v) => v / L); };
+const aoSegmento = (p, a, b) => {
+  const ab = sub3(a, b);
+  const t = Math.max(0, Math.min(1, esc3(sub3(a, p), ab) / esc3(ab, ab)));
+  return Math.hypot(...sub3([a[0] + t * ab[0], a[1] + t * ab[1], a[2] + t * ab[2]], p));
+};
+/** A borda de fora de um vidro de rampa (a face dele no plano da rampa), em segmentos [p, q] de [x, y, z]. */
+export function bordaDoVidroDeRampa(s, nome) {
+  const v = s.vidros[nome];
+  const E = s.esqueleto;
+  const [pe, alto] = nome === 'paraBrisa' ? [E.basePB, E.topoD] : [E.baseTampa, E.topoT];
+  let n = unit3(cruz3([1, 0, 0], unit3([0, alto[1] - pe[1], alto[0] - pe[0]])));
+  if (n[1] < 0) n = n.map((c) => -c);
+  const d = esc3(n, [0, pe[1], pe[0]]);
+  const conta = new Map();
+  for (const t of v.triangulos) {
+    const [a, b, c] = t.map((k) => v.vertices[k]);
+    if (esc3(unit3(cruz3(sub3(a, b), sub3(a, c))), n) < 0.9999 || Math.abs(esc3(n, a) - d) > 0.05) continue;
+    for (let k = 0; k < 3; k += 1) {
+      const chave = [t[k], t[(k + 1) % 3]].sort((x, y) => x - y).join(',');
+      conta.set(chave, (conta.get(chave) ?? 0) + 1);
+    }
+  }
+  return { yPe: pe[1], segmentos: [...conta].filter(([, c]) => c === 1).map(([k]) => k.split(',').map((i) => v.vertices[Number(i)])) };
+}
+
+/** A largura da lataria em volta de um vidro de rampa, em mm: a menor e a maior, sobre os pontos amostrados da borda de fora dele (do
+    lado esquerdo), da distância à aresta de dobra mais perto da carroceria, no todo e em cada lado (`lados.baixo`, `lados.lado` e
+    `lados.cima`). Com `semOPe`, a borda de baixo e as dobras na altura do pé ficam de fora (o vidro do tres-faces encosta no pé). */
+export function larguraDaLataria(s, nome, { semOPe = s.esqueleto.teto === 'tres-faces' } = {}) {
+  const { yPe, segmentos } = bordaDoVidroDeRampa(s, nome);
+  const ys = segmentos.flat().map((p) => p[1]);
+  const [yBaixo, yCima] = [Math.min(...ys), Math.max(...ys)];
+  const naBorda = (p) => segmentos.some(([a, b]) => aoSegmento(p, a, b) < 0.05);
+  const { vertices: V, triangulos: T, faces, faceDoTriangulo } = s.carroceria;
+  const daAresta = new Map();
+  T.forEach((t, i) => t.forEach((k, j) => daAresta.set(`${k},${t[(j + 1) % 3]}`, i)));
+  const normal = (t) => unit3(cruz3(sub3(V[t[0]], V[t[1]]), sub3(V[t[0]], V[t[2]])));
+  const doRecorte = (i) => faces[faceDoTriangulo[i]].nomes.some((x) => x.startsWith('recorte:'));
+  const dobras = [];
+  T.forEach((t, i) => t.forEach((a, j) => {
+    const b = t[(j + 1) % 3];
+    const o = daAresta.get(`${b},${a}`);
+    if (o === undefined || o < i || doRecorte(i) || doRecorte(o)) return;
+    if (esc3(normal(t), normal(T[o])) > Math.cos(Math.PI / 180)) return;
+    const [p, q] = [V[a], V[b]];
+    if ((semOPe && Math.max(p[1], q[1]) < yPe + 1) || (naBorda(p) && naBorda(q))) return;
+    dobras.push([p, q]);
+  }));
+  let [menor, maior] = [Infinity, -Infinity];
+  const lados = {};
+  const em = (a, b, y) => Math.abs(a[1] - y) < 0.5 && Math.abs(b[1] - y) < 0.5;
+  for (const [a, b] of segmentos) {
+    if (semOPe && em(a, b, yPe)) continue;
+    const lado = em(a, b, yBaixo) ? 'baixo' : em(a, b, yCima) ? 'cima' : 'lado';
+    for (let i = 0; i <= 40; i += 1) {
+      const p = a.map((c, e) => c + ((b[e] - c) * i) / 40);
+      if (p[0] < 0) continue;
+      const d = Math.min(...dobras.map(([u, w]) => aoSegmento(p, u, w)));
+      [menor, maior] = [Math.min(menor, d), Math.max(maior, d)];
+      lados[lado] = { menor: Math.min(lados[lado]?.menor ?? Infinity, d), maior: Math.max(lados[lado]?.maior ?? -Infinity, d) };
+    }
+  }
+  return { menor, maior, lados };
+}
+
 /* ------------------------------------------------------------ faces estreitas */
 /* A face da carroceria mais estreita que isto, em mm, é degrau: só fica se for trecho de contorno de uma folha (o chanfro da seção, a
    face da tampa) e estiver em cima dele na vista dela. A prateleira de 15 mm e a parede de 55 mm que a estufa de 760 deixava sobre o

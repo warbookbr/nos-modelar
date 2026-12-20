@@ -68,11 +68,11 @@
       },
       "paraBrisa": {
         "vista": "frontal",
-        "comprimento": 3619.78,
+        "comprimento": 3555.2,
         "retidao": 0.879,
         "concentracao": 0.08,
         "inversoes": 0,
-        "raioMin": 729
+        "raioMin": 722
       },
       "bordaDoNariz": {
         "vista": "frontal",
@@ -136,10 +136,6 @@
         "sobre": "estufa",
         "desvio": 0
       },
-      "basePB": {
-        "sobre": "paraBrisa",
-        "desvio": 0
-      },
       "cintura": {
         "sobre": "cintura",
         "desvio": 0
@@ -187,5 +183,12 @@
     }
   },
   "colisoes": [],
-  "avisos": []
+  "avisos": [
+    {
+      "tipo": "chamada cruza linha",
+      "a": "chamada de basePB",
+      "b": "paraBrisa",
+      "motivo": "a chamada só cruza a linha de nenhuma camada; mude o `rotuloEm` de basePB para onde o caminho até o ponto não passe por outra linha, ou encurte o nome com `rotulo`"
+    }
+  ]
 }

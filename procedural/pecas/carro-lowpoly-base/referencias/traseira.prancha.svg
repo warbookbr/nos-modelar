@@ -28,7 +28,7 @@
 <path class="contorno" d="M 130.5 508.5 L 120 477 L 120 336 L 135 304.5"/>
 <path class="contorno" d="M 135 304.5 L 177.45 150 L 557.55 150 L 600 304.5"/>
 <path class="contorno" d="M 600 304.5 L 615 336 L 615 477 L 604.5 508.5"/>
-<path class="vidro" d="M 580.8 279 L 154.2 279 L 187.47 157.88 L 547.53 157.88 L 580.8 279"/>
+<path class="vidro" d="M 578.63 271.12 L 156.37 271.12 L 187.47 157.88 L 547.53 157.88 L 578.63 271.12"/>
 <path class="painel" d="M 598.5 304.5 L 136.5 304.5"/>
 <path class="painel" d="M 598.5 333 L 136.5 333"/>
 <path class="painel" d="M 614.7 453 L 120.3 453 L 120.3 408 L 614.7 408 L 614.7 453"/>
@@ -55,8 +55,8 @@
 <text class="lmt" x="385.5" y="186" text-anchor="end">bordaDoTetoTraseira</text>
 <path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 367.5 159 L 367.5 178.4"/>
 <circle class="lm" cx="367.5" cy="279" r="2.6"/>
-<text class="lmt" x="385.5" y="258" text-anchor="end">baseTampa</text>
-<path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 367.5 279 L 367.5 259.9"/>
+<text class="lmt" x="457.5" y="291" text-anchor="end">baseTampa</text>
+<path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 367.5 279 L 407.91 283.4"/>
 <circle class="lm" cx="367.5" cy="304.5" r="2.6"/>
 <text class="lmt" x="385.5" y="321" text-anchor="end">cauda</text>
 <path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 367.5 304.5 L 367.5 313.4"/>

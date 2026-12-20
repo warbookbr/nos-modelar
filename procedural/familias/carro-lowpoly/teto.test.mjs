@@ -10,7 +10,7 @@
  * defeito: o teto que deixa a lataria afinar no canto do vidro, como o corte do canto do tres-faces, que passa pelo canto do vidro; a
  *   opção que abre a carroceria, põe vidro ou roda nela, deixa degrau ou sobe as faces finas; o tres-faces que deixa de ser o carro de
  *   base; a folha de uma opção que não desenha a sombra ou o vidro dela; e a restrição do corte que recusa o teto plano, que não tem corte
- * escopo: [procedural/familias/carro-lowpoly/contornos.js, procedural/familias/carro-lowpoly/camadas.js, procedural/familias/carro-lowpoly/vidros.js, procedural/familias/carro-lowpoly/familia.json, procedural/pecas/carro-lowpoly-base/referencias/esqueleto.mjs, procedural/pecas/carro-lowpoly-base/referencias/lateral.prancha.mjs, procedural/pecas/carro-lowpoly-base/referencias/frontal.prancha.mjs, procedural/pecas/carro-lowpoly-base/referencias/traseira.prancha.mjs, procedural/pecas/carro-lowpoly-base/referencias/superior.prancha.mjs]
+ * escopo: [procedural/familias/carro-lowpoly/contornos.js, procedural/familias/carro-lowpoly/camadas.js, procedural/familias/carro-lowpoly/vidros.js, procedural/familias/carro-lowpoly/familia.json, procedural/pecas/carro-lowpoly-base/referencias/esqueleto.mjs, procedural/pecas/carro-lowpoly-base/referencias/conferencia-do-solido.mjs, procedural/pecas/carro-lowpoly-base/referencias/lateral.prancha.mjs, procedural/pecas/carro-lowpoly-base/referencias/frontal.prancha.mjs, procedural/pecas/carro-lowpoly-base/referencias/traseira.prancha.mjs, procedural/pecas/carro-lowpoly-base/referencias/superior.prancha.mjs]
  * camada: rapido
  * teto: 12
  * origem: o teto como escolha do contrato, pedido pela pessoa ao marcar a lataria fina no canto de cima do para-brisa e a rampa do teto, 2026-12-20
@@ -19,7 +19,7 @@
 import { describe, expect, it } from 'vitest';
 import { LIMITES, amostrar, distanciaALinha, fidelidadeDasVistas, linhaDaCamada } from '../../../tools/modelar/prancha/prancha-contra-contornos.mjs';
 import { examinarDesenho, prancha } from '../../../tools/modelar/prancha/prancha.mjs';
-import { conferenciaDosVidros, degrausDe, facesEstreitas, referenciaDaFamilia, trechosDaFolha } from '../../pecas/carro-lowpoly-base/referencias/conferencia-do-solido.mjs';
+import { bordaDoVidroDeRampa, conferenciaDosVidros, degrausDe, facesEstreitas, larguraDaLataria, referenciaDaFamilia, trechosDaFolha } from '../../pecas/carro-lowpoly-base/referencias/conferencia-do-solido.mjs';
 import * as LATERAL from '../../pecas/carro-lowpoly-base/referencias/lateral.prancha.mjs';
 import * as FRONTAL from '../../pecas/carro-lowpoly-base/referencias/frontal.prancha.mjs';
 import * as TRASEIRA from '../../pecas/carro-lowpoly-base/referencias/traseira.prancha.mjs';
@@ -39,13 +39,7 @@ const FINAS_DO_BASE = 13;
 
 const sub = (p, q) => [q[0] - p[0], q[1] - p[1], q[2] - p[2]];
 const cruz = (u, w) => [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
-const esc = (u, w) => u[0] * w[0] + u[1] * w[1] + u[2] * w[2];
 const unit = (u) => { const L = Math.hypot(...u); return u.map((v) => v / L); };
-const aoSegmento = (p, a, b) => {
-  const ab = sub(a, b);
-  const t = Math.max(0, Math.min(1, esc(sub(a, p), ab) / esc(ab, ab)));
-  return Math.hypot(...sub([a[0] + t * ab[0], a[1] + t * ab[1], a[2] + t * ab[2]], p));
-};
 const volume = ({ vertices, triangulos }) => Math.abs(triangulos.reduce((s, [a, b, c]) => {
   const [p, q, r] = [vertices[a], vertices[b], vertices[c]];
   return s + (p[0] * (q[1] * r[2] - q[2] * r[1]) - p[1] * (q[0] * r[2] - q[2] * r[0]) + p[2] * (q[0] * r[1] - q[1] * r[0])) / 6;
@@ -56,26 +50,6 @@ const finos = ({ vertices, triangulos }) => triangulos.filter((t) => {
   return Math.hypot(...cruz(sub(a, b), sub(a, c))) / 2 / (L * L) < LIMITE_DE_FACE_FINA;
 }).length;
 
-/** A borda de fora de um vidro de rampa (a face dele no plano da rampa), em segmentos [p, q] de [x, y, z]. */
-function bordaDoVidro(s, nome) {
-  const v = s.vidros[nome];
-  const E = s.esqueleto;
-  const [pe, alto] = nome === 'paraBrisa' ? [E.basePB, E.topoD] : [E.baseTampa, E.topoT];
-  let n = unit(cruz([1, 0, 0], unit([0, alto[1] - pe[1], alto[0] - pe[0]])));
-  if (n[1] < 0) n = n.map((c) => -c);
-  const d = esc(n, [0, pe[1], pe[0]]);
-  const conta = new Map();
-  for (const t of v.triangulos) {
-    const [a, b, c] = t.map((k) => v.vertices[k]);
-    if (esc(unit(cruz(sub(a, b), sub(a, c))), n) < 0.9999 || Math.abs(esc(n, a) - d) > 0.05) continue;
-    for (let k = 0; k < 3; k += 1) {
-      const chave = [t[k], t[(k + 1) % 3]].sort((x, y) => x - y).join(',');
-      conta.set(chave, (conta.get(chave) ?? 0) + 1);
-    }
-  }
-  return { yPe: pe[1], segmentos: [...conta].filter(([, c]) => c === 1).map(([k]) => k.split(',').map((i) => v.vertices[Number(i)])) };
-}
-
 /** O para-brisa com a borda de baixo descida pela rampa até o pé, como era até a rodada 4: os vértices de baixo do vidro (a borda de
     baixo da face de fora e da de dentro) vão uma moldura rampa abaixo. Só para o defeito plantado. */
 function encostadoNoPe(s, v) {
@@ -83,46 +57,6 @@ function encostadoNoPe(s, v) {
   const u = unit([0, alto[1] - pe[1], alto[0] - pe[0]]);
   const yBaixo = pe[1] + p.molduraDaJanela * u[1];
   return { ...v, vertices: v.vertices.map((q) => (q[1] < yBaixo + 0.5 ? q.map((c, e) => c - p.molduraDaJanela * u[e]) : q)) };
-}
-
-/** A largura da lataria em volta de um vidro de rampa, em mm: a menor e a maior, sobre os pontos amostrados da borda de fora dele (do
-    lado esquerdo), da distância à aresta de dobra mais perto da carroceria, no todo e em cada lado (`lados.baixo`, `lados.lado` e
-    `lados.cima`). Com `semOPe`, a borda de baixo e as dobras na altura do pé ficam de fora (o vidro do tres-faces encosta no pé). */
-export function larguraDaLataria(s, nome, { semOPe = s.esqueleto.teto === 'tres-faces' } = {}) {
-  const { yPe, segmentos } = bordaDoVidro(s, nome);
-  const ys = segmentos.flat().map((p) => p[1]);
-  const [yBaixo, yCima] = [Math.min(...ys), Math.max(...ys)];
-  const naBorda = (p) => segmentos.some(([a, b]) => aoSegmento(p, a, b) < 0.05);
-  const { vertices: V, triangulos: T, faces, faceDoTriangulo } = s.carroceria;
-  const daAresta = new Map();
-  T.forEach((t, i) => t.forEach((k, j) => daAresta.set(`${k},${t[(j + 1) % 3]}`, i)));
-  const normal = (t) => unit(cruz(sub(V[t[0]], V[t[1]]), sub(V[t[0]], V[t[2]])));
-  const doRecorte = (i) => faces[faceDoTriangulo[i]].nomes.some((x) => x.startsWith('recorte:'));
-  const dobras = [];
-  T.forEach((t, i) => t.forEach((a, j) => {
-    const b = t[(j + 1) % 3];
-    const o = daAresta.get(`${b},${a}`);
-    if (o === undefined || o < i || doRecorte(i) || doRecorte(o)) return;
-    if (esc(normal(t), normal(T[o])) > Math.cos(Math.PI / 180)) return;
-    const [p, q] = [V[a], V[b]];
-    if ((semOPe && Math.max(p[1], q[1]) < yPe + 1) || (naBorda(p) && naBorda(q))) return;
-    dobras.push([p, q]);
-  }));
-  let [menor, maior] = [Infinity, -Infinity];
-  const lados = {};
-  const em = (a, b, y) => Math.abs(a[1] - y) < 0.5 && Math.abs(b[1] - y) < 0.5;
-  for (const [a, b] of segmentos) {
-    if (semOPe && em(a, b, yPe)) continue;
-    const lado = em(a, b, yBaixo) ? 'baixo' : em(a, b, yCima) ? 'cima' : 'lado';
-    for (let i = 0; i <= 40; i += 1) {
-      const p = a.map((c, e) => c + ((b[e] - c) * i) / 40);
-      if (p[0] < 0) continue;
-      const d = Math.min(...dobras.map(([u, w]) => aoSegmento(p, u, w)));
-      [menor, maior] = [Math.min(menor, d), Math.max(maior, d)];
-      lados[lado] = { menor: Math.min(lados[lado]?.menor ?? Infinity, d), maior: Math.max(lados[lado]?.maior ?? -Infinity, d) };
-    }
-  }
-  return { menor, maior, lados };
 }
 
 describe('o teto do carro low poly', () => {
@@ -224,7 +158,7 @@ describe('o teto do carro low poly', () => {
         /* o vidro de rampa da família, pela borda da face de fora, na vista da folha, contra a camada de vidro dela */
         for (const [vidro, camada] of vidros) {
           const eixos = { frente: [0, 1], planta: [0, 2] }[vista];
-          const borda = bordaDoVidro(s, vidro).segmentos.map((seg) => giro(seg.map((p) => [p[eixos[0]], p[eixos[1]]])));
+          const borda = bordaDoVidroDeRampa(s, vidro).segmentos.map((seg) => giro(seg.map((p) => [p[eixos[0]], p[eixos[1]]])));
           const linha = linhaDaCamada(espec.camadas.find((c) => c.nome === camada));
           const desvio = Math.max(...borda.flatMap((seg) => amostrar(seg).map((p) => distanciaALinha(p, linha))));
           expect(desvio, `${folha} ${teto} ${vidro}`).toBeLessThan(1);

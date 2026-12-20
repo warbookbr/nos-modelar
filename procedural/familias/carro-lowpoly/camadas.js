@@ -100,7 +100,8 @@ export function camadasDaFamilia(parametros) {
         frente: [arcoD.at(-1), ...linhaFrente, basePB],
         degrauDianteiro: [basePB, [basePB[0], yTopoDoCorpo]],
         cintura: [[basePB[0], yTopoDoCorpo], [baseTampa[0], yTopoDoCorpo]],
-        degrauTraseiro: [[baseTampa[0], yTopoDoCorpo], baseTampa],
+        /* com a tampa no pé da estufa (`portaMalas: 'tampa-no-pe'`), o pé do vidro traseiro fica na altura do alto do corpo, sem degrau */
+        ...(baseTampa[1] - yTopoDoCorpo > 1e-6 ? { degrauTraseiro: [[baseTampa[0], yTopoDoCorpo], baseTampa] } : {}),
         traseira: [baseTampa, ...linhaTraseira, arcoT[0]],
         arcoTraseiro: arcoT,
         soleira: [arcoT.at(-1), arcoD[0]],

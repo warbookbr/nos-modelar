@@ -68,19 +68,19 @@
       },
       "paraBrisa": {
         "vista": "planta",
-        "comprimento": 3873.46,
+        "comprimento": 3795.51,
         "retidao": 0.879,
         "concentracao": 0.08,
         "inversoes": 0,
-        "raioMin": 744
+        "raioMin": 734
       },
       "vidroTraseiro": {
         "vista": "planta",
-        "comprimento": 3574.96,
+        "comprimento": 3498.42,
         "retidao": 0.879,
         "concentracao": 0.08,
         "inversoes": 0,
-        "raioMin": 715
+        "raioMin": 706
       },
       "teto": {
         "vista": "planta",
@@ -232,16 +232,8 @@
         "sobre": "bordaDoNariz",
         "desvio": 0
       },
-      "basePB": {
-        "sobre": "paraBrisa",
-        "desvio": 0
-      },
       "pico": {
         "sobre": "linhaDeCentroDoTeto",
-        "desvio": 0
-      },
-      "baseTampa": {
-        "sobre": "vidroTraseiro",
         "desvio": 0
       }
     },

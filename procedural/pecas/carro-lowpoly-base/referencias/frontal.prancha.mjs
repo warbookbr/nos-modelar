@@ -13,7 +13,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { examinarDesenho, imprimirRelatorio, prancha } from '../../../../tools/modelar/prancha/prancha.mjs';
 import {
-  M, OMBROS, TETOS, meiaSilhuetaDeFrente, vidroComMoldura, P, PARACHOQUE, VIDROS, espelharX, xDaEstufaEm, meiaBitola, meiaLargura, mil, xPneuDentro, xPneuFora, zFrente, zTras,
+  M, OMBROS, TETOS, conferirPortaMalas, meiaSilhuetaDeFrente, vidroComMoldura, P, PARACHOQUE, VIDROS, espelharX, xDaEstufaEm, meiaBitola, meiaLargura, mil, xPneuDentro, xPneuFora, zFrente, zTras,
 } from './esqueleto.mjs';
 
 export { M };
@@ -121,7 +121,9 @@ const semSobre = ({ sobre, ...l }) => l;
 /** A folha com o ombro da cintura e o teto dados (as escolhas `ombro` e `teto` da família): a silhueta de frente e a cintura trocadas
     pelo ombro e pelo teto (sem o chanfro, a estufa sobe reta ao alto), e o para-brisa, nos tetos planos, pela moldura
     (`vidroComMoldura`); o resto igual. O padrão, `duplo` e `tres-faces`, é a ESPEC aprovada. */
-export function especDaFolha({ ombro = 'duplo', teto = 'tres-faces' } = {}) {
+export function especDaFolha({ ombro = 'duplo', teto = 'tres-faces', portaMalas = 'com-quebra' } = {}) {
+  /* o porta-malas não muda a frontal: a tampa fica abaixo do capô e da estufa, e o vidro traseiro não se desenha de frente */
+  conferirPortaMalas(portaMalas, 'frontal.prancha');
   if (!OMBROS.includes(ombro)) throw new Error(`frontal.prancha: ombro ${JSON.stringify(ombro)}; os que existem são ${OMBROS.join(', ')}`);
   if (!TETOS.includes(teto)) throw new Error(`frontal.prancha: teto ${JSON.stringify(teto)}; os que existem são ${TETOS.join(', ')}`);
   if (ombro === 'duplo' && teto === 'tres-faces') return ESPEC;
@@ -129,6 +131,8 @@ export function especDaFolha({ ombro = 'duplo', teto = 'tres-faces' } = {}) {
   const plano = teto !== 'tres-faces';
   if (plano) trocas.paraBrisa = { ...ESPEC.camadas.find((c) => c.nome === 'paraBrisa'), pts: vidroComMoldura('paraBrisa', { ombro, teto }) };
   const subtitulo = `${ESPEC.subtitulo}${ombro === 'duplo' ? '' : ` Ombro da cintura: ${ombro}.`}${plano ? ` Teto: ${teto}.` : ''}`;
+  /* nos planos, o pé do para-brisa fica uma moldura abaixo do vidro, e a faixa de 25 mm entre a cintura e o vidro não cabe o nome: a
+     chamada cruza a borda de baixo do vidro, um aviso do exame do desenho */
   const landmarks = plano ? ESPEC.landmarks.map((l) => (l.id === 'bordaDoTetoDianteira' || l.id === 'basePB' ? semSobre(l) : l)) : ESPEC.landmarks;
   return { ...ESPEC, subtitulo, camadas: ESPEC.camadas.map((c) => trocas[c.nome] ?? c), landmarks };
 }
@@ -136,7 +140,7 @@ export function especDaFolha({ ombro = 'duplo', teto = 'tres-faces' } = {}) {
 /* A folha gravada ao lado é a da peça: a do ombro da cintura e do teto que a TABELA da receita escolhe. */
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const { TABELA } = await import('../receita.js');
-  const { svg, relatorio, desenho } = prancha(especDaFolha({ ombro: TABELA.ombro, teto: TABELA.teto }));
+  const { svg, relatorio, desenho } = prancha(especDaFolha({ ombro: TABELA.ombro, teto: TABELA.teto, portaMalas: TABELA.portaMalas }));
   const exame = examinarDesenho(desenho);
   console.log(imprimirRelatorio(relatorio));
   console.log(`  colisões do desenho: ${exame.colisoes.length}, avisos: ${exame.avisos.length}`);

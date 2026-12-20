@@ -34,7 +34,20 @@ export const ESCOLHAS = Object.freeze({
   ombro: Object.freeze(['duplo', 'simples', 'reto']),
   /* o teto, no comprimento e no canto com o para-brisa e o vidro traseiro (`TETOS`) */
   teto: Object.freeze(['tres-faces', 'plano', 'plano-sem-chanfro']),
+  /* o porta-malas, na lateral e na seção acima do pé da estufa (`PORTA_MALAS`) */
+  portaMalas: Object.freeze(['com-quebra', 'sem-quebra', 'tampa-no-pe']),
 });
+
+/* As formas do porta-malas, a escolha `portaMalas`, pedidas para a pessoa comparar na rodada 4 (2026-12-20). No carro de base a tampa
+   sobe acima do pé da estufa (990 no pé do vidro traseiro, 962 na quebra e 906 na cauda, contra o pé em 905), e acima do pé o corpo de
+   baixo tem a seção da estufa: a lateral do porta-malas segue a inclinação da cabine, uma cunha no tom da estufa.
+   - `com-quebra`, o carro de base: a tampa desce do pé do vidro traseiro numa faceta curta (`quebraDaTampa`) antes do plano dela.
+   - `sem-quebra`: sem a faceta, a tampa vai reta do pé do vidro traseiro à cauda; a cunha fica.
+   - `tampa-no-pe`: o vidro traseiro desce pela reta dele até a altura do pé da estufa, e a tampa fica nela até a cauda, sem a quebra:
+     nada do porta-malas passa do pé, e a lateral dele não tem a inclinação da cabine.
+   A seção do corpo de baixo a prumo acima do pé (`lateral-a-prumo`, o ensaio de 2026-12-20) ficou de fora: os degraus no pé das colunas
+   (6 a 23 mm) e a faixa a prumo (21 a 36 mm) são faces estreitas que nenhuma folha pede, em todos os perfis (TENTATIVAS.md). */
+export const PORTA_MALAS = ESCOLHAS.portaMalas;
 
 /* As formas do teto, a escolha `teto`. A borda do teto é sempre a altura `altura - picoDoTeto`, de onde a ficha mede o vão do teto
    (`comprimentoDoTeto`) e de onde as janelas laterais saem; o que muda é o que sobe dela ao alto:
@@ -84,7 +97,7 @@ const TRASEIRA = Object.freeze({
     /* a altura do pé do vidro traseiro, que nenhum parâmetro dá: da cintura à borda do teto */
     baseTampa: ['yCintura', 'yBordaDoTeto', 0.166667],
     linha: [
-      { z: ['zBaseTampa', 'zTras', 0.064935], y: ['yCauda', 'yBaseTampa', 0.670588] },
+      { nome: 'quebraDaTampa', z: ['zBaseTampa', 'zTras', 0.064935], y: ['yCauda', 'yBaseTampa', 0.670588] },
       { nome: 'cauda', z: ['zT', 'zTras', 0.876471], y: 'yCauda' },
       { z: ['zT', 'zTras', 0.924706], y: ['chao', 'yCauda', 0.895028] },
       { z: ['zT', 'zTras', 0.924706], y: ['chao', 'yCauda', 0.618785] },
@@ -368,11 +381,21 @@ export function esqueletoDaFamilia(parametros) {
      188, abaixo do fundo em 217, a 29,43 mm). No carro de base, todos ficam acima, e nada muda */
   const noFundo = ([z, y]) => [z, Math.max(y, A.ySoleira)];
   const linhaFrente = FRENTE.linha.map((q) => noFundo(ponto(A, q)));
-  const linhaTraseira = traseira.linha.map((q) => noFundo(ponto(A, q)));
   const peDaFrente = Math.max(coordenada(A, FRENTE.pe), A.ySoleira);
   const peDeTras = Math.max(coordenada(A, traseira.pe), A.ySoleira);
   const ombro = p.ombro ?? ESCOLHAS.ombro[0];
   const corpo = SECAO.corpoDeBaixo[ombro].map((q) => ponto(A, q));
+  /* o porta-malas: sem a quebra, a tampa vai reta do pé do vidro traseiro à cauda; com a tampa no pé, o vidro traseiro desce pela reta
+     dele até a altura do pé da estufa, e a tampa fica nela, do pé do vidro à cauda (nenhum ponto da traseira passa do pé). O vão das
+     portas segue lendo o pé do vidro de antes, nas âncoras, e as portas não mudam */
+  const portaMalas = p.portaMalas ?? ESCOLHAS.portaMalas[0];
+  const yPeDaEstufa = corpo.at(-1)[1];
+  const tampaNoPe = portaMalas === 'tampa-no-pe' && A.yBaseTampa > yPeDaEstufa;
+  const formaDaTraseira = portaMalas === 'com-quebra' ? traseira : { ...traseira, linha: traseira.linha.filter((q) => q.nome !== 'quebraDaTampa') };
+  const linhaTraseira = formaDaTraseira.linha.map((q) => noFundo(ponto(A, q))).map(([z, y]) => [z, tampaNoPe ? Math.min(y, yPeDaEstufa) : y]);
+  const baseTampa = tampaNoPe
+    ? [A.zBaseTampa - ((A.yBaseTampa - yPeDaEstufa) * (zBordaT - A.zBaseTampa)) / (A.yBordaDoTeto - A.yBaseTampa), yPeDaEstufa]
+    : [A.zBaseTampa, A.yBaseTampa];
   const secaoDaEstufa = [corpo.at(-1), ...SECAO.estufa.map((q) => ponto(A, q))];
   /* sem o chanfro, a face lateral da estufa sobe pela reta do pé à borda lateral até o alto */
   const [peDaEstufa, bordaLateral] = secaoDaEstufa;
@@ -413,7 +436,7 @@ export function esqueletoDaFamilia(parametros) {
     p,
     A,
     basePB: [A.zBasePB, A.yBasePB],
-    baseTampa: [A.zBaseTampa, A.yBaseTampa],
+    baseTampa,
     bordaD: [zBordaD, A.yBordaDoTeto],
     bordaT: [zBordaT, A.yBordaDoTeto],
     /* o teto escolhido e o alto do para-brisa e do vidro traseiro, onde a rampa deles encontra o teto: a borda do teto, no de três
@@ -431,7 +454,7 @@ export function esqueletoDaFamilia(parametros) {
     linhaFrente,
     linhaTraseira,
     daFrente: nomeados(FRENTE, linhaFrente),
-    deTras: nomeados(traseira, linhaTraseira),
+    deTras: nomeados(formaDaTraseira, linhaTraseira),
     pontaDianteira: ponto(A, FRENTE.pontos.pontaDianteira),
     pontaTraseira: ponto(A, traseira.pontos.pontaTraseira),
     /* seção de frente, meio lado: o corpo de baixo da soleira à cintura e a estufa, que começa no último ponto dele: o pé, a borda
@@ -441,6 +464,8 @@ export function esqueletoDaFamilia(parametros) {
     bordaLateral,
     /* a altura em que a camada da estufa fecha embaixo, por dentro do corpo de baixo */
     yFundoDaEstufa: coordenada(A, SECAO.fundoDaEstufa[ombro]),
+    /* o porta-malas escolhido */
+    portaMalas,
     /* a borda dos vidros de frente e de trás na seção, do pé à borda do teto */
     vidros: SECAO.vidros.map((q) => ponto(A, q)),
     /* na lateral, o vão das portas acima da cintura (a borda de fora delas) e as janelas, `molduraDaJanela` para dentro */
@@ -534,7 +559,7 @@ export function contornosDaFamilia(parametros) {
       bordaDoTetoDianteira: [bordaD[0], 0],
       pico: [zPico, 0],
       bordaDoTetoTraseira: [bordaT[0], 0],
-      baseTampa: [A.zBaseTampa, 0],
+      baseTampa: [E.baseTampa[0], 0],
       centroDaRodaDianteira: [A.zD, A.meiaBitola],
       centroDaRodaTraseira: [A.zT, A.meiaBitola],
     },

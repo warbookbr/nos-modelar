@@ -68,11 +68,11 @@
       },
       "vidroTraseiro": {
         "vista": "traseira",
-        "comprimento": 3459.54,
+        "comprimento": 3390.59,
         "retidao": 0.879,
         "concentracao": 0.08,
         "inversoes": 0,
-        "raioMin": 711
+        "raioMin": 704
       },
       "bordaDaCauda": {
         "vista": "traseira",
@@ -134,10 +134,6 @@
     "porLandmark": {
       "pico": {
         "sobre": "estufa",
-        "desvio": 0
-      },
-      "baseTampa": {
-        "sobre": "vidroTraseiro",
         "desvio": 0
       },
       "cauda": {

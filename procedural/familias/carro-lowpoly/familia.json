@@ -251,6 +251,15 @@
         "plano-sem-chanfro"
       ],
       "padrao": "tres-faces"
+    },
+    "portaMalas": {
+      "tipo": "escolha",
+      "opcoes": [
+        "com-quebra",
+        "sem-quebra",
+        "tampa-no-pe"
+      ],
+      "padrao": "com-quebra"
     }
   },
   "restricoes": [

@@ -8,7 +8,8 @@
  * A cadeia: a TABELA diz o perfil do contrato da família (o carro de base é o perfil `base`, e as medidas dele são os padrões do
  * contrato, em milímetro e em razão); `derivar` chama a família, que recusa valor fora da faixa ou restrição violada; `gerarPassos`
  * expande a chamada e dá material a cada parte. `VARIANTES` são os cinco perfis declarados no contrato, para a pessoa ver o que a
- * família consegue ser, e `GRUPOS_DE_VARIANTES` junta a eles as três opções do ombro da cintura e as três do teto.
+ * família consegue ser, e `GRUPOS_DE_VARIANTES` junta a eles as três opções do ombro da cintura, as três do teto e as três do
+ * porta-malas.
  *
  * A operação `carroLowpoly` vem da família e está também no registro de operações da receita comum (`REGISTRO_DA_RECEITA`), que
  * soma as operações das famílias: a bancada, as variantes, o `descrever` e a `guarda:acervo` executam a receita sem registro próprio. */
@@ -18,8 +19,9 @@ import { expandirChamadasDeComposicao } from '../../nucleo/composicoes.js';
 
 /* `ombro` é a escolha do ombro da cintura da família. O padrão da família é o `duplo`; o carro de base é o `simples`, escolhido pela
    pessoa ao ver as três opções (ALINHAMENTO.md, 2026-12-20). `teto` é a escolha do teto. O padrão da família é o `tres-faces`; o
-   carro de base é o `plano-sem-chanfro`, escolhido pela pessoa ao ver as três opções (ALINHAMENTO.md, 2026-12-20). */
-export const TABELA = { perfil: 'base', ombro: 'simples', teto: 'plano-sem-chanfro' };
+   carro de base é o `plano-sem-chanfro`, escolhido pela pessoa ao ver as três opções (ALINHAMENTO.md, 2026-12-20). `portaMalas` é a
+   escolha do porta-malas, no padrão da família (`com-quebra`), à espera da escolha da pessoa entre as três do grupo `traseira`. */
+export const TABELA = { perfil: 'base', ombro: 'simples', teto: 'plano-sem-chanfro', portaMalas: 'com-quebra' };
 
 let registro = null;
 const familias = () => { registro ??= criarRegistroDeFamilias(); return registro; };
@@ -83,6 +85,13 @@ export const GRUPOS_DE_VARIANTES = {
     { nome: 'tres-faces', nota: 'o padrão da família: vidros até 1390, rampas de 311 mm à face central em 1420 e o canto cortado; a lataria afina a zero no canto do vidro', tabela: { teto: 'tres-faces' } },
     { nome: 'plano', nota: 'vidros até o alto (1420) e o teto numa face só, com o chanfro lateral e sem corte; lataria de 40 mm em volta dos vidros', tabela: { teto: 'plano' } },
     { nome: 'plano-sem-chanfro', nota: 'o carro de base: o teto plano sem o chanfro lateral: a estufa sobe reta até o alto; lataria de 40 mm em volta dos vidros', tabela: { teto: 'plano-sem-chanfro' } },
+  ],
+  /* as três opções do porta-malas (a escolha `portaMalas` da família), com o ombro e o teto da TABELA: a tampa acima do pé da estufa, com
+     a quebra entre o vidro traseiro e ela e a lateral na inclinação da cabine (o carro de hoje), sem a quebra, ou no pé da estufa */
+  traseira: [
+    { nome: 'com-quebra', nota: 'o carro de hoje: faceta de 29° entre o vidro traseiro (990) e a tampa, que desce a 906 na cauda; acima do pé da estufa (905), a lateral do porta-malas tem a inclinação da cabine', tabela: { portaMalas: 'com-quebra' } },
+    { nome: 'sem-quebra', nota: 'sem a faceta: a tampa vai reta do pé do vidro traseiro (990) à cauda (906); a lateral acima do pé fica', tabela: { portaMalas: 'sem-quebra' } },
+    { nome: 'tampa-no-pe', nota: 'o vidro traseiro desce pela reta dele até o pé da estufa (905), 98 mm mais para trás, e a tampa fica plana nessa altura até a cauda: nada do porta-malas acima do pé', tabela: { portaMalas: 'tampa-no-pe' } },
   ],
 };
 
