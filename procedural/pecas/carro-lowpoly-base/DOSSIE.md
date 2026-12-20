@@ -77,6 +77,7 @@ Passos da receita: 30. Operações por parte, lidas do grafo dos passos (uma ope
 | 2 | 2026-12-19 | passou | 632 | 0.07 (cache: recomeçou do passo 0 de 28) | 8 | 1 | sem decisão gravada |
 | 3 | 2026-12-20 | passou | 750 | 0.07 (cache: recomeçou do passo 0 de 30) | 8 | 2 | sem decisão gravada |
 | 4 | 2026-12-20 | passou | 720 | 0.07 (cache: recomeçou do passo 0 de 30) | 6 | 4 | sem decisão gravada |
+| 5 | 2026-12-20 | passou | 718 | 0.11 (cache: recomeçou do passo 0 de 30) | 8 | 1 | sem decisão gravada |
 
 Faces é o total de faces da malha. Segundos da guarda é o tempo da guarda do acervo na rodada, a primeira execução da receita na medição, e não o custo da receita: depende do cache por passo, que o registro mostra quando o gravou (recomeçou do passo n de total: com n acima de zero o cache estava quente e o tempo é só dos passos que mudaram; zero, a receita executou inteira); a rodada sem a nota do cache não diz o estado dele, e as rodadas sem o número são anteriores à gravação e não foram reescritas.
 
@@ -86,15 +87,13 @@ Atrito e nota de passagem de cada rodada, condensados (o texto inteiro está na 
 - rodada 2: nota: O ombro da cintura em chanfro duplo e a borda saliente de 10 mm do para-brisa e do vidro traseiro na vista lateral ficam para a decisão seguinte; lin… | atrito: a diferença de 15 mm do pé da estufa entre as folhas frontal e superior passou pela tolerância de 12 mm por c…; a parada da superfície do lado dos vidros dependia da coluna recuada e deixou 253 mil mm³ em comum até ser co…
 - rodada 3: nota: O ombro da cintura em chanfro duplo e o teto de oito lados na folha de cima estão com a pessoa; linhas de porta, faróis e grade entram como camada de… | atrito: a régua das lascas mede triângulos e a nota de uma face comprida dependia da triangulação da união, até a tro…; a sobreposição do pacote alinhava as vistas frontal e lateral pelo centro porque a caixa do desenho deixava a…
 - rodada 4: nota: Moldura de baixo dos vidros de rampa, a quebra da tampa e a cunha da estufa sobre o porta-malas vêm a seguir; frestas de porta entram na camada de de… | atrito: o critério do teto e a descrição dos vidros passavam de 240 caracteres e a normalização do PLANO recusou, uma…
+- rodada 5: nota: Retorno do para-choque no flanco, linhas de porta e soleira, faróis e grade entram na camada de detalhes. | atrito: as variantes do vidro traseiro na isométrica e na direita não mostravam a diferença, que só aparece de trás e…
 
-Defeitos da rodada 4, a última com veredito:
+Defeitos da rodada 5, a última com veredito:
 
-- `carroceria`, ausencia (faltando): frestas das portas, do pe da janela a soleira
-- `carroceria`, superficie (segmentado): aresta do ombro no trecho do porta-malas e do pe das janelas
-- `carroceria`, superficie (segmentado): pe do vidro traseiro, entre o vidro e a tampa do porta-malas
-- `vidros`, comprimento (maior): borda de baixo do para-brisa
+- `carroceria`, comprimento (menor): pontas laterais dos para-choques dianteiro e traseiro, onde viram para o flanco
 
-Observação do crítico: Silhueta, teto plano, vidros e rodas batem com as pranchas; os desvios estao nas bordas de baixo dos vidros e na faixa do ombro. Nenhuma vista mostra eixo nem apoio do corpo sobre as rodas.
+Observação do crítico: Silhueta, estufa, vidros e rodas batem com as três pranchas a ~1 px; o desenho lateral tem linhas de porta e soleira que o modelo não tem, e a forma prometida não pede.
 
 A pasta não tem `decisoes-da-pessoa.json`: o julgamento da pessoa sobre as rodadas anteriores não está gravado como decisão.
 
