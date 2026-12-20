@@ -68,6 +68,7 @@ Passos da receita: 30. Operações por parte, lidas do grafo dos passos (uma ope
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 2026-12-19 | passou | 592 | 0.07 (cache: recomeçou do passo 14 de 14) | 8 | 1 | sem decisão gravada |
 | 2 | 2026-12-19 | passou | 632 | 0.07 (cache: recomeçou do passo 0 de 28) | 8 | 1 | sem decisão gravada |
+| 3 | 2026-12-20 | passou | 750 | 0.07 (cache: recomeçou do passo 0 de 30) | 8 | 2 | sem decisão gravada |
 
 Faces é o total de faces da malha. Segundos da guarda é o tempo da guarda do acervo na rodada, a primeira execução da receita na medição, e não o custo da receita: depende do cache por passo, que o registro mostra quando o gravou (recomeçou do passo n de total: com n acima de zero o cache estava quente e o tempo é só dos passos que mudaram; zero, a receita executou inteira); a rodada sem a nota do cache não diz o estado dele, e as rodadas sem o número são anteriores à gravação e não foram reescritas.
 
@@ -75,12 +76,14 @@ Atrito e nota de passagem de cada rodada, condensados (o texto inteiro está na 
 
 - rodada 1: nota: Vidros laterais, coluna B e linhas de porta da prancha ainda não são construídos; entram como camada de vidros e detalhes. | atrito: a bancada não conhecia a operação trazida pela família até o registro da receita passar a somá-la; o pacote do crítico tomou a imagem lateral pelo lado oposto e a imagem gerada por IA como alvo até a receita…
 - rodada 2: nota: O ombro da cintura em chanfro duplo e a borda saliente de 10 mm do para-brisa e do vidro traseiro na vista lateral ficam para a decisão seguinte; lin… | atrito: a diferença de 15 mm do pé da estufa entre as folhas frontal e superior passou pela tolerância de 12 mm por c…; a parada da superfície do lado dos vidros dependia da coluna recuada e deixou 253 mil mm³ em comum até ser co…
+- rodada 3: nota: O ombro da cintura em chanfro duplo e o teto de oito lados na folha de cima estão com a pessoa; linhas de porta, faróis e grade entram como camada de… | atrito: a régua das lascas mede triângulos e a nota de uma face comprida dependia da triangulação da união, até a tro…; a sobreposição do pacote alinhava as vistas frontal e lateral pelo centro porque a caixa do desenho deixava a…
 
-Defeitos da rodada 2, a última com veredito:
+Defeitos da rodada 3, a última com veredito:
 
-- `carroceria`, comprimento (menor): raio dos arcos dianteiro e traseiro, borda de cima e laterais do arco
+- `carroceria`, superficie (segmentado): linha de baixo na borda de trás do arco traseiro, onde a soleira encontra o balanço traseiro
+- `carroceria`, superficie (segmentado): pé da coluna C, onde o vidro traseiro encontra a tampa do porta-malas
 
-Observação do crítico: Lateral, superior e frontal coincidem com a prancha; a faixa dos vidros laterais na superior do desenho contradiz a frontal do desenho e ficou fora dos defeitos; as legendas da sobreposta saem cortadas.
+Observação do crítico: Silhueta coincide com a prancha nas vistas lateral, superior e frontal; sobram desníveis finos na linha de baixo e no pé da coluna C, sem defeito estrutural.
 
 A pasta não tem `decisoes-da-pessoa.json`: o julgamento da pessoa sobre as rodadas anteriores não está gravado como decisão.
 

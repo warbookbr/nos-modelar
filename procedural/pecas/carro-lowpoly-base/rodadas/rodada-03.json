@@ -1,0 +1,212 @@
+{
+  "formato": "mecanifica.rodada-de-modelagem",
+  "versao": 1,
+  "peca": "carro-lowpoly-base",
+  "numero": 3,
+  "medidas": {
+    "passou": true,
+    "relatorio": "descrever (veredito), guarda:acervo, guarda:referencial, promessas medidas: ok",
+    "faces": 750,
+    "segundos": 0.07,
+    "cachePorPasso": {
+      "recomecouDoPasso": 0,
+      "total": 30
+    }
+  },
+  "veredito": {
+    "formato": "mecanifica.veredito-de-forma",
+    "versao": 1,
+    "alvo": "procedural/pecas/carro-lowpoly-base/referencias/lateral.prancha.svg",
+    "nota": 8,
+    "defeitos": [
+      {
+        "parte": "carroceria",
+        "tipo": "superficie",
+        "onde": "linha de baixo na borda de trás do arco traseiro, onde a soleira encontra o balanço traseiro",
+        "sentido": "segmentado",
+        "evidencia": "direita/esquerda: soleira em y843 px e balanço traseiro em 829 px, degrau de ~60 mm; traseira: faixa preta y985-1022 entre as caixas de roda. Na prancha lateral a linha de baixo parece contínua (<=25 mm)"
+      },
+      {
+        "parte": "carroceria",
+        "tipo": "superficie",
+        "onde": "pé da coluna C, onde o vidro traseiro encontra a tampa do porta-malas",
+        "sentido": "segmentado",
+        "evidencia": "direita (866,655)->(878,662) e esquerda (233,655)->(221,662): faceta extra de ~50 mm; a prancha lateral passa do vidro à tampa em um vértice só"
+      }
+    ],
+    "observacao": "Silhueta coincide com a prancha nas vistas lateral, superior e frontal; sobram desníveis finos na linha de baixo e no pé da coluna C, sem defeito estrutural."
+  },
+  "partes": [
+    {
+      "nome": "carroceria",
+      "confere": true,
+      "observacao": "recorte rente para os seis vidros, bolsão escuro próprio, arco medido de lado contra a folha, pé do arco na soleira, troca de diagonais na união; 486 triângulos, 13 faces finas"
+    },
+    {
+      "nome": "rodas",
+      "confere": true,
+      "observacao": "quatro prismas de 12 lados, sem mudança"
+    },
+    {
+      "nome": "vidros",
+      "confere": true,
+      "observacao": "para-brisa e vidro traseiro de coluna a coluna, rentes à face da estufa; janelas rentes com a borda de baixo no pé da estufa, a 4,78 mm da folha"
+    }
+  ],
+  "atrito": [
+    "a régua das lascas mede triângulos e a nota de uma face comprida dependia da triangulação da união, até a troca de diagonais na família",
+    "a sobreposição do pacote alinhava as vistas frontal e lateral pelo centro porque a caixa do desenho deixava as rodas de fora, e o crítico mediu o arco errado por isso"
+  ],
+  "notaDePassagem": "O ombro da cintura em chanfro duplo e o teto de oito lados na folha de cima estão com a pessoa; linhas de porta, faróis e grade entram como camada de detalhes.",
+  "receita": {
+    "sha256": "sha256:83f9934157d52882a81cc49e1fb839d931cbd2f63b817a227fca9faa06a063fc",
+    "fontes": "sha256:83f9934157d52882a81cc49e1fb839d931cbd2f63b817a227fca9faa06a063fc",
+    "diferenca": {
+      "primeira": false,
+      "removidas": 7,
+      "acrescentadas": 17,
+      "linhas": [
+        {
+          "tipo": "-",
+          "linha": 4,
+          "texto": " * uma interseção das vistas, as quatro rodas de `ladosDoPneu` lados e os seis vidros em placa sobre a estufa, pela operação própria"
+        },
+        {
+          "tipo": "+",
+          "linha": 4,
+          "texto": " * uma interseção das vistas, as quatro rodas de `ladosDoPneu` lados e os seis vidros rentes à face da estufa, pela operação própria"
+        },
+        {
+          "tipo": "+",
+          "linha": 16,
+          "texto": "import { bolsoesDaCarroceria } from '../../../familias/carro-lowpoly/index.js';"
+        },
+        {
+          "tipo": "+",
+          "linha": 32,
+          "texto": "  bolsao: { tipo: 'liso', cor: '#141416' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 39,
+          "texto": "/* O bolsão de cada roda (o teto, a parede do fundo e o fundo da caixa de roda, que a família seleciona por `bolsoesDaCarroceria`) sai"
+        },
+        {
+          "tipo": "+",
+          "linha": 40,
+          "texto": "   da lataria e vai a um escuro próprio, mais escuro que o pneu (#141416, o mesmo de outras receitas do acervo): de lado, a parede do"
+        },
+        {
+          "tipo": "+",
+          "linha": 41,
+          "texto": "   fundo olhava para o mesmo lado da lataria, com a mesma cor, e o arco não se lia (rodada 2, 2026-12-19); com o material do pneu,"
+        },
+        {
+          "tipo": "+",
+          "linha": 42,
+          "texto": "   o bolsão e o pneu não se separavam de lado. */"
+        },
+        {
+          "tipo": "+",
+          "linha": 43,
+          "texto": "export const MATERIAL_DOS_BOLSOES = 'bolsao';"
+        },
+        {
+          "tipo": "+",
+          "linha": 44,
+          "texto": ""
+        },
+        {
+          "tipo": "-",
+          "linha": 38,
+          "texto": "  const { passos: daFamilia } = expandirChamadasDeComposicao(familias().registroComposicoes, [derivar(t)]);"
+        },
+        {
+          "tipo": "+",
+          "linha": 46,
+          "texto": "  const chamada = derivar(t);"
+        },
+        {
+          "tipo": "+",
+          "linha": 47,
+          "texto": "  const { passos: daFamilia } = expandirChamadasDeComposicao(familias().registroComposicoes, [chamada]);"
+        },
+        {
+          "tipo": "+",
+          "linha": 48,
+          "texto": "  const bolsoes = bolsoesDaCarroceria(chamada.argumentos).map(({ sel }) => ['material', { usa: MATERIAL_DOS_BOLSOES, sel }]);"
+        },
+        {
+          "tipo": "-",
+          "linha": 44,
+          "texto": "    return [passo, ['material', { usa, sel: argumentos.sel }]];"
+        },
+        {
+          "tipo": "+",
+          "linha": 54,
+          "texto": "    return [passo, ['material', { usa, sel: argumentos.sel }], ...(argumentos.nome === 'carroceria' ? bolsoes : [])];"
+        },
+        {
+          "tipo": "-",
+          "linha": 85,
+          "texto": "      { nome: 'vidros', forma: 'janelas laterais dianteira e traseira de cada lado, com a coluna B de 80 mm entre elas e a moldura de 40 mm até o vão das portas, para-brisa e vidro traseiro ocupando a rampa inteira; placas de 10 mm, azul claro, sobre a estufa', tecnica: 'família carro-lowpoly, técnica placa: janela no lado (vão das portas menos molduraDaJanela) com tira de 10 mm da seção da estufa; para-brisa e vidro traseiro, tira de 10 mm da reta do vidro com o trapézio da seção dos vidros' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 95,
+          "texto": "      { nome: 'vidros', forma: 'janelas laterais dianteira e traseira de cada lado, com a coluna B de 80 mm entre elas e a moldura de 40 mm até o vão das portas, para-brisa e vidro traseiro ocupando a rampa inteira; azul claro, rentes à face da estufa, sem saliência', tecnica: 'família carro-lowpoly, técnica rebaixado rente: a carroceria perde o recorte de 10 mm de cada vidro, e o vidro o enche com a face de fora no plano da estufa; janelas pelo vão das portas menos molduraDaJanela' },"
+        },
+        {
+          "tipo": "-",
+          "linha": 95,
+          "texto": "  /* Sem `contatos` de roda: a roda fica dentro do arco e da caixa de roda com folga, e a família não declara o par. Os vidros, em"
+        },
+        {
+          "tipo": "-",
+          "linha": 96,
+          "texto": "     placa, encostam na estufa por fora. */"
+        },
+        {
+          "tipo": "+",
+          "linha": 105,
+          "texto": "  /* Sem `contatos` de roda: a roda fica dentro do arco e da caixa de roda com folga, e a família não declara o par. Os vidros, rentes,"
+        },
+        {
+          "tipo": "+",
+          "linha": 106,
+          "texto": "     enchem o recorte deles na estufa. */"
+        },
+        {
+          "tipo": "-",
+          "linha": 98,
+          "texto": "    { par: ['vidros', 'carroceria'], motivo: 'cada vidro é uma placa de 10 mm com a face de baixo na face da estufa (o vidro lateral da seção, o para-brisa ou o vidro traseiro), sem volume comum com ela' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 108,
+          "texto": "    { par: ['vidros', 'carroceria'], motivo: 'cada vidro, de 10 mm, enche o recorte dele na estufa, com a face de fora no plano da face da estufa (o vidro lateral da seção, o para-brisa ou o vidro traseiro), encostado no fundo e nas paredes do recorte, sem volume comum com ela' },"
+        }
+      ],
+      "cortada": false
+    }
+  },
+  "registradaEm": "2026-12-20T00:43:17.639Z",
+  "facesFinas": {
+    "total": 13,
+    "porParte": {
+      "carroceria": 13
+    }
+  },
+  "impressaoDasPartes": {
+    "malhas": {
+      "carroceria": "f89873b97c698c1e8fcf446873b478fea65d8f1464f67a264bbf318a6713653a",
+      "rodas": "93f23f7af413cb0f1c1d62185c9eb4796f3143e897931d36eb8f89b53fc72db7",
+      "vidros": "27228f19034e51fe79662bd0d63cd916b0d635b03465b99f11149d189eca580f"
+    },
+    "promessas": {
+      "carroceria": "d18a3f8e3a18bb8d7fc1d170fcd114179304bd1f97653620d695e41ee7bd3b65",
+      "rodas": "9c9f2f551d05bd58e83f97ba0c4a7fa62a137a2c7cd1a2f61937b0d944059455",
+      "vidros": "69adf42c4b707d23c3dd9f5635393f8c65608787ad414264c51f6f0e1d7fcd0a"
+    }
+  }
+}

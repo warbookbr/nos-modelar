@@ -2397,7 +2397,7 @@
 
 ## procedural/pecas/carro-lowpoly-base/rodadas/
 
-- `receita-02.js` — carro-lowpoly-base — o sedã compacto de três volumes em low poly, genérico e sem marca, gerado pela família `carro-lowpoly`.
+- `receita-03.js` — carro-lowpoly-base — o sedã compacto de três volumes em low poly, genérico e sem marca, gerado pela família `carro-lowpoly`.
 
 ## procedural/pecas/carro-perua/
 
