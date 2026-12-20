@@ -30,6 +30,10 @@ Gerado por `npm run dossie -- carro-lowpoly-base` do que já está gravado; não
     - A camada de vidros sai da família pelos parâmetros, e a técnica se escolhe por medida entre `placa` (o vidro sobre a fa… | ensaio: `procedural/familias/carro-lowpoly/vidros.js` (cada vidro uma interseção de `solidoPelasVistas`: nas janelas, o contorn… | resultado: as janelas da família ficam a 0,22 mm das da folha lateral, com a coluna B de 80 mm e a moldura de 40,0 a 40,0 mm nas quatro (gate 40 ± 2).… | destino: ficou a placa, com 10 mm; o rebaixado fica em `vidros.js` c…
     - As cinco pendências da camada de vidros: a seção do miolo limitada pela face da placa, a janela traseira com três moldu… | ensaio: `menorXDasCadeias` (`procedural/familias/carro-lowpoly/contornos.js`), a borda do menor x entre a reta dos vidros e a f… | resultado: afunilamento 0: o miolo passava 61,03 mm da face da placa no padrão (67,16 no baixo) e a janela tinha 1,46 milhão de mm³ dentro dele; agora… | destino: ficaram o limite, a restrição e o teste das sondas; a borda…
     - O pé da estufa em 775 na família e na folha de cima, como na frontal, tira a prateleira da cintura, e a coluna da estuf… | ensaio: `ESTUFA.xCintura` em `procedural/pecas/carro-lowpoly-base/referencias/esqueleto.mjs` de 760 para 775 e a planta da estu… | resultado: 712 triângulos com vidros e rodas passam a 632 (carroceria 416 para 368, vidros 120 para 88, rodas 176); a camada da estufa fecha com 60 tr… | destino: ficou; o teto da folha superior mudou na folha aprovada (os…
+    - O arco de 735 mm e 30 mm sobre o pneu que o crítico leu na rodada 2 é do sólido, e a folha desenha o arco em 790 a 800 | ensaio: o arco que a vista de lado mostra (a borda entre o bolsão da roda e a lataria voltada para a folha) contra o trecho do… | resultado: o sólido não diverge: 4,71 e 4,44 mm do trecho, largura de 717,9 e 719,1 mm contra 719,8 e 719,9 na folha, alto em y 670,4 e 669,2 contra 6… | destino: ficou a medida, no teste da família; o perfil baixo volta a…
+    - O arco não se lê de lado porque a parede do fundo do bolsão olha para o mesmo lado da lataria e tem a cor dela | ensaio: a família diz as faces do bolsão (teto, parede do fundo e fundo da caixa, pelo centro a até o raio do arco mais 1 mm do… | resultado: 152 das 368 faces da carroceria no escuro, iguais às faces de nome do bolsão no carro de base e nos cinco perfis, e a face mais perto fora… | destino: ficou; a cor do bolsão diferente da do pneu pediria cor nov…
+    - A sobreposição do pacote do crítico sai pelo centro porque a caixa do desenho vem só do contorno da carroceria (v 225 a… | ensaio: a caixa do desenho passa a sair do que a folha desenha, o contorno e todo elemento com classe que a rasterização mantém… | resultado: 62 testes passam; na fixture, a caixa do contorno recusa com 80 mm embaixo e a do desenho alinha pelas coordenadas, com cobertura acima de… | destino: ficou
+    - O para-brisa, o vidro traseiro e as quatro janelas rentes à face da estufa, pelo rebaixado de recuo zero, tiram a linha… | ensaio: `RECUO` 0 e `TECNICA_DO_VIDRO` `rebaixado` em `procedural/familias/carro-lowpoly/vidros.js` (o recorte de 10 mm que o v… | resultado: sombra das folhas sem e com vidro igual: lateral 0,9974 e pior trecho 4,71 mm, frontal 0,9995 e 0,26, superior 0,9999 e 0,52; com a placa,… | destino: ficou o vidro rente nos seis, o bolsão próprio e o pé preso…
 
 ## O alvo
 
@@ -39,7 +43,7 @@ Gerado por `npm run dossie -- carro-lowpoly-base` do que já está gravado; não
 - Partes do plano:
   - `carroceria`: corpo de baixo com capô, porta-malas e arcos redondos sem lábio, unido à estufa com para-brisa a 38 graus, teto de três faces e vidro traseiro. Técnica declarada: família carro-lowpoly, operação carroLowpoly: duas camadas, cada uma interseção das vistas lateral, superior e frontal, unidas
   - `rodas`: quatro pneus poligonais de 12 lados, de 620 mm, iguais nos dois eixos, tocando o chão dentro dos arcos. Técnica declarada: família carro-lowpoly, operação carroLowpoly: prisma de ladosDoPneu lados nos centros do esqueleto
-  - `vidros`: janelas laterais dianteira e traseira de cada lado, com a coluna B de 80 mm entre elas e a moldura de 40 mm até o vão das portas, para-brisa e vidro traseiro ocupando a rampa inteira; placas de 10 mm, azul claro, sobre…. Técnica declarada: família carro-lowpoly, técnica placa: janela no lado (vão das portas menos molduraDaJanela) com tira de 10 mm da seção da estufa; para-brisa e vidro traseiro, tira de 10 mm da reta do vidro com o trapézio da seção dos vidros
+  - `vidros`: janelas laterais dianteira e traseira de cada lado, com a coluna B de 80 mm entre elas e a moldura de 40 mm até o vão das portas, para-brisa e vidro traseiro ocupando a rampa inteira; azul claro, rentes à face da estufa…. Técnica declarada: família carro-lowpoly, técnica rebaixado rente: a carroceria perde o recorte de 10 mm de cada vidro, e o vidro o enche com a face de fora no plano da estufa; janelas pelo vão das portas menos molduraDaJanela
 - Critérios de reprovação:
   - A lateral perde a leitura dos três volumes: capô, cabine e porta-malas não se distinguem na silhueta.
   - O arco da roda aparece com lábio, ombro ou alargador no carro de base.
@@ -49,11 +53,11 @@ Gerado por `npm run dossie -- carro-lowpoly-base` do que já está gravado; não
 
 ### Operações
 
-Passos da receita: 28. Operações por parte, lidas do grafo dos passos (uma operação que serve a mais de uma parte aparece em todas):
+Passos da receita: 30. Operações por parte, lidas do grafo dos passos (uma operação que serve a mais de uma parte aparece em todas):
 
 | Parte | Operações (nome ×vezes) |
 | --- | --- |
-| `carroceria` | parte ×1, solido ×1 |
+| `carroceria` | parte ×1, material ×2, solido ×1 |
 | `rodas` | parte ×4, solido ×1 |
 | `vidros` | parte ×6, solido ×1 |
 
