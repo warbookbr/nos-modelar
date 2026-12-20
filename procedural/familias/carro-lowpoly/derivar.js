@@ -26,7 +26,7 @@ export function derivar(parametros) {
       const janela = E.janelas[vidro.includes('Dianteira') ? 'dianteira' : 'traseira'];
       sementes[sementeDoVidro(vidro)] = [-dir[0] * FORA, m(meio(janela, 1)), m(meio(janela, 0))];
     } else {
-      const [pe, alto] = vidro === 'paraBrisa' ? [E.basePB, E.bordaD] : [E.baseTampa, E.bordaT];
+      const [pe, alto] = vidro === 'paraBrisa' ? [E.basePB, E.topoD] : [E.baseTampa, E.topoT];
       sementes[sementeDoVidro(vidro)] = [0, FORA, m((pe[0] + alto[0]) / 2)];
     }
   }

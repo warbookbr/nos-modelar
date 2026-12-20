@@ -18,7 +18,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { examinarDesenho, imprimirRelatorio, prancha } from '../../../../tools/modelar/prancha/prancha.mjs';
 import {
-  AFASTAMENTO_DA_COLUNA_DIANTEIRA, JANELAS, M, MOLDURA_DA_JANELA, OMBRO, P, PORTAS, QUEBRA_DO_CAPO, R, PARACHOQUE, RESTRICOES, arco, atras, mil, naFrente, poligonoRegular, zD, zFrente, zT, zTras,
+  AFASTAMENTO_DA_COLUNA_DIANTEIRA, JANELAS, M, TETOS, topoDosVidros, MOLDURA_DA_JANELA, OMBRO, P, PORTAS, QUEBRA_DO_CAPO, R, PARACHOQUE, RESTRICOES, arco, atras, mil, naFrente, poligonoRegular, zD, zFrente, zT, zTras,
 } from './esqueleto.mjs';
 
 export { M };
@@ -179,8 +179,34 @@ export const ESPEC = {
   },
 };
 
+/** A folha com o teto dado (a escolha `teto` da família). Nos planos, o para-brisa e o vidro traseiro sobem pela reta deles até o
+    alto (`topoDosVidros`), o teto é uma reta só de um ao outro, e a traseira começa no alto do vidro traseiro; as bordas do teto em
+    1390 ficam nas retas dos vidros, e os cantos da face central, nos altos deles. O padrão, `tres-faces`, é a ESPEC aprovada. */
+export function especDaFolha({ teto = 'tres-faces' } = {}) {
+  if (!TETOS.includes(teto)) throw new Error(`lateral.prancha: teto ${JSON.stringify(teto)}; os que existem são ${TETOS.join(', ')}`);
+  if (teto === 'tres-faces') return ESPEC;
+  const { paraBrisa: topoD, vidroTraseiro: topoT } = topoDosVidros(teto);
+  const camadas = ESPEC.camadas.map((c) => {
+    if (c.nome === 'paraBrisa') return { ...c, pts: [P.basePB, topoD] };
+    if (c.nome === 'teto') return { ...c, pts: [topoD, topoT] };
+    if (c.nome === 'traseira') return { ...c, pts: [topoT, ...c.pts.slice(1)] };
+    return c;
+  });
+  const trocas = {
+    bordaDoTetoDianteira: { sobre: 'paraBrisa' },
+    frenteDaFaceCentral: { em: topoD },
+    trasDaFaceCentral: { em: topoT },
+    bordaDoTetoTraseira: { sobre: 'traseira' },
+  };
+  const landmarks = ESPEC.landmarks.map((l) => (trocas[l.id] ? { ...l, ...trocas[l.id] } : l));
+  const notas = ESPEC.legenda.notas.map((n) => (n.startsWith('Teto em três faces') ? `Teto plano em ${M.altura}, de z ${Math.round(topoT[0])} a ${Math.round(topoD[0])}: o para-brisa e o vidro traseiro sobem pela reta deles até o alto; para-brisa a ${M.inclinacaoDoParaBrisa}° do chão.` : n));
+  return { ...ESPEC, subtitulo: `${ESPEC.subtitulo} Teto: ${teto}.`, camadas, landmarks, legenda: { ...ESPEC.legenda, notas } };
+}
+
+/* A folha gravada ao lado é a da peça: a do teto que a TABELA da receita escolhe. */
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const { svg, relatorio, desenho } = prancha(ESPEC);
+  const { TABELA } = await import('../receita.js');
+  const { svg, relatorio, desenho } = prancha(especDaFolha({ teto: TABELA.teto }));
   const exame = examinarDesenho(desenho);
   console.log(imprimirRelatorio(relatorio));
   console.log(`  colisões do desenho: ${exame.colisoes.length}, avisos: ${exame.avisos.length}`);

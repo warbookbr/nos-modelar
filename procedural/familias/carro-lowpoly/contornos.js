@@ -32,7 +32,26 @@ export const ESCOLHAS = Object.freeze({
   perfilDaTraseira: Object.freeze(['tres-volumes']),
   /* o ombro da cintura na seção de frente, entre a lateral reta e o pé da estufa (`SECAO.corpoDeBaixo`) */
   ombro: Object.freeze(['duplo', 'simples', 'reto']),
+  /* o teto, no comprimento e no canto com o para-brisa e o vidro traseiro (`TETOS`) */
+  teto: Object.freeze(['tres-faces', 'plano', 'plano-sem-chanfro']),
 });
+
+/* As formas do teto, a escolha `teto`. A borda do teto é sempre a altura `altura - picoDoTeto`, de onde a ficha mede o vão do teto
+   (`comprimentoDoTeto`) e de onde as janelas laterais saem; o que muda é o que sobe dela ao alto:
+   - `tres-faces`, o carro de base de 2026-12-19: o para-brisa e o vidro traseiro sobem até a borda do teto, e o teto tem três faces
+     no comprimento, a central plana na altura do pico, de `faceCentralDoTeto` do vão, e duas rampas que descem dela às bordas dos
+     vidros; o chanfro lateral do teto vai da borda lateral ao alto, e cada canto é cortado pelo plano dos três pontos do canto
+     (`cortes` da estufa). O vidro vai de coluna a coluna, pela seção dos vidros (`SECAO.vidros`), e o plano do corte passa pelo canto
+     dele: a lataria entre o vidro e o corte afina a zero no canto.
+   - `plano`: o para-brisa e o vidro traseiro sobem pela mesma reta até o alto, e o teto é uma face só, plana, do alto de um ao alto
+     do outro, com o chanfro lateral; o canto do teto é o encontro de três faces (o vidro, o chanfro e o teto), sem corte.
+   - `plano-sem-chanfro`: o teto plano, e a face lateral da estufa sobe reta, pela reta do pé à borda lateral, até o alto.
+   Nos dois planos, o para-brisa e o vidro traseiro saem da face da rampa por deslocamento, como as janelas da porta: a borda de fora
+   da face (a face lateral, o chanfro e a borda de cima) deslocada `molduraDaJanela` mm para dentro, na perpendicular e no plano da
+   rampa; embaixo, o vidro encosta no pé (`vidros.js`). A lataria em volta do vidro fica com a mesma largura, sem afinar no canto.
+   O teto de rampas curtas (as três faces com a face central de 70 a 84% do vão) ficou de fora: o corte do canto deixava na rampa de trás
+   um vértice a 2 mm do canto do vidro, e as faces finas do carro de base passavam de 13 a 14 (TENTATIVAS.md, 2026-12-20). */
+export const TETOS = ESCOLHAS.teto;
 
 /* ------------------------------------------------------------ formas prontas, colhidas da prancha aprovada */
 /* Uma coordenada é o nome de uma âncora, ou [âncora de, âncora até, fração]. */
@@ -340,6 +359,8 @@ export function esqueletoDaFamilia(parametros) {
   const vaoDoTeto = p.comprimentoDoTeto * p.comprimento;
   const zBordaT = zBordaD - vaoDoTeto;
   const zPico = (zBordaD + zBordaT) / 2;
+  const teto = p.teto ?? ESCOLHAS.teto[0];
+  const plano = teto !== 'tres-faces';
   const meiaFace = (p.faceCentralDoTeto * vaoDoTeto) / 2;
   const nomeados = (forma, linha) => Object.fromEntries(forma.linha.map((q, i) => [q.nome, linha[i]]).filter(([nome]) => nome));
   /* a linha de baixo da frente e da traseira e o pé de cada arco não descem abaixo da soleira, o fundo do corpo na seção: abaixo dela
@@ -352,11 +373,17 @@ export function esqueletoDaFamilia(parametros) {
   const peDeTras = Math.max(coordenada(A, traseira.pe), A.ySoleira);
   const ombro = p.ombro ?? ESCOLHAS.ombro[0];
   const corpo = SECAO.corpoDeBaixo[ombro].map((q) => ponto(A, q));
-  const estufa = [corpo.at(-1), ...SECAO.estufa.map((q) => ponto(A, q))];
+  const secaoDaEstufa = [corpo.at(-1), ...SECAO.estufa.map((q) => ponto(A, q))];
+  /* sem o chanfro, a face lateral da estufa sobe pela reta do pé à borda lateral até o alto */
+  const [peDaEstufa, bordaLateral] = secaoDaEstufa;
+  const estufa = teto === 'plano-sem-chanfro'
+    ? [peDaEstufa, [peDaEstufa[0] + ((bordaLateral[0] - peDaEstufa[0]) * (A.altura - peDaEstufa[1])) / (bordaLateral[1] - peDaEstufa[1]), A.altura]]
+    : secaoDaEstufa;
   /* o vão das portas acima da cintura e as janelas laterais, em [z, y] */
   A.yAltoDaPorta = coordenada(A, VAO_DAS_PORTAS.altoDaPorta);
   const zB = coordenada(A, VAO_DAS_PORTAS.colunaB);
-  const yBordaLateral = estufa[1][1];
+  /* a altura da borda lateral da estufa, que o vão das portas lê, em todo teto (sem o chanfro ela não é vértice da estufa) */
+  const yBordaLateral = bordaLateral[1];
   /* a linha da coluna de referência do vão: do pé do vidro à borda do teto acima da borda lateral, e vertical abaixo do pé */
   const naColuna = ([zPe, yPe], zBorda) => (y) => (y <= yPe ? zPe : zPe + ((zBorda - zPe) * (y - yPe)) / (yBordaLateral - yPe));
   const colunaDianteira = naColuna([A.zBasePB, A.yBasePB], zBordaD);
@@ -389,9 +416,16 @@ export function esqueletoDaFamilia(parametros) {
     baseTampa: [A.zBaseTampa, A.yBaseTampa],
     bordaD: [zBordaD, A.yBordaDoTeto],
     bordaT: [zBordaT, A.yBordaDoTeto],
+    /* o teto escolhido e o alto do para-brisa e do vidro traseiro, onde a rampa deles encontra o teto: a borda do teto, no de três
+       faces, que tem o canto cortado; o alto, na reta do vidro, nos planos */
+    teto,
+    cortaCantos: !plano,
+    topoD: plano ? [zBordaD - (A.altura - A.yBordaDoTeto) * tanPB, A.altura] : [zBordaD, A.yBordaDoTeto],
+    topoT: plano ? [zBordaT + ((zBordaT - A.zBaseTampa) * (A.altura - A.yBordaDoTeto)) / (A.yBordaDoTeto - A.yBaseTampa), A.altura] : [zBordaT, A.yBordaDoTeto],
     pico: [zPico, A.altura],
-    frenteDaFaceCentral: [zPico + meiaFace, A.altura],
-    trasDaFaceCentral: [zPico - meiaFace, A.altura],
+    /* a face central do teto; no plano, o teto inteiro, do alto de um vidro ao do outro */
+    frenteDaFaceCentral: plano ? [zBordaD - (A.altura - A.yBordaDoTeto) * tanPB, A.altura] : [zPico + meiaFace, A.altura],
+    trasDaFaceCentral: plano ? [zBordaT + ((zBordaT - A.zBaseTampa) * (A.altura - A.yBordaDoTeto)) / (A.yBordaDoTeto - A.yBaseTampa), A.altura] : [zPico - meiaFace, A.altura],
     arcoD: arcoDaRoda(A.zD, A, A.ySoleira, peDaFrente, p.ladosDoArco),
     arcoT: arcoDaRoda(A.zT, A, peDeTras, A.ySoleira, p.ladosDoArco),
     linhaFrente,
@@ -400,9 +434,11 @@ export function esqueletoDaFamilia(parametros) {
     deTras: nomeados(traseira, linhaTraseira),
     pontaDianteira: ponto(A, FRENTE.pontos.pontaDianteira),
     pontaTraseira: ponto(A, traseira.pontos.pontaTraseira),
-    /* seção de frente, meio lado: o corpo de baixo da soleira à cintura e a estufa, que começa no último ponto dele */
+    /* seção de frente, meio lado: o corpo de baixo da soleira à cintura e a estufa, que começa no último ponto dele: o pé, a borda
+       lateral e o alto, ou, sem o chanfro, o pé e o alto */
     corpo,
     estufa,
+    bordaLateral,
     /* a altura em que a camada da estufa fecha embaixo, por dentro do corpo de baixo */
     yFundoDaEstufa: coordenada(A, SECAO.fundoDaEstufa[ombro]),
     /* a borda dos vidros de frente e de trás na seção, do pé à borda do teto */
@@ -419,23 +455,23 @@ export function esqueletoDaFamilia(parametros) {
        é o pé dela (o último ponto do corpo de baixo) e, com a estufa pouco afunilada, a borda lateral do teto; assim a planta nunca
        apara a seção. Era uma fração própria, colhida da folha de cima (760), 15 mm dentro do pé da seção (775), e a interseção
        resolvia a diferença com uma prateleira, uma parede e dois degraus na carroceria (2026-12-19) */
-    xCinturaDaEstufa: Math.max(estufa[0][0], estufa[1][0]),
+    xCinturaDaEstufa: Math.max(peDaEstufa[0], bordaLateral[0]),
   };
 }
 
 /* Os contornos das três vistas, com os nomes de trecho e de ponto das folhas do carro de base. */
 export function contornosDaFamilia(parametros) {
   const E = esqueletoDaFamilia(parametros);
-  const { A, basePB, baseTampa, bordaD, bordaT, arcoD, arcoT, linhaFrente, linhaTraseira, daFrente, deTras } = E;
+  const { A, basePB, baseTampa, bordaD, bordaT, topoD, topoT, arcoD, arcoT, linhaFrente, linhaTraseira, daFrente, deTras } = E;
   const [zPico] = E.pico;
 
   /* ---- lateral */
   const lateral = {
     trechos: {
       frente: [arcoD.at(-1), ...linhaFrente, basePB],
-      paraBrisa: [basePB, bordaD],
-      teto: [bordaD, E.frenteDaFaceCentral, E.trasDaFaceCentral, bordaT],
-      traseira: [bordaT, baseTampa, ...linhaTraseira, arcoT[0]],
+      paraBrisa: [basePB, topoD],
+      teto: E.cortaCantos ? [bordaD, E.frenteDaFaceCentral, E.trasDaFaceCentral, bordaT] : [topoD, topoT],
+      traseira: [topoT, baseTampa, ...linhaTraseira, arcoT[0]],
       arcoTraseiro: arcoT,
       soleira: [arcoT.at(-1), arcoD[0]],
       arcoDianteiro: arcoD,

@@ -225,10 +225,15 @@ export const REFERENCIA_DAS_FOLHAS = Object.freeze({ lateral: doContorno(LATERAL
 export function referenciaDaFamilia(s) {
   const C = contornosDaFamilia(s.esqueleto.p);
   const trechos = (vista) => Object.fromEntries(Object.entries(vista.trechos));
-  const { bordaD, bordaT, vidros: [, vAlto], estufa, frenteDaFaceCentral, trasDaFaceCentral } = s.esqueleto;
-  const alto = estufa[2];
-  const chanfro = (sx) => [[bordaD[0], sx * vAlto[0]], [frenteDaFaceCentral[0], sx * alto[0]], [trasDaFaceCentral[0], sx * alto[0]], [bordaT[0], sx * vAlto[0]]];
-  return { lateral: trechos(C.lateral), frontal: trechos(C.frontal), superior: { ...trechos(C.planta), chanfroDoTetoEsq: chanfro(1), chanfroDoTetoDir: chanfro(-1) } };
+  const { bordaD, bordaT, vidros: [, vAlto], estufa, frenteDaFaceCentral, trasDaFaceCentral, cortaCantos } = s.esqueleto;
+  /* o chanfro do teto, nos tetos que o têm (`estufa` com a borda lateral): do canto do vidro na borda do teto ao canto da face central,
+     com o corte do canto; no teto plano, a aresta dele com o teto, do alto do para-brisa ao do vidro traseiro */
+  const alto = estufa.at(-1);
+  const chanfro = (sx) => (cortaCantos
+    ? [[bordaD[0], sx * vAlto[0]], [frenteDaFaceCentral[0], sx * alto[0]], [trasDaFaceCentral[0], sx * alto[0]], [bordaT[0], sx * vAlto[0]]]
+    : [[frenteDaFaceCentral[0], sx * alto[0]], [trasDaFaceCentral[0], sx * alto[0]]]);
+  const chanfros = estufa.length > 2 ? { chanfroDoTetoEsq: chanfro(1), chanfroDoTetoDir: chanfro(-1) } : {};
+  return { lateral: trechos(C.lateral), frontal: trechos(C.frontal), superior: { ...trechos(C.planta), ...chanfros } };
 }
 /* a folha, a camada e a linha que o nome `camada:vista.trecho` nomeia na referência */
 function linhaDoNome(nome, referencia) {

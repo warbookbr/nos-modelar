@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 837,
+  "verificacoes": 838,
   "gates": 46,
-  "testes": 791,
-  "completas": 56,
+  "testes": 792,
+  "completas": 57,
   "pendentes": 781,
   "gatesPendentes": 0
  },
@@ -632,6 +632,31 @@
     "teto": "40",
     "origem": "os dois achados de extremo da camada de vidros do plano 2 do carro low poly, 2026-12-19",
     "prova": "procedural/familias/carro-lowpoly/sondas.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/teto.test",
+   "caminho": "procedural/familias/carro-lowpoly/teto.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "o teto que deixa a lataria afinar no canto do vidro, como o corte do canto do tres-faces, que passa pelo canto do vidro; a",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/contornos.js",
+     "procedural/familias/carro-lowpoly/camadas.js",
+     "procedural/familias/carro-lowpoly/vidros.js",
+     "procedural/familias/carro-lowpoly/familia.json",
+     "procedural/pecas/carro-lowpoly-base/referencias/esqueleto.mjs",
+     "procedural/pecas/carro-lowpoly-base/referencias/lateral.prancha.mjs",
+     "procedural/pecas/carro-lowpoly-base/referencias/frontal.prancha.mjs",
+     "procedural/pecas/carro-lowpoly-base/referencias/traseira.prancha.mjs",
+     "procedural/pecas/carro-lowpoly-base/referencias/superior.prancha.mjs"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "o teto como escolha do contrato, pedido pela pessoa ao marcar a lataria fina no canto de cima do para-brisa e a rampa do teto, 2026-12-20",
+    "prova": "procedural/familias/carro-lowpoly/teto.test.mjs"
    }
   },
   {

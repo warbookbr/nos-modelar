@@ -135,24 +135,30 @@ export function camadasDaFamilia(parametros) {
      saliente sobre as colunas, com paredes e dois degraus no canto do teto. */
   const yFundo = E.yFundoDaEstufa;
   const xC = E.xCinturaDaEstufa;
-  const alto = estufa[2];
-  const [pe, bordaLateral] = [naAltura(estufa[0], estufa[1], yFundo), estufa[1]];
+  /* a seção da estufa: o vidro lateral, o chanfro do teto e o teto; sem o chanfro (`plano-sem-chanfro`), o vidro lateral sobe ao alto */
+  const alto = estufa.at(-1);
+  const bordaLateral = estufa.length > 2 ? estufa[1] : null;
+  const pe = naAltura(estufa[0], estufa[1], yFundo);
+  const ladoEsq = bordaLateral
+    ? { vidroLateralEsq: [pe, bordaLateral], chanfroDoTetoEsq: [bordaLateral, alto] }
+    : { vidroLateralEsq: [pe, alto] };
+  const ladoDir = bordaLateral
+    ? { chanfroDoTetoDir: [[-alto[0], alto[1]], [-bordaLateral[0], bordaLateral[1]]], vidroLateralDir: [[-bordaLateral[0], bordaLateral[1]], [-pe[0], pe[1]]] }
+    : { vidroLateralDir: [[-alto[0], alto[1]], [-pe[0], pe[1]]] };
   const estufaDaCamada = {
     lado: {
       trechos: {
-        paraBrisa: [basePB, bordaD],
-        teto: [bordaD, E.frenteDaFaceCentral, E.trasDaFaceCentral, bordaT],
-        vidroTraseiro: [bordaT, baseTampa],
+        paraBrisa: [basePB, E.topoD],
+        teto: E.cortaCantos ? [bordaD, E.frenteDaFaceCentral, E.trasDaFaceCentral, bordaT] : [E.topoD, E.topoT],
+        vidroTraseiro: [E.topoT, baseTampa],
         fundo: [baseTampa, [baseTampa[0], yFundo], [basePB[0], yFundo], basePB],
       },
     },
     frente: {
       trechos: {
-        vidroLateralEsq: [pe, bordaLateral],
-        chanfroDoTetoEsq: [bordaLateral, alto],
+        ...ladoEsq,
         teto: [alto, [-alto[0], alto[1]]],
-        chanfroDoTetoDir: [[-alto[0], alto[1]], [-bordaLateral[0], bordaLateral[1]]],
-        vidroLateralDir: [[-bordaLateral[0], bordaLateral[1]], [-pe[0], pe[1]]],
+        ...ladoDir,
         fundo: [[-pe[0], pe[1]], pe],
       },
     },
@@ -164,7 +170,8 @@ export function camadasDaFamilia(parametros) {
         ladoDir: troca([[baseTampa[0], -xC], [basePB[0], -xC]]),
       },
     },
-    cortes: cantosDoTeto(E, bordaLateral, alto),
+    /* o canto do teto plano é o encontro do vidro, do chanfro e do teto, sem corte */
+    ...(E.cortaCantos ? { cortes: cantosDoTeto(E, bordaLateral, alto) } : {}),
   };
 
   /* ---- caixas de roda, uma por eixo: a parede a `folgaDaCaixa` da face de dentro do pneu, e o arco, de vértices empurrados

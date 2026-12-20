@@ -13,7 +13,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { examinarDesenho, imprimirRelatorio, prancha } from '../../../../tools/modelar/prancha/prancha.mjs';
 import {
-  M, OMBROS, meiaSilhuetaDeFrente, P, PARACHOQUE, VIDROS, espelharX, xDaEstufaEm, meiaBitola, meiaLargura, mil, xPneuDentro, xPneuFora, zFrente, zTras,
+  M, OMBROS, TETOS, meiaSilhuetaDeFrente, vidroComMoldura, P, PARACHOQUE, VIDROS, espelharX, xDaEstufaEm, meiaBitola, meiaLargura, mil, xPneuDentro, xPneuFora, zFrente, zTras,
 } from './esqueleto.mjs';
 
 export { M };
@@ -30,8 +30,8 @@ const motivoRoda = 'de frente o pneu aparece só abaixo da soleira, entre ela e 
 const espelhoInverso = (pts) => espelharX(pts).reverse();
 
 /* os trechos de contorno da silhueta de frente, com o ombro da cintura dado (`meiaSilhuetaDeFrente`) */
-function contornoDoOmbro(ombro) {
-  const S = meiaSilhuetaDeFrente(ombro);
+function contornoDoOmbro(ombro, teto = 'tres-faces') {
+  const S = meiaSilhuetaDeFrente(ombro, teto);
   return [
     { vista: 'frontal', contorno: true, nome: 'fundo', tipo: 'poli', pts: [[-S.corpoDeBaixo[0][0], ySol], S.corpoDeBaixo[0]], esperado: { inversoesMax: 0 } },
     { vista: 'frontal', contorno: true, nome: 'corpoDeBaixoEsq', tipo: 'poli', pts: S.corpoDeBaixo, esperado: { inversoesMax: 0 } },
@@ -116,19 +116,27 @@ export const ESPEC = {
   },
 };
 
-/** A folha com o ombro da cintura dado (a escolha `ombro` da família): a silhueta de frente e a cintura trocadas, o resto igual. O
-    padrão, `duplo`, é a ESPEC aprovada. */
-export function especDaFolha({ ombro = 'duplo' } = {}) {
+/* nos tetos planos, a borda do teto (1390) fica no meio do vidro de frente, sem linha que a carregue */
+const semSobre = ({ sobre, ...l }) => l;
+/** A folha com o ombro da cintura e o teto dados (as escolhas `ombro` e `teto` da família): a silhueta de frente e a cintura trocadas
+    pelo ombro e pelo teto (sem o chanfro, a estufa sobe reta ao alto), e o para-brisa, nos tetos planos, pela moldura
+    (`vidroComMoldura`); o resto igual. O padrão, `duplo` e `tres-faces`, é a ESPEC aprovada. */
+export function especDaFolha({ ombro = 'duplo', teto = 'tres-faces' } = {}) {
   if (!OMBROS.includes(ombro)) throw new Error(`frontal.prancha: ombro ${JSON.stringify(ombro)}; os que existem são ${OMBROS.join(', ')}`);
-  if (ombro === 'duplo') return ESPEC;
-  const trocas = Object.fromEntries([...contornoDoOmbro(ombro), cinturaDoOmbro(ombro)].map((c) => [c.nome, c]));
-  return { ...ESPEC, subtitulo: `${ESPEC.subtitulo} Ombro da cintura: ${ombro}.`, camadas: ESPEC.camadas.map((c) => trocas[c.nome] ?? c) };
+  if (!TETOS.includes(teto)) throw new Error(`frontal.prancha: teto ${JSON.stringify(teto)}; os que existem são ${TETOS.join(', ')}`);
+  if (ombro === 'duplo' && teto === 'tres-faces') return ESPEC;
+  const trocas = Object.fromEntries([...contornoDoOmbro(ombro, teto), cinturaDoOmbro(ombro)].map((c) => [c.nome, c]));
+  const plano = teto !== 'tres-faces';
+  if (plano) trocas.paraBrisa = { ...ESPEC.camadas.find((c) => c.nome === 'paraBrisa'), pts: vidroComMoldura('paraBrisa', { ombro, teto }) };
+  const subtitulo = `${ESPEC.subtitulo}${ombro === 'duplo' ? '' : ` Ombro da cintura: ${ombro}.`}${plano ? ` Teto: ${teto}.` : ''}`;
+  const landmarks = plano ? ESPEC.landmarks.map((l) => (l.id === 'bordaDoTetoDianteira' ? semSobre(l) : l)) : ESPEC.landmarks;
+  return { ...ESPEC, subtitulo, camadas: ESPEC.camadas.map((c) => trocas[c.nome] ?? c), landmarks };
 }
 
-/* A folha gravada ao lado é a da peça: a do ombro da cintura que a TABELA da receita escolhe. */
+/* A folha gravada ao lado é a da peça: a do ombro da cintura e do teto que a TABELA da receita escolhe. */
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const { TABELA } = await import('../receita.js');
-  const { svg, relatorio, desenho } = prancha(especDaFolha({ ombro: TABELA.ombro }));
+  const { svg, relatorio, desenho } = prancha(especDaFolha({ ombro: TABELA.ombro, teto: TABELA.teto }));
   const exame = examinarDesenho(desenho);
   console.log(imprimirRelatorio(relatorio));
   console.log(`  colisões do desenho: ${exame.colisoes.length}, avisos: ${exame.avisos.length}`);

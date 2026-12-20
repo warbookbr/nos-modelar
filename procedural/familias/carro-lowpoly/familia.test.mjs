@@ -80,7 +80,7 @@ describe('a família carro-lowpoly no registro', () => {
 });
 
 /* Para cada restrição que uma chamada alcança, um pedido que a viola: a recusa diz o valor que serve de cada parâmetro que ela
-   nomeia, e o carro com esse valor passa por ela. Quatro não são alcançáveis dentro das faixas, e o teste prova isso nos cantos das
+   nomeia, e o carro com esse valor passa por ela. Quatro não são alcançáveis dentro das faixas, e duas só onde outra já recusa (a do teto plano, com o teto plano), e o teste prova isso nos cantos das
    faixas dos parâmetros que elas citam (as contas são lineares em cada parâmetro, e o extremo de cada uma fica num canto). */
 describe('a recusa de cada restrição diz o valor que serve', () => {
   const VIOLACOES = {
@@ -97,10 +97,16 @@ describe('a recusa de cada restrição diz o valor que serve', () => {
   };
   /* sozinhas: nenhum canto das faixas as viola; dominada: onde ela é violada, outra restrição, de id anterior, já recusou */
   const SOZINHAS_INALCANCAVEIS = ['para-brisa-atras-do-nariz', 'pneu-dentro-da-lataria', 'soleira-abaixo-do-arco', 'teto-de-ao-menos-150'];
-  const DOMINADAS = { 'arcos-nao-se-tocam': ['arco-dianteiro-longe-da-frente', 'arco-traseiro-longe-da-traseira'] };
+  /* o teto plano curto demais só aparece com o vidro traseiro deitado, onde a janela traseira já saiu das colunas ou o pé do vidro
+     passou da cauda */
+  const DOMINADAS = {
+    'arcos-nao-se-tocam': ['arco-dianteiro-longe-da-frente', 'arco-traseiro-longe-da-traseira'],
+    'teto-plano-de-ao-menos-150': ['janela-traseira-entre-as-colunas', 'vidro-traseiro-antes-da-cauda'],
+  };
   const escolhas = Object.fromEntries(Object.entries(CONTRATO_LIDO.parametros).filter(([, p]) => p.tipo === 'escolha').map(([n, p]) => [n, p.opcoes]));
   const base = parametrosDoCarro({});
-  const cantos = (nomes) => nomes.reduce((feitos, nome) => feitos.flatMap((f) => [CONTRATO_LIDO.parametros[nome].minimo, CONTRATO_LIDO.parametros[nome].maximo].map((v) => ({ ...f, [nome]: v }))), [{ ...base }]);
+  /* os cantos partem do carro de base, com a primeira opção de cada escolha que o `quando` da restrição pede, para ela não ser dispensada */
+  const cantos = (nomes, r = {}) => nomes.reduce((feitos, nome) => feitos.flatMap((f) => [CONTRATO_LIDO.parametros[nome].minimo, CONTRATO_LIDO.parametros[nome].maximo].map((v) => ({ ...f, [nome]: v }))), [{ ...base, ...Object.fromEntries(Object.entries(r.quando ?? {}).map(([n, opcoes]) => [n, opcoes[0]])) }]);
   const citados = (r) => Object.keys(CONTRATO_LIDO.parametros).filter((n) => new RegExp(`\\b${n}\\b`).test(r.expressao));
   const avaliar = (id, valores) => avaliarRestricao(CONTRATO_LIDO.restricoes.find((r) => r.id === id), valores, { escolhas }).satisfeita;
 
@@ -112,12 +118,12 @@ describe('a recusa de cada restrição diz o valor que serve', () => {
   it('as inalcançáveis não são violadas em nenhum canto das faixas, e a dominada só onde a outra já recusa', () => {
     for (const id of SOZINHAS_INALCANCAVEIS) {
       const r = CONTRATO_LIDO.restricoes.find((x) => x.id === id);
-      for (const canto of cantos(citados(r))) expect(avaliar(id, canto), `${id} ${JSON.stringify(canto)}`).toBe(true);
+      for (const canto of cantos(citados(r), r)) expect(avaliar(id, canto), `${id} ${JSON.stringify(canto)}`).toBe(true);
     }
     for (const [id, antes] of Object.entries(DOMINADAS)) {
       const r = CONTRATO_LIDO.restricoes.find((x) => x.id === id);
       let violada = 0;
-      for (const canto of cantos([...new Set([...citados(r), 'balancoDianteiro'])])) {
+      for (const canto of cantos([...new Set([...citados(r), 'balancoDianteiro'])], r)) {
         if (avaliar(id, canto)) continue;
         violada += 1;
         expect(antes.some((outra) => !avaliar(outra, canto)), `${id} ${JSON.stringify(canto)}`).toBe(true);

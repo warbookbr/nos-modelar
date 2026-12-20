@@ -46,12 +46,13 @@ const dentro = ([px, py], anel) => {
   return d;
 };
 /* os cantos da sombra de lado de cada janela que ficam fora da face lateral da estufa: do fundo à borda lateral do teto, entre o plano
-   do para-brisa e o do vidro traseiro, onde ficam as colunas (a borda lateral no plano de cada vidro é o ponto dos cortes do canto) */
+   do para-brisa e o do vidro traseiro, onde ficam as colunas (a borda lateral no plano de cada vidro, que no tres-faces é o ponto dos
+   cortes do canto; sem o chanfro, a face lateral sobe além dela, e o limite fica do lado de dentro) */
 const janelasForaDaFace = (s) => {
-  const { basePB, baseTampa } = s.esqueleto;
-  const [eD, eT] = ['cantoDoTetoDianteiroEsq', 'cantoDoTetoTraseiroEsq'].map((nome) => s.vistas.estufa.cortes.find((c) => c.nome === nome).pontos.find(([n]) => n === 'bordaLateral')[1]);
+  const { basePB, baseTampa, topoD, topoT, bordaLateral: [, yBorda] } = s.esqueleto;
+  const naReta = ([z0, y0], [z1, y1]) => [z0 + ((z1 - z0) * (yBorda - y0)) / (y1 - y0), yBorda];
   const yFundo = s.vistas.estufa.lado.trechos.fundo[1][1];
-  const lado = [[basePB[0], yFundo], basePB, [eD[2], eD[1]], [eT[2], eT[1]], baseTampa, [baseTampa[0], yFundo]];
+  const lado = [[basePB[0], yFundo], basePB, naReta(basePB, topoD), naReta(baseTampa, topoT), baseTampa, [baseTampa[0], yFundo]];
   return Object.entries(s.vidros).filter(([nome]) => nome.startsWith('janela'))
     .flatMap(([nome, v]) => v.projecoes.lado[0].filter((p) => !dentro(p, lado)).map((p) => `${nome} em ${p}`));
 };

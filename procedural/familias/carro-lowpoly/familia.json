@@ -242,6 +242,15 @@
         "reto"
       ],
       "padrao": "duplo"
+    },
+    "teto": {
+      "tipo": "escolha",
+      "opcoes": [
+        "tres-faces",
+        "plano",
+        "plano-sem-chanfro"
+      ],
+      "padrao": "tres-faces"
     }
   },
   "restricoes": [
@@ -350,6 +359,11 @@
     },
     {
       "id": "canto-do-teto-nao-come-o-chanfro",
+      "quando": {
+        "teto": [
+          "tres-faces"
+        ]
+      },
       "expressao": "0.092308 * picoDoTeto - 0.0009615 * (altura - picoDoTeto - alturaDaCintura * altura) > 0",
       "motivo": "o pico do teto é baixo demais para a borda: o plano que corta cada canto do teto passa abaixo do canto da face central e segue cortando o chanfro do teto até a outra ponta da estufa; suba o pico do teto ou a cintura",
       "ajustar": [
@@ -359,6 +373,11 @@
     },
     {
       "id": "canto-dianteiro-do-teto-mais-raso-que-o-para-brisa",
+      "quando": {
+        "teto": [
+          "tres-faces"
+        ]
+      },
       "expressao": "(1 - faceCentralDoTeto) / 2 * comprimentoDoTeto * comprimento - picoDoTeto * tan(inclinacaoDoParaBrisa) > 0",
       "motivo": "a face do teto entre a borda do para-brisa e a face central sobe mais depressa que o para-brisa, o lado da estufa fica côncavo na borda do teto e o plano que corta o canto dianteiro do teto levaria o outro lado da estufa; encurte a face central do teto, alongue o teto, endireite o para-brisa ou baixe o pico do teto",
       "ajustar": [
@@ -370,10 +389,31 @@
     },
     {
       "id": "canto-traseiro-do-teto-mais-raso-que-o-vidro-traseiro",
+      "quando": {
+        "teto": [
+          "tres-faces"
+        ]
+      },
       "expressao": "(1 - faceCentralDoTeto) / 2 * comprimentoDoTeto * comprimento * 0.833333 * (altura - picoDoTeto - alturaDaCintura * altura) - picoDoTeto * (comprimento * entreEixos * (1 - baseDoParaBrisa - fimDaEstufa) - 0.958333 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) - comprimentoDoTeto * comprimento) > 0",
       "motivo": "a face do teto entre a face central e a borda do vidro traseiro desce mais depressa que o vidro traseiro, o lado da estufa fica côncavo na borda do teto e o plano que corta o canto traseiro do teto levaria o outro lado da estufa; encurte a face central do teto, alongue o teto, incline mais o para-brisa ou baixe o pico do teto",
       "ajustar": [
         "faceCentralDoTeto",
+        "comprimentoDoTeto",
+        "inclinacaoDoParaBrisa",
+        "picoDoTeto"
+      ]
+    },
+    {
+      "id": "teto-plano-de-ao-menos-150",
+      "quando": {
+        "teto": [
+          "plano",
+          "plano-sem-chanfro"
+        ]
+      },
+      "expressao": "(comprimentoDoTeto * comprimento - 150 - picoDoTeto * tan(inclinacaoDoParaBrisa)) * 0.833333 * (altura - picoDoTeto - alturaDaCintura * altura) - picoDoTeto * (comprimento * entreEixos * (1 - baseDoParaBrisa - fimDaEstufa) - 0.958333 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) - comprimentoDoTeto * comprimento) >= 0",
+      "motivo": "no teto plano, o para-brisa e o vidro traseiro sobem pela reta deles até o alto, e o teto fica com menos de 150 mm entre os dois; alongue o teto, endireite o para-brisa ou baixe o pico do teto",
+      "ajustar": [
         "comprimentoDoTeto",
         "inclinacaoDoParaBrisa",
         "picoDoTeto"

@@ -143,6 +143,8 @@ export const ESTUFA = { xCintura: 775, yPe: 905, xBordaDoTeto: 650, yBordaLatera
    em y 880 e outro ao pé da estufa, 775 em y 905; `simples`, um chanfro só, de 825 em y 800 ao pé; `reto`, nenhum, com a lataria
    reta até y 905 e a estufa nascendo na meia largura. */
 export const OMBROS = Object.freeze(['duplo', 'simples', 'reto']);
+export const TETOS = Object.freeze(['tres-faces', 'plano', 'plano-sem-chanfro']);
+const conferirTeto = (teto) => { if (!TETOS.includes(teto)) throw new Error(`teto ${JSON.stringify(teto)}; os que existem são ${TETOS.join(', ')}`); };
 const OMBRO_DA_CINTURA = {
   duplo: { corpo: [[meiaLargura, 800], [800, 880]], xPe: ESTUFA.xCintura },
   simples: { corpo: [[meiaLargura, 800]], xPe: ESTUFA.xCintura },
@@ -153,15 +155,52 @@ export function estufaDoOmbro(ombro = 'duplo') {
   if (!OMBROS.includes(ombro)) throw new Error(`ombro ${JSON.stringify(ombro)}; os que existem são ${OMBROS.join(', ')}`);
   return { ...ESTUFA, xCintura: OMBRO_DA_CINTURA[ombro].xPe };
 }
-/** A meia silhueta de frente com o ombro dado. */
-export function meiaSilhuetaDeFrente(ombro = 'duplo') {
+/** A meia silhueta de frente com o ombro e o teto dados: sem o chanfro do teto, a estufa sobe do pé ao alto pela reta do pé à borda
+    lateral. */
+export function meiaSilhuetaDeFrente(ombro = 'duplo', teto = 'tres-faces') {
+  conferirTeto(teto);
   const estufa = estufaDoOmbro(ombro);
   const pe = [estufa.xCintura, estufa.yPe];
+  const borda = [estufa.xBordaDoTeto, estufa.yBordaLateral];
+  const semChanfro = [pe[0] + ((borda[0] - pe[0]) * (M.altura - pe[1])) / (borda[1] - pe[1]), M.altura];
   return {
     corpoDeBaixo: [[790, M.alturaDaSoleira], [meiaLargura, 330], ...OMBRO_DA_CINTURA[ombro].corpo, pe],
-    estufa: [pe, [estufa.xBordaDoTeto, estufa.yBordaLateral], [estufa.xTeto, M.altura]],
+    estufa: teto === 'plano-sem-chanfro' ? [pe, semChanfro] : [pe, borda, [estufa.xTeto, M.altura]],
   };
 }
+
+/** O contorno de fora do para-brisa ou do vidro traseiro nos tetos planos, de frente, em [x, y], anti-horário a partir do canto de
+    baixo à direita do desenho (x < 0): a borda de fora da face da rampa (a estufa de frente, com o chanfro) deslocada
+    `MOLDURA_DA_JANELA` para dentro na perpendicular, no plano da rampa, e a borda de cima a uma moldura do alto; embaixo, no pé.
+    `zNaRampa(y)` dá o z de cada ponto, para a vista de cima. */
+export function vidroComMoldura(nome, { ombro = 'duplo', teto = 'plano' } = {}) {
+  if (teto === 'tres-faces') throw new Error('vidroComMoldura: o tres-faces não tem moldura; o vidro é VIDROS');
+  const v = VIDROS[nome];
+  const pe = nome === 'paraBrisa' ? P.basePB : P.baseTampa;
+  const alto = topoDosVidros(teto)[nome];
+  const yPe = v.yDe;
+  const k = Math.hypot(alto[0] - pe[0], alto[1] - pe[1]) / (alto[1] - yPe);
+  const sTopo = (alto[1] - yPe) * k - MOLDURA_DA_JANELA;
+  /* a borda de fora em [x, s], s no comprimento da rampa a partir do pé; cada reta deslocada para dentro (-x), e os cantos onde se
+     cruzam */
+  const borda = meiaSilhuetaDeFrente(ombro, teto).estufa.map(([x, y]) => [x, (y - yPe) * k]);
+  const retas = borda.slice(1).map((b, i) => {
+    const a = borda[i];
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const n = [-(b[1] - a[1]) / L, (b[0] - a[0]) / L];
+    return { p: [a[0] + n[0] * MOLDURA_DA_JANELA, a[1] + n[1] * MOLDURA_DA_JANELA], d: [(b[0] - a[0]) / L, (b[1] - a[1]) / L] };
+  });
+  const xEm = ({ p, d }, sAlvo) => p[0] + (d[0] * (sAlvo - p[1])) / d[1];
+  const cruza = (r, q) => {
+    const t = ((q.p[0] - r.p[0]) * q.d[1] - (q.p[1] - r.p[1]) * q.d[0]) / (r.d[0] * q.d[1] - r.d[1] * q.d[0]);
+    return [r.p[0] + t * r.d[0], r.p[1] + t * r.d[1]];
+  };
+  const cantos = retas.slice(1).map((q, i) => cruza(retas[i], q)).filter(([, sc]) => sc > 0 && sc < sTopo);
+  const lado = [[xEm(retas[0], 0), 0], ...cantos, [xEm(retas.at(-1), sTopo), sTopo]].map(([x, sc]) => [Number(x.toFixed(2)), Number((yPe + sc / k).toFixed(2))]);
+  return [...espelharX(lado).slice(0, 1), ...lado, ...espelharX(lado).reverse().slice(0, -1)];
+}
+/** O z de um y sobre a reta do vidro dado. */
+export const zNaRampa = (nome, y) => (nome === 'paraBrisa' ? zNoParaBrisa(y) : zNoVidroTraseiro(y));
 export const MEIA_SILHUETA_DE_FRENTE = meiaSilhuetaDeFrente();
 
 /* a meia largura da estufa de frente na altura y, pela reta do pé à borda lateral do teto */
@@ -184,6 +223,20 @@ export const VIDROS = {
 /* z de um y sobre a reta do para-brisa e do vidro traseiro */
 export const zNoParaBrisa = (y) => P.basePB[0] + ((P.bordaDoTetoDianteira[0] - P.basePB[0]) * (y - P.basePB[1])) / (P.bordaDoTetoDianteira[1] - P.basePB[1]);
 export const zNoVidroTraseiro = (y) => P.baseTampa[0] + ((P.bordaDoTetoTraseira[0] - P.baseTampa[0]) * (y - P.baseTampa[1])) / (P.bordaDoTetoTraseira[1] - P.baseTampa[1]);
+
+/* O teto é a escolha `teto` da família carro-lowpoly, e cada folha que o desenha (a lateral, a frontal, a traseira e a superior) o
+   recebe como opção declarada (`especDaFolha({ teto })`), com o carro de base, `tres-faces`, no padrão: o para-brisa e o vidro
+   traseiro até a borda do teto (1390), as três faces do teto e o canto cortado. Nos dois planos, `plano` e `plano-sem-chanfro`, o
+   para-brisa e o vidro traseiro sobem pela reta deles até o alto (1420), e o teto é uma face só, plana, de um ao outro; o
+   `plano-sem-chanfro` não tem o chanfro lateral do teto, e a estufa sobe de frente pela reta do pé à borda lateral até o alto. Nos
+   planos, o vidro sai da face da rampa pela moldura da janela (`MOLDURA_DA_JANELA`), na perpendicular e no plano da rampa, com a
+   lataria da mesma largura em volta, também em cima; embaixo, encosta no pé. */
+/** O alto do para-brisa e do vidro traseiro na lateral, em [z, y], com o teto dado: a borda do teto no `tres-faces`, o alto nos planos. */
+export function topoDosVidros(teto = 'tres-faces') {
+  conferirTeto(teto);
+  if (teto === 'tres-faces') return { paraBrisa: P.bordaDoTetoDianteira, vidroTraseiro: P.bordaDoTetoTraseira };
+  return { paraBrisa: [zNoParaBrisa(M.altura), M.altura], vidroTraseiro: [zNoVidroTraseiro(M.altura), M.altura] };
+}
 
 /* ------------------------------------------------------------ geometria comum */
 /* arco da roda, da ponta de trás à da frente, pelo alto; as pontas nas alturas dadas */

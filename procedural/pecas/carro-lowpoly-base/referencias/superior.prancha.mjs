@@ -14,7 +14,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { examinarDesenho, imprimirRelatorio, prancha } from '../../../../tools/modelar/prancha/prancha.mjs';
 import {
-  ESTUFA, M, OMBRO, OMBROS, estufaDoOmbro, atras, naFrente, P, PARACHOQUE, RESTRICOES, VIDROS, extensaoDoOmbroEmZ, meiaBitola, meiaLargura, mil, xOmbro, xPneuDentro, xPneuFora,
+  ESTUFA, M, OMBRO, OMBROS, TETOS, estufaDoOmbro, meiaSilhuetaDeFrente, topoDosVidros, vidroComMoldura, zNaRampa, atras, naFrente, P, PARACHOQUE, RESTRICOES, VIDROS, extensaoDoOmbroEmZ, meiaBitola, meiaLargura, mil, xOmbro, xPneuDentro, xPneuFora,
   zD, zDoCantoDoParaChoque, zFrente, zNoParaBrisa, zNoVidroTraseiro, zT, zTras,
 } from './esqueleto.mjs';
 
@@ -178,19 +178,56 @@ export const ESPEC = {
   },
 };
 
-/** A folha com o ombro da cintura dado (a escolha `ombro` da família): a cintura no pé da estufa dele, o resto igual. O padrão,
-    `duplo`, é a ESPEC aprovada. */
-export function especDaFolha({ ombro = 'duplo' } = {}) {
-  if (!OMBROS.includes(ombro)) throw new Error(`superior.prancha: ombro ${JSON.stringify(ombro)}; os que existem são ${OMBROS.join(', ')}`);
-  if (ombro === 'duplo') return ESPEC;
-  const cintura = cinturaDoOmbro(ombro);
-  return { ...ESPEC, subtitulo: `${ESPEC.subtitulo} Ombro da cintura: ${ombro}.`, camadas: ESPEC.camadas.map((c) => (c.nome === 'cintura' ? cintura : c)) };
+/* O teto de cima nos tetos planos: o teto é uma face só, do alto do para-brisa ao do vidro traseiro, e a camada `teto` é a borda de
+   fora dele com os chanfros (no `plano`, a borda lateral de 650 de coluna a coluna, e o alto de 580 nos vidros; no
+   `plano-sem-chanfro`, a largura do alto, de coluna a coluna); o `chanfroDoTeto` de cada lado é a aresta entre o teto e o chanfro, e a
+   face central sai, porque é o teto inteiro. Os vidros vêm de `vidroComMoldura`, com o z de cada ponto na reta do vidro. */
+const r1 = (v) => Math.round(v * 10) / 10;
+function camadasDoTetoPlano(ombro, teto) {
+  const { paraBrisa: [zTopoD], vidroTraseiro: [zTopoT] } = topoDosVidros(teto);
+  const [zd, zt] = [r1(zTopoD), r1(zTopoT)];
+  const xAlto = r1(meiaSilhuetaDeFrente(ombro, teto).estufa.at(-1)[0]);
+  const xb = ESTUFA.xBordaDoTeto;
+  const contornoDoTeto = teto === 'plano-sem-chanfro'
+    ? [[zd, -xAlto], [zd, xAlto], [zt, xAlto], [zt, -xAlto]]
+    : [[zd, -xAlto], [zd, xAlto], [zLateralD, xb], [zLateralT, xb], [zt, xAlto], [zt, -xAlto], [zLateralT, -xb], [zLateralD, -xb]];
+  const vidro = (nome) => vidroComMoldura(nome, { ombro, teto }).map(([x, y]) => [r1(zNaRampa(nome, y)), x]);
+  return {
+    paraBrisa: { pts: vidro('paraBrisa') },
+    vidroTraseiro: { pts: vidro('vidroTraseiro') },
+    teto: { pts: contornoDoTeto },
+    linhaDeCentroDoTeto: { pts: [[zt, 0], [zd, 0]] },
+    faceCentralDoTeto: null,
+    chanfroDoTetoEsq: teto === 'plano-sem-chanfro' ? null : { pts: [[zd, xAlto], [zt, xAlto]] },
+    chanfroDoTetoDir: teto === 'plano-sem-chanfro' ? null : { pts: [[zd, -xAlto], [zt, -xAlto]] },
+  };
 }
 
-/* A folha gravada ao lado é a da peça: a do ombro da cintura que a TABELA da receita escolhe. */
+/* nos tetos planos, a borda do teto (1390) fica dentro do para-brisa e do vidro traseiro, sem linha que a carregue */
+const semSobre = ({ sobre, ...l }) => l;
+
+/** A folha com o ombro da cintura e o teto dados (as escolhas `ombro` e `teto` da família): a cintura no pé da estufa do ombro e, nos
+    tetos planos, os vidros pela moldura e o teto de uma face (`camadasDoTetoPlano`); o resto igual. O padrão, `duplo` e `tres-faces`, é
+    a ESPEC aprovada. */
+export function especDaFolha({ ombro = 'duplo', teto = 'tres-faces' } = {}) {
+  if (!OMBROS.includes(ombro)) throw new Error(`superior.prancha: ombro ${JSON.stringify(ombro)}; os que existem são ${OMBROS.join(', ')}`);
+  if (!TETOS.includes(teto)) throw new Error(`superior.prancha: teto ${JSON.stringify(teto)}; os que existem são ${TETOS.join(', ')}`);
+  if (ombro === 'duplo' && teto === 'tres-faces') return ESPEC;
+  const plano = teto !== 'tres-faces';
+  const doTeto = plano ? camadasDoTetoPlano(ombro, teto) : {};
+  const cintura = cinturaDoOmbro(ombro);
+  const camadas = ESPEC.camadas
+    .map((c) => (c.nome === 'cintura' ? cintura : Object.hasOwn(doTeto, c.nome) ? (doTeto[c.nome] && { ...c, ...doTeto[c.nome] }) : c))
+    .filter(Boolean);
+  const landmarks = plano ? ESPEC.landmarks.map((l) => (/^bordaDoTeto/.test(l.id) ? semSobre(l) : l)) : ESPEC.landmarks;
+  const subtitulo = `${ESPEC.subtitulo}${ombro === 'duplo' ? '' : ` Ombro da cintura: ${ombro}.`}${plano ? ` Teto: ${teto}.` : ''}`;
+  return { ...ESPEC, subtitulo, camadas, landmarks };
+}
+
+/* A folha gravada ao lado é a da peça: a do ombro da cintura e do teto que a TABELA da receita escolhe. */
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const { TABELA } = await import('../receita.js');
-  const { svg, relatorio, desenho } = prancha(especDaFolha({ ombro: TABELA.ombro }));
+  const { svg, relatorio, desenho } = prancha(especDaFolha({ ombro: TABELA.ombro, teto: TABELA.teto }));
   const exame = examinarDesenho(desenho);
   console.log(imprimirRelatorio(relatorio));
   console.log(`  colisões do desenho: ${exame.colisoes.length}, avisos: ${exame.avisos.length}`);
