@@ -14,9 +14,10 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { examinarDesenho, imprimirRelatorio, prancha } from '../../../../tools/modelar/prancha/prancha.mjs';
 import {
-  ESTUFA, M, OMBRO, OMBROS, TETOS, baseDaTampa, conferirPortaMalas, conferirTopoDoVidro, vidroTraseiroDoPortaMalas, estufaDoOmbro, meiaSilhuetaDeFrente, topoDosVidros, vidroComMoldura, vidroNoTopo, zNaRampa, atras, naFrente, P, PARACHOQUE, RESTRICOES, VIDROS, extensaoDoOmbroEmZ, meiaBitola, meiaLargura, mil, xOmbro, xPneuDentro, xPneuFora,
+  AFUNILAMENTO, ESTUFA, M, OMBRO, OMBROS, TETOS, baseDaTampa, conferirPortaMalas, conferirTopoDoVidro, vidroTraseiroDoPortaMalas, estufaDoOmbro, meiaSilhuetaDeFrente, topoDosVidros, vidroComMoldura, vidroNoTopo, zNaRampa, naFrente, P, PARACHOQUE, RESTRICOES, VIDROS, extensaoDoOmbroEmZ, meiaBitola, meiaLargura, mil, xOmbro, xPneuDentro, xPneuFora,
   zD, zDoCantoDoParaChoque, zFrente, zNoParaBrisa, zNoVidroTraseiro, zT, zTras,
 } from './esqueleto.mjs';
+import { conferirFarois, conferirLanternas } from './detalhes.mjs';
 
 export { M };
 
@@ -33,8 +34,8 @@ const pcT = PARACHOQUE.traseiro;
 const FRENTE = [[zDoCantoDoParaChoque(pcD), meiaLargura], [zFrente, pcD.meiaLargura]];
 const TRASEIRA = [[zDoCantoDoParaChoque(pcT), meiaLargura], [zTras, pcT.meiaLargura]];
 /* termina na borda do nariz: o ponto da imagem em naFrente(1890) caía em z 1950, à frente do nariz (z 1933) */
-const AFUNILA_NA_FRENTE = [[pcD.zDe, meiaLargura], [P.nariz[0], pcD.meiaLargura]];
-const AFUNILA_ATRAS = [[atras(-1650), meiaLargura], [pcT.zLataria, 785]];
+const AFUNILA_NA_FRENTE = AFUNILAMENTO.frente;
+const AFUNILA_ATRAS = AFUNILAMENTO.traseira;
 /* o ponto que cai no lado reto do contorno entra 1 mm, para não contar como fora dele */
 const dentro = (pts) => pts.map(([z, x]) => [z, x === meiaLargura ? x - 1 : x]);
 const esp = (pts) => pts.map(([z, x]) => [z, -x]);
@@ -211,7 +212,7 @@ const semSobre = ({ sobre, ...l }) => l;
     tetos planos, os vidros pela moldura e o teto de uma face (`camadasDoTetoPlano`); o resto igual. O padrão, `duplo` e `tres-faces`, é
     a ESPEC aprovada. Com o alto do para-brisa ou do vidro traseiro `nas-janelas` (`topoDoParaBrisa`, `topoDoVidroTraseiro`), a borda de
     cima daquele vidro fica na altura do alto das janelas laterais, no z da reta dele. */
-export function especDaFolha({ ombro = 'duplo', teto = 'tres-faces', portaMalas = 'com-quebra', topoDoParaBrisa = 'no-teto', topoDoVidroTraseiro = 'no-teto' } = {}) {
+function especDoCorpo({ ombro = 'duplo', teto = 'tres-faces', portaMalas = 'com-quebra', topoDoParaBrisa = 'no-teto', topoDoVidroTraseiro = 'no-teto' } = {}) {
   if (!OMBROS.includes(ombro)) throw new Error(`superior.prancha: ombro ${JSON.stringify(ombro)}; os que existem são ${OMBROS.join(', ')}`);
   if (!TETOS.includes(teto)) throw new Error(`superior.prancha: teto ${JSON.stringify(teto)}; os que existem são ${TETOS.join(', ')}`);
   conferirPortaMalas(portaMalas, 'superior.prancha');
@@ -249,6 +250,15 @@ export function especDaFolha({ ombro = 'duplo', teto = 'tres-faces', portaMalas 
   const landmarks = (plano ? ESPEC.landmarks.map((l) => (/^(bordaDoTeto|base)/.test(l.id) ? semSobre(l) : l)) : ESPEC.landmarks).map(naBase).map(noTeto);
   const subtitulo = `${ESPEC.subtitulo}${ombro === 'duplo' ? '' : ` Ombro da cintura: ${ombro}.`}${plano ? ` Teto: ${teto}.` : ''}${noPe ? ` Porta-malas: ${portaMalas}.` : ''}${topoDoParaBrisa === 'nas-janelas' ? ' Para-brisa até o alto das janelas.' : ''}${topoDoVidroTraseiro === 'nas-janelas' ? ' Vidro traseiro até o alto das janelas.' : ''}`;
   return { ...ESPEC, subtitulo, camadas, landmarks };
+}
+
+/** A folha com as escolhas do corpo (`especDoCorpo`). Os faróis, a grade e as lanternas (`detalhes.mjs`) não aparecem de cima: ficam
+    nas faces verticais da frente e de trás e nas do afunilamento, sob a borda do capô e da tampa; as escolhas são aceitas e
+    conferidas, e a folha é a mesma. */
+export function especDaFolha({ farois = 'nenhum', lanternas = 'nenhuma', ...corpo } = {}) {
+  conferirFarois(farois, 'superior.prancha');
+  conferirLanternas(lanternas, 'superior.prancha');
+  return especDoCorpo(corpo);
 }
 
 /* A folha gravada ao lado é a da peça: a do ombro da cintura e do teto que a TABELA da receita escolhe. */

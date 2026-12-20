@@ -15,6 +15,7 @@ import { examinarDesenho, imprimirRelatorio, prancha } from '../../../../tools/m
 import {
   M, OMBROS, TETOS, conferirPortaMalas, conferirTopoDoVidro, meiaSilhuetaDeFrente, vidroComMoldura, vidroNoTopo, P, PARACHOQUE, VIDROS, espelharX, xDaEstufaEm, meiaBitola, meiaLargura, mil, xPneuDentro, xPneuFora, zFrente, zTras,
 } from './esqueleto.mjs';
+import { NOTAS, conferirFarois, conferirLanternas, detalhesDosFarois, somarDetalhes } from './detalhes.mjs';
 
 export { M };
 
@@ -122,7 +123,7 @@ const semSobre = ({ sobre, ...l }) => l;
     pelo ombro e pelo teto (sem o chanfro, a estufa sobe reta ao alto), e o para-brisa, nos tetos planos, pela moldura
     (`vidroComMoldura`); com o alto do para-brisa `nas-janelas` (`topoDoParaBrisa`), a borda de cima dele na altura do alto das
     janelas laterais; o resto igual. O padrão, `duplo`, `tres-faces` e `no-teto`, é a ESPEC aprovada. */
-export function especDaFolha({ ombro = 'duplo', teto = 'tres-faces', portaMalas = 'com-quebra', topoDoParaBrisa = 'no-teto', topoDoVidroTraseiro = 'no-teto' } = {}) {
+function especDoCorpo({ ombro = 'duplo', teto = 'tres-faces', portaMalas = 'com-quebra', topoDoParaBrisa = 'no-teto', topoDoVidroTraseiro = 'no-teto' } = {}) {
   /* o porta-malas e o alto do vidro traseiro não mudam a frontal: a tampa fica abaixo do capô e da estufa, e o vidro traseiro não se
      desenha de frente */
   conferirPortaMalas(portaMalas, 'frontal.prancha');
@@ -148,6 +149,19 @@ export function especDaFolha({ ombro = 'duplo', teto = 'tres-faces', portaMalas 
   const naLataria = (l) => (nasJanelas && l.id === 'bordaDoTetoDianteira' ? { ...semSobre(l), rotuloEm: [l.rotuloEm[0], 1345] } : l);
   const landmarks = ESPEC.landmarks.map((l) => (plano && (l.id === 'bordaDoTetoDianteira' || l.id === 'basePB') ? semSobre(l) : l)).map(naLataria);
   return { ...ESPEC, subtitulo, camadas: ESPEC.camadas.map((c) => trocas[c.nome] ?? c), landmarks };
+}
+
+/** A folha com as escolhas do corpo (`especDoCorpo`) e a camada de detalhe por último: `farois`, as versões dos faróis e da grade
+    (`detalhes.mjs`), com o padrão `nenhum`, a folha sem detalhe. As lanternas não se veem de frente: a escolha é aceita e conferida. */
+export function especDaFolha({ farois = 'nenhum', lanternas = 'nenhuma', ...corpo } = {}) {
+  conferirFarois(farois, 'frontal.prancha');
+  conferirLanternas(lanternas, 'frontal.prancha');
+  const espec = especDoCorpo(corpo);
+  const detalhe = detalhesDosFarois(farois).frontal;
+  /* o nome do nariz sai da faixa dos faróis e da grade para cima da borda do capô */
+  const comDetalhe = somarDetalhes(espec, [{ detalhe, rotulo: 'Faróis', versao: `${farois}: ${NOTAS.farois[farois]}`, legenda: ['#3d6b86', 'faróis, pela borda de fora; cinza: a grade e as réguas dela; azul-escuro: a faixa e a dobra no canto'] }]);
+  if (comDetalhe === espec) return espec;
+  return { ...comDetalhe, landmarks: comDetalhe.landmarks.map((l) => (l.id === 'nariz' ? { ...l, rotuloEm: [60, 860] } : l)) };
 }
 
 /* A folha gravada ao lado é a da peça: a do ombro da cintura e do teto que a TABELA da receita escolhe. */

@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 841,
+  "verificacoes": 842,
   "gates": 46,
-  "testes": 795,
-  "completas": 60,
+  "testes": 796,
+  "completas": 61,
   "pendentes": 781,
   "gatesPendentes": 0
  },
@@ -3236,6 +3236,27 @@
     "teto": "40",
     "origem": "plano 2 do carro low poly, a receita do carro de base pela família, 2026-12-19",
     "prova": "procedural/pecas/carro-lowpoly-base/receita.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/pecas/carro-lowpoly-base/referencias/detalhes.test",
+   "caminho": "procedural/pecas/carro-lowpoly-base/referencias/detalhes.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "farol, grade ou lanterna que cruza o para-choque ou a borda do capô ou da tampa, alto diferente entre a vista de frente e a lateral, ou a dobra do canto fora da face inclinada da folha de cima",
+    "escopo": [
+     "procedural/pecas/carro-lowpoly-base/referencias/detalhes.mjs",
+     "procedural/pecas/carro-lowpoly-base/referencias/frontal.prancha.mjs",
+     "procedural/pecas/carro-lowpoly-base/referencias/lateral.prancha.mjs",
+     "procedural/pecas/carro-lowpoly-base/referencias/superior.prancha.mjs",
+     "procedural/pecas/carro-lowpoly-base/referencias/traseira.prancha.mjs"
+    ],
+    "camada": "rapido",
+    "teto": "10",
+    "origem": "pedido da pessoa de faróis, lanternas e grade desenhados antes de modelar, 2026-12-20",
+    "prova": "procedural/pecas/carro-lowpoly-base/referencias/detalhes.test.mjs"
    }
   },
   {
