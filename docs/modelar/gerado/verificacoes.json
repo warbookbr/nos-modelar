@@ -631,8 +631,8 @@
      "procedural/familias/carro-lowpoly/familia.json",
      "procedural/familias/carro-lowpoly/index.js"
     ],
-    "camada": "rapido",
-    "teto": "10",
+    "camada": "lento",
+    "teto": "40",
     "origem": "fatia 3 do plano 2 do carro low poly, 2026-12-19",
     "prova": "procedural/familias/carro-lowpoly/solido.test.mjs"
    }

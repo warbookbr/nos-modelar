@@ -14,8 +14,8 @@
  *   como o de 735 mm que o crítico leu na rodada 2, ou a face comprida da união triangulada em leque, com triângulo fino onde a
  *   face tem triangulação sem ele
  * escopo: [procedural/familias/carro-lowpoly/camadas.js, procedural/familias/carro-lowpoly/solido.js, procedural/familias/carro-lowpoly/contornos.js, procedural/pecas/carro-lowpoly-base/referencias/conferencia-do-solido.mjs, procedural/familias/carro-lowpoly/contrato.js, procedural/familias/carro-lowpoly/familia.json, procedural/familias/carro-lowpoly/index.js]
- * camada: rapido
- * teto: 10
+ * camada: lento
+ * teto: 40
  * origem: fatia 3 do plano 2 do carro low poly, 2026-12-19
  * prova: procedural/familias/carro-lowpoly/solido.test.mjs
  * --- */
