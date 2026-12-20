@@ -13,9 +13,13 @@ const TOLERANCIA = 0.00001;
 
 describe('exportação da rede de prova', () => {
   const { receita, rede } = receitaDaRede(REDE_DE_PROVA);
-  const inicio = performance.now();
+  /* O tempo é o de processador deste processo, e não o de relógio: no CI o arquivo divide a máquina com os outros testes lentos do
+     mesmo lote, e em 2026-12-20 o relógio deu 12,3 e 12,7 s para uma montagem que leva 2 s sozinha, só porque a lista dos lentos
+     mudou e o lote passou a ter a guarda do acervo ao lado. */
+  const inicio = process.cpuUsage();
   const neutro = executarReceita(receita, { registroOperacoes: registro.registroOperacoes }).neutro;
-  const segundos = (performance.now() - inicio) / 1000;
+  const gasto = process.cpuUsage(inicio);
+  const segundos = (gasto.user + gasto.system) / 1e6;
   const partes = [...new Set([...neutro.F.values()].map((f) => f.parte))];
 
   it('monta abaixo de dez segundos, com uma parte nomeada por peça', () => {
