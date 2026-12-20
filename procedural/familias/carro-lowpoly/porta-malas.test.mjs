@@ -10,8 +10,8 @@
  * defeito: a opção que abre a carroceria, põe vidro ou roda nela, deixa degrau ou sobe as faces finas; o com-quebra que deixa de ser o
  *   carro de base; a opção que não muda a forma que promete; e a folha de uma opção que não desenha a sombra dela
  * escopo: [procedural/familias/carro-lowpoly/contornos.js, procedural/familias/carro-lowpoly/camadas.js, procedural/familias/carro-lowpoly/familia.json, procedural/pecas/carro-lowpoly-base/referencias/esqueleto.mjs, procedural/pecas/carro-lowpoly-base/referencias/lateral.prancha.mjs, procedural/pecas/carro-lowpoly-base/referencias/frontal.prancha.mjs, procedural/pecas/carro-lowpoly-base/referencias/traseira.prancha.mjs, procedural/pecas/carro-lowpoly-base/referencias/superior.prancha.mjs]
- * camada: rapido
- * teto: 12
+ * camada: lento
+ * teto: 40
  * origem: a quebra da tampa e a cunha da estufa sobre o porta-malas da rodada 4 do carro de base, como opções para a pessoa, 2026-12-20
  * prova: procedural/familias/carro-lowpoly/porta-malas.test.mjs
  * --- */

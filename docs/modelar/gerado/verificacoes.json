@@ -608,8 +608,8 @@
      "procedural/pecas/carro-lowpoly-base/referencias/traseira.prancha.mjs",
      "procedural/pecas/carro-lowpoly-base/referencias/superior.prancha.mjs"
     ],
-    "camada": "rapido",
-    "teto": "12",
+    "camada": "lento",
+    "teto": "40",
     "origem": "a quebra da tampa e a cunha da estufa sobre o porta-malas da rodada 4 do carro de base, como opções para a pessoa, 2026-12-20",
     "prova": "procedural/familias/carro-lowpoly/porta-malas.test.mjs"
    }
@@ -702,8 +702,8 @@
      "procedural/pecas/carro-lowpoly-base/referencias/traseira.prancha.mjs",
      "procedural/pecas/carro-lowpoly-base/referencias/superior.prancha.mjs"
     ],
-    "camada": "rapido",
-    "teto": "12",
+    "camada": "lento",
+    "teto": "40",
     "origem": "o alto do para-brisa na altura do alto das janelas, pedido pela pessoa no carro de base, 2026-12-20",
     "prova": "procedural/familias/carro-lowpoly/topo-dos-vidros.test.mjs"
    }

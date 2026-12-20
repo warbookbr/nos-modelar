@@ -9,8 +9,8 @@
  * defeito: o vidro nas janelas que fica em outra altura, que muda a moldura dos lados ou do pé, que abre a carroceria, põe vidro ou roda
  *   nela, deixa degrau ou sobe as faces finas da peça; o no-teto que deixa de ser o carro de hoje; e a folha que não desenha o vidro da opção
  * escopo: [procedural/familias/carro-lowpoly/contornos.js, procedural/familias/carro-lowpoly/vidros.js, procedural/familias/carro-lowpoly/derivar.js, procedural/familias/carro-lowpoly/familia.json, procedural/pecas/carro-lowpoly-base/referencias/esqueleto.mjs, procedural/pecas/carro-lowpoly-base/referencias/frontal.prancha.mjs, procedural/pecas/carro-lowpoly-base/referencias/traseira.prancha.mjs, procedural/pecas/carro-lowpoly-base/referencias/superior.prancha.mjs]
- * camada: rapido
- * teto: 12
+ * camada: lento
+ * teto: 40
  * origem: o alto do para-brisa na altura do alto das janelas, pedido pela pessoa no carro de base, 2026-12-20
  * prova: procedural/familias/carro-lowpoly/topo-dos-vidros.test.mjs
  * --- */
