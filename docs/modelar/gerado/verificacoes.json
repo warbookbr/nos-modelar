@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 839,
+  "verificacoes": 840,
   "gates": 46,
-  "testes": 793,
-  "completas": 58,
+  "testes": 794,
+  "completas": 59,
   "pendentes": 781,
   "gatesPendentes": 0
  },
@@ -682,6 +682,30 @@
     "teto": "12",
     "origem": "o teto como escolha do contrato, pedido pela pessoa ao marcar a lataria fina no canto de cima do para-brisa e a rampa do teto, 2026-12-20",
     "prova": "procedural/familias/carro-lowpoly/teto.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/topo-dos-vidros.test",
+   "caminho": "procedural/familias/carro-lowpoly/topo-dos-vidros.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "o vidro nas janelas que fica em outra altura, que muda a moldura dos lados ou do pé, que abre a carroceria, põe vidro ou roda",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/contornos.js",
+     "procedural/familias/carro-lowpoly/vidros.js",
+     "procedural/familias/carro-lowpoly/derivar.js",
+     "procedural/familias/carro-lowpoly/familia.json",
+     "procedural/pecas/carro-lowpoly-base/referencias/esqueleto.mjs",
+     "procedural/pecas/carro-lowpoly-base/referencias/frontal.prancha.mjs",
+     "procedural/pecas/carro-lowpoly-base/referencias/traseira.prancha.mjs",
+     "procedural/pecas/carro-lowpoly-base/referencias/superior.prancha.mjs"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "o alto do para-brisa na altura do alto das janelas, pedido pela pessoa no carro de base, 2026-12-20",
+    "prova": "procedural/familias/carro-lowpoly/topo-dos-vidros.test.mjs"
    }
   },
   {
@@ -3179,7 +3203,7 @@
    "nova": true,
    "completo": true,
    "cabecalho": {
-    "defeito": "VARIANTES sem um perfil do contrato ou com perfil que o contrato não tem, o grupo ombro, teto ou traseira sem uma opção do contrato, a TABELA fora das opções escolhidas pela pessoa, PLANO recusado, variante com órfão, face sem",
+    "defeito": "VARIANTES sem um perfil do contrato ou com perfil que o contrato não tem, o grupo ombro, teto, traseira ou vidroTraseiro sem uma opção do contrato, a TABELA fora das opções escolhidas pela pessoa, PLANO recusado, variante com órfão, face sem",
     "escopo": [
      "procedural/pecas/carro-lowpoly-base/receita.js",
      "tools/modelar/variantes.mjs"
