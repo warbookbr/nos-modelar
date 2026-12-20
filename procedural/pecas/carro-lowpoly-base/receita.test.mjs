@@ -36,8 +36,9 @@ import * as modulo from './receita.js';
 const receita = modulo.default;
 /* as escolhas da TABELA que saem do padrão da família: o sólido da família com elas é a receita sem troca */
 const DA_TABELA = { ombro: modulo.TABELA.ombro, teto: modulo.TABELA.teto, portaMalas: modulo.TABELA.portaMalas, topoDoParaBrisa: modulo.TABELA.topoDoParaBrisa, topoDoVidroTraseiro: modulo.TABELA.topoDoVidroTraseiro, paraChoque: modulo.TABELA.paraChoque, fresta: modulo.TABELA.fresta };
-/* as partes da TABELA: as três do corpo e as duas da camada de detalhes (os para-choques e, com a fresta por linha, as frestas) */
-const PARTES = ['carroceria', 'rodas', 'vidros', 'paraChoques', 'frestas'];
+/* as partes da TABELA: as três do corpo e a da camada de detalhes (os para-choques); o vinco é só o sulco na carroceria, e as frestas
+   só existem com a fresta por linha, no grupo `frestas` */
+const PARTES = ['carroceria', 'rodas', 'vidros', 'paraChoques'];
 
 /* as faces finas da carroceria da TABELA (a tampa no pé e os dois vidros de rampa nas janelas eram 8; o sulco da fresta corta duas
    delas e o fundo dele não deixa outra); com o com-quebra e o vidro traseiro no teto eram 12 */
@@ -172,9 +173,9 @@ describe('a receita carro-lowpoly-base', () => {
     }
   });
 
-  it('os grupos frestas e paraChoque têm as opções do contrato, a da TABELA (a linha e a peça) é a receita sem troca, e cada uma sai fechada com as partes dela', () => {
+  it('os grupos frestas e paraChoque têm as opções do contrato, a da TABELA (o vinco e a peça, escolhidos pela pessoa) é a receita sem troca, e cada uma sai fechada com as partes dela', () => {
     for (const [grupo, escolha, daTabela, partes] of [
-      ['frestas', 'fresta', 'linha', { nenhuma: [], vinco: [], linha: ['frestas'] }],
+      ['frestas', 'fresta', 'vinco', { nenhuma: [], vinco: [], linha: ['frestas'] }],
       ['paraChoque', 'paraChoque', 'peca', { 'na-lataria': [], peca: ['paraChoques'] }],
     ]) {
       const opcoes = CONTRATO_LIDO.parametros[escolha].opcoes;

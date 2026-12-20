@@ -26,11 +26,10 @@ import { expandirChamadasDeComposicao } from '../../nucleo/composicoes.js';
    e do vidro traseiro. O padrão da família é o `no-teto`; o carro de base tem os dois `nas-janelas`, com o alto de cada vidro na altura
    do alto das janelas laterais e a lataria mais larga entre ele e o teto, pedidos pela pessoa (ALINHAMENTO.md, 2026-12-20).
    `paraChoque` e `fresta` são a camada de detalhes. O padrão da família é o carro sem ela (`na-lataria`, `nenhuma`); o carro de base
-   tem o para-choque como peça, com o retorno pelo flanco que a folha lateral desenha, e as frestas das portas e da soleira como linha
-   de material (`linha`): o sulco que a folha lateral desenha ("portas por sulco"), cheio rente por uma peça escura. O sulco aberto
-   (`vinco`) não se lê de lado, com o fundo voltado para o mesmo lado da lataria e da mesma cor (vista direita do grupo `frestas`,
-   2026-12-20), e fica no grupo para a pessoa escolher pela imagem. */
-export const TABELA = { perfil: 'base', ombro: 'simples', teto: 'plano-sem-chanfro', portaMalas: 'tampa-no-pe', topoDoParaBrisa: 'nas-janelas', topoDoVidroTraseiro: 'nas-janelas', paraChoque: 'peca', fresta: 'linha' };
+   tem o para-choque como peça, com o retorno pelo flanco que a folha lateral desenha, e as frestas das portas e da soleira por vinco
+   (`vinco`): o sulco aberto que a folha lateral desenha ("portas por sulco"), de 8 mm de largura e 10 de fundo, na lataria e da cor
+   dela, escolhido pela pessoa ao ver as três opções do grupo `frestas` (ALINHAMENTO.md, 2026-12-20). */
+export const TABELA = { perfil: 'base', ombro: 'simples', teto: 'plano-sem-chanfro', portaMalas: 'tampa-no-pe', topoDoParaBrisa: 'nas-janelas', topoDoVidroTraseiro: 'nas-janelas', paraChoque: 'peca', fresta: 'vinco' };
 
 let registro = null;
 const familias = () => { registro ??= criarRegistroDeFamilias(); return registro; };
@@ -49,7 +48,8 @@ export const MATERIAIS = {
   paraChoque: { tipo: 'liso', cor: '#4a4d52' },
 };
 
-/* Parte sem material é erro. A parte `frestas` só existe com a fresta por linha, e é o escuro do bolsão. */
+/* Parte sem material é erro. O sulco do vinco é da carroceria e fica na lataria, sem cor própria. A parte `frestas` só existe com a
+   fresta por linha, que o carro de base não usa e o grupo `frestas` mostra, e é o escuro do bolsão. */
 export const MATERIAL_DA_PARTE = { carroceria: 'lataria', rodas: 'pneu', vidros: 'vidro', paraChoques: 'paraChoque', frestas: 'bolsao' };
 
 /* O bolsão de cada roda (o teto, a parede do fundo e o fundo da caixa de roda, que a família seleciona por `bolsoesDaCarroceria`) sai
@@ -115,8 +115,8 @@ export const GRUPOS_DE_VARIANTES = {
      desenha o traçado; a forma do corte ela deixa em aberto */
   frestas: [
     { nome: 'nenhuma', nota: 'o padrão da família: lateral lisa, sem corte de porta nem de soleira', tabela: { fresta: 'nenhuma' } },
-    { nome: 'vinco', nota: 'sulco de 8 mm de largura e 10 de fundo na lataria, pela linha das portas e da soleira da folha lateral; de lado, o fundo tem a cor da lataria e o sulco não se lê', tabela: { fresta: 'vinco' } },
-    { nome: 'linha', nota: 'o carro de base: o mesmo sulco cheio por uma peça escura rente à lataria: a fresta vira uma linha de material de 8 mm, sem sombra', tabela: { fresta: 'linha' } },
+    { nome: 'vinco', nota: 'o carro de base: sulco de 8 mm de largura e 10 de fundo na lataria, pela linha das portas e da soleira da folha lateral, da cor da lataria', tabela: { fresta: 'vinco' } },
+    { nome: 'linha', nota: 'o mesmo sulco cheio por uma peça escura rente à lataria: a fresta vira uma linha de material de 8 mm, sem sombra', tabela: { fresta: 'linha' } },
   ],
   /* as duas opções do para-choque (a escolha `paraChoque` da família), com a fresta da TABELA */
   paraChoque: [
@@ -151,11 +151,10 @@ const receita = {
     familia: 'veiculo',
     familiaProcedural: 'carro-lowpoly',
     partes: [
-      { nome: 'carroceria', forma: 'corpo de baixo com capô, porta-malas de tampa plana no pé da estufa e arcos redondos sem lábio, unido à estufa com para-brisa a 38 graus, teto plano numa face só e vidro traseiro até o pé, a estufa reta do pé ao teto', tecnica: 'família carro-lowpoly, operação carroLowpoly: duas camadas, cada uma interseção das vistas lateral, superior e frontal, unidas' },
+      { nome: 'carroceria', forma: 'corpo de baixo com capô, tampa plana no pé da estufa e arcos sem lábio, unido à estufa reta com para-brisa a 38 graus, teto plano e vidro traseiro até o pé; sulco de 8 mm de largura e 10 de fundo nas portas e na soleira, pela folha lateral', tecnica: 'família carro-lowpoly, operação carroLowpoly: duas camadas, cada uma interseção das vistas lateral, superior e frontal, unidas; o sulco sai da lataria pela camada de detalhes (detalhes.js), sem peça que o encha' },
       { nome: 'rodas', forma: 'quatro pneus poligonais de 12 lados, de 620 mm, iguais nos dois eixos, tocando o chão dentro dos arcos', tecnica: 'família carro-lowpoly, operação carroLowpoly: prisma de ladosDoPneu lados nos centros do esqueleto' },
       { nome: 'vidros', forma: 'duas janelas laterais por lado, coluna B de 80 mm, moldura de 40 mm; para-brisa e vidro traseiro até o alto das janelas, com lataria larga até o teto e moldura de 40 mm nos lados e no pé; azul claro, rentes à estufa', tecnica: 'família carro-lowpoly, técnica rebaixado rente: a carroceria perde o recorte de 10 mm de cada vidro, e o vidro o enche com a face de fora no plano da estufa; janelas pelo vão das portas menos molduraDaJanela' },
       { nome: 'paraChoques', forma: 'dois para-choques cinza escuros, rentes à lataria, cada um do canto da frente ou da cauda até o retorno pelo flanco que a folha lateral desenha, entre as alturas do perfil na ponta', tecnica: 'família carro-lowpoly, camada de detalhes (detalhes.js): a carroceria perde o recorte do para-choque e a peça, interseção das vistas do corpo de baixo cortadas pelo retorno, o enche com a face de fora na da lataria' },
-      { nome: 'frestas', forma: 'só com a fresta por linha: as linhas escuras de 8 mm das portas e da soleira, rentes à lataria, pelo traçado da folha lateral', tecnica: 'família carro-lowpoly, camada de detalhes (detalhes.js): o sulco da fresta sai da lataria pela linha da porta, e com a fresta por linha uma peça o enche rente' },
     ],
     criteriosDeReprovacao: [
       'A lateral perde a leitura dos três volumes: capô, cabine e porta-malas não se distinguem na silhueta.',
@@ -163,21 +162,21 @@ const receita = {
       'O teto sai em mais de uma face plana, a estufa dobra entre o pé e o teto, a lataria nos lados e no pé dos vidros de rampa não tem largura uniforme, ou o alto do para-brisa ou do vidro traseiro não fica no alto das janelas laterais.',
       'As rodas não tocam a linha do chão, ou os dois eixos têm pneus de tamanhos diferentes.',
       'Alguma vista traz superfície curva suave em vez de faces planas.',
-      'As portas, a soleira ou o retorno do para-choque saem a mais de 5 mm do traçado da folha lateral, ou a fresta não se lê de lado.',
+      'O sulco das portas e da soleira ou o retorno do para-choque saem a mais de 5 mm do traçado da folha lateral, ou o sulco não tem 8 mm de largura e 10 de fundo.',
     ],
   },
   /* Sem `contatos` de roda: a roda fica dentro do arco e da caixa de roda com folga, e a família não declara o par. Os vidros, rentes,
      enchem o recorte deles na estufa. */
   contatos: [
     { par: ['paraChoques', 'carroceria'], motivo: 'cada para-choque enche o recorte dele na lataria, com a face de fora na da lataria, encostado no fundo e nas paredes do recorte, sem volume comum com ela' },
-    { par: ['frestas', 'carroceria'], motivo: 'com a fresta por linha, a peça escura enche o sulco das portas e da soleira, rente à lataria, encostada no fundo e nas paredes, sem volume comum com ela' },
     { par: ['vidros', 'carroceria'], motivo: 'cada vidro, de 10 mm, enche o recorte dele na estufa, com a face de fora no plano da face da estufa (o vidro lateral da seção, o para-brisa ou o vidro traseiro), encostado no fundo e nas paredes do recorte, sem volume comum com ela' },
   ],
   ilhas: [{
     contem: 'rodas',
     motivo: 'as quatro rodas da família, apoiadas no chão sob o arco, com a folga do arco até a lataria e até a parede da caixa de roda; o eixo e a suspensão não são modelados',
   }],
-  /* as partes da camada de detalhes existem só com a opção que as faz (`paraChoque: 'peca'`, `fresta: 'linha'`); a fresta por linha, em
+  /* as partes da camada de detalhes existem só com a opção que as faz (`paraChoque: 'peca'`, `fresta: 'linha'`; o vinco do carro de base
+     é só o sulco na carroceria, que não muda a topologia dela); a fresta por linha, em
      cada lado, é o anel da porta dianteira com o da traseira, que divide a coluna B e a soleira com ele: dois furos por lado */
   get formas() {
     return {

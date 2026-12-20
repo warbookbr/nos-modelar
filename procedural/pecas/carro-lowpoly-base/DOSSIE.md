@@ -53,22 +53,21 @@ Gerado por `npm run dossie -- carro-lowpoly-base` do que já está gravado; não
 - Escala: comprimento total, 4120 mm
 - Referências: `referencias/lateral.prancha.svg`, `referencias/frontal.prancha.svg`, `referencias/superior.prancha.svg`, `referencias/lateral.jpg`, `referencias/tres-quartos.jpg`
 - Partes do plano:
-  - `carroceria`: corpo de baixo com capô, porta-malas de tampa plana no pé da estufa e arcos redondos sem lábio, unido à estufa com para-brisa a 38 graus, teto plano numa face só e vidro traseiro até o pé, a estufa reta do pé ao teto. Técnica declarada: família carro-lowpoly, operação carroLowpoly: duas camadas, cada uma interseção das vistas lateral, superior e frontal, unidas
+  - `carroceria`: corpo de baixo com capô, tampa plana no pé da estufa e arcos sem lábio, unido à estufa reta com para-brisa a 38 graus, teto plano e vidro traseiro até o pé; sulco de 8 mm de largura e 10 de fundo nas portas e na soleira…. Técnica declarada: família carro-lowpoly, operação carroLowpoly: duas camadas, cada uma interseção das vistas lateral, superior e frontal, unidas; o sulco sai da lataria pela camada de detalhes (detalhes.js), sem peça que o encha
   - `rodas`: quatro pneus poligonais de 12 lados, de 620 mm, iguais nos dois eixos, tocando o chão dentro dos arcos. Técnica declarada: família carro-lowpoly, operação carroLowpoly: prisma de ladosDoPneu lados nos centros do esqueleto
   - `vidros`: duas janelas laterais por lado, coluna B de 80 mm, moldura de 40 mm; para-brisa e vidro traseiro até o alto das janelas, com lataria larga até o teto e moldura de 40 mm nos lados e no pé; azul claro, rentes à estufa. Técnica declarada: família carro-lowpoly, técnica rebaixado rente: a carroceria perde o recorte de 10 mm de cada vidro, e o vidro o enche com a face de fora no plano da estufa; janelas pelo vão das portas menos molduraDaJanela
   - `paraChoques`: dois para-choques cinza escuros, rentes à lataria, cada um do canto da frente ou da cauda até o retorno pelo flanco que a folha lateral desenha, entre as alturas do perfil na ponta. Técnica declarada: família carro-lowpoly, camada de detalhes (detalhes.js): a carroceria perde o recorte do para-choque e a peça, interseção das vistas do corpo de baixo cortadas pelo retorno, o enche com a face de fora na da lataria
-  - `frestas`: só com a fresta por linha: as linhas escuras de 8 mm das portas e da soleira, rentes à lataria, pelo traçado da folha lateral. Técnica declarada: família carro-lowpoly, camada de detalhes (detalhes.js): o sulco da fresta sai da lataria pela linha da porta, e com a fresta por linha uma peça o enche rente
 - Critérios de reprovação:
   - A lateral perde a leitura dos três volumes: capô, cabine e porta-malas não se distinguem na silhueta.
   - O arco da roda aparece com lábio, ombro ou alargador no carro de base.
   - O teto sai em mais de uma face plana, a estufa dobra entre o pé e o teto, a lataria nos lados e no pé dos vidros de rampa não tem largura uniforme, ou o alto do para-brisa ou do vidro traseiro não fica no alto das janelas laterais.
   - As rodas não tocam a linha do chão, ou os dois eixos têm pneus de tamanhos diferentes.
   - Alguma vista traz superfície curva suave em vez de faces planas.
-  - As portas, a soleira ou o retorno do para-choque saem a mais de 5 mm do traçado da folha lateral, ou a fresta não se lê de lado.
+  - O sulco das portas e da soleira ou o retorno do para-choque saem a mais de 5 mm do traçado da folha lateral, ou o sulco não tem 8 mm de largura e 10 de fundo.
 
 ### Operações
 
-Passos da receita: 42. Operações por parte, lidas do grafo dos passos (uma operação que serve a mais de uma parte aparece em todas):
+Passos da receita: 36. Operações por parte, lidas do grafo dos passos (uma operação que serve a mais de uma parte aparece em todas):
 
 | Parte | Operações (nome ×vezes) |
 | --- | --- |
@@ -76,7 +75,6 @@ Passos da receita: 42. Operações por parte, lidas do grafo dos passos (uma ope
 | `rodas` | parte ×4, solido ×1 |
 | `vidros` | parte ×6, solido ×1 |
 | `paraChoques` | parte ×2, solido ×1 |
-| `frestas` | parte ×2, solido ×1 |
 
 ### Rodadas
 
