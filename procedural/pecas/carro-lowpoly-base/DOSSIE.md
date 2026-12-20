@@ -46,13 +46,13 @@ Gerado por `npm run dossie -- carro-lowpoly-base` do que já está gravado; não
 - Escala: comprimento total, 4120 mm
 - Referências: `referencias/lateral.prancha.svg`, `referencias/frontal.prancha.svg`, `referencias/superior.prancha.svg`, `referencias/lateral.jpg`, `referencias/tres-quartos.jpg`
 - Partes do plano:
-  - `carroceria`: corpo de baixo com capô, porta-malas e arcos redondos sem lábio, unido à estufa com para-brisa a 38 graus, teto de três faces e vidro traseiro. Técnica declarada: família carro-lowpoly, operação carroLowpoly: duas camadas, cada uma interseção das vistas lateral, superior e frontal, unidas
+  - `carroceria`: corpo de baixo com capô, porta-malas e arcos redondos sem lábio, unido à estufa com para-brisa a 38 graus, teto plano numa face só e vidro traseiro, a estufa reta do pé ao teto. Técnica declarada: família carro-lowpoly, operação carroLowpoly: duas camadas, cada uma interseção das vistas lateral, superior e frontal, unidas
   - `rodas`: quatro pneus poligonais de 12 lados, de 620 mm, iguais nos dois eixos, tocando o chão dentro dos arcos. Técnica declarada: família carro-lowpoly, operação carroLowpoly: prisma de ladosDoPneu lados nos centros do esqueleto
-  - `vidros`: janelas laterais dianteira e traseira de cada lado, com a coluna B de 80 mm entre elas e a moldura de 40 mm até o vão das portas, para-brisa e vidro traseiro ocupando a rampa inteira; azul claro, rentes à face da estufa…. Técnica declarada: família carro-lowpoly, técnica rebaixado rente: a carroceria perde o recorte de 10 mm de cada vidro, e o vidro o enche com a face de fora no plano da estufa; janelas pelo vão das portas menos molduraDaJanela
+  - `vidros`: janelas laterais dianteira e traseira de cada lado, com a coluna B de 80 mm entre elas e a moldura de 40 mm até o vão das portas, para-brisa e vidro traseiro até o teto, moldura de 40 mm; azul claro, rentes à face da es…. Técnica declarada: família carro-lowpoly, técnica rebaixado rente: a carroceria perde o recorte de 10 mm de cada vidro, e o vidro o enche com a face de fora no plano da estufa; janelas pelo vão das portas menos molduraDaJanela
 - Critérios de reprovação:
   - A lateral perde a leitura dos três volumes: capô, cabine e porta-malas não se distinguem na silhueta.
   - O arco da roda aparece com lábio, ombro ou alargador no carro de base.
-  - O teto sai reto, sem subir das bordas dos vidros à face central, ou com a face central fora do meio da cabine.
+  - O teto sai em mais de uma face plana ou não vai do alto do para-brisa ao do vidro traseiro, a estufa dobra entre o pé e o teto em vez de subir reta, ou a lataria em volta do para-brisa e do vidro traseiro não tem largura uniforme.
   - As rodas não tocam a linha do chão, ou os dois eixos têm pneus de tamanhos diferentes.
   - Alguma vista traz superfície curva suave em vez de faces planas.
 

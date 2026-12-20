@@ -3154,7 +3154,7 @@
    "nova": true,
    "completo": true,
    "cabecalho": {
-    "defeito": "VARIANTES sem um perfil do contrato ou com perfil que o contrato não tem, o grupo ombro sem uma opção do contrato, a TABELA fora da opção escolhida pela pessoa, PLANO recusado, variante com órfão, face sem",
+    "defeito": "VARIANTES sem um perfil do contrato ou com perfil que o contrato não tem, o grupo ombro ou teto sem uma opção do contrato, a TABELA fora das opções escolhidas pela pessoa, PLANO recusado, variante com órfão, face sem",
     "escopo": [
      "procedural/pecas/carro-lowpoly-base/receita.js",
      "tools/modelar/variantes.mjs"
