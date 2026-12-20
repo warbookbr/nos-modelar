@@ -3,7 +3,7 @@
    mensagem, a união das camadas fica fechada, a sombra da carroceria fica no gate da ficha contra as três folhas da prancha
    aprovada, as linhas de dentro do teto e dos chanfros do teto ficam no gate contra as faces de mesmo nome (a estufa cortada
    nos quatro cantos do teto pelo plano dos três pontos do canto), as do para-brisa e do vidro traseiro contra a borda do vidro,
-   nenhuma face plana mais estreita que 60 mm fica sem trecho de folha, e mudar um parâmetro reprova, pelo nome, o trecho da
+   nenhuma face plana mais estreita que 60 mm fica sem trecho de folha ou sem o vidro rente que a cobre, e mudar um parâmetro reprova, pelo nome, o trecho da
    folha ou a linha de dentro que ele governa, também entre os vértices.
  * ---
  * defeito: carroceria da família afastada da prancha aprovada, para-brisa, vidro traseiro ou teto longe das linhas de dentro,
@@ -23,13 +23,13 @@ import { describe, expect, it } from 'vitest';
 import { ErroChamadaDeFamilia } from '../../../src/autoria/chamar-familia.js';
 import { LIMITES, fidelidadeDasVistas } from '../../../tools/modelar/prancha/prancha-contra-contornos.mjs';
 import { parametrosDoCarroDeBase } from '../../pecas/carro-lowpoly-base/referencias/contornos-da-familia.mjs';
-import { LARGURA_MINIMA_DA_FACE, arcoNaVistaDeLado, conferenciaDosVidros, facesEstreitas, linhasDeDentro, referenciaDaFamilia, sombraContraAsFolhas } from '../../pecas/carro-lowpoly-base/referencias/conferencia-do-solido.mjs';
+import { LARGURA_MINIMA_DA_FACE, arcoNaVistaDeLado, conferenciaDosVidros, degrausDe, facesEstreitas, linhasDeDentro, referenciaDaFamilia, sombraContraAsFolhas } from '../../pecas/carro-lowpoly-base/referencias/conferencia-do-solido.mjs';
 import { manifoldCarregada } from '../../nucleo/manifold.js';
 import { solidoPelasVistas, sombrasNasVistas } from '../../nucleo/lacos-pelas-vistas.js';
 import { INTERNAS, bolsoesDasRodas, camadasDaFamilia, folgaDaCaixa, noBolsao, xDentroDoPneu } from './camadas.js';
 import { ESCOLHAS, PARAMETROS } from './contornos.js';
 import { CONTRATO_LIDO, carroLowpoly, parametrosDoCarro } from './index.js';
-import { carroceriaDasVistas } from './solido.js';
+import { carroceriaDasVistas, solidoDoCarro } from './solido.js';
 
 const FICHA = new URL('../../../docs/modelar/banco-de-provas/carro-lowpoly-motor-2026-12-18/FICHA-DO-MOTOR.md', import.meta.url);
 const numeroBr = (texto) => Number(texto.trim().replace(/\./g, '').replace(',', '.').replace('−', '-'));
@@ -234,13 +234,26 @@ describe('sólido do carro de base em camadas', () => {
 /* A face estreita da carroceria é degrau quando nenhuma folha a pede. A estufa de 760 na planta, contra o pé de 775 da seção, deixava
    sobre o corpo uma prateleira de 15 mm em y 905, uma parede até y 960 e dois degraus do corpo, e nada a acusava (2026-12-19). */
 describe('as faces estreitas da carroceria do carro low poly', () => {
-  it(`nenhuma face plana mais estreita que ${LARGURA_MINIMA_DA_FACE} mm fica sem trecho de folha, no carro de base e nos cinco perfis`, () => {
-    const base = facesEstreitas(carroLowpoly().carroceria);
-    expect(base.length).toBeGreaterThan(0);
-    expect(base.filter((f) => !f.trecho)).toEqual([]);
+  it(`nenhuma face plana mais estreita que ${LARGURA_MINIMA_DA_FACE} mm fica sem trecho de folha ou sem vidro que a cubra, no carro de base e nos cinco perfis`, () => {
+    const s = carroLowpoly();
+    const base = facesEstreitas(s.carroceria, { vidros: s.vidros });
+    expect(base.filter((f) => f.trecho).length).toBeGreaterThan(0);
+    expect(degrausDe(base)).toEqual([]);
+    /* as cobertas são só as paredes do recorte dos vidros rentes */
+    for (const f of base.filter((x) => x.coberta)) expect(f.nomes.every((n) => n.startsWith('recorte:')), f.nomes.join()).toBe(true);
     for (const perfil of Object.keys(CONTRATO_LIDO.perfis)) {
       const sp = carroLowpoly({ perfil });
-      expect(facesEstreitas(sp.carroceria, { referencia: referenciaDaFamilia(sp) }).filter((f) => !f.trecho), perfil).toEqual([]);
+      expect(degrausDe(facesEstreitas(sp.carroceria, { referencia: referenciaDaFamilia(sp), vidros: sp.vidros })), perfil).toEqual([]);
+    }
+  });
+
+  it('acusa a parede do recorte que o vidro não enche: com 3 mm de recuo, cada parede vira degrau', () => {
+    const fundo = solidoDoCarro(parametrosDoCarro(), { recuoDoVidro: 3 });
+    const achados = degrausDe(facesEstreitas(fundo.carroceria, { vidros: fundo.vidros }));
+    expect(achados.length).toBeGreaterThan(0);
+    for (const f of achados) expect(f.nomes.some((n) => n.startsWith('recorte:')), f.nomes.join()).toBe(true);
+    for (const nome of ['paraBrisa', 'vidroTraseiro', 'janelaDianteiraEsq', 'janelaTraseiraDir']) {
+      expect(achados.some((f) => f.nomes.some((n) => n.includes(nome[0].toUpperCase() + nome.slice(1)))), nome).toBe(true);
     }
   });
 
@@ -251,7 +264,7 @@ describe('as faces estreitas da carroceria do carro low poly', () => {
       const zT = camadas.estufa.planta.trechos.traseira[0][1];
       return { trechos: { frente: [[-x, zF], [x, zF]], ladoEsq: [[x, zF], [x, zT]], traseira: [[x, zT], [-x, zT]], ladoDir: [[-x, zT], [-x, zF]] } };
     };
-    const degraus = (x) => facesEstreitas(carroceriaDasVistas({ ...camadas, estufa: { ...camadas.estufa, planta: plantaEm(x) } }, internas)).filter((f) => !f.trecho);
+    const degraus = (x) => degrausDe(facesEstreitas(carroceriaDasVistas({ ...camadas, estufa: { ...camadas.estufa, planta: plantaEm(x) } }, internas)));
     /* o controle: a planta no pé da seção, a de hoje */
     expect(camadas.estufa.planta.trechos.ladoEsq[0][0]).toBeCloseTo(775, 3);
     expect(degraus(camadas.estufa.planta.trechos.ladoEsq[0][0])).toEqual([]);
@@ -372,19 +385,45 @@ describe('o arco da roda na vista de lado', () => {
       expect(Math.abs(a.largura - a.larguraNaFolha), trecho).toBeLessThanOrEqual(LIMITES.trecho);
       expect(Math.abs(a.alto - a.altoNaFolha), trecho).toBeLessThanOrEqual(LIMITES.trecho);
     }
-    /* nos perfis, contra o arco dos contornos da família. No baixo o pé da frente do arco desce a y 188, abaixo do fundo do corpo
-       (217), e o corpo o corta: a sombra da carroceria contra os contornos da família acusa o mesmo trecho, no mesmo ponto
-       (achado de 2026-12-19, fora do carro de base) */
+    /* em cada perfil, contra os contornos da própria família: o arco que a vista de lado mostra e a sombra de lado da carroceria */
     for (const perfil of Object.keys(CONTRATO_LIDO.perfis)) {
       const sp = carroLowpoly({ perfil });
       const lateral = referenciaDaFamilia(sp).lateral;
       const r = arcoNaVistaDeLado(sp, { trechos: lateral });
-      if (perfil !== 'baixo') { expect(r.ok, perfil).toBe(true); continue; }
-      expect(r.arcos.arcoTraseiro.ok).toBe(true);
-      const sombra = fidelidadeDasVistas({ lado: { trechos: lateral } }, { lado: sp.carroceria.projecoes.lado }).vistas[0].trechos.find((t) => t.nome === 'arcoDianteiro');
-      expect(r.arcos.arcoDianteiro.desvio).toBeGreaterThan(LIMITES.trecho);
-      expect(r.arcos.arcoDianteiro.em).toEqual(sombra.em.map((v) => Number(v.toFixed(2))));
+      expect(r.ok, perfil).toBe(true);
+      for (const [trecho, a] of Object.entries(r.arcos)) expect(a.desvio, `${perfil} ${trecho}`).toBeLessThanOrEqual(LIMITES.trecho);
+      const sombra = fidelidadeDasVistas({ lado: { trechos: lateral } }, { lado: sp.carroceria.projecoes.lado });
+      expect(sombra.ok, perfil).toBe(true);
     }
+  });
+
+  /* o pé do arco abaixo do fundo do corpo: no perfil baixo, o pé da frente do arco pela fração do nariz desce a y 188, abaixo da
+     soleira, o fundo do corpo na seção, em 217, e a seção o cortava, a 29,43 mm do contorno da família (achado de 2026-12-19). A
+     derivação prende a linha de baixo e o pé de cada arco à soleira: nenhum ponto da lateral da família fica abaixo dela, nos perfis
+     e nos extremos das faixas. O defeito plantado é a lateral do baixo com o pé de antes, contra o mesmo sólido */
+  it('nenhum ponto da lateral da família desce abaixo da soleira, e o pé de antes, no baixo, sai do sólido', () => {
+    const pedidos = [...Object.keys(CONTRATO_LIDO.perfis).map((perfil) => ({ perfil })), { alturaDoNariz: 0.75 }, { perfil: 'baixo', alturaDoNariz: 0.75 }, { alturaDaSoleira: 1.2 }, { perfil: 'baixo', alturaDaCauda: 0.8 }];
+    for (const pedido of pedidos) {
+      const sp = carroLowpoly(pedido);
+      const lateral = referenciaDaFamilia(sp).lateral;
+      const menor = Math.min(...Object.values(lateral).flat().map(([, y]) => y));
+      expect(menor, JSON.stringify(pedido)).toBeCloseTo(sp.esqueleto.A.ySoleira, 6);
+      expect(arcoNaVistaDeLado(sp, { trechos: lateral }).ok, JSON.stringify(pedido)).toBe(true);
+    }
+    const sp = carroLowpoly({ perfil: 'baixo' });
+    const { A } = sp.esqueleto;
+    const peDeAntes = 0.290909 * A.yNariz;
+    expect(peDeAntes).toBeLessThan(A.ySoleira - 25);
+    const lateral = referenciaDaFamilia(sp).lateral;
+    const arco = lateral.arcoDianteiro;
+    /* o pé de antes: o último vértice do arco no círculo, na altura da fração do nariz */
+    const zPe = A.zD + Math.sqrt(A.raioDoArco ** 2 - (peDeAntes - A.R) ** 2);
+    const plantado = { ...lateral, arcoDianteiro: [...arco.slice(0, -1), [zPe, peDeAntes]], frente: [[zPe, peDeAntes], ...lateral.frente.slice(1)] };
+    const r = arcoNaVistaDeLado(sp, { trechos: plantado });
+    expect(r.arcos.arcoDianteiro.desvio).toBeGreaterThan(LIMITES.trecho);
+    expect(r.arcos.arcoTraseiro.ok).toBe(true);
+    const sombra = fidelidadeDasVistas({ lado: { trechos: plantado } }, { lado: sp.carroceria.projecoes.lado }).vistas[0].trechos.find((t) => t.nome === 'arcoDianteiro');
+    expect(sombra.desvio).toBeGreaterThan(LIMITES.trecho);
   });
 
   it('acusa o arco de 735 mm plantado, e o bolsão que não chega à lataria como arco que não aparece', () => {

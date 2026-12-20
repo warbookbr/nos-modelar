@@ -3,7 +3,7 @@
   "familia": "carro-lowpoly",
   "versao": "0.1.0",
   "mecanica": {
-    "data": "2026-12-19",
+    "data": "2026-12-20",
     "pontos": {
       "medio": {
         "parametros": {
@@ -37,7 +37,7 @@
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60
         },
-        "hash": "sha256:568e02520e5e10ed0ed26b6bdd357ed26c76eebd3093a2c86ceaed62e2b51fd4",
+        "hash": "sha256:9f3914acb20c656a1c53ffcb27a952ebcd1b6e3bc154fba72cff786c4c8a361f",
         "medidas": []
       }
     },
@@ -108,7 +108,7 @@
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60
         },
-        "hash": "sha256:9382a6d4211bcc8e3f1c74145412745ec49d81be0e38407d8873ca8ea29bebfa",
+        "hash": "sha256:9a69af5b6ff68d9a0087bceca3477a7e5373ce0117747dfb57284f8b26573fd2",
         "medidas": []
       },
       "baixo": {
@@ -143,7 +143,7 @@
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60
         },
-        "hash": "sha256:9dd19b3b764d6cec862ad59f654df0cc87cf1057f70037e52d823791466d914a",
+        "hash": "sha256:fda90c143a954eb0b1185314e0f8165d4dd4873b4396f1952e53d6d55de15d60",
         "medidas": []
       },
       "base": {
@@ -178,7 +178,7 @@
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60
         },
-        "hash": "sha256:568e02520e5e10ed0ed26b6bdd357ed26c76eebd3093a2c86ceaed62e2b51fd4",
+        "hash": "sha256:9f3914acb20c656a1c53ffcb27a952ebcd1b6e3bc154fba72cff786c4c8a361f",
         "medidas": []
       },
       "compacto": {
@@ -213,7 +213,7 @@
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60
         },
-        "hash": "sha256:e1d1ab5094833e8c8a2e3ab7cbaaf41ddf4bb3740dc9a217e9fa96d459a7c2c8",
+        "hash": "sha256:248c7a5ce0e6bb7b5a2e95750a8d103c533f4b18b1608f4b4629e539721c075d",
         "medidas": []
       },
       "grande": {
@@ -248,7 +248,7 @@
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60
         },
-        "hash": "sha256:3a981634177652f88a7ee3fde55851f74059db13fcdbcede8cce99023e89f9ab",
+        "hash": "sha256:46cae137f9dc2b118c3b32ef440453dda213fc06e1cb74676a985fd1161e8d95",
         "medidas": []
       }
     },

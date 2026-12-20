@@ -314,8 +314,14 @@ export function esqueletoDaFamilia(parametros) {
   const zPico = (zBordaD + zBordaT) / 2;
   const meiaFace = (p.faceCentralDoTeto * vaoDoTeto) / 2;
   const nomeados = (forma, linha) => Object.fromEntries(forma.linha.map((q, i) => [q.nome, linha[i]]).filter(([nome]) => nome));
-  const linhaFrente = FRENTE.linha.map((q) => ponto(A, q));
-  const linhaTraseira = traseira.linha.map((q) => ponto(A, q));
+  /* a linha de baixo da frente e da traseira e o pé de cada arco não descem abaixo da soleira, o fundo do corpo na seção: abaixo dela
+     a seção corta a lateral, e o sólido saía mais alto que o contorno (no perfil baixo de 2026-12-19, o pé da frente do arco a y
+     188, abaixo do fundo em 217, a 29,43 mm). No carro de base, todos ficam acima, e nada muda */
+  const noFundo = ([z, y]) => [z, Math.max(y, A.ySoleira)];
+  const linhaFrente = FRENTE.linha.map((q) => noFundo(ponto(A, q)));
+  const linhaTraseira = traseira.linha.map((q) => noFundo(ponto(A, q)));
+  const peDaFrente = Math.max(coordenada(A, FRENTE.pe), A.ySoleira);
+  const peDeTras = Math.max(coordenada(A, traseira.pe), A.ySoleira);
   const corpo = SECAO.corpoDeBaixo.map((q) => ponto(A, q));
   const estufa = [corpo.at(-1), ...SECAO.estufa.map((q) => ponto(A, q))];
   /* o vão das portas acima da cintura e as janelas laterais, em [z, y] */
@@ -357,8 +363,8 @@ export function esqueletoDaFamilia(parametros) {
     pico: [zPico, A.altura],
     frenteDaFaceCentral: [zPico + meiaFace, A.altura],
     trasDaFaceCentral: [zPico - meiaFace, A.altura],
-    arcoD: arcoDaRoda(A.zD, A, A.ySoleira, coordenada(A, FRENTE.pe), p.ladosDoArco),
-    arcoT: arcoDaRoda(A.zT, A, coordenada(A, traseira.pe), A.ySoleira, p.ladosDoArco),
+    arcoD: arcoDaRoda(A.zD, A, A.ySoleira, peDaFrente, p.ladosDoArco),
+    arcoT: arcoDaRoda(A.zT, A, peDeTras, A.ySoleira, p.ladosDoArco),
     linhaFrente,
     linhaTraseira,
     daFrente: nomeados(FRENTE, linhaFrente),

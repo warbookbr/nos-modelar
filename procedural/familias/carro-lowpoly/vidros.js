@@ -12,27 +12,31 @@
 
    As duas técnicas da ficha do motor ("vidro": placa ou rebaixado), como hipótese medida:
    - `placa`: a tira vai da superfície da estufa a `SALIENCIA` mm para fora. O vidro encosta na face nomeada por fora, sem
-     volume comum com a carroceria, e ela fica inteira.
-   - `rebaixado`: a tira do vidro vai de `RECUO + ESPESSURA` a `RECUO` mm para dentro, e a carroceria perde o recorte, a
-     interseção da mesma janela com a tira de `RECUO + ESPESSURA` mm para dentro a `FOLGA_DO_RECORTE` mm para fora: o vidro
-     fica no fundo do recorte, `RECUO` mm abaixo da face, encostado no fundo dele.
+     volume comum com a carroceria, e ela fica inteira; a sombra do vidro passa `SALIENCIA` mm da carroceria, de lado no
+     para-brisa e no vidro traseiro e de frente nas janelas.
+   - `rebaixado`: a tira do vidro vai de `recuo + ESPESSURA` a `recuo` mm para dentro, e a carroceria perde o recorte, a
+     interseção da mesma janela com a tira de `recuo + ESPESSURA` mm para dentro a `FOLGA_DO_RECORTE` mm para fora: o vidro
+     fica no fundo do recorte, `recuo` mm abaixo da face, encostado no fundo dele. Com o `RECUO` de zero, a escolhida, o vidro
+     fica rente: a face de fora dele no plano da face da estufa, e ele enche o recorte, cujas paredes ficam todas sob ele.
 
    Referencial do ajudante: [x lateral, y altura, z comprimento]; lado em [z, y], frente em [x, y] e planta em [x, z]. x
    positivo é o lado esquerdo (`Esq`). Função pura e determinística. */
 import { menorXDasCadeias } from './contornos.js';
 
 export const TECNICAS = Object.freeze(['placa', 'rebaixado']);
-/* a técnica escolhida por medida (docs/modelar/banco-de-provas/carro-lowpoly-motor-2026-12-18/TENTATIVAS.md) */
-export const TECNICA_DO_VIDRO = 'placa';
+/* a técnica escolhida por medida (docs/modelar/banco-de-provas/carro-lowpoly-motor-2026-12-18/TENTATIVAS.md): o rebaixado rente, que
+   deixa a sombra das folhas igual com e sem vidro; a placa passava `SALIENCIA` mm da silhueta de lado e de frente */
+export const TECNICA_DO_VIDRO = 'rebaixado';
 /* placa: quanto o vidro sai da face, em mm. Com 4 mm, as faces da borda do para-brisa (1.378 mm de largura) e das janelas
    saíam finas pela régua das lascas (área sobre a maior aresta ao quadrado abaixo de 0,003, que pede ao menos 0,006 da maior
    aresta), 20 a mais na malha; com 10, nenhuma */
 export const SALIENCIA = 10;
 /* para-brisa e vidro traseiro: quanto o vidro fica para dentro da borda da face, em mm */
 export const MARGEM = 1;
-/* rebaixado: o recuo da face de fora do vidro, a espessura dele (a mesma da placa, pela régua das lascas) e quanto o recorte
-   passa da face para fora, em mm */
-export const RECUO = 15;
+/* rebaixado: o recuo da face de fora do vidro (zero: rente à face da estufa; com 15, o ensaio de antes, o vidro saía 10 a 12 mm
+   da linha da prancha), a espessura dele (a mesma da placa, pela régua das lascas, que recusa a parede do recorte mais fina) e
+   quanto o recorte passa da face para fora, em mm */
+export const RECUO = 0;
 export const ESPESSURA = 10;
 export const FOLGA_DO_RECORTE = 30;
 
@@ -140,18 +144,18 @@ function vistasDoVidroDeRampa(E, pe, alto, de, ate, prefixo) {
 }
 
 /* a tira de cada técnica, em mm para fora da face: o vidro e, no rebaixado, o recorte */
-function tiras(tecnica) {
+function tiras(tecnica, recuo) {
   if (tecnica === 'placa') return { vidro: [0, SALIENCIA], recorte: null };
-  if (tecnica === 'rebaixado') return { vidro: [-(RECUO + ESPESSURA), -RECUO], recorte: [-(RECUO + ESPESSURA), FOLGA_DO_RECORTE] };
+  if (tecnica === 'rebaixado') return { vidro: [-(recuo + ESPESSURA), -recuo], recorte: [-(recuo + ESPESSURA), FOLGA_DO_RECORTE] };
   throw new Error(`carro-lowpoly: técnica do vidro ${JSON.stringify(tecnica)}; as que existem são ${TECNICAS.join(' e ')}`);
 }
 
 /**
  * As vistas de cada vidro (`vidros`, pelo nome de `VIDROS`) e, no rebaixado, do recorte de cada um na carroceria
- * (`recortes`, pelo mesmo nome; vazio na placa), pelo esqueleto da família.
+ * (`recortes`, pelo mesmo nome; vazio na placa), pelo esqueleto da família. `recuo` é o do rebaixado, em mm (o ensaio o muda).
  */
-export function vistasDosVidros(E, tecnica = TECNICA_DO_VIDRO) {
-  const { vidro, recorte } = tiras(tecnica);
+export function vistasDosVidros(E, tecnica = TECNICA_DO_VIDRO, { recuo = RECUO } = {}) {
+  const { vidro, recorte } = tiras(tecnica, recuo);
   const vidros = {};
   const recortes = {};
   for (const janela of JANELAS) for (const [lado, sx] of Object.entries(LADOS)) {

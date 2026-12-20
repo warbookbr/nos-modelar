@@ -1,8 +1,8 @@
 /* solido.js — o sólido do carro low poly de base: cada camada de `camadas.js` é uma chamada de `solidoPelasVistas` (o
    ajudante do núcleo), a carroceria é a união delas pela Manifold, com cada face levando o nome da camada e do trecho que
    a gerou, e as quatro rodas são sólidos à parte, postos nos centros das rodas do esqueleto. Os seis vidros (`vidros.js`)
-   são sólidos à parte também, cada um uma chamada do ajudante: na placa, a escolhida, ficam sobre a estufa por fora; no
-   rebaixado, o ensaio que perdeu, a carroceria perde o recorte de cada um.
+   são sólidos à parte também, cada um uma chamada do ajudante: no rebaixado rente, o escolhido, a carroceria perde o recorte de
+   cada um e o vidro o enche, com a face de fora no plano da estufa; na placa, o ensaio que perdeu, ficam sobre a estufa por fora.
 
    A união guarda a identidade das faces pelo faceID, como o ajudante: cada face de cada interseção entra com um faceID
    próprio, e o que sai nomeia a face da carroceria por `<camada>:<vista>.<trecho>`, com a interseção de onde veio (a chave
@@ -14,7 +14,7 @@ import { solidoPelasVistas, sombrasNasVistas } from '../../nucleo/lacos-pelas-vi
 import { manifoldCarregada, erroDaCargaDaManifold } from '../../nucleo/manifold.js';
 import { sha256Hex } from '../../nucleo/sha256.js';
 import { camadasDaFamilia } from './camadas.js';
-import { TECNICA_DO_VIDRO, VIDROS, vistasDosVidros } from './vidros.js';
+import { RECUO, TECNICA_DO_VIDRO, VIDROS, vistasDosVidros } from './vidros.js';
 
 const r4 = (v) => Math.round(v * 1e4) / 1e4;
 /* a distância, em mm, em cada eixo, abaixo da qual dois vértices da união são o mesmo */
@@ -158,15 +158,15 @@ export function carroceriaDasVistas(vistas, internas = []) {
  * O carro de base pelas camadas: `{ esqueleto, vistas, camadas, carroceria, rodas, vidros, numeroDeTriangulos, impressao }`.
  * `camadas` traz o resultado do ajudante para cada camada; `carroceria` é a união delas, menos os recortes dos vidros no
  * rebaixado; `rodas` são os quatro sólidos do ajudante, já nos centros; `vidros`, os seis vidros (`vidros.js`), cada um um
- * sólido do ajudante. `numeroDeTriangulos` soma a carroceria, as rodas e os vidros. `vidro` é a técnica dos vidros, `placa`
- * (a escolhida) ou `rebaixado`, para o ensaio que as compara.
+ * sólido do ajudante. `numeroDeTriangulos` soma a carroceria, as rodas e os vidros. `vidro` é a técnica dos vidros, `rebaixado`
+ * (a escolhida, rente) ou `placa`, e `recuoDoVidro`, o recuo do rebaixado em mm (`RECUO`, zero), para o ensaio que os compara.
  */
-export function solidoDoCarro(parametros, { vidro = TECNICA_DO_VIDRO } = {}) {
+export function solidoDoCarro(parametros, { vidro = TECNICA_DO_VIDRO, recuoDoVidro = RECUO } = {}) {
   const wasm = manifoldCarregada();
   if (!wasm) erro(`a Manifold não carregou (${erroDaCargaDaManifold()?.message ?? 'sem causa registrada'}); a união das camadas precisa dela`);
   const { esqueleto, camadas: vistas, internas, rodas: vistasDasRodas } = camadasDaFamilia(parametros);
   const camadas = Object.fromEntries(Object.entries(vistas).map(([nome, v]) => [nome, solidoPelasVistas(v)]));
-  const { vidros: vistasDosVidro, recortes } = vistasDosVidros(esqueleto, vidro);
+  const { vidros: vistasDosVidro, recortes } = vistasDosVidros(esqueleto, vidro, { recuo: recuoDoVidro });
   const vidros = Object.fromEntries(VIDROS.map((nome) => [nome, solidoPelasVistas(vistasDosVidro[nome])]));
   const carroceria = unir(
     wasm,

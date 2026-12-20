@@ -2,12 +2,13 @@
    dentro, com a coluna B entre elas, e ficam a até 5 mm das janelas da folha lateral; o para-brisa e o vidro traseiro ficam a até
    5 mm das camadas de vidro das folhas frontal, traseira e superior; a moldura entre a sombra de cada janela e o vão fica em
    `molduraDaJanela` ± 2 mm; cada vidro é um sólido fechado sem volume comum com a carroceria e dentro da face lateral da estufa,
-   nos cinco perfis; a técnica escolhida, a placa, passa onde o rebaixado reprova o para-brisa e o vidro traseiro e custa menos
-   triângulos; e a moldura só muda os vidros (a carroceria e as rodas guardam a impressão).
+   nos cinco perfis; a técnica escolhida, o rebaixado rente, deixa a sombra das três folhas igual com e sem vidro, onde a placa
+   passava 10 mm da silhueta de lado e de frente, e o recuo de 15 mm, o ensaio de antes, tirava o vidro da linha das folhas; e a
+   moldura só muda os vidros (a carroceria e as rodas guardam a impressão).
  * ---
  * defeito: janela fora do contorno da prancha, moldura desigual ou de largura errada, vidro com volume dentro da carroceria, vidro
- *   fora da face lateral da estufa, vidro aberto, técnica rebaixada que afasta o vidro da prancha, ou a moldura mexendo na
- *   carroceria
+ *   fora da face lateral da estufa, vidro aberto, vidro saliente que sai da silhueta das folhas, recuo que afasta o vidro da
+ *   prancha, ou a moldura mexendo na carroceria
  * escopo: [procedural/familias/carro-lowpoly/vidros.js, procedural/familias/carro-lowpoly/contornos.js, procedural/familias/carro-lowpoly/solido.js, procedural/pecas/carro-lowpoly-base/referencias/conferencia-do-solido.mjs]
  * camada: rapido
  * teto: 10
@@ -16,12 +17,12 @@
  * --- */
 import { describe, expect, it } from 'vitest';
 import { LIMITES, desvioEntreLinhas, linhaDaCamada } from '../../../tools/modelar/prancha/prancha-contra-contornos.mjs';
-import { TOLERANCIA_DA_MOLDURA, conferenciaDosVidros, molduraEntre } from '../../pecas/carro-lowpoly-base/referencias/conferencia-do-solido.mjs';
+import { TOLERANCIA_DA_MOLDURA, conferenciaDosVidros, molduraEntre, sombraComOsVidros, sombraContraAsFolhas } from '../../pecas/carro-lowpoly-base/referencias/conferencia-do-solido.mjs';
 import { ESPEC as LATERAL } from '../../pecas/carro-lowpoly-base/referencias/lateral.prancha.mjs';
 import { CONTRATO_LIDO, carroLowpoly, parametrosDoCarro } from './index.js';
 import { esqueletoDaFamilia, janelaDoVao } from './contornos.js';
 import { solidoDoCarro } from './solido.js';
-import { TECNICA_DO_VIDRO, VIDROS } from './vidros.js';
+import { RECUO, SALIENCIA, TECNICA_DO_VIDRO, VIDROS } from './vidros.js';
 
 const fechar = (anel) => [...anel, anel[0]];
 const piorContraAsFolhas = (v) => Math.max(...v.contraAsFolhas.map((c) => c.desvio));
@@ -46,9 +47,10 @@ describe('os vidros do carro low poly', () => {
   const s = carroLowpoly();
   const r = conferenciaDosVidros(s);
 
-  it('a técnica escolhida é a placa, e os seis vidros saem com o carro de base', () => {
-    expect(TECNICA_DO_VIDRO).toBe('placa');
-    expect(s.tecnicaDoVidro).toBe('placa');
+  it('a técnica escolhida é o rebaixado rente, e os seis vidros saem com o carro de base', () => {
+    expect(TECNICA_DO_VIDRO).toBe('rebaixado');
+    expect(RECUO).toBe(0);
+    expect(s.tecnicaDoVidro).toBe('rebaixado');
     expect(Object.keys(s.vidros)).toEqual(VIDROS);
   });
 
@@ -99,20 +101,45 @@ describe('os vidros do carro low poly', () => {
     expect(rd.janelaDianteiraEsq.volumeComum).toBeGreaterThan(10000 * RAZAO_DO_VOLUME_COMUM * volume(v));
   });
 
-  it('o rebaixado reprova o para-brisa e o vidro traseiro contra as folhas, onde a placa passa, e custa mais triângulos', () => {
-    const rebaixado = solidoDoCarro(parametrosDoCarro(), { vidro: 'rebaixado' });
-    const rr = conferenciaDosVidros(rebaixado);
-    expect(piorContraAsFolhas(rr.paraBrisa)).toBeGreaterThan(LIMITES.trecho);
-    expect(piorContraAsFolhas(rr.vidroTraseiro)).toBeGreaterThan(LIMITES.trecho);
-    expect(rebaixado.carroceria.fechado).toBe(true);
-    expect(rebaixado.numeroDeTriangulos).toBeGreaterThan(s.numeroDeTriangulos);
+  /* a sombra das três folhas com os vidros: a da carroceria somada à de cada vidro. A placa sai `SALIENCIA` mm da silhueta de lado
+     (para-brisa e vidro traseiro, a linha dupla nas colunas) e de frente (as janelas); o rente fica dentro dela */
+  it('o vidro rente deixa a sombra das três folhas igual com e sem vidro, e a placa, o defeito plantado, sai 10 mm dela', () => {
+    const relatos = (r) => Object.fromEntries(Object.entries(r).map(([folha, f]) => [folha, { silhueta: f.vistas[0].silhueta.sobreposicao, pior: Math.max(...f.vistas[0].trechos.map((t) => t.desvio)) }]));
+    const rente = sombraComOsVidros(s);
+    expect(rente.passa).toEqual({});
+    expect(relatos(sombraContraAsFolhas(rente))).toEqual(relatos(sombraContraAsFolhas(s.carroceria)));
+    for (const [folha, f] of Object.entries(sombraContraAsFolhas(rente))) {
+      expect(f.ok, folha).toBe(true);
+      expect(f.vistas[0].silhueta.sobreposicao, folha).toBeGreaterThanOrEqual(LIMITES.silhuetaSobreposicao);
+    }
+    const placa = solidoDoCarro(parametrosDoCarro(), { vidro: 'placa' });
+    const saliente = sombraComOsVidros(placa);
+    expect(Object.keys(saliente.passa.lado).sort()).toEqual(['paraBrisa', 'vidroTraseiro']);
+    expect(Object.keys(saliente.passa.frente).sort()).toEqual(VIDROS.filter((v) => v.startsWith('janela')).sort());
+    for (const vista of ['lado', 'frente']) for (const x of Object.values(saliente.passa[vista])) expect(x.distancia).toBeCloseTo(SALIENCIA, 1);
+    const folhas = sombraContraAsFolhas(saliente);
+    expect(folhas.lateral.ok || folhas.frontal.ok).toBe(false);
+    expect(s.carroceria.fechado).toBe(true);
     expect(s.numeroDeTriangulos).toBeLessThanOrEqual(1500);
   });
 
-  it('a moldura só muda os vidros: a carroceria e as rodas guardam a malha', () => {
+  it('o recuo de 15 mm, o ensaio de antes, tira o para-brisa e o vidro traseiro da linha das folhas, onde o rente passa', () => {
+    const fundo = conferenciaDosVidros(solidoDoCarro(parametrosDoCarro(), { recuoDoVidro: 15 }));
+    expect(piorContraAsFolhas(fundo.paraBrisa)).toBeGreaterThan(LIMITES.trecho);
+    expect(piorContraAsFolhas(fundo.vidroTraseiro)).toBeGreaterThan(LIMITES.trecho);
+    expect(piorContraAsFolhas(r.paraBrisa)).toBeLessThanOrEqual(LIMITES.trecho);
+    expect(piorContraAsFolhas(r.vidroTraseiro)).toBeLessThanOrEqual(LIMITES.trecho);
+  });
+
+  /* o vidro rente enche o recorte: a carroceria muda só onde a janela fica, e ela somada aos vidros guarda o volume e a sombra */
+  it('a moldura só muda as janelas e o recorte delas: as rodas guardam a malha, e a carroceria com os vidros, o volume e a sombra', () => {
     const outra = carroLowpoly({ molduraDaJanela: 60 });
     const malha = (c) => JSON.stringify([c.vertices, c.triangulos]);
-    expect(malha(outra.carroceria)).toBe(malha(s.carroceria));
+    const comOsVidros = (x) => x.carroceria.volume + Object.values(x.vidros).reduce((soma, v) => soma + volume(v), 0);
+    /* o arredondamento de float32 da união fica em dezenas de mm³ em 5,4 bilhões; a janela de outra moldura muda 1,15 milhão */
+    expect(Math.abs(comOsVidros(outra) - comOsVidros(s))).toBeLessThan(1e-7 * comOsVidros(s));
+    expect(outra.carroceria.volume).toBeGreaterThan(s.carroceria.volume);
+    expect(outra.carroceria.projecoes).toEqual(s.carroceria.projecoes);
     for (const roda of Object.keys(s.rodas)) expect(malha(outra.rodas[roda]), roda).toBe(malha(s.rodas[roda]));
     expect(malha(outra.vidros.janelaDianteiraEsq)).not.toBe(malha(s.vidros.janelaDianteiraEsq));
     expect(outra.impressao).not.toBe(s.impressao);

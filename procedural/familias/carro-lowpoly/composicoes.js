@@ -9,8 +9,8 @@
    no comprimento, que o `derivar` calcula pelo esqueleto: a carroceria nunca desce ao chão, e o raio só acha a roda. Assim a
    parte não depende da ordem das faces nem do que a receita tem antes da chamada. Cada vidro é o pedaço tocado pelo raio
    que vem de fora para dentro: nas janelas, de 10 m do lado, na altura e no z do meio da janela; no para-brisa e no vidro
-   traseiro, de 10 m de altura, na linha de centro e no z do meio da reta do vidro. Os vidros ficam por fora da carroceria (ou,
-   no rebaixado, no fundo do recorte, aberto para fora), e o raio os acha antes dela. A carroceria que a união deixasse em dois
+   traseiro, de 10 m de altura, na linha de centro e no z do meio da reta do vidro. Os vidros ficam no recorte da carroceria, com
+   a face de fora no plano da estufa (ou, na placa, por fora dela), e o raio os acha antes dela. A carroceria que a união deixasse em dois
    pedaços sairia com faces sem parte, e a aprovação reprova. */
 import { FORMATO_COMPOSICAO_PROCEDURAL } from '../../nucleo/entrada.js';
 import contrato from './familia.json' with { type: 'json' };

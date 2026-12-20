@@ -22,6 +22,8 @@
  *   - o arco de cada roda como a vista de lado o mostra (`arcoNaVistaDeLado`): a borda entre o bolsão da roda, que a receita pinta de
  *     escuro, e a lataria voltada para quem olha a folha lateral, contra o trecho do arco de mesmo eixo na folha, com a largura e o
  *     alto sobre o pneu de cada um; a sombra sem as caixas de roda, que a folha mede acima, não é o que a vista mostra;
+ *   - a sombra da carroceria com os vidros contra as mesmas folhas (`sombraComOsVidros`), e quanto cada vidro passa da sombra
+ *     da carroceria em cada vista;
  *   - os triângulos, o fechamento da união e a impressão da malha.
  * A planta da folha de cima está em [z, x]; a sombra do sólido nela, em [x, z], e é trocada. */
 import { solidoDoCarro } from '../../../familias/carro-lowpoly/solido.js';
@@ -38,6 +40,7 @@ import { ESPEC as SUPERIOR } from './superior.prancha.mjs';
 import { ESPEC as TRASEIRA } from './traseira.prancha.mjs';
 
 const troca = (pts) => pts.map(([a, b]) => [b, a]);
+const fechar = (anel) => [...anel, anel[0]];
 /* as folhas, com a vista do ajudante a que cada uma corresponde e se a sombra precisa ser trocada para o desenho dela */
 export const FOLHAS = Object.freeze({
   lateral: { espec: LATERAL, vista: 'lado', trocar: false },
@@ -57,6 +60,41 @@ export function sombraContraAsFolhas(solido, { limite = LIMITES.trecho } = {}) {
     const projecoes = { [vistaDaFolha]: solido.projecoes[vista].map((anel) => (trocar ? troca(anel) : anel)) };
     return [folha, fidelidadeDasVistas({ [vistaDaFolha]: { trechos: trechosDaFolha(espec) } }, projecoes, { limite })];
   }));
+}
+
+/** A sombra da carroceria com os vidros em cada vista: a união da sombra dela (a da borda de fora) com a de cada vidro, como
+    `projecoes`, para `sombraContraAsFolhas`; e quanto cada vidro passa da sombra da carroceria em cada vista (`passa`: a área em mm²
+    e a maior distância em mm, só dos que passam). O vidro que sai da silhueta (a placa de lado no para-brisa e de frente nas janelas)
+    some da sombra da carroceria sozinha, que é o que a conferência das folhas mede. */
+export function sombraComOsVidros(s) {
+  const wasm = manifoldCarregada();
+  const projecoes = {};
+  const passa = {};
+  for (const vista of ['lado', 'frente', 'planta']) {
+    const aneis = s.carroceria.projecoes[vista];
+    const corpo = new wasm.CrossSection(aneis, 'Positive');
+    let tudo = corpo;
+    for (const [nome, v] of Object.entries(s.vidros)) {
+      const doVidro = new wasm.CrossSection(v.projecoes[vista], 'Positive');
+      const fora = doVidro.subtract(corpo);
+      const area = fora.area();
+      if (area > 0.5) {
+        const pts = fora.toPolygons().flat();
+        const distancia = Math.max(...pts.map((p) => Math.min(...aneis.map((anel) => distanciaALinha(p, fechar(anel))))));
+        passa[vista] ??= {};
+        passa[vista][nome] = { area: Number(area.toFixed(1)), distancia: Number(distancia.toFixed(2)) };
+      }
+      const junto = tudo.add(doVidro);
+      if (tudo !== corpo) tudo.delete();
+      tudo = junto;
+      doVidro.delete();
+      fora.delete();
+    }
+    projecoes[vista] = tudo.toPolygons().map((anel) => anel.map(([a, b]) => [Number(a.toFixed(4)), Number(b.toFixed(4))]));
+    if (tudo !== corpo) tudo.delete();
+    corpo.delete();
+  }
+  return { projecoes, passa };
 }
 
 /* a borda de um conjunto de faces da malha, como segmentos [p, q] no desenho de eixos [i, j]; `fora` limita às arestas cuja
@@ -141,7 +179,6 @@ const EIXOS_DA_FOLHA = Object.freeze({ lateral: [2, 1], frontal: [0, 1], traseir
 const FACE_NA_ESTUFA = Object.freeze({ placa: 'Fundo', rebaixado: 'Fora' });
 /* a tolerância da moldura, a da faixa declarada na folha lateral */
 export const TOLERANCIA_DA_MOLDURA = 2;
-const fechar = (anel) => [...anel, anel[0]];
 
 /** A moldura entre o contorno de uma janela e o vão: a menor e a maior distância dos lados da janela fora da cintura até o
     vão sem o lado da cintura, amostrados a cada mm. */
@@ -216,12 +253,43 @@ function larguraNoPlano(pts) {
   }));
 }
 
+/* a face da carroceria coberta por um vidro, que nenhuma vista mostra: cada ponto de amostra dela (o meio de cada triângulo e os
+   cantos puxados um centésimo para ele) fica num triângulo do vidro, a menos de `PLANO_DA_COBERTURA` mm do plano dele e dentro dele
+   com a mesma folga. É a parede do recorte do vidro rente, que o vidro enche; a parede que ele não enche (o recorte mais fundo que o
+   vidro) fica com pontos fora e é degrau. */
+const PLANO_DA_COBERTURA = 0.05;
+function vidroQueCobre(V, tris, T, vidros) {
+  const amostras = tris.flatMap((t) => {
+    const cs = T[t].map((k) => V[k]);
+    const meio = [0, 1, 2].map((e) => (cs[0][e] + cs[1][e] + cs[2][e]) / 3);
+    return [meio, ...cs.map((c) => c.map((v, e) => v + (meio[e] - v) / 100))];
+  });
+  for (const [nome, v] of Object.entries(vidros)) {
+    const planos = v.triangulos.map((tri) => {
+      const [a, b, c] = tri.map((k) => v.vertices[k]);
+      const n = unitario(vetorial(menos(b, a), menos(c, a)));
+      return { a, b, c, n, d: escalar(n, a) };
+    });
+    /* o ponto no triângulo: perto do plano, e do lado de dentro de cada aresta, com a folga */
+    const noTriangulo = (p, { a, b, c, n, d }) => {
+      if (Math.abs(escalar(n, p) - d) > PLANO_DA_COBERTURA) return false;
+      return [[a, b], [b, c], [c, a]].every(([u, w]) => {
+        const lado = unitario(vetorial(n, menos(w, u)));
+        return escalar(lado, menos(p, u)) >= -PLANO_DA_COBERTURA;
+      });
+    };
+    if (amostras.every((p) => planos.some((g) => noTriangulo(p, g)))) return nome;
+  }
+  return null;
+}
+
 /** As faces planas da carroceria (os triângulos vizinhos no mesmo plano, de qualquer nome, juntos: a emenda entre faces coplanares
     não se vê) mais estreitas que `largura` mm, com a largura, os nomes e, para cada uma, o trecho de contorno de folha que a explica
     (`trecho`: o nome com a folha e a camada, quando alguma aresta da borda dela fica a até `LIMITES.trecho` da linha daquela camada
-    na vista da folha) ou `null`, que é degrau que nenhuma folha pede. `referencia` são as linhas de cada folha por nome: as das
-    folhas do carro de base, ou `referenciaDaFamilia(s)` para outros parâmetros. */
-export function facesEstreitas(carroceria, { largura = LARGURA_MINIMA_DA_FACE, referencia = REFERENCIA_DAS_FOLHAS } = {}) {
+    na vista da folha) ou `null`, e o vidro que a cobre inteira (`coberta`, o nome dele, pelos `vidros` dados; a parede do recorte do
+    vidro rente) ou `null`. Sem trecho e sem vidro, é degrau que nenhuma folha pede (`degrausDe`). `referencia` são as linhas de cada
+    folha por nome: as das folhas do carro de base, ou `referenciaDaFamilia(s)` para outros parâmetros. */
+export function facesEstreitas(carroceria, { largura = LARGURA_MINIMA_DA_FACE, referencia = REFERENCIA_DAS_FOLHAS, vidros = {} } = {}) {
   const { vertices: V, triangulos: T, faceDoTriangulo, faces } = carroceria;
   const planos = T.map((tri) => {
     const [a, b, c] = tri.map((k) => V[k]);
@@ -267,10 +335,14 @@ export function facesEstreitas(carroceria, { largura = LARGURA_MINIMA_DA_FACE, r
       if (borda.some(([a, b]) => naLinha(a) && naLinha(b))) { trecho = { nome, folha: alvo.folha, camada: alvo.camada }; break; }
     }
     const ys = ks.map((k) => V[k][1]);
-    achados.push({ largura: Number(l.toFixed(2)), nomes, triangulos: tris.length, alturas: [Math.min(...ys), Math.max(...ys)].map((y) => Number(y.toFixed(1))), trecho });
+    const coberta = trecho ? null : vidroQueCobre(V, tris, T, vidros);
+    achados.push({ largura: Number(l.toFixed(2)), nomes, triangulos: tris.length, alturas: [Math.min(...ys), Math.max(...ys)].map((y) => Number(y.toFixed(1))), trecho, coberta });
   }
   return achados.sort((a, b) => a.largura - b.largura || a.nomes.join().localeCompare(b.nomes.join()));
 }
+
+/** Os degraus entre as faces estreitas: sem trecho de folha que as explique e sem vidro que as cubra. */
+export const degrausDe = (achados) => achados.filter((f) => !f.trecho && !f.coberta);
 
 /** Os vidros do sólido do carro contra as folhas, a moldura e a carroceria. */
 export function conferenciaDosVidros(s) {
@@ -356,6 +428,7 @@ export function arcoNaVistaDeLado(s, { trechos = trechosDaFolha(LATERAL), limite
 
 export function conferencia(parametros = parametrosDoCarroDeBase(), { vidro } = {}) {
   const s = solidoDoCarro(parametros, vidro ? { vidro } : {});
+  const comOsVidros = sombraComOsVidros(s);
   const porCamada = Object.fromEntries(Object.entries(s.camadas).map(([nome, solido]) => [nome, {
     triangulos: solido.numeroDeTriangulos,
     fechado: solido.fechado,
@@ -376,8 +449,10 @@ export function conferencia(parametros = parametrosDoCarroDeBase(), { vidro } = 
     impressao: s.impressao,
     porCamada,
     folhas: sombraContraAsFolhas(s.carroceria),
+    folhasComOsVidros: sombraContraAsFolhas(comOsVidros),
+    vidrosForaDaSombra: comOsVidros.passa,
     linhasDeDentro: linhasDeDentro(s.carroceria),
-    facesEstreitas: facesEstreitas(s.carroceria),
+    facesEstreitas: facesEstreitas(s.carroceria, { vidros: s.vidros }),
     vidros: conferenciaDosVidros(s),
     arcoDeLado: arcoNaVistaDeLado(s),
   };
@@ -397,10 +472,15 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       const v = f.vistas[0];
       console.log(`folha ${folha}: silhueta ${v.silhueta?.sobreposicao} (${v.silhueta?.aneis} anel), trechos ${v.trechos.map((t) => `${t.nome} ${t.desvio}`).join(', ')}${f.ok ? '' : '  FURA'}`);
     }
+    for (const [folha, f] of Object.entries(r.folhasComOsVidros)) {
+      const v = f.vistas[0];
+      console.log(`folha ${folha} com os vidros: silhueta ${v.silhueta?.sobreposicao} (${v.silhueta?.aneis} anel), pior trecho ${Math.max(...v.trechos.map((t) => t.desvio))} mm${f.ok ? '' : '  FURA'}`);
+    }
+    for (const [vista, vs] of Object.entries(r.vidrosForaDaSombra)) for (const [nome, x] of Object.entries(vs)) console.log(`vidro ${nome} fora da sombra da carroceria na vista ${vista}: ${x.area} mm², até ${x.distancia} mm`);
     for (const [nome, v] of Object.entries(r.vidros)) {
       console.log(`vidro ${nome}: ${v.triangulos} triângulos, fechado ${v.fechado}, volume comum com a carroceria ${v.volumeComum} mm³; contra as folhas ${v.contraAsFolhas.map((c) => `${c.folha}.${c.camada} ${c.desvio} mm (sombra ${c.daSombra})`).join(', ')}${v.moldura ? `; moldura de ${v.moldura.menor} a ${v.moldura.maior} mm (${v.moldura.esperada} ± ${TOLERANCIA_DA_MOLDURA})${v.moldura.ok ? '' : ' FURA'}; contra o contorno da família ${v.doContorno} mm` : ''}`);
     }
-    for (const f of r.facesEstreitas) console.log(`face estreita ${f.largura} mm (${f.nomes.join(', ')}, y ${f.alturas.join(' a ')}): ${f.trecho ? `trecho ${f.trecho.folha}.${f.trecho.camada}` : 'DEGRAU, nenhuma folha o pede'}`);
+    for (const f of r.facesEstreitas) console.log(`face estreita ${f.largura} mm (${f.nomes.join(', ')}, y ${f.alturas.join(' a ')}): ${f.trecho ? `trecho ${f.trecho.folha}.${f.trecho.camada}` : f.coberta ? `coberta pelo vidro ${f.coberta}` : 'DEGRAU, nenhuma folha o pede'}`);
     for (const [trecho, a] of Object.entries(r.arcoDeLado.arcos)) console.log(`arco de lado ${trecho}: ${a.arestas} arestas entre o bolsão e a lataria, ${a.desvio === null ? 'NÃO APARECE' : `${a.desvio} mm do trecho da folha em (${a.em}) da linha ${a.linha === 'prancha' ? 'da prancha' : 'do sólido'}, largura ${a.largura} mm (folha ${a.larguraNaFolha}), alto em y ${a.alto} (folha ${a.altoNaFolha})`}${a.ok ? '' : '  FURA'}`);
     for (const l of r.linhasDeDentro) console.log(`linha ${l.vista}.${l.camada} contra ${l.faces}: ${l.desvio} mm${l.em ? ` em (${l.em}) da linha ${l.linha === 'prancha' ? 'da prancha' : 'do sólido'}` : ''}`);
   }

@@ -1,11 +1,11 @@
 /* A receita do carro low poly de base: o PLANO passa pela normalização com a família, as VARIANTES são os cinco perfis do contrato
    da família, nem mais nem menos, e cada variante, executada pelo registro da receita (o da bancada e da guarda do acervo), sai sem órfão, com toda face na carroceria,
    nas rodas ou nos vidros, cada parte fechada (toda aresta em duas faces), a variante base é a receita sem troca e o sólido da família, e
-   o bolsão de cada roda (teto, parede do fundo e fundo da caixa) sai no material escuro da receita, e só ele.
+   o bolsão de cada roda (teto, parede do fundo e fundo da caixa) sai no material escuro próprio da receita, mais escuro que o pneu, e só ele.
  * ---
  * defeito: VARIANTES sem um perfil do contrato ou com perfil que o contrato não tem, PLANO recusado, variante com órfão, face sem
- *   parte ou parte aberta, a receita de base diferente do sólido da família, ou o bolsão da roda na cor da lataria, que de lado
- *   esconde o arco (rodada 2 do carro de base)
+ *   parte ou parte aberta, a receita de base diferente do sólido da família, o bolsão da roda na cor da lataria, que de lado
+ *   esconde o arco (rodada 2 do carro de base), ou na cor do pneu, que de lado não se separa dele
  * escopo: [procedural/pecas/carro-lowpoly-base/receita.js]
  * camada: rapido
  * teto: 10
@@ -93,7 +93,11 @@ describe('a receita carro-lowpoly-base', () => {
       expect(pintadas, v.nome).toBeGreaterThan(100);
       for (const f of faces) expect(f.material === modulo.MATERIAL_DOS_BOLSOES, `${v.nome} ${f.centro}`).toBe(noBolsao(f.centro, bolsoes));
     }
-    expect(modulo.MATERIAIS[modulo.MATERIAL_DOS_BOLSOES]).toBe(modulo.MATERIAIS[modulo.MATERIAL_DA_PARTE.rodas]);
+    /* o bolsão tem material próprio, mais escuro que o pneu, para o anel dele em volta do pneu se separar de lado */
+    const cor = modulo.MATERIAIS[modulo.MATERIAL_DOS_BOLSOES].cor;
+    expect(cor).not.toBe(modulo.MATERIAIS[modulo.MATERIAL_DA_PARTE.rodas].cor);
+    const luz = (hex) => [1, 3, 5].reduce((soma, i) => soma + parseInt(hex.slice(i, i + 2), 16), 0);
+    expect(luz(cor)).toBeLessThan(luz(modulo.MATERIAIS[modulo.MATERIAL_DA_PARTE.rodas].cor));
     /* defeito plantado: a receita sem os passos de material do bolsão */
     const sem = receita.PASSOS.filter(([op, a]) => !(op === 'material' && a.usa === modulo.MATERIAL_DOS_BOLSOES && a.sel?.onde));
     expect(daCarroceria(sem).every((f) => f.material === 'lataria')).toBe(true);
