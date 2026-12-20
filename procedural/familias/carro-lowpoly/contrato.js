@@ -5,7 +5,9 @@
    (docs/modelar/banco-de-provas/carro-lowpoly-motor-2026-12-18/FICHA-DO-MOTOR.md), com o padrão e o ponto médio no carro de
    base aprovado. As duas escolhas deste plano, o ombro do arco e o perfil da traseira, listam só as opções que já têm forma
    construída ('nenhum' e 'tres-volumes'); cada opção da ficha entra no contrato quando tiver forma, e as duas restrições que só
-   valem para a forma atual (`pneu-dentro-da-lataria` e `vidro-traseiro-antes-da-cauda`) voltam a ter `quando` nesse dia. As
+   valem para a forma atual (`pneu-dentro-da-lataria` e `vidro-traseiro-antes-da-cauda`) voltam a ter `quando` nesse dia. A terceira escolha, `ombro`, é o ombro da cintura na seção de
+   frente (os vincos no pé das janelas e nas bordas do capô e do porta-malas), com três formas construídas ('duplo', o carro de
+   base, 'simples' e 'reto'), pedida pela pessoa em 2026-12-20 para escolher olhando as três. As
    restrições são as de construção que a revisão do motor lista
    (docs/modelar/banco-de-provas/carro-lowpoly-base-2026-12-18/REVISAO-DO-MOTOR.md, "Restrições e mensagens"), e cada uma diz em
    `ajustar` os parâmetros cujo valor que serve a recusa calcula. As que leem uma forma colhida usam a fração dela: 0,041667

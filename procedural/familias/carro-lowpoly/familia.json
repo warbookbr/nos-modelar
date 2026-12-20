@@ -233,6 +233,15 @@
         "tres-volumes"
       ],
       "padrao": "tres-volumes"
+    },
+    "ombro": {
+      "tipo": "escolha",
+      "opcoes": [
+        "duplo",
+        "simples",
+        "reto"
+      ],
+      "padrao": "duplo"
     }
   },
   "restricoes": [

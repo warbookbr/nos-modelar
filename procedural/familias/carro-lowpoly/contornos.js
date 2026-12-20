@@ -30,6 +30,8 @@ export const PARAMETROS = Object.freeze([
 export const ESCOLHAS = Object.freeze({
   ombroDoArco: Object.freeze(['nenhum']),
   perfilDaTraseira: Object.freeze(['tres-volumes']),
+  /* o ombro da cintura na seção de frente, entre a lateral reta e o pé da estufa (`SECAO.corpoDeBaixo`) */
+  ombro: Object.freeze(['duplo', 'simples', 'reto']),
 });
 
 /* ------------------------------------------------------------ formas prontas, colhidas da prancha aprovada */
@@ -79,15 +81,41 @@ const TRASEIRA = Object.freeze({
 });
 
 /* Seção de frente, meio lado (x > 0): o corpo de baixo, da soleira à cintura, e a estufa, da cintura ao teto. Nenhum
-   parâmetro da ficha dá estas posições além da meia largura, da cintura, da altura e do afunilamento da estufa. */
+   parâmetro da ficha dá estas posições além da meia largura, da cintura, da altura e do afunilamento da estufa.
+
+   O corpo de baixo tem uma forma por opção da escolha `ombro`, o ombro da cintura entre a lateral reta e o pé da estufa, e cada
+   vértice dele é um vinco que corre o carro inteiro, no pé das janelas e nas bordas do capô e do porta-malas:
+   - `duplo`, o carro de base da prancha aprovada: a lateral reta até y 800, um chanfro a 800 em y 880 e outro ao pé da estufa,
+     775 em y 905; três vincos.
+   - `simples`: um chanfro só, da lateral em y 800 ao pé da estufa; dois vincos.
+   - `reto`: sem ombro, a lateral sobe reta até a altura do pé da estufa, e a estufa nasce na meia largura; um vinco, no pé das
+     janelas.
+   `fundoDaEstufa` é a altura em que a camada da estufa fecha embaixo, por dentro do corpo: a do chanfro de cima do duplo, no
+   duplo e no simples (no simples, a do vinco de baixo, em y 800, ficava abaixo do alto do arco traseiro no perfil baixo, e o fundo
+   da estufa aparecia no arco em duas faces de 0,5 e 6,6 mm); no reto, a do pé, porque abaixo dele a reta da estufa sai da lateral,
+   e a estufa encosta no alto do corpo. */
+const LATERAL_RETA = [
+  { x: ['zero', 'meiaLargura', 0.957576], y: 'ySoleira' },
+  { x: 'meiaLargura', y: ['ySoleira', 'yCintura', 0.153285] },
+];
+const ALTURA_DO_PE = ['ySoleira', 'yCintura', 0.992701];
+const PE_DO_OMBRO = { x: ['zero', 'meiaLargura', 0.939394], y: ALTURA_DO_PE };
 const SECAO = Object.freeze({
-  corpoDeBaixo: [
-    { x: ['zero', 'meiaLargura', 0.957576], y: 'ySoleira' },
-    { x: 'meiaLargura', y: ['ySoleira', 'yCintura', 0.153285] },
-    { x: 'meiaLargura', y: ['ySoleira', 'yCintura', 0.839416] },
-    { x: ['zero', 'meiaLargura', 0.969697], y: ['ySoleira', 'yCintura', 0.956204] },
-    { x: ['zero', 'meiaLargura', 0.939394], y: ['ySoleira', 'yCintura', 0.992701] },
-  ],
+  corpoDeBaixo: Object.freeze({
+    duplo: [
+      ...LATERAL_RETA,
+      { x: 'meiaLargura', y: ['ySoleira', 'yCintura', 0.839416] },
+      { x: ['zero', 'meiaLargura', 0.969697], y: ['ySoleira', 'yCintura', 0.956204] },
+      PE_DO_OMBRO,
+    ],
+    simples: [...LATERAL_RETA, { x: 'meiaLargura', y: ['ySoleira', 'yCintura', 0.839416] }, PE_DO_OMBRO],
+    reto: [...LATERAL_RETA, { x: 'meiaLargura', y: ALTURA_DO_PE }],
+  }),
+  fundoDaEstufa: Object.freeze({
+    duplo: ['ySoleira', 'yCintura', 0.956204],
+    simples: ['ySoleira', 'yCintura', 0.956204],
+    reto: ALTURA_DO_PE,
+  }),
   /* a estufa começa no último ponto do corpo de baixo */
   estufa: [
     { x: 'xBordaDoTeto', y: ['yCintura', 'yBordaDoTeto', 0.9375] },
@@ -128,10 +156,10 @@ class ErroContornos extends Error {
 }
 
 function lerParametros(parametros) {
-  if (!parametros || typeof parametros !== 'object') throw new ErroContornos(`parametros: recebido ${typeof parametros}; esperado um objeto com ${PARAMETROS.join(', ')}, ombroDoArco e perfilDaTraseira`);
+  if (!parametros || typeof parametros !== 'object') throw new ErroContornos(`parametros: recebido ${typeof parametros}; esperado um objeto com ${PARAMETROS.join(', ')}, ${Object.keys(ESCOLHAS).join(', ')}`);
   const conhecidos = new Set([...PARAMETROS, ...Object.keys(ESCOLHAS)]);
   const estranhos = Object.keys(parametros).filter((k) => !conhecidos.has(k));
-  if (estranhos.length) throw new ErroContornos(`parametros: ${estranhos.join(', ')} não são parâmetros da ficha; esperados ${PARAMETROS.join(', ')}, ombroDoArco e perfilDaTraseira`);
+  if (estranhos.length) throw new ErroContornos(`parametros: ${estranhos.join(', ')} não são parâmetros da ficha; esperados ${PARAMETROS.join(', ')}, ${Object.keys(ESCOLHAS).join(', ')}`);
   for (const nome of PARAMETROS) {
     if (typeof parametros[nome] !== 'number' || !Number.isFinite(parametros[nome])) throw new ErroContornos(`parametros.${nome}: recebido ${JSON.stringify(parametros[nome])}; esperado um número finito, com a unidade da ficha do motor`);
   }
@@ -322,7 +350,8 @@ export function esqueletoDaFamilia(parametros) {
   const linhaTraseira = traseira.linha.map((q) => noFundo(ponto(A, q)));
   const peDaFrente = Math.max(coordenada(A, FRENTE.pe), A.ySoleira);
   const peDeTras = Math.max(coordenada(A, traseira.pe), A.ySoleira);
-  const corpo = SECAO.corpoDeBaixo.map((q) => ponto(A, q));
+  const ombro = p.ombro ?? ESCOLHAS.ombro[0];
+  const corpo = SECAO.corpoDeBaixo[ombro].map((q) => ponto(A, q));
   const estufa = [corpo.at(-1), ...SECAO.estufa.map((q) => ponto(A, q))];
   /* o vão das portas acima da cintura e as janelas laterais, em [z, y] */
   A.yAltoDaPorta = coordenada(A, VAO_DAS_PORTAS.altoDaPorta);
@@ -374,6 +403,8 @@ export function esqueletoDaFamilia(parametros) {
     /* seção de frente, meio lado: o corpo de baixo da soleira à cintura e a estufa, que começa no último ponto dele */
     corpo,
     estufa,
+    /* a altura em que a camada da estufa fecha embaixo, por dentro do corpo de baixo */
+    yFundoDaEstufa: coordenada(A, SECAO.fundoDaEstufa[ombro]),
     /* a borda dos vidros de frente e de trás na seção, do pé à borda do teto */
     vidros: SECAO.vidros.map((q) => ponto(A, q)),
     /* na lateral, o vão das portas acima da cintura (a borda de fora delas) e as janelas, `molduraDaJanela` para dentro */

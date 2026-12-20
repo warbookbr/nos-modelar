@@ -31,6 +31,7 @@
           "largura": 1650,
           "larguraPneu": 0.331,
           "molduraDaJanela": 40,
+          "ombro": "duplo",
           "ombroDoArco": "nenhum",
           "perfilDaTraseira": "tres-volumes",
           "picoDoTeto": 30,
@@ -42,7 +43,7 @@
       }
     },
     "varredura": {
-      "sondas": 56,
+      "sondas": 59,
       "recusasDeclaradas": [
         {
           "ponto": "afunilamentoDaEstufa=69",
@@ -106,6 +107,7 @@
           "largura": 1850,
           "larguraPneu": 0.331,
           "molduraDaJanela": 40,
+          "ombro": "duplo",
           "ombroDoArco": "nenhum",
           "perfilDaTraseira": "tres-volumes",
           "picoDoTeto": 30,
@@ -141,6 +143,7 @@
           "largura": 1850,
           "larguraPneu": 0.331,
           "molduraDaJanela": 40,
+          "ombro": "duplo",
           "ombroDoArco": "nenhum",
           "perfilDaTraseira": "tres-volumes",
           "picoDoTeto": 30,
@@ -176,6 +179,7 @@
           "largura": 1650,
           "larguraPneu": 0.331,
           "molduraDaJanela": 40,
+          "ombro": "duplo",
           "ombroDoArco": "nenhum",
           "perfilDaTraseira": "tres-volumes",
           "picoDoTeto": 30,
@@ -211,6 +215,7 @@
           "largura": 1580,
           "larguraPneu": 0.331,
           "molduraDaJanela": 40,
+          "ombro": "duplo",
           "ombroDoArco": "nenhum",
           "perfilDaTraseira": "tres-volumes",
           "picoDoTeto": 30,
@@ -246,6 +251,7 @@
           "largura": 1950,
           "larguraPneu": 0.331,
           "molduraDaJanela": 40,
+          "ombro": "duplo",
           "ombroDoArco": "nenhum",
           "perfilDaTraseira": "tres-volumes",
           "picoDoTeto": 30,

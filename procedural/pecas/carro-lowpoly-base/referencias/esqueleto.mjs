@@ -136,16 +136,37 @@ export const caixaLateralDoParaChoque = (pc) => [[pc.zDe, 0], [pc.zAte, 0], [pc.
 export const ESTUFA = { xCintura: 775, yPe: 905, xBordaDoTeto: 650, yBordaLateral: 1360, xTeto: 580 };
 
 /* Meia silhueta de frente (x > 0), que a frontal e a traseira projetam igual: o corpo de baixo, da soleira à cintura,
-   com a lataria reta em x 825 entre y 330 e 800 e o chanfro do ombro da cintura; e a estufa, que afunila até o teto. */
-const PE_DA_ESTUFA = [ESTUFA.xCintura, ESTUFA.yPe];
-export const MEIA_SILHUETA_DE_FRENTE = {
-  corpoDeBaixo: [[790, M.alturaDaSoleira], [meiaLargura, 330], [meiaLargura, 800], [800, 880], PE_DA_ESTUFA],
-  estufa: [PE_DA_ESTUFA, [ESTUFA.xBordaDoTeto, ESTUFA.yBordaLateral], [ESTUFA.xTeto, M.altura]],
+   com a lataria reta em x 825 entre y 330 e 800 e o chanfro do ombro da cintura; e a estufa, que afunila até o teto.
+
+   O ombro da cintura é a escolha `ombro` da família carro-lowpoly, e cada folha que o desenha (a frontal, a traseira e a superior)
+   o recebe como opção declarada (`especDaFolha({ ombro })`), com o carro de base, `duplo`, no padrão: `duplo` tem o chanfro a 800
+   em y 880 e outro ao pé da estufa, 775 em y 905; `simples`, um chanfro só, de 825 em y 800 ao pé; `reto`, nenhum, com a lataria
+   reta até y 905 e a estufa nascendo na meia largura. */
+export const OMBROS = Object.freeze(['duplo', 'simples', 'reto']);
+const OMBRO_DA_CINTURA = {
+  duplo: { corpo: [[meiaLargura, 800], [800, 880]], xPe: ESTUFA.xCintura },
+  simples: { corpo: [[meiaLargura, 800]], xPe: ESTUFA.xCintura },
+  reto: { corpo: [], xPe: meiaLargura },
 };
+/** A estufa vista de frente com o ombro dado: `ESTUFA`, com o pé (`xCintura`) na meia largura no `reto`. */
+export function estufaDoOmbro(ombro = 'duplo') {
+  if (!OMBROS.includes(ombro)) throw new Error(`ombro ${JSON.stringify(ombro)}; os que existem são ${OMBROS.join(', ')}`);
+  return { ...ESTUFA, xCintura: OMBRO_DA_CINTURA[ombro].xPe };
+}
+/** A meia silhueta de frente com o ombro dado. */
+export function meiaSilhuetaDeFrente(ombro = 'duplo') {
+  const estufa = estufaDoOmbro(ombro);
+  const pe = [estufa.xCintura, estufa.yPe];
+  return {
+    corpoDeBaixo: [[790, M.alturaDaSoleira], [meiaLargura, 330], ...OMBRO_DA_CINTURA[ombro].corpo, pe],
+    estufa: [pe, [estufa.xBordaDoTeto, estufa.yBordaLateral], [estufa.xTeto, M.altura]],
+  };
+}
+export const MEIA_SILHUETA_DE_FRENTE = meiaSilhuetaDeFrente();
 
 /* a meia largura da estufa de frente na altura y, pela reta do pé à borda lateral do teto */
-export const xDaEstufaEm = (y) => {
-  const [[x0, y0], [x1, y1]] = MEIA_SILHUETA_DE_FRENTE.estufa;
+export const xDaEstufaEm = (y, ombro = 'duplo') => {
+  const [[x0, y0], [x1, y1]] = meiaSilhuetaDeFrente(ombro).estufa;
   return x0 + ((x1 - x0) * (y - y0)) / (y1 - y0);
 };
 

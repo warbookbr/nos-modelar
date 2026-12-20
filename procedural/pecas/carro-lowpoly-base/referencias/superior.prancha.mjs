@@ -14,7 +14,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { examinarDesenho, imprimirRelatorio, prancha } from '../../../../tools/modelar/prancha/prancha.mjs';
 import {
-  ESTUFA, M, OMBRO, atras, naFrente, P, PARACHOQUE, RESTRICOES, VIDROS, extensaoDoOmbroEmZ, meiaBitola, meiaLargura, mil, xOmbro, xPneuDentro, xPneuFora,
+  ESTUFA, M, OMBRO, OMBROS, estufaDoOmbro, atras, naFrente, P, PARACHOQUE, RESTRICOES, VIDROS, extensaoDoOmbroEmZ, meiaBitola, meiaLargura, mil, xOmbro, xPneuDentro, xPneuFora,
   zD, zDoCantoDoParaChoque, zFrente, zNoParaBrisa, zNoVidroTraseiro, zT, zTras,
 } from './esqueleto.mjs';
 
@@ -59,6 +59,14 @@ const ombro = (regiao, zc, s) => {
 };
 const [zOmbroDde, zOmbroDate] = extensaoDoOmbroEmZ(OMBRO.dianteiro);
 const motivoOmbro = 'é a região reservada ao ombro do arco, que no motor passa do plano da lataria (x 825); o carro de base não tem ombro e a silhueta fica em 825';
+
+/* a cintura, base da estufa, com o ombro da cintura dado: o pé da estufa (`estufaDoOmbro`); no reto, em que o pé fica na meia
+   largura, no lado reto do contorno, ela entra 1 mm, como `dentro` */
+const cinturaDoOmbro = (ombro) => {
+  const { xCintura } = estufaDoOmbro(ombro);
+  const x = xCintura === meiaLargura ? xCintura - 1 : xCintura;
+  return { vista: 'planta', classe: 'carater', nome: 'cintura', tipo: 'poli', fechado: true, pts: [[P.basePB[0], -x], [P.basePB[0], x], [P.baseTampa[0], x], [P.baseTampa[0], -x]] };
+};
 
 const ESCALA = 0.3;
 const V = { planta: { x: 150, y: 240, leitura: 'projecao', rotuloEm: [150, 130], rotulo: 'SUPERIOR (PLANTA), FRENTE À DIREITA' } };
@@ -117,7 +125,7 @@ export const ESPEC = {
     { vista: 'planta', classe: 'painel', nome: 'afunilamentoDaTraseiraEsq', tipo: 'poli', pts: dentro(AFUNILA_ATRAS) },
     { vista: 'planta', classe: 'painel', nome: 'afunilamentoDaTraseiraDir', tipo: 'poli', pts: esp(dentro(AFUNILA_ATRAS)) },
     /* 4. caráter: a cintura, base da estufa, do para-brisa ao pé do vidro traseiro */
-    { vista: 'planta', classe: 'carater', nome: 'cintura', tipo: 'poli', fechado: true, pts: [[P.basePB[0], -ESTUFA.xCintura], [P.basePB[0], ESTUFA.xCintura], [P.baseTampa[0], ESTUFA.xCintura], [P.baseTampa[0], -ESTUFA.xCintura]] },
+    cinturaDoOmbro('duplo'),
     /* pneus ocultos sob a lataria: aqui não têm direito de sair do contorno */
     { vista: 'planta', classe: 'oculta', nome: 'pneuDianteiroEsq', tipo: 'poli', fechado: true, pts: pneu(zD, 1) },
     { vista: 'planta', classe: 'oculta', nome: 'pneuDianteiroDir', tipo: 'poli', fechado: true, pts: pneu(zD, -1) },
@@ -169,6 +177,15 @@ export const ESPEC = {
     notas: [`Ombro: de z ${mil(zOmbroDde)} a ${mil(zOmbroDate)} na frente, a ${RESTRICOES.ombroForaDaPorta.folga} mm das portas; a ${RESTRICOES.ombroForaDoParaChoque.folga} mm do para-choque, que dobra o canto e corre no flanco até z ${mil(pcD.zDe)} e ${mil(pcT.zDe)}.`, `Saliência lateral do ombro ${M.salienciaDoOmbro} (em x); a altura do ombro sobre o arco está na seção do eixo.`, 'Dentro dos pneus, centroDaRoda é o centroDaRodaDianteira e o centroDaRodaTraseira; a pontaDianteira, de rótulo ponta, fica no meio da face inteira em z 2.000.'],
   },
 };
+
+/** A folha com o ombro da cintura dado (a escolha `ombro` da família): a cintura no pé da estufa dele, o resto igual. O padrão,
+    `duplo`, é a ESPEC aprovada. */
+export function especDaFolha({ ombro = 'duplo' } = {}) {
+  if (!OMBROS.includes(ombro)) throw new Error(`superior.prancha: ombro ${JSON.stringify(ombro)}; os que existem são ${OMBROS.join(', ')}`);
+  if (ombro === 'duplo') return ESPEC;
+  const cintura = cinturaDoOmbro(ombro);
+  return { ...ESPEC, subtitulo: `${ESPEC.subtitulo} Ombro da cintura: ${ombro}.`, camadas: ESPEC.camadas.map((c) => (c.nome === 'cintura' ? cintura : c)) };
+}
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const { svg, relatorio, desenho } = prancha(ESPEC);

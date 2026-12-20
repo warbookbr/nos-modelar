@@ -8,7 +8,7 @@
  * A cadeia: a TABELA diz o perfil do contrato da família (o carro de base é o perfil `base`, e as medidas dele são os padrões do
  * contrato, em milímetro e em razão); `derivar` chama a família, que recusa valor fora da faixa ou restrição violada; `gerarPassos`
  * expande a chamada e dá material a cada parte. `VARIANTES` são os cinco perfis declarados no contrato, para a pessoa ver o que a
- * família consegue ser.
+ * família consegue ser, e `GRUPOS_DE_VARIANTES` junta a eles as três opções do ombro da cintura.
  *
  * A operação `carroLowpoly` vem da família e está também no registro de operações da receita comum (`REGISTRO_DA_RECEITA`), que
  * soma as operações das famílias: a bancada, as variantes, o `descrever` e a `guarda:acervo` executam a receita sem registro próprio. */
@@ -16,7 +16,8 @@ import { chamar, criarRegistroDeFamilias } from '../../familias/index.js';
 import { bolsoesDaCarroceria } from '../../familias/carro-lowpoly/index.js';
 import { expandirChamadasDeComposicao } from '../../nucleo/composicoes.js';
 
-export const TABELA = { perfil: 'base' };
+/* `ombro` é a escolha do ombro da cintura da família, com o carro de base, `duplo`, no padrão */
+export const TABELA = { perfil: 'base', ombro: 'duplo' };
 
 let registro = null;
 const familias = () => { registro ??= criarRegistroDeFamilias(); return registro; };
@@ -63,6 +64,18 @@ export const VARIANTES = [
   { nome: 'baixo', nota: 'sedã baixo, de 1,15 m de altura', tabela: { perfil: 'baixo' } },
   { nome: 'alto', nota: 'sedã alto, de 1,85 m de altura', tabela: { perfil: 'alto' } },
 ];
+
+/* Os grupos de variantes que `npm run variantes -- <peça> --grupo=<nome>` roda no lugar de `VARIANTES`: os perfis, que são as
+   `VARIANTES`, e as três opções do ombro da cintura no carro de base, para a pessoa escolher entre os vincos que correm o carro no pé
+   das janelas e nas bordas do capô e do porta-malas. */
+export const GRUPOS_DE_VARIANTES = {
+  perfis: VARIANTES,
+  ombro: [
+    { nome: 'duplo', nota: 'o carro de base: lateral reta até 800, chanfro a 800 em 880 e ao pé da estufa, três vincos', tabela: { ombro: 'duplo' } },
+    { nome: 'simples', nota: 'um chanfro só, da lateral em 800 ao pé da estufa, dois vincos', tabela: { ombro: 'simples' } },
+    { nome: 'reto', nota: 'sem ombro, a lateral sobe reta e a estufa nasce na meia largura, um vinco no pé das janelas', tabela: { ombro: 'reto' } },
+  ],
+};
 
 /* O que só esta peça sabe sobre o pacote do crítico: a imagem lateral, gerada por IA e só de caráter, mostra o lado direito do carro
    (olha de +x, frente à esquerda); a prancha lateral aprovada olha de -x, com a frente à direita, e o carro está no referencial em mm dela; a superior tem o comprimento na horizontal e gira 90 graus

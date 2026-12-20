@@ -133,7 +133,7 @@ export function camadasDaFamilia(parametros) {
      só com as colunas, e o vidro de `vidros.js` desenha a borda dele por fora. Até 2026-12-19 a estufa era partida em miolo (a
      seção dos vidros com o lado inteiro) e placa (a seção da estufa com o lado recuado pela linha da coluna), e o miolo ficava
      saliente sobre as colunas, com paredes e dois degraus no canto do teto. */
-  const yFundo = corpo.at(-2)[1];
+  const yFundo = E.yFundoDaEstufa;
   const xC = E.xCinturaDaEstufa;
   const alto = estufa[2];
   const [pe, bordaLateral] = [naAltura(estufa[0], estufa[1], yFundo), estufa[1]];

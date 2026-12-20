@@ -13,7 +13,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { examinarDesenho, imprimirRelatorio, prancha } from '../../../../tools/modelar/prancha/prancha.mjs';
 import {
-  M, MEIA_SILHUETA_DE_FRENTE as S, P, PARACHOQUE, VIDROS, espelharX, xDaEstufaEm, meiaBitola, meiaLargura, mil, xPneuDentro, xPneuFora, zFrente, zTras,
+  M, OMBROS, meiaSilhuetaDeFrente, P, PARACHOQUE, VIDROS, espelharX, xDaEstufaEm, meiaBitola, meiaLargura, mil, xPneuDentro, xPneuFora, zFrente, zTras,
 } from './esqueleto.mjs';
 
 export { M };
@@ -28,6 +28,19 @@ const vb = VIDROS.paraBrisa;
 const pneu = (s) => [[s * xPneuDentro, ySol], [s * xPneuDentro, 0], [s * xPneuFora, 0], [s * xPneuFora, ySol]];
 const motivoRoda = 'de frente o pneu aparece só abaixo da soleira, entre ela e o chão';
 const espelhoInverso = (pts) => espelharX(pts).reverse();
+
+/* os trechos de contorno da silhueta de frente, com o ombro da cintura dado (`meiaSilhuetaDeFrente`) */
+function contornoDoOmbro(ombro) {
+  const S = meiaSilhuetaDeFrente(ombro);
+  return [
+    { vista: 'frontal', contorno: true, nome: 'fundo', tipo: 'poli', pts: [[-S.corpoDeBaixo[0][0], ySol], S.corpoDeBaixo[0]], esperado: { inversoesMax: 0 } },
+    { vista: 'frontal', contorno: true, nome: 'corpoDeBaixoEsq', tipo: 'poli', pts: S.corpoDeBaixo, esperado: { inversoesMax: 0 } },
+    { vista: 'frontal', contorno: true, nome: 'estufa', tipo: 'poli', pts: [...S.estufa, ...espelhoInverso(S.estufa)], esperado: { inversoesMax: 0 } },
+    { vista: 'frontal', contorno: true, nome: 'corpoDeBaixoDir', tipo: 'poli', pts: espelhoInverso(S.corpoDeBaixo), esperado: { inversoesMax: 0 } },
+  ];
+}
+/* a cintura de frente vai até a estufa na altura dela, 5 mm acima do pé (775 em 905 no duplo), 1 mm para dentro do contorno */
+const cinturaDoOmbro = (ombro) => ({ vista: 'frontal', classe: 'carater', nome: 'cintura', tipo: 'poli', pts: [[1 - xDaEstufaEm(M.alturaDaCintura, ombro), M.alturaDaCintura], [xDaEstufaEm(M.alturaDaCintura, ombro) - 1, M.alturaDaCintura]], esperado: { inversoesMax: 0 } });
 
 const ESCALA = 0.3;
 const V = { frontal: { x: 120, y: 150, leitura: 'projecao', rotuloEm: [120, 100], rotulo: 'FRONTAL, EM PROJEÇÃO' } };
@@ -57,10 +70,7 @@ export const ESPEC = {
   },
   camadas: [
     /* 1. silhueta em quatro trechos, no sentido anti-horário a partir do fundo */
-    { vista: 'frontal', contorno: true, nome: 'fundo', tipo: 'poli', pts: [[-S.corpoDeBaixo[0][0], ySol], S.corpoDeBaixo[0]], esperado: { inversoesMax: 0 } },
-    { vista: 'frontal', contorno: true, nome: 'corpoDeBaixoEsq', tipo: 'poli', pts: S.corpoDeBaixo, esperado: { inversoesMax: 0 } },
-    { vista: 'frontal', contorno: true, nome: 'estufa', tipo: 'poli', pts: [...S.estufa, ...espelhoInverso(S.estufa)], esperado: { inversoesMax: 0 } },
-    { vista: 'frontal', contorno: true, nome: 'corpoDeBaixoDir', tipo: 'poli', pts: espelhoInverso(S.corpoDeBaixo), esperado: { inversoesMax: 0 } },
+    ...contornoDoOmbro('duplo'),
     /* 2. aberturas */
     { vista: 'frontal', classe: 'vidro', nome: 'paraBrisa', tipo: 'poli', fechado: true, pts: [[-vb.xBase, vb.yDe], [vb.xBase, vb.yDe], [vb.xTopo, vb.yAte], [-vb.xTopo, vb.yAte]] },
     /* 3. cortes de painel: a borda do nariz e o para-choque (sem aba, o alto do para-brisa é a borda do teto). O para-choque
@@ -71,8 +81,7 @@ export const ESPEC = {
     { vista: 'frontal', classe: 'painel', nome: 'quinaDoParaChoqueDianteiroEsq', tipo: 'poli', pts: [[pc.meiaLargura, pc.yDe], [pc.meiaLargura, pc.yAte]] },
     { vista: 'frontal', classe: 'painel', nome: 'quinaDoParaChoqueDianteiroDir', tipo: 'poli', pts: [[-pc.meiaLargura, pc.yDe], [-pc.meiaLargura, pc.yAte]] },
     /* 4. caráter */
-    /* a cintura de frente vai até a estufa na altura dela, 5 mm acima do pé (775 em 905), 1 mm para dentro do contorno */
-    { vista: 'frontal', classe: 'carater', nome: 'cintura', tipo: 'poli', pts: [[1 - xDaEstufaEm(M.alturaDaCintura), M.alturaDaCintura], [xDaEstufaEm(M.alturaDaCintura) - 1, M.alturaDaCintura]], esperado: { inversoesMax: 0 } },
+    cinturaDoOmbro('duplo'),
     /* rodas */
     { vista: 'frontal', classe: 'roda', nome: 'pneuDianteiroEsq', tipo: 'poli', pts: pneu(1), foraDoContorno: true, motivoForaDoContorno: motivoRoda },
     { vista: 'frontal', classe: 'roda', nome: 'pneuDianteiroDir', tipo: 'poli', pts: pneu(-1), foraDoContorno: true, motivoForaDoContorno: motivoRoda },
@@ -106,6 +115,15 @@ export const ESPEC = {
     notas: [`Pneu ${M.larguraPneu} de largura, face de fora ${M.recuoDaRoda} mm dentro da lataria.`],
   },
 };
+
+/** A folha com o ombro da cintura dado (a escolha `ombro` da família): a silhueta de frente e a cintura trocadas, o resto igual. O
+    padrão, `duplo`, é a ESPEC aprovada. */
+export function especDaFolha({ ombro = 'duplo' } = {}) {
+  if (!OMBROS.includes(ombro)) throw new Error(`frontal.prancha: ombro ${JSON.stringify(ombro)}; os que existem são ${OMBROS.join(', ')}`);
+  if (ombro === 'duplo') return ESPEC;
+  const trocas = Object.fromEntries([...contornoDoOmbro(ombro), cinturaDoOmbro(ombro)].map((c) => [c.nome, c]));
+  return { ...ESPEC, subtitulo: `${ESPEC.subtitulo} Ombro da cintura: ${ombro}.`, camadas: ESPEC.camadas.map((c) => trocas[c.nome] ?? c) };
+}
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const { svg, relatorio, desenho } = prancha(ESPEC);

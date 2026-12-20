@@ -3,10 +3,10 @@
    nas rodas ou nos vidros, cada parte fechada (toda aresta em duas faces), a variante base é a receita sem troca e o sólido da família, e
    o bolsão de cada roda (teto, parede do fundo e fundo da caixa) sai no material escuro próprio da receita, mais escuro que o pneu, e só ele.
  * ---
- * defeito: VARIANTES sem um perfil do contrato ou com perfil que o contrato não tem, PLANO recusado, variante com órfão, face sem
+ * defeito: VARIANTES sem um perfil do contrato ou com perfil que o contrato não tem, o grupo ombro sem uma opção do contrato, PLANO recusado, variante com órfão, face sem
  *   parte ou parte aberta, a receita de base diferente do sólido da família, o bolsão da roda na cor da lataria, que de lado
  *   esconde o arco (rodada 2 do carro de base), ou na cor do pneu, que de lado não se separa dele
- * escopo: [procedural/pecas/carro-lowpoly-base/receita.js]
+ * escopo: [procedural/pecas/carro-lowpoly-base/receita.js, tools/modelar/variantes.mjs]
  * camada: rapido
  * teto: 10
  * origem: plano 2 do carro low poly, a receita do carro de base pela família, 2026-12-19
@@ -18,6 +18,7 @@ import { normalizarPlanoDeModelagem } from '../../../src/autoria/plano-de-modela
 import { aplicarTrocas, lerVariantes, receitaComTabela } from '../../../modulos/esboco-nucleo/src/variantes.js';
 import { CONTRATO_LIDO, carroLowpoly } from '../../familias/carro-lowpoly/index.js';
 import { bolsoesDasRodas, noBolsao } from '../../familias/carro-lowpoly/camadas.js';
+import { moduloDoGrupo } from '../../../tools/modelar/variantes.mjs';
 import * as modulo from './receita.js';
 
 const receita = modulo.default;
@@ -57,6 +58,19 @@ describe('a receita carro-lowpoly-base', () => {
     /* defeito plantado: sem o alto e com um perfil inventado */
     const plantadas = [...variantes.filter((v) => v.nome !== 'alto'), { nome: 'perua', tabela: { perfil: 'perua' } }];
     expect(perfisForaDoContrato(plantadas, perfis)).toEqual({ faltam: ['alto'], sobram: ['perua'] });
+  });
+
+  it('o grupo ombro das variantes tem as três opções do contrato, o duplo é a receita sem troca, e o grupo que não existe é recusado', () => {
+    const opcoes = CONTRATO_LIDO.parametros.ombro.opcoes;
+    const doGrupo = lerVariantes(moduloDoGrupo(modulo, 'ombro'));
+    expect(doGrupo.map((v) => v.tabela.ombro)).toEqual(opcoes);
+    expect(lerVariantes(moduloDoGrupo(modulo, 'perfis'))).toEqual(lerVariantes(modulo));
+    expect(moduloDoGrupo(modulo, null)).toBe(modulo);
+    expect(() => moduloDoGrupo(modulo, 'traseira')).toThrow(/os grupos são perfis, ombro/);
+    const faces = (tabela) => executarReceita(receitaComTabela(receita, aplicarTrocas(receita.PARAMS, tabela))).neutro.F.size;
+    expect(faces(doGrupo[0].tabela)).toBe(executarReceita(receita).neutro.F.size);
+    /* defeito plantado: o grupo sem o reto não cobre as opções do contrato */
+    expect(doGrupo.filter((v) => v.nome !== 'reto').map((v) => v.tabela.ombro)).not.toEqual(opcoes);
   });
 
   it('cada variante, pelo registro da receita, sai sem órfão, com toda face numa parte e cada parte fechada', () => {
