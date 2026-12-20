@@ -5,14 +5,26 @@
  * ---
  * defeito: VARIANTES sem um perfil do contrato ou com perfil que o contrato não tem, o grupo ombro, teto, traseira ou vidroTraseiro sem uma opção do contrato, a TABELA fora das opções escolhidas pela pessoa, PLANO recusado, variante com órfão, face sem
  *   parte ou parte aberta, a receita de base diferente do sólido da família, o bolsão da roda na cor da lataria, que de lado
- *   esconde o arco (rodada 2 do carro de base), ou na cor do pneu, que de lado não se separa dele
+ *   esconde o arco (rodada 2 do carro de base), ou na cor do pneu, que de lado não se separa dele; o sólido da TABELA que abre, põe
+ *   vidro ou roda na carroceria, deixa degrau, sobe as faces finas, tira um vidro de rampa do alto das janelas ou da moldura, ou fura
+ *   a sombra de uma folha, e a folha gravada que não é a da TABELA
  * escopo: [procedural/pecas/carro-lowpoly-base/receita.js, tools/modelar/variantes.mjs]
  * camada: rapido
  * teto: 10
  * origem: plano 2 do carro low poly, a receita do carro de base pela família, 2026-12-19
  * prova: procedural/pecas/carro-lowpoly-base/receita.test.mjs
  * --- */
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { LIMITES, fidelidadeDasVistas } from '../../../tools/modelar/prancha/prancha-contra-contornos.mjs';
+import { examinarDesenho, prancha } from '../../../tools/modelar/prancha/prancha.mjs';
+import { manifoldCarregada } from '../../nucleo/manifold.js';
+import { LIMITE_DE_FACE_FINA } from '../../nucleo/topologia.js';
+import { arcoNaVistaDeLado, conferenciaDosVidros, degrausDe, facesEstreitas, larguraDaLataria, referenciaDaFamilia, trechosDaFolha } from './referencias/conferencia-do-solido.mjs';
+import * as LATERAL from './referencias/lateral.prancha.mjs';
+import * as FRONTAL from './referencias/frontal.prancha.mjs';
+import * as TRASEIRA from './referencias/traseira.prancha.mjs';
+import * as SUPERIOR from './referencias/superior.prancha.mjs';
 import { executarReceita } from '../../../src/autoria/executar-receita.js';
 import { normalizarPlanoDeModelagem } from '../../../src/autoria/plano-de-modelagem.js';
 import { aplicarTrocas, lerVariantes, receitaComTabela } from '../../../modulos/esboco-nucleo/src/variantes.js';
@@ -23,7 +35,36 @@ import * as modulo from './receita.js';
 
 const receita = modulo.default;
 /* as escolhas da TABELA que saem do padrão da família: o sólido da família com elas é a receita sem troca */
-const DA_TABELA = { ombro: modulo.TABELA.ombro, teto: modulo.TABELA.teto, topoDoParaBrisa: modulo.TABELA.topoDoParaBrisa };
+const DA_TABELA = { ombro: modulo.TABELA.ombro, teto: modulo.TABELA.teto, portaMalas: modulo.TABELA.portaMalas, topoDoParaBrisa: modulo.TABELA.topoDoParaBrisa, topoDoVidroTraseiro: modulo.TABELA.topoDoVidroTraseiro };
+
+/* as faces finas da carroceria da TABELA (a tampa no pé e os dois vidros de rampa nas janelas); com o com-quebra e o vidro traseiro no
+   teto eram 12 */
+const FINAS_DA_TABELA = 8;
+const RAZAO_DO_VOLUME_COMUM = 1e-5;
+const sub = (p, q) => [q[0] - p[0], q[1] - p[1], q[2] - p[2]];
+const cruz = (u, w) => [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
+const finos = ({ vertices, triangulos }) => triangulos.filter((t) => {
+  const [a, b, c] = t.map((k) => vertices[k]);
+  const L = Math.max(Math.hypot(...sub(a, b)), Math.hypot(...sub(b, c)), Math.hypot(...sub(c, a)));
+  return Math.hypot(...cruz(sub(a, b), sub(a, c))) / 2 / (L * L) < LIMITE_DE_FACE_FINA;
+}).length;
+const volume = ({ vertices, triangulos }) => Math.abs(triangulos.reduce((soma, [a, b, c]) => {
+  const [p, q, r] = [vertices[a], vertices[b], vertices[c]];
+  return soma + (p[0] * (q[1] * r[2] - q[2] * r[1]) - p[1] * (q[0] * r[2] - q[2] * r[0]) + p[2] * (q[0] * r[1] - q[1] * r[0])) / 6;
+}, 0));
+/* cada folha da peça com o módulo, a vista do sólido que ela desenha, se a sombra troca os eixos e as escolhas que ela recebe da
+   TABELA (a lateral não desenha o ombro nem os altos dos vidros) */
+const FOLHAS_DA_PECA = {
+  lateral: [LATERAL, 'lado', false, (t) => ({ teto: t.teto, portaMalas: t.portaMalas })],
+  frontal: [FRONTAL, 'frente', false, (t) => t],
+  traseira: [TRASEIRA, 'frente', false, (t) => t],
+  superior: [SUPERIOR, 'planta', true, (t) => t],
+};
+const sombraContraFolha = (espec, s, vista, trocar) => {
+  const nomeDaVista = Object.keys(espec.vistas)[0];
+  const giro = (anel) => (trocar ? anel.map(([a, b]) => [b, a]) : anel);
+  return fidelidadeDasVistas({ [nomeDaVista]: { trechos: trechosDaFolha(espec) } }, { [nomeDaVista]: s.carroceria.projecoes[vista].map(giro) }, { limite: LIMITES.trecho });
+};
 
 /* Os perfis do contrato que faltam nas variantes e os das variantes que o contrato não tem. */
 function perfisForaDoContrato(variantes, perfis) {
@@ -90,33 +131,33 @@ describe('a receita carro-lowpoly-base', () => {
     for (const v of doGrupo.filter((x) => x.tabela.teto !== modulo.TABELA.teto)) expect(impressao(v.tabela), v.nome).not.toBe(daReceita);
   });
 
-  it('o grupo traseira das variantes tem as três opções do porta-malas do contrato, e a padrão (com-quebra) é a receita sem troca', () => {
+  it('o grupo traseira das variantes tem as três opções do porta-malas do contrato, e a da TABELA (a tampa no pé, escolhida pela pessoa) é a receita sem troca', () => {
     const opcoes = CONTRATO_LIDO.parametros.portaMalas.opcoes;
     const doGrupo = lerVariantes(moduloDoGrupo(modulo, 'traseira'));
     expect(doGrupo.map((v) => v.tabela.portaMalas)).toEqual(opcoes);
     const impressao = (tabela) => carroLowpoly({ ...modulo.TABELA, ...tabela }).impressao;
     const daReceita = carroLowpoly(DA_TABELA).impressao;
-    expect(modulo.TABELA.portaMalas).toBe('com-quebra');
-    expect(impressao(doGrupo[0].tabela)).toBe(daReceita);
+    expect(modulo.TABELA.portaMalas).toBe('tampa-no-pe');
+    expect(impressao(doGrupo.find((v) => v.tabela.portaMalas === modulo.TABELA.portaMalas).tabela)).toBe(daReceita);
     /* defeito plantado: as outras duas opções são outro sólido */
-    for (const v of doGrupo.slice(1)) expect(impressao(v.tabela), v.nome).not.toBe(daReceita);
+    for (const v of doGrupo.filter((x) => x.tabela.portaMalas !== modulo.TABELA.portaMalas)) expect(impressao(v.tabela), v.nome).not.toBe(daReceita);
     for (const v of doGrupo) {
       const { neutro } = executarReceita(receitaComTabela(receita, aplicarTrocas(receita.PARAMS, v.tabela)));
       for (const parte of ['carroceria', 'rodas', 'vidros']) expect(arestasAbertas(neutro, parte), `${v.nome} ${parte}`).toBe(0);
     }
   });
 
-  it('o grupo vidroTraseiro tem as duas opções do alto do vidro traseiro, com o para-brisa da TABELA nas janelas, e a padrão (no-teto) é a receita sem troca', () => {
+  it('o grupo vidroTraseiro tem as duas opções do alto do vidro traseiro, com o para-brisa da TABELA nas janelas, e a da TABELA (nas-janelas, escolhida pela pessoa) é a receita sem troca', () => {
     const opcoes = CONTRATO_LIDO.parametros.topoDoVidroTraseiro.opcoes;
     const doGrupo = lerVariantes(moduloDoGrupo(modulo, 'vidroTraseiro'));
     expect(doGrupo.map((v) => v.tabela.topoDoVidroTraseiro)).toEqual(opcoes);
     expect(modulo.TABELA.topoDoParaBrisa).toBe('nas-janelas');
-    expect(modulo.TABELA.topoDoVidroTraseiro).toBe('no-teto');
+    expect(modulo.TABELA.topoDoVidroTraseiro).toBe('nas-janelas');
     const daReceita = carroLowpoly(DA_TABELA).impressao;
     const solido = (tabela) => carroLowpoly({ ...modulo.TABELA, ...tabela });
-    expect(solido(doGrupo[0].tabela).impressao).toBe(daReceita);
-    /* defeito plantado: o vidro traseiro nas janelas é outro sólido, e o para-brisa no teto também */
-    expect(solido(doGrupo[1].tabela).impressao).not.toBe(daReceita);
+    expect(solido(doGrupo[1].tabela).impressao).toBe(daReceita);
+    /* defeito plantado: o vidro traseiro no teto é outro sólido, e o para-brisa no teto também */
+    expect(solido(doGrupo[0].tabela).impressao).not.toBe(daReceita);
     expect(carroLowpoly({ ...DA_TABELA, topoDoParaBrisa: 'no-teto' }).impressao).not.toBe(daReceita);
     /* o para-brisa das duas está nas janelas, e o vidro traseiro só no nas-janelas */
     const alto = (s, nome) => Math.max(...s.vidros[nome].vertices.map((q) => q[1]));
@@ -145,6 +186,53 @@ describe('a receita carro-lowpoly-base', () => {
     const { neutro } = executarReceita(receita);
     const s = carroLowpoly(DA_TABELA);
     expect(neutro.F.size).toBe(s.numeroDeTriangulos);
+  });
+
+  it('o sólido da TABELA passa nas guardas da família e da peça, e as quatro folhas gravadas são as dele, com a sombra no gate', () => {
+    const s = carroLowpoly(DA_TABELA);
+    expect(s.carroceria.fechado).toBe(true);
+    expect(s.carroceria.projecoes.frente).toHaveLength(1);
+    expect(s.numeroDeTriangulos).toBeLessThanOrEqual(1500);
+    expect(degrausDe(facesEstreitas(s.carroceria, { referencia: referenciaDaFamilia(s), vidros: s.vidros }))).toEqual([]);
+    expect(finos(s.carroceria)).toBeLessThanOrEqual(FINAS_DA_TABELA);
+    for (const [nome, v] of Object.entries(conferenciaDosVidros(s))) {
+      expect(v.fechado, nome).toBe(true);
+      expect(v.volumeComum, nome).toBeLessThanOrEqual(RAZAO_DO_VOLUME_COMUM * volume(s.vidros[nome]));
+      if (v.moldura) expect(v.moldura.ok, nome).toBe(true);
+    }
+    const wasm = manifoldCarregada();
+    const manifold = ({ vertices, triangulos }) => new wasm.Manifold(new wasm.Mesh({ numProp: 3, vertProperties: Float32Array.from(vertices.flat()), triVerts: Uint32Array.from(triangulos.flat()) }));
+    const carroceria = manifold(s.carroceria);
+    for (const [nome, r] of Object.entries(s.rodas)) {
+      const roda = manifold(r);
+      const comum = wasm.Manifold.intersection(carroceria, roda);
+      expect(comum.volume(), nome).toBe(0);
+      comum.delete(); roda.delete();
+    }
+    carroceria.delete();
+    /* os dois vidros de rampa: o alto no alto das janelas, e a moldura de 40 mm nos lados e no pé */
+    const moldura = s.esqueleto.p.molduraDaJanela;
+    for (const nome of ['paraBrisa', 'vidroTraseiro']) {
+      expect(Math.max(...s.vidros[nome].vertices.map((q) => q[1])), nome).toBeCloseTo(s.esqueleto.yTopoDasJanelas, 3);
+      const { lados } = larguraDaLataria(s, nome);
+      for (const lado of ['lado', 'baixo']) {
+        expect(lados[lado].menor, `${nome} ${lado}`).toBeGreaterThan(moldura - 0.5);
+        expect(lados[lado].maior, `${nome} ${lado}`).toBeLessThan(moldura + 0.5);
+      }
+    }
+    for (const [folha, [m, vista, trocar, daTabela]] of Object.entries(FOLHAS_DA_PECA)) {
+      const { svg, relatorio, desenho } = prancha(m.especDaFolha(daTabela(DA_TABELA)));
+      expect(relatorio.alertas, folha).toEqual([]);
+      expect(examinarDesenho(desenho).colisoes, folha).toEqual([]);
+      expect(readFileSync(new URL(`./referencias/${folha}.prancha.svg`, import.meta.url), 'utf8'), folha).toBe(svg);
+      expect(sombraContraFolha(m.especDaFolha(daTabela(DA_TABELA)), s, vista, trocar).ok, folha).toBe(true);
+    }
+    expect(arcoNaVistaDeLado(s, { trechos: trechosDaFolha(LATERAL.especDaFolha({ teto: DA_TABELA.teto, portaMalas: DA_TABELA.portaMalas })) }).ok).toBe(true);
+    /* defeito plantado: a sombra da TABELA contra a folha lateral do com-quebra fura o gate na traseira, e a folha traseira do vidro no
+       teto não é a gravada */
+    const furados = sombraContraFolha(LATERAL.especDaFolha({ teto: DA_TABELA.teto }), s, 'lado', false).vistas[0].trechos.filter((t) => !t.ok).map((t) => t.nome);
+    expect(furados).toEqual(['traseira']);
+    expect(prancha(TRASEIRA.especDaFolha({ ...DA_TABELA, topoDoVidroTraseiro: 'no-teto' })).svg).not.toBe(readFileSync(new URL('./referencias/traseira.prancha.svg', import.meta.url), 'utf8'));
   });
 
   it('o bolsão de cada roda sai no material escuro da receita, e só ele; sem os passos do bolsão, a carroceria sai inteira na lataria', () => {

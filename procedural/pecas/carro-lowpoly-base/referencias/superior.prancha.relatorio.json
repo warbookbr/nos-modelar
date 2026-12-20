@@ -76,11 +76,11 @@
       },
       "vidroTraseiro": {
         "vista": "planta",
-        "comprimento": 3498.42,
+        "comprimento": 3585.21,
         "retidao": 0.879,
         "concentracao": 0.08,
         "inversoes": 0,
-        "raioMin": 706
+        "raioMin": 729
       },
       "teto": {
         "vista": "planta",
@@ -148,11 +148,11 @@
       },
       "cintura": {
         "vista": "planta",
-        "comprimento": 7640,
+        "comprimento": 7835,
         "retidao": 0.884,
         "concentracao": 0.08,
         "inversoes": 0,
-        "raioMin": 1374
+        "raioMin": 1415
       },
       "pneuDianteiroEsq": {
         "vista": "planta",
@@ -277,6 +277,12 @@
       "a": "chamada de bordaDoTetoDianteira",
       "b": "teto",
       "motivo": "a chamada só cruza a linha de nenhuma camada; mude o `rotuloEm` de bordaDoTetoDianteira para onde o caminho até o ponto não passe por outra linha, ou encurte o nome com `rotulo`"
+    },
+    {
+      "tipo": "chamada cruza linha",
+      "a": "chamada de bordaDoTetoTraseira",
+      "b": "teto",
+      "motivo": "a chamada só cruza a linha de nenhuma camada; mude o `rotuloEm` de bordaDoTetoTraseira para onde o caminho até o ponto não passe por outra linha, ou encurte o nome com `rotulo`"
     }
   ]
 }

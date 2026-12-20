@@ -68,11 +68,11 @@
       },
       "vidroTraseiro": {
         "vista": "traseira",
-        "comprimento": 3390.59,
+        "comprimento": 3478.31,
         "retidao": 0.879,
         "concentracao": 0.08,
         "inversoes": 0,
-        "raioMin": 704
+        "raioMin": 727
       },
       "bordaDaCauda": {
         "vista": "traseira",

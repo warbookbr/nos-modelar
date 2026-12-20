@@ -22,12 +22,12 @@
   .rot{fill:#8b93a0;font-size:10.5px;letter-spacing:.06em}
 </style>
 <text x="40" y="34" class="tit">carro low poly de base — vista lateral (mm)</text>
-<text x="40" y="53" class="sub">Sedã de três volumes. Derivada da tabela de medidas fixada pela pessoa em 2026-12-18: divergiu, a tabela manda. Teto: plano-sem-chanfro.</text>
+<text x="40" y="53" class="sub">Sedã de três volumes. Derivada da tabela de medidas fixada pela pessoa em 2026-12-18: divergiu, a tabela manda. Teto: plano-sem-chanfro. Porta-malas: tampa-no-pe.</text>
 <text x="150" y="112" class="rot">LATERAL, FRENTE À DIREITA</text>
 <path class="contorno" d="M 1272.94 524 L 1353 517.4 L 1365.9 476 L 1386 476 L 1386 437 L 1365.9 437 L 1365.9 348.5 L 1236 329.78 L 1062 317"/>
 <path class="contorno" d="M 1062 317 L 873.78 170"/>
 <path class="contorno" d="M 873.78 170 L 529.03 170"/>
-<path class="contorno" d="M 529.03 170 L 381 299 L 366 307.4 L 181.5 324.5 L 169.2 353 L 169.2 428 L 150 428 L 150 473 L 169.2 473 L 183 510.5 L 297.26 510.5"/>
+<path class="contorno" d="M 529.03 170 L 351.75 324.5 L 181.5 324.5 L 169.2 353 L 169.2 428 L 150 428 L 150 473 L 169.2 473 L 183 510.5 L 297.26 510.5"/>
 <path class="contorno" d="M 297.26 510.5 L 297.01 501.19 L 297.57 491.9 L 298.93 482.69 L 301.07 473.63 L 303.99 464.78 L 307.65 456.23 L 312.05 448.02 L 317.13 440.21 L 322.86 432.88 L 329.2 426.06 L 336.11 419.82 L 343.53 414.2 L 351.41 409.24 L 359.69 404.97 L 368.3 401.43 L 377.18 398.64 L 386.27 396.63 L 395.5 395.42 L 404.8 395 L 414.11 395.38 L 423.34 396.57 L 432.44 398.54 L 441.34 401.3 L 449.96 404.8 L 458.25 409.04 L 466.15 413.98 L 473.59 419.57 L 480.52 425.79 L 486.88 432.58 L 492.65 439.9 L 497.76 447.68 L 502.18 455.88 L 505.88 464.42 L 508.82 473.25 L 511 482.3 L 512.39 491.51 L 512.98 500.8 L 512.77 510.11 L 511.75 519.37 L 509.95 528.5"/>
 <path class="contorno" d="M 509.95 528.5 L 1062.05 528.5"/>
 <path class="contorno" d="M 1062.05 528.5 L 1060.2 519.03 L 1059.19 509.43 L 1059.05 499.78 L 1059.76 490.16 L 1061.34 480.63 L 1063.76 471.29 L 1067 462.2 L 1071.05 453.44 L 1075.85 445.07 L 1081.39 437.16 L 1087.61 429.79 L 1094.46 422.99 L 1101.89 416.83 L 1109.84 411.37 L 1118.25 406.63 L 1127.05 402.66 L 1136.17 399.49 L 1145.53 397.15 L 1155.07 395.66 L 1164.7 395.02 L 1174.34 395.25 L 1183.93 396.34 L 1193.39 398.27 L 1202.63 401.05 L 1211.59 404.64 L 1220.2 409.01 L 1228.37 414.13 L 1236.06 419.97 L 1243.2 426.46 L 1249.73 433.57 L 1255.59 441.23 L 1260.76 449.39 L 1265.17 457.97 L 1268.79 466.92 L 1271.61 476.15 L 1273.59 485.59 L 1274.71 495.18 L 1274.98 504.83 L 1274.39 514.46 L 1272.94 524"/>
@@ -95,9 +95,9 @@
 <circle class="lm" cx="518.7" cy="179" r="2.6"/>
 <text class="lmt" x="507" y="146" text-anchor="end">bordaDoTetoTraseira</text>
 <path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 518.7 179 L 507 147.9"/>
-<circle class="lm" cx="381" cy="299" r="2.6"/>
+<circle class="lm" cx="351.75" cy="324.5" r="2.6"/>
 <text class="lmt" x="276" y="257">baseTampa</text>
-<path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 381 299 L 325.59 258.9"/>
+<path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 351.75 324.5 L 325.59 258.9"/>
 <circle class="lm" cx="181.5" cy="324.5" r="2.6"/>
 <text class="lmt" x="126" y="293">cauda</text>
 <path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M 181.5 324.5 L 153.55 294.9"/>
