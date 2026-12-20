@@ -14,6 +14,7 @@ import { examinarDesenho, imprimirRelatorio, prancha } from '../../../../tools/m
 import {
   M, OMBROS, TETOS, conferirPortaMalas, conferirTopoDoVidro, vidroTraseiroDoPortaMalas, meiaSilhuetaDeFrente, vidroComMoldura, vidroNoTopo, P, PARACHOQUE, VIDROS, espelharX, meiaBitola, meiaLargura, mil, xPneuDentro, xPneuFora, zFrente, zTras,
 } from './esqueleto.mjs';
+import { NOTAS, conferirFarois, conferirLanternas, detalhesDasLanternas, somarDetalhes } from './detalhes.mjs';
 
 export { M };
 
@@ -119,7 +120,7 @@ const semSobre = ({ sobre, ...l }) => l;
     vidro traseiro desce ao pé da estufa (`baseDaTampa`); com o alto do vidro traseiro `nas-janelas` (`topoDoVidroTraseiro`), a borda de
     cima dele fica na altura do alto das janelas laterais; o resto igual. O padrão, `duplo`, `tres-faces`, `com-quebra` e `no-teto`, é a
     ESPEC aprovada. */
-export function especDaFolha({ ombro = 'duplo', teto = 'tres-faces', portaMalas = 'com-quebra', topoDoParaBrisa = 'no-teto', topoDoVidroTraseiro = 'no-teto' } = {}) {
+function especDoCorpo({ ombro = 'duplo', teto = 'tres-faces', portaMalas = 'com-quebra', topoDoParaBrisa = 'no-teto', topoDoVidroTraseiro = 'no-teto' } = {}) {
   if (!OMBROS.includes(ombro)) throw new Error(`traseira.prancha: ombro ${JSON.stringify(ombro)}; os que existem são ${OMBROS.join(', ')}`);
   if (!TETOS.includes(teto)) throw new Error(`traseira.prancha: teto ${JSON.stringify(teto)}; os que existem são ${TETOS.join(', ')}`);
   conferirPortaMalas(portaMalas, 'traseira.prancha');
@@ -144,6 +145,15 @@ export function especDaFolha({ ombro = 'duplo', teto = 'tres-faces', portaMalas 
   /* nos planos, o pé do vidro traseiro fica abaixo do vidro, e a chamada dele vem do lado, entre a tampa e o vidro */
   const landmarks = (plano ? ESPEC.landmarks.map((l) => (l.id === 'baseTampa' ? { ...semSobre(l), rotuloEm: [-300, v.yDe - 40], rotuloAncora: 'end' } : l.id === 'bordaDoTetoTraseira' ? semSobre(l) : l)) : ESPEC.landmarks).map(naBase).map(naLataria);
   return { ...ESPEC, subtitulo, camadas: ESPEC.camadas.map((c) => trocas[c.nome] ?? c), landmarks };
+}
+
+/** A folha com as escolhas do corpo (`especDoCorpo`) e a camada de detalhe por último: `lanternas`, as versões das lanternas
+    (`detalhes.mjs`), com o padrão `nenhuma`, a folha sem detalhe. Os faróis não se veem de trás: a escolha é aceita e conferida. */
+export function especDaFolha({ farois = 'nenhum', lanternas = 'nenhuma', ...corpo } = {}) {
+  conferirFarois(farois, 'traseira.prancha');
+  conferirLanternas(lanternas, 'traseira.prancha');
+  const detalhe = detalhesDasLanternas(lanternas).traseira;
+  return somarDetalhes(especDoCorpo(corpo), [{ detalhe, rotulo: 'Lanternas', versao: `${lanternas}: ${NOTAS.lanternas[lanternas]}`, legenda: ['#3d6b86', 'lanternas, pela borda de fora; azul-escuro: a dobra no canto'] }]);
 }
 
 /* A folha gravada ao lado é a da peça: a do ombro da cintura e do teto que a TABELA da receita escolhe. */

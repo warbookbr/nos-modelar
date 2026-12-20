@@ -20,6 +20,7 @@ import { examinarDesenho, imprimirRelatorio, prancha } from '../../../../tools/m
 import {
   AFASTAMENTO_DA_COLUNA_DIANTEIRA, JANELAS, M, TETOS, baseDaTampa, conferirPortaMalas, topoDosVidros, MOLDURA_DA_JANELA, OMBRO, P, PORTAS, QUEBRA_DO_CAPO, R, PARACHOQUE, RESTRICOES, arco, atras, mil, naFrente, poligonoRegular, zD, zFrente, zT, zTras,
 } from './esqueleto.mjs';
+import { conferirFarois, conferirLanternas, detalhesDasLanternas, detalhesDosFarois, somarDetalhes } from './detalhes.mjs';
 
 export { M };
 
@@ -185,7 +186,7 @@ export const ESPEC = {
     tampa vai reta do pé do vidro traseiro à cauda, sem a `QUEBRA_DA_TAMPA`; no `tampa-no-pe`, o vidro traseiro desce pela reta dele até
     o pé da estufa (`baseDaTampa`), e a tampa vai reta dali à cauda, na mesma altura. O padrão, `tres-faces` com a quebra, é a ESPEC
     aprovada. */
-export function especDaFolha({ teto = 'tres-faces', portaMalas = 'com-quebra' } = {}) {
+function especDoCorpo({ teto = 'tres-faces', portaMalas = 'com-quebra' } = {}) {
   if (!TETOS.includes(teto)) throw new Error(`lateral.prancha: teto ${JSON.stringify(teto)}; os que existem são ${TETOS.join(', ')}`);
   conferirPortaMalas(portaMalas, 'lateral.prancha');
   const semQuebra = portaMalas !== 'com-quebra';
@@ -210,6 +211,19 @@ export function especDaFolha({ teto = 'tres-faces', portaMalas = 'com-quebra' } 
   const landmarks = ESPEC.landmarks.map((l) => (trocas[l.id] ? { ...l, ...trocas[l.id] } : l)).map(naBase);
   const notas = ESPEC.legenda.notas.map((n) => (n.startsWith('Teto em três faces') ? `Teto plano em ${M.altura}, de z ${Math.round(topoT[0])} a ${Math.round(topoD[0])}: o para-brisa e o vidro traseiro sobem pela reta deles até o alto; para-brisa a ${M.inclinacaoDoParaBrisa}° do chão.` : n));
   return { ...ESPEC, subtitulo: `${ESPEC.subtitulo} Teto: ${teto}.${semQuebra ? ` Porta-malas: ${portaMalas}.` : ''}`, camadas, landmarks, legenda: { ...ESPEC.legenda, notas } };
+}
+
+/** A folha com as escolhas do corpo (`especDoCorpo`) e a camada de detalhe por último: dos faróis e das lanternas (`detalhes.mjs`),
+    só as peças que dobram o canto aparecem de lado, rentes à face da frente e à de trás. O padrão, `nenhum` e `nenhuma`, é a folha
+    sem detalhe. */
+export function especDaFolha({ farois = 'nenhum', lanternas = 'nenhuma', ...corpo } = {}) {
+  conferirFarois(farois, 'lateral.prancha');
+  conferirLanternas(lanternas, 'lateral.prancha');
+  const legenda = ['#3d6b86', 'faróis e lanternas que dobram o canto, rentes à face da frente e à de trás'];
+  return somarDetalhes(especDoCorpo(corpo), [
+    { detalhe: detalhesDosFarois(farois).lateral, rotulo: 'Faróis', versao: farois, legenda },
+    { detalhe: detalhesDasLanternas(lanternas).lateral, rotulo: 'Lanternas', versao: lanternas, legenda },
+  ]);
 }
 
 /* A folha gravada ao lado é a da peça: a do teto que a TABELA da receita escolhe. */

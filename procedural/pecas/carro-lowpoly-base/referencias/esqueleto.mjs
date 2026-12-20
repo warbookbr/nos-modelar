@@ -127,6 +127,14 @@ export const PARACHOQUE = {
 };
 /* z do canto do chanfro no flanco; e, para a restrição do ombro, a faixa da lateral que o para-choque ocupa, do chão ao
    alto dele: o ombro para antes da borda de trás do para-choque em qualquer altura, sem passar por baixo dele */
+/* A lataria acima dos para-choques afunila nos cantos, vista de cima, numa face vertical inclinada: na frente, da borda de trás do
+   retorno curto do para-choque, na meia largura, até a borda do nariz, na meia largura da face do para-choque; atrás, de atras(-1650)
+   até a emenda do para-choque traseiro, em 785. Em [z, x], do flanco à face. A folha de cima a desenha (`afunilamentoDa...`), e os
+   faróis e as lanternas que dobram o canto (`detalhes.mjs`) correm nela. */
+export const AFUNILAMENTO = {
+  frente: [[PARACHOQUE.dianteiro.zDe, meiaLargura], [P.nariz[0], PARACHOQUE.dianteiro.meiaLargura]],
+  traseira: [[atras(-1650), meiaLargura], [PARACHOQUE.traseiro.zLataria, 785]],
+};
 export const zDoCantoDoParaChoque = (pc) => pc.zAte - Math.sign(pc.zAte) * (pc.meiaLarguraNoFlanco - pc.meiaLargura);
 export const caixaLateralDoParaChoque = (pc) => [[pc.zDe, 0], [pc.zAte, 0], [pc.zAte, pc.yAte], [pc.zDe, pc.yAte]];
 

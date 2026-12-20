@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2851 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2853 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -2393,6 +2393,8 @@
 
 - `conferencia-do-solido.mjs` — conferencia-do-solido.mjs — a conferência do sólido do carro de base da família carro-lowpoly (camadas pelo ajudante `solidoPelasVistas`, unidas) contra as f…
 - `contornos-da-familia.mjs` — contornos-da-familia.mjs — os contornos da família carro-lowpoly com os parâmetros do carro de base, para conferir contra as folhas da prancha aprovada:
+- `detalhes.mjs` — detalhes.mjs — os faróis, a grade e as lanternas do carro low poly de base, a camada de detalhe das folhas, desenhada por último (skill desenhar-prancha, pas…
+- `detalhes.test.mjs` — detalhes.test.mjs — a camada de detalhe das folhas (faróis, grade e lanternas, `detalhes.mjs`): cada versão sem alerta e sem colisão em cada folha, coerente …
 - `ensaio-solido-pelas-vistas.mjs` — ensaio-solido-pelas-vistas.mjs — ensaio, não teste: o sólido pela interseção das três vistas (`solidoPelasVistas` do núcleo) com os contornos da família carr…
 - `esqueleto.mjs` — esqueleto.mjs — a tabela de medidas e os pontos nomeados do carro low poly de base, lidos pelas cinco folhas da prancha (lateral, frontal, traseira, superior…
 - `frontal.prancha.mjs` — frontal.prancha.mjs — a vista frontal cotada do carro low poly de base, em projeção (skill desenhar-prancha).
