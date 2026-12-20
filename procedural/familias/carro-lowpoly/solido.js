@@ -18,11 +18,74 @@ import { RECUO, TECNICA_DO_VIDRO, VIDROS, vistasDosVidros } from './vidros.js';
 
 const r4 = (v) => Math.round(v * 1e4) / 1e4;
 /* a distância, em mm, em cada eixo, abaixo da qual dois vértices da união são o mesmo */
-const SOLDA = 1e-3;
+const SOLDA = 2e-2;
 /* a tolerância da união, em mm: a Manifold tira o triângulo de cantos alinhados a menos disso (a fatia sem área entre duas faces
    quase no mesmo plano, que o adaptador da bancada recusa), movendo a superfície menos que isso */
 const TOLERANCIA_DA_UNIAO = 0.01;
 const erro = (texto) => { throw new Error(`carro-lowpoly: ${texto}`); };
+
+/* a régua das lascas (tools/modelar/lascas-da-malha.mjs): a área do triângulo sobre o quadrado da maior aresta */
+const subtrair = (p, q) => [q[0] - p[0], q[1] - p[1], q[2] - p[2]];
+const vetorial = (u, w) => [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
+function razao(a, b, c) {
+  const area = Math.hypot(...vetorial(subtrair(a, b), subtrair(a, c))) / 2;
+  const L = Math.max(Math.hypot(...subtrair(a, b)), Math.hypot(...subtrair(b, c)), Math.hypot(...subtrair(c, a)));
+  return L > 0 ? area / (L * L) : 0;
+}
+/* quanto as normais dos dois triângulos de uma aresta podem divergir para a troca da diagonal: só dentro de uma face plana */
+const PLANO_DA_TROCA = 1e-6;
+const MAXIMO_DE_PASSADAS = 200;
+
+/**
+ * Troca a diagonal entre dois triângulos da mesma face plana quando o pior dos dois melhora pela régua das lascas, até nenhuma
+ * troca melhorar. A união triangula cada face em leque a partir de um canto, e numa face comprida e estreita (o chanfro do
+ * ombro, a tampa atrás do vidro traseiro) o vértice que um recorte põe numa borda vira lasca, embora a face tenha triangulação
+ * sem ela. A troca não move vértice nem muda a borda da face: a casca, o volume e a sombra são os mesmos. Cada troca aumenta a
+ * lista ordenada das razões, então a busca acaba; a ordem é a dos triângulos, determinística. Muda `triangulos` no lugar e
+ * devolve quantas trocas fez.
+ */
+export function trocarDiagonais(vertices, triangulos, faceDoTriangulo) {
+  const chave = (a, b) => `${a},${b}`;
+  const normal = (t) => {
+    const [a, b, c] = t.map((k) => vertices[k]);
+    const n = vetorial(subtrair(a, b), subtrair(a, c));
+    const L = Math.hypot(...n);
+    return L > 0 ? n.map((v) => v / L) : null;
+  };
+  const deAresta = new Map();
+  const registrar = (t) => { for (let k = 0; k < 3; k += 1) deAresta.set(chave(triangulos[t][k], triangulos[t][(k + 1) % 3]), t); };
+  const esquecer = (t) => { for (let k = 0; k < 3; k += 1) deAresta.delete(chave(triangulos[t][k], triangulos[t][(k + 1) % 3])); };
+  triangulos.forEach((_, t) => registrar(t));
+  let trocas = 0;
+  for (let passada = 0; passada < MAXIMO_DE_PASSADAS; passada += 1) {
+    let mudou = false;
+    for (let t = 0; t < triangulos.length; t += 1) {
+      for (let k = 0; k < 3; k += 1) {
+        const [a, b, c] = [triangulos[t][k], triangulos[t][(k + 1) % 3], triangulos[t][(k + 2) % 3]];
+        const u = deAresta.get(chave(b, a));
+        if (u === undefined || u === t || faceDoTriangulo[u] !== faceDoTriangulo[t]) continue;
+        const d = triangulos[u].find((v) => v !== a && v !== b);
+        if (d === c || deAresta.has(chave(c, d)) || deAresta.has(chave(d, c))) continue;
+        const [n0, n1] = [normal(triangulos[t]), normal(triangulos[u])];
+        if (!n0 || !n1 || n0[0] * n1[0] + n0[1] * n1[1] + n0[2] * n1[2] < 1 - PLANO_DA_TROCA) continue;
+        const novos = [[a, d, c], [d, b, c]];
+        const [m0, m1] = novos.map(normal);
+        if (!m0 || !m1 || m0[0] * n0[0] + m0[1] * n0[1] + m0[2] * n0[2] < 1 - PLANO_DA_TROCA || m1[0] * n0[0] + m1[1] * n0[1] + m1[2] * n0[2] < 1 - PLANO_DA_TROCA) continue;
+        const antes = Math.min(razao(...triangulos[t].map((v) => vertices[v])), razao(...triangulos[u].map((v) => vertices[v])));
+        const depois = Math.min(...novos.map((n) => razao(...n.map((v) => vertices[v]))));
+        if (depois <= antes * (1 + 1e-9)) continue;
+        esquecer(t); esquecer(u);
+        [triangulos[t], triangulos[u]] = novos;
+        registrar(t); registrar(u);
+        trocas += 1;
+        mudou = true;
+        break;
+      }
+    }
+    if (!mudou) break;
+  }
+  return trocas;
+}
 
 /* a malha de um ou mais sólidos do ajudante unidos: vértices soldados, triângulos, a face (índice em `nomes`) de cada
    triângulo, fechada ou não, volume e a sombra em cada vista. A sombra (`projecoes`) é a da borda de fora: a união sem as
@@ -112,6 +175,7 @@ function unir(wasm, partes, recortes = []) {
     triangulos.push(tri);
     faceDoTriangulo.push(malha.faceID[t]);
   }
+  trocarDiagonais(vertices, triangulos, faceDoTriangulo);
   if (projecoes) projecoesComAsInternas = sombrasNasVistas(resultado);
   else projecoes = sombrasNasVistas(resultado);
   const volume = r4(resultado.volume());

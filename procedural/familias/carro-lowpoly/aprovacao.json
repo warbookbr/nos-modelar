@@ -37,13 +37,17 @@
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60
         },
-        "hash": "sha256:9f3914acb20c656a1c53ffcb27a952ebcd1b6e3bc154fba72cff786c4c8a361f",
+        "hash": "sha256:5ac158e578e35f75b606c4ca89e1ebf07a11b6fe65028fd3eaac8ccc70b4c6c9",
         "medidas": []
       }
     },
     "varredura": {
       "sondas": 56,
       "recusasDeclaradas": [
+        {
+          "ponto": "afunilamentoDaEstufa=69",
+          "restricao": "para-brisa-dentro-da-estufa"
+        },
         {
           "ponto": "alturaDaCintura=0.5",
           "restricao": "topo-do-arco-abaixo-da-cintura"
@@ -108,7 +112,7 @@
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60
         },
-        "hash": "sha256:9a69af5b6ff68d9a0087bceca3477a7e5373ce0117747dfb57284f8b26573fd2",
+        "hash": "sha256:6b026c1548e9584961c325c2b665761c3957bf2b51834afc10ea23ec5703310d",
         "medidas": []
       },
       "baixo": {
@@ -143,7 +147,7 @@
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60
         },
-        "hash": "sha256:fda90c143a954eb0b1185314e0f8165d4dd4873b4396f1952e53d6d55de15d60",
+        "hash": "sha256:fe779d041039358acfe2fae74a6562d97545ce832cf302dfb61d446bce4fee34",
         "medidas": []
       },
       "base": {
@@ -178,7 +182,7 @@
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60
         },
-        "hash": "sha256:9f3914acb20c656a1c53ffcb27a952ebcd1b6e3bc154fba72cff786c4c8a361f",
+        "hash": "sha256:5ac158e578e35f75b606c4ca89e1ebf07a11b6fe65028fd3eaac8ccc70b4c6c9",
         "medidas": []
       },
       "compacto": {
@@ -213,7 +217,7 @@
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60
         },
-        "hash": "sha256:248c7a5ce0e6bb7b5a2e95750a8d103c533f4b18b1608f4b4629e539721c075d",
+        "hash": "sha256:2c6f57621154afef2db5519f48921ddcf0c0abaae59cfc4f070afd4f5066f65f",
         "medidas": []
       },
       "grande": {
@@ -248,13 +252,17 @@
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60
         },
-        "hash": "sha256:46cae137f9dc2b118c3b32ef440453dda213fc06e1cb74676a985fd1161e8d95",
+        "hash": "sha256:835e74744fe88b09c5b58b64a5d1d742a3621481c19623ffca1508b63779accb",
         "medidas": []
       }
     },
     "escalasDosPerfis": {
       "sondas": 270,
       "recusasDeclaradas": [
+        {
+          "ponto": "alto: afunilamentoDaEstufa=69",
+          "restricao": "para-brisa-dentro-da-estufa"
+        },
         {
           "ponto": "alto: comprimento=2490",
           "restricao": "arco-dianteiro-longe-da-frente"
@@ -282,6 +290,10 @@
         {
           "ponto": "alto: picoDoTeto=5",
           "restricao": "canto-do-teto-nao-come-o-chanfro"
+        },
+        {
+          "ponto": "baixo: afunilamentoDaEstufa=69",
+          "restricao": "para-brisa-dentro-da-estufa"
         },
         {
           "ponto": "baixo: altura=2100",
@@ -322,6 +334,10 @@
         {
           "ponto": "baixo: folgaDoArco=0.25",
           "restricao": "topo-do-arco-abaixo-da-cintura"
+        },
+        {
+          "ponto": "base: afunilamentoDaEstufa=69",
+          "restricao": "para-brisa-dentro-da-estufa"
         },
         {
           "ponto": "base: alturaDaCintura=0.5",
@@ -402,6 +418,10 @@
         {
           "ponto": "compacto: picoDoTeto=5",
           "restricao": "canto-do-teto-nao-come-o-chanfro"
+        },
+        {
+          "ponto": "grande: afunilamentoDaEstufa=69",
+          "restricao": "para-brisa-dentro-da-estufa"
         },
         {
           "ponto": "grande: alturaDaCintura=0.5",

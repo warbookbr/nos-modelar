@@ -31,8 +31,10 @@ export const TECNICA_DO_VIDRO = 'rebaixado';
    saíam finas pela régua das lascas (área sobre a maior aresta ao quadrado abaixo de 0,003, que pede ao menos 0,006 da maior
    aresta), 20 a mais na malha; com 10, nenhuma */
 export const SALIENCIA = 10;
-/* para-brisa e vidro traseiro: quanto o vidro fica para dentro da borda da face, em mm */
-export const MARGEM = 1;
+/* para-brisa e vidro traseiro: quanto o vidro fica para dentro da borda da face, em mm. Zero: o vidro é a face inteira da rampa
+   entre as colunas, do pé à borda do teto; com 1 mm, a faixa no pé e na borda do teto saía em triângulos finos pela régua das
+   lascas. O pé rente à face lateral da estufa pede a restrição `para-brisa-dentro-da-estufa` do contrato (familia.json) */
+export const MARGEM = 0;
 /* rebaixado: o recuo da face de fora do vidro (zero: rente à face da estufa; com 15, o ensaio de antes, o vidro saía 10 a 12 mm
    da linha da prancha), a espessura dele (a mesma da placa, pela régua das lascas, que recusa a parede do recorte mais fina) e
    quanto o recorte passa da face para fora, em mm */
@@ -97,8 +99,26 @@ function superficieDoLado(E, y0, y1) {
   return linha;
 }
 
+/** A janela no sólido: o contorno do esqueleto (`janelas`) com o lado da cintura descido ao pé da estufa, quando ele fica abaixo
+    dela, por cada lado que chega a ela. A estufa começa no último ponto do corpo de baixo, 5 mm abaixo da cintura da folha lateral
+    no carro de base (905,2 contra 910,2); com a janela na cintura, o recorte rente deixava na face da estufa uma faixa de 5 mm por
+    até 2.270 mm, em triângulos finos pela régua das lascas (8 a mais na carroceria). A borda de baixo fica no pé, a 4,78 mm da
+    janela da folha. */
+export function janelaNoPe(E, janela) {
+  const yPe = E.estufa[0][1];
+  const yC = E.A.yCintura;
+  if (yPe >= yC) return janela;
+  const naCintura = (q) => Math.abs(q[1] - yC) < 1e-6;
+  return janela.map((q, i) => {
+    if (!naCintura(q)) return q;
+    const vizinho = [janela[(i + janela.length - 1) % janela.length], janela[(i + 1) % janela.length]].find((v) => !naCintura(v));
+    return [q[0] + ((vizinho[0] - q[0]) * (yPe - q[1])) / (vizinho[1] - q[1]), yPe];
+  });
+}
+
 /* as vistas de uma janela lateral, do lado `sx`, com a tira de `de` a `ate` mm para fora da superfície */
-function vistasDaJanela(E, janela, sx, de, ate, prefixo) {
+function vistasDaJanela(E, contorno, sx, de, ate, prefixo) {
+  const janela = janelaNoPe(E, contorno);
   const [y0, y1] = caixa(janela, 1);
   const [z0, z1] = caixa(janela, 0);
   /* a tira passa da janela em cima e embaixo mais que o deslocamento, que na parte inclinada a encurta na altura */

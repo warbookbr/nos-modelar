@@ -180,18 +180,21 @@ const FACE_NA_ESTUFA = Object.freeze({ placa: 'Fundo', rebaixado: 'Fora' });
 /* a tolerância da moldura, a da faixa declarada na folha lateral */
 export const TOLERANCIA_DA_MOLDURA = 2;
 
-/** A moldura entre o contorno de uma janela e o vão: a menor e a maior distância dos lados da janela fora da cintura até o
-    vão sem o lado da cintura, amostrados a cada mm. */
+/** A moldura entre o contorno de uma janela e o vão: a menor e a maior distância dos lados da janela fora da base até o vão sem
+    o lado da cintura, amostrados a cada mm. A base da janela é o lado mais baixo dela: na cintura, ou no pé da estufa quando a
+    janela desce a ele (`janelaNoPe`, procedural/familias/carro-lowpoly/vidros.js), e esse lado não tem moldura. */
 export function molduraEntre(janela, vao, yCintura) {
   const naCintura = (p) => Math.abs(p[1] - yCintura) < 0.5;
+  const yBase = Math.min(...janela.map((p) => p[1]));
+  const naBase = (p) => Math.abs(p[1] - yBase) < 0.5 || (yBase < yCintura && p[1] <= yCintura + 0.5);
   const k = vao.findIndex((p, i) => naCintura(p) && naCintura(vao[(i + 1) % vao.length]));
   const borda = [...vao.slice(k + 1), ...vao.slice(0, k + 1)];
   let [menor, maior] = [Infinity, -Infinity];
   janela.forEach((p, i) => {
     const q = janela[(i + 1) % janela.length];
-    if (naCintura(p) && naCintura(q)) return;
+    if (naBase(p) && naBase(q)) return;
     for (const a of amostrar([p, q])) {
-      if (naCintura(a)) continue;
+      if (naBase(a)) continue;
       const d = distanciaALinha(a, borda);
       menor = Math.min(menor, d);
       maior = Math.max(maior, d);

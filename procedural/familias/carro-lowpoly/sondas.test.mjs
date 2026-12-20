@@ -6,7 +6,8 @@
    do perfil alto, em que a coluna do vidro traseiro passava da coluna B e a janela traseira saía da face.
  * ---
  * defeito: vidro ou roda com volume dentro da carroceria, ou janela fora da face lateral da estufa, em qualquer sonda da aprovação; o
- *   volume da estufa que passa da face lateral dela; o teto curto que leva a janela traseira para fora da face sem recusa
+ *   volume da estufa que passa da face lateral dela; o teto curto que leva a janela traseira para fora da face sem recusa; a estufa
+ *   pouco afunilada que leva o pé do para-brisa rente para fora da face lateral sem recusa
  * escopo: [procedural/familias/carro-lowpoly/camadas.js, procedural/familias/carro-lowpoly/contornos.js, procedural/familias/carro-lowpoly/vidros.js, procedural/familias/carro-lowpoly/familia.json, procedural/familias/carro-lowpoly/solido.js]
  * camada: lento
  * teto: 40
@@ -78,10 +79,11 @@ describe('o carro low poly em todas as sondas da aprovação', () => {
     expect(construidas).toBeGreaterThan(200);
   });
 
-  it('a estufa sem afunilamento: a janela fica fora da estufa, e o miolo de antes, com a seção dos vidros inteira, engole metade dela', () => {
-    const pedido = { afunilamentoDaEstufa: 0 };
+  it('a estufa no menor afunilamento: a janela fica fora da estufa, e o miolo de antes, com a seção dos vidros inteira, engole um décimo dela', () => {
+    /* o menor da faixa, que só o perfil compacto, o mais estreito, constrói (`para-brisa-dentro-da-estufa`) */
+    const pedido = { perfil: 'compacto', afunilamentoDaEstufa: CONTRATO_LIDO.parametros.afunilamentoDaEstufa.minimo };
     const s = carroLowpoly(pedido);
-    expect(razaoComum(s.vidros.janelaDianteiraEsq, s.carroceria)).toBeLessThanOrEqual(RAZAO_DO_VOLUME_COMUM);
+    for (const [nome, v] of Object.entries(s.vidros)) expect(razaoComum(v, s.carroceria), nome).toBeLessThanOrEqual(RAZAO_DO_VOLUME_COMUM);
     /* defeito plantado: o miolo com a seção dos vidros inteira, sem o limite da face lateral da estufa (o de antes da correção) */
     const { esqueleto: E, camadas } = camadasDaFamilia(parametrosDoCarro(pedido));
     const [vPe, vAlto] = E.vidros;
@@ -94,7 +96,19 @@ describe('o carro low poly em todas as sondas da aprovação', () => {
       planta: camadas.estufa.planta,
       frente: { trechos: { colunaEsq: [vFundo, vAlto], cantoDoTetoEsq: [vAlto, alto], teto: [alto, espelho(alto)], cantoDoTetoDir: [espelho(alto), espelho(vAlto)], colunaDir: [espelho(vAlto), espelho(vFundo)], fundo: [espelho(vFundo), vFundo] } },
     });
-    expect(razaoComum(s.vidros.janelaDianteiraEsq, semLimite)).toBeGreaterThan(0.2);
+    /* sem afunilamento (a faixa começava em 0 até 2026-12-20) eram 0,33; no menor da faixa, 0,11 */
+    expect(razaoComum(s.vidros.janelaDianteiraEsq, semLimite)).toBeGreaterThan(0.05);
+  });
+
+  it('a estufa pouco afunilada para a largura é recusada pelo pé do vidro rente, e sem a recusa o para-brisa entra na carroceria', () => {
+    let erro;
+    try { parametrosDoCarro({ afunilamentoDaEstufa: 69 }); } catch (e) { erro = e; }
+    expect(erro).toBeInstanceOf(ErroChamadaDeFamilia);
+    expect(erro.restricao).toBe('para-brisa-dentro-da-estufa');
+    /* defeito plantado: o carro de base com a estufa de 40 mm de afunilamento, construído sem passar pelo contrato. O pé do para-brisa,
+       de coluna a coluna, passa da face lateral da estufa, e o recorte rente cai fora dela: o vidro fica com 7% do volume dentro */
+    const s = solidoDoCarro({ ...pontosDosPerfis(CONTRATO_LIDO).base, afunilamentoDaEstufa: 40 });
+    expect(razaoComum(s.vidros.paraBrisa, s.carroceria)).toBeGreaterThan(0.05);
   });
 
   it('o teto curto no perfil alto é recusado pela coluna do vidro traseiro perto da coluna B, e sem a recusa o vão traseiro fica preso a três molduras da coluna B', () => {

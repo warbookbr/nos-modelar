@@ -11,7 +11,8 @@
  *   união das camadas aberta, roda fora do centro do esqueleto, orçamento de triângulos furado, malha não determinística,
  *   contrato fora da ficha do motor, arco da roda recortado na largura inteira (o fundo aparece pelo arco), pneu que cruza
  *   a carroceria, ou o arco que a vista de lado mostra (a borda do bolsão da roda com a lataria) longe do trecho do arco da folha,
- *   como o de 735 mm que o crítico leu na rodada 2
+ *   como o de 735 mm que o crítico leu na rodada 2, ou a face comprida da união triangulada em leque, com triângulo fino onde a
+ *   face tem triangulação sem ele
  * escopo: [procedural/familias/carro-lowpoly/camadas.js, procedural/familias/carro-lowpoly/solido.js, procedural/familias/carro-lowpoly/contornos.js, procedural/pecas/carro-lowpoly-base/referencias/conferencia-do-solido.mjs, procedural/familias/carro-lowpoly/contrato.js, procedural/familias/carro-lowpoly/familia.json, procedural/familias/carro-lowpoly/index.js]
  * camada: rapido
  * teto: 10
@@ -29,7 +30,8 @@ import { solidoPelasVistas, sombrasNasVistas } from '../../nucleo/lacos-pelas-vi
 import { INTERNAS, bolsoesDasRodas, camadasDaFamilia, folgaDaCaixa, noBolsao, xDentroDoPneu } from './camadas.js';
 import { ESCOLHAS, PARAMETROS } from './contornos.js';
 import { CONTRATO_LIDO, carroLowpoly, parametrosDoCarro } from './index.js';
-import { carroceriaDasVistas, solidoDoCarro } from './solido.js';
+import { carroceriaDasVistas, solidoDoCarro, trocarDiagonais } from './solido.js';
+import { LIMITE_DE_FACE_FINA } from '../../nucleo/topologia.js';
 
 const FICHA = new URL('../../../docs/modelar/banco-de-provas/carro-lowpoly-motor-2026-12-18/FICHA-DO-MOTOR.md', import.meta.url);
 const numeroBr = (texto) => Number(texto.trim().replace(/\./g, '').replace(',', '.').replace('−', '-'));
@@ -233,6 +235,52 @@ describe('sólido do carro de base em camadas', () => {
    empurrada para dentro além da folga. */
 /* A face estreita da carroceria é degrau quando nenhuma folha a pede. A estufa de 760 na planta, contra o pé de 775 da seção, deixava
    sobre o corpo uma prateleira de 15 mm em y 905, uma parede até y 960 e dois degraus do corpo, e nada a acusava (2026-12-19). */
+/* a régua das lascas: os triângulos com área sobre o quadrado da maior aresta abaixo do limite */
+const finos = ({ vertices, triangulos }) => triangulos.filter((t) => {
+  const [a, b, c] = t.map((k) => vertices[k]);
+  const s = (p, q) => q.map((v, e) => v - p[e]);
+  const [u, w] = [s(a, b), s(a, c)];
+  const area = Math.hypot(u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]) / 2;
+  const L = Math.max(Math.hypot(...s(a, b)), Math.hypot(...s(b, c)), Math.hypot(...s(c, a)));
+  return area / (L * L) < LIMITE_DE_FACE_FINA;
+}).length;
+const bordaAberta = (triangulos) => {
+  const arestas = new Set(triangulos.flatMap((t) => [0, 1, 2].map((k) => `${t[k]},${t[(k + 1) % 3]}`)));
+  return [...arestas].filter((a) => !arestas.has(a.split(',').reverse().join(','))).sort();
+};
+
+describe('a troca de diagonais na união das camadas', () => {
+  /* a tampa atrás do vidro traseiro, 3.000 por 57 mm, com o pé das colunas a 75 mm de cada ponta: em leque a partir de um canto,
+     como a união a entregava, sai com um triângulo fino; a face tem triangulação sem nenhum */
+  const vertices = [[0, 0, 0], [3000, 0, 0], [3000, 57, 0], [2925, 57, 0], [75, 57, 0], [0, 57, 0]];
+  const leque = () => [[0, 1, 2], [0, 2, 3], [0, 3, 4], [0, 4, 5]];
+
+  it('troca a diagonal da face comprida em leque até nenhum triângulo fino, com a mesma borda', () => {
+    const triangulos = leque();
+    expect(finos({ vertices, triangulos })).toBeGreaterThan(0);
+    expect(trocarDiagonais(vertices, triangulos, [7, 7, 7, 7])).toBeGreaterThan(0);
+    expect(finos({ vertices, triangulos })).toBe(0);
+    expect(bordaAberta(triangulos)).toEqual(bordaAberta(leque()));
+  });
+
+  it('acusa o defeito plantado: entre faces de nome diferente, ou fora do plano, a diagonal fica', () => {
+    const entreFaces = leque();
+    expect(trocarDiagonais(vertices, entreFaces, [1, 2, 3, 4])).toBe(0);
+    expect(entreFaces).toEqual(leque());
+    /* o pé da coluna de trás 20 mm fora do plano: os três triângulos que o tocam ficam cada um num plano */
+    const dobrada = vertices.map(([x, y], k) => [x, y, k === 3 ? 20 : 0]);
+    const foraDoPlano = leque();
+    expect(trocarDiagonais(dobrada, foraDoPlano, [7, 7, 7, 7])).toBe(0);
+    expect(foraDoPlano).toEqual(leque());
+  });
+
+  it('a carroceria do carro de base sai fechada, com no máximo as 27 faces finas da rodada 2 com o vidro rente', () => {
+    const { carroceria } = solidoDoCarro(parametrosDoCarro());
+    expect(carroceria.fechado).toBe(true);
+    expect(finos(carroceria)).toBeLessThanOrEqual(27);
+  });
+});
+
 describe('as faces estreitas da carroceria do carro low poly', () => {
   it(`nenhuma face plana mais estreita que ${LARGURA_MINIMA_DA_FACE} mm fica sem trecho de folha ou sem vidro que a cubra, no carro de base e nos cinco perfis`, () => {
     const s = carroLowpoly();

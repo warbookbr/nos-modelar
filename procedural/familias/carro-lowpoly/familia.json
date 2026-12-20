@@ -192,7 +192,7 @@
       "tipo": "numero",
       "unidade": "mm",
       "padrao": 175,
-      "minimo": 0,
+      "minimo": 69,
       "maximo": 200,
       "medio": 175
     },
@@ -284,6 +284,15 @@
       "motivo": "a soleira passa do centro da roda mais 0,7 do raio do arco, e o arco não tem onde começar; baixe a soleira",
       "ajustar": [
         "alturaDaSoleira"
+      ]
+    },
+    {
+      "id": "para-brisa-dentro-da-estufa",
+      "expressao": "0.771429 * afunilamentoDaEstufa - 0.030303 * largura >= 5",
+      "motivo": "a estufa afunila pouco, e o pé do para-brisa e do vidro traseiro na seção dos vidros fica a menos de 5 mm da face lateral da estufa ou passa dela: o recorte do vidro rente, que vai de coluna a coluna, cai no plano dessa face, e o vidro fica com volume na carroceria; afunile mais a estufa ou estreite o carro",
+      "ajustar": [
+        "afunilamentoDaEstufa",
+        "largura"
       ]
     },
     {
