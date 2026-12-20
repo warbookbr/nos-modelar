@@ -1,0 +1,563 @@
+{
+  "formato": "mecanifica.rodada-de-modelagem",
+  "versao": 1,
+  "peca": "carro-fastback/lataria",
+  "numero": 8,
+  "medidas": {
+    "passou": true,
+    "relatorio": "descrever (veredito), guarda:acervo, guarda:referencial, conferir-pontos: ok",
+    "faces": 123865,
+    "segundos": 0.08,
+    "cachePorPasso": {
+      "recomecouDoPasso": 0,
+      "total": 10
+    }
+  },
+  "veredito": {
+    "formato": "mecanifica.veredito-de-forma",
+    "versao": 1,
+    "alvo": "procedural/pecas/carro-fastback/referencias/lateral.prancha.svg",
+    "nota": 5,
+    "defeitos": [
+      {
+        "parte": "chapa",
+        "tipo": "ausencia",
+        "onde": "canto traseiro, parede lateral entre a aba da tampa e o bojo inferior (z -1965 a -2306, y 690 a 905)",
+        "sentido": "faltando",
+        "evidencia": "vazado na direita e esquerda (px 880-1025, y 668-760), meias-luas vazadas na superior (x ±470-760) e na sobreposta; prancha lateral e superior fechadas; tira torcida no canto (direita)"
+      },
+      {
+        "parte": "chapa",
+        "tipo": "ausencia",
+        "onde": "vão do vidro da porta, de z -690 a 0, entre o ombro (y≈1040) e o teto (y≈1300)",
+        "sentido": "faltando",
+        "evidencia": "prancha lateral mostra o vidro da porta à frente do batente em z -690; no modelo a área é chapa fechada (esquerda px 760-1055, y 500-640; sobreposta lateral)"
+      },
+      {
+        "parte": "chapa",
+        "tipo": "superficie",
+        "onde": "contorno do vão do vidro traseiro, borda do topo (z≈-1770) e borda inferior",
+        "sentido": "anguloso",
+        "evidencia": "superior: borda do topo em segmentos retos com bico no centro (px 550, y 413) onde a prancha é arco; traseira: borda inferior em V de cerca de 26 mm onde a prancha é reta"
+      },
+      {
+        "parte": "chapa",
+        "tipo": "superficie",
+        "onde": "painel lateral entre o ombro e a soleira, do corte da porta ao arco e atrás do arco, nos dois lados",
+        "sentido": "segmentado",
+        "evidencia": "é ondulação: 3-4 faixas alternadas na curvatura, ilhas em lente na zebra 0 e 90 graus (px 430-700, y 360-640), faixas paralelas na rasante 290 no painel -x"
+      }
+    ],
+    "observacao": "Silhueta lateral, superior e traseira a cerca de 20 mm da prancha; pesaram os cantos traseiros vazados, o vidro da porta ausente e a ondulação dos flancos. Lado presumido: o do nome do arquivo, sem espelhamento."
+  },
+  "partes": [
+    {
+      "nome": "chapa",
+      "confere": true,
+      "observacao": "sem mudança de forma desde a rodada 7; os pontos lidos das folhas são os mesmos, em mm"
+    },
+    {
+      "nome": "paralamaTraseiro",
+      "confere": true,
+      "observacao": "sem mudança"
+    },
+    {
+      "nome": "rebaixoLateral",
+      "confere": true,
+      "observacao": "sem mudança"
+    }
+  ],
+  "atrito": [
+    "a rodada foi pedida porque a tela da folha mudou, embora nenhum ponto em mm tenha mudado"
+  ],
+  "notaDePassagem": "Sem mudança de forma; a rodada só registra a folha com a tela maior.",
+  "receita": {
+    "sha256": "sha256:70bf7edb83547529d6acbbfe1a953c5bfb317b4f4a113dd8a3647ed9c6df9080",
+    "fontes": "sha256:171b84f8d8fc304785a779a6fe251e17e39df92050ccb3a377aacda833ede8b7",
+    "diferenca": {
+      "primeira": false,
+      "removidas": 33,
+      "acrescentadas": 52,
+      "linhas": [
+        {
+          "tipo": "-",
+          "linha": 3,
+          "texto": " * vão da lanterna na quina. Fatia 2 de `docs/modelar/planos/2026-11-14-modelagem-de-carro.md`; as medidas vêm de `../../ALINHAMENTO.md`, do"
+        },
+        {
+          "tipo": "+",
+          "linha": 3,
+          "texto": " * vão da lanterna na quina. Fatia 2 de `docs/modelar/planos/congelados/2026-11-14-modelagem-de-carro.md`; as medidas vêm de `../../ALINHAMENTO.md`, do"
+        },
+        {
+          "tipo": "-",
+          "linha": 291,
+          "texto": "/** O que `tools/modelar/regravar-ajustes-de-curva.mjs` lê desta receita: o arquivo do dado, ao lado deste, e os ajustes a guardar. */"
+        },
+        {
+          "tipo": "-",
+          "linha": 292,
+          "texto": "export const AJUSTES_DE_CURVA = { arquivo: 'ajustes-de-curva.js', pedidos: () => ajustesDeCurva(TABELA) };"
+        },
+        {
+          "tipo": "+",
+          "linha": 291,
+          "texto": "/** O que `tools/modelar/regravar-ajustes-de-curva.mjs` lê desta receita: o arquivo do dado, ao lado deste, e os ajustes a guardar, os da tabela do arquivo"
+        },
+        {
+          "tipo": "+",
+          "linha": 292,
+          "texto": " * (`receita.PARAMS`, lida na chamada, e não na importação). */"
+        },
+        {
+          "tipo": "+",
+          "linha": 293,
+          "texto": "export const AJUSTES_DE_CURVA = { arquivo: 'ajustes-de-curva.js', pedidos: () => ajustesDeCurva(receita.PARAMS) };"
+        },
+        {
+          "tipo": "+",
+          "linha": 415,
+          "texto": "/** A pele declarada para a distância à pele (`tools/modelar/distancia-a-pele.mjs`): o flanco, da soleira ao ombro, do começo do contorno"
+        },
+        {
+          "tipo": "+",
+          "linha": 416,
+          "texto": " * da planta até a última estação, onde a calota começa a misturar o lado com o eixo. u é o arco do contorno e v vai de 0 na soleira a 1 no"
+        },
+        {
+          "tipo": "+",
+          "linha": 417,
+          "texto": " * ombro, na altura de cada z; o ponto é o mesmo de que os pontos-chave das curvas do lado saem. A chapa cobre os dois lados, e o espelho"
+        },
+        {
+          "tipo": "+",
+          "linha": 418,
+          "texto": " * em x mede o lado de x negativo contra a mesma pele. */"
+        },
+        {
+          "tipo": "+",
+          "linha": 419,
+          "texto": "export function PELE(T) {"
+        },
+        {
+          "tipo": "+",
+          "linha": 420,
+          "texto": "  const P = pele(T);"
+        },
+        {
+          "tipo": "+",
+          "linha": 421,
+          "texto": "  const { O } = P;"
+        },
+        {
+          "tipo": "+",
+          "linha": 422,
+          "texto": "  const ponto = (u, v) => {"
+        },
+        {
+          "tipo": "+",
+          "linha": 423,
+          "texto": "    const z = O.ponto(u)[0]; const s = P.ySoleira(z); const y = s + v * (P.yOmbro(z) - s);"
+        },
+        {
+          "tipo": "+",
+          "linha": 424,
+          "texto": "    return P.sobre(u, P.recuo(z, y), y, 0);"
+        },
+        {
+          "tipo": "+",
+          "linha": 425,
+          "texto": "  };"
+        },
+        {
+          "tipo": "+",
+          "linha": 426,
+          "texto": "  return { flanco: { u: [0, O.deZ(T.estacoes[T.estacoes.length - 1])], v: [0, 1], ponto, espelho: 'x' } };"
+        },
+        {
+          "tipo": "+",
+          "linha": 427,
+          "texto": "}"
+        },
+        {
+          "tipo": "+",
+          "linha": 428,
+          "texto": ""
+        },
+        {
+          "tipo": "-",
+          "linha": 645,
+          "texto": "export const ALIASES = furoDoArco(TABELA).aliases;"
+        },
+        {
+          "tipo": "-",
+          "linha": 669,
+          "texto": "export const PONTOS = ["
+        },
+        {
+          "tipo": "-",
+          "linha": 670,
+          "texto": "  { nome: 'canto de baixo de trás da chapa: o lado -x, a soleira e o fim da traseira', parte: 'chapa', medida: 'minimo', em: [-TABELA.planta[3][1], TABELA.soleira[0][1], Math.min(...TABELA.traseira.map(([, z]) => z))], toleranciaMm: 6 },"
+        },
+        {
+          "tipo": "-",
+          "linha": 671,
+          "texto": "  { nome: 'canto de cima da frente da chapa: o teto sobre a porta, no corte de z 0', parte: 'chapa', medida: 'maximo', em: [larguraDaChapaNaFrenteDoParalama(TABELA), TABELA.teto[1][1], 0], toleranciaMm: 6 },"
+        },
+        {
+          "tipo": "+",
+          "linha": 683,
+          "texto": "/* Os PONTOS, as saliências e os aliases saem da tabela dada, e a receita os lê por getters de this.PARAMS: a variante de --params os leva junto com os passos. */"
+        },
+        {
+          "tipo": "+",
+          "linha": 684,
+          "texto": "export const pontos = (T) => ["
+        },
+        {
+          "tipo": "+",
+          "linha": 685,
+          "texto": "  { nome: 'canto de baixo de trás da chapa: o lado -x, a soleira e o fim da traseira', parte: 'chapa', medida: 'minimo', em: [-T.planta[3][1], T.soleira[0][1], Math.min(...T.traseira.map(([, z]) => z))], toleranciaMm: 6 },"
+        },
+        {
+          "tipo": "+",
+          "linha": 686,
+          "texto": "  { nome: 'canto de cima da frente da chapa: o teto sobre a porta, no corte de z 0', parte: 'chapa', medida: 'maximo', em: [larguraDaChapaNaFrenteDoParalama(T), T.teto[1][1], 0], toleranciaMm: 6 },"
+        },
+        {
+          "tipo": "+",
+          "linha": 688,
+          "texto": "const saliencias = (T) => ["
+        },
+        {
+          "tipo": "+",
+          "linha": 689,
+          "texto": "  { regiao: { min: [780, 250, -1950], max: [960, 1010, -700] }, sentido: 'fora', amplitudeMm: 38, motivo: 'o para-lama traseiro sai 38 mm sobre a linha da porta (950 contra 912 de meia largura, vista de cima), sem moldura, por desenho' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 690,
+          "texto": "  { regiao: caixasDasPartes(T).rebaixo, sentido: 'dentro', amplitudeMm: T.rebaixo.profundidade, motivo: 'o rebaixo côncavo em cunha da lateral, da porta até morrer antes do arco traseiro, sob o vinco do ombro, é feição de dupla curvatura desenhada' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 691,
+          "texto": "];"
+        },
+        {
+          "tipo": "+",
+          "linha": 705,
+          "texto": "/** O PLANO da tabela dada: as saliências leem a profundidade do rebaixo dela. */"
+        },
+        {
+          "tipo": "+",
+          "linha": 706,
+          "texto": "const plano = (T) => ({"
+        },
+        {
+          "tipo": "+",
+          "linha": 707,
+          "texto": "  objeto: 'o quarto traseiro de um cupê fastback de 4750 mm, do meio da porta para trás, lado +x',"
+        },
+        {
+          "tipo": "+",
+          "linha": 708,
+          "texto": "  referencias: ['../../referencias/lateral.prancha.svg', '../../referencias/traseira.prancha.svg', '../../referencias/superior.prancha.svg', '../../referencias/locais/lateral.png', '../../referencias/locais/traseira.png'],"
+        },
+        {
+          "tipo": "+",
+          "linha": 709,
+          "texto": "  escala: { medida: 'comprimento total do carro, de z -2375 a 2375', milimetros: 4750 },"
+        },
+        {
+          "tipo": "+",
+          "linha": 710,
+          "texto": "  partes: ["
+        },
+        {
+          "tipo": "+",
+          "linha": 711,
+          "texto": "    { nome: 'chapa', forma: 'chapa contínua de 2 mm do meio da porta à traseira, lisa, com teto, coluna até a tampa, quina, arco, degrau do ombro, degrau das lanternas (aba da tampa sobre a faixa recuada) e os vãos de vidro e lanterna', tecnica: 'subdivisao de uma gaiolaPorRede cujas arestas seguem as curvas da prancha, com os vãos por furoPassante e aberturaPorContorno' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 712,
+          "texto": "    { nome: 'paralamaTraseiro', forma: 'a faixa da chapa do para-lama traseiro, que sai 38 mm sobre a linha da porta vista de cima, sem moldura de arco', tecnica: 'região da mesma chapa, da pele analítica da planta (meia largura 950 contra 912)' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 713,
+          "texto": "    { nome: 'rebaixoLateral', forma: 'o rebaixo côncavo em cunha da lateral, do meio da porta até morrer antes do arco, sob o vinco do ombro', tecnica: 'região da mesma chapa, com um sino de profundidade entre a base e o topo do rebaixo' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 714,
+          "texto": "  ],"
+        },
+        {
+          "tipo": "+",
+          "linha": 715,
+          "texto": "  criteriosDeReprovacao: ["
+        },
+        {
+          "tipo": "+",
+          "linha": 716,
+          "texto": "    'a chapa não vai de z 0 a -2375, ou a silhueta de lado, de cima ou de trás sai da prancha além da tolerância da rodada',"
+        },
+        {
+          "tipo": "+",
+          "linha": 717,
+          "texto": "    'o para-lama traseiro não sai cerca de 40 mm sobre a linha da porta, ou ganha moldura de arco',"
+        },
+        {
+          "tipo": "+",
+          "linha": 718,
+          "texto": "    'o rebaixo da lateral é convexo, ou continua além do arco traseiro, ou some antes da porta',"
+        },
+        {
+          "tipo": "+",
+          "linha": 719,
+          "texto": "    'falha de ondulação fora das saliências declaradas, quina do ombro sem raio, ou aresta facetada',"
+        },
+        {
+          "tipo": "+",
+          "linha": 720,
+          "texto": "    'o vão do vidro lateral, o arco da roda ou o vão da lanterna ausentes, ou a coluna sem cair até a tampa',"
+        },
+        {
+          "tipo": "+",
+          "linha": 721,
+          "texto": "    'a traseira sem o degrau das lanternas: a tampa que não termina em aba sobre a faixa recuada dos vãos, ou a chapa que não volta para fora abaixo dela',"
+        },
+        {
+          "tipo": "+",
+          "linha": 722,
+          "texto": "  ],"
+        },
+        {
+          "tipo": "+",
+          "linha": 723,
+          "texto": "  /* as três partes são a mesma chapa: a curvatura da lataria as lê juntas (só com 'chapa', o para-lama e o rebaixo saíam cinza, sem dado) */"
+        },
+        {
+          "tipo": "+",
+          "linha": 724,
+          "texto": "  lataria: { partes: ['chapa', 'paralamaTraseiro', 'rebaixoLateral'] },"
+        },
+        {
+          "tipo": "+",
+          "linha": 725,
+          "texto": "  saliencias: saliencias(T),"
+        },
+        {
+          "tipo": "+",
+          "linha": 726,
+          "texto": "});"
+        },
+        {
+          "tipo": "+",
+          "linha": 727,
+          "texto": ""
+        },
+        {
+          "tipo": "-",
+          "linha": 689,
+          "texto": "  ALIASES,"
+        },
+        {
+          "tipo": "+",
+          "linha": 731,
+          "texto": "  get ALIASES() { return furoDoArco(this.PARAMS).aliases; },"
+        },
+        {
+          "tipo": "-",
+          "linha": 691,
+          "texto": "  PLANO: {"
+        },
+        {
+          "tipo": "-",
+          "linha": 692,
+          "texto": "    objeto: 'o quarto traseiro de um cupê fastback de 4750 mm, do meio da porta para trás, lado +x',"
+        },
+        {
+          "tipo": "-",
+          "linha": 693,
+          "texto": "    referencias: ['../../referencias/lateral.prancha.svg', '../../referencias/traseira.prancha.svg', '../../referencias/superior.prancha.svg', '../../referencias/locais/lateral.png', '../../referencias/locais/traseira.png'],"
+        },
+        {
+          "tipo": "-",
+          "linha": 694,
+          "texto": "    escala: { medida: 'comprimento total do carro, de z -2375 a 2375', milimetros: 4750 },"
+        },
+        {
+          "tipo": "-",
+          "linha": 695,
+          "texto": "    partes: ["
+        },
+        {
+          "tipo": "-",
+          "linha": 696,
+          "texto": "      { nome: 'chapa', forma: 'chapa contínua de 2 mm do meio da porta à traseira, lisa, com teto, coluna até a tampa, quina, arco, degrau do ombro, degrau das lanternas (aba da tampa sobre a faixa recuada) e os vãos de vidro e lanterna', tecnica: 'subdivisao de uma gaiolaPorRede cujas arestas seguem as curvas da prancha, com os vãos por furoPassante e aberturaPorContorno' },"
+        },
+        {
+          "tipo": "-",
+          "linha": 697,
+          "texto": "      { nome: 'paralamaTraseiro', forma: 'a faixa da chapa do para-lama traseiro, que sai 38 mm sobre a linha da porta vista de cima, sem moldura de arco', tecnica: 'região da mesma chapa, da pele analítica da planta (meia largura 950 contra 912)' },"
+        },
+        {
+          "tipo": "-",
+          "linha": 698,
+          "texto": "      { nome: 'rebaixoLateral', forma: 'o rebaixo côncavo em cunha da lateral, do meio da porta até morrer antes do arco, sob o vinco do ombro', tecnica: 'região da mesma chapa, com um sino de profundidade entre a base e o topo do rebaixo' },"
+        },
+        {
+          "tipo": "-",
+          "linha": 699,
+          "texto": "    ],"
+        },
+        {
+          "tipo": "-",
+          "linha": 700,
+          "texto": "    criteriosDeReprovacao: ["
+        },
+        {
+          "tipo": "-",
+          "linha": 701,
+          "texto": "      'a chapa não vai de z 0 a -2375, ou a silhueta de lado, de cima ou de trás sai da prancha além da tolerância da rodada',"
+        },
+        {
+          "tipo": "-",
+          "linha": 702,
+          "texto": "      'o para-lama traseiro não sai cerca de 40 mm sobre a linha da porta, ou ganha moldura de arco',"
+        },
+        {
+          "tipo": "-",
+          "linha": 703,
+          "texto": "      'o rebaixo da lateral é convexo, ou continua além do arco traseiro, ou some antes da porta',"
+        },
+        {
+          "tipo": "-",
+          "linha": 704,
+          "texto": "      'falha de ondulação fora das saliências declaradas, quina do ombro sem raio, ou aresta facetada',"
+        },
+        {
+          "tipo": "-",
+          "linha": 705,
+          "texto": "      'o vão do vidro lateral, o arco da roda ou o vão da lanterna ausentes, ou a coluna sem cair até a tampa',"
+        },
+        {
+          "tipo": "-",
+          "linha": 706,
+          "texto": "      'a traseira sem o degrau das lanternas: a tampa que não termina em aba sobre a faixa recuada dos vãos, ou a chapa que não volta para fora abaixo dela',"
+        },
+        {
+          "tipo": "-",
+          "linha": 707,
+          "texto": "    ],"
+        },
+        {
+          "tipo": "-",
+          "linha": 708,
+          "texto": "    /* as três partes são a mesma chapa: a curvatura da lataria as lê juntas (só com 'chapa', o para-lama e o rebaixo saíam cinza, sem dado) */"
+        },
+        {
+          "tipo": "-",
+          "linha": 709,
+          "texto": "    lataria: { partes: ['chapa', 'paralamaTraseiro', 'rebaixoLateral'] },"
+        },
+        {
+          "tipo": "-",
+          "linha": 710,
+          "texto": "    saliencias: ["
+        },
+        {
+          "tipo": "-",
+          "linha": 711,
+          "texto": "      { regiao: { min: [780, 250, -1950], max: [960, 1010, -700] }, sentido: 'fora', amplitudeMm: 38, motivo: 'o para-lama traseiro sai 38 mm sobre a linha da porta (950 contra 912 de meia largura, vista de cima), sem moldura, por desenho' },"
+        },
+        {
+          "tipo": "-",
+          "linha": 712,
+          "texto": "      { regiao: caixasDasPartes(TABELA).rebaixo, sentido: 'dentro', amplitudeMm: TABELA.rebaixo.profundidade, motivo: 'o rebaixo côncavo em cunha da lateral, da porta até morrer antes do arco traseiro, sob o vinco do ombro, é feição de dupla curvatura desenhada' },"
+        },
+        {
+          "tipo": "-",
+          "linha": 713,
+          "texto": "    ],"
+        },
+        {
+          "tipo": "-",
+          "linha": 714,
+          "texto": "  },"
+        },
+        {
+          "tipo": "-",
+          "linha": 715,
+          "texto": "  PONTOS,"
+        },
+        {
+          "tipo": "+",
+          "linha": 733,
+          "texto": "  get PLANO() { return plano(this.PARAMS); },"
+        },
+        {
+          "tipo": "+",
+          "linha": 734,
+          "texto": "  get PONTOS() { return pontos(this.PARAMS); },"
+        }
+      ],
+      "cortada": false
+    }
+  },
+  "superficie": {
+    "lataria": "PLANO.lataria declara as partes chapa, paralamaTraseiro, rebaixoLateral",
+    "imagens": [
+      "peca-tresquartos-rasante-az20.png",
+      "peca-tresquartos-rasante-az290.png",
+      "peca-tresquartos-curvatura-legenda.png"
+    ]
+  },
+  "registradaEm": "2026-12-20T21:46:05.404Z",
+  "facesFinas": {
+    "total": 0,
+    "porParte": {}
+  },
+  "pontos": {
+    "texto": null,
+    "esperados": [
+      {
+        "nome": "canto de baixo de trás da chapa: o lado -x, a soleira e o fim da traseira",
+        "parte": "chapa",
+        "medida": "minimo",
+        "em": [
+          -940,
+          170,
+          -2375
+        ],
+        "toleranciaMm": 6
+      },
+      {
+        "nome": "canto de cima da frente da chapa: o teto sobre a porta, no corte de z 0",
+        "parte": "chapa",
+        "medida": "maximo",
+        "em": [
+          932.7,
+          1381,
+          0
+        ],
+        "toleranciaMm": 6
+      }
+    ]
+  },
+  "impressaoDasPartes": {
+    "malhas": {
+      "chapa": "b28da3b178e2f013ec3922f890a499d88e901f08a7aa08add6f8c3421460327a",
+      "paralamaTraseiro": "577931cad54b97fb3fb7ca1810b1a579015333615ac47d65f613b5c68b0a3923",
+      "rebaixoLateral": "81e113dbdf10f3c8b1b3f859de497b406e93d5cccc06935698e8cab21ad3c878"
+    },
+    "promessas": {
+      "chapa": "bf11a5ab55570d0d0081aa140b1b96f0afecfcfacde4e3a3ab4b4e45588f3ac1",
+      "paralamaTraseiro": "414c3147e92d888f1c4c72c518a82ea7e23b730bdc8a0c9f2cc871e13157cc28",
+      "rebaixoLateral": "3ffb4fd8a299131fd3e0ead436ad6153df59bda92a04506a36f6f8ae52a40649"
+    }
+  }
+}
