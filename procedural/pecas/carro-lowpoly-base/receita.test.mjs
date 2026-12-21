@@ -233,16 +233,17 @@ describe('a receita carro-lowpoly-base', () => {
     expect(impressoes.size).toBe(4);
   });
 
-  it('o grupo cantos tem as três opções novas do contrato, sem a da TABELA (o chanfro-inteiro, até a pessoa escolher), e cada uma é outro sólido e sai fechada', () => {
+  it('o grupo cantos tem as três opções novas do contrato, sem o chanfro-inteiro do padrão; a TABELA tem o reto, escolhido pela pessoa, e cada uma é outro sólido e sai fechada', () => {
     const opcoes = CONTRATO_LIDO.parametros.cantos.opcoes;
     const doGrupo = lerVariantes(moduloDoGrupo(modulo, 'cantos'));
-    expect(modulo.TABELA.cantos).toBe('chanfro-inteiro');
-    expect(doGrupo.map((v) => v.tabela.cantos)).toEqual(opcoes.filter((o) => o !== modulo.TABELA.cantos));
+    expect(modulo.TABELA.cantos).toBe('reto');
+    expect(doGrupo.map((v) => v.tabela.cantos)).toEqual(opcoes.filter((o) => o !== 'chanfro-inteiro'));
     const daReceita = carroLowpoly(DA_TABELA).impressao;
-    const impressoes = new Set(doGrupo.map((v) => carroLowpoly({ ...DA_TABELA, ...v.tabela }).impressao));
-    /* defeito plantado: as três são três sólidos, nenhum o da receita */
-    expect(impressoes.size).toBe(3);
-    expect(impressoes.has(daReceita)).toBe(false);
+    const impressoes = doGrupo.map((v) => carroLowpoly({ ...DA_TABELA, ...v.tabela }).impressao);
+    /* defeito plantado: as três são três sólidos, e só a do reto é o da receita */
+    expect(new Set(impressoes).size).toBe(3);
+    expect(impressoes.filter((i) => i === daReceita)).toHaveLength(1);
+    expect(carroLowpoly({ ...DA_TABELA, cantos: 'chanfro-inteiro' }).impressao).not.toBe(daReceita);
     for (const v of doGrupo) {
       const { neutro } = executarReceita(receitaComTabela(receita, aplicarTrocas(receita.PARAMS, v.tabela)));
       for (const parte of PARTES) expect(arestasAbertas(neutro, parte), `${v.nome} ${parte}`).toBe(0);

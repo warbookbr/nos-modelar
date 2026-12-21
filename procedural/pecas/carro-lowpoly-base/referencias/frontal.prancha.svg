@@ -39,10 +39,8 @@
 <path class="cromo" d="M 247.5 390 L 487.5 390 L 487.5 352.5 L 247.5 352.5 L 247.5 390"/>
 <path class="cromo" d="M 247.5 377.49 L 487.5 377.49"/>
 <path class="cromo" d="M 247.5 365.01 L 487.5 365.01"/>
-<path class="vidro" d="M 499.5 390 L 607.02 390 L 607.02 352.5 L 499.5 352.5 L 499.5 390"/>
-<path class="vidro" d="M 235.5 352.5 L 127.98 352.5 L 127.98 390 L 235.5 390 L 235.5 352.5"/>
-<path class="painel" d="M 595.5 390 L 595.5 352.5"/>
-<path class="painel" d="M 139.5 390 L 139.5 352.5"/>
+<path class="vidro" d="M 499.5 390 L 614.7 390 L 614.7 352.5 L 499.5 352.5 L 499.5 390"/>
+<path class="vidro" d="M 235.5 352.5 L 120.3 352.5 L 120.3 390 L 235.5 390 L 235.5 352.5"/>
 <path class="cota" d="M 120 640 L 615 640"/>
 <path class="ext" d="M 120 576 L 120 643"/>
 <path class="ext" d="M 615 576 L 615 643"/>

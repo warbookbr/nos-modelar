@@ -132,35 +132,19 @@
       },
       "lanternaEsq": {
         "vista": "traseira",
-        "comprimento": 784.6,
+        "comprimento": 828,
         "retidao": 0.884,
         "concentracao": 0.08,
         "inversoes": 0,
-        "raioMin": 142
+        "raioMin": 152
       },
       "lanternaDir": {
         "vista": "traseira",
-        "comprimento": 784.6,
+        "comprimento": 828,
         "retidao": 0.884,
         "concentracao": 0.08,
         "inversoes": 0,
-        "raioMin": 142
-      },
-      "dobraLanternaEsq": {
-        "vista": "traseira",
-        "comprimento": 150,
-        "retidao": 1,
-        "concentracao": 0,
-        "inversoes": 0,
-        "raioMin": null
-      },
-      "dobraLanternaDir": {
-        "vista": "traseira",
-        "comprimento": 150,
-        "retidao": 1,
-        "concentracao": 0,
-        "inversoes": 0,
-        "raioMin": null
+        "raioMin": 152
       }
     },
     "porLandmark": {
@@ -221,11 +205,11 @@
         "distancia": 50,
         "em": {
           "lanternaEsq": [
-            560,
+            824,
             610
           ],
           "paraChoqueTraseiro": [
-            560,
+            824,
             560
           ]
         },
@@ -265,11 +249,11 @@
         "distancia": 50,
         "em": {
           "lanternaDir": [
-            -802.3,
+            -824,
             610
           ],
           "paraChoqueTraseiro": [
-            -802.3,
+            -824,
             560
           ]
         },

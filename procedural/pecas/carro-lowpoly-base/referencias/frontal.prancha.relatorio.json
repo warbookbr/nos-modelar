@@ -156,35 +156,19 @@
       },
       "farolEsq": {
         "vista": "frontal",
-        "comprimento": 966.8,
+        "comprimento": 1018,
         "retidao": 0.884,
         "concentracao": 0.08,
         "inversoes": 0,
-        "raioMin": 190
+        "raioMin": 202
       },
       "farolDir": {
         "vista": "frontal",
-        "comprimento": 966.8,
+        "comprimento": 1018,
         "retidao": 0.884,
         "concentracao": 0.08,
         "inversoes": 0,
-        "raioMin": 190
-      },
-      "dobraFarolEsq": {
-        "vista": "frontal",
-        "comprimento": 125,
-        "retidao": 1,
-        "concentracao": 0,
-        "inversoes": 0,
-        "raioMin": null
-      },
-      "dobraFarolDir": {
-        "vista": "frontal",
-        "comprimento": 125,
-        "retidao": 1,
-        "concentracao": 0,
-        "inversoes": 0,
-        "raioMin": null
+        "raioMin": 202
       }
     },
     "porLandmark": {
@@ -293,11 +277,11 @@
         "distancia": 90,
         "em": {
           "farolEsq": [
-            440,
+            824,
             620
           ],
           "paraChoqueDianteiro": [
-            440,
+            824,
             530
           ]
         },
@@ -337,11 +321,11 @@
         "distancia": 90,
         "em": {
           "farolDir": [
-            -798.4,
+            -824,
             620
           ],
           "paraChoqueDianteiro": [
-            -798.4,
+            -824,
             530
           ]
         },

@@ -22,7 +22,7 @@
   .rot{fill:#8b93a0;font-size:10.5px;letter-spacing:.06em}
 </style>
 <text x="40" y="34" class="tit">carro low poly de base — vista superior (mm)</text>
-<text x="40" y="53" class="sub">Planta, com a região do ombro do arco tracejada; ombro simples, teto plano-sem-chanfro, porta-malas tampa-no-pe, para-brisa no corte das portas e vidro traseiro no corte das portas.</text>
+<text x="40" y="53" class="sub">Planta, com a região do ombro do arco tracejada; ombro simples, teto plano-sem-chanfro, porta-malas tampa-no-pe, para-brisa no corte das portas e vidro traseiro no corte das portas; cantos retos.</text>
 <text x="150" y="130" class="rot">SUPERIOR (PLANTA), FRENTE À DIREITA</text>
 <path class="contorno" d="M 1366.5 240 L 1386 259.5 L 1386 715.5 L 1366.5 735"/>
 <path class="contorno" d="M 1366.5 735 L 168 735"/>
@@ -32,12 +32,8 @@
 <path class="vidro" d="M 360.78 269.36 L 360.78 705.64 L 503.22 671.54 L 503.22 303.46 L 360.78 269.36"/>
 <path class="painel" d="M 873.78 297.45 L 873.78 677.55 L 529.02 677.55 L 529.02 297.45 L 873.78 297.45"/>
 <path class="eixo" d="M 529.02 487.5 L 873.78 487.5"/>
-<path class="painel" d="M 1365.9 259.5 L 1365.9 715.5"/>
-<path class="painel" d="M 169.2 252 L 169.2 723"/>
-<path class="painel" d="M 1305 734.7 L 1365.9 715.5"/>
-<path class="painel" d="M 1305 240.3 L 1365.9 259.5"/>
-<path class="painel" d="M 273 734.7 L 169.2 723"/>
-<path class="painel" d="M 273 240.3 L 169.2 252"/>
+<path class="painel" d="M 1365.9 240.3 L 1365.9 734.7"/>
+<path class="painel" d="M 169.2 240.3 L 169.2 734.7"/>
 <path class="carater" d="M 1062 255 L 1062 720 L 351.75 720 L 351.75 255 L 1062 255"/>
 <path class="oculta" d="M 1074 667.5 L 1260 667.5 L 1260 729 L 1074 729 L 1074 667.5"/>
 <path class="oculta" d="M 1074 307.5 L 1260 307.5 L 1260 246 L 1074 246 L 1074 307.5"/>

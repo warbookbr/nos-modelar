@@ -35,9 +35,9 @@ import { expandirChamadasDeComposicao } from '../../nucleo/composicoes.js';
    dobram para a lateral, escolhidos pela pessoa ao ver as versões na prancha (ALINHAMENTO.md, 2026-12-20); as folhas da peça trazem os
    dois. `aro` é o aro das rodas: o padrão da família é a roda lisa (`liso`), e o carro de base tem a `calota` de 10 lados que a folha
    lateral desenha em cada roda, apontada pelo crítico da rodada 6. `cantos` é o canto da lataria acima do para-choque, onde há luz: o
-   padrão da família, `chanfro-inteiro`, é o carro de hoje, com o corte do canto do para-choque até o alto, e fica na TABELA até a pessoa
-   escolher entre as três opções do grupo `cantos` (ALINHAMENTO.md, 2026-12-21). */
-export const TABELA = { perfil: 'base', ombro: 'simples', teto: 'plano-sem-chanfro', portaMalas: 'tampa-no-pe', topoDoParaBrisa: 'no-corte-das-portas', topoDoVidroTraseiro: 'no-corte-das-portas', paraChoque: 'peca', fresta: 'vinco', farois: 'dois-retangulares', lanternas: 'nos-cantos', aro: 'calota', cantos: 'chanfro-inteiro' };
+   padrão da família é o `chanfro-inteiro`, com o corte do canto do para-choque até o alto, e o carro de base tem o canto `reto`, sem
+   corte, escolhido pela pessoa entre as três opções do grupo `cantos` (ALINHAMENTO.md, 2026-12-21). */
+export const TABELA = { perfil: 'base', ombro: 'simples', teto: 'plano-sem-chanfro', portaMalas: 'tampa-no-pe', topoDoParaBrisa: 'no-corte-das-portas', topoDoVidroTraseiro: 'no-corte-das-portas', paraChoque: 'peca', fresta: 'vinco', farois: 'dois-retangulares', lanternas: 'nos-cantos', aro: 'calota', cantos: 'reto' };
 
 let registro = null;
 const familias = () => { registro ??= criarRegistroDeFamilias(); return registro; };

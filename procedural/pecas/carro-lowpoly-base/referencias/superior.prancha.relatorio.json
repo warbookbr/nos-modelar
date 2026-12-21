@@ -100,7 +100,7 @@
       },
       "bordaDoNariz": {
         "vista": "planta",
-        "comprimento": 1520,
+        "comprimento": 1648,
         "retidao": 1,
         "concentracao": 0,
         "inversoes": 0,
@@ -108,39 +108,7 @@
       },
       "emendaDoParaChoqueTraseiro": {
         "vista": "planta",
-        "comprimento": 1570,
-        "retidao": 1,
-        "concentracao": 0,
-        "inversoes": 0,
-        "raioMin": null
-      },
-      "afunilamentoDaFrenteEsq": {
-        "vista": "planta",
-        "comprimento": 212.85,
-        "retidao": 1,
-        "concentracao": 0,
-        "inversoes": 0,
-        "raioMin": null
-      },
-      "afunilamentoDaFrenteDir": {
-        "vista": "planta",
-        "comprimento": 212.85,
-        "retidao": 1,
-        "concentracao": 0,
-        "inversoes": 0,
-        "raioMin": null
-      },
-      "afunilamentoDaTraseiraEsq": {
-        "vista": "planta",
-        "comprimento": 348.19,
-        "retidao": 1,
-        "concentracao": 0,
-        "inversoes": 0,
-        "raioMin": null
-      },
-      "afunilamentoDaTraseiraDir": {
-        "vista": "planta",
-        "comprimento": 348.19,
+        "comprimento": 1648,
         "retidao": 1,
         "concentracao": 0,
         "inversoes": 0,
