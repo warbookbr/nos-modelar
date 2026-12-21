@@ -1,0 +1,14 @@
+{
+  "formato": "mecanifica.registro-de-etapas",
+  "versao": 3,
+  "montagem": "partes-com-foco",
+  "eventos": [
+    {
+      "tipo": "aceite",
+      "instancia": "base",
+      "aceite": {
+        "por": "Prova, 2026-12-21: aceita"
+      }
+    }
+  ]
+}

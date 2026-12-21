@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 848,
+  "verificacoes": 849,
   "gates": 46,
-  "testes": 802,
-  "completas": 67,
+  "testes": 803,
+  "completas": 68,
   "pendentes": 781,
   "gatesPendentes": 0
  },
@@ -5484,6 +5484,26 @@
     "teto": "3",
     "origem": "catálogo procedural derivado, 2026-08-18",
     "prova": "sem teste de defeito plantado; tools/catalogo/catalogo-extensoes.test.mjs confere o conteúdo, sem catálogo velho plantado"
+   }
+  },
+  {
+   "id": "tools/cerebro/lugar.test",
+   "caminho": "tools/cerebro/lugar.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "regra do mapa que deixa de casar ou casa fora de ordem, ficha que muda sem a pasta mudar, nome citado na ficha que não existe, lista de técnicas diferente entre o código, o mapa e a ficha",
+    "escopo": [
+     "tools/cerebro/",
+     "docs/modelar/cerebro/",
+     "src/autoria/tecnicas-de-parte.js",
+     "tools/fixtures/cerebro-lugar/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "plano cérebro por etapa e técnica, fatia 2, 2026-12-21",
+    "prova": "tools/cerebro/lugar.test.mjs, caso \"cada regra casa na fixture dela\""
    }
   },
   {

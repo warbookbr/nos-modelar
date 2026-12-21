@@ -11,6 +11,8 @@ Quem trabalha chama, com `npm run <comando> -- <argumentos>`; a que não tem com
 | `historico:conferir` | Varre o histórico inteiro do git atrás de termo proibido, malha ou cena, antes de o repositório ficar público. |
 | `node tools/blender/gabarito-booleana.mjs` | Usa a booleana exata e o bevel do Blender como gabarito para conferir a booleana do núcleo. |
 | `node tools/blender/oraculo-subdivisao.mjs` | Gera a fixtura do oráculo da subdivisão com o modificador Subdivision Surface do Blender. |
+| `abrir` | A porta única do Cérebro: o material que a ficha do lugar cita pelo nome em "O que existe e não veio". |
+| `lugar` | Em que lugar do mapa do Cérebro a peça está, e a ficha desse lugar. |
 | `gates:vigiar` | Fica em segundo plano e roda os gates que cada edição afeta enquanto o trabalho acontece. |
 | `pedido` | Monta o pedido a um agente despachado a partir do plano. |
 | `ferramentas:registro:check`, `ferramentas:registro:gerar` | Confere este registro contra a árvore (linha de comando sem entrada, entrada sem arquivo, módulo sem chamador) e gera o tools/README.md. |

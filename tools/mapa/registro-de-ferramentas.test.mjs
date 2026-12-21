@@ -535,14 +535,15 @@ describe('o repositório de hoje', () => {
     expect(arquivos[ROTEIROS], 'a árvore lida traz o JSON dos roteiros').toBeTruthy();
     const lugares = ondeAparece(arquivos, registro.ferramentas);
     const declarados = new Set([...registro.apoioDeTeste, ...registro.semChamador].flatMap((d) => (d.pasta ? d.arquivos : [d.arquivo])));
-    /* a ferramenta que um plano ativo está criando espera a citação até ele fechar */
+    /* a ferramenta que um plano ativo está criando espera a citação até ele fechar; o território pode ser a pasta dela, como no gate */
+    const declarada = (arquivo) => [...declarados].some((c) => c === arquivo || (c.endsWith('/') && arquivo.startsWith(c)));
     for (const [caminho, texto] of Object.entries(arquivos)) {
       if (!/^docs\/modelar\/planos\/\d{4}-\d{2}-\d{2}-[^/]+\.md$/.test(caminho) || !/^\*\*Estado:\*\* ativo/m.test(texto)) continue;
       for (const m of (texto.match(/^\*\*Território:\*\*(.*)$/m)?.[1] ?? '').matchAll(/`([^`]+)`/g)) declarados.add(m[1].trim());
     }
     const deUso = registro.ferramentas.filter((e) => e.tipo === 'uso');
     expect(deUso.length).toBeGreaterThan(90);
-    expect(deUso.filter((e) => lugares[e.arquivo].length === 0 && !declarados.has(e.arquivo)).map((e) => e.arquivo)).toEqual([]);
+    expect(deUso.filter((e) => lugares[e.arquivo].length === 0 && !declarada(e.arquivo)).map((e) => e.arquivo)).toEqual([]);
     expect(lugares['tools/mapa/pedido-ao-agente.mjs']).toContain('roteiro mudar/plano');
     expect(lugares['tools/modelar/exportar-gltf.mjs']).toContain('docs/modelar/usar/EXPORTACAO.md');
     expect(lugares['tools/modelar/zebra-numerica.mjs']).toContain('docs/modelar/usar/MEDIDAS-AVULSAS.md');

@@ -28,6 +28,7 @@ import { ehCategoriaDeObjeto, IDS_DECLARAVEIS } from './categorias-de-objeto.js'
 import { normalizarLataria } from './lataria.js';
 import { normalizarDobrasAceitas } from './dobras-aceitas.js';
 import { normalizarSaliencias } from './saliencias-declaradas.js';
+import { TECNICAS_DE_PARTE } from './tecnicas-de-parte.js';
 
 export const FORMATO_PLANO_DE_MODELAGEM = 'mecanifica.plano-de-modelagem';
 export const VERSAO_PLANO_DE_MODELAGEM = 1;
@@ -57,8 +58,10 @@ export const CAMPOS_ESCALA = Object.freeze(['medida', 'milimetros']);
 export const CAMPOS_PARTE = Object.freeze(['nome', 'forma', 'tecnica']);
 /* `dePerto` da parte: onde o pedido ao crítico mostra a feição pequena que o plano promete (raio de 6 mm, rebaixo, friso), numa vista
    de perto com a câmera mirando o ponto. A vista isolada da parte enquadra a parte inteira, e uma feição de poucos milímetros ocupa
-   menos de dois pontos de imagem nela: o crítico não a vê e não pode apontá-la nem aprová-la. Até quatro entradas por parte. */
-export const CAMPOS_OPCIONAIS_DA_PARTE = Object.freeze(['dePerto']);
+   menos de dois pontos de imagem nela: o crítico não a vê e não pode apontá-la nem aprová-la. Até quatro entradas por parte.
+   `tecnicas` da parte: os nomes de `tecnicas-de-parte.js` com que ela é feita, a principal primeiro, escolhidos no alinhamento; a prosa
+   de `tecnica` continua ao lado, para quem lê. A ordem declarada fica, porque diz qual é a principal. */
+export const CAMPOS_OPCIONAIS_DA_PARTE = Object.freeze(['dePerto', 'tecnicas']);
 export const CAMPOS_DE_PERTO = Object.freeze(['ponto', 'oQue']);
 export const LIMITE_DE_PERTO = 4;
 export const LIMITE_O_QUE_DE_PERTO = 120;
@@ -136,6 +139,15 @@ function umaEntradaDePerto(valor, quem, campo) {
   return saida;
 }
 
+function normalizarTecnicas(valor, quem, campo) {
+  const validas = `as válidas são ${TECNICAS_DE_PARTE.join(', ')}`;
+  if (!Array.isArray(valor) || valor.length === 0) falhar(quem, `'${campo}' recebeu ${JSON.stringify(valor)}; esperado lista não vazia de nomes de técnica, a principal primeiro; ${validas}.`);
+  const fora = valor.find((nome) => !TECNICAS_DE_PARTE.includes(nome));
+  if (fora !== undefined) falhar(quem, `'${campo}' recebeu ${JSON.stringify(fora)}, que não é técnica da lista; ${validas}.`);
+  if (new Set(valor).size !== valor.length) falhar(quem, `'${campo}' não pode repetir técnica; recebeu ${valor.join(', ')}.`);
+  return [...valor];
+}
+
 function umaParte(valor, quem, campo) {
   if (!valor || typeof valor !== 'object' || Array.isArray(valor)) falhar(quem, `'${campo}' precisa ser objeto.`);
   chavesExatas(valor, CAMPOS_PARTE, quem, campo, CAMPOS_OPCIONAIS_DA_PARTE);
@@ -158,6 +170,7 @@ function umaParte(valor, quem, campo) {
     forma: texto(valor.forma, quem, `${campo}.forma`, MINIMO_DO_CRITERIO),
     tecnica: texto(valor.tecnica, quem, `${campo}.tecnica`),
     ...(dePerto ? { dePerto } : {}),
+    ...(valor.tecnicas === undefined ? {} : { tecnicas: normalizarTecnicas(valor.tecnicas, quem, `${campo}.tecnicas`) }),
   };
 }
 

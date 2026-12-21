@@ -36,6 +36,22 @@ describe('plano de modelagem', () => {
     expect(invertido).toEqual(plano);
   });
 
+  describe('tecnicas da parte', () => {
+    const parte = (tecnicas) => normalizarPlanoDeModelagem({ ...PLANO, partes: [{ ...PLANO.partes[0], ...(tecnicas === undefined ? {} : { tecnicas }) }] }).partes[0];
+
+    it('é opcional, e a lista declarada fica na ordem, a principal primeiro', () => {
+      expect(parte()).not.toHaveProperty('tecnicas');
+      expect(parte(['perfil-varrido', 'acabamento']).tecnicas).toEqual(['perfil-varrido', 'acabamento']);
+    });
+
+    it('recusa nome fora da lista dizendo os válidos, lista vazia, texto solto e repetição', () => {
+      expect(() => parte(['loft'])).toThrow(/'partes\[0\]\.tecnicas' recebeu "loft", que não é técnica da lista; as válidas são primitivas, extrusao, .*subdivisao/);
+      expect(() => parte([])).toThrow(/lista não vazia/);
+      expect(() => parte('extrusao')).toThrow(/lista não vazia/);
+      expect(() => parte(['extrusao', 'extrusao'])).toThrow(/não pode repetir técnica/);
+    });
+  });
+
   describe('dePerto da parte', () => {
     const parte = (dePerto) => ({ nome: 'barra', forma: 'barra com a ponta de raio 6 mm', tecnica: 'extrusao', ...(dePerto === undefined ? {} : { dePerto }) });
     const entrada = { ponto: [856, 0, -120], oQue: 'a ponta da barra: raio de 6 mm, e não quina viva' };

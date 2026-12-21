@@ -1,0 +1,30 @@
+{
+  "instancias": [
+    {
+      "id": "colunaDir",
+      "alvo": {
+        "tipo": "peca",
+        "ref": "regra-11/coluna"
+      }
+    },
+    {
+      "id": "colunaEsq",
+      "alvo": {
+        "tipo": "peca",
+        "ref": "regra-11/coluna"
+      }
+    },
+    {
+      "id": "base",
+      "alvo": {
+        "tipo": "peca",
+        "ref": "regra-11/base"
+      }
+    }
+  ],
+  "etapas": [
+    "base",
+    "colunaEsq",
+    "colunaDir"
+  ]
+}

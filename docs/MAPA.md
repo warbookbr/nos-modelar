@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2875 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2915 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -910,6 +910,11 @@
 ## docs/modelar/cerebro/
 
 - `README.md` — O mapa do Cérebro
+
+## docs/modelar/cerebro/etapas/
+
+- `alinhar-aceite.md` — Alinhar: falta o aceite da pessoa
+- `alinhar.md` — Alinhar: o que a peça vai ser
 
 ## docs/modelar/contratos/
 
@@ -3481,6 +3486,7 @@
 - `snapshot-universo-autoria.js` — snapshot-universo-autoria.js — leitura consistente do universo de autoria.
 - `solido-do-esboco.js` — solido-do-esboco.js — o sólido exato de uma forma do esboço, em milímetro, como volume que a Manifold subtrai e interseta.
 - `solido-do-esboco.test.js` — solido-do-esboco.test.js — o sólido exato de uma forma do esboço, a partir de formas escritas à mão no formato de `formasResolvidas`. Cada caso tem o volume …
+- `tecnicas-de-parte.js` — tecnicas-de-parte.js — os nomes de técnica que o campo `tecnicas` de uma parte do PLANO aceita.
 - `texto-do-manual.test.mjs` — O campo `manual` da montagem v5 é só texto opcional (nome de exibição e instrução por etapa).
 - `topologia-da-malha.js` — topologia-da-malha.js — extrudar, duplicar, apagar e criar face.
 - `topologia-da-malha.test.js` — topologia-da-malha.test.js — as operações que mudam a malha, medidas na peça de prova: quantas faces e vértices nascem, quem some, e o que fica no lugar. A p…
@@ -3773,6 +3779,12 @@
 - `catalogo-extensoes.test.mjs` — catalogo-extensoes.test.mjs — o catálogo gerado traz as cinco extensões de procedural/extensoes/, marcadas como extensão e com a ligação, e o schema do catál…
 - `gerar-catalogo-capacidades.mjs` — Gera projeções publicáveis. O motor permanece puro; somente esta borda lê e escreve disco.
 
+## tools/cerebro/
+
+- `abrir.mjs` — abrir.mjs — a porta única do Cérebro: o material que a ficha do lugar cita pelo nome em "O que existe e não veio".
+- `lugar.mjs` — lugar.mjs — em que lugar do mapa do Cérebro a peça está, e a ficha desse lugar.
+- `lugar.test.mjs` — A ferramenta do lugar: cada regra do mapa casa na fixture mínima dela e na ordem, as peças reais caem onde os fatos gravados dizem, a mesma pasta dá a mesma …
+
 ## tools/ci/
 
 - `geradores-sem-pacote.test.mjs` — geradores-sem-pacote.test.mjs — cada gerador que o passo "Juntar à main" do CI roda (`GERADORES_DO_REPOSITORIO` em juntar-a-main.sh) carrega sem `node_module…
@@ -3893,6 +3905,103 @@
 
 - `gabinete-de-chapa.mjs` — gabinete-de-chapa.mjs — o gabinete de chapa da fatia 3 do plano de casca, chapa e gabinete, com os cantos abertos do alívio, como sai da dobradeira (sem a so…
 - `gabinete-de-chapa.test.mjs` — gabinete-de-chapa.test.mjs — o gabinete de chapa: a base e a tampa saem cada uma num pedaço só, e a tampa só encosta na base, com as abas por fora das da bas…
+
+## tools/fixtures/cerebro-lugar/procedural/pecas/partes-com-foco/
+
+- `ALINHAMENTO.md` — Peça de prova
+
+## tools/fixtures/cerebro-lugar/procedural/pecas/partes-com-foco/partes/avulsa/
+
+- `receita.js` — Fixture da regra do lugar (tools/cerebro/lugar.test.mjs): só o PLANO conta, e ler os passos é erro.
+
+## tools/fixtures/cerebro-lugar/procedural/pecas/partes-com-foco/partes/base/
+
+- `receita.js` — Fixture da regra do lugar (tools/cerebro/lugar.test.mjs): só o PLANO conta, e ler os passos é erro.
+
+## tools/fixtures/cerebro-lugar/procedural/pecas/partes-com-foco/partes/coluna/
+
+- `receita.js` — Fixture da regra do lugar (tools/cerebro/lugar.test.mjs): só o PLANO conta, e ler os passos é erro.
+
+## tools/fixtures/cerebro-lugar/procedural/pecas/regra-01/
+
+- `ALINHAMENTO.md` — Peça de prova
+- `receita.js` — Fixture da regra do lugar (tools/cerebro/lugar.test.mjs): só o PLANO conta, e ler os passos é erro.
+
+## tools/fixtures/cerebro-lugar/procedural/pecas/regra-02/
+
+- `ALINHAMENTO.md` — Peça de prova
+- `receita.js` — Fixture da regra do lugar (tools/cerebro/lugar.test.mjs): só o PLANO conta, e ler os passos é erro.
+
+## tools/fixtures/cerebro-lugar/procedural/pecas/regra-03/
+
+- `ALINHAMENTO.md` — Peça de prova
+- `receita.js` — Fixture da regra do lugar (tools/cerebro/lugar.test.mjs): só o PLANO conta, e ler os passos é erro.
+
+## tools/fixtures/cerebro-lugar/procedural/pecas/regra-04/
+
+- `ALINHAMENTO.md` — Peça de prova
+- `receita.js` — Fixture da regra do lugar (tools/cerebro/lugar.test.mjs): só o PLANO conta, e ler os passos é erro.
+
+## tools/fixtures/cerebro-lugar/procedural/pecas/regra-05/
+
+- `ALINHAMENTO.md` — Peça de prova
+- `receita.js` — Fixture da regra do lugar (tools/cerebro/lugar.test.mjs): só o PLANO conta, e ler os passos é erro.
+
+## tools/fixtures/cerebro-lugar/procedural/pecas/regra-06/
+
+- `ALINHAMENTO.md` — Peça de prova
+- `receita.js` — Fixture da regra do lugar (tools/cerebro/lugar.test.mjs): só o PLANO conta, e ler os passos é erro.
+
+## tools/fixtures/cerebro-lugar/procedural/pecas/regra-07/
+
+- `ALINHAMENTO.md` — Peça de prova
+- `receita.js` — Fixture da regra do lugar (tools/cerebro/lugar.test.mjs): só o PLANO conta, e ler os passos é erro.
+
+## tools/fixtures/cerebro-lugar/procedural/pecas/regra-08/
+
+- `ALINHAMENTO.md` — Peça de prova
+- `receita.js` — Fixture da regra do lugar (tools/cerebro/lugar.test.mjs): só o PLANO conta, e ler os passos é erro.
+
+## tools/fixtures/cerebro-lugar/procedural/pecas/regra-09/
+
+- `ALINHAMENTO.md` — Peça de prova
+- `receita.js` — Fixture da regra do lugar (tools/cerebro/lugar.test.mjs): só o PLANO conta, e ler os passos é erro.
+
+## tools/fixtures/cerebro-lugar/procedural/pecas/regra-10/
+
+- `ALINHAMENTO.md` — Peça de prova
+- `receita.js` — Fixture da regra do lugar (tools/cerebro/lugar.test.mjs): só o PLANO conta, e ler os passos é erro.
+
+## tools/fixtures/cerebro-lugar/procedural/pecas/regra-11/
+
+- `ALINHAMENTO.md` — Peça de prova
+
+## tools/fixtures/cerebro-lugar/procedural/pecas/regra-11/partes/avulsa/
+
+- `receita.js` — Fixture da regra do lugar (tools/cerebro/lugar.test.mjs): só o PLANO conta, e ler os passos é erro.
+
+## tools/fixtures/cerebro-lugar/procedural/pecas/regra-11/partes/base/
+
+- `receita.js` — Fixture da regra do lugar (tools/cerebro/lugar.test.mjs): só o PLANO conta, e ler os passos é erro.
+
+## tools/fixtures/cerebro-lugar/procedural/pecas/regra-11/partes/coluna/
+
+- `receita.js` — Fixture da regra do lugar (tools/cerebro/lugar.test.mjs): só o PLANO conta, e ler os passos é erro.
+
+## tools/fixtures/cerebro-lugar/procedural/pecas/regra-12/
+
+- `ALINHAMENTO.md` — Peça de prova
+- `receita.js` — Fixture da regra do lugar (tools/cerebro/lugar.test.mjs): só o PLANO conta, e ler os passos é erro.
+
+## tools/fixtures/cerebro-lugar/procedural/pecas/regra-13/
+
+- `ALINHAMENTO.md` — Peça de prova
+- `receita.js` — Fixture da regra do lugar (tools/cerebro/lugar.test.mjs): só o PLANO conta, e ler os passos é erro.
+
+## tools/fixtures/cerebro-lugar/procedural/pecas/sem-regra/
+
+- `ALINHAMENTO.md` — Peça de prova
+- `receita.js` — Fixture da regra do lugar (tools/cerebro/lugar.test.mjs): só o PLANO conta, e ler os passos é erro.
 
 ## tools/fixtures/coerencia-pela-receita/
 

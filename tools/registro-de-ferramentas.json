@@ -11,6 +11,8 @@
     {"arquivo":"tools/blender/imagens.py","comandos":[],"faz":"Desenha a grade em milímetro nas vistas ortográficas e monta a folha da régua do Blender.","tipo":"interna"},
     {"arquivo":"tools/blender/oraculo-subdivisao.mjs","comandos":[],"faz":"Gera a fixtura do oráculo da subdivisão com o modificador Subdivision Surface do Blender.","tipo":"uso","aparece":["docs/modelar/blender/REGUA-E-PACOTE-CEGO.md","docs/modelar/blender/USOS-E-LIMITES.md"]},
     {"arquivo":"tools/catalogo/gerar-catalogo-capacidades.mjs","comandos":["catalogo:check","catalogo:gerar"],"faz":"Gera e confere o catálogo das operações do núcleo, com schema, exemplo e limites, em docs/modelar/gerado/.","tipo":"gate"},
+    {"arquivo":"tools/cerebro/abrir.mjs","comandos":["abrir"],"faz":"A porta única do Cérebro: o material que a ficha do lugar cita pelo nome em \"O que existe e não veio\".","tipo":"uso","aparece":[]},
+    {"arquivo":"tools/cerebro/lugar.mjs","comandos":["lugar"],"faz":"Em que lugar do mapa do Cérebro a peça está, e a ficha desse lugar.","tipo":"uso","aparece":[]},
     {"arquivo":"tools/ci/juntar-a-main.sh","comandos":[],"faz":"Junta o ramo enviado à main no CI, depois de tudo verde, e tenta de novo quando a main anda.","tipo":"gate","gatePor":"o passo Juntar à main do CI"},
     {"arquivo":"tools/gates.mjs","comandos":["gates"],"faz":"Roda a bateria de gates, os baratos primeiro e em paralelo, e relata todos em vez de parar no primeiro.","tipo":"gate","gatePor":"é a própria bateria"},
     {"arquivo":"tools/gates/argumentos-essenciais.mjs","comandos":["essenciais:check"],"faz":"Confere que toda operação do núcleo diz quais argumentos são essenciais, e que a recusa existe.","tipo":"gate"},

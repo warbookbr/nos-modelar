@@ -1,0 +1,41 @@
+{
+  "formato": "mecanifica.rodada-de-modelagem",
+  "versao": 1,
+  "peca": "regra-06",
+  "numero": 1,
+  "registradaEm": "2026-12-21T10:00:00.000Z",
+  "medidas": {
+    "passou": true,
+    "relatorio": "prova"
+  },
+  "partes": [
+    {
+      "nome": "base",
+      "confere": true,
+      "observacao": ""
+    },
+    {
+      "nome": "coluna",
+      "confere": true,
+      "observacao": ""
+    }
+  ],
+  "receita": {
+    "sha256": "sha256:b75608c9243f01f437d77be34ba203c9c666d06c5c212bd1693bd95325fdb187",
+    "fontes": "sha256:b75608c9243f01f437d77be34ba203c9c666d06c5c212bd1693bd95325fdb187",
+    "diferenca": {
+      "primeira": true,
+      "removidas": 0,
+      "acrescentadas": 0,
+      "linhas": []
+    }
+  },
+  "veredito": {
+    "formato": "mecanifica.veredito-de-forma",
+    "versao": 1,
+    "alvo": "referencias/alvo.md",
+    "nota": 9,
+    "defeitos": [],
+    "observacao": "prova"
+  }
+}
