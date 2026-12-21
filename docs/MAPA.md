@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2884 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2891 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -916,6 +916,14 @@
 
 - `alinhar-aceite.md` — Alinhar: falta o aceite da pessoa
 - `alinhar.md` — Alinhar: o que a peça vai ser
+- `modelar-parte-conduzir.md` — Modelar a parte: a ficha de quem conduz
+- `modelar-parte.md` — Modelar a parte: a ficha do modelador
+
+## docs/modelar/cerebro/tecnicas/
+
+- `acabamento.md` — Técnica: `acabamento`
+- `intersecao-pelas-vistas.md` — Técnica: `intersecao-pelas-vistas`
+- `revolucao.md` — Técnica: `revolucao`
 
 ## docs/modelar/contratos/
 
@@ -3787,6 +3795,8 @@
 - `alinhamento.mjs` — alinhamento.mjs — grava o aceite da pessoa ao alinhamento, ou a delegação dela, na seção "Aceite" do ALINHAMENTO.md.
 - `lugar.mjs` — lugar.mjs — em que lugar do mapa do Cérebro a peça está, e a ficha desse lugar.
 - `lugar.test.mjs` — A ferramenta do lugar: cada regra do mapa casa na peça montada para ela e na ordem, os casos de fronteira caem num lugar só, a mesma pasta dá a mesma ficha, …
+- `tecnicas.mjs` — tecnicas.mjs — a folha de cada técnica, o guia de hoje da que ainda não tem folha, e o que a ficha de `modelar-parte` junta no fim.
+- `tecnicas.test.mjs` — As folhas de técnica: o trecho de cada uma roda e fecha, e o que ela cita existe. A folha nova entra sozinha neste teste. --- defeito: trecho de folha que de…
 
 ## tools/ci/
 

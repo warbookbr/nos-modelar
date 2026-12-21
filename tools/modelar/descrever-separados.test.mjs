@@ -34,4 +34,17 @@ describe('separados no descrever', () => {
     expect(r.ok).toBe(false);
     expect(r.stderr).toMatch(/a ↔ b: se tocam, folga pedida 3\.00 mm/);
   });
+
+  it('o par que cita parte prometida e ainda sem passo não interrompe a medida dos outros, e a peça segue reprovada pela ausência', async () => {
+    const parte = (nome) => ({ nome, forma: 'cubo reto de prova', tecnica: 'cubo apoiado no chão' });
+    const r = await descrever({
+      ...receita(2, 3),
+      PLANO: { objeto: 'três cubos de prova', referencias: ['alvo.md'], escala: { medida: 'lado', milimetros: 10 }, partes: ['a', 'b', 'c'].map(parte), criteriosDeReprovacao: ['um cubo encosta no outro'] },
+      contatos: [{ par: ['b', 'c'], motivo: 'c nasce em b' }],
+    });
+    expect(r.ok).toBe(false);
+    expect(r.stderr).toMatch(/1 PARTE\(S\) PROMETIDA\(S\) E NÃO ENTREGUE\(S\)/);
+    expect(r.stderr).not.toMatch(/NÃO CONSEGUI MEDIR OS CONTATOS/);
+    expect(r.stderr).toMatch(/a ↔ b: distância medida 2\.00 mm/);
+  });
 });

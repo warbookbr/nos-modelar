@@ -73,7 +73,9 @@ Parar e levar à pessoa se uma etapa não puder ser lida só dos fatos gravados 
 
 Fatia 1, 2026-12-21: o [mapa](../cerebro/README.md), com as dez etapas e as técnicas, aprovado pela pessoa ("Aprovado", por: brigsd, 2026-12-21), passou pela reflexão crítica nas quatro peças de exemplo e foi corrigido: a regra do lugar ganhou a peça sem rodada, as paradas, a peça feita de partes e os fatos nomeados de cada regra. Os achados estão no [banco de provas](../banco-de-provas/cerebro-por-etapa-2026-12-21/README.md). A reflexão trouxe três técnicas à lista, `embutido-rente`, `arranjo` e `subdivisao`, aprovadas pela pessoa: "sim, pode acrescentar as três e prosseguir" (por: brigsd, 2026-12-21).
 
-Fatia 2, 2026-12-21: `npm run lugar`, a porta `npm run abrir`, a ficha de `alinhar` nas duas versões e `npm run alinhamento`, que grava o aceite. Quem não escreveu a ficha a percorreu com dois objetos simulados, e as treze regras do mapa foram reescritas pelos achados. Falta a pessoa aprovar a ficha por leitura.
+Fatia 2, 2026-12-21: `npm run lugar`, a porta `npm run abrir`, a ficha de `alinhar` nas duas versões e `npm run alinhamento`, que grava o aceite. Quem não escreveu a ficha a percorreu com dois objetos simulados, e as treze regras do mapa foram reescritas pelos achados. A pessoa aprovou as duas versões da ficha.
+
+Fatia 3, primeira metade, 2026-12-21: a ficha de `modelar-parte` para o modelador e para quem conduz, a junção com a folha da técnica e as folhas de `revolucao`, `intersecao-pelas-vistas` e `acabamento`. Faltam as outras oito folhas, a reflexão de quem não escreveu estes nós e a aprovação da pessoa.
 
 ## Fechamento
 

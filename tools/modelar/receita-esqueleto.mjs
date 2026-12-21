@@ -2,7 +2,7 @@
 /* receita-esqueleto.mjs — o esqueleto da receita de uma peça que ainda vai ser alinhada.
  *
  * `npm run receita:esqueleto -- <peça>` cria `procedural/pecas/<peça>/receita.js` com `PLANO` (objeto, referencias, escala, partes e
- * criteriosDeReprovacao), `contatos: []`, `TABELA = {}` e nenhum passo. O alinhamento escreve o combinado direto no `PLANO`. Os campos
+ * criteriosDeReprovacao), `contatos: []`, `TABELA = {}` e a cadeia `derivar`, `gerarPassos` e `PASSOS`, que a guarda do acervo cobra, sem nenhum passo. O alinhamento escreve o combinado direto no `PLANO`. Os campos
  * saem vazios, e o normalizador do `PLANO` recusa a receita até todos estarem preenchidos: `--objeto`, `--escala` e `--partes` só
  * adiantam o que a pessoa já disse, e a parte nasce com forma e técnica vazias, que a recusa também cobra.
  *
@@ -58,6 +58,20 @@ export const PLANO = {
   criteriosDeReprovacao: [],
 };
 
+/* A receita fala em milímetro; só \`m()\` leva ao metro da malha. */
+const m = (mm) => mm / 1000;
+
+/** As posições e os comprimentos que dependem de mais de uma medida, ainda em milímetro. */
+export function derivar(T = TABELA) {
+  return {};
+}
+
+/** Os passos, com todo número vindo de T ou de D, passado por \`m()\`. */
+export function gerarPassos(T = TABELA) {
+  const D = derivar(T);
+  return [];
+}
+
 const receita = {
   meta: { nome: ${literal(peca)}, desc: '' },
   PARAMS: TABELA,
@@ -65,7 +79,7 @@ const receita = {
   /* A PREENCHER: onde fica a origem. O acervo inteiro usa y para cima, e \`guarda:referencial\` cobra a declaração já sem passo. */
   TOPO: { origem: 'a preencher no alinhamento; y para cima' },
   contatos: CONTATOS,
-  PASSOS: [],
+  get PASSOS() { return gerarPassos(this.PARAMS); },
 };
 
 export default receita;

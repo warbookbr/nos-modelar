@@ -95,3 +95,18 @@ Casos que as regras resolvem de um jeito discutível, com a recomendação:
 - Com `sem-rodada.json` válido, uma decisão `muda` ou `pausa` posterior é ignorada. Recomenda-se que a decisão mais nova valha.
 - O resumo do laço e o dossiê imprimem a decisão da pessoa sem o efeito dela; entra na fatia 4, com a ficha de `decidir`.
 - A decisão `muda` gravada para a rodada vence um aceite da instância feito depois dela, até ser trocada com `--substituir`.
+
+## A ficha de modelar uma parte e as três primeiras folhas, 2026-12-21
+
+Quem escreveu a ficha a percorreu numa caneca com alça simulada, já apagada: o corpo por `revolucao`, com a borda arredondada no perfil, e a alça por `perfil-varrido`, que ainda não tem folha. A reflexão de quem não a escreveu ainda falta. As duas partes chegaram à medida aprovada, o corpo na primeira tentativa e a alça na quarta.
+
+| Achado | O que se fez |
+| --- | --- |
+| com uma parte ainda sem passo, a medida parava no primeiro contato que a citava, e a parte recém-feita ficava sem medida | o `descrever` mede o resto e segue reprovando pela parte que falta |
+| a receita criada pelo esqueleto não tinha a cadeia que a guarda do acervo cobra | o esqueleto nasce com `m`, `derivar`, `gerarPassos` e `PASSOS` |
+| `solidoPelasVistas` tinha ficha no código e o `capacidade` não a achava | nada no comando, que cobra uma linha a mais no cabeçalho do núcleo; a folha de `intersecao-pelas-vistas` a ensina |
+| a receita mudada leva a `criticar`, e as outras partes com defeito perdiam a ficha | `--parte`, e a ficha manda corrigir todas as citadas na mesma volta |
+| a alça falhou três vezes no `loft`: `contorno` sem `lados`, polo na mesma posição da seção e a seção girada, com 12 mm onde o combinado era 8 | as três primeiras linhas de erro da folha de `perfil-varrido`; a seção girada passou em todas as medidas e só a caixa da parte a mostrou |
+| `guarda:referencial -- --ajuda` ignora a opção e mede o acervo inteiro | nada; a ficha não cita o comando |
+
+O mapa e as regras divergem na saída desta etapa. O mapa pede "a parte com geometria e o pacote da rodada gerado", e as regras leem só o passo que dá nome à parte e a receita diferente da última rodada. O pacote não é versionado e nenhuma regra pode lê-lo, e a parte cujo passo falha já conta como feita. Recomenda-se que o mapa diga "todas as partes com passo na receita e a receita diferente da última rodada", com o pacote como entrega ao crítico, que a ficha de `criticar` gera de novo quando faltar e só depois de a medida passar. O mapa segue como a pessoa o aprovou.
