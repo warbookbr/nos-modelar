@@ -12,6 +12,7 @@
  * O nome sem pasta não é lugar: é recusado com os nomes parecidos, e com `--nova` responde pela regra 2.
  *
  * Em `modelar-parte`, a ficha do modelador termina com a folha de cada técnica da parte em foco, e `--parte` a pede para outra parte da mesma receita.
+ * `--parte` também a traz em `criticar`, enquanto a receita de hoje não tem rodada: a medida pode reprovar uma parte que já tem passo.
  *
  * Uso: npm run lugar -- <peça> [--nova] [--papel=<papel>] [--parte=<parte>] [--json] [--ajuda] */
 import { createHash } from 'node:crypto';
@@ -168,6 +169,13 @@ const decisaoDaPessoa = (u, f) => u.decisoes.find((d) => d.rodada === u.ultima?.
 const semRodadaPorDecisao = (u) => Boolean(u.declaracao?.valida);
 const ausentesDaRodada = (u) => { const entregues = new Set((u.ultima.partes ?? []).map((p) => p.nome)); return u.ordem.filter((nome) => !entregues.has(nome)); };
 const defeitosDaParte = (u, parte) => (u.ultima?.veredito?.defeitos ?? []).filter((d) => d.parte === parte);
+/* As partes que a medida reprovada diz prometidas no PLANO e sem face, no texto que o `descrever` escreve. */
+function semGeometria(u) {
+  if (u.ultima.medidas.passou) return [];
+  const nomes = /PROMETIDA\(S\) E NÃO ENTREGUE\(S\)\s*O plano de modelagem declara: ([^\n]+)\./.exec(u.ultima.medidas.relatorio ?? '')?.[1].split(', ') ?? [];
+  return u.ordem.filter((nome) => nomes.includes(nome));
+}
+const naoConfere = (u) => (u.ultima?.partes ?? []).filter((p) => p.confere === false);
 const cita = (nomes) => nomes.map((n) => `\`${n}\``).join(', ');
 
 function contradicao(f) {
@@ -251,8 +259,8 @@ function esperaDecisao(u, f) {
   return acao === 'parar-limite' || acao === 'parar-sem-convergencia' ? naUnidade('decidir', u, `a decisão da pessoa sobre a parada do laço (${motivo}), gravada por ${comando}`) : null;
 }
 
-/* As partes que a rodada de hoje manda mudar: as da decisão da pessoa ou, sem ela, as dos defeitos e as ausentes. */
-const partesCitadas = (u, f) => { const d = decisaoDaPessoa(u, f); return d ? d.partes ?? [] : [...(u.ultima.veredito?.defeitos ?? []).map((x) => x.parte), ...ausentesDaRodada(u)]; };
+/* As partes que a rodada de hoje manda mudar: as da decisão da pessoa ou, sem ela, as dos defeitos, as que não chegaram à peça e as que quem modelou marcou como fora do PLANO. */
+const partesCitadas = (u, f) => { const d = decisaoDaPessoa(u, f); return d ? d.partes ?? [] : [...(u.ultima.veredito?.defeitos ?? []).map((x) => x.parte), ...ausentesDaRodada(u), ...semGeometria(u), ...naoConfere(u).map((x) => x.nome)]; };
 
 function pedeCorrecao(u, f) {
   if (semRodadaPorDecisao(u)) return null;
@@ -267,10 +275,14 @@ function pedeCorrecao(u, f) {
 function faltaNaRodada(u, f, parte) {
   const { numero, medidas, veredito } = u.ultima;
   const decisao = decisaoDaPessoa(u, f);
+  if (decisao?.partes && parte && !decisao.partes.includes(parte)) return `nada nesta parte: na rodada ${numero} a pessoa pediu mudança em ${cita(decisao.partes)}`;
   if (decisao) return `a mudança que a pessoa pediu na rodada ${numero}: ${decisao.decisao}`;
   const defeitos = defeitosDaParte(u, parte).length;
   if (defeitos) return `a correção de ${defeitos} defeito(s) que a rodada ${numero} aponta na parte`;
   if (ausentesDaRodada(u).includes(parte)) return `a parte nas partes da rodada ${numero}, a última`;
+  if (semGeometria(u).includes(parte)) return `a geometria da parte, que a medida da rodada ${numero} não achou`;
+  const aberta = naoConfere(u).find((p) => p.nome === parte);
+  if (aberta) return `o que quem modelou deixou aberto na rodada ${numero}: ${emUmaLinha(aberta.observacao)}`;
   return medidas.passou ? `a nota mínima na rodada ${numero}: o crítico deu ${veredito.nota}${veredito.defeitos.length ? '' : ' e não apontou defeito'}` : `a medida que a rodada ${numero} reprovou`;
 }
 
@@ -368,15 +380,30 @@ function tabelaDoAlinhamento(f, titulo) {
   return linhas.slice(inicio + 1, fim < 0 ? undefined : fim).filter((l) => /^\s*\|.*\|\s*$/.test(l));
 }
 
-/* Por que a peça está em `modelar-parte`: a parte sem passo, as palavras da pessoa, os defeitos, a medida reprovada ou a nota. */
-function motivoDeModelar(f, lugar, u) {
-  if (lugar.regra === 7) return [`o que trouxe aqui: falta ${lugar.falta}`];
-  const linhas = [`o que trouxe aqui: falta ${lugar.falta}`];
-  if (!decisaoDaPessoa(u, f)) {
-    const defeitos = lugar.parte ? defeitosDaParte(u, lugar.parte) : [];
-    linhas.push(...defeitos.map((d, i) => `defeito ${i + 1}: \`${d.tipo}\` ${d.sentido} em ${d.onde}; o que se vê: ${d.evidencia}`));
-    if (!u.ultima.medidas.passou) linhas.push(`relatório da medida reprovada: ${emUmaLinha(u.ultima.medidas.relatorio)}`);
-  }
+/* O relatório da medida sem os blocos de aviso, que não reprovam e se leem como causa. O cabeçalho de quem reprovou fica. */
+export function semAvisos(relatorio) {
+  const blocos = String(relatorio).split(/\n[ \t]*(?=\n)/).map((b) => b.split('\n').filter((l) => l.trim())).filter((b) => b.length);
+  const fica = blocos.flatMap((linhas) => {
+    const inicio = /reprovou '[^']*':$/.test(linhas[0]) ? 1 : 0;
+    const aviso = /^\s*(AVISO: |\d+ AVISO\(S\) )/.test(linhas[inicio] ?? '') || linhas.some((l) => /^\s*\(aviso: .*não reprova\)$/.test(l));
+    return aviso ? linhas.slice(0, inicio) : linhas;
+  });
+  return fica.some((l) => !/reprovou '[^']*':$/.test(l)) ? fica.join('\n') : relatorio;
+}
+
+/* Por que a ficha veio: a parte sem passo, as palavras da pessoa, os defeitos, a medida reprovada, a nota, ou a peça já em `criticar`. */
+function motivoDeModelar(f, lugar, u, papel) {
+  const linhas = [`o que trouxe aqui: ${lugar.lugar === 'criticar' ? `a peça está em \`criticar\`, onde falta ${lugar.falta}; esta ficha veio por \`--parte\`, para o que a medida da receita de hoje reprovar nesta parte`
+    : lugar.falta.startsWith('nada ') ? lugar.falta : `falta ${lugar.falta}`}`];
+  if (lugar.regra === 7 || !u.ultima) return linhas;
+  const antiga = lugar.lugar === 'criticar';
+  const daRodada = antiga ? `na rodada ${u.ultima.numero}, de antes da receita de hoje, ` : '';
+  const decisao = decisaoDaPessoa(u, f);
+  /* o defeito que a pessoa não mandou corrigir: quem conduz vê os da peça toda, porque a decisão os tira do foco */
+  const defeitos = (u.ultima.veredito?.defeitos ?? []).filter((d) => d.parte === lugar.parte || (decisao && papel === 'quem-conduz'));
+  linhas.push(...defeitos.map((d, i) => `${daRodada}defeito ${i + 1}${decisao ? ` em \`${d.parte}\`, apontado pelo crítico, sem ordem da pessoa` : ''}: \`${d.tipo}\` ${d.sentido} em ${d.onde}; o que se vê: ${d.evidencia}${decisao ? `. ${papel === 'modelador' ? 'Não corrija; devolva em `atrito`' : 'Não o despache; pergunte à pessoa'}` : ''}`));
+  if (!decisao && !antiga && !u.ultima.medidas.passou) linhas.push(`relatório da medida reprovada: ${emUmaLinha(semAvisos(u.ultima.medidas.relatorio))}`);
+  if (!decisao && !antiga) linhas.push(...naoConfere(u).filter((p) => !lugar.parte || p.nome === lugar.parte || papel === 'quem-conduz').map((p) => `quem modelou diz que \`${p.nome}\` não confere: ${emUmaLinha(p.observacao)}`));
   if (u.ultima.notaDePassagem) linhas.push(`nota de quem modelou a rodada ${u.ultima.numero}: ${emUmaLinha(u.ultima.notaDePassagem)}`);
   return linhas;
 }
@@ -390,13 +417,13 @@ function outrasPartes(f, lugar, u) {
 }
 const comandoDaFicha = (f, parte) => `npm run lugar -- ${f.peca} --papel=modelador${parte ? ` --parte=${parte}` : ''}`;
 
-/* Os pares de uma lista que envolvem a parte, com o estado da outra: a pronta leva a origem, para a receita citá-la. */
+/* Os pares de uma lista que envolvem a parte, com o estado da outra: a que tem passo leva a origem, para a receita citá-la. */
 function vizinhas(u, lista, parte, texto) {
   return lista.filter((c) => c?.par?.includes(parte)).map((c) => {
     const outra = c.par.find((n) => n !== parte);
     const passo = u.passoDaParte(outra);
     const sel = passo?.sel ? JSON.stringify(passo.sel) : '';
-    return texto(outra, passo ? `pronta${sel && sel.length <= 200 ? `, \`sel: ${sel}\`` : ''}` : 'ainda sem passo', c);
+    return texto(outra, passo ? `com passo${sel && sel.length <= 200 ? `, \`sel: ${sel}\`` : ''}` : 'ainda sem passo', c);
   });
 }
 
@@ -406,7 +433,7 @@ function estadoDeModelar(f, lugar, papel) {
   const linhas = [
     `peça: \`${f.peca}\`; foco: \`${lugar.foco}\`, ${lugar.parte ? `parte \`${lugar.parte}\`` : 'a peça inteira'}`,
     `receita: \`${caminhoDaReceita(f, u)}\``,
-    ...motivoDeModelar(f, lugar, u),
+    ...motivoDeModelar(f, lugar, u, papel),
   ];
   const outras = outrasPartes(f, lugar, u);
   if (outras.length) linhas.push(`${lugar.parte ? 'outras partes citadas, a corrigir na mesma volta' : 'nenhuma parte foi citada; a ficha de cada uma'}: ${outras.map((o) => `\`${o.nome}\` (\`${o.comando}\`)`).join(', ')}`);
@@ -438,17 +465,28 @@ const caminhoDaReceita = (f, u) => relative(f.raiz, u.receita).split(sep).join('
 function despachoDoModelador(f, lugar) {
   const u = f.unidades.find((x) => x.ref === lugar.foco);
   const partes = [lugar.parte, ...outrasPartes(f, lugar, u).map((o) => o.nome)].filter(Boolean);
-  const comandos = lugar.parte && partes.length === 1 ? [comandoDaFicha(f, null)] : partes.map((nome) => comandoDaFicha(f, nome));
+  const comandos = lugar.parte && partes.length === 1 && !lugar.pedida ? [comandoDaFicha(f, null)] : partes.map((nome) => comandoDaFicha(f, nome));
   return `> Você é o modelador de \`${lugar.foco}\`. ${comandos.length > 1 ? 'Antes de mexer na receita, rode os comandos e guarde as fichas' : 'Rode o comando e siga a ficha'}: ${comandos.map((c) => `\`${c}\``).join(', ')}. Ela${comandos.length > 1 ? 's trazem' : ' traz'} tudo o que ${partes.length > 1 ? 'as partes precisam' : 'a parte precisa'}. Termine com o bloco \`json\` que a ficha pede.`;
 }
 
-/* `modelar-parte` de outra parte da mesma receita, pedida por `--parte`. */
-function comAParte(f, lugar, parte) {
-  if (lugar.lugar !== 'modelar-parte') throw new Error(`--parte só vale em modelar-parte, e a peça \`${f.peca}\` está em ${lugar.lugar}. Peça o lugar sem ela: \`npm run lugar -- ${f.peca}\`.`);
+/* Em `criticar`, a receita sem rodada de hoje ainda se mede e se corrige: os dois papéis de `modelar-parte` podem pedir a ficha por `--parte`. */
+function aceitaParte(f, lugar, papel) {
+  if (lugar.lugar !== 'criticar' || !FICHAS['modelar-parte'].papeis.includes(papel)) return false;
   const u = f.unidades.find((x) => x.ref === lugar.foco);
+  return !(u.ultima && u.igualADaRodada);
+}
+
+/* A ficha de `modelar-parte` de uma parte dada, pedida por `--parte`: em `modelar-parte`, a de outra parte da mesma receita; em `criticar`,
+   enquanto a receita de hoje não tem rodada, a de qualquer parte, e o lugar da primeira linha segue `criticar`. */
+function comAParte(f, lugar, parte, papel) {
+  const u = f.unidades.find((x) => x.ref === lugar.foco);
+  const semRodadaDeHoje = aceitaParte(f, lugar, papel);
+  if (lugar.lugar !== 'modelar-parte' && !semRodadaDeHoje) throw new Error(`--parte só vale em modelar-parte, ou em criticar enquanto a receita de hoje não tem rodada e para os papéis ${FICHAS['modelar-parte'].papeis.join(' e ')}; a peça \`${f.peca}\` está em ${lugar.lugar}. Peça o lugar sem ela: \`npm run lugar -- ${f.peca}\`.`);
   if (!u.ordem.includes(parte)) throw new Error(`--parte recebeu '${parte}'; esperada uma parte do PLANO de ${u.ref}: ${u.ordem.join(', ')}.`);
-  if (lugar.regra === 10) return { ...lugar, parte, falta: faltaNaRodada(u, f, parte) };
-  return { ...lugar, parte, falta: u.passoDaParte(parte) ? 'nada nesta parte: ela já tem passo na receita' : 'o passo que dá o nome à parte na receita' };
+  const pedido = { ...lugar, parte, pedida: true };
+  if (semRodadaDeHoje) return pedido;
+  if (lugar.regra === 10) return { ...pedido, falta: faltaNaRodada(u, f, parte) };
+  return { ...pedido, falta: u.passoDaParte(parte) ? 'nada nesta parte: ela já tem passo na receita' : 'o passo que dá o nome à parte na receita' };
 }
 
 /** As decisões da pessoa que valem para o foco, nas palavras gravadas; a substituída não entra. */
@@ -494,18 +532,20 @@ export async function lugarDaPeca(peca, { raiz = REPO, papel = 'quem-conduz', no
     throw new Error(`não há peça \`${peca}\`; ${parecidos.length ? `as de nome parecido são ${parecidos.join(', ')}` : 'nenhuma tem nome parecido'}. Para começar uma peça nova: \`npm run lugar -- ${peca} --nova\`.`);
   }
   if (fatos.existe && nova) throw new Error(`a peça \`${peca}\` já existe, e --nova é para o nome que ainda não tem pasta. Para saber onde ela está: \`npm run lugar -- ${peca}\`.`);
-  const lugar = parte === null ? lugarDosFatos(fatos) : comAParte(fatos, lugarDosFatos(fatos), parte);
-  const daEtapa = FICHAS[lugar.lugar];
+  const { pedida = false, ...lugar } = parte === null ? lugarDosFatos(fatos) : comAParte(fatos, lugarDosFatos(fatos), parte, papel);
+  const daEtapa = FICHAS[pedida ? 'modelar-parte' : lugar.lugar];
   let ficha = null;
   let semFicha = null;
   const roteiro = ROTEIRO_DO_LUGAR[lugar.lugar];
-  if (!daEtapa) semFicha = `a ficha de ${lugar.lugar} ainda não existe; o comando de hoje que serve é npm run comecar -- ${roteiro}`;
-  else if (!daEtapa.papeis.includes(papel)) {
+  if (!daEtapa) {
+    semFicha = `a ficha de ${lugar.lugar} ainda não existe; o comando de hoje que serve é npm run comecar -- ${roteiro}`;
+    if (aceitaParte(fatos, lugar, papel)) semFicha += `. Para medir a receita, corrigir o que a medida reprovar e gerar o pacote, a ficha é a de npm run lugar -- ${peca}${papel === 'modelador' ? ' --papel=modelador' : ''} --parte=<parte do PLANO>`;
+  } else if (!daEtapa.papeis.includes(papel)) {
     semFicha = `a etapa ${lugar.lugar} não serve o papel ${papel}; a ficha dela é de ${daEtapa.papeis.join(', ')}`;
     if (lugar.lugar === 'alinhar') semFicha += `. O agente despachado para propor o alinhamento a pede com npm run lugar -- ${peca}${nova ? ' --nova' : ''} --papel=quem-conduz e segue a seção "Sem a pessoa na rodada"`;
   } else {
     const arquivo = `${PASTA_DAS_FICHAS}/${FICHA_DA_REGRA[lugar.regra] ?? daEtapa.doPapel?.[papel] ?? daEtapa.arquivo}`;
-    ficha = { arquivo, texto: preenchida(readFileSync(join(REPO, arquivo), 'utf8'), fatos, lugar, papel) };
+    ficha = { arquivo, texto: preenchida(readFileSync(join(REPO, arquivo), 'utf8'), fatos, { ...lugar, pedida }, papel) };
   }
   return { formato: 'modelar.lugar', versao: 1, papel, ...lugar, roteiro, ficha, semFicha };
 }
@@ -513,14 +553,14 @@ export async function lugarDaPeca(peca, { raiz = REPO, papel = 'quem-conduz', no
 /* A ficha com as janelas preenchidas. Os nomes entram antes das janelas de texto, e a troca é por função, porque `$&` e `{{` nas palavras da
    pessoa não são padrão de troca. */
 function preenchida(modelo, fatos, lugar, papel) {
-  const deModelar = lugar.lugar === 'modelar-parte';
+  const deModelar = lugar.pedida || lugar.lugar === 'modelar-parte';
   const u = fatos.unidades.find((x) => x.ref === lugar.foco);
   const naReceita = u?.plano?.partes.find((p) => p.nome === lugar.parte);
   const janelas = {
     [JANELAS.estado]: () => (deModelar ? estadoDeModelar(fatos, lugar, papel) : estadoDoFoco(fatos, lugar)),
     [JANELAS.decisoes]: () => decisoesEmVigor(fatos, lugar),
     [JANELAS.despacho]: () => despachoDoModelador(fatos, lugar),
-    [JANELAS.folhas]: () => (naReceita ? folhasDaParte(naReceita) : 'A folha da técnica vem na ficha de cada parte, pelos comandos do estado acima.'),
+    [JANELAS.folhas]: () => (naReceita ? folhasDaParte(naReceita).replaceAll(JANELAS.foco, lugar.foco) : 'A folha da técnica vem na ficha de cada parte, pelos comandos do estado acima.'),
     [JANELAS.receita]: () => caminhoDaReceita(fatos, u),
     [JANELAS.peca]: () => fatos.peca,
     [JANELAS.foco]: () => lugar.foco,
@@ -537,7 +577,8 @@ fato que falta. Só lê os fatos gravados na pasta da peça; não mede nem grava
   <peça>     o nome da pasta em procedural/pecas/ (garrafa-de-vidro); a parte se lê pela peça dela
   --nova     a peça ainda não tem pasta: responde o lugar onde ela começa; sem isto, o nome sem pasta é recusado
   --papel    quem recebe a ficha: ${PAPEIS.join(', ')} (padrão quem-conduz)
-  --parte    em modelar-parte, a ficha de outra parte da mesma receita (corpo); sem isto, a primeira que falta
+  --parte    em modelar-parte, a ficha de outra parte da mesma receita (corpo); sem isto, a primeira que falta. Em criticar,
+             enquanto a receita de hoje não tem rodada, traz a ficha de modelar a parte
   --json     a mesma resposta em JSON
   --ajuda    este texto`;
 

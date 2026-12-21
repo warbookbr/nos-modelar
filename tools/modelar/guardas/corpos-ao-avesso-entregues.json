@@ -1,0 +1,16 @@
+{
+  "amortecedor-dianteiro": ["pratoSuperior"],
+  "bicicleta-urbana": ["rodaDianteira", "rodaTraseira"],
+  "caminhao-entrega": ["cuboFrenteEsq", "cuboTrasEsq"],
+  "caminhao-lixo": ["cuboFrenteEsq", "cuboTrasEsq"],
+  "carro-corrida": ["bracoFrenteEsq"],
+  "carro-esportivo-sedan": ["aroFrenteEsq", "aroTrasEsq", "painelTras"],
+  "carro-policia": ["aroFrenteEsq", "aroTrasEsq"],
+  "carro-quadrado/lataria": ["retrovisorDireito", "retrovisorEsquerdo", "rodas"],
+  "carro-taxi": ["aroFrenteEsq", "aroTrasEsq"],
+  "furgao": ["aroFrenteEsq", "aroTrasEsq", "rodaFrenteEsq", "rodaTrasEsq"],
+  "picape-compacta": ["cuboFrenteEsq", "cuboTrasEsq"],
+  "prato-fundo": ["prato"],
+  "radiador": ["bocais"],
+  "trator-pa": ["aroFrenteEsq", "aroTrasEsq", "cuboFrenteEsq", "cuboTrasEsq", "rodaFrenteEsq", "rodaTrasEsq"]
+}

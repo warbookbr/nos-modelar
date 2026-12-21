@@ -16,9 +16,12 @@ Você não modela. Aqui você despacha o modelador, mede o que ele devolve e ger
 2. Guarde a resposta dele num arquivo fora do repositório, porque o registro da rodada lê o bloco `json` do fim dela.
 3. Meça a receita e siga o que a medição disser:
    - Falta uma parte do `PLANO`: peça o lugar de novo. Ele traz a parte seguinte, e ela vai a outro modelador.
-   - Reprovou por outra causa: devolva ao mesmo modelador o relatório, sem opinião sua. Se depois de três voltas ainda reprovar, registre a rodada sem o crítico, e o lugar volta para cá com a medida reprovada no estado.
+   - Reprovou por outra causa: devolva ao mesmo modelador o relatório, sem opinião sua e sem os blocos de AVISO, que não reprovam. Se depois de três voltas ainda reprovar, registre a rodada sem o crítico, e o lugar volta para cá com a medida reprovada no estado.
    - Passou: gere o pacote da rodada.
-4. Atribua cada `atrito` que ele devolveu: ao modelador, ao `PLANO`, à ficha ou à ferramenta. O que a ficha ou a ferramenta podiam ter evitado se corrige nelas. `PLANO` errado volta à pessoa.
+4. Faça o commit da receita depois de medir. O modelador não faz commit.
+5. Atribua cada `atrito` que ele devolveu, ao modelador, ao `PLANO`, à ficha ou à ferramenta, e leve a atribuição à rodada por `--atrito="<texto>"` no comando de registro. O que a ficha ou a ferramenta podiam ter evitado se corrige nelas. `PLANO` errado volta à pessoa.
+
+Quando a última parte ganha passo, a peça já aparece em `criticar`, e a medida e o pacote ainda são daqui: `npm run lugar -- {{peca}} --parte=<nome>` traz esta ficha de novo.
 
 Quando a rodada ou a pessoa cita mais de uma parte, as correções vão todas na mesma volta, porque a receita mudada já leva a peça a `criticar`. Despache as partes citadas a um modelador só, com um comando de ficha por parte, pedidos antes de ele mexer na receita.
 
@@ -39,7 +42,7 @@ A rodada reprovada, pelo comando de registro. Não corrija a receita, nem um nú
 
 ## A saída
 
-Todas as partes com passo na receita e o pacote da rodada gerado. O lugar seguinte é `criticar`, onde o crítico recebe o `pedido.md` como está e a rodada é registrada com o veredito dele.
+Todas as partes com passo na receita e o pacote da rodada gerado. O lugar seguinte é `criticar`, onde o crítico recebe o `pedido.md` como está e a rodada é registrada com o veredito dele. Se a mudança que a pessoa pediu contraria uma medida combinada, leve isso a ela e atualize o `ALINHAMENTO.md` antes de despachar.
 
 ## O que existe e não veio
 

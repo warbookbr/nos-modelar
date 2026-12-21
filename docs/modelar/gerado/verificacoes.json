@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 851,
+  "verificacoes": 854,
   "gates": 46,
-  "testes": 805,
-  "completas": 70,
+  "testes": 808,
+  "completas": 73,
   "pendentes": 781,
   "gatesPendentes": 0
  },
@@ -5544,6 +5544,24 @@
    }
   },
   {
+   "id": "tools/cerebro/vistas-fidelidade.test",
+   "caminho": "tools/cerebro/vistas-fidelidade.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "vista mais alta ou mais estreita que as outras que a receita aceita e a ferramenta deixa de mostrar, ou receita sem `vistas` que passa calada",
+    "escopo": [
+     "tools/cerebro/vistas-fidelidade.mjs",
+     "docs/modelar/cerebro/tecnicas/intersecao-pelas-vistas.md"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "reflexão da folha intersecao-pelas-vistas, 2026-12-21",
+    "prova": "tools/cerebro/vistas-fidelidade.test.mjs, caso \"a frente mais alta que o lado aparece, e o semFace fica igual\""
+   }
+  },
+  {
    "id": "tools/ci/geradores-sem-pacote.test",
    "caminho": "tools/ci/geradores-sem-pacote.test.mjs",
    "tipo": "teste",
@@ -8289,6 +8307,23 @@
    }
   },
   {
+   "id": "tools/modelar/dobra-do-solido-facetado.test",
+   "caminho": "tools/modelar/dobra-do-solido-facetado.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "aviso de dobra em todo corpo de faces planas, que pede ao modelador um campo do PLANO que ele não pode gravar",
+    "escopo": [
+     "tools/modelar/descrever-peca.mjs"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "reflexão da folha intersecao-pelas-vistas, 2026-12-21",
+    "prova": "tools/modelar/dobra-do-solido-facetado.test.mjs, caso \"plantado: sem liso false o mesmo corpo volta a avisar\""
+   }
+  },
+  {
    "id": "tools/modelar/dobras-aceitas-reguas.test",
    "caminho": "tools/modelar/dobras-aceitas-reguas.test.mjs",
    "tipo": "teste",
@@ -10209,6 +10244,24 @@
     "camada": "lento",
     "segundos": 42.1,
     "origem": "8007be887 2026-11-18"
+   }
+  },
+  {
+   "id": "tools/modelar/reguas-de-malha/corpo-ao-avesso.test",
+   "caminho": "tools/modelar/reguas-de-malha/corpo-ao-avesso.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "sólido ao avesso que passa em toda a medição, ou oco fechado e casca aberta reprovados como avesso",
+    "escopo": [
+     "tools/modelar/reguas-de-malha/corpo-ao-avesso.mjs",
+     "tools/modelar/guardas/guarda-acervo.mjs"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "reflexão da ficha de modelar uma parte, 2026-12-21",
+    "prova": "tools/modelar/reguas-de-malha/corpo-ao-avesso.test.mjs, caso \"plantado: o perfil escrito descendo reprova, dizendo a parte\""
    }
   },
   {

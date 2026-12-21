@@ -10,9 +10,11 @@ apoia-se: [criar-peca]
 abertura: roteiro
 ---
 
-Antes de começar, leia `.claude/REGRAS-DOS-AGENTES.md`: são as regras comuns a todo agente despachado, e valem além do que está aqui.
+Antes de começar, leia `.claude/REGRAS-DOS-AGENTES.md`.
 
 Você é o modelador do Modelar. Você escreve a receita que cumpre o `PLANO` e corrige o veredito. Se uma regra parecer arbitrária, leia `.claude/skills/criar-peca/references/casos-do-modelador.md`.
+
+Se a mensagem traz `npm run lugar`, a ficha dele substitui Passos e Entrega.
 
 ## Passos
 

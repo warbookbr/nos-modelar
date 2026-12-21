@@ -110,3 +110,29 @@ Quem escreveu a ficha a percorreu numa caneca com alça simulada, já apagada: o
 | `guarda:referencial -- --ajuda` ignora a opção e mede o acervo inteiro | nada; a ficha não cita o comando |
 
 O mapa e as regras divergem na saída desta etapa. O mapa pede "a parte com geometria e o pacote da rodada gerado", e as regras leem só o passo que dá nome à parte e a receita diferente da última rodada. O pacote não é versionado e nenhuma regra pode lê-lo, e a parte cujo passo falha já conta como feita. Recomenda-se que o mapa diga "todas as partes com passo na receita e a receita diferente da última rodada", com o pacote como entrega ao crítico, que a ficha de `criticar` gera de novo quando faltar e só depois de a medida passar. O mapa segue como a pessoa o aprovou.
+
+## A reflexão da ficha de modelar e das três folhas, 2026-12-21
+
+Dois agentes que não escreveram os nós os percorreram, um com um puxador torneado (`modelar-parte`, `revolucao`, `acabamento`) e outro com uma saboneteira facetada (`intersecao-pelas-vistas`). Cada achado foi reproduzido antes da correção.
+
+| Achado | O que se fez |
+| --- | --- |
+| o perfil do `lathe` escrito descendo dá um sólido ao avesso que passava em toda a medição e nas imagens | a `guarda:acervo` reprova o corpo fechado de volume negativo e diz a parte; o oco fechado dentro da mesma parte passa. 14 peças do acervo já tinham partes assim, quase todas rodas espelhadas do lado esquerdo: nelas é aviso, pela lista `tools/modelar/guardas/corpos-ao-avesso-entregues.json`, que só encolhe |
+| o segundo `furoPassante` repetia o alias, e o furo que não atravessa passava na medida | a folha pede `nome` e `ids` por furo e `formas` com o número de furos |
+| `superficie` perdeu os três sentidos, e a vista de arame não tinha comando | voltaram à ficha |
+| o agente `modelador` recebia da definição dele outros passos e outra entrega | a definição diz que a ficha os substitui; o commit é de quem conduz |
+| a decisão `muda` escondia os defeitos do crítico e atribuía o pedido à parte errada | o defeito sem ordem da pessoa aparece com essa marca, e a outra parte responde "nada nesta parte" |
+| a ficha sumia quando a última parte ganhava passo | `--parte` a traz também em `criticar`, enquanto a receita de hoje não tem rodada; a primeira linha segue `criticar` |
+| o relatório reprovado começava pelos avisos e não dizia a parte | a janela tira os avisos, e a regra 10 cita a parte prometida sem geometria e a que quem modelou marcou como fora do `PLANO` |
+| a vizinha com passo quebrado saía como pronta | sai como "com passo" |
+| faltavam `espessura`, dois erros de concordância, o chanfro só de cima, `penetracaoMaxima`, a caixa em metro e os campos do `cubo` | entraram na ficha e nas folhas; `contatos` só se grava em `penetracaoMaxima` |
+| duas `extrusao` com os eixos da folha davam o corpo de cabeça para baixo | com duas vistas, a terceira é o retângulo que as envolve |
+| `semFace` não vê a vista mais alta ou mais estreita, e nenhuma ferramenta o mostrava | `npm run vistas:fidelidade`, que mede cada traço e não reprova |
+| a folha não dizia como entram a curva e as camadas, nem que a `vista:rapida` alisa as facetas | uma frase para cada |
+| o aviso de dobra saía em todo corpo desta técnica | não sai na `subdivisao` de `niveis: 0` com `liso: false` |
+
+Um ponto se reproduziu só em parte: a vista `lado` virada não aparece no desvio quando a planta é simétrica, porque o corpo virado cumpre os três desenhos. A folha diz que essa troca não é recusada, e quem a vê é a conferência das imagens.
+
+As duas peças foram refeitas só com as fichas, até o pacote da rodada, e apagadas.
+
+Pendente do aceite da pessoa, a saída de `modelar-parte` no mapa: "todas as partes do `PLANO` com passo na receita, e a receita diferente da última rodada. O passo escrito não prova geometria: `criticar` começa pela medida, e a receita que ela reprova volta a `modelar-parte` com a rodada registrada sem veredito". O pacote deixa a coluna do fato e fica como entrega, que o `vistas:critica` refaz. Com ela entra, na seção da ferramenta do lugar, a frase de `--parte` em `criticar`.

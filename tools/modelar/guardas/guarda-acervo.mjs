@@ -43,6 +43,7 @@ import { REGISTRO_DA_RECEITA, entradaDaReceita } from '../../../src/autoria/exec
 import { conferirContrapartes, conferirPortasNaForma, portasDeReferencia } from '../../../src/autoria/porta-confere-forma.js';
 import { limiteRelativo, medirFaceDegenerada } from '../reguas-de-malha/face-degenerada.mjs';
 import { medirTrianguloInvertido } from '../reguas-de-malha/triangulo-invertido.mjs';
+import { medirCorpoAoAvesso } from '../reguas-de-malha/corpo-ao-avesso.mjs';
 import { analisarTopologia } from '../../../procedural/nucleo/topologia.js';
 import { contornosSemOrigem } from './origem-dos-contornos.mjs';
 import { lerContatosDeclarados, lerSeparadosDeclarados } from '../../../src/autoria/contatos-da-peca.js';
@@ -249,6 +250,30 @@ export function motivoDeTrianguloInvertido(forma, opcoes = {}) {
     + '\n  O triângulo invertido desenha, na bancada e na exportação, um pedaço que não é da face. `triangularFace` (procedural/nucleo/triangulacao-face.js) é quem parte a face; o defeito é dela, e não da receita.';
 }
 
+/* As partes entregues ao avesso antes desta conferência, por peça: nelas o achado é aviso. A lista só encolhe: a parte consertada reprova até sair dela. */
+const LISTA_DO_AVESSO = 'tools/modelar/guardas/corpos-ao-avesso-entregues.json';
+const AVESSOS_ENTREGUES = JSON.parse(readFileSync(join(REPO, LISTA_DO_AVESSO), 'utf8'));
+
+function textoDoAvesso(corpos) {
+  const mm = (x) => String(Math.round(x * 10000) / 10).replace('.', ',');
+  return `${corpos.length} CORPO(S) AO AVESSO\n${corpos.slice(0, 8).map((c) => `  parte ${c.partes.join(', ')}: volume de ${(c.volumeM3 * 1e9).toFixed(0)} mm³ em ${c.faces} faces, com o centro em [${c.centro.map(mm).join('; ')}] mm`).join('\n')}`
+    + '\n  O corpo fecha com as faces para dentro. No `lathe`, escreva o perfil subindo por fora; na malha espelhada ou dada por pontos, inverta a ordem dos cantos das faces.';
+}
+
+/** O veredito do corpo fechado com as faces para dentro (volume negativo), que as imagens não mostram: `{ reprova, aviso }`, cada um texto ou null. */
+export function vereditoDoAvesso(peca, forma, entregues = AVESSOS_ENTREGUES) {
+  const daLista = Object.hasOwn(entregues, peca) ? entregues[peca] : [];
+  const avesso = medirCorpoAoAvesso(forma).avesso.map((c) => ({ ...c, partes: c.partes.map((p) => p ?? 'sem parte') }));
+  const conhecido = (c) => c.partes.every((p) => daLista.includes(p));
+  const [novos, antigos] = [avesso.filter((c) => !conhecido(c)), avesso.filter(conhecido)];
+  const consertadas = daLista.filter((p) => !avesso.some((c) => c.partes.includes(p)));
+  const motivos = [
+    ...(novos.length ? [textoDoAvesso(novos)] : []),
+    ...(consertadas.length ? [`PARTE JÁ CONSERTADA NA LISTA DO AVESSO\n  ${consertadas.join(', ')} de '${peca}' não tem mais corpo ao avesso; tire-a de ${LISTA_DO_AVESSO}.`] : []),
+  ];
+  return { reprova: motivos.join('\n') || null, aviso: antigos.length ? `${textoDoAvesso(antigos)}\n  Não reprova: a parte foi entregue assim antes desta conferência e está em ${LISTA_DO_AVESSO}.` : null };
+}
+
 /** O aviso quando a forma tem face de volta que se cruza (a gravata): nenhuma triangulação a parte certa, e o defeito é da operação que a gerou, ou null. */
 export function avisoDeFaceCruzada(forma) {
   const { cruzadas } = medirTrianguloInvertido(forma);
@@ -403,6 +428,8 @@ async function conferirPecaSemGuardar(peca, { cachePorPrefixo = false } = {}) {
   if (degenerada) reprovadas.push({ peca, motivo: degenerada });
   const invertido = motivoDeTrianguloInvertido(forma);
   if (invertido) reprovadas.push({ peca, motivo: invertido });
+  const avesso = vereditoDoAvesso(peca, forma);
+  if (avesso.reprova) reprovadas.push({ peca, motivo: avesso.reprova });
   const aviso = avisoDeFaceSoNaPecaInteira(forma);
   const cruzada = avisoDeFaceCruzada(forma);
   /* o prefixo que dispensa a borda livre roda com o TOPO, os aliases e os materiais da receita, como a forma final */
@@ -411,7 +438,7 @@ async function conferirPecaSemGuardar(peca, { cachePorPrefixo = false } = {}) {
   if (aberta) reprovadas.push({ peca, motivo: aberta });
   /* a porta de referência não é conferida contra a forma, e sai listada com o motivo */
   const referencias = portasDeReferencia(forma).map((r) => ({ peca, ...r }));
-  return { reprovadas, esperando, avisos: [...(aviso ? [{ peca, motivo: aviso }] : []), ...(cruzada ? [{ peca, motivo: cruzada }] : [])], referencias, portasDePlano: portasDePlano(forma), cachePorPasso: medida.resultado.cachePorPasso ?? null };
+  return { reprovadas, esperando, avisos: [...(aviso ? [{ peca, motivo: aviso }] : []), ...(avesso.aviso ? [{ peca, motivo: avesso.aviso }] : []), ...(cruzada ? [{ peca, motivo: cruzada }] : [])], referencias, portasDePlano: portasDePlano(forma), cachePorPasso: medida.resultado.cachePorPasso ?? null };
 }
 
 /* As portas de plano da forma, em dado simples que atravessa o fio de trabalho e o veredito guardado: a conferência da contraparte

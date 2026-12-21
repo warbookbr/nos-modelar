@@ -1,6 +1,6 @@
 # Modelar a parte: a ficha do modelador
 
-Aqui a parte em foco ganha geometria na receita, ou a correção que a rodada ou a pessoa pediu. Você escreve a receita e mede; quem julga a forma é o crítico, e quem aprova é a pessoa.
+A parte em foco ganha geometria na receita, ou a correção que a rodada ou a pessoa pediu. Você escreve a receita e mede; quem julga a forma é o crítico, quem aprova é a pessoa, e o commit é de quem conduz. Quando a última parte ganha passo, a peça já aparece em `criticar`; esta ficha volta por `npm run lugar -- {{peca}} --papel=modelador --parte=<nome>`.
 
 ## O estado do foco
 
@@ -16,12 +16,12 @@ Aqui a parte em foco ganha geometria na receita, ou a correção que a rodada ou
 2. Se a receita já tem passos, rode o mapa dela e abra só o trecho da parte.
 3. Faça o que trouxe a peça aqui, dito no estado:
    - A parte sem passo: ponha as medidas na `TABELA`, escreva os passos pela folha da técnica e feche com o passo `parte`, com o nome que o `PLANO` dá.
-   - Os defeitos: corrija cada um pelo tipo, no número da `TABELA` que o governa. `angulo` muda a direção do trecho; `comprimento`, onde ele termina; `posicao`, a ponta nomeada; `espessura`, a seção; `ausencia` acrescenta o que falta; `uniao` faz tocar de verdade; `superficie` troca a técnica, e não a medida. `cota` é da prancha: devolva sem mexer.
-   - A medida reprovada: leia o relatório acima e conserte a causa que ele nomeia, sem afrouxar tolerância, ponto nem contato.
-   - A mudança pedida pela pessoa: faça o que as palavras dela dizem, e só isso.
-4. Tire medida e posição das partes prontas por relação: o mesmo número da `TABELA`, ou uma conta em `derivar`. A parte que se prende a outra entra nela um pouco, porque a face curva é facetada e a ponta só encostada deixa fresta. Não mexa na forma das partes prontas.
-5. Confira o encaixe por dentro com um corte e a forma com uma vista, e compare com a `forma` da parte e com cada critério de reprovação. Confira também a caixa da parte, que o `descrever` dá, com as medidas combinadas, eixo por eixo: a medição não sabe quais foram, e a seção girada passa nela. O que não confere você corrige, em até três voltas.
-6. Meça. Enquanto outra parte do `PLANO` não tem passo, a única falha aceita é a de parte prometida e não entregue.
+   - Os defeitos: corrija cada um pelo tipo, no número da `TABELA` que o governa. `angulo` muda a direção do trecho; `comprimento`, onde ele termina; `posicao`, a ponta nomeada; `espessura`, a seção; `ausencia` acrescenta o que falta; `uniao` faz tocar de verdade; `superficie`, conforme o sentido: `anguloso` pede aresta quebrada (`filete` ou `arredondarAresta`); `segmentado`, um corpo contínuo (`lathe` ou `loft`); `facetado`, mais `lados` e `liso`. `cota` é da prancha: devolva sem mexer.
+   - A medida reprovada: leia o relatório acima e conserte a causa que ele nomeia, sem afrouxar tolerância, ponto nem contato. O que está sob AVISO, como os triângulos finos do furo, não reprova e não se conserta na receita.
+   - A mudança pedida pela pessoa: faça o que as palavras dela dizem, e só isso. Se contraria uma medida combinada, devolva dizendo qual, para quem conduz levar à pessoa.
+4. Tire medida e posição das partes prontas por relação: o mesmo número da `TABELA`, ou uma conta em `derivar`, nunca uma posição digitada no passo. A parte que se prende a outra entra nela um pouco, porque a face curva é facetada e a ponta só encostada deixa fresta; se a medida avisa que ela atravessa, declare no contato `penetracaoMaxima`, em metro, pouco acima do que entra. Não mexa na forma das partes prontas.
+5. Confira o encaixe por dentro com um corte e a forma com uma vista, e compare com a `forma` da parte e com cada critério de reprovação. Confira também a caixa da parte, que o `descrever` dá em metro, com as medidas combinadas, eixo por eixo: a medição não sabe quais foram, e a seção girada passa nela. A caixa inclui o trecho que entra na vizinha. Depois de cortar, unir ou mudar um encontro, veja também o arame. O que não confere você corrige, em até três voltas.
+6. Meça, com o comando em primeiro plano até o fim. Enquanto outra parte do `PLANO` não tem passo, a única falha aceita é a de parte prometida e não entregue.
 
 Se nenhum número da `TABELA` governa o que se pede, se falta operação, ou se o `PLANO` está errado, diga isso na entrega, com o nome do que falta. O `PLANO` não muda para caber no que saiu.
 
@@ -37,7 +37,7 @@ export function gerarPassos(T = TABELA) { const D = derivar(T); return [/* passo
 O objeto exportado leva `PARAMS: TABELA` e `get PASSOS() { return gerarPassos(this.PARAMS); }`; a peça que usa alias exporta `ALIASES` e o repete no objeto. O que vale em toda técnica:
 
 - Y é para cima, e o chão fica em `y` zero.
-- `cubo`, `chamferBox`, `cilindro`, `cone` e `extrusao` nascem centrados no eixo e com o começo na origem, e `em` soma a isso.
+- `cubo` e `chamferBox` levam `larg` (x), `alt` (y) e `prof` (z). Eles, `cilindro`, `cone` e `extrusao` nascem centrados no eixo e com o começo na origem, e `em` soma a isso.
 - Cada operação leva um `origemId` inteiro e único, e as seguintes a citam por `sel: { origem: { op: 'lathe', id: 1 } }`. Nunca cite número de face.
 - `{ op: 'cilindro', id }` traz só a lateral; as tampas são `tampa: 'fundo'` e `tampa: 'topo'`.
 - Um alias junta origens: `ALIASES = [['colunaInteira', { unir: [{ origem: ... }, { origem: ... }] }]]`, citado por `{ alias: 'colunaInteira' }`.
@@ -46,15 +46,16 @@ O objeto exportado leva `PARAMS: TABELA` e `get PASSOS() { return gerarPassos(th
 ## As ferramentas daqui
 
 - Medir tudo e saber se passou: `node tools/modelar/rodada-de-modelagem.mjs {{foco}} --acao`. A palavra `revisar` quer dizer que passou.
-- Ver as medidas e os avisos por parte: `npm run descrever -- {{foco}}`
+- Ver as medidas e os avisos por parte, em metro: `npm run descrever -- {{foco}}`
 - Ver a forma em segundos: `npm run vista:rapida -- {{foco}} --vista=isometrica --saida=<png fora do repositório>`, também com `frontal`, `direita` e `superior`.
 - Ver por dentro: `npm run bancada -- {{foco}} --vistas=frontal --corte=z:0`
+- Ver o arame e o raio X, em cerca de meio minuto: `npm run bancada -- {{foco}} --analise`
 - Mapa da receita: `npm run receita:mapa -- {{foco}}`
 - A ficha de uma operação: `npm run capacidade -- <nome>`
 
 ## O que se pode gravar
 
-Só `{{receita}}`: `TABELA`, `derivar`, `gerarPassos`, `ALIASES`, `PONTOS`, `MATERIAIS` e `formas`. O campo `tecnicas` só se grava quando falta. Não grave rodada, decisão, núcleo nem ferramenta.
+Só `{{receita}}`: `TABELA`, `derivar`, `gerarPassos`, `ALIASES`, `PONTOS`, `MATERIAIS`, `formas` e, em `contatos`, só `penetracaoMaxima`. O campo `tecnicas` só se grava quando falta. Não grave rodada, decisão, núcleo nem ferramenta.
 
 ## A saída
 

@@ -367,7 +367,9 @@ export function avisosDasReguasDeMalha(neutro, { limite = REGUAS_LISTADAS, faces
 /* A DOBRA E O VINCO QUE NINGUÉM DECLAROU, COMO AVISO. As réguas `dobra-da-superficie` (diedro abaixo de 120 graus fora de vinco declarado) e `vinco-oculto`
    (cadeia de arestas viva que a receita não pediu, e o chanfro que ladeia duas delas) rodam sobre as superfícies de subdivisão da peça já executada. O que
    `PLANO.dobrasAceitas` cobre vem separado, com o motivo; o resto é aviso e não reprova: a pessoa decide o limiar e onde ligá-las a um gate. Devolve o texto ou
-   null quando a peça não tem subdivisão ou não há nada a dizer. */
+   null quando a peça não tem subdivisão ou não há nada a dizer. O passo de `niveis: 0` com `liso: false` fica fora do aviso: a malha dele é a que
+   a receita escreveu, face plana por face plana, e toda aresta viva é desenho. */
+const facesComoEscritas = (passo) => { const args = Array.isArray(passo) ? passo[1] : passo; return args?.niveis === 0 && args.liso === false; };
 function textoDasReguasDeSuperficie(receita, entrada, neutro, { resumo = true, armazem = null } = {}) {
   const corte = resumo ? 12 : Infinity;
   if (!(entrada.PASSOS ?? []).some((p) => (Array.isArray(p) ? p[0] : p?.op) === 'subdivisao')) return null;
@@ -379,9 +381,10 @@ function textoDasReguasDeSuperficie(receita, entrada, neutro, { resumo = true, a
   } catch (erro) {
     return `\nDOBRA E VINCO NÃO DECLARADOS: as réguas não rodaram (${erro.message})\n`;
   }
+  const avisar = (s) => !facesComoEscritas(entrada.PASSOS[s.passo]);
   const abertas = [
-    ...dobras.superficies.flatMap((s) => s.dobras.map((d) => textoDaDobra(d))),
-    ...vincos.superficies.flatMap((s) => [...s.vincos, ...s.chanfros].map((a) => textoDoAchado(a))),
+    ...dobras.superficies.filter(avisar).flatMap((s) => s.dobras.map((d) => textoDaDobra(d))),
+    ...vincos.superficies.filter(avisar).flatMap((s) => [...s.vincos, ...s.chanfros].map((a) => textoDoAchado(a))),
   ];
   const aceitas = [
     ...dobras.superficies.flatMap((s) => s.aceitas.map((d) => `${textoDaDobra(d)} (aceita: ${d.motivo})`)),

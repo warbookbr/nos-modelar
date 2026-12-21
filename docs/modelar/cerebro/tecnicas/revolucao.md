@@ -7,6 +7,7 @@ Não serve quando a seção não é redonda: de seção constante, `extrusao`; q
 ## As operações
 
 - `lathe`: `perfil` em metro, com `[raio, y]` ou `[raio, y, concordancia]`, onde o terceiro número é o raio que arredonda aquele canto; `lados` é a resolução em volta, `segmentosCurva` a de cada concordância; `eixo` é `'x'`, `'y'` (padrão) ou `'z'`, e o segundo número do ponto corre nele; `em` desloca.
+- `espessura`, em metro: o perfil aberto é só a parede de fora, a operação faz a de dentro e decide o sentido sozinha.
 - O corpo maciço ou oco começa e acaba no eixo, com raio 0. O anel e o tubo aberto repetem o primeiro ponto no fim.
 - `liso` com `angulo` em graus: a quina mais fechada que ele fica nítida.
 
@@ -39,11 +40,13 @@ O eixo é o da parte em que esta encaixa. O furo é o raio do pino mais a folga,
 
 ## Os erros conhecidos
 
-- O sólido sai ao avesso, com luz invertida, e as uniões falham: o perfil foi escrito descendo. O primeiro trecho vai do eixo para fora, por baixo, e sobe por fora.
+- "Corpo ao avesso" na medida, ou "a união saiu vazia": o perfil foi escrito descendo, e as imagens não mostram. Escreva-o subindo por fora, ou use `espessura`.
 - "Perfil aberto": uma ponta ficou fora do eixo sem repetir o primeiro ponto. Feche o perfil; `superficie: true` é só para casca sem espessura.
 - "Concordâncias disputam o mesmo segmento": na borda, os dois raios somados passam da parede. Use menos que `parede / 2` em cada um.
+- "É uma ponta do caminho aberto": o anel não leva concordância no primeiro ponto. Comece-o no meio de uma face reta.
+- "Raio de concordância grande demais": baixe o raio ou alongue o trecho.
 - A silhueta sai facetada: suba `lados`. O desvio é `raio * (1 - cos(180° / lados))`: 0,05 mm em raio 40 com 64 lados.
-- O pote sai maciço: falta o trecho de dentro do perfil.
+- O pote sai maciço: falta o trecho de dentro do perfil, ou `espessura`.
 
 ## Como conferir
 

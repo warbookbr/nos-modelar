@@ -20,7 +20,7 @@ import { impressaoDasFontes } from '../modelar/rodada-de-modelagem.mjs';
 import { abrir, PORTA, rodar as rodarPorta } from './abrir.mjs';
 import { comALinha, rodar as rodarAlinhamento } from './alinhamento.mjs';
 import { FOLHAS, folhasDaParte, GUIA_DE_HOJE } from './tecnicas.mjs';
-import { JANELAS, lugarDaPeca, PASTA_DAS_FICHAS, REGRAS, rodar, ROTEIRO_DO_LUGAR } from './lugar.mjs';
+import { JANELAS, lugarDaPeca, PASTA_DAS_FICHAS, REGRAS, rodar, ROTEIRO_DO_LUGAR, semAvisos } from './lugar.mjs';
 
 const REPO = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 const ler = (caminho) => readFileSync(join(REPO, caminho), 'utf8');
@@ -71,7 +71,7 @@ function gravarRodadas(ref, pasta, { rodadas = [], decisao = null, semRodada = n
   const sha256 = existsSync(join(pasta, 'receita.js')) ? impressaoDasFontes(join(pasta, 'receita.js')).sha256 : null;
   rodadas.forEach((r, i) => gravar(pasta, { [`rodadas/rodada-0${i + 1}.json`]: {
     formato: 'mecanifica.rodada-de-modelagem', versao: 1, peca: ref, numero: i + 1, registradaEm: '2026-12-21T10:00:00.000Z',
-    medidas: { passou: r.passou, relatorio: 'prova' }, partes: r.partes.map((nome) => ({ nome, confere: true, observacao: '' })),
+    medidas: { passou: r.passou, relatorio: r.relatorio ?? 'prova' }, partes: r.partes.map((nome) => ({ nome, confere: !r.abertas?.[nome], observacao: r.abertas?.[nome] ?? '' })),
     receita: { sha256, fontes: sha256, diferenca: { primeira: true, removidas: 0, acrescentadas: 0, linhas: [] } }, ...(r.veredito ? { veredito: r.veredito } : {}),
   } }));
   if (decisao) gravar(pasta, { 'rodadas/decisoes-da-pessoa.json': { formato: 'mecanifica.decisoes-da-pessoa', versao: 2, peca: ref, decisoes: [{ rodada: rodadas.length, decisao: 'Prova, 2026-12-21: palavras da pessoa', gravadaEm: '2026-12-21T11:00:00.000Z', ...decisao }] } });
@@ -248,7 +248,7 @@ describe('a ficha de modelar-parte', () => {
     const semPasso = await doModelador(peca('m-sem-passo', { receita: { passos: ['base'], contatos: ENCOSTO } }));
     expect(semPasso).toContain('- forma: caixa reta de prova, parte coluna');
     expect(semPasso).not.toContain('caixa reta de prova, parte base');
-    expect(semPasso).toContain('- toca `base` (pronta): a coluna nasce em cima da base');
+    expect(semPasso).toContain('- toca `base` (com passo): a coluna nasce em cima da base');
     expect(semPasso).toContain('| altura | 100 | prova |');
     const defeito = await doModelador(peca('m-defeito', { rodadas: [{ ...FECHADA, veredito: veredito(5, 'base', 'coluna') }] }));
     expect(defeito).toContain('- defeito 1: `angulo` maior em na face de cima; o que se vê: a parte pende para a direita');
@@ -258,6 +258,38 @@ describe('a ficha de modelar-parte', () => {
     const muda = await doModelador(peca('m-muda', { rodadas: [{ ...FECHADA, veredito: veredito(5, 'base') }], decisao: { efeito: 'muda', partes: ['coluna'] } }));
     expect(muda).toContain('palavras da pessoa');
     expect(muda).not.toContain('- defeito 1');
+    /* o defeito que a pessoa não mandou corrigir segue à vista, e o pedido dela não vai para a outra parte */
+    const outra = await doModelador('m-muda', { parte: 'base' });
+    expect(outra).toContain('nada nesta parte: na rodada 1 a pessoa pediu mudança em `coluna`');
+    expect(outra).toContain('- defeito 1 em `base`, apontado pelo crítico, sem ordem da pessoa');
+    expect(outra).toContain('devolva em `atrito`');
+    expect((await lugarDaPeca('m-muda', { raiz: RAIZ })).ficha.texto).toContain('- defeito 1 em `base`, apontado pelo crítico');
+  });
+
+  it('a medida reprovada cita a parte sem geometria e a que quem modelou deixou aberta, e o relatório vem sem os avisos', async () => {
+    const relatorio = "guarda:acervo reprovou 'x':\n  AVISO: 1 régua(s) de malha com achado\n    126 triângulo(s) fino(s)\n  \n  1 PARTE(S) PROMETIDA(S) E NÃO ENTREGUE(S)\n    O plano de modelagem declara: coluna.\n    A peça não tem nenhuma face com esses nomes.\n  \n  1 CONTATO(S) DECLARADO(S) EM QUE UMA PARTE ATRAVESSA A OUTRA\n    (aviso: nenhum destes pares declara `penetracaoMaxima`; o padrão relativo não reprova)";
+    const reprovada = { ...FECHADA, passou: false, veredito: null, relatorio };
+    expect(await onde(peca('m-prometida', { rodadas: [reprovada] }))).toEqual(['modelar-parte', 10, 'm-prometida', 'coluna']);
+    const texto = await doModelador('m-prometida');
+    expect(texto).toContain('- o que trouxe aqui: falta a geometria da parte, que a medida da rodada 1 não achou');
+    expect(texto).toContain("- relatório da medida reprovada: guarda:acervo reprovou 'x': | 1 PARTE(S) PROMETIDA(S)");
+    expect(texto).not.toMatch(/triângulo\(s\) fino|ATRAVESSA/);
+    expect(await onde(peca('m-aberta', { rodadas: [{ ...FECHADA, passou: false, veredito: null, abertas: { base: 'saiu maciça' } }] }))).toEqual(['modelar-parte', 10, 'm-aberta', 'base']);
+    expect(await doModelador('m-aberta')).toContain('- quem modelou diz que `base` não confere: saiu maciça');
+    /* o que é só aviso não some: sem causa nenhuma, o relatório fica inteiro */
+    expect(semAvisos('AVISO: um')).toBe('AVISO: um');
+  });
+
+  it('em criticar, --parte traz a ficha de modelar enquanto a receita de hoje não tem rodada, e o lugar não muda', async () => {
+    peca('c-sem-rodada');
+    const l = await lugarDaPeca('c-sem-rodada', { raiz: RAIZ, papel: 'modelador', parte: 'coluna' });
+    expect(l).toMatchObject({ lugar: 'criticar', regra: 8, parte: 'coluna', ficha: { arquivo: `${PASTA_DAS_FICHAS}/modelar-parte.md` } });
+    expect(l).not.toHaveProperty('pedida');
+    expect(l.ficha.texto).toContain('- o que trouxe aqui: a peça está em `criticar`, onde falta a primeira rodada');
+    expect((await lugarDaPeca('c-sem-rodada', { raiz: RAIZ, parte: 'coluna' })).ficha.texto).toContain('`npm run lugar -- c-sem-rodada --papel=modelador --parte=coluna`');
+    peca('c-mudou', { rodadas: [{ ...FECHADA, veredito: veredito(5, 'base') }], mudou: true });
+    expect(await doModelador('c-mudou', { parte: 'base' })).toContain('- na rodada 1, de antes da receita de hoje, defeito 1: `angulo`');
+    for (const args of [['c-sem-rodada', '--papel=critico', '--parte=base'], [peca('c-medida', { rodadas: [{ ...FECHADA, veredito: null }] }), '--parte=base']]) expect(await rodar(args, { raiz: RAIZ })).toMatchObject({ codigo: 2, texto: expect.stringContaining('está em criticar') });
   });
 
   it('as palavras da pessoa entram como foram escritas, mesmo com sinal de janela ou de troca', async () => {
@@ -269,6 +301,7 @@ describe('a ficha de modelar-parte', () => {
     const nome = peca('m-folhas', { receita: { passos: [], tecnicas: ['acabamento', 'revolucao'] } });
     const texto = await doModelador(nome);
     expect(texto.trimEnd().endsWith(`${ler(FOLHAS.acabamento).trimEnd()}\n\n${ler(FOLHAS.revolucao).trimEnd()}`)).toBe(true);
+    expect(await doModelador(peca('m-interseccao', { receita: { passos: [], tecnicas: ['intersecao-pelas-vistas'] } }))).toContain('`npm run vistas:fidelidade -- m-interseccao`');
     expect(texto.indexOf('# Técnica: `acabamento`')).toBeLessThan(texto.indexOf('# Técnica: `revolucao`'));
     /* a ficha inteira cabe numa leitura */
     expect(Buffer.byteLength(texto)).toBeLessThan(16_000);
