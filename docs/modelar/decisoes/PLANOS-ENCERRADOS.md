@@ -4,6 +4,7 @@ O texto inteiro de cada plano está no git, no commit `a60c067b`, em `docs/model
 
 Plano encerrado não governa trabalho novo: não abre implementação, não reabre escopo e não autoriza nada por analogia. As decisões que continuam valendo estão em `registros/`, nesta pasta; o plano em jogo mora em `../planos/README.md`, e o que saiu de cena por mudança de rota e pode voltar, em `../planos/congelados/README.md`.
 
+- `2026-12-15-cerebro-roteiros-por-eixos.md`: cancelado: o Cérebro passou ao rumo por etapa e técnica, aprovado pela pessoa em 2026-12-21. O texto está no commit `0765eb3ab`, em `docs/modelar/planos/2026-12-15-cerebro-roteiros-por-eixos.md`.
 - `2026-12-15-cerebro-roteador-serve-a-situacao.md`: cancelado: o Cérebro passou ao rumo por etapa e técnica, aprovado pela pessoa em 2026-12-21. O texto está no commit `0765eb3ab`, em `docs/modelar/planos/2026-12-15-cerebro-roteador-serve-a-situacao.md`.
 - `2026-12-15-cerebro-conhecimento-piloto.md`: cancelado: o Cérebro passou ao rumo por etapa e técnica, aprovado pela pessoa em 2026-12-21. O texto está no commit `0765eb3ab`, em `docs/modelar/planos/2026-12-15-cerebro-conhecimento-piloto.md`.
 - `2026-12-15-cerebro-bateria-de-tarefas.md`: cancelado: o Cérebro passou ao rumo por etapa e técnica, aprovado pela pessoa em 2026-12-21. O texto está no commit `0765eb3ab`, em `docs/modelar/planos/2026-12-15-cerebro-bateria-de-tarefas.md`.
