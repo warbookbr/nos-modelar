@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2876 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2873 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -1037,11 +1037,8 @@
 - `2026-11-25-acabamento-hard-surface.md` — Acabamento de hard surface: chanfro e arredondamento em qualquer aresta, linhas de painel e recortes na casca
 - `2026-12-14-conferencias-de-montagem.md` — Conferências de montagem vindas da cena do jogo
 - `2026-12-14-entrega-por-guia.md` — Entrega por guia: âncora com giro, variantes intercambiáveis e limites lidos do guia
-- `2026-12-15-cerebro-bateria-de-tarefas.md` — Cérebro, plano 5: a bateria permanente de tarefas padrão
-- `2026-12-15-cerebro-conhecimento-piloto.md` — Cérebro, plano 4: piloto do Conhecimento em nós
-- `2026-12-15-cerebro-roteador-serve-a-situacao.md` — Cérebro, plano 2: o Roteador servindo a Situação do objeto, nos pontos do harness
-- `2026-12-15-cerebro-roteiros-por-eixos.md` — Cérebro, plano 3: roteiros por eixos da demanda, com lacuna declarada e despacho
 - `2026-12-18-carro-lowpoly-estudo-de-caminhos.md` — Carro low poly de base, plano 3: caminhos comparados e a skill de carro low poly
+- `2026-12-21-cerebro-por-etapa-e-tecnica.md` — Cérebro por etapa e técnica: a ficha do lugar entregue à IA
 
 ## docs/modelar/roteiros/
 

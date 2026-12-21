@@ -513,15 +513,16 @@ export function encerrarPlano(nome, linha, { raiz = RAIZ } = {}) {
   const cronica = join(raiz, CRONICA_DOS_ENCERRADOS);
   writeFileSync(cronica, acrescentarNaCronica(readFileSync(cronica, 'utf8'), nome, linha, commit));
   let trocados = 0;
+  const comLinkTrocado = [];
   for (const arquivo of git('ls-files', '*.md').split('\n').filter((f) => f && f !== plano)) {
     const antes = readFileSync(join(raiz, arquivo), 'utf8');
     const depois = trocarLinksDoPlano(antes, arquivo, plano, CRONICA_DOS_ENCERRADOS);
-    if (depois !== antes) { writeFileSync(join(raiz, arquivo), depois); trocados += 1; }
+    if (depois !== antes) { writeFileSync(join(raiz, arquivo), depois); trocados += 1; comLinkTrocado.push(arquivo); }
   }
   git('rm', '-q', '--', plano);
   /* o DOSSIE.md de objeto lista os planos que cobrem a pasta dele: sem o plano que saiu, ele regera da crônica e dos planos que ficam */
   const { texto: regerados, falhou: dossiesFalharam } = regerarDossies(raiz);
-  return { commit, trocados, regerados, dossiesFalharam };
+  return { commit, trocados, comLinkTrocado, regerados, dossiesFalharam };
 }
 
 function executar() {
@@ -532,9 +533,11 @@ function executar() {
     const iLinha = process.argv.indexOf('--linha');
     const linha = comIgual ? comIgual.slice('--linha='.length) : iLinha >= 0 ? process.argv[iLinha + 1] : '';
     try {
-      const { commit, trocados, regerados, dossiesFalharam } = encerrarPlano(process.argv[iEncerrar + 1], linha);
+      const { commit, trocados, comLinkTrocado, regerados, dossiesFalharam } = encerrarPlano(process.argv[iEncerrar + 1], linha);
       if (dossiesFalharam) process.exitCode = 1;
       console[dossiesFalharam ? 'error' : 'log'](`planos:encerrar ${dossiesFalharam ? 'ENCERROU COM FALHA NOS DOSSIÊS' : 'ok'} — texto no commit ${commit}, ${trocados} documento(s) com link trocado; tire o plano da lista de ativos do índice se ele estava lá, e rode npm run planos:gerar e npm run mapa${regerados ? `; ${regerados}` : ''}`);
+      /* o link trocado muda documento que pode estar fora do território dos planos ativos, e o territorio:check o recusaria no envio */
+      if (comLinkTrocado.length) console.log(`  ponha no commit do encerramento, para o territorio:check:\n${comLinkTrocado.map((f) => `  Fora-do-territorio: ${f}, link trocado pelo encerramento do plano`).join('\n')}`);
     } catch (erro) { console.error(`planos:encerrar FALHOU — ${erro.message}`); process.exitCode = 1; }
     return;
   }
