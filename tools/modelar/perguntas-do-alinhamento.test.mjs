@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { comoCLI, perguntasDoAlinhamentoDe } from './perguntas-do-alinhamento.mjs';
 import { arquivoDosPedidos, comoCLI as comoCLIDosPedidos, conferirPedidos, lerPedidosDaPeca, registrarPedidos } from './pedidos-da-pessoa.mjs';
+import { executar } from './receita-esqueleto.mjs';
 import { contarPedidos } from '../../src/autoria/pedidos-da-pessoa.js';
 
 const ALINHAMENTO = 'docs/modelar/banco-de-provas/furgao-realista-2026-10-30/ALINHAMENTO.md';
@@ -35,6 +36,26 @@ describe('o comando de perguntas do alinhamento', () => {
     const { texto } = await comoCLI([]);
     expect(texto).toMatch(/Perguntas gerais do alinhamento/);
     await expect(comoCLI(['--familia', 'nave'])).rejects.toThrow(/as que existem são .*veiculo/);
+  });
+
+  it('lê o PLANO ainda incompleto e junta as peças de um objeto', async () => {
+    const raiz = mkdtempSync(join(tmpdir(), 'perguntas-'));
+    try {
+      executar(['carreta', '--partes=paraLamaDir'], { raiz });
+      expect((await perguntasDoAlinhamentoDe({ peca: 'carreta', raiz })).familia).toBeNull();
+      executar(['trem', '--pecas=para-lama,porta'], { raiz });
+      const porta = join(raiz, 'procedural/pecas/trem/partes/porta/receita.js');
+      writeFileSync(porta, readFileSync(porta, 'utf8').replace('  referencias: [],', "  referencias: [], familia: 'veiculo',"));
+      const doObjeto = await perguntasDoAlinhamentoDe({ peca: 'trem', raiz });
+      expect(doObjeto.familia).toBe('veiculo');
+      expect(ids(doObjeto)).toEqual(ids(await perguntasDoAlinhamentoDe({ familia: 'veiculo', partes: ['paraLama', 'porta'] })));
+    } finally { rmSync(raiz, { recursive: true, force: true }); }
+  });
+
+  it('--ajuda imprime o uso, --familia=x vale como --familia x, e a opção desconhecida é recusada', async () => {
+    expect((await comoCLI(['--ajuda'])).texto).toMatch(/^node tools\/modelar\/perguntas-do-alinhamento\.mjs/);
+    expect((await comoCLI(['--familia=veiculo'])).texto).toBe((await comoCLI(['--familia', 'veiculo'])).texto);
+    await expect(comoCLI(['--ajudar'])).rejects.toThrow(/não conheço '--ajudar'/);
   });
 
   it('a saída em JSON traz id, pergunta e regra de cada item', async () => {

@@ -18,7 +18,7 @@
    para o primeiro da lista declarada). */
 
 /** Distância de edição (Levenshtein), para sugerir o nome certo num typo. */
-function distanciaDeEdicao(a, b) {
+export function distanciaDeEdicao(a, b) {
   const linha = Array.from({ length: b.length + 1 }, (_, j) => j);
   for (let i = 1; i <= a.length; i++) {
     let diagonal = linha[0];

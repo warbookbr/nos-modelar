@@ -736,7 +736,7 @@
       "comandos": [
         "npm run rodada -- <peça> --acao",
         "npm run rodada -- <peça> --registrar --modelador <arquivo> --critico <arquivo>",
-        "npm run rodada -- <peça> --decisao-da-pessoa \"<quem decidiu>, <AAAA-MM-DD>: <as palavras>\" --rodada <n>",
+        "npm run rodada -- <peça> --decisao-da-pessoa \"<quem decidiu>, <AAAA-MM-DD>: <as palavras>\" --efeito=<aceita|muda|pausa> --rodada <n>",
         "npm run dossie -- <objeto>"
       ],
       "passo": "Rode npm run rodada -- <peça> --acao, que mede a receita atual e diz a próxima ação, e conduza a rodada pela skill laco-de-modelagem.",

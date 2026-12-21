@@ -6,6 +6,8 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { normalizarPlanoDeModelagem } from '../../src/autoria/plano-de-modelagem.js';
+import { lerMontagemPersistida } from '../../src/autoria/ler-montagem-persistida.js';
+import { lerAlinhamento, partesDoAlinhamento } from './fluxo-do-objeto.mjs';
 import { executar } from './receita-esqueleto.mjs';
 
 let raiz;
@@ -59,6 +61,29 @@ describe('receita:esqueleto', () => {
     expect(executar(['pedal', '--partes=corpo,corpo'], { raiz }).stderr).toContain('repetir');
     expect(executar(['pedal', '--partes=corpo-1'], { raiz }).stderr).toContain('nome de parte');
     expect(existsSync(caminho('pedal'))).toBe(false);
+  });
+
+  it('--pecas cria o objeto de várias peças, com a montagem lida pelo leitor dela e o alinhamento ainda incompleto', async () => {
+    const r = executar(['suporte', '--pecas=base,braco-superior', '--escala=altura total:450'], { raiz });
+    expect(r).toMatchObject({ codigo: 0, stderr: '' });
+    const pasta = join(raiz, 'procedural/pecas/suporte');
+    const montagem = lerMontagemPersistida(JSON.parse(readFileSync(join(pasta, 'montagem.json'), 'utf8')));
+    expect(montagem.etapas).toEqual(['base', 'bracoSuperior']);
+    expect(montagem.instancias.map((i) => i.alvo.ref)).toEqual(['suporte/base', 'suporte/braco-superior']);
+    const { PLANO } = await carregar('suporte/partes/braco-superior');
+    expect(PLANO.partes.map((p) => p.nome)).toEqual(['bracoSuperior']);
+    expect(PLANO.escala).toEqual({ medida: 'altura total', milimetros: 450 });
+    expect(partesDoAlinhamento(pasta).map((p) => p.nome)).toEqual(['base', 'braco-superior']);
+    /* a tabela das juntas não passa por tabela de medidas */
+    expect(lerAlinhamento(pasta)).toMatchObject({ feito: false, aceite: null, falta: [expect.stringContaining('tabela de medidas')] });
+    expect(executar(['suporte', '--pecas=base,haste'], { raiz }).stderr).toContain('já existe');
+  });
+
+  it('--pecas recusa nome ruim, peça só e a mistura com --partes, sem criar arquivo', () => {
+    for (const [args, trecho] of [[['--pecas=base'], 'duas peças'], [['--pecas=base,base'], 'repetir'], [['--pecas=base,bracoSuperior'], 'nome de peça'], [['--pecas=a,b', '--partes=c'], 'não vão juntos']]) {
+      expect(executar(['suporte', ...args], { raiz }).stderr).toContain(trecho);
+    }
+    expect(existsSync(join(raiz, 'procedural/pecas/suporte'))).toBe(false);
   });
 
   it('--ajuda imprime o uso e não cria nada', () => {

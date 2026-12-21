@@ -36,6 +36,11 @@ function falhar(mensagem) { throw new TypeError(`laço de modelagem: ${mensagem}
 export const QUEM_DATA_PALAVRAS = /^[^,:\p{Cc}\p{Zl}\p{Zp}]{2,},[^\S\p{Cc}\p{Zl}\p{Zp}]*\d{4}-\d{2}-\d{2}:[^\S\p{Cc}\p{Zl}\p{Zp}]*\S[^\p{Cc}\p{Zl}\p{Zp}]{2,}$/u;
 export const FORMATO_DE_QUEM = '"<quem decidiu>, <AAAA-MM-DD>: <as palavras ou o porquê>"';
 
+/* O efeito da decisão da pessoa sobre uma rodada: `aceita` a forma, `muda` (pede mudança, nas partes citadas ou na peça inteira) ou `pausa`
+   o trabalho. Quem conduz o escolhe ao gravar, porque o sentido das palavras não se lê por regra. */
+export const EFEITOS_DA_DECISAO = Object.freeze(['aceita', 'muda', 'pausa']);
+export const comandoDaDecisao = (peca, rodada = '<n>') => `node tools/modelar/rodada-de-modelagem.mjs ${peca} --decisao-da-pessoa ${FORMATO_DE_QUEM} --efeito=<${EFEITOS_DA_DECISAO.join('|')}> --rodada ${rodada}`;
+
 const DATA_DE_QUEM = /^[^,:]{2,},\s*(\d{4})-(\d{2})-(\d{2}):/;
 /* O dia (AAAA-MM-DD, em UTC) do instante ISO deslocado em horas. O dia de quem escreve é o do fuso dela, e o instante gravado é UTC:
    somar 14 h dá o dia mais adiantado que existe naquele instante, e tirar 12 h dá o mais atrasado. */
@@ -70,7 +75,7 @@ export function normalizarDecisaoDaPessoa(valor, { peca = '<peça>', rodada = '<
   const defeito = defeitoDoTextoDeQuem(texto, { ate, desde: registradaEm, anteriorA: `ao registro da rodada ${rodada}` });
   if (defeito) {
     falhar(`decisão da pessoa recebida: ${JSON.stringify(valor)} (${defeito}); esperado ${FORMATO_DE_QUEM}, numa linha só, com a data do dia em que a pessoa decidiu e as palavras dela. `
-      + `Grave com \`node tools/modelar/rodada-de-modelagem.mjs ${peca} --decisao-da-pessoa ${FORMATO_DE_QUEM} --rodada ${rodada}\`.`);
+      + `Grave com \`${comandoDaDecisao(peca, rodada)}\`.`);
   }
   return texto;
 }

@@ -6,8 +6,11 @@
  * saem vazios, e o normalizador do `PLANO` recusa a receita até todos estarem preenchidos: `--objeto`, `--escala` e `--partes` só
  * adiantam o que a pessoa já disse, e a parte nasce com forma e técnica vazias, que a recusa também cobra.
  *
+ * `--pecas=a,b,c` cria o objeto de várias peças, na ordem de montagem: `partes/<peça>/receita.js` de cada uma, cada PLANO com uma parte do nome da
+ * peça e a escala do objeto; o `montagem.json` versão 5, com `instancias` e `etapas`; e o `ALINHAMENTO.md` com as seções que as ferramentas leem.
+ *
  * Recusa se a receita já existe. Uso: npm run receita:esqueleto -- <peça> [--objeto=<texto>] [--escala=<medida>:<milímetros>]
- * [--partes=a,b,c]   (node tools/modelar/receita-esqueleto.mjs <peça> [--ajuda]) */
+ * [--partes=a,b,c | --pecas=a,b,c]   (node tools/modelar/receita-esqueleto.mjs <peça> [--ajuda]) */
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -17,7 +20,7 @@ const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const NOME_DE_PECA = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const NOME_DE_PARTE = /^[a-zA-Z][a-zA-Z0-9]*$/;
 
-const AJUDA = `npm run receita:esqueleto -- <peça> [--objeto=<texto>] [--escala=<medida>:<milímetros>] [--partes=a,b,c]
+const AJUDA = `npm run receita:esqueleto -- <peça> [--objeto=<texto>] [--escala=<medida>:<milímetros>] [--partes=a,b,c | --pecas=a,b,c]
 Cria procedural/pecas/<peça>/receita.js com o PLANO vazio, contatos [] e TABELA {}, sem passos. O PLANO sai vazio de propósito: o
 normalizador o recusa até o alinhamento preencher objeto, referencias, escala, partes (com forma e técnica) e criteriosDeReprovacao.
 
@@ -25,6 +28,8 @@ normalizador o recusa até o alinhamento preencher objeto, referencias, escala, 
   --objeto    o objeto e o recorte dele, já dito pela pessoa
   --escala    uma medida real e seu valor em milímetros, "comprimento total:4200"
   --partes    nomes das partes em camelCase, separados por vírgula (paraLamaDir,capo)
+  --pecas     as peças de um objeto, na ordem de montagem, em nome de pasta (base,braco-superior): cria partes/<peça>/receita.js de cada uma,
+              o montagem.json e o ALINHAMENTO.md
   --ajuda     este texto
 
 Recusa se a receita já existe. Depois: escreva o combinado no PLANO, em referencias/ ponha as imagens versionáveis e, as de estudo com
@@ -33,8 +38,8 @@ marca, em referencias/locais/ (ignorada pelo git).
 
 const literal = (texto) => JSON.stringify(texto);
 
-/** O texto da receita-esqueleto. `partes` é a lista de nomes; cada uma nasce com `forma` e `tecnica` vazias. */
-export function textoDoEsqueleto({ peca, objeto = '', escala = { medida: '', milimetros: 0 }, partes = [] }) {
+/** O texto da receita-esqueleto. `partes` é a lista de nomes; cada uma nasce com `forma` e `tecnica` vazias. `referencias` é onde a pasta delas fica. */
+export function textoDoEsqueleto({ peca, objeto = '', escala = { medida: '', milimetros: 0 }, partes = [], referencias = 'referencias/' }) {
   const itens = partes.map((nome) => `    { nome: ${literal(nome)}, forma: '', tecnica: '' },`).join('\n');
   return `/* ${peca} — esqueleto criado por \`npm run receita:esqueleto\`. O PLANO sai vazio e é recusado até o alinhamento o preencher
  * (skill alinhar-modelagem); a receita não tem passo nem medida, e a TABELA é onde as medidas vão morar. */
@@ -43,7 +48,7 @@ export const TABELA = {};
 
 export const CONTATOS = [];
 
-/* A PREENCHER no alinhamento: objeto, referencias (imagens em referencias/; as de estudo em referencias/locais/), escala, partes
+/* A PREENCHER no alinhamento: objeto, referencias (imagens em ${referencias}; as de estudo em ${referencias}locais/), escala, partes
  * (forma e tecnica de cada uma) e criteriosDeReprovacao (cada um uma frase verificável). */
 export const PLANO = {
   objeto: ${literal(objeto)},
@@ -67,6 +72,37 @@ export default receita;
 `;
 }
 
+const emCamelCase = (nome) => nome.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
+
+/** O `montagem.json` do objeto: uma instância e uma etapa por peça, na ordem de montagem. A pose e os encaixes são da etapa de montar. */
+export function montagemDoEsqueleto(objeto, pecas) {
+  const instancias = pecas.map((nome) => ({ id: emCamelCase(nome), alvo: { tipo: 'peca', ref: `${objeto}/${nome}` } }));
+  return { formato: 'mecanifica.montagem', versao: 5, id: objeto, instancias, relacoes: [], etapas: instancias.map((i) => i.id), vinculos: [], posicoes: [] };
+}
+
+/** O `ALINHAMENTO.md` do objeto, com as seções que as ferramentas leem pelo título. Sem a tabela das medidas ele ainda conta como incompleto. */
+export function alinhamentoDoEsqueleto(objeto, pecas) {
+  return `# ${objeto}: alinhamento
+
+## Medidas
+
+Grau de realismo: a preencher.
+
+A preencher: a tabela com as colunas Medida, Milímetros e Fonte.
+
+## Partes
+
+${pecas.map((nome, i) => `${i + 1}. \`${nome}\``).join('\n')}
+
+## Juntas
+
+| Junta | Peças | Eixo em relação à junta anterior | Curso | Folga | O que não pode se tocar em nenhuma posição |
+| --- | --- | --- | --- | --- | --- |
+
+## Aceite
+`;
+}
+
 function lerEscala(texto) {
   const corte = texto.lastIndexOf(':');
   const medida = corte < 0 ? '' : texto.slice(0, corte).trim();
@@ -81,7 +117,7 @@ function lerEscala(texto) {
 export function executar(argv, { raiz = REPO } = {}) {
   let lido;
   try {
-    lido = lerArgumentos(argv, { opcoes: ['objeto', 'escala', 'partes'], bandeiras: ['ajuda'], posicional: { nome: 'a peça', obrigatorio: false } });
+    lido = lerArgumentos(argv, { opcoes: ['objeto', 'escala', 'partes', 'pecas'], bandeiras: ['ajuda'], posicional: { nome: 'a peça', obrigatorio: false } });
   } catch (erro) {
     return { codigo: 2, stdout: '', stderr: `receita:esqueleto: ${erro.message}\n${AJUDA}` };
   }
@@ -92,6 +128,7 @@ export function executar(argv, { raiz = REPO } = {}) {
   if (!NOME_DE_PECA.test(peca)) return falha(`'${peca}' não é nome de peça: use minúsculas, dígitos e hífen.`);
   let escala;
   let partes = [];
+  let pecas = null;
   try {
     if (lido.opcao('escala') !== null) escala = lerEscala(lido.opcao('escala'));
     if (lido.opcao('partes') !== null) {
@@ -100,8 +137,25 @@ export function executar(argv, { raiz = REPO } = {}) {
       if (ruim !== undefined) throw new Error(`--partes: '${ruim}' não é nome de parte (camelCase, letras e dígitos).`);
       if (new Set(partes).size !== partes.length) throw new Error('--partes não pode repetir nome.');
     }
+    if (lido.opcao('pecas') !== null) {
+      if (lido.opcao('partes') !== null) throw new Error('--pecas e --partes não vão juntos: --pecas cria um objeto de várias peças, e --partes nomeia as partes de uma peça só.');
+      pecas = lido.opcao('pecas').split(',').map((p) => p.trim()).filter(Boolean);
+      const ruim = pecas.find((p) => !NOME_DE_PECA.test(p) || !NOME_DE_PARTE.test(emCamelCase(p)));
+      if (ruim !== undefined) throw new Error(`--pecas: '${ruim}' não é nome de peça (começa em letra; minúsculas, dígitos e hífen, como braco-superior).`);
+      if (new Set(pecas).size !== pecas.length) throw new Error('--pecas não pode repetir nome.');
+      if (pecas.length < 2) throw new Error('--pecas espera duas peças ou mais; para uma peça só, use --partes.');
+    }
   } catch (erro) {
     return falha(erro.message);
+  }
+  if (pecas) {
+    const pasta = join(raiz, 'procedural/pecas', peca);
+    if (existsSync(pasta) || existsSync(`${pasta}.js`)) return falha(`'${peca}' já existe (procedural/pecas/${peca}); o esqueleto não o sobrescreve.`);
+    const gravar = (arquivo, texto) => { const alvo = join(pasta, arquivo); mkdirSync(dirname(alvo), { recursive: true }); writeFileSync(alvo, texto, { encoding: 'utf8', flag: 'wx' }); };
+    for (const nome of pecas) gravar(`partes/${nome}/receita.js`, textoDoEsqueleto({ peca: `${peca}/${nome}`, objeto: lido.opcao('objeto') ?? '', escala, partes: [emCamelCase(nome)], referencias: '../../referencias/' }));
+    gravar('montagem.json', `${JSON.stringify(montagemDoEsqueleto(peca, pecas), null, 2)}\n`);
+    gravar('ALINHAMENTO.md', alinhamentoDoEsqueleto(peca, pecas));
+    return { codigo: 0, stdout: `criados em procedural/pecas/${peca}/: ${pecas.map((n) => `partes/${n}/receita.js`).join(', ')}, montagem.json e ALINHAMENTO.md. Cada PLANO sai incompleto, e o normalizador o recusa até o alinhamento o preencher.\n`, stderr: '' };
   }
   const caminho = join(raiz, 'procedural/pecas', peca, 'receita.js');
   if (existsSync(caminho) || existsSync(join(raiz, 'procedural/pecas', `${peca}.js`))) {

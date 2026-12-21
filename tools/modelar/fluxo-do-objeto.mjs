@@ -77,7 +77,9 @@ export function lerAlinhamento(pasta) {
   if (!existsSync(arquivo)) return { estado: 'falta', feito: false, falta: ['ALINHAMENTO.md'] };
   const texto = readFileSync(arquivo, 'utf8');
   const falta = [];
-  const tabela = /^\s*\|.*\|\s*$/m.test(texto) && /^#+.*\b(medidas|escala|tabela|cotas)\b/im.test(texto);
+  /* a tabela da seção de juntas não é a das medidas */
+  const semJuntas = texto.replace(/^#+[ \t]+juntas\b.*(?:\r?\n(?!#).*)*/gim, '');
+  const tabela = /^\s*\|.*\|\s*$/m.test(semJuntas) && /^#+.*\b(medidas|escala|tabela|cotas)\b/im.test(texto);
   if (!tabela) falta.push('a tabela de medidas (seção de medidas ou escala com tabela)');
   if (!/^#+.*\bpartes\b/im.test(texto)) falta.push('a seção das partes');
   const { alinhamento, rascunho, decisoes } = lerAceites(texto);
@@ -368,7 +370,8 @@ export const ARQUIVO_SEM_RODADA = 'sem-rodada.json';
 /* Quem decidiu tem de ter nome: a regra é a de `quem-decidiu.mjs`, comum às declarações da pessoa que os gates conferem. */
 
 /**
- * A declaração da pessoa de que a receita segue sem rodada (`rodadas/sem-rodada.json`): `{ valida, por, problema }`, ou null sem o arquivo. Vale a
+ * A declaração da pessoa de que a receita segue sem rodada (`rodadas/sem-rodada.json`): `{ valida, por, problema }`, ou null sem o arquivo; `velha: true` quando ela
+ * está bem escrita e vale para um texto anterior da receita. Vale a
  * mesma regra de texto das decisões da pessoa (`defeitoDoTextoDeQuem`, com a data que não pode ser futura), e o `por` não pode ser um papel de
  * agente, um modelo nem a pessoa sem nome. A lista não prova autoria: o arquivo novo é uma mudança do envio, que o `territorio:check` cobre pelo
  * território dos planos ativos (ou por `Fora-do-territorio:` com motivo num commit do envio), e a pessoa decide ao revisá-lo. `agora` é o instante ISO de hoje, que quem chama dá (o relógio entra aqui e em mais lugar nenhum).
@@ -385,7 +388,7 @@ export function lerDeclaracaoSemRodada(pastaDeRodadas, sha256, { agora = new Dat
   const quem = por.slice(0, por.indexOf(','));
   if (!nomeiaPessoa(quem)) return { valida: false, problema: `${rel(arquivo)}: 'por' recebido ${JSON.stringify(dado.por)}, e '${quem.trim()}' não nomeia quem decidiu (é papel de agente, modelo ou "a pessoa" sem nome); esperado o nome de quem decidiu (${FORMATO_DE_QUEM}), que a pessoa confere ao revisar o envio que traz o arquivo` };
   if (typeof dado.motivo !== 'string' || dado.motivo.trim().length < 3) return { valida: false, problema: `${rel(arquivo)}: falta o 'motivo'; esperado ${molde}` };
-  if (dado.receita !== sha256) return { valida: false, problema: `${rel(arquivo)} declara a receita ${String(dado.receita).slice(0, 19)}…, e a de hoje é ${sha256.slice(0, 19)}…; a declaração vale para o texto que a pessoa viu, e a pessoa declara de novo` };
+  if (dado.receita !== sha256) return { valida: false, ...(/^sha256:[0-9a-f]{64}$/.test(dado.receita) ? { velha: true } : {}), problema: `${rel(arquivo)} declara a receita ${String(dado.receita).slice(0, 19)}…, e a de hoje é ${sha256.slice(0, 19)}…; a declaração vale para o texto que a pessoa viu, e a pessoa declara de novo` };
   return { valida: true, por };
 }
 

@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { resolverCaminhoReceita } from './resolver-caminho-receita.mjs';
 import { lerRodadas, pastaDeRodadas } from './rodada-de-modelagem.mjs';
-import { etapaQueEspera, pecasDoAcervo } from './guardas/guarda-acervo.mjs';
+import { etapaQueEspera, motivoDaPlanejada, pecasDoAcervo, pecasPedidas } from './guardas/guarda-acervo.mjs';
 
 let raiz;
 let pecas;
@@ -63,6 +63,42 @@ describe('parte planejada que espera a etapa', () => {
     writeFileSync(join(pecas, 'objeto-de-prova/montagem.json'), montagem([]));
     expect(etapaQueEspera('objeto-de-prova/base', { raiz: pecas, semPassos: true })).toBe(null);
     expect(etapaQueEspera('objeto-de-prova/anel-cintura', { raiz: pecas, semPassos: true })).toBe(null);
+  });
+});
+
+describe('a peça avulsa planejada', () => {
+  const avulsa = () => join(pecas, 'avulsa-de-prova');
+  const PLANO = {
+    objeto: 'caixa de prova com tampa solta', referencias: ['referencias/alvo.md'], escala: { medida: 'altura', milimetros: 100 },
+    partes: ['caixa', 'tampa'].map((nome) => ({ nome, forma: 'caixa reta de prova com cantos vivos', tecnica: 'cubo no chão' })),
+    criteriosDeReprovacao: ['a tampa não assenta na caixa'],
+  };
+  const contatos = [{ par: ['caixa', 'tampa'], motivo: 'a tampa assenta na borda da caixa' }];
+
+  it('espera a modelagem até ter passo, e a que já teve rodada não espera', () => {
+    mkdirSync(join(avulsa(), 'referencias'), { recursive: true });
+    writeFileSync(join(avulsa(), 'receita.js'), 'export default { PASSOS: [] };\n');
+    expect(etapaQueEspera('avulsa-de-prova', { raiz: pecas, semPassos: true })).toEqual({ montagem: null, instancia: null });
+    expect(etapaQueEspera('avulsa-de-prova', { raiz: pecas })).toBe(null);
+    mkdirSync(join(avulsa(), 'rodadas'));
+    writeFileSync(join(avulsa(), 'rodadas/rodada-01.json'), '{}');
+    expect(etapaQueEspera('avulsa-de-prova', { raiz: pecas, semPassos: true })).toBe(null);
+    rmSync(join(avulsa(), 'rodadas'), { recursive: true });
+  });
+
+  it('confere o PLANO, as referências e os nomes dos pares sem geometria', () => {
+    const motivo = (receita) => motivoDaPlanejada('avulsa-de-prova', receita, { raiz });
+    expect(motivo({ PLANO, contatos })).toContain('referência(s) declarada(s) e ausente(s): referencias/alvo.md');
+    writeFileSync(join(avulsa(), 'referencias/alvo.md'), 'uma caixa com tampa\n');
+    expect(motivo({ PLANO, contatos })).toBeNull();
+    expect(motivo({ PLANO, contatos: [{ ...contatos[0], par: ['caixa', 'tanpa'] }] })).toContain("não tem parte 'tanpa'");
+    expect(motivo({ PLANO, separados: [{ par: ['caixa', 'fundo'], folgaMinima: 0.001, motivo: 'o fundo corre solto na caixa' }] })).toContain("não tem parte 'fundo'");
+    expect(motivo({ PLANO: { ...PLANO, partes: [] } })).toContain('PLANO INVÁLIDO');
+    rmSync(avulsa(), { recursive: true });
+  });
+
+  it('o nome do objeto vale pelas peças dele, e o desconhecido segue como veio', () => {
+    expect(pecasPedidas(['objeto', 'solta', 'nada'], ['objeto/a', 'objeto/b', 'objeto-outro/c', 'solta'])).toEqual(['objeto/a', 'objeto/b', 'solta', 'nada']);
   });
 });
 

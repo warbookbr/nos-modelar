@@ -320,7 +320,7 @@ Ler antes de começar, num orçamento de 6.000 bytes (linha de base de 32.617 by
 - `CLAUDE.md`
 - `.claude/skills/laco-de-modelagem/SKILL.md`
 
-Custo condicional à parte do orçamento: 25.564 bytes em 8 arquivos de apoio das skills, cada um aberto só na situação que o corpo da skill aponta.
+Custo condicional à parte do orçamento: 25.753 bytes em 8 arquivos de apoio das skills, cada um aberto só na situação que o corpo da skill aponta.
 
 Abrir só quando a condição aparecer:
 
@@ -334,7 +334,7 @@ Abrir só quando a condição aparecer:
 
 Skill: `laco-de-modelagem`.
 
-Comandos: `npm run rodada -- <peça> --acao`, `npm run rodada -- <peça> --registrar --modelador <arquivo> --critico <arquivo>`, `npm run rodada -- <peça> --decisao-da-pessoa "<quem decidiu>, <AAAA-MM-DD>: <as palavras>" --rodada <n>`, `npm run dossie -- <objeto>`.
+Comandos: `npm run rodada -- <peça> --acao`, `npm run rodada -- <peça> --registrar --modelador <arquivo> --critico <arquivo>`, `npm run rodada -- <peça> --decisao-da-pessoa "<quem decidiu>, <AAAA-MM-DD>: <as palavras>" --efeito=<aceita|muda|pausa> --rodada <n>`, `npm run dossie -- <objeto>`.
 
 Passo seguinte, sem estado lido: Rode npm run rodada -- <peça> --acao, que mede a receita atual e diz a próxima ação, e conduza a rodada pela skill laco-de-modelagem.
 

@@ -70,7 +70,7 @@
  *   node tools/modelar/rodada-de-modelagem.mjs <peça> --registrar --modelador modelador.txt --critico critico.jsonl [--atrito "texto"] [--pacote <pasta>] [--motivo-dos-pontos "<quem decidiu, data: por quê>"]...
  *   node tools/modelar/rodada-de-modelagem.mjs <peça> --registrar rodada.json
  *   node tools/modelar/rodada-de-modelagem.mjs <peça> --acao
- *   node tools/modelar/rodada-de-modelagem.mjs <peça> --decisao-da-pessoa "<quem decidiu, data: as palavras dela>" --rodada <n> [--substituir]
+ *   node tools/modelar/rodada-de-modelagem.mjs <peça> --decisao-da-pessoa "<quem decidiu, data: as palavras dela>" --efeito=<aceita|muda|pausa> [--partes=a,b] --rodada <n> [--substituir]
  *   node tools/modelar/rodada-de-modelagem.mjs --ajuda
  *   node tools/modelar/rodada-de-modelagem.mjs <peça> --perguntas
  *   node tools/modelar/rodada-de-modelagem.mjs <peça> --pedidos [<arquivo.json>] [--json]   os pedidos de alteração da pessoa, contados por etapa
@@ -96,7 +96,7 @@ import { especificadoresLocais } from '../bancadas/impressao-das-fontes.mjs';
 import { palavras } from './leitura-por-regioes.mjs';
 import { lascasDaReceita } from './lasca.mjs';
 import { conferirPromessasMedidas } from './promessa-medida.mjs';
-import { ARQUIVO_DAS_DECISOES, FORMATO_DAS_DECISOES, PASTA_RODADAS, REPO, SEM_PREFIXO, VERSAO_DAS_DECISOES, comandoDaDecisao, conferirDecisoes, exigirNome, recorte, lerDecisoesDaPessoa, lerRodadas, pastaDeRodadas } from './leitura-das-rodadas.mjs';
+import { ARQUIVO_DAS_DECISOES, FORMATO_DAS_DECISOES, PASTA_RODADAS, REPO, SEM_PREFIXO, VERSAO_DAS_DECISOES, comandoDaDecisao, conferirDecisoes, defeitoDoEfeito, exigirNome, recorte, lerDecisoesDaPessoa, lerRodadas, pastaDeRodadas } from './leitura-das-rodadas.mjs';
 
 export { ARQUIVO_DAS_DECISOES, FORMATO_DAS_DECISOES, PASTA_RODADAS, VERSAO_DAS_DECISOES, lerDecisoesDaPessoa, lerRodadas, pastaDeRodadas };
 
@@ -297,10 +297,11 @@ function gravarPorTroca(arquivo, texto) {
  * Grava a decisão da pessoa sobre uma rodada já registrada, sem tocar no arquivo da rodada. Recusa o formato errado, a data que não
  * existe, a futura e a anterior ao registro da rodada, a rodada que não existe, a segunda decisão para a mesma rodada sem `substituir`,
  * o `substituir` sem decisão anterior e o mesmo texto já gravado; com `substituir: true`, a anterior fica em `anteriores`, com a data
- * dela. `impressaoAtual` é a impressão das partes da receita de agora (`impressaoDasPartesDaReceita`), que a linha de comando tira
+ * dela. `efeito` diz o que a decisão faz (`aceita`, `muda` ou `pausa`), e `partes`, só com `muda`, quais partes mudam; `partesConhecidas` são
+ * os nomes que valem (os do PLANO e os da rodada), e o nome fora delas é recusado. `impressaoAtual` é a impressão das partes da receita de agora (`impressaoDasPartesDaReceita`), que a linha de comando tira
  * antes de chamar: sem ela a cópia que já saiu da pasta não se refaz. Devolve `{ entrada, arquivo, substituida, copia }`.
  */
-export function gravarDecisaoDaPessoa(peca, { rodada, decisao, substituir = false }, { pasta = pastaDeRodadas(peca), agora = () => new Date().toISOString(), receitaTexto = textoDaReceita(peca), impressaoAtual = null } = {}) {
+export function gravarDecisaoDaPessoa(peca, { rodada, decisao, efeito, partes = undefined, substituir = false }, { partesConhecidas = null, pasta = pastaDeRodadas(peca), agora = () => new Date().toISOString(), receitaTexto = textoDaReceita(peca), impressaoAtual = null } = {}) {
   const rodadas = lerRodadas(peca, { pasta });
   const numeros = rodadas.map((r) => r.numero);
   const registradas = numeros.length ? `as registradas são ${numeros.join(', ')}` : 'a peça não tem rodada registrada';
@@ -313,15 +314,20 @@ export function gravarDecisaoDaPessoa(peca, { rodada, decisao, substituir = fals
   }
   const normalizar = (limites) => { try { return normalizarDecisaoDaPessoa(decisao, { peca, rodada: Number.isInteger(numero) ? numero : '<n>', ...limites }); } catch (erro) { throw new Error(SEM_PREFIXO(erro.message)); } };
   normalizar({});
+  const defeito = defeitoDoEfeito({ efeito, partes });
+  if (defeito) throw new Error(`${defeito.oQue.replace(/^'(.*)'$/, '--$1')} recebido: ${defeito.recebido === undefined ? 'nada' : recorte(defeito.recebido)}; esperado ${defeito.esperado}. Grave com \`${comandoDaDecisao(peca, Number.isInteger(numero) ? numero : '<n>')}\`${efeito === 'muda' ? ', com --partes=a,b quando a mudança é só em algumas partes' : ''}.`);
   if (!Number.isInteger(numero) || !numeros.includes(numero)) {
     throw new Error(`--rodada recebido: ${JSON.stringify(rodada)}; esperado o número de uma rodada registrada de '${peca}' (${registradas}). `
       + `Grave com \`${comandoDaDecisao(peca)}\`, com o número da rodada que a pessoa viu${numeros.length ? '' : ', depois de registrar a rodada com --registrar'}.`);
   }
+  const fora = partesConhecidas && partes ? partes.filter((p) => !partesConhecidas.includes(p)) : [];
+  if (fora.length) throw new Error(`--partes recebido com ${fora.join(', ')}, que não é parte de '${peca}'; esperado entre ${partesConhecidas.join(', ')}.`);
   const gravadaEm = agora();
   const texto = normalizar({ ate: gravadaEm, registradaEm: rodadas.find((r) => r.numero === numero).registradaEm ?? null });
   const decisoes = lerDecisoesDaPessoa(peca, { pasta });
   const antiga = decisoes.find((d) => d.rodada === numero) ?? null;
-  if (antiga && antiga.decisao === texto) {
+  const mesmoEfeito = antiga && antiga.efeito === efeito && JSON.stringify(antiga.partes) === JSON.stringify(partes);
+  if (antiga && antiga.decisao === texto && mesmoEfeito) {
     throw new Error(`a rodada ${numero} de '${peca}' já tem esta decisão da pessoa gravada: ${JSON.stringify(antiga.decisao)}; recebido o mesmo texto${substituir ? ', com --substituir' : ''}; `
       + `esperado um texto novo só quando a pessoa disse outra coisa. Não há o que gravar: confira com \`node tools/modelar/rodada-de-modelagem.mjs ${peca} --acao\`.`);
   }
@@ -333,9 +339,10 @@ export function gravarDecisaoDaPessoa(peca, { rodada, decisao, substituir = fals
     throw new Error(`--substituir recebido e a rodada ${numero} de '${peca}' não tem decisão da pessoa gravada; esperado --substituir só quando a pessoa muda uma decisão já gravada. `
       + `Grave sem ele: \`${comandoDaDecisao(peca, numero)}\`.`);
   }
+  const doEfeito = (d) => ({ efeito: d.efeito, ...(d.partes ? { partes: d.partes } : {}) });
   const entrada = {
-    rodada: numero, decisao: texto, gravadaEm,
-    ...(antiga ? { anteriores: [...(antiga.anteriores ?? []), { decisao: antiga.decisao, gravadaEm: antiga.gravadaEm }] } : {}),
+    rodada: numero, decisao: texto, ...doEfeito({ efeito, partes }), gravadaEm,
+    ...(antiga ? { anteriores: [...(antiga.anteriores ?? []), { decisao: antiga.decisao, ...doEfeito(antiga), gravadaEm: antiga.gravadaEm }] } : {}),
   };
   const lista = [...decisoes.filter((d) => d.rodada !== numero), entrada].sort((a, b) => a.rodada - b.rodada);
   const arquivo = join(pasta, ARQUIVO_DAS_DECISOES);
@@ -389,10 +396,11 @@ export const AJUDA = `rodada-de-modelagem: o registro do laço de modelagem de u
       pacote.json da pasta do pacote (a da rodada, ou a de --pacote) mostra a receita medida, no texto e nas partes
   node tools/modelar/rodada-de-modelagem.mjs <peça> --registrar <rodada.json>
       grava a rodada de um JSON já montado
-  node tools/modelar/rodada-de-modelagem.mjs <peça> --decisao-da-pessoa ${FORMATO_DE_QUEM} --rodada <n> [--substituir]
+  node tools/modelar/rodada-de-modelagem.mjs <peça> --decisao-da-pessoa ${FORMATO_DE_QUEM} --efeito=<aceita|muda|pausa> [--partes=a,b] --rodada <n> [--substituir]
       grava a decisão da pessoa sobre a rodada <n> em rodadas/${ARQUIVO_DAS_DECISOES}, sem mexer na rodada; a cópia da receita
       dessa rodada (rodadas/receita-NN.js) passa a ficar guardada, e as rodadas seguintes não a apagam (além das ${COPIAS_COM_DECISAO_NA_PASTA}
-      rodadas decididas mais novas, a cópia mais antiga sai da pasta quando o git a tem igual)
+      rodadas decididas mais novas, a cópia mais antiga sai da pasta quando o git a tem igual). O efeito diz se ela aceita a forma, pede
+      mudança ou pausa o trabalho, e --partes, só com muda, quais partes mudam (sem ele, a peça inteira)
   node tools/modelar/rodada-de-modelagem.mjs <peça> --perguntas
       as perguntas de forma do pedido do crítico
   node tools/modelar/rodada-de-modelagem.mjs <peça> --pedidos [<arquivo.json>] [--json]
@@ -402,7 +410,7 @@ export const AJUDA = `rodada-de-modelagem: o registro do laço de modelagem de u
 
 A opção com valor aceita as duas escritas: --rodada 3 e --rodada=3, e só --atrito repete.
 A decisão da pessoa vai numa linha, com a data do dia em que ela decidiu (nem futura, nem anterior ao registro da rodada) e as palavras
-dela: a ferramenta não sugere palavras. --substituir só vale quando a rodada já tem decisão e o texto é outro.`;
+dela: a ferramenta não sugere palavras. --substituir só vale quando a rodada já tem decisão e o texto, o efeito ou as partes são outros.`;
 
 /* O nome antigo de `decisaoSobreAsParadas`, que `fluxo-do-objeto.mjs` e `etapas-da-montagem.mjs` ainda importam: os dois ficam fora do
    território do plano do laço mais rápido, e o nome sai daqui quando eles trocarem a importação. */
@@ -528,7 +536,7 @@ export async function medirReceita(peca, { rodadas, pasta, registroDasEtapas, ca
   const acervo = await conferirAcervoDaPeca([peca], { cachePorPrefixo: cache });
   const segundosDaPrimeiraExecucao = (performance.now() - inicioDaPrimeiraExecucao) / 1000;
   for (const r of acervo.reprovadas) falhas.push(`guarda:acervo reprovou '${r.peca}':\n${indentar(r.motivo)}`);
-  for (const e of acervo.esperando) falhas.push(`'${e.peca}' está planejada sem geometria (espera a etapa '${e.instancia}' de ${e.montagem}): não há o que medir`);
+  for (const e of acervo.esperando) falhas.push(`'${e.peca}' está planejada sem geometria (${e.montagem ? `espera a etapa '${e.instancia}' de ${e.montagem}` : 'espera a modelagem'}): não há o que medir`);
   const receita = receitaDoModulo(await importarReceita(caminho));
   /* a execução da receita atual, feita uma vez e dividida entre as medidas abaixo; a guarda do acervo, logo acima, deixou os pontos dela no cache */
   let dividida;
@@ -640,6 +648,8 @@ export function planoQueOCriticoLe(plano) {
   if (normal === null) return null;
   const lido = { ...normal };
   for (const campo of CAMPOS_OPCIONAIS_NAO_LIDOS_PELO_CRITICO) delete lido[campo];
+  /* `tecnicas` da parte escolhe a folha do Cérebro, e o pedido do crítico não a traz */
+  lido.partes = lido.partes.map(({ tecnicas: _, ...parte }) => parte);
   return lido;
 }
 
@@ -1035,7 +1045,7 @@ export function entradaDosArquivos({ modelador, critico = null, atrito = [], pec
   return entrada;
 }
 
-const OPCOES_COM_VALOR = ['--registrar', '--modelador', '--critico', '--atrito', '--pacote', '--motivo-dos-pontos', '--decisao-da-pessoa', '--rodada'];
+const OPCOES_COM_VALOR = ['--registrar', '--modelador', '--critico', '--atrito', '--pacote', '--motivo-dos-pontos', '--decisao-da-pessoa', '--rodada', '--efeito', '--partes'];
 const OPCOES_SEM_VALOR = ['--acao', '--substituir', '--ajuda', '--help'];
 const VALOR_ESPERADO = {
   '--modelador': 'o arquivo com a resposta do modelador',
@@ -1045,6 +1055,8 @@ const VALOR_ESPERADO = {
   '--motivo-dos-pontos': `o texto ${FORMATO_DE_QUEM}`,
   '--decisao-da-pessoa': `o texto ${FORMATO_DE_QUEM}`,
   '--rodada': 'o número da rodada',
+  '--efeito': 'aceita, muda ou pausa',
+  '--partes': 'os nomes das partes que mudam, separados por vírgula',
 };
 
 /* Separa a peça, as opções e os valores. `--atrito` repete, e nenhuma outra opção com valor: a segunda trocaria a primeira sem aviso.
@@ -1123,24 +1135,33 @@ async function comoCLI(argv, { env = process.env } = {}) {
   if (!peca) return { codigo: 1, texto: `recebido sem a peça; esperado o nome dela antes das opções, como em \`node tools/modelar/rodada-de-modelagem.mjs <objeto>/<peça> --acao\`.\n\n${AJUDA}` };
   const { pasta, aviso } = pastaDaLinhaDeComando(peca, env);
   const daPessoa = opcoes['decisao-da-pessoa'];
-  if (daPessoa === undefined && (opcoes.rodada !== undefined || opcoes.substituir)) {
-    return { codigo: 1, texto: `--rodada e --substituir recebidos sem --decisao-da-pessoa; esperado \`node tools/modelar/rodada-de-modelagem.mjs ${peca} --decisao-da-pessoa ${FORMATO_DE_QUEM} --rodada <n>\`.` };
+  if (daPessoa === undefined && (opcoes.rodada !== undefined || opcoes.efeito !== undefined || opcoes.partes !== undefined || opcoes.substituir)) {
+    return { codigo: 1, texto: `--rodada, --efeito, --partes ou --substituir recebidos sem --decisao-da-pessoa; esperado \`${comandoDaDecisao(peca)}\`.` };
   }
   if (daPessoa !== undefined) {
     if (opcoes.registrar !== undefined) {
       return { codigo: 1, texto: '--decisao-da-pessoa recebido junto de --registrar; esperado em dois comandos, porque a decisão é de quem viu a peça da rodada gravada. '
-        + `Registre a rodada e depois grave com \`node tools/modelar/rodada-de-modelagem.mjs ${peca} --decisao-da-pessoa ${FORMATO_DE_QUEM} --rodada <n>\`.` };
+        + `Registre a rodada e depois grave com \`${comandoDaDecisao(peca)}\`.` };
     }
-    const outras = Object.keys(opcoes).filter((k) => !['decisao-da-pessoa', 'rodada', 'substituir'].includes(k) && (k !== 'atrito' || opcoes.atrito.length > 0));
+    const outras = Object.keys(opcoes).filter((k) => !['decisao-da-pessoa', 'rodada', 'efeito', 'partes', 'substituir'].includes(k) && (k !== 'atrito' || opcoes.atrito.length > 0));
     if (outras.length) {
-      return { codigo: 1, texto: `--decisao-da-pessoa recebido junto de ${outras.map((k) => `--${k}`).join(', ')}; esperado só com --rodada <n> e, quando a pessoa muda a decisão, --substituir: este comando só grava a decisão. `
-        + `Grave com \`node tools/modelar/rodada-de-modelagem.mjs ${peca} --decisao-da-pessoa ${FORMATO_DE_QUEM} --rodada <n>\` e confira depois com \`node tools/modelar/rodada-de-modelagem.mjs ${peca} --acao\`.` };
+      return { codigo: 1, texto: `--decisao-da-pessoa recebido junto de ${outras.map((k) => `--${k}`).join(', ')}; esperado só com --efeito, --partes, --rodada <n> e, quando a pessoa muda a decisão, --substituir: este comando só grava a decisão. `
+        + `Grave com \`${comandoDaDecisao(peca)}\` e confira depois com \`node tools/modelar/rodada-de-modelagem.mjs ${peca} --acao\`.` };
     }
     /* a impressão das partes da receita de agora, para refazer a cópia que já saiu da pasta; a peça sem receita executável fica sem ela */
     let impressaoAtual = null;
     try { impressaoAtual = await (await import('./vistas-para-critica.mjs')).impressaoDasPartesDaReceita(resolverCaminhoReceita(peca)); } catch { impressaoAtual = null; }
-    const { entrada, arquivo, substituida, copia } = gravarDecisaoDaPessoa(peca, { rodada: opcoes.rodada, decisao: daPessoa, substituir: opcoes.substituir === true }, { pasta, impressaoAtual });
-    return { codigo: 0, texto: `${aviso}decisão da pessoa sobre a rodada ${entrada.rodada} gravada em ${arquivo.replace(`${REPO}/`, '')}: ${JSON.stringify(entrada.decisao)}`
+    const partes = opcoes.partes?.split(',').map((p) => p.trim()).filter(Boolean);
+    /* os nomes que --partes aceita: os do PLANO de hoje e os da rodada; a receita que não importa deixa só os da rodada */
+    let partesConhecidas = null;
+    if (partes) {
+      const daRodada = lerRodadas(peca, { pasta }).find((r) => String(r.numero) === String(opcoes.rodada))?.partes ?? [];
+      let doPlano = [];
+      try { doPlano = receitaDoModulo(await importarReceita(resolverCaminhoReceita(peca))).PLANO.partes; } catch { doPlano = []; }
+      partesConhecidas = [...new Set([...doPlano, ...daRodada].map((p) => p.nome))];
+    }
+    const { entrada, arquivo, substituida, copia } = gravarDecisaoDaPessoa(peca, { rodada: opcoes.rodada, decisao: daPessoa, efeito: opcoes.efeito, partes, substituir: opcoes.substituir === true }, { pasta, impressaoAtual, partesConhecidas });
+    return { codigo: 0, texto: `${aviso}decisão da pessoa sobre a rodada ${entrada.rodada} gravada em ${arquivo.replace(`${REPO}/`, '')}, efeito ${entrada.efeito}${entrada.partes ? ` em ${entrada.partes.join(', ')}` : ''}: ${JSON.stringify(entrada.decisao)}`
       + (substituida ? `\nsubstituiu a anterior, que ficou guardada: ${JSON.stringify(substituida.decisao)}` : '')
       + `\n${fraseDaCopia(copia, { peca, rodada: entrada.rodada })}` };
   }

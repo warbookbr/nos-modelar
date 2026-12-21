@@ -247,7 +247,7 @@ describe('o texto da decisão da pessoa sobre uma rodada', () => {
       let mensagem = null;
       try { normalizarDecisaoDaPessoa(ruim, { peca: 'peca-de-ensaio', rodada: 3, ...opcoes }); } catch (erro) { mensagem = erro.message; }
       expect(mensagem, JSON.stringify(ruim)).toBe(`laço de modelagem: decisão da pessoa recebida: ${JSON.stringify(ruim)} (${defeito}); esperado ${FORMATO_DE_QUEM}, numa linha só, com a data do dia em que a pessoa decidiu e as palavras dela. `
-        + `Grave com \`node tools/modelar/rodada-de-modelagem.mjs peca-de-ensaio --decisao-da-pessoa ${FORMATO_DE_QUEM} --rodada 3\`.`);
+        + `Grave com \`node tools/modelar/rodada-de-modelagem.mjs peca-de-ensaio --decisao-da-pessoa ${FORMATO_DE_QUEM} --efeito=<aceita|muda|pausa> --rodada 3\`.`);
       /* o comando da recusa traz o molde: nenhuma data de verdade e nenhuma palavra que a pessoa não disse */
       expect(mensagem.slice(mensagem.indexOf('Grave com'))).not.toMatch(/\d{4}-\d{2}-\d{2}|aprovad|pode seguir/);
     };

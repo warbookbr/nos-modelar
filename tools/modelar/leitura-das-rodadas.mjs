@@ -6,7 +6,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { FORMATO_DE_QUEM, normalizarDecisaoDaPessoa } from '../../src/autoria/laco-de-modelagem.js';
+import { comandoDaDecisao, EFEITOS_DA_DECISAO, normalizarDecisaoDaPessoa } from '../../src/autoria/laco-de-modelagem.js';
 import { resolverCaminhoReceita } from './resolver-caminho-receita.mjs';
 
 export const SEM_PREFIXO = (mensagem) => String(mensagem).replace(/^laço de modelagem: /, '');
@@ -55,28 +55,42 @@ export function lerRodadas(peca, { pasta = pastaDeRodadas(peca) } = {}) {
 
 export const ARQUIVO_DAS_DECISOES = 'decisoes-da-pessoa.json';
 export const FORMATO_DAS_DECISOES = 'mecanifica.decisoes-da-pessoa';
-export const VERSAO_DAS_DECISOES = 1;
-export const comandoDaDecisao = (peca, rodada = '<n>') => `node tools/modelar/rodada-de-modelagem.mjs ${peca} --decisao-da-pessoa ${FORMATO_DE_QUEM} --rodada ${rodada}`;
+/* A versão 2 (2026-12-21) diz o `efeito` de cada decisão e, no pedido de mudança, as `partes`: sem ele, o pedido de mudança valia como aceite.
+   O único arquivo da versão 1 do acervo, o do furgão realista, foi migrado junto, e a versão 1 não se lê mais. */
+export const VERSAO_DAS_DECISOES = 2;
+export { comandoDaDecisao };
 
 const CHAVES_DO_ARQUIVO = ['formato', 'versao', 'peca', 'decisoes'];
-const CHAVES_DA_ENTRADA = ['rodada', 'decisao', 'gravadaEm', 'anteriores'];
-const CHAVES_DA_ANTERIOR = ['decisao', 'gravadaEm'];
+const CHAVES_DA_ENTRADA = ['rodada', 'decisao', 'efeito', 'partes', 'gravadaEm', 'anteriores'];
+const CHAVES_DA_ANTERIOR = ['decisao', 'efeito', 'partes', 'gravadaEm'];
+const NOME_DE_PARTE = /^[a-zA-Z][a-zA-Z0-9]*$/;
 const INSTANTE_ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 const instanteIso = (v) => typeof v === 'string' && INSTANTE_ISO.test(v) && !Number.isNaN(Date.parse(v)) && new Date(v).toISOString() === v;
 const ehObjeto = (v) => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
 const chavesAMais = (objeto, aceitas) => Object.keys(objeto).filter((k) => !aceitas.includes(k));
 export const recorte = (v) => { const t = JSON.stringify(v) ?? String(v); return t.length > 200 ? `${t.slice(0, 200)}…` : t; };
 
+/** O defeito do efeito e das partes de uma decisão, `{ oQue, recebido, esperado }`, ou null. As partes só cabem em `muda`, e a ausência delas é a peça inteira. */
+export function defeitoDoEfeito({ efeito, partes }) {
+  if (!EFEITOS_DA_DECISAO.includes(efeito)) return { oQue: "'efeito'", recebido: efeito, esperado: `um de ${EFEITOS_DA_DECISAO.join(', ')}: aceita a forma, pede mudança ou pausa o trabalho` };
+  if (partes === undefined) return null;
+  if (efeito !== 'muda') return { oQue: "'partes'", recebido: partes, esperado: `o campo ausente, porque as partes só cabem no efeito muda, e o recebido é ${efeito}` };
+  if (!Array.isArray(partes) || !partes.length || partes.some((p) => typeof p !== 'string' || !NOME_DE_PARTE.test(p)) || new Set(partes).size !== partes.length) {
+    return { oQue: "'partes'", recebido: partes, esperado: 'a lista não vazia, sem repetição, dos nomes de parte que mudam (letras e dígitos), ou o campo ausente para a peça inteira' };
+  }
+  return null;
+}
+
 /* A conferência do conteúdo de `decisoes-da-pessoa.json`, a mesma na leitura e antes da gravação. Cada recusa diz o recebido, o esperado
    e o conserto. As chaves são fechadas: um campo a mais (`aprovada`, `limite`) seria lido por alguém como decisão que a ferramenta não
    conferiu. `rodadas` são as rodadas registradas da peça, que dão as que existem e a data do registro de cada uma. */
 export function conferirDecisoes(dado, { peca, arquivo, rodadas }) {
-  const molde = `{ "formato": "${FORMATO_DAS_DECISOES}", "versao": ${VERSAO_DAS_DECISOES}, "peca": "${peca}", "decisoes": [{ "rodada", "decisao", "gravadaEm", "anteriores"? }] }`;
+  const molde = `{ "formato": "${FORMATO_DAS_DECISOES}", "versao": ${VERSAO_DAS_DECISOES}, "peca": "${peca}", "decisoes": [{ "rodada", "decisao", "efeito", "partes"?, "gravadaEm", "anteriores"? }] }`;
   const conserto = `O arquivo é escrito pela ferramenta: desfaça a edição e grave com \`${comandoDaDecisao(peca)}\`.`;
   const recusar = (oQue, recebido, esperado) => { throw new Error(`${arquivo}: ${oQue} recebido: ${recorte(recebido)}; esperado ${esperado}. ${conserto}`); };
   if (!ehObjeto(dado)) recusar('conteúdo', dado, molde);
   if (dado.formato !== FORMATO_DAS_DECISOES) recusar("'formato'", dado.formato, `"${FORMATO_DAS_DECISOES}", em ${molde}`);
-  if (dado.versao !== VERSAO_DAS_DECISOES) recusar("'versao'", dado.versao, `${VERSAO_DAS_DECISOES}, a única versão que esta ferramenta lê`);
+  if (dado.versao !== VERSAO_DAS_DECISOES) recusar("'versao'", dado.versao, `${VERSAO_DAS_DECISOES}, a única versão que esta ferramenta lê; a 1 não dizia o efeito de cada decisão`);
   if (dado.peca !== peca) recusar("'peca'", dado.peca, `"${peca}", a peça dona desta pasta de rodadas`);
   if (!Array.isArray(dado.decisoes)) recusar("'decisoes'", dado.decisoes, `a lista das decisões, uma entrada por rodada, em ${molde}`);
   const aMais = chavesAMais(dado, CHAVES_DO_ARQUIVO);
@@ -87,9 +101,10 @@ export function conferirDecisoes(dado, { peca, arquivo, rodadas }) {
     try { normalizarDecisaoDaPessoa(valor, { peca, rodada, ate: gravadaEm, registradaEm: registradaEm.get(rodada) }); } catch (erro) { throw new Error(`${arquivo}, ${onde}: ${SEM_PREFIXO(erro.message)}`); }
     if (valor !== valor.trim()) recusar(`${onde}, 'decisao'`, valor, 'o texto sem branco nas pontas, como a ferramenta grava');
   };
+  const efeitoDe = (d, onde) => { const defeito = defeitoDoEfeito(d); if (defeito) recusar(`${onde}, ${defeito.oQue}`, defeito.recebido, defeito.esperado); };
   const vistas = new Set();
   for (const d of dado.decisoes) {
-    if (!ehObjeto(d)) recusar('entrada', d, '{ "rodada", "decisao", "gravadaEm" }');
+    if (!ehObjeto(d)) recusar('entrada', d, '{ "rodada", "decisao", "efeito", "gravadaEm" }');
     if (!Number.isInteger(d.rodada) || d.rodada < 1) recusar("'rodada'", d.rodada, 'o número inteiro, a partir de 1, da rodada que a pessoa viu');
     const onde = `rodada ${d.rodada}`;
     if (vistas.has(d.rodada)) recusar(`${onde}, segunda entrada`, d, 'uma entrada por rodada, com a substituída em \'anteriores\'');
@@ -99,14 +114,16 @@ export function conferirDecisoes(dado, { peca, arquivo, rodadas }) {
     if (sobrando.length) recusar(`${onde}, campo a mais`, sobrando, `só ${CHAVES_DA_ENTRADA.join(', ')}`);
     if (!instanteIso(d.gravadaEm)) recusar(`${onde}, 'gravadaEm'`, d.gravadaEm, 'o instante da gravação em ISO e UTC, como "2026-01-31T12:00:00.000Z"');
     texto(d.decisao, onde, d.rodada, d.gravadaEm);
+    efeitoDe(d, onde);
     if (d.anteriores === undefined) continue;
-    if (!Array.isArray(d.anteriores) || d.anteriores.length === 0) recusar(`${onde}, 'anteriores'`, d.anteriores, 'a lista não vazia das decisões substituídas, [{ "decisao", "gravadaEm" }], ou o campo ausente');
+    if (!Array.isArray(d.anteriores) || d.anteriores.length === 0) recusar(`${onde}, 'anteriores'`, d.anteriores, 'a lista não vazia das decisões substituídas, [{ "decisao", "efeito", "gravadaEm" }], ou o campo ausente');
     for (const a of d.anteriores) {
-      if (!ehObjeto(a)) recusar(`${onde}, entrada de 'anteriores'`, a, '{ "decisao", "gravadaEm" }');
+      if (!ehObjeto(a)) recusar(`${onde}, entrada de 'anteriores'`, a, '{ "decisao", "efeito", "gravadaEm" }');
       const demais = chavesAMais(a, CHAVES_DA_ANTERIOR);
       if (demais.length) recusar(`${onde}, campo a mais em 'anteriores'`, demais, `só ${CHAVES_DA_ANTERIOR.join(', ')}`);
       if (!instanteIso(a.gravadaEm)) recusar(`${onde}, 'gravadaEm' de 'anteriores'`, a.gravadaEm, 'o instante da gravação em ISO e UTC, como "2026-01-31T12:00:00.000Z"');
       texto(a.decisao, `${onde}, 'anteriores'`, d.rodada, a.gravadaEm);
+      efeitoDe(a, `${onde}, 'anteriores'`);
     }
     const instantes = [...d.anteriores.map((a) => a.gravadaEm), d.gravadaEm];
     const fora = instantes.findIndex((quando, k) => k > 0 && quando < instantes[k - 1]);
@@ -115,7 +132,7 @@ export function conferirDecisoes(dado, { peca, arquivo, rodadas }) {
 }
 
 /**
- * As decisões da pessoa gravadas para a peça, em ordem de rodada: `[{ rodada, decisao, gravadaEm, anteriores? }]`, e vazia sem o
+ * As decisões da pessoa gravadas para a peça, em ordem de rodada: `[{ rodada, decisao, efeito, partes?, gravadaEm, anteriores? }]`, e vazia sem o
  * arquivo. O arquivo mexido à mão e errado é recusado com o recebido, o esperado e o comando que grava certo: a peça é a da pasta, toda
  * rodada citada existe, as chaves são as da ferramenta, `gravadaEm` é instante ISO e cada texto passa na regra do formato e das datas.
  */

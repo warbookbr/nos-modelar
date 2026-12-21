@@ -1132,6 +1132,12 @@ describe('o PLANO que o crítico lê', () => {
     expect(planoQueOCriticoLe({ ...PLANO, categoria: 'utensilios' })).not.toHaveProperty('categoria');
   });
 
+  it('a receita que só ganha `tecnicas` nas partes segue com a mesma impressão do que o crítico leu', () => {
+    const com = { ...PLANO, partes: PLANO.partes.map((p) => ({ ...p, tecnicas: ['revolucao'] })) };
+    expect(planoQueOCriticoLe(com)).toEqual(planoQueOCriticoLe(PLANO));
+    expect(planoQueOCriticoLe({ ...PLANO, partes: PLANO.partes.map((p) => ({ ...p, forma: 'cone com fundo maciço e boca larga' })) })).not.toEqual(planoQueOCriticoLe(PLANO));
+  });
+
   it('todo campo opcional do PLANO está classificado como lido ou não lido pelo crítico, e só em uma lista', () => {
     const classificados = [...CAMPOS_OPCIONAIS_LIDOS_PELO_CRITICO, ...CAMPOS_OPCIONAIS_NAO_LIDOS_PELO_CRITICO];
     expect(new Set(classificados).size).toBe(classificados.length);
@@ -1142,7 +1148,7 @@ describe('o PLANO que o crítico lê', () => {
 describe('a decisão da pessoa, num arquivo ao lado das rodadas', () => {
   const PECA = 'peca-da-decisao';
   const MOLDE = '"<quem decidiu>, <AAAA-MM-DD>: <as palavras ou o porquê>"';
-  const COMANDO = (rodada = '<n>') => `node tools/modelar/rodada-de-modelagem.mjs ${PECA} --decisao-da-pessoa ${MOLDE} --rodada ${rodada}`;
+  const COMANDO = (rodada = '<n>') => `node tools/modelar/rodada-de-modelagem.mjs ${PECA} --decisao-da-pessoa ${MOLDE} --efeito=<aceita|muda|pausa> --rodada ${rodada}`;
   const DECISAO = 'a pessoa, 2026-11-26: a tampa está boa, falta o arco traseiro';
   const OUTRA = 'a pessoa, 2026-11-27: olhei de novo, a tampa também precisa descer';
   const REGISTRO = '2026-11-25T10:00:00.000Z';
@@ -1150,7 +1156,7 @@ describe('a decisão da pessoa, num arquivo ao lado das rodadas', () => {
   const pasta = () => join(area, PECA);
   const arquivo = () => join(pasta(), ARQUIVO_DAS_DECISOES);
   const rodada = (quantos = 1) => gravarRodada(PECA, { partes: CONFERIDAS, medidas: { passou: true, relatorio: 'ok' }, veredito: veredito(quantos) }, { pasta: pasta(), receitaTexto: 'export const X = 1;\n', agora: () => REGISTRO });
-  const decidir = (entrada, agora = GRAVACAO) => gravarDecisaoDaPessoa(PECA, entrada, { pasta: pasta(), agora: () => agora });
+  const decidir = (entrada, agora = GRAVACAO) => gravarDecisaoDaPessoa(PECA, { efeito: 'aceita', ...entrada }, { pasta: pasta(), agora: () => agora });
   const decisoes = () => lerDecisoesDaPessoa(PECA, { pasta: pasta() });
   const mensagemDe = (fn) => { try { fn(); } catch (erro) { return erro.message; } return null; };
   const recusaDoTexto = (ruim, defeito, n = 1) => `decisão da pessoa recebida: ${JSON.stringify(ruim)} (${defeito}); esperado ${MOLDE}, numa linha só, com a data do dia em que a pessoa decidiu e as palavras dela. Grave com \`${COMANDO(n)}\`.`;
@@ -1162,15 +1168,15 @@ describe('a decisão da pessoa, num arquivo ao lado das rodadas', () => {
     rodada(); rodada();
     const antes = [1, 2].map((n) => readFileSync(join(pasta(), `rodada-0${n}.json`), 'utf8'));
     const { entrada, substituida } = decidir({ rodada: '2', decisao: ` ${DECISAO} ` });
-    expect(entrada).toEqual({ rodada: 2, decisao: DECISAO, gravadaEm: GRAVACAO });
+    expect(entrada).toEqual({ rodada: 2, decisao: DECISAO, efeito: 'aceita', gravadaEm: GRAVACAO });
     expect(substituida).toBeNull();
     decidir({ rodada: 1, decisao: OUTRA });
     /* o arquivo gravado, byte a byte: o formato, a versão, a peça e as decisões em ordem de rodada, a 2 gravada antes da 1 */
     expect(readFileSync(arquivo(), 'utf8')).toBe(`${JSON.stringify({
-      formato: 'mecanifica.decisoes-da-pessoa', versao: 1, peca: PECA,
-      decisoes: [{ rodada: 1, decisao: OUTRA, gravadaEm: GRAVACAO }, { rodada: 2, decisao: DECISAO, gravadaEm: GRAVACAO }],
+      formato: 'mecanifica.decisoes-da-pessoa', versao: 2, peca: PECA,
+      decisoes: [{ rodada: 1, decisao: OUTRA, efeito: 'aceita', gravadaEm: GRAVACAO }, { rodada: 2, decisao: DECISAO, efeito: 'aceita', gravadaEm: GRAVACAO }],
     }, null, 2)}\n`);
-    expect(VERSAO_DAS_DECISOES).toBe(1);
+    expect(VERSAO_DAS_DECISOES).toBe(2);
     expect([1, 2].map((n) => readFileSync(join(pasta(), `rodada-0${n}.json`), 'utf8'))).toEqual(antes);
     expect(ler(PECA).map((r) => r.numero)).toEqual([1, 2]);
     expect(numeroDaProximaRodada(pasta())).toBe(3);
@@ -1189,6 +1195,24 @@ describe('a decisão da pessoa, num arquivo ao lado das rodadas', () => {
     decidir({ rodada: 2, decisao: OUTRA });
     expect(readFileSync(outroNome, 'utf8')).toBe(antes);
     expect(decisoes().map((d) => d.rodada)).toEqual([1, 2]);
+  });
+
+  it('o efeito é obrigatório, as partes só cabem em muda, e trocar só o efeito é decisão nova', () => {
+    rodada();
+    for (const efeito of [undefined, 'aprovada', '']) expect(mensagemDe(() => decidir({ rodada: 1, decisao: DECISAO, efeito })), String(efeito)).toContain(`--efeito recebido: ${efeito === undefined ? 'nada' : JSON.stringify(efeito)}; esperado um de aceita, muda, pausa`);
+    for (const efeito of ['aceita', 'pausa']) expect(mensagemDe(() => decidir({ rodada: 1, decisao: DECISAO, efeito, partes: ['tampa'] }))).toContain('--partes recebido: ["tampa"]; esperado o campo ausente');
+    for (const partes of [[], ['tampa', 'tampa'], ['a tampa']]) expect(mensagemDe(() => decidir({ rodada: 1, decisao: DECISAO, efeito: 'muda', partes }))).toContain('esperado a lista não vazia, sem repetição');
+    expect(mensagemDe(() => gravarDecisaoDaPessoa(PECA, { rodada: 1, decisao: DECISAO, efeito: 'muda', partes: ['tanpa'] }, { pasta: pasta(), agora: () => GRAVACAO, partesConhecidas: ['tampa'] }))).toContain("--partes recebido com tanpa, que não é parte de 'peca-da-decisao'; esperado entre tampa.");
+    expect(existsSync(arquivo())).toBe(false);
+    decidir({ rodada: 1, decisao: DECISAO });
+    expect(mensagemDe(() => decidir({ rodada: 1, decisao: DECISAO, substituir: true }))).toContain('já tem esta decisão da pessoa gravada');
+    decidir({ rodada: 1, decisao: DECISAO, efeito: 'muda', partes: ['tampa'], substituir: true });
+    expect(decisoes()).toEqual([{ rodada: 1, decisao: DECISAO, efeito: 'muda', partes: ['tampa'], gravadaEm: GRAVACAO, anteriores: [{ decisao: DECISAO, efeito: 'aceita', gravadaEm: GRAVACAO }] }]);
+    /* o arquivo mexido à mão, sem o efeito, é recusado na leitura */
+    const dado = JSON.parse(readFileSync(arquivo(), 'utf8'));
+    delete dado.decisoes[0].efeito;
+    writeFileSync(arquivo(), JSON.stringify(dado));
+    expect(mensagemDe(decisoes)).toContain("rodada 1, 'efeito' recebido: undefined; esperado um de aceita, muda, pausa");
   });
 
   it('sem o arquivo não há decisão, e nada é criado por ler', () => {
@@ -1258,12 +1282,12 @@ describe('a decisão da pessoa, num arquivo ao lado das rodadas', () => {
     expect(readFileSync(arquivo(), 'utf8')).toBe(gravado);
     const { entrada, substituida } = decidir({ rodada: 1, decisao: OUTRA, substituir: true });
     expect(substituida.decisao).toBe(DECISAO);
-    expect(entrada).toEqual({ rodada: 1, decisao: OUTRA, gravadaEm: GRAVACAO, anteriores: [{ decisao: DECISAO, gravadaEm: '2026-11-26T12:00:00.000Z' }] });
+    expect(entrada).toEqual({ rodada: 1, decisao: OUTRA, efeito: 'aceita', gravadaEm: GRAVACAO, anteriores: [{ decisao: DECISAO, efeito: 'aceita', gravadaEm: '2026-11-26T12:00:00.000Z' }] });
     expect(decisoes()).toEqual([entrada]);
     /* a terceira guarda as duas anteriores, da mais antiga à mais nova */
     const TERCEIRA = 'a pessoa, 2026-11-28: pode seguir com a tampa como está';
     expect(decidir({ rodada: 1, decisao: TERCEIRA, substituir: true }, '2026-11-28T09:00:00.000Z').entrada.anteriores)
-      .toEqual([{ decisao: DECISAO, gravadaEm: '2026-11-26T12:00:00.000Z' }, { decisao: OUTRA, gravadaEm: GRAVACAO }]);
+      .toEqual([{ decisao: DECISAO, efeito: 'aceita', gravadaEm: '2026-11-26T12:00:00.000Z' }, { decisao: OUTRA, efeito: 'aceita', gravadaEm: GRAVACAO }]);
   });
 
   it('substituir só vale com true, com decisão anterior e com texto diferente do gravado', () => {
@@ -1289,8 +1313,8 @@ describe('a decisão da pessoa, num arquivo ao lado das rodadas', () => {
   it('recusa o arquivo mexido à mão, dizendo o recebido, o esperado e o conserto', () => {
     rodada(); rodada();
     const escrever = (dado) => writeFileSync(arquivo(), typeof dado === 'string' ? dado : JSON.stringify(dado));
-    const cabeca = { formato: 'mecanifica.decisoes-da-pessoa', versao: 1, peca: PECA };
-    const boa = { rodada: 1, decisao: DECISAO, gravadaEm: GRAVACAO };
+    const cabeca = { formato: 'mecanifica.decisoes-da-pessoa', versao: 2, peca: PECA };
+    const boa = { rodada: 1, decisao: DECISAO, efeito: 'aceita', gravadaEm: GRAVACAO };
     const CONSERTO = `O arquivo é escrito pela ferramenta: desfaça a edição e grave com \`${COMANDO()}\`.`;
     const recusa = (dado, trecho) => {
       escrever(dado);
@@ -1305,24 +1329,24 @@ describe('a decisão da pessoa, num arquivo ao lado das rodadas', () => {
     escrever({ ...cabeca, decisoes: [boa] });
     expect(decisoes()).toEqual([boa]);
     recusa('{ não é json', 'recebido um texto que não é JSON');
-    recusa([], 'conteúdo recebido: []; esperado { "formato": "mecanifica.decisoes-da-pessoa", "versao": 1, "peca": "peca-da-decisao", "decisoes": [{ "rodada", "decisao", "gravadaEm", "anteriores"? }] }.');
+    recusa([], 'conteúdo recebido: []; esperado { "formato": "mecanifica.decisoes-da-pessoa", "versao": 2, "peca": "peca-da-decisao", "decisoes": [{ "rodada", "decisao", "efeito", "partes"?, "gravadaEm", "anteriores"? }] }.');
     /* o formato e a versão, cada um sozinho */
     recusa({ ...cabeca, formato: 'mecanifica.rodada-de-modelagem', decisoes: [boa] }, `'formato' recebido: "mecanifica.rodada-de-modelagem"; esperado "mecanifica.decisoes-da-pessoa"`);
-    recusa({ versao: 1, peca: PECA, decisoes: [boa] }, `'formato' recebido: undefined; esperado "mecanifica.decisoes-da-pessoa"`);
-    for (const versao of [2, 0, '1', undefined]) recusa({ ...cabeca, versao, decisoes: [boa] }, `'versao' recebido: ${JSON.stringify(versao) ?? 'undefined'}; esperado 1, a única versão que esta ferramenta lê.`);
+    recusa({ versao: 2, peca: PECA, decisoes: [boa] }, `'formato' recebido: undefined; esperado "mecanifica.decisoes-da-pessoa"`);
+    for (const versao of [1, 0, '2', undefined]) recusa({ ...cabeca, versao, decisoes: [boa] }, `'versao' recebido: ${JSON.stringify(versao) ?? 'undefined'}; esperado 2, a única versão que esta ferramenta lê; a 1 não dizia o efeito de cada decisão.`);
     /* a peça é a dona da pasta */
     recusa({ ...cabeca, peca: 'outra-peca', decisoes: [boa] }, `'peca' recebido: "outra-peca"; esperado "${PECA}", a peça dona desta pasta de rodadas.`);
-    recusa({ formato: cabeca.formato, versao: 1, decisoes: [boa] }, `'peca' recebido: undefined; esperado "${PECA}"`);
+    recusa({ formato: cabeca.formato, versao: 2, decisoes: [boa] }, `'peca' recebido: undefined; esperado "${PECA}"`);
     recusa({ ...cabeca, decisoes: { 1: boa } }, "'decisoes' recebido: {\"1\":");
     /* as chaves são fechadas, no arquivo, na entrada e na anterior */
     recusa({ ...cabeca, aprovada: true, decisoes: [boa] }, 'campo a mais recebido: ["aprovada"]; esperado só formato, versao, peca, decisoes.');
-    recusa({ ...cabeca, decisoes: [{ ...boa, aprovada: true, limite: 'sem' }] }, 'rodada 1, campo a mais recebido: ["aprovada","limite"]; esperado só rodada, decisao, gravadaEm, anteriores.');
-    recusa({ ...cabeca, decisoes: [{ ...boa, anteriores: [{ decisao: OUTRA, gravadaEm: GRAVACAO, por: 'a pessoa' }] }] }, `rodada 1, campo a mais em 'anteriores' recebido: ["por"]; esperado só decisao, gravadaEm.`);
+    recusa({ ...cabeca, decisoes: [{ ...boa, aprovada: true, limite: 'sem' }] }, 'rodada 1, campo a mais recebido: ["aprovada","limite"]; esperado só rodada, decisao, efeito, partes, gravadaEm, anteriores.');
+    recusa({ ...cabeca, decisoes: [{ ...boa, anteriores: [{ decisao: OUTRA, efeito: 'aceita', gravadaEm: GRAVACAO, por: 'a pessoa' }] }] }, `rodada 1, campo a mais em 'anteriores' recebido: ["por"]; esperado só decisao, efeito, partes, gravadaEm.`);
     /* a rodada: inteira, uma entrada por rodada, e registrada */
     for (const ruim of ['1', 0, 1.5, null]) recusa({ ...cabeca, decisoes: [{ ...boa, rodada: ruim }] }, `'rodada' recebido: ${JSON.stringify(ruim)}; esperado o número inteiro, a partir de 1, da rodada que a pessoa viu.`);
     recusa({ ...cabeca, decisoes: [boa, { ...boa, decisao: OUTRA }] }, 'rodada 1, segunda entrada recebido:');
     recusa({ ...cabeca, decisoes: [{ ...boa, rodada: 3 }] }, `'rodada' recebido: 3; esperado o número de uma rodada registrada de '${PECA}' (as registradas são 1, 2).`);
-    recusa({ ...cabeca, decisoes: ['aprovada'] }, 'entrada recebido: "aprovada"; esperado { "rodada", "decisao", "gravadaEm" }.');
+    recusa({ ...cabeca, decisoes: ['aprovada'] }, 'entrada recebido: "aprovada"; esperado { "rodada", "decisao", "efeito", "gravadaEm" }.');
     /* gravadaEm é o instante em ISO e UTC */
     for (const ruim of [undefined, '2026-11-27', '27/11/2026 12:00', '2026-11-27T12:00:00Z', '2026-13-27T12:00:00.000Z', '2026-02-30T12:00:00.000Z', 1795953600000]) {
       recusa({ ...cabeca, decisoes: [{ ...boa, gravadaEm: ruim }] }, `rodada 1, 'gravadaEm' recebido: ${JSON.stringify(ruim) ?? 'undefined'}; esperado o instante da gravação em ISO e UTC, como "2026-01-31T12:00:00.000Z".`);
@@ -1335,22 +1359,22 @@ describe('a decisão da pessoa, num arquivo ao lado das rodadas', () => {
     recusa({ ...cabeca, decisoes: [{ ...boa, decisao: 'a pessoa, 2026-11-01: aprovada' }] }, `a data 2026-11-01 é anterior ao registro da rodada 1, de ${REGISTRO}`);
     recusa({ ...cabeca, decisoes: [{ ...boa, decisao: ` ${DECISAO}` }] }, `rodada 1, 'decisao' recebido: ${JSON.stringify(` ${DECISAO}`)}; esperado o texto sem branco nas pontas, como a ferramenta grava.`);
     /* anteriores: lista não vazia de { decisao, gravadaEm }, cada texto na regra, da mais antiga à mais nova */
-    const anterior = { decisao: OUTRA, gravadaEm: '2026-11-27T08:00:00.000Z' };
+    const anterior = { decisao: OUTRA, efeito: 'aceita', gravadaEm: '2026-11-27T08:00:00.000Z' };
     escrever({ ...cabeca, decisoes: [{ ...boa, anteriores: [anterior] }] });
     expect(decisoes()[0].anteriores).toEqual([anterior]);
-    for (const ruim of [[], 'nenhuma', { 0: anterior }, null]) recusa({ ...cabeca, decisoes: [{ ...boa, anteriores: ruim }] }, `rodada 1, 'anteriores' recebido: ${JSON.stringify(ruim)}; esperado a lista não vazia das decisões substituídas, [{ "decisao", "gravadaEm" }], ou o campo ausente.`);
-    for (const ruim of [OUTRA, null, [OUTRA]]) recusa({ ...cabeca, decisoes: [{ ...boa, anteriores: [ruim] }] }, `rodada 1, entrada de 'anteriores' recebido: ${JSON.stringify(ruim)}; esperado { "decisao", "gravadaEm" }.`);
+    for (const ruim of [[], 'nenhuma', { 0: anterior }, null]) recusa({ ...cabeca, decisoes: [{ ...boa, anteriores: ruim }] }, `rodada 1, 'anteriores' recebido: ${JSON.stringify(ruim)}; esperado a lista não vazia das decisões substituídas, [{ "decisao", "efeito", "gravadaEm" }], ou o campo ausente.`);
+    for (const ruim of [OUTRA, null, [OUTRA]]) recusa({ ...cabeca, decisoes: [{ ...boa, anteriores: [ruim] }] }, `rodada 1, entrada de 'anteriores' recebido: ${JSON.stringify(ruim)}; esperado { "decisao", "efeito", "gravadaEm" }.`);
     recusa({ ...cabeca, decisoes: [{ ...boa, anteriores: [{ decisao: OUTRA }] }] }, `rodada 1, 'gravadaEm' de 'anteriores' recebido: undefined; esperado o instante da gravação em ISO e UTC`);
     recusa({ ...cabeca, decisoes: [{ ...boa, anteriores: [{ ...anterior, decisao: 'aprovada' }] }] }, `, rodada 1, 'anteriores': ${recusaDoTexto('aprovada', 'está fora do molde')}`);
     recusa({ ...cabeca, decisoes: [{ ...boa, anteriores: [{ gravadaEm: anterior.gravadaEm }] }] }, `, rodada 1, 'anteriores': decisão da pessoa recebida: undefined (não é texto)`);
     recusa({ ...cabeca, decisoes: [{ ...boa, anteriores: [{ ...anterior, gravadaEm: '2026-11-27T13:00:00.000Z' }] }] }, `rodada 1, ordem de 'anteriores' recebido: ["2026-11-27T13:00:00.000Z","${GRAVACAO}"]; esperado as substituídas da mais antiga à mais nova, e todas antes da que vale.`);
-    recusa({ ...cabeca, decisoes: [{ ...boa, anteriores: [anterior, { decisao: DECISAO, gravadaEm: '2026-11-27T07:00:00.000Z' }] }] }, `rodada 1, ordem de 'anteriores' recebido: ["2026-11-27T08:00:00.000Z","2026-11-27T07:00:00.000Z"]`);
+    recusa({ ...cabeca, decisoes: [{ ...boa, anteriores: [anterior, { decisao: DECISAO, efeito: 'aceita', gravadaEm: '2026-11-27T07:00:00.000Z' }] }] }, `rodada 1, ordem de 'anteriores' recebido: ["2026-11-27T08:00:00.000Z","2026-11-27T07:00:00.000Z"]`);
   });
 
   it('lê as decisões em ordem de rodada, mesmo do arquivo gravado fora de ordem', () => {
     rodada(); rodada(); rodada();
-    const entradas = [3, 1, 2].map((n) => ({ rodada: n, decisao: `a pessoa, 2026-11-26: vista a rodada ${n}`, gravadaEm: GRAVACAO }));
-    writeFileSync(arquivo(), JSON.stringify({ formato: 'mecanifica.decisoes-da-pessoa', versao: 1, peca: PECA, decisoes: entradas }));
+    const entradas = [3, 1, 2].map((n) => ({ rodada: n, decisao: `a pessoa, 2026-11-26: vista a rodada ${n}`, efeito: 'aceita', gravadaEm: GRAVACAO }));
+    writeFileSync(arquivo(), JSON.stringify({ formato: 'mecanifica.decisoes-da-pessoa', versao: 2, peca: PECA, decisoes: entradas }));
     expect(decisoes().map((d) => d.rodada)).toEqual([1, 2, 3]);
   });
 
@@ -1389,15 +1413,15 @@ describe('a decisão da pessoa, num arquivo ao lado das rodadas', () => {
 
   it('a linha de comando grava na pasta do teste, recusa a segunda sem --substituir e aceita com ele', () => {
     rodada(); rodada();
-    const gravou = roda(PECA, '--decisao-da-pessoa', DECISAO, '--rodada', '2');
+    const gravou = roda(PECA, '--efeito=aceita', '--decisao-da-pessoa', DECISAO, '--rodada', '2');
     expect(gravou.status).toBe(0); expect(gravou.stderr).toMatch(/^aviso: rodadas em pasta de teste \(MODELAR_RODADAS_EM_PASTA_DE_TESTE\): [^\n]+\n$/);
-    expect(gravou.stdout).toBe(`${AVISO()}decisão da pessoa sobre a rodada 2 gravada em ${arquivo()}: ${JSON.stringify(DECISAO)}\na cópia da receita julgada nessa rodada fica guardada em ${join(pasta(), 'receita-02.js')}.\n`);
+    expect(gravou.stdout).toBe(`${AVISO()}decisão da pessoa sobre a rodada 2 gravada em ${arquivo()}, efeito aceita: ${JSON.stringify(DECISAO)}\na cópia da receita julgada nessa rodada fica guardada em ${join(pasta(), 'receita-02.js')}.\n`);
     const [primeira] = decisoes();
     expect(primeira).toMatchObject({ rodada: 2, decisao: DECISAO });
     expect(primeira.gravadaEm).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
     const gravado = readFileSync(arquivo(), 'utf8');
     /* a segunda, sem --substituir: recusa, e o arquivo fica como estava */
-    const segunda = roda(PECA, `--decisao-da-pessoa=${OUTRA}`, '--rodada=2');
+    const segunda = roda(PECA, '--efeito=aceita', `--decisao-da-pessoa=${OUTRA}`, '--rodada=2');
     expect([segunda.status, segunda.stdout]).toEqual([1, '']);
     /* a recusa também diz que a pasta de teste está em uso, na primeira linha da saída de erro */
     expect(segunda.stderr).toMatch(/^aviso: rodadas em pasta de teste \(MODELAR_RODADAS_EM_PASTA_DE_TESTE\): /);
@@ -1405,20 +1429,20 @@ describe('a decisão da pessoa, num arquivo ao lado das rodadas', () => {
     expect(segunda.stderr).toContain(`\`${COMANDO(2)} --substituir\``);
     expect(readFileSync(arquivo(), 'utf8')).toBe(gravado);
     /* com --substituir: grava, e a anterior fica guardada */
-    const trocou = roda(PECA, '--decisao-da-pessoa', OUTRA, '--rodada', '2', '--substituir');
+    const trocou = roda(PECA, '--efeito=aceita', '--decisao-da-pessoa', OUTRA, '--rodada', '2', '--substituir');
     expect(trocou.status).toBe(0); expect(trocou.stderr).toMatch(/^aviso: rodadas em pasta de teste \(MODELAR_RODADAS_EM_PASTA_DE_TESTE\): [^\n]+\n$/);
-    expect(trocou.stdout).toBe(`${AVISO()}decisão da pessoa sobre a rodada 2 gravada em ${arquivo()}: ${JSON.stringify(OUTRA)}\nsubstituiu a anterior, que ficou guardada: ${JSON.stringify(DECISAO)}\na cópia da receita julgada nessa rodada fica guardada em ${join(pasta(), 'receita-02.js')}.\n`);
-    expect(decisoes()).toMatchObject([{ rodada: 2, decisao: OUTRA, anteriores: [{ decisao: DECISAO, gravadaEm: primeira.gravadaEm }] }]);
+    expect(trocou.stdout).toBe(`${AVISO()}decisão da pessoa sobre a rodada 2 gravada em ${arquivo()}, efeito aceita: ${JSON.stringify(OUTRA)}\nsubstituiu a anterior, que ficou guardada: ${JSON.stringify(DECISAO)}\na cópia da receita julgada nessa rodada fica guardada em ${join(pasta(), 'receita-02.js')}.\n`);
+    expect(decisoes()).toMatchObject([{ rodada: 2, decisao: OUTRA, anteriores: [{ decisao: DECISAO, efeito: 'aceita', gravadaEm: primeira.gravadaEm }] }]);
     /* --substituir na rodada sem decisão, e a rodada que não existe: recusa sem gravar */
-    const semAnterior = roda(PECA, '--decisao-da-pessoa', DECISAO, '--rodada', '1', '--substituir');
+    const semAnterior = roda(PECA, '--efeito=aceita', '--decisao-da-pessoa', DECISAO, '--rodada', '1', '--substituir');
     expect(semAnterior.status).toBe(1);
     expect(semAnterior.stderr).toContain(`--substituir recebido e a rodada 1 de '${PECA}' não tem decisão da pessoa gravada`);
-    const naoExiste = roda(PECA, '--decisao-da-pessoa', DECISAO, '--rodada', '999');
+    const naoExiste = roda(PECA, '--efeito=aceita', '--decisao-da-pessoa', DECISAO, '--rodada', '999');
     expect(naoExiste.status).toBe(1);
     expect(naoExiste.stderr).toContain(`rodada-de-modelagem: --rodada recebido: "999"; esperado o número de uma rodada registrada de '${PECA}' (as registradas são 1, 2). Grave com \`${COMANDO()}\`, com o número da rodada que a pessoa viu.`);
     expect(decisoes().map((d) => d.rodada)).toEqual([2]);
     /* a pasta de teste fica fora do repositório: a variável apontando para dentro dele é recusada, e nada é gravado */
-    const dentro = spawnSync(process.execPath, ['tools/modelar/rodada-de-modelagem.mjs', PECA, '--decisao-da-pessoa', DECISAO, '--rodada', '1'], { encoding: 'utf8', env: { ...process.env, [VARIAVEL_DA_PASTA_DE_TESTE]: resolve('procedural/pecas') } });
+    const dentro = spawnSync(process.execPath, ['tools/modelar/rodada-de-modelagem.mjs', PECA, '--efeito=aceita', '--decisao-da-pessoa', DECISAO, '--rodada', '1'], { encoding: 'utf8', env: { ...process.env, [VARIAVEL_DA_PASTA_DE_TESTE]: resolve('procedural/pecas') } });
     expect(dentro.status).toBe(1);
     expect(dentro.stderr).toContain(`${VARIAVEL_DA_PASTA_DE_TESTE} recebido: ${JSON.stringify(resolve('procedural/pecas'))}; esperado uma pasta fora do repositório`);
     expect(existsSync(resolve('procedural/pecas', PECA))).toBe(false);
@@ -1438,7 +1462,7 @@ describe('a decisão da pessoa, num arquivo ao lado das rodadas', () => {
     expect(lerArgumentos([PECA, '--registrar', '--atrito', 'um', '--atrito=dois']).opcoes.atrito).toEqual(['um', 'dois']);
     /* a opção que a ferramenta não conhece, com a lista das aceitas */
     for (const estranha of ['--substitui', '--decisao', '--rodada-da-pessoa=2', '--sem-cache']) {
-      expect(mensagemDe(() => lerArgumentos([PECA, '--acao', estranha])), estranha).toBe(`opção desconhecida recebida: ${estranha}; esperado uma destas: --acao, --substituir, --ajuda, --help, --registrar, --modelador, --critico, --atrito, --pacote, --motivo-dos-pontos, --decisao-da-pessoa, --rodada (--perguntas e --pedidos são outros modos, com as opções deles). `
+      expect(mensagemDe(() => lerArgumentos([PECA, '--acao', estranha])), estranha).toBe(`opção desconhecida recebida: ${estranha}; esperado uma destas: --acao, --substituir, --ajuda, --help, --registrar, --modelador, --critico, --atrito, --pacote, --motivo-dos-pontos, --decisao-da-pessoa, --rodada, --efeito, --partes (--perguntas e --pedidos são outros modos, com as opções deles). `
         + 'O uso de cada uma sai com `node tools/modelar/rodada-de-modelagem.mjs --ajuda`.');
     }
     const ajuda = roda('--ajuda');
@@ -1454,15 +1478,15 @@ describe('a decisão da pessoa, num arquivo ao lado das rodadas', () => {
     expect(comRegistro.stderr).toContain('--decisao-da-pessoa recebido junto de --registrar; esperado em dois comandos');
     const semDecisao = roda(PECA, '--acao', '--rodada=2');
     expect(semDecisao.status).toBe(1);
-    expect(semDecisao.stderr).toContain('--rodada e --substituir recebidos sem --decisao-da-pessoa');
+    expect(semDecisao.stderr).toContain('--rodada, --efeito, --partes ou --substituir recebidos sem --decisao-da-pessoa');
     /* a decisão junto de --acao, ou de outra opção que este comando não lê: recusa sem gravar, mesmo com a rodada registrada */
     rodada();
     for (const [outras, nomes] of [[['--acao'], '--acao'], [['--atrito', 'x', '--pacote', 'p'], '--atrito, --pacote']]) {
-      const junto = roda(PECA, '--decisao-da-pessoa', DECISAO, '--rodada', '1', ...outras);
+      const junto = roda(PECA, '--efeito=aceita', '--decisao-da-pessoa', DECISAO, '--rodada', '1', ...outras);
       expect([junto.status, junto.stdout], nomes).toEqual([1, '']);
-      expect(junto.stderr, nomes).toContain(`--decisao-da-pessoa recebido junto de ${nomes}; esperado só com --rodada <n> e, quando a pessoa muda a decisão, --substituir: este comando só grava a decisão. Grave com \`${COMANDO()}\``);
+      expect(junto.stderr, nomes).toContain(`--decisao-da-pessoa recebido junto de ${nomes}; esperado só com --efeito, --partes, --rodada <n> e, quando a pessoa muda a decisão, --substituir: este comando só grava a decisão. Grave com \`${COMANDO()}\``);
     }
-    const desconhecida = roda(PECA, '--decisao-da-pessoa', DECISAO, '--rodada', '1', '--substitui');
+    const desconhecida = roda(PECA, '--efeito=aceita', '--decisao-da-pessoa', DECISAO, '--rodada', '1', '--substitui');
     expect(desconhecida.status).toBe(1);
     expect(desconhecida.stderr).toContain('rodada-de-modelagem: opção desconhecida recebida: --substitui; esperado uma destas:');
     expect(existsSync(arquivo())).toBe(false);
@@ -1475,7 +1499,7 @@ describe('a decisão da pessoa, num arquivo ao lado das rodadas', () => {
     const com = (n, { julgada = true, impressaoDasPartes } = {}) => gravarRodada(PECA, {
       partes: CONFERIDAS, impressaoDasPartes, ...(julgada ? { medidas: { passou: true, relatorio: 'ok' }, veredito: veredito(1) } : { medidas: { passou: false, relatorio: 'a medida reprovou' } }),
     }, { pasta: pasta(), receitaTexto: TEXTO(n), agora: () => REGISTRO, recuperavel: () => false });
-    const decidirCom = (entrada, receitaTexto, impressaoAtual = null) => gravarDecisaoDaPessoa(PECA, entrada, { pasta: pasta(), agora: () => GRAVACAO, receitaTexto, impressaoAtual });
+    const decidirCom = (entrada, receitaTexto, impressaoAtual = null) => gravarDecisaoDaPessoa(PECA, { efeito: 'aceita', ...entrada }, { pasta: pasta(), agora: () => GRAVACAO, receitaTexto, impressaoAtual });
 
     it('a rodada com decisão guarda a cópia pelas rodadas seguintes, e a rodada sem decisão a perde como antes', () => {
       com(1); com(2);
@@ -1603,7 +1627,7 @@ describe('a decisão da pessoa, num arquivo ao lado das rodadas', () => {
 
     it('a linha de comando diz onde a cópia da rodada decidida ficou', () => {
       com(1);
-      const r = roda(PECA, '--decisao-da-pessoa', DECISAO, '--rodada', '1');
+      const r = roda(PECA, '--efeito=aceita', '--decisao-da-pessoa', DECISAO, '--rodada', '1');
       expect(r.status).toBe(0);
       expect(r.stdout).toContain(`decisão da pessoa sobre a rodada 1 gravada em`);
       expect(r.stdout).toContain(`a cópia da receita julgada nessa rodada fica guardada em ${join(pasta(), 'receita-01.js')}.`);
