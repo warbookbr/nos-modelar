@@ -55,7 +55,8 @@ A ferramenta que diz o lugar é ENVOLVER: ela lê os fatos que o objeto já grav
 2. a mesma pasta de objeto dá a mesma ficha, byte a byte, em duas sessões e num agente despachado, nas 3 peças de exemplo (o carro de base e duas de técnicas diferentes);
 3. toda ferramenta do mapa recusa fora do lugar dizendo o lugar e o fato que falta, provado por teste em 100% das ferramentas citadas nas fichas;
 4. a ficha do crítico não traz nenhuma linha de histórico de construção, provado por teste;
-5. a pessoa aprova o mapa, a lista de técnicas e cada ficha, por leitura.
+5. a pessoa aprova o mapa, a lista de técnicas e cada ficha de etapa, por leitura; a folha de técnica vale pela reflexão crítica corrigida, sem a leitura da pessoa, por decisão dela sobre essa proposta: "sim, aprovo e pode seguir assim" (por: brigsd, 2026-12-21);
+6. a etapa de modelar uma parte percorrida também num objeto de várias peças montadas e num com imagem de referência.
 
 ## Fatias
 
@@ -75,7 +76,7 @@ Fatia 1, 2026-12-21: o [mapa](../cerebro/README.md), com as dez etapas e as téc
 
 Fatia 2, 2026-12-21: `npm run lugar`, a porta `npm run abrir`, a ficha de `alinhar` nas duas versões e `npm run alinhamento`, que grava o aceite. Quem não escreveu a ficha a percorreu com dois objetos simulados, e as treze regras do mapa foram reescritas pelos achados. A pessoa aprovou as duas versões por leitura: "sim, aprovo as duas fichas e pode seguir" (por: brigsd, 2026-12-21).
 
-Fatia 3, primeira metade, 2026-12-21: a ficha de `modelar-parte` para o modelador e para quem conduz, a junção com a folha da técnica e as folhas de `revolucao`, `intersecao-pelas-vistas` e `acabamento`. A reflexão de quem não escreveu estes nós foi feita, e os achados corrigidos estão no [banco de provas](../banco-de-provas/cerebro-por-etapa-2026-12-21/README.md). Faltam as outras oito folhas e a aprovação da pessoa, inclusive a da redação nova da saída de `modelar-parte` no mapa.
+Fatia 3, primeira metade, 2026-12-21: a ficha de `modelar-parte` para o modelador e para quem conduz, a junção com a folha da técnica e as folhas de `revolucao`, `intersecao-pelas-vistas` e `acabamento`. A reflexão de quem não escreveu estes nós foi feita, e os achados corrigidos estão no [banco de provas](../banco-de-provas/cerebro-por-etapa-2026-12-21/README.md). A pessoa aprovou a ficha nas duas versões, as três folhas e a nova saída da etapa no mapa: "sim, aprovo e pode seguir assim" (por: brigsd, 2026-12-21). Faltam as outras oito folhas e os dois percursos do item 6 do gate.
 
 ## Fechamento
 

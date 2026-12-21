@@ -11,7 +11,7 @@ As etapas são as mesmas para qualquer peça.
 | `alinhar` | entender o objeto com a pessoa e escrever o `PLANO` da receita | o `PLANO` completo e o aceite da pessoa gravado |
 | `referencia` | preparar a prancha ou o contorno da imagem, quando a peça tem imagem | a prancha da referência gravada e conferida |
 | `escolher-forma` | mostrar as opções lado a lado quando ficou uma escolha em aberto | a escolha da pessoa gravada |
-| `modelar-parte` | construir a parte em foco pela técnica dela | a parte com geometria e o pacote da rodada gerado |
+| `modelar-parte` | construir a parte em foco pela técnica dela | todas as partes do `PLANO` com passo na receita, e a receita diferente da última rodada |
 | `criticar` | o crítico olha as vistas sem a história da construção | o veredito do crítico registrado na rodada |
 | `decidir` | a pessoa vê o resultado e aprova, pede mudança ou escolhe | a decisão da pessoa gravada |
 | `montar` | encaixar as partes, quando a peça tem várias | a montagem conferida |
@@ -20,6 +20,8 @@ As etapas são as mesmas para qualquer peça.
 | `fechada` | nada pendente | uma decisão nova da pessoa reabre a peça |
 
 Os dois lugares de borda são `fora-do-mapa`, para o trabalho que não é modelagem de peça (ferramenta, documento, plano), e `situacao-irregular`, para a pasta cujos fatos se contradizem.
+
+O passo escrito não prova geometria: `criticar` começa pela medida, e a receita que ela reprova volta a `modelar-parte` com a rodada registrada sem veredito. O pacote da rodada é entrega de `modelar-parte`, e não o fato que leva adiante. Aprovado pela pessoa: "sim, aprovo e pode seguir assim" (por: brigsd, 2026-12-21).
 
 ## Os papéis
 
@@ -77,7 +79,7 @@ A etapa de rascunho do `fluxo:objeto` entra em `escolher-forma`: o esboço é um
 
 `npm run lugar -- <peça>` lê só arquivos e responde em uma linha com o lugar, o número da regra que casou, a parte em foco e o fato que falta, com `--json` para montar a ficha. Ela reaproveita as leituras de `tools/modelar/fluxo-do-objeto.mjs` e `tools/modelar/leitura-das-rodadas.mjs`. Um teste prova cada regra numa peça montada para ela e confere que toda peça do acervo recebe um lugar deste mapa.
 
-Depois da linha vem a ficha do lugar, quando já escrita. A de `alinhar` tem duas versões, a [inteira](etapas/alinhar.md) e a que [pede só o aceite](etapas/alinhar-aceite.md), da regra 3. O que a ficha cita sem trazer se pede por `npm run abrir -- <nome>`, inclusive o [exemplo de alinhamento](exemplo-de-alinhamento.md). A de `modelar-parte` muda com o papel: a do [modelador](etapas/modelar-parte.md) sai com `--papel=modelador` e termina com a folha de cada técnica da parte em foco, e a de [quem conduz](etapas/modelar-parte-conduzir.md) traz a mensagem do despacho. Quando a rodada cita várias partes, `--parte=<nome>` pede a ficha de cada uma antes de a receita mudar.
+Depois da linha vem a ficha do lugar, quando já escrita. A de `alinhar` tem duas versões, a [inteira](etapas/alinhar.md) e a que [pede só o aceite](etapas/alinhar-aceite.md), da regra 3. O que a ficha cita sem trazer se pede por `npm run abrir -- <nome>`, inclusive o [exemplo de alinhamento](exemplo-de-alinhamento.md). A de `modelar-parte` muda com o papel: a do [modelador](etapas/modelar-parte.md) sai com `--papel=modelador` e termina com a folha de cada técnica da parte em foco, e a de [quem conduz](etapas/modelar-parte-conduzir.md) traz a mensagem do despacho. Quando a rodada cita várias partes, `--parte=<nome>` pede a ficha de cada uma antes de a receita mudar. A mesma opção traz a ficha de `modelar-parte` com a peça já em `criticar`, enquanto a receita de hoje não tem rodada.
 
 As folhas moram em `tecnicas/`, uma por técnica, e as escritas até agora são [`revolucao`](tecnicas/revolucao.md), [`intersecao-pelas-vistas`](tecnicas/intersecao-pelas-vistas.md) e [`acabamento`](tecnicas/acabamento.md). O arquivo criado ali entra sozinho na ficha e na porta. A técnica sem folha é dita pelo nome, com o guia de hoje, que mora em `tools/cerebro/tecnicas.mjs` e sai de lá quando a folha entra. Um teste executa o trecho de cada folha e cobra que ele feche a malha.
 
