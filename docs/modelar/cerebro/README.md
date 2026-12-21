@@ -55,7 +55,7 @@ O nome sem pasta não é lugar: a ferramenta o recusa e lista os nomes parecidos
 4. Uma referência de papel `principal` em `referencias/papeis.json` não tem a prancha gravada: `referencia`.
 5. Um esboço tem `emAberto: true` e não tem `escolha`: `escolher-forma`.
 6. Um ajuste em `rodadas/ajustes/` não tem em `absorvidoPor` o hash da receita que o absorveu: `absorver-ajuste`.
-7. Uma parte do `PLANO` não tem na receita um passo que lhe dê o nome (`parte`, ou `divisaoPorContorno` na região de uma chapa): `modelar-parte`, com o foco na primeira delas, na ordem do `PLANO`.
+7. Uma parte do `PLANO` não tem na receita um passo que lhe dê o nome (`parte`, ou `divisaoPorContorno` na região de uma chapa): `modelar-parte`, com o foco na primeira delas, na ordem do `PLANO`. A pausa da pessoa sobre a receita de hoje vale antes, pela regra 9.
 8. Não há `sem-rodada.json` válido para a receita de hoje, e não há rodada, ou a receita mudou desde a última, ou a última passou nas medidas e não tem veredito nem decisão: `criticar`.
 9. A última rodada é da receita de hoje e a decisão sobre ela é `pausa`; ou não há decisão, todas as partes do `PLANO` estão na rodada, e ela fechou ou o laço parou no limite ou sem convergência: `decidir`.
 10. A última rodada é da receita de hoje e a decisão sobre ela é `muda`; ou não há decisão e nenhum caso da regra 9 vale (medida reprovada, parte ausente, defeito ou nota abaixo da mínima): `modelar-parte`, com o foco na primeira parte citada pela decisão ou pela rodada, na ordem do `PLANO`, ou na peça inteira quando nenhuma é citada.

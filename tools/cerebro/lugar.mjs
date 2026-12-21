@@ -211,7 +211,9 @@ function ajusteSolto(u, f) {
   return null;
 }
 
-function parteSemPasso(u) {
+function parteSemPasso(u, f) {
+  /* a pausa da pessoa sobre a receita de hoje vale antes da parte que falta: a regra 9 responde por ela */
+  if (u.igualADaRodada && decisaoDaPessoa(u, f)?.efeito === 'pausa' && !semRodadaPorDecisao(u)) return null;
   let partes;
   try { partes = u.partesSemPasso(); } catch (erro) { return naUnidade('modelar-parte', u, `a lista de PASSOS da receita, que não se deixa ler (${primeiraLinha(erro.message)})`); }
   return partes.length ? naUnidade('modelar-parte', u, `o passo que dá o nome à parte na receita${partes.length > 1 ? `; sem passo também ${cita(partes.slice(1))}` : ''}`, partes[0]) : null;

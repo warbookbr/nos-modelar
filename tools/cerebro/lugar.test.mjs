@@ -136,6 +136,7 @@ describe('as regras do mapa', () => {
   it('a decisão da pessoa sobre a última rodada vale antes do veredito do crítico', async () => {
     const comDefeito = { ...FECHADA, veredito: veredito(5, 'base') };
     expect(await onde(peca('aceita-com-defeito', { rodadas: [comDefeito], decisao: { efeito: 'aceita' } }))).toEqual(['fechada', 13, 'aceita-com-defeito', null]);
+    expect(await onde(peca('pausada-incompleta', { receita: { passos: ['base'] }, rodadas: [comDefeito], decisao: { efeito: 'pausa' } }))).toEqual(['decidir', 9, 'pausada-incompleta', null]);
     expect(await onde(peca('pausada', { rodadas: [comDefeito], decisao: { efeito: 'pausa' } }))).toEqual(['decidir', 9, 'pausada', null]);
     expect(await onde(peca('muda-parte', { rodadas: [FECHADA], decisao: { efeito: 'muda', partes: ['coluna'] } }))).toEqual(['modelar-parte', 10, 'muda-parte', 'coluna']);
     expect(await onde(peca('muda-inteira', { rodadas: [FECHADA], decisao: { efeito: 'muda' } }))).toEqual(['modelar-parte', 10, 'muda-inteira', null]);

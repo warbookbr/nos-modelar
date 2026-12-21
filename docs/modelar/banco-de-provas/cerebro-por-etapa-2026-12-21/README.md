@@ -91,6 +91,7 @@ Fica para a fatia 4:
 
 Casos que as regras resolvem de um jeito discutível, com a recomendação:
 
-- A pausa gravada sobre a receita de hoje, com alguma parte ainda sem passo, perde para a regra 7, e a peça pausada vai a `modelar-parte`. Recomenda-se que a pausa valha antes da regra 7.
+- A pausa gravada sobre a receita de hoje vale antes da regra 7, para a peça pausada com parte ainda sem passo ficar em `decidir`; há teste.
 - Com `sem-rodada.json` válido, uma decisão `muda` ou `pausa` posterior é ignorada. Recomenda-se que a decisão mais nova valha.
+- O resumo do laço e o dossiê imprimem a decisão da pessoa sem o efeito dela; entra na fatia 4, com a ficha de `decidir`.
 - A decisão `muda` gravada para a rodada vence um aceite da instância feito depois dela, até ser trocada com `--substituir`.
