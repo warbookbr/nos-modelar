@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "description": "Exportador da receita para o vocabulário do contrato do nos: classifica cada operação e lista as pendências para a IA.",
+  "name": "@modelar/exportador-receita",
+  "version": "0.1.0",
+  "type": "module"
+}
