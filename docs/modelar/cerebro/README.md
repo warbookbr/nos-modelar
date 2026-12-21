@@ -69,6 +69,8 @@ A etapa de rascunho do `fluxo:objeto` entra em `escolher-forma`: o esboço é um
 
 `npm run lugar -- <peça>` lê só arquivos e responde em uma linha com o lugar, o número da regra que casou, a parte em foco e o fato que falta, com `--json` para montar a ficha. Ela reaproveita as leituras de `tools/modelar/fluxo-do-objeto.mjs` e `tools/modelar/leitura-das-rodadas.mjs`, e um teste fixa o lugar de quatro peças: o carro de base em `decidir`, a garrafa de vidro em `alinhar` pelo aceite, o braço robótico na primeira parte aberta da montagem e a roda esportiva em `decidir`.
 
+Depois da linha vem a ficha do lugar, quando já escrita. A de `alinhar` tem duas versões, a [inteira](etapas/alinhar.md) e a que [pede só o aceite](etapas/alinhar-aceite.md), da regra 3. O que a ficha cita sem trazer se pede por `npm run abrir -- <nome>`. A lista de técnicas que o `PLANO` aceita mora em `src/autoria/tecnicas-de-parte.js`, e o mesmo teste a confere contra a tabela acima.
+
 ## A reflexão deste nó
 
 O mapa passou pela reflexão crítica em 2026-12-21, aplicado às quatro peças acima por quem não o escreveu. Os achados e o que se fez com cada um estão no [banco de provas](../banco-de-provas/cerebro-por-etapa-2026-12-21/README.md).

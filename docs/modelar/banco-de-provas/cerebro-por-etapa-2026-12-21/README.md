@@ -25,3 +25,29 @@ O crítico aplicou a regra do lugar ao carro de base, à garrafa de vidro, ao br
 | achar o lugar era trabalho manual sobre três ferramentas | a ferramenta `npm run lugar`, com teste que fixa o lugar das quatro peças, na fatia 2 |
 
 Ficam para as fichas: o `fluxo:objeto` dá o carro por fechado sem decisão gravada e exige o rascunho, e o `rodada-de-modelagem --acao` não entende a raiz de uma peça feita de partes; as duas ferramentas passam a dizer o mesmo que o mapa quando a ferramenta do lugar entrar.
+
+## A ferramenta do lugar e a ficha de alinhar, 2026-12-21
+
+`npm run lugar` aplica as 13 regras, `npm run abrir` entrega o que a ficha cita, e o campo `tecnicas` entrou no normalizador do `PLANO`. A reflexão da ficha, por quem não a escreveu, ainda falta. O lugar das quatro peças, lido dos arquivos:
+
+| Peça | Lugar | O que a regra lê |
+| --- | --- | --- |
+| carro de base | `decidir`, regra 10 | a rodada 8 fechou, é da receita de hoje e não há decisão gravada |
+| garrafa de vidro | `alinhar`, regra 3 | `PLANO` completo e nenhum `ALINHAMENTO.md` |
+| braço robótico | `criticar`, regra 7, foco na base | a receita da base mudou desde a rodada 4, embora a montagem tenha o aceite dela |
+| roda esportiva | `situacao-irregular`, regra 1 | seis rodadas e nenhum `ALINHAMENTO.md`; o mapa esperava `decidir`, e a pausa da pessoa não está em arquivo que uma regra leia |
+
+O que o mapa ainda não resolve, visto ao construir a ferramenta:
+
+| Achado | Como a ferramenta está hoje |
+| --- | --- |
+| a peça recém-aceita, sem passo nem rodada, casa com a regra 7 e cai em `criticar`, sem geometria para criticar | segue o mapa |
+| a última rodada reprovada na medida, sem veredito ou com nota baixa e sem defeito não casa com regra nenhuma e cairia em `fechada` | responde `situacao-irregular`, sem número de regra |
+| a peça parada no limite segue em `decidir` depois de a pessoa aceitar, porque a regra 8 não olha a decisão gravada | segue o mapa |
+| a decisão gravada que pede mudança conta como decisão, e a peça segue para `fechada` | segue o mapa |
+| a parte aceita na montagem cuja receita mudou só no texto volta a `criticar` | segue o mapa |
+| o aceite "da forma atual" da regra 11 pede executar a montagem | lê só se o último evento da instância é um aceite |
+| o `PLANO` com `destino` é recusado pelo normalizador | o `destino` é lido à parte até a ficha de `exportar` |
+| a marca da absorção do ajuste não tinha nome | o campo lido é `absorvidoPor`, com o hash da receita |
+| o esboço em arquivo `.mjs` não se lê sem executar | a regra 5 lê só `.esboco.json` |
+| o nome de peça digitado errado cai em `alinhar`, como peça nova | o fato que falta diz que a pasta não existe |
