@@ -60,6 +60,7 @@ Evidência não governa trabalho novo. Cada linha do índice é o documento de e
 - [Etapas pela impressão do aceite: provas](etapas-pela-impressao-2026-11-17/README.md) — `etapas-pela-impressao-2026-11-17`
 - [Execução paralela: quanto as ferramentas ganham com mais núcleos](execucao-paralela-2026-11-26/README.md) — `execucao-paralela-2026-11-26`
 - `exportacao-2026-10-19`
+- [Exportar a receita para o nos — as medidas](exportar-receita-2026-12-21/README.md) — `exportar-receita-2026-12-21`
 - `familias-2026-10-11`
 - `familias-2026-10-12`
 - `familias-de-desenho-2026-10-14`
