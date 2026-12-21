@@ -18,7 +18,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { examinarDesenho, imprimirRelatorio, prancha } from '../../../../tools/modelar/prancha/prancha.mjs';
 import {
-  AFASTAMENTO_DA_COLUNA_DIANTEIRA, JANELAS, M, TETOS, baseDaTampa, conferirCantos, conferirPortaMalas, zNoVidroTraseiro, topoDosVidros, MOLDURA_DA_JANELA, OMBRO, P, PORTAS, QUEBRA_DO_CAPO, R, PARACHOQUE, RESTRICOES, arco, atras, mil, naFrente, poligonoRegular, zD, zFrente, zT, zTras,
+  AFASTAMENTO_DA_COLUNA_DIANTEIRA, JANELAS, M, TETOS, baseDaTampa, conferirCantos, conferirOmbroNaFrente, conferirPortaMalas, zNoVidroTraseiro, topoDosVidros, MOLDURA_DA_JANELA, OMBRO, P, PORTAS, QUEBRA_DO_CAPO, R, PARACHOQUE, RESTRICOES, arco, atras, mil, naFrente, poligonoRegular, zD, zFrente, zT, zTras,
 } from './esqueleto.mjs';
 import { conferirFarois, conferirLanternas, detalhesDasLanternas, detalhesDosFarois, somarDetalhes } from './detalhes.mjs';
 
@@ -220,12 +220,14 @@ function especDoCorpo({ teto = 'tres-faces', portaMalas = 'com-quebra' } = {}) {
 /** A folha com as escolhas do corpo (`especDoCorpo`) e a camada de detalhe por último: dos faróis e das lanternas (`detalhes.mjs`),
     só as peças que dobram o canto aparecem de lado, rentes à face da frente e à de trás. O padrão, `nenhum` e `nenhuma`, é a folha
     sem detalhe. */
-export function especDaFolha({ farois = 'nenhum', lanternas = 'nenhuma', cantos = 'chanfro-inteiro', ...corpo } = {}) {
+export function especDaFolha({ farois = 'nenhum', lanternas = 'nenhuma', cantos = 'chanfro-inteiro', ombroNaFrente = 'afinando', ...corpo } = {}) {
   conferirFarois(farois, 'lateral.prancha');
   conferirLanternas(lanternas, 'lateral.prancha');
   /* os cantos (`cantos`) não mudam a lateral: a luz que dobra o canto corre o mesmo z na face do afunilamento ou na lateral, e o corte
      do canto fica dentro do contorno; a escolha é aceita e conferida */
   conferirCantos(cantos, 'lateral.prancha');
+  /* o chanfro do ombro no capô (`ombroNaFrente`) também não: a linha do ombro fica na altura dela e a borda do capô, dentro do contorno */
+  conferirOmbroNaFrente(ombroNaFrente, 'lateral.prancha');
   const legenda = ['#3d6b86', 'faróis e lanternas que dobram o canto, rentes à face da frente e à de trás'];
   return somarDetalhes(especDoCorpo(corpo), [
     { detalhe: detalhesDosFarois(farois).lateral, rotulo: 'Faróis', versao: farois, legenda },
@@ -236,7 +238,7 @@ export function especDaFolha({ farois = 'nenhum', lanternas = 'nenhuma', cantos 
 /* A folha gravada ao lado é a da peça: a do teto, do porta-malas e das luzes que a TABELA da receita escolhe. */
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const { TABELA } = await import('../receita.js');
-  const { svg, relatorio, desenho } = prancha(especDaFolha({ teto: TABELA.teto, portaMalas: TABELA.portaMalas, farois: TABELA.farois, lanternas: TABELA.lanternas, cantos: TABELA.cantos }));
+  const { svg, relatorio, desenho } = prancha(especDaFolha({ teto: TABELA.teto, portaMalas: TABELA.portaMalas, farois: TABELA.farois, lanternas: TABELA.lanternas, cantos: TABELA.cantos, ombroNaFrente: TABELA.ombroNaFrente }));
   const exame = examinarDesenho(desenho);
   console.log(imprimirRelatorio(relatorio));
   console.log(`  colisões do desenho: ${exame.colisoes.length}, avisos: ${exame.avisos.length}`);

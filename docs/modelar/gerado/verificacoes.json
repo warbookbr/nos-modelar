@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 846,
+  "verificacoes": 847,
   "gates": 46,
-  "testes": 800,
-  "completas": 65,
+  "testes": 801,
+  "completas": 66,
   "pendentes": 781,
   "gatesPendentes": 0
  },
@@ -639,6 +639,30 @@
     "teto": "12",
     "origem": "as luzes e o aro do carro de base, os pontos do crítico da rodada 6 e a escolha da pessoa (opção A), 2026-12-20",
     "prova": "procedural/familias/carro-lowpoly/luzes.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/ombro-na-frente.test",
+   "caminho": "procedural/familias/carro-lowpoly/ombro-na-frente.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "o padrão que deixa de ser o carro de antes, o chanfro constante que afina entre as estações ou no nariz, a linha do ombro que",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/contornos.js",
+     "procedural/familias/carro-lowpoly/solido.js",
+     "procedural/familias/carro-lowpoly/familia.json",
+     "procedural/pecas/carro-lowpoly-base/referencias/esqueleto.mjs",
+     "procedural/pecas/carro-lowpoly-base/referencias/frontal.prancha.mjs",
+     "procedural/pecas/carro-lowpoly-base/referencias/superior.prancha.mjs",
+     "procedural/pecas/carro-lowpoly-base/referencias/lateral.prancha.mjs",
+     "procedural/pecas/carro-lowpoly-base/referencias/traseira.prancha.mjs"
+    ],
+    "camada": "lento",
+    "teto": "40",
+    "origem": "o chanfro do ombro no capô do carro de base, duas opções para a pessoa escolher por imagem, 2026-12-21",
+    "prova": "procedural/familias/carro-lowpoly/ombro-na-frente.test.mjs"
    }
   },
   {

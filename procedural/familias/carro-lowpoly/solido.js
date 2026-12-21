@@ -318,6 +318,75 @@ function unir(wasm, partes, recortes = []) {
   };
 }
 
+/* ------------------------------------------------------------ o chanfro do ombro no capô */
+
+/* quanto o recorte do último trecho passa do nariz para a frente, em mm, para não ter face no plano da face da frente */
+const ALEM_DO_NARIZ = 30;
+/* quanto os recortes do chanfro no capô passam do capô para cima e da lataria para fora, em mm */
+const FORA_DO_CHANFRO = 75;
+
+/**
+ * Os recortes do chanfro do ombro no capô (`esqueleto.chanfroNoCapo`, a escolha `ombroNaFrente: 'constante'`), em pares [nome, sólido]
+ * no formato do ajudante: um por trecho do capô entre duas estações a e b, de cada lado. A seção do recorte em cada estação é o polígono
+ * da linha do ombro, do lado de fora na altura dela e acima do capô, da vertical da borda do capô, da borda e da seção do ombro de volta
+ * à linha; entre as duas seções, cada trecho do chanfro (da seção do ombro) vira dois triângulos planos, pela diagonal que deixa a
+ * lataria convexa ali, e os quatro lados de fora são planos. A lataria perde o que fica fora do chanfro até acabar: acima do capô e
+ * fora da meia largura não há nada. O último trecho passa `ALEM_DO_NARIZ` da face da frente, num prisma da seção do nariz.
+ */
+export function recortesDoChanfroNoCapo(esqueleto) {
+  const capo = esqueleto.chanfroNoCapo;
+  if (!capo) return [];
+  const [xO, yO] = capo.ombro;
+  const { estacoes } = capo;
+  const yAlto = Math.max(...estacoes.map((e) => e.y)) + FORA_DO_CHANFRO;
+  const xFora = xO + FORA_DO_CHANFRO;
+  /* a seção: 0 a linha do ombro, 1 e 2 o lado de fora, 3 o alto, 4 a borda do capô e o resto a seção do ombro, da borda à linha */
+  const secao = ({ x, z, secao: s }) => [[xO, yO], [xFora, yO], [xFora, yAlto], [x, yAlto], ...[...s].reverse()].map(([u, v]) => [u, v, z]);
+  const n = estacoes[0].secao.length + 4;
+  const ponto = [0, yO - 300];
+  const pecas = [];
+  for (let k = 1; k < estacoes.length; k += 1) {
+    const [a, b] = [estacoes[k - 1], estacoes[k]];
+    const ultimo = k === estacoes.length - 1;
+    const vertices = [...secao(a), ...secao(b), ...(ultimo ? secao({ ...b, z: b.z + ALEM_DO_NARIZ }) : [])];
+    const dentro = [...ponto, (a.z + b.z) / 2];
+    const faces = { inicio: [...Array(n).keys()], fim: [...Array(n).keys()].reverse().map((i) => i + (ultimo ? 2 * n : n)) };
+    const lado = (o1, o2, i) => [((i + 1) % n) + o1, i + o1, i + o2, ((i + 1) % n) + o2];
+    const nomesDeFora = ['baixo', 'fora', 'alto', 'acimaDoCapo'];
+    for (let i = 0; i < n; i += 1) {
+      if (i < 4) { faces[nomesDeFora[i]] = lado(0, n, i); continue; }
+      /* o trecho do chanfro do vértice i ao seguinte: a diagonal que deixa o quarto ponto do lado de dentro do plano do primeiro triângulo */
+      const [wa, ua, ub, wb] = lado(0, n, i);
+      const lateral = (p, q, r, t) => {
+        const nn = vetorial(subtrair(vertices[p], vertices[q]), subtrair(vertices[p], vertices[r]));
+        const d = (v) => nn[0] * (v[0] - vertices[p][0]) + nn[1] * (v[1] - vertices[p][1]) + nn[2] * (v[2] - vertices[p][2]);
+        return d(vertices[t]) * d(dentro) >= -1e-9 * Math.hypot(...nn);
+      };
+      const nome = `chanfro${i - 3}`;
+      if (lateral(wa, ua, wb, ub)) { faces[`${nome}A`] = [wa, ua, wb]; faces[`${nome}B`] = [ua, ub, wb]; } else { faces[`${nome}A`] = [wa, ua, ub]; faces[`${nome}B`] = [wa, ub, wb]; }
+    }
+    if (ultimo) for (let i = 0; i < n; i += 1) faces[`${i < 4 ? nomesDeFora[i] : `chanfro${i - 3}`}AlemDoNariz`] = lado(n, 2 * n, i);
+    pecas.push([`chanfroNoCapo${k}`, vertices, faces]);
+  }
+  const solido = (nome, vertices, faces) => {
+    let aneis = Object.values(faces);
+    /* a orientação das faces dá o volume com sinal; o negativo vira tudo */
+    const volume = aneis.reduce((soma, anel) => soma + anel.slice(1, -1).reduce((s2, _, i) => {
+      const [p, q, r] = [vertices[anel[0]], vertices[anel[i + 1]], vertices[anel[i + 2]]];
+      return s2 + (p[0] * (q[1] * r[2] - q[2] * r[1]) - p[1] * (q[0] * r[2] - q[2] * r[0]) + p[2] * (q[0] * r[1] - q[1] * r[0]));
+    }, 0), 0);
+    if (volume < 0) aneis = aneis.map((anel) => [...anel].reverse());
+    const triangulos = [];
+    const faceDoTriangulo = [];
+    aneis.forEach((anel, f) => { for (let i = 1; i + 1 < anel.length; i += 1) { triangulos.push([anel[0], anel[i], anel[i + 1]]); faceDoTriangulo.push(f); } });
+    return { vertices, triangulos, faceDoTriangulo, faces: Object.keys(faces).map((n) => ({ nomes: [`${nome}.${n}`] })) };
+  };
+  return pecas.flatMap(([nome, v, faces]) => [
+    [`${nome}Esq`, solido(`chanfroNoCapo.${nome}Esq`, v, faces)],
+    [`${nome}Dir`, solido(`chanfroNoCapo.${nome}Dir`, v.map(([x, y, z]) => [-x, y, z]), faces)],
+  ]);
+}
+
 /** A carroceria das vistas de cada camada (`camadasDaFamilia`), sem os vidros: a união delas, como em `solidoDoCarro`, para medir
     uma camada mudada (o defeito plantado de um teste). */
 export function carroceriaDasVistas(vistas, internas = []) {
@@ -346,6 +415,9 @@ export function solidoDoCarro(parametros, { vidro = TECNICA_DO_VIDRO, recuoDoVid
     Object.entries(camadas).map(([intersecao, solido]) => ({ intersecao, solido, interna: internas.includes(intersecao) })),
     [
       ...Object.entries(recortes).map(([nome, v]) => ({ nome, solido: solidoPelasVistas(v) })),
+      /* os do chanfro do ombro no capô, na escolha `ombroNaFrente: 'constante'`, que também tiram os vértices colineares: o corte de
+         través deixava três triângulos finos no capô, junto da quebra */
+      ...recortesDoChanfroNoCapo(esqueleto).map(([nome, solido]) => ({ nome, solido, limpar: true })),
       /* os das luzes (o afunilamento dos cantos e os recortes rentes) tiram os vértices colineares que o corte oblíquo deixa */
       ...Object.entries(vistasDosDetalhe.recortes).map(([nome, v]) => ({ nome, solido: solidoPelasVistas(v), naSombra: false, limpar: Object.hasOwn(vistasDosDetalhe.recortesDasLuzes, nome) })),
     ],

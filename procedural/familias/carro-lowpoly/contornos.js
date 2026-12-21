@@ -48,7 +48,21 @@ export const ESCOLHAS = Object.freeze({
   aro: Object.freeze(['liso', 'calota']),
   /* os cantos da lataria acima do para-choque, onde há luz (`CANTOS`, abaixo) */
   cantos: Object.freeze(['chanfro-inteiro', 'chanfro-ate-o-ombro', 'reto', 'chanfro-nas-luzes']),
+  /* o chanfro do ombro no capô, onde o capô desce abaixo do pé da estufa (`OMBRO_NA_FRENTE`, abaixo) */
+  ombroNaFrente: Object.freeze(['afinando', 'constante']),
 });
+
+/* O chanfro do ombro no capô, a escolha `ombroNaFrente`, pedida pelo crítico da rodada 7 do carro de base (2026-12-21): o capô desce do
+   pé do para-brisa ao nariz abaixo da altura do pé da estufa, e o chanfro do ombro, que a seção de frente põe entre a linha do ombro e
+   o pé, fica entre a linha do ombro e o capô.
+   - `afinando`, o padrão, o carro de antes da escolha: a seção é a mesma no comprimento inteiro, e o chanfro afina com a descida do
+     capô, de inteiro onde o capô passa do pé a quase nada no nariz; vista de três quartos, uma cunha entre o farol e o pé do para-brisa.
+   - `constante`: a linha do ombro fica na altura dela até o nariz, e a borda do capô entra na planta para o chanfro manter, em cada
+     estação do capô abaixo do pé (onde ele cruza o pé e cada vértice do perfil dele até o nariz), a largura que tem na seção, da linha
+     do ombro ao pé; entre as estações o chanfro é a superfície regrada das duas bordas, em dois triângulos planos por trecho. Atrás, a
+     tampa no pé deixa o chanfro inteiro até a cauda nos dois casos. No `duplo`, os dois chanfros giram juntos em volta da linha do
+     ombro, com o vinco do meio; no `reto` não há chanfro e a escolha não muda o carro. */
+export const OMBRO_NA_FRENTE = ESCOLHAS.ombroNaFrente;
 
 /* Os cantos da lataria acima do para-choque, a escolha `cantos`, que só vale na ponta que tem luz (sem luz, o canto é reto), pedidos pela
    pessoa em 2026-12-21 ao estranhar o encontro do corte do canto com a linha do ombro:
@@ -558,6 +572,47 @@ function luzesDaFamilia(p, A, { faceF, nariz, altoDeTras, paraChoques, yDoOmbro 
   }));
 }
 
+/* O chanfro do ombro no capô, na escolha `constante` (`OMBRO_NA_FRENTE`): `null` no `afinando`, no ombro sem chanfro e no capô que não
+   desce abaixo do pé; senão `{ ombro: [x, y], estacoes: [{ z, y, x, secao }] }`, a linha do ombro na seção (o ponto mais alto da meia
+   largura) e, da estação em que o capô cruza a altura do pé (mais a entrada, `ENTRADA_DO_CHANFRO_NO_CAPO`) até o nariz, a altura do capô, o x da borda dele e a `secao` do ombro ali,
+   os pontos da seção da linha do ombro ao pé girados em volta da linha do ombro até o último ficar na altura do capô: o chanfro guarda
+   a largura de cada trecho, e no `duplo` o vinco do meio gira junto. `capo` é o perfil de cima, do pé do para-brisa ao nariz, em [z, y]. */
+/* a primeira estação do chanfro constante fica onde o capô passa do pé por esta altura, em mm (ou por três quartos da subida que o pé
+   ainda tem até a largura do chanfro, se menor), e não no pé: ali a seção girada é a de antes, e o recorte do primeiro trecho encostava
+   na face do chanfro no mesmo plano, que a união em float32 abria numa fenda (um dente de 10 mm na sombra de lado, no lado direito).
+   Com o capô acima do pé, a seção da estação fica fora da lataria e o chanfro novo entra nela de través. Medido nos cinco perfis, com o
+   ombro duplo e o simples: com 3 a 6 mm a carroceria do duplo abria em algum perfil, com 8 nenhuma abre */
+export const ENTRADA_DO_CHANFRO_NO_CAPO = 8;
+function chanfroNoCapo(opcao, { corpo, A, capo }) {
+  if (opcao === 'afinando') return null;
+  const pe = corpo.at(-1);
+  if (Math.abs(pe[0] - A.meiaLargura) < 1e-6) return null;
+  const k0 = corpo.findLastIndex(([x]) => Math.abs(x - A.meiaLargura) < 1e-6);
+  const [linha, ...doOmbro] = corpo.slice(k0);
+  const [dxPe, dyPe] = [pe[0] - linha[0], pe[1] - linha[1]];
+  const largura = Math.hypot(dxPe, dyPe);
+  const estacoes = [];
+  for (let k = 1; k < capo.length; k += 1) {
+    const [[za, ya], [zb, yb]] = [capo[k - 1], capo[k]];
+    const yEntrada = pe[1] + Math.min(ENTRADA_DO_CHANFRO_NO_CAPO, 0.75 * (largura - (pe[1] - linha[1])));
+    if (ya > yEntrada && yb < pe[1]) estacoes.push({ z: za + ((zb - za) * (ya - yEntrada)) / (ya - yb), y: yEntrada });
+    if (yb < pe[1]) estacoes.push({ z: zb, y: yb });
+  }
+  if (!estacoes.length) return null;
+  const angulo = Math.atan2(dyPe, dxPe);
+  for (const e of estacoes) {
+    const sobe = e.y - linha[1];
+    if (!(sobe > 1)) throw new ErroContornos(`parametros.ombroNaFrente: o capô desce a ${e.y.toFixed(1)} mm em z ${e.z.toFixed(1)}, a menos de 1 mm acima da linha do ombro (${linha[1].toFixed(1)} mm); o 'constante' pede o capô acima dela até o nariz`);
+    /* o giro que leva o pé à altura do capô, para dentro (o ângulo do pé visto da linha do ombro passa de 90 graus) */
+    const giro = Math.PI - Math.asin(sobe / largura) - angulo;
+    const [c, s] = [Math.cos(giro), Math.sin(giro)];
+    e.secao = doOmbro.map(([x, y]) => [linha[0] + c * (x - linha[0]) - s * (y - linha[1]), linha[1] + s * (x - linha[0]) + c * (y - linha[1])]);
+    [e.x] = e.secao.at(-1);
+    e.secao.at(-1)[1] = e.y;
+  }
+  return { ombro: [linha[0], linha[1]], estacoes };
+}
+
 /* O esqueleto da família: as âncoras, os pontos do perfil de lado, a seção de frente e os cantos da planta, em mm, que
    os contornos das três vistas e as camadas do sólido (`camadas.js`) leem. */
 export function esqueletoDaFamilia(parametros) {
@@ -702,6 +757,9 @@ export function esqueletoDaFamilia(parametros) {
     cantos: p.cantos ?? ESCOLHAS.cantos[0],
     luzes: luzesDaFamilia(p, A, { faceF, nariz: nomeados(FRENTE, linhaFrente).nariz, altoDeTras: nomeados(formaDaTraseira, linhaTraseira).altoDaFaceTraseira, paraChoques: paraChoquesDoPerfil(A, raioDoOmbro, linhaFrente, linhaTraseira), yDoOmbro: Math.max(...corpo.filter(([x]) => Math.abs(x - A.meiaLargura) < 1e-6).map(([, y]) => y)) }),
     aro: p.aro ?? ESCOLHAS.aro[0],
+    /* o chanfro do ombro no capô (`chanfroNoCapo`): `null` no `afinando` e onde nada muda */
+    ombroNaFrente: p.ombroNaFrente ?? ESCOLHAS.ombroNaFrente[0],
+    chanfroNoCapo: chanfroNoCapo(p.ombroNaFrente ?? ESCOLHAS.ombroNaFrente[0], { corpo, A, capo: [[A.zBasePB, A.yBasePB], ...linhaFrente.slice(FRENTE.linha.findIndex((q) => q.nome === 'nariz')).reverse()] }),
     calota: { raio: CALOTA.raio * A.R, lados: CALOTA.lados },
     /* na planta, a meia largura das faces da frente e de trás e o z dos cantos dos chanfros no flanco */
     faceF,

@@ -14,7 +14,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { examinarDesenho, imprimirRelatorio, prancha } from '../../../../tools/modelar/prancha/prancha.mjs';
 import {
-  AFUNILAMENTO, ESTUFA, M, OMBRO, conferirCantos, OMBROS, TETOS, baseDaTampa, conferirPortaMalas, conferirTopoDoVidro, vidroTraseiroDoPortaMalas, estufaDoOmbro, meiaSilhuetaDeFrente, topoDosVidros, vidroComMoldura, vidroNoTopo, zNaRampa, naFrente, P, PARACHOQUE, RESTRICOES, VIDROS, extensaoDoOmbroEmZ, meiaBitola, meiaLargura, mil, xOmbro, xPneuDentro, xPneuFora,
+  AFUNILAMENTO, ESTUFA, M, OMBRO, bordaDoCapoConstante, xDoCorpoEm, conferirCantos, conferirOmbroNaFrente, OMBROS, TETOS, baseDaTampa, conferirPortaMalas, conferirTopoDoVidro, vidroTraseiroDoPortaMalas, estufaDoOmbro, meiaSilhuetaDeFrente, topoDosVidros, vidroComMoldura, vidroNoTopo, zNaRampa, naFrente, P, PARACHOQUE, RESTRICOES, VIDROS, extensaoDoOmbroEmZ, meiaBitola, meiaLargura, mil, xOmbro, xPneuDentro, xPneuFora,
   zD, zDoCantoDoParaChoque, zFrente, zNoParaBrisa, zNoVidroTraseiro, zT, zTras,
 } from './esqueleto.mjs';
 import { conferirFarois, conferirLanternas } from './detalhes.mjs';
@@ -260,28 +260,49 @@ function especDoCorpo({ ombro = 'duplo', teto = 'tres-faces', portaMalas = 'com-
   return { ...ESPEC, subtitulo, camadas, landmarks };
 }
 
+/* O chanfro do ombro no capô (`ombroNaFrente`): no `constante`, a borda do capô, de onde ele cruza o pé da estufa ao nariz, entra na
+   planta (`bordaDoCapoConstante`), e a folha a desenha de cada lado, com a borda do nariz até ela; no `afinando`, a folha é a mesma. */
+function comOmbroNaFrente(espec, ombroNaFrente, ombro) {
+  const capo = ombroNaFrente === 'constante' ? bordaDoCapoConstante(ombro) : null;
+  if (!capo) return espec;
+  const borda = capo.borda.map(([z, x]) => [z, x]);
+  /* a borda do nariz vai só até a borda do capô, como na frontal */
+  const xNariz = borda.at(-1)[1];
+  const camadas = [
+    ...espec.camadas.map((c) => (c.nome === 'bordaDoNariz' ? { ...c, pts: c.pts.map(([z, x]) => [z, Math.sign(x) * xNariz]) } : c)),
+    { vista: 'planta', classe: 'painel', nome: 'bordaDoCapoEsq', tipo: 'poli', pts: borda },
+    { vista: 'planta', classe: 'painel', nome: 'bordaDoCapoDir', tipo: 'poli', pts: esp(borda) },
+  ];
+  /* o nome do centro da roda dianteira desce de sob a borda do capô para dentro do pneu */
+  const landmarks = espec.landmarks.map((l) => (l.id === 'centroDaRodaDianteira' ? { ...l, rotuloEm: [l.rotuloEm[0], 690] } : l));
+  return { ...espec, subtitulo: espec.subtitulo.replace(/\.$/, '; chanfro do ombro constante no capô.'), camadas, landmarks };
+}
+
 /** A folha com as escolhas do corpo (`especDoCorpo`). Os faróis, a grade e as lanternas (`detalhes.mjs`) não aparecem de cima: ficam
     nas faces verticais da frente e de trás e nas do afunilamento, sob a borda do capô e da tampa; as escolhas são aceitas e
     conferidas, e a folha é a mesma. Os `cantos` mudam a folha só no `reto`, sem o afunilamento da lataria de cima. */
-export function especDaFolha({ farois = 'nenhum', lanternas = 'nenhuma', cantos = 'chanfro-inteiro', ...corpo } = {}) {
+export function especDaFolha({ farois = 'nenhum', lanternas = 'nenhuma', cantos = 'chanfro-inteiro', ombroNaFrente = 'afinando', ...corpo } = {}) {
   conferirFarois(farois, 'superior.prancha');
   conferirLanternas(lanternas, 'superior.prancha');
   conferirCantos(cantos, 'superior.prancha');
+  conferirOmbroNaFrente(ombroNaFrente, 'superior.prancha');
   const espec = especDoCorpo(corpo);
-  if (cantos !== 'reto') return espec;
-  /* no canto reto, a lataria de cima não afunila: sem as linhas do afunilamento, e a borda do nariz e a emenda do para-choque traseiro
-     vão até a meia largura (1 mm para dentro, que no contorno o ponto conta como fora dele) */
-  const ate = (c) => ({ ...c, pts: c.pts.map(([z, x]) => [z, Math.sign(x) * (meiaLargura - 1)]) });
+  if (cantos !== 'reto') return comOmbroNaFrente(espec, ombroNaFrente, corpo.ombro);
+  /* no canto reto, a lataria de cima não afunila: sem as linhas do afunilamento, e a emenda do para-choque traseiro vai até a meia
+     largura e a borda do nariz até o chanfro do ombro na altura dela (1 mm para dentro, que no contorno o ponto conta como fora dele) */
+  const ate = (c, x0 = meiaLargura) => ({ ...c, pts: c.pts.map(([z, x]) => [z, Math.sign(x) * (x0 - 1)]) });
   const camadas = espec.camadas
     .filter((c) => !/^afunilamentoDa/.test(c.nome))
-    .map((c) => (c.nome === 'bordaDoNariz' || c.nome === 'emendaDoParaChoqueTraseiro' ? ate(c) : c));
-  return { ...espec, subtitulo: espec.subtitulo.replace(/\.$/, '; cantos retos.'), camadas };
+    .map((c) => (c.nome === 'emendaDoParaChoqueTraseiro' ? ate(c) : c))
+    /* a borda do nariz vai até o chanfro do ombro na altura dela, como na frontal */
+    .map((c) => (c.nome === 'bordaDoNariz' ? ate(c, xDoCorpoEm(P.nariz[1], corpo.ombro)) : c));
+  return comOmbroNaFrente({ ...espec, subtitulo: espec.subtitulo.replace(/\.$/, '; cantos retos.'), camadas }, ombroNaFrente, corpo.ombro);
 }
 
 /* A folha gravada ao lado é a da peça: a do ombro da cintura, do teto, do porta-malas, dos vidros e das luzes que a TABELA da receita escolhe. */
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const { TABELA } = await import('../receita.js');
-  const { svg, relatorio, desenho } = prancha(especDaFolha({ ombro: TABELA.ombro, teto: TABELA.teto, portaMalas: TABELA.portaMalas, topoDoParaBrisa: TABELA.topoDoParaBrisa, topoDoVidroTraseiro: TABELA.topoDoVidroTraseiro, farois: TABELA.farois, lanternas: TABELA.lanternas, cantos: TABELA.cantos }));
+  const { svg, relatorio, desenho } = prancha(especDaFolha({ ombro: TABELA.ombro, teto: TABELA.teto, portaMalas: TABELA.portaMalas, topoDoParaBrisa: TABELA.topoDoParaBrisa, topoDoVidroTraseiro: TABELA.topoDoVidroTraseiro, farois: TABELA.farois, lanternas: TABELA.lanternas, cantos: TABELA.cantos, ombroNaFrente: TABELA.ombroNaFrente }));
   const exame = examinarDesenho(desenho);
   console.log(imprimirRelatorio(relatorio));
   console.log(`  colisões do desenho: ${exame.colisoes.length}, avisos: ${exame.avisos.length}`);

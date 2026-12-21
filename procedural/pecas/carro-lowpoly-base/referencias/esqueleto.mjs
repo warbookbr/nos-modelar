@@ -145,6 +145,15 @@ export const CANTOS = Object.freeze(['chanfro-inteiro', 'chanfro-ate-o-ombro', '
 export const conferirCantos = (cantos, folha) => {
   if (!CANTOS.includes(cantos)) throw new Error(`${folha}: cantos ${JSON.stringify(cantos)}; os que existem são ${CANTOS.join(', ')}`);
 };
+/* O chanfro do ombro no capô, a escolha `ombroNaFrente` da família carro-lowpoly: as folhas a recebem como opção declarada
+   (`especDaFolha({ ombroNaFrente })`), com o carro de hoje, `afinando`, no padrão, em que nada se desenha. No `constante` (pedido pelo
+   crítico da rodada 7, 2026-12-21), a linha do ombro fica na altura dela até o nariz e a borda do capô entra na planta para o chanfro
+   manter a largura que tem na seção (`bordaDoCapoConstante`): a de cima desenha a borda do capô e a frontal, a borda do nariz até ela
+   e o chanfro dela à linha do ombro; a lateral e a traseira não mudam. */
+export const OMBROS_NA_FRENTE = Object.freeze(['afinando', 'constante']);
+export const conferirOmbroNaFrente = (ombroNaFrente, folha) => {
+  if (!OMBROS_NA_FRENTE.includes(ombroNaFrente)) throw new Error(`${folha}: ombroNaFrente ${JSON.stringify(ombroNaFrente)}; os que existem são ${OMBROS_NA_FRENTE.join(', ')}`);
+};
 export const zDoCantoDoParaChoque = (pc) => pc.zAte - Math.sign(pc.zAte) * (pc.meiaLarguraNoFlanco - pc.meiaLargura);
 export const caixaLateralDoParaChoque = (pc) => [[pc.zDe, 0], [pc.zAte, 0], [pc.zAte, pc.yAte], [pc.zDe, pc.yAte]];
 
@@ -168,6 +177,36 @@ const OMBRO_DA_CINTURA = {
   simples: { corpo: [[meiaLargura, 800]], xPe: ESTUFA.xCintura },
   reto: { corpo: [], xPe: meiaLargura },
 };
+/** A borda do capô no chanfro de largura constante (`ombroNaFrente: 'constante'`), com o ombro dado, ou `null` no ombro sem chanfro:
+    `{ linha: { x, y }, borda: [[z, x, y], ...], nariz }`, a linha do ombro, a borda do capô do ponto em que o capô (do pé do para-brisa
+    pela quebra ao nariz) passa 8 mm acima do pé da estufa até o nariz, e a seção do ombro no nariz, em [x, y], da linha à borda. Em cada
+    estação, a seção do ombro (da linha ao pé) gira em volta da linha até o pé ficar na altura do capô: cada chanfro guarda a largura. */
+/* a primeira estação fica onde o capô passa 8 mm acima do pé da estufa, a mesma entrada da família (`ENTRADA_DO_CHANFRO_NO_CAPO`) */
+const ENTRADA_NO_CAPO = 8;
+export function bordaDoCapoConstante(ombro = 'simples') {
+  if (!OMBROS.includes(ombro)) throw new Error(`ombro ${JSON.stringify(ombro)}; os que existem são ${OMBROS.join(', ')}`);
+  const { corpo, xPe } = OMBRO_DA_CINTURA[ombro];
+  if (!corpo.length) return null;
+  const [[xO, yO], ...meio] = corpo;
+  const doOmbro = [...meio, [xPe, ESTUFA.yPe]];
+  const [dx, dy] = [xPe - xO, ESTUFA.yPe - yO];
+  const largura = Math.hypot(dx, dy);
+  const capo = [P.basePB, QUEBRA_DO_CAPO, P.nariz];
+  const estacoes = [];
+  for (let k = 1; k < capo.length; k += 1) {
+    const [[za, ya], [zb, yb]] = [capo[k - 1], capo[k]];
+    const yEntrada = ESTUFA.yPe + Math.min(ENTRADA_NO_CAPO, 0.75 * (largura - dy));
+    if (ya > yEntrada && yb < ESTUFA.yPe) estacoes.push([za + ((zb - za) * (ya - yEntrada)) / (ya - yb), yEntrada]);
+    if (yb < ESTUFA.yPe) estacoes.push([zb, yb]);
+  }
+  const r1 = (v) => Number(v.toFixed(1));
+  const secoes = estacoes.map(([, y]) => {
+    const giro = Math.PI - Math.asin((y - yO) / largura) - Math.atan2(dy, dx);
+    const [c, s] = [Math.cos(giro), Math.sin(giro)];
+    return [[xO, yO], ...doOmbro.map(([x, yy]) => [r1(xO + c * (x - xO) - s * (yy - yO)), r1(yO + s * (x - xO) + c * (yy - yO))])];
+  });
+  return { linha: { x: xO, y: yO }, borda: estacoes.map(([z, y], k) => [r1(z), secoes[k].at(-1)[0], y]), nariz: secoes.at(-1) };
+}
 /** A estufa vista de frente com o ombro dado: `ESTUFA`, com o pé (`xCintura`) na meia largura no `reto`. */
 export function estufaDoOmbro(ombro = 'duplo') {
   if (!OMBROS.includes(ombro)) throw new Error(`ombro ${JSON.stringify(ombro)}; os que existem são ${OMBROS.join(', ')}`);
@@ -185,6 +224,16 @@ export function meiaSilhuetaDeFrente(ombro = 'duplo', teto = 'tres-faces') {
     corpoDeBaixo: [[790, M.alturaDaSoleira], [meiaLargura, 330], ...OMBRO_DA_CINTURA[ombro].corpo, pe],
     estufa: teto === 'plano-sem-chanfro' ? [pe, semChanfro] : [pe, borda, [estufa.xTeto, M.altura]],
   };
+}
+
+/** O x do corpo de baixo de frente (`meiaSilhuetaDeFrente`) na altura y, com o ombro dado: no canto reto, onde a borda do nariz encontra
+    a silhueta, que na altura dele (825) passa no chanfro do ombro. */
+export function xDoCorpoEm(y, ombro = 'duplo') {
+  const corpo = meiaSilhuetaDeFrente(ombro).corpoDeBaixo;
+  const k = corpo.findIndex(([, yy], i) => i > 0 && yy >= y);
+  if (k < 1) throw new Error(`xDoCorpoEm: a altura ${y} fica fora do corpo de baixo, de ${corpo[0][1]} a ${corpo.at(-1)[1]}`);
+  const [[x0, y0], [x1, y1]] = [corpo[k - 1], corpo[k]];
+  return x0 + ((x1 - x0) * (y - y0)) / (y1 - y0);
 }
 
 /** O contorno de fora do para-brisa ou do vidro traseiro nos tetos planos, de frente, em [x, y], anti-horário a partir do canto de

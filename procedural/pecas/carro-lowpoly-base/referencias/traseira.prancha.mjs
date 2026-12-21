@@ -12,7 +12,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { examinarDesenho, imprimirRelatorio, prancha } from '../../../../tools/modelar/prancha/prancha.mjs';
 import {
-  M, OMBROS, TETOS, conferirCantos, conferirPortaMalas, conferirTopoDoVidro, vidroTraseiroDoPortaMalas, meiaSilhuetaDeFrente, vidroComMoldura, vidroNoTopo, P, PARACHOQUE, VIDROS, espelharX, meiaBitola, meiaLargura, mil, xPneuDentro, xPneuFora, zFrente, zTras,
+  M, OMBROS, TETOS, conferirCantos, conferirOmbroNaFrente, conferirPortaMalas, conferirTopoDoVidro, vidroTraseiroDoPortaMalas, meiaSilhuetaDeFrente, vidroComMoldura, vidroNoTopo, P, PARACHOQUE, VIDROS, espelharX, meiaBitola, meiaLargura, mil, xPneuDentro, xPneuFora, zFrente, zTras,
 } from './esqueleto.mjs';
 import { NOTAS, conferirFarois, conferirLanternas, detalhesDasLanternas, somarDetalhes } from './detalhes.mjs';
 
@@ -157,10 +157,12 @@ function especDoCorpo({ ombro = 'duplo', teto = 'tres-faces', portaMalas = 'com-
 
 /** A folha com as escolhas do corpo (`especDoCorpo`) e a camada de detalhe por último: `lanternas`, as versões das lanternas
     (`detalhes.mjs`), com o padrão `nenhuma`, a folha sem detalhe. Os faróis não se veem de trás: a escolha é aceita e conferida. */
-export function especDaFolha({ farois = 'nenhum', lanternas = 'nenhuma', cantos = 'chanfro-inteiro', ...corpo } = {}) {
+export function especDaFolha({ farois = 'nenhum', lanternas = 'nenhuma', cantos = 'chanfro-inteiro', ombroNaFrente = 'afinando', ...corpo } = {}) {
   conferirFarois(farois, 'traseira.prancha');
   conferirLanternas(lanternas, 'traseira.prancha');
   conferirCantos(cantos, 'traseira.prancha');
+  /* o chanfro do ombro no capô (`ombroNaFrente`) não se vê de trás: a escolha é aceita e conferida */
+  conferirOmbroNaFrente(ombroNaFrente, 'traseira.prancha');
   /* os cantos (`cantos`) mudam só a luz que dobra o canto: no reto, ela vai até a meia largura, sem a aresta do afunilamento */
   const detalhe = detalhesDasLanternas(lanternas, cantos).traseira;
   return somarDetalhes(especDoCorpo(corpo), [{ detalhe, rotulo: 'Lanternas', versao: `${lanternas}: ${NOTAS.lanternas[lanternas]}`, legenda: ['#3d6b86', 'lanternas, pela borda de fora; azul-escuro: a dobra no canto'] }]);
@@ -169,7 +171,7 @@ export function especDaFolha({ farois = 'nenhum', lanternas = 'nenhuma', cantos 
 /* A folha gravada ao lado é a da peça: a do ombro da cintura, do teto, do porta-malas, dos vidros e das luzes que a TABELA da receita escolhe. */
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const { TABELA } = await import('../receita.js');
-  const { svg, relatorio, desenho } = prancha(especDaFolha({ ombro: TABELA.ombro, teto: TABELA.teto, portaMalas: TABELA.portaMalas, topoDoParaBrisa: TABELA.topoDoParaBrisa, topoDoVidroTraseiro: TABELA.topoDoVidroTraseiro, farois: TABELA.farois, lanternas: TABELA.lanternas, cantos: TABELA.cantos }));
+  const { svg, relatorio, desenho } = prancha(especDaFolha({ ombro: TABELA.ombro, teto: TABELA.teto, portaMalas: TABELA.portaMalas, topoDoParaBrisa: TABELA.topoDoParaBrisa, topoDoVidroTraseiro: TABELA.topoDoVidroTraseiro, farois: TABELA.farois, lanternas: TABELA.lanternas, cantos: TABELA.cantos, ombroNaFrente: TABELA.ombroNaFrente }));
   const exame = examinarDesenho(desenho);
   console.log(imprimirRelatorio(relatorio));
   console.log(`  colisões do desenho: ${exame.colisoes.length}, avisos: ${exame.avisos.length}`);

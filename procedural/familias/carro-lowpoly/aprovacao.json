@@ -38,6 +38,7 @@
           "molduraDaJanela": 40,
           "ombro": "duplo",
           "ombroDoArco": "nenhum",
+          "ombroNaFrente": "afinando",
           "paraChoque": "na-lataria",
           "perfilDaTraseira": "tres-volumes",
           "picoDoTeto": 30,
@@ -53,7 +54,7 @@
       }
     },
     "varredura": {
-      "sondas": 86,
+      "sondas": 88,
       "recusasDeclaradas": [
         {
           "ponto": "afunilamentoDaEstufa=69",
@@ -124,6 +125,7 @@
           "molduraDaJanela": 40,
           "ombro": "duplo",
           "ombroDoArco": "nenhum",
+          "ombroNaFrente": "afinando",
           "paraChoque": "na-lataria",
           "perfilDaTraseira": "tres-volumes",
           "picoDoTeto": 30,
@@ -170,6 +172,7 @@
           "molduraDaJanela": 40,
           "ombro": "duplo",
           "ombroDoArco": "nenhum",
+          "ombroNaFrente": "afinando",
           "paraChoque": "na-lataria",
           "perfilDaTraseira": "tres-volumes",
           "picoDoTeto": 30,
@@ -216,6 +219,7 @@
           "molduraDaJanela": 40,
           "ombro": "duplo",
           "ombroDoArco": "nenhum",
+          "ombroNaFrente": "afinando",
           "paraChoque": "na-lataria",
           "perfilDaTraseira": "tres-volumes",
           "picoDoTeto": 30,
@@ -262,6 +266,7 @@
           "molduraDaJanela": 40,
           "ombro": "duplo",
           "ombroDoArco": "nenhum",
+          "ombroNaFrente": "afinando",
           "paraChoque": "na-lataria",
           "perfilDaTraseira": "tres-volumes",
           "picoDoTeto": 30,
@@ -308,6 +313,7 @@
           "molduraDaJanela": 40,
           "ombro": "duplo",
           "ombroDoArco": "nenhum",
+          "ombroNaFrente": "afinando",
           "paraChoque": "na-lataria",
           "perfilDaTraseira": "tres-volumes",
           "picoDoTeto": 30,

@@ -151,6 +151,8 @@ export const TESTES_LENTOS = [
   'procedural/familias/carro-lowpoly/detalhes.test.mjs',
   /* 2026-12-21: os cantos da lataria acima do para-choque do carro low poly, nos cinco perfis e nas quatro folhas; 6,7 s sozinho */
   'procedural/familias/carro-lowpoly/cantos.test.mjs',
+  /* 2026-12-21: o chanfro do ombro no capô do carro low poly, as duas opções nos cinco perfis e nas quatro folhas; 7,7 s sozinho */
+  'procedural/familias/carro-lowpoly/ombro-na-frente.test.mjs',
   'procedural/pecas/carro-lowpoly-base/receita.test.mjs',
   'procedural/nucleo/friso-contato.test.mjs',
   'procedural/nucleo/paineis-por-vaos-grande.test.ts',

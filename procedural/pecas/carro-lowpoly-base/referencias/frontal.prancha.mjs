@@ -13,7 +13,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { examinarDesenho, imprimirRelatorio, prancha } from '../../../../tools/modelar/prancha/prancha.mjs';
 import {
-  M, OMBROS, TETOS, conferirCantos, conferirPortaMalas, conferirTopoDoVidro, meiaSilhuetaDeFrente, vidroComMoldura, vidroNoTopo, P, PARACHOQUE, VIDROS, espelharX, xDaEstufaEm, meiaBitola, meiaLargura, mil, xPneuDentro, xPneuFora, zFrente, zTras,
+  M, OMBROS, TETOS, bordaDoCapoConstante, xDoCorpoEm, conferirCantos, conferirOmbroNaFrente, conferirPortaMalas, conferirTopoDoVidro, meiaSilhuetaDeFrente, vidroComMoldura, vidroNoTopo, P, PARACHOQUE, VIDROS, espelharX, xDaEstufaEm, meiaBitola, meiaLargura, mil, xPneuDentro, xPneuFora, zFrente, zTras,
 } from './esqueleto.mjs';
 import { NOTAS, conferirFarois, conferirLanternas, detalhesDosFarois, somarDetalhes } from './detalhes.mjs';
 
@@ -160,13 +160,39 @@ function especDoCorpo({ ombro = 'duplo', teto = 'tres-faces', portaMalas = 'com-
   return { ...ESPEC, subtitulo, camadas: ESPEC.camadas.map((c) => trocas[c.nome] ?? c), landmarks };
 }
 
+/* O chanfro do ombro no capô (`ombroNaFrente`): no `constante`, a borda do nariz vai só até a borda do capô, que entra na planta, e o
+   chanfro desce dela à linha do ombro, na meia largura (1 mm para dentro do contorno), pela seção do ombro girada; no `afinando`, a folha
+   é a mesma. */
+function comOmbroNaFrente(espec, ombroNaFrente, ombro) {
+  const capo = ombroNaFrente === 'constante' ? bordaDoCapoConstante(ombro) : null;
+  if (!capo) return espec;
+  const [, xNariz, yNariz] = capo.borda.at(-1);
+  const camadas = espec.camadas.flatMap((c) => {
+    if (c.nome !== 'bordaDoNariz') return [c];
+    /* a seção do ombro no nariz, da borda do capô à linha do ombro, com a linha 1 mm para dentro do contorno */
+    const chanfro = [...capo.nariz].reverse().map(([x, y]) => [x === meiaLargura ? x - 1 : x, y]);
+    return [
+      { ...c, pts: [[-xNariz, yNariz], [xNariz, yNariz]] },
+      { ...c, nome: 'chanfroDoNarizEsq', pts: chanfro },
+      { ...c, nome: 'chanfroDoNarizDir', pts: espelharX(chanfro) },
+    ];
+  });
+  return { ...espec, subtitulo: espec.subtitulo.replace(/\.$/, '; chanfro do ombro constante no capô.'), camadas };
+}
+
 /** A folha com as escolhas do corpo (`especDoCorpo`) e a camada de detalhe por último: `farois`, as versões dos faróis e da grade
     (`detalhes.mjs`), com o padrão `nenhum`, a folha sem detalhe, e os `cantos` em que eles dobram. As lanternas não se veem de frente: a escolha é aceita e conferida. */
-export function especDaFolha({ farois = 'nenhum', lanternas = 'nenhuma', cantos = 'chanfro-inteiro', ...corpo } = {}) {
+export function especDaFolha({ farois = 'nenhum', lanternas = 'nenhuma', cantos = 'chanfro-inteiro', ombroNaFrente = 'afinando', ...corpo } = {}) {
   conferirFarois(farois, 'frontal.prancha');
   conferirLanternas(lanternas, 'frontal.prancha');
   conferirCantos(cantos, 'frontal.prancha');
-  const espec = especDoCorpo(corpo);
+  conferirOmbroNaFrente(ombroNaFrente, 'frontal.prancha');
+  /* no canto reto, a face da frente vai até a silhueta, e a borda do nariz também, até o chanfro do ombro na altura dela (1 mm para
+     dentro), como na de cima: com a de 765 do canto chanfrado, a coerência das folhas da TABELA divergia em 59 mm da de cima */
+  const doCorpo = especDoCorpo(corpo);
+  const xDoNariz = xDoCorpoEm(P.nariz[1], corpo.ombro) - 1;
+  const noCanto = cantos !== 'reto' ? doCorpo : { ...doCorpo, camadas: doCorpo.camadas.map((c) => (c.nome === 'bordaDoNariz' ? { ...c, pts: c.pts.map(([x, y]) => [Math.sign(x) * xDoNariz, y]) } : c)) };
+  const espec = comOmbroNaFrente(noCanto, ombroNaFrente, corpo.ombro);
   /* os cantos (`cantos`) mudam só a luz que dobra o canto: no reto, ela vai até a meia largura, sem a aresta do afunilamento */
   const detalhe = detalhesDosFarois(farois, cantos).frontal;
   /* o nome do nariz sai da faixa dos faróis e da grade para cima da borda do capô */
@@ -178,7 +204,7 @@ export function especDaFolha({ farois = 'nenhum', lanternas = 'nenhuma', cantos 
 /* A folha gravada ao lado é a da peça: a do ombro da cintura, do teto, do porta-malas, dos vidros e das luzes que a TABELA da receita escolhe. */
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const { TABELA } = await import('../receita.js');
-  const { svg, relatorio, desenho } = prancha(especDaFolha({ ombro: TABELA.ombro, teto: TABELA.teto, portaMalas: TABELA.portaMalas, topoDoParaBrisa: TABELA.topoDoParaBrisa, topoDoVidroTraseiro: TABELA.topoDoVidroTraseiro, farois: TABELA.farois, lanternas: TABELA.lanternas, cantos: TABELA.cantos }));
+  const { svg, relatorio, desenho } = prancha(especDaFolha({ ombro: TABELA.ombro, teto: TABELA.teto, portaMalas: TABELA.portaMalas, topoDoParaBrisa: TABELA.topoDoParaBrisa, topoDoVidroTraseiro: TABELA.topoDoVidroTraseiro, farois: TABELA.farois, lanternas: TABELA.lanternas, cantos: TABELA.cantos, ombroNaFrente: TABELA.ombroNaFrente }));
   const exame = examinarDesenho(desenho);
   console.log(imprimirRelatorio(relatorio));
   console.log(`  colisões do desenho: ${exame.colisoes.length}, avisos: ${exame.avisos.length}`);

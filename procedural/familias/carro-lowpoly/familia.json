@@ -329,6 +329,14 @@
         "chanfro-nas-luzes"
       ],
       "padrao": "chanfro-inteiro"
+    },
+    "ombroNaFrente": {
+      "tipo": "escolha",
+      "opcoes": [
+        "afinando",
+        "constante"
+      ],
+      "padrao": "afinando"
     }
   },
   "restricoes": [
