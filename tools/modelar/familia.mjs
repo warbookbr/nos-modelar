@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 /* familia.mjs — a aprovação mecânica das famílias e o gate que a confere.
  *
+ *   npm run familia -- ver [<id>] [--perfil=<nome>]
  *   npm run familia -- aprovar <id> [--sem-gravar] [--json] [--familias=<módulo>]
  *   npm run familias:check                      (node tools/modelar/familia.mjs conferir)
  *
- * `aprovar` roda a camada mecânica de `aprovacao-da-familia.mjs` sobre a família registrada em
+ * `ver` lista as famílias com os perfis de cada uma ou, com o id, diz o que uma aceita: cada parâmetro com a unidade, o valor que vale sem
+ * escrevê-lo (o do perfil, com `--perfil`) e a faixa, as restrições e as partes que saem. `aprovar` roda a camada mecânica de `aprovacao-da-familia.mjs` sobre a família registrada em
  * `procedural/familias/index.js` e, aprovada, grava `aprovacao.json` na pasta `procedural/familias/<id>/`. `conferir` é
  * o gate: para cada família registrada confere o contrato, o nome da pasta e o hash da geometria dos três pontos contra o
  * `aprovacao.json`; uma pasta de `procedural/familias` com `familia.json` que não está registrada também reprova. Sem
@@ -25,6 +27,8 @@
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { ErroChamadaDeFamilia, chamar, criarRegistroDeFamilias } from '../../procedural/familias/index.js';
+import { expandirChamadasDeComposicao } from '../../procedural/nucleo/composicoes.js';
 import { ARQUIVO_CONTRATO, aprovarFamilia, conferirAprovacao } from './aprovacao-da-familia.mjs';
 import { importarReceita } from './importar-receita.mjs';
 import { REPO, resolverCaminhoReceita } from './resolver-caminho-receita.mjs';
@@ -33,6 +37,7 @@ export const PASTA_DAS_FAMILIAS = join(REPO, 'procedural', 'familias');
 
 const USO = [
   'uso:',
+  '  npm run familia -- ver [<id>] [--perfil=<nome>]',
   '  npm run familia -- aprovar <id> [--sem-gravar] [--json] [--familias=<módulo>]',
   '  npm run familias:check [-- --familias=<módulo>]',
 ].join('\n');
@@ -77,13 +82,16 @@ function linhasDosProblemas(problemas) {
   return problemas.map((p) => `    - ${p.ponto ? `[${p.ponto}] ` : ''}${p.codigo}: ${p.mensagem}`);
 }
 
+function acharFamilia(entradas, id) {
+  const entrada = entradas.find(({ familia }) => familia.contrato.id === id);
+  if (!entrada) throw new ErroDeUso(`a família '${id}' não está registrada. Registradas: ${entradas.map(({ familia }) => familia.contrato.id).sort().join(', ') || '(nenhuma)'}.`);
+  return entrada;
+}
+
 export async function aprovar(id, opcoes, saida = console) {
   if (!id) throw new ErroDeUso('falta o id da família.');
   const { entradas } = await carregarFamilias(opcoes.familias ?? null);
-  const entrada = entradas.find(({ familia }) => familia.contrato.id === id);
-  if (!entrada) {
-    throw new ErroDeUso(`a família '${id}' não está registrada. Registradas: ${entradas.map(({ familia }) => familia.contrato.id).sort().join(', ') || '(nenhuma)'}.`);
-  }
+  const entrada = acharFamilia(entradas, id);
   const resultado = aprovarFamilia(entrada.familia, { pasta: entrada.pasta, gravar: !opcoes['sem-gravar'] });
   if (opcoes.json) {
     saida.log(JSON.stringify(resultado, null, 2));
@@ -99,6 +107,38 @@ export async function aprovar(id, opcoes, saida = console) {
     for (const linha of linhasDosProblemas(resultado.problemas)) saida.error(linha);
   }
   return resultado.aprovada ? 0 : 1;
+}
+
+const linhaDoParametro = (nome, p, valor) => `  ${nome}: ${p.tipo === 'escolha' ? `${valor}, uma de ${p.opcoes.join(', ')}`
+  : `${valor}${['contagem', undefined].includes(p.unidade) ? '' : ` ${p.unidade}`}, de ${p.minimo} a ${p.maximo}${p.tipo === 'inteiro' ? ', inteiro' : ''}`}`;
+
+/** O que uma família aceita, para quem vai chamá-la; sem id, as famílias e os perfis de cada uma. */
+export async function ver(id, opcoes, saida = console) {
+  const { entradas } = await carregarFamilias(opcoes.familias ?? null);
+  if (!id) {
+    for (const { familia: { contrato } } of entradas) saida.log(`${contrato.id}: ${Object.keys(contrato.perfis ?? {}).join(', ') || 'sem perfis'}`);
+    return 0;
+  }
+  const { familia } = acharFamilia(entradas, id);
+  const { contrato } = familia;
+  const chamada = opcoes.perfil ? { perfil: opcoes.perfil } : {};
+  const { registroComposicoes } = criarRegistroDeFamilias({ familias: [familia] });
+  let partes;
+  try {
+    partes = expandirChamadasDeComposicao(registroComposicoes, [chamar(familia, 'ver', chamada)]).passos.filter(([op]) => op === 'parte').map(([, a]) => a.nome.replace(/-(\w)/g, (_, c) => c.toUpperCase()));
+  } catch (erro) {
+    if (opcoes.perfil && erro instanceof ErroChamadaDeFamilia) throw new ErroDeUso(erro.message);
+    throw erro;
+  }
+  const doPerfil = contrato.perfis?.[opcoes.perfil]?.parametros ?? {};
+  saida.log([
+    `${id}, com os valores ${opcoes.perfil ? `do perfil ${opcoes.perfil}` : 'padrão'}`,
+    `perfis: ${Object.keys(contrato.perfis ?? {}).join(', ') || 'nenhum'}`,
+    'parâmetros:', ...Object.entries(contrato.parametros).map(([nome, p]) => linhaDoParametro(nome, p, doPerfil[nome] ?? p.padrao)),
+    'restrições:', ...contrato.restricoes.map((r) => `  ${r.motivo}`),
+    `partes, com o nome que o PLANO aceita, sem o hífen da família: ${partes.join(', ')}`,
+  ].join('\n'));
+  return 0;
 }
 
 /** O gate sobre uma lista de `{ familia, pasta }`; `naoRegistradas` são pastas com `familia.json` fora do registro. */
@@ -136,6 +176,7 @@ export async function conferir(opcoes, saida = console) {
 export async function principal(argv, saida = console) {
   const { comando, id, opcoes } = lerArgumentos(argv);
   try {
+    if (comando === 'ver') return await ver(id, opcoes, saida);
     if (comando === 'aprovar') return await aprovar(id, opcoes, saida);
     if (comando === 'conferir') return await conferir(opcoes, saida);
     throw new ErroDeUso(comando ? `comando '${comando}' desconhecido.` : 'falta o comando.');

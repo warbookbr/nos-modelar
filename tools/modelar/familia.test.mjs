@@ -74,6 +74,27 @@ describe('familias:check', () => {
   }, 420000);
 });
 
+describe('npm run familia -- ver', () => {
+  const ver = async (...args) => { const saida = saidaEmMemoria(); return { codigo: await principal(['ver', ...args], saida), saiu: saida.linhas.log.join('\n'), erro: saida.linhas.error.join('\n') }; };
+
+  it('sem nome lista as famílias com os perfis; com nome e perfil diz os valores dele, a faixa, as restrições e as partes com o nome do PLANO', async () => {
+    expect((await ver()).saiu).toMatch(/^cadeira: .*cadeira-rustica/m);
+    const { codigo, saiu } = await ver('cadeira', '--perfil=cadeira-rustica');
+    expect(codigo).toBe(0);
+    expect(saiu).toMatch(/^ {2}larguraDoAssento: 600 mm, de 440 a 640$/m);
+    expect(saiu).toMatch(/^ {2}numeroDeRipas: 3, de 1 a 5, inteiro$/m);
+    expect(saiu).toMatch(/^restrições:\n {2}\S/m);
+    expect(saiu).toMatch(/^partes, .*: tabuaAssento1, .*pernaFrenteEsq/m);
+  });
+
+  it('o perfil e a família que não existem saem com 2 e dizem os que existem', async () => {
+    const semPerfil = await ver('cadeira', '--perfil=trono');
+    expect(semPerfil.codigo).toBe(2);
+    expect(semPerfil.erro).toMatch(/um perfil da família: .*cadeira-rustica/);
+    expect((await ver('trono')).erro).toMatch(/a família 'trono' não está registrada/);
+  });
+});
+
 describe('npm run familia -- aprovar', () => {
   const rodar = (...args) => spawnSync(process.execPath, ['tools/modelar/familia.mjs', ...args], { cwd: REPO, encoding: 'utf8' });
   const modulo = '--familias=tools/fixtures/familia-com-porta/familias.mjs';

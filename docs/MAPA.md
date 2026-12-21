@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2896 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2900 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -922,8 +922,12 @@
 ## docs/modelar/cerebro/tecnicas/
 
 - `acabamento.md` — Técnica: `acabamento`
+- `chapa-de-lataria.md` — Técnica: `chapa-de-lataria`
+- `familia.md` — Técnica: `familia`
 - `intersecao-pelas-vistas.md` — Técnica: `intersecao-pelas-vistas`
+- `perfil-varrido.md` — Técnica: `perfil-varrido`
 - `revolucao.md` — Técnica: `revolucao`
+- `subdivisao.md` — Técnica: `subdivisao`
 
 ## docs/modelar/contratos/
 

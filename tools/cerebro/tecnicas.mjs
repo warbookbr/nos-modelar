@@ -18,12 +18,8 @@ export const FOLHAS = Object.freeze(Object.fromEntries(TECNICAS_DE_PARTE.filter(
 export const GUIA_DE_HOJE = Object.freeze({
   primitivas: ['npm run capacidade -- chamferBox', 'npm run capacidade -- cilindro'],
   extrusao: ['npm run capacidade -- extrusao', 'npm run abrir -- sentido-das-operacoes'],
-  'perfil-varrido': ['npm run capacidade -- loft', 'npm run abrir -- armadilhas-do-loft'],
-  'chapa-de-lataria': ['npm run capacidade -- gaiolaPorRede', 'npm run capacidade -- gaiolaPorEstacoes', 'npm run abrir -- chapa-continua'],
-  familia: ['npm run capacidade -- instanciaDeFamilia', 'npm run abrir -- peca-de-familia'],
   'embutido-rente': ['npm run abrir -- intersecao-pelas-vistas', 'npm run abrir -- vidro-rente'],
   arranjo: ['npm run capacidade -- arranja'],
-  subdivisao: ['npm run capacidade -- subdivisao', 'npm run capacidade -- gaiolaPorLacos'],
 });
 
 const comandos = (lista) => lista.map((c) => `\`${c}\``).join(' e ');
