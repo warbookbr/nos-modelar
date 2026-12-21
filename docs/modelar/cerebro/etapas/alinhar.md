@@ -34,7 +34,7 @@ O campo `tecnicas` de cada parte recebe um ou mais destes nomes, a técnica prin
 - `intersecao-pelas-vistas`: o sólido comum às silhuetas de duas ou três vistas.
 - `perfil-varrido`: seções que variam ao longo de um trilho.
 - `chapa-de-lataria`: superfície livre de carroceria ou carenagem.
-- `familia`: a peça gerada por uma família de `procedural/familias/`. Ponha depois dela a técnica usada dentro da família.
+- `familia`: a peça gerada por uma família de `procedural/familias/`. Ponha depois dela a técnica usada dentro da família. `npm run familia -- ver` lista as famílias, e com o nome e o perfil diz as partes que saem: o `PLANO` leva todas.
 - `acabamento`: chanfro, furo, recorte e costura arredondada entre corpos, junto de outra técnica.
 - `embutido-rente`: a peça que enche um recorte e fica com a face de fora na face de quem foi recortado, como vidro e farol.
 - `arranjo`: a mesma parte repetida em volta de um eixo ou ao longo de uma linha, como raios e parafusos.

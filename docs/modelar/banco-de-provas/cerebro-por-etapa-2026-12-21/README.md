@@ -153,3 +153,20 @@ Quem as escreveu as percorreu numa caixa de controle simulada, já apagada: corp
 | a cópia espelhada por `prof` negativa é reprovada como corpo ao avesso, e a mensagem não cita `espelha` | a folha de `arranjo` ensina `espelha` e `vira` |
 
 O chanfro só de cima saiu de `acabamento` e entrou em `primitivas`.
+
+## As folhas de `perfil-varrido`, `subdivisao`, `chapa-de-lataria` e `familia`, 2026-12-21
+
+Quem escreveu as folhas as percorreu em objetos simulados, já apagados: um pote com alça varrida e tampa suavizada, uma cadeira de família e um para-lama genérico. Os três chegaram a `revisar`. O pote passou na primeira medida; a cadeira, na terceira; o para-lama passou na primeira com o arco errado, que só a imagem mostrou. Cada erro das folhas foi provocado. A reflexão de quem não as escreveu ainda falta.
+
+| Achado | O que se fez |
+| --- | --- |
+| a seção girada e a alça que se cruza na curva fechada passam na medida | as duas estão nos erros de `perfil-varrido`; nenhuma régua as pega |
+| o `loft` em y sem `orientacao` lê o contorno como `[z, -x]`, com o segundo eixo invertido, o que a seção simétrica escondia | a folha dá os três eixos e ensina a declarar `orientacao` |
+| a chapa com as colunas na ordem contrária cresce para fora da medida, e só o campo `avisos` da gaiola diz | o trecho da folha transforma o aviso em erro |
+| o arco de roda desenhado nas colunas saiu em forma de sino, com a medida aprovada | a folha corta o arco na chapa pronta, e a chapa pede `borda: 'cantos'` |
+| não havia como ver o que uma família aceita sem abrir o `familia.json`, de até 27 mil bytes | `npm run familia -- ver`, com os perfis, as faixas, as restrições e as partes |
+| a família dá nomes de parte com hífen, que o `PLANO` recusa, e partes que o alinhamento não previu | `ver` escreve os nomes como o `PLANO` os aceita, o trecho da folha os troca, e a ficha de `alinhar` manda consultar `ver` |
+| a cadeira de família sai com AVISO de casca aberta em toda parte, com a ordem de fechá-la, porque a família funde as partes | a folha diz que não se conserta; o texto do aviso segue igual |
+| os pontos de uma gaiola vão no `TOPO`, e o teste das folhas não o passava à receita | o teste passa os `pontos` que `derivar` devolve |
+
+A malha fechada segue cobrada em todas as folhas, sem exceção: a chapa com `espessura` é um sólido. O nome `peca-de-familia` saiu da porta, porque a folha de `familia` o substitui, e cinco nomes entraram com as seções do guia de carroceria.

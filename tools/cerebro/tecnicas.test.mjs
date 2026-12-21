@@ -27,9 +27,10 @@ const trechosDe = (nome) => [...ler(nome).matchAll(/```js\n([\s\S]*?)```/g)].map
 /* O trecho supõe `m` e a exportação do esqueleto da receita; aqui os dois são postos em volta dele. */
 async function rodarTrecho(nome, codigo) {
   const arquivo = join(PASTA, `${nome}.mjs`);
-  writeFileSync(arquivo, `const m = (mm) => mm / 1000;\n${codigo.replaceAll("'../../nucleo/", `'${pathToFileURL(join(REPO, 'procedural/nucleo')).href}/`)}`);
+  writeFileSync(arquivo, `const m = (mm) => mm / 1000;\n${codigo.replaceAll("'../../", `'${pathToFileURL(join(REPO, 'procedural')).href}/`)}`);
   const trecho = await import(/* @vite-ignore */ pathToFileURL(arquivo).href);
-  const { neutro } = executarReceita({ meta: { nome }, PARAMS: trecho.TABELA, ...(trecho.ALIASES ? { ALIASES: trecho.ALIASES } : {}), PASSOS: trecho.gerarPassos() });
+  const pontos = trecho.derivar?.().pontos; // os pontos nomeados de uma gaiola, que a receita põe no TOPO
+  const { neutro } = executarReceita({ meta: { nome }, PARAMS: trecho.TABELA, ...(pontos ? { TOPO: pontos } : {}), ...(trecho.ALIASES ? { ALIASES: trecho.ALIASES } : {}), PASSOS: trecho.gerarPassos() });
   const usos = new Map();
   for (const { vs } of neutro.F.values()) vs.forEach((canto, i) => {
     const par = [canto.v ?? canto, vs[(i + 1) % vs.length].v ?? vs[(i + 1) % vs.length]].sort((a, b) => a - b).join('_');

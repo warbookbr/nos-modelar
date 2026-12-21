@@ -15,12 +15,7 @@ const caminho = (nome) => `${PASTA_DAS_FOLHAS}/${nome}.md`;
 export const FOLHAS = Object.freeze(Object.fromEntries(TECNICAS_DE_PARTE.filter((nome) => existsSync(join(REPO, caminho(nome)))).map((nome) => [nome, caminho(nome)])));
 
 /** O guia de hoje de cada técnica sem folha, em comandos. */
-export const GUIA_DE_HOJE = Object.freeze({
-  'perfil-varrido': ['npm run capacidade -- loft', 'npm run abrir -- armadilhas-do-loft'],
-  'chapa-de-lataria': ['npm run capacidade -- gaiolaPorRede', 'npm run capacidade -- gaiolaPorEstacoes', 'npm run abrir -- chapa-continua'],
-  familia: ['npm run capacidade -- instanciaDeFamilia', 'npm run abrir -- peca-de-familia'],
-  subdivisao: ['npm run capacidade -- subdivisao', 'npm run capacidade -- gaiolaPorLacos'],
-});
+export const GUIA_DE_HOJE = Object.freeze({});
 
 const comandos = (lista) => lista.map((c) => `\`${c}\``).join(' e ');
 
