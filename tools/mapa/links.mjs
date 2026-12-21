@@ -259,7 +259,12 @@ if (!existsSync(path.join(REPO, PORTA_ENTRADA))) {
   console.error(`docs:links — porta de entrada ausente: ${PORTA_ENTRADA}`);
 } else if (inalcançaveis.length) {
   console.error(`docs:links — ${inalcançaveis.length} doc(s) não alcançável(is) a partir de ${PORTA_ENTRADA}:`);
-  for (const doc of inalcançaveis) console.error(`  ${doc}`);
+  for (const doc of inalcançaveis) {
+    const conserto = doc.startsWith('docs/modelar/banco-de-provas/')
+      ? 'rode `npm run banco:indice:gerar`, que põe a pasta no índice do banco'
+      : `cite-o num documento que ${PORTA_ENTRADA} já alcança`;
+    console.error(`  ${doc} → ninguém o cita; ${conserto}`);
+  }
 } else {
   console.log(`docs:links ok — ${alcancados.size} docs alcançáveis a partir de ${PORTA_ENTRADA}.`);
 }
