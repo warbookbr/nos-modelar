@@ -10,7 +10,7 @@
  * contrato, em milímetro e em razão); `derivar` chama a família, que recusa valor fora da faixa ou restrição violada; `gerarPassos`
  * expande a chamada e dá material a cada parte. `VARIANTES` são os cinco perfis declarados no contrato, para a pessoa ver o que a
  * família consegue ser, e `GRUPOS_DE_VARIANTES` junta a eles as três opções do ombro da cintura, as três do teto, as três do
- * porta-malas, as duas do alto do vidro traseiro, as três da fresta, as duas do para-choque, as das luzes, as duas do aro e as três novas dos cantos.
+ * porta-malas, as duas do alto do vidro traseiro, as três da fresta, as duas do para-choque, as das luzes, as duas do aro, as três novas dos cantos e as duas do chanfro do ombro no capô.
  *
  * A operação `carroLowpoly` vem da família e está também no registro de operações da receita comum (`REGISTRO_DA_RECEITA`), que
  * soma as operações das famílias: a bancada, as variantes, o `descrever` e a `guarda:acervo` executam a receita sem registro próprio. */
@@ -36,8 +36,10 @@ import { expandirChamadasDeComposicao } from '../../../nucleo/composicoes.js';
    dois. `aro` é o aro das rodas: o padrão da família é a roda lisa (`liso`), e o carro de base tem a `calota` de 10 lados que a folha
    lateral desenha em cada roda, apontada pelo crítico da rodada 6. `cantos` é o canto da lataria acima do para-choque, onde há luz: o
    padrão da família é o `chanfro-inteiro`, com o corte do canto do para-choque até o alto, e o carro de base tem o canto `reto`, sem
-   corte, escolhido pela pessoa entre as três opções do grupo `cantos` (ALINHAMENTO.md, 2026-12-21). */
-export const TABELA = { perfil: 'base', ombro: 'simples', teto: 'plano-sem-chanfro', portaMalas: 'tampa-no-pe', topoDoParaBrisa: 'no-corte-das-portas', topoDoVidroTraseiro: 'no-corte-das-portas', paraChoque: 'peca', fresta: 'vinco', farois: 'dois-retangulares', lanternas: 'nos-cantos', aro: 'calota', cantos: 'reto' };
+   corte, escolhido pela pessoa entre as três opções do grupo `cantos` (ALINHAMENTO.md, 2026-12-21). `ombroNaFrente` é o chanfro do ombro
+   no capô: o padrão da família, `afinando`, é o carro de hoje, com o chanfro afinando com a descida do capô até o nariz; o `constante`,
+   apontado pelo crítico da rodada 7, fica no grupo `ombroNaFrente` para a pessoa escolher por imagem. */
+export const TABELA = { perfil: 'base', ombro: 'simples', teto: 'plano-sem-chanfro', portaMalas: 'tampa-no-pe', topoDoParaBrisa: 'no-corte-das-portas', topoDoVidroTraseiro: 'no-corte-das-portas', paraChoque: 'peca', fresta: 'vinco', farois: 'dois-retangulares', lanternas: 'nos-cantos', aro: 'calota', cantos: 'reto', ombroNaFrente: 'afinando' };
 
 let registro = null;
 const familias = () => { registro ??= criarRegistroDeFamilias(); return registro; };
@@ -152,6 +154,12 @@ export const GRUPOS_DE_VARIANTES = {
     { nome: 'chanfro-ate-o-ombro', nota: 'o corte do canto sobe do para-choque até a linha do ombro (800) e para nela: o alto do corte é a linha do ombro que dobra o canto, e acima a lataria fica inteira', tabela: { cantos: 'chanfro-ate-o-ombro' } },
     { nome: 'reto', nota: 'sem corte: o canto fica em ângulo reto, e o farol e a lanterna dobram o canto em 90 graus para a lateral', tabela: { cantos: 'reto' } },
     { nome: 'chanfro-nas-luzes', nota: 'o corte só na faixa das luzes, do para-choque a 20 mm acima do alto do farol (765) ou da lanterna (780), e a lataria volta ao canto reto acima', tabela: { cantos: 'chanfro-nas-luzes' } },
+  ],
+  /* as duas opções do chanfro do ombro no capô (a escolha `ombroNaFrente` da família), com o resto da TABELA: o carro de hoje, com o
+     chanfro afinando com a descida do capô, e o chanfro de largura constante até o nariz, apontado pelo crítico da rodada 7 */
+  ombroNaFrente: [
+    { nome: 'afinando', nota: 'o carro de hoje: o chanfro do ombro afina com a descida do capô, de 116 mm onde o capô passa do pé da estufa (905) a 28 mm no nariz', tabela: { ombroNaFrente: 'afinando' } },
+    { nome: 'constante', nota: 'a linha do ombro segue em 800 até o nariz e a borda do capô entra na planta (de 775 a 712): o chanfro mantém os 116 mm até a ponta do capô', tabela: { ombroNaFrente: 'constante' } },
   ],
   /* as duas opções do para-choque (a escolha `paraChoque` da família), com a fresta da TABELA */
   paraChoque: [

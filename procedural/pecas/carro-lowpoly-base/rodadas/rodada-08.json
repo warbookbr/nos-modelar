@@ -1,0 +1,179 @@
+{
+  "formato": "mecanifica.rodada-de-modelagem",
+  "versao": 1,
+  "peca": "carro-lowpoly-base",
+  "numero": 8,
+  "medidas": {
+    "passou": true,
+    "relatorio": "descrever (veredito), guarda:acervo, guarda:referencial, promessas medidas: ok",
+    "faces": 1666,
+    "segundos": 0.07,
+    "cachePorPasso": {
+      "recomecouDoPasso": 0,
+      "total": 62
+    }
+  },
+  "veredito": {
+    "formato": "mecanifica.veredito-de-forma",
+    "versao": 1,
+    "alvo": "procedural/pecas/carro-lowpoly-base/referencias/lateral.prancha.svg",
+    "nota": 9,
+    "defeitos": [],
+    "observacao": "Silhueta casa com a prancha nas tres vistas dentro de ~30-50 mm; sulcos e retornos abaixo de 10 mm nao se conferem nestas imagens e ficam sem julgamento."
+  },
+  "partes": [
+    {
+      "nome": "carroceria",
+      "confere": true,
+      "observacao": "cantos retos, para-brisa e vidro traseiro no corte das portas (1.345), escolhas da pessoa em 2026-12-21; faces finas continuam 2"
+    },
+    {
+      "nome": "rodas",
+      "confere": true,
+      "observacao": "sem mudança"
+    },
+    {
+      "nome": "vidros",
+      "confere": true,
+      "observacao": "alto dos dois vidros de rampa no corte das portas, moldura de 40 mm nos lados e no pé"
+    },
+    {
+      "nome": "paraChoques",
+      "confere": true,
+      "observacao": "sem mudança"
+    },
+    {
+      "nome": "farois",
+      "confere": true,
+      "observacao": "dois retangulares que dobram o canto reto; sem mudança"
+    },
+    {
+      "nome": "grade",
+      "confere": true,
+      "observacao": "placa escura entre os faróis"
+    },
+    {
+      "nome": "lanternas",
+      "confere": true,
+      "observacao": "nos cantos, dobram o canto reto; sem mudança"
+    },
+    {
+      "nome": "calotas",
+      "confere": true,
+      "observacao": "10 lados, rentes à face de fora do pneu"
+    }
+  ],
+  "atrito": [],
+  "notaDePassagem": "Sem mudança de forma: a rodada registra a escolha ombroNaFrente afinando na TABELA, decidida pela pessoa.",
+  "receita": {
+    "sha256": "sha256:aa887b4780d4212e5da270534877536f33654ee0b00d7b1d10cab19463e5de23",
+    "fontes": "sha256:aa887b4780d4212e5da270534877536f33654ee0b00d7b1d10cab19463e5de23",
+    "diferenca": {
+      "primeira": false,
+      "removidas": 3,
+      "acrescentadas": 11,
+      "linhas": [
+        {
+          "tipo": "-",
+          "linha": 13,
+          "texto": " * porta-malas, as duas do alto do vidro traseiro, as três da fresta, as duas do para-choque, as das luzes, as duas do aro e as três novas dos cantos."
+        },
+        {
+          "tipo": "+",
+          "linha": 13,
+          "texto": " * porta-malas, as duas do alto do vidro traseiro, as três da fresta, as duas do para-choque, as das luzes, as duas do aro, as três novas dos cantos e as duas do chanfro do ombro no capô."
+        },
+        {
+          "tipo": "-",
+          "linha": 39,
+          "texto": "   corte, escolhido pela pessoa entre as três opções do grupo `cantos` (ALINHAMENTO.md, 2026-12-21). */"
+        },
+        {
+          "tipo": "-",
+          "linha": 40,
+          "texto": "export const TABELA = { perfil: 'base', ombro: 'simples', teto: 'plano-sem-chanfro', portaMalas: 'tampa-no-pe', topoDoParaBrisa: 'no-corte-das-portas', topoDoVidroTraseiro: 'no-corte-das-portas', paraChoque: 'peca', fresta: 'vinco', farois: 'dois-retangulares', lanternas: 'nos-cantos', aro: 'calota', cantos: 'reto' };"
+        },
+        {
+          "tipo": "+",
+          "linha": 39,
+          "texto": "   corte, escolhido pela pessoa entre as três opções do grupo `cantos` (ALINHAMENTO.md, 2026-12-21). `ombroNaFrente` é o chanfro do ombro"
+        },
+        {
+          "tipo": "+",
+          "linha": 40,
+          "texto": "   no capô: o padrão da família, `afinando`, é o carro de hoje, com o chanfro afinando com a descida do capô até o nariz; o `constante`,"
+        },
+        {
+          "tipo": "+",
+          "linha": 41,
+          "texto": "   apontado pelo crítico da rodada 7, fica no grupo `ombroNaFrente` para a pessoa escolher por imagem. */"
+        },
+        {
+          "tipo": "+",
+          "linha": 42,
+          "texto": "export const TABELA = { perfil: 'base', ombro: 'simples', teto: 'plano-sem-chanfro', portaMalas: 'tampa-no-pe', topoDoParaBrisa: 'no-corte-das-portas', topoDoVidroTraseiro: 'no-corte-das-portas', paraChoque: 'peca', fresta: 'vinco', farois: 'dois-retangulares', lanternas: 'nos-cantos', aro: 'calota', cantos: 'reto', ombroNaFrente: 'afinando' };"
+        },
+        {
+          "tipo": "+",
+          "linha": 158,
+          "texto": "  /* as duas opções do chanfro do ombro no capô (a escolha `ombroNaFrente` da família), com o resto da TABELA: o carro de hoje, com o"
+        },
+        {
+          "tipo": "+",
+          "linha": 159,
+          "texto": "     chanfro afinando com a descida do capô, e o chanfro de largura constante até o nariz, apontado pelo crítico da rodada 7 */"
+        },
+        {
+          "tipo": "+",
+          "linha": 160,
+          "texto": "  ombroNaFrente: ["
+        },
+        {
+          "tipo": "+",
+          "linha": 161,
+          "texto": "    { nome: 'afinando', nota: 'o carro de hoje: o chanfro do ombro afina com a descida do capô, de 116 mm onde o capô passa do pé da estufa (905) a 28 mm no nariz', tabela: { ombroNaFrente: 'afinando' } },"
+        },
+        {
+          "tipo": "+",
+          "linha": 162,
+          "texto": "    { nome: 'constante', nota: 'a linha do ombro segue em 800 até o nariz e a borda do capô entra na planta (de 775 a 712): o chanfro mantém os 116 mm até a ponta do capô', tabela: { ombroNaFrente: 'constante' } },"
+        },
+        {
+          "tipo": "+",
+          "linha": 163,
+          "texto": "  ],"
+        }
+      ],
+      "cortada": false
+    }
+  },
+  "registradaEm": "2026-12-21T03:13:19.924Z",
+  "facesFinas": {
+    "total": 2,
+    "porParte": {
+      "carroceria": 2
+    }
+  },
+  "impressaoDasPartes": {
+    "malhas": {
+      "calotas": "ee8691a3e785ee34426d2bc4dfd4b3baa14e1d2296a88251d9122fe14b02ee26",
+      "carroceria": "39ba0a68cdfe228c1158b90498d762c6985c800930f22f05cc329dc370a36b0f",
+      "farois": "9aa62eda753ad6b5c0db4d41032dcb477f5f48d9e35c4ab9d5231a1a93ede76e",
+      "grade": "db64ecc51023964ab4eb0b2d70a8679b1a3a7d25046798251836c0a462f4d68c",
+      "lanternas": "65e46a36c3a8986b4044bf4253c7b09c6468f17f5408ef967b1685fc4bdac2f6",
+      "paraChoques": "dcf0995722a6682acf17dd2e6ac45208e9dfe688858712ac8e48e531df055d5d",
+      "rodas": "efc56703ff138af489ddff0a436b9ff2f92feb0cc842a9f421052a635476cf33",
+      "vidros": "9b380a1818c5e476da0f2fda944140c01bbf6ce70d5a8f3c39e3059bff908e7b"
+    },
+    "promessas": {
+      "calotas": "2d02b961973ba16c74b2402c818a6dfeb4bd99ca91f22159d6f58f6b4775102b",
+      "carroceria": "bc67296675ac20dca3c12da9d232bbe4bd3e5152269d9157cc1bd9a297b60d2d",
+      "farois": "1189b6deeacfdcae196270a602b06e0e1fb734b483d4e02d4e9607485d8b7a5a",
+      "grade": "bffc878b2d440d137cc266eb0bee00a7bfd71a96c97f120b9cfe3b6f839535bb",
+      "lanternas": "574c99e91f10e6d44fbdbe1e2311fbfdd390a5e57bd1c9c075675b84ff92f2fa",
+      "paraChoques": "554f4a68a21e43083023f891cb3b98728a6621c4da537d0bdcbd8ff3834596e1",
+      "rodas": "9c9f2f551d05bd58e83f97ba0c4a7fa62a137a2c7cd1a2f61937b0d944059455",
+      "vidros": "9b500d1ee5fbebc018a57e374931509321017cedd4e19bf14bfdc7c2ce5afaca"
+    }
+  }
+}
