@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2868 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2877 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -501,6 +501,10 @@
 
 - `README.md` — Execução paralela: quanto as ferramentas ganham com mais núcleos
 - `medir.mjs` — medir.mjs — as medidas do plano da execução paralela (fatia 1). Uso, da raiz do repositório, um modo por processo: node --max-old-space-size=8192 <este arqui…
+
+## docs/modelar/banco-de-provas/exportar-receita-2026-12-21/
+
+- `README.md` — Exportar a receita para o nos — as medidas
 
 ## docs/modelar/banco-de-provas/familias-de-desenho-2026-10-14/braco/
 
@@ -1183,6 +1187,16 @@
 - `exportador-obj.test.js` — exportador-obj.test.js — suíte de testes do exportador Wavefront OBJ.
 - `textura.test.js` — textura.test.js — material por parte, arquivo .mtl, usemtl, coordenadas vt em mapeamento planar e recusas.
 - `tolerancia.test.js` — tolerancia.test.js — tolerância de triângulo degenerado e regressão de saída sem texturas.
+
+## modulos/exportador-receita/
+
+- `README.md` — Exportador de receita
+
+## modulos/exportador-receita/src/
+
+- `classificar.js` — classificar.js — a classificação de uma receita executada contra o vocabulário do contrato versão 0 do consumidor.
+- `index.js` — index.js — a porta pública do exportador de receita (fatia 1, modo de leitura): a tabela e a classificação.
+- `tabela.js` — tabela.js — a tabela de classificação do exportador de receita: por operação do núcleo, se ela cabe direto no vocabulário do contrato versão 0 do consumidor …
 
 ## modulos/ficha-do-objeto/
 
@@ -4200,6 +4214,11 @@
 - `encaixes-em-arvore.test.mjs` — encaixes-em-arvore.test.mjs — as juntas que levam outras cadeias (a revisão da fatia 2 dos encaixes): o tronco com atuador leva a cadeia do braço, e girá-lo …
 - `receita.js` — receita.js — a peça de bolas e bastões da fixture do esqueleto, na pose zero. Lê o esqueleto resolvido que `npm run esqueleto -- --proporcoes=tools/fixtures/…
 
+## tools/fixtures/exportar-receita/
+
+- `cada-classe.js` — cada-classe.js — receita geral de prova do exportador de receita (tools/modelar/exportar-receita.test.mjs): uma operação de cada classe da tabela. A estrutur…
+- `com-operacao-desconhecida.js` — com-operacao-desconhecida.js — a receita de cada classe com um passo de `cubo`, operação do núcleo que a tabela do exportador ainda não classifica: o exporta…
+
 ## tools/fixtures/faces-finas/
 
 - `receita-de-prova.js` — receita-de-prova.js — a receita de prova da contagem de faces finas da medição da rodada.
@@ -4799,6 +4818,8 @@
 - `exportar-obj.test.mjs` — exportar-obj.test.mjs — suíte de testes da CLI de exportação OBJ.
 - `exportar-peca.mjs` — exportar-peca.mjs — A-60: o núcleo roda AQUI e grava o resultado; o produto só lê.
 - `exportar-peca.test.ts` — Exportação: contrato do artefato e estado sem catálogo publicado.
+- `exportar-receita.mjs` — exportar-receita.mjs — classifica as operações de uma receita contra o vocabulário do contrato do nos e lista as pendências para a IA.
+- `exportar-receita.test.mjs` — O exportador de receita em modo de leitura: cada operação da receita executada ganha a classe da tabela (cabe direto, tradução automática ou pendência), com …
 - `exportar-step.mjs` — exportar-step.mjs — CLI para exportação atômica e segura de receitas procedurais em formato STEP.
 - `exportar-step.test.mjs` — exportar-step.test.js — suíte de testes da CLI de exportação STEP e escrita segura.
 - `familia-com-esboco.mjs` — familia-com-esboco.mjs — o adaptador da conferência entre a família e o componente do esboço de mesmo nome.
