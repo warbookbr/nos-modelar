@@ -1,6 +1,6 @@
 # Motor de carro low poly: tentativas
 
-Tabela do [plano 2](../../planos/2026-12-18-motor-de-carro-lowpoly.md), no [modelo de tentativas](../MODELO-DE-TENTATIVAS.md), preenchida ao fim de cada ensaio.
+Tabela do [plano 2](../../decisoes/PLANOS-ENCERRADOS.md), no [modelo de tentativas](../MODELO-DE-TENTATIVAS.md), preenchida ao fim de cada ensaio.
 
 | Hipótese | Ensaio | Resultado medido | Destino |
 | --- | --- | --- | --- |

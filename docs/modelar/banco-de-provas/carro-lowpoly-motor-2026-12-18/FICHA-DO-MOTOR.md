@@ -1,6 +1,6 @@
 # Ficha do motor de carro low poly
 
-Fatia 1 do [plano 2](../../planos/2026-12-18-motor-de-carro-lowpoly.md), aprovada pela pessoa em 2026-12-19: "sim, aprovo a ficha com o ombro e a traseira" (por: brigsd, 2026-12-19). Parte da [revisão do motor](../carro-lowpoly-base-2026-12-18/REVISAO-DO-MOTOR.md) e do que a prancha aprovada do plano 1 ensinou ([tentativas](../carro-lowpoly-base-2026-12-18/TENTATIVAS.md)). O padrão de cada parâmetro é o valor do carro de base aprovado, lido de `parametrosDoMotor()` em `procedural/pecas/carro-lowpoly-base/referencias/esqueleto.mjs`.
+Fatia 1 do [plano 2](../../decisoes/PLANOS-ENCERRADOS.md), aprovada pela pessoa em 2026-12-19: "sim, aprovo a ficha com o ombro e a traseira" (por: brigsd, 2026-12-19). Parte da [revisão do motor](../carro-lowpoly-base-2026-12-18/REVISAO-DO-MOTOR.md) e do que a prancha aprovada do plano 1 ensinou ([tentativas](../carro-lowpoly-base-2026-12-18/TENTATIVAS.md)). O padrão de cada parâmetro é o valor do carro de base aprovado, lido de `parametrosDoMotor()` em `procedural/pecas/carro-lowpoly-base/referencias/esqueleto.mjs`.
 
 ## Parâmetros numéricos
 

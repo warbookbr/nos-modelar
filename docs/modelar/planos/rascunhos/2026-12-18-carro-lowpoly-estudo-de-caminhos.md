@@ -8,7 +8,7 @@
 
 **Responsável:** a definir
 
-**Repositório e base:** este repositório, depois do plano 2 ([o motor de carro low poly](../2026-12-18-motor-de-carro-lowpoly.md)).
+**Repositório e base:** este repositório, depois do plano 2 ([o motor de carro low poly](../../decisoes/PLANOS-ENCERRADOS.md)).
 
 ## Problema observado
 
