@@ -136,3 +136,20 @@ Um ponto se reproduziu só em parte: a vista `lado` virada não aparece no desvi
 As duas peças foram refeitas só com as fichas, até o pacote da rodada, e apagadas.
 
 A saída de `modelar-parte` no mapa mudou com o aceite da pessoa, "sim, aprovo e pode seguir assim" (por: brigsd, 2026-12-21): "todas as partes do `PLANO` com passo na receita, e a receita diferente da última rodada. O passo escrito não prova geometria: `criticar` começa pela medida, e a receita que ela reprova volta a `modelar-parte` com a rodada registrada sem veredito". O pacote deixa a coluna do fato e fica como entrega, que o `vistas:critica` refaz. Com ela entra, na seção da ferramenta do lugar, a frase de `--parte` em `criticar`.
+
+## As folhas de primitivas, extrusão, arranjo e embutido rente, 2026-12-21
+
+Quem as escreveu as percorreu numa caixa de controle simulada, já apagada: corpo chanfrado, tampa extrudada, janela rente com folga de 0,3 mm e quatro parafusos em duas linhas. As quatro partes passaram na medida na primeira tentativa, até `--acao` dizer `revisar`. A reflexão de quem não as escreveu ainda falta. Cada erro das folhas foi provocado no motor, e os que a medida deixa passar foram provocados nessa caixa.
+
+| Achado | O que se fez |
+| --- | --- |
+| a ferramenta que para antes da superfície deixa o vão fechado por dentro, a janela não aparece, e a medida passa | a folha diz o sinal, 2 em `corpos`; nenhum gate o vê |
+| a janela com folga de 5 mm, ou zero, passa na medida | a folha manda comparar a caixa da peça com a do vão |
+| o `filete` de raio maior que a altura desce abaixo da base sem recusa | a folha diz o sinal; a recusa é do núcleo, que esta fatia não toca |
+| a medida omitida em `cubo` ou `cilindro` vale 1 metro, sem aviso | a folha diz o sinal, 1.000 mm na caixa |
+| a origem do `cilindro` não traz as tampas, e o `arranja` não aceita alias | a folha manda fazer o pino por `lathe` |
+| a face rente na superfície curva não sai de uma extrusão só | a folha ensina a cópia do corpo cortada pelo mesmo contorno, que serve também à face plana |
+| o material posto na ferramenta passa às paredes do bolsão | a folha o usa para o fundo escuro |
+| a cópia espelhada por `prof` negativa é reprovada como corpo ao avesso, e a mensagem não cita `espelha` | a folha de `arranjo` ensina `espelha` e `vira` |
+
+O chanfro só de cima saiu de `acabamento` e entrou em `primitivas`.

@@ -8,7 +8,7 @@ Não serve para dar a forma: o arredondado da revolução entra no perfil dela; 
 
 Números em metro, salvo os de `furoPassante`, em milímetro.
 
-- `arredondarAresta`: `raio` e `paineis` (2 ou mais) numa aresta só, por `sel` com `onde`; `cadeia: true` segue pelas que continuam em tangência. `filete` faz o chanfro plano, com `raio` como recuo. `chamferBox` chanfra todas as arestas; só as de cima de um `cubo` pedem quatro `filete`, com `extremo` `max` e `min` em z e em x, e um alias das cinco origens.
+- `arredondarAresta`: `raio` e `paineis` (2 ou mais) numa aresta só, por `sel` com `onde`; `cadeia: true` segue pelas que continuam em tangência. `filete` faz o chanfro plano, com `raio` como recuo; o da caixa, em todas as arestas ou só nas de cima, está em `primitivas`.
 - `subtrair`: do primeiro de `solidos` saem os outros. `unir` funde todos.
 - `arredondarCostura`: `raio` e `paineis` (padrão 8) no encontro que `unir` ou `subtrair` deixou, citado em `de`. O padrão é o canto côncavo; `arestas: 'convexas'` é a borda do recorte e `'internas'`, o fundo dele.
 - `furoPassante`: `posicao` é o meio do cilindro, e `comprimento` passa do sólido dos dois lados. Cada furo leva `nome` e `ids` próprios; o `solido` do segundo é o `subtrair` do primeiro, e a `parte` cita o último.
