@@ -498,7 +498,7 @@ export function encerrarPlano(nome, linha, { raiz = RAIZ } = {}) {
   const naRaiz = `docs/modelar/planos/${nome}`;
   const plano = existsSync(join(raiz, naRaiz)) ? naRaiz : `docs/modelar/planos/${PASTA_DOS_RASCUNHOS}/${nome}`;
   if (!existsSync(join(raiz, plano))) throw new Error(`${naRaiz} não existe na raiz de planos/ nem em ${PASTA_DOS_RASCUNHOS}/`);
-  if (!linha || !linha.trim()) throw new Error('falta --linha "<o que o plano entregou ou decidiu>"');
+  if (!linha || !linha.trim()) throw new Error('falta --linha="<o que o plano entregou ou decidiu>"');
   const texto = readFileSync(join(raiz, plano), 'utf8');
   const estado = texto.match(/^\*\*Estado:\*\*\s*(.+?)\s*$/mi)?.[1]?.toLowerCase();
   if (estado !== 'concluído' && estado !== 'cancelado') throw new Error(`${nome}: o Estado é '${estado}'; encerra-se plano concluído ou cancelado`);
@@ -527,9 +527,12 @@ export function encerrarPlano(nome, linha, { raiz = RAIZ } = {}) {
 function executar() {
   const iEncerrar = process.argv.indexOf('--encerrar');
   if (iEncerrar >= 0) {
+    /* a opção vem com `=`, como em toda ferramenta do repositório; a forma antiga, com o valor no argumento seguinte, segue aceita */
+    const comIgual = process.argv.find((a) => a.startsWith('--linha='));
     const iLinha = process.argv.indexOf('--linha');
+    const linha = comIgual ? comIgual.slice('--linha='.length) : iLinha >= 0 ? process.argv[iLinha + 1] : '';
     try {
-      const { commit, trocados, regerados, dossiesFalharam } = encerrarPlano(process.argv[iEncerrar + 1], iLinha >= 0 ? process.argv[iLinha + 1] : '');
+      const { commit, trocados, regerados, dossiesFalharam } = encerrarPlano(process.argv[iEncerrar + 1], linha);
       if (dossiesFalharam) process.exitCode = 1;
       console[dossiesFalharam ? 'error' : 'log'](`planos:encerrar ${dossiesFalharam ? 'ENCERROU COM FALHA NOS DOSSIÊS' : 'ok'} — texto no commit ${commit}, ${trocados} documento(s) com link trocado; tire o plano da lista de ativos do índice se ele estava lá, e rode npm run planos:gerar e npm run mapa${regerados ? `; ${regerados}` : ''}`);
     } catch (erro) { console.error(`planos:encerrar FALHOU — ${erro.message}`); process.exitCode = 1; }
