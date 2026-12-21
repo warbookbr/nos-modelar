@@ -1,12 +1,12 @@
 # Cérebro por etapa e técnica: a ficha do lugar entregue à IA
 
-**Estado:** rascunho
+**Estado:** ativo
 
 **Núcleo:** não
 
-**Território:** a declarar ao ativar. Previsto: uma pasta nova para o mapa, as fichas de etapa e as folhas de técnica, a ferramenta que diz o lugar e entrega a ficha, a que entrega pelo nome o que ficou de fora, os testes delas, e as ferramentas que passam a devolver a ficha seguinte (a rodada, as variantes, o contorno, a exportação), nomeadas na ativação.
+**Território:** `docs/modelar/cerebro/`, `tools/cerebro/`, `docs/modelar/banco-de-provas/cerebro-por-etapa-2026-12-21/`. As ferramentas que passam a devolver a ficha seguinte entram no território na fatia 4, nomeadas então.
 
-**Responsável:** a IA da sessão conduz e escreve o mapa com a pessoa; a pessoa aprova o mapa das etapas, a lista de técnicas e cada ficha antes de ela valer. Rumo aprovado pela pessoa em 2026-12-21: "Sim, aprovo" (por: brigsd, 2026-12-21), sobre o documento "Cérebro por revelação progressiva", com a virada por etapa.
+**Responsável:** a IA da sessão conduz e escreve o mapa com a pessoa; a pessoa aprova o mapa das etapas, a lista de técnicas e cada ficha antes de ela valer. Rumo aprovado pela pessoa em 2026-12-21: "Sim, aprovo" (por: brigsd, 2026-12-21), sobre o documento "Cérebro por revelação progressiva", com a virada por etapa. Ativado pela pessoa em 2026-12-21: "sim, pode ativar e começar pelo mapa" (por: brigsd, 2026-12-21).
 
 **Repositório e base:** este repositório. Substitui os quatro rascunhos do Cérebro de 2026-12-15 (o Roteador servindo a Situação, os roteiros por eixos, o piloto do Conhecimento e a bateria de tarefas), cancelados no mesmo dia por decisão da pessoa.
 

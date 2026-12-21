@@ -56,6 +56,10 @@ O exportador é ENVOLVER: ele lê a receita executada pelo núcleo atual e não 
 
 Uma pendência sem reescrita possível dentro do vocabulário, ou uma reescrita que a pessoa reprova pela forma, para o plano: a pergunta vai à pessoa, e a saída é crescer o vocabulário no `nos`, e não aceitar a forma pior. Se a paridade não ficar abaixo de 0,5 mm por diferença de aritmética entre os executores, a tolerância é rediscutida com a pessoa antes de seguir.
 
+## Andamento
+
+Fatia 1, 2026-12-21: `npm run exportar:receita -- <peça> --leitura` classifica as operações em cabe direto, tradução automática e pendência. No carro de base, 62 operações e 1.666 triângulos: 22 cabem direto, 30 se traduzem e 10 são pendência, com todos os triângulos nelas, porque a operação da família `carroLowpoly` devolve a malha pronta e esconde as operações de dentro. A reescrita é da família, e não da receita; os números e a lista estão no [banco de provas](../banco-de-provas/exportar-receita-2026-12-21/README.md). As fatias 2 a 4 esperam a Fase 3 do `nos`.
+
 ## Fechamento
 
 Preencher ao concluir ou cancelar.
