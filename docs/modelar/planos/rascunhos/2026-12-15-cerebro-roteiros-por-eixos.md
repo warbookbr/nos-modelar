@@ -1,6 +1,6 @@
 # Cérebro, plano 3: roteiros por eixos da demanda, com lacuna declarada e despacho
 
-**Estado:** rascunho
+**Estado:** cancelado
 
 **Núcleo:** não
 
@@ -58,4 +58,4 @@ Parar se os roteiros virarem um fluxo por objeto, ou se o despacho exigir que o 
 
 ## Fechamento
 
-A preencher.
+Cancelado em 21 de dezembro de 2026 por decisão da pessoa, que aprovou outro rumo para o Cérebro: "Sim, aprovo" (por: brigsd, 2026-12-21), sobre o documento "Cérebro por revelação progressiva". O rumo novo é o plano [Cérebro por etapa e técnica](2026-12-21-cerebro-por-etapa-e-tecnica.md), sem medição contínua nem bateria agendada.
