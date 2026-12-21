@@ -22,7 +22,7 @@
 
    Referencial do ajudante: [x lateral, y altura, z comprimento]; lado em [z, y], frente em [x, y] e planta em [x, z]. x
    positivo é o lado esquerdo (`Esq`). Função pura e determinística. */
-import { menorXDasCadeias } from './contornos.js';
+import { menorXDasCadeias, yDoAltoDoVidro } from './contornos.js';
 
 export const TECNICAS = Object.freeze(['placa', 'rebaixado']);
 /* a técnica escolhida por medida (docs/modelar/banco-de-provas/carro-lowpoly-motor-2026-12-18/TENTATIVAS.md): o rebaixado rente, que
@@ -149,14 +149,15 @@ export function bordaDoVidroComMoldura(E, yPe, yAlto, comprimento, moldura) {
 /* as vistas de um vidro da frente ou de trás: `pe` e `alto` são os pontos da reta do vidro no lado, e a tira vai de `de` a `ate`
    mm para fora dela, na perpendicular; a frente é, no `tres-faces`, o trapézio da seção dos vidros com `MARGEM` a menos de cada lado,
    e, nos outros tetos, a face da rampa com a moldura (`bordaDoVidroComMoldura`), que no lado tira a moldura do alto da tira. Com o
-   alto `nas-janelas` (`topo`), a tira acaba em cima na altura do alto das janelas laterais (`E.yTopoDasJanelas`), na reta do vidro, em
-   qualquer teto */
+   alto `nas-janelas` (`topo`), a tira acaba em cima na altura do alto das janelas laterais (`E.yTopoDasJanelas`), e com o
+   `no-corte-das-portas`, na do alto das portas (`E.yAltoDaPorta`), na reta do vidro, em qualquer teto (`yDoAltoDoVidro`) */
 function vistasDoVidroDeRampa(E, pe, alto, de, ate, prefixo, topo = 'no-teto') {
   const L = Math.hypot(alto[0] - pe[0], alto[1] - pe[1]);
   const u = [(alto[0] - pe[0]) / L, (alto[1] - pe[1]) / L];
   const comMoldura = E.teto !== 'tres-faces';
   const embaixo = comMoldura ? E.p.molduraDaJanela : MARGEM;
-  const emCima = topo === 'nas-janelas' ? (alto[1] - E.yTopoDasJanelas) / u[1] : embaixo;
+  const yAlto = yDoAltoDoVidro(E, topo);
+  const emCima = yAlto === null ? embaixo : (alto[1] - yAlto) / u[1];
   const [a, b] = [[pe[0] + u[0] * embaixo, pe[1] + u[1] * embaixo], [alto[0] - u[0] * emCima, alto[1] - u[1] * emCima]];
   /* a tira para fora: a direita de quem sobe a reta é para fora quando ela sobe para trás (para-brisa, z decrescente), e a
      esquerda quando sobe para a frente (vidro traseiro) */

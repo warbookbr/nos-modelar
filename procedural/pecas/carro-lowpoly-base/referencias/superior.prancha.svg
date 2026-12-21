@@ -22,13 +22,13 @@
   .rot{fill:#8b93a0;font-size:10.5px;letter-spacing:.06em}
 </style>
 <text x="40" y="34" class="tit">carro low poly de base — vista superior (mm)</text>
-<text x="40" y="53" class="sub">Planta, com a região do ombro do arco tracejada; ombro simples, teto plano-sem-chanfro, porta-malas tampa-no-pe, para-brisa nas janelas e vidro traseiro nas janelas.</text>
+<text x="40" y="53" class="sub">Planta, com a região do ombro do arco tracejada; ombro simples, teto plano-sem-chanfro, porta-malas tampa-no-pe, para-brisa no corte das portas e vidro traseiro nas janelas.</text>
 <text x="150" y="130" class="rot">SUPERIOR (PLANTA), FRENTE À DIREITA</text>
 <path class="contorno" d="M 1366.5 240 L 1386 259.5 L 1386 715.5 L 1366.5 735"/>
 <path class="contorno" d="M 1366.5 735 L 168 735"/>
 <path class="contorno" d="M 168 735 L 150 717 L 150 258 L 168 240"/>
 <path class="contorno" d="M 168 240 L 1366.5 240"/>
-<path class="vidro" d="M 1052.55 271.26 L 1052.55 703.74 L 917.94 674.86 L 917.94 300.14 L 1052.55 271.26"/>
+<path class="vidro" d="M 1052.55 271.26 L 1052.55 703.74 L 902.58 671.57 L 902.58 303.44 L 1052.55 271.26"/>
 <path class="vidro" d="M 360.78 269.36 L 360.78 705.64 L 489.45 674.84 L 489.45 300.16 L 360.78 269.36"/>
 <path class="painel" d="M 873.78 297.45 L 873.78 677.55 L 529.02 677.55 L 529.02 297.45 L 873.78 297.45"/>
 <path class="eixo" d="M 529.02 487.5 L 873.78 487.5"/>

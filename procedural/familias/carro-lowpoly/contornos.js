@@ -37,8 +37,8 @@ export const ESCOLHAS = Object.freeze({
   /* o porta-malas, na lateral e na seção acima do pé da estufa (`PORTA_MALAS`) */
   portaMalas: Object.freeze(['com-quebra', 'sem-quebra', 'tampa-no-pe']),
   /* o alto do para-brisa e o do vidro traseiro, na rampa de cada um (`TOPOS_DOS_VIDROS`) */
-  topoDoParaBrisa: Object.freeze(['no-teto', 'nas-janelas']),
-  topoDoVidroTraseiro: Object.freeze(['no-teto', 'nas-janelas']),
+  topoDoParaBrisa: Object.freeze(['no-teto', 'nas-janelas', 'no-corte-das-portas']),
+  topoDoVidroTraseiro: Object.freeze(['no-teto', 'nas-janelas', 'no-corte-das-portas']),
   /* a camada de detalhes (`detalhes.js`): a fresta das portas e da soleira e o para-choque */
   fresta: Object.freeze(['nenhuma', 'vinco', 'linha']),
   paraChoque: Object.freeze(['na-lataria', 'peca']),
@@ -68,8 +68,18 @@ export const PARA_CHOQUES = ESCOLHAS.paraChoque;
    - `no-teto`, o padrão: o vidro sobe pela rampa até a borda do teto no `tres-faces` e, nos planos, até uma moldura abaixo do alto.
    - `nas-janelas`: a borda de cima do vidro, na face de fora, fica na altura do alto das janelas laterais (`yTopoDasJanelas`, a borda
      de cima delas, `molduraDaJanela` abaixo do alto das portas), e a lataria entre o vidro e o teto fica mais larga; os lados e o pé
-     do vidro não mudam (`vidros.js`). */
+     do vidro não mudam (`vidros.js`).
+   - `no-corte-das-portas`, pedido pela pessoa em 2026-12-21 ("o topo do para-brisa alinhado com o corte das portas"): o mesmo, com a
+     borda de cima do vidro na altura do alto das portas (`yAltoDaPorta`, o corte delas), `molduraDaJanela` acima do alto das janelas. */
 export const TOPOS_DOS_VIDROS = ESCOLHAS.topoDoParaBrisa;
+/** A altura da borda de cima do vidro de rampa com o alto dado, no esqueleto `E`: a do alto das janelas no `nas-janelas`, a do alto das
+    portas no `no-corte-das-portas`, e `null` no `no-teto`, em que o vidro vai até o teto. */
+export function yDoAltoDoVidro(E, topo) {
+  if (topo === 'nas-janelas') return E.yTopoDasJanelas;
+  if (topo === 'no-corte-das-portas') return E.yAltoDaPorta;
+  if (topo === 'no-teto') return null;
+  throw new Error(`carro-lowpoly: alto do vidro ${JSON.stringify(topo)}; os que existem são ${TOPOS_DOS_VIDROS.join(', ')}`);
+}
 
 /* As formas do porta-malas, a escolha `portaMalas`, pedidas para a pessoa comparar na rodada 4 (2026-12-20). No carro de base a tampa
    sobe acima do pé da estufa (990 no pé do vidro traseiro, 962 na quebra e 906 na cauda, contra o pé em 905), e acima do pé o corpo de
@@ -646,6 +656,8 @@ export function esqueletoDaFamilia(parametros) {
     topoDoParaBrisa: p.topoDoParaBrisa ?? ESCOLHAS.topoDoParaBrisa[0],
     topoDoVidroTraseiro: p.topoDoVidroTraseiro ?? ESCOLHAS.topoDoVidroTraseiro[0],
     yTopoDasJanelas: Math.max(...Object.values(janelas).flat().map(([, y]) => y)),
+    /* e a do alto das portas, o corte delas, onde o `no-corte-das-portas` o põe */
+    yAltoDaPorta: A.yAltoDaPorta,
     /* a borda dos vidros de frente e de trás na seção, do pé à borda do teto */
     vidros: SECAO.vidros.map((q) => ponto(A, q)),
     /* na lateral, o vão das portas acima da cintura (a borda de fora delas) e as janelas, `molduraDaJanela` para dentro */

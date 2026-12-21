@@ -181,7 +181,8 @@ export function meiaSilhuetaDeFrente(ombro = 'duplo', teto = 'tres-faces') {
     baixo à direita do desenho (x < 0): a borda de fora da face da rampa (a estufa de frente, com o chanfro) deslocada
     `MOLDURA_DA_JANELA` para dentro na perpendicular, no plano da rampa, e as bordas de cima e de baixo a uma moldura do alto e do pé,
     na rampa. `zNaRampa(y)` dá o z de cada ponto, para a vista de cima. Com o alto `nas-janelas` (`topo`), a borda de cima fica na
-    altura do alto das janelas laterais (`yTopoDasJanelas`), e a lataria entre ela e o alto, mais larga. */
+    altura do alto das janelas laterais (`yTopoDasJanelas`), e com o `no-corte-das-portas`, na do alto das portas (`yAltoDaPorta`); a
+    lataria entre ela e o alto fica mais larga. */
 export function vidroComMoldura(nome, { ombro = 'duplo', teto = 'plano', portaMalas = 'com-quebra', topo = 'no-teto' } = {}) {
   if (teto === 'tres-faces') throw new Error('vidroComMoldura: o tres-faces não tem moldura; o vidro é VIDROS');
   conferirTopoDoVidro(topo, 'vidroComMoldura');
@@ -189,7 +190,8 @@ export function vidroComMoldura(nome, { ombro = 'duplo', teto = 'plano', portaMa
   const alto = topoDosVidros(teto)[nome];
   const yPe = pe[1];
   const k = Math.hypot(alto[0] - pe[0], alto[1] - pe[1]) / (alto[1] - yPe);
-  const sTopo = topo === 'nas-janelas' ? (yTopoDasJanelas - yPe) * k : (alto[1] - yPe) * k - MOLDURA_DA_JANELA;
+  const yAlto = yDoAltoDoVidro(topo);
+  const sTopo = yAlto === null ? (alto[1] - yPe) * k - MOLDURA_DA_JANELA : (yAlto - yPe) * k;
   const sBaixo = MOLDURA_DA_JANELA;
   /* a borda de fora em [x, s], s no comprimento da rampa a partir do pé; cada reta deslocada para dentro (-x), e os cantos onde se
      cruzam */
@@ -263,17 +265,24 @@ export function vidroTraseiroDoPortaMalas(portaMalas = 'com-quebra') {
 /* O alto do para-brisa e o do vidro traseiro são as escolhas `topoDoParaBrisa` e `topoDoVidroTraseiro` da família carro-lowpoly, e a
    folha que desenha cada vidro (a frontal e a superior o para-brisa, a traseira e a superior o vidro traseiro) o recebe como opção
    declarada (`especDaFolha({ topoDoParaBrisa, topoDoVidroTraseiro })`), com `no-teto` no padrão: no `nas-janelas`, a borda de cima do
-   vidro fica na altura do alto das janelas laterais (1305), e a lataria acima dele vai até o teto. */
-export const TOPOS_DOS_VIDROS = Object.freeze(['no-teto', 'nas-janelas']);
+   vidro fica na altura do alto das janelas laterais (1305), e a lataria acima dele vai até o teto; no `no-corte-das-portas` (pedido da
+   pessoa em 2026-12-21), na altura do alto das portas (1345), o corte delas. */
+export const TOPOS_DOS_VIDROS = Object.freeze(['no-teto', 'nas-janelas', 'no-corte-das-portas']);
 export const conferirTopoDoVidro = (topo, folha) => {
   if (!TOPOS_DOS_VIDROS.includes(topo)) throw new Error(`${folha}: alto do vidro ${JSON.stringify(topo)}; os que existem são ${TOPOS_DOS_VIDROS.join(', ')}`);
 };
-/** O vidro de rampa do tres-faces de frente ({ yDe, yAte, xBase, xTopo }) com o alto dado: o mesmo, ou, no `nas-janelas`, cortado na
-    altura do alto das janelas pela reta da borda dele. */
+/** A altura da borda de cima do vidro de rampa com o alto dado: `yTopoDasJanelas` no `nas-janelas`, `yAltoDaPorta` no
+    `no-corte-das-portas`, e `null` no `no-teto`, em que o vidro vai até o teto. */
+export function yDoAltoDoVidro(topo) {
+  conferirTopoDoVidro(topo, 'yDoAltoDoVidro');
+  return { 'no-teto': null, 'nas-janelas': yTopoDasJanelas, 'no-corte-das-portas': yAltoDaPorta }[topo];
+}
+/** O vidro de rampa do tres-faces de frente ({ yDe, yAte, xBase, xTopo }) com o alto dado: o mesmo, ou, nos outros, cortado na
+    altura do alto dele (`yDoAltoDoVidro`) pela reta da borda dele. */
 export function vidroNoTopo(v, topo = 'no-teto') {
   conferirTopoDoVidro(topo, 'vidroNoTopo');
   if (topo === 'no-teto') return v;
-  const yAte = yTopoDasJanelas;
+  const yAte = yDoAltoDoVidro(topo);
   return { ...v, yAte, xTopo: Number((v.xBase + ((v.xTopo - v.xBase) * (yAte - v.yDe)) / (v.yAte - v.yDe)).toFixed(1)) };
 }
 

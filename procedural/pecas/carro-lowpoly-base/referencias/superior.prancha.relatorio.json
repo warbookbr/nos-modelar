@@ -68,11 +68,11 @@
       },
       "paraBrisa": {
         "vista": "planta",
-        "comprimento": 3608.5,
+        "comprimento": 3691.25,
         "retidao": 0.879,
         "concentracao": 0.08,
         "inversoes": 0,
-        "raioMin": 725
+        "raioMin": 729
       },
       "vidroTraseiro": {
         "vista": "planta",

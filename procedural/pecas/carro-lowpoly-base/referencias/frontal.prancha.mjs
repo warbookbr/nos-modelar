@@ -122,10 +122,13 @@ export const ESPEC = {
 /* a lista das escolhas em frase: `a, b e c` */
 const emFrase = (e) => (e.length > 1 ? `${e.slice(0, -1).join(', ')} e ${e.at(-1)}` : e[0]);
 const semSobre = ({ sobre, ...l }) => l;
+/* o alto do vidro em frase, e a altura do nome da borda do teto na lataria acima dele, entre o vidro e o alto */
+const ALTO_EM_FRASE = { 'nas-janelas': 'nas janelas', 'no-corte-das-portas': 'no corte das portas' };
+const ROTULO_NA_LATARIA = { 'nas-janelas': 1345, 'no-corte-das-portas': 1385 };
 /** A folha com o ombro da cintura e o teto dados (as escolhas `ombro` e `teto` da família): a silhueta de frente e a cintura trocadas
     pelo ombro e pelo teto (sem o chanfro, a estufa sobe reta ao alto), e o para-brisa, nos tetos planos, pela moldura
-    (`vidroComMoldura`); com o alto do para-brisa `nas-janelas` (`topoDoParaBrisa`), a borda de cima dele na altura do alto das
-    janelas laterais; o resto igual. O padrão, `duplo`, `tres-faces` e `no-teto`, é a ESPEC aprovada. */
+    (`vidroComMoldura`); com o alto do para-brisa `nas-janelas` ou `no-corte-das-portas` (`topoDoParaBrisa`), a borda de cima
+    dele na altura do alto das janelas laterais ou do alto das portas; o resto igual. O padrão, `duplo`, `tres-faces` e `no-teto`, é a ESPEC aprovada. */
 function especDoCorpo({ ombro = 'duplo', teto = 'tres-faces', portaMalas = 'com-quebra', topoDoParaBrisa = 'no-teto', topoDoVidroTraseiro = 'no-teto' } = {}) {
   /* o porta-malas e o alto do vidro traseiro não mudam a frontal: a tampa fica abaixo do capô e da estufa, e o vidro traseiro não se
      desenha de frente */
@@ -134,7 +137,8 @@ function especDoCorpo({ ombro = 'duplo', teto = 'tres-faces', portaMalas = 'com-
   conferirTopoDoVidro(topoDoVidroTraseiro, 'frontal.prancha');
   if (!OMBROS.includes(ombro)) throw new Error(`frontal.prancha: ombro ${JSON.stringify(ombro)}; os que existem são ${OMBROS.join(', ')}`);
   if (!TETOS.includes(teto)) throw new Error(`frontal.prancha: teto ${JSON.stringify(teto)}; os que existem são ${TETOS.join(', ')}`);
-  const nasJanelas = topoDoParaBrisa === 'nas-janelas';
+  /* com o alto abaixo do teto (nas janelas ou no corte das portas) */
+  const nasJanelas = topoDoParaBrisa !== 'no-teto';
   if (ombro === 'duplo' && teto === 'tres-faces' && !nasJanelas) return ESPEC;
   const trocas = Object.fromEntries([...contornoDoOmbro(ombro, teto), cinturaDoOmbro(ombro)].map((c) => [c.nome, c]));
   const plano = teto !== 'tres-faces';
@@ -145,13 +149,13 @@ function especDoCorpo({ ombro = 'duplo', teto = 'tres-faces', portaMalas = 'com-
     trocas.paraBrisa = { ...camadaDoVidro, pts: [[-v.xBase, v.yDe], [v.xBase, v.yDe], [v.xTopo, v.yAte], [-v.xTopo, v.yAte]] };
   }
   /* as escolhas numa frase curta no lugar da procedência, que fica na autoria: somadas à frase do padrão, passavam da tela de 820 */
-  const escolhas = [ombro !== 'duplo' && `ombro ${ombro}`, plano && `teto ${teto}`, nasJanelas && 'para-brisa nas janelas'].filter(Boolean);
+  const escolhas = [ombro !== 'duplo' && `ombro ${ombro}`, plano && `teto ${teto}`, nasJanelas && `para-brisa ${ALTO_EM_FRASE[topoDoParaBrisa]}`].filter(Boolean);
   const subtitulo = `Projeção, com ${emFrase(escolhas)}.`;
   /* nos planos, o pé do para-brisa fica uma moldura abaixo do vidro, e a faixa de 25 mm entre a cintura e o vidro não cabe o nome: a
      chamada cruza a borda de baixo do vidro, um aviso do exame do desenho */
   /* com o alto nas janelas, a borda do teto fica acima do vidro, na lataria, sem linha que a carregue, e o nome dela sobe para a
      lataria, acima da borda de cima do vidro */
-  const naLataria = (l) => (nasJanelas && l.id === 'bordaDoTetoDianteira' ? { ...semSobre(l), rotuloEm: [l.rotuloEm[0], 1345] } : l);
+  const naLataria = (l) => (nasJanelas && l.id === 'bordaDoTetoDianteira' ? { ...semSobre(l), rotuloEm: [l.rotuloEm[0], ROTULO_NA_LATARIA[topoDoParaBrisa]] } : l);
   const landmarks = ESPEC.landmarks.map((l) => (plano && (l.id === 'bordaDoTetoDianteira' || l.id === 'basePB') ? semSobre(l) : l)).map(naLataria);
   return { ...ESPEC, subtitulo, camadas: ESPEC.camadas.map((c) => trocas[c.nome] ?? c), landmarks };
 }

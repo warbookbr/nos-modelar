@@ -23,8 +23,9 @@ import { expandirChamadasDeComposicao } from '../../nucleo/composicoes.js';
    carro de base é o `plano-sem-chanfro`, escolhido pela pessoa ao ver as três opções (ALINHAMENTO.md, 2026-12-20). `portaMalas` é a
    escolha do porta-malas. O padrão da família é o `com-quebra`; o carro de base é o `tampa-no-pe`, escolhido pela pessoa ao ver as
    três opções do grupo `traseira` (ALINHAMENTO.md, 2026-12-20). `topoDoParaBrisa` e `topoDoVidroTraseiro` são os altos do para-brisa
-   e do vidro traseiro. O padrão da família é o `no-teto`; o carro de base tem os dois `nas-janelas`, com o alto de cada vidro na altura
-   do alto das janelas laterais e a lataria mais larga entre ele e o teto, pedidos pela pessoa (ALINHAMENTO.md, 2026-12-20).
+   e do vidro traseiro. O padrão da família é o `no-teto`; o carro de base tem o vidro traseiro `nas-janelas`, com o alto dele na altura
+   do alto das janelas laterais e a lataria mais larga entre ele e o teto (ALINHAMENTO.md, 2026-12-20), e o para-brisa
+   `no-corte-das-portas`, com o alto na altura do alto das portas, 40 mm acima, pedido pela pessoa (ALINHAMENTO.md, 2026-12-21).
    `paraChoque` e `fresta` são a camada de detalhes. O padrão da família é o carro sem ela (`na-lataria`, `nenhuma`); o carro de base
    tem o para-choque como peça, com o retorno pelo flanco que a folha lateral desenha, e as frestas das portas e da soleira por vinco
    (`vinco`): o sulco aberto que a folha lateral desenha ("portas por sulco"), de 8 mm de largura e 10 de fundo, na lataria e da cor
@@ -34,7 +35,7 @@ import { expandirChamadasDeComposicao } from '../../nucleo/composicoes.js';
    dobram para a lateral, escolhidos pela pessoa ao ver as versões na prancha (ALINHAMENTO.md, 2026-12-20); as folhas da peça trazem os
    dois. `aro` é o aro das rodas: o padrão da família é a roda lisa (`liso`), e o carro de base tem a `calota` de 10 lados que a folha
    lateral desenha em cada roda, apontada pelo crítico da rodada 6. */
-export const TABELA = { perfil: 'base', ombro: 'simples', teto: 'plano-sem-chanfro', portaMalas: 'tampa-no-pe', topoDoParaBrisa: 'nas-janelas', topoDoVidroTraseiro: 'nas-janelas', paraChoque: 'peca', fresta: 'vinco', farois: 'dois-retangulares', lanternas: 'nos-cantos', aro: 'calota' };
+export const TABELA = { perfil: 'base', ombro: 'simples', teto: 'plano-sem-chanfro', portaMalas: 'tampa-no-pe', topoDoParaBrisa: 'no-corte-das-portas', topoDoVidroTraseiro: 'nas-janelas', paraChoque: 'peca', fresta: 'vinco', farois: 'dois-retangulares', lanternas: 'nos-cantos', aro: 'calota' };
 
 let registro = null;
 const familias = () => { registro ??= criarRegistroDeFamilias(); return registro; };
@@ -116,8 +117,8 @@ export const GRUPOS_DE_VARIANTES = {
     { nome: 'sem-quebra', nota: 'sem a faceta: a tampa vai reta do pé do vidro traseiro (990) à cauda (906); a lateral acima do pé fica', tabela: { portaMalas: 'sem-quebra' } },
     { nome: 'tampa-no-pe', nota: 'o carro de base: o vidro traseiro desce pela reta dele até o pé da estufa (905), 98 mm mais para trás, e a tampa fica plana nessa altura até a cauda: nada do porta-malas acima do pé', tabela: { portaMalas: 'tampa-no-pe' } },
   ],
-  /* as duas opções do alto do vidro traseiro (a escolha `topoDoVidroTraseiro` da família), com o resto da TABELA (o para-brisa no alto
-     das janelas e a tampa no pé); o carro de base é o nas-janelas */
+  /* duas opções do alto do vidro traseiro (a escolha `topoDoVidroTraseiro` da família), com o resto da TABELA (o para-brisa no corte
+     das portas e a tampa no pé); o carro de base é o nas-janelas */
   vidroTraseiro: [
     { nome: 'no-teto', nota: 'o padrão da família: o vidro traseiro sobe até 40 mm do alto, em 1394, acima do alto das janelas (1305)', tabela: { topoDoVidroTraseiro: 'no-teto' } },
     { nome: 'nas-janelas', nota: 'o carro de base: o alto do vidro traseiro desce à altura do alto das janelas (1305), como o do para-brisa, e a lataria acima dele vai até o teto', tabela: { topoDoVidroTraseiro: 'nas-janelas' } },
@@ -177,7 +178,7 @@ const receita = {
     partes: [
       { nome: 'carroceria', forma: 'corpo de baixo com capô, tampa plana no pé da estufa e arcos sem lábio, unido à estufa reta com para-brisa a 38 graus, teto plano e vidro traseiro até o pé; sulco de 8 mm de largura e 10 de fundo nas portas e na soleira, pela folha lateral', tecnica: 'família carro-lowpoly, operação carroLowpoly: duas camadas, cada uma interseção das vistas lateral, superior e frontal, unidas; o sulco sai da lataria pela camada de detalhes (detalhes.js), sem peça que o encha' },
       { nome: 'rodas', forma: 'quatro pneus poligonais de 12 lados, de 620 mm, iguais nos dois eixos, tocando o chão dentro dos arcos', tecnica: 'família carro-lowpoly, operação carroLowpoly: prisma de ladosDoPneu lados nos centros do esqueleto' },
-      { nome: 'vidros', forma: 'duas janelas laterais por lado, coluna B de 80 mm, moldura de 40 mm; para-brisa e vidro traseiro até o alto das janelas, com lataria larga até o teto e moldura de 40 mm nos lados e no pé; azul claro, rentes à estufa', tecnica: 'família carro-lowpoly, técnica rebaixado rente: a carroceria perde o recorte de 10 mm de cada vidro, e o vidro o enche com a face de fora no plano da estufa; janelas pelo vão das portas menos molduraDaJanela' },
+      { nome: 'vidros', forma: 'duas janelas laterais por lado, coluna B de 80 mm, moldura de 40 mm; para-brisa até o alto das portas e vidro traseiro até o alto das janelas, com lataria larga até o teto e moldura de 40 mm nos lados e no pé; azul claro, rentes à estufa', tecnica: 'família carro-lowpoly, técnica rebaixado rente: a carroceria perde o recorte de 10 mm de cada vidro, e o vidro o enche com a face de fora no plano da estufa; janelas pelo vão das portas menos molduraDaJanela' },
       { nome: 'farois', forma: 'dois faróis retangulares amarelos na face da frente, entre o para-choque e o capô, que dobram o canto pela face do afunilamento, como as folhas frontal, lateral e superior', tecnica: 'família carro-lowpoly, camada de detalhes (detalhes.js), escolha farois: a lataria acima do para-choque afunila no canto, a carroceria perde o recorte do farol e a peça o enche, rente' },
       { nome: 'grade', forma: 'grade escura entre os faróis, na mesma faixa, na face da frente', tecnica: 'família carro-lowpoly, camada de detalhes, escolha farois: recorte rente na face da frente' },
       { nome: 'lanternas', forma: 'duas lanternas vermelhas escuras nos cantos da face de trás, que dobram para a lateral pela face do afunilamento', tecnica: 'família carro-lowpoly, camada de detalhes, escolha lanternas: afunilamento do canto e recorte rente' },
@@ -187,7 +188,7 @@ const receita = {
     criteriosDeReprovacao: [
       'A lateral perde a leitura dos três volumes: capô, cabine e porta-malas não se distinguem na silhueta.',
       'O arco da roda aparece com lábio, ombro ou alargador no carro de base.',
-      'O teto sai em mais de uma face plana, a estufa dobra entre o pé e o teto, a lataria nos lados e no pé dos vidros de rampa não tem largura uniforme, ou o alto do para-brisa ou do vidro traseiro não fica no alto das janelas laterais.',
+      'O teto sai em mais de uma face plana, a estufa dobra entre o pé e o teto, a lataria nos lados e no pé dos vidros de rampa não tem largura uniforme, ou o alto do para-brisa não fica no das portas ou o do vidro traseiro no das janelas.',
       'As rodas não tocam a linha do chão, ou os dois eixos têm pneus de tamanhos diferentes.',
       'Alguma vista traz superfície curva suave em vez de faces planas.',
       'O sulco das portas e da soleira ou o retorno do para-choque saem a mais de 5 mm do traçado da folha lateral, ou o sulco não tem 8 mm de largura e 10 de fundo.',
