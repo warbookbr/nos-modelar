@@ -26,7 +26,7 @@ No `ALINHAMENTO.md` cada item da lista de partes é uma peça, e o nome dele é 
 
 Essa ordem é a ordem das etapas de construção. Cada parte nasce encostada nas que já estão prontas, e tira delas o tamanho e a posição: o furo tem o raio do eixo que passa por ele, e fica no eixo dele. A superfície de contato é furo, pino, assento ou face. Isso vale mesmo sem imagem nenhuma: a função dá as proporções que a foto não dá.
 
-Num objeto de várias partes, a ordem do passo 1 vai para `etapas` da montagem v5, e `npm run receita:esqueleto -- <objeto> --pecas=a,b,c` já a escreve ali. O encaixe e a posição de cada peça são da etapa de montar. O alinhamento parte da forma de referência ou da medida.
+Num objeto de várias partes, a ordem do passo 1 vai para `etapas` da montagem v5, e cada encaixe anotado vira um vínculo de medida ou uma posição por porta, conforme [`MONTAGENS-SEMANTICAS.md`](../../../../docs/modelar/usar/MONTAGENS-SEMANTICAS.md). O `npm run receita:esqueleto -- <objeto> --pecas=a,b,c` já escreve as `etapas`, e os vínculos e as posições são da etapa de montar: no alinhamento não é preciso abrir esse guia. Aqui, a ordem é a do passo 2 da skill. O alinhamento parte da forma de referência ou da medida.
 
 ## Medidas ligadas à TABELA
 

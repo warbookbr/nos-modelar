@@ -196,7 +196,7 @@ Ler antes de começar, num orçamento de 16.000 bytes (linha de base de 62.482 b
 - `docs/modelar/usar/LACO-VISUAL.md#3-despachar-o-crítico-sem-contexto`
 - `.claude/skills/alinhar-modelagem/SKILL.md`, a skill que o passo seguinte manda aplicar
 
-Custo condicional à parte do orçamento: 191.881 bytes em 14 arquivos de apoio das skills, cada um aberto só na situação que o corpo da skill aponta.
+Custo condicional à parte do orçamento: 192.066 bytes em 14 arquivos de apoio das skills, cada um aberto só na situação que o corpo da skill aponta.
 
 Lista gerada na hora: operacoes.
 
