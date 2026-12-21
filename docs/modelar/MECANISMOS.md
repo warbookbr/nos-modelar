@@ -8,6 +8,7 @@ O que existe no projeto além do código que constrói formas, o que cada coisa 
 | Instrução por pasta | O que só vale no núcleo, nas peças e nas ferramentas | Ao mexer num arquivo da pasta | `procedural/nucleo/CLAUDE.md`, `procedural/pecas/CLAUDE.md`, `tools/CLAUDE.md` |
 | Começar | Diz o que ler, a skill e o primeiro passo de cada tipo de tarefa | Antes de qualquer tarefa | `npm run comecar`, `docs/modelar/roteiros/` |
 | Roteiros de leitura | A lista do que se lê por tipo de tarefa, com teto de tamanho | Pelo começar | `docs/modelar/roteiros/roteiros.json` |
+| Mapa do Cérebro | As etapas da modelagem, as técnicas e a regra que lê em que lugar a peça está, para entregar à IA a ficha daquele lugar | Em construção pelo plano do Cérebro por etapa e técnica | [`docs/modelar/cerebro/`](cerebro/README.md) |
 | Planos | Autorizam um trabalho e dizem em que arquivos ele mexe | Antes de implementar | `docs/modelar/planos/` |
 | Backlog | O que foi adiado, sem autorização de fazer | Ao propor trabalho novo | [`BACKLOG.md`](planos/BACKLOG.md) |
 | Skills | O passo a passo de uma tarefa: alinhar, criar peça, auditar | Durante a tarefa | `.claude/skills/` |

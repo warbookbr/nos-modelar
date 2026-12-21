@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2873 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2875 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -378,6 +378,10 @@
 ## docs/modelar/banco-de-provas/casca-chapa-e-gabinete-2026-11-24/
 
 - `README.md` — Casca, chapa dobrada e gabinete
+
+## docs/modelar/banco-de-provas/cerebro-por-etapa-2026-12-21/
+
+- `README.md` — Cérebro por etapa e técnica — as reflexões dos nós
 
 ## docs/modelar/banco-de-provas/cerebro-revisao-2026-12-18/
 
@@ -902,6 +906,10 @@
 - `README.md` — Blender com o Modelar
 - `REGUA-E-PACOTE-CEGO.md` — Régua, pacote cego e oráculo da subdivisão
 - `USOS-E-LIMITES.md` — Usos do Blender, limites e regras
+
+## docs/modelar/cerebro/
+
+- `README.md` — O mapa do Cérebro
 
 ## docs/modelar/contratos/
 

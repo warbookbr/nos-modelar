@@ -69,6 +69,10 @@ A ferramenta que diz o lugar é ENVOLVER: ela lê os fatos que o objeto já grav
 
 Parar e levar à pessoa se uma etapa não puder ser lida só dos fatos gravados no objeto, porque a ficha passaria a depender de palpite, ou se uma técnica do acervo não couber numa folha sem virar uma ficha por objeto.
 
+## Andamento
+
+Fatia 1, 2026-12-21: o [mapa](../cerebro/README.md), com as dez etapas e as técnicas, aprovado pela pessoa ("Aprovado", por: brigsd, 2026-12-21), passou pela reflexão crítica nas quatro peças de exemplo e foi corrigido: a regra do lugar ganhou a peça sem rodada, as paradas, a peça feita de partes e os fatos nomeados de cada regra. Os achados estão no [banco de provas](../banco-de-provas/cerebro-por-etapa-2026-12-21/README.md). Três técnicas novas esperam a pessoa: `embutido-rente`, `arranjo` e `subdivisao`.
+
 ## Fechamento
 
 Preencher ao concluir ou cancelar.
