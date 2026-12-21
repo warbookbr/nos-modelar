@@ -1,12 +1,12 @@
 # Exportar a receita para o nos, com a lista de pendências para a IA
 
-**Estado:** rascunho
+**Estado:** ativo
 
 **Núcleo:** não
 
-**Território:** a declarar ao ativar. Previsto: `modulos/exportador-receita/`, `tools/modelar/exportar-receita.mjs` e o teste dele, `procedural/contrato-do-nos/` (a cópia assinada do contrato e do executor de referência) e `docs/modelar/banco-de-provas/exportar-receita-2026-12-21/`. A peça usada como primeiro caso, `procedural/pecas/carro-lowpoly-base/`, entra no território só na fatia 5 e só depois de o plano 2 do carro fechar, porque hoje é território dele.
+**Território:** `modulos/exportador-receita/`, `tools/modelar/exportar-receita.mjs`, `tools/modelar/exportar-receita.test.mjs`, `procedural/contrato-do-nos/`, `docs/modelar/banco-de-provas/exportar-receita-2026-12-21/`. A pasta do carro de base entra no território só na fatia 5 e só depois de o plano 2 do carro fechar, porque hoje é território dele.
 
-**Responsável:** a IA da sessão conduz, mede e decide o técnico de forma reversível; a pessoa aprova a forma do carro reescrito e qualquer crescimento do vocabulário do contrato.
+**Responsável:** a IA da sessão conduz, mede e decide o técnico de forma reversível; a pessoa aprova a forma do carro reescrito e qualquer crescimento do vocabulário do contrato. Aprovado e ativado pela pessoa em 2026-12-21: "sim, aprovo e pode reescrever o rumo do nos" (por: brigsd, 2026-12-21). As fatias 2 a 4 esperam a Fase 3 do `nos` (contrato v0 e executor de referência), que outra sessão conduz lá.
 
 **Repositório e base:** este repositório e o `brigsd/nos`. O contrato e o executor de referência são do `nos`, que é o consumidor (D-145 de lá); este repositório guarda a cópia assinada deles, no mesmo modelo das amostras assinadas que o `nos` já usa.
 
