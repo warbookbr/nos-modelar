@@ -71,7 +71,7 @@ Parar e levar à pessoa se uma etapa não puder ser lida só dos fatos gravados 
 
 ## Andamento
 
-Fatia 1, 2026-12-21: o [mapa](../cerebro/README.md), com as dez etapas e as técnicas, aprovado pela pessoa ("Aprovado", por: brigsd, 2026-12-21), passou pela reflexão crítica nas quatro peças de exemplo e foi corrigido: a regra do lugar ganhou a peça sem rodada, as paradas, a peça feita de partes e os fatos nomeados de cada regra. Os achados estão no [banco de provas](../banco-de-provas/cerebro-por-etapa-2026-12-21/README.md). Três técnicas novas esperam a pessoa: `embutido-rente`, `arranjo` e `subdivisao`.
+Fatia 1, 2026-12-21: o [mapa](../cerebro/README.md), com as dez etapas e as técnicas, aprovado pela pessoa ("Aprovado", por: brigsd, 2026-12-21), passou pela reflexão crítica nas quatro peças de exemplo e foi corrigido: a regra do lugar ganhou a peça sem rodada, as paradas, a peça feita de partes e os fatos nomeados de cada regra. Os achados estão no [banco de provas](../banco-de-provas/cerebro-por-etapa-2026-12-21/README.md). A reflexão trouxe três técnicas à lista, `embutido-rente`, `arranjo` e `subdivisao`, aprovadas pela pessoa: "sim, pode acrescentar as três e prosseguir" (por: brigsd, 2026-12-21).
 
 ## Fechamento
 

@@ -21,7 +21,7 @@ O crítico aplicou a regra do lugar ao carro de base, à garrafa de vidro, ao br
 | o aceite e a decisão da pessoa não tinham lugar nomeado | a seção "Aceite" do `ALINHAMENTO.md` e `rodadas/decisoes-da-pessoa.json` |
 | a regra da parte sem geometria pedia executar a receita | compara as partes da última rodada com `PLANO.partes` |
 | a etapa de rascunho do fluxo não estava no mapa | entra em `escolher-forma` |
-| a técnica é prosa, uma parte usa várias e quatro gestos ficavam de fora | campo `tecnicas` com nomes da lista; `embutido-rente`, `arranjo` e `subdivisao` propostos à pessoa, e a costura arredondada dentro de `acabamento` |
+| a técnica é prosa, uma parte usa várias e quatro gestos ficavam de fora | campo `tecnicas` com nomes da lista; `embutido-rente`, `arranjo` e `subdivisao` aprovados pela pessoa, e a costura arredondada dentro de `acabamento` |
 | achar o lugar era trabalho manual sobre três ferramentas | a ferramenta `npm run lugar`, com teste que fixa o lugar das quatro peças, na fatia 2 |
 
 Ficam para as fichas: o `fluxo:objeto` dá o carro por fechado sem decisão gravada e exige o rascunho, e o `rodada-de-modelagem --acao` não entende a raiz de uma peça feita de partes; as duas ferramentas passam a dizer o mesmo que o mapa quando a ferramenta do lugar entrar.

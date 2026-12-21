@@ -1,6 +1,6 @@
 # O mapa do Cérebro
 
-O Cérebro entrega à IA a ficha do lugar em que o trabalho está. O lugar se lê dos fatos gravados na pasta da peça, e a ficha junta a instrução, as ferramentas, o estado da parte em foco e as decisões em vigor daquele lugar. Este mapa diz quais lugares existem, como se sabe em qual deles a peça está e quais técnicas têm folha. Aprovado pela pessoa em 2026-12-21: "Aprovado" (por: brigsd, 2026-12-21). O plano é o [Cérebro por etapa e técnica](../planos/2026-12-21-cerebro-por-etapa-e-tecnica.md).
+O Cérebro entrega à IA a ficha do lugar em que o trabalho está. O lugar se lê dos fatos gravados na pasta da peça, e a ficha junta a instrução, as ferramentas, o estado da parte em foco e as decisões em vigor daquele lugar. Este mapa diz quais lugares existem, como se sabe em qual deles a peça está e quais técnicas têm folha. Aprovado pela pessoa em 2026-12-21: "Aprovado" (por: brigsd, 2026-12-21); as técnicas `embutido-rente`, `arranjo` e `subdivisao` entraram depois da reflexão: "sim, pode acrescentar as três e prosseguir" (por: brigsd, 2026-12-21). O plano é o [Cérebro por etapa e técnica](../planos/2026-12-21-cerebro-por-etapa-e-tecnica.md).
 
 ## As etapas
 
