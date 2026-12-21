@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 850,
+  "verificacoes": 851,
   "gates": 46,
-  "testes": 804,
-  "completas": 69,
+  "testes": 805,
+  "completas": 70,
   "pendentes": 781,
   "gatesPendentes": 0
  },
@@ -5522,6 +5522,25 @@
     "teto": "12",
     "origem": "plano cérebro por etapa e técnica, fatia 2, 2026-12-21",
     "prova": "tools/cerebro/lugar.test.mjs, caso \"cada regra casa na peça montada para ela\""
+   }
+  },
+  {
+   "id": "tools/cerebro/tecnicas.test",
+   "caminho": "tools/cerebro/tecnicas.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "trecho de folha que deixou de rodar ou não fecha, técnica sem folha nem guia, e folha ou guia que cita comando, técnica ou nome da porta que não existe",
+    "escopo": [
+     "docs/modelar/cerebro/tecnicas/",
+     "tools/cerebro/tecnicas.mjs",
+     "src/autoria/tecnicas-de-parte.js"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "plano cérebro por etapa e técnica, fatia 3, 2026-12-21",
+    "prova": "tools/cerebro/tecnicas.test.mjs, caso \"o trecho que deixa a malha aberta é pego\""
    }
   },
   {

@@ -77,7 +77,11 @@ A etapa de rascunho do `fluxo:objeto` entra em `escolher-forma`: o esboço é um
 
 `npm run lugar -- <peça>` lê só arquivos e responde em uma linha com o lugar, o número da regra que casou, a parte em foco e o fato que falta, com `--json` para montar a ficha. Ela reaproveita as leituras de `tools/modelar/fluxo-do-objeto.mjs` e `tools/modelar/leitura-das-rodadas.mjs`. Um teste prova cada regra numa peça montada para ela e confere que toda peça do acervo recebe um lugar deste mapa.
 
-Depois da linha vem a ficha do lugar, quando já escrita. A de `alinhar` tem duas versões, a [inteira](etapas/alinhar.md) e a que [pede só o aceite](etapas/alinhar-aceite.md), da regra 3. O que a ficha cita sem trazer se pede por `npm run abrir -- <nome>`, inclusive o [exemplo de alinhamento](exemplo-de-alinhamento.md). A lista de técnicas que o `PLANO` aceita mora em `src/autoria/tecnicas-de-parte.js`, e o mesmo teste a confere contra a tabela acima.
+Depois da linha vem a ficha do lugar, quando já escrita. A de `alinhar` tem duas versões, a [inteira](etapas/alinhar.md) e a que [pede só o aceite](etapas/alinhar-aceite.md), da regra 3. O que a ficha cita sem trazer se pede por `npm run abrir -- <nome>`, inclusive o [exemplo de alinhamento](exemplo-de-alinhamento.md). A de `modelar-parte` muda com o papel: a do [modelador](etapas/modelar-parte.md) sai com `--papel=modelador` e termina com a folha de cada técnica da parte em foco, e a de [quem conduz](etapas/modelar-parte-conduzir.md) traz a mensagem do despacho. Quando a rodada cita várias partes, `--parte=<nome>` pede a ficha de cada uma antes de a receita mudar.
+
+As folhas moram em `tecnicas/`, uma por técnica, e as escritas até agora são [`revolucao`](tecnicas/revolucao.md), [`intersecao-pelas-vistas`](tecnicas/intersecao-pelas-vistas.md) e [`acabamento`](tecnicas/acabamento.md). O arquivo criado ali entra sozinho na ficha e na porta. A técnica sem folha é dita pelo nome, com o guia de hoje, que mora em `tools/cerebro/tecnicas.mjs` e sai de lá quando a folha entra. Um teste executa o trecho de cada folha e cobra que ele feche a malha.
+
+A lista de técnicas que o `PLANO` aceita mora em `src/autoria/tecnicas-de-parte.js`, e o mesmo teste a confere contra a tabela acima.
 
 ## A reflexão deste nó
 

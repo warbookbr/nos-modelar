@@ -25,6 +25,9 @@ describe('receita:esqueleto', () => {
     expect(modulo.TABELA).toEqual({});
     expect(modulo.default.contatos).toEqual([]);
     expect(modulo.default.PASSOS).toEqual([]);
+    /* a cadeia que a guarda do acervo cobra já nasce, com `PASSOS` lido da TABELA */
+    expect(modulo.gerarPassos(modulo.TABELA)).toEqual([]);
+    expect(modulo.derivar(modulo.TABELA)).toEqual({});
     expect(() => normalizarPlanoDeModelagem(modulo.PLANO)).toThrow(/PLANO/);
   });
 

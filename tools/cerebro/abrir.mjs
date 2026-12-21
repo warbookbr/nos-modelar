@@ -10,21 +10,36 @@ import { readFileSync } from 'node:fs';
 import { join, posix, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { lerArgumentos } from '../modelar/argumentos.mjs';
+import { FOLHAS } from './tecnicas.mjs';
 
 const REPO = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 
-/** Os nomes da porta: o arquivo de cada um ou, quando só parte dele serve, `{ arquivo, secoes }`. */
+const GOTCHAS = 'docs/modelar/usar/GOTCHAS-POR-OPERACAO.md';
+
+/** Os nomes da porta: o arquivo de cada um ou, quando só parte dele serve, `{ arquivo, secoes }`. As folhas de técnica entram pelo nome delas. */
 export const PORTA = Object.freeze({
   alinhar: 'docs/modelar/cerebro/etapas/alinhar.md',
+  'armadilhas-do-loft': { arquivo: GOTCHAS, secoes: ['`loft` ou `inflate`: a escolha que nenhuma medida denuncia', 'Armadilhas de `loft`, medidas nas armas do acervo'] },
+  'chapa-continua': { arquivo: 'docs/modelar/guias/modelar-carroceria.md', secoes: ['Rede de curvas e retalhos'] },
+  'comparar-com-a-referencia': '.claude/skills/criar-peca/references/comparar-com-a-referencia.md',
   esboco: '.claude/skills/esbocar-opcoes/references/esboco-2.md',
   'exemplo-de-alinhamento': 'docs/modelar/cerebro/exemplo-de-alinhamento.md',
   'familia-e-lataria': '.claude/skills/alinhar-modelagem/references/familia-e-lataria.md',
   'imagem-e-escala': '.claude/skills/alinhar-modelagem/references/imagem-e-escala.md',
   mapa: 'docs/modelar/cerebro/README.md',
   'opcoes-de-forma': '.claude/skills/esbocar-opcoes/SKILL.md',
+  'pacote-e-referencia': '.claude/skills/laco-de-modelagem/pacote-e-referencia.md',
+  'partes-de-montagem': '.claude/skills/laco-de-modelagem/parte-por-parte.md',
   'pasta-e-plano': { arquivo: '.claude/skills/alinhar-modelagem/references/pasta-e-plano.md', secoes: ['As partes e a ordem de montagem', 'Medidas ligadas à TABELA'] },
+  'peca-de-familia': { arquivo: 'docs/modelar/usar/AUTORIA-DE-PECA.md', secoes: ['Peça de uma família'] },
   'referencia-da-parte': { arquivo: '.claude/skills/criar-peca/references/referencia-e-rodadas.md', secoes: ['Antes de modelar uma parte'] },
+  'registro-da-rodada': '.claude/skills/laco-de-modelagem/references/registro.md',
+  'selecao-e-orientacao': '.claude/skills/criar-peca/references/selecao-e-orientacao.md',
+  'sentido-das-operacoes': { arquivo: GOTCHAS, secoes: ['`lathe`, extrusão, `moveV`, `unir` e `loft`: cinco pontos que não dão erro'] },
   variantes: '.claude/skills/esbocar-opcoes/references/variantes.md',
+  'ver-e-medir': '.claude/skills/criar-peca/references/ver-e-medir.md',
+  'vidro-rente': { arquivo: 'docs/modelar/guias/modelar-pecas-low-poly.md', secoes: ['Carroceria low poly pela interseção das vistas'] },
+  ...FOLHAS,
 });
 
 const nomes = () => Object.keys(PORTA).join(', ');

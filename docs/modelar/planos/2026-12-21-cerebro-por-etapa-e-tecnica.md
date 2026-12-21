@@ -75,6 +75,8 @@ Fatia 1, 2026-12-21: o [mapa](../cerebro/README.md), com as dez etapas e as téc
 
 Fatia 2, 2026-12-21: `npm run lugar`, a porta `npm run abrir`, a ficha de `alinhar` nas duas versões e `npm run alinhamento`, que grava o aceite. Quem não escreveu a ficha a percorreu com dois objetos simulados, e as treze regras do mapa foram reescritas pelos achados. A pessoa aprovou as duas versões por leitura: "sim, aprovo as duas fichas e pode seguir" (por: brigsd, 2026-12-21).
 
+Fatia 3, primeira metade, 2026-12-21: a ficha de `modelar-parte` para o modelador e para quem conduz, a junção com a folha da técnica e as folhas de `revolucao`, `intersecao-pelas-vistas` e `acabamento`. Faltam as outras oito folhas, a reflexão de quem não escreveu estes nós e a aprovação da pessoa.
+
 ## Fechamento
 
 Preencher ao concluir ou cancelar.

@@ -94,6 +94,14 @@ function resultadoDeErro({ codigo, categoria, mensagem, stderr }) {
   };
 }
 
+/* A receita vista sem os pares que citam parte prometida no PLANO e ainda sem face. A peça já reprovou por essa ausência; sem isto o par
+   interrompia a medida, e a parte recém-modelada de uma peça de várias ficava sem veredito até a última existir. */
+function semAsPartesQueFaltam(receita, faltando) {
+  if (!faltando.length) return receita;
+  const medivel = (lista) => (Array.isArray(lista) ? lista.filter((item) => !item?.par?.some?.((nome) => faltando.includes(nome))) : lista);
+  return Object.create(receita, { contatos: { value: medivel(receita.contatos) }, separados: { value: medivel(receita.separados) } });
+}
+
 function erroDeUso(mensagem) {
   return resultadoDeErro({
     codigo: 2,
@@ -798,14 +806,16 @@ export async function descreverPecaReutilizavel({
       stdout += textoDasReguas;
       stderr += `\nAVISO: ${textoDasReguas.trim().split('\n')[0]}\n`;
     }
+    let faltandoDoPlano = [];
     if (plano) {
       const nomes = new Set();
       for (const face of neutro.F.values()) if (face.parte) nomes.add(face.parte);
       const conferencia = conferirPartesContraPlano(plano, [...nomes]);
+      faltandoDoPlano = conferencia.faltando;
       if (conferencia.faltando.length) {
         stderr += `\n${conferencia.faltando.length} PARTE(S) PROMETIDA(S) E NÃO ENTREGUE(S)`
           + `\n  O plano de modelagem declara: ${conferencia.faltando.join(', ')}.`
-          + '\n  A peça não tem nenhuma face com esses nomes.\n';
+          + '\n  A peça não tem nenhuma face com esses nomes. Os `contatos` e `separados` que as citam não são medidos; o resto da peça é.\n';
         falhou = true;
       }
       if (conferencia.naoPrometidas.length) {
@@ -852,7 +862,7 @@ export async function descreverPecaReutilizavel({
     }
     progresso('medindo os contatos entre as partes');
     try {
-      contatos = contatosDaPeca(neutro, receita, { memoria, comOnde: true });
+      contatos = contatosDaPeca(neutro, semAsPartesQueFaltam(receita, faltandoDoPlano), { memoria, comOnde: true });
     } catch (erro) {
       return falhaDepois(`NÃO CONSEGUI MEDIR OS CONTATOS\n  ${erro.message}`);
     }

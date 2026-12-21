@@ -19,6 +19,7 @@ import { TECNICAS_DE_PARTE } from '../../src/autoria/tecnicas-de-parte.js';
 import { impressaoDasFontes } from '../modelar/rodada-de-modelagem.mjs';
 import { abrir, PORTA, rodar as rodarPorta } from './abrir.mjs';
 import { comALinha, rodar as rodarAlinhamento } from './alinhamento.mjs';
+import { FOLHAS, folhasDaParte, GUIA_DE_HOJE } from './tecnicas.mjs';
 import { JANELAS, lugarDaPeca, PASTA_DAS_FICHAS, REGRAS, rodar, ROTEIRO_DO_LUGAR } from './lugar.mjs';
 
 const REPO = resolve(fileURLToPath(new URL('../..', import.meta.url)));
@@ -36,13 +37,13 @@ function gravar(pasta, arquivos) {
     writeFileSync(alvo, typeof conteudo === 'string' ? conteudo : JSON.stringify(conteudo));
   }
 }
-const textoDaReceita = ({ partes = ['base', 'coluna'], passos = partes, tecnicas = true, plano = true, destino = null } = {}) => `export default {
+const textoDaReceita = ({ partes = ['base', 'coluna'], passos = partes, tecnicas = true, plano = true, destino = null, contatos = [] } = {}) => `export default {
   ${plano ? `PLANO: ${JSON.stringify({
     objeto: 'peça de prova da regra do lugar', referencias: ['referencias/alvo.md'], escala: { medida: 'altura', milimetros: 100 },
-    partes: partes.map((nome) => ({ nome, forma: `caixa reta de prova, parte ${nome}`, tecnica: 'cubo no chão', ...(tecnicas ? { tecnicas: ['primitivas'] } : {}) })),
+    partes: partes.map((nome) => ({ nome, forma: `caixa reta de prova, parte ${nome}`, tecnica: 'cubo no chão', ...(tecnicas ? { tecnicas: tecnicas === true ? ['primitivas'] : tecnicas } : {}) })),
     criteriosDeReprovacao: ['a coluna não assenta na base'], ...(destino ? { destino } : {}),
   })},` : ''}
-  contatos: [],
+  contatos: ${JSON.stringify(contatos)},
   PASSOS: ${JSON.stringify(passos)}.map((nome) => ['parte', { nome, get args() { throw new Error('a ferramenta do lugar executou o passo'); } }]),
 };
 `;
@@ -63,7 +64,7 @@ ${pendente ? `\n## Decisões que dependem da pessoa\n\n${pendente}\n` : ''}
 
 ${aceite ? ACEITE : ''}
 `;
-const veredito = (nota, ...comDefeito) => ({ formato: 'mecanifica.veredito-de-forma', versao: 1, alvo: 'referencias/alvo.md', nota, defeitos: comDefeito.map((parte) => ({ parte, problema: 'está torta', gravidade: 'media' })), observacao: 'prova' });
+const veredito = (nota, ...comDefeito) => ({ formato: 'mecanifica.veredito-de-forma', versao: 1, alvo: 'referencias/alvo.md', nota, defeitos: comDefeito.map((parte) => ({ parte, tipo: 'angulo', onde: 'na face de cima', sentido: 'maior', evidencia: 'a parte pende para a direita' })), observacao: 'prova' });
 const FECHADA = Object.freeze({ passou: true, partes: ['base', 'coluna'], veredito: veredito(9) });
 /* As rodadas são da receita de hoje; `mudou` acrescenta um comentário a ela depois. */
 function gravarRodadas(ref, pasta, { rodadas = [], decisao = null, semRodada = null, mudou = false }) {
@@ -239,13 +240,68 @@ describe('a ficha', () => {
   });
 });
 
+describe('a ficha de modelar-parte', () => {
+  const doModelador = async (nome, mais = {}) => (await lugarDaPeca(nome, { raiz: RAIZ, papel: 'modelador', ...mais })).ficha.texto;
+  const ENCOSTO = [{ par: ['base', 'coluna'], motivo: 'a coluna nasce em cima da base' }];
+
+  it('o estado diz o que trouxe a peça ali: a parte sem passo, o defeito, a medida reprovada ou as palavras da pessoa', async () => {
+    const semPasso = await doModelador(peca('m-sem-passo', { receita: { passos: ['base'], contatos: ENCOSTO } }));
+    expect(semPasso).toContain('- forma: caixa reta de prova, parte coluna');
+    expect(semPasso).not.toContain('caixa reta de prova, parte base');
+    expect(semPasso).toContain('- toca `base` (pronta): a coluna nasce em cima da base');
+    expect(semPasso).toContain('| altura | 100 | prova |');
+    const defeito = await doModelador(peca('m-defeito', { rodadas: [{ ...FECHADA, veredito: veredito(5, 'base', 'coluna') }] }));
+    expect(defeito).toContain('- defeito 1: `angulo` maior em na face de cima; o que se vê: a parte pende para a direita');
+    expect(defeito).not.toContain('defeito 2');
+    expect(defeito).toContain('outras partes citadas, a corrigir na mesma volta: `coluna` (`npm run lugar -- m-defeito --papel=modelador --parte=coluna`)');
+    expect(await doModelador(peca('m-medida', { rodadas: [{ ...FECHADA, passou: false, veredito: null }] }))).toContain('- relatório da medida reprovada: prova');
+    const muda = await doModelador(peca('m-muda', { rodadas: [{ ...FECHADA, veredito: veredito(5, 'base') }], decisao: { efeito: 'muda', partes: ['coluna'] } }));
+    expect(muda).toContain('palavras da pessoa');
+    expect(muda).not.toContain('- defeito 1');
+  });
+
+  it('as palavras da pessoa entram como foram escritas, mesmo com sinal de janela ou de troca', async () => {
+    peca('m-sinais', { rodadas: [FECHADA], decisao: { efeito: 'muda', partes: ['base'], decisao: "Prova, 2026-12-21: custa $& e {{peca}} e $'" } });
+    expect(await doModelador('m-sinais')).toContain("custa $& e {{peca}} e $'");
+  });
+
+  it('a ficha do modelador termina com a folha de cada técnica; a de quem conduz traz o despacho e nenhuma folha', async () => {
+    const nome = peca('m-folhas', { receita: { passos: [], tecnicas: ['acabamento', 'revolucao'] } });
+    const texto = await doModelador(nome);
+    expect(texto.trimEnd().endsWith(`${ler(FOLHAS.acabamento).trimEnd()}\n\n${ler(FOLHAS.revolucao).trimEnd()}`)).toBe(true);
+    expect(texto.indexOf('# Técnica: `acabamento`')).toBeLessThan(texto.indexOf('# Técnica: `revolucao`'));
+    /* a ficha inteira cabe numa leitura */
+    expect(Buffer.byteLength(texto)).toBeLessThan(16_000);
+    const { ficha } = await lugarDaPeca(nome, { raiz: RAIZ });
+    expect(ficha.texto).toContain('`npm run lugar -- m-folhas --papel=modelador`');
+    expect(ficha.texto).not.toContain('# Técnica:');
+  });
+
+  it('a técnica sem folha é dita pelo nome com o guia de hoje, e a parte sem `tecnicas` recebe a lista e o modo de gravar', async () => {
+    const semCampo = await doModelador(peca('m-sem-campo', { receita: { tecnicas: false, passos: [] } }));
+    expect(semCampo).toContain('# A parte sem o campo `tecnicas`');
+    for (const t of TECNICAS_DE_PARTE) expect(semCampo).toContain(`- \`${t}\`: `);
+    for (const [t, guia] of Object.entries(GUIA_DE_HOJE)) expect(folhasDaParte({ nome: 'base', tecnicas: [t] })).toContain(`- \`${t}\`: a folha ainda não existe; o guia de hoje que serve sai de \`${guia[0]}\``);
+  });
+
+  it('--parte pede a ficha de outra parte da mesma receita, e só em modelar-parte', async () => {
+    const outra = await lugarDaPeca('m-defeito', { raiz: RAIZ, papel: 'modelador', parte: 'coluna' });
+    expect(outra).toMatchObject({ lugar: 'modelar-parte', regra: 10, parte: 'coluna' });
+    expect(outra.ficha.texto).toContain('parte `coluna`');
+    peca('m-inteira', { rodadas: [FECHADA], decisao: { efeito: 'muda' } });
+    expect(await doModelador('m-inteira')).toContain('nenhuma parte foi citada; a ficha de cada uma: `base` (`npm run lugar -- m-inteira --papel=modelador --parte=base`)');
+    expect(await rodar(['m-defeito', '--parte=tampa'], { raiz: RAIZ })).toMatchObject({ codigo: 2, texto: expect.stringContaining('base, coluna') });
+    expect(await rodar([peca('m-fechada', { rodadas: [FECHADA] }), '--parte=base'], { raiz: RAIZ })).toMatchObject({ codigo: 2, texto: expect.stringContaining('está em decidir') });
+  });
+});
+
 describe('a linha de comando', () => {
   it('recusa opção, papel e nome de peça desconhecidos, e responde a --ajuda e a --json', async () => {
     expect(await rodar(['qualquer', '--medir'], { raiz: RAIZ })).toMatchObject({ codigo: 2, texto: expect.stringContaining("não conheço '--medir'") });
     expect(await rodar(['qualquer', '--papel=juiz'], { raiz: RAIZ })).toMatchObject({ codigo: 2, texto: expect.stringContaining('quem-conduz, modelador, critico, desenhista') });
     expect(await rodar(['../fora'], { raiz: RAIZ })).toMatchObject({ codigo: 2, texto: expect.stringContaining('não é nome de peça') });
     expect((await rodar(['--ajuda'])).codigo).toBe(0);
-    expect(JSON.parse((await rodar([peca('sem-coluna', { receita: { passos: ['base'] } }), '--json'], { raiz: RAIZ })).texto)).toMatchObject({ lugar: 'modelar-parte', regra: 7, parte: 'coluna', ficha: null });
+    expect(JSON.parse((await rodar([peca('sem-coluna', { receita: { passos: ['base'] } }), '--json'], { raiz: RAIZ })).texto)).toMatchObject({ lugar: 'modelar-parte', regra: 7, parte: 'coluna', ficha: { arquivo: `${PASTA_DAS_FICHAS}/modelar-parte-conduzir.md` } });
   });
 
   it('o papel que a etapa não serve recebe essa resposta, sem a ficha', async () => {
