@@ -1,0 +1,479 @@
+{
+  "formato": "mecanifica.rodada-de-modelagem",
+  "versao": 1,
+  "peca": "carro-lowpoly-base",
+  "numero": 7,
+  "medidas": {
+    "passou": true,
+    "relatorio": "descrever (veredito), guarda:acervo, guarda:referencial, promessas medidas: ok",
+    "faces": 1666,
+    "segundos": 0.1,
+    "cachePorPasso": {
+      "recomecouDoPasso": 62,
+      "total": 62
+    }
+  },
+  "veredito": {
+    "formato": "mecanifica.veredito-de-forma",
+    "versao": 1,
+    "alvo": "procedural/pecas/carro-lowpoly-base/referencias/lateral.prancha.svg",
+    "nota": 9,
+    "defeitos": [
+      {
+        "parte": "rodas",
+        "tipo": "posicao",
+        "onde": "face de fora dos quatro pneus",
+        "sentido": "interna",
+        "evidencia": "vista frontal: borda externa do pneu em cerca de 56 e 1044 px contra a lataria em 44 e 1056 px, cerca de 20 mm para dentro de cada lado; caixa das rodas 1610 mm contra 1650 mm da carroceria"
+      }
+    ],
+    "observacao": "Silhueta lateral, frontal e superior sobre a prancha a menos de cerca de 30 mm; alto do para-brisa e do vidro traseiro no corte das portas; o chanfro do ombro some na frente e segue largo atrás."
+  },
+  "partes": [
+    {
+      "nome": "carroceria",
+      "confere": true,
+      "observacao": "cantos retos, para-brisa e vidro traseiro no corte das portas (1.345), escolhas da pessoa em 2026-12-21; faces finas continuam 2"
+    },
+    {
+      "nome": "rodas",
+      "confere": true,
+      "observacao": "sem mudança"
+    },
+    {
+      "nome": "vidros",
+      "confere": true,
+      "observacao": "alto dos dois vidros de rampa no corte das portas, moldura de 40 mm nos lados e no pé"
+    },
+    {
+      "nome": "paraChoques",
+      "confere": true,
+      "observacao": "sem mudança"
+    },
+    {
+      "nome": "farois",
+      "confere": true,
+      "observacao": "dois retangulares que dobram o canto reto; a promessa do PLANO ainda falava do afunilamento e foi corrigida depois do crítico, sem mudar a geometria"
+    },
+    {
+      "nome": "grade",
+      "confere": true,
+      "observacao": "placa escura entre os faróis"
+    },
+    {
+      "nome": "lanternas",
+      "confere": true,
+      "observacao": "nos cantos, dobram o canto reto; mesma correção de texto dos faróis"
+    },
+    {
+      "nome": "calotas",
+      "confere": true,
+      "observacao": "10 lados, rentes à face de fora do pneu"
+    }
+  ],
+  "atrito": [
+    "a promessa das partes no PLANO não acompanhou a escolha dos cantos, e nenhum gate compara o texto com a escolha da TABELA"
+  ],
+  "notaDePassagem": "Os dois defeitos da rodada 7 eram da promessa desatualizada; a geometria segue a escolha do canto reto da pessoa.",
+  "receita": {
+    "sha256": "sha256:e89e68a32bd9a36036f86605b7d4367b397f0e76b61feef4a19a1e3dc111a57a",
+    "fontes": "sha256:e89e68a32bd9a36036f86605b7d4367b397f0e76b61feef4a19a1e3dc111a57a",
+    "diferenca": {
+      "primeira": false,
+      "removidas": 13,
+      "acrescentadas": 59,
+      "linhas": [
+        {
+          "tipo": "-",
+          "linha": 5,
+          "texto": " * (os dois para-choques e as frestas das portas e da soleira), pela operação própria da família, `carroLowpoly`. A receita só escolhe"
+        },
+        {
+          "tipo": "-",
+          "linha": 6,
+          "texto": " * o perfil e as opções e dá material às cinco partes que a família nomeia. O alvo, as medidas fixadas pela pessoa e as decisões estão"
+        },
+        {
+          "tipo": "+",
+          "linha": 5,
+          "texto": " * (os dois para-choques, as frestas das portas e da soleira, os faróis com a grade, as lanternas e as calotas), pela operação própria"
+        },
+        {
+          "tipo": "+",
+          "linha": 6,
+          "texto": " * da família, `carroLowpoly`. A receita só escolhe o perfil e as opções e dá material às partes que a família nomeia. O alvo, as medidas fixadas pela pessoa e as decisões estão"
+        },
+        {
+          "tipo": "-",
+          "linha": 13,
+          "texto": " * porta-malas, as duas do alto do vidro traseiro, as três da fresta e as duas do para-choque."
+        },
+        {
+          "tipo": "+",
+          "linha": 13,
+          "texto": " * porta-malas, as duas do alto do vidro traseiro, as três da fresta, as duas do para-choque, as das luzes, as duas do aro e as três novas dos cantos."
+        },
+        {
+          "tipo": "-",
+          "linha": 26,
+          "texto": "   e do vidro traseiro. O padrão da família é o `no-teto`; o carro de base tem os dois `nas-janelas`, com o alto de cada vidro na altura"
+        },
+        {
+          "tipo": "-",
+          "linha": 27,
+          "texto": "   do alto das janelas laterais e a lataria mais larga entre ele e o teto, pedidos pela pessoa (ALINHAMENTO.md, 2026-12-20)."
+        },
+        {
+          "tipo": "+",
+          "linha": 26,
+          "texto": "   e do vidro traseiro. O padrão da família é o `no-teto`; o carro de base tem os dois `no-corte-das-portas`, com o alto de cada vidro"
+        },
+        {
+          "tipo": "+",
+          "linha": 27,
+          "texto": "   na altura do alto das portas, o corte delas, e a lataria mais larga entre ele e o teto, pedidos pela pessoa (ALINHAMENTO.md,"
+        },
+        {
+          "tipo": "+",
+          "linha": 28,
+          "texto": "   2026-12-21, no lugar do `nas-janelas` de 2026-12-20, 40 mm abaixo)."
+        },
+        {
+          "tipo": "-",
+          "linha": 31,
+          "texto": "   dela, escolhido pela pessoa ao ver as três opções do grupo `frestas` (ALINHAMENTO.md, 2026-12-20). */"
+        },
+        {
+          "tipo": "-",
+          "linha": 32,
+          "texto": "export const TABELA = { perfil: 'base', ombro: 'simples', teto: 'plano-sem-chanfro', portaMalas: 'tampa-no-pe', topoDoParaBrisa: 'nas-janelas', topoDoVidroTraseiro: 'nas-janelas', paraChoque: 'peca', fresta: 'vinco' };"
+        },
+        {
+          "tipo": "+",
+          "linha": 32,
+          "texto": "   dela, escolhido pela pessoa ao ver as três opções do grupo `frestas` (ALINHAMENTO.md, 2026-12-20)."
+        },
+        {
+          "tipo": "+",
+          "linha": 33,
+          "texto": "   `farois` e `lanternas` são as luzes da mesma camada. O padrão da família é o carro sem elas (`nenhum`, `nenhuma`); o carro de base tem os"
+        },
+        {
+          "tipo": "+",
+          "linha": 34,
+          "texto": "   faróis `dois-retangulares`, dois faróis que dobram o canto com a grade entre eles, e as lanternas `nos-cantos`, uma em cada canto, que"
+        },
+        {
+          "tipo": "+",
+          "linha": 35,
+          "texto": "   dobram para a lateral, escolhidos pela pessoa ao ver as versões na prancha (ALINHAMENTO.md, 2026-12-20); as folhas da peça trazem os"
+        },
+        {
+          "tipo": "+",
+          "linha": 36,
+          "texto": "   dois. `aro` é o aro das rodas: o padrão da família é a roda lisa (`liso`), e o carro de base tem a `calota` de 10 lados que a folha"
+        },
+        {
+          "tipo": "+",
+          "linha": 37,
+          "texto": "   lateral desenha em cada roda, apontada pelo crítico da rodada 6. `cantos` é o canto da lataria acima do para-choque, onde há luz: o"
+        },
+        {
+          "tipo": "+",
+          "linha": 38,
+          "texto": "   padrão da família é o `chanfro-inteiro`, com o corte do canto do para-choque até o alto, e o carro de base tem o canto `reto`, sem"
+        },
+        {
+          "tipo": "+",
+          "linha": 39,
+          "texto": "   corte, escolhido pela pessoa entre as três opções do grupo `cantos` (ALINHAMENTO.md, 2026-12-21). */"
+        },
+        {
+          "tipo": "+",
+          "linha": 40,
+          "texto": "export const TABELA = { perfil: 'base', ombro: 'simples', teto: 'plano-sem-chanfro', portaMalas: 'tampa-no-pe', topoDoParaBrisa: 'no-corte-das-portas', topoDoVidroTraseiro: 'no-corte-das-portas', paraChoque: 'peca', fresta: 'vinco', farois: 'dois-retangulares', lanternas: 'nos-cantos', aro: 'calota', cantos: 'reto' };"
+        },
+        {
+          "tipo": "+",
+          "linha": 57,
+          "texto": "  /* as luzes e o aro, com material e cor que já existem no acervo, sem material novo: o amarelo dos faróis (#f2c12e, o de carro-suv e de"
+        },
+        {
+          "tipo": "+",
+          "linha": 58,
+          "texto": "     carro-sedan-compacto), o vermelho escuro da lanterna do furgao-realista (#9a1f1f, sem a lente de prismas dele), mais escuro que a"
+        },
+        {
+          "tipo": "+",
+          "linha": 59,
+          "texto": "     lataria vermelha (#c8473a), e o metal escovado do aro do carro-esportivo-hatch (#82879d). A grade é o escuro do bolsão. */"
+        },
+        {
+          "tipo": "+",
+          "linha": 60,
+          "texto": "  farol: { tipo: 'liso', cor: '#f2c12e' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 61,
+          "texto": "  lanterna: { tipo: 'liso', cor: '#9a1f1f' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 62,
+          "texto": "  aro: { tipo: 'metal', cor: '#82879d', acabamento: 'escovado' },"
+        },
+        {
+          "tipo": "-",
+          "linha": 53,
+          "texto": "export const MATERIAL_DA_PARTE = { carroceria: 'lataria', rodas: 'pneu', vidros: 'vidro', paraChoques: 'paraChoque', frestas: 'bolsao' };"
+        },
+        {
+          "tipo": "+",
+          "linha": 67,
+          "texto": "export const MATERIAL_DA_PARTE = { carroceria: 'lataria', rodas: 'pneu', vidros: 'vidro', paraChoques: 'paraChoque', frestas: 'bolsao', farois: 'farol', grade: 'bolsao', lanternas: 'lanterna', calotas: 'aro' };"
+        },
+        {
+          "tipo": "-",
+          "linha": 108,
+          "texto": "  /* as duas opções do alto do vidro traseiro (a escolha `topoDoVidroTraseiro` da família), com o resto da TABELA (o para-brisa no alto"
+        },
+        {
+          "tipo": "-",
+          "linha": 109,
+          "texto": "     das janelas e a tampa no pé); o carro de base é o nas-janelas */"
+        },
+        {
+          "tipo": "+",
+          "linha": 122,
+          "texto": "  /* as três opções do alto do vidro traseiro (a escolha `topoDoVidroTraseiro` da família), com o resto da TABELA (o para-brisa no corte"
+        },
+        {
+          "tipo": "+",
+          "linha": 123,
+          "texto": "     das portas e a tampa no pé); o carro de base é o no-corte-das-portas */"
+        },
+        {
+          "tipo": "-",
+          "linha": 112,
+          "texto": "    { nome: 'nas-janelas', nota: 'o carro de base: o alto do vidro traseiro desce à altura do alto das janelas (1305), como o do para-brisa, e a lataria acima dele vai até o teto', tabela: { topoDoVidroTraseiro: 'nas-janelas' } },"
+        },
+        {
+          "tipo": "+",
+          "linha": 126,
+          "texto": "    { nome: 'nas-janelas', nota: 'o alto do vidro traseiro desce à altura do alto das janelas (1305), e a lataria acima dele vai até o teto', tabela: { topoDoVidroTraseiro: 'nas-janelas' } },"
+        },
+        {
+          "tipo": "+",
+          "linha": 127,
+          "texto": "    { nome: 'no-corte-das-portas', nota: 'o carro de base: o alto do vidro traseiro na altura do alto das portas (1345), como o do para-brisa, e a lataria acima dele vai até o teto', tabela: { topoDoVidroTraseiro: 'no-corte-das-portas' } },"
+        },
+        {
+          "tipo": "+",
+          "linha": 136,
+          "texto": "  /* as luzes (as escolhas `farois` e `lanternas` da família), com o resto da TABELA: o carro sem nenhuma, o padrão da família, e com as"
+        },
+        {
+          "tipo": "+",
+          "linha": 137,
+          "texto": "     escolhidas pela pessoa na prancha; os faróis e as lanternas em separado, para ver cada ponta */"
+        },
+        {
+          "tipo": "+",
+          "linha": 138,
+          "texto": "  luzes: ["
+        },
+        {
+          "tipo": "+",
+          "linha": 139,
+          "texto": "    { nome: 'sem-luzes', nota: 'o padrão da família: a face da frente e a de trás lisas, na cor da lataria, e o canto reto acima do para-choque', tabela: { farois: 'nenhum', lanternas: 'nenhuma' } },"
+        },
+        {
+          "tipo": "+",
+          "linha": 140,
+          "texto": "    { nome: 'so-farois', nota: 'os faróis dois-retangulares e a grade, sem as lanternas', tabela: { farois: 'dois-retangulares', lanternas: 'nenhuma' } },"
+        },
+        {
+          "tipo": "+",
+          "linha": 141,
+          "texto": "    { nome: 'so-lanternas', nota: 'as lanternas nos cantos, sem os faróis', tabela: { farois: 'nenhum', lanternas: 'nos-cantos' } },"
+        },
+        {
+          "tipo": "+",
+          "linha": 142,
+          "texto": "    { nome: 'com-luzes', nota: 'o carro de base: faróis amarelos que dobram o canto, a grade escura entre eles e as lanternas vermelhas escuras nos cantos de trás', tabela: { farois: 'dois-retangulares', lanternas: 'nos-cantos' } },"
+        },
+        {
+          "tipo": "+",
+          "linha": 143,
+          "texto": "  ],"
+        },
+        {
+          "tipo": "+",
+          "linha": 144,
+          "texto": "  /* as duas opções do aro (a escolha `aro` da família), com o resto da TABELA */"
+        },
+        {
+          "tipo": "+",
+          "linha": 145,
+          "texto": "  aro: ["
+        },
+        {
+          "tipo": "+",
+          "linha": 146,
+          "texto": "    { nome: 'liso', nota: 'o padrão da família: o pneu preto liso, sem calota', tabela: { aro: 'liso' } },"
+        },
+        {
+          "tipo": "+",
+          "linha": 147,
+          "texto": "    { nome: 'calota', nota: 'o carro de base: a calota de 10 lados e 175 mm de raio da folha lateral, cinza metálica, rente à face de fora do pneu', tabela: { aro: 'calota' } },"
+        },
+        {
+          "tipo": "+",
+          "linha": 148,
+          "texto": "  ],"
+        },
+        {
+          "tipo": "+",
+          "linha": 149,
+          "texto": "  /* as três opções novas dos cantos da lataria acima do para-choque (a escolha `cantos` da família), com o resto da TABELA, para a pessoa"
+        },
+        {
+          "tipo": "+",
+          "linha": 150,
+          "texto": "     escolher por imagem; o carro de hoje é o `chanfro-inteiro`, da TABELA, cujo corte sobe até o alto e cruza a linha do ombro */"
+        },
+        {
+          "tipo": "+",
+          "linha": 151,
+          "texto": "  cantos: ["
+        },
+        {
+          "tipo": "+",
+          "linha": 152,
+          "texto": "    { nome: 'chanfro-ate-o-ombro', nota: 'o corte do canto sobe do para-choque até a linha do ombro (800) e para nela: o alto do corte é a linha do ombro que dobra o canto, e acima a lataria fica inteira', tabela: { cantos: 'chanfro-ate-o-ombro' } },"
+        },
+        {
+          "tipo": "+",
+          "linha": 153,
+          "texto": "    { nome: 'reto', nota: 'sem corte: o canto fica em ângulo reto, e o farol e a lanterna dobram o canto em 90 graus para a lateral', tabela: { cantos: 'reto' } },"
+        },
+        {
+          "tipo": "+",
+          "linha": 154,
+          "texto": "    { nome: 'chanfro-nas-luzes', nota: 'o corte só na faixa das luzes, do para-choque a 20 mm acima do alto do farol (765) ou da lanterna (780), e a lataria volta ao canto reto acima', tabela: { cantos: 'chanfro-nas-luzes' } },"
+        },
+        {
+          "tipo": "+",
+          "linha": 155,
+          "texto": "  ],"
+        },
+        {
+          "tipo": "-",
+          "linha": 156,
+          "texto": "      { nome: 'vidros', forma: 'duas janelas laterais por lado, coluna B de 80 mm, moldura de 40 mm; para-brisa e vidro traseiro até o alto das janelas, com lataria larga até o teto e moldura de 40 mm nos lados e no pé; azul claro, rentes à estufa', tecnica: 'família carro-lowpoly, técnica rebaixado rente: a carroceria perde o recorte de 10 mm de cada vidro, e o vidro o enche com a face de fora no plano da estufa; janelas pelo vão das portas menos molduraDaJanela' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 191,
+          "texto": "      { nome: 'vidros', forma: 'duas janelas laterais por lado, coluna B de 80 mm, moldura de 40 mm; para-brisa e vidro traseiro até o alto das portas, com lataria larga até o teto e moldura de 40 mm nos lados e no pé; azul claro, rentes à estufa', tecnica: 'família carro-lowpoly, técnica rebaixado rente: a carroceria perde o recorte de 10 mm de cada vidro, e o vidro o enche com a face de fora no plano da estufa; janelas pelo vão das portas menos molduraDaJanela' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 192,
+          "texto": "      { nome: 'farois', forma: 'dois faróis retangulares amarelos na face da frente, entre o para-choque e o capô, que dobram o canto reto em 90 graus para a lateral, como as folhas frontal, lateral e superior', tecnica: 'família carro-lowpoly, camada de detalhes (detalhes.js), escolha farois com cantos reto: a carroceria perde o recorte do farol na face da frente e na lateral, e a peça o enche, rente' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 193,
+          "texto": "      { nome: 'grade', forma: 'grade escura entre os faróis, na mesma faixa, na face da frente', tecnica: 'família carro-lowpoly, camada de detalhes, escolha farois: recorte rente na face da frente' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 194,
+          "texto": "      { nome: 'lanternas', forma: 'duas lanternas vermelhas escuras nos cantos da face de trás, que dobram o canto reto em 90 graus para a lateral', tecnica: 'família carro-lowpoly, camada de detalhes, escolha lanternas com cantos reto: recorte rente na face de trás e na lateral' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 195,
+          "texto": "      { nome: 'calotas', forma: 'calota de 10 lados e 175 mm de raio no centro da face de fora de cada pneu, cinza metálica', tecnica: 'família carro-lowpoly, camada de detalhes, escolha aro: o pneu perde o recorte da calota e ela o enche, rente' },"
+        },
+        {
+          "tipo": "-",
+          "linha": 162,
+          "texto": "      'O teto sai em mais de uma face plana, a estufa dobra entre o pé e o teto, a lataria nos lados e no pé dos vidros de rampa não tem largura uniforme, ou o alto do para-brisa ou do vidro traseiro não fica no alto das janelas laterais.',"
+        },
+        {
+          "tipo": "+",
+          "linha": 201,
+          "texto": "      'O teto sai em mais de uma face plana, a estufa dobra entre o pé e o teto, a lataria nos lados e no pé dos vidros de rampa não tem largura uniforme, ou o alto do para-brisa ou do vidro traseiro não fica no alto das portas.',"
+        },
+        {
+          "tipo": "+",
+          "linha": 211,
+          "texto": "    { par: ['farois', 'carroceria'], motivo: 'cada farol, de 10 mm, enche o recorte dele na face da frente e na lateral, com a face de fora na da lataria, sem volume comum com ela' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 212,
+          "texto": "    { par: ['grade', 'carroceria'], motivo: 'a grade, de 10 mm, enche o recorte dela na face da frente, com a face de fora na da lataria, sem volume comum com ela' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 213,
+          "texto": "    { par: ['lanternas', 'carroceria'], motivo: 'cada lanterna, de 10 mm, enche o recorte dela na face de trás e na lateral, com a face de fora na da lataria, sem volume comum com ela' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 214,
+          "texto": "    { par: ['calotas', 'rodas'], motivo: 'cada calota, de 10 mm, enche o recorte dela na face de fora do pneu, rente a ela, sem volume comum com ele' },"
+        },
+        {
+          "tipo": "+",
+          "linha": 229,
+          "texto": "      ...((this.PARAMS.farois ?? 'nenhum') !== 'nenhum' ? { farois: 'solido', grade: 'solido' } : {}),"
+        },
+        {
+          "tipo": "+",
+          "linha": 230,
+          "texto": "      ...((this.PARAMS.lanternas ?? 'nenhuma') !== 'nenhuma' ? { lanternas: 'solido' } : {}),"
+        },
+        {
+          "tipo": "+",
+          "linha": 231,
+          "texto": "      ...(this.PARAMS.aro === 'calota' ? { calotas: 'solido' } : {}),"
+        }
+      ],
+      "cortada": false
+    }
+  },
+  "registradaEm": "2026-12-21T01:46:14.877Z",
+  "facesFinas": {
+    "total": 2,
+    "porParte": {
+      "carroceria": 2
+    }
+  },
+  "impressaoDasPartes": {
+    "malhas": {
+      "calotas": "ee8691a3e785ee34426d2bc4dfd4b3baa14e1d2296a88251d9122fe14b02ee26",
+      "carroceria": "39ba0a68cdfe228c1158b90498d762c6985c800930f22f05cc329dc370a36b0f",
+      "farois": "9aa62eda753ad6b5c0db4d41032dcb477f5f48d9e35c4ab9d5231a1a93ede76e",
+      "grade": "db64ecc51023964ab4eb0b2d70a8679b1a3a7d25046798251836c0a462f4d68c",
+      "lanternas": "65e46a36c3a8986b4044bf4253c7b09c6468f17f5408ef967b1685fc4bdac2f6",
+      "paraChoques": "dcf0995722a6682acf17dd2e6ac45208e9dfe688858712ac8e48e531df055d5d",
+      "rodas": "efc56703ff138af489ddff0a436b9ff2f92feb0cc842a9f421052a635476cf33",
+      "vidros": "9b380a1818c5e476da0f2fda944140c01bbf6ce70d5a8f3c39e3059bff908e7b"
+    },
+    "promessas": {
+      "calotas": "2d02b961973ba16c74b2402c818a6dfeb4bd99ca91f22159d6f58f6b4775102b",
+      "carroceria": "bc67296675ac20dca3c12da9d232bbe4bd3e5152269d9157cc1bd9a297b60d2d",
+      "farois": "1189b6deeacfdcae196270a602b06e0e1fb734b483d4e02d4e9607485d8b7a5a",
+      "grade": "bffc878b2d440d137cc266eb0bee00a7bfd71a96c97f120b9cfe3b6f839535bb",
+      "lanternas": "574c99e91f10e6d44fbdbe1e2311fbfdd390a5e57bd1c9c075675b84ff92f2fa",
+      "paraChoques": "554f4a68a21e43083023f891cb3b98728a6621c4da537d0bdcbd8ff3834596e1",
+      "rodas": "9c9f2f551d05bd58e83f97ba0c4a7fa62a137a2c7cd1a2f61937b0d944059455",
+      "vidros": "9b500d1ee5fbebc018a57e374931509321017cedd4e19bf14bfdc7c2ce5afaca"
+    }
+  }
+}
