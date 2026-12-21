@@ -9,8 +9,8 @@
    frente (os vincos no pé das janelas e nas bordas do capô e do porta-malas), com três formas construídas ('duplo', o carro de
    base, 'simples' e 'reto'), pedida pela pessoa em 2026-12-20 para escolher olhando as três. `teto` e `portaMalas` (a tampa com a
    quebra, sem ela ou no pé da estufa, da rodada 4 do carro de base) são escolhas do mesmo modo, com o padrão no carro de hoje, e
-   `topoDoParaBrisa` e `topoDoVidroTraseiro` (o alto do vidro no teto ou na altura do alto das janelas laterais, pedido pela pessoa em
-   2026-12-20) também. As
+   `topoDoParaBrisa` e `topoDoVidroTraseiro` (o alto do vidro no teto, na altura do alto das janelas laterais, pedido pela pessoa em
+   2026-12-20, ou na do corte das portas, em 2026-12-21) também. As
    restrições são as de construção que a revisão do motor lista
    (docs/modelar/banco-de-provas/carro-lowpoly-base-2026-12-18/REVISAO-DO-MOTOR.md, "Restrições e mensagens"), e cada uma diz em
    `ajustar` os parâmetros cujo valor que serve a recusa calcula. As que leem uma forma colhida usam a fração dela: 0,041667

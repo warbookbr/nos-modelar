@@ -168,7 +168,8 @@ const alem = (p, q, d) => {
 
 /** O afunilamento de um canto acima do para-choque, como recorte da carroceria, do lado esquerdo: na planta, o que fica para fora da
     reta do afunilamento (`luz.afunilamento`, do flanco ao canto da face), que passa do flanco e da face `FOLGA_DO_RECORTE` mm; no lado,
-    do alto do bloco do para-choque até acima do carro; a frente passa da largura. */
+    do alto do bloco do para-choque ao alto do corte (`luz.yCorte`, da escolha `cantos`: acima do carro no `chanfro-inteiro`); a frente
+    passa da largura. */
 function vistasDoAfunilamento(nome, luz, A) {
   const [[zA, ML], [zF, xF]] = luz.afunilamento;
   const s = luz.sentido;
@@ -177,8 +178,8 @@ function vistasDoAfunilamento(nome, luz, A) {
   const planta = [fora, [xF, zF], [xF, zF + s * F], [ML + F, zF + s * F]];
   const zs = planta.map(([, z]) => z);
   return {
-    lado: { trechos: retangulo(nome, [Math.min(...zs) - 1, Math.max(...zs) + 1], [luz.yDe, A.altura + 1]) },
-    frente: { trechos: retangulo(`${nome}Frente`, [xF - 1, ML + F + 1], [luz.yDe - 1, A.altura + 2]) },
+    lado: { trechos: retangulo(nome, [Math.min(...zs) - 1, Math.max(...zs) + 1], [luz.yDe, luz.yCorte]) },
+    frente: { trechos: retangulo(`${nome}Frente`, [xF - 1, ML + F + 1], [luz.yDe - 1, luz.yCorte + 1]) },
     planta: { trechos: { [`${nome}Reta`]: [fora, [xF, zF]], [`${nome}Face`]: [[xF, zF], [xF, zF + s * F]], [`${nome}Fora`]: [[xF, zF + s * F], [ML + F, zF + s * F]], [`${nome}Flanco`]: [[ML + F, zF + s * F], fora] } },
   };
 }
@@ -201,7 +202,8 @@ function vistasDaLuz(nome, luz, peca, { recorte = false } = {}) {
     : [[x0 - 1, zF], [x1 + 1, zF]];
   /* subindo o x pela face, a direita é para dentro na frente e para fora atrás */
   const [a, b] = recorte ? [deslocar(superficie, s * d), deslocar(superficie, -s * F)] : [superficie, deslocar(superficie, s * d)];
-  const xMax = peca.dobra ? luz.afunilamento[0][1] + F + 1 : x1;
+  /* a meia largura do flanco: o começo do afunilamento, ou a face no canto reto, que vai até ela */
+  const xMax = peca.dobra ? (luz.afunilamento?.[0][1] ?? luz.xFace) + F + 1 : x1;
   const zDentro = peca.dobra ? peca.dobra.z : zF - s * (d + 1);
   const zFora = zF + s * (recorte ? F + 1 : 1);
   return {
@@ -221,7 +223,8 @@ export function vistasDasLuzes(E) {
   const recortes = {};
   for (const [ponta, luz] of Object.entries(E.luzes ?? {})) {
     if (!luz) continue;
-    for (const [lado, sx] of Object.entries(LADOS)) {
+    /* no canto reto não há afunilamento */
+    if (luz.afunilamento) for (const [lado, sx] of Object.entries(LADOS)) {
       const nome = `afunilamentoDa${PONTAS[ponta]}${lado}`;
       const v = vistasDoAfunilamento(nome, luz, E.A);
       recortes[nome] = sx > 0 ? v : espelharVistas(v);

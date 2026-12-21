@@ -5,7 +5,7 @@
    altura, na linha de centro e no meio da reta do vidro (com o alto `nas-janelas`, no meio da parte dela que o vidro cobre). A composição
    é a da combinação dos detalhes à parte (`idDaComposicao`), com as sementes deles: cada luz pelo raio que vem da ponta, no meio da parte
    dela na face, e cada calota pelo raio que vem do lado, no centro da roda. */
-import { esqueletoDaFamilia } from './contornos.js';
+import { esqueletoDaFamilia, yDoAltoDoVidro } from './contornos.js';
 import { DIRECAO_DA_FRESTA, DIRECAO_DO_PARA_CHOQUE, DIRECAO_DO_VIDRO, LADOS_DAS_FRESTAS, PARA_CHOQUES_DA_COMPOSICAO, RODAS, idDaComposicao, sementeDaFresta, sementeDaLuz, sementeDaRoda, sementeDoParaChoque, sementeDoVidro } from './composicoes.js';
 import { LADOS } from './vidros.js';
 
@@ -29,8 +29,9 @@ export function derivar(parametros) {
       sementes[sementeDoVidro(vidro)] = [-dir[0] * FORA, m(meio(janela, 1)), m(meio(janela, 0))];
     } else {
       const [pe, alto, topo] = vidro === 'paraBrisa' ? [E.basePB, E.topoD, E.topoDoParaBrisa] : [E.baseTampa, E.topoT, E.topoDoVidroTraseiro];
-      /* com o alto nas janelas, o meio vai do pé à reta do vidro na altura do alto das janelas, onde o vidro acaba */
-      const zAlto = topo === 'nas-janelas' ? pe[0] + ((alto[0] - pe[0]) * (E.yTopoDasJanelas - pe[1])) / (alto[1] - pe[1]) : alto[0];
+      /* com o alto nas janelas ou no corte das portas, o meio vai do pé à reta do vidro na altura em que o vidro acaba */
+      const yAlto = yDoAltoDoVidro(E, topo);
+      const zAlto = yAlto === null ? alto[0] : pe[0] + ((alto[0] - pe[0]) * (yAlto - pe[1])) / (alto[1] - pe[1]);
       sementes[sementeDoVidro(vidro)] = [0, FORA, m((pe[0] + zAlto) / 2)];
     }
   }

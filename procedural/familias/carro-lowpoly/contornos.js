@@ -37,8 +37,8 @@ export const ESCOLHAS = Object.freeze({
   /* o porta-malas, na lateral e na seção acima do pé da estufa (`PORTA_MALAS`) */
   portaMalas: Object.freeze(['com-quebra', 'sem-quebra', 'tampa-no-pe']),
   /* o alto do para-brisa e o do vidro traseiro, na rampa de cada um (`TOPOS_DOS_VIDROS`) */
-  topoDoParaBrisa: Object.freeze(['no-teto', 'nas-janelas']),
-  topoDoVidroTraseiro: Object.freeze(['no-teto', 'nas-janelas']),
+  topoDoParaBrisa: Object.freeze(['no-teto', 'nas-janelas', 'no-corte-das-portas']),
+  topoDoVidroTraseiro: Object.freeze(['no-teto', 'nas-janelas', 'no-corte-das-portas']),
   /* a camada de detalhes (`detalhes.js`): a fresta das portas e da soleira e o para-choque */
   fresta: Object.freeze(['nenhuma', 'vinco', 'linha']),
   paraChoque: Object.freeze(['na-lataria', 'peca']),
@@ -46,7 +46,23 @@ export const ESCOLHAS = Object.freeze({
   farois: Object.freeze(['nenhum', 'dois-retangulares']),
   lanternas: Object.freeze(['nenhuma', 'nos-cantos']),
   aro: Object.freeze(['liso', 'calota']),
+  /* os cantos da lataria acima do para-choque, onde há luz (`CANTOS`, abaixo) */
+  cantos: Object.freeze(['chanfro-inteiro', 'chanfro-ate-o-ombro', 'reto', 'chanfro-nas-luzes']),
 });
+
+/* Os cantos da lataria acima do para-choque, a escolha `cantos`, que só vale na ponta que tem luz (sem luz, o canto é reto), pedidos pela
+   pessoa em 2026-12-21 ao estranhar o encontro do corte do canto com a linha do ombro:
+   - `chanfro-inteiro`, o padrão, o carro de antes da escolha: o corte do afunilamento vai do alto do para-choque até acima do carro, e
+     corta também o chanfro do ombro, o capô e a tampa no canto.
+   - `chanfro-ate-o-ombro`: o mesmo corte, do alto do para-choque à linha do ombro (o alto da lateral reta, `corpo`), e acima dela a
+     lataria fica inteira; o alto do corte é a linha do ombro que dobra o canto.
+   - `reto`: sem corte; o canto fica em ângulo reto, e a luz que dobra o canto passa da face da ponta à lateral em 90 graus, até o mesmo z.
+   - `chanfro-nas-luzes`: o corte só na faixa das luzes, do alto do para-choque ao alto da luz mais alta daquela ponta, e acima a lataria
+     volta ao canto reto. */
+export const CANTOS = ESCOLHAS.cantos;
+/* no `chanfro-nas-luzes`, o corte passa do alto da luz por esta margem, em mm: com o alto do corte no da luz, o alto da peça ficava no
+   plano da prateleira, e a borda de cima da face do afunilamento sumia sobre a dobra da luz */
+export const MARGEM_DO_CORTE_NAS_LUZES = 20;
 
 /* A fresta das portas, a escolha `fresta`, da camada de detalhes (`detalhes.js`), pedida pelo crítico da rodada 5 do carro de base (as
    linhas de porta e de soleira que a folha lateral desenha e o modelo não tinha):
@@ -68,8 +84,18 @@ export const PARA_CHOQUES = ESCOLHAS.paraChoque;
    - `no-teto`, o padrão: o vidro sobe pela rampa até a borda do teto no `tres-faces` e, nos planos, até uma moldura abaixo do alto.
    - `nas-janelas`: a borda de cima do vidro, na face de fora, fica na altura do alto das janelas laterais (`yTopoDasJanelas`, a borda
      de cima delas, `molduraDaJanela` abaixo do alto das portas), e a lataria entre o vidro e o teto fica mais larga; os lados e o pé
-     do vidro não mudam (`vidros.js`). */
+     do vidro não mudam (`vidros.js`).
+   - `no-corte-das-portas`, pedido pela pessoa em 2026-12-21 ("o topo do para-brisa alinhado com o corte das portas"): o mesmo, com a
+     borda de cima do vidro na altura do alto das portas (`yAltoDaPorta`, o corte delas), `molduraDaJanela` acima do alto das janelas. */
 export const TOPOS_DOS_VIDROS = ESCOLHAS.topoDoParaBrisa;
+/** A altura da borda de cima do vidro de rampa com o alto dado, no esqueleto `E`: a do alto das janelas no `nas-janelas`, a do alto das
+    portas no `no-corte-das-portas`, e `null` no `no-teto`, em que o vidro vai até o teto. */
+export function yDoAltoDoVidro(E, topo) {
+  if (topo === 'nas-janelas') return E.yTopoDasJanelas;
+  if (topo === 'no-corte-das-portas') return E.yAltoDaPorta;
+  if (topo === 'no-teto') return null;
+  throw new Error(`carro-lowpoly: alto do vidro ${JSON.stringify(topo)}; os que existem são ${TOPOS_DOS_VIDROS.join(', ')}`);
+}
 
 /* As formas do porta-malas, a escolha `portaMalas`, pedidas para a pessoa comparar na rodada 4 (2026-12-20). No carro de base a tampa
    sobe acima do pé da estufa (990 no pé do vidro traseiro, 962 na quebra e 906 na cauda, contra o pé em 905), e acima do pé o corpo de
@@ -501,7 +527,8 @@ function paraChoquesDoPerfil(A, raioDoOmbro, linhaFrente, linhaTraseira) {
    `{ parte, nome, centro, x: [de, ate], y: [de, ate], dobra }`: `centro` diz a que cruza a linha de centro (x de -ate a ate), e `dobra`
    é o fim dela na face do afunilamento, `{ z, x }`, ou `null` na que fica só na face. `sentido` é +1 na frente, -1 atrás: o z cresce
    para fora da ponta com ele. */
-function luzesDaFamilia(p, A, { faceF, nariz, altoDeTras, paraChoques }) {
+function luzesDaFamilia(p, A, { faceF, nariz, altoDeTras, paraChoques, yDoOmbro }) {
+  const cantos = p.cantos ?? ESCOLHAS.cantos[0];
   const pontas = {
     frente: { escolha: 'farois', zFace: nariz[0], yAte: nariz[1], yDe: paraChoques.dianteiro.yAte, xFace: faceF, zInicio: paraChoques.dianteiro.zDe, sentido: 1 },
     traseira: { escolha: 'lanternas', zFace: altoDeTras[0], yAte: altoDeTras[1], yDe: paraChoques.traseiro.yAte, xFace: coordenada(A, AFUNILAMENTO_DOS_CANTOS.faceTraseira), zInicio: coordenada(A, AFUNILAMENTO_DOS_CANTOS.inicioTraseiro), sentido: -1 },
@@ -510,8 +537,10 @@ function luzesDaFamilia(p, A, { faceF, nariz, altoDeTras, paraChoques }) {
     const opcao = p[escolha] ?? ESCOLHAS[escolha][0];
     const formas = LUZES[escolha][opcao];
     if (!formas) return [ponta, null];
+    const reto = cantos === 'reto';
     const afunilamento = [[zInicio, A.meiaLargura], [face.zFace, face.xFace]];
-    const naReta = (z) => A.meiaLargura + ((face.xFace - A.meiaLargura) * (z - zInicio)) / (face.zFace - zInicio);
+    /* no reto, a luz que dobra o canto vai pela lateral, na meia largura */
+    const naReta = (z) => (reto ? A.meiaLargura : A.meiaLargura + ((face.xFace - A.meiaLargura) * (z - zInicio)) / (face.zFace - zInicio));
     const pecas = formas.map(({ parte, nome, centro, de, dobra, f }) => {
       const y = f.map((t) => face.yDe + t * (face.yAte - face.yDe));
       if (centro) return { parte, nome, centro: true, x: [-centro * face.xFace, centro * face.xFace], y, dobra: null };
@@ -519,7 +548,13 @@ function luzesDaFamilia(p, A, { faceF, nariz, altoDeTras, paraChoques }) {
       const fim = { z: zDobra, x: naReta(zDobra) };
       return { parte, nome, centro: false, x: [de * face.xFace, fim.x], y, dobra: fim };
     });
-    return [ponta, { escolha, opcao, ...face, afunilamento, pecas }];
+    /* o alto do corte do canto: acima do carro no inteiro, a linha do ombro, ou o alto da luz mais alta da ponta; o reto não tem corte, e
+       a face da ponta vai até a meia largura */
+    if (cantos === 'chanfro-ate-o-ombro' && !Number.isFinite(yDoOmbro)) throw new Error('carro-lowpoly: a seção não tem a lateral reta na meia largura, onde acaba o ombro');
+    const yCorte = { 'chanfro-inteiro': A.altura + 1, 'chanfro-ate-o-ombro': yDoOmbro, 'chanfro-nas-luzes': Math.max(...pecas.map((q) => q.y[1])) + MARGEM_DO_CORTE_NAS_LUZES, reto: null }[cantos];
+    if (yCorte === undefined) throw new Error(`carro-lowpoly: cantos ${JSON.stringify(cantos)}; os que existem são ${CANTOS.join(', ')}`);
+    if (reto) return [ponta, { escolha, opcao, ...face, xFace: A.meiaLargura, cantos, afunilamento: null, yCorte, pecas }];
+    return [ponta, { escolha, opcao, ...face, cantos, afunilamento, yCorte, pecas }];
   }));
 }
 
@@ -646,6 +681,8 @@ export function esqueletoDaFamilia(parametros) {
     topoDoParaBrisa: p.topoDoParaBrisa ?? ESCOLHAS.topoDoParaBrisa[0],
     topoDoVidroTraseiro: p.topoDoVidroTraseiro ?? ESCOLHAS.topoDoVidroTraseiro[0],
     yTopoDasJanelas: Math.max(...Object.values(janelas).flat().map(([, y]) => y)),
+    /* e a do alto das portas, o corte delas, onde o `no-corte-das-portas` o põe */
+    yAltoDaPorta: A.yAltoDaPorta,
     /* a borda dos vidros de frente e de trás na seção, do pé à borda do teto */
     vidros: SECAO.vidros.map((q) => ponto(A, q)),
     /* na lateral, o vão das portas acima da cintura (a borda de fora delas) e as janelas, `molduraDaJanela` para dentro */
@@ -662,7 +699,8 @@ export function esqueletoDaFamilia(parametros) {
     /* as luzes de cada ponta (`luzesDaFamilia`) e o aro */
     farois: p.farois ?? ESCOLHAS.farois[0],
     lanternas: p.lanternas ?? ESCOLHAS.lanternas[0],
-    luzes: luzesDaFamilia(p, A, { faceF, nariz: nomeados(FRENTE, linhaFrente).nariz, altoDeTras: nomeados(formaDaTraseira, linhaTraseira).altoDaFaceTraseira, paraChoques: paraChoquesDoPerfil(A, raioDoOmbro, linhaFrente, linhaTraseira) }),
+    cantos: p.cantos ?? ESCOLHAS.cantos[0],
+    luzes: luzesDaFamilia(p, A, { faceF, nariz: nomeados(FRENTE, linhaFrente).nariz, altoDeTras: nomeados(formaDaTraseira, linhaTraseira).altoDaFaceTraseira, paraChoques: paraChoquesDoPerfil(A, raioDoOmbro, linhaFrente, linhaTraseira), yDoOmbro: Math.max(...corpo.filter(([x]) => Math.abs(x - A.meiaLargura) < 1e-6).map(([, y]) => y)) }),
     aro: p.aro ?? ESCOLHAS.aro[0],
     calota: { raio: CALOTA.raio * A.R, lados: CALOTA.lados },
     /* na planta, a meia largura das faces da frente e de trás e o z dos cantos dos chanfros no flanco */

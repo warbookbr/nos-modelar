@@ -12,7 +12,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { examinarDesenho, imprimirRelatorio, prancha } from '../../../../tools/modelar/prancha/prancha.mjs';
 import {
-  M, OMBROS, TETOS, conferirPortaMalas, conferirTopoDoVidro, vidroTraseiroDoPortaMalas, meiaSilhuetaDeFrente, vidroComMoldura, vidroNoTopo, P, PARACHOQUE, VIDROS, espelharX, meiaBitola, meiaLargura, mil, xPneuDentro, xPneuFora, zFrente, zTras,
+  M, OMBROS, TETOS, conferirCantos, conferirPortaMalas, conferirTopoDoVidro, vidroTraseiroDoPortaMalas, meiaSilhuetaDeFrente, vidroComMoldura, vidroNoTopo, P, PARACHOQUE, VIDROS, espelharX, meiaBitola, meiaLargura, mil, xPneuDentro, xPneuFora, zFrente, zTras,
 } from './esqueleto.mjs';
 import { NOTAS, conferirFarois, conferirLanternas, detalhesDasLanternas, somarDetalhes } from './detalhes.mjs';
 
@@ -117,10 +117,13 @@ export const ESPEC = {
 /* a lista das escolhas em frase: `a, b e c` */
 const emFrase = (e) => (e.length > 1 ? `${e.slice(0, -1).join(', ')} e ${e.at(-1)}` : e[0]);
 const semSobre = ({ sobre, ...l }) => l;
+/* o alto do vidro em frase, e a altura do nome da borda do teto na lataria acima dele, entre o vidro e o alto */
+const ALTO_EM_FRASE = { 'nas-janelas': 'nas janelas', 'no-corte-das-portas': 'no corte das portas' };
+const ROTULO_NA_LATARIA = { 'nas-janelas': 1345, 'no-corte-das-portas': 1385 };
 /** A folha com o ombro da cintura, o teto e o porta-malas dados (as escolhas `ombro`, `teto` e `portaMalas` da família): a silhueta de
     frente trocada pelo ombro e pelo teto, e o vidro traseiro, nos tetos planos, pela moldura (`vidroComMoldura`); no `tampa-no-pe`, o
-    vidro traseiro desce ao pé da estufa (`baseDaTampa`); com o alto do vidro traseiro `nas-janelas` (`topoDoVidroTraseiro`), a borda de
-    cima dele fica na altura do alto das janelas laterais; o resto igual. O padrão, `duplo`, `tres-faces`, `com-quebra` e `no-teto`, é a
+    vidro traseiro desce ao pé da estufa (`baseDaTampa`); com o alto do vidro traseiro `nas-janelas` ou `no-corte-das-portas` (`topoDoVidroTraseiro`), a
+    borda de cima dele fica na altura do alto das janelas laterais ou do alto das portas; o resto igual. O padrão, `duplo`, `tres-faces`, `com-quebra` e `no-teto`, é a
     ESPEC aprovada. */
 function especDoCorpo({ ombro = 'duplo', teto = 'tres-faces', portaMalas = 'com-quebra', topoDoParaBrisa = 'no-teto', topoDoVidroTraseiro = 'no-teto' } = {}) {
   if (!OMBROS.includes(ombro)) throw new Error(`traseira.prancha: ombro ${JSON.stringify(ombro)}; os que existem são ${OMBROS.join(', ')}`);
@@ -131,7 +134,8 @@ function especDoCorpo({ ombro = 'duplo', teto = 'tres-faces', portaMalas = 'com-
   conferirTopoDoVidro(topoDoVidroTraseiro, 'traseira.prancha');
   /* a quebra da tampa não se vê de trás: o sem-quebra é a folha do com-quebra */
   const noPe = portaMalas === 'tampa-no-pe';
-  const nasJanelas = topoDoVidroTraseiro === 'nas-janelas';
+  /* com o alto abaixo do teto (nas janelas ou no corte das portas) */
+  const nasJanelas = topoDoVidroTraseiro !== 'no-teto';
   if (ombro === 'duplo' && teto === 'tres-faces' && !noPe && !nasJanelas) return ESPEC;
   const trocas = Object.fromEntries(contornoDoOmbro(ombro, teto).map((c) => [c.nome, c]));
   const plano = teto !== 'tres-faces';
@@ -140,12 +144,12 @@ function especDoCorpo({ ombro = 'duplo', teto = 'tres-faces', portaMalas = 'com-
   if (plano) trocas.vidroTraseiro = { ...vidro, pts: vidroComMoldura('vidroTraseiro', { ombro, teto, portaMalas, topo: topoDoVidroTraseiro }) };
   else if (noPe || nasJanelas) trocas.vidroTraseiro = { ...vidro, pts: [[-v.xBase, v.yDe], [v.xBase, v.yDe], [v.xTopo, v.yAte], [-v.xTopo, v.yAte]] };
   /* as escolhas numa frase curta no lugar da procedência, que fica na autoria: somadas à frase do padrão, passavam da tela de 820 */
-  const escolhas = [ombro !== 'duplo' && `ombro ${ombro}`, plano && `teto ${teto}`, noPe && `porta-malas ${portaMalas}`, nasJanelas && 'vidro traseiro nas janelas'].filter(Boolean);
+  const escolhas = [ombro !== 'duplo' && `ombro ${ombro}`, plano && `teto ${teto}`, noPe && `porta-malas ${portaMalas}`, nasJanelas && `vidro traseiro ${ALTO_EM_FRASE[topoDoVidroTraseiro]}`].filter(Boolean);
   const subtitulo = `Projeção, com ${emFrase(escolhas)}.`;
   const naBase = (l) => (l.id === 'baseTampa' ? { ...l, em: [0, v.yDe] } : l);
   /* com o alto nas janelas, a borda do teto fica acima do vidro, na lataria, sem linha que a carregue, e o nome dela sobe para a
      lataria, acima da borda de cima do vidro */
-  const naLataria = (l) => (nasJanelas && l.id === 'bordaDoTetoTraseira' ? { ...semSobre(l), rotuloEm: [l.rotuloEm[0], 1345] } : l);
+  const naLataria = (l) => (nasJanelas && l.id === 'bordaDoTetoTraseira' ? { ...semSobre(l), rotuloEm: [l.rotuloEm[0], ROTULO_NA_LATARIA[topoDoVidroTraseiro]] } : l);
   /* nos planos, o pé do vidro traseiro fica abaixo do vidro, e a chamada dele vem do lado, entre a tampa e o vidro */
   const landmarks = (plano ? ESPEC.landmarks.map((l) => (l.id === 'baseTampa' ? { ...semSobre(l), rotuloEm: [-300, v.yDe - 40], rotuloAncora: 'end' } : l.id === 'bordaDoTetoTraseira' ? semSobre(l) : l)) : ESPEC.landmarks).map(naBase).map(naLataria);
   return { ...ESPEC, subtitulo, camadas: ESPEC.camadas.map((c) => trocas[c.nome] ?? c), landmarks };
@@ -153,17 +157,19 @@ function especDoCorpo({ ombro = 'duplo', teto = 'tres-faces', portaMalas = 'com-
 
 /** A folha com as escolhas do corpo (`especDoCorpo`) e a camada de detalhe por último: `lanternas`, as versões das lanternas
     (`detalhes.mjs`), com o padrão `nenhuma`, a folha sem detalhe. Os faróis não se veem de trás: a escolha é aceita e conferida. */
-export function especDaFolha({ farois = 'nenhum', lanternas = 'nenhuma', ...corpo } = {}) {
+export function especDaFolha({ farois = 'nenhum', lanternas = 'nenhuma', cantos = 'chanfro-inteiro', ...corpo } = {}) {
   conferirFarois(farois, 'traseira.prancha');
   conferirLanternas(lanternas, 'traseira.prancha');
-  const detalhe = detalhesDasLanternas(lanternas).traseira;
+  conferirCantos(cantos, 'traseira.prancha');
+  /* os cantos (`cantos`) mudam só a luz que dobra o canto: no reto, ela vai até a meia largura, sem a aresta do afunilamento */
+  const detalhe = detalhesDasLanternas(lanternas, cantos).traseira;
   return somarDetalhes(especDoCorpo(corpo), [{ detalhe, rotulo: 'Lanternas', versao: `${lanternas}: ${NOTAS.lanternas[lanternas]}`, legenda: ['#3d6b86', 'lanternas, pela borda de fora; azul-escuro: a dobra no canto'] }]);
 }
 
 /* A folha gravada ao lado é a da peça: a do ombro da cintura, do teto, do porta-malas, dos vidros e das luzes que a TABELA da receita escolhe. */
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const { TABELA } = await import('../receita.js');
-  const { svg, relatorio, desenho } = prancha(especDaFolha({ ombro: TABELA.ombro, teto: TABELA.teto, portaMalas: TABELA.portaMalas, topoDoParaBrisa: TABELA.topoDoParaBrisa, topoDoVidroTraseiro: TABELA.topoDoVidroTraseiro, farois: TABELA.farois, lanternas: TABELA.lanternas }));
+  const { svg, relatorio, desenho } = prancha(especDaFolha({ ombro: TABELA.ombro, teto: TABELA.teto, portaMalas: TABELA.portaMalas, topoDoParaBrisa: TABELA.topoDoParaBrisa, topoDoVidroTraseiro: TABELA.topoDoVidroTraseiro, farois: TABELA.farois, lanternas: TABELA.lanternas, cantos: TABELA.cantos }));
   const exame = examinarDesenho(desenho);
   console.log(imprimirRelatorio(relatorio));
   console.log(`  colisões do desenho: ${exame.colisoes.length}, avisos: ${exame.avisos.length}`);

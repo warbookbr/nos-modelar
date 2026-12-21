@@ -265,7 +265,8 @@
       "tipo": "escolha",
       "opcoes": [
         "no-teto",
-        "nas-janelas"
+        "nas-janelas",
+        "no-corte-das-portas"
       ],
       "padrao": "no-teto"
     },
@@ -273,7 +274,8 @@
       "tipo": "escolha",
       "opcoes": [
         "no-teto",
-        "nas-janelas"
+        "nas-janelas",
+        "no-corte-das-portas"
       ],
       "padrao": "no-teto"
     },
@@ -317,6 +319,16 @@
         "calota"
       ],
       "padrao": "liso"
+    },
+    "cantos": {
+      "tipo": "escolha",
+      "opcoes": [
+        "chanfro-inteiro",
+        "chanfro-ate-o-ombro",
+        "reto",
+        "chanfro-nas-luzes"
+      ],
+      "padrao": "chanfro-inteiro"
     }
   },
   "restricoes": [

@@ -10,12 +10,13 @@
  * fechado, com `nome` e `esperado`, e as faixas de altura são frações do vão entre as duas bordas, que vêm do esqueleto. Quem
  * dobra o canto continua na face inclinada do afunilamento (`AFUNILAMENTO`, a face vertical que a folha de cima desenha), por
  * `DOBRA` mm em z: aparece na lateral, como um retângulo rente à face da frente ou de trás, e na frontal e na traseira vai além
- * da borda da face até o x do afunilamento naquele z. De cima não aparece nenhum: as faces são verticais e ficam sob a borda
+ * da borda da face até o x do afunilamento naquele z; com o canto `reto` (a escolha `cantos`), a face vai até a meia largura e a luz
+ * dobra o canto pela lateral, até a meia largura na vista de frente. De cima não aparece nenhum: as faces são verticais e ficam sob a borda
  * do capô e da tampa, e a folha de cima só aceita e confere as escolhas.
  *
  * Referencial do esqueleto: [x, y] na frontal e na traseira, [z, y] na lateral, x positivo no lado esquerdo do carro (`Esq`).
  */
-import { AFUNILAMENTO, P, PARACHOQUE } from './esqueleto.mjs';
+import { AFUNILAMENTO, P, PARACHOQUE, conferirCantos, meiaLargura } from './esqueleto.mjs';
 
 export const FAROIS = Object.freeze(['nenhum', 'dois-retangulares', 'quatro-quadrados', 'faixa-unica']);
 export const LANTERNAS = Object.freeze(['nenhuma', 'nos-cantos', 'faixa']);
@@ -40,11 +41,18 @@ export const FACES = {
 };
 /* quanto o farol e a lanterna que dobram o canto correm na face inclinada, em z */
 export const DOBRA = { frente: 120, traseira: 150 };
-/** O z e o x do fim da dobra de uma face: `DOBRA` para dentro do carro a partir da face, sobre o afunilamento. */
-export function fimDaDobra(face) {
-  const F = FACES[face];
+/** A face com os cantos dados (a escolha `cantos`): a mesma nos três chanfros, e no `reto` sem afunilamento, até a meia largura. */
+export function faceDosCantos(face, cantos = 'chanfro-inteiro') {
+  conferirCantos(cantos, 'faceDosCantos');
+  /* no reto, a face vai à meia largura, 1 mm para dentro: na própria linha do contorno o ponto conta como fora dele */
+  return cantos === 'reto' ? { ...FACES[face], xFace: meiaLargura - 1, afunilamento: null } : FACES[face];
+}
+/** O z e o x do fim da dobra de uma face: `DOBRA` para dentro do carro a partir da face, sobre o afunilamento, ou, no canto `reto`, sobre
+    a lateral. */
+export function fimDaDobra(face, cantos = 'chanfro-inteiro') {
+  const F = faceDosCantos(face, cantos);
   const z = F.zFace + F.sentido * DOBRA[face];
-  return { z, x: r1(xNoAfunilamento(F.afunilamento, z)) };
+  return { z, x: F.afunilamento ? r1(xNoAfunilamento(F.afunilamento, z)) : F.xFace };
 }
 /* uma altura na fração f do vão entre as bordas da face, arredondada a 5 mm */
 const naFaixa = (face, f) => { const F = FACES[face]; return Math.round((F.yDe + f * (F.yAte - F.yDe)) / 5) * 5; };
@@ -97,9 +105,9 @@ const sufixo = { 1: 'Esq', '-1': 'Dir' };
 const maiuscula = (s) => s[0].toUpperCase() + s.slice(1);
 
 /* As camadas de uma face numa vista de frente ('frontal' ou 'traseira'), e as que dobram o canto na lateral. */
-function camadasDaFace(face, versao, vistaDeFrente) {
-  const F = FACES[face];
-  const dobra = fimDaDobra(face);
+function camadasDaFace(face, versao, vistaDeFrente, cantos) {
+  const F = faceDosCantos(face, cantos);
+  const dobra = fimDaDobra(face, cantos);
   const de = [];
   const lateral = [];
   for (const p of versao.pecas) {
@@ -119,8 +127,8 @@ function camadasDaFace(face, versao, vistaDeFrente) {
       de.push({ ...base, vista: vistaDeFrente, nome: `${p.nome}Dir`, pts: esp(ret(x0, x1, y0, y1)) });
     }
     if (dobraDaPeca) {
-      /* a aresta da face com o afunilamento, onde a peça dobra o canto */
-      for (const s of [1, -1]) de.push({ vista: vistaDeFrente, classe: 'painel', nome: `dobra${maiuscula(p.nome)}${sufixo[s]}`, tipo: 'poli', pts: [[s * F.xFace, y0], [s * F.xFace, y1]], esperado: { inversoesMax: 0 } });
+      /* a aresta da face com o afunilamento, onde a peça dobra o canto; no canto reto ela é o contorno da vista */
+      if (F.afunilamento) for (const s of [1, -1]) de.push({ vista: vistaDeFrente, classe: 'painel', nome: `dobra${maiuscula(p.nome)}${sufixo[s]}`, tipo: 'poli', pts: [[s * F.xFace, y0], [s * F.xFace, y1]], esperado: { inversoesMax: 0 } });
       /* na lateral, rente à face (1 mm para dentro, que na própria face o ponto conta como fora do contorno), com o nome da peça
          do lado esquerdo, para prancha:coerencia comparar as alturas com a vista de frente */
       const zRente = F.zFace + F.sentido;
@@ -163,18 +171,18 @@ const MOTIVO_FRENTE = 'os faróis e a grade ficam acima do para-choque e abaixo 
 const MOTIVO_TRASEIRA = 'as lanternas ficam abaixo da tampa e acima do para-choque, sem cruzar nenhum dos dois (pedido da pessoa, 2026-12-20)';
 
 /** A camada de detalhe da frente: as camadas da frontal e da lateral, as folgas de cada uma e as medidas comuns às duas. */
-export function detalhesDosFarois(farois = 'nenhum') {
+export function detalhesDosFarois(farois = 'nenhum', cantos = 'chanfro-inteiro') {
   conferirFarois(farois, 'detalhesDosFarois');
-  const { de, lateral } = camadasDaFace('frente', VERSOES_DOS_FAROIS[farois], 'frontal');
+  const { de, lateral } = camadasDaFace('frente', VERSOES_DOS_FAROIS[farois], 'frontal', cantos);
   return {
     frontal: { camadas: de, folgas: folgasDe(de, ['paraChoqueDianteiro', 'bordaDoNariz'], MOTIVO_FRENTE), medidas: medidasDe(lateral, '') },
     lateral: { camadas: lateral, folgas: folgasDe(lateral, ['paraChoqueDianteiro'], MOTIVO_FRENTE), medidas: medidasDe(lateral, '') },
   };
 }
 /** A camada de detalhe de trás: as camadas da traseira e da lateral, as folgas de cada uma e as medidas comuns às duas. */
-export function detalhesDasLanternas(lanternas = 'nenhuma') {
+export function detalhesDasLanternas(lanternas = 'nenhuma', cantos = 'chanfro-inteiro') {
   conferirLanternas(lanternas, 'detalhesDasLanternas');
-  const { de, lateral } = camadasDaFace('traseira', VERSOES_DAS_LANTERNAS[lanternas], 'traseira');
+  const { de, lateral } = camadasDaFace('traseira', VERSOES_DAS_LANTERNAS[lanternas], 'traseira', cantos);
   return {
     traseira: { camadas: de, folgas: folgasDe(de, ['paraChoqueTraseiro', 'bordaDaTampa'], MOTIVO_TRASEIRA), medidas: medidasDe(lateral, '') },
     lateral: { camadas: lateral, folgas: folgasDe(lateral, ['paraChoqueTraseiro'], MOTIVO_TRASEIRA), medidas: medidasDe(lateral, '') },

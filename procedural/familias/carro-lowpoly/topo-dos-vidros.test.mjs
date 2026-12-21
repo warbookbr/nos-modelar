@@ -4,9 +4,10 @@
    teto fica mais larga, com a moldura dos lados e do pé como estava. Cada opção, no carro de base e nos cinco perfis, nos três tetos, passa
    nas guardas da família, e a peça com o para-brisa nas janelas não sobe as faces finas; a lataria é medida na malha, lado a lado; as
    folhas frontal, traseira e superior desenham cada opção sem alerta nem colisão, com o vidro da família sobre o da folha, e a folha do
-   no-teto reprova o vidro do nas-janelas.
+   no-teto reprova o vidro do nas-janelas. Em 2026-12-21 a pessoa pediu o `no-corte-das-portas`: a borda de cima do vidro na altura do alto
+   das portas (o corte delas), uma moldura acima do alto das janelas, com as mesmas guardas; a folha do nas-janelas reprova o vidro dele.
  * ---
- * defeito: o vidro nas janelas que fica em outra altura, que muda a moldura dos lados ou do pé, que abre a carroceria, põe vidro ou roda
+ * defeito: o vidro nas janelas ou no corte das portas que fica em outra altura, que muda a moldura dos lados ou do pé, que abre a carroceria, põe vidro ou roda
  *   nela, deixa degrau ou sobe as faces finas da peça; o no-teto que deixa de ser o carro de hoje; e a folha que não desenha o vidro da opção
  * escopo: [procedural/familias/carro-lowpoly/contornos.js, procedural/familias/carro-lowpoly/vidros.js, procedural/familias/carro-lowpoly/derivar.js, procedural/familias/carro-lowpoly/familia.json, procedural/pecas/carro-lowpoly-base/referencias/esqueleto.mjs, procedural/pecas/carro-lowpoly-base/referencias/frontal.prancha.mjs, procedural/pecas/carro-lowpoly-base/referencias/traseira.prancha.mjs, procedural/pecas/carro-lowpoly-base/referencias/superior.prancha.mjs]
  * camada: lento
@@ -26,7 +27,9 @@ import { LIMITE_DE_FACE_FINA } from '../../nucleo/topologia.js';
 import { ESCOLHAS } from './contornos.js';
 import { CONTRATO_LIDO, carroLowpoly, parametrosDoCarro } from './index.js';
 
-const OPCOES = ['no-teto', 'nas-janelas'];
+const OPCOES = ['no-teto', 'nas-janelas', 'no-corte-das-portas'];
+/* a altura do esqueleto em que cada alto abaixo do teto põe a borda de cima do vidro */
+const ALTURA_DO_ALTO = { 'nas-janelas': 'yTopoDasJanelas', 'no-corte-das-portas': 'yAltoDaPorta' };
 const PERFIS = Object.keys(CONTRATO_LIDO.perfis);
 const TETOS = ['tres-faces', 'plano', 'plano-sem-chanfro'];
 /* o ombro e o teto da peça, e as combinações dos dois altos: o carro de hoje, o da peça e o do grupo vidroTraseiro */
@@ -35,6 +38,8 @@ const ALTOS = [
   { topoDoParaBrisa: 'no-teto', topoDoVidroTraseiro: 'no-teto' },
   { topoDoParaBrisa: 'nas-janelas', topoDoVidroTraseiro: 'no-teto' },
   { topoDoParaBrisa: 'nas-janelas', topoDoVidroTraseiro: 'nas-janelas' },
+  { topoDoParaBrisa: 'no-corte-das-portas', topoDoVidroTraseiro: 'nas-janelas' },
+  { topoDoParaBrisa: 'no-corte-das-portas', topoDoVidroTraseiro: 'no-corte-das-portas' },
 ];
 /* as faces finas da peça antes do para-brisa nas janelas */
 const FINAS_DA_PECA = 12;
@@ -63,7 +68,7 @@ const latariaNoMeio = (s, nome) => {
 };
 
 describe('o alto do para-brisa e do vidro traseiro do carro low poly', () => {
-  it('são escolhas do contrato com as duas opções, e o no-teto, o padrão, é o carro de hoje', () => {
+  it('são escolhas do contrato com as três opções, e o no-teto, o padrão, é o carro de hoje', () => {
     for (const nome of Object.values(VIDROS)) {
       expect(CONTRATO_LIDO.parametros[nome]).toMatchObject({ tipo: 'escolha', opcoes: OPCOES, padrao: 'no-teto' });
       expect([...ESCOLHAS[nome]]).toEqual(OPCOES);
@@ -74,14 +79,16 @@ describe('o alto do para-brisa e do vidro traseiro do carro low poly', () => {
     }
   });
 
-  it('no nas-janelas, o alto do vidro fica na altura do alto das janelas e a lataria acima dele vai até o alto da rampa; os lados e o pé seguem com a moldura', () => {
-    for (const perfil of PERFIS) for (const teto of ['plano', 'plano-sem-chanfro']) {
+  it('no nas-janelas e no no-corte-das-portas, o alto do vidro fica na altura do alto das janelas ou das portas e a lataria acima dele vai até o alto da rampa; os lados e o pé seguem com a moldura', () => {
+    for (const perfil of PERFIS) for (const teto of ['plano', 'plano-sem-chanfro']) for (const [topo, altura] of Object.entries(ALTURA_DO_ALTO)) {
       const hoje = carroLowpoly({ perfil, ombro: 'simples', teto });
-      const nasJanelas = carroLowpoly({ perfil, ombro: 'simples', teto, topoDoParaBrisa: 'nas-janelas', topoDoVidroTraseiro: 'nas-janelas' });
+      const nasJanelas = carroLowpoly({ perfil, ombro: 'simples', teto, topoDoParaBrisa: topo, topoDoVidroTraseiro: topo });
       const { yTopoDasJanelas, p } = nasJanelas.esqueleto;
+      /* o corte das portas fica uma moldura acima do alto das janelas */
+      expect(nasJanelas.esqueleto.yAltoDaPorta - yTopoDasJanelas, `${perfil} ${teto}`).toBeCloseTo(p.molduraDaJanela, 3);
       for (const nome of Object.keys(VIDROS)) {
-        const rotulo = `${perfil} ${teto} ${nome}`;
-        expect(altoDoVidro(nasJanelas, nome), rotulo).toBeCloseTo(yTopoDasJanelas, 3);
+        const rotulo = `${perfil} ${teto} ${topo} ${nome}`;
+        expect(altoDoVidro(nasJanelas, nome), rotulo).toBeCloseTo(nasJanelas.esqueleto[altura], 3);
         /* defeito plantado: no carro de hoje o vidro sobe acima do alto das janelas, a uma moldura do alto */
         expect(altoDoVidro(hoje, nome) - yTopoDasJanelas, rotulo).toBeGreaterThan(50);
         const { lados } = larguraDaLataria(nasJanelas, nome);
@@ -158,5 +165,9 @@ describe('o alto do para-brisa e do vidro traseiro do carro low poly', () => {
     expect(desvio(FRONTAL.especDaFolha(DA_PECA), daPeca, 'paraBrisa', 'frente', false)).toBeGreaterThan(50);
     expect(desvio(TRASEIRA.especDaFolha(DA_PECA), daPeca, 'vidroTraseiro', 'frente', false)).toBeGreaterThan(50);
     expect(desvio(SUPERIOR.especDaFolha(DA_PECA), daPeca, 'paraBrisa', 'planta', true)).toBeGreaterThan(50);
+    /* e o para-brisa no corte das portas contra a folha do nas-janelas: 40 mm acima, na rampa */
+    const noCorte = carroLowpoly({ ...DA_PECA, topoDoParaBrisa: 'no-corte-das-portas' });
+    expect(desvio(FRONTAL.especDaFolha({ ...DA_PECA, topoDoParaBrisa: 'nas-janelas' }), noCorte, 'paraBrisa', 'frente', false)).toBeGreaterThan(20);
+    expect(desvio(FRONTAL.especDaFolha({ ...DA_PECA, topoDoParaBrisa: 'no-corte-das-portas' }), noCorte, 'paraBrisa', 'frente', false)).toBeLessThan(1);
   });
 });

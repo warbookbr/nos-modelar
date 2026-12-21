@@ -149,6 +149,8 @@ export const TESTES_LENTOS = [
   /* 2026-12-20: a camada de detalhes do carro low poly nos cinco perfis, e a receita do carro de base com os grupos frestas e paraChoque;
      5,6 s e 15 s sozinhos */
   'procedural/familias/carro-lowpoly/detalhes.test.mjs',
+  /* 2026-12-21: os cantos da lataria acima do para-choque do carro low poly, nos cinco perfis e nas quatro folhas; 6,7 s sozinho */
+  'procedural/familias/carro-lowpoly/cantos.test.mjs',
   'procedural/pecas/carro-lowpoly-base/receita.test.mjs',
   'procedural/nucleo/friso-contato.test.mjs',
   'procedural/nucleo/paineis-por-vaos-grande.test.ts',
