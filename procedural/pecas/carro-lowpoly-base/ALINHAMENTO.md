@@ -57,6 +57,6 @@ A lataria, com capô descendo para a frente, cabine e porta-malas curto e reto, 
 
 - A lateral perde a leitura dos três volumes: capô, cabine e porta-malas não se distinguem na silhueta.
 - O arco da roda aparece com lábio, ombro ou alargador no carro de base.
-- O teto sai em mais de uma face plana, a estufa dobra entre o pé e o teto, a lataria nos lados e no pé dos vidros de rampa não tem largura uniforme, ou o alto do para-brisa ou do vidro traseiro não fica no alto das janelas laterais.
+- O teto sai em mais de uma face plana, a estufa dobra entre o pé e o teto, a lataria nos lados e no pé dos vidros de rampa não tem largura uniforme, ou o alto do para-brisa ou do vidro traseiro não fica na altura do corte das portas (1.345).
 - As rodas não tocam a linha do chão, ou os dois eixos têm pneus de tamanhos diferentes.
 - Alguma vista traz superfície curva suave em vez de faces planas.
