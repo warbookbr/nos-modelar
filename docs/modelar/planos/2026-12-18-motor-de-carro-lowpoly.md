@@ -1,6 +1,6 @@
 # Carro low poly de base, plano 2: o motor de carro low poly
 
-**Estado:** ativo
+**Estado:** concluído
 
 **Núcleo:** sim
 
@@ -73,6 +73,16 @@ Fatia 3, 2026-12-19: a família faz o carro de base em duas camadas, corpo de ba
 
 Fatia 3, continuação, 2026-12-19: a estufa saiu em miolo e placa, e o núcleo ganhou o corte por plano de três pontos nomeados, que leva o canto do teto de quatro águas de 25 mm a 0,92 mm; todas as linhas de dentro ficam até 3,05 mm, com 512 triângulos no carro de base com rodas. A família entrou no registro como a 26ª, com uma operação própria trazida pela família ao executor e aprovada por cinco perfis declarados (base, compacto, grande, baixo, alto) levados aos extremos de cada faixa: 326 sondas, 56 recusas com mensagem que diz o valor que serve, pior sonda com 670 triângulos. Quatro restrições não são alcançadas dentro das faixas e ficam como guarda para quando as faixas mudarem, decisão de quem conduz. As três rodadas custaram 198, 191 e 359 mil tokens.
 
+Fatia 4, 2026-12-20 e 2026-12-21: o armário cresceu pelas escolhas que a pessoa fez vendo as opções lado a lado: o ombro da cintura (`simples`), o teto (`plano-sem-chanfro`), o porta-malas (`tampa-no-pe`), os altos do para-brisa e do vidro traseiro no corte das portas, a fresta por vinco, o para-choque como peça, os faróis, a grade, as lanternas, a calota, os cantos (`reto`) e o chanfro do ombro no capô (`afinando`), cada uma no contrato com as outras opções construídas. As rodadas 4 a 8 do carro de base tiveram as notas 6, 8, 8, 9 e 9, e a 8 fechou sem defeito. A pessoa subiu o alvo do carro de base para 1.700 triângulos com as calotas e o limite de rodadas para 10 (ALINHAMENTO.md, 2026-12-21). As folhas ganharam duas recusas gerais: o texto fora da tela e a coerência das folhas com a TABELA da receita.
+
 ## Fechamento
 
-A preencher.
+**Concluído em 21 de dezembro de 2026.**
+
+A interseção das vistas está no núcleo sem domínio (`solidoPelasVistas` e o corte por plano de três pontos), e a família `carro-lowpoly` gera o carro de base pela prancha aprovada, com o armário de escolhas da fatia 4. O gate de saída, medido em 2026-12-21: os contornos e pontos ficam até 5 mm da prancha e a silhueta em pelo menos 0,98, nos testes da família (15 arquivos, 138 testes, todos verdes); nenhuma folga ou largura declarada furada (`prancha:coerencia`); a matriz inteira construída ou recusada com mensagem, pela aprovação por perfis (`familias:check`); o carro de base com 1.666 triângulos, dentro do alvo de 1.700 que a pessoa fixou no lugar do de 1.500, e o pior canto abaixo de 2.000 no teste da receita; o determinismo pelo hash da aprovação; cada opção dos dois eixos e das escolhas seguintes aprovada pela pessoa por imagem. O custo da rodada pequena ficou perto do teto de 100 mil tokens e não sempre abaixo: os agentes das rodadas 6 a 8 gastaram de 64 mil a 112 mil tokens cada, contra 191 mil a 359 mil das rodadas da fatia 3.
+
+Commit do fechamento: o deste arquivo, na main depois de `29345b832`. Gates: a bateria inteira verde antes do envio.
+
+Devolvido ao backlog: a camada da pessoa no `aprovacao.json` da família, que segue vazia porque a pessoa aprovou o carro de base e as opções, e não os cinco perfis; a lista de pendências do exportador de receita (plano `2026-12-21-exportar-receita-para-o-nos.md`), que mostra que a família inteira devolve malha pronta e terá de ser escrita com as operações do contrato do `nos`; e os dois atritos sem gate da fatia 2.
+
+Devolução ao Cérebro: a lição da técnica em `docs/modelar/guias/modelar-pecas-low-poly.md`, a aprovação por perfis em `docs/modelar/contratos/CONTRATO-DA-FAMILIA.md`, e as recusas do texto fora da tela e da coerência com a TABELA em `tools/modelar/prancha/prancha.mjs`.

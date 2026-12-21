@@ -9,7 +9,7 @@ Gerado por `npm run dossie -- carro-lowpoly-base` do que já está gravado; não
 
 ## Planos que cobrem a pasta
 
-- [Carro low poly de base, plano 2: o motor de carro low poly](../../../docs/modelar/planos/2026-12-18-motor-de-carro-lowpoly.md) (ativo)
+- [Carro low poly de base, plano 2: o motor de carro low poly](../../../docs/modelar/planos/2026-12-18-motor-de-carro-lowpoly.md) (concluído)
   - banco de provas: [carro-lowpoly-motor-2026-12-18](../../../docs/modelar/banco-de-provas/carro-lowpoly-motor-2026-12-18); tabela de tentativas: [TENTATIVAS.md](../../../docs/modelar/banco-de-provas/carro-lowpoly-motor-2026-12-18/TENTATIVAS.md); sem ATRITOS.md
     - A escolha entre formas prontas cabe no contrato de família sem mudar as famílias existentes | ensaio: tipo `escolha` e `quando` em `src/autoria/familia.js`, com `npx vitest run src/autoria/familia.test.js src/autoria/cham… | resultado: 51, 16 e 20 testes passam; o hash das leituras das 25 famílias é o mesmo antes e depois; sem a dispensa do `quando`, 3 testes falham | destino: ficou
     - A igualdade com o nome da opção dentro da expressão serve às restrições | ensaio: `ombroDoArco == 'caixa'` na conta da restrição | resultado: descartada antes de escrever: a restrição condicional vira indicador 0/1 dentro da conta, a forma ilegível que a revisão apontou | destino: descartada, trocada por `quando`

@@ -4,8 +4,7 @@
 
 **Planos ativos:**
 
-1. [Carro low poly de base, plano 2: o motor de carro low poly](2026-12-18-motor-de-carro-lowpoly.md). Território: a interseção pelas vistas no núcleo, o contrato de família, a família `carro-lowpoly`, a pasta do carro de base, as ferramentas de prancha, a folha de variantes e o banco de provas do motor. O motor paramétrico pela ficha aprovada, com o ombro do arco e a traseira no armário.
-2. [Exportar a receita para o nos, com a lista de pendências para a IA](2026-12-21-exportar-receita-para-o-nos.md). Território: o módulo e a ferramenta do exportador de receita, a cópia assinada do contrato do `nos` e o banco de provas; a pasta do carro de base só na fatia 5, depois de o plano 2 fechar.
+1. [Exportar a receita para o nos, com a lista de pendências para a IA](2026-12-21-exportar-receita-para-o-nos.md). Território: o módulo e a ferramenta do exportador de receita, a cópia assinada do contrato do `nos` e o banco de provas; a pasta do carro de base só na fatia 5, depois de o plano 2 fechar.
 
 A lista está em ordem de prioridade. A ordem desempata quando dois planos precisam do mesmo arquivo: o de menor prioridade espera ou pede à pessoa que mude o território.
 
