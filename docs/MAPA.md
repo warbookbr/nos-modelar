@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2865 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2866 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -1368,6 +1368,7 @@
 ## procedural/familias/carro-lowpoly/
 
 - `camadas.js` — camadas.js — as vistas de cada camada do carro low poly de base e das rodas, na entrada de `solidoPelasVistas` (procedural/nucleo/lacos-pelas-vistas.js): cad…
+- `cantos.test.mjs` — Os cantos da lataria acima do para-choque do carro low poly, a escolha `cantos` do contrato, pedida pela pessoa em 2026-12-21 ao estranhar o encontro do cort…
 - `composicoes.js` — composicoes.js — as composições da família `carro-lowpoly`: os passos da operação própria da família (`carroLowpoly`, em `extensao.js`), a carroceria, as qua…
 - `contornos.js` — contornos.js — os contornos 2D da família carro-lowpoly nas vistas lateral, frontal e planta (a de cima), por conta direta dos parâmetros da ficha do motor (…
 - `contornos.test.mjs` — A prova 2D da família carro-lowpoly: os contornos que ela tira dos parâmetros do carro de base ficam nos limites do gate da ficha do motor contra as folhas l…

@@ -76,11 +76,11 @@
       },
       "vidroTraseiro": {
         "vista": "planta",
-        "comprimento": 3585.21,
+        "comprimento": 3657.63,
         "retidao": 0.879,
         "concentracao": 0.08,
         "inversoes": 0,
-        "raioMin": 729
+        "raioMin": 731
       },
       "teto": {
         "vista": "planta",

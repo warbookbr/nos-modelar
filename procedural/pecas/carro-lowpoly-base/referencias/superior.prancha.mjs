@@ -14,7 +14,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { examinarDesenho, imprimirRelatorio, prancha } from '../../../../tools/modelar/prancha/prancha.mjs';
 import {
-  AFUNILAMENTO, ESTUFA, M, OMBRO, OMBROS, TETOS, baseDaTampa, conferirPortaMalas, conferirTopoDoVidro, vidroTraseiroDoPortaMalas, estufaDoOmbro, meiaSilhuetaDeFrente, topoDosVidros, vidroComMoldura, vidroNoTopo, zNaRampa, naFrente, P, PARACHOQUE, RESTRICOES, VIDROS, extensaoDoOmbroEmZ, meiaBitola, meiaLargura, mil, xOmbro, xPneuDentro, xPneuFora,
+  AFUNILAMENTO, ESTUFA, M, OMBRO, conferirCantos, OMBROS, TETOS, baseDaTampa, conferirPortaMalas, conferirTopoDoVidro, vidroTraseiroDoPortaMalas, estufaDoOmbro, meiaSilhuetaDeFrente, topoDosVidros, vidroComMoldura, vidroNoTopo, zNaRampa, naFrente, P, PARACHOQUE, RESTRICOES, VIDROS, extensaoDoOmbroEmZ, meiaBitola, meiaLargura, mil, xOmbro, xPneuDentro, xPneuFora,
   zD, zDoCantoDoParaChoque, zFrente, zNoParaBrisa, zNoVidroTraseiro, zT, zTras,
 } from './esqueleto.mjs';
 import { conferirFarois, conferirLanternas } from './detalhes.mjs';
@@ -262,17 +262,26 @@ function especDoCorpo({ ombro = 'duplo', teto = 'tres-faces', portaMalas = 'com-
 
 /** A folha com as escolhas do corpo (`especDoCorpo`). Os faróis, a grade e as lanternas (`detalhes.mjs`) não aparecem de cima: ficam
     nas faces verticais da frente e de trás e nas do afunilamento, sob a borda do capô e da tampa; as escolhas são aceitas e
-    conferidas, e a folha é a mesma. */
-export function especDaFolha({ farois = 'nenhum', lanternas = 'nenhuma', ...corpo } = {}) {
+    conferidas, e a folha é a mesma. Os `cantos` mudam a folha só no `reto`, sem o afunilamento da lataria de cima. */
+export function especDaFolha({ farois = 'nenhum', lanternas = 'nenhuma', cantos = 'chanfro-inteiro', ...corpo } = {}) {
   conferirFarois(farois, 'superior.prancha');
   conferirLanternas(lanternas, 'superior.prancha');
-  return especDoCorpo(corpo);
+  conferirCantos(cantos, 'superior.prancha');
+  const espec = especDoCorpo(corpo);
+  if (cantos !== 'reto') return espec;
+  /* no canto reto, a lataria de cima não afunila: sem as linhas do afunilamento, e a borda do nariz e a emenda do para-choque traseiro
+     vão até a meia largura (1 mm para dentro, que no contorno o ponto conta como fora dele) */
+  const ate = (c) => ({ ...c, pts: c.pts.map(([z, x]) => [z, Math.sign(x) * (meiaLargura - 1)]) });
+  const camadas = espec.camadas
+    .filter((c) => !/^afunilamentoDa/.test(c.nome))
+    .map((c) => (c.nome === 'bordaDoNariz' || c.nome === 'emendaDoParaChoqueTraseiro' ? ate(c) : c));
+  return { ...espec, subtitulo: espec.subtitulo.replace(/\.$/, '; cantos retos.'), camadas };
 }
 
 /* A folha gravada ao lado é a da peça: a do ombro da cintura, do teto, do porta-malas, dos vidros e das luzes que a TABELA da receita escolhe. */
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const { TABELA } = await import('../receita.js');
-  const { svg, relatorio, desenho } = prancha(especDaFolha({ ombro: TABELA.ombro, teto: TABELA.teto, portaMalas: TABELA.portaMalas, topoDoParaBrisa: TABELA.topoDoParaBrisa, topoDoVidroTraseiro: TABELA.topoDoVidroTraseiro, farois: TABELA.farois, lanternas: TABELA.lanternas }));
+  const { svg, relatorio, desenho } = prancha(especDaFolha({ ombro: TABELA.ombro, teto: TABELA.teto, portaMalas: TABELA.portaMalas, topoDoParaBrisa: TABELA.topoDoParaBrisa, topoDoVidroTraseiro: TABELA.topoDoVidroTraseiro, farois: TABELA.farois, lanternas: TABELA.lanternas, cantos: TABELA.cantos }));
   const exame = examinarDesenho(desenho);
   console.log(imprimirRelatorio(relatorio));
   console.log(`  colisões do desenho: ${exame.colisoes.length}, avisos: ${exame.avisos.length}`);

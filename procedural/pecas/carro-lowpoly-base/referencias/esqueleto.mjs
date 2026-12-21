@@ -135,6 +135,16 @@ export const AFUNILAMENTO = {
   frente: [[PARACHOQUE.dianteiro.zDe, meiaLargura], [P.nariz[0], PARACHOQUE.dianteiro.meiaLargura]],
   traseira: [[atras(-1650), meiaLargura], [PARACHOQUE.traseiro.zLataria, 785]],
 };
+/* Os cantos da lataria acima dos para-choques, a escolha `cantos` da família carro-lowpoly, que só vale na ponta que tem luz: as folhas
+   que desenham o canto (a frontal e a traseira, pela luz que o dobra, e a de cima, pelo afunilamento) a recebem como opção declarada
+   (`especDaFolha({ cantos })`), com o carro de hoje, `chanfro-inteiro`, no padrão. As três chanfradas têm o mesmo afunilamento visto de
+   cima e de frente, e mudam só a altura até onde o corte sobe (até o alto, até a linha do ombro ou até o alto das luzes); no `reto` não
+   há afunilamento, a face da ponta vai até a meia largura e a luz dobra o canto em 90 graus, pela lateral (pedido da pessoa,
+   2026-12-21). */
+export const CANTOS = Object.freeze(['chanfro-inteiro', 'chanfro-ate-o-ombro', 'reto', 'chanfro-nas-luzes']);
+export const conferirCantos = (cantos, folha) => {
+  if (!CANTOS.includes(cantos)) throw new Error(`${folha}: cantos ${JSON.stringify(cantos)}; os que existem são ${CANTOS.join(', ')}`);
+};
 export const zDoCantoDoParaChoque = (pc) => pc.zAte - Math.sign(pc.zAte) * (pc.meiaLarguraNoFlanco - pc.meiaLargura);
 export const caixaLateralDoParaChoque = (pc) => [[pc.zDe, 0], [pc.zAte, 0], [pc.zAte, pc.yAte], [pc.zDe, pc.yAte]];
 

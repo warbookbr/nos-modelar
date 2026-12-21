@@ -46,7 +46,23 @@ export const ESCOLHAS = Object.freeze({
   farois: Object.freeze(['nenhum', 'dois-retangulares']),
   lanternas: Object.freeze(['nenhuma', 'nos-cantos']),
   aro: Object.freeze(['liso', 'calota']),
+  /* os cantos da lataria acima do para-choque, onde há luz (`CANTOS`, abaixo) */
+  cantos: Object.freeze(['chanfro-inteiro', 'chanfro-ate-o-ombro', 'reto', 'chanfro-nas-luzes']),
 });
+
+/* Os cantos da lataria acima do para-choque, a escolha `cantos`, que só vale na ponta que tem luz (sem luz, o canto é reto), pedidos pela
+   pessoa em 2026-12-21 ao estranhar o encontro do corte do canto com a linha do ombro:
+   - `chanfro-inteiro`, o padrão, o carro de antes da escolha: o corte do afunilamento vai do alto do para-choque até acima do carro, e
+     corta também o chanfro do ombro, o capô e a tampa no canto.
+   - `chanfro-ate-o-ombro`: o mesmo corte, do alto do para-choque à linha do ombro (o alto da lateral reta, `corpo`), e acima dela a
+     lataria fica inteira; o alto do corte é a linha do ombro que dobra o canto.
+   - `reto`: sem corte; o canto fica em ângulo reto, e a luz que dobra o canto passa da face da ponta à lateral em 90 graus, até o mesmo z.
+   - `chanfro-nas-luzes`: o corte só na faixa das luzes, do alto do para-choque ao alto da luz mais alta daquela ponta, e acima a lataria
+     volta ao canto reto. */
+export const CANTOS = ESCOLHAS.cantos;
+/* no `chanfro-nas-luzes`, o corte passa do alto da luz por esta margem, em mm: com o alto do corte no da luz, o alto da peça ficava no
+   plano da prateleira, e a borda de cima da face do afunilamento sumia sobre a dobra da luz */
+export const MARGEM_DO_CORTE_NAS_LUZES = 20;
 
 /* A fresta das portas, a escolha `fresta`, da camada de detalhes (`detalhes.js`), pedida pelo crítico da rodada 5 do carro de base (as
    linhas de porta e de soleira que a folha lateral desenha e o modelo não tinha):
@@ -511,7 +527,8 @@ function paraChoquesDoPerfil(A, raioDoOmbro, linhaFrente, linhaTraseira) {
    `{ parte, nome, centro, x: [de, ate], y: [de, ate], dobra }`: `centro` diz a que cruza a linha de centro (x de -ate a ate), e `dobra`
    é o fim dela na face do afunilamento, `{ z, x }`, ou `null` na que fica só na face. `sentido` é +1 na frente, -1 atrás: o z cresce
    para fora da ponta com ele. */
-function luzesDaFamilia(p, A, { faceF, nariz, altoDeTras, paraChoques }) {
+function luzesDaFamilia(p, A, { faceF, nariz, altoDeTras, paraChoques, yDoOmbro }) {
+  const cantos = p.cantos ?? ESCOLHAS.cantos[0];
   const pontas = {
     frente: { escolha: 'farois', zFace: nariz[0], yAte: nariz[1], yDe: paraChoques.dianteiro.yAte, xFace: faceF, zInicio: paraChoques.dianteiro.zDe, sentido: 1 },
     traseira: { escolha: 'lanternas', zFace: altoDeTras[0], yAte: altoDeTras[1], yDe: paraChoques.traseiro.yAte, xFace: coordenada(A, AFUNILAMENTO_DOS_CANTOS.faceTraseira), zInicio: coordenada(A, AFUNILAMENTO_DOS_CANTOS.inicioTraseiro), sentido: -1 },
@@ -520,8 +537,10 @@ function luzesDaFamilia(p, A, { faceF, nariz, altoDeTras, paraChoques }) {
     const opcao = p[escolha] ?? ESCOLHAS[escolha][0];
     const formas = LUZES[escolha][opcao];
     if (!formas) return [ponta, null];
+    const reto = cantos === 'reto';
     const afunilamento = [[zInicio, A.meiaLargura], [face.zFace, face.xFace]];
-    const naReta = (z) => A.meiaLargura + ((face.xFace - A.meiaLargura) * (z - zInicio)) / (face.zFace - zInicio);
+    /* no reto, a luz que dobra o canto vai pela lateral, na meia largura */
+    const naReta = (z) => (reto ? A.meiaLargura : A.meiaLargura + ((face.xFace - A.meiaLargura) * (z - zInicio)) / (face.zFace - zInicio));
     const pecas = formas.map(({ parte, nome, centro, de, dobra, f }) => {
       const y = f.map((t) => face.yDe + t * (face.yAte - face.yDe));
       if (centro) return { parte, nome, centro: true, x: [-centro * face.xFace, centro * face.xFace], y, dobra: null };
@@ -529,7 +548,13 @@ function luzesDaFamilia(p, A, { faceF, nariz, altoDeTras, paraChoques }) {
       const fim = { z: zDobra, x: naReta(zDobra) };
       return { parte, nome, centro: false, x: [de * face.xFace, fim.x], y, dobra: fim };
     });
-    return [ponta, { escolha, opcao, ...face, afunilamento, pecas }];
+    /* o alto do corte do canto: acima do carro no inteiro, a linha do ombro, ou o alto da luz mais alta da ponta; o reto não tem corte, e
+       a face da ponta vai até a meia largura */
+    if (cantos === 'chanfro-ate-o-ombro' && !Number.isFinite(yDoOmbro)) throw new Error('carro-lowpoly: a seção não tem a lateral reta na meia largura, onde acaba o ombro');
+    const yCorte = { 'chanfro-inteiro': A.altura + 1, 'chanfro-ate-o-ombro': yDoOmbro, 'chanfro-nas-luzes': Math.max(...pecas.map((q) => q.y[1])) + MARGEM_DO_CORTE_NAS_LUZES, reto: null }[cantos];
+    if (yCorte === undefined) throw new Error(`carro-lowpoly: cantos ${JSON.stringify(cantos)}; os que existem são ${CANTOS.join(', ')}`);
+    if (reto) return [ponta, { escolha, opcao, ...face, xFace: A.meiaLargura, cantos, afunilamento: null, yCorte, pecas }];
+    return [ponta, { escolha, opcao, ...face, cantos, afunilamento, yCorte, pecas }];
   }));
 }
 
@@ -674,7 +699,8 @@ export function esqueletoDaFamilia(parametros) {
     /* as luzes de cada ponta (`luzesDaFamilia`) e o aro */
     farois: p.farois ?? ESCOLHAS.farois[0],
     lanternas: p.lanternas ?? ESCOLHAS.lanternas[0],
-    luzes: luzesDaFamilia(p, A, { faceF, nariz: nomeados(FRENTE, linhaFrente).nariz, altoDeTras: nomeados(formaDaTraseira, linhaTraseira).altoDaFaceTraseira, paraChoques: paraChoquesDoPerfil(A, raioDoOmbro, linhaFrente, linhaTraseira) }),
+    cantos: p.cantos ?? ESCOLHAS.cantos[0],
+    luzes: luzesDaFamilia(p, A, { faceF, nariz: nomeados(FRENTE, linhaFrente).nariz, altoDeTras: nomeados(formaDaTraseira, linhaTraseira).altoDaFaceTraseira, paraChoques: paraChoquesDoPerfil(A, raioDoOmbro, linhaFrente, linhaTraseira), yDoOmbro: Math.max(...corpo.filter(([x]) => Math.abs(x - A.meiaLargura) < 1e-6).map(([, y]) => y)) }),
     aro: p.aro ?? ESCOLHAS.aro[0],
     calota: { raio: CALOTA.raio * A.R, lados: CALOTA.lados },
     /* na planta, a meia largura das faces da frente e de trás e o z dos cantos dos chanfros no flanco */

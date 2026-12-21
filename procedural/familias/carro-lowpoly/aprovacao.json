@@ -3,7 +3,7 @@
   "familia": "carro-lowpoly",
   "versao": "0.1.0",
   "mecanica": {
-    "data": "2026-12-20",
+    "data": "2026-12-21",
     "pontos": {
       "medio": {
         "parametros": {
@@ -19,6 +19,7 @@
           "aro": "liso",
           "balancoDianteiro": 0.177,
           "baseDoParaBrisa": 0.138,
+          "cantos": "chanfro-inteiro",
           "comprimento": 4120,
           "comprimentoDoTeto": 0.297,
           "diametroPneu": 0.437,
@@ -52,7 +53,7 @@
       }
     },
     "varredura": {
-      "sondas": 80,
+      "sondas": 86,
       "recusasDeclaradas": [
         {
           "ponto": "afunilamentoDaEstufa=69",
@@ -104,6 +105,7 @@
           "aro": "liso",
           "balancoDianteiro": 0.177,
           "baseDoParaBrisa": 0.138,
+          "cantos": "chanfro-inteiro",
           "comprimento": 4600,
           "comprimentoDoTeto": 0.297,
           "diametroPneu": 0.4,
@@ -149,6 +151,7 @@
           "aro": "liso",
           "balancoDianteiro": 0.177,
           "baseDoParaBrisa": 0.138,
+          "cantos": "chanfro-inteiro",
           "comprimento": 4400,
           "comprimentoDoTeto": 0.297,
           "diametroPneu": 0.52,
@@ -194,6 +197,7 @@
           "aro": "liso",
           "balancoDianteiro": 0.177,
           "baseDoParaBrisa": 0.138,
+          "cantos": "chanfro-inteiro",
           "comprimento": 4120,
           "comprimentoDoTeto": 0.297,
           "diametroPneu": 0.437,
@@ -239,6 +243,7 @@
           "aro": "liso",
           "balancoDianteiro": 0.19,
           "baseDoParaBrisa": 0.138,
+          "cantos": "chanfro-inteiro",
           "comprimento": 3400,
           "comprimentoDoTeto": 0.32,
           "diametroPneu": 0.4,
@@ -284,6 +289,7 @@
           "aro": "liso",
           "balancoDianteiro": 0.18,
           "baseDoParaBrisa": 0.138,
+          "cantos": "chanfro-inteiro",
           "comprimento": 5200,
           "comprimentoDoTeto": 0.28,
           "diametroPneu": 0.437,

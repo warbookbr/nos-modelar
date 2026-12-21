@@ -3,7 +3,7 @@
    nas rodas ou nos vidros, cada parte fechada (toda aresta em duas faces), a variante base é a receita sem troca e o sólido da família, e
    o bolsão de cada roda (teto, parede do fundo e fundo da caixa) sai no material escuro próprio da receita, mais escuro que o pneu, e só ele.
  * ---
- * defeito: VARIANTES sem um perfil do contrato ou com perfil que o contrato não tem, o grupo ombro, teto, traseira, vidroTraseiro, frestas, paraChoque, luzes ou aro sem uma opção do contrato, a TABELA fora das opções escolhidas pela pessoa, PLANO recusado, variante com órfão, face sem
+ * defeito: VARIANTES sem um perfil do contrato ou com perfil que o contrato não tem, o grupo ombro, teto, traseira, vidroTraseiro, frestas, paraChoque, luzes, aro ou cantos sem uma opção do contrato, a TABELA fora das opções escolhidas pela pessoa, PLANO recusado, variante com órfão, face sem
  *   parte ou parte aberta, a receita de base diferente do sólido da família, o bolsão da roda na cor da lataria, que de lado
  *   esconde o arco (rodada 2 do carro de base), ou na cor do pneu, que de lado não se separa dele; o sólido da TABELA que abre, põe
  *   vidro, roda, para-choque, fresta, farol, grade, lanterna ou calota na carroceria (ou a calota no pneu), tira uma luz do traçado das folhas, passa o teto de triângulos, deixa degrau, tira um detalhe do traçado da folha lateral, sobe as faces finas, tira um vidro de rampa do alto escolhido (o corte das portas ou o alto das janelas) ou da moldura, ou fura
@@ -35,7 +35,7 @@ import * as modulo from './receita.js';
 
 const receita = modulo.default;
 /* as escolhas da TABELA que saem do padrão da família: o sólido da família com elas é a receita sem troca */
-const DA_TABELA = { ombro: modulo.TABELA.ombro, teto: modulo.TABELA.teto, portaMalas: modulo.TABELA.portaMalas, topoDoParaBrisa: modulo.TABELA.topoDoParaBrisa, topoDoVidroTraseiro: modulo.TABELA.topoDoVidroTraseiro, paraChoque: modulo.TABELA.paraChoque, fresta: modulo.TABELA.fresta, farois: modulo.TABELA.farois, lanternas: modulo.TABELA.lanternas, aro: modulo.TABELA.aro };
+const DA_TABELA = { ombro: modulo.TABELA.ombro, teto: modulo.TABELA.teto, portaMalas: modulo.TABELA.portaMalas, topoDoParaBrisa: modulo.TABELA.topoDoParaBrisa, topoDoVidroTraseiro: modulo.TABELA.topoDoVidroTraseiro, paraChoque: modulo.TABELA.paraChoque, fresta: modulo.TABELA.fresta, farois: modulo.TABELA.farois, lanternas: modulo.TABELA.lanternas, aro: modulo.TABELA.aro, cantos: modulo.TABELA.cantos };
 /* as partes da TABELA: as três do corpo e as da camada de detalhes (os para-choques, os faróis com a grade, as lanternas e as calotas);
    o vinco é só o sulco na carroceria, e as frestas só existem com a fresta por linha, no grupo `frestas` */
 const LUZES = ['farois', 'grade', 'lanternas', 'calotas'];
@@ -63,7 +63,7 @@ const volume = ({ vertices, triangulos }) => Math.abs(triangulos.reduce((soma, [
 /* cada folha da peça com o módulo, a vista do sólido que ela desenha, se a sombra troca os eixos e as escolhas que ela recebe da
    TABELA (a lateral não desenha o ombro nem os altos dos vidros) */
 const FOLHAS_DA_PECA = {
-  lateral: [LATERAL, 'lado', false, (t) => ({ teto: t.teto, portaMalas: t.portaMalas, farois: t.farois, lanternas: t.lanternas })],
+  lateral: [LATERAL, 'lado', false, (t) => ({ teto: t.teto, portaMalas: t.portaMalas, farois: t.farois, lanternas: t.lanternas, cantos: t.cantos })],
   frontal: [FRONTAL, 'frente', false, (t) => t],
   traseira: [TRASEIRA, 'frente', false, (t) => t],
   superior: [SUPERIOR, 'planta', true, (t) => t],
@@ -155,25 +155,29 @@ describe('a receita carro-lowpoly-base', () => {
     }
   });
 
-  it('o grupo vidroTraseiro tem as duas primeiras opções do alto do vidro traseiro, com o para-brisa da TABELA no corte das portas, e a da TABELA (nas-janelas, escolhida pela pessoa) é a receita sem troca', () => {
+  it('o grupo vidroTraseiro tem as três opções do alto do vidro traseiro, com o para-brisa da TABELA no corte das portas, e a da TABELA (no-corte-das-portas, escolhida pela pessoa) é a receita sem troca', () => {
     const opcoes = CONTRATO_LIDO.parametros.topoDoVidroTraseiro.opcoes;
     const doGrupo = lerVariantes(moduloDoGrupo(modulo, 'vidroTraseiro'));
-    expect(doGrupo.map((v) => v.tabela.topoDoVidroTraseiro)).toEqual(opcoes.slice(0, 2));
+    expect(doGrupo.map((v) => v.tabela.topoDoVidroTraseiro)).toEqual(opcoes);
     expect(modulo.TABELA.topoDoParaBrisa).toBe('no-corte-das-portas');
-    expect(modulo.TABELA.topoDoVidroTraseiro).toBe('nas-janelas');
+    expect(modulo.TABELA.topoDoVidroTraseiro).toBe('no-corte-das-portas');
     const daReceita = carroLowpoly(DA_TABELA).impressao;
     const solido = (tabela) => carroLowpoly({ ...modulo.TABELA, ...tabela });
-    expect(solido(doGrupo[1].tabela).impressao).toBe(daReceita);
-    /* defeito plantado: o vidro traseiro no teto é outro sólido, e o para-brisa no teto também */
+    expect(solido(doGrupo[2].tabela).impressao).toBe(daReceita);
+    /* defeito plantado: o vidro traseiro no teto ou nas janelas é outro sólido, e o para-brisa no teto ou nas janelas também */
     expect(solido(doGrupo[0].tabela).impressao).not.toBe(daReceita);
+    expect(solido(doGrupo[1].tabela).impressao).not.toBe(daReceita);
     expect(carroLowpoly({ ...DA_TABELA, topoDoParaBrisa: 'no-teto' }).impressao).not.toBe(daReceita);
     expect(carroLowpoly({ ...DA_TABELA, topoDoParaBrisa: 'nas-janelas' }).impressao).not.toBe(daReceita);
-    /* o para-brisa das duas está no corte das portas, e o vidro traseiro só no nas-janelas está no alto das janelas */
+    /* o para-brisa das três está no corte das portas, e o vidro traseiro na altura da opção */
+    const altoDoVidroTraseiro = { 'no-teto': null, 'nas-janelas': 'yTopoDasJanelas', 'no-corte-das-portas': 'yAltoDaPorta' };
     const alto = (s, nome) => Math.max(...s.vidros[nome].vertices.map((q) => q[1]));
     for (const v of doGrupo) {
       const s = solido(v.tabela);
       expect(alto(s, 'paraBrisa'), v.nome).toBeCloseTo(s.esqueleto.yAltoDaPorta, 3);
-      expect(alto(s, 'vidroTraseiro') - s.esqueleto.yTopoDasJanelas > 50, v.nome).toBe(v.nome === 'no-teto');
+      const esperado = altoDoVidroTraseiro[v.nome];
+      if (esperado) expect(alto(s, 'vidroTraseiro'), v.nome).toBeCloseTo(s.esqueleto[esperado], 3);
+      else expect(alto(s, 'vidroTraseiro') - s.esqueleto.yAltoDaPorta, v.nome).toBeGreaterThan(40);
       const { neutro } = executarReceita(receitaComTabela(receita, aplicarTrocas(receita.PARAMS, v.tabela)));
       for (const parte of PARTES) expect(arestasAbertas(neutro, parte), `${v.nome} ${parte}`).toBe(0);
     }
@@ -227,6 +231,22 @@ describe('a receita carro-lowpoly-base', () => {
     }
     /* as quatro opções fora da TABELA (sem luzes, só faróis, só lanternas, sem calota) são quatro sólidos diferentes */
     expect(impressoes.size).toBe(4);
+  });
+
+  it('o grupo cantos tem as três opções novas do contrato, sem a da TABELA (o chanfro-inteiro, até a pessoa escolher), e cada uma é outro sólido e sai fechada', () => {
+    const opcoes = CONTRATO_LIDO.parametros.cantos.opcoes;
+    const doGrupo = lerVariantes(moduloDoGrupo(modulo, 'cantos'));
+    expect(modulo.TABELA.cantos).toBe('chanfro-inteiro');
+    expect(doGrupo.map((v) => v.tabela.cantos)).toEqual(opcoes.filter((o) => o !== modulo.TABELA.cantos));
+    const daReceita = carroLowpoly(DA_TABELA).impressao;
+    const impressoes = new Set(doGrupo.map((v) => carroLowpoly({ ...DA_TABELA, ...v.tabela }).impressao));
+    /* defeito plantado: as três são três sólidos, nenhum o da receita */
+    expect(impressoes.size).toBe(3);
+    expect(impressoes.has(daReceita)).toBe(false);
+    for (const v of doGrupo) {
+      const { neutro } = executarReceita(receitaComTabela(receita, aplicarTrocas(receita.PARAMS, v.tabela)));
+      for (const parte of PARTES) expect(arestasAbertas(neutro, parte), `${v.nome} ${parte}`).toBe(0);
+    }
   });
 
   it('cada variante, pelo registro da receita, sai sem órfão, com toda face numa parte e cada parte fechada', () => {
@@ -294,11 +314,11 @@ describe('a receita carro-lowpoly-base', () => {
     expect(conferenciaDosDetalhes(s).ok).toBe(true);
     expect(conferenciaDasLuzes(s).ok).toBe(true);
     carroceria.delete();
-    /* os dois vidros de rampa: o alto do para-brisa no corte das portas (1345) e o do vidro traseiro no alto das janelas (1305), e a
-       moldura de 40 mm nos lados e no pé */
+    /* os dois vidros de rampa: o alto no corte das portas (1345), 40 mm acima do alto das janelas (1305), e a moldura de 40 mm nos
+       lados e no pé */
     const moldura = s.esqueleto.p.molduraDaJanela;
     expect([s.esqueleto.yAltoDaPorta, s.esqueleto.yTopoDasJanelas].map(Math.round)).toEqual([1345, 1305]);
-    const altoEsperado = { paraBrisa: s.esqueleto.yAltoDaPorta, vidroTraseiro: s.esqueleto.yTopoDasJanelas };
+    const altoEsperado = { paraBrisa: s.esqueleto.yAltoDaPorta, vidroTraseiro: s.esqueleto.yAltoDaPorta };
     for (const nome of ['paraBrisa', 'vidroTraseiro']) {
       expect(Math.max(...s.vidros[nome].vertices.map((q) => q[1])), nome).toBeCloseTo(altoEsperado[nome], 3);
       const { lados } = larguraDaLataria(s, nome);

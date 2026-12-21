@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 845,
+  "verificacoes": 846,
   "gates": 46,
-  "testes": 799,
-  "completas": 64,
+  "testes": 800,
+  "completas": 65,
   "pendentes": 781,
   "gatesPendentes": 0
  },
@@ -527,6 +527,32 @@
    }
   },
   {
+   "id": "procedural/familias/carro-lowpoly/cantos.test",
+   "caminho": "procedural/familias/carro-lowpoly/cantos.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "o padrão que deixa de ser o carro de antes, o corte que sobe além ou para aquém do alto da opção, o canto reto com corte ou",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/contornos.js",
+     "procedural/familias/carro-lowpoly/detalhes.js",
+     "procedural/familias/carro-lowpoly/familia.json",
+     "procedural/pecas/carro-lowpoly-base/referencias/esqueleto.mjs",
+     "procedural/pecas/carro-lowpoly-base/referencias/detalhes.mjs",
+     "procedural/pecas/carro-lowpoly-base/referencias/frontal.prancha.mjs",
+     "procedural/pecas/carro-lowpoly-base/referencias/traseira.prancha.mjs",
+     "procedural/pecas/carro-lowpoly-base/referencias/superior.prancha.mjs",
+     "procedural/pecas/carro-lowpoly-base/referencias/lateral.prancha.mjs",
+     "procedural/pecas/carro-lowpoly-base/referencias/conferencia-do-solido.mjs"
+    ],
+    "camada": "lento",
+    "teto": "40",
+    "origem": "os cantos do carro de base, três opções para a pessoa escolher por imagem, 2026-12-21",
+    "prova": "procedural/familias/carro-lowpoly/cantos.test.mjs"
+   }
+  },
+  {
    "id": "procedural/familias/carro-lowpoly/contornos.test",
    "caminho": "procedural/familias/carro-lowpoly/contornos.test.mjs",
    "tipo": "teste",
@@ -739,7 +765,7 @@
    "nova": true,
    "completo": true,
    "cabecalho": {
-    "defeito": "o vidro nas janelas que fica em outra altura, que muda a moldura dos lados ou do pé, que abre a carroceria, põe vidro ou roda",
+    "defeito": "o vidro nas janelas ou no corte das portas que fica em outra altura, que muda a moldura dos lados ou do pé, que abre a carroceria, põe vidro ou roda",
     "escopo": [
      "procedural/familias/carro-lowpoly/contornos.js",
      "procedural/familias/carro-lowpoly/vidros.js",
@@ -3251,7 +3277,7 @@
    "nova": true,
    "completo": true,
    "cabecalho": {
-    "defeito": "VARIANTES sem um perfil do contrato ou com perfil que o contrato não tem, o grupo ombro, teto, traseira, vidroTraseiro, frestas, paraChoque, luzes ou aro sem uma opção do contrato, a TABELA fora das opções escolhidas pela pessoa, PLANO recusado, variante com órfão, face sem",
+    "defeito": "VARIANTES sem um perfil do contrato ou com perfil que o contrato não tem, o grupo ombro, teto, traseira, vidroTraseiro, frestas, paraChoque, luzes, aro ou cantos sem uma opção do contrato, a TABELA fora das opções escolhidas pela pessoa, PLANO recusado, variante com órfão, face sem",
     "escopo": [
      "procedural/pecas/carro-lowpoly-base/receita.js",
      "tools/modelar/variantes.mjs"

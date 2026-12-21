@@ -317,7 +317,7 @@ export function referenciaDaFamilia(s) {
   const chanfros = estufa.length > 2 ? { chanfroDoTetoEsq: chanfro(1), chanfroDoTetoDir: chanfro(-1) } : {};
   const portas = { [CAMADAS_DAS_FRESTAS.dianteira]: fechar(s.esqueleto.portas.dianteira), [CAMADAS_DAS_FRESTAS.traseira]: s.esqueleto.portas.traseira };
   /* o afunilamento de cada canto com luz, em [z, x], do flanco ao canto da face */
-  const afunilamentos = Object.fromEntries(Object.entries(s.esqueleto.luzes ?? {}).filter(([, luz]) => luz).flatMap(([ponta, luz]) => [['Esq', 1], ['Dir', -1]].map(([lado, sx]) => [
+  const afunilamentos = Object.fromEntries(Object.entries(s.esqueleto.luzes ?? {}).filter(([, luz]) => luz?.afunilamento).flatMap(([ponta, luz]) => [['Esq', 1], ['Dir', -1]].map(([lado, sx]) => [
     `afunilamentoDa${ponta === 'frente' ? 'Frente' : 'Traseira'}${lado}`, luz.afunilamento.map(([z, x]) => [z, sx * x]),
   ])));
   return { lateral: trechos(C.lateral), frontal: trechos(C.frontal), superior: { ...trechos(C.planta), ...chanfros, ...afunilamentos }, detalhes: portas };
@@ -654,7 +654,7 @@ const FOLHA_DE_FRENTE = Object.freeze({ frente: 'frontal', traseira: 'traseira' 
     (o afunilamento de cada canto, como a folha o desenha). */
 export function trechosDasLuzes(s) {
   const E = s.esqueleto;
-  const comLuzes = { farois: E.farois, lanternas: E.lanternas };
+  const comLuzes = { farois: E.farois, lanternas: E.lanternas, cantos: E.cantos };
   const camadas = (espec, filtro) => Object.fromEntries(espec.camadas.filter((c) => c.fechado && filtro(c.nome)).map((c) => [c.nome, linhaDaCamada(c)]));
   const pecas = (luz) => (luz ? luz.pecas.flatMap((p) => (p.centro ? [p.nome] : [`${p.nome}Esq`, `${p.nome}Dir`])) : []);
   const daFrente = pecas(E.luzes.frente);
@@ -663,7 +663,7 @@ export function trechosDasLuzes(s) {
     frontal: camadas(frontalDa(comLuzes), (n) => daFrente.includes(n)),
     traseira: camadas(traseiraDa(comLuzes), (n) => deTras.includes(n)),
     lateral: camadas(lateralDa(comLuzes), (n) => [...daFrente, ...deTras].includes(n) || (E.aro === 'calota' && /^calota(Dianteira|Traseira)$/.test(n))),
-    superior: Object.fromEntries(SUPERIOR.camadas.filter((c) => AFUNILAMENTO_DO_TRECHO.test(c.nome) && E.luzes[c.nome.includes('Frente') ? 'frente' : 'traseira']).map((c) => [c.nome, linhaDaCamada(c)])),
+    superior: Object.fromEntries(SUPERIOR.camadas.filter((c) => AFUNILAMENTO_DO_TRECHO.test(c.nome) && E.luzes[c.nome.includes('Frente') ? 'frente' : 'traseira']?.afunilamento).map((c) => [c.nome, linhaDaCamada(c)])),
   };
 }
 
@@ -682,7 +682,7 @@ export function trechosDasLuzesDaFamilia(s) {
       deFrente[`${p.nome}Dir`] = ret([-p.x[1], -p.x[0]], p.y);
       if (p.dobra) r.lateral[`${p.nome}Esq`] = ret([p.dobra.z, luz.zFace].sort((a, b) => a - b), p.y);
     }
-    for (const [lado, sx] of [['Esq', 1], ['Dir', -1]]) r.superior[`afunilamentoDa${PONTA_DA_FACE[ponta]}${lado}`] = luz.afunilamento.map(([z, x]) => [z, sx * x]);
+    if (luz.afunilamento) for (const [lado, sx] of [['Esq', 1], ['Dir', -1]]) r.superior[`afunilamentoDa${PONTA_DA_FACE[ponta]}${lado}`] = luz.afunilamento.map(([z, x]) => [z, sx * x]);
   }
   if (E.aro === 'calota') {
     for (const [eixo, z] of [['Dianteira', E.A.zD], ['Traseira', E.A.zT]]) {
@@ -717,10 +717,15 @@ export function conferenciaDasLuzes(s, { trechos = trechosDasLuzes(s), limite = 
     for (const nome of nomes) medir('lateral', camada, nome, contra(linha, calota ? s.calotas[nome] : pecas[nome], 'lado'));
   }
   for (const [camada, linha] of Object.entries(trechos.superior ?? {})) {
-    /* a borda da face do afunilamento com a lataria de cima (o capô, a tampa e o chanfro do ombro), vista de cima, em [z, x] */
+    /* a borda da face do afunilamento com a lataria de cima (o capô, a tampa e o chanfro do ombro), vista de cima, em [z, x]; com o corte
+       que para abaixo do alto (a escolha `cantos`), com a face de cima do corte, a prateleira que ele deixa (`<camada>U1`) */
     const faces = s.carroceria.faces.filter((f) => f.nomes.includes(`recorte:planta.${camada}Reta`));
-    const deCima = (f) => !f.nomes.some((n) => n.startsWith('recorte:'));
-    const segmentos = bordaDasFaces(s.carroceria, faces, [2, 0], deCima);
+    const prateleira = `recorte:lado.${camada}U1`;
+    const deCima = (f) => !f.nomes.some((n) => n.startsWith('recorte:')) || f.nomes.includes(prateleira);
+    /* e a borda da prateleira com os recortes, que no chanfro só nas luzes passa também sobre a luz, cujo alto é o do corte */
+    const naPrateleira = s.carroceria.faces.filter((f) => f.nomes.includes(prateleira));
+    const comRecorte = (f) => f.nomes.some((n) => n.startsWith('recorte:')) && !f.nomes.includes(prateleira);
+    const segmentos = [...bordaDasFaces(s.carroceria, faces, [2, 0], deCima), ...bordaDasFaces(s.carroceria, naPrateleira, [2, 0], comRecorte)];
     medir('superior', camada, camada, segmentos.length ? desvioContraSegmentos(linha, segmentos).desvio : null);
   }
   const ok = Object.values(luzes).every((porCamada) => Object.values(porCamada).every((porPeca) => Object.values(porPeca).every((d) => d !== null && d <= limite)));
