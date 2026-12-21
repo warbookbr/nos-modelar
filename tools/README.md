@@ -12,6 +12,7 @@ Quem trabalha chama, com `npm run <comando> -- <argumentos>`; a que não tem com
 | `node tools/blender/gabarito-booleana.mjs` | Usa a booleana exata e o bevel do Blender como gabarito para conferir a booleana do núcleo. |
 | `node tools/blender/oraculo-subdivisao.mjs` | Gera a fixtura do oráculo da subdivisão com o modificador Subdivision Surface do Blender. |
 | `abrir` | A porta única do Cérebro: o material que a ficha do lugar cita pelo nome em "O que existe e não veio". |
+| `alinhamento` | Grava o aceite da pessoa ao alinhamento, ou a delegação dela, na seção "Aceite" do ALINHAMENTO.md. |
 | `lugar` | Em que lugar do mapa do Cérebro a peça está, e a ficha desse lugar. |
 | `gates:vigiar` | Fica em segundo plano e roda os gates que cada edição afeta enquanto o trabalho acontece. |
 | `pedido` | Monta o pedido a um agente despachado a partir do plano. |

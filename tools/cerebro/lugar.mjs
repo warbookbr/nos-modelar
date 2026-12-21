@@ -3,16 +3,15 @@
  *
  * Aplica as 13 regras de `docs/modelar/cerebro/README.md` na ordem, valendo a primeira que casa. Só lê fatos gravados na pasta da peça: as
  * leituras são as de `fluxo-do-objeto.mjs`, `leitura-das-rodadas.mjs` e `rodada-de-modelagem.mjs`, e nada é medido. O `PLANO` mora num
- * módulo JavaScript, e por isso a receita é importada, sem que ninguém leia os passos dela. O relógio não entra: a mesma pasta dá a
- * mesma resposta, byte a byte.
+ * módulo JavaScript, e por isso a receita é importada; a regra 7 lê a lista de passos, sem executá-los. O relógio não entra: a mesma
+ * pasta dá a mesma resposta, byte a byte.
  *
  * A peça de partes (`montagem.json` e `partes/`): o alinhamento e as referências se leem na raiz, e as regras 6 a 10 percorrem as partes
  * que a montagem cita, na ordem das `etapas` dela. O foco é a parte em que a regra casou.
  *
- * O fato sem regra. A última rodada reprovada na medida, sem veredito ou com nota abaixo da mínima e nenhum defeito não casa com regra
- * nenhuma, e não é peça fechada: sai como `situacao-irregular`, com `regra` nula, que é o lugar que o plano dá aos fatos sem regra.
+ * O nome sem pasta não é lugar: é recusado com os nomes parecidos, e com `--nova` responde pela regra 2.
  *
- * Uso: npm run lugar -- <peça> [--papel=<papel>] [--json] [--ajuda] */
+ * Uso: npm run lugar -- <peça> [--nova] [--papel=<papel>] [--json] [--ajuda] */
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
@@ -21,7 +20,7 @@ import { aceitesVigentes } from '../../src/autoria/etapas-pela-impressao.js';
 import { proximaAcao } from '../../src/autoria/laco-de-modelagem.js';
 import { normalizarPlanoDeModelagem } from '../../src/autoria/plano-de-modelagem.js';
 import { rodadaFechou } from '../../src/autoria/veredito-de-forma.js';
-import { lerArgumentos } from '../modelar/argumentos.mjs';
+import { distanciaDeEdicao, lerArgumentos } from '../modelar/argumentos.mjs';
 import { ARQUIVO_SEM_RODADA, lerAlinhamento, lerDeclaracaoSemRodada, lerReferencias } from '../modelar/fluxo-do-objeto.mjs';
 import { importarReceita, receitaDoModulo } from '../modelar/importar-receita.mjs';
 import { comandoDaDecisao, lerDecisoesDaPessoa, lerRodadas } from '../modelar/leitura-das-rodadas.mjs';
@@ -32,7 +31,8 @@ import { decisaoSobreAsParadas, impressaoDasFontes } from '../modelar/rodada-de-
 export const REPO = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 export const PASTA_DAS_FICHAS = 'docs/modelar/cerebro/etapas';
 export const PAPEIS = Object.freeze(['quem-conduz', 'modelador', 'critico', 'desenhista']);
-export const JANELAS = Object.freeze({ estado: '{{estado-do-foco}}', decisoes: '{{decisoes-em-vigor}}' });
+/* `peca` e `foco` entram nos comandos da ficha, para ela nunca citar o nome de outra peça. */
+export const JANELAS = Object.freeze({ estado: '{{estado-do-foco}}', decisoes: '{{decisoes-em-vigor}}', peca: '{{peca}}', foco: '{{foco}}' });
 
 /* O comando de hoje de cada lugar, enquanto a ficha dele não está escrita. */
 export const ROTEIRO_DO_LUGAR = Object.freeze({
@@ -55,8 +55,9 @@ const FICHA_DA_REGRA = Object.freeze({ 3: 'alinhar-aceite.md' });
 
 const NOME_DE_PECA = /^[a-z0-9][a-z0-9-]*$/;
 const IMPRESSAO = /^sha256:[0-9a-f]{64}$/;
-/* A data futura do `por` só se recusa contra um relógio, e aqui não há relógio: quem a cobra é o gate `rodadas:check`. */
-const SEM_RELOGIO = '9999-12-31T23:59:59.999Z';
+/* A data futura do `por` só se recusa contra um relógio, e aqui não há relógio: quem a cobra é o gate `rodadas:check`. O dia não é o último
+   do ano 9999 porque a conferência soma 14 horas, e o ano 10000 se escreve de outro jeito e inverteria a comparação. */
+const SEM_RELOGIO = '9999-12-01T00:00:00.000Z';
 const primeiraLinha = (t) => String(t).split('\n')[0];
 const ehPasta = (p) => existsSync(p) && statSync(p).isDirectory();
 const nomesDe = (p, termina) => (ehPasta(p) ? readdirSync(p).filter((n) => n.endsWith(termina)).sort() : []);
@@ -66,21 +67,33 @@ function lerJson(arquivo, raiz) {
   }
 }
 
-/* O PLANO da receita: `{ plano, ordem, destino, defeito }`. `ordem` são os nomes das partes como a receita os declara, porque a forma
+/* O PLANO da receita e o que ela declara ao lado: `{ plano, ordem, destino, defeito, contatos, partesSemPasso }`. `ordem` são os nomes das partes como a receita os declara, porque a forma
    canônica os ordena por letra. O `destino` sai antes de normalizar: o normalizador ainda não o conhece, e passa a conhecer com a
    ficha de `exportar`. */
-async function lerPlano(receita) {
+async function lerPlano(arquivo) {
   let cru;
+  let receita;
   try {
-    const modulo = await importarReceita(receita);
-    cru = modulo.PLANO ?? receitaDoModulo(modulo)?.PLANO;
+    const modulo = await importarReceita(arquivo);
+    receita = receitaDoModulo(modulo);
+    cru = modulo.PLANO ?? receita?.PLANO;
   } catch (erro) { return { plano: null, ordem: [], destino: null, defeito: `a receita não importa (${primeiraLinha(erro?.message ?? erro)})` }; }
   if (cru === undefined || cru === null) return { plano: null, ordem: [], destino: null, defeito: 'a receita não declara o PLANO' };
   try {
     const { destino = null, ...resto } = cru;
     const plano = normalizarPlanoDeModelagem(resto);
-    return { plano, ordem: cru.partes.map((p) => p.nome.trim()), destino, defeito: null };
+    const ordem = cru.partes.map((p) => p.nome.trim());
+    return { plano, ordem, destino, defeito: null, contatos: receita?.contatos?.length ?? 0, partesSemPasso: () => partesSemPasso(receita, ordem) };
   } catch (erro) { return { plano: null, ordem: [], destino: null, defeito: `o PLANO está incompleto (${primeiraLinha(erro.message)})` }; }
+}
+
+/* As partes do PLANO que nenhum passo nomeia. O passo `parte` dá o nome à parte, e a parte que é região de uma chapa o recebe de
+   `divisaoPorContorno`, no mesmo argumento `nome`. Ler os passos os gera, o que numa lataria leva segundos: por isso só a regra 7 chama. */
+function partesSemPasso(receita, ordem) {
+  const passos = receita?.PASSOS;
+  if (!Array.isArray(passos)) throw new Error('a receita não tem PASSOS em lista');
+  const nomeadas = new Set(passos.map((p) => p?.[1]?.nome));
+  return ordem.filter((nome) => !nomeadas.has(nome));
 }
 
 /* Os fatos de uma receita e das rodadas dela. `instancias` são as da montagem que a citam, e vazia na peça avulsa. */
@@ -118,7 +131,8 @@ export async function lerFatos(peca, { raiz = REPO } = {}) {
   fatos.pastaDasReferencias = pastaDasReferencias(pasta);
   fatos.papeis = papeisDasReferencias(fatos.pastaDasReferencias);
   const receitaDe = (ref) => { try { return resolverCaminhoReceita(ref, { raiz }); } catch { return null; } };
-  if (existsSync(join(pasta, 'montagem.json')) && ehPasta(join(pasta, 'partes'))) {
+  fatos.pecasEmPartes = ehPasta(join(pasta, 'partes'));
+  if (existsSync(join(pasta, 'montagem.json'))) {
     fatos.montagem = lerJson(join(pasta, 'montagem.json'), raiz);
     const registro = join(pasta, 'montagem.etapas.json');
     if (existsSync(registro)) fatos.aceites = aceitesVigentes(lerJson(registro, raiz));
@@ -129,7 +143,7 @@ export async function lerFatos(peca, { raiz = REPO } = {}) {
     for (const ref of new Set(naOrdem.map((i) => i.alvo.ref))) {
       fatos.unidades.push(await lerUnidade(ref, receitaDe(ref), naOrdem.filter((i) => i.alvo.ref === ref).map((i) => i.id)));
     }
-  } else if (existsSync(join(pasta, 'receita.js'))) {
+  } else if (!fatos.pecasEmPartes && existsSync(join(pasta, 'receita.js'))) {
     fatos.unidades.push(await lerUnidade(peca, join(pasta, 'receita.js'), []));
   }
   return fatos;
@@ -141,30 +155,38 @@ const naPeca = (lugar, falta) => ({ lugar, falta });
 const naUnidade = (lugar, u, falta, parte = null) => ({ lugar, foco: u.ref, parte, falta });
 /* A regra que se aplica a cada parte, na ordem da montagem, ou à receita única. */
 const porUnidade = (casa) => (f) => { for (const u of f.unidades) { const r = casa(u, f); if (r) return r; } return null; };
-const aceita = (u, f) => u.instancias.some((i) => f.aceites.has(i));
-const defeituosa = (u) => u.ultima?.veredito?.defeitos ?? [];
-const fechou = (u) => Boolean(u.ultima?.medidas.passou && u.ultima.veredito && rodadaFechou(u.ultima.veredito).fechou);
-const acaoDasRodadas = (u) => proximaAcao(u.rodadas, u.paradas);
+const fechou = (u) => Boolean(u.ultima.medidas.passou && u.ultima.veredito && rodadaFechou(u.ultima.veredito).fechou);
+/* A decisão da pessoa sobre a última rodada: a gravada para ela, que cita a rodada, ou o aceite vigente de uma instância na montagem. */
+const decisaoDaPessoa = (u, f) => u.decisoes.find((d) => d.rodada === u.ultima?.numero) ?? (u.instancias.some((i) => f.aceites.has(i)) ? { efeito: 'aceita' } : null);
+const semRodadaPorDecisao = (u) => Boolean(u.declaracao?.valida);
+const ausentesDaRodada = (u) => { const entregues = new Set((u.ultima.partes ?? []).map((p) => p.nome)); return u.ordem.filter((nome) => !entregues.has(nome)); };
+const cita = (nomes) => nomes.map((n) => `\`${n}\``).join(', ');
 
 function contradicao(f) {
-  for (const u of f.unidades) {
-    if (!u.receita) return naUnidade('situacao-irregular', u, `a receita de ${u.ref}, que o montagem.json cita e não existe`);
+  for (const u of f.unidades.filter((x) => x.receita)) {
     if (u.rodadas.length && !f.alinhamento.aceite) {
       return naUnidade('situacao-irregular', u, `o aceite da pessoa ao alinhamento, na seção "Aceite" do ALINHAMENTO.md: há ${u.rodadas.length} rodada(s) gravada(s) sem ele`);
     }
-    if (u.declaracao && !u.declaracao.valida) return naUnidade('situacao-irregular', u, `um ${ARQUIVO_SEM_RODADA} que valha para a receita de hoje: ${u.declaracao.problema}`);
+    if (u.declaracao && !u.declaracao.valida && !u.declaracao.velha) return naUnidade('situacao-irregular', u, `um ${ARQUIVO_SEM_RODADA} bem escrito: ${u.declaracao.problema}`);
   }
   return null;
 }
 
-function semPlano(f) {
-  if (!f.existe) return naPeca('alinhar', `a pasta procedural/pecas/${f.peca}, com a receita e o PLANO; se a peça já existe, confira o nome`);
-  if (!f.unidades.length) return naPeca('alinhar', 'o receita.js com o PLANO');
-  const u = f.unidades.find((x) => !x.plano);
-  return u ? naUnidade('alinhar', u, `o PLANO completo: ${u.defeito}`) : null;
+function alinhamentoIncompleto(f) {
+  if (!f.existe) return naPeca('alinhar', `a pasta procedural/pecas/${f.peca}, que npm run receita:esqueleto cria`);
+  if (f.pecasEmPartes && !f.montagem) return naPeca('alinhar', 'o montagem.json, que cita as peças de partes/ na ordem de montagem');
+  if (!f.unidades.length) return naPeca('alinhar', f.montagem ? 'as peças do objeto nas `instancias` do montagem.json' : 'o receita.js com o PLANO');
+  const semPlano = f.unidades.find((u) => !u.plano);
+  if (semPlano) return naUnidade('alinhar', semPlano, semPlano.receita ? `o PLANO completo: ${semPlano.defeito}` : `a receita de ${semPlano.ref}, que o montagem.json cita`);
+  if (f.alinhamento.aceite) return null;
+  /* o que a pessoa vai aceitar tem de estar escrito antes de ela aceitar; depois do aceite, a peça antiga não volta por isso */
+  const semTecnicas = f.unidades.map((u) => ({ u, partes: u.plano.partes.filter((p) => !p.tecnicas).map((p) => p.nome) })).filter((x) => x.partes.length);
+  const falta = [...f.alinhamento.falta, ...semTecnicas.map(({ u, partes }) => `o campo \`tecnicas\` de ${cita(partes)}${f.montagem ? ` em ${u.ref}` : ''}`)];
+  if (!falta.length) return null;
+  return semTecnicas.length ? naUnidade('alinhar', semTecnicas[0].u, falta.join('; ')) : naPeca('alinhar', falta.join('; '));
 }
 
-const semAceite = (f) => (f.alinhamento.aceite ? null : naPeca('alinhar', 'o aceite da pessoa ao alinhamento, na seção "Aceite" do ALINHAMENTO.md; o PLANO está pronto'));
+const semAceite = (f) => (f.alinhamento.aceite ? null : naPeca('alinhar', 'só o aceite da pessoa ao alinhamento, na seção "Aceite" do ALINHAMENTO.md'));
 
 function semPrancha(f) {
   const nomes = ehPasta(f.pastaDasReferencias) ? readdirSync(f.pastaDasReferencias) : [];
@@ -189,33 +211,50 @@ function ajusteSolto(u, f) {
   return null;
 }
 
-function semJulgamento(u) {
-  if (u.igualADaRodada || u.declaracao?.valida) return null;
-  return naUnidade('criticar', u, u.ultima ? `a rodada da receita de hoje: ela mudou desde a rodada ${u.ultima.numero}, a última gravada` : 'a primeira rodada da receita, com o veredito do crítico');
+function parteSemPasso(u) {
+  let partes;
+  try { partes = u.partesSemPasso(); } catch (erro) { return naUnidade('modelar-parte', u, `a lista de PASSOS da receita, que não se deixa ler (${primeiraLinha(erro.message)})`); }
+  return partes.length ? naUnidade('modelar-parte', u, `o passo que dá o nome à parte na receita${partes.length > 1 ? `; sem passo também ${cita(partes.slice(1))}` : ''}`, partes[0]) : null;
 }
 
-function parada(u) {
-  const { acao, motivo } = acaoDasRodadas(u);
-  return acao === 'parar-limite' || acao === 'parar-sem-convergencia' ? naUnidade('decidir', u, `a decisão da pessoa sobre a parada do laço: ${motivo}`) : null;
-}
-
-function parteAberta(u) {
-  if (!u.ultima) return null;
-  const comDefeito = defeituosa(u).map((d) => d.parte);
-  const entregues = new Set((u.ultima.partes ?? []).map((p) => p.nome));
-  /* a ordem é a do PLANO; o defeito num nome que o PLANO não tem vem por último */
-  for (const parte of [...u.ordem, ...comDefeito]) {
-    const quantos = comDefeito.filter((p) => p === parte).length;
-    if (quantos) return naUnidade('modelar-parte', u, `a correção de ${quantos} defeito(s) que a rodada ${u.ultima.numero} aponta na parte`, parte);
-    if (!entregues.has(parte)) return naUnidade('modelar-parte', u, `a parte nas partes da rodada ${u.ultima.numero}, a última`, parte);
-  }
+function semJulgamento(u, f) {
+  if (semRodadaPorDecisao(u)) return null;
+  if (!u.ultima) return naUnidade('criticar', u, 'a primeira rodada da receita, com o veredito do crítico');
+  if (!u.igualADaRodada) return naUnidade('criticar', u, `a rodada da receita de hoje: ela mudou desde a rodada ${u.ultima.numero}, a última gravada`);
+  if (u.ultima.medidas.passou && !u.ultima.veredito && !decisaoDaPessoa(u, f)) return naUnidade('criticar', u, `o veredito do crítico sobre a rodada ${u.ultima.numero}, que passou nas medidas`);
   return null;
 }
 
-function semDecisao(u, f) {
-  if (!fechou(u) || aceita(u, f) || u.decisoes.some((d) => d.rodada === u.ultima.numero)) return null;
-  const onde = u.instancias.length ? `npm run etapas -- procedural/pecas/${f.peca}/montagem.json --fixar ${u.instancias[0]} --por "<quem, data: palavras>"` : comandoDaDecisao(u.ref, u.ultima.numero);
-  return naUnidade('decidir', u, `a decisão da pessoa sobre a forma da rodada ${u.ultima.numero}, gravada por ${onde}`);
+/* As regras 9 e 10 só recebem a rodada da receita de hoje, porque a 8 vem antes. */
+function esperaDecisao(u, f) {
+  if (semRodadaPorDecisao(u)) return null;
+  const { numero } = u.ultima;
+  const comando = comandoDaDecisao(u.ref, numero);
+  const decisao = decisaoDaPessoa(u, f);
+  if (decisao) return decisao.efeito === 'pausa' ? naUnidade('decidir', u, `a pessoa retomar a peça, que ela pausou na rodada ${numero}; a decisão nova se grava por ${comando} --substituir`) : null;
+  if (ausentesDaRodada(u).length) return null;
+  if (fechou(u)) {
+    const daMontagem = u.instancias.length ? `npm run etapas -- procedural/pecas/${f.peca}/montagem.json --fixar ${u.instancias[0]} --por "<quem, data: palavras>" quando ela aceita, e, quando não, ` : '';
+    return naUnidade('decidir', u, `a decisão da pessoa sobre a forma da rodada ${numero}, gravada por ${daMontagem}${comando}`);
+  }
+  const { acao, motivo } = proximaAcao(u.rodadas, u.paradas);
+  return acao === 'parar-limite' || acao === 'parar-sem-convergencia' ? naUnidade('decidir', u, `a decisão da pessoa sobre a parada do laço (${motivo}), gravada por ${comando}`) : null;
+}
+
+function pedeCorrecao(u, f) {
+  if (semRodadaPorDecisao(u)) return null;
+  const { numero, medidas, veredito } = u.ultima;
+  const decisao = decisaoDaPessoa(u, f);
+  if (decisao && decisao.efeito !== 'muda') return null;
+  const defeitos = (veredito?.defeitos ?? []).map((d) => d.parte);
+  const ausentes = ausentesDaRodada(u);
+  const citadas = decisao?.partes ?? [...defeitos, ...ausentes];
+  /* a ordem é a do PLANO; o nome que o PLANO não tem vem por último */
+  const parte = [...u.ordem, ...citadas].find((p) => citadas.includes(p)) ?? null;
+  if (decisao) return naUnidade('modelar-parte', u, `a mudança que a pessoa pediu na rodada ${numero}: ${decisao.decisao}`, parte);
+  if (defeitos.includes(parte)) return naUnidade('modelar-parte', u, `a correção de ${defeitos.filter((p) => p === parte).length} defeito(s) que a rodada ${numero} aponta na parte`, parte);
+  if (parte) return naUnidade('modelar-parte', u, `a parte nas partes da rodada ${numero}, a última`, parte);
+  return naUnidade('modelar-parte', u, medidas.passou ? `a nota mínima na rodada ${numero}: o crítico deu ${veredito.nota} e não apontou defeito` : `a medida que a rodada ${numero} reprovou`);
 }
 
 function semAceiteDeInstancia(f) {
@@ -235,18 +274,13 @@ function semArquivo(u) {
 
 /** As regras do mapa, na ordem: a posição na lista, a partir de 1, é o número da regra. */
 export const REGRAS = Object.freeze([
-  contradicao, semPlano, semAceite, semPrancha, escolhaEmAberto,
-  /* 6 a 10, por parte */ ajusteSolto, semJulgamento, parada, parteAberta, semDecisao,
+  contradicao, alinhamentoIncompleto, semAceite, semPrancha, escolhaEmAberto,
+  /* 6 a 10, por parte */ ajusteSolto, parteSemPasso, semJulgamento, esperaDecisao, pedeCorrecao,
   semAceiteDeInstancia, porUnidade(semArquivo), () => naPeca('fechada', 'nada; uma decisão nova da pessoa reabre a peça'),
 ]);
 const DA_PARTE = Object.freeze({ de: 6, ate: 10 });
 
-function semRegra(u) {
-  return u.ultima && !fechou(u) && !u.declaracao?.valida
-    ? naUnidade('situacao-irregular', u, `uma regra do mapa para a rodada ${u.ultima.numero}, que não fechou e não aponta defeito: ${acaoDasRodadas(u).motivo}`) : null;
-}
-
-/** O lugar pelos fatos já lidos: `{ peca, lugar, regra, foco, parte, falta }`, com `regra` nula no fato que o mapa não cobre. */
+/** O lugar pelos fatos já lidos: `{ peca, lugar, regra, foco, parte, falta }`. */
 export function lugarDosFatos(f) {
   const resposta = (regra, r) => ({ peca: f.peca, lugar: r.lugar, regra, foco: r.foco ?? f.peca, parte: r.parte ?? null, falta: r.falta });
   const primeira = (de, ate, ...args) => {
@@ -259,8 +293,6 @@ export function lugarDosFatos(f) {
   for (const u of f.unidades) {
     const daParte = primeira(DA_PARTE.de, DA_PARTE.ate, u, f);
     if (daParte) return daParte;
-    const irregular = semRegra(u);
-    if (irregular) return resposta(null, irregular);
   }
   return primeira(DA_PARTE.ate + 1, REGRAS.length, f);
 }
@@ -269,21 +301,36 @@ export function lugarDosFatos(f) {
 
 const lista = (itens) => itens.map((i) => `- ${i}`).join('\n');
 
+/* As receitas de que as janelas falam: a do foco ou, com o foco no objeto inteiro, todas as dele. */
+const unidadesDoFoco = (f, lugar) => { const u = f.unidades.find((x) => x.ref === lugar.foco); return u ? [u] : f.unidades; };
+
+function imagensSemPapel(f) {
+  const nomes = ehPasta(f.pastaDasReferencias) ? readdirSync(f.pastaDasReferencias).sort() : [];
+  return nomes.filter((n) => /\.(png|jpe?g|webp)$/i.test(n) && !/prancha/i.test(n) && !Object.hasOwn(f.papeis, n.replace(/\.\w+$/, '')));
+}
+
 /** O estado do foco, sempre as mesmas linhas na mesma ordem. */
 export function estadoDoFoco(f, lugar) {
   const linhas = [`peça: \`${f.peca}\`; foco: \`${lugar.foco}\`${lugar.parte ? `, parte \`${lugar.parte}\`` : ''}`];
   if (!f.existe) return lista([...linhas, `pasta: \`procedural/pecas/${f.peca}/\` não existe`]);
-  const u = f.unidades.find((x) => x.ref === lugar.foco) ?? f.unidades[0];
-  linhas.push(`receita: ${u?.receita ? `\`${relative(f.raiz, u.receita).split(sep).join('/')}\`` : 'falta'}`);
-  linhas.push(`PLANO: ${u?.plano ? `completo, com ${u.ordem.length} parte(s)` : u?.defeito ?? 'falta'}`);
-  if (u?.plano) {
+  if (f.montagem) linhas.push(`peças do objeto, na ordem de montagem: ${cita(f.unidades.map((u) => u.ref)) || 'nenhuma'}`);
+  const unidades = unidadesDoFoco(f, lugar);
+  if (!unidades.length) linhas.push(f.pecasEmPartes ? '`montagem.json`: falta' : 'receita: falta');
+  for (const u of unidades) {
+    const de = unidades.length > 1 ? ` de \`${u.ref}\`` : '';
+    linhas.push(`receita${de}: ${u.receita ? `\`${relative(f.raiz, u.receita).split(sep).join('/')}\`` : 'falta'}`);
+    if (!u.receita) continue;
+    linhas.push(`PLANO${de}: ${u.plano ? `completo, com ${u.ordem.length} parte(s)` : u.defeito}`);
+    if (!u.plano) continue;
     const semTecnicas = u.ordem.filter((nome) => !u.plano.partes.find((p) => p.nome === nome).tecnicas);
-    linhas.push(`partes sem o campo \`tecnicas\`: ${semTecnicas.length ? semTecnicas.map((n) => `\`${n}\``).join(', ') : 'nenhuma'}`);
+    linhas.push(`partes sem o campo \`tecnicas\`${de}: ${cita(semTecnicas) || 'nenhuma'}`, `contatos declarados${de}: ${u.contatos}`);
   }
   const a = f.alinhamento;
   linhas.push(`\`ALINHAMENTO.md\`: ${!existsSync(join(f.pasta, 'ALINHAMENTO.md')) ? 'não existe' : a.feito ? 'com as medidas e as partes' : `falta ${a.falta.join(' e ')}`}`);
   linhas.push(`aceite da pessoa: ${a.aceite ? 'gravado' : 'falta'}`);
   linhas.push(`referências: ${f.referencias.imagens} imagem(ns), ${f.referencias.contornos} contorno(s), ${f.referencias.pranchas} arquivo(s) de prancha`);
+  const semPapel = imagensSemPapel(f);
+  if (semPapel.length) linhas.push(`imagens sem papel em \`papeis.json\`: ${cita(semPapel)}`);
   const abertas = a.aceite ? [] : a.decisoes ?? [];
   linhas.push(`escolhas que dependem da pessoa: ${abertas.length || 'nenhuma escrita'}`);
   return lista([...linhas, ...abertas.map((d, i) => `escolha ${i + 1}: ${d}`)]);
@@ -291,15 +338,18 @@ export function estadoDoFoco(f, lugar) {
 
 /** As decisões da pessoa que valem para o foco, nas palavras gravadas; a substituída não entra. */
 export function decisoesEmVigor(f, lugar) {
-  const u = f.unidades.find((x) => x.ref === lugar.foco) ?? f.unidades[0];
   const decisoes = [];
   if (f.alinhamento?.aceite) decisoes.push(`aceite do alinhamento: ${f.alinhamento.aceite.texto}`);
-  for (const d of u?.decisoes ?? []) decisoes.push(`rodada ${d.rodada}: ${d.decisao}`);
-  if (u?.paradas?.por) decisoes.push(`limite do laço: ${u.paradas.por}`);
-  if (u?.declaracao?.valida) decisoes.push(`receita sem rodada: ${u.declaracao.por}`);
-  for (const i of u?.instancias ?? []) {
-    const a = f.aceites.get(i);
-    if (a) decisoes.push(`aceite da instância ${i}: ${[a.por, a.observacao].filter(Boolean).join('; ')}`);
+  const unidades = unidadesDoFoco(f, lugar).filter((u) => u.receita);
+  for (const u of unidades) {
+    const de = unidades.length > 1 ? ` de \`${u.ref}\`` : '';
+    for (const d of u.decisoes) decisoes.push(`rodada ${d.rodada}${de}, ${d.efeito}${d.partes ? ` em ${cita(d.partes)}` : ''}: ${d.decisao}`);
+    if (u.paradas.por) decisoes.push(`limite do laço${de}: ${u.paradas.por}`);
+    if (u.declaracao?.valida) decisoes.push(`receita sem rodada${de}: ${u.declaracao.por}`);
+    for (const i of u.instancias) {
+      const a = f.aceites.get(i);
+      if (a) decisoes.push(`aceite da instância ${i}: ${[a.por, a.observacao].filter(Boolean).join('; ')}`);
+    }
   }
   return lista(decisoes.length ? decisoes : ['nenhuma decisão da pessoa gravada para este foco']);
 }
@@ -308,25 +358,39 @@ export function decisoesEmVigor(f, lugar) {
 
 /** A primeira linha: o lugar, a regra, o foco e o fato que falta. */
 export function linhaDoLugar(l) {
-  return `lugar: ${l.lugar} (${l.regra === null ? 'sem regra no mapa' : `regra ${l.regra}`}); foco: ${l.foco}${l.parte ? `, parte ${l.parte}` : ''}; falta: ${l.falta}`;
+  return `lugar: ${l.lugar} (regra ${l.regra}); foco: ${l.foco}${l.parte ? `, parte ${l.parte}` : ''}; falta: ${l.falta}`;
+}
+
+/* Os nomes de peça parecidos com o digitado: a até três letras de distância, ou um contido no outro; no máximo cinco, os mais próximos antes. */
+function nomesParecidos(peca, raiz) {
+  const acervo = join(raiz, 'procedural/pecas');
+  return (ehPasta(acervo) ? readdirSync(acervo) : []).filter((n) => ehPasta(join(acervo, n))).map((nome) => ({ nome, d: distanciaDeEdicao(peca, nome) }))
+    .filter(({ nome, d }) => d <= Math.min(3, Math.floor(peca.length / 3)) || nome.includes(peca) || peca.includes(nome))
+    .sort((a, b) => a.d - b.d || (a.nome < b.nome ? -1 : 1)).slice(0, 5).map((x) => x.nome);
 }
 
 /** O lugar da peça com a ficha: `{ formato, versao, peca, papel, lugar, regra, foco, parte, falta, roteiro, ficha }`, com `ficha` nula quando não há. */
-export async function lugarDaPeca(peca, { raiz = REPO, papel = 'quem-conduz' } = {}) {
+export async function lugarDaPeca(peca, { raiz = REPO, papel = 'quem-conduz', nova = false } = {}) {
   if (!PAPEIS.includes(papel)) throw new Error(`--papel recebeu '${papel}'; esperado um de: ${PAPEIS.join(', ')}.`);
   const fatos = await lerFatos(peca, { raiz });
+  if (!fatos.existe && !nova) {
+    const parecidos = nomesParecidos(peca, raiz);
+    throw new Error(`não há peça \`${peca}\`; ${parecidos.length ? `as de nome parecido são ${parecidos.join(', ')}` : 'nenhuma tem nome parecido'}. Para começar uma peça nova: \`npm run lugar -- ${peca} --nova\`.`);
+  }
+  if (fatos.existe && nova) throw new Error(`a peça \`${peca}\` já existe, e --nova é para o nome que ainda não tem pasta. Para saber onde ela está: \`npm run lugar -- ${peca}\`.`);
   const lugar = lugarDosFatos(fatos);
   const daEtapa = FICHAS[lugar.lugar];
   let ficha = null;
   let semFicha = null;
   const roteiro = ROTEIRO_DO_LUGAR[lugar.lugar];
   if (!daEtapa) semFicha = `a ficha de ${lugar.lugar} ainda não existe; o comando de hoje que serve é npm run comecar -- ${roteiro}`;
-  else if (!daEtapa.papeis.includes(papel)) semFicha = `a etapa ${lugar.lugar} não serve o papel ${papel}; a ficha dela é de ${daEtapa.papeis.join(', ')}`;
+  else if (!daEtapa.papeis.includes(papel)) semFicha = `a etapa ${lugar.lugar} não serve o papel ${papel}; a ficha dela é de ${daEtapa.papeis.join(', ')}. O agente despachado para propor o alinhamento a pede com npm run lugar -- ${peca}${nova ? ' --nova' : ''} --papel=quem-conduz e segue a seção "Sem a pessoa na rodada"`;
   else {
     const arquivo = `${PASTA_DAS_FICHAS}/${FICHA_DA_REGRA[lugar.regra] ?? daEtapa.arquivo}`;
     /* a função no lugar do texto: `$&` nas palavras da pessoa não é padrão de troca */
     const texto = readFileSync(join(REPO, arquivo), 'utf8')
-      .replace(JANELAS.estado, () => estadoDoFoco(fatos, lugar)).replace(JANELAS.decisoes, () => decisoesEmVigor(fatos, lugar));
+      .replace(JANELAS.estado, () => estadoDoFoco(fatos, lugar)).replace(JANELAS.decisoes, () => decisoesEmVigor(fatos, lugar))
+      .replaceAll(JANELAS.peca, peca).replaceAll(JANELAS.foco, lugar.foco);
     ficha = { arquivo, texto };
   }
   return { formato: 'modelar.lugar', versao: 1, papel, ...lugar, roteiro, ficha, semFicha };
@@ -334,11 +398,12 @@ export async function lugarDaPeca(peca, { raiz = REPO, papel = 'quem-conduz' } =
 
 export const emTexto = (l) => (l.ficha ? `${linhaDoLugar(l)}\n\n${l.ficha.texto.trimEnd()}` : `${linhaDoLugar(l)}\n${l.semFicha}`);
 
-const AJUDA = `npm run lugar -- <peça> [--papel=<papel>] [--json]   (node tools/cerebro/lugar.mjs)
+const AJUDA = `npm run lugar -- <peça> [--nova] [--papel=<papel>] [--json]   (node tools/cerebro/lugar.mjs)
 Diz em que lugar do mapa do Cérebro a peça está e entrega a ficha dele. A primeira linha traz o lugar, a regra que casou, o foco e o
 fato que falta. Só lê os fatos gravados na pasta da peça; não mede nem grava.
 
   <peça>     o nome da pasta em procedural/pecas/ (garrafa-de-vidro); a parte se lê pela peça dela
+  --nova     a peça ainda não tem pasta: responde o lugar onde ela começa; sem isto, o nome sem pasta é recusado
   --papel    quem recebe a ficha: ${PAPEIS.join(', ')} (padrão quem-conduz)
   --json     a mesma resposta em JSON
   --ajuda    este texto`;
@@ -346,10 +411,10 @@ fato que falta. Só lê os fatos gravados na pasta da peça; não mede nem grava
 /** A linha de comando: devolve `{ codigo, texto }` sem sair do processo. */
 export async function rodar(argv, { raiz = REPO } = {}) {
   try {
-    const lido = lerArgumentos(argv, { opcoes: ['papel'], bandeiras: ['json', 'ajuda'], posicional: { nome: 'a peça', obrigatorio: false } });
+    const lido = lerArgumentos(argv, { opcoes: ['papel'], bandeiras: ['json', 'nova', 'ajuda'], posicional: { nome: 'a peça', obrigatorio: false } });
     if (lido.bandeira('ajuda')) return { codigo: 0, texto: AJUDA };
     if (!lido.posicional) return { codigo: 2, texto: `lugar: diga a peça.\n${AJUDA}` };
-    const l = await lugarDaPeca(lido.posicional, { raiz, papel: lido.opcao('papel', 'quem-conduz') });
+    const l = await lugarDaPeca(lido.posicional, { raiz, papel: lido.opcao('papel', 'quem-conduz'), nova: lido.bandeira('nova') });
     return { codigo: 0, texto: lido.bandeira('json') ? JSON.stringify(l, null, 2) : emTexto(l) };
   } catch (erro) { return { codigo: 2, texto: `lugar: ${erro.message}` }; }
 }

@@ -141,6 +141,7 @@
     "comecar": "node tools/modelar/comecar.mjs",
     "lugar": "node tools/cerebro/lugar.mjs",
     "abrir": "node tools/cerebro/abrir.mjs",
+    "alinhamento": "node tools/cerebro/alinhamento.mjs",
     "capacidade": "node tools/modelar/capacidade.mjs",
     "medir:transcricao": "node tools/modelar/medir-transcricao.mjs",
     "uso": "node tools/modelar/uso.mjs",

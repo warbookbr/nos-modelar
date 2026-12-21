@@ -45,32 +45,40 @@ A técnica de cada parte é escolhida no alinhamento e gravada no `PLANO`, no ca
 
 ## A regra do lugar
 
-O lugar se lê só de arquivos da pasta da peça, sem executar a receita, nesta ordem, valendo a primeira regra que casa. A conversa não entra na leitura. O aceite do alinhamento é a seção "Aceite" do `ALINHAMENTO.md`, como o `fluxo:objeto` já o lê. A decisão da pessoa sobre a forma fica em `rodadas/decisoes-da-pessoa.json`, ou, na montagem, nos aceites por instância de `montagem.etapas.json`.
+O lugar se lê só de arquivos da pasta da peça, nesta ordem, valendo a primeira regra que casa. A receita é aberta para ler o `PLANO` e a lista de passos, sem executar os passos. A conversa não entra na leitura. O aceite do alinhamento é a seção "Aceite" do `ALINHAMENTO.md`, que `npm run alinhamento` grava. "Decisão" é a gravada para a última rodada em `rodadas/decisoes-da-pessoa.json`, com o efeito `aceita`, `muda` ou `pausa`; sem ela, o aceite vigente da instância em `montagem.etapas.json` vale como `aceita`.
 
-1. Contradição entre fatos (rodada sem aceite, montagem que cita parte sem receita, `sem-rodada.json` com um hash que não é o da receita): `situacao-irregular`, com o fato que falta.
-2. Sem pasta da peça, sem `receita.js` ou sem `PLANO`: `alinhar`.
-3. `PLANO` pronto sem o aceite: `alinhar`, com a ficha que pede só o aceite.
-4. Referência de papel `principal` em `referencias/papeis.json` sem a prancha gravada: `referencia`.
-5. Esboço com `emAberto: true` e sem `escolha` gravada: `escolher-forma`.
-6. Ajuste em `rodadas/ajustes/` sem a marca do hash da receita que o absorveu: `absorver-ajuste`.
-7. Sem rodada, ou com a receita mudada desde a última rodada (o hash da receita contra o da rodada e o de `sem-rodada.json`): `criticar`.
-8. Rodada parada no limite, sem convergência ou pausada pela pessoa: `decidir`.
-9. A última rodada aponta defeito numa parte, ou uma parte do `PLANO` não está nas partes da última rodada: `modelar-parte`, com o foco nessa parte, na ordem do `PLANO`.
-10. A última rodada fechou e a forma não tem a decisão da pessoa gravada: `decidir`.
-11. A peça tem `montagem.json` e alguma instância citada não tem o aceite da forma atual, como `npm run etapas -- <montagem> --auditar` confere: `montar`.
+O nome sem pasta não é lugar: a ferramenta o recusa e lista os nomes parecidos, e com `--nova` responde pela regra 2.
+
+1. Há rodada gravada sem o aceite do alinhamento, ou `sem-rodada.json` malformado: `situacao-irregular`, com o fato que falta.
+2. Falta a receita, a receita de uma peça que a montagem cita, o `montagem.json` numa pasta com `partes/`, ou o `PLANO` completo; ou, enquanto não há aceite, falta `tecnicas` em alguma parte, a tabela de medidas ou a lista de partes do `ALINHAMENTO.md`: `alinhar`, com a ficha inteira e o foco na primeira peça em que falta.
+3. Nada disso falta e o aceite da pessoa não está gravado: `alinhar`, com a ficha que pede só o aceite.
+4. Uma referência de papel `principal` em `referencias/papeis.json` não tem a prancha gravada: `referencia`.
+5. Um esboço tem `emAberto: true` e não tem `escolha`: `escolher-forma`.
+6. Um ajuste em `rodadas/ajustes/` não tem em `absorvidoPor` o hash da receita que o absorveu: `absorver-ajuste`.
+7. Uma parte do `PLANO` não tem na receita um passo que lhe dê o nome (`parte`, ou `divisaoPorContorno` na região de uma chapa): `modelar-parte`, com o foco na primeira delas, na ordem do `PLANO`.
+8. Não há `sem-rodada.json` válido para a receita de hoje, e não há rodada, ou a receita mudou desde a última, ou a última passou nas medidas e não tem veredito nem decisão: `criticar`.
+9. A última rodada é da receita de hoje e a decisão sobre ela é `pausa`; ou não há decisão, todas as partes do `PLANO` estão na rodada, e ela fechou ou o laço parou no limite ou sem convergência: `decidir`.
+10. A última rodada é da receita de hoje e a decisão sobre ela é `muda`; ou não há decisão e nenhum caso da regra 9 vale (medida reprovada, parte ausente, defeito ou nota abaixo da mínima): `modelar-parte`, com o foco na primeira parte citada pela decisão ou pela rodada, na ordem do `PLANO`, ou na peça inteira quando nenhuma é citada.
+11. A peça tem `montagem.json` e alguma instância não tem aceite vigente: `montar`.
 12. O `PLANO` declara `destino` (formato e caminho do arquivo) e o arquivo não existe: `exportar`. Sem `destino`, a etapa é pulada.
-13. Nenhuma das anteriores: `fechada`.
+13. Nenhuma das anteriores: `fechada`. Uma decisão `muda` sobre a última rodada reabre a peça pela regra 10.
 
-Na pasta de peça feita de partes (`montagem.json` e `partes/`), o alinhamento e as referências se leem na raiz, e as regras 3 a 10 se aplicam a cada parte que a montagem cita, na ordem das `etapas` do `montagem.json`. O primeiro lugar que não for `fechada` é o lugar da peça, com o foco naquela parte; só com todas fechadas a regra 11 se aplica. A parte que a montagem não cita fica de fora.
+Com `sem-rodada.json` válido para a receita de hoje, as regras 9 e 10 não se aplicam, porque a pessoa já decidiu que ela segue sem rodada. A declaração de uma receita anterior não é irregular: a peça cai na regra 8.
+
+As regras 5 e 12 só passam a casar quando `emAberto` e `destino` existirem no formato do esboço e no do `PLANO`, na fatia 4 do plano. Até lá, a escolha de forma se resolve em `alinhar`, antes do aceite.
+
+A mudança do `PLANO` depois do aceite não o invalida: a ficha manda perguntar de novo à pessoa. A receita que mudou só no texto volta a `criticar`, e a saída, se a pessoa quiser, é o `sem-rodada.json`.
+
+Na pasta de peça feita de partes (`montagem.json` e `partes/`), o alinhamento e as referências se leem na raiz, e as regras 6 a 10 se aplicam a cada peça que a montagem cita, na ordem das `etapas` do `montagem.json`. O primeiro lugar que não for `fechada` é o lugar do objeto, com o foco naquela peça; só com todas fechadas a regra 11 se aplica. A peça que a montagem não cita fica de fora.
 
 A etapa de rascunho do `fluxo:objeto` entra em `escolher-forma`: o esboço é uma das formas de mostrar opções.
 
 ## A ferramenta do lugar
 
-`npm run lugar -- <peça>` lê só arquivos e responde em uma linha com o lugar, o número da regra que casou, a parte em foco e o fato que falta, com `--json` para montar a ficha. Ela reaproveita as leituras de `tools/modelar/fluxo-do-objeto.mjs` e `tools/modelar/leitura-das-rodadas.mjs`, e um teste fixa o lugar de quatro peças: o carro de base em `decidir`, a garrafa de vidro em `alinhar` pelo aceite, o braço robótico na primeira parte aberta da montagem e a roda esportiva em `decidir`.
+`npm run lugar -- <peça>` lê só arquivos e responde em uma linha com o lugar, o número da regra que casou, a parte em foco e o fato que falta, com `--json` para montar a ficha. Ela reaproveita as leituras de `tools/modelar/fluxo-do-objeto.mjs` e `tools/modelar/leitura-das-rodadas.mjs`. Um teste prova cada regra numa peça montada para ela e confere que toda peça do acervo recebe um lugar deste mapa.
 
-Depois da linha vem a ficha do lugar, quando já escrita. A de `alinhar` tem duas versões, a [inteira](etapas/alinhar.md) e a que [pede só o aceite](etapas/alinhar-aceite.md), da regra 3. O que a ficha cita sem trazer se pede por `npm run abrir -- <nome>`. A lista de técnicas que o `PLANO` aceita mora em `src/autoria/tecnicas-de-parte.js`, e o mesmo teste a confere contra a tabela acima.
+Depois da linha vem a ficha do lugar, quando já escrita. A de `alinhar` tem duas versões, a [inteira](etapas/alinhar.md) e a que [pede só o aceite](etapas/alinhar-aceite.md), da regra 3. O que a ficha cita sem trazer se pede por `npm run abrir -- <nome>`, inclusive o [exemplo de alinhamento](exemplo-de-alinhamento.md). A lista de técnicas que o `PLANO` aceita mora em `src/autoria/tecnicas-de-parte.js`, e o mesmo teste a confere contra a tabela acima.
 
 ## A reflexão deste nó
 
-O mapa passou pela reflexão crítica em 2026-12-21, aplicado às quatro peças acima por quem não o escreveu. Os achados e o que se fez com cada um estão no [banco de provas](../banco-de-provas/cerebro-por-etapa-2026-12-21/README.md).
+O mapa passou pela reflexão crítica em 2026-12-21, aplicado ao carro de base, à garrafa de vidro, ao braço robótico e à roda esportiva por quem não o escreveu. Os achados e o que se fez com cada um estão no [banco de provas](../banco-de-provas/cerebro-por-etapa-2026-12-21/README.md).

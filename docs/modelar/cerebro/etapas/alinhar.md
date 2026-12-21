@@ -14,15 +14,15 @@ Aqui a pessoa e quem conduz combinam o objeto, e o combinado fica escrito no `PL
 
 Escreva cada resposta no arquivo na hora em que ela é dada. Faça uma pergunta por vez e, diante de resposta vaga, ofereça duas opções concretas. Pule o que o estado acima mostra pronto.
 
-1. Crie a pasta com `npm run receita:esqueleto`, se a receita falta. Ela nasce com o `PLANO` vazio, que é recusado até estar completo.
-2. Pergunte onde o objeto termina, como funciona e em que ordem se monta. Para cada parte, pergunte em qual anterior ela encosta, por qual superfície e com que folga. No mecanismo, pergunte também o curso de cada movimento e o eixo de cada junta em relação ao da junta anterior.
-3. Se há imagem, abra-a, diga o que vê corpo por corpo e peça a correção. Todo corpo que se distingue vira parte, e o que ficar de fora fica por decisão escrita da pessoa. Confira a orientação de cada ponta na imagem. Imagem gerada por IA dá o caráter da forma e nunca a medida.
-4. Fixe a escala: uma medida real em milímetros, da qual as outras saem. Quando duas vistas divergem em mais de 5% na mesma proporção, leve a divergência à pessoa com a sua recomendação.
-5. Pergunte o grau de realismo em duas opções: silhueta com volumes simples, ou todos os corpos com a aresta trabalhada.
-6. Combine a forma de cada parte e escolha a técnica dela pela lista abaixo. Escolha de forma se mostra em imagem, lado a lado.
-7. Rode as perguntas do alinhamento e escreva a resposta de cada uma no `PLANO`.
+1. Crie a pasta com `npm run receita:esqueleto`, se ela falta. O `PLANO` nasce vazio e é recusado até estar completo.
+2. Pergunte onde o objeto termina, como funciona e em que ordem se monta. Para cada parte, pergunte em qual anterior ela encosta, por qual superfície e com que folga. No mecanismo, pergunte também o curso de cada movimento, o eixo de cada junta em relação ao da junta anterior e o que não pode se tocar em nenhuma posição. Confira cada eixo contra o movimento que a junta deve fazer, e não só contra a imagem.
+3. Com os nomes das partes escritos no `PLANO`, rode as perguntas do alinhamento. A resposta de cada uma vai para o `PLANO`.
+4. Se há imagem, abra-a, diga o que vê corpo por corpo e peça a correção. Todo corpo que se distingue vira parte, e o que ficar de fora fica por decisão escrita da pessoa. Confira a orientação de cada ponta na imagem. Imagem gerada por IA dá o caráter da forma e nunca a medida. Sem imagem, escreva em `referencias/alvo.md` a descrição que a pessoa deu, com o que o objeto faz e as medidas ditas, e cite esse arquivo em `referencias`.
+5. Fixe a escala: uma medida real em milímetros, da qual as outras saem. Quando duas vistas divergem em mais de 5% na mesma proporção, leve a divergência à pessoa com a sua recomendação.
+6. Pergunte o grau de realismo em duas opções: silhueta com volumes simples, ou todos os corpos com a aresta trabalhada.
+7. Combine a forma de cada parte e escolha a técnica dela pela lista abaixo. A escolha de forma se mostra em imagem, lado a lado, e se resolve aqui, antes do aceite.
 8. Liste os pares que se tocam em `contatos`, os que não podem se tocar em `separados`, e o que faria a pessoa reprovar o objeto em `criteriosDeReprovacao`, cada critério numa frase que se possa verificar olhando ou medindo.
-9. Confira com a guarda do acervo, leia para a pessoa o que ficou escrito e pergunte se é isso. A resposta dela é o aceite.
+9. Confira com a guarda do acervo, leia para a pessoa o que ficou escrito e pergunte se é isso. Grave a resposta que aprova com `npm run alinhamento`; a que pede mudança corrige o `PLANO`, e você pergunta de novo.
 
 ### A técnica de cada parte
 
@@ -55,17 +55,20 @@ export const PLANO = {
 };
 ```
 
-O nome da parte é o mesmo que o passo `parte` da receita vai usar: letras e dígitos, sem espaço. Os caminhos de `referencias` são relativos à pasta da peça. `contatos` e `separados` ficam na receita, fora do `PLANO`: `contatos: [{ par: ['base', 'coluna'], motivo: 'a coluna assenta na face de cima da base' }]` e `separados: [{ par: ['roda', 'garfo'], folgaMinima: 0.003, motivo: 'a roda gira livre' }]`, com a folga em metros. Declare `familia` quando o objeto é assento, veículo ou móvel de caixa, `familiaProcedural` quando ele nasce de uma família, e `lataria` quando tem chapa de superfície livre.
+O nome da parte é o que o passo da receita vai usar: letras e dígitos, sem espaço. Os caminhos de `referencias` são relativos à pasta da receita. `contatos` e `separados` ficam na receita, fora do `PLANO`: `contatos: [{ par: ['base', 'coluna'], motivo: 'a coluna assenta na face de cima da base' }]` e `separados: [{ par: ['roda', 'garfo'], folgaMinima: 0.003, motivo: 'a roda gira livre' }]`, com a folga em metros. Declare `familia` quando o objeto é assento, veículo ou móvel de caixa, `familiaProcedural` quando ele nasce de uma família, e `lataria` quando tem chapa de superfície livre. O campo opcional `medidas` liga uma medida combinada ao número da `TABELA` que a produz.
 
 ### O ALINHAMENTO.md
 
-Ele precisa de três seções, que as ferramentas leem pelo título: `## Medidas`, com uma tabela que diz a fonte de cada medida; `## Partes`, com uma lista numerada na ordem de montagem; e `## Aceite`.
+As ferramentas leem as seções pelo título:
 
-A linha do aceite é `- alinhamento: aceito pela pessoa em AAAA-MM-DD, "as palavras dela"`. Se a pessoa delegar, a linha é `- delegação: pela pessoa em AAAA-MM-DD, "as palavras dela"`.
+- `## Medidas`: a linha do grau de realismo e a tabela que diz a fonte de cada medida.
+- `## Partes`: a lista numerada na ordem de montagem.
+- `## Juntas`, no mecanismo: a tabela com a junta, as peças, o eixo em relação à junta anterior, o curso, a folga e o que não pode se tocar em nenhuma posição.
+- `## Aceite`: quem escreve é `npm run alinhamento`.
 
-### O objeto de várias partes
+### O objeto de várias peças
 
-Cada peça do objeto tem a sua receita com `PLANO`, em `partes/<peça>/receita.js`, com o nome da pasta em minúsculas e hífen. O `ALINHAMENTO.md` e as referências ficam na raiz, e o `montagem.json` cita as peças na ordem de montagem, no campo `etapas`. A peça citada sem receita deixa o objeto em situação irregular: crie as receitas antes de citá-las.
+`npm run receita:esqueleto` com `--pecas` cria a receita de cada peça em `partes/<peça>/receita.js`, o `montagem.json` com a ordem de montagem e o `ALINHAMENTO.md`, que fica na raiz com as referências. Cada peça tem o seu `PLANO` e cita a referência como `../../referencias/alvo.md`. O que liga uma peça a outra vai em `## Juntas`, porque `contatos` e `separados` são de dentro de uma receita.
 
 ### Sem a pessoa na rodada
 
@@ -73,25 +76,28 @@ O agente despachado não faz perguntas nem escreve o aceite. Ele põe cada escol
 
 ## As ferramentas daqui
 
-- Criar a peça: `npm run receita:esqueleto -- garrafa-de-vidro --escala="altura total:160" --partes=garrafa`
-- Imprimir as perguntas do alinhamento: `node tools/modelar/perguntas-do-alinhamento.mjs garrafa-de-vidro`. Antes de a receita existir, `node tools/modelar/perguntas-do-alinhamento.mjs --familia veiculo`; as famílias são `assento`, `veiculo` e `movel-de-caixa`.
-- Conferir o `PLANO`: `npm run guarda:acervo -- garrafa-de-vidro`. A peça ainda sem geometria passa como esperando a etapa.
-- Saber onde a peça está: `npm run lugar -- garrafa-de-vidro`
+- Criar uma peça só: `npm run receita:esqueleto -- {{peca}} --escala="altura total:160" --partes=corpo,alca`
+- Criar um objeto de várias peças: `npm run receita:esqueleto -- {{peca}} --escala="altura total:450" --pecas=base,braco,cupula`
+- Imprimir as perguntas do alinhamento: `node tools/modelar/perguntas-do-alinhamento.mjs {{foco}}`
+- Conferir o `PLANO`: `npm run guarda:acervo -- {{peca}}`. A peça ainda sem geometria passa como esperando a etapa.
+- Gravar o aceite: `npm run alinhamento -- {{peca}} --aceite "<quem>, <AAAA-MM-DD>: <palavras>"`, ou `--delegacao` quando a pessoa deixa a escolha com você.
+- Saber onde a peça está: `npm run lugar -- {{peca}}`
 
 ## O que se pode gravar
 
-Tudo dentro de `procedural/pecas/<peça>/`:
+Tudo dentro de `procedural/pecas/{{peca}}/`:
 
-- `receita.js`: o `PLANO`, `contatos`, `separados` e a origem em `TOPO`. Os `PASSOS` ficam vazios.
+- `receita.js`, ou `partes/<peça>/receita.js` e `montagem.json` no objeto de várias peças: o `PLANO`, `contatos`, `separados` e a origem em `TOPO`. Os `PASSOS` ficam vazios.
 - `ALINHAMENTO.md`.
+- `referencias/alvo.md`, e `referencias/<nome>.esboco.json` com as opções de forma.
 - `referencias/`: as imagens sem marca, logotipo ou nome de fabricante. A imagem com marca e a prancha de terceiro ficam em `referencias/locais/`, que não é versionada.
 - `referencias/papeis.json`, quando há imagem: `{ "imagens": { "lateral": { "papel": "principal" }, "frente": { "papel": "apoio", "motivo": "mostra a grade" } } }`, com o nome da imagem sem a extensão. A principal é a que vai virar prancha.
 
-Não grave rodada nem julgue resultado aqui.
+Não grave rodada nem julgue resultado aqui. Quem conduziu o alinhamento não aprova o que sair dele.
 
 ## A saída
 
-A peça sai daqui quando o `PLANO` está completo e a linha do aceite está no `ALINHAMENTO.md`, com a data e as palavras da pessoa. Com os dois gravados, rode `npm run lugar` de novo: a primeira linha diz o lugar seguinte.
+A peça sai daqui quando o `PLANO` está completo e o aceite está gravado. O comando que grava o aceite já diz o lugar seguinte.
 
 ## O que existe e não veio
 
@@ -101,6 +107,6 @@ Peça pelo nome, com `npm run abrir -- <nome>`:
 - `referencia-da-parte`: quando uma parte aparece pequena, incompleta ou escondida na imagem.
 - `opcoes-de-forma`: quando a pessoa precisa escolher entre formas e é hora de mostrá-las lado a lado.
 - `familia-e-lataria`: quando o objeto é de uma família com critérios ou tem chapa de superfície livre.
-- `pasta-e-plano`: quando o objeto tem várias peças, um módulo comum a elas ou medidas a ligar à `TABELA`.
-- `exemplo-de-alinhamento`: quando for a primeira rodada que você conduz e quiser ver uma inteira respondida.
+- `pasta-e-plano`: quando as peças dividem um módulo comum ou há medidas a ligar à `TABELA`.
+- `exemplo-de-alinhamento`: quando quiser ver os arquivos preenchidos de um objeto com junta.
 - `mapa`: quando a peça parecer estar no lugar errado e for preciso ler as regras.

@@ -1,6 +1,6 @@
 # Alinhar: falta o aceite da pessoa
 
-O `PLANO` está completo. Aqui só se pede o aceite, e o lugar entrega a linha dele no `ALINHAMENTO.md`.
+O `PLANO` e o `ALINHAMENTO.md` estão completos. Aqui só se pede o aceite da pessoa.
 
 ## O estado do foco
 
@@ -12,17 +12,17 @@ O `PLANO` está completo. Aqui só se pede o aceite, e o lugar entrega a linha d
 
 ## Como fazer
 
-1. Leia o `PLANO` na receita e diga à pessoa, em texto corrido: o objeto e onde ele termina, a medida que dá a escala, a forma e a técnica de cada parte, o que se toca e o que faria reprovar.
-2. Se o estado acima lista escolhas que dependem da pessoa, leve uma por vez, com a sua recomendação.
-3. Pergunte se é isso. Se ela corrigir, escreva a correção no `PLANO` e pergunte de novo.
-4. Grave a resposta na seção `## Aceite` do `ALINHAMENTO.md` da pasta da peça, com as palavras dela: `- alinhamento: aceito pela pessoa em AAAA-MM-DD, "as palavras dela"`. Se ela delegar, a linha é `- delegação: pela pessoa em AAAA-MM-DD, "as palavras dela"`. Se o arquivo não existe, crie-o com `## Medidas` (uma tabela com a fonte de cada medida), `## Partes` (a lista numerada na ordem de montagem) e `## Aceite`.
+1. Leia o `PLANO` na receita e o `ALINHAMENTO.md`, e diga à pessoa, em texto corrido: o objeto e onde ele termina, a medida que dá a escala, a forma e a técnica de cada parte, o que se toca, as juntas e o que faria reprovar.
+2. Se o estado acima lista escolhas que dependem da pessoa, leve uma por vez, com a sua recomendação. Escreva a resposta no `PLANO` e tire o parágrafo dela do `ALINHAMENTO.md`.
+3. Pergunte se é isso. Só quando a resposta aprovar, grave-a pelo comando abaixo, com as palavras dela. O pedido de mudança não se grava como aceite: corrija o `PLANO` e pergunte de novo.
 
 O agente despachado não escreve o aceite, mesmo que o pedido diga que a pessoa vai concordar: ele devolve a pergunta a quem conduz.
 
 ## As ferramentas daqui
 
-- Conferir o `PLANO` depois de uma correção: `npm run guarda:acervo -- garrafa-de-vidro`
-- Saber onde a peça está: `npm run lugar -- garrafa-de-vidro`
+- Gravar o aceite: `npm run alinhamento -- {{peca}} --aceite "<quem>, <AAAA-MM-DD>: <palavras>"`, ou `--delegacao` quando a pessoa deixa a escolha com você.
+- Conferir o `PLANO` depois de uma correção: `npm run guarda:acervo -- {{peca}}`
+- Saber onde a peça está: `npm run lugar -- {{peca}}`
 
 ## O que se pode gravar
 
@@ -30,7 +30,7 @@ O `ALINHAMENTO.md` e, se a pessoa corrigir, o `PLANO` da receita. A geometria n�
 
 ## A saída
 
-A linha do aceite gravada, com a data e as palavras da pessoa. Depois dela, `npm run lugar` diz o lugar seguinte.
+O aceite gravado, com a data e as palavras da pessoa. O comando que o grava já diz o lugar seguinte.
 
 ## O que existe e não veio
 

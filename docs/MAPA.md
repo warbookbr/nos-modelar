@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2915 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2884 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -910,6 +910,7 @@
 ## docs/modelar/cerebro/
 
 - `README.md` — O mapa do Cérebro
+- `exemplo-de-alinhamento.md` — Exemplo: a caixa com tampa articulada
 
 ## docs/modelar/cerebro/etapas/
 
@@ -3782,8 +3783,10 @@
 ## tools/cerebro/
 
 - `abrir.mjs` — abrir.mjs — a porta única do Cérebro: o material que a ficha do lugar cita pelo nome em "O que existe e não veio".
+- `acervo-no-mapa.test.mjs` — Toda peça do acervo recebe um lugar do mapa do Cérebro, com número de regra. O teste não diz em que lugar cada uma está: a peça viva muda de lugar quando o t…
+- `alinhamento.mjs` — alinhamento.mjs — grava o aceite da pessoa ao alinhamento, ou a delegação dela, na seção "Aceite" do ALINHAMENTO.md.
 - `lugar.mjs` — lugar.mjs — em que lugar do mapa do Cérebro a peça está, e a ficha desse lugar.
-- `lugar.test.mjs` — A ferramenta do lugar: cada regra do mapa casa na fixture mínima dela e na ordem, as peças reais caem onde os fatos gravados dizem, a mesma pasta dá a mesma …
+- `lugar.test.mjs` — A ferramenta do lugar: cada regra do mapa casa na peça montada para ela e na ordem, os casos de fronteira caem num lugar só, a mesma pasta dá a mesma ficha, …
 
 ## tools/ci/
 
@@ -3905,103 +3908,6 @@
 
 - `gabinete-de-chapa.mjs` — gabinete-de-chapa.mjs — o gabinete de chapa da fatia 3 do plano de casca, chapa e gabinete, com os cantos abertos do alívio, como sai da dobradeira (sem a so…
 - `gabinete-de-chapa.test.mjs` — gabinete-de-chapa.test.mjs — o gabinete de chapa: a base e a tampa saem cada uma num pedaço só, e a tampa só encosta na base, com as abas por fora das da bas…
-
-## tools/fixtures/cerebro-lugar/procedural/pecas/partes-com-foco/
-
-- `ALINHAMENTO.md` — Peça de prova
-
-## tools/fixtures/cerebro-lugar/procedural/pecas/partes-com-foco/partes/avulsa/
-
-- `receita.js` — Fixture da regra do lugar (tools/cerebro/lugar.test.mjs): só o PLANO conta, e ler os passos é erro.
-
-## tools/fixtures/cerebro-lugar/procedural/pecas/partes-com-foco/partes/base/
-
-- `receita.js` — Fixture da regra do lugar (tools/cerebro/lugar.test.mjs): só o PLANO conta, e ler os passos é erro.
-
-## tools/fixtures/cerebro-lugar/procedural/pecas/partes-com-foco/partes/coluna/
-
-- `receita.js` — Fixture da regra do lugar (tools/cerebro/lugar.test.mjs): só o PLANO conta, e ler os passos é erro.
-
-## tools/fixtures/cerebro-lugar/procedural/pecas/regra-01/
-
-- `ALINHAMENTO.md` — Peça de prova
-- `receita.js` — Fixture da regra do lugar (tools/cerebro/lugar.test.mjs): só o PLANO conta, e ler os passos é erro.
-
-## tools/fixtures/cerebro-lugar/procedural/pecas/regra-02/
-
-- `ALINHAMENTO.md` — Peça de prova
-- `receita.js` — Fixture da regra do lugar (tools/cerebro/lugar.test.mjs): só o PLANO conta, e ler os passos é erro.
-
-## tools/fixtures/cerebro-lugar/procedural/pecas/regra-03/
-
-- `ALINHAMENTO.md` — Peça de prova
-- `receita.js` — Fixture da regra do lugar (tools/cerebro/lugar.test.mjs): só o PLANO conta, e ler os passos é erro.
-
-## tools/fixtures/cerebro-lugar/procedural/pecas/regra-04/
-
-- `ALINHAMENTO.md` — Peça de prova
-- `receita.js` — Fixture da regra do lugar (tools/cerebro/lugar.test.mjs): só o PLANO conta, e ler os passos é erro.
-
-## tools/fixtures/cerebro-lugar/procedural/pecas/regra-05/
-
-- `ALINHAMENTO.md` — Peça de prova
-- `receita.js` — Fixture da regra do lugar (tools/cerebro/lugar.test.mjs): só o PLANO conta, e ler os passos é erro.
-
-## tools/fixtures/cerebro-lugar/procedural/pecas/regra-06/
-
-- `ALINHAMENTO.md` — Peça de prova
-- `receita.js` — Fixture da regra do lugar (tools/cerebro/lugar.test.mjs): só o PLANO conta, e ler os passos é erro.
-
-## tools/fixtures/cerebro-lugar/procedural/pecas/regra-07/
-
-- `ALINHAMENTO.md` — Peça de prova
-- `receita.js` — Fixture da regra do lugar (tools/cerebro/lugar.test.mjs): só o PLANO conta, e ler os passos é erro.
-
-## tools/fixtures/cerebro-lugar/procedural/pecas/regra-08/
-
-- `ALINHAMENTO.md` — Peça de prova
-- `receita.js` — Fixture da regra do lugar (tools/cerebro/lugar.test.mjs): só o PLANO conta, e ler os passos é erro.
-
-## tools/fixtures/cerebro-lugar/procedural/pecas/regra-09/
-
-- `ALINHAMENTO.md` — Peça de prova
-- `receita.js` — Fixture da regra do lugar (tools/cerebro/lugar.test.mjs): só o PLANO conta, e ler os passos é erro.
-
-## tools/fixtures/cerebro-lugar/procedural/pecas/regra-10/
-
-- `ALINHAMENTO.md` — Peça de prova
-- `receita.js` — Fixture da regra do lugar (tools/cerebro/lugar.test.mjs): só o PLANO conta, e ler os passos é erro.
-
-## tools/fixtures/cerebro-lugar/procedural/pecas/regra-11/
-
-- `ALINHAMENTO.md` — Peça de prova
-
-## tools/fixtures/cerebro-lugar/procedural/pecas/regra-11/partes/avulsa/
-
-- `receita.js` — Fixture da regra do lugar (tools/cerebro/lugar.test.mjs): só o PLANO conta, e ler os passos é erro.
-
-## tools/fixtures/cerebro-lugar/procedural/pecas/regra-11/partes/base/
-
-- `receita.js` — Fixture da regra do lugar (tools/cerebro/lugar.test.mjs): só o PLANO conta, e ler os passos é erro.
-
-## tools/fixtures/cerebro-lugar/procedural/pecas/regra-11/partes/coluna/
-
-- `receita.js` — Fixture da regra do lugar (tools/cerebro/lugar.test.mjs): só o PLANO conta, e ler os passos é erro.
-
-## tools/fixtures/cerebro-lugar/procedural/pecas/regra-12/
-
-- `ALINHAMENTO.md` — Peça de prova
-- `receita.js` — Fixture da regra do lugar (tools/cerebro/lugar.test.mjs): só o PLANO conta, e ler os passos é erro.
-
-## tools/fixtures/cerebro-lugar/procedural/pecas/regra-13/
-
-- `ALINHAMENTO.md` — Peça de prova
-- `receita.js` — Fixture da regra do lugar (tools/cerebro/lugar.test.mjs): só o PLANO conta, e ler os passos é erro.
-
-## tools/fixtures/cerebro-lugar/procedural/pecas/sem-regra/
-
-- `ALINHAMENTO.md` — Peça de prova
-- `receita.js` — Fixture da regra do lugar (tools/cerebro/lugar.test.mjs): só o PLANO conta, e ler os passos é erro.
 
 ## tools/fixtures/coerencia-pela-receita/
 

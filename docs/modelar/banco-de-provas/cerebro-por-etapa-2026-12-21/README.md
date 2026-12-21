@@ -51,3 +51,46 @@ O que o mapa ainda não resolve, visto ao construir a ferramenta:
 | a marca da absorção do ajuste não tinha nome | o campo lido é `absorvidoPor`, com o hash da receita |
 | o esboço em arquivo `.mjs` não se lê sem executar | a regra 5 lê só `.esboco.json` |
 | o nome de peça digitado errado cai em `alinhar`, como peça nova | o fato que falta diz que a pasta não existe |
+
+Essa tabela é o retrato da primeira versão da ferramenta. O que mudou depois da reflexão está na seção seguinte.
+
+## A reflexão da ficha de alinhar e das regras, 2026-12-21
+
+Um agente que não escreveu a ficha seguiu-a ao pé da letra numa caneca com alça e numa luminária de várias peças, e leu as 13 regras contra os casos possíveis. As regras foram reescritas por ele e estão no mapa.
+
+| Achado | O que se fez |
+| --- | --- |
+| a guarda do acervo reprovava a peça avulsa ainda sem geometria | ela confere o `PLANO`, as referências e os nomes de `contatos` e `separados`, e responde que a peça espera a modelagem |
+| as perguntas do alinhamento só rodavam com o `PLANO` completo | leem o `PLANO` cru, e na ficha vêm logo depois das partes; a `--ajuda` passou a imprimir a ajuda |
+| o objeto sem imagem não tinha o que escrever em `referencias` | a ficha manda escrever `referencias/alvo.md` |
+| o objeto de várias peças era montado à mão | `receita:esqueleto --pecas` cria as receitas, a montagem e o `ALINHAMENTO.md`; a guarda e as perguntas aceitam o nome do objeto |
+| curso e eixo da junta e grau de realismo não tinham onde ficar | seção `## Juntas` e a linha do grau de realismo em `## Medidas` |
+| a ficha curta chegava com técnicas e alinhamento faltando | regra 2 reescrita: a ficha inteira fica até faltar só o aceite |
+| uma recusa da pessoa podia ser gravada como aceite | a ficha curta só grava a resposta que aprova, por `npm run alinhamento`; o sentido das palavras segue com quem conduz |
+| os comandos da ficha traziam o nome de outra peça | janelas `{{peca}}` e `{{foco}}` |
+| a peça recém-aceita ia para `criticar` | regra 7: a parte sem passo na receita leva a `modelar-parte` |
+| o nome digitado errado recebia a ficha inteira | recusa com os nomes parecidos, e `--nova` para a peça nova |
+| todo `sem-rodada.json` válido era lido como de data futura | o dia que serve de limite não passa mais ao ano 10000 |
+| a declaração de receita anterior e a peça citada sem receita eram irregulares | a primeira cai em `criticar` e a segunda em `alinhar` |
+| pasta com `partes/` e sem montagem dizia que faltava a receita | o fato que falta passou a ser o `montagem.json` |
+| `fluxo:objeto` e `comecar` dizem outra coisa sobre a mesma peça | nada agora; é das fatias 4 e 5, e a ficha não os cita |
+| `emAberto` e `destino` ainda não existem no formato | o mapa diz que as regras 5 e 12 só casam na fatia 4, e a ficha resolve a escolha de forma antes do aceite |
+| o pedido de mudança da pessoa valia como aceite da forma | a decisão gravada tem `efeito` (`aceita`, `muda` ou `pausa`) e, com `muda`, `partes`; o arquivo do furgão foi migrado com as mesmas palavras |
+| havia rodada julgada que nenhuma regra recebia | a regra 10 recebe todo o resto da rodada da receita de hoje |
+| o teste se prendia a quatro peças vivas | as regras se provam em peças montadas no teste, e do acervo só se confere que toda peça tem lugar |
+| o papel recusado não sabia como pedir a ficha | a recusa diz o comando do agente despachado |
+| a porta entregava seções alheias, caminhos que não abria e um exemplo antigo | entrega só as seções que servem, troca o caminho pelo comando, e tem um exemplo novo com `PLANO` e `ALINHAMENTO.md` |
+
+Um ponto da reflexão não se reproduziu: em `carro-fastback/lataria`, duas partes do `PLANO` nascem de `divisaoPorContorno` e não de um passo `parte`. A regra 7 aceita os dois. As duas simulações foram refeitas só com a ficha, do nome novo até depois do aceite: cada comando funcionou como está escrito e as duas peças foram a `modelar-parte`.
+
+Fica para a fatia 4:
+
+- As fichas de `criticar` e `decidir` dizem que um veredito que reprova não serve de linha de base.
+- O `etapas --fixar` grava o hash das fontes da receita no aceite da instância. Hoje uma rodada nova que feche herda o aceite velho.
+- A roda esportiva segue irregular até ter o aceite do alinhamento, e então a pausa da pessoa se grava com `--efeito=pausa`.
+
+Casos que as regras resolvem de um jeito discutível, com a recomendação:
+
+- A pausa gravada sobre a receita de hoje, com alguma parte ainda sem passo, perde para a regra 7, e a peça pausada vai a `modelar-parte`. Recomenda-se que a pausa valha antes da regra 7.
+- Com `sem-rodada.json` válido, uma decisão `muda` ou `pausa` posterior é ignorada. Recomenda-se que a decisão mais nova valha.
+- A decisão `muda` gravada para a rodada vence um aceite da instância feito depois dela, até ser trocada com `--substituir`.
