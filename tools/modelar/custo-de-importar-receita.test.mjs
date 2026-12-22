@@ -23,10 +23,17 @@ import { tetoReprova } from '../testes-lentos.mjs';
    reprova só na máquina local; no CI a receita acima dele sai como aviso com o número, porque a máquina do CI varia de duas a três vezes. */
 export const TETO_EM_SEGUNDOS = 12;
 
+/* A receita que tem teto próprio, com a medida que o justifica. Só entra aqui a que é pesada pelo que constrói, conferida no perfil, e não por gerar outra peça na importação.
+   A lataria do carro quadrado, medida sozinha em 2026-12-22 numa máquina com carga 1,8: 14,7 e 15,1 s, e 14,9 e 17,3 s na versão anterior; com a bateria ao lado, 22,2 s. O tempo se
+   espalha pela subdivisão, a gaiola e a conformação na chapa, sem função acima de 1,1 s. O teto é 2 vezes o medido sozinha. */
+export const TETOS_DECLARADOS = { 'carro-quadrado/partes/lataria/receita.js': 30 };
+
 /** Julga as medidas contra o teto: `acima` são as receitas que passaram dele, `reprova` diz se isso reprova neste ambiente e `mensagem` traz o número de cada uma. */
-export function julgarCustoDeImportar(medidas, ambiente = process.env, teto = TETO_EM_SEGUNDOS) {
-  const acima = medidas.filter((m) => m.segundos > teto).sort((a, b) => b.segundos - a.segundos);
-  const mensagem = acima.map((m) => `a receita ${relative(join(REPO, 'procedural/pecas'), m.receita)} levou ${m.segundos.toFixed(1)} s para importar e gerar os passos, e o teto é ${teto} s: `
+export function julgarCustoDeImportar(medidas, ambiente = process.env, teto = TETO_EM_SEGUNDOS, declarados = TETOS_DECLARADOS) {
+  const nome = (m) => relative(join(REPO, 'procedural/pecas'), m.receita).replaceAll('\\', '/');
+  const tetoDe = (m) => declarados[nome(m)] ?? teto;
+  const acima = medidas.filter((m) => m.segundos > tetoDe(m)).sort((a, b) => b.segundos - a.segundos);
+  const mensagem = acima.map((m) => `a receita ${nome(m)} levou ${m.segundos.toFixed(1)} s para importar e gerar os passos, e o teto é ${tetoDe(m)} s: `
     + 'procure o que ela (ou o módulo que ela importa) executa na importação, com `node --cpu-prof -e "import(\'./<receita>\')"`, e leve o custo para a ferramenta geral ou para quem pede o dado').join('\n');
   return { acima, reprova: acima.length > 0 && tetoReprova(ambiente), mensagem };
 }
@@ -84,5 +91,16 @@ describe('o teto de importar a receita reprova só na máquina local', () => {
   });
   it('abaixo do teto nada reprova nem avisa, nos dois ambientes', () => {
     for (const ambiente of [{}, { CI: 'true' }]) expect(julgarCustoDeImportar([rapida], ambiente)).toEqual({ acima: [], reprova: false, mensagem: '' });
+  });
+  it('o teto declarado vale só para a receita dele, e ela reprova acima dele', () => {
+    const declarada = (segundos) => ({ ...lenta, segundos });
+    const declarados = { 'exemplo/receita.js': 30 };
+    expect(julgarCustoDeImportar([declarada(20)], {}, 12, declarados).acima).toEqual([]);
+    expect(julgarCustoDeImportar([declarada(31)], {}, 12, declarados).mensagem).toContain('o teto é 30 s');
+    expect(julgarCustoDeImportar([{ ...rapida, segundos: 20 }], {}, 12, declarados).reprova).toBe(true);
+  });
+  it('todo teto declarado é de uma receita que existe', () => {
+    const existentes = receitasDoAcervo().map((r) => relative(join(REPO, 'procedural/pecas'), r));
+    expect(Object.keys(TETOS_DECLARADOS).filter((r) => !existentes.includes(r))).toEqual([]);
   });
 });
