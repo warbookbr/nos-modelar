@@ -1,0 +1,58 @@
+# Padrão do gerador de carro: as escolhas do carro de base
+
+**Estado:** ativo
+
+**Núcleo:** não
+
+**Território:** `procedural/familias/carro-lowpoly/`, `docs/modelar/banco-de-provas/padrao-do-gerador-de-carro-2026-12-22/`
+
+**Responsável:** a IA da sessão conduz; a pessoa aprovou o plano: "sim, aprovo e pode abrir o plano curto" (por: brigsd, 2026-12-22), em resposta a tornar as escolhas do carro de base o padrão do gerador de carros.
+
+**Repositório e base:** este repositório, depois de `2302af9eb`.
+
+## Problema observado
+
+Os padrões da família `carro-lowpoly` são as opções de antes das escolhas da pessoa: ombro duplo, teto de três faces, porta-malas com quebra, vidros até o teto, sem para-choque, fresta, luzes nem calota. O carro de base escolhe outra coisa em onze opções, na `TABELA` da receita dele. Quem chama a família sem dizer as opções recebe um carro que a pessoa não escolheu, e o aceite dela dos quatro tamanhos, dado sobre o visual do carro de base, não pode assinar o `aprovacao.json`, cujos perfis usam os padrões antigos (medido em 2026-12-22, em `2302af9eb`).
+
+## Resultado
+
+Chamada só com o perfil, a família `carro-lowpoly` devolve o carro que a pessoa aprovou naquele tamanho, e as opções antigas continuam disponíveis por nome.
+
+## Filtro Agent-First
+
+O contrato da família: **USAR DIRETO**. Muda o `padrao` de opções que já existem, sem campo nem operação nova. Quem chama passa a precisar de menos texto para chegar à forma aprovada.
+
+## Incluído
+
+- os padrões das opções no contrato da família iguais aos da `TABELA` do carro de base, e a versão da família subida;
+- a camada mecânica do `aprovacao.json` refeita, e a camada da pessoa assinada só se cada perfil der a mesma geometria que ela viu;
+- os testes da família que partiam do padrão antigo passam a dizer a opção que provam, sem perder caso;
+- os textos que afirmam o padrão antigo corrigidos;
+- a tabela de tentativas no banco de provas.
+
+## Excluído
+
+- opção, perfil ou medida nova;
+- mudança na forma do carro de base ou de qualquer peça do acervo;
+- mudança no núcleo e nas outras famílias.
+
+## Gate de saída
+
+1. as 5 chamadas só com o perfil dão, vértice a vértice e face a face, a mesma geometria das 5 `VARIANTES` da receita do carro de base em `2302af9eb`, provado por teste;
+2. o carro de base e as outras peças do acervo com 0 mudança de geometria;
+3. cada uma das opções antigas ainda construída por nome, com 0 caso de teste retirado;
+4. `familias:check` verde, com 0 extremo de faixa que nenhum perfil constrói;
+5. a camada da pessoa assinada nos 5 perfis, com as palavras dela, sobre os hashes da geometria que ela viu.
+
+## Fatias
+
+1. O padrão novo, os testes e a aprovação mecânica.
+2. A camada da pessoa, os textos e o fechamento.
+
+## Riscos e parada
+
+O padrão novo pode fazer a varredura recusar extremos que o antigo construía: a faixa não se estreita sem que a pessoa saiba, e o plano para e relata. Para também se algum perfil não der a geometria que ela viu.
+
+## Fechamento
+
+Preencher ao concluir ou cancelar.

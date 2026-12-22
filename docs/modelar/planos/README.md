@@ -5,6 +5,7 @@
 **Planos ativos:**
 
 1. [Exportar a receita para o nos, com a lista de pendências para a IA](2026-12-21-exportar-receita-para-o-nos.md). Território: o módulo e a ferramenta do exportador de receita, a cópia assinada do contrato do `nos` e o banco de provas; a pasta do carro de base só na fatia 5, depois de o plano 2 fechar.
+2. [Padrão do gerador de carro: as escolhas do carro de base](2026-12-22-padrao-do-gerador-de-carro.md). Território: a família do carro low poly e o banco de provas; a receita do carro de base não muda de forma.
 
 A lista está em ordem de prioridade. A ordem desempata quando dois planos precisam do mesmo arquivo: o de menor prioridade espera ou pede à pessoa que mude o território.
 
