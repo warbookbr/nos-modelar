@@ -346,7 +346,8 @@ export function derivar(T) {
   const pneuDir = [[0, 0], [T.pneu_face_raio, 0], [R, T.pneu_chanfro], [R, L - T.pneu_chanfro], [T.pneu_face_raio, L], [T.aro_raio, L],
     [T.aro_raio, L - B], [0, L - B]];
   const aroDir = [[0, 0], [T.aro_raio, 0], [T.aro_raio, B], [T.cubo_raio, B], [T.cubo_fundo_raio, B - T.cubo_fundo_prof], [0, B - T.cubo_fundo_prof]];
-  const espelharEixo = (perfil, comprimento) => perfil.map(([r, a]) => [r, comprimento - a]);
+  /* o espelho no eixo inverte o sentido do perfil; a ordem inverte junto para as faces continuarem para fora */
+  const espelharEixo = (perfil, comprimento) => perfil.map(([r, a]) => [r, comprimento - a]).reverse();
   for (const r of rodas) {
     const dir = r.s > 0;
     formas.push({

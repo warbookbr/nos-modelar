@@ -59,7 +59,7 @@ export function passosRodas(T, varridosForro, proxId) {
   /* o pneu: o contorno do corte, com o ombro redondo e a banda reta, fechado voltando ao primeiro ponto; o aro com o prato rebaixado; a calota no miolo.
      Os perfis são [raio, posição no eixo] com o lado de fora em +axial, e o da roda esquerda sai espelhado em x */
   const pneu = [[r.assento, -r.largura * 0.38], [r.raio - 44, -r.largura / 2], [r.raio - 14, -r.largura * 0.49], [r.raio, -r.largura * 0.4], [r.raio, r.largura * 0.4], [r.raio - 14, r.largura * 0.49], [r.raio - 44, r.largura / 2], [r.assento, r.largura * 0.38], [r.assento, -r.largura * 0.38]];
-  const aro = [[0, 64], [r.assento * 0.58, 64], [r.assento * 0.92, 84], [r.assento, r.largura * 0.44], [r.assento, 60], [0, 60]];
+  const aro = [[0, 60], [r.assento, 60], [r.assento, r.largura * 0.44], [r.assento * 0.92, 84], [r.assento * 0.58, 64], [0, 64]];
   const calota = [[0, 64], [r.calota, 64], [r.calota + 6, 76], [r.calota * 0.7, 84], [0, 84]];
   for (const { nome, sinal, arco } of posicoes(T)) {
     const em = [m(sinal * r.x), m(arco.y), m(arco.z)];

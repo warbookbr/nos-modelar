@@ -169,9 +169,9 @@ export function gerarPassos(t = TABELA) {
   const sD = { alias: 'tanqueDireitoInteiro' };
   P.push(['parte', { nome: 'tanqueDireito', sel: sD }], ['material', { usa: 'aluminio', sel: sD }]);
 
-  /* bocais e dreno */
+  /* bocais e dreno; o bocal sai para -z, e a ordem do perfil inverte com o sinal para as faces continuarem para fora */
   const zb = -tq.prof / 2;
-  const bocal = (id, y) => P.push(['lathe', { origemId: id, eixo: 'z', lados: t.bocal.lados, perfil: pf(D.bocal.map(([r, z]) => [r, -z])), em: [m(D.xc), m(y), m(zb)] }]);
+  const bocal = (id, y) => P.push(['lathe', { origemId: id, eixo: 'z', lados: t.bocal.lados, perfil: pf(D.bocal.map(([r, z]) => [r, -z]).reverse()), em: [m(D.xc), m(y), m(zb)] }]);
   bocal(ID.bocalEntrada, D.yTopo - t.bocal.alturaDoTanque);
   bocal(ID.bocalSaida, D.y0 + t.bocal.alturaDoTanque);
   P.push(['lathe', { origemId: ID.bujao, lados: 6, perfil: pf(D.bujao), em: [m(-D.xc), 0, m(t.dreno.z)] }]);

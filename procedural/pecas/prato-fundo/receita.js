@@ -65,8 +65,9 @@ export function derivar(T) {
   const re = T.anel_diametro / 2;
   const anel = [[re, yf - e], [re, yf - e - T.anel_altura], [re - T.anel_largura, yf - e - T.anel_altura], [re - T.anel_largura, yf - e], [0, yf - e]];
   const todos = [...dentro, ...embaixo, ...anel];
-  /* Sem pontos repetidos em sequência (as juntas dos arcos coincidem). */
-  const perfil = todos.filter((p, i) => i === 0 || Math.hypot(p[0] - todos[i - 1][0], p[1] - todos[i - 1][1]) > 1e-6);
+  /* Sem pontos repetidos em sequência (as juntas dos arcos coincidem). A lista vai da face de dentro para a de baixo, e o `lathe` pede
+     o contrário para as faces olharem para fora: a ordem sai invertida. */
+  const perfil = todos.filter((p, i) => i === 0 || Math.hypot(p[0] - todos[i - 1][0], p[1] - todos[i - 1][1]) > 1e-6).reverse();
   return { perfil, topo: R, altura: T.altura };
 }
 

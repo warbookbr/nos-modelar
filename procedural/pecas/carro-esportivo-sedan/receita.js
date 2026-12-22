@@ -229,7 +229,7 @@ export function derivar(T) {
     em: [0, T.soleira_topo_y, (T.nariz_z + T.chassi_z) / 2],
   });
   formas.push({
-    nome: 'painelTras', forma: 'cubo', material: 'cinzaEscuro', larg: 2 * M, alt: y1 - T.soleira_topo_y, prof: T.chassi_z + T.traseira_z,
+    nome: 'painelTras', forma: 'cubo', material: 'cinzaEscuro', larg: 2 * M, alt: y1 - T.soleira_topo_y, prof: -T.chassi_z - T.traseira_z,
     em: [0, T.soleira_topo_y, (-T.chassi_z + T.traseira_z) / 2],
   });
 
@@ -357,7 +357,8 @@ export function derivar(T) {
   const L = T.roda_x_fora - T.roda_x_dentro;
   const aroDir = [[0, 0], [T.aro_raio, 0], [T.aro_raio, T.aro_espessura], [T.cubo_raio, T.aro_espessura],
     [T.cubo_raio, T.aro_espessura + T.cubo_saliencia], [0, T.aro_espessura + T.cubo_saliencia]];
-  const aroEsq = aroDir.map(([r, a]) => [r, T.aro_espessura + T.cubo_saliencia - a]);
+  /* o espelho no eixo inverte o sentido do perfil; a ordem inverte junto para as faces continuarem para fora */
+  const aroEsq = aroDir.map(([r, a]) => [r, T.aro_espessura + T.cubo_saliencia - a]).reverse();
   for (const r of rodas) {
     formas.push({
       nome: `roda${r.ponta}${r.lado}`, forma: 'lathe', material: 'pneu', liso: true, lados: T.lados,

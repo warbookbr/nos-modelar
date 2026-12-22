@@ -182,7 +182,8 @@ export function derivar(T) {
   const compBraco = xDentro - xBraco0;
   const aDisco = T.braco_disco_x0 - xBraco0;
   const bracoDir = [[0, 0], [T.braco_raio, 0], [T.braco_raio, aDisco], [T.braco_disco_raio, aDisco], [T.braco_disco_raio, compBraco], [0, compBraco]];
-  const bracoEsq = bracoDir.map(([r, a]) => [r, compBraco - a]);
+  /* o espelho no eixo inverte o sentido do perfil; a ordem inverte junto para as faces continuarem para fora */
+  const bracoEsq = bracoDir.map(([r, a]) => [r, compBraco - a]).reverse();
   for (const { s, lado } of lados) {
     formas.push({
       nome: `bracoFrente${lado}`, forma: 'lathe', material: 'cinza', liso: true, lados: T.lados_braco, perfil: s > 0 ? bracoDir : bracoEsq,

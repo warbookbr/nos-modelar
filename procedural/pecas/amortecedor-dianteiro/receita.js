@@ -76,13 +76,14 @@ export function derivar(T = TABELA) {
     furo: [(T.orelha_x0 + T.orelha_x1) / 2, e + T.orelha_alcance * 0.55],
   };
 
-  /* pratos: o de baixo assenta o cubo na face de cima da manga; o de cima espelha o de baixo com o cubo sob a base do coxim */
+  /* pratos: o de baixo assenta o cubo na face de cima da manga; o de cima espelha o de baixo com o cubo sob a base do coxim, e a ordem do
+     perfil inverte com o espelho para as faces continuarem para fora */
   const cuboInferior = mangaY1;
   const assentoInferior = cuboInferior + T.prato_rampa + T.prato_chapa;
   const pratoInferior = perfilDoPrato(T, T.corpo_raio).map(([r, dy]) => [r, cuboInferior + dy]);
   const cuboSuperior = T.coxim_y0;
   const assentoSuperior = cuboSuperior - T.prato_rampa - T.prato_chapa;
-  const pratoSuperior = perfilDoPrato(T, T.haste_raio).map(([r, dy]) => [r, cuboSuperior - dy]);
+  const pratoSuperior = perfilDoPrato(T, T.haste_raio).map(([r, dy]) => [r, cuboSuperior - dy]).reverse();
 
   /* haste: sai do topo do corpo e sobe até a base do coxim */
   const haste = [[0, corpoY1], [T.haste_raio, corpoY1], [T.haste_raio, T.coxim_y0], [0, T.coxim_y0]];

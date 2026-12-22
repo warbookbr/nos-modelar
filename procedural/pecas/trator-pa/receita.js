@@ -239,8 +239,8 @@ function perfisDaRoda(w, folga) {
     cubo: [[0, w.fundo], [w.cubo_base, w.fundo], [w.cubo_topo, w.largura], [0, w.largura]],
   };
 }
-/* A roda do lado esquerdo é o espelho da direita: o axial vira largura menos o axial. */
-const espelhaAxial = (perfil, largura) => perfil.map(([r, a]) => [r, largura - a]);
+/* A roda do lado esquerdo é o espelho da direita: o axial vira largura menos o axial, e a ordem inverte junto para as faces continuarem para fora. */
+const espelhaAxial = (perfil, largura) => perfil.map(([r, a]) => [r, largura - a]).reverse();
 
 /* ---------- derivar ---------- */
 

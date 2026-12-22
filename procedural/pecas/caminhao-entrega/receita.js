@@ -406,7 +406,8 @@ export function derivar(T) {
   const aRec = L - T.cubo_recesso_profundidade;
   const cuboDir = [[0, a0], [T.pneu_furo_raio, a0], [T.pneu_furo_raio, L], [T.cubo_recesso_raio, L],
     [T.cubo_recesso_fundo_raio, aRec], [T.cubo_pino_fundo_raio, aRec], [T.cubo_pino_topo_raio, L], [0, L]];
-  const cuboEsq = cuboDir.map(([r, a]) => [r, L - a]);
+  /* o espelho no eixo inverte o sentido do perfil; a ordem inverte junto para as faces continuarem para fora */
+  const cuboEsq = cuboDir.map(([r, a]) => [r, L - a]).reverse();
   for (const s of [1, -1]) {
     const lado = s > 0 ? 'Dir' : 'Esq';
     for (const [ponta, zc] of [['Frente', zF], ['Tras', zT]]) {

@@ -89,13 +89,13 @@ export function passosRetrovisores(T, porta, proxId, pele) {
     for (let s = 0; s < est.length - 1; s += 1) {
       for (let i = 0; i < N; i += 1) {
         const j = (i + 1) % N;
-        faces.push([s * N + i, s * N + j, (s + 1) * N + j, (s + 1) * N + i]);
+        faces.push([s * N + j, s * N + i, (s + 1) * N + i, (s + 1) * N + j]);
       }
     }
     for (let i = 0; i < N; i += 1) {
       const j = (i + 1) % N;
-      faces.push([j, i, iStart]);
-      faces.push([(est.length - 1) * N + i, (est.length - 1) * N + j, iEnd]);
+      faces.push([i, j, iStart]);
+      faces.push([(est.length - 1) * N + j, (est.length - 1) * N + i, iEnd]);
     }
     return ['subdivisao', { origemId: id, niveis: 1, vertices: verts, faces, liso: 45 }];
   }, 'plasticoFosco');

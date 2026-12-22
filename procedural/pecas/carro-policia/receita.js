@@ -391,7 +391,8 @@ export function derivar(T) {
   const L = T.roda_x_fora - T.roda_x_dentro;
   const aroDir = [[0, 0], [T.aro_raio, 0], [T.aro_raio, T.aro_espessura], [T.cubo_raio, T.aro_espessura],
     [T.cubo_raio, T.aro_espessura + T.cubo_saliencia], [0, T.aro_espessura + T.cubo_saliencia]];
-  const aroEsq = aroDir.map(([r, a]) => [r, T.aro_espessura + T.cubo_saliencia - a]);
+  /* o espelho no eixo inverte o sentido do perfil; a ordem inverte junto para as faces continuarem para fora */
+  const aroEsq = aroDir.map(([r, a]) => [r, T.aro_espessura + T.cubo_saliencia - a]).reverse();
   for (const r of rodas) {
     formas.push({
       nome: `roda${r.ponta}${r.lado}`, forma: 'lathe', material: 'pneu', liso: true, lados: T.lados,

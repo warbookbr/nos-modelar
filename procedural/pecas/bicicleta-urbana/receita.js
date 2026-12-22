@@ -605,7 +605,7 @@ export function derivar(T) {
     const rPonta = parte === 'rodaDianteira' ? T.garfo_perna_diametro_ponta / 2 : T.base_diametro / 2;
     const parteDe = parte === 'rodaDianteira' ? 'garfo' : 'quadro';
     torno(parte, 'aco', [[0, -xe - rPonta - T.porca_espessura], [T.porca_raio, -xe - rPonta - T.porca_espessura], [T.porca_raio, -xe - rPonta], [T.eixo_raio, -xe - rPonta], [T.eixo_raio, -xe], [0, -xe]], em, { lados: 6, liso: 20 });
-    torno(parte, 'aco', [[0, xe + rPonta + T.porca_espessura], [T.porca_raio, xe + rPonta + T.porca_espessura], [T.porca_raio, xe + rPonta], [T.eixo_raio, xe + rPonta], [T.eixo_raio, xe], [0, xe]], em, { lados: 6, liso: 20 });
+    torno(parte, 'aco', [[0, xe], [T.eixo_raio, xe], [T.eixo_raio, xe + rPonta], [T.porca_raio, xe + rPonta], [T.porca_raio, xe + rPonta + T.porca_espessura], [0, xe + rPonta + T.porca_espessura]], em, { lados: 6, liso: 20 });
     torno(parteDe, 'aluminio', [[0, -xe - 4], [T.ponteira_raio, -xe - 4], [T.ponteira_raio, -xe + 4], [0, -xe + 4]], em, { lados: 32, liso: 40 });
     torno(parteDe, 'aluminio', [[0, xe - 4], [T.ponteira_raio, xe - 4], [T.ponteira_raio, xe + 4], [0, xe + 4]], em, { lados: 32, liso: 40 });
     torno(parte, 'aroMetal', [[raioAroInterno, -meiaAro], [raioAssento, -meiaAro], [raioAssento, meiaAro], [raioAroInterno, meiaAro], [raioAroInterno, -meiaAro]], em, { liso: 30 });
