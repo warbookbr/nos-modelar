@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 859,
+  "verificacoes": 861,
   "gates": 46,
-  "testes": 813,
-  "completas": 78,
+  "testes": 815,
+  "completas": 80,
   "pendentes": 781,
   "gatesPendentes": 0
  },
@@ -5506,6 +5506,25 @@
    }
   },
   {
+   "id": "tools/cerebro/imagens.test",
+   "caminho": "tools/cerebro/imagens.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "aceite gravado com imagem sem papel, referência dada por pronta com o contorno ou a prancha sem fechamento, prancha antiga que volta a `referencia`, ficha sem a prancha, os contornos ou o eixo da vista",
+    "escopo": [
+     "tools/cerebro/imagens.mjs",
+     "tools/cerebro/lugar.mjs",
+     "docs/modelar/cerebro/"
+    ],
+    "camada": "rapido",
+    "teto": "6",
+    "origem": "reflexão do caminho com imagem do plano cérebro por etapa e técnica, 2026-12-21",
+    "prova": "tools/cerebro/imagens.test.mjs, caso \"a prancha só fecha a etapa com as rodadas fechadas, e a antiga vale pelo arquivo\""
+   }
+  },
+  {
    "id": "tools/cerebro/lugar.test",
    "caminho": "tools/cerebro/lugar.test.mjs",
    "tipo": "teste",
@@ -10521,6 +10540,24 @@
     "gerada": true,
     "camada": "rapido",
     "origem": "f49778d8d 2026-11-12"
+   }
+  },
+  {
+   "id": "tools/modelar/relatorio-da-medida.test",
+   "caminho": "tools/modelar/relatorio-da-medida.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "relatório cortado que só traz avisos e perde a parte prometida e não entregue, ou aviso do fim de uma falha que leva a falha seguinte",
+    "escopo": [
+     "tools/modelar/relatorio-da-medida.mjs",
+     "tools/modelar/rodada-de-modelagem.mjs"
+    ],
+    "camada": "rapido",
+    "teto": "6",
+    "origem": "reflexão do caminho com imagem do plano cérebro por etapa e técnica, 2026-12-21",
+    "prova": "tools/modelar/relatorio-da-medida.test.mjs, caso \"a rodada guarda a parte prometida e não entregue mesmo com avisos além do teto\""
    }
   },
   {

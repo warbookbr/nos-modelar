@@ -116,6 +116,8 @@ export const TOLERANCIA_MINIMA_MM = 5;
 export const IOU_MINIMO_PADRAO = 0.85;
 /* Eixo do mundo que cada direção da referência mede em cada vista, e o nome da medida. */
 export const EIXOS_DA_VISTA = { frontal: { h: 'x', v: 'y' }, lateral: { h: 'z', v: 'y' }, superior: { h: 'x', v: 'z' } };
+/** Para onde a direita e o alto da imagem apontam no modelo. Na superior a imagem é vista de cima, e o alto dela é menos z. */
+export const textoDosEixos = (vista) => `na vista ${vista}, a direita da imagem é +${EIXOS_DA_VISTA[vista].h} e o alto é ${vista === 'superior' ? '-' : '+'}${EIXOS_DA_VISTA[vista].v}`;
 export const NOME_DO_EIXO = { x: 'largura', y: 'altura', z: 'profundidade' };
 /* (h, v) da referência para (u, w) da tela do esboço; cada um é o seu próprio inverso. */
 const TELA = { frontal: (a, b) => [a, -b], lateral: (a, b) => [-a, -b], superior: (a, b) => [a, -b] };

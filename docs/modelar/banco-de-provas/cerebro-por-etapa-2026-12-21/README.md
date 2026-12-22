@@ -209,3 +209,31 @@ Quem não escreveu os nós percorreu uma caixa de três peças, do alinhamento a
 O percurso foi refeito só pelas fichas, com aceites e vereditos simulados, e apagado. A tampa caiu no lugar pela porta da dobradiça, com o furo tirado do pino. O trinco sem posição foi recusado, o trinco 3 mm dentro da parede também, e a 0,5 mm dela passou, e o lugar disse `fechada`.
 
 Para a ficha de `montar`, na fatia 4: nenhuma ficha diz como conferir o curso de uma junta, e a dobradiça de 0 a 100 graus só foi medida fechada.
+
+## A reflexão do caminho com imagem, 2026-12-21
+
+Quem não escreveu os nós percorreu um objeto com imagem de referência até o pacote da rodada. Cada achado se reproduziu antes da correção, num objeto simulado de três partes, já apagado.
+
+| Achado | O que se fez |
+| --- | --- |
+| sem `papeis.json`, o aceite era gravado e a etapa `referencia` sumia sem aviso | antes do aceite, a imagem sem papel é falta da regra 2, também a que o `PLANO` cita de `locais/`; a imagem das opções de um esboço não conta |
+| a prancha com colisões e sem nenhuma rodada bastava à regra 4 | a regra cobra o fechamento do contorno que tem `.regioes.json` e o da prancha que tem `.prancha.json`; a feita por `.prancha.mjs`, ou sem as escolhas, vale pelo arquivo |
+| o corte do relatório levava a causa e deixava os avisos | `tools/modelar/relatorio-da-medida.mjs` tira os avisos de cada falha antes do corte |
+| a peça certa no eixo errado era recusada sem dizer o eixo | a recusa do contorno e a ficha de `alinhar` dizem para onde aponta a direita da imagem; o estado do modelador mostra a origem do `TOPO` |
+| o estado listava as imagens sem papel, prancha nem contornos | a principal vem primeiro, com prancha, contornos, escala e eixo, depois o apoio com o motivo; a substituída fica fora |
+| com parte ainda sem geometria, a silhueta reprovava a parte certa | a medida confere só os contornos das partes presentes e diz quais a silhueta espera |
+| a ficha proibia gravar os pontos no `TOPO` e os `import`, oferecia só a vista espelhada, e `referencia-da-parte` mandava esperar a pessoa | corrigidas as três instruções |
+
+Nenhuma peça do acervo mudou de lugar com as regras novas, na comparação das 82 antes e depois. Em peças antigas sem aceite, o texto do que falta em `alinhar` passou a citar também o papel das imagens.
+
+Para a ficha de `referencia`, na fatia 4:
+
+- o eixo de cada vista e as duas âncoras de pixel para milímetro, com o formato do arquivo de regiões; na lateral, `mm` é `[z, y]`;
+- a imagem em PNG e com o nome começando por `lateral`, `frontal` ou `superior`: `contorno` só lê PNG, e a medida ignora o contorno de outro nome, inclusive `topo`, que a prancha aceita;
+- a ordem contorno, crítico, prancha, crítico, com o fechamento, e não o arquivo, como fato de saída;
+- as duas cotas obrigatórias por parte e a saída `medivel: false` com motivo;
+- o que nenhuma vista mostra, levado à pessoa;
+- o aviso para desenho com traço escuro, em que a região de uma parte engole os traços de todas e `medidas.json` dá 1 mesmo assim;
+- quem conduz, desenhador e desenhista em fichas separadas; o `comecar` de hoje traz a receita nova inteira e não serve a esta etapa.
+
+Fica em aberto o fechamento que envelhece: o contorno ou as escolhas mudados depois da nota não reabrem a etapa, e o registro da rodada aceita nota 9 numa prancha com colisão.

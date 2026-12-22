@@ -17,7 +17,7 @@ Escreva cada resposta no arquivo na hora em que ela é dada. Faça uma pergunta 
 1. Crie a pasta com `npm run receita:esqueleto`, se ela falta. O `PLANO` nasce vazio e é recusado até estar completo.
 2. Pergunte onde o objeto termina, como funciona e em que ordem se monta. Para cada parte, pergunte em qual anterior ela encosta, por qual superfície e com que folga. No mecanismo, pergunte também o curso de cada movimento, o eixo de cada junta em relação ao da junta anterior, o que não pode se tocar em nenhuma posição, e o que envolve o eixo e quanto ocupa em volta dele, para o eixo não nascer rente a uma parede. Confira cada eixo contra o movimento que a junta deve fazer, e não só contra a imagem.
 3. Com os nomes das partes escritos no `PLANO`, rode as perguntas do alinhamento. A resposta de cada uma vai para o `PLANO`.
-4. Se há imagem, abra-a, diga o que vê corpo por corpo e peça a correção. Todo corpo que se distingue vira parte, e o que ficar de fora fica por decisão escrita da pessoa. Confira a orientação de cada ponta na imagem. Imagem gerada por IA dá o caráter da forma e nunca a medida. Sem imagem, escreva em `referencias/alvo.md` a descrição que a pessoa deu, com o que o objeto faz e as medidas ditas, e cite esse arquivo em `referencias`.
+4. Se há imagem, abra-a, diga o que vê corpo por corpo e peça a correção. Todo corpo que se distingue vira parte, e o que ficar de fora fica por decisão escrita da pessoa. Confira para onde aponta cada ponta e escreva a origem no `TOPO` com a convenção que a medida usa: na vista lateral a direita da imagem é +z, na frontal é +x, na superior é +x com o alto em -z. Imagem gerada por IA dá o caráter da forma e nunca a medida. Sem imagem, escreva em `referencias/alvo.md` a descrição que a pessoa deu, com o que o objeto faz e as medidas ditas, e cite esse arquivo em `referencias`.
 5. Fixe a escala: uma medida real em milímetros, da qual as outras saem. Quando duas vistas divergem em mais de 5% na mesma proporção, leve a divergência à pessoa com a sua recomendação.
 6. Pergunte o grau de realismo em duas opções: silhueta com volumes simples, ou todos os corpos com a aresta trabalhada.
 7. Combine a forma de cada parte e escolha a técnica dela pela lista abaixo. A escolha de forma se mostra em imagem, lado a lado, e se resolve aqui, antes do aceite.
@@ -91,7 +91,7 @@ Tudo dentro de `procedural/pecas/{{peca}}/`:
 - `ALINHAMENTO.md`.
 - `referencias/alvo.md`, e `referencias/<nome>.esboco.json` com as opções de forma.
 - `referencias/`: as imagens sem marca, logotipo ou nome de fabricante. A imagem com marca e a prancha de terceiro ficam em `referencias/locais/`, que não é versionada.
-- `referencias/papeis.json`, quando há imagem: `{ "imagens": { "lateral": { "papel": "principal" }, "frente": { "papel": "apoio", "motivo": "mostra a grade" } } }`, com o nome da imagem sem a extensão. A principal é a que vai virar prancha.
+- `referencias/papeis.json`, com toda imagem, porque o aceite é recusado sem o papel de cada uma: `{ "imagens": { "lateral": { "papel": "principal" }, "frente": { "papel": "apoio", "motivo": "mostra a grade" } } }`, com o nome da imagem sem a extensão. A principal é a que vai virar prancha.
 
 Não grave rodada nem julgue resultado aqui. Quem conduziu o alinhamento não aprova o que sair dele.
 

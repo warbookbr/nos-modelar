@@ -28,8 +28,10 @@ import { ARQUIVO_SEM_RODADA, lerAlinhamento, lerDeclaracaoSemRodada, lerReferenc
 import { importarReceita, receitaDoModulo } from '../modelar/importar-receita.mjs';
 import { comandoDaDecisao, lerDecisoesDaPessoa, lerRodadas } from '../modelar/leitura-das-rodadas.mjs';
 import { papeisDasReferencias, pastaDasReferencias } from '../modelar/objeto.mjs';
+import { semAvisos } from '../modelar/relatorio-da-medida.mjs';
 import { resolverCaminhoReceita } from '../modelar/resolver-caminho-receita.mjs';
 import { decisaoSobreAsParadas, impressaoDasFontes } from '../modelar/rodada-de-modelagem.mjs';
+import { imagensNaFicha, imagensSemPapel, referenciaAberta } from './imagens.mjs';
 import { folhasDaParte } from './tecnicas.mjs';
 
 export const REPO = resolve(fileURLToPath(new URL('../..', import.meta.url)));
@@ -94,9 +96,12 @@ async function lerPlano(arquivo) {
     const plano = normalizarPlanoDeModelagem(resto);
     const ordem = cru.partes.map((p) => p.nome.trim());
     return { plano, ordem, destino, defeito: null, contatos: receita?.contatos ?? [], separados: receita?.separados ?? [],
-      partesSemPasso: () => partesSemPasso(receita, ordem), passoDaParte: (nome) => receita.PASSOS.find((p) => p?.[1]?.nome === nome)?.[1] ?? null, portas: () => portasDaReceita(receita) };
+      partesSemPasso: () => partesSemPasso(receita, ordem), passoDaParte: (nome) => receita.PASSOS.find((p) => p?.[1]?.nome === nome)?.[1] ?? null, portas: () => portasDaReceita(receita), origem: () => origemDaReceita(receita) };
   } catch (erro) { return { plano: null, ordem: [], destino: null, defeito: `o PLANO está incompleto (${primeiraLinha(erro.message)})` }; }
 }
+
+/* A origem que o `TOPO` declara. Ele pode ser calculado, e o cálculo que falha não esconde a ficha. */
+function origemDaReceita(receita) { try { const { origem } = receita.TOPO; return typeof origem === 'string' && origem.trim() ? origem.trim() : null; } catch { return null; } }
 
 /* As partes do PLANO que nenhum passo nomeia. O passo `parte` dá o nome à parte, e a parte que é região de uma chapa o recebe de
    `divisaoPorContorno`, no mesmo argumento `nome`. Ler os passos os gera, o que numa lataria leva segundos: por isso só a regra 7 chama. */
@@ -218,18 +223,15 @@ function alinhamentoIncompleto(f) {
   if (f.alinhamento.aceite) return null;
   /* o que a pessoa vai aceitar tem de estar escrito antes de ela aceitar; depois do aceite, a peça antiga não volta por isso */
   const semTecnicas = f.unidades.map((u) => ({ u, partes: u.plano.partes.filter((p) => !p.tecnicas).map((p) => p.nome) })).filter((x) => x.partes.length);
-  const falta = [...f.alinhamento.falta, ...semTecnicas.map(({ u, partes }) => `o campo \`tecnicas\` de ${cita(partes)}${f.montagem ? ` em ${u.ref}` : ''}`)];
+  const semPapel = imagensSemPapel(f);
+  const falta = [...f.alinhamento.falta, ...(semPapel.length ? [`o papel de ${cita(semPapel)} em referencias/papeis.json`] : []), ...semTecnicas.map(({ u, partes }) => `o campo \`tecnicas\` de ${cita(partes)}${f.montagem ? ` em ${u.ref}` : ''}`)];
   if (!falta.length) return null;
   return semTecnicas.length ? naUnidade('alinhar', semTecnicas[0].u, falta.join('; ')) : naPeca('alinhar', falta.join('; '));
 }
 
 const semAceite = (f) => (f.alinhamento.aceite ? null : naPeca('alinhar', 'só o aceite da pessoa ao alinhamento, na seção "Aceite" do ALINHAMENTO.md'));
 
-function semPrancha(f) {
-  const nomes = ehPasta(f.pastaDasReferencias) ? readdirSync(f.pastaDasReferencias) : [];
-  const imagem = Object.keys(f.papeis).find((img) => f.papeis[img].papel === 'principal' && !['svg', 'png'].some((e) => nomes.includes(`${img}.prancha.${e}`)));
-  return imagem ? naPeca('referencia', `a prancha da referência principal ${imagem} (${imagem}.prancha.svg ou .png nas referências)`) : null;
-}
+const semReferencia = (f) => { const falta = referenciaAberta(f); return falta ? naPeca('referencia', falta) : null; };
 
 function escolhaEmAberto(f) {
   for (const nome of nomesDe(f.pastaDasReferencias, '.esboco.json')) {
@@ -323,7 +325,7 @@ function semArquivo(u) {
 
 /** As regras do mapa, na ordem: a posição na lista, a partir de 1, é o número da regra. */
 export const REGRAS = Object.freeze([
-  contradicao, alinhamentoIncompleto, semAceite, semPrancha, escolhaEmAberto,
+  contradicao, alinhamentoIncompleto, semAceite, semReferencia, escolhaEmAberto,
   /* 6 a 10, por parte */ ajusteSolto, parteSemPasso, semJulgamento, esperaDecisao, pedeCorrecao,
   semAceiteDeInstancia, porUnidade(semArquivo), () => naPeca('fechada', 'nada; uma decisão nova da pessoa reabre a peça'),
 ]);
@@ -352,11 +354,6 @@ const lista = (itens) => itens.map((i) => `- ${i}`).join('\n');
 
 /* As receitas de que as janelas falam: a do foco ou, com o foco no objeto inteiro, todas as dele. */
 const unidadesDoFoco = (f, lugar) => { const u = f.unidades.find((x) => x.ref === lugar.foco); return u ? [u] : f.unidades; };
-
-function imagensSemPapel(f) {
-  const nomes = ehPasta(f.pastaDasReferencias) ? readdirSync(f.pastaDasReferencias).sort() : [];
-  return nomes.filter((n) => /\.(png|jpe?g|webp)$/i.test(n) && !/prancha/i.test(n) && !Object.hasOwn(f.papeis, n.replace(/\.\w+$/, '')));
-}
 
 /** O estado do foco, sempre as mesmas linhas na mesma ordem. */
 export function estadoDoFoco(f, lugar) {
@@ -398,17 +395,6 @@ function tabelaDoAlinhamento(f, titulo) {
   if (inicio < 0) return [];
   const fim = linhas.findIndex((l, i) => i > inicio && /^#+ /.test(l));
   return linhas.slice(inicio + 1, fim < 0 ? undefined : fim).filter((l) => /^\s*\|.*\|\s*$/.test(l));
-}
-
-/* O relatório da medida sem os blocos de aviso, que não reprovam e se leem como causa. O cabeçalho de quem reprovou fica. */
-export function semAvisos(relatorio) {
-  const blocos = String(relatorio).split(/\n[ \t]*(?=\n)/).map((b) => b.split('\n').filter((l) => l.trim())).filter((b) => b.length);
-  const fica = blocos.flatMap((linhas) => {
-    const inicio = /reprovou '[^']*':$/.test(linhas[0]) ? 1 : 0;
-    const aviso = /^\s*(AVISO: |\d+ AVISO\(S\) )/.test(linhas[inicio] ?? '') || linhas.some((l) => /^\s*\(aviso: .*não reprova\)$/.test(l));
-    return aviso ? linhas.slice(0, inicio) : linhas;
-  });
-  return fica.some((l) => !/reprovou '[^']*':$/.test(l)) ? fica.join('\n') : relatorio;
 }
 
 /* Por que a ficha veio: a parte sem passo, as palavras da pessoa, os defeitos, a medida reprovada, a nota, ou a peça já em `criticar`. */
@@ -462,7 +448,9 @@ function estadoDeModelar(f, lugar, papel) {
       `\`tecnicas\`: ${plano.tecnicas ? cita(plano.tecnicas) : 'falta o campo'}`);
   }
   if (papel === 'quem-conduz') return [lista(linhas), ...encaixeDaPeca(f, u)].join('\n\n');
-  linhas.push(`objeto: ${u.plano.objeto}`, `escala: ${u.plano.escala.medida}, ${u.plano.escala.milimetros} mm`, `referências, a partir da pasta da receita: ${cita(u.plano.referencias)}`);
+  linhas.push(`objeto: ${u.plano.objeto}`, `escala: ${u.plano.escala.medida}, ${u.plano.escala.milimetros} mm`, `origem da peça: ${u.origem() ?? 'o `TOPO` não diz'}`);
+  const imagens = imagensNaFicha(f, u, lugar.parte);
+  if (imagens.outras.length) linhas.push(`${imagens.texto ? 'outras referências' : 'referências'}, a partir da pasta da receita: ${cita(imagens.outras)}`);
   if (plano) {
     linhas.push(...(plano.dePerto ?? []).map((d) => `vista de perto prometida: ${d.oQue}, em [${d.ponto.join(', ')}] mm`));
     const contatos = vizinhas(u, u.contatos, lugar.parte, (outra, estado, c) => `toca \`${outra}\` (${estado}): ${c.motivo}`);
@@ -471,7 +459,7 @@ function estadoDeModelar(f, lugar, papel) {
   }
   linhas.push(...u.plano.criteriosDeReprovacao.map((c) => `reprova se: ${c}`));
   const medidas = tabelaDoAlinhamento(f, /\b(medidas|escala|cotas)\b/i);
-  return [lista(linhas), ...(medidas.length ? [`As medidas combinadas:\n\n${medidas.join('\n')}`] : []), ...encaixeDaPeca(f, u)].join('\n\n');
+  return [lista(linhas), ...(imagens.texto ? [imagens.texto] : []), ...(medidas.length ? [`As medidas combinadas:\n\n${medidas.join('\n')}`] : []), ...encaixeDaPeca(f, u)].join('\n\n');
 }
 
 /* a linha de tabela que cita a peça pelo nome da pasta ou pelo da instância */

@@ -6,7 +6,9 @@ de três rodadas sem acerto. Origem: o selim, o garfo e o pedal da `bicicleta-ur
 ## Antes de modelar uma parte
 
 Antes de modelar cada parte, confira a referência dela por medida, e não por
-impressão:
+impressão. O modelador despachado não tem a pessoa: onde se pede confirmação,
+imagem ou resposta dela, ele segue com o que a referência mostra e escreve a
+suposição em `atrito`, como a largura que nenhuma vista mostra.
 
 1. Meça quantos pixels a parte ocupa na imagem. Abaixo de uns 300 px no lado
    maior, peça à pessoa uma imagem de perto da parte; com menos que isso a forma

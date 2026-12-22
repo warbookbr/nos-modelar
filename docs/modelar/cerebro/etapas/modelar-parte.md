@@ -12,7 +12,7 @@ A parte em foco ganha geometria na receita, ou a correção que a rodada ou a pe
 
 ## Como fazer
 
-1. Abra as imagens das referências listadas acima antes de escrever qualquer número. Sem imagem, vale o texto de `referencias/alvo.md`.
+1. Abra as referências do estado acima antes de escrever qualquer número. Sem imagem, vale o texto de `referencias/alvo.md`.
 2. Se a receita já tem passos, rode o mapa dela e abra só o trecho da parte.
 3. Faça o que trouxe a peça aqui, dito no estado:
    - A parte sem passo: ponha as medidas na `TABELA`, escreva os passos pela folha da técnica e feche com o passo `parte`, com o nome que o `PLANO` dá.
@@ -47,15 +47,15 @@ O objeto exportado leva `PARAMS: TABELA` e `get PASSOS() { return gerarPassos(th
 
 - Medir tudo e saber se passou: `node tools/modelar/rodada-de-modelagem.mjs {{foco}} --acao`. A palavra `revisar` quer dizer que passou.
 - Ver as medidas e os avisos por parte, em metro: `npm run descrever -- {{foco}}`
-- Ver a forma em segundos: `npm run vista:rapida -- {{foco}} --vista=isometrica --saida=<png fora do repositório>`, também com `frontal`, `direita` e `superior`.
-- Ver por dentro: `npm run bancada -- {{foco}} --vistas=frontal --corte=z:0`
+- Ver a forma em segundos: `npm run vista:rapida -- {{foco}} --vista=isometrica --saida=<png fora do repositório>`, também com `frontal`, `superior`, `esquerda`, que olha do mesmo lado que a imagem lateral, e `direita`, que sai espelhada em relação a ela.
+- Ver por dentro: `npm run bancada -- {{foco}} --vistas=frontal --corte=z:0`, ou `--vistas=direita --corte=x:0` na parte que corre em z. A parede fina pede o quadro de perto, com `--selecionadas=<parte> --focar`.
 - Ver o arame e o raio X, em cerca de meio minuto: `npm run bancada -- {{foco}} --analise`
 - Mapa da receita: `npm run receita:mapa -- {{foco}}`
 - A ficha de uma operação: `npm run capacidade -- <nome>`
 
 ## O que se pode gravar
 
-Só `{{receita}}`: `TABELA`, `derivar`, `gerarPassos`, `ALIASES`, `PONTOS`, `MATERIAIS`, `formas` e, em `contatos`, só `penetracaoMaxima`. O campo `tecnicas` só se grava quando falta. Não grave rodada, decisão, núcleo nem ferramenta.
+Só `{{receita}}`: os `import`, `TABELA`, `derivar`, `gerarPassos`, `ALIASES`, `PONTOS`, `MATERIAIS`, `formas`, em `contatos` só `penetracaoMaxima` e em `TOPO` só os pontos, porque a origem não muda. O campo `tecnicas` só se grava quando falta. Não grave rodada, decisão, núcleo nem ferramenta.
 
 ## A saída
 

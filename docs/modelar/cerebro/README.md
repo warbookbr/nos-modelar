@@ -52,9 +52,9 @@ O lugar se lê só de arquivos da pasta da peça, nesta ordem, valendo a primeir
 O nome sem pasta não é lugar: a ferramenta o recusa e lista os nomes parecidos, e com `--nova` responde pela regra 2.
 
 1. Há rodada gravada sem o aceite do alinhamento, ou `sem-rodada.json` malformado: `situacao-irregular`, com o fato que falta.
-2. Falta a receita, a receita de uma peça que a montagem cita, o `montagem.json` numa pasta com `partes/`, ou o `PLANO` completo; ou, enquanto não há aceite, falta `tecnicas` em alguma parte, a tabela de medidas ou a lista de partes do `ALINHAMENTO.md`: `alinhar`, com a ficha inteira e o foco na primeira peça em que falta.
+2. Falta a receita, a receita de uma peça que a montagem cita, o `montagem.json` numa pasta com `partes/`, ou o `PLANO` completo; ou, enquanto não há aceite, falta `tecnicas` em alguma parte, a tabela de medidas ou a lista de partes do `ALINHAMENTO.md`, ou o papel de alguma imagem em `referencias/papeis.json`: `alinhar`, com a ficha inteira e o foco na primeira peça em que falta.
 3. Nada disso falta e o aceite da pessoa não está gravado: `alinhar`, com a ficha que pede só o aceite.
-4. Uma referência de papel `principal` em `referencias/papeis.json` não tem a prancha gravada: `referencia`.
+4. Uma referência de papel `principal` em `referencias/papeis.json` não tem a prancha gravada, ou o contorno ou a prancha dela passa por rodadas com crítico e não fechou, por nota ou por aceite da pessoa: `referencia`. O contorno passa por rodadas quando existe `<imagem>.regioes.json`, e a prancha, quando existe `<imagem>.prancha.json`; as rodadas gravadas valem como prova disso mesmo sem esses arquivos. A prancha feita por `<imagem>.prancha.mjs`, ou gravada sem as escolhas, vale só pelo arquivo.
 5. Um esboço tem `emAberto: true` e não tem `escolha`: `escolher-forma`.
 6. Um ajuste em `rodadas/ajustes/` não tem em `absorvidoPor` o hash da receita que o absorveu: `absorver-ajuste`.
 7. Uma parte do `PLANO` não tem na receita um passo que lhe dê o nome (`parte`, ou `divisaoPorContorno` na região de uma chapa): `modelar-parte`, com o foco na primeira delas, na ordem do `PLANO`. A pausa da pessoa sobre a receita de hoje vale antes, pela regra 9.

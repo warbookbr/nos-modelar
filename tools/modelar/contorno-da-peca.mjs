@@ -61,8 +61,9 @@ export function formasDaMalha(neutro) {
 
 /** Confere cada contorno contra a silhueta e as partes da peça. Devolve `{ conferencias, naoConferidos, ok }`: `conferencias` com o
  *  resultado do comparador por contorno (`vista`, `resultados`, `semParte`, `ok`, e o texto pronto em `texto`), `naoConferidos` com o
- *  arquivo e o motivo do que não deu para conferir (a vista que o nome não diz). */
-export function conferirContornosDaPeca({ neutro, contornos }) {
+ *  arquivo e o motivo do que não deu para conferir (a vista que o nome não diz). Com parte do plano ainda sem face (`ausentes`), a
+ *  silhueta inteira não se confere, porque ela é de todas as partes: valem só as regiões das partes que a peça já tem. */
+export function conferirContornosDaPeca({ neutro, contornos, ausentes = [] }) {
   const formas = formasDaMalha(neutro);
   const conferencias = [];
   const naoConferidos = [];
@@ -75,6 +76,14 @@ export function conferirContornosDaPeca({ neutro, contornos }) {
     const entrada = { arquivo: basename(c.arquivo), vista: c.vista };
     const tentar = (q) => formas.filter((f) => f.id === q);
     const r = conferirReferencia(entrada, ref, formas, { selecionar: tentar, tentar, sujeito: 'da peça' });
+    if (ausentes.length) {
+      r.resultados = r.resultados.filter((x) => x.parte !== null);
+      r.ok = r.resultados.every((x) => x.ok);
+      if (!r.resultados.length) {
+        naoConferidos.push({ arquivo: c.arquivo, motivo: `nenhuma parte com face tem contorno nele, e a silhueta espera ${ausentes.join(', ')}` });
+        continue;
+      }
+    }
     conferencias.push({ arquivo: c.arquivo, ...r, texto: formatarConferencia(entrada, r) });
   }
   return { conferencias, naoConferidos, ok: conferencias.every((x) => x.ok) };

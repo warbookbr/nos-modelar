@@ -115,6 +115,23 @@ describe('contorno por parte, com o *.contornos.json da pasta da peça', () => {
     expect(r.resultado.refinamento.ok).toBe(true);
   });
 
+  it('com parte prometida sem face, a silhueta espera as outras e a parte presente ainda se confere, com o eixo da vista na recusa', async () => {
+    /* o PLANO pede uma terceira parte, que nenhum passo faz */
+    const sem = (receita) => { const { PLANO, contatos: _c, REFINA: _r, ...resto } = receita; return { ...resto, PLANO: { ...PLANO, partes: [...PLANO.partes, { ...PLANO.partes[0], nome: 'tampa' }] } }; };
+    const { default: certa } = await import(`../fixtures/refina-forma-global/contorno-ok/receita.js`);
+    const { default: fora } = await import(`../fixtures/refina-forma-global/contorno-parte-fora/receita.js`);
+    const presente = await medir('contorno-ok', { modulo: { default: sem(certa) } });
+    expect(presente.ok).toBe(false);
+    expect(presente.stderr).toContain('O plano de modelagem declara: tampa.');
+    expect(presente.stderr).not.toContain('CONTORNO(S) FORA');
+    expect(presente.resultado.contornos.conferencias[0].resultados.map((x) => x.parte)).toEqual(['sapata', 'coluna']);
+    expect(presente.stdout).toContain('a silhueta espera tampa');
+    const reprova = await medir('contorno-parte-fora', { modulo: { default: sem(fora) } });
+    expect(reprova.stderr).toContain('1 CONTORNO(S) FORA DA REFERÊNCIA');
+    expect(reprova.stderr).toContain('Eixos: na vista frontal, a direita da imagem é +x e o alto é +y.');
+    expect(reprova.stderr).toContain('A parte que falta (tampa) pode cobrir na imagem um pedaço desta');
+  });
+
   it('o contorno sem vista no nome não confere nada, e diz isso sem barrar', async () => {
     const { contornosDaPeca, conferirContornosDaPeca } = await import('./contorno-da-peca.mjs');
     const r = await medir('contorno-ok');

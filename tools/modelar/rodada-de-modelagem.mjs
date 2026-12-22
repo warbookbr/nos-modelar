@@ -82,6 +82,7 @@ import { basename, dirname, join, resolve, sep, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FORMATO_DE_QUEM, LIMITE_DE_RODADAS, acaoDaReceita, defeitoDoTextoDeQuem, defeitosAbertos, normalizarDecisaoDaPessoa, proximaAcao, registrarRodada } from '../../src/autoria/laco-de-modelagem.js';
 import { diferencaDeTexto } from '../../src/autoria/diferenca-de-texto.js';
+import { relatorioDasFalhas } from './relatorio-da-medida.mjs';
 import { resolverCaminhoReceita } from './resolver-caminho-receita.mjs';
 import { conferirAcervo } from './guardas/guarda-acervo.mjs';
 import { conferirUmaPeca } from './guardas/guarda-referencial.mjs';
@@ -501,8 +502,6 @@ const ORIGEM_DA_MUDANCA = {
 const avisoDosPontos = ({ base, mudancas, origem }, motivo) => `o esperado de ${mudancas.length} ponto(s) de PONTOS mudou desde a rodada ${base.numero}: `
   + `${mudancas.map(formatarMudancaDeEsperado).join('; ')}; ${ORIGEM_DA_MUDANCA[origem]}${motivo ? ` (motivo: ${motivo})` : ''}.`;
 
-const LIMITE_DO_RELATORIO = 2000;
-const cortar = (texto) => (texto.length > LIMITE_DO_RELATORIO ? `${texto.slice(0, LIMITE_DO_RELATORIO - 1)}…` : texto);
 const indentar = (texto) => texto.trim().split('\n').map((l) => `  ${l}`).join('\n');
 
 /* A obrigação da luz rasante na medição: a da peça de emenda sombreada ou de lataria. Uma medição sem `luzRasante` (a de antes desta
@@ -581,7 +580,7 @@ export async function medirReceita(peca, { rodadas, pasta, registroDasEtapas, ca
   const faces = executada?.neutro?.F?.size;
   const cacheDaGuarda = acervo.cachePorPasso && Number.isInteger(acervo.cachePorPasso.recomecouDoPasso) ? { recomecouDoPasso: acervo.cachePorPasso.recomecouDoPasso, ...(Number.isInteger(acervo.cachePorPasso.total) ? { total: acervo.cachePorPasso.total } : {}) } : null;
   const medidaDaExecucao = Number.isInteger(faces) && Number.isFinite(segundosDaPrimeiraExecucao) ? { faces, segundos: Math.round(segundosDaPrimeiraExecucao * 100) / 100, ...(cacheDaGuarda ? { cachePorPasso: cacheDaGuarda } : {}) } : {};
-  return { passou, sha256, fontes, texto, caminho, relatorio: cortar(passou ? `${feitas.join(', ')}: ok` : falhas.join('\n')), lataria: { lataria, porque }, luzRasante: { luzRasante, porque }, avisos, ...medidaDaExecucao, ...(facesFinas ? { facesFinas } : {}), ...(pontos ? { pontos } : {}) };
+  return { passou, sha256, fontes, texto, caminho, relatorio: passou ? `${feitas.join(', ')}: ok` : relatorioDasFalhas(falhas), lataria: { lataria, porque }, luzRasante: { luzRasante, porque }, avisos, ...medidaDaExecucao, ...(facesFinas ? { facesFinas } : {}), ...(pontos ? { pontos } : {}) };
 }
 
 /* ---- as faces finas da malha ---- */

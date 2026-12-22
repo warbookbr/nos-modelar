@@ -45,6 +45,7 @@ import { iniciarRegistro } from './diario.mjs';
 import { conferirFormaDoEsbocoDaReceita, conferirG01DaReceita, conferirRefinamentoDaReceita } from './refinamento-global.mjs';
 import { partesComCascaAberta } from './casca-aberta-por-parte.mjs';
 import { textoDoCaminhoDoLoft } from './caminho-do-loft.mjs';
+import { textoDosEixos } from './comparar-contornos.mjs';
 import { conferirContornosDaPeca, contornosDaPeca } from './contorno-da-peca.mjs';
 import { afastamentoDaParte, textoDoAfastamento } from '../../src/autoria/refinamento-global.js';
 import { conferirRazoesDaPeca, normalizarRazoesDaPeca, textoDaRazao } from '../../src/autoria/razoes-da-peca.js';
@@ -1073,21 +1074,24 @@ export async function descreverPecaReutilizavel({
         linhasDeReferencia.push('contorno por parte: não conferido: sem referência (nenhum *.contornos.json na pasta da peça)');
       } else {
         try {
-          contornos = conferirContornosDaPeca({ neutro, contornos: achados });
+          contornos = conferirContornosDaPeca({ neutro, contornos: achados, ausentes: faltandoDoPlano });
         } catch (erro) {
           return falhaDepois(`CONTORNO POR PARTE INVÁLIDO\n  ${erro.message}`);
         }
         for (const c of contornos.conferencias) {
           linhasDeReferencia.push(`contorno por parte (${c.arquivo}, vista ${c.vista}): ${c.ok ? 'aprovado' : 'REPROVADO'}`
-            + ` — ${c.resultados.map((r) => `${r.parte ?? 'silhueta'} ${String(r.iou).replace('.', ',')}`).join(', ')} (razão interseção/união)`);
+            + ` — ${c.resultados.map((r) => `${r.parte ?? 'silhueta'} ${String(r.iou).replace('.', ',')}`).join(', ')} (razão interseção/união)`
+            + (faltandoDoPlano.length ? `; a silhueta espera ${faltandoDoPlano.join(', ')}` : ''));
         }
         for (const n of contornos.naoConferidos) linhasDeReferencia.push(`contorno por parte (${n.arquivo}): não conferido: ${n.motivo}`);
-        const fora = contornos.conferencias.flatMap((c) => c.resultados.filter((r) => !r.ok).map((r) => ({ arquivo: c.arquivo, r })));
+        const fora = contornos.conferencias.flatMap((c) => c.resultados.filter((r) => !r.ok).map((r) => ({ arquivo: c.arquivo, vista: c.vista, r })));
         if (fora.length) {
           stderr += `\n${fora.length} CONTORNO(S) FORA DA REFERÊNCIA (silhueta ou parte)\n`
             + fora.map(({ arquivo, r }) => `    ${arquivo}: ${r.texto}`).join('\n')
             + '\n  A malha da parte diverge do contorno da referência além do limite (razão interseção/união e desvio em milímetro):'
-            + '\n  ou a forma está errada, ou a referência não é desta peça.\n';
+            + '\n  ou a forma está errada, ou está em outro eixo, ou a referência não é desta peça.'
+            + [...new Set(fora.map((x) => x.vista))].map((v) => `\n  Eixos: ${textoDosEixos(v)}.`).join('')
+            + (faltandoDoPlano.length ? `\n  A parte que falta (${faltandoDoPlano.join(', ')}) pode cobrir na imagem um pedaço desta; o contorno dela sai cortado ali.` : '') + '\n';
           falhou = true;
         }
       }

@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2912 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2916 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -3802,6 +3802,8 @@
 - `abrir.mjs` — abrir.mjs — a porta única do Cérebro: o material que a ficha do lugar cita pelo nome em "O que existe e não veio".
 - `acervo-no-mapa.test.mjs` — Toda peça do acervo recebe um lugar do mapa do Cérebro, com número de regra. O teste não diz em que lugar cada uma está: a peça viva muda de lugar quando o t…
 - `alinhamento.mjs` — alinhamento.mjs — grava o aceite da pessoa ao alinhamento, ou a delegação dela, na seção "Aceite" do ALINHAMENTO.md.
+- `imagens.mjs` — imagens.mjs — as imagens de referência de um objeto, para as regras 2 e 4 do lugar e para a ficha do modelador.
+- `imagens.test.mjs` — As imagens de referência nas regras 2 e 4 do lugar e na ficha do modelador, em objetos simulados numa pasta temporária. --- defeito: aceite gravado com image…
 - `lugar.mjs` — lugar.mjs — em que lugar do mapa do Cérebro a peça está, e a ficha desse lugar.
 - `lugar.test.mjs` — A ferramenta do lugar: cada regra do mapa casa na peça montada para ela e na ordem, os casos de fronteira caem num lugar só, a mesma pasta dá a mesma ficha, …
 - `tecnicas.mjs` — tecnicas.mjs — a folha de cada técnica e o que a ficha de `modelar-parte` junta no fim.
@@ -5026,6 +5028,8 @@
 - `reguas-na-memoria.test.mjs` — reguas-na-memoria.test.mjs — as réguas de dobra, de vinco e de face degenerada na memória das medidas (plano da reconstrução rápida). Com o armazém, a saída …
 - `regularidade-da-crista.mjs` — regularidade-da-crista.mjs — percorre cada crista da superfície de subdivisão e acusa onde o que ela mede varia de repente, com a posição em mm.
 - `regularidade-da-crista.test.mjs` — regularidade-da-crista.test.mjs — a régua da regularidade de uma crista ao longo dela (plano de conferência, fatia 6).
+- `relatorio-da-medida.mjs` — relatorio-da-medida.mjs — o relatório da medida reprovada, sem os avisos que não reprovam, para quem o grava e para quem o mostra.
+- `relatorio-da-medida.test.mjs` — O relatório da medida reprovada guarda a causa: os avisos saem antes do corte, falha por falha. --- defeito: relatório cortado que só traz avisos e perde a p…
 - `repositorio-autoria.mjs` — repositorio-autoria.mjs — revisões imutáveis com commit como fronteira de visibilidade.
 - `repositorio-autoria.test.ts` — Prova publicação imutável, falha recuperável e conflito explícito.
 - `repositorio-revalidacao.mjs` — repositorio-revalidacao.mjs — persistência R01 sobre o repositório transacional existente.
