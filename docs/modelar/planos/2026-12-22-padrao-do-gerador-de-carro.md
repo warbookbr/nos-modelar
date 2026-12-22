@@ -53,6 +53,10 @@ O contrato da família: **USAR DIRETO**. Muda o `padrao` de opções que já exi
 
 O padrão novo pode fazer a varredura recusar extremos que o antigo construía: a faixa não se estreita sem que a pessoa saiba, e o plano para e relata. Para também se algum perfil não der a geometria que ela viu.
 
+## Andamento
+
+Fatia 1, parcial, em 2026-12-22: o plano parou na condição de parada da varredura. O padrão novo está no contrato (versão 0.2.0), e as 5 chamadas só com o perfil dão a geometria das 5 variantes da receita, por `padrao.test.mjs`. Os testes que partiam do padrão antigo dizem as opções de antes por nome (`opcoes-de-antes.js`), sem caso retirado. A aprovação mecânica reprova 9 sondas, porque o retorno do para-choque da frente não cabe no carro de frente curta ([tentativas](../banco-de-provas/padrao-do-gerador-de-carro-2026-12-22/TENTATIVAS.md)); o `aprovacao.json` segue o de antes, e o `familias:check` fica vermelho até a decisão. A camada da pessoa e os textos esperam por ela.
+
 ## Fechamento
 
 Preencher ao concluir ou cancelar.

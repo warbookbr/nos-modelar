@@ -1,0 +1,11 @@
+# Padrão do gerador de carro: tentativas
+
+Do [plano do padrão do gerador de carro](../../planos/2026-12-22-padrao-do-gerador-de-carro.md).
+
+| Hipótese | Ensaio | Resultado medido | Destino |
+| --- | --- | --- | --- |
+| Controle: antes da mudança, a chamada só com o perfil dá outro carro que a variante da receita | o sha256 de cada vértice, face e parte das 5 `VARIANTES` e das 5 chamadas só com o perfil, em `032e3e88b`, com a geometria de `2302af9eb` | 0 de 5 iguais: 750 a 778 faces na família, 1.656 a 1.704 nas variantes | ficou, como controle |
+| O padrão das onze opções que diferem da `TABELA` basta para a família dar o carro aprovado | os onze `padrao` de `familia.json` trocados, e `npx vitest run procedural/familias/carro-lowpoly/padrao.test.mjs` | 5 de 5 iguais à geometria gravada antes; a variante de cada perfil não mudou; o perfil com o teto de antes sai diferente | ficou |
+| O padrão novo constrói os extremos que o antigo construía | `npm run familia -- aprovar carro-lowpoly` | reprovada, com 18 problemas em 9 sondas: `altura` 2.100, `balancoDianteiro` 0,12 e `comprimento` 2.490 no padrão e no perfil base, `alturaDoOmbro` 1 e `balancoDianteiro` 0,12 no alto, `alturaDoOmbro` 1 no compacto | descartada; o plano parou e relatou, sem estreitar faixa |
+| A causa é o retorno do para-choque da frente, que começa a 20 mm da ponta do ombro do arco, mesmo sem ombro: no carro curto na frente ele fica curto demais ou negativo, e o farol, que vai do nariz ao começo do retorno, some ou vira do avesso | a caixa do para-choque e a do farol nas seis chamadas que falham, contra os cinco perfis | retorno de 188 a 457 mm nos perfis; 58, 34 e 54 mm onde o raio do farol acha a lataria, com o farol a cair para 10 mm de largura; -19, -1 e -13 mm onde o sólido é recusado; com `paraChoque: 'na-lataria'`, as três recusas somem | ficou, como causa |
+| O retorno que começa no máximo 60 mm atrás do nariz, sem chegar a menos de 20 mm do arco, constrói todos os extremos sem mudar os cinco carros | ensaio em `paraChoquesDoPerfil` (contornos.js), com `npm run familia -- aprovar carro-lowpoly --sem-gravar`, desfeito depois | aprovada: 88 sondas (7 recusas declaradas) e 270 de escala (43), 0 extremo nunca construído, e 5 de 5 perfis com a geometria gravada | aguarda decisão; não está no código |

@@ -1,7 +1,7 @@
 {
   "formato": "mecanifica.familia@1",
   "id": "carro-lowpoly",
-  "versao": "0.1.0",
+  "versao": "0.2.0",
   "nivel": "componente",
   "parametros": {
     "comprimento": {
@@ -241,7 +241,7 @@
         "simples",
         "reto"
       ],
-      "padrao": "duplo"
+      "padrao": "simples"
     },
     "teto": {
       "tipo": "escolha",
@@ -250,7 +250,7 @@
         "plano",
         "plano-sem-chanfro"
       ],
-      "padrao": "tres-faces"
+      "padrao": "plano-sem-chanfro"
     },
     "portaMalas": {
       "tipo": "escolha",
@@ -259,7 +259,7 @@
         "sem-quebra",
         "tampa-no-pe"
       ],
-      "padrao": "com-quebra"
+      "padrao": "tampa-no-pe"
     },
     "topoDoParaBrisa": {
       "tipo": "escolha",
@@ -268,7 +268,7 @@
         "nas-janelas",
         "no-corte-das-portas"
       ],
-      "padrao": "no-teto"
+      "padrao": "no-corte-das-portas"
     },
     "topoDoVidroTraseiro": {
       "tipo": "escolha",
@@ -277,7 +277,7 @@
         "nas-janelas",
         "no-corte-das-portas"
       ],
-      "padrao": "no-teto"
+      "padrao": "no-corte-das-portas"
     },
     "fresta": {
       "tipo": "escolha",
@@ -286,7 +286,7 @@
         "vinco",
         "linha"
       ],
-      "padrao": "nenhuma"
+      "padrao": "vinco"
     },
     "paraChoque": {
       "tipo": "escolha",
@@ -294,7 +294,7 @@
         "na-lataria",
         "peca"
       ],
-      "padrao": "na-lataria"
+      "padrao": "peca"
     },
     "farois": {
       "tipo": "escolha",
@@ -302,7 +302,7 @@
         "nenhum",
         "dois-retangulares"
       ],
-      "padrao": "nenhum"
+      "padrao": "dois-retangulares"
     },
     "lanternas": {
       "tipo": "escolha",
@@ -310,7 +310,7 @@
         "nenhuma",
         "nos-cantos"
       ],
-      "padrao": "nenhuma"
+      "padrao": "nos-cantos"
     },
     "aro": {
       "tipo": "escolha",
@@ -318,7 +318,7 @@
         "liso",
         "calota"
       ],
-      "padrao": "liso"
+      "padrao": "calota"
     },
     "cantos": {
       "tipo": "escolha",
@@ -328,7 +328,7 @@
         "reto",
         "chanfro-nas-luzes"
       ],
-      "padrao": "chanfro-inteiro"
+      "padrao": "reto"
     },
     "ombroNaFrente": {
       "tipo": "escolha",

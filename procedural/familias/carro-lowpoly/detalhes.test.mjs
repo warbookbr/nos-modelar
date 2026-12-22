@@ -22,6 +22,7 @@ import { manifoldCarregada } from '../../nucleo/manifold.js';
 import { LIMITE_DE_FACE_FINA } from '../../nucleo/topologia.js';
 import { ESCOLHAS } from './contornos.js';
 import { CONTRATO_LIDO, carroLowpoly } from './index.js';
+import { carroDeAntes } from './opcoes-de-antes.js';
 
 const PERFIS = Object.keys(CONTRATO_LIDO.perfis);
 /* as escolhas de forma da peça, fechadas pela pessoa */
@@ -45,22 +46,22 @@ const desloca = (linha, dz) => linha.map(([z, y]) => [z + dz, y]);
 const piorDesvio = (r) => Math.max(...Object.values(r.detalhes).flatMap((porLado) => Object.values(porLado).map((d) => d.desvio)));
 
 describe('a camada de detalhes do carro low poly', () => {
-  it('são duas escolhas do contrato, com o padrão no carro de antes: sem para-choque nem fresta, a mesma malha', () => {
-    for (const [escolha, padrao] of [['fresta', 'nenhuma'], ['paraChoque', 'na-lataria']]) {
+  it('são duas escolhas do contrato, com o padrão no carro de base: o para-choque como peça e a fresta por vinco; sem eles, o carro de antes não tem a camada', () => {
+    for (const [escolha, padrao] of [['fresta', 'vinco'], ['paraChoque', 'peca']]) {
       expect(CONTRATO_LIDO.parametros[escolha], escolha).toMatchObject({ tipo: 'escolha', opcoes: [...ESCOLHAS[escolha]], padrao });
     }
-    const hoje = carroLowpoly();
-    expect(carroLowpoly({ fresta: 'nenhuma', paraChoque: 'na-lataria' }).impressao).toBe(hoje.impressao);
-    expect(hoje.paraChoques).toEqual({});
-    expect(hoje.frestas).toEqual({});
+    const antes = carroDeAntes();
+    expect(carroLowpoly({ fresta: 'vinco', paraChoque: 'peca' }).impressao).toBe(carroLowpoly().impressao);
+    expect(antes.paraChoques).toEqual({});
+    expect(antes.frestas).toEqual({});
     /* defeito plantado: cada opção com forma muda a malha */
-    for (const tabela of [{ fresta: 'vinco' }, { fresta: 'linha' }, { paraChoque: 'peca' }]) expect(carroLowpoly(tabela).impressao, JSON.stringify(tabela)).not.toBe(hoje.impressao);
+    for (const tabela of [{ fresta: 'vinco' }, { fresta: 'linha' }, { paraChoque: 'peca' }]) expect(carroDeAntes(tabela).impressao, JSON.stringify(tabela)).not.toBe(antes.impressao);
   });
 
   it('cada detalhe fica a até 5 mm do trecho da folha lateral nos dois lados, e a medida acusa a porta e o retorno deslocados', () => {
     const trechos = trechosDosDetalhes(LATERAL.especDaFolha({ teto: DA_PECA.teto, portaMalas: DA_PECA.portaMalas }));
     for (const fresta of FRESTAS_COM_FORMA) {
-      const s = carroLowpoly({ ...DA_PECA, fresta, paraChoque: 'peca' });
+      const s = carroDeAntes({ ...DA_PECA, fresta, paraChoque: 'peca' });
       const r = conferenciaDosDetalhes(s, { trechos });
       expect(Object.keys(r.detalhes).sort(), fresta).toEqual(['paraChoqueDianteiro', 'paraChoqueTraseiro', 'portaDianteira', 'portaTraseira']);
       expect(r.ok, fresta).toBe(true);
@@ -73,11 +74,11 @@ describe('a camada de detalhes do carro low poly', () => {
       }
     }
     /* sem detalhes não há o que medir, e o para-choque na lataria não tem o contorno do retorno */
-    expect(conferenciaDosDetalhes(carroLowpoly(DA_PECA), { trechos }).detalhes).toEqual({});
+    expect(conferenciaDosDetalhes(carroDeAntes(DA_PECA), { trechos }).detalhes).toEqual({});
   });
 
   it('a face estreita do sulco é explicada pela linha da porta, e sem ela vira degrau', () => {
-    const s = carroLowpoly({ ...DA_PECA, fresta: 'vinco', paraChoque: 'peca' });
+    const s = carroDeAntes({ ...DA_PECA, fresta: 'vinco', paraChoque: 'peca' });
     const referencia = referenciaDaFamilia(s);
     const vidros = { ...s.vidros, ...s.paraChoques };
     const estreitas = facesEstreitas(s.carroceria, { referencia, vidros });
@@ -91,12 +92,12 @@ describe('a camada de detalhes do carro low poly', () => {
   it('no carro de base e nos cinco perfis, cada fresta com o para-choque como peça passa nas guardas, com a sombra de antes e as faces finas sem subir', () => {
     const wasm = manifoldCarregada();
     const manifold = ({ vertices, triangulos }) => new wasm.Manifold(new wasm.Mesh({ numProp: 3, vertProperties: Float32Array.from(vertices.flat()), triVerts: Uint32Array.from(triangulos.flat()) }));
-    expect(finos(carroLowpoly(DA_PECA).carroceria)).toBe(FINAS_DA_PECA);
+    expect(finos(carroDeAntes(DA_PECA).carroceria)).toBe(FINAS_DA_PECA);
     for (const perfil of PERFIS) {
-      const antes = carroLowpoly({ perfil, ...DA_PECA });
+      const antes = carroDeAntes({ perfil, ...DA_PECA });
       for (const fresta of FRESTAS_COM_FORMA) {
         const rotulo = `${perfil} ${fresta}`;
-        const s = carroLowpoly({ perfil, ...DA_PECA, fresta, paraChoque: 'peca' });
+        const s = carroDeAntes({ perfil, ...DA_PECA, fresta, paraChoque: 'peca' });
         expect(s.carroceria.fechado, rotulo).toBe(true);
         expect(s.numeroDeTriangulos, rotulo).toBeLessThanOrEqual(1500);
         expect(Object.keys(s.paraChoques).sort(), rotulo).toEqual(['paraChoqueDianteiro', 'paraChoqueTraseiro']);

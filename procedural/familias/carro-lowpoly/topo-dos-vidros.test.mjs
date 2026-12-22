@@ -26,6 +26,7 @@ import { manifoldCarregada } from '../../nucleo/manifold.js';
 import { LIMITE_DE_FACE_FINA } from '../../nucleo/topologia.js';
 import { ESCOLHAS } from './contornos.js';
 import { CONTRATO_LIDO, carroLowpoly, parametrosDoCarro } from './index.js';
+import { carroDeAntes, parametrosDeAntes } from './opcoes-de-antes.js';
 
 const OPCOES = ['no-teto', 'nas-janelas', 'no-corte-das-portas'];
 /* a altura do esqueleto em que cada alto abaixo do teto põe a borda de cima do vidro */
@@ -68,21 +69,21 @@ const latariaNoMeio = (s, nome) => {
 };
 
 describe('o alto do para-brisa e do vidro traseiro do carro low poly', () => {
-  it('são escolhas do contrato com as três opções, e o no-teto, o padrão, é o carro de hoje', () => {
+  it('são escolhas do contrato com as três opções, e o no-corte-das-portas, o padrão, é o do carro de base', () => {
     for (const nome of Object.values(VIDROS)) {
-      expect(CONTRATO_LIDO.parametros[nome]).toMatchObject({ tipo: 'escolha', opcoes: OPCOES, padrao: 'no-teto' });
+      expect(CONTRATO_LIDO.parametros[nome]).toMatchObject({ tipo: 'escolha', opcoes: OPCOES, padrao: 'no-corte-das-portas' });
       expect([...ESCOLHAS[nome]]).toEqual(OPCOES);
-      expect(parametrosDoCarro()[nome]).toBe('no-teto');
-      expect(carroLowpoly({ [nome]: 'no-teto' }).impressao).toBe(carroLowpoly().impressao);
-      expect(carroLowpoly({ ...DA_PECA, [nome]: 'no-teto' }).impressao).toBe(carroLowpoly(DA_PECA).impressao);
-      expect(() => parametrosDoCarro({ [nome]: 'no-pe' })).toThrow(new RegExp(nome));
+      expect(parametrosDoCarro()[nome]).toBe('no-corte-das-portas');
+      expect(carroLowpoly({ [nome]: 'no-corte-das-portas' }).impressao).toBe(carroLowpoly().impressao);
+      expect(carroLowpoly({ ...DA_PECA, [nome]: 'no-corte-das-portas' }).impressao).toBe(carroLowpoly(DA_PECA).impressao);
+      expect(() => parametrosDeAntes({ [nome]: 'no-pe' })).toThrow(new RegExp(nome));
     }
   });
 
   it('no nas-janelas e no no-corte-das-portas, o alto do vidro fica na altura do alto das janelas ou das portas e a lataria acima dele vai até o alto da rampa; os lados e o pé seguem com a moldura', () => {
     for (const perfil of PERFIS) for (const teto of ['plano', 'plano-sem-chanfro']) for (const [topo, altura] of Object.entries(ALTURA_DO_ALTO)) {
-      const hoje = carroLowpoly({ perfil, ombro: 'simples', teto });
-      const nasJanelas = carroLowpoly({ perfil, ombro: 'simples', teto, topoDoParaBrisa: topo, topoDoVidroTraseiro: topo });
+      const hoje = carroDeAntes({ perfil, ombro: 'simples', teto });
+      const nasJanelas = carroDeAntes({ perfil, ombro: 'simples', teto, topoDoParaBrisa: topo, topoDoVidroTraseiro: topo });
       const { yTopoDasJanelas, p } = nasJanelas.esqueleto;
       /* o corte das portas fica uma moldura acima do alto das janelas */
       expect(nasJanelas.esqueleto.yAltoDaPorta - yTopoDasJanelas, `${perfil} ${teto}`).toBeCloseTo(p.molduraDaJanela, 3);
@@ -107,10 +108,10 @@ describe('o alto do para-brisa e do vidro traseiro do carro low poly', () => {
   it('cada combinação, no carro de base e nos cinco perfis, nos três tetos, passa nas guardas, e as faces finas da peça não sobem', () => {
     const wasm = manifoldCarregada();
     const manifold = ({ vertices, triangulos }) => new wasm.Manifold(new wasm.Mesh({ numProp: 3, vertProperties: Float32Array.from(vertices.flat()), triVerts: Uint32Array.from(triangulos.flat()) }));
-    expect(finos(carroLowpoly(DA_PECA).carroceria)).toBe(FINAS_DA_PECA);
+    expect(finos(carroDeAntes(DA_PECA).carroceria)).toBe(FINAS_DA_PECA);
     for (const perfil of PERFIS) for (const teto of TETOS) for (const altos of ALTOS) {
       const rotulo = `${perfil} ${teto} ${JSON.stringify(altos)}`;
-      const s = carroLowpoly({ perfil, ombro: 'simples', teto, ...altos });
+      const s = carroDeAntes({ perfil, ombro: 'simples', teto, ...altos });
       expect(s.carroceria.fechado, rotulo).toBe(true);
       expect(s.carroceria.projecoes.frente, rotulo).toHaveLength(1);
       expect(s.numeroDeTriangulos, rotulo).toBeLessThanOrEqual(1500);
@@ -149,7 +150,7 @@ describe('o alto do para-brisa e do vidro traseiro do carro low poly', () => {
         expect(examinarDesenho(desenho).colisoes, rotulo).toEqual([]);
         /* o vidro de rampa da família, pela borda da face de fora, contra a camada de vidro da folha; o do tres-faces vai de coluna a
            coluna e não é o trapézio da folha, e só o alto dele é medido (o da folha, na mesma altura) */
-        const s = carroLowpoly(escolhas);
+        const s = carroDeAntes(escolhas);
         for (const nome of vidros) {
           if (teto === 'tres-faces') {
             const pts = espec.camadas.find((c) => c.nome === nome).pts;
@@ -161,12 +162,12 @@ describe('o alto do para-brisa e do vidro traseiro do carro low poly', () => {
       }
     }
     /* defeito plantado: o vidro de cada alto nas janelas contra a folha do no-teto passa longe dela */
-    const daPeca = carroLowpoly({ ...DA_PECA, topoDoParaBrisa: 'nas-janelas', topoDoVidroTraseiro: 'nas-janelas' });
+    const daPeca = carroDeAntes({ ...DA_PECA, topoDoParaBrisa: 'nas-janelas', topoDoVidroTraseiro: 'nas-janelas' });
     expect(desvio(FRONTAL.especDaFolha(DA_PECA), daPeca, 'paraBrisa', 'frente', false)).toBeGreaterThan(50);
     expect(desvio(TRASEIRA.especDaFolha(DA_PECA), daPeca, 'vidroTraseiro', 'frente', false)).toBeGreaterThan(50);
     expect(desvio(SUPERIOR.especDaFolha(DA_PECA), daPeca, 'paraBrisa', 'planta', true)).toBeGreaterThan(50);
     /* e o para-brisa no corte das portas contra a folha do nas-janelas: 40 mm acima, na rampa */
-    const noCorte = carroLowpoly({ ...DA_PECA, topoDoParaBrisa: 'no-corte-das-portas' });
+    const noCorte = carroDeAntes({ ...DA_PECA, topoDoParaBrisa: 'no-corte-das-portas' });
     expect(desvio(FRONTAL.especDaFolha({ ...DA_PECA, topoDoParaBrisa: 'nas-janelas' }), noCorte, 'paraBrisa', 'frente', false)).toBeGreaterThan(20);
     expect(desvio(FRONTAL.especDaFolha({ ...DA_PECA, topoDoParaBrisa: 'no-corte-das-portas' }), noCorte, 'paraBrisa', 'frente', false)).toBeLessThan(1);
   });

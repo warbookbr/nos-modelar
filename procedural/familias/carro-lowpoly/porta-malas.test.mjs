@@ -27,6 +27,7 @@ import { manifoldCarregada } from '../../nucleo/manifold.js';
 import { LIMITE_DE_FACE_FINA } from '../../nucleo/topologia.js';
 import { ESCOLHAS } from './contornos.js';
 import { CONTRATO_LIDO, carroLowpoly, parametrosDoCarro } from './index.js';
+import { carroDeAntes, parametrosDeAntes } from './opcoes-de-antes.js';
 
 const OPCOES = ['com-quebra', 'sem-quebra', 'tampa-no-pe'];
 const PERFIS = Object.keys(CONTRATO_LIDO.perfis);
@@ -81,17 +82,17 @@ const sombraContraFolha = (espec, s, vista, trocar = false) => {
 };
 
 describe('o porta-malas do carro low poly', () => {
-  it('é uma escolha do contrato com as três opções, e o com-quebra, o padrão, é o carro de hoje', () => {
-    expect(CONTRATO_LIDO.parametros.portaMalas).toMatchObject({ tipo: 'escolha', opcoes: OPCOES, padrao: 'com-quebra' });
+  it('é uma escolha do contrato com as três opções, e o tampa-no-pe, o padrão, é o do carro de base', () => {
+    expect(CONTRATO_LIDO.parametros.portaMalas).toMatchObject({ tipo: 'escolha', opcoes: OPCOES, padrao: 'tampa-no-pe' });
     expect([...ESCOLHAS.portaMalas]).toEqual(OPCOES);
-    expect(parametrosDoCarro().portaMalas).toBe('com-quebra');
-    expect(carroLowpoly({ portaMalas: 'com-quebra' }).impressao).toBe(carroLowpoly().impressao);
-    expect(carroLowpoly({ ...DA_PECA, portaMalas: 'com-quebra' }).impressao).toBe(carroLowpoly(DA_PECA).impressao);
-    expect(() => parametrosDoCarro({ portaMalas: 'lateral-a-prumo' })).toThrow(/portaMalas/);
+    expect(parametrosDoCarro().portaMalas).toBe('tampa-no-pe');
+    expect(carroLowpoly({ portaMalas: 'tampa-no-pe' }).impressao).toBe(carroLowpoly().impressao);
+    expect(carroLowpoly({ ...DA_PECA, portaMalas: 'tampa-no-pe' }).impressao).toBe(carroLowpoly(DA_PECA).impressao);
+    expect(() => parametrosDeAntes({ portaMalas: 'lateral-a-prumo' })).toThrow(/portaMalas/);
   });
 
   it('cada opção muda a forma que promete: sem a quebra, a tampa sobe à reta do vidro à cauda; no pé, nada do porta-malas passa do pé da estufa, e a cunha some', () => {
-    const [atual, semQuebra, noPe] = OPCOES.map((portaMalas) => carroLowpoly({ ...DA_PECA, portaMalas }));
+    const [atual, semQuebra, noPe] = OPCOES.map((portaMalas) => carroDeAntes({ ...DA_PECA, portaMalas }));
     const E = atual.esqueleto;
     const [zQ, yQ] = E.deTras.quebraDaTampa;
     const cauda = E.deTras.cauda;
@@ -127,7 +128,7 @@ describe('o porta-malas do carro low poly', () => {
 
   it('no tampa-no-pe o vidro traseiro tem a moldura nos quatro lados, no base e nos cinco perfis, com os dois tetos planos', () => {
     for (const perfil of PERFIS) for (const teto of ['plano', 'plano-sem-chanfro']) {
-      const s = carroLowpoly({ perfil, ombro: 'simples', teto, portaMalas: 'tampa-no-pe' });
+      const s = carroDeAntes({ perfil, ombro: 'simples', teto, portaMalas: 'tampa-no-pe' });
       const moldura = s.esqueleto.p.molduraDaJanela;
       const { menor, maior, lados } = larguraDaLataria(s, 'vidroTraseiro');
       expect(Object.keys(lados).sort(), `${perfil} ${teto}`).toEqual(['baixo', 'cima', 'lado']);
@@ -139,10 +140,10 @@ describe('o porta-malas do carro low poly', () => {
   it('cada opção, no carro de base e nos cinco perfis, com o ombro e o teto da peça, passa nas guardas, e as faces finas da peça não sobem', () => {
     const wasm = manifoldCarregada();
     const manifold = ({ vertices, triangulos }) => new wasm.Manifold(new wasm.Mesh({ numProp: 3, vertProperties: Float32Array.from(vertices.flat()), triVerts: Uint32Array.from(triangulos.flat()) }));
-    expect(finos(carroLowpoly(DA_PECA).carroceria)).toBe(FINAS_DA_PECA);
+    expect(finos(carroDeAntes(DA_PECA).carroceria)).toBe(FINAS_DA_PECA);
     for (const perfil of PERFIS) for (const portaMalas of OPCOES) for (const escolhas of [DA_PECA, {}]) {
       const rotulo = `${perfil} ${portaMalas} ${JSON.stringify(escolhas)}`;
-      const s = carroLowpoly({ perfil, ...escolhas, portaMalas });
+      const s = carroDeAntes({ perfil, ...escolhas, portaMalas });
       expect(s.carroceria.fechado, rotulo).toBe(true);
       expect(s.carroceria.projecoes.frente, rotulo).toHaveLength(1);
       expect(s.numeroDeTriangulos, rotulo).toBeLessThanOrEqual(1500);
@@ -172,7 +173,7 @@ describe('o porta-malas do carro low poly', () => {
         const { relatorio, desenho } = prancha(espec);
         expect(relatorio.alertas, rotulo).toEqual([]);
         expect(examinarDesenho(desenho).colisoes, rotulo).toEqual([]);
-        const s = carroLowpoly({ ...escolhas, portaMalas });
+        const s = carroDeAntes({ ...escolhas, portaMalas });
         expect(sombraContraFolha(espec, s, vista, trocar).ok, rotulo).toBe(true);
         /* o vidro traseiro de rampa da família, pela borda da face de fora, contra a camada de vidro da folha, nos tetos planos */
         if (!escolhas.teto || folha === 'lateral' || folha === 'frontal') continue;
@@ -184,7 +185,7 @@ describe('o porta-malas do carro low poly', () => {
       }
     }
     /* defeito plantado: a sombra de cada opção contra a folha lateral do com-quebra fura o gate na traseira, e só nela */
-    const reprovados = (portaMalas) => sombraContraFolha(LATERAL.especDaFolha({ teto: DA_PECA.teto }), carroLowpoly({ ...DA_PECA, portaMalas }), 'lado')
+    const reprovados = (portaMalas) => sombraContraFolha(LATERAL.especDaFolha({ teto: DA_PECA.teto }), carroDeAntes({ ...DA_PECA, portaMalas }), 'lado')
       .vistas[0].trechos.filter((t) => !t.ok).map((t) => t.nome);
     expect(reprovados('com-quebra')).toEqual([]);
     expect(reprovados('sem-quebra')).toEqual(['traseira']);

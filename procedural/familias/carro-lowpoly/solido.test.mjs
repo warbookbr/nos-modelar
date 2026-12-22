@@ -25,11 +25,13 @@ import { ErroChamadaDeFamilia } from '../../../src/autoria/chamar-familia.js';
 import { LIMITES, fidelidadeDasVistas } from '../../../tools/modelar/prancha/prancha-contra-contornos.mjs';
 import { parametrosDoCarroDeBase } from '../../pecas/carro-lowpoly-base/referencias/contornos-da-familia.mjs';
 import { LARGURA_MINIMA_DA_FACE, arcoNaVistaDeLado, conferenciaDosVidros, degrausDe, facesEstreitas, linhasDeDentro, referenciaDaFamilia, sombraContraAsFolhas } from '../../pecas/carro-lowpoly-base/referencias/conferencia-do-solido.mjs';
+import { TABELA } from '../../pecas/carro-lowpoly-base/receita.js';
 import { manifoldCarregada } from '../../nucleo/manifold.js';
 import { solidoPelasVistas, sombrasNasVistas } from '../../nucleo/lacos-pelas-vistas.js';
 import { INTERNAS, bolsoesDasRodas, camadasDaFamilia, folgaDaCaixa, noBolsao, xDentroDoPneu } from './camadas.js';
 import { ESCOLHAS, PARAMETROS } from './contornos.js';
-import { CONTRATO_LIDO, carroLowpoly, parametrosDoCarro } from './index.js';
+import { CONTRATO_LIDO, parametrosDoCarro } from './index.js';
+import { carroDeAntes, parametrosDeAntes } from './opcoes-de-antes.js';
 import { carroceriaDasVistas, solidoDoCarro, trocarDiagonais } from './solido.js';
 import { LIMITE_DE_FACE_FINA } from '../../nucleo/topologia.js';
 
@@ -62,8 +64,10 @@ describe('contrato da família carro-lowpoly', () => {
     expect(CONTRATO_LIDO.parametros.perfilDaTraseira).toMatchObject({ tipo: 'escolha', opcoes: [...ESCOLHAS.perfilDaTraseira], padrao: 'tres-volumes' });
   });
 
-  it('chamada sem parâmetro é o carro de base da prancha', () => {
-    expect(parametrosDoCarro({})).toEqual(parametrosDoCarroDeBase());
+  it('com as opções de antes ditas por nome é o carro da prancha, e a chamada sem parâmetro tem as escolhas da TABELA do carro de base', () => {
+    const { perfil: _perfil, ...daTabela } = TABELA;
+    expect(parametrosDoCarro({})).toEqual({ ...parametrosDoCarroDeBase(), ...daTabela });
+    expect(parametrosDeAntes({})).toEqual(parametrosDoCarroDeBase());
   });
 
   it('cada extremo de cada faixa e cada opção constrói um sólido fechado ou é recusado com a restrição ou a opção que serve', () => {
@@ -72,7 +76,7 @@ describe('contrato da família carro-lowpoly', () => {
     for (const [nome, p] of Object.entries(CONTRATO_LIDO.parametros)) {
       for (const valor of p.tipo === 'escolha' ? p.opcoes : [p.minimo, p.maximo]) {
         let s;
-        try { s = carroLowpoly({ [nome]: valor }); } catch (erro) {
+        try { s = carroDeAntes({ [nome]: valor }); } catch (erro) {
           expect(erro, `${nome}=${valor}`).toBeInstanceOf(ErroChamadaDeFamilia);
           expect(CONTRATO_LIDO.restricoes.map((r) => r.id), `${nome}=${valor}`).toContain(erro.restricao);
           recusas.push(`${nome}=${valor}`);
@@ -87,18 +91,18 @@ describe('contrato da família carro-lowpoly', () => {
     expect(recusas.filter((r) => /^(ombroDoArco|perfilDaTraseira)=/.test(r))).toEqual([]);
     expect(recusas.length).toBeLessThan(20);
     expect(maisTriangulos).toBeLessThanOrEqual(2000);
-    expect(carroLowpoly({ ladosDoArco: 16, ladosDoPneu: 24 }).numeroDeTriangulos).toBeLessThanOrEqual(2000);
+    expect(carroDeAntes({ ladosDoArco: 16, ladosDoPneu: 24 }).numeroDeTriangulos).toBeLessThanOrEqual(2000);
   });
 
   it('recusa a opção sem forma dizendo a que serve, e a restrição violada pelo id', () => {
-    expect(() => parametrosDoCarro({ ombroDoArco: 'bolha' })).toThrow(/parametros\.ombroDoArco recebeu "bolha"; aceito: uma das opções da escolha 'ombroDoArco': nenhum/);
-    expect(() => parametrosDoCarro({ picoDoTeto: 5 })).toThrow(/canto-do-teto-nao-come-o-chanfro/);
-    expect(() => parametrosDoCarro({ comprimentoDoTeto: 0.44 })).toThrow(/teto-antes-do-vidro-traseiro/);
+    expect(() => parametrosDeAntes({ ombroDoArco: 'bolha' })).toThrow(/parametros\.ombroDoArco recebeu "bolha"; aceito: uma das opções da escolha 'ombroDoArco': nenhum/);
+    expect(() => parametrosDeAntes({ picoDoTeto: 5 })).toThrow(/canto-do-teto-nao-come-o-chanfro/);
+    expect(() => parametrosDeAntes({ comprimentoDoTeto: 0.44 })).toThrow(/teto-antes-do-vidro-traseiro/);
   });
 });
 
 describe('sólido do carro de base em camadas', () => {
-  const s = carroLowpoly();
+  const s = carroDeAntes();
 
   it('une o corpo de baixo com as duas caixas de roda e a estufa numa carroceria fechada, com as rodas, em até 1.500 triângulos', () => {
     expect(Object.keys(s.camadas)).toEqual(['corpoDeBaixo', 'corpoDeBaixo.caixaDianteira', 'corpoDeBaixo.caixaTraseira', 'estufa']);
@@ -169,7 +173,7 @@ describe('sólido do carro de base em camadas', () => {
 
   it('acusa nas linhas de dentro e na borda dos vidros o defeito plantado, vista a vista: o para-brisa mais deitado e a estufa mais larga', () => {
     const linhas = (p) => {
-      const sp = carroLowpoly(p);
+      const sp = carroDeAntes(p);
       const vidros = conferenciaDosVidros(sp);
       const dosVidros = Object.fromEntries(['paraBrisa', 'vidroTraseiro'].flatMap((nome) => vidros[nome].contraAsFolhas.map((c) => [`${c.folha}.${c.camada}`, c.desvio])));
       return { ...Object.fromEntries(linhasDeDentro(sp.carroceria).map((l) => [`${l.vista}.${l.camada}`, l.desvio])), ...dosVidros };
@@ -193,15 +197,15 @@ describe('sólido do carro de base em camadas', () => {
       expect(Math.min(...r.vertices.map((v) => v[1])), nome).toBeCloseTo(0, 3);
     }
     for (const n of [8, 24]) {
-      const outra = carroLowpoly({ ladosDoPneu: n });
+      const outra = carroDeAntes({ ladosDoPneu: n });
       expect(outra.rodas.dianteiraEsq.numeroDeTriangulos).toBe(4 * n - 4);
       expect(outra.rodas.dianteiraEsq.vertices).toHaveLength(2 * n);
     }
   });
 
   it('é determinístico: a mesma chamada dá a mesma impressão da malha', () => {
-    expect(carroLowpoly().impressao).toBe(s.impressao);
-    expect(carroLowpoly({ ladosDoArco: 13 }).impressao).not.toBe(s.impressao);
+    expect(carroDeAntes().impressao).toBe(s.impressao);
+    expect(carroDeAntes({ ladosDoArco: 13 }).impressao).not.toBe(s.impressao);
   });
 
   it('a sombra da carroceria fica no gate da ficha contra as folhas lateral, frontal e superior', () => {
@@ -215,13 +219,13 @@ describe('sólido do carro de base em camadas', () => {
   });
 
   it('acusa o defeito plantado pelo nome do trecho: o nariz mais baixo, o arco de 6 lados entre os vértices e a frente mais afunilada na planta', () => {
-    const nariz = sombraContraAsFolhas(carroLowpoly({ alturaDoNariz: 0.85 }).carroceria);
+    const nariz = sombraContraAsFolhas(carroDeAntes({ alturaDoNariz: 0.85 }).carroceria);
     expect(fora(nariz.lateral)).toEqual(['frente']);
     expect(nariz.frontal.ok && nariz.superior.ok).toBe(true);
     /* os vértices do arco ficam no círculo da folha; o desvio é o da corda, entre eles */
-    const arco = sombraContraAsFolhas(carroLowpoly({ ladosDoArco: 6 }).carroceria);
+    const arco = sombraContraAsFolhas(carroDeAntes({ ladosDoArco: 6 }).carroceria);
     expect(fora(arco.lateral)).toEqual(['arcoDianteiro', 'arcoTraseiro']);
-    const planta = sombraContraAsFolhas(carroLowpoly({ afunilamentoDaFrente: 0.15 }).carroceria);
+    const planta = sombraContraAsFolhas(carroDeAntes({ afunilamentoDaFrente: 0.15 }).carroceria);
     /* o canto do chanfro recua no flanco, e os lados encurtam com ele; a traseira fica */
     expect(fora(planta.superior)).toEqual(['frente', 'ladoDir', 'ladoEsq']);
     expect(planta.lateral.ok).toBe(true);
@@ -275,7 +279,7 @@ describe('a troca de diagonais na união das camadas', () => {
   });
 
   it('a carroceria do carro de base sai fechada, com no máximo as 27 faces finas da rodada 2 com o vidro rente', () => {
-    const { carroceria } = solidoDoCarro(parametrosDoCarro());
+    const { carroceria } = solidoDoCarro(parametrosDeAntes());
     expect(carroceria.fechado).toBe(true);
     expect(finos(carroceria)).toBeLessThanOrEqual(27);
   });
@@ -283,20 +287,20 @@ describe('a troca de diagonais na união das camadas', () => {
 
 describe('as faces estreitas da carroceria do carro low poly', () => {
   it(`nenhuma face plana mais estreita que ${LARGURA_MINIMA_DA_FACE} mm fica sem trecho de folha ou sem vidro que a cubra, no carro de base e nos cinco perfis`, () => {
-    const s = carroLowpoly();
+    const s = carroDeAntes();
     const base = facesEstreitas(s.carroceria, { vidros: s.vidros });
     expect(base.filter((f) => f.trecho).length).toBeGreaterThan(0);
     expect(degrausDe(base)).toEqual([]);
     /* as cobertas são só as paredes do recorte dos vidros rentes */
     for (const f of base.filter((x) => x.coberta)) expect(f.nomes.every((n) => n.startsWith('recorte:')), f.nomes.join()).toBe(true);
     for (const perfil of Object.keys(CONTRATO_LIDO.perfis)) {
-      const sp = carroLowpoly({ perfil });
+      const sp = carroDeAntes({ perfil });
       expect(degrausDe(facesEstreitas(sp.carroceria, { referencia: referenciaDaFamilia(sp), vidros: sp.vidros })), perfil).toEqual([]);
     }
   });
 
   it('acusa a parede do recorte que o vidro não enche: com 3 mm de recuo, cada parede vira degrau', () => {
-    const fundo = solidoDoCarro(parametrosDoCarro(), { recuoDoVidro: 3 });
+    const fundo = solidoDoCarro(parametrosDeAntes(), { recuoDoVidro: 3 });
     const achados = degrausDe(facesEstreitas(fundo.carroceria, { vidros: fundo.vidros }));
     expect(achados.length).toBeGreaterThan(0);
     for (const f of achados) expect(f.nomes.some((n) => n.startsWith('recorte:')), f.nomes.join()).toBe(true);
@@ -306,7 +310,7 @@ describe('as faces estreitas da carroceria do carro low poly', () => {
   });
 
   it('acusa a prateleira de 15 mm, a parede e os dois degraus da estufa de 760 sobre o pé de 775, e o controle de 775 não', () => {
-    const { camadas, internas } = camadasDaFamilia(parametrosDoCarro({}));
+    const { camadas, internas } = camadasDaFamilia(parametrosDeAntes({}));
     const plantaEm = (x) => {
       const zF = camadas.estufa.planta.trechos.frente[0][1];
       const zT = camadas.estufa.planta.trechos.traseira[0][1];
@@ -353,8 +357,8 @@ describe('a caixa de roda do carro low poly', () => {
 
   for (const perfil of Object.keys(CONTRATO_LIDO.perfis)) {
     it(`no perfil ${perfil}, o meio do carro fica cheio, o arco aparece pela borda de fora e o pneu não cruza a carroceria`, () => {
-      const P = parametrosDoCarro({ perfil });
-      const s = carroLowpoly({ perfil });
+      const P = parametrosDeAntes({ perfil });
+      const s = carroDeAntes({ perfil });
       const { A } = s.esqueleto;
       const xParede = xDentroDoPneu(A, P) - folgaDaCaixa(A);
       expect(folgaDaCaixa(A), perfil).toBeGreaterThan(0);
@@ -382,9 +386,9 @@ describe('a caixa de roda do carro low poly', () => {
   }
 
   it('acusa o defeito plantado: sem as caixas o fundo aparece pelo arco, e a roda empurrada além da folga cruza a carroceria', () => {
-    const P = parametrosDoCarro({});
+    const P = parametrosDeAntes({});
     const { camadas } = camadasDaFamilia(P);
-    const s = carroLowpoly();
+    const s = carroDeAntes();
     const { A } = s.esqueleto;
     const xParede = xDentroDoPneu(A, P) - folgaDaCaixa(A);
     const partes = Object.entries(camadas).filter(([nome]) => !INTERNAS.includes(nome)).map(([, v]) => manifold(solidoPelasVistas(v)));
@@ -408,13 +412,13 @@ describe('a caixa de roda do carro low poly', () => {
    para a folha lateral. Na rodada 2 a parede do fundo do bolsão tinha a cor da lataria e olhava para o mesmo lado, o arco não se lia,
    e o crítico leu nele 735 mm de largura; a sombra da carroceria, que mede o arco sem as caixas de roda, não é o que a vista mostra. */
 describe('o arco da roda na vista de lado', () => {
-  const s = carroLowpoly();
+  const s = carroDeAntes();
   const BOLSAO = /:lado\.arco(Dianteiro|Traseiro)$|paredeDaCaixa|fundoDaCaixa|baixoDaCaixa/;
   const centro = (c, t) => [0, 1, 2].map((e) => (c.vertices[t[0]][e] + c.vertices[t[1]][e] + c.vertices[t[2]][e]) / 3);
 
   it('o bolsão de cada roda é o teto, a parede do fundo e o fundo da caixa, pelo nome das faces, no carro de base e nos cinco perfis', () => {
     for (const perfil of [null, ...Object.keys(CONTRATO_LIDO.perfis)]) {
-      const sp = carroLowpoly(perfil ? { perfil } : {});
+      const sp = carroDeAntes(perfil ? { perfil } : {});
       const c = sp.carroceria;
       const bolsoes = bolsoesDasRodas(sp.esqueleto.A);
       const pelaRegra = c.triangulos.map((t) => noBolsao(centro(c, t), bolsoes));
@@ -435,7 +439,7 @@ describe('o arco da roda na vista de lado', () => {
     }
     /* em cada perfil, contra os contornos da própria família: o arco que a vista de lado mostra e a sombra de lado da carroceria */
     for (const perfil of Object.keys(CONTRATO_LIDO.perfis)) {
-      const sp = carroLowpoly({ perfil });
+      const sp = carroDeAntes({ perfil });
       const lateral = referenciaDaFamilia(sp).lateral;
       const r = arcoNaVistaDeLado(sp, { trechos: lateral });
       expect(r.ok, perfil).toBe(true);
@@ -452,13 +456,13 @@ describe('o arco da roda na vista de lado', () => {
   it('nenhum ponto da lateral da família desce abaixo da soleira, e o pé de antes, no baixo, sai do sólido', () => {
     const pedidos = [...Object.keys(CONTRATO_LIDO.perfis).map((perfil) => ({ perfil })), { alturaDoNariz: 0.75 }, { perfil: 'baixo', alturaDoNariz: 0.75 }, { alturaDaSoleira: 1.2 }, { perfil: 'baixo', alturaDaCauda: 0.8 }];
     for (const pedido of pedidos) {
-      const sp = carroLowpoly(pedido);
+      const sp = carroDeAntes(pedido);
       const lateral = referenciaDaFamilia(sp).lateral;
       const menor = Math.min(...Object.values(lateral).flat().map(([, y]) => y));
       expect(menor, JSON.stringify(pedido)).toBeCloseTo(sp.esqueleto.A.ySoleira, 6);
       expect(arcoNaVistaDeLado(sp, { trechos: lateral }).ok, JSON.stringify(pedido)).toBe(true);
     }
-    const sp = carroLowpoly({ perfil: 'baixo' });
+    const sp = carroDeAntes({ perfil: 'baixo' });
     const { A } = sp.esqueleto;
     const peDeAntes = 0.290909 * A.yNariz;
     expect(peDeAntes).toBeLessThan(A.ySoleira - 25);
@@ -476,7 +480,7 @@ describe('o arco da roda na vista de lado', () => {
 
   it('acusa o arco de 735 mm plantado, e o bolsão que não chega à lataria como arco que não aparece', () => {
     const { A } = s.esqueleto;
-    const plantado = carroLowpoly({ folgaDoArco: 735 / 2 / A.R - 1 });
+    const plantado = carroDeAntes({ folgaDoArco: 735 / 2 / A.R - 1 });
     const r = arcoNaVistaDeLado(plantado);
     expect(r.ok).toBe(false);
     for (const a of Object.values(r.arcos)) {

@@ -28,6 +28,7 @@ import { manifoldCarregada } from '../../nucleo/manifold.js';
 import { LIMITE_DE_FACE_FINA } from '../../nucleo/topologia.js';
 import { ESCOLHAS } from './contornos.js';
 import { CONTRATO_LIDO, carroLowpoly, parametrosDoCarro } from './index.js';
+import { carroDeAntes } from './opcoes-de-antes.js';
 
 const OPCOES = ['afinando', 'constante'];
 const { perfil: _perfil, ...DA_PECA } = TABELA;
@@ -178,7 +179,7 @@ describe('o chanfro do ombro no capô do carro low poly', () => {
       }
     }
     /* o duplo gira os dois chanfros juntos e fecha nos cinco perfis */
-    for (const perfil of PERFIS) expect(carroLowpoly({ perfil, ombroNaFrente: 'constante' }).carroceria.fechado, perfil).toBe(true);
+    for (const perfil of PERFIS) expect(carroDeAntes({ perfil, ombroNaFrente: 'constante' }).carroceria.fechado, perfil).toBe(true);
   });
 
   it('as quatro folhas desenham cada opção sem alerta nem colisão, com a sombra da peça, coerentes entre si e com o farol longe do chanfro', () => {

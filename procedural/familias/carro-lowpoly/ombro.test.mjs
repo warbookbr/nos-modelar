@@ -28,6 +28,7 @@ import { LIMITE_DE_FACE_FINA } from '../../nucleo/topologia.js';
 import { camadasDaFamilia } from './camadas.js';
 import { ESCOLHAS } from './contornos.js';
 import { CONTRATO_LIDO, carroLowpoly, parametrosDoCarro } from './index.js';
+import { carroDeAntes, parametrosDeAntes } from './opcoes-de-antes.js';
 import { carroceriaDasVistas } from './solido.js';
 
 const OMBROS = ['duplo', 'simples', 'reto'];
@@ -84,21 +85,21 @@ function vincosDoLado(s) {
 }
 
 describe('o ombro da cintura do carro low poly', () => {
-  it('é uma escolha do contrato com as três opções, e o duplo, o padrão, é o carro de base', () => {
-    expect(CONTRATO_LIDO.parametros.ombro).toMatchObject({ tipo: 'escolha', opcoes: OMBROS, padrao: 'duplo' });
+  it('é uma escolha do contrato com as três opções, e o simples, o padrão, é o do carro de base', () => {
+    expect(CONTRATO_LIDO.parametros.ombro).toMatchObject({ tipo: 'escolha', opcoes: OMBROS, padrao: 'simples' });
     expect([...ESCOLHAS.ombro]).toEqual(OMBROS);
-    expect(parametrosDoCarro().ombro).toBe('duplo');
-    expect(carroLowpoly({ ombro: 'duplo' }).impressao).toBe(carroLowpoly().impressao);
-    expect(() => parametrosDoCarro({ ombro: 'triplo' })).toThrow(/ombro/);
+    expect(parametrosDoCarro().ombro).toBe('simples');
+    expect(carroLowpoly({ ombro: 'simples' }).impressao).toBe(carroLowpoly().impressao);
+    expect(() => parametrosDeAntes({ ombro: 'triplo' })).toThrow(/ombro/);
   });
 
   it('cada opção dá os vincos dela na malha, no carro de base e nos cinco perfis, e a medida separa as três', () => {
     for (const perfil of PERFIS) {
-      const contagem = Object.fromEntries(OMBROS.map((ombro) => [ombro, vincosDoLado(carroLowpoly({ perfil, ombro })).length]));
+      const contagem = Object.fromEntries(OMBROS.map((ombro) => [ombro, vincosDoLado(carroDeAntes({ perfil, ombro })).length]));
       expect(contagem, perfil).toEqual(VINCOS);
     }
     /* no carro de base, nas alturas da seção: 800, 880 e 905 no duplo; 800 e 905 no simples; 905, na meia largura, no reto */
-    const alturas = (ombro) => vincosDoLado(carroLowpoly({ ombro })).map(([x, y]) => [x, y]);
+    const alturas = (ombro) => vincosDoLado(carroDeAntes({ ombro })).map(([x, y]) => [x, y]);
     expect(alturas('duplo')).toEqual([[825, 800], [800, 880], [775, 905]]);
     expect(alturas('simples')).toEqual([[825, 800], [775, 905]]);
     expect(alturas('reto')).toEqual([[825, 905]]);
@@ -107,11 +108,11 @@ describe('o ombro da cintura do carro low poly', () => {
   it('cada opção, no carro de base e nos cinco perfis, passa nas guardas: fechada, vidros e rodas fora dela, sem degrau, e as faces finas do base não passam das do duplo', () => {
     const wasm = manifoldCarregada();
     const manifold = ({ vertices, triangulos }) => new wasm.Manifold(new wasm.Mesh({ numProp: 3, vertProperties: Float32Array.from(vertices.flat()), triVerts: Uint32Array.from(triangulos.flat()) }));
-    const finasDoDuplo = finos(carroLowpoly().carroceria);
+    const finasDoDuplo = finos(carroDeAntes().carroceria);
     expect(finasDoDuplo).toBe(13);
     for (const perfil of PERFIS) for (const ombro of OMBROS) {
       const rotulo = `${perfil} ${ombro}`;
-      const s = carroLowpoly({ perfil, ombro });
+      const s = carroDeAntes({ perfil, ombro });
       expect(s.carroceria.fechado, rotulo).toBe(true);
       expect(s.carroceria.projecoes.frente, rotulo).toHaveLength(1);
       expect(s.numeroDeTriangulos, rotulo).toBeLessThanOrEqual(1500);
@@ -130,9 +131,9 @@ describe('o ombro da cintura do carro low poly', () => {
   });
 
   it('acusa o defeito plantado: no simples, o fundo da estufa no vinco de baixo aparece no arco traseiro do perfil baixo, e o fundo declarado não', () => {
-    const P = parametrosDoCarro({ perfil: 'baixo', ombro: 'simples' });
+    const P = parametrosDeAntes({ perfil: 'baixo', ombro: 'simples' });
     const { esqueleto: E, camadas, internas } = camadasDaFamilia(P);
-    const s = carroLowpoly({ perfil: 'baixo', ombro: 'simples' });
+    const s = carroDeAntes({ perfil: 'baixo', ombro: 'simples' });
     /* a estufa fechada embaixo na altura y, como em camadas.js */
     const comFundo = (y) => {
       const [pe0, borda] = E.estufa;
@@ -158,7 +159,7 @@ describe('o ombro da cintura do carro low poly', () => {
         const { relatorio, desenho } = prancha(espec);
         expect(relatorio.alertas, `${folha} ${ombro}`).toEqual([]);
         expect(examinarDesenho(desenho).colisoes, `${folha} ${ombro}`).toEqual([]);
-        const s = carroLowpoly({ ombro });
+        const s = carroDeAntes({ ombro });
         const nomeDaVista = Object.keys(espec.vistas)[0];
         const sombra = s.carroceria.projecoes[vista].map((anel) => (trocar ? anel.map(([a, b]) => [b, a]) : anel));
         const r = fidelidadeDasVistas({ [nomeDaVista]: { trechos: trechosDaFolha(espec) } }, { [nomeDaVista]: sombra }, { limite: LIMITES.trecho });
@@ -166,7 +167,7 @@ describe('o ombro da cintura do carro low poly', () => {
       }
     }
     /* defeito plantado: a sombra do reto contra a folha frontal do duplo fura o gate no corpo de baixo e na estufa */
-    const reto = carroLowpoly({ ombro: 'reto' });
+    const reto = carroDeAntes({ ombro: 'reto' });
     const r = fidelidadeDasVistas({ frontal: { trechos: trechosDaFolha(FRONTAL.ESPEC) } }, { frontal: reto.carroceria.projecoes.frente }, { limite: LIMITES.trecho });
     expect(r.vistas[0].trechos.filter((t) => !t.ok).map((t) => t.nome).sort()).toEqual(['corpoDeBaixoDir', 'corpoDeBaixoEsq', 'estufa']);
   });

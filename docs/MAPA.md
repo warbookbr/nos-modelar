@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2961 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2964 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -693,6 +693,10 @@
 - `decisoes-historico.md` — Decisões em vigor, lote 3 de historico/
 - `decisoes-planos-encerrados-1.md` — Decisões em vigor, lote 1
 - `decisoes-planos-encerrados-2.md` — Decisões em vigor, lote 2
+
+## docs/modelar/banco-de-provas/padrao-do-gerador-de-carro-2026-12-22/
+
+- `TENTATIVAS.md` — Padrão do gerador de carro: tentativas
 
 ## docs/modelar/banco-de-provas/pecas-do-jogo-2026-12-10/fatia3/
 
@@ -1442,6 +1446,8 @@
 - `luzes.test.mjs` — As luzes e o aro do carro low poly (`detalhes.js`, `contornos.js`), pedidos pelo crítico da rodada 6 do carro de base: as escolhas `farois`, `lanternas` e `a…
 - `ombro-na-frente.test.mjs` — O chanfro do ombro no capô do carro low poly, a escolha `ombroNaFrente` do contrato, pedida pelo crítico da rodada 7 do carro de base (2026-12-21): no `afina…
 - `ombro.test.mjs` — O ombro da cintura do carro low poly, a escolha `ombro` do contrato: os vincos que correm o carro no pé das janelas e nas bordas do capô e do porta-malas, pe…
+- `opcoes-de-antes.js` — opcoes-de-antes.js — as opções que eram o padrão da família até 2026-12-22, quando ele passou às escolhas do carro de base. Elas continuam no contrato e se p…
+- `padrao.test.mjs` — O padrão da família é o carro que a pessoa aprovou: a chamada só com o perfil dá, vértice a vértice e face a face, a geometria da variante de mesmo nome da r…
 - `porta-malas.test.mjs` — O porta-malas do carro low poly, a escolha `portaMalas` do contrato, pedida para a pessoa comparar na rodada 4: `com-quebra` é o carro de base, com a faceta …
 - `solido.js` — solido.js — o sólido do carro low poly de base: cada camada de `camadas.js` é uma chamada de `solidoPelasVistas` (o ajudante do núcleo), a carroceria é a uni…
 - `solido.test.mjs` — O sólido do carro de base da família carro-lowpoly, em camadas pelo ajudante `solidoPelasVistas`: o contrato tem os parâmetros e as faixas da ficha do motor,…

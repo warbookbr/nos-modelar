@@ -28,6 +28,7 @@ import { manifoldCarregada } from '../../nucleo/manifold.js';
 import { LIMITE_DE_FACE_FINA } from '../../nucleo/topologia.js';
 import { ESCOLHAS, MARGEM_DO_CORTE_NAS_LUZES } from './contornos.js';
 import { CONTRATO_LIDO, carroLowpoly, parametrosDoCarro } from './index.js';
+import { carroDeAntes } from './opcoes-de-antes.js';
 
 const OPCOES = ['chanfro-inteiro', 'chanfro-ate-o-ombro', 'reto', 'chanfro-nas-luzes'];
 const { perfil: _perfil, ...DA_PECA } = TABELA;
@@ -72,13 +73,13 @@ const sombraContraFolha = (espec, s, vista, trocar) => {
 };
 
 describe('os cantos da lataria acima do para-choque do carro low poly', () => {
-  it('são uma escolha do contrato com as quatro opções, e o chanfro-inteiro, o padrão, é o carro de antes', () => {
-    expect(CONTRATO_LIDO.parametros.cantos).toMatchObject({ tipo: 'escolha', opcoes: OPCOES, padrao: 'chanfro-inteiro' });
+  it('são uma escolha do contrato com as quatro opções, e o reto, o padrão, é o do carro de base', () => {
+    expect(CONTRATO_LIDO.parametros.cantos).toMatchObject({ tipo: 'escolha', opcoes: OPCOES, padrao: 'reto' });
     expect([...ESCOLHAS.cantos]).toEqual(OPCOES);
-    expect(parametrosDoCarro().cantos).toBe('chanfro-inteiro');
-    expect(carroLowpoly({ ...DA_PECA, cantos: 'chanfro-inteiro' }).impressao).toBe(carroLowpoly({ ...DA_PECA, cantos: undefined }).impressao);
+    expect(parametrosDoCarro().cantos).toBe('reto');
+    expect(carroLowpoly({ ...DA_PECA, cantos: 'reto' }).impressao).toBe(carroLowpoly({ ...DA_PECA, cantos: undefined }).impressao);
     /* sem luz, o canto é reto em qualquer opção: a escolha não muda o carro */
-    for (const cantos of OPCOES) expect(carroLowpoly({ cantos }).impressao, cantos).toBe(carroLowpoly().impressao);
+    for (const cantos of OPCOES) expect(carroDeAntes({ cantos }).impressao, cantos).toBe(carroDeAntes().impressao);
     expect(() => parametrosDoCarro({ cantos: 'redondo' })).toThrow(/cantos/);
     /* defeito plantado: as quatro opções, com luzes, são quatro sólidos */
     expect(new Set(OPCOES.map((cantos) => carroLowpoly({ ...DA_PECA, cantos }).impressao)).size).toBe(4);

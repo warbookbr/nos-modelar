@@ -20,7 +20,8 @@ import { manifoldCarregada } from '../../nucleo/manifold.js';
 import { medicoesDaAprovacao, pontosDosPerfis } from '../../../tools/modelar/aprovacao-da-familia.mjs';
 import { ErroChamadaDeFamilia } from '../../../src/autoria/chamar-familia.js';
 import { camadasDaFamilia } from './camadas.js';
-import { CONTRATO_LIDO, carroLowpoly, parametrosDoCarro } from './index.js';
+import { CONTRATO_LIDO } from './index.js';
+import { OPCOES_DE_ANTES, carroDeAntes, parametrosDeAntes } from './opcoes-de-antes.js';
 import { solidoDoCarro } from './solido.js';
 
 /* o volume comum que conta: o do arredondamento de float32 entre faces coplanares fica abaixo de um centésimo de milésimo da peça (no
@@ -63,12 +64,13 @@ describe('o carro low poly em todas as sondas da aprovação', () => {
     const achados = [];
     /* a sonda repetida (o ponto médio é o perfil base, e a varredura é a escala do perfil base) é medida uma vez */
     const vistas = new Set();
+    /* as opções de antes, por nome: os pontos da aprovação trazem as do padrão, e só os números deles entram aqui */
     for (const { parametros, rotulo } of medicoesDaAprovacao(CONTRATO_LIDO)) {
       const chave = JSON.stringify(Object.entries(parametros).sort());
       if (vistas.has(chave)) continue;
       vistas.add(chave);
       let s;
-      try { s = carroLowpoly(parametros); } catch (e) { expect(e, rotulo).toBeInstanceOf(ErroChamadaDeFamilia); continue; }
+      try { s = carroDeAntes({ ...parametros, ...OPCOES_DE_ANTES }); } catch (e) { expect(e, rotulo).toBeInstanceOf(ErroChamadaDeFamilia); continue; }
       construidas += 1;
       for (const [nome, peca] of [...Object.entries(s.vidros), ...Object.entries(s.rodas)]) {
         const razao = razaoComum(peca, s.carroceria);
@@ -83,10 +85,10 @@ describe('o carro low poly em todas as sondas da aprovação', () => {
   it('a estufa no menor afunilamento: a janela fica fora da estufa, e o miolo de antes, com a seção dos vidros inteira, engole um décimo dela', () => {
     /* o menor da faixa, que só o perfil compacto, o mais estreito, constrói (`para-brisa-dentro-da-estufa`) */
     const pedido = { perfil: 'compacto', afunilamentoDaEstufa: CONTRATO_LIDO.parametros.afunilamentoDaEstufa.minimo };
-    const s = carroLowpoly(pedido);
+    const s = carroDeAntes(pedido);
     for (const [nome, v] of Object.entries(s.vidros)) expect(razaoComum(v, s.carroceria), nome).toBeLessThanOrEqual(RAZAO_DO_VOLUME_COMUM);
     /* defeito plantado: o miolo com a seção dos vidros inteira, sem o limite da face lateral da estufa (o de antes da correção) */
-    const { esqueleto: E, camadas } = camadasDaFamilia(parametrosDoCarro(pedido));
+    const { esqueleto: E, camadas } = camadasDaFamilia(parametrosDeAntes(pedido));
     const [vPe, vAlto] = E.vidros;
     const alto = E.estufa[2];
     const yFundo = camadas.estufa.frente.trechos.fundo[0][1];
@@ -103,24 +105,24 @@ describe('o carro low poly em todas as sondas da aprovação', () => {
 
   it('a estufa pouco afunilada para a largura é recusada pelo pé do vidro rente, e sem a recusa o para-brisa entra na carroceria', () => {
     let erro;
-    try { parametrosDoCarro({ afunilamentoDaEstufa: 69 }); } catch (e) { erro = e; }
+    try { parametrosDeAntes({ afunilamentoDaEstufa: 69 }); } catch (e) { erro = e; }
     expect(erro).toBeInstanceOf(ErroChamadaDeFamilia);
     expect(erro.restricao).toBe('para-brisa-dentro-da-estufa');
     /* defeito plantado: o carro de base com a estufa de 40 mm de afunilamento, construído sem passar pelo contrato. O pé do para-brisa,
        de coluna a coluna, passa da face lateral da estufa, e o recorte rente cai fora dela: o vidro fica com 7% do volume dentro */
-    const s = solidoDoCarro({ ...pontosDosPerfis(CONTRATO_LIDO).base, afunilamentoDaEstufa: 40 });
+    const s = solidoDoCarro({ ...pontosDosPerfis(CONTRATO_LIDO).base, ...OPCOES_DE_ANTES, afunilamentoDaEstufa: 40 });
     expect(razaoComum(s.vidros.paraBrisa, s.carroceria)).toBeGreaterThan(0.05);
   });
 
   it('o teto curto no perfil alto é recusado pela coluna do vidro traseiro perto da coluna B, e sem a recusa o vão traseiro fica preso a três molduras da coluna B', () => {
     let erro;
-    try { parametrosDoCarro({ perfil: 'alto', comprimentoDoTeto: 0.15 }); } catch (e) { erro = e; }
+    try { parametrosDeAntes({ perfil: 'alto', comprimentoDoTeto: 0.15 }); } catch (e) { erro = e; }
     expect(erro).toBeInstanceOf(ErroChamadaDeFamilia);
     expect(erro.restricao).toBe('janela-traseira-entre-as-colunas');
     /* defeito plantado: o mesmo carro construído sem passar pelo contrato. Com a coluna recuada (até 2026-12-19), a janela traseira saía
        da face; com a coluna no plano do vidro, a face vai até o vidro traseiro e a janela fica nela, mas a borda de trás do vão deixa de
        seguir a coluna e fica presa a três molduras da coluna B */
-    const s = solidoDoCarro({ ...pontosDosPerfis(CONTRATO_LIDO).alto, comprimentoDoTeto: 0.15 });
+    const s = solidoDoCarro({ ...pontosDosPerfis(CONTRATO_LIDO).alto, ...OPCOES_DE_ANTES, comprimentoDoTeto: 0.15 });
     const { vaos, A, p } = s.esqueleto;
     const zB = vaos.traseira.find(([, y]) => y === A.yAltoDaPorta)[0];
     expect(vaos.traseira.some(([z, y]) => y === A.yAltoDaPorta && Math.abs(z - (zB - 3 * p.molduraDaJanela)) < 1e-6)).toBe(true);

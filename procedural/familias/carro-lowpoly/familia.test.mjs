@@ -19,9 +19,12 @@ import { avaliarRestricao } from '../../../src/autoria/familia.js';
 import { hashDe } from '../../../tools/modelar/aprovacao-da-familia.mjs';
 import { medirFaceDegenerada } from '../../../tools/modelar/reguas-de-malha/face-degenerada.mjs';
 import { FAMILIAS, chamar, criarRegistroDeFamilias } from '../index.js';
-import { CARRO_LOWPOLY, CONTRATO_LIDO, carroLowpoly, parametrosDoCarro } from './index.js';
+import { CARRO_LOWPOLY, CONTRATO_LIDO, carroLowpoly } from './index.js';
+import { OPCOES_DE_ANTES, carroDeAntes, parametrosDeAntes } from './opcoes-de-antes.js';
 
 const registro = criarRegistroDeFamilias();
+/* as opções de antes, ditas por nome: o carro só com a carroceria, as rodas e os vidros */
+const rodarDeAntes = (parametros = {}) => rodar({ ...OPCOES_DE_ANTES, ...parametros });
 const receita = (parametros) => ({
   get CHAMADAS_COMPOSICOES() { return [chamar(CARRO_LOWPOLY, 'carro', this.PARAMS)]; },
   PARAMS: { ...parametros }, TOPO: {}, ALIASES: [], MATERIAIS: {},
@@ -39,8 +42,8 @@ describe('a família carro-lowpoly no registro', () => {
   });
 
   it('a receita gera a carroceria, as quatro rodas e os seis vidros do sólido da família, com as três partes cobrindo todas as faces, em metro', () => {
-    const neutro = rodar();
-    const s = carroLowpoly();
+    const neutro = rodarDeAntes();
+    const s = carroDeAntes();
     const soma = (corpos) => Object.values(corpos).reduce((t, r) => t + r.numeroDeTriangulos, 0);
     expect(neutro.orfaos ?? []).toEqual([]);
     expect(facesDa(neutro, 'carroceria')).toHaveLength(s.carroceria.numeroDeTriangulos);
@@ -58,22 +61,22 @@ describe('a família carro-lowpoly no registro', () => {
      não abria o carro: a aprovação e os testes não mediam a face sem área, só a guarda do acervo (2026-12-19) */
   it('nenhum perfil tem face sem área pela régua da bancada e da guarda, e a régua acusa a face plantada', () => {
     for (const perfil of Object.keys(CONTRATO_LIDO.perfis)) {
-      const medida = medirFaceDegenerada(rodar({ perfil }));
+      const medida = medirFaceDegenerada(rodarDeAntes({ perfil }));
       expect(medida.faces, perfil).toEqual([]);
       expect(medida.soNaPecaInteira, perfil).toEqual([]);
     }
     /* defeito plantado: uma face da carroceria com o terceiro canto no lugar do segundo */
-    const neutro = rodar();
+    const neutro = rodarDeAntes();
     const [id, face] = [...neutro.F.entries()].find(([, f]) => f.parte === 'carroceria');
     neutro.F.set(id, { ...face, vs: [face.vs[0], face.vs[1], face.vs[1]] });
     expect(medirFaceDegenerada(neutro).faces.map((f) => f.id)).toEqual([id]);
   });
 
   it('é determinística, cada perfil é chamável pelo nome e muda a malha', () => {
-    const base = hashDe(rodar());
-    expect(hashDe(rodar())).toBe(base);
-    expect(hashDe(rodar({ perfil: 'base' }))).toBe(base);
-    const hashes = new Set(['alto', 'baixo', 'compacto', 'grande'].map((perfil) => hashDe(rodar({ perfil }))));
+    const base = hashDe(rodarDeAntes());
+    expect(hashDe(rodarDeAntes())).toBe(base);
+    expect(hashDe(rodarDeAntes({ perfil: 'base' }))).toBe(base);
+    const hashes = new Set(['alto', 'baixo', 'compacto', 'grande'].map((perfil) => hashDe(rodarDeAntes({ perfil }))));
     expect(hashes.size).toBe(4);
     expect(hashes.has(base)).toBe(false);
   });
@@ -104,7 +107,7 @@ describe('a recusa de cada restrição diz o valor que serve', () => {
     'teto-plano-de-ao-menos-150': ['janela-traseira-entre-as-colunas', 'vidro-traseiro-antes-da-cauda'],
   };
   const escolhas = Object.fromEntries(Object.entries(CONTRATO_LIDO.parametros).filter(([, p]) => p.tipo === 'escolha').map(([n, p]) => [n, p.opcoes]));
-  const base = parametrosDoCarro({});
+  const base = parametrosDeAntes({});
   /* os cantos partem do carro de base, com a primeira opção de cada escolha que o `quando` da restrição pede, para ela não ser dispensada */
   const cantos = (nomes, r = {}) => nomes.reduce((feitos, nome) => feitos.flatMap((f) => [CONTRATO_LIDO.parametros[nome].minimo, CONTRATO_LIDO.parametros[nome].maximo].map((v) => ({ ...f, [nome]: v }))), [{ ...base, ...Object.fromEntries(Object.entries(r.quando ?? {}).map(([n, opcoes]) => [n, opcoes[0]])) }]);
   const citados = (r) => Object.keys(CONTRATO_LIDO.parametros).filter((n) => new RegExp(`\\b${n}\\b`).test(r.expressao));
@@ -135,7 +138,7 @@ describe('a recusa de cada restrição diz o valor que serve', () => {
   for (const [id, pedido] of Object.entries(VIOLACOES)) {
     it(`${id}: o valor dito serve e o carro passa por ela com ele`, () => {
       let erro;
-      try { parametrosDoCarro(pedido); } catch (e) { erro = e; }
+      try { parametrosDeAntes(pedido); } catch (e) { erro = e; }
       expect(erro).toBeInstanceOf(ErroChamadaDeFamilia);
       expect(erro.restricao).toBe(id);
       const restricao = CONTRATO_LIDO.restricoes.find((r) => r.id === id);
@@ -146,7 +149,7 @@ describe('a recusa de cada restrição diz o valor que serve', () => {
       for (const [nome, valor] of comValor) {
         expect(erro.message).toContain(`${nome} ${valor} (veio `);
         let outra = null;
-        try { carroLowpoly({ ...pedido, [nome]: valor }); } catch (e) { outra = e; }
+        try { carroDeAntes({ ...pedido, [nome]: valor }); } catch (e) { outra = e; }
         /* com o valor dito, esta restrição fica satisfeita; outra restrição pode ainda recusar, mas não esta */
         if (outra) expect(outra.restricao, `${id} ${nome}=${valor}`).not.toBe(id);
       }
@@ -160,11 +163,11 @@ describe('a família carro-lowpoly sob ataque (revisão adversarial)', () => {
     /* 2413,21, o pedido da revisão, saiu da faixa quando o mínimo do comprimento subiu a 2490; 2500 viola a mesma restrição */
     const pedido = { perfil: 'compacto', comprimento: 2500 };
     let erro;
-    try { parametrosDoCarro(pedido); } catch (e) { erro = e; }
+    try { parametrosDeAntes(pedido); } catch (e) { erro = e; }
     expect(erro).toBeInstanceOf(ErroChamadaDeFamilia);
     expect(erro.restricao).toBe('arco-traseiro-longe-da-traseira');
     const recusados = Object.entries(erro.servem).filter(([, valor]) => valor !== null).flatMap(([nome, valor]) => {
-      try { parametrosDoCarro({ ...pedido, [nome]: valor }); return []; } catch (e) { return [`${nome} ${valor}: ${e.restricao}`]; }
+      try { parametrosDeAntes({ ...pedido, [nome]: valor }); return []; } catch (e) { return [`${nome} ${valor}: ${e.restricao}`]; }
     });
     expect(recusados).toEqual([]);
   });
@@ -172,7 +175,7 @@ describe('a família carro-lowpoly sob ataque (revisão adversarial)', () => {
   it('cada extremo de cada faixa é aceito a partir do padrão ou de algum perfil: a faixa não promete o que nenhuma sonda da aprovação constrói', () => {
     const { parametros, perfis } = CONTRATO_LIDO;
     const bases = [{}, ...Object.keys(perfis).map((perfil) => ({ perfil }))];
-    const aceito = (pedido) => { try { parametrosDoCarro(pedido); return true; } catch { return false; } };
+    const aceito = (pedido) => { try { parametrosDeAntes(pedido); return true; } catch { return false; } };
     const nunca = Object.entries(parametros).filter(([, p]) => p.tipo !== 'escolha').flatMap(([nome, p]) => ['minimo', 'maximo']
       .filter((extremo) => !bases.some((base) => aceito({ ...base, [nome]: p[extremo] }))).map((extremo) => `${nome}=${p[extremo]}`));
     expect(nunca).toEqual([]);
@@ -181,9 +184,9 @@ describe('a família carro-lowpoly sob ataque (revisão adversarial)', () => {
   it('a combinação aceita pelo contrato não deixa o corte do canto do teto levar uma face nomeada da estufa', () => {
     const pedido = { perfil: 'baixo', comprimentoDoTeto: 0.17, faceCentralDoTeto: 0.78, inclinacaoDoParaBrisa: 25.06, picoDoTeto: 43.58 };
     /* o controle: no perfil sozinho os quatro cortes somam menos de 1% da estufa e nenhum trecho fica sem face */
-    expect(carroLowpoly({ perfil: 'baixo' }).camadas.estufa.semFace).toEqual([]);
+    expect(carroDeAntes({ perfil: 'baixo' }).camadas.estufa.semFace).toEqual([]);
     let solido = null;
-    try { solido = carroLowpoly(pedido); } catch (e) { expect(e).toBeInstanceOf(ErroChamadaDeFamilia); }
+    try { solido = carroDeAntes(pedido); } catch (e) { expect(e).toBeInstanceOf(ErroChamadaDeFamilia); }
     /* ou a chamada é recusada com restrição declarada, ou a estufa sai com todas as faces: o corte traseiro levava 16% da estufa
        e a face planta.traseira, com 591.807 mm² em cada face de corte (as do perfil têm 7.232) */
     if (solido) expect(solido.camadas.estufa.semFace).toEqual([]);

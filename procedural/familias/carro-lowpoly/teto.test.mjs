@@ -28,6 +28,7 @@ import { manifoldCarregada } from '../../nucleo/manifold.js';
 import { LIMITE_DE_FACE_FINA } from '../../nucleo/topologia.js';
 import { ESCOLHAS } from './contornos.js';
 import { CONTRATO, CONTRATO_LIDO, carroLowpoly, parametrosDoCarro } from './index.js';
+import { carroDeAntes, parametrosDeAntes } from './opcoes-de-antes.js';
 import { avaliarRestricao, escolhasDaFamilia } from '../../../src/autoria/familia.js';
 
 const TETOS = ['tres-faces', 'plano', 'plano-sem-chanfro'];
@@ -60,18 +61,18 @@ function encostadoNoPe(s, v) {
 }
 
 describe('o teto do carro low poly', () => {
-  it('é uma escolha do contrato com as três opções, e o tres-faces, o padrão, é o carro de base', () => {
-    expect(CONTRATO_LIDO.parametros.teto).toMatchObject({ tipo: 'escolha', opcoes: TETOS, padrao: 'tres-faces' });
+  it('é uma escolha do contrato com as três opções, e o plano-sem-chanfro, o padrão, é o do carro de base', () => {
+    expect(CONTRATO_LIDO.parametros.teto).toMatchObject({ tipo: 'escolha', opcoes: TETOS, padrao: 'plano-sem-chanfro' });
     expect([...ESCOLHAS.teto]).toEqual(TETOS);
-    expect(parametrosDoCarro().teto).toBe('tres-faces');
-    expect(carroLowpoly({ teto: 'tres-faces' }).impressao).toBe(carroLowpoly().impressao);
-    expect(carroLowpoly({ ombro: 'simples', teto: 'tres-faces' }).impressao).toBe(carroLowpoly({ ombro: 'simples' }).impressao);
-    expect(() => parametrosDoCarro({ teto: 'rampas-curtas' })).toThrow(/teto/);
+    expect(parametrosDoCarro().teto).toBe('plano-sem-chanfro');
+    expect(carroLowpoly({ teto: 'plano-sem-chanfro' }).impressao).toBe(carroLowpoly().impressao);
+    expect(carroLowpoly({ ombro: 'duplo', teto: 'plano-sem-chanfro' }).impressao).toBe(carroLowpoly({ ombro: 'duplo' }).impressao);
+    expect(() => parametrosDeAntes({ teto: 'rampas-curtas' })).toThrow(/teto/);
   });
 
   it('nos tetos planos a lataria tem a moldura da janela nos quatro lados do para-brisa e do vidro traseiro, no base e nos cinco perfis; no tres-faces afina a zero no canto', () => {
     for (const perfil of PERFIS) for (const teto of PLANOS) {
-      const s = carroLowpoly({ perfil, ombro: 'simples', teto });
+      const s = carroDeAntes({ perfil, ombro: 'simples', teto });
       const moldura = s.esqueleto.p.molduraDaJanela;
       for (const nome of ['paraBrisa', 'vidroTraseiro']) {
         const { menor, maior, lados } = larguraDaLataria(s, nome);
@@ -81,22 +82,22 @@ describe('o teto do carro low poly', () => {
       }
     }
     /* defeito plantado, a forma errada da rodada 4: o vidro que encosta no pé, medido com o pé, tem lataria zero embaixo */
-    const semMolduraEmbaixo = carroLowpoly({ ombro: 'simples', teto: 'plano-sem-chanfro' });
+    const semMolduraEmbaixo = carroDeAntes({ ombro: 'simples', teto: 'plano-sem-chanfro' });
     const vidros = Object.fromEntries(Object.entries(semMolduraEmbaixo.vidros).map(([nome, v]) => [nome, nome === 'paraBrisa' ? encostadoNoPe(semMolduraEmbaixo, v) : v]));
     expect(larguraDaLataria({ ...semMolduraEmbaixo, vidros }, 'paraBrisa').lados.baixo.menor).toBeLessThan(0.5);
     /* defeito plantado, a forma errada: no tres-faces o corte do canto passa pelo canto do vidro, e a lataria vai a zero; nos lados, o
        pilar tem de 59 a 77 mm */
-    const tres = carroLowpoly({ ombro: 'simples' });
+    const tres = carroDeAntes({ ombro: 'simples' });
     for (const nome of ['paraBrisa', 'vidroTraseiro']) expect(larguraDaLataria(tres, nome).menor, nome).toBeLessThan(0.5);
   });
 
   it('cada opção, no carro de base e nos cinco perfis, passa nas guardas, e as faces finas do base não passam das do tres-faces', () => {
     const wasm = manifoldCarregada();
     const manifold = ({ vertices, triangulos }) => new wasm.Manifold(new wasm.Mesh({ numProp: 3, vertProperties: Float32Array.from(vertices.flat()), triVerts: Uint32Array.from(triangulos.flat()) }));
-    expect(finos(carroLowpoly({ ombro: 'simples' }).carroceria)).toBe(FINAS_DO_BASE);
+    expect(finos(carroDeAntes({ ombro: 'simples' }).carroceria)).toBe(FINAS_DO_BASE);
     for (const perfil of PERFIS) for (const teto of TETOS) {
       const rotulo = `${perfil} ${teto}`;
-      const s = carroLowpoly({ perfil, ombro: 'simples', teto });
+      const s = carroDeAntes({ perfil, ombro: 'simples', teto });
       expect(s.carroceria.fechado, rotulo).toBe(true);
       expect(s.carroceria.projecoes.frente, rotulo).toHaveLength(1);
       expect(s.numeroDeTriangulos, rotulo).toBeLessThanOrEqual(1500);
@@ -116,8 +117,8 @@ describe('o teto do carro low poly', () => {
 
   it('as restrições do corte do canto valem só no tres-faces, e o teto plano curto demais é recusado', () => {
     /* o pico de 5 mm faz o plano do corte comer o chanfro; o teto plano não tem corte e se constrói */
-    expect(() => parametrosDoCarro({ picoDoTeto: 5 })).toThrow(/canto-do-teto-nao-come-o-chanfro/);
-    const s = carroLowpoly({ picoDoTeto: 5, teto: 'plano' });
+    expect(() => parametrosDeAntes({ picoDoTeto: 5 })).toThrow(/canto-do-teto-nao-come-o-chanfro/);
+    const s = carroDeAntes({ picoDoTeto: 5, teto: 'plano' });
     expect(s.carroceria.fechado).toBe(true);
     expect(larguraDaLataria(s, 'paraBrisa').menor).toBeGreaterThan(s.esqueleto.p.molduraDaJanela - 0.5);
     /* a restrição do teto plano é a conta do comprimento dele no sólido, do alto do para-brisa ao do vidro traseiro, menos 150 mm, vezes
@@ -125,13 +126,13 @@ describe('o teto do carro low poly', () => {
     const restricao = CONTRATO.restricoes.find((r) => r.id === 'teto-plano-de-ao-menos-150');
     const escolhas = escolhasDaFamilia(CONTRATO_LIDO);
     for (const perfil of PERFIS) {
-      const valores = parametrosDoCarro({ perfil, teto: 'plano' });
-      const { A, topoD, topoT } = carroLowpoly({ perfil, teto: 'plano' }).esqueleto;
+      const valores = parametrosDeAntes({ perfil, teto: 'plano' });
+      const { A, topoD, topoT } = carroDeAntes({ perfil, teto: 'plano' }).esqueleto;
       const r = avaliarRestricao(restricao, valores, { escolhas });
       expect(r.esquerda / (A.yBordaDoTeto - A.yBaseTampa) + 150, perfil).toBeCloseTo(topoD[0] - topoT[0], 1);
     }
-    expect(avaliarRestricao(restricao, { ...parametrosDoCarro({ teto: 'plano' }), comprimentoDoTeto: 0.04 }, { escolhas }).satisfeita).toBe(false);
-    expect(avaliarRestricao(restricao, { ...parametrosDoCarro(), comprimentoDoTeto: 0.04 }, { escolhas }).dispensada).toBe(true);
+    expect(avaliarRestricao(restricao, { ...parametrosDeAntes({ teto: 'plano' }), comprimentoDoTeto: 0.04 }, { escolhas }).satisfeita).toBe(false);
+    expect(avaliarRestricao(restricao, { ...parametrosDeAntes(), comprimentoDoTeto: 0.04 }, { escolhas }).dispensada).toBe(true);
   });
 
   it('as folhas desenham cada opção sem alerta, com a sombra no gate e o vidro da família sobre o da folha, e o padrão é a ESPEC aprovada', () => {
@@ -149,7 +150,7 @@ describe('o teto do carro low poly', () => {
         const { relatorio, desenho } = prancha(espec);
         expect(relatorio.alertas, `${folha} ${teto}`).toEqual([]);
         expect(examinarDesenho(desenho).colisoes, `${folha} ${teto}`).toEqual([]);
-        const s = carroLowpoly({ ombro: 'simples', teto });
+        const s = carroDeAntes({ ombro: 'simples', teto });
         const nomeDaVista = Object.keys(espec.vistas)[0];
         const giro = (anel) => (trocar ? anel.map(([a, b]) => [b, a]) : anel);
         const r = fidelidadeDasVistas({ [nomeDaVista]: { trechos: trechosDaFolha(espec) } }, { [nomeDaVista]: s.carroceria.projecoes[vista].map(giro) }, { limite: LIMITES.trecho });
@@ -166,7 +167,7 @@ describe('o teto do carro low poly', () => {
       }
     }
     /* defeito plantado: a sombra do plano contra a folha lateral do tres-faces fura no teto, e a do sem chanfro contra a frontal, na estufa */
-    const contra = (modulo, nomeDaVista, vista, teto) => fidelidadeDasVistas({ [nomeDaVista]: { trechos: trechosDaFolha(modulo.ESPEC) } }, { [nomeDaVista]: carroLowpoly({ teto }).carroceria.projecoes[vista] }, { limite: LIMITES.trecho })
+    const contra = (modulo, nomeDaVista, vista, teto) => fidelidadeDasVistas({ [nomeDaVista]: { trechos: trechosDaFolha(modulo.ESPEC) } }, { [nomeDaVista]: carroDeAntes({ teto }).carroceria.projecoes[vista] }, { limite: LIMITES.trecho })
       .vistas[0].trechos.filter((t) => !t.ok).map((t) => t.nome);
     expect(contra(LATERAL, 'lateral', 'lado', 'plano')).toEqual(['teto']);
     expect(contra(FRONTAL, 'frontal', 'frente', 'plano-sem-chanfro')).toEqual(['estufa']);

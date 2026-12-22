@@ -23,6 +23,7 @@ import { manifoldCarregada } from '../../nucleo/manifold.js';
 import { LIMITE_DE_FACE_FINA } from '../../nucleo/topologia.js';
 import { ESCOLHAS } from './contornos.js';
 import { CONTRATO_LIDO, carroLowpoly } from './index.js';
+import { carroDeAntes } from './opcoes-de-antes.js';
 import { tirarColineares } from './solido.js';
 
 const PERFIS = Object.keys(CONTRATO_LIDO.perfis);
@@ -73,21 +74,21 @@ const arestasAbertas = (triangulos) => {
 };
 
 describe('as luzes e o aro do carro low poly', () => {
-  it('são três escolhas do contrato, com o padrão no carro de antes: sem luz nem calota, a mesma malha', () => {
-    for (const [escolha, padrao] of [['farois', 'nenhum'], ['lanternas', 'nenhuma'], ['aro', 'liso']]) {
+  it('são três escolhas do contrato, com o padrão no carro de base: com as luzes e a calota, a mesma malha; sem elas, o carro de antes', () => {
+    for (const [escolha, padrao] of [['farois', 'dois-retangulares'], ['lanternas', 'nos-cantos'], ['aro', 'calota']]) {
       expect(CONTRATO_LIDO.parametros[escolha], escolha).toMatchObject({ tipo: 'escolha', opcoes: [...ESCOLHAS[escolha]], padrao });
     }
-    const hoje = carroLowpoly(DA_PECA);
-    expect(carroLowpoly({ ...DA_PECA, farois: 'nenhum', lanternas: 'nenhuma', aro: 'liso' }).impressao).toBe(hoje.impressao);
+    const hoje = carroDeAntes(DA_PECA);
+    expect(carroLowpoly({ ...DA_PECA, ...LUZES }).impressao).toBe(carroLowpoly(DA_PECA).impressao);
     for (const parte of ['farois', 'grade', 'lanternas', 'calotas']) expect(hoje[parte], parte).toEqual({});
     /* defeito plantado: cada opção com forma muda a malha */
     for (const tabela of [{ farois: 'dois-retangulares' }, { lanternas: 'nos-cantos' }, { aro: 'calota' }]) {
-      expect(carroLowpoly({ ...DA_PECA, ...tabela }).impressao, JSON.stringify(tabela)).not.toBe(hoje.impressao);
+      expect(carroDeAntes({ ...DA_PECA, ...tabela }).impressao, JSON.stringify(tabela)).not.toBe(hoje.impressao);
     }
   });
 
   it('cada luz e cada calota ficam a até 5 mm da camada das folhas da peça, e a medida acusa a camada deslocada 8 mm', () => {
-    const s = carroLowpoly({ ...DA_PECA, ...LUZES });
+    const s = carroDeAntes({ ...DA_PECA, ...LUZES });
     const trechos = trechosDasLuzes(s);
     expect(Object.keys(trechos.frontal).sort()).toEqual(['farolDir', 'farolEsq', 'grade']);
     expect(Object.keys(trechos.traseira).sort()).toEqual(['lanternaDir', 'lanternaEsq']);
@@ -107,17 +108,17 @@ describe('as luzes e o aro do carro low poly', () => {
       }
     }
     /* sem luzes não há o que medir */
-    expect(conferenciaDasLuzes(carroLowpoly(DA_PECA)).luzes).toEqual({});
+    expect(conferenciaDasLuzes(carroDeAntes(DA_PECA)).luzes).toEqual({});
   });
 
   it('no carro de base e nos cinco perfis, as luzes e a calota passam nas guardas, com a sombra de antes e as faces finas sem subir', () => {
     const wasm = manifoldCarregada();
     const manifold = ({ vertices, triangulos }) => new wasm.Manifold(new wasm.Mesh({ numProp: 3, vertProperties: Float32Array.from(vertices.flat()), triVerts: Uint32Array.from(triangulos.flat()) }));
     const comum = (a, b) => { const c = wasm.Manifold.intersection(a, b); const v = c.volume(); c.delete(); return v; };
-    expect(finos(carroLowpoly(DA_PECA).carroceria)).toBe(FINAS_DA_PECA);
+    expect(finos(carroDeAntes(DA_PECA).carroceria)).toBe(FINAS_DA_PECA);
     for (const perfil of PERFIS) {
-      const antes = carroLowpoly({ perfil, ...DA_PECA });
-      const s = carroLowpoly({ perfil, ...DA_PECA, ...LUZES });
+      const antes = carroDeAntes({ perfil, ...DA_PECA });
+      const s = carroDeAntes({ perfil, ...DA_PECA, ...LUZES });
       expect(s.carroceria.fechado, perfil).toBe(true);
       expect(s.numeroDeTriangulos, perfil).toBeLessThanOrEqual(TETO_DE_TRIANGULOS);
       expect(Object.keys(s.farois).sort(), perfil).toEqual(['farolDir', 'farolEsq']);

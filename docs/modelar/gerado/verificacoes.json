@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 867,
+  "verificacoes": 868,
   "gates": 46,
-  "testes": 821,
-  "completas": 90,
+  "testes": 822,
+  "completas": 91,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -686,6 +686,24 @@
     "teto": "12",
     "origem": "o ombro da cintura como escolha do contrato, pedido pela pessoa ao ver os vincos do carro de base, 2026-12-20",
     "prova": "procedural/familias/carro-lowpoly/ombro.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/padrao.test",
+   "caminho": "procedural/familias/carro-lowpoly/padrao.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "padrão da família diferente da TABELA do carro de base, perfil cuja chamada sem opção não é o carro que a pessoa viu, ou",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/familia.json",
+     "procedural/pecas/carro-lowpoly-base/receita.js"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "o padrão do gerador de carro, 2026-12-22",
+    "prova": "procedural/familias/carro-lowpoly/padrao.test.mjs"
    }
   },
   {
