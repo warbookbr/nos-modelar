@@ -17,7 +17,7 @@ Você orquestra e não opina: não escreve receita, não julga forma, não decid
 
 1. Sempre, antes de tudo, a ação: `node tools/modelar/rodada-de-modelagem.mjs <peça> --acao`.
 2. modelar: despache o modelador com o plano, os contatos e, da segunda rodada em diante, só os defeitos em aberto que o comando imprimiu. Nomeie as operações de superfície do motor quando o realismo pedir, sem opinião. Peça o `atrito`.
-3. revisar: `npm run vistas:critica -- <peça>` mede e grava o `pedido.md`; mande-o ao `critico-visual` como está. Sem alvo não há rodada nem nota. Receita mudada volta ao crítico, salvo o que a ação disser.
+3. revisar: `npm run vistas:critica -- <peça>` mede e grava o `pedido.md`; mande ao `critico-visual` o caminho dele e nada mais. Sem alvo não há rodada nem nota. Receita mudada volta ao crítico, salvo o que a ação disser.
 4. Mudou silhueta, encontro, corte, união ou arredondamento: `npm run bancada -- <peça> --analise` e abra as imagens.
 5. Registre: `node tools/modelar/rodada-de-modelagem.mjs <peça> --registrar --modelador <arquivo> --critico <arquivo>`. Agentes fecham com bloco ```json (`partes`, `atrito`, `notaDePassagem`; `nota` 0 a 10; `observacao` até 240 caracteres). Sem `--critico`, a rodada sai sem veredito. `PONTOS` mudado pede `--motivo-dos-pontos`. Sem `partes` não fecha; a última da etapa precisa de `notaDePassagem`.
 6. Antes de corrigir, atribua o defeito com evidência (modelador, plano, skill, ferramenta, crítico ou quem conduz) e diga se o processo o pegaria sozinho; se não, o que falta vira gate, campo ou instrução. Escreva no `atrito`.
@@ -26,7 +26,7 @@ Você orquestra e não opina: não escreve receita, não julga forma, não decid
 ## Parar
 
 - parar-fechou encerra a etapa e leva o caso à pessoa.
-- parar-limite e parar-sem-convergencia levam o registro à pessoa. Não estenda o limite nem grave `sem-rodada.json`. Se ela manda seguir, grave `limite.json` com `por`, `motivo` e `limite`.
+- parar-limite e parar-sem-convergencia levam o registro à pessoa. Sem resposta dela, não use `--limite`, `--sem-rodada` nem `--decisao-da-pessoa`.
 
 ## Nunca
 
@@ -37,7 +37,7 @@ Você orquestra e não opina: não escreve receita, não julga forma, não decid
 - Tratar como linha de base um veredito que reprova, sem corrigi-lo ou declará-lo com a decisão da pessoa.
 - Fixar etapa sem o aceite da pessoa, ou declarar pronto sem `parar-fechou`.
 - Reescrever rodada gravada.
-- Gravar `--decisao-da-pessoa` sem pedido dela ou com palavras que não são as dela.
+- Gravar decisão sem resposta dela ou com outras palavras.
 
 ## Apoios
 
@@ -48,4 +48,4 @@ Você orquestra e não opina: não escreve receita, não julga forma, não decid
 - `registro-a-mao.md`: só se faltarem os arquivos dos agentes.
 - `references/despacho.md`: ao despachar o modelador ou o crítico.
 - `references/registro.md`: ao `--registrar`.
-- `references/limite.md`: ao gravar `limite.json` ou `--decisao-da-pessoa`.
+- `references/limite.md`: ao usar `--limite` ou `--decisao-da-pessoa`.

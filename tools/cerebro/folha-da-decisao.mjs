@@ -51,7 +51,7 @@ export function referenciasDaFolha(receita, plano) {
   const papeis = papeisDasReferencias(refs);
   const principais = Object.keys(papeis).filter((i) => papeis[i].papel === 'principal');
   const daPasta = principais.map((i) => ['png', 'jpg', 'jpeg', 'webp'].map((e) => join(refs, `${i}.${e}`)).find(existsSync) ?? join(refs, i));
-  const citadas = (plano?.referencias ?? []).filter((r) => IMAGEM.test(r) && !Object.hasOwn(papeis, basename(r).replace(IMAGEM, '')))
+  const citadas = (plano?.referencias ?? []).filter((r) => IMAGEM.test(r))
     .map((r) => [resolve(pasta, r), resolve(REPO, r)].find(existsSync) ?? resolve(pasta, r));
   const todas = daPasta.length ? daPasta : citadas;
   return { imagens: todas.filter((c) => IMAGEM.test(c) && existsSync(c)), faltam: todas.filter((c) => !IMAGEM.test(c) || !existsSync(c)) };

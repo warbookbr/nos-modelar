@@ -41,6 +41,10 @@ describe('a folha da decisão', () => {
     gravar(join(objeto, 'referencias/lado.png'), await png('#ff0000'));
     gravar(join(objeto, 'referencias/papeis.json'), { imagens: { lado: { papel: 'principal' }, outra: { papel: 'apoio', motivo: 'mostra o fundo' } } });
     expect(referenciasDaFolha(receita, null)).toEqual({ imagens: [join(objeto, 'referencias/lado.png')], faltam: [] });
+    const soApoio = join(AREA, 'so-apoio/receita.js');
+    gravar(join(AREA, 'so-apoio/referencias/foto.png'), await png('#ff0000'));
+    gravar(join(AREA, 'so-apoio/referencias/papeis.json'), { imagens: { foto: { papel: 'apoio', motivo: 'mostra a forma' } } });
+    expect(referenciasDaFolha(soApoio, { referencias: ['referencias/foto.png'] }).imagens).toEqual([join(AREA, 'so-apoio/referencias/foto.png')]);
     const avulsa = join(AREA, 'avulsa/receita.js');
     gravar(join(AREA, 'avulsa/referencias/foto.png'), await png('#ff0000'));
     expect(referenciasDaFolha(avulsa, { referencias: ['referencias/alvo.md', 'referencias/foto.png', 'locais/sumiu.jpg'] }))
@@ -78,6 +82,8 @@ export default { PARAMS, PASSOS: [['cubo', { origemId: 1, larg: 0.1, alt: PARAMS
     const semPartes = gravar(join(AREA, 'ajuste-vazio.json'), { formato: 'mecanifica.alvo-do-ajuste/1', peca: 'puxada', toleranciaMm: 0.5, partes: [] });
     expect(await rodar(semPartes, `--receita=${nome}`)).toMatchObject({ codigo: 2, texto: expect.stringContaining('não declara parte nenhuma') });
     expect(await rodar(baixado, `--receita=${nome}`, '--gravar')).toMatchObject({ codigo: 2, texto: expect.stringContaining('--guardar') });
+    const deOutra = gravar(join(AREA, 'ajuste-de-outra.json'), { ...JSON.parse(readFileSync(baixado, 'utf8')), peca: 'garrafa-de-vidro' });
+    expect(await rodar(deOutra, `--receita=${nome}`, '--guardar')).toMatchObject({ codigo: 2, texto: expect.stringContaining("o ajuste é da peça 'garrafa-de-vidro'") });
     expect(await rodar(baixado, `--receita=${nome}`, '--guardar')).toMatchObject({ codigo: 0 });
     const guardado = join(pasta, 'rodadas/ajustes/ajuste-01.json');
     expect(JSON.parse(readFileSync(guardado, 'utf8'))).toEqual(JSON.parse(readFileSync(baixado, 'utf8')));

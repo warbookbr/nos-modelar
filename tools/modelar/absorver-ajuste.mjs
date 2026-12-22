@@ -143,6 +143,10 @@ async function executar(argv, dizer) {
   const caminho = resolverCaminhoReceita(nome);
 
   if (lido.bandeira('guardar')) {
+    /* o ajuste de outra peça, guardado aqui, prenderia a peça numa etapa que nunca fecha */
+    let dono = null;
+    try { dono = alvo.peca ? resolverCaminhoReceita(alvo.peca) : null; } catch { /* nome que não é de peça do acervo */ }
+    if (dono && dono !== caminho) throw new Error(`o ajuste é da peça '${alvo.peca}', e --receita recebeu '${nome}'; guarde-o com --receita=${alvo.peca}. Nada foi gravado.`);
     dizer(`ajuste guardado em ${relative(REPO, guardarAjuste(alvo, caminho))}${await lugarSeguinte(nome)}`);
     return 0;
   }

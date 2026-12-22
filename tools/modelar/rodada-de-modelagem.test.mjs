@@ -1149,8 +1149,8 @@ describe('a decisão da pessoa, num arquivo ao lado das rodadas', () => {
   const PECA = 'peca-da-decisao';
   const MOLDE = '"<quem decidiu>, <AAAA-MM-DD>: <as palavras ou o porquê>"';
   const COMANDO = (rodada = '<n>') => `node tools/modelar/rodada-de-modelagem.mjs ${PECA} --decisao-da-pessoa ${MOLDE} --efeito=<aceita|muda|pausa> --rodada ${rodada}`;
-  const DECISAO = 'a pessoa, 2026-11-26: a tampa está boa, falta o arco traseiro';
-  const OUTRA = 'a pessoa, 2026-11-27: olhei de novo, a tampa também precisa descer';
+  const DECISAO = 'Prova, 2026-11-26: a tampa está boa, falta o arco traseiro';
+  const OUTRA = 'Prova, 2026-11-27: olhei de novo, a tampa também precisa descer';
   const REGISTRO = '2026-11-25T10:00:00.000Z';
   const GRAVACAO = '2026-11-27T12:00:00.000Z';
   const pasta = () => join(area, PECA);
@@ -1436,7 +1436,28 @@ describe('a decisão da pessoa, num arquivo ao lado das rodadas', () => {
     const r = da('--sem-rodada', 'Prova, 2026-12-21: pode seguir', '--motivo', 'só o texto mudou');
     expect(r).toMatchObject({ status: 0, stdout: expect.stringContaining('declaração da pessoa gravada em') });
     expect(JSON.parse(readFileSync(join(area, 'garrafa-de-vidro/sem-rodada.json'), 'utf8'))).toMatchObject({ por: 'Prova, 2026-12-21: pode seguir', motivo: 'só o texto mudou' });
-  });
+    /* a resposta dada depois mora na própria declaração, só com o nome de uma pessoa, e só se troca pedindo */
+    const quer = (texto, ...mais) => da('--decisao-da-pessoa', texto, ...mais);
+    const declaracao = () => JSON.parse(readFileSync(join(area, 'garrafa-de-vidro/sem-rodada.json'), 'utf8'));
+    expect(quer('agente, 2026-12-21: muda', '--efeito=muda')).toMatchObject({ status: 1, stderr: expect.stringContaining('não nomeia quem decidiu') });
+    expect(quer('Prova, 2026-12-21: afina', '--efeito=muda', '--partes=inexistente')).toMatchObject({ status: 1 });
+    expect(declaracao().decisao).toBeUndefined();
+    expect(quer('Prova, 2026-12-21: afina', '--efeito=muda').status).toBe(0);
+    expect(quer('Prova, 2026-12-21: para', '--efeito=pausa')).toMatchObject({ status: 1, stderr: expect.stringContaining('--substituir') });
+    expect(quer('Prova, 2026-12-21: para', '--efeito=pausa', '--substituir').status).toBe(0);
+    expect(declaracao().decisao).toMatchObject({ decisao: 'Prova, 2026-12-21: para', efeito: 'pausa', anteriores: [{ efeito: 'muda' }] });
+  }, 30_000);
+
+  it('--limite grava a ordem da pessoa, e o número baixo ou quem não é pessoa não grava', () => {
+    const da = (limite, por) => roda('garrafa-de-vidro', `--limite=${limite}`, '--por', por, '--motivo', 'fechar o gargalo');
+    const arquivoDoLimite = join(area, 'garrafa-de-vidro/limite.json');
+    rmSync(arquivoDoLimite, { force: true });
+    expect(da(5, 'Prova, 2026-12-21: segue')).toMatchObject({ status: 1, stderr: expect.stringContaining('inteiro maior que 6') });
+    expect(da(9, 'critico-visual, 2026-12-21: segue').status).toBe(1);
+    expect(existsSync(arquivoDoLimite)).toBe(false);
+    expect(da(9, 'Prova, 2026-12-21: segue').status).toBe(0);
+    expect(JSON.parse(readFileSync(arquivoDoLimite, 'utf8'))).toEqual({ limite: 9, por: 'Prova, 2026-12-21: segue', motivo: 'fechar o gargalo' });
+  }, 20_000);
 
   it('a linha de comando grava na pasta do teste, recusa a segunda sem --substituir e aceita com ele', () => {
     rodada(); rodada();
@@ -1489,7 +1510,7 @@ describe('a decisão da pessoa, num arquivo ao lado das rodadas', () => {
     expect(lerArgumentos([PECA, '--registrar', '--atrito', 'um', '--atrito=dois']).opcoes.atrito).toEqual(['um', 'dois']);
     /* a opção que a ferramenta não conhece, com a lista das aceitas */
     for (const estranha of ['--substitui', '--decisao', '--rodada-da-pessoa=2', '--sem-cache']) {
-      expect(mensagemDe(() => lerArgumentos([PECA, '--acao', estranha])), estranha).toBe(`opção desconhecida recebida: ${estranha}; esperado uma destas: --acao, --substituir, --ajuda, --help, --registrar, --modelador, --critico, --atrito, --pacote, --motivo-dos-pontos, --decisao-da-pessoa, --rodada, --efeito, --partes, --sem-rodada, --motivo (--perguntas e --pedidos são outros modos, com as opções deles). `
+      expect(mensagemDe(() => lerArgumentos([PECA, '--acao', estranha])), estranha).toBe(`opção desconhecida recebida: ${estranha}; esperado uma destas: --acao, --substituir, --ajuda, --help, --registrar, --modelador, --critico, --atrito, --pacote, --motivo-dos-pontos, --decisao-da-pessoa, --rodada, --efeito, --partes, --sem-rodada, --motivo, --limite, --por (--perguntas e --pedidos são outros modos, com as opções deles). `
         + 'O uso de cada uma sai com `node tools/modelar/rodada-de-modelagem.mjs --ajuda`.');
     }
     const ajuda = roda('--ajuda');

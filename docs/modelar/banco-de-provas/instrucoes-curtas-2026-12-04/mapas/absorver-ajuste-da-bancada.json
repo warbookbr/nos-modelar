@@ -99,7 +99,7 @@
    "texto": "1. Meça onde a receita está hoje em relação ao que a pessoa deixou:",
    "tipo": "passo",
    "destino": "corpo",
-   "trecho": "Meça onde a receita está hoje em relação ao que a pessoa deixou:"
+   "trecho": "onde a receita está em relação ao que a pessoa deixou:"
   },
   {
    "texto": "```bash npm run absorver -- <ajuste.json> ```",
@@ -133,7 +133,7 @@
    "texto": "3. Reescreva `TABELA`, `derivar` e `gerarPassos`. Prefira mexer em número que já existe. Parâmetro novo precisa de entrada em `ORIGENS` dizendo de onde ele saiu — medição, norma, padrão de fabricação.",
    "tipo": "passo",
    "destino": "corpo",
-   "trecho": "Reescreva `TABELA`, `derivar` e `gerarPassos`. Prefira mexer em número que já existe. Parâmetro novo precisa de entrada em `ORIGENS` dizendo de onde ele saiu: medição, norma, padrão de fabricação."
+   "trecho": "Reescreva `TABELA`, `derivar` e `gerarPassos`. Prefira mexer em número que já existe. Parâmetro novo precisa de entrada em `ORIGENS` dizendo de onde ele saiu: medição, norma, padrão de fabricação ou \"ajuste da pessoa na bancada, <data>\"."
   },
   {
    "texto": "4. Meça de novo com o mesmo comando até dar `CHEGOU`. Se as rodadas pararem de convergir, ou se acertar exigir termos sem significado físico, pare e leve o caso à pessoa: isso é o risco declarado no plano, não teimosia sua.",
@@ -161,13 +161,13 @@
    "texto": "6. Registre a rodada ao lado da peça, com o ajuste recebido, o que você entendeu de cada gesto, o que perguntou e o que a medida deu.",
    "tipo": "passo",
    "destino": "corpo",
-   "trecho": "6. Registre a rodada ao lado da peça, com o ajuste recebido, o que você entendeu de cada gesto, o que perguntou e o que a medida deu."
+   "trecho": "6. Grave a absorção com `--gravar` no comando de medir e faça o commit da receita e do ajuste juntos."
   },
   {
    "texto": "7. Rode os gates completos do INDEX antes de fechar.",
    "tipo": "passo",
    "destino": "corpo",
-   "trecho": "7. Rode os gates completos do INDEX antes de fechar."
+   "trecho": "7. Quem conduz roda `npm run gates` antes do envio."
   },
   {
    "texto": "Não decide se a forma ficou boa — quem aprova forma é a pessoa.",

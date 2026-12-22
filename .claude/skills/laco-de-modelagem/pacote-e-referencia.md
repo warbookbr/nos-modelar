@@ -27,7 +27,9 @@ depois a receita.
 **revisar** — a ferramenta mediu a receita atual e ela passou. Rode `npm run vistas:critica -- <peça>`, que mede a receita antes de capturar e recusa a que reprova (`--sem-medir` só para quem quer as imagens sem o crítico), e grava as
 imagens e, na pasta da rodada (`tools/bancadas/out/critica-<peça>/rodada-NN/`, com NN o número da próxima rodada a registrar, ou a de `--saida=<pasta>`), o `pedido.md` pronto, tirado
 da receita: o texto do despacho do `critico-visual`. Não escreva o pedido à mão, nem copie caminho, promessa de parte ou critério
-do `PLANO`; mande o texto do `pedido.md` como está. Foto de terceiro não entra no repositório, e quem conduz a traz ao pedido com `--referencia=<caminho absoluto da imagem>[@<vista>]` (repetível, o caminho não é gravado). Ele traz, nesta ordem, o objeto, o alvo, as referências, o modelo (as vistas
+do `PLANO`; mande só o caminho do `pedido.md`. A imagem cujo nome não diz de que lado olha pede `CRITICA.referencias` na receita,
+como `{ 'foto.png': 'frontal' }`: sem isso o pedido manda não comparar vista nenhuma com ela, e o comando avisa. O que a pessoa aceitou
+diferente da referência vai em `CRITICA.diferencasAceitas` (`{ parte, texto, por }`), e o pedido o traz como forma combinada. Foto de terceiro não entra no repositório, e quem conduz a traz ao pedido com `--referencia=<caminho absoluto da imagem>[@<vista>]` (repetível, o caminho não é gravado). Ele traz, nesta ordem, o objeto, o alvo, as referências, o modelo (as vistas
 da peça sozinha e a malha em arame), as vistas montadas, a sobreposição dos cortes, cada parte com a forma e a técnica que o plano
 promete, os critérios de reprovação, as perguntas e o limite de 240 caracteres de `onde`, `evidencia` e `observacao` do veredito
 (o registro recusa o mais longo, e o detalhe vai no texto; a regra fica no despacho, e não no agente, que mudado pede a calibração
@@ -39,7 +41,8 @@ Sem opção sai o pacote padrão, que a pessoa aprovou em 2026-11-26: as seis vi
 em raio X de trás, com a peça enchendo o quadro, na peça de montagem a vista montada isométrica e a ortogonal em que mais área da peça
 aparece, com o corte de todo encaixe que encosta ou cruza (folga até 0,01 mm) e os que a receita declara, na peça de lataria a
 curvatura, a luz rasante e a zebra na vista de três quartos, e a vista isolada só das partes cuja malha ou promessa difere da impressão
-das partes que a última rodada julgada pelo crítico gravou, mais as que o veredito dela cita num defeito. Sem rodada julgada, ou com a
+das partes que a última rodada julgada pelo crítico gravou, mais as que o veredito dela cita num defeito e até duas que ficaram iguais, para o
+pedido não dizer onde houve correção. Sem rodada julgada, ou com a
 rodada julgada que não gravou a impressão (as registradas até 2026-11-26), todas as partes entram, e o relatório do comando diz por
 quê. O `pedido.md` diz ao crítico o que entrou e o que ficou de fora, sem citar receita nem rodada e sem dizer por que uma parte tem
 vista isolada. Quando a rodada pedir tudo (uma reprovação da pessoa sobre uma parte que não mudou, uma dúvida de superfície fora da

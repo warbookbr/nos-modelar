@@ -52,6 +52,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { acaoDaReceita, defeitoDoTextoDeQuem, defeitosAbertos, FORMATO_DE_QUEM } from '../../src/autoria/laco-de-modelagem.js';
+import { defeitoDoEfeito } from './leitura-das-rodadas.mjs';
 import { nomeiaPessoa } from './quem-decidiu.mjs';
 import { importarReceita, receitaDoModulo } from './importar-receita.mjs';
 import { proximaEtapa } from '../../src/autoria/etapas-de-construcao.js';
@@ -370,7 +371,8 @@ export const ARQUIVO_SEM_RODADA = 'sem-rodada.json';
 /* Quem decidiu tem de ter nome: a regra é a de `quem-decidiu.mjs`, comum às declarações da pessoa que os gates conferem. */
 
 /**
- * A declaração da pessoa de que a receita segue sem rodada (`rodadas/sem-rodada.json`): `{ valida, por, problema }`, ou null sem o arquivo; `velha: true` quando ela
+ * A declaração da pessoa de que a receita segue sem rodada (`rodadas/sem-rodada.json`): `{ valida, por, decisao, problema }`, ou null sem o arquivo; `decisao` é o que
+ * ela pediu depois de declarar (`{ decisao, efeito, partes? }`), que não tem rodada onde se gravar; `velha: true` quando ela
  * está bem escrita e vale para um texto anterior da receita. Vale a
  * mesma regra de texto das decisões da pessoa (`defeitoDoTextoDeQuem`, com a data que não pode ser futura), e o `por` não pode ser um papel de
  * agente, um modelo nem a pessoa sem nome. A lista não prova autoria: o arquivo novo é uma mudança do envio, que o `territorio:check` cobre pelo
@@ -389,7 +391,12 @@ export function lerDeclaracaoSemRodada(pastaDeRodadas, sha256, { agora = new Dat
   if (!nomeiaPessoa(quem)) return { valida: false, problema: `${rel(arquivo)}: 'por' recebido ${JSON.stringify(dado.por)}, e '${quem.trim()}' não nomeia quem decidiu (é papel de agente, modelo ou "a pessoa" sem nome); esperado o nome de quem decidiu (${FORMATO_DE_QUEM}), que a pessoa confere ao revisar o envio que traz o arquivo` };
   if (typeof dado.motivo !== 'string' || dado.motivo.trim().length < 3) return { valida: false, problema: `${rel(arquivo)}: falta o 'motivo'; esperado ${molde}` };
   if (dado.receita !== sha256) return { valida: false, ...(/^sha256:[0-9a-f]{64}$/.test(dado.receita) ? { velha: true } : {}), problema: `${rel(arquivo)} declara a receita ${String(dado.receita).slice(0, 19)}…, e a de hoje é ${sha256.slice(0, 19)}…; a declaração vale para o texto que a pessoa viu, e a pessoa declara de novo` };
-  return { valida: true, por };
+  if (dado.decisao === undefined) return { valida: true, por, decisao: null };
+  const d = dado.decisao ?? {};
+  const doEfeito = defeitoDoEfeito(d);
+  const doTexto = defeitoDoTextoDeQuem(d.decisao, { ate: agora }) ?? (nomeiaPessoa(d.decisao.slice(0, d.decisao.indexOf(','))) ? null : 'não nomeia quem decidiu');
+  if (doEfeito || doTexto) return { valida: false, problema: `${rel(arquivo)}: 'decisao' recebida ${JSON.stringify(dado.decisao)} (${doTexto ?? `${doEfeito.oQue}: esperado ${doEfeito.esperado}`}); esperado o que \`rodada-de-modelagem.mjs <peça> --decisao-da-pessoa ... --efeito=<efeito>\` grava` };
+  return { valida: true, por, decisao: d };
 }
 
 /**

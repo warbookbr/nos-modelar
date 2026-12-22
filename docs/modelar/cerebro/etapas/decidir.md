@@ -29,15 +29,16 @@ Quem aprova forma é a pessoa. Você mostra a peça em imagem, diz o que recomen
 ### As saídas da parada
 
 - Aceitar a peça como está: `aceita`.
-- Mais uma correção, dizendo o que incomoda: `muda`. Ela vale por uma rodada, mesmo com o limite estourado, e se a rodada não fechar a peça volta para cá.
+- Mais uma correção, dizendo o que incomoda: `muda`. Pergunte também o que ela aceita dos outros defeitos mostrados, para `criticar` não os cobrar de novo. A mudança vale por uma rodada, mesmo com o limite estourado, e se a rodada não fechar a peça volta para cá.
 - Trocar a técnica, a medida ou a promessa de uma parte, quando os defeitos se repetem e o `PLANO` pede o que a técnica não faz: `muda`. Antes de despachar, corrija com ela o `PLANO` e o `ALINHAMENTO.md`.
-- Seguir por várias rodadas sem perguntar a cada uma: grave o `limite.json`, por `npm run abrir -- limite-do-laco`, sem gravar decisão sobre a rodada.
+- Seguir por várias rodadas sem perguntar a cada uma: grave a ordem com `--limite`, sem gravar decisão sobre a rodada.
 - Deixar para depois: `pausa`.
 
 ## As ferramentas daqui
 
 - A folha: `npm run folha:decisao -- {{foco}}`. A imagem de referência que não está na pasta entra com `--referencia=<caminho>`.
 - O antes e depois de uma vista: `npm run vistas:critica -- {{foco}} --antes-e-depois=<vista>`
+- Gravar a ordem de seguir: `node tools/modelar/rodada-de-modelagem.mjs {{foco}} --limite=<n, ou sem> --por "<quem>, <AAAA-MM-DD>: <as palavras dela>" --motivo "<por quê>"`. O número é a rodada em que o laço volta a parar.
 - Gravar a resposta, trocando só o texto entre aspas e o efeito:
 
 ```bash
@@ -46,7 +47,7 @@ Quem aprova forma é a pessoa. Você mostra a peça em imagem, diz o que recomen
 
 ## O que se pode gravar
 
-A decisão, por esse comando, e o `limite.json`, só com a ordem dela. Silêncio, elogio solto e decisão de um agente não são resposta. A decisão que ela muda depois se grava com `--substituir`, e a anterior fica guardada.
+A decisão e a ordem de seguir, só pelos comandos e com as palavras dela. Silêncio, elogio solto e decisão de um agente não são resposta. A decisão que ela muda depois se grava com `--substituir`, e a anterior fica guardada.
 
 Se em vez de responder ela mexer na peça pela bancada e mandar o arquivo `ajuste-*.json`, guarde-o com `npm run absorver -- <arquivo> --receita={{foco}} --guardar`, e a peça passa a `absorver-ajuste`.
 
@@ -58,5 +59,4 @@ A decisão gravada. A última linha do comando diz o lugar seguinte.
 
 Peça pelo nome, com `npm run abrir -- <nome>`:
 
-- `limite-do-laco`: quando ela manda seguir por várias rodadas, antes de escrever o `limite.json`.
 - `opcoes-de-forma`: quando ela hesita entre duas formas, para mostrar as opções lado a lado.

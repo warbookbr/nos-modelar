@@ -16,14 +16,22 @@ Você conduz e não julga a forma. Aqui a receita de hoje passa pela medida, o c
    - Reprovou: `npm run lugar -- {{peca}} --parte=<nome>` traz a ficha de quem despacha o modelador para a parte do relatório. Depois de três voltas reprovadas, registre a rodada sem o crítico, e a peça volta a `modelar-parte` com o relatório no estado.
    - Só o texto da receita mudou desde a última rodada, e a medição diz que o julgamento dela vale: pergunte à pessoa se a receita segue sem rodada nova. Se ela disser que sim, grave com `--sem-rodada`; se não, siga adiante.
    - Passou: gere o pacote.
-2. Gere o pacote. Ele mede de novo, recusa a receita reprovada e diz onde gravou o `pedido.md`, que é a ficha do crítico: a forma prometida de cada parte, os critérios e as imagens. Havendo prancha, foto, chapa de superfície livre ou montagem, abra antes `pacote-e-referencia`.
+2. Se a pessoa já aceitou uma diferença da referência, escreva-a antes na receita, no bloco abaixo. Gere o pacote e resolva os avisos dele antes de despachar. Ele mede de novo, recusa a receita reprovada e diz onde gravou o `pedido.md`, que é a ficha do crítico: a forma prometida de cada parte, os critérios e as imagens. Havendo prancha, foto, chapa de superfície livre ou montagem, abra antes `pacote-e-referencia`.
 3. Despache um `critico-visual` novo com a mensagem abaixo e nada mais. Não diga o que mudou, qual foi a nota anterior, o que a pessoa pediu nem o que você acha. Se o pedido traz algo errado, corrija o `PLANO` ou a ferramenta e gere outro pacote.
 4. Guarde a resposta dele num arquivo fora do repositório, como veio.
 5. Antes de aceitar nota 8 ou mais, abra as imagens do pacote e confira cada critério de reprovação. O defeito que você vê e o crítico não citou vai para `--atrito`, e a pessoa o recebe em `decidir`.
-6. Diga de quem é cada defeito, com a evidência, em `--atrito="<defeito>: atribuído ao <quem>, <por quê>"`: ao modelador, quando o `PLANO` dizia e a entrega não cumpre; ao plano, quando ele pede o que a referência não mostra; à ferramenta, quando a imagem ou a medida não deixava ver; ao crítico, quando a medida o desmente.
+6. Diga de quem é cada defeito, com a evidência, em `--atrito="<defeito>: atribuído ao <quem>, <por quê>"`: ao modelador, quando o `PLANO` dizia e a entrega não cumpre; ao plano, quando ele e a referência discordam, e então a pessoa decide qual vale; à ferramenta, quando a imagem ou a medida não deixava ver; ao crítico, quando a medida o desmente.
 7. Registre a rodada com a resposta do modelador e a do crítico. O registro recusa o pacote que não é da receita medida. Leia no resumo as contradições e as repetições entre rodadas: elas ficam com você, e nunca vão ao crítico.
 
 O veredito que reprova não serve de linha de base. A parte que ele não citou não está aprovada, e a rodada seguinte é julgada inteira, com o mesmo rigor, contra o `PLANO` e a referência.
+
+### A diferença aceita
+
+O crítico não sabe o que a pessoa já aceitou e o cobraria de novo. A receita o diz como forma combinada, sem contar rodada nem correção, e com as palavras dela em `por`, que o pedido não mostra:
+
+```js
+export const CRITICA = { diferencasAceitas: [{ parte: 'corpo', texto: 'liso, sem os frisos que a referência mostra', por: '<quem>, <AAAA-MM-DD>: <palavras>' }] };
+```
 
 ### A mensagem do despacho
 
@@ -41,7 +49,7 @@ O caminho é o que o comando do pacote imprime na linha `PEDIDO`, inteiro.
 
 ## O que se pode gravar
 
-A rodada, pelo comando de registro, e a declaração da pessoa. Não edite o veredito, nem para encurtar: se o registro recusar um campo, peça o bloco de novo ao crítico. Não reescreva rodada gravada, não corrija a receita e não mude o `PLANO` para caber no que saiu.
+A rodada, pelo comando de registro, e a declaração da pessoa. Não edite o veredito, nem para encurtar: se o registro recusar um campo, peça o bloco de novo ao crítico. Não reescreva rodada gravada, não corrija a receita, em que só `CRITICA` é sua, e não mude o `PLANO` para caber no que saiu.
 
 ## A saída
 

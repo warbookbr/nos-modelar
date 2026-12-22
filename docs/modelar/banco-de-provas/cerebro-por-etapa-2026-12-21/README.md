@@ -281,4 +281,26 @@ Quem as escreveu percorreu um apoio de mesa simulado, já apagado, com vereditos
 | `--registrar` gravava e depois saía com aviso, porque a linha do lugar esperava o próprio módulo | a linha de comando deixou de usar `await` no topo, e há teste |
 | o atrito que quem conduz anota não chegava a `decidir` | sai no estado da ficha |
 
-Em aberto: o `limite.json` ainda se escreve à mão; a partir da segunda rodada o pedido traz a vista isolada só das partes que mudaram, o que deixa entrever a correção; peça com `sem-rodada.json` e nenhuma rodada não tem onde gravar `muda`.
+O que ficou em aberto aqui se resolveu na seção seguinte.
+
+## A reflexão de criticar, decidir e absorver-ajuste, 2026-12-22
+
+Quem não escreveu as três fichas percorreu um pote de cozinha simulado, já apagado, com vereditos e decisões simulados, e tentou os erros de uma sessão distraída. A medida reprovada, o veredito de outra receita, a falta de pacote, a decisão sem palavras, sem data ou de rodada inexistente e o ajuste que não chega já eram recusados.
+
+A seção de pontos já atribuídos nasceu em 2026-11-11, porque o crítico trocava de defeitos com a mesma nota e repetia o que já fora dado ao plano ou à ferramenta. A saída dela está certa, porque contava rodadas. O prejuízo que ela evitava existe: a pessoa pede uma mudança e aceita outra diferença, o crítico a cobra de novo, a rodada não fecha e o mapa manda corrigir o que ela aceitou.
+
+| Achado | O que se fez |
+| --- | --- |
+| o crítico não tinha como saber o que a pessoa já aceitou | `CRITICA.diferencasAceitas` na receita, com as palavras dela; o pedido traz só a forma combinada, e texto que conta história é recusado |
+| as vistas isoladas só das partes que mudaram diziam onde houve correção | entram até duas partes que ficaram iguais; o motivo de cada uma fica no `pacote.json` |
+| a referência sem lado no nome levava o pedido a mandar não comparar vista nenhuma com ela | o pacote avisa e diz o campo a declarar |
+| a decisão e a declaração sem rodada disputavam por data, com exceção para o mesmo dia | a resposta dada depois mora na própria declaração, e não há data a comparar; nenhuma peça do acervo mudou de lugar |
+| peça declarada sem rodada não tinha onde gravar `muda` | `--decisao-da-pessoa` sem `--rodada` |
+| o `limite.json` era escrito à mão | `--limite`, com `--por` e `--motivo` |
+| `critico-visual` e "a pessoa" passavam como quem decidiu | a linha de comando exige o nome de uma pessoa |
+| `--sem-rodada` era aceito na receita que já tinha rodada, e escondia a decisão | é recusado, com o comando certo |
+| o ajuste de outra peça podia ser guardado e prendia a peça na etapa | é recusado com o nome da dona |
+| a folha da decisão dizia não haver referência quando a imagem do `PLANO` era de apoio | a imagem entra |
+| as duas skills mandavam gravar só a pedido explícito, colar o texto do pedido e rodar os gates | alinhadas às fichas |
+
+Em aberto: a nota editada à mão numa rodada já gravada não é detectada; o caminho das imagens traz `rodada-NN` e diz ao crítico quantas rodadas houve; e falta um crítico de verdade julgar um pedido com diferença aceita.

@@ -96,7 +96,7 @@
    "texto": "Rode `npm run vistas:critica -- <peça>`, que mede a receita antes de capturar e recusa a que reprova, e grava as imagens e, na pasta da rodada (`tools/bancadas/out/critica-<peça>/rodada-NN/`), o `pedido.md` pronto, tirado da receita: o texto do despacho do `critico-visual`.",
    "tipo": "passo",
    "destino": "corpo",
-   "trecho": "mande-o ao `critico-visual` como está",
+   "trecho": "mande ao `critico-visual` o caminho dele e nada mais",
    "sinal": {
     "tipo": "comando",
     "padrao": "npm\\s+run\\s+(-s\\s+)?vistas:critica"
@@ -142,19 +142,19 @@
    "texto": "**parar-limite** e **parar-sem-convergencia** também param e levam o registro à pessoa; não estenda o limite nem grave `sem-rodada.json`: a pessoa decide e confere.",
    "tipo": "parada",
    "destino": "corpo",
-   "trecho": "parar-limite e parar-sem-convergencia levam o registro à pessoa. Não estenda o limite nem grave `sem-rodada.json`."
+   "trecho": "parar-limite e parar-sem-convergencia levam o registro à pessoa. Sem resposta dela, não use `--limite`, `--sem-rodada` nem `--decisao-da-pessoa`."
   },
   {
    "texto": "Quando a pessoa manda seguir, a decisão entra no arquivo `limite.json` da pasta de rodadas da peça, com `por` no formato `\"quem, AAAA-MM-DD: as palavras dela\"` e `motivo`:",
    "tipo": "formato",
    "destino": "corpo",
-   "trecho": "Se ela manda seguir, grave `limite.json` com `por`, `motivo` e `limite`."
+   "trecho": "`references/limite.md`: ao usar `--limite` ou `--decisao-da-pessoa`."
   },
   {
    "texto": "`\"limite\"` é um inteiro maior que 6 ou `\"sem\"` (sem limite), e `\"convergenciaDesde\"` é o número do registro a partir do qual a convergência volta a contar depois de uma parada sem convergência, no máximo o do próximo registro a gravar.",
    "tipo": "formato",
    "destino": "corpo",
-   "trecho": "`por`, `motivo` e `limite`"
+   "trecho": "`references/limite.md`: ao usar `--limite` ou `--decisao-da-pessoa`."
   },
   {
    "texto": "Depois de mudar silhueta, encontro, corte, união ou arredondamento, e antes de dar por pronto, faça o passo de [`PARE-E-ANALISE.md`](../../../docs/modelar/usar/PARE-E-ANALISE.md) (`npm run bancada -- <peça> --analise`) e abra as imagens.",
@@ -166,7 +166,7 @@
    "texto": "Depois de registrar a rodada e de mostrar a peça à pessoa, a decisão dela sobre a rodada se grava com as palavras dela, e só quando ela pede explicitamente que se grave:",
    "tipo": "proibicao",
    "destino": "corpo",
-   "trecho": "Gravar `--decisao-da-pessoa` sem pedido dela",
+   "trecho": "Gravar decisão sem resposta dela",
    "sinal": {
     "tipo": "comando",
     "padrao": "--decisao-da-pessoa"
@@ -188,13 +188,13 @@
    "texto": "A data é a do dia em que ela decidiu, e `--substituir` troca uma decisão já gravada quando ela a muda.",
    "tipo": "caso",
    "destino": ".claude/skills/laco-de-modelagem/references/limite.md",
-   "trecho": "A data é a do dia em que ela decidiu, e `--substituir` troca uma decisão já gravada quando ela a muda."
+   "trecho": "A data é a do dia em que ela decidiu, o nome tem de ser o de uma pessoa, e `--substituir` troca uma decisão já gravada quando ela a muda."
   },
   {
    "texto": "Nenhum agente grava por conta própria, nem resume, traduz ou completa o que ela disse: sem o pedido dela e sem as palavras dela, a rodada fica sem decisão gravada.",
    "tipo": "proibicao",
    "destino": "corpo",
-   "trecho": "ou com palavras que não são as dela"
+   "trecho": "ou com outras palavras"
   },
   {
    "texto": "Ao encerrar o objeto, gere o dossiê (`npm run dossie -- <objeto>`) e escreva nele as escolhas de técnica e a dívida conhecida.",
@@ -414,7 +414,7 @@
    "texto": "- Gravar a decisão da pessoa sem pedido explícito dela, ou com palavras que não são as dela.",
    "tipo": "proibicao",
    "destino": "corpo",
-   "trecho": "Gravar `--decisao-da-pessoa` sem pedido dela ou com palavras que não são as dela."
+   "trecho": "Gravar decisão sem resposta dela ou com outras palavras"
   }
  ],
  "apoios": [

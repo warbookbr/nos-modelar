@@ -178,26 +178,24 @@ describe('as regras do mapa', () => {
     expect(await onde(comMuda('muda-e-aceita-depois', 'Prova, 2026-12-22: aceita'))).toEqual(['fechada', 13, 'muda-e-aceita-depois', null]);
   });
 
-  it('com o sem-rodada válido, a mudança ou a pausa que a pessoa pediu depois vale, e a de antes não', async () => {
-    const com = async (nome, efeito, dia, mais = {}) => {
-      const [lugar, regra] = await onde(peca(nome, { rodadas: [FECHADA], decisao: { efeito, decisao: `Prova, 2026-12-${dia}: palavras da pessoa` }, semRodada: {}, ...mais }));
-      return [lugar, regra];
+  it('a receita declarada sem rodada está fechada, e a mudança ou a pausa pedida depois mora na declaração e vale, sem comparar datas', async () => {
+    const com = async (nome, efeito, { deHoje = false } = {}) => {
+      peca(nome, { rodadas: [FECHADA], decisao: { efeito: 'pausa' }, mudou: !deHoje });
+      const decisao = efeito ? { decisao: { decisao: 'Prova, 2026-12-20: palavras da pessoa', efeito, gravadaEm: '2026-12-21T12:00:00.000Z' } } : {};
+      gravar(pastaDe(nome), { 'rodadas/sem-rodada.json': { receita: impressaoDasFontes(join(pastaDe(nome), 'receita.js')).sha256, por: 'Prova, 2026-12-21: segue sem rodada', motivo: 'peça de prova', ...decisao } });
+      return (await onde(nome)).slice(0, 2);
     };
-    expect(await com('sr-muda-depois', 'muda', 22)).toEqual(['modelar-parte', 10]);
-    expect(await com('sr-pausa-depois', 'pausa', 22)).toEqual(['decidir', 9]);
-    expect(await com('sr-muda-no-dia', 'muda', 21)).toEqual(['modelar-parte', 10]);
-    expect(await com('sr-muda-antes', 'muda', 20)).toEqual(['fechada', 13]);
-    expect(await com('sr-aceita-depois', 'aceita', 22)).toEqual(['fechada', 13]);
-    /* a declaração de uma receita mais nova que a rodada: no mesmo dia vale a declaração, e a decisão de outro dia vale */
-    for (const [nome, dia, esperado] of [['sr-receita-nova-no-dia', 21, ['fechada', 13]], ['sr-receita-nova-depois', 22, ['modelar-parte', 10]]]) {
-      peca(nome, { rodadas: [FECHADA], decisao: { efeito: 'muda', decisao: `Prova, 2026-12-${dia}: palavras da pessoa` }, mudou: true });
-      gravar(pastaDe(nome), { 'rodadas/sem-rodada.json': { receita: impressaoDasFontes(join(pastaDe(nome), 'receita.js')).sha256, por: 'Prova, 2026-12-21: segue sem rodada', motivo: 'peça de prova' } });
-      expect((await onde(nome)).slice(0, 2), nome).toEqual(esperado);
-    }
-    /* a ficha só lista a decisão que vale */
+    expect(await com('sr-so', null)).toEqual(['fechada', 13]);
+    expect(await com('sr-muda', 'muda')).toEqual(['modelar-parte', 10]);
+    expect(await com('sr-pausa', 'pausa')).toEqual(['decidir', 9]);
+    expect(await com('sr-aceita', 'aceita')).toEqual(['fechada', 13]);
+    /* com rodada da receita de hoje, a declaração não tem efeito: vale o que se gravou sobre a rodada */
+    expect(await com('sr-com-rodada', 'muda', { deHoje: true })).toEqual(['decidir', 9]);
+    /* a decisão sem o formato da pessoa é irregular, e não some */
+    expect(await com('sr-torta', 'talvez')).toEqual(['situacao-irregular', 1]);
     const janela = async (nome) => (await lugarDaPeca(nome, { raiz: RAIZ })).ficha.texto.split('## As decisões em vigor')[1].split('\n## ')[0];
-    expect(await janela('sr-pausa-depois')).toContain('rodada 1, pausa: Prova, 2026-12-22');
-    expect(await janela('sr-pausa-depois')).not.toContain('receita sem rodada');
+    expect(await janela('sr-pausa')).toContain('depois de declarar a receita sem rodada, pausa: Prova, 2026-12-20');
+    expect(await janela('sr-pausa')).not.toContain('rodada 1,');
   });
 });
 
