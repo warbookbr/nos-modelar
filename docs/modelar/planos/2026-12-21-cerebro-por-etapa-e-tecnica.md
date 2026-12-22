@@ -1,6 +1,6 @@
 # Cérebro por etapa e técnica: a ficha do lugar entregue à IA
 
-**Estado:** ativo
+**Estado:** concluído
 
 **Núcleo:** não
 
@@ -84,8 +84,18 @@ Fatia 4, 2026-12-22: todos os lugares do mapa têm ficha, cada uma percorrida po
 
 Aceite da fatia 4 e autorização da fatia 5, por: brigsd, 2026-12-22, nas palavras da pessoa: "sim, aprovo e pode trocar a entrada antiga pelo mapa".
 
-Fatia 5, 2026-12-22: `npm run lugar` é a única entrada, e o `comecar` e os treze roteiros saíram, com o conteúdo comparado e levado às fichas. Mudar pelo plano, corrigir defeito, documentar e pesquisar ganharam ficha em `docs/modelar/cerebro/trabalhos/`. Quem não fez a troca a percorreu como sessão nova e corrigiu o que achou. O item 2 do gate se confirmou também entre a sessão que conduz e um agente despachado, com a mesma ficha nas três peças. Esperam a pessoa: a leitura das fichas de `trabalhos/` (item 5) e o item 3, porque treze ferramentas avisam em vez de recusar, com o motivo em [o que grava](../cerebro/o-que-grava.md).
+Fatia 5, 2026-12-22: `npm run lugar` é a única entrada, e o `comecar` e os treze roteiros saíram, com o conteúdo comparado e levado às fichas. Mudar pelo plano, corrigir defeito, documentar e pesquisar ganharam ficha em `docs/modelar/cerebro/trabalhos/`. Quem não fez a troca a percorreu como sessão nova e corrigiu o que achou. O item 2 do gate se confirmou também entre a sessão que conduz e um agente despachado, com a mesma ficha nas três peças.
+
+Aceite das quatro fichas de `trabalhos/`, do que mudou em `fechada` e da diferença do item 3 (treze ferramentas avisam em vez de recusar, com o motivo em [o que grava](../cerebro/o-que-grava.md)), e autorização do fechamento, por: brigsd, 2026-12-22, nas palavras da pessoa: "sim, aprovo os dois e pode fechar o plano". A pessoa decidiu pelo resumo de cada ficha na conversa.
 
 ## Fechamento
 
-Preencher ao concluir ou cancelar.
+**Concluído em 22 de dezembro de 2026.**
+
+`npm run lugar` lê os fatos gravados na pasta do objeto e devolve a ficha da etapa com a folha da técnica, e é a única entrada do projeto. O gate de saída: (1) nenhum nó sem reflexão de quem não o escreveu, com o registro no [banco de provas](../banco-de-provas/cerebro-por-etapa-2026-12-21/README.md); (2) a mesma ficha, byte a byte, na sessão que conduz, num agente despachado e numa cópia do repositório, nas três peças, por `tools/cerebro/outra-copia.test.mjs`; (3) cumprido com a diferença que a pessoa aceitou: onze ferramentas recusam fora do lugar e treze avisam, e o mesmo teste cobre todas as citadas; (4) o pedido do crítico é o mesmo com e sem rodadas, por `tools/modelar/vistas-para-critica.test.mjs`; (5) aprovado pela pessoa em 2026-12-22; (6) percorrido num objeto de várias peças e num com imagem.
+
+Commit do fechamento: o deste arquivo, na main depois de `80bd00039`. Gates: a bateria antes do envio e o CI.
+
+Devolvido ao backlog: as 14 peças com faces invertidas e as propostas das reflexões que pedem obra.
+
+Devolução ao Cérebro: as fichas em `docs/modelar/cerebro/`, as ferramentas em `tools/cerebro/` e a entrada em `CLAUDE.md`.
