@@ -1,6 +1,6 @@
 # Referência: a ficha de quem conduz
 
-A imagem principal vira medida antes de a peça ser modelada: primeiro o contorno de cada parte, em milímetro, e depois a prancha com as cotas. A imagem de apoio que mostra medida ausente na principal passa pelo contorno e empresta as cotas dela à prancha. Você não desenha nem julga: despacha quem desenha, despacha o crítico e registra. Esta ficha traz só o passo de agora, e volta com o seguinte a cada `npm run lugar -- {{peca}}`.
+A imagem principal vira medida antes de a peça ser modelada: primeiro o contorno de cada parte, em milímetro, e depois a prancha com as cotas. A imagem de apoio que mostra medida ausente na principal passa só pelo contorno, e dele a medida chega ao modelador. Você não desenha nem julga: despacha quem desenha, despacha o crítico e registra. Esta ficha traz só o passo de agora, e volta com o seguinte a cada `npm run lugar -- {{peca}}`.
 
 ## O estado do foco
 
@@ -21,7 +21,7 @@ A imagem principal vira medida antes de a peça ser modelada: primeiro o contorn
 
 ### Passo: contorno por criticar
 
-1. Abra o mapa de partes, `mapa-de-partes.png`, e confira só se a imagem está inteira e legível.
+1. Abra o mapa de partes, `{{pacote}}/mapa-de-partes.png`, e confira só se a imagem está inteira e legível.
 2. Grave a ficha do crítico num arquivo fora do repositório: `npm run lugar -s -- {{peca}} --papel=critico > <arquivo>`. Ela não traz sementes, notas nem o que mudou.
 3. Despache um `critico-visual` novo com a mensagem abaixo e nada mais.
 4. Guarde a resposta inteira num arquivo e registre-a sem editar. Nota 9 ou mais fecha. Abaixo disso o contorno volta a quem desenha, até três rodadas.
@@ -56,7 +56,7 @@ A resposta por delegação leva em `--por` as palavras com que ela delegou.
 
 ## As ferramentas daqui
 
-- Registrar o veredito: `{{registrar}} --registrar=<arquivo> --por="critico-visual, <AAAA-MM-DD>"`. Ele aceita a resposta inteira do crítico e recusa o desenho que não é o de hoje ou que o comando reprovou.
+- Registrar o veredito: `{{registrar}} --registrar=<arquivo> --por="critico-visual, <AAAA-MM-DD>"`. Ele aceita a resposta inteira do crítico e recusa o veredito dado a outro desenho, o segundo sobre o mesmo desenho reprovado, e o desenho que o comando reprovou.
 - Gerar o desenho de novo: `{{gerar}}`
 - Saber onde a peça está: `npm run lugar -- {{peca}}`
 

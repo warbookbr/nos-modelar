@@ -85,7 +85,7 @@ Tudo dentro de `procedural/pecas/{{peca}}/`:
 - `ALINHAMENTO.md`.
 - `referencias/alvo.md`, e `referencias/<nome>.esboco.json` com a escolha de forma que ficou em aberto.
 - `referencias/`: as imagens sem marca, logotipo ou nome de fabricante. A imagem com marca e a prancha de terceiro ficam em `referencias/locais/`, que não é versionada.
-- `referencias/papeis.json`, que o esqueleto cria vazio, com toda imagem, porque o aceite é recusado sem o papel de cada uma: `{ "imagens": { "lateral": { "papel": "principal" }, "frontal": { "papel": "apoio", "motivo": "mostra a largura da alça", "mede": ["largura da alça"] } } }`. O nome é o da imagem sem a extensão, e começa por `lateral`, `frontal` ou `superior`, porque a medida tira dele a vista. A principal é a que vai virar prancha. O apoio diz em `mede` as medidas que só ele mostra, e ganha contorno por isso; sem nenhuma, leva `[]`.
+- `referencias/papeis.json`, que o esqueleto cria vazio, com toda imagem, porque o aceite é recusado sem o papel de cada uma: `{ "imagens": { "lateral": { "papel": "principal" }, "frontal": { "papel": "apoio", "motivo": "mostra a largura da alça", "mede": ["largura da alça"] } } }`. O nome é o da imagem sem a extensão, e começa por `lateral`, `frontal` ou `superior`, porque a medida tira dele a vista. A principal é a que vai virar prancha, e só há duas quando cada uma mostra partes que a outra não cota. O apoio diz em `mede` as medidas que só ele mostra, e ganha contorno por isso; sem nenhuma, leva `[]`.
 
 Não grave rodada nem julgue resultado aqui. Quem conduziu o alinhamento não aprova o que sair dele.
 

@@ -21,17 +21,22 @@ export function esbocosComEscolha(f) {
   return readdirSync(pasta).filter((n) => n.endsWith(FIM)).sort().flatMap((arquivo) => {
     let esboco;
     try { esboco = JSON.parse(readFileSync(join(pasta, arquivo), 'utf8')); } catch (erro) { throw new Error(`${relative(f.raiz, join(pasta, arquivo))}: recebido um texto que não é JSON (${erro.message.split('\n')[0]}); esperado um objeto JSON. Corrija o arquivo.`); }
+    if (![undefined, true, false].includes(esboco?.emAberto)) throw new Error(`${relative(f.raiz, join(pasta, arquivo))}: "emAberto" recebeu ${JSON.stringify(esboco.emAberto)}; esperado true ou false.`);
     return esboco?.emAberto === true ? [{ arquivo, esboco }] : [];
   });
 }
 
-/** O primeiro esboço em aberto sem escolha, ou null. */
-export const escolhaEmAberto = (f) => esbocosComEscolha(f).find(({ esboco }) => !esboco.escolha) ?? null;
+/* A escolha escrita à mão que não é uma opção, ou que não diz quem escolheu, não conta: o lugar continua este. A data futura só se recusa contra um relógio, que o comando tem. */
+const SEM_RELOGIO = '9999-12-01T00:00:00.000Z';
+const escolhida = (esboco) => titulos(esboco).includes(esboco.escolha?.opcao) && !defeitoDoPor(esboco.escolha.por, { agora: SEM_RELOGIO });
+
+/** O primeiro esboço em aberto sem uma escolha que valha, ou null. */
+export const escolhaEmAberto = (f) => esbocosComEscolha(f).find(({ esboco }) => !escolhida(esboco)) ?? null;
 
 /** As linhas das escolhas: as que esperam a pessoa ou, com `feitas`, as que ela já fez. */
-export const linhasDasEscolhas = (f, { feitas = false } = {}) => esbocosComEscolha(f).filter(({ esboco }) => Boolean(esboco.escolha) === feitas).map(({ arquivo, esboco }) => (feitas
+export const linhasDasEscolhas = (f, { feitas = false } = {}) => esbocosComEscolha(f).filter(({ esboco }) => escolhida(esboco) === feitas).map(({ arquivo, esboco }) => (feitas
   ? `escolha de forma, \`${arquivo}\`: ${esboco.escolha.opcao}${notaDe(esboco)}; ${esboco.escolha.por}`
-  : `escolha de forma em aberto, \`${arquivo}\`: ${esboco.plano ?? 'o campo `plano` não diz o que está em disputa'}; opções: ${titulos(esboco).join(', ') || 'nenhuma ainda'}`));
+  : `escolha de forma em aberto, \`${arquivo}\`: ${esboco.plano ?? 'o campo `plano` não diz o que está em disputa'}; opções: ${titulos(esboco).join(', ') || 'nenhuma ainda'}${esboco.escolha ? `; o campo "escolha" traz ${JSON.stringify(esboco.escolha)}, que não vale: falta uma das opções, ou quem escolheu` : ''}`));
 const titulos = (esboco) => (esboco.opcoes ?? []).map((o) => o?.titulo).filter(Boolean);
 const notaDe = (esboco) => { const nota = esboco.opcoes?.find((o) => o?.titulo === esboco.escolha.opcao)?.nota; return nota ? ` (${nota})` : ''; };
 
@@ -53,7 +58,7 @@ export async function gravarEscolha(peca, { opcao, por, agora, raiz }) {
   const fatos = await lerFatos(peca, { raiz });
   if (!fatos.existe) throw new Error(`não há peça \`${peca}\` em procedural/pecas/.`);
   const aberto = escolhaEmAberto(fatos);
-  if (!aberto) throw new Error(`${peca} não tem esboço com "emAberto": true e sem "escolha" nas referências. Para saber onde ela está: npm run lugar -- ${peca}.`);
+  if (!aberto) throw new Error(`${peca} não tem esboço com "emAberto": true e sem "escolha" nas referências. Se a pessoa mudou de ideia sobre uma escolha gravada, apague o campo "escolha" do esboço e rode de novo com as palavras novas. Para saber onde a peça está: npm run lugar -- ${peca}.`);
   const opcoes = titulos(aberto.esboco);
   if (opcoes.length < 2) throw new Error(`${aberto.arquivo} tem ${opcoes.length} opção(ões) com "titulo"; esperadas duas ou mais, as que a pessoa viu.`);
   if (!opcoes.includes(opcao)) throw new Error(`--opcao recebeu ${JSON.stringify(opcao)}; esperado um dos títulos de ${aberto.arquivo}: ${opcoes.map((t) => JSON.stringify(t)).join(', ')}.`);

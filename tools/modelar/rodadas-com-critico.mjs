@@ -8,9 +8,9 @@
  * impressão do que foi julgado: o fechamento só vale enquanto o desenho é
  * aquele, e o que o comando reprovou não se registra. */
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { validarRodada, proximaAcao } from '../../modulos/contorno-da-imagem/src/index.js';
-import { mesmoDesenho } from './julgado-da-referencia.mjs';
+import { basename, join } from 'node:path';
+import { NOTA_MINIMA, validarRodada, proximaAcao } from '../../modulos/contorno-da-imagem/src/index.js';
+import { codigoDoDesenho, julgadoDoContorno, mesmoDesenho } from './julgado-da-referencia.mjs';
 
 export function lerRodadas(pasta) {
   if (!existsSync(pasta)) return [];
@@ -31,6 +31,14 @@ export function acaoDaPasta(pasta, estado = null) {
   const julgada = (aceite ?? rodadas.at(-1))?.impressao;
   if (d.acao !== 'fechou' || !estado || !julgada || (!estado.pendencia && mesmoDesenho(julgada, estado.impressao))) return d;
   return { acao: 'desenhar', motivo: `o fechamento por ${d.motivo.replace(/\.$/, '')} é de antes da mudança: ${estado.pendencia ?? 'o desenho de hoje não é o que foi julgado'}.`, envelhecido: true };
+}
+
+/** Recusa julgar a prancha enquanto o contorno de que ela sai, ou o da vista de que uma cota tira a medida, não fechou. `bases` são os caminhos sem o fim. */
+export function exigirContornosFechados(bases) {
+  for (const base of bases.filter((b) => existsSync(`${b}.regioes.json`))) {
+    const d = acaoDaPasta(`${base}.regioes.rodadas`, julgadoDoContorno(base));
+    if (d.acao !== 'fechou') throw new Error(`o contorno de ${basename(base)} não está fechado (${d.motivo.replace(/\.$/, '')}); a prancha só se julga depois dele.`);
+  }
 }
 
 /** O veredito num arquivo: o JSON puro, ou a resposta inteira do crítico, da qual vale o último bloco `json`. */
@@ -75,6 +83,10 @@ export function registrarRodada(pasta, { campo, julgado, por = null, estado = nu
   const decisao = acaoDaPasta(pasta, estado);
   if (decisao.acao !== 'desenhar') throw new Error(`não cabe rodada nova: ${decisao.acao} — ${decisao.motivo}`);
   exigirJulgavel(estado);
+  const codigo = codigoDoDesenho(estado?.impressao);
+  if (codigo && veredito?.desenho !== undefined && veredito.desenho !== codigo) throw new Error(`o veredito é do desenho ${JSON.stringify(veredito.desenho)}, e o de hoje é "${codigo}". Grave a ficha do crítico de novo e despache outro crítico.`);
+  const ultima = rodadas.at(-1);
+  if (codigo && ultima?.veredito.nota < NOTA_MINIMA && mesmoDesenho(ultima.impressao, estado.impressao)) throw new Error(`o desenho é o mesmo da rodada ${ultima.numero}, que teve nota ${ultima.veredito.nota}. Corrija-o antes de outro veredito; se o crítico errou, quem fecha é a pessoa, por --aceite-humano.`);
   const autor = [por, veredito?.por].find((p) => typeof p === 'string' && p.trim())?.trim();
   if (!autor) throw new Error('o veredito não diz quem o deu; esperado --por="<quem julgou, AAAA-MM-DD>" junto de --registrar, como --por="critico-visual, 2026-12-22". O veredito simulado diz que é simulado.');
   const rodada = validarRodada({ numero: rodadas.length + 1, por: autor, [campo]: julgado, veredito, ...(estado?.impressao ? { impressao: estado.impressao } : {}) });

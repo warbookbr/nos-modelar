@@ -32,7 +32,7 @@ import { semAvisos } from '../modelar/relatorio-da-medida.mjs';
 import { resolverCaminhoReceita } from '../modelar/resolver-caminho-receita.mjs';
 import { decisaoSobreAsParadas, impressaoDasFontes } from '../modelar/rodada-de-modelagem.mjs';
 import { linhasDasEscolhas, escolhaEmAberto as esbocoEmAberto } from './escolha-de-forma.mjs';
-import { apoiosSemMede, fechamentosDasReferencias, imagensNaFicha, imagensSemPapel } from './imagens.mjs';
+import { apoiosSemMede, fechamentosDasReferencias, imagensNaFicha, imagensSemPapel, linhasDosPapeis } from './imagens.mjs';
 import { faltaParaOCritico, fichaDaReferencia, janelasDaReferencia, pontoDaReferencia, soOPasso } from './referencia.mjs';
 import { folhasDaParte } from './tecnicas.mjs';
 
@@ -41,7 +41,7 @@ export const PASTA_DAS_FICHAS = 'docs/modelar/cerebro/etapas';
 export const PAPEIS = Object.freeze(['quem-conduz', 'modelador', 'critico', 'desenhista']);
 /* `peca` e `foco` entram nos comandos da ficha, para ela nunca citar o nome de outra peça. */
 export const JANELAS = Object.freeze({ estado: '{{estado-do-foco}}', decisoes: '{{decisoes-em-vigor}}', peca: '{{peca}}', foco: '{{foco}}', receita: '{{receita}}', despacho: '{{despacho}}', folhas: '{{folhas}}', encaixe: '{{encaixe}}', variasPecas: '{{varias-pecas}}', instancia: '{{instancia}}',
-  imagem: '{{imagem}}', base: '{{base}}', gerar: '{{gerar}}', registrar: '{{registrar}}', roteiro: '{{roteiro}}', esboco: '{{esboco}}' });
+  imagem: '{{imagem}}', base: '{{base}}', gerar: '{{gerar}}', registrar: '{{registrar}}', pacote: '{{pacote}}', desenho: '{{desenho}}', roteiro: '{{roteiro}}', esboco: '{{esboco}}' });
 
 /* O comando de hoje de cada lugar, enquanto a ficha dele não está escrita. */
 export const ROTEIRO_DO_LUGAR = Object.freeze({
@@ -382,14 +382,21 @@ export function estadoDoFoco(f, lugar) {
   linhas.push(`referências: ${f.referencias.imagens} imagem(ns), ${f.referencias.contornos} contorno(s), ${f.referencias.pranchas} arquivo(s) de prancha`);
   const semPapel = imagensSemPapel(f);
   if (semPapel.length) linhas.push(`imagens sem papel em \`papeis.json\`: ${cita(semPapel)}`);
+  linhas.push(...linhasDosPapeis(f));
   linhas.push(...linhasDasEscolhas(f));
   const abertas = a.aceite ? [] : a.decisoes ?? [];
   linhas.push(`escolhas que dependem da pessoa: ${abertas.length || 'nenhuma escrita'}`);
-  return lista([...linhas, ...abertas.map((d, i) => `escolha ${i + 1}: ${d}`)]);
+  linhas.push(...abertas.map((d, i) => `escolha ${i + 1}: ${d}`));
+  /* as opções se desenham com as medidas combinadas, e quem as desenha só tem esta ficha */
+  if (lugar.lugar !== 'escolher-forma') return lista(linhas);
+  linhas.push(...f.unidades.flatMap((u) => (u.plano?.partes ?? []).map((p) => `parte \`${p.nome}\`${f.montagem ? ` de \`${u.ref}\`` : ''}: ${p.forma}`)));
+  const medidas = tabelaDoAlinhamento(f, TITULO_DAS_MEDIDAS);
+  return [lista(linhas), ...(medidas.length ? [`As medidas combinadas:\n\n${medidas.join('\n')}`] : [])].join('\n\n');
 }
 
 /* ---- a janela do estado em `modelar-parte` ---- */
 
+const TITULO_DAS_MEDIDAS = /\b(medidas|escala|cotas)\b/i;
 const emUmaLinha = (texto) => String(texto).trim().replace(/\s*\n\s*/g, ' | ');
 
 /* As linhas da primeira tabela debaixo do título que casa, no ALINHAMENTO.md, com o cabeçalho; vazia quando não há. */
@@ -573,12 +580,12 @@ export async function lugarDaPeca(peca, { raiz = REPO, papel = 'quem-conduz', no
   if (fatos.existe && nova) throw new Error(`a peça \`${peca}\` já existe, e --nova é para o nome que ainda não tem pasta. Para saber onde ela está: \`npm run lugar -- ${peca}\`.`);
   const { pedida = false, ...lugar } = parte === null ? lugarDosFatos(fatos) : comAParte(fatos, lugarDosFatos(fatos), parte, papel);
   const ponto = lugar.lugar === 'referencia' ? pontoDaReferencia(fatos) : null;
-  if (ponto && papel === 'critico') lugar.falta = faltaParaOCritico(ponto);
   const daEtapa = FICHAS[pedida ? 'modelar-parte' : lugar.lugar];
   let ficha = null;
   let semFicha = null;
   const roteiro = ROTEIRO_DO_LUGAR[lugar.lugar] ?? null;
   const daReferencia = ponto && daEtapa.papeis.includes(papel) ? fichaDaReferencia(ponto, papel, peca) : null;
+  if (daReferencia?.arquivo && papel === 'critico') lugar.falta = faltaParaOCritico(ponto);
   if (!daEtapa) {
     semFicha = `a ficha de ${lugar.lugar} ainda não existe; o comando de hoje que serve é npm run comecar -- ${roteiro}`;
     if (aceitaParte(fatos, lugar, papel)) semFicha += `. Para medir a receita, corrigir o que a medida reprovar e gerar o pacote, a ficha é a de npm run lugar -- ${peca}${papel === 'modelador' ? ' --papel=modelador' : ''} --parte=<parte do PLANO>`;
@@ -612,7 +619,7 @@ function preenchida(modelo, fatos, lugar, papel) {
     [JANELAS.esboco]: () => { const e = esbocoEmAberto(fatos); return `${relative(fatos.raiz, fatos.pastaDasReferencias).split(sep).join('/')}/${e.arquivo.replace(/\.esboco\.json$/, '')}`; },
   };
   if (lugar.ponto) {
-    const daEtapa = janelasDaReferencia(fatos, lugar.ponto, papel, { medidas: tabelaDoAlinhamento(fatos, /\b(medidas|escala|cotas)\b/i), aceite: fatos.alinhamento.aceite });
+    const daEtapa = janelasDaReferencia(fatos, lugar.ponto, papel, { medidas: tabelaDoAlinhamento(fatos, TITULO_DAS_MEDIDAS), aceite: fatos.alinhamento.aceite, semPapel: imagensSemPapel(fatos) });
     for (const [nome, texto] of Object.entries(daEtapa)) if (JANELAS[nome]) janelas[JANELAS[nome]] = () => texto;
   }
   return comOEncaixe(lugar.ponto ? soOPasso(modelo, lugar.ponto.passo) : modelo, fatos, papel).replace(/\{\{[a-z-]+\}\}/g, (janela) => (janelas[janela] ?? (() => janela))());

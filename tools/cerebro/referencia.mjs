@@ -6,11 +6,12 @@
  * de forma que o crítico vê na prancha volta ao contorno, enquanto o contorno for o mesmo.
  *
  * O crítico recebe a imagem, o desenho e a forma das partes: nem as rodadas, nem as sementes, nem o que mudou. */
+import { rodadasSemNota } from '../../modulos/contorno-da-imagem/src/index.js';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { textoDosEixos } from '../modelar/comparar-contornos.mjs';
 import { vistaDoContorno } from '../modelar/contorno-da-peca.mjs';
-import { julgadoDaPrancha, julgadoDoContorno, mesmoDesenho } from '../modelar/julgado-da-referencia.mjs';
+import { codigoDoDesenho, julgadoDaPrancha, julgadoDoContorno, mesmoDesenho } from '../modelar/julgado-da-referencia.mjs';
 import { acaoDaPasta, lerRodadas } from '../modelar/rodadas-com-critico.mjs';
 
 /** O contorno e a prancha que passam por rodadas com crítico, e o arquivo que diz que passam. */
@@ -106,8 +107,21 @@ const tabela = (medidas) => (medidas.length ? [`As medidas combinadas:\n\n${medi
 const defeitoEmLinha = (d, i) => `defeito ${i + 1}, em \`${d.parte}\`: \`${d.tipo}\`${d.sentido ? ` ${d.sentido}` : ''}${d.onde ? ` em ${d.onde}` : ''}${d.evidencia ? `; o que se vê: ${String(d.evidencia).trim().replace(/\s*\n\s*/g, ' ')}` : ''}`;
 const eixosDe = (p) => { const v = vistaDoContorno(`${p.imagem}.png`); return v ? { vista: v, texto: `${textoDosEixos(v)}; nas âncoras, \`mm\` é ${{ lateral: '[z, y]', frontal: '[x, y]', superior: '[x, -z]' }[v]}` } : null; };
 
+/* As partes do PLANO que o contorno não tem, e as regiões dele que o PLANO não tem: a parte sem semente some dentro da vizinha, e o nome trocado não chega à medida. */
+function linhasDasRegioes(f, p) {
+  const arquivo = join(f.raiz, `${p.base}.contornos.json`);
+  if (!existsSync(arquivo)) return [];
+  const regioes = Object.entries(JSON.parse(readFileSync(arquivo, 'utf8')).regioes ?? {});
+  const partes = f.unidades.flatMap((u) => u.ordem);
+  const sem = partes.filter((n) => !regioes.some(([r]) => r === n));
+  const estranhas = regioes.filter(([r, v]) => !v.foraDoModelo && !partes.includes(r)).map(([r]) => r);
+  const nomes = (l) => l.map((n) => `\`${n}\``).join(', ');
+  return [...(sem.length ? [`partes do \`PLANO\` sem região no contorno: ${nomes(sem)}; só a que a imagem não mostra pode faltar`] : []),
+    ...(estranhas.length ? [`regiões que não são parte do \`PLANO\` nem \`foraDoModelo\`: ${nomes(estranhas)}`] : [])];
+}
+
 /** As janelas das fichas desta etapa: `{ estado, decisoes?, imagem, base, gerar, despacho, roteiro }`. `medidas` são as linhas da tabela do alinhamento. */
-export function janelasDaReferencia(f, p, papel, { medidas = [], aceite = null } = {}) {
+export function janelasDaReferencia(f, p, papel, { medidas = [], aceite = null, semPapel = [] } = {}) {
   const nome = temImagem(f, p.imagem);
   const pasta = p.base.slice(0, -p.imagem.length);
   const imagem = `${pasta}${nome ?? `${p.imagem}.png`}`;
@@ -121,13 +135,13 @@ export function janelasDaReferencia(f, p, papel, { medidas = [], aceite = null }
     eixos ? eixos.texto : `o nome \`${p.imagem}\` não começa por lateral, frontal, superior ou topo, e a medida da peça não vai comparar o contorno dela`];
   if (papel === 'critico') {
     const roteiro = join(f.raiz, p.serie === 'contorno' ? `${pacote}/roteiro.md` : `${p.base}.prancha.pacote/roteiro.md`);
-    return { ...comuns,
+    return { ...comuns, desenho: codigoDoDesenho(SERIES[p.serie].julgado(join(f.raiz, p.base)).impressao),
       estado: [lista([`alvo: \`${imagem}\`${nome ? '' : ', que não está nesta cópia do repositório'}`, `desenho: \`${p.serie === 'contorno' ? `${pacote}/mapa-de-partes.png` : `${p.base}.prancha.png`}\``, ...(eixos ? [`vista: ${eixos.vista}`] : []), ...partesDoPlano(f)]), ...(p.serie === 'prancha' ? tabela(medidas) : [])].join('\n\n'),
       decisoes: lista([aceite ? `aceite do alinhamento: ${aceite.texto}` : 'nenhuma decisão da pessoa gravada para este foco']),
       /* o roteiro nasce com o caminho da máquina que o gerou; aqui ele parte da raiz do repositório, para a ficha ser a mesma em qualquer cópia */
       roteiro: existsSync(roteiro) ? readFileSync(roteiro, 'utf8').replace(/[^\s(`]*\/(?=procedural\/pecas\/)/g, '').replace(/^# .*\n+/, '').replace(/^## /gm, '#### ').trim() : `O roteiro \`${relative(f.raiz, roteiro).split(sep).join('/')}\` não existe nesta cópia: devolva isso a quem conduz.` };
   }
-  const linhas = [...sobre, `o passo de agora: ${p.passo}, na imagem ${p.papel === 'principal' ? 'principal' : `de apoio, que mede ${f.papeis[p.imagem].mede.join(', ')}`}`, ...p.defeitos.map(defeitoEmLinha)];
+  const linhas = [...sobre, `o passo de agora: ${p.passo}, na imagem ${p.papel === 'principal' ? 'principal' : `de apoio, que mede ${f.papeis[p.imagem].mede.join(', ')}`}`, ...p.defeitos.map(defeitoEmLinha), ...(p.serie === 'contorno' ? linhasDasRegioes(f, p) : [])];
   if (papel === 'desenhista') {
     const outras = emUso(f).filter((i) => i !== p.imagem);
     linhas.push(`\`${p.base}.${SERIES[p.serie].escolhas}\`: ${existsSync(join(f.raiz, `${p.base}.${SERIES[p.serie].escolhas}`)) ? 'já existe; corrija-o' : 'ainda não existe; você o escreve'}`);
@@ -135,8 +149,8 @@ export function janelasDaReferencia(f, p, papel, { medidas = [], aceite = null }
     linhas.push(...f.unidades.flatMap((u) => (u.plano ? [`escala${f.montagem ? ` de \`${u.ref}\`` : ''}: ${u.plano.escala.medida}, ${u.plano.escala.milimetros} mm; origem: ${u.origem() ?? 'o `TOPO` não diz'}`] : [])), ...partesDoPlano(f));
     return { ...comuns, estado: [lista(linhas), ...tabela(medidas)].join('\n\n') };
   }
-  const rodadas = lerRodadas(join(f.raiz, `${p.base}.${SERIES[p.serie].rodadas}`)).length;
-  linhas.push(`rodadas julgadas nesta série: ${rodadas}, de até 3`, ...Object.keys(f.papeis).filter((i) => i !== p.imagem).map((i) => `outra imagem: \`${i}\`, ${f.papeis[i].papel}${f.papeis[i].mede?.length ? `, mede ${f.papeis[i].mede.join(', ')}` : ''}`));
+  const rodadas = rodadasSemNota(lerRodadas(join(f.raiz, `${p.base}.${SERIES[p.serie].rodadas}`)));
+  linhas.push(`rodadas sem nota 9 nesta série: ${rodadas}, de até 3`, ...(semPapel.length ? [`imagens sem papel em \`papeis.json\`, que ninguém vai usar: ${semPapel.map((n) => `\`${n}\``).join(', ')}`] : []), ...Object.keys(f.papeis).filter((i) => i !== p.imagem).map((i) => `outra imagem: \`${i}\`, ${f.papeis[i].papel}${f.papeis[i].mede?.length ? `, mede ${f.papeis[i].mede.join(', ')}` : ''}`));
   return { ...comuns, estado: lista(linhas), despacho: despacho(f, p) };
 }
 

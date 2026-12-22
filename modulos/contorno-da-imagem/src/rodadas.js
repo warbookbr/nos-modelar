@@ -10,6 +10,9 @@
 export const NOTA_MINIMA = 9;
 export const LIMITE_DE_RODADAS = 3;
 
+/** Quantas rodadas passaram desde o último fechamento por nota: o desenho que muda depois de fechado começa outra contagem. */
+export const rodadasSemNota = (rodadas) => rodadas.length - 1 - rodadas.findLastIndex((r) => r.veredito.nota >= NOTA_MINIMA);
+
 export function validarRodada(rodada) {
   if (!rodada || typeof rodada !== 'object') throw new Error('a rodada é um objeto.');
   if (!Number.isInteger(rodada.numero) || rodada.numero < 1) throw new Error("'numero' é inteiro a partir de 1.");
@@ -34,6 +37,7 @@ export function proximaAcao(rodadas, aceite = null) {
   /* a rodada de antes de `por` existir não diz quem julgou, e fica como está */
   const por = ultima.por ?? ultima.veredito.por ?? null;
   if (ultima.veredito.nota >= NOTA_MINIMA) return { acao: 'fechou', motivo: `nota ${ultima.veredito.nota} na rodada ${ultima.numero}${por ? `, por ${por}` : ''}.`, por };
-  if (rodadas.length >= LIMITE_DE_RODADAS) return { acao: 'humano', motivo: `${rodadas.length} rodadas sem nota ${NOTA_MINIMA}; a decisão é da pessoa.` };
+  const sem = rodadasSemNota(rodadas);
+  if (sem >= LIMITE_DE_RODADAS) return { acao: 'humano', motivo: `${sem} rodadas sem nota ${NOTA_MINIMA}; a decisão é da pessoa.` };
   return { acao: 'desenhar', motivo: `nota ${ultima.veredito.nota} na rodada ${ultima.numero}.`, defeitos: ultima.veredito.defeitos };
 }

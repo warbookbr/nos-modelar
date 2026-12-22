@@ -284,9 +284,25 @@ Um pote com alça, de duas partes e com imagem neutra de lado e de frente, andou
 
 O contorno do apoio já entrava na medida, porque ela compara todo contorno da pasta com vista no nome; um teste planta a forma errada só no apoio e cobra a recusa. `topo` passou a contar como superior. O apoio diz em `mede` as medidas que só ele mostra, e a regra 4 cobra o contorno dele. Nenhuma das 82 peças do acervo mudou de lugar.
 
-Redação proposta para o mapa, à espera do aceite da pessoa:
+A redação das regras 2, 4 e 5 está no [mapa](../../cerebro/README.md), já com o que a reflexão abaixo corrigiu, e espera o aceite da pessoa.
 
-- regra 2, no fim da lista do que falta antes do aceite: "o papel de alguma imagem em `referencias/papeis.json`, ou o campo `mede` de uma imagem de apoio";
-- regra 4, no começo: "Uma referência em uso não tem o contorno ou a prancha fechados: `referencia`. Em uso estão a `principal`, que passa pelo contorno e pela prancha, e a `apoio` com medidas em `mede`, que passa só pelo contorno." E no fim: "O fechamento vale para o desenho julgado; o contorno ou a prancha que muda depois volta a `referencia`, e a rodada gravada antes de guardar o que julgou continua valendo.";
-- regra 5: "Um esboço tem `emAberto: true` e não tem `escolha`, com a opção e as palavras da pessoa, que `npm run escolha` grava: `escolher-forma`. O aceite do alinhamento vale com a escolha em aberto, dita nele; a ordem é aceite, `referencia`, `escolher-forma` e `modelar-parte`.";
-- no lugar da frase sobre as regras 5 e 12: "A regra 12 só passa a casar quando `destino` existir no formato do `PLANO`, na fatia 4 do plano."
+## A reflexão sobre as duas etapas, 2026-12-22
+
+Quem não as escreveu percorreu as fichas com dois objetos simulados, já apagados: um lampião de três partes, com lateral principal e frontal de apoio que mede a largura da alça, e um suporte com a ponta da alça em aberto. Os vereditos e as decisões foram simulados, e nenhum crítico de verdade leu a ficha dele nesta passagem.
+
+| O que o percurso mostrou | O que se fez |
+| --- | --- |
+| o veredito de um desenho anterior, ou de outra imagem, fechava o desenho de hoje, embora a ficha dissesse que não | a ficha do crítico traz o código do desenho, a resposta o devolve e o registro recusa o que não bate; a resposta sem código ainda entra |
+| um segundo veredito, com 9, fechava o mesmo desenho que acabara de levar 7 | recusado; se o crítico errou, quem fecha é a pessoa |
+| a prancha se registrava com o contorno por julgar | recusada até fechar o contorno dela e o das vistas de que ela tira cota |
+| a parte sem semente sumia dentro da vizinha com o comando aprovando, até a que o apoio tinha de medir | o estado lista as partes do `PLANO` sem região e as regiões de nome estranho |
+| a escolha escrita à mão com uma opção que não existe, ou sem quem escolheu, saía da etapa | a regra 5 continua casando e o estado diz por quê; `emAberto` que não é verdadeiro ou falso é recusado |
+| o desenho reaberto depois de fechado herdava a contagem, e a primeira nota baixa ia à pessoa | as três rodadas contam desde o último fechamento por nota |
+| duas imagens principais, ou nenhuma, passavam sem ninguém notar | não se recusam, porque há objeto com duas; a ficha do aceite mostra o papel de cada imagem e diz quando nenhuma vira prancha |
+| a imagem posta sem papel depois do aceite não aparecia em `referencia` | o estado a lista |
+| a ficha da prancha não dizia de onde `afasta` conta, e a primeira tentativa deu 17 colisões | diz que conta da linha da seção, e da borda só com `extensao` |
+| quem conduz lia que o apoio empresta cotas à prancha, e o desenhista, que a largura não cabe nela | quem conduz lê que a medida chega pelo contorno do apoio |
+| a ficha do crítico e o roteiro davam formatos diferentes de resposta | a ficha diz que vale o dela |
+| quem escreve as opções não recebia medidas, formas nem imagens, e os `args` não tinham onde se ler | o estado as traz, e a ficha cita `npm run capacidade` |
+
+Ficam como proposta: tirar do subtítulo da prancha a frase "pelo watershed com sementes", que conta ao crítico como o desenho foi feito, porque ela muda a impressão de toda prancha refeita; recusar a resposta do crítico sem código, quando as skills antigas saírem de uso; uma opção de `npm run escolha` para trocar a escolha gravada, que hoje pede apagar o campo à mão, como a recusa explica; e um papel para a imagem que só dá o caráter da forma, para dizer por que nenhuma é principal.

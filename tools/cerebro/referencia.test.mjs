@@ -12,8 +12,8 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { lerEsboco } from '../../modulos/esboco-nucleo/src/ler-esboco.js';
-import { comAsFontes, impressaoDasRegioes, julgadoDaPrancha, julgadoDoContorno } from '../modelar/julgado-da-referencia.mjs';
-import { registrarRodada } from '../modelar/rodadas-com-critico.mjs';
+import { codigoDoDesenho, comAsFontes, impressaoDasRegioes, julgadoDaPrancha, julgadoDoContorno } from '../modelar/julgado-da-referencia.mjs';
+import { exigirContornosFechados, registrarRodada } from '../modelar/rodadas-com-critico.mjs';
 import { rodar as rodarEscolha } from './escolha-de-forma.mjs';
 import { lugarDaPeca } from './lugar.mjs';
 
@@ -114,6 +114,29 @@ describe('a etapa referencia', () => {
     expect(l.ficha.texto).not.toContain(String(SEMENTE));
     expect((await lugar(n, 'desenhista')).semFicha).toContain('o papel desenhista não entra nele');
   });
+
+  it('o veredito de outro desenho, o segundo sobre o mesmo desenho reprovado e a prancha antes do contorno são recusados', async () => {
+    const n = peca('velho', { 'referencias/papeis.json': { imagens: { lateral: { papel: 'principal' } } } });
+    contorno(n, 'lateral');
+    const codigo = /"desenho": "([0-9a-f]{12})"/.exec((await lugar(n, 'critico')).ficha.texto)[1];
+    const julgar = (valor, desenho) => registrarRodada(`${base(n, 'lateral')}.regioes.rodadas`, { campo: 'regioes', julgado: {}, por: 'veredito simulado, 2026-12-22', estado: julgadoDoContorno(base(n, 'lateral')) },
+      { nota: valor, defeitos: valor < 9 ? [{ parte: 'base', tipo: 'espessura', sentido: 'maior' }] : [], desenho });
+    julgar(7, codigo);
+    expect(() => julgar(9, codigo)).toThrow('o desenho é o mesmo da rodada 1, que teve nota 7');
+    contorno(n, 'lateral', 12);
+    expect(() => julgar(9, codigo)).toThrow(`o veredito é do desenho "${codigo}"`);
+    expect(() => exigirContornosFechados([base(n, 'lateral')])).toThrow('o contorno de lateral não está fechado (nota 7 na rodada 1)');
+    julgar(9, codigoDoDesenho(julgadoDoContorno(base(n, 'lateral')).impressao));
+    expect(() => exigirContornosFechados([base(n, 'lateral')])).not.toThrow();
+  });
+
+  it('a parte do PLANO sem região no contorno e a região de nome estranho aparecem no estado de quem conduz', async () => {
+    const n = peca('sem-regiao', { 'referencias/papeis.json': { imagens: { lateral: { papel: 'principal' } } } });
+    contorno(n, 'lateral', 10, { regioes: { baze: { contornoMm: [[0, 0], [1, 0], [1, 1]] }, cabo: { foraDoModelo: true, contornoMm: [[0, 0], [1, 0], [1, 1]] } } });
+    const { texto } = (await lugar(n)).ficha;
+    expect(texto).toContain('partes do `PLANO` sem região no contorno: `base`');
+    expect(texto).toContain('regiões que não são parte do `PLANO` nem `foraDoModelo`: `baze`');
+  });
 });
 
 describe('a etapa escolher-forma', () => {
@@ -140,6 +163,17 @@ describe('a etapa escolher-forma', () => {
     expect(JSON.parse(readFileSync(`${base(n, 'ponta')}.esboco.json`, 'utf8')).escolha).toEqual({ opcao: 'chanfrada', por: 'Fulana, 2026-12-22: a segunda' });
     expect((await lugar(n, 'modelador')).ficha.texto).toContain('- escolha de forma, `ponta.esboco.json`: chanfrada (quina cortada); Fulana, 2026-12-22: a segunda');
     expect(await escolher(n, 'reta')).toMatchObject({ codigo: 2, texto: expect.stringContaining('não tem esboço com "emAberto": true e sem "escolha"') });
+  });
+
+  it('a escolha escrita à mão que não é uma opção, ou sem quem escolheu, não passa da regra 5', async () => {
+    for (const [nome, escolha] of [['mao-a', { opcao: 'curva', por: 'Fulana, 2026-12-22: a curva' }], ['mao-b', { opcao: 'reta' }], ['mao-c', 'tanto faz']]) {
+      const l = await lugar(peca(nome, { 'referencias/papeis.json': { imagens: { lateral: { papel: 'apoio', motivo: 'só o caráter', mede: [] } } }, 'referencias/ponta.esboco.json': { ...ABERTO, escolha } }));
+      expect(l).toMatchObject({ lugar: 'escolher-forma', regra: 5 });
+      expect(l.ficha.texto).toContain('que não vale');
+      expect(l.ficha.texto).toContain('- nenhuma imagem é `principal`: nenhuma vira prancha');
+      expect(l.ficha.texto).toContain('| altura | 100 | prova |');
+    }
+    await expect(lugar(peca('mao-d', { 'referencias/ponta.esboco.json': { ...ABERTO, emAberto: 'true' } }))).rejects.toThrow('"emAberto" recebeu "true"');
   });
 
   it('o leitor do esboço aceita os dois campos e recusa a escolha que não é uma das opções', () => {

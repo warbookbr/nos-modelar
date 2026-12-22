@@ -44,10 +44,10 @@ Nada. Quem conduz registra a sua resposta como ela veio.
 
 ## A saída
 
-O que você viu em cada etapa, em uma ou duas linhas, e no fim um bloco `json`, o último da resposta:
+O que você viu em cada etapa, em uma ou duas linhas, e no fim um bloco `json`, o último da resposta. Este é o formato, também onde o roteiro ou a sua definição falam de outro. Copie `desenho` como está:
 
 ```json
-{ "alvo": "o caminho da imagem", "nota": 7,
+{ "desenho": "{{desenho}}", "alvo": "o caminho da imagem", "nota": 7,
   "defeitos": [{ "parte": "alca", "tipo": "comprimento", "onde": "ponta de baixo", "sentido": "menor", "evidencia": "etapa 3: a cor para antes do encontro com o corpo" }],
   "observacao": "uma frase sobre o conjunto" }
 ```

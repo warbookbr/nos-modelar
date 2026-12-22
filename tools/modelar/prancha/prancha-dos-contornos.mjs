@@ -68,7 +68,7 @@ import { pathToFileURL } from 'node:url';
 import { prancha, imprimirRelatorio, examinarDesenho } from './prancha.mjs';
 import { lancarChromium } from '../navegador.mjs';
 import { dentro } from './prancha-geometria.mjs';
-import { acaoDaPasta, aceitar, lerVeredito, registrarRodada, novaSerie } from '../rodadas-com-critico.mjs';
+import { acaoDaPasta, aceitar, exigirContornosFechados, lerVeredito, registrarRodada, novaSerie } from '../rodadas-com-critico.mjs';
 import { comAsFontes, julgadoDaPrancha } from '../julgado-da-referencia.mjs';
 import { empilharColuna } from '../../../modulos/contorno-da-imagem/src/index.js';
 
@@ -785,6 +785,7 @@ async function principal(argv) {
   }
   if (valor('registrar')) {
     const julgado = existsSync(arquivoEscolhas) ? JSON.parse(readFileSync(arquivoEscolhas, 'utf8')) : {};
+    exigirContornosFechados([base, ...new Set((julgado.cotas ?? []).map((c) => c.origem?.imagem).filter(Boolean))].map((b, i) => (i ? join(dirname(base), b) : b)));
     const { arquivo: gravado, proxima } = registrarRodada(pastaRodadas, { campo: 'julgado', julgado, por: valor('por'), estado: julgadoDaPrancha(base) }, await lerVeredito(resolve(valor('registrar'))));
     process.stdout.write(`rodada gravada em ${gravado}\npróxima ação: ${proxima.acao} — ${proxima.motivo}\n`);
     return 0;

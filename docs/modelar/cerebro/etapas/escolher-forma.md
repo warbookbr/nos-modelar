@@ -37,7 +37,7 @@ O agente despachado não escolhe pela pessoa: ele para no passo 5 e devolve a im
       { "id": "alca", "op": "chamferBox", "args": { "larg": 12, "alt": 12, "prof": 40, "chanfro": 3 }, "encosta": { "id": "corpo", "lado": "+z" } } ] } ] }
 ```
 
-Cada forma tem `id`, a operação do núcleo em `op` com os `args`, e a posição: `centro`, `sobre` outra forma, ou `encosta` com o lado em que ela toca. Os `args` são os da ficha da operação, em milímetro.
+Cada forma tem `id`, a operação do núcleo em `op` com os `args`, e a posição: `centro`, `sobre` outra forma, ou `encosta` com o lado em que ela toca. Os `args` são os que `npm run capacidade -- <operação>` lista, em milímetro.
 
 ## As ferramentas daqui
 

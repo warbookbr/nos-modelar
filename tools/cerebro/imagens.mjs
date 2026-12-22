@@ -24,6 +24,15 @@ export function imagensSemPapel(f) {
 /** As imagens de apoio que não dizem se dão medida. Com medida, a regra 4 cobra o contorno delas; calada, a medida que só elas mostram chegaria ao modelador sem escala. */
 export const apoiosSemMede = (f) => Object.keys(f.papeis).filter((i) => f.papeis[i].papel === 'apoio' && f.papeis[i].mede === undefined);
 
+/** O papel de cada imagem, para a pessoa o aceitar e quem desenha as opções achar a imagem. Sem `principal` nenhuma vira prancha, e isso se diz. */
+export function linhasDosPapeis(f) {
+  const imagens = Object.entries(f.papeis);
+  if (!imagens.length) return [];
+  const nomes = arquivosDasReferencias(f);
+  return [...imagens.map(([imagem, p]) => `imagem \`${nomes.find((n) => ehImagem(n) && semExtensao(n) === imagem) ?? imagem}\`: ${p.papel}${p.mede?.length ? `, mede ${p.mede.join(', ')}` : ''}${nomes.includes(`${imagem}.contornos.json`) ? `; contornos em \`${imagem}.contornos.json\`` : ''}`),
+    ...(imagens.some(([, p]) => p.papel === 'principal') ? [] : ['nenhuma imagem é `principal`: nenhuma vira prancha'])];
+}
+
 /** Quem fechou o contorno e a prancha de cada imagem em uso, para o fechamento simulado ou por aceite não se ler como nota do crítico. O registro antigo não diz quem julgou. */
 export function fechamentosDasReferencias(f) {
   const nomes = arquivosDasReferencias(f);

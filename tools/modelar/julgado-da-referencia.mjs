@@ -59,5 +59,8 @@ export function julgadoDaPrancha(base) {
   return { impressao, pendencia: Number(colisoes) ? `${basename(svg)} tem ${colisoes} colisão(ões)` : null };
 }
 
+/** O código curto do desenho, que a ficha do crítico traz e a resposta dele devolve: o registro recusa o veredito dado a outro desenho. */
+export const codigoDoDesenho = (impressao) => (impressao ? sha(impressao).slice(7, 19) : null);
+
 /** Se duas impressões dizem o mesmo desenho; a que falta não diz nada. */
 export const mesmoDesenho = (a, b) => Boolean(a && b) && JSON.stringify(a) === JSON.stringify(b);
