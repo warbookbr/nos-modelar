@@ -6,8 +6,9 @@
  * pode ficar fixa não mora na skill, que é texto e cede sob pressão de
  * terminar: mora aqui. Fixar exige, nesta ordem, que a etapa seja a próxima,
  * que o crítico tenha fechado a peça dela (`parar-fechou` nas rodadas), que a
- * última rodada traga a nota de passagem, que as juntas da etapa passem, e o
- * aceite da pessoa.
+ * última rodada traga a nota de passagem, que as juntas da etapa passem, o
+ * aceite da pessoa, que a montagem diga onde a peça fica e que ela não
+ * interpenetre outra já construída sem declaração.
  *
  * O registro fica ao lado da montagem, em `<montagem>.etapas.json`.
  *
@@ -221,7 +222,7 @@ export async function medirAgora(arquivoMontagem, { receitas } = {}) {
       if (porta?.interface) (portas[id] ??= {})[nome] = interfaceNoMundo(porta.interface, instancia.poseMundo);
     }
   }
-  return { montagem: montagem.id, ordem: [...montagem.etapas], etapas, citacoes, portas, referencias: encaixesDeReferencia(montagem, resolvida) };
+  return { montagem: montagem.id, ordem: [...montagem.etapas], etapas, citacoes, portas, referencias: encaixesDeReferencia(montagem, resolvida), resolvida };
 }
 
 /* O ENCAIXE PELA PORTA DE REFERÊNCIA. A porta de referência (`deReferencia` no `publicarPorta`, só de plano) fica fora da forma de
@@ -296,6 +297,26 @@ function avisoDasPosterioresQuebradas(leitura, instancia) {
     : null;
 }
 
+/* O ENCAIXE CONFERIDO NO ACEITE NOVO. Cada peça passa nas medidas sozinha, e o objeto fechava com uma enterrada na outra, porque as juntas só se
+   medem quando declaradas (reflexão da montagem, 2026-12-21). A peça depois da primeira diz onde fica: uma entrada em `posicoes` ou a `pose`
+   escrita na instância, que na identidade declara que ela divide a origem do objeto. E nenhuma interpenetra outra já construída sem a
+   expectativa que a explica. O registro já gravado não passa por aqui. Devolve o aviso dos pares que a medida não decide, ou null. */
+function conferirEncaixe(arquivoMontagem, montagem, resolvida, instancia) {
+  const dado = JSON.parse(readFileSync(arquivoMontagem, 'utf8'));
+  const situada = montagem.etapas[0] === instancia || (montagem.posicoes ?? []).some((p) => p.instancia === instancia)
+    || dado.instancias.find((i) => i.id === instancia)?.pose !== undefined;
+  if (!situada) {
+    throw new ErroEtapaDeConstrucao('etapa-sem-posicao', `a montagem não diz onde '${instancia}' fica. Escreva uma entrada em 'posicoes' que ligue uma porta dela à de uma peça anterior ou, se ela foi modelada no lugar, na origem do objeto, declare isso na instância: "pose": { "rotacao": [[1,0,0],[0,1,0],[0,0,1]], "deslocamento": [0,0,0] }.`);
+  }
+  const { pares, naoDeclarados } = auditarIntersecoesMontagem(resolvida, { caminho: [instancia], profundidade: true });
+  const invadem = naoDeclarados.filter((par) => par.estado === 'interpenetram');
+  if (invadem.length) {
+    throw new ErroEtapaDeConstrucao('etapa-interpenetra', `'${instancia}' interpenetra outra peça já construída, sem declaração:\n${invadem.map((par) => linhaDoPar(par, 'REPROVA')).join('\n')}\nAcerte 'posicoes' ou 'vinculos' no montagem.json, ou a receita; se a invasão é o encaixe, declare o par em 'auditoriaIntersecoes.expectativas', com o motivo. O relatório inteiro sai de --auditar.`);
+  }
+  const semMedida = pares.filter((par) => par.estado === 'inconclusivo');
+  return semMedida.length ? `aviso: a interpenetração não se mede em ${semMedida.length} par(es) de '${instancia}':\n${semMedida.map((par) => `  ${caminhoTexto(par.a)} x ${caminhoTexto(par.b)}: ${par.diagnosticos.join(', ')}`).join('\n')}` : null;
+}
+
 /* Fixa a etapa e devolve também a leitura de depois: só acrescenta o evento do aceite. */
 export async function fixarComLeitura(arquivoMontagem, instancia, aceite, opcoes = {}) {
   const estado = await estadoDasEtapas(arquivoMontagem, opcoes);
@@ -312,8 +333,9 @@ export async function fixarComLeitura(arquivoMontagem, instancia, aceite, opcoes
   const ref = montagem.instancias.find((item) => item.id === instancia)?.alvo.ref;
   const analise = ref ? estadoDaAnalise(ref, opcoes.analise ?? {}) : 'ausente';
   const aceito = acrescentarAceite(registro, estado.medido, instancia, { por: aceite?.por, observacao: aceite?.observacao, defeitosAceitos, analise });
+  const semMedida = conferirEncaixe(arquivoMontagem, montagem, estado.medido.resolvida, instancia);
   const leitura = lerEtapas(aceito, estado.medido);
-  return { registro: aceito, leitura, avisos: [avisoDasPosterioresQuebradas(leitura, instancia)].filter(Boolean) };
+  return { registro: aceito, leitura, avisos: [semMedida, avisoDasPosterioresQuebradas(leitura, instancia)].filter(Boolean) };
 }
 
 export async function fixar(arquivoMontagem, instancia, aceite, opcoes = {}) {

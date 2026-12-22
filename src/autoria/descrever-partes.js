@@ -992,14 +992,15 @@ export function formatarDescricao(descricao, { peca = null, casas = 6, resumo = 
   /* Três linhas por parte, uma por eixo, é a forma completa — e é onde a leitura
      cresce sem trazer decisão: onze partes viram trinta e três linhas. No resumo,
      uma linha por parte com as três dimensões juntas responde a pergunta que se
-     faz de fato ("do tamanho de quê é isso?"); min, max e centro por eixo ficam
-     na tabela completa, para quem foi medir um encaixe. */
+     faz de fato ("do tamanho de quê é isso?"), e o canto em que a caixa começa
+     diz se ela nasceu no lugar; max e centro por eixo ficam na tabela completa, para quem foi medir um encaixe. */
   const linhasCaixa = [];
   if (resumo) {
     for (const parte of descricao.partes) {
       linhasCaixa.push([
         parte.nome, parte.faces, parte.corpos,
         `${n(parte.dimensoes[0])} × ${n(parte.dimensoes[1])} × ${n(parte.dimensoes[2])}`,
+        `${n(parte.min[0])} · ${n(parte.min[1])} · ${n(parte.min[2])}`,
       ]);
     }
   } else {
@@ -1013,7 +1014,7 @@ export function formatarDescricao(descricao, { peca = null, casas = 6, resumo = 
     }
   }
   const colunasEfetivas = resumo
-    ? [{ titulo: 'parte' }, { titulo: 'faces', direita: true }, { titulo: 'corpos', direita: true }, { titulo: 'dimensões (x × y × z)', direita: true }]
+    ? [{ titulo: 'parte' }, { titulo: 'faces', direita: true }, { titulo: 'corpos', direita: true }, { titulo: 'dimensões (x × y × z)', direita: true }, { titulo: 'começa em (x · y · z)', direita: true }]
     : colunasCaixa;
   linhas.push(...(linhasCaixa.length ? tabela(colunasEfetivas, linhasCaixa) : ['(nenhuma parte)']));
   linhas.push('');

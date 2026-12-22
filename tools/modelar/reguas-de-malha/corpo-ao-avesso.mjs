@@ -52,7 +52,7 @@ function dentro(p, triangulos) {
   return soma > 2 * Math.PI;
 }
 
-/** { corpos, avesso: [{ partes, faces, volumeM3, centro }] }: os corpos fechados da forma e os que têm as faces para dentro. */
+/** { corpos, avesso, ocos }: quantos corpos fechados a forma tem, os que têm as faces para dentro e os ocos fechados, cada um `{ partes, faces, volumeM3, centro }`. */
 export function medirCorpoAoAvesso(neutro) {
   const corpos = corposFechados(neutro).map((c) => {
     const ids = [...new Set(c.faces.flatMap((f) => f.vs))];
@@ -72,7 +72,9 @@ export function medirCorpoAoAvesso(neutro) {
       return amostra.every((p) => dentro(p, triangulos));
     });
   };
-  const avesso = corpos.filter((c) => c.volume < -c.desprezivel && !oco(c))
-    .map((c) => ({ partes: c.partes, faces: c.faces.length, volumeM3: c.volume, centro: c.lo.map((x, k) => (x + c.hi[k]) / 2) }));
-  return { corpos: corpos.length, avesso };
+  const [avesso, ocos] = [[], []];
+  for (const c of corpos.filter((x) => x.volume < -x.desprezivel)) {
+    (oco(c) ? ocos : avesso).push({ partes: c.partes, faces: c.faces.length, volumeM3: c.volume, centro: c.lo.map((x, k) => (x + c.hi[k]) / 2) });
+  }
+  return { corpos: corpos.length, avesso, ocos };
 }

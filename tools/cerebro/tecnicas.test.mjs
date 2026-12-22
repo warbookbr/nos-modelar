@@ -1,6 +1,6 @@
 /* As folhas de técnica: o trecho de cada uma roda e fecha, e o que ela cita existe. A folha nova entra sozinha neste teste.
  * ---
- * defeito: trecho de folha que deixou de rodar ou não fecha, técnica sem folha nem guia, e folha ou guia que cita comando, técnica ou nome da porta que não existe
+ * defeito: trecho de folha que deixou de rodar ou não fecha, técnica sem folha, e arquivo da pasta que não é de técnica nenhuma
  * escopo: [docs/modelar/cerebro/tecnicas/, tools/cerebro/tecnicas.mjs, src/autoria/tecnicas-de-parte.js]
  * camada: rapido
  * teto: 12
@@ -14,9 +14,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
 import { executarReceita } from '../../src/autoria/executar-receita.js';
 import { TECNICAS_DE_PARTE } from '../../src/autoria/tecnicas-de-parte.js';
-import { executar as fichaDaOperacao } from '../modelar/capacidade.mjs';
-import { abrir, PORTA } from './abrir.mjs';
-import { FOLHAS, GUIA_DE_HOJE, PASTA_DAS_FOLHAS } from './tecnicas.mjs';
+import { abrir } from './abrir.mjs';
+import { FOLHAS, PASTA_DAS_FOLHAS } from './tecnicas.mjs';
 
 const REPO = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 const ler = (nome) => readFileSync(join(REPO, FOLHAS[nome]), 'utf8');
@@ -40,17 +39,8 @@ async function rodarTrecho(nome, codigo) {
 }
 
 describe('as folhas de técnica', () => {
-  it('toda técnica tem folha ou guia de hoje, nunca os dois, e todo arquivo da pasta é de uma técnica', () => {
-    expect(readdirSync(join(REPO, PASTA_DAS_FOLHAS)).sort()).toEqual(Object.keys(FOLHAS).map((n) => `${n}.md`).sort());
-    expect([...Object.keys(FOLHAS), ...Object.keys(GUIA_DE_HOJE)].sort()).toEqual([...TECNICAS_DE_PARTE].sort());
-  });
-
-  it('o guia de hoje só cita operação e nome da porta que existem', () => {
-    for (const comando of Object.values(GUIA_DE_HOJE).flat()) {
-      const [, qual, nome] = /^npm run (capacidade|abrir) -- (\S+)$/.exec(comando);
-      if (qual === 'abrir') expect(Object.keys(PORTA), comando).toContain(nome);
-      else expect(fichaDaOperacao([nome]).codigo, comando).toBe(0);
-    }
+  it('toda técnica da lista tem folha, e todo arquivo da pasta é de uma técnica', () => {
+    expect(readdirSync(join(REPO, PASTA_DAS_FOLHAS)).sort()).toEqual(TECNICAS_DE_PARTE.map((n) => `${n}.md`).sort());
   });
 
   it.each(Object.keys(FOLHAS))('%s: o formato, o tamanho e o trecho, que roda sem órfão, com toda face numa parte e a malha fechada', async (nome) => {

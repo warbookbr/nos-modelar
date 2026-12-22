@@ -404,6 +404,9 @@ function textoDasReguasDeSuperficie(receita, entrada, neutro, { resumo = true, a
   return texto;
 }
 
+/* o tempo sem linha de progresso no começo da medida, na linha de comando e na guarda */
+export const SILENCIO_DO_PROGRESSO_MS = 2000;
+
 export async function descreverPecaReutilizavel({
   peca,
   modulo: moduloFornecido = null,
@@ -465,12 +468,15 @@ export async function descreverPecaReutilizavel({
      da receita rodam (a execução é síncrona, então a batida sai entre um passo e o seguinte). A CLI a manda para a saída de erro: a saída padrão não muda. */
   aoProgredir = null,
   intervaloDoProgressoMs = 15000,
+  /* o progresso só sai depois deste tempo: na peça pequena eram dez linhas de "0 s" antes da resposta */
+  progressoDepoisDeMs = 0,
 } = {}) {
   const inicio = performance.now();
   let ultimaLinha = inicio;
   const progresso = (linha) => {
     if (!aoProgredir) return;
     ultimaLinha = performance.now();
+    if (ultimaLinha - inicio < progressoDepoisDeMs) return;
     aoProgredir(`descrever: ${linha}, ${Math.round((ultimaLinha - inicio) / 1000)} s desde o começo`);
   };
   if (listar) {
@@ -1201,6 +1207,7 @@ export async function comoCLI(argv, { aoProgredir = null } = {}) {
   const cache = !lido.bandeira('sem-cache');
   const { obterPeca } = await import('./obter-peca.mjs');
   return (await obterPeca(lido.posicional, ['descricao'], { cache, aoProgredir, descrever: {
+    progressoDepoisDeMs: SILENCIO_DO_PROGRESSO_MS,
     partes,
     subarvore: raizDaSubarvore,
     casas,

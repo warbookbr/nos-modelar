@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 857,
+  "verificacoes": 859,
   "gates": 46,
-  "testes": 811,
-  "completas": 76,
+  "testes": 813,
+  "completas": 78,
   "pendentes": 781,
   "gatesPendentes": 0
  },
@@ -5531,7 +5531,7 @@
    "nova": true,
    "completo": true,
    "cabecalho": {
-    "defeito": "trecho de folha que deixou de rodar ou não fecha, técnica sem folha nem guia, e folha ou guia que cita comando, técnica ou nome da porta que não existe",
+    "defeito": "trecho de folha que deixou de rodar ou não fecha, técnica sem folha, e arquivo da pasta que não é de técnica nenhuma",
     "escopo": [
      "docs/modelar/cerebro/tecnicas/",
      "tools/cerebro/tecnicas.mjs",
@@ -8496,6 +8496,23 @@
    }
   },
   {
+   "id": "tools/modelar/etapas-encaixe.test",
+   "caminho": "tools/modelar/etapas-encaixe.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "objeto que fecha com uma peça dentro da outra, ou com peça modelada fora do lugar, porque só a junta declarada era medida",
+    "escopo": [
+     "tools/modelar/etapas-da-montagem.mjs"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "reflexão da montagem no plano cérebro por etapa e técnica, 2026-12-21",
+    "prova": "tools/modelar/etapas-encaixe.test.mjs, caso \"plantado: a peça enterrada é recusada, a encaixada passa e a invasão declarada passa\""
+   }
+  },
+  {
    "id": "tools/modelar/etapas-reabrir-braco.test",
    "caminho": "tools/modelar/etapas-reabrir-braco.test.mjs",
    "tipo": "teste",
@@ -8840,6 +8857,25 @@
     "camada": "lento",
     "segundos": 269.4,
     "origem": "eaa420f4b 2026-11-03"
+   }
+  },
+  {
+   "id": "tools/modelar/guardas/avisos-calados.test",
+   "caminho": "tools/modelar/guardas/avisos-calados.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "ferramenta curta que fecha o vão por dentro, ou passo sem uma medida e com 1 metro no lugar dela, aprovados sem uma palavra",
+    "escopo": [
+     "tools/modelar/guardas/medida-omitida.mjs",
+     "tools/modelar/guardas/guarda-acervo.mjs",
+     "tools/modelar/reguas-de-malha/corpo-ao-avesso.mjs"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "reflexão da montagem no plano cérebro por etapa e técnica, 2026-12-21",
+    "prova": "tools/modelar/guardas/avisos-calados.test.mjs, caso \"plantado: a ferramenta curta avisa a parte e o centro; a que atravessa não avisa\""
    }
   },
   {

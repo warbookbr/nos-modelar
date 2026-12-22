@@ -31,7 +31,7 @@ import { isMainThread, parentPort, Worker, workerData } from 'node:worker_thread
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { normalizarPlanoDeModelagem } from '../../../src/autoria/plano-de-modelagem.js';
-import { descreverPecaReutilizavel } from '../descrever-peca.mjs';
+import { descreverPecaReutilizavel, SILENCIO_DO_PROGRESSO_MS } from '../descrever-peca.mjs';
 import { avisarReferenciasLocaisAusentes } from '../referencias-do-plano.mjs';
 import { caminhosDaReferencia, ehReferenciaLocal } from '../../../src/autoria/plano-de-modelagem.js';
 import { resolverCaminhoReceita } from '../resolver-caminho-receita.mjs';
@@ -46,6 +46,7 @@ import { medirTrianguloInvertido } from '../reguas-de-malha/triangulo-invertido.
 import { medirCorpoAoAvesso } from '../reguas-de-malha/corpo-ao-avesso.mjs';
 import { analisarTopologia } from '../../../procedural/nucleo/topologia.js';
 import { contornosSemOrigem } from './origem-dos-contornos.mjs';
+import { avisoDeMedidaOmitida } from './medida-omitida.mjs';
 import { lerContatosDeclarados, lerSeparadosDeclarados } from '../../../src/autoria/contatos-da-peca.js';
 import { motivoDoPlanoDaReceita } from '../conferir-plano-da-receita.mjs';
 
@@ -254,16 +255,23 @@ export function motivoDeTrianguloInvertido(forma, opcoes = {}) {
 const LISTA_DO_AVESSO = 'tools/modelar/guardas/corpos-ao-avesso-entregues.json';
 const AVESSOS_ENTREGUES = JSON.parse(readFileSync(join(REPO, LISTA_DO_AVESSO), 'utf8'));
 
+const mm = (x) => String(Math.round(x * 10000) / 10).replace('.', ',');
 function textoDoAvesso(corpos) {
-  const mm = (x) => String(Math.round(x * 10000) / 10).replace('.', ',');
   return `${corpos.length} CORPO(S) AO AVESSO\n${corpos.slice(0, 8).map((c) => `  parte ${c.partes.join(', ')}: volume de ${(c.volumeM3 * 1e9).toFixed(0)} mm³ em ${c.faces} faces, com o centro em [${c.centro.map(mm).join('; ')}] mm`).join('\n')}`
     + '\n  O corpo fecha com as faces para dentro. No `lathe`, escreva o perfil subindo por fora; na malha espelhada ou dada por pontos, inverta a ordem dos cantos das faces.';
 }
 
+/** O aviso do vão fechado por dentro, que não aparece em vista nenhuma: a ferramenta do `subtrair` parou antes da superfície, ou o oco é da peça. Texto ou null. */
+export function avisoDoOcoFechado(ocos) {
+  if (!ocos.length) return null;
+  return `${ocos.length} VÃO(S) FECHADO(S) POR DENTRO\n${ocos.slice(0, 8).map((c) => `  parte ${c.partes.map((p) => p ?? 'sem parte').join(', ')}: ${(-c.volumeM3 * 1e9).toFixed(0)} mm³, com o centro em [${c.centro.map(mm).join('; ')}] mm`).join('\n')}`
+    + '\n  Não reprova, porque o oco pode ser da peça. Se o vão devia abrir para fora, a ferramenta do `subtrair` parou antes da superfície.';
+}
+
 /** O veredito do corpo fechado com as faces para dentro (volume negativo), que as imagens não mostram: `{ reprova, aviso }`, cada um texto ou null. */
-export function vereditoDoAvesso(peca, forma, entregues = AVESSOS_ENTREGUES) {
+export function vereditoDoAvesso(peca, forma, entregues = AVESSOS_ENTREGUES, medida = medirCorpoAoAvesso(forma)) {
   const daLista = Object.hasOwn(entregues, peca) ? entregues[peca] : [];
-  const avesso = medirCorpoAoAvesso(forma).avesso.map((c) => ({ ...c, partes: c.partes.map((p) => p ?? 'sem parte') }));
+  const avesso = medida.avesso.map((c) => ({ ...c, partes: c.partes.map((p) => p ?? 'sem parte') }));
   const conhecido = (c) => c.partes.every((p) => daLista.includes(p));
   const [novos, antigos] = [avesso.filter((c) => !conhecido(c)), avesso.filter(conhecido)];
   const consertadas = daLista.filter((p) => !avesso.some((c) => c.partes.includes(p)));
@@ -363,7 +371,7 @@ async function conferirPecaSemGuardar(peca, { cachePorPrefixo = false } = {}) {
     return { reprovadas, esperando };
   }
   /* o progresso vai ao stderr, uma linha por etapa longa: a guarda roda minutos e não mostrava nada; o stdout e o veredito não mudam */
-  const medida = await descreverPecaReutilizavel({ peca, cachePorPrefixo, produtoGuardado: false, aoProgredir: (linha) => process.stderr.write(`${peca}: ${linha}\n`) });
+  const medida = await descreverPecaReutilizavel({ peca, cachePorPrefixo, produtoGuardado: false, progressoDepoisDeMs: SILENCIO_DO_PROGRESSO_MS, aoProgredir: (linha) => process.stderr.write(`${peca}: ${linha}\n`) });
   if (!medida.ok) { reprovadas.push({ peca, motivo: medida.stderr.trim() }); return { reprovadas, esperando }; }
   /* A medida já validou e canonicalizou o plano, e devolve `null` quando a
      receita não exporta nenhum. Revalidar aqui rejeitaria o próprio resultado
@@ -428,7 +436,10 @@ async function conferirPecaSemGuardar(peca, { cachePorPrefixo = false } = {}) {
   if (degenerada) reprovadas.push({ peca, motivo: degenerada });
   const invertido = motivoDeTrianguloInvertido(forma);
   if (invertido) reprovadas.push({ peca, motivo: invertido });
-  const avesso = vereditoDoAvesso(peca, forma);
+  const corpos = medirCorpoAoAvesso(forma);
+  const avesso = vereditoDoAvesso(peca, forma, undefined, corpos);
+  /* os dois erros que passam em toda medição; `naRodada` os leva também ao `--acao` de quem modela */
+  const calados = [avisoDoOcoFechado(corpos.ocos), avisoDeMedidaOmitida(passos)].filter(Boolean).map((motivo) => ({ peca, motivo, naRodada: true }));
   if (avesso.reprova) reprovadas.push({ peca, motivo: avesso.reprova });
   const aviso = avisoDeFaceSoNaPecaInteira(forma);
   const cruzada = avisoDeFaceCruzada(forma);
@@ -438,7 +449,7 @@ async function conferirPecaSemGuardar(peca, { cachePorPrefixo = false } = {}) {
   if (aberta) reprovadas.push({ peca, motivo: aberta });
   /* a porta de referência não é conferida contra a forma, e sai listada com o motivo */
   const referencias = portasDeReferencia(forma).map((r) => ({ peca, ...r }));
-  return { reprovadas, esperando, avisos: [...(aviso ? [{ peca, motivo: aviso }] : []), ...(avesso.aviso ? [{ peca, motivo: avesso.aviso }] : []), ...(cruzada ? [{ peca, motivo: cruzada }] : [])], referencias, portasDePlano: portasDePlano(forma), cachePorPasso: medida.resultado.cachePorPasso ?? null };
+  return { reprovadas, esperando, avisos: [...(aviso ? [{ peca, motivo: aviso }] : []), ...(avesso.aviso ? [{ peca, motivo: avesso.aviso }] : []), ...(cruzada ? [{ peca, motivo: cruzada }] : []), ...calados], referencias, portasDePlano: portasDePlano(forma), cachePorPasso: medida.resultado.cachePorPasso ?? null };
 }
 
 /* As portas de plano da forma, em dado simples que atravessa o fio de trabalho e o veredito guardado: a conferência da contraparte

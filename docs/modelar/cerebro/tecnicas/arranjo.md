@@ -8,7 +8,7 @@ Não serve para cópias que diferem entre si, feitas num laço com um `origemId`
 
 - `arranja`: `total` conta a original. `modo: 'radial'` leva `eixo`, `pivo` em metro (padrão, a origem) e um destes, em graus: `volta: 360` fecha a roda, com passo `volta / total`; `graus` é o passo entre duas vizinhas. `modo: 'linear'` leva `d`, o deslocamento de uma à seguinte, em metro.
 - `espelha`: `eixo` é a normal do plano e `pos`, a posição dele em metro (padrão 0).
-- As duas levam `origemId`, `derivaDe` com a origem e `sel: { origem }` com a mesma, sem alias. A original cabe numa origem só: `cubo`, `lathe`, `extrusao` ou o `unir` de várias. A do `cilindro` não traz as tampas; faça o pino por `lathe`.
+- As duas levam `origemId`, `derivaDe` com a origem e `sel: { origem }` com a mesma, sem alias. A original cabe numa origem só: `cubo`, `lathe`, `extrusao` ou o `unir` de várias. A do `cilindro` não traz as tampas; faça o pino por `lathe`, que aceita `eixo`, ou por `extrusao` de `{ circulo }`.
 - As cópias se citam por `{ origem: { op: 'arranja', id, de: FONTE } }`, e uma só com `copia`, de 0 a `total - 2`. A original segue com a origem dela.
 - O passo `parte` posto antes do arranjo vale para as cópias também.
 
@@ -48,10 +48,8 @@ A original nasce no lugar da primeira, com o raio do círculo ou a distância da
 - "Corpo ao avesso" na medida: a cópia foi espelhada trocando sinal de coordenada ou com `prof` negativa. Use `espelha`, que acerta as faces; `vira` no sólido inteiro conserta o que já veio assim.
 - "Um múltiplo exato de 360°": `graus` é o passo; a roda é `volta: 360`.
 - O arco de 90° com três peças acaba em 60°: `volta` divide pelo total. Use `graus: 45`.
-- "Não é um sólido fechado" na medida, com 1 em `corpos`: a original está sobre o eixo e as cópias caíram nela. Afaste-a ou mude `pivo`.
-- "O sólido não é fechado" no `unir`: as cópias se cruzam no centro. Encurte-as, ou dê uma entrada a cada `copia`.
+- "Não é um sólido fechado" na medida, com 1 em `corpos`, ou no `unir`: as cópias se cruzam no eixo. Afaste a original, mude `pivo` ou dê ao `unir` uma entrada por `copia`.
 - "Seleção desconhecida 'unir'": para juntar a original e as cópias num `sel`, faça um alias.
-- "Inteiramente no plano do espelho": a original encosta no plano. Desenhe-a inteira, sem espelhar.
 
 ## Como conferir
 

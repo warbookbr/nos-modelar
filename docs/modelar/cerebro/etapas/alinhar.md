@@ -15,7 +15,7 @@ Aqui a pessoa e quem conduz combinam o objeto, e o combinado fica escrito no `PL
 Escreva cada resposta no arquivo na hora em que ela é dada. Faça uma pergunta por vez e, diante de resposta vaga, ofereça duas opções concretas. Pule o que o estado acima mostra pronto.
 
 1. Crie a pasta com `npm run receita:esqueleto`, se ela falta. O `PLANO` nasce vazio e é recusado até estar completo.
-2. Pergunte onde o objeto termina, como funciona e em que ordem se monta. Para cada parte, pergunte em qual anterior ela encosta, por qual superfície e com que folga. No mecanismo, pergunte também o curso de cada movimento, o eixo de cada junta em relação ao da junta anterior e o que não pode se tocar em nenhuma posição. Confira cada eixo contra o movimento que a junta deve fazer, e não só contra a imagem.
+2. Pergunte onde o objeto termina, como funciona e em que ordem se monta. Para cada parte, pergunte em qual anterior ela encosta, por qual superfície e com que folga. No mecanismo, pergunte também o curso de cada movimento, o eixo de cada junta em relação ao da junta anterior, o que não pode se tocar em nenhuma posição, e o que envolve o eixo e quanto ocupa em volta dele, para o eixo não nascer rente a uma parede. Confira cada eixo contra o movimento que a junta deve fazer, e não só contra a imagem.
 3. Com os nomes das partes escritos no `PLANO`, rode as perguntas do alinhamento. A resposta de cada uma vai para o `PLANO`.
 4. Se há imagem, abra-a, diga o que vê corpo por corpo e peça a correção. Todo corpo que se distingue vira parte, e o que ficar de fora fica por decisão escrita da pessoa. Confira a orientação de cada ponta na imagem. Imagem gerada por IA dá o caráter da forma e nunca a medida. Sem imagem, escreva em `referencias/alvo.md` a descrição que a pessoa deu, com o que o objeto faz e as medidas ditas, e cite esse arquivo em `referencias`.
 5. Fixe a escala: uma medida real em milímetros, da qual as outras saem. Quando duas vistas divergem em mais de 5% na mesma proporção, leve a divergência à pessoa com a sua recomendação.
@@ -63,7 +63,7 @@ As ferramentas leem as seções pelo título:
 
 - `## Medidas`: a linha do grau de realismo e a tabela que diz a fonte de cada medida.
 - `## Partes`: a lista numerada na ordem de montagem.
-- `## Juntas`, no mecanismo: a tabela com a junta, as peças, o eixo em relação à junta anterior, o curso, a folga e o que não pode se tocar em nenhuma posição.
+- `## Juntas`, no mecanismo: a tabela com a junta, as peças, o eixo em relação à junta anterior, o curso, a folga, com o espaço ocupado em volta do eixo, e o que não pode se tocar em nenhuma posição.
 - `## Aceite`: quem escreve é `npm run alinhamento`.
 
 ### O objeto de várias peças

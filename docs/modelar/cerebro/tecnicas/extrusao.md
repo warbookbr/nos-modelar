@@ -11,7 +11,7 @@ Não serve quando a seção muda ao longo do comprimento ou o caminho faz curva 
 - `perfil`: a lista de pontos `[u, v]`; `{ retangulo: { largura, profundidade, centro, cantos } }`, com `cantos` como raio; `{ circulo: { raio, centro } }`; ou `{ contorno: { inicio, trechos } }`, com trechos `{ reto: [u, v] }`, `{ concordancia: raio }` entre dois retos, `{ arco: { por, ate } }` e `{ spline: [...] }`. O contorno fecha sozinho, e o sentido dos pontos não importa.
 - `furos`: lista de formas iguais às do perfil, inteiras dentro dele, sem booleana.
 - `deslocar: { para: 'dentro', distancia, canto: 'redondo' }` recua o contorno todo; a folga de uma tampa sai daqui.
-- `altura` é o comprimento, e `segmentosArco`, os lados por quarto de volta (padrão 4).
+- `altura` é o comprimento, que omitido vale 1 metro, e `segmentosArco`, os lados por quarto de volta (padrão 4).
 - `eixo` diz para onde puxa, e muda o sinal do desenho:
 
 | `eixo` | `[u, v]` vira | escreva o ponto como |
@@ -51,12 +51,10 @@ O corpo começa em zero no eixo em que é puxado, e só `em` o centra. Ele não 
 
 ## Os erros conhecidos
 
-- A peça sai de cabeça para baixo, ou abaixo do chão: faltou o sinal da tabela. Nada recusa, e a caixa do `descrever` mostra y negativo.
+- A peça sai de cabeça para baixo, ou abaixo do chão: faltou o sinal da tabela. Nada recusa, e no `descrever` a caixa começa em y negativo.
 - "Não é um polígono simples ... são o mesmo ponto": o primeiro ponto foi repetido no fim. Tire-o.
 - "Não é um polígono simples ... cruza ou toca": dois pontos fora de ordem.
 - "O furo encosta ou cruza a borda": reduza-o, ou desenhe o recorte no próprio perfil.
-- "A soma dos raios passa da profundidade": `cantos` cabe até a metade do menor lado.
-- "O raio máximo que cabe aqui": a mensagem diz o número; baixe a `concordancia` ou alongue o reto.
 - O arco sai facetado: suba `segmentosArco`, que o `liso` não muda a silhueta.
 
 ## Como conferir

@@ -2,7 +2,7 @@
 
 Caixa, caixa chanfrada, cilindro e cone, postos no lugar por relação com a parte vizinha.
 
-Não serve quando o contorno não é retângulo nem círculo (`extrusao`), quando o corpo redondo tem ressalto, oco ou borda arredondada (`revolucao`) nem quando a caixa tem faces inclinadas (`intersecao-pelas-vistas`). Furo, recorte e aresta arredondada entram por `acabamento`.
+Não serve quando o contorno não é retângulo nem círculo (`extrusao`), quando o corpo redondo tem ressalto, oco ou borda arredondada (`revolucao`) nem quando a caixa tem faces inclinadas (`extrusao` numa vista só; `intersecao-pelas-vistas` em mais de uma). Furo, recorte e aresta arredondada entram por `acabamento`.
 
 ## As operações
 
@@ -11,7 +11,7 @@ Toda medida em metro. A que você omite vale 1 metro.
 - `cubo`: `larg` (x), `alt` (y) e `prof` (z).
 - `chamferBox`: as três e `chanfro`, o recuo em todas as arestas, menor que a metade da menor medida.
 - `cilindro`: `raio`, `altura`, `lados` e `eixo` (`'y'` é o padrão). A `parte` cita a lateral e as duas tampas, por alias.
-- `cone`: os mesmos campos, com a base no começo e a ponta em `altura`. O tronco de cone sai em `revolucao`.
+- `cone`: os mesmos campos. O tronco sai em `revolucao`.
 - `filete`: o chanfro plano de uma aresta só, com `raio` como recuo. O chanfro só de cima de um `cubo` são quatro, como no trecho.
 - `encostar`: leva `sel` na `direcao` até tocar a `referencia`, com `folga` opcional.
 
@@ -50,13 +50,12 @@ A face de cima de uma caixa é o `em[1]` dela mais `alt`; as de lado são `em[0]
 ## Os erros conhecidos
 
 - "Argumento desconhecido": o campo tem outro nome; a mensagem lista os aceitos.
-- Uma parte com 1.000 mm na caixa: falta uma medida no passo, ou falta `m()`.
+- Uma parte com 1.000 mm na caixa: falta uma medida no passo, que a medição avisa, ou falta `m()`.
 - "Chanfro precisa ser > 0 e <": baixe-o ou aumente a menor medida.
 - "Exatamente uma aresta" no `filete`: falta `normal` ou `extremo` na seleção.
-- A caixa da base desce abaixo do chão: o `raio` do `filete` passou da altura, e ele não recusa.
+- O `raio` do `filete` maior que a altura: com um ou dois filetes a caixa desce abaixo do chão, sem recusa; com os quatro do trecho, "o raio não cabe".
 - Faces sem parte: a `parte` citou só o `cubo` ou só a lateral do `cilindro`. Cite o alias.
-- A coluna foi parar embaixo da base: a `direcao` do `encostar` está com o sinal trocado.
 
 ## Como conferir
 
-O `descrever` dá a caixa de cada parte, igual a `larg`, `alt` e `prof`; na coluna, a altura inclui o que entra. O `chamferBox` não muda a caixa: o chanfro se vê na vista.
+O `descrever` dá a caixa de cada parte, com o canto onde ela começa e o tamanho, igual a `larg`, `alt` e `prof`; na coluna, a altura inclui o que entra. O `chamferBox` não muda a caixa: o chanfro se vê na vista.

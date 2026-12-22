@@ -557,7 +557,7 @@ export async function medirReceita(peca, { rodadas, pasta, registroDasEtapas, ca
   /* o PLANO inválido já reprova no `descrever`; aqui ele só não declara a lataria, que então sai dos PASSOS */
   let plano = null;
   try { plano = normalizarPlanoDeModelagem(receita?.PLANO); } catch { plano = null; }
-  const avisos = [avisoDaDispensa(plano)].filter(Boolean);
+  const avisos = [avisoDaDispensa(plano), ...(acervo.avisos ?? []).filter((a) => a.naRodada).map((a) => a.motivo)].filter(Boolean);
   /* as promessas do PLANO que a malha responde por número: os lados da revolução e a parte rente à vizinha (`promessa-medida.mjs`) */
   if (plano && executada?.neutro) {
     const promessas = conferirPromessasMedidas(plano, executada.neutro);
