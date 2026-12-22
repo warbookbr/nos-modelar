@@ -21,7 +21,9 @@
  * Cada cota também pode declarar onde medir, onde vai o número e se a
  * medida se tira da imagem (`medivel: false` com `motivo`), e `nomes` põe o
  * nome de uma parte fora dela com linha de chamada; os campos estão descritos
- * em `specDosContornos`. Uma cota com `origem: { imagem }` tira o número
+ * em `specDosContornos`. `em: "extensao"` mede a parte de ponta a ponta, e é o
+ * que vale quando a cota não diz `em` e a seção padrão corta só a ponta da
+ * parte. Uma cota com `origem: { imagem }` tira o número
  * dos contornos de outra imagem do mesmo objeto; `medivel: false` só com
  * nota fica listada como FALTA. A cota cuja linha cai toda fora da parte
  * ganha as linhas de extensão das pontas da medida até ela; `alemDosNomes:
@@ -53,7 +55,7 @@
  * USO
  *   npm run contorno:prancha -- <imagem>.contornos.json [--titulo=<texto>]
  *   npm run contorno:prancha -- <imagem>.contornos.json --acao
- *   npm run contorno:prancha -- <imagem>.contornos.json --registrar=<veredito.json>
+ *   npm run contorno:prancha -- <imagem>.contornos.json --registrar=<veredito.json> --por="<quem julgou, data>"
  *   npm run contorno:prancha -- <imagem>.contornos.json --nova-serie --por=<quem decidiu>
  *   npm run contorno:prancha -- <imagem>.contornos.json --aceite-humano --por="<quem, data: motivo>" --pendencias="<texto>"
  *
@@ -83,6 +85,9 @@ const MARGEM = { esquerda: 90, topo: 110, direita: 260, baixo: 90 };
    guardava o maior pedaço, e o diâmetro é de cerca de 2.100 mm. */
 /* A seção de uma cota por `em` abaixo dessa fração da extensão da parte é recusada. */
 const FRACAO_MINIMA_DA_SECAO = 0.25;
+
+/* `em: "extensao"` mede a parte inteira, de ponta a ponta, e não uma seção. */
+export const EXTENSAO = 'extensao';
 
 const pedacosDe = (regiao) => (regiao.pedacos?.length ? regiao.pedacos.map((p) => p.contornoMm) : [regiao.contornoMm]);
 
@@ -227,8 +232,10 @@ function specComPasso(contornos, { titulo, fonte = 'imagem de referência', esco
   /* Cada cota pode declarar onde medir e onde vai o número; o que ela não
      declara segue a regra de antes. `em` é a altura y, em mm, da linha
      horizontal que mede a largura, ou a posição z, em mm, da linha vertical
-     que mede a altura. `de` e `ate` são dois pontos [z, y] em mm e medem a
-     distância entre eles. `afasta` desloca a linha em mm, perpendicular a
+     que mede a altura. `de` e `ate` são dois pontos [z, y] em mm; a largura é
+     a diferença deles na horizontal e a altura, na vertical, com linhas de
+     extensão quando estão desalinhados, e só `distancia` mede a reta entre
+     eles. `afasta` desloca a linha em mm, perpendicular a
      ela, e substitui `lado`; uma altura com `em` e sem `lado` fica onde
      foi medida. `numero` é o deslocamento [dz, dy] em mm do
      número a partir do meio da linha, com linha de chamada. Uma cota com
@@ -249,6 +256,8 @@ function specComPasso(contornos, { titulo, fonte = 'imagem de referência', esco
      em falta: a nota diz por que falta, mas não dá o número ao modelador. */
   const faltas = [];
   const prevalencias = [];
+  /* Cota de largura ou altura por dois pontos desalinhados: o relatório diz a medida dada e a da reta, que a versão anterior escrevia. */
+  const desalinhadas = [];
   /* Cota com `origem: { imagem, parte?, medida? }` tira o número dos
      contornos (ou das regiões) de outra imagem de referência do mesmo objeto
      e o desenha nesta vista com a origem escrita ao lado. Altura se lê em
@@ -285,13 +294,13 @@ function specComPasso(contornos, { titulo, fonte = 'imagem de referência', esco
        da parte, e a altura de 477 mm do braço na frontal passou do topo dele
        na lateral, onde ele mostra uns 456 mm, cobrindo ombro e anelCintura. */
     const vert = medida === 'altura';
-    let pos = em ?? (vert ? bz1 : by0);
     const eixoNome = vert ? 'z' : 'y';
     /* `em` fora da parte põe a cota ao lado dela, como cota externa que
        mede a parte de ponta a ponta; aí a medida de fora tem de bater com a
        extensão inteira que esta vista mostra, nos dois sentidos. `em` dentro
        mede a seção ali, e a linha só precisa caber nela. */
     const tolDe = (v) => Math.max(TOLERANCIA_ENTRE_VISTAS.fracao * v, TOLERANCIA_ENTRE_VISTAS.mm);
+    let pos = em === EXTENSAO ? (vert ? bz1 + tolDe(valor) : by0 - tolDe(valor)) : em ?? (vert ? bz1 : by0);
     const medir = (p) => {
       const corte = secao(aneis, vert ? 'z' : 'y', p);
       const [s0, s1] = corte ?? (vert ? [by0, by1] : [bz0, bz1]);
@@ -340,6 +349,7 @@ function specComPasso(contornos, { titulo, fonte = 'imagem de referência', esco
     if (rotulo !== undefined && medivel === false) throw new Error(`a cota '${dono}' declara rotulo e medivel: false; o rótulo acompanha o número, e esta cota não tem número. Explique em motivo.`);
     const zs = aneis.flat().map(([z]) => z); const ys = aneis.flat().map(([, y]) => y);
     const [bz0, bz1, by0, by1] = [Math.min(...zs), Math.max(...zs), Math.min(...ys), Math.max(...ys)];
+    if (em !== undefined && em !== EXTENSAO && !Number.isFinite(em)) throw new Error(`o em da cota '${dono}' é a posição em mm ou "${EXTENSAO}", para medir a parte de ponta a ponta, e veio ${JSON.stringify(em)}.`);
     if (origem) return [comRotulo(cotaDeOutraVista(cota, [bz0, bz1, by0, by1], aneis), rotulo)];
     if (medivel === false) {
       faltas.push({ dono, motivo: motivo ?? '' });
@@ -363,6 +373,22 @@ function specComPasso(contornos, { titulo, fonte = 'imagem de referência', esco
         }
       }
       const d = Math.hypot(ate[0] - de[0], ate[1] - de[1]);
+      /* A largura é o que os pontos distam na horizontal, e a altura, na vertical. Pela reta entre eles, a borda extrema de uma parte
+         inclinada dava a mesma medida nas duas cotas (43 e 43, onde a parte tem 28 por 33). A linha fica na direção da medida, e a
+         extensão de cada ponta sai do ponto apontado. */
+      if (medida === 'largura' || medida === 'altura') {
+        const k = medida === 'largura' ? 0 : 1;
+        const valor = Math.abs(ate[k] - de[k]); const desvio = Math.abs(ate[1 - k] - de[1 - k]);
+        if (desvio > (contornos.mmPorPx ?? 1)) {
+          if (!(mm(valor) > 0)) throw new Error(`a cota '${dono}' mede 0 mm: os pontos de e ate não distam na ${k ? 'vertical' : 'horizontal'}, que é o que a ${medida} mede. Aponte as duas bordas dela, ou use "medida": "distancia" para a reta entre os pontos.`);
+          desalinhadas.push({ dono, medida, valor, desvio, reta: d });
+          const reto = k ? [[de[0], de[1]], [de[0], ate[1]]] : [[de[0], de[1]], [ate[0], de[1]]];
+          /* sem `afasta` a linha passa por `de`, e só a extensão de `ate` se vê; o motor só desenha extensão em cota deslocada, e 0,01 px não se vê */
+          const desloca = afasta ? px(afasta) : k ? [0.01, 0] : [0, 0.01];
+          return [comRotulo({ vista, dono, de: reto[0], ate: reto[1], pe: [de, ate], extensao: true, desloca, texto: `${mm(valor)}`, medicao: 'pontos', ...extra }, rotulo)];
+        }
+        return [comRotulo({ vista, dono, de, ate, desloca: afasta ? px(afasta) : [0, 0], texto: `${mm(valor)}`, medicao: 'pontos', ...extra }, rotulo)];
+      }
       return [comRotulo({ vista, dono, de, ate, desloca: afasta ? px(afasta) : [0, 0], texto: `${mm(d)}`, ...extra }, rotulo)];
     }
     if (medida !== 'largura' && medida !== 'altura') throw new Error(`a medida da cota de '${parte}' é largura ou altura, e veio '${medida}'.`);
@@ -371,28 +397,51 @@ function specComPasso(contornos, { titulo, fonte = 'imagem de referência', esco
        comprimento do para-brisa caiu de 751 para 9 em silêncio. Seção abaixo de
        um quarto da maior seção da parte é recusada, salvo `secaoParcial` com o
        motivo, para a parte afilada que se mede de propósito num ponto. */
+    /* Sem `em`, a posição é do comando, e não de quem desenha: a seção padrão recusada vira a extensão da parte. Devolve se a seção serve. */
     const conferirSecao = (medido, eixo, inicio, fim, onde) => {
       if (cota.secaoParcial !== undefined && (typeof cota.secaoParcial !== 'string' || !cota.secaoParcial.trim())) throw new Error(`a cota '${dono}' declara secaoParcial sem motivo.`);
-      if (cota.secaoParcial !== undefined) return;
+      if (cota.secaoParcial !== undefined) return true;
       /* A maior seção da parte nesse sentido, em 40 posições: a parte varrida, como a deriva, tem a corda bem menor que a extensão inteira, e é a corda que se compara. */
       let maior = 0;
       for (let k = 1; k < 40; k += 1) { const s = secao(aneis, eixo, inicio + (fim - inicio) * k / 40); if (s) maior = Math.max(maior, s[1] - s[0]); }
-      if (maior > 0 && medido < FRACAO_MINIMA_DA_SECAO * maior) throw new Error(`a cota '${dono}' mede ${mm(medido)} mm na seção em ${mm(onde)}, menos de um quarto da maior seção da parte nesse sentido (${mm(maior)} mm); a seção corta só a ponta. Mude em, ou declare secaoParcial com o motivo se a medida nesse ponto é a pedida.`);
+      if (!(maior > 0 && medido < FRACAO_MINIMA_DA_SECAO * maior)) return true;
+      if (em === undefined) return false;
+      throw new Error(`a cota '${dono}' mede ${mm(medido)} mm na seção em ${mm(onde)}, menos de um quarto da maior seção da parte nesse sentido (${mm(maior)} mm); a seção corta só a ponta. Mude em, use "em": "${EXTENSAO}" para a parte de ponta a ponta, ou declare secaoParcial com o motivo se a medida nesse ponto é a pedida.`);
     };
+    /* A cota da extensão: a linha sempre fora da parte, com a extensão de cada ponta saindo do ponto mais extremo do contorno. */
+    const pontoExtremo = (k, valor) => aneis.flat().find((p) => p[k] === valor);
+    const cotaDaExtensao = () => {
+      const largura = medida === 'largura';
+      const lados = largura ? ['abaixo', 'acima'] : ['direita', 'esquerda'];
+      if (lado !== undefined && !lados.includes(lado)) throw new Error(`a cota '${dono}' mede a parte de ponta a ponta e fica fora dela: o lado é ${lados.join(' ou ')}, e veio '${lado}'.`);
+      /* `afasta` positivo sobe a largura e leva a altura para a direita, como na cota por seção, a contar da borda daquele lado */
+      const positivo = afasta ? afasta > 0 : largura ? lado === 'acima' : lado !== 'esquerda';
+      const passo = afasta ? Math.abs(afasta) * escala : 14;
+      const comum = { vista, dono, extensao: true, texto: `${mm(largura ? bz1 - bz0 : by1 - by0)}`, medicao: 'extensao', ...extra };
+      if (largura) {
+        const y = positivo ? by1 : by0;
+        return [comRotulo({ ...comum, de: [bz0, y], ate: [bz1, y], pe: [pontoExtremo(0, bz0), pontoExtremo(0, bz1)], desloca: [0, positivo ? -passo : passo] }, rotulo)];
+      }
+      const z = positivo ? bz1 : bz0;
+      return [comRotulo({ ...comum, de: [z, by0], ate: [z, by1], pe: [pontoExtremo(1, by0), pontoExtremo(1, by1)], desloca: [positivo ? passo : -passo, 0] }, rotulo)];
+    };
+    if (em === EXTENSAO) return cotaDaExtensao();
     if (medida === 'largura') {
       const yc = em ?? by0 + 0.33 * (by1 - by0);
-      const [z0, z1] = secao(aneis, 'y', yc) ?? [bz0, bz1];
+      const corte = secao(aneis, 'y', yc);
+      const [z0, z1] = corte ?? [bz0, bz1];
       const lados = { dentro: 0, acima: -(by1 - yc) * escala - 12, abaixo: (yc - by0) * escala + 14 };
       if (lado !== undefined && !(lado in lados)) throw new Error(`o lado da largura de '${parte}' é dentro, acima ou abaixo, e veio '${lado}'.`);
-      conferirSecao(z1 - z0, 'y', by0, by1, yc);
-      return [comRotulo({ vista, dono, de: [z0, yc], ate: [z1, yc], desloca: [0, afasta !== undefined ? -afasta * escala : lados[lado ?? 'dentro']], texto: `${mm(z1 - z0)}`, ...extra }, rotulo)];
+      if (!conferirSecao(z1 - z0, 'y', by0, by1, yc)) return cotaDaExtensao();
+      return [comRotulo({ vista, dono, de: [z0, yc], ate: [z1, yc], desloca: [0, afasta !== undefined ? -afasta * escala : lados[lado ?? 'dentro']], texto: `${mm(z1 - z0)}`, medicao: corte ? 'secao' : 'extensao', ...extra }, rotulo)];
     }
     const zc = em ?? bz0 + 0.75 * (bz1 - bz0);
-    const [y0, y1] = secao(aneis, 'z', zc) ?? [by0, by1];
+    const corte = secao(aneis, 'z', zc);
+    const [y0, y1] = corte ?? [by0, by1];
     const lados = { direita: (bz1 - zc) * escala + 12, esquerda: -(zc - bz0) * escala - 14 };
     if (lado !== undefined && !(lado in lados)) throw new Error(`o lado da altura de '${parte}' é direita ou esquerda, e veio '${lado}'.`);
-    conferirSecao(y1 - y0, 'z', bz0, bz1, zc);
-    return [comRotulo({ vista, dono, de: [zc, y0], ate: [zc, y1], desloca: [afasta !== undefined ? afasta * escala : (lado === undefined && em !== undefined ? 0 : lados[lado ?? 'direita']), 0], texto: `${mm(y1 - y0)}`, ...extra }, rotulo)];
+    if (!conferirSecao(y1 - y0, 'z', bz0, bz1, zc)) return cotaDaExtensao();
+    return [comRotulo({ vista, dono, de: [zc, y0], ate: [zc, y1], desloca: [afasta !== undefined ? afasta * escala : (lado === undefined && em !== undefined ? 0 : lados[lado ?? 'direita']), 0], texto: `${mm(y1 - y0)}`, medicao: corte ? 'secao' : 'extensao', ...extra }, rotulo)];
   };
   /* `alemDosNomes: true` põe a cota de altura além da coluna de nomes do lado
      `lado` (direita por padrão), onde nenhuma chamada passa: a coluna de nomes
@@ -425,7 +474,7 @@ function specComPasso(contornos, { titulo, fonte = 'imagem de referência', esco
      atravessa a parte e fica onde mede. */
   for (const c of cotasDasPartes) {
     const parte = c.dono.split('.')[0];
-    if (!nomes.includes(parte) || !c.desloca) continue;
+    if (!nomes.includes(parte) || !c.desloca || c.extensao) continue;
     const [dx, dy] = c.desloca;
     if (Math.hypot(dx, dy) < MINIMO_DA_EXTENSAO_PX) continue;
     const aneis = pedacosDe(contornos.regioes[parte]);
@@ -483,7 +532,7 @@ function specComPasso(contornos, { titulo, fonte = 'imagem de referência', esco
     landmarks,
   };
   /* Fora do contrato do motor: o que o roteiro do crítico e o relatório leem. */
-  Object.defineProperty(spec, 'resumo', { enumerable: false, value: { faltas, prevalencias, partes: nomes, colunas: layout.colunas, escolhas, vista } });
+  Object.defineProperty(spec, 'resumo', { enumerable: false, value: { faltas, prevalencias, desalinhadas, partes: nomes, colunas: layout.colunas, escolhas, vista } });
   return spec;
 }
 
@@ -582,6 +631,8 @@ function nomesEmColunas({ vista, contornos, nomes, escolhas, cotas, alem = { dir
   const landmarks = itens.map((i) => ({
     vista, id: i.nome, em: i.marca,
     rotuloEm: [zMin + colunaX[i.coluna] / escala, yMax - i.ty / escala],
+    /* o que o aviso manda mudar: os campos de `<imagem>.prancha.json`, e não os do motor */
+    ajuste: `mude \`marca\`, \`coluna\` ou \`nivel\` de ${i.nome}, em "nomes" do .prancha.json,`,
     ...(i.coluna === 'esquerda' ? { rotuloAncora: 'end' } : {}),
   }));
   return { landmarks, x, largura: largura + 40, colunas, alemDosNomes, direitaDosNomes: colunaX.direita + larguraMax('direita') + alem.direita * PASSO_ALEM_DOS_NOMES, topoDosNomes: Math.min(0, ...itens.map((i) => i.ty - CORPO_DO_NOME)) };
@@ -634,6 +685,17 @@ export function roteiroDaPrancha({ alvo, prancha: png, spec }) {
     const f = faltas.find((x) => x.dono === `${parte}.${medida}`);
     return f ? `EM FALTA: só há a nota "${f.motivo}", que não dá número` : 'sem cota';
   };
+  /* De onde o número sai: numa parte curva, a seção e a extensão diferem, e a pergunta "de ponta a ponta" só cabe à segunda. */
+  const pergunta = (parte, medida) => {
+    const sentido = medida === 'largura' ? 'horizontal' : 'vertical';
+    const cota = spec.cotas.find((x) => x.dono === `${parte}.${medida}`);
+    if (!cota) return '';
+    const { medicao } = cota;
+    if (medicao === 'extensao') return `O número é da extensão de ${parte}, de ponta a ponta na ${sentido}. As linhas saem das duas pontas mais extremas dela, sem pegar parte vizinha?`;
+    if (medicao === 'pontos') return `O número é o que as duas bordas apontadas distam na ${sentido}. São as bordas de ${parte} que o modelador precisa?`;
+    if (medicao === 'secao') return `O número é da seção de ${parte} na linha desenhada, e não da extensão dela. É a seção que o modelador precisa, sem pegar parte vizinha?`;
+    return `A linha mede ${parte} na ${sentido}, sem pegar parte vizinha?`;
+  };
   const ordem = [...colunas.esquerda, ...colunas.direita].filter((p) => partes.includes(p));
   const { lista } = cotasDaPrancha(partes, spec.resumo.escolhas);
   const estadoDe = (parte, medida) => lista.find((x) => x.parte === parte && x.medida === medida).estado;
@@ -647,8 +709,8 @@ export function roteiroDaPrancha({ alvo, prancha: png, spec }) {
     const col = colunas.esquerda.includes(parte) ? 'esquerda' : 'direita';
     L.push(`## Etapa ${i + 2} — ${parte}`, '',
       `- cotas esperadas: ${w.largura} (${estadoDe(parte, 'largura')}) e ${w.altura} (${estadoDe(parte, 'altura')}). Cobre só estas duas; cota em falta é \`cota\` com sentido \`faltando\`.`,
-      `- ${w.largura}: ${cotaDe(parte, 'largura')}. A linha atravessa a seção que o modelador precisa, dentro de ${parte}?`,
-      `- ${w.altura}: ${cotaDe(parte, 'altura')}. A linha mede ${parte} de ponta a ponta na vertical, sem pegar parte vizinha?`,
+      `- ${w.largura}: ${cotaDe(parte, 'largura')}. ${pergunta(parte, 'largura')}`.trimEnd(),
+      `- ${w.altura}: ${cotaDe(parte, 'altura')}. ${pergunta(parte, 'altura')}`.trimEnd(),
       `- nome: "${parte}" fica na coluna da ${col}. A chamada termina dentro de ${parte}, e não numa vizinha?`,
       `- linhas livres: a chamada e as cotas de ${parte} não cruzam outra linha nem passam sobre número ou nome?`, '');
   });
@@ -662,6 +724,11 @@ export function roteiroDaPrancha({ alvo, prancha: png, spec }) {
    as duas medidas e o motivo, para o relatório não esconder a discordância. */
 export function linhasDePrevalencia(prevalencias = []) {
   return prevalencias.map((p) => `  PREVALECE ${p.dono}: vista ${p.origem} dá ${Math.round(p.deFora)} mm e esta mostra ${Math.round(p.daqui)} mm; motivo: ${p.motivo}`);
+}
+
+/* Uma linha por largura ou altura medida entre pontos desalinhados: a prancha gravada antes desta regra trazia a reta entre eles, e o número novo não entra calado. */
+export function linhasDeDesalinhadas(desalinhadas = []) {
+  return desalinhadas.map((c) => `  PONTOS DESALINHADOS ${c.dono}: ${Math.round(c.valor)} mm na ${c.medida === 'largura' ? 'horizontal' : 'vertical'}, com ${Math.round(c.desvio)} mm de desvio; a reta entre os pontos tem ${Math.round(c.reta)} mm e só se escreve com "medida": "distancia"`);
 }
 
 /* `lancarChromium` cai no Chromium alternativo quando o lançamento normal é
@@ -686,12 +753,13 @@ As escolhas ficam em <imagem>.prancha.json, ao lado dos contornos:
   { "vista": "lateral", "cotas": [{ "parte": "corpo", "medida": "largura", "lado": "abaixo" },
     { "parte": "corpo", "medida": "altura" }, { "parte": "alca", "medida": "altura", "medivel": false, "motivo": "a mão a esconde" }] }
   vista      lateral (padrão), topo ou frontal
-  cotas      toda parte declara largura e altura: medida; de outra imagem, com "origem": { "imagem": "frente" }; ou "medivel": false com motivo
+  cotas      toda parte declara largura e altura: medida; de outra imagem, com "origem": { "imagem": "frente" }; ou "medivel": false com motivo.
+             A largura é medida na horizontal e a altura na vertical. "em": "extensao" mede a parte de ponta a ponta; "em" com um número, a seção ali
   Os outros campos, como onde a cota e o nome são desenhados, estão na skill prancha-dos-contornos.
 
   --titulo=<texto>                o título da prancha
   --acao                          a próxima ação entre desenhista e crítico
-  --registrar=<veredito.json>     grava o veredito do crítico
+  --registrar=<veredito.json> --por="<quem julgou, data>"   grava o veredito do crítico
   --nova-serie --por=<quem>       recomeça a contagem depois da parada
   --aceite-humano --por="<quem, data: motivo>" --pendencias="<texto>"
   --ajuda                         este texto
@@ -714,7 +782,7 @@ async function principal(argv) {
   }
   if (valor('registrar')) {
     const julgado = existsSync(arquivoEscolhas) ? JSON.parse(readFileSync(arquivoEscolhas, 'utf8')) : {};
-    const { arquivo: gravado, proxima } = registrarRodada(pastaRodadas, { campo: 'julgado', julgado }, JSON.parse(readFileSync(resolve(valor('registrar')), 'utf8')));
+    const { arquivo: gravado, proxima } = registrarRodada(pastaRodadas, { campo: 'julgado', julgado, por: valor('por') }, JSON.parse(readFileSync(resolve(valor('registrar')), 'utf8')));
     process.stdout.write(`rodada gravada em ${gravado}\npróxima ação: ${proxima.acao} — ${proxima.motivo}\n`);
     return 0;
   }
@@ -770,7 +838,7 @@ async function principal(argv) {
     ...colisoes.map((c) => `  COLISÃO ${c.tipo}: ${c.a} × ${c.b}${c.px ? ` (${c.px} px)` : ''}`),
     ...avisos.map((c) => `  AVISO ${c.tipo}: ${c.a} × ${c.b} — ${c.motivo}`),
   ].join('\n');
-  process.stdout.write(`${imprimirRelatorio(relatorio)}\n${colisoes.length} colisão(ões), ${avisos.length} aviso(s)${lista ? `\n${lista}` : ''}\n${textoFaltas}${textoPrevalencias}prancha gravada em ${base}.prancha.svg e ${base}.prancha.png\nroteiro do crítico em ${join(pacote, 'roteiro.md')}\n`);
+  process.stdout.write(`${imprimirRelatorio(relatorio)}\n${colisoes.length} colisão(ões), ${avisos.length} aviso(s)${lista ? `\n${lista}` : ''}\n${textoFaltas}${textoPrevalencias}${linhasDeDesalinhadas(spec.resumo.desalinhadas).map((l) => `${l}\n`).join('')}prancha gravada em ${base}.prancha.svg e ${base}.prancha.png\nroteiro do crítico em ${join(pacote, 'roteiro.md')}\n`);
   return colisoes.length ? 3 : 0;
 }
 

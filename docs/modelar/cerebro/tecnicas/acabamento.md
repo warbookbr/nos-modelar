@@ -1,6 +1,6 @@
 # Técnica: `acabamento`
 
-Quebrar aresta, furar, recortar e arredondar o encontro entre corpos que outra técnica já deu.
+Quebrar aresta, furar, recortar e arredondar o encontro de corpos que outra técnica já deu.
 
 Não serve para dar a forma: o arredondado da revolução entra no perfil dela; o da planta, em `extrusao`; a peça que enche o recorte é `embutido-rente`.
 
@@ -8,11 +8,11 @@ Não serve para dar a forma: o arredondado da revolução entra no perfil dela; 
 
 Números em metro, salvo os de `furoPassante`, em milímetro.
 
-- `arredondarAresta`: `raio` e `paineis` (2 ou mais) numa aresta só, por `sel` com `onde`; `cadeia: true` segue pelas que continuam em tangência. `filete` faz o chanfro plano, com `raio` como recuo; o da caixa, em todas as arestas ou só nas de cima, está em `primitivas`.
+- `arredondarAresta`: `raio` e `paineis` (2 ou mais) numa aresta só, por `sel` com `onde`; `cadeia: true` segue pelas que continuam em tangência. `filete` faz o chanfro plano, com `raio` como recuo; o da caixa está em `primitivas`.
 - `subtrair`: do primeiro de `solidos` saem os outros. `unir` funde todos.
 - `arredondarCostura`: `raio` e `paineis` (padrão 8) no encontro que `unir` ou `subtrair` deixou, citado em `de`. O padrão é o canto côncavo; `arestas: 'convexas'` é a borda do recorte e `'internas'`, o fundo dele.
 - `furoPassante`: `posicao` é o meio do cilindro, e `comprimento` passa do sólido dos dois lados. Cada furo leva `nome` e `ids` próprios; o `solido` do segundo é o `subtrair` do primeiro, e a `parte` cita o último.
-- `furo`, na face plana `de`: o cego, com `profundidade`, ou o passante, com `saida`; vários com `centros`. A `parte` vem antes dele, porque a face furada deixa de existir e citá-la depois é recusado.
+- `furo`, na face plana `de`: o cego, com `profundidade`, ou o passante, com `saida`; vários com `centros`. A `parte` vem antes dele, porque a face furada deixa de existir.
 
 ## O trecho que roda
 
@@ -50,7 +50,7 @@ export function gerarPassos(T = TABELA) {
 
 ## A relação com as partes prontas
 
-O corpo que se funde começa dentro do outro. O furo tem o eixo da parte que passa por ele e o raio dela mais a folga. O raio da costura é menor que a distância do encontro até a borda da face vizinha.
+O corpo que se funde começa dentro do outro. O furo tem o eixo da parte que o atravessa e o raio dela mais a folga.
 
 ## Os erros conhecidos
 
@@ -58,10 +58,9 @@ O corpo que se funde começa dentro do outro. O furo tem o eixo da parte que pas
 - "Exatamente uma aresta": acrescente `extremo` ou `regiao` à seleção.
 - "O raio não cabe": baixe-o ou afaste o encontro da borda.
 - "Não tem aresta côncava": é a borda ou o fundo do recorte; peça `arestas`.
-- Costura em zigue-zague: as faces se encontram quase rentes. Faça uma entrar na outra ou cruzar em ângulo franco.
-- "Alias duplicado": dois furos com o mesmo `nome`.
-- Faces sem parte depois da booleana: cite a origem dela, e não a dos sólidos que entraram.
+- Costura em zigue-zague: as faces se encontram quase rentes. Faça uma entrar ou cruzar em ângulo franco.
+- Faces sem parte depois da booleana: cite a origem dela.
 
 ## Como conferir
 
-Declare `formas: { corpo: { furos: 2 } }` com o número de furos passantes (`'anel'` é o caso de um): sem isso a medida não vê o furo que ficou cego. O arame mostra os leques perto da costura.
+Declare `formas: { corpo: { furos: 2 } }` com a conta de furos passantes (`'anel'`: um): sem isso a medida não vê o furo que ficou cego.

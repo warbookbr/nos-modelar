@@ -10,11 +10,11 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 861,
+  "verificacoes": 862,
   "gates": 46,
-  "testes": 815,
-  "completas": 80,
-  "pendentes": 781,
+  "testes": 816,
+  "completas": 82,
+  "pendentes": 780,
   "gatesPendentes": 0
  },
  "verificacoes": [
@@ -10014,6 +10014,24 @@
    }
   },
   {
+   "id": "tools/modelar/prancha/cota-por-extensao.test",
+   "caminho": "tools/modelar/prancha/cota-por-extensao.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "largura e altura escritas com a reta entre dois pontos desalinhados, parte curva sem cota da extensão, roteiro que pergunta de ponta a ponta sobre uma seção, e aviso de chamada que manda mexer num campo que o arquivo não tem",
+    "escopo": [
+     "tools/modelar/prancha/prancha-dos-contornos.mjs",
+     "tools/modelar/prancha/prancha.mjs"
+    ],
+    "camada": "rapido",
+    "teto": "6",
+    "origem": "teste cego do cérebro por etapa e técnica, 2026-12-22",
+    "prova": "tools/modelar/prancha/cota-por-extensao.test.mjs, caso \"dois pontos desalinhados dão a horizontal na largura e a vertical na altura, e só `distancia` mede a reta\""
+   }
+  },
+  {
    "id": "tools/modelar/prancha/prancha-coerencia-receita.test",
    "caminho": "tools/modelar/prancha/prancha-coerencia-receita.test.mjs",
    "tipo": "teste",
@@ -10674,11 +10692,17 @@
    "caminho": "tools/modelar/rodadas-com-critico.test.mjs",
    "tipo": "teste",
    "nova": false,
-   "completo": false,
-   "declaracao": {
-    "gerada": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "série fechada por aceite ou por veredito que não diz quem o deu, e aceite que se perde na nova série",
+    "escopo": [
+     "tools/modelar/rodadas-com-critico.mjs",
+     "modulos/contorno-da-imagem/src/rodadas.js"
+    ],
     "camada": "rapido",
-    "origem": "b1f22c610 2026-10-28"
+    "teto": "6",
+    "origem": "teste cego do cérebro por etapa e técnica, 2026-12-22",
+    "prova": "tools/modelar/rodadas-com-critico.test.mjs, caso \"o registro sem `por` é recusado e nada se grava; com ele, o fechamento diz quem; a rodada antiga sem `por` continua fechando\""
    }
   },
   {

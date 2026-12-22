@@ -3,7 +3,8 @@
  *
  * A linha sai no molde que `lerAceites` lê, com a data, as palavras e o nome de quem decidiu. Recusa enquanto falta algo que a pessoa teria
  * de ver antes de aceitar (a regra 2 do lugar), quando já há aceite, e quando o texto não diz quem, quando e com que palavras. Se as
- * palavras aprovam ou pedem mudança, quem julga é quem conduz: a ferramenta não lê o sentido delas.
+ * palavras aprovam ou pedem mudança, quem julga é quem conduz: a ferramenta não lê o sentido delas. Com o aceite saem da receita os
+ * comentários `A PREENCHER` do esqueleto.
  *
  * Uso: npm run alinhamento -- <peça> (--aceite | --delegacao) "<quem>, <AAAA-MM-DD>: <palavras>" [--ajuda] */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -35,6 +36,9 @@ export function comALinha(texto, linha) {
   return `${[...linhas.slice(0, inicio + 1), '', ...(secao ? [secao] : []), linha, ...(seguinte < 0 ? [] : ['', ...linhas.slice(fim)])].join('\n')}\n`;
 }
 
+/** A receita sem os comentários `A PREENCHER` do esqueleto, que depois do aceite mandam fazer o que já está feito. A que já tem rodada não se toca, porque o hash dela mudaria. */
+export const semOQuePreencher = (texto) => texto.replace(/^[ \t]*\/\* A PREENCHER(?:(?!\*\/)[\s\S])*\*\/\n/gm, '');
+
 /** Grava o aceite ou a delegação (`tipo`). `agora` é o instante ISO de hoje, que a linha de comando dá. Devolve o lugar seguinte. */
 export async function gravarAceite(peca, { tipo, por, agora, raiz = REPO }) {
   const defeito = defeitoDoPor(por, { agora });
@@ -50,6 +54,11 @@ export async function gravarAceite(peca, { tipo, por, agora, raiz = REPO }) {
   const texto = comALinha(readFileSync(arquivo, 'utf8'), linha);
   if (lerAceites(texto).alinhamento?.origem !== 'registrado') throw new Error(`a linha ${linha} não se lê como aceite; nada foi gravado.`);
   writeFileSync(arquivo, texto);
+  for (const u of fatos.unidades.filter((x) => !x.rodadas.length)) {
+    const cru = readFileSync(u.receita, 'utf8');
+    const limpo = semOQuePreencher(cru);
+    if (limpo !== cru) writeFileSync(u.receita, limpo);
+  }
   return { linha, lugar: lugarDosFatos(await lerFatos(peca, { raiz })) };
 }
 

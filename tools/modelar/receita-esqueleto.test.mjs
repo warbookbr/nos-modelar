@@ -33,6 +33,7 @@ describe('receita:esqueleto', () => {
     const pasta = join(raiz, 'procedural/pecas/pedal');
     expect(lerAlinhamento(pasta)).toMatchObject({ feito: false, aceite: null, falta: [expect.stringContaining('tabela de medidas')] });
     expect(pecasDoObjeto(pasta).map((p) => p.ref)).toEqual(['pedal']);
+    expect(JSON.parse(readFileSync(join(pasta, 'referencias/papeis.json'), 'utf8'))).toEqual({ imagens: {} });
   });
 
   it('--objeto, --escala e --partes adiantam o dito, e o plano segue recusado enquanto forma, técnica e critérios faltam', async () => {
@@ -78,6 +79,7 @@ describe('receita:esqueleto', () => {
     const pasta = join(raiz, 'procedural/pecas/suporte');
     const montagem = lerMontagemPersistida(JSON.parse(readFileSync(join(pasta, 'montagem.json'), 'utf8')));
     expect(montagem.etapas).toEqual(['base', 'bracoSuperior']);
+    expect(existsSync(join(pasta, 'referencias/papeis.json'))).toBe(true);
     expect(montagem.instancias.map((i) => i.alvo.ref)).toEqual(['suporte/base', 'suporte/braco-superior']);
     const { PLANO } = await carregar('suporte/partes/braco-superior');
     expect(PLANO.partes.map((p) => p.nome)).toEqual(['bracoSuperior']);

@@ -420,7 +420,7 @@ export function prancha(spec) {
     const p = proj[c.vista];
     /* `parte` marca o contorno de uma parte com nome, que o detector usa para
        saber por onde passa cada cota e cada chamada; a silhueta não é parte. */
-    desenho.linhas.push({ dono: c.nome ?? 'contorno', tipo: 'contorno', pts: c.pl.map((q) => p(q)), ...(c.nome && !c.contorno && c.fechado ? { parte: true } : {}) });
+    desenho.linhas.push({ dono: c.nome ?? 'contorno', tipo: 'contorno', pts: c.pl.map((q) => p(q)), ...(c.contorno && c.fechado ? { silhueta: true } : {}), ...(c.nome && !c.contorno && c.fechado ? { parte: true } : {}) });
   }
 
   for (const [i, c] of (spec.cotas ?? []).entries()) {
@@ -504,7 +504,7 @@ export function prancha(spec) {
       desenho.textos.push({ dono, tipo: 'nome', texto: nome, caixa });
       const alvo = pontoMaisPerto(caixa, [x, y]);
       put(`<path class="lm" stroke="#1f6f5c" stroke-width="0.8" fill="none" d="M ${n(x)} ${n(y)} L ${n(alvo[0])} ${n(alvo[1])}"/>`);
-      desenho.linhas.push({ dono, tipo: 'chamada', pts: [[x, y], alvo], doMarcador: true, sobre: l.sobre ?? null });
+      desenho.linhas.push({ dono, tipo: 'chamada', pts: [[x, y], alvo], doMarcador: true, sobre: l.sobre ?? null, ...(l.ajuste ? { ajuste: l.ajuste } : {}) });
     } else {
       const ty = y + (l.abaixo ? 14 : -6);
       put(`<text class="lmt" x="${n(x + 6)}" y="${n(ty)}">${nome}</text>`);
@@ -834,12 +834,14 @@ export function examinarDesenho(desenho) {
      cruzava o porta-malas e o tracejado do ombro, e a de centroDaRoda o pneu e
      a calota, e o crítico as leu como apontando para essas linhas. Fica como
      aviso porque pranchas mais antigas ainda têm chamadas assim; o motivo diz
-     como consertar. */
+     como consertar. A silhueta que envolve a parte não conta: o nome fica fora
+     dela, e toda chamada a cruza. */
   const camadas = desenho.linhas.filter((q) => q.tipo === 'contorno');
   for (const c of desenho.linhas.filter((q) => q.doMarcador)) {
-    const cruzadas = [...new Set(camadas.filter((q) => q.dono !== c.dono && q.dono !== c.sobre
+    const minhas = pedacosDe(c.dono);
+    const cruzadas = [...new Set(camadas.filter((q) => q.dono !== c.dono && q.dono !== c.sobre && !(q.silhueta && minhas.length)
       && q.pts.some((p, k) => k > 0 && segmentosSeCruzam(c.pts[0], c.pts[1], q.pts[k - 1], p))).map((q) => q.dono))];
-    if (cruzadas.length) avisos.push({ tipo: 'chamada cruza linha', a: `chamada de ${c.dono}`, b: cruzadas.join(', '), motivo: `a chamada só cruza a linha de ${c.sobre ?? 'nenhuma camada'}; mude o \`rotuloEm\` de ${c.dono} para onde o caminho até o ponto não passe por outra linha, ou encurte o nome com \`rotulo\`` });
+    if (cruzadas.length) avisos.push({ tipo: 'chamada cruza linha', a: `chamada de ${c.dono}`, b: cruzadas.join(', '), motivo: `a chamada só pode cruzar a linha ${c.sobre ? `de ${c.sobre}` : 'da própria parte'}; ${c.ajuste ? `${c.ajuste} para o caminho até o ponto não passar por outra linha` : `mude o \`rotuloEm\` de ${c.dono} para onde o caminho até o ponto não passe por outra linha, ou encurte o nome com \`rotulo\``}` });
   }
   return { colisoes, avisos };
 }

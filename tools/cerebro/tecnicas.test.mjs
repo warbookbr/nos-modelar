@@ -48,7 +48,7 @@ describe('as folhas de técnica', () => {
     expect(texto.startsWith(`# Técnica: \`${nome}\`\n`)).toBe(true);
     expect([...texto.matchAll(/^## (.+)$/gm)].map((t) => t[1])).toEqual(['As operações', 'O trecho que roda', 'A relação com as partes prontas', 'Os erros conhecidos', 'Como conferir']);
     expect(texto).toMatch(/^Não serve /m);
-    expect(Buffer.byteLength(texto)).toBeLessThan(4600);
+    expect(Buffer.byteLength(texto)).toBeLessThan(4200);
     expect(abrir(nome)).toContain(`# Técnica: \`${nome}\``);
     const trechos = trechosDe(nome);
     expect(trechos).toHaveLength(1);
@@ -58,7 +58,7 @@ describe('as folhas de técnica', () => {
   });
 
   it('o trecho que deixa a malha aberta é pego', async () => {
-    const aberto = trechosDe('revolucao')[0].replace('[D.raioDeDentro, T.parede, T.raioDoPe], [0, T.parede],', '[D.raioDeDentro, T.parede],').replace("['lathe', { ", "['lathe', { superficie: true, ");
+    const aberto = trechosDe('revolucao')[0].replace('[dentro.at(-1)[0], T.parede], [0, T.parede],', '[dentro.at(-1)[0], T.parede],').replace("['lathe', { ", "['lathe', { superficie: true, ");
     expect((await rodarTrecho('aberto', aberto)).abertas).toBeGreaterThan(0);
   });
 });

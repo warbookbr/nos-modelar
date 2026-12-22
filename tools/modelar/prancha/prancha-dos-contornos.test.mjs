@@ -443,7 +443,7 @@ describe('prancha dos contornos', () => {
       const r = roteiroDaPrancha({ alvo: 'topo.png', prancha: 'topo.prancha.png', spec });
       expect(r).toContain('A vista é topo: na horizontal a prancha mede largura e na vertical comprimento.');
       expect(r).toMatch(/— asa\n\n- cotas esperadas: largura \(medida aqui\) e comprimento \(medida aqui\)/);
-      expect(r).toMatch(/- comprimento: cota \d+\. A linha mede asa de ponta a ponta na vertical/);
+      expect(r).toMatch(/- comprimento: cota \d+\. O número é da seção de asa na linha desenhada/);
       expect(r).not.toMatch(/- altura:/);
       expect(Object.keys(VISTAS_DA_PRANCHA)).toEqual(['lateral', 'topo', 'frontal']);
     });

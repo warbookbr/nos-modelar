@@ -28,7 +28,7 @@ Você conduz e não desenha. Quem escolhe é o agente `desenhista-de-prancha`, e
 3. Não aceite a devolução se `npm run contorno:prancha -- <imagem>.contornos.json` sair com código diferente de zero; o crítico não recebe prancha com colisão.
 4. Despache o `critico-visual` com a imagem de referência como alvo, `<imagem>.prancha.png` como modelo e o roteiro `<imagem>.prancha.pacote/roteiro.md`. Pergunte se a silhueta e cada parte da prancha seguem a imagem, se as cotas estão nas partes que o modelador precisa e se alguma medida contradiz o alinhamento. Nunca mande as escolhas do agente nem o que mudou.
 5. Antes de levar a prancha à pessoa, rode a leitura combinada da prancha contra a imagem descrita em `docs/modelar/usar/CONFERIR-CONTRA-REFERENCIA.md` e leve o `consolidado.md` junto.
-6. Registre o veredito sem editar: `npm run contorno:prancha -- <imagem>.contornos.json --registrar=<veredito.json>`. Nota 9 ou mais fecha. Abaixo disso volta ao agente, até três rodadas.
+6. Registre o veredito sem editar: `npm run contorno:prancha -- <imagem>.contornos.json --registrar=<veredito.json>`, com `--por="<quem,data>"`. Nota 9 ou mais fecha. Abaixo disso volta ao agente, até três rodadas.
 
 ## Parar
 

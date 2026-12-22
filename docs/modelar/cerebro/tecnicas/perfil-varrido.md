@@ -2,19 +2,19 @@
 
 Uma seção que anda por um caminho e pode mudar de tamanho e de forma: alça, punho, cabo, tubo curvo, bico, lâmina.
 
-Não serve quando o caminho é reto e a seção não muda (`extrusao`), quando ela é redonda em volta de um eixo reto (`revolucao`), nem para a chapa de contorno recortado, que varrida ganha uma quina no meio da face: a de espessura constante sai em `extrusao`, e a que afina, em `inflate` (`npm run abrir -- armadilhas-do-loft`). A pele aberta é `chapa-de-lataria`.
+Não serve para o caminho reto de seção constante (`extrusao`), o corpo redondo de eixo reto (`revolucao`), nem a chapa recortada, que varrida ganha uma quina na face: a que afina sai em `inflate` (`npm run abrir -- armadilhas-do-loft`). A pele aberta é `chapa-de-lataria`.
 
 ## As operações
 
-- `loft`, em metro: `secoes` são os pontos do caminho, em ordem, cada um `{ pos, raio }`, seção redonda, ou `{ pos, contorno }`, uma lista de `[u, w]` em sentido anti-horário. A ponta fecha no polo, `raio: 0`, ou em quina reta, `aresta: [[u, w], [u, w]]`.
-- `lados`: quantos pontos toda seção tem, 8 se não vier. O contorno tem de trazer esse número.
+- `loft`, em metro: `secoes` são os pontos do caminho, em ordem, cada um `{ pos, raio }`, redondo, ou `{ pos, contorno }`, `[u, w]` em sentido anti-horário. A ponta fecha no polo, `raio: 0`, ou em quina reta, `aresta: [[u, w], [u, w]]`.
+- `lados`: quantos pontos toda seção tem, 8 se não vier.
 - `orientacao`: a direção do mundo para onde o `u` aponta em todas as seções; o `w` é `u` × caminho. Declare-a sempre com `contorno`, transversal ao caminho inteiro: na alça num plano, a normal do plano.
-- `curvaCentripeta(pontos)`: a curva que passa pelos pontos lidos da imagem ou da prancha, `[x, y]` ou `[x, y, z]`; `naFracao(f)` dá o ponto `[x, y, z]` à fração `f` do comprimento.
+- `curvaCentripeta(pontos)`: a curva pelos pontos lidos, `[x, y]` ou `[x, y, z]`; `naFracao(f)` dá o ponto `[x, y, z]` à fração `f` do comprimento.
 - Seção constante com raio nos cantos: `gaiolaVarrida`, com `fechada` e `tampas`, que alimenta uma `subdivisao`. Corpo oco: `passosDaCascaDoLoft`. A ficha: `npm run capacidade -- <nome>`.
 
 ## O trecho que roda
 
-Uma alça de eixo lido em sete pontos, cuja largura cai no meio, presa num corpo de eixo y, raio 40 e parede de 3:
+Uma alça de eixo lido, mais estreita no meio, presa num corpo de eixo y, raio 40 e parede de 3:
 
 ```js
 import { curvaCentripeta } from '../../nucleo/gaiola-interpolada.js';
@@ -42,16 +42,18 @@ export function gerarPassos(T = TABELA) {
 
 ## A relação com as partes prontas
 
-O caminho começa e acaba dentro da outra parte: no corpo oco, no meio da parede. Num corpo redondo, a borda da seção larga fica mais longe do eixo que o meio dela: `√(x² + (largura / 2)²)` também tem de ficar entre o raio de dentro e o de fora. Os dois pontos de cada ponta ficam na normal da superfície, como acima: a seção larga que entra inclinada fura a parede fina.
+O caminho começa e acaba dentro da outra parte: no corpo oco, no meio da parede. Num corpo redondo, `√(x² + (largura / 2)²)`, a borda da seção, também fica entre o raio de dentro e o de fora. Os dois pontos de cada ponta seguem a normal da superfície.
+
+A ponta que chega inclinada fura a parede fina. Prolongue o caminho para dentro e apare-a: `['subtrair', { origemId: 4, solidos: [{ origem: { op: 'loft', id: 1 } }, { origem: { op: 'lathe', id: 3 } }] }]`, onde o `lathe` 3 é o corpo cheio, recuado meia parede. `liso` e `parte` citam só a origem do `subtrair`; com a do `loft` ou a do `lathe` são recusados, também num alias.
 
 ## Os erros conhecidos
 
 - "Comprimento zero": o polo está na posição da seção vizinha. Afaste-o 0,5 mm para fora do caminho.
-- Seção girada, com a largura no lugar da espessura: só a caixa da parte mostra. Troque o `u` pelo `w` no contorno.
+- Seção girada: só a caixa da parte mostra. Troque o `u` pelo `w` no contorno.
 - "`orientacao` fica a 12 graus do caminho", ou "paralela à tangente": ela está no plano da curva; use a normal dele.
 - "Casca aberta": falta o polo ou a `aresta` numa ponta.
 - "O corpo volta 2,1 mm sobre si": a curva dobra mais fechado que meia espessura. Abra-a ali.
 
 ## Como conferir
 
-A caixa da parte no `descrever`: na alça num plano xy, o tamanho em z é a largura maior da seção. Olhe de frente para o plano do caminho e compare com a imagem; a curva facetada pede mais `trechos`. O corte `--corte=z:0` mostra a ponta por dentro.
+A caixa da parte no `descrever`: na alça em xy, o tamanho em z é a largura maior da seção. Compare a vista de frente para o plano com a imagem; a curva facetada pede mais `trechos`. O corte `--corte=z:0` mostra a ponta por dentro.

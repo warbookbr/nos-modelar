@@ -28,10 +28,12 @@ export function validarRodada(rodada) {
    quem, quando, os defeitos que ficaram abertos e as pendências escritas.
    Nenhum agente o usa por conta própria. */
 export function proximaAcao(rodadas, aceite = null) {
-  if (aceite) return { acao: 'fechou', motivo: `aceite humano (${aceite.por}).`, aceite: true, pendencias: aceite.pendencias ?? '', defeitos: aceite.defeitos ?? [] };
+  if (aceite) return { acao: 'fechou', motivo: `aceite humano (${aceite.por}).`, aceite: true, por: aceite.por, pendencias: aceite.pendencias ?? '', defeitos: aceite.defeitos ?? [] };
   if (!rodadas.length) return { acao: 'desenhar', motivo: 'nenhuma rodada ainda.' };
   const ultima = rodadas.at(-1);
-  if (ultima.veredito.nota >= NOTA_MINIMA) return { acao: 'fechou', motivo: `nota ${ultima.veredito.nota} na rodada ${ultima.numero}.` };
+  /* a rodada de antes de `por` existir não diz quem julgou, e fica como está */
+  const por = ultima.por ?? ultima.veredito.por ?? null;
+  if (ultima.veredito.nota >= NOTA_MINIMA) return { acao: 'fechou', motivo: `nota ${ultima.veredito.nota} na rodada ${ultima.numero}${por ? `, por ${por}` : ''}.`, por };
   if (rodadas.length >= LIMITE_DE_RODADAS) return { acao: 'humano', motivo: `${rodadas.length} rodadas sem nota ${NOTA_MINIMA}; a decisão é da pessoa.` };
   return { acao: 'desenhar', motivo: `nota ${ultima.veredito.nota} na rodada ${ultima.numero}.`, defeitos: ultima.veredito.defeitos };
 }

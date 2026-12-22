@@ -235,21 +235,31 @@ async function receitaSemPasso(peca, opcoes = {}) {
   return Array.isArray(passos) && passos.length === 0 ? receita : null;
 }
 
+/* Onde a face está, no referencial da peça: o meio dos cantos dela. O número da face não diz nada a quem escreve a receita. */
+function ondeFica(forma, id) {
+  const pontos = (forma.F.get(id)?.vs ?? []).map((v) => forma.V.get(v)).filter(Boolean);
+  return pontos.length ? `, em [${[0, 1, 2].map((k) => mm(pontos.reduce((s, p) => s + p[k], 0) / pontos.length)).join('; ')}] mm` : '';
+}
+const CONSERTO_NA_RECEITA = 'Veja primeiro o que a receita põe nesse lugar: espace por igual os pontos da seção ou do perfil ali, afaste o corte que passa quase rente a uma aresta, ou ponha logo depois da booleana um `limparLascas`, que pede `tolerancia` (0.00001 em metro). Se a face ali é larga e regular e nada disso a muda, o defeito é da operação que a gerou: leve-o a quem conduz.';
+
 /** O motivo da recusa quando a forma tem face que o `adaptarThree` recusaria como degenerada, ou null. */
 export function motivoDeFaceDegenerada(forma) {
   const degenerada = medirFaceDegenerada(forma);
   if (!degenerada.total) return null;
-  return `${degenerada.total} FACE(S) DEGENERADA(S)\n${degenerada.faces.slice(0, 8).map((f) => `  face ${f.id} (${f.parte ?? 'sem parte'}, ${f.cantos} cantos, dobro da área ${f.normal == null ? 'indefinido' : f.normal.toExponential(2)} m²)`).join('\n')}`
-    + '\n  Face degenerada é a que o `adaptarThree` recusa (cantos que não definem plano) ou cujo triângulo a auditoria dos contatos acha sem área, pelo piso relativo ao tamanho da própria parte da face (2e-9 vezes o quadrado da meia diagonal da caixa dela, no máximo 1e-6). O defeito é da operação que a gerou, e não da receita. A face que só fica abaixo do piso da peça inteira não reprova: é aviso (`avisoDeFaceSoNaPecaInteira`).';
+  return `${degenerada.total} FACE(S) DEGENERADA(S)\n${degenerada.faces.slice(0, 8).map((f) => `  face ${f.id} (${f.parte ?? 'sem parte'}, ${f.cantos} cantos, dobro da área ${f.normal == null ? 'indefinido' : f.normal.toExponential(2)} m²${ondeFica(forma, f.id)})`).join('\n')}`
+    + '\n  Face degenerada é a que o `adaptarThree` recusa (cantos que não definem plano) ou cujo triângulo a auditoria dos contatos acha sem área, pelo piso relativo ao tamanho da própria parte da face (2e-9 vezes o quadrado da meia diagonal da caixa dela, no máximo 1e-6). ' + CONSERTO_NA_RECEITA + ' A face que só fica abaixo do piso da peça inteira não reprova: é aviso (`avisoDeFaceSoNaPecaInteira`).';
 }
 
 /** O motivo da recusa quando a triangulação do núcleo parte alguma face da forma com triângulo invertido (fora do polígono), ou null. O limite é zero. */
 export function motivoDeTrianguloInvertido(forma, opcoes = {}) {
   const m = medirTrianguloInvertido(forma, opcoes);
   if (!m.total) return null;
-  return `${m.total} FACE(S) COM TRIÂNGULO INVERTIDO NA TRIANGULAÇÃO\n${m.faces.slice(0, 8).map((f) => `  face ${f.id} (${f.parte ?? 'sem parte'}, ${f.cantos} cantos, ${f.invertidos} triângulo(s) invertido(s), ${(f.areaForaM2 * 1e6).toFixed(1)} mm² fora da face)`).join('\n')}`
-    + '\n  O triângulo invertido desenha, na bancada e na exportação, um pedaço que não é da face. `triangularFace` (procedural/nucleo/triangulacao-face.js) é quem parte a face; o defeito é dela, e não da receita.';
+  return `${m.total} FACE(S) COM TRIÂNGULO INVERTIDO NA TRIANGULAÇÃO\n${m.faces.slice(0, 8).map((f) => `  face ${f.id} (${f.parte ?? 'sem parte'}, ${f.cantos} cantos, ${f.invertidos} triângulo(s) invertido(s), ${areaEmMm2(f.areaForaM2)} mm² fora da face${ondeFica(forma, f.id)})`).join('\n')}`
+    + '\n  O triângulo invertido desenha, na bancada e na exportação, um pedaço que não é da face. A área perto de zero é de face estreita ou com cantos quase em linha. ' + CONSERTO_NA_RECEITA;
 }
+
+/* a área pequena não sai como 0,0, que se lê como nada */
+const areaEmMm2 = (m2) => (m2 * 1e6 >= 0.05 ? (m2 * 1e6).toFixed(1).replace('.', ',') : (m2 * 1e6).toExponential(1).replace('.', ','));
 
 /* As partes entregues ao avesso antes desta conferência, por peça: nelas o achado é aviso. A lista só encolhe: a parte consertada reprova até sair dela. */
 const LISTA_DO_AVESSO = 'tools/modelar/guardas/corpos-ao-avesso-entregues.json';

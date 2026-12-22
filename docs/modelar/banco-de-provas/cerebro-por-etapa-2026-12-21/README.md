@@ -237,3 +237,31 @@ Para a ficha de `referencia`, na fatia 4:
 - quem conduz, desenhador e desenhista em fichas separadas; o `comecar` de hoje traz a receita nova inteira e não serve a esta etapa.
 
 Fica em aberto o fechamento que envelhece: o contorno ou as escolhas mudados depois da nota não reabrem a etapa, e o registro da rodada aceita nota 9 numa prancha com colisão.
+
+## O teste cego, 2026-12-22
+
+Três modeladores que só tiveram a ficha fizeram, em sequência, uma jarra com alça e bico a partir de imagem, e o resultado foi medido contra um gabarito que eles não viram. O corpo saiu com 144 por 214 mm, exatos, e o raio ao longo da altura difere até 0,4 mm. A alça vai a z -100,34, contra -100,2. O bico termina em y 221 e z 60,3, contra 61, com 35,8 mm de largura, contra 36. No contorno lateral a silhueta deu 0,999, o corpo 0,997, a alça 0,98 e o bico 0,903. A medida passou.
+
+| Atrito de quem modelou | O que se fez |
+| --- | --- |
+| `revolucao` não ensinava a curva lida da imagem nem que a borda feita com `espessura` sai reta | o trecho da folha usa `contornoPorTrechos` e escreve a parede de dentro em `derivar`, com raio na borda |
+| ninguém perguntou a espessura da parede, a largura escondida nem se o bico era aberto | `alinhar` pergunta, por parte, o que nenhuma vista mostra; a resposta vai para a `forma` no `PLANO`, e sem a pessoa, para as decisões que dependem dela |
+| a ponta inclinada furava a parede, e citar `loft` e `lathe` deixava a parte sem faces | `perfil-varrido` ensina a aparar por `subtrair` e a citar só a origem dele. O alias que a mensagem do núcleo sugere não resolve, e ela não foi tocada |
+| o corte sai translúcido e a parede não se lê | proposta: o `--corte` não tem opção que preencha a seção, e fazê-la é obra na bancada |
+| a recusa por triângulo invertido não dizia onde e culpava a operação | as mensagens de triângulo invertido e de face de área zero dão a parte, a posição em milímetro e o conserto na receita antes de culpar a operação |
+| o recorte da `vista:rapida` parecia defeito | uma frase na ajuda |
+| `limparLascas` recusou por falta de `tolerancia` | nenhuma ficha ou folha o cita; a mensagem da guarda, que passou a sugeri-lo, traz a `tolerancia` |
+
+| Achado de quem preparou a referência | O que se fez |
+| --- | --- |
+| a cota por `de` e `ate` media a distância inclinada | a largura mede na horizontal, a altura na vertical, e o comando lista os pontos desalinhados; `distancia` segue inclinada |
+| a cota de parte curva era recusada | `em: "extensao"`, usada também quando a seção padrão é recusada; o roteiro do crítico diz se o número é de seção ou de extensão |
+| o veredito fechava sem autor | `--registrar` exige `por`, e o estado diz quem fechou; o registro antigo não se reescreve e sai como sem autor |
+| o aviso da chamada citava campo que não existe e reclamava da silhueta | cita `marca`, `coluna` e `nivel`, e não avisa quando só cruza a silhueta |
+| o esqueleto não criava `referencias/`, e os comentários `A PREENCHER` ficavam | cria a pasta com o `papeis.json` vazio, e o aceite apaga os comentários |
+| a ficha de `alinhar` trazia seções que não serviam | mecanismo e agente despachado vêm pela porta; a de várias peças entra quando a pasta as tem |
+| o lugar `referencia` apontava um comando que não serve | aponta as skills `contorno-da-imagem` e `prancha-dos-contornos` até a ficha existir |
+
+Nenhuma prancha gravada foi refeita. As do braço robótico e a da jarra não mudam de número. As do avião, no banco de provas de 2026-10-11, mudariam se refeitas, com o aviso de pontos desalinhados: na lateral, `barbatana.largura` de 1316 para 1288; no topo, `flapEsq.largura` de 3785 para 3774 e `flapDir.largura` de 4008 para 3990.
+
+Para a ficha de `referencia`, na fatia 4, além do que está na seção anterior: o contorno da imagem de apoio que mostra medida ausente na principal, sem o qual essa medida chega ao modelador sem escala, e os comandos `--acao`, os despachos e os registros das duas skills.

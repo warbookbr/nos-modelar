@@ -82,6 +82,17 @@ describe('as imagens na ficha do modelador', () => {
     expect(estado).not.toContain('antiga');
   });
 
+  it('o estado diz quem fechou o contorno e a prancha, para os dois papéis, e que o registro antigo não diz; o lugar referencia aponta as skills', async () => {
+    const nome = peca('quem-fechou', { ...PRINCIPAL, 'referencias/lateral.regioes.json': {}, 'referencias/lateral.prancha.json': {}, 'referencias/lateral.prancha.png': '' });
+    expect((await lugar(nome)).semFicha).toMatch(/^a ficha de referencia ainda não existe; siga as skills, nesta ordem: contorno-da-imagem \(.+\), que .+; prancha-dos-contornos \(.+\), que /);
+    gravar(nome, { 'referencias/lateral.regioes.rodadas/rodada-01.json': rodada(9), 'referencias/lateral.prancha.rodadas/rodada-01.json': { ...rodada(9), por: 'veredito simulado' } });
+    for (const papelDaFicha of ['modelador', 'quem-conduz']) {
+      const { texto } = (await lugar(nome, { papel: papelDaFicha })).ficha;
+      expect(texto).toContain('- fechamento do contorno de `lateral`: nota 9 na rodada 1; o registro não diz quem julgou\n');
+      expect(texto).toContain('- fechamento da prancha de `lateral`: nota 9 na rodada 1, por veredito simulado\n');
+    }
+  });
+
   it('sem imagem, a ficha não ganha o bloco', async () => {
     const { ficha } = await lugar(peca('sem-imagem', {}, { plano: { ...PLANO, referencias: ['referencias/alvo.md'] } }), { papel: 'modelador' });
     expect(ficha.texto).toContain('- referências, a partir da pasta da receita: `referencias/alvo.md`');

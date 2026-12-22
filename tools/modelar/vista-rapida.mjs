@@ -238,7 +238,8 @@ const AJUDA = `npm run vista:rapida -- <esboço ou peça> --vista=<vista> --said
     [--cores=parte:#rrggbb,...] [--direcao=x,y,z] [--liso=${LISO_PADRAO}] [--recorte=x0,y0,z0,x1,y1,z1] [--ate-passo=N] [--composicoes=<módulo>]
 
 O alvo é um esboço (.esboco.json ou módulo) ou uma receita de peça, pelo nome (furgao-realista, braco-robotico/base) ou pelo caminho.
---recorte é uma caixa em mm do referencial da peça: a imagem enquadra a caixa (margem 0, salvo --margem) e mostra só o que ela toca. --ate-passo=N executa a
+--recorte é uma caixa em mm do referencial da peça: a imagem enquadra a caixa (margem 0, salvo --margem) e mostra só o que ela toca. A face
+que toca a caixa sai inteira, e por isso a borda do recorte fica serrilhada: não é defeito da peça. --ate-passo=N executa a
 receita só até o passo N, para a chapa de uma peça grande sem os passos que vêm depois.
 
 Desenha a opção sombreada numa câmera ortográfica, sem navegador, sobre o fundo do painel da folha do esboço: a imagem de trabalho

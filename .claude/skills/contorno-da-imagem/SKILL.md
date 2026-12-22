@@ -27,7 +27,7 @@ Você conduz e não desenha. Quem põe as sementes é o agente `desenhador-de-co
 2. desenhar: despache o `desenhador-de-contorno` com a imagem, as partes e, da segunda rodada em diante, só os defeitos que o comando imprimiu.
 3. Meça antes do crítico: `npm run contorno -- <imagem> --regioes=<json>` grava `<nome>.pacote` ao lado da imagem. Parte listada abaixo do mínimo na borda volta ao desenhador sem passar pelo crítico.
 4. Despache o `critico-visual` sempre pelo roteiro: mande o `roteiro.md` do pacote e peça que siga as etapas na ordem. Nunca mande as sementes nem o que mudou.
-5. Registre o veredito sem editar: `npm run contorno -- --regioes=<regioes.json> --registrar=<veredito.json>`. Nota 9 ou mais fecha. Abaixo disso a ação volta a ser desenhar, até três rodadas.
+5. Registre o veredito sem editar: `npm run contorno -- --regioes=<regioes.json> --registrar=<veredito.json> --por="<quem,data>"`. Nota 9 ou mais fecha. Abaixo disso a ação volta a ser desenhar, até três rodadas.
 
 ## Parar
 

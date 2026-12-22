@@ -5,6 +5,7 @@
  * criteriosDeReprovacao), `contatos: []`, `TABELA = {}` e a cadeia `derivar`, `gerarPassos` e `PASSOS`, que a guarda do acervo cobra, sem nenhum passo. O alinhamento escreve o combinado direto no `PLANO`. Os campos
  * saem vazios, e o normalizador do `PLANO` recusa a receita até todos estarem preenchidos: `--objeto`, `--escala` e `--partes` só
  * adiantam o que a pessoa já disse, e a parte nasce com forma, técnica e `tecnicas` vazias, que a recusa também cobra.
+ * Os comentários `A PREENCHER` saem quando `npm run alinhamento` grava o aceite. A pasta `referencias/` nasce com o `papeis.json` vazio.
  * O `ALINHAMENTO.md` nasce ao lado, com as seções que as ferramentas leem; o que já existe fica como está.
  *
  * `--pecas=a,b,c` cria o objeto de várias peças, na ordem de montagem: `partes/<peça>/receita.js` de cada uma, cada PLANO com uma parte do nome da
@@ -22,8 +23,8 @@ const NOME_DE_PECA = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const NOME_DE_PARTE = /^[a-zA-Z][a-zA-Z0-9]*$/;
 
 const AJUDA = `npm run receita:esqueleto -- <peça> [--objeto=<texto>] [--escala=<medida>:<milímetros>] [--partes=a,b,c | --pecas=a,b,c]
-Cria em procedural/pecas/<peça>/ a receita.js com o PLANO vazio, contatos [] e TABELA {}, sem passos, e o ALINHAMENTO.md com as seções. O
-PLANO sai vazio de propósito: o normalizador o recusa até o alinhamento preencher objeto, referencias, escala, partes (com forma, tecnica e
+Cria em procedural/pecas/<peça>/ a receita.js com o PLANO vazio, contatos [] e TABELA {}, sem passos, o ALINHAMENTO.md com as seções
+e referencias/ com o papeis.json, que diz o papel de cada imagem. O PLANO sai vazio de propósito: o normalizador o recusa até o alinhamento preencher objeto, referencias, escala, partes (com forma, tecnica e
 tecnicas) e criteriosDeReprovacao.
 
   <peça>      nome da pasta: minúsculas, dígitos e hífen (furgao-realista)
@@ -43,14 +44,13 @@ const literal = (texto) => JSON.stringify(texto);
 /** O texto da receita-esqueleto. `partes` é a lista de nomes; cada uma nasce com `forma`, `tecnica` e `tecnicas` vazias. `referencias` é onde a pasta delas fica. */
 export function textoDoEsqueleto({ peca, objeto = '', escala = { medida: '', milimetros: 0 }, partes = [], referencias = 'referencias/' }) {
   const itens = partes.map((nome) => `    { nome: ${literal(nome)}, forma: '', tecnica: '', tecnicas: [] },`).join('\n');
-  return `/* ${peca} — esqueleto criado por \`npm run receita:esqueleto\`. O PLANO sai vazio e é recusado até o alinhamento o preencher
- * (skill alinhar-modelagem); a receita não tem passo nem medida, e a TABELA é onde as medidas vão morar. */
+  return `/* ${peca}: as medidas moram na TABELA, em milímetro, e os passos saem dela. */
 
 export const TABELA = {};
 
 export const CONTATOS = [];
 
-/* A PREENCHER no alinhamento: objeto, referencias (imagens em ${referencias}; as de estudo em ${referencias}locais/), escala, partes
+/* A PREENCHER no alinhamento, que o aceite apaga; até lá o PLANO vazio é recusado: objeto, referencias (imagens em ${referencias}; as de estudo em ${referencias}locais/), escala, partes
  * (forma, tecnica em prosa e tecnicas, os nomes da lista da ficha de alinhar, a principal primeiro) e criteriosDeReprovacao (cada um uma frase verificável). */
 export const PLANO = {
   objeto: ${literal(objeto)},
@@ -120,6 +120,13 @@ ${pecas ? `## Juntas
 `;
 }
 
+/* A pasta das imagens com o arquivo dos papéis; o que já existe fica como está. */
+function criarReferencias(pasta) {
+  mkdirSync(join(pasta, 'referencias'), { recursive: true });
+  const papeis = join(pasta, 'referencias/papeis.json');
+  if (!existsSync(papeis)) writeFileSync(papeis, `${JSON.stringify({ imagens: {} }, null, 2)}\n`, 'utf8');
+}
+
 function lerEscala(texto) {
   const corte = texto.lastIndexOf(':');
   const medida = corte < 0 ? '' : texto.slice(0, corte).trim();
@@ -172,7 +179,8 @@ export function executar(argv, { raiz = REPO } = {}) {
     for (const nome of pecas) gravar(`partes/${nome}/receita.js`, textoDoEsqueleto({ peca: `${peca}/${nome}`, objeto: lido.opcao('objeto') ?? '', escala, partes: [emCamelCase(nome)], referencias: '../../referencias/' }));
     gravar('montagem.json', `${JSON.stringify(montagemDoEsqueleto(peca, pecas), null, 2)}\n`);
     gravar('ALINHAMENTO.md', alinhamentoDoEsqueleto(peca, pecas));
-    return { codigo: 0, stdout: `criados em procedural/pecas/${peca}/: ${pecas.map((n) => `partes/${n}/receita.js`).join(', ')}, montagem.json e ALINHAMENTO.md. Cada PLANO sai incompleto, e o normalizador o recusa até o alinhamento o preencher.\n`, stderr: '' };
+    criarReferencias(pasta);
+    return { codigo: 0, stdout: `criados em procedural/pecas/${peca}/: ${pecas.map((n) => `partes/${n}/receita.js`).join(', ')}, montagem.json, ALINHAMENTO.md e referencias/papeis.json. Cada PLANO sai incompleto, e o normalizador o recusa até o alinhamento o preencher.\n`, stderr: '' };
   }
   const caminho = join(raiz, 'procedural/pecas', peca, 'receita.js');
   if (existsSync(caminho) || existsSync(join(raiz, 'procedural/pecas', `${peca}.js`))) {
@@ -181,11 +189,12 @@ export function executar(argv, { raiz = REPO } = {}) {
   mkdirSync(dirname(caminho), { recursive: true });
   writeFileSync(caminho, textoDoEsqueleto({ peca, objeto: lido.opcao('objeto') ?? '', escala, partes }), { encoding: 'utf8', flag: 'wx' });
   const alinhamento = join(dirname(caminho), 'ALINHAMENTO.md');
+  criarReferencias(dirname(caminho));
   const semAlinhamento = !existsSync(alinhamento);
   if (semAlinhamento) writeFileSync(alinhamento, alinhamentoDoEsqueleto(peca), 'utf8');
   return {
     codigo: 0,
-    stdout: `criados em procedural/pecas/${peca}/: receita.js${semAlinhamento ? ' e ALINHAMENTO.md' : ' (o ALINHAMENTO.md já existia e ficou como estava)'}. O PLANO sai vazio: o normalizador o recusa até o alinhamento preencher objeto, referencias, escala, partes e criteriosDeReprovacao.\n`,
+    stdout: `criados em procedural/pecas/${peca}/: receita.js, referencias/papeis.json${semAlinhamento ? ' e ALINHAMENTO.md' : ' (o ALINHAMENTO.md já existia e ficou como estava)'}. O PLANO sai vazio: o normalizador o recusa até o alinhamento preencher objeto, referencias, escala, partes e criteriosDeReprovacao.\n`,
     stderr: '',
   };
 }

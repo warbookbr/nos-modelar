@@ -40,11 +40,15 @@ export function aceitar(pasta, { por, pendencias = '', quando = new Date().toISO
   return { aceite, arquivo, proxima: proximaAcao(rodadas, aceite) };
 }
 
-export function registrarRodada(pasta, { campo, julgado }, veredito) {
+/* O veredito diz quem o deu, em `por`: por `--por`, ou pelo campo `por` do próprio arquivo, que se grava sem editar. Sem isso o fechamento por
+   um veredito simulado se lia como o do crítico. A rodada já gravada sem `por` continua valendo. */
+export function registrarRodada(pasta, { campo, julgado, por = null }, veredito) {
   const rodadas = lerRodadas(pasta);
   const decisao = proximaAcao(rodadas, lerAceite(pasta));
   if (decisao.acao !== 'desenhar') throw new Error(`não cabe rodada nova: ${decisao.acao} — ${decisao.motivo}`);
-  const rodada = validarRodada({ numero: rodadas.length + 1, [campo]: julgado, veredito });
+  const autor = [por, veredito?.por].find((p) => typeof p === 'string' && p.trim())?.trim();
+  if (!autor) throw new Error('o veredito não diz quem o deu; esperado --por="<quem julgou, AAAA-MM-DD>" junto de --registrar, como --por="critico-visual, 2026-12-22". O veredito simulado diz que é simulado.');
+  const rodada = validarRodada({ numero: rodadas.length + 1, por: autor, [campo]: julgado, veredito });
   mkdirSync(pasta, { recursive: true });
   const arquivo = join(pasta, `rodada-${String(rodada.numero).padStart(2, '0')}.json`);
   writeFileSync(arquivo, `${JSON.stringify(rodada, null, 1)}\n`);

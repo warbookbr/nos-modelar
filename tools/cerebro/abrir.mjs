@@ -15,6 +15,7 @@ import { FOLHAS } from './tecnicas.mjs';
 const REPO = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 
 const GOTCHAS = 'docs/modelar/usar/GOTCHAS-POR-OPERACAO.md';
+const QUANDO_SERVE = 'docs/modelar/cerebro/alinhar-quando-serve.md';
 const LATARIA = 'docs/modelar/guias/modelar-carroceria.md';
 
 /** Os nomes da porta: o arquivo de cada um ou, quando só parte dele serve, `{ arquivo, secoes }`. As folhas de técnica entram pelo nome delas. */
@@ -32,14 +33,17 @@ export const PORTA = Object.freeze({
   'imagem-e-escala': '.claude/skills/alinhar-modelagem/references/imagem-e-escala.md',
   mapa: 'docs/modelar/cerebro/README.md',
   'ondulacao-da-chapa': { arquivo: LATARIA, secoes: ['Ondulação da superfície'] },
+  mecanismo: { arquivo: QUANDO_SERVE, secoes: ['O mecanismo'] },
   'opcoes-de-forma': '.claude/skills/esbocar-opcoes/SKILL.md',
   'pacote-e-referencia': '.claude/skills/laco-de-modelagem/pacote-e-referencia.md',
   'pasta-e-plano': { arquivo: '.claude/skills/alinhar-modelagem/references/pasta-e-plano.md', secoes: ['As partes e a ordem de montagem', 'Medidas ligadas à TABELA'] },
   'referencia-da-parte': { arquivo: '.claude/skills/criar-peca/references/referencia-e-rodadas.md', secoes: ['Antes de modelar uma parte'] },
   'registro-da-rodada': '.claude/skills/laco-de-modelagem/references/registro.md',
+  'sem-a-pessoa': { arquivo: QUANDO_SERVE, secoes: ['Sem a pessoa na rodada'] },
   'selecao-e-orientacao': '.claude/skills/criar-peca/references/selecao-e-orientacao.md',
   'sentido-das-operacoes': { arquivo: GOTCHAS, secoes: ['`lathe`, extrusão, `moveV`, `unir` e `loft`: cinco pontos que não dão erro'] },
   'vaos-da-chapa': { arquivo: LATARIA, secoes: ['Anéis em volta de um vão ou de um arco', 'Aba na borda do vão'] },
+  'varias-pecas': { arquivo: QUANDO_SERVE, secoes: ['O objeto de várias peças'] },
   variantes: '.claude/skills/esbocar-opcoes/references/variantes.md',
   'ver-e-medir': '.claude/skills/criar-peca/references/ver-e-medir.md',
   'vincos-da-chapa': { arquivo: LATARIA, secoes: ['Vincos nomeados e raio de borda'] },

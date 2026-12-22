@@ -46,6 +46,15 @@ export function referenciaAberta(f) {
   return null;
 }
 
+/** Quem fechou o contorno e a prancha de cada imagem em uso, para o fechamento simulado ou por aceite não se ler como nota do crítico. O registro antigo não diz quem julgou. */
+export function fechamentosDasReferencias(f) {
+  const nomes = arquivosDasReferencias(f);
+  return Object.keys(f.papeis).filter((i) => f.papeis[i].papel !== 'substituida').flatMap((imagem) => Object.values(SERIES).filter((s) => nomes.includes(`${imagem}.${s.rodadas}`)).flatMap((s) => {
+    const d = acaoDaPasta(join(f.pastaDasReferencias, `${imagem}.${s.rodadas}`));
+    return d.acao === 'fechou' ? [`fechamento ${s.nome} de \`${imagem}\`: ${d.motivo.replace(/\.$/, '')}${d.por ? '' : '; o registro não diz quem julgou'}`] : [];
+  }));
+}
+
 /* A referência do PLANO que a lista de imagens já traz, ou que é de uma substituída. */
 const jaListada = (f, referencia) => Object.hasOwn(f.papeis, basename(referencia).replace(PRANCHA, '').replace(/\.contornos\.json$/, '').replace(IMAGEM, ''));
 

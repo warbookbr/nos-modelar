@@ -16,12 +16,13 @@ import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
 import { normalizarPlanoDeModelagem } from '../../src/autoria/plano-de-modelagem.js';
 import { TECNICAS_DE_PARTE } from '../../src/autoria/tecnicas-de-parte.js';
+import { textoDoEsqueleto } from '../modelar/receita-esqueleto.mjs';
 import { semAvisos } from '../modelar/relatorio-da-medida.mjs';
 import { impressaoDasFontes } from '../modelar/rodada-de-modelagem.mjs';
 import { abrir, PORTA, rodar as rodarPorta } from './abrir.mjs';
-import { comALinha, rodar as rodarAlinhamento } from './alinhamento.mjs';
+import { comALinha, semOQuePreencher, rodar as rodarAlinhamento } from './alinhamento.mjs';
 import { FOLHAS } from './tecnicas.mjs';
-import { JANELAS, lugarDaPeca, PASTA_DAS_FICHAS, REGRAS, rodar, ROTEIRO_DO_LUGAR } from './lugar.mjs';
+import { JANELAS, lugarDaPeca, PASTA_DAS_FICHAS, REGRAS, rodar, ROTEIRO_DO_LUGAR, SKILLS_DO_LUGAR } from './lugar.mjs';
 
 const REPO = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 const ler = (caminho) => readFileSync(join(REPO, caminho), 'utf8');
@@ -201,6 +202,15 @@ describe('a ficha', () => {
     expect(texto.split('\n')[1]).toBe('a ficha de decidir ainda não existe; o comando de hoje que serve é npm run comecar -- modelar/rodada');
     const roteiros = ler('docs/modelar/roteiros/roteiros.json');
     for (const roteiro of Object.values(ROTEIRO_DO_LUGAR)) expect(roteiros).toContain(`"${roteiro}"`);
+    for (const [skill] of Object.values(SKILLS_DO_LUGAR).flat()) expect(existsSync(join(REPO, `.claude/skills/${skill}/SKILL.md`)), skill).toBe(true);
+  });
+
+  it('a ficha de alinhar só traz a seção das várias peças quando a pasta as tem, e pede o resto pelo nome', async () => {
+    const avulsa = (await rodar([peca('avulsa-sem-plano', { receita: { plano: false } })], { raiz: RAIZ })).texto;
+    expect(avulsa).not.toMatch(/### O objeto de várias peças|Sem a pessoa na rodada|\{\{|Juntas/);
+    for (const nome of ['mecanismo', 'varias-pecas', 'sem-a-pessoa']) expect(avulsa).toContain(`- \`${nome}\`: `);
+    mkdirSync(join(pastaDe('so-partes'), 'partes'), { recursive: true });
+    expect((await rodar(['so-partes'], { raiz: RAIZ })).texto).toMatch(/\n\n### O objeto de várias peças\n\n`npm run receita:esqueleto` com `--pecas`[^\n]+\n\n## As ferramentas daqui/);
   });
 
   it('todo nome que a ficha cita existe: comando, arquivo e nome da porta', () => {
@@ -415,6 +425,19 @@ describe('o aceite do alinhamento', () => {
     expect(await gravarNo('aceitar', '--aceite=Fulana, 2026-12-21: de novo')).toMatchObject({ codigo: 2, texto: expect.stringContaining('já tem aceite') });
     peca('delegar', { alinhamento: { aceite: false } });
     expect((await gravarNo('delegar', '--delegacao=Fulana, 2026-12-21: "decida você"')).texto).toContain('- delegação: pela pessoa em 2026-12-21, "decida você" (por: Fulana)');
+  });
+
+  it('com o aceite saem da receita os comentários A PREENCHER, só eles; a receita recusada fica como estava', async () => {
+    const receitaDe = (nome) => readFileSync(join(pastaDe(nome), 'receita.js'), 'utf8');
+    const suja = `/* o que fica */\n/* A PREENCHER no alinhamento: objeto,\n * partes. */\n${textoDaReceita()}`;
+    for (const nome of ['com-sobra', 'com-sobra-recusada']) { peca(nome, { alinhamento: { aceite: false } }); gravar(pastaDe(nome), { 'receita.js': suja }); }
+    expect((await gravarNo('com-sobra', '--aceite', 'Fulana, 2026-12-21: pode')).codigo).toBe(0);
+    expect(receitaDe('com-sobra')).toBe(`/* o que fica */\n${textoDaReceita()}`);
+    expect((await gravarNo('com-sobra-recusada', '--aceite', 'pode')).codigo).toBe(2);
+    expect(receitaDe('com-sobra-recusada')).toBe(suja);
+    const doEsqueleto = textoDoEsqueleto({ peca: 'prova' });
+    expect(doEsqueleto.match(/A PREENCHER/g)).toHaveLength(2);
+    expect(semOQuePreencher(doEsqueleto)).not.toContain('A PREENCHER');
   });
 
   it('recusa o que falta escrever, o texto sem quem ou com data futura, e o papel de agente; nada é gravado', async () => {

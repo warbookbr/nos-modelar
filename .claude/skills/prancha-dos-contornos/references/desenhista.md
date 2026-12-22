@@ -21,7 +21,10 @@ Apoio do agente `desenhista-de-prancha` (`.claude/agents/desenhista-de-prancha.m
 - onde cada cota mede e onde vai o número. A regra fixa do comando não sabe
   das outras marcações, então declare a posição de toda cota: `em` é a altura
   y, em mm, da linha que mede a largura, ou a posição z, em mm, da linha que
-  mede a altura; `de` e `ate` são dois pontos [z, y] em mm; `afasta` desloca
+  mede a altura; `"em": "extensao"` mede a parte de ponta a ponta, por fora
+  dela, como na alça curva; `de` e `ate` são dois pontos [z, y] em mm, dos quais
+  a largura toma a horizontal e a altura a vertical (a reta entre eles é
+  `"medida": "distancia"`); `afasta` desloca
   a linha em mm para fora da parte; `numero` é o deslocamento [dz, dy] em mm
   do número, com linha de chamada (o comando o converte para pixel de tela e
   recusa o que não for dois números). Meça a seção que o modelador precisa, e não

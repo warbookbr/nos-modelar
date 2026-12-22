@@ -12,7 +12,7 @@
  *   npm run contorno -- <imagem.png> --regioes=<regioes.json> [--saida=<json>]
  *     [--opacidade=0.2] [--fora-do-repositorio="<motivo>"]
  *   npm run contorno -- --regioes=<regioes.json> --acao
- *   npm run contorno -- --regioes=<regioes.json> --registrar=<veredito.json>
+ *   npm run contorno -- --regioes=<regioes.json> --registrar=<veredito.json> --por="<quem julgou, data>"
  *   npm run contorno -- --regioes=<regioes.json> --nova-serie --por=<quem decidiu>
  *   npm run contorno -- --regioes=<regioes.json> --aceite-humano --por="<quem, data: motivo>" --pendencias="<texto>"
  *
@@ -219,8 +219,8 @@ export async function gravarPacote(pngBuffer, segmentacao, pasta, { opacidade = 
 
 const pastaDasRodadas = (arquivoRegioes) => arquivoRegioes.replace(/\.json$/i, '.rodadas');
 export const lerRodadas = (arquivoRegioes) => lerRodadasDaPasta(pastaDasRodadas(arquivoRegioes));
-export const registrarRodada = (arquivoRegioes, veredito) => registrarNaPasta(
-  pastaDasRodadas(arquivoRegioes), { campo: 'regioes', julgado: JSON.parse(readFileSync(arquivoRegioes, 'utf8')).regioes }, veredito,
+export const registrarRodada = (arquivoRegioes, veredito, por = null) => registrarNaPasta(
+  pastaDasRodadas(arquivoRegioes), { campo: 'regioes', julgado: JSON.parse(readFileSync(arquivoRegioes, 'utf8')).regioes, por }, veredito,
 );
 export const novaSerie = (arquivoRegioes, por) => novaSerieDaPasta(pastaDasRodadas(arquivoRegioes), por);
 
@@ -240,7 +240,7 @@ O arquivo de regiões:
 
 As rodadas entre desenhador e crítico, com --regioes=<regioes.json> e sem a imagem:
   --acao                          a próxima ação
-  --registrar=<veredito.json>     grava o veredito do crítico
+  --registrar=<veredito.json> --por="<quem julgou, data>"   grava o veredito do crítico
   --nova-serie --por=<quem>       recomeça a contagem depois da parada
   --aceite-humano --por="<quem, data: motivo>" --pendencias="<texto>"
   --ajuda                         este texto`;
@@ -270,7 +270,7 @@ async function principal(argv) {
   }
   if (valor('registrar')) {
     const veredito = JSON.parse(readFileSync(resolve(valor('registrar')), 'utf8'));
-    const { arquivo, proxima } = registrarRodada(regioes, veredito);
+    const { arquivo, proxima } = registrarRodada(regioes, veredito, valor('por'));
     process.stdout.write(`rodada gravada em ${arquivo}\npróxima ação: ${proxima.acao} — ${proxima.motivo}\n`);
     return 0;
   }

@@ -1,7 +1,15 @@
 /* rodadas-com-critico.test.mjs — o aceite humano grava quem, quando, a última
    nota, os defeitos abertos e as pendências, fecha a série, recusa aceite sem
-   autor ou sem rodada e vai junto para o arquivo na nova série. */
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+   autor ou sem rodada e vai junto para o arquivo na nova série.
+ * ---
+ * defeito: série fechada por aceite ou por veredito que não diz quem o deu, e aceite que se perde na nova série
+ * escopo: [tools/modelar/rodadas-com-critico.mjs, modulos/contorno-da-imagem/src/rodadas.js]
+ * camada: rapido
+ * teto: 6
+ * origem: teste cego do cérebro por etapa e técnica, 2026-12-22
+ * prova: tools/modelar/rodadas-com-critico.test.mjs, caso "o registro sem `por` é recusado e nada se grava; com ele, o fechamento diz quem; a rodada antiga sem `por` continua fechando"
+ * --- */
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -11,7 +19,21 @@ let pasta;
 const nova = () => { pasta = join(mkdtempSync(join(tmpdir(), 'rodadas-')), 'x.rodadas'); return pasta; };
 afterEach(() => { if (pasta) rmSync(join(pasta, '..'), { recursive: true, force: true }); });
 const defeito = [{ parte: 'antebraco', problema: 'borda serrilhada' }];
-const registrar = (p, nota) => registrarRodada(p, { campo: 'regioes', julgado: {} }, { nota, defeitos: nota < 9 ? defeito : [] });
+const registrar = (p, nota) => registrarRodada(p, { campo: 'regioes', julgado: {}, por: 'critico-visual, 2026-12-22' }, { nota, defeitos: nota < 9 ? defeito : [] });
+
+describe('quem julgou', () => {
+  it('o registro sem `por` é recusado e nada se grava; com ele, o fechamento diz quem; a rodada antiga sem `por` continua fechando', () => {
+    const p = nova();
+    expect(() => registrarRodada(p, { campo: 'regioes', julgado: {} }, { nota: 9, defeitos: [] })).toThrow(/não diz quem o deu; esperado --por/);
+    expect(() => registrarRodada(p, { campo: 'regioes', julgado: {}, por: ' ' }, { nota: 9, defeitos: [] })).toThrow(/--por/);
+    expect(existsSync(p)).toBe(false);
+    const { arquivo } = registrarRodada(p, { campo: 'regioes', julgado: {} }, { nota: 9, defeitos: [], por: 'veredito simulado' });
+    expect(JSON.parse(readFileSync(arquivo, 'utf8')).por).toBe('veredito simulado');
+    expect(acaoDaPasta(p)).toMatchObject({ acao: 'fechou', motivo: 'nota 9 na rodada 1, por veredito simulado.', por: 'veredito simulado' });
+    writeFileSync(arquivo, JSON.stringify({ numero: 1, regioes: {}, veredito: { nota: 9, defeitos: [] } }));
+    expect(acaoDaPasta(p)).toMatchObject({ acao: 'fechou', motivo: 'nota 9 na rodada 1.', por: null });
+  });
+});
 
 describe('aceite humano', () => {
   it('recusa sem --por e sem rodada registrada', () => {

@@ -31,19 +31,18 @@ import { papeisDasReferencias, pastaDasReferencias } from '../modelar/objeto.mjs
 import { semAvisos } from '../modelar/relatorio-da-medida.mjs';
 import { resolverCaminhoReceita } from '../modelar/resolver-caminho-receita.mjs';
 import { decisaoSobreAsParadas, impressaoDasFontes } from '../modelar/rodada-de-modelagem.mjs';
-import { imagensNaFicha, imagensSemPapel, referenciaAberta } from './imagens.mjs';
+import { fechamentosDasReferencias, imagensNaFicha, imagensSemPapel, referenciaAberta } from './imagens.mjs';
 import { folhasDaParte } from './tecnicas.mjs';
 
 export const REPO = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 export const PASTA_DAS_FICHAS = 'docs/modelar/cerebro/etapas';
 export const PAPEIS = Object.freeze(['quem-conduz', 'modelador', 'critico', 'desenhista']);
 /* `peca` e `foco` entram nos comandos da ficha, para ela nunca citar o nome de outra peça. */
-export const JANELAS = Object.freeze({ estado: '{{estado-do-foco}}', decisoes: '{{decisoes-em-vigor}}', peca: '{{peca}}', foco: '{{foco}}', receita: '{{receita}}', despacho: '{{despacho}}', folhas: '{{folhas}}', encaixe: '{{encaixe}}', instancia: '{{instancia}}' });
+export const JANELAS = Object.freeze({ estado: '{{estado-do-foco}}', decisoes: '{{decisoes-em-vigor}}', peca: '{{peca}}', foco: '{{foco}}', receita: '{{receita}}', despacho: '{{despacho}}', folhas: '{{folhas}}', encaixe: '{{encaixe}}', variasPecas: '{{varias-pecas}}', instancia: '{{instancia}}' });
 
 /* O comando de hoje de cada lugar, enquanto a ficha dele não está escrita. */
 export const ROTEIRO_DO_LUGAR = Object.freeze({
   alinhar: 'modelar/peca/nova',
-  referencia: 'modelar/peca/nova',
   'escolher-forma': 'modelar/opcoes',
   'modelar-parte': 'modelar/rodada',
   criticar: 'modelar/rodada',
@@ -55,6 +54,11 @@ export const ROTEIRO_DO_LUGAR = Object.freeze({
   'situacao-irregular': 'modelar/rodada',
 });
 
+/* O lugar que nenhum roteiro ensina: as skills que servem, na ordem de uso. */
+export const SKILLS_DO_LUGAR = Object.freeze({
+  referencia: [['contorno-da-imagem', 'tira o contorno de cada parte da imagem principal'], ['prancha-dos-contornos', 'faz a prancha com as cotas, depois de o contorno fechar']],
+});
+
 /* A ficha de cada lugar, os papéis que ele serve e a ficha do papel, onde o que se entrega muda. A regra 3 tem ficha própria, a curta. */
 const FICHAS = Object.freeze({
   alinhar: { arquivo: 'alinhar.md', papeis: ['quem-conduz'] },
@@ -63,6 +67,8 @@ const FICHAS = Object.freeze({
 const FICHA_DA_REGRA = Object.freeze({ 3: 'alinhar-aceite.md' });
 /* O que a ficha de `modelar-parte` ganha na peça de montagem: a seção do encaixe que cabe ao papel, do arquivo que a porta entrega inteiro. */
 const ENCAIXE = 'docs/modelar/cerebro/encaixe-entre-pecas.md';
+/* O que a ficha de `alinhar` ganha quando a pasta já tem as peças do objeto. */
+const VARIAS_PECAS = ['docs/modelar/cerebro/alinhar-quando-serve.md', 'O objeto de várias peças'];
 const SECAO_DO_ENCAIXE = Object.freeze({ modelador: 'A porta, de quem modela', 'quem-conduz': 'A posição e o vínculo, de quem conduz' });
 
 const NOME_DE_PECA = /^[a-z0-9][a-z0-9-]*$/;
@@ -447,6 +453,7 @@ function estadoDeModelar(f, lugar, papel) {
     linhas.push(`forma: ${plano.forma}`, `técnica: ${plano.tecnica}`,
       `\`tecnicas\`: ${plano.tecnicas ? cita(plano.tecnicas) : 'falta o campo'}`);
   }
+  linhas.push(...fechamentosDasReferencias(f));
   if (papel === 'quem-conduz') return [lista(linhas), ...encaixeDaPeca(f, u)].join('\n\n');
   linhas.push(`objeto: ${u.plano.objeto}`, `escala: ${u.plano.escala.medida}, ${u.plano.escala.milimetros} mm`, `origem da peça: ${u.origem() ?? 'o `TOPO` não diz'}`);
   const imagens = imagensNaFicha(f, u, lugar.parte);
@@ -567,13 +574,14 @@ export async function lugarDaPeca(peca, { raiz = REPO, papel = 'quem-conduz', no
   const daEtapa = FICHAS[pedida ? 'modelar-parte' : lugar.lugar];
   let ficha = null;
   let semFicha = null;
-  const roteiro = ROTEIRO_DO_LUGAR[lugar.lugar];
+  const roteiro = ROTEIRO_DO_LUGAR[lugar.lugar] ?? null;
+  const skills = SKILLS_DO_LUGAR[lugar.lugar];
   if (!daEtapa) {
-    semFicha = `a ficha de ${lugar.lugar} ainda não existe; o comando de hoje que serve é npm run comecar -- ${roteiro}`;
+    semFicha = `a ficha de ${lugar.lugar} ainda não existe; ${skills ? `siga as skills, nesta ordem: ${skills.map(([nome, faz]) => `${nome} (.claude/skills/${nome}/SKILL.md), que ${faz}`).join('; ')}` : `o comando de hoje que serve é npm run comecar -- ${roteiro}`}`;
     if (aceitaParte(fatos, lugar, papel)) semFicha += `. Para medir a receita, corrigir o que a medida reprovar e gerar o pacote, a ficha é a de npm run lugar -- ${peca}${papel === 'modelador' ? ' --papel=modelador' : ''} --parte=<parte do PLANO>`;
   } else if (!daEtapa.papeis.includes(papel)) {
     semFicha = `a etapa ${lugar.lugar} não serve o papel ${papel}; a ficha dela é de ${daEtapa.papeis.join(', ')}`;
-    if (lugar.lugar === 'alinhar') semFicha += `. O agente despachado para propor o alinhamento a pede com npm run lugar -- ${peca}${nova ? ' --nova' : ''} --papel=quem-conduz e segue a seção "Sem a pessoa na rodada"`;
+    if (lugar.lugar === 'alinhar') semFicha += `. O agente despachado para propor o alinhamento a pede com npm run lugar -- ${peca}${nova ? ' --nova' : ''} --papel=quem-conduz e segue npm run abrir -- sem-a-pessoa`;
   } else {
     const arquivo = `${PASTA_DAS_FICHAS}/${FICHA_DA_REGRA[lugar.regra] ?? daEtapa.doPapel?.[papel] ?? daEtapa.arquivo}`;
     ficha = { arquivo, texto: preenchida(readFileSync(join(REPO, arquivo), 'utf8'), fatos, { ...lugar, pedida }, papel) };
@@ -600,12 +608,13 @@ function preenchida(modelo, fatos, lugar, papel) {
   return comOEncaixe(modelo, fatos, papel).replace(/\{\{[a-z-]+\}\}/g, (janela) => (janelas[janela] ?? (() => janela))());
 }
 
-/* A seção do encaixe entra no texto antes das outras janelas, porque traz algumas; na peça avulsa a linha dela sai. */
+/* A seção do encaixe e a do objeto de várias peças entram no texto antes das outras janelas, porque trazem algumas; na peça avulsa as linhas delas saem. */
 function comOEncaixe(modelo, fatos, papel) {
-  if (!fatos.montagem) return modelo.replace(`${JANELAS.encaixe}\n\n`, '');
-  if (!modelo.includes(JANELAS.encaixe)) return modelo;
-  const secao = readFileSync(join(REPO, ENCAIXE), 'utf8').split(/^(?=## )/m).find((s) => s.startsWith(`## ${SECAO_DO_ENCAIXE[papel]}\n`));
-  return modelo.replace(JANELAS.encaixe, () => secao.slice(secao.indexOf('\n')).trim());
+  const comPecas = Boolean(fatos.montagem || fatos.pecasEmPartes);
+  const secao = (arquivo, titulo) => readFileSync(join(REPO, arquivo), 'utf8').split(/^(?=## )/m).find((s) => s.startsWith(`## ${titulo}\n`));
+  const por = (texto, janela, conteudo) => (texto.includes(janela) ? (comPecas ? texto.replace(janela, conteudo) : texto.replace(`${janela}\n\n`, '')) : texto);
+  const comPorta = por(modelo, JANELAS.variasPecas, () => `##${secao(...VARIAS_PECAS).slice(1).trim()}`);
+  return por(comPorta, JANELAS.encaixe, () => { const s = secao(ENCAIXE, SECAO_DO_ENCAIXE[papel]); return s.slice(s.indexOf('\n')).trim(); });
 }
 
 export const emTexto = (l) => (l.ficha ? `${linhaDoLugar(l)}\n\n${l.ficha.texto.trimEnd()}` : `${linhaDoLugar(l)}\n${l.semFicha}`);

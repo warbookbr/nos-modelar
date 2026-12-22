@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2916 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2918 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -910,6 +910,7 @@
 ## docs/modelar/cerebro/
 
 - `README.md` — O mapa do Cérebro
+- `alinhar-quando-serve.md` — Alinhar: o que só serve a alguns objetos
 - `encaixe-entre-pecas.md` — O encaixe entre peças
 - `exemplo-de-alinhamento.md` — Exemplo: a caixa com tampa articulada
 
@@ -5188,6 +5189,7 @@
 
 ## tools/modelar/prancha/
 
+- `cota-por-extensao.test.mjs` — A cota de parte curva ou inclinada na prancha dos contornos: a largura é horizontal, a altura é vertical, e a parte se mede de ponta a ponta. --- defeito: la…
 - `prancha-autoria.mjs` — Contrato curto entre a intenção declarada e o vetor que o motor desenha. Ele não tenta adivinhar confiança: exige que a IA exponha fonte, limite e bloqueio p…
 - `prancha-coerencia-receita.test.mjs` — A coerência das folhas com a TABELA da receita: além das folhas no padrão (`ESPEC`), `prancha:coerencia` confere as folhas com as escolhas da TABELA (`especD…
 - `prancha-coerencia.mjs` — prancha-coerencia.mjs — confere coerência geométrica entre pranchas parciais do mesmo objeto (lateral, frontal, traseira, planta/topo): envelope compartilhad…
