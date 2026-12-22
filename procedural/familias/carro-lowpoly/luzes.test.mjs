@@ -1,5 +1,5 @@
 /* As luzes e o aro do carro low poly (`detalhes.js`, `contornos.js`), pedidos pelo crítico da rodada 6 do carro de base: as escolhas
-   `farois`, `lanternas` e `aro` do contrato, com o padrão no carro de antes. Com elas, a lataria acima do para-choque afunila no canto
+   `farois`, `lanternas` e `aro` do contrato, com o padrão no carro de base. Com elas, a lataria acima do para-choque afunila no canto
    como a folha de cima desenha, e cada farol, a grade, cada lanterna e cada calota enchem um recorte rente; cada peça fica a até 5 mm da
    camada de mesmo nome das folhas frontal, traseira, lateral e superior, e a medida acusa a camada deslocada. No carro de base e nos
    cinco perfis, com o para-choque como peça e o vinco, a carroceria e cada peça saem fechadas, sem volume comum entre elas nem com as

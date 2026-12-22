@@ -25,8 +25,9 @@ export const PARAMETROS = Object.freeze([
   'afunilamentoDaEstufa', 'molduraDaJanela', 'salienciaDoOmbro', 'alturaDoOmbro',
 ]);
 
-/* As escolhas entre formas prontas, com as opções que já têm forma colhida. O carro de base é a primeira de cada uma; as
-   outras opções da ficha entram quando a pessoa as aprovar. */
+/* As escolhas entre formas prontas, com as opções que já têm forma colhida. A primeira de cada uma é a da prancha
+   aprovada em 2026-12-18, que vale para o esqueleto pedido sem a escolha; o padrão da família é o do contrato (`familia.json`), as
+   escolhas do carro de base desde 2026-12-22. As outras opções da ficha entram quando a pessoa as aprovar. */
 export const ESCOLHAS = Object.freeze({
   ombroDoArco: Object.freeze(['nenhum']),
   perfilDaTraseira: Object.freeze(['tres-volumes']),
@@ -66,11 +67,11 @@ export const OMBRO_NA_FRENTE = ESCOLHAS.ombroNaFrente;
 
 /* Os cantos da lataria acima do para-choque, a escolha `cantos`, que só vale na ponta que tem luz (sem luz, o canto é reto), pedidos pela
    pessoa em 2026-12-21 ao estranhar o encontro do corte do canto com a linha do ombro:
-   - `chanfro-inteiro`, o padrão, o carro de antes da escolha: o corte do afunilamento vai do alto do para-choque até acima do carro, e
+   - `chanfro-inteiro`, o carro de antes da escolha: o corte do afunilamento vai do alto do para-choque até acima do carro, e
      corta também o chanfro do ombro, o capô e a tampa no canto.
    - `chanfro-ate-o-ombro`: o mesmo corte, do alto do para-choque à linha do ombro (o alto da lateral reta, `corpo`), e acima dela a
      lataria fica inteira; o alto do corte é a linha do ombro que dobra o canto.
-   - `reto`: sem corte; o canto fica em ângulo reto, e a luz que dobra o canto passa da face da ponta à lateral em 90 graus, até o mesmo z.
+   - `reto`, o padrão: sem corte; o canto fica em ângulo reto, e a luz que dobra o canto passa da face da ponta à lateral em 90 graus, até o mesmo z.
    - `chanfro-nas-luzes`: o corte só na faixa das luzes, do alto do para-choque ao alto da luz mais alta daquela ponta, e acima a lataria
      volta ao canto reto. */
 export const CANTOS = ESCOLHAS.cantos;
@@ -80,26 +81,26 @@ export const MARGEM_DO_CORTE_NAS_LUZES = 20;
 
 /* A fresta das portas, a escolha `fresta`, da camada de detalhes (`detalhes.js`), pedida pelo crítico da rodada 5 do carro de base (as
    linhas de porta e de soleira que a folha lateral desenha e o modelo não tinha):
-   - `nenhuma`, o padrão: a lataria sem a linha, o carro de antes da camada de detalhes.
-   - `vinco`: a carroceria perde um sulco raso em volta de cada porta, centrado na linha da folha; o fundo e as paredes do sulco ficam à
+   - `nenhuma`: a lataria sem a linha, o carro de antes da camada de detalhes.
+   - `vinco`, o padrão: a carroceria perde um sulco raso em volta de cada porta, centrado na linha da folha; o fundo e as paredes do sulco ficam à
      vista, na cor da lataria.
    - `linha`: o mesmo sulco, cheio por uma tira rente (a parte `frestas`), com a face de fora no plano da lataria, como o vidro rente, a
      que a receita dá um material próprio: a linha fica desenhada na cor, sem degrau. */
 export const FRESTAS = ESCOLHAS.fresta;
 /* O para-choque, a escolha `paraChoque`, da mesma camada, pedido pelo crítico da rodada 5 (o retorno do para-choque pelo flanco, que a
    folha lateral desenha com uns 200 mm em cada ponta e que, rente à lataria, não aparecia):
-   - `na-lataria`, o padrão: o para-choque é parte da carroceria, o carro de antes da camada de detalhes.
-   - `peca`: cada para-choque é um sólido à parte (a parte `paraChoques`), a interseção do corpo de baixo com a caixa que a folha lateral
+   - `na-lataria`: o para-choque é parte da carroceria, o carro de antes da camada de detalhes.
+   - `peca`, o padrão: cada para-choque é um sólido à parte (a parte `paraChoques`), a interseção do corpo de baixo com a caixa que a folha lateral
      desenha, e a carroceria perde esse volume; a face de fora fica onde a lataria estava, e a receita dá a ele um material próprio. */
 export const PARA_CHOQUES = ESCOLHAS.paraChoque;
 
 /* O alto do para-brisa e o do vidro traseiro, as escolhas `topoDoParaBrisa` e `topoDoVidroTraseiro`, pedidas pela pessoa em 2026-12-20
    ("desce o alto do parabrisa, cria tipo uma soleira, digo, aumenta a lataria"):
-   - `no-teto`, o padrão: o vidro sobe pela rampa até a borda do teto no `tres-faces` e, nos planos, até uma moldura abaixo do alto.
+   - `no-teto`: o vidro sobe pela rampa até a borda do teto no `tres-faces` e, nos planos, até uma moldura abaixo do alto.
    - `nas-janelas`: a borda de cima do vidro, na face de fora, fica na altura do alto das janelas laterais (`yTopoDasJanelas`, a borda
      de cima delas, `molduraDaJanela` abaixo do alto das portas), e a lataria entre o vidro e o teto fica mais larga; os lados e o pé
      do vidro não mudam (`vidros.js`).
-   - `no-corte-das-portas`, pedido pela pessoa em 2026-12-21 ("o topo do para-brisa alinhado com o corte das portas"): o mesmo, com a
+   - `no-corte-das-portas`, o padrão, pedido pela pessoa em 2026-12-21 ("o topo do para-brisa alinhado com o corte das portas"): o mesmo, com a
      borda de cima do vidro na altura do alto das portas (`yAltoDaPorta`, o corte delas), `molduraDaJanela` acima do alto das janelas. */
 export const TOPOS_DOS_VIDROS = ESCOLHAS.topoDoParaBrisa;
 /** A altura da borda de cima do vidro de rampa com o alto dado, no esqueleto `E`: a do alto das janelas no `nas-janelas`, a do alto das
@@ -111,12 +112,12 @@ export function yDoAltoDoVidro(E, topo) {
   throw new Error(`carro-lowpoly: alto do vidro ${JSON.stringify(topo)}; os que existem são ${TOPOS_DOS_VIDROS.join(', ')}`);
 }
 
-/* As formas do porta-malas, a escolha `portaMalas`, pedidas para a pessoa comparar na rodada 4 (2026-12-20). No carro de base a tampa
-   sobe acima do pé da estufa (990 no pé do vidro traseiro, 962 na quebra e 906 na cauda, contra o pé em 905), e acima do pé o corpo de
+/* As formas do porta-malas, a escolha `portaMalas`, pedidas para a pessoa comparar na rodada 4 (2026-12-20). No carro da prancha a
+   tampa sobe acima do pé da estufa (990 no pé do vidro traseiro, 962 na quebra e 906 na cauda, contra o pé em 905), e acima do pé o corpo de
    baixo tem a seção da estufa: a lateral do porta-malas segue a inclinação da cabine, uma cunha no tom da estufa.
-   - `com-quebra`, o carro de base: a tampa desce do pé do vidro traseiro numa faceta curta (`quebraDaTampa`) antes do plano dela.
+   - `com-quebra`, o carro da prancha: a tampa desce do pé do vidro traseiro numa faceta curta (`quebraDaTampa`) antes do plano dela.
    - `sem-quebra`: sem a faceta, a tampa vai reta do pé do vidro traseiro à cauda; a cunha fica.
-   - `tampa-no-pe`: o vidro traseiro desce pela reta dele até a altura do pé da estufa, e a tampa fica nela até a cauda, sem a quebra:
+   - `tampa-no-pe`, o padrão: o vidro traseiro desce pela reta dele até a altura do pé da estufa, e a tampa fica nela até a cauda, sem a quebra:
      nada do porta-malas passa do pé, e a lateral dele não tem a inclinação da cabine.
    A seção do corpo de baixo a prumo acima do pé (`lateral-a-prumo`, o ensaio de 2026-12-20) ficou de fora: os degraus no pé das colunas
    (6 a 23 mm) e a faixa a prumo (21 a 36 mm) são faces estreitas que nenhuma folha pede, em todos os perfis (TENTATIVAS.md). */
@@ -131,7 +132,7 @@ export const PORTA_MALAS = ESCOLHAS.portaMalas;
      dele: a lataria entre o vidro e o corte afina a zero no canto.
    - `plano`: o para-brisa e o vidro traseiro sobem pela mesma reta até o alto, e o teto é uma face só, plana, do alto de um ao alto
      do outro, com o chanfro lateral; o canto do teto é o encontro de três faces (o vidro, o chanfro e o teto), sem corte.
-   - `plano-sem-chanfro`: o teto plano, e a face lateral da estufa sobe reta, pela reta do pé à borda lateral, até o alto.
+   - `plano-sem-chanfro`, o padrão: o teto plano, e a face lateral da estufa sobe reta, pela reta do pé à borda lateral, até o alto.
    Nos dois planos, o para-brisa e o vidro traseiro saem da face da rampa por deslocamento, como as janelas da porta: a borda de fora
    da face (a face lateral, o chanfro e a borda de cima) deslocada `molduraDaJanela` mm para dentro, na perpendicular e no plano da
    rampa; embaixo, o vidro encosta no pé (`vidros.js`). A lataria em volta do vidro fica com a mesma largura, sem afinar no canto.
@@ -190,9 +191,9 @@ const TRASEIRA = Object.freeze({
 
    O corpo de baixo tem uma forma por opção da escolha `ombro`, o ombro da cintura entre a lateral reta e o pé da estufa, e cada
    vértice dele é um vinco que corre o carro inteiro, no pé das janelas e nas bordas do capô e do porta-malas:
-   - `duplo`, o carro de base da prancha aprovada: a lateral reta até y 800, um chanfro a 800 em y 880 e outro ao pé da estufa,
+   - `duplo`, o carro da prancha aprovada: a lateral reta até y 800, um chanfro a 800 em y 880 e outro ao pé da estufa,
      775 em y 905; três vincos.
-   - `simples`: um chanfro só, da lateral em y 800 ao pé da estufa; dois vincos.
+   - `simples`, o padrão: um chanfro só, da lateral em y 800 ao pé da estufa; dois vincos.
    - `reto`: sem ombro, a lateral sobe reta até a altura do pé da estufa, e a estufa nasce na meia largura; um vinco, no pé das
      janelas.
    `fundoDaEstufa` é a altura em que a camada da estufa fecha embaixo, por dentro do corpo: a do chanfro de cima do duplo, no
@@ -266,14 +267,17 @@ const PORTAS = Object.freeze({
    lateral, que a ficha do motor declara como regra, e não como parâmetro */
 export const FOLGA_DO_OMBRO = 20;
 export const LADOS_DO_RECORTE = 4;
+/* O menor trecho do flanco entre o fim do retorno da frente e o nariz, em mm: o farol que dobra o canto vai nele, e no carro de frente
+   curta a ponta do ombro chegava ao nariz ou passava dele, com o farol do avesso ou o para-choque sem comprimento (2026-12-22). */
+export const FLANCO_MINIMO_DO_FAROL = 60;
 /* O retorno do para-choque pelo flanco, da folha lateral: o da frente acaba a `FOLGA_DO_OMBRO` da ponta do ombro do arco dianteiro (o
-   raio do ombro a partir do eixo), derivado; o de trás, numa fração do balanço traseiro, colhida. Nenhum entra no arco: cada um fica ao
+   raio do ombro a partir do eixo), derivado, ou a `FLANCO_MINIMO_DO_FAROL` do nariz, se a ponta do ombro passa dali; o de trás, numa fração do balanço traseiro, colhida. Nenhum entra no arco: cada um fica ao
    menos `FOLGA_DO_OMBRO` além do raio do arco. A altura é a do bloco da frente e da traseira, que o perfil já tem. */
 const PARA_CHOQUE = Object.freeze({ fimTraseiro: ['zT', 'zTras', 0.635294] });
 
 /* As luzes, a escolha `farois` na face da frente e a `lanternas` na de trás, e o aro, a escolha `aro`, da camada de detalhes (`detalhes.js`),
    colhidos das folhas da peça (procedural/pecas/carro-lowpoly-base/referencias/detalhes.mjs e lateral.prancha.mjs), em que a pessoa
-   escolheu a frente `dois-retangulares` e a traseira `nos-cantos` (2026-12-20). O padrão de cada uma é o carro sem ela.
+   escolheu a frente `dois-retangulares` e a traseira `nos-cantos` (2026-12-20). Desde 2026-12-22 as três são o padrão da família.
 
    A face de cada luz é a vertical da ponta acima do para-choque: na frente, do alto do bloco do para-choque ao nariz, no z do nariz e
    na meia largura da face do para-choque (`faceF`); atrás, do alto do bloco à face de trás (`altoDaFaceTraseira`), na meia largura
@@ -526,12 +530,12 @@ const espelhoInverso = (pts) => espelhoX(pts).reverse();
 
 /* A caixa de cada para-choque na lateral, em [z, y]: { zDe, zAte, yDe, yAte }, com o bloco de cada ponta do perfil (os dois pontos dele
    na ponta) e o retorno pelo flanco (`PARA_CHOQUE`). */
-function paraChoquesDoPerfil(A, raioDoOmbro, linhaFrente, linhaTraseira) {
+function paraChoquesDoPerfil(A, raioDoOmbro, linhaFrente, linhaTraseira, zNariz) {
   const naPonta = (linha, z) => linha.filter((q) => Math.abs(q[0] - z) < 1e-6).map((q) => q[1]).sort((a, b) => a - b);
   const [yDeD, yAteD] = naPonta(linhaFrente, A.zFrente);
   const [yDeT, yAteT] = naPonta(linhaTraseira, A.zTras);
   return {
-    dianteiro: { zDe: Math.max(A.zD + raioDoOmbro + FOLGA_DO_OMBRO, A.zD + A.raioDoArco + FOLGA_DO_OMBRO), zAte: A.zFrente, yDe: yDeD, yAte: yAteD },
+    dianteiro: { zDe: Math.max(Math.min(A.zD + raioDoOmbro + FOLGA_DO_OMBRO, zNariz - FLANCO_MINIMO_DO_FAROL), A.zD + A.raioDoArco + FOLGA_DO_OMBRO), zAte: A.zFrente, yDe: yDeD, yAte: yAteD },
     traseiro: { zDe: Math.min(coordenada(A, PARA_CHOQUE.fimTraseiro), A.zT - A.raioDoArco - FOLGA_DO_OMBRO), zAte: A.zTras, yDe: yDeT, yAte: yAteT },
   };
 }
@@ -748,14 +752,14 @@ export function esqueletoDaFamilia(parametros) {
     portas,
     yFundoDaPorta,
     raioDoRecorte,
-    paraChoques: paraChoquesDoPerfil(A, raioDoOmbro, linhaFrente, linhaTraseira),
+    paraChoques: paraChoquesDoPerfil(A, raioDoOmbro, linhaFrente, linhaTraseira, nomeados(FRENTE, linhaFrente).nariz[0]),
     fresta: p.fresta ?? ESCOLHAS.fresta[0],
     paraChoque: p.paraChoque ?? ESCOLHAS.paraChoque[0],
     /* as luzes de cada ponta (`luzesDaFamilia`) e o aro */
     farois: p.farois ?? ESCOLHAS.farois[0],
     lanternas: p.lanternas ?? ESCOLHAS.lanternas[0],
     cantos: p.cantos ?? ESCOLHAS.cantos[0],
-    luzes: luzesDaFamilia(p, A, { faceF, nariz: nomeados(FRENTE, linhaFrente).nariz, altoDeTras: nomeados(formaDaTraseira, linhaTraseira).altoDaFaceTraseira, paraChoques: paraChoquesDoPerfil(A, raioDoOmbro, linhaFrente, linhaTraseira), yDoOmbro: Math.max(...corpo.filter(([x]) => Math.abs(x - A.meiaLargura) < 1e-6).map(([, y]) => y)) }),
+    luzes: luzesDaFamilia(p, A, { faceF, nariz: nomeados(FRENTE, linhaFrente).nariz, altoDeTras: nomeados(formaDaTraseira, linhaTraseira).altoDaFaceTraseira, paraChoques: paraChoquesDoPerfil(A, raioDoOmbro, linhaFrente, linhaTraseira, nomeados(FRENTE, linhaFrente).nariz[0]), yDoOmbro: Math.max(...corpo.filter(([x]) => Math.abs(x - A.meiaLargura) < 1e-6).map(([, y]) => y)) }),
     aro: p.aro ?? ESCOLHAS.aro[0],
     /* o chanfro do ombro no capô (`chanfroNoCapo`): `null` no `afinando` e onde nada muda */
     ombroNaFrente: p.ombroNaFrente ?? ESCOLHAS.ombroNaFrente[0],

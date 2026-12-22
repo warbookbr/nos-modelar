@@ -1,5 +1,5 @@
-/* O teto do carro low poly, a escolha `teto` do contrato: `tres-faces` é o carro de base, com as rampas do pico às bordas dos vidros e o
-   canto cortado pelo plano que passa pelo canto do vidro, e a lataria entre o vidro e o corte afina a zero; `plano` e `plano-sem-chanfro`
+/* O teto do carro low poly, a escolha `teto` do contrato: `tres-faces` é o carro da prancha, com as rampas do pico às bordas dos vidros e o
+   canto cortado pelo plano que passa pelo canto do vidro, e a lataria entre o vidro e o corte afina a zero; `plano` e `plano-sem-chanfro`, o padrão,
    levam o para-brisa e o vidro traseiro ao alto, com o teto numa face, e o vidro sai da face da rampa pela moldura da janela, nos quatro
    lados. A largura da lataria em volta de cada vidro é medida na malha, lado a lado (baixo, lados e cima): de cada ponto amostrado da
    borda de fora do vidro à aresta de dobra mais perto da carroceria (faces que dobram mais de 1 grau, fora do recorte, que não estão na

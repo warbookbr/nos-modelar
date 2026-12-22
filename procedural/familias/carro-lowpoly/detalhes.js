@@ -275,7 +275,7 @@ export function vistasDasCalotas(E, rodas, xFora) {
  * As vistas dos detalhes pelo esqueleto (`E`) e pelas camadas da carroceria (`camadas`, de `camadasDaFamilia`), com as escolhas
  * `paraChoque` e `fresta` do esqueleto: `{ paraChoques: { <nome>: vistas }, frestas: { <nome>: vistas }, recortes: { <nome>: vistas } }`.
  * `paraChoques` só no `peca`, `frestas` só na `linha`; os recortes da carroceria, os dos para-choques e os das frestas, no `peca` e no
- * `vinco` ou na `linha`. No padrão das duas escolhas, tudo vazio.
+ * `vinco` ou na `linha`. Com `na-lataria` e `nenhuma`, tudo vazio.
  */
 export function vistasDosDetalhes(E, camadas) {
   const paraChoques = {};

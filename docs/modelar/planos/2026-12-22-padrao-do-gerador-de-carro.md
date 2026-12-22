@@ -55,7 +55,9 @@ O padrão novo pode fazer a varredura recusar extremos que o antigo construía: 
 
 ## Andamento
 
-Fatia 1, parcial, em 2026-12-22: o plano parou na condição de parada da varredura. O padrão novo está no contrato (versão 0.2.0), e as 5 chamadas só com o perfil dão a geometria das 5 variantes da receita, por `padrao.test.mjs`. Os testes que partiam do padrão antigo dizem as opções de antes por nome (`opcoes-de-antes.js`), sem caso retirado. A aprovação mecânica reprova 9 sondas, porque o retorno do para-choque da frente não cabe no carro de frente curta ([tentativas](../banco-de-provas/padrao-do-gerador-de-carro-2026-12-22/TENTATIVAS.md)); o `aprovacao.json` segue o de antes, e o `familias:check` fica vermelho até a decisão. A camada da pessoa e os textos esperam por ela.
+Fatia 1, em 2026-12-22: o padrão novo está no contrato (versão 0.2.0), e as 5 chamadas só com o perfil dão a geometria das 5 variantes da receita, por `padrao.test.mjs`. Os testes que partiam do padrão antigo dizem as opções de antes por nome (`opcoes-de-antes.js`), sem caso retirado. O plano parou quando a aprovação reprovou 9 sondas, porque o retorno do para-choque da frente não cabia no carro de frente curta ([tentativas](../banco-de-provas/padrao-do-gerador-de-carro-2026-12-22/TENTATIVAS.md)). Quem conduz decidiu corrigir o retorno: ele começa a 60 mm do nariz quando a ponta do ombro passa dali, sem entrar nos 20 mm do arco, e a restrição `farol-cabe-na-frente` recusa o carro sem lugar para o farol. Nenhuma faixa mudou, e a aprovação passa com 88 sondas (7 recusas) e 270 de escala (43).
+
+Fatia 2, em 2026-12-22: a camada da pessoa está assinada nos 5 perfis e os textos que diziam o padrão antigo foram corrigidos, menos os comentários da receita do carro de base, que não muda aqui e tem a proposta no backlog. Falta o fechamento.
 
 ## Fechamento
 

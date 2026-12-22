@@ -1,5 +1,5 @@
-/* O carro low poly em todas as sondas da aprovação por perfis (o ponto médio, a varredura, os cinco perfis e a escala deles), e não só
-   no carro de base: cada vidro e cada roda sem volume comum com a carroceria, além do arredondamento entre faces coplanares, e cada
+/* O carro low poly em todas as sondas da aprovação por perfis (o ponto médio, a varredura, os cinco perfis e a escala deles), com as
+   opções de antes (as do padrão estão em `extremos-do-padrao.test.mjs`), e não só no carro de base: cada vidro e cada roda sem volume comum com a carroceria, além do arredondamento entre faces coplanares, e cada
    janela dentro da face lateral da estufa. Os dois achados de extremo da camada de vidros entram como casos: a estufa pouco
    afunilada, em que a seção dos vidros do miolo (a parte da estufa que existiu até 2026-12-19) passava da face lateral e as janelas
    ficavam com metade dentro dele, e o teto curto

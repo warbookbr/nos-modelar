@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 868,
+  "verificacoes": 869,
   "gates": 46,
-  "testes": 822,
-  "completas": 91,
+  "testes": 823,
+  "completas": 92,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -593,6 +593,25 @@
     "teto": "40",
     "origem": "a camada de detalhes do carro de base, os pontos do crítico da rodada 5, 2026-12-20",
     "prova": "procedural/familias/carro-lowpoly/detalhes.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/extremos-do-padrao.test",
+   "caminho": "procedural/familias/carro-lowpoly/extremos-do-padrao.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "extremo de faixa que com para-choque, faróis e lanternas não se constrói e não é recusado por restrição, para-choque ou farol",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/contornos.js",
+     "procedural/familias/carro-lowpoly/detalhes.js",
+     "procedural/familias/carro-lowpoly/familia.json"
+    ],
+    "camada": "lento",
+    "teto": "60",
+    "origem": "o padrão do gerador de carro, em que a aprovação reprovou nove sondas, 2026-12-22",
+    "prova": "procedural/familias/carro-lowpoly/extremos-do-padrao.test.mjs"
    }
   },
   {

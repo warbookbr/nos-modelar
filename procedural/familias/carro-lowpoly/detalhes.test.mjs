@@ -1,6 +1,6 @@
 /* A camada de detalhes do carro low poly (`detalhes.js`), pedida pelo crítico da rodada 5 do carro de base: as escolhas `fresta` (as
-   linhas das portas e da soleira) e `paraChoque` (o para-choque como peça, com o retorno pelo flanco) do contrato. O padrão de cada uma é
-   o carro de antes da camada; cada detalhe fica a até 5 mm do trecho de mesmo nome da folha lateral, nos dois lados, e a medida acusa a
+   linhas das portas e da soleira) e `paraChoque` (o para-choque como peça, com o retorno pelo flanco) do contrato. O padrão de cada
+   uma é a do carro de base (`vinco` e `peca`), e o carro de antes da camada se pede por nome; cada detalhe fica a até 5 mm do trecho de mesmo nome da folha lateral, nos dois lados, e a medida acusa a
    linha da folha deslocada; com as duas opções da fresta e o para-choque como peça, no carro de base e nos cinco perfis, a carroceria e
    cada detalhe saem fechados, sem volume comum entre eles nem com as rodas, sem degrau, até 1.500 triângulos, com a sombra da carroceria
    igual à do carro sem detalhes e as faces finas da peça sem subir.

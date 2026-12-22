@@ -1,8 +1,8 @@
 /* O porta-malas do carro low poly, a escolha `portaMalas` do contrato, pedida para a pessoa comparar na rodada 4: `com-quebra` é o carro
-   de base, com a faceta curta entre o vidro traseiro e a tampa e a tampa acima do pé da estufa, onde a lateral do porta-malas tem a
-   inclinação da cabine; `sem-quebra` leva a tampa reta do pé do vidro traseiro à cauda; `tampa-no-pe` desce o vidro traseiro pela reta
+   da prancha, com a faceta curta entre o vidro traseiro e a tampa e a tampa acima do pé da estufa, onde a lateral do porta-malas tem a
+   inclinação da cabine; `sem-quebra` leva a tampa reta do pé do vidro traseiro à cauda; `tampa-no-pe`, o padrão, desce o vidro traseiro pela reta
    dele ao pé da estufa e deixa a tampa nessa altura, sem nada do porta-malas acima do pé. Cada opção, no carro de base e nos cinco
-   perfis, com o teto e o ombro da peça e com os padrões, passa nas guardas da família e não sobe as faces finas da peça; a forma de cada
+   perfis, com o teto e o ombro da peça e com as opções de antes, passa nas guardas da família e não sobe as faces finas da peça; a forma de cada
    uma é medida na malha (a altura da tampa na quebra e no meio, a meia largura do porta-malas acima do pé), e a moldura do vidro traseiro
    do tampa-no-pe nos quatro lados; as folhas lateral, frontal, traseira e superior desenham cada opção por `especDaFolha({ portaMalas })`,
    sem alerta, com a sombra no gate e o vidro traseiro da família sobre o da folha, e a folha do com-quebra reprova a sombra das outras.

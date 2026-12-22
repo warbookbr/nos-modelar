@@ -1,9 +1,9 @@
 {
   "formato": "mecanifica.aprovacao-da-familia@1",
   "familia": "carro-lowpoly",
-  "versao": "0.1.0",
+  "versao": "0.2.0",
   "mecanica": {
-    "data": "2026-12-21",
+    "data": "2026-12-22",
     "pontos": {
       "medio": {
         "parametros": {
@@ -16,40 +16,40 @@
           "alturaDaSoleira": 0.726,
           "alturaDoNariz": 0.907,
           "alturaDoOmbro": 0.333,
-          "aro": "liso",
+          "aro": "calota",
           "balancoDianteiro": 0.177,
           "baseDoParaBrisa": 0.138,
-          "cantos": "chanfro-inteiro",
+          "cantos": "reto",
           "comprimento": 4120,
           "comprimentoDoTeto": 0.297,
           "diametroPneu": 0.437,
           "entreEixos": 0.617,
           "faceCentralDoTeto": 0.491,
-          "farois": "nenhum",
+          "farois": "dois-retangulares",
           "fimDaEstufa": -0.031,
           "folgaDoArco": 0.161,
-          "fresta": "nenhuma",
+          "fresta": "vinco",
           "inclinacaoDoParaBrisa": 52,
           "ladosDoArco": 12,
           "ladosDoPneu": 12,
-          "lanternas": "nenhuma",
+          "lanternas": "nos-cantos",
           "largura": 1650,
           "larguraPneu": 0.331,
           "molduraDaJanela": 40,
-          "ombro": "duplo",
+          "ombro": "simples",
           "ombroDoArco": "nenhum",
           "ombroNaFrente": "afinando",
-          "paraChoque": "na-lataria",
+          "paraChoque": "peca",
           "perfilDaTraseira": "tres-volumes",
           "picoDoTeto": 30,
-          "portaMalas": "com-quebra",
+          "portaMalas": "tampa-no-pe",
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60,
-          "teto": "tres-faces",
-          "topoDoParaBrisa": "no-teto",
-          "topoDoVidroTraseiro": "no-teto"
+          "teto": "plano-sem-chanfro",
+          "topoDoParaBrisa": "no-corte-das-portas",
+          "topoDoVidroTraseiro": "no-corte-das-portas"
         },
-        "hash": "sha256:5ac158e578e35f75b606c4ca89e1ebf07a11b6fe65028fd3eaac8ccc70b4c6c9",
+        "hash": "sha256:4ad7d63c6f5640a788c3fab439b429fec56e8c136c579dfe13b335b98f7628c1",
         "medidas": []
       }
     },
@@ -83,10 +83,6 @@
         {
           "ponto": "fimDaEstufa=0.21",
           "restricao": "teto-antes-do-vidro-traseiro"
-        },
-        {
-          "ponto": "picoDoTeto=5",
-          "restricao": "canto-do-teto-nao-come-o-chanfro"
         }
       ]
     },
@@ -103,40 +99,40 @@
           "alturaDaSoleira": 0.726,
           "alturaDoNariz": 0.907,
           "alturaDoOmbro": 0.333,
-          "aro": "liso",
+          "aro": "calota",
           "balancoDianteiro": 0.177,
           "baseDoParaBrisa": 0.138,
-          "cantos": "chanfro-inteiro",
+          "cantos": "reto",
           "comprimento": 4600,
           "comprimentoDoTeto": 0.297,
           "diametroPneu": 0.4,
           "entreEixos": 0.617,
           "faceCentralDoTeto": 0.491,
-          "farois": "nenhum",
+          "farois": "dois-retangulares",
           "fimDaEstufa": -0.031,
           "folgaDoArco": 0.161,
-          "fresta": "nenhuma",
+          "fresta": "vinco",
           "inclinacaoDoParaBrisa": 35,
           "ladosDoArco": 12,
           "ladosDoPneu": 12,
-          "lanternas": "nenhuma",
+          "lanternas": "nos-cantos",
           "largura": 1850,
           "larguraPneu": 0.331,
           "molduraDaJanela": 40,
-          "ombro": "duplo",
+          "ombro": "simples",
           "ombroDoArco": "nenhum",
           "ombroNaFrente": "afinando",
-          "paraChoque": "na-lataria",
+          "paraChoque": "peca",
           "perfilDaTraseira": "tres-volumes",
           "picoDoTeto": 30,
-          "portaMalas": "com-quebra",
+          "portaMalas": "tampa-no-pe",
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60,
-          "teto": "tres-faces",
-          "topoDoParaBrisa": "no-teto",
-          "topoDoVidroTraseiro": "no-teto"
+          "teto": "plano-sem-chanfro",
+          "topoDoParaBrisa": "no-corte-das-portas",
+          "topoDoVidroTraseiro": "no-corte-das-portas"
         },
-        "hash": "sha256:6b026c1548e9584961c325c2b665761c3957bf2b51834afc10ea23ec5703310d",
+        "hash": "sha256:2cc5ee1285000b9d04e461e2bbf2c3dd845ea41b2e6fc6d1821a3d7123c2abfa",
         "medidas": []
       },
       "baixo": {
@@ -150,40 +146,40 @@
           "alturaDaSoleira": 0.726,
           "alturaDoNariz": 0.907,
           "alturaDoOmbro": 0.333,
-          "aro": "liso",
+          "aro": "calota",
           "balancoDianteiro": 0.177,
           "baseDoParaBrisa": 0.138,
-          "cantos": "chanfro-inteiro",
+          "cantos": "reto",
           "comprimento": 4400,
           "comprimentoDoTeto": 0.297,
           "diametroPneu": 0.52,
           "entreEixos": 0.617,
           "faceCentralDoTeto": 0.491,
-          "farois": "nenhum",
+          "farois": "dois-retangulares",
           "fimDaEstufa": -0.031,
           "folgaDoArco": 0.12,
-          "fresta": "nenhuma",
+          "fresta": "vinco",
           "inclinacaoDoParaBrisa": 60,
           "ladosDoArco": 12,
           "ladosDoPneu": 12,
-          "lanternas": "nenhuma",
+          "lanternas": "nos-cantos",
           "largura": 1850,
           "larguraPneu": 0.331,
           "molduraDaJanela": 40,
-          "ombro": "duplo",
+          "ombro": "simples",
           "ombroDoArco": "nenhum",
           "ombroNaFrente": "afinando",
-          "paraChoque": "na-lataria",
+          "paraChoque": "peca",
           "perfilDaTraseira": "tres-volumes",
           "picoDoTeto": 30,
-          "portaMalas": "com-quebra",
+          "portaMalas": "tampa-no-pe",
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60,
-          "teto": "tres-faces",
-          "topoDoParaBrisa": "no-teto",
-          "topoDoVidroTraseiro": "no-teto"
+          "teto": "plano-sem-chanfro",
+          "topoDoParaBrisa": "no-corte-das-portas",
+          "topoDoVidroTraseiro": "no-corte-das-portas"
         },
-        "hash": "sha256:fe779d041039358acfe2fae74a6562d97545ce832cf302dfb61d446bce4fee34",
+        "hash": "sha256:03580fad16907c0762ccbe418680696f8e9cb1fa5c8455379ba546ffe0efc8d7",
         "medidas": []
       },
       "base": {
@@ -197,40 +193,40 @@
           "alturaDaSoleira": 0.726,
           "alturaDoNariz": 0.907,
           "alturaDoOmbro": 0.333,
-          "aro": "liso",
+          "aro": "calota",
           "balancoDianteiro": 0.177,
           "baseDoParaBrisa": 0.138,
-          "cantos": "chanfro-inteiro",
+          "cantos": "reto",
           "comprimento": 4120,
           "comprimentoDoTeto": 0.297,
           "diametroPneu": 0.437,
           "entreEixos": 0.617,
           "faceCentralDoTeto": 0.491,
-          "farois": "nenhum",
+          "farois": "dois-retangulares",
           "fimDaEstufa": -0.031,
           "folgaDoArco": 0.161,
-          "fresta": "nenhuma",
+          "fresta": "vinco",
           "inclinacaoDoParaBrisa": 52,
           "ladosDoArco": 12,
           "ladosDoPneu": 12,
-          "lanternas": "nenhuma",
+          "lanternas": "nos-cantos",
           "largura": 1650,
           "larguraPneu": 0.331,
           "molduraDaJanela": 40,
-          "ombro": "duplo",
+          "ombro": "simples",
           "ombroDoArco": "nenhum",
           "ombroNaFrente": "afinando",
-          "paraChoque": "na-lataria",
+          "paraChoque": "peca",
           "perfilDaTraseira": "tres-volumes",
           "picoDoTeto": 30,
-          "portaMalas": "com-quebra",
+          "portaMalas": "tampa-no-pe",
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60,
-          "teto": "tres-faces",
-          "topoDoParaBrisa": "no-teto",
-          "topoDoVidroTraseiro": "no-teto"
+          "teto": "plano-sem-chanfro",
+          "topoDoParaBrisa": "no-corte-das-portas",
+          "topoDoVidroTraseiro": "no-corte-das-portas"
         },
-        "hash": "sha256:5ac158e578e35f75b606c4ca89e1ebf07a11b6fe65028fd3eaac8ccc70b4c6c9",
+        "hash": "sha256:4ad7d63c6f5640a788c3fab439b429fec56e8c136c579dfe13b335b98f7628c1",
         "medidas": []
       },
       "compacto": {
@@ -244,40 +240,40 @@
           "alturaDaSoleira": 0.726,
           "alturaDoNariz": 0.907,
           "alturaDoOmbro": 0.333,
-          "aro": "liso",
+          "aro": "calota",
           "balancoDianteiro": 0.19,
           "baseDoParaBrisa": 0.138,
-          "cantos": "chanfro-inteiro",
+          "cantos": "reto",
           "comprimento": 3400,
           "comprimentoDoTeto": 0.32,
           "diametroPneu": 0.4,
           "entreEixos": 0.66,
           "faceCentralDoTeto": 0.491,
-          "farois": "nenhum",
+          "farois": "dois-retangulares",
           "fimDaEstufa": -0.031,
           "folgaDoArco": 0.161,
-          "fresta": "nenhuma",
+          "fresta": "vinco",
           "inclinacaoDoParaBrisa": 52,
           "ladosDoArco": 12,
           "ladosDoPneu": 12,
-          "lanternas": "nenhuma",
+          "lanternas": "nos-cantos",
           "largura": 1580,
           "larguraPneu": 0.331,
           "molduraDaJanela": 40,
-          "ombro": "duplo",
+          "ombro": "simples",
           "ombroDoArco": "nenhum",
           "ombroNaFrente": "afinando",
-          "paraChoque": "na-lataria",
+          "paraChoque": "peca",
           "perfilDaTraseira": "tres-volumes",
           "picoDoTeto": 30,
-          "portaMalas": "com-quebra",
+          "portaMalas": "tampa-no-pe",
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60,
-          "teto": "tres-faces",
-          "topoDoParaBrisa": "no-teto",
-          "topoDoVidroTraseiro": "no-teto"
+          "teto": "plano-sem-chanfro",
+          "topoDoParaBrisa": "no-corte-das-portas",
+          "topoDoVidroTraseiro": "no-corte-das-portas"
         },
-        "hash": "sha256:2c6f57621154afef2db5519f48921ddcf0c0abaae59cfc4f070afd4f5066f65f",
+        "hash": "sha256:1236315326fbe90255013d007118d34fafc281b326bac8a86d3ab913df97241e",
         "medidas": []
       },
       "grande": {
@@ -291,40 +287,40 @@
           "alturaDaSoleira": 0.726,
           "alturaDoNariz": 0.907,
           "alturaDoOmbro": 0.333,
-          "aro": "liso",
+          "aro": "calota",
           "balancoDianteiro": 0.18,
           "baseDoParaBrisa": 0.138,
-          "cantos": "chanfro-inteiro",
+          "cantos": "reto",
           "comprimento": 5200,
           "comprimentoDoTeto": 0.28,
           "diametroPneu": 0.437,
           "entreEixos": 0.6,
           "faceCentralDoTeto": 0.491,
-          "farois": "nenhum",
+          "farois": "dois-retangulares",
           "fimDaEstufa": -0.031,
           "folgaDoArco": 0.161,
-          "fresta": "nenhuma",
+          "fresta": "vinco",
           "inclinacaoDoParaBrisa": 52,
           "ladosDoArco": 12,
           "ladosDoPneu": 12,
-          "lanternas": "nenhuma",
+          "lanternas": "nos-cantos",
           "largura": 1950,
           "larguraPneu": 0.331,
           "molduraDaJanela": 40,
-          "ombro": "duplo",
+          "ombro": "simples",
           "ombroDoArco": "nenhum",
           "ombroNaFrente": "afinando",
-          "paraChoque": "na-lataria",
+          "paraChoque": "peca",
           "perfilDaTraseira": "tres-volumes",
           "picoDoTeto": 30,
-          "portaMalas": "com-quebra",
+          "portaMalas": "tampa-no-pe",
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60,
-          "teto": "tres-faces",
-          "topoDoParaBrisa": "no-teto",
-          "topoDoVidroTraseiro": "no-teto"
+          "teto": "plano-sem-chanfro",
+          "topoDoParaBrisa": "no-corte-das-portas",
+          "topoDoVidroTraseiro": "no-corte-das-portas"
         },
-        "hash": "sha256:835e74744fe88b09c5b58b64a5d1d742a3621481c19623ffca1508b63779accb",
+        "hash": "sha256:d57aec34ac8e7c776f9bea13ca46231a6f1dab46cbef9dc976cf315b2ff0c222",
         "medidas": []
       }
     },
@@ -358,10 +354,6 @@
         {
           "ponto": "alto: inclinacaoDoParaBrisa=65",
           "restricao": "teto-antes-do-vidro-traseiro"
-        },
-        {
-          "ponto": "alto: picoDoTeto=5",
-          "restricao": "canto-do-teto-nao-come-o-chanfro"
         },
         {
           "ponto": "baixo: afunilamentoDaEstufa=69",
@@ -436,10 +428,6 @@
           "restricao": "teto-antes-do-vidro-traseiro"
         },
         {
-          "ponto": "base: picoDoTeto=5",
-          "restricao": "canto-do-teto-nao-come-o-chanfro"
-        },
-        {
           "ponto": "compacto: altura=2100",
           "restricao": "arco-traseiro-longe-da-traseira"
         },
@@ -488,10 +476,6 @@
           "restricao": "teto-antes-do-vidro-traseiro"
         },
         {
-          "ponto": "compacto: picoDoTeto=5",
-          "restricao": "canto-do-teto-nao-come-o-chanfro"
-        },
-        {
           "ponto": "grande: afunilamentoDaEstufa=69",
           "restricao": "para-brisa-dentro-da-estufa"
         },
@@ -514,14 +498,32 @@
         {
           "ponto": "grande: fimDaEstufa=0.21",
           "restricao": "teto-antes-do-vidro-traseiro"
-        },
-        {
-          "ponto": "grande: picoDoTeto=5",
-          "restricao": "canto-do-teto-nao-come-o-chanfro"
         }
       ]
     }
   },
   "critico": null,
-  "pessoa": null
+  "pessoa": {
+    "data": "2026-12-22",
+    "aprovou": true,
+    "prancha": "docs/modelar/banco-de-provas/padrao-do-gerador-de-carro-2026-12-22/carro-lowpoly-perfis-prancha.png",
+    "perfis": {
+      "alto": {
+        "hash": "sha256:2cc5ee1285000b9d04e461e2bbf2c3dd845ea41b2e6fc6d1821a3d7123c2abfa"
+      },
+      "baixo": {
+        "hash": "sha256:03580fad16907c0762ccbe418680696f8e9cb1fa5c8455379ba546ffe0efc8d7"
+      },
+      "base": {
+        "hash": "sha256:4ad7d63c6f5640a788c3fab439b429fec56e8c136c579dfe13b335b98f7628c1"
+      },
+      "compacto": {
+        "hash": "sha256:1236315326fbe90255013d007118d34fafc281b326bac8a86d3ab913df97241e"
+      },
+      "grande": {
+        "hash": "sha256:d57aec34ac8e7c776f9bea13ca46231a6f1dab46cbef9dc976cf315b2ff0c222"
+      }
+    },
+    "observacao": "a pessoa viu os cinco tamanhos nas variantes da receita do carro de base, com a mesma geometria dos perfis; sobre o de base: \"sim, aceito a forma do carro de base. Só muda a cor dele para ficar igual a imagem de referencia.\"; sobre o compacto, o grande, o baixo e o alto: \"sim, aceito os quatro tamanhos do carro\" (por: brigsd, 2026-12-22); o aceite vale para o formato geral"
+  }
 }

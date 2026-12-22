@@ -363,6 +363,22 @@
       ]
     },
     {
+      "id": "farol-cabe-na-frente",
+      "quando": {
+        "farois": [
+          "dois-retangulares"
+        ]
+      },
+      "expressao": "0.908219 * balancoDianteiro * comprimento - diametroPneu * altura / 2 * (1 + folgaDoArco) >= 40",
+      "motivo": "o arco da frente chega a menos de 40 mm do nariz, e o farol, que dobra o canto e para a 20 mm do arco, não cabe no flanco; aumente o balanço dianteiro, alongue o carro, diminua o pneu ou a folga do arco, ou use farois 'nenhum'",
+      "ajustar": [
+        "balancoDianteiro",
+        "comprimento",
+        "diametroPneu",
+        "folgaDoArco"
+      ]
+    },
+    {
       "id": "topo-do-arco-abaixo-da-cintura",
       "expressao": "alturaDaCintura * altura - diametroPneu * altura / 2 * (2 + folgaDoArco) >= 60",
       "motivo": "o topo do arco fica a menos de 60 mm da cintura; suba a cintura ou diminua o pneu ou a folga do arco",

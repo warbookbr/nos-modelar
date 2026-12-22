@@ -1,7 +1,7 @@
 /* A família carro-lowpoly chamada por uma receita, como as outras do registro: a composição emite pela operação própria
    `carroLowpoly` a carroceria, as quatro rodas e os seis vidros do mesmo sólido de `solido.js`, as partes `carroceria`, `rodas` e
    `vidros` cobrem todas as faces, cada vidro achado pelo raio que vem de fora, a malha é determinística, cada perfil é chamável, e cada restrição recusa dizendo o valor que serve dos parâmetros que
-   ela nomeia, valor com que o carro então se constrói.
+   ela nomeia (com as opções de antes ditas por nome; as oito partes do padrão, nos cinco perfis), valor com que o carro então se constrói.
  * ---
  * defeito: família do carro fora do registro ou da receita, parte faltando ou trocada entre carroceria, rodas e vidros, perfil que não
  *   se chama, recusa de restrição sem o valor que serve ou com um valor que não serve, restrição que deixa de ser inalcançável, ou
@@ -19,7 +19,7 @@ import { avaliarRestricao } from '../../../src/autoria/familia.js';
 import { hashDe } from '../../../tools/modelar/aprovacao-da-familia.mjs';
 import { medirFaceDegenerada } from '../../../tools/modelar/reguas-de-malha/face-degenerada.mjs';
 import { FAMILIAS, chamar, criarRegistroDeFamilias } from '../index.js';
-import { CARRO_LOWPOLY, CONTRATO_LIDO, carroLowpoly } from './index.js';
+import { CARRO_LOWPOLY, CONTRATO_LIDO, parametrosDoCarro } from './index.js';
 import { OPCOES_DE_ANTES, carroDeAntes, parametrosDeAntes } from './opcoes-de-antes.js';
 
 const registro = criarRegistroDeFamilias();
@@ -72,6 +72,15 @@ describe('a família carro-lowpoly no registro', () => {
     expect(medirFaceDegenerada(neutro).faces.map((f) => f.id)).toEqual([id]);
   });
 
+  it('no padrão, a receita gera as oito partes do carro de base cobrindo todas as faces, nos cinco perfis, sem face sem área', () => {
+    for (const perfil of Object.keys(CONTRATO_LIDO.perfis)) {
+      const neutro = rodar({ perfil });
+      expect(neutro.orfaos ?? [], perfil).toEqual([]);
+      expect([...new Set([...neutro.F.values()].map((f) => f.parte))].sort(), perfil).toEqual(['calotas', 'carroceria', 'farois', 'grade', 'lanternas', 'paraChoques', 'rodas', 'vidros']);
+      expect(medirFaceDegenerada(neutro).faces, perfil).toEqual([]);
+    }
+  });
+
   it('é determinística, cada perfil é chamável pelo nome e muda a malha', () => {
     const base = hashDe(rodarDeAntes());
     expect(hashDe(rodarDeAntes())).toBe(base);
@@ -89,6 +98,7 @@ describe('a recusa de cada restrição diz o valor que serve', () => {
   const VIOLACOES = {
     'arco-traseiro-longe-da-traseira': { comprimento: 3000, entreEixos: 0.7 },
     'arco-dianteiro-longe-da-frente': { balancoDianteiro: 0.12, diametroPneu: 0.55 },
+    'farol-cabe-na-frente': { farois: 'dois-retangulares', altura: 2100, diametroPneu: 0.49, folgaDoArco: 0.25 },
     'topo-do-arco-abaixo-da-cintura': { alturaDaCintura: 0.5, diametroPneu: 0.55 },
     'teto-antes-do-vidro-traseiro': { comprimentoDoTeto: 0.44 },
     'canto-do-teto-nao-come-o-chanfro': { perfil: 'grande', picoDoTeto: 5 },
@@ -175,10 +185,12 @@ describe('a família carro-lowpoly sob ataque (revisão adversarial)', () => {
   it('cada extremo de cada faixa é aceito a partir do padrão ou de algum perfil: a faixa não promete o que nenhuma sonda da aprovação constrói', () => {
     const { parametros, perfis } = CONTRATO_LIDO;
     const bases = [{}, ...Object.keys(perfis).map((perfil) => ({ perfil }))];
-    const aceito = (pedido) => { try { parametrosDeAntes(pedido); return true; } catch { return false; } };
-    const nunca = Object.entries(parametros).filter(([, p]) => p.tipo !== 'escolha').flatMap(([nome, p]) => ['minimo', 'maximo']
-      .filter((extremo) => !bases.some((base) => aceito({ ...base, [nome]: p[extremo] }))).map((extremo) => `${nome}=${p[extremo]}`));
-    expect(nunca).toEqual([]);
+    for (const completar of [parametrosDeAntes, parametrosDoCarro]) {
+      const aceito = (pedido) => { try { completar(pedido); return true; } catch { return false; } };
+      const nunca = Object.entries(parametros).filter(([, p]) => p.tipo !== 'escolha').flatMap(([nome, p]) => ['minimo', 'maximo']
+        .filter((extremo) => !bases.some((base) => aceito({ ...base, [nome]: p[extremo] }))).map((extremo) => `${nome}=${p[extremo]}`));
+      expect(nunca).toEqual([]);
+    }
   });
 
   it('a combinação aceita pelo contrato não deixa o corte do canto do teto levar uma face nomeada da estufa', () => {

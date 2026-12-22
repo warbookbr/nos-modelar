@@ -24,7 +24,7 @@ export function parametrosDoCarro(parametros = {}) {
   return conferirParametros(CONTRATO_LIDO, parametros);
 }
 
-/** O carro low poly pelos parâmetros (o que não vier sai do carro de base). */
+/** O carro low poly pelos parâmetros (o que não vier sai do padrão do contrato, o carro de base). */
 export function carroLowpoly(parametros = {}) {
   return solidoDoCarro(parametrosDoCarro(parametros));
 }

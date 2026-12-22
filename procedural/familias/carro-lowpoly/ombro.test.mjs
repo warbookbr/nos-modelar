@@ -1,6 +1,6 @@
 /* O ombro da cintura do carro low poly, a escolha `ombro` do contrato: os vincos que correm o carro no pé das janelas e nas bordas
-   do capô e do porta-malas, pela seção de frente do corpo de baixo. `duplo` é o carro de base, com três vincos; `simples`, um
-   chanfro só, dois; `reto`, a lateral reta até o pé da estufa, um. Cada opção, no carro de base e nos cinco perfis, sai com o número
+   do capô e do porta-malas, pela seção de frente do corpo de baixo. `duplo` é o carro da prancha, com três vincos; `simples`,
+   o padrão, um chanfro só, dois; `reto`, a lateral reta até o pé da estufa, um. Cada opção, no carro de base e nos cinco perfis, sai com o número
    de vincos dela, medido na malha (as arestas compridas no sentido do comprimento, entre faces que dobram mais de um grau, da quina de
    baixo da lateral à borda lateral do teto, fora do recorte dos vidros), e passa nas guardas da família: carroceria fechada, vidros e
    rodas sem volume comum com ela, nenhuma face estreita fora de trecho declarado e as faces finas do carro de base não acima das 13

@@ -1,6 +1,6 @@
 /* Os cantos da lataria acima do para-choque do carro low poly, a escolha `cantos` do contrato, pedida pela pessoa em 2026-12-21 ao
-   estranhar o encontro do corte do canto com a linha do ombro: `chanfro-inteiro`, o padrão, é o carro de antes, com o corte até o alto;
-   `chanfro-ate-o-ombro` para o corte na linha do ombro; `reto` não corta, e a luz dobra o canto em 90 graus pela lateral; e
+   estranhar o encontro do corte do canto com a linha do ombro: `chanfro-inteiro` é o carro de antes, com o corte até o alto;
+   `chanfro-ate-o-ombro` para o corte na linha do ombro; `reto`, o padrão, não corta, e a luz dobra o canto em 90 graus pela lateral; e
    `chanfro-nas-luzes` corta só a faixa das luzes, até 20 mm acima da mais alta. Cada opção, na peça e nos cinco perfis, passa nas
    guardas da família e da peça (sólidos fechados, sem volume comum, sem degrau, faces finas que não sobem, luzes sobre as folhas, sombra
    contra as folhas da opção), e a forma de cada uma é medida na malha: até onde sobe a face do corte e se o canto acima dela e abaixo

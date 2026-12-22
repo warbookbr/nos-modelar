@@ -1,0 +1,98 @@
+/* O carro com as escolhas do padrão nas sondas da aprovação (o ponto médio, a varredura, os cinco perfis e a escala deles), com os
+   para-choques e os faróis inteiros; `sondas.test.mjs` faz as mesmas com as opções de antes. O retorno do para-choque da frente começava
+   a 20 mm da ponta do ombro do arco: no carro de frente curta ele passava do nariz, e o farol saía do avesso ou o sólido era recusado.
+ * ---
+ * defeito: extremo de faixa que com para-choque, faróis e lanternas não se constrói e não é recusado por restrição, para-choque ou farol
+ *   cortado ou aberto, retorno a menos de 20 mm do arco, e carro que já tinha o flanco do farol e mudou de geometria
+ * escopo: [procedural/familias/carro-lowpoly/contornos.js, procedural/familias/carro-lowpoly/detalhes.js, procedural/familias/carro-lowpoly/familia.json]
+ * camada: lento
+ * teto: 60
+ * origem: o padrão do gerador de carro, em que a aprovação reprovou nove sondas, 2026-12-22
+ * prova: procedural/familias/carro-lowpoly/extremos-do-padrao.test.mjs
+ * --- */
+import { describe, expect, it } from 'vitest';
+import { medicoesDaAprovacao, medirPonto } from '../../../tools/modelar/aprovacao-da-familia.mjs';
+import { ErroChamadaDeFamilia } from '../../../src/autoria/chamar-familia.js';
+import { FOLGA_DO_OMBRO } from './contornos.js';
+import { CARRO_LOWPOLY, CONTRATO_LIDO, carroLowpoly, parametrosDoCarro } from './index.js';
+
+const caixa = (peca, e) => { const xs = peca.vertices.map((v) => v[e]); return [Math.min(...xs), Math.max(...xs)]; };
+/* o que falta em cada farol e no para-choque da frente, contra o traçado deles no esqueleto: na largura, na altura e na dobra do canto */
+function faltas(s) {
+  const { luzes, paraChoques, A } = s.esqueleto;
+  const farol = luzes.frente.pecas.find((q) => q.nome === 'farol');
+  const achados = [];
+  const conferir = (nome, medida, esperada) => { if (medida.some((v, k) => Math.abs(v - esperada[k]) > 0.1)) achados.push(`${nome}: ${medida.map((v) => v.toFixed(1))}, e não ${esperada.map((v) => v.toFixed(1))}`); };
+  for (const [nome, sx] of [['farolEsq', 1], ['farolDir', -1]]) {
+    const peca = s.farois[nome];
+    if (!peca?.fechado) { achados.push(`${nome} aberto ou ausente`); continue; }
+    conferir(`${nome} largura`, caixa(peca, 0), [sx * farol.x[0], sx * farol.dobra.x].sort((a, b) => a - b));
+    conferir(`${nome} altura`, caixa(peca, 1), farol.y);
+    conferir(`${nome} dobra`, caixa(peca, 2), [farol.dobra.z, luzes.frente.zFace]);
+  }
+  for (const [nome, pc] of Object.entries(paraChoques)) {
+    const peca = Object.entries(s.paraChoques).find(([k]) => k.toLowerCase().endsWith(nome))?.[1];
+    if (!peca?.fechado) { achados.push(`para-choque ${nome} aberto ou ausente`); continue; }
+    conferir(`para-choque ${nome} comprimento`, caixa(peca, 2), [pc.zDe, pc.zAte].sort((a, b) => a - b));
+    conferir(`para-choque ${nome} altura`, caixa(peca, 1), [pc.yDe, pc.yAte]);
+  }
+  if (paraChoques.dianteiro.zDe < A.zD + A.raioDoArco + FOLGA_DO_OMBRO - 1e-6) achados.push('o retorno entra na folga do arco');
+  if (luzes.frente.zFace - farol.dobra.z < 10) achados.push('o farol não tem dobra no canto');
+  return achados;
+}
+
+describe('os extremos das faixas com o padrão', () => {
+  it('cada sonda da aprovação se constrói com para-choques e faróis inteiros, ou é recusada por restrição', () => {
+    const vistas = new Set();
+    const achados = [];
+    let construidas = 0;
+    for (const { parametros, rotulo } of medicoesDaAprovacao(CONTRATO_LIDO)) {
+      const chave = JSON.stringify(Object.entries(parametros).sort());
+      if (vistas.has(chave) || parametros.farois === 'nenhum' || parametros.paraChoque === 'na-lataria') continue;
+      vistas.add(chave);
+      let s;
+      try { s = carroLowpoly(parametros); } catch (e) { expect(e, rotulo).toBeInstanceOf(ErroChamadaDeFamilia); continue; }
+      construidas += 1;
+      if (!s.carroceria.fechado) achados.push(`${rotulo}: carroceria aberta`);
+      for (const falta of faltas(s)) achados.push(`${rotulo}: ${falta}`);
+    }
+    expect(achados).toEqual([]);
+    expect(construidas).toBeGreaterThan(200);
+    /* defeito plantado: o farol só com a parede do canto, de 10 mm, que o farol do avesso deixava, e o para-choque pela metade */
+    const s = carroLowpoly();
+    const parede = { ...s.farois.farolEsq, vertices: s.farois.farolEsq.vertices.map(([x, y, z]) => [Math.max(x, s.esqueleto.A.meiaLargura - 10), y, z]) };
+    expect(faltas({ ...s, farois: { ...s.farois, farolEsq: parede } })).toHaveLength(1);
+    const meio = (peca) => ({ ...peca, vertices: peca.vertices.map(([x, y, z]) => [x, y, z / 2]) });
+    expect(faltas({ ...s, paraChoques: Object.fromEntries(Object.entries(s.paraChoques).map(([n, p]) => [n, meio(p)])) })).toHaveLength(2);
+  });
+
+  it('a receita das chamadas que reprovavam sai sem órfão e com toda face numa parte', () => {
+    for (const pedido of [{ altura: 2100 }, { balancoDianteiro: 0.12 }, { comprimento: 2490 }, { perfil: 'alto', alturaDoOmbro: 1 }, { perfil: 'alto', balancoDianteiro: 0.12 }, { perfil: 'compacto', alturaDoOmbro: 1 }]) {
+      expect(medirPonto(CARRO_LOWPOLY, parametrosDoCarro(pedido), 'extremo', { montagem: 'nenhuma' }), JSON.stringify(pedido)).toMatchObject({ estado: 'ok', problemas: [] });
+    }
+  });
+
+  it('o carro que já tinha 60 mm de flanco do retorno ao nariz fica com a geometria de antes da correção', () => {
+    /* o hash de cada um gravado antes da correção; o flanco tinha 63,8, 77,0, 90,3 e 101,0 mm */
+    for (const [pedido, hash] of [
+      [{ afunilamentoDaEstufa: 166.428, altura: 1152.746, afunilamentoDaTraseira: 0.085, picoDoTeto: 13.851, balancoDianteiro: 0.1201, diametroPneu: 0.46, folgaDoArco: 0.175 }, 'a115ba223447d869a40766d8396d4f6133a16460c8c8c8612a8eedd8904d0433'],
+      [{ molduraDaJanela: 31.16, alturaDaCauda: 0.976, alturaDaCintura: 0.553, balancoDianteiro: 0.1344, diametroPneu: 0.45, folgaDoArco: 0.177 }, '329f3d48472085875d0a17017d92d3dd4527e4af2b015891c8e38d38a829e241'],
+      [{ perfil: 'baixo', diametroPneu: 0.497, folgaDoArco: 0.22, faceCentralDoTeto: 0.762, salienciaDoOmbro: 44.61, alturaDaCauda: 0.946, fimDaEstufa: -0.168, balancoDianteiro: 0.1214 }, '99784e6d816e74794bbf453ed60594aa0a3a83d6c955aa050f31b32a9f58946b'],
+      [{ altura: 1450, balancoDianteiro: 0.131, comprimento: 4811.215, comprimentoDoTeto: 0.32, diametroPneu: 0.49, entreEixos: 0.66, largura: 2042.016, baseDoParaBrisa: 0.18, folgaDoArco: 0.098 }, 'c7ea37c215cf4f782f95b1cf68b46fe832a5c900c5c6992a187c67915844e293'],
+    ]) expect(medirPonto(CARRO_LOWPOLY, parametrosDoCarro(pedido), 'antes', { montagem: 'nenhuma' }).hash, JSON.stringify(pedido)).toBe(`sha256:${hash}`);
+  });
+
+  it('onde os 60 mm do nariz e os 20 do arco não cabem juntos, o do arco vence, e sem lugar para o farol a chamada é recusada', () => {
+    const s = carroLowpoly({ comprimento: 2490 });
+    const { A, paraChoques, luzes } = s.esqueleto;
+    expect(paraChoques.dianteiro.zDe).toBeCloseTo(A.zD + A.raioDoArco + FOLGA_DO_OMBRO, 6);
+    expect(luzes.frente.zFace - paraChoques.dianteiro.zDe).toBeLessThan(60);
+    const semLugar = { altura: 2100, diametroPneu: 0.49, folgaDoArco: 0.25 };
+    let erro;
+    try { carroLowpoly(semLugar); } catch (e) { erro = e; }
+    expect(erro).toBeInstanceOf(ErroChamadaDeFamilia);
+    expect(erro.restricao).toBe('farol-cabe-na-frente');
+    /* sem os faróis, o mesmo carro se constrói, com o para-choque a 20 mm do arco */
+    expect(medirPonto(CARRO_LOWPOLY, parametrosDoCarro({ ...semLugar, farois: 'nenhum' }), 'sem faróis', { montagem: 'nenhuma' })).toMatchObject({ estado: 'ok', problemas: [] });
+  });
+});

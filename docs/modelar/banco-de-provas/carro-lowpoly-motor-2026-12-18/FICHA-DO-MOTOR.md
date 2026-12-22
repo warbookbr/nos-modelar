@@ -44,6 +44,8 @@ Derivados, nunca digitados: o balanço traseiro, a bitola, o raio do arco, a inc
 
 Cada eixo tem até quatro opções, e o carro de base é a primeira.
 
+Em 2026-12-22 o padrão das escolhas da família passou ao do carro de base que a pessoa aceitou (a `TABELA` da receita dele), e não mais à primeira opção de cada uma; as faixas e os padrões numéricos acima não mudaram ([tentativas](../padrao-do-gerador-de-carro-2026-12-22/TENTATIVAS.md)).
+
 | Eixo | Opções | Quem decide |
 | --- | --- | --- |
 | ombroDoArco | nenhum, lábio, bolha, caixa | a pessoa, por folha lado a lado |

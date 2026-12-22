@@ -3,12 +3,13 @@
 
    Os 27 parâmetros numéricos e as faixas são os da ficha do motor
    (docs/modelar/banco-de-provas/carro-lowpoly-motor-2026-12-18/FICHA-DO-MOTOR.md), com o padrão e o ponto médio no carro de
-   base aprovado. As duas escolhas deste plano, o ombro do arco e o perfil da traseira, listam só as opções que já têm forma
+   base aprovado. O padrão das escolhas é, desde 2026-12-22, o do carro de base que a pessoa aceitou (a `TABELA` da receita dele), de
+   modo que a chamada só com o perfil dá o carro que ela viu; as opções que eram o padrão antes seguem por nome. As duas escolhas deste plano, o ombro do arco e o perfil da traseira, listam só as opções que já têm forma
    construída ('nenhum' e 'tres-volumes'); cada opção da ficha entra no contrato quando tiver forma, e as duas restrições que só
    valem para a forma atual (`pneu-dentro-da-lataria` e `vidro-traseiro-antes-da-cauda`) voltam a ter `quando` nesse dia. A terceira escolha, `ombro`, é o ombro da cintura na seção de
-   frente (os vincos no pé das janelas e nas bordas do capô e do porta-malas), com três formas construídas ('duplo', o carro de
-   base, 'simples' e 'reto'), pedida pela pessoa em 2026-12-20 para escolher olhando as três. `teto` e `portaMalas` (a tampa com a
-   quebra, sem ela ou no pé da estufa, da rodada 4 do carro de base) são escolhas do mesmo modo, com o padrão no carro de hoje, e
+   frente (os vincos no pé das janelas e nas bordas do capô e do porta-malas), com três formas construídas ('duplo', o da
+   prancha, 'simples' e 'reto'), pedida pela pessoa em 2026-12-20 para escolher olhando as três. `teto` e `portaMalas` (a tampa com a
+   quebra, sem ela ou no pé da estufa, da rodada 4 do carro de base) são escolhas do mesmo modo, e
    `topoDoParaBrisa` e `topoDoVidroTraseiro` (o alto do vidro no teto, na altura do alto das janelas laterais, pedido pela pessoa em
    2026-12-20, ou na do corte das portas, em 2026-12-21) também. As
    restrições são as de construção que a revisão do motor lista

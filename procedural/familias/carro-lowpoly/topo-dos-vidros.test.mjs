@@ -1,10 +1,10 @@
 /* O alto do para-brisa e o do vidro traseiro do carro low poly, as escolhas `topoDoParaBrisa` e `topoDoVidroTraseiro` do contrato, pedidas
-   pela pessoa em 2026-12-20 ("desce o alto do parabrisa, cria tipo uma soleira, digo, aumenta a lataria"): `no-teto`, o padrão, é o carro
-   de hoje; `nas-janelas` põe a borda de cima do vidro, na face de fora, na altura do alto das janelas laterais, e a lataria entre ela e o
+   pela pessoa em 2026-12-20 ("desce o alto do parabrisa, cria tipo uma soleira, digo, aumenta a lataria"): `no-teto` é o carro
+   da prancha; `nas-janelas` põe a borda de cima do vidro, na face de fora, na altura do alto das janelas laterais, e a lataria entre ela e o
    teto fica mais larga, com a moldura dos lados e do pé como estava. Cada opção, no carro de base e nos cinco perfis, nos três tetos, passa
    nas guardas da família, e a peça com o para-brisa nas janelas não sobe as faces finas; a lataria é medida na malha, lado a lado; as
    folhas frontal, traseira e superior desenham cada opção sem alerta nem colisão, com o vidro da família sobre o da folha, e a folha do
-   no-teto reprova o vidro do nas-janelas. Em 2026-12-21 a pessoa pediu o `no-corte-das-portas`: a borda de cima do vidro na altura do alto
+   no-teto reprova o vidro do nas-janelas. Em 2026-12-21 a pessoa pediu o `no-corte-das-portas`, o padrão desde 2026-12-22: a borda de cima do vidro na altura do alto
    das portas (o corte delas), uma moldura acima do alto das janelas, com as mesmas guardas; a folha do nas-janelas reprova o vidro dele.
  * ---
  * defeito: o vidro nas janelas ou no corte das portas que fica em outra altura, que muda a moldura dos lados ou do pé, que abre a carroceria, põe vidro ou roda

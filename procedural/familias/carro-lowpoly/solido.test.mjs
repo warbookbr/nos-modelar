@@ -1,4 +1,4 @@
-/* O sólido do carro de base da família carro-lowpoly, em camadas pelo ajudante `solidoPelasVistas`: o contrato tem os
+/* O sólido do carro da prancha pela família carro-lowpoly, com as opções de antes ditas por nome, em camadas pelo ajudante `solidoPelasVistas`: o contrato tem os
    parâmetros e as faixas da ficha do motor, cada extremo da faixa e cada opção constrói um sólido fechado ou é recusado com
    mensagem, a união das camadas fica fechada, a sombra da carroceria fica no gate da ficha contra as três folhas da prancha
    aprovada, as linhas de dentro do teto e dos chanfros do teto ficam no gate contra as faces de mesmo nome (a estufa cortada

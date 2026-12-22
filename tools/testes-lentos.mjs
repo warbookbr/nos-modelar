@@ -145,6 +145,8 @@ export const TESTES_LENTOS = [
   'procedural/familias/superficie-aerodinamica/superficie-aerodinamica.test.js',
   /* 2026-12-19: as 326 sondas dos cinco perfis do carro low poly, com a união e a conferência de cada sólido; 15,8 s na bateria local */
   'procedural/familias/carro-lowpoly/sondas.test.mjs',
+  /* 2026-12-22: as mesmas sondas com as escolhas do padrão, com para-choques, faróis e lanternas; 32 s sozinho */
+  'procedural/familias/carro-lowpoly/extremos-do-padrao.test.mjs',
   /* 2026-12-20: o sólido do carro low poly com as escolhas de ombro, teto e porta-malas; 11,4 s na bateria local, perto do teto dos rápidos */
   'procedural/familias/carro-lowpoly/solido.test.mjs',
   /* 2026-12-20: o alto dos vidros e o porta-malas do carro low poly em todos os perfis e tetos; 10,9 a 12,5 s e 10 s na bateria local */
