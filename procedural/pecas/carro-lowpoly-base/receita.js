@@ -49,24 +49,25 @@ export function derivar(t = TABELA) {
   return chamar(familias().obter('carro-lowpoly'), 'carro', t);
 }
 
+/* As cores da imagem de referência, pedidas pela pessoa ao aceitar a forma: "Só muda a cor dele para ficar igual a imagem de
+   referencia." (por: brigsd, 2026-12-22). Cada cor foi acertada para que o carro na bancada mostre a cor medida em `lateral.jpg` e
+   `tres-quartos.jpg`; por isso o código daqui é mais escuro que o da imagem, que a luz da bancada clareia. A calota é fosca, como na
+   referência, e a grade tem o cinza dela, mais claro que o bolsão da roda. */
 export const MATERIAIS = {
-  lataria: { tipo: 'liso', cor: '#c8473a' },
-  pneu: { tipo: 'liso', cor: '#26272b' },
+  lataria: { tipo: 'liso', cor: '#8c423f' },
+  pneu: { tipo: 'liso', cor: '#37383a' },
   bolsao: { tipo: 'liso', cor: '#141416' },
-  vidro: { tipo: 'liso', cor: '#c3dcef' },
-  /* o cinza escuro dos para-choques, o mesmo de outras receitas do acervo (#4a4d52) */
-  paraChoque: { tipo: 'liso', cor: '#4a4d52' },
-  /* as luzes e o aro, com material e cor que já existem no acervo, sem material novo: o amarelo dos faróis (#f2c12e, o de carro-suv e de
-     carro-sedan-compacto), o vermelho escuro da lanterna do furgao-realista (#9a1f1f, sem a lente de prismas dele), mais escuro que a
-     lataria vermelha (#c8473a), e o metal escovado do aro do carro-esportivo-hatch (#82879d). A grade é o escuro do bolsão. */
-  farol: { tipo: 'liso', cor: '#f2c12e' },
-  lanterna: { tipo: 'liso', cor: '#9a1f1f' },
-  aro: { tipo: 'metal', cor: '#82879d', acabamento: 'escovado' },
+  vidro: { tipo: 'liso', cor: '#1c1c1c' },
+  paraChoque: { tipo: 'liso', cor: '#404041' },
+  farol: { tipo: 'liso', cor: '#bbb778' },
+  grade: { tipo: 'liso', cor: '#363636' },
+  lanterna: { tipo: 'liso', cor: '#9f2c22' },
+  aro: { tipo: 'liso', cor: '#808183' },
 };
 
 /* Parte sem material é erro. O sulco do vinco é da carroceria e fica na lataria, sem cor própria. A parte `frestas` só existe com a
    fresta por linha, que o carro de base não usa e o grupo `frestas` mostra, e é o escuro do bolsão. */
-export const MATERIAL_DA_PARTE = { carroceria: 'lataria', rodas: 'pneu', vidros: 'vidro', paraChoques: 'paraChoque', frestas: 'bolsao', farois: 'farol', grade: 'bolsao', lanternas: 'lanterna', calotas: 'aro' };
+export const MATERIAL_DA_PARTE = { carroceria: 'lataria', rodas: 'pneu', vidros: 'vidro', paraChoques: 'paraChoque', frestas: 'bolsao', farois: 'farol', grade: 'grade', lanternas: 'lanterna', calotas: 'aro' };
 
 /* O bolsão de cada roda (o teto, a parede do fundo e o fundo da caixa de roda, que a família seleciona por `bolsoesDaCarroceria`) sai
    da lataria e vai a um escuro próprio, mais escuro que o pneu (#141416, o mesmo de outras receitas do acervo): de lado, a parede do

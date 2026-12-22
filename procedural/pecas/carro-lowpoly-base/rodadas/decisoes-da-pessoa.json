@@ -1,0 +1,13 @@
+{
+  "formato": "mecanifica.decisoes-da-pessoa",
+  "versao": 2,
+  "peca": "carro-lowpoly-base",
+  "decisoes": [
+    {
+      "rodada": 8,
+      "decisao": "brigsd, 2026-12-22: \"sim, aceito a forma do carro de base. Só muda a cor dele para ficar igual a imagem de referencia.\"",
+      "efeito": "aceita",
+      "gravadaEm": "2026-12-22T18:01:49.252Z"
+    }
+  ]
+}

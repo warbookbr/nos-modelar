@@ -59,7 +59,7 @@ Passos da receita: 62. Operações por parte, lidas do grafo dos passos (uma ope
 | 5 | 2026-12-20 | passou | 718 | 0.11 (cache: recomeçou do passo 0 de 30) | 8 | 1 | sem decisão gravada |
 | 6 | 2026-12-20 | passou | 1158 | 0.09 (cache: recomeçou do passo 0 de 36) | 8 | 2 | sem decisão gravada |
 | 7 | 2026-12-21 | passou | 1666 | 0.1 (cache: recomeçou do passo 62 de 62) | 9 | 1 | sem decisão gravada |
-| 8 | 2026-12-21 | passou | 1666 | 0.07 (cache: recomeçou do passo 0 de 62) | 9 | 0 | sem decisão gravada |
+| 8 | 2026-12-21 | passou | 1666 | 0.07 (cache: recomeçou do passo 0 de 62) | 9 | 0 | aceita: brigsd, 2026-12-22: "sim, aceito a forma do carro de base. Só muda a cor dele para ficar igual a imagem de referencia." |
 
 Faces é o total de faces da malha. Segundos da guarda é o tempo da guarda do acervo na rodada, a primeira execução da receita na medição, e não o custo da receita: depende do cache por passo, que o registro mostra quando o gravou (recomeçou do passo n de total: com n acima de zero o cache estava quente e o tempo é só dos passos que mudaram; zero, a receita executou inteira); a rodada sem a nota do cache não diz o estado dele, e as rodadas sem o número são anteriores à gravação e não foram reescritas.
 
@@ -79,8 +79,6 @@ Defeitos da rodada 8, a última com veredito:
 - nenhum
 
 Observação do crítico: Silhueta casa com a prancha nas tres vistas dentro de ~30-50 mm; sulcos e retornos abaixo de 10 mm nao se conferem nestas imagens e ficam sem julgamento.
-
-A pasta não tem `decisoes-da-pessoa.json`: o julgamento da pessoa sobre as rodadas anteriores não está gravado como decisão.
 
 ### Escolhas de técnica, à mão
 
