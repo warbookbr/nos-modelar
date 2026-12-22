@@ -7,7 +7,7 @@ import { spawnSync } from 'node:child_process';
 import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, relative, resolve } from 'node:path';
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it, onTestFinished } from 'vitest';
 import { aceitesVigentes } from '../../src/autoria/etapas-pela-impressao.js';
 import { lerPergunta } from '../../src/autoria/perguntas-do-critico.js';
 import {
@@ -19,7 +19,7 @@ import {
   ARQUIVO_DOS_DADOS_DO_PEDIDO, afirmacoesDaForma, gravarPedidos, notaPelaRegra, pesosDasPerguntas, refazerPedidos, semMedidas,
   FOLGA_DE_CONTATO_MM, SEM_PARTE, cortesDosEncaixes, ehImpressaoDasPartes, encaixesDoPadrao, impressaoDasPartes, impressaoDasPartesDaReceita, partesCitadasNosDefeitos, partesQueDiferem, registroDaRodada,
   EMPATE_DA_AREA_MONTADA, MONTADAS_DO_PADRAO, PACOTE_COMPLETO, PACOTE_PADRAO, VISTAS_DE_SUPERFICIE_NO_PADRAO, comandoDoCompleto, descricaoDoPacotePadrao, imagensCitadas, impressoesDasPartes, montadasDoPadrao,
-  partesComVistaIsolada, ultimaRodadaJulgada,
+  lerCritica, partesComVistaIsolada, secoesDoPedido, ultimaRodadaJulgada,
   FOLGA_DO_ENQUADRAMENTO, PASTA_DO_ANTES_E_DEPOIS, RESOLUCAO_POR_TIPO, antesEDepois, apagarPacotesAntigos, imagensDoPacote, pacotesDaPeca, pastasDoAntesEDepois, relatorioDoAntesEDepois, resolucaoDoPng, tipoDaCaptura,
 } from './vistas-para-critica.mjs';
 import { extrairVeredito } from '../../src/autoria/calibracao-do-critico.js';
@@ -373,14 +373,19 @@ describe('o pacote padrão: o conjunto de umas dez imagens e as partes que difer
     const base = { malhas: { a: '1', b: '2', c: '3', e: '5', f: '6' }, promessas: { a: 'p', b: 'tubo', c: 'p', d: 'p', e: 'p', f: 'p' } };
     const atual = { malhas: { a: '1', b: '2', c: '3x', d: '4', f: '6' }, promessas: { a: 'p', b: 'tubo com rebaixo', c: 'p', d: 'p', e: 'p', f: 'p' } };
     expect(partesComVistaIsolada(['a', 'b', 'c', 'd', 'e', 'f'], atual, base)).toEqual({
-      comVista: [{ nome: 'b', porque: 'promessa' }, { nome: 'c', porque: 'malha' }, { nome: 'd', porque: 'nova' }, { nome: 'e', porque: 'ausente' }],
-      semVista: ['a', 'f'],
+      comVista: [{ nome: 'a', porque: 'companhia' }, { nome: 'b', porque: 'promessa' }, { nome: 'c', porque: 'malha' }, { nome: 'd', porque: 'nova' }, { nome: 'e', porque: 'ausente' }, { nome: 'f', porque: 'companhia' }],
+      semVista: [],
     });
     /* a parte que o veredito da rodada cita num defeito entra mesmo igual, e a que já entra pela malha fica com o motivo da malha */
     expect(partesComVistaIsolada(['a', 'b', 'c', 'd', 'e', 'f'], atual, base, { citadas: ['f', 'c'] })).toEqual({
-      comVista: [{ nome: 'b', porque: 'promessa' }, { nome: 'c', porque: 'malha' }, { nome: 'd', porque: 'nova' }, { nome: 'e', porque: 'ausente' }, { nome: 'f', porque: 'defeito' }],
-      semVista: ['a'],
+      comVista: [{ nome: 'a', porque: 'companhia' }, { nome: 'b', porque: 'promessa' }, { nome: 'c', porque: 'malha' }, { nome: 'd', porque: 'nova' }, { nome: 'e', porque: 'ausente' }, { nome: 'f', porque: 'defeito' }],
+      semVista: [],
     });
+    /* a companhia: a seguinte que ficou igual, uma por parte e no máximo duas, na ordem do plano e sem repetir */
+    const seis = ['a', 'b', 'c', 'd', 'e', 'f'];
+    const iguais = { malhas: Object.fromEntries(seis.map((p) => [p, '1'])), promessas: {} };
+    const mudou = (...quais) => partesComVistaIsolada(seis, { ...iguais, malhas: { ...iguais.malhas, ...Object.fromEntries(quais.map((p) => [p, '2'])) } }, iguais).comVista.map((p) => p.nome).join('');
+    expect([mudou('b'), mudou('f'), mudou('a', 'b'), mudou('a', 'c', 'e')]).toEqual(['bc', 'af', 'abcd', 'abcde']);
     /* o defeito que cita um nome fora do plano não diz qual parte ver: todas entram */
     expect(partesComVistaIsolada(['a', 'b'], atual, base, { citadas: ['janela 1D'] })).toEqual({ comVista: [{ nome: 'a', porque: 'defeito-sem-parte' }, { nome: 'b', porque: 'defeito-sem-parte' }], semVista: [] });
     expect(partesComVistaIsolada(['a', 'b'], atual, null, { citadas: ['a'] })).toEqual({ comVista: [{ nome: 'a', porque: 'sem-base' }, { nome: 'b', porque: 'sem-base' }], semVista: [] });
@@ -527,7 +532,7 @@ describe('o pacote padrão: o conjunto de umas dez imagens e as partes que difer
     const resultado = await pacoteDoCritico(PECA, {
       saida: pasta, pastaDasCapturas: base, ...(completo === undefined ? {} : { completo }),
       dependencias: {
-        medirReceita: medirPassa, olharBancada: bancada.fazer, rodadasAnteriores: () => [],
+        medirReceita: medirPassa, olharBancada: bancada.fazer,
         sobreposicaoDeCortes: async () => ({ arquivos: [], paineis: [], notas: [] }),
         ultimaRodadaJulgada: () => null,
         ...dependencias,
@@ -580,28 +585,26 @@ describe('o pacote padrão: o conjunto de umas dez imagens e as partes que difer
     expect(relatorio).toMatch(/ {2}TEMPO: \d+,\d s \(medição \d+,\d s, comparação das partes \d+,\d s, capturas da bancada \d+,\d s\)/);
   }, 60_000);
 
-  it('com rodada julgada, só a parte de malha diferente da impressão gravada leva vista isolada; o relatório e o pacote.json dizem por quê, e o pedido não', async () => {
+  it('com rodada julgada, a parte de malha diferente da impressão gravada leva vista isolada, com uma que ficou igual por companhia; o relatório e o pacote.json dizem por quê, e o pedido não', async () => {
     const base = comBase(await impressaoDe({ bloco: [70, 0], viga: [30, 6] }));
     const { resultado, capturas, pedido, manifesto, pasta } = await montar({ dependencias: base.dependencias });
     expect(base.pedidos).toEqual([['malha'], ['julgada', 'rodadas'], ['registro', 2]]);
-    expect(capturas).toEqual(['conjunto', 'traseira', 'esquerda', 'isometrica arame', 'traseira raio-x', 'viga']);
+    expect(capturas).toEqual(['conjunto', 'traseira', 'esquerda', 'isometrica arame', 'traseira raio-x', 'bloco', 'viga']);
     expect(resultado.baseDasPartes).toBe(2);
-    expect(resultado.partesComVista).toEqual([{ nome: 'viga', porque: 'malha' }]);
-    expect(resultado.partesSemVista).toEqual(['bloco']);
+    expect(resultado.partesComVista).toEqual([{ nome: 'bloco', porque: 'companhia' }, { nome: 'viga', porque: 'malha' }]);
+    expect(resultado.partesSemVista).toEqual([]);
     expect(resultado.avisos.join('\n')).not.toContain('todas as partes levam vista isolada');
-    expect(pedido).toContain('- a vista isolada da parte `viga`\n');
-    expect(pedido).toContain('- a vista isolada da parte `bloco`, que aparece nas vistas da peça inteira\n');
+    expect(pedido).toContain('- a vista isolada de todas as partes (2)\n');
     expect(pedido).toContain('### viga');
-    expect(pedido).not.toContain('### bloco');
+    expect(pedido).toContain('### bloco');
     /* o pedido não cita a rodada nem conta a história: isso fica no relatório de quem conduz e no pacote.json */
     expect(pedido.slice(pedido.indexOf('Este pedido traz'), pedido.indexOf('## Objeto'))).not.toMatch(HISTORIA);
     expect(pedido.slice(pedido.indexOf('## Partes'), pedido.indexOf('### viga')).split('\n').slice(0, 3).join('\n')).not.toMatch(HISTORIA);
-    expect(manifesto.pacote).toEqual({ tipo: PACOTE_PADRAO, partes: { comVista: [{ nome: 'viga', porque: 'malha' }], semVista: ['bloco'], comparadasComARodada: 2 } });
+    expect(manifesto.pacote).toEqual({ tipo: PACOTE_PADRAO, partes: { comVista: [{ nome: 'bloco', porque: 'companhia' }, { nome: 'viga', porque: 'malha' }], semVista: [], comparadasComARodada: 2 } });
     expect(manifesto.impressaoDasPartes).toEqual(await impressaoDe({ bloco: [1, 0], viga: [10, 5] }));
     const relatorio = imprimir(resultado);
-    expect(relatorio).toContain('  comparadas com a impressão das partes gravada na rodada 2, a última julgada pelo crítico: 1 de 2 partes levam vista isolada.');
-    expect(relatorio).toContain('  com vista isolada: viga (a malha difere da gravada na rodada)');
-    expect(relatorio).toContain('  sem vista isolada, com a malha e a promessa iguais às da rodada 2 e sem defeito apontado nela: bloco');
+    expect(relatorio).toContain('  comparadas com a impressão das partes gravada na rodada 2, a última julgada pelo crítico: 2 de 2 partes levam vista isolada.');
+    expect(relatorio).toContain('  com vista isolada: bloco (igual à da rodada, para o pedido não dizer onde houve correção), viga (a malha difere da gravada na rodada)');
     /* a pergunta fechada da parte sem vista continua, e os dados gravados refazem o mesmo pedido */
     expect(JSON.parse(readFileSync(join(pasta, ARQUIVO_DAS_PERGUNTAS_FECHADAS), 'utf8')).perguntas.map((q) => q.origem)).toContain('parte:bloco');
     refazerPedidos(pasta);
@@ -620,14 +623,14 @@ describe('o pacote padrão: o conjunto de umas dez imagens e as partes que difer
     const igual = await impressaoDe({ bloco: [70, 0], viga: [30, 5] });
     const defeitos = [{ parte: 'bloco', tipo: 'superficie', onde: 'o topo', sentido: 'segmentado', evidencia: 'a luz rasante mostra degraus' }, { parte: 'bloco', tipo: 'posicao' }];
     const { capturas, pedido, resultado, manifesto } = await montar({ dependencias: comBase(igual, undefined, { defeitos }).dependencias });
-    expect(capturas).toEqual(['conjunto', 'traseira', 'esquerda', 'isometrica arame', 'traseira raio-x', 'bloco']);
-    expect(resultado.partesComVista).toEqual([{ nome: 'bloco', porque: 'defeito' }]);
-    expect(resultado.partesSemVista).toEqual(['viga']);
-    expect(manifesto.pacote.partes.comVista).toEqual([{ nome: 'bloco', porque: 'defeito' }]);
+    expect(capturas).toEqual(['conjunto', 'traseira', 'esquerda', 'isometrica arame', 'traseira raio-x', 'bloco', 'viga']);
+    expect(resultado.partesComVista).toEqual([{ nome: 'bloco', porque: 'defeito' }, { nome: 'viga', porque: 'companhia' }]);
+    expect(resultado.partesSemVista).toEqual([]);
+    expect(manifesto.pacote.partes.comVista).toEqual([{ nome: 'bloco', porque: 'defeito' }, { nome: 'viga', porque: 'companhia' }]);
     expect(pedido).toContain('### bloco');
-    expect(pedido).toContain('- a vista isolada da parte `bloco`\n');
+    expect(pedido).toContain('- a vista isolada de todas as partes (2)\n');
     expect(pedido.slice(pedido.indexOf('Este pedido traz'), pedido.indexOf('## Objeto'))).not.toMatch(/defeito apontado|citad/);
-    expect(imprimir(resultado)).toContain('  com vista isolada: bloco (o veredito da rodada a cita num defeito)');
+    expect(imprimir(resultado)).toContain('  com vista isolada: bloco (o veredito da rodada a cita num defeito), viga (igual à da rodada');
   }, 60_000);
 
   it('com a rodada julgada que não gravou a impressão das partes, ou sem a impressão de agora, todas as partes entram e o aviso diz por quê', async () => {
@@ -678,12 +681,12 @@ describe('o pacote padrão: o conjunto de umas dez imagens e as partes que difer
       const bancada = bancadaFalsa(base, peca);
       const resultado = await pacoteDoCritico(peca, {
         saida: join(base, 'rodada'), pastaDasCapturas: base,
-        dependencias: { medirReceita: medirPassa, olharBancada: bancada.fazer, rodadasAnteriores: () => [], sobreposicaoDeCortes: async () => ({ arquivos: [], paineis: [], notas: [] }) },
+        dependencias: { medirReceita: medirPassa, olharBancada: bancada.fazer, sobreposicaoDeCortes: async () => ({ arquivos: [], paineis: [], notas: [] }) },
       });
       expect(resultado.baseDasPartes).toBe(2);
-      expect(resultado.partesComVista).toEqual([{ nome: 'viga', porque: 'malha' }]);
-      expect(resultado.partesSemVista).toEqual(['bloco']);
-      expect(bancada.chamadas.map((c) => c.selecionadas).filter(Boolean)).toEqual(['viga']);
+      expect(resultado.partesComVista).toEqual([{ nome: 'bloco', porque: 'companhia' }, { nome: 'viga', porque: 'malha' }]);
+      expect(resultado.partesSemVista).toEqual([]);
+      expect(bancada.chamadas.map((c) => c.selecionadas).filter(Boolean)).toEqual(['bloco', 'viga']);
       expect(partesQueDiferem(resultado.impressaoDasPartes, julgada)).toEqual(['viga']);
     } finally {
       rmSync(raiz, { recursive: true, force: true });
@@ -906,7 +909,7 @@ describe('o pacote de uma peça que é instância de uma montagem', () => {
           writeFileSync(arquivo, 'corte');
           return { cortes: [{ arquivo, vizinha: 'fuselagem', origens: ['posição motorNaFuselagem'], folgaMm: 0.5, folgaNoCorteMm: 0.5, cruzam: false, plano: 'x = 1,0 mm, visto de +x (direita da imagem -z, cima +y)', declarado: false }], aviso: null };
         },
-        rodadasAnteriores: () => [],
+       
         visibilidadeDoFoco: async () => visibilidade,
       },
     });
@@ -1098,54 +1101,55 @@ describe('a referência que vale para cada vista do modelo', () => {
   });
 });
 
-/* ---------- os pontos que rodadas anteriores já atribuíram ---------- */
+/* ---------- o pedido é a ficha do crítico, e não traz a história da peça ---------- */
 
-describe('os pontos já atribuídos em rodadas anteriores', () => {
-  const RODADAS = [
-    { numero: 2, atrito: [
-      'rodada 2, cubo liso sem porca: atribuido ao plano; o PLANO promete flange e tampa',
-      'o relato do modelador desta rodada veio em prosa, e a rodada foi montada a mao',
-    ] },
-    { numero: 1, atrito: [
-      'rodada 1, assento curto e deslocado: a junta medida passa; atribuido a ferramenta, a vista montada nao mostra o entalhe',
-      'rodada 1, contorno em 48 lados: atribuido ao modelador, vai a rodada 2',
-      'rodada 1, pino ausente no nicho: atribuído ao crítico',
-      'familia roda-pneu limita o ombro a 9 mm',
-      { nao: 'texto' },
-    ] },
-  ];
+describe('a ficha do crítico', () => {
+  it('é a mesma com e sem as rodadas da peça na pasta: nenhuma linha da história da construção chega a ele', async () => {
+    /* a receita só se resolve dentro do repositório; `out/` não é versionada */
+    mkdirSync('tools/bancadas/out', { recursive: true });
+    const pasta = mkdtempSync(resolve('tools/bancadas/out/sem-historia-'));
+    onTestFinished(() => rmSync(pasta, { recursive: true, force: true }));
+    for (const nome of ['andaime.json', 'bloco.formas.json']) copyFileSync(join('tools/fixtures/forma-do-esboco', nome), join(pasta, nome));
+    cpSync('tools/fixtures/forma-do-esboco/alvos', join(pasta, 'alvos'), { recursive: true });
+    mkdirSync(join(pasta, 'ok'));
+    const receita = join(pasta, 'ok/receita.js');
+    writeFileSync(receita, `export { default } from ${JSON.stringify(resolve('tools/fixtures/forma-do-esboco/ok/receita.js'))};\n`);
+    const pedidos = async () => {
+      const saida = join(pasta, 'pacote');
+      rmSync(saida, { recursive: true, force: true });
+      await pacoteDoCritico(receita, { saida, pastaDasCapturas: pasta, dependencias: { medirReceita: medirPassa, olharBancada: bancadaFalsa(pasta, receita).fazer, sobreposicaoDeCortes: async () => ({ arquivos: [], paineis: [], notas: [] }) } });
+      return ['pedido.md', 'pedido-fechado-a.md', 'pedido-fechado-b.md'].map((nome) => readFileSync(join(saida, nome), 'utf8'));
+    };
+    const semRodadas = await pedidos();
+    mkdirSync(join(pasta, 'ok/rodadas'));
+    const defeito = { parte: 'bloco', tipo: 'superficie', onde: 'o topo SENTINELA', sentido: 'segmentado', evidencia: 'SENTINELA: a luz mostra degraus' };
+    writeFileSync(join(pasta, 'ok/rodadas/rodada-01.json'), JSON.stringify({
+      formato: 'mecanifica.rodada-de-modelagem', versao: 1, peca: receita, numero: 1, registradaEm: '2026-12-21T10:00:00.000Z', medidas: { passou: true, relatorio: 'SENTINELA' },
+      partes: [{ nome: 'bloco', confere: false, observacao: 'SENTINELA' }], notaDePassagem: 'SENTINELA',
+      atrito: ['SENTINELA: atribuído ao plano', 'SENTINELA: atribuido a ferramenta', 'SENTINELA: atribuído ao crítico'],
+      veredito: { formato: 'mecanifica.veredito-de-forma', versao: 1, alvo: 'sem alvo: ensaio', nota: 5, defeitos: [defeito], observacao: 'SENTINELA' },
+    }));
+    writeFileSync(join(pasta, 'ok/rodadas/decisoes-da-pessoa.json'), JSON.stringify({ formato: 'mecanifica.decisoes-da-pessoa', versao: 2, peca: receita, decisoes: [{ rodada: 1, decisao: 'Prova, 2026-12-21: SENTINELA', efeito: 'muda', gravadaEm: '2026-12-21T11:00:00.000Z' }] }));
+    const comRodadas = await pedidos();
+    expect(comRodadas).toEqual(semRodadas);
+    for (const pedido of comRodadas) expect(pedido).not.toMatch(/SENTINELA|histórico|atribuíd/i);
+  }, 60_000);
+});
 
-  it('levam só as frases atribuídas ao plano, à ferramenta ou ao crítico, na ordem das rodadas, e nada do que o modelador mudou', async () => {
-    const { pontosJaAtribuidos } = await import('./vistas-para-critica.mjs');
-    expect(pontosJaAtribuidos(RODADAS)).toEqual([
-      { numero: 1, atribuicoes: ['ferramenta'], texto: RODADAS[1].atrito[0] },
-      { numero: 1, atribuicoes: ['critico'], texto: RODADAS[1].atrito[2] },
-      { numero: 2, atribuicoes: ['plano'], texto: RODADAS[0].atrito[0] },
-    ]);
-    expect(pontosJaAtribuidos([])).toEqual([]);
+describe('a diferença que a pessoa aceitou', () => {
+  const aceita = { parte: 'bloco', texto: 'liso, sem os frisos que a referência mostra', por: 'Prova, 2026-12-22: pode ficar liso' };
+  it('entra no pedido como critério, sem quem nem quando, e o pedido sem ela não tem a frase', () => {
+    const dados = (aceitas) => JSON.stringify(secoesDoPedido({ peca: 'x/receita.js', aceitas })).replaceAll('\\n', '\n').replaceAll('","', '\n');
+    expect(dados([aceita])).toContain('não é defeito e não baixa a nota; aponte só o que passar dela:\n\n- bloco: liso, sem os frisos que a referência mostra');
+    expect(dados([aceita])).not.toMatch(/Prova|2026-12-22/);
+    expect(dados([])).not.toContain('combinado. A forma dita aqui');
   });
-
-  it('o pedido os lista numa seção curta antes do veredito, pede evidência nova para repetir e não traz a frase do modelador', async () => {
-    const { pontosJaAtribuidos } = await import('./vistas-para-critica.mjs');
-    const pedido = montarPedido({ ...DADOS, anteriores: pontosJaAtribuidos(RODADAS) });
-    expect(titulos(pedido).slice(-2)).toEqual(['Pontos já atribuídos', 'Veredito']);
-    const secao = pedido.slice(pedido.indexOf('## Pontos já atribuídos'), pedido.indexOf('## Veredito'));
-    expect(secao).toContain('Não os repita como defeito sem evidência nova numa imagem deste pacote');
-    expect(secao).toContain('- rodada 1, atribuído à ferramenta: assento curto e deslocado: a junta medida passa; atribuido a ferramenta, a vista montada nao mostra o entalhe');
-    expect(secao).toContain('- rodada 1, atribuído ao crítico: pino ausente no nicho: atribuído ao crítico');
-    expect(secao).toContain('- rodada 2, atribuído ao plano: cubo liso sem porca');
-    expect(secao).not.toMatch(/48 lados|modelador|ombro/);
-    expect(montarPedido(DADOS)).not.toContain('## Pontos já atribuídos');
-  });
-
-  it('os registros saem da pasta das rodadas, e o ilegível fica fora', async () => {
-    const { rodadasDaPasta } = await import('./vistas-para-critica.mjs');
-    const pasta = mkdtempSync(join(area, 'rodadas-'));
-    writeFileSync(join(pasta, 'rodada-01.json'), JSON.stringify({ numero: 1, atrito: ['a'] }));
-    writeFileSync(join(pasta, 'rodada-02.json'), '{ quebrado');
-    writeFileSync(join(pasta, 'receita-01.js'), '');
-    expect(rodadasDaPasta(pasta)).toEqual([{ numero: 1, atrito: ['a'] }]);
-    expect(rodadasDaPasta(join(pasta, 'nao-existe'))).toEqual([]);
+  it('recusa a que conta história, a que não traz a fala de uma pessoa e o campo a mais', () => {
+    expect(lerCritica({ diferencasAceitas: [aceita] }).diferencasAceitas).toEqual([aceita]);
+    expect(() => lerCritica({ diferencasAceitas: [{ ...aceita, texto: 'corrigido na rodada 2, já está bom' }] })).toThrow(/conta a história da peça ao crítico/);
+    for (const por of [undefined, 'pode ser', 'agente, 2026-12-22: pode', 'a pessoa, 2026-12-22: pode']) expect(() => lerCritica({ diferencasAceitas: [{ ...aceita, por }] })).toThrow(/só ela aceita diferença/);
+    expect(() => lerCritica({ diferencasAceitas: [{ ...aceita, rodada: 1 }] })).toThrow(/aceita só/);
+    expect(() => lerCritica({ diferencasAceitas: aceita })).toThrow(/deve ser uma lista/);
   });
 });
 
@@ -1514,7 +1518,7 @@ describe('a lataria sem o Blender', () => {
       writeFileSync(arquivo, 'x');
       return { fonte: 'bancada', partes: [], rasante: [{ arquivo, vista: 'frente', azimute: 30, elevacao: 10, iluminada: 0.9 }], curvatura: [{ arquivo, vista: 'frente' }], faixa: null, fora: [] };
     };
-    const resultado = await vistasParaCritica(peca, { saida: join(base, 'rodada'), pastaDasCapturas: base, dependencias: { medirReceita: medirPassa, blender: null, olharBancada: bancadaFalsa(base, peca).fazer, superficieDaBancada, rodadasAnteriores: () => [] } });
+    const resultado = await vistasParaCritica(peca, { saida: join(base, 'rodada'), pastaDasCapturas: base, dependencias: { medirReceita: medirPassa, blender: null, olharBancada: bancadaFalsa(base, peca).fazer, superficieDaBancada } });
     expect(chamadas).toEqual([{ p: peca, lataria: true, capturar: 'function' }]);
     expect(readFileSync(resultado.pedido, 'utf8')).toContain('com a luz a 10 graus do plano da imagem');
   }, 60_000);
@@ -1620,7 +1624,7 @@ describe('a prancha desenhada em mm que o plano cita (e o aviso do que o pacote 
     const g = gravador();
     const resultado = await vistasParaCritica(PECA, {
       saida: pasta, pastaDasCapturas: base,
-      dependencias: { medirReceita: medirPassa, olharBancada: bancada.fazer, rodadasAnteriores: () => [], prancharDesenhadas: pranchar ?? g.fazer },
+      dependencias: { medirReceita: medirPassa, olharBancada: bancada.fazer, prancharDesenhadas: pranchar ?? g.fazer },
     });
     return { resultado, pasta, pedidos: g.pedidos, pedido: readFileSync(join(pasta, 'pedido.md'), 'utf8') };
   }
@@ -1730,7 +1734,7 @@ describe('a vista de perto da feição pequena (dePerto da parte no PLANO)', () 
     const base = mkdtempSync(join(area, 'de-perto-'));
     const pasta = join(base, 'rodada');
     const bancada = bancadaFalsa(base, peca);
-    const resultado = await vistasParaCritica(peca, { saida: pasta, pastaDasCapturas: base, dependencias: { medirReceita: medirPassa, olharBancada: bancada.fazer, rodadasAnteriores: () => [] } });
+    const resultado = await vistasParaCritica(peca, { saida: pasta, pastaDasCapturas: base, dependencias: { medirReceita: medirPassa, olharBancada: bancada.fazer } });
     return { resultado, pasta, chamadas: bancada.chamadas, pedido: readFileSync(join(pasta, 'pedido.md'), 'utf8'), manifesto: JSON.parse(readFileSync(join(pasta, 'pacote.json'), 'utf8')) };
   }
 
@@ -1791,7 +1795,7 @@ describe('o reflexo da bancada no pacote da peça de lataria', () => {
     };
     const img = (vista, azimute) => ({ arquivo: join(base, `rasante-${vista}-${azimute}.png`), vista, azimute, iluminada: 0.6 });
     const superficieDaBancada = async (_peca, opcoes) => { pedidosDeSuperficie.push(opcoes.vistas ?? null); return { fonte: 'bancada', partes: [], rasante: [img('frente', 30)], curvatura: [{ arquivo: join(base, 'curv-frente.png'), vista: 'frente' }], faixa: null, fora: [] }; };
-    const resultado = await vistasParaCritica(PECA, { saida: pasta, pastaDasCapturas: base, completo, dependencias: { medirReceita: medirPassa, blender: null, olharBancada, superficieDaBancada, rodadasAnteriores: () => [] } });
+    const resultado = await vistasParaCritica(PECA, { saida: pasta, pastaDasCapturas: base, completo, dependencias: { medirReceita: medirPassa, blender: null, olharBancada, superficieDaBancada } });
     return { resultado, chamadas, pedidosDeSuperficie, pedido: readFileSync(join(pasta, 'pedido.md'), 'utf8'), manifesto: JSON.parse(readFileSync(join(pasta, 'pacote.json'), 'utf8')) };
   }
 
@@ -1815,7 +1819,7 @@ describe('o reflexo da bancada no pacote da peça de lataria', () => {
     const olharBancada = async (opcoes) => bancada.fazer({ ...opcoes, vistas: opcoes.vistas ?? 'isometrica' });
     const escura = { arquivo: join(base, 'rasante-tresquartos-290.png'), vista: 'tresquartos', azimute: 290, iluminada: 0.02 };
     const superficieDaBancada = async () => ({ fonte: 'bancada', partes: [], rasante: [escura], curvatura: [{ arquivo: join(base, 'curv.png'), vista: 'tresquartos' }], faixa: null, fora: [] });
-    const montar = (completo) => pacoteDoCritico(PECA, { saida: join(base, 'rodada'), pastaDasCapturas: base, completo, dependencias: { medirReceita: medirPassa, blender: null, olharBancada, superficieDaBancada, rodadasAnteriores: () => [], ultimaRodadaJulgada: () => null } }).then(() => null, (e) => e.message);
+    const montar = (completo) => pacoteDoCritico(PECA, { saida: join(base, 'rodada'), pastaDasCapturas: base, completo, dependencias: { medirReceita: medirPassa, blender: null, olharBancada, superficieDaBancada, ultimaRodadaJulgada: () => null } }).then(() => null, (e) => e.message);
     const recusa = await montar(false);
     expect(recusa).toContain(`a luz rasante de '${PECA}' saiu quase toda escura em uma imagem`);
     expect(recusa).toContain(`O pacote padrão recebeu a luz rasante só da vista tresquartos; esperado ao menos uma imagem em que a luz alcance a peça. O pacote completo tenta as quatro vistas de superfície: \`npm run vistas:critica -- ${PECA} --completo\`.`);
@@ -1854,7 +1858,7 @@ describe('o reflexo da bancada no pacote da peça de lataria', () => {
     const base = mkdtempSync(join(area, 'sem-reflexo-'));
     const peca = 'tools/fixtures/referencia-do-plano/presente/receita.js';
     const bancada = bancadaFalsa(base, peca);
-    const resultado = await vistasParaCritica(peca, { saida: join(base, 'rodada'), pastaDasCapturas: base, dependencias: { medirReceita: medirPassa, olharBancada: bancada.fazer, rodadasAnteriores: () => [] } });
+    const resultado = await vistasParaCritica(peca, { saida: join(base, 'rodada'), pastaDasCapturas: base, dependencias: { medirReceita: medirPassa, olharBancada: bancada.fazer } });
     expect(bancada.chamadas.filter((c) => c.visao)).toEqual([]);
     expect(resultado.reflexo).toBeNull();
     expect(readFileSync(resultado.pedido, 'utf8')).not.toContain('## Reflexo');
@@ -1985,7 +1989,7 @@ describe('o contorno medido sobre o modelo', () => {
     const resultado = await vistasParaCritica(PECA, {
       saida: pasta, pastaDasCapturas: base,
       dependencias: {
-        medirReceita: medirPassa, olharBancada: bancada.fazer, rodadasAnteriores: () => [],
+        medirReceita: medirPassa, olharBancada: bancada.fazer,
         contornoSobreposto: async (opcoes, injetar) => {
           pedidos.push(opcoes);
           await injetar.olhar({ peca: opcoes.peca, vistas: ['frontal'], marca: 'do-contorno' });
@@ -2056,7 +2060,7 @@ describe('o contorno medido sobre o modelo', () => {
       saida: pasta, pastaDasCapturas: base,
       referenciasExternas: [`${join(fotos, 'lateral.png')}@esquerda`], contornosExternos: [contorno], regioesDosContornos: [['coluna']],
       dependencias: {
-        medirReceita: medirPassa, olharBancada: bancada.fazer, rodadasAnteriores: () => [],
+        medirReceita: medirPassa, olharBancada: bancada.fazer,
         contornoSobreposto: async (opcoes) => {
           pedidos.push(opcoes);
           writeFileSync(opcoes.arquivo, 'png');
@@ -2113,7 +2117,7 @@ describe('o contorno medido sobre o modelo', () => {
     const resultado = await vistasParaCritica(PECA, {
       saida: pasta, pastaDasCapturas: base,
       dependencias: {
-        medirReceita: medirPassa, olharBancada: bancada.fazer, rodadasAnteriores: () => [],
+        medirReceita: medirPassa, olharBancada: bancada.fazer,
         montagemDaPeca: () => ({ arquivo: join(base, 'montagem.json'), instancia: 'peca', instancias: ['peca'] }),
         registroDasEtapas: () => ({ etapas: [{ instancia: 'peca', estado: 'fixa', aceite: { por: 'pessoa, 2026-11-17' } }] }),
         poseDaInstancia: async () => { throw new Error('a pose não é pedida para peça fixa'); },
@@ -2388,7 +2392,7 @@ function bancadaDePng(pasta, peca, { forcar = null } = {}) {
 describe('a pasta do pacote por rodada', () => {
   const PECA = 'tools/fixtures/referencia-do-plano/presente/receita.js';
   const montar = (base, extra = {}, bancada = bancadaDePng(base, PECA)) => vistasParaCritica(PECA, {
-    pastaDasCapturas: base, ...extra, dependencias: { medirReceita: medirPassa, olharBancada: bancada.fazer, rodadasAnteriores: () => [], numeroDaRodada: async () => 3, ...(extra.dependencias ?? {}) },
+    pastaDasCapturas: base, ...extra, dependencias: { medirReceita: medirPassa, olharBancada: bancada.fazer, numeroDaRodada: async () => 3, ...(extra.dependencias ?? {}) },
   }).then((resultado) => ({ resultado, bancada }));
 
   it('grava o pacote inteiro em critica-<peça>/rodada-NN, guarda a anterior, apaga as mais antigas e não toca no que não é pasta de rodada', async () => {
@@ -2493,7 +2497,7 @@ describe('a resolução e a câmera de cada imagem no pacote', () => {
   it('cada captura sai na resolução do tipo, e o pacote.json grava a resolução medida e a câmera de cada imagem', async () => {
     const base = mkdtempSync(join(area, 'resolucao-'));
     const bancada = bancadaDePng(base, PECA);
-    const resultado = await vistasParaCritica(PECA, { saida: join(base, 'rodada'), pastaDasCapturas: base, dependencias: { medirReceita: medirPassa, olharBancada: bancada.fazer, rodadasAnteriores: () => [] } });
+    const resultado = await vistasParaCritica(PECA, { saida: join(base, 'rodada'), pastaDasCapturas: base, dependencias: { medirReceita: medirPassa, olharBancada: bancada.fazer } });
     for (const c of bancada.chamadas) expect(c.res).toBe(RESOLUCAO_POR_TIPO[tipoDaCaptura(c)]);
     const manifesto = JSON.parse(readFileSync(resultado.manifesto, 'utf8'));
     expect(manifesto.resolucoes).toEqual({ ...RESOLUCAO_POR_TIPO });
@@ -2518,7 +2522,7 @@ describe('a resolução e a câmera de cada imagem no pacote', () => {
   it('a imagem que sai fora da resolução do tipo vira aviso, com as duas resoluções', async () => {
     const base = mkdtempSync(join(area, 'fora-da-resolucao-'));
     const bancada = bancadaDePng(base, PECA, { forcar: '8x6' });
-    const resultado = await vistasParaCritica(PECA, { saida: join(base, 'rodada'), pastaDasCapturas: base, dependencias: { medirReceita: medirPassa, olharBancada: bancada.fazer, rodadasAnteriores: () => [] } });
+    const resultado = await vistasParaCritica(PECA, { saida: join(base, 'rodada'), pastaDasCapturas: base, dependencias: { medirReceita: medirPassa, olharBancada: bancada.fazer } });
     expect(resultado.avisos.join('\n')).toContain(`a imagem ${prefixoDaPeca(PECA)}frontal.png saiu em 8x6, e a resolução do tipo 'conjunto' é 1100x1450`);
   }, 60_000);
 

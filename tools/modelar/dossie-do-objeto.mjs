@@ -38,7 +38,7 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { importarReceita, receitaDoModulo } from './importar-receita.mjs';
-import { lerDecisoesDaPessoa, lerRodadas } from './leitura-das-rodadas.mjs';
+import { efeitoTexto, lerDecisoesDaPessoa, lerRodadas } from './leitura-das-rodadas.mjs';
 import { bancosDeProvasDe, caminhoQueMudaForma, caminhosDoTerritorio, linhasDeTentativas, tabelaDeTentativasEm } from '../mapa/tentativas-dos-planos.mjs';
 import { arquivosMudadosNoEnvio, lerAceites, objetosMudadosNoEnvio } from './aceites-e-envio.mjs';
 
@@ -267,7 +267,7 @@ function linhasDasRodadas(rodadas, decisoes) {
     const d = decisaoDe.get(r.numero);
     const cache = r.medidas?.cachePorPasso;
     const medida = comMedida ? ` ${r.medidas?.faces ?? '-'} | ${r.medidas?.segundos ?? '-'}${cache ? ` (cache: recomeçou do passo ${cache.recomecouDoPasso}${cache.total !== undefined ? ` de ${cache.total}` : ''})` : ''} |` : '';
-    linhas.push(`| ${r.numero} | ${(r.registradaEm ?? '').slice(0, 10) || 'sem data'} | ${r.medidas?.passou === true ? 'passou' : r.medidas?.passou === false ? 'reprovou' : 'sem medida'} |${medida} ${r.veredito?.nota ?? 'sem veredito'} | ${r.veredito ? (r.veredito.defeitos ?? []).length : '-'} | ${d ? celula(d.decisao) : 'sem decisão gravada'} |`);
+    linhas.push(`| ${r.numero} | ${(r.registradaEm ?? '').slice(0, 10) || 'sem data'} | ${r.medidas?.passou === true ? 'passou' : r.medidas?.passou === false ? 'reprovou' : 'sem medida'} |${medida} ${r.veredito?.nota ?? 'sem veredito'} | ${r.veredito ? (r.veredito.defeitos ?? []).length : '-'} | ${d ? celula(`${efeitoTexto(d)}: ${d.decisao}`) : 'sem decisão gravada'} |`);
   }
   linhas.push('', comMedida ? 'Faces é o total de faces da malha. Segundos da guarda é o tempo da guarda do acervo na rodada, a primeira execução da receita na medição, e não o custo da receita: depende do cache por passo, que o registro mostra quando o gravou (recomeçou do passo n de total: com n acima de zero o cache estava quente e o tempo é só dos passos que mudaram; zero, a receita executou inteira); a rodada sem a nota do cache não diz o estado dele, e as rodadas sem o número são anteriores à gravação e não foram reescritas.' : 'Faces e tempo da execução: nenhuma rodada os gravou (`medidas.faces` e `medidas.segundos` entram nas rodadas registradas desde 2026-11-27; as anteriores não são reescritas).');
   const comNota = rodadas.filter((r) => (r.atrito ?? []).length || r.notaDePassagem);

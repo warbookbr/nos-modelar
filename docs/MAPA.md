@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2927 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2932 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -916,8 +916,11 @@
 
 ## docs/modelar/cerebro/etapas/
 
+- `absorver-ajuste.md` — Absorver o ajuste: o que a pessoa puxou na bancada vira receita
 - `alinhar-aceite.md` — Alinhar: falta o aceite da pessoa
 - `alinhar.md` — Alinhar: o que a peça vai ser
+- `criticar.md` — Criticar: a receita ganha o julgamento de quem não a fez
+- `decidir.md` — Decidir: a pessoa vê e responde
 - `escolher-forma.md` — Escolher a forma: a pessoa decide vendo
 - `modelar-parte-conduzir.md` — Modelar a parte: a ficha de quem conduz
 - `modelar-parte.md` — Modelar a parte: a ficha do modelador
@@ -3808,7 +3811,9 @@
 - `abrir.mjs` — abrir.mjs — a porta única do Cérebro: o material que a ficha do lugar cita pelo nome em "O que existe e não veio".
 - `acervo-no-mapa.test.mjs` — Toda peça do acervo recebe um lugar do mapa do Cérebro, com número de regra. O teste não diz em que lugar cada uma está: a peça viva muda de lugar quando o t…
 - `alinhamento.mjs` — alinhamento.mjs — grava o aceite da pessoa ao alinhamento, ou a delegação dela, na seção "Aceite" do ALINHAMENTO.md.
+- `decidir-e-absorver.test.mjs` — As ferramentas das fichas de `decidir`, `criticar` e `absorver-ajuste`: a folha lado a lado sai do pacote da receita que a rodada julgou, o ajuste só se dá p…
 - `escolha-de-forma.mjs` — escolha-de-forma.mjs — grava a escolha da pessoa entre as opções de forma, no `.esboco.json` que a deixou em aberto.
+- `folha-da-decisao.mjs` — folha-da-decisao.mjs — a imagem que a pessoa vê para decidir: a referência ao lado das vistas da peça, numa folha só.
 - `imagens.mjs` — imagens.mjs — as imagens de referência de um objeto, para a regra 2 do lugar e para a ficha do modelador. A regra 4 mora em `referencia.mjs`.
 - `imagens.test.mjs` — As imagens de referência nas regras 2 e 4 do lugar e na ficha do modelador, em objetos simulados numa pasta temporária. --- defeito: aceite gravado com image…
 - `lugar.mjs` — lugar.mjs — em que lugar do mapa do Cérebro a peça está, e a ficha desse lugar.

@@ -144,6 +144,7 @@
     "abrir": "node tools/cerebro/abrir.mjs",
     "alinhamento": "node tools/cerebro/alinhamento.mjs",
     "escolha": "node tools/cerebro/escolha-de-forma.mjs",
+    "folha:decisao": "node tools/cerebro/folha-da-decisao.mjs",
     "capacidade": "node tools/modelar/capacidade.mjs",
     "medir:transcricao": "node tools/modelar/medir-transcricao.mjs",
     "uso": "node tools/modelar/uso.mjs",

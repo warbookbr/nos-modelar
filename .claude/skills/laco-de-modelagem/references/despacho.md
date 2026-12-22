@@ -10,7 +10,7 @@ Na ação modelar, o despacho leva o plano, os contatos e, da segunda rodada em 
 
 ## O crítico
 
-Na ação revisar, `npm run vistas:critica -- <peça>` mede a receita antes de capturar e recusa a que reprova, e grava as imagens e, na pasta da rodada (`tools/bancadas/out/critica-<peça>/rodada-NN/`), o `pedido.md` pronto, tirado da receita: o texto do despacho do `critico-visual`. Não se copia caminho, promessa de parte ou critério do `PLANO` para o pedido. Não se manda o que mudou, porque contar como foi feito faz revisão virar concordância. Sem alvo, busque o alvo e despache de novo, sem inventar nota.
+Na ação revisar, `npm run vistas:critica -- <peça>` mede a receita antes de capturar e recusa a que reprova, e grava as imagens e, na pasta da rodada (`tools/bancadas/out/critica-<peça>/rodada-NN/`), o `pedido.md` pronto, tirado da receita; o despacho do `critico-visual` leva só o caminho dele. Não se copia caminho, promessa de parte ou critério do `PLANO` para o pedido. Não se manda o que mudou, porque contar como foi feito faz revisão virar concordância. Sem alvo, busque o alvo e despache de novo, sem inventar nota.
 
 O que o crítico recebe e não recebe, o veredito e o limite de rodadas estão em [O laço do crítico](../../../../docs/modelar/usar/REFERENCIA-E-CRITICA-VISUAL.md#o-laço-do-crítico).
 

@@ -36,8 +36,8 @@
  *  - a sobreposição dos cortes do modelo com os do sólido do esboço (`sobreposicao-de-cortes.mjs`), que foi o que desfez esses dois erros;
  *  - a vista em corte de cada encaixe com uma vizinha da montagem (`corte-<instância>-<vizinha>.png`), tirada da malha sem navegador,
  *    com a folga medida escrita: no máximo quatro, os de menor folga;
- *  - no pedido, a referência que vale para cada vista do modelo, e os pontos que rodadas anteriores atribuíram ao plano, à ferramenta
- *    ou ao crítico, para o crítico não os repetir sem evidência nova;
+ *  - no pedido, a referência que vale para cada vista do modelo; o pedido é a ficha do crítico na etapa
+ *    `criticar` do Cérebro, e não leva nada das rodadas da peça: o ponto que se repete aparece a quem conduz, no `--acao`;
  *  - a luz rasante e a curvatura da lataria, quando a peça é de lataria (`src/autoria/lataria.js`): o amassado largo e raso e a quina
  *    que ondula passam por todas as medidas e pela vista comum, e por decisão da pessoa em 2026-10-30 a peça de lataria não fecha a
  *    rodada de forma sem as duas no pacote. Desde 2026-11-16 (plano do reflexo, fatia 6, decidido pela pessoa pela paridade medida) elas
@@ -104,6 +104,8 @@ import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:pat
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { VISTA_DO_ESBOCO, ladoDaVistaDaBancada, linhaDaVista } from './lados-das-vistas.mjs';
 import { colar, dePng, paraPng } from './leitura-por-regioes.mjs';
+import { nomeiaPessoa } from './quem-decidiu.mjs';
+import { defeitoDoTextoDeQuem, FORMATO_DE_QUEM } from '../../src/autoria/laco-de-modelagem.js';
 import { prepararSolido } from '../../src/autoria/contato-de-solidos.js';
 import { doAmbiente } from '../ambiente.mjs';
 import { avisarReferenciasLocaisAusentes, avisoDasReferenciasIgnoradas, mensagemDeReferenciasAusentes, referenciasDoPlano, referenciasSemLeitura } from './referencias-do-plano.mjs';
@@ -275,7 +277,11 @@ export async function impressaoDasPartesDaReceita(caminho, { receita = null, mal
  * malha difere ('malha'), a que tem promessa diferente ('promessa'), a que a base não tinha ('nova'), a que a malha de agora não tem
  * ('ausente': a parte prometida e não entregue aparece como ausência na vista isolada) e a que o veredito da rodada da base cita num
  * defeito ('defeito', de `citadas`): o crítico apontou algo nela, e a vista isolada é onde ele confere, mesmo sem mudança; se o defeito cita um nome que não é parte do plano, todas entram ('defeito-sem-parte'). Puro.
+ *
+ * A COMPANHIA. Só com as que mudaram, a lista das vistas isoladas dizia ao crítico onde houve correção. Cada uma traz a seguinte dela no plano
+ * que ficou igual ('companhia'), até `LIMITE_DA_COMPANHIA`, para o pedido não separar as duas sem levar a peça inteira.
  */
+export const LIMITE_DA_COMPANHIA = 2;
 export function partesComVistaIsolada(partes, atual, base = null, { citadas = [] } = {}) {
   if (!base) return { comVista: partes.map((nome) => ({ nome, porque: 'sem-base' })), semVista: [] };
   /* o defeito que cita um nome que não é parte do plano não diz qual parte ver: todas entram */
@@ -289,7 +295,15 @@ export function partesComVistaIsolada(partes, atual, base = null, { citadas = []
       : (atual.promessas[nome] ?? null) !== (base.promessas[nome] ?? null) ? 'promessa' : citadas.includes(nome) ? 'defeito' : null;
     if (porque) comVista.push({ nome, porque }); else semVista.push(nome);
   }
-  return { comVista, semVista };
+  const companhia = new Set();
+  for (const { nome } of comVista) {
+    if (companhia.size === LIMITE_DA_COMPANHIA) break;
+    const depois = partes.indexOf(nome) + 1;
+    const seguinte = [...partes.slice(depois), ...partes.slice(0, depois)].find((p) => semVista.includes(p) && !companhia.has(p));
+    if (seguinte) companhia.add(seguinte);
+  }
+  const todas = [...comVista, ...[...companhia].map((nome) => ({ nome, porque: 'companhia' }))];
+  return { comVista: todas.sort((a, b) => partes.indexOf(a.nome) - partes.indexOf(b.nome)), semVista: semVista.filter((p) => !companhia.has(p)) };
 }
 
 /** As partes que o veredito de uma rodada cita em `defeitos[].parte`, sem repetição. O defeito sem parte não cita nenhuma. */
@@ -828,8 +842,7 @@ export function contornosDasReferencias({ imagens = [], citadas = [], existe = e
  * vista }] }` ou null; `sobreposicao` é `{ arquivos, notas }` ou null; `partes` são `{ nome, imagens: [{ arquivo, vista }], caixaMm? }` (a caixa em mm, x y z, da malha executada) na ordem do
  * plano; `perguntas` as perguntas específicas da peça; `superficie` é `{ rasante: [{ arquivo, vista, azimute, iluminada }], curvatura: [{ arquivo,
  * vista }] }` na peça de lataria, ou null; `contornos` os contornos em mm de um lado (`contornosDasReferencias`); `encaixes` os cortes nos
- * encaixes com as vizinhas (`cortesDosEncaixes`); `anteriores` os pontos de rodadas anteriores que quem conduz atribuiu ao plano, às
- * ferramentas ou ao crítico (`pontosJaAtribuidos`).
+ * encaixes com as vizinhas (`cortesDosEncaixes`).
  */
 export function montarPedido(dados) {
   return secoesDoPedido(dados).flatMap((s) => s.linhas).join('\n');
@@ -837,7 +850,7 @@ export function montarPedido(dados) {
 
 /** As seções do pedido, `[{ chave, linhas }]`, na ordem do pedido de hoje; o pedido por perguntas fechadas (`montarPedidoFechado`) as
  *  reordena. Com `fechado`, a seção das partes não pede a linha por parte, porque a forma prometida vira pergunta fechada. */
-export function secoesDoPedido({ peca, plano = null, orientacao = null, alvo = null, afastamentos = [], referencias = [], naoConstruidas = [], modelo = [], arame = [], montado = null, sobreposicao = null, partes = [], perguntas = [], superficie = null, reflexo = null, contornos = [], contornoSobreposto = null, encaixes = [], anteriores = [], medicao = null, pranchaDesenhada = null, referenciasFora = [], pacote = null }, { fechado = false } = {}) {
+export function secoesDoPedido({ peca, plano = null, orientacao = null, alvo = null, afastamentos = [], referencias = [], naoConstruidas = [], aceitas = [], modelo = [], arame = [], montado = null, sobreposicao = null, partes = [], perguntas = [], superficie = null, reflexo = null, contornos = [], contornoSobreposto = null, encaixes = [], medicao = null, pranchaDesenhada = null, referenciasFora = [], pacote = null }, { fechado = false } = {}) {
   const imagem = ({ arquivo, vista, tipo }) => `${vista}${tipo ? `, ${tipo}` : ''}: ${arquivo}`;
   /* O lado de cada vista é dito uma vez, em Modelo, e vale pelo nome para o modelo, o montado e as partes: dito junto de cada imagem,
      o mesmo texto longo se repetia mais de vinte vezes na peça de onze partes. */
@@ -924,6 +937,9 @@ export function secoesDoPedido({ peca, plano = null, orientacao = null, alvo = n
       '', 'Referências que a receita NÃO constrói (outra variante ou alternativa descartada; o plano as declara em `referenciasNaoConstruidas`). Não compare o modelo com elas e não cobre defeito por diferir delas:', '',
       ...lista(naoConstruidas.map((c) => `${basename(c)}: não construída`)),
     );
+  }
+  if (aceitas.length) {
+    L.push('', 'Diferenças da referência que fazem parte do combinado. A forma dita aqui é a que vale: não é defeito e não baixa a nota; aponte só o que passar dela:', '', ...lista(aceitas.map(({ parte, texto }) => `${parte}: ${texto}`)));
   }
   if (referenciasFora.length) {
     L.push('', `O plano cita também ${referenciasFora.join(', ')}, que não é imagem nem prancha desenhada e por isso não entra neste pedido: você não o lê, e a pergunta que dependa dele se responde \`não dá para ver\`.`);
@@ -1012,7 +1028,6 @@ export function secoesDoPedido({ peca, plano = null, orientacao = null, alvo = n
   const bloco = blocoDasPerguntas(perguntas);
   if (bloco) { abrir('perguntas'); L.push('## Perguntas', '', bloco, ''); }
 
-  if (anteriores.length) { abrir('anteriores'); L.push(...secaoDosAnteriores(anteriores)); }
 
   abrir('veredito');
   L.push('## Veredito', '', `No veredito em JSON, \`onde\`, \`evidencia\` e \`observacao\` têm até ${LIMITE_DO_VEREDITO} caracteres cada, porque o registro recusa o mais longo; o detalhe vai no texto da resposta.`, '');
@@ -1232,8 +1247,8 @@ const SECOES_DA_ORDEM = Object.freeze({
   a: Object.freeze(['cabecalho', 'objeto', 'alvo', 'referencias', 'prancha', 'contorno', 'modelo', 'superficie', 'reflexo', 'montado', 'encaixes', 'sobreposicao', 'partes']),
   b: Object.freeze(['cabecalho', 'objeto', 'modelo', 'superficie', 'reflexo', 'montado', 'encaixes', 'sobreposicao', 'partes', 'prancha', 'contorno', 'alvo', 'referencias']),
 });
-/* as seções que o pedido fechado troca: os critérios viram perguntas, e as perguntas abertas, os pontos anteriores e o veredito vão no fim */
-const SECOES_DO_FIM = Object.freeze(['criterios', 'perguntas', 'anteriores', 'veredito']);
+/* as seções que o pedido fechado troca: os critérios viram perguntas, e as perguntas abertas e o veredito vão no fim */
+const SECOES_DO_FIM = Object.freeze(['criterios', 'perguntas', 'veredito']);
 
 function secaoDasPerguntasFechadas(perguntas, ordem) {
   const grupos = Object.keys(GRUPOS_DAS_PERGUNTAS);
@@ -1295,7 +1310,7 @@ export function montarPedidoFechado(dados, ordem, perguntas = perguntasFechadas(
   if (abertas.length) {
     L.push(abertas[0], '', 'Estas perguntas são abertas e não entram na regra da nota; o defeito estrutural que uma delas revelar entra na lista de defeitos.', ...abertas.slice(1));
   }
-  L.push(...de('anteriores'), ...secaoDoVereditoFechado());
+  L.push(...secaoDoVereditoFechado());
   return L.join('\n');
 }
 
@@ -1560,41 +1575,6 @@ export function secaoDoReflexo(reflexo) {
       + 'num painel liso, é defeito.', '', ...lista(reflexo.pintura.imagens.map(imagem)), '', ...fora(reflexo.pintura));
   }
   return L;
-}
-
-/* ---------- os pontos que rodadas anteriores já atribuíram ---------- */
-
-/* De uma rodada para a outra o crítico trocava de defeitos com a mesma nota e repetia pontos que a rodada anterior tinha atribuído ao
-   plano ou a uma ferramenta, porque o pedido não levava nada dela. Vai ao pedido só a frase de atrito em que quem conduz atribuiu um
-   ponto ao plano, a uma ferramenta ou ao crítico, como ela foi escrita; a frase atribuída só ao modelador, que é o que muda na peça, e
-   a frase sem atribuição, que é atrito de construção, ficam fora. */
-export const ATRIBUICOES_QUE_VAO_AO_PEDIDO = Object.freeze(['plano', 'ferramenta', 'critico']);
-const NOME_DA_ATRIBUICAO = Object.freeze({ plano: 'ao plano', ferramenta: 'à ferramenta', critico: 'ao crítico' });
-
-/** Os pontos atribuídos ao plano, à ferramenta ou ao crítico nos registros `rodadas` (`[{ numero, atrito }]`), na ordem das rodadas:
- *  `[{ numero, atribuicoes, texto }]`. */
-export function pontosJaAtribuidos(rodadas) {
-  const padrao = /atribuid[oa]s?\s+(?:ao|aos|a|as)\s+([a-z]+)/g;
-  const pontos = [];
-  for (const { numero, atrito } of [...rodadas].sort((a, b) => a.numero - b.numero)) {
-    for (const frase of Array.isArray(atrito) ? atrito : []) {
-      if (typeof frase !== 'string') continue;
-      const atribuicoes = [...new Set([...semAcento(frase).matchAll(padrao)].map((m) => m[1]).filter((a) => ATRIBUICOES_QUE_VAO_AO_PEDIDO.includes(a)))];
-      if (atribuicoes.length) pontos.push({ numero, atribuicoes, texto: frase.trim() });
-    }
-  }
-  return pontos;
-}
-
-/** Os registros de rodada (`rodada-NN.json`) de uma pasta, como `[{ numero, atrito }]`; o registro ilegível fica fora. */
-export function rodadasDaPasta(pasta) {
-  if (!existsSync(pasta)) return [];
-  return readdirSync(pasta).filter((n) => /^rodada-\d{2}\.json$/.test(n)).sort().flatMap((nome) => {
-    try {
-      const j = JSON.parse(readFileSync(join(pasta, nome), 'utf8'));
-      return [{ numero: Number.isInteger(j?.numero) ? j.numero : Number(nome.slice(7, 9)), atrito: j?.atrito ?? [] }];
-    } catch { return []; }
-  });
 }
 
 /* a pasta das rodadas da peça: ao lado da receita em `receita.js`, ou no histórico antigo */
@@ -1866,16 +1846,6 @@ function secaoDoContornoSobreposto({ arquivo, linhas = [], fora = [] }) {
   if (linhas.length) L.push('');
   for (const f of fora) L.push(`Fora do contorno sobreposto: ${f}`, '');
   return L;
-}
-
-function secaoDosAnteriores(pontos) {
-  return [
-    '## Pontos já atribuídos', '',
-    'Rodadas anteriores desta peça levantaram os pontos abaixo, e quem conduz mediu cada um e o atribuiu ao plano, à ferramenta ou ao '
-    + 'crítico, com a razão escrita. Não os repita como defeito sem evidência nova numa imagem deste pacote; se repetir um, diga qual '
-    + 'imagem traz a evidência nova e o que ela mostra de diferente.', '',
-    ...lista(pontos.map(({ numero, atribuicoes, texto }) => `rodada ${numero}, atribuído ${atribuicoes.map((a) => NOME_DA_ATRIBUICAO[a]).join(' e ')}: ${texto.replace(/^rodada\s+\d+\s*[,:]\s*/i, '')}`)), '',
-  ];
 }
 
 /* ---------- a vista em corte nos encaixes ---------- */
@@ -2655,14 +2625,28 @@ export function montagemDaPeca(peca, { raiz = REPO } = {}) {
 /* A receita pode exportar `CRITICA`, com o que só ela sabe sobre o pacote: `referencias`, o lado de onde olha uma imagem cujo nome não
    diz (`{ 'foto.png': 'lateral' }`, um de `LADOS_DECLARAVEIS`), e `cortes`, o plano de um encaixe que a malha sozinha não dá
    (`[{ vizinha, ponto: [x, y, z], normal: [x, y, z], motivo }]`, em mm no mundo da montagem), e `pranchas`, o que só a receita sabe de uma prancha desenhada
-   (`{ 'superior.prancha.svg': { girar: 90, referencial: true } }`: `girar` são os graus, horários, que giram o desenho para olhar do mesmo lado que a vista do modelo, e `referencial: true` diz que a peça está no referencial em mm do desenho, o que liga o alinhamento pelas coordenadas). Fica fora do `PLANO` e dos `CONTATOS`
+   (`{ 'superior.prancha.svg': { girar: 90, referencial: true } }`: `girar` são os graus, horários, que giram o desenho para olhar do mesmo lado que a vista do modelo, e `referencial: true` diz que a peça está no referencial em mm do desenho, o que liga o alinhamento pelas coordenadas), e `diferencasAceitas`, o que a pessoa
+   aceitou diferente da referência (`[{ parte, texto, por }]`): o texto vai ao pedido como critério, sem dizer quem nem quando. Fica fora do `PLANO` e dos `CONTATOS`
    porque os dois são lidos por validadores que recusam campo novo. */
+const CONTA_HISTORIA = /(?<!\p{L})(?:rodadas?|crític[oa]s?|corrigi\p{L}*|corre[çc]\p{L}+)(?!\p{L})/iu;
+export function lerDiferencasAceitas(brutas) {
+  if (!Array.isArray(brutas)) throw new Error('CRITICA.diferencasAceitas deve ser uma lista de { parte, texto, por }.');
+  return brutas.map((d, i) => {
+    const onde = `CRITICA.diferencasAceitas[${i}]`;
+    if (typeof d?.parte !== 'string' || typeof d.texto !== 'string' || d.texto.trim().length < 12 || Object.keys(d).some((k) => !['parte', 'texto', 'por'].includes(k))) throw new Error(`${onde} aceita só { parte, texto, por }, com o nome da parte no PLANO e o texto do que difere da referência, de 12 caracteres ou mais.`);
+    if (CONTA_HISTORIA.test(d.texto)) throw new Error(`${onde}.texto conta a história da peça ao crítico ('${CONTA_HISTORIA.exec(d.texto)[0]}'); diga só a forma que vale, como "liso, sem os frisos que a referência mostra".`);
+    const defeito = defeitoDoTextoDeQuem(d.por) ?? (nomeiaPessoa(d.por.split(',')[0]) ? null : 'não nomeia quem decidiu');
+    if (defeito) throw new Error(`${onde}.por recebido ${JSON.stringify(d.por)} (${defeito}); esperado ${FORMATO_DE_QUEM}, com as palavras da pessoa: só ela aceita diferença.`);
+    return { parte: d.parte, texto: d.texto.trim(), por: d.por };
+  });
+}
+
 export function lerCritica(bruta) {
   if (bruta === null || bruta === undefined) return { referencias: {}, cortes: [] };
   const objeto = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
   if (!objeto(bruta)) throw new Error('CRITICA da receita deve ser um objeto com `referencias` e `cortes`.');
-  const extras = Object.keys(bruta).filter((k) => !['referencias', 'cortes', 'pranchas'].includes(k));
-  if (extras.length) throw new Error(`CRITICA: campo desconhecido '${extras[0]}'; aceito 'referencias', 'cortes' e 'pranchas'.`);
+  const extras = Object.keys(bruta).filter((k) => !['referencias', 'cortes', 'pranchas', 'diferencasAceitas'].includes(k));
+  if (extras.length) throw new Error(`CRITICA: campo desconhecido '${extras[0]}'; aceito 'referencias', 'cortes', 'pranchas' e 'diferencasAceitas'.`);
   const pranchas = bruta.pranchas ?? {};
   if (!objeto(pranchas)) throw new Error('CRITICA.pranchas deve ser um objeto { arquivo: { girar } }.');
   for (const [arquivo, p] of Object.entries(pranchas)) {
@@ -2682,7 +2666,7 @@ export function lerCritica(bruta) {
     }
     if (typeof c.motivo !== 'string' || c.motivo.trim().length < 12) throw new Error(`CRITICA.cortes[${i}]: 'motivo' diz por que o plano é declarado, com pelo menos 12 caracteres.`);
   });
-  return { referencias: { ...referencias }, cortes: cortes.map((c) => ({ ...c })), ...(Object.keys(pranchas).length ? { pranchas: { ...pranchas } } : {}) };
+  return { referencias: { ...referencias }, cortes: cortes.map((c) => ({ ...c })), ...(Object.keys(pranchas).length ? { pranchas: { ...pranchas } } : {}), ...(bruta.diferencasAceitas === undefined ? {} : { diferencasAceitas: lerDiferencasAceitas(bruta.diferencasAceitas) }) };
 }
 
 /* os arquivos que o plano cita e que não são imagem, com o caminho absoluto, como `referenciasDoPlano` os resolve */
@@ -2701,7 +2685,7 @@ const emLista = (nomes) => (nomes.length <= 1 ? nomes.join('') : `${nomes.slice(
 /* por que a parte leva vista isolada, para o relatório de quem conduz; o pedido do crítico não diz o porquê */
 const PORQUE_DA_PARTE = Object.freeze({
   malha: 'a malha difere da gravada na rodada', promessa: 'a forma prometida difere da gravada na rodada', nova: 'a rodada não a tinha',
-  ausente: 'a malha de agora não a tem', defeito: 'o veredito da rodada a cita num defeito',
+  ausente: 'a malha de agora não a tem', defeito: 'o veredito da rodada a cita num defeito', companhia: 'igual à da rodada, para o pedido não dizer onde houve correção',
 });
 
 /**
@@ -2812,6 +2796,8 @@ export async function vistasParaCritica(peca, { logger = null, saida = null, ref
   const receita = receitaDoModulo(modulo);
   const critica = lerCritica(modulo?.CRITICA ?? receita?.CRITICA ?? null);
   const partes = partesDoPlano(receita);
+  const semParte = (critica.diferencasAceitas ?? []).find((d) => !partes.includes(d.parte));
+  if (semParte) throw new Error(`CRITICA.diferencasAceitas cita a parte '${semParte.parte}', que o PLANO não tem; esperada uma de ${partes.join(', ')}.`);
   /* o que se confere antes de gastar minutos em captura: o plano, as imagens de referência e o esboço que a receita refina */
   const plano = normalizarPlanoDeModelagem(receita.PLANO);
   const referencias = referenciasDoPlano(plano, { pastaDaReceita: dirname(caminho) });
@@ -2847,6 +2833,8 @@ export async function vistasParaCritica(peca, { logger = null, saida = null, ref
   /* o que o plano cita e o pacote não leva sai no relatório e no pedido, e não em silêncio (rodada 3 do carro: três pranchas SVG ficaram sem leitura) */
   const avisoDasIgnoradas = avisoDasReferenciasIgnoradas(referencias.ignoradas);
   if (avisoDasIgnoradas) avisos.push(avisoDasIgnoradas);
+  const semLado = referencias.imagens.map((c) => basename(c)).filter((n) => !critica.referencias[n] && !ladoDoNome(n));
+  if (semLado.length) avisos.push(`a referência ${semLado.join(', ')} não diz de que lado olha, e o pedido manda o crítico não comparar vista nenhuma com ela: declare em CRITICA.referencias da receita, como { '${semLado[0]}': 'frontal' } (${LADOS_DECLARAVEIS.join(', ')}), e gere o pacote de novo.`);
   /* os contornos medidos que o pedido cita por lado e os da pasta da peça, que o veredito confere, lidos antes da captura */
   let contornosDoPedido = contornosDasReferencias({ imagens: referencias.imagens, citadas: citadasQueNaoSaoImagem(plano, dirname(caminho)) });
   /* o de `--contorno` vem da imagem da `--referencia` com o mesmo nome, quando ela é dada */
@@ -3156,6 +3144,7 @@ export async function vistasParaCritica(peca, { logger = null, saida = null, ref
     plano,
     orientacao,
     alvo: alvo ? { imagem: alvo.imagem, unidade: alvo.unidade } : null,
+    aceitas: critica.diferencasAceitas ?? [],
     afastamentos: [...afastamentosDeclarados(declarado), ...novasDeclaradas(receita)].sort((a, b) => a.parte.localeCompare(b.parte)),
     referencias: [
       ...referencias.imagens.map((c) => ({ caminho: c, ...(critica.referencias[basename(c)] ? { lado: critica.referencias[basename(c)] } : {}) })),
@@ -3169,7 +3158,6 @@ export async function vistasParaCritica(peca, { logger = null, saida = null, ref
       ? { arquivo: sobrepor.feita?.arquivo ?? null, linhas: sobrepor.feita?.medidas.linhas ?? [], fora: sobrepor.fora }
       : null,
     encaixes,
-    anteriores: pontosJaAtribuidos((dep.rodadasAnteriores ?? rodadasDaPasta)(pastaDasRodadas(peca, caminho))),
     modelo: [conjunto, traseira, esquerda].flatMap((r) => arquivosDe(r).map((arquivo) => ({ arquivo, vista: vistaDoArquivo(arquivo, peca) ?? 'vista' }))),
     arame: [
       ...arquivosDe(arame).map((arquivo) => ({ arquivo, vista: vistaDoArquivo(arquivo, peca) ?? 'vista', tipo: 'arame' })),

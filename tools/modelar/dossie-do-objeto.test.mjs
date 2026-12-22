@@ -69,7 +69,7 @@ describe('o dossiê gerado', () => {
     const { texto } = await montarDossie('objeto-de-prova', { raiz: FIXTURE, docs: DOCS, aMao: secoesAMao(readFileSync(dossieDe(FIXTURE, 'objeto-de-prova'), 'utf8')) });
     expect(texto).toContain('- Escala: largura da caixa, 200 mm');
     expect(texto).toContain('| `caixa` | cubo ×2, transladar ×1, subtrair ×1, parte ×1, material ×1 |');
-    expect(texto).toContain('| 1 | 2026-11-20 | passou | - | - | 4 | 1 | a pessoa, 2026-11-21: tampa de 4 mm está boa, a caixa segue |');
+    expect(texto).toContain('| 1 | 2026-11-20 | passou | - | - | 4 | 1 | aceita: a pessoa, 2026-11-21: tampa de 4 mm está boa, a caixa segue |');
     expect(texto).toContain('banco de provas: [estudo-de-prova](../../../documentos/modelar/banco-de-provas/estudo-de-prova); tabela de tentativas: [README.md](../../../documentos/modelar/banco-de-provas/estudo-de-prova/README.md)');
     expect(texto).toContain('`2026-11-10-caixas-antigas.md`');
     expect(texto).not.toContain('nada a ver com a pasta');

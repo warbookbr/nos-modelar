@@ -86,14 +86,14 @@ function peca(nome, { receita = {}, alinhamento = {}, arquivos = {}, ...rodadas 
   return nome;
 }
 /* O objeto de várias peças, com a montagem fora da ordem das etapas para a ordem ter de sair delas. */
-function objeto(nome, partes, { alinhamento = {}, aceitas = [], montagem = true } = {}) {
+function objeto(nome, partes, { alinhamento = {}, aceitas = [], porAceite = 'Prova, 2026-12-21: aceita', montagem = true } = {}) {
   const pasta = pastaDe(nome);
   const ids = Object.keys(partes);
   gravar(pasta, { 'ALINHAMENTO.md': textoDoAlinhamento(alinhamento) });
   if (montagem) {
     gravar(pasta, {
       'montagem.json': { instancias: [...ids].reverse().map((id) => ({ id, alvo: { tipo: 'peca', ref: `${nome}/${id}` } })), etapas: ids },
-      'montagem.etapas.json': { formato: 'mecanifica.registro-de-etapas', versao: 3, montagem: nome, eventos: aceitas.map((instancia) => ({ tipo: 'aceite', instancia, aceite: { por: 'Prova, 2026-12-21: aceita' } })) },
+      'montagem.etapas.json': { formato: 'mecanifica.registro-de-etapas', versao: 3, montagem: nome, eventos: aceitas.map((instancia) => ({ tipo: 'aceite', instancia, aceite: { por: porAceite } })) },
     });
   }
   for (const [id, { receita = {}, ...rodadas }] of Object.entries(partes)) {
@@ -171,8 +171,31 @@ describe('as regras do mapa', () => {
     gravar(join(pastaDe('na-ordem'), 'partes/avulsa'), { 'receita.js': 'throw new Error("a peça que a montagem não cita foi lida");\n' });
     expect(await onde(objeto('na-ordem', partes, { aceitas: ['base'] }))).toEqual(['decidir', 9, 'na-ordem/coluna', null]);
     expect(await onde(objeto('na-ordem', partes, { aceitas: ['base', 'coluna'] }))).toEqual(['fechada', 13, 'na-ordem', null]);
-    /* a decisão gravada para a rodada vence o aceite da instância */
-    expect(await onde(objeto('muda-e-aceita', { base: { rodadas: [FECHADA], decisao: { efeito: 'muda' } } }, { aceitas: ['base'] }))).toEqual(['modelar-parte', 10, 'muda-e-aceita/base', null]);
+    /* com a decisão gravada e o aceite da instância, vale o mais novo; no mesmo dia, ou sem data no aceite, a gravada */
+    const comMuda = (nome, porAceite) => objeto(nome, { base: { rodadas: [FECHADA], decisao: { efeito: 'muda' } } }, { aceitas: ['base'], porAceite });
+    expect(await onde(comMuda('muda-e-aceita', 'Prova, 2026-12-21: aceita'))).toEqual(['modelar-parte', 10, 'muda-e-aceita/base', null]);
+    expect(await onde(comMuda('muda-e-aceite-sem-data', 'Prova aceitou'))).toEqual(['modelar-parte', 10, 'muda-e-aceite-sem-data/base', null]);
+    expect(await onde(comMuda('muda-e-aceita-depois', 'Prova, 2026-12-22: aceita'))).toEqual(['fechada', 13, 'muda-e-aceita-depois', null]);
+  });
+
+  it('a receita declarada sem rodada está fechada, e a mudança ou a pausa pedida depois mora na declaração e vale, sem comparar datas', async () => {
+    const com = async (nome, efeito, { deHoje = false } = {}) => {
+      peca(nome, { rodadas: [FECHADA], decisao: { efeito: 'pausa' }, mudou: !deHoje });
+      const decisao = efeito ? { decisao: { decisao: 'Prova, 2026-12-20: palavras da pessoa', efeito, gravadaEm: '2026-12-21T12:00:00.000Z' } } : {};
+      gravar(pastaDe(nome), { 'rodadas/sem-rodada.json': { receita: impressaoDasFontes(join(pastaDe(nome), 'receita.js')).sha256, por: 'Prova, 2026-12-21: segue sem rodada', motivo: 'peça de prova', ...decisao } });
+      return (await onde(nome)).slice(0, 2);
+    };
+    expect(await com('sr-so', null)).toEqual(['fechada', 13]);
+    expect(await com('sr-muda', 'muda')).toEqual(['modelar-parte', 10]);
+    expect(await com('sr-pausa', 'pausa')).toEqual(['decidir', 9]);
+    expect(await com('sr-aceita', 'aceita')).toEqual(['fechada', 13]);
+    /* com rodada da receita de hoje, a declaração não tem efeito: vale o que se gravou sobre a rodada */
+    expect(await com('sr-com-rodada', 'muda', { deHoje: true })).toEqual(['decidir', 9]);
+    /* a decisão sem o formato da pessoa é irregular, e não some */
+    expect(await com('sr-torta', 'talvez')).toEqual(['situacao-irregular', 1]);
+    const janela = async (nome) => (await lugarDaPeca(nome, { raiz: RAIZ })).ficha.texto.split('## As decisões em vigor')[1].split('\n## ')[0];
+    expect(await janela('sr-pausa')).toContain('depois de declarar a receita sem rodada, pausa: Prova, 2026-12-20');
+    expect(await janela('sr-pausa')).not.toContain('rodada 1,');
   });
 });
 
@@ -197,9 +220,8 @@ describe('a ficha', () => {
   });
 
   it('o lugar sem ficha escrita diz isso e o comando de hoje, e o roteiro de cada lugar existe', async () => {
-    const { texto } = await rodar([peca('fechou', { rodadas: [FECHADA] })], { raiz: RAIZ });
-    expect(texto.split('\n')[0]).toContain('--efeito=<aceita|muda|pausa>');
-    expect(texto.split('\n')[1]).toBe('a ficha de decidir ainda não existe; o comando de hoje que serve é npm run comecar -- modelar/rodada');
+    const { texto } = await rodar([peca('irregular', { alinhamento: { aceite: false }, rodadas: [FECHADA] })], { raiz: RAIZ });
+    expect(texto.split('\n')[1]).toBe('a ficha de situacao-irregular ainda não existe; o comando de hoje que serve é npm run comecar -- modelar/rodada');
     const roteiros = ler('docs/modelar/roteiros/roteiros.json');
     for (const roteiro of Object.values(ROTEIRO_DO_LUGAR)) expect(roteiros).toContain(`"${roteiro}"`);
   });
@@ -248,6 +270,47 @@ describe('a ficha', () => {
     const naFicha = [...secao(ler(`${PASTA_DAS_FICHAS}/alinhar.md`), '### A técnica de cada parte').matchAll(/^- `([^`]+)`:/gm)].map((m) => m[1]);
     expect(tabela).toEqual([...TECNICAS_DE_PARTE]);
     expect(naFicha).toEqual([...TECNICAS_DE_PARTE]);
+  });
+});
+
+describe('as fichas de criticar, decidir e absorver-ajuste', () => {
+  const ficha = async (nome) => { const l = await lugarDaPeca(nome, { raiz: RAIZ }); expect(l.ficha.texto).not.toMatch(/\{\{/); return l.ficha.texto; };
+  const RUIM = { ...FECHADA, veredito: veredito(5, 'base') };
+
+  it('criticar traz a última rodada e diz que a que reprovou não serve de linha de base; a ficha do crítico é o pedido.md', async () => {
+    const texto = await ficha(peca('c-mudou', { rodadas: [RUIM], mudou: true }));
+    expect(texto).toContain('- rodadas gravadas: 1; o laço para na 6');
+    expect(texto).toContain('- defeito em `base`: `angulo` maior em na face de cima; o que se vê: a parte pende para a direita');
+    expect(texto).toContain('- a rodada 1 reprovou e não serve de linha de base');
+    expect(texto).toContain('`npm run vistas:critica -- c-mudou`');
+    expect(await ficha(peca('c-fechada', { rodadas: [FECHADA], mudou: true }))).not.toContain('- a rodada 1 reprovou');
+    const doCritico = await lugarDaPeca('c-mudou', { raiz: RAIZ, papel: 'critico' });
+    expect(doCritico.ficha).toBeNull();
+    expect(doCritico.semFicha).toContain('a ficha do crítico é o pedido.md do pacote');
+  });
+
+  it('decidir diz o caso, os defeitos em aberto e o comando pronto com a peça e a rodada', async () => {
+    const COMANDO = (nome, n) => `node tools/modelar/rodada-de-modelagem.mjs ${nome} --decisao-da-pessoa "<quem decidiu>, <AAAA-MM-DD>: <as palavras ou o porquê>" --efeito=<aceita|muda|pausa> --rodada ${n}`;
+    const casos = [
+      ['d-fechou', { rodadas: [FECHADA] }, 'a rodada fechou, sem defeito e com a nota mínima', `${COMANDO('d-fechou', 1)}\n`],
+      ['d-parou', { rodadas: [RUIM, RUIM, RUIM] }, 'parada sem convergência: os defeitos não caíram', `${COMANDO('d-parou', 3)}\n`],
+      ['d-limite', { rodadas: [6, 5, 4, 3, 2, 1].map((n) => ({ ...FECHADA, veredito: veredito(5, ...Array(n).fill('base')) })) }, 'parada no limite: 6 rodadas com 1 defeito(s) em aberto', `${COMANDO('d-limite', 6)}\n`],
+      ['d-pausada', { rodadas: [RUIM], decisao: { efeito: 'pausa' } }, 'pausada: Prova, 2026-12-21: palavras da pessoa', `${COMANDO('d-pausada', 1)} --substituir\n`],
+    ];
+    for (const [nome, rodadas, caso, comando] of casos) {
+      const texto = await ficha(peca(nome, rodadas));
+      expect(texto, nome).toContain(`- caso: ${caso}`);
+      expect(texto, nome).toContain(comando);
+    }
+    expect(await ficha('d-limite')).toContain('- defeito em `base`');
+  });
+
+  it('absorver-ajuste diz o arquivo, as partes mexidas e os que esperam, e os comandos já o levam', async () => {
+    const ajuste = { formato: 'mecanifica.alvo-do-ajuste/1', peca: 'a-puxada', partes: [], gestos: [{ junta: 'base+coluna', deslocamento: [0, 0.01, 0] }], descricaoDoGesto: { mexidas: ['coluna'] } };
+    const texto = await ficha(peca('a-puxada', { arquivos: { 'rodadas/ajustes/ajuste-01.json': { ...ajuste, absorvidoPor: `sha256:${'a'.repeat(64)}` }, 'rodadas/ajustes/ajuste-02.json': ajuste, 'rodadas/ajustes/ajuste-03.json': ajuste }, rodadas: [FECHADA] }));
+    expect(texto).toContain('- o que ele traz: 1 junta(s) puxada(s); partes mexidas: `coluna`');
+    expect(texto).toContain('- outros à espera, um por vez, depois deste: `ajuste-03.json`');
+    expect(texto).toContain('`npm run absorver -- procedural/pecas/a-puxada/rodadas/ajustes/ajuste-02.json --receita=a-puxada --gravar`');
   });
 });
 

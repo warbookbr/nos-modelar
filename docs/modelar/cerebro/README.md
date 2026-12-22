@@ -47,7 +47,7 @@ A técnica de cada parte é escolhida no alinhamento e gravada no `PLANO`, no ca
 
 ## A regra do lugar
 
-O lugar se lê só de arquivos da pasta da peça, nesta ordem, valendo a primeira regra que casa. A receita é aberta para ler o `PLANO` e a lista de passos, sem executar os passos. A conversa não entra na leitura. O aceite do alinhamento é a seção "Aceite" do `ALINHAMENTO.md`, que `npm run alinhamento` grava. "Decisão" é a gravada para a última rodada em `rodadas/decisoes-da-pessoa.json`, com o efeito `aceita`, `muda` ou `pausa`; sem ela, o aceite vigente da instância em `montagem.etapas.json` vale como `aceita`.
+O lugar se lê só de arquivos da pasta da peça, nesta ordem, valendo a primeira regra que casa. A receita é aberta para ler o `PLANO` e a lista de passos, sem executar os passos. A conversa não entra na leitura. O aceite do alinhamento é a seção "Aceite" do `ALINHAMENTO.md`, que `npm run alinhamento` grava. "Decisão" é a gravada para a última rodada em `rodadas/decisoes-da-pessoa.json`, com o efeito `aceita`, `muda` ou `pausa`; sem ela, o aceite vigente da instância em `montagem.etapas.json` vale como `aceita`. Havendo os dois, vale o de dia mais novo; no mesmo dia vale a decisão gravada, porque um pedido de mudança perdido custa mais do que um aceite repetido, e ela se troca com `--substituir`.
 
 O nome sem pasta não é lugar: a ferramenta o recusa e lista os nomes parecidos, e com `--nova` responde pela regra 2.
 
@@ -58,14 +58,14 @@ O nome sem pasta não é lugar: a ferramenta o recusa e lista os nomes parecidos
 5. Um esboço tem `emAberto: true` e não tem em `escolha` uma das opções dele, com quem escolheu, a data e as palavras, que `npm run escolha` grava: `escolher-forma`. O aceite do alinhamento vale com a escolha em aberto, que a ficha dele manda dizer à pessoa; ela se faz depois da referência e antes de modelar.
 6. Um ajuste em `rodadas/ajustes/` não tem em `absorvidoPor` o hash da receita que o absorveu: `absorver-ajuste`.
 7. Uma parte do `PLANO` não tem na receita um passo que lhe dê o nome (`parte`, ou `divisaoPorContorno` na região de uma chapa): `modelar-parte`, com o foco na primeira delas, na ordem do `PLANO`. A pausa da pessoa sobre a receita de hoje vale antes, pela regra 9.
-8. Não há `sem-rodada.json` válido para a receita de hoje, e não há rodada, ou a receita mudou desde a última, ou a última passou nas medidas e não tem veredito nem decisão: `criticar`.
+8. A receita de hoje não foi declarada sem rodada, e não há rodada, ou a receita mudou desde a última, ou a última passou nas medidas e não tem veredito nem decisão: `criticar`.
 9. A última rodada é da receita de hoje e a decisão sobre ela é `pausa`; ou não há decisão, todas as partes do `PLANO` estão na rodada, e ela fechou ou o laço parou no limite ou sem convergência: `decidir`.
 10. A última rodada é da receita de hoje e a decisão sobre ela é `muda`; ou não há decisão e nenhum caso da regra 9 vale (medida reprovada, parte ausente, defeito ou nota abaixo da mínima): `modelar-parte`, com o foco na primeira parte citada pela decisão ou pela rodada, na ordem do `PLANO`, ou na peça inteira quando nenhuma é citada.
 11. A peça tem `montagem.json` e alguma instância não tem aceite vigente: `montar`.
 12. O `PLANO` declara `destino` (formato e caminho do arquivo) e o arquivo não existe: `exportar`. Sem `destino`, a etapa é pulada.
 13. Nenhuma das anteriores: `fechada`. Uma decisão `muda` sobre a última rodada reabre a peça pela regra 10.
 
-Com `sem-rodada.json` válido para a receita de hoje, as regras 9 e 10 não se aplicam, porque a pessoa já decidiu que ela segue sem rodada. A declaração de uma receita anterior não é irregular: a peça cai na regra 8.
+A receita de hoje está declarada sem rodada quando o `sem-rodada.json` traz o hash dela e nenhuma rodada é dela; então as regras 8 a 10 não se aplicam. A mudança ou a pausa que a pessoa pede depois de declarar se grava na própria declaração e vale nas regras 9 e 10 como a decisão de uma rodada, sem comparar datas. A declaração de uma receita anterior não é irregular: a peça cai na regra 8.
 
 A regra 12 só passa a casar quando `destino` existir no formato do `PLANO`, na fatia 4 do plano.
 
@@ -84,6 +84,8 @@ Depois da linha vem a ficha do lugar, quando já escrita. A de `alinhar` tem dua
 A etapa `referencia` tem quatro fichas. A de [quem conduz](etapas/referencia-conduzir.md) diz em que ponto a imagem está e traz só o passo de agora, com a mensagem do despacho; a do desenhista é a do [contorno](etapas/referencia-contorno.md) ou a da [prancha](etapas/referencia-prancha.md), conforme o que falta desenhar; a do [crítico](etapas/referencia-critico.md) traz o alvo, o desenho e o roteiro dele, sem semente, nota nem o que mudou. O ponto sai de `tools/cerebro/referencia.mjs`: por desenhar, por criticar ou à espera da pessoa, no contorno de cada imagem em uso e depois na prancha. O defeito de forma visto na prancha volta ao contorno. O apoio que diz em `mede`, no `papeis.json`, as medidas que só ele mostra também passa pelo contorno, e o fechamento só vale para o desenho que foi julgado.
 
 A ficha de [`escolher-forma`](etapas/escolher-forma.md) mostra as opções do `.esboco.json` em aberto, e `npm run escolha` grava nele a opção da pessoa.
+
+A ficha de [`criticar`](etapas/criticar.md) é de quem conduz. A do crítico é o `pedido.md` que `npm run vistas:critica` grava com o pacote: ele só lê arquivos, o pacote mora fora da pasta da peça, e o pedido já traz a forma prometida, os critérios e as imagens. O que a pessoa aceitou diferente da referência entra nele como forma combinada, declarada em `CRITICA` na receita, sem dizer que houve rodada. A partir da segunda rodada, as vistas isoladas são as das partes que mudaram ou têm defeito, mais até duas que ficaram iguais, sem dizer qual é qual. Fora a escolha dessas vistas e o número na pasta do pacote, o pedido é o mesmo com e sem as rodadas, e um teste o prova. A de [`decidir`](etapas/decidir.md) traz o caso, as saídas da parada e o comando que grava a resposta da pessoa, e a de [`absorver-ajuste`](etapas/absorver-ajuste.md), o arquivo do ajuste nos comandos. Os comandos que gravam a rodada, a decisão e a absorção terminam com a linha do lugar.
 
 As folhas moram em `tecnicas/`, uma por técnica, e toda técnica da lista tem a sua: [`revolucao`](tecnicas/revolucao.md), [`intersecao-pelas-vistas`](tecnicas/intersecao-pelas-vistas.md), [`acabamento`](tecnicas/acabamento.md), [`primitivas`](tecnicas/primitivas.md), [`extrusao`](tecnicas/extrusao.md), [`arranjo`](tecnicas/arranjo.md), [`embutido-rente`](tecnicas/embutido-rente.md), [`perfil-varrido`](tecnicas/perfil-varrido.md), [`subdivisao`](tecnicas/subdivisao.md), [`chapa-de-lataria`](tecnicas/chapa-de-lataria.md) e [`familia`](tecnicas/familia.md). Um teste cobra a folha de cada técnica, executa o trecho dela e cobra que ele feche a malha.
 

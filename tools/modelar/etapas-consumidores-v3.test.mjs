@@ -86,7 +86,7 @@ describe('os consumidores do estado, sobre um registro v3 em disco', () => {
     gravarV3(3);
     const montagem = { arquivo, instancia: 'roda', instancias: ['roda'] };
     const dependencias = {
-      medirReceita: async () => ({ passou: true, sha256: 'sha256:de-ensaio', relatorio: 'ok' }), blender: null, rodadasAnteriores: () => [],
+      medirReceita: async () => ({ passou: true, sha256: 'sha256:de-ensaio', relatorio: 'ok' }), blender: null,
       montagemDaPeca: () => montagem,
       olharBancada: async () => { throw new Error('parar aqui'); },
     };

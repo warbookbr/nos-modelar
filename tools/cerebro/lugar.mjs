@@ -26,7 +26,7 @@ import { rodadaFechou } from '../../src/autoria/veredito-de-forma.js';
 import { distanciaDeEdicao, lerArgumentos } from '../modelar/argumentos.mjs';
 import { ARQUIVO_SEM_RODADA, lerAlinhamento, lerDeclaracaoSemRodada, lerReferencias } from '../modelar/fluxo-do-objeto.mjs';
 import { importarReceita, receitaDoModulo } from '../modelar/importar-receita.mjs';
-import { comandoDaDecisao, lerDecisoesDaPessoa, lerRodadas } from '../modelar/leitura-das-rodadas.mjs';
+import { comandoDaDecisao, efeitoTexto, lerDecisoesDaPessoa, lerRodadas } from '../modelar/leitura-das-rodadas.mjs';
 import { papeisDasReferencias, pastaDasReferencias } from '../modelar/objeto.mjs';
 import { semAvisos } from '../modelar/relatorio-da-medida.mjs';
 import { resolverCaminhoReceita } from '../modelar/resolver-caminho-receita.mjs';
@@ -41,7 +41,8 @@ export const PASTA_DAS_FICHAS = 'docs/modelar/cerebro/etapas';
 export const PAPEIS = Object.freeze(['quem-conduz', 'modelador', 'critico', 'desenhista']);
 /* `peca` e `foco` entram nos comandos da ficha, para ela nunca citar o nome de outra peça. */
 export const JANELAS = Object.freeze({ estado: '{{estado-do-foco}}', decisoes: '{{decisoes-em-vigor}}', peca: '{{peca}}', foco: '{{foco}}', receita: '{{receita}}', despacho: '{{despacho}}', folhas: '{{folhas}}', encaixe: '{{encaixe}}', variasPecas: '{{varias-pecas}}', instancia: '{{instancia}}',
-  imagem: '{{imagem}}', base: '{{base}}', gerar: '{{gerar}}', registrar: '{{registrar}}', pacote: '{{pacote}}', desenho: '{{desenho}}', roteiro: '{{roteiro}}', esboco: '{{esboco}}' });
+  imagem: '{{imagem}}', base: '{{base}}', gerar: '{{gerar}}', registrar: '{{registrar}}', pacote: '{{pacote}}', desenho: '{{desenho}}', roteiro: '{{roteiro}}', esboco: '{{esboco}}',
+  comando: '{{comando-da-decisao}}', ajuste: '{{ajuste}}' });
 
 /* O comando de hoje de cada lugar, enquanto a ficha dele não está escrita. */
 export const ROTEIRO_DO_LUGAR = Object.freeze({
@@ -64,6 +65,10 @@ const FICHAS = Object.freeze({
   referencia: { papeis: ['quem-conduz', 'desenhista', 'critico'] },
   'escolher-forma': { arquivo: 'escolher-forma.md', papeis: ['quem-conduz'] },
   'modelar-parte': { arquivo: 'modelar-parte.md', papeis: ['quem-conduz', 'modelador'], doPapel: { 'quem-conduz': 'modelar-parte-conduzir.md' } },
+  /* a ficha do crítico é o `pedido.md` do pacote, que mora fora da pasta da peça, e por isso não sai daqui */
+  criticar: { arquivo: 'criticar.md', papeis: ['quem-conduz'] },
+  decidir: { arquivo: 'decidir.md', papeis: ['quem-conduz'] },
+  'absorver-ajuste': { arquivo: 'absorver-ajuste.md', papeis: ['quem-conduz'] },
 });
 const FICHA_DA_REGRA = Object.freeze({ 3: 'alinhar-aceite.md' });
 /* O que a ficha de `modelar-parte` ganha na peça de montagem: a seção do encaixe que cabe ao papel, do arquivo que a porta entrega inteiro. */
@@ -102,7 +107,7 @@ async function lerPlano(arquivo) {
     const { destino = null, ...resto } = cru;
     const plano = normalizarPlanoDeModelagem(resto);
     const ordem = cru.partes.map((p) => p.nome.trim());
-    return { plano, ordem, destino, defeito: null, contatos: receita?.contatos ?? [], separados: receita?.separados ?? [],
+    return { plano, ordem, destino, defeito: null, contatos: receita?.contatos ?? [], separados: receita?.separados ?? [], declaraOrigens: Boolean(receita?.ORIGENS),
       partesSemPasso: () => partesSemPasso(receita, ordem), passoDaParte: (nome) => receita.PASSOS.find((p) => p?.[1]?.nome === nome)?.[1] ?? null, portas: () => portasDaReceita(receita), origem: () => origemDaReceita(receita) };
   } catch (erro) { return { plano: null, ordem: [], destino: null, defeito: `o PLANO está incompleto (${primeiraLinha(erro.message)})` }; }
 }
@@ -197,9 +202,23 @@ const naUnidade = (lugar, u, falta, parte = null) => ({ lugar, foco: u.ref, part
 /* A regra que se aplica a cada parte, na ordem da montagem, ou à receita única. */
 const porUnidade = (casa) => (f) => { for (const u of f.unidades) { const r = casa(u, f); if (r) return r; } return null; };
 const fechou = (u) => Boolean(u.ultima.medidas.passou && u.ultima.veredito && rodadaFechou(u.ultima.veredito).fechou);
-/* A decisão da pessoa sobre a última rodada: a gravada para ela, que cita a rodada, ou o aceite vigente de uma instância na montagem. */
-const decisaoDaPessoa = (u, f) => u.decisoes.find((d) => d.rodada === u.ultima?.numero) ?? (u.instancias.some((i) => f.aceites.has(i)) ? { efeito: 'aceita' } : null);
-const semRodadaPorDecisao = (u) => Boolean(u.declaracao?.valida);
+/* O dia que o texto "quem, AAAA-MM-DD: palavras" traz; vazio no aceite antigo sem data, que assim não vence nada. */
+const diaDe = (texto) => /,\s*(\d{4}-\d{2}-\d{2})\s*:/.exec(texto ?? '')?.[1] ?? '';
+/* A declaração sem rodada responde pela receita de hoje enquanto nenhuma rodada é dela. A mudança ou a pausa que a pessoa pede depois de declarar
+   mora na própria declaração: a ordem entre as duas sai do arquivo, e não da data. */
+const declarada = (u) => Boolean(u.declaracao?.valida) && !u.igualADaRodada;
+const decisaoGravada = (u) => (declarada(u) ? u.declaracao.decisao : u.decisoes?.find((d) => d.rodada === u.ultima?.numero)) ?? null;
+/* A decisão da pessoa sobre a receita: a gravada, ou o aceite vigente de uma instância na montagem. Com os dois, vale o de dia mais novo; no
+   mesmo dia, a gravada, porque o pedido de mudança perdido sai mais caro do que o aceite que se grava de novo com `--substituir`. */
+function decisaoDaPessoa(u, f) {
+  const gravada = decisaoGravada(u);
+  const aceites = u.instancias.filter((i) => f.aceites.has(i)).map((i) => diaDe(f.aceites.get(i).por));
+  if (!aceites.length || (gravada && !aceites.some((dia) => dia > diaDe(gravada.decisao)))) return gravada;
+  return { efeito: 'aceita' };
+}
+const semRodadaPorDecisao = (u) => declarada(u) && ['aceita', undefined].includes(decisaoGravada(u)?.efeito);
+const comandoDoFoco = (u) => (declarada(u) ? comandoDaDecisao(u.ref, '').replace(/ --rodada $/, '') : comandoDaDecisao(u.ref, u.ultima.numero));
+const quandoDecidiu = (u) => (declarada(u) ? 'depois de declarar a receita sem rodada' : `na rodada ${u.ultima.numero}`);
 const ausentesDaRodada = (u) => { const entregues = new Set((u.ultima.partes ?? []).map((p) => p.nome)); return u.ordem.filter((nome) => !entregues.has(nome)); };
 const defeitosDaParte = (u, parte) => (u.ultima?.veredito?.defeitos ?? []).filter((d) => d.parte === parte);
 /* As partes que a medida reprovada diz prometidas no PLANO e sem face, no texto que o `descrever` escreve. */
@@ -247,24 +266,22 @@ function escolhaEmAberto(f) {
 }
 
 function ajusteSolto(u, f) {
-  for (const nome of nomesDe(join(u.pastaRodadas, 'ajustes'), '.json')) {
-    if (!IMPRESSAO.test(lerJson(join(u.pastaRodadas, 'ajustes', nome), f.raiz)?.absorvidoPor ?? '')) {
-      return naUnidade('absorver-ajuste', u, `o ajuste rodadas/ajustes/${nome} na receita, com o hash dela no campo "absorvidoPor"`);
-    }
-  }
-  return null;
+  const [nome] = ajustesSoltos(u, f);
+  return nome ? naUnidade('absorver-ajuste', u, `o ajuste rodadas/ajustes/${nome} na receita, com o hash dela no campo "absorvidoPor"`) : null;
 }
+const ajustesSoltos = (u, f) => nomesDe(join(u.pastaRodadas, 'ajustes'), '.json').filter((nome) => !IMPRESSAO.test(lerJson(join(u.pastaRodadas, 'ajustes', nome), f.raiz)?.absorvidoPor ?? ''));
 
 function parteSemPasso(u, f) {
   /* a pausa da pessoa sobre a receita de hoje vale antes da parte que falta: a regra 9 responde por ela */
-  if (u.igualADaRodada && decisaoDaPessoa(u, f)?.efeito === 'pausa' && !semRodadaPorDecisao(u)) return null;
+  if ((u.igualADaRodada || declarada(u)) && decisaoDaPessoa(u, f)?.efeito === 'pausa') return null;
   let partes;
   try { partes = u.partesSemPasso(); } catch (erro) { return naUnidade('modelar-parte', u, `a lista de PASSOS da receita, que não se deixa ler (${primeiraLinha(erro.message)})`); }
   return partes.length ? naUnidade('modelar-parte', u, `o passo que dá o nome à parte na receita${partes.length > 1 ? `; sem passo também ${cita(partes.slice(1))}` : ''}`, partes[0]) : null;
 }
 
 function semJulgamento(u, f) {
-  if (semRodadaPorDecisao(u)) return null;
+  /* declarada, não falta julgar a receita, ainda que a pessoa peça mudança ou pausa depois */
+  if (declarada(u)) return null;
   if (!u.ultima) return naUnidade('criticar', u, 'a primeira rodada da receita, com o veredito do crítico');
   if (!u.igualADaRodada) return naUnidade('criticar', u, `a rodada da receita de hoje: ela mudou desde a rodada ${u.ultima.numero}, a última gravada`);
   if (u.ultima.medidas.passou && !u.ultima.veredito && !decisaoDaPessoa(u, f)) return naUnidade('criticar', u, `o veredito do crítico sobre a rodada ${u.ultima.numero}, que passou nas medidas`);
@@ -274,16 +291,15 @@ function semJulgamento(u, f) {
 /* As regras 9 e 10 só recebem a rodada da receita de hoje, porque a 8 vem antes. */
 function esperaDecisao(u, f) {
   if (semRodadaPorDecisao(u)) return null;
-  const { numero } = u.ultima;
-  const comando = comandoDaDecisao(u.ref, numero);
+  const comando = comandoDoFoco(u);
   const decisao = decisaoDaPessoa(u, f);
-  if (decisao) return decisao.efeito === 'pausa' ? naUnidade('decidir', u, `a pessoa retomar a peça, que ela pausou na rodada ${numero}; a decisão nova se grava por ${comando} --substituir`) : null;
+  if (decisao) return decisao.efeito === 'pausa' ? naUnidade('decidir', u, `a pessoa retomar a peça, que ela pausou ${quandoDecidiu(u)}; a decisão nova se grava por ${comando} --substituir`) : null;
   if (ausentesDaRodada(u).length) return null;
   if (fechou(u)) {
-    return naUnidade('decidir', u, `a decisão da pessoa sobre a forma da rodada ${numero}, gravada por ${comando}`);
+    return naUnidade('decidir', u, `a decisão da pessoa sobre a forma da rodada ${u.ultima.numero}, gravada por ${comando}`);
   }
   const { acao, motivo } = proximaAcao(u.rodadas, u.paradas);
-  return acao === 'parar-limite' || acao === 'parar-sem-convergencia' ? naUnidade('decidir', u, `a decisão da pessoa sobre a parada do laço (${motivo}), gravada por ${comando}`) : null;
+  return acao === 'parar-limite' || acao === 'parar-sem-convergencia' ? naUnidade('decidir', u, `a decisão da pessoa sobre a parada do laço (${motivo.replace(/\.$/, '')}), gravada por ${comando}`) : null;
 }
 
 /* As partes que a rodada de hoje manda mudar: as da decisão da pessoa ou, sem ela, as dos defeitos, as que não chegaram à peça e as que quem modelou marcou como fora do PLANO. */
@@ -300,10 +316,10 @@ function pedeCorrecao(u, f) {
 
 /* O fato que falta na rodada da receita de hoje, dito da parte, ou da peça inteira quando a rodada não cita nenhuma. */
 function faltaNaRodada(u, f, parte) {
-  const { numero, medidas, veredito } = u.ultima;
   const decisao = decisaoDaPessoa(u, f);
-  if (decisao?.partes && parte && !decisao.partes.includes(parte)) return `nada nesta parte: na rodada ${numero} a pessoa pediu mudança em ${cita(decisao.partes)}`;
-  if (decisao) return `a mudança que a pessoa pediu na rodada ${numero}: ${decisao.decisao}`;
+  if (decisao?.partes && parte && !decisao.partes.includes(parte)) return `nada nesta parte: ${quandoDecidiu(u)} a pessoa pediu mudança em ${cita(decisao.partes)}`;
+  if (decisao) return `a mudança que a pessoa pediu ${quandoDecidiu(u)}: ${decisao.decisao}`;
+  const { numero, medidas, veredito } = u.ultima;
   const defeitos = defeitosDaParte(u, parte).length;
   if (defeitos) return `a correção de ${defeitos} defeito(s) que a rodada ${numero} aponta na parte`;
   if (ausentesDaRodada(u).includes(parte)) return `a parte nas partes da rodada ${numero}, a última`;
@@ -414,7 +430,7 @@ function tabelaDoAlinhamento(f, titulo) {
 function motivoDeModelar(f, lugar, u, papel) {
   const linhas = [`o que trouxe aqui: ${lugar.lugar === 'criticar' ? `a peça está em \`criticar\`, onde falta ${lugar.falta}; esta ficha veio por \`--parte\`, para o que a medida da receita de hoje reprovar nesta parte`
     : lugar.falta.startsWith('nada ') ? lugar.falta : `falta ${lugar.falta}`}`];
-  if (lugar.regra === 7 || !u.ultima) return linhas;
+  if (lugar.regra === 7 || !u.ultima || declarada(u)) return linhas;
   const antiga = lugar.lugar === 'criticar';
   const daRodada = antiga ? `na rodada ${u.ultima.numero}, de antes da receita de hoje, ` : '';
   const decisao = decisaoDaPessoa(u, f);
@@ -425,6 +441,56 @@ function motivoDeModelar(f, lugar, u, papel) {
   if (!decisao && !antiga) linhas.push(...naoConfere(u).filter((p) => !lugar.parte || p.nome === lugar.parte || papel === 'quem-conduz').map((p) => `quem modelou diz que \`${p.nome}\` não confere: ${emUmaLinha(p.observacao)}`));
   if (u.ultima.notaDePassagem) linhas.push(`nota de quem modelou a rodada ${u.ultima.numero}: ${emUmaLinha(u.ultima.notaDePassagem)}`);
   return linhas;
+}
+
+/* ---- a janela do estado em `criticar`, `decidir` e `absorver-ajuste` ---- */
+
+const defeitoEmLinha = (d) => `defeito em \`${d.parte}\`: \`${d.tipo}\` ${d.sentido} em ${d.onde}; o que se vê: ${d.evidencia}`;
+const cabecaDoEstado = (f, u) => [`peça: \`${f.peca}\`; foco: \`${u.ref}\`, a peça inteira`, `receita: \`${caminhoDaReceita(f, u)}\``];
+
+function estadoDeCriticar(f, lugar) {
+  const u = f.unidades.find((x) => x.ref === lugar.foco);
+  const { limite } = u.paradas;
+  const linhas = [...cabecaDoEstado(f, u), `o que trouxe aqui: falta ${lugar.falta}`, `rodadas gravadas: ${u.rodadas.length}${Number.isFinite(limite) ? `; o laço para na ${limite}` : ', sem limite'}`];
+  if (u.ultima) {
+    const { numero, medidas, veredito } = u.ultima;
+    linhas.push(`rodada ${numero}, a última: ${!medidas.passou ? 'a medida reprovou' : veredito ? `nota ${veredito.nota}, ${veredito.defeitos.length} defeito(s)` : 'sem veredito'}`);
+    if (veredito && !fechou(u)) linhas.push(...veredito.defeitos.map(defeitoEmLinha), `a rodada ${numero} reprovou e não serve de linha de base: o que ela não citou não está aprovado`);
+  }
+  return lista([...linhas, ...fechamentosDasReferencias(f)]);
+}
+
+/* Os quatro casos da regra 9, na ordem dela. */
+function casoDeDecidir(u, f) {
+  const decisao = decisaoDaPessoa(u, f);
+  if (decisao?.efeito === 'pausa') return `pausada: ${decisao.decisao}`;
+  if (fechou(u)) return 'a rodada fechou, sem defeito e com a nota mínima';
+  const { acao, motivo } = proximaAcao(u.rodadas, u.paradas);
+  return `${acao === 'parar-limite' ? 'parada no limite' : 'parada sem convergência'}: ${motivo.replace(/\.$/, '')}`;
+}
+
+function estadoDeDecidir(f, lugar) {
+  const u = f.unidades.find((x) => x.ref === lugar.foco);
+  if (declarada(u)) return lista([...cabecaDoEstado(f, u), 'rodada a decidir: nenhuma, porque a pessoa declarou a receita sem rodada; a folha não sai, e as vistas saem de `npm run bancada`', `caso: ${casoDeDecidir(u, f)}`, `partes da peça: ${cita(u.ordem)}`]);
+  const { numero, veredito } = u.ultima;
+  const linhas = [...cabecaDoEstado(f, u), `rodada a decidir: ${numero}`, `caso: ${casoDeDecidir(u, f)}`];
+  if (veredito) linhas.push(`nota do crítico: ${veredito.nota}`, ...(veredito.defeitos.length ? veredito.defeitos.map(defeitoEmLinha) : ['defeitos: nenhum']), `observação do crítico: ${emUmaLinha(veredito.observacao)}`);
+  linhas.push(...naoConfere(u).map((p) => `quem modelou diz que \`${p.nome}\` não confere: ${emUmaLinha(p.observacao)}`));
+  linhas.push(...(u.ultima.atrito ?? []).map((a) => `atrito da rodada: ${emUmaLinha(a)}`), `partes da peça: ${cita(u.ordem)}`);
+  return lista([...linhas, ...fechamentosDasReferencias(f)]);
+}
+
+const caminhoDoAjuste = (f, u, nome) => relative(f.raiz, join(u.pastaRodadas, 'ajustes', nome)).split(sep).join('/');
+function estadoDeAbsorver(f, lugar) {
+  const u = f.unidades.find((x) => x.ref === lugar.foco);
+  const [nome, ...outros] = ajustesSoltos(u, f);
+  const ajuste = lerJson(join(u.pastaRodadas, 'ajustes', nome), f.raiz);
+  const gestos = Array.isArray(ajuste?.gestos) ? ajuste.gestos.length : 0;
+  const mexidas = ajuste?.descricaoDoGesto?.mexidas ?? [];
+  const linhas = [...cabecaDoEstado(f, u), `ajuste a absorver: \`${caminhoDoAjuste(f, u, nome)}\``, `o que ele traz: ${gestos} junta(s) puxada(s); partes mexidas: ${cita(mexidas) || 'o arquivo não diz'}`];
+  if (outros.length) linhas.push(`outros à espera, um por vez, depois deste: ${cita(outros)}`);
+  linhas.push(`origens dos números, em \`ORIGENS\`: ${u.declaraOrigens ? 'a receita as declara, e todo parâmetro precisa da sua' : 'a receita não as declara; só o parâmetro novo precisa da sua'}`);
+  return lista(linhas);
 }
 
 /* As outras partes que se corrigem na mesma volta, cada uma com o comando da ficha dela. */
@@ -543,9 +609,12 @@ export function decisoesEmVigor(f, lugar) {
   for (const u of unidades) {
     const de = unidades.length > 1 ? ` de \`${u.ref}\`` : '';
     /* a mudança pedida só em outras partes não é da parte em foco */
-    for (const d of u.decisoes.filter((x) => !lugar.parte || !x.partes || x.partes.includes(lugar.parte))) decisoes.push(`rodada ${d.rodada}${de}, ${d.efeito}${d.partes ? ` em ${cita(d.partes)}` : ''}: ${d.decisao}`);
+    const vale = decisaoDaPessoa(u, f);
+    const vencida = (d) => (declarada(u) ? d.rodada === u.ultima?.numero && d.efeito !== 'aceita' : d === decisaoGravada(u) && d !== vale);
+    for (const d of u.decisoes.filter((x) => !vencida(x)).filter((x) => !lugar.parte || !x.partes || x.partes.includes(lugar.parte))) decisoes.push(`rodada ${d.rodada}${de}, ${d.efeito}${d.partes ? ` em ${cita(d.partes)}` : ''}: ${d.decisao}`);
     if (u.paradas.por) decisoes.push(`limite do laço${de}: ${u.paradas.por}`);
-    if (u.declaracao?.valida) decisoes.push(`receita sem rodada${de}: ${u.declaracao.por}`);
+    if (semRodadaPorDecisao(u)) decisoes.push(`receita sem rodada${de}: ${u.declaracao.por}`);
+    if (declarada(u) && vale && vale === decisaoGravada(u)) decisoes.push(`depois de declarar a receita sem rodada${de}, ${efeitoTexto(vale)}: ${vale.decisao}`);
     for (const i of u.instancias) {
       const a = f.aceites.get(i);
       if (a) decisoes.push(`aceite da instância ${i}: ${[a.por, a.observacao].filter(Boolean).join('; ')}`);
@@ -588,10 +657,11 @@ export async function lugarDaPeca(peca, { raiz = REPO, papel = 'quem-conduz', no
   if (daReferencia?.arquivo && papel === 'critico') lugar.falta = faltaParaOCritico(ponto);
   if (!daEtapa) {
     semFicha = `a ficha de ${lugar.lugar} ainda não existe; o comando de hoje que serve é npm run comecar -- ${roteiro}`;
-    if (aceitaParte(fatos, lugar, papel)) semFicha += `. Para medir a receita, corrigir o que a medida reprovar e gerar o pacote, a ficha é a de npm run lugar -- ${peca}${papel === 'modelador' ? ' --papel=modelador' : ''} --parte=<parte do PLANO>`;
   } else if (!daEtapa.papeis.includes(papel)) {
     semFicha = `a etapa ${lugar.lugar} não serve o papel ${papel}; a ficha dela é de ${daEtapa.papeis.join(', ')}`;
     if (lugar.lugar === 'alinhar') semFicha += `. O agente despachado para propor o alinhamento a pede com npm run lugar -- ${peca}${nova ? ' --nova' : ''} --papel=quem-conduz e segue npm run abrir -- sem-a-pessoa`;
+    if (lugar.lugar === 'criticar' && papel === 'critico') semFicha = 'a ficha do crítico é o pedido.md do pacote, que npm run vistas:critica grava com a forma prometida, os critérios e as imagens, e sem a história da peça; quem conduz manda ao crítico o caminho dele';
+    if (aceitaParte(fatos, lugar, papel)) semFicha += `. Para corrigir o que a medida reprovar numa parte: npm run lugar -- ${peca} --papel=${papel} --parte=<parte do PLANO>`;
   } else if (daReferencia?.recusa) {
     semFicha = daReferencia.recusa;
   } else {
@@ -601,6 +671,8 @@ export async function lugarDaPeca(peca, { raiz = REPO, papel = 'quem-conduz', no
   return { formato: 'modelar.lugar', versao: 1, papel, ...lugar, roteiro, ficha, semFicha };
 }
 
+const ESTADO_DO_LUGAR = Object.freeze({ criticar: estadoDeCriticar, decidir: estadoDeDecidir, 'absorver-ajuste': estadoDeAbsorver });
+
 /* A ficha com as janelas preenchidas. Os nomes entram antes das janelas de texto, e a troca é por função, porque `$&` e `{{` nas palavras da
    pessoa não são padrão de troca. */
 function preenchida(modelo, fatos, lugar, papel) {
@@ -608,7 +680,9 @@ function preenchida(modelo, fatos, lugar, papel) {
   const u = fatos.unidades.find((x) => x.ref === lugar.foco);
   const naReceita = u?.plano?.partes.find((p) => p.nome === lugar.parte);
   const janelas = {
-    [JANELAS.estado]: () => (deModelar ? estadoDeModelar(fatos, lugar, papel) : estadoDoFoco(fatos, lugar)),
+    [JANELAS.estado]: () => (deModelar ? estadoDeModelar(fatos, lugar, papel) : (ESTADO_DO_LUGAR[lugar.lugar] ?? estadoDoFoco)(fatos, lugar)),
+    [JANELAS.comando]: () => `${comandoDoFoco(u)}${decisaoGravada(u) ? ' --substituir' : ''}`,
+    [JANELAS.ajuste]: () => caminhoDoAjuste(fatos, u, ajustesSoltos(u, fatos)[0]),
     [JANELAS.decisoes]: () => decisoesEmVigor(fatos, lugar),
     [JANELAS.despacho]: () => despachoDoModelador(fatos, lugar),
     [JANELAS.folhas]: () => (naReceita ? folhasDaParte(naReceita).replaceAll(JANELAS.foco, lugar.foco) : 'A folha da técnica vem na ficha de cada parte, pelos comandos do estado acima.'),
