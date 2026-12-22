@@ -219,7 +219,11 @@ const listarTudo = () => {
 export function executar(args) {
   if (args.includes('--ajuda')) return { codigo: 0, stdout: AJUDA, stderr: '' };
   const objeto = args.find((a) => a.startsWith('--objeto='))?.slice('--objeto='.length).trim();
-  if (objeto !== undefined) return objeto ? { codigo: 0, stdout: `${paraOObjeto(objeto).join('\n')}\n`, stderr: '' } : { codigo: 2, stdout: '', stderr: 'capacidade: --objeto veio vazio; esperado o tipo de objeto, como --objeto=bicicleta.\n' };
+  if (objeto === '') return { codigo: 2, stdout: '', stderr: 'capacidade: --objeto veio vazio; esperado o tipo de objeto, como --objeto=bicicleta.\n' };
+  if (objeto !== undefined) {
+    const texto = `${paraOObjeto(objeto).join('\n')}\n`;
+    return texto.includes('não é tipo de objeto') ? { codigo: 2, stdout: '', stderr: texto } : { codigo: 0, stdout: texto, stderr: '' };
+  }
   const nome = args.find((a) => !a.startsWith('--'));
   if (!nome) return { codigo: 0, stdout: `${listarTudo()}\n`, stderr: '' };
   const publicada = classificarNome(nome);

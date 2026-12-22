@@ -79,6 +79,13 @@ describe('capacidade: a ficha é recortada do cabeçalho do código', () => {
     expect(executar(['xyzxyz']).codigo).toBe(2);
   });
 
+  it('--objeto com tipo que não existe recusa e diz os grupos', () => {
+    const r = executar(['--objeto=xqzw']);
+    expect(r.codigo).toBe(2);
+    expect(r.stderr).toContain('Veículos terrestres');
+    expect(executar(['--objeto=bicicleta']).codigo).toBe(0);
+  });
+
   it('--ajuda descreve o uso', () => {
     expect(executar(['--ajuda']).stdout).toContain('npm run capacidade');
   });

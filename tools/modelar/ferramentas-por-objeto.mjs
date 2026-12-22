@@ -146,8 +146,8 @@ export function paraOObjeto(objeto, base = raiz) {
   if (achados.length !== 1) {
     const perto = (achados.length > 0 ? achados : tipos.filter((t) => semAcento(t.grupo).includes(q))).map((t) => t.nome);
     return [perto.length > 0
-      ? `"${objeto}" casa com ${perto.length} tipos de ${CAMINHO}; escolha um: ${perto.slice(0, 12).join(', ')}${perto.length > 12 ? ` e mais ${perto.length - 12}` : ''}`
-      : `"${objeto}" não é tipo de objeto de ${CAMINHO}; os grupos são ${Object.keys(dados.objetos).join(', ')}`];
+      ? `"${objeto}" casa com ${perto.length} tipos de ${CAMINHO}; escolha um: ${perto.join(', ')}`
+      : `"${objeto}" não é tipo de objeto de ${CAMINHO}; o nome de um grupo lista os tipos dele, e os grupos são ${Object.keys(dados.objetos).join(', ')}`];
   }
   const tipo = achados[0];
   const pasta = path.join(base, 'procedural/familias');

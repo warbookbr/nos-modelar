@@ -30,4 +30,10 @@ describe('o que serve a um tipo de objeto', () => {
     expect(nenhum).toContain('"xqzw" não é tipo de objeto');
     expect(nenhum).toContain('Veículos terrestres');
   });
+  it('o nome do grupo lista todos os tipos dele, sem esconder nenhum atrás de uma contagem', () => {
+    const [texto] = paraOObjeto('Utensílios e objetos do dia a dia');
+    const total = Number(texto.match(/casa com (\d+) tipos/)[1]);
+    expect(total).toBeGreaterThan(12);
+    expect(texto.split('escolha um: ')[1].split(', ')).toHaveLength(total);
+  });
 });
