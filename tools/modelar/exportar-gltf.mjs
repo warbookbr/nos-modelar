@@ -1,5 +1,6 @@
 /* exportar-gltf.mjs — CLI que grava uma receita procedural como glTF 2.0 binário (.glb), com os materiais dela.
    Uso: npm run exportar:gltf -- <peça ou montagem> [--saida <arquivo>] [--ambiente estudio|ceu] */
+import { avisoDeExportacao } from '../cerebro/fora-do-lugar.mjs';
 import { existsSync, mkdirSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { basename, dirname, extname, isAbsolute, relative, resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -319,6 +320,7 @@ async function main() {
     const opcoes = parseArgs();
     if (opcoes.ajuda) { process.stdout.write(USO); return; }
     if (!opcoes.peca) { process.stderr.write(USO); process.exit(1); }
+    process.stderr.write(await avisoDeExportacao(opcoes.peca));
     const res = await exportarArquivoGltf(opcoes);
     const d = res.diagnostico;
     process.stdout.write('Exportação glTF 2.0 binário concluída.\n');

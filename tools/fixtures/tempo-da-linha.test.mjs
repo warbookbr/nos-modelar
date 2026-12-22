@@ -21,7 +21,6 @@ const PELO_RELOGIO = Object.freeze([
   'procedural/nucleo/paineis-por-vaos.test.ts',
   'procedural/nucleo/planejador/armazem-em-pasta.test.mjs',
   'tools/fixtures/tempo-da-linha.test.mjs',
-  'tools/modelar/comecar.test.mjs',
   'tools/modelar/guardas/rodar-guardas.test.mjs',
   'tools/modelar/medidas-nomeadas.test.mjs',
 ]);

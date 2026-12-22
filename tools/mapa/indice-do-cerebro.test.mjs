@@ -10,19 +10,19 @@ const completo = (abertura, assuntos = 'modelagem') => `tipo: skill\nassuntos: [
 
 describe('indice-do-cerebro', () => {
   it('lê o cabeçalho com listas', () => {
-    expect(cabecalho(no('a', completo('roteiro', 'modelagem, prancha')).texto).assuntos).toEqual(['modelagem', 'prancha']);
+    expect(cabecalho(no('a', completo('ficha', 'modelagem, prancha')).texto).assuntos).toEqual(['modelagem', 'prancha']);
   });
   it('passa o nó citado e o declarado', () => {
-    const r = classificar([no('citada', completo('roteiro')), no('avulsa', completo('descricao'))], '{"skill": "citada"}');
+    const r = classificar([no('citada', completo('ficha')), no('avulsa', completo('descricao'))], 'Siga a skill citada.');
     expect(r.falhas).toEqual([]);
   });
   it('reprova a skill sem citação nem declaração', () => {
-    const r = classificar([no('solta', completo('roteiro'))], '{"skill": "outra-solta"}');
-    expect(r.falhas.join()).toMatch(/solta.*nenhum roteiro/);
+    const r = classificar([no('solta', completo('ficha'))], 'Siga a skill outra-solta.');
+    expect(r.falhas.join()).toMatch(/solta.*nenhuma ficha do mapa/);
   });
   it('reprova o agente sem citação nem declaração', () => {
-    const ag = { caminho: '.claude/agents/x.md', nome: 'x', texto: `---\nname: x\n${completo('roteiro').replace('skill', 'agente')}\n---\n` };
-    expect(classificar([ag], '{}').falhas.join()).toMatch(/agents\/x\.md.*nenhum roteiro/);
+    const ag = { caminho: '.claude/agents/x.md', nome: 'x', texto: `---\nname: x\n${completo('ficha').replace('skill', 'agente')}\n---\n` };
+    expect(classificar([ag], '').falhas.join()).toMatch(/agents\/x\.md.*nenhuma ficha do mapa/);
   });
   it('reprova assunto fora da lista fechada e campo faltando', () => {
     const r = classificar([no('a', completo('descricao', 'culinaria')), no('b', 'tipo: skill\nabertura: descricao')], '');

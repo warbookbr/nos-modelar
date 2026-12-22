@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2945 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2950 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -913,6 +913,7 @@
 - `alinhar-quando-serve.md` — Alinhar: o que só serve a alguns objetos
 - `encaixe-entre-pecas.md` — O encaixe entre peças
 - `exemplo-de-alinhamento.md` — Exemplo: a caixa com tampa articulada
+- `o-que-grava.md` — O que grava, e o que acontece fora do lugar
 
 ## docs/modelar/cerebro/etapas/
 
@@ -947,6 +948,13 @@
 - `primitivas.md` — Técnica: `primitivas`
 - `revolucao.md` — Técnica: `revolucao`
 - `subdivisao.md` — Técnica: `subdivisao`
+
+## docs/modelar/cerebro/trabalhos/
+
+- `defeito.md` — Corrigir um defeito
+- `documentar.md` — Escrever, mover ou cortar documento
+- `pesquisar.md` — Saber o que já se tentou
+- `plano.md` — Mudar pelo plano: ferramenta, núcleo, gate ou estrutura
 
 ## docs/modelar/contratos/
 
@@ -1084,10 +1092,6 @@
 - `2026-12-14-conferencias-de-montagem.md` — Conferências de montagem vindas da cena do jogo
 - `2026-12-14-entrega-por-guia.md` — Entrega por guia: âncora com giro, variantes intercambiáveis e limites lidos do guia
 - `2026-12-18-carro-lowpoly-estudo-de-caminhos.md` — Carro low poly de base, plano 3: caminhos comparados e a skill de carro low poly
-
-## docs/modelar/roteiros/
-
-- `ROTEIROS.md` — Roteiros de leitura por intenção
 
 ## docs/modelar/usar/
 
@@ -3818,15 +3822,19 @@
 - `acervo-no-mapa.test.mjs` — Toda peça do acervo recebe um lugar do mapa do Cérebro, com número de regra. O teste não diz em que lugar cada uma está: a peça viva muda de lugar quando o t…
 - `alinhamento.mjs` — alinhamento.mjs — grava o aceite da pessoa ao alinhamento, ou a delegação dela, na seção "Aceite" do ALINHAMENTO.md.
 - `decidir-e-absorver.test.mjs` — As ferramentas das fichas de `decidir`, `criticar` e `absorver-ajuste`: a folha lado a lado sai do pacote da receita que a rodada julgou, o ajuste só se dá p…
+- `entrada.test.mjs` — A entrada única do repositório: sem peça, a borda com o estado do projeto; `--trabalho`, a ficha do que não é peça; e a ferramenta do MCP com o mesmo texto d…
 - `escolha-de-forma.mjs` — escolha-de-forma.mjs — grava a escolha da pessoa entre as opções de forma, no `.esboco.json` que a deixou em aberto.
+- `estado-do-projeto.mjs` — estado-do-projeto.mjs — o que está em andamento no projeto hoje, lido dos arquivos: os planos ativos e as tarefas de `comunicacao.md`.
 - `exportar-destino.mjs` — exportar-destino.mjs — gera o arquivo que o `destino` do PLANO declara, confere e grava o registro que fecha a etapa `exportar`.
 - `folha-da-decisao.mjs` — folha-da-decisao.mjs — a imagem que a pessoa vê para decidir: a referência ao lado das vistas da peça, numa folha só.
+- `fora-do-lugar.mjs` — fora-do-lugar.mjs — o que uma ferramenta que grava faz quando a peça não está no lugar do mapa a que a gravação pertence.
 - `imagens.mjs` — imagens.mjs — as imagens de referência de um objeto, para a regra 2 do lugar e para a ficha do modelador. A regra 4 mora em `referencia.mjs`.
 - `imagens.test.mjs` — As imagens de referência nas regras 2 e 4 do lugar e na ficha do modelador, em objetos simulados numa pasta temporária. --- defeito: aceite gravado com image…
 - `lugar.mjs` — lugar.mjs — em que lugar do mapa do Cérebro a peça está, e a ficha desse lugar.
 - `lugar.test.mjs` — A ferramenta do lugar: cada regra do mapa casa na peça montada para ela e na ordem, os casos de fronteira caem num lugar só, a mesma pasta dá a mesma ficha, …
 - `montar-e-exportar.mjs` — montar-e-exportar.mjs — o que o lugar lê e escreve nas etapas `montar` e `exportar` e nas bordas.
 - `montar-e-exportar.test.mjs` — As etapas `montar`, `exportar` e `fechada` e as duas bordas: cada ponto casa na pasta montada para ele, a rodada nova não herda o aceite de antes, o destino …
+- `outra-copia.test.mjs` — O que só se prova noutra cópia do repositório: a ficha sai igual, byte a byte, em qualquer pasta e em qualquer processo; e cada comando que grava, chamado co…
 - `referencia.mjs` — referencia.mjs — em que ponto a imagem de referência está, para a regra 4 do lugar e para as fichas da etapa `referencia`.
 - `referencia.test.mjs` — As etapas `referencia` e `escolher-forma`, em objetos simulados numa pasta temporária: o ponto da imagem, a ficha de cada papel e a escolha. --- defeito: eta…
 - `tecnicas.mjs` — tecnicas.mjs — a folha de cada técnica e o que a ficha de `modelar-parte` junta no fim.
@@ -4639,7 +4647,8 @@
 - `indice-do-cerebro.test.mjs` — indice-do-cerebro.test.mjs — o índice único das Instruções: a árvore de hoje medida e cada defeito plantado reprovado.
 - `instrucoes-curtas.mjs` — instrucoes-curtas.mjs — o gate das instruções curtas (`npm run instrucoes:check`), do plano docs/modelar/planos/2026-12-04-instrucoes-curtas.md.
 - `instrucoes-curtas.test.mjs` — instrucoes-curtas.test.mjs — o gate das instruções curtas acusa cada um dos seis defeitos plantados e passa na árvore de hoje.
-- `leitura-obrigatoria.mjs` — leitura-obrigatoria.mjs — quanto cada intenção precisa LER antes de começar.
+- `leitura-obrigatoria.mjs` — leitura-obrigatoria.mjs — o tamanho do que a IA lê antes de trabalhar: cada ficha e cada folha do mapa do Cérebro, contra um teto de bytes.
+- `leitura-obrigatoria.test.mjs` — O teto de bytes das fichas e das folhas: a que passa, a que não tem teto e o teto sem arquivo são recusados, com o conserto. --- defeito: gate de tamanho das…
 - `links.mjs` — links.mjs — o gate de referência: varre todo arquivo rastreado por menções a `<pasta>/<...>.md` sob docs/, procedural/, modulos/, tools/ ou src/ (caminho com…
 - `mapa.mjs` — mapa.mjs — gera docs/MAPA.md: o inventário do repositório com o resumo de cada arquivo. O resumo NÃO mora aqui: mora no PRÓPRIO arquivo (primeiro comentário …
 - `mapa.test.mjs` — mapa.test.mjs — o `--ajuda` do mapa imprime o uso e não regrava docs/MAPA.md (antes ele regravava o arquivo, análise do projeto de 2026-11-26).
@@ -4656,8 +4665,6 @@
 - `reguas-nos-gates.test.mjs` — reguas-nos-gates.test.mjs — a régua órfã precisa reprovar.
 - `retirados.mjs` — retirados.mjs — caminho sob uma pasta que saiu da árvore e que a crônica guarda no git. As pastas docs/modelar/planos/encerrados/ e docs/modelar/historico/ s…
 - `retirados.test.mjs` — retirados.test.mjs — caminho sob pasta retirada passa quando a crônica registra o nome, ou quando o plano está em congelados/, e reprova quando não.
-- `roteiros.mjs` — roteiros.mjs — os invariantes e os roteiros de leitura por intenção, como dado.
-- `roteiros.test.mjs` — roteiros.test.mjs — os roteiros por intenção e o gate leitura:obrigatoria: o JSON do repositório passa, o ROTEIROS.md e os blocos do CLAUDE.md estão gerados …
 - `tentativas-dos-planos.mjs` — tentativas-dos-planos.mjs — a tabela de tentativas do banco de provas de cada plano de modelagem, e a conferência que a cobra.
 - `tentativas-dos-planos.test.mjs` — tentativas-dos-planos.test.mjs — a conferência que recusa o plano de modelagem concluído sem a tabela de tentativas, nos dois sentidos.
 - `territorio-do-envio.mjs` — territorio-do-envio.mjs — confere que cada arquivo que o envio muda pertence ao território de um plano ativo, a um caminho compartilhado ou a um arquivo gera…
@@ -4702,8 +4709,8 @@
 - `autoria-montagens.test.mjs` — Provas R04: MCP de autoria só atua com escopo do host e sem paths públicos.
 - `autoria-receitas.mjs` — autoria-receitas.mjs — porta MCP fina para receitas declarativas.
 - `autoria-receitas.test.mjs` — Contrato fino da porta MCP de autoria declarativa.
-- `comecar.mjs` — comecar.mjs — a entrada por intenção no MCP.
 - `impacto-global.mjs` — impacto-global.mjs — adaptador MCP reduzido sobre o mapa canônico.
+- `lugar.mjs` — lugar.mjs — a entrada do repositório no MCP: em que lugar do mapa o trabalho está, com a ficha do que se faz ali.
 - `montagens.mjs` — montagens.mjs — adaptador MCP fino para leitura e auditoria de montagens.
 - `parametros-contrato.test.mjs` — parametros-contrato.test.mjs — o schema de entrada, os códigos de saída, os padrões e a estrutura que as duas ferramentas MCP da varredura paramétrica devolv…
 - `parametros.mjs` — parametros.mjs — ferramentas MCP da varredura paramétrica.
@@ -4794,8 +4801,6 @@
 - `casca-aberta-por-parte.mjs` — casca-aberta-por-parte.mjs — qual parte da peça tem casca aberta, e com quantas arestas soltas. A topologia diz "aresta X pertence a uma face só" sobre a mal…
 - `catalogo-pecas.test.ts` — catalogo-pecas.test.ts — catálogo vazio é estado válido; IDs e carregadores continuam sendo contratos explícitos quando uma peça voltar a ser publicada. /
 - `cilindro-hidraulico-aprovacao.test.mjs` — cilindro-hidraulico-aprovacao.test.mjs — a aprovação mecânica de uma família que gera montagem: o curso da articulação é conferido contra as malhas da camisa…
-- `comecar.mjs` — comecar.mjs — a entrada por intenção: `npm run comecar -- [roteiro]`.
-- `comecar.test.mjs` — comecar.test.mjs — a entrada por intenção: a pergunta inicial com o estado, a pergunta de cada grupo da árvore, cada folha com a sua leitura, as seções entre…
 - `comparar-contornos.mjs` — comparar-contornos.mjs — o comparador de contornos: a silhueta e cada parte da peça contra o contorno de uma imagem de referência.
 - `comparar-lado.mjs` — comparar-lado.mjs — a imagem de referência em cima e a vista do modelo embaixo, na mesma escala e alinhadas por uma régua de dois pontos, com pontos numerado…
 - `comparar-lado.test.mjs` — Testes de comparar-lado: escala, espelho, alinhamento e posição dos pontos, conferidos em pixel com imagens sintéticas.

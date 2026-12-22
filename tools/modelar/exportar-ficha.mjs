@@ -1,6 +1,7 @@
 /* exportar-ficha.mjs — CLI que exporta a ficha de um objeto montado para a ponte com o nos-mecatronica: a malha em .glb, com um
    nó por instância no identificador da ficha, e a ficha em JSON (esquema 1.1), conferida pela cópia do esquema antes de gravar.
    Uso: npm run exportar:ficha -- <objeto> [--ponte=<arquivo>] [--saida=<pasta>] */
+import { avisoDeExportacao } from '../cerebro/fora-do-lugar.mjs';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -194,6 +195,7 @@ async function main() {
   try {
     const opcoes = parseArgs();
     if (opcoes.ajuda || !opcoes.objeto) { process.stdout.write(USO); process.exit(opcoes.ajuda ? 0 : 1); }
+    process.stderr.write(await avisoDeExportacao(opcoes.objeto));
     const { ficha, caminhoFicha, caminhoMalha, semTipo } = await exportarFicha(opcoes);
     const ausentes = JSON.stringify(ficha).match(/"ausente":true/g)?.length ?? 0;
     process.stdout.write(`Ficha ${ficha.objeto} revisão ${ficha.revisao} (esquema ${ficha.versao}), conferida pela cópia do esquema.\n`);

@@ -1,19 +1,19 @@
 # Usar o Modelar
 
 Esta pasta é para quem vai **usar** o Modelar: criar, inspecionar, corrigir
-ou auditar uma peça. Fora dela, a leitura de uso são as skills e o catálogo
-gerado de operações, que os roteiros entregam.
+ou auditar uma peça. Fora dela, a leitura de uso são as fichas do lugar, as skills
+e o catálogo gerado de operações.
 
 A entrada de qualquer tarefa é o `CLAUDE.md`, o contrato mínimo, e
-`npm run comecar -- <roteiro>`, que diz o que ler. Quem vai **mudar** o
-Modelar (núcleo, gates, arquitetura, plano) segue o roteiro `mudar`, que separa
-o trabalho do plano da correção de um defeito.
+`npm run lugar -- <peça>`, que diz a etapa dela e o que se faz ali. Quem vai
+**mudar** o Modelar (núcleo, gates, arquitetura, plano) pede a ficha com
+`npm run lugar -- --trabalho=plano`, ou `--trabalho=defeito` na correção de um
+defeito.
 
 ## Por onde começar
 
-O roteiro entrega a skill da tarefa, e ela diz os passos e aponta o documento
-certo na hora certa. Os documentos abaixo são o contrato que as skills aplicam;
-o que se lê antes de começar é o que o roteiro diz.
+A ficha do lugar diz os passos e aponta o documento certo na hora certa. Os
+documentos abaixo são o contrato que as fichas e as skills aplicam.
 
 | se a tarefa é | skill | contrato |
 | --- | --- | --- |
@@ -30,9 +30,9 @@ o que se lê antes de começar é o que o roteiro diz.
 
 ## Documentos que pedem contexto
 
-A leitura obrigatória é a de cada ramo de `npm run comecar -- modelar/peca`, e o
-gate `leitura:obrigatoria` a confere contra o orçamento. Aqui ficam os documentos
-que o roteiro abre sob demanda e que precisam de uma frase sobre quando servem.
+A leitura de quem trabalha é a ficha de `npm run lugar`, e o gate
+`leitura:obrigatoria` cobra o tamanho dela. Aqui ficam os documentos
+que se abrem sob demanda e que precisam de uma frase sobre quando servem.
 
 [`LACO-VISUAL.md`](LACO-VISUAL.md) reúne as quatro regras que valem em qualquer
 tarefa que produza forma: olhar o PNG, sobrepor ao alvo, despachar o crítico sem

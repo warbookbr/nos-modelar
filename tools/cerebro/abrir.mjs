@@ -6,7 +6,7 @@
  * com a lista dos que existem.
  *
  * Uso: npm run abrir -- <nome> [--ajuda] */
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join, posix, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { lerArgumentos } from '../modelar/argumentos.mjs';
@@ -22,14 +22,23 @@ const LATARIA = 'docs/modelar/guias/modelar-carroceria.md';
 export const PORTA = Object.freeze({
   alinhar: 'docs/modelar/cerebro/etapas/alinhar.md',
   'ajuste-da-bancada': { arquivo: 'docs/modelar/usar/AJUSTE-DA-BANCADA.md', secoes: ['Ler o gesto antes de reescrever', 'Forma igual, topologia diferente', 'O que a rodada consegue absorver', '`ORIGENS`: de onde veio cada número'] },
+  arquitetura: 'docs/modelar/contratos/ARQUITETURA.md',
   'armadilhas-do-loft': { arquivo: GOTCHAS, secoes: ['`loft` ou `inflate`: a escolha que nenhuma medida denuncia', 'Armadilhas de `loft`, medidas nas armas do acervo'] },
   'chapa-continua': { arquivo: LATARIA, secoes: ['Rede de curvas e retalhos'] },
   'chapa-por-estacoes': { arquivo: LATARIA, secoes: ['Gaiola por estações e colunas nomeadas'] },
+  'auditar-montagem': '.claude/skills/auditar-montagem/SKILL.md',
+  'auditar-peca': '.claude/skills/auditar-peca/SKILL.md',
+  'auditoria-da-montagem': 'docs/modelar/usar/AUDITORIA-DA-MONTAGEM.md',
+  'chassi-e-lataria': 'docs/modelar/guias/modelar-veiculo-em-chassi-e-lataria.md',
   'comparar-com-a-referencia': '.claude/skills/criar-peca/references/comparar-com-a-referencia.md',
   'borda-do-contorno': '.claude/skills/contorno-da-imagem/references/borda.md',
   'campos-da-prancha': '.claude/skills/prancha-dos-contornos/references/desenhista.md',
+  'contrato-de-plano': { arquivo: 'docs/modelar/planos/README.md', secoes: ['Contrato de plano', 'Território dos planos ativos', 'O que o gate exige'] },
   'cotas-da-chapa': { arquivo: LATARIA, secoes: ['Medidas nos pontos de cota', 'Espessura e seus limites'] },
   'cotas-da-prancha': '.claude/skills/prancha-dos-contornos/references/cotas.md',
+  'custo-de-modelar': 'docs/modelar/banco-de-provas/BANCO-DE-PROVAS.md',
+  'documentos-de-uso': 'docs/modelar/usar/README.md',
+  eletronica: '.claude/skills/criar-peca/references/eletronica.md',
   'encaixe-entre-pecas': 'docs/modelar/cerebro/encaixe-entre-pecas.md',
   'curso-das-juntas': { arquivo: 'docs/modelar/cerebro/encaixe-entre-pecas.md', secoes: ['O curso das juntas que se movem'] },
   esboco: '.claude/skills/esbocar-opcoes/references/esboco-2.md',
@@ -40,16 +49,22 @@ export const PORTA = Object.freeze({
   'gesto-e-receita': '.claude/skills/absorver-ajuste-da-bancada/references/gesto-e-receita.md',
   'imagem-e-escala': '.claude/skills/alinhar-modelagem/references/imagem-e-escala.md',
   'leitura-combinada': 'docs/modelar/usar/CONFERIR-CONTRA-REFERENCIA.md',
+  'leitura-por-assunto': 'docs/modelar/guias/LEITURA-POR-TAREFA.md',
   'limite-do-laco': { arquivo: '.claude/skills/laco-de-modelagem/references/limite.md', secoes: ['O limite'] },
   mapa: 'docs/modelar/cerebro/README.md',
   'ondulacao-da-chapa': { arquivo: LATARIA, secoes: ['Ondulação da superfície'] },
   mecanismo: { arquivo: QUANDO_SERVE, secoes: ['O mecanismo'] },
+  'medidas-avulsas': 'docs/modelar/usar/MEDIDAS-AVULSAS.md',
   'opcoes-de-forma': '.claude/skills/esbocar-opcoes/SKILL.md',
   'pacote-e-referencia': '.claude/skills/laco-de-modelagem/pacote-e-referencia.md',
   'papel-das-imagens': '.claude/skills/contorno-da-imagem/references/varias-imagens.md',
+  'parametros-vivos': 'docs/modelar/usar/PARAMETROS-VIVOS.md',
   'pasta-e-plano': { arquivo: '.claude/skills/alinhar-modelagem/references/pasta-e-plano.md', secoes: ['As partes e a ordem de montagem', 'Medidas ligadas à TABELA'] },
   'prancha-por-medida': '.claude/skills/desenhar-prancha/SKILL.md',
+  'processo-leve': '.claude/skills/laco-de-modelagem/processo-leve.md',
   'referencia-da-parte': { arquivo: '.claude/skills/criar-peca/references/referencia-e-rodadas.md', secoes: ['Antes de modelar uma parte'] },
+  refino: '.claude/skills/laco-de-modelagem/refino.md',
+  'registro-a-mao': '.claude/skills/laco-de-modelagem/registro-a-mao.md',
   'registro-da-rodada': '.claude/skills/laco-de-modelagem/references/registro.md',
   'sem-a-pessoa': { arquivo: QUANDO_SERVE, secoes: ['Sem a pessoa na rodada'] },
   'selecao-e-orientacao': '.claude/skills/criar-peca/references/selecao-e-orientacao.md',
@@ -76,12 +91,14 @@ function secoesDe(texto, nome) {
   }).join('\n\n');
 }
 
-/* O caminho de um arquivo da porta, em ligação relativa ao texto ou entre crases a partir da raiz, vira o comando que o abre. */
+/* O caminho de um arquivo da porta, em ligação relativa ao texto ou entre crases, vira o comando que o abre. O apoio da skill, que ela cita pelo
+   caminho relativo, sai com o caminho a partir da raiz, porque quem o lê pela porta não sabe de que pasta ele parte. */
 function comComandosDaPorta(texto, arquivo) {
   const comando = (caminho) => { const nome = Object.keys(PORTA).find((n) => arquivoDe(n) === caminho); return nome ? `\`npm run abrir -- ${nome}\`` : null; };
+  const daPasta = (alvo) => posix.join(posix.dirname(arquivo), alvo);
   return texto
-    .replace(/\[[^\]]*\]\(([^)#\s]+)[^)]*\)/g, (inteiro, alvo) => comando(posix.join(posix.dirname(arquivo), alvo)) ?? inteiro)
-    .replace(/`([\w./-]+)`/g, (inteiro, alvo) => comando(alvo) ?? inteiro);
+    .replace(/\[[^\]]*\]\(([^)#\s]+)[^)]*\)/g, (inteiro, alvo) => comando(daPasta(alvo)) ?? inteiro)
+    .replace(/`([\w./-]+)`/g, (inteiro, alvo) => comando(alvo) ?? (/^(references|\.\.)\//.test(alvo) && existsSync(join(REPO, daPasta(alvo))) ? comando(daPasta(alvo)) ?? `\`${daPasta(alvo)}\`` : inteiro));
 }
 
 /** O material de um nome: a linha que diz de onde veio e o texto. */

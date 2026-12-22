@@ -6,7 +6,7 @@ assuntos: [montagem, auditoria]
 vigencia: vigente
 substitui: []
 apoia-se: []
-abertura: roteiro
+abertura: ficha
 ---
 
 # Auditar montagem

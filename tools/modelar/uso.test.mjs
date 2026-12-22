@@ -1,14 +1,13 @@
 /* uso.test.mjs — o registro de uso: grava uma linha por pedido de ajuda, de roteiro e por recusa; resume o que a IA mais pede
    e o que não encontra; nunca quebra o comando que registra; e a suíte não escreve no registro de quem trabalha. */
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
 import { caminhoDoUso, chaveDaRecusa, formatarUso, lerUso, registrarUso, resumirUso } from './uso.mjs';
 
-const COMECAR = fileURLToPath(new URL('./comecar.mjs', import.meta.url));
 const pasta = () => mkdtempSync(join(tmpdir(), 'uso-'));
 const sem = (extra = {}) => ({ ...process.env, VITEST: '', MODELAR_USO: '', MODELAR_USO_ARQUIVO: '', MECANIFICA_USO: '', MECANIFICA_USO_ARQUIVO: '', ...extra });
 
@@ -66,28 +65,6 @@ describe('registrarUso', () => {
     const [linha] = lerUso(destino);
     expect(linha.mensagem.length).toBe(300);
     expect(linha.mensagem.startsWith('a b x')).toBe(true);
-  });
-});
-
-describe('os comandos registram sem mudar o resultado', () => {
-  it('comecar grava o roteiro pedido e o desconhecido', () => {
-    const arquivo = join(pasta(), 'uso.jsonl');
-    spawnSync(process.execPath, [COMECAR, 'mudar'], { encoding: 'utf8', env: sem({ MODELAR_USO_ARQUIVO: arquivo }) });
-    const ruim = spawnSync(process.execPath, [COMECAR, 'xyz'], { encoding: 'utf8', env: sem({ MODELAR_USO_ARQUIVO: arquivo }) });
-    expect(ruim.status).toBe(1);
-    expect(lerUso(arquivo).map(({ evento, roteiro, achado }) => ({ evento, roteiro, achado }))).toEqual([
-      { evento: 'comecar', roteiro: 'mudar', achado: true },
-      { evento: 'comecar', roteiro: 'xyz', achado: false },
-    ]);
-  });
-
-  it('um registro que não dá para gravar não muda a saída nem o código do comando', () => {
-    const base = pasta();
-    mkdirSync(join(base, 'uso.jsonl'));
-    const r = spawnSync(process.execPath, [COMECAR, 'pesquisar'], { encoding: 'utf8', env: sem({ MODELAR_USO_ARQUIVO: join(base, 'uso.jsonl') }) });
-    expect(r.status).toBe(0);
-    expect(r.stdout).toContain('roteiro pesquisar');
-    expect(r.stderr).toBe('');
   });
 });
 

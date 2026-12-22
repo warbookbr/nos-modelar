@@ -17,7 +17,9 @@
  * Em `modelar-parte`, a ficha do modelador termina com a folha de cada técnica da parte em foco, e `--parte` a pede para outra parte da mesma receita.
  * `--parte` também a traz em `criticar`, enquanto a receita de hoje não tem rodada: a medida pode reprovar uma parte que já tem passo.
  *
- * Uso: npm run lugar -- [<peça>] [--nova] [--papel=<papel>] [--parte=<parte>] [--json] [--ajuda] */
+ * Com `--trabalho`, a resposta é a ficha de um trabalho que não é peça, de `docs/modelar/cerebro/trabalhos/`. É a única entrada do repositório.
+ *
+ * Uso: npm run lugar -- [<peça> | --trabalho=<trabalho>] [--nova] [--papel=<papel>] [--parte=<parte>] [--json] [--ajuda] */
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
@@ -39,9 +41,13 @@ import { apoiosSemMede, fechamentosDasReferencias, imagensNaFicha, imagensSemPap
 import { faltaParaOCritico, fichaDaReferencia, janelasDaReferencia, pontoDaReferencia, soOPasso } from './referencia.mjs';
 import { daMontagemEDaExportacao, faltaExportar, ilegiveisDe, lerMontagemConferida, pontoDeMontar, pontoIrregular } from './montar-e-exportar.mjs';
 import { folhasDaParte } from './tecnicas.mjs';
+import { linhasDoProjeto, linhasDosRegistros } from './estado-do-projeto.mjs';
 
 export const REPO = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 export const PASTA_DAS_FICHAS = 'docs/modelar/cerebro/etapas';
+/** Os trabalhos que não são peça, cada um com a sua ficha em `PASTA_DOS_TRABALHOS`. */
+export const PASTA_DOS_TRABALHOS = 'docs/modelar/cerebro/trabalhos';
+export const TRABALHOS = Object.freeze(['plano', 'defeito', 'documentar', 'pesquisar']);
 export const PAPEIS = Object.freeze(['quem-conduz', 'modelador', 'critico', 'desenhista']);
 /* `peca` e `foco` entram nos comandos da ficha, para ela nunca citar o nome de outra peça. */
 export const JANELAS = Object.freeze({ estado: '{{estado-do-foco}}', decisoes: '{{decisoes-em-vigor}}', peca: '{{peca}}', foco: '{{foco}}', receita: '{{receita}}', despacho: '{{despacho}}', folhas: '{{folhas}}', encaixe: '{{encaixe}}', variasPecas: '{{varias-pecas}}', instancia: '{{instancia}}',
@@ -360,6 +366,14 @@ export function lugarDosFatos(f) {
   return primeira(DA_PARTE.ate + 1, REGRAS.length, f);
 }
 
+/** O lugar de uma peça só da montagem, sem esperar pelas que vêm antes dela: as regras do objeto até a 5 e depois as dela. Null quando ela já passou por todas. */
+export function lugarDaUnidade(f, u) {
+  const doObjeto = lugarDosFatos(f);
+  if (doObjeto.regra < DA_PARTE.de) return doObjeto;
+  const dela = lugarDosFatos({ ...f, unidades: [u] });
+  return dela.regra <= DA_PARTE.ate ? dela : null;
+}
+
 /* ---- as duas janelas ---- */
 
 const lista = (itens) => itens.map((i) => `- ${i}`).join('\n');
@@ -633,7 +647,7 @@ function nomesParecidos(peca, raiz) {
 
 /* Os fatos e o lugar. Quando a leitura falha porque um JSON da pasta não se lê, o lugar é a situação irregular, com o nome de cada arquivo; a
    falha que não é essa segue como erro. */
-async function lerComOLugar(peca, raiz) {
+export async function lerComOLugar(peca, raiz) {
   try { const fatos = await lerFatos(peca, { raiz }); return { fatos, daRegra: lugarDosFatos(fatos) }; } catch (erro) {
     const pasta = join(raiz, 'procedural/pecas', String(peca));
     const ilegiveis = NOME_DE_PECA.test(peca ?? '') && ehPasta(pasta) ? ilegiveisDe(pasta, raiz) : [];
@@ -643,13 +657,16 @@ async function lerComOLugar(peca, raiz) {
   }
 }
 
-/** A resposta de quem pergunta o lugar sem dizer peça: a borda do trabalho que não é modelagem. */
-export function foraDoMapa(raiz = REPO) {
-  const arquivo = `${PASTA_DAS_FICHAS}/fora-do-mapa.md`;
+/** A resposta de quem pergunta o lugar sem dizer peça: a borda do trabalho que não é modelagem, com o estado do projeto. Com `trabalho`, a ficha dele. */
+export function foraDoMapa(raiz = REPO, trabalho = null) {
+  if (trabalho !== null && !TRABALHOS.includes(trabalho)) throw new Error(`--trabalho recebeu '${trabalho}'; esperado um de: ${TRABALHOS.join(', ')}. A peça se pede pelo nome dela: npm run lugar -- <peça>.`);
+  const arquivo = trabalho ? `${PASTA_DOS_TRABALHOS}/${trabalho}.md` : `${PASTA_DAS_FICHAS}/fora-do-mapa.md`;
   const acervo = join(raiz, 'procedural/pecas');
   const pecas = ehPasta(acervo) ? readdirSync(acervo).filter((n) => ehPasta(join(acervo, n))).length : 0;
-  const texto = readFileSync(join(REPO, arquivo), 'utf8').replace(JANELAS.estado, () => lista(['nenhuma peça foi dita, e por isso nenhum fato foi lido', `peças no acervo: ${pecas}`])).replace(JANELAS.decisoes, () => lista(['as decisões de peça moram na pasta de cada uma; as do trabalho no código, no plano ativo']));
-  return { formato: 'modelar.lugar', versao: 1, papel: 'quem-conduz', peca: null, lugar: 'fora-do-mapa', regra: null, foco: null, parte: null, falta: 'o nome da peça, se o trabalho é numa', ficha: { arquivo, texto }, semFicha: null };
+  const estado = [...(trabalho ? [] : [`nenhuma peça foi dita, e por isso nenhum fato de peça foi lido; peças no acervo: ${pecas}`]), ...linhasDoProjeto(raiz, { inteiro: trabalho === 'plano' })];
+  const decisoes = trabalho === 'pesquisar' ? linhasDosRegistros(raiz) : [`as decisões do projeto em vigor: \`docs/modelar/decisoes/README.md\`; as da mudança em curso, no plano dela${trabalho ? '' : '; as de peça, na pasta de cada uma'}`];
+  const texto = readFileSync(join(REPO, arquivo), 'utf8').replace(JANELAS.estado, () => lista(estado)).replace(JANELAS.decisoes, () => lista(decisoes));
+  return { formato: 'modelar.lugar', versao: 1, papel: 'quem-conduz', peca: null, lugar: 'fora-do-mapa', ...(trabalho ? { trabalho } : {}), regra: null, foco: null, parte: null, falta: trabalho ? 'o que a ficha do trabalho pede na saída' : 'o nome da peça, se o trabalho é numa', ficha: { arquivo, texto }, semFicha: null };
 }
 
 /** O lugar da peça com a ficha: `{ formato, versao, peca, papel, lugar, regra, foco, parte, falta, ficha, semFicha }`, com `ficha` nula, e o motivo em `semFicha`, para o papel que a etapa não serve. */
@@ -726,12 +743,13 @@ function comOEncaixe(modelo, fatos, papel) {
 
 export const emTexto = (l) => (l.ficha ? `${linhaDoLugar(l)}\n\n${l.ficha.texto.trimEnd()}` : `${linhaDoLugar(l)}\n${l.semFicha}`);
 
-const AJUDA = `npm run lugar -- [<peça>] [--nova] [--papel=<papel>] [--parte=<parte>] [--json]   (node tools/cerebro/lugar.mjs)
+const AJUDA = `npm run lugar -- [<peça> | --trabalho=<trabalho>] [--nova] [--papel=<papel>] [--parte=<parte>] [--json]   (node tools/cerebro/lugar.mjs)
 Diz em que lugar do mapa do Cérebro a peça está e entrega a ficha dele. A primeira linha traz o lugar, a regra que casou, o foco e o
 fato que falta. Só lê os fatos gravados na pasta da peça; não mede nem grava.
 
   <peça>     o nome da pasta em procedural/pecas/ (garrafa-de-vidro); a parte se lê pela peça dela;
-             sem ele, a resposta é a do trabalho que não é modelagem de peça
+             sem ele, a resposta é a do trabalho que não é modelagem de peça, com os planos ativos e as tarefas abertas
+  --trabalho a ficha de um trabalho que não é peça: ${TRABALHOS.join(', ')}
   --nova     a peça ainda não tem pasta: responde o lugar onde ela começa; sem isto, o nome sem pasta é recusado
   --papel    quem recebe a ficha: ${PAPEIS.join(', ')} (padrão quem-conduz)
   --parte    em modelar-parte, a ficha de outra parte da mesma receita (corpo); sem isto, a primeira que falta. Em criticar,
@@ -742,10 +760,12 @@ fato que falta. Só lê os fatos gravados na pasta da peça; não mede nem grava
 /** A linha de comando: devolve `{ codigo, texto }` sem sair do processo. */
 export async function rodar(argv, { raiz = REPO } = {}) {
   try {
-    const lido = lerArgumentos(argv, { opcoes: ['papel', 'parte'], bandeiras: ['json', 'nova', 'ajuda'], posicional: { nome: 'a peça', obrigatorio: false } });
+    const lido = lerArgumentos(argv, { opcoes: ['papel', 'parte', 'trabalho'], bandeiras: ['json', 'nova', 'ajuda'], posicional: { nome: 'a peça', obrigatorio: false } });
     if (lido.bandeira('ajuda')) return { codigo: 0, texto: AJUDA };
     if (!lido.posicional && (lido.bandeira('nova') || lido.opcao('parte') !== null)) throw new Error('--nova e --parte pedem o nome da peça.');
-    const l = !lido.posicional ? foraDoMapa(raiz) : await lugarDaPeca(lido.posicional, { raiz, papel: lido.opcao('papel', 'quem-conduz'), nova: lido.bandeira('nova'), parte: lido.opcao('parte') });
+    const trabalho = lido.opcao('trabalho');
+    if (trabalho !== null && (lido.posicional || lido.opcao('papel') !== null)) throw new Error('--trabalho é para o que não é peça, e vai sem o nome de peça e sem --papel.');
+    const l = !lido.posicional ? foraDoMapa(raiz, trabalho) : await lugarDaPeca(lido.posicional, { raiz, papel: lido.opcao('papel', 'quem-conduz'), nova: lido.bandeira('nova'), parte: lido.opcao('parte') });
     return { codigo: 0, texto: lido.bandeira('json') ? JSON.stringify(l, null, 2) : emTexto(l) };
   } catch (erro) { return { codigo: 2, texto: `lugar: ${erro.message}` }; }
 }

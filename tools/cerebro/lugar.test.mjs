@@ -22,7 +22,7 @@ import { impressaoDasFontes } from '../modelar/rodada-de-modelagem.mjs';
 import { abrir, PORTA, rodar as rodarPorta } from './abrir.mjs';
 import { comALinha, semOQuePreencher, rodar as rodarAlinhamento } from './alinhamento.mjs';
 import { FOLHAS } from './tecnicas.mjs';
-import { JANELAS, lugarDaPeca, PASTA_DAS_FICHAS, REGRAS, rodar } from './lugar.mjs';
+import { JANELAS, lugarDaPeca, PASTA_DAS_FICHAS, PASTA_DOS_TRABALHOS, REGRAS, rodar } from './lugar.mjs';
 
 const REPO = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 const ler = (caminho) => readFileSync(join(REPO, caminho), 'utf8');
@@ -235,8 +235,9 @@ describe('a ficha', () => {
 
   it('todo nome que a ficha cita existe: comando, arquivo e nome da porta', () => {
     const { scripts } = JSON.parse(ler('package.json'));
-    for (const nome of readdirSync(join(REPO, PASTA_DAS_FICHAS))) {
-      const texto = ler(`${PASTA_DAS_FICHAS}/${nome}`);
+    for (const caminho of [PASTA_DAS_FICHAS, PASTA_DOS_TRABALHOS].flatMap((p) => readdirSync(join(REPO, p)).map((n) => `${p}/${n}`))) {
+      const nome = caminho.split('/').pop();
+      const texto = ler(caminho);
       for (const janela of [JANELAS.estado, JANELAS.decisoes]) expect(texto.split(janela), `${nome}: ${janela}`).toHaveLength(2);
       expect([...texto.matchAll(/\{\{[^}]*\}\}/g)].filter(([j]) => !Object.values(JANELAS).includes(j)), nome).toEqual([]);
       for (const [, comando] of texto.matchAll(/npm run ([\w:-]+)/g)) expect(scripts, nome).toHaveProperty([comando]);

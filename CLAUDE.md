@@ -1,17 +1,15 @@
 # Modelar — contrato mínimo
 
 Só o que nenhuma ferramenta confere; a regra que um gate cobra chega como recusa
-dele. `npm run comecar -- <roteiro>` (ou a ferramenta MCP
-`comecar`) diz o que ler, a skill e o passo seguinte.
+dele. `npm run lugar` (ou a ferramenta MCP `lugar`) diz onde o trabalho está e
+traz a ficha do que se faz ali.
 
-<!-- roteiros:inicio -->
-- `mudar`: A mudança segue o plano ativo ou corrige um defeito pontual?
-- `documentar`: Escrever, mover ou cortar documento, fora de um plano.
-- `pesquisar`: Saber o que já se tentou, mediu ou pesquisou antes de propor algo.
-- `modelar`: Peça, opções, rodada, montagem, auditoria ou exportação?
-<!-- roteiros:fim -->
+- Peça ou objeto: `npm run lugar -- <peça>`, com `--nova` se ela não existe.
+- Mudar ferramenta, núcleo ou gate: `npm run lugar -- --trabalho=plano`, ou
+  `--trabalho=defeito` quando algo contradiz o que está escrito.
+- Escrever, mover ou cortar documento: `npm run lugar -- --trabalho=documentar`.
+- Saber o que já se tentou: `npm run lugar -- --trabalho=pesquisar`.
 
-<!-- invariantes:inicio -->
 ## Regras
 
 - O núcleo não conhece veículo nem outro domínio de objeto.
@@ -45,4 +43,3 @@ dele. `npm run comecar -- <roteiro>` (ou a ferramenta MCP
   falta vira gate, campo ou instrução antes de a correção ser dada por pronta.
 - Histórico e evidências encerradas não governam trabalho novo, nem por citação
   nem por analogia.
-<!-- invariantes:fim -->

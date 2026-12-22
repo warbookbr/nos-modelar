@@ -66,6 +66,8 @@ Histórico não governa trabalho novo: é registro do que se fez e se mediu. As 
 - `RELATORIO-SONDA-SUPERCARRO-1-0.md`: sonda do supercarro 1.0 (12 definições, 27 folhas, contexto progressivo) e limites revelados.
 - `REORGANIZACAO-POR-USO-PROGRESSO.md`: rastreio das fases F0 a F6 da reorganização por uso (usar/, gates G1 a G7) e a recusa da pasta desenvolver/ com custo medido.
 - `REVISAO-DE-RUMO-2026-10.md`: revisão de rumo de 2026-10-06 com conferência da Planejadora: condição de reabertura do B-Rep cumprida, experimento do cilindroHidraulico.
+- `ROTEIROS.md`: a página dos treze roteiros de leitura por tarefa, gerada, que `npm run comecar` entregava; saiu de `docs/modelar/roteiros/` em 2026-12-22, trocada pelas fichas do [mapa do Cérebro](../cerebro/README.md), e o texto está no commit `10f6f541`.
+- `roteiros.json`: a fonte dos roteiros e das regras do `CLAUDE.md`, na mesma pasta e no mesmo commit que o anterior; as regras passaram a morar só no `CLAUDE.md`.
 - `VEICULOS-PRIMEIRA-LEVA-2026-10.md`: diagnóstico da primeira leva de veículos de referência livre e o experimento da perua pelas três vistas.
 - `esboco-2d.md`: o esboço 2D antigo (modulos/esboco/, 117 arquivos), que saiu em 2026-11-05, o que ensinou e como recriar.
 

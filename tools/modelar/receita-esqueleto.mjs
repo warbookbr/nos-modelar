@@ -147,7 +147,7 @@ export function executar(argv, { raiz = REPO } = {}) {
   }
   if (lido.bandeira('ajuda')) return { codigo: 0, stdout: AJUDA, stderr: '' };
   const peca = lido.posicional;
-  const falha = (mensagem) => ({ codigo: 2, stdout: '', stderr: `receita:esqueleto: ${mensagem}\n` });
+  const falha = (mensagem, jaExiste) => ({ codigo: 2, stdout: '', stderr: `receita:esqueleto: ${mensagem}\n`, ...(jaExiste ? { jaExiste } : {}) });
   if (!peca) return { codigo: 2, stdout: '', stderr: `receita:esqueleto: diga a peça.\n${AJUDA}` };
   if (!NOME_DE_PECA.test(peca)) return falha(`'${peca}' não é nome de peça: use minúsculas, dígitos e hífen.`);
   let escala;
@@ -174,7 +174,7 @@ export function executar(argv, { raiz = REPO } = {}) {
   }
   if (pecas) {
     const pasta = join(raiz, 'procedural/pecas', peca);
-    if (existsSync(pasta) || existsSync(`${pasta}.js`)) return falha(`'${peca}' já existe (procedural/pecas/${peca}); o esqueleto não o sobrescreve.`);
+    if (existsSync(pasta) || existsSync(`${pasta}.js`)) return falha(`'${peca}' já existe (procedural/pecas/${peca}); o esqueleto não o sobrescreve.`, peca);
     const gravar = (arquivo, texto) => { const alvo = join(pasta, arquivo); mkdirSync(dirname(alvo), { recursive: true }); writeFileSync(alvo, texto, { encoding: 'utf8', flag: 'wx' }); };
     for (const nome of pecas) gravar(`partes/${nome}/receita.js`, textoDoEsqueleto({ peca: `${peca}/${nome}`, objeto: lido.opcao('objeto') ?? '', escala, partes: [emCamelCase(nome)], referencias: '../../referencias/' }));
     gravar('montagem.json', `${JSON.stringify(montagemDoEsqueleto(peca, pecas), null, 2)}\n`);
@@ -184,7 +184,7 @@ export function executar(argv, { raiz = REPO } = {}) {
   }
   const caminho = join(raiz, 'procedural/pecas', peca, 'receita.js');
   if (existsSync(caminho) || existsSync(join(raiz, 'procedural/pecas', `${peca}.js`))) {
-    return falha(`a receita de '${peca}' já existe (${caminho.replace(`${raiz}/`, '')}); o esqueleto não a sobrescreve.`);
+    return falha(`a receita de '${peca}' já existe (${caminho.replace(`${raiz}/`, '')}); o esqueleto não a sobrescreve.`, peca);
   }
   mkdirSync(dirname(caminho), { recursive: true });
   writeFileSync(caminho, textoDoEsqueleto({ peca, objeto: lido.opcao('objeto') ?? '', escala, partes }), { encoding: 'utf8', flag: 'wx' });
@@ -202,6 +202,8 @@ export function executar(argv, { raiz = REPO } = {}) {
 const executadoComoCLI = process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url;
 if (executadoComoCLI) {
   const r = executar(process.argv.slice(2));
+  /* a peça que já existe já tem lugar, e é ele que diz o que fazer com ela */
+  if (r.jaExiste) { const { linhaDoLugar, lugarDaPeca } = await import('../cerebro/lugar.mjs'); r.stderr += `${linhaDoLugar(await lugarDaPeca(r.jaExiste))}\n`; }
   process.stdout.write(r.stdout);
   process.stderr.write(r.stderr);
   process.exitCode = r.codigo;

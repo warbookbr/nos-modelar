@@ -73,3 +73,5 @@ Peça pelo nome, com `npm run abrir -- <nome>`:
 
 - `curso-das-juntas`: quando algo gira ou desliza, para escrever o `articulacoes.json`.
 - `encaixe-entre-pecas`: para escrever posição, vínculo ou o contato que é o encaixe.
+- `auditoria-da-montagem`: quando a auditoria reprovar um par e for preciso saber o que ela mede.
+- `medidas-avulsas`: quando a medida que falta não está entre os comandos daqui.

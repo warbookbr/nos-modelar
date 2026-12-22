@@ -73,6 +73,8 @@ Peça pelo nome, com `npm run abrir -- <nome>`:
 - `selecao-e-orientacao`: antes da primeira rotação, ou quando uma seleção resolve para mais ou menos do que a operação pede.
 - `referencia-da-parte`: quando a parte aparece pequena, incompleta ou escondida na imagem.
 - `comparar-com-a-referencia`: antes de pôr a vista ao lado da foto ou da prancha.
+- `parametros-vivos`: antes de mudar um número da `TABELA` que talvez não mova nada.
+- `eletronica`: quando a parte é placa de circuito ou componente eletrônico.
 - `ver-e-medir`: quando for preciso ver uma junta, uma parte isolada ou um ponto de perto.
 
 {{folhas}}

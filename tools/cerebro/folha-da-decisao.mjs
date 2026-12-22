@@ -6,6 +6,7 @@
  * pode levar foto de terceiro.
  *
  * Uso: npm run folha:decisao -- <peça> [--referencia=<imagem>] [--ajuda] */
+import { avisoDoLugar } from './fora-do-lugar.mjs';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -91,16 +92,18 @@ export async function folhaDaDecisao(peca, { base = SAIDA_PADRAO, referencia = n
 
 /** A linha de comando: devolve `{ codigo, texto }` sem sair do processo. */
 export async function rodar(argv, opcoes = {}) {
+  let aviso = '';
   try {
     const lido = lerArgumentos(argv, { opcoes: ['referencia'], bandeiras: ['ajuda'], posicional: { nome: 'a peça', obrigatorio: false } });
     if (lido.bandeira('ajuda')) return { codigo: 0, texto: AJUDA };
     if (!lido.posicional) return { codigo: 2, texto: `folha:decisao: diga a peça.\n${AJUDA}` };
+    aviso = await avisoDoLugar(lido.posicional, { comando: 'a folha da decisão', lugares: ['decidir'] });
     const f = await folhaDaDecisao(lido.posicional, { ...opcoes, referencia: lido.opcao('referencia') });
-    return { codigo: 0, texto: [`folha da rodada ${f.rodada}: ${f.arquivo}`,
+    return { codigo: 0, texto: [...(aviso ? [aviso.trimEnd()] : []), `folha da rodada ${f.rodada}: ${f.arquivo}`,
       `traz ${f.referencias.length ? `${f.referencias.length} referência(s) e ` : ''}as vistas ${f.vistas.join(', ')}`,
       ...(f.referencias.length ? [] : ['sem referência: a pasta não tem imagem; se a pessoa mandou uma, passe-a em --referencia=<caminho>']),
       ...f.faltam.map((c) => `a referência ${relative(REPO, c)} não está nesta máquina; passe-a em --referencia=<caminho>`)].join('\n') };
-  } catch (erro) { return { codigo: 1, texto: `folha:decisao: ${erro.message}` }; }
+  } catch (erro) { return { codigo: 1, texto: `${aviso}folha:decisao: ${erro.message}` }; }
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

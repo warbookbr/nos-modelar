@@ -59,7 +59,7 @@ describe('o passo do objeto antes das receitas', () => {
     expect(f.passos[2]).toMatchObject({ estado: 'ressalva', feito: true });
     expect(f.passos[3].falta[0]).toMatch(/as receitas/);
     expect(f.comandos).toHaveLength(1);
-    expect(f.comandos[0]).toMatch(/^levar o rascunho conferido à receita, uma peça por vez: npm run comecar -- modelar\/peca\/nova, .*skill criar-peca/);
+    expect(f.comandos[0]).toMatch(/^levar o rascunho conferido à receita, uma peça por vez: npm run lugar -- [\w-]+, .*skill criar-peca/);
   });
 });
 
@@ -179,7 +179,7 @@ describe('os passos fora de ordem e a conferência rodada', () => {
     expect(r.texto).toMatch(/a pasta não existe/);
   });
 
-  it('no passo das receitas, as peças saem da ordem de montagem do alinhamento, com a próxima e o roteiro de cada uma', async () => {
+  it('no passo das receitas, as peças saem da ordem de montagem do alinhamento, com a próxima e o comando de cada uma', async () => {
     const pasta = join(acervo, 'montavel');
     const partes = '## Partes e ordem de montagem\n\nTexto antes.\n\n1. `chassi`: o tubo e os `mancais`;\n   o `eixo` fica nele.\n2. `pes`: os dois V.\n'
       + '3. `roda`: o `pneu`, pela família\n   `procedural/familias/roda-pneu/`, perfil `carrinho-de-mao`.\n\nParágrafo depois com `solto`.\n\n## Contatos\n\n1. `nada`\n';
@@ -191,8 +191,8 @@ describe('os passos fora de ordem e a conferência rodada', () => {
     expect(f.passo.nome).toBe('receitas');
     expect(f.pecas.map((p) => p.peca)).toEqual(['chassi', 'pes', 'roda']);
     expect(f.passos[3].falta).toEqual(['chassi (sem receita)', 'pes (sem receita)', 'roda (sem receita)']);
-    expect(f.comandos).toEqual([expect.stringMatching(/^criar a peça montavel\/chassi \(1 de 3 na ordem de montagem do ALINHAMENTO\.md\): npm run comecar -- modelar\/peca\/nova, .*skill criar-peca.*montavel\/partes\/chassi\/receita\.js$/)]);
-    expect(f.pecas[2].proximo).toMatch(/^criar a peça montavel\/roda \(3 de 3 .*\): npm run comecar -- modelar\/peca\/familia, pela família procedural\/familias\/roda-pneu\/, perfil carrinho-de-mao,/);
+    expect(f.comandos).toEqual([expect.stringMatching(/^criar a peça montavel\/chassi \(1 de 3 na ordem de montagem do ALINHAMENTO\.md\): npm run lugar -- montavel, .*skill criar-peca.*montavel\/partes\/chassi\/receita\.js$/)]);
+    expect(f.pecas[2].proximo).toMatch(/^criar a peça montavel\/roda \(3 de 3 .*\): npm run lugar -- montavel, pela família procedural\/familias\/roda-pneu\/, perfil carrinho-de-mao,/);
     escrever(join(pasta, 'partes', 'chassi', 'receita.js'), RECEITA('chassi'));
     f = await json(['montavel']);
     expect(f.comandos).toHaveLength(2);

@@ -6,7 +6,7 @@ assuntos: [modelagem]
 vigencia: vigente
 substitui: []
 apoia-se: []
-abertura: roteiro
+abertura: ficha
 ---
 
 # Criar peça

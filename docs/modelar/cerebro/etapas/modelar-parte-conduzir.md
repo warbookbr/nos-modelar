@@ -53,4 +53,6 @@ Peça pelo nome, com `npm run abrir -- <nome>`:
 
 - `registro-da-rodada`: quando o registro recusar, ou quando os `PONTOS` mudaram e ele pede o motivo.
 - `encaixe-entre-pecas`: antes de escrever `posicoes`, `vinculos` ou o contato declarado no `montagem.json`.
+- `processo-leve`: quando a peça é um perfil de uma família, antes de despachar uma rodada por parte.
+- `refino`: quando a medida passou e o pedido é refinar uma forma feita no Blender.
 - `pacote-e-referencia`: quando há prancha, foto, chapa de superfície livre ou montagem, antes de gerar o pacote.

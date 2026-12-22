@@ -38,6 +38,7 @@
  * o quadro do conjunto inteiro faz a peça da etapa pequena demais para o
  * crítico, que leu um degrau na junta do capô e a deriva mais grossa do que é.
  */
+import { avisoDoLugar, exigirLugar } from '../cerebro/fora-do-lugar.mjs';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -639,9 +640,10 @@ Sem opção, mede e diz o estado de cada etapa: fixa, quebrada, aberta ou não c
   --ajuda   este texto`;
 
 /* A linha do lugar depois de gravar, quando a montagem é a de um objeto do acervo. A leitura do lugar que falha não desfaz o que se gravou. */
+const objetoDoAcervo = (arquivoMontagem) => { const pasta = dirname(arquivoMontagem); return basename(arquivoMontagem) === 'montagem.json' && relative(join(REPO, 'procedural/pecas'), pasta) === basename(pasta) ? basename(pasta) : null; };
 async function lugarDepois(arquivoMontagem) {
   const pasta = dirname(arquivoMontagem);
-  if (basename(arquivoMontagem) !== 'montagem.json' || relative(join(REPO, 'procedural/pecas'), pasta) !== basename(pasta)) return '';
+  if (!objetoDoAcervo(arquivoMontagem)) return '';
   try {
     const { lerFatos, linhaDoLugar, lugarDosFatos } = await import('../cerebro/lugar.mjs');
     return `\n${linhaDoLugar(lugarDosFatos(await lerFatos(basename(pasta))))}`;
@@ -681,8 +683,13 @@ export async function comoCLI(argv) {
   const reaberta = valor('--reabrir');
   /* o aceite e a reabertura são da pessoa: o nome de um agente é recusado como nas outras declarações dela */
   if (reaberta || valor('--fixar')) { const defeito = defeitoDoPor(valor('--por'), { agora: new Date().toISOString() }); if (defeito) throw new Error(`--por: ${defeito}. Nada foi gravado.`); }
+  /* o aceite do encaixe é da peça que a montagem cita, e o lugar que conta é o dela, e não o da vizinha que o objeto ainda espera */
+  const objeto = objetoDoAcervo(caminho);
+  const refDe = (id) => { const alvo = JSON.parse(readFileSync(caminho, 'utf8')).instancias?.find((i) => i.id === id)?.alvo; return alvo?.tipo === 'peca' && alvo.ref.startsWith(`${objeto}/`) ? alvo.ref : null; };
+  if (objeto && reaberta) { const aviso = await avisoDoLugar(objeto, { comando: 'reabrir o encaixe', lugares: ['montar'] }); if (aviso) avisar(aviso.trimEnd()); }
+  if (objeto && valor('--fixar') && refDe(valor('--fixar'))) { const aviso = await exigirLugar(refDe(valor('--fixar')), { comando: 'o aceite do encaixe', lugares: ['decidir', 'pronta', 'montar', 'exportar', 'fechada'], jaTem: true }); if (aviso) avisar(aviso.trimEnd()); }
   if (reaberta) {
-    const registro = await reabrir(caminho, reaberta, valor('--por'));
+    const registro = await reabrir(caminho, reaberta, valor('--por')).catch((erro) => { erro.message = comAvisos(erro.message); throw erro; });
     gravarRegistro(caminho, registro);
     const { linhas, proxima } = await retrato(registro);
     return { codigo: 0, texto: comAvisos(`etapa '${reaberta}' reaberta.\n${linhas}\npróxima etapa: ${proxima ? `${proxima.instancia} (${proxima.estado})` : 'nenhuma; todas fixas.'}${await lugarDepois(caminho)}`) };

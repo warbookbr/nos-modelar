@@ -7,7 +7,7 @@ assuntos: [modelagem]
 vigencia: vigente
 substitui: []
 apoia-se: [criar-peca]
-abertura: roteiro
+abertura: ficha
 ---
 
 Antes de começar, leia `.claude/REGRAS-DOS-AGENTES.md`.

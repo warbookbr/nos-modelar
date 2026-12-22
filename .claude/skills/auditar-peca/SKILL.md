@@ -6,7 +6,7 @@ assuntos: [auditoria]
 vigencia: vigente
 substitui: []
 apoia-se: []
-abertura: roteiro
+abertura: ficha
 ---
 
 # Verificar peça

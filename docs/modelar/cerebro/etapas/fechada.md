@@ -14,6 +14,7 @@ A peça está pronta e nada falta gravar. Não modele, não refaça rodada e nã
 
 O que a pessoa disser abre uma destas portas:
 
+- Pede que você confira ou audite: siga `npm run abrir -- auditar-peca`, ou `npm run abrir -- auditar-montagem` quando a pasta tem `montagem.json`. Você olha, mede e relata; o que achar só vira mudança se ela pedir.
 - Pede mudança na forma: grave o pedido com as palavras dela, e a peça volta a `modelar-parte`. `--partes=a,b` diz em quais partes.
 - Ajusta à mão na bancada e manda o `ajuste-*.json`: guarde-o com `npm run absorver -- <arquivo> --receita=<peça> --guardar`, e a peça passa a `absorver-ajuste`.
 - Quer um objeto novo: `npm run lugar -- <nome-novo> --nova`.
@@ -37,4 +38,6 @@ O pedido gravado. `npm run lugar -- {{peca}}` diz o lugar seguinte.
 
 Peça pelo nome, com `npm run abrir -- <nome>`:
 
+- `auditar-peca`: quando a pessoa pede para conferir a peça pronta.
+- `auditar-montagem`: quando o que se confere é o conjunto montado.
 - `exportacao`: os formatos e os comandos do arquivo avulso.

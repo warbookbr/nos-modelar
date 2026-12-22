@@ -13,9 +13,9 @@ aplicação publicada aqui.
 ## Entrada
 
 A entrada de qualquer tarefa é o `CLAUDE.md`, o contrato mínimo, e
-`npm run comecar -- <roteiro>`, que diz o que ler. Este índice é a leitura do
-roteiro `mudar/plano`; criar, inspecionar, corrigir ou auditar uma peça segue o
-roteiro de modelar e a porta [`usar/README.md`](usar/README.md). O que está
+`npm run lugar`, que diz onde o trabalho está e traz a ficha dele. Este índice é
+de quem muda o projeto (`--trabalho=plano`); criar, corrigir ou auditar uma peça
+segue `npm run lugar -- <peça>`, e os documentos de uso estão em [`usar/README.md`](usar/README.md). O que está
 encerrado saiu da árvore, e a crônica em
 [`decisoes/HISTORICO-RETIRADO.md`](./decisoes/HISTORICO-RETIRADO.md)
 diz o commit onde está; não governa trabalho novo.
@@ -36,13 +36,10 @@ diz o commit onde está; não governa trabalho novo.
   [`ATIVACAO-BANCADA-SESSAO-ATIVA.md`](./usar/ATIVACAO-BANCADA-SESSAO-ATIVA.md);
   hospedagem estática e isolamento de rede em
   [`ARQUITETURA-SESSAO-E-SEGURANCA.md`](contratos/ARQUITETURA-SESSAO-E-SEGURANCA.md).
-- Os invariantes e os roteiros de leitura por intenção são dados em
-  [`roteiros/roteiros.json`](roteiros/roteiros.json). Dele saem as regras e a
-  lista de roteiros do `CLAUDE.md` (entre marcadores) e a página
-  [`roteiros/ROTEIROS.md`](roteiros/ROTEIROS.md), geradas por
-  `npm run roteiros:gerar` e conferidas pelo gate `leitura:obrigatoria`;
-  `npm run comecar -- <roteiro>` e a ferramenta MCP `comecar` devolvem o
-  roteiro com o passo seguinte lido do estado.
+- As etapas da modelagem, as técnicas, os trabalhos que não são peça e as fichas
+  de cada um estão no [mapa](cerebro/README.md); `npm run lugar` e a ferramenta
+  MCP `lugar` entregam a ficha, `npm run abrir -- <nome>` o que ela cita, e o
+  gate `leitura:obrigatoria` cobra o tamanho delas.
 - O banco de provas versionado e o registro de custo do plano de modelagem vivem em
   [`banco-de-provas/BANCO-DE-PROVAS.md`](banco-de-provas/BANCO-DE-PROVAS.md)
   (`docs/modelar/banco-de-provas/BANCO-DE-PROVAS.md`).
@@ -103,7 +100,7 @@ fontes é inventário, não porta de entrada.
 
 ## Leitura por tarefa
 
-A leitura por assunto saiu desta página para [`LEITURA-POR-TAREFA.md`](guias/LEITURA-POR-TAREFA.md). Cada roteiro de [`roteiros/ROTEIROS.md`](roteiros/ROTEIROS.md) já diz o que ler antes de começar; a página nova serve quando nenhum deles cobre a pergunta.
+A leitura por assunto saiu desta página para [`LEITURA-POR-TAREFA.md`](guias/LEITURA-POR-TAREFA.md). A ficha de `npm run lugar` já traz o que se faz; a página serve quando nenhuma ficha cobre a pergunta.
 
 Carroceria: [`modelar-veiculos.md`](guias/modelar-veiculos.md), [`modelar-carroceria.md`](guias/modelar-carroceria.md) e, para chassi com lataria em painéis, [`modelar-veiculo-em-chassi-e-lataria.md`](guias/modelar-veiculo-em-chassi-e-lataria.md).
 

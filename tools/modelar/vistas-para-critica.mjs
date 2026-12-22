@@ -97,9 +97,10 @@
  * `--orientacao-da-referencia=<texto>` diz em palavras como a imagem da `--referencia` anterior está girada ou espelhada (foto em
  * diagonal, por exemplo); o pedido a escreve no lugar da frase dos eixos. Sem ela, o pedido avisa que a referência externa pode estar
  * girada ou espelhada e que a correspondência de lados não foi declarada. */
+import { avisoDoLugar } from '../cerebro/fora-do-lugar.mjs';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { VISTA_DO_ESBOCO, ladoDaVistaDaBancada, linhaDaVista } from './lados-das-vistas.mjs';
@@ -1444,7 +1445,7 @@ export const FORMATO_DOS_DADOS_DO_PEDIDO = 'mecanifica.dados-do-pedido@1';
 
 /**
  * Grava numa pasta de rodada os dados do pedido, o `pedido.md`, os dois pedidos fechados e o `perguntas-fechadas.json`, todos dos mesmos
- * dados. Devolve `{ pedido, pedidosFechados: { a, b, perguntas, quantas } }`, com os caminhos.
+ * dados. Na pasta numerada de uma rodada, os caminhos devolvidos são os da cópia do crítico, sem o número. Devolve `{ pedido, pedidosFechados: { a, b, perguntas, quantas } }`, com os caminhos.
  */
 export function gravarPedidos(pasta, dados) {
   writeFileSync(join(pasta, ARQUIVO_DOS_DADOS_DO_PEDIDO), `${JSON.stringify({ formato: FORMATO_DOS_DADOS_DO_PEDIDO, dados }, null, 2)}\n`, 'utf8');
@@ -1459,7 +1460,35 @@ export function gravarPedidos(pasta, dados) {
   }));
   const perguntas = join(pasta, ARQUIVO_DAS_PERGUNTAS_FECHADAS);
   writeFileSync(perguntas, `${JSON.stringify(dadoDasPerguntasFechadas({ peca: dados.peca, perguntas: fechadas, pedidos }), null, 2)}\n`, 'utf8');
-  return { pedido, pedidosFechados: { ...pedidos, perguntas, quantas: fechadas.length } };
+  const doCritico = PASTA_NUMERADA.test(basename(pasta)) ? copiaDoCritico(pasta, dados, fechadas) : null;
+  return { pedido: doCritico?.pedido ?? pedido, pedidosFechados: { ...pedidos, ...doCritico?.pedidos, perguntas, quantas: fechadas.length } };
+}
+
+/* O número no nome da pasta conta ao crítico quantas rodadas a peça já teve. Ele recebe os mesmos pedidos e as mesmas imagens numa pasta ao lado,
+   sem número, refeita a cada pacote; a da rodada segue sendo a que o registro confere e a pessoa abre. */
+export const PASTA_DO_CRITICO = 'para-o-critico';
+function copiaDoCritico(pasta, dados, fechadas) {
+  const destino = join(dirname(pasta), PASTA_DO_CRITICO);
+  rmSync(destino, { recursive: true, force: true });
+  mkdirSync(destino, { recursive: true });
+  const trocar = (valor) => {
+    if (Array.isArray(valor)) return valor.map(trocar);
+    if (valor && typeof valor === 'object') return Object.fromEntries(Object.entries(valor).map(([k, v]) => [k, trocar(v)]));
+    if (typeof valor !== 'string') return valor;
+    if (valor.startsWith(`${pasta}/`) && existsSync(valor) && statSync(valor).isFile()) {
+      const novo = join(destino, relative(pasta, valor));
+      mkdirSync(dirname(novo), { recursive: true });
+      copyFileSync(valor, novo);
+      return novo;
+    }
+    return valor.replaceAll(pasta, destino);
+  };
+  const trocados = trocar(dados);
+  const gravar = (nome, texto) => { const arquivo = join(destino, nome); writeFileSync(arquivo, texto, 'utf8'); return arquivo; };
+  return {
+    pedido: gravar('pedido.md', montarPedido(trocados)),
+    pedidos: Object.fromEntries(ORDENS_DO_PEDIDO.map((ordem) => [ordem, gravar(arquivoDoPedidoFechado(ordem), montarPedidoFechado(trocados, ordem, fechadas))])),
+  };
 }
 
 /** Refaz os pedidos de uma pasta de rodada pelos dados que o pacote gravou nela, sem capturar nada; recusa a pasta sem eles. */
@@ -3700,6 +3729,7 @@ async function principal(argv) {
   }
   /* --prazo: a peça pesada (o furgão realista, em 2026-11-06) não entra na cena nos 90 s de cada captura. */
   const prazo = lido.opcao('prazo');
+  process.stderr.write(await avisoDoLugar(lido.posicional, { comando: 'o pacote do crítico', lugares: ['criticar', 'modelar-parte'] }));
   const resultado = await vistasParaCritica(lido.posicional, { saida: lido.opcao('saida'), referenciasExternas: externas, orientacoesDasReferencias: orientacoes, contornosExternos: contornos, regioesDosContornos: regioes, semMedir: lido.bandeira('sem-medir'), comBlender: lido.bandeira('com-blender'), completo: lido.bandeira('completo'), ...(prazo !== null ? { prazoDeCargaMs: Number(prazo) * 1000 } : {}) });
   process.stdout.write(imprimir(resultado));
   return 0;

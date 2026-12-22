@@ -139,8 +139,6 @@
     "mecanismos:check": "node tools/mapa/mecanismos.mjs --check",
     "historico:conferir": "node tools/arquitetura/historico-limpo.mjs",
     "leitura:obrigatoria": "node tools/mapa/leitura-obrigatoria.mjs",
-    "roteiros:gerar": "node tools/mapa/roteiros.mjs --gerar",
-    "comecar": "node tools/modelar/comecar.mjs",
     "lugar": "node tools/cerebro/lugar.mjs",
     "abrir": "node tools/cerebro/abrir.mjs",
     "alinhamento": "node tools/cerebro/alinhamento.mjs",

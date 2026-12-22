@@ -57,7 +57,7 @@ describe('medirTranscricao', () => {
       usuario('tarefa'),
       assistente('a1', uso(10, 1000, 5), [{ type: 'tool_use', id: 'r1', name: 'Read', input: { file_path: '/r/CLAUDE.md' } }]),
       usuario([{ type: 'tool_result', tool_use_id: 'r1', content: 'é'.repeat(10) }]),
-      assistente('a2', uso(10, 1200, 5), [{ type: 'tool_use', id: 'b1', name: 'Bash', input: { command: 'npm run comecar' } }]),
+      assistente('a2', uso(10, 1200, 5), [{ type: 'tool_use', id: 'b1', name: 'Bash', input: { command: 'npm run lugar' } }]),
       usuario([{ type: 'tool_result', tool_use_id: 'b1', content: [{ type: 'text', text: 'x'.repeat(30) }, { type: 'image', source: {} }] }]),
       assistente('a3', uso(10, 1500, 5), [{ type: 'tool_use', id: 'w1', name: 'Edit', input: { file_path: '/r/a.js' } }]),
       usuario([{ type: 'tool_result', tool_use_id: 'w1', content: 'ok' }]),

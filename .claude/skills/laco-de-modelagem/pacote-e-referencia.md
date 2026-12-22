@@ -26,7 +26,7 @@ depois a receita.
 
 **revisar** — a ferramenta mediu a receita atual e ela passou. Rode `npm run vistas:critica -- <peça>`, que mede a receita antes de capturar e recusa a que reprova (`--sem-medir` só para quem quer as imagens sem o crítico), e grava as
 imagens e, na pasta da rodada (`tools/bancadas/out/critica-<peça>/rodada-NN/`, com NN o número da próxima rodada a registrar, ou a de `--saida=<pasta>`), o `pedido.md` pronto, tirado
-da receita: o texto do despacho do `critico-visual`. Não escreva o pedido à mão, nem copie caminho, promessa de parte ou critério
+da receita, com a cópia do crítico ao lado, em `para-o-critico/`, sem o número da rodada no caminho: o texto do despacho do `critico-visual`. Não escreva o pedido à mão, nem copie caminho, promessa de parte ou critério
 do `PLANO`; mande só o caminho do `pedido.md`. A imagem cujo nome não diz de que lado olha pede `CRITICA.referencias` na receita,
 como `{ 'foto.png': 'frontal' }`: sem isso o pedido manda não comparar vista nenhuma com ela, e o comando avisa. O que a pessoa aceitou
 diferente da referência vai em `CRITICA.diferencasAceitas` (`{ parte, texto, por }`), e o pedido o traz como forma combinada. Foto de terceiro não entra no repositório, e quem conduz a traz ao pedido com `--referencia=<caminho absoluto da imagem>[@<vista>]` (repetível, o caminho não é gravado). Ele traz, nesta ordem, o objeto, o alvo, as referências, o modelo (as vistas

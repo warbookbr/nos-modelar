@@ -6,7 +6,7 @@ assuntos: [modelagem, processo, critica]
 vigencia: vigente
 substitui: []
 apoia-se: [modelador, critico-visual]
-abertura: roteiro
+abertura: ficha
 ---
 
 # Conduzir o laço de modelagem

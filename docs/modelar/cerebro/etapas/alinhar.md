@@ -12,7 +12,7 @@ Aqui a pessoa e quem conduz combinam o objeto, e o combinado fica escrito no `PL
 
 ## Como fazer
 
-Escreva cada resposta no arquivo na hora em que ela é dada. Faça uma pergunta por vez e, diante de resposta vaga, ofereça duas opções concretas. Pule o que o estado acima mostra pronto.
+Escreva cada resposta no arquivo na hora em que ela é dada. Faça uma pergunta por vez e, diante de resposta vaga, ofereça duas opções concretas. Pule o que o estado acima mostra pronto. Quando a pessoa pede só para conferir uma peça já feita, não alinhe: siga `npm run abrir -- auditar-peca`, ou `auditar-montagem` quando a pasta tem `montagem.json`, sem mudar nada.
 
 1. Crie a pasta com `npm run receita:esqueleto`, se ela falta. O `PLANO` nasce vazio e é recusado até estar completo.
 2. Pergunte onde o objeto termina, como funciona e em que ordem se monta. Para cada parte, pergunte em qual anterior ela encosta, por qual superfície e com que folga. Se algo se move, siga também `npm run abrir -- mecanismo`.
@@ -75,6 +75,7 @@ As ferramentas leem as seções pelo título:
 
 - Criar uma peça só: `npm run receita:esqueleto -- {{peca}} --escala="altura total:160" --partes=corpo,alca`
 - Criar um objeto de várias peças: `npm run receita:esqueleto -- {{peca}} --escala="altura total:450" --pecas=base,braco,cupula`
+- Saber que ferramentas de forma e que famílias servem ao tipo do objeto: `npm run capacidade -- --objeto=<tipo>`
 - Imprimir as perguntas do alinhamento: `node tools/modelar/perguntas-do-alinhamento.mjs {{foco}}`
 - Conferir o `PLANO`: `npm run guarda:acervo -- {{peca}}`. A peça ainda sem geometria passa como esperando a etapa.
 - Gravar o aceite: `npm run alinhamento -- {{peca}} --aceite "<quem>, <AAAA-MM-DD>: <palavras>"`, ou `--delegacao` quando a pessoa deixa a escolha com você.
@@ -106,6 +107,7 @@ Peça pelo nome, com `npm run abrir -- <nome>`:
 - `imagem-e-escala`: quando a referência é imagem e há dúvida de proporção, de vista ou de eixo de junta.
 - `referencia-da-parte`: quando uma parte aparece pequena, incompleta ou escondida na imagem.
 - `familia-e-lataria`: quando o objeto é de uma família com critérios ou tem chapa de superfície livre.
+- `chassi-e-lataria`: quando o objeto é um veículo dividido em chassi e chapas.
 - `pasta-e-plano`: quando as peças dividem um módulo comum ou há medidas a ligar à `TABELA`.
 - `exemplo-de-alinhamento`: quando quiser ver os arquivos preenchidos de um objeto com junta.
 - `mapa`: quando a peça parecer estar no lugar errado e for preciso ler as regras.

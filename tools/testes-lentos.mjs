@@ -26,6 +26,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { lerHistorico } from './vitest-duracoes.mjs';
 
 export const TESTES_LENTOS = [
+  /* 2026-12-22: copia o repositório e roda nela cada comando que grava; uns 42 s sozinho (plano cérebro por etapa e técnica, fatia 5) */
+  'tools/cerebro/outra-copia.test.mjs',
   /* 2026-12-21: importa a receita de todas as peças do acervo; uns 13 s sozinho (plano cérebro por etapa e técnica, fatia 2) */
   'tools/cerebro/acervo-no-mapa.test.mjs',
   /* 2026-12-17: a prancha de revisão desenhada quatro vezes no Chromium; uns 18 s sozinho (plano das vistas de revisão, fatia 1) */

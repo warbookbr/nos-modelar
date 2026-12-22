@@ -17,7 +17,7 @@
  * Cada passo se avalia por si, feito, em falta ou feito com ressalva (a conferência configurada e não rodada, ou rodada com sobra acima
  * da tolerância), e o objeto está no primeiro passo em falta; "agora" traz só o que falta dele. O objeto que já tem receita está no
  * passo 4 ou adiante, e o que faltar dos passos 1 a 3 sai como falta, sem prender o passo. No passo das receitas, a próxima peça a
- * criar é a primeira sem receita na ordem de montagem do alinhamento, com o roteiro de `comecar` (o da família, quando ele cita uma).
+ * criar é a primeira sem receita na ordem de montagem do alinhamento, com o comando do lugar (e a família, quando ele cita uma).
  *
  * O ACEITE DA PESSOA. O alinhamento e o rascunho só valem como feitos com o aceite dela registrado no `ALINHAMENTO.md`, na seção "Aceite":
  *   ## Aceite
@@ -337,10 +337,10 @@ function proximoDaPeca(p, etapas) {
   if (p.estado === 'fixa') return null;
   if (!p.receita) {
     const ordem = p.ordem ? ` (${p.ordem.numero} de ${p.ordem.de} na ordem de montagem do ALINHAMENTO.md)` : '';
-    const roteiro = p.familia
-      ? `npm run comecar -- modelar/peca/familia, pela família procedural/familias/${p.familia}/${p.perfil ? `, perfil ${p.perfil}` : ''}`
-      : 'npm run comecar -- modelar/peca/nova';
-    return `criar a peça ${p.ref}${ordem}: ${roteiro}, e despachar o modelador (skill criar-peca) com o PLANO do ALINHAMENTO.md para ${rel(join(p.dir, 'receita.js'))}`;
+    const lugar = p.familia
+      ? `npm run lugar -- ${p.ref.split('/')[0]}, pela família procedural/familias/${p.familia}/${p.perfil ? `, perfil ${p.perfil}` : ''}`
+      : `npm run lugar -- ${p.ref.split('/')[0]}`;
+    return `criar a peça ${p.ref}${ordem}: ${lugar}, e despachar o modelador (skill criar-peca) com o PLANO do ALINHAMENTO.md para ${rel(join(p.dir, 'receita.js'))}`;
   }
   if (p.acao === 'modelar') {
     const defeitos = p.defeitos.length ? `com os defeitos em aberto: ${p.defeitos.join('; ')}` : 'com o motivo acima';
@@ -600,7 +600,7 @@ function comandosDoPasso(indice, { pasta, existe, alinhamento, rascunho, etapas,
     case 'rascunho': return rascunho.estado === 'proposto' ? propostaAPessoa(p, 'rascunho', rascunho.decisoes) : rascunho.comandos;
     case 'receitas': {
       if (pecas.length === 0) return [
-        `levar o rascunho conferido à receita, uma peça por vez: npm run comecar -- modelar/peca/nova, e despachar o modelador (skill criar-peca) com o PLANO do ALINHAMENTO.md para ${p}/partes/<peça>/receita.js`,
+        `levar o rascunho conferido à receita, uma peça por vez: npm run lugar -- ${p.split('/').pop()}, e despachar o modelador (skill criar-peca) com o PLANO do ALINHAMENTO.md para ${p}/partes/<peça>/receita.js`,
       ];
       /* as peças com receita no laço, e das sem receita só a próxima a criar */
       const comReceita = pecas.filter((x) => x.receita && (x.proximo || x.semRodada)).map((x) => x.proximo ?? `${x.ref}: ${x.semRodada.motivo}`);

@@ -20,6 +20,7 @@
  * `rodadas/ajustes/` da peça, que é onde a ferramenta do lugar o vê; `--gravar`, só quando a receita chega, escreve no ajuste guardado o
  * campo `absorvidoPor`, com a impressão das fontes da receita que o absorveu.
  */
+import { avisoDoLugar, exigirLugar } from '../cerebro/fora-do-lugar.mjs';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -147,11 +148,14 @@ async function executar(argv, dizer) {
     let dono = null;
     try { dono = alvo.peca ? resolverCaminhoReceita(alvo.peca) : null; } catch { /* nome que não é de peça do acervo */ }
     if (dono && dono !== caminho) throw new Error(`o ajuste é da peça '${alvo.peca}', e --receita recebeu '${nome}'; guarde-o com --receita=${alvo.peca}. Nada foi gravado.`);
+    const aviso = await avisoDoLugar(nome, { comando: 'guardar o ajuste', lugares: ['criticar', 'modelar-parte', 'absorver-ajuste', 'decidir', 'montar', 'exportar', 'fechada', 'pronta'] });
+    if (aviso) dizer(aviso.trimEnd());
     dizer(`ajuste guardado em ${relative(REPO, guardarAjuste(alvo, caminho))}${await lugarSeguinte(nome)}`);
     return 0;
   }
   const guardado = dirname(arquivo) === join(dirname(caminho), 'rodadas/ajustes');
   if (lido.bandeira('gravar') && !guardado) throw new Error(`--gravar escreve no ajuste guardado em rodadas/ajustes/ da peça, e recebeu ${lido.posicional}; guarde-o antes com \`npm run absorver -- ${lido.posicional} --receita=${nome} --guardar\`.`);
+  if (lido.bandeira('gravar')) { const aviso = await exigirLugar(nome, { comando: 'dar o ajuste por absorvido', lugares: ['absorver-ajuste'] }); if (aviso) dizer(aviso.trimEnd()); }
   const ok = await medir(alvo, nome, caminho, dizer);
   if (lido.bandeira('gravar') && ok) {
     const { sha256 } = impressaoDasFontes(caminho);

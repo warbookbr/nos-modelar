@@ -167,7 +167,7 @@ export const GATES = [
   /* O teto de palavras de cada skill e agente, o mapa de cada instrução migrada (nenhuma regra some) e o apontamento dos arquivos de
      apoio com a situação em que se abrem (plano das instruções curtas). */
   'instrucoes:check',
-  /* O índice único das Instruções (plano Cérebro 1): a página gerada em dia, toda skill e agente citado por um roteiro ou declarado,
+  /* O índice único das Instruções (plano Cérebro 1): a página gerada em dia, toda skill e agente citado pelo mapa ou declarado,
      os assuntos da lista fechada e as duas instruções avulsas no lugar que o índice aponta. */
   'cerebro:check',
   /* O índice das verificações (plano Cérebro 6): em dia, e toda verificação nova com os seis campos do cabeçalho e o tempo guardado

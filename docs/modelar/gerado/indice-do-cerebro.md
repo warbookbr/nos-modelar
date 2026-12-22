@@ -2,7 +2,7 @@
 
 > Gerado por `node tools/mapa/indice-do-cerebro.mjs --gerar` do cabeçalho YAML das skills e dos agentes; não edite à mão.
 
-Este índice aponta para as Instruções e não repete o texto delas. Um nó está citado quando um roteiro de `docs/modelar/roteiros/roteiros.json` traz o nome dele, e declarado quando o cabeçalho diz que ele se abre só pela descrição.
+Este índice aponta para as Instruções e não repete o texto delas. Um nó está citado quando uma ficha de `docs/modelar/cerebro/` ou a tabela de `npm run abrir` traz o nome dele, e declarado quando o cabeçalho diz que ele se abre só pela descrição.
 
 Fora: 0 de 17.
 
@@ -10,22 +10,22 @@ Fora: 0 de 17.
 
 | Nó | Tipo | Assuntos | Vigência | Apoia-se em | Substitui | Abertura | Citado |
 |---|---|---|---|---|---|---|---|
-| `.claude/skills/absorver-ajuste-da-bancada/SKILL.md` | skill | modelagem | vigente | criar-peca | — | descricao | não |
-| `.claude/skills/alinhar-modelagem/SKILL.md` | skill | modelagem, processo | vigente | — | — | roteiro | sim |
-| `.claude/skills/auditar-montagem/SKILL.md` | skill | montagem, auditoria | vigente | — | — | roteiro | sim |
-| `.claude/skills/auditar-peca/SKILL.md` | skill | auditoria | vigente | — | — | roteiro | sim |
-| `.claude/skills/contorno-da-imagem/SKILL.md` | skill | referencia | vigente | desenhador-de-contorno, critico-visual | — | descricao | não |
-| `.claude/skills/criar-peca/SKILL.md` | skill | modelagem | vigente | — | — | roteiro | sim |
-| `.claude/skills/desenhar-prancha/SKILL.md` | skill | prancha, referencia | vigente | — | — | descricao | não |
-| `.claude/skills/esbocar-opcoes/SKILL.md` | skill | modelagem, critica | vigente | critico-visual | — | roteiro | sim |
-| `.claude/skills/laco-de-modelagem/SKILL.md` | skill | modelagem, processo, critica | vigente | modelador, critico-visual | — | roteiro | sim |
+| `.claude/skills/absorver-ajuste-da-bancada/SKILL.md` | skill | modelagem | vigente | criar-peca | — | descricao | sim |
+| `.claude/skills/alinhar-modelagem/SKILL.md` | skill | modelagem, processo | vigente | — | — | ficha | sim |
+| `.claude/skills/auditar-montagem/SKILL.md` | skill | montagem, auditoria | vigente | — | — | ficha | sim |
+| `.claude/skills/auditar-peca/SKILL.md` | skill | auditoria | vigente | — | — | ficha | sim |
+| `.claude/skills/contorno-da-imagem/SKILL.md` | skill | referencia | vigente | desenhador-de-contorno, critico-visual | — | descricao | sim |
+| `.claude/skills/criar-peca/SKILL.md` | skill | modelagem | vigente | — | — | ficha | sim |
+| `.claude/skills/desenhar-prancha/SKILL.md` | skill | prancha, referencia | vigente | — | — | descricao | sim |
+| `.claude/skills/esbocar-opcoes/SKILL.md` | skill | modelagem, critica | vigente | critico-visual | — | ficha | sim |
+| `.claude/skills/laco-de-modelagem/SKILL.md` | skill | modelagem, processo, critica | vigente | modelador, critico-visual | — | ficha | sim |
 | `.claude/skills/objeto-de-estudo/SKILL.md` | skill | modelagem, processo | vigente | alinhar-modelagem, laco-de-modelagem | — | descricao | não |
-| `.claude/skills/prancha-dos-contornos/SKILL.md` | skill | prancha, referencia | vigente | contorno-da-imagem, desenhista-de-prancha | — | descricao | não |
-| `.claude/agents/critico-visual.md` | agente | critica | vigente | laco-de-modelagem, esbocar-opcoes | — | descricao | não |
-| `.claude/agents/desenhador-de-contorno.md` | agente | referencia | vigente | contorno-da-imagem | — | descricao | não |
-| `.claude/agents/desenhista-de-prancha.md` | agente | prancha | vigente | prancha-dos-contornos | — | descricao | não |
+| `.claude/skills/prancha-dos-contornos/SKILL.md` | skill | prancha, referencia | vigente | contorno-da-imagem, desenhista-de-prancha | — | descricao | sim |
+| `.claude/agents/critico-visual.md` | agente | critica | vigente | laco-de-modelagem, esbocar-opcoes | — | descricao | sim |
+| `.claude/agents/desenhador-de-contorno.md` | agente | referencia | vigente | contorno-da-imagem | — | descricao | sim |
+| `.claude/agents/desenhista-de-prancha.md` | agente | prancha | vigente | prancha-dos-contornos | — | descricao | sim |
 | `.claude/agents/implementador.md` | agente | implementacao | vigente | — | — | descricao | não |
-| `.claude/agents/modelador.md` | agente | modelagem | vigente | criar-peca | — | roteiro | sim |
+| `.claude/agents/modelador.md` | agente | modelagem | vigente | criar-peca | — | ficha | sim |
 | `.claude/agents/revisor-adversarial.md` | agente | revisao | vigente | — | — | descricao | não |
 
 ## Instruções avulsas

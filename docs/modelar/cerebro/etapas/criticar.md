@@ -63,3 +63,4 @@ Peça pelo nome, com `npm run abrir -- <nome>`:
 
 - `pacote-e-referencia`: quando há prancha, foto, chapa de superfície livre ou montagem, antes de gerar o pacote.
 - `registro-da-rodada`: quando o registro recusar, ou quando os `PONTOS` mudaram e ele pede o motivo.
+- `registro-a-mao`: quando a resposta do modelador ou a do crítico se perdeu e não há arquivo para o registro ler.

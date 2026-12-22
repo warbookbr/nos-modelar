@@ -139,6 +139,17 @@ describe('a etapa referencia', () => {
   });
 });
 
+it('a legenda da prancha que mudou de palavras não reabre a prancha já julgada', () => {
+  const alvo = join(RAIZ, 'legenda');
+  const svg = (metodo) => writeFileSync(`${alvo}.prancha.svg`, comAsFontes(`<svg><text>Milímetros. 3 partes pelo ${metodo}. Parte escondida</text></svg>`, alvo, {}, 0));
+  svg('watershed com sementes');
+  const julgada = julgadoDaPrancha(alvo);
+  svg('contorno da imagem');
+  expect(julgadoDaPrancha(alvo)).toEqual(julgada);
+  svg('contorno a olho');
+  expect(julgadoDaPrancha(alvo).impressao).not.toEqual(julgada.impressao);
+});
+
 describe('a etapa escolher-forma', () => {
   const FORMA = { id: 'a', op: 'cubo', args: { larg: 1, alt: 1, prof: 1 }, centro: [0, 0, 0] };
   const ABERTO = { emAberto: true, plano: 'a ponta: reta ou chanfrada', opcoes: [{ titulo: 'reta', nota: 'quina viva', formas: [FORMA] }, { titulo: 'chanfrada', nota: 'quina cortada', formas: [FORMA] }] };

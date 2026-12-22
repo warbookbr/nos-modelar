@@ -11,7 +11,7 @@
  * também têm ficha aqui, sem texto escrito à mão: a intenção, os campos do schema de argumentos (nome, tipo, obrigatório, descrição) e o exemplo
  * são o que `uso` do registro publica, a mesma fonte de docs/modelar/gerado/schemas-operacoes.json. Este arquivo só lê o registro.
  *
- * Uso: npm run capacidade [-- <nome>]   (node tools/modelar/capacidade.mjs [<nome>] [--ajuda]) */
+ * Uso: npm run capacidade [-- <nome> | --objeto=<tipo>]   (node tools/modelar/capacidade.mjs [<nome>] [--ajuda]) */
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -25,6 +25,7 @@ import { MANIFESTO as MANIFESTO_BARRAS } from '../../procedural/extensoes/estrut
 import { implementar as implementarBarras } from '../../procedural/extensoes/estrutura-de-barras/implementacao.js';
 import { MANIFESTO as MANIFESTO_PRISMA } from '../../procedural/extensoes/prisma-triangular/manifesto.js';
 import { implementar as implementarPrisma } from '../../procedural/extensoes/prisma-triangular/implementacao.js';
+import { paraOObjeto } from './ferramentas-por-objeto.mjs';
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -158,16 +159,17 @@ export function classificarNome(nome) {
   return ex ? { tipo: 'extensao', nome: ex } : null;
 }
 
-/** Os nomes de operações do núcleo e de extensões, para listar e para a busca do `comecar`. */
+/** Os nomes de operações do núcleo e de extensões, para listar e para achar o nome mais próximo. */
 export function nomesPublicados() {
   const { operacoes, extensoes } = operacoesPublicadas();
   return { operacoes: [...operacoes.keys()].sort(), extensoes: [...extensoes.keys()].sort() };
 }
 
-const AJUDA = `npm run capacidade [-- <nome>]  (node tools/modelar/capacidade.mjs)
+const AJUDA = `npm run capacidade [-- <nome> | --objeto=<tipo>]  (node tools/modelar/capacidade.mjs)
 Sem nome, lista as capacidades (de gaiola, de painel, de vão e de instância de família) com uma linha cada, e depois os nomes das operações do núcleo e das extensões. Com o nome de uma capacidade, imprime a ficha:
 para que serve, quando usar em vez das outras, os campos com uma linha cada, o exemplo mínimo e uma peça do acervo que a usa; ela é recortada do comentário de cabeçalho do arquivo
 da capacidade, e não existe em outro lugar. Com o nome de uma operação ou extensão, imprime a ficha que o registro publica: para que serve, os campos (nome, tipo, obrigatório, descrição) e o exemplo.
+Com --objeto=<tipo> (bicicleta, cadeira, forno), as ferramentas de forma e as famílias que servem àquele tipo de objeto.
 `;
 
 /** O comentário de cabeçalho do arquivo (o primeiro bloco `/* ... *\/`), com o prefixo de comentário tirado de cada linha. */
@@ -216,6 +218,8 @@ const listarTudo = () => {
 
 export function executar(args) {
   if (args.includes('--ajuda')) return { codigo: 0, stdout: AJUDA, stderr: '' };
+  const objeto = args.find((a) => a.startsWith('--objeto='))?.slice('--objeto='.length).trim();
+  if (objeto !== undefined) return objeto ? { codigo: 0, stdout: `${paraOObjeto(objeto).join('\n')}\n`, stderr: '' } : { codigo: 2, stdout: '', stderr: 'capacidade: --objeto veio vazio; esperado o tipo de objeto, como --objeto=bicicleta.\n' };
   const nome = args.find((a) => !a.startsWith('--'));
   if (!nome) return { codigo: 0, stdout: `${listarTudo()}\n`, stderr: '' };
   const publicada = classificarNome(nome);

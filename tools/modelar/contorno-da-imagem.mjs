@@ -73,6 +73,7 @@
  * `imagem.foraDoRepositorio = { motivo, encerrada: false }` no lugar do
  * caminho. A guarda do acervo (`guardas/origem-dos-contornos.mjs`) reprova o
  * contorno sem nenhum dos dois e confere o sha256 quando há caminho. */
+import { avisoDoLugar, exigirLugar, pecaDoArquivo } from '../cerebro/fora-do-lugar.mjs';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, extname, isAbsolute, join, relative, resolve } from 'node:path';
@@ -319,6 +320,9 @@ async function principal(argv) {
     process.stdout.write(`próxima ação: ${d.acao} — ${d.motivo}\n${(d.defeitos ?? []).map((x) => `  ${JSON.stringify(x)}`).join('\n')}\n`);
     return 0;
   }
+  const peca = pecaDoArquivo(regioes);
+  const jaTem = existsSync(pastaDasRodadas(regioes));
+  if (peca && (argv.includes('--aceite-humano') || valor('registrar'))) process.stderr.write(await exigirLugar(peca, { comando: 'o julgamento do contorno', lugares: ['referencia'], jaTem }));
   if (argv.includes('--aceite-humano')) {
     const { arquivo: gravadoAceite, proxima } = aceitar(pastaDasRodadas(regioes), { por: valor('por'), pendencias: valor('pendencias'), estado: estadoDe(regioes) });
     process.stdout.write(`aceite gravado em ${gravadoAceite}\npróxima ação: ${proxima.acao} — ${proxima.motivo}\n`);
@@ -335,6 +339,7 @@ async function principal(argv) {
     return 0;
   }
   if (!alvo) { process.stderr.write('diga a imagem.\n'); return 2; }
+  if (peca) process.stderr.write(await avisoDoLugar(peca, { comando: 'o desenho do contorno', lugares: ['referencia'], jaTem }));
   const imagem = await emPng(resolve(alvo));
   const png = readFileSync(imagem);
   const config = JSON.parse(readFileSync(regioes, 'utf8'));

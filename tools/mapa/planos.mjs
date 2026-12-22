@@ -207,7 +207,7 @@ export function gatesSemNumero(texto) {
 export function problemaDaDevolucao(texto, raiz = RAIZ) {
   const f = secao(texto, 'Fechamento') ?? '';
   const m = /^Devolução ao Cérebro:\s*(.*)$/m.exec(f);
-  if (!m) return 'o Fechamento não declara a linha "Devolução ao Cérebro:" (nó novo, nó atualizado, roteiro ou verificação com o caminho de cada um, ou "nada, porque <motivo>")';
+  if (!m) return 'o Fechamento não declara a linha "Devolução ao Cérebro:" (nó novo, nó atualizado, ficha ou verificação com o caminho de cada um, ou "nada, porque <motivo>")';
   const v = m[1].trim();
   if (/^nada\b/i.test(v)) return /^nada\W+\S+\s+\S+/i.test(v) ? null : 'a devolução "nada" precisa do motivo ("nada, porque <motivo>")';
   const caminhos = [...v.matchAll(/`([^`]+)`/g)].map((x) => x[1].replace(/#.*$/, ''));

@@ -6,7 +6,7 @@ As ferramentas de apoio têm um comando só, `npm run modelo:referencia -- <pass
 
 ## 1. Instruções comuns para o agente modelador
 
-Você vai recriar um veículo como peça do acervo, em `procedural/pecas/<nome>/receita.js`, a partir da referência que já está em `procedural/pecas/<nome>/referencias/` (`fonte-vistas.png` e `fonte-partes.json`). Leia `CLAUDE.md` e rode `npm run comecar -- modelar/peca` antes de tudo. Responda e escreva em pt-BR. Não use git e não rode `npm run gates`; quem integra roda. Não edite nada fora da pasta da sua peça, salvo arquivos de rascunho em `tmp/<nome>/` dentro do repositório (que o git ignora e onde as ferramentas aceitam caminho).
+Você vai recriar um veículo como peça do acervo, em `procedural/pecas/<nome>/receita.js`, a partir da referência que já está em `procedural/pecas/<nome>/referencias/` (`fonte-vistas.png` e `fonte-partes.json`). Leia `CLAUDE.md` e rode `npm run lugar -- <nome>` antes de tudo. Responda e escreva em pt-BR. Não use git e não rode `npm run gates`; quem integra roda. Não edite nada fora da pasta da sua peça, salvo arquivos de rascunho em `tmp/<nome>/` dentro do repositório (que o git ignora e onde as ferramentas aceitam caminho).
 
 ### 1.1 Antes de escrever código
 

@@ -52,13 +52,13 @@ Recusa se não há esboço em aberto ou se a opção não está nele.`;
 
 /** Grava a escolha. `agora` é o instante ISO de hoje, que a linha de comando dá. Devolve `{ arquivo, lugar }`, com o lugar seguinte. */
 export async function gravarEscolha(peca, { opcao, por, agora, raiz }) {
-  const { lerFatos, lugarDosFatos } = await import('./lugar.mjs');
+  const { lerFatos, linhaDoLugar, lugarDosFatos } = await import('./lugar.mjs');
   const defeito = defeitoDoPor(por, { agora });
   if (defeito) throw new Error(`--por recebeu ${JSON.stringify(por)}: ${defeito}.`);
   const fatos = await lerFatos(peca, { raiz });
   if (!fatos.existe) throw new Error(`não há peça \`${peca}\` em procedural/pecas/.`);
   const aberto = escolhaEmAberto(fatos);
-  if (!aberto) throw new Error(`${peca} não tem esboço com "emAberto": true e sem "escolha" nas referências. Se a pessoa mudou de ideia sobre uma escolha gravada, apague o campo "escolha" do esboço e rode de novo com as palavras novas. Para saber onde a peça está: npm run lugar -- ${peca}.`);
+  if (!aberto) throw new Error(`${peca} não tem esboço com "emAberto": true e sem "escolha" nas referências. Se a pessoa mudou de ideia sobre uma escolha gravada, apague o campo "escolha" do esboço e rode de novo com as palavras novas. Para saber onde a peça está: npm run lugar -- ${peca}.\n${linhaDoLugar(lugarDosFatos(fatos))}`);
   const opcoes = titulos(aberto.esboco);
   if (opcoes.length < 2) throw new Error(`${aberto.arquivo} tem ${opcoes.length} opção(ões) com "titulo"; esperadas duas ou mais, as que a pessoa viu.`);
   if (!opcoes.includes(opcao)) throw new Error(`--opcao recebeu ${JSON.stringify(opcao)}; esperado um dos títulos de ${aberto.arquivo}: ${opcoes.map((t) => JSON.stringify(t)).join(', ')}.`);

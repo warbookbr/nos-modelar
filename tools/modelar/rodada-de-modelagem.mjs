@@ -75,6 +75,7 @@
  *   node tools/modelar/rodada-de-modelagem.mjs <peça> --perguntas
  *   node tools/modelar/rodada-de-modelagem.mjs <peça> --pedidos [<arquivo.json>] [--json]   os pedidos de alteração da pessoa, contados por etapa
  */
+import { avisoDoLugar, exigirLugar } from '../cerebro/fora-do-lugar.mjs';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync, realpathSync, statSync } from 'node:fs';
@@ -1281,19 +1282,24 @@ async function comoCLI(argv, { env = process.env } = {}) {
   if (opcoes.ajuda || opcoes.help) return { codigo: 0, texto: AJUDA };
   if (!peca) return { codigo: 1, texto: `recebido sem a peça; esperado o nome dela antes das opções, como em \`node tools/modelar/rodada-de-modelagem.mjs <objeto>/<peça> --acao\`.\n\n${AJUDA}` };
   const { pasta, aviso } = pastaDaLinhaDeComando(peca, env);
+  /* a pasta de teste não é do acervo, e o lugar da peça de verdade não responde por ela */
+  const doLugar = async (conferir, comando, lugares, mais = {}) => { if (!aviso) process.stderr.write(await conferir(peca, { comando, lugares, ...mais })); };
   if (opcoes.limite !== undefined || opcoes.por !== undefined) {
     const outras = Object.keys(opcoes).filter((k) => !['limite', 'por', 'motivo'].includes(k) && (k !== 'atrito' || opcoes.atrito.length > 0));
     if (outras.length || [opcoes.limite, opcoes.por, opcoes.motivo].includes(undefined)) return { codigo: 1, texto: `esperados --limite <n|sem>, --por ${FORMATO_DE_QUEM} e --motivo "<por quê>" juntos e sozinhos${outras.length ? `; recebido também ${outras.map((k) => `--${k}`).join(', ')}` : ''}.` };
+    await doLugar(avisoDoLugar, 'a ordem da pessoa sobre o limite', ['decidir']);
     const { arquivo, dado } = gravarLimite(peca, { limite: opcoes.limite, por: opcoes.por, motivo: opcoes.motivo }, { pasta });
     return { codigo: 0, texto: `${aviso}ordem da pessoa gravada em ${arquivo.replace(`${REPO}/`, '')}: ${JSON.stringify(dado)}${aviso ? '' : await lugarSeguinte(peca)}` };
   }
   if (opcoes.conferir) {
-    const { arquivo, rodada } = await gravarConferencia(peca, { pasta });
+    const { arquivo, rodada } = await gravarConferencia(peca, { pasta })
+      .catch(async (erro) => { throw new Error(`${erro.message}${aviso ? '' : await lugarSeguinte(peca)}`); });
     return { codigo: 0, texto: `${aviso}a receita mudou e a forma não: a rodada ${rodada} vale para ela, gravado em ${arquivo.replace(`${REPO}/`, '')}${aviso ? '' : await lugarSeguinte(peca)}` };
   }
   if (opcoes['sem-rodada'] !== undefined || opcoes.motivo !== undefined) {
     const outras = Object.keys(opcoes).filter((k) => !['sem-rodada', 'motivo'].includes(k) && (k !== 'atrito' || opcoes.atrito.length > 0));
     if (outras.length || opcoes['sem-rodada'] === undefined || opcoes.motivo === undefined) return { codigo: 1, texto: `esperados --sem-rodada ${FORMATO_DE_QUEM} e --motivo "<por quê>" juntos e sozinhos${outras.length ? `; recebido também ${outras.map((k) => `--${k}`).join(', ')}` : ''}.` };
+    await doLugar(avisoDoLugar, 'a declaração sem rodada', ['criticar']);
     const gravado = await gravarSemRodada(peca, { por: opcoes['sem-rodada'], motivo: opcoes.motivo }, { pasta });
     return { codigo: 0, texto: `${aviso}declaração da pessoa gravada em ${gravado.replace(`${REPO}/`, '')}, para a receita de hoje${aviso ? '' : await lugarSeguinte(peca)}` };
   }
@@ -1324,6 +1330,7 @@ async function comoCLI(argv, { env = process.env } = {}) {
       partesConhecidas = [...new Set([...doPlano, ...daRodada].map((p) => p.nome))];
     }
     recusarQuemNaoEPessoa(daPessoa);
+    await doLugar(avisoDoLugar, 'a decisão da pessoa', ['decidir', 'montar', 'exportar', 'fechada', 'pronta']);
     if (await declaradaSemRodada(peca, pasta)) {
       if (opcoes.rodada === undefined) {
         const gravado = await gravarDecisaoNaDeclaracao(peca, { decisao: daPessoa, efeito: opcoes.efeito, partes, substituir: opcoes.substituir === true }, { pasta, partesConhecidas });
@@ -1346,6 +1353,7 @@ async function comoCLI(argv, { env = process.env } = {}) {
     if (!doArquivo && !dosAgentes) {
       return { codigo: 1, texto: '--registrar precisa de <rodada.json> ou de --modelador <arquivo> --critico <arquivo>.' };
     }
+    await doLugar(exigirLugar, 'o registro da rodada', ['criticar', 'modelar-parte'], { aceitaDeclarada: true });
     const entrada = doArquivo
       ? JSON.parse(readFileSync(opcoes.registrar, 'utf8'))
       : entradaDosArquivos({ modelador: opcoes.modelador, critico: opcoes.critico, atrito: opcoes.atrito, peca });

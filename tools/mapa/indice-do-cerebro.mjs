@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /* indice-do-cerebro.mjs — gera o índice único das Instruções (`docs/modelar/gerado/indice-do-cerebro.md`) do cabeçalho YAML das skills e
- * dos agentes, e confere que ele está em dia e que todo nó está citado por um roteiro ou declarado.
+ * dos agentes, e confere que ele está em dia e que todo nó está citado pelo mapa ou declarado.
  *
  * Cada skill e agente declara no cabeçalho `tipo`, `assuntos` (da lista fechada ASSUNTOS), `vigencia`, `substitui`, `apoia-se` e
- * `abertura` (`roteiro`, quando um roteiro de `roteiros.json` o cita pelo nome, ou `descricao`, quando se abre só pela descrição). O
+ * `abertura` (`ficha`, quando uma ficha do mapa ou a porta `npm run abrir` o cita pelo nome, ou `descricao`, quando se abre só pela descrição). O
  * índice aponta para os arquivos e não repete o texto deles. Lista também os arquivos de apoio (os mesmos que o `instrucoes:check`
  * conta) com o corpo que os aponta, e as duas instruções avulsas: as regras comuns dos agentes e a instrução do servidor MCP.
  *
@@ -25,7 +25,9 @@ import { apoiosDaArvore, CAMPOS_DO_INDICE, frases } from './instrucoes-curtas.mj
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const PAGINA = 'docs/modelar/gerado/indice-do-cerebro.md';
-export const ROTEIROS = 'docs/modelar/roteiros/roteiros.json';
+/** Onde um nó pode ser citado: as fichas do mapa e a tabela da porta que as abre. */
+export const MAPA = 'docs/modelar/cerebro';
+export const PORTA_DO_MAPA = 'tools/cerebro/abrir.mjs';
 export const ASSUNTOS = ['auditoria', 'critica', 'implementacao', 'modelagem', 'montagem', 'prancha', 'processo', 'referencia', 'revisao'];
 export const AVULSAS = [
   { caminho: '.claude/REGRAS-DOS-AGENTES.md', tipo: 'regras', abertura: 'todo agente despachado a lê antes de começar' },
@@ -64,17 +66,24 @@ export function nosDaArvore(raiz = REPO) {
   return nos;
 }
 
-/** Classifica cada nó e devolve as falhas. `roteiros` é o texto de roteiros.json. */
-export function classificar(nos, roteiros) {
+/** O texto do mapa: toda página de `docs/modelar/cerebro/` e a tabela da porta. */
+export function textoDoMapa(raiz = REPO) {
+  const pasta = path.join(raiz, MAPA);
+  const paginas = existsSync(pasta) ? readdirSync(pasta, { recursive: true }).map(String).filter((f) => f.endsWith('.md')).sort(ordem).map((f) => path.join(pasta, f)) : [];
+  return [...paginas, path.join(raiz, PORTA_DO_MAPA)].filter((f) => existsSync(f)).map((f) => readFileSync(f, 'utf8')).join('\n');
+}
+
+/** Classifica cada nó e devolve as falhas. `mapa` é o texto das fichas e da porta. */
+export function classificar(nos, mapa) {
   const falhas = [];
   const linhas = nos.map(({ caminho, nome, texto }) => {
     const c = cabecalho(texto) ?? {};
     const faltam = CAMPOS.filter((k) => !(k in c));
-    const citado = new RegExp(`(^|[^a-z-])${nome}([^a-z-]|$)`).test(roteiros);
+    const citado = new RegExp(`(^|[^a-z-])${nome}([^a-z-]|$)`).test(mapa);
     const declarado = c.abertura === 'descricao';
     for (const a of Array.isArray(c.assuntos) ? c.assuntos : []) if (!ASSUNTOS.includes(a)) falhas.push(`${caminho}: assunto "${a}" fora da lista fechada (${ASSUNTOS.join(', ')})`);
     if (faltam.length) falhas.push(`${caminho}: cabeçalho sem ${faltam.join(', ')}`);
-    if (!citado && !declarado) falhas.push(`${caminho}: nenhum roteiro o cita e o cabeçalho não declara \`abertura: descricao\``);
+    if (!citado && !declarado) falhas.push(`${caminho}: nenhuma ficha do mapa nem a porta o cita, e o cabeçalho não declara \`abertura: descricao\``);
     return { caminho, nome, c, citado, declarado, fora: !citado && !declarado };
   });
   return { linhas, falhas };
@@ -93,7 +102,7 @@ export function apontadores(corpos, apoios) {
 
 export function gerarPagina({ linhas }, apoios) {
   const L = ['# Índice do Cérebro', '', '> Gerado por `node tools/mapa/indice-do-cerebro.mjs --gerar` do cabeçalho YAML das skills e dos agentes; não edite à mão.', '',
-    'Este índice aponta para as Instruções e não repete o texto delas. Um nó está citado quando um roteiro de `docs/modelar/roteiros/roteiros.json` traz o nome dele, e declarado quando o cabeçalho diz que ele se abre só pela descrição.', '',
+    'Este índice aponta para as Instruções e não repete o texto delas. Um nó está citado quando uma ficha de `docs/modelar/cerebro/` ou a tabela de `npm run abrir` traz o nome dele, e declarado quando o cabeçalho diz que ele se abre só pela descrição.', '',
     `Fora: ${linhas.filter((l) => l.fora).length} de ${linhas.length}.`, '',
     '## Skills e agentes', '', '| Nó | Tipo | Assuntos | Vigência | Apoia-se em | Substitui | Abertura | Citado |', '|---|---|---|---|---|---|---|---|'];
   for (const l of linhas) L.push(`| \`${l.caminho}\` | ${l.c.tipo ?? '—'} | ${lista(l.c.assuntos)} | ${l.c.vigencia ?? '—'} | ${lista(l.c['apoia-se'])} | ${lista(l.c.substitui)} | ${l.c.abertura ?? '—'} | ${l.citado ? 'sim' : l.fora ? 'FORA' : 'não'} |`);
@@ -106,8 +115,7 @@ export function gerarPagina({ linhas }, apoios) {
 
 export function montar(raiz = REPO) {
   const nos = nosDaArvore(raiz);
-  const roteiros = existsSync(path.join(raiz, ROTEIROS)) ? readFileSync(path.join(raiz, ROTEIROS), 'utf8') : '';
-  const r = classificar(nos, roteiros);
+  const r = classificar(nos, textoDoMapa(raiz));
   const ler = (c) => readFileSync(path.join(raiz, c), 'utf8');
   const corpos = Object.fromEntries([...nos.map((n) => [n.caminho, n.texto]), ...(existsSync(path.join(raiz, AVULSAS[0].caminho)) ? [[AVULSAS[0].caminho, ler(AVULSAS[0].caminho)]] : [])]);
   const apoios = apontadores(corpos, Object.fromEntries(apoiosDaArvore(raiz).map((c) => [c, ler(c)])));

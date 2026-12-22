@@ -1134,6 +1134,27 @@ describe('a ficha do crítico', () => {
     expect(comRodadas).toEqual(semRodadas);
     for (const pedido of comRodadas) expect(pedido).not.toMatch(/SENTINELA|histórico|atribuíd/i);
   }, 60_000);
+
+  it('o caminho do pedido e o das imagens não dizem em que rodada a peça está', () => {
+    const daPeca = mkdtempSync(join(area, 'critica-'));
+    const pasta = join(daPeca, 'rodada-07');
+    mkdirSync(pasta);
+    const imagem = join(pasta, 'peca-direita.png');
+    writeFileSync(imagem, 'imagem');
+    const dados = { peca: 'x/receita.js', modelo: [{ arquivo: imagem, vista: 'direita' }] };
+    mkdirSync(join(daPeca, 'para-o-critico'));
+    writeFileSync(join(daPeca, 'para-o-critico/velha.png'), 'do pacote anterior');
+    const { pedido, pedidosFechados } = gravarPedidos(pasta, dados);
+    expect(pedido).toBe(join(daPeca, 'para-o-critico/pedido.md'));
+    expect(existsSync(join(daPeca, 'para-o-critico/velha.png'))).toBe(false);
+    expect(readFileSync(join(daPeca, 'para-o-critico/peca-direita.png'), 'utf8')).toBe('imagem');
+    for (const f of [pedido, pedidosFechados.a, pedidosFechados.b]) {
+      expect(f).not.toContain('rodada-');
+      expect(readFileSync(f, 'utf8')).toContain(join(daPeca, 'para-o-critico/peca-direita.png'));
+      expect(readFileSync(f, 'utf8')).not.toContain('rodada-');
+    }
+    expect(readFileSync(join(pasta, 'pedido.md'), 'utf8')).toContain(imagem);
+  });
 });
 
 describe('a diferença que a pessoa aceitou', () => {
@@ -2411,23 +2432,23 @@ describe('a pasta do pacote por rodada', () => {
     const pasta = join(daPeca, 'rodada-03');
     expect(resultado.pasta).toBe(pasta);
     expect(resultado.rodada).toBe(3);
-    expect(resultado.pedido).toBe(join(pasta, 'pedido.md'));
+    expect(resultado.pedido).toBe(join(daPeca, 'para-o-critico/pedido.md'));
     expect(resultado.manifesto).toBe(join(pasta, 'pacote.json'));
     expect(resultado.pacoteAnterior).toBe(join(daPeca, 'rodada-02'));
-    expect(readdirSync(daPeca).sort()).toEqual(['guardado', 'rodada-00', 'rodada-02', 'rodada-03']);
+    expect(readdirSync(daPeca).sort()).toEqual(['guardado', 'para-o-critico', 'rodada-00', 'rodada-02', 'rodada-03']);
     expect(readFileSync(join(daPeca, 'rodada-02', 'pedido.md'), 'utf8')).toBe('rodada-02');
     expect(existsSync(vizinha)).toBe(true);
-    /* nenhuma captura da peça ficou na pasta comum, e o pedido cita as da pasta da rodada */
+    /* nenhuma captura da peça ficou na pasta comum, e o pedido cita as da cópia do crítico, sem o número */
     expect(readdirSync(base).filter((n) => n.startsWith(prefixoDaPeca(PECA)))).toEqual([]);
     const pedido = readFileSync(resultado.pedido, 'utf8');
-    for (const arquivo of resultado.conjunto.resultado.arquivos) { expect(dirname(arquivo)).toBe(pasta); expect(existsSync(arquivo)).toBe(true); expect(pedido).toContain(arquivo); }
+    for (const arquivo of resultado.conjunto.resultado.arquivos) { expect(dirname(arquivo)).toBe(pasta); expect(existsSync(arquivo)).toBe(true); expect(pedido).toContain(join(daPeca, 'para-o-critico', basename(arquivo))); }
     const relato = imprimir(resultado);
     expect(relato).toContain('PASTA DO PACOTE (rodada 3, a próxima a registrar');
     expect(relato).toContain(`a anterior ficou em ${join(daPeca, 'rodada-02')}`);
     /* a segunda vez na mesma rodada refaz a pasta dela e não apaga a anterior */
     const outra = await montar(base);
     expect(outra.resultado.pasta).toBe(pasta);
-    expect(readdirSync(daPeca).sort()).toEqual(['guardado', 'rodada-00', 'rodada-02', 'rodada-03']);
+    expect(readdirSync(daPeca).sort()).toEqual(['guardado', 'para-o-critico', 'rodada-00', 'rodada-02', 'rodada-03']);
   }, 60_000);
 
   it('a primeira rodada não tem anterior, e a pasta de número maior que a próxima a registrar fica, com aviso', async () => {

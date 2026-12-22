@@ -1,6 +1,6 @@
 # Leitura por tarefa
 
-Consulta por assunto, para quando nenhum roteiro de `roteiros/ROTEIROS.md` cobre a pergunta. Cada roteiro já diz o que ler antes de começar.
+Consulta por assunto, para quando a ficha de `npm run lugar` não cobre a pergunta.
 
 
 - Estado, objetivo e horizonte: `VISAO.md`, `INDEX.md` e `planos/README.md`.
@@ -45,7 +45,7 @@ Consulta por assunto, para quando nenhum roteiro de `roteiros/ROTEIROS.md` cobre
   classifique com evidência e só então abra recorte de implementação.
 - Descoberta MCP: `SERVICOS-PROCEDURAL-V1.md`; leia o catálogo, combine e valide
   em memória antes de propor extensão ou registrar lacuna.
-- Peça nova ou refinamento: o que ler sai de `npm run comecar -- modelar/peca`;
+- Peça nova ou refinamento: o que fazer sai de `npm run lugar -- <peça>`;
   por assunto, a direção da autoria e o pacote de modelagem estão em `usar/FLUXO-DO-OBJETO.md` e
   em `PERFIS-DE-AUTORIA.md`.
 - **Bancada — contexto visual, arquitetura, e o laço de desenhar e absorver:**

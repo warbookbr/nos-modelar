@@ -62,6 +62,7 @@
  * Grava `<imagem>.prancha.svg` e `<imagem>.prancha.png` ao lado do arquivo de
  * contornos. As rodadas entre o agente e o crítico ficam em
  * `<imagem>.prancha.rodadas/`, com a mesma regra do mapa de partes. */
+import { avisoDoLugar, exigirLugar, pecaDoArquivo } from '../../cerebro/fora-do-lugar.mjs';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -513,7 +514,7 @@ function specComPasso(contornos, { titulo, fonte = 'imagem de referência', esco
     titulo,
     subtitulo: doDesenho
       ? `Milímetros. ${nomes.length} partes do desenho por restrições. Parte escondida atrás de outra aparece só no pedaço visível.`
-      : `Milímetros. ${nomes.length} partes pelo watershed com sementes. Parte escondida atrás de outra aparece só no pedaço visível.`,
+      : `Milímetros. ${nomes.length} partes pelo contorno da imagem. Parte escondida atrás de outra aparece só no pedaço visível.`,
     escala,
     tela: { largura: layout.largura, altura: Math.max(TELA.altura, Math.ceil(topo + (yMax - yMin) * escala + dLarg + 30)) },
     limites,
@@ -783,6 +784,9 @@ async function principal(argv) {
     process.stdout.write(`próxima ação: ${d.acao} — ${d.motivo}\n${(d.defeitos ?? []).map((x) => `  ${JSON.stringify(x)}`).join('\n')}\n`);
     return 0;
   }
+  const peca = pecaDoArquivo(arquivo);
+  const jaTem = existsSync(pastaRodadas);
+  if (peca && (argv.includes('--aceite-humano') || valor('registrar'))) process.stderr.write(await exigirLugar(peca, { comando: 'o julgamento da prancha', lugares: ['referencia'], jaTem }));
   if (valor('registrar')) {
     const julgado = existsSync(arquivoEscolhas) ? JSON.parse(readFileSync(arquivoEscolhas, 'utf8')) : {};
     exigirContornosFechados([base, ...new Set((julgado.cotas ?? []).map((c) => c.origem?.imagem).filter(Boolean))].map((b, i) => (i ? join(dirname(base), b) : b)));
@@ -799,6 +803,7 @@ async function principal(argv) {
     process.stdout.write(`série arquivada em ${novaSerie(pastaRodadas, valor('por'))}\n`);
     return 0;
   }
+  if (peca) process.stderr.write(await avisoDoLugar(peca, { comando: 'o desenho da prancha', lugares: ['referencia'], jaTem }));
   const contornos = JSON.parse(readFileSync(arquivo, 'utf8'));
   const escolhas = existsSync(arquivoEscolhas) ? JSON.parse(readFileSync(arquivoEscolhas, 'utf8')) : {};
   /* Sem `vista` a prancha é lateral. Imagem chamada de topo ou frontal sem a

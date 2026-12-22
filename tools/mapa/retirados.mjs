@@ -1,5 +1,5 @@
 /* retirados.mjs — caminho sob uma pasta que saiu da árvore e que a crônica guarda no git. As pastas docs/modelar/planos/encerrados/
- * e docs/modelar/historico/ saíram em 2026-11-13, e o texto de cada arquivo continua no commit que a crônica nomeia. Comentário de
+ * e docs/modelar/historico/ saíram em 2026-11-13, e docs/modelar/roteiros/ em 2026-12-22, e o texto de cada arquivo continua no commit que a crônica nomeia. Comentário de
  * código e de receita, e a linha `Origem:` dos registros, citam esses caminhos como registro da época, e reescrevê-los seria editar
  * evidência. O gate aceita o caminho quando o NOME do arquivo (ou da subpasta de dados) consta na crônica da pasta, e recusa quando
  * não consta: citar um arquivo que nunca existiu ou que ninguém registrou continua sendo erro. */
@@ -9,6 +9,7 @@ import path from 'node:path';
 export const PASTAS_RETIRADAS = [
   { pasta: 'docs/modelar/planos/encerrados/', cronica: 'docs/modelar/decisoes/PLANOS-ENCERRADOS.md' },
   { pasta: 'docs/modelar/historico/', cronica: 'docs/modelar/decisoes/HISTORICO-RETIRADO.md' },
+  { pasta: 'docs/modelar/roteiros/', cronica: 'docs/modelar/decisoes/HISTORICO-RETIRADO.md' },
   { pasta: 'docs/modelar/planos/', cronica: 'docs/modelar/decisoes/PLANOS-ENCERRADOS.md', soRaizAusente: true },
 ];
 

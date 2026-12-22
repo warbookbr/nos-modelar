@@ -27,10 +27,10 @@
    "texto": "Comece por `npm run comecar -- mudar/plano`, que diz o que ler.",
    "tipo": "ordem",
    "destino": "corpo",
-   "trecho": "Comece por `npm run comecar -- mudar/plano`, que diz o que ler.",
+   "trecho": "Comece por `npm run lugar -- --trabalho=plano`, que diz o que fazer.",
    "sinal": {
     "tipo": "comando",
-    "padrao": "comecar\\s+--\\s+mudar/plano"
+    "padrao": "lugar\\s+--\\s+--trabalho=plano"
    }
   },
   {

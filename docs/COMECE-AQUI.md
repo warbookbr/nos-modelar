@@ -96,11 +96,10 @@ já aceita. O caminho inteiro, da imagem à montagem, está em
 
 A pessoa pede em linguagem comum: modelar um objeto novo a partir de uma foto,
 corrigir uma peça que está errada, explicar o que uma peça tem, ou mudar uma
-ferramenta do projeto. O agente começa por `npm run comecar`, que pergunta qual é
-a tarefa e diz o que ele precisa ler e qual
-[skill](#palavras-do-projeto) seguir. Cada tipo de tarefa tem um
-[roteiro](modelar/roteiros/ROTEIROS.md), que diz o que ler e indica a skill, e a lista deles está em
-[`ROTEIROS.md`](modelar/roteiros/ROTEIROS.md).
+ferramenta do projeto. O agente começa por `npm run lugar`, que lê no
+repositório em que etapa a peça está e devolve a ficha daquela etapa: o que
+fazer, com que comandos e o que falta. As etapas estão no
+[mapa](modelar/cerebro/README.md). O trabalho que não é peça tem ficha também.
 
 O agente devolve imagens da peça, as medidas que conferiu, o veredito do crítico
 e um resumo curto do que fez, e diz o que depende da pessoa, com a recomendação
@@ -215,8 +214,8 @@ serve para mostrar o caráter da forma e nunca como fonte de medida.
   constrói ([a receita](modelar/usar/AUTORIA-DE-PECA.md#a-receita-da-tabela-à-malha)).
 - Rodada: uma volta de correção da peça seguida de um novo julgamento do
   crítico; o laço é a sequência de rodadas de uma peça ([o laço do crítico](modelar/usar/REFERENCIA-E-CRITICA-VISUAL.md#o-laço-do-crítico)).
-- Roteiro: o que o agente lê para um tipo de tarefa, entregue por
-  `npm run comecar` ([roteiros](modelar/roteiros/ROTEIROS.md)).
+- Ficha do lugar: o que o agente faz na etapa em que a peça está, entregue por
+  `npm run lugar -- <peça>` ([o mapa](modelar/cerebro/README.md)).
 - Skill: um procedimento escrito que o agente segue para uma tarefa, guardado
   em `.claude/skills/`.
 

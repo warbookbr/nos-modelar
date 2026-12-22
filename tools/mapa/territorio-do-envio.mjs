@@ -27,8 +27,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CAMINHOS_COMPARTILHADOS, sobrepoe } from './planos.mjs';
 
-/* Os arquivos que os geradores regravam a partir de outros (o mapa, os índices, a crônica dos encerrados, o contrato gerado dos
-   roteiros, o banco de provas e o mapa de ferramentas por objeto): mudam junto com qualquer plano e não pertencem a nenhum. */
+/* Os arquivos que os geradores regravam a partir de outros (o mapa, os índices, a crônica dos encerrados, o banco de provas e o mapa de ferramentas por objeto): mudam junto com qualquer plano e não pertencem a nenhum. */
 /* o dossiê de cada objeto é gerado de outros arquivos (`npm run dossie`): só o da raiz do objeto e o de `partes/<parte>/` valem como gerados */
 export const ehDossieGerado = (caminho) => /^procedural\/pecas\/[^/]+(\/partes\/[^/]+)?\/DOSSIE\.md$/.test(caminho);
 
@@ -39,8 +38,8 @@ export function soMudouAsSecoesAMao(antes, depois) {
 }
 
 export const GERADOS = [
-  'README.md', 'CLAUDE.md', 'docs/modelar/INDEX.md', 'docs/modelar/banco-de-provas/README.md',
-  'docs/modelar/decisoes/PLANOS-ENCERRADOS.md', 'docs/modelar/decisoes/README.md', 'docs/modelar/roteiros/ROTEIROS.md',
+  'README.md', 'docs/modelar/INDEX.md', 'docs/modelar/banco-de-provas/README.md',
+  'docs/modelar/decisoes/PLANOS-ENCERRADOS.md', 'docs/modelar/decisoes/README.md',
   'docs/modelar/banco-de-provas/BANCO-DE-PROVAS.md', 'docs/modelar/banco-de-provas/banco-de-provas.json',
   'docs/modelar/pesquisas/FERRAMENTAS-POR-OBJETO.md',
   /* o registro das ferramentas e o README gerado dele: toda ferramenta nova, de qualquer plano, ganha entrada */

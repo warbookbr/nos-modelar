@@ -21,7 +21,6 @@ Quem trabalha chama, com `npm run <comando> -- <argumentos>`; a que não tem com
 | `gates:vigiar` | Fica em segundo plano e roda os gates que cada edição afeta enquanto o trabalho acontece. |
 | `pedido` | Monta o pedido a um agente despachado a partir do plano. |
 | `ferramentas:registro:check`, `ferramentas:registro:gerar` | Confere este registro contra a árvore (linha de comando sem entrada, entrada sem arquivo, módulo sem chamador) e gera o tools/README.md. |
-| `roteiros:gerar` | Gera a página dos roteiros de leitura e os blocos do CLAUDE.md a partir de roteiros.json, e confere que estão em dia. |
 | `comparar:revisao` | Compara dois JSON de revisão de um pacote de modelagem e escreve a diferença em JSON canônico. |
 | `validar:critica` | Valida o arquivo de crítica de um pacote de modelagem sem abrir navegador nem peça. |
 | `fechar:aceite:visual` | Fecha a revisão de um pacote depois de conferir briefing, modelo, arquivos e crítica. |
@@ -34,7 +33,6 @@ Quem trabalha chama, com `npm run <comando> -- <argumentos>`; a que não tem com
 | `ativar:bancada` | Ativa uma peça ou montagem procedural na sessão aberta da bancada. |
 | `capacidade` | Lista os ajudantes de gaiola e imprime a ficha de um deles, recortada do cabeçalho do arquivo. |
 | `casamento:vista` | Duas medidas do modelo contra a imagem de referência numa vista, as duas tiradas da malha e não de uma captura com luz. |
-| `comecar` | A entrada por intenção: dado o roteiro, diz o que ler, a skill, os comandos e o passo seguinte. |
 | `comparar:lado` | A imagem de referência em cima e a vista do modelo embaixo, na mesma escala e alinhadas por uma régua de dois pontos, com pontos numerados nas duas metades. |
 | `conferir:referencia` | Desvio em MILÍMETRO entre a silhueta lateral de partes de uma peça e a borda correspondente de uma foto de referência. |
 | `conferir:juntas` | Mede o vão de contato e a interferência nas interfaces entre os componentes de uma peça. |
@@ -118,7 +116,6 @@ Quem trabalha chama, com `npm run <comando> -- <argumentos>`; a que não tem com
 | `sobra:partes` | Quanto de uma parte aparece fora do contorno da parte que a contém, vista por vista. |
 | `suavidade` | Calcula o índice de suavidade de cada região da chapa. |
 | `node tools/modelar/tracar-placa.mjs` | Traça o cobre de uma placa declarada pela lista de redes do pedido e grava o traçado salvo. |
-| `uso` | Registra o que a IA pede às ferramentas de entrada e resume o registro. |
 | `vao:partes` | O vão e o degrau entre partes vizinhas, medidos sobre a malha, e a lista das partes soltas. |
 | `variantes` | Captura as variantes de uma receita lado a lado. |
 | `varrer` | Varre os parâmetros de uma receita e devolve os candidatos medidos, sem escrever nela. |
@@ -202,6 +199,7 @@ Outra ferramenta chama, ou é ferramenta de manutenção, que ninguém chama ao 
 - `modelar/prancha/prancha-geometria.mjs`
 - `modelar/procedencia-check.mjs`
 - `modelar/sobreposicao-de-cortes.mjs`
+- `modelar/uso.mjs`
 - `modelar/vinco-oculto.mjs`
 - `modelar/vistas-da-receita.mjs`
 - `modelar/vistas-texturizadas.mjs`

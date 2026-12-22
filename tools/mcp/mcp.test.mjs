@@ -224,7 +224,7 @@ describe('servidor MCP local — perfil revisao', () => {
       );
       const ferramentas = await cliente.enviar('tools/list');
       expect(ferramentas.result.tools.map((tool) => tool.name)).toEqual([
-        'comecar',
+        'lugar',
         'buscar_capacidades', 'descrever_capacidade', 'combinar_capacidades', 'validar_composicao', 'analisar_lacuna', 'diagnosticar_extensao',
         'ativar_bancada', 'exportar_step',
       'exportar_obj',
@@ -365,7 +365,7 @@ describe('servidor MCP local — perfil revisao', () => {
         catalogoMontagensConfigurado: true, universoDependenciasConfigurado: true,
       });
       expect(estadoValor.ferramentas).toEqual([
-        'comecar',
+        'lugar',
         'buscar_capacidades', 'descrever_capacidade', 'combinar_capacidades', 'validar_composicao', 'analisar_lacuna', 'diagnosticar_extensao',
         'ativar_bancada', 'exportar_step',
       'exportar_obj',
@@ -696,7 +696,7 @@ describe('servidor MCP local — perfil revisao', () => {
       const publico = JSON.parse(estado.contents[0].text);
       expect(publico).toMatchObject({ perfil: 'autoria' });
       expect(publico.ferramentas).toEqual([
-        'comecar',
+        'lugar',
         'buscar_capacidades', 'descrever_capacidade', 'combinar_capacidades', 'validar_composicao', 'analisar_lacuna', 'diagnosticar_extensao',
         'ativar_bancada', 'exportar_step',
       'exportar_obj',

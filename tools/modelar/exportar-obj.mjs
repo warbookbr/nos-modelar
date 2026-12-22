@@ -1,4 +1,5 @@
 /* exportar-obj.mjs — CLI para exportação atômica e segura de receitas procedurais em Wavefront OBJ (.obj). */
+import { avisoDeExportacao } from '../cerebro/fora-do-lugar.mjs';
 import { existsSync, mkdirSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { basename, dirname, extname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -384,6 +385,7 @@ async function main() {
       process.exit(1);
     }
 
+    process.stderr.write(await avisoDeExportacao(opcoes.arquivo));
     const res = await exportarArquivoObj(opcoes);
 
     if (res.facesPuladas?.length || res.diagnostico?.facesPuladas?.length) {

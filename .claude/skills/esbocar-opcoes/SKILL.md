@@ -6,7 +6,7 @@ assuntos: [modelagem, critica]
 vigencia: vigente
 substitui: []
 apoia-se: [critico-visual]
-abertura: roteiro
+abertura: ficha
 ---
 
 # Esboçar opções de forma

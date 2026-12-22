@@ -15,13 +15,14 @@
  * origem: documento e JSON divergentes, 2026-10-06
  * prova: tools/modelar/ferramentas-por-objeto.test.mjs, caso "recusa outro valor, dizendo a ferramenta e o que veio"
  * --- */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const DOCS = path.join(raiz, 'docs/modelar');
-const ARQ_JSON = path.join(DOCS, 'ferramentas-por-objeto.json');
+const CAMINHO = 'docs/modelar/ferramentas-por-objeto.json';
+const ARQ_JSON = path.join(raiz, CAMINHO);
 const ARQ_FAMILIAS = path.join(DOCS, 'decisoes/FAMILIAS-DE-OBJETOS.md');
 const ARQ_MD = path.join(DOCS, 'pesquisas/FERRAMENTAS-POR-OBJETO.md');
 
@@ -127,6 +128,41 @@ export function gerar(dados) {
     L.push('');
   }
   return L.join('\n');
+}
+
+const semAcento = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const lerJson = (caminho) => { try { return JSON.parse(readFileSync(caminho, 'utf8')); } catch { return null; } };
+
+/* As ferramentas de forma e as famílias que servem a um tipo de objeto, do mapa de ferramentas por objeto e do `familia.json`
+   de cada família: linhas curtas. O tipo se escreve como no mapa, sem depender de acento nem de maiúscula; com mais de um tipo
+   perto, ou nenhum, a linha diz quais existem. */
+export function paraOObjeto(objeto, base = raiz) {
+  const dados = lerJson(path.join(base, CAMINHO));
+  if (!dados?.objetos) return [];
+  const tipos = Object.entries(dados.objetos).flatMap(([grupo, objetos]) => Object.entries(objetos).map(([nome, ferramentas]) => ({ grupo, nome, ferramentas })));
+  const q = semAcento(String(objeto ?? '').trim());
+  const exatos = tipos.filter((t) => semAcento(t.nome) === q);
+  const achados = exatos.length > 0 ? exatos : tipos.filter((t) => semAcento(t.nome).includes(q));
+  if (achados.length !== 1) {
+    const perto = (achados.length > 0 ? achados : tipos.filter((t) => semAcento(t.grupo).includes(q))).map((t) => t.nome);
+    return [perto.length > 0
+      ? `"${objeto}" casa com ${perto.length} tipos de ${CAMINHO}; escolha um: ${perto.slice(0, 12).join(', ')}${perto.length > 12 ? ` e mais ${perto.length - 12}` : ''}`
+      : `"${objeto}" não é tipo de objeto de ${CAMINHO}; os grupos são ${Object.keys(dados.objetos).join(', ')}`];
+  }
+  const tipo = achados[0];
+  const pasta = path.join(base, 'procedural/familias');
+  const familias = (existsSync(pasta) ? readdirSync(pasta, { withFileTypes: true }) : [])
+    .filter((e) => e.isDirectory()).map((e) => lerJson(path.join(pasta, e.name, 'familia.json'))).filter(Boolean)
+    .map((f) => ({ id: f.id, comuns: (f.ferramentas ?? []).filter((x) => tipo.ferramentas.includes(x)) }))
+    .filter((f) => f.comuns.length > 0)
+    .sort((a, b) => b.comuns.length - a.comuns.length || a.id.localeCompare(b.id));
+  return [
+    `objeto "${tipo.nome}" (${tipo.grupo}), de ${CAMINHO}:`,
+    `ferramentas de forma, com o que o Modelar tem de cada uma: ${tipo.ferramentas.map((id) => `${id} (${dados.ferramentas?.[id]?.aqui ?? 'sem registro'})`).join(', ')}`,
+    familias.length > 0
+      ? `famílias que servem, com a ferramenta em comum: ${familias.map((f) => `${f.id} (${f.comuns.join(', ')})`).join(', ')}`
+      : 'nenhuma família registrada usa essas ferramentas: a receita sai por operações',
+  ];
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

@@ -1,4 +1,5 @@
 /* exportar-step.mjs — CLI para exportação atômica e segura de receitas procedurais em formato STEP. */
+import { avisoDeExportacao } from '../cerebro/fora-do-lugar.mjs';
 import { existsSync, mkdirSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { basename, dirname, extname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -196,6 +197,7 @@ async function main() {
   const opcoes = parseArgs(process.argv.slice(2));
 
   try {
+    process.stderr.write(await avisoDeExportacao(opcoes.arquivo));
     const res = await exportarArquivoStep(opcoes);
 
     if (opcoes.diagnosticoJson) {

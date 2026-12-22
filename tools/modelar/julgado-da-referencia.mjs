@@ -35,6 +35,10 @@ export function julgadoDoContorno(base) {
   return { impressao, pendencia: null };
 }
 
+/* A legenda mudou de palavras em 2026-12-22, porque o nome do método não é da prancha. A impressão lê as duas como uma só, e a prancha julgada
+   com a antiga e gerada de novo continua fechada. */
+const LEGENDA = [/partes pelo contorno da imagem\. Parte/g, 'partes pelo watershed com sementes. Parte'];
+
 const FONTES = /<!-- fontes (sha256:[0-9a-f]{64}), (\d+) colisões -->\s*$/;
 
 /** A impressão do que entra na prancha: os contornos, as escolhas e os contornos das vistas de que uma cota tira a medida. */
@@ -52,7 +56,7 @@ export function julgadoDaPrancha(base) {
   const [svg, contornos] = [`${base}.prancha.svg`, `${base}.contornos.json`];
   if (!existsSync(svg)) return { impressao: null, pendencia: `${basename(svg)} ainda não foi gerada` };
   const texto = readFileSync(svg, 'utf8');
-  const impressao = { prancha: sha(texto.replace(FONTES, '').trimEnd()), contornos: existsSync(contornos) ? impressaoDaForma(lerJson(contornos)) : null };
+  const impressao = { prancha: sha(texto.replace(FONTES, '').trimEnd().replace(...LEGENDA)), contornos: existsSync(contornos) ? impressaoDaForma(lerJson(contornos)) : null };
   const [, fontes, colisoes] = FONTES.exec(texto) ?? [];
   if (!fontes) return { impressao, pendencia: `${basename(svg)} é de antes de a prancha dizer de onde saiu e se tem colisão; gere-a de novo` };
   if (fontes !== fontesDaPrancha(base)) return { impressao, pendencia: `os contornos ou as escolhas mudaram depois de ${basename(svg)}` };

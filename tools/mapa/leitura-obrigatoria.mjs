@@ -1,72 +1,86 @@
-/* leitura-obrigatoria.mjs — quanto cada intenção precisa LER antes de começar.
+#!/usr/bin/env node
+/* leitura-obrigatoria.mjs — o tamanho do que a IA lê antes de trabalhar: cada ficha e cada folha do mapa do Cérebro, contra um teto de bytes.
  *
- * O número existe porque a intuição erra para os dois lados. Documento é barato
- * de escrever e caro de ler, e o custo não aparece em lugar nenhum: cada
- * sessão nova paga o acervo inteiro de novo, em silêncio, antes de produzir
- * qualquer coisa. Medido na abertura do plano de 2026-09-07: 119.826 bytes para
- * criar uma peça.
+ * O número existe porque texto é barato de escrever e caro de ler, e o custo não aparece em lugar nenhum: cada sessão paga a ficha inteira
+ * antes de produzir qualquer coisa. O teto é escrito à mão, por arquivo, na tabela daqui, um pouco acima do tamanho de quando foi escrito.
+ * Subir um teto é uma escolha que aparece no diff. Todo arquivo de `docs/modelar/cerebro/` tem teto, e todo teto tem arquivo. O tamanho é o
+ * do arquivo, sem o estado que `npm run lugar` põe nas janelas, porque o estado é da peça.
  *
- * As listas moram nos roteiros por intenção, em
- * `docs/modelar/roteiros/roteiros.json`: cada roteiro diz o que se lê antes
- * de começar (soma no orçamento) e o que se abre só quando a condição aparece
- * (não soma). A lista é explícita de propósito. Derivá-la de links
- * transformaria o número no tamanho do grafo inteiro, que é justamente a
- * métrica que não queremos: o que pesa é o que se lê, não o que se poderia
- * alcançar.
- *
- * O gate confere, para cada roteiro, que todo arquivo e todo comando citado
- * existe e que a leitura cabe no orçamento, e confere que o ROTEIROS.md e os
- * blocos do CLAUDE.md (os invariantes e a lista de roteiros) estão gerados do
- * JSON. O orçamento só desce. A linha de base é a leitura de 2026-10-08: a
- * leitura de cada roteiro precisa ficar abaixo dela, o que o gate de saída do
- * plano o caminho curto da IA pede.
+ * Uso: npm run leitura:obrigatoria   (node tools/mapa/leitura-obrigatoria.mjs [--ajuda])
  *
  * ---
- * defeito: roteiro que manda ler mais que o orçamento de bytes
- * escopo: [docs/modelar/roteiros/roteiros.json, docs, .claude]
+ * defeito: ficha ou folha do mapa que cresce sem ninguém decidir, ou que nasce sem teto
+ * escopo: [docs/modelar/cerebro/]
  * camada: rapido
  * teto: 3
- * origem: 119.826 bytes de leitura para criar uma peça, 2026-09-07
- * prova: tools/mapa/roteiros.test.mjs, caso "a leitura acima do orçamento, dizendo quanto passa e como cortar"
+ * origem: 119.826 bytes de leitura para criar uma peça, 2026-09-07; o teto passou dos roteiros às fichas em 2026-12-22
+ * prova: tools/mapa/leitura-obrigatoria.test.mjs, caso "a ficha acima do teto é recusada, dizendo quanto passa e como cortar"
  * --- */
-import { pathToFileURL } from 'node:url';
-import { carregarRoteiros, CAMINHO_JSON, MARCADORES, medirRoteiro, paginasDesatualizadas, RAIZ, validarRoteiros } from './roteiros.mjs';
+import { existsSync, readdirSync, statSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-export function conferirLeituraObrigatoria(raiz = RAIZ) {
-  const dados = carregarRoteiros(raiz);
-  const problemas = validarRoteiros(dados, raiz);
-  const roteiros = dados.roteiros.map((r) => {
-    const { arquivos, total } = medirRoteiro(r, raiz);
-    const linhaDeBase = r.linhaDeBase?.bytes;
-    return { id: r.id, arquivos, total, orcamento: r.orcamentoBytes, linhaDeBase, dentro: total <= r.orcamentoBytes, abaixoDaBase: total < linhaDeBase };
+const REPO = resolve(fileURLToPath(new URL('../..', import.meta.url)));
+export const PASTA = 'docs/modelar/cerebro';
+
+/** O teto de cada arquivo, em bytes. */
+export const TETOS = Object.freeze({
+  'README.md': 16_500,
+  'alinhar-quando-serve.md': 2000,
+  'encaixe-entre-pecas.md': 6400,
+  'exemplo-de-alinhamento.md': 3600,
+  'o-que-grava.md': 7000,
+  'etapas/absorver-ajuste.md': 3900,
+  'etapas/alinhar-aceite.md': 2200,
+  'etapas/alinhar.md': 10_500,
+  'etapas/criticar.md': 5400,
+  'etapas/decidir.md': 4100,
+  'etapas/escolher-forma.md': 5400,
+  'etapas/exportar.md': 2400,
+  'etapas/fechada.md': 2000,
+  'etapas/fora-do-mapa.md': 2000,
+  'etapas/modelar-parte-conduzir.md': 4100,
+  'etapas/modelar-parte.md': 7100,
+  'etapas/montar.md': 5000,
+  'etapas/referencia-conduzir.md': 5700,
+  'etapas/referencia-contorno.md': 4900,
+  'etapas/referencia-critico.md': 3400,
+  'etapas/referencia-prancha.md': 5300,
+  'etapas/situacao-irregular.md': 2000,
+  'tecnicas/acabamento.md': 4200,
+  'tecnicas/arranjo.md': 4200,
+  'tecnicas/chapa-de-lataria.md': 4200,
+  'tecnicas/embutido-rente.md': 4200,
+  'tecnicas/extrusao.md': 4200,
+  'tecnicas/familia.md': 4200,
+  'tecnicas/intersecao-pelas-vistas.md': 4200,
+  'tecnicas/perfil-varrido.md': 4200,
+  'tecnicas/primitivas.md': 4200,
+  'tecnicas/revolucao.md': 4200,
+  'tecnicas/subdivisao.md': 4200,
+  'trabalhos/defeito.md': 2700,
+  'trabalhos/documentar.md': 2600,
+  'trabalhos/pesquisar.md': 2400,
+  'trabalhos/plano.md': 3900,
+});
+
+export function conferirLeituraObrigatoria(raiz = REPO, tetos = TETOS) {
+  const pasta = join(raiz, PASTA);
+  const arquivos = existsSync(pasta) ? readdirSync(pasta, { recursive: true }).map((f) => String(f).replaceAll('\\', '/')).filter((f) => f.endsWith('.md')).sort() : [];
+  const medidos = arquivos.map((arquivo) => ({ arquivo, bytes: statSync(join(pasta, arquivo)).size, teto: tetos[arquivo] ?? null }));
+  const problemas = medidos.flatMap(({ arquivo, bytes, teto }) => {
+    if (teto === null) return [`${PASTA}/${arquivo} tem ${bytes} bytes e nenhum teto; escreva o dele em TETOS, em tools/mapa/leitura-obrigatoria.mjs.`];
+    return bytes > teto ? [`${PASTA}/${arquivo} tem ${bytes} bytes, ${bytes - teto} acima do teto de ${teto}. Corte o que não muda o que a IA faz, ou leve-o a um arquivo que npm run abrir entrega quando ele serve; não apague lição. Subir o teto é escolha, na mesma tabela.`] : [];
   });
-  for (const r of roteiros.filter((x) => !x.dentro)) {
-    problemas.push(`roteiro ${r.id}: a leitura tem ${r.total} bytes, ${r.total - r.orcamento} acima do orçamento de ${r.orcamento}. Cortar significa mover para "sobDemanda" ou para zona consultável com ponteiro, nunca apagar lição.`);
-  }
-  for (const r of roteiros.filter((x) => Number.isInteger(x.linhaDeBase) && !x.abaixoDaBase)) {
-    const corte = r.total - r.linhaDeBase + 1;
-    problemas.push(`roteiro ${r.id}: a leitura tem ${r.total} bytes e precisa ficar abaixo da linha de base de ${r.linhaDeBase}; corte pelo menos ${corte} ${corte === 1 ? 'byte' : 'bytes'}. Cortar significa mover para "sobDemanda" ou para zona consultável com ponteiro, nunca apagar lição.`);
-  }
-  const desatualizadas = paginasDesatualizadas(dados, raiz);
-  const semMarcador = desatualizadas.filter((p) => p.esperado === null).map((p) => p.relativo);
-  if (semMarcador.length > 0) problemas.push(`${semMarcador.join(' e ')} perdeu um marcador de bloco gerado (${Object.values(MARCADORES).flat().join(', ')}): ponha de volta onde o bloco deve ficar e rode npm run roteiros:gerar.`);
-  const divergentes = desatualizadas.filter((p) => p.esperado !== null).map((p) => p.relativo);
-  if (divergentes.length > 0) problemas.push(`${divergentes.join(' e ')} ${divergentes.length === 1 ? 'não bate' : 'não batem'} com ${CAMINHO_JSON}: rode npm run roteiros:gerar.`);
-  return { roteiros, problemas };
+  for (const arquivo of Object.keys(tetos)) if (!arquivos.includes(arquivo)) problemas.push(`TETOS cita ${PASTA}/${arquivo}, que não existe; tire a linha.`);
+  return { medidos, problemas };
 }
 
-function executar() {
-  const { roteiros, problemas } = conferirLeituraObrigatoria();
-  for (const r of roteiros) {
-    const base = r.linhaDeBase ? `, linha de base ${r.linhaDeBase}` : '';
-    console.log(`${String(r.total).padStart(7)}  ${r.id} (orçamento ${r.orcamento}${base}, ${r.arquivos.length} arquivos)`);
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  if (process.argv.includes('--ajuda')) console.log('npm run leitura:obrigatoria\nMede cada arquivo de docs/modelar/cerebro/ contra o teto de bytes dele e sai com 1 quando algum passa, falta ou sobra.');
+  else {
+    const { medidos, problemas } = conferirLeituraObrigatoria();
+    for (const m of medidos) console.log(`${String(m.bytes).padStart(7)}  ${m.arquivo} (teto ${m.teto ?? 'nenhum'})`);
+    if (problemas.length) { console.error(`\nleitura:obrigatoria FALHOU\n${problemas.map((p) => `- ${p}`).join('\n')}`); process.exitCode = 1; } else console.log('\nleitura:obrigatoria ok');
   }
-  if (problemas.length > 0) {
-    console.error(`\nleitura:obrigatoria FALHOU\n${problemas.map((p) => `- ${p}`).join('\n')}`);
-    process.exitCode = 1;
-    return;
-  }
-  console.log('\nleitura:obrigatoria ok');
 }
-
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) executar();

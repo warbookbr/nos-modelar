@@ -215,7 +215,7 @@ describe('fechada e as bordas', () => {
     const r = await rodar([], { raiz: RAIZ });
     expect(r.codigo).toBe(0);
     expect(r.texto.split('\n')[0]).toBe('lugar: fora-do-mapa; falta: o nome da peça, se o trabalho é numa');
-    expect(r.texto).toContain('npm run comecar -- mudar/plano');
+    expect(r.texto).toContain('npm run lugar -- --trabalho=plano');
     expect(foraDoMapa(RAIZ).ficha.texto).not.toContain('{{');
     expect((await rodar(['--nova'], { raiz: RAIZ })).codigo).toBe(2);
   });

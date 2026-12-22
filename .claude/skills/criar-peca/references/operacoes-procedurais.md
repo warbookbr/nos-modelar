@@ -13,7 +13,7 @@ uma receita concreta e produzir recusas ligadas ao estado real da malha.
 Algumas peças citadas como exemplo nesta referência saíram do acervo em
 `c78961f`; as lições continuam medidas e válidas, e o que não existe mais é o
 arquivo para abrir. O acervo atual mora em `procedural/pecas/`
-(`npm run comecar -- modelar/peca/corrigir` lista as peças), e a convenção de
+(uma pasta por peça), e a convenção de
 cada operação vem do catálogo, e não de receita antiga.
 
 ## Navegação

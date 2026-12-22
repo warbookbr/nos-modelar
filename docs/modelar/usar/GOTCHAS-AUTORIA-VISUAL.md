@@ -98,7 +98,7 @@ As trinta e oito falhas medidas (V-01 a V-38) moram em
 Elas saíram daqui por pesarem 15,6 dos 35,8 KB deste documento de leitura
 obrigatória; a maior parte é o programa de carroceria N6, congelado.
 
-**Consulte-a pelo roteiro `pesquisar` antes de abrir experimento de forma**; ela é evidência do que já se mediu, não regra. Redescobrir por conta própria algo
+**Consulte-a por `npm run lugar -- --trabalho=pesquisar` antes de abrir experimento de forma**; ela é evidência do que já se mediu, não regra. Redescobrir por conta própria algo
 que aquela tabela já mediu é a falha V-31, e ela custou uma rodada inteira: o
 canário N6 chegou a "silhueta não carrega topologia automotiva" construindo um
 casco por interseção, quando `prova-secoes-por-medida` já tinha medido isso.

@@ -186,7 +186,7 @@ jobs:
       # ler, e o custo não aparece: cada sessão nova paga o acervo inteiro de
       # novo, em silêncio, antes de produzir qualquer coisa. O teto força a
       # escolha entre o que se LÊ e o que se CONSULTA.
-      - name: Leitura obrigatória dentro do teto
+      - name: Fichas e folhas do mapa dentro do teto
         if: ${{ !cancelled() }}
         run: npm run leitura:obrigatoria
 
@@ -238,7 +238,7 @@ jobs:
         if: ${{ !cancelled() }}
         run: npm run instrucoes:check
 
-      # O índice único das Instruções em dia, com toda skill e agente citado por um roteiro ou declarado.
+      # O índice único das Instruções em dia, com toda skill e agente citado pelo mapa ou declarado.
       - name: Índice do Cérebro em dia e sem nó fora
         if: ${{ !cancelled() }}
         run: npm run cerebro:check

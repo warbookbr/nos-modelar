@@ -382,3 +382,29 @@ Quem não escreveu as últimas fichas levou um suporte giratório simulado, de d
 Foram recusados ou se refizeram sem ajuda: exportar fora de hora, auditar com peça aberta, fixar a peça que quebrou sem reabrir, auditar com junta não declarada e apagar o `montagem.conferencia.json`.
 
 Ficam como proposta: a declaração sem rodada guardar também a impressão da forma, para `--conferir` servir às oito peças que só têm declaração; e o `rodadas:check` medir de novo o que o `conferencia.json` afirma, porque hoje confia nele, como a montagem confia no dela. As frases novas do mapa sobre a mudança só de texto esperam o aceite da pessoa.
+
+## A troca da entrada antiga pelo mapa, 2026-12-22
+
+A pessoa aprovou a troca neste dia: "sim, aprovo e pode trocar a entrada antiga pelo mapa". Os treze roteiros foram comparados com as fichas linha a linha antes de sair.
+
+| Roteiro | Conteúdo | Destino |
+| --- | --- | --- |
+| `mudar/plano`, `mudar/defeito`, `documentar`, `pesquisar` | o que fazer e a saída | as quatro fichas de `trabalhos/` |
+| `modelar/peca/familia` | peça de família e o processo leve | `alinhar`, a folha `familia` e `abrir -- processo-leve` |
+| `modelar/peca/nova` | alinhar, criar e começar | `lugar -- <nome> --nova` e `capacidade -- --objeto=<tipo>` |
+| `modelar/peca/corrigir` | a mudança que a pessoa pede | `decidir` e `fechada` |
+| `modelar/opcoes` | opções lado a lado | `escolher-forma` |
+| `modelar/rodada` | laço, registro à mão, refino | `modelar-parte`, `criticar`, `decidir`, e `abrir -- registro-a-mao` e `refino` |
+| `modelar/montar` | encaixe e auditoria | `montar`, `encaixe-entre-pecas` e `abrir -- auditoria-da-montagem` |
+| `modelar/auditar-peca`, `modelar/auditar-montagem` | conferir uma peça ou um objeto pronto | `abrir -- auditar-peca` e `auditar-montagem`, citadas em `fechada`, `alinhar` e `fora-do-mapa`, sem etapa |
+| `modelar/exportar` | formatos e arquivo avulso | `exportar` e `abrir -- exportacao` |
+
+Do que o comando antigo fazia além dos roteiros, a busca de nome é `npm run capacidade`, as ferramentas por tipo de objeto são `capacidade -- --objeto`, a lista de famílias é `npm run familia -- ver` e a de peças parecidas sai do próprio `lugar`. A busca de tópico virou o `git grep` da ficha de pesquisar. Saíram sem substituto a vigia, que só ele citava, a leitura de `arquivo#âncora`, as ferramentas tiradas das skills, porque as fichas citam os comandos, e o registro de uso. Três dos invariantes só apareciam na lista gerada e têm gate: o núcleo sem Three.js, a identidade que não é índice e o `docs/MAPA.md` gerado.
+
+| Item do gate | Prova |
+| --- | --- |
+| 2, a mesma ficha byte a byte | `outra-copia.test.mjs`: o carro de base, a garrafa de vidro e o braço robótico, em dois processos e numa cópia do repositório em outra pasta |
+| 3, recusa fora do lugar | o mesmo teste varre as fichas contra [o que grava](../../cerebro/o-que-grava.md) e roda cada linha com a peça noutro lugar: onze comandos recusam e treze avisam |
+| 4, o crítico sem histórico | `vistas-para-critica.test.mjs`: o pedido é o mesmo com e sem rodadas, e o caminho dele e das imagens é `para-o-critico`, sem número. A legenda da prancha não diz mais o método, e a prancha julgada com a antiga segue fechada |
+
+O percurso de quem só leu o `CLAUDE.md`, com quatro pedidos: a peça nova chegou a `alinhar` em uma chamada; o defeito de ferramenta e a pergunta sobre o que já se tentou, à ficha do trabalho em uma; e "audite a bicicleta", à auditoria em duas, porque a ficha de `alinhar`, onde ela está, manda à porta quem só quer conferir. Nenhuma das 82 peças mudou de lugar.

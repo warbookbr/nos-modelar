@@ -86,7 +86,7 @@ export const TIPOS_DO_CORPO = ['passo', 'ordem', 'proibicao', 'formato', 'parada
 const DIZ_QUANDO = /\b(quando|antes d[eoa]|depois d[eoa]|ao |se |só se|leia|abra)/i;
 
 /* Os campos que o índice do Cérebro (tools/mapa/indice-do-cerebro.mjs) acrescenta ao cabeçalho YAML. São metadado do índice e não
-   leitura, e por isso saem da conta das réguas de tamanho: o teto de palavras daqui e o orçamento de bytes de tools/mapa/roteiros.mjs. */
+   leitura, e por isso saem da conta das réguas de tamanho: o teto de palavras daqui e o teto de bytes de tools/mapa/leitura-obrigatoria.mjs. */
 export const CAMPOS_DO_INDICE = ['tipo', 'assuntos', 'vigencia', 'substitui', 'apoia-se', 'abertura'];
 const LINHA_DO_INDICE = new RegExp(`^(?:${CAMPOS_DO_INDICE.join('|')}):.*\\n`, 'gm');
 export function semCamposDoIndice(texto) {

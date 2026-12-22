@@ -80,7 +80,7 @@ e não operação inventada dentro da receita.
 Além da peça existem a montagem persistida, o mapa canônico de dependências, a
 revalidação em cascata e um perfil MCP de escrita que vem desligado. O acervo, em
 `procedural/pecas/`, tem veículos, eletrodomésticos, móveis, o avião e o braço
-robótico, e `npm run comecar -- modelar/peca/corrigir` lista as peças. Os gates rodam de uma
+robótico, e `npm run lugar -- <peça>` diz em que etapa cada uma está. Os gates rodam de uma
 vez por `npm run gates`, e `reguas:check` reprova quando a lista local e a do CI
 divergem.
 
@@ -116,8 +116,8 @@ npm run descrever -- <nome-da-peca>
 npm run descrever:montagem:persistida -- --arquivo=<raiz.json> --raiz-montagens=<dir> --raiz-pecas=<dir>
 ```
 
-Abra `http://localhost:5173/nos-modelar/bancada.html`. A leitura de cada
-tarefa está nos [roteiros](docs/modelar/roteiros/ROTEIROS.md), a entrada de
+Abra `http://localhost:5173/nos-modelar/bancada.html`. O que se
+faz em cada tarefa sai de `npm run lugar` ([o mapa](docs/modelar/cerebro/README.md)), a entrada de
 quem muda o projeto é [`docs/modelar/INDEX.md`](docs/modelar/INDEX.md) e o
 inventário completo é [`docs/MAPA.md`](docs/MAPA.md). Os documentos de
 `docs/nos-herdado/` e de `docs/modelar/historico/` descrevem o NÓS e

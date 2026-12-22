@@ -45,9 +45,9 @@ export async function gravarAceite(peca, { tipo, por, agora, raiz = REPO }) {
   const defeito = defeitoDoPor(por, { agora });
   if (defeito) throw new Error(`--${tipo} recebeu ${JSON.stringify(por)}: ${defeito}.`);
   const fatos = await lerFatos(peca, { raiz });
-  if (fatos.alinhamento?.aceite) throw new Error(`o alinhamento de ${peca} já tem aceite gravado: ${fatos.alinhamento.aceite.texto}`);
+  if (fatos.alinhamento?.aceite) throw new Error(`o alinhamento de ${peca} já tem aceite gravado: ${fatos.alinhamento.aceite.texto}\n${linhaDoLugar(lugarDosFatos(fatos))}`);
   const incompleto = REGRAS[1](fatos);
-  if (incompleto) throw new Error(`antes do aceite falta ${incompleto.falta}. A pessoa só aceita o que está escrito; npm run lugar -- ${peca} traz a ficha.`);
+  if (incompleto) throw new Error(`antes do aceite falta ${incompleto.falta}. A pessoa só aceita o que está escrito; npm run lugar -- ${peca} traz a ficha.\n${linhaDoLugar(lugarDosFatos(fatos))}`);
   /* sem a categoria a janela Abrir não acha o objeto, e o teste do acervo só a cobra no envio */
   if (fatos.montagem && !IDS_DECLARAVEIS.includes(fatos.montagem.categoria)) throw new Error(`antes do aceite falta "categoria" no montagem.json, com um de: ${IDS_DECLARAVEIS.join(', ')}.`);
   const [, quem, data, palavras] = /^\s*([^,]+),\s*(\d{4}-\d{2}-\d{2})\s*:\s*(.*?)\s*$/.exec(por);

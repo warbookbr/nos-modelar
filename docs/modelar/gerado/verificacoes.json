@@ -10,11 +10,11 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 867,
+  "verificacoes": 868,
   "gates": 46,
-  "testes": 821,
-  "completas": 87,
-  "pendentes": 780,
+  "testes": 822,
+  "completas": 90,
+  "pendentes": 778,
   "gatesPendentes": 0
  },
  "verificacoes": [
@@ -5525,6 +5525,26 @@
    }
   },
   {
+   "id": "tools/cerebro/entrada.test",
+   "caminho": "tools/cerebro/entrada.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "estado do projeto que não acompanha os planos, trabalho sem ficha ou com janela vazia, MCP que responde diferente do terminal",
+    "escopo": [
+     "tools/cerebro/estado-do-projeto.mjs",
+     "tools/cerebro/lugar.mjs",
+     "tools/mcp/perfis/lugar.mjs",
+     "docs/modelar/cerebro/trabalhos/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "plano cérebro por etapa e técnica, fatia 5, 2026-12-22",
+    "prova": "tools/cerebro/entrada.test.mjs, caso \"a ficha do plano traz a fatia em aberto, ou a do andamento quando ele já a conta\""
+   }
+  },
+  {
    "id": "tools/cerebro/imagens.test",
    "caminho": "tools/cerebro/imagens.test.mjs",
    "tipo": "teste",
@@ -5581,6 +5601,30 @@
     "teto": "12",
     "origem": "plano cérebro por etapa e técnica, fatia 4, 2026-12-22",
     "prova": "tools/cerebro/montar-e-exportar.test.mjs, caso \"a rodada nova que fecha volta a decidir: o aceite da receita anterior não vale para ela\""
+   }
+  },
+  {
+   "id": "tools/cerebro/outra-copia.test",
+   "caminho": "tools/cerebro/outra-copia.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "ficha que muda com a máquina, com o caminho absoluto ou com a data; comando de ficha que grava fora do lugar sem dizer nada; comando novo numa ficha sem linha na tabela do que grava",
+    "escopo": [
+     "tools/cerebro/",
+     "docs/modelar/cerebro/",
+     "tools/modelar/rodada-de-modelagem.mjs",
+     "tools/modelar/etapas-da-montagem.mjs",
+     "tools/modelar/absorver-ajuste.mjs",
+     "tools/modelar/contorno-da-imagem.mjs",
+     "tools/modelar/prancha/prancha-dos-contornos.mjs",
+     "tools/modelar/vistas-para-critica.mjs"
+    ],
+    "camada": "lento",
+    "teto": "150",
+    "origem": "plano cérebro por etapa e técnica, fatia 5, 2026-12-22",
+    "prova": "tools/cerebro/outra-copia.test.mjs, caso \"todo comando e toda opção citados numa ficha estão numa das duas tabelas\""
    }
   },
   {
@@ -7007,16 +7051,31 @@
     "leitura:obrigatoria"
    ],
    "cabecalho": {
-    "defeito": "roteiro que manda ler mais que o orçamento de bytes",
+    "defeito": "ficha ou folha do mapa que cresce sem ninguém decidir, ou que nasce sem teto",
     "escopo": [
-     "docs/modelar/roteiros/roteiros.json",
-     "docs",
-     ".claude"
+     "docs/modelar/cerebro/"
     ],
     "camada": "rapido",
     "teto": "3",
-    "origem": "119.826 bytes de leitura para criar uma peça, 2026-09-07",
-    "prova": "tools/mapa/roteiros.test.mjs, caso \"a leitura acima do orçamento, dizendo quanto passa e como cortar\""
+    "origem": "119.826 bytes de leitura para criar uma peça, 2026-09-07; o teto passou dos roteiros às fichas em 2026-12-22",
+    "prova": "tools/mapa/leitura-obrigatoria.test.mjs, caso \"a ficha acima do teto é recusada, dizendo quanto passa e como cortar\""
+   }
+  },
+  {
+   "id": "tools/mapa/leitura-obrigatoria.test",
+   "caminho": "tools/mapa/leitura-obrigatoria.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "gate de tamanho das fichas que deixa passar o texto que cresceu ou o arquivo novo sem teto",
+    "escopo": [
+     "tools/mapa/leitura-obrigatoria.mjs"
+    ],
+    "camada": "rapido",
+    "teto": "5",
+    "origem": "plano cérebro por etapa e técnica, fatia 5, 2026-12-22",
+    "prova": "tools/mapa/leitura-obrigatoria.test.mjs, caso \"a ficha acima do teto é recusada, dizendo quanto passa e como cortar\""
    }
   },
   {
@@ -7224,18 +7283,6 @@
     "gerada": true,
     "camada": "rapido",
     "origem": "a60c067b2 2026-11-13"
-   }
-  },
-  {
-   "id": "tools/mapa/roteiros.test",
-   "caminho": "tools/mapa/roteiros.test.mjs",
-   "tipo": "teste",
-   "nova": false,
-   "completo": false,
-   "declaracao": {
-    "gerada": true,
-    "camada": "rapido",
-    "origem": "4fc67cd27 2026-10-08"
    }
   },
   {
@@ -7970,18 +8017,6 @@
     "gerada": true,
     "camada": "lento",
     "segundos": 8.7,
-    "origem": "b1f22c610 2026-10-28"
-   }
-  },
-  {
-   "id": "tools/modelar/comecar.test",
-   "caminho": "tools/modelar/comecar.test.mjs",
-   "tipo": "teste",
-   "nova": false,
-   "completo": false,
-   "declaracao": {
-    "gerada": true,
-    "camada": "rapido",
     "origem": "b1f22c610 2026-10-28"
    }
   },

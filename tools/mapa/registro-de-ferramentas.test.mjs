@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { GATES } from '../gates.mjs';
 import { GERADOS } from './territorio-do-envio.mjs';
 import {
-  LEIAME, REGISTRO, ROTEIROS, TETO_DE_LUGARES, atualizarRegistro, chamadores, comandosPorArquivo, conferirRegistro, ehLinhaDeComando, ehModuloDeFerramenta,
+  LEIAME, REGISTRO, TETO_DE_LUGARES, atualizarRegistro, chamadores, comandosPorArquivo, conferirRegistro, ehLinhaDeComando, ehModuloDeFerramenta,
   fraseDoCabecalho, gatesDoTexto, gerarLeiame, lerArvore, lerRegistro, lugarDeUso, modulosVivos, ondeAparece, resumoDosChamadores, semComentarios, serializarRegistro,
 } from './registro-de-ferramentas.mjs';
 
@@ -334,9 +334,10 @@ describe('a conferência do registro', () => {
 });
 
 describe('onde a ferramenta de uso aparece', () => {
-  const roteiros = (comandos, passo = 'Meça a peça.') => JSON.stringify({ roteiros: [{ id: 'modelar/medir', comandos, passo, conferido: 'A medida lida.' }] });
+  const FICHA = doc('cerebro', 'etapas', 'medir.md');
 
   it('skill, agente, guia, contrato, CLAUDE.md de pasta e README de módulo são lugares; plano, pesquisa e banco de provas não', () => {
+    expect(lugarDeUso(FICHA)).toBe('ficha');
     expect(lugarDeUso('.claude/skills/medir/SKILL.md')).toBe('skill');
     expect(lugarDeUso('.claude/agents/modelador.md')).toBe('skill');
     expect(lugarDeUso('.claude/REGRAS-DOS-AGENTES.md')).toBe('skill');
@@ -348,13 +349,13 @@ describe('onde a ferramenta de uso aparece', () => {
     }
   });
 
-  it('conta o npm run do comando e o caminho do arquivo, com o roteiro primeiro, depois a skill e o guia', () => {
+  it('conta o npm run do comando e o caminho do arquivo, com a ficha primeiro, depois a skill e o guia', () => {
     const arquivos = arvore({
-      [ROTEIROS]: roteiros(['npm run medir -- <peça>']),
+      [FICHA]: 'Rode `npm run medir -- <peça>`.\n',
       '.claude/skills/medir/SKILL.md': 'Rode `node tools/modelar/medir.mjs <peça>`.\n',
       [doc('planos', '2026-11-26-x.md')]: 'O plano cita `npm run medir`.\n',
     });
-    expect(ondeAparece(arquivos, registroEmDia().ferramentas)).toEqual({ 'tools/modelar/medir.mjs': ['roteiro modelar/medir', '.claude/skills/medir/SKILL.md', GUIA] });
+    expect(ondeAparece(arquivos, registroEmDia().ferramentas)).toEqual({ 'tools/modelar/medir.mjs': [FICHA, '.claude/skills/medir/SKILL.md', GUIA] });
   });
 
   it('o comando de nome mais comprido não conta como citação do mais curto, e a ferramenta que não é de uso fica de fora', () => {
@@ -366,26 +367,26 @@ describe('onde a ferramenta de uso aparece', () => {
   it('a ferramenta que um plano ativo está criando espera a citação até o plano fechar', () => {
     const plano = (estado) => `# Plano\n\n**Estado:** ${estado}\n\n**Núcleo:** não\n\n**Território:** \`tools/modelar/medir.mjs\`\n`;
     const comPlano = conferir(arvore({ [GUIA]: 'outra coisa\n', [doc('planos', '2026-11-26-x.md')]: plano('ativo') }));
-    expect(comPlano.some((p) => p.includes('que nenhum roteiro, skill ou guia cita')), comPlano.join('\n')).toBe(false);
+    expect(comPlano.some((p) => p.includes('que nenhuma ficha, skill ou guia cita')), comPlano.join('\n')).toBe(false);
     const [problema] = conferir(arvore({ [GUIA]: 'outra coisa\n', [doc('planos', '2026-11-26-x.md')]: plano('concluído') }));
-    expect(problema).toContain('que nenhum roteiro, skill ou guia cita');
+    expect(problema).toContain('que nenhuma ficha, skill ou guia cita');
   });
 
-  it('a ferramenta de uso que nenhum roteiro, skill ou guia cita reprova, com o recebido, o esperado e o conserto', () => {
+  it('a ferramenta de uso que nenhuma ficha, skill ou guia cita reprova, com o recebido, o esperado e o conserto', () => {
     const arquivos = arvore({ [GUIA]: 'Este guia fala de outra coisa.\n' });
     const [problema, ...resto] = conferir(arquivos);
     expect(resto).toEqual([]);
-    expect(problema).toContain('recebido a ferramenta de uso tools/modelar/medir.mjs (`npm run medir`), que nenhum roteiro, skill ou guia cita');
+    expect(problema).toContain('recebido a ferramenta de uso tools/modelar/medir.mjs (`npm run medir`), que nenhuma ficha, skill ou guia cita');
     expect(problema).toContain('esperado ao menos uma citação');
     expect(problema).toContain('cite `npm run medir` no lugar onde ela entra no trabalho');
     expect(problema).toContain('troque o `tipo` para "interna"');
   });
 
-  it('nos dois sentidos: citar no roteiro ou marcar como interna resolve', () => {
+  it('nos dois sentidos: citar na ficha ou marcar como interna resolve', () => {
     const semGuia = { [GUIA]: 'Este guia fala de outra coisa.\n' };
     const citado = registroEmDia();
-    citado.ferramentas[0].aparece = ['roteiro modelar/medir'];
-    expect(conferir(arvore({ ...semGuia, [ROTEIROS]: roteiros([], 'Rode npm run medir -- <peça> e leia o desvio.') }), citado)).toEqual([]);
+    citado.ferramentas[0].aparece = [FICHA];
+    expect(conferir(arvore({ ...semGuia, [FICHA]: 'Rode npm run medir -- <peça> e leia o desvio.\n' }), citado)).toEqual([]);
     const interna = registroEmDia();
     interna.ferramentas[0].tipo = 'interna';
     delete interna.ferramentas[0].aparece;
@@ -424,10 +425,6 @@ describe('onde a ferramenta de uso aparece', () => {
     const registro = registroEmDia();
     registro.ferramentas[0].tipo = 'interna';
     expect(conferir(arvore(), registro)[0]).toContain('recebido o campo `aparece` em tools/modelar/medir.mjs, que é do tipo interna');
-  });
-
-  it('o JSON dos roteiros que não lê não cita nada e não estoura', () => {
-    expect(ondeAparece(arvore({ [ROTEIROS]: '{ quebrado' }), registroEmDia().ferramentas)).toEqual({ 'tools/modelar/medir.mjs': [GUIA] });
   });
 });
 
@@ -529,10 +526,9 @@ describe('o repositório de hoje', () => {
     expect(GERADOS).toEqual(expect.arrayContaining([REGISTRO, LEIAME]));
   });
 
-  it('toda ferramenta de uso aparece em roteiro, skill ou guia, fora as que esperam decisão em semChamador ou apoioDeTeste', () => {
+  it('toda ferramenta de uso aparece em ficha, skill ou guia, fora as que esperam decisão em semChamador ou apoioDeTeste', () => {
     const { arquivos } = lerArvore(REPO);
     const { registro } = lerRegistro(readFileSync(join(REPO, REGISTRO), 'utf8'));
-    expect(arquivos[ROTEIROS], 'a árvore lida traz o JSON dos roteiros').toBeTruthy();
     const lugares = ondeAparece(arquivos, registro.ferramentas);
     const declarados = new Set([...registro.apoioDeTeste, ...registro.semChamador].flatMap((d) => (d.pasta ? d.arquivos : [d.arquivo])));
     /* a ferramenta que um plano ativo está criando espera a citação até ele fechar; o território pode ser a pasta dela, como no gate */
@@ -544,7 +540,7 @@ describe('o repositório de hoje', () => {
     const deUso = registro.ferramentas.filter((e) => e.tipo === 'uso');
     expect(deUso.length).toBeGreaterThan(90);
     expect(deUso.filter((e) => lugares[e.arquivo].length === 0 && !declarada(e.arquivo)).map((e) => e.arquivo)).toEqual([]);
-    expect(lugares['tools/mapa/pedido-ao-agente.mjs']).toContain('roteiro mudar/plano');
+    expect(lugares['tools/mapa/pedido-ao-agente.mjs']).toContain('docs/modelar/cerebro/trabalhos/plano.md');
     expect(lugares['tools/modelar/exportar-gltf.mjs']).toContain('docs/modelar/usar/EXPORTACAO.md');
     expect(lugares['tools/modelar/zebra-numerica.mjs']).toContain('docs/modelar/usar/MEDIDAS-AVULSAS.md');
   });

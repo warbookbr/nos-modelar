@@ -6,7 +6,7 @@ assuntos: [modelagem, processo]
 vigencia: vigente
 substitui: []
 apoia-se: []
-abertura: roteiro
+abertura: ficha
 ---
 
 # Alinhar antes de modelar
