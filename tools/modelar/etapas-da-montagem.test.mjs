@@ -1059,6 +1059,12 @@ describe('o registro da versão 3 pelos comandos', () => {
     expect(estado.leitura.proxima.instancia).toBe('meio');
   });
 
+  it('na linha de comando, --fixar e --reabrir recusam o nome de agente e o texto sem data ou palavras', async () => {
+    for (const opcao of ['--fixar', '--reabrir']) for (const por of ['critico-visual, 2026-12-22: ok', 'Fulana', 'Fulana, 2026-12-22']) {
+      await expect(comoCLI(['nao-chega-a-ler.json', opcao, 'base', '--por', por]), `${opcao} ${por}`).rejects.toThrow(/^--por: .*Nada foi gravado/);
+    }
+  });
+
   it('fixar na ordem, reabrir só acrescenta evento e as posteriores seguem fixas', async () => {
     await tresFixasEmDisco();
     expect(await lido()).toBe('base:fixa meio:fixa topo:fixa');

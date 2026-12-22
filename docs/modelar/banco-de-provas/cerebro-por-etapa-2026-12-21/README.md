@@ -363,3 +363,22 @@ Uma base com pino e batente e um braço que gira no pino, objeto simulado de dua
 Nenhuma das 82 peças do acervo mudou de lugar, e nenhum aceite delas foi tocado. A redação das regras 1, 11 e 12, e a frase sobre o aceite da receita de hoje, estão no [mapa](../../cerebro/README.md) e esperam o aceite da pessoa.
 
 Ficam como proposta: a ficha de `alinhar` mandar à pessoa a tabela de juntas já com o sentido do curso, que hoje só se decide ao escrever `articulacoes.json`; e a linha do lugar nos exportadores avulsos, que continuam sem olhar a etapa.
+
+## A reflexão do mapa inteiro, 2026-12-22
+
+Quem não escreveu as últimas fichas levou um suporte giratório simulado, de duas peças com uma junta de 0 a 180 graus, uma imagem própria e um `destino`, do nome novo até `fechada`, só pelas fichas; depois pediu uma mudança, absorveu um ajuste da bancada e tentou os erros de uma sessão distraída. Os vereditos e as respostas da pessoa foram simulados. A saída de cada ficha levou à entrada da seguinte. O objeto foi apagado, e nenhuma das 82 peças do acervo mudou de lugar.
+
+| O que o percurso mostrou | O que se fez |
+| --- | --- |
+| declarar `destino`, ou mudar um comentário, numa peça fechada pedia outra declaração da pessoa, enquanto na montagem bastava a medida | `rodada-de-modelagem.mjs <peça> --conferir` grava que a última rodada vale, se a malha e o que o crítico lê são iguais; medida mudada, `PONTOS` mudado ou rodada reprovada recusam |
+| numa receita dividida em módulos, `--acao` dizia que a peça fechou e o lugar dizia `criticar` | os dois comparam as fontes |
+| `--fixar` e `--reabrir` aceitavam o nome do crítico como quem decidiu | recusam o papel de agente, e o texto sem data ou sem palavras |
+| nenhuma ficha pedia a `categoria` do `montagem.json`, e o objeto novo só reprovava no envio | a ficha pede, e o aceite do alinhamento a cobra |
+| a peça fechada por declaração, com rodada antiga, recebia um comando de mudança que não servia a ela | o pedido vai para a própria declaração |
+| o arquivo quebrado que só um comando escreve mandava perguntar à pessoa | a ficha manda apagar e refazer |
+| a exportação do conjunto contava peças e escrevia partes | escreve peças |
+| o mapa trazia uma data na regra 11 e o comando do lugar sem ficha | a regra lê o campo `fontes`, e o comando saiu |
+
+Foram recusados ou se refizeram sem ajuda: exportar fora de hora, auditar com peça aberta, fixar a peça que quebrou sem reabrir, auditar com junta não declarada e apagar o `montagem.conferencia.json`.
+
+Ficam como proposta: a declaração sem rodada guardar também a impressão da forma, para `--conferir` servir às oito peças que só têm declaração; e o `rodadas:check` medir de novo o que o `conferencia.json` afirma, porque hoje confia nele, como a montagem confia no dela. As frases novas do mapa sobre a mudança só de texto esperam o aceite da pessoa.

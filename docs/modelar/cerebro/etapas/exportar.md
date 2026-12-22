@@ -13,7 +13,7 @@ A forma está aceita e o `PLANO` declara um `destino`: o formato e o caminho do 
 ## Como fazer
 
 1. Rode o comando. Ele escolhe o exportador pelo destino, gera o arquivo no caminho declarado, confere e grava o registro.
-2. Leia a linha `conferido`. O número de corpos, de partes ou de juntas tem de ser o que a peça tem: um corpo a mais costuma ser pedaço solto, e uma junta a menos falta em `articulacoes.json`. Corrigir a receita leva a peça de volta a `criticar`.
+2. Leia a linha `conferido`. O número de corpos, de partes, de peças ou de juntas tem de ser o que a peça tem: um corpo a mais costuma ser pedaço solto, e uma junta a menos falta em `articulacoes.json`. Corrigir a receita leva a peça de volta a `criticar`.
 3. Entregue o arquivo à pessoa e diga o formato, a unidade e o que ele não leva. Se ela o abriu no programa dela e algo veio errado, o que ela diz é pedido de mudança.
 
 Quando o comando recusa:
@@ -28,7 +28,7 @@ Quando o comando recusa:
 
 ## O que se pode gravar
 
-O arquivo, em `exportacoes/`, que o git ignora, e o `exportacao.json` ao lado da receita, que o comando escreve e entra no commit. Mudar o `destino` muda o combinado: pergunte à pessoa antes. Como o `PLANO` mora na receita, a mudança dele leva a peça a `criticar`.
+O arquivo, em `exportacoes/`, que o git ignora, e o `exportacao.json` ao lado da receita, que o comando escreve e entra no commit. Mudar o `destino` muda o combinado: pergunte à pessoa antes. O `PLANO` mora na receita, e a mudança dele leva a peça a `criticar`, que só a confere, sem rodada nova.
 
 ## A saída
 

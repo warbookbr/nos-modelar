@@ -88,7 +88,7 @@ export function faltaExportar(u, f, lerJson) {
 const DO_FORMATO = Object.freeze({
   step: 'STEP facetado, para programa de CAD: um corpo fechado por pedaço de cada parte. As faces curvas saem em facetas.',
   obj: 'OBJ, para quem recebe a malha com o nome de cada parte.',
-  glb: 'glTF binário, para visualizador ou motor de jogo: uma malha por parte, com os materiais, em metro e com y para cima.',
+  glb: 'glTF binário, para visualizador ou motor de jogo: uma malha por parte, ou por peça no objeto montado, com os materiais, em metro e com y para cima.',
   ficha: 'a ficha do objeto e a malha dela, para a simulação mecatrônica. O objeto precisa do `ponte.json`, e o comando diz o que falta nele.',
 });
 
@@ -109,16 +109,20 @@ export function estadoDeExportar(f, lugar) {
 export function estadoDaFechada(f) {
   return lista([
     `peça: \`${f.peca}\``,
-    ...f.unidades.map((u) => `\`${u.ref}\`: ${u.ultima ? `${u.rodadas.length} rodada(s) gravada(s)` : 'sem rodada, por declaração da pessoa'}${u.destino ? `; exportada para \`${u.destino.caminho}\`` : ''}`),
+    ...f.unidades.map((u) => `\`${u.ref}\`: ${!declarada(u) ? `${u.rodadas.length} rodada(s) gravada(s)` : 'sem rodada, por declaração da pessoa'}${u.destino ? `; exportada para \`${u.destino.caminho}\`` : ''}`),
     ...(f.montagem ? [`conjunto: toda peça aceita${f.auditoria && f.auditada ? ' e auditado' : ''}`] : []),
   ]);
 }
 
-/* O comando que grava a mudança pedida em cada receita. A que segue sem rodada não tem rodada a citar: a receita muda e a declaração deixa de valer. */
-const comandoDeMudar = (u) => (u.ultima
-  ? `\`${comandoDaDecisao(u.ref, u.ultima.numero).replace(/--efeito=\S+/, '--efeito=muda')}${u.decisoes.some((d) => d.rodada === u.ultima.numero) ? ' --substituir' : ''}\``
-  : `\`${u.ref}\` não tem rodada: escreva o pedido no \`ALINHAMENTO.md\` e mude a receita, que volta a \`criticar\``);
-const comandosDeMudar = (f) => lista(f.unidades.map((u) => (f.montagem && u.ultima ? `\`${u.ref}\`: ${comandoDeMudar(u)}` : comandoDeMudar(u))));
+/* A receita de hoje segue sem rodada por declaração da pessoa. */
+const declarada = (u) => Boolean(u.declaracao?.valida) && !u.igualADaRodada;
+/* O comando que grava a mudança pedida em cada receita. Na declarada sem rodada o pedido vai para a própria declaração, sem `--rodada`. */
+function comandoDeMudar(u) {
+  const comando = declarada(u) ? comandoDaDecisao(u.ref, '').replace(/ --rodada $/, '') : comandoDaDecisao(u.ref, u.ultima.numero);
+  const decidida = declarada(u) ? Boolean(u.declaracao.decisao) : u.decisoes.some((d) => d.rodada === u.ultima.numero);
+  return `\`${comando.replace(/--efeito=\S+/, '--efeito=muda')}${decidida ? ' --substituir' : ''}\``;
+}
+const comandosDeMudar = (f) => lista(f.unidades.map((u) => (f.montagem ? `\`${u.ref}\`: ${comandoDeMudar(u)}` : comandoDeMudar(u))));
 
 /* ---- as bordas ---- */
 

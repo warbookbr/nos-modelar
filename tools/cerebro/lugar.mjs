@@ -29,7 +29,7 @@ import { rodadaFechou } from '../../src/autoria/veredito-de-forma.js';
 import { distanciaDeEdicao, lerArgumentos } from '../modelar/argumentos.mjs';
 import { lerAlinhamento, lerDeclaracaoSemRodada, lerReferencias } from '../modelar/fluxo-do-objeto.mjs';
 import { importarReceita, receitaDoModulo } from '../modelar/importar-receita.mjs';
-import { comandoDaDecisao, efeitoTexto, lerDecisoesDaPessoa, lerRodadas } from '../modelar/leitura-das-rodadas.mjs';
+import { comandoDaDecisao, efeitoTexto, lerDecisoesDaPessoa, lerRodadas, receitaConferida } from '../modelar/leitura-das-rodadas.mjs';
 import { papeisDasReferencias, pastaDasReferencias } from '../modelar/objeto.mjs';
 import { semAvisos } from '../modelar/relatorio-da-medida.mjs';
 import { resolverCaminhoReceita } from '../modelar/resolver-caminho-receita.mjs';
@@ -48,20 +48,6 @@ export const JANELAS = Object.freeze({ estado: '{{estado-do-foco}}', decisoes: '
   imagem: '{{imagem}}', base: '{{base}}', gerar: '{{gerar}}', registrar: '{{registrar}}', pacote: '{{pacote}}', desenho: '{{desenho}}', roteiro: '{{roteiro}}', esboco: '{{esboco}}',
   comando: '{{comando-da-decisao}}', ajuste: '{{ajuste}}',
   montagem: '{{montagem}}', fixar: '{{fixar}}', mudar: '{{mudar}}' });
-
-/* O comando de hoje de cada lugar, enquanto a ficha dele não está escrita. */
-export const ROTEIRO_DO_LUGAR = Object.freeze({
-  alinhar: 'modelar/peca/nova',
-  'escolher-forma': 'modelar/opcoes',
-  'modelar-parte': 'modelar/rodada',
-  criticar: 'modelar/rodada',
-  decidir: 'modelar/rodada',
-  montar: 'modelar/montar',
-  'absorver-ajuste': 'modelar/peca/corrigir',
-  exportar: 'modelar/exportar',
-  fechada: 'modelar/auditar-peca',
-  'situacao-irregular': 'modelar/rodada',
-});
 
 /* A ficha de cada lugar, os papéis que ele serve e a ficha do papel, onde o que se entrega muda. A regra 3 tem ficha própria, a curta. */
 const FICHAS = Object.freeze({
@@ -165,7 +151,8 @@ async function lerUnidade(ref, receita, instancias) {
     ...unidade, pasta, pastaRodadas, rodadas, ultima,
     ...await lerPlano(receita),
     impressao: fontes.sha256,
-    igualADaRodada: Boolean(ultima) && (ultima.receita?.fontes ?? ultima.receita?.sha256) === deHoje,
+    /* a que mudou só no texto, com a conferência gravada, segue sendo a da rodada */
+    igualADaRodada: Boolean(ultima) && ((ultima.receita?.fontes ?? ultima.receita?.sha256) === deHoje || receitaConferida(pastaRodadas, ultima, fontes.sha256)),
     declaracao: lerDeclaracaoSemRodada(pastaRodadas, fontes.sha256, { agora: SEM_RELOGIO }),
     paradas: decisaoSobreAsParadas(ref, { pasta: pastaRodadas }),
     decisoes: lerDecisoesDaPessoa(ref, { pasta: pastaRodadas }),
@@ -218,11 +205,13 @@ const diaDe = (texto) => /,\s*(\d{4}-\d{2}-\d{2})\s*:/.exec(texto ?? '')?.[1] ??
    mora na própria declaração: a ordem entre as duas sai do arquivo, e não da data. */
 const declarada = (u) => Boolean(u.declaracao?.valida) && !u.igualADaRodada;
 const decisaoGravada = (u) => (declarada(u) ? u.declaracao.decisao : u.decisoes?.find((d) => d.rodada === u.ultima?.numero)) ?? null;
+/* O aceite dado à receita que a rodada julgou vale para a que mudou só no texto, com a conferência da rodada gravada e a da montagem ainda por fazer. */
+const aceiteDaRodada = (u, f, i) => { const a = u.igualADaRodada ? f.aceitesVelhos?.get(i) : null; return a?.fontes?.receita === (u.ultima?.receita?.fontes ?? u.ultima?.receita?.sha256) ? a : null; };
 /* A decisão da pessoa sobre a receita: a gravada, ou o aceite vigente de uma instância na montagem. Com os dois, vale o de dia mais novo; no
    mesmo dia, a gravada, porque o pedido de mudança perdido sai mais caro do que o aceite que se grava de novo com `--substituir`. */
 function decisaoDaPessoa(u, f) {
   const gravada = decisaoGravada(u);
-  const aceites = u.instancias.filter((i) => f.aceites.has(i)).map((i) => diaDe(f.aceites.get(i).por));
+  const aceites = u.instancias.map((i) => f.aceites.get(i) ?? aceiteDaRodada(u, f, i)).filter(Boolean).map((a) => diaDe(a.por));
   if (!aceites.length || (gravada && !aceites.some((dia) => dia > diaDe(gravada.decisao)))) return gravada;
   return { efeito: 'aceita' };
 }
@@ -660,10 +649,10 @@ export function foraDoMapa(raiz = REPO) {
   const acervo = join(raiz, 'procedural/pecas');
   const pecas = ehPasta(acervo) ? readdirSync(acervo).filter((n) => ehPasta(join(acervo, n))).length : 0;
   const texto = readFileSync(join(REPO, arquivo), 'utf8').replace(JANELAS.estado, () => lista(['nenhuma peça foi dita, e por isso nenhum fato foi lido', `peças no acervo: ${pecas}`])).replace(JANELAS.decisoes, () => lista(['as decisões de peça moram na pasta de cada uma; as do trabalho no código, no plano ativo']));
-  return { formato: 'modelar.lugar', versao: 1, papel: 'quem-conduz', peca: null, lugar: 'fora-do-mapa', regra: null, foco: null, parte: null, falta: 'o nome da peça, se o trabalho é numa', roteiro: null, ficha: { arquivo, texto }, semFicha: null };
+  return { formato: 'modelar.lugar', versao: 1, papel: 'quem-conduz', peca: null, lugar: 'fora-do-mapa', regra: null, foco: null, parte: null, falta: 'o nome da peça, se o trabalho é numa', ficha: { arquivo, texto }, semFicha: null };
 }
 
-/** O lugar da peça com a ficha: `{ formato, versao, peca, papel, lugar, regra, foco, parte, falta, roteiro, ficha }`, com `ficha` nula quando não há. */
+/** O lugar da peça com a ficha: `{ formato, versao, peca, papel, lugar, regra, foco, parte, falta, ficha, semFicha }`, com `ficha` nula, e o motivo em `semFicha`, para o papel que a etapa não serve. */
 export async function lugarDaPeca(peca, { raiz = REPO, papel = 'quem-conduz', nova = false, parte = null } = {}) {
   if (!PAPEIS.includes(papel)) throw new Error(`--papel recebeu '${papel}'; esperado um de: ${PAPEIS.join(', ')}.`);
   const { fatos, daRegra } = await lerComOLugar(peca, raiz);
@@ -677,12 +666,9 @@ export async function lugarDaPeca(peca, { raiz = REPO, papel = 'quem-conduz', no
   const daEtapa = FICHAS[pedida ? 'modelar-parte' : lugar.lugar];
   let ficha = null;
   let semFicha = null;
-  const roteiro = ROTEIRO_DO_LUGAR[lugar.lugar] ?? null;
   const daReferencia = ponto && daEtapa.papeis.includes(papel) ? fichaDaReferencia(ponto, papel, peca) : null;
   if (daReferencia?.arquivo && papel === 'critico') lugar.falta = faltaParaOCritico(ponto);
-  if (!daEtapa) {
-    semFicha = `a ficha de ${lugar.lugar} ainda não existe; o comando de hoje que serve é npm run comecar -- ${roteiro}`;
-  } else if (!daEtapa.papeis.includes(papel)) {
+  if (!daEtapa.papeis.includes(papel)) {
     semFicha = `a etapa ${lugar.lugar} não serve o papel ${papel}; a ficha dela é de ${daEtapa.papeis.join(', ')}`;
     if (lugar.lugar === 'alinhar') semFicha += `. O agente despachado para propor o alinhamento a pede com npm run lugar -- ${peca}${nova ? ' --nova' : ''} --papel=quem-conduz e segue npm run abrir -- sem-a-pessoa`;
     if (lugar.lugar === 'criticar' && papel === 'critico') semFicha = 'a ficha do crítico é o pedido.md do pacote, que npm run vistas:critica grava com a forma prometida, os critérios e as imagens, e sem a história da peça; quem conduz manda ao crítico o caminho dele';
@@ -693,7 +679,7 @@ export async function lugarDaPeca(peca, { raiz = REPO, papel = 'quem-conduz', no
     const arquivo = `${PASTA_DAS_FICHAS}/${daReferencia?.arquivo ?? FICHA_DA_REGRA[lugar.regra] ?? daEtapa.doPapel?.[papel] ?? daEtapa.arquivo}`;
     ficha = { arquivo, texto: preenchida(readFileSync(join(REPO, arquivo), 'utf8'), fatos, { ...lugar, pedida, ponto }, papel) };
   }
-  return { formato: 'modelar.lugar', versao: 1, papel, ...lugar, roteiro, ficha, semFicha };
+  return { formato: 'modelar.lugar', versao: 1, papel, ...lugar, ficha, semFicha };
 }
 
 const ESTADO_DO_LUGAR = Object.freeze({ criticar: estadoDeCriticar, decidir: estadoDeDecidir, 'absorver-ajuste': estadoDeAbsorver });

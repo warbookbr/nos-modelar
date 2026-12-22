@@ -105,6 +105,20 @@ describe('montar', () => {
     expect(await onde('herdeira')).toEqual(['fechada', 13, 'herdeira']);
   });
 
+  it('a peça que mudou só no texto, com a conferência gravada, segue decidida e pede só a conferência da montagem', async () => {
+    objeto('conferida', { auditada: true });
+    const pasta = join(pastaDe('conferida'), 'partes/base');
+    rmSync(join(pasta, 'rodadas/decisoes-da-pessoa.json'));
+    writeFileSync(join(pasta, 'receita.js'), `${readFileSync(join(pasta, 'receita.js'), 'utf8')}// só texto\n`);
+    expect(await onde('conferida')).toEqual(['criticar', 8, 'conferida/base']);
+    gravar(join(pasta, 'rodadas/conferencia.json'), { rodada: 1, receita: impressaoDasFontes(join(pasta, 'receita.js')).sha256, conferidaEm: '2026-12-22T12:00:00.000Z' });
+    expect(await onde('conferida')).toEqual(['montar', 11, 'conferida/base']);
+    auditar('conferida');
+    expect(await onde('conferida')).toEqual(['fechada', 13, 'conferida']);
+    gravar(join(pasta, 'rodadas/conferencia.json'), '{ "rodada": ');
+    expect(await onde('conferida')).toEqual(['situacao-irregular', 1, 'conferida']);
+  });
+
   it('o montagem.json que muda depois da auditoria a reabre', async () => {
     objeto('mexida', { auditada: true });
     const arquivo = join(pastaDe('mexida'), 'montagem.json');

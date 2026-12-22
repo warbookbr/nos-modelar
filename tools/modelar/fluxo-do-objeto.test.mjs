@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { acaoSemMedir, acusacaoSemRodada, emTexto, fluxoDoObjeto, lerAceites, lerDeclaracaoSemRodada, moduloComum, partesDoAlinhamento, partesSemRodadaNoEnvio, rodar } from './fluxo-do-objeto.mjs';
+import { FORMATO_DE_QUEM } from '../../src/autoria/laco-de-modelagem.js';
 import { gravarRodada, impressaoDasFontes, lerRodadas } from './rodada-de-modelagem.mjs';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
@@ -218,7 +219,7 @@ describe('as peças e a montagem', () => {
     const porNome = Object.fromEntries(f.pecas.map((p) => [p.peca, p]));
     expect(porNome.a).toMatchObject({ estado: 'fixa', proximo: null });
     expect(porNome.b).toMatchObject({ acao: 'parar-fechou', medida: true });
-    expect(porNome.b.proximo).toBe('fixar: npm run etapas -- ' + `${f.passos[4].arquivo} --fixar b --por "<quem aceitou, data>"`);
+    expect(porNome.b.proximo).toBe('fixar: npm run etapas -- ' + `${f.passos[4].arquivo} --fixar b --por ${FORMATO_DE_QUEM}`);
     expect(porNome.c).toMatchObject({ acao: 'modelar', defeitos: ['corpo: comprimento menor em ponta de cima do corpo'] });
     expect(porNome.c.proximo).toMatch(/^despachar o modelador .*com os defeitos em aberto: corpo: comprimento menor em ponta de cima do corpo/);
     expect(porNome.d).toMatchObject({ estado: 'sem receita', acao: 'modelar', receita: null });
@@ -367,6 +368,12 @@ describe('a parte cuja receita é dividida em módulos, e a que não importa', (
     expect(await acusacaoSemRodada(receita, rodadas(), join(pasta, 'rodadas'))).toBeNull();
     escrever(join(pasta, 'receita', 'medidas.js'), medidas(2));
     expect((await acusacaoSemRodada(receita, rodadas(), join(pasta, 'rodadas'))).motivo).toMatch(/^a receita mudou desde a rodada 1, a última registrada/);
+    /* a conferência da receita de hoje sobre a última rodada a livra; a de outra rodada ou de outra receita, não */
+    const conferida = (dado) => escrever(join(pasta, 'rodadas', 'conferencia.json'), JSON.stringify({ rodada: 1, receita: impressaoDasFontes(receita).sha256, conferidaEm: '2026-12-22T00:00:00.000Z', ...dado }));
+    conferida({});
+    expect(await acusacaoSemRodada(receita, rodadas(), join(pasta, 'rodadas'))).toBeNull();
+    for (const outra of [{ rodada: 2 }, { receita: `sha256:${'0'.repeat(64)}` }]) { conferida(outra); expect((await acusacaoSemRodada(receita, rodadas(), join(pasta, 'rodadas'))).motivo, JSON.stringify(outra)).toContain('--conferir'); }
+    rmSync(join(pasta, 'rodadas', 'conferencia.json'));
     /* o fluxo mostra a mesma acusação */
     expect((await fluxoDoObjeto(pasta, { registroDasEtapas: null })).pecas[0].semRodada.motivo).toMatch(/mudou desde a rodada 1/);
     /* a rodada antiga, sem `fontes`, só tinha o texto do receita.js: sem o envio informado o submódulo mudado não se vê, e com o envio que o mudou é acusado */

@@ -31,7 +31,7 @@ const EXPORTADORES = {
   glb: async ({ f, u, saida }) => {
     const objeto = u.destino.oQue === 'objeto';
     const { diagnostico: d } = await (await import('../modelar/exportar-gltf.mjs')).exportarArquivoGltf({ peca: objeto ? f.peca : u.ref, saida, ...(objeto && f.articulacoes.length ? { articulacoes: f.articulacoes } : {}) });
-    return { arquivos: [saida], prova: `${d.partes} parte(s), ${d.triangulos} triângulos${d.juntas ? `, ${d.juntas} junta(s)` : ''}${d.facesPuladas?.length ? `; ${d.facesPuladas.length} face(s) de área nula ficaram de fora` : ''}` };
+    return { arquivos: [saida], prova: `${d.partes} ${objeto ? 'peça(s)' : 'parte(s)'}, ${d.triangulos} triângulos${d.juntas ? `, ${d.juntas} junta(s)` : ''}${d.facesPuladas?.length ? `; ${d.facesPuladas.length} face(s) de área nula ficaram de fora` : ''}` };
   },
   ficha: async ({ f, saida }) => {
     const { ficha, caminhoFicha, caminhoMalha } = await (await import('../modelar/exportar-ficha.mjs')).exportarFicha({ objeto: f.peca, saida });

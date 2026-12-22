@@ -52,7 +52,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { acaoDaReceita, defeitoDoTextoDeQuem, defeitosAbertos, FORMATO_DE_QUEM } from '../../src/autoria/laco-de-modelagem.js';
-import { defeitoDoEfeito } from './leitura-das-rodadas.mjs';
+import { defeitoDoEfeito, receitaConferida } from './leitura-das-rodadas.mjs';
 import { nomeiaPessoa } from './quem-decidiu.mjs';
 import { importarReceita, receitaDoModulo } from './importar-receita.mjs';
 import { proximaEtapa } from '../../src/autoria/etapas-de-construcao.js';
@@ -353,7 +353,7 @@ function proximoDaPeca(p, etapas) {
     if (p.acao === 'parar-fechou') return fora ? `pôr a peça em ${montagemRel}, nas instâncias e nas etapas${fora}` : null;
     return `decisão da pessoa (${p.acao}): ${saidaDaParada(p)} ou aceitar a peça como está${fora}`;
   }
-  const fixar = `npm run etapas -- ${montagemRel} --fixar ${instancias[0]} --por "<quem aceitou, data>"`;
+  const fixar = `npm run etapas -- ${montagemRel} --fixar ${instancias[0]} --por ${FORMATO_DE_QUEM}`;
   const ordem = etapas.proxima && etapas.proxima !== instancias[0] ? ` (em ordem: antes, a etapa ${etapas.proxima})` : '';
   if (p.acao === 'parar-fechou') return `fixar: ${fixar}${ordem}`;
   return `decisão da pessoa (${p.acao}): fixar com ${fixar} --aceite-humano${ordem}, ou ${saidaDaParada(p)}`;
@@ -418,7 +418,7 @@ export async function acusacaoSemRodada(receitaAbs, rodadas, pastaDeRodadas, { a
      A rodada de antes de `receita.fontes` numa receita composta só tinha o texto do `receita.js`: o que o envio mudou nas fontes da unidade
      a torna velha, e, mesmo sem mudança, a receita que não importa é acusada, porque o texto igual não prova que ela ainda roda. */
   const semFontesNaRodada = igual && fontes.composta && !ultima.receita.fontes;
-  if (igual && !semFontesNaRodada) return null;
+  if ((igual && !semFontesNaRodada) || receitaConferida(pastaDeRodadas, ultima, fontes.sha256)) return null;
   const mudadas = new Set(mudadosNoEnvio ?? []);
   const mudouNoEnvio = semFontesNaRodada && fontes.arquivos.some((a) => mudadas.has(relative(acervo, a).split(sep).join('/')));
   const velha = !igual || mudouNoEnvio;
@@ -435,7 +435,7 @@ export async function acusacaoSemRodada(receitaAbs, rodadas, pastaDeRodadas, { a
     : !igual ? `a receita mudou desde a rodada ${ultima.numero}, a última registrada`
       : mudouNoEnvio ? `o envio mudou arquivo das fontes da receita, e a rodada ${ultima.numero}, a última registrada, é de antes de receita.fontes e só guardou o texto do receita.js`
         : `a rodada ${ultima.numero}, a última registrada, é de antes de receita.fontes e só guardou o texto do receita.js`;
-  return { motivo: `${falhou ? `${falhou}, e ` : ''}${quando}: registrar uma rodada (${comandoRegistrar('<peça>')}) ou a pessoa declarar a receita sem rodada em rodadas/${ARQUIVO_SEM_RODADA}`, ...(declaracao ? { declaracao: declaracao.problema } : {}) };
+  return { motivo: `${falhou ? `${falhou}, e ` : ''}${quando}: registrar uma rodada (${comandoRegistrar('<peça>')})${ultima ? ', gravar com --conferir que a mudança não mexeu na forma' : ''} ou a pessoa declarar a receita sem rodada em rodadas/${ARQUIVO_SEM_RODADA}`, ...(declaracao ? { declaracao: declaracao.problema } : {}) };
 }
 
 

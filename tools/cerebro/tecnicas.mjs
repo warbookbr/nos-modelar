@@ -23,7 +23,7 @@ function semTecnicas(parte) {
   /* a frase de cada técnica é a da tabela do mapa, onde a pessoa a aprovou */
   const mapa = readFileSync(join(REPO, 'docs/modelar/cerebro/README.md'), 'utf8');
   const linhas = TECNICAS_DE_PARTE.map((nome) => {
-    const [, paraQue] = new RegExp(`^\\| \`${nome}\` \\| (.+) \\|$`, 'm').exec(mapa);
+    const [, paraQue] = new RegExp(`^\\| \`${nome}\` \\| (.+?) \\(\\[folha\\].*\\|$`, 'm').exec(mapa);
     return `- \`${nome}\`: ${paraQue}. Folha: \`npm run abrir -- ${nome}\`.`;
   });
   return `# A parte sem o campo \`tecnicas\`

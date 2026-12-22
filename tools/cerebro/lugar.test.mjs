@@ -22,7 +22,7 @@ import { impressaoDasFontes } from '../modelar/rodada-de-modelagem.mjs';
 import { abrir, PORTA, rodar as rodarPorta } from './abrir.mjs';
 import { comALinha, semOQuePreencher, rodar as rodarAlinhamento } from './alinhamento.mjs';
 import { FOLHAS } from './tecnicas.mjs';
-import { JANELAS, lugarDaPeca, PASTA_DAS_FICHAS, REGRAS, rodar, ROTEIRO_DO_LUGAR } from './lugar.mjs';
+import { JANELAS, lugarDaPeca, PASTA_DAS_FICHAS, REGRAS, rodar } from './lugar.mjs';
 
 const REPO = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 const ler = (caminho) => readFileSync(join(REPO, caminho), 'utf8');
@@ -219,12 +219,10 @@ describe('a ficha', () => {
     expect(ficha.texto.length).toBeLessThan(ler(`${PASTA_DAS_FICHAS}/alinhar.md`).length / 2);
   });
 
-  it('a situação irregular também tem ficha, e o roteiro de cada lugar existe', async () => {
+  it('a situação irregular também tem ficha', async () => {
     const { texto } = await rodar([peca('irregular', { alinhamento: { aceite: false }, rodadas: [FECHADA] })], { raiz: RAIZ });
     expect(texto).toMatch(/^lugar: situacao-irregular/);
     expect(texto).not.toContain('ainda não existe');
-    const roteiros = ler('docs/modelar/roteiros/roteiros.json');
-    for (const roteiro of Object.values(ROTEIRO_DO_LUGAR)) expect(roteiros).toContain(`"${roteiro}"`);
   });
 
   it('a ficha de alinhar só traz a seção das várias peças quando a pasta as tem, e pede o resto pelo nome', async () => {
@@ -489,6 +487,15 @@ describe('o aceite do alinhamento', () => {
     expect(await gravarNo('aceitar', '--aceite=Fulana, 2026-12-21: de novo')).toMatchObject({ codigo: 2, texto: expect.stringContaining('já tem aceite') });
     peca('delegar', { alinhamento: { aceite: false } });
     expect((await gravarNo('delegar', '--delegacao=Fulana, 2026-12-21: "decida você"')).texto).toContain('- delegação: pela pessoa em 2026-12-21, "decida você" (por: Fulana)');
+  });
+
+  it('o objeto de várias peças sem categoria no montagem.json é recusado antes do aceite', async () => {
+    peca('sem-categoria', { alinhamento: { aceite: false }, receita: { passos: [] } });
+    const montagem = (extra) => gravar(pastaDe('sem-categoria'), { 'montagem.json': JSON.stringify({ instancias: [{ id: 'base', alvo: { tipo: 'peca', ref: 'sem-categoria' } }], etapas: ['base'], ...extra }) });
+    montagem({});
+    expect(await gravarNo('sem-categoria', '--aceite', 'Fulana, 2026-12-21: pode')).toMatchObject({ codigo: 2, texto: expect.stringContaining('falta "categoria" no montagem.json, com um de: veiculos') });
+    montagem({ categoria: 'utensilios' });
+    expect((await gravarNo('sem-categoria', '--aceite', 'Fulana, 2026-12-21: pode')).codigo).toBe(0);
   });
 
   it('com o aceite saem da receita os comentários A PREENCHER, só eles; a receita recusada fica como estava', async () => {

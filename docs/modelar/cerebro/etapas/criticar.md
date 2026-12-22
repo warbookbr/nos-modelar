@@ -14,7 +14,8 @@ Você conduz e não julga a forma. Aqui a receita de hoje passa pela medida, o c
 
 1. Meça a receita e siga o que a medição disser:
    - Reprovou: `npm run lugar -- {{peca}} --parte=<nome>` traz a ficha de quem despacha o modelador para a parte do relatório. Depois de três voltas reprovadas, registre a rodada sem o crítico, e a peça volta a `modelar-parte` com o relatório no estado.
-   - Só o texto da receita mudou desde a última rodada, e a medição diz que o julgamento dela vale: pergunte à pessoa se a receita segue sem rodada nova. Se ela disser que sim, grave com `--sem-rodada`; se não, siga adiante.
+   - Só o texto mudou, e a medição diz que o julgamento da última rodada vale: grave com `--conferir`. A decisão da pessoa também continua, e ela não responde de novo.
+   - A pessoa já tinha deixado a peça sem rodada, e a receita mudou: pergunte se segue assim, e grave com `--sem-rodada`.
    - Passou: gere o pacote.
 2. Se a pessoa já aceitou uma diferença da referência, escreva-a antes na receita, no bloco abaixo. Gere o pacote e resolva os avisos dele antes de despachar. Ele mede de novo, recusa a receita reprovada e diz onde gravou o `pedido.md`, que é a ficha do crítico: a forma prometida de cada parte, os critérios e as imagens. Havendo prancha, foto, chapa de superfície livre ou montagem, abra antes `pacote-e-referencia`.
 3. Despache um `critico-visual` novo com a mensagem abaixo e nada mais. Não diga o que mudou, qual foi a nota anterior, o que a pessoa pediu nem o que você acha. Se o pedido traz algo errado, corrija o `PLANO` ou a ferramenta e gere outro pacote.
@@ -45,11 +46,12 @@ O caminho é o que o comando do pacote imprime na linha `PEDIDO`, inteiro.
 - Gerar o pacote: `npm run vistas:critica -- {{foco}}`
 - Registrar com o veredito: `node tools/modelar/rodada-de-modelagem.mjs {{foco}} --registrar --modelador <arquivo> --critico <arquivo> --atrito="<atribuição>"`
 - Registrar a que a medida reprovou: o mesmo comando, sem `--critico`.
+- Gravar que só o texto mudou: `node tools/modelar/rodada-de-modelagem.mjs {{foco}} --conferir`
 - Gravar que a pessoa a deixa sem rodada: `node tools/modelar/rodada-de-modelagem.mjs {{foco}} --sem-rodada "<quem decidiu>, <AAAA-MM-DD>: <as palavras dela>" --motivo "<por quê>"`
 
 ## O que se pode gravar
 
-A rodada, pelo comando de registro, e a declaração da pessoa. Não edite o veredito, nem para encurtar: se o registro recusar um campo, peça o bloco de novo ao crítico. Não reescreva rodada gravada, não corrija a receita, em que só `CRITICA` é sua, e não mude o `PLANO` para caber no que saiu.
+A rodada, pelo comando de registro, a conferência e a declaração da pessoa. Não edite o veredito, nem para encurtar: se o registro recusar um campo, peça o bloco de novo ao crítico. Não reescreva rodada gravada, não corrija a receita, em que só `CRITICA` é sua, e não mude o `PLANO` para caber no que saiu.
 
 ## A saída
 

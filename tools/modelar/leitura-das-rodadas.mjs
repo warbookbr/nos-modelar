@@ -41,6 +41,17 @@ export function pastaDeRodadas(peca, { raiz = REPO } = {}) {
   return join(raiz, 'tmp/rodadas', peca);
 }
 
+/* A conferência de que a receita mudou só no texto depois da última rodada, que `rodada-de-modelagem.mjs <peça> --conferir` grava. Vale para a
+   rodada e as fontes que cita: a receita que muda outra vez, ou a rodada nova, a deixa para trás. */
+export const ARQUIVO_DA_CONFERENCIA = 'conferencia.json';
+export function receitaConferida(pasta, ultima, fontes) {
+  const arquivo = join(pasta, ARQUIVO_DA_CONFERENCIA);
+  if (!ultima || !existsSync(arquivo)) return false;
+  let dado;
+  try { dado = JSON.parse(readFileSync(arquivo, 'utf8')); } catch (erro) { throw new Error(`${arquivo}: recebido um texto que não é JSON (${erro.message}); apague-o e rode --conferir de novo.`); }
+  return dado?.rodada === ultima.numero && dado.receita === fontes;
+}
+
 export function lerRodadas(peca, { pasta = pastaDeRodadas(peca) } = {}) {
   /* O nome é conferido mesmo quando a pasta vem por parâmetro. Sem isto, quem
      injeta a pasta — o teste, ou um comando futuro — passa a aceitar nome com

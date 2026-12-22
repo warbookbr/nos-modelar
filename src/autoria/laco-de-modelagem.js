@@ -331,11 +331,12 @@ export function acaoDaReceita(rodadas, receitaAtual, opcoes = {}) {
 }
 
 function acaoDaReceitaQuePassa(rodadas, receitaAtual, opcoes) {
-  const { sha256 } = receitaAtual;
+  const { sha256, fontes } = receitaAtual;
   const ultima = rodadas[rodadas.length - 1];
   if (!ultima) return { acao: 'revisar', motivo: `a receita existe (sha256:${curto(sha256)}), a medição dela passa e nenhuma rodada a julgou.` };
   if (!ultima.receita?.sha256) return decidir(rodadas, opcoes);
-  if (ultima.receita.sha256 === sha256) {
+  /* a receita dividida em módulos muda sem o texto do receita.js mudar: com as fontes dos dois lados, são elas que se comparam */
+  if (ultima.receita.fontes && fontes ? ultima.receita.fontes === fontes : ultima.receita.sha256 === sha256) {
     if (!ultima.medidas.passou) {
       return { acao: 'revisar', motivo: `a medição da receita atual (sha256:${curto(sha256)}) passa e ainda não foi julgada.` };
     }

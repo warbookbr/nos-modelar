@@ -33,21 +33,27 @@ A técnica de cada parte é escolhida no alinhamento e gravada no `PLANO`, no ca
 
 | Técnica | Para quê |
 | --- | --- |
-| `primitivas` | caixa, cilindro, caixa chanfrada, encostadas por relação |
-| `extrusao` | um perfil 2D puxado ao longo de um eixo |
-| `revolucao` | um perfil girado em torno de um eixo |
-| `intersecao-pelas-vistas` | o sólido comum às silhuetas de duas ou três vistas |
-| `perfil-varrido` | seções que variam ao longo de um trilho |
-| `chapa-de-lataria` | superfície livre de carroceria ou carenagem |
-| `familia` | a peça gerada por uma família de `procedural/familias/` |
-| `acabamento` | chanfro, furo, recorte e a costura arredondada entre corpos, junto de qualquer outra |
-| `embutido-rente` | a peça que enche um recorte da superfície, com a face de fora na face de quem foi recortado (vidro, farol, lanterna) |
-| `arranjo` | a mesma parte repetida em volta de um eixo ou ao longo de uma linha (raios, parafusos) |
-| `subdivisao` | a malha suavizada por subdivisão |
+| `primitivas` | caixa, cilindro, caixa chanfrada, encostadas por relação ([folha](tecnicas/primitivas.md)) |
+| `extrusao` | um perfil 2D puxado ao longo de um eixo ([folha](tecnicas/extrusao.md)) |
+| `revolucao` | um perfil girado em torno de um eixo ([folha](tecnicas/revolucao.md)) |
+| `intersecao-pelas-vistas` | o sólido comum às silhuetas de duas ou três vistas ([folha](tecnicas/intersecao-pelas-vistas.md)) |
+| `perfil-varrido` | seções que variam ao longo de um trilho ([folha](tecnicas/perfil-varrido.md)) |
+| `chapa-de-lataria` | superfície livre de carroceria ou carenagem ([folha](tecnicas/chapa-de-lataria.md)) |
+| `familia` | a peça gerada por uma família de `procedural/familias/` ([folha](tecnicas/familia.md)) |
+| `acabamento` | chanfro, furo, recorte e a costura arredondada entre corpos, junto de qualquer outra ([folha](tecnicas/acabamento.md)) |
+| `embutido-rente` | a peça que enche um recorte da superfície, com a face de fora na face de quem foi recortado (vidro, farol, lanterna) ([folha](tecnicas/embutido-rente.md)) |
+| `arranjo` | a mesma parte repetida em volta de um eixo ou ao longo de uma linha (raios, parafusos) ([folha](tecnicas/arranjo.md)) |
+| `subdivisao` | a malha suavizada por subdivisão ([folha](tecnicas/subdivisao.md)) |
+
+Um teste cobra a folha de cada técnica, executa o trecho dela e confere esta lista contra a que o `PLANO` aceita, em `src/autoria/tecnicas-de-parte.js`.
 
 ## A regra do lugar
 
-O lugar se lê só de arquivos da pasta da peça, nesta ordem, valendo a primeira regra que casa. A receita é aberta para ler o `PLANO` e a lista de passos, sem executar os passos. A conversa não entra na leitura. O aceite do alinhamento é a seção "Aceite" do `ALINHAMENTO.md`, que `npm run alinhamento` grava. "Decisão" é a gravada para a última rodada em `rodadas/decisoes-da-pessoa.json`, com o efeito `aceita`, `muda` ou `pausa`; sem ela, o aceite vigente da instância em `montagem.etapas.json` vale como `aceita`, desde que seja da receita de hoje. O aceite gravado antes de 2026-12-22 não guardava de que receita era, e vale como está. Havendo os dois, vale o de dia mais novo; no mesmo dia vale a decisão gravada, porque um pedido de mudança perdido custa mais do que um aceite repetido, e ela se troca com `--substituir`.
+O lugar se lê só de arquivos da pasta da peça, nesta ordem, valendo a primeira regra que casa. A receita é aberta para ler o `PLANO` e a lista de passos, sem executar os passos. A conversa não entra na leitura. O aceite do alinhamento é a seção "Aceite" do `ALINHAMENTO.md`, que `npm run alinhamento` grava.
+
+A decisão da pessoa sobre a forma é a gravada para a última rodada em `rodadas/decisoes-da-pessoa.json`, com o efeito `aceita`, `muda` ou `pausa`. O aceite do encaixe em `montagem.etapas.json` também vale como `aceita`, enquanto é da receita de hoje; o aceite sem o campo `fontes`, que diz de que receita ele é, vale como está. Havendo os dois, vale o de dia mais novo e, no mesmo dia, a decisão gravada, porque um pedido de mudança perdido custa mais do que um aceite repetido.
+
+A mudança que não mexe na forma se resolve pela medida, na peça e na montagem, e a pessoa não responde de novo. Na peça, `--conferir` mede e grava em `rodadas/conferencia.json` que a última rodada vale para a receita de hoje, quando a malha e tudo o que o crítico lê continuam iguais; a rodada é então da receita de hoje nas regras abaixo.
 
 O nome sem pasta não é lugar: a ferramenta o recusa e lista os nomes parecidos, e com `--nova` responde pela regra 2. Sem nome nenhum, a resposta é `fora-do-mapa`.
 
@@ -58,16 +64,16 @@ O nome sem pasta não é lugar: a ferramenta o recusa e lista os nomes parecidos
 5. Um esboço tem `emAberto: true` e não tem em `escolha` uma das opções dele, com quem escolheu, a data e as palavras, que `npm run escolha` grava: `escolher-forma`. O aceite do alinhamento vale com a escolha em aberto, que a ficha dele manda dizer à pessoa; ela se faz depois da referência e antes de modelar.
 6. Um ajuste em `rodadas/ajustes/` não tem em `absorvidoPor` o hash da receita que o absorveu: `absorver-ajuste`.
 7. Uma parte do `PLANO` não tem na receita um passo que lhe dê o nome (`parte`, ou `divisaoPorContorno` na região de uma chapa): `modelar-parte`, com o foco na primeira delas, na ordem do `PLANO`. A pausa da pessoa sobre a receita de hoje vale antes, pela regra 9.
-8. A receita de hoje não foi declarada sem rodada, e não há rodada, ou a receita mudou desde a última, ou a última passou nas medidas e não tem veredito nem decisão: `criticar`.
+8. A receita de hoje não foi declarada sem rodada, e não há rodada, ou a última não é da receita de hoje, ou ela passou nas medidas e não tem veredito nem decisão: `criticar`.
 9. A última rodada é da receita de hoje e a decisão sobre ela é `pausa`; ou não há decisão, todas as partes do `PLANO` estão na rodada, e ela fechou ou o laço parou no limite ou sem convergência: `decidir`.
 10. A última rodada é da receita de hoje e a decisão sobre ela é `muda`; ou não há decisão e nenhum caso da regra 9 vale (medida reprovada, parte ausente, defeito ou nota abaixo da mínima): `modelar-parte`, com o foco na primeira parte citada pela decisão ou pela rodada, na ordem do `PLANO`, ou na peça inteira quando nenhuma é citada.
-11. A peça tem `montagem.json` e, na ordem de montagem, alguma instância não tem aceite vigente, ou o aceite dela é de outra receita, de outra vizinha ou de outro lugar no `montagem.json`; ou todas estão aceitas e falta a auditoria do conjunto de hoje em `montagem.conferencia.json`: `montar`. A mudança que não mexeu na forma nem no encaixe se confere pela medida, sem novo aceite da pessoa. O objeto cujos aceites são todos de antes de 2026-12-22 não tem a auditoria cobrada.
+11. A peça tem `montagem.json` e, na ordem de montagem, alguma instância não tem aceite vigente, ou o aceite dela é de outra receita, de outra vizinha ou de outro lugar no `montagem.json`; ou todas estão aceitas e falta a auditoria do conjunto de hoje em `montagem.conferencia.json`: `montar`. A auditoria só é cobrada quando algum aceite traz o campo `fontes`.
 12. O `PLANO` declara `destino` (formato e caminho do arquivo) e o `exportacao.json` ao lado da receita não registra a exportação desse destino a partir das fontes de hoje: `exportar`. O arquivo não é versionado, e por isso quem conta é o registro. Sem `destino`, a etapa é pulada.
 13. Nenhuma das anteriores: `fechada`. Uma decisão `muda` sobre a última rodada reabre a peça pela regra 10.
 
 A receita de hoje está declarada sem rodada quando o `sem-rodada.json` traz o hash dela e nenhuma rodada é dela; então as regras 8 a 10 não se aplicam. A mudança ou a pausa que a pessoa pede depois de declarar se grava na própria declaração e vale nas regras 9 e 10 como a decisão de uma rodada, sem comparar datas. A declaração de uma receita anterior não é irregular: a peça cai na regra 8.
 
-A mudança do `PLANO` depois do aceite não o invalida: a ficha manda perguntar de novo à pessoa. A receita que mudou só no texto volta a `criticar`, e a saída, se a pessoa quiser, é o `sem-rodada.json`.
+A mudança do `PLANO` depois do aceite não o invalida: a ficha manda perguntar de novo à pessoa. A receita que mudou só no texto, como a que ganha `destino`, volta a `criticar`, e `--conferir` a devolve ao lugar em que estava. A declarada sem rodada não tem julgamento com que comparar, e a pessoa declara de novo.
 
 Na pasta de peça feita de partes (`montagem.json` e `partes/`), o alinhamento e as referências se leem na raiz, e as regras 6 a 10 se aplicam a cada peça que a montagem cita, na ordem das `etapas` do `montagem.json`. O primeiro lugar que não for `fechada` é o lugar do objeto, com o foco naquela peça; só com todas fechadas a regra 11 se aplica. A peça que a montagem não cita fica de fora.
 
@@ -75,21 +81,19 @@ A etapa de rascunho do `fluxo:objeto` entra em `escolher-forma`: o esboço é um
 
 ## A ferramenta do lugar
 
-`npm run lugar -- <peça>` lê só arquivos e responde em uma linha com o lugar, o número da regra que casou, a parte em foco e o fato que falta, com `--json` para montar a ficha. Ela reaproveita as leituras de `tools/modelar/fluxo-do-objeto.mjs` e `tools/modelar/leitura-das-rodadas.mjs`. Um teste prova cada regra numa peça montada para ela e confere que toda peça do acervo recebe um lugar deste mapa.
+`npm run lugar -- <peça>` lê só arquivos e responde em uma linha com o lugar, o número da regra que casou, a parte em foco e o fato que falta; `--json` dá o mesmo em dados. Depois da linha vem a ficha do lugar, e o que ela cita sem trazer se pede por `npm run abrir -- <nome>`. Os comandos que gravam terminam com a linha do lugar seguinte. Um teste prova cada regra numa peça montada para ela e confere que toda peça do acervo recebe um lugar deste mapa.
 
-Depois da linha vem a ficha do lugar, quando já escrita. A de `alinhar` tem duas versões, a [inteira](etapas/alinhar.md) e a que [pede só o aceite](etapas/alinhar-aceite.md), da regra 3. O que só serve a [alguns objetos](alinhar-quando-serve.md), como o mecanismo, se pede pelo nome, e a seção do objeto de várias peças entra sozinha quando a pasta já as tem. O que a ficha cita sem trazer se pede por `npm run abrir -- <nome>`, inclusive o [exemplo de alinhamento](exemplo-de-alinhamento.md). A de `modelar-parte` muda com o papel: a do [modelador](etapas/modelar-parte.md) sai com `--papel=modelador` e termina com a folha de cada técnica da parte em foco, e a de [quem conduz](etapas/modelar-parte-conduzir.md) traz a mensagem do despacho. Quando a rodada cita várias partes, `--parte=<nome>` pede a ficha de cada uma antes de a receita mudar. Na peça de montagem, as duas trazem ainda as peças já construídas que se ligam a ela, com as portas, e a seção delas em [o encaixe entre peças](encaixe-entre-pecas.md). A mesma opção traz a ficha de `modelar-parte` com a peça já em `criticar`, enquanto a receita de hoje não tem rodada.
+A de `alinhar` tem duas versões, a [inteira](etapas/alinhar.md) e a que [pede só o aceite](etapas/alinhar-aceite.md), da regra 3. O que só serve a [alguns objetos](alinhar-quando-serve.md), como o mecanismo, se pede pelo nome, e assim também o [exemplo de alinhamento](exemplo-de-alinhamento.md); a seção do objeto de várias peças entra sozinha quando a pasta já as tem.
 
-A etapa `referencia` tem quatro fichas. A de [quem conduz](etapas/referencia-conduzir.md) diz em que ponto a imagem está e traz só o passo de agora, com a mensagem do despacho; a do desenhista é a do [contorno](etapas/referencia-contorno.md) ou a da [prancha](etapas/referencia-prancha.md), conforme o que falta desenhar; a do [crítico](etapas/referencia-critico.md) traz o alvo, o desenho e o roteiro dele, sem semente, nota nem o que mudou. O ponto sai de `tools/cerebro/referencia.mjs`: por desenhar, por criticar ou à espera da pessoa, no contorno de cada imagem em uso e depois na prancha. O defeito de forma visto na prancha volta ao contorno. O apoio que diz em `mede`, no `papeis.json`, as medidas que só ele mostra também passa pelo contorno, e o fechamento só vale para o desenho que foi julgado.
+A etapa `referencia` tem quatro fichas. A de [quem conduz](etapas/referencia-conduzir.md) traz só o passo de agora, com a mensagem do despacho; a do desenhista é a do [contorno](etapas/referencia-contorno.md) ou a da [prancha](etapas/referencia-prancha.md), conforme o que falta desenhar; a do [crítico](etapas/referencia-critico.md) traz o alvo, o desenho e o roteiro dele, sem semente, nota nem o que mudou. O passo sai de `tools/cerebro/referencia.mjs`: por desenhar, por criticar ou à espera da pessoa. O defeito de forma visto na prancha volta ao contorno.
 
-A ficha de [`escolher-forma`](etapas/escolher-forma.md) mostra as opções do `.esboco.json` em aberto, e `npm run escolha` grava nele a opção da pessoa.
+A ficha de [`escolher-forma`](etapas/escolher-forma.md) mostra as opções do `.esboco.json` em aberto.
 
-A ficha de [`criticar`](etapas/criticar.md) é de quem conduz. A do crítico é o `pedido.md` que `npm run vistas:critica` grava com o pacote: ele só lê arquivos, o pacote mora fora da pasta da peça, e o pedido já traz a forma prometida, os critérios e as imagens. O que a pessoa aceitou diferente da referência entra nele como forma combinada, declarada em `CRITICA` na receita, sem dizer que houve rodada. A partir da segunda rodada, as vistas isoladas são as das partes que mudaram ou têm defeito, mais até duas que ficaram iguais, sem dizer qual é qual. Fora a escolha dessas vistas e o número na pasta do pacote, o pedido é o mesmo com e sem as rodadas, e um teste o prova. A de [`decidir`](etapas/decidir.md) traz o caso, as saídas da parada e o comando que grava a resposta da pessoa, e a de [`absorver-ajuste`](etapas/absorver-ajuste.md), o arquivo do ajuste nos comandos. Os comandos que gravam a rodada, a decisão e a absorção terminam com a linha do lugar.
+A de `modelar-parte` muda com o papel: a do [modelador](etapas/modelar-parte.md) sai com `--papel=modelador` e termina com a folha de cada técnica da parte em foco, e a de [quem conduz](etapas/modelar-parte-conduzir.md) traz a mensagem do despacho. Quando a rodada cita várias partes, `--parte=<nome>` pede a ficha de cada uma antes de a receita mudar; a mesma opção a traz com a peça já em `criticar`, enquanto a receita de hoje não tem rodada. Na peça de montagem, as duas trazem as peças já construídas que se ligam a ela, com as portas, e a seção delas em [o encaixe entre peças](encaixe-entre-pecas.md).
 
-A ficha de [`montar`](etapas/montar.md) traz só o passo de agora: a peça a fixar, a peça que mudou depois do aceite, ou a auditoria. A peça ainda por modelar não chega a ela, porque as regras 7 a 10 vêm antes. A de [`exportar`](etapas/exportar.md) diz o destino declarado e o comando que o gera, `npm run exportar:destino`, e a de [`fechada`](etapas/fechada.md) diz que não há passo e quais são as portas. As bordas também têm ficha: [`situacao-irregular`](etapas/situacao-irregular.md), com o arquivo e o conserto do caso, e [`fora-do-mapa`](etapas/fora-do-mapa.md), que sai de `npm run lugar` sem nome. O que o lugar lê nelas está em `tools/cerebro/montar-e-exportar.mjs`.
+A ficha de [`criticar`](etapas/criticar.md) é de quem conduz. A do crítico é o `pedido.md` que `npm run vistas:critica` grava com o pacote, fora da pasta da peça, com a forma prometida, os critérios e as imagens. O que a pessoa aceitou diferente da referência entra nele como forma combinada, declarada em `CRITICA` na receita, sem dizer que houve rodada. A partir da segunda rodada, as vistas isoladas são as das partes que mudaram ou têm defeito, mais até duas que ficaram iguais, sem dizer qual é qual. Fora a escolha dessas vistas e o número na pasta do pacote, o pedido é o mesmo com e sem as rodadas, e um teste o prova.
 
-As folhas moram em `tecnicas/`, uma por técnica, e toda técnica da lista tem a sua: [`revolucao`](tecnicas/revolucao.md), [`intersecao-pelas-vistas`](tecnicas/intersecao-pelas-vistas.md), [`acabamento`](tecnicas/acabamento.md), [`primitivas`](tecnicas/primitivas.md), [`extrusao`](tecnicas/extrusao.md), [`arranjo`](tecnicas/arranjo.md), [`embutido-rente`](tecnicas/embutido-rente.md), [`perfil-varrido`](tecnicas/perfil-varrido.md), [`subdivisao`](tecnicas/subdivisao.md), [`chapa-de-lataria`](tecnicas/chapa-de-lataria.md) e [`familia`](tecnicas/familia.md). Um teste cobra a folha de cada técnica, executa o trecho dela e cobra que ele feche a malha.
-
-A lista de técnicas que o `PLANO` aceita mora em `src/autoria/tecnicas-de-parte.js`, e o mesmo teste a confere contra a tabela acima.
+A de [`decidir`](etapas/decidir.md) traz o caso e as saídas da parada; a de [`absorver-ajuste`](etapas/absorver-ajuste.md), o ajuste; a de [`montar`](etapas/montar.md), só o passo de agora, que é a peça a fixar, a peça que mudou depois do aceite ou a auditoria; a de [`exportar`](etapas/exportar.md), o destino declarado e o comando que o gera; e a de [`fechada`](etapas/fechada.md), as portas que a pessoa pode abrir. As bordas também têm ficha: [`situacao-irregular`](etapas/situacao-irregular.md), com o arquivo e o conserto do caso, e [`fora-do-mapa`](etapas/fora-do-mapa.md), que sai de `npm run lugar` sem nome.
 
 ## A reflexão deste nó
 

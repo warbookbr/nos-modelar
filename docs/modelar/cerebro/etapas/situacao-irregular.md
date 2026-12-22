@@ -28,7 +28,7 @@ Pergunte à pessoa se o arquivo é só desta peça. Se for, tire `oQue: 'objeto'
 
 ### Passo: arquivo que não se lê
 
-O texto não é JSON, por vírgula, aspa ou marca de conflito do git. Compare com `git log -p -- <arquivo>` e refaça só o trecho quebrado. Se há dois lados de um conflito, ou se o arquivo nunca foi versionado, pergunte à pessoa qual vale. Não reescreva decisão dela de memória.
+O texto não é JSON, por vírgula, aspa ou marca de conflito do git. O `conferencia.json`, o `montagem.conferencia.json` e o `exportacao.json` se apagam; um comando refaz. Nos outros, compare com `git log -p -- <arquivo>` e refaça só o trecho quebrado. Se há dois lados de um conflito, ou se o arquivo nunca foi versionado, pergunte à pessoa qual vale. Não reescreva decisão dela de memória.
 
 ## O que se pode gravar
 

@@ -98,7 +98,7 @@ import { especificadoresLocais } from '../bancadas/impressao-das-fontes.mjs';
 import { palavras } from './leitura-por-regioes.mjs';
 import { lascasDaReceita } from './lasca.mjs';
 import { conferirPromessasMedidas } from './promessa-medida.mjs';
-import { ARQUIVO_DAS_DECISOES, FORMATO_DAS_DECISOES, PASTA_RODADAS, REPO, SEM_PREFIXO, VERSAO_DAS_DECISOES, comandoDaDecisao, conferirDecisoes, defeitoDoEfeito, efeitoTexto, exigirNome, recorte, lerDecisoesDaPessoa, lerRodadas, pastaDeRodadas } from './leitura-das-rodadas.mjs';
+import { ARQUIVO_DAS_DECISOES, FORMATO_DAS_DECISOES, PASTA_RODADAS, REPO, SEM_PREFIXO, VERSAO_DAS_DECISOES, comandoDaDecisao, conferirDecisoes, defeitoDoEfeito, efeitoTexto, exigirNome, recorte, ARQUIVO_DA_CONFERENCIA, receitaConferida, lerDecisoesDaPessoa, lerRodadas, pastaDeRodadas } from './leitura-das-rodadas.mjs';
 
 export { ARQUIVO_DAS_DECISOES, FORMATO_DAS_DECISOES, PASTA_RODADAS, VERSAO_DAS_DECISOES, lerDecisoesDaPessoa, lerRodadas, pastaDeRodadas };
 
@@ -163,7 +163,7 @@ export function estaIgualNoGit(arquivo) {
 
 export function gravarRodada(
   peca,
-  { veredito = null, medidas, partes, atrito = [], notaDePassagem, superficie, facesFinas, pontos, impressaoDasPartes },
+  { veredito = null, medidas, partes, atrito = [], notaDePassagem, superficie, facesFinas, pontos, impressaoDasPartes, impressaoDaForma: forma },
   { pasta = pastaDeRodadas(peca), receitaTexto = textoDaReceita(peca), fontes, agora = () => new Date().toISOString(), recuperavel = estaIgualNoGit } = {},
 ) {
   exigirNome(peca);
@@ -194,6 +194,8 @@ export function gravarRodada(
     /* a impressão das partes que o crítico julgou (a do `pacote.json`, conferida contra a receita medida): o pacote da rodada seguinte
        compara com ela, e não com a cópia da receita executada de novo, que importa os módulos de hoje */
     ...(impressaoDasPartes ? { impressaoDasPartes } : {}),
+    /* a impressão de tudo o que o crítico julga: `--conferir` a compara com a da receita que mudou só no texto, também na dividida em módulos */
+    ...(forma ? { impressaoDaForma: forma } : {}),
   };
   mkdirSync(pasta, { recursive: true });
   const arquivo = join(pasta, `rodada-${String(rodada.numero).padStart(2, '0')}.json`);
@@ -409,6 +411,9 @@ export const AJUDA = `rodada-de-modelagem: o registro do laço de modelagem de u
   node tools/modelar/rodada-de-modelagem.mjs <peça> --limite <n|sem> --por ${FORMATO_DE_QUEM} --motivo "<por quê>"
       grava em rodadas/limite.json que a pessoa manda o laço seguir até a rodada <n>, ou sem limite; na peça parada sem convergência, a
       conta recomeça na próxima rodada, e ${LIMITE_DE_RODADAS} mantém o limite de sempre
+  node tools/modelar/rodada-de-modelagem.mjs <peça> --conferir
+      mede a receita que mudou depois da última rodada; se ela dá ao crítico a mesma malha e o mesmo pedido, grava em
+      rodadas/${ARQUIVO_DA_CONFERENCIA} que a rodada, com a decisão da pessoa sobre ela, vale para a receita de hoje
   node tools/modelar/rodada-de-modelagem.mjs <peça> --perguntas
       as perguntas de forma do pedido do crítico
   node tools/modelar/rodada-de-modelagem.mjs <peça> --pedidos [<arquivo.json>] [--json]
@@ -698,6 +703,18 @@ export async function impressaoDaForma(caminho, { copiaDeRodada = false } = {}) 
   return `sha256:${hash.digest('hex')}`;
 }
 
+/**
+ * A receita de agora dá ao crítico o mesmo que a rodada `ultima` lhe deu? Compara com a impressão que a rodada gravou ou, na rodada de antes dela, com
+ * a cópia da receita. A cópia da receita dividida em módulos importa os de hoje e se diria igual sempre: sem a impressão gravada, a resposta é não.
+ */
+async function mesmaFormaQueARodada(caminho, ultima, pasta) {
+  if (!caminho) return false;
+  const copia = copiaDaReceita(pasta, ultima.numero);
+  if (!ultima.impressaoDaForma && (!existsSync(copia) || impressaoDasFontes(caminho).composta)) return false;
+  const [atual, julgada] = await Promise.all([impressaoDaForma(caminho), ultima.impressaoDaForma ?? impressaoDaForma(copia, { copiaDeRodada: true })]);
+  return atual !== null && atual === julgada;
+}
+
 const curto = (sha256) => sha256.replace(/^sha256:/, '').slice(0, 8);
 
 /** As linhas de aviso da medição no resumo do laço (a dispensa de `PLANO.lataria`, com o motivo), uma por aviso. */
@@ -734,15 +751,12 @@ export async function acaoDaPeca(peca, {
     medicao = { ...medicao, avisos: [...(medicao.avisos ?? []), `${avisoDosPontos(dosPontos)} O registro desta rodada vai pedir --motivo-dos-pontos ${FORMATO_DE_QUEM}.`] };
   }
   let mesmaFormaDaRodada;
-  if (medicao.passou && medicao.caminho && ultima?.receita?.sha256 && ultima.receita.sha256 !== medicao.sha256
-    && existsSync(copiaDaReceita(pasta, ultima.numero))) {
-    const [atual, julgada] = await Promise.all([impressaoDaForma(medicao.caminho), impressaoDaForma(copiaDaReceita(pasta, ultima.numero), { copiaDeRodada: true })]);
-    if (atual !== null && atual === julgada) mesmaFormaDaRodada = ultima.numero;
-  }
-  let decisao = comOPedido(acaoDaReceita(rodadas, { sha256: medicao.sha256, medicao, mesmaFormaDaRodada }, { limite, convergenciaDesde, por }));
+  if (medicao.passou && ultima?.receita?.sha256 && (ultima.receita.sha256 !== medicao.sha256 || (ultima.receita.fontes && medicao.fontes && ultima.receita.fontes !== medicao.fontes))
+    && await mesmaFormaQueARodada(medicao.caminho, ultima, pasta)) mesmaFormaDaRodada = ultima.numero;
+  let decisao = comOPedido(acaoDaReceita(rodadas, { sha256: medicao.sha256, fontes: medicao.fontes, medicao, mesmaFormaDaRodada }, { limite, convergenciaDesde, por }));
   /* o julgamento da rodada vale: do texto só mudou o que a malha e o pedido do crítico (objeto, partes, critérios, referências) não leem */
   if (mesmaFormaDaRodada && decisao.motivo.includes('mas produz a mesma malha')) {
-    decisao = { ...decisao, motivo: `${decisao.motivo} Só o texto mudou, e nada do que o crítico lê; o julgamento da rodada ${mesmaFormaDaRodada} vale.` };
+    decisao = { ...decisao, motivo: `${decisao.motivo} Só o texto mudou, e nada do que o crítico lê; o julgamento da rodada ${mesmaFormaDaRodada} vale, e \`--conferir\` grava isso.` };
   }
   /* a peça de lataria só fecha com a luz rasante e a curvatura da lataria no pacote que o crítico julgou, e a de emenda sombreada com a luz rasante */
   if (decisao.acao === 'parar-fechou' && luzDaMedicao(medicao) && !ultima?.superficie) {
@@ -880,7 +894,8 @@ export async function registrarMedida(peca, entrada, { medir = () => medirReceit
   /* `medidas`, `superficie` e `pontos` são da ferramenta, e o que a entrada declara deles sai */
   const { medidas: _declaradas, superficie: _declarada, pontos: _dosPontos, ...resto } = entrada;
   void _declaradas; void _declarada; void _dosPontos;
-  const gravada = gravarRodada(peca, { ...resto, superficie, impressaoDasPartes, facesFinas: medicao.facesFinas, pontos, medidas: { passou: medicao.passou, relatorio: medicao.relatorio, ...(medicao.faces !== undefined ? { faces: medicao.faces, segundos: medicao.segundos, ...(medicao.cachePorPasso ? { cachePorPasso: medicao.cachePorPasso } : {}) } : {}) } }, { ...opcoes, receitaTexto: medicao.texto, fontes: medicao.fontes });
+  const forma = medicao.passou && medicao.caminho ? await impressaoDaForma(medicao.caminho) : null;
+  const gravada = gravarRodada(peca, { ...resto, superficie, impressaoDasPartes, impressaoDaForma: forma, facesFinas: medicao.facesFinas, pontos, medidas: { passou: medicao.passou, relatorio: medicao.relatorio, ...(medicao.faces !== undefined ? { faces: medicao.faces, segundos: medicao.segundos, ...(medicao.cachePorPasso ? { cachePorPasso: medicao.cachePorPasso } : {}) } : {}) } }, { ...opcoes, receitaTexto: medicao.texto, fontes: medicao.fontes });
   return { ...gravada, medicao };
 }
 
@@ -1063,7 +1078,7 @@ export function entradaDosArquivos({ modelador, critico = null, atrito = [], pec
 }
 
 const OPCOES_COM_VALOR = ['--registrar', '--modelador', '--critico', '--atrito', '--pacote', '--motivo-dos-pontos', '--decisao-da-pessoa', '--rodada', '--efeito', '--partes', '--sem-rodada', '--motivo', '--limite', '--por'];
-const OPCOES_SEM_VALOR = ['--acao', '--substituir', '--ajuda', '--help'];
+const OPCOES_SEM_VALOR = ['--acao', '--conferir', '--substituir', '--ajuda', '--help'];
 const VALOR_ESPERADO = {
   '--modelador': 'o arquivo com a resposta do modelador',
   '--critico': 'o arquivo com a resposta do crítico',
@@ -1164,8 +1179,32 @@ export async function lugarSeguinte(peca) {
 const rodadaDeHoje = (pasta, peca, receita, fontes) => {
   const ultima = lerRodadas(peca, { pasta }).at(-1);
   const dela = ultima?.receita?.fontes ?? ultima?.receita?.sha256;
-  return dela && [fontes, impressao(readFileSync(receita, 'utf8'))].includes(dela) ? ultima : null;
+  return dela && ([fontes, impressao(readFileSync(receita, 'utf8'))].includes(dela) || receitaConferida(pasta, ultima, fontes)) ? ultima : null;
 };
+
+/** Grava em `rodadas/conferencia.json` que a última rodada vale para a receita de hoje, que mudou sem mudar a malha nem o que o crítico lê. A pessoa não
+ *  responde de novo, porque nada do que ela viu mudou. Recusa o resto, dizendo o caminho. Devolve `{ arquivo, rodada }`. */
+export async function gravarConferencia(peca, { pasta = pastaDeRodadas(peca), receita = resolverCaminhoReceita(peca), medir = () => medirReceita(peca), agora = new Date().toISOString() } = {}) {
+  const { sha256 } = impressaoDasFontes(receita);
+  const rodadas = lerRodadas(peca, { pasta });
+  const ultima = rodadas.at(-1);
+  const recusar = (porque) => { throw new Error(`${porque} Nada foi gravado.`); };
+  if (!ultima) recusar(`'${peca}' não tem rodada com que comparar a receita de hoje.`);
+  if (rodadaDeHoje(pasta, peca, receita, sha256)) recusar(`a rodada ${ultima.numero} já vale para a receita de hoje.`);
+  if (await declaradaSemRodada(peca, pasta, receita)) recusar('a pessoa já declarou a receita de hoje sem rodada.');
+  if (!ultima.medidas.passou) recusar(`a rodada ${ultima.numero} reprovou na medida, e não há julgamento a aproveitar: registre outra rodada.`);
+  const medicao = await medir();
+  if (!medicao.passou) recusar(`a medida da receita de hoje reprovou: ${medicao.relatorio}.`);
+  const { mudancas } = mudancaDosPontos(rodadas, medicao);
+  if (mudancas.length) recusar(`o esperado de ponto de PONTOS mudou (${mudancas.map(formatarMudancaDeEsperado).join('; ')}): registre outra rodada.`);
+  if (!await mesmaFormaQueARodada(receita, ultima, pasta)) {
+    recusar(!ultima.impressaoDaForma && impressaoDasFontes(receita).composta ? `a rodada ${ultima.numero} não gravou a impressão da forma, e na receita dividida em módulos não há com que comparar: gere o pacote e registre outra rodada.`
+      : `a malha ou o que o crítico lê mudou desde a rodada ${ultima.numero}: gere o pacote e registre outra rodada.`);
+  }
+  const arquivo = join(pasta, ARQUIVO_DA_CONFERENCIA);
+  gravarPorTroca(arquivo, `${JSON.stringify({ rodada: ultima.numero, receita: sha256, conferidaEm: agora }, null, 2)}\n`);
+  return { arquivo, rodada: ultima.numero };
+}
 const recusarQuemNaoEPessoa = (texto) => {
   const quem = String(texto).split(',')[0];
   if (defeitoDoTextoDeQuem(String(texto).trim()) === null && !nomeiaPessoa(quem)) throw new Error(`'${quem.trim()}' não nomeia quem decidiu (é papel de agente, modelo ou "a pessoa" sem nome); esperado o nome da pessoa, em ${FORMATO_DE_QUEM}. Nada foi gravado.`);
@@ -1190,9 +1229,9 @@ export async function gravarDecisaoNaDeclaracao(peca, { decisao, efeito, partes,
   return arquivo;
 }
 
-const declaradaSemRodada = async (peca, pasta) => {
-  let receita;
-  try { receita = resolverCaminhoReceita(peca); } catch { return false; }
+const declaradaSemRodada = async (peca, pasta, daPeca = null) => {
+  let receita = daPeca;
+  try { receita ??= resolverCaminhoReceita(peca); } catch { return false; }
   const { sha256 } = impressaoDasFontes(receita);
   return Boolean((await import('./fluxo-do-objeto.mjs')).lerDeclaracaoSemRodada(pasta, sha256)?.valida) && !rodadaDeHoje(pasta, peca, receita, sha256);
 };
@@ -1247,6 +1286,10 @@ async function comoCLI(argv, { env = process.env } = {}) {
     if (outras.length || [opcoes.limite, opcoes.por, opcoes.motivo].includes(undefined)) return { codigo: 1, texto: `esperados --limite <n|sem>, --por ${FORMATO_DE_QUEM} e --motivo "<por quê>" juntos e sozinhos${outras.length ? `; recebido também ${outras.map((k) => `--${k}`).join(', ')}` : ''}.` };
     const { arquivo, dado } = gravarLimite(peca, { limite: opcoes.limite, por: opcoes.por, motivo: opcoes.motivo }, { pasta });
     return { codigo: 0, texto: `${aviso}ordem da pessoa gravada em ${arquivo.replace(`${REPO}/`, '')}: ${JSON.stringify(dado)}${aviso ? '' : await lugarSeguinte(peca)}` };
+  }
+  if (opcoes.conferir) {
+    const { arquivo, rodada } = await gravarConferencia(peca, { pasta });
+    return { codigo: 0, texto: `${aviso}a receita mudou e a forma não: a rodada ${rodada} vale para ela, gravado em ${arquivo.replace(`${REPO}/`, '')}${aviso ? '' : await lugarSeguinte(peca)}` };
   }
   if (opcoes['sem-rodada'] !== undefined || opcoes.motivo !== undefined) {
     const outras = Object.keys(opcoes).filter((k) => !['sem-rodada', 'motivo'].includes(k) && (k !== 'atrito' || opcoes.atrito.length > 0));

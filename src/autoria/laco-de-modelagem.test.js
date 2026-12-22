@@ -36,6 +36,13 @@ describe('laço de modelagem', () => {
     expect(proximaAcao([]).acao).toBe('modelar');
   });
 
+  it('a receita dividida em módulos muda sem o texto do receita.js mudar, e a ação pede novo julgamento', () => {
+    const [texto, antes, depois] = ['a', 'b', 'c'].map((l) => `sha256:${l.repeat(64)}`);
+    const fechada = [{ ...rodada(1, { quantos: 0, nota: 9 }), receita: { sha256: texto, fontes: antes } }];
+    const hoje = (fontes) => acaoDaReceita(fechada, { sha256: texto, fontes, medicao: { passou: true, relatorio: 'ok' } }).acao;
+    expect([hoje(antes), hoje(depois)]).toEqual(['parar-fechou', 'revisar']);
+  });
+
   it('medida reprovada volta a modelar SEM gastar revisão', () => {
     const decisao = proximaAcao([rodada(1, { passou: false })]);
     expect(decisao.acao).toBe('modelar');

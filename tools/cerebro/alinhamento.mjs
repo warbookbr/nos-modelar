@@ -10,6 +10,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { IDS_DECLARAVEIS } from '../../src/autoria/categorias-de-objeto.js';
 import { lerAceites } from '../modelar/aceites-e-envio.mjs';
 import { lerArgumentos } from '../modelar/argumentos.mjs';
 import { defeitoDoPor, FORMATO_DE_QUEM } from '../modelar/quem-decidiu.mjs';
@@ -47,6 +48,8 @@ export async function gravarAceite(peca, { tipo, por, agora, raiz = REPO }) {
   if (fatos.alinhamento?.aceite) throw new Error(`o alinhamento de ${peca} já tem aceite gravado: ${fatos.alinhamento.aceite.texto}`);
   const incompleto = REGRAS[1](fatos);
   if (incompleto) throw new Error(`antes do aceite falta ${incompleto.falta}. A pessoa só aceita o que está escrito; npm run lugar -- ${peca} traz a ficha.`);
+  /* sem a categoria a janela Abrir não acha o objeto, e o teste do acervo só a cobra no envio */
+  if (fatos.montagem && !IDS_DECLARAVEIS.includes(fatos.montagem.categoria)) throw new Error(`antes do aceite falta "categoria" no montagem.json, com um de: ${IDS_DECLARAVEIS.join(', ')}.`);
   const [, quem, data, palavras] = /^\s*([^,]+),\s*(\d{4}-\d{2}-\d{2})\s*:\s*(.*?)\s*$/.exec(por);
   const semAspas = /^(["'])(.*)\1$/.exec(palavras)?.[2] ?? palavras;
   const linha = `- ${tipo === 'aceite' ? 'alinhamento: aceito pela' : 'delegação: pela'} pessoa em ${data}, "${semAspas}" (por: ${quem.trim()})`;

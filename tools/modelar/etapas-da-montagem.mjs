@@ -679,6 +679,8 @@ export async function comoCLI(argv) {
     return { linhas, proxima: leitura.proxima };
   };
   const reaberta = valor('--reabrir');
+  /* o aceite e a reabertura são da pessoa: o nome de um agente é recusado como nas outras declarações dela */
+  if (reaberta || valor('--fixar')) { const defeito = defeitoDoPor(valor('--por'), { agora: new Date().toISOString() }); if (defeito) throw new Error(`--por: ${defeito}. Nada foi gravado.`); }
   if (reaberta) {
     const registro = await reabrir(caminho, reaberta, valor('--por'));
     gravarRegistro(caminho, registro);

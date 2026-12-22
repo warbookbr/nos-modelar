@@ -19,7 +19,8 @@ import { acaoSemMedir } from './fluxo-do-objeto.mjs';
 import { conferirPontos, esperadosDosPontos, mudancasDosEsperados, textoDosPontos } from './conferir-pontos.mjs';
 import { executarReceita } from '../../src/autoria/executar-receita.js';
 import { conferirUmaPeca } from './guardas/guarda-referencial.mjs';
-import { AJUDA, ARQUIVO_DAS_DECISOES, COPIAS_COM_DECISAO_NA_PASTA, conferirPacoteDoVeredito, copiasQueFicam, estaIgualNoGit, fraseDaCopia, VARIAVEL_DA_PASTA_DE_TESTE, VERSAO_DAS_DECISOES, gravarDecisaoDaPessoa, lerDecisoesDaPessoa, nomeDaPastaDoPacote, numeroDaProximaRodada, pastaDoPacoteDaRodada, CAMPOS_OPCIONAIS_LIDOS_PELO_CRITICO, CAMPOS_OPCIONAIS_NAO_LIDOS_PELO_CRITICO, planoQueOCriticoLe, acaoDaPeca, ajustarImportsDaCopia, blocoDaPeca, contradicoesEntreRodadas, entradaDosArquivos, normalizarRelatoDoModelador, resumoDoLaco, gravarRodada, impressaoDaForma, lerArgumentos, lerRodadas, medirReceita, mudancaDosPontos, pastaDeRodadas, pontosDaMedicao, registrarMedida, convergenciaDaPeca, decisaoSobreAsParadas, limiteDaPeca, textoFinalDoAssistente, ultimoBlocoJson } from './rodada-de-modelagem.mjs';
+import { AJUDA, gravarConferencia, impressaoDasFontes, ARQUIVO_DAS_DECISOES, COPIAS_COM_DECISAO_NA_PASTA, conferirPacoteDoVeredito, copiasQueFicam, estaIgualNoGit, fraseDaCopia, VARIAVEL_DA_PASTA_DE_TESTE, VERSAO_DAS_DECISOES, gravarDecisaoDaPessoa, lerDecisoesDaPessoa, nomeDaPastaDoPacote, numeroDaProximaRodada, pastaDoPacoteDaRodada, CAMPOS_OPCIONAIS_LIDOS_PELO_CRITICO, CAMPOS_OPCIONAIS_NAO_LIDOS_PELO_CRITICO, planoQueOCriticoLe, acaoDaPeca, ajustarImportsDaCopia, blocoDaPeca, contradicoesEntreRodadas, entradaDosArquivos, normalizarRelatoDoModelador, resumoDoLaco, gravarRodada, impressaoDaForma, lerArgumentos, lerRodadas, medirReceita, mudancaDosPontos, pastaDeRodadas, pontosDaMedicao, registrarMedida, convergenciaDaPeca, decisaoSobreAsParadas, limiteDaPeca, textoFinalDoAssistente, ultimoBlocoJson } from './rodada-de-modelagem.mjs';
+import { receitaConferida } from './leitura-das-rodadas.mjs';
 import { CAMPOS_OPCIONAIS_DO_PLANO } from '../../src/autoria/plano-de-modelagem.js';
 import { normalizarVeredito } from '../../src/autoria/veredito-de-forma.js';
 import { conferirAcervo, pecasDoAcervo } from './guardas/guarda-acervo.mjs';
@@ -590,7 +591,7 @@ describe('a medição da receita atual trava o laço', () => {
     expect(rodada.medidas).toMatchObject({ passou: true, relatorio: 'descrever (veredito), guarda:acervo, guarda:referencial: ok' });
     const igual = await acaoDaPeca(PECA, { rodadas: ler(PECA), medir: medirFixture('ok') });
     expect(igual.acao).toBe('parar-fechou');
-    const nova = await acaoDaPeca(PECA, { rodadas: ler(PECA), medir: medirFixture('g01-ok') });
+    const nova = await acaoDaPeca(PECA, { rodadas: ler(PECA), medir: medirFixture('sapata-deslocada') });
     expect(nova.acao).toBe('revisar');
     expect(nova.motivo).toContain('a receita mudou depois da rodada 1');
   });
@@ -1118,6 +1119,59 @@ describe('a ação mantém o julgamento quando só o texto da receita mudou', ()
   });
 });
 
+/* A MUDANÇA SÓ DE TEXTO NA PEÇA. Declarar `destino` numa peça fechada a mandava de volta a `criticar`, e a saída era a pessoa declarar de novo. */
+describe('--conferir: a última rodada vale para a receita que mudou sem mexer na forma', () => {
+  const SUPORTE = resolve('tools/fixtures/refina-forma-global/suporte.js');
+  const texto = (corpo = '') => `import { receitaDoSuporte } from '${SUPORTE}';\nconst r = receitaDoSuporte();\n${corpo}\nexport default r;\n`;
+  const DESTINO = "r.PLANO.destino = { formato: 'step', caminho: 'exportacoes/a.step' };";
+  const PASSA = { passou: true, relatorio: 'ok', avisos: [], pontosEsperados: [] };
+  function julgada(nome, { passou = true, corpo = '' } = {}) {
+    const pasta = join(area, nome, 'rodadas');
+    mkdirSync(pasta, { recursive: true });
+    const receita = join(area, nome, 'receita.js');
+    writeFileSync(receita, texto(corpo));
+    gravarRodada(nome, { partes: CONFERIDAS, medidas: { passou, relatorio: 'ok' }, ...(passou ? { veredito: veredito(0, 9) } : {}) }, { pasta, receitaTexto: texto(corpo), fontes: impressaoDasFontes(receita).sha256 });
+    const conferir = (medicao = PASSA) => gravarConferencia(nome, { pasta, receita, medir: async () => medicao, agora: '2026-12-22T00:00:00.000Z' });
+    const vale = () => receitaConferida(pasta, lerRodadas(nome, { pasta }).at(-1), impressaoDasFontes(receita).sha256);
+    return { pasta, receita, conferir, vale, muda: (c) => writeFileSync(receita, texto(c)) };
+  }
+
+  it('o destino e o comentário se conferem, e a mudança seguinte não herda a conferência', async () => {
+    const p = julgada('conferida');
+    await expect(p.conferir()).rejects.toThrow('a rodada 1 já vale para a receita de hoje');
+    p.muda(DESTINO);
+    expect(p.vale()).toBe(false);
+    await p.conferir();
+    expect(p.vale()).toBe(true);
+    p.muda(`${DESTINO} // outro texto`);
+    expect(p.vale()).toBe(false);
+    await p.conferir();
+    expect(p.vale()).toBe(true);
+  });
+
+  it('recusa a malha ou o critério que mudou, a medida que reprova, e a peça sem julgamento; nada é gravado', async () => {
+    const p = julgada('recusada');
+    for (const corpo of ["r.PLANO.criteriosDeReprovacao.push('a coluna fora do centro da sapata por mais de 2 mm');", "r.PLANO.objeto += ', com o furo de fixação no meio';"]) {
+      p.muda(corpo);
+      await expect(p.conferir(), corpo).rejects.toThrow('a malha ou o que o crítico lê mudou desde a rodada 1');
+    }
+    p.muda(DESTINO);
+    await expect(p.conferir({ ...PASSA, passou: false, relatorio: 'parte fora' })).rejects.toThrow('reprovou: parte fora');
+    expect(existsSync(join(p.pasta, 'conferencia.json'))).toBe(false);
+    const reprovada = julgada('reprovada', { passou: false });
+    reprovada.muda(DESTINO);
+    await expect(reprovada.conferir()).rejects.toThrow('a rodada 1 reprovou na medida');
+    await expect(gravarConferencia('sem-rodada', { pasta: join(area, 'nenhuma'), receita: p.receita, medir: async () => PASSA })).rejects.toThrow('não tem rodada com que comparar');
+  });
+
+  it('o arquivo que não se lê não vale em silêncio: o erro diz qual é', () => {
+    const p = julgada('ilegivel');
+    writeFileSync(join(p.pasta, 'conferencia.json'), '{ "rodada": ');
+    p.muda(DESTINO);
+    expect(() => p.vale()).toThrow('conferencia.json');
+  });
+});
+
 describe('o PLANO que o crítico lê', () => {
   const PLANO = {
     objeto: 'copo baixo de vidro liso de noventa milímetros de altura',
@@ -1510,7 +1564,7 @@ describe('a decisão da pessoa, num arquivo ao lado das rodadas', () => {
     expect(lerArgumentos([PECA, '--registrar', '--atrito', 'um', '--atrito=dois']).opcoes.atrito).toEqual(['um', 'dois']);
     /* a opção que a ferramenta não conhece, com a lista das aceitas */
     for (const estranha of ['--substitui', '--decisao', '--rodada-da-pessoa=2', '--sem-cache']) {
-      expect(mensagemDe(() => lerArgumentos([PECA, '--acao', estranha])), estranha).toBe(`opção desconhecida recebida: ${estranha}; esperado uma destas: --acao, --substituir, --ajuda, --help, --registrar, --modelador, --critico, --atrito, --pacote, --motivo-dos-pontos, --decisao-da-pessoa, --rodada, --efeito, --partes, --sem-rodada, --motivo, --limite, --por (--perguntas e --pedidos são outros modos, com as opções deles). `
+      expect(mensagemDe(() => lerArgumentos([PECA, '--acao', estranha])), estranha).toBe(`opção desconhecida recebida: ${estranha}; esperado uma destas: --acao, --conferir, --substituir, --ajuda, --help, --registrar, --modelador, --critico, --atrito, --pacote, --motivo-dos-pontos, --decisao-da-pessoa, --rodada, --efeito, --partes, --sem-rodada, --motivo, --limite, --por (--perguntas e --pedidos são outros modos, com as opções deles). `
         + 'O uso de cada uma sai com `node tools/modelar/rodada-de-modelagem.mjs --ajuda`.');
     }
     const ajuda = roda('--ajuda');

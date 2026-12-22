@@ -32,7 +32,7 @@ volta na frente de todas. O estado e a próxima etapa saem de:
 
 ```bash
 npm run etapas -- <montagem.json>
-npm run etapas -- <montagem.json> --fixar <instância> --por <quem aceitou>
+npm run etapas -- <montagem.json> --fixar <instância> --por "<quem, data: palavras>"
 ```
 
 O segundo comando recusa fixar fora de ordem, sem o crítico ter fechado a peça

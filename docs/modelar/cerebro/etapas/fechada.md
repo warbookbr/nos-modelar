@@ -17,7 +17,7 @@ O que a pessoa disser abre uma destas portas:
 - Pede mudança na forma: grave o pedido com as palavras dela, e a peça volta a `modelar-parte`. `--partes=a,b` diz em quais partes.
 - Ajusta à mão na bancada e manda o `ajuste-*.json`: guarde-o com `npm run absorver -- <arquivo> --receita=<peça> --guardar`, e a peça passa a `absorver-ajuste`.
 - Quer um objeto novo: `npm run lugar -- <nome-novo> --nova`.
-- Quer o arquivo da peça, sem o `PLANO` o declarar: `npm run abrir -- exportacao`. Nada muda no lugar.
+- Quer o arquivo da peça uma vez: `npm run abrir -- exportacao`. Nada muda no lugar. Para sair sempre, declare `destino` no `PLANO`, como em `npm run abrir -- alinhar`: a peça passa por `criticar`, só para conferir, e vai a `exportar`.
 
 ## As ferramentas daqui
 

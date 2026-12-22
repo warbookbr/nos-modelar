@@ -4,7 +4,7 @@ Cada seção vem pela porta, `npm run abrir -- <nome>`. A do objeto de várias p
 
 ## O objeto de várias peças
 
-`npm run receita:esqueleto` com `--pecas` cria a receita de cada peça em `partes/<peça>/receita.js`, o `montagem.json` com a ordem de montagem e o `ALINHAMENTO.md`, que fica na raiz com as referências. Cada peça tem o seu `PLANO` e cita a referência como `../../referencias/alvo.md`. A seção `## Partes` leva a lista numerada na ordem de montagem. O que liga uma peça a outra vai em `## Juntas`, porque `contatos` e `separados` são de dentro de uma receita.
+`npm run receita:esqueleto` com `--pecas` cria a receita de cada peça em `partes/<peça>/receita.js`, o `montagem.json` com a ordem de montagem e o `ALINHAMENTO.md`, que fica na raiz com as referências. Escreva no `montagem.json` a `categoria` do objeto: `veiculos`, `moveis`, `robotica`, `eletronica` ou `utensilios`. Cada peça tem o seu `PLANO` e cita a referência como `../../referencias/alvo.md`. A seção `## Partes` leva a lista numerada na ordem de montagem. O que liga uma peça a outra vai em `## Juntas`, porque `contatos` e `separados` são de dentro de uma receita.
 
 ## O mecanismo
 
