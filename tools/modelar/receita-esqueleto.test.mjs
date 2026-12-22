@@ -7,7 +7,7 @@ import { pathToFileURL } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { normalizarPlanoDeModelagem } from '../../src/autoria/plano-de-modelagem.js';
 import { lerMontagemPersistida } from '../../src/autoria/ler-montagem-persistida.js';
-import { lerAlinhamento, partesDoAlinhamento } from './fluxo-do-objeto.mjs';
+import { lerAlinhamento, partesDoAlinhamento, pecasDoObjeto } from './fluxo-do-objeto.mjs';
 import { executar } from './receita-esqueleto.mjs';
 
 let raiz;
@@ -29,6 +29,10 @@ describe('receita:esqueleto', () => {
     expect(modulo.gerarPassos(modulo.TABELA)).toEqual([]);
     expect(modulo.derivar(modulo.TABELA)).toEqual({});
     expect(() => normalizarPlanoDeModelagem(modulo.PLANO)).toThrow(/PLANO/);
+    /* o alinhamento nasce ao lado, incompleto, e o fluxo segue lendo uma peça só */
+    const pasta = join(raiz, 'procedural/pecas/pedal');
+    expect(lerAlinhamento(pasta)).toMatchObject({ feito: false, aceite: null, falta: [expect.stringContaining('tabela de medidas')] });
+    expect(pecasDoObjeto(pasta).map((p) => p.ref)).toEqual(['pedal']);
   });
 
   it('--objeto, --escala e --partes adiantam o dito, e o plano segue recusado enquanto forma, técnica e critérios faltam', async () => {
@@ -39,13 +43,15 @@ describe('receita:esqueleto', () => {
     expect(PLANO.escala).toEqual({ medida: 'comprimento total', milimetros: 100 });
     expect(PLANO.partes.map((p) => p.nome)).toEqual(['corpo', 'eixoDoPedal']);
     expect(() => normalizarPlanoDeModelagem(PLANO)).toThrow(/referencias|forma|criteriosDeReprovacao/);
+    expect(PLANO.partes.map((p) => p.tecnicas)).toEqual([[], []]);
     /* preenchido o que faltava, o mesmo texto vira plano válido */
     const pronto = {
       ...PLANO,
       referencias: ['referencias/locais/estudo.jpg'],
-      partes: PLANO.partes.map((p) => ({ ...p, forma: 'cilindro de revolução com a ponta chanfrada', tecnica: 'revolução' })),
+      partes: PLANO.partes.map((p) => ({ ...p, forma: 'cilindro de revolução com a ponta chanfrada', tecnica: 'revolução', tecnicas: ['revolucao'] })),
       criteriosDeReprovacao: ['o eixo não atravessa o furo do corpo no centro'],
     };
+    expect(() => normalizarPlanoDeModelagem({ ...pronto, partes: pronto.partes.map((p) => ({ ...p, tecnicas: [] })) })).toThrow(/tecnicas/);
     expect(normalizarPlanoDeModelagem(pronto).partes).toHaveLength(2);
   });
 

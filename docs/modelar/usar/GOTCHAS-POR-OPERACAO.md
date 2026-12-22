@@ -37,7 +37,8 @@ cabeça de machado, aba de maça, guarda recortada, suporte estampado — a seç
 viajando é a ferramenta errada, e nenhuma quantidade de estações conserta isso.
 Para chapa, use `inflate`: uma silhueta recortada cruzada com uma planta de
 espessura, que é a mesma descrição que o ferreiro usa, e sai fechada por
-construção, sem polo e sem tampa.
+construção, sem polo e sem tampa. A chapa de espessura constante sai mais
+simples em `extrusao`.
 
 Três detalhes de `inflate` que custaram render:
 

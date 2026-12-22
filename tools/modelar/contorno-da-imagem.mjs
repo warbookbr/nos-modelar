@@ -224,12 +224,34 @@ export const registrarRodada = (arquivoRegioes, veredito) => registrarNaPasta(
 );
 export const novaSerie = (arquivoRegioes, por) => novaSerieDaPasta(pastaDasRodadas(arquivoRegioes), por);
 
+const AJUDA = `npm run contorno -- <imagem.png> --regioes=<regioes.json> [opções]
+Separa as partes da imagem pelas sementes do arquivo de regiões e grava <imagem>.contornos.json, em mm, e <imagem>.pacote/, que o crítico lê.
+
+O arquivo de regiões:
+  { "ancoras": [{ "nome": "topo", "px": [x, y], "mm": [z, y] }, { "nome": "base", "px": [x, y], "mm": [z, y] }],
+    "regioes": { "corpo": [390, 470], "alca": [[345, 405], [430, 405]] } }
+  ancoras    dois pontos da imagem com a posição real: o primeiro número de mm é o eixo horizontal da vista (z na lateral), o segundo a altura
+  regioes    a semente de cada parte, em pixel: um ponto dentro dela, ou vários
+  Campos opcionais: foraDoModelo, limiar, realce, formas e os da borda; a skill contorno-da-imagem os explica.
+
+  --saida=<json>       outro lugar para os contornos
+  --opacidade=0.2      a opacidade do mapa de partes sobre a imagem
+  --fora-do-repositorio="<motivo>"   a imagem que não é versionada
+
+As rodadas entre desenhador e crítico, com --regioes=<regioes.json> e sem a imagem:
+  --acao                          a próxima ação
+  --registrar=<veredito.json>     grava o veredito do crítico
+  --nova-serie --por=<quem>       recomeça a contagem depois da parada
+  --aceite-humano --por="<quem, data: motivo>" --pendencias="<texto>"
+  --ajuda                         este texto`;
+
 async function principal(argv) {
+  if (argv.includes('--ajuda') || argv.includes('--help')) { process.stdout.write(`${AJUDA}\n`); return 0; }
   const alvo = argv.find((a) => !a.startsWith('--'));
   const valor = (nome) => argv.find((a) => a.startsWith(`--${nome}=`))?.split('=').slice(1).join('=');
   const regioes = valor('regioes') && resolve(valor('regioes'));
   if (!regioes) {
-    process.stderr.write('uso: npm run contorno -- <imagem.png> --regioes=<regioes.json> | --regioes=<json> --acao | --regioes=<json> --registrar=<veredito.json>\n');
+    process.stderr.write(`contorno: falta --regioes=<regioes.json>.\n${AJUDA}\n`);
     return 2;
   }
   if (argv.includes('--acao')) {

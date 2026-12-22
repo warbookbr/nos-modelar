@@ -33,7 +33,7 @@ export function gerarPassos(T = TABELA) {
 }
 ```
 
-A família numera as origens dela a partir de 1; as suas começam em 1001. O `PLANO` tem uma entrada para cada parte que a família dá, com o nome sem hífen, como `ver` o escreve, e traz `familiaProcedural`.
+A família numera as origens dela a partir de 1; as suas começam em 1001. O `PLANO` tem uma entrada para cada parte que a família dá, com o nome sem hífen, como `ver` o escreve. `familiaProcedural` é o nome da família; o campo `familia` é outro, e só aceita `assento`, `movel-de-caixa` e `veiculo`.
 
 ## A relação com as partes prontas
 
@@ -41,15 +41,13 @@ A medida que a família divide com outra parte é a mesma chave da `TABELA` nos 
 
 ## Os erros conhecidos
 
-- "Aceito: valor em mm dentro da faixa": o número passou do limite, ou foi escrito em metro.
-- "Aceito: parâmetro conhecido da família": o nome não existe, e a mensagem lista os que existem.
 - A recusa por restrição diz a conta e o motivo. Mude o parâmetro que o alinhamento deixa livre.
 - "`origemId` 1 ambígua", e partes sem face: um passo seu repetiu um número da família.
 - "Parte(s) entregue(s) sem promessa", ou prometida e não entregue: o `PLANO` foi escrito sem `ver`, e parâmetro em zero ou outro perfil muda as partes. Devolva a quem conduz os nomes certos.
-- "Material não existe em MATERIAIS": a família já pinta as partes; declare em `MATERIAIS` os nomes que a mensagem cita.
+- "Material não existe em MATERIAIS": a família já pinta as partes; declare os nomes que a mensagem cita, `export const MATERIAIS = { painel: { cor: '#c8b08a' } }`, e ponha `MATERIAIS` no objeto exportado.
 
 Quando a família não dá o pedido: o outro corpo entra na receita, como a almofada. A forma errada em todo objeto da família se conserta nela. O que só este objeto pede vira nela uma opção declarada, um parâmetro cujo padrão deixa os outros como estão. As duas últimas pedem novo aceite da família: devolva a quem conduz, com o parâmetro que proporia. Não mude à mão os passos que ela devolveu, nem a copie para a receita.
 
 ## Como conferir
 
-A caixa do `descrever` contra as medidas combinadas, e a lista de partes contra o `PLANO`. A família que funde as partes numa malha só faz sair AVISO de casca aberta em todas: não se conserta, e o par delas não entra em `contatos`. Olhe a `vista:rapida` isométrica contra o que o alinhamento descreve: o perfil errado passa em toda a medida.
+A caixa do `descrever` contra as medidas combinadas, e a lista de partes contra o `PLANO`. O par de "partes fundidas numa malha só" não entra em `contatos`. Olhe a `vista:rapida` isométrica contra o que o alinhamento descreve: o perfil errado passa em toda a medida.

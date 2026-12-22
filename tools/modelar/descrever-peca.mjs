@@ -44,6 +44,7 @@ import { resolverCaminhoReceita } from './resolver-caminho-receita.mjs';
 import { iniciarRegistro } from './diario.mjs';
 import { conferirFormaDoEsbocoDaReceita, conferirG01DaReceita, conferirRefinamentoDaReceita } from './refinamento-global.mjs';
 import { partesComCascaAberta } from './casca-aberta-por-parte.mjs';
+import { textoDoCaminhoDoLoft } from './caminho-do-loft.mjs';
 import { conferirContornosDaPeca, contornosDaPeca } from './contorno-da-peca.mjs';
 import { afastamentoDaParte, textoDoAfastamento } from '../../src/autoria/refinamento-global.js';
 import { conferirRazoesDaPeca, normalizarRazoesDaPeca, textoDaRazao } from '../../src/autoria/razoes-da-peca.js';
@@ -809,6 +810,7 @@ export async function descreverPecaReutilizavel({
       stdout += textoDasReguas;
       stderr += `\nAVISO: ${textoDasReguas.trim().split('\n')[0]}\n`;
     }
+    stderr += textoDoCaminhoDoLoft(entrada, { limite: resumo ? 12 : Infinity });
     let faltandoDoPlano = [];
     if (plano) {
       const nomes = new Set();
@@ -963,6 +965,10 @@ export async function descreverPecaReutilizavel({
         + ' — furo passante só é contável em malha fechada.\n';
     }
 
+    /* a parte sem borda livre é fatia de uma malha só com a vizinha: não há o que fechar nela, e a medida não decide o contato */
+    const cascas = partesComCascaAberta(neutro);
+    const fundidas = new Set(cascas.filter((a) => !a.livres).map((a) => a.parte));
+
     /* DECLARADO QUE NÃO ENCOSTA TAMBÉM REPROVA, e esta é a metade que faltava.
        A medida já apurava o par declarado sem contato, e só o exibia, com o
        argumento de que podia ser folga que a receita pretendia fechar. O efeito
@@ -976,7 +982,7 @@ export async function descreverPecaReutilizavel({
         + '\n  A receita disse que estas partes se tocam, e elas não se tocam:\n'
         + contatos.declaradosSemContato
           .map(({ par, motivo, fechaComTolerancia, distancia, maisLongeQue, toleranciaDoPar, malhaAberta }) => `    ${par[0]} ↔ ${par[1]}: ${motivo}`
-            + (malhaAberta ? `\n      CAUSA PROVÁVEL: ${malhaAberta.map((m) => `a parte '${m.parte}' não é um sólido fechado (${m.causa})`).join('; ')}; sem sólido fechado a medida não decide o contato. Feche a parte (por exemplo, a seleção do \`parte\` de um cilindro precisa das tampas: \`tampa: 'fundo'\` e \`tampa: 'topo'\`) antes de mover a geometria.` : '')
+            + (malhaAberta ? `\n      CAUSA PROVÁVEL: ${malhaAberta.map((m) => `a parte '${m.parte}' não é um sólido fechado (${m.causa})`).join('; ')}; sem sólido fechado a medida não decide o contato. ${malhaAberta.some((m) => fundidas.has(m.parte)) ? `A parte ${malhaAberta.filter((m) => fundidas.has(m.parte)).map((m) => `'${m.parte}'`).join(' e ')} é fundida com outra numa malha só: não se conserta, e o par sai de \`contatos\`.` : 'Feche a parte (por exemplo, a seleção do `parte` de um cilindro precisa das tampas: `tampa: \'fundo\'` e `tampa: \'topo\'`) antes de mover a geometria.'}` : '')
             + (distancia !== undefined ? `\n      as malhas ficam a ${(distancia * 1000).toFixed(6).replace('.', ',')} mm uma da outra (a tolerância de encosto é ${String(Number((toleranciaDoPar * 1000).toPrecision(6))).replace('.', ',')} mm).` : maisLongeQue !== undefined ? `\n      as malhas ficam a mais de ${(maisLongeQue * 1000).toFixed(1).replace('.', ',')} mm uma da outra.` : '')
             + (fechaComTolerancia === undefined ? '' : `\n      fecharia com tolerância de ${fechaComTolerancia}: o vão é menor que isso, do tamanho da grade de 1e-8 do perfil (\`GRADE\` de perfil2d.js), e não uma folga de forma.`))
           .join('\n')
@@ -997,21 +1003,28 @@ export async function descreverPecaReutilizavel({
     }
 
     if (contatos.cobertura.inconclusivos.length) {
-      /* Antes da contagem, a causa mais comum: a parte de casca aberta (um loft sem polo, por exemplo), com as arestas soltas, e a ligação de cada par à parte. */
-      const abertas = partesComCascaAberta(neutro);
+      /* Antes da contagem, a causa mais comum: a parte com borda livre (um loft sem polo, por exemplo), com as arestas soltas, e a ligação de cada par à parte.
+         As partes fundidas saem numa linha só, com os pares em que elas são a única causa. */
+      const abertas = cascas.filter((a) => a.livres);
       const nomesAbertos = new Set(abertas.map((a) => a.parte));
+      const soDaFusao = ({ par }) => par.some((p) => fundidas.has(p)) && !par.some((p) => nomesAbertos.has(p));
+      const daFusao = contatos.cobertura.inconclusivos.filter(soDaFusao);
+      const demais = contatos.cobertura.inconclusivos.filter((c) => !soDaFusao(c));
+      if (daFusao.length) stderr += `\npartes fundidas numa malha só (${[...fundidas].join(', ')}): não se conserta, e o contato delas não se mede, em ${daFusao.length} par(es)\n`;
       if (abertas.length) {
-        stderr += abertas.map(({ parte, arestas }) => `\nparte ${parte} tem casca aberta (${arestas} arestas soltas)`).join('')
+        stderr += abertas.map(({ parte, livres }) => `\nparte ${parte} tem casca aberta (${livres} arestas soltas)`).join('')
           + '\n  a malha aberta impede a medida de decidir contato com ela; feche a parte (por exemplo, polo nas pontas do loft).\n';
       }
       /* Não reprova: malha aberta é estilo que o motor aceita, e reprovar aqui
          puniria peça legítima. Mas também não vira "livre" — a medida diz que
          não conseguiu decidir, em vez de inventar garantia. */
-      stderr += `\n${contatos.cobertura.inconclusivos.length} par(es) que a medida NÃO conseguiu decidir`
-        + ' — malha aberta ou não-manifold; não são pares livres.\n'
-        + contatos.cobertura.inconclusivos
-          .map(({ par }) => { const abertos = par.filter((p) => nomesAbertos.has(p)); return abertos.length ? `  ${par[0]} ↔ ${par[1]}: parte ${abertos.join(' e ')} com casca aberta\n` : null; })
-          .filter(Boolean).join('');
+      if (demais.length) {
+        stderr += `\n${demais.length} par(es) que a medida NÃO conseguiu decidir`
+          + ' — malha aberta ou não-manifold; não são pares livres.\n'
+          + demais
+            .map(({ par }) => { const abertos = par.filter((p) => nomesAbertos.has(p)); return abertos.length ? `  ${par[0]} ↔ ${par[1]}: parte ${abertos.join(' e ')} com casca aberta\n` : null; })
+            .filter(Boolean).join('');
+      }
     }
 
     /* A FORMA CONTRA A REFERÊNCIA, DEPOIS DE TUDO O QUE JÁ RODA. Contato, plano e refinamento dizem que as partes existem e se

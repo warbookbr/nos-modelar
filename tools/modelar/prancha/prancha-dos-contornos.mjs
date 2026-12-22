@@ -679,10 +679,30 @@ export async function svgParaPng(svg, destino, { chromium } = {}) {
   }
 }
 
+const AJUDA = `npm run contorno:prancha -- <imagem>.contornos.json [opções]
+Desenha a prancha da vista com os contornos em mm e grava <imagem>.prancha.svg, .png e .pacote/roteiro.md, que o crítico lê.
+
+As escolhas ficam em <imagem>.prancha.json, ao lado dos contornos:
+  { "vista": "lateral", "cotas": [{ "parte": "corpo", "medida": "largura", "lado": "abaixo" },
+    { "parte": "corpo", "medida": "altura" }, { "parte": "alca", "medida": "altura", "medivel": false, "motivo": "a mão a esconde" }] }
+  vista      lateral (padrão), topo ou frontal
+  cotas      toda parte declara largura e altura: medida; de outra imagem, com "origem": { "imagem": "frente" }; ou "medivel": false com motivo
+  Os outros campos, como onde a cota e o nome são desenhados, estão na skill prancha-dos-contornos.
+
+  --titulo=<texto>                o título da prancha
+  --acao                          a próxima ação entre desenhista e crítico
+  --registrar=<veredito.json>     grava o veredito do crítico
+  --nova-serie --por=<quem>       recomeça a contagem depois da parada
+  --aceite-humano --por="<quem, data: motivo>" --pendencias="<texto>"
+  --ajuda                         este texto
+
+Sai com 3 quando há texto ou linha em colisão, e com 4 quando falta cota obrigatória: nos dois casos a prancha não está pronta.`;
+
 async function principal(argv) {
+  if (argv.includes('--ajuda') || argv.includes('--help')) { process.stdout.write(`${AJUDA}\n`); return 0; }
   const alvo = argv.find((a) => !a.startsWith('--'));
   const valor = (nome) => argv.find((a) => a.startsWith(`--${nome}=`))?.split('=').slice(1).join('=');
-  if (!alvo) { process.stderr.write('uso: npm run contorno:prancha -- <imagem>.contornos.json [--acao | --registrar=<veredito.json> | --nova-serie --por=<quem>]\n'); return 2; }
+  if (!alvo) { process.stderr.write(`contorno:prancha: faltam os contornos.\n${AJUDA}\n`); return 2; }
   const arquivo = resolve(alvo);
   const base = arquivo.replace(/\.contornos\.json$/i, '');
   const arquivoEscolhas = `${base}.prancha.json`;

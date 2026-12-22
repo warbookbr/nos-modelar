@@ -87,6 +87,12 @@ describe('npm run familia -- ver', () => {
     expect(saiu).toMatch(/^partes, .*: tabuaAssento1, .*pernaFrenteEsq/m);
   });
 
+  it('as partes são as que saem com face, sem repetir: o perfil sem prateleira nem cabideiro não os lista', async () => {
+    const partes = (await ver('movel-de-caixa', '--perfil=criado-mudo')).saiu.split('\n').at(-1).split(': ')[1].split(', ');
+    expect(partes).toEqual(['corpo', 'base', 'guia', 'porta', 'puxador', 'frente', 'lateral', 'traseira', 'fundo']);
+    expect((await ver('fixador')).saiu).toMatch(/: cabeca, haste, rosca$/);
+  });
+
   it('o perfil e a família que não existem saem com 2 e dizem os que existem', async () => {
     const semPerfil = await ver('cadeira', '--perfil=trono');
     expect(semPerfil.codigo).toBe(2);

@@ -862,9 +862,24 @@ function lerOpcoes(args) {
   return { opcoes: o, opcao, cache };
 }
 
+const AJUDA = `npm run ondulacao -- <receita | esboço | montagem> [opções]
+Diz onde a superfície de subdivisão ondula, salta ou dobra fora dos vincos, quanto, em mm, e quais pontos da gaiola mexer. O resumo sai na
+saída de erro e o JSON na saída padrão.
+
+  --opcao=<n>          a opção do esboço, a partir de 1
+  --passo=<n>          o passo da receita em que ler (padrão: o último que ainda tem a gaiola)
+  --limiar-mm=0.3      o desvio, em mm, acima do qual é falha
+  --raio=3             o raio do ajuste local, em espaçamentos da gaiola
+  --zona=1             a distância de um vinco ou borda, em espaçamentos, em que a falha conta à parte
+  --emenda-graus=2     o ângulo a partir do qual a aresta fora de vinco é emenda
+  --virada-graus=90    o ângulo a partir do qual a face está virada
+  --sem-cache          executa a receita inteira
+  --ajuda              este texto`;
+
 async function principal(argv) {
   const [alvo, ...resto] = argv.slice(2);
-  if (!alvo) { process.stderr.write('uso: node tools/modelar/ondulacao-da-superficie.mjs <receita | esboço> [--opcao=<n>] [--passo=<n>] [--limiar-mm=0.3] [--raio=3] [--zona=1] [--emenda-graus=2] [--virada-graus=90] [--sem-cache]\n'); return 2; }
+  if (argv.slice(2).some((a) => a === '--ajuda' || a === '--help')) { process.stdout.write(`${AJUDA}\n`); return 0; }
+  if (!alvo) { process.stderr.write(`ondulacao: falta a receita.\n${AJUDA}\n`); return 2; }
   const { opcoes, opcao, cache } = lerOpcoes(resto);
   let entrada;
   try { entrada = await lerEntradaDeMedida(alvo, { opcao, montagem: true, cache }); } catch (erro) {

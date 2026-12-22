@@ -6,15 +6,15 @@ Não serve para a chapa plana ou dobrada em reta (`extrusao`), o corpo maciço m
 
 ## As operações
 
-- `gaiolaPorEstacoes`: cortes ao longo de um eixo, as `estacoes`, e em cada um os mesmos pontos nomeados, as `colunas`, de uma borda à outra; com `simetria: 'x'`, só a metade de x positivo. Serve à seção que muda devagar. `em` vai em metro; o ponto da coluna é `[x, y]` no eixo z, `[y, z]` no x e `[x, z]` no y.
-- `gaiolaPorRede`, em milímetro: quando as feições cortam a grade em diagonal, como janela e coluna.
+- `gaiolaPorEstacoes`: cortes ao longo de um eixo, as `estacoes`, e em cada um os mesmos pontos nomeados, as `colunas`, de uma borda à outra; com `simetria: 'x'`, só a metade de x positivo. `em` vai em metro; o ponto da coluna é `[x, y]` no eixo z, `[y, z]` no x e `[x, z]` no y.
+- `gaiolaPorRede`, em milímetro: quando as feições cortam a grade em diagonal.
 - `vincos`: `{ nome, coluna, nitidez }`, de 0 a 1, ou `raio` em milímetro; com `estacao`, corre no outro sentido.
 - `subdivisao` com `espessura`, em metro: a gaiola é a face de fora, e a parede cresce para dentro. `borda: 'cantos'` guarda os cantos vivos da chapa.
 - O recorte de forma exata sai da chapa pronta: `subtrair` na borda, como o arco abaixo, e `aberturaPorContorno` no meio dela.
 
 ## O trecho que roda
 
-Uma chapa curva com vinco no ombro e o arco da roda cortado na borda de baixo:
+Uma chapa com vinco no ombro e o arco da roda cortado embaixo:
 
 ```js
 import { gaiolaPorEstacoes } from '../../nucleo/gaiola-por-estacoes.js';
@@ -43,19 +43,17 @@ Os pontos vão no `TOPO` do objeto exportado: `get TOPO() { return { origem: '<o
 
 ## A relação com as partes prontas
 
-A chapa contínua que aparece em painéis é uma gaiola só, cortada depois por `paineisPorVaos`: duas gaiolas vizinhas não encostam lisas. O arco tira o centro e o raio da roda, mais a folga.
+A chapa em painéis é uma gaiola só, cortada depois por `paineisPorVaos`: duas gaiolas vizinhas não encostam lisas. O arco tira o centro e o raio da roda, mais a folga.
 
 ## Os erros conhecidos
 
-- "A normal olha para o lado contrário do `fora`": a chapa cresceria para fora da medida, e só este aviso, que o trecho faz erro, o diz. Inverta a ordem das colunas ou use `virar: true`.
-- "Não está em PARAMS nem em TOPO": falta a linha do `TOPO`.
-- "A espessura passa do raio de curvatura local": abra a dobra no ponto citado ou afine a chapa.
-- "O sólido 0 não é fechado" no `subtrair`: falta `espessura`.
-- O arco desenhado nas colunas sai em forma de sino, e passa na medida: corte-o depois.
+- A chapa cresce para fora da medida quando a normal olha para dentro. Escreva as colunas da borda de fora para o centro; o trecho faz do aviso um erro.
+- "O sólido 0 não é fechado" no `subtrair`: falta `espessura`. Sem corte, a chapa sem ela passa na medida, sem grossura.
+- O arco desenhado nas colunas sai em sino, e passa na medida: corte-o depois.
 - A superfície passa por dentro dos pontos: a cota combinada entra em `medidas: [{ coluna: 'flanco' }]`.
 
 ## Como conferir
 
-`npm run ondulacao -- {{foco}}` diz onde a chapa ondula e quais pontos da gaiola mexer. Na `vista:rapida` de lado, veja se o recorte é redondo; na `isometrica`, o vinco. Se o `PLANO` não traz `lataria`, diga-o na entrega.
+`npm run ondulacao -- {{foco}}` diz onde ela ondula e quais pontos mexer. Na `vista:rapida` de lado, veja se o recorte é redondo; na `isometrica`, o vinco. `PLANO` sem `lataria`: diga na entrega.
 
-O resto se pede por `npm run abrir -- <nome>`: `chapa-por-estacoes` (onde adensar), `chapa-continua` (a rede), `vincos-da-chapa`, `cotas-da-chapa`, `vaos-da-chapa` (janela e aba) e `ondulacao-da-chapa`.
+O resto se pede por `npm run abrir -- <nome>`: `chapa-por-estacoes` (onde adensar), `chapa-continua` (a rede), `vincos-da-chapa`, `cotas-da-chapa`, `vaos-da-chapa` (janela) e `ondulacao-da-chapa`.

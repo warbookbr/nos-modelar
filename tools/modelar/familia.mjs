@@ -6,7 +6,8 @@
  *   npm run familias:check                      (node tools/modelar/familia.mjs conferir)
  *
  * `ver` lista as famílias com os perfis de cada uma ou, com o id, diz o que uma aceita: cada parâmetro com a unidade, o valor que vale sem
- * escrevê-lo (o do perfil, com `--perfil`) e a faixa, as restrições e as partes que saem. `aprovar` roda a camada mecânica de `aprovacao-da-familia.mjs` sobre a família registrada em
+ * escrevê-lo (o do perfil, com `--perfil`) e a faixa, as restrições e as partes que saem, lidas
+ * da peça executada: o parâmetro em zero deixa passo `parte` sem face. `aprovar` roda a camada mecânica de `aprovacao-da-familia.mjs` sobre a família registrada em
  * `procedural/familias/index.js` e, aprovada, grava `aprovacao.json` na pasta `procedural/familias/<id>/`. `conferir` é
  * o gate: para cada família registrada confere o contrato, o nome da pasta e o hash da geometria dos três pontos contra o
  * `aprovacao.json`; uma pasta de `procedural/familias` com `familia.json` que não está registrada também reprova. Sem
@@ -29,6 +30,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ErroChamadaDeFamilia, chamar, criarRegistroDeFamilias } from '../../procedural/familias/index.js';
 import { expandirChamadasDeComposicao } from '../../procedural/nucleo/composicoes.js';
+import { executarReceita } from '../../src/autoria/executar-receita.js';
 import { ARQUIVO_CONTRATO, aprovarFamilia, conferirAprovacao } from './aprovacao-da-familia.mjs';
 import { importarReceita } from './importar-receita.mjs';
 import { REPO, resolverCaminhoReceita } from './resolver-caminho-receita.mjs';
@@ -125,7 +127,8 @@ export async function ver(id, opcoes, saida = console) {
   const { registroComposicoes } = criarRegistroDeFamilias({ familias: [familia] });
   let partes;
   try {
-    partes = expandirChamadasDeComposicao(registroComposicoes, [chamar(familia, 'ver', chamada)]).passos.filter(([op]) => op === 'parte').map(([, a]) => a.nome.replace(/-(\w)/g, (_, c) => c.toUpperCase()));
+    const { neutro } = executarReceita({ meta: { nome: id }, PASSOS: expandirChamadasDeComposicao(registroComposicoes, [chamar(familia, 'ver', chamada)]).passos });
+    partes = [...new Set([...neutro.F.values()].filter((f) => f.parte).map((f) => f.parte.replace(/-(\w)/g, (_, c) => c.toUpperCase())))];
   } catch (erro) {
     if (opcoes.perfil && erro instanceof ErroChamadaDeFamilia) throw new ErroDeUso(erro.message);
     throw erro;

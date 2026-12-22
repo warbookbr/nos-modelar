@@ -90,7 +90,7 @@ for (const a of topologia.achados) {
     d.partes.set(p, (d.partes.get(p) ?? 0) + 1);
   }
 }
-const abertas = new Map(partesComCascaAberta(neutro).map((a) => [a.parte, a.arestas]));
+const abertas = new Map(partesComCascaAberta(neutro).filter((a) => a.livres).map((a) => [a.parte, a.livres]));
 for (const [codigo, d] of porCodigo) {
   const parteDoExemplo = d.face === undefined ? null : (parteDaFace(neutro, d.face) ?? 'sem parte');
   const onde = d.face === undefined ? '' : ` [face ${d.face}, parte ${parteDoExemplo}]`;

@@ -4,7 +4,8 @@
  * `npm run receita:esqueleto -- <peça>` cria `procedural/pecas/<peça>/receita.js` com `PLANO` (objeto, referencias, escala, partes e
  * criteriosDeReprovacao), `contatos: []`, `TABELA = {}` e a cadeia `derivar`, `gerarPassos` e `PASSOS`, que a guarda do acervo cobra, sem nenhum passo. O alinhamento escreve o combinado direto no `PLANO`. Os campos
  * saem vazios, e o normalizador do `PLANO` recusa a receita até todos estarem preenchidos: `--objeto`, `--escala` e `--partes` só
- * adiantam o que a pessoa já disse, e a parte nasce com forma e técnica vazias, que a recusa também cobra.
+ * adiantam o que a pessoa já disse, e a parte nasce com forma, técnica e `tecnicas` vazias, que a recusa também cobra.
+ * O `ALINHAMENTO.md` nasce ao lado, com as seções que as ferramentas leem; o que já existe fica como está.
  *
  * `--pecas=a,b,c` cria o objeto de várias peças, na ordem de montagem: `partes/<peça>/receita.js` de cada uma, cada PLANO com uma parte do nome da
  * peça e a escala do objeto; o `montagem.json` versão 5, com `instancias` e `etapas`; e o `ALINHAMENTO.md` com as seções que as ferramentas leem.
@@ -21,8 +22,9 @@ const NOME_DE_PECA = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const NOME_DE_PARTE = /^[a-zA-Z][a-zA-Z0-9]*$/;
 
 const AJUDA = `npm run receita:esqueleto -- <peça> [--objeto=<texto>] [--escala=<medida>:<milímetros>] [--partes=a,b,c | --pecas=a,b,c]
-Cria procedural/pecas/<peça>/receita.js com o PLANO vazio, contatos [] e TABELA {}, sem passos. O PLANO sai vazio de propósito: o
-normalizador o recusa até o alinhamento preencher objeto, referencias, escala, partes (com forma e técnica) e criteriosDeReprovacao.
+Cria em procedural/pecas/<peça>/ a receita.js com o PLANO vazio, contatos [] e TABELA {}, sem passos, e o ALINHAMENTO.md com as seções. O
+PLANO sai vazio de propósito: o normalizador o recusa até o alinhamento preencher objeto, referencias, escala, partes (com forma, tecnica e
+tecnicas) e criteriosDeReprovacao.
 
   <peça>      nome da pasta: minúsculas, dígitos e hífen (furgao-realista)
   --objeto    o objeto e o recorte dele, já dito pela pessoa
@@ -38,9 +40,9 @@ marca, em referencias/locais/ (ignorada pelo git).
 
 const literal = (texto) => JSON.stringify(texto);
 
-/** O texto da receita-esqueleto. `partes` é a lista de nomes; cada uma nasce com `forma` e `tecnica` vazias. `referencias` é onde a pasta delas fica. */
+/** O texto da receita-esqueleto. `partes` é a lista de nomes; cada uma nasce com `forma`, `tecnica` e `tecnicas` vazias. `referencias` é onde a pasta delas fica. */
 export function textoDoEsqueleto({ peca, objeto = '', escala = { medida: '', milimetros: 0 }, partes = [], referencias = 'referencias/' }) {
-  const itens = partes.map((nome) => `    { nome: ${literal(nome)}, forma: '', tecnica: '' },`).join('\n');
+  const itens = partes.map((nome) => `    { nome: ${literal(nome)}, forma: '', tecnica: '', tecnicas: [] },`).join('\n');
   return `/* ${peca} — esqueleto criado por \`npm run receita:esqueleto\`. O PLANO sai vazio e é recusado até o alinhamento o preencher
  * (skill alinhar-modelagem); a receita não tem passo nem medida, e a TABELA é onde as medidas vão morar. */
 
@@ -49,7 +51,7 @@ export const TABELA = {};
 export const CONTATOS = [];
 
 /* A PREENCHER no alinhamento: objeto, referencias (imagens em ${referencias}; as de estudo em ${referencias}locais/), escala, partes
- * (forma e tecnica de cada uma) e criteriosDeReprovacao (cada um uma frase verificável). */
+ * (forma, tecnica em prosa e tecnicas, os nomes da lista da ficha de alinhar, a principal primeiro) e criteriosDeReprovacao (cada um uma frase verificável). */
 export const PLANO = {
   objeto: ${literal(objeto)},
   referencias: [],
@@ -94,8 +96,9 @@ export function montagemDoEsqueleto(objeto, pecas) {
   return { formato: 'mecanifica.montagem', versao: 5, id: objeto, instancias, relacoes: [], etapas: instancias.map((i) => i.id), vinculos: [], posicoes: [] };
 }
 
-/** O `ALINHAMENTO.md` do objeto, com as seções que as ferramentas leem pelo título. Sem a tabela das medidas ele ainda conta como incompleto. */
-export function alinhamentoDoEsqueleto(objeto, pecas) {
+/** O `ALINHAMENTO.md` do objeto, com as seções que as ferramentas leem pelo título; na peça única a seção das partes não
+ *  tem lista, porque o fluxo lê cada item como uma peça de `partes/`. Sem a tabela das medidas ele ainda conta como incompleto. */
+export function alinhamentoDoEsqueleto(objeto, pecas = null) {
   return `# ${objeto}: alinhamento
 
 ## Medidas
@@ -106,14 +109,14 @@ A preencher: a tabela com as colunas Medida, Milímetros e Fonte.
 
 ## Partes
 
-${pecas.map((nome, i) => `${i + 1}. \`${nome}\``).join('\n')}
+${pecas ? pecas.map((nome, i) => `${i + 1}. \`${nome}\``).join('\n') : 'Peça única, na `receita.js` desta pasta; as partes dela estão no `PLANO`. A lista numerada é só do objeto de várias peças.'}
 
-## Juntas
+${pecas ? `## Juntas
 
 | Junta | Peças | Eixo em relação à junta anterior | Curso | Folga | O que não pode se tocar em nenhuma posição |
 | --- | --- | --- | --- | --- | --- |
 
-## Aceite
+` : ''}## Aceite
 `;
 }
 
@@ -177,9 +180,12 @@ export function executar(argv, { raiz = REPO } = {}) {
   }
   mkdirSync(dirname(caminho), { recursive: true });
   writeFileSync(caminho, textoDoEsqueleto({ peca, objeto: lido.opcao('objeto') ?? '', escala, partes }), { encoding: 'utf8', flag: 'wx' });
+  const alinhamento = join(dirname(caminho), 'ALINHAMENTO.md');
+  const semAlinhamento = !existsSync(alinhamento);
+  if (semAlinhamento) writeFileSync(alinhamento, alinhamentoDoEsqueleto(peca), 'utf8');
   return {
     codigo: 0,
-    stdout: `criada procedural/pecas/${peca}/receita.js, com o PLANO vazio: o normalizador o recusa até o alinhamento preencher objeto, referencias, escala, partes e criteriosDeReprovacao.\n`,
+    stdout: `criados em procedural/pecas/${peca}/: receita.js${semAlinhamento ? ' e ALINHAMENTO.md' : ' (o ALINHAMENTO.md já existia e ficou como estava)'}. O PLANO sai vazio: o normalizador o recusa até o alinhamento preencher objeto, referencias, escala, partes e criteriosDeReprovacao.\n`,
     stderr: '',
   };
 }
