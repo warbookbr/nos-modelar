@@ -53,3 +53,9 @@ vale, porque só a da raiz é lida, e o relatório lista as que encontrar. Só o
 comando das etapas mede o campo: `descrever_montagem` e `revisar_montagem`
 resolvem a montagem com ele e não o medem, de modo que uma roda no ar só reprova
 quando alguém roda `--auditar`.
+
+## O registro de etapas v1 e v2
+
+O registro v1 e v2 recusa e manda recuperar do git `migrar-etapas-para-impressao.mjs` (saiu em 2026-11-26), que migra sem novo aceite: pelo
+commit do aceite (a), pela impressão de agora com forma e juntas gravadas como condição (b) ou deixa aberta (c). Os 52 aceites do acervo
+migraram (43 pela história, 9 pela de agora: as oito do avião e o anel da cintura), e a guarda os trava. Sem prova: a porta do `anelCintura`; fora da impressão: porta de submontagem e expectativa de interseção.

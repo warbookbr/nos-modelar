@@ -144,7 +144,7 @@ Ler antes de começar, num orçamento de 11.900 bytes (linha de base de 62.482 b
 - `procedural/familias/exemplo/receita.js`
 - `docs/modelar/usar/LACO-VISUAL.md#3-despachar-o-crítico-sem-contexto`
 
-Custo condicional à parte do orçamento: 183.453 bytes em 10 arquivos de apoio das skills, cada um aberto só na situação que o corpo da skill aponta.
+Custo condicional à parte do orçamento: 183.667 bytes em 10 arquivos de apoio das skills, cada um aberto só na situação que o corpo da skill aponta.
 
 Lista gerada na hora: familias.
 
@@ -196,7 +196,7 @@ Ler antes de começar, num orçamento de 16.000 bytes (linha de base de 62.482 b
 - `docs/modelar/usar/LACO-VISUAL.md#3-despachar-o-crítico-sem-contexto`
 - `.claude/skills/alinhar-modelagem/SKILL.md`, a skill que o passo seguinte manda aplicar
 
-Custo condicional à parte do orçamento: 192.066 bytes em 14 arquivos de apoio das skills, cada um aberto só na situação que o corpo da skill aponta.
+Custo condicional à parte do orçamento: 192.280 bytes em 14 arquivos de apoio das skills, cada um aberto só na situação que o corpo da skill aponta.
 
 Lista gerada na hora: operacoes.
 
@@ -247,7 +247,7 @@ Ler antes de começar, num orçamento de 9.700 bytes (linha de base de 62.482 by
 - `docs/modelar/usar/FLUXO-DO-OBJETO.md#esteira-canônica-de-validação-local`
 - `docs/modelar/usar/LACO-VISUAL.md#3-despachar-o-crítico-sem-contexto`
 
-Custo condicional à parte do orçamento: 183.453 bytes em 10 arquivos de apoio das skills, cada um aberto só na situação que o corpo da skill aponta.
+Custo condicional à parte do orçamento: 183.667 bytes em 10 arquivos de apoio das skills, cada um aberto só na situação que o corpo da skill aponta.
 
 Lista gerada na hora: pecas.
 

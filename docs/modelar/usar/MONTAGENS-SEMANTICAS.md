@@ -258,11 +258,7 @@ fixa). Reabrir só acrescenta um evento: as posteriores seguem fixas se a impres
 
 O aceite novo confere também o encaixe. `--fixar` recusa a instância depois da primeira que não tem entrada em `posicoes` nem `pose` escrita: a
 `pose` identidade é a declaração de que a peça foi modelada no lugar, na origem do objeto. Recusa ainda a que interpenetra outra já construída
-sem expectativa em `auditoriaIntersecoes`, e avisa do par que a medida não decide. O aceite já gravado continua valendo como está.
-
-O registro v1 e v2 recusa e manda recuperar do git `migrar-etapas-para-impressao.mjs` (saiu em 2026-11-26), que migra sem novo aceite: pelo
-commit do aceite (a), pela impressão de agora com forma e juntas gravadas como condição (b) ou deixa aberta (c). Os 52 aceites do acervo
-migraram (43 pela história, 9 pela de agora: as oito do avião e o anel da cintura), e a guarda os trava. Sem prova: a porta do `anelCintura`; fora da impressão: porta de submontagem e expectativa de interseção.
+sem expectativa em `auditoriaIntersecoes`, e avisa do par que a medida não decide. O aceite já gravado continua valendo como está. O registro v1 e v2 é recusado; a migração está em [`AUDITORIA-DA-MONTAGEM.md`](AUDITORIA-DA-MONTAGEM.md).
 
 ### O apoio no chão e a auditoria da montagem construída
 
