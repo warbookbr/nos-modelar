@@ -17,6 +17,7 @@ Você não modela. Aqui você despacha o modelador, mede o que ele devolve e ger
 3. Meça a receita e siga o que a medição disser:
    - Falta uma parte do `PLANO`: peça o lugar de novo. Ele traz a parte seguinte, e ela vai a outro modelador.
    - Reprovou por outra causa: devolva ao mesmo modelador o relatório, sem opinião sua e sem os blocos de AVISO, que não reprovam. Se depois de três voltas ainda reprovar, registre a rodada sem o crítico, e o lugar volta para cá com a medida reprovada no estado.
+   - Passou com aviso de medida omitida, ou de vão fechado por dentro que o `PLANO` não pede: devolva o aviso ao mesmo modelador.
    - Passou: gere o pacote da rodada.
 4. Faça o commit da receita depois de medir. O modelador não faz commit.
 5. Atribua cada `atrito` que ele devolveu, ao modelador, ao `PLANO`, à ficha ou à ferramenta, e leve a atribuição à rodada por `--atrito="<texto>"` no comando de registro. O que a ficha ou a ferramenta podiam ter evitado se corrige nelas. `PLANO` errado volta à pessoa.
@@ -24,6 +25,8 @@ Você não modela. Aqui você despacha o modelador, mede o que ele devolve e ger
 Quando a última parte ganha passo, a peça já aparece em `criticar`, e a medida e o pacote ainda são daqui: `npm run lugar -- {{peca}} --parte=<nome>` traz esta ficha de novo.
 
 Quando a rodada ou a pessoa cita mais de uma parte, as correções vão todas na mesma volta, porque a receita mudada já leva a peça a `criticar`. Despache as partes citadas a um modelador só, com um comando de ficha por parte, pedidos antes de ele mexer na receita.
+
+{{encaixe}}
 
 ### A mensagem do despacho
 
@@ -38,7 +41,7 @@ Quando a rodada ou a pessoa cita mais de uma parte, as correções vão todas na
 
 ## O que se pode gravar
 
-A rodada reprovada, pelo comando de registro. Não corrija a receita, nem um número só, e não mude o `PLANO` para caber no que saiu.
+A rodada reprovada, pelo comando de registro, e o `montagem.json` do objeto de várias peças. Não corrija a receita, nem um número só, e não mude o `PLANO` para caber no que saiu.
 
 ## A saída
 
@@ -49,5 +52,5 @@ Todas as partes com passo na receita e o pacote da rodada gerado. O lugar seguin
 Peça pelo nome, com `npm run abrir -- <nome>`:
 
 - `registro-da-rodada`: quando o registro recusar, ou quando os `PONTOS` mudaram e ele pede o motivo.
-- `partes-de-montagem`: quando a parte é peça de um objeto montado, antes de mostrá-la à pessoa sobre as já fixas.
+- `encaixe-entre-pecas`: antes de escrever `posicoes`, `vinculos` ou o contato declarado no `montagem.json`.
 - `pacote-e-referencia`: quando há prancha, foto, chapa de superfície livre ou montagem, antes de gerar o pacote.

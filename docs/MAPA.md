@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2904 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2908 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -910,6 +910,7 @@
 ## docs/modelar/cerebro/
 
 - `README.md` — O mapa do Cérebro
+- `encaixe-entre-pecas.md` — O encaixe entre peças
 - `exemplo-de-alinhamento.md` — Exemplo: a caixa com tampa articulada
 
 ## docs/modelar/cerebro/etapas/
@@ -3803,7 +3804,7 @@
 - `alinhamento.mjs` — alinhamento.mjs — grava o aceite da pessoa ao alinhamento, ou a delegação dela, na seção "Aceite" do ALINHAMENTO.md.
 - `lugar.mjs` — lugar.mjs — em que lugar do mapa do Cérebro a peça está, e a ficha desse lugar.
 - `lugar.test.mjs` — A ferramenta do lugar: cada regra do mapa casa na peça montada para ela e na ordem, os casos de fronteira caem num lugar só, a mesma pasta dá a mesma ficha, …
-- `tecnicas.mjs` — tecnicas.mjs — a folha de cada técnica, o guia de hoje da que ainda não tem folha, e o que a ficha de `modelar-parte` junta no fim.
+- `tecnicas.mjs` — tecnicas.mjs — a folha de cada técnica e o que a ficha de `modelar-parte` junta no fim.
 - `tecnicas.test.mjs` — As folhas de técnica: o trecho de cada uma roda e fecha, e o que ela cita existe. A folha nova entra sozinha neste teste. --- defeito: trecho de folha que de…
 - `vistas-fidelidade.mjs` — vistas-fidelidade.mjs — o desvio de cada traço das vistas de uma receita feita por `solidoPelasVistas`, contra a sombra do sólido.
 - `vistas-fidelidade.test.mjs` — A ferramenta que mostra o desvio de cada vista: na folha `intersecao-pelas-vistas` certa ela não acusa desvio, e a vista errada que o `semFace` não vê aparec…
@@ -4846,6 +4847,7 @@
 - `etapas-da-montagem.mjs` — etapas-da-montagem.mjs — o registro de etapas de uma montagem v5, em disco, e a única porta para fixar uma etapa.
 - `etapas-da-montagem.test.mjs` — etapas-da-montagem.test.mjs — a porta que fixa etapa. Fixar exige a etapa ser a próxima, o crítico ter fechado a peça dela, a nota de passagem, as juntas pas…
 - `etapas-de-construcao.test.mjs` — etapas-de-construcao.test.mjs — fatia 3 do plano "a peça nasce encaixada": as juntas medidas em cada etapa e a próxima etapa a trabalhar. Provado na fixture …
+- `etapas-encaixe.test.mjs` — O aceite novo de `etapas --fixar` confere o encaixe: a peça diz onde fica, e nenhuma fica enterrada em outra sem declaração. --- defeito: objeto que fecha co…
 - `etapas-reabrir-braco.test.mjs` — etapas-reabrir-braco.test.mjs — reabrir a base do braço robótico sobre o registro v3 do acervo (migrado das impressões dos commits dos aceites): reabrir só a…
 - `executar-receita.test.ts` — executar-receita.test.ts — prova a fronteira pura sem carregar catálogo.
 - `exemplo-canonico.test.mjs` — exemplo-canonico.test.mjs — o exemplo de receita que a documentação ensina precisa passar pelo mesmo caminho que o acervo.
@@ -5149,6 +5151,7 @@
 - `abre-na-bancada-pecas-2.test.mjs` — abre-na-bancada-pecas-2.test.mjs — a fatia 2 de 3 das peças do acervo vira cena pelo caminho da bancada. As peças saíram do abre-na-bancada.test.mjs em três …
 - `abre-na-bancada-pecas-3.test.mjs` — abre-na-bancada-pecas-3.test.mjs — a fatia 3 de 3 das peças do acervo vira cena pelo caminho da bancada. As peças saíram do abre-na-bancada.test.mjs em três …
 - `abre-na-bancada.test.mjs` — abre-na-bancada.test.mjs — toda peça e toda montagem do acervo vira cena Three.js pelo caminho da bancada, sem navegador.
+- `avisos-calados.test.mjs` — Os dois erros que passavam em toda medição saem como AVISO na guarda e no `--acao`, sem reprovar: o vão fechado por dentro e a medida que o passo omite. --- …
 - `contar-leituras-dos-passos.mjs` — contar-leituras-dos-passos.mjs — pré-carga (`node --import`) que conta quantas vezes um processo inteiro gera os passos de uma receita.
 - `etapas-do-acervo.mjs` — etapas-do-acervo.mjs — a conferência de um registro de etapas do acervo, pela impressão do aceite, que o teste da guarda e o teste de regressão dela usam. Só…
 - `etapas-do-acervo.test.mjs` — etapas-do-acervo.test.mjs — a releitura de todo `montagem.etapas.json` do acervo, pela impressão do aceite.
@@ -5167,6 +5170,7 @@
 - `guarda-temas-e-visoes.mjs` — guarda-temas-e-visoes.mjs — a prova num navegador de verdade dos gates 1 e 6 do plano das visões de conferência e da interface, no arranjo único da bancada.
 - `guarda-tempo-do-descrever.mjs` — guarda-tempo-do-descrever.mjs — o `descrever` da peça mais pesada do acervo e a carga, a execução e uma imagem da lataria do carro cabem no orçamento de tempo.
 - `guarda-tempo-do-descrever.test.mjs` — guarda-tempo-do-descrever.test.mjs — o veredito da guarda de tempo reprova com o número medido e o orçamento, do descrever e da lataria, e a medida só vale p…
+- `medida-omitida.mjs` — medida-omitida.mjs — acha, na lista de passos, a medida que o gerador completa sozinho, sem executar nada.
 - `origem-dos-contornos.mjs` — origem-dos-contornos.mjs — confere que cada `*.contornos.json` do acervo diz de onde veio a imagem que mediu.
 - `origem-dos-contornos.test.mjs` — origem-dos-contornos.test.mjs — o contorno diz de onde veio a imagem, e a guarda do acervo reprova o que não diz. Os casos estão em tools/fixtures/origem-dos…
 - `rodar-guardas.mjs` — rodar-guardas.mjs — o gate `bancada:guardas`: as guardas que abrem a bancada num navegador só e, quando precisam, num servidor só.

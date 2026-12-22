@@ -19,7 +19,7 @@ import { TECNICAS_DE_PARTE } from '../../src/autoria/tecnicas-de-parte.js';
 import { impressaoDasFontes } from '../modelar/rodada-de-modelagem.mjs';
 import { abrir, PORTA, rodar as rodarPorta } from './abrir.mjs';
 import { comALinha, rodar as rodarAlinhamento } from './alinhamento.mjs';
-import { FOLHAS, folhasDaParte, GUIA_DE_HOJE } from './tecnicas.mjs';
+import { FOLHAS } from './tecnicas.mjs';
 import { JANELAS, lugarDaPeca, PASTA_DAS_FICHAS, REGRAS, rodar, ROTEIRO_DO_LUGAR, semAvisos } from './lugar.mjs';
 
 const REPO = resolve(fileURLToPath(new URL('../..', import.meta.url)));
@@ -310,11 +310,45 @@ describe('a ficha de modelar-parte', () => {
     expect(ficha.texto).not.toContain('# Técnica:');
   });
 
-  it('a técnica sem folha é dita pelo nome com o guia de hoje, e a parte sem `tecnicas` recebe a lista e o modo de gravar', async () => {
+  it('a parte sem `tecnicas` recebe a lista e o modo de gravar', async () => {
     const semCampo = await doModelador(peca('m-sem-campo', { receita: { tecnicas: false, passos: [] } }));
     expect(semCampo).toContain('# A parte sem o campo `tecnicas`');
-    for (const t of TECNICAS_DE_PARTE) expect(semCampo).toContain(`- \`${t}\`: `);
-    for (const [t, guia] of Object.entries(GUIA_DE_HOJE)) expect(folhasDaParte({ nome: 'base', tecnicas: [t] })).toContain(`- \`${t}\`: a folha ainda não existe; o guia de hoje que serve sai de \`${guia[0]}\``);
+    for (const t of TECNICAS_DE_PARTE) expect(semCampo).toContain(`Folha: \`npm run abrir -- ${t}\`.`);
+  });
+
+  it('a peça de montagem recebe as peças já construídas ligadas a ela, com as portas e a posição; a avulsa não recebe nada disso', async () => {
+    const JUNTAS = '\n## Juntas\n\n| Junta | Peças |\n| --- | --- |\n| dobradica | corpo e tampa |\n';
+    const nome = objeto('m-caixa', { corpo: {}, tampa: { receita: { passos: [] } }, avental: {} });
+    const pasta = pastaDe(nome);
+    gravar(pasta, { 'ALINHAMENTO.md': readFileSync(join(pasta, 'ALINHAMENTO.md'), 'utf8').replace('\n## Aceite', `${JUNTAS}\n## Aceite`) });
+    /* a porta sai do cilindro que o alias da parte `coluna` junta; ler a lista não executa o passo */
+    const receita = join(pasta, 'partes/corpo/receita.js');
+    writeFileSync(receita, readFileSync(receita, 'utf8').replace('  PASSOS: ["base","coluna"]', `  ALIASES: [['pino', { unir: [{ origem: { op: 'cilindro', id: 7 } }] }]],
+  PASSOS: [["parte", { nome: 'base' }], ["parte", { nome: 'coluna', sel: { alias: 'pino' } }], ["publicarPorta", { id: 'dobradica', de: { op: 'cilindro', id: 7 }, interface: { forma: 'cilindro', raio: 0.1 + 0.2 } }]], outros: ["x"]`));
+    gravarRodadas(`${nome}/corpo`, join(pasta, 'partes/corpo'), { rodadas: [FECHADA], decisao: { efeito: 'aceita' } });
+    expect(await onde(nome)).toEqual(['modelar-parte', 7, 'm-caixa/tampa', 'base']);
+    const semLugar = await doModelador(nome);
+    expect(semLugar).toContain('| dobradica | corpo e tampa |');
+    expect(semLugar).toContain('- `m-caixa/corpo`, já construída: `procedural/pecas/m-caixa/partes/corpo/receita.js`');
+    expect(semLugar).toContain('- porta `dobradica` de `m-caixa/corpo`, na parte `coluna`: `{"forma":"cilindro","raio":0.3}`');
+    expect(semLugar).toContain('- posição de `tampa` na montagem: nenhuma; a peça nasce na origem do objeto');
+    expect(semLugar).not.toContain('avental');
+    expect(semLugar).toContain("['publicarPorta', {");
+    expect(semLugar).toContain('`npm run etapas -- procedural/pecas/m-caixa/montagem.json --olhar --vistas=direita,isometrica --foco=tampa`');
+    const montagem = JSON.parse(readFileSync(join(pasta, 'montagem.json'), 'utf8'));
+    gravar(pasta, { 'montagem.json': { ...montagem, posicoes: [{ id: 'fecha', instancia: 'tampa', porta: 'furo', em: { instancia: 'corpo', porta: 'dobradica' }, unidade: 'mm', afastamento: 0 }],
+      vinculos: [{ id: 'folga', alvo: { instancia: 'tampa', param: 'raioDoFuro' }, de: { instancia: 'corpo', porta: 'dobradica', medida: 'raio' }, unidade: 'mm', acrescimo: 0.2 }] } });
+    for (const papel of ['modelador', 'quem-conduz']) {
+      const texto = await doModelador(nome, { papel });
+      expect(texto).not.toContain('{{');
+      expect(texto).toContain('- posição `fecha`: a porta `furo` de `tampa` na porta `dobradica` de `corpo`, afastamento 0 mm');
+      expect(texto).toContain('- vínculo `folga`: `raioDoFuro` de `tampa` = `raio` da porta `dobradica` de `corpo` + 0.2 mm');
+      expect(texto).not.toContain('nenhuma; a peça nasce');
+    }
+    const conduz = await doModelador(nome, { papel: 'quem-conduz' });
+    expect(conduz).toContain('`--efeito=aceita` grava que a pessoa aceitou a forma da peça');
+    expect(conduz).not.toContain("['publicarPorta'");
+    for (const papel of ['modelador', 'quem-conduz']) expect(await doModelador('m-sem-passo', { papel })).not.toMatch(/npm run etapas|publicarPorta|já construída|\{\{|\n{3}/);
   });
 
   it('--parte pede a ficha de outra parte da mesma receita, e só em modelar-parte', async () => {

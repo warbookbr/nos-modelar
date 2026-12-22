@@ -6,13 +6,14 @@ Não serve para o que fica saltado ou só encostado, que é `primitivas` ou `ext
 
 ## As operações
 
-Tudo em metro. O recorte e a peça saem do mesmo contorno, por duas `extrusao` que começam no fundo do bolsão e passam da superfície:
+Tudo em metro. O recorte e a peça saem do mesmo contorno, por duas `extrusao` que começam no fundo do bolsão. A primeira, no tamanho do vão, passa da superfície, e `subtrair` a tira do corpo. A segunda recua por `deslocar: { para: 'dentro', distancia, canto: 'redondo' }`, a folga em toda a volta.
 
-- `subtrair` tira do corpo a primeira, no tamanho do vão.
-- `intersectar` fica com a cópia do corpo dentro da segunda, recuada por `deslocar: { para: 'dentro', distancia, canto: 'redondo' }`, que é a folga em toda a volta. A face de fora sai do próprio corpo, e por isso é rente também na superfície curva.
-- `arranja` com `modo: 'linear'`, `total: 2` e `coincidente: true` faz a cópia do corpo no lugar, antes do `subtrair`, que consome o original.
+Na face plana, a segunda acaba na face, com `altura` igual à profundidade, e já é a peça que o `parte` cita.
 
-Na face plana a cópia é dispensável: a segunda `extrusao` acaba na altura da face e já é a peça.
+Na superfície curva, como no trecho, a face de fora sai do corpo, por mais dois passos:
+
+- `arranja` com `modo: 'linear'`, `total: 2` e `coincidente: true` copia o corpo no lugar, antes do `subtrair`, que consome o original.
+- `intersectar` fica com a cópia dentro da segunda, que também passa da superfície.
 
 ## O trecho que roda
 
@@ -45,12 +46,15 @@ export function gerarPassos(T = TABELA) {
 
 O fundo do bolsão é a face do corpo menos a profundidade e a peça assenta nele: esse é o contato. A folga é só nos lados.
 
-O fundo que fica à vista olha para o mesmo lado da superfície e some se tiver a cor dela. Dê um material escuro à ferramenta antes do `subtrair`, com `['material', { usa: 'fundo', sel: { origem: { op: 'extrusao', id: 3 } } }]`, e o bolsão o herda. O do corpo também vai antes, porque depois cobriria o do bolsão; o da peça, depois do `intersectar`.
+O corpo costuma vir pronto. Desça o passo `parte` dele para depois do `subtrair` e troque a origem para a do `subtrair`, como no trecho.
+
+O bolsão herda o material da ferramenta: um escuro nela, como o do corpo, vai antes do `subtrair`, e o da peça, depois.
 
 ## Os erros conhecidos
 
+- "Face já pertence à parte", com faces sem identidade: o `parte` do corpo ficou antes do `subtrair`. Mude-o de lugar; `substituir: true` não conserta.
 - "O sólido 0 não é fechado" no `intersectar`: ele citou o corpo que o `subtrair` consumiu. Cite a cópia.
-- A peça não aparece por fora, e a medida passa: a ferramenta parou antes da superfície e o vão ficou por dentro, com o corpo em 2 na coluna `corpos` do `descrever`. Aumente `passa`.
+- A peça não aparece por fora, e a medição passa com o aviso de vão fechado por dentro: a ferramenta parou antes da superfície. Aumente `passa`.
 - "Atravessa a outra", entrando a profundidade inteira: faltou o `subtrair`, e a peça está dentro do corpo cheio.
 - "Contatos declarados que não acontecem": a profundidade passou da parede e o fundo sumiu. Baixe-a.
 - A fresta ficou larga, ou não se vê com folga zero: a medida passa nos dois casos. A caixa da peça é a do vão menos duas vezes a folga.

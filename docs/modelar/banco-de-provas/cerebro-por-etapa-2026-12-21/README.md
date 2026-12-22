@@ -170,3 +170,23 @@ Quem escreveu as folhas as percorreu em objetos simulados, já apagados: um pote
 | os pontos de uma gaiola vão no `TOPO`, e o teste das folhas não o passava à receita | o teste passa os `pontos` que `derivar` devolve |
 
 A malha fechada segue cobrada em todas as folhas, sem exceção: a chapa com `espessura` é um sólido. O nome `peca-de-familia` saiu da porta, porque a folha de `familia` o substitui, e cinco nomes entraram com as seções do guia de carroceria.
+
+## A reflexão da montagem, 2026-12-21
+
+Quem não escreveu os nós percorreu uma caixa de três peças, do alinhamento a `fechada`. Cada achado se reproduziu antes da correção.
+
+| Achado | O que se fez |
+| --- | --- |
+| o objeto fechava com uma peça enterrada na outra | `--fixar` recusa a interpenetração sem declaração e a peça que não diz onde fica, por `posicoes` ou pela `pose` da instância. O aceite já gravado vale como está, e a regra 11 não muda |
+| a ficha da segunda peça não dizia onde está a primeira | as duas fichas de `modelar-parte` trazem as peças construídas que a junta liga, com as portas, a posição e os vínculos, só na peça de montagem |
+| a porta acrescentada depois do aceite reabria a peça | quem modela publica uma porta por junta, com a parte de onde ela sai; quem conduz escreve `posicoes` e `vinculos` antes de despachar a peça que encaixa |
+| o `parte` do corpo pronto, antes do `subtrair`, deixava faces sem identidade | a folha do embutido e a ficha mandam mudá-lo de lugar; `substituir: true` cala o órfão e não conserta |
+| o `descrever` não dizia onde a parte começa | uma coluna na tabela curta |
+| o guia ensinava `macho` e `femea` no cilindro | corrigido; o anel e os campos que o núcleo recusa também estavam errados |
+| o eixo aceito rente à parede não deixava lugar para a manga | `alinhar` pergunta o que ocupa a volta do eixo |
+| o vão fechado por dentro e a medida omitida passavam calados | saem como aviso na guarda e em `--acao`, sem reprovar |
+| o guia de montagem era longo para quem só encaixa | `npm run abrir -- encaixe-entre-pecas`, que separa o aceite da forma, `--efeito=aceita`, do aceite do encaixe, `--fixar` |
+
+O percurso foi refeito só pelas fichas, com aceites e vereditos simulados, e apagado. A tampa caiu no lugar pela porta da dobradiça, com o furo tirado do pino. O trinco sem posição foi recusado, o trinco 3 mm dentro da parede também, e a 0,5 mm dela passou, e o lugar disse `fechada`.
+
+Para a ficha de `montar`, na fatia 4: nenhuma ficha diz como conferir o curso de uma junta, e a dobradiça de 0 a 100 graus só foi medida fechada.

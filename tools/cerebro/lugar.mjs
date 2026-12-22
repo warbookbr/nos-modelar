@@ -30,13 +30,13 @@ import { comandoDaDecisao, lerDecisoesDaPessoa, lerRodadas } from '../modelar/le
 import { papeisDasReferencias, pastaDasReferencias } from '../modelar/objeto.mjs';
 import { resolverCaminhoReceita } from '../modelar/resolver-caminho-receita.mjs';
 import { decisaoSobreAsParadas, impressaoDasFontes } from '../modelar/rodada-de-modelagem.mjs';
-import { FOLHAS, folhasDaParte } from './tecnicas.mjs';
+import { folhasDaParte } from './tecnicas.mjs';
 
 export const REPO = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 export const PASTA_DAS_FICHAS = 'docs/modelar/cerebro/etapas';
 export const PAPEIS = Object.freeze(['quem-conduz', 'modelador', 'critico', 'desenhista']);
 /* `peca` e `foco` entram nos comandos da ficha, para ela nunca citar o nome de outra peça. */
-export const JANELAS = Object.freeze({ estado: '{{estado-do-foco}}', decisoes: '{{decisoes-em-vigor}}', peca: '{{peca}}', foco: '{{foco}}', receita: '{{receita}}', despacho: '{{despacho}}', folhas: '{{folhas}}' });
+export const JANELAS = Object.freeze({ estado: '{{estado-do-foco}}', decisoes: '{{decisoes-em-vigor}}', peca: '{{peca}}', foco: '{{foco}}', receita: '{{receita}}', despacho: '{{despacho}}', folhas: '{{folhas}}', encaixe: '{{encaixe}}', instancia: '{{instancia}}' });
 
 /* O comando de hoje de cada lugar, enquanto a ficha dele não está escrita. */
 export const ROTEIRO_DO_LUGAR = Object.freeze({
@@ -59,6 +59,9 @@ const FICHAS = Object.freeze({
   'modelar-parte': { arquivo: 'modelar-parte.md', papeis: ['quem-conduz', 'modelador'], doPapel: { 'quem-conduz': 'modelar-parte-conduzir.md' } },
 });
 const FICHA_DA_REGRA = Object.freeze({ 3: 'alinhar-aceite.md' });
+/* O que a ficha de `modelar-parte` ganha na peça de montagem: a seção do encaixe que cabe ao papel, do arquivo que a porta entrega inteiro. */
+const ENCAIXE = 'docs/modelar/cerebro/encaixe-entre-pecas.md';
+const SECAO_DO_ENCAIXE = Object.freeze({ modelador: 'A porta, de quem modela', 'quem-conduz': 'A posição e o vínculo, de quem conduz' });
 
 const NOME_DE_PECA = /^[a-z0-9][a-z0-9-]*$/;
 const IMPRESSAO = /^sha256:[0-9a-f]{64}$/;
@@ -91,7 +94,7 @@ async function lerPlano(arquivo) {
     const plano = normalizarPlanoDeModelagem(resto);
     const ordem = cru.partes.map((p) => p.nome.trim());
     return { plano, ordem, destino, defeito: null, contatos: receita?.contatos ?? [], separados: receita?.separados ?? [],
-      partesSemPasso: () => partesSemPasso(receita, ordem), passoDaParte: (nome) => receita.PASSOS.find((p) => p?.[1]?.nome === nome)?.[1] ?? null };
+      partesSemPasso: () => partesSemPasso(receita, ordem), passoDaParte: (nome) => receita.PASSOS.find((p) => p?.[1]?.nome === nome)?.[1] ?? null, portas: () => portasDaReceita(receita) };
   } catch (erro) { return { plano: null, ordem: [], destino: null, defeito: `o PLANO está incompleto (${primeiraLinha(erro.message)})` }; }
 }
 
@@ -102,6 +105,24 @@ function partesSemPasso(receita, ordem) {
   if (!Array.isArray(passos)) throw new Error('a receita não tem PASSOS em lista');
   const nomeadas = new Set(passos.map((p) => p?.[1]?.nome));
   return ordem.filter((nome) => !nomeadas.has(nome));
+}
+
+/* As portas que os passos publicam, lidas da lista de PASSOS sem executá-los: `{ id, parte, interface }`. A parte é a do passo `parte` que cita a
+   mesma origem, direto ou pelo alias; a origem que nenhum cita (a que uma booleana consumiu) sai como `op:id`. As medidas são as declaradas no
+   passo, em metro, na origem da peça. */
+function portasDaReceita(receita) {
+  const passos = receita?.PASSOS ?? [];
+  const aliases = new Map(receita?.ALIASES ?? []);
+  const cita = (sel, de, vistos = []) => {
+    if (sel === null || typeof sel !== 'object') return false;
+    if (sel.op === de.op && sel.id === de.id) return true;
+    if (typeof sel.alias === 'string' && aliases.has(sel.alias) && !vistos.includes(sel.alias)) return cita(aliases.get(sel.alias), de, [...vistos, sel.alias]);
+    return Object.values(sel).some((x) => cita(x, de, vistos));
+  };
+  return passos.filter(([op] = []) => op === 'publicarPorta').map(([, a]) => ({
+    id: a.id ?? a.nome, interface: a.interface ?? null,
+    parte: passos.find(([op, b] = []) => op === 'parte' && cita(b?.sel, a.de ?? {}))?.[1].nome ?? null, origem: `${a.de?.op}:${a.de?.id}`,
+  }));
 }
 
 /* Os fatos de uma receita e das rodadas dela. `instancias` são as da montagem que a citam, e vazia na peça avulsa. */
@@ -252,8 +273,7 @@ function esperaDecisao(u, f) {
   if (decisao) return decisao.efeito === 'pausa' ? naUnidade('decidir', u, `a pessoa retomar a peça, que ela pausou na rodada ${numero}; a decisão nova se grava por ${comando} --substituir`) : null;
   if (ausentesDaRodada(u).length) return null;
   if (fechou(u)) {
-    const daMontagem = u.instancias.length ? `npm run etapas -- procedural/pecas/${f.peca}/montagem.json --fixar ${u.instancias[0]} --por "<quem, data: palavras>" quando ela aceita, e, quando não, ` : '';
-    return naUnidade('decidir', u, `a decisão da pessoa sobre a forma da rodada ${numero}, gravada por ${daMontagem}${comando}`);
+    return naUnidade('decidir', u, `a decisão da pessoa sobre a forma da rodada ${numero}, gravada por ${comando}`);
   }
   const { acao, motivo } = proximaAcao(u.rodadas, u.paradas);
   return acao === 'parar-limite' || acao === 'parar-sem-convergencia' ? naUnidade('decidir', u, `a decisão da pessoa sobre a parada do laço (${motivo}), gravada por ${comando}`) : null;
@@ -289,7 +309,7 @@ function faltaNaRodada(u, f, parte) {
 function semAceiteDeInstancia(f) {
   for (const u of f.montagem ? f.unidades : []) {
     const instancia = u.instancias.find((i) => !f.aceites.has(i));
-    if (instancia) return naUnidade('montar', u, `o aceite da instância ${instancia} em montagem.etapas.json`);
+    if (instancia) return naUnidade('montar', u, `o aceite do encaixe da instância ${instancia} em montagem.etapas.json, gravado por npm run etapas -- procedural/pecas/${f.peca}/montagem.json --fixar ${instancia} --por "<quem, data: palavras>"`);
   }
   return null;
 }
@@ -439,9 +459,9 @@ function estadoDeModelar(f, lugar, papel) {
   if (outras.length) linhas.push(`${lugar.parte ? 'outras partes citadas, a corrigir na mesma volta' : 'nenhuma parte foi citada; a ficha de cada uma'}: ${outras.map((o) => `\`${o.nome}\` (\`${o.comando}\`)`).join(', ')}`);
   if (plano) {
     linhas.push(`forma: ${plano.forma}`, `técnica: ${plano.tecnica}`,
-      `\`tecnicas\`: ${plano.tecnicas ? plano.tecnicas.map((t) => `\`${t}\`${FOLHAS[t] ? '' : ' (sem folha)'}`).join(', ') : 'falta o campo'}`);
+      `\`tecnicas\`: ${plano.tecnicas ? cita(plano.tecnicas) : 'falta o campo'}`);
   }
-  if (papel === 'quem-conduz') return lista(linhas);
+  if (papel === 'quem-conduz') return [lista(linhas), ...encaixeDaPeca(f, u)].join('\n\n');
   linhas.push(`objeto: ${u.plano.objeto}`, `escala: ${u.plano.escala.medida}, ${u.plano.escala.milimetros} mm`, `referências, a partir da pasta da receita: ${cita(u.plano.referencias)}`);
   if (plano) {
     linhas.push(...(plano.dePerto ?? []).map((d) => `vista de perto prometida: ${d.oQue}, em [${d.ponto.join(', ')}] mm`));
@@ -451,13 +471,36 @@ function estadoDeModelar(f, lugar, papel) {
   }
   linhas.push(...u.plano.criteriosDeReprovacao.map((c) => `reprova se: ${c}`));
   const medidas = tabelaDoAlinhamento(f, /\b(medidas|escala|cotas)\b/i);
-  /* a junta que cita a peça do foco pelo nome da pasta ou pelo da instância */
-  const nomes = [lugar.foco.split('/').at(-1), ...u.instancias];
-  const [cabeca, risco, ...juntas] = f.montagem ? tabelaDoAlinhamento(f, /\bjuntas\b/i) : [];
-  const daPeca = juntas.filter((l) => nomes.some((n) => new RegExp(`(^|[^\\p{L}\\d-])${n}([^\\p{L}\\d-]|$)`, 'u').test(l)));
-  return [lista(linhas), ...(medidas.length ? [`As medidas combinadas:\n\n${medidas.join('\n')}`] : []),
-    ...(daPeca.length ? [`As juntas desta peça:\n\n${[cabeca, risco, ...daPeca].join('\n')}`] : [])].join('\n\n');
+  return [lista(linhas), ...(medidas.length ? [`As medidas combinadas:\n\n${medidas.join('\n')}`] : []), ...encaixeDaPeca(f, u)].join('\n\n');
 }
+
+/* a linha de tabela que cita a peça pelo nome da pasta ou pelo da instância */
+const citaAPeca = (linha, u) => [u.ref.split('/').at(-1), ...u.instancias].some((n) => new RegExp(`(^|[^\\p{L}\\d-])${n}([^\\p{L}\\d-]|$)`, 'u').test(linha));
+/* a interface em uma linha, sem o resto da conta de ponto flutuante */
+const interfaceTexto = (i) => JSON.stringify(i, (_, v) => (typeof v === 'number' ? Number(v.toFixed(6)) : v));
+
+/* O que a peça de montagem recebe das outras: as juntas dela, as peças já construídas que se ligam a ela, com as portas, e onde a montagem a põe.
+   Ligada é a que uma junta, uma posição ou um vínculo cita junto com esta. A peça avulsa não recebe nada. */
+function encaixeDaPeca(f, u) {
+  if (!f.montagem) return [];
+  const [cabeca, risco, ...todas] = tabelaDoAlinhamento(f, /\bjuntas\b/i);
+  const juntas = todas.filter((l) => citaAPeca(l, u));
+  const desta = (id) => u.instancias.includes(id);
+  const posicoes = (f.montagem.posicoes ?? []).filter((p) => desta(p.instancia) || desta(p.em?.instancia));
+  const vinculos = (f.montagem.vinculos ?? []).filter((v) => desta(v.alvo?.instancia) || desta(v.de?.instancia));
+  const citadas = [...posicoes.flatMap((p) => [p.instancia, p.em?.instancia]), ...vinculos.flatMap((v) => [v.alvo?.instancia, v.de?.instancia])];
+  const construidas = f.unidades.filter((x) => x !== u && x.plano && (juntas.some((l) => citaAPeca(l, x)) || x.instancias.some((i) => citadas.includes(i))) && semFaltas(x));
+  const linhas = construidas.flatMap((x) => [`\`${x.ref}\`, já construída: \`${caminhoDaReceita(f, x)}\``,
+    ...(x.portas().map((p) => `porta \`${p.id}\` de \`${x.ref}\`, ${p.parte ? `na parte \`${p.parte}\`` : `da origem ${p.origem}`}: ${p.interface ? `\`${interfaceTexto(p.interface)}\`` : 'sem medidas'}`)),
+    ...(x.portas().length ? [] : [`\`${x.ref}\` não publica porta nenhuma`])]);
+  linhas.push(...posicoes.map((p) => `posição \`${p.id}\`: a porta \`${p.porta}\` de \`${p.instancia}\` na porta \`${p.em.porta}\` de \`${p.em.instancia}\`, afastamento ${p.afastamento} ${p.unidade}${p.giro ? `, giro ${p.giro} graus` : ''}`),
+    ...vinculos.map((v) => `vínculo \`${v.id}\`: \`${v.alvo.param}\` de \`${v.alvo.instancia}\` = \`${v.de.medida}\` da porta \`${v.de.porta}\` de \`${v.de.instancia}\` + ${v.acrescimo} ${v.unidade}`));
+  const semPosicao = u.instancias.filter((i) => !posicoes.some((p) => p.instancia === i));
+  const pose = (i) => f.montagem.instancias.find((x) => x.id === i).pose;
+  linhas.push(...semPosicao.map((i) => `posição de \`${i}\` na montagem: ${pose(i) ? `a \`pose\` escrita na instância, com deslocamento ${JSON.stringify(pose(i).deslocamento)} m` : f.montagem.etapas?.[0] === i ? 'é a primeira, e dá a origem do objeto' : 'nenhuma; a peça nasce na origem do objeto'}`));
+  return [...(juntas.length ? [`As juntas desta peça:\n\n${[cabeca, risco, ...juntas].join('\n')}`] : []), `As outras peças e o lugar desta, com as medidas das portas em metro, na origem da peça de cada uma:\n\n${lista(linhas)}`];
+}
+const semFaltas = (u) => { try { return !u.partesSemPasso().length; } catch { return false; } };
 
 const caminhoDaReceita = (f, u) => relative(f.raiz, u.receita).split(sep).join('/');
 
@@ -563,9 +606,18 @@ function preenchida(modelo, fatos, lugar, papel) {
     [JANELAS.folhas]: () => (naReceita ? folhasDaParte(naReceita).replaceAll(JANELAS.foco, lugar.foco) : 'A folha da técnica vem na ficha de cada parte, pelos comandos do estado acima.'),
     [JANELAS.receita]: () => caminhoDaReceita(fatos, u),
     [JANELAS.peca]: () => fatos.peca,
+    [JANELAS.instancia]: () => u.instancias[0],
     [JANELAS.foco]: () => lugar.foco,
   };
-  return modelo.replace(/\{\{[a-z-]+\}\}/g, (janela) => (janelas[janela] ?? (() => janela))());
+  return comOEncaixe(modelo, fatos, papel).replace(/\{\{[a-z-]+\}\}/g, (janela) => (janelas[janela] ?? (() => janela))());
+}
+
+/* A seção do encaixe entra no texto antes das outras janelas, porque traz algumas; na peça avulsa a linha dela sai. */
+function comOEncaixe(modelo, fatos, papel) {
+  if (!fatos.montagem) return modelo.replace(`${JANELAS.encaixe}\n\n`, '');
+  if (!modelo.includes(JANELAS.encaixe)) return modelo;
+  const secao = readFileSync(join(REPO, ENCAIXE), 'utf8').split(/^(?=## )/m).find((s) => s.startsWith(`## ${SECAO_DO_ENCAIXE[papel]}\n`));
+  return modelo.replace(JANELAS.encaixe, () => secao.slice(secao.indexOf('\n')).trim());
 }
 
 export const emTexto = (l) => (l.ficha ? `${linhaDoLugar(l)}\n\n${l.ficha.texto.trimEnd()}` : `${linhaDoLugar(l)}\n${l.semFicha}`);

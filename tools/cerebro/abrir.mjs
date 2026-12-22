@@ -25,6 +25,7 @@ export const PORTA = Object.freeze({
   'chapa-por-estacoes': { arquivo: LATARIA, secoes: ['Gaiola por estações e colunas nomeadas'] },
   'comparar-com-a-referencia': '.claude/skills/criar-peca/references/comparar-com-a-referencia.md',
   'cotas-da-chapa': { arquivo: LATARIA, secoes: ['Medidas nos pontos de cota', 'Espessura e seus limites'] },
+  'encaixe-entre-pecas': 'docs/modelar/cerebro/encaixe-entre-pecas.md',
   esboco: '.claude/skills/esbocar-opcoes/references/esboco-2.md',
   'exemplo-de-alinhamento': 'docs/modelar/cerebro/exemplo-de-alinhamento.md',
   'familia-e-lataria': '.claude/skills/alinhar-modelagem/references/familia-e-lataria.md',
@@ -33,7 +34,6 @@ export const PORTA = Object.freeze({
   'ondulacao-da-chapa': { arquivo: LATARIA, secoes: ['Ondulação da superfície'] },
   'opcoes-de-forma': '.claude/skills/esbocar-opcoes/SKILL.md',
   'pacote-e-referencia': '.claude/skills/laco-de-modelagem/pacote-e-referencia.md',
-  'partes-de-montagem': '.claude/skills/laco-de-modelagem/parte-por-parte.md',
   'pasta-e-plano': { arquivo: '.claude/skills/alinhar-modelagem/references/pasta-e-plano.md', secoes: ['As partes e a ordem de montagem', 'Medidas ligadas à TABELA'] },
   'referencia-da-parte': { arquivo: '.claude/skills/criar-peca/references/referencia-e-rodadas.md', secoes: ['Antes de modelar uma parte'] },
   'registro-da-rodada': '.claude/skills/laco-de-modelagem/references/registro.md',
@@ -74,7 +74,7 @@ export function abrir(nome) {
   const arquivo = arquivoDe(nome);
   /* o cabeçalho da skill é para o catálogo delas; e na ficha pedida pela porta as janelas não têm peça: quem as enche é o lugar */
   const texto = secoesDe(readFileSync(join(REPO, arquivo), 'utf8').replace(/^---\n[\s\S]*?\n---\n+/, ''), nome)
-    .replaceAll('{{peca}}', '<peça>').replaceAll('{{foco}}', '<peça em foco>').replace(/\{\{[a-z-]+\}\}/g, 'Preenchido por `npm run lugar -- <peça>`.');
+    .replaceAll('{{peca}}', '<peça>').replaceAll('{{foco}}', '<peça em foco>').replaceAll('{{instancia}}', '<instância>').replace(/\{\{[a-z-]+\}\}/g, 'Preenchido por `npm run lugar -- <peça>`.');
   return `${nome}, de ${arquivo}\n\n${comComandosDaPorta(texto, arquivo).trimEnd()}`;
 }
 

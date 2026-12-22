@@ -256,6 +256,10 @@ do aceite vigente. Fixa se igual; quebrada se difere; aberta sem aceite vigente;
 fixa). Reabrir só acrescenta um evento: as posteriores seguem fixas se a impressão delas é a do aceite. Regra da pessoa: a quebrada cuja mudança
 é desfeita volta a fixa sozinha; só a reabertura a faz aberta; `--fixar` avisa das posteriores quebradas.
 
+O aceite novo confere também o encaixe. `--fixar` recusa a instância depois da primeira que não tem entrada em `posicoes` nem `pose` escrita: a
+`pose` identidade é a declaração de que a peça foi modelada no lugar, na origem do objeto. Recusa ainda a que interpenetra outra já construída
+sem expectativa em `auditoriaIntersecoes`, e avisa do par que a medida não decide. O aceite já gravado continua valendo como está.
+
 O registro v1 e v2 recusa e manda recuperar do git `migrar-etapas-para-impressao.mjs` (saiu em 2026-11-26), que migra sem novo aceite: pelo
 commit do aceite (a), pela impressão de agora com forma e juntas gravadas como condição (b) ou deixa aberta (c). Os 52 aceites do acervo
 migraram (43 pela história, 9 pela de agora: as oito do avião e o anel da cintura), e a guarda os trava. Sem prova: a porta do `anelCintura`; fora da impressão: porta de submontagem e expectativa de interseção.
@@ -271,15 +275,14 @@ As portas declaram a interface geométrica e técnica de acoplamento da peça vi
 `publicarPorta`. O núcleo e a montagem cobrem cinco formas estruturadas:
 
 1. **Cilindro (`cilindro`)**:
-   - Campos: `forma: 'cilindro'`, `papel: 'macho'|'femea'`, `eixo`, `centro`,
-     `raio` (ou `diametro`), `inicio`, `fim`, `referencia` opcional,
-     `classeAjuste` opcional.
+   - Campos: `forma: 'cilindro'`, `papel: 'externa'|'interna'` (o pino e o furo), `eixo`, `centro`,
+     `raio`, `inicio`, `fim`, `referencia` opcional.
    - Encaixes: `encaixaCilindrico`.
 
 2. **Anel (`anel`)**:
-   - Campos: `forma: 'anel'`, `papel: 'face'|'borda'|'macho'|'femea'`, `eixo`,
-     `centro`, `raioInterno`, `raioExterno`, `inicio`, `fim`, `referencia`
-     opcional, `classeAjuste` opcional.
+   - Campos: `forma: 'anel'`, `papel: 'recebe'|'ocupa'`, `eixo`,
+     `centro`, `raioInterno`, `raioExterno`, `inicio`, `fim`, `parte`
+     opcional.
    - Encaixes: `assentaAnular`.
 
 3. **Plano de apoio (`plano`)**:
@@ -308,7 +311,7 @@ As portas declaram a interface geométrica e técnica de acoplamento da peça vi
 
 ### Classes de ajuste padronizadas (ISO 286)
 
-Portas cilíndricas, furos e guias podem declarar a classe de tolerância e ajuste
+Portas de plano, de padrão de furos e de trilho podem declarar a classe de tolerância e ajuste
 através do campo `classeAjuste`:
 
 - `folgado` (ex: H7/g6, H8/f7): garante jogo positivo livre para deslizamento ou rotação.

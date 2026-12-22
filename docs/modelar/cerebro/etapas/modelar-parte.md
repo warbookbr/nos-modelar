@@ -17,13 +17,15 @@ A parte em foco ganha geometria na receita, ou a correção que a rodada ou a pe
 3. Faça o que trouxe a peça aqui, dito no estado:
    - A parte sem passo: ponha as medidas na `TABELA`, escreva os passos pela folha da técnica e feche com o passo `parte`, com o nome que o `PLANO` dá.
    - Os defeitos: corrija cada um pelo tipo, no número da `TABELA` que o governa. `angulo` muda a direção do trecho; `comprimento`, onde ele termina; `posicao`, a ponta nomeada; `espessura`, a seção; `ausencia` acrescenta o que falta; `uniao` faz tocar de verdade; `superficie`, conforme o sentido: `anguloso` pede aresta quebrada (`filete` ou `arredondarAresta`); `segmentado`, um corpo contínuo (`lathe` ou `loft`); `facetado`, mais `lados` e `liso`. `cota` é da prancha: devolva sem mexer.
-   - A medida reprovada: leia o relatório acima e conserte a causa que ele nomeia, sem afrouxar tolerância, ponto nem contato. O que está sob AVISO, como os triângulos finos do furo, não reprova e não se conserta na receita.
+   - A medida reprovada: leia o relatório acima e conserte a causa que ele nomeia, sem afrouxar tolerância, ponto nem contato. O que está sob AVISO, como os triângulos finos do furo, não reprova e não se conserta na receita, fora a medida omitida e o vão fechado por dentro que a parte não pede.
    - A mudança pedida pela pessoa: faça o que as palavras dela dizem, e só isso. Se contraria uma medida combinada, devolva dizendo qual, para quem conduz levar à pessoa.
-4. Tire medida e posição das partes prontas por relação: o mesmo número da `TABELA`, ou uma conta em `derivar`, nunca uma posição digitada no passo. A parte que se prende a outra entra nela um pouco, porque a face curva é facetada e a ponta só encostada deixa fresta; se a medida avisa que ela atravessa, declare no contato `penetracaoMaxima`, em metro, pouco acima do que entra. Não mexa na forma das partes prontas.
-5. Confira o encaixe por dentro com um corte e a forma com uma vista, e compare com a `forma` da parte e com cada critério de reprovação. Confira também a caixa da parte, que o `descrever` dá em metro, com as medidas combinadas, eixo por eixo: a medição não sabe quais foram, e a seção girada passa nela. A caixa inclui o trecho que entra na vizinha. Depois de cortar, unir ou mudar um encontro, veja também o arame. O que não confere você corrige, em até três voltas.
+4. Tire medida e posição das partes prontas por relação: o mesmo número da `TABELA`, ou uma conta em `derivar`, nunca uma posição digitada no passo. A parte que se prende a outra entra nela um pouco, porque a face curva é facetada e a ponta só encostada deixa fresta; se a medida avisa que ela atravessa, declare no contato `penetracaoMaxima`, em metro, pouco acima do que entra. Não mexa na forma das partes prontas, fora o recorte que a técnica desta parte pede nelas; o passo `parte` da recortada muda então para depois do corte.
+5. Confira o encaixe por dentro com um corte e a forma com uma vista, e compare com a `forma` da parte e com cada critério de reprovação. Confira também a caixa da parte, que o `descrever` dá em metro, com o tamanho e o canto onde ela começa, contra as medidas combinadas, eixo por eixo: a medição não sabe quais foram, e a seção girada passa nela. A caixa inclui o trecho que entra na vizinha. Depois de cortar, unir ou mudar um encontro, veja também o arame. O que não confere você corrige, em até três voltas.
 6. Meça, com o comando em primeiro plano até o fim. Enquanto outra parte do `PLANO` não tem passo, a única falha aceita é a de parte prometida e não entregue.
 
 Se nenhum número da `TABELA` governa o que se pede, se falta operação, ou se o `PLANO` está errado, diga isso na entrega, com o nome do que falta. O `PLANO` não muda para caber no que saiu.
+
+{{encaixe}}
 
 ### A receita
 
@@ -37,9 +39,7 @@ export function gerarPassos(T = TABELA) { const D = derivar(T); return [/* passo
 O objeto exportado leva `PARAMS: TABELA` e `get PASSOS() { return gerarPassos(this.PARAMS); }`; a peça que usa alias exporta `ALIASES` e o repete no objeto. O que vale em toda técnica:
 
 - Y é para cima, e o chão fica em `y` zero.
-- `cubo` e `chamferBox` levam `larg` (x), `alt` (y) e `prof` (z). Eles, `cilindro`, `cone` e `extrusao` nascem centrados no eixo e com o começo na origem, e `em` soma a isso.
 - Cada operação leva um `origemId` inteiro e único, e as seguintes a citam por `sel: { origem: { op: 'lathe', id: 1 } }`. Nunca cite número de face.
-- `{ op: 'cilindro', id }` traz só a lateral; as tampas são `tampa: 'fundo'` e `tampa: 'topo'`.
 - Um alias junta origens: `ALIASES = [['colunaInteira', { unir: [{ origem: ... }, { origem: ... }] }]]`, citado por `{ alias: 'colunaInteira' }`.
 - Toda face pertence a uma parte, e o passo recusado sai como órfão, com o motivo.
 

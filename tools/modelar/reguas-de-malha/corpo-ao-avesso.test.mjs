@@ -33,7 +33,7 @@ describe('corpo ao avesso', () => {
     const cubo = ['cubo', { origemId: 1, lado: 0.1 }];
     const dentro = ['cubo', { origemId: 2, larg: 0.02, alt: 0.02, prof: 0.02, em: [0, 0.04, 0] }];
     const oco = forma(cubo, dentro, ['subtrair', { origemId: 3, solidos: [{ origem: { op: 'cubo', id: 1 } }, { origem: { op: 'cubo', id: 2 } }] }], ['parte', { nome: 'caixa', sel: { tudo: true } }]);
-    expect(medirCorpoAoAvesso(oco)).toEqual({ corpos: 2, avesso: [] });
+    expect(medirCorpoAoAvesso(oco)).toMatchObject({ corpos: 2, avesso: [], ocos: [{ partes: ['caixa'], faces: 6 }] });
     const outra = forma(cubo, ['parte', { nome: 'caixa', sel: { origem: { op: 'cubo', id: 1 } } }], ...torneado([...SOBE].reverse(), { em: [0, 0.04, 0] }, 2));
     expect(medirCorpoAoAvesso(outra).avesso.map((c) => c.partes)).toEqual([['punho']]);
   });
