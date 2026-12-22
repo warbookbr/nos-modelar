@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2918 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2927 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -918,8 +918,13 @@
 
 - `alinhar-aceite.md` — Alinhar: falta o aceite da pessoa
 - `alinhar.md` — Alinhar: o que a peça vai ser
+- `escolher-forma.md` — Escolher a forma: a pessoa decide vendo
 - `modelar-parte-conduzir.md` — Modelar a parte: a ficha de quem conduz
 - `modelar-parte.md` — Modelar a parte: a ficha do modelador
+- `referencia-conduzir.md` — Referência: a ficha de quem conduz
+- `referencia-contorno.md` — Referência: a ficha de quem desenha o contorno
+- `referencia-critico.md` — Referência: o roteiro do crítico
+- `referencia-prancha.md` — Referência: a ficha de quem desenha a prancha
 
 ## docs/modelar/cerebro/tecnicas/
 
@@ -3803,10 +3808,13 @@
 - `abrir.mjs` — abrir.mjs — a porta única do Cérebro: o material que a ficha do lugar cita pelo nome em "O que existe e não veio".
 - `acervo-no-mapa.test.mjs` — Toda peça do acervo recebe um lugar do mapa do Cérebro, com número de regra. O teste não diz em que lugar cada uma está: a peça viva muda de lugar quando o t…
 - `alinhamento.mjs` — alinhamento.mjs — grava o aceite da pessoa ao alinhamento, ou a delegação dela, na seção "Aceite" do ALINHAMENTO.md.
-- `imagens.mjs` — imagens.mjs — as imagens de referência de um objeto, para as regras 2 e 4 do lugar e para a ficha do modelador.
+- `escolha-de-forma.mjs` — escolha-de-forma.mjs — grava a escolha da pessoa entre as opções de forma, no `.esboco.json` que a deixou em aberto.
+- `imagens.mjs` — imagens.mjs — as imagens de referência de um objeto, para a regra 2 do lugar e para a ficha do modelador. A regra 4 mora em `referencia.mjs`.
 - `imagens.test.mjs` — As imagens de referência nas regras 2 e 4 do lugar e na ficha do modelador, em objetos simulados numa pasta temporária. --- defeito: aceite gravado com image…
 - `lugar.mjs` — lugar.mjs — em que lugar do mapa do Cérebro a peça está, e a ficha desse lugar.
 - `lugar.test.mjs` — A ferramenta do lugar: cada regra do mapa casa na peça montada para ela e na ordem, os casos de fronteira caem num lugar só, a mesma pasta dá a mesma ficha, …
+- `referencia.mjs` — referencia.mjs — em que ponto a imagem de referência está, para a regra 4 do lugar e para as fichas da etapa `referencia`.
+- `referencia.test.mjs` — As etapas `referencia` e `escolher-forma`, em objetos simulados numa pasta temporária: o ponto da imagem, a ficha de cada papel e a escolha. --- defeito: eta…
 - `tecnicas.mjs` — tecnicas.mjs — a folha de cada técnica e o que a ficha de `modelar-parte` junta no fim.
 - `tecnicas.test.mjs` — As folhas de técnica: o trecho de cada uma roda e fecha, e o que ela cita existe. A folha nova entra sozinha neste teste. --- defeito: trecho de folha que de…
 - `vistas-fidelidade.mjs` — vistas-fidelidade.mjs — o desvio de cada traço das vistas de uma receita feita por `solidoPelasVistas`, contra a sombra do sólido.
@@ -4896,6 +4904,7 @@
 - `instancia-de-familia.mjs` — instancia-de-familia.mjs — uma instância de família procedural por uma chamada, em passos prontos para um esboço 2.0 ou uma receita.
 - `instancia-de-familia.test.mjs` — instancia-de-familia.test.mjs — a instância de família por uma chamada reproduz a roda do carrinho de mão: os passos em mm do estado do rascunho (`montarRoda…
 - `intencao-peca.test.ts` — @ts-expect-error — contrato JavaScript puro da autoria.
+- `julgado-da-referencia.mjs` — julgado-da-referencia.mjs — o que o crítico julga no contorno e na prancha de uma referência, e se isso ainda vale.
 - `lados-das-vistas.mjs` — lados-das-vistas.mjs — de que lado cada vista olha, em texto, para o brief do crítico cego.
 - `lasca.mjs` — lasca.mjs — lista cada face fina de uma receita: a parte, a razão, os cantos em milímetro e o passo que criou a face.
 - `lasca.test.mjs` — lasca.test.mjs — a lista de faces finas acha a lateral de uma aresta de 2,8 mm no perfil de uma perua, e diz a parte, a razão, os cantos em milímetro e o pas…

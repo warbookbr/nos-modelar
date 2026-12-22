@@ -82,9 +82,8 @@ describe('as imagens na ficha do modelador', () => {
     expect(estado).not.toContain('antiga');
   });
 
-  it('o estado diz quem fechou o contorno e a prancha, para os dois papéis, e que o registro antigo não diz; o lugar referencia aponta as skills', async () => {
+  it('o estado diz quem fechou o contorno e a prancha, para os dois papéis, e que o registro antigo não diz', async () => {
     const nome = peca('quem-fechou', { ...PRINCIPAL, 'referencias/lateral.regioes.json': {}, 'referencias/lateral.prancha.json': {}, 'referencias/lateral.prancha.png': '' });
-    expect((await lugar(nome)).semFicha).toMatch(/^a ficha de referencia ainda não existe; siga as skills, nesta ordem: contorno-da-imagem \(.+\), que .+; prancha-dos-contornos \(.+\), que /);
     gravar(nome, { 'referencias/lateral.regioes.rodadas/rodada-01.json': rodada(9), 'referencias/lateral.prancha.rodadas/rodada-01.json': { ...rodada(9), por: 'veredito simulado' } });
     for (const papelDaFicha of ['modelador', 'quem-conduz']) {
       const { texto } = (await lugar(nome, { papel: papelDaFicha })).ficha;

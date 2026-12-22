@@ -2,7 +2,7 @@
 /* variantes.mjs — as variantes de uma receita lado a lado: a receita rodada com cada troca de valores da TABELA que ela declara em
  * `VARIANTES`, capturada na bancada com a mesma câmera, e as capturas juntas numa imagem, com o nome e a nota de cada variante.
  *
- * Uso: npm run variantes -- <peça> [--grupo <nome>] [--vista <v>] [--saida <png>] [--largura <px>] [--sem-cores] [--so-montar]
+ * Uso: npm run variantes -- <peça> [--grupo <nome>] [--vista <v>] [--saida <png>] [--largura <px>] [--referencia <img>] [--sem-cores] [--so-montar]
  *
  * A peça é o nome ou o caminho de uma receita, como em `npm run bancada`. A receita exporta `VARIANTES: [{ nome, nota, tabela:
  * { chave: valor, ... } }]`, e as trocas, a cópia por descritores e a recusa da chave que não existe são as de
@@ -33,6 +33,7 @@ e --grupo=<nome> roda só aquele grupo no lugar de VARIANTES.
   --grupo=<nome>   o grupo de GRUPOS_DE_VARIANTES a rodar (padrão: VARIANTES)
   --vista=<v>      isometrica (padrão), frontal, traseira, direita, esquerda, superior ou inferior
   --saida=<png>    onde gravar a imagem (padrão: tools/bancadas/out/variantes-<peça>.png)
+  --referencia=<img>  a imagem de referência ao lado das variantes, no primeiro painel
   --largura=<px>   a largura de cada variante na imagem (padrão 640)
   --sem-cores      a cor dos materiais, em vez de uma cor por parte
   --so-montar      executa as variantes e imprime os números, sem abrir a bancada
@@ -68,7 +69,7 @@ export async function montarVariantes(peca, { grupo = null } = {}) {
 
 async function principal(argv) {
   if (argv.includes('--ajuda') || !argv.length) { process.stdout.write(AJUDA); return argv.length ? 0 : 2; }
-  const COM_VALOR = ['--grupo', '--vista', '--saida', '--largura'];
+  const COM_VALOR = ['--grupo', '--vista', '--saida', '--largura', '--referencia'];
   /* a opção vem como `--vista=direita` ou `--vista direita`; a desconhecida é recusada, porque `--vista=direita` era ignorada em silêncio
      e a imagem saía na vista padrão, no caminho padrão */
   const SEM_VALOR = ['--sem-cores', '--so-montar', '--ajuda'];
@@ -102,7 +103,7 @@ async function principal(argv) {
   const saida = resolve(valor('--saida') ?? join(REPO, 'tools/bancadas/out', `variantes-${nome}${grupo ? `-${grupo}` : ''}.png`));
   const res = await capturarLadoALado({
     paineis: r.variantes.map((v) => ({ titulo: v.nome, nota: `${v.nota}${v.nota ? ' ' : ''}(${Object.entries(v.trocas).map(([k, x]) => `${k} = ${JSON.stringify(x)}`).join(', ')})`, receita: v.receita, neutro: v.neutro })),
-    vista, saida, titulo: `${nome}: ${r.variantes.length} variantes da receita${grupo ? `, grupo ${grupo}` : ''}`, largura: Number(valor('--largura') ?? 640), cores: !argv.includes('--sem-cores'),
+    vista, saida, referencia: valor('--referencia'), titulo: `${nome}: ${r.variantes.length} variantes da receita${grupo ? `, grupo ${grupo}` : ''}`, largura: Number(valor('--largura') ?? 640), cores: !argv.includes('--sem-cores'),
     rodape: `Mesma câmera em todas: vista ${vista}, ortográfica, centrada na caixa que junta as variantes. Cada variante é a receita com a TABELA trocada (npm run variantes).`,
     logger: (t) => console.log(`  ${t}`),
   });

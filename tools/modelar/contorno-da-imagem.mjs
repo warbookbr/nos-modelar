@@ -11,6 +11,7 @@
  * USO
  *   npm run contorno -- <imagem.png> --regioes=<regioes.json> [--saida=<json>]
  *     [--opacidade=0.2] [--fora-do-repositorio="<motivo>"]
+ *   npm run contorno -- <imagem.png> --ampliar=x0,y0,x1,y1 --saida=<png>
  *   npm run contorno -- --regioes=<regioes.json> --acao
  *   npm run contorno -- --regioes=<regioes.json> --registrar=<veredito.json> --por="<quem julgou, data>"
  *   npm run contorno -- --regioes=<regioes.json> --nova-serie --por=<quem decidiu>
@@ -55,6 +56,10 @@
  *   afasta do declarado mais que `toleranciaDaForma` (padrão 1.5 px), nada é
  *   ajustado e o relatório avisa o trecho, a parte e o desvio.
  *
+ * A imagem em JPG ou WEBP é convertida num PNG ao lado. O contorno guarda a
+ * impressão do arquivo de regiões (`regioesSha256`) e o que o comando reprovou
+ * (`reprovado`), que o registro do veredito recusa.
+ *
  * As rodadas ficam em `<regioes>.rodadas/`, uma por arquivo, com as sementes
  * julgadas e o veredito do crítico. A saída do contorno é
  * `<imagem>.contornos.json`, igual a cada execução.
@@ -69,15 +74,17 @@
  * caminho. A guarda do acervo (`guardas/origem-dos-contornos.mjs`) reprova o
  * contorno sem nenhum dos dois e confere o sha256 quando há caminho. */
 import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { basename, dirname, extname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { PNG } from 'pngjs';
 import {
   segmentar, silhuetaEmPedacos, sobreposicao, svgDoMapa, etiquetasFora, FONTE_DA_ETIQUETA, recortesDasDivisas, folhasDasDivisas, roteiroDoCritico, proximidadeDaBorda, MINIMO_NA_BORDA, abaixoDoMinimo, parametrosForaDoPadrao, semDonoAcima, SEM_DONO_MAXIMO, pedacosSemDono, textoDoSemDono,
 } from '../../modulos/contorno-da-imagem/src/index.js';
 import { calibrarPorAncoras } from './conferir-contra-referencia.mjs';
 import { lancarChromium } from './navegador.mjs';
-import { acaoDaPasta, aceitar, lerRodadas as lerRodadasDaPasta, registrarRodada as registrarNaPasta, novaSerie as novaSerieDaPasta } from './rodadas-com-critico.mjs';
+import { acaoDaPasta, aceitar, lerVeredito, lerRodadas as lerRodadasDaPasta, registrarRodada as registrarNaPasta, novaSerie as novaSerieDaPasta } from './rodadas-com-critico.mjs';
+import { impressaoDasRegioes, julgadoDoContorno } from './julgado-da-referencia.mjs';
 
 export const FORMATO = 'mecanifica.contornos@1';
 const REPO = resolve(fileURLToPath(new URL('../..', import.meta.url)));
@@ -217,10 +224,11 @@ export async function gravarPacote(pngBuffer, segmentacao, pasta, { opacidade = 
   return medidas;
 }
 
+const estadoDe = (arquivoRegioes) => julgadoDoContorno(arquivoRegioes.replace(/\.regioes\.json$/i, ''));
 const pastaDasRodadas = (arquivoRegioes) => arquivoRegioes.replace(/\.json$/i, '.rodadas');
 export const lerRodadas = (arquivoRegioes) => lerRodadasDaPasta(pastaDasRodadas(arquivoRegioes));
 export const registrarRodada = (arquivoRegioes, veredito, por = null) => registrarNaPasta(
-  pastaDasRodadas(arquivoRegioes), { campo: 'regioes', julgado: JSON.parse(readFileSync(arquivoRegioes, 'utf8')).regioes, por }, veredito,
+  pastaDasRodadas(arquivoRegioes), { campo: 'regioes', julgado: JSON.parse(readFileSync(arquivoRegioes, 'utf8')).regioes, por, estado: estadoDe(arquivoRegioes) }, veredito,
 );
 export const novaSerie = (arquivoRegioes, por) => novaSerieDaPasta(pastaDasRodadas(arquivoRegioes), por);
 
@@ -234,33 +242,85 @@ O arquivo de regiões:
   regioes    a semente de cada parte, em pixel: um ponto dentro dela, ou vários
   Campos opcionais: foraDoModelo, limiar, realce, formas e os da borda; a skill contorno-da-imagem os explica.
 
+  --ampliar=x0,y0,x1,y1 --saida=<png>   só o recorte ampliado, com a régua em pixel, para achar semente e âncora; dispensa --regioes
   --saida=<json>       outro lugar para os contornos
   --opacidade=0.2      a opacidade do mapa de partes sobre a imagem
   --fora-do-repositorio="<motivo>"   a imagem que não é versionada
 
 As rodadas entre desenhador e crítico, com --regioes=<regioes.json> e sem a imagem:
   --acao                          a próxima ação
-  --registrar=<veredito.json> --por="<quem julgou, data>"   grava o veredito do crítico
+  --registrar=<arquivo> --por="<quem julgou, data>"   grava o veredito do crítico: o JSON, ou a resposta inteira dele
   --nova-serie --por=<quem>       recomeça a contagem depois da parada
   --aceite-humano --por="<quem, data: motivo>" --pendencias="<texto>"
   --ajuda                         este texto`;
+
+/* A separação só lê PNG. A imagem em outro formato ganha uma cópia em PNG ao lado, e é ela que o contorno usa e cita. */
+async function emPng(imagem) {
+  if (/\.png$/i.test(imagem)) return imagem;
+  const tipo = { '.jpg': 'jpeg', '.jpeg': 'jpeg', '.webp': 'webp' }[extname(imagem).toLowerCase()];
+  if (!tipo) throw new Error(`a imagem é PNG, JPG ou WEBP, e veio ${basename(imagem)}.`);
+  const saida = `${imagem.slice(0, -extname(imagem).length)}.png`;
+  if (existsSync(saida)) { process.stdout.write(`usando ${saida}, que já está ao lado de ${basename(imagem)}; se a imagem mudou, apague o PNG e rode de novo\n`); return saida; }
+  const { chromium } = (await import('playwright')).default;
+  const navegador = await lancarChromium(chromium, { webgl: false });
+  try {
+    const pagina = await navegador.newPage();
+    const dados = await pagina.evaluate(async (url) => {
+      const img = new Image(); img.src = url; await img.decode();
+      const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+      c.getContext('2d').drawImage(img, 0, 0);
+      return c.toDataURL('image/png').split(',')[1];
+    }, `data:image/${tipo};base64,${readFileSync(imagem).toString('base64')}`);
+    writeFileSync(saida, Buffer.from(dados, 'base64'));
+  } finally { await navegador.close(); }
+  process.stdout.write(`${basename(imagem)} convertida em ${saida}; as sementes e as âncoras são em pixel dela\n`);
+  return saida;
+}
+
+/* O recorte ampliado com a régua em pixel da imagem inteira, para ler semente, âncora e cota sem adivinhar a coordenada. */
+async function ampliar(imagem, caixa, saida) {
+  const png = readFileSync(imagem);
+  const { width: W, height: H } = PNG.sync.read(png);
+  const [x0, y0, x1, y1] = caixa.split(',').map(Number);
+  if (![x0, y0, x1, y1].every(Number.isFinite) || x0 < 0 || y0 < 0 || x1 > W || y1 > H || x1 <= x0 || y1 <= y0) throw new Error(`--ampliar recebeu ${caixa}; esperado x0,y0,x1,y1 em pixel, dentro da imagem de ${W} por ${H}.`);
+  const k = Math.max(1, Math.min(16, 1000 / Math.max(x1 - x0, y1 - y0)));
+  const passo = [5, 10, 20, 50, 100, 200, 500].find((n) => n * k >= 60) ?? 500;
+  const [w, h, m] = [Math.ceil((x1 - x0) * k), Math.ceil((y1 - y0) * k), 40];
+  const marcas = (a, b) => { const r = []; for (let v = Math.ceil(a / passo) * passo; v <= b; v += passo) r.push(v); return r; };
+  const linhas = [...marcas(x0, x1).map((x) => { const u = m + (x - x0) * k; return `<path d="M${u} ${m}V${m + h}"/><text x="${u}" y="${m - 8}" text-anchor="middle">${x}</text>`; }),
+    ...marcas(y0, y1).map((y) => { const v = m + (y - y0) * k; return `<path d="M${m} ${v}H${m + w}"/><text x="${m - 4}" y="${v + 4}" text-anchor="end">${y}</text>`; })].join('');
+  const { chromium } = (await import('playwright')).default;
+  const navegador = await lancarChromium(chromium, { webgl: false });
+  try {
+    const pagina = await navegador.newPage({ viewport: { width: w + m + 10, height: h + m + 10 } });
+    await pagina.setContent(`<body style="margin:0;background:#fff"><svg width="${w + m + 10}" height="${h + m + 10}" font-family="sans-serif" font-size="12"><svg x="${m}" y="${m}" width="${w}" height="${h}" viewBox="${x0} ${y0} ${x1 - x0} ${y1 - y0}" preserveAspectRatio="none"><image href="data:image/png;base64,${png.toString('base64')}" width="${W}" height="${H}" style="image-rendering:pixelated"/></svg><g stroke="#0a7cff" stroke-opacity="0.45" fill="none">${linhas.replace(/<text[^]*?<\/text>/g, '')}</g>${linhas.replace(/<path[^>]*>/g, '')}</svg>`);
+    mkdirSync(dirname(saida), { recursive: true });
+    await pagina.screenshot({ path: saida });
+  } finally { await navegador.close(); }
+}
 
 async function principal(argv) {
   if (argv.includes('--ajuda') || argv.includes('--help')) { process.stdout.write(`${AJUDA}\n`); return 0; }
   const alvo = argv.find((a) => !a.startsWith('--'));
   const valor = (nome) => argv.find((a) => a.startsWith(`--${nome}=`))?.split('=').slice(1).join('=');
+  if (valor('ampliar')) {
+    if (!alvo || !valor('saida')) { process.stderr.write('contorno: --ampliar pede a imagem e --saida=<png>.\n'); return 2; }
+    await ampliar(await emPng(resolve(alvo)), valor('ampliar'), resolve(valor('saida')));
+    process.stdout.write(`recorte ampliado, com a régua em pixel da imagem, em ${resolve(valor('saida'))}\n`);
+    return 0;
+  }
   const regioes = valor('regioes') && resolve(valor('regioes'));
   if (!regioes) {
     process.stderr.write(`contorno: falta --regioes=<regioes.json>.\n${AJUDA}\n`);
     return 2;
   }
   if (argv.includes('--acao')) {
-    const d = acaoDaPasta(pastaDasRodadas(regioes));
+    const d = acaoDaPasta(pastaDasRodadas(regioes), estadoDe(regioes));
     process.stdout.write(`próxima ação: ${d.acao} — ${d.motivo}\n${(d.defeitos ?? []).map((x) => `  ${JSON.stringify(x)}`).join('\n')}\n`);
     return 0;
   }
   if (argv.includes('--aceite-humano')) {
-    const { arquivo: gravadoAceite, proxima } = aceitar(pastaDasRodadas(regioes), { por: valor('por'), pendencias: valor('pendencias') });
+    const { arquivo: gravadoAceite, proxima } = aceitar(pastaDasRodadas(regioes), { por: valor('por'), pendencias: valor('pendencias'), estado: estadoDe(regioes) });
     process.stdout.write(`aceite gravado em ${gravadoAceite}\npróxima ação: ${proxima.acao} — ${proxima.motivo}\n`);
     return 0;
   }
@@ -269,13 +329,13 @@ async function principal(argv) {
     return 0;
   }
   if (valor('registrar')) {
-    const veredito = JSON.parse(readFileSync(resolve(valor('registrar')), 'utf8'));
+    const veredito = await lerVeredito(resolve(valor('registrar')));
     const { arquivo, proxima } = registrarRodada(regioes, veredito, valor('por'));
     process.stdout.write(`rodada gravada em ${arquivo}\npróxima ação: ${proxima.acao} — ${proxima.motivo}\n`);
     return 0;
   }
   if (!alvo) { process.stderr.write('diga a imagem.\n'); return 2; }
-  const imagem = resolve(alvo);
+  const imagem = await emPng(resolve(alvo));
   const png = readFileSync(imagem);
   const config = JSON.parse(readFileSync(regioes, 'utf8'));
   const saida = valor('saida') ? resolve(valor('saida')) : imagem.replace(/\.png$/i, '.contornos.json');
@@ -283,7 +343,9 @@ async function principal(argv) {
   const origem = origemDaImagem(imagem, saida, { foraDoRepositorio: fora });
   const { resultado, segmentacao } = await contornosDaImagem(png, config);
   resultado.imagem = { ...origem, ...resultado.imagem };
-  writeFileSync(saida, `${JSON.stringify(resultado, null, 1)}\n`, 'utf8');
+  resultado.regioesSha256 = impressaoDasRegioes(config);
+  const gravar = () => writeFileSync(saida, `${JSON.stringify(resultado, null, 1)}\n`, 'utf8');
+  gravar();
   process.stdout.write(`contorno — ${basename(imagem)}: ${Object.keys(resultado.regioes).length} região(ões), ${resultado.mmPorPx} mm/px\n  gravado em ${saida}\n`);
   /* O pacote mora sempre ao lado da imagem, em `<nome>.pacote`, que é onde
      `npm run objeto` o procura. A pasta era escolhida por quem chamava, e a
@@ -296,6 +358,9 @@ async function principal(argv) {
   }
   {
     const medidas = await gravarPacote(png, segmentacao, pasta, { opacidade: valor('opacidade') ? Number(valor('opacidade')) : undefined, imagemAlvo: imagem, formas: resultado.formas ?? null, config });
+    /* o que devolve o contorno ao desenhador fica nele, para o registro do veredito e o lugar não o darem por pronto */
+    const reprovado = [...(medidas.abaixo.length ? [`abaixo do mínimo na borda (${medidas.minimo}): ${medidas.abaixo.join(', ')}`] : []), ...(medidas.semDono.acima ? [`${medidas.semDonoPx} pixels da silhueta sem parte`] : [])];
+    if (reprovado.length) { resultado.reprovado = reprovado; gravar(); }
     process.stdout.write(`  pacote em ${pasta}: mapa de partes, ${medidas.divisas.length} divisa(s), medidas\n`);
     if (medidas.abaixo.length) process.stdout.write(`  ABAIXO DO MÍNIMO NA BORDA (${medidas.minimo}): ${medidas.abaixo.join(', ')} — volta ao desenhador antes do crítico\n`);
     if (medidas.abaixoForaDoModelo.length) process.stdout.write(`  aviso: abaixo do mínimo na borda (${medidas.minimo}) em foraDoModelo, sem travar a rodada: ${medidas.abaixoForaDoModelo.map((n) => `${n} ${medidas.naBorda[n]}`).join(', ')}\n`);

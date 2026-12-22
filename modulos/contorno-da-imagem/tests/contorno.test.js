@@ -170,6 +170,9 @@ describe('contorno da imagem', () => {
     expect(proximaAcao([rodada(1, 7)]).acao).toBe('desenhar');
     expect(proximaAcao([rodada(1, 7), rodada(2, 9)]).acao).toBe('fechou');
     expect(proximaAcao([rodada(1, 7), rodada(2, 8), rodada(3, 8)]).acao).toBe('humano');
+    /* o desenho que muda depois de fechado começa outra contagem */
+    expect(proximaAcao([rodada(1, 7), rodada(2, 8), rodada(3, 9), rodada(4, 8)]).acao).toBe('desenhar');
+    expect(proximaAcao([rodada(1, 9), rodada(2, 8), rodada(3, 8), rodada(4, 8)])).toMatchObject({ acao: 'humano', motivo: '3 rodadas sem nota 9; a decisão é da pessoa.' });
     expect(() => validarRodada({ numero: 1, regioes: {}, veredito: { nota: 6, defeitos: [] } })).toThrow(/sem defeito/);
   });
 

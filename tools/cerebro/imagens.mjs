@@ -1,4 +1,4 @@
-/* imagens.mjs — as imagens de referência de um objeto, para as regras 2 e 4 do lugar e para a ficha do modelador.
+/* imagens.mjs — as imagens de referência de um objeto, para a regra 2 do lugar e para a ficha do modelador. A regra 4 mora em `referencia.mjs`.
  *
  * O papel de cada imagem vem de `papeis.json`: a `principal` vira prancha, a de `apoio` completa e a `substituida` não se usa. Só lê os
  * arquivos da pasta das referências; quem decide o lugar é `lugar.mjs`. */
@@ -6,7 +6,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { textoDosEixos, vistaDoNome } from '../modelar/comparar-contornos.mjs';
 import { vistaDoContorno } from '../modelar/contorno-da-peca.mjs';
-import { acaoDaPasta } from '../modelar/rodadas-com-critico.mjs';
+import { acaoDaSerie, SERIES } from './referencia.mjs';
 
 const IMAGEM = /\.(png|jpe?g|webp)$/i;
 const PRANCHA = /\.prancha\.(png|svg)$/i;
@@ -21,36 +21,23 @@ export function imagensSemPapel(f) {
   return [...new Set([...nomes, ...citadas])].filter((n) => ehImagem(n) && !Object.hasOwn(f.papeis, semExtensao(n)) && !nomes.includes(`${semExtensao(n)}.esboco.json`)).sort();
 }
 
-/* O contorno e a prancha que passam por rodadas com crítico, e o arquivo que diz que passam. */
-const SERIES = Object.freeze({
-  contorno: { nome: 'do contorno', escolhas: 'regioes.json', rodadas: 'regioes.rodadas', acao: (base) => `npm run contorno -- --regioes=${base}.regioes.json --acao` },
-  prancha: { nome: 'da prancha', escolhas: 'prancha.json', rodadas: 'prancha.rodadas', acao: (base) => `npm run contorno:prancha -- ${base}.contornos.json --acao` },
-});
+/** As imagens de apoio que não dizem se dão medida. Com medida, a regra 4 cobra o contorno delas; calada, a medida que só elas mostram chegaria ao modelador sem escala. */
+export const apoiosSemMede = (f) => Object.keys(f.papeis).filter((i) => f.papeis[i].papel === 'apoio' && f.papeis[i].mede === undefined);
 
-/** O que falta à primeira referência `principal` que não está pronta, ou null. A prancha tem de estar gravada; o contorno e a prancha que passam por rodadas com crítico têm de estar
- *  fechados, por nota ou por aceite da pessoa. A prancha feita por `.prancha.mjs`, ou gravada sem o arquivo de escolhas, não tem rodadas e vale pelo arquivo. */
-export function referenciaAberta(f) {
+/** O papel de cada imagem, para a pessoa o aceitar e quem desenha as opções achar a imagem. Sem `principal` nenhuma vira prancha, e isso se diz. */
+export function linhasDosPapeis(f) {
+  const imagens = Object.entries(f.papeis);
+  if (!imagens.length) return [];
   const nomes = arquivosDasReferencias(f);
-  const pasta = relative(f.raiz, f.pastaDasReferencias).split(sep).join('/');
-  for (const imagem of Object.keys(f.papeis).filter((i) => f.papeis[i].papel === 'principal')) {
-    const tem = (fim) => nomes.includes(`${imagem}.${fim}`);
-    const aberta = (serie) => {
-      const { nome, escolhas, rodadas, acao } = SERIES[serie];
-      if (tem('prancha.mjs') || !(tem(escolhas) || tem(rodadas))) return null;
-      const d = acaoDaPasta(join(f.pastaDasReferencias, `${imagem}.${rodadas}`));
-      return d.acao === 'fechou' ? null : `o fechamento ${nome} da referência principal ${imagem}, por nota do crítico ou aceite da pessoa (${d.motivo.replace(/\.$/, '')}); a próxima ação sai de ${acao(`${pasta}/${imagem}`)}`;
-    };
-    const falta = aberta('contorno') ?? (tem('prancha.svg') || tem('prancha.png') ? aberta('prancha') : `a prancha da referência principal ${imagem} (${imagem}.prancha.svg ou .png nas referências)`);
-    if (falta) return falta;
-  }
-  return null;
+  return [...imagens.map(([imagem, p]) => `imagem \`${nomes.find((n) => ehImagem(n) && semExtensao(n) === imagem) ?? imagem}\`: ${p.papel}${p.mede?.length ? `, mede ${p.mede.join(', ')}` : ''}${nomes.includes(`${imagem}.contornos.json`) ? `; contornos em \`${imagem}.contornos.json\`` : ''}`),
+    ...(imagens.some(([, p]) => p.papel === 'principal') ? [] : ['nenhuma imagem é `principal`: nenhuma vira prancha'])];
 }
 
 /** Quem fechou o contorno e a prancha de cada imagem em uso, para o fechamento simulado ou por aceite não se ler como nota do crítico. O registro antigo não diz quem julgou. */
 export function fechamentosDasReferencias(f) {
   const nomes = arquivosDasReferencias(f);
   return Object.keys(f.papeis).filter((i) => f.papeis[i].papel !== 'substituida').flatMap((imagem) => Object.values(SERIES).filter((s) => nomes.includes(`${imagem}.${s.rodadas}`)).flatMap((s) => {
-    const d = acaoDaPasta(join(f.pastaDasReferencias, `${imagem}.${s.rodadas}`));
+    const d = acaoDaSerie(join(f.pastaDasReferencias, imagem), s);
     return d.acao === 'fechou' ? [`fechamento ${s.nome} de \`${imagem}\`: ${d.motivo.replace(/\.$/, '')}${d.por ? '' : '; o registro não diz quem julgou'}`] : [];
   }));
 }

@@ -2,7 +2,7 @@
 /* esboco-nucleo.mjs — o esboço 2.0: as opções de forma de um esboço saem das operações do núcleo, cada uma montada como receita em
  * memória e capturada na bancada com a mesma câmera, lado a lado numa imagem só com o título e a nota de cada uma.
  *
- * Uso: npm run esboco:nucleo -- <arquivo> [--vista <v> | --vistas <v1,v2,...>] [--saida <png>] [--largura <px>] [--sem-cores]
+ * Uso: npm run esboco:nucleo -- <arquivo> [--vista <v> | --vistas <v1,v2,...>] [--saida <png>] [--largura <px>] [--sem-cores] [--referencia <img>]
  *      [--rotulos | --sem-rotulos] [--estrito] [--perto <mm>] [--so-montar]
  *
  * O arquivo é um `.esboco.json` de opções de forma (o antigo, que o leitor de `modulos/esboco-nucleo/src/ler-esboco.js` traduz sem
@@ -94,6 +94,7 @@ ${EXEMPLO}
 
   --vista <v>        isometrica, frontal, traseira, direita, esquerda, superior ou inferior (padrão: a do esboço)
   --vistas <v1,v2>   um painel por vista, cada opção numa linha (por exemplo isometrica,direita,frontal)
+  --referencia <img>  a imagem de referência ao lado das opções, no primeiro painel
   --rotulos          um número sobre cada forma e a legenda embaixo da opção (ou "rotulos": true no esboço); --sem-rotulos tira
   --estrito          sai com erro, antes da captura, se houver travessia não declarada, contato declarado que não se dá ou par Dir/Esq que mede diferente
   --perto <mm>       até que folga o relato lista o par (padrão ${PERTO_MM})
@@ -102,6 +103,9 @@ ${EXEMPLO}
   --sem-cores        a cor dos materiais, em vez de uma cor por parte; vale sozinho quando alguma forma declara cor
   --so-montar        monta, confere e imprime os números e o relato, e não abre a bancada
   --ajuda            esta mensagem
+
+A opção com valor aceita também o sinal de igual (--vista=frontal). Com "emAberto": true na raiz, a escolha espera a pessoa, e
+npm run escolha grava a opção dela em "escolha".
 
 Imprime, por opção, as partes, as faces, a caixa da malha em mm, o hash do neutroCanonico e o relato de contatos, e a posição
 da caixa comum na tela de cada captura (a mesma câmera). Precisa do Chromium do Playwright.
@@ -222,10 +226,11 @@ const ESTILO = '.p{background:#fff;border:1px solid #ddd}.i{position:relative}.i
  * @param {string} [o.vista]     a vista da bancada (uma)
  * @param {string[]} [o.vistas]  várias vistas: cada painel sai numa linha, com uma captura por vista
  * @param {string} o.saida       o PNG a gravar
+ * @param {string} [o.referencia]  a imagem de referência, no primeiro painel, na proporção dela e não na escala das opções
  * @param {string} o.titulo      a linha de cima da imagem
  * @returns {Promise<{ saida, cameras, telas: Array, largura, altura }>}
  */
-export async function capturarLadoALado({ paineis, vista, vistas = null, saida, titulo, largura = null, cores = true, rodape = '', logger = () => {} }) {
+export async function capturarLadoALado({ paineis, vista, vistas = null, saida, titulo, largura = null, cores = true, rodape = '', referencia = null, logger = () => {} }) {
   if (!paineis.length) throw new Error('nada a capturar');
   const lista = vistas?.length ? vistas : [vista];
   const grade = lista.length > 1;
@@ -270,11 +275,12 @@ export async function capturarLadoALado({ paineis, vista, vistas = null, saida, 
     if (erros.length) throw new Error(`a página da bancada emitiu erro: ${erros[0]}`);
     await page.close();
     const texto = (p) => `<div class="t">${esc(p.titulo)}</div><div class="n">${esc(p.nota)}</div>${legenda(p.rotulos)}`;
+    const alvo = referencia ? `<div class="p"${grade ? ` style="width:${W}px;margin-bottom:10px"` : ''}><div class="i" style="width:${W}px;height:${H}px"><img src="data:image/${/\.png$/i.test(referencia) ? 'png' : /\.webp$/i.test(referencia) ? 'webp' : 'jpeg'};base64,${readFileSync(referencia).toString('base64')}" width="${W}" height="${H}" style="object-fit:contain"></div><div class="t">referência</div><div class="n">a imagem do objeto, fora da escala das opções</div></div>` : '';
     const corpo = grade
-      ? blocos.map(({ p, imagens }) => `<div class="p" style="margin-bottom:10px"><div style="display:grid;grid-template-columns:repeat(${imagens.length},${W}px);gap:6px">${imagens.map((im) => `<div>${im.html}<div class="v">vista ${esc(VISTAS_BANCADA[im.vista].nome.toLowerCase())}</div></div>`).join('')}</div>${texto(p)}</div>`).join('')
-      : `<div style="display:grid;grid-template-columns:repeat(${paineis.length},${W}px);gap:10px">${blocos.map(({ p, imagens }) => `<div class="p">${imagens[0].html}${texto(p)}</div>`).join('')}</div>`;
+      ? alvo + blocos.map(({ p, imagens }) => `<div class="p" style="margin-bottom:10px"><div style="display:grid;grid-template-columns:repeat(${imagens.length},${W}px);gap:6px">${imagens.map((im) => `<div>${im.html}<div class="v">vista ${esc(VISTAS_BANCADA[im.vista].nome.toLowerCase())}</div></div>`).join('')}</div>${texto(p)}</div>`).join('')
+      : `<div style="display:grid;grid-template-columns:repeat(${paineis.length + (alvo ? 1 : 0)},${W}px);gap:10px">${alvo}${blocos.map(({ p, imagens }) => `<div class="p">${imagens[0].html}${texto(p)}</div>`).join('')}</div>`;
     const html = `<html><head><meta charset="utf-8"></head><body style="margin:0;background:#f4f2ee;font-family:sans-serif;color:#222"><div style="padding:10px 14px;font-size:20px"><b>${esc(titulo)}</b></div><div style="padding:0 14px">${corpo}</div><div style="padding:8px 14px 12px;font-size:13px;color:#555">${esc(rodape)}</div><style>${ESTILO}</style></body></html>`;
-    const colunas = grade ? lista.length : paineis.length;
+    const colunas = grade ? lista.length : paineis.length + (referencia ? 1 : 0);
     const folha = await captura.browser.newPage({ viewport: { width: colunas * (W + 10) + 30, height: H + 200 } });
     await folha.setContent(html);
     mkdirSync(dirname(saida), { recursive: true });
@@ -305,12 +311,18 @@ const caixaMm = (neutro) => { const c = caixaDaMalha(neutro); return c.min.map((
 
 async function principal(argv) {
   if (argv.includes('--ajuda') || !argv.length) { process.stdout.write(AJUDA); return argv.length ? 0 : 2; }
-  const COM_VALOR = ['--vista', '--vistas', '--saida', '--largura', '--perto'];
-  const valor = (f) => { const i = argv.indexOf(f); return i >= 0 ? argv[i + 1] : null; };
+  const COM_VALOR = ['--vista', '--vistas', '--saida', '--largura', '--perto', '--referencia'];
+  const SEM_VALOR = ['--rotulos', '--sem-rotulos', '--estrito', '--sem-cores', '--so-montar'];
+  const desconhecidas = argv.filter((a) => a.startsWith('--') && ![...COM_VALOR, ...SEM_VALOR].includes(a.split('=')[0]));
+  if (desconhecidas.length) { console.error(`esboco:nucleo: opção desconhecida ${desconhecidas.join(', ')}; as válidas são ${[...COM_VALOR, ...SEM_VALOR].join(', ')}`); return 2; }
+  /* a opção vem como `--vista=frontal` ou `--vista frontal`; com `=`, ela era ignorada em silêncio */
+  const valor = (f) => { const junta = argv.find((a) => a.startsWith(`${f}=`)); if (junta) return junta.slice(f.length + 1); const i = argv.indexOf(f); return i >= 0 ? argv[i + 1] : null; };
   const arquivo = argv.find((a, i) => !a.startsWith('--') && !COM_VALOR.includes(argv[i - 1]));
   if (!arquivo || !existsSync(arquivo)) { console.error(`esboco:nucleo: arquivo ${arquivo ?? '(nenhum)'} não existe\n\n${AJUDA}`); return 2; }
   const perto = valor('--perto') === null ? PERTO_MM : Number(valor('--perto'));
   if (!(perto >= 0)) { console.error('esboco:nucleo: --perto é uma distância em mm'); return 2; }
+  const referencia = valor('--referencia');
+  if (referencia && !existsSync(referencia)) { console.error(`esboco:nucleo: a imagem de --referencia não existe: ${referencia}`); return 2; }
   const vistas = valor('--vistas')?.split(',').map((v) => v.trim()).filter(Boolean) ?? null;
   for (const v of [...(vistas ?? []), valor('--vista')].filter(Boolean)) if (!VISTAS_BANCADA[v]) { console.error(`esboco:nucleo: vista "${v}" não existe (${Object.keys(VISTAS_BANCADA).join(', ')})`); return 2; }
   const nome = basename(arquivo).replace(/\..*$/, '');
@@ -339,7 +351,7 @@ async function principal(argv) {
   const vista = valor('--vista') ?? r.vista ?? 'isometrica';
   const saida = resolve(valor('--saida') ?? join(REPO, 'tools/bancadas/out', `esboco-nucleo-${nome}.png`));
   const res = await capturarLadoALado({
-    paineis, vista, vistas, saida, titulo: `${nome}: ${paineis.length} opções pelo núcleo`, largura: valor('--largura') === null ? null : Number(valor('--largura')), cores: !argv.includes('--sem-cores') && !r.paineis.some((p) => (p.formas ?? []).some((f) => f.cor)),
+    paineis, vista, vistas, saida, referencia, titulo: `${nome}: ${paineis.length} opções pelo núcleo`, largura: valor('--largura') === null ? null : Number(valor('--largura')), cores: !argv.includes('--sem-cores') && !r.paineis.some((p) => (p.formas ?? []).some((f) => f.cor)),
     rodape: `Mesma câmera em todas as opções${vistas ? ', vista a vista' : `: vista ${vista}`}, ortográfica, centrada na caixa que junta as opções. Cada opção é uma receita do núcleo capturada na bancada (npm run esboco:nucleo).`,
     logger: (t) => console.log(`  ${t}`),
   });

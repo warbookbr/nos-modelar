@@ -732,6 +732,11 @@ describe('prancha dos contornos', () => {
       expect(colisoesDoDesenho(desenho).filter((c) => /asaEsq\.altura/.test(`${c.a} ${c.b}`))).toEqual([]);
     });
 
+    it('recusa o `lado` contrário ao sinal de `afasta`, que antes era ignorado', () => {
+      expect(() => montar([{ parte: 'fuselagem', medida: 'altura', lado: 'esquerda', afasta: 100 }])).toThrow(/lados contrários.*Troque o sinal: -100/);
+      expect(() => montar([{ parte: 'fuselagem', medida: 'altura', lado: 'esquerda', afasta: -100 }])).not.toThrow();
+    });
+
     it('recusa a largura além dos nomes, o afastamento junto e um lado que não existe', () => {
       expect(() => montar([{ parte: 'fuselagem', medida: 'largura', alemDosNomes: true }])).toThrow(/alemDosNomes.*altura/);
       expect(() => montar([{ parte: 'fuselagem', medida: 'altura', alemDosNomes: true, afasta: 100 }])).toThrow(/alemDosNomes e afasta/);

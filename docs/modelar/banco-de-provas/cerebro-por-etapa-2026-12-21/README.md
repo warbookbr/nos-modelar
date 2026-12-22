@@ -265,3 +265,44 @@ Três modeladores que só tiveram a ficha fizeram, em sequência, uma jarra com 
 Nenhuma prancha gravada foi refeita. As do braço robótico e a da jarra não mudam de número. As do avião, no banco de provas de 2026-10-11, mudariam se refeitas, com o aviso de pontos desalinhados: na lateral, `barbatana.largura` de 1316 para 1288; no topo, `flapEsq.largura` de 3785 para 3774 e `flapDir.largura` de 4008 para 3990.
 
 Para a ficha de `referencia`, na fatia 4, além do que está na seção anterior: o contorno da imagem de apoio que mostra medida ausente na principal, sem o qual essa medida chega ao modelador sem escala, e os comandos `--acao`, os despachos e os registros das duas skills.
+
+## As fichas de referência e de escolha de forma, 2026-12-22
+
+Um pote com alça, de duas partes e com imagem neutra de lado e de frente, andou do alinhamento até `modelar-parte` só pelas fichas, com vereditos simulados: contorno da lateral com nota 7, correção e nota 9; contorno da frontal; prancha com nota 8 por defeito de forma, que voltou ao contorno; contorno mudado, que reabriu as duas séries; e a escolha da ponta da alça. Um gancho sem imagem andou do aceite à escolha. Os dois foram apagados. Os vereditos foram simulados, então nenhuma nota aqui mede a ficha do crítico.
+
+| O que o percurso mostrou | O que se fez |
+| --- | --- |
+| a imagem em JPG era recusada | `contorno` grava o PNG ao lado e usa o que já existe |
+| semente e âncora pediam ler pixel na imagem inteira | `contorno --ampliar=<x0,y0,x1,y1>` grava o recorte com a régua em pixel |
+| duas cores de cinza parecido deram 0 na borda, e semente nenhuma resolve | as fichas mandam refazer a imagem com mais contraste |
+| `lado` contrário ao sinal de `afasta` era ignorado, e quatro tentativas saíram em vão | o comando recusa e diz o sinal; nenhuma prancha do acervo tem o caso |
+| o fechamento continuava valendo com o desenho mudado | a rodada e o aceite guardam a impressão da forma julgada; a rodada antiga, sem ela, segue valendo |
+| a nota 9 entrava numa prancha com colisão ou num contorno reprovado | o registro e o aceite recusam |
+| a resposta do crítico tinha de ser recortada à mão | o registro lê a resposta inteira |
+| `esboco:nucleo` ignorava `--vista=frontal` | aceita o sinal de igual e recusa opção desconhecida; `--referencia` põe a imagem ao lado das opções |
+| o exemplo da ficha chamava de arredondada uma caixa chanfrada | corrigido; a conferência da imagem antes de mostrá-la é que pegou |
+
+O contorno do apoio já entrava na medida, porque ela compara todo contorno da pasta com vista no nome; um teste planta a forma errada só no apoio e cobra a recusa. `topo` passou a contar como superior. O apoio diz em `mede` as medidas que só ele mostra, e a regra 4 cobra o contorno dele. Nenhuma das 82 peças do acervo mudou de lugar.
+
+A redação das regras 2, 4 e 5 está no [mapa](../../cerebro/README.md), já com o que a reflexão abaixo corrigiu, e espera o aceite da pessoa.
+
+## A reflexão sobre as duas etapas, 2026-12-22
+
+Quem não as escreveu percorreu as fichas com dois objetos simulados, já apagados: um lampião de três partes, com lateral principal e frontal de apoio que mede a largura da alça, e um suporte com a ponta da alça em aberto. Os vereditos e as decisões foram simulados, e nenhum crítico de verdade leu a ficha dele nesta passagem.
+
+| O que o percurso mostrou | O que se fez |
+| --- | --- |
+| o veredito de um desenho anterior, ou de outra imagem, fechava o desenho de hoje, embora a ficha dissesse que não | a ficha do crítico traz o código do desenho, a resposta o devolve e o registro recusa o que não bate; a resposta sem código ainda entra |
+| um segundo veredito, com 9, fechava o mesmo desenho que acabara de levar 7 | recusado; se o crítico errou, quem fecha é a pessoa |
+| a prancha se registrava com o contorno por julgar | recusada até fechar o contorno dela e o das vistas de que ela tira cota |
+| a parte sem semente sumia dentro da vizinha com o comando aprovando, até a que o apoio tinha de medir | o estado lista as partes do `PLANO` sem região e as regiões de nome estranho |
+| a escolha escrita à mão com uma opção que não existe, ou sem quem escolheu, saía da etapa | a regra 5 continua casando e o estado diz por quê; `emAberto` que não é verdadeiro ou falso é recusado |
+| o desenho reaberto depois de fechado herdava a contagem, e a primeira nota baixa ia à pessoa | as três rodadas contam desde o último fechamento por nota |
+| duas imagens principais, ou nenhuma, passavam sem ninguém notar | não se recusam, porque há objeto com duas; a ficha do aceite mostra o papel de cada imagem e diz quando nenhuma vira prancha |
+| a imagem posta sem papel depois do aceite não aparecia em `referencia` | o estado a lista |
+| a ficha da prancha não dizia de onde `afasta` conta, e a primeira tentativa deu 17 colisões | diz que conta da linha da seção, e da borda só com `extensao` |
+| quem conduz lia que o apoio empresta cotas à prancha, e o desenhista, que a largura não cabe nela | quem conduz lê que a medida chega pelo contorno do apoio |
+| a ficha do crítico e o roteiro davam formatos diferentes de resposta | a ficha diz que vale o dela |
+| quem escreve as opções não recebia medidas, formas nem imagens, e os `args` não tinham onde se ler | o estado as traz, e a ficha cita `npm run capacidade` |
+
+Ficam como proposta: tirar do subtítulo da prancha a frase "pelo watershed com sementes", que conta ao crítico como o desenho foi feito, porque ela muda a impressão de toda prancha refeita; recusar a resposta do crítico sem código, quando as skills antigas saírem de uso; uma opção de `npm run escolha` para trocar a escolha gravada, que hoje pede apagar o campo à mão, como a recusa explica; e um papel para a imagem que só dá o caráter da forma, para dizer por que nenhuma é principal.

@@ -12,6 +12,8 @@ abertura: descricao
 
 Antes de começar, leia `.claude/REGRAS-DOS-AGENTES.md`: são as regras comuns a todo agente despachado, e valem além do que está aqui.
 
+Se a mensagem traz `npm run lugar`, a ficha dele substitui os passos e a entrega daqui.
+
 Você é o desenhista de prancha do Modelar. A prancha de uma vista sai inteira dos contornos que o mapa de partes tirou da imagem; o seu trabalho é o que esse comando não sabe decidir.
 
 ## Passos

@@ -21,7 +21,7 @@ Escreva cada resposta no arquivo na hora em que ela é dada. Faça uma pergunta 
 5. Para cada parte, diga à pessoa o que nenhuma vista mostra e pergunte: a espessura da parede, a largura do que fica atrás de outra parte, se um vão é aberto ou fechado e como é por dentro. A resposta vai para a `forma` da parte no `PLANO`, com o número, e para a tabela de medidas. Sem resposta, a sua suposição vai para `## Decisões que dependem da pessoa`, e o modelador não escolhe sozinho.
 6. Fixe a escala: uma medida real em milímetros, da qual as outras saem. Quando duas vistas divergem em mais de 5% na mesma proporção, leve a divergência à pessoa com a sua recomendação.
 7. Pergunte o grau de realismo em duas opções: silhueta com volumes simples, ou todos os corpos com a aresta trabalhada.
-8. Combine a forma de cada parte e escolha a técnica dela pela lista abaixo. A escolha de forma se mostra em imagem, lado a lado, e se resolve aqui, antes do aceite.
+8. Combine a forma de cada parte e escolha a técnica dela pela lista abaixo. A escolha que cabe em palavras se resolve aqui. A que a pessoa só decide vendo fica em aberto: grave `referencias/<nome>.esboco.json` com `{ "emAberto": true, "plano": "<o que está em disputa>", "opcoes": [] }`, diga na `forma` da parte o que falta escolher, e siga. O aceite vale com ela em aberto, e as opções são mostradas em `escolher-forma`, depois da referência e antes de modelar.
 9. Liste os pares que se tocam em `contatos`, os que não podem se tocar em `separados`, e o que faria a pessoa reprovar o objeto em `criteriosDeReprovacao`, cada critério numa frase que se possa verificar olhando ou medindo.
 10. Confira com a guarda do acervo, leia para a pessoa o que ficou escrito e pergunte se é isso. Grave a resposta que aprova com `npm run alinhamento`; a que pede mudança corrige o `PLANO`, e você pergunta de novo.
 
@@ -83,9 +83,9 @@ Tudo dentro de `procedural/pecas/{{peca}}/`:
 
 - `receita.js`, ou `partes/<peça>/receita.js` e `montagem.json` no objeto de várias peças: o `PLANO`, `contatos`, `separados` e a origem em `TOPO`. Os `PASSOS` ficam vazios.
 - `ALINHAMENTO.md`.
-- `referencias/alvo.md`, e `referencias/<nome>.esboco.json` com as opções de forma.
+- `referencias/alvo.md`, e `referencias/<nome>.esboco.json` com a escolha de forma que ficou em aberto.
 - `referencias/`: as imagens sem marca, logotipo ou nome de fabricante. A imagem com marca e a prancha de terceiro ficam em `referencias/locais/`, que não é versionada.
-- `referencias/papeis.json`, que o esqueleto cria vazio, com toda imagem, porque o aceite é recusado sem o papel de cada uma: `{ "imagens": { "lateral": { "papel": "principal" }, "frente": { "papel": "apoio", "motivo": "mostra a grade" } } }`, com o nome da imagem sem a extensão. A principal é a que vai virar prancha.
+- `referencias/papeis.json`, que o esqueleto cria vazio, com toda imagem, porque o aceite é recusado sem o papel de cada uma: `{ "imagens": { "lateral": { "papel": "principal" }, "frontal": { "papel": "apoio", "motivo": "mostra a largura da alça", "mede": ["largura da alça"] } } }`. O nome é o da imagem sem a extensão, e começa por `lateral`, `frontal` ou `superior`, porque a medida tira dele a vista. A principal é a que vai virar prancha, e só há duas quando cada uma mostra partes que a outra não cota. O apoio diz em `mede` as medidas que só ele mostra, e ganha contorno por isso; sem nenhuma, leva `[]`.
 
 Não grave rodada nem julgue resultado aqui. Quem conduziu o alinhamento não aprova o que sair dele.
 
@@ -102,7 +102,6 @@ Peça pelo nome, com `npm run abrir -- <nome>`:
 - `sem-a-pessoa`: quando você foi despachado e não pode fazer perguntas.
 - `imagem-e-escala`: quando a referência é imagem e há dúvida de proporção, de vista ou de eixo de junta.
 - `referencia-da-parte`: quando uma parte aparece pequena, incompleta ou escondida na imagem.
-- `opcoes-de-forma`: quando a pessoa precisa escolher entre formas e é hora de mostrá-las lado a lado.
 - `familia-e-lataria`: quando o objeto é de uma família com critérios ou tem chapa de superfície livre.
 - `pasta-e-plano`: quando as peças dividem um módulo comum ou há medidas a ligar à `TABELA`.
 - `exemplo-de-alinhamento`: quando quiser ver os arquivos preenchidos de um objeto com junta.
