@@ -97,6 +97,11 @@ describe('a mudança só de porta', () => {
     escrever(join(obj, 'partes/b/receita.js'), parte({ lado: 0.2, y: 0.01 }));
     escrever(join(obj, 'montagem.etapas.json'), registro(aceite(), reabertura, aceite({ y: 0.01, pose: 0.01 })));
     expect((await objetosSoDePorta(r, semCache)).get('objeto').soDePorta).toBe(true);
+    /* a refixação de hoje grava as fontes no aceite, e a auditoria que a segue, a conferência */
+    const comFontes = aceite({ y: 0.01, pose: 0.01 });
+    escrever(join(obj, 'montagem.etapas.json'), registro(aceite(), reabertura, { ...comFontes, aceite: { ...comFontes.aceite, fontes: { receita: 'sha256:a', encaixe: 'sha256:b' } } }));
+    escrever(join(obj, 'montagem.conferencia.json'), '{"aceites":{}}\n');
+    expect((await objetosSoDePorta(r, semCache)).get('objeto').soDePorta).toBe(true);
     escrever(join(obj, 'montagem.json'), '{"instancias":[{"id":"y"}]}\n');
     expect((await objetosSoDePorta(r, semCache)).get('objeto')).toMatchObject({ soDePorta: false, motivo: expect.stringMatching(/não é fonte de receita \(montagem\.json\)/) });
   });

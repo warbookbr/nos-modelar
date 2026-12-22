@@ -9,12 +9,15 @@
  * A peça de partes (`montagem.json` e `partes/`): o alinhamento e as referências se leem na raiz, e as regras 6 a 10 percorrem as partes
  * que a montagem cita, na ordem das `etapas` dela. O foco é a parte em que a regra casou.
  *
+ * As etapas `montar` e `exportar` e as bordas se leem em `montar-e-exportar.mjs`. Sem peça, a resposta é a borda `fora-do-mapa`; a pasta com
+ * um JSON que não se lê é `situacao-irregular`, com o nome do arquivo.
+ *
  * O nome sem pasta não é lugar: é recusado com os nomes parecidos, e com `--nova` responde pela regra 2.
  *
  * Em `modelar-parte`, a ficha do modelador termina com a folha de cada técnica da parte em foco, e `--parte` a pede para outra parte da mesma receita.
  * `--parte` também a traz em `criticar`, enquanto a receita de hoje não tem rodada: a medida pode reprovar uma parte que já tem passo.
  *
- * Uso: npm run lugar -- <peça> [--nova] [--papel=<papel>] [--parte=<parte>] [--json] [--ajuda] */
+ * Uso: npm run lugar -- [<peça>] [--nova] [--papel=<papel>] [--parte=<parte>] [--json] [--ajuda] */
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
@@ -24,7 +27,7 @@ import { proximaAcao } from '../../src/autoria/laco-de-modelagem.js';
 import { normalizarPlanoDeModelagem } from '../../src/autoria/plano-de-modelagem.js';
 import { rodadaFechou } from '../../src/autoria/veredito-de-forma.js';
 import { distanciaDeEdicao, lerArgumentos } from '../modelar/argumentos.mjs';
-import { ARQUIVO_SEM_RODADA, lerAlinhamento, lerDeclaracaoSemRodada, lerReferencias } from '../modelar/fluxo-do-objeto.mjs';
+import { lerAlinhamento, lerDeclaracaoSemRodada, lerReferencias } from '../modelar/fluxo-do-objeto.mjs';
 import { importarReceita, receitaDoModulo } from '../modelar/importar-receita.mjs';
 import { comandoDaDecisao, lerDecisoesDaPessoa, lerRodadas } from '../modelar/leitura-das-rodadas.mjs';
 import { papeisDasReferencias, pastaDasReferencias } from '../modelar/objeto.mjs';
@@ -34,6 +37,7 @@ import { decisaoSobreAsParadas, impressaoDasFontes } from '../modelar/rodada-de-
 import { linhasDasEscolhas, escolhaEmAberto as esbocoEmAberto } from './escolha-de-forma.mjs';
 import { apoiosSemMede, fechamentosDasReferencias, imagensNaFicha, imagensSemPapel, linhasDosPapeis } from './imagens.mjs';
 import { faltaParaOCritico, fichaDaReferencia, janelasDaReferencia, pontoDaReferencia, soOPasso } from './referencia.mjs';
+import { daMontagemEDaExportacao, faltaExportar, ilegiveisDe, lerMontagemConferida, pontoDeMontar, pontoIrregular } from './montar-e-exportar.mjs';
 import { folhasDaParte } from './tecnicas.mjs';
 
 export const REPO = resolve(fileURLToPath(new URL('../..', import.meta.url)));
@@ -41,7 +45,8 @@ export const PASTA_DAS_FICHAS = 'docs/modelar/cerebro/etapas';
 export const PAPEIS = Object.freeze(['quem-conduz', 'modelador', 'critico', 'desenhista']);
 /* `peca` e `foco` entram nos comandos da ficha, para ela nunca citar o nome de outra peça. */
 export const JANELAS = Object.freeze({ estado: '{{estado-do-foco}}', decisoes: '{{decisoes-em-vigor}}', peca: '{{peca}}', foco: '{{foco}}', receita: '{{receita}}', despacho: '{{despacho}}', folhas: '{{folhas}}', encaixe: '{{encaixe}}', variasPecas: '{{varias-pecas}}', instancia: '{{instancia}}',
-  imagem: '{{imagem}}', base: '{{base}}', gerar: '{{gerar}}', registrar: '{{registrar}}', pacote: '{{pacote}}', desenho: '{{desenho}}', roteiro: '{{roteiro}}', esboco: '{{esboco}}' });
+  imagem: '{{imagem}}', base: '{{base}}', gerar: '{{gerar}}', registrar: '{{registrar}}', pacote: '{{pacote}}', desenho: '{{desenho}}', roteiro: '{{roteiro}}', esboco: '{{esboco}}',
+  montagem: '{{montagem}}', fixar: '{{fixar}}', mudar: '{{mudar}}' });
 
 /* O comando de hoje de cada lugar, enquanto a ficha dele não está escrita. */
 export const ROTEIRO_DO_LUGAR = Object.freeze({
@@ -64,6 +69,10 @@ const FICHAS = Object.freeze({
   referencia: { papeis: ['quem-conduz', 'desenhista', 'critico'] },
   'escolher-forma': { arquivo: 'escolher-forma.md', papeis: ['quem-conduz'] },
   'modelar-parte': { arquivo: 'modelar-parte.md', papeis: ['quem-conduz', 'modelador'], doPapel: { 'quem-conduz': 'modelar-parte-conduzir.md' } },
+  montar: { arquivo: 'montar.md', papeis: ['quem-conduz'] },
+  exportar: { arquivo: 'exportar.md', papeis: ['quem-conduz'] },
+  fechada: { arquivo: 'fechada.md', papeis: ['quem-conduz'] },
+  'situacao-irregular': { arquivo: 'situacao-irregular.md', papeis: ['quem-conduz'] },
 });
 const FICHA_DA_REGRA = Object.freeze({ 3: 'alinhar-aceite.md' });
 /* O que a ficha de `modelar-parte` ganha na peça de montagem: a seção do encaixe que cabe ao papel, do arquivo que a porta entrega inteiro. */
@@ -87,8 +96,7 @@ function lerJson(arquivo, raiz) {
 }
 
 /* O PLANO da receita e o que ela declara ao lado: `{ plano, ordem, destino, defeito, contatos, separados, partesSemPasso, passoDaParte }`. `ordem` são os nomes das partes como a receita os declara, porque a forma
-   canônica os ordena por letra. O `destino` sai antes de normalizar: o normalizador ainda não o conhece, e passa a conhecer com a
-   ficha de `exportar`. */
+   canônica os ordena por letra. */
 async function lerPlano(arquivo) {
   let cru;
   let receita;
@@ -99,8 +107,8 @@ async function lerPlano(arquivo) {
   } catch (erro) { return { plano: null, ordem: [], destino: null, defeito: `a receita não importa (${primeiraLinha(erro?.message ?? erro)})` }; }
   if (cru === undefined || cru === null) return { plano: null, ordem: [], destino: null, defeito: 'a receita não declara o PLANO' };
   try {
-    const { destino = null, ...resto } = cru;
-    const plano = normalizarPlanoDeModelagem(resto);
+    const plano = normalizarPlanoDeModelagem(cru);
+    const destino = plano.destino ?? null;
     const ordem = cru.partes.map((p) => p.nome.trim());
     return { plano, ordem, destino, defeito: null, contatos: receita?.contatos ?? [], separados: receita?.separados ?? [],
       partesSemPasso: () => partesSemPasso(receita, ordem), passoDaParte: (nome) => receita.PASSOS.find((p) => p?.[1]?.nome === nome)?.[1] ?? null, portas: () => portasDaReceita(receita), origem: () => origemDaReceita(receita) };
@@ -176,7 +184,8 @@ export async function lerFatos(peca, { raiz = REPO } = {}) {
   if (existsSync(join(pasta, 'montagem.json'))) {
     fatos.montagem = lerJson(join(pasta, 'montagem.json'), raiz);
     const registro = join(pasta, 'montagem.etapas.json');
-    if (existsSync(registro)) fatos.aceites = aceitesVigentes(lerJson(registro, raiz));
+    const eventos = existsSync(registro) ? lerJson(registro, raiz) : null;
+    if (eventos) fatos.aceites = aceitesVigentes(eventos);
     /* a ordem das `etapas`, e depois as instâncias que elas não citam */
     const instancias = (fatos.montagem.instancias ?? []).filter((i) => i?.alvo?.tipo === 'peca');
     const etapas = fatos.montagem.etapas ?? [];
@@ -184,6 +193,7 @@ export async function lerFatos(peca, { raiz = REPO } = {}) {
     for (const ref of new Set(naOrdem.map((i) => i.alvo.ref))) {
       fatos.unidades.push(await lerUnidade(ref, receitaDe(ref), naOrdem.filter((i) => i.alvo.ref === ref).map((i) => i.id)));
     }
+    lerMontagemConferida(fatos, eventos, (arquivo) => lerJson(arquivo, raiz));
   } else if (!fatos.pecasEmPartes && existsSync(join(pasta, 'receita.js'))) {
     fatos.unidades.push(await lerUnidade(peca, join(pasta, 'receita.js'), []));
   }
@@ -212,13 +222,9 @@ const naoConfere = (u) => (u.ultima?.partes ?? []).filter((p) => p.confere === f
 const cita = (nomes) => nomes.map((n) => `\`${n}\``).join(', ');
 
 function contradicao(f) {
-  for (const u of f.unidades.filter((x) => x.receita)) {
-    if (u.rodadas.length && !f.alinhamento.aceite) {
-      return naUnidade('situacao-irregular', u, `o aceite da pessoa ao alinhamento, na seção "Aceite" do ALINHAMENTO.md: há ${u.rodadas.length} rodada(s) gravada(s) sem ele`);
-    }
-    if (u.declaracao && !u.declaracao.valida && !u.declaracao.velha) return naUnidade('situacao-irregular', u, `um ${ARQUIVO_SEM_RODADA} bem escrito: ${u.declaracao.problema}`);
-  }
-  return null;
+  const p = pontoIrregular(f);
+  if (!p) return null;
+  return p.u ? naUnidade('situacao-irregular', p.u, p.falta) : naPeca('situacao-irregular', p.falta);
 }
 
 function alinhamentoIncompleto(f) {
@@ -313,26 +319,22 @@ function faltaNaRodada(u, f, parte) {
   return medidas.passou ? `a nota mínima na rodada ${numero}: o crítico deu ${veredito.nota}${veredito.defeitos.length ? '' : ' e não apontou defeito'}` : `a medida que a rodada ${numero} reprovou`;
 }
 
-function semAceiteDeInstancia(f) {
-  for (const u of f.montagem ? f.unidades : []) {
-    const instancia = u.instancias.find((i) => !f.aceites.has(i));
-    if (instancia) return naUnidade('montar', u, `o aceite do encaixe da instância ${instancia} em montagem.etapas.json, gravado por npm run etapas -- procedural/pecas/${f.peca}/montagem.json --fixar ${instancia} --por "<quem, data: palavras>"`);
-  }
-  return null;
+function montagemAberta(f) {
+  const p = pontoDeMontar(f);
+  if (!p) return null;
+  return p.u ? naUnidade('montar', p.u, p.falta) : naPeca('montar', p.falta);
 }
 
-function semArquivo(u) {
-  if (!u.destino) return null;
-  const { formato, caminho } = u.destino;
-  if (typeof caminho !== 'string' || !caminho) throw new Error(`${u.ref}: o destino do PLANO recebeu ${JSON.stringify(u.destino)}; esperado { formato, caminho }, com o caminho relativo à pasta da peça.`);
-  return existsSync(resolve(u.pasta, caminho)) ? null : naUnidade('exportar', u, `o arquivo ${caminho} (${formato}), que o destino do PLANO declara`);
+function semArquivo(u, f) {
+  const falta = faltaExportar(u, f, (arquivo) => lerJson(arquivo, f.raiz));
+  return falta ? naUnidade('exportar', u, falta) : null;
 }
 
 /** As regras do mapa, na ordem: a posição na lista, a partir de 1, é o número da regra. */
 export const REGRAS = Object.freeze([
   contradicao, alinhamentoIncompleto, semAceite, semReferencia, escolhaEmAberto,
   /* 6 a 10, por parte */ ajusteSolto, parteSemPasso, semJulgamento, esperaDecisao, pedeCorrecao,
-  semAceiteDeInstancia, porUnidade(semArquivo), () => naPeca('fechada', 'nada; uma decisão nova da pessoa reabre a peça'),
+  montagemAberta, porUnidade(semArquivo), () => naPeca('fechada', 'nada; uma decisão nova da pessoa reabre a peça'),
 ]);
 const DA_PARTE = Object.freeze({ de: 6, ate: 10 });
 
@@ -375,6 +377,7 @@ export function estadoDoFoco(f, lugar) {
     if (!u.plano) continue;
     const semTecnicas = u.ordem.filter((nome) => !u.plano.partes.find((p) => p.nome === nome).tecnicas);
     linhas.push(`partes sem o campo \`tecnicas\`${de}: ${cita(semTecnicas) || 'nenhuma'}`, `contatos declarados${de}: ${u.contatos.length}`);
+    if (u.destino) linhas.push(`arquivo a gerar no fim${de}: \`${u.destino.caminho}\`${u.destino.oQue === 'objeto' ? ', do objeto inteiro' : ''}`);
   }
   const a = f.alinhamento;
   linhas.push(`\`ALINHAMENTO.md\`: ${!existsSync(join(f.pasta, 'ALINHAMENTO.md')) ? 'não existe' : a.feito ? 'com as medidas e as partes' : `falta ${a.falta.join(' e ')}`}`);
@@ -558,6 +561,7 @@ export function decisoesEmVigor(f, lugar) {
 
 /** A primeira linha: o lugar, a regra, o foco e o fato que falta. */
 export function linhaDoLugar(l) {
+  if (l.lugar === 'fora-do-mapa') return `lugar: fora-do-mapa; falta: ${l.falta}`;
   return `lugar: ${l.lugar} (regra ${l.regra}); foco: ${l.foco}${l.parte ? `, parte ${l.parte}` : ''}; falta: ${l.falta}`;
 }
 
@@ -569,16 +573,37 @@ function nomesParecidos(peca, raiz) {
     .sort((a, b) => a.d - b.d || (a.nome < b.nome ? -1 : 1)).slice(0, 5).map((x) => x.nome);
 }
 
+/* Os fatos e o lugar. Quando a leitura falha porque um JSON da pasta não se lê, o lugar é a situação irregular, com o nome de cada arquivo; a
+   falha que não é essa segue como erro. */
+async function lerComOLugar(peca, raiz) {
+  try { const fatos = await lerFatos(peca, { raiz }); return { fatos, daRegra: lugarDosFatos(fatos) }; } catch (erro) {
+    const pasta = join(raiz, 'procedural/pecas', String(peca));
+    const ilegiveis = NOME_DE_PECA.test(peca ?? '') && ehPasta(pasta) ? ilegiveisDe(pasta, raiz) : [];
+    if (!ilegiveis.length) throw erro;
+    const fatos = { peca, raiz, pasta, existe: true, montagem: null, unidades: [], aceites: new Map(), ilegiveis };
+    return { fatos, daRegra: lugarDosFatos(fatos) };
+  }
+}
+
+/** A resposta de quem pergunta o lugar sem dizer peça: a borda do trabalho que não é modelagem. */
+export function foraDoMapa(raiz = REPO) {
+  const arquivo = `${PASTA_DAS_FICHAS}/fora-do-mapa.md`;
+  const acervo = join(raiz, 'procedural/pecas');
+  const pecas = ehPasta(acervo) ? readdirSync(acervo).filter((n) => ehPasta(join(acervo, n))).length : 0;
+  const texto = readFileSync(join(REPO, arquivo), 'utf8').replace(JANELAS.estado, () => lista(['nenhuma peça foi dita, e por isso nenhum fato foi lido', `peças no acervo: ${pecas}`])).replace(JANELAS.decisoes, () => lista(['as decisões de peça moram na pasta de cada uma; as do trabalho no código, no plano ativo']));
+  return { formato: 'modelar.lugar', versao: 1, papel: 'quem-conduz', peca: null, lugar: 'fora-do-mapa', regra: null, foco: null, parte: null, falta: 'o nome da peça, se o trabalho é numa', roteiro: null, ficha: { arquivo, texto }, semFicha: null };
+}
+
 /** O lugar da peça com a ficha: `{ formato, versao, peca, papel, lugar, regra, foco, parte, falta, roteiro, ficha }`, com `ficha` nula quando não há. */
 export async function lugarDaPeca(peca, { raiz = REPO, papel = 'quem-conduz', nova = false, parte = null } = {}) {
   if (!PAPEIS.includes(papel)) throw new Error(`--papel recebeu '${papel}'; esperado um de: ${PAPEIS.join(', ')}.`);
-  const fatos = await lerFatos(peca, { raiz });
+  const { fatos, daRegra } = await lerComOLugar(peca, raiz);
   if (!fatos.existe && !nova) {
     const parecidos = nomesParecidos(peca, raiz);
     throw new Error(`não há peça \`${peca}\`; ${parecidos.length ? `as de nome parecido são ${parecidos.join(', ')}` : 'nenhuma tem nome parecido'}. Para começar uma peça nova: \`npm run lugar -- ${peca} --nova\`.`);
   }
   if (fatos.existe && nova) throw new Error(`a peça \`${peca}\` já existe, e --nova é para o nome que ainda não tem pasta. Para saber onde ela está: \`npm run lugar -- ${peca}\`.`);
-  const { pedida = false, ...lugar } = parte === null ? lugarDosFatos(fatos) : comAParte(fatos, lugarDosFatos(fatos), parte, papel);
+  const { pedida = false, ...lugar } = parte === null ? daRegra : comAParte(fatos, daRegra, parte, papel);
   const ponto = lugar.lugar === 'referencia' ? pontoDaReferencia(fatos) : null;
   const daEtapa = FICHAS[pedida ? 'modelar-parte' : lugar.lugar];
   let ficha = null;
@@ -622,7 +647,12 @@ function preenchida(modelo, fatos, lugar, papel) {
     const daEtapa = janelasDaReferencia(fatos, lugar.ponto, papel, { medidas: tabelaDoAlinhamento(fatos, TITULO_DAS_MEDIDAS), aceite: fatos.alinhamento.aceite, semPapel: imagensSemPapel(fatos) });
     for (const [nome, texto] of Object.entries(daEtapa)) if (JANELAS[nome]) janelas[JANELAS[nome]] = () => texto;
   }
-  return comOEncaixe(lugar.ponto ? soOPasso(modelo, lugar.ponto.passo) : modelo, fatos, papel).replace(/\{\{[a-z-]+\}\}/g, (janela) => (janelas[janela] ?? (() => janela))());
+  const doFim = daMontagemEDaExportacao(fatos, lugar, { vizinhas: (x) => encaixeDaPeca(fatos, x) });
+  for (const [nome, texto] of Object.entries(doFim?.janelas ?? {})) janelas[JANELAS[nome]] = texto;
+  /* com um JSON ilegível na pasta, as decisões gravadas podem estar nele */
+  if (fatos.ilegiveis) janelas[JANELAS.decisoes] = () => '- só se leem depois do conserto';
+  const passo = lugar.ponto?.passo ?? doFim?.passo;
+  return comOEncaixe(passo ? soOPasso(modelo, passo) : modelo, fatos, papel).replace(/\{\{[a-z-]+\}\}/g, (janela) => (janelas[janela] ?? (() => janela))());
 }
 
 /* A seção do encaixe e a do objeto de várias peças entram no texto antes das outras janelas, porque trazem algumas; na peça avulsa as linhas delas saem. */
@@ -636,11 +666,12 @@ function comOEncaixe(modelo, fatos, papel) {
 
 export const emTexto = (l) => (l.ficha ? `${linhaDoLugar(l)}\n\n${l.ficha.texto.trimEnd()}` : `${linhaDoLugar(l)}\n${l.semFicha}`);
 
-const AJUDA = `npm run lugar -- <peça> [--nova] [--papel=<papel>] [--parte=<parte>] [--json]   (node tools/cerebro/lugar.mjs)
+const AJUDA = `npm run lugar -- [<peça>] [--nova] [--papel=<papel>] [--parte=<parte>] [--json]   (node tools/cerebro/lugar.mjs)
 Diz em que lugar do mapa do Cérebro a peça está e entrega a ficha dele. A primeira linha traz o lugar, a regra que casou, o foco e o
 fato que falta. Só lê os fatos gravados na pasta da peça; não mede nem grava.
 
-  <peça>     o nome da pasta em procedural/pecas/ (garrafa-de-vidro); a parte se lê pela peça dela
+  <peça>     o nome da pasta em procedural/pecas/ (garrafa-de-vidro); a parte se lê pela peça dela;
+             sem ele, a resposta é a do trabalho que não é modelagem de peça
   --nova     a peça ainda não tem pasta: responde o lugar onde ela começa; sem isto, o nome sem pasta é recusado
   --papel    quem recebe a ficha: ${PAPEIS.join(', ')} (padrão quem-conduz)
   --parte    em modelar-parte, a ficha de outra parte da mesma receita (corpo); sem isto, a primeira que falta. Em criticar,
@@ -653,8 +684,8 @@ export async function rodar(argv, { raiz = REPO } = {}) {
   try {
     const lido = lerArgumentos(argv, { opcoes: ['papel', 'parte'], bandeiras: ['json', 'nova', 'ajuda'], posicional: { nome: 'a peça', obrigatorio: false } });
     if (lido.bandeira('ajuda')) return { codigo: 0, texto: AJUDA };
-    if (!lido.posicional) return { codigo: 2, texto: `lugar: diga a peça.\n${AJUDA}` };
-    const l = await lugarDaPeca(lido.posicional, { raiz, papel: lido.opcao('papel', 'quem-conduz'), nova: lido.bandeira('nova'), parte: lido.opcao('parte') });
+    if (!lido.posicional && (lido.bandeira('nova') || lido.opcao('parte') !== null)) throw new Error('--nova e --parte pedem o nome da peça.');
+    const l = !lido.posicional ? foraDoMapa(raiz) : await lugarDaPeca(lido.posicional, { raiz, papel: lido.opcao('papel', 'quem-conduz'), nova: lido.bandeira('nova'), parte: lido.opcao('parte') });
     return { codigo: 0, texto: lido.bandeira('json') ? JSON.stringify(l, null, 2) : emTexto(l) };
   } catch (erro) { return { codigo: 2, texto: `lugar: ${erro.message}` }; }
 }

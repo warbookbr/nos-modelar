@@ -238,7 +238,7 @@ export function acrescentarAceite(registro, medido, instancia, aceite = {}) {
   const evento = congelar(structuredClone({
     tipo: 'aceite',
     instancia,
-    aceite: { por, ...(observacao ? { observacao } : {}), ...(defeitosAceitos.length ? { defeitosAceitos } : {}), ...(aceite.analise ? { analise: aceite.analise } : {}) },
+    aceite: { por, ...(observacao ? { observacao } : {}), ...(defeitosAceitos.length ? { defeitosAceitos } : {}), ...(aceite.analise ? { analise: aceite.analise } : {}), ...(aceite.fontes ? { fontes: aceite.fontes } : {}) },
     impressao,
   }));
   return { ...registro, eventos: [...registro.eventos, evento] };

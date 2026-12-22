@@ -16,13 +16,20 @@
  *   node tools/modelar/etapas-da-montagem.mjs <montagem.json>
  *   node tools/modelar/etapas-da-montagem.mjs <montagem.json> --fixar <instância> --por <quem> [--observacao <texto>] [--aceite-humano]
  *   node tools/modelar/etapas-da-montagem.mjs <montagem.json> --reabrir <instância> --por "<quem, data: motivo>"
- *   node tools/modelar/etapas-da-montagem.mjs <montagem.json> --olhar [--vistas frontal,direita,isometrica] [--foco <instância>]
+ *   node tools/modelar/etapas-da-montagem.mjs <montagem.json> --auditar [--curso] [--json]
+ *   node tools/modelar/etapas-da-montagem.mjs <montagem.json> --auditar --gravar [--por "<quem, data: palavras>"]
+ *   node tools/modelar/etapas-da-montagem.mjs <montagem.json> --olhar [--vistas frontal,direita,isometrica] [--foco <instância>] [--junta <id>=<valor>,...]
  *
  * O registro é o da versão 3: eventos (aceites e reaberturas) e a impressão de cada aceite, e o estado de cada etapa, que nunca é
  * gravado, sai da comparação da impressão de agora com a do aceite (`etapas-pela-impressao.js`). `--fixar` e `--reabrir` só
  * acrescentam eventos. `--reabrir` reabre a etapa fixa ou a quebrada e não mede nada; as posteriores seguem fixas enquanto a
  * impressão delas for a do aceite, e `--fixar` avisa das posteriores que seguem quebradas. O registro de versão 1 ou 2 recusa com o
  * caminho da migração, que saiu do repositório em 2026-11-26 e se recupera do histórico (`migrar-etapas-para-impressao.mjs` em 9118ea08).
+ *
+ * `--curso` leva cada junta de `articulacoes.json` pelo curso dela e reprova o que se invade no caminho. `--gravar` faz isso também e escreve
+ * a conferência ao lado da montagem (`fontes-do-aceite.mjs`): as etapas que seguem fixas com as fontes de hoje e, com todas fixas, a auditoria.
+ * O par que a medida não decide só se grava com `--por`, porque quem o aceita é a pessoa. Na montagem de um objeto do acervo, os
+ * comandos que gravam terminam com o lugar seguinte.
  *
  * `--olhar` desenha juntas, em vista ortográfica, as etapas que já têm
  * geometria. A parte de cada etapa era mostrada sozinha, e a pessoa não
@@ -32,7 +39,7 @@
  * crítico, que leu um degrau na junta do capô e a deriva mais grossa do que é.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { basename, dirname, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { assinaturaDaForma } from '../../src/autoria/assinatura-da-forma.js';
 import { auditarIntersecoesMontagem } from '../../src/autoria/auditar-intersecoes-montagem.js';
@@ -42,14 +49,19 @@ import { resolverMontagemPersistida } from '../../src/autoria/resolver-montagem-
 import {
   ErroEtapaDeConstrucao, juntasPorEtapa, lerAutorDaReabertura,
 } from '../../src/autoria/etapas-de-construcao.js';
+import { UNIDADES_DO_CURSO } from '../../procedural/extensoes/articulacao/declaracao.js';
+import { posarMontagem } from '../../src/autoria/pose-de-montagem.js';
 import { interfaceNoMundo } from '../../src/autoria/posicao-por-porta.js';
 import {
   VERSAO_REGISTRO_PELA_IMPRESSAO, acrescentarAceite, acrescentarReabertura, lerEtapas, registroVazio,
 } from '../../src/autoria/etapas-pela-impressao.js';
+import { conferirAberturasSimultaneas, conferirArticulacoes } from '../../src/autoria/conferir-articulacao.js';
 import { proximaAcao } from '../../src/autoria/laco-de-modelagem.js';
 import { estadoDaAnalise } from './analise-da-peca.mjs';
 import { capturarMontagem } from './capturar-montagem.mjs';
+import { fontesDaMontagem, fontesDoAceite, gravarConferencia, impressoesDasReceitas, juntasSemDeclaracao, lerArticulacoes } from './fontes-do-aceite.mjs';
 import { carregadoresDeReceitas } from './peca-com-parametros.mjs';
+import { defeitoDoPor } from './quem-decidiu.mjs';
 import { REPO } from './resolver-caminho-receita.mjs';
 import { decisaoSobreAsParadas, lerRodadas } from './rodada-de-modelagem.mjs';
 import { resolverCaminhoReceita } from './resolver-caminho-receita.mjs';
@@ -332,7 +344,10 @@ export async function fixarComLeitura(arquivoMontagem, instancia, aceite, opcoes
      humano vale em qualquer ponto. 'feita' = manifesto com o hash da receita de agora. */
   const ref = montagem.instancias.find((item) => item.id === instancia)?.alvo.ref;
   const analise = ref ? estadoDaAnalise(ref, opcoes.analise ?? {}) : 'ausente';
-  const aceito = acrescentarAceite(registro, estado.medido, instancia, { por: aceite?.por, observacao: aceite?.observacao, defeitosAceitos, analise });
+  /* as fontes do que se aceitou, para quem lê sem medir saber que a receita ou a vizinha mudou depois */
+  const dado = JSON.parse(readFileSync(arquivoMontagem, 'utf8'));
+  const fontes = fontesDoAceite(dado, instancia, impressoesDasReceitas(dado));
+  const aceito = acrescentarAceite(registro, estado.medido, instancia, { por: aceite?.por, observacao: aceite?.observacao, defeitosAceitos, analise, fontes });
   const semMedida = conferirEncaixe(arquivoMontagem, montagem, estado.medido.resolvida, instancia);
   const leitura = lerEtapas(aceito, estado.medido);
   return { registro: aceito, leitura, avisos: [semMedida, avisoDasPosterioresQuebradas(leitura, instancia)].filter(Boolean) };
@@ -372,7 +387,7 @@ export const SAIDA_DAS_VISTAS = join(REPO, 'tools/bancadas/out');
    Com foco, o nome do arquivo leva `-foco-<instância>` e o resultado traz o enquadramento de cada vista, a fração do quadro que a
    caixa da instância ocupa em largura e altura. `capturar` e `receitas` são injetáveis para o teste. */
 export async function olharEtapas(arquivoMontagem, {
-  vistas = ['frontal', 'direita', 'isometrica'], saida = SAIDA_DAS_VISTAS, foco = null, folga, largura, altura, capturar = capturarMontagem, receitas: injetadas = null, timeoutMs,
+  vistas = ['frontal', 'direita', 'isometrica'], saida = SAIDA_DAS_VISTAS, foco = null, folga, largura, altura, capturar = capturarMontagem, receitas: injetadas = null, timeoutMs, juntas = null,
 } = {}) {
   const dado = JSON.parse(readFileSync(arquivoMontagem, 'utf8'));
   const montagem = lerMontagemPersistida(dado);
@@ -385,7 +400,8 @@ export async function olharEtapas(arquivoMontagem, {
     erro.codigo = 'foco-fora-das-etapas';
     throw erro;
   }
-  const resolvida = await resolverMontagemPersistida(parcial, carregadoresDeReceitas(receitas));
+  const emRepouso = await resolverMontagemPersistida(parcial, carregadoresDeReceitas(receitas));
+  const resolvida = juntas ? await posadaNasJuntas(emRepouso, lerArticulacoes(arquivoMontagem), juntas) : emRepouso;
   const captura = await capturar({
     montagem: resolvida, vistas, projecao: 'ortografica',
     ...(caminhoDoFoco ? { foco: caminhoDoFoco } : {}),
@@ -394,7 +410,7 @@ export async function olharEtapas(arquivoMontagem, {
   });
   if (!captura.ok) throw new Error(captura.erro.mensagem);
   mkdirSync(saida, { recursive: true });
-  const sufixo = caminhoDoFoco ? `-foco-${caminhoDoFoco.join('-')}` : '';
+  const sufixo = `${juntas ? Object.entries(juntas).map(([id, v]) => `-${id}-${v}`).join('') : ''}${caminhoDoFoco ? `-foco-${caminhoDoFoco.join('-')}` : ''}`;
   const arquivos = captura.resultado.capturas.map((vista) => {
     const arquivo = join(saida, `etapas-${montagem.id}-${vista.nome}-orto${sufixo}.png`);
     writeFileSync(arquivo, vista.dados);
@@ -402,6 +418,19 @@ export async function olharEtapas(arquivoMontagem, {
   });
   const enquadramentos = captura.resultado.capturas.map((vista) => ({ vista: vista.nome, ...vista.enquadramento }));
   return { construidas, arquivos, enquadramentos, foco: caminhoDoFoco };
+}
+
+/* A montagem com as juntas de `articulacoes.json` nos valores pedidos, na unidade de cada uma, para a pessoa ver o fim do curso. */
+export async function posadaNasJuntas(resolvida, articulacoes, valores) {
+  const { cursoDaJunta } = await import('../../procedural/familias/cabo/montagem.js');
+  const emSI = {};
+  for (const [id, valor] of Object.entries(valores)) {
+    const a = articulacoes.find((x) => x.id === id);
+    if (!a) throw new Error(`--junta: '${id}' não está em articulacoes.json; as declaradas são ${articulacoes.map((x) => x.id).join(', ') || 'nenhuma'}.`);
+    if (!Number.isFinite(valor) || valor < a.curso.minimo || valor > a.curso.maximo) throw new Error(`--junta: '${id}' recebeu ${valor}; esperado um número do curso, de ${a.curso.minimo} a ${a.curso.maximo} ${a.unidade}.`);
+    emSI[id] = valor * UNIDADES_DO_CURSO[a.tipo][a.unidade];
+  }
+  return posarMontagem(resolvida, articulacoes.map((a) => cursoDaJunta(resolvida, a)), emSI);
 }
 
 /* A AUDITORIA DA MONTAGEM CONSTRUÍDA. Resolve a montagem com as etapas que já
@@ -453,6 +482,57 @@ export async function auditarEtapas(arquivoMontagem, { receitas: injetadas = nul
     apoio,
     codigo: reprova ? 1 : (incompleta ? 2 : 0),
   };
+}
+
+/* O CURSO DAS JUNTAS. As articulações declaradas ao lado da montagem, uma por vez com o resto parado, e duas a duas abertas juntas quando
+   movem peças diferentes. `linhas` é o relatório; `ok` é falso com qualquer colisão ou par que a medida não decide. */
+export function conferirCurso(resolvida, articulacoes) {
+  if (!articulacoes.length) return { ok: true, juntas: [], linhas: ['curso das juntas: nenhuma declarada em articulacoes.json.'] };
+  const { ok, resultados } = conferirArticulacoes(resolvida, articulacoes);
+  const linhas = ['curso das juntas:'];
+  for (const r of resultados) {
+    linhas.push(`  ${r.ok ? 'passa  ' : 'REPROVA'} ${r.articulacao}: de ${r.curso.minimo} a ${r.curso.maximo} ${r.curso.unidade}, ${r.passos + 1} posições, ${r.paresConferidos} par(es)`);
+    /* uma linha por par, a da primeira posição em que ele colide: a lista de todas as posições não diz mais nada */
+    const primeiras = r.primeirasColisoes.map((p) => r.colisoes.findIndex((c) => c.posicao.indice === p.primeiraPosicao.indice && caminhoTexto(c.movel) === caminhoTexto(p.movel) && caminhoTexto(c.fixo) === caminhoTexto(p.fixo)));
+    linhas.push(...r.recusa.filter((_, i) => i >= r.colisoes.length || primeiras.includes(i)).map((t) => `    ${t}`));
+    linhas.push(...r.permitidos.filter((p) => p.contatoObservado).map((p) => `    permitido ${caminhoTexto(p.movel)} x ${caminhoTexto(p.fixo)}: ${p.motivo}`));
+  }
+  const movidas = articulacoes.flatMap((a) => [a.movel.caminho, ...(a.acompanham ?? [])].map(caminhoTexto));
+  const separadas = articulacoes.length > 1 && new Set(movidas).size === movidas.length;
+  const juntas = separadas ? conferirAberturasSimultaneas(resolvida, articulacoes) : null;
+  if (juntas) linhas.push(juntas.ok ? '  passa   duas a duas, no meio e no fim do curso' : juntas.recusa.map((t) => `  REPROVA ${t}`).join('\n'));
+  return { ok: ok && (juntas?.ok ?? true), juntas: resultados.map((r) => ({ id: r.articulacao, ...r.curso })), linhas };
+}
+
+/* A CONFERÊNCIA GRAVADA (`--auditar --gravar`). Mede uma vez a montagem, escreve as fontes de hoje das etapas que seguem fixas e, com todas
+   fixas e nada reprovado, a auditoria com o curso. A etapa que quebrou não se confere aqui: quem a aceita de novo é a pessoa. */
+export async function gravarAuditoria(arquivoMontagem, { por = null, agora = new Date().toISOString(), receitas, impressoes: injetadas = null } = {}) {
+  if (por !== null) { const defeito = defeitoDoPor(por, { agora }); if (defeito) throw new Error(`--por: ${defeito}.`); }
+  const dado = JSON.parse(readFileSync(arquivoMontagem, 'utf8'));
+  const estado = await estadoDasEtapas(arquivoMontagem, { receitas });
+  const impressoes = injetadas ?? impressoesDasReceitas(dado);
+  const aceites = {};
+  for (const e of estado.leitura.etapas.filter((x) => x.estado === 'fixa' && x.aceite?.fontes)) {
+    aceites[e.instancia] = { evento: estado.registro.eventos.findLastIndex((x) => x.tipo === 'aceite' && x.instancia === e.instancia), ...fontesDoAceite(dado, e.instancia, impressoes) };
+  }
+  const gravar = (auditoria) => gravarConferencia(arquivoMontagem, { montagem: estado.montagem.id, aceites, auditoria });
+  const abertas = estado.leitura.etapas.filter((e) => e.estado !== 'fixa');
+  if (abertas.length) {
+    gravar(null);
+    const quebradas = abertas.filter((e) => e.estado === 'quebrada').map((e) => e.instancia);
+    return { codigo: 1, texto: `a auditoria não foi gravada: ${abertas.map((e) => `'${e.instancia}' está ${e.estado}${e.motivo ? ` (${e.motivo.replace(/impressão\.forma: "[^"]*" → "[^"]*"/, 'a forma')})` : ''}`).join('; ')}. ${quebradas.length ? `Mostre ${quebradas.map((q) => `'${q}'`).join(', ')} à pessoa: só ela reabre e aceita de novo.` : 'Falta o aceite dela.'}` };
+  }
+  const articulacoes = lerArticulacoes(arquivoMontagem);
+  const alinhamento = join(dirname(arquivoMontagem), 'ALINHAMENTO.md');
+  const faltam = existsSync(alinhamento) ? juntasSemDeclaracao(readFileSync(alinhamento, 'utf8'), articulacoes) : [];
+  const auditoria = await auditarEtapas(arquivoMontagem, { receitas: receitas ?? null });
+  const curso = conferirCurso(estado.medido.resolvida, articulacoes);
+  const texto = [descreverAuditoria(auditoria), ...curso.linhas].join('\n');
+  const recusa = faltam.length ? `a tabela de juntas do ALINHAMENTO.md diz que ${faltam.map((n) => `'${n}'`).join(', ')} se move, e articulacoes.json não a declara com esse nome em 'id'. O formato sai de npm run abrir -- curso-das-juntas; na junta que não se move, escreva 'fixa' no curso`
+    : auditoria.codigo === 1 || !curso.ok ? 'há reprovação acima'
+      : auditoria.codigo === 2 && !por ? 'há par que a medida não decide. Mostre-o à pessoa de perto (--olhar --foco) e, com o aceite dela, repita com --por "<quem, data: palavras>"' : null;
+  gravar(recusa ? null : { fontes: fontesDaMontagem(dado, articulacoes, impressoes), inconclusivos: auditoria.intersecoes.cobertura.inconclusivos, curso: curso.juntas, ...(por ? { por: por.trim() } : {}) });
+  return { codigo: recusa ? 1 : 0, texto: `${texto}\n${recusa ? `a auditoria não foi gravada: ${recusa}.` : 'auditoria gravada.'}` };
 }
 
 const caminhoTexto = (caminho) => caminho.join('/');
@@ -546,17 +626,47 @@ export function valorDaOpcao(argv, nome) {
   return i >= 0 ? argv[i + 1] : undefined;
 }
 
+const valoresDasJuntas = (texto) => (texto === undefined ? null : Object.fromEntries(texto.split(',').map((t) => { const [id, v] = t.split('='); return [id, v ? Number(v) : NaN]; })));
+
+const AJUDA = `npm run etapas -- <montagem.json> [opção]   (node tools/modelar/etapas-da-montagem.mjs)
+Sem opção, mede e diz o estado de cada etapa: fixa, quebrada, aberta ou não conferível.
+
+  --fixar <instância> --por "<quem, data: palavras>" [--observacao <texto>] [--aceite-humano]   grava o aceite do encaixe
+  --reabrir <instância> --por "<quem, data: motivo>"   reabre a etapa fixa ou quebrada
+  --olhar [--vistas=<a,b>] [--foco=<instância>] [--junta=<id>=<valor>,...]   desenha o conjunto, com as juntas no valor pedido
+  --auditar [--curso] [--json]   mede os pares e, com --curso, as juntas de articulacoes.json
+  --auditar --gravar [--por "<quem, data: palavras>"]   o mesmo, e grava montagem.conferencia.json
+  --ajuda   este texto`;
+
+/* A linha do lugar depois de gravar, quando a montagem é a de um objeto do acervo. A leitura do lugar que falha não desfaz o que se gravou. */
+async function lugarDepois(arquivoMontagem) {
+  const pasta = dirname(arquivoMontagem);
+  if (basename(arquivoMontagem) !== 'montagem.json' || relative(join(REPO, 'procedural/pecas'), pasta) !== basename(pasta)) return '';
+  try {
+    const { lerFatos, linhaDoLugar, lugarDosFatos } = await import('../cerebro/lugar.mjs');
+    return `\n${linhaDoLugar(lugarDosFatos(await lerFatos(basename(pasta))))}`;
+  } catch (erro) { return `\no lugar seguinte não se leu: ${erro.message}`; }
+}
+
 export async function comoCLI(argv) {
+  if (argv.includes('--ajuda')) return { codigo: 0, texto: AJUDA };
   const arquivo = argv.find((a) => !a.startsWith('--') && a.endsWith('.json'));
   if (!arquivo) return { codigo: 1, texto: 'diga a montagem: etapas-da-montagem.mjs <montagem.json> [--fixar <instância> --por <quem>]' };
   const caminho = resolve(arquivo);
   const valor = (nome) => valorDaOpcao(argv, nome);
   if (argv.includes('--auditar')) {
+    if (argv.includes('--gravar')) {
+      const { codigo, texto } = await gravarAuditoria(caminho, { por: valor('--por') ?? null });
+      return { codigo, texto: `${texto}${await lugarDepois(caminho)}`, saida: true };
+    }
     const auditoria = await auditarEtapas(caminho);
-    return { codigo: auditoria.codigo, texto: argv.includes('--json') ? JSON.stringify(auditoria, null, 2) : descreverAuditoria(auditoria), saida: true };
+    const curso = argv.includes('--curso') ? conferirCurso((await medirAgora(caminho)).resolvida, lerArticulacoes(caminho)) : null;
+    const codigo = curso && !curso.ok ? 1 : auditoria.codigo;
+    if (argv.includes('--json')) return { codigo, texto: JSON.stringify(curso ? { ...auditoria, curso } : auditoria, null, 2), saida: true };
+    return { codigo, texto: [descreverAuditoria(auditoria), ...(curso?.linhas ?? [])].join('\n'), saida: true };
   }
   if (argv.includes('--olhar')) {
-    const { construidas, arquivos, foco } = await olharEtapas(caminho, { vistas: valor('--vistas')?.split(',').filter(Boolean), foco: valor('--foco') ?? null });
+    const { construidas, arquivos, foco } = await olharEtapas(caminho, { vistas: valor('--vistas')?.split(',').filter(Boolean), foco: valor('--foco') ?? null, juntas: valoresDasJuntas(valor('--junta')) });
     return { codigo: 0, texto: `etapas desenhadas juntas: ${construidas.join(', ')}${foco ? `\nquadro na instância '${foco.join('/')}'` : ''}\n${arquivos.map((a) => `  ${a}`).join('\n')}` };
   }
   const avisos = [];
@@ -573,7 +683,7 @@ export async function comoCLI(argv) {
     const registro = await reabrir(caminho, reaberta, valor('--por'));
     gravarRegistro(caminho, registro);
     const { linhas, proxima } = await retrato(registro);
-    return { codigo: 0, texto: comAvisos(`etapa '${reaberta}' reaberta.\n${linhas}\npróxima etapa: ${proxima ? `${proxima.instancia} (${proxima.estado})` : 'nenhuma; todas fixas.'}`) };
+    return { codigo: 0, texto: comAvisos(`etapa '${reaberta}' reaberta.\n${linhas}\npróxima etapa: ${proxima ? `${proxima.instancia} (${proxima.estado})` : 'nenhuma; todas fixas.'}${await lugarDepois(caminho)}`) };
   }
   const instancia = valor('--fixar');
   let registro;
@@ -593,7 +703,7 @@ export async function comoCLI(argv) {
   return {
     codigo: 0,
     texto: comAvisos(`${instancia ? `etapa '${instancia}' fixa.\n` : ''}${linhas}\n`
-      + `próxima etapa: ${proxima ? `${proxima.instancia} (${proxima.estado})` : 'nenhuma; todas fixas.'}`),
+      + `próxima etapa: ${proxima ? `${proxima.instancia} (${proxima.estado})` : 'nenhuma; todas fixas.'}${instancia ? await lugarDepois(caminho) : ''}`),
   };
 }
 

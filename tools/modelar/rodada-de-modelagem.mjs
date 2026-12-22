@@ -640,7 +640,7 @@ function vereditoDasFacesFinas({ total, porParte }, { base, anteriores, lataria,
    abaixo, e o teste cobra isso: campo novo que ninguém classificou entraria na impressão e faria o laço perder o julgamento já dado. O PLANO
    inválido entra inteiro, como era. */
 export const CAMPOS_OPCIONAIS_LIDOS_PELO_CRITICO = Object.freeze(['familia', 'familiaProcedural', 'espessuraMinima', 'referenciasNaoConstruidas']);
-export const CAMPOS_OPCIONAIS_NAO_LIDOS_PELO_CRITICO = Object.freeze(['lataria', 'dobrasAceitas', 'saliencias', 'categoria', 'medidas']);
+export const CAMPOS_OPCIONAIS_NAO_LIDOS_PELO_CRITICO = Object.freeze(['lataria', 'dobrasAceitas', 'saliencias', 'categoria', 'medidas', 'destino']);
 export function planoQueOCriticoLe(plano) {
   let normal;
   try { normal = normalizarPlanoDeModelagem(plano); } catch { return plano ?? null; }
