@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2845 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2959 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -2939,6 +2939,462 @@
 ## procedural/pecas/jogo-produtos/pacote/referencias/
 
 - `alvo.md` — Alvo: pacote de salgadinho genérico
+
+## procedural/pecas/jp-abajur/
+
+- `receita.js` — jp-abajur — abajur de mesa com base de madeira e cúpula de tecido.
+
+## procedural/pecas/jp-abajur/referencias/
+
+- `alvo.md` — Alvo: jp-abajur
+
+## procedural/pecas/jp-almofada/
+
+- `receita.js` — jp-almofada — almofada quadrada de chão com viés claro no contorno e botão no centro.
+
+## procedural/pecas/jp-almofada/referencias/
+
+- `alvo.md` — Alvo: jp-almofada
+
+## procedural/pecas/jp-armario-correr/
+
+- `receita.js` — jp-armario-correr — armário japonês embutido com duas folhas de correr de papel em moldura de madeira.
+
+## procedural/pecas/jp-armario-correr/referencias/
+
+- `alvo.md` — Alvo: jp-armario-correr
+
+## procedural/pecas/jp-armario-cozinha/
+
+- `receita.js` — jp-armario-cozinha — armário de cozinha com porta de vidro de correr em cima e portas cheias embaixo.
+
+## procedural/pecas/jp-armario-cozinha/referencias/
+
+- `alvo.md` — Alvo: jp-armario-cozinha
+
+## procedural/pecas/jp-bancada-pia/
+
+- `receita.js` — jp-bancada-pia — bancada de cozinha com tampo de metal, cuba rebaixada, armários e gavetas embaixo.
+
+## procedural/pecas/jp-bancada-pia/referencias/
+
+- `alvo.md` — Alvo: jp-bancada-pia
+
+## procedural/pecas/jp-banheira/
+
+- `receita.js` — jp-banheira — banheira funda e retangular com borda larga, água e tampa de ripas sobre um lado.
+
+## procedural/pecas/jp-banheira/referencias/
+
+- `alvo.md` — Alvo: jp-banheira
+
+## procedural/pecas/jp-banquinho/
+
+- `receita.js` — jp-banquinho — banquinho de banho de madeira com uma bacia cheia em cima.
+
+## procedural/pecas/jp-banquinho/referencias/
+
+- `alvo.md` — Alvo: jp-banquinho
+
+## procedural/pecas/jp-cadeira/
+
+- `receita.js` — jp-cadeira — cadeira de madeira com encosto e almofada.
+
+## procedural/pecas/jp-cadeira-escritorio/
+
+- `receita.js` — jp-cadeira-escritorio — cadeira de escritório com base em cruz, quatro rodízios, assento e encosto estofados.
+
+## procedural/pecas/jp-cadeira-escritorio/referencias/
+
+- `alvo.md` — Alvo: jp-cadeira-escritorio
+
+## procedural/pecas/jp-cadeira/referencias/
+
+- `alvo.md` — Alvo: jp-cadeira
+
+## procedural/pecas/jp-caixa-ferramentas/
+
+- `receita.js` — jp-caixa-ferramentas — caixa de ferramentas azul com tampa, dois fechos e pega larga.
+
+## procedural/pecas/jp-caixa-ferramentas/referencias/
+
+- `alvo.md` — Alvo: jp-caixa-ferramentas
+
+## procedural/pecas/jp-caixa-papelao/
+
+- `receita.js` — jp-caixa-papelao — caixa de papelão vazia com as quatro abas semiabertas.
+
+## procedural/pecas/jp-caixa-papelao/referencias/
+
+- `alvo.md` — Alvo: jp-caixa-papelao
+
+## procedural/pecas/jp-cama-casal/
+
+- `receita.js` — jp-cama-casal — cama de casal de madeira com cabeceira, dois travesseiros e coberta azul.
+
+## procedural/pecas/jp-cama-casal/referencias/
+
+- `alvo.md` — Alvo: jp-cama-casal
+
+## procedural/pecas/jp-cama-solteiro/
+
+- `receita.js` — jp-cama-solteiro — cama de solteiro de madeira com cabeceira, um travesseiro e coberta verde.
+
+## procedural/pecas/jp-cama-solteiro/referencias/
+
+- `alvo.md` — Alvo: jp-cama-solteiro
+
+## procedural/pecas/jp-cesto-roupa/
+
+- `receita.js` — jp-cesto-roupa — cesto de roupa trançado com borda e roupa amontoada em cima.
+
+## procedural/pecas/jp-cesto-roupa/referencias/
+
+- `alvo.md` — Alvo: jp-cesto-roupa
+
+## procedural/pecas/jp-condensadora/
+
+- `receita.js` — jp-condensadora — unidade externa de ar-condicionado sobre dois calços, com grade redonda.
+
+## procedural/pecas/jp-condensadora/referencias/
+
+- `alvo.md` — Alvo: jp-condensadora
+
+## procedural/pecas/jp-criado/
+
+- `receita.js` — jp-criado — criado-mudo de madeira com uma gaveta em cima e um nicho aberto embaixo.
+
+## procedural/pecas/jp-criado/referencias/
+
+- `alvo.md` — Alvo: jp-criado
+
+## procedural/pecas/jp-escrivaninha/
+
+- `receita.js` — jp-escrivaninha — escrivaninha de madeira com gaveteiro à direita e vão livre para as pernas à esquerda.
+
+## procedural/pecas/jp-escrivaninha/referencias/
+
+- `alvo.md` — Alvo: jp-escrivaninha
+
+## procedural/pecas/jp-estante/
+
+- `receita.js` — jp-estante — estante de parede com cinco prateleiras abertas, livros em blocos coloridos e duas caixas.
+
+## procedural/pecas/jp-estante/referencias/
+
+- `alvo.md` — Alvo: jp-estante
+
+## procedural/pecas/jp-extintor/
+
+- `receita.js` — jp-extintor — extintor vermelho em pé, com base escura, gatilho e mangueira na lateral.
+
+## procedural/pecas/jp-extintor/referencias/
+
+- `alvo.md` — Alvo: jp-extintor
+
+## procedural/pecas/jp-fogao/
+
+- `receita.js` — jp-fogao — fogão de duas bocas com porta de grelha na frente.
+
+## procedural/pecas/jp-fogao/referencias/
+
+- `alvo.md` — Alvo: jp-fogao
+
+## procedural/pecas/jp-garrafao-agua/
+
+- `receita.js` — jp-garrafao-agua — garrafão de água com cinta no meio, ombro em degrau e tampa azul.
+
+## procedural/pecas/jp-garrafao-agua/referencias/
+
+- `alvo.md` — Alvo: jp-garrafao-agua
+
+## procedural/pecas/jp-geladeira/
+
+- `receita.js` — jp-geladeira — geladeira de duas portas, congelador em cima e geladeira embaixo.
+
+## procedural/pecas/jp-geladeira/referencias/
+
+- `alvo.md` — Alvo: jp-geladeira
+
+## procedural/pecas/jp-guarda-roupa/
+
+- `receita.js` — jp-guarda-roupa — guarda-roupa de madeira com três folhas de correr.
+
+## procedural/pecas/jp-guarda-roupa-pequeno/
+
+- `receita.js` — jp-guarda-roupa-pequeno — guarda-roupa pequeno de madeira com duas folhas de correr.
+
+## procedural/pecas/jp-guarda-roupa-pequeno/referencias/
+
+- `alvo.md` — Alvo: jp-guarda-roupa-pequeno
+
+## procedural/pecas/jp-guarda-roupa/referencias/
+
+- `alvo.md` — Alvo: jp-guarda-roupa
+
+## procedural/pecas/jp-janela-correr/
+
+- `receita.js` — jp-janela-correr — janela de correr de duas folhas com moldura saliente, peitoril e cortina atrás do vidro.
+
+## procedural/pecas/jp-janela-correr/referencias/
+
+- `alvo.md` — Alvo: jp-janela-correr
+
+## procedural/pecas/jp-janela-ripada/
+
+- `receita.js` — jp-janela-ripada — janela pequena com grade de ripas verticais de madeira.
+
+## procedural/pecas/jp-janela-ripada/referencias/
+
+- `alvo.md` — Alvo: jp-janela-ripada
+
+## procedural/pecas/jp-kit-primeiros-socorros/
+
+- `receita.js` — jp-kit-primeiros-socorros — maleta clara de primeiros socorros com cruz verde em relevo.
+
+## procedural/pecas/jp-kit-primeiros-socorros/referencias/
+
+- `alvo.md` — Alvo: jp-kit-primeiros-socorros
+
+## procedural/pecas/jp-latas/
+
+- `receita.js` — jp-latas — cinco latas de conserva empilhadas, três embaixo e duas em cima.
+
+## procedural/pecas/jp-latas/referencias/
+
+- `alvo.md` — Alvo: jp-latas
+
+## procedural/pecas/jp-luminaria/
+
+- `receita.js` — jp-luminaria — luminária de parede em caixa com luz quente.
+
+## procedural/pecas/jp-luminaria/referencias/
+
+- `alvo.md` — Alvo: jp-luminaria
+
+## procedural/pecas/jp-luz-teto/
+
+- `receita.js` — jp-luz-teto — luminária de teto redonda, com aro de madeira e difusor claro.
+
+## procedural/pecas/jp-luz-teto/referencias/
+
+- `alvo.md` — Alvo: jp-luz-teto
+
+## procedural/pecas/jp-maquina-lavar/
+
+- `receita.js` — jp-maquina-lavar — máquina de lavar roupa com tampa em cima e painel de botões atrás.
+
+## procedural/pecas/jp-maquina-lavar/referencias/
+
+- `alvo.md` — Alvo: jp-maquina-lavar
+
+## procedural/pecas/jp-mesa-baixa/
+
+- `receita.js` — jp-mesa-baixa — mesa de centro baixa com quatro pernas e uma prateleira inferior.
+
+## procedural/pecas/jp-mesa-baixa/referencias/
+
+- `alvo.md` — Alvo: jp-mesa-baixa
+
+## procedural/pecas/jp-mesa-jantar/
+
+- `receita.js` — jp-mesa-jantar — mesa de jantar de madeira com quatro pés e saia.
+
+## procedural/pecas/jp-mesa-jantar/referencias/
+
+- `alvo.md` — Alvo: jp-mesa-jantar
+
+## procedural/pecas/jp-mesa-tatami/
+
+- `receita.js` — jp-mesa-tatami — mesa quadrada baixa para sentar no chão, com tampo de centro claro e pernas grossas.
+
+## procedural/pecas/jp-mesa-tatami/referencias/
+
+- `alvo.md` — Alvo: jp-mesa-tatami
+
+## procedural/pecas/jp-mochila/
+
+- `receita.js` — jp-mochila — mochila de emergência vermelha com bolso na frente, faixa clara e alças.
+
+## procedural/pecas/jp-mochila/referencias/
+
+- `alvo.md` — Alvo: jp-mochila
+
+## procedural/pecas/jp-panela/
+
+- `receita.js` — jp-panela — panela com tampa, borda clara, pegador e duas alças.
+
+## procedural/pecas/jp-panela/referencias/
+
+- `alvo.md` — Alvo: jp-panela
+
+## procedural/pecas/jp-pia/
+
+- `receita.js` — jp-pia — pia pequena de parede com coluna e torneira.
+
+## procedural/pecas/jp-pia-dupla/
+
+- `receita.js` — jp-pia-dupla — pia de banheiro com duas cubas, duas torneiras e gabinete.
+
+## procedural/pecas/jp-pia-dupla/referencias/
+
+- `alvo.md` — Alvo: jp-pia-dupla
+
+## procedural/pecas/jp-pia/referencias/
+
+- `alvo.md` — Alvo: jp-pia
+
+## procedural/pecas/jp-planta-interna/
+
+- `receita.js` — jp-planta-interna — planta de interior alta em vaso claro, com folhagem em três massas chanfradas.
+
+## procedural/pecas/jp-planta-interna/referencias/
+
+- `alvo.md` — Alvo: jp-planta-interna
+
+## procedural/pecas/jp-porta-correr/
+
+- `receita.js` — jp-porta-correr — porta de entrada de correr em madeira ripada, com duas folhas, bandeira de vidro e soleira.
+
+## procedural/pecas/jp-porta-correr/referencias/
+
+- `alvo.md` — Alvo: jp-porta-correr
+
+## procedural/pecas/jp-porta-interna-folha/
+
+- `receita.js` — jp-porta-interna-folha — folha de correr leve de madeira clara, com painel de papel em cima, painel de madeira embaixo e puxador redondo dos dois lados.
+
+## procedural/pecas/jp-porta-interna-folha/referencias/
+
+- `alvo.md` — Alvo: jp-porta-interna-folha
+
+## procedural/pecas/jp-porta-interna-marco/
+
+- `receita.js` — jp-porta-interna-marco — marco de porta interna para vão de 900 por 2000 mm em parede de 100 mm, com guarnição nas duas faces.
+
+## procedural/pecas/jp-porta-interna-marco/referencias/
+
+- `alvo.md` — Alvo: jp-porta-interna-marco
+
+## procedural/pecas/jp-porta-rua-folha/
+
+- `receita.js` — jp-porta-rua-folha — folha ripada da porta de entrada de correr, com vidro próprio e ripas nas duas faces.
+
+## procedural/pecas/jp-porta-rua-folha/referencias/
+
+- `alvo.md` — Alvo: jp-porta-rua-folha
+
+## procedural/pecas/jp-porta-rua-marco/
+
+- `receita.js` — jp-porta-rua-marco — marco da porta de entrada de correr, com soleira, molduras, verga, travessa e vidro da bandeira, com o vão das folhas aberto.
+
+## procedural/pecas/jp-porta-rua-marco/referencias/
+
+- `alvo.md` — Alvo: jp-porta-rua-marco
+
+## procedural/pecas/jp-porta-sacada-folha/
+
+- `receita.js` — jp-porta-sacada-folha — folha de vidro de correr da porta da sacada, com quadro de metal escuro e faixa de cortina na borda externa.
+
+## procedural/pecas/jp-porta-sacada-folha/referencias/
+
+- `alvo.md` — Alvo: jp-porta-sacada-folha
+
+## procedural/pecas/jp-porta-sacada-marco/
+
+- `receita.js` — jp-porta-sacada-marco — marco da porta de vidro da sacada, com molduras de metal escuro salientes e soleira baixa.
+
+## procedural/pecas/jp-porta-sacada-marco/referencias/
+
+- `alvo.md` — Alvo: jp-porta-sacada-marco
+
+## procedural/pecas/jp-quadro/
+
+- `receita.js` — jp-quadro — quadro de parede com paisagem abstrata em blocos de cor.
+
+## procedural/pecas/jp-quadro/referencias/
+
+- `alvo.md` — Alvo: jp-quadro
+
+## procedural/pecas/jp-radio/
+
+- `receita.js` — jp-radio — rádio portátil amarelo com alto-falante, visor, dois botões, pega e antena.
+
+## procedural/pecas/jp-radio/referencias/
+
+- `alvo.md` — Alvo: jp-radio
+
+## procedural/pecas/jp-relogio/
+
+- `receita.js` — jp-relogio — relógio de parede redondo com dois ponteiros e quatro marcas.
+
+## procedural/pecas/jp-relogio/referencias/
+
+- `alvo.md` — Alvo: jp-relogio
+
+## procedural/pecas/jp-sacada/
+
+- `receita.js` — jp-sacada — sacada de madeira com piso, guarda-corpo de ripas e duas mãos-francesas.
+
+## procedural/pecas/jp-sacada/referencias/
+
+- `alvo.md` — Alvo: jp-sacada
+
+## procedural/pecas/jp-sapateira/
+
+- `receita.js` — jp-sapateira — sapateira de entrada com duas portas claras e nicho aberto com um par de sapatos.
+
+## procedural/pecas/jp-sapateira/referencias/
+
+- `alvo.md` — Alvo: jp-sapateira
+
+## procedural/pecas/jp-sofa/
+
+- `receita.js` — jp-sofa — sofá de dois lugares com braços largos, encosto acolchoado e uma almofada solta.
+
+## procedural/pecas/jp-sofa/referencias/
+
+- `alvo.md` — Alvo: jp-sofa
+
+## procedural/pecas/jp-tapete/
+
+- `receita.js` — jp-tapete — tapete retangular com três campos de cor e franja nas pontas.
+
+## procedural/pecas/jp-tapete/referencias/
+
+- `alvo.md` — Alvo: jp-tapete
+
+## procedural/pecas/jp-tv-rack/
+
+- `receita.js` — jp-tv-rack — móvel baixo de televisão com nicho central e uma televisão de tela preta em cima.
+
+## procedural/pecas/jp-tv-rack/referencias/
+
+- `alvo.md` — Alvo: jp-tv-rack
+
+## procedural/pecas/jp-vaso-planta/
+
+- `receita.js` — jp-vaso-planta — vaso de barro com arbusto de folhagem em massas angulosas.
+
+## procedural/pecas/jp-vaso-planta/referencias/
+
+- `alvo.md` — Alvo: jp-vaso-planta
+
+## procedural/pecas/jp-vaso-sanitario/
+
+- `receita.js` — jp-vaso-sanitario — vaso sanitário com caixa acoplada e tampa levantada.
+
+## procedural/pecas/jp-vaso-sanitario/referencias/
+
+- `alvo.md` — Alvo: jp-vaso-sanitario
+
+## procedural/pecas/jp-ventilador/
+
+- `receita.js` — jp-ventilador — ventilador de chão com base redonda, haste e cabeça de três pás.
+
+## procedural/pecas/jp-ventilador/referencias/
+
+- `alvo.md` — Alvo: jp-ventilador
 
 ## procedural/pecas/junta-do-cabecote/
 
