@@ -219,9 +219,10 @@ describe('a ficha', () => {
     expect(ficha.texto.length).toBeLessThan(ler(`${PASTA_DAS_FICHAS}/alinhar.md`).length / 2);
   });
 
-  it('o lugar sem ficha escrita diz isso e o comando de hoje, e o roteiro de cada lugar existe', async () => {
+  it('a situação irregular também tem ficha, e o roteiro de cada lugar existe', async () => {
     const { texto } = await rodar([peca('irregular', { alinhamento: { aceite: false }, rodadas: [FECHADA] })], { raiz: RAIZ });
-    expect(texto.split('\n')[1]).toBe('a ficha de situacao-irregular ainda não existe; o comando de hoje que serve é npm run comecar -- modelar/rodada');
+    expect(texto).toMatch(/^lugar: situacao-irregular/);
+    expect(texto).not.toContain('ainda não existe');
     const roteiros = ler('docs/modelar/roteiros/roteiros.json');
     for (const roteiro of Object.values(ROTEIRO_DO_LUGAR)) expect(roteiros).toContain(`"${roteiro}"`);
   });

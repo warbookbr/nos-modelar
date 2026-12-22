@@ -14,8 +14,8 @@ Quem trabalha chama, com `npm run <comando> -- <argumentos>`; a que não tem com
 | `abrir` | A porta única do Cérebro: o material que a ficha do lugar cita pelo nome em "O que existe e não veio". |
 | `alinhamento` | Grava o aceite da pessoa ao alinhamento, ou a delegação dela, na seção "Aceite" do ALINHAMENTO.md. |
 | `escolha` | Grava no esboço em aberto a opção de forma que a pessoa escolheu, com as palavras dela. |
-| `folha:decisao` | A folha que a pessoa vê para decidir: a referência ao lado das vistas da peça, com o pacote da última rodada. |
 | `exportar:destino` | Gera o arquivo que o destino do PLANO declara, confere e grava o registro que fecha a etapa de exportar. |
+| `folha:decisao` | A folha que a pessoa vê para decidir: a referência ao lado das vistas da peça, com o pacote da última rodada. |
 | `lugar` | Em que lugar do mapa do Cérebro a peça está, e a ficha desse lugar. |
 | `vistas:fidelidade` | Mostra em milímetro onde a sombra do sólido de solidoPelasVistas se afasta do que cada vista da receita desenha, sem reprovar. |
 | `gates:vigiar` | Fica em segundo plano e roda os gates que cada edição afeta enquanto o trabalho acontece. |
