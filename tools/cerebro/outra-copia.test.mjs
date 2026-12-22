@@ -22,8 +22,11 @@ afterAll(() => rmSync(COPIA, { recursive: true, force: true }));
 
 /* a de base, com loft; a de revolução; e o objeto de várias peças */
 const DO_ACERVO = ['carro-lowpoly-base', 'garrafa-de-vidro', 'braco-robotico'];
-const rodarEm = (raiz, script, args = []) => {
-  const r = spawnSync(process.execPath, [join(raiz, script), ...args], { cwd: raiz, encoding: 'utf8', timeout: 90_000 });
+/* o relógio do processo 400 dias à frente: a data gravada nos fatos fica igual, e a tirada do dia em que se roda aparece como diferença */
+const ADIANTADO = `data:text/javascript,${encodeURIComponent(`const D = Date, salto = 400 * 864e5;
+globalThis.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(D.now() + salto); } static now() { return D.now() + salto; } };`)}`;
+const rodarEm = (raiz, script, args = [], antes = []) => {
+  const r = spawnSync(process.execPath, [...antes, join(raiz, script), ...args], { cwd: raiz, encoding: 'utf8', timeout: 90_000 });
   return { codigo: r.status, texto: `${r.stdout}${r.stderr}` };
 };
 
@@ -37,14 +40,16 @@ beforeAll(() => {
 }, 60_000);
 
 describe('a mesma pasta dá a mesma ficha', () => {
-  it('byte a byte, em dois processos e noutra cópia do repositório, sem data de geração nem caminho absoluto', () => {
+  it('byte a byte, em dois processos e noutra cópia do repositório, com o relógio noutro dia e sem caminho absoluto', () => {
+    const relogio = (antes) => Number(spawnSync(process.execPath, [...antes, '-p', 'new Date().getTime() - Date.UTC(2020, 0)'], { encoding: 'utf8' }).stdout);
+    expect(relogio(['--import', ADIANTADO]) - relogio([]), 'o relógio adiantado não pegou').toBeGreaterThan(399 * 864e5);
     for (const peca of DO_ACERVO) {
-      const [aqui, denovo, la] = [REPO, REPO, COPIA].map((raiz) => rodarEm(raiz, 'tools/cerebro/lugar.mjs', [peca]));
+      const [aqui, denovo, la] = [[REPO], [REPO, ['--import', ADIANTADO]], [COPIA]].map(([raiz, antes]) => rodarEm(raiz, 'tools/cerebro/lugar.mjs', [peca], antes));
       expect(aqui.codigo, aqui.texto).toBe(0);
       expect(aqui.texto).toContain(peca);
       expect(denovo.texto).toBe(aqui.texto);
       expect(la.texto).toBe(aqui.texto);
-      for (const proibido of [REPO, COPIA, new Date().toISOString().slice(0, 10)]) expect(aqui.texto).not.toContain(proibido);
+      for (const proibido of [REPO, COPIA]) expect(aqui.texto).not.toContain(proibido);
     }
   }, 60_000);
 });
