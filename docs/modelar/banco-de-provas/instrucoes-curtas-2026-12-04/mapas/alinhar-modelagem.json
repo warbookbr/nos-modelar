@@ -302,7 +302,7 @@
    "texto": "Peça em arquivo solto reprova em `npm run guarda:acervo`.",
    "tipo": "proibicao",
    "destino": "corpo",
-   "trecho": "peça em arquivo solto reprova"
+   "trecho": "peça em arquivo solto reprova em `npm run guarda:acervo`"
   },
   {
    "texto": "Escreva o `PLANO` na receita com `objeto`, `referencias`, `escala`, `partes` e `criteriosDeReprovacao`, e a lista de `contatos` ao lado, com as referências relativas à pasta da peça.",
