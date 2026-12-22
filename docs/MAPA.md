@@ -1038,6 +1038,7 @@
 
 ## docs/modelar/planos/
 
+- `2026-12-18-carro-lowpoly-estudo-de-caminhos.md` — Carro low poly de base, plano 3: caminhos comparados e a skill de carro low poly
 - `2026-12-21-exportar-receita-para-o-nos.md` — Exportar a receita para o nos, com a lista de pendências para a IA
 - `BACKLOG.md` — Backlog aberto
 - `MODELO.md` — [ID] — resultado curto
@@ -1094,7 +1095,6 @@
 - `2026-11-25-acabamento-hard-surface.md` — Acabamento de hard surface: chanfro e arredondamento em qualquer aresta, linhas de painel e recortes na casca
 - `2026-12-14-conferencias-de-montagem.md` — Conferências de montagem vindas da cena do jogo
 - `2026-12-14-entrega-por-guia.md` — Entrega por guia: âncora com giro, variantes intercambiáveis e limites lidos do guia
-- `2026-12-18-carro-lowpoly-estudo-de-caminhos.md` — Carro low poly de base, plano 3: caminhos comparados e a skill de carro low poly
 
 ## docs/modelar/usar/
 
