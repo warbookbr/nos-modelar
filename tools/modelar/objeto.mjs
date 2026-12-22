@@ -12,7 +12,8 @@
  *
  * O papel de cada imagem vem de `referencias/papeis.json`, quando existe:
  * `principal` passa por mapa e prancha, `apoio` só pelo mapa (dá medidas à
- * prancha principal por `origem`) e `substituida` fica fora das etapas, com
+ * prancha principal por `origem`; as que só ele mostra vão em `mede`, e com
+ * elas a regra 4 do lugar cobra o contorno dele) e `substituida` fica fora das etapas, com
  * `por` e `motivo`. Imagem que o arquivo não cita, ou pasta sem o arquivo,
  * segue como principal.
  *
@@ -27,14 +28,15 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { julgadoDaPrancha, julgadoDoContorno } from './julgado-da-referencia.mjs';
 import { acaoDaPasta } from './rodadas-com-critico.mjs';
 
 const REPO = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 const ACERVO = join(REPO, 'procedural/pecas');
 
 /* O estado de uma conversa com crítico, na moeda do fluxo. */
-function estadoDasRodadas(pasta) {
-  const d = acaoDaPasta(pasta);
+function estadoDasRodadas(pasta, estado) {
+  const d = acaoDaPasta(pasta, estado);
   return { fechou: 'feito', desenhar: 'em andamento', humano: 'decisão da pessoa' }[d.acao] ?? d.acao;
 }
 
@@ -49,6 +51,7 @@ export function papeisDasReferencias(refs) {
     if (!PAPEIS.includes(p.papel)) throw new Error(`papeis.json: a imagem '${img}' tem papel '${p.papel}', e o papel é ${PAPEIS.join(', ')}.`);
     if (p.papel !== 'principal' && !p.motivo) throw new Error(`papeis.json: a imagem '${img}' é ${p.papel} e precisa de motivo.`);
     if (p.papel === 'substituida' && !p.por) throw new Error(`papeis.json: a imagem '${img}' é substituida e precisa dizer por qual imagem.`);
+    if (p.mede !== undefined && !(p.papel === 'apoio' && Array.isArray(p.mede) && p.mede.every((m) => typeof m === 'string' && m.trim()))) throw new Error(`papeis.json: "mede" da imagem '${img}' é a lista das medidas que só a imagem de apoio mostra, como ["largura da alça"], ou [] quando ela não dá medida.`);
   }
   return imagens;
 }
@@ -88,10 +91,10 @@ export function estadoDoObjeto(objeto, { acervo = ACERVO, registroLido } = {}) {
     const base = join(refs, img);
     const papel = papeis[img]?.papel ?? 'principal';
     if (papel === 'substituida') { substituidas.push({ imagem: img, por: papeis[img].por, motivo: papeis[img].motivo }); continue; }
-    const separacao = estadoDasRodadas(`${base}.regioes.rodadas`);
+    const separacao = estadoDasRodadas(`${base}.regioes.rodadas`, julgadoDoContorno(base));
     etapas.push({ etapa: `mapear as partes de ${img}${papel === 'apoio' ? ' (apoio)' : ''}`, estado: separacao, como: 'skill contorno-da-imagem' });
     const temPrancha = papel === 'principal' && existsSync(`${base}.prancha.png`);
-    const prancha = papel === 'apoio' ? 'feito' : separacao !== 'feito' ? 'espera o mapa de partes' : (temPrancha ? estadoDasRodadas(`${base}.prancha.rodadas`) : 'a fazer');
+    const prancha = papel === 'apoio' ? 'feito' : separacao !== 'feito' ? 'espera o mapa de partes' : (temPrancha ? estadoDasRodadas(`${base}.prancha.rodadas`, julgadoDaPrancha(base)) : 'a fazer');
     if (papel === 'principal') etapas.push({ etapa: `prancha de ${img}`, estado: prancha, como: 'skill prancha-dos-contornos' });
     const pacote = join(refs, `${img}.pacote`);
     const folhas = existsSync(pacote) ? readdirSync(pacote).filter((n) => /^divisas-\d+\.png$/.test(n)).sort().map((n) => rel(join(pacote, n))) : [];

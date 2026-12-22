@@ -2,10 +2,15 @@
  * em disco, com a regra do módulo `contorno-da-imagem`: nota 9 fecha, abaixo
  * volta, até três rodadas, e depois a pessoa decide. Servem a mapear as
  * partes (pasta `<imagem>.regioes.rodadas/`) e à prancha
- * (`<imagem>.prancha.rodadas/`). */
+ * (`<imagem>.prancha.rodadas/`).
+ *
+ * Com o `estado` de `julgado-da-referencia.mjs`, a rodada e o aceite guardam a
+ * impressão do que foi julgado: o fechamento só vale enquanto o desenho é
+ * aquele, e o que o comando reprovou não se registra. */
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { validarRodada, proximaAcao } from '../../modulos/contorno-da-imagem/src/index.js';
+import { mesmoDesenho } from './julgado-da-referencia.mjs';
 
 export function lerRodadas(pasta) {
   if (!existsSync(pasta)) return [];
@@ -18,22 +23,45 @@ export function lerAceite(pasta) {
   return existsSync(arquivo) ? JSON.parse(readFileSync(arquivo, 'utf8')) : null;
 }
 
-export const acaoDaPasta = (pasta) => proximaAcao(lerRodadas(pasta), lerAceite(pasta));
+/** A próxima ação da série. Com `estado`, o fechamento dado a outro desenho não vale mais, e a ação volta a ser desenhar, com `envelhecido`. */
+export function acaoDaPasta(pasta, estado = null) {
+  const rodadas = lerRodadas(pasta);
+  const aceite = lerAceite(pasta);
+  const d = proximaAcao(rodadas, aceite);
+  const julgada = (aceite ?? rodadas.at(-1))?.impressao;
+  if (d.acao !== 'fechou' || !estado || !julgada || (!estado.pendencia && mesmoDesenho(julgada, estado.impressao))) return d;
+  return { acao: 'desenhar', motivo: `o fechamento por ${d.motivo.replace(/\.$/, '')} é de antes da mudança: ${estado.pendencia ?? 'o desenho de hoje não é o que foi julgado'}.`, envelhecido: true };
+}
+
+/** O veredito num arquivo: o JSON puro, ou a resposta inteira do crítico, da qual vale o último bloco `json`. */
+export async function lerVeredito(arquivo) {
+  const texto = readFileSync(arquivo, 'utf8');
+  if (texto.trimStart().startsWith('{')) return JSON.parse(texto);
+  const { ultimoBlocoJson } = await import('./rodada-de-modelagem.mjs');
+  return ultimoBlocoJson(texto, { arquivo, papel: 'critico-visual' });
+}
+
+/* O que o comando reprovou, ou que é de antes da entrada de hoje, não se julga nem se aceita. */
+function exigirJulgavel(estado) {
+  if (estado?.pendencia) throw new Error(`não há o que julgar: ${estado.pendencia}. Rode o comando de novo até ele passar, e só então chame o crítico.`);
+}
 
 /* Aceite humano: só a pessoa fecha uma série com defeito aberto, e o faz por
    escrito. Grava `aceite.json` com quem, quando, a última nota, os defeitos
    abertos do último veredito e as pendências. Vale também sobre série que já
    fechou com nota 9, para registrar o que a pessoa reabriu. Um aceite por
    série; outro exige `--nova-serie`. */
-export function aceitar(pasta, { por, pendencias = '', quando = new Date().toISOString() } = {}) {
+export function aceitar(pasta, { por, pendencias = '', quando = new Date().toISOString(), estado = null } = {}) {
   if (!por || !String(por).trim()) throw new Error('aceite humano exige --por="<quem, data: motivo>".');
   const rodadas = lerRodadas(pasta);
   if (!rodadas.length) throw new Error('aceite humano exige ao menos uma rodada registrada.');
   if (lerAceite(pasta)) throw new Error('esta série já tem aceite; outro só depois de --nova-serie.');
+  exigirJulgavel(estado);
   const ultima = rodadas.at(-1);
   const aceite = {
     por: String(por).trim(), quando, rodada: ultima.numero, nota: ultima.veredito.nota,
     defeitos: ultima.veredito.defeitos, pendencias: String(pendencias).trim(),
+    ...(estado?.impressao ? { impressao: estado.impressao } : {}),
   };
   const arquivo = join(pasta, 'aceite.json');
   writeFileSync(arquivo, `${JSON.stringify(aceite, null, 1)}\n`);
@@ -42,14 +70,18 @@ export function aceitar(pasta, { por, pendencias = '', quando = new Date().toISO
 
 /* O veredito diz quem o deu, em `por`: por `--por`, ou pelo campo `por` do próprio arquivo, que se grava sem editar. Sem isso o fechamento por
    um veredito simulado se lia como o do crítico. A rodada já gravada sem `por` continua valendo. */
-export function registrarRodada(pasta, { campo, julgado, por = null }, veredito) {
+export function registrarRodada(pasta, { campo, julgado, por = null, estado = null }, veredito) {
   const rodadas = lerRodadas(pasta);
-  const decisao = proximaAcao(rodadas, lerAceite(pasta));
+  const decisao = acaoDaPasta(pasta, estado);
   if (decisao.acao !== 'desenhar') throw new Error(`não cabe rodada nova: ${decisao.acao} — ${decisao.motivo}`);
+  exigirJulgavel(estado);
   const autor = [por, veredito?.por].find((p) => typeof p === 'string' && p.trim())?.trim();
   if (!autor) throw new Error('o veredito não diz quem o deu; esperado --por="<quem julgou, AAAA-MM-DD>" junto de --registrar, como --por="critico-visual, 2026-12-22". O veredito simulado diz que é simulado.');
-  const rodada = validarRodada({ numero: rodadas.length + 1, por: autor, [campo]: julgado, veredito });
+  const rodada = validarRodada({ numero: rodadas.length + 1, por: autor, [campo]: julgado, veredito, ...(estado?.impressao ? { impressao: estado.impressao } : {}) });
   mkdirSync(pasta, { recursive: true });
+  /* o aceite do desenho anterior sai do caminho da nota nova, e fica guardado com o número da rodada que ele aceitou */
+  const aceiteVelho = decisao.envelhecido ? lerAceite(pasta) : null;
+  if (aceiteVelho) renameSync(join(pasta, 'aceite.json'), join(pasta, `aceite-da-rodada-${String(aceiteVelho.rodada).padStart(2, '0')}.json`));
   const arquivo = join(pasta, `rodada-${String(rodada.numero).padStart(2, '0')}.json`);
   writeFileSync(arquivo, `${JSON.stringify(rodada, null, 1)}\n`);
   return { rodada, arquivo, proxima: proximaAcao([...rodadas, rodada]) };
@@ -65,7 +97,7 @@ export function novaSerie(pasta, por) {
   const numero = readdirSync(pasta).filter((n) => /^serie-\d+$/.test(n)).length + 1;
   const destino = join(pasta, `serie-${String(numero).padStart(2, '0')}`);
   mkdirSync(destino);
-  for (const n of readdirSync(pasta).filter((x) => /^rodada-\d+\.json$/.test(x))) renameSync(join(pasta, n), join(destino, n));
+  for (const n of readdirSync(pasta).filter((x) => /^(aceite-da-)?rodada-\d+\.json$/.test(x))) renameSync(join(pasta, n), join(destino, n));
   if (aceite) renameSync(join(pasta, 'aceite.json'), join(destino, 'aceite.json'));
   writeFileSync(join(destino, 'decisao.json'), `${JSON.stringify({ por: String(por).trim(), acao: 'nova-serie' }, null, 1)}\n`);
   return destino;

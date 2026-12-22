@@ -68,7 +68,8 @@ import { pathToFileURL } from 'node:url';
 import { prancha, imprimirRelatorio, examinarDesenho } from './prancha.mjs';
 import { lancarChromium } from '../navegador.mjs';
 import { dentro } from './prancha-geometria.mjs';
-import { acaoDaPasta, aceitar, registrarRodada, novaSerie } from '../rodadas-com-critico.mjs';
+import { acaoDaPasta, aceitar, lerVeredito, registrarRodada, novaSerie } from '../rodadas-com-critico.mjs';
+import { comAsFontes, julgadoDaPrancha } from '../julgado-da-referencia.mjs';
 import { empilharColuna } from '../../../modulos/contorno-da-imagem/src/index.js';
 
 const TELA = { largura: 1200, altura: 900 };
@@ -350,6 +351,8 @@ function specComPasso(contornos, { titulo, fonte = 'imagem de referência', esco
     const zs = aneis.flat().map(([z]) => z); const ys = aneis.flat().map(([, y]) => y);
     const [bz0, bz1, by0, by1] = [Math.min(...zs), Math.max(...zs), Math.min(...ys), Math.max(...ys)];
     if (em !== undefined && em !== EXTENSAO && !Number.isFinite(em)) throw new Error(`o em da cota '${dono}' é a posição em mm ou "${EXTENSAO}", para medir a parte de ponta a ponta, e veio ${JSON.stringify(em)}.`);
+    /* o sinal de `afasta` manda no lado, e o `lado` contrário era ignorado em silêncio */
+    if (lado && afasta && (afasta > 0) !== ['acima', 'direita'].includes(lado)) throw new Error(`a cota '${dono}' declara lado ${JSON.stringify(lado)} e afasta ${afasta}, que apontam para lados contrários; afasta positivo sobe a largura e leva a altura para a direita. Troque o sinal: ${-afasta}.`);
     if (origem) return [comRotulo(cotaDeOutraVista(cota, [bz0, bz1, by0, by1], aneis), rotulo)];
     if (medivel === false) {
       faltas.push({ dono, motivo: motivo ?? '' });
@@ -759,7 +762,7 @@ As escolhas ficam em <imagem>.prancha.json, ao lado dos contornos:
 
   --titulo=<texto>                o título da prancha
   --acao                          a próxima ação entre desenhista e crítico
-  --registrar=<veredito.json> --por="<quem julgou, data>"   grava o veredito do crítico
+  --registrar=<arquivo> --por="<quem julgou, data>"   grava o veredito do crítico: o JSON, ou a resposta inteira dele; recusa a prancha com colisão
   --nova-serie --por=<quem>       recomeça a contagem depois da parada
   --aceite-humano --por="<quem, data: motivo>" --pendencias="<texto>"
   --ajuda                         este texto
@@ -776,18 +779,18 @@ async function principal(argv) {
   const arquivoEscolhas = `${base}.prancha.json`;
   const pastaRodadas = `${base}.prancha.rodadas`;
   if (argv.includes('--acao')) {
-    const d = acaoDaPasta(pastaRodadas);
+    const d = acaoDaPasta(pastaRodadas, julgadoDaPrancha(base));
     process.stdout.write(`próxima ação: ${d.acao} — ${d.motivo}\n${(d.defeitos ?? []).map((x) => `  ${JSON.stringify(x)}`).join('\n')}\n`);
     return 0;
   }
   if (valor('registrar')) {
     const julgado = existsSync(arquivoEscolhas) ? JSON.parse(readFileSync(arquivoEscolhas, 'utf8')) : {};
-    const { arquivo: gravado, proxima } = registrarRodada(pastaRodadas, { campo: 'julgado', julgado, por: valor('por') }, JSON.parse(readFileSync(resolve(valor('registrar')), 'utf8')));
+    const { arquivo: gravado, proxima } = registrarRodada(pastaRodadas, { campo: 'julgado', julgado, por: valor('por'), estado: julgadoDaPrancha(base) }, await lerVeredito(resolve(valor('registrar'))));
     process.stdout.write(`rodada gravada em ${gravado}\npróxima ação: ${proxima.acao} — ${proxima.motivo}\n`);
     return 0;
   }
   if (argv.includes('--aceite-humano')) {
-    const { arquivo: gravadoAceite, proxima } = aceitar(pastaRodadas, { por: valor('por'), pendencias: valor('pendencias') });
+    const { arquivo: gravadoAceite, proxima } = aceitar(pastaRodadas, { por: valor('por'), pendencias: valor('pendencias'), estado: julgadoDaPrancha(base) });
     process.stdout.write(`aceite gravado em ${gravadoAceite}\npróxima ação: ${proxima.acao} — ${proxima.motivo}\n`);
     return 0;
   }
@@ -823,7 +826,8 @@ async function principal(argv) {
   }
   const spec = specDosContornos(contornos, { titulo: valor('titulo'), fonte: basename(arquivo), escolhas, lerVista });
   const { svg, relatorio, desenho } = prancha(spec);
-  writeFileSync(`${base}.prancha.svg`, svg);
+  const { colisoes, avisos } = examinarDesenho(desenho);
+  writeFileSync(`${base}.prancha.svg`, comAsFontes(svg, base, escolhas, colisoes.length));
   await svgParaPng(svg, `${base}.prancha.png`);
   const pacote = `${base}.prancha.pacote`;
   mkdirSync(pacote, { recursive: true });
@@ -833,7 +837,6 @@ async function principal(argv) {
   const textoFaltas = faltas.length ? `${faltas.length} medida(s) em falta, com nota e sem número:\n${faltas.map((f) => `  FALTA ${f.dono}: ${f.motivo}`).join('\n')}\n  declare origem: { imagem: '<outra vista>' } quando outra referência mostrar a medida.\n` : '';
   /* A prancha só se entrega com zero colisões: o código de saída 3 impede o
      agente de devolver texto atropelado achando que está pronto. */
-  const { colisoes, avisos } = examinarDesenho(desenho);
   const lista = [
     ...colisoes.map((c) => `  COLISÃO ${c.tipo}: ${c.a} × ${c.b}${c.px ? ` (${c.px} px)` : ''}`),
     ...avisos.map((c) => `  AVISO ${c.tipo}: ${c.a} × ${c.b} — ${c.motivo}`),

@@ -2,6 +2,9 @@
    Sobre o suporte de `tools/fixtures/refina-forma-global/`: o G01 sobre a malha quando a receita declara o alvo N2, o contorno por
    parte quando a pasta da peça tem `*.contornos.json`, as razões que a receita declara em `RAZOES`, e o item sem referência
    dizendo "não conferido: sem referência" sem aprovar nem barrar. Os limiares são os que cada comparador já tem. */
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { descreverPecaReutilizavel } from './descrever-peca.mjs';
 import { receitaDoSuporte } from '../fixtures/refina-forma-global/suporte.js';
@@ -132,12 +135,29 @@ describe('contorno por parte, com o *.contornos.json da pasta da peça', () => {
     expect(reprova.stderr).toContain('A parte que falta (tampa) pode cobrir na imagem um pedaço desta');
   });
 
+  it('todo contorno da pasta se confere: o da imagem de apoio, de outra forma, reprova com o principal certo, e `topo` conta como superior', async () => {
+    const { conferirContornosDaPeca, vistaDoContorno } = await import('./contorno-da-peca.mjs');
+    expect(['topo.contornos.json', 'superior-2.contornos.json', 'mapa.contornos.json'].map(vistaDoContorno)).toEqual(['superior', 'superior', null]);
+    const { neutro } = (await medir('contorno-ok')).resultado;
+    const certo = `${PASTA}/contorno-ok/referencias/frontal.contornos.json`;
+    /* o defeito plantado: a coluna do apoio com o dobro da largura */
+    const apoio = JSON.parse(readFileSync(certo, 'utf8'));
+    apoio.regioes.coluna.contornoMm = apoio.regioes.coluna.contornoMm.map(([x, y]) => [2 * x, y]);
+    const pasta = mkdtempSync(join(tmpdir(), 'apoio-'));
+    writeFileSync(join(pasta, 'frontal-2.contornos.json'), JSON.stringify(apoio));
+    const entrada = (caminho) => ({ caminho, arquivo: caminho, vista: vistaDoContorno(caminho) });
+    const r = conferirContornosDaPeca({ neutro, contornos: [entrada(certo), entrada(join(pasta, 'frontal-2.contornos.json'))] });
+    rmSync(pasta, { recursive: true, force: true });
+    expect([r.ok, ...r.conferencias.map((c) => c.ok)]).toEqual([false, true, false]);
+    expect(r.conferencias[1].resultados.filter((x) => !x.ok).map((x) => x.parte)).toEqual(['coluna']);
+  });
+
   it('o contorno sem vista no nome não confere nada, e diz isso sem barrar', async () => {
     const { contornosDaPeca, conferirContornosDaPeca } = await import('./contorno-da-peca.mjs');
     const r = await medir('contorno-ok');
     const achados = [{ caminho: '/nao/importa/mapa.contornos.json', arquivo: 'mapa.contornos.json', vista: null }];
     expect(conferirContornosDaPeca({ neutro: r.resultado.neutro, contornos: achados })).toEqual({
-      conferencias: [], naoConferidos: [{ arquivo: 'mapa.contornos.json', motivo: 'o nome não diz a vista (comece por frontal, lateral, superior)' }], ok: true,
+      conferencias: [], naoConferidos: [{ arquivo: 'mapa.contornos.json', motivo: 'o nome não diz a vista (comece por frontal, lateral, superior ou topo)' }], ok: true,
     });
     expect(contornosDaPeca({ caminhoDaReceita: null, raiz: '.' })).toEqual([]);
   });

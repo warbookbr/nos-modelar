@@ -8,7 +8,7 @@
  *
  * ONDE ESTÁ O CONTORNO. Em `*.contornos.json` (o `mecanifica.contornos@1` que `npm run contorno` grava) na pasta da peça, ao lado
  * da receita ou em qualquer subpasta dela (`referencias/`). A vista sai do nome do arquivo, que começa por `frontal`, `lateral` ou
- * `superior`: o JSON não a diz. O contorno do OBJETO de que a peça é parte mora na pasta do objeto, fora da pasta de cada parte, e
+ * `superior` (ou `topo`): o JSON não a diz. O contorno do OBJETO de que a peça é parte mora na pasta do objeto, fora da pasta de cada parte, e
  * por isso não entra: a parte de um objeto só se confere contra ele com o lugar dela no objeto, que a peça sozinha não tem.
  *
  * UM CONTORNO SEM VISTA NO NOME NÃO CONFERE NADA e diz isso ("não conferido"); não aprova nem barra. */
@@ -35,7 +35,8 @@ function arquivosDeContornos(pasta, profundidade = 3) {
   return achados;
 }
 
-export const vistaDoContorno = (arquivo) => VISTAS_DA_REFERENCIA.find((v) => basename(arquivo).startsWith(v)) ?? null;
+/* `topo` é o nome que a prancha dá à vista superior. */
+export const vistaDoContorno = (arquivo) => (basename(arquivo).startsWith('topo') ? 'superior' : VISTAS_DA_REFERENCIA.find((v) => basename(arquivo).startsWith(v)) ?? null);
 
 /** Os arquivos `*.contornos.json` da pasta da peça, por ordem de caminho: `{ caminho, arquivo (relativo à raiz), vista (ou nula) }`. */
 export function contornosDaPeca({ caminhoDaReceita, raiz }) {
@@ -69,7 +70,7 @@ export function conferirContornosDaPeca({ neutro, contornos, ausentes = [] }) {
   const naoConferidos = [];
   for (const c of contornos) {
     if (!c.vista) {
-      naoConferidos.push({ arquivo: c.arquivo, motivo: `o nome não diz a vista (comece por ${VISTAS_DA_REFERENCIA.join(', ')})` });
+      naoConferidos.push({ arquivo: c.arquivo, motivo: `o nome não diz a vista (comece por ${VISTAS_DA_REFERENCIA.join(', ')} ou topo)` });
       continue;
     }
     const ref = lerContornos(JSON.parse(readFileSync(c.caminho, 'utf8')), c.arquivo);
