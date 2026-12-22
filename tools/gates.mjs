@@ -36,7 +36,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { rodarGuardaLocal } from './gates/guarda-local.mjs';
 import { aplicarTeto, duracaoGuardada, lentosLigados, lerPesos, relatarLentosLigados } from './gates/lentos-ligados.mjs';
-import { TESTES_LENTOS, ARQUIVO_DOS_PESOS } from './testes-lentos.mjs';
+import { TESTES_LENTOS, ARQUIVO_DOS_PESOS, medirSozinho } from './testes-lentos.mjs';
 import { lerHistorico } from './vitest-duracoes.mjs';
 import { classificarRisco, listarAlterados, relatarRisco, separarPorRisco } from './gates/risco.mjs';
 import { decidir, guardaDoAcervoLocal, diretorioDasLeituras, fotografar, gravarVerdes, lerLeiturasDoGate, lerVerdes, registroVerde, rodouInteiro } from './gates/seletor.mjs';
@@ -97,10 +97,14 @@ export function arquivosMaisLentos(duracoes, quantos = 5, teto = TETO_POR_ARQUIV
 
 export const INDICE_DAS_VERIFICACOES = join('docs', 'modelar', 'gerado', 'verificacoes.json');
 
-/* As durações acima do teto declarado no cabeçalho completo da verificação: uma linha de falha por arquivo. */
-export function estourosDoTeto(duracoes, verificacoes) {
+/* As durações acima do teto declarado no cabeçalho completo da verificação: uma linha de falha por arquivo. Com `medir`, o arquivo que
+ * passou na bateria roda de novo sozinho e só reprova se ainda passar: em 2026-12-22, numa máquina com o dobro do tempo, dois arquivos
+ * de 8,6 e 5 s sozinhos reprovaram a 12,7 e 11,5 s, com tetos de 12 e 8. */
+export function estourosDoTeto(duracoes, verificacoes, medir = null) {
   const teto = new Map(verificacoes.filter((v) => v.completo && Number(v.cabecalho?.teto) > 0).map((v) => [v.caminho, Number(v.cabecalho.teto)]));
   return duracoes.filter(({ arquivo, ms }) => teto.has(arquivo) && ms > teto.get(arquivo) * 1000)
+    .map((d) => (medir ? { ...d, ms: Math.min(d.ms, medir(d.arquivo)) } : d))
+    .filter(({ arquivo, ms }) => ms > teto.get(arquivo) * 1000)
     .map(({ arquivo, ms }) => `${arquivo}: ${(ms / 1000).toFixed(1)} s passa do teto declarado de ${teto.get(arquivo)} s`);
 }
 
@@ -607,7 +611,7 @@ async function executar() {
     console.log('arquivos de teste mais lentos:');
     for (const linha of arquivosMaisLentos(duracoes)) console.log(linha);
   }
-  const estouros = estourosDoTeto(duracoes, lerVerificacoes());
+  const estouros = estourosDoTeto(duracoes, lerVerificacoes(), medirSozinho(RAIZ));
   for (const linha of estouros) console.log(`✗ teto: ${linha}`);
   const naoRodados = bateria.length - resultados.length;
   console.log('─'.repeat(52));

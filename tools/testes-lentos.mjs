@@ -318,7 +318,7 @@ export function pesadosSozinhos(lentos, medir, teto = TETO_SOZINHO_MS) {
 
 /* Mede o arquivo pelo próprio relatório do vitest (do começo ao fim dos testes dele), e não pelo relógio de parede, que soma
  * a partida do vitest e a importação (3 a 7 s com a máquina ocupada) e fez o primeiro uso reprovar um arquivo de 4,8 s. */
-function medirSozinho(raiz) {
+export function medirSozinho(raiz) {
   return (arquivo) => {
     const saida = join(raiz, 'tmp', 'gates', 'sozinho.json');
     const inicio = Date.now();

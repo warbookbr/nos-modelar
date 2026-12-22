@@ -74,6 +74,15 @@ describe('o teto declarado da verificação reprova a bateria', () => {
     expect(r).toEqual(['a.test.mjs: 4.0 s passa do teto declarado de 2 s']);
   });
 
+  it('o que passou do teto na bateria e cabe nele sozinho não reprova, e só ele é medido de novo', () => {
+    const medidos = [];
+    const medir = (ms) => (arquivo) => { medidos.push(arquivo); return ms; };
+    const duracoes = [{ arquivo: 'a.test.mjs', ms: 4_000 }, { arquivo: 'b.test.mjs', ms: 9_000 }];
+    expect(estourosDoTeto(duracoes, verificacoes, medir(1_500))).toEqual([]);
+    expect(medidos).toEqual(['a.test.mjs']);
+    expect(estourosDoTeto(duracoes, verificacoes, medir(3_000))).toEqual(['a.test.mjs: 3.0 s passa do teto declarado de 2 s']);
+  });
+
   it('dentro do teto, ou sem cabeçalho completo, não reprova', () => {
     expect(estourosDoTeto([{ arquivo: 'a.test.mjs', ms: 1_900 }, { arquivo: 'c.test.mjs', ms: 999_000 }], verificacoes)).toEqual([]);
   });
