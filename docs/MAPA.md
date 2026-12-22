@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2947 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2960 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -2012,6 +2012,7 @@
 
 ## procedural/pecas/amortecedor-dianteiro/
 
+- `DOSSIE.md` — Dossiê: amortecedor-dianteiro
 - `receita.js` — amortecedor-dianteiro — conjunto McPherson de uma peça só, com oito partes: corpo, suporteInferior, pratoInferior, haste, coifa, mola, pratoSuperior e coxim.…
 
 ## procedural/pecas/amortecedor-dianteiro/referencias/
@@ -2120,6 +2121,7 @@
 
 ## procedural/pecas/bicicleta-urbana/
 
+- `DOSSIE.md` — Dossiê: bicicleta-urbana
 - `receita.js` — bicicleta-urbana — bicicleta urbana de marcha única, peça inteira, de quadro médio e rodas de 670 mm.
 
 ## procedural/pecas/bicicleta-urbana/referencias/
@@ -2317,6 +2319,7 @@
 
 ## procedural/pecas/caminhao-entrega/
 
+- `DOSSIE.md` — Dossiê: caminhao-entrega
 - `receita.js` — caminhao-entrega — caminhão de entrega estilizado: cabine curta e alta, de lavanda clara, na frente, baú verde alto e mais largo atrás, com uma escotilha no …
 
 ## procedural/pecas/caminhao-entrega-aberto/
@@ -2333,6 +2336,7 @@
 
 ## procedural/pecas/caminhao-lixo/
 
+- `DOSSIE.md` — Dossiê: caminhao-lixo
 - `receita.js` — caminhao-lixo — caminhão de coleta de lixo de brinquedo: cabine curta de capô claro e teto verde na frente, caçamba compactadora verde de topo aberto, com a …
 
 ## procedural/pecas/caminhao-lixo/referencias/
@@ -2394,6 +2398,7 @@
 
 ## procedural/pecas/carro-corrida/
 
+- `DOSSIE.md` — Dossiê: carro-corrida
 - `receita.js` — carro-corrida — carro de corrida de rodas descobertas, estilizado: monocoque laranja estreito e longo, nariz que sobe até o cockpit, asa dianteira cinza com …
 
 ## procedural/pecas/carro-corrida-futurista/
@@ -2418,6 +2423,7 @@
 
 ## procedural/pecas/carro-esportivo-sedan/
 
+- `DOSSIE.md` — Dossiê: carro-esportivo-sedan
 - `receita.js` — carro-esportivo-sedan — sedã esportivo estilizado, laranja, baixo e longo, de cabine rebaixada e afunilada, nariz inclinado com faróis amarelos sobre o capô,…
 
 ## procedural/pecas/carro-esportivo-sedan/referencias/
@@ -2481,6 +2487,7 @@
 
 ## procedural/pecas/carro-policia/
 
+- `DOSSIE.md` — Dossiê: carro-policia
 - `receita.js` — carro-policia — viatura estilizada de brinquedo: carroceria azul acinzentada com as portas claras, anéis de para-lama e soleira lavanda, cabine que afunila c…
 
 ## procedural/pecas/carro-policia/referencias/
@@ -2561,6 +2568,7 @@
 
 ## procedural/pecas/carro-taxi/
 
+- `DOSSIE.md` — Dossiê: carro-taxi
 - `receita.js` — carro-taxi — táxi estilizado, amarelo, de frente alta e vertical, chassi cinza mais largo que a carroceria, para-lamas em cápsula em volta das rodas, cabine …
 
 ## procedural/pecas/carro-taxi/referencias/
@@ -2803,6 +2811,7 @@
 
 ## procedural/pecas/furgao/
 
+- `DOSSIE.md` — Dossiê: furgao
 - `receita.js` — furgao — furgão (van) estilizado, azul, de volume único alto e longo, capô curto inclinado, para-brisa grande, cabine que afunila para o teto, painel de teto…
 
 ## procedural/pecas/furgao-realista/
@@ -3106,6 +3115,7 @@
 
 ## procedural/pecas/picape-compacta/
 
+- `DOSSIE.md` — Dossiê: picape-compacta
 - `receita.js` — picape-compacta — picape de brinquedo, de carroceria verde, cabine curta e afunilada na frente, caçamba aberta atrás de paredes grossas, chassi cinza mais la…
 
 ## procedural/pecas/picape-compacta/referencias/
@@ -3154,6 +3164,7 @@
 
 ## procedural/pecas/prato-fundo/
 
+- `DOSSIE.md` — Dossiê: prato-fundo
 - `receita.js` — Prato fundo de cerâmica branca: uma parte só (`prato`), uma revolução em y de um perfil de seção fechada (casca de 5 mm).
 
 ## procedural/pecas/prato-fundo/referencias/
@@ -3162,6 +3173,7 @@
 
 ## procedural/pecas/radiador/
 
+- `DOSSIE.md` — Dossiê: radiador
 - `receita.js` — radiador: radiador de alumínio de fluxo cruzado, núcleo de 600 x 400 x 40 mm entre dois tanques de 50 mm, peça inteira. Referencial do acervo: Y para cima, c…
 
 ## procedural/pecas/radiador/referencias/
@@ -3322,6 +3334,7 @@
 
 ## procedural/pecas/trator-pa/
 
+- `DOSSIE.md` — Dossiê: trator-pa
 - `receita.js` — trator-pa — trator de brinquedo verde com pá frontal: rodas traseiras grandes e dianteiras pequenas (pneu escuro, aro laranja, cubo cinza), capô verde estrei…
 
 ## procedural/pecas/trator-pa/referencias/
