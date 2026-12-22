@@ -2,7 +2,9 @@
  *
  * `exigirLugar` recusa, dizendo o lugar da peça e o fato que falta; `avisoDoLugar` devolve o aviso, e a ferramenta segue. A tabela de quem recusa e
  * de quem avisa, com o motivo, é `docs/modelar/cerebro/o-que-grava.md`. Três casos nunca recusam: a peça fora do acervo, que não tem lugar; a de
- * antes do mapa, que já tem rodada e não tem o aceite do alinhamento; e a peça de `partes/` que a montagem não cita, que o mapa deixa de fora. */
+ * antes do mapa, que já tem rodada e não tem o aceite do alinhamento; e a peça de `partes/` que a montagem não cita, que o mapa deixa de fora.
+ * O registro da rodada (`daRodada`) também não recusa a receita declarada sem rodada, nem a que ainda espera o julgamento quando um ajuste da
+ * pessoa chega antes do veredito. */
 import { existsSync, readdirSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -27,7 +29,7 @@ export async function lugarPara(ref, { jaTem = temRodada(ref) } = {}) {
   const peca = ref.split('/')[0];
   if (!/^[a-z0-9][a-z0-9-]*$/.test(peca) || !existsSync(join(PECAS, peca))) return null;
   /* na hora, porque a ferramenta do lugar importa as que chamam esta */
-  const { lerComOLugar, linhaDoLugar, lugarDaUnidade } = await import('./lugar.mjs');
+  const { lerComOLugar, linhaDoLugar, lugarDaUnidade, semJulgamento } = await import('./lugar.mjs');
   const { fatos, daRegra } = await lerComOLugar(peca, REPO);
   const u = fatos.unidades.find((x) => x.ref === ref);
   const dela = u ? lugarDaUnidade(fatos, u) : null;
@@ -38,7 +40,7 @@ export async function lugarPara(ref, { jaTem = temRodada(ref) } = {}) {
     lugar: dela?.lugar ?? (passou ? 'pronta' : daRegra.lugar),
     linha: passou ? `a peça ${ref} já tem a decisão da pessoa; do objeto, ${linhaDoLugar(daRegra)}` : linhaDoLugar(dela ?? daRegra),
     livre: antesDoMapa || Boolean(fatos.montagem && ref !== peca && !u),
-    declarada: Boolean(u?.declaracao?.valida) && !u.igualADaRodada,
+    aceitaRodada: (Boolean(u?.declaracao?.valida) && !u.igualADaRodada) || (dela?.lugar === 'absorver-ajuste' && Boolean(semJulgamento(u, fatos))),
   };
 }
 
@@ -55,12 +57,12 @@ export async function avisoDoLugar(ref, { comando, lugares, ...opcoes }) {
   return `AVISO DO LUGAR: ${l.ilegivel ?? texto(l, { comando, lugares, ref })}\n`;
 }
 
-/** Recusa a gravação fora de `lugares`, com o lugar e o fato que falta. Devolve o aviso quando a peça é das que o mapa não segura, ou `aceitaDeclarada` e a receita de hoje está declarada sem rodada. */
-export async function exigirLugar(ref, { comando, lugares, aceitaDeclarada = false, ...opcoes }) {
+/** Recusa a gravação fora de `lugares`, com o lugar e o fato que falta. Devolve o aviso quando a peça é das que o mapa não segura, ou, com `daRodada`, quando a receita de hoje ainda aceita uma rodada. */
+export async function exigirLugar(ref, { comando, lugares, daRodada = false, ...opcoes }) {
   const l = await lerSemQuebrar(ref, opcoes);
   if (!l || lugares.includes(l.lugar)) return '';
   if (l.ilegivel) return `AVISO DO LUGAR: ${l.ilegivel}\n`;
-  if (l.livre || (aceitaDeclarada && l.declarada)) return `AVISO DO LUGAR: ${texto(l, { comando, lugares, ref })}\n`;
+  if (l.livre || (daRodada && l.aceitaRodada)) return `AVISO DO LUGAR: ${texto(l, { comando, lugares, ref })}\n`;
   throw new Error(`${texto(l, { comando, lugares, ref })}\nNada foi gravado.`);
 }
 

@@ -14,7 +14,8 @@ Antes de começar, leia `.claude/REGRAS-DOS-AGENTES.md`: são as regras comuns a
 
 Você é o **implementador do Modelar**. Receba um brief fechado e faça o
 trabalho na sua janela; o orquestrador reproduz a verificação. Comece por
-`npm run lugar -- --trabalho=plano`, que diz o que fazer. Para uma peça, leia
+`npm run lugar -- --trabalho=plano`, por `--trabalho=defeito` numa correção ou por
+`npm run lugar -- <peça>` numa peça. Para uma peça, leia
 `.claude/skills/criar-peca/SKILL.md`; para uma montagem, leia também
 `.claude/skills/auditar-montagem/SKILL.md`. Se o brief citar uma spec, leia a
 seção correspondente.

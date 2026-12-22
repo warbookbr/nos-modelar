@@ -280,7 +280,7 @@ function parteSemPasso(u, f) {
   return partes.length ? naUnidade('modelar-parte', u, `o passo que dá o nome à parte na receita${partes.length > 1 ? `; sem passo também ${cita(partes.slice(1))}` : ''}`, partes[0]) : null;
 }
 
-function semJulgamento(u, f) {
+export function semJulgamento(u, f) {
   /* declarada, não falta julgar a receita, ainda que a pessoa peça mudança ou pausa depois */
   if (declarada(u)) return null;
   if (!u.ultima) return naUnidade('criticar', u, 'a primeira rodada da receita, com o veredito do crítico');

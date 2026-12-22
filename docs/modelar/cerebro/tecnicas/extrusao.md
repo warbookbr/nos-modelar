@@ -52,7 +52,7 @@ O corpo começa em zero no eixo em que é puxado, e só `em` o centra. Ele não 
 ## Os erros conhecidos
 
 - A peça sai de cabeça para baixo, ou abaixo do chão: faltou o sinal da tabela. Nada recusa, e no `descrever` a caixa começa em y negativo.
-- "Não é um polígono simples ... são o mesmo ponto": o primeiro ponto foi repetido no fim. Tire-o.
+- "Não é um polígono simples ... são o mesmo ponto", ou "comprimento zero" no `contorno`: o primeiro ponto foi repetido no fim. Tire-o.
 - "Não é um polígono simples ... cruza ou toca": dois pontos fora de ordem.
 - "O furo encosta ou cruza a borda": reduza-o, ou desenhe o recorte no próprio perfil.
 - O arco sai facetado: suba `segmentosArco`, que o `liso` não muda a silhueta.

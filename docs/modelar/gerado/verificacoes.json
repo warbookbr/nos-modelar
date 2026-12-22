@@ -10,11 +10,11 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 868,
+  "verificacoes": 867,
   "gates": 46,
-  "testes": 822,
+  "testes": 821,
   "completas": 90,
-  "pendentes": 778,
+  "pendentes": 777,
   "gatesPendentes": 0
  },
  "verificacoes": [
@@ -10964,18 +10964,6 @@
   {
    "id": "tools/modelar/universo-autoria.test",
    "caminho": "tools/modelar/universo-autoria.test.ts",
-   "tipo": "teste",
-   "nova": false,
-   "completo": false,
-   "declaracao": {
-    "gerada": true,
-    "camada": "rapido",
-    "origem": "b1f22c610 2026-10-28"
-   }
-  },
-  {
-   "id": "tools/modelar/uso.test",
-   "caminho": "tools/modelar/uso.test.mjs",
    "tipo": "teste",
    "nova": false,
    "completo": false,

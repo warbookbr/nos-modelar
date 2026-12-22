@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2950 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2948 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -5101,8 +5101,6 @@
 - `triangulos-da-receita.mjs` — triangulos-da-receita.mjs — os triângulos de uma receita em milímetro, com a parte de cada um, pela mesma triangulação que a cena usa (`adaptarThree`).
 - `universo-autoria.mjs` — universo-autoria.mjs — adaptador confinado do snapshot do universo.
 - `universo-autoria.test.ts` — universo-autoria.test.ts — contrato estrutural e fixture adversarial da R00.
-- `uso.mjs` — uso.mjs — registro local do que a IA pede às ferramentas de entrada, e o resumo dele: `npm run uso`.
-- `uso.test.mjs` — uso.test.mjs — o registro de uso: grava uma linha por pedido de ajuda, de roteiro e por recusa; resume o que a IA mais pede e o que não encontra; nunca quebr…
 - `vao-entre-partes.mjs` — vao-entre-partes.mjs — o vão e o degrau entre partes vizinhas, medidos sobre a malha, e a lista das partes soltas.
 - `vao-entre-partes.test.mjs` — vao-entre-partes.test.mjs — o vão e o degrau entre chapas planas com a medida conhecida (coplanares, com degrau, inclinadas a 38 graus, com vão de 4 a 5 mm),…
 - `variantes.mjs` — variantes.mjs — as variantes de uma receita lado a lado: a receita rodada com cada troca de valores da TABELA que ela declara em `VARIANTES`, capturada na ba…

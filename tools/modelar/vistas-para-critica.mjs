@@ -22,7 +22,7 @@
  *
  * O PEDIDO VEM DA FERRAMENTA. Quem conduzia o laço escrevia a mão, a cada rodada, o pedido ao crítico: dezenas de caminhos de imagem, a
  * promessa de cada parte copiada do `PLANO`, os critérios, as perguntas e o limite de 240 caracteres dos campos do veredito, e numa
- * rodada esqueceu as vistas do avião montado. Agora `pedido.md`, na pasta da rodada, sai pronto da receita, na ordem alvo, referências,
+ * rodada esqueceu as vistas do avião montado. Agora `pedido.md`, com a cópia do crítico em `para-o-critico/`, sai pronto da receita, na ordem alvo, referências,
  * modelo, montado, sobreposição, partes, critérios e perguntas, com o lado de onde cada vista olha. Ele não conta como a peça foi feita.
  *
  * O QUE MAIS A PASTA TRAZ, quando a receita permite:
@@ -3616,7 +3616,8 @@ referencial da peça dá.
 
   <peça>                                    a receita, como nas outras ferramentas (por exemplo aviao/motor)
   --saida=<pasta da rodada>                 onde o pacote é gravado, inteiro; sem ela, tools/bancadas/out/critica-<peça>/rodada-NN/, com NN o
-                                            número da próxima rodada a registrar, e ficam essa pasta e a da rodada anterior
+                                            número da próxima rodada a registrar, e ficam essa pasta e a da rodada anterior; a cópia do
+                                            crítico sai ao lado, em para-o-critico/, sem o número da rodada
   --prazo=<segundos>                        prazo de carga de cada captura, para peça pesada
   --sem-medir                               monta o pacote sem medir a receita (o pedido diz que saiu sem medição)
   --completo                                o pacote completo: todas as vistas e a vista isolada de todas as partes. Sem ela sai o pacote

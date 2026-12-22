@@ -13,7 +13,7 @@ Vale para o documento que não faz parte de uma fatia de plano. Cada fato mora n
 ## Como fazer
 
 1. Procure antes onde o assunto já mora, com `git grep -il "<termo>" -- docs .claude`. Corrija esse texto; documento novo só nasce quando nenhum serve.
-2. Escolha a pasta pelo papel: `docs/modelar/usar/` ensina a fazer, `docs/modelar/contratos/` fixa formato e regra, `docs/modelar/decisoes/registros/` guarda a decisão em vigor, `docs/modelar/pesquisas/` guarda análise com data, e `docs/modelar/planos/` só tem plano. O que uma etapa ou uma técnica manda fazer vai na ficha dela, em `docs/modelar/cerebro/`.
+2. Escolha a pasta pelo papel: `docs/modelar/usar/` ensina a fazer, `docs/modelar/contratos/` fixa formato e regra, `docs/modelar/decisoes/registros/` guarda a decisão em vigor, `docs/modelar/pesquisas/` guarda análise com data, e `docs/modelar/planos/` só tem plano. O que uma etapa ou uma técnica manda fazer vai na ficha dela, em `docs/modelar/cerebro/`. O documento novo precisa de quem o cite, a partir do `docs/modelar/INDEX.md`, e o de `usar/`, de uma skill.
 3. Escreva em parágrafos literais, em pt-BR, com o que muda o que se faz. Fato que um comando imprime não se copia para o texto: cite o comando.
 4. O registro de decisão aceito não se edita: o novo o substitui e o nomeia.
 5. Ao tirar um documento, ache quem o cita e acerte cada citação no mesmo envio. Ele ganha uma linha em `docs/modelar/decisoes/HISTORICO-RETIRADO.md`, com o commit em que o texto inteiro está.

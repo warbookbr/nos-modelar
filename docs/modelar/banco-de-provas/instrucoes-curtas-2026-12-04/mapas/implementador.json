@@ -27,7 +27,7 @@
    "texto": "Comece por `npm run comecar -- mudar/plano`, que diz o que ler.",
    "tipo": "ordem",
    "destino": "corpo",
-   "trecho": "Comece por `npm run lugar -- --trabalho=plano`, que diz o que fazer.",
+   "trecho": "Comece por `npm run lugar -- --trabalho=plano`, por `--trabalho=defeito` numa correção ou por `npm run lugar -- <peça>` numa peça.",
    "sinal": {
     "tipo": "comando",
     "padrao": "lugar\\s+--\\s+--trabalho=plano"

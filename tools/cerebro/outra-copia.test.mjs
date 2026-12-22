@@ -128,6 +128,13 @@ describe('o que grava', () => {
     const velha = rodarEm(COPIA, 'tools/modelar/rodada-de-modelagem.mjs', ['prova-velha', '--registrar', '--modelador', join(COPIA, 'nao-ha.md')]);
     expect(velha.texto).toMatch(/AVISO DO LUGAR: .*lugar: situacao-irregular/);
   });
+
+  it('o ajuste que chega antes do veredito não impede registrar a rodada, e com a receita já julgada impede', () => {
+    const registrar = () => rodarEm(COPIA, 'tools/modelar/rodada-de-modelagem.mjs', ['prova-ajustada', '--registrar', '--modelador', join(COPIA, 'nao-ha.md')]).texto;
+    expect(registrar()).toMatch(/AVISO DO LUGAR: .*lugar: absorver-ajuste/);
+    gravar(naCopia('prova-ajustada/rodadas/rodada-01.json'), readFileSync(naCopia('prova-aceita/rodadas/rodada-01.json'), 'utf8').replace('"prova-aceita"', '"prova-ajustada"'));
+    expect(registrar()).toMatch(/lugar: absorver-ajuste[^]*Nada foi gravado/);
+  });
 });
 
 /* ---------- as peças de prova ---------- */
@@ -149,6 +156,10 @@ function montarPecasDeProva() {
   gravar(naCopia('prova-aceita/rodadas/decisoes-da-pessoa.json'), { formato: 'mecanifica.decisoes-da-pessoa', versao: 2, peca: 'prova-aceita', decisoes: [{ rodada: 1, decisao: FALA, gravadaEm: '2026-12-22T11:00:00.000Z', efeito: 'aceita' }] });
   gravar(naCopia('prova-aceita/rodadas/ajustes/ajuste-1.json'), { ...AJUSTE, absorvidoPor: sha256 });
   gravar(join(COPIA, 'ajuste-novo.json'), AJUSTE);
+  /* ajustada: a primeira rodada espera o veredito, e a pessoa já mandou um ajuste */
+  gravar(naCopia('prova-ajustada/receita.js'), RECEITA);
+  gravar(naCopia('prova-ajustada/ALINHAMENTO.md'), alinhamento(true));
+  gravar(naCopia('prova-ajustada/rodadas/ajustes/ajuste-1.json'), AJUSTE);
   /* velha: de antes do mapa, com rodada e sem o aceite do alinhamento */
   gravar(naCopia('prova-velha/receita.js'), RECEITA);
   gravar(naCopia('prova-velha/rodadas/rodada-01.json'), readFileSync(naCopia('prova-aceita/rodadas/rodada-01.json'), 'utf8').replace('"prova-aceita"', '"prova-velha"'));

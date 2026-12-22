@@ -53,4 +53,4 @@ A original nasce no lugar da primeira, com o raio do círculo ou a distância da
 
 ## Como conferir
 
-A coluna `corpos` do `descrever` é o `total`, e a caixa da parte vai de uma ponta à outra do arranjo. A vista `superior` mostra o espaçamento.
+A coluna `corpos` do `descrever` é o `total`, e a caixa da parte vai de uma ponta à outra do arranjo. A vista `superior` mostra o espaçamento. As cópias que se cruzam fora do eixo passam na medida: o passo tem de ser maior que a forma.

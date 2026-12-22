@@ -174,7 +174,8 @@ export function executar(argv, { raiz = REPO } = {}) {
   }
   if (pecas) {
     const pasta = join(raiz, 'procedural/pecas', peca);
-    if (existsSync(pasta) || existsSync(`${pasta}.js`)) return falha(`'${peca}' já existe (procedural/pecas/${peca}); o esqueleto não o sobrescreve.`, peca);
+    /* a pasta que só tem as referências é a peça que ainda vai nascer */
+    if (existsSync(`${pasta}.js`) || ['receita.js', 'montagem.json', 'partes', 'ALINHAMENTO.md'].some((nome) => existsSync(join(pasta, nome)))) return falha(`'${peca}' já existe (procedural/pecas/${peca}); o esqueleto não o sobrescreve.`, peca);
     const gravar = (arquivo, texto) => { const alvo = join(pasta, arquivo); mkdirSync(dirname(alvo), { recursive: true }); writeFileSync(alvo, texto, { encoding: 'utf8', flag: 'wx' }); };
     for (const nome of pecas) gravar(`partes/${nome}/receita.js`, textoDoEsqueleto({ peca: `${peca}/${nome}`, objeto: lido.opcao('objeto') ?? '', escala, partes: [emCamelCase(nome)], referencias: '../../referencias/' }));
     gravar('montagem.json', `${JSON.stringify(montagemDoEsqueleto(peca, pecas), null, 2)}\n`);

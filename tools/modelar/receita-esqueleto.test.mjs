@@ -1,8 +1,8 @@
 /* receita-esqueleto.test.mjs — `npm run receita:esqueleto` cria a receita que o alinhamento vai preencher, e o `PLANO` vazio é
    recusado pelo normalizador até estar completo. */
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { normalizarPlanoDeModelagem } from '../../src/autoria/plano-de-modelagem.js';
@@ -88,6 +88,12 @@ describe('receita:esqueleto', () => {
     /* a tabela das juntas não passa por tabela de medidas */
     expect(lerAlinhamento(pasta)).toMatchObject({ feito: false, aceite: null, falta: [expect.stringContaining('tabela de medidas')] });
     expect(executar(['suporte', '--pecas=base,haste'], { raiz }).stderr).toContain('já existe');
+    /* a imagem guardada antes do esqueleto não impede criar o objeto, e fica onde estava */
+    const imagem = join(raiz, 'procedural/pecas/luminaria/referencias/lateral.png');
+    mkdirSync(dirname(imagem), { recursive: true });
+    writeFileSync(imagem, 'imagem');
+    expect(executar(['luminaria', '--pecas=base,cupula'], { raiz })).toMatchObject({ codigo: 0 });
+    expect(readFileSync(imagem, 'utf8')).toBe('imagem');
   });
 
   it('--pecas recusa nome ruim, peça só e a mistura com --partes, sem criar arquivo', () => {

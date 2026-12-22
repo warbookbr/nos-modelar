@@ -146,7 +146,6 @@
     "folha:decisao": "node tools/cerebro/folha-da-decisao.mjs",
     "capacidade": "node tools/modelar/capacidade.mjs",
     "medir:transcricao": "node tools/modelar/medir-transcricao.mjs",
-    "uso": "node tools/modelar/uso.mjs",
     "diario": "node tools/modelar/ler-diario.mjs",
     "conferir:referencia": "node tools/modelar/conferir-contra-referencia.mjs",
     "guarda:junta": "node tools/modelar/guardas/guarda-junta-da-bancada.mjs",

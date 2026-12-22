@@ -199,7 +199,6 @@ Outra ferramenta chama, ou é ferramenta de manutenção, que ninguém chama ao 
 - `modelar/prancha/prancha-geometria.mjs`
 - `modelar/procedencia-check.mjs`
 - `modelar/sobreposicao-de-cortes.mjs`
-- `modelar/uso.mjs`
 - `modelar/vinco-oculto.mjs`
 - `modelar/vistas-da-receita.mjs`
 - `modelar/vistas-texturizadas.mjs`

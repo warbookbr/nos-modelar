@@ -11,6 +11,8 @@ abertura: descricao
 
 # Absorver o ajuste da bancada
 
+Vale a ficha de `npm run lugar -- <peça>`.
+
 O contrato desta rodada (o que o arquivo salvo contém, por que a tolerância é
 meio milímetro e o que `ORIGENS` exige) está em
 `docs/modelar/usar/AJUSTE-DA-BANCADA.md`. O que sai é a receita reescrita, sem

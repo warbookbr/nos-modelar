@@ -1353,7 +1353,7 @@ async function comoCLI(argv, { env = process.env } = {}) {
     if (!doArquivo && !dosAgentes) {
       return { codigo: 1, texto: '--registrar precisa de <rodada.json> ou de --modelador <arquivo> --critico <arquivo>.' };
     }
-    await doLugar(exigirLugar, 'o registro da rodada', ['criticar', 'modelar-parte'], { aceitaDeclarada: true });
+    await doLugar(exigirLugar, 'o registro da rodada', ['criticar', 'modelar-parte'], { daRodada: true });
     const entrada = doArquivo
       ? JSON.parse(readFileSync(opcoes.registrar, 'utf8'))
       : entradaDosArquivos({ modelador: opcoes.modelador, critico: opcoes.critico, atrito: opcoes.atrito, peca });

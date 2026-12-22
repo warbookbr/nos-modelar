@@ -11,6 +11,8 @@ abertura: ficha
 
 # Conduzir o laço de modelagem
 
+Vale a ficha de `npm run lugar -- <peça>`.
+
 Você orquestra e não opina: não escreve receita, não julga forma, não decide sozinho quando parar. Pensou "isso já está bom", pare. Sem plano de alinhamento, não há laço.
 
 ## Passos

@@ -11,6 +11,8 @@ abertura: ficha
 
 # Criar peça
 
+Vale a ficha de `npm run lugar -- <peça>`.
+
 Esta skill diz como escrever UMA receita. Um objeto de várias partes é construído parte por parte pelo laço, em [`../laco-de-modelagem/SKILL.md`](../laco-de-modelagem/SKILL.md). Se uma regra parecer arbitrária, leia [`references/por-que.md`](references/por-que.md) antes de mudá-la.
 
 ## Antes do primeiro passo

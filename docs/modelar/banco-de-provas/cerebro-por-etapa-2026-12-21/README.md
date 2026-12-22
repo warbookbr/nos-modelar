@@ -408,3 +408,25 @@ Do que o comando antigo fazia além dos roteiros, a busca de nome é `npm run ca
 | 4, o crítico sem histórico | `vistas-para-critica.test.mjs`: o pedido é o mesmo com e sem rodadas, e o caminho dele e das imagens é `para-o-critico`, sem número. A legenda da prancha não diz mais o método, e a prancha julgada com a antiga segue fechada |
 
 O percurso de quem só leu o `CLAUDE.md`, com quatro pedidos: a peça nova chegou a `alinhar` em uma chamada; o defeito de ferramenta e a pergunta sobre o que já se tentou, à ficha do trabalho em uma; e "audite a bicicleta", à auditoria em duas, porque a ficha de `alinhar`, onde ela está, manda à porta quem só quer conferir. Nenhuma das 82 peças mudou de lugar.
+
+## A reflexão da troca da entrada, 2026-12-22
+
+Quem não fez a troca entrou só pelo `CLAUDE.md` e corrigiu um defeito de ferramenta, escreveu um documento curto, procurou o que já se tentara sobre lataria e começou uma peça. Depois fez, só pelas quatro folhas que ainda não tinham reflexão (`primitivas`, `extrusao`, `embutido-rente` e `arranjo`), um controle de portão de quatro partes, que passou na medida na primeira vez, e plantou nele os erros que elas descrevem. Rascunhos simulados, já apagados.
+
+| Achado | O que se fez |
+| --- | --- |
+| `capacidade -- --objeto` cortava em doze a lista de que manda escolher, e o tipo inexistente saía como sucesso | mostra todos e falha |
+| o ajuste da pessoa que chegava antes do veredito fazia o registro da rodada recusar, e o veredito se perdia | só avisa enquanto a receita não foi julgada, com teste |
+| `--pecas` recusava a pasta que só tinha `referencias/`, que o próprio lugar manda criar | recusa só quando já há receita, montagem, partes ou alinhamento, com teste |
+| a peça pronta não dizia como refazer o `DOSSIE.md`, cobrado no envio, nem o arquivo do `destino` perdido | dois comandos na ficha `fechada` |
+| o documento novo reprovava por não ter quem o citasse | a ficha `documentar` o diz |
+| implementador e revisor só eram mandados à ficha de plano, e as skills de etapa não citavam a ficha | o implementador cita também a do defeito, e os dois, a da peça; quatro skills dizem que vale a ficha |
+| `npm run uso` lia um registro que nada mais alimenta | saiu |
+| o ponto repetido no fim de um `contorno` sai com outra mensagem | a folha `extrusao` traz as duas |
+| botões que se cruzam dois a dois passam na medida, e a folha só falava do cruzamento no eixo | a folha `arranjo` diz que passa |
+
+A peça de antes do mapa sem rodada e sem aceite, o caso da maioria do acervo, recusa a primeira rodada; está certo, porque a saída é alinhar ou a declaração sem rodada, que só avisa. As fichas do carro de base, da garrafa e do braço saíram iguais num agente despachado, chamadas de outra pasta, com outro fuso e outro idioma. Nenhuma das 82 peças mudou de lugar.
+
+O item 3 do gate não se cumpre ao pé da letra: ele pede que toda ferramenta recuse, e treze só avisam, pelos motivos da tabela. Falta a pessoa aceitar essa diferença. O item 5 espera a leitura dela das quatro fichas de `trabalhos/` e do que mudou em `fechada`.
+
+Ficam como proposta: a medida acusar corpos da mesma parte que se cruzam; as pranchas antigas do braço robótico, que ainda dizem o método na legenda, serem refeitas quando a peça for mexida; e as três skills de imagem e de esboço citarem a ficha, o que hoje passa do teto de palavras delas.
