@@ -1,6 +1,6 @@
 # Padrão do gerador de carro: as escolhas do carro de base
 
-**Estado:** ativo
+**Estado:** concluído
 
 **Núcleo:** não
 
@@ -57,8 +57,10 @@ O padrão novo pode fazer a varredura recusar extremos que o antigo construía: 
 
 Fatia 1, em 2026-12-22: o padrão novo está no contrato (versão 0.2.0), e as 5 chamadas só com o perfil dão a geometria das 5 variantes da receita, por `padrao.test.mjs`. Os testes que partiam do padrão antigo dizem as opções de antes por nome (`opcoes-de-antes.js`), sem caso retirado. O plano parou quando a aprovação reprovou 9 sondas, porque o retorno do para-choque da frente não cabia no carro de frente curta ([tentativas](../banco-de-provas/padrao-do-gerador-de-carro-2026-12-22/TENTATIVAS.md)). Quem conduz decidiu corrigir o retorno: ele começa a 60 mm do nariz quando a ponta do ombro passa dali, sem entrar nos 20 mm do arco, e a restrição `farol-cabe-na-frente` recusa o carro sem lugar para o farol. Nenhuma faixa mudou, e a aprovação passa com 88 sondas (7 recusas) e 270 de escala (43).
 
-Fatia 2, em 2026-12-22: a camada da pessoa está assinada nos 5 perfis e os textos que diziam o padrão antigo foram corrigidos, menos os comentários da receita do carro de base, que não muda aqui e tem a proposta no backlog. Falta o fechamento.
+Fatia 2, em 2026-12-22: a camada da pessoa está assinada nos 5 perfis e os textos que diziam o padrão antigo foram corrigidos, menos os comentários da receita do carro de base, que não muda aqui e tem a proposta no backlog.
 
 ## Fechamento
 
-Preencher ao concluir ou cancelar.
+Concluído em 2026-12-22. Os cinco itens do gate estão cumpridos: as 5 chamadas só com o perfil dão a geometria das 5 variantes que a pessoa viu, a receita do carro de base não mudou, as opções antigas se constroem por nome, `familias:check` passa e a camada da pessoa está assinada. A mudança do padrão mostrou que o para-choque e os faróis falhavam em 9 sondas de extremo, defeito que a varredura não via porque só usa o padrão de cada escolha; o retorno foi corrigido e `extremos-do-padrao.test.mjs` o guarda. Foram ao backlog a varredura com cada opção, o sulco da porta traseira que solta um pedaço em uma combinação rara e os comentários da receita do carro de base.
+
+Devolução ao Cérebro: `procedural/familias/carro-lowpoly/extremos-do-padrao.test.mjs`, `procedural/familias/carro-lowpoly/padrao.test.mjs`, `docs/modelar/contratos/CONTRATO-DA-FAMILIA.md`.
