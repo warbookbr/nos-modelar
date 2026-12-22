@@ -354,10 +354,10 @@ Passos da receita: 739. Operações por parte, lidas do grafo dos passos (uma op
 | 20 | sem data | passou | - | - | 8 | 2 | sem decisão gravada |
 | 21 | sem data | passou | - | - | 7 | 5 | sem decisão gravada |
 | 22 | sem data | passou | - | - | 7 | 5 | sem decisão gravada |
-| 23 | 2026-11-30 | passou | 261195 | 70.98 (cache: recomeçou do passo 739 de 739) | sem veredito | - | a pessoa, 2026-11-30: "Aprovo sim" (forma do copo de posição do farol com 48 lados e 11 segmentos, pelas imagens; refletor do pisca lateral fica como está) |
+| 23 | 2026-11-30 | passou | 261195 | 70.98 (cache: recomeçou do passo 739 de 739) | sem veredito | - | aceita: a pessoa, 2026-11-30: "Aprovo sim" (forma do copo de posição do farol com 48 lados e 11 segmentos, pelas imagens; refletor do pisca lateral fica como está) |
 | 24 | 2026-11-30 | passou | 247951 | 212.35 (cache: recomeçou do passo 0 de 739) | sem veredito | - | sem decisão gravada |
 | 25 | 2026-12-02 | passou | 242779 | 77.67 (cache: recomeçou do passo 739 de 739) | sem veredito | - | sem decisão gravada |
-| 26 | 2026-12-03 | passou | 198712 | 72.71 (cache: recomeçou do passo 739 de 739) | 8 | 2 | brigsd, 2026-12-03: 'pode seguir com o caminho 2, forma aprovada' |
+| 26 | 2026-12-03 | passou | 198712 | 72.71 (cache: recomeçou do passo 739 de 739) | 8 | 2 | aceita: brigsd, 2026-12-03: 'pode seguir com o caminho 2, forma aprovada' |
 
 Faces é o total de faces da malha. Segundos da guarda é o tempo da guarda do acervo na rodada, a primeira execução da receita na medição, e não o custo da receita: depende do cache por passo, que o registro mostra quando o gravou (recomeçou do passo n de total: com n acima de zero o cache estava quente e o tempo é só dos passos que mudaram; zero, a receita executou inteira); a rodada sem a nota do cache não diz o estado dele, e as rodadas sem o número são anteriores à gravação e não foram reescritas.
 

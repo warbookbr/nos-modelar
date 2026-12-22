@@ -92,9 +92,9 @@ Fica para a fatia 4:
 Casos que as regras resolvem de um jeito discutível, com a recomendação:
 
 - A pausa gravada sobre a receita de hoje vale antes da regra 7, para a peça pausada com parte ainda sem passo ficar em `decidir`; há teste.
-- Com `sem-rodada.json` válido, uma decisão `muda` ou `pausa` posterior é ignorada. Recomenda-se que a decisão mais nova valha.
-- O resumo do laço e o dossiê imprimem a decisão da pessoa sem o efeito dela; entra na fatia 4, com a ficha de `decidir`.
-- A decisão `muda` gravada para a rodada vence um aceite da instância feito depois dela, até ser trocada com `--substituir`.
+- Com `sem-rodada.json` válido, uma decisão `muda` ou `pausa` posterior é ignorada. Recomenda-se que a decisão mais nova valha. Resolvido em 2026-12-22, na última seção.
+- O resumo do laço e o dossiê imprimem a decisão da pessoa sem o efeito dela; entra na fatia 4, com a ficha de `decidir`. Feito em 2026-12-22.
+- A decisão `muda` gravada para a rodada vence um aceite da instância feito depois dela, até ser trocada com `--substituir`. Resolvido em 2026-12-22, na última seção.
 
 ## A ficha de modelar uma parte e as três primeiras folhas, 2026-12-21
 
@@ -265,3 +265,20 @@ Três modeladores que só tiveram a ficha fizeram, em sequência, uma jarra com 
 Nenhuma prancha gravada foi refeita. As do braço robótico e a da jarra não mudam de número. As do avião, no banco de provas de 2026-10-11, mudariam se refeitas, com o aviso de pontos desalinhados: na lateral, `barbatana.largura` de 1316 para 1288; no topo, `flapEsq.largura` de 3785 para 3774 e `flapDir.largura` de 4008 para 3990.
 
 Para a ficha de `referencia`, na fatia 4, além do que está na seção anterior: o contorno da imagem de apoio que mostra medida ausente na principal, sem o qual essa medida chega ao modelador sem escala, e os comandos `--acao`, os despachos e os registros das duas skills.
+
+## As fichas de criticar, decidir e absorver-ajuste, 2026-12-22
+
+Quem as escreveu percorreu um apoio de mesa simulado, já apagado, com vereditos e decisões simulados e nenhum crítico de verdade: três receitas reprovadas pela medida, o pacote, a rodada 1 com um defeito de posição, a correção, a rodada 2 fechada, o pedido de mudança, a rodada 3, a pausa, o aceite, e um ajuste capturado de uma cópia da receita com a coluna 10 mm mais alta, guardado, medido fora, reescrito e absorvido. Falta a reflexão de quem não as escreveu.
+
+| Achado | O que se fez |
+| --- | --- |
+| o pedido do crítico trazia as atribuições das rodadas anteriores | a seção saiu; um teste compara o pedido com e sem rodadas na pasta |
+| depois de fechada a rodada, o laço dizia `parar-fechou` mesmo com a mudança pedida pela pessoa | a decisão `muda` da última rodada abre mais uma rodada, só uma, também além do limite |
+| a decisão e a declaração sem rodada disputavam pela regra, e não pela data | vale a mais nova, e a redação está no [mapa](../../cerebro/README.md) |
+| a folha para mostrar à pessoa e o `sem-rodada.json` eram feitos à mão | `npm run folha:decisao` e `--sem-rodada` |
+| o `absorver` comparava a receita reescrita com ela mesma e nunca acusava parâmetro novo; o hash era copiado à mão | compara com a cópia da última rodada; `--guardar` e `--gravar` |
+| ajuste sem parte nenhuma saía como `CHEGOU` | é recusado |
+| `--registrar` gravava e depois saía com aviso, porque a linha do lugar esperava o próprio módulo | a linha de comando deixou de usar `await` no topo, e há teste |
+| o atrito que quem conduz anota não chegava a `decidir` | sai no estado da ficha |
+
+Em aberto: o `limite.json` ainda se escreve à mão; a partir da segunda rodada o pedido traz a vista isolada só das partes que mudaram, o que deixa entrever a correção; peça com `sem-rodada.json` e nenhuma rodada não tem onde gravar `muda`.

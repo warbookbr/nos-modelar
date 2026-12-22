@@ -131,6 +131,9 @@ export function conferirDecisoes(dado, { peca, arquivo, rodadas }) {
   }
 }
 
+/** O efeito de uma decisão da pessoa em texto: `muda em corpo, tampa`. */
+export const efeitoTexto = ({ efeito, partes }) => `${efeito}${partes ? ` em ${partes.join(', ')}` : ''}`;
+
 /**
  * As decisões da pessoa gravadas para a peça, em ordem de rodada: `[{ rodada, decisao, efeito, partes?, gravadaEm, anteriores? }]`, e vazia sem o
  * arquivo. O arquivo mexido à mão e errado é recusado com o recebido, o esperado e o comando que grava certo: a peça é a da pasta, toda

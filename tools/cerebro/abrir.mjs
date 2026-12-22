@@ -21,6 +21,7 @@ const LATARIA = 'docs/modelar/guias/modelar-carroceria.md';
 /** Os nomes da porta: o arquivo de cada um ou, quando só parte dele serve, `{ arquivo, secoes }`. As folhas de técnica entram pelo nome delas. */
 export const PORTA = Object.freeze({
   alinhar: 'docs/modelar/cerebro/etapas/alinhar.md',
+  'ajuste-da-bancada': { arquivo: 'docs/modelar/usar/AJUSTE-DA-BANCADA.md', secoes: ['Ler o gesto antes de reescrever', 'Forma igual, topologia diferente', 'O que a rodada consegue absorver', '`ORIGENS`: de onde veio cada número'] },
   'armadilhas-do-loft': { arquivo: GOTCHAS, secoes: ['`loft` ou `inflate`: a escolha que nenhuma medida denuncia', 'Armadilhas de `loft`, medidas nas armas do acervo'] },
   'chapa-continua': { arquivo: LATARIA, secoes: ['Rede de curvas e retalhos'] },
   'chapa-por-estacoes': { arquivo: LATARIA, secoes: ['Gaiola por estações e colunas nomeadas'] },
@@ -30,7 +31,9 @@ export const PORTA = Object.freeze({
   esboco: '.claude/skills/esbocar-opcoes/references/esboco-2.md',
   'exemplo-de-alinhamento': 'docs/modelar/cerebro/exemplo-de-alinhamento.md',
   'familia-e-lataria': '.claude/skills/alinhar-modelagem/references/familia-e-lataria.md',
+  'gesto-e-receita': '.claude/skills/absorver-ajuste-da-bancada/references/gesto-e-receita.md',
   'imagem-e-escala': '.claude/skills/alinhar-modelagem/references/imagem-e-escala.md',
+  'limite-do-laco': { arquivo: '.claude/skills/laco-de-modelagem/references/limite.md', secoes: ['O limite'] },
   mapa: 'docs/modelar/cerebro/README.md',
   'ondulacao-da-chapa': { arquivo: LATARIA, secoes: ['Ondulação da superfície'] },
   mecanismo: { arquivo: QUANDO_SERVE, secoes: ['O mecanismo'] },

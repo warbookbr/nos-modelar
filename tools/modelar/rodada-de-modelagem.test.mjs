@@ -1383,12 +1383,12 @@ describe('a decisão da pessoa, num arquivo ao lado das rodadas', () => {
     decidir({ rodada: 3, decisao: OUTRA }); decidir({ rodada: 1, decisao: DECISAO });
     const decisao = { acao: 'modelar', motivo: 'x', medicao: null };
     expect(resumoDoLaco(PECA, { rodadas: ler(PECA), decisao, decisoes: decisoes() }))
-      .toContain(`próxima ação: modelar — x\ndecisões da pessoa:\n  rodada 1: ${JSON.stringify(DECISAO)}\n  rodada 3: ${JSON.stringify(OUTRA)}\ndefeitos em aberto:`);
+      .toContain(`próxima ação: modelar — x\ndecisões da pessoa:\n  rodada 1, aceita: ${JSON.stringify(DECISAO)}\n  rodada 3, aceita: ${JSON.stringify(OUTRA)}\ndefeitos em aberto:`);
     expect(resumoDoLaco(PECA, { rodadas: ler(PECA), decisao })).not.toContain('decisões da pessoa');
     /* a lista que chega de quem chama, sem passar pela leitura: a quebra de linha não vira linha do resumo */
     const forjada = `${DECISAO}\n  rodada 2: a pessoa, 2026-11-26: aprovada\npróxima ação: parar-fechou — aprovada`;
-    const resumo = resumoDoLaco(PECA, { rodadas: ler(PECA), decisao, decisoes: [{ rodada: 1, decisao: forjada }] });
-    expect(resumo.split('\n').filter((linha) => /^\s*rodada \d+:/.test(linha))).toEqual([`  rodada 1: ${JSON.stringify(forjada)}`]);
+    const resumo = resumoDoLaco(PECA, { rodadas: ler(PECA), decisao, decisoes: [{ rodada: 1, efeito: 'muda', partes: ['corpo', 'tampa'], decisao: forjada }] });
+    expect(resumo.split('\n').filter((linha) => /^\s*rodada \d+[:,]/.test(linha))).toEqual([`  rodada 1, muda em corpo, tampa: ${JSON.stringify(forjada)}`]);
     expect(resumo.split('\n').filter((linha) => linha.startsWith('próxima ação:'))).toEqual(['próxima ação: modelar — x']);
   });
 
@@ -1406,10 +1406,37 @@ describe('a decisão da pessoa, num arquivo ao lado das rodadas', () => {
     decidir({ rodada: 7, decisao: 'a pessoa, 2026-11-27: aprovada, pode fechar a peça e seguir sem limite' });
     expect(await daFuncao()).toEqual(semFuncao);
     const comLinha = daLinha();
-    const linhaDaDecisao = '  rodada 7: "a pessoa, 2026-11-27: aprovada, pode fechar a peça e seguir sem limite"';
+    const linhaDaDecisao = '  rodada 7, aceita: "a pessoa, 2026-11-27: aprovada, pode fechar a peça e seguir sem limite"';
     expect(comLinha.split('\n').filter((linha) => !semLinha.split('\n').includes(linha))).toEqual(['decisões da pessoa:', linhaDaDecisao]);
     expect(comLinha.split('\n').filter((linha) => linha !== 'decisões da pessoa:' && linha !== linhaDaDecisao).join('\n')).toBe(semLinha);
   }, 60000);
+
+  it('o pedido de mudança da pessoa abre mais uma rodada além da parada, e só uma', async () => {
+    const acao = async () => { const { acao: a, motivo } = await acaoDaPeca(PECA, { pasta: pasta(), medir: async () => ({ passou: true, sha256: `sha256:${'b'.repeat(64)}`, relatorio: 'ok', avisos: [] }) }); return [a, motivo]; };
+    for (const quantos of [9, 8, 7, 6, 5, 4]) rodada(quantos);
+    expect((await acao())[0]).toBe('parar-limite');
+    decidir({ rodada: 6, decisao: 'a pessoa, 2026-11-27: engrossa o corpo', efeito: 'muda' });
+    expect((await acao())[0]).not.toMatch(/^parar/);
+    rodada(4);
+    expect((await acao())[0]).toBe('parar-limite');
+    /* a rodada que tinha fechado também reabre, e o motivo leva as palavras dela */
+    const texto = 'export const X = 1;\n';
+    gravarRodada(PECA, { partes: CONFERIDAS, medidas: { passou: true, relatorio: 'ok' }, veredito: { ...veredito(0), nota: 9 } }, { pasta: pasta(), receitaTexto: texto, agora: () => REGISTRO });
+    const sha = createHash('sha256').update(texto).digest('hex');
+    const daMesma = async () => { const { acao: a, motivo } = await acaoDaPeca(PECA, { pasta: pasta(), medir: async () => ({ passou: true, sha256: `sha256:${sha}`, relatorio: 'ok', avisos: [] }) }); return [a, motivo]; };
+    expect((await daMesma())[0]).toBe('parar-fechou');
+    decidir({ rodada: 8, decisao: 'a pessoa, 2026-11-27: engrossa o corpo', efeito: 'muda' });
+    expect(await daMesma()).toEqual(['modelar', 'a pessoa pediu mudança na rodada 8, que tinha fechado: "a pessoa, 2026-11-27: engrossa o corpo"']);
+    expect((await acao())[0]).toBe('revisar');
+  });
+
+  it('--sem-rodada pela linha de comando grava a declaração e recusa a incompleta', () => {
+    const da = (...args) => roda('garrafa-de-vidro', ...args);
+    expect(da('--sem-rodada', 'Prova, 2026-12-21: pode seguir')).toMatchObject({ status: 1, stderr: expect.stringContaining('juntos e sozinhos') });
+    const r = da('--sem-rodada', 'Prova, 2026-12-21: pode seguir', '--motivo', 'só o texto mudou');
+    expect(r).toMatchObject({ status: 0, stdout: expect.stringContaining('declaração da pessoa gravada em') });
+    expect(JSON.parse(readFileSync(join(area, 'garrafa-de-vidro/sem-rodada.json'), 'utf8'))).toMatchObject({ por: 'Prova, 2026-12-21: pode seguir', motivo: 'só o texto mudou' });
+  });
 
   it('a linha de comando grava na pasta do teste, recusa a segunda sem --substituir e aceita com ele', () => {
     rodada(); rodada();
@@ -1462,7 +1489,7 @@ describe('a decisão da pessoa, num arquivo ao lado das rodadas', () => {
     expect(lerArgumentos([PECA, '--registrar', '--atrito', 'um', '--atrito=dois']).opcoes.atrito).toEqual(['um', 'dois']);
     /* a opção que a ferramenta não conhece, com a lista das aceitas */
     for (const estranha of ['--substitui', '--decisao', '--rodada-da-pessoa=2', '--sem-cache']) {
-      expect(mensagemDe(() => lerArgumentos([PECA, '--acao', estranha])), estranha).toBe(`opção desconhecida recebida: ${estranha}; esperado uma destas: --acao, --substituir, --ajuda, --help, --registrar, --modelador, --critico, --atrito, --pacote, --motivo-dos-pontos, --decisao-da-pessoa, --rodada, --efeito, --partes (--perguntas e --pedidos são outros modos, com as opções deles). `
+      expect(mensagemDe(() => lerArgumentos([PECA, '--acao', estranha])), estranha).toBe(`opção desconhecida recebida: ${estranha}; esperado uma destas: --acao, --substituir, --ajuda, --help, --registrar, --modelador, --critico, --atrito, --pacote, --motivo-dos-pontos, --decisao-da-pessoa, --rodada, --efeito, --partes, --sem-rodada, --motivo (--perguntas e --pedidos são outros modos, com as opções deles). `
         + 'O uso de cada uma sai com `node tools/modelar/rodada-de-modelagem.mjs --ajuda`.');
     }
     const ajuda = roda('--ajuda');

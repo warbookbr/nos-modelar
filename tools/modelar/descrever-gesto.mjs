@@ -8,7 +8,7 @@
  * esticão com uma ponta presa, dobra, ou nenhum desses. Junto vai o mapa de
  * qual passo da receita constrói qual parte, que é onde a reescrita vai mexer.
  *
- *   npm run descrever:gesto -- <ajuste.json> [--receita <nome>]
+ *   npm run descrever:gesto -- <ajuste.json> [--receita=<nome>]
  *
  * Ele não reescreve nada e não aprova nada, então sai com código 0 mesmo quando
  * o gesto não tem padrão: não achar padrão é uma resposta, não uma falha.
@@ -18,20 +18,21 @@ import { pathToFileURL } from 'node:url';
 import { descreverGestoDoAlvo } from '../../src/autoria/descricao-do-gesto.js';
 import { mapearParteParaPasso } from '../../src/autoria/mapa-parte-passo.js';
 import { executarReceita } from '../../src/autoria/executar-receita.js';
+import { lerArgumentos } from './argumentos.mjs';
 import { resolverCaminhoReceita } from './resolver-caminho-receita.mjs';
 
-const args = process.argv.slice(2);
-const caminhoDoAlvo = args.find((a) => !a.startsWith('--'));
-const indiceReceita = args.indexOf('--receita');
-if (!caminhoDoAlvo) {
-  console.error('uso: npm run descrever:gesto -- <ajuste.json> [--receita <nome>]');
+const USO = 'uso: npm run descrever:gesto -- <ajuste.json> [--receita=<nome>]';
+let lido;
+try { lido = lerArgumentos(process.argv.slice(2), { opcoes: ['receita'], posicional: { nome: 'o ajuste', obrigatorio: true } }); } catch (erro) {
+  console.error(`descrever:gesto: ${erro.message}\n${USO}`);
   process.exit(2);
 }
+const caminhoDoAlvo = lido.posicional;
 
 const alvo = JSON.parse(readFileSync(caminhoDoAlvo, 'utf8'));
-const nomeDaReceita = indiceReceita >= 0 ? args[indiceReceita + 1] : (alvo.receitaDeOrigem ?? alvo.peca);
+const nomeDaReceita = lido.opcao('receita') ?? alvo.receitaDeOrigem ?? alvo.peca;
 if (!nomeDaReceita) {
-  console.error('descrever:gesto: o ajuste não diz de que peça veio; passe --receita <nome>.');
+  console.error('descrever:gesto: o ajuste não diz de que peça veio; passe --receita=<nome>.');
   process.exit(2);
 }
 

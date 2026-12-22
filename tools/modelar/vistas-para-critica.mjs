@@ -36,8 +36,8 @@
  *  - a sobreposição dos cortes do modelo com os do sólido do esboço (`sobreposicao-de-cortes.mjs`), que foi o que desfez esses dois erros;
  *  - a vista em corte de cada encaixe com uma vizinha da montagem (`corte-<instância>-<vizinha>.png`), tirada da malha sem navegador,
  *    com a folga medida escrita: no máximo quatro, os de menor folga;
- *  - no pedido, a referência que vale para cada vista do modelo, e os pontos que rodadas anteriores atribuíram ao plano, à ferramenta
- *    ou ao crítico, para o crítico não os repetir sem evidência nova;
+ *  - no pedido, a referência que vale para cada vista do modelo; o pedido é a ficha do crítico na etapa
+ *    `criticar` do Cérebro, e não leva nada das rodadas da peça: o ponto que se repete aparece a quem conduz, no `--acao`;
  *  - a luz rasante e a curvatura da lataria, quando a peça é de lataria (`src/autoria/lataria.js`): o amassado largo e raso e a quina
  *    que ondula passam por todas as medidas e pela vista comum, e por decisão da pessoa em 2026-10-30 a peça de lataria não fecha a
  *    rodada de forma sem as duas no pacote. Desde 2026-11-16 (plano do reflexo, fatia 6, decidido pela pessoa pela paridade medida) elas
@@ -828,8 +828,7 @@ export function contornosDasReferencias({ imagens = [], citadas = [], existe = e
  * vista }] }` ou null; `sobreposicao` é `{ arquivos, notas }` ou null; `partes` são `{ nome, imagens: [{ arquivo, vista }], caixaMm? }` (a caixa em mm, x y z, da malha executada) na ordem do
  * plano; `perguntas` as perguntas específicas da peça; `superficie` é `{ rasante: [{ arquivo, vista, azimute, iluminada }], curvatura: [{ arquivo,
  * vista }] }` na peça de lataria, ou null; `contornos` os contornos em mm de um lado (`contornosDasReferencias`); `encaixes` os cortes nos
- * encaixes com as vizinhas (`cortesDosEncaixes`); `anteriores` os pontos de rodadas anteriores que quem conduz atribuiu ao plano, às
- * ferramentas ou ao crítico (`pontosJaAtribuidos`).
+ * encaixes com as vizinhas (`cortesDosEncaixes`).
  */
 export function montarPedido(dados) {
   return secoesDoPedido(dados).flatMap((s) => s.linhas).join('\n');
@@ -837,7 +836,7 @@ export function montarPedido(dados) {
 
 /** As seções do pedido, `[{ chave, linhas }]`, na ordem do pedido de hoje; o pedido por perguntas fechadas (`montarPedidoFechado`) as
  *  reordena. Com `fechado`, a seção das partes não pede a linha por parte, porque a forma prometida vira pergunta fechada. */
-export function secoesDoPedido({ peca, plano = null, orientacao = null, alvo = null, afastamentos = [], referencias = [], naoConstruidas = [], modelo = [], arame = [], montado = null, sobreposicao = null, partes = [], perguntas = [], superficie = null, reflexo = null, contornos = [], contornoSobreposto = null, encaixes = [], anteriores = [], medicao = null, pranchaDesenhada = null, referenciasFora = [], pacote = null }, { fechado = false } = {}) {
+export function secoesDoPedido({ peca, plano = null, orientacao = null, alvo = null, afastamentos = [], referencias = [], naoConstruidas = [], modelo = [], arame = [], montado = null, sobreposicao = null, partes = [], perguntas = [], superficie = null, reflexo = null, contornos = [], contornoSobreposto = null, encaixes = [], medicao = null, pranchaDesenhada = null, referenciasFora = [], pacote = null }, { fechado = false } = {}) {
   const imagem = ({ arquivo, vista, tipo }) => `${vista}${tipo ? `, ${tipo}` : ''}: ${arquivo}`;
   /* O lado de cada vista é dito uma vez, em Modelo, e vale pelo nome para o modelo, o montado e as partes: dito junto de cada imagem,
      o mesmo texto longo se repetia mais de vinte vezes na peça de onze partes. */
@@ -1012,7 +1011,6 @@ export function secoesDoPedido({ peca, plano = null, orientacao = null, alvo = n
   const bloco = blocoDasPerguntas(perguntas);
   if (bloco) { abrir('perguntas'); L.push('## Perguntas', '', bloco, ''); }
 
-  if (anteriores.length) { abrir('anteriores'); L.push(...secaoDosAnteriores(anteriores)); }
 
   abrir('veredito');
   L.push('## Veredito', '', `No veredito em JSON, \`onde\`, \`evidencia\` e \`observacao\` têm até ${LIMITE_DO_VEREDITO} caracteres cada, porque o registro recusa o mais longo; o detalhe vai no texto da resposta.`, '');
@@ -1232,8 +1230,8 @@ const SECOES_DA_ORDEM = Object.freeze({
   a: Object.freeze(['cabecalho', 'objeto', 'alvo', 'referencias', 'prancha', 'contorno', 'modelo', 'superficie', 'reflexo', 'montado', 'encaixes', 'sobreposicao', 'partes']),
   b: Object.freeze(['cabecalho', 'objeto', 'modelo', 'superficie', 'reflexo', 'montado', 'encaixes', 'sobreposicao', 'partes', 'prancha', 'contorno', 'alvo', 'referencias']),
 });
-/* as seções que o pedido fechado troca: os critérios viram perguntas, e as perguntas abertas, os pontos anteriores e o veredito vão no fim */
-const SECOES_DO_FIM = Object.freeze(['criterios', 'perguntas', 'anteriores', 'veredito']);
+/* as seções que o pedido fechado troca: os critérios viram perguntas, e as perguntas abertas e o veredito vão no fim */
+const SECOES_DO_FIM = Object.freeze(['criterios', 'perguntas', 'veredito']);
 
 function secaoDasPerguntasFechadas(perguntas, ordem) {
   const grupos = Object.keys(GRUPOS_DAS_PERGUNTAS);
@@ -1295,7 +1293,7 @@ export function montarPedidoFechado(dados, ordem, perguntas = perguntasFechadas(
   if (abertas.length) {
     L.push(abertas[0], '', 'Estas perguntas são abertas e não entram na regra da nota; o defeito estrutural que uma delas revelar entra na lista de defeitos.', ...abertas.slice(1));
   }
-  L.push(...de('anteriores'), ...secaoDoVereditoFechado());
+  L.push(...secaoDoVereditoFechado());
   return L.join('\n');
 }
 
@@ -1560,41 +1558,6 @@ export function secaoDoReflexo(reflexo) {
       + 'num painel liso, é defeito.', '', ...lista(reflexo.pintura.imagens.map(imagem)), '', ...fora(reflexo.pintura));
   }
   return L;
-}
-
-/* ---------- os pontos que rodadas anteriores já atribuíram ---------- */
-
-/* De uma rodada para a outra o crítico trocava de defeitos com a mesma nota e repetia pontos que a rodada anterior tinha atribuído ao
-   plano ou a uma ferramenta, porque o pedido não levava nada dela. Vai ao pedido só a frase de atrito em que quem conduz atribuiu um
-   ponto ao plano, a uma ferramenta ou ao crítico, como ela foi escrita; a frase atribuída só ao modelador, que é o que muda na peça, e
-   a frase sem atribuição, que é atrito de construção, ficam fora. */
-export const ATRIBUICOES_QUE_VAO_AO_PEDIDO = Object.freeze(['plano', 'ferramenta', 'critico']);
-const NOME_DA_ATRIBUICAO = Object.freeze({ plano: 'ao plano', ferramenta: 'à ferramenta', critico: 'ao crítico' });
-
-/** Os pontos atribuídos ao plano, à ferramenta ou ao crítico nos registros `rodadas` (`[{ numero, atrito }]`), na ordem das rodadas:
- *  `[{ numero, atribuicoes, texto }]`. */
-export function pontosJaAtribuidos(rodadas) {
-  const padrao = /atribuid[oa]s?\s+(?:ao|aos|a|as)\s+([a-z]+)/g;
-  const pontos = [];
-  for (const { numero, atrito } of [...rodadas].sort((a, b) => a.numero - b.numero)) {
-    for (const frase of Array.isArray(atrito) ? atrito : []) {
-      if (typeof frase !== 'string') continue;
-      const atribuicoes = [...new Set([...semAcento(frase).matchAll(padrao)].map((m) => m[1]).filter((a) => ATRIBUICOES_QUE_VAO_AO_PEDIDO.includes(a)))];
-      if (atribuicoes.length) pontos.push({ numero, atribuicoes, texto: frase.trim() });
-    }
-  }
-  return pontos;
-}
-
-/** Os registros de rodada (`rodada-NN.json`) de uma pasta, como `[{ numero, atrito }]`; o registro ilegível fica fora. */
-export function rodadasDaPasta(pasta) {
-  if (!existsSync(pasta)) return [];
-  return readdirSync(pasta).filter((n) => /^rodada-\d{2}\.json$/.test(n)).sort().flatMap((nome) => {
-    try {
-      const j = JSON.parse(readFileSync(join(pasta, nome), 'utf8'));
-      return [{ numero: Number.isInteger(j?.numero) ? j.numero : Number(nome.slice(7, 9)), atrito: j?.atrito ?? [] }];
-    } catch { return []; }
-  });
 }
 
 /* a pasta das rodadas da peça: ao lado da receita em `receita.js`, ou no histórico antigo */
@@ -1866,16 +1829,6 @@ function secaoDoContornoSobreposto({ arquivo, linhas = [], fora = [] }) {
   if (linhas.length) L.push('');
   for (const f of fora) L.push(`Fora do contorno sobreposto: ${f}`, '');
   return L;
-}
-
-function secaoDosAnteriores(pontos) {
-  return [
-    '## Pontos já atribuídos', '',
-    'Rodadas anteriores desta peça levantaram os pontos abaixo, e quem conduz mediu cada um e o atribuiu ao plano, à ferramenta ou ao '
-    + 'crítico, com a razão escrita. Não os repita como defeito sem evidência nova numa imagem deste pacote; se repetir um, diga qual '
-    + 'imagem traz a evidência nova e o que ela mostra de diferente.', '',
-    ...lista(pontos.map(({ numero, atribuicoes, texto }) => `rodada ${numero}, atribuído ${atribuicoes.map((a) => NOME_DA_ATRIBUICAO[a]).join(' e ')}: ${texto.replace(/^rodada\s+\d+\s*[,:]\s*/i, '')}`)), '',
-  ];
 }
 
 /* ---------- a vista em corte nos encaixes ---------- */
@@ -3169,7 +3122,6 @@ export async function vistasParaCritica(peca, { logger = null, saida = null, ref
       ? { arquivo: sobrepor.feita?.arquivo ?? null, linhas: sobrepor.feita?.medidas.linhas ?? [], fora: sobrepor.fora }
       : null,
     encaixes,
-    anteriores: pontosJaAtribuidos((dep.rodadasAnteriores ?? rodadasDaPasta)(pastaDasRodadas(peca, caminho))),
     modelo: [conjunto, traseira, esquerda].flatMap((r) => arquivosDe(r).map((arquivo) => ({ arquivo, vista: vistaDoArquivo(arquivo, peca) ?? 'vista' }))),
     arame: [
       ...arquivosDe(arame).map((arquivo) => ({ arquivo, vista: vistaDoArquivo(arquivo, peca) ?? 'vista', tipo: 'arame' })),
