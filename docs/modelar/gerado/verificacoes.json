@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 854,
+  "verificacoes": 857,
   "gates": 46,
-  "testes": 808,
-  "completas": 73,
+  "testes": 811,
+  "completas": 76,
   "pendentes": 781,
   "gatesPendentes": 0
  },
@@ -7461,6 +7461,25 @@
    }
   },
   {
+   "id": "tools/modelar/ajuda-dos-comandos.test",
+   "caminho": "tools/modelar/ajuda-dos-comandos.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "`--ajuda` lido como peça, ou ajuda que não diz as opções que o comando lê",
+    "escopo": [
+     "tools/modelar/ondulacao-da-superficie.mjs",
+     "tools/modelar/contorno-da-imagem.mjs",
+     "tools/modelar/prancha/prancha-dos-contornos.mjs"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "plano cérebro por etapa e técnica, reflexão das folhas, 2026-12-21",
+    "prova": "tools/modelar/ajuda-dos-comandos.test.mjs, caso \"sem argumento o comando recusa com a mesma ajuda\""
+   }
+  },
+  {
    "id": "tools/modelar/alinhar-modelagem.test",
    "caminho": "tools/modelar/alinhar-modelagem.test.mjs",
    "tipo": "teste",
@@ -7747,6 +7766,24 @@
     "gerada": true,
     "camada": "rapido",
     "origem": "b1f22c610 2026-10-28"
+   }
+  },
+  {
+   "id": "tools/modelar/caminho-do-loft.test",
+   "caminho": "tools/modelar/caminho-do-loft.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "loft cruzado na curva ou com a seção girada pela orientacao que passa calado, ou acusado numa forma certa",
+    "escopo": [
+     "tools/modelar/caminho-do-loft.mjs",
+     "tools/modelar/descrever-peca.mjs"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "plano cérebro por etapa e técnica, reflexão das folhas, 2026-12-21",
+    "prova": "tools/modelar/caminho-do-loft.test.mjs, caso \"a alça de curva mais fechada que a seção é acusada com a parte e a posição\""
    }
   },
   {
@@ -9781,6 +9818,24 @@
     "gerada": true,
     "camada": "rapido",
     "origem": "b1f22c610 2026-10-28"
+   }
+  },
+  {
+   "id": "tools/modelar/partes-fundidas.test",
+   "caminho": "tools/modelar/partes-fundidas.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "ordem de fechar a parte que a família fundiu com a vizinha, ou parte de borda livre que deixa de ser citada",
+    "escopo": [
+     "tools/modelar/casca-aberta-por-parte.mjs",
+     "tools/modelar/descrever-peca.mjs"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "plano cérebro por etapa e técnica, reflexão das folhas, 2026-12-21",
+    "prova": "tools/modelar/partes-fundidas.test.mjs, caso \"a parte de borda livre continua com a ordem de fechar, com as arestas dela só\""
    }
   },
   {

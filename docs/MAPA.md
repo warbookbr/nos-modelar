@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2904 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2908 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -4714,6 +4714,7 @@
 - `acervo-reduzido.mjs` — acervo-reduzido.mjs — monta um acervo de três peças pequenas sob `tmp/`.
 - `adaptar-montagem-three.test.ts` — Prova que a visualização de montagem deriva somente da árvore resolvida.
 - `adaptar-three.test.ts` — adaptar-three.test.ts — prova headless da fronteira entre o núcleo procedural herdado e Three.js.
+- `ajuda-dos-comandos.test.mjs` — A ajuda de `ondulacao`, `contorno` e `contorno:prancha`: diz as opções, sai com zero e não lê `--ajuda` como nome de peça. --- defeito: `--ajuda` lido como p…
 - `alinhar-modelagem.test.mjs` — alinhar-modelagem.test.mjs — a rodada de alinhamento continua colada ao formato que ela produz.
 - `alisar-a-superficie.mjs` — alisar-a-superficie.mjs — calcula de uma vez quanto mover cada valor editável de uma receita para tirar as falhas de ondulação da superfície de subdivisão se…
 - `alisar-a-superficie.test.mjs` — alisar-a-superficie.test.mjs — a ferramenta de alisamento sobre chapas desenhadas por código.
@@ -4750,6 +4751,8 @@
 - `calibracao-impressao.test.mjs` — calibracao-impressao.test.mjs — a impressão do brief do crítico não muda quando a pasta do conjunto ou o repositório mudam de lugar (tools/modelar/calibracao…
 - `caminho-confinado.mjs` — caminho-confinado.mjs — guarda de escrita para artefatos que um CLI aceita por caminho. A checagem lexical sozinha não basta: um diretório relativo pode cont…
 - `caminho-confinado.test.ts` — caminho-confinado.test.ts — prova do confinamento sem precisar criar links.
+- `caminho-do-loft.mjs` — caminho-do-loft.mjs — o `loft` cujo caminho dobra mais fechado que a seção e se cruza, e a `orientacao` que não é transversal ao caminho.
+- `caminho-do-loft.test.mjs` — A régua do caminho do `loft`: a alça que se cruza na curva fechada, a `orientacao` que não é transversal, e o que passa sem aviso. --- defeito: loft cruzado …
 - `caminho-procedural.test.ts` — caminho-procedural.test.ts — a raiz procedural é neutra: não volta a `fps`, que era o nome do jogo removido, nem a `prototipos`, que dizia experimento sobre …
 - `campos-de-material.mjs` — campos-de-material.mjs — a conferência dos campos de material: o efeito declarado de cada campo e a receita que lê valor de material.
 - `campos-de-material.test.mjs` — campos-de-material.test.mjs — o gate do efeito de cada campo de material e da receita que lê valor de material, com os defeitos plantados.
@@ -4963,6 +4966,7 @@
 - `parametros-peca.mjs` — parametros-peca.mjs — responde o que dá para mexer numa receita.
 - `parametros-peca.test.mjs` — Prova de R00: liberdade declarada não é liberdade real, e a diferença é conferível. O total do acervo é conferido contra a soma dos alvos que o acervo lista,…
 - `partes-de-objeto.test.mjs` — partes-de-objeto.test.mjs — um objeto de várias partes é uma pasta com as partes dentro de `partes/`, e cada ferramenta acha a parte pelo nome curto `objeto/…
+- `partes-fundidas.test.mjs` — As partes que são fatias de uma malha só não têm borda livre, e o `descrever` não manda fechá-las. --- defeito: ordem de fechar a parte que a família fundiu …
 - `pasta-da-peca.test.mjs` — pasta-da-peca.test.mjs — a peça passa a poder ser uma pasta.
 - `peca-com-parametros.mjs` — peca-com-parametros.mjs — executa uma receita com parâmetros trocados e devolve a peça resolvida que o resolvedor de montagem lê.
 - `pedidos-da-pessoa.mjs` — pedidos-da-pessoa.mjs — registra os pedidos de alteração da pessoa e conta quantos foram por etapa.

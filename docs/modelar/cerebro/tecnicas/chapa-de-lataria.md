@@ -14,7 +14,7 @@ Não serve para a chapa plana ou dobrada em reta (`extrusao`), o corpo maciço m
 
 ## O trecho que roda
 
-Uma chapa com vinco no ombro e o arco da roda cortado embaixo:
+Uma chapa com vinco no ombro e o arco da roda:
 
 ```js
 import { gaiolaPorEstacoes } from '../../nucleo/gaiola-por-estacoes.js';
@@ -54,6 +54,6 @@ A chapa em painéis é uma gaiola só, cortada depois por `paineisPorVaos`: duas
 
 ## Como conferir
 
-`npm run ondulacao -- {{foco}}` diz onde ela ondula e quais pontos mexer. Na `vista:rapida` de lado, veja se o recorte é redondo; na `isometrica`, o vinco. `PLANO` sem `lataria`: diga na entrega.
+`npm run ondulacao -- {{foco}}` diz onde ela ondula e quais pontos mexer. Na `vista:rapida` de lado, veja se o recorte é redondo; na `isometrica`, o vinco. Se o `PLANO` não traz `lataria`, diga-o na entrega.
 
-O resto se pede por `npm run abrir -- <nome>`: `chapa-por-estacoes` (onde adensar), `chapa-continua` (a rede), `vincos-da-chapa`, `cotas-da-chapa`, `vaos-da-chapa` (janela) e `ondulacao-da-chapa`.
+O resto se pede por `npm run abrir -- <nome>`: `chapa-por-estacoes`, `chapa-continua` (a rede), `vincos-da-chapa`, `cotas-da-chapa`, `vaos-da-chapa` e `ondulacao-da-chapa`.

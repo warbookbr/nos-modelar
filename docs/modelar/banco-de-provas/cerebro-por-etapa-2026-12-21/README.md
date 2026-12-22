@@ -170,3 +170,22 @@ Quem escreveu as folhas as percorreu em objetos simulados, já apagados: um pote
 | os pontos de uma gaiola vão no `TOPO`, e o teste das folhas não o passava à receita | o teste passa os `pontos` que `derivar` devolve |
 
 A malha fechada segue cobrada em todas as folhas, sem exceção: a chapa com `espessura` é um sólido. O nome `peca-de-familia` saiu da porta, porque a folha de `familia` o substitui, e cinco nomes entraram com as seções do guia de carroceria.
+
+## A reflexão das folhas de `perfil-varrido`, `subdivisao`, `chapa-de-lataria` e `familia`, 2026-12-21
+
+Quem não escreveu as folhas as percorreu com um regador lido de imagem, um criado-mudo de família e uma tampa em chapa. Esta seção traz os achados das quatro folhas e das ferramentas que elas citam. Cada um foi reproduzido antes da correção.
+
+| Achado | O que se fez |
+| --- | --- |
+| `familia -- ver` listava as partes pelos passos: no criado-mudo, `prateleira` oito vezes e `cabideiro`, que não saem | `ver` executa os passos e lista, sem repetir, só os nomes com face. As 162 combinações de família e perfil executam em 25 s ao todo, a mais lenta em cerca de 1 s |
+| a alça que se cruza na curva passava calada | `tools/modelar/caminho-do-loft.mjs`, aviso do `descrever` com a parte e a posição. Nos 134 `loft` do acervo e das famílias só acusa a `carcacaTurbina` do `turbocompressor`, com 0,1 mm |
+| a `orientacao` no plano da curva girava a seção sem recusa | a mesma régua avisa abaixo de 45 graus entre ela e o caminho; no acervo o menor ângulo é 79, na `bicicleta-urbana` |
+| toda parte fundida saía com a ordem de fechar a casca | a aresta que outra parte também usa não conta como solta, e as partes sem borda livre saem numa linha só |
+| `ondulacao -- --ajuda` lia `--ajuda` como peça, e as ajudas de `contorno` e `contorno:prancha` tinham uma linha | as três dizem as opções, e as duas últimas o formato do arquivo que leem |
+| o esqueleto não trazia `tecnicas` nem o `ALINHAMENTO.md` da peça única | traz os dois. A seção das partes sai sem lista numerada, porque o fluxo lê cada item como uma peça de `partes/` |
+| a folha só ensinava a alça em arco | o trecho passa por pontos lidos, com `curvaCentripeta`, que já existia em `procedural/nucleo/gaiola-interpolada.js` |
+| a folha de `subdivisao` não dizia quanto o corpo encolhe nem citava `compensar` | um bojo de 160 mm sai com 143, e com `compensar`, com 160,4; no contorno reto com quina, a tampa de 120 mm incha para 127,8 |
+
+A recusa por superfície dobrada com `compensar: true` não se reproduziu na tampa da folha: ali a gaiola avisa e a peça incha. A folha descreve o que se reproduziu.
+
+Uma caneca com alça por nove pontos lidos, um criado-mudo com o `PLANO` que `ver` dita e uma tampa em chapa com recorte redondo foram refeitos só pelas folhas, chegaram a `revisar` e foram apagados. Na alça, a curva fechada e a `orientacao` errada, plantadas, saíram no aviso.
