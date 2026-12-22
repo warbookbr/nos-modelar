@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { pedacosConvexos, pedacosConvexosPorVarredura } from './pedacos-convexos.js';
 import { montarPerfil, triangularPerfil } from './perfil2d.js';
+import { milissegundosDaLinha } from '../../tools/fixtures/tempo-da-linha.mjs';
 
 /* gerador determinístico, para o teste não depender da sorte */
 function sorteio(semente) {
@@ -49,9 +50,9 @@ describe('pedacosConvexos pelos vizinhos', () => {
     for (let k = 0; k < 4; k++) furos.push({ circulo: { raio: 0.041, centro: [-0.132 + 0.088 * k, 0] } });
     for (let k = 0; k < 40; k++) furos.push({ circulo: { raio: 0.004, centro: [-0.19 + 0.0095 * k, k % 2 ? 0.055 : -0.055] } });
     const caso = tampa({ externo: { retangulo: { largura: 0.42, profundidade: 0.15, cantos: 0.01 } }, furos, segmentosArco: 12 });
-    const t = Date.now();
+    const t = milissegundosDaLinha();
     const novos = pedacosConvexos(caso.pos, caso.triangulos, [0, -1, 0], 0);
-    expect(Date.now() - t).toBeLessThan(2000);
+    expect(milissegundosDaLinha() - t).toBeLessThan(2000);
     expect(novos).toEqual(pedacosConvexosPorVarredura(caso.pos, caso.triangulos, [0, -1, 0], 0));
   }, 120000);
 });

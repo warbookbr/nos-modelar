@@ -7,6 +7,7 @@ import { executarReceita } from '../../../src/autoria/executar-receita.js';
 import { pedacosDaMalha } from '../../../tools/fixtures/transmissao/pedacos.mjs';
 import { CORRENTES, parametrosDaRoda } from './tabela.js';
 import { medidasDaRoda, vaoDoDente } from './geometria.js';
+import { milissegundosDaLinha } from '../../../tools/fixtures/tempo-da-linha.mjs';
 
 const registro = criarRegistroDeFamilias();
 const F = registro.obter('roda-dentada');
@@ -33,9 +34,9 @@ describe('família roda-dentada', () => {
   });
 
   it('a roda de 80 dentes sai abaixo de dois segundos', () => {
-    const t = performance.now();
+    const t = milissegundosDaLinha();
     executar(parametrosDaRoda('06B', 80));
-    expect((performance.now() - t) / 1000).toBeLessThan(TETO_EM_SEGUNDOS);
+    expect((milissegundosDaLinha() - t) / 1000).toBeLessThan(TETO_EM_SEGUNDOS);
   });
 
   it('recusa a corrente que não existe, dizendo as aceitas', () => {

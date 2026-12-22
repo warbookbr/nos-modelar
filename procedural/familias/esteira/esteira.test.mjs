@@ -7,6 +7,7 @@ import { executarReceita } from '../../../src/autoria/executar-receita.js';
 import { contatosDaPeca } from '../../../src/autoria/contatos-da-peca.js';
 import { ESTEIRAS, parametrosDaEsteira } from './tabela.js';
 import { geometriaDaEsteira } from './geometria.js';
+import { milissegundosDaLinha } from '../../../tools/fixtures/tempo-da-linha.mjs';
 
 const registro = criarRegistroDeFamilias();
 const F = registro.obter('esteira');
@@ -28,9 +29,9 @@ describe('família esteira', () => {
   it('cada passo fecha sem órfão, abaixo de dois segundos, com os encontros só encostando e nada atravessado', () => {
     for (const [passo, distancia] of [[101, 1600], [135, 2200], [171, 3000]]) {
       const receita = receitaDe(parametrosDaEsteira(passo, { distancia, roletes: 4 }));
-      const t = performance.now();
+      const t = milissegundosDaLinha();
       const n = executar(receita);
-      expect((performance.now() - t) / 1000, `${passo}`).toBeLessThan(TETO_EM_SEGUNDOS);
+      expect((milissegundosDaLinha() - t) / 1000, `${passo}`).toBeLessThan(TETO_EM_SEGUNDOS);
       expect((n.orfaos ?? []).map((o) => o.motivo), `${passo}`).toEqual([]);
       const k = contatosDaPeca(n, receita);
       expect(k.paresEmContato.map((p) => `${p.par.join('+')}:${p.estado}`).sort(), `${passo}`).toEqual(['buchas+trilhos:encostam', 'guia+trilhos:encostam', 'roletes+trilhos:encostam', 'sapatas+trilhos:encostam']);

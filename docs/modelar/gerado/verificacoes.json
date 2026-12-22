@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 866,
+  "verificacoes": 867,
   "gates": 46,
-  "testes": 820,
-  "completas": 86,
+  "testes": 821,
+  "completas": 87,
   "pendentes": 780,
   "gatesPendentes": 0
  },
@@ -6401,6 +6401,26 @@
     "camada": "lento",
     "segundos": 31.3,
     "origem": "cccc4b7ae 2026-11-08"
+   }
+  },
+  {
+   "id": "tools/fixtures/tempo-da-linha.test",
+   "caminho": "tools/fixtures/tempo-da-linha.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "teste que compara o relógio de parede com um teto e reprova quando a máquina está ocupada, sem o código ter mudado",
+    "escopo": [
+     "procedural",
+     "src",
+     "tools",
+     "modulos"
+    ],
+    "camada": "rapido",
+    "teto": "10",
+    "origem": "baterias de 2026-12-22 que reprovaram por tempo em testes diferentes na mesma árvore",
+    "prova": "tools/fixtures/tempo-da-linha.test.mjs"
    }
   },
   {

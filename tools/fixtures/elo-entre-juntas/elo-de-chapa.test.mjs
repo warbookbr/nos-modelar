@@ -10,6 +10,7 @@ import { resolverPortasDeMontagem, validarEncaixePadraoFuros } from '../../../sr
 import { resolverMontagemDaFamilia } from '../../modelar/montagem-da-familia.mjs';
 import { CHAPA_DA_COXA, CURSO_DO_JOELHO } from './elo-de-chapa.mjs';
 import { montarEloEntreAtuadores } from './elo-entre-atuadores.mjs';
+import { milissegundosDaLinha } from '../tempo-da-linha.mjs';
 
 const registro = criarRegistroDeFamilias();
 const execucao = { registroOperacoes: registro.registroOperacoes, registroComposicoes: registro.registroComposicoes };
@@ -17,7 +18,7 @@ const ENCOSTOS = ['carcacaA+saidaA:encostam', 'carcacaB+elo:encostam', 'carcacaB
 const gerada = montarEloEntreAtuadores(registro.obter('atuador-de-junta'), registro.obter('elo-entre-juntas'), CHAPA_DA_COXA);
 let guardada = null;
 /* resolve uma vez; o relógio mede só a resolução (guarda contra travamento, 60 s, e não medida de lentidão) */
-const resolver = () => { guardada ??= (() => { const inicio = performance.now(); const r = resolverMontagemDaFamilia({ montar: () => gerada }, {}, execucao); return { ...r, segundos: (performance.now() - inicio) / 1000 }; })(); return guardada; };
+const resolver = () => { guardada ??= (() => { const inicio = milissegundosDaLinha(); const r = resolverMontagemDaFamilia({ montar: () => gerada }, {}, execucao); return { ...r, segundos: (milissegundosDaLinha() - inicio) / 1000 }; })(); return guardada; };
 const pose = (id) => resolver().resolvida.instancias.find((i) => i.id === id).poseMundo;
 const caixaDe = (id) => {
   const i = resolver().resolvida.instancias.find((x) => x.id === id); const { rotacao, deslocamento } = i.poseMundo;

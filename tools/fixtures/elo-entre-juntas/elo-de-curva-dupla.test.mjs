@@ -10,6 +10,7 @@ import { resolverPortasDeMontagem, validarEncaixePadraoFuros } from '../../../sr
 import { resolverMontagemDaFamilia } from '../../modelar/montagem-da-familia.mjs';
 import { CURSO_DO_JOELHO, ELO_DA_COXA_EM_S, ELO_DA_COXA_EM_U } from './elo-de-curva-dupla.mjs';
 import { montarEloEntreAtuadores } from './elo-entre-atuadores.mjs';
+import { milissegundosDaLinha } from '../tempo-da-linha.mjs';
 
 const registro = criarRegistroDeFamilias();
 const execucao = { registroOperacoes: registro.registroOperacoes, registroComposicoes: registro.registroComposicoes };
@@ -21,7 +22,7 @@ describe('a coxa de curva dupla entre dois atuadores de eixos paralelos', () => 
     const gerada = montarEloEntreAtuadores(registro.obter('atuador-de-junta'), registro.obter('elo-entre-juntas'), elo);
     const comoFamilia = { montar: () => gerada };
     let guardada = null;
-    const resolver = () => { guardada ??= (() => { const inicio = performance.now(); const r = resolverMontagemDaFamilia(comoFamilia, {}, execucao); return { ...r, segundos: (performance.now() - inicio) / 1000 }; })(); return guardada; };
+    const resolver = () => { guardada ??= (() => { const inicio = milissegundosDaLinha(); const r = resolverMontagemDaFamilia(comoFamilia, {}, execucao); return { ...r, segundos: (milissegundosDaLinha() - inicio) / 1000 }; })(); return guardada; };
 
     it(`${nome}: monta em menos de 10 s, só pelas portas, com os furos casando nas duas bocas e só os encostos que assentam`, () => {
       const { problemas, resolvida, segundos } = resolver();

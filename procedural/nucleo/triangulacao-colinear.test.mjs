@@ -4,6 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { triangularFace, triangularSemDegenerado } from './triangulacao-face.js';
+import { milissegundosDaLinha } from '../../tools/fixtures/tempo-da-linha.mjs';
 
 const area2d = (a, b, c) => ((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])) / 2;
 const areaDoPoligono = (pts) => pts.reduce((soma, p, i) => soma + (p[0] * pts[(i + 1) % pts.length][1] - pts[(i + 1) % pts.length][0] * p[1]) / 2, 0);
@@ -110,9 +111,9 @@ describe('face em tira de muitos cantos, sem limite de cantos', () => {
   };
   it.each([151, 500])('%i cantos por borda: triângulos todos de giro positivo, a área do polígono e menos de 2 s', (m) => {
     const P = reamostrar(m);
-    const t0 = performance.now();
+    const t0 = milissegundosDaLinha();
     const T = triangularSemDegenerado(P);
-    const ms = performance.now() - t0;
+    const ms = milissegundosDaLinha() - t0;
     expect(T).not.toBeNull();
     expect(T).toHaveLength(2 * m - 2);
     const nm = P.reduce((s, p, i) => { const q = P[(i + 1) % P.length]; const c = cruz3(p, q); return [s[0] + c[0], s[1] + c[1], s[2] + c[2]]; }, [0, 0, 0]);

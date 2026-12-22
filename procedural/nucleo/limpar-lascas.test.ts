@@ -15,6 +15,7 @@ import { limparLascas, razaoDeFace } from './limpar-lascas.js';
 import { paineisPorVaos } from './paineis-por-vaos.js';
 // @ts-expect-error — núcleo em JavaScript.
 import { nucleo } from './entrada.js';
+import { milissegundosDaLinha } from '../../tools/fixtures/tempo-da-linha.mjs';
 
 type V3 = [number, number, number];
 type Malha = { V: Map<number, V3>; F: Map<number, { vs: number[]; parte?: string | null }> };
@@ -310,9 +311,9 @@ describe('limparLascas: o tempo', () => {
   it('numa chapa de subdivisão de 52 mil faces sem lasca, a varredura leva menos de 3 s', () => {
     const m = copia(nucleo(casca((x: number, z: number) => -(x * x + z * z) / 300, 21, 3).passos, {}, {}));
     expect(m.F.size).toBeGreaterThan(50000);
-    const t0 = performance.now();
+    const t0 = milissegundosDaLinha();
     const r = limparLascas(m, { tolerancia: 0.01 });
-    const ms = performance.now() - t0;
+    const ms = milissegundosDaLinha() - t0;
     process.stdout.write(`[chapa de subdivisão de ${m.F.size} faces] limpeza ${ms.toFixed(0)} ms, sem lasca\n`);
     expect(r.relatorio.finasAntes).toBe(0);
     expect(ms).toBeLessThan(3000);
@@ -329,9 +330,9 @@ describe('limparLascas: o tempo', () => {
     }
     expect(F.size).toBeGreaterThan(50000);
     const m: Malha = { V, F };
-    const t0 = performance.now();
+    const t0 = milissegundosDaLinha();
     const r = limparLascas(m, { tolerancia: 0.01 });
-    const ms = performance.now() - t0;
+    const ms = milissegundosDaLinha() - t0;
     process.stdout.write(`[${F.size} faces, ${r.relatorio.finasAntes} lascas] limpeza ${ms.toFixed(0)} ms, faces finas ${r.relatorio.finasAntes} -> ${r.relatorio.finasDepois}, colapsos ${r.relatorio.colapsos}, trocas ${r.relatorio.trocas}\n`);
     expect(r.relatorio.finasAntes).toBe(6400);
     expect(r.relatorio.finasDepois).toBe(0);

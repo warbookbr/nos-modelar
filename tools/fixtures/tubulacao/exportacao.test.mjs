@@ -7,20 +7,16 @@ import { exportarCad } from '../../../modulos/exportador-cad/src/index.js';
 import { exportarArquivoObj } from '../../modelar/exportar-obj.mjs';
 import { receitaDaRede } from './rede.mjs';
 import { REDE_DE_PROVA } from './tracados.mjs';
+import { milissegundosDaLinha } from '../tempo-da-linha.mjs';
 
 const registro = criarRegistroDeFamilias();
 const TOLERANCIA = 0.00001;
 
 describe('exportação da rede de prova', () => {
   const { receita, rede } = receitaDaRede(REDE_DE_PROVA);
-  /* O tempo é o de processador da linha que monta, e não o de relógio: no CI o arquivo divide a máquina com os outros testes lentos do
-     mesmo lote, e em 2026-12-20 o relógio deu 12,3 e 12,7 s para uma montagem que leva 2 s sozinha, só porque a lista dos lentos
-     mudou e o lote passou a ter a guarda do acervo ao lado. O do processo inteiro também não serve, porque soma a coleta de lixo e a
-     compilação das linhas auxiliares do Node: em 2026-12-22 a mesma montagem deu 2,3 s na linha e 6,5 s no processo, e no CI 10,0016. */
-  const inicio = process.threadCpuUsage();
+  const inicio = milissegundosDaLinha();
   const neutro = executarReceita(receita, { registroOperacoes: registro.registroOperacoes }).neutro;
-  const gasto = process.threadCpuUsage(inicio);
-  const segundos = (gasto.user + gasto.system) / 1e6;
+  const segundos = (milissegundosDaLinha() - inicio) / 1000;
   const partes = [...new Set([...neutro.F.values()].map((f) => f.parte))];
 
   it('monta abaixo de dez segundos, com uma parte nomeada por peça', () => {

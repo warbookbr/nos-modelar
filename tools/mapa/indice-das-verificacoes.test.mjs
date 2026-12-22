@@ -12,6 +12,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { CAMPOS, cabecalhoDaVerificacao, classificar, conferir, conferirPendentes, declaracaoGerada } from './indice-das-verificacoes.mjs';
+import { milissegundosDaLinha } from '../fixtures/tempo-da-linha.mjs';
 
 const FIX = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'fixtures', 'indice-das-verificacoes');
 const ler = (c) => readFileSync(path.join(FIX, c), 'utf8');
@@ -83,9 +84,9 @@ describe('indice-das-verificacoes', () => {
   });
 
   it('a árvore em dia passa, em menos de 3 s', () => {
-    const t = performance.now();
+    const t = milissegundosDaLinha();
     const r = conferir();
-    expect(performance.now() - t).toBeLessThan(3000);
+    expect(milissegundosDaLinha() - t).toBeLessThan(3000);
     expect(r.falhas).toEqual([]);
     expect(r.contagem.gates).toBeGreaterThanOrEqual(46);
     expect(r.contagem.gatesPendentes).toBe(0);

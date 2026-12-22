@@ -7,6 +7,7 @@ import { exportarCad } from '../../../modulos/exportador-cad/src/index.js';
 import { exportarArquivoObj } from '../../modelar/exportar-obj.mjs';
 import { parametrosDaEsteira } from '../../../procedural/familias/esteira/tabela.js';
 import { receitaDaTransmissao } from './transmissao.mjs';
+import { milissegundosDaLinha } from '../tempo-da-linha.mjs';
 
 const registro = criarRegistroDeFamilias();
 const TOLERANCIA = 0.00001;
@@ -19,9 +20,9 @@ const provas = {
 describe('exportação das provas de corrente e esteira', () => {
   for (const [nome, receita] of Object.entries(provas)) {
     it(`${nome} sai abaixo de dez segundos, em STEP e em OBJ, com as partes nomeadas`, async () => {
-      const inicio = performance.now();
+      const inicio = milissegundosDaLinha();
       const neutro = executarReceita(receita, { registroOperacoes: registro.registroOperacoes, registroComposicoes: registro.registroComposicoes }).neutro;
-      expect((performance.now() - inicio) / 1000).toBeLessThan(10);
+      expect((milissegundosDaLinha() - inicio) / 1000).toBeLessThan(10);
       const partes = [...new Set([...neutro.F.values()].map((f) => f.parte))];
       const step = await exportarCad({ neutro, nome, formato: 'step', estrategia: 'facetada', unidade: 'mm', escala: 1000, tolerancia: TOLERANCIA });
       const texto = new TextDecoder().decode(step.bytes);

@@ -8,14 +8,15 @@ import { contatosDaPeca } from '../../../src/autoria/contatos-da-peca.js';
 import { disposicaoDaCorrente, geometriaDaCorrente } from '../../../procedural/familias/corrente/geometria.js';
 import { medidasDaCorrente } from '../../../procedural/familias/corrente/tabela.js';
 import { receitaDaTransmissao } from './transmissao.mjs';
+import { milissegundosDaLinha } from '../tempo-da-linha.mjs';
 
 const registro = criarRegistroDeFamilias();
 
 describe('transmissão por corrente de prova', () => {
   const { receita, transmissao } = receitaDaTransmissao();
-  const inicio = performance.now();
+  const inicio = milissegundosDaLinha();
   const neutro = executarReceita(receita, { registroOperacoes: registro.registroOperacoes }).neutro;
-  const segundos = (performance.now() - inicio) / 1000;
+  const segundos = (milissegundosDaLinha() - inicio) / 1000;
 
   it('fecha com um número par de elos, com os trechos retos em passos exatos, sem órfão e abaixo de dez segundos', () => {
     expect(transmissao.elos % 2).toBe(0);

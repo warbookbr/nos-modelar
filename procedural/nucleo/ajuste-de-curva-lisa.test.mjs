@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { ajustarCurvaLisa, curvaLisaDoGuardado, curvaLisaGuardada, impressaoDoAjuste } from './ajuste-de-curva-lisa.js';
 import { gaiolaPorRede } from './gaiola-por-rede.js';
+import { milissegundosDaLinha } from '../../tools/fixtures/tempo-da-linha.mjs';
 
 const ANGULO_AUREO = Math.PI * (3 - Math.sqrt(5));
 const ruido = (pontos, amplitude) => pontos.map(([u, v], i) => [u + amplitude * Math.sin(i * ANGULO_AUREO), v + amplitude * Math.cos(i * ANGULO_AUREO * 1.7)]);
@@ -165,9 +166,9 @@ describe('ajustarCurvaLisa: entrada degenerada, escala, ordem e custo', () => {
 
   it('um arco de 1 km de raio com 3000 pontos e ruído leva poucos segundos', () => {
     const n = 3001; const pontos = ruido(Array.from({ length: n }, (_, i) => { const t = (i * 0.5) / 1000; return [1000 * Math.sin(t), 1000 * (1 - Math.cos(t))]; }), 0.3);
-    const t0 = Date.now(); const a = ajustarCurvaLisa(pontos, { tolerancia: 1 });
+    const t0 = milissegundosDaLinha(); const a = ajustarCurvaLisa(pontos, { tolerancia: 1 });
     expect(a.cabe).toBe(true); expect(a.clotoides.length).toBeLessThanOrEqual(2); expect(a.inflexoes).toBe(0);
-    expect(Date.now() - t0).toBeLessThan(8000);
+    expect(milissegundosDaLinha() - t0).toBeLessThan(8000);
   });
 });
 

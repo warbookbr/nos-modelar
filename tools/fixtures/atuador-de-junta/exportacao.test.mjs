@@ -8,6 +8,7 @@ import { exportarArquivoObj } from '../../modelar/exportar-obj.mjs';
 import { resolverMontagemDaFamilia } from '../../modelar/montagem-da-familia.mjs';
 import { parametrosDoServo } from '../../../procedural/familias/atuador-de-junta/servo.js';
 import { montarDuasJuntas } from './duas-juntas.mjs';
+import { milissegundosDaLinha } from '../tempo-da-linha.mjs';
 
 const registro = criarRegistroDeFamilias();
 const F = registro.obter('atuador-de-junta');
@@ -26,9 +27,9 @@ async function exporta(nome, receita, neutro) {
 describe('exportação das provas do atuador de junta', () => {
   it('a montagem de duas juntas sai abaixo de dez segundos, e cada peça em STEP e em OBJ', async () => {
     const gerada = montarDuasJuntas(F);
-    const inicio = performance.now();
+    const inicio = milissegundosDaLinha();
     const { problemas, resolvida } = resolverMontagemDaFamilia({ montar: () => gerada }, {}, execucao);
-    expect((performance.now() - inicio) / 1000).toBeLessThan(10);
+    expect((milissegundosDaLinha() - inicio) / 1000).toBeLessThan(10);
     expect(problemas).toEqual([]);
     for (const instancia of resolvida.instancias) await exporta(instancia.id, gerada.receitas[instancia.alvo.ref], instancia.definicao.neutro);
   });

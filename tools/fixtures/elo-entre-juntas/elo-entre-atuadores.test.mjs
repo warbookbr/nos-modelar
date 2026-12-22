@@ -8,6 +8,7 @@ import { conferirArticulacao } from '../../../src/autoria/conferir-articulacao.j
 import { resolverPortasDeMontagem, validarEncaixePadraoFuros } from '../../../src/autoria/interfaces-montagem.js';
 import { resolverMontagemDaFamilia } from '../../modelar/montagem-da-familia.mjs';
 import { montarEloEntreAtuadores } from './elo-entre-atuadores.mjs';
+import { milissegundosDaLinha } from '../tempo-da-linha.mjs';
 
 const registro = criarRegistroDeFamilias();
 const execucao = { registroOperacoes: registro.registroOperacoes, registroComposicoes: registro.registroComposicoes };
@@ -16,9 +17,9 @@ const comoFamilia = { montar: () => gerada };
 
 describe('elo reto entre dois atuadores de junta', () => {
   it('o elo assenta na saída do primeiro e leva o segundo, com os furos casando nas duas bocas e só os encostos que assentam', () => {
-    const inicio = performance.now();
+    const inicio = milissegundosDaLinha();
     const { problemas, resolvida } = resolverMontagemDaFamilia(comoFamilia, {}, execucao);
-    expect((performance.now() - inicio) / 1000).toBeLessThan(10);
+    expect((milissegundosDaLinha() - inicio) / 1000).toBeLessThan(10);
     expect(problemas).toEqual([]);
     const instancias = resolvida.instancias.map((i) => ({ id: i.id, neutro: i.definicao.neutro, escala: 1, rotacao: i.poseMundo.rotacao, deslocamento: i.poseMundo.deslocamento }));
     const portas = resolverPortasDeMontagem(instancias);

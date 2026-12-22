@@ -8,15 +8,16 @@ import { contatosDaPeca } from '../../../src/autoria/contatos-da-peca.js';
 import { exportarCad } from '../../../modulos/exportador-cad/src/index.js';
 import { exportarArquivoObj } from '../../modelar/exportar-obj.mjs';
 import { receitaDaMesa } from './mesa-linear.mjs';
+import { milissegundosDaLinha } from '../tempo-da-linha.mjs';
 
 const registro = criarRegistroDeFamilias();
 const TOLERANCIA = 0.00001;
 
 describe('mesa linear de prova', () => {
   const { receita } = receitaDaMesa();
-  const inicio = performance.now();
+  const inicio = milissegundosDaLinha();
   const neutro = executarReceita(receita, { registroOperacoes: registro.registroOperacoes }).neutro;
-  const segundos = (performance.now() - inicio) / 1000;
+  const segundos = (milissegundosDaLinha() - inicio) / 1000;
   const partes = [...new Set([...neutro.F.values()].map((f) => f.parte))];
 
   it('monta sem órfão, abaixo de dez segundos, com as peças das quatro famílias', () => {

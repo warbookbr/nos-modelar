@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2943 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2945 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -3843,6 +3843,8 @@
 
 - `requisitos-da-peca-de-prova.js` — requisitos-da-peca-de-prova.js — o que uma peça precisa TER para as guardas provarem o que dizem provar.
 - `requisitos-da-peca-de-prova.test.mjs` — requisitos-da-peca-de-prova.test.mjs — a régua da peça de prova mede o que as guardas realmente exigem, e reprova quando falta.
+- `tempo-da-linha.mjs` — tempo-da-linha.mjs — o cronômetro dos testes que cobram tempo de um cálculo: o processador que a própria linha gastou, em milissegundo. O relógio de parede n…
+- `tempo-da-linha.test.mjs` — tempo-da-linha.test.mjs — nenhum teste novo cobra tempo de cálculo pelo relógio de parede, que reprova por carga da máquina. --- defeito: teste que compara o…
 
 ## tools/fixtures/abertura-de-prova/
 

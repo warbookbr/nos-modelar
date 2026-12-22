@@ -10,6 +10,7 @@ import { resolverPortasDeMontagem, validarEncaixePadraoFuros } from '../../../sr
 import { resolverMontagemDaFamilia } from '../../modelar/montagem-da-familia.mjs';
 import { ELO_CURTO, ELO_CURTO_NO_MAXIMO, ELO_DA_CANELA_COM_JOELHO, ELO_DA_CANELA_NO_TETO, desvioMaximoAceito } from './elo-com-desvio.mjs';
 import { montarEloEntreAtuadores } from './elo-entre-atuadores.mjs';
+import { milissegundosDaLinha } from '../tempo-da-linha.mjs';
 
 const registro = criarRegistroDeFamilias();
 const execucao = { registroOperacoes: registro.registroOperacoes, registroComposicoes: registro.registroComposicoes };
@@ -27,9 +28,9 @@ describe('elo com desvio entre dois atuadores de junta', () => {
     const comoFamilia = { montar: () => gerada };
 
     it(`${nome}: o elo assenta na saída do primeiro e leva o segundo na boca B, com os furos casando e só os encostos que assentam`, () => {
-      const inicio = performance.now();
+      const inicio = milissegundosDaLinha();
       const { problemas, resolvida } = resolverMontagemDaFamilia(comoFamilia, {}, execucao);
-      expect((performance.now() - inicio) / 1000).toBeLessThan(10);
+      expect((milissegundosDaLinha() - inicio) / 1000).toBeLessThan(10);
       expect(problemas).toEqual([]);
       const instancias = resolvida.instancias.map((i) => ({ id: i.id, neutro: i.definicao.neutro, escala: 1, rotacao: i.poseMundo.rotacao, deslocamento: i.poseMundo.deslocamento }));
       const portas = resolverPortasDeMontagem(instancias);
