@@ -265,3 +265,28 @@ Três modeladores que só tiveram a ficha fizeram, em sequência, uma jarra com 
 Nenhuma prancha gravada foi refeita. As do braço robótico e a da jarra não mudam de número. As do avião, no banco de provas de 2026-10-11, mudariam se refeitas, com o aviso de pontos desalinhados: na lateral, `barbatana.largura` de 1316 para 1288; no topo, `flapEsq.largura` de 3785 para 3774 e `flapDir.largura` de 4008 para 3990.
 
 Para a ficha de `referencia`, na fatia 4, além do que está na seção anterior: o contorno da imagem de apoio que mostra medida ausente na principal, sem o qual essa medida chega ao modelador sem escala, e os comandos `--acao`, os despachos e os registros das duas skills.
+
+## As fichas de referência e de escolha de forma, 2026-12-22
+
+Um pote com alça, de duas partes e com imagem neutra de lado e de frente, andou do alinhamento até `modelar-parte` só pelas fichas, com vereditos simulados: contorno da lateral com nota 7, correção e nota 9; contorno da frontal; prancha com nota 8 por defeito de forma, que voltou ao contorno; contorno mudado, que reabriu as duas séries; e a escolha da ponta da alça. Um gancho sem imagem andou do aceite à escolha. Os dois foram apagados. Os vereditos foram simulados, então nenhuma nota aqui mede a ficha do crítico.
+
+| O que o percurso mostrou | O que se fez |
+| --- | --- |
+| a imagem em JPG era recusada | `contorno` grava o PNG ao lado e usa o que já existe |
+| semente e âncora pediam ler pixel na imagem inteira | `contorno --ampliar=<x0,y0,x1,y1>` grava o recorte com a régua em pixel |
+| duas cores de cinza parecido deram 0 na borda, e semente nenhuma resolve | as fichas mandam refazer a imagem com mais contraste |
+| `lado` contrário ao sinal de `afasta` era ignorado, e quatro tentativas saíram em vão | o comando recusa e diz o sinal; nenhuma prancha do acervo tem o caso |
+| o fechamento continuava valendo com o desenho mudado | a rodada e o aceite guardam a impressão da forma julgada; a rodada antiga, sem ela, segue valendo |
+| a nota 9 entrava numa prancha com colisão ou num contorno reprovado | o registro e o aceite recusam |
+| a resposta do crítico tinha de ser recortada à mão | o registro lê a resposta inteira |
+| `esboco:nucleo` ignorava `--vista=frontal` | aceita o sinal de igual e recusa opção desconhecida; `--referencia` põe a imagem ao lado das opções |
+| o exemplo da ficha chamava de arredondada uma caixa chanfrada | corrigido; a conferência da imagem antes de mostrá-la é que pegou |
+
+O contorno do apoio já entrava na medida, porque ela compara todo contorno da pasta com vista no nome; um teste planta a forma errada só no apoio e cobra a recusa. `topo` passou a contar como superior. O apoio diz em `mede` as medidas que só ele mostra, e a regra 4 cobra o contorno dele. Nenhuma das 82 peças do acervo mudou de lugar.
+
+Redação proposta para o mapa, à espera do aceite da pessoa:
+
+- regra 2, no fim da lista do que falta antes do aceite: "o papel de alguma imagem em `referencias/papeis.json`, ou o campo `mede` de uma imagem de apoio";
+- regra 4, no começo: "Uma referência em uso não tem o contorno ou a prancha fechados: `referencia`. Em uso estão a `principal`, que passa pelo contorno e pela prancha, e a `apoio` com medidas em `mede`, que passa só pelo contorno." E no fim: "O fechamento vale para o desenho julgado; o contorno ou a prancha que muda depois volta a `referencia`, e a rodada gravada antes de guardar o que julgou continua valendo.";
+- regra 5: "Um esboço tem `emAberto: true` e não tem `escolha`, com a opção e as palavras da pessoa, que `npm run escolha` grava: `escolher-forma`. O aceite do alinhamento vale com a escolha em aberto, dita nele; a ordem é aceite, `referencia`, `escolher-forma` e `modelar-parte`.";
+- no lugar da frase sobre as regras 5 e 12: "A regra 12 só passa a casar quando `destino` existir no formato do `PLANO`, na fatia 4 do plano."

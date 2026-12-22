@@ -14,7 +14,8 @@ O `PLANO` e o `ALINHAMENTO.md` estão completos. Aqui só se pede o aceite da pe
 
 1. Leia o `PLANO` na receita e o `ALINHAMENTO.md`, e diga à pessoa, em texto corrido: o objeto e onde ele termina, a medida que dá a escala, a forma e a técnica de cada parte, o que se toca, as juntas e o que faria reprovar.
 2. Se o estado acima lista escolhas que dependem da pessoa, leve uma por vez, com a sua recomendação. Escreva a resposta no `PLANO` e tire o parágrafo dela do `ALINHAMENTO.md`.
-3. Pergunte se é isso. Só quando a resposta aprovar, grave-a pelo comando abaixo, com as palavras dela. O pedido de mudança não se grava como aceite: corrija o `PLANO` e pergunte de novo.
+3. Se o estado lista uma escolha de forma em aberto, diga à pessoa que ela a fará vendo as opções, em `escolher-forma`, depois deste aceite e antes de modelar.
+4. Pergunte se é isso. Só quando a resposta aprovar, grave-a pelo comando abaixo, com as palavras dela. O pedido de mudança não se grava como aceite: corrija o `PLANO` e pergunte de novo.
 
 O agente despachado não escreve o aceite, mesmo que o pedido diga que a pessoa vai concordar: ele devolve a pergunta a quem conduz.
 
@@ -37,4 +38,4 @@ O aceite gravado, com a data e as palavras da pessoa. O comando que o grava já 
 Peça pelo nome, com `npm run abrir -- <nome>`:
 
 - `alinhar`: quando a pessoa mudar o objeto, as partes ou a escala e o alinhamento precisar ser refeito.
-- `opcoes-de-forma`: quando ela quiser ver as formas lado a lado antes de aceitar.
+- `sem-a-pessoa`: quando você foi despachado e não pode fazer perguntas.

@@ -45,7 +45,7 @@ const TOLERANCIA_MM = 0.5;
 const EPSILON_DA_TAMPA_MM = 0.01;
 const ESTACOES_DO_SUAVE = 6;
 
-const RAIZ_ACEITA = new Set(['opcoes', 'vista', 'plano', 'legendas', 'linhasCentro', 'formato']);
+const RAIZ_ACEITA = new Set(['opcoes', 'vista', 'plano', 'legendas', 'linhasCentro', 'formato', 'emAberto', 'escolha']);
 const OPCAO_ACEITA = new Set(['titulo', 'nota', 'formas', 'legendas']);
 const COMUNS = ['id', 'tipo', 'centro', 'sobre', 'ponta', 'desloca', 'rotacao', 'cor', 'rotulo', 'oculto'];
 const POR_TIPO = {
@@ -86,6 +86,17 @@ const eixoVetor = (e) => EIXOS.map((x) => (x === e ? 1 : 0));
 
 function circulo(r, n = LADOS_DO_CIRCULO) {
   return Array.from({ length: n }, (_, k) => { const t = (2 * Math.PI * k) / n; return [r * Math.cos(t), r * Math.sin(t)]; });
+}
+
+/* A escolha de forma que espera a pessoa: `emAberto: true`, e depois `escolha: { opcao, por }`, com o título de uma opção. Os dois são o
+   que a regra 5 do lugar lê, e não mudam o desenho. */
+function recusasDaEscolha({ emAberto, escolha, opcoes }) {
+  const recusas = [];
+  if (emAberto !== undefined && typeof emAberto !== 'boolean') recusas.push(`"emAberto" recebeu ${JSON.stringify(emAberto)}; esperado true ou false`);
+  if (escolha === undefined) return recusas;
+  const titulos = opcoes.map((o) => o?.titulo);
+  if (!escolha || typeof escolha.por !== 'string' || !titulos.includes(escolha.opcao)) recusas.push(`"escolha" recebeu ${JSON.stringify(escolha)}; esperado { "opcao": "<o titulo de uma opção>", "por": "<quem, data: palavras>" }, que npm run escolha grava`);
+  return recusas;
 }
 
 /** Leva um ponto [u, v] do plano do esboço (eixo `e`) a um ponto [u', v'] do plano da extrusão do núcleo no mesmo eixo. */
@@ -414,6 +425,7 @@ export function lerEsboco(json) {
   const formato = formatoDoEsboco(json);
   const vista = VISTA_DA_BANCADA[json.vista ?? 'isometrica'] ?? null;
   if (!vista) recusas.push({ opcao: null, forma: null, motivo: `vista "${json.vista}" não existe na bancada` });
+  recusas.push(...recusasDaEscolha(json).map((motivo) => ({ opcao: null, forma: null, motivo })));
   if (formato === 'nucleo') return { formato, vista, opcoes: json.opcoes, recusas, conferencias };
   for (const k of Object.keys(json)) if (!RAIZ_ACEITA.has(k)) recusas.push({ opcao: null, forma: null, motivo: `campo da raiz "${k}" não é traduzido (o 2.0 lê opcoes, vista, plano e legendas)` });
   const opcoes = json.opcoes.map((o, i) => {

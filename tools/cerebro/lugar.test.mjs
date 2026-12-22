@@ -22,7 +22,7 @@ import { impressaoDasFontes } from '../modelar/rodada-de-modelagem.mjs';
 import { abrir, PORTA, rodar as rodarPorta } from './abrir.mjs';
 import { comALinha, semOQuePreencher, rodar as rodarAlinhamento } from './alinhamento.mjs';
 import { FOLHAS } from './tecnicas.mjs';
-import { JANELAS, lugarDaPeca, PASTA_DAS_FICHAS, REGRAS, rodar, ROTEIRO_DO_LUGAR, SKILLS_DO_LUGAR } from './lugar.mjs';
+import { JANELAS, lugarDaPeca, PASTA_DAS_FICHAS, REGRAS, rodar, ROTEIRO_DO_LUGAR } from './lugar.mjs';
 
 const REPO = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 const ler = (caminho) => readFileSync(join(REPO, caminho), 'utf8');
@@ -202,7 +202,6 @@ describe('a ficha', () => {
     expect(texto.split('\n')[1]).toBe('a ficha de decidir ainda não existe; o comando de hoje que serve é npm run comecar -- modelar/rodada');
     const roteiros = ler('docs/modelar/roteiros/roteiros.json');
     for (const roteiro of Object.values(ROTEIRO_DO_LUGAR)) expect(roteiros).toContain(`"${roteiro}"`);
-    for (const [skill] of Object.values(SKILLS_DO_LUGAR).flat()) expect(existsSync(join(REPO, `.claude/skills/${skill}/SKILL.md`)), skill).toBe(true);
   });
 
   it('a ficha de alinhar só traz a seção das várias peças quando a pasta as tem, e pede o resto pelo nome', async () => {
@@ -222,7 +221,8 @@ describe('a ficha', () => {
       for (const [, comando] of texto.matchAll(/npm run ([\w:-]+)/g)) expect(scripts, nome).toHaveProperty([comando]);
       for (const [, arquivo] of texto.matchAll(/((?:tools|docs|src|procedural)\/[\w./-]+)/g)) if (arquivo !== 'procedural/pecas/') expect(existsSync(join(REPO, arquivo)), `${nome}: ${arquivo}`).toBe(true);
       const daPorta = [...texto.split('## O que existe e não veio')[1].matchAll(/^- `([^`]+)`: .{20,}$/gm)].map((m) => m[1]);
-      expect(daPorta.length).toBeGreaterThan(0);
+      /* o crítico não abre mais nada, e a ficha dele diz isso */
+      if (nome !== 'referencia-critico.md') expect(daPorta.length, nome).toBeGreaterThan(0);
       for (const n of daPorta) expect(Object.keys(PORTA), nome).toContain(n);
     }
   });

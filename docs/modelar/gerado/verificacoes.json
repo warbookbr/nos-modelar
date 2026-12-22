@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 862,
+  "verificacoes": 863,
   "gates": 46,
-  "testes": 816,
-  "completas": 82,
+  "testes": 817,
+  "completas": 83,
   "pendentes": 780,
   "gatesPendentes": 0
  },
@@ -5544,6 +5544,28 @@
    }
   },
   {
+   "id": "tools/cerebro/referencia.test",
+   "caminho": "tools/cerebro/referencia.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "etapa que dá por pronto o apoio com medida e sem contorno, passo errado na ficha, ficha do crítico com semente, nota ou história, defeito de forma mandado à prancha, e escolha de forma que a regra 5 não vê ou que se grava sem a pessoa",
+    "escopo": [
+     "tools/cerebro/referencia.mjs",
+     "tools/cerebro/escolha-de-forma.mjs",
+     "tools/cerebro/lugar.mjs",
+     "tools/modelar/julgado-da-referencia.mjs",
+     "modulos/esboco-nucleo/src/ler-esboco.js",
+     "docs/modelar/cerebro/"
+    ],
+    "camada": "rapido",
+    "teto": "6",
+    "origem": "fatia 4 do plano cérebro por etapa e técnica, 2026-12-22",
+    "prova": "tools/cerebro/referencia.test.mjs, caso \"a imagem anda do contorno do apoio à prancha, cada passo com a ficha dele\""
+   }
+  },
+  {
    "id": "tools/cerebro/tecnicas.test",
    "caminho": "tools/cerebro/tecnicas.test.mjs",
    "tipo": "teste",
@@ -10694,7 +10716,7 @@
    "nova": false,
    "completo": true,
    "cabecalho": {
-    "defeito": "série fechada por aceite ou por veredito que não diz quem o deu, e aceite que se perde na nova série",
+    "defeito": "série fechada por aceite ou por veredito que não diz quem o deu, aceite que se perde na nova série, fechamento que vale para um desenho mudado, e nota sobre o que o comando reprovou",
     "escopo": [
      "tools/modelar/rodadas-com-critico.mjs",
      "modulos/contorno-da-imagem/src/rodadas.js"

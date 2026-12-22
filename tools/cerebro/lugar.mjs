@@ -31,14 +31,17 @@ import { papeisDasReferencias, pastaDasReferencias } from '../modelar/objeto.mjs
 import { semAvisos } from '../modelar/relatorio-da-medida.mjs';
 import { resolverCaminhoReceita } from '../modelar/resolver-caminho-receita.mjs';
 import { decisaoSobreAsParadas, impressaoDasFontes } from '../modelar/rodada-de-modelagem.mjs';
-import { fechamentosDasReferencias, imagensNaFicha, imagensSemPapel, referenciaAberta } from './imagens.mjs';
+import { linhasDasEscolhas, escolhaEmAberto as esbocoEmAberto } from './escolha-de-forma.mjs';
+import { apoiosSemMede, fechamentosDasReferencias, imagensNaFicha, imagensSemPapel } from './imagens.mjs';
+import { faltaParaOCritico, fichaDaReferencia, janelasDaReferencia, pontoDaReferencia, soOPasso } from './referencia.mjs';
 import { folhasDaParte } from './tecnicas.mjs';
 
 export const REPO = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 export const PASTA_DAS_FICHAS = 'docs/modelar/cerebro/etapas';
 export const PAPEIS = Object.freeze(['quem-conduz', 'modelador', 'critico', 'desenhista']);
 /* `peca` e `foco` entram nos comandos da ficha, para ela nunca citar o nome de outra peça. */
-export const JANELAS = Object.freeze({ estado: '{{estado-do-foco}}', decisoes: '{{decisoes-em-vigor}}', peca: '{{peca}}', foco: '{{foco}}', receita: '{{receita}}', despacho: '{{despacho}}', folhas: '{{folhas}}', encaixe: '{{encaixe}}', variasPecas: '{{varias-pecas}}', instancia: '{{instancia}}' });
+export const JANELAS = Object.freeze({ estado: '{{estado-do-foco}}', decisoes: '{{decisoes-em-vigor}}', peca: '{{peca}}', foco: '{{foco}}', receita: '{{receita}}', despacho: '{{despacho}}', folhas: '{{folhas}}', encaixe: '{{encaixe}}', variasPecas: '{{varias-pecas}}', instancia: '{{instancia}}',
+  imagem: '{{imagem}}', base: '{{base}}', gerar: '{{gerar}}', registrar: '{{registrar}}', roteiro: '{{roteiro}}', esboco: '{{esboco}}' });
 
 /* O comando de hoje de cada lugar, enquanto a ficha dele não está escrita. */
 export const ROTEIRO_DO_LUGAR = Object.freeze({
@@ -54,14 +57,12 @@ export const ROTEIRO_DO_LUGAR = Object.freeze({
   'situacao-irregular': 'modelar/rodada',
 });
 
-/* O lugar que nenhum roteiro ensina: as skills que servem, na ordem de uso. */
-export const SKILLS_DO_LUGAR = Object.freeze({
-  referencia: [['contorno-da-imagem', 'tira o contorno de cada parte da imagem principal'], ['prancha-dos-contornos', 'faz a prancha com as cotas, depois de o contorno fechar']],
-});
-
 /* A ficha de cada lugar, os papéis que ele serve e a ficha do papel, onde o que se entrega muda. A regra 3 tem ficha própria, a curta. */
 const FICHAS = Object.freeze({
   alinhar: { arquivo: 'alinhar.md', papeis: ['quem-conduz'] },
+  /* a ficha de `referencia` muda também com o passo, que `referencia.mjs` lê */
+  referencia: { papeis: ['quem-conduz', 'desenhista', 'critico'] },
+  'escolher-forma': { arquivo: 'escolher-forma.md', papeis: ['quem-conduz'] },
   'modelar-parte': { arquivo: 'modelar-parte.md', papeis: ['quem-conduz', 'modelador'], doPapel: { 'quem-conduz': 'modelar-parte-conduzir.md' } },
 });
 const FICHA_DA_REGRA = Object.freeze({ 3: 'alinhar-aceite.md' });
@@ -230,21 +231,19 @@ function alinhamentoIncompleto(f) {
   /* o que a pessoa vai aceitar tem de estar escrito antes de ela aceitar; depois do aceite, a peça antiga não volta por isso */
   const semTecnicas = f.unidades.map((u) => ({ u, partes: u.plano.partes.filter((p) => !p.tecnicas).map((p) => p.nome) })).filter((x) => x.partes.length);
   const semPapel = imagensSemPapel(f);
-  const falta = [...f.alinhamento.falta, ...(semPapel.length ? [`o papel de ${cita(semPapel)} em referencias/papeis.json`] : []), ...semTecnicas.map(({ u, partes }) => `o campo \`tecnicas\` de ${cita(partes)}${f.montagem ? ` em ${u.ref}` : ''}`)];
+  const semMede = apoiosSemMede(f);
+  const falta = [...f.alinhamento.falta, ...(semPapel.length ? [`o papel de ${cita(semPapel)} em referencias/papeis.json`] : []), ...(semMede.length ? [`o campo \`mede\` do apoio ${cita(semMede)} em referencias/papeis.json, com as medidas que só ele mostra, ou []`] : []), ...semTecnicas.map(({ u, partes }) => `o campo \`tecnicas\` de ${cita(partes)}${f.montagem ? ` em ${u.ref}` : ''}`)];
   if (!falta.length) return null;
   return semTecnicas.length ? naUnidade('alinhar', semTecnicas[0].u, falta.join('; ')) : naPeca('alinhar', falta.join('; '));
 }
 
 const semAceite = (f) => (f.alinhamento.aceite ? null : naPeca('alinhar', 'só o aceite da pessoa ao alinhamento, na seção "Aceite" do ALINHAMENTO.md'));
 
-const semReferencia = (f) => { const falta = referenciaAberta(f); return falta ? naPeca('referencia', falta) : null; };
+const semReferencia = (f) => { const p = pontoDaReferencia(f); return p ? naPeca('referencia', p.falta) : null; };
 
 function escolhaEmAberto(f) {
-  for (const nome of nomesDe(f.pastaDasReferencias, '.esboco.json')) {
-    const esboco = lerJson(join(f.pastaDasReferencias, nome), f.raiz);
-    if (esboco?.emAberto === true && !esboco.escolha) return naPeca('escolher-forma', `a escolha da pessoa, no campo "escolha" de ${nome}`);
-  }
-  return null;
+  const e = esbocoEmAberto(f);
+  return e ? naPeca('escolher-forma', `a escolha da pessoa, no campo "escolha" de ${e.arquivo}`) : null;
 }
 
 function ajusteSolto(u, f) {
@@ -383,6 +382,7 @@ export function estadoDoFoco(f, lugar) {
   linhas.push(`referências: ${f.referencias.imagens} imagem(ns), ${f.referencias.contornos} contorno(s), ${f.referencias.pranchas} arquivo(s) de prancha`);
   const semPapel = imagensSemPapel(f);
   if (semPapel.length) linhas.push(`imagens sem papel em \`papeis.json\`: ${cita(semPapel)}`);
+  linhas.push(...linhasDasEscolhas(f));
   const abertas = a.aceite ? [] : a.decisoes ?? [];
   linhas.push(`escolhas que dependem da pessoa: ${abertas.length || 'nenhuma escrita'}`);
   return lista([...linhas, ...abertas.map((d, i) => `escolha ${i + 1}: ${d}`)]);
@@ -531,6 +531,7 @@ function comAParte(f, lugar, parte, papel) {
 export function decisoesEmVigor(f, lugar) {
   const decisoes = [];
   if (f.alinhamento?.aceite) decisoes.push(`aceite do alinhamento: ${f.alinhamento.aceite.texto}`);
+  decisoes.push(...linhasDasEscolhas(f, { feitas: true }));
   const unidades = unidadesDoFoco(f, lugar).filter((u) => u.receita);
   for (const u of unidades) {
     const de = unidades.length > 1 ? ` de \`${u.ref}\`` : '';
@@ -571,20 +572,24 @@ export async function lugarDaPeca(peca, { raiz = REPO, papel = 'quem-conduz', no
   }
   if (fatos.existe && nova) throw new Error(`a peça \`${peca}\` já existe, e --nova é para o nome que ainda não tem pasta. Para saber onde ela está: \`npm run lugar -- ${peca}\`.`);
   const { pedida = false, ...lugar } = parte === null ? lugarDosFatos(fatos) : comAParte(fatos, lugarDosFatos(fatos), parte, papel);
+  const ponto = lugar.lugar === 'referencia' ? pontoDaReferencia(fatos) : null;
+  if (ponto && papel === 'critico') lugar.falta = faltaParaOCritico(ponto);
   const daEtapa = FICHAS[pedida ? 'modelar-parte' : lugar.lugar];
   let ficha = null;
   let semFicha = null;
   const roteiro = ROTEIRO_DO_LUGAR[lugar.lugar] ?? null;
-  const skills = SKILLS_DO_LUGAR[lugar.lugar];
+  const daReferencia = ponto && daEtapa.papeis.includes(papel) ? fichaDaReferencia(ponto, papel, peca) : null;
   if (!daEtapa) {
-    semFicha = `a ficha de ${lugar.lugar} ainda não existe; ${skills ? `siga as skills, nesta ordem: ${skills.map(([nome, faz]) => `${nome} (.claude/skills/${nome}/SKILL.md), que ${faz}`).join('; ')}` : `o comando de hoje que serve é npm run comecar -- ${roteiro}`}`;
+    semFicha = `a ficha de ${lugar.lugar} ainda não existe; o comando de hoje que serve é npm run comecar -- ${roteiro}`;
     if (aceitaParte(fatos, lugar, papel)) semFicha += `. Para medir a receita, corrigir o que a medida reprovar e gerar o pacote, a ficha é a de npm run lugar -- ${peca}${papel === 'modelador' ? ' --papel=modelador' : ''} --parte=<parte do PLANO>`;
   } else if (!daEtapa.papeis.includes(papel)) {
     semFicha = `a etapa ${lugar.lugar} não serve o papel ${papel}; a ficha dela é de ${daEtapa.papeis.join(', ')}`;
     if (lugar.lugar === 'alinhar') semFicha += `. O agente despachado para propor o alinhamento a pede com npm run lugar -- ${peca}${nova ? ' --nova' : ''} --papel=quem-conduz e segue npm run abrir -- sem-a-pessoa`;
+  } else if (daReferencia?.recusa) {
+    semFicha = daReferencia.recusa;
   } else {
-    const arquivo = `${PASTA_DAS_FICHAS}/${FICHA_DA_REGRA[lugar.regra] ?? daEtapa.doPapel?.[papel] ?? daEtapa.arquivo}`;
-    ficha = { arquivo, texto: preenchida(readFileSync(join(REPO, arquivo), 'utf8'), fatos, { ...lugar, pedida }, papel) };
+    const arquivo = `${PASTA_DAS_FICHAS}/${daReferencia?.arquivo ?? FICHA_DA_REGRA[lugar.regra] ?? daEtapa.doPapel?.[papel] ?? daEtapa.arquivo}`;
+    ficha = { arquivo, texto: preenchida(readFileSync(join(REPO, arquivo), 'utf8'), fatos, { ...lugar, pedida, ponto }, papel) };
   }
   return { formato: 'modelar.lugar', versao: 1, papel, ...lugar, roteiro, ficha, semFicha };
 }
@@ -604,8 +609,13 @@ function preenchida(modelo, fatos, lugar, papel) {
     [JANELAS.peca]: () => fatos.peca,
     [JANELAS.instancia]: () => u.instancias[0],
     [JANELAS.foco]: () => lugar.foco,
+    [JANELAS.esboco]: () => { const e = esbocoEmAberto(fatos); return `${relative(fatos.raiz, fatos.pastaDasReferencias).split(sep).join('/')}/${e.arquivo.replace(/\.esboco\.json$/, '')}`; },
   };
-  return comOEncaixe(modelo, fatos, papel).replace(/\{\{[a-z-]+\}\}/g, (janela) => (janelas[janela] ?? (() => janela))());
+  if (lugar.ponto) {
+    const daEtapa = janelasDaReferencia(fatos, lugar.ponto, papel, { medidas: tabelaDoAlinhamento(fatos, /\b(medidas|escala|cotas)\b/i), aceite: fatos.alinhamento.aceite });
+    for (const [nome, texto] of Object.entries(daEtapa)) if (JANELAS[nome]) janelas[JANELAS[nome]] = () => texto;
+  }
+  return comOEncaixe(lugar.ponto ? soOPasso(modelo, lugar.ponto.passo) : modelo, fatos, papel).replace(/\{\{[a-z-]+\}\}/g, (janela) => (janelas[janela] ?? (() => janela))());
 }
 
 /* A seção do encaixe e a do objeto de várias peças entram no texto antes das outras janelas, porque trazem algumas; na peça avulsa as linhas delas saem. */

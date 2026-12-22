@@ -13,6 +13,7 @@ Quem trabalha chama, com `npm run <comando> -- <argumentos>`; a que não tem com
 | `node tools/blender/oraculo-subdivisao.mjs` | Gera a fixtura do oráculo da subdivisão com o modificador Subdivision Surface do Blender. |
 | `abrir` | A porta única do Cérebro: o material que a ficha do lugar cita pelo nome em "O que existe e não veio". |
 | `alinhamento` | Grava o aceite da pessoa ao alinhamento, ou a delegação dela, na seção "Aceite" do ALINHAMENTO.md. |
+| `escolha` | Grava no esboço em aberto a opção de forma que a pessoa escolheu, com as palavras dela. |
 | `lugar` | Em que lugar do mapa do Cérebro a peça está, e a ficha desse lugar. |
 | `vistas:fidelidade` | Mostra em milímetro onde a sombra do sólido de solidoPelasVistas se afasta do que cada vista da receita desenha, sem reprovar. |
 | `gates:vigiar` | Fica em segundo plano e roda os gates que cada edição afeta enquanto o trabalho acontece. |
