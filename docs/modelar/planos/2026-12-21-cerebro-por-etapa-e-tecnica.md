@@ -80,6 +80,8 @@ Fatia 3, primeira metade, 2026-12-21: a ficha de `modelar-parte` para o modelado
 
 Fatia 3, segunda metade, 2026-12-22: as outras oito folhas, percorridas por agentes que não as escreveram. Os dois percursos do item 6 do gate foram feitos: um objeto de três peças montadas, que mostrou que o aceite do encaixe passava com uma peça enterrada na outra, e um regador com imagem, que mostrou a etapa `referencia` pulada sem aviso. Os dois achados e os outros foram corrigidos. Depois, três modeladores que só receberam a ficha fizeram uma jarra a partir de imagem, com o preparo da imagem simulado, e o resultado ficou a menos de 1 mm do gabarito nas medidas conferidas. O registro está no [banco de provas](../banco-de-provas/cerebro-por-etapa-2026-12-21/README.md). A fatia 4 começa pela ficha de `referencia`, com o contorno também na vista de apoio.
 
+Fatia 4, 2026-12-22: todos os lugares do mapa têm ficha, cada uma percorrida por quem não a escreveu, e um objeto simulado de duas peças andou do nome novo até `fechada` só pelas fichas. Um crítico de verdade, só com o pedido, apontou o defeito plantado e respeitou a diferença combinada. A redação das regras do mapa que mudaram e as fichas esperam o aceite da pessoa. A fatia 5 vem depois dele.
+
 ## Fechamento
 
 Preencher ao concluir ou cancelar.
