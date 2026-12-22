@@ -1,6 +1,6 @@
 # Padrão do gerador de carro: tentativas
 
-Do [plano do padrão do gerador de carro](../../planos/2026-12-22-padrao-do-gerador-de-carro.md).
+Do [plano do padrão do gerador de carro](../../decisoes/PLANOS-ENCERRADOS.md).
 
 | Hipótese | Ensaio | Resultado medido | Destino |
 | --- | --- | --- | --- |
