@@ -23,7 +23,8 @@ Escreva cada resposta no arquivo na hora em que ela é dada. Faça uma pergunta 
 7. Pergunte o grau de realismo em duas opções: silhueta com volumes simples, ou todos os corpos com a aresta trabalhada.
 8. Combine a forma de cada parte e escolha a técnica dela pela lista abaixo. A escolha que cabe em palavras se resolve aqui. A que a pessoa só decide vendo fica em aberto: grave `referencias/<nome>.esboco.json` com `{ "emAberto": true, "plano": "<o que está em disputa>", "opcoes": [] }`, diga na `forma` da parte o que falta escolher, e siga. O aceite vale com ela em aberto, e as opções são mostradas em `escolher-forma`, depois da referência e antes de modelar.
 9. Liste os pares que se tocam em `contatos`, os que não podem se tocar em `separados`, e o que faria a pessoa reprovar o objeto em `criteriosDeReprovacao`, cada critério numa frase que se possa verificar olhando ou medindo.
-10. Confira com a guarda do acervo, leia para a pessoa o que ficou escrito e pergunte se é isso. Grave a resposta que aprova com `npm run alinhamento`; a que pede mudança corrige o `PLANO`, e você pergunta de novo.
+10. Pergunte se a pessoa quer um arquivo da peça no fim, e para qual programa. Com a resposta, escreva `destino` no `PLANO`; sem arquivo, deixe o campo fora.
+11. Confira com a guarda do acervo, leia para a pessoa o que ficou escrito e pergunte se é isso. Grave a resposta que aprova com `npm run alinhamento`; a que pede mudança corrige o `PLANO`, e você pergunta de novo.
 
 ### A técnica de cada parte
 
@@ -57,6 +58,8 @@ export const PLANO = {
 ```
 
 O nome da parte é o que o passo da receita vai usar: letras e dígitos, sem espaço. Os caminhos de `referencias` são relativos à pasta da receita. `contatos` e `separados` ficam na receita, fora do `PLANO`: `contatos: [{ par: ['base', 'coluna'], motivo: 'a coluna assenta na face de cima da base' }]` e `separados: [{ par: ['roda', 'garfo'], folgaMinima: 0.003, motivo: 'a roda gira livre' }]`, com a folga em metros. Declare `familia` quando o objeto é assento, veículo ou móvel de caixa, `familiaProcedural` quando ele nasce de uma família, e `lataria` quando tem chapa de superfície livre. O campo opcional `medidas` liga uma medida combinada ao número da `TABELA` que a produz.
+
+O `destino`, também opcional, é o arquivo a gerar no fim: `destino: { formato: 'step', caminho: 'exportacoes/garrafa.step' }`, com o caminho relativo à pasta da receita e dentro de `exportacoes/`. O `formato` é `step` para programa de CAD, `obj` para malha com as partes nomeadas, `glb` para visualizador ou motor de jogo, ou `ficha`, uma pasta, para a simulação mecatrônica. `step` e `obj` saem em milímetro, e `unidade` troca para `cm` ou `m`. No objeto de várias peças, cada `PLANO` declara o arquivo da peça dele, e `oQue: 'objeto'`, só em `glb` e `ficha`, pede o conjunto montado; escreva-o na primeira peça.
 
 ### O ALINHAMENTO.md
 

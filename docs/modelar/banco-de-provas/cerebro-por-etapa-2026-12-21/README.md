@@ -345,3 +345,21 @@ A seção de pontos já atribuídos nasceu em 2026-11-11, porque o crítico troc
 | as duas skills mandavam gravar só a pedido explícito, colar o texto do pedido e rodar os gates | alinhadas às fichas |
 
 Em aberto: a nota editada à mão numa rodada já gravada não é detectada; o caminho das imagens traz `rodada-NN` e diz ao crítico quantas rodadas houve; e falta um crítico de verdade julgar um pedido com diferença aceita.
+
+## As fichas de montar, exportar e fechada, e as bordas, 2026-12-22
+
+Uma base com pino e batente e um braço que gira no pino, objeto simulado de duas peças, andou do esqueleto até `fechada` só pelas fichas: encaixe, curso da junta, imagem, aceite, auditoria e exportação em STEP, depois em glTF do conjunto. As respostas da pessoa e as decisões de forma foram simuladas, sem crítico. Depois do aceite, uma peça mudou só no texto e outra vez na medida, e cada borda teve um caso. O objeto foi apagado.
+
+| O que o percurso mostrou | O que se fez |
+| --- | --- |
+| a rodada nova que fechava herdava o aceite da montagem velho | `--fixar` grava as fontes do aceite, e o de outra receita deixa de valer; o aceite antigo, sem fontes, segue como estava |
+| mudar um comentário pediria outro aceite da pessoa | `etapas --auditar --gravar` mede, e a peça que segue fixa continua aceita |
+| nenhum comando conferia o curso de uma junta | `--curso` leva cada junta de `articulacoes.json` pelo curso; com o curso até 180 graus, o batente reprovou em 156 |
+| a pessoa só via o conjunto em repouso | `--olhar --junta=<id>=<valor>` |
+| a base mudou, o furo do braço cresceu pelo vínculo, e o arquivo do braço continuava tido como atual | a exportação guarda também as fontes do encaixe |
+| a peça exportada sozinha sairia com a medida da `TABELA`, e não com a que a montagem lhe dá | o comando recusa e diz o valor a escrever |
+| um JSON quebrado derrubava o comando do lugar | é `situacao-irregular`, com o nome do arquivo |
+
+Nenhuma das 82 peças do acervo mudou de lugar, e nenhum aceite delas foi tocado. A redação das regras 1, 11 e 12, e a frase sobre o aceite da receita de hoje, estão no [mapa](../../cerebro/README.md) e esperam o aceite da pessoa.
+
+Ficam como proposta: a ficha de `alinhar` mandar à pessoa a tabela de juntas já com o sentido do curso, que hoje só se decide ao escrever `articulacoes.json`; e a linha do lugar nos exportadores avulsos, que continuam sem olhar a etapa.

@@ -25,6 +25,7 @@
 
 import { criteriosDe, FAMILIAS_DE_OBJETO } from '../../procedural/criterios/index.js';
 import { ehCategoriaDeObjeto, IDS_DECLARAVEIS } from './categorias-de-objeto.js';
+import { normalizarDestino } from './destino-da-peca.js';
 import { normalizarLataria } from './lataria.js';
 import { normalizarDobrasAceitas } from './dobras-aceitas.js';
 import { normalizarSaliencias } from './saliencias-declaradas.js';
@@ -45,8 +46,8 @@ export const CAMPOS_PLANO = Object.freeze([
    propósito, com região, sentido e amplitude (`saliencias-declaradas.js`): a régua de ondulação mede o desvio contra eles. `espessuraMinima: { mm, partes? }` declara a parede mais fina que a
    peça aceita, em milímetro, para todas as partes ou só para as listadas: sem ele o `descrever` mostra a espessura por parte só como informação, e com ele
    avisa a parte que passa abaixo. `categoria` é o rótulo com que a janela Abrir da bancada agrupa o objeto (`categorias-de-objeto.js`); ela só
-   navega, e não escolhe critério nem pergunta, que é o que `familia` faz. */
-export const CAMPOS_OPCIONAIS_DO_PLANO = Object.freeze(['familia', 'familiaProcedural', 'categoria', 'lataria', 'dobrasAceitas', 'saliencias', 'espessuraMinima', 'referenciasNaoConstruidas', 'medidas']);
+   navega, e não escolhe critério nem pergunta, que é o que `familia` faz. `destino` é o arquivo que a pessoa quer da peça (`destino-da-peca.js`), e quem o lê é a etapa `exportar`. */
+export const CAMPOS_OPCIONAIS_DO_PLANO = Object.freeze(['familia', 'familiaProcedural', 'categoria', 'lataria', 'dobrasAceitas', 'saliencias', 'espessuraMinima', 'referenciasNaoConstruidas', 'medidas', 'destino']);
 /* `medidas` liga a medida escrita do plano ao número da TABELA: cada item diz o `nome`, os `milimetros`, o caminho na TABELA
    (`tabela: 'cabeca.meiaLargura'`) e o `fator` que leva o número da TABELA à medida (2 para meia largura). Quem confere é
    `tools/modelar/conferir-plano-da-receita.mjs`, com tolerância de 0,5 mm; plano sem o campo não é conferido. */
@@ -277,6 +278,7 @@ export function normalizarPlanoDeModelagem(valor, { quem = 'PLANO' } = {}) {
     ...(valor.espessuraMinima === undefined ? {} : { espessuraMinima: normalizarEspessuraMinima(valor.espessuraMinima, nomes, quem) }),
     ...(valor.referenciasNaoConstruidas === undefined ? {} : { referenciasNaoConstruidas: normalizarReferenciasNaoConstruidas(valor.referenciasNaoConstruidas, referencias, quem) }),
     ...(valor.medidas === undefined ? {} : { medidas: normalizarMedidas(valor.medidas, quem) }),
+    ...(valor.destino === undefined ? {} : { destino: normalizarDestino(valor.destino, { quem }) }),
   };
 }
 

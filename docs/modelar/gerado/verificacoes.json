@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 864,
+  "verificacoes": 866,
   "gates": 46,
-  "testes": 818,
-  "completas": 84,
+  "testes": 820,
+  "completas": 86,
   "pendentes": 780,
   "gatesPendentes": 0
  },
@@ -5563,6 +5563,27 @@
    }
   },
   {
+   "id": "tools/cerebro/montar-e-exportar.test",
+   "caminho": "tools/cerebro/montar-e-exportar.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "rodada nova que herda o aceite da montagem velho, objeto dado como pronto sem auditoria, arquivo exportado de receita velha tido como atual, JSON quebrado que derruba o lugar em vez de ser apontado",
+    "escopo": [
+     "tools/cerebro/montar-e-exportar.mjs",
+     "tools/cerebro/exportar-destino.mjs",
+     "tools/cerebro/lugar.mjs",
+     "src/autoria/destino-da-peca.js",
+     "docs/modelar/cerebro/etapas/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "plano cérebro por etapa e técnica, fatia 4, 2026-12-22",
+    "prova": "tools/cerebro/montar-e-exportar.test.mjs, caso \"a rodada nova que fecha volta a decidir: o aceite da receita anterior não vale para ela\""
+   }
+  },
+  {
    "id": "tools/cerebro/referencia.test",
    "caminho": "tools/cerebro/referencia.test.mjs",
    "tipo": "teste",
@@ -8816,6 +8837,24 @@
     "gerada": true,
     "camada": "rapido",
     "origem": "b1f22c610 2026-10-28"
+   }
+  },
+  {
+   "id": "tools/modelar/fontes-do-aceite.test",
+   "caminho": "tools/modelar/fontes-do-aceite.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "receita mudada depois do aceite que herda o aceite velho, aceite antigo que deixa de valer, auditoria gravada com etapa quebrada, colisão no curso ou junta sem declaração",
+    "escopo": [
+     "tools/modelar/fontes-do-aceite.mjs",
+     "tools/modelar/etapas-da-montagem.mjs"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "plano cérebro por etapa e técnica, fatia 4, 2026-12-22",
+    "prova": "tools/modelar/fontes-do-aceite.test.mjs, caso \"a receita que muda depois do aceite se vê, e o aceite sem fontes não muda\""
    }
   },
   {

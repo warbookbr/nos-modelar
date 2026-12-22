@@ -102,6 +102,7 @@
     "decisoes:gerar": "node tools/mapa/decisoes.mjs --gerar",
     "docs:estrutura": "node tools/mapa/estrutura-docs.mjs",
     "docs:estrutura:check": "node tools/mapa/estrutura-docs.mjs --check",
+    "exportar:destino": "node tools/cerebro/exportar-destino.mjs",
     "exportar:step": "node tools/modelar/exportar-step.mjs",
     "exportar:obj": "node tools/modelar/exportar-obj.mjs",
     "exportar:gltf": "node tools/modelar/exportar-gltf.mjs",

@@ -119,7 +119,7 @@ describe('as regras do mapa', () => {
       /* as duas partes têm defeito; a coluna vem antes porque o PLANO a declara antes */
       [peca('r10', { receita: { partes: ['coluna', 'base'] }, rodadas: [{ ...FECHADA, veredito: veredito(5, 'base', 'coluna') }] }), 'modelar-parte', 'r10', 'coluna'],
       [objeto('r11', { base: { rodadas: [FECHADA], decisao: { efeito: 'aceita' } }, coluna: { rodadas: [FECHADA], decisao: { efeito: 'aceita' } } }, { aceitas: ['base'] }), 'montar', 'r11/coluna', null],
-      [peca('r12', { receita: { destino: { formato: 'glb', caminho: 'saida/r12.glb' } }, rodadas: [FECHADA], decisao: { efeito: 'aceita' } }), 'exportar', 'r12', null],
+      [peca('r12', { receita: { destino: { formato: 'glb', caminho: 'exportacoes/r12.glb' } }, rodadas: [FECHADA], decisao: { efeito: 'aceita' } }), 'exportar', 'r12', null],
       [peca('r13', { rodadas: [FECHADA], decisao: { efeito: 'aceita' } }), 'fechada', 'r13', null],
     ];
     expect(REGRAS).toHaveLength(esperado.length);

@@ -8,7 +8,7 @@
  * A REGRA. A mudança do objeto é só de porta quando:
  *   1. todo arquivo que o envio mudou no objeto é fonte de alguma receita dele (o `receita.js`, a pasta `receita/`, o módulo comum e o que
  *      eles importam dentro do objeto, pela `impressaoDasFontes` das rodadas, na base ou agora), ou o registro das etapas
- *      (`montagem.etapas.json`) mudado só pela refixação de uma etapa (regra 4); a montagem, o alinhamento, as referências, as rodadas e
+ *      (`montagem.etapas.json`) mudado só pela refixação de uma etapa (regra 4), ou o `montagem.conferencia.json` que a segue; a montagem, o alinhamento, as referências, as rodadas e
  *      qualquer outro arquivo fazem a mudança não ser só de porta;
  *   2. as receitas do objeto são as mesmas na base e agora (nenhuma entrou nem saiu);
  *   3. cada receita cujas fontes o envio mudou, executada na versão da base e na de agora, tem a mesma impressão do neutro sem os campos
@@ -60,6 +60,8 @@ import { impressaoDasFontes } from './rodada-de-modelagem.mjs';
 export const CAMPOS_DAS_PORTAS = Object.freeze(['portas', 'facesDasPortas']);
 /* o registro das etapas: a mudança nele só vale pela refixação de etapa (regra 4, `refixacaoSoDePorta`) */
 export const REGISTRO_DAS_ETAPAS = 'montagem.etapas.json';
+/* a conferência que `etapas --auditar --gravar` escreve depois da refixação: só impressões e a auditoria, que a guarda das etapas mede de novo */
+export const CONFERENCIA_DA_MONTAGEM = 'montagem.conferencia.json';
 /* os campos da receita que são a entrada da execução, e cujo efeito a impressão do neutro confere */
 export const FORA_DOS_DADOS = Object.freeze(['PASSOS', 'PARAMS']);
 const PECAS = 'procedural/pecas';
@@ -293,7 +295,7 @@ async function umObjeto(raiz, copia, objeto, mudados, cache, pastaGuardada) {
     const de = (pasta) => { try { return impressaoDasFontes(join(pasta, r)).arquivos.map(relativoAo(pasta)); } catch { return [r]; } };
     fontes.set(r, new Set([...de(agora), ...de(antes)]));
   }
-  const semReceita = doObjeto.filter((c) => c !== REGISTRO_DAS_ETAPAS && ![...fontes.values()].some((f) => f.has(c)));
+  const semReceita = doObjeto.filter((c) => c !== REGISTRO_DAS_ETAPAS && c !== CONFERENCIA_DA_MONTAGEM && ![...fontes.values()].some((f) => f.has(c)));
   if (semReceita.length) return nao(`o envio mudou arquivo que não é fonte de receita (${semReceita.join(', ')})`);
   if (doObjeto.includes(REGISTRO_DAS_ETAPAS)) {
     const ler = (pasta) => (existsSync(join(pasta, REGISTRO_DAS_ETAPAS)) ? readFileSync(join(pasta, REGISTRO_DAS_ETAPAS), 'utf8') : null);

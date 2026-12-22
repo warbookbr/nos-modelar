@@ -32,6 +32,9 @@ para cima ou para baixo, e que nenhuma outra instância passa abaixo do plano
 além da tolerância. Instância sem malha reprova como inconclusiva. A altura
 medida está na unidade da montagem, e a tolerância também.
 
+Com `--curso`, o comando abaixo leva também cada junta de `articulacoes.json` pelo
+curso dela, e com `--gravar` escreve o resultado em `montagem.conferencia.json`.
+
 `npm run etapas -- <montagem.json> --auditar` resolve a montagem com as etapas
 que já têm geometria e roda a auditoria de interseções, com a profundidade de
 cada invasão, e a medida de apoio. O relatório traz primeiro os pares

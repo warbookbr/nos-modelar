@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2932 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2943 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -922,12 +922,17 @@
 - `criticar.md` — Criticar: a receita ganha o julgamento de quem não a fez
 - `decidir.md` — Decidir: a pessoa vê e responde
 - `escolher-forma.md` — Escolher a forma: a pessoa decide vendo
+- `exportar.md` — Exportar: o arquivo que a pessoa pediu
+- `fechada.md` — Fechada: não há próximo passo
+- `fora-do-mapa.md` — Fora do mapa: o trabalho não é modelagem de peça
 - `modelar-parte-conduzir.md` — Modelar a parte: a ficha de quem conduz
 - `modelar-parte.md` — Modelar a parte: a ficha do modelador
+- `montar.md` — Montar: a pessoa aceita o objeto montado
 - `referencia-conduzir.md` — Referência: a ficha de quem conduz
 - `referencia-contorno.md` — Referência: a ficha de quem desenha o contorno
 - `referencia-critico.md` — Referência: o roteiro do crítico
 - `referencia-prancha.md` — Referência: a ficha de quem desenha a prancha
+- `situacao-irregular.md` — Situação irregular: os arquivos da peça se contradizem
 
 ## docs/modelar/cerebro/tecnicas/
 
@@ -3425,6 +3430,7 @@
 - `descrever-partes.test.mjs` — descrever-partes.test.mjs — a relação entre partes confirmada corpo a corpo.
 - `descricao-do-gesto.js` — descricao-do-gesto.js — o que a pessoa fez na bancada, dito em palavras geométricas com números.
 - `descricao-do-gesto.test.js` — Uma caixa de 1 m de lado com um anel no meio da altura, numa parte só. O anel existe porque sem ele a caixa tem dois níveis em y, e com dois níveis um arquei…
+- `destino-da-peca.js` — destino-da-peca.js — o arquivo que a pessoa quer da peça, declarado no `PLANO`.
 - `diferenca-de-texto.js` — diferenca-de-texto.js — a diferença entre duas versões de um texto, linha a linha, para o registro de rodada guardar o que foi TENTADO.
 - `diferenca-de-texto.test.js` — diferenca-de-texto.test.js — a diferença por linha que o registro de rodada guarda: vazia sem mudança, toda acréscimo na primeira versão, cortada no teto.
 - `dobras-aceitas.js` — dobras-aceitas.js — a dobra, o vinco e o chanfro que a peça declara de propósito, com o motivo.
@@ -3813,11 +3819,14 @@
 - `alinhamento.mjs` — alinhamento.mjs — grava o aceite da pessoa ao alinhamento, ou a delegação dela, na seção "Aceite" do ALINHAMENTO.md.
 - `decidir-e-absorver.test.mjs` — As ferramentas das fichas de `decidir`, `criticar` e `absorver-ajuste`: a folha lado a lado sai do pacote da receita que a rodada julgou, o ajuste só se dá p…
 - `escolha-de-forma.mjs` — escolha-de-forma.mjs — grava a escolha da pessoa entre as opções de forma, no `.esboco.json` que a deixou em aberto.
+- `exportar-destino.mjs` — exportar-destino.mjs — gera o arquivo que o `destino` do PLANO declara, confere e grava o registro que fecha a etapa `exportar`.
 - `folha-da-decisao.mjs` — folha-da-decisao.mjs — a imagem que a pessoa vê para decidir: a referência ao lado das vistas da peça, numa folha só.
 - `imagens.mjs` — imagens.mjs — as imagens de referência de um objeto, para a regra 2 do lugar e para a ficha do modelador. A regra 4 mora em `referencia.mjs`.
 - `imagens.test.mjs` — As imagens de referência nas regras 2 e 4 do lugar e na ficha do modelador, em objetos simulados numa pasta temporária. --- defeito: aceite gravado com image…
 - `lugar.mjs` — lugar.mjs — em que lugar do mapa do Cérebro a peça está, e a ficha desse lugar.
 - `lugar.test.mjs` — A ferramenta do lugar: cada regra do mapa casa na peça montada para ela e na ordem, os casos de fronteira caem num lugar só, a mesma pasta dá a mesma ficha, …
+- `montar-e-exportar.mjs` — montar-e-exportar.mjs — o que o lugar lê e escreve nas etapas `montar` e `exportar` e nas bordas.
+- `montar-e-exportar.test.mjs` — As etapas `montar`, `exportar` e `fechada` e as duas bordas: cada ponto casa na pasta montada para ele, a rodada nova não herda o aceite de antes, o destino …
 - `referencia.mjs` — referencia.mjs — em que ponto a imagem de referência está, para a regra 4 do lugar e para as fichas da etapa `referencia`.
 - `referencia.test.mjs` — As etapas `referencia` e `escolher-forma`, em objetos simulados numa pasta temporária: o ponto da imagem, a ficha de cada papel e a escolha. --- defeito: eta…
 - `tecnicas.mjs` — tecnicas.mjs — a folha de cada técnica e o que a ficha de `modelar-parte` junta no fim.
@@ -4895,6 +4904,8 @@
 - `folha-comparativa.mjs` — folha-comparativa.mjs — a fonte e a receita lado a lado, nas MESMAS câmeras e na MESMA escala, e a vista de diferença que marca onde a receita sobra ou falta.
 - `folha-comparativa.test.mjs` — Testes de folha-comparativa.mjs: as câmeras são as de modelo-de-referencia, a receita igual à fonte não deixa sobra nem falta, e a cabine mais estreita ou o …
 - `fonte-sintetica.mjs` — fonte-sintetica.mjs — monta, no Node e sem navegador, um `partes.json` no formato de `modelo-de-referencia.mjs` a partir dos triângulos de uma receita.
+- `fontes-do-aceite.mjs` — fontes-do-aceite.mjs — de que arquivos saiu o que a pessoa aceitou numa montagem, e a conferência gravada do conjunto.
+- `fontes-do-aceite.test.mjs` — As fontes do aceite e a conferência gravada da montagem: o aceite sem fontes segue valendo, a receita ou a vizinha que muda se vê sem medir, a conferência pe…
 - `forma-da-peca-no-veredito.test.mjs` — forma-da-peca-no-veredito.test.mjs — o veredito da peça confere a forma contra a referência, depois do que já roda. Sobre o suporte de `tools/fixtures/refina…
 - `forma-do-esboco.mjs` — forma-do-esboco.mjs — a forma de uma receita contra a forma do esboço que ela refina, sem mudar a receita.
 - `forma-do-esboco.test.mjs` — forma-do-esboco.test.mjs — a forma da receita contra a forma do esboço, de ponta a ponta: as formas resolvidas guardadas (o `.formas.json` que o módulo antig…

@@ -51,3 +51,24 @@ No `montagem.json`, com medidas em milímetro e poses em metro:
 - A peça que nasce no lugar: `{ "id": "trinco", "alvo": { "tipo": "peca", "ref": "caixa/trinco" }, "pose": { "rotacao": [[1,0,0],[0,1,0],[0,0,1]], "deslocamento": [0,0,0] } }`. A instância com posição não leva `pose`.
 
 A porta de `anel` troca `raio` por `raioInterno` e `raioExterno`, com `papel` `'recebe'` ou `'ocupa'`.
+
+## O curso das juntas que se movem
+
+Cada linha da tabela de juntas que se move tem uma entrada em `articulacoes.json`, ao lado do `montagem.json`, com o nome da junta em `id`, em minúsculas e sem acento:
+
+```json
+{ "articulacoes": [{
+  "id": "dobradica", "tipo": "revolucao",
+  "fixo": { "caminho": ["corpo"], "porta": "dobradica" }, "movel": { "caminho": ["tampa"], "porta": "dobradica" },
+  "unidade": "graus", "curso": { "minimo": 0, "maximo": 100 }, "passos": 50, "folga": { "valor": 0.05, "unidade": "mm" }
+}] }
+```
+
+- `caminho` é a instância na montagem, e o eixo sai da porta da peça que fica. O zero é a pose da montagem, e o sentido positivo é o da mão direita em volta desse eixo: se a tampa gira para dentro da caixa, troque o sinal do curso.
+- A junta que desliza usa `"tipo": "prismatica"`, com `unidade` `mm` ou `m`.
+- `passos` divide o curso; a colisão que cabe inteira entre dois passos não é vista. Um passo de 2 graus serve à maioria.
+- `folga` é quanto uma peça pode entrar na outra sem reprovar, e fica perto de zero. Não é a folga da tabela, que já está no raio do furo.
+- `"acompanham": [["garra"]]` lista as outras instâncias que vão junto com a que se move.
+- `"permitidos": [{ "movel": ["tampa"], "fixo": ["corpo"], "motivo": "a tampa encosta no batente no fim do curso" }]` aceita o contato pretendido.
+
+A junta que não se move leva `fixa` na coluna do curso da tabela, e não entra aqui.
