@@ -84,6 +84,8 @@ Fatia 4, 2026-12-22: todos os lugares do mapa têm ficha, cada uma percorrida po
 
 Aceite da fatia 4 e autorização da fatia 5, por: brigsd, 2026-12-22, nas palavras da pessoa: "sim, aprovo e pode trocar a entrada antiga pelo mapa".
 
+Fatia 5, 2026-12-22: `npm run lugar` é a única entrada, e o `comecar` e os treze roteiros saíram, com o conteúdo comparado e levado às fichas. Mudar pelo plano, corrigir defeito, documentar e pesquisar ganharam ficha em `docs/modelar/cerebro/trabalhos/`. Quem não fez a troca a percorreu como sessão nova e corrigiu o que achou. O item 2 do gate se confirmou também entre a sessão que conduz e um agente despachado, com a mesma ficha nas três peças. Esperam a pessoa: a leitura das fichas de `trabalhos/` (item 5) e o item 3, porque treze ferramentas avisam em vez de recusar, com o motivo em [o que grava](../cerebro/o-que-grava.md).
+
 ## Fechamento
 
 Preencher ao concluir ou cancelar.
