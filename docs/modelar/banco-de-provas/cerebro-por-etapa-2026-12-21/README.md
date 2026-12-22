@@ -1,6 +1,6 @@
 # Cérebro por etapa e técnica — as reflexões dos nós
 
-Provas do plano [Cérebro por etapa e técnica](../../planos/2026-12-21-cerebro-por-etapa-e-tecnica.md). Cada nó do mapa passa por uma reflexão crítica feita por quem não o escreveu, que o percorre em peças reais e diz onde ele não é prático; aqui fica o que foi achado e o que se fez.
+Provas do plano [Cérebro por etapa e técnica](../../decisoes/PLANOS-ENCERRADOS.md). Cada nó do mapa passa por uma reflexão crítica feita por quem não o escreveu, que o percorre em peças reais e diz onde ele não é prático; aqui fica o que foi achado e o que se fez.
 
 ## Decisão Agent-First
 

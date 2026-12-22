@@ -5,7 +5,6 @@
 **Planos ativos:**
 
 1. [Exportar a receita para o nos, com a lista de pendências para a IA](2026-12-21-exportar-receita-para-o-nos.md). Território: o módulo e a ferramenta do exportador de receita, a cópia assinada do contrato do `nos` e o banco de provas; a pasta do carro de base só na fatia 5, depois de o plano 2 fechar.
-2. [Cérebro por etapa e técnica: a ficha do lugar entregue à IA](2026-12-21-cerebro-por-etapa-e-tecnica.md). Território: a pasta do mapa, das fichas e das folhas de técnica, a das ferramentas do Cérebro e o banco de provas; as ferramentas que devolvem a ficha seguinte entram na fatia 4.
 
 A lista está em ordem de prioridade. A ordem desempata quando dois planos precisam do mesmo arquivo: o de menor prioridade espera ou pede à pessoa que mude o território.
 
