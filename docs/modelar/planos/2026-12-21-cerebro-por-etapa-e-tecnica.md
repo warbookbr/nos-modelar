@@ -82,6 +82,8 @@ Fatia 3, segunda metade, 2026-12-22: as outras oito folhas, percorridas por agen
 
 Fatia 4, 2026-12-22: todos os lugares do mapa têm ficha, cada uma percorrida por quem não a escreveu, e um objeto simulado de duas peças andou do nome novo até `fechada` só pelas fichas. Um crítico de verdade, só com o pedido, apontou o defeito plantado e respeitou a diferença combinada. A redação das regras do mapa que mudaram e as fichas esperam o aceite da pessoa. A fatia 5 vem depois dele.
 
+Aceite da fatia 4 e autorização da fatia 5, por: brigsd, 2026-12-22, nas palavras da pessoa: "sim, aprovo e pode trocar a entrada antiga pelo mapa".
+
 ## Fechamento
 
 Preencher ao concluir ou cancelar.
