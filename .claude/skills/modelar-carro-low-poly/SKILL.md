@@ -15,12 +15,12 @@ abertura: descricao
 
 A família `carro-lowpoly` faz sedã, hatch de quatro portas e perua de duas portas. Pedido de picape, SUV, van ou conversível para aqui: diga à pessoa que falta a forma no gerador, recomende um plano para acrescentá-la e espere a resposta. Não aproxime com um sedã nem faça à mão.
 
-As faixas estão em `procedural/familias/carro-lowpoly/familia.json`. Fora delas, pare também.
+As faixas estão em `procedural/familias/carro-lowpoly/familia.json`. Fora delas, pare.
 
 ## Passos
 
 1. Siga `npm run lugar -- <peça> --nova`. A prancha e a receita à mão saem do roteiro; o alinhamento, o `PLANO`, a medida e a crítica ficam.
-2. Escreva a receita pelo modelo de `procedural/pecas/carro-lowpoly-base/receita.js`: a chamada da família, os materiais, os bolsões, os contatos e as ilhas. As três medidas do pedido entram direto na `TABELA`. O sedã vai sem `perfil`; o hatch e a perua, com `perfil: 'hatch'` ou `'perua'`, que traz as proporções aprovadas. Reescreva os textos; as variantes e a parte `frestas` ficam de fora. As escolhas de visual são o padrão da família e só entram quando o pedido as muda.
+2. Escreva a receita pelo modelo de `procedural/pecas/carro-lowpoly-base/receita.js`: a chamada da família, os materiais, os bolsões, os contatos e as ilhas. As três medidas do pedido entram direto na `TABELA`. O sedã vai sem `perfil`; o hatch e a perua, com `perfil: 'hatch'` ou `'perua'`, que traz as proporções aprovadas. Reescreva os textos, sem as variantes nem a parte `frestas`. As escolhas de visual são o padrão da família e só entram quando o pedido as muda.
 3. Acerte as proporções pela seção abaixo.
 4. Meça com `npm run descrever` e com a guarda do acervo da peça, e olhe a lateral e as isométricas da frente e de trás por `npm run bancada`, com `--enquadrar`.
 5. Gere o pacote com `npm run vistas:critica` e passe por uma rodada do `critico-visual`, com o texto do pedido na chamada, corrija e meça de novo. Segunda rodada, só com defeito estrutural.
@@ -31,6 +31,6 @@ As faixas estão em `procedural/familias/carro-lowpoly/familia.json`. Fora delas
 - A linha da frente da porta fica atrás do arco dianteiro, e no hatch e na perua o vidro de trás acaba logo antes da face de trás. O gerador recusa quando não fica e diz o valor que serve.
 - A cabine não vai para a frente: com o capô curto demais e o vidro traseiro muito deitado, o carro parece deformado.
 - A cabine não é espelhada: a coluna de trás é bem mais grossa que a da frente (no sedã do exemplo, 376 mm no pé), o que sai de `fimDaEstufa`, `comprimentoDoTeto` e do para-brisa, e as janelas da frente e de trás têm desenhos diferentes. O crítico pode apontá-la; a pessoa a preferiu.
-- No hatch e na perua, só mude as proporções do perfil se o pedido ou uma recusa mandar; no carro mais longo, aumente `comprimentoDoTeto` até o vidro de trás ficar perto da inclinação do perfil. No sedã com altura acima de 0,4 do comprimento, baixe a cintura e levante o para-brisa aos poucos (`inclinacaoDoParaBrisa` se mede da vertical).
+- No hatch e na perua, só mude as proporções do perfil se o pedido ou uma recusa mandar; no carro mais longo, aumente `comprimentoDoTeto` até o vidro de trás voltar à inclinação dele. No sedã com altura acima de 0,4 do comprimento, baixe a cintura e levante o para-brisa aos poucos (`inclinacaoDoParaBrisa` se mede da vertical).
 
 O sedã aprovado, com a tabela, está no [banco de provas](../../../docs/modelar/banco-de-provas/carro-lowpoly-caminhos-2026-12-18/TENTATIVAS.md).
