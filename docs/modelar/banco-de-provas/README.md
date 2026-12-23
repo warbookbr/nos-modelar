@@ -79,6 +79,7 @@ Evidência não governa trabalho novo. Cada linha do índice é o documento de e
   - [Furgão realista: atritos](furgao-realista-2026-10-30/ATRITOS.md) — `furgao-realista-2026-10-30`
 - [Gaiola rala na origem: a medida da fatia 1](gaiola-rala-2026-11-30/README.md) — `gaiola-rala-2026-11-30`
   - [Censo da gaiola da chapa do furgão](gaiola-rala-2026-11-30/censo.md) — `gaiola-rala-2026-11-30`
+- [Tentativas: o hatch no gerador de carro low poly](hatch-lowpoly-2026-12-23/TENTATIVAS.md) — `hatch-lowpoly-2026-12-23`
 - [Fonte do objeto-prova da importação de código](importar-objeto-2026-10-15/FONTE.md) — `importar-objeto-2026-10-15`
 - [Instruções curtas: a medida de partida](instrucoes-curtas-2026-12-04/README.md) — `instrucoes-curtas-2026-12-04`
   - [Prova das skills `alinhar-modelagem` e `laco-de-modelagem`: a preparação](instrucoes-curtas-2026-12-04/ENSAIO-ALINHAR-E-LACO.md) — `instrucoes-curtas-2026-12-04`

@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2966 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2968 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -624,6 +624,10 @@
 - `reguas.mjs` — reguas.mjs (fatia 6) — as réguas de vinco, ondulação e dobra e a vista de curvatura do furgão, com e sem a opção `juntar: true`, na peça real.
 - `resumo.mjs` — resumo.mjs (fatia 6) — a folha-resumo: uma linha por folha de `folhas/` (carroceria de três quartos, furgão inteiro, para-choque dianteiro, saias presas), em…
 
+## docs/modelar/banco-de-provas/hatch-lowpoly-2026-12-23/
+
+- `TENTATIVAS.md` — Tentativas: o hatch no gerador de carro low poly
+
 ## docs/modelar/banco-de-provas/importar-objeto-2026-10-15/
 
 - `FONTE.md` — Fonte do objeto-prova da importação de código
@@ -1048,6 +1052,7 @@
 ## docs/modelar/planos/
 
 - `2026-12-21-exportar-receita-para-o-nos.md` — Exportar a receita para o nos, com a lista de pendências para a IA
+- `2026-12-23-hatch-no-gerador-de-carro.md` — O gerador de carro low poly faz hatch
 - `BACKLOG.md` — Backlog aberto
 - `MODELO.md` — [ID] — resultado curto
 - `README.md` — Planos do Modelar
