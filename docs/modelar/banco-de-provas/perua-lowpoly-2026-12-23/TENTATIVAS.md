@@ -26,3 +26,7 @@ A pessoa redesenhou a janela de trás por cima do desenho do modelo ([desenho de
 ## O aceite
 
 Sobre as imagens [de lado](direita-com-linha-da-porta.png), [da frente](isometrica.png) e [de trás](isometrica-traseira.png): "sim, aprovo a forma da perua e pode enviar" (por: brigsd, 2026-12-23).
+
+## O corte no meio
+
+Sobre a vista lateral da perua de ensaio de 4.900 mm, a pessoa marcou uma faixa vertical no meio da porta da frente e pediu: "da pra encurtar um pouco mais o carro, nessa região ai e mais ou menos nesse tamanho" (por: brigsd, 2026-12-23). A faixa mede cerca de 130 mm. O corte foi [desenhado nas duas](esbocos-corte-no-meio.png), a aprovada de 4.200 e a de ensaio, para ela dizer em qual vale.
