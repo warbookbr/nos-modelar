@@ -719,6 +719,16 @@ export function esqueletoDaFamilia(parametros) {
   const tanChanfro = (g) => Math.tan((g * Math.PI) / 180);
   const faceF = A.meiaLargura - (p.afunilamentoDaFrente * p.largura) / 2;
   const faceT = coordenada(A, traseira.planta.face);
+  /* com o canto `reto` e luz na ponta, o chanfro da planta acaba, no comprimento, antes da face da luz ou nela: no balanço curto ele
+     passava dela e cortava a lataria acima do para-choque numa face vertical estreita, com a luz em canto vivo por fora (2026-12-23).
+     O ângulo fica, e a face da ponta alarga. As luzes seguem lendo `faceF`, e só o canto muda */
+  const cantoReto = (p.cantos ?? ESCOLHAS.cantos[0]) === 'reto';
+  const faceDaPlanta = (face, escolha, graus, ateALuz) => {
+    if (!cantoReto || !LUZES[escolha][p[escolha] ?? ESCOLHAS[escolha][0]]) return face;
+    return (A.meiaLargura - face) / tanChanfro(graus) > ateALuz ? A.meiaLargura - ateALuz * tanChanfro(graus) : face;
+  };
+  const faceFDaPlanta = faceDaPlanta(faceF, 'farois', FRENTE.planta.chanfroGraus, A.zFrente - nomeados(FRENTE, linhaFrente).nariz[0]);
+  const faceTDaPlanta = faceDaPlanta(faceT, 'lanternas', traseira.planta.chanfroGraus, nomeados(formaDaTraseira, linhaTraseira).altoDaFaceTraseira[0] - A.zTras);
   return {
     p,
     A,
@@ -783,10 +793,10 @@ export function esqueletoDaFamilia(parametros) {
     chanfroNoCapo: chanfroNoCapo(p.ombroNaFrente ?? ESCOLHAS.ombroNaFrente[0], { corpo, A, capo: [[A.zBasePB, A.yBasePB], ...linhaFrente.slice(FRENTE.linha.findIndex((q) => q.nome === 'nariz')).reverse()] }),
     calota: { raio: CALOTA.raio * A.R, lados: CALOTA.lados },
     /* na planta, a meia largura das faces da frente e de trás e o z dos cantos dos chanfros no flanco */
-    faceF,
-    faceT,
-    zCantoD: A.zFrente - (A.meiaLargura - faceF) / tanChanfro(FRENTE.planta.chanfroGraus),
-    zCantoT: A.zTras + (A.meiaLargura - faceT) / tanChanfro(traseira.planta.chanfroGraus),
+    faceF: faceFDaPlanta,
+    faceT: faceTDaPlanta,
+    zCantoD: A.zFrente - (A.meiaLargura - faceFDaPlanta) / tanChanfro(FRENTE.planta.chanfroGraus),
+    zCantoT: A.zTras + (A.meiaLargura - faceTDaPlanta) / tanChanfro(traseira.planta.chanfroGraus),
     /* a planta da estufa na cintura (do pé do para-brisa ao pé do vidro traseiro): a meia largura mais larga da seção da estufa, que
        é o pé dela (o último ponto do corpo de baixo) e, com a estufa pouco afunilada, a borda lateral do teto; assim a planta nunca
        apara a seção. Era uma fração própria, colhida da folha de cima (760), 15 mm dentro do pé da seção (775), e a interseção

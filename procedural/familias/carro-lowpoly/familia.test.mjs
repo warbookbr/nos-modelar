@@ -92,7 +92,7 @@ describe('a família carro-lowpoly no registro', () => {
 });
 
 /* Para cada restrição que uma chamada alcança, um pedido que a viola: a recusa diz o valor que serve de cada parâmetro que ela
-   nomeia, e o carro com esse valor passa por ela. Quatro não são alcançáveis dentro das faixas, e duas só onde outra já recusa (a do teto plano, com o teto plano), e o teste prova isso nos cantos das
+   nomeia, e o carro com esse valor passa por ela. Quatro não são alcançáveis dentro das faixas, e uma só onde outra já recusa, e o teste prova isso nos cantos das
    faixas dos parâmetros que elas citam (as contas são lineares em cada parâmetro, e o extremo de cada uma fica num canto). */
 describe('a recusa de cada restrição diz o valor que serve', () => {
   const VIOLACOES = {
@@ -104,20 +104,21 @@ describe('a recusa de cada restrição diz o valor que serve', () => {
     'canto-do-teto-nao-come-o-chanfro': { perfil: 'grande', picoDoTeto: 5 },
     'canto-dianteiro-do-teto-mais-raso-que-o-para-brisa': { comprimentoDoTeto: 0.17, faceCentralDoTeto: 0.8, inclinacaoDoParaBrisa: 65, picoDoTeto: 60 },
     'canto-traseiro-do-teto-mais-raso-que-o-vidro-traseiro': { perfil: 'baixo', comprimentoDoTeto: 0.17, faceCentralDoTeto: 0.78, inclinacaoDoParaBrisa: 25.06, picoDoTeto: 43.58 },
-    'vidro-traseiro-antes-da-cauda': { fimDaEstufa: -0.3 },
+    'vidro-traseiro-antes-da-cauda': { fimDaEstufa: -0.23, entreEixos: 0.6, balancoDianteiro: 0.26 },
+    'estufa-antes-da-cauda': { portaMalas: 'tampa-no-pe', fimDaEstufa: -0.23 },
     'janela-traseira-entre-as-colunas': { perfil: 'alto', comprimentoDoTeto: 0.15 },
     /* o fim da estufa do esboço 1, que deixava a aba, e o pé do para-brisa do carro de base levado para a frente */
     'hatch-estufa-antes-da-face-de-tras': { perfil: 'hatch', fimDaEstufa: -0.21 },
-    'hatch-porta-da-frente-atras-do-arco': { perfil: 'hatch', fresta: 'vinco', baseDoParaBrisa: 0.08, inclinacaoDoParaBrisa: 58 },
+    'hatch-vidro-perto-da-face-de-tras': { perfilDaTraseira: 'hatch' },
+    'porta-da-frente-atras-do-arco': { fresta: 'vinco', baseDoParaBrisa: 0.09 },
+    /* só num canto das faixas: o teto curto e o vidro traseiro deitado num carro curto e baixo */
+    'teto-plano-de-ao-menos-150': { teto: 'plano', altura: 1100, alturaDaCintura: 0.72, balancoDianteiro: 0.26, baseDoParaBrisa: 0.09, comprimento: 2720, comprimentoDoTeto: 0.15, entreEixos: 0.5, fimDaEstufa: -0.23, inclinacaoDoParaBrisa: 65, picoDoTeto: 60 },
     'para-brisa-dentro-da-estufa': { afunilamentoDaEstufa: 69 },
   };
   /* sozinhas: nenhum canto das faixas as viola; dominada: onde ela é violada, outra restrição, de id anterior, já recusou */
   const SOZINHAS_INALCANCAVEIS = ['para-brisa-atras-do-nariz', 'pneu-dentro-da-lataria', 'soleira-abaixo-do-arco', 'teto-de-ao-menos-150'];
-  /* o teto plano curto demais só aparece com o vidro traseiro deitado, onde a janela traseira já saiu das colunas ou o pé do vidro
-     passou da cauda */
   const DOMINADAS = {
     'arcos-nao-se-tocam': ['arco-dianteiro-longe-da-frente', 'arco-traseiro-longe-da-traseira'],
-    'teto-plano-de-ao-menos-150': ['janela-traseira-entre-as-colunas', 'vidro-traseiro-antes-da-cauda'],
   };
   const escolhas = Object.fromEntries(Object.entries(CONTRATO_LIDO.parametros).filter(([, p]) => p.tipo === 'escolha').map(([n, p]) => [n, p.opcoes]));
   const base = parametrosDeAntes({});
@@ -173,8 +174,8 @@ describe('a recusa de cada restrição diz o valor que serve', () => {
 /* Revisão adversarial (2026-12-19). Os três casos descrevem o que se espera e FALHAM no código de 161066dc3 e 8a063e1b1. */
 describe('a família carro-lowpoly sob ataque (revisão adversarial)', () => {
   it('o valor que a recusa diz que serve é aceito pela chamada, e não cai em outra restrição', () => {
-    /* 2413,21, o pedido da revisão, saiu da faixa quando o mínimo do comprimento subiu a 2490; 2500 viola a mesma restrição */
-    const pedido = { perfil: 'compacto', comprimento: 2500 };
+    /* 2413,21, o pedido da revisão, saiu da faixa quando o mínimo do comprimento subiu a 2490, e 2500, quando subiu a 2720; 2720 viola a mesma restrição */
+    const pedido = { perfil: 'compacto', comprimento: 2720 };
     let erro;
     try { parametrosDeAntes(pedido); } catch (e) { erro = e; }
     expect(erro).toBeInstanceOf(ErroChamadaDeFamilia);

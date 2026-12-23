@@ -8,7 +8,7 @@
  * ---
  * defeito: o padrão que deixa de ser o carro de antes, o corte que sobe além ou para aquém do alto da opção, o canto reto com corte ou
  *   o chanfro sem ele, a luz do reto que não chega à meia largura, a opção que abre a carroceria, põe peça nela, deixa degrau, sobe as
- *   faces finas ou passa de 1.700 triângulos, e a folha que não desenha a opção
+ *   faces finas ou passa de 1.700 triângulos, a face vertical oblíqua no canto reto com luz, e a folha que não desenha a opção
  * escopo: [procedural/familias/carro-lowpoly/contornos.js, procedural/familias/carro-lowpoly/detalhes.js, procedural/familias/carro-lowpoly/familia.json, procedural/pecas/carro-lowpoly-base/referencias/esqueleto.mjs, procedural/pecas/carro-lowpoly-base/referencias/detalhes.mjs, procedural/pecas/carro-lowpoly-base/referencias/frontal.prancha.mjs, procedural/pecas/carro-lowpoly-base/referencias/traseira.prancha.mjs, procedural/pecas/carro-lowpoly-base/referencias/superior.prancha.mjs, procedural/pecas/carro-lowpoly-base/referencias/lateral.prancha.mjs, procedural/pecas/carro-lowpoly-base/referencias/conferencia-do-solido.mjs]
  * camada: lento
  * teto: 40
@@ -124,6 +124,36 @@ describe('os cantos da lataria acima do para-choque do carro low poly', () => {
     const s = carroLowpoly({ ...DA_PECA, cantos: 'chanfro-ate-o-ombro' });
     expect(Math.round(altoDoCorte(s, 'frente'))).toBe(800);
     expect(Math.round(altoDoCorte(carroLowpoly({ ...DA_PECA, cantos: 'chanfro-nas-luzes' }), 'frente'))).toBe(765);
+  });
+
+  it('no reto com luz, a lataria do canto fecha em ângulo reto do para-choque ao ombro, em cada perfil e nos extremos do comprimento, do balanço e da largura', () => {
+    /* as faces verticais da carroceria entre o alto do para-choque de cada ponta e a linha do ombro, com a normal de 5 a 85 graus do eixo */
+    const obliquas = (s) => {
+      const { corpo, A, paraChoques } = s.esqueleto;
+      const yDoOmbro = Math.max(...corpo.filter(([x]) => Math.abs(x - A.meiaLargura) < 1e-6).map(([, y]) => y));
+      return s.carroceria.triangulos.filter((t) => {
+        const [a, b, c] = t.map((k) => s.carroceria.vertices[k]);
+        const n = cruz(sub(a, b), sub(a, c));
+        const angulo = (Math.atan2(Math.abs(n[0]), Math.abs(n[2])) * 180) / Math.PI;
+        const pc = a[2] > 0 ? paraChoques.dianteiro : paraChoques.traseiro;
+        const ys = [a[1], b[1], c[1]];
+        return Math.abs(n[1]) < 0.01 * Math.hypot(...n) && angulo > 5 && angulo < 85 && Math.max(...ys) > pc.yAte + 0.5 && Math.min(...ys) < yDoOmbro - 0.5;
+      }).length;
+    };
+    let construidos = 0;
+    for (const perfil of PERFIS) {
+      const extremos = ['comprimento', 'balancoDianteiro', 'largura'].flatMap((nome) => ['minimo', 'maximo'].map((e) => ({ [nome]: CONTRATO_LIDO.parametros[nome][e] })));
+      for (const troca of [{}, ...extremos]) {
+        let s;
+        try { s = carroLowpoly({ perfil, ...troca }); } catch (e) { expect(e.restricao, `${perfil} ${JSON.stringify(troca)}`).toBeTruthy(); continue; }
+        construidos += 1;
+        expect(obliquas(s), `${perfil} ${JSON.stringify(troca)}`).toBe(0);
+        expect(s.carroceria.fechado, `${perfil} ${JSON.stringify(troca)}`).toBe(true);
+      }
+    }
+    expect(construidos).toBeGreaterThan(25);
+    /* o defeito: sem luz o chanfro da planta segue como era, e no hatch ele corta a lataria do canto */
+    expect(obliquas(carroLowpoly({ perfil: 'hatch', farois: 'nenhum', lanternas: 'nenhuma' }))).toBeGreaterThan(0);
   });
 
   it('cada opção, na peça e nos cinco perfis, passa nas guardas da família e da peça, sem subir as faces finas', () => {

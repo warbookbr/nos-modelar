@@ -151,7 +151,7 @@ describe('os vidros do carro low poly', () => {
      entre-eixos curto, o teto longo no perfil alto, o para-brisa deitado ou recuado, a janela traseira segue na face e com a
      moldura; o canto de cima da borda de trás, que passa para trás do de baixo, sai do vão convexo */
   it('com a estufa curta, longa, deitada ou recuada, cada janela segue dentro da face e com a moldura no vão', () => {
-    for (const pedido of [{ entreEixos: 0.5 }, { perfil: 'alto', comprimentoDoTeto: 0.44 }, { inclinacaoDoParaBrisa: 15 }, { baseDoParaBrisa: -0.15 }, { perfil: 'grande', fimDaEstufa: -0.3 }]) {
+    for (const pedido of [{ entreEixos: 0.5 }, { perfil: 'alto', comprimentoDoTeto: 0.44 }, { inclinacaoDoParaBrisa: 15 }, { baseDoParaBrisa: 0.09 }, { perfil: 'grande', fimDaEstufa: -0.23 }]) {
       const sp = carroDeAntes(pedido);
       const rp = conferenciaDosVidros(sp);
       const ladoDaEstufa = Object.values(sp.vistas.estufa.lado.trechos).flatMap((pts) => pts.slice(0, -1));

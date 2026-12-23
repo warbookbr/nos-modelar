@@ -8,7 +8,7 @@
       "tipo": "numero",
       "unidade": "mm",
       "padrao": 4120,
-      "minimo": 2490,
+      "minimo": 2720,
       "maximo": 5600,
       "medio": 4120
     },
@@ -144,7 +144,7 @@
       "tipo": "numero",
       "unidade": "razao",
       "padrao": 0.138,
-      "minimo": -0.15,
+      "minimo": 0.09,
       "maximo": 0.35,
       "medio": 0.138
     },
@@ -184,7 +184,7 @@
       "tipo": "numero",
       "unidade": "razao",
       "padrao": -0.031,
-      "minimo": -0.3,
+      "minimo": -0.23,
       "maximo": 0.21,
       "medio": -0.031
     },
@@ -466,6 +466,23 @@
       ]
     },
     {
+      "id": "estufa-antes-da-cauda",
+      "quando": {
+        "perfilDaTraseira": [
+          "tres-volumes"
+        ],
+        "portaMalas": [
+          "tampa-no-pe"
+        ]
+      },
+      "expressao": "fimDaEstufa * entreEixos * comprimento - (0.166667 * (altura - picoDoTeto - alturaDaCintura * altura) + 0.007299 * (alturaDaCintura * altura - alturaDaSoleira * diametroPneu * altura / 2)) * (comprimento * entreEixos * (1 - baseDoParaBrisa - fimDaEstufa) - 0.958333 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) - comprimentoDoTeto * comprimento) / (0.833333 * (altura - picoDoTeto - alturaDaCintura * altura)) + 0.876471 * (1 - entreEixos - balancoDianteiro) * comprimento >= 0",
+      "motivo": "no três volumes com a tampa no pé da estufa, o pé do vidro traseiro passa da cauda, e a estufa deixa uma aba no ar; leve o fim da estufa para a frente ou alongue o teto, ou use perfilDaTraseira 'hatch'",
+      "ajustar": [
+        "fimDaEstufa",
+        "comprimentoDoTeto"
+      ]
+    },
+    {
       "id": "hatch-estufa-antes-da-face-de-tras",
       "quando": {
         "perfilDaTraseira": [
@@ -481,18 +498,28 @@
       ]
     },
     {
-      "id": "hatch-porta-da-frente-atras-do-arco",
+      "id": "hatch-vidro-perto-da-face-de-tras",
       "quando": {
         "perfilDaTraseira": [
           "hatch"
-        ],
+        ]
+      },
+      "expressao": "fimDaEstufa * entreEixos * comprimento - (0.166667 * (altura - picoDoTeto - alturaDaCintura * altura) + 0.007299 * (alturaDaCintura * altura - alturaDaSoleira * diametroPneu * altura / 2)) * (comprimento * entreEixos * (1 - baseDoParaBrisa - fimDaEstufa) - 0.958333 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) - comprimentoDoTeto * comprimento) / (0.833333 * (altura - picoDoTeto - alturaDaCintura * altura)) + 0.924706 * (1 - entreEixos - balancoDianteiro) * comprimento <= 150",
+      "motivo": "no hatch, o pé do vidro traseiro fica a mais de 150 mm da face de trás, e a lataria entre os dois vira uma tampa de porta-malas; leve o fim da estufa para trás ou use o perfil 'hatch', que já traz as proporções",
+      "ajustar": [
+        "fimDaEstufa"
+      ]
+    },
+    {
+      "id": "porta-da-frente-atras-do-arco",
+      "quando": {
         "fresta": [
           "vinco",
           "linha"
         ]
       },
       "expressao": "min(comprimento * entreEixos * baseDoParaBrisa + 0.061798 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) + 0.034039 * comprimento * entreEixos * (1 - baseDoParaBrisa - fimDaEstufa), comprimento * entreEixos * (baseDoParaBrisa + 0.489074 * (1 - baseDoParaBrisa - fimDaEstufa)) - 3 * molduraDaJanela) - diametroPneu * altura / 2 * (1 + folgaDoArco) >= 20",
-      "motivo": "no hatch, a linha da frente da porta dianteira fica a menos de 20 mm do arco da roda ou o cruza; leve o pé do para-brisa para trás, diminua o pneu ou a folga do arco, ou alongue o carro",
+      "motivo": "a linha da frente da porta dianteira fica a menos de 20 mm do arco da roda ou o cruza; leve o pé do para-brisa para trás, diminua o pneu ou a folga do arco, ou alongue o carro",
       "ajustar": [
         "baseDoParaBrisa",
         "diametroPneu",

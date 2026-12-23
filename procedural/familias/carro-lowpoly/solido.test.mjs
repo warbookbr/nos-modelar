@@ -76,7 +76,8 @@ describe('contrato da família carro-lowpoly', () => {
     for (const [nome, p] of Object.entries(CONTRATO_LIDO.parametros)) {
       for (const valor of p.tipo === 'escolha' ? p.opcoes : [p.minimo, p.maximo]) {
         let s;
-        try { s = carroDeAntes({ [nome]: valor }); } catch (erro) {
+        /* o hatch parte do perfil dele: sobre o carro de base, a restrição do vidro longe da face de trás o recusa */
+        try { s = carroDeAntes({ ...(valor === 'hatch' ? { perfil: 'hatch' } : {}), [nome]: valor }); } catch (erro) {
           expect(erro, `${nome}=${valor}`).toBeInstanceOf(ErroChamadaDeFamilia);
           expect(CONTRATO_LIDO.restricoes.map((r) => r.id), `${nome}=${valor}`).toContain(erro.restricao);
           recusas.push(`${nome}=${valor}`);

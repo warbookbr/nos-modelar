@@ -1,6 +1,7 @@
 /* O hatch (`perfilDaTraseira: 'hatch'`), a traseira em pé que a pessoa escolheu: a malha fechada e dentro do orçamento, a estufa que não
    passa da face de trás da lataria (a aba que ela apontou no esboço), as medidas do perfil, as luzes e o para-choque de trás no lugar, os
-   extremos de faixa a partir do perfil e as duas recusas, da estufa e da porta da frente, com a conta conferida contra o esqueleto.
+   extremos de faixa a partir do perfil e as recusas da estufa além da traseira, do vidro longe da face de trás e da porta da frente sobre o
+   arco, no hatch e no três volumes, com a conta conferida contra o esqueleto.
  * ---
  * defeito: aba da estufa além da face de trás, hatch com malha aberta ou acima de 2.000 triângulos, tampa de porta-malas no hatch,
  *   lanterna ou para-choque fora da lataria, extremo de faixa que quebra o hatch sem recusa, e conta de restrição que se afasta da
@@ -65,27 +66,51 @@ describe('o hatch da família carro-lowpoly', () => {
       expect(s.carroceria.fechado, rotulo).toBe(true);
       expect(abaDaEstufa(s), rotulo).toEqual([]);
     }
-    expect(construidos).toBeGreaterThan(60);
+    expect(construidos).toBeGreaterThan(55);
   });
 
-  it('a conta de cada recusa é a distância do esqueleto, e o valor dito constrói o carro', () => {
-    const folgaDaEstufa = (E) => E.baseTampa[0] - E.deTras.altoDaFaceTraseira[0];
-    const folgaDaPorta = (E) => E.A.zD - E.portas.dianteira[0][0] - E.A.raioDoArco;
-    for (const [id, folga, nome, pedido] of [
-      ['hatch-estufa-antes-da-face-de-tras', folgaDaEstufa, 'fimDaEstufa', { fimDaEstufa: -0.21 }],
-      ['hatch-estufa-antes-da-face-de-tras', folgaDaEstufa, 'fimDaEstufa', { altura: 1100 }],
-      ['hatch-porta-da-frente-atras-do-arco', folgaDaPorta, 'baseDoParaBrisa', { baseDoParaBrisa: 0.08, inclinacaoDoParaBrisa: 58 }],
+  it('a conta de cada recusa é a distância do esqueleto, no hatch e no três volumes, e o valor dito constrói o carro', () => {
+    const daFace = (E) => E.baseTampa[0] - E.deTras.altoDaFaceTraseira[0];
+    const daCauda = (E) => E.baseTampa[0] - E.deTras.cauda[0];
+    const daPorta = (E) => E.A.zD - E.portas.dianteira[0][0] - E.A.raioDoArco;
+    const seda = { perfilDaTraseira: 'tres-volumes' };
+    for (const [id, folga, limite, nome, pedido] of [
+      ['hatch-estufa-antes-da-face-de-tras', daFace, 20, 'fimDaEstufa', { fimDaEstufa: -0.21 }],
+      ['hatch-estufa-antes-da-face-de-tras', daFace, 20, 'fimDaEstufa', { altura: 1100 }],
+      ['hatch-vidro-perto-da-face-de-tras', daFace, 150, 'fimDaEstufa', { fimDaEstufa: -0.13 }],
+      ['hatch-vidro-perto-da-face-de-tras', daFace, 150, 'fimDaEstufa', { perfil: 'base', perfilDaTraseira: 'hatch' }],
+      ['porta-da-frente-atras-do-arco', daPorta, 20, 'baseDoParaBrisa', { baseDoParaBrisa: 0.09, inclinacaoDoParaBrisa: 58 }],
+      ['porta-da-frente-atras-do-arco', daPorta, 20, 'baseDoParaBrisa', { perfil: 'base', baseDoParaBrisa: 0.09 }],
+      ['estufa-antes-da-cauda', daCauda, 0, 'fimDaEstufa', { ...seda, fimDaEstufa: -0.21 }],
+      ['estufa-antes-da-cauda', daCauda, 0, 'fimDaEstufa', { perfil: 'base', fimDaEstufa: -0.23 }],
     ]) {
+      const rotulo = `${id} ${JSON.stringify(pedido)}`;
       const erro = recusa(pedido);
-      expect(erro?.restricao, JSON.stringify(pedido)).toBe(id);
-      const p = { ...parametrosDoCarro({ perfil: 'hatch' }), ...pedido };
-      expect(folga(esqueletoDaFamilia(p))).toBeLessThan(20);
-      const valor = erro.servem[nome];
-      expect(valor).not.toBeNull();
-      expect(erro.message).toContain(`${nome} ${valor} (veio `);
-      const s = hatch({ ...pedido, [nome]: valor });
-      expect(folga(s.esqueleto)).toBeGreaterThanOrEqual(20 - 1e-2);
-      expect(folga(s.esqueleto)).toBeLessThan(21);
+      expect(erro?.restricao, rotulo).toBe(id);
+      expect(erro.message, rotulo).toContain(`${nome} ${erro.servem[nome]} (veio `);
+      const { perfil = 'hatch', ...trocas } = pedido;
+      const violada = folga(esqueletoDaFamilia({ ...parametrosDoCarro({ perfil }), ...trocas }));
+      const s = hatch({ ...pedido, [nome]: erro.servem[nome] });
+      const servida = folga(s.esqueleto);
+      const sentido = id === 'hatch-vidro-perto-da-face-de-tras' ? -1 : 1;
+      expect(sentido * (violada - limite), rotulo).toBeLessThan(0);
+      expect(sentido * (servida - limite), rotulo).toBeGreaterThan(-0.05);
+      expect(Math.abs(servida - limite), rotulo).toBeLessThan(1);
+      expect(s.carroceria.fechado, rotulo).toBe(true);
+      expect(abaDaEstufa(s), rotulo).toEqual([]);
     }
+  });
+
+  it('no três volumes, a tampa acima do pé da estufa não faz aba até o menor fim da estufa que o contrato aceita', () => {
+    /* o balanço dianteiro longo encurta o de trás e põe o limite dentro da faixa */
+    const base = { perfil: 'grande', entreEixos: 0.6, balancoDianteiro: 0.25 };
+    for (const portaMalas of ['com-quebra', 'sem-quebra', 'tampa-no-pe']) {
+      const erro = recusa({ ...base, portaMalas, fimDaEstufa: -0.23 });
+      expect(erro?.restricao, portaMalas).toBe(portaMalas === 'tampa-no-pe' ? 'estufa-antes-da-cauda' : 'vidro-traseiro-antes-da-cauda');
+      expect(abaDaEstufa(hatch({ ...base, portaMalas, fimDaEstufa: erro.servem.fimDaEstufa })), portaMalas).toEqual([]);
+    }
+    /* defeito plantado: o fim da estufa que serve à tampa com a quebra, posto na tampa no pé sem passar pelo contrato */
+    const { fimDaEstufa } = recusa({ ...base, portaMalas: 'com-quebra', fimDaEstufa: -0.23 }).servem;
+    expect(abaDaEstufa(solidoDoCarro({ ...parametrosDoCarro(base), portaMalas: 'tampa-no-pe', fimDaEstufa })).length).toBeGreaterThan(0);
   });
 });

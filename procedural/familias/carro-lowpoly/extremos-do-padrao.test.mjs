@@ -67,27 +67,28 @@ describe('os extremos das faixas com o padrão', () => {
   });
 
   it('a receita das chamadas que reprovavam sai sem órfão e com toda face numa parte', () => {
-    for (const pedido of [{ altura: 2100 }, { balancoDianteiro: 0.12 }, { comprimento: 2490 }, { perfil: 'alto', alturaDoOmbro: 1 }, { perfil: 'alto', balancoDianteiro: 0.12 }, { perfil: 'compacto', alturaDoOmbro: 1 }]) {
+    for (const pedido of [{ altura: 2100, baseDoParaBrisa: 0.2 }, { balancoDianteiro: 0.12 }, { comprimento: 2720, baseDoParaBrisa: 0.18 }, { perfil: 'alto', alturaDoOmbro: 1 }, { perfil: 'alto', balancoDianteiro: 0.12 }, { perfil: 'compacto', alturaDoOmbro: 1 }]) {
       expect(medirPonto(CARRO_LOWPOLY, parametrosDoCarro(pedido), 'extremo', { montagem: 'nenhuma' }), JSON.stringify(pedido)).toMatchObject({ estado: 'ok', problemas: [] });
     }
   });
 
   it('o carro que já tinha 60 mm de flanco do retorno ao nariz fica com a geometria de antes da correção', () => {
-    /* o hash de cada um gravado antes da correção; o flanco tinha 63,8, 77,0, 90,3 e 101,0 mm */
+    /* o hash de cada um gravado antes da correção, com o flanco de 63,8, 77,0, 90,3 e 101,0 mm, e regravado em 2026-12-23, quando o canto
+       reto junto às luzes encurtou o chanfro da planta: mudaram só vértices do canto, a até 82 mm da ponta e 25 mm do flanco */
     for (const [pedido, hash] of [
-      [{ afunilamentoDaEstufa: 166.428, altura: 1152.746, afunilamentoDaTraseira: 0.085, picoDoTeto: 13.851, balancoDianteiro: 0.1201, diametroPneu: 0.46, folgaDoArco: 0.175 }, 'a115ba223447d869a40766d8396d4f6133a16460c8c8c8612a8eedd8904d0433'],
-      [{ molduraDaJanela: 31.16, alturaDaCauda: 0.976, alturaDaCintura: 0.553, balancoDianteiro: 0.1344, diametroPneu: 0.45, folgaDoArco: 0.177 }, '329f3d48472085875d0a17017d92d3dd4527e4af2b015891c8e38d38a829e241'],
-      [{ perfil: 'baixo', diametroPneu: 0.497, folgaDoArco: 0.22, faceCentralDoTeto: 0.762, salienciaDoOmbro: 44.61, alturaDaCauda: 0.946, fimDaEstufa: -0.168, balancoDianteiro: 0.1214 }, '99784e6d816e74794bbf453ed60594aa0a3a83d6c955aa050f31b32a9f58946b'],
-      [{ altura: 1450, balancoDianteiro: 0.131, comprimento: 4811.215, comprimentoDoTeto: 0.32, diametroPneu: 0.49, entreEixos: 0.66, largura: 2042.016, baseDoParaBrisa: 0.18, folgaDoArco: 0.098 }, 'c7ea37c215cf4f782f95b1cf68b46fe832a5c900c5c6992a187c67915844e293'],
+      [{ afunilamentoDaEstufa: 166.428, altura: 1152.746, afunilamentoDaTraseira: 0.085, picoDoTeto: 13.851, balancoDianteiro: 0.1201, diametroPneu: 0.46, folgaDoArco: 0.175 }, 'b2cfa3bd0544e9977911452203536b54ae91b067c569953a7aff8bc7b164f10b'],
+      [{ molduraDaJanela: 31.16, alturaDaCauda: 0.976, alturaDaCintura: 0.553, balancoDianteiro: 0.1344, diametroPneu: 0.45, folgaDoArco: 0.177 }, '5b5b8abef90e3eeb6b859402d46fb420865ff227e0a5b08d34ac87ea45211beb'],
+      [{ perfil: 'baixo', diametroPneu: 0.497, folgaDoArco: 0.22, faceCentralDoTeto: 0.762, salienciaDoOmbro: 44.61, alturaDaCauda: 0.946, fimDaEstufa: -0.168, balancoDianteiro: 0.1214 }, '1925fee9a5fb66254fa67adcbefd3720599538c013f4fd57e38cad0bc15768bd'],
+      [{ altura: 1450, balancoDianteiro: 0.131, comprimento: 4811.215, comprimentoDoTeto: 0.32, diametroPneu: 0.49, entreEixos: 0.66, largura: 2042.016, baseDoParaBrisa: 0.18, folgaDoArco: 0.098 }, 'a5bcf6d6a58916221839b20d993cd4def86433fe140fa9ee759e27e2129c1bfc'],
     ]) expect(medirPonto(CARRO_LOWPOLY, parametrosDoCarro(pedido), 'antes', { montagem: 'nenhuma' }).hash, JSON.stringify(pedido)).toBe(`sha256:${hash}`);
   });
 
   it('onde os 60 mm do nariz e os 20 do arco não cabem juntos, o do arco vence, e sem lugar para o farol a chamada é recusada', () => {
-    const s = carroLowpoly({ comprimento: 2490 });
+    const s = carroLowpoly({ comprimento: 2720, baseDoParaBrisa: 0.18 });
     const { A, paraChoques, luzes } = s.esqueleto;
     expect(paraChoques.dianteiro.zDe).toBeCloseTo(A.zD + A.raioDoArco + FOLGA_DO_OMBRO, 6);
     expect(luzes.frente.zFace - paraChoques.dianteiro.zDe).toBeLessThan(60);
-    const semLugar = { altura: 2100, diametroPneu: 0.49, folgaDoArco: 0.25 };
+    const semLugar = { altura: 2100, baseDoParaBrisa: 0.25, comprimentoDoTeto: 0.25, diametroPneu: 0.49, folgaDoArco: 0.25 };
     let erro;
     try { carroLowpoly(semLugar); } catch (e) { erro = e; }
     expect(erro).toBeInstanceOf(ErroChamadaDeFamilia);
