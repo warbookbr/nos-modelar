@@ -5,3 +5,9 @@ Plano: [o gerador faz perua](../../planos/2026-12-23-perua-no-gerador-de-carro.m
 | Hipótese | Ensaio | Resultado medido | Destino |
 | --- | --- | --- | --- |
 | O hatch esticado já faz uma perua | `comprimentoDoTeto` 0,522 e `fimDaEstufa` -0,283, fora das faixas de hoje | a silhueta lê como perua, mas a porta de trás passa por cima da roda e as faixas da família não chegam lá | descartada como forma final; serve de esboço |
+
+## A primeira resposta da pessoa
+
+Com duas linhas marcadas no esboço 3, uma junto ao arco da frente e outra antes do arco de trás: "o certo seria a moldura da lataria 3 só que um pouco menor no meio e apenas com duas janelas, reduzindo um pouco o tamanho da janela frontal só um pouquinho" (por: brigsd, 2026-12-23).
+
+Leitura levada de volta a ela em [dois desenhos](esbocos-rodada-2.png): o contorno do 3 com 200 mm a menos entre os eixos (4.200 mm no total), duas janelas por lado e a da frente uns 60 mm mais curta. Só muda entre os dois até onde vai a janela de trás: no A, até uma coluna fina paralela ao vidro; no B, com a coluna grossa do hatch.
