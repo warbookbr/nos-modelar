@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2967 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2966 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -1047,7 +1047,6 @@
 
 ## docs/modelar/planos/
 
-- `2026-12-18-carro-lowpoly-estudo-de-caminhos.md` — Carro low poly de base, plano 3: caminhos comparados e a skill de carro low poly
 - `2026-12-21-exportar-receita-para-o-nos.md` — Exportar a receita para o nos, com a lista de pendências para a IA
 - `BACKLOG.md` — Backlog aberto
 - `MODELO.md` — [ID] — resultado curto
