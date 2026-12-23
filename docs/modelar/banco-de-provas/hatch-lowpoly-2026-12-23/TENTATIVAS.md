@@ -18,3 +18,11 @@ Plano: [o gerador faz hatch](../../planos/2026-12-23-hatch-no-gerador-de-carro.m
 Depois das imagens, a pessoa aprovou a forma e os três mínimos novos: "sim, aprovo a forma do hatch e pode encurtar os limites" (por: brigsd, 2026-12-23). Ela viu então o corte ao lado da lanterna: "na verdade tem esse cantinho estranho ali que marquei, parece um chanfro" (por: brigsd, 2026-12-23).
 
 A forma é a do esboço 1, a traseira em pé: "a traseira em pé, pode seguir com ela, só cuide porque a traseira superior do caso passou a traseira inferior como mostra a imagem" (por: brigsd, 2026-12-23). A pessoa circulou na vista lateral a ponta em que o pé do vidro de trás passa da face de trás da lataria. Vira condição da forma: na lateral, a parte de cima não passa da parte de baixo.
+
+## O canto da lanterna
+
+A pessoa circulou o canto de trás do hatch: "na verdade tem esse cantinho estranho ali que marquei, parece um chanfro" (por: brigsd, 2026-12-23). Era o chanfro da planta passando da face da luz, 14,8 mm no hatch e 19,1 no compacto, apesar de `cantos: 'reto'`. A correção e o teste ficaram na família.
+
+## A prova da skill
+
+Um agente novo fez um hatch de 4.050 por 1.740 por 1.540 mm só com a skill ([imagem](prova-da-skill.png)): medidas exatas, 1.662 triângulos, malha fechada, nenhuma recusa nem correção de forma, em 299 s e 134.395 tokens. Não foi cega, porque o contexto da sessão levou a ele falas da pessoa, e foi um caso fácil, perto do perfil, que não exercitou as recusas. O texto de origem do carro de base ("chão sob o centro do carro") não confere: a origem fica no meio entre os eixos.
