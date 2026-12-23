@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2964 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2966 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -369,6 +369,11 @@
 - `DESCRICAO.md` — Carro low poly de base: descrição e texto para a IA de imagem
 - `REVISAO-DO-MOTOR.md` — Revisão dos planos do carro low poly (revisor em Fable, 2026-12-18)
 - `TENTATIVAS.md` — Carro low poly de base: tentativas da prancha
+
+## docs/modelar/banco-de-provas/carro-lowpoly-caminhos-2026-12-18/
+
+- `PEDIDO.md` — Pedido: carro urbano low poly
+- `TENTATIVAS.md` — Tentativas: três caminhos para um carro low poly novo
 
 ## docs/modelar/banco-de-provas/carro-lowpoly-motor-2026-12-18/
 

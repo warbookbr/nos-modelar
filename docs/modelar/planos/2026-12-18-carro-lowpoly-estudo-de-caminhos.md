@@ -24,7 +24,7 @@ A skill: **ENVOLVER**. Ela diz quando usar o gerador, com que passos e quando pa
 
 ## O carro novo e o pedido
 
-A pessoa escolhe o carro entre opções por imagem. O pedido que os três caminhos recebem é um arquivo só, igual byte a byte: o tipo, o caráter em palavras, as medidas gerais (comprimento, largura, altura) e o visual do carro de base. As imagens das opções saíram do próprio gerador; por isso elas e os parâmetros delas ficam fora do pedido, para não entregar a resposta aos caminhos que usam o gerador, e nenhum agente recebe o caminho delas. O carro escolhido é um sedã, coberto pelo gerador.
+A pessoa escolheu o carro entre três opções por imagem: "O urbano" (por: brigsd, 2026-12-23). O pedido que os três caminhos recebem é um arquivo só, igual byte a byte: o tipo, o caráter em palavras, as medidas gerais (comprimento, largura, altura) e o visual do carro de base. As imagens das opções saíram do próprio gerador; por isso elas e os parâmetros delas ficam fora do pedido, para não entregar a resposta aos caminhos que usam o gerador, e nenhum agente recebe o caminho delas. O carro escolhido é um sedã, coberto pelo gerador.
 
 ## Os três caminhos
 
