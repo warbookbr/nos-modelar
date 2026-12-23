@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2966 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2967 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -138,6 +138,10 @@
 - `despacho.md` — O despacho do modelador e do crítico
 - `limite.md` — O limite e a decisão da pessoa
 - `registro.md` — O registro da rodada
+
+## .claude/skills/modelar-carro-low-poly/
+
+- `SKILL.md` — Faz um sedã low poly novo pelo gerador de carros, sem prancha nem receita à mão, com uma rodada de crítica. Use para carro de três volumes no estilo do carro…
 
 ## .claude/skills/objeto-de-estudo/
 

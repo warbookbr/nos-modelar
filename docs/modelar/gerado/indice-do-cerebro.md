@@ -4,7 +4,7 @@
 
 Este índice aponta para as Instruções e não repete o texto delas. Um nó está citado quando uma ficha de `docs/modelar/cerebro/` ou a tabela de `npm run abrir` traz o nome dele, e declarado quando o cabeçalho diz que ele se abre só pela descrição.
 
-Fora: 0 de 17.
+Fora: 0 de 18.
 
 ## Skills e agentes
 
@@ -19,6 +19,7 @@ Fora: 0 de 17.
 | `.claude/skills/desenhar-prancha/SKILL.md` | skill | prancha, referencia | vigente | — | — | descricao | sim |
 | `.claude/skills/esbocar-opcoes/SKILL.md` | skill | modelagem, critica | vigente | critico-visual | — | ficha | sim |
 | `.claude/skills/laco-de-modelagem/SKILL.md` | skill | modelagem, processo, critica | vigente | modelador, critico-visual | — | ficha | sim |
+| `.claude/skills/modelar-carro-low-poly/SKILL.md` | skill | modelagem | vigente | alinhar-modelagem, laco-de-modelagem | — | descricao | não |
 | `.claude/skills/objeto-de-estudo/SKILL.md` | skill | modelagem, processo | vigente | alinhar-modelagem, laco-de-modelagem | — | descricao | não |
 | `.claude/skills/prancha-dos-contornos/SKILL.md` | skill | prancha, referencia | vigente | contorno-da-imagem, desenhista-de-prancha | — | descricao | sim |
 | `.claude/agents/critico-visual.md` | agente | critica | vigente | laco-de-modelagem, esbocar-opcoes | — | descricao | sim |

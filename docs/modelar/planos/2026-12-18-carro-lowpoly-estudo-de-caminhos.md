@@ -68,6 +68,10 @@ Um carro por caminho não separa o caminho do acaso: a skill só corta etapa qua
 
 Parar se um caminho exigir modelagem nova além do carro escolhido, sem a aprovação da pessoa. O caminho que passar de três rodadas para e entra na folha como estiver.
 
+## Andamento
+
+Fatia 1, em 2026-12-23: os três carros feitos e medidos, e a pessoa escolheu o B, do gerador com roteiro, sem saber o caminho ([tentativas](../banco-de-provas/carro-lowpoly-caminhos-2026-12-18/TENTATIVAS.md)). Os dois caminhos com crítica pararam na segunda rodada, com a nota 8 repetida e sem defeito estrutural.
+
 ## Fechamento
 
 Preencher ao concluir ou cancelar.

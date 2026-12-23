@@ -56,6 +56,7 @@ export const TETOS = {
   '.claude/skills/auditar-montagem/SKILL.md': 960,
   '.claude/REGRAS-DOS-AGENTES.md': 698,
   '.claude/skills/esbocar-opcoes/SKILL.md': 700,
+  '.claude/skills/modelar-carro-low-poly/SKILL.md': 500,
   '.claude/skills/objeto-de-estudo/SKILL.md': 500,
   '.claude/skills/absorver-ajuste-da-bancada/SKILL.md': 627,
   '.claude/agents/desenhador-de-contorno.md': 563,
