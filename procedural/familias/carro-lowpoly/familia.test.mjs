@@ -104,15 +104,15 @@ describe('a recusa de cada restrição diz o valor que serve', () => {
     'canto-do-teto-nao-come-o-chanfro': { perfil: 'grande', picoDoTeto: 5 },
     'canto-dianteiro-do-teto-mais-raso-que-o-para-brisa': { comprimentoDoTeto: 0.17, faceCentralDoTeto: 0.8, inclinacaoDoParaBrisa: 65, picoDoTeto: 60 },
     'canto-traseiro-do-teto-mais-raso-que-o-vidro-traseiro': { perfil: 'baixo', comprimentoDoTeto: 0.17, faceCentralDoTeto: 0.78, inclinacaoDoParaBrisa: 25.06, picoDoTeto: 43.58 },
-    'vidro-traseiro-antes-da-cauda': { fimDaEstufa: -0.23, entreEixos: 0.6, balancoDianteiro: 0.26 },
-    'estufa-antes-da-cauda': { portaMalas: 'tampa-no-pe', fimDaEstufa: -0.23 },
+    'vidro-traseiro-antes-da-cauda': { fimDaEstufa: -0.225, entreEixos: 0.6, balancoDianteiro: 0.26 },
+    'estufa-antes-da-cauda': { portaMalas: 'tampa-no-pe', fimDaEstufa: -0.225 },
     'janela-traseira-entre-as-colunas': { perfil: 'alto', comprimentoDoTeto: 0.15 },
     /* o fim da estufa do esboço 1, que deixava a aba, e o pé do para-brisa do carro de base levado para a frente */
     'hatch-estufa-antes-da-face-de-tras': { perfil: 'hatch', fimDaEstufa: -0.21 },
     'hatch-vidro-perto-da-face-de-tras': { perfilDaTraseira: 'hatch' },
     'porta-da-frente-atras-do-arco': { fresta: 'vinco', baseDoParaBrisa: 0.09 },
     /* só num canto das faixas: o teto curto e o vidro traseiro deitado num carro curto e baixo */
-    'teto-plano-de-ao-menos-150': { teto: 'plano', altura: 1100, alturaDaCintura: 0.72, balancoDianteiro: 0.26, baseDoParaBrisa: 0.09, comprimento: 2720, comprimentoDoTeto: 0.15, entreEixos: 0.5, fimDaEstufa: -0.23, inclinacaoDoParaBrisa: 65, picoDoTeto: 60 },
+    'teto-plano-de-ao-menos-150': { teto: 'plano', altura: 1100, alturaDaCintura: 0.72, balancoDianteiro: 0.26, baseDoParaBrisa: 0.09, comprimento: 2720, comprimentoDoTeto: 0.15, entreEixos: 0.5, fimDaEstufa: -0.225, inclinacaoDoParaBrisa: 65, picoDoTeto: 60 },
     'para-brisa-dentro-da-estufa': { afunilamentoDaEstufa: 69 },
   };
   /* sozinhas: nenhum canto das faixas as viola; dominada: onde ela é violada, outra restrição, de id anterior, já recusou */

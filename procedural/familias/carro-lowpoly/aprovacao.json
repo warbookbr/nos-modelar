@@ -93,7 +93,7 @@
           "restricao": "arco-traseiro-longe-da-traseira"
         },
         {
-          "ponto": "fimDaEstufa=-0.23",
+          "ponto": "fimDaEstufa=-0.225",
           "restricao": "estufa-antes-da-cauda"
         },
         {
@@ -423,7 +423,7 @@
           "restricao": "arco-traseiro-longe-da-traseira"
         },
         {
-          "ponto": "alto: fimDaEstufa=-0.23",
+          "ponto": "alto: fimDaEstufa=-0.225",
           "restricao": "estufa-antes-da-cauda"
         },
         {
@@ -463,7 +463,7 @@
           "restricao": "teto-antes-do-vidro-traseiro"
         },
         {
-          "ponto": "baixo: fimDaEstufa=-0.23",
+          "ponto": "baixo: fimDaEstufa=-0.225",
           "restricao": "estufa-antes-da-cauda"
         },
         {
@@ -511,7 +511,7 @@
           "restricao": "arco-traseiro-longe-da-traseira"
         },
         {
-          "ponto": "base: fimDaEstufa=-0.23",
+          "ponto": "base: fimDaEstufa=-0.225",
           "restricao": "estufa-antes-da-cauda"
         },
         {
@@ -559,7 +559,7 @@
           "restricao": "arco-traseiro-longe-da-traseira"
         },
         {
-          "ponto": "compacto: fimDaEstufa=-0.23",
+          "ponto": "compacto: fimDaEstufa=-0.225",
           "restricao": "estufa-antes-da-cauda"
         },
         {
@@ -647,7 +647,7 @@
           "restricao": "arco-traseiro-longe-da-traseira"
         },
         {
-          "ponto": "hatch: fimDaEstufa=-0.23",
+          "ponto": "hatch: fimDaEstufa=-0.225",
           "restricao": "hatch-estufa-antes-da-face-de-tras"
         },
         {

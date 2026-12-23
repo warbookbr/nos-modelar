@@ -29,7 +29,8 @@
  * dos três pontos e a data, e as camadas do crítico e da pessoa vazias (`null`). Reaprovar uma geometria diferente
  * esvazia o que o crítico e a pessoa tinham julgado, porque eles julgaram outra forma; a assinatura da pessoa, que é dos
  * perfis, segue quando todo perfil assinado sai com o mesmo hash (2026-11-08). Quem confere depois é
- * `conferirAprovacao` (o gate `familias:check`): o hash dos três pontos tem de continuar batendo. */
+ * `conferirAprovacao` (o gate `familias:check`): o hash dos três pontos tem de continuar batendo, e o de cada perfil que a
+ * pessoa assinou tem de ser o da camada mecânica; o perfil sem assinatura, quando ela assinou algum, só vira aviso. */
 import { fork } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -586,7 +587,9 @@ export async function aprovarFamiliaEmParalelo(familia, { origem = null, fios = 
 /**
  * Confere uma família registrada contra o `aprovacao.json` da pasta: contrato válido, pasta com o nome do id (quando
  * `exigirNomeDaPasta`), aprovação mecânica gravada para os mesmos pontos do contrato, e o hash da geometria de cada um
- * dos três pontos ainda igual. Devolve `{ ok, familia, problemas }`; cada problema de geometria diz qual ponto mudou.
+ * dos três pontos ainda igual, e o hash de cada perfil que a pessoa assinou igual ao da camada mecânica. Devolve
+ * `{ ok, familia, problemas }`, com `avisos` quando há perfil sem assinatura ao lado dos assinados, que não reprova; cada
+ * problema de geometria diz qual ponto mudou.
  */
 export function conferirAprovacao(familia, { pasta, exigirNomeDaPasta = true } = {}) {
   const problemas = [];
@@ -685,6 +688,21 @@ export function conferirAprovacao(familia, { pasta, exigirNomeDaPasta = true } =
     conferirMontagemGravada(atual, aprovado, `o perfil '${nome}'`, rotulo);
     for (const p of atual.problemas) reprovar(p.codigo, `no perfil '${nome}': ${p.mensagem}`, rotulo);
   }
-  return { ok: problemas.length === 0, familia: id, problemas };
+  /* a assinatura da pessoa vale para a forma que ela viu: `familia aprovar` a esvazia quando um perfil assinado muda, e a camada
+     devolvida à mão, ou de um merge, ficava com o hash antigo sem que o gate dissesse */
+  const avisos = [];
+  if (aprovacao.pessoa) {
+    const assinados = aprovacao.pessoa.perfis ?? {};
+    const mecanicos = aprovacao.mecanica.perfis ?? {};
+    for (const [nome, assinado] of Object.entries(assinados)) {
+      const atual = mecanicos[nome]?.hash;
+      if (assinado?.hash && assinado.hash === atual) continue;
+      reprovar('assinatura-de-outra-forma', `a pessoa assinou o perfil '${nome}' com ${assinado?.hash?.slice(0, 19) ?? 'nenhum hash'}, e a camada mecânica tem ${atual?.slice(0, 19) ?? 'nenhum'}; mostre a forma nova a ela, que assina de novo`, `perfil ${nome}`);
+    }
+    for (const nome of Object.keys(mecanicos)) {
+      if (!assinados[nome]) avisos.push({ ponto: `perfil ${nome}`, ...problema('perfil-sem-assinatura', `a pessoa assinou a família e não o perfil '${nome}'`) });
+    }
+  }
+  return { ok: problemas.length === 0, familia: id, problemas, ...(avisos.length ? { avisos } : {}) };
 }
 

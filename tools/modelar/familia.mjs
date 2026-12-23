@@ -151,8 +151,10 @@ export function conferirEntradas(entradas, { exigirNomeDaPasta = true, naoRegist
     return 0;
   }
   const falhas = [];
+  const avisosDeTodas = [];
   for (const { familia, pasta } of entradas) {
-    const { ok, problemas } = conferirAprovacao(familia, { pasta, exigirNomeDaPasta });
+    const { ok, problemas, avisos = [] } = conferirAprovacao(familia, { pasta, exigirNomeDaPasta });
+    for (const linha of linhasDosProblemas(avisos)) avisosDeTodas.push(`familias:check aviso — ${familia.contrato.id}: ${linha.trim().slice(2)}`);
     if (!ok) falhas.push({ id: familia.contrato.id, problemas });
   }
   for (const nome of naoRegistradas) {
@@ -164,9 +166,11 @@ export function conferirEntradas(entradas, { exigirNomeDaPasta = true, naoRegist
       saida.error(`  ${id}`);
       for (const linha of linhasDosProblemas(problemas)) saida.error(linha);
     }
+    for (const aviso of avisosDeTodas) saida.log(aviso);
     return 1;
   }
   saida.log(`familias:check ok — ${entradas.length} família(s) com contrato válido e os três pontos batendo com a aprovação.`);
+  for (const aviso of avisosDeTodas) saida.log(aviso);
   return 0;
 }
 

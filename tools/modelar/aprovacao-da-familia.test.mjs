@@ -25,6 +25,7 @@ import {
   FORMATO_APROVACAO, LIMITE_DA_PAREDE_MAXIMA, aprovarFamilia, aprovarFamiliaEmParalelo, ambienteDaExecucao, conferirAprovacao, escalasDosPerfis, extensoesMedidas, hashDe, medicoesDaAprovacao,
   medirPonto, nomesDosPontos, pontosDaFamilia, pontosDosPerfis, varreduraDaFamilia,
 } from './aprovacao-da-familia.mjs';
+import { conferirEntradas } from './familia.mjs';
 import { EXTENSOES_NATIVAS, FAMILIAS, criarRegistroDeFamilias } from '../../procedural/familias/index.js';
 import { MANIFESTO as MANIFESTO_DO_PRISMA } from '../../procedural/extensoes/prisma-triangular/manifesto.js';
 import { implementar as implementarPrisma } from '../../procedural/extensoes/prisma-triangular/implementacao.js';
@@ -235,6 +236,34 @@ describe('os perfis da família: um ponto por perfil e a escala varrida', () => 
     const cano = comOutroDerivar(COM_PERFIS, (derivado, parametros) => (parametros.comprimento === 300 && parametros.diametro === 60 ? { ...derivado, argumentos: { ...derivado.argumentos, raio: derivado.argumentos.raio * 1.5 } } : derivado));
     aprovarFamilia(cano, { pasta, data: '2026-10-13' });
     expect(lerAprovacao(pasta).pessoa).toBeNull();
+  }, 60_000);
+
+  it('o conferir reprova o perfil assinado com hash que não é o da camada mecânica, e só avisa do perfil sem assinatura', () => {
+    const pasta = pastaDa(COM_PERFIS);
+    const { perfis } = aprovarFamilia(COM_PERFIS, { pasta, data: '2026-12-23' });
+    const gravada = lerAprovacao(pasta);
+    const comAssinatura = (pessoa) => {
+      writeFileSync(join(pasta, 'aprovacao.json'), JSON.stringify({ ...gravada, pessoa }));
+      return conferirAprovacao(COM_PERFIS, { pasta });
+    };
+    const barra = { hash: perfis.barra.hash };
+    const cano = { hash: perfis.cano.hash };
+    expect(comAssinatura(null)).toEqual({ ok: true, familia: 'tubo-de-prova', problemas: [] });
+    expect(comAssinatura({ aprovou: true, perfis: { barra, cano } })).toEqual({ ok: true, familia: 'tubo-de-prova', problemas: [] });
+    /* defeito plantado: a assinatura do cano com o hash da barra */
+    const trocada = comAssinatura({ aprovou: true, perfis: { barra, cano: barra } });
+    expect(trocada.ok).toBe(false);
+    expect(trocada.problemas.map(({ codigo, ponto }) => `${codigo}:${ponto}`)).toEqual(['assinatura-de-outra-forma:perfil cano']);
+    expect(trocada.problemas[0].mensagem).toContain("o perfil 'cano'");
+    expect(trocada.avisos).toBeUndefined();
+    /* defeito plantado: o cano fora da assinatura passa com aviso, e o gate o escreve */
+    const semCano = comAssinatura({ aprovou: true, perfis: { barra } });
+    expect(semCano).toMatchObject({ ok: true, problemas: [] });
+    expect(semCano.avisos.map(({ codigo, ponto }) => `${codigo}:${ponto}`)).toEqual(['perfil-sem-assinatura:perfil cano']);
+    const linhas = [];
+    expect(conferirEntradas([{ familia: COM_PERFIS, pasta }], {}, { log: (t) => linhas.push(t), error: (t) => linhas.push(t) })).toBe(0);
+    expect(linhas[1]).toMatch(/^familias:check aviso — tubo-de-prova: \[perfil cano\] perfil-sem-assinatura: /);
+    expect(linhas[0]).toMatch(/^familias:check ok — /);
   }, 60_000);
 
   it('o perfil cujo ponto a família recusa não existe: o contrato recusa na leitura', () => {

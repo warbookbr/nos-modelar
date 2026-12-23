@@ -14,6 +14,7 @@
  * --- */
 import { describe, expect, it } from 'vitest';
 import { ErroChamadaDeFamilia } from '../../../src/autoria/chamar-familia.js';
+import { LIMITE_DE_FACE_FINA } from '../../nucleo/topologia.js';
 import { esqueletoDaFamilia } from './contornos.js';
 import { CONTRATO_LIDO, carroLowpoly, parametrosDoCarro } from './index.js';
 import { solidoDoCarro } from './solido.js';
@@ -81,8 +82,8 @@ describe('o hatch da família carro-lowpoly', () => {
       ['hatch-vidro-perto-da-face-de-tras', daFace, 150, 'fimDaEstufa', { perfil: 'base', perfilDaTraseira: 'hatch' }],
       ['porta-da-frente-atras-do-arco', daPorta, 20, 'baseDoParaBrisa', { baseDoParaBrisa: 0.09, inclinacaoDoParaBrisa: 58 }],
       ['porta-da-frente-atras-do-arco', daPorta, 20, 'baseDoParaBrisa', { perfil: 'base', baseDoParaBrisa: 0.09 }],
-      ['estufa-antes-da-cauda', daCauda, 0, 'fimDaEstufa', { ...seda, fimDaEstufa: -0.21 }],
-      ['estufa-antes-da-cauda', daCauda, 0, 'fimDaEstufa', { perfil: 'base', fimDaEstufa: -0.23 }],
+      ['estufa-antes-da-cauda', daCauda, 20, 'fimDaEstufa', { ...seda, fimDaEstufa: -0.21 }],
+      ['estufa-antes-da-cauda', daCauda, 20, 'fimDaEstufa', { perfil: 'base', fimDaEstufa: -0.225 }],
     ]) {
       const rotulo = `${id} ${JSON.stringify(pedido)}`;
       const erro = recusa(pedido);
@@ -105,12 +106,29 @@ describe('o hatch da família carro-lowpoly', () => {
     /* o balanço dianteiro longo encurta o de trás e põe o limite dentro da faixa */
     const base = { perfil: 'grande', entreEixos: 0.6, balancoDianteiro: 0.25 };
     for (const portaMalas of ['com-quebra', 'sem-quebra', 'tampa-no-pe']) {
-      const erro = recusa({ ...base, portaMalas, fimDaEstufa: -0.23 });
+      const erro = recusa({ ...base, portaMalas, fimDaEstufa: -0.225 });
       expect(erro?.restricao, portaMalas).toBe(portaMalas === 'tampa-no-pe' ? 'estufa-antes-da-cauda' : 'vidro-traseiro-antes-da-cauda');
       expect(abaDaEstufa(hatch({ ...base, portaMalas, fimDaEstufa: erro.servem.fimDaEstufa })), portaMalas).toEqual([]);
     }
+    /* no mínimo da faixa, o grande de comprimento e entre-eixos do perfil não deixa lasca de tampa: a face mais fina e
+       a contagem das finas são as do perfil assinado (a soleira e o pé do vidro). O mínimo de -0,23 deixava 1,2 mm de tampa */
+    const razoes = ({ vertices, triangulos }) => triangulos.map((t) => {
+      const [a, b, c] = t.map((k) => vertices[k]);
+      const [ab, ac, bc] = [[a, b], [a, c], [b, c]].map(([p, q]) => p.map((v, i) => q[i] - v));
+      const area = Math.hypot(ab[1] * ac[2] - ab[2] * ac[1], ab[2] * ac[0] - ab[0] * ac[2], ab[0] * ac[1] - ab[1] * ac[0]) / 2;
+      return area / Math.max(...[ab, ac, bc].map((l) => Math.hypot(...l))) ** 2;
+    });
+    const finas = (s) => { const r = razoes(s.carroceria); return { menor: Math.min(...r), quantas: r.filter((x) => x < LIMITE_DE_FACE_FINA).length }; };
+    const doPerfil = finas(hatch({ perfil: 'grande' }));
+    const { minimo } = CONTRATO_LIDO.parametros.fimDaEstufa;
+    const noMinimo = finas(hatch({ perfil: 'grande', fimDaEstufa: minimo }));
+    expect(noMinimo.quantas).toBe(doPerfil.quantas);
+    expect(noMinimo.menor).toBeCloseTo(doPerfil.menor, 6);
+    const comLasca = finas(solidoDoCarro({ ...parametrosDoCarro({ perfil: 'grande' }), fimDaEstufa: -0.23 }));
+    expect(comLasca.quantas).toBeGreaterThan(doPerfil.quantas);
+    expect(comLasca.menor).toBeLessThan(doPerfil.menor / 5);
     /* defeito plantado: o fim da estufa que serve à tampa com a quebra, posto na tampa no pé sem passar pelo contrato */
-    const { fimDaEstufa } = recusa({ ...base, portaMalas: 'com-quebra', fimDaEstufa: -0.23 }).servem;
+    const { fimDaEstufa } = recusa({ ...base, portaMalas: 'com-quebra', fimDaEstufa: -0.225 }).servem;
     expect(abaDaEstufa(solidoDoCarro({ ...parametrosDoCarro(base), portaMalas: 'tampa-no-pe', fimDaEstufa })).length).toBeGreaterThan(0);
   });
 });
