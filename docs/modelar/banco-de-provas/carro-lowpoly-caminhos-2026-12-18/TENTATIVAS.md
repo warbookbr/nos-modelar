@@ -4,3 +4,4 @@ Plano: [caminhos comparados e a skill](../../planos/2026-12-18-carro-lowpoly-est
 
 | Hipótese | Ensaio | Resultado medido | Destino |
 | --- | --- | --- | --- |
+| O caminho curto (gerador uma vez, conferência automática e uma olhada) basta para um sedã que o gerador cobre | agente novo, só com o pedido e o contrato da família; `npm run descrever -- carro-urbano-lowpoly` | medidas exatas, 1.728 triângulos, malha fechada; 1 correção de forma (cabine baixa), 5 perguntas sem resposta; 135 s, 122.144 tokens, 17 chamadas; a `guarda:acervo` recusa por falta de PLANO | espera a escolha da pessoa |
