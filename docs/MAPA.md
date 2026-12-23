@@ -141,7 +141,7 @@
 
 ## .claude/skills/modelar-carro-low-poly/
 
-- `SKILL.md` — Faz um sedã ou hatch low poly novo pelo gerador de carros, sem prancha nem receita à mão, com uma rodada de crítica. Use para esses carros no estilo do carro…
+- `SKILL.md` — Faz sedã, hatch ou perua low poly novos pelo gerador de carros, sem prancha nem receita à mão, com uma rodada de crítica. Use para esses carros no estilo do …
 
 ## .claude/skills/objeto-de-estudo/
 

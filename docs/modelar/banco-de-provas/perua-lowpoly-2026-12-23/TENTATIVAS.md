@@ -20,3 +20,7 @@ Sobre os dois desenhos, a pessoa pediu: "da pra tirar a porta traseira da perua"
 ## A forma escolhida
 
 A pessoa redesenhou a janela de trás por cima do desenho do modelo ([desenho dela](desenho-da-pessoa.png)): "eu queria a opção A mas com uma coluna traseira, digo, vidro trazeiro com uma angulação mais ou menos assim" (por: brigsd, 2026-12-23). Lido do desenho, a 3,04 mm por pixel: a borda de trás da janela lateral vai de uns 490 mm da ponta de trás, no alto, a uns 265 mm, na cintura, a cerca de 27 graus da vertical. O vidro de trás do carro segue a cerca de 37 graus, e por isso a coluna alarga de cima para baixo: uns 135 mm no alto da janela e 250 mm na cintura, na horizontal.
+
+## O aceite
+
+Sobre as imagens [de lado](direita-com-linha-da-porta.png), [da frente](isometrica.png) e [de trás](isometrica-traseira.png): "sim, aprovo a forma da perua e pode enviar" (por: brigsd, 2026-12-23).
