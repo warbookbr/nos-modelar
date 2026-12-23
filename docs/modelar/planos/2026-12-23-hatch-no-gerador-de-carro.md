@@ -1,6 +1,6 @@
 # O gerador de carro low poly faz hatch
 
-**Estado:** ativo
+**Estado:** concluído
 
 **Núcleo:** não
 
@@ -57,4 +57,8 @@ A recusa da porta sobre o arco pode recusar um dos perfis aprovados ou estreitar
 
 ## Fechamento
 
-Preencher ao concluir ou cancelar.
+Concluído em 2026-12-23, com cinco dos seis itens do gate como escritos. O item 3 mudou no caminho: base, grande e alto saíram com 0 mudança, e compacto e baixo mudaram no canto da ponta, até 21,3 mm, porque a pessoa viu um resto de chanfro no hatch que os dois também tinham, e ela aceitou a forma nova. O hatch tem 1.642 triângulos, malha fechada e o pé do vidro 28,9 mm à frente da face de trás. As recusas da porta sobre o arco e da estufa além da traseira valem nas duas formas, com três mínimos encurtados com o sim da pessoa. A prova da skill saiu com as medidas exatas, num caso perto do perfil.
+
+O que o objeto revelou e virou ferramenta: o teste do canto reto e o gate que reprova forma mudada depois da assinatura da pessoa.
+
+Devolução ao Cérebro: `.claude/skills/modelar-carro-low-poly/SKILL.md`, `docs/modelar/contratos/CONTRATO-DA-FAMILIA.md`, `docs/modelar/banco-de-provas/hatch-lowpoly-2026-12-23/TENTATIVAS.md`.

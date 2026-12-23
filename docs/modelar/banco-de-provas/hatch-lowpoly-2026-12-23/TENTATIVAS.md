@@ -21,8 +21,10 @@ A forma é a do esboço 1, a traseira em pé: "a traseira em pé, pode seguir co
 
 ## O canto da lanterna
 
-A pessoa circulou o canto de trás do hatch: "na verdade tem esse cantinho estranho ali que marquei, parece um chanfro" (por: brigsd, 2026-12-23). Era o chanfro da planta passando da face da luz, 14,8 mm no hatch e 19,1 no compacto, apesar de `cantos: 'reto'`. A correção e o teste ficaram na família.
+A pessoa circulou o canto de trás do hatch: "na verdade tem esse cantinho estranho ali que marquei, parece um chanfro" (por: brigsd, 2026-12-23). Era o chanfro da planta passando da face da luz, 14,8 mm no hatch e 19,1 no compacto, apesar de `cantos: 'reto'`. A correção e o teste ficaram na família. O [antes e depois do canto](canto-antes-depois.png) e os [três carros inteiros](tres-quartos-antes-depois.png) foram à pessoa: "sim, aceito o canto corrigido nos três e pode enviar" (por: brigsd, 2026-12-23).
 
 ## A prova da skill
 
 Um agente novo fez um hatch de 4.050 por 1.740 por 1.540 mm só com a skill ([imagem](prova-da-skill.png)): medidas exatas, 1.662 triângulos, malha fechada, nenhuma recusa nem correção de forma, em 299 s e 134.395 tokens. Não foi cega, porque o contexto da sessão levou a ele falas da pessoa, e foi um caso fácil, perto do perfil, que não exercitou as recusas. O texto de origem do carro de base ("chão sob o centro do carro") não confere: a origem fica no meio entre os eixos.
+
+O crítico deu 8 ao hatch da prova, sem defeito estrutural; apontou o vidro de trás a 31 graus da vertical como deitado para "em pé", e ele fica, porque o perfil aprovado tem 30.

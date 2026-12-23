@@ -667,7 +667,7 @@
   },
   "critico": null,
   "pessoa": {
-    "data": "2026-12-22",
+    "data": "2026-12-23",
     "aprovou": true,
     "prancha": "docs/modelar/banco-de-provas/padrao-do-gerador-de-carro-2026-12-22/carro-lowpoly-perfis-prancha.png",
     "perfis": {
@@ -675,18 +675,21 @@
         "hash": "sha256:2cc5ee1285000b9d04e461e2bbf2c3dd845ea41b2e6fc6d1821a3d7123c2abfa"
       },
       "baixo": {
-        "hash": "sha256:03580fad16907c0762ccbe418680696f8e9cb1fa5c8455379ba546ffe0efc8d7"
+        "hash": "sha256:4faf279d4c237df7e8d8709879faae226cbf214923464b3972c48143b81393d5"
       },
       "base": {
         "hash": "sha256:4ad7d63c6f5640a788c3fab439b429fec56e8c136c579dfe13b335b98f7628c1"
       },
       "compacto": {
-        "hash": "sha256:1236315326fbe90255013d007118d34fafc281b326bac8a86d3ab913df97241e"
+        "hash": "sha256:ea61374cfaa965638d4c2eff5f7fdb3d84afea4236f398dac498691e4251f13d"
       },
       "grande": {
         "hash": "sha256:d57aec34ac8e7c776f9bea13ca46231a6f1dab46cbef9dc976cf315b2ff0c222"
+      },
+      "hatch": {
+        "hash": "sha256:a876c0cbfbed15ae092aeafd854ce59dde2ff48ddddc6845f40b4f2d4208a1ab"
       }
     },
-    "observacao": "a pessoa viu os cinco tamanhos nas variantes da receita do carro de base, com a mesma geometria dos perfis; sobre o de base: \"sim, aceito a forma do carro de base. Só muda a cor dele para ficar igual a imagem de referencia.\"; sobre o compacto, o grande, o baixo e o alto: \"sim, aceito os quatro tamanhos do carro\" (por: brigsd, 2026-12-22); o aceite vale para o formato geral"
+    "observacao": "a pessoa viu os cinco tamanhos nas variantes da receita do carro de base, com a mesma geometria dos perfis; sobre o de base: \"sim, aceito a forma do carro de base. Só muda a cor dele para ficar igual a imagem de referencia.\"; sobre o compacto, o grande, o baixo e o alto: \"sim, aceito os quatro tamanhos do carro\" (por: brigsd, 2026-12-22); o aceite vale para o formato geral; sobre o hatch: \"sim, aprovo a forma do hatch e pode encurtar os limites\"; sobre o canto reto corrigido no hatch, no compacto e no baixo (docs/modelar/banco-de-provas/hatch-lowpoly-2026-12-23/tres-quartos-antes-depois.png): \"sim, aceito o canto corrigido nos três e pode enviar\" (por: brigsd, 2026-12-23)"
   }
 }
