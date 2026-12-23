@@ -29,3 +29,9 @@ A `TABELA` do B, sobre os padrões da família na versão 0.2.0 (a receita intei
 ## A lição
 
 O gerador substitui a prancha e a receita à mão sem perda. A crítica e o olho da pessoa não saem: foi a crítica que tirou a linha da porta de cima do arco e alongou o capô do B, as duas coisas que faltaram ao A. A segunda rodada de crítica não mudou a nota de nenhum dos dois. A skill [modelar-carro-low-poly](../../../../.claude/skills/modelar-carro-low-poly/SKILL.md) leva isso.
+
+## A prova da skill
+
+Dois agentes novos, em 2026-12-23. O primeiro refez o carro escolhido só com a skill e o pedido: medidas exatas, 1.716 triângulos, malha fechada, linha da porta 37 mm atrás do arco, coluna de trás de 367 mm contra 376 do B, nota 8 do crítico sem defeito estrutural, 235 s e 159.735 tokens antes da crítica ([lado a lado](prova-da-skill.png)). O para-brisa saiu a 53 graus do chão, contra 58 do B, e o teto com 1.169 mm, contra 1.380. A pessoa não julgou esse carro. O segundo recebeu o pedido de uma picape e parou, dizendo que falta a forma no gerador, em 24 s.
+
+A prova não foi totalmente cega: o contexto da sessão levou ao primeiro agente a opinião da pessoa sobre os três carros, que é a mesma que a skill traz nas proporções; e o segundo achou, depois de já ter parado, a linha do plano que previa a parada. As frases que confundiram os dois foram corrigidas na skill, e a versão corrigida não foi provada de novo.

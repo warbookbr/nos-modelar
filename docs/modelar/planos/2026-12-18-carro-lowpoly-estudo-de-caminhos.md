@@ -1,6 +1,6 @@
 # Carro low poly de base, plano 3: caminhos comparados e a skill de carro low poly
 
-**Estado:** ativo
+**Estado:** concluído
 
 **Núcleo:** não
 
@@ -74,4 +74,6 @@ Fatia 1, em 2026-12-23: os três carros feitos e medidos, e a pessoa escolheu o 
 
 ## Fechamento
 
-Preencher ao concluir ou cancelar.
+Concluído em 2026-12-23. Os cinco itens do gate estão cumpridos, com os números nas [tentativas](../banco-de-provas/carro-lowpoly-caminhos-2026-12-18/TENTATIVAS.md). O gerador substitui a prancha e a receita à mão; o alinhamento e uma rodada de crítica ficam, porque o caminho curto deixou passar a linha da porta sobre o arco e a cabine para a frente. O estudo é de uma execução por caminho, num carro só. O que mudou no projeto por causa do objeto: a skill, e no backlog a restrição da porta contra o arco, o pedido em texto que não chega ao crítico e as formas que faltam no gerador.
+
+Devolução ao Cérebro: `.claude/skills/modelar-carro-low-poly/SKILL.md`, `docs/modelar/banco-de-provas/carro-lowpoly-caminhos-2026-12-18/TENTATIVAS.md`.
