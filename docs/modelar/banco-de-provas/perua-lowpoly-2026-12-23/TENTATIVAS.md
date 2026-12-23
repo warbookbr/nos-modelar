@@ -30,3 +30,7 @@ Sobre as imagens [de lado](direita-com-linha-da-porta.png), [da frente](isometri
 ## O corte no meio
 
 Sobre a vista lateral da perua de ensaio de 4.900 mm, a pessoa marcou uma faixa vertical no meio da porta da frente e pediu: "da pra encurtar um pouco mais o carro, nessa região ai e mais ou menos nesse tamanho" (por: brigsd, 2026-12-23). A faixa mede cerca de 130 mm. O corte foi [desenhado nas duas](esbocos-corte-no-meio.png), a aprovada de 4.200 e a de ensaio, para ela dizer em qual vale.
+
+## A prova da skill
+
+Dois agentes novos, com o contexto da sessão à vista, e por isso sem prova cega. O primeiro fez 4.900 por 1.820 por 1.440 mm com medida exata, 1.436 triângulos e malha fechada, e achou o buraco do gerador: o vidro de trás ia a 49 graus sem recusa. Entraram a recusa acima de 42 graus e o teto até 0,5. O segundo, já com elas, fez 5.050 por 1.840 por 1.430 mm: medida exata, 1.454 triângulos, malha fechada, duas recusas do gerador, com o valor que serve na mensagem, e um ajuste de olho no teto (0,471 para 0,484), que a skill passou a dizer.
