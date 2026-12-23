@@ -184,7 +184,7 @@
       "tipo": "numero",
       "unidade": "razao",
       "padrao": -0.031,
-      "minimo": -0.23,
+      "minimo": -0.225,
       "maximo": 0.21,
       "medio": -0.031
     },
@@ -475,8 +475,8 @@
           "tampa-no-pe"
         ]
       },
-      "expressao": "fimDaEstufa * entreEixos * comprimento - (0.166667 * (altura - picoDoTeto - alturaDaCintura * altura) + 0.007299 * (alturaDaCintura * altura - alturaDaSoleira * diametroPneu * altura / 2)) * (comprimento * entreEixos * (1 - baseDoParaBrisa - fimDaEstufa) - 0.958333 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) - comprimentoDoTeto * comprimento) / (0.833333 * (altura - picoDoTeto - alturaDaCintura * altura)) + 0.876471 * (1 - entreEixos - balancoDianteiro) * comprimento >= 0",
-      "motivo": "no três volumes com a tampa no pé da estufa, o pé do vidro traseiro passa da cauda, e a estufa deixa uma aba no ar; leve o fim da estufa para a frente ou alongue o teto, ou use perfilDaTraseira 'hatch'",
+      "expressao": "fimDaEstufa * entreEixos * comprimento - (0.166667 * (altura - picoDoTeto - alturaDaCintura * altura) + 0.007299 * (alturaDaCintura * altura - alturaDaSoleira * diametroPneu * altura / 2)) * (comprimento * entreEixos * (1 - baseDoParaBrisa - fimDaEstufa) - 0.958333 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) - comprimentoDoTeto * comprimento) / (0.833333 * (altura - picoDoTeto - alturaDaCintura * altura)) + 0.876471 * (1 - entreEixos - balancoDianteiro) * comprimento >= 20",
+      "motivo": "no três volumes com a tampa no pé da estufa, o pé do vidro traseiro fica a menos de 20 mm da cauda ou passa dela, e sobra uma lasca de tampa ou uma aba no ar; leve o fim da estufa para a frente ou alongue o teto, ou use perfilDaTraseira 'hatch'",
       "ajustar": [
         "fimDaEstufa",
         "comprimentoDoTeto"
