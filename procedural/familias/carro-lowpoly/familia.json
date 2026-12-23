@@ -1,7 +1,7 @@
 {
   "formato": "mecanifica.familia@1",
   "id": "carro-lowpoly",
-  "versao": "0.2.0",
+  "versao": "0.3.0",
   "nivel": "componente",
   "parametros": {
     "comprimento": {
@@ -230,7 +230,8 @@
     "perfilDaTraseira": {
       "tipo": "escolha",
       "opcoes": [
-        "tres-volumes"
+        "tres-volumes",
+        "hatch"
       ],
       "padrao": "tres-volumes"
     },
@@ -453,10 +454,50 @@
     },
     {
       "id": "vidro-traseiro-antes-da-cauda",
+      "quando": {
+        "perfilDaTraseira": [
+          "tres-volumes"
+        ]
+      },
       "expressao": "fimDaEstufa * entreEixos + 0.876471 * (1 - entreEixos - balancoDianteiro) > 0",
       "motivo": "no três volumes, o pé do vidro traseiro passa da cauda e a tampa some; leve o fim da estufa para a frente",
       "ajustar": [
         "fimDaEstufa"
+      ]
+    },
+    {
+      "id": "hatch-estufa-antes-da-face-de-tras",
+      "quando": {
+        "perfilDaTraseira": [
+          "hatch"
+        ]
+      },
+      "expressao": "fimDaEstufa * entreEixos * comprimento - (0.166667 * (altura - picoDoTeto - alturaDaCintura * altura) + 0.007299 * (alturaDaCintura * altura - alturaDaSoleira * diametroPneu * altura / 2)) * (comprimento * entreEixos * (1 - baseDoParaBrisa - fimDaEstufa) - 0.958333 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) - comprimentoDoTeto * comprimento) / (0.833333 * (altura - picoDoTeto - alturaDaCintura * altura)) + 0.924706 * (1 - entreEixos - balancoDianteiro) * comprimento >= 20",
+      "motivo": "no hatch, o pé do vidro traseiro chega a menos de 20 mm da face de trás da lataria ou passa dela, e a estufa deixa uma aba no ar; leve o fim da estufa para a frente, alongue o teto ou encurte o entre-eixos",
+      "ajustar": [
+        "fimDaEstufa",
+        "comprimentoDoTeto",
+        "entreEixos"
+      ]
+    },
+    {
+      "id": "hatch-porta-da-frente-atras-do-arco",
+      "quando": {
+        "perfilDaTraseira": [
+          "hatch"
+        ],
+        "fresta": [
+          "vinco",
+          "linha"
+        ]
+      },
+      "expressao": "min(comprimento * entreEixos * baseDoParaBrisa + 0.061798 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) + 0.034039 * comprimento * entreEixos * (1 - baseDoParaBrisa - fimDaEstufa), comprimento * entreEixos * (baseDoParaBrisa + 0.489074 * (1 - baseDoParaBrisa - fimDaEstufa)) - 3 * molduraDaJanela) - diametroPneu * altura / 2 * (1 + folgaDoArco) >= 20",
+      "motivo": "no hatch, a linha da frente da porta dianteira fica a menos de 20 mm do arco da roda ou o cruza; leve o pé do para-brisa para trás, diminua o pneu ou a folga do arco, ou alongue o carro",
+      "ajustar": [
+        "baseDoParaBrisa",
+        "diametroPneu",
+        "folgaDoArco",
+        "comprimento"
       ]
     },
     {
@@ -605,6 +646,24 @@
         "diametroPneu": 0.4,
         "inclinacaoDoParaBrisa": 35,
         "alturaDaCintura": 0.6
+      }
+    },
+    "hatch": {
+      "descricao": "um hatch de 3,75 m, com a traseira em pé",
+      "motivo": "o carro de dois volumes que a pessoa escolheu por esboço, com o teto comprido e o vidro de trás até perto da face de trás",
+      "parametros": {
+        "perfilDaTraseira": "hatch",
+        "comprimento": 3750,
+        "largura": 1650,
+        "altura": 1450,
+        "entreEixos": 0.65,
+        "balancoDianteiro": 0.19,
+        "diametroPneu": 0.42,
+        "alturaDaCintura": 0.62,
+        "baseDoParaBrisa": 0.17,
+        "inclinacaoDoParaBrisa": 50,
+        "comprimentoDoTeto": 0.44,
+        "fimDaEstufa": -0.194
       }
     }
   },

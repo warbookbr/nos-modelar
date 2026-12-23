@@ -5,6 +5,10 @@ Plano: [o gerador faz hatch](../../planos/2026-12-23-hatch-no-gerador-de-carro.m
 | Hipótese | Ensaio | Resultado medido | Destino |
 | --- | --- | --- | --- |
 | O sedã com `fimDaEstufa` no limite já faz um hatch | `npm run variantes` com `fimDaEstufa` -0,21 e `comprimentoDoTeto` 0,44 e 0,34 | a silhueta lê como hatch, mas a estufa passa da face de trás e deixa uma aba no ar, e nada recusa | descartada como forma final; serve de esboço |
+| Um perfil próprio, sem cauda, em que a lataria desce do pé do vidro direto à face de trás, tira a aba | perfil `hatch` com `fimDaEstufa` -0,194 | o pé do vidro fica 28,9 mm à frente da face de trás; 0 face da estufa além dela; carroceria fechada; 1.694 triângulos; os 5 perfis do sedã com o mesmo hash | adotada; espera a aprovação da pessoa |
+| O ponto mais de trás do corpo inteiro serve de régua para a aba | a aba plantada (`fimDaEstufa` -0,21) medida contra ele | 0 face acusada no hatch, porque o pé do vidro é ponto do corpo também | descartada; a régua mede o corpo abaixo do pé da estufa e acusa a aba |
+| A recusa da porta sobre o arco vale também no sedã sem mexer nas faixas | a restrição sobre o padrão e os 6 perfis, com cada extremo de faixa | 0 perfil recusado, mas `baseDoParaBrisa` -0,15 e `comprimento` 2.490 ficam sem perfil que os construa; o menor valor que constrói é 0,082 e 2.710 mm | parada, à espera de decisão; no hatch, adotada |
+| A recusa da estufa além da cauda vale também no sedã sem mexer nas faixas | a restrição sobre o padrão e os 6 perfis, com cada extremo de faixa | 0 perfil recusado, mas `fimDaEstufa` -0,3 fica sem perfil que o construa; o menor valor que constrói é -0,230 | parada, à espera de decisão; no hatch, adotada |
 
 ## A escolha da pessoa
 

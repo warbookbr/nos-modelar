@@ -39,9 +39,12 @@ const daFamilia = (parametros) => geometria(executarReceita({
 }).neutro);
 
 describe('o padrão da família carro-lowpoly', () => {
-  it('cobre os cinco perfis, com cada opção igual à da TABELA do carro de base', () => {
-    expect(Object.keys(GRAVADA).sort()).toEqual(Object.keys(CONTRATO_LIDO.perfis));
-    expect(VARIANTES.map((v) => v.nome).sort()).toEqual(Object.keys(CONTRATO_LIDO.perfis));
+  it('cobre os cinco perfis do sedã, com cada opção igual à da TABELA do carro de base', () => {
+    /* o hatch não é variante do carro de base, e a prova dele está em hatch.test.mjs */
+    const doSeda = Object.entries(CONTRATO_LIDO.perfis).filter(([, p]) => (p.parametros.perfilDaTraseira ?? 'tres-volumes') === 'tres-volumes').map(([nome]) => nome);
+    expect(doSeda).toHaveLength(5);
+    expect(Object.keys(GRAVADA).sort()).toEqual(doSeda);
+    expect(VARIANTES.map((v) => v.nome).sort()).toEqual(doSeda);
     const { perfil: _perfil, ...escolhas } = TABELA;
     for (const [nome, opcao] of Object.entries(escolhas)) expect(CONTRATO_LIDO.parametros[nome].padrao, nome).toBe(opcao);
   });

@@ -102,8 +102,8 @@ describe('a receita carro-lowpoly-base', () => {
     expect(plano.partes.map((p) => p.nome).sort()).toEqual([...PARTES].sort());
   });
 
-  it('as VARIANTES são os cinco perfis do contrato, e a conferência acusa o perfil que falta e o que sobra', () => {
-    const perfis = Object.keys(CONTRATO_LIDO.perfis);
+  it('as VARIANTES são os cinco perfis de três volumes do contrato, e a conferência acusa o perfil que falta e o que sobra', () => {
+    const perfis = Object.entries(CONTRATO_LIDO.perfis).filter(([, p]) => (p.parametros.perfilDaTraseira ?? 'tres-volumes') === 'tres-volumes').map(([nome]) => nome);
     const variantes = lerVariantes(modulo);
     expect(perfisForaDoContrato(variantes, perfis)).toEqual({ faltam: [], sobram: [] });
     /* defeito plantado: sem o alto e com um perfil inventado */

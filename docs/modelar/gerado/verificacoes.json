@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 869,
+  "verificacoes": 870,
   "gates": 46,
-  "testes": 823,
-  "completas": 92,
+  "testes": 824,
+  "completas": 93,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -634,6 +634,24 @@
     "teto": "10",
     "origem": "fatia 3 do plano 2 do carro low poly, a família no registro, 2026-12-19",
     "prova": "procedural/familias/carro-lowpoly/familia.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/hatch.test",
+   "caminho": "procedural/familias/carro-lowpoly/hatch.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "aba da estufa além da face de trás, hatch com malha aberta ou acima de 2.000 triângulos, tampa de porta-malas no hatch,",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/contornos.js",
+     "procedural/familias/carro-lowpoly/familia.json"
+    ],
+    "camada": "lento",
+    "teto": "40",
+    "origem": "a pessoa circulou a aba no esboço do hatch, 2026-12-23",
+    "prova": "procedural/familias/carro-lowpoly/hatch.test.mjs"
    }
   },
   {

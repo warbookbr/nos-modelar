@@ -30,7 +30,8 @@ export const PARAMETROS = Object.freeze([
    escolhas do carro de base desde 2026-12-22. As outras opções da ficha entram quando a pessoa as aprovar. */
 export const ESCOLHAS = Object.freeze({
   ombroDoArco: Object.freeze(['nenhum']),
-  perfilDaTraseira: Object.freeze(['tres-volumes']),
+  /* o perfil da traseira (`TRASEIRA`): o três volumes, com porta-malas, ou o hatch, de dois volumes */
+  perfilDaTraseira: Object.freeze(['tres-volumes', 'hatch']),
   /* o ombro da cintura na seção de frente, entre a lateral reta e o pé da estufa (`SECAO.corpoDeBaixo`) */
   ombro: Object.freeze(['duplo', 'simples', 'reto']),
   /* o teto, no comprimento e no canto com o para-brisa e o vidro traseiro (`TETOS`) */
@@ -164,7 +165,20 @@ const FRENTE = Object.freeze({
 });
 
 /* Perfil da traseira na lateral, do topo do vidro traseiro ao pé (começo do arco traseiro). O z vai do eixo traseiro à
-   ponta de trás; as alturas de baixo, do chão à cauda. */
+   ponta de trás; as alturas de baixo, do chão à cauda.
+   - `tres-volumes`, o padrão: a tampa do porta-malas vai do pé do vidro traseiro à cauda e dela desce à face de trás.
+   - `hatch`, a traseira em pé que a pessoa escolheu por esboço em 2026-12-23: sem tampa nem cauda, a lataria vai do pé do vidro traseiro
+     direto ao alto da face de trás. O vidro desce sempre ao pé da estufa (`semPortaMalas`), e a escolha `portaMalas` não muda o carro. O
+     pé do vidro fica à frente da face de trás, pela restrição `hatch-estufa-antes-da-face-de-tras`. Da face de trás para baixo a forma
+     é a do três volumes, e as lanternas e o para-choque são os mesmos. */
+const FACE_DE_TRAS = Object.freeze([
+  { nome: 'altoDaFaceTraseira', z: ['zT', 'zTras', 0.924706], y: ['chao', 'yCauda', 0.895028] },
+  { z: ['zT', 'zTras', 0.924706], y: ['chao', 'yCauda', 0.618785] },
+  { z: 'zTras', y: ['chao', 'yCauda', 0.618785] },
+  { z: 'zTras', y: ['chao', 'yCauda', 0.453039] },
+  { z: ['zT', 'zTras', 0.924706], y: ['chao', 'yCauda', 0.453039] },
+  { z: ['zT', 'zTras', 0.870588], y: ['chao', 'yCauda', 0.314917] },
+]);
 const TRASEIRA = Object.freeze({
   'tres-volumes': Object.freeze({
     pe: ['chao', 'yCauda', 0.314917],
@@ -173,15 +187,18 @@ const TRASEIRA = Object.freeze({
     linha: [
       { nome: 'quebraDaTampa', z: ['zBaseTampa', 'zTras', 0.064935], y: ['yCauda', 'yBaseTampa', 0.670588] },
       { nome: 'cauda', z: ['zT', 'zTras', 0.876471], y: 'yCauda' },
-      { nome: 'altoDaFaceTraseira', z: ['zT', 'zTras', 0.924706], y: ['chao', 'yCauda', 0.895028] },
-      { z: ['zT', 'zTras', 0.924706], y: ['chao', 'yCauda', 0.618785] },
-      { z: 'zTras', y: ['chao', 'yCauda', 0.618785] },
-      { z: 'zTras', y: ['chao', 'yCauda', 0.453039] },
-      { z: ['zT', 'zTras', 0.924706], y: ['chao', 'yCauda', 0.453039] },
-      { z: ['zT', 'zTras', 0.870588], y: ['chao', 'yCauda', 0.314917] },
+      ...FACE_DE_TRAS,
     ],
     pontos: { pontaTraseira: { z: 'zTras', y: ['chao', 'yCauda', 0.535912] } },
     /* na planta: a face de trás em fração da meia largura, com o chanfro a 45° até o flanco */
+    planta: { chanfroGraus: 45, face: ['zero', 'meiaLargura', 0.927273] },
+  }),
+  hatch: Object.freeze({
+    semPortaMalas: true,
+    pe: ['chao', 'yCauda', 0.314917],
+    baseTampa: ['yCintura', 'yBordaDoTeto', 0.166667],
+    linha: FACE_DE_TRAS,
+    pontos: { pontaTraseira: { z: 'zTras', y: ['chao', 'yCauda', 0.535912] } },
     planta: { chanfroGraus: 45, face: ['zero', 'meiaLargura', 0.927273] },
   }),
 });
@@ -648,7 +665,7 @@ export function esqueletoDaFamilia(parametros) {
      portas segue lendo o pé do vidro de antes, nas âncoras, e as portas não mudam */
   const portaMalas = p.portaMalas ?? ESCOLHAS.portaMalas[0];
   const yPeDaEstufa = corpo.at(-1)[1];
-  const tampaNoPe = portaMalas === 'tampa-no-pe' && A.yBaseTampa > yPeDaEstufa;
+  const tampaNoPe = (portaMalas === 'tampa-no-pe' || traseira.semPortaMalas) && A.yBaseTampa > yPeDaEstufa;
   const formaDaTraseira = portaMalas === 'com-quebra' ? traseira : { ...traseira, linha: traseira.linha.filter((q) => q.nome !== 'quebraDaTampa') };
   const linhaTraseira = formaDaTraseira.linha.map((q) => noFundo(ponto(A, q))).map(([z, y]) => [z, tampaNoPe ? Math.min(y, yPeDaEstufa) : y]);
   const baseTampa = tampaNoPe
@@ -805,7 +822,8 @@ export function contornosDaFamilia(parametros) {
       trasDaFaceCentral: E.trasDaFaceCentral,
       bordaDoTetoTraseira: bordaT,
       baseTampa,
-      cauda: deTras.cauda,
+      /* o hatch não tem cauda */
+      ...(deTras.cauda ? { cauda: deTras.cauda } : {}),
       pontaTraseira: E.pontaTraseira,
       centroDaRodaDianteira: [A.zD, A.R],
       centroDaRodaTraseira: [A.zT, A.R],

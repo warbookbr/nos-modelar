@@ -1,9 +1,9 @@
 {
   "formato": "mecanifica.aprovacao-da-familia@1",
   "familia": "carro-lowpoly",
-  "versao": "0.2.0",
+  "versao": "0.3.0",
   "mecanica": {
-    "data": "2026-12-22",
+    "data": "2026-12-23",
     "pontos": {
       "medio": {
         "parametros": {
@@ -54,7 +54,7 @@
       }
     },
     "varredura": {
-      "sondas": 88,
+      "sondas": 89,
       "recusasDeclaradas": [
         {
           "ponto": "afunilamentoDaEstufa=69",
@@ -322,10 +322,57 @@
         },
         "hash": "sha256:d57aec34ac8e7c776f9bea13ca46231a6f1dab46cbef9dc976cf315b2ff0c222",
         "medidas": []
+      },
+      "hatch": {
+        "parametros": {
+          "afunilamentoDaEstufa": 175,
+          "afunilamentoDaFrente": 0.08,
+          "afunilamentoDaTraseira": 0.05,
+          "altura": 1450,
+          "alturaDaCauda": 0.995,
+          "alturaDaCintura": 0.62,
+          "alturaDaSoleira": 0.726,
+          "alturaDoNariz": 0.907,
+          "alturaDoOmbro": 0.333,
+          "aro": "calota",
+          "balancoDianteiro": 0.19,
+          "baseDoParaBrisa": 0.17,
+          "cantos": "reto",
+          "comprimento": 3750,
+          "comprimentoDoTeto": 0.44,
+          "diametroPneu": 0.42,
+          "entreEixos": 0.65,
+          "faceCentralDoTeto": 0.491,
+          "farois": "dois-retangulares",
+          "fimDaEstufa": -0.194,
+          "folgaDoArco": 0.161,
+          "fresta": "vinco",
+          "inclinacaoDoParaBrisa": 50,
+          "ladosDoArco": 12,
+          "ladosDoPneu": 12,
+          "lanternas": "nos-cantos",
+          "largura": 1650,
+          "larguraPneu": 0.331,
+          "molduraDaJanela": 40,
+          "ombro": "simples",
+          "ombroDoArco": "nenhum",
+          "ombroNaFrente": "afinando",
+          "paraChoque": "peca",
+          "perfilDaTraseira": "hatch",
+          "picoDoTeto": 30,
+          "portaMalas": "tampa-no-pe",
+          "recuoDaRoda": 20,
+          "salienciaDoOmbro": 60,
+          "teto": "plano-sem-chanfro",
+          "topoDoParaBrisa": "no-corte-das-portas",
+          "topoDoVidroTraseiro": "no-corte-das-portas"
+        },
+        "hash": "sha256:f5ea23f7ec0f9bbc0ed111882dc08fe3d1574f305b79ddbfb63f81b97fa8578d",
+        "medidas": []
       }
     },
     "escalasDosPerfis": {
-      "sondas": 270,
+      "sondas": 324,
       "recusasDeclaradas": [
         {
           "ponto": "alto: afunilamentoDaEstufa=69",
@@ -497,6 +544,74 @@
         },
         {
           "ponto": "grande: fimDaEstufa=0.21",
+          "restricao": "teto-antes-do-vidro-traseiro"
+        },
+        {
+          "ponto": "hatch: afunilamentoDaEstufa=69",
+          "restricao": "para-brisa-dentro-da-estufa"
+        },
+        {
+          "ponto": "hatch: altura=1100",
+          "restricao": "hatch-estufa-antes-da-face-de-tras"
+        },
+        {
+          "ponto": "hatch: altura=2100",
+          "restricao": "teto-antes-do-vidro-traseiro"
+        },
+        {
+          "ponto": "hatch: alturaDaCintura=0.72",
+          "restricao": "hatch-estufa-antes-da-face-de-tras"
+        },
+        {
+          "ponto": "hatch: balancoDianteiro=0.26",
+          "restricao": "arco-traseiro-longe-da-traseira"
+        },
+        {
+          "ponto": "hatch: baseDoParaBrisa=-0.15",
+          "restricao": "hatch-estufa-antes-da-face-de-tras"
+        },
+        {
+          "ponto": "hatch: baseDoParaBrisa=0.35",
+          "restricao": "teto-antes-do-vidro-traseiro"
+        },
+        {
+          "ponto": "hatch: comprimento=2490",
+          "restricao": "arco-traseiro-longe-da-traseira"
+        },
+        {
+          "ponto": "hatch: comprimento=5600",
+          "restricao": "hatch-estufa-antes-da-face-de-tras"
+        },
+        {
+          "ponto": "hatch: comprimentoDoTeto=0.15",
+          "restricao": "hatch-estufa-antes-da-face-de-tras"
+        },
+        {
+          "ponto": "hatch: diametroPneu=0.55",
+          "restricao": "topo-do-arco-abaixo-da-cintura"
+        },
+        {
+          "ponto": "hatch: entreEixos=0.5",
+          "restricao": "teto-antes-do-vidro-traseiro"
+        },
+        {
+          "ponto": "hatch: entreEixos=0.72",
+          "restricao": "arco-traseiro-longe-da-traseira"
+        },
+        {
+          "ponto": "hatch: fimDaEstufa=-0.3",
+          "restricao": "hatch-estufa-antes-da-face-de-tras"
+        },
+        {
+          "ponto": "hatch: fimDaEstufa=0.21",
+          "restricao": "teto-antes-do-vidro-traseiro"
+        },
+        {
+          "ponto": "hatch: inclinacaoDoParaBrisa=15",
+          "restricao": "hatch-estufa-antes-da-face-de-tras"
+        },
+        {
+          "ponto": "hatch: inclinacaoDoParaBrisa=65",
           "restricao": "teto-antes-do-vidro-traseiro"
         }
       ]

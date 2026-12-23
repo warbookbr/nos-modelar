@@ -1,7 +1,7 @@
 /* A família carro-lowpoly chamada por uma receita, como as outras do registro: a composição emite pela operação própria
    `carroLowpoly` a carroceria, as quatro rodas e os seis vidros do mesmo sólido de `solido.js`, as partes `carroceria`, `rodas` e
    `vidros` cobrem todas as faces, cada vidro achado pelo raio que vem de fora, a malha é determinística, cada perfil é chamável, e cada restrição recusa dizendo o valor que serve dos parâmetros que
-   ela nomeia (com as opções de antes ditas por nome; as oito partes do padrão, nos cinco perfis), valor com que o carro então se constrói.
+   ela nomeia (com as opções de antes ditas por nome; as oito partes do padrão, em todo perfil), valor com que o carro então se constrói.
  * ---
  * defeito: família do carro fora do registro ou da receita, parte faltando ou trocada entre carroceria, rodas e vidros, perfil que não
  *   se chama, recusa de restrição sem o valor que serve ou com um valor que não serve, restrição que deixa de ser inalcançável, ou
@@ -36,7 +36,7 @@ describe('a família carro-lowpoly no registro', () => {
   it('está em FAMILIAS, aprovada por perfis, e traz a operação carroLowpoly ao registro de operações', () => {
     expect(FAMILIAS).toContain(CARRO_LOWPOLY);
     expect(CONTRATO_LIDO.aprovacao).toBe('por-perfis');
-    expect(Object.keys(CONTRATO_LIDO.perfis)).toEqual(['alto', 'baixo', 'base', 'compacto', 'grande']);
+    expect(Object.keys(CONTRATO_LIDO.perfis)).toEqual(['alto', 'baixo', 'base', 'compacto', 'grande', 'hatch']);
     for (const perfil of Object.values(CONTRATO_LIDO.perfis)) expect(perfil.motivo).toMatch(/\S/);
     expect(registro.registroOperacoes.resolver('carroLowpoly')).toBeTruthy();
   });
@@ -72,7 +72,7 @@ describe('a família carro-lowpoly no registro', () => {
     expect(medirFaceDegenerada(neutro).faces.map((f) => f.id)).toEqual([id]);
   });
 
-  it('no padrão, a receita gera as oito partes do carro de base cobrindo todas as faces, nos cinco perfis, sem face sem área', () => {
+  it('no padrão, a receita gera as oito partes do carro de base cobrindo todas as faces, em todo perfil, sem face sem área', () => {
     for (const perfil of Object.keys(CONTRATO_LIDO.perfis)) {
       const neutro = rodar({ perfil });
       expect(neutro.orfaos ?? [], perfil).toEqual([]);
@@ -106,6 +106,9 @@ describe('a recusa de cada restrição diz o valor que serve', () => {
     'canto-traseiro-do-teto-mais-raso-que-o-vidro-traseiro': { perfil: 'baixo', comprimentoDoTeto: 0.17, faceCentralDoTeto: 0.78, inclinacaoDoParaBrisa: 25.06, picoDoTeto: 43.58 },
     'vidro-traseiro-antes-da-cauda': { fimDaEstufa: -0.3 },
     'janela-traseira-entre-as-colunas': { perfil: 'alto', comprimentoDoTeto: 0.15 },
+    /* o fim da estufa do esboço 1, que deixava a aba, e o pé do para-brisa do carro de base levado para a frente */
+    'hatch-estufa-antes-da-face-de-tras': { perfil: 'hatch', fimDaEstufa: -0.21 },
+    'hatch-porta-da-frente-atras-do-arco': { perfil: 'hatch', fresta: 'vinco', baseDoParaBrisa: 0.08, inclinacaoDoParaBrisa: 58 },
     'para-brisa-dentro-da-estufa': { afunilamentoDaEstufa: 69 },
   };
   /* sozinhas: nenhum canto das faixas as viola; dominada: onde ela é violada, outra restrição, de id anterior, já recusou */
