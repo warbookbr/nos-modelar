@@ -1,6 +1,6 @@
 # Tentativas: o hatch no gerador de carro low poly
 
-Plano: [o gerador faz hatch](../../planos/2026-12-23-hatch-no-gerador-de-carro.md). Os três esboços para a pessoa escolher saíram do sedã com o fim da estufa levado à ponta do carro, todos com 3.750 por 1.650 por 1.450 mm: [de lado](esbocos-lateral.png) e [em três quartos](esbocos-isometrica.png). São esboços de caráter, e não medida.
+Plano: [o gerador faz hatch](../../decisoes/PLANOS-ENCERRADOS.md). Os três esboços para a pessoa escolher saíram do sedã com o fim da estufa levado à ponta do carro, todos com 3.750 por 1.650 por 1.450 mm: [de lado](esbocos-lateral.png) e [em três quartos](esbocos-isometrica.png). São esboços de caráter, e não medida.
 
 | Hipótese | Ensaio | Resultado medido | Destino |
 | --- | --- | --- | --- |
