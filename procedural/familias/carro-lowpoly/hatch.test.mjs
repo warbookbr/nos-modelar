@@ -77,9 +77,8 @@ describe('o hatch da família carro-lowpoly', () => {
     const seda = { perfilDaTraseira: 'tres-volumes' };
     for (const [id, folga, limite, nome, pedido] of [
       ['estufa-antes-da-face-de-tras', daFace, 20, 'fimDaEstufa', { fimDaEstufa: -0.21 }],
-      ['estufa-antes-da-face-de-tras', daFace, 20, 'fimDaEstufa', { altura: 1100 }],
+      ['estufa-antes-da-face-de-tras', daFace, 20, 'fimDaEstufa', { altura: 1350 }],
       ['vidro-perto-da-face-de-tras', daFace, 150, 'fimDaEstufa', { fimDaEstufa: -0.13 }],
-      ['vidro-perto-da-face-de-tras', daFace, 150, 'fimDaEstufa', { perfil: 'base', perfilDaTraseira: 'hatch' }],
       ['porta-da-frente-atras-do-arco', daPorta, 20, 'baseDoParaBrisa', { baseDoParaBrisa: 0.09, inclinacaoDoParaBrisa: 58 }],
       ['porta-da-frente-atras-do-arco', daPorta, 20, 'baseDoParaBrisa', { perfil: 'base', baseDoParaBrisa: 0.09 }],
       ['estufa-antes-da-cauda', daCauda, 20, 'fimDaEstufa', { ...seda, fimDaEstufa: -0.21 }],
@@ -100,6 +99,10 @@ describe('o hatch da família carro-lowpoly', () => {
       expect(s.carroceria.fechado, rotulo).toBe(true);
       expect(abaDaEstufa(s), rotulo).toEqual([]);
     }
+    /* sobre o carro de base, nenhum fim da estufa sozinho dá o hatch: o que chega à face de trás deita o vidro, e a mensagem o diz e aponta o perfil */
+    const sobreOBase = recusa({ perfil: 'base', perfilDaTraseira: 'hatch' });
+    expect(sobreOBase?.restricao).toBe('vidro-perto-da-face-de-tras');
+    expect(sobreOBase.message).toMatch(/-0\.1798\d*, cai em 'vidro-traseiro-ate-42-graus'.*use o perfil 'hatch'/s);
   });
 
   it('no três volumes, a tampa acima do pé da estufa não faz aba até o menor fim da estufa que o contrato aceita', () => {

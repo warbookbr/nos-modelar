@@ -8,6 +8,8 @@ Plano: [o gerador faz perua](../../planos/2026-12-23-perua-no-gerador-de-carro.m
 | O contorno do esboço aprovado entra no gerador como está | `fimDaEstufa` -0,292 e `comprimentoDoTeto` 0,4448 | o pé do vidro fica a 12,3 mm da face de trás, abaixo dos 20 mm da recusa da aba | ajustado para -0,283 e 0,44: 34,8 mm, vidro a 37,7 graus, teto 24 mm mais curto atrás; só o mínimo de `fimDaEstufa` muda de faixa |
 | A borda da janela de trás dada na própria janela, por fração do caminho do vidro à coluna do meio, reproduz o desenho | o perfil `perua` medido na malha do vidro | coluna de 134,9 mm no alto e 249,5 mm na cintura; borda a 26,9 graus; janela da frente 60 mm mais curta | adotada; espera a aprovação da pessoa |
 | A cintura de 0,62 do esboço serve | as faces finas da carroceria | 4 lascas de 0,5 mm entre o arco da frente e a dobra da soleira, as mesmas do hatch; com 0,622 (3 mm acima), 0 | cintura em 0,622 |
+| A perua de 4.900 por 1.820 por 1.440 mm sai do perfil só com `fimDaEstufa` -0,282 | o ângulo do vidro traseiro na malha | 49 graus, contra 37,7 no perfil, e nada recusava; parecia hatch de traseira caída | recusa acima de 42 graus no hatch e na perua |
+| O teto mais longo segura o ângulo com o para-brisa do perfil | a mesma perua com `comprimentoDoTeto` 0,474, e o teto que cada comprimento pede para 38 graus | 38 graus, sem aba nem face fina nova; a de 5.600 mm pede 0,4975 | máximo de `comprimentoDoTeto` de 0,44 a 0,5 |
 
 ## A primeira resposta da pessoa
 

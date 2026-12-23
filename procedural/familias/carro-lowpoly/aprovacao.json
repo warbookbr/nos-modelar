@@ -1,7 +1,7 @@
 {
   "formato": "mecanifica.aprovacao-da-familia@1",
   "familia": "carro-lowpoly",
-  "versao": "0.4.0",
+  "versao": "0.5.0",
   "mecanica": {
     "data": "2026-12-23",
     "pontos": {
@@ -81,7 +81,7 @@
           "restricao": "porta-da-frente-atras-do-arco"
         },
         {
-          "ponto": "comprimentoDoTeto=0.44",
+          "ponto": "comprimentoDoTeto=0.5",
           "restricao": "teto-antes-do-vidro-traseiro"
         },
         {
@@ -462,6 +462,10 @@
           "restricao": "janela-traseira-entre-as-colunas"
         },
         {
+          "ponto": "alto: comprimentoDoTeto=0.5",
+          "restricao": "teto-antes-do-vidro-traseiro"
+        },
+        {
           "ponto": "alto: diametroPneu=0.55",
           "restricao": "porta-da-frente-atras-do-arco"
         },
@@ -502,7 +506,7 @@
           "restricao": "porta-da-frente-atras-do-arco"
         },
         {
-          "ponto": "baixo: comprimentoDoTeto=0.44",
+          "ponto": "baixo: comprimentoDoTeto=0.5",
           "restricao": "teto-antes-do-vidro-traseiro"
         },
         {
@@ -550,7 +554,7 @@
           "restricao": "porta-da-frente-atras-do-arco"
         },
         {
-          "ponto": "base: comprimentoDoTeto=0.44",
+          "ponto": "base: comprimentoDoTeto=0.5",
           "restricao": "teto-antes-do-vidro-traseiro"
         },
         {
@@ -594,7 +598,7 @@
           "restricao": "arco-traseiro-longe-da-traseira"
         },
         {
-          "ponto": "compacto: comprimentoDoTeto=0.44",
+          "ponto": "compacto: comprimentoDoTeto=0.5",
           "restricao": "teto-antes-do-vidro-traseiro"
         },
         {
@@ -638,7 +642,7 @@
           "restricao": "janela-traseira-entre-as-colunas"
         },
         {
-          "ponto": "grande: comprimentoDoTeto=0.44",
+          "ponto": "grande: comprimentoDoTeto=0.5",
           "restricao": "teto-antes-do-vidro-traseiro"
         },
         {
@@ -776,6 +780,10 @@
         {
           "ponto": "perua: inclinacaoDoParaBrisa=65",
           "restricao": "teto-antes-do-vidro-traseiro"
+        },
+        {
+          "ponto": "perua: picoDoTeto=60",
+          "restricao": "vidro-traseiro-ate-42-graus"
         }
       ]
     }

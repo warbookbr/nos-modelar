@@ -1,7 +1,7 @@
 {
   "formato": "mecanifica.familia@1",
   "id": "carro-lowpoly",
-  "versao": "0.4.0",
+  "versao": "0.5.0",
   "nivel": "componente",
   "parametros": {
     "comprimento": {
@@ -161,7 +161,7 @@
       "unidade": "razao",
       "padrao": 0.297,
       "minimo": 0.15,
-      "maximo": 0.44,
+      "maximo": 0.5,
       "medio": 0.297
     },
     "faceCentralDoTeto": {
@@ -510,6 +510,21 @@
       "expressao": "fimDaEstufa * entreEixos * comprimento - (0.166667 * (altura - picoDoTeto - alturaDaCintura * altura) + 0.007299 * (alturaDaCintura * altura - alturaDaSoleira * diametroPneu * altura / 2)) * (comprimento * entreEixos * (1 - baseDoParaBrisa - fimDaEstufa) - 0.958333 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) - comprimentoDoTeto * comprimento) / (0.833333 * (altura - picoDoTeto - alturaDaCintura * altura)) + 0.924706 * (1 - entreEixos - balancoDianteiro) * comprimento <= 150",
       "motivo": "no hatch e na perua, o pé do vidro traseiro fica a mais de 150 mm da face de trás, e a lataria entre os dois vira uma tampa de porta-malas; leve o fim da estufa para trás ou use o perfil 'hatch' ou 'perua', que já traz as proporções",
       "ajustar": [
+        "fimDaEstufa"
+      ]
+    },
+    {
+      "id": "vidro-traseiro-ate-42-graus",
+      "quando": {
+        "perfilDaTraseira": [
+          "hatch",
+          "perua"
+        ]
+      },
+      "expressao": "0.750337 * (altura - picoDoTeto - alturaDaCintura * altura) - (comprimento * entreEixos * (1 - baseDoParaBrisa - fimDaEstufa) - 0.958333 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) - comprimentoDoTeto * comprimento) >= 0",
+      "motivo": "no hatch e na perua, o vidro traseiro deita a mais de 42 graus da vertical, e a traseira em pé vira uma traseira caída; alongue o teto ou leve o fim da estufa para a frente",
+      "ajustar": [
+        "comprimentoDoTeto",
         "fimDaEstufa"
       ]
     },
