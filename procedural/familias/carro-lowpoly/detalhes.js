@@ -66,7 +66,8 @@ export function cadeiasDasPortas(E) {
   return [
     { camada: CAMADAS_DAS_FRESTAS.dianteira, nome: 'portaDianteira1', pts: [m0, ...anel.slice(0, k + 1), m1] },
     { camada: CAMADAS_DAS_FRESTAS.dianteira, nome: 'portaDianteira2', pts: [m1, ...anel.slice(k + 1), m0] },
-    { camada: CAMADAS_DAS_FRESTAS.traseira, nome: 'portaTraseira', pts: aparar(E.portas.traseira, LARGURA_DA_FRESTA / 2) },
+    /* a perua tem duas portas */
+    ...(E.portas.traseira ? [{ camada: CAMADAS_DAS_FRESTAS.traseira, nome: 'portaTraseira', pts: aparar(E.portas.traseira, LARGURA_DA_FRESTA / 2) }] : []),
   ];
 }
 

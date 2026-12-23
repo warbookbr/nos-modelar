@@ -76,10 +76,10 @@ describe('o hatch da família carro-lowpoly', () => {
     const daPorta = (E) => E.A.zD - E.portas.dianteira[0][0] - E.A.raioDoArco;
     const seda = { perfilDaTraseira: 'tres-volumes' };
     for (const [id, folga, limite, nome, pedido] of [
-      ['hatch-estufa-antes-da-face-de-tras', daFace, 20, 'fimDaEstufa', { fimDaEstufa: -0.21 }],
-      ['hatch-estufa-antes-da-face-de-tras', daFace, 20, 'fimDaEstufa', { altura: 1100 }],
-      ['hatch-vidro-perto-da-face-de-tras', daFace, 150, 'fimDaEstufa', { fimDaEstufa: -0.13 }],
-      ['hatch-vidro-perto-da-face-de-tras', daFace, 150, 'fimDaEstufa', { perfil: 'base', perfilDaTraseira: 'hatch' }],
+      ['estufa-antes-da-face-de-tras', daFace, 20, 'fimDaEstufa', { fimDaEstufa: -0.21 }],
+      ['estufa-antes-da-face-de-tras', daFace, 20, 'fimDaEstufa', { altura: 1100 }],
+      ['vidro-perto-da-face-de-tras', daFace, 150, 'fimDaEstufa', { fimDaEstufa: -0.13 }],
+      ['vidro-perto-da-face-de-tras', daFace, 150, 'fimDaEstufa', { perfil: 'base', perfilDaTraseira: 'hatch' }],
       ['porta-da-frente-atras-do-arco', daPorta, 20, 'baseDoParaBrisa', { baseDoParaBrisa: 0.09, inclinacaoDoParaBrisa: 58 }],
       ['porta-da-frente-atras-do-arco', daPorta, 20, 'baseDoParaBrisa', { perfil: 'base', baseDoParaBrisa: 0.09 }],
       ['estufa-antes-da-cauda', daCauda, 20, 'fimDaEstufa', { ...seda, fimDaEstufa: -0.21 }],
@@ -93,7 +93,7 @@ describe('o hatch da família carro-lowpoly', () => {
       const violada = folga(esqueletoDaFamilia({ ...parametrosDoCarro({ perfil }), ...trocas }));
       const s = hatch({ ...pedido, [nome]: erro.servem[nome] });
       const servida = folga(s.esqueleto);
-      const sentido = id === 'hatch-vidro-perto-da-face-de-tras' ? -1 : 1;
+      const sentido = id === 'vidro-perto-da-face-de-tras' ? -1 : 1;
       expect(sentido * (violada - limite), rotulo).toBeLessThan(0);
       expect(sentido * (servida - limite), rotulo).toBeGreaterThan(-0.05);
       expect(Math.abs(servida - limite), rotulo).toBeLessThan(1);
@@ -120,7 +120,7 @@ describe('o hatch da família carro-lowpoly', () => {
     });
     const finas = (s) => { const r = razoes(s.carroceria); return { menor: Math.min(...r), quantas: r.filter((x) => x < LIMITE_DE_FACE_FINA).length }; };
     const doPerfil = finas(hatch({ perfil: 'grande' }));
-    const { minimo } = CONTRATO_LIDO.parametros.fimDaEstufa;
+    const minimo = -0.225; /* o menor fim da estufa do três volumes no perfil; a faixa vai além pela perua */
     const noMinimo = finas(hatch({ perfil: 'grande', fimDaEstufa: minimo }));
     expect(noMinimo.quantas).toBe(doPerfil.quantas);
     expect(noMinimo.menor).toBeCloseTo(doPerfil.menor, 6);

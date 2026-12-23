@@ -315,7 +315,7 @@ export function referenciaDaFamilia(s) {
     ? [[bordaD[0], sx * vAlto[0]], [frenteDaFaceCentral[0], sx * alto[0]], [trasDaFaceCentral[0], sx * alto[0]], [bordaT[0], sx * vAlto[0]]]
     : [[frenteDaFaceCentral[0], sx * alto[0]], [trasDaFaceCentral[0], sx * alto[0]]]);
   const chanfros = estufa.length > 2 ? { chanfroDoTetoEsq: chanfro(1), chanfroDoTetoDir: chanfro(-1) } : {};
-  const portas = { [CAMADAS_DAS_FRESTAS.dianteira]: fechar(s.esqueleto.portas.dianteira), [CAMADAS_DAS_FRESTAS.traseira]: s.esqueleto.portas.traseira };
+  const portas = { [CAMADAS_DAS_FRESTAS.dianteira]: fechar(s.esqueleto.portas.dianteira), ...(s.esqueleto.portas.traseira ? { [CAMADAS_DAS_FRESTAS.traseira]: s.esqueleto.portas.traseira } : {}) };
   /* o afunilamento de cada canto com luz, em [z, x], do flanco ao canto da face */
   const afunilamentos = Object.fromEntries(Object.entries(s.esqueleto.luzes ?? {}).filter(([, luz]) => luz?.afunilamento).flatMap(([ponta, luz]) => [['Esq', 1], ['Dir', -1]].map(([lado, sx]) => [
     `afunilamentoDa${ponta === 'frente' ? 'Frente' : 'Traseira'}${lado}`, luz.afunilamento.map(([z, x]) => [z, sx * x]),
@@ -611,8 +611,10 @@ export function conferenciaDosDetalhes(s, { trechos = trechosDosDetalhes(LATERAL
   if (s.esqueleto.fresta !== 'nenhuma') {
     for (const [lado, sx] of Object.entries(lados)) {
       for (const [camada, segmentos] of Object.entries(bordaDasFrestas(s.carroceria, sx))) {
+        /* o carro sem a porta não tem a linha nem o sulco dela; o sulco sem linha reprova */
+        if (!trechos[camada] && !segmentos.length) continue;
         detalhes[camada] ??= {};
-        detalhes[camada][lado] = desvioDoSulco(trechos[camada], segmentos, LARGURA_DA_FRESTA / 2);
+        detalhes[camada][lado] = trechos[camada] ? desvioDoSulco(trechos[camada], segmentos, LARGURA_DA_FRESTA / 2) : { desvio: null };
       }
     }
   }
@@ -638,7 +640,8 @@ export function trechosDosDetalhesDaFamilia(s) {
   const retorno = (pc, zCanto) => [[zCanto, pc.yAte], [pc.zDe, pc.yAte], [pc.zDe, pc.yDe], [zCanto, pc.yDe]];
   return {
     [CAMADAS_DAS_FRESTAS.dianteira]: fechar(portas.dianteira),
-    [CAMADAS_DAS_FRESTAS.traseira]: portas.traseira,
+    /* o carro de duas portas não tem a de trás */
+    ...(portas.traseira ? { [CAMADAS_DAS_FRESTAS.traseira]: portas.traseira } : {}),
     paraChoqueDianteiro: retorno(paraChoques.dianteiro, zCantoD),
     paraChoqueTraseiro: retorno(paraChoques.traseiro, zCantoT),
   };

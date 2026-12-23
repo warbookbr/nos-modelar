@@ -36,7 +36,7 @@ describe('a família carro-lowpoly no registro', () => {
   it('está em FAMILIAS, aprovada por perfis, e traz a operação carroLowpoly ao registro de operações', () => {
     expect(FAMILIAS).toContain(CARRO_LOWPOLY);
     expect(CONTRATO_LIDO.aprovacao).toBe('por-perfis');
-    expect(Object.keys(CONTRATO_LIDO.perfis)).toEqual(['alto', 'baixo', 'base', 'compacto', 'grande', 'hatch']);
+    expect(Object.keys(CONTRATO_LIDO.perfis)).toEqual(['alto', 'baixo', 'base', 'compacto', 'grande', 'hatch', 'perua']);
     for (const perfil of Object.values(CONTRATO_LIDO.perfis)) expect(perfil.motivo).toMatch(/\S/);
     expect(registro.registroOperacoes.resolver('carroLowpoly')).toBeTruthy();
   });
@@ -108,8 +108,11 @@ describe('a recusa de cada restrição diz o valor que serve', () => {
     'estufa-antes-da-cauda': { portaMalas: 'tampa-no-pe', fimDaEstufa: -0.225 },
     'janela-traseira-entre-as-colunas': { perfil: 'alto', comprimentoDoTeto: 0.15 },
     /* o fim da estufa do esboço 1, que deixava a aba, e o pé do para-brisa do carro de base levado para a frente */
-    'hatch-estufa-antes-da-face-de-tras': { perfil: 'hatch', fimDaEstufa: -0.21 },
-    'hatch-vidro-perto-da-face-de-tras': { perfilDaTraseira: 'hatch' },
+    'estufa-antes-da-face-de-tras': { perfil: 'hatch', fimDaEstufa: -0.21 },
+    'vidro-perto-da-face-de-tras': { perfilDaTraseira: 'hatch' },
+    'perua-porta-da-frente-atras-do-arco': { perfil: 'perua', fresta: 'vinco', baseDoParaBrisa: 0.093, balancoDianteiro: 0.164 },
+    'perua-porta-antes-do-arco-de-tras': { perfil: 'perua', fresta: 'vinco', comprimento: 2852, baseDoParaBrisa: 0.347 },
+    'perua-coluna-de-tras-com-uma-moldura': { perfil: 'perua', comprimentoDoTeto: 0.152, fimDaEstufa: -0.202 },
     'porta-da-frente-atras-do-arco': { fresta: 'vinco', baseDoParaBrisa: 0.09 },
     /* só num canto das faixas: o teto curto e o vidro traseiro deitado num carro curto e baixo */
     'teto-plano-de-ao-menos-150': { teto: 'plano', altura: 1100, alturaDaCintura: 0.72, balancoDianteiro: 0.26, baseDoParaBrisa: 0.09, comprimento: 2720, comprimentoDoTeto: 0.15, entreEixos: 0.5, fimDaEstufa: -0.225, inclinacaoDoParaBrisa: 65, picoDoTeto: 60 },

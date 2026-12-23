@@ -26,6 +26,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { lerHistorico } from './vitest-duracoes.mjs';
 
 export const TESTES_LENTOS = [
+  /* 2026-12-23: a perua do carro low poly em cada extremo de faixa; uns 8 s sozinha (plano da perua no gerador de carro, fatia 2) */
+  'procedural/familias/carro-lowpoly/perua.test.mjs',
   /* 2026-12-23: o hatch do carro low poly em cada extremo de faixa; uns 11 s sozinho (plano do hatch no gerador de carro, fatia 2) */
   'procedural/familias/carro-lowpoly/hatch.test.mjs',
   /* 2026-12-22: copia o repositório e roda nela cada comando que grava; uns 42 s sozinho (plano cérebro por etapa e técnica, fatia 5) */

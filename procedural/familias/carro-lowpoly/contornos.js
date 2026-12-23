@@ -30,8 +30,8 @@ export const PARAMETROS = Object.freeze([
    escolhas do carro de base desde 2026-12-22. As outras opções da ficha entram quando a pessoa as aprovar. */
 export const ESCOLHAS = Object.freeze({
   ombroDoArco: Object.freeze(['nenhum']),
-  /* o perfil da traseira (`TRASEIRA`): o três volumes, com porta-malas, ou o hatch, de dois volumes */
-  perfilDaTraseira: Object.freeze(['tres-volumes', 'hatch']),
+  /* o perfil da traseira (`TRASEIRA`): o três volumes, com porta-malas, ou o hatch e a perua, de dois volumes */
+  perfilDaTraseira: Object.freeze(['tres-volumes', 'hatch', 'perua']),
   /* o ombro da cintura na seção de frente, entre a lateral reta e o pé da estufa (`SECAO.corpoDeBaixo`) */
   ombro: Object.freeze(['duplo', 'simples', 'reto']),
   /* o teto, no comprimento e no canto com o para-brisa e o vidro traseiro (`TETOS`) */
@@ -169,8 +169,13 @@ const FRENTE = Object.freeze({
    - `tres-volumes`, o padrão: a tampa do porta-malas vai do pé do vidro traseiro à cauda e dela desce à face de trás.
    - `hatch`, a traseira em pé que a pessoa escolheu por esboço em 2026-12-23: sem tampa nem cauda, a lataria vai do pé do vidro traseiro
      direto ao alto da face de trás. O vidro desce sempre ao pé da estufa (`semPortaMalas`), e a escolha `portaMalas` não muda o carro. O
-     pé do vidro fica à frente da face de trás, pela restrição `hatch-estufa-antes-da-face-de-tras`. Da face de trás para baixo a forma
-     é a do três volumes, e as lanternas e o para-choque são os mesmos. */
+     pé do vidro fica à frente da face de trás, pela restrição `estufa-antes-da-face-de-tras`. Da face de trás para baixo a forma
+     é a do três volumes, e as lanternas e o para-choque são os mesmos.
+   - `perua`, a que a pessoa desenhou por cima do esboço em 2026-12-23: a traseira do hatch, com o teto até perto da ponta, e o `lado` dela:
+     duas portas (sem a porta de trás, nem o sulco dela), a coluna do meio mais à frente, e a janela de trás fixa, com a borda de trás dada
+     na própria janela (`janelaDeTras`): em cada altura, a fração `t` do caminho da reta do vidro traseiro do carro à coluna do meio. A
+     coluna que sobra entre a janela e o vidro alarga de cima para baixo. O lado vem da opção, e não de escolha à parte: as duas
+     portas e a janela foram desenhadas para este contorno, e a escolha solta pediria forma para o sedã e o hatch também. */
 const FACE_DE_TRAS = Object.freeze([
   { nome: 'altoDaFaceTraseira', z: ['zT', 'zTras', 0.924706], y: ['chao', 'yCauda', 0.895028] },
   { z: ['zT', 'zTras', 0.924706], y: ['chao', 'yCauda', 0.618785] },
@@ -179,7 +184,7 @@ const FACE_DE_TRAS = Object.freeze([
   { z: ['zT', 'zTras', 0.924706], y: ['chao', 'yCauda', 0.453039] },
   { z: ['zT', 'zTras', 0.870588], y: ['chao', 'yCauda', 0.314917] },
 ]);
-const TRASEIRA = Object.freeze({
+const DE_TRAS = Object.freeze({
   'tres-volumes': Object.freeze({
     pe: ['chao', 'yCauda', 0.314917],
     /* a altura do pé do vidro traseiro, que nenhum parâmetro dá: da cintura à borda do teto */
@@ -200,6 +205,13 @@ const TRASEIRA = Object.freeze({
     linha: FACE_DE_TRAS,
     pontos: { pontaTraseira: { z: 'zTras', y: ['chao', 'yCauda', 0.535912] } },
     planta: { chanfroGraus: 45, face: ['zero', 'meiaLargura', 0.927273] },
+  }),
+});
+const TRASEIRA = Object.freeze({
+  ...DE_TRAS,
+  perua: Object.freeze({
+    ...DE_TRAS.hatch,
+    lado: Object.freeze({ colunaB: ['zBasePB', 'zBaseTampa', 0.467666], janelaDeTras: Object.freeze({ alto: 0.111221, cintura: 0.16128 }) }),
   }),
 });
 
@@ -679,7 +691,8 @@ export function esqueletoDaFamilia(parametros) {
     : secaoDaEstufa;
   /* o vão das portas acima da cintura e as janelas laterais, em [z, y] */
   A.yAltoDaPorta = coordenada(A, VAO_DAS_PORTAS.altoDaPorta);
-  const zB = coordenada(A, VAO_DAS_PORTAS.colunaB);
+  const { lado: ladoProprio = null } = traseira;
+  const zB = coordenada(A, ladoProprio?.colunaB ?? VAO_DAS_PORTAS.colunaB);
   /* a altura da borda lateral da estufa, que o vão das portas lê, em todo teto (sem o chanfro ela não é vértice da estufa) */
   const yBordaLateral = bordaLateral[1];
   /* a linha da coluna de referência do vão: do pé do vidro à borda do teto acima da borda lateral, e vertical abaixo do pé */
@@ -699,9 +712,21 @@ export function esqueletoDaFamilia(parametros) {
   /* cada vão é o polígono convexo dos pontos: quando a coluna traseira da face se deita, o canto de cima da borda de trás passa
      para trás do de baixo, e a borda de trás vira uma reta só */
   const colunaDeTras = VAO_DAS_PORTAS.colunaTraseira.map((q) => daColuna(colunaTraseira, -1, q));
+  /* o vão da janela fixa: a borda de trás da janela, pelas frações da opção no alto e na cintura, deslocada a moldura para fora, para a
+     conta da janela (`janelaDoVao`) devolver a borda onde a opção a põe */
+  const vaoDaJanelaFixa = ({ alto, cintura }) => {
+    const [topo, m] = [plano ? A.altura : A.yBordaDoTeto, p.molduraDaJanela];
+    const zTopo = zBordaT + ((zBordaT - A.zBaseTampa) * (topo - A.yBordaDoTeto)) / (A.yBordaDoTeto - A.yBaseTampa);
+    const noVidro = (y) => baseTampa[0] + ((zTopo - baseTampa[0]) * (y - baseTampa[1])) / (topo - baseTampa[1]);
+    const naBorda = (y, t) => [noVidro(y) + t * (zB - noVidro(y)), y];
+    const [a, c] = [naBorda(A.yAltoDaPorta - m, alto), naBorda(A.yCintura, cintura)];
+    const porAltura = (a[0] - c[0]) / (a[1] - c[1]);
+    const fora = (y) => [c[0] + porAltura * (y - c[1]) - m * Math.hypot(1, porAltura), y];
+    return [[zB, A.yCintura], [zB, A.yAltoDaPorta], fora(A.yAltoDaPorta), fora(A.yCintura)];
+  };
   const vaos = {
     dianteira: envoltoria([[joelho[0], A.yCintura], joelho, altoDaFrente, [zB, A.yAltoDaPorta], [zB, A.yCintura]]),
-    traseira: envoltoria([[zB, A.yCintura], [zB, A.yAltoDaPorta], ...colunaDeTras]),
+    traseira: ladoProprio ? vaoDaJanelaFixa(ladoProprio.janelaDeTras) : envoltoria([[zB, A.yCintura], [zB, A.yAltoDaPorta], ...colunaDeTras]),
   };
   /* as portas inteiras, em [z, y]: a dianteira fechada, a traseira aberta na coluna B, que a dianteira desenha */
   const yFundoDaPorta = coordenada(A, PORTAS.fundo);
@@ -710,9 +735,10 @@ export function esqueletoDaFamilia(parametros) {
   const [c1, c2] = colunaDeTras.slice(-2);
   const yPe = coordenada(A, PORTAS.peDaColunaTraseira);
   const peDaColuna = [c1[0] + ((c2[0] - c1[0]) * (yPe - c1[1])) / (c2[1] - c1[1]), yPe];
+  /* sem a porta de trás, a dianteira é a única do lado */
   const portas = {
     dianteira: [[joelho[0], yFundoDaPorta], joelho, altoDaFrente, [zB, A.yAltoDaPorta], [zB, yFundoDaPorta]],
-    traseira: [[zB, A.yAltoDaPorta], ...colunaDeTras.slice(0, -1), ...peDaPortaTraseira([A.zT, A.R], raioDoRecorte, c1, peDaColuna, yFundoDaPorta, LADOS_DO_RECORTE), [zB, yFundoDaPorta]],
+    ...(ladoProprio ? {} : { traseira: [[zB, A.yAltoDaPorta], ...colunaDeTras.slice(0, -1), ...peDaPortaTraseira([A.zT, A.R], raioDoRecorte, c1, peDaColuna, yFundoDaPorta, LADOS_DO_RECORTE), [zB, yFundoDaPorta]] }),
   };
   const janelas = Object.fromEntries(Object.entries(vaos).map(([nome, vao]) => [nome, janelaDoVao(vao, p.molduraDaJanela, A.yCintura)]));
   /* planta */
@@ -832,7 +858,7 @@ export function contornosDaFamilia(parametros) {
       trasDaFaceCentral: E.trasDaFaceCentral,
       bordaDoTetoTraseira: bordaT,
       baseTampa,
-      /* o hatch não tem cauda */
+      /* o hatch e a perua não têm cauda */
       ...(deTras.cauda ? { cauda: deTras.cauda } : {}),
       pontaTraseira: E.pontaTraseira,
       centroDaRodaDianteira: [A.zD, A.R],

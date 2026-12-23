@@ -1,7 +1,7 @@
 {
   "formato": "mecanifica.familia@1",
   "id": "carro-lowpoly",
-  "versao": "0.3.0",
+  "versao": "0.4.0",
   "nivel": "componente",
   "parametros": {
     "comprimento": {
@@ -184,7 +184,7 @@
       "tipo": "numero",
       "unidade": "razao",
       "padrao": -0.031,
-      "minimo": -0.225,
+      "minimo": -0.283,
       "maximo": 0.21,
       "medio": -0.031
     },
@@ -231,7 +231,8 @@
       "tipo": "escolha",
       "opcoes": [
         "tres-volumes",
-        "hatch"
+        "hatch",
+        "perua"
       ],
       "padrao": "tres-volumes"
     },
@@ -483,14 +484,15 @@
       ]
     },
     {
-      "id": "hatch-estufa-antes-da-face-de-tras",
+      "id": "estufa-antes-da-face-de-tras",
       "quando": {
         "perfilDaTraseira": [
-          "hatch"
+          "hatch",
+          "perua"
         ]
       },
       "expressao": "fimDaEstufa * entreEixos * comprimento - (0.166667 * (altura - picoDoTeto - alturaDaCintura * altura) + 0.007299 * (alturaDaCintura * altura - alturaDaSoleira * diametroPneu * altura / 2)) * (comprimento * entreEixos * (1 - baseDoParaBrisa - fimDaEstufa) - 0.958333 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) - comprimentoDoTeto * comprimento) / (0.833333 * (altura - picoDoTeto - alturaDaCintura * altura)) + 0.924706 * (1 - entreEixos - balancoDianteiro) * comprimento >= 20",
-      "motivo": "no hatch, o pé do vidro traseiro chega a menos de 20 mm da face de trás da lataria ou passa dela, e a estufa deixa uma aba no ar; leve o fim da estufa para a frente, alongue o teto ou encurte o entre-eixos",
+      "motivo": "no hatch e na perua, o pé do vidro traseiro chega a menos de 20 mm da face de trás da lataria ou passa dela, e a estufa deixa uma aba no ar; leve o fim da estufa para a frente, alongue o teto ou encurte o entre-eixos",
       "ajustar": [
         "fimDaEstufa",
         "comprimentoDoTeto",
@@ -498,14 +500,15 @@
       ]
     },
     {
-      "id": "hatch-vidro-perto-da-face-de-tras",
+      "id": "vidro-perto-da-face-de-tras",
       "quando": {
         "perfilDaTraseira": [
-          "hatch"
+          "hatch",
+          "perua"
         ]
       },
       "expressao": "fimDaEstufa * entreEixos * comprimento - (0.166667 * (altura - picoDoTeto - alturaDaCintura * altura) + 0.007299 * (alturaDaCintura * altura - alturaDaSoleira * diametroPneu * altura / 2)) * (comprimento * entreEixos * (1 - baseDoParaBrisa - fimDaEstufa) - 0.958333 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) - comprimentoDoTeto * comprimento) / (0.833333 * (altura - picoDoTeto - alturaDaCintura * altura)) + 0.924706 * (1 - entreEixos - balancoDianteiro) * comprimento <= 150",
-      "motivo": "no hatch, o pé do vidro traseiro fica a mais de 150 mm da face de trás, e a lataria entre os dois vira uma tampa de porta-malas; leve o fim da estufa para trás ou use o perfil 'hatch', que já traz as proporções",
+      "motivo": "no hatch e na perua, o pé do vidro traseiro fica a mais de 150 mm da face de trás, e a lataria entre os dois vira uma tampa de porta-malas; leve o fim da estufa para trás ou use o perfil 'hatch' ou 'perua', que já traz as proporções",
       "ajustar": [
         "fimDaEstufa"
       ]
@@ -513,6 +516,10 @@
     {
       "id": "porta-da-frente-atras-do-arco",
       "quando": {
+        "perfilDaTraseira": [
+          "tres-volumes",
+          "hatch"
+        ],
         "fresta": [
           "vinco",
           "linha"
@@ -522,6 +529,47 @@
       "motivo": "a linha da frente da porta dianteira fica a menos de 20 mm do arco da roda ou o cruza; leve o pé do para-brisa para trás, diminua o pneu ou a folga do arco, ou alongue o carro",
       "ajustar": [
         "baseDoParaBrisa",
+        "diametroPneu",
+        "folgaDoArco",
+        "comprimento"
+      ]
+    },
+    {
+      "id": "perua-porta-da-frente-atras-do-arco",
+      "quando": {
+        "perfilDaTraseira": [
+          "perua"
+        ],
+        "fresta": [
+          "vinco",
+          "linha"
+        ]
+      },
+      "expressao": "min(comprimento * entreEixos * baseDoParaBrisa + 0.061798 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) + 0.032549 * comprimento * entreEixos * (1 - baseDoParaBrisa - fimDaEstufa), comprimento * entreEixos * (baseDoParaBrisa + 0.467666 * (1 - baseDoParaBrisa - fimDaEstufa)) - 3 * molduraDaJanela) - diametroPneu * altura / 2 * (1 + folgaDoArco) >= 20",
+      "motivo": "na perua, a linha da frente da porta dianteira fica a menos de 20 mm do arco da roda ou o cruza; leve o pé do para-brisa para trás, diminua o pneu ou a folga do arco, ou alongue o carro",
+      "ajustar": [
+        "baseDoParaBrisa",
+        "diametroPneu",
+        "folgaDoArco",
+        "comprimento"
+      ]
+    },
+    {
+      "id": "perua-porta-antes-do-arco-de-tras",
+      "quando": {
+        "perfilDaTraseira": [
+          "perua"
+        ],
+        "fresta": [
+          "vinco",
+          "linha"
+        ]
+      },
+      "expressao": "comprimento * entreEixos * (1 - baseDoParaBrisa) - 0.467666 * comprimento * entreEixos * (1 - baseDoParaBrisa - fimDaEstufa) - diametroPneu * altura / 2 * (1 + folgaDoArco) >= 20",
+      "motivo": "na perua, a linha de trás da porta fica a menos de 20 mm do arco da roda traseira ou o cruza; leve o pé do para-brisa ou o fim da estufa para a frente, diminua o pneu ou a folga do arco, ou alongue o carro",
+      "ajustar": [
+        "baseDoParaBrisa",
+        "fimDaEstufa",
         "diametroPneu",
         "folgaDoArco",
         "comprimento"
@@ -591,12 +639,34 @@
     },
     {
       "id": "janela-traseira-entre-as-colunas",
+      "quando": {
+        "perfilDaTraseira": [
+          "tres-volumes",
+          "hatch"
+        ]
+      },
       "expressao": "0.510926 * comprimento * entreEixos * (1 - baseDoParaBrisa - fimDaEstufa) - 0.959403 * (comprimento * entreEixos * (1 - baseDoParaBrisa - fimDaEstufa) - 0.958333 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) - comprimentoDoTeto * comprimento) >= 3 * molduraDaJanela",
       "motivo": "no alto da porta, a linha da coluna do vidro traseiro chega a menos de três molduras da coluna B, e a borda de trás do vão deixa de segui-la e fica presa a três molduras da coluna B; alongue o teto, deite o para-brisa, leve o fim da estufa para a frente ou estreite a moldura da janela",
       "ajustar": [
         "comprimentoDoTeto",
         "inclinacaoDoParaBrisa",
         "fimDaEstufa",
+        "molduraDaJanela"
+      ]
+    },
+    {
+      "id": "perua-coluna-de-tras-com-uma-moldura",
+      "quando": {
+        "perfilDaTraseira": [
+          "perua"
+        ]
+      },
+      "expressao": "0.111221 * (0.532334 * comprimento * entreEixos * (1 - baseDoParaBrisa - fimDaEstufa) - (comprimento * entreEixos * (1 - baseDoParaBrisa - fimDaEstufa) - 0.958333 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) - comprimentoDoTeto * comprimento) * (0.887448 - 1.2 * molduraDaJanela / (altura - picoDoTeto - alturaDaCintura * altura))) >= molduraDaJanela",
+      "motivo": "na perua, a coluna entre a janela de trás e o vidro traseiro fica, no alto, mais estreita que a moldura da janela, e a janela encurta com ela; alongue o teto, deite o para-brisa, alongue o carro ou estreite a moldura",
+      "ajustar": [
+        "comprimentoDoTeto",
+        "inclinacaoDoParaBrisa",
+        "comprimento",
         "molduraDaJanela"
       ]
     }
@@ -691,6 +761,24 @@
         "inclinacaoDoParaBrisa": 50,
         "comprimentoDoTeto": 0.44,
         "fimDaEstufa": -0.194
+      }
+    },
+    "perua": {
+      "descricao": "uma perua de 4,2 m, com duas portas e o teto até perto da ponta",
+      "motivo": "o carro de dois volumes longo que a pessoa desenhou por cima do esboço, com a coluna de trás que alarga de cima para baixo",
+      "parametros": {
+        "perfilDaTraseira": "perua",
+        "comprimento": 4200,
+        "largura": 1700,
+        "altura": 1460,
+        "entreEixos": 0.602,
+        "balancoDianteiro": 0.1865,
+        "diametroPneu": 0.42,
+        "alturaDaCintura": 0.622,
+        "baseDoParaBrisa": 0.1835,
+        "inclinacaoDoParaBrisa": 50,
+        "comprimentoDoTeto": 0.44,
+        "fimDaEstufa": -0.283
       }
     }
   },

@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 870,
+  "verificacoes": 871,
   "gates": 46,
-  "testes": 824,
-  "completas": 93,
+  "testes": 825,
+  "completas": 94,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -741,6 +741,25 @@
     "teto": "12",
     "origem": "o padrão do gerador de carro, 2026-12-22",
     "prova": "procedural/familias/carro-lowpoly/padrao.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/perua.test",
+   "caminho": "procedural/familias/carro-lowpoly/perua.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "sulco de porta atrás, janela ou coluna de trás fora do desenho da pessoa, aba da estufa além da face de trás, canto oblíquo junto",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/contornos.js",
+     "procedural/familias/carro-lowpoly/detalhes.js",
+     "procedural/familias/carro-lowpoly/familia.json"
+    ],
+    "camada": "lento",
+    "teto": "40",
+    "origem": "a pessoa redesenhou a janela de trás da perua por cima do esboço, 2026-12-23",
+    "prova": "procedural/familias/carro-lowpoly/perua.test.mjs"
    }
   },
   {
