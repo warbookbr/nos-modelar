@@ -13,7 +13,7 @@ abertura: descricao
 
 ## Antes de tudo: o gerador faz este carro?
 
-A família `carro-lowpoly` só faz sedã, com capô, cabine e porta-malas separados. Pedido de hatch, perua, picape, SUV, van ou conversível para aqui: diga à pessoa que falta a forma no gerador e que ela pede um plano próprio. Não aproxime com um sedã.
+A família `carro-lowpoly` só faz sedã, com capô, cabine e porta-malas separados. Pedido de hatch, perua, picape, SUV, van ou conversível para aqui: diga à pessoa que falta a forma no gerador (as que existem estão em `perfilDaTraseira`), recomende um plano para acrescentá-la e espere a resposta. Não aproxime com um sedã nem faça à mão por conta própria.
 
 As faixas estão em `procedural/familias/carro-lowpoly/familia.json`. Medida fora delas também para aqui, com o valor que serve.
 
