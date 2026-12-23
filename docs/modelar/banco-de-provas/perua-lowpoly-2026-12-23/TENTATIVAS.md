@@ -11,3 +11,5 @@ Plano: [o gerador faz perua](../../planos/2026-12-23-perua-no-gerador-de-carro.m
 Com duas linhas marcadas no esboço 3, uma junto ao arco da frente e outra antes do arco de trás: "o certo seria a moldura da lataria 3 só que um pouco menor no meio e apenas com duas janelas, reduzindo um pouco o tamanho da janela frontal só um pouquinho" (por: brigsd, 2026-12-23).
 
 Leitura levada de volta a ela em [dois desenhos](esbocos-rodada-2.png): o contorno do 3 com 200 mm a menos entre os eixos (4.200 mm no total), duas janelas por lado e a da frente uns 60 mm mais curta. Só muda entre os dois até onde vai a janela de trás: no A, até uma coluna fina paralela ao vidro; no B, com a coluna grossa do hatch.
+
+Sobre os dois desenhos, a pessoa pediu: "da pra tirar a porta traseira da perua" (por: brigsd, 2026-12-23). A perua passa a ter duas portas, e o vidro lateral de trás fica fixo, sem sulco em volta ([desenhos](esbocos-duas-portas.png)).

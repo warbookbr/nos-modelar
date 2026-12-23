@@ -25,7 +25,7 @@ A escolha `perfilDaTraseira`: **USAR DIRETO**. Uma opção nova na escolha que j
 ## Incluído
 
 - a forma escolhida pela pessoa entre três esboços por imagem;
-- a opção nova com o perfil `perua`, as portas do tamanho das do sedã e as janelas da forma escolhida;
+- a opção nova com o perfil `perua`, duas portas, a pedido da pessoa, e as duas janelas por lado da forma escolhida;
 - as recusas da aba, da rampa e da porta sobre o arco nela;
 - a skill `modelar-carro-low-poly` com a perua no que o gerador cobre.
 
