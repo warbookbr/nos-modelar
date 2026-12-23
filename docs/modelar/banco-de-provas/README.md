@@ -29,6 +29,8 @@ Evidência não governa trabalho novo. Cada linha do índice é o documento de e
   - [Carro low poly de base: descrição e texto para a IA de imagem](carro-lowpoly-base-2026-12-18/DESCRICAO.md) — `carro-lowpoly-base-2026-12-18`
   - [Revisão dos planos do carro low poly (revisor em Fable, 2026-12-18)](carro-lowpoly-base-2026-12-18/REVISAO-DO-MOTOR.md) — `carro-lowpoly-base-2026-12-18`
   - [Carro low poly de base: tentativas da prancha](carro-lowpoly-base-2026-12-18/TENTATIVAS.md) — `carro-lowpoly-base-2026-12-18`
+- [Pedido: carro urbano low poly](carro-lowpoly-caminhos-2026-12-18/PEDIDO.md) — `carro-lowpoly-caminhos-2026-12-18`
+  - [Tentativas: três caminhos para um carro low poly novo](carro-lowpoly-caminhos-2026-12-18/TENTATIVAS.md) — `carro-lowpoly-caminhos-2026-12-18`
 - [Ficha do motor de carro low poly](carro-lowpoly-motor-2026-12-18/FICHA-DO-MOTOR.md) — `carro-lowpoly-motor-2026-12-18`
   - [Motor de carro low poly: tentativas](carro-lowpoly-motor-2026-12-18/TENTATIVAS.md) — `carro-lowpoly-motor-2026-12-18`
 - [Casca, chapa dobrada e gabinete](casca-chapa-e-gabinete-2026-11-24/README.md) — `casca-chapa-e-gabinete-2026-11-24`
@@ -97,7 +99,6 @@ Evidência não governa trabalho novo. Cada linha do índice é o documento de e
 - [Operações repartidas entre núcleos: onde vai o tempo dentro do corte das aberturas](operacoes-repartidas-2026-11-26/README.md) — `operacoes-repartidas-2026-11-26`
 - [Organização dos documentos: o levantamento das decisões em vigor](organizacao-dos-documentos-2026-11-13/README.md) — `organizacao-dos-documentos-2026-11-13`
 - [Padrão do gerador de carro: tentativas](padrao-do-gerador-de-carro-2026-12-22/TENTATIVAS.md) — `padrao-do-gerador-de-carro-2026-12-22`
-- [Três caminhos para um carro low poly novo: tentativas](carro-lowpoly-caminhos-2026-12-18/TENTATIVAS.md) — `carro-lowpoly-caminhos-2026-12-18`
 - `pecas-do-jogo-2026-12-10`
   - [Tentativas das peças do jogo](pecas-do-jogo-2026-12-10/fatia3/TENTATIVAS.md) — `pecas-do-jogo-2026-12-10/fatia3`
 - [Perna estreita: as provas](perna-estreita-2026-11-27/README.md) — `perna-estreita-2026-11-27`
