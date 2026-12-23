@@ -13,3 +13,7 @@ Com duas linhas marcadas no esboço 3, uma junto ao arco da frente e outra antes
 Leitura levada de volta a ela em [dois desenhos](esbocos-rodada-2.png): o contorno do 3 com 200 mm a menos entre os eixos (4.200 mm no total), duas janelas por lado e a da frente uns 60 mm mais curta. Só muda entre os dois até onde vai a janela de trás: no A, até uma coluna fina paralela ao vidro; no B, com a coluna grossa do hatch.
 
 Sobre os dois desenhos, a pessoa pediu: "da pra tirar a porta traseira da perua" (por: brigsd, 2026-12-23). A perua passa a ter duas portas, e o vidro lateral de trás fica fixo, sem sulco em volta ([desenhos](esbocos-duas-portas.png)).
+
+## A forma escolhida
+
+A pessoa redesenhou a janela de trás por cima do desenho do modelo ([desenho dela](desenho-da-pessoa.png)): "eu queria a opção A mas com uma coluna traseira, digo, vidro trazeiro com uma angulação mais ou menos assim" (por: brigsd, 2026-12-23). Lido do desenho, a 3,04 mm por pixel: a borda de trás da janela lateral vai de uns 490 mm da ponta de trás, no alto, a uns 265 mm, na cintura, a cerca de 27 graus da vertical. O vidro de trás do carro segue a cerca de 37 graus, e por isso a coluna alarga de cima para baixo: uns 135 mm no alto da janela e 250 mm na cintura, na horizontal.
