@@ -31,8 +31,6 @@ As faixas estão em `procedural/familias/carro-lowpoly/familia.json`. Fora delas
 - A linha da frente da porta fica atrás do arco dianteiro, e no hatch e na perua o vidro de trás acaba logo antes da face de trás. O gerador recusa quando não fica e diz o valor que serve.
 - A cabine não vai para a frente: com o capô curto demais e o vidro traseiro muito deitado, o carro parece deformado.
 - A cabine não é espelhada: a coluna de trás é bem mais grossa que a da frente (no sedã do exemplo, 376 mm no pé), o que sai de `fimDaEstufa`, `comprimentoDoTeto` e do para-brisa, e as janelas da frente e de trás têm desenhos diferentes. O crítico pode apontá-la; a pessoa a preferiu.
-- No hatch e na perua, mude as proporções do perfil só se o pedido ou uma recusa mandar. No sedã com altura acima de 0,4 do comprimento, baixe a cintura e levante o para-brisa aos poucos (`inclinacaoDoParaBrisa` se mede da vertical).
+- No hatch e na perua, só mude as proporções do perfil se o pedido ou uma recusa mandar; no carro mais longo, aumente `comprimentoDoTeto`. No sedã com altura acima de 0,4 do comprimento, baixe a cintura e levante o para-brisa aos poucos (`inclinacaoDoParaBrisa` se mede da vertical).
 
 O sedã aprovado, com a tabela, está no [banco de provas](../../../docs/modelar/banco-de-provas/carro-lowpoly-caminhos-2026-12-18/TENTATIVAS.md).
-
-O roteiro saiu de poucos carros; se um novo pedir muita correção, reveja-o.
