@@ -1,7 +1,7 @@
 {
   "formato": "mecanifica.familia@1",
   "id": "carro-lowpoly",
-  "versao": "0.5.0",
+  "versao": "0.6.0",
   "nivel": "componente",
   "parametros": {
     "comprimento": {
@@ -184,7 +184,7 @@
       "tipo": "numero",
       "unidade": "razao",
       "padrao": -0.031,
-      "minimo": -0.283,
+      "minimo": -0.296,
       "maximo": 0.21,
       "medio": -0.031
     },
@@ -560,7 +560,7 @@
           "linha"
         ]
       },
-      "expressao": "min(comprimento * entreEixos * baseDoParaBrisa + 0.061798 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) + 0.032549 * comprimento * entreEixos * (1 - baseDoParaBrisa - fimDaEstufa), comprimento * entreEixos * (baseDoParaBrisa + 0.467666 * (1 - baseDoParaBrisa - fimDaEstufa)) - 3 * molduraDaJanela) - diametroPneu * altura / 2 * (1 + folgaDoArco) >= 20",
+      "expressao": "min(comprimento * entreEixos * baseDoParaBrisa + 0.061351 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) + 0.033999 * comprimento * entreEixos * (1 - baseDoParaBrisa - fimDaEstufa), comprimento * entreEixos * (baseDoParaBrisa + 0.445424 * (1 - baseDoParaBrisa - fimDaEstufa)) - 3 * molduraDaJanela) - diametroPneu * altura / 2 * (1 + folgaDoArco) >= 20",
       "motivo": "na perua, a linha da frente da porta dianteira fica a menos de 20 mm do arco da roda ou o cruza; leve o pé do para-brisa para trás, diminua o pneu ou a folga do arco, ou alongue o carro",
       "ajustar": [
         "baseDoParaBrisa",
@@ -580,7 +580,7 @@
           "linha"
         ]
       },
-      "expressao": "comprimento * entreEixos * (1 - baseDoParaBrisa) - 0.467666 * comprimento * entreEixos * (1 - baseDoParaBrisa - fimDaEstufa) - diametroPneu * altura / 2 * (1 + folgaDoArco) >= 20",
+      "expressao": "comprimento * entreEixos * (1 - baseDoParaBrisa) - 0.445424 * comprimento * entreEixos * (1 - baseDoParaBrisa - fimDaEstufa) - diametroPneu * altura / 2 * (1 + folgaDoArco) >= 20",
       "motivo": "na perua, a linha de trás da porta fica a menos de 20 mm do arco da roda traseira ou o cruza; leve o pé do para-brisa ou o fim da estufa para a frente, diminua o pneu ou a folga do arco, ou alongue o carro",
       "ajustar": [
         "baseDoParaBrisa",
@@ -676,7 +676,7 @@
           "perua"
         ]
       },
-      "expressao": "0.111221 * (0.532334 * comprimento * entreEixos * (1 - baseDoParaBrisa - fimDaEstufa) - (comprimento * entreEixos * (1 - baseDoParaBrisa - fimDaEstufa) - 0.958333 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) - comprimentoDoTeto * comprimento) * (0.887448 - 1.2 * molduraDaJanela / (altura - picoDoTeto - alturaDaCintura * altura))) >= molduraDaJanela",
+      "expressao": "0.111221 * (0.554576 * comprimento * entreEixos * (1 - baseDoParaBrisa - fimDaEstufa) - (comprimento * entreEixos * (1 - baseDoParaBrisa - fimDaEstufa) - 0.958333 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) - comprimentoDoTeto * comprimento) * (0.887448 - 1.2 * molduraDaJanela / (altura - picoDoTeto - alturaDaCintura * altura))) >= molduraDaJanela",
       "motivo": "na perua, a coluna entre a janela de trás e o vidro traseiro fica, no alto, mais estreita que a moldura da janela, e a janela encurta com ela; alongue o teto, deite o para-brisa, alongue o carro ou estreite a moldura",
       "ajustar": [
         "comprimentoDoTeto",
@@ -779,21 +779,21 @@
       }
     },
     "perua": {
-      "descricao": "uma perua de 4,2 m, com duas portas e o teto até perto da ponta",
+      "descricao": "uma perua de 4,77 m, com duas portas e o teto até perto da ponta",
       "motivo": "o carro de dois volumes longo que a pessoa desenhou por cima do esboço, com a coluna de trás que alarga de cima para baixo",
       "parametros": {
         "perfilDaTraseira": "perua",
-        "comprimento": 4200,
-        "largura": 1700,
-        "altura": 1460,
-        "entreEixos": 0.602,
-        "balancoDianteiro": 0.1865,
+        "comprimento": 4770,
+        "largura": 1820,
+        "altura": 1440,
+        "entreEixos": 0.5911,
+        "balancoDianteiro": 0.1916,
         "diametroPneu": 0.42,
         "alturaDaCintura": 0.622,
-        "baseDoParaBrisa": 0.1835,
+        "baseDoParaBrisa": 0.192,
         "inclinacaoDoParaBrisa": 50,
-        "comprimentoDoTeto": 0.44,
-        "fimDaEstufa": -0.283
+        "comprimentoDoTeto": 0.4597,
+        "fimDaEstufa": -0.296
       }
     }
   },

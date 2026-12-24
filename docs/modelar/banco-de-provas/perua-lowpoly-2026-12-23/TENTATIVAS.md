@@ -10,6 +10,9 @@ Plano: [o gerador faz perua](../../planos/2026-12-23-perua-no-gerador-de-carro.m
 | A cintura de 0,62 do esboço serve | as faces finas da carroceria | 4 lascas de 0,5 mm entre o arco da frente e a dobra da soleira, as mesmas do hatch; com 0,622 (3 mm acima), 0 | cintura em 0,622 |
 | A perua de 4.900 por 1.820 por 1.440 mm sai do perfil só com `fimDaEstufa` -0,282 | o ângulo do vidro traseiro na malha | 49 graus, contra 37,7 no perfil, e nada recusava; parecia hatch de traseira caída | recusa acima de 42 graus no hatch e na perua |
 | O teto mais longo segura o ângulo com o para-brisa do perfil | a mesma perua com `comprimentoDoTeto` 0,474, e o teto que cada comprimento pede para 38 graus | 38 graus, sem aba nem face fina nova; a de 5.600 mm pede 0,4975 | máximo de `comprimentoDoTeto` de 0,44 a 0,5 |
+| A perua de 4.900 com o corte de 130 mm sai só do perfil novo | a coluna do meio na fração de antes do vão, 0,467666 | a coluna e a linha da porta não andam os 130 mm, porque a fração cai sobre um vão menor | fração só da perua em 0,445424: a coluna anda 130,1 mm |
+| A frente da porta fica no lugar com a fração geral do joelho, 0,069598 | a linha da frente da porta, contra a de 4.900 | 8,9 mm à frente, porque ela se mede até a coluna do meio | fração da perua em 0,07633: 0,1 mm |
+| O `fimDaEstufa` cabe na faixa de antes | a mesma traseira sobre o entre-eixos 130 mm menor | pede -0,296, além de -0,283 | mínimo da faixa em -0,296, sem extremo sem perfil |
 
 ## A primeira resposta da pessoa
 

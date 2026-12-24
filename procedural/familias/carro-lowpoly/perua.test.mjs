@@ -1,15 +1,15 @@
 /* A perua (`perfilDaTraseira: 'perua'`), a que a pessoa desenhou por cima do esboço: a malha fechada e dentro do orçamento, sem aba nem canto
-   cortado, com duas portas (o sulco só na porta da frente), a coluna do meio à frente da conta das outras formas, e a coluna de trás que
-   alarga de cima para baixo, medida na malha do vidro contra os números lidos do desenho; os extremos de faixa a partir do perfil e as
+   cortado, com duas portas (o sulco só na porta da frente), e cada posição de lado, medida na malha, no lugar da perua de 4.900 mm com os 130 mm
+   que a pessoa tirou do meio da porta; os extremos de faixa a partir do perfil e as
    recusas dela, com a conta conferida contra o esqueleto.
  * ---
- * defeito: sulco de porta atrás, janela ou coluna de trás fora do desenho da pessoa, aba da estufa além da face de trás, canto oblíquo junto
+ * defeito: sulco de porta atrás, janela ou coluna de trás fora do que a pessoa aprovou, aba da estufa além da face de trás, canto oblíquo junto
  *   à luz, vidro traseiro deitado a mais de 42 graus sem recusa, malha aberta ou acima de 2.000 triângulos, extremo de faixa que quebra a
  *   perua sem recusa, e conta de restrição que se afasta da geometria
  * escopo: [procedural/familias/carro-lowpoly/contornos.js, procedural/familias/carro-lowpoly/detalhes.js, procedural/familias/carro-lowpoly/familia.json]
  * camada: lento
  * teto: 40
- * origem: a pessoa redesenhou a janela de trás da perua por cima do esboço, 2026-12-23
+ * origem: a pessoa redesenhou a janela de trás da perua por cima do esboço, 2026-12-23, e tirou 130 mm do meio da porta, 2026-12-24
  * prova: procedural/familias/carro-lowpoly/perua.test.mjs
  * --- */
 import { describe, expect, it } from 'vitest';
@@ -73,9 +73,35 @@ function ladoMedido(s) {
   const yC = s.esqueleto.A.yCintura;
   return { colunaNoAlto: borda(y1) - traseiro(y1), colunaNaCintura: borda(yC) - traseiro(yC), borda: graus(embaixo, emCima), vidro: graus(pe, alto) };
 }
-/* os números lidos do desenho da pessoa (docs/modelar/banco-de-provas/perua-lowpoly-2026-12-23/TENTATIVAS.md), em mm e em graus da vertical */
-const DO_DESENHO = { colunaNoAlto: [135, 10], colunaNaCintura: [250, 10], borda: [27, 1], vidro: [37, 1] };
-const foraDoDesenho = (medido) => Object.entries(DO_DESENHO).filter(([nome, [valor, folga]]) => Math.abs(medido[nome] - valor) > folga).map(([nome]) => nome);
+/* as posições de lado, em mm atrás da ponta da frente da lataria, medidas na malha; as da linha da porta, no esqueleto, e a coluna do meio é
+   o fim da janela da frente e o começo da de trás */
+function posicoes(s) {
+  const zF = Math.max(...s.carroceria.vertices.map(([, , z]) => z));
+  const lado = (peca) => s.vidros[peca].projecoes.lado[0];
+  const ponta = (peca, alto, fundo) => {
+    const anel = lado(peca);
+    const y = (alto ? Math.max : Math.min)(...anel.map((q) => q[1]));
+    return (fundo ? Math.min : Math.max)(...anel.filter((q) => Math.abs(q[1] - y) < 0.5).map(([z]) => z));
+  };
+  const centro = (roda) => { const z = s.rodas[roda].vertices.map((v) => v[2]); return (Math.min(...z) + Math.max(...z)) / 2; };
+  const porta = s.esqueleto.portas.dianteira;
+  const z = {
+    rodaDaFrente: centro('dianteiraEsq'), peDoParaBrisa: Math.max(...lado('paraBrisa').map(([q]) => q)), altoDoParaBrisa: ponta('paraBrisa', true, false),
+    frenteDaPorta: porta[0][0], frenteDaJanelaDaFrente: ponta('janelaDianteiraEsq', false, false), altoDaJanelaDaFrente: ponta('janelaDianteiraEsq', true, false),
+    fimDaJanelaDaFrente: ponta('janelaDianteiraEsq', false, true), fimDaPorta: porta.at(-1)[0],
+    comecoDaJanelaDeTras: ponta('janelaTraseiraEsq', false, false), altoDaJanelaDeTras: ponta('janelaTraseiraEsq', true, true), fimDaJanelaDeTras: ponta('janelaTraseiraEsq', false, true),
+    altoDoVidroTraseiro: ponta('vidroTraseiro', true, true), peDoVidroTraseiro: Math.min(...lado('vidroTraseiro').map(([q]) => q)),
+    rodaDeTras: centro('traseiraEsq'), pontaDeTras: menorZ(s.carroceria.vertices),
+  };
+  return Object.fromEntries(Object.entries(z).map(([nome, v]) => [nome, zF - v]));
+}
+/* a perua de 4.900 mm sobre a qual a pessoa marcou o corte (a família 0.5.0, com `comprimentoDoTeto` 0,474), medida pela mesma função: a
+   aprovada é ela com 130 mm a menos no meio da porta (docs/modelar/banco-de-provas/perua-lowpoly-2026-12-23/TENTATIVAS.md) */
+const CORTE = 130;
+const ANTES_DO_CORTE = { rodaDaFrente: 830, peDoParaBrisa: 1401.9, altoDoParaBrisa: 1901.2, frenteDaPorta: 1514.7, frenteDaJanelaDaFrente: 1554.7, altoDaJanelaDaFrente: 2021.1 };
+const DEPOIS_DO_CORTE = { fimDaJanelaDaFrente: 2848, fimDaPorta: 2888, comecoDaJanelaDeTras: 2928, altoDaJanelaDeTras: 4187.3, fimDaJanelaDeTras: 4394.4, altoDoVidroTraseiro: 4318.8, peDoVidroTraseiro: 4660.5, rodaDeTras: 3779.8, pontaDeTras: 4738.1 };
+const ALVO = { ...ANTES_DO_CORTE, ...Object.fromEntries(Object.entries(DEPOIS_DO_CORTE).map(([nome, z]) => [nome, z - CORTE])) };
+const foraDoAlvo = (s, folga = 10) => { const p = posicoes(s); return Object.keys(ALVO).filter((nome) => Math.abs(p[nome] - ALVO[nome]) > folga); };
 
 /* as faces finas da carroceria, pela régua das lascas */
 const finas = (s) => s.carroceria.triangulos.filter((t) => { const { n, L } = normal(s, t); return Math.hypot(...n) / 2 / (L * L) < LIMITE_DE_FACE_FINA; }).length;
@@ -89,11 +115,11 @@ describe('a perua da família carro-lowpoly', () => {
     expect(pecas).toHaveLength(6 + 4 + 2 + 2 + 1 + 2 + 4);
     for (const peca of pecas) expect(peca.fechado).toBe(true);
     const todos = [s.carroceria, ...pecas].flatMap((c) => c.vertices);
-    expect([0, 1, 2].map((e) => Math.round(Math.max(...todos.map((v) => v[e])) - Math.min(...todos.map((v) => v[e]))))).toEqual([1700, 1460, 4200]);
+    expect([0, 1, 2].map((e) => Math.round(Math.max(...todos.map((v) => v[e])) - Math.min(...todos.map((v) => v[e]))))).toEqual([1820, 1440, 4770]);
     expect(abaDaEstufa(s)).toEqual([]);
     expect(obliquas(s)).toBe(0);
     /* defeitos plantados: a estufa além da face de trás, sem passar pelo contrato, e o canto cortado */
-    expect(abaDaEstufa(solidoDoCarro({ ...parametrosDoCarro({ perfil: 'perua' }), fimDaEstufa: -0.3 })).length).toBeGreaterThan(0);
+    expect(abaDaEstufa(solidoDoCarro({ ...parametrosDoCarro({ perfil: 'perua' }), fimDaEstufa: -0.32 })).length).toBeGreaterThan(0);
     expect(obliquas(perua({ cantos: 'chanfro-ate-o-ombro' }))).toBeGreaterThan(0);
   });
 
@@ -106,23 +132,30 @@ describe('a perua da família carro-lowpoly', () => {
     expect(sulcosAtras(solidoDoCarro({ ...parametrosDoCarro({ perfil: 'perua' }), perfilDaTraseira: 'hatch' })).length).toBeGreaterThan(0);
   });
 
-  it('a coluna de trás alarga de cima para baixo como no desenho da pessoa, e a do meio fica 60 mm à frente da conta das outras formas', () => {
+  it('é a de 4.900 mm com 130 mm a menos no meio da porta da frente: cada posição de lado a até 10 mm do alvo', () => {
     const s = perua();
-    expect(foraDoDesenho(ladoMedido(s)), JSON.stringify(ladoMedido(s))).toEqual([]);
+    expect(foraDoAlvo(s), JSON.stringify(posicoes(s))).toEqual([]);
+    const { colunaNoAlto, colunaNaCintura } = ladoMedido(s);
+    expect(colunaNaCintura - colunaNoAlto).toBeGreaterThan(100);
+    /* defeitos plantados: a coluna do meio e a janela de trás do hatch, e o carro de 4.900 mm, sem o corte */
     const hatch = solidoDoCarro({ ...parametrosDoCarro({ perfil: 'perua' }), perfilDaTraseira: 'hatch' });
-    const fimDaJanelaDaFrente = (c) => Math.min(...c.vidros.janelaDianteiraEsq.projecoes.lado[0].map(([z]) => z));
-    expect(Math.abs(fimDaJanelaDaFrente(s) - fimDaJanelaDaFrente(hatch) - 60)).toBeLessThan(2);
-    /* defeito plantado: a coluna do hatch, paralela à do vidro e mais grossa no alto */
-    expect(foraDoDesenho(ladoMedido(hatch))).toEqual(expect.arrayContaining(['colunaNoAlto', 'borda']));
+    expect(foraDoAlvo(hatch)).toEqual(expect.arrayContaining(['fimDaPorta', 'altoDaJanelaDeTras']));
+    expect(foraDoAlvo(perua({ comprimento: 4900 }))).toContain('rodaDeTras');
   });
 
-  it('as faces finas da carroceria não passam das do carro de base', () => {
-    expect(finas(perua())).toBeLessThanOrEqual(finas(carroLowpoly()));
+  it('nos outros tamanhos, a coluna do meio e a frente da porta seguem a proporção do vão', () => {
+    const fracao = (parametros) => { const { A, portas } = perua(parametros).esqueleto; return (A.zBasePB - portas.dianteira.at(-1)[0]) / (A.zBasePB - A.zBaseTampa); };
+    for (const parametros of [{ comprimento: 3600 }, { comprimento: 4200 }, { comprimento: 5400, comprimentoDoTeto: 0.485 }]) expect(fracao(parametros)).toBeCloseTo(fracao({}), 6);
   });
 
-  it('a perua longa, de 4.900 por 1.820 por 1.440 mm, mantém a traseira em pé com o teto alongado e o para-brisa do perfil', () => {
-    const pedido = { comprimento: 4900, largura: 1820, altura: 1440 };
-    const s = perua({ ...pedido, comprimentoDoTeto: 0.474 });
+  it('a carroceria não tem face fina, e a medida acusa as do carro de base', () => {
+    expect(finas(perua())).toBe(0);
+    expect(finas(carroLowpoly())).toBeGreaterThan(0);
+  });
+
+  it('a perua longa, de 5.200 mm, mantém a traseira em pé com o teto alongado e o para-brisa do perfil', () => {
+    const pedido = { comprimento: 5200 };
+    const s = perua({ ...pedido, comprimentoDoTeto: 0.476 });
     expect(s.carroceria.fechado).toBe(true);
     expect(s.numeroDeTriangulos).toBeLessThanOrEqual(2000);
     expect(abaDaEstufa(s)).toEqual([]);
@@ -130,13 +163,13 @@ describe('a perua da família carro-lowpoly', () => {
     expect(finas(s)).toBeLessThanOrEqual(finas(carroLowpoly()));
     expect(Math.abs(ladoMedido(s).vidro - 38)).toBeLessThan(1);
     expect(ladoMedido(s).colunaNoAlto).toBeGreaterThan(s.esqueleto.p.molduraDaJanela);
-    /* defeito plantado: só o fim da estufa mexido, com o teto do perfil, deita o vidro a 49 graus */
-    expect(recusa({ ...pedido, fimDaEstufa: -0.282 })?.restricao).toBe('vidro-traseiro-ate-42-graus');
-    expect(ladoMedido(solidoDoCarro({ ...parametrosDoCarro({ perfil: 'perua' }), ...pedido, fimDaEstufa: -0.282 })).vidro).toBeGreaterThan(48);
+    /* defeito plantado: com o teto do perfil, o vidro deita além de 42 graus */
+    expect(recusa(pedido)?.restricao).toBe('vidro-traseiro-ate-42-graus');
+    expect(ladoMedido(solidoDoCarro({ ...parametrosDoCarro({ perfil: 'perua' }), ...pedido })).vidro).toBeGreaterThan(42);
   });
 
   it('a recusa do vidro deitado vira a 42 graus na malha, no hatch e na perua, e diz o comprimento do teto que serve', () => {
-    for (const [perfil, pedido] of [['perua', { comprimento: 4900, altura: 1440, fimDaEstufa: -0.28 }], ['hatch', { comprimento: 4800, fimDaEstufa: -0.175 }]]) {
+    for (const [perfil, pedido] of [['perua', { comprimento: 5200 }], ['hatch', { comprimento: 4800, fimDaEstufa: -0.175 }]]) {
       const erro = recusa({ perfil, ...pedido });
       expect(erro?.restricao, perfil).toBe('vidro-traseiro-ate-42-graus');
       const { comprimentoDoTeto } = erro.servem;
@@ -178,11 +211,11 @@ describe('a perua da família carro-lowpoly', () => {
       return z - (E.baseTampa[0] + ((E.topoT[0] - E.baseTampa[0]) * (y - E.baseTampa[1])) / (E.topoT[1] - E.baseTampa[1]));
     };
     for (const [id, folga, limite, nome, pedido] of [
-      ['estufa-antes-da-face-de-tras', daFace, 20, 'comprimentoDoTeto', { altura: 1100 }],
+      ['estufa-antes-da-face-de-tras', daFace, 20, 'fimDaEstufa', { balancoDianteiro: 0.204 }],
       ['vidro-perto-da-face-de-tras', daFace, 150, 'fimDaEstufa', { fimDaEstufa: -0.2 }],
-      ['perua-porta-da-frente-atras-do-arco', daFrente, 20, 'baseDoParaBrisa', { baseDoParaBrisa: 0.093, balancoDianteiro: 0.164 }],
-      ['perua-porta-antes-do-arco-de-tras', deTras, 20, 'baseDoParaBrisa', { comprimento: 2852, baseDoParaBrisa: 0.347 }],
-      ['perua-coluna-de-tras-com-uma-moldura', aColuna, 120, 'comprimento', { comprimento: 3200, molduraDaJanela: 120 }],
+      ['perua-porta-da-frente-atras-do-arco', daFrente, 20, 'baseDoParaBrisa', { comprimento: 3296, baseDoParaBrisa: 0.116 }],
+      ['perua-porta-antes-do-arco-de-tras', deTras, 20, 'baseDoParaBrisa', { comprimento: 3047, baseDoParaBrisa: 0.336, diametroPneu: 0.512 }],
+      ['perua-coluna-de-tras-com-uma-moldura', aColuna, 120, 'comprimento', { comprimento: 2900, molduraDaJanela: 120 }],
     ]) {
       const erro = recusa(pedido);
       expect(erro?.restricao, id).toBe(id);

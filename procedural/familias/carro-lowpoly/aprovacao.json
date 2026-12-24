@@ -1,9 +1,9 @@
 {
   "formato": "mecanifica.aprovacao-da-familia@1",
   "familia": "carro-lowpoly",
-  "versao": "0.5.0",
+  "versao": "0.6.0",
   "mecanica": {
-    "data": "2026-12-23",
+    "data": "2026-12-24",
     "pontos": {
       "medio": {
         "parametros": {
@@ -93,7 +93,7 @@
           "restricao": "arco-traseiro-longe-da-traseira"
         },
         {
-          "ponto": "fimDaEstufa=-0.283",
+          "ponto": "fimDaEstufa=-0.296",
           "restricao": "estufa-antes-da-cauda"
         },
         {
@@ -399,30 +399,30 @@
           "afunilamentoDaEstufa": 175,
           "afunilamentoDaFrente": 0.08,
           "afunilamentoDaTraseira": 0.05,
-          "altura": 1460,
+          "altura": 1440,
           "alturaDaCauda": 0.995,
           "alturaDaCintura": 0.622,
           "alturaDaSoleira": 0.726,
           "alturaDoNariz": 0.907,
           "alturaDoOmbro": 0.333,
           "aro": "calota",
-          "balancoDianteiro": 0.1865,
-          "baseDoParaBrisa": 0.1835,
+          "balancoDianteiro": 0.1916,
+          "baseDoParaBrisa": 0.192,
           "cantos": "reto",
-          "comprimento": 4200,
-          "comprimentoDoTeto": 0.44,
+          "comprimento": 4770,
+          "comprimentoDoTeto": 0.4597,
           "diametroPneu": 0.42,
-          "entreEixos": 0.602,
+          "entreEixos": 0.5911,
           "faceCentralDoTeto": 0.491,
           "farois": "dois-retangulares",
-          "fimDaEstufa": -0.283,
+          "fimDaEstufa": -0.296,
           "folgaDoArco": 0.161,
           "fresta": "vinco",
           "inclinacaoDoParaBrisa": 50,
           "ladosDoArco": 12,
           "ladosDoPneu": 12,
           "lanternas": "nos-cantos",
-          "largura": 1700,
+          "largura": 1820,
           "larguraPneu": 0.331,
           "molduraDaJanela": 40,
           "ombro": "simples",
@@ -438,7 +438,7 @@
           "topoDoParaBrisa": "no-corte-das-portas",
           "topoDoVidroTraseiro": "no-corte-das-portas"
         },
-        "hash": "sha256:72f68fd0cf49bec9f5be3c7c3971f041a225c267bcb0cc235f49d22c986fd908",
+        "hash": "sha256:63876ddaf657919d52e89803d800c725ef41cdc146ca29899336620838372289",
         "medidas": []
       }
     },
@@ -478,7 +478,7 @@
           "restricao": "arco-traseiro-longe-da-traseira"
         },
         {
-          "ponto": "alto: fimDaEstufa=-0.283",
+          "ponto": "alto: fimDaEstufa=-0.296",
           "restricao": "estufa-antes-da-cauda"
         },
         {
@@ -518,7 +518,7 @@
           "restricao": "teto-antes-do-vidro-traseiro"
         },
         {
-          "ponto": "baixo: fimDaEstufa=-0.283",
+          "ponto": "baixo: fimDaEstufa=-0.296",
           "restricao": "estufa-antes-da-cauda"
         },
         {
@@ -566,7 +566,7 @@
           "restricao": "arco-traseiro-longe-da-traseira"
         },
         {
-          "ponto": "base: fimDaEstufa=-0.283",
+          "ponto": "base: fimDaEstufa=-0.296",
           "restricao": "estufa-antes-da-cauda"
         },
         {
@@ -614,7 +614,7 @@
           "restricao": "arco-traseiro-longe-da-traseira"
         },
         {
-          "ponto": "compacto: fimDaEstufa=-0.283",
+          "ponto": "compacto: fimDaEstufa=-0.296",
           "restricao": "estufa-antes-da-cauda"
         },
         {
@@ -646,7 +646,7 @@
           "restricao": "teto-antes-do-vidro-traseiro"
         },
         {
-          "ponto": "grande: fimDaEstufa=-0.283",
+          "ponto": "grande: fimDaEstufa=-0.296",
           "restricao": "estufa-antes-da-cauda"
         },
         {
@@ -706,7 +706,7 @@
           "restricao": "arco-traseiro-longe-da-traseira"
         },
         {
-          "ponto": "hatch: fimDaEstufa=-0.283",
+          "ponto": "hatch: fimDaEstufa=-0.296",
           "restricao": "estufa-antes-da-face-de-tras"
         },
         {
@@ -727,7 +727,7 @@
         },
         {
           "ponto": "perua: altura=1100",
-          "restricao": "estufa-antes-da-face-de-tras"
+          "restricao": "vidro-traseiro-ate-42-graus"
         },
         {
           "ponto": "perua: alturaDaCintura=0.72",
@@ -750,8 +750,12 @@
           "restricao": "teto-antes-do-vidro-traseiro"
         },
         {
+          "ponto": "perua: comprimento=2720",
+          "restricao": "teto-antes-do-vidro-traseiro"
+        },
+        {
           "ponto": "perua: comprimento=5600",
-          "restricao": "estufa-antes-da-face-de-tras"
+          "restricao": "vidro-traseiro-ate-42-graus"
         },
         {
           "ponto": "perua: comprimentoDoTeto=0.15",

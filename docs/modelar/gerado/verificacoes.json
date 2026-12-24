@@ -750,7 +750,7 @@
    "nova": true,
    "completo": true,
    "cabecalho": {
-    "defeito": "sulco de porta atrás, janela ou coluna de trás fora do desenho da pessoa, aba da estufa além da face de trás, canto oblíquo junto",
+    "defeito": "sulco de porta atrás, janela ou coluna de trás fora do que a pessoa aprovou, aba da estufa além da face de trás, canto oblíquo junto",
     "escopo": [
      "procedural/familias/carro-lowpoly/contornos.js",
      "procedural/familias/carro-lowpoly/detalhes.js",
@@ -758,7 +758,7 @@
     ],
     "camada": "lento",
     "teto": "40",
-    "origem": "a pessoa redesenhou a janela de trás da perua por cima do esboço, 2026-12-23",
+    "origem": "a pessoa redesenhou a janela de trás da perua por cima do esboço, 2026-12-23, e tirou 130 mm do meio da porta, 2026-12-24",
     "prova": "procedural/familias/carro-lowpoly/perua.test.mjs"
    }
   },

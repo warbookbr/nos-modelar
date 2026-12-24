@@ -172,7 +172,8 @@ const FRENTE = Object.freeze({
      pé do vidro fica à frente da face de trás, pela restrição `estufa-antes-da-face-de-tras`. Da face de trás para baixo a forma
      é a do três volumes, e as lanternas e o para-choque são os mesmos.
    - `perua`, a que a pessoa desenhou por cima do esboço em 2026-12-23: a traseira do hatch, com o teto até perto da ponta, e o `lado` dela:
-     duas portas (sem a porta de trás, nem o sulco dela), a coluna do meio mais à frente, e a janela de trás fixa, com a borda de trás dada
+     duas portas (sem a porta de trás, nem o sulco dela), a coluna do meio mais à frente (`colunaB`), com a linha da frente da porta
+     (`joelho`) onde ela estava antes de a pessoa tirar 130 mm do meio da porta, em 2026-12-24, e a janela de trás fixa, com a borda de trás dada
      na própria janela (`janelaDeTras`): em cada altura, a fração `t` do caminho da reta do vidro traseiro do carro à coluna do meio. A
      coluna que sobra entre a janela e o vidro alarga de cima para baixo. O lado vem da opção, e não de escolha à parte: as duas
      portas e a janela foram desenhadas para este contorno, e a escolha solta pediria forma para o sedã e o hatch também. */
@@ -211,7 +212,7 @@ const TRASEIRA = Object.freeze({
   ...DE_TRAS,
   perua: Object.freeze({
     ...DE_TRAS.hatch,
-    lado: Object.freeze({ colunaB: ['zBasePB', 'zBaseTampa', 0.467666], janelaDeTras: Object.freeze({ alto: 0.111221, cintura: 0.16128 }) }),
+    lado: Object.freeze({ colunaB: ['zBasePB', 'zBaseTampa', 0.445424], joelho: 0.07633, janelaDeTras: Object.freeze({ alto: 0.111221, cintura: 0.16128 }) }),
   }),
 });
 
@@ -706,7 +707,7 @@ export function esqueletoDaFamilia(parametros) {
     const z = coluna(yy) + t * (zB - coluna(yy));
     return [lado * (z - zB) < 3 * p.molduraDaJanela ? zB + lado * 3 * p.molduraDaJanela : z, yy];
   };
-  const joelho = daColuna(colunaDianteira, 1, VAO_DAS_PORTAS.joelho);
+  const joelho = daColuna(colunaDianteira, 1, { ...VAO_DAS_PORTAS.joelho, ...(ladoProprio ? { t: ladoProprio.joelho } : {}) });
   const zNoParaBrisa = (y) => A.zBasePB - (y - A.yBasePB) * tanPB;
   const altoDaFrente = [joelho[0] + zNoParaBrisa(A.yAltoDaPorta) - zNoParaBrisa(joelho[1]), A.yAltoDaPorta];
   /* cada vão é o polígono convexo dos pontos: quando a coluna traseira da face se deita, o canto de cima da borda de trás passa

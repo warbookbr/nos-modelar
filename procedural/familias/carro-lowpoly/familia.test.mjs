@@ -110,11 +110,11 @@ describe('a recusa de cada restrição diz o valor que serve', () => {
     /* o fim da estufa do esboço 1, que deixava a aba, e o pé do para-brisa do carro de base levado para a frente */
     'estufa-antes-da-face-de-tras': { perfil: 'hatch', fimDaEstufa: -0.21 },
     'vidro-perto-da-face-de-tras': { perfil: 'hatch', fimDaEstufa: -0.13 },
-    /* a perua longa que só mudou as medidas de fora, com o vidro a 49 graus */
-    'vidro-traseiro-ate-42-graus': { perfil: 'perua', comprimento: 4900, largura: 1820, altura: 1440, fimDaEstufa: -0.282 },
-    'perua-porta-da-frente-atras-do-arco': { perfil: 'perua', fresta: 'vinco', baseDoParaBrisa: 0.093, balancoDianteiro: 0.164 },
-    'perua-porta-antes-do-arco-de-tras': { perfil: 'perua', fresta: 'vinco', comprimento: 2852, baseDoParaBrisa: 0.347 },
-    'perua-coluna-de-tras-com-uma-moldura': { perfil: 'perua', comprimento: 3200, molduraDaJanela: 120 },
+    /* a perua longa que só mudou as medidas de fora, com o vidro além de 42 graus */
+    'vidro-traseiro-ate-42-graus': { perfil: 'perua', comprimento: 5200 },
+    'perua-porta-da-frente-atras-do-arco': { perfil: 'perua', fresta: 'vinco', comprimento: 3296, baseDoParaBrisa: 0.116 },
+    'perua-porta-antes-do-arco-de-tras': { perfil: 'perua', fresta: 'vinco', comprimento: 3047, baseDoParaBrisa: 0.336, diametroPneu: 0.512 },
+    'perua-coluna-de-tras-com-uma-moldura': { perfil: 'perua', comprimento: 2900, molduraDaJanela: 120 },
     'porta-da-frente-atras-do-arco': { fresta: 'vinco', baseDoParaBrisa: 0.09 },
     /* só num canto das faixas: o teto curto e o vidro traseiro deitado num carro curto e baixo */
     'teto-plano-de-ao-menos-150': { teto: 'plano', altura: 1100, alturaDaCintura: 0.72, balancoDianteiro: 0.26, baseDoParaBrisa: 0.09, comprimento: 2720, comprimentoDoTeto: 0.15, entreEixos: 0.5, fimDaEstufa: -0.225, inclinacaoDoParaBrisa: 65, picoDoTeto: 60 },
