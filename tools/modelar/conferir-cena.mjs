@@ -14,7 +14,7 @@ const USO = `Uso: npm run conferir:cena -- <cena.json> [--json] [--ajuda]
   --json       escreve o resultado inteiro em JSON (regra, peças, medida, limite e mensagem de cada achado)
   --ajuda      mostra este texto
   Sai com 0 quando a cena passa, 1 quando alguma conferência acusa e 2 quando a declaração ou um arquivo não pode ser lido.
-  O formato da declaração, com um exemplo que roda: docs/modelar/banco-de-provas/conferencias-de-cena-2026-12-24/README.md
+  O formato da declaração, com um exemplo que roda: docs/modelar/usar/CONFERENCIAS-DE-CENA.md
 `;
 
 /** Confere a cena do arquivo, medindo cada GLB uma vez. */

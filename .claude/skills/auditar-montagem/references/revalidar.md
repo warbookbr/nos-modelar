@@ -18,7 +18,7 @@ Para uma montagem v5 construída por etapas, que ainda não está publicada, `np
 
 ## Peças soltas postas numa cena
 
-Para peças exportadas e postas lado a lado, sem montagem persistida, `npm run conferir:cena -- <cena.json>` acusa o que só a imagem do conjunto mostra: peça que tapa outra na câmera, pisos no mesmo plano, faixa livre ocupada, apoio que não acontece e peça dentro de outra. Ele mede por caixa girada; o contato exato continua na auditoria acima. O formato e um exemplo estão em [conferências de cena](../../../../docs/modelar/banco-de-provas/conferencias-de-cena-2026-12-24/README.md).
+Para peças exportadas e postas lado a lado, sem montagem persistida, `npm run conferir:cena -- <cena.json>` acusa o que só a imagem do conjunto mostra: peça que tapa outra na câmera, pisos no mesmo plano, faixa livre ocupada, apoio que não acontece e peça dentro de outra. Ele mede por caixa girada; o contato exato continua na auditoria acima. O formato e um exemplo estão em [conferências de cena](../../../../docs/modelar/usar/CONFERENCIAS-DE-CENA.md).
 
 ## Poses
 

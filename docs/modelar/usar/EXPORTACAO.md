@@ -33,7 +33,7 @@ Serve a visualizador, motor de jogo e outra ferramenta que lê `.glb`. Sai uma m
 npm run exportar:gltf -- <peça ou objeto montado> [--saida <arquivo.glb>] [--ambiente estudio|ceu]
 ```
 
-A âncora declarada em `TOPO` com quatro números, `[x, y, z, rotY]`, leva ao arquivo o giro que a peça encaixada recebe, e `--sem-normais=quebras` serve ao destino que recalcula a normal suave; os dois estão no [README do exportador](../../../modulos/exportador-gltf/README.md). Várias peças exportadas e postas numa cena se conferem por `npm run conferir:cena -- <cena.json>`, com o formato em [conferências de cena](../banco-de-provas/conferencias-de-cena-2026-12-24/README.md).
+A âncora declarada em `TOPO` com quatro números, `[x, y, z, rotY]`, leva ao arquivo o giro que a peça encaixada recebe, e `--sem-normais=quebras` serve ao destino que recalcula a normal suave; os dois estão no [README do exportador](../../../modulos/exportador-gltf/README.md). Várias peças exportadas e postas numa cena se conferem por `npm run conferir:cena -- <cena.json>`, com o formato em [conferências de cena](CONFERENCIAS-DE-CENA.md).
 
 O padrão grava `exportacoes/gltf/<peça>.glb` por cima do que houver. O que a bancada mostra e o arquivo não leva está em `modulos/exportador-gltf/README.md`.
 

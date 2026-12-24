@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2991 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2992 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -422,7 +422,7 @@
 
 ## docs/modelar/banco-de-provas/conferencias-de-cena-2026-12-24/
 
-- `README.md` — Conferências de cena — o formato e as medidas
+- `README.md` — Conferências de cena: as medidas
 
 ## docs/modelar/banco-de-provas/conformacao-e-sobreposicao-3d-2026-11-20/
 
@@ -1138,6 +1138,7 @@
 - `AUTORIA-DE-PECA.md` — Autoria de peça — o contrato
 - `AUTORIA-RECEITA-DECLARATIVA.md` — Autoria de receita declarativa
 - `CACHE-POR-PASSO.md` — O cache por passo da receita
+- `CONFERENCIAS-DE-CENA.md` — Conferir uma cena de peças postas
 - `CONFERIR-CONTRA-REFERENCIA.md` — Conferir a peça contra uma foto de referência
 - `CONTRATO-AUTORIA-PRANCHA.md` — Contrato de autoria de prancha v1
 - `CRITICA-VISUAL-CONTRATO-E-CASOS.md` — Crítica visual — contrato do achado e casos aplicados

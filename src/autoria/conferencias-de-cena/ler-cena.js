@@ -2,7 +2,7 @@
  *
  * Tudo o que a declaração erra é recusado com o campo, o recebido e o conserto: campo desconhecido, nome que não é peça nem grupo, giro que não
  * é um número. Nome que não corresponde a nada faria a regra medir zero peças e aprovar, e por isso não passa. O formato está escrito em
- * `docs/modelar/banco-de-provas/conferencias-de-cena-2026-12-24/README.md`. */
+ * `docs/modelar/usar/CONFERENCIAS-DE-CENA.md`. */
 import { TOLERANCIA_DE_ENCOSTO_DA_PECA } from '../contato-de-solidos.js';
 import { MINIMO_DO_MOTIVO } from '../contatos-da-peca.js';
 import { porCaixa } from './geometria.js';
