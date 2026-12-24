@@ -34,6 +34,7 @@ Evidência não governa trabalho novo. Cada linha do índice é o documento de e
 - [Ficha do motor de carro low poly](carro-lowpoly-motor-2026-12-18/FICHA-DO-MOTOR.md) — `carro-lowpoly-motor-2026-12-18`
   - [Motor de carro low poly: tentativas](carro-lowpoly-motor-2026-12-18/TENTATIVAS.md) — `carro-lowpoly-motor-2026-12-18`
 - [Casca, chapa dobrada e gabinete](casca-chapa-e-gabinete-2026-11-24/README.md) — `casca-chapa-e-gabinete-2026-11-24`
+- [Tentativas: a entrada do Cérebro para peça que sai de gerador](cerebro-peca-de-gerador-2026-12-24/TENTATIVAS.md) — `cerebro-peca-de-gerador-2026-12-24`
 - [Cérebro por etapa e técnica — as reflexões dos nós](cerebro-por-etapa-2026-12-21/README.md) — `cerebro-por-etapa-2026-12-21`
 - [Revisão dos planos do Cérebro e do Roteador (2026-12-18)](cerebro-revisao-2026-12-18/README.md) — `cerebro-revisao-2026-12-18`
 - [Chapa plana sem subdivisão a mais: a medida da fatia 1](chapa-plana-2026-11-30/README.md) — `chapa-plana-2026-11-30`

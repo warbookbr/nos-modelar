@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2971 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2972 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -387,6 +387,10 @@
 ## docs/modelar/banco-de-provas/casca-chapa-e-gabinete-2026-11-24/
 
 - `README.md` — Casca, chapa dobrada e gabinete
+
+## docs/modelar/banco-de-provas/cerebro-peca-de-gerador-2026-12-24/
+
+- `TENTATIVAS.md` — Tentativas: a entrada do Cérebro para peça que sai de gerador
 
 ## docs/modelar/banco-de-provas/cerebro-por-etapa-2026-12-21/
 
