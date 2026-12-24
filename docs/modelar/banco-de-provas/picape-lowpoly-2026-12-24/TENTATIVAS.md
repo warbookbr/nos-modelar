@@ -69,3 +69,9 @@ As vistas: a estendida [de lado](estendida-lateral.png) e [de trás](estendida-t
 ## O aceite
 
 Diante das três picapes com o piso escuro, dos sete carros antes e depois da roda e do limite de 2.000 triângulos no carro de base, a pessoa respondeu: "sim, aceito as três picapes, a roda nova e o limite" (por: brigsd, 2026-12-24).
+
+## A prova com um agente novo
+
+Pedida uma picape de cabine dupla de 5.250 por 1.900 por 1.720 mm, um agente novo, só com a ficha e a skill, [fez a peça](prova-dupla-grande.png) com as três medidas exatas, 1.892 triângulos e nenhuma recusa do gerador. O crítico deu nota 8 numa rodada. Os dois defeitos que ele aponta são escolhas já aceitas no carro de base: o sulco fino das portas, que some de lado sem as linhas de aresta, e o corte vertical no canto de baixo da janela da frente. A peça é prova e fica fora do acervo, no commit 887a3a782.
+
+O agente mostrou que duas perguntas da família ao crítico só serviam ao sedã com prancha, e que a skill não citava os aros. As três foram corrigidas aqui. O resto do que ele relatou foi ao backlog.

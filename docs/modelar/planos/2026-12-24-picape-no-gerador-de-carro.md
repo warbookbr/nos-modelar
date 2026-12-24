@@ -1,6 +1,6 @@
 # O gerador de carro low poly faz picape
 
-**Estado:** ativo
+**Estado:** concluído
 
 **Núcleo:** não
 
@@ -57,4 +57,6 @@ A caçamba é um vazio aberto, e a família só fez até aqui corpo fechado com 
 
 ## Fechamento
 
-Preencher ao concluir ou cancelar.
+Concluído em 2026-12-24. O gerador faz picape de cabine simples, estendida e dupla, com 1.692, 1.748 e 1.892 triângulos, e a família inteira tem a roda nova. A pessoa aceitou as três formas, a roda e o limite de 2.000 triângulos no carro de base: "sim, aceito as três picapes, a roda nova e o limite" (por: brigsd, 2026-12-24). Fora da roda, os sete perfis de antes têm 0 mudança; `familias:check` verde e 0 extremo sem perfil. Um agente novo fez uma dupla de 5.250 mm com 0 mm de erro, e o crítico deu 8. O que ficou aberto está no backlog.
+
+Devolução ao Cérebro: `.claude/skills/modelar-carro-low-poly/SKILL.md`, `procedural/familias/carro-lowpoly/familia.json`
