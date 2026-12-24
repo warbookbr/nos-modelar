@@ -25,3 +25,5 @@ Em seis dos 292 extremos a ponta de trás é menor que a volta da lanterna, os m
 Antes e depois, na mesma escala: [o hatch de 3.600 mm](prova-antes-e-depois.png), [o perfil `hatch`](hatch-antes-e-depois.png) e [o perfil `compacto`](compacto-antes-e-depois.png).
 
 A vista [de perto](de-perto.png) dos dois perfis aprovados que mudaram foi levada à pessoa em 2026-12-24.
+
+A resposta: "sim, aceito a nova ponta do para-choque e pode enviar" (por: brigsd, 2026-12-24), dada também aos tamanhos extremos em que a ponta fica mais curta que a lanterna.

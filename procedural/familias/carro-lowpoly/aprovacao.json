@@ -808,18 +808,18 @@
         "hash": "sha256:4ad7d63c6f5640a788c3fab439b429fec56e8c136c579dfe13b335b98f7628c1"
       },
       "compacto": {
-        "hash": "sha256:ea61374cfaa965638d4c2eff5f7fdb3d84afea4236f398dac498691e4251f13d"
+        "hash": "sha256:fd3cb26885e80f0ae515b182958c20fd7bf2dd21a717aaba2be46b62d5832d7b"
       },
       "grande": {
         "hash": "sha256:d57aec34ac8e7c776f9bea13ca46231a6f1dab46cbef9dc976cf315b2ff0c222"
       },
       "hatch": {
-        "hash": "sha256:a876c0cbfbed15ae092aeafd854ce59dde2ff48ddddc6845f40b4f2d4208a1ab"
+        "hash": "sha256:3a51e312bd642e053d6cfb5725506712eb5ae5c8c47ea9085ebadeaefc55d05e"
       },
       "perua": {
         "hash": "sha256:63876ddaf657919d52e89803d800c725ef41cdc146ca29899336620838372289"
       }
     },
-    "observacao": "a pessoa viu os cinco tamanhos nas variantes da receita do carro de base, com a mesma geometria dos perfis; sobre o de base: \"sim, aceito a forma do carro de base. Só muda a cor dele para ficar igual a imagem de referencia.\"; sobre o compacto, o grande, o baixo e o alto: \"sim, aceito os quatro tamanhos do carro\" (por: brigsd, 2026-12-22); o aceite vale para o formato geral; sobre o hatch: \"sim, aprovo a forma do hatch e pode encurtar os limites\"; sobre o canto reto corrigido no hatch, no compacto e no baixo (docs/modelar/banco-de-provas/hatch-lowpoly-2026-12-23/tres-quartos-antes-depois.png): \"sim, aceito o canto corrigido nos três e pode enviar\" (por: brigsd, 2026-12-23); sobre a perua (docs/modelar/banco-de-provas/perua-lowpoly-2026-12-23/isometrica-traseira.png): \"sim, aprovo a forma da perua e pode enviar\" (por: brigsd, 2026-12-23); sobre a perua de 4.770 mm, no lugar da de 4.200 (docs/modelar/banco-de-provas/perua-lowpoly-2026-12-23/nova-tras.png): \"sim, aprovo a perua de 4,77 m e pode enviar\" (por: brigsd, 2026-12-24)"
+    "observacao": "a pessoa viu os cinco tamanhos nas variantes da receita do carro de base, com a mesma geometria dos perfis; sobre o de base: \"sim, aceito a forma do carro de base. Só muda a cor dele para ficar igual a imagem de referencia.\"; sobre o compacto, o grande, o baixo e o alto: \"sim, aceito os quatro tamanhos do carro\" (por: brigsd, 2026-12-22); o aceite vale para o formato geral; sobre o hatch: \"sim, aprovo a forma do hatch e pode encurtar os limites\"; sobre o canto reto corrigido no hatch, no compacto e no baixo (docs/modelar/banco-de-provas/hatch-lowpoly-2026-12-23/tres-quartos-antes-depois.png): \"sim, aceito o canto corrigido nos três e pode enviar\" (por: brigsd, 2026-12-23); sobre a perua (docs/modelar/banco-de-provas/perua-lowpoly-2026-12-23/isometrica-traseira.png): \"sim, aprovo a forma da perua e pode enviar\" (por: brigsd, 2026-12-23); sobre a perua de 4.770 mm, no lugar da de 4.200 (docs/modelar/banco-de-provas/perua-lowpoly-2026-12-23/nova-tras.png): \"sim, aprovo a perua de 4,77 m e pode enviar\" (por: brigsd, 2026-12-24); sobre a ponta do para-choque de trás do hatch e do compacto (docs/modelar/banco-de-provas/para-choque-perto-do-arco-2026-12-24/de-perto.png): \"sim, aceito a nova ponta do para-choque e pode enviar\" (por: brigsd, 2026-12-24)"
   }
 }

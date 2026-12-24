@@ -1,6 +1,6 @@
 # A ponta do para-choque longe do arco da roda
 
-**Estado:** ativo
+**Estado:** concluído
 
 **Núcleo:** não
 
@@ -51,4 +51,6 @@ A ponta curta demais pode deixar de dobrar o canto. Se a folga pedir ponta menor
 
 ## Fechamento
 
-Preencher ao concluir ou cancelar.
+Concluído em 2026-12-24. A ponta do para-choque guarda do arco uma tira de ao menos 0,145 do raio do pneu, atrás e na frente, medida na malha nos 7 perfis, no hatch da prova e nos 292 extremos aceitos, com 0 abaixo. Mudaram o hatch (28,4 para 44,9 mm) e o compacto (20 para 42,1), com o aceite da pessoa; os outros 5 perfis e o carro de base saíram idênticos. Em 6 extremos das faixas a ponta fica menor que a lanterna, também aceito por ela.
+
+Devolução ao Cérebro: `docs/modelar/contratos/CONTRATO-DA-FAMILIA.md`, `docs/modelar/banco-de-provas/para-choque-perto-do-arco-2026-12-24/TENTATIVAS.md`.
