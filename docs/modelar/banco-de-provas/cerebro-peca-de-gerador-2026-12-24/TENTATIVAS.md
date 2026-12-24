@@ -49,10 +49,24 @@ Os dois agentes da fatia 3 leram as fichas sem conhecer a conversa e acharam o q
 | a ficha pedia uma segunda técnica depois de `familia`, e o exemplo traz uma só | a parte que a família faz inteira leva só `familia` |
 | nenhuma ficha de peça dizia `npm run mapa` antes do commit | as de `alinhar`, `modelar-parte` de quem conduz e `fechada` dizem |
 
+O que os três agentes ainda acharam confuso, na última rodada:
+
+| Achado | O que se fez |
+| --- | --- |
+| a ficha de `decidir` mandava corrigir todo defeito que um número resolve, e o agente mexeria nas proporções aprovadas do perfil | só se corrige antes o número que contraria o pedido; o resto vai à pessoa, para tratar no gerador |
+| não se sabia o que fazer com o veredito recebido e ainda não registrado | registra-se antes de mexer na receita, sem outro crítico |
+| o estado dizia "o laço para na 6" numa peça de passagem única | o estado e as duas fichas dizem que a passagem é uma, fora a versão que a pessoa pede |
+| depois de um `muda`, a ficha mandava despachar um modelador | na peça de gerador, quem conduz corrige os números, e a mensagem do despacho não sai |
+| o registro dizia "próxima ação: modelar" e, embaixo, o lugar `decidir` | diz `decidir` quando o lugar da peça única é esse |
+| a resposta do crítico sem a cerca `json` era recusada, e a recusa mandava pedir de novo | as fichas e a recusa mandam repor a cerca |
+| nada dizia `npm run mapa` depois de gravar rodada | as fichas de `criticar` e de quem conduz `modelar-parte` dizem |
+| em `alinhar`, "low poly", o material citado e o tipo que `capacidade` não conhece não tinham resposta | cada um ganhou a sua |
+| a forma em aberto ia para dois lugares, e três textos divergiam sobre quando a pessoa escolhe | fica só no `.esboco.json`, e a escolha é depois do aceite e antes de modelar, nos três |
+
 Ficam em aberto, sem mudança:
 
 - Nada confere que a pessoa viu a imagem: o registro guarda as palavras dela, como em toda peça.
-- O registro da rodada ainda imprime a ação do laço, `modelar` ou `revisar`, antes da linha do lugar, que diz `decidir`. A ficha manda valer o lugar.
+- `npm run capacidade` casa pedaço de palavra, e "regador" acha "carregador".
 
 ## A prova com agentes novos
 

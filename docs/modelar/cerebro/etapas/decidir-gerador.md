@@ -12,7 +12,7 @@ Este é o único aceite da peça, e sem ele ela não fecha. Você mostra a image
 
 ## Como fazer
 
-1. Se o crítico citou defeito que um número da `TABELA` resolve, corrija-o antes de mostrar: a peça passa por `criticar` só para medir e volta para cá, sem outro crítico. O defeito que é forma do gerador não se corrige à mão.
+1. Antes de mostrar, corrija só o número da `TABELA` que contraria o pedido da pessoa: a peça passa por `criticar` só para medir e volta para cá, sem outro crítico. O defeito nas proporções do perfil ou na forma do gerador fica como está e vai à pessoa, com a recomendação de tratá-lo no gerador.
 2. Monte a folha e abra-a. Sem rodada gravada, as vistas saem de `npm run bancada`.
 3. Mande à pessoa a imagem e um texto curto, sem termo interno: o que a peça é, a nota, cada defeito que ficou, a escolha que era dela e você fez, e o que recomenda. Se a receita mudou depois do crítico, diga que a nota é da versão anterior. Termine perguntando se a forma está aceita ou o que muda. A peça pausada espera ela retomar.
 4. Grave a resposta com o comando pronto, nas palavras dela e com a data do dia. Se não ficou claro se ela aceita, muda ou pausa, pergunte antes.
@@ -20,7 +20,7 @@ Este é o único aceite da peça, e sem ele ela não fecha. Você mostra a image
 ### O efeito
 
 - `aceita`: a forma vale como está, com os defeitos que você mostrou.
-- `muda`: a peça volta a `modelar-parte` com as palavras dela, e a versão nova passa outra vez pelo crítico. Com `--partes=a,b`, só nessas partes.
+- `muda`: a peça volta a `modelar-parte` com as palavras dela, e a versão que ela pediu passa outra vez pelo crítico, a única exceção à passagem única. Com `--partes=a,b`, só nessas partes.
 - `pausa`: a peça para até ela retomar.
 
 Se ela pede uma forma que o gerador não faz, diga o que falta, recomende um plano que a acrescente, por `npm run lugar -- --trabalho=plano`, e pergunte se a peça espera por ele.

@@ -19,7 +19,7 @@ Você conduz e não julga a forma. Aqui a receita de hoje passa pela medida, o c
    - Passou: gere o pacote.
 2. Se a pessoa já aceitou uma diferença da referência, escreva-a antes na receita, no bloco abaixo. Gere o pacote e resolva os avisos dele antes de despachar. Ele mede de novo, recusa a receita reprovada e diz onde gravou o `pedido.md`, que é a ficha do crítico: a forma prometida de cada parte, os critérios e as imagens. Havendo prancha, foto, chapa de superfície livre ou montagem, abra antes `pacote-e-referencia`.
 3. Despache um `critico-visual` novo com a mensagem abaixo e nada mais. Não diga o que mudou, qual foi a nota anterior, o que a pessoa pediu nem o que você acha. Se o pedido descreve errado o que foi combinado, corrija o texto do `PLANO` ou a ferramenta e gere outro pacote.
-4. Guarde a resposta dele num arquivo fora do repositório, como veio.
+4. Guarde a resposta dele num arquivo fora do repositório, como veio. Ela termina num bloco cercado por ```json, que o registro lê: se só a cerca se perdeu, reponha a cerca, sem pedir outro julgamento.
 5. Antes de aceitar nota 8 ou mais, abra as imagens do pacote e confira cada critério de reprovação. O defeito que você vê e o crítico não citou vai para `--atrito`, e a pessoa o recebe em `decidir`.
 6. Diga de quem é cada defeito, com a evidência, em `--atrito="<defeito>: atribuído ao <quem>, <por quê>"`: ao modelador, quando o `PLANO` dizia e a entrega não cumpre; ao plano, quando ele e a referência discordam, e então a pessoa decide qual vale; à ferramenta, quando a imagem ou a medida não deixava ver; ao crítico, quando a medida o desmente.
 7. Registre a rodada com a resposta do modelador e a do crítico. O registro recusa o pacote que não é da receita medida. Leia no resumo as contradições e as repetições entre rodadas: elas ficam com você, e nunca vão ao crítico.
@@ -55,7 +55,7 @@ A rodada, pelo comando de registro, a conferência e a declaração da pessoa. N
 
 ## A saída
 
-A rodada gravada. A última linha do registro diz o lugar seguinte: `decidir`, quando ela fechou ou o laço parou, ou `modelar-parte`, com os defeitos.
+A rodada gravada, e `npm run mapa` antes do commit dela. A última linha do registro diz o lugar seguinte: `decidir`, quando ela fechou ou o laço parou, ou `modelar-parte`, com os defeitos.
 
 ## O que existe e não veio
 

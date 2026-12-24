@@ -955,7 +955,7 @@ export function textoFinalDoAssistente(conteudo, { arquivo = 'entrada' } = {}) {
 export function ultimoBlocoJson(texto, { arquivo = 'entrada', papel = 'agente' } = {}) {
   const cercas = [...texto.matchAll(/^[ \t]*```json[ \t]*\r?\n([\s\S]*?)^[ \t]*```[ \t]*$/gm)];
   if (cercas.length === 0) {
-    throw new Error(`${arquivo}: o último texto do ${papel} não tem bloco \`\`\`json. Ele precisa terminar a resposta com o bloco; peça-o de novo ao agente em vez de montar o JSON à mão.`);
+    throw new Error(`${arquivo}: o último texto do ${papel} não tem bloco \`\`\`json. Ele precisa terminar a resposta com o bloco; se o JSON veio inteiro e só a cerca se perdeu, reponha a cerca; senão, peça o bloco de novo ao agente em vez de montá-lo à mão.`);
   }
   try { return JSON.parse(cercas[cercas.length - 1][1]); } catch (erro) {
     throw new Error(`${arquivo}: o último bloco \`\`\`json do ${papel} não é JSON válido (${erro.message}).`);
@@ -1176,6 +1176,13 @@ export async function lugarSeguinte(peca) {
   } catch (erro) { return `\nlugar: não se leu (${erro.message.split('\n')[0]}); confira com \`npm run lugar -- ${objeto}\``; }
 }
 
+/** A linha da ação depois do registro. A peça que o lugar já manda à pessoa, como a de gerador julgada com defeito, vai a ela com o defeito à
+ *  vista, e a ação do laço, que manda corrigir, contradiria o lugar. No objeto de várias peças o lugar pode ser de outra, e vale a ação. */
+export function linhaDaAcao({ acao, motivo }, { peca, lugar }) {
+  const vaiAPessoa = ['modelar', 'revisar'].includes(acao) && !peca.includes('/') && lugar.trimStart().startsWith('lugar: decidir ');
+  return `próxima ação: ${vaiAPessoa ? 'decidir — a peça vai à pessoa, com os defeitos à vista' : `${acao} — ${motivo}`}`;
+}
+
 /* A última rodada é da receita de `sha256` (a das fontes) ou do texto dela, na rodada de antes de `receita.fontes`. */
 const rodadaDeHoje = (pasta, peca, receita, fontes) => {
   const ultima = lerRodadas(peca, { pasta }).at(-1);
@@ -1359,12 +1366,13 @@ async function comoCLI(argv, { env = process.env } = {}) {
       : entradaDosArquivos({ modelador: opcoes.modelador, critico: opcoes.critico, atrito: opcoes.atrito, peca });
     const { rodada, arquivo, medicao } = await registrarMedida(peca, entrada, { pacote: opcoes.pacote ?? null, motivoDosPontos: opcoes['motivo-dos-pontos'] ?? null, ...(aviso ? { pasta } : {}) });
     const decisao = await acaoDaPeca(peca, { medir: async () => medicao, ...(aviso ? { pasta } : {}) });
+    const lugar = aviso ? '' : await lugarSeguinte(peca);
     return {
       codigo: 0,
       texto: `${aviso}rodada ${rodada.numero} gravada em ${arquivo.replace(`${REPO}/`, '')}\n`
         + `medição da receita (sha256:${curto(medicao.sha256)}): ${medicao.passou ? 'passou' : 'reprovou'}\n`
         + linhasDeAviso(medicao)
-        + `próxima ação: ${decisao.acao} — ${decisao.motivo}${aviso ? '' : await lugarSeguinte(peca)}`,
+        + `${linhaDaAcao(decisao, { peca, lugar })}${lugar}`,
     };
   }
 

@@ -10,7 +10,7 @@ node tools/modelar/rodada-de-modelagem.mjs <peça> --registrar \
   --atrito "o defeito foi do plano: a referência não mostra a fenda"
 ```
 
-O veredito entra como o crítico o devolveu, sem passar por mão nenhuma. O `--atrito` pode repetir e acrescenta o atrito de quem conduz, como a atribuição do defeito da seção seguinte, depois do que o modelador declarou. Sem `--critico` a rodada é gravada sem veredito, que é o caso da receita que a medição reprovou. Quando o arquivo não tem bloco, não é JSON válido ou um campo passa do limite, o erro diz o arquivo e o campo, e a correção é pedir o bloco de novo ao agente.
+O veredito entra como o crítico o devolveu, sem passar por mão nenhuma. O `--atrito` pode repetir e acrescenta o atrito de quem conduz, como a atribuição do defeito da seção seguinte, depois do que o modelador declarou. Sem `--critico` a rodada é gravada sem veredito, que é o caso da receita que a medição reprovou. Quando o arquivo não tem bloco, não é JSON válido ou um campo passa do limite, o erro diz o arquivo e o campo, e a correção é pedir o bloco de novo ao agente. Se o JSON veio inteiro e só a cerca se perdeu, reponha a cerca, sem pedir outro julgamento.
 
 A rodada guarda em `pontos` o esperado resolvido de cada ponto de `PONTOS`. Todo esperado que mudou desde a última rodada que o gravou, e todo ponto que saiu, só se registra com `--motivo-dos-pontos "<quem decidiu>, <AAAA-MM-DD>: <por quê>"`, venha a mudança de `PONTOS` reescrito ou de outro dado da receita, como a TABELA; a recusa diz de onde veio. `--acao` avisa antes do registro.
 
