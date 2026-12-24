@@ -31,7 +31,7 @@ A ficha curta: **CONSTRUIR O MÍNIMO**. Um caminho a mais no `lugar` que já exi
 
 ## Excluído
 
-- mudança nas famílias, no núcleo e nas etapas de modelar, medir e julgar além da ordem do aceite;
+- mudança nas famílias, no núcleo e nas etapas de modelar, medir e julgar além da ordem do aceite e da passagem única pelo crítico, que a ficha aprovada traz e as regras 8 a 10 do `lugar` contrariavam: só na peça de gerador, a rodada com a medida aprovada e já julgada vai à pessoa com os defeitos à vista;
 - peça que já existe;
 - as outras propostas do Cérebro no backlog.
 
