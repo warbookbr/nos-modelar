@@ -12,7 +12,8 @@
    face de trás (0,924706) no hatch e na perua, de que ele fica de 20 a 150 mm à frente, e contra a cauda, com 20 mm de folga, no três volumes com `tampa-no-pe`; com as
    outras duas tampas, `vidro-traseiro-antes-da-cauda` já o segura. A da porta, em qualquer carro com fresta, mede a linha vertical da
    porta dianteira, o joelho do vão das portas: 0,061798 e 0,034039 saem das frações do joelho e da coluna B, e o segundo termo do `min`
-   é a trava de três molduras. A perua (2026-12-23) tem a dela, com a coluna do meio em 0,445424 no lugar de 0,489074 e o joelho a 0,07633 do caminho até ela, no lugar de 0,069598, outra para a linha de
+   é a trava de três molduras. A do farol e a do para-choque (2026-12-24) descontam a tira de lataria antes do arco, 0,145 do raio do pneu
+   (`TIRA_ANTES_DO_ARCO`, `contornos.js`), e por isso o arco entra nelas com 1,145 + `folgaDoArco`. A perua (2026-12-23) tem a dela, com a coluna do meio em 0,445424 no lugar de 0,489074 e o joelho a 0,07633 do caminho até ela, no lugar de 0,069598, outra para a linha de
    trás da porta contra o arco traseiro e a da coluna de trás, que mede a janela onde o esqueleto a põe: 0,111221 do caminho do vidro à
    coluna do meio, no alto da janela. No hatch e na perua, a do vidro deitado é a tangente de 42 graus vezes a altura do pé do vidro à
    borda do teto (0,900404 × 0,833333 = 0,750337): os perfis têm 30 e 37,8 graus, e a 49 a perua parecia de traseira caída. A terceira escolha, `ombro`, é o ombro da cintura na seção de

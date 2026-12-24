@@ -3,7 +3,7 @@
    a 20 mm da ponta do ombro do arco: no carro de frente curta ele passava do nariz, e o farol saía do avesso ou o sólido era recusado.
  * ---
  * defeito: extremo de faixa que com para-choque, faróis e lanternas não se constrói e não é recusado por restrição, para-choque ou farol
- *   cortado ou aberto, retorno a menos de 20 mm do arco, e carro que já tinha o flanco do farol e mudou de geometria
+ *   cortado ou aberto, ponta de para-choque a menos de 0,145 do raio do pneu do arco, atrás ou na frente, e carro que já tinha o flanco do farol e mudou de geometria
  * escopo: [procedural/familias/carro-lowpoly/contornos.js, procedural/familias/carro-lowpoly/detalhes.js, procedural/familias/carro-lowpoly/familia.json]
  * camada: lento
  * teto: 60
@@ -13,13 +13,27 @@
 import { describe, expect, it } from 'vitest';
 import { medicoesDaAprovacao, medirPonto } from '../../../tools/modelar/aprovacao-da-familia.mjs';
 import { ErroChamadaDeFamilia } from '../../../src/autoria/chamar-familia.js';
-import { FOLGA_DO_OMBRO } from './contornos.js';
+import { TIRA_ANTES_DO_ARCO } from './contornos.js';
 import { CARRO_LOWPOLY, CONTRATO_LIDO, carroLowpoly, parametrosDoCarro } from './index.js';
 
 const caixa = (peca, e) => { const xs = peca.vertices.map((v) => v[e]); return [Math.min(...xs), Math.max(...xs)]; };
+/* a tira de lataria entre a ponta de cada para-choque e o arco da roda, em fração do raio do pneu, medida na malha no comprimento: do ponto
+   mais largo do arco na carroceria à borda de dentro do para-choque no flanco; `sobra` é o quanto a ponta passa da volta da luz, em mm */
+function tiras(s) {
+  const { A } = s.esqueleto;
+  const flanco = ([x]) => Math.abs(x) > 0.9 * A.meiaLargura;
+  return Object.fromEntries([['traseiro', -1, A.zT, s.lanternas], ['dianteiro', 1, A.zD, s.farois]].map(([nome, sg, zRoda, luzes]) => {
+    const peca = Object.entries(s.paraChoques).find(([k]) => k.toLowerCase().endsWith(nome))[1];
+    const ponta = Math.min(...peca.vertices.filter(flanco).map((v) => sg * v[2]));
+    const arco = Math.max(...s.carroceria.vertices.filter((v) => flanco(v) && Math.abs(Math.hypot(v[2] - zRoda, v[1] - A.R) - A.raioDoArco) < 1).map((v) => sg * v[2]));
+    return [nome, { tira: (ponta - arco) / A.R, sobra: Math.min(...Object.values(luzes).flatMap((q) => q.vertices).map((v) => sg * v[2])) - ponta }];
+  }));
+}
+const semTira = (s) => Object.entries(tiras(s)).filter(([, { tira }]) => tira < TIRA_ANTES_DO_ARCO - 1e-4).map(([nome]) => nome);
+
 /* o que falta em cada farol e no para-choque da frente, contra o traçado deles no esqueleto: na largura, na altura e na dobra do canto */
 function faltas(s) {
-  const { luzes, paraChoques, A } = s.esqueleto;
+  const { luzes, paraChoques } = s.esqueleto;
   const farol = luzes.frente.pecas.find((q) => q.nome === 'farol');
   const achados = [];
   const conferir = (nome, medida, esperada) => { if (medida.some((v, k) => Math.abs(v - esperada[k]) > 0.1)) achados.push(`${nome}: ${medida.map((v) => v.toFixed(1))}, e não ${esperada.map((v) => v.toFixed(1))}`); };
@@ -36,7 +50,7 @@ function faltas(s) {
     conferir(`para-choque ${nome} comprimento`, caixa(peca, 2), [pc.zDe, pc.zAte].sort((a, b) => a - b));
     conferir(`para-choque ${nome} altura`, caixa(peca, 1), [pc.yDe, pc.yAte]);
   }
-  if (paraChoques.dianteiro.zDe < A.zD + A.raioDoArco + FOLGA_DO_OMBRO - 1e-6) achados.push('o retorno entra na folga do arco');
+  for (const nome of semTira(s)) achados.push(`para-choque ${nome} perto demais do arco`);
   if (luzes.frente.zFace - farol.dobra.z < 10) achados.push('o farol não tem dobra no canto');
   return achados;
 }
@@ -63,7 +77,21 @@ describe('os extremos das faixas com o padrão', () => {
     const parede = { ...s.farois.farolEsq, vertices: s.farois.farolEsq.vertices.map(([x, y, z]) => [Math.max(x, s.esqueleto.A.meiaLargura - 10), y, z]) };
     expect(faltas({ ...s, farois: { ...s.farois, farolEsq: parede } })).toHaveLength(1);
     const meio = (peca) => ({ ...peca, vertices: peca.vertices.map(([x, y, z]) => [x, y, z / 2]) });
-    expect(faltas({ ...s, paraChoques: Object.fromEntries(Object.entries(s.paraChoques).map(([n, p]) => [n, meio(p)])) })).toHaveLength(2);
+    expect(faltas({ ...s, paraChoques: Object.fromEntries(Object.entries(s.paraChoques).map(([n, p]) => [n, meio(p)])) }).filter((falta) => falta.includes('comprimento'))).toHaveLength(2);
+  });
+
+  it('a ponta do para-choque guarda a tira de lataria até o arco nos perfis e no hatch de 3.600 mm, sem ficar menor que a volta da luz', () => {
+    const prova = { perfil: 'hatch', comprimento: 3600, largura: 1620, altura: 1450 };
+    for (const pedido of [...Object.keys(CONTRATO_LIDO.perfis).map((perfil) => ({ perfil })), prova]) {
+      const s = carroLowpoly(pedido);
+      expect(semTira(s), JSON.stringify(pedido)).toEqual([]);
+      for (const { sobra } of Object.values(tiras(s))) expect(sobra, JSON.stringify(pedido)).toBeGreaterThan(0);
+    }
+    /* defeito plantado: a ponta de trás como era, a 20 mm do arco */
+    const s = carroLowpoly(prova);
+    const { A, paraChoques } = s.esqueleto;
+    const comoEra = (peca) => ({ ...peca, vertices: peca.vertices.map(([x, y, z]) => [x, y, Math.abs(z - paraChoques.traseiro.zDe) < 0.1 ? A.zT - A.raioDoArco - 20 : z]) });
+    expect(semTira({ ...s, paraChoques: Object.fromEntries(Object.entries(s.paraChoques).map(([n, q]) => [n, comoEra(q)])) })).toEqual(['traseiro']);
   });
 
   it('a receita das chamadas que reprovavam sai sem órfão e com toda face numa parte', () => {
@@ -83,17 +111,18 @@ describe('os extremos das faixas com o padrão', () => {
     ]) expect(medirPonto(CARRO_LOWPOLY, parametrosDoCarro(pedido), 'antes', { montagem: 'nenhuma' }).hash, JSON.stringify(pedido)).toBe(`sha256:${hash}`);
   });
 
-  it('onde os 60 mm do nariz e os 20 do arco não cabem juntos, o do arco vence, e sem lugar para o farol a chamada é recusada', () => {
+  it('onde os 60 mm do nariz e a tira antes do arco não cabem juntos, a do arco vence, e sem lugar para o farol a chamada é recusada', () => {
     const s = carroLowpoly({ comprimento: 2720, baseDoParaBrisa: 0.18 });
     const { A, paraChoques, luzes } = s.esqueleto;
-    expect(paraChoques.dianteiro.zDe).toBeCloseTo(A.zD + A.raioDoArco + FOLGA_DO_OMBRO, 6);
+    expect(paraChoques.dianteiro.zDe).toBeCloseTo(A.zD + A.raioDoArco + TIRA_ANTES_DO_ARCO * A.R, 6);
     expect(luzes.frente.zFace - paraChoques.dianteiro.zDe).toBeLessThan(60);
-    const semLugar = { altura: 2100, baseDoParaBrisa: 0.25, comprimentoDoTeto: 0.25, diametroPneu: 0.49, folgaDoArco: 0.25 };
+    const semLugar = { altura: 2100, baseDoParaBrisa: 0.25, comprimentoDoTeto: 0.25, diametroPneu: 0.47, folgaDoArco: 0.25 };
     let erro;
     try { carroLowpoly(semLugar); } catch (e) { erro = e; }
     expect(erro).toBeInstanceOf(ErroChamadaDeFamilia);
     expect(erro.restricao).toBe('farol-cabe-na-frente');
-    /* sem os faróis, o mesmo carro se constrói, com o para-choque a 20 mm do arco */
+    /* sem os faróis, o mesmo carro se constrói, com a tira antes do arco; com o pneu maior, nem a ponta do para-choque cabe */
     expect(medirPonto(CARRO_LOWPOLY, parametrosDoCarro({ ...semLugar, farois: 'nenhum' }), 'sem faróis', { montagem: 'nenhuma' })).toMatchObject({ estado: 'ok', problemas: [] });
+    expect(() => parametrosDoCarro({ ...semLugar, diametroPneu: 0.49, farois: 'nenhum' })).toThrow(/para-choque-dobra-o-canto/);
   });
 });

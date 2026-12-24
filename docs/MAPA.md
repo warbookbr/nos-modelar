@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2977 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2978 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -714,6 +714,10 @@
 ## docs/modelar/banco-de-provas/padrao-do-gerador-de-carro-2026-12-22/
 
 - `TENTATIVAS.md` — Padrão do gerador de carro: tentativas
+
+## docs/modelar/banco-de-provas/para-choque-perto-do-arco-2026-12-24/
+
+- `TENTATIVAS.md` — Tentativas: a ponta do para-choque longe do arco da roda
 
 ## docs/modelar/banco-de-provas/pecas-do-jogo-2026-12-10/fatia3/
 

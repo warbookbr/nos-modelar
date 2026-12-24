@@ -24,7 +24,8 @@ import { OPCOES_DE_ANTES } from './opcoes-de-antes.js';
    ele passava 3,9 mm na frente e 19,1 atrás; no baixo, 2,5 na frente */
 const GRAVADA = {
   base: 'e9ecc99e33640cbf6040e71275ea9fc9fe4eacb0ddd33c6dcf40c27eac94f96a',
-  compacto: '4abb415408557c411c3d1fd5a5fd41520bfc68a840da03134ee657a0859eb45a',
+  /* regravado em 2026-12-24: a ponta do para-choque de trás encurtou 22 mm, para a tira antes do arco */
+  compacto: 'be684f6ffa768ac603921400764926010b311b75edb46ac96935f261b16bfee9',
   grande: 'e9bea3e7f37aca433a706dc8b153617e8b609d67f3da53d2361a5d757c716323',
   baixo: '2bebf88fb4e04d2baedad389e2451fe5a5d911594b93026489679e24ade4f9fe',
   alto: '4ae9e18682aa775bb9fd0d82b38472b56c11226349a9687ce799faf22bbb3660',

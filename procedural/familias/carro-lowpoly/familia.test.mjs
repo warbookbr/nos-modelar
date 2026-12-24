@@ -98,6 +98,7 @@ describe('a recusa de cada restrição diz o valor que serve', () => {
   const VIOLACOES = {
     'arco-traseiro-longe-da-traseira': { comprimento: 3000, entreEixos: 0.7 },
     'arco-dianteiro-longe-da-frente': { balancoDianteiro: 0.12, diametroPneu: 0.55 },
+    'para-choque-dobra-o-canto': { paraChoque: 'peca', perfil: 'grande', diametroPneu: 0.526, entreEixos: 0.681, altura: 2092 },
     'farol-cabe-na-frente': { farois: 'dois-retangulares', altura: 2100, diametroPneu: 0.49, folgaDoArco: 0.25 },
     'topo-do-arco-abaixo-da-cintura': { alturaDaCintura: 0.5, diametroPneu: 0.55 },
     'teto-antes-do-vidro-traseiro': { comprimentoDoTeto: 0.44 },

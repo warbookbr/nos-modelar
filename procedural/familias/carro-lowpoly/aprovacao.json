@@ -1,7 +1,7 @@
 {
   "formato": "mecanifica.aprovacao-da-familia@1",
   "familia": "carro-lowpoly",
-  "versao": "0.6.0",
+  "versao": "0.7.0",
   "mecanica": {
     "data": "2026-12-24",
     "pontos": {
@@ -297,7 +297,7 @@
           "topoDoParaBrisa": "no-corte-das-portas",
           "topoDoVidroTraseiro": "no-corte-das-portas"
         },
-        "hash": "sha256:ea61374cfaa965638d4c2eff5f7fdb3d84afea4236f398dac498691e4251f13d",
+        "hash": "sha256:fd3cb26885e80f0ae515b182958c20fd7bf2dd21a717aaba2be46b62d5832d7b",
         "medidas": []
       },
       "grande": {
@@ -391,7 +391,7 @@
           "topoDoParaBrisa": "no-corte-das-portas",
           "topoDoVidroTraseiro": "no-corte-das-portas"
         },
-        "hash": "sha256:a876c0cbfbed15ae092aeafd854ce59dde2ff48ddddc6845f40b4f2d4208a1ab",
+        "hash": "sha256:3a51e312bd642e053d6cfb5725506712eb5ae5c8c47ea9085ebadeaefc55d05e",
         "medidas": []
       },
       "perua": {
@@ -491,7 +491,7 @@
         },
         {
           "ponto": "baixo: altura=2100",
-          "restricao": "porta-da-frente-atras-do-arco"
+          "restricao": "farol-cabe-na-frente"
         },
         {
           "ponto": "baixo: alturaDaCintura=0.5",
@@ -663,7 +663,7 @@
         },
         {
           "ponto": "hatch: altura=2100",
-          "restricao": "teto-antes-do-vidro-traseiro"
+          "restricao": "para-choque-dobra-o-canto"
         },
         {
           "ponto": "hatch: alturaDaCintura=0.72",
@@ -671,7 +671,7 @@
         },
         {
           "ponto": "hatch: balancoDianteiro=0.12",
-          "restricao": "vidro-perto-da-face-de-tras"
+          "restricao": "farol-cabe-na-frente"
         },
         {
           "ponto": "hatch: balancoDianteiro=0.26",

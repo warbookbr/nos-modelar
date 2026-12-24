@@ -300,9 +300,15 @@ export const LADOS_DO_RECORTE = 4;
 /* O menor trecho do flanco entre o fim do retorno da frente e o nariz, em mm: o farol que dobra o canto vai nele, e no carro de frente
    curta a ponta do ombro chegava ao nariz ou passava dele, com o farol do avesso ou o para-choque sem comprimento (2026-12-22). */
 export const FLANCO_MINIMO_DO_FAROL = 60;
+/* A menor tira de lataria entre a ponta do para-choque e o arco da roda, em fração do raio do pneu, medida no comprimento, do ponto mais
+   largo do arco ao fim do retorno: com menos, a ponta encurta até ela, atrás e na frente. No carro de traseira curta a tira de 20 mm lia
+   como lasca (o hatch de 3.600 mm, 2026-12-24). A razão fica abaixo do que os perfis dão: o `compacto`, o mais apertado, chega
+   a 0,155 antes de a ponta ficar menor que a volta da lanterna, a frente do `baixo`, que lê bem, tem 0,157, e acima de 0,147 o farol
+   do `alto` com o menor balanço dianteiro perde a dobra. As restrições `farol-cabe-na-frente` e `para-choque-dobra-o-canto` a repetem. */
+export const TIRA_ANTES_DO_ARCO = 0.145;
 /* O retorno do para-choque pelo flanco, da folha lateral: o da frente acaba a `FOLGA_DO_OMBRO` da ponta do ombro do arco dianteiro (o
-   raio do ombro a partir do eixo), derivado, ou a `FLANCO_MINIMO_DO_FAROL` do nariz, se a ponta do ombro passa dali; o de trás, numa fração do balanço traseiro, colhida. Nenhum entra no arco: cada um fica ao
-   menos `FOLGA_DO_OMBRO` além do raio do arco. A altura é a do bloco da frente e da traseira, que o perfil já tem. */
+   raio do ombro a partir do eixo), derivado, ou a `FLANCO_MINIMO_DO_FAROL` do nariz, se a ponta do ombro passa dali; o de trás, numa fração do balanço traseiro, colhida. Nenhum chega ao arco: cada um fica ao
+   menos `TIRA_ANTES_DO_ARCO` do raio do pneu além do raio do arco. A altura é a do bloco da frente e da traseira, que o perfil já tem. */
 const PARA_CHOQUE = Object.freeze({ fimTraseiro: ['zT', 'zTras', 0.635294] });
 
 /* As luzes, a escolha `farois` na face da frente e a `lanternas` na de trás, e o aro, a escolha `aro`, da camada de detalhes (`detalhes.js`),
@@ -564,9 +570,10 @@ function paraChoquesDoPerfil(A, raioDoOmbro, linhaFrente, linhaTraseira, zNariz)
   const naPonta = (linha, z) => linha.filter((q) => Math.abs(q[0] - z) < 1e-6).map((q) => q[1]).sort((a, b) => a - b);
   const [yDeD, yAteD] = naPonta(linhaFrente, A.zFrente);
   const [yDeT, yAteT] = naPonta(linhaTraseira, A.zTras);
+  const tira = TIRA_ANTES_DO_ARCO * A.R;
   return {
-    dianteiro: { zDe: Math.max(Math.min(A.zD + raioDoOmbro + FOLGA_DO_OMBRO, zNariz - FLANCO_MINIMO_DO_FAROL), A.zD + A.raioDoArco + FOLGA_DO_OMBRO), zAte: A.zFrente, yDe: yDeD, yAte: yAteD },
-    traseiro: { zDe: Math.min(coordenada(A, PARA_CHOQUE.fimTraseiro), A.zT - A.raioDoArco - FOLGA_DO_OMBRO), zAte: A.zTras, yDe: yDeT, yAte: yAteT },
+    dianteiro: { zDe: Math.max(Math.min(A.zD + raioDoOmbro + FOLGA_DO_OMBRO, zNariz - FLANCO_MINIMO_DO_FAROL), A.zD + A.raioDoArco + tira), zAte: A.zFrente, yDe: yDeD, yAte: yAteD },
+    traseiro: { zDe: Math.min(coordenada(A, PARA_CHOQUE.fimTraseiro), A.zT - A.raioDoArco - tira), zAte: A.zTras, yDe: yDeT, yAte: yAteT },
   };
 }
 

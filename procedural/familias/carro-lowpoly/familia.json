@@ -1,7 +1,7 @@
 {
   "formato": "mecanifica.familia@1",
   "id": "carro-lowpoly",
-  "versao": "0.6.0",
+  "versao": "0.7.0",
   "nivel": "componente",
   "parametros": {
     "comprimento": {
@@ -365,14 +365,31 @@
       ]
     },
     {
+      "id": "para-choque-dobra-o-canto",
+      "quando": {
+        "paraChoque": [
+          "peca"
+        ]
+      },
+      "expressao": "comprimento * min(1 - entreEixos - balancoDianteiro, balancoDianteiro) - diametroPneu * altura / 2 * (1.145 + folgaDoArco) >= 30",
+      "motivo": "com a tira de lataria antes do arco (0,145 do raio do pneu), a ponta do para-choque de trás ou da frente fica com menos de 30 mm e não dobra o canto; alongue o carro, diminua o entre-eixos, o pneu ou a folga do arco, ou acerte o balanço dianteiro",
+      "ajustar": [
+        "comprimento",
+        "entreEixos",
+        "diametroPneu",
+        "folgaDoArco",
+        "balancoDianteiro"
+      ]
+    },
+    {
       "id": "farol-cabe-na-frente",
       "quando": {
         "farois": [
           "dois-retangulares"
         ]
       },
-      "expressao": "0.908219 * balancoDianteiro * comprimento - diametroPneu * altura / 2 * (1 + folgaDoArco) >= 40",
-      "motivo": "o arco da frente chega a menos de 40 mm do nariz, e o farol, que dobra o canto e para a 20 mm do arco, não cabe no flanco; aumente o balanço dianteiro, alongue o carro, diminua o pneu ou a folga do arco, ou use farois 'nenhum'",
+      "expressao": "0.908219 * balancoDianteiro * comprimento - diametroPneu * altura / 2 * (1.145 + folgaDoArco) >= 17",
+      "motivo": "entre a tira de lataria antes do arco da frente (0,145 do raio do pneu) e o nariz sobram menos de 17 mm, e o farol, que dobra o canto, não cabe no flanco; aumente o balanço dianteiro, alongue o carro, diminua o pneu ou a folga do arco, ou use farois 'nenhum'",
       "ajustar": [
         "balancoDianteiro",
         "comprimento",
