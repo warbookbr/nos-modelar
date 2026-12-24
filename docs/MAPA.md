@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2977 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2981 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -896,6 +896,12 @@
 - `alvo.md` — Alvo do suporte-tubo
 - `receita.js` — suporte-tubo — suporte em L de chapa grossa que prende um tubo de 30 mm a uma parede.
 
+## docs/modelar/banco-de-provas/tecido-2026-12-24/
+
+- `README.md` — Tecido: a linha de base dos panos feitos à mão
+- `TENTATIVAS.md` — Tecido: as tentativas
+- `medir.mjs` — medir.mjs — mede os panos de um .glb já pronto: separa a malha em corpos soltos (vértices soldados pela posição), dá triângulos, caixa e fechamento de cada u…
+
 ## docs/modelar/banco-de-provas/textura-2026-10-19/
 
 - `README.md` — Madeira em Node ao lado da do Blender (2026-10-19)
@@ -1067,6 +1073,7 @@
 ## docs/modelar/planos/
 
 - `2026-12-21-exportar-receita-para-o-nos.md` — Exportar a receita para o nos, com a lista de pendências para a IA
+- `2026-12-24-tecido.md` — Tecido: o pano que cai, pende e dobra, entregue como malha pronta
 - `BACKLOG.md` — Backlog aberto
 - `MODELO.md` — [ID] — resultado curto
 - `README.md` — Planos do Modelar
