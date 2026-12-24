@@ -32,3 +32,7 @@ Os comprimentos do desenho foram comprimidos na proporção da caixa inteira, de
 | O sulco da linha da cabine segue a dobra da soleira e a da cintura | a fresta sobre a seção inteira do corpo | o fundo saía com faces de 1,6 e 3,6 mm nas duas pontas | corrigido: a linha corre só no trecho dela, estendido reto além das pontas |
 
 As vistas do perfil: [lateral](simples-lateral.png), [frente](simples-frente.png), [de trás](simples-tras.png), [traseira](simples-traseira.png) e [de cima](simples-cima.png). A linha da tampa encosta no alto do para-choque de trás, com volume comum zero, e a medida de contatos acusa esse par.
+
+## A escolha da roda e a forma da simples
+
+Diante das três rodas e das imagens da simples feita pelo gerador, a pessoa respondeu: "a roda pode ser a 3. E aprovo a forma da picape A" (por: brigsd, 2026-12-24). A pergunta trazia também o piso da caçamba mais escuro, que ela ainda não viu. A assinatura do perfil espera a roda nova e o piso, que mudam a malha.
