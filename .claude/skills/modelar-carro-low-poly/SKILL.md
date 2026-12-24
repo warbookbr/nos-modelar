@@ -18,7 +18,7 @@ A família `carro-lowpoly` faz sedã, hatch de quatro portas, perua de duas port
 ## Passos
 
 1. Rode `npm run lugar -- <peça> --nova --familia=carro-lowpoly` e siga a ficha, que traz as formas, as faixas e a ordem. Fora das faixas, pare.
-2. O sedã vai sem `perfil`; os outros, com `perfil: 'hatch'`, `'perua'`, `'picape'`, `'picape-estendida'` ou `'picape-dupla'`, que traz as proporções aprovadas. Se o pedido de picape não disser a cabine, pergunte. As três medidas do pedido entram direto na `TABELA`. Do modelo `procedural/pecas/carro-lowpoly-base/receita.js` tire só o que o exemplo da ficha não tem: os materiais de cada parte, os bolsões, os contatos e as ilhas. As escolhas de visual só entram quando o pedido as muda.
+2. O sedã vai sem `perfil`; os outros, com `perfil: 'hatch'`, `'perua'`, `'picape'`, `'picape-estendida'` ou `'picape-dupla'`, que traz as proporções aprovadas. Se o pedido de picape não disser a cabine, pergunte. As três medidas do pedido entram direto na `TABELA`. Do modelo `procedural/pecas/carro-lowpoly-base/receita.js` tire só o que o exemplo da ficha não tem: os materiais de cada parte, os bolsões, os contatos e as ilhas. Na picape, pinte o piso com `pisoDaCacamba`, exportado pela família, no cinza dos vidros. As escolhas de visual só entram quando o pedido as muda.
 3. Acerte as proporções pela seção abaixo.
 4. Meça com `npm run descrever` e com a guarda do acervo da peça, e olhe a lateral e as isométricas da frente e de trás por `npm run bancada`, com `--enquadrar`.
 5. Passe uma vez pelo `critico-visual`, como manda a ficha de `npm run lugar -- <peça>`: ela traz o pacote, a mensagem do despacho e o registro.
