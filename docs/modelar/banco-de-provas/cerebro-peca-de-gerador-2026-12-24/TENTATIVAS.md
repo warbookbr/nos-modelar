@@ -29,13 +29,13 @@ Quem escreveu a ficha a leu como crítico e a percorreu com um hatch de 3,85 m s
 | a ficha dizia "escreva na `TABELA`" sem dizer de onde vem a receita, e o modelo da skill tem mais de 250 linhas | manda usar `procedural/familias/exemplo/receita.js`, que já existia; faltava nele o campo `tecnicas`, que a regra 2 cobra, e o campo entrou |
 | os nomes das formas não se explicam: `base` é um sedã | saem com a descrição do contrato; na família de muitas formas, só com os nomes, para caber no teto |
 | a primeira medida do hatch reprovou por seis contatos e um grupo solto que são do próprio gerador | o passo 5 diz que se declaram em `contatos` e `ilhas` |
-| bastaria declarar `familiaProcedural` para uma peça feita à mão escapar do aceite | o caminho curto exige também que a receita importe as famílias e que a primeira técnica de toda parte seja `familia`; as três faltas têm teste |
+| bastaria declarar `familiaProcedural` para uma peça feita à mão escapar do aceite | o caminho curto exige também que a primeira técnica de toda parte seja `familia` e que todo passo com geometria saia da chamada da família em `derivar`; a resposta diz qual passo sobra, e as faltas têm teste |
 | a dispensa da rodada pela pessoa fechava a peça sem ela ter visto a imagem | na peça de gerador, `decidir` espera a decisão `aceita` |
 | `npm run alinhamento` gravaria um aceite antes da imagem, e a peça sairia do caminho curto | recusa e diz que o aceite é o da forma |
 | com rodada gravada e sem o aceite do alinhamento, o registro só avisaria fora do lugar, como na peça de antes do mapa | recusa, com teste noutra cópia |
+| o passo 6 dizia uma passagem pelo crítico, e as regras 8 a 10 pediam outra a cada defeito | a rodada com a medida aprovada e já julgada vai a `decidir` com a nota e os defeitos; a correção posterior pede só a medida, e a resposta diz de que rodada é a imagem julgada |
 
 Ficam em aberto, sem mudança:
 
-- O passo 6 diz uma passagem pelo crítico, e as regras 8 a 10 pedem outra rodada quando ele aponta defeito, até fechar ou parar no limite. O plano exclui mudar o julgamento.
 - Nada confere que a pessoa viu a imagem: o registro guarda as palavras dela, como em toda peça.
-- A receita que importa as famílias e modela à mão uma parte declarada como `familia` passa pelo caminho curto. O aceite da forma continua cobrado.
+- O registro da rodada ainda imprime a ação do laço, `modelar` ou `revisar`, antes da linha do lugar, que diz `decidir`. A ficha manda valer o lugar.

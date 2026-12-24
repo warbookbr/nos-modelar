@@ -21,7 +21,7 @@ O gerador já traz as partes, os encaixes e a espessura. Aqui se decide só o qu
 3. Ponha na `receita.js` o texto de `procedural/familias/exemplo/receita.js`, com os imports em `../../familias/index.js` e `../../nucleo/composicoes.js`. Troque a família, os textos e os materiais, e escreva na `TABELA` a forma e as medidas pedidas. O resto fica no padrão do gerador. As partes do `PLANO` são as que `npm run familia -- ver {{familia}} --perfil=<forma>` lista.
 4. Pergunte só o que o pedido não diz e o gerador não responde sozinho, uma pergunta por vez.
 5. Gere, meça e olhe: `npm run lugar -- {{peca}}` traz a ficha com os comandos. Se o gerador recusar, use o valor que a mensagem dá. O contato entre partes do gerador que a medida cobrar se declara em `contatos`, e o grupo que ele deixa solto, em `ilhas`, cada um com o motivo.
-6. Passe pelo crítico uma vez.
+6. Passe pelo crítico uma vez: com a medida aprovada, a peça vai à pessoa com a nota e os defeitos à vista, e a correção feita depois dele se mede e se registra sem outro crítico. Vale o que o `lugar` diz, e não a ação do laço.
 7. Mostre a imagem à pessoa e grave a resposta dela. Sem o aceite, a peça não fecha.
 
 Sem a pessoa por perto: escreva cada escolha que é dela em `## Decisões que dependem da pessoa`, no `ALINHAMENTO.md`, com a sua recomendação, e devolva a peça com a imagem.

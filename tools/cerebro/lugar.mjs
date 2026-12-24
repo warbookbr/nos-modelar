@@ -41,7 +41,7 @@ import { linhasDasEscolhas, escolhaEmAberto as esbocoEmAberto } from './escolha-
 import { apoiosSemMede, fechamentosDasReferencias, imagensNaFicha, imagensSemPapel, linhasDosPapeis } from './imagens.mjs';
 import { faltaParaOCritico, fichaDaReferencia, janelasDaReferencia, pontoDaReferencia, soOPasso } from './referencia.mjs';
 import { daMontagemEDaExportacao, faltaExportar, ilegiveisDe, lerMontagemConferida, pontoDeMontar, pontoIrregular } from './montar-e-exportar.mjs';
-import { contratoDaFamilia, faltaDoPedido, geradorDaPeca, linhasDoGerador } from './gerador.mjs';
+import { contratoDaFamilia, faltaDoPedido, geradorDaPeca, linhasDoGerador, rodadaJulgada } from './gerador.mjs';
 import { folhasDaParte } from './tecnicas.mjs';
 import { linhasDoProjeto, linhasDosRegistros } from './estado-do-projeto.mjs';
 
@@ -100,8 +100,9 @@ function lerJson(arquivo, raiz) {
 async function lerPlano(arquivo) {
   let cru;
   let receita;
+  let modulo;
   try {
-    const modulo = await importarReceita(arquivo);
+    modulo = await importarReceita(arquivo);
     receita = receitaDoModulo(modulo);
     cru = modulo.PLANO ?? receita?.PLANO;
   } catch (erro) { return { plano: null, ordem: [], destino: null, defeito: `a receita não importa (${primeiraLinha(erro?.message ?? erro)})` }; }
@@ -111,7 +112,8 @@ async function lerPlano(arquivo) {
     const destino = plano.destino ?? null;
     const ordem = cru.partes.map((p) => p.nome.trim());
     return { plano, ordem, destino, defeito: null, contatos: receita?.contatos ?? [], separados: receita?.separados ?? [], declaraOrigens: Boolean(receita?.ORIGENS),
-      partesSemPasso: () => partesSemPasso(receita, ordem), passoDaParte: (nome) => receita.PASSOS.find((p) => p?.[1]?.nome === nome)?.[1] ?? null, portas: () => portasDaReceita(receita), origem: () => origemDaReceita(receita) };
+      partesSemPasso: () => partesSemPasso(receita, ordem), passoDaParte: (nome) => receita.PASSOS.find((p) => p?.[1]?.nome === nome)?.[1] ?? null, portas: () => portasDaReceita(receita), origem: () => origemDaReceita(receita),
+      passos: () => receita.PASSOS, derivado: () => modulo.derivar?.(receita.PARAMS) };
   } catch (erro) { return { plano: null, ordem: [], destino: null, defeito: `o PLANO está incompleto (${primeiraLinha(erro.message)})` }; }
 }
 
@@ -174,7 +176,7 @@ function impressaoDoTexto(arquivo) { return `sha256:${createHash('sha256').updat
 export async function lerFatos(peca, { raiz = REPO } = {}) {
   if (!NOME_DE_PECA.test(peca ?? '')) throw new Error(`'${peca}' não é nome de peça; esperado o nome da pasta em procedural/pecas/, em minúsculas, dígitos e hífen, como garrafa-de-vidro. A parte se lê pela peça dela.`);
   const pasta = join(raiz, 'procedural/pecas', peca);
-  const fatos = { peca, raiz, pasta, existe: ehPasta(pasta), montagem: null, unidades: [], aceites: new Map(), gerador: null };
+  const fatos = { peca, raiz, pasta, existe: ehPasta(pasta), montagem: null, unidades: [], aceites: new Map(), gerador: null, foraDoGerador: null };
   if (!fatos.existe) return fatos;
   fatos.alinhamento = lerAlinhamento(pasta);
   fatos.referencias = lerReferencias(pasta);
@@ -198,7 +200,7 @@ export async function lerFatos(peca, { raiz = REPO } = {}) {
   } else if (!fatos.pecasEmPartes && existsSync(join(pasta, 'receita.js'))) {
     fatos.unidades.push(await lerUnidade(peca, join(pasta, 'receita.js'), []));
   }
-  fatos.gerador = await geradorDaPeca(fatos);
+  ({ contrato: fatos.gerador, motivo: fatos.foraDoGerador } = await geradorDaPeca(fatos));
   return fatos;
 }
 
@@ -228,6 +230,13 @@ function decisaoDaPessoa(u, f) {
 const semRodadaPorDecisao = (u) => declarada(u) && ['aceita', undefined].includes(decisaoGravada(u)?.efeito);
 /* Na peça de gerador, dispensar a rodada não é aceitar a forma, porque ninguém aceitou nada antes: falta a decisão que diz `aceita`. */
 const semAFormaAceita = (u, f) => Boolean(f.gerador) && decisaoGravada(u)?.efeito !== 'aceita';
+const vaiComDefeito = (u, f) => Boolean(f.gerador && u.ultima.medidas.passou && rodadaJulgada(u));
+/* A nota e os defeitos em aberto; quando a receita mudou depois do crítico, de que rodada é a imagem que ele julgou. */
+function notaDaJulgada(u) {
+  const { numero, veredito } = rodadaJulgada(u);
+  const antes = numero === u.ultima.numero ? '' : `; a imagem julgada é a da rodada ${numero}, de antes da correção, e a de hoje o crítico não viu`;
+  return `nota ${veredito.nota} e ${veredito.defeitos.length} defeito(s) apontado(s) pelo crítico${antes}`;
+}
 const comandoDoFoco = (u) => (declarada(u) ? comandoDaDecisao(u.ref, '').replace(/ --rodada $/, '') : comandoDaDecisao(u.ref, u.ultima.numero));
 const quandoDecidiu = (u) => (declarada(u) ? 'depois de declarar a receita sem rodada' : `na rodada ${u.ultima.numero}`);
 const ausentesDaRodada = (u) => { const entregues = new Set((u.ultima.partes ?? []).map((p) => p.nome)); return u.ordem.filter((nome) => !entregues.has(nome)); };
@@ -291,8 +300,10 @@ export function semJulgamento(u, f) {
   /* declarada, não falta julgar a receita, ainda que a pessoa peça mudança ou pausa depois */
   if (declarada(u)) return null;
   if (!u.ultima) return naUnidade('criticar', u, 'a primeira rodada da receita, com o veredito do crítico');
+  const julgada = f.gerador ? rodadaJulgada(u) : null;
+  if (!u.igualADaRodada && julgada) return naUnidade('criticar', u, `a rodada da receita de hoje com a medida aprovada, sem crítico novo: ela mudou desde a rodada ${u.ultima.numero}, e a imagem julgada é a da rodada ${julgada.numero}`);
   if (!u.igualADaRodada) return naUnidade('criticar', u, `a rodada da receita de hoje: ela mudou desde a rodada ${u.ultima.numero}, a última gravada`);
-  if (u.ultima.medidas.passou && !u.ultima.veredito && !decisaoDaPessoa(u, f)) return naUnidade('criticar', u, `o veredito do crítico sobre a rodada ${u.ultima.numero}, que passou nas medidas`);
+  if (u.ultima.medidas.passou && !u.ultima.veredito && !julgada && !decisaoDaPessoa(u, f)) return naUnidade('criticar', u, `o veredito do crítico sobre a rodada ${u.ultima.numero}, que passou nas medidas`);
   return null;
 }
 
@@ -306,6 +317,8 @@ function esperaDecisao(u, f) {
   if (fechou(u)) {
     return naUnidade('decidir', u, `a decisão da pessoa sobre a forma da rodada ${u.ultima.numero}, gravada por ${comando}`);
   }
+  /* a peça de gerador passa pelo crítico uma vez, e quem resolve o que ele apontou é a pessoa, vendo a imagem */
+  if (vaiComDefeito(u, f)) return naUnidade('decidir', u, `a decisão da pessoa sobre a forma da rodada ${u.ultima.numero}, com ${notaDaJulgada(u)}, gravada por ${comando}`);
   const { acao, motivo } = proximaAcao(u.rodadas, u.paradas);
   return acao === 'parar-limite' || acao === 'parar-sem-convergencia' ? naUnidade('decidir', u, `a decisão da pessoa sobre a parada do laço (${motivo.replace(/\.$/, '')}), gravada por ${comando}`) : null;
 }
@@ -408,6 +421,7 @@ export function estadoDoFoco(f, lugar) {
   const a = f.alinhamento;
   linhas.push(`\`ALINHAMENTO.md\`: ${!existsSync(join(f.pasta, 'ALINHAMENTO.md')) ? 'não existe' : a.feito ? 'com as medidas e as partes' : `falta ${a.falta.join(' e ')}`}`);
   linhas.push(`aceite da pessoa: ${a.aceite ? 'gravado' : f.gerador ? 'no fim, com a imagem' : 'falta'}`);
+  if (f.foraDoGerador) linhas.push(`ficha curta de gerador: não vale, porque ${f.foraDoGerador}`);
   linhas.push(`referências: ${f.referencias.imagens} imagem(ns), ${f.referencias.contornos} contorno(s), ${f.referencias.pranchas} arquivo(s) de prancha`);
   const semPapel = imagensSemPapel(f);
   if (semPapel.length) linhas.push(`imagens sem papel em \`papeis.json\`: ${cita(semPapel)}`);
@@ -470,15 +484,17 @@ function estadoDeCriticar(f, lugar) {
     linhas.push(`rodada ${numero}, a última: ${!medidas.passou ? 'a medida reprovou' : veredito ? `nota ${veredito.nota}, ${veredito.defeitos.length} defeito(s)` : 'sem veredito'}`);
     if (veredito && !fechou(u)) linhas.push(...veredito.defeitos.map(defeitoEmLinha), `a rodada ${numero} reprovou e não serve de linha de base: o que ela não citou não está aprovado`);
   }
+  if (f.gerador && rodadaJulgada(u)) linhas.push('o crítico já julgou esta peça de gerador: com a medida aprovada, gere o pacote, de onde sai a imagem da pessoa, e registre só com `--modelador`, sem despachar outro');
   return lista([...linhas, ...fechamentosDasReferencias(f)]);
 }
 
-/* Os quatro casos da regra 9, na ordem dela. */
+/* Os casos da regra 9, na ordem dela. */
 function casoDeDecidir(u, f) {
   const decisao = decisaoDaPessoa(u, f);
   if (decisao?.efeito === 'pausa') return `pausada: ${decisao.decisao}`;
   if (declarada(u)) return 'a receita ficou sem rodada, e falta a pessoa aceitar a forma vendo a imagem';
   if (fechou(u)) return 'a rodada fechou, sem defeito e com a nota mínima';
+  if (vaiComDefeito(u, f)) return `a peça de gerador passou pelo crítico, que é uma vez só, com ${notaDaJulgada(u)}. Mostre a peça, diga cada defeito e pergunte se a forma está aceita ou o que muda`;
   const { acao, motivo } = proximaAcao(u.rodadas, u.paradas);
   return `${acao === 'parar-limite' ? 'parada no limite' : 'parada sem convergência'}: ${motivo.replace(/\.$/, '')}`;
 }
@@ -486,7 +502,8 @@ function casoDeDecidir(u, f) {
 function estadoDeDecidir(f, lugar) {
   const u = f.unidades.find((x) => x.ref === lugar.foco);
   if (declarada(u)) return lista([...cabecaDoEstado(f, u), 'rodada a decidir: nenhuma, porque a pessoa declarou a receita sem rodada; a folha não sai, e as vistas saem de `npm run bancada`', `caso: ${casoDeDecidir(u, f)}`, `partes da peça: ${cita(u.ordem)}`]);
-  const { numero, veredito } = u.ultima;
+  const { numero } = u.ultima;
+  const veredito = u.ultima.veredito ?? (vaiComDefeito(u, f) ? rodadaJulgada(u).veredito : null);
   const linhas = [...cabecaDoEstado(f, u), `rodada a decidir: ${numero}`, `caso: ${casoDeDecidir(u, f)}`];
   if (veredito) linhas.push(`nota do crítico: ${veredito.nota}`, ...(veredito.defeitos.length ? veredito.defeitos.map(defeitoEmLinha) : ['defeitos: nenhum']), `observação do crítico: ${emUmaLinha(veredito.observacao)}`);
   linhas.push(...naoConfere(u).map((p) => `quem modelou diz que \`${p.nome}\` não confere: ${emUmaLinha(p.observacao)}`));

@@ -1,8 +1,8 @@
 /* gerador.mjs — a peça que sai de um gerador pronto, que é uma família de `procedural/familias/`.
  *
  * `deGerador` diz se a peça segue o caminho curto, em que o aceite da pessoa é um só e vem depois da imagem. O `PLANO` tem de declarar em
- * `familiaProcedural` uma família registrada, a receita tem de importar as famílias, e a primeira técnica de toda parte tem de ser `familia`: a
- * peça com uma parte feita à mão pede o aceite do alinhamento, como a feita do zero. O objeto de várias peças também o pede, porque o gerador
+ * `familiaProcedural` uma família registrada, a primeira técnica de toda parte tem de ser `familia`, e todo passo com geometria tem de sair da
+ * chamada dela: a peça com uma parte feita à mão pede o aceite do alinhamento, como a feita do zero. O objeto de várias peças também o pede, porque o gerador
  * não responde como elas se juntam; e a peça que já tem esse aceite segue as regras de sempre.
  *
  * `linhasDoGerador` escreve na ficha as formas e as faixas do contrato da família. O registro só se carrega quando a peça cita uma família. */
@@ -13,7 +13,7 @@ import { join } from 'node:path';
 const MEDIDAS_NA_FICHA = 3;
 const DIMENSAO = /^(altura|comprimento|diametro|distancia|envergadura|largura|profundidade)/;
 /* A família de muitas formas sai só com os nomes, para a ficha caber no teto dela. */
-const TETO_DAS_DESCRICOES = 1500;
+const TETO_DAS_DESCRICOES = 1100;
 
 /** O contrato da família de nome `id`, ou a recusa com os que existem. */
 export async function contratoDaFamilia(id) {
@@ -23,15 +23,50 @@ export async function contratoDaFamilia(id) {
   return achada.contrato;
 }
 
-/** O contrato do gerador de que a peça sai, ou null quando ela não segue o caminho curto. Enquanto o `PLANO` está incompleto, vale a família escrita na receita: a regra 2 segura a peça. */
+/* Os passos que só dão nome, material ou porta ao que a família fez. */
+const SEM_GEOMETRIA = new Set(['parte', 'material', 'liso', 'publicarPorta']);
+
+/* Os passos com geometria que a receita tem e a chamada da família não dá, pelo nome da operação. A chamada é a que `derivar` devolve, só ou num dos
+   campos. A receita que não se deixa ler fica para a regra 7, que a segura com o motivo: por isso, aqui, ela não acusa nada. */
+async function passosAMao(u, contrato) {
+  let passos;
+  try { passos = u.passos().filter(([op]) => !SEM_GEOMETRIA.has(op)); } catch { return null; }
+  if (!passos.length) return null;
+  let daFamilia = [];
+  let falhou = '';
+  try {
+    const { criarRegistroDeFamilias } = await import('../../procedural/familias/index.js');
+    const { expandirChamadasDeComposicao } = await import('../../procedural/nucleo/composicoes.js');
+    const derivado = u.derivado();
+    const chamadas = [derivado, ...Object.values(derivado ?? {})].filter((c) => typeof c?.composicao === 'string' && c.composicao.startsWith(`${contrato.id}.`));
+    if (chamadas.length) daFamilia = expandirChamadasDeComposicao(criarRegistroDeFamilias().registroComposicoes, chamadas).passos;
+  } catch (erro) { falhou = `; \`derivar\` não se leu: ${String(erro.message).split('\n')[0]}`; }
+  const conhecidos = new Set(daFamilia.map((p) => JSON.stringify(p)));
+  const aMao = [...new Set(passos.filter((p) => !conhecidos.has(JSON.stringify(p))).map(([op]) => op))];
+  return aMao.length ? `${aMao.join(', ')}${falhou}` : null;
+}
+
+/** O gerador de que a peça sai: `{ contrato, motivo }`, com `contrato` nulo quando ela não segue o caminho curto e `motivo` quando declara a família e mesmo assim não segue. Enquanto o `PLANO` está
+ *  incompleto, vale a família escrita na receita: a regra 2 segura a peça. */
 export async function geradorDaPeca(f) {
   const [u] = f.unidades;
-  if (!u?.receita || f.unidades.length !== 1 || f.montagem || f.pecasEmPartes || f.alinhamento.aceite) return null;
-  const texto = readFileSync(u.receita, 'utf8');
-  const id = u.plano ? u.plano.familiaProcedural : /^\s*familiaProcedural:\s*['"]([a-z0-9-]+)['"]/m.exec(texto)?.[1];
-  if (!id) return null;
-  if (u.plano && (!/^import\b[^;]*\/familias\/index\.js['"]/m.test(texto) || u.plano.partes.some((p) => p.tecnicas && p.tecnicas[0] !== 'familia'))) return null;
-  return contratoDaFamilia(id).catch(() => null);
+  const nenhum = (motivo = null) => ({ contrato: null, motivo });
+  if (!u?.receita || f.unidades.length !== 1 || f.montagem || f.pecasEmPartes || f.alinhamento.aceite) return nenhum();
+  const id = u.plano ? u.plano.familiaProcedural : /^\s*familiaProcedural:\s*['"]([a-z0-9-]+)['"]/m.exec(readFileSync(u.receita, 'utf8'))?.[1];
+  if (!id) return nenhum();
+  const contrato = await contratoDaFamilia(id).catch(() => null);
+  if (!contrato) return nenhum(`o gerador \`${id}\`, de \`familiaProcedural\`, não existe`);
+  if (!u.plano) return { contrato, motivo: null };
+  const outras = u.plano.partes.filter((p) => p.tecnicas && p.tecnicas[0] !== 'familia').map((p) => p.nome);
+  if (outras.length) return nenhum(`não é só do gerador \`${id}\`: a primeira técnica de ${outras.join(', ')} não é \`familia\``);
+  const aMao = await passosAMao(u, contrato);
+  return aMao ? nenhum(`não é só do gerador \`${id}\`: a receita tem passos que a chamada dele em \`derivar\` não dá (${aMao})`) : { contrato, motivo: null };
+}
+
+/** A rodada que o crítico julgou com a medida aprovada, a última depois do último pedido de mudança da pessoa, ou null. Na peça de gerador, uma basta para ela ir à pessoa. */
+export function rodadaJulgada(u) {
+  const mudou = Math.max(0, ...(u.decisoes ?? []).filter((d) => d.efeito === 'muda').map((d) => d.rodada));
+  return u.rodadas.filter((r) => r.numero > mudou && r.medidas.passou && r.veredito).at(-1) ?? null;
 }
 
 /** O que falta escrever na peça de gerador além do `PLANO`: o pedido da pessoa. */

@@ -130,7 +130,7 @@ const comandosDeMudar = (f) => lista(f.unidades.map((u) => (f.montagem ? `\`${u.
 export function pontoIrregular(f) {
   if (f.ilegiveis?.length) return { passo: 'arquivo que não se lê', u: null, falta: `um JSON que se leia em ${f.ilegiveis.map((x) => `${x.arquivo} (${x.motivo})`).join('; ')}` };
   for (const u of f.unidades.filter((x) => x.receita)) {
-    if (u.rodadas.length && !f.alinhamento.aceite && !f.gerador) return { passo: 'rodada sem o aceite do alinhamento', u, falta: `o aceite da pessoa ao alinhamento, na seção "Aceite" do ALINHAMENTO.md: há ${u.rodadas.length} rodada(s) gravada(s) sem ele` };
+    if (u.rodadas.length && !f.alinhamento.aceite && !f.gerador) return { passo: 'rodada sem o aceite do alinhamento', u, falta: `o aceite da pessoa ao alinhamento, na seção "Aceite" do ALINHAMENTO.md: há ${u.rodadas.length} rodada(s) gravada(s) sem ele${f.foraDoGerador ? `; ${f.foraDoGerador}` : ''}` };
     if (u.declaracao && !u.declaracao.valida && !u.declaracao.velha) return { passo: 'declaração mal escrita', u, falta: `um ${ARQUIVO_SEM_RODADA} bem escrito: ${u.declaracao.problema}` };
     if (u.destino?.oQue === 'objeto' && !f.montagem) return { passo: 'destino de objeto sem montagem', u, falta: 'o montagem.json: o destino do PLANO pede o objeto inteiro, e a pasta tem uma peça só' };
   }

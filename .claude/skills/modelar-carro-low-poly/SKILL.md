@@ -21,7 +21,7 @@ A família `carro-lowpoly` faz sedã, hatch de quatro portas e perua de duas por
 2. O sedã vai sem `perfil`; o hatch e a perua, com `perfil: 'hatch'` ou `'perua'`, que traz as proporções aprovadas. As três medidas do pedido entram direto na `TABELA`. Do modelo `procedural/pecas/carro-lowpoly-base/receita.js` tire só o que o exemplo da ficha não tem: os materiais de cada parte, os bolsões, os contatos e as ilhas. As escolhas de visual só entram quando o pedido as muda.
 3. Acerte as proporções pela seção abaixo.
 4. Meça com `npm run descrever` e com a guarda do acervo da peça, e olhe a lateral e as isométricas da frente e de trás por `npm run bancada`, com `--enquadrar`.
-5. Gere o pacote com `npm run vistas:critica` e passe por uma rodada do `critico-visual`, com o texto do pedido na chamada, corrija e meça de novo. Segunda rodada, só com defeito estrutural.
+5. Gere o pacote com `npm run vistas:critica` e passe uma vez pelo `critico-visual`, com o texto do pedido na chamada. A correção depois dele se mede e se registra sem outro crítico.
 6. Leve a imagem à pessoa.
 
 ## As proporções que decidem

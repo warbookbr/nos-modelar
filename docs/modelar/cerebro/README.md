@@ -73,7 +73,11 @@ O nome sem pasta não é lugar: a ferramenta o recusa e lista os nomes parecidos
 
 ### A peça de gerador
 
-É a peça única cujo `PLANO` declara em `familiaProcedural` uma família registrada, cuja receita importa as famílias, em que a primeira técnica de toda parte é `familia` e que não tem o aceite do alinhamento. O gerador já responde o que o alinhamento perguntaria, e por isso o aceite da pessoa é um só, o da forma, depois da imagem: "sim, aprovo a ficha curta e pode seguir" (por: brigsd, 2026-12-24). Na regra 2, o pedido em `referencias/alvo.md` entra no lugar do `ALINHAMENTO.md`; a regra 3 não casa; e na 9 a receita declarada sem rodada também cai em `decidir`, até uma decisão `aceita`. As outras regras são as mesmas. A peça que ganha uma parte de outra técnica deixa de ser de gerador e volta a `alinhar`, ou a `situacao-irregular` se já tem rodada.
+É a peça única cujo `PLANO` declara em `familiaProcedural` uma família registrada, em que a primeira técnica de toda parte é `familia` e todo passo com geometria sai da chamada da família que `derivar` devolve, e que não tem o aceite do alinhamento. O gerador já responde o que o alinhamento perguntaria, e por isso o aceite da pessoa é um só, o da forma, depois da imagem: "sim, aprovo a ficha curta e pode seguir" (por: brigsd, 2026-12-24). Na regra 2, o pedido em `referencias/alvo.md` entra no lugar do `ALINHAMENTO.md`; a regra 3 não casa; e na 9 a receita declarada sem rodada também cai em `decidir`, até uma decisão `aceita`.
+
+O crítico passa uma vez. Na regra 9, a rodada com a medida aprovada e um veredito cai em `decidir` com a nota e os defeitos à vista, ainda que não tenha fechado; a que a medida reprovou segue a regra de sempre. A receita corrigida depois do crítico pede, na 8, uma rodada nova com a medida aprovada, sem outro veredito, e a resposta diz de que rodada é a imagem julgada. O pedido de mudança da pessoa recomeça a conta, e a rodada que o atende passa pelo crítico.
+
+As outras regras são as mesmas. A peça que ganha uma parte de outra técnica, ou um passo feito à mão, deixa de ser de gerador e volta a `alinhar`, ou a `situacao-irregular` se já tem rodada.
 
 ### Os casos de fronteira
 

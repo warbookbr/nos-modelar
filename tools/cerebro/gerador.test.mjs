@@ -23,25 +23,36 @@ const RAIZ = mkdtempSync(join(tmpdir(), 'gerador-'));
 afterAll(() => rmSync(RAIZ, { recursive: true, force: true }));
 const pastaDe = (nome) => join(RAIZ, 'procedural/pecas', nome);
 const gravar = (nome, arquivo, conteudo) => { const alvo = join(pastaDe(nome), arquivo); mkdirSync(dirname(alvo), { recursive: true }); writeFileSync(alvo, typeof conteudo === 'string' ? conteudo : JSON.stringify(conteudo)); };
-/* a receita importa o registro de verdade, como a do exemplo da ficha */
-const IMPORTA = `import { FAMILIAS } from '${join(REPO, 'procedural/familias/index.js')}';\n`;
-const FECHADA = { passou: true, veredito: { formato: 'mecanifica.veredito-de-forma', versao: 1, alvo: 'referencias/alvo.md', nota: 9, defeitos: [], observacao: 'prova' } };
+/* a receita chama a família de verdade, como a do exemplo da ficha; `aMao` acrescenta uma parte que ela não dá */
+const IMPORTA = `import { chamar, criarRegistroDeFamilias } from '${join(REPO, 'procedural/familias/index.js')}';
+import { expandirChamadasDeComposicao } from '${join(REPO, 'procedural/nucleo/composicoes.js')}';\n`;
+const veredito = (nota, ...partes) => ({ formato: 'mecanifica.veredito-de-forma', versao: 1, alvo: 'referencias/alvo.md', nota, observacao: 'prova',
+  defeitos: partes.map((parte) => ({ parte, tipo: 'angulo', onde: 'na face de cima', sentido: 'maior', evidencia: 'pende para a direita' })) });
+const FECHADA = { passou: true, veredito: veredito(9) };
+const COM_DEFEITO = { passou: true, veredito: veredito(5, 'esferas') };
+const PARTES = ['anelExterno', 'anelInterno', 'esferas'];
+const DO_ZERO = { familia: null, tecnicas: ['primitivas'] };
 
-function peca(nome, { familia = 'mola', tecnicas = [['familia'], ['familia', 'acabamento']], importa = true, pedido = 'uma mola de 80 mm', partes = ['corpo', 'ponta'], semRodada = null, rodada = null, decisao = null, escala = 80 } = {}) {
-  gravar(nome, 'receita.js', `${importa ? IMPORTA : ''}export default {
+function peca(nome, { familia = 'rolamento', tecnicas = ['familia'], tecnicasDasEsferas = tecnicas, aMao = null, pedido = 'um rolamento de 47 mm', semRodada = null, rodadas = [], decisoes = [], escala = 47, mudou = false } = {}) {
+  gravar(nome, 'receita.js', `${IMPORTA}export const derivar = (t) => chamar(criarRegistroDeFamilias().obter('rolamento'), 'r', t);
+export default {
+  PARAMS: { perfil: 'rolamento-6204' },
   PLANO: {
-    objeto: 'peça de prova do caminho de gerador', referencias: ['referencias/alvo.md'], escala: { medida: 'comprimento', milimetros: ${escala} },
+    objeto: 'peça de prova do caminho de gerador', referencias: ['referencias/alvo.md'], escala: { medida: 'diâmetro', milimetros: ${escala} },
     ${familia ? `familiaProcedural: '${familia}',` : ''}
-    partes: ${JSON.stringify(partes.map((p, i) => ({ nome: p, forma: `forma de prova da parte ${p}`, tecnica: 'a que a família usa', ...(tecnicas[i] ? { tecnicas: tecnicas[i] } : {}) })))},
-    criteriosDeReprovacao: ['a mola não tem o comprimento pedido'],
+    partes: ${JSON.stringify([...PARTES, ...(aMao ? ['tampa'] : [])].map((p) => { const t = p === 'esferas' ? tecnicasDasEsferas : tecnicas; return { nome: p, forma: `forma de prova da parte ${p}`, tecnica: 'a que a família usa', ...(t ? { tecnicas: t } : {}) }; }))},
+    criteriosDeReprovacao: ['o rolamento não tem o diâmetro pedido'],
   },
-  PASSOS: ${JSON.stringify(partes)}.map((nome) => ['parte', { nome, get args() { throw new Error('a ferramenta do lugar executou o passo'); } }]),
+  get PASSOS() { return [...expandirChamadasDeComposicao(criarRegistroDeFamilias().registroComposicoes, [derivar(this.PARAMS)]).passos, ...${JSON.stringify(aMao ?? [])}]; },
 };\n`);
+  const anterior = impressaoDasFontes(join(pastaDe(nome), 'receita.js')).sha256;
+  /* a última rodada é da receita de hoje, ou não, quando ela `mudou` */
+  if (mudou) writeFileSync(join(pastaDe(nome), 'receita.js'), `${readFileSync(join(pastaDe(nome), 'receita.js'), 'utf8')}// corrigida\n`);
   if (pedido !== null) gravar(nome, 'referencias/alvo.md', pedido);
-  const { sha256 } = impressaoDasFontes(join(pastaDe(nome), 'receita.js'));
-  if (rodada) gravar(nome, 'rodadas/rodada-01.json', { formato: 'mecanifica.rodada-de-modelagem', versao: 1, peca: nome, numero: 1, registradaEm: '2026-12-24T10:00:00.000Z', medidas: { passou: rodada.passou, relatorio: 'prova' }, partes: partes.map((p) => ({ nome: p, confere: true, observacao: '' })),
-    receita: { sha256, fontes: sha256, diferenca: { primeira: true, removidas: 0, acrescentadas: 0, linhas: [] } }, ...(rodada.veredito ? { veredito: rodada.veredito } : {}) });
-  if (decisao) gravar(nome, 'rodadas/decisoes-da-pessoa.json', { formato: 'mecanifica.decisoes-da-pessoa', versao: 2, peca: nome, decisoes: [{ rodada: 1, decisao: 'Prova, 2026-12-24: palavras da pessoa', gravadaEm: '2026-12-24T11:00:00.000Z', efeito: decisao }] });
+  const sha256 = impressaoDasFontes(join(pastaDe(nome), 'receita.js')).sha256;
+  rodadas.forEach((r, i) => gravar(nome, `rodadas/rodada-0${i + 1}.json`, { formato: 'mecanifica.rodada-de-modelagem', versao: 1, peca: nome, numero: i + 1, registradaEm: '2026-12-24T10:00:00.000Z', medidas: { passou: r.passou, relatorio: 'prova' }, partes: [...PARTES, ...(aMao ? ['tampa'] : [])].map((p) => ({ nome: p, confere: true, observacao: '' })),
+    receita: { sha256: anterior, fontes: anterior, diferenca: { primeira: true, removidas: 0, acrescentadas: 0, linhas: [] } }, ...(r.veredito ? { veredito: r.veredito } : {}) }));
+  if (decisoes.length) gravar(nome, 'rodadas/decisoes-da-pessoa.json', { formato: 'mecanifica.decisoes-da-pessoa', versao: 2, peca: nome, decisoes: decisoes.map(([rodada, efeito]) => ({ rodada, decisao: 'Prova, 2026-12-24: palavras da pessoa', gravadaEm: '2026-12-24T11:00:00.000Z', efeito })) });
   if (semRodada) gravar(nome, 'rodadas/sem-rodada.json', { receita: sha256, por: 'Prova, 2026-12-24: segue sem rodada', motivo: 'peça de prova', ...semRodada });
   return nome;
 }
@@ -53,22 +64,27 @@ describe('o lugar da peça de gerador', () => {
   it('a peça de gerador gera e mede sem o aceite, e a feita do zero continua parada em alinhar', async () => {
     expect(await onde(peca('de-gerador'))).toEqual(['criticar', 8]);
     /* o defeito plantado: a mesma peça sem o que a faz de gerador, uma coisa por vez */
+    const TAMPA = [['cubo', { origemId: 1001, lado: 0.01 }], ['parte', { nome: 'tampa', sel: { origem: { op: 'cubo', id: 1001 } } }]];
     const paradas = {
-      'do-zero': { familia: null, tecnicas: [['primitivas'], ['revolucao']] },
+      'do-zero': DO_ZERO,
       'familia-que-nao-existe': { familia: 'suv' },
-      'com-parte-a-mao': { tecnicas: [['familia'], ['primitivas']] },
-      'so-diz-que-e': { importa: false },
+      'com-parte-a-mao': { tecnicasDasEsferas: ['primitivas'] },
+      /* a parte feita à mão que o PLANO diz ser da família */
+      'a-mao-dita-familia': { aMao: TAMPA },
+      'de-outra-familia': { familia: 'mola' },
     };
     for (const [nome, mudanca] of Object.entries(paradas)) {
       expect(await onde(peca(nome, mudanca)), nome).toEqual(['alinhar', 2]);
       gravar(nome, 'ALINHAMENTO.md', '# P\n\n## Medidas\n\n| M | mm |\n| --- | --- |\n| a | 80 |\n\n## Partes\n\nPeça única.\n\n## Aceite\n');
       expect(await onde(nome), nome).toEqual(['alinhar', 3]);
-      expect(await onde(peca(nome, { ...mudanca, rodada: FECHADA })), nome).toEqual(['situacao-irregular', 1]);
+      expect(await onde(peca(nome, { ...mudanca, rodadas: [FECHADA] })), nome).toEqual(['situacao-irregular', 1]);
     }
+    rmSync(join(pastaDe('a-mao-dita-familia'), 'rodadas'), { recursive: true });
+    expect((await lugarDe('a-mao-dita-familia')).ficha.texto).toContain('a receita tem passos que a chamada dele em `derivar` não dá (cubo)');
   });
 
   it('o pedido escrito, as técnicas e o PLANO completo continuam obrigatórios, com a ficha curta', async () => {
-    const casos = [['sem-pedido', { pedido: null }, 'referencias/alvo.md'], ['pedido-vazio', { pedido: ' \n' }, 'referencias/alvo.md'], ['sem-tecnicas', { tecnicas: [['familia']] }, '`tecnicas` de `ponta`'], ['sem-escala', { escala: 0 }, 'o PLANO completo']];
+    const casos = [['sem-pedido', { pedido: null }, 'referencias/alvo.md'], ['pedido-vazio', { pedido: ' \n' }, 'referencias/alvo.md'], ['sem-tecnicas', { tecnicasDasEsferas: null }, '`tecnicas` de `esferas`'], ['sem-escala', { escala: 0 }, 'o PLANO completo']];
     for (const [nome, mudanca, falta] of casos) {
       const l = await lugarDe(peca(nome, mudanca));
       expect([l.lugar, l.regra], nome).toEqual(['alinhar', 2]);
@@ -79,15 +95,51 @@ describe('o lugar da peça de gerador', () => {
   });
 
   it('a peça de gerador com tudo pronto não fecha sem o aceite da forma', async () => {
-    expect(await onde(peca('pronta', { rodada: FECHADA }))).toEqual(['decidir', 9]);
-    expect(await onde(peca('pausada', { rodada: FECHADA, decisao: 'pausa' }))).toEqual(['decidir', 9]);
-    expect(await onde(peca('aceita', { rodada: FECHADA, decisao: 'aceita' }))).toEqual(['fechada', 13]);
+    expect(await onde(peca('pronta', { rodadas: [FECHADA] }))).toEqual(['decidir', 9]);
+    expect(await onde(peca('pausada', { rodadas: [FECHADA], decisoes: [[1, 'pausa']] }))).toEqual(['decidir', 9]);
+    expect(await onde(peca('aceita', { rodadas: [FECHADA], decisoes: [[1, 'aceita']] }))).toEqual(['fechada', 13]);
     /* dispensar a rodada não é aceitar a forma */
     const l = await lugarDe(peca('sem-rodada', { semRodada: {} }));
     expect([l.lugar, l.regra]).toEqual(['decidir', 9]);
     expect(l.falta).toContain('o aceite da pessoa à forma, vendo a imagem');
     expect(l.ficha.texto).toContain('caso: a receita ficou sem rodada, e falta a pessoa aceitar a forma');
     expect(await onde(peca('sem-rodada-aceita', { semRodada: { decisao: { decisao: 'Prova, 2026-12-24: vi e aceito', efeito: 'aceita', gravadaEm: '2026-12-24T12:00:00.000Z' } } }))).toEqual(['fechada', 13]);
+  });
+
+  it('a rodada julgada da peça de gerador vai à pessoa com a nota e os defeitos; a feita do zero e a de medida reprovada voltam a corrigir', async () => {
+    const l = await lugarDe(peca('julgada', { rodadas: [COM_DEFEITO] }));
+    expect([l.lugar, l.regra]).toEqual(['decidir', 9]);
+    expect(l.falta).toContain('nota 5 e 1 defeito(s)');
+    expect(l.ficha.texto).toContain('defeito em `esferas`: `angulo` maior em na face de cima');
+    expect(l.ficha.texto).not.toContain('de antes da correção');
+    const zero = peca('zero-julgada', { ...DO_ZERO, rodadas: [COM_DEFEITO] });
+    gravar(zero, 'ALINHAMENTO.md', '# P\n\n## Aceite\n\n- alinhamento: aceito pela pessoa em 2026-12-24, "pode seguir"\n');
+    expect(await onde(zero)).toEqual(['modelar-parte', 10]);
+    expect(await onde(peca('reprovada', { rodadas: [{ passou: false }] }))).toEqual(['modelar-parte', 10]);
+    expect(await onde(peca('julgada-e-reprovada', { rodadas: [COM_DEFEITO, { passou: false }] }))).toEqual(['modelar-parte', 10]);
+    expect(await onde(peca('sem-critico', { rodadas: [{ passou: true }] }))).toEqual(['criticar', 8]);
+  });
+
+  it('a correção depois do crítico pede medida aprovada e não outro crítico, e a resposta diz de que rodada é a imagem julgada', async () => {
+    const mudou = await lugarDe(peca('corrigida', { rodadas: [COM_DEFEITO], mudou: true }));
+    expect([mudou.lugar, mudou.regra]).toEqual(['criticar', 8]);
+    expect(mudou.falta).toContain('sem crítico novo');
+    expect(mudou.ficha.texto).toContain('registre só com `--modelador`');
+    const medida = await lugarDe(peca('corrigida-e-medida', { rodadas: [COM_DEFEITO, { passou: true }] }));
+    expect([medida.lugar, medida.regra]).toEqual(['decidir', 9]);
+    expect(medida.falta).toContain('a imagem julgada é a da rodada 1');
+    expect(medida.ficha.texto).toContain('defeito em `esferas`');
+    expect(await onde(peca('corrigida-e-aceita', { rodadas: [COM_DEFEITO, { passou: true }], decisoes: [[2, 'aceita']] }))).toEqual(['fechada', 13]);
+    /* o aceite da rodada anterior não vale para a corrigida */
+    expect(await onde(peca('aceite-velho', { rodadas: [COM_DEFEITO, { passou: true }], decisoes: [[1, 'aceita']] }))).toEqual(['decidir', 9]);
+  });
+
+  it('o pedido de mudança da pessoa segue a regra de sempre: corrigir e passar de novo pelo crítico', async () => {
+    expect(await onde(peca('pedido', { rodadas: [COM_DEFEITO], decisoes: [[1, 'muda']] }))).toEqual(['modelar-parte', 10]);
+    const l = await lugarDe(peca('pedido-corrigido', { rodadas: [COM_DEFEITO], decisoes: [[1, 'muda']], mudou: true }));
+    expect(l.falta).not.toContain('sem crítico novo');
+    expect(await onde(peca('pedido-medido', { rodadas: [COM_DEFEITO, { passou: true }], decisoes: [[1, 'muda']] }))).toEqual(['criticar', 8]);
+    expect(await onde(peca('pedido-julgado', { rodadas: [COM_DEFEITO, COM_DEFEITO], decisoes: [[1, 'muda']] }))).toEqual(['decidir', 9]);
   });
 
   it('npm run alinhamento não grava aceite antes da imagem na peça de gerador', async () => {
