@@ -5631,6 +5631,8 @@
      "tools/cerebro/lugar.mjs",
      "docs/modelar/cerebro/etapas/alinhar-gerador.md",
      "docs/modelar/cerebro/etapas/alinhar.md",
+     "docs/modelar/cerebro/etapas/criticar-gerador.md",
+     "docs/modelar/cerebro/etapas/decidir-gerador.md",
      "procedural/familias/"
     ],
     "camada": "rapido",

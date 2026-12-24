@@ -29,7 +29,7 @@ Cada etapa serve um ou mais papéis, e a ficha muda com o papel só onde o que s
 
 ## As técnicas
 
-A técnica de cada parte é escolhida no alinhamento e gravada no `PLANO`, no campo `tecnicas`, com nomes desta lista e a principal primeiro; a prosa de `tecnica` continua ao lado, para quem lê. Na etapa `modelar-parte`, a ficha junta o texto da etapa com a folha de cada técnica da parte em foco. A parte de família diz também a técnica de dentro da família, porque a folha de `familia` sozinha não ensina a forma.
+A técnica de cada parte é escolhida no alinhamento e gravada no `PLANO`, no campo `tecnicas`, com nomes desta lista e a principal primeiro; a prosa de `tecnica` continua ao lado, para quem lê. Na etapa `modelar-parte`, a ficha junta o texto da etapa com a folha de cada técnica da parte em foco. A parte que uma família faz inteira leva só `familia`; outra técnica entra depois dela quando a receita acrescenta geometria.
 
 | Técnica | Para quê |
 | --- | --- |
@@ -77,7 +77,9 @@ O nome sem pasta não é lugar: a ferramenta o recusa e lista os nomes parecidos
 
 O crítico passa uma vez. Na regra 9, a rodada com a medida aprovada e um veredito cai em `decidir` com a nota e os defeitos à vista, ainda que não tenha fechado; a que a medida reprovou segue a regra de sempre. A receita corrigida depois do crítico pede, na 8, uma rodada nova com a medida aprovada, sem outro veredito, e a resposta diz de que rodada é a imagem julgada. O pedido de mudança da pessoa recomeça a conta, e a rodada que o atende passa pelo crítico.
 
-As outras regras são as mesmas. A peça que ganha uma parte de outra técnica, ou um passo feito à mão, deixa de ser de gerador e volta a `alinhar`, ou a `situacao-irregular` se já tem rodada.
+O pedido da linha do que um gerador faz, com uma forma que ele não tem, não se modela à mão: as fichas mandam parar e pedir um plano. O sem parentesco segue a geral.
+
+A peça que ganha uma parte de outra técnica, ou um passo feito à mão, deixa de ser de gerador e volta a `alinhar`, ou a `situacao-irregular` se já tem rodada.
 
 ### Os casos de fronteira
 
@@ -103,9 +105,11 @@ A de `modelar-parte` muda com o papel: a do [modelador](etapas/modelar-parte.md)
 
 A ficha de [`criticar`](etapas/criticar.md) é de quem conduz. A do crítico é o `pedido.md` que `npm run vistas:critica` grava com o pacote, fora da pasta da peça, com a forma prometida, os critérios e as imagens. O que a pessoa aceitou diferente da referência entra nele como forma combinada, declarada em `CRITICA` na receita, sem dizer que houve rodada. A partir da segunda rodada, as vistas isoladas são as das partes que mudaram ou têm defeito, mais até duas que ficaram iguais, sem dizer qual é qual. O pedido e as imagens que ele cita ficam na pasta `para-o-critico`, sem o número da rodada no caminho. Fora a escolha dessas vistas, o pedido é o mesmo com e sem as rodadas, e um teste o prova.
 
+A peça de gerador tem ficha própria em [`criticar`](etapas/criticar-gerador.md) e em [`decidir`](etapas/decidir-gerador.md).
+
 A de [`decidir`](etapas/decidir.md) traz o caso e as saídas da parada; a de [`absorver-ajuste`](etapas/absorver-ajuste.md), o ajuste; a de [`montar`](etapas/montar.md), só o passo de agora, que é a peça a fixar, a peça que mudou depois do aceite ou a auditoria; a de [`exportar`](etapas/exportar.md), o destino declarado e o comando que o gera; e a de [`fechada`](etapas/fechada.md), as portas que a pessoa pode abrir. As bordas também têm ficha: [`situacao-irregular`](etapas/situacao-irregular.md), com o arquivo e o conserto do caso, e [`fora-do-mapa`](etapas/fora-do-mapa.md), que sai de `npm run lugar` sem nome, com os planos ativos e as tarefas abertas.
 
-O trabalho que não é peça tem ficha no mesmo formato, pedida por `npm run lugar -- --trabalho=<nome>`: [`plano`](trabalhos/plano.md), para mudar ferramenta, núcleo ou gate pela fatia em aberto; [`defeito`](trabalhos/defeito.md), para corrigir o que contradiz o que está escrito; [`documentar`](trabalhos/documentar.md); e [`pesquisar`](trabalhos/pesquisar.md), com as decisões em vigor. Nenhum deles é etapa: a resposta continua sendo `fora-do-mapa`.
+O trabalho que não é peça tem ficha no mesmo formato, pedida por `npm run lugar -- --trabalho=<nome>`: [`plano`](trabalhos/plano.md), para mudar ferramenta, núcleo ou gate pela fatia em aberto; [`defeito`](trabalhos/defeito.md), para corrigir o que contradiz o que está escrito; [`documentar`](trabalhos/documentar.md); e [`pesquisar`](trabalhos/pesquisar.md), com as decisões em vigor. A resposta continua `fora-do-mapa`.
 
 Conferir uma peça pronta também não é etapa. As fichas de `fechada`, de `alinhar` e de `fora-do-mapa` mandam pedir `auditar-peca` ou `auditar-montagem` à porta, que não muda o lugar da peça.
 

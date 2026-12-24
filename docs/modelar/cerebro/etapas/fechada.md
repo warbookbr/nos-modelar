@@ -22,6 +22,7 @@ O que a pessoa disser abre uma destas portas:
 
 ## As ferramentas daqui
 
+- Refazer os índices, antes do commit de peça nova: `npm run mapa`
 - Refazer o dossiê do objeto, que o envio cobra da peça que mudou: `npm run dossie -- {{peca}}`
 - Refazer o arquivo do `destino`, que o git não guarda: `npm run exportar:destino -- {{peca}}`
 

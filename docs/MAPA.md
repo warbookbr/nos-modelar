@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2975 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2977 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -946,7 +946,9 @@
 - `alinhar-aceite.md` — Alinhar: falta o aceite da pessoa
 - `alinhar-gerador.md` — Alinhar: peça que um gerador faz
 - `alinhar.md` — Alinhar: o que a peça vai ser
+- `criticar-gerador.md` — Criticar: a peça de gerador passa pelo crítico uma vez
 - `criticar.md` — Criticar: a receita ganha o julgamento de quem não a fez
+- `decidir-gerador.md` — Decidir: a pessoa vê a peça de gerador e responde
 - `decidir.md` — Decidir: a pessoa vê e responde
 - `escolher-forma.md` — Escolher a forma: a pessoa decide vendo
 - `exportar.md` — Exportar: o arquivo que a pessoa pediu

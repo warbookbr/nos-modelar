@@ -35,6 +35,8 @@ export const TETOS = Object.freeze({
   'etapas/alinhar-gerador.md': 2600,
   'etapas/alinhar.md': 10_500,
   'etapas/criticar.md': 5400,
+  'etapas/criticar-gerador.md': 3500,
+  'etapas/decidir-gerador.md': 3200,
   'etapas/decidir.md': 4100,
   'etapas/escolher-forma.md': 5400,
   'etapas/exportar.md': 2400,

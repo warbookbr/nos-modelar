@@ -2,7 +2,7 @@
 
 A peça que é um caso de uma família de `procedural/familias/`: roda, cadeira, móvel de caixa, mola, parafuso, engrenagem, tubo. A receita escolhe um perfil, muda os números que o objeto pede e recebe os passos.
 
-Não serve para a forma que nenhum parâmetro alcança: essa sai na receita, pela técnica dela, ou vira opção da família, como dito abaixo. A forma de dentro se faz pela técnica que o `PLANO` traz ao lado de `familia`.
+Não serve para a forma que nenhum parâmetro alcança: essa sai na receita, pela técnica dela, ou vira opção da família, como dito abaixo. A parte que a família faz inteira leva só `familia` em `tecnicas`; a que a receita completa traz depois a técnica do que se acrescenta.
 
 ## As operações
 

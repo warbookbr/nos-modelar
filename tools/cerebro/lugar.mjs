@@ -74,7 +74,8 @@ const FICHAS = Object.freeze({
   'situacao-irregular': { arquivo: 'situacao-irregular.md', papeis: ['quem-conduz'] },
 });
 const FICHA_DA_REGRA = Object.freeze({ 3: 'alinhar-aceite.md' });
-const FICHA_DE_GERADOR = 'alinhar-gerador.md';
+/* as etapas em que a peça de gerador tem ficha própria */
+const FICHA_DE_GERADOR = Object.freeze({ alinhar: 'alinhar-gerador.md', criticar: 'criticar-gerador.md', decidir: 'decidir-gerador.md' });
 /* O que a ficha de `modelar-parte` ganha na peça de montagem: a seção do encaixe que cabe ao papel, do arquivo que a porta entrega inteiro. */
 const ENCAIXE = 'docs/modelar/cerebro/encaixe-entre-pecas.md';
 /* O que a ficha de `alinhar` ganha quando a pasta já tem as peças do objeto. */
@@ -421,7 +422,7 @@ export function estadoDoFoco(f, lugar) {
   const a = f.alinhamento;
   linhas.push(`\`ALINHAMENTO.md\`: ${!existsSync(join(f.pasta, 'ALINHAMENTO.md')) ? 'não existe' : a.feito ? 'com as medidas e as partes' : `falta ${a.falta.join(' e ')}`}`);
   linhas.push(`aceite da pessoa: ${a.aceite ? 'gravado' : f.gerador ? 'no fim, com a imagem' : 'falta'}`);
-  if (f.foraDoGerador) linhas.push(`ficha curta de gerador: não vale, porque ${f.foraDoGerador}`);
+  if (f.foraDoGerador) linhas.push(`ficha curta de gerador: não vale, porque ${f.foraDoGerador}. A forma que falta ao gerador não se completa à mão: pede um plano que a acrescente`);
   linhas.push(`referências: ${f.referencias.imagens} imagem(ns), ${f.referencias.contornos} contorno(s), ${f.referencias.pranchas} arquivo(s) de prancha`);
   const semPapel = imagensSemPapel(f);
   if (semPapel.length) linhas.push(`imagens sem papel em \`papeis.json\`: ${cita(semPapel)}`);
@@ -482,7 +483,7 @@ function estadoDeCriticar(f, lugar) {
   if (u.ultima) {
     const { numero, medidas, veredito } = u.ultima;
     linhas.push(`rodada ${numero}, a última: ${!medidas.passou ? 'a medida reprovou' : veredito ? `nota ${veredito.nota}, ${veredito.defeitos.length} defeito(s)` : 'sem veredito'}`);
-    if (veredito && !fechou(u)) linhas.push(...veredito.defeitos.map(defeitoEmLinha), `a rodada ${numero} reprovou e não serve de linha de base: o que ela não citou não está aprovado`);
+    if (veredito && !fechou(u)) linhas.push(...veredito.defeitos.map(defeitoEmLinha), ...(f.gerador ? [] : [`a rodada ${numero} reprovou e não serve de linha de base: o que ela não citou não está aprovado`]));
   }
   if (f.gerador && rodadaJulgada(u)) linhas.push('o crítico já julgou esta peça de gerador: com a medida aprovada, gere o pacote, de onde sai a imagem da pessoa, e registre só com `--modelador`, sem despachar outro');
   return lista([...linhas, ...fechamentosDasReferencias(f)]);
@@ -720,7 +721,7 @@ export async function lugarDaPeca(peca, { raiz = REPO, papel = 'quem-conduz', no
   } else if (daReferencia?.recusa) {
     semFicha = daReferencia.recusa;
   } else {
-    const arquivo = `${PASTA_DAS_FICHAS}/${daReferencia?.arquivo ?? (lugar.lugar === 'alinhar' && fatos.gerador ? FICHA_DE_GERADOR : null) ?? FICHA_DA_REGRA[lugar.regra] ?? daEtapa.doPapel?.[papel] ?? daEtapa.arquivo}`;
+    const arquivo = `${PASTA_DAS_FICHAS}/${daReferencia?.arquivo ?? (fatos.gerador && !pedida ? FICHA_DE_GERADOR[lugar.lugar] : null) ?? FICHA_DA_REGRA[lugar.regra] ?? daEtapa.doPapel?.[papel] ?? daEtapa.arquivo}`;
     ficha = { arquivo, texto: preenchida(readFileSync(join(REPO, arquivo), 'utf8'), fatos, { ...lugar, pedida, ponto }, papel) };
   }
   return { formato: 'modelar.lugar', versao: 1, papel, ...lugar, ficha, semFicha };

@@ -19,7 +19,7 @@ Você não modela. Aqui você despacha o modelador, mede o que ele devolve e ger
    - Reprovou por outra causa: devolva ao mesmo modelador o relatório, sem opinião sua e sem os blocos de AVISO, que não reprovam. Se depois de três voltas ainda reprovar, registre a rodada sem o crítico, e o lugar volta para cá com a medida reprovada no estado.
    - Passou com aviso de medida omitida, ou de vão fechado por dentro que o `PLANO` não pede: devolva o aviso ao mesmo modelador.
    - Passou: gere o pacote da rodada.
-4. Faça o commit da receita depois de medir. O modelador não faz commit.
+4. Faça o commit da receita depois de medir, com `npm run mapa` antes se a peça é nova. O modelador não faz commit.
 5. Atribua cada `atrito` que ele devolveu, ao modelador, ao `PLANO`, à ficha ou à ferramenta, e leve a atribuição à rodada por `--atrito="<texto>"` no comando de registro. O que a ficha ou a ferramenta podiam ter evitado se corrige nelas. `PLANO` errado volta à pessoa.
 
 Quando a última parte ganha passo, a peça já aparece em `criticar`, e a medida e o pacote ainda são daqui: `npm run lugar -- {{peca}} --parte=<nome>` traz esta ficha de novo.

@@ -2,7 +2,7 @@
    nascem numa pasta temporária, com o passo que lança erro se alguém o executar.
  * ---
  * defeito: peça feita do zero que gera sem o aceite do alinhamento, peça de gerador que fecha sem a pessoa aceitar a forma, ficha curta que cresce ou que não traz o que a família aceita
- * escopo: [tools/cerebro/gerador.mjs, tools/cerebro/lugar.mjs, docs/modelar/cerebro/etapas/alinhar-gerador.md, docs/modelar/cerebro/etapas/alinhar.md, procedural/familias/]
+ * escopo: [tools/cerebro/gerador.mjs, tools/cerebro/lugar.mjs, docs/modelar/cerebro/etapas/alinhar-gerador.md, docs/modelar/cerebro/etapas/alinhar.md, docs/modelar/cerebro/etapas/criticar-gerador.md, docs/modelar/cerebro/etapas/decidir-gerador.md, procedural/familias/]
  * camada: rapido
  * teto: 12
  * origem: plano a entrada do Cérebro para peça que sai de gerador, fatia 2, 2026-12-24
@@ -148,6 +148,31 @@ describe('o lugar da peça de gerador', () => {
   });
 });
 
+describe('as fichas de criticar e decidir', () => {
+  const ACEITO = '# P\n\n## Aceite\n\n- alinhamento: aceito pela pessoa em 2026-12-24, "pode seguir"\n';
+  const fichaDe = async (nome, opcoes) => (await lugarDaPeca(nome, { raiz: RAIZ, ...opcoes })).ficha;
+
+  it('a peça de gerador recebe as próprias, sem a regra de julgar de novo, e a feita do zero continua com as gerais', async () => {
+    const julgada = { rodadas: [COM_DEFEITO] };
+    const casos = [['f-criticar', {}, 'criticar'], ['f-corrigida', { ...julgada, mudou: true }, 'criticar'], ['f-decidir', julgada, 'decidir']];
+    for (const [nome, estado, etapa] of casos) {
+      const ficha = await fichaDe(peca(nome, estado));
+      expect(ficha.arquivo, nome).toMatch(new RegExp(`/${etapa}-gerador\\.md$`));
+      expect(ficha.texto, nome).not.toMatch(/\{\{|linha de base|a rodada seguinte é julgada|modelador para a parte/);
+      const zero = peca(`${nome}-zero`, { ...DO_ZERO, ...estado, ...(etapa === 'decidir' ? { rodadas: [FECHADA] } : {}) });
+      gravar(zero, 'ALINHAMENTO.md', ACEITO);
+      expect((await fichaDe(zero)).arquivo, zero).toMatch(new RegExp(`/${etapa}\\.md$`));
+    }
+    /* a ficha pedida de uma parte é a de modelar, e não a de criticar */
+    expect((await fichaDe('f-criticar', { parte: 'esferas' })).arquivo).toMatch(/modelar-parte-conduzir\.md$/);
+  });
+
+  it('a mensagem ao crítico é a mesma nas duas fichas de criticar', () => {
+    const mensagem = (arquivo) => /^> .*$/m.exec(readFileSync(join(REPO, 'docs/modelar/cerebro/etapas', arquivo), 'utf8'))[0];
+    expect(mensagem('criticar-gerador.md')).toBe(mensagem('criticar.md'));
+  });
+});
+
 describe('a ficha curta', () => {
   const pedir = (...args) => rodar(['peca-que-nao-existe', ...args]);
 
@@ -174,6 +199,21 @@ describe('a ficha curta', () => {
     expect(texto).toContain('`npm run familia -- ver`');
     expect(texto).toContain('`npm run lugar -- peca-que-nao-existe --nova --familia=<id>`');
     for (const t of [texto, (await pedir('--nova', '--familia=mola')).texto]) expect(t).toMatch(/Sem a pessoa por perto.*`## Decisões que dependem da pessoa`/);
+  });
+
+  it('as duas fichas mandam parar quando falta a forma ao gerador, a geral antes de "Como fazer", e a recusa da família diz o mesmo', async () => {
+    const geral = (await pedir('--nova')).texto;
+    const curta = (await pedir('--nova', '--familia=carro-lowpoly')).texto;
+    const recusa = (await pedir('--nova', '--familia=suv')).texto;
+    for (const t of [geral, curta, recusa]) expect(t).toMatch(/diga à pessoa o que falta e recomende um plano que a acrescente.*npm run lugar -- --trabalho=plano/);
+    for (const t of [geral, curta]) {
+      expect(t).toMatch(/devolva só o pedido, o que falta e a recomendação/);
+      expect(t).toContain('`npm run mapa`');
+      expect(t).not.toContain('tira a peça deste caminho');
+    }
+    const antes = geral.slice(0, geral.indexOf('## Como fazer'));
+    expect(antes).toContain('--familia=<id>');
+    expect(antes).toContain('--trabalho=plano');
   });
 
   it('a família que não existe é recusada com as que existem, e --familia só vale com --nova', async () => {
