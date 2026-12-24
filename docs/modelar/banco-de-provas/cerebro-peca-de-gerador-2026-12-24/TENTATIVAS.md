@@ -1,6 +1,6 @@
 # Tentativas: a entrada do Cérebro para peça que sai de gerador
 
-Plano: [a entrada para peça de gerador](../../planos/2026-12-24-cerebro-peca-de-gerador.md). A ficha geral de peça nova mede 10.540 bytes e 1.720 palavras em 2026-12-24.
+Plano: [a entrada para peça de gerador](../../decisoes/PLANOS-ENCERRADOS.md). A ficha geral de peça nova mede 10.540 bytes e 1.720 palavras em 2026-12-24.
 
 ## A ficha aprovada
 
