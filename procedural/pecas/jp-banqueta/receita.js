@@ -8,7 +8,7 @@ export function derivar(T) {
   const { largura: L, altura: A } = T, lista = [];
   const c = (nome, material, x0, x1, y0, y1, z0, z1, chanfro) => lista.push({ nome, material, x0, x1, y0, y1, z0, z1, chanfro });
   const cil = (nome, material, eixo, raio, x, y, z, altura, lados) => lista.push({ nome, material, eixo, raio, altura, lados, em: [x, y, z] });
-  cil('base', 'metal-escuro', 'y', 165, 0, 0, 0, 30, 12); cil('haste', 'metal-claro', 'y', 30, 0, 30, 0, 170, 8); cil('anel', 'metal-claro', 'y', 120, 0, 200, 0, 25, 12); cil('hasteAlta', 'metal-claro', 'y', 30, 0, 225, 0, A - 315, 8); cil('assento', 'tecido-vermelho', 'y', L / 2, 0, A - 90, 0, 90, 12);
+  cil('base', 'metal-escuro', 'y', 165, 0, 0, 0, 30, 8); cil('haste', 'metal-claro', 'y', 30, 0, 30, 0, 170, 8); cil('anel', 'metal-claro', 'y', 120, 0, 200, 0, 25, 8); cil('hasteAlta', 'metal-claro', 'y', 30, 0, 225, 0, A - 315, 8); cil('assento', 'tecido-vermelho', 'y', L / 2, 0, A - 90, 0, 90, 10);
   return lista;
 }
 
