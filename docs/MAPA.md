@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2972 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2975 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -944,6 +944,7 @@
 
 - `absorver-ajuste.md` — Absorver o ajuste: o que a pessoa puxou na bancada vira receita
 - `alinhar-aceite.md` — Alinhar: falta o aceite da pessoa
+- `alinhar-gerador.md` — Alinhar: peça que um gerador faz
 - `alinhar.md` — Alinhar: o que a peça vai ser
 - `criticar.md` — Criticar: a receita ganha o julgamento de quem não a fez
 - `decidir.md` — Decidir: a pessoa vê e responde
@@ -3870,6 +3871,8 @@
 - `exportar-destino.mjs` — exportar-destino.mjs — gera o arquivo que o `destino` do PLANO declara, confere e grava o registro que fecha a etapa `exportar`.
 - `folha-da-decisao.mjs` — folha-da-decisao.mjs — a imagem que a pessoa vê para decidir: a referência ao lado das vistas da peça, numa folha só.
 - `fora-do-lugar.mjs` — fora-do-lugar.mjs — o que uma ferramenta que grava faz quando a peça não está no lugar do mapa a que a gravação pertence.
+- `gerador.mjs` — gerador.mjs — a peça que sai de um gerador pronto, que é uma família de `procedural/familias/`.
+- `gerador.test.mjs` — A peça que sai de um gerador: a ficha curta com o contrato da família, e o aceite da pessoa que muda de lugar só para ela. As peças de prova nascem numa past…
 - `imagens.mjs` — imagens.mjs — as imagens de referência de um objeto, para a regra 2 do lugar e para a ficha do modelador. A regra 4 mora em `referencia.mjs`.
 - `imagens.test.mjs` — As imagens de referência nas regras 2 e 4 do lugar e na ficha do modelador, em objetos simulados numa pasta temporária. --- defeito: aceite gravado com image…
 - `lugar.mjs` — lugar.mjs — em que lugar do mapa do Cérebro a peça está, e a ficha desse lugar.

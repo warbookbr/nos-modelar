@@ -14,6 +14,8 @@ Aqui a pessoa e quem conduz combinam o objeto, e o combinado fica escrito no `PL
 
 Escreva cada resposta no arquivo na hora em que ela é dada. Faça uma pergunta por vez e, diante de resposta vaga, ofereça duas opções concretas. Pule o que o estado acima mostra pronto. Quando a pessoa pede só para conferir uma peça já feita, não alinhe: siga `npm run abrir -- auditar-peca`, ou `auditar-montagem` quando a pasta tem `montagem.json`, sem mudar nada.
 
+Se um gerador de `npm run familia -- ver` faz o objeto, a ficha é outra: `npm run lugar -- {{peca}} --nova --familia=<id>`. Sem a pessoa por perto, ponha as escolhas dela em `## Decisões que dependem da pessoa` e devolva.
+
 1. Crie a pasta com `npm run receita:esqueleto`, se ela falta. O `PLANO` nasce vazio e é recusado até estar completo.
 2. Pergunte onde o objeto termina, como funciona e em que ordem se monta. Para cada parte, pergunte em qual anterior ela encosta, por qual superfície e com que folga. Se algo se move, siga também `npm run abrir -- mecanismo`.
 3. Com os nomes das partes escritos no `PLANO`, rode as perguntas do alinhamento. A resposta de cada uma vai para o `PLANO`.

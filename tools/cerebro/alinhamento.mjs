@@ -2,7 +2,7 @@
 /* alinhamento.mjs — grava o aceite da pessoa ao alinhamento, ou a delegação dela, na seção "Aceite" do ALINHAMENTO.md.
  *
  * A linha sai no molde que `lerAceites` lê, com a data, as palavras e o nome de quem decidiu. Recusa enquanto falta algo que a pessoa teria
- * de ver antes de aceitar (a regra 2 do lugar), quando já há aceite, e quando o texto não diz quem, quando e com que palavras. Se as
+ * de ver antes de aceitar (a regra 2 do lugar), quando já há aceite, quando a peça sai de gerador e o aceite é o da forma, e quando o texto não diz quem, quando e com que palavras. Se as
  * palavras aprovam ou pedem mudança, quem julga é quem conduz: a ferramenta não lê o sentido delas. Com o aceite saem da receita os
  * comentários `A PREENCHER` do esqueleto.
  *
@@ -46,6 +46,7 @@ export async function gravarAceite(peca, { tipo, por, agora, raiz = REPO }) {
   if (defeito) throw new Error(`--${tipo} recebeu ${JSON.stringify(por)}: ${defeito}.`);
   const fatos = await lerFatos(peca, { raiz });
   if (fatos.alinhamento?.aceite) throw new Error(`o alinhamento de ${peca} já tem aceite gravado: ${fatos.alinhamento.aceite.texto}\n${linhaDoLugar(lugarDosFatos(fatos))}`);
+  if (fatos.gerador) throw new Error(`a peça ${peca} sai do gerador ${fatos.gerador.id}, e o aceite dela é o da forma, com a pessoa vendo a imagem, em \`decidir\`.\n${linhaDoLugar(lugarDosFatos(fatos))}`);
   const incompleto = REGRAS[1](fatos);
   if (incompleto) throw new Error(`antes do aceite falta ${incompleto.falta}. A pessoa só aceita o que está escrito; npm run lugar -- ${peca} traz a ficha.\n${linhaDoLugar(lugarDosFatos(fatos))}`);
   /* sem a categoria a janela Abrir não acha o objeto, e o teste do acervo só a cobra no envio */

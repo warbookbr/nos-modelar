@@ -134,6 +134,17 @@ describe('o que grava', () => {
     expect(velha.texto).toMatch(/AVISO DO LUGAR: .*lugar: situacao-irregular/);
   });
 
+  it('a peça de gerador obedece ao lugar sem o aceite do alinhamento: não é tratada como a de antes do mapa', () => {
+    gravar(naCopia('prova-gerador/receita.js'), `import { FAMILIAS } from '../../familias/index.js';\n${RECEITA.replace('"objeto"', '"familiaProcedural":"mola","objeto"').replace('["primitivas"]', '["familia"]')}`);
+    gravar(naCopia('prova-gerador/referencias/alvo.md'), 'prova');
+    const sha256 = impressaoDasFontes(naCopia('prova-gerador/receita.js')).sha256;
+    const rodada1 = JSON.parse(readFileSync(naCopia('prova-aceita/rodadas/rodada-01.json'), 'utf8'));
+    gravar(naCopia('prova-gerador/rodadas/rodada-01.json'), { ...rodada1, peca: 'prova-gerador', receita: { ...rodada1.receita, sha256, fontes: sha256 } });
+    const r = rodarEm(COPIA, 'tools/modelar/rodada-de-modelagem.mjs', ['prova-gerador', '--registrar', '--modelador', join(COPIA, 'nao-ha.md')]);
+    expect(r.texto).toMatch(/lugar: decidir \(regra 9\)[^]*Nada foi gravado/);
+    expect(r.texto).not.toContain('AVISO DO LUGAR');
+  });
+
   it('o ajuste que chega antes do veredito não impede registrar a rodada, e com a receita já julgada impede', () => {
     const registrar = () => rodarEm(COPIA, 'tools/modelar/rodada-de-modelagem.mjs', ['prova-ajustada', '--registrar', '--modelador', join(COPIA, 'nao-ha.md')]).texto;
     expect(registrar()).toMatch(/AVISO DO LUGAR: .*lugar: absorver-ajuste/);

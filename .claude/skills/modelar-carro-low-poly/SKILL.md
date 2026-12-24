@@ -15,12 +15,10 @@ abertura: descricao
 
 A família `carro-lowpoly` faz sedã, hatch de quatro portas e perua de duas portas. Pedido de picape, SUV, van ou conversível para aqui: diga à pessoa que falta a forma no gerador, recomende um plano para acrescentá-la e espere a resposta. Não aproxime com um sedã nem faça à mão.
 
-As faixas estão em `procedural/familias/carro-lowpoly/familia.json`. Fora delas, pare.
-
 ## Passos
 
-1. Siga `npm run lugar -- <peça> --nova`. A prancha e a receita à mão saem do roteiro; o alinhamento, o `PLANO`, a medida e a crítica ficam.
-2. Escreva a receita pelo modelo de `procedural/pecas/carro-lowpoly-base/receita.js`: a chamada da família, os materiais, os bolsões, os contatos e as ilhas. As três medidas do pedido entram direto na `TABELA`. O sedã vai sem `perfil`; o hatch e a perua, com `perfil: 'hatch'` ou `'perua'`, que traz as proporções aprovadas. Reescreva os textos, sem as variantes nem a parte `frestas`. As escolhas de visual são o padrão da família e só entram quando o pedido as muda.
+1. Rode `npm run lugar -- <peça> --nova --familia=carro-lowpoly` e siga a ficha, que traz as formas, as faixas e a ordem. Fora das faixas, pare.
+2. O sedã vai sem `perfil`; o hatch e a perua, com `perfil: 'hatch'` ou `'perua'`, que traz as proporções aprovadas. As três medidas do pedido entram direto na `TABELA`. Do modelo `procedural/pecas/carro-lowpoly-base/receita.js` tire só o que o exemplo da ficha não tem: os materiais de cada parte, os bolsões, os contatos e as ilhas. As escolhas de visual só entram quando o pedido as muda.
 3. Acerte as proporções pela seção abaixo.
 4. Meça com `npm run descrever` e com a guarda do acervo da peça, e olhe a lateral e as isométricas da frente e de trás por `npm run bancada`, com `--enquadrar`.
 5. Gere o pacote com `npm run vistas:critica` e passe por uma rodada do `critico-visual`, com o texto do pedido na chamada, corrija e meça de novo. Segunda rodada, só com defeito estrutural.

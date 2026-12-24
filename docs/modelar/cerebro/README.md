@@ -8,7 +8,7 @@ As etapas são as mesmas para qualquer peça.
 
 | Etapa | O que se faz | Fato que leva à seguinte |
 | --- | --- | --- |
-| `alinhar` | entender o objeto com a pessoa e escrever o `PLANO` da receita | o `PLANO` completo e o aceite da pessoa gravado |
+| `alinhar` | entender o objeto com a pessoa e escrever o `PLANO` da receita | o `PLANO` completo e o aceite da pessoa gravado; na peça de gerador, o `PLANO` e o pedido |
 | `referencia` | preparar a prancha ou o contorno da imagem, quando a peça tem imagem | a prancha da referência gravada e conferida |
 | `escolher-forma` | mostrar as opções lado a lado quando ficou uma escolha em aberto | a escolha da pessoa gravada |
 | `modelar-parte` | construir a parte em foco pela técnica dela | todas as partes do `PLANO` com passo na receita, e a receita diferente da última rodada |
@@ -55,9 +55,9 @@ A decisão da pessoa sobre a forma é a gravada para a última rodada em `rodada
 
 A mudança que não mexe na forma se resolve pela medida, na peça e na montagem, e a pessoa não responde de novo. Na peça, `--conferir` mede e grava em `rodadas/conferencia.json` que a última rodada vale para a receita de hoje, quando a malha e tudo o que o crítico lê continuam iguais; a rodada é então da receita de hoje nas regras abaixo.
 
-O nome sem pasta não é lugar: a ferramenta o recusa e lista os nomes parecidos, e com `--nova` responde pela regra 2. Sem nome nenhum, a resposta é `fora-do-mapa`.
+O nome sem pasta não é lugar: a ferramenta o recusa e lista os nomes parecidos, e com `--nova` responde pela regra 2, com `--familia=<id>` quando um gerador a faz. Sem nome nenhum, a resposta é `fora-do-mapa`.
 
-1. Um JSON da pasta não se lê, há rodada gravada sem o aceite do alinhamento, o `sem-rodada.json` está malformado, ou o `destino` pede o objeto montado e não há `montagem.json`: `situacao-irregular`, com o arquivo e o fato que falta.
+1. Um JSON da pasta não se lê, há rodada gravada sem o aceite do alinhamento em peça que não é de gerador, o `sem-rodada.json` está malformado, ou o `destino` pede o objeto montado e não há `montagem.json`: `situacao-irregular`, com o arquivo e o fato que falta.
 2. Falta a receita, a receita de uma peça que a montagem cita, o `montagem.json` numa pasta com `partes/`, ou o `PLANO` completo; ou, enquanto não há aceite, falta `tecnicas` em alguma parte, a tabela de medidas ou a lista de partes do `ALINHAMENTO.md`, o papel de alguma imagem em `referencias/papeis.json`, ou o campo `mede` de uma imagem de apoio, com as medidas que só ela mostra ou vazio: `alinhar`, com a ficha inteira e o foco na primeira peça em que falta.
 3. Nada disso falta e o aceite da pessoa não está gravado: `alinhar`, com a ficha que pede só o aceite.
 4. Uma referência em uso não tem o que se cobra dela, gravado e fechado por nota do crítico ou por aceite da pessoa: `referencia`. De toda imagem de papel `principal` se cobram o contorno e a prancha; da de `apoio` com medidas em `mede`, só o contorno; das outras, nada. Os contornos vêm antes da prancha. O fechamento vale para o desenho julgado: o contorno que muda reabre a série dele e a da prancha que o usa, a prancha que muda reabre a dela, e a rodada de antes de se guardar o que foi julgado continua valendo. O contorno passa por rodadas quando existe `<imagem>.regioes.json`, e a prancha, quando existe `<imagem>.prancha.json`; as rodadas gravadas valem como prova disso mesmo sem esses arquivos. A prancha feita por `<imagem>.prancha.mjs`, ou gravada sem as escolhas, vale só pelo arquivo, e assim também o contorno gravado sem as regiões.
@@ -71,6 +71,12 @@ O nome sem pasta não é lugar: a ferramenta o recusa e lista os nomes parecidos
 12. O `PLANO` declara `destino` (formato e caminho do arquivo) e o `exportacao.json` ao lado da receita não registra a exportação desse destino a partir das fontes de hoje: `exportar`. O arquivo não é versionado, e por isso quem conta é o registro. Sem `destino`, a etapa é pulada.
 13. Nenhuma das anteriores: `fechada`. Uma decisão `muda` sobre a última rodada reabre a peça pela regra 10.
 
+### A peça de gerador
+
+É a peça única cujo `PLANO` declara em `familiaProcedural` uma família registrada, cuja receita importa as famílias, em que a primeira técnica de toda parte é `familia` e que não tem o aceite do alinhamento. O gerador já responde o que o alinhamento perguntaria, e por isso o aceite da pessoa é um só, o da forma, depois da imagem: "sim, aprovo a ficha curta e pode seguir" (por: brigsd, 2026-12-24). Na regra 2, o pedido em `referencias/alvo.md` entra no lugar do `ALINHAMENTO.md`; a regra 3 não casa; e na 9 a receita declarada sem rodada também cai em `decidir`, até uma decisão `aceita`. As outras regras são as mesmas. A peça que ganha uma parte de outra técnica deixa de ser de gerador e volta a `alinhar`, ou a `situacao-irregular` se já tem rodada.
+
+### Os casos de fronteira
+
 A receita de hoje está declarada sem rodada quando o `sem-rodada.json` traz o hash dela e nenhuma rodada é dela; então as regras 8 a 10 não se aplicam. A mudança ou a pausa que a pessoa pede depois de declarar se grava na própria declaração e vale nas regras 9 e 10 como a decisão de uma rodada, sem comparar datas. A declaração de uma receita anterior não é irregular: a peça cai na regra 8.
 
 A mudança do `PLANO` depois do aceite não o invalida: a ficha manda perguntar de novo à pessoa. A receita que mudou só no texto, como a que ganha `destino`, volta a `criticar`, e `--conferir` a devolve ao lugar em que estava. A declarada sem rodada não tem julgamento com que comparar, e a pessoa declara de novo.
@@ -83,7 +89,7 @@ A etapa de rascunho do `fluxo:objeto` entra em `escolher-forma`: o esboço é um
 
 `npm run lugar` é a entrada de qualquer trabalho no repositório. `npm run lugar -- <peça>` lê só arquivos e responde em uma linha com o lugar, o número da regra que casou, a parte em foco e o fato que falta; `--json` dá o mesmo em dados. Depois da linha vem a ficha do lugar, e o que ela cita sem trazer se pede por `npm run abrir -- <nome>`. Os comandos que gravam terminam com a linha do lugar seguinte. Um teste prova cada regra numa peça montada para ela e confere que toda peça do acervo recebe um lugar deste mapa.
 
-A de `alinhar` tem duas versões, a [inteira](etapas/alinhar.md) e a que [pede só o aceite](etapas/alinhar-aceite.md), da regra 3. O que só serve a [alguns objetos](alinhar-quando-serve.md), como o mecanismo, se pede pelo nome, e assim também o [exemplo de alinhamento](exemplo-de-alinhamento.md); a seção do objeto de várias peças entra sozinha quando a pasta já as tem.
+A de `alinhar` tem três versões: a [inteira](etapas/alinhar.md), a que [pede só o aceite](etapas/alinhar-aceite.md), da regra 3, e a da [peça de gerador](etapas/alinhar-gerador.md), com as formas e as medidas lidas do contrato da família. O que só serve a [alguns objetos](alinhar-quando-serve.md), como o mecanismo, se pede pelo nome, e assim também o [exemplo de alinhamento](exemplo-de-alinhamento.md); a seção do objeto de várias peças entra sozinha quando a pasta já as tem.
 
 A etapa `referencia` tem quatro fichas. A de [quem conduz](etapas/referencia-conduzir.md) traz só o passo de agora, com a mensagem do despacho; a do desenhista é a do [contorno](etapas/referencia-contorno.md) ou a da [prancha](etapas/referencia-prancha.md), conforme o que falta desenhar; a do [crítico](etapas/referencia-critico.md) traz o alvo, o desenho e o roteiro dele, sem semente, nota nem o que mudou. O passo sai de `tools/cerebro/referencia.mjs`: por desenhar, por criticar ou à espera da pessoa. O defeito de forma visto na prancha volta ao contorno.
 
@@ -103,4 +109,4 @@ O comando que grava e é citado numa ficha recusa fora do lugar dele, dizendo o 
 
 ## A reflexão deste nó
 
-O mapa passou pela reflexão crítica em 2026-12-21, aplicado ao carro de base, à garrafa de vidro, ao braço robótico e à roda esportiva por quem não o escreveu. Os achados e o que se fez com cada um estão no [banco de provas](../banco-de-provas/cerebro-por-etapa-2026-12-21/README.md).
+O mapa passou pela reflexão crítica em 2026-12-21, aplicado ao carro de base, à garrafa de vidro, ao braço robótico e à roda esportiva por quem não o escreveu. Os achados e o que se fez com cada um estão no [banco de provas](../banco-de-provas/cerebro-por-etapa-2026-12-21/README.md); a da ficha de gerador, nas [tentativas dela](../banco-de-provas/cerebro-peca-de-gerador-2026-12-24/TENTATIVAS.md).

@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 871,
+  "verificacoes": 872,
   "gates": 46,
-  "testes": 825,
-  "completas": 94,
+  "testes": 826,
+  "completas": 95,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -5616,6 +5616,27 @@
     "teto": "12",
     "origem": "plano cérebro por etapa e técnica, fatia 5, 2026-12-22",
     "prova": "tools/cerebro/entrada.test.mjs, caso \"a ficha do plano traz a fatia em aberto, ou a do andamento quando ele já a conta\""
+   }
+  },
+  {
+   "id": "tools/cerebro/gerador.test",
+   "caminho": "tools/cerebro/gerador.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "peça feita do zero que gera sem o aceite do alinhamento, peça de gerador que fecha sem a pessoa aceitar a forma, ficha curta que cresce ou que não traz o que a família aceita",
+    "escopo": [
+     "tools/cerebro/gerador.mjs",
+     "tools/cerebro/lugar.mjs",
+     "docs/modelar/cerebro/etapas/alinhar-gerador.md",
+     "docs/modelar/cerebro/etapas/alinhar.md",
+     "procedural/familias/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "plano a entrada do Cérebro para peça que sai de gerador, fatia 2, 2026-12-24",
+    "prova": "tools/cerebro/gerador.test.mjs, caso \"a peça de gerador com tudo pronto não fecha sem o aceite da forma\""
    }
   },
   {

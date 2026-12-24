@@ -12,14 +12,15 @@
  * As etapas `montar` e `exportar` e as bordas se leem em `montar-e-exportar.mjs`. Sem peça, a resposta é a borda `fora-do-mapa`; a pasta com
  * um JSON que não se lê é `situacao-irregular`, com o nome do arquivo.
  *
- * O nome sem pasta não é lugar: é recusado com os nomes parecidos, e com `--nova` responde pela regra 2.
+ * O nome sem pasta não é lugar: é recusado com os nomes parecidos, e com `--nova` responde pela regra 2. Com `--familia`, a ficha é a da peça
+ * que um gerador faz; depois, `gerador.mjs` lê isso da receita, e a peça passa a gerar e a medir sem o aceite do alinhamento.
  *
  * Em `modelar-parte`, a ficha do modelador termina com a folha de cada técnica da parte em foco, e `--parte` a pede para outra parte da mesma receita.
  * `--parte` também a traz em `criticar`, enquanto a receita de hoje não tem rodada: a medida pode reprovar uma parte que já tem passo.
  *
  * Com `--trabalho`, a resposta é a ficha de um trabalho que não é peça, de `docs/modelar/cerebro/trabalhos/`. É a única entrada do repositório.
  *
- * Uso: npm run lugar -- [<peça> | --trabalho=<trabalho>] [--nova] [--papel=<papel>] [--parte=<parte>] [--json] [--ajuda] */
+ * Uso: npm run lugar -- [<peça> | --trabalho=<trabalho>] [--nova [--familia=<id>]] [--papel=<papel>] [--parte=<parte>] [--json] [--ajuda] */
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
@@ -40,6 +41,7 @@ import { linhasDasEscolhas, escolhaEmAberto as esbocoEmAberto } from './escolha-
 import { apoiosSemMede, fechamentosDasReferencias, imagensNaFicha, imagensSemPapel, linhasDosPapeis } from './imagens.mjs';
 import { faltaParaOCritico, fichaDaReferencia, janelasDaReferencia, pontoDaReferencia, soOPasso } from './referencia.mjs';
 import { daMontagemEDaExportacao, faltaExportar, ilegiveisDe, lerMontagemConferida, pontoDeMontar, pontoIrregular } from './montar-e-exportar.mjs';
+import { contratoDaFamilia, faltaDoPedido, geradorDaPeca, linhasDoGerador } from './gerador.mjs';
 import { folhasDaParte } from './tecnicas.mjs';
 import { linhasDoProjeto, linhasDosRegistros } from './estado-do-projeto.mjs';
 
@@ -50,7 +52,7 @@ export const PASTA_DOS_TRABALHOS = 'docs/modelar/cerebro/trabalhos';
 export const TRABALHOS = Object.freeze(['plano', 'defeito', 'documentar', 'pesquisar']);
 export const PAPEIS = Object.freeze(['quem-conduz', 'modelador', 'critico', 'desenhista']);
 /* `peca` e `foco` entram nos comandos da ficha, para ela nunca citar o nome de outra peça. */
-export const JANELAS = Object.freeze({ estado: '{{estado-do-foco}}', decisoes: '{{decisoes-em-vigor}}', peca: '{{peca}}', foco: '{{foco}}', receita: '{{receita}}', despacho: '{{despacho}}', folhas: '{{folhas}}', encaixe: '{{encaixe}}', variasPecas: '{{varias-pecas}}', instancia: '{{instancia}}',
+export const JANELAS = Object.freeze({ estado: '{{estado-do-foco}}', decisoes: '{{decisoes-em-vigor}}', peca: '{{peca}}', foco: '{{foco}}', receita: '{{receita}}', despacho: '{{despacho}}', folhas: '{{folhas}}', encaixe: '{{encaixe}}', variasPecas: '{{varias-pecas}}', gerador: '{{gerador}}', familia: '{{familia}}', instancia: '{{instancia}}',
   imagem: '{{imagem}}', base: '{{base}}', gerar: '{{gerar}}', registrar: '{{registrar}}', pacote: '{{pacote}}', desenho: '{{desenho}}', roteiro: '{{roteiro}}', esboco: '{{esboco}}',
   comando: '{{comando-da-decisao}}', ajuste: '{{ajuste}}',
   montagem: '{{montagem}}', fixar: '{{fixar}}', mudar: '{{mudar}}' });
@@ -72,6 +74,7 @@ const FICHAS = Object.freeze({
   'situacao-irregular': { arquivo: 'situacao-irregular.md', papeis: ['quem-conduz'] },
 });
 const FICHA_DA_REGRA = Object.freeze({ 3: 'alinhar-aceite.md' });
+const FICHA_DE_GERADOR = 'alinhar-gerador.md';
 /* O que a ficha de `modelar-parte` ganha na peça de montagem: a seção do encaixe que cabe ao papel, do arquivo que a porta entrega inteiro. */
 const ENCAIXE = 'docs/modelar/cerebro/encaixe-entre-pecas.md';
 /* O que a ficha de `alinhar` ganha quando a pasta já tem as peças do objeto. */
@@ -171,7 +174,7 @@ function impressaoDoTexto(arquivo) { return `sha256:${createHash('sha256').updat
 export async function lerFatos(peca, { raiz = REPO } = {}) {
   if (!NOME_DE_PECA.test(peca ?? '')) throw new Error(`'${peca}' não é nome de peça; esperado o nome da pasta em procedural/pecas/, em minúsculas, dígitos e hífen, como garrafa-de-vidro. A parte se lê pela peça dela.`);
   const pasta = join(raiz, 'procedural/pecas', peca);
-  const fatos = { peca, raiz, pasta, existe: ehPasta(pasta), montagem: null, unidades: [], aceites: new Map() };
+  const fatos = { peca, raiz, pasta, existe: ehPasta(pasta), montagem: null, unidades: [], aceites: new Map(), gerador: null };
   if (!fatos.existe) return fatos;
   fatos.alinhamento = lerAlinhamento(pasta);
   fatos.referencias = lerReferencias(pasta);
@@ -195,6 +198,7 @@ export async function lerFatos(peca, { raiz = REPO } = {}) {
   } else if (!fatos.pecasEmPartes && existsSync(join(pasta, 'receita.js'))) {
     fatos.unidades.push(await lerUnidade(peca, join(pasta, 'receita.js'), []));
   }
+  fatos.gerador = await geradorDaPeca(fatos);
   return fatos;
 }
 
@@ -222,6 +226,8 @@ function decisaoDaPessoa(u, f) {
   return { efeito: 'aceita' };
 }
 const semRodadaPorDecisao = (u) => declarada(u) && ['aceita', undefined].includes(decisaoGravada(u)?.efeito);
+/* Na peça de gerador, dispensar a rodada não é aceitar a forma, porque ninguém aceitou nada antes: falta a decisão que diz `aceita`. */
+const semAFormaAceita = (u, f) => Boolean(f.gerador) && decisaoGravada(u)?.efeito !== 'aceita';
 const comandoDoFoco = (u) => (declarada(u) ? comandoDaDecisao(u.ref, '').replace(/ --rodada $/, '') : comandoDaDecisao(u.ref, u.ultima.numero));
 const quandoDecidiu = (u) => (declarada(u) ? 'depois de declarar a receita sem rodada' : `na rodada ${u.ultima.numero}`);
 const ausentesDaRodada = (u) => { const entregues = new Set((u.ultima.partes ?? []).map((p) => p.nome)); return u.ordem.filter((nome) => !entregues.has(nome)); };
@@ -252,12 +258,13 @@ function alinhamentoIncompleto(f) {
   const semTecnicas = f.unidades.map((u) => ({ u, partes: u.plano.partes.filter((p) => !p.tecnicas).map((p) => p.nome) })).filter((x) => x.partes.length);
   const semPapel = imagensSemPapel(f);
   const semMede = apoiosSemMede(f);
-  const falta = [...f.alinhamento.falta, ...(semPapel.length ? [`o papel de ${cita(semPapel)} em referencias/papeis.json`] : []), ...(semMede.length ? [`o campo \`mede\` do apoio ${cita(semMede)} em referencias/papeis.json, com as medidas que só ele mostra, ou []`] : []), ...semTecnicas.map(({ u, partes }) => `o campo \`tecnicas\` de ${cita(partes)}${f.montagem ? ` em ${u.ref}` : ''}`)];
+  const falta = [...(f.gerador ? faltaDoPedido(f) : f.alinhamento.falta), ...(semPapel.length ? [`o papel de ${cita(semPapel)} em referencias/papeis.json`] : []), ...(semMede.length ? [`o campo \`mede\` do apoio ${cita(semMede)} em referencias/papeis.json, com as medidas que só ele mostra, ou []`] : []), ...semTecnicas.map(({ u, partes }) => `o campo \`tecnicas\` de ${cita(partes)}${f.montagem ? ` em ${u.ref}` : ''}`)];
   if (!falta.length) return null;
   return semTecnicas.length ? naUnidade('alinhar', semTecnicas[0].u, falta.join('; ')) : naPeca('alinhar', falta.join('; '));
 }
 
-const semAceite = (f) => (f.alinhamento.aceite ? null : naPeca('alinhar', 'só o aceite da pessoa ao alinhamento, na seção "Aceite" do ALINHAMENTO.md'));
+/* a peça de gerador não tem o que aceitar antes da imagem; a regra 9 cobra o aceite da forma */
+const semAceite = (f) => (f.alinhamento.aceite || f.gerador ? null : naPeca('alinhar', 'só o aceite da pessoa ao alinhamento, na seção "Aceite" do ALINHAMENTO.md'));
 
 const semReferencia = (f) => { const p = pontoDaReferencia(f); return p ? naPeca('referencia', p.falta) : null; };
 
@@ -291,7 +298,7 @@ export function semJulgamento(u, f) {
 
 /* As regras 9 e 10 só recebem a rodada da receita de hoje, porque a 8 vem antes. */
 function esperaDecisao(u, f) {
-  if (semRodadaPorDecisao(u)) return null;
+  if (semRodadaPorDecisao(u)) return semAFormaAceita(u, f) ? naUnidade('decidir', u, `o aceite da pessoa à forma, vendo a imagem, gravado por ${comandoDoFoco(u)}`) : null;
   const comando = comandoDoFoco(u);
   const decisao = decisaoDaPessoa(u, f);
   if (decisao) return decisao.efeito === 'pausa' ? naUnidade('decidir', u, `a pessoa retomar a peça, que ela pausou ${quandoDecidiu(u)}; a decisão nova se grava por ${comando} --substituir`) : null;
@@ -400,7 +407,7 @@ export function estadoDoFoco(f, lugar) {
   }
   const a = f.alinhamento;
   linhas.push(`\`ALINHAMENTO.md\`: ${!existsSync(join(f.pasta, 'ALINHAMENTO.md')) ? 'não existe' : a.feito ? 'com as medidas e as partes' : `falta ${a.falta.join(' e ')}`}`);
-  linhas.push(`aceite da pessoa: ${a.aceite ? 'gravado' : 'falta'}`);
+  linhas.push(`aceite da pessoa: ${a.aceite ? 'gravado' : f.gerador ? 'no fim, com a imagem' : 'falta'}`);
   linhas.push(`referências: ${f.referencias.imagens} imagem(ns), ${f.referencias.contornos} contorno(s), ${f.referencias.pranchas} arquivo(s) de prancha`);
   const semPapel = imagensSemPapel(f);
   if (semPapel.length) linhas.push(`imagens sem papel em \`papeis.json\`: ${cita(semPapel)}`);
@@ -470,6 +477,7 @@ function estadoDeCriticar(f, lugar) {
 function casoDeDecidir(u, f) {
   const decisao = decisaoDaPessoa(u, f);
   if (decisao?.efeito === 'pausa') return `pausada: ${decisao.decisao}`;
+  if (declarada(u)) return 'a receita ficou sem rodada, e falta a pessoa aceitar a forma vendo a imagem';
   if (fechou(u)) return 'a rodada fechou, sem defeito e com a nota mínima';
   const { acao, motivo } = proximaAcao(u.rodadas, u.paradas);
   return `${acao === 'parar-limite' ? 'parada no limite' : 'parada sem convergência'}: ${motivo.replace(/\.$/, '')}`;
@@ -670,7 +678,7 @@ export function foraDoMapa(raiz = REPO, trabalho = null) {
 }
 
 /** O lugar da peça com a ficha: `{ formato, versao, peca, papel, lugar, regra, foco, parte, falta, ficha, semFicha }`, com `ficha` nula, e o motivo em `semFicha`, para o papel que a etapa não serve. */
-export async function lugarDaPeca(peca, { raiz = REPO, papel = 'quem-conduz', nova = false, parte = null } = {}) {
+export async function lugarDaPeca(peca, { raiz = REPO, papel = 'quem-conduz', nova = false, parte = null, familia = null } = {}) {
   if (!PAPEIS.includes(papel)) throw new Error(`--papel recebeu '${papel}'; esperado um de: ${PAPEIS.join(', ')}.`);
   const { fatos, daRegra } = await lerComOLugar(peca, raiz);
   if (!fatos.existe && !nova) {
@@ -678,6 +686,8 @@ export async function lugarDaPeca(peca, { raiz = REPO, papel = 'quem-conduz', no
     throw new Error(`não há peça \`${peca}\`; ${parecidos.length ? `as de nome parecido são ${parecidos.join(', ')}` : 'nenhuma tem nome parecido'}. Para começar uma peça nova: \`npm run lugar -- ${peca} --nova\`.`);
   }
   if (fatos.existe && nova) throw new Error(`a peça \`${peca}\` já existe, e --nova é para o nome que ainda não tem pasta. Para saber onde ela está: \`npm run lugar -- ${peca}\`.`);
+  if (familia !== null && !nova) throw new Error(`--familia só vale com --nova. Na peça que já existe, a família é a que o PLANO declara em familiaProcedural: \`npm run lugar -- ${peca}\`.`);
+  if (familia !== null) fatos.gerador = await contratoDaFamilia(familia);
   const { pedida = false, ...lugar } = parte === null ? daRegra : comAParte(fatos, daRegra, parte, papel);
   const ponto = lugar.lugar === 'referencia' ? pontoDaReferencia(fatos) : null;
   const daEtapa = FICHAS[pedida ? 'modelar-parte' : lugar.lugar];
@@ -687,13 +697,13 @@ export async function lugarDaPeca(peca, { raiz = REPO, papel = 'quem-conduz', no
   if (daReferencia?.arquivo && papel === 'critico') lugar.falta = faltaParaOCritico(ponto);
   if (!daEtapa.papeis.includes(papel)) {
     semFicha = `a etapa ${lugar.lugar} não serve o papel ${papel}; a ficha dela é de ${daEtapa.papeis.join(', ')}`;
-    if (lugar.lugar === 'alinhar') semFicha += `. O agente despachado para propor o alinhamento a pede com npm run lugar -- ${peca}${nova ? ' --nova' : ''} --papel=quem-conduz e segue npm run abrir -- sem-a-pessoa`;
+    if (lugar.lugar === 'alinhar') semFicha += `. O agente despachado para propor o alinhamento a pede com npm run lugar -- ${peca}${nova ? ' --nova' : ''}${familia === null ? '' : ` --familia=${familia}`} --papel=quem-conduz e segue npm run abrir -- sem-a-pessoa`;
     if (lugar.lugar === 'criticar' && papel === 'critico') semFicha = 'a ficha do crítico é o pedido.md do pacote, que npm run vistas:critica grava com a forma prometida, os critérios e as imagens, e sem a história da peça; quem conduz manda ao crítico o caminho dele';
     if (aceitaParte(fatos, lugar, papel)) semFicha += `. Para corrigir o que a medida reprovar numa parte: npm run lugar -- ${peca} --papel=${papel} --parte=<parte do PLANO>`;
   } else if (daReferencia?.recusa) {
     semFicha = daReferencia.recusa;
   } else {
-    const arquivo = `${PASTA_DAS_FICHAS}/${daReferencia?.arquivo ?? FICHA_DA_REGRA[lugar.regra] ?? daEtapa.doPapel?.[papel] ?? daEtapa.arquivo}`;
+    const arquivo = `${PASTA_DAS_FICHAS}/${daReferencia?.arquivo ?? (lugar.lugar === 'alinhar' && fatos.gerador ? FICHA_DE_GERADOR : null) ?? FICHA_DA_REGRA[lugar.regra] ?? daEtapa.doPapel?.[papel] ?? daEtapa.arquivo}`;
     ficha = { arquivo, texto: preenchida(readFileSync(join(REPO, arquivo), 'utf8'), fatos, { ...lugar, pedida, ponto }, papel) };
   }
   return { formato: 'modelar.lugar', versao: 1, papel, ...lugar, ficha, semFicha };
@@ -718,6 +728,8 @@ function preenchida(modelo, fatos, lugar, papel) {
     [JANELAS.peca]: () => fatos.peca,
     [JANELAS.instancia]: () => u.instancias[0],
     [JANELAS.foco]: () => lugar.foco,
+    [JANELAS.gerador]: () => lista(linhasDoGerador(fatos.gerador)),
+    [JANELAS.familia]: () => fatos.gerador.id,
     [JANELAS.esboco]: () => { const e = esbocoEmAberto(fatos); return `${relative(fatos.raiz, fatos.pastaDasReferencias).split(sep).join('/')}/${e.arquivo.replace(/\.esboco\.json$/, '')}`; },
   };
   if (lugar.ponto) {
@@ -743,7 +755,7 @@ function comOEncaixe(modelo, fatos, papel) {
 
 export const emTexto = (l) => (l.ficha ? `${linhaDoLugar(l)}\n\n${l.ficha.texto.trimEnd()}` : `${linhaDoLugar(l)}\n${l.semFicha}`);
 
-const AJUDA = `npm run lugar -- [<peça> | --trabalho=<trabalho>] [--nova] [--papel=<papel>] [--parte=<parte>] [--json]   (node tools/cerebro/lugar.mjs)
+const AJUDA = `npm run lugar -- [<peça> | --trabalho=<trabalho>] [--nova [--familia=<id>]] [--papel=<papel>] [--parte=<parte>] [--json]   (node tools/cerebro/lugar.mjs)
 Diz em que lugar do mapa do Cérebro a peça está e entrega a ficha dele. A primeira linha traz o lugar, a regra que casou, o foco e o
 fato que falta. Só lê os fatos gravados na pasta da peça; não mede nem grava.
 
@@ -751,6 +763,7 @@ fato que falta. Só lê os fatos gravados na pasta da peça; não mede nem grava
              sem ele, a resposta é a do trabalho que não é modelagem de peça, com os planos ativos e as tarefas abertas
   --trabalho a ficha de um trabalho que não é peça: ${TRABALHOS.join(', ')}
   --nova     a peça ainda não tem pasta: responde o lugar onde ela começa; sem isto, o nome sem pasta é recusado
+  --familia  com --nova, o gerador que faz a peça (carro-lowpoly), e a ficha é a curta; npm run familia -- ver lista os que existem
   --papel    quem recebe a ficha: ${PAPEIS.join(', ')} (padrão quem-conduz)
   --parte    em modelar-parte, a ficha de outra parte da mesma receita (corpo); sem isto, a primeira que falta. Em criticar,
              enquanto a receita de hoje não tem rodada, traz a ficha de modelar a parte
@@ -760,12 +773,12 @@ fato que falta. Só lê os fatos gravados na pasta da peça; não mede nem grava
 /** A linha de comando: devolve `{ codigo, texto }` sem sair do processo. */
 export async function rodar(argv, { raiz = REPO } = {}) {
   try {
-    const lido = lerArgumentos(argv, { opcoes: ['papel', 'parte', 'trabalho'], bandeiras: ['json', 'nova', 'ajuda'], posicional: { nome: 'a peça', obrigatorio: false } });
+    const lido = lerArgumentos(argv, { opcoes: ['papel', 'parte', 'trabalho', 'familia'], bandeiras: ['json', 'nova', 'ajuda'], posicional: { nome: 'a peça', obrigatorio: false } });
     if (lido.bandeira('ajuda')) return { codigo: 0, texto: AJUDA };
-    if (!lido.posicional && (lido.bandeira('nova') || lido.opcao('parte') !== null)) throw new Error('--nova e --parte pedem o nome da peça.');
+    if (!lido.posicional && (lido.bandeira('nova') || lido.opcao('parte') !== null || lido.opcao('familia') !== null)) throw new Error('--nova, --familia e --parte pedem o nome da peça.');
     const trabalho = lido.opcao('trabalho');
     if (trabalho !== null && (lido.posicional || lido.opcao('papel') !== null)) throw new Error('--trabalho é para o que não é peça, e vai sem o nome de peça e sem --papel.');
-    const l = !lido.posicional ? foraDoMapa(raiz, trabalho) : await lugarDaPeca(lido.posicional, { raiz, papel: lido.opcao('papel', 'quem-conduz'), nova: lido.bandeira('nova'), parte: lido.opcao('parte') });
+    const l = !lido.posicional ? foraDoMapa(raiz, trabalho) : await lugarDaPeca(lido.posicional, { raiz, papel: lido.opcao('papel', 'quem-conduz'), nova: lido.bandeira('nova'), parte: lido.opcao('parte'), familia: lido.opcao('familia') });
     return { codigo: 0, texto: lido.bandeira('json') ? JSON.stringify(l, null, 2) : emTexto(l) };
   } catch (erro) { return { codigo: 2, texto: `lugar: ${erro.message}` }; }
 }

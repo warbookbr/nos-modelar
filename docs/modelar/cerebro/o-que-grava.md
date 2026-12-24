@@ -9,7 +9,7 @@ A recusa e o aviso dizem o lugar da peça, o fato que falta e o comando que traz
 | Comando | Opções | Onde serve | Fora dali | Por quê |
 | --- | --- | --- | --- | --- |
 | `npm run receita:esqueleto` | `--escala`, `--partes`, `--pecas` | `alinhar`, em peça que não existe | recusa | sobrescreveria a receita e o alinhamento |
-| `npm run alinhamento --aceite` | `--delegacao` | `alinhar`, com tudo escrito | recusa | a pessoa só aceita o que está escrito, e uma vez |
+| `npm run alinhamento --aceite` | `--delegacao` | `alinhar`, com tudo escrito | recusa | a pessoa só aceita o que está escrito, e uma vez; na peça de gerador, o aceite é o da forma |
 | `npm run escolha --opcao` | `--por` | `escolher-forma` | recusa | não há esboço em aberto que receba a escolha |
 | `npm run contorno --registrar` | `--regioes`, `--por`, `--aceite-humano` | `referencia` | recusa | o contorno julgado depois do aceite mudaria o alvo da peça |
 | `npm run contorno:prancha --registrar` | `--por`, `--aceite-humano` | `referencia` | recusa | o mesmo, para a prancha |
@@ -36,7 +36,7 @@ Leem, medem, desenham fora do repositório gravam o que não é de peça nenhuma
 
 | Comando | Opções |
 | --- | --- |
-| `npm run lugar` | `--nova`, `--papel`, `--parte`, `--trabalho`, `--json` |
+| `npm run lugar` | `--nova`, `--familia`, `--papel`, `--parte`, `--trabalho`, `--json` |
 | `npm run abrir` | |
 | `npm run bancada` | `--analise`, `--vistas`, `--corte`, `--cores` |
 | `npm run capacidade` | `--objeto` |
@@ -47,7 +47,7 @@ Leem, medem, desenham fora do repositório gravam o que não é de peça nenhuma
 | `npm run dossie` | |
 | `npm run esboco:nucleo` | `--so-montar`, `--vista`, `--referencia`, `--saida` |
 | `npm run etapas` | `--olhar`, `--curso`, `--foco`, `--vistas` |
-| `npm run familia` | |
+| `npm run familia` | `--perfil` |
 | `npm run guarda:acervo` | |
 | `npm run ondulacao` | |
 | `npm run receita:mapa` | |

@@ -53,7 +53,7 @@ const receita = {
     referencias: ['referencias/alvo.md'],
     escala: { medida: 'largura total', milimetros: 480 },
     familiaProcedural: 'aparelho-de-caixa',
-    partes: Object.keys(MATERIAL_DA_PARTE).map((nome) => ({ nome, forma: `${nome}, como a família faz`, tecnica: 'família aparelho-de-caixa, perfil forninho-eletrico' })),
+    partes: Object.keys(MATERIAL_DA_PARTE).map((nome) => ({ nome, forma: `${nome}, como a família faz`, tecnica: 'família aparelho-de-caixa, perfil forninho-eletrico', tecnicas: ['familia'] })),
     criteriosDeReprovacao: ['a caixa não mede 480 por 290 mm de frente', 'o painel não fica à direita da porta com dois botões giratórios'],
   },
   /* Sem `contatos`: a família funde as partes, e a medida não decide os pares. */

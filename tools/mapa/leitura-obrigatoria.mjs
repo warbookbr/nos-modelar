@@ -25,13 +25,14 @@ export const PASTA = 'docs/modelar/cerebro';
 
 /** O teto de cada arquivo, em bytes. */
 export const TETOS = Object.freeze({
-  'README.md': 16_500,
+  'README.md': 17_700,
   'alinhar-quando-serve.md': 2000,
   'encaixe-entre-pecas.md': 6400,
   'exemplo-de-alinhamento.md': 3600,
   'o-que-grava.md': 7000,
   'etapas/absorver-ajuste.md': 3900,
   'etapas/alinhar-aceite.md': 2200,
+  'etapas/alinhar-gerador.md': 2600,
   'etapas/alinhar.md': 10_500,
   'etapas/criticar.md': 5400,
   'etapas/decidir.md': 4100,

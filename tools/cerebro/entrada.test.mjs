@@ -89,7 +89,7 @@ describe('os trabalhos que não são peça', () => {
 
 describe('a ferramenta do MCP', () => {
   it('devolve o texto da linha de comando, com a recusa no mesmo texto', async () => {
-    for (const [entrada, argv] of [[{}, []], [{ trabalho: 'defeito' }, ['--trabalho=defeito']], [{ peca: 'objeto-novo', nova: true }, ['objeto-novo', '--nova']], [{ peca: 'nome-que-falta' }, ['nome-que-falta']]]) {
+    for (const [entrada, argv] of [[{}, []], [{ trabalho: 'defeito' }, ['--trabalho=defeito']], [{ peca: 'objeto-novo', nova: true }, ['objeto-novo', '--nova']], [{ peca: 'objeto-novo', nova: true, familia: 'mola' }, ['objeto-novo', '--nova', '--familia=mola']], [{ peca: 'nome-que-falta' }, ['nome-que-falta']]]) {
       const pedido = lugarEntrada.parse(entrada);
       const cli = await rodar(argv);
       const mcp = await lugarPorMcp(pedido);

@@ -9,14 +9,15 @@ import { PAPEIS, rodar, TRABALHOS } from '../../cerebro/lugar.mjs';
 export const lugarEntrada = z.object({
   peca: z.string().min(1).optional(),
   nova: z.boolean().optional(),
+  familia: z.string().min(1).optional(),
   papel: z.enum(PAPEIS).optional(),
   parte: z.string().min(1).optional(),
   trabalho: z.enum(TRABALHOS).optional(),
 }).strict();
 
-const argumentos = ({ peca, nova, papel, parte, trabalho }) => [
+const argumentos = ({ peca, nova, familia, papel, parte, trabalho }) => [
   ...(peca === undefined ? [] : [peca]), ...(nova ? ['--nova'] : []),
-  ...Object.entries({ papel, parte, trabalho }).filter(([, v]) => v !== undefined).map(([nome, v]) => `--${nome}=${v}`),
+  ...Object.entries({ familia, papel, parte, trabalho }).filter(([, v]) => v !== undefined).map(([nome, v]) => `--${nome}=${v}`),
 ];
 
 export async function lugarPorMcp(entrada = {}, opcoes = {}) {
@@ -33,7 +34,7 @@ export function criarFerramentasLugar() {
       descricao:
         'Por onde começar qualquer trabalho no Modelar. Com `peca`, diz em que etapa do mapa a peça está, a parte em foco e o fato que '
         + 'falta, e traz a ficha da etapa: o que fazer, com que comandos, o que se pode gravar e quando se sai dela. `nova` é para o nome '
-        + 'que ainda não tem pasta; `papel` e `parte` pedem a ficha de quem vai fazer e de outra parte. Sem peça, traz os planos ativos e '
+        + 'que ainda não tem pasta, e `familia`, junto dela, o gerador que faz a peça; `papel` e `parte` pedem a ficha de quem vai fazer e de outra parte. Sem peça, traz os planos ativos e '
         + 'as tarefas abertas, e `trabalho` dá a ficha do que não é peça: plano, defeito, documentar ou pesquisar.',
       inputSchema: lugarEntrada,
       outputSchema: z.object({

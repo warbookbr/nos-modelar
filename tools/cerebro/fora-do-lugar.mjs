@@ -33,7 +33,8 @@ export async function lugarPara(ref, { jaTem = temRodada(ref) } = {}) {
   const { fatos, daRegra } = await lerComOLugar(peca, REPO);
   const u = fatos.unidades.find((x) => x.ref === ref);
   const dela = u ? lugarDaUnidade(fatos, u) : null;
-  const antesDoMapa = jaTem && !fatos.alinhamento?.aceite;
+  /* a de gerador segue o mapa sem esse aceite, e por isso não é de antes dele */
+  const antesDoMapa = jaTem && !fatos.alinhamento?.aceite && !fatos.gerador;
   /* a peça que já passou pelas regras dela não está no lugar da vizinha que o objeto ainda espera */
   const passou = u && !dela && daRegra.regra <= 10;
   return {
