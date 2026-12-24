@@ -1,6 +1,6 @@
 # Tentativas: a picape low poly
 
-Plano: [o gerador de carro low poly faz picape](../../planos/2026-12-24-picape-no-gerador-de-carro.md).
+Plano: [o gerador de carro low poly faz picape](../../decisoes/PLANOS-ENCERRADOS.md).
 
 ## Os desenhos de lado
 
