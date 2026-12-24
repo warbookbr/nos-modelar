@@ -12,7 +12,7 @@
 
 ## Problema observado
 
-Duas coisas do jogo dependeram de conferência à mão. A âncora com giro, que era a terceira, saiu em 2026-12-24 para o [plano do encaixe com giro](../2026-12-24-encaixe-com-giro-e-conferencias-de-cena.md). Os níveis 1, 2 e 3 de cada peça precisam da mesma pegada, origem, frente e âncoras para o jogo trocar um pelo outro, e só se notou quando algo quebrava. A exportação usava limites próprios por peça, mais folgados que os do guia: o gate do jogo barrou sete peças, e um nome de marca passou num material sem ninguém acusar.
+Duas coisas do jogo dependeram de conferência à mão. A âncora com giro, que era a terceira, saiu em 2026-12-24 para o [plano do encaixe com giro](../../decisoes/PLANOS-ENCERRADOS.md). Os níveis 1, 2 e 3 de cada peça precisam da mesma pegada, origem, frente e âncoras para o jogo trocar um pelo outro, e só se notou quando algo quebrava. A exportação usava limites próprios por peça, mais folgados que os do guia: o gate do jogo barrou sete peças, e um nome de marca passou num material sem ninguém acusar.
 
 ## Resultado
 

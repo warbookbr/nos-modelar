@@ -1,6 +1,6 @@
 # Conferências de cena — o formato e as medidas
 
-Provas do plano [encaixe com giro e conferências de cena](../../planos/2026-12-24-encaixe-com-giro-e-conferencias-de-cena.md).
+Provas do plano [encaixe com giro e conferências de cena](../../decisoes/PLANOS-ENCERRADOS.md).
 
 ## O comando
 
