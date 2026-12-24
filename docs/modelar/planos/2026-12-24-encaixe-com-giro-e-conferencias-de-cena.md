@@ -60,6 +60,10 @@ O exportador grava o giro da âncora e oferece a normal suave com quebras, e um 
 
 Parar se alguma conferência precisar saber o que é a peça para funcionar, ou se a mudança do exportador alterar a saída de quem não pediu nada novo.
 
+## Andamento
+
+As fatias 1, 2 e 3 foram feitas em 2026-12-24, com as medidas em [conferências de cena, o formato e as medidas](../banco-de-provas/conferencias-de-cena-2026-12-24/README.md). O exportador grava o giro da âncora e aceita `--sem-normais=quebras`, com onze arquivos de antes e depois iguais byte a byte. O comando `npm run conferir:cena` roda as cinco conferências, e a cena do ramo dá o mesmo resultado que o script dela no caso certo e nos defeitos plantados. As diferenças que o sorteio de posições achou vêm do giro, que aqui mede a caixa girada, e da ordem na tela, que aqui sai do plano que separa as caixas; as duas estão explicadas no registro. Falta o fechamento, com a citação do comando numa ficha ou guia, que o registro de ferramentas cobra quando o plano deixar de estar ativo.
+
 ## Fechamento
 
 A preencher.

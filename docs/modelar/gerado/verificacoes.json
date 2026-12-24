@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 875,
+  "verificacoes": 877,
   "gates": 46,
-  "testes": 829,
-  "completas": 98,
+  "testes": 831,
+  "completas": 100,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -3657,6 +3657,23 @@
     "gerada": true,
     "camada": "rapido",
     "origem": "d3036f73a 2026-10-11"
+   }
+  },
+  {
+   "id": "src/autoria/conferencias-de-cena/conferencias-de-cena.test",
+   "caminho": "src/autoria/conferencias-de-cena/conferencias-de-cena.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "peça que cobre outra na tela, pisos no mesmo plano, peça na faixa livre, apoio que não acontece e peça dentro de outra, aprovados sem aviso",
+    "escopo": [
+     "src/autoria/conferencias-de-cena/"
+    ],
+    "camada": "rapido",
+    "teto": "6",
+    "origem": "cinco defeitos que a pessoa viu na imagem de uma cena montada e nenhuma medida de peça acusava, plano do encaixe com giro e das conferências de cena, 2026-12-24",
+    "prova": "src/autoria/conferencias-de-cena/conferencias-de-cena.test.mjs, caso \"o defeito plantado é acusado só pela conferência dele, com peça e medida\""
    }
   },
   {
@@ -8210,6 +8227,24 @@
     "gerada": true,
     "camada": "rapido",
     "origem": "b1f22c610 2026-10-28"
+   }
+  },
+  {
+   "id": "tools/modelar/conferir-cena.test",
+   "caminho": "tools/modelar/conferir-cena.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "comando que aprova a cena com defeito, que lê a caixa errada do GLB ou que confunde declaração ilegível com cena aprovada",
+    "escopo": [
+     "tools/modelar/conferir-cena.mjs",
+     "docs/modelar/banco-de-provas/conferencias-de-cena-2026-12-24/exemplo.json"
+    ],
+    "camada": "rapido",
+    "teto": "6",
+    "origem": "plano do encaixe com giro e das conferências de cena, 2026-12-24",
+    "prova": "tools/modelar/conferir-cena.test.mjs, caso \"a peça por GLB entra na faixa livre e o comando sai com 1, com a regra, a peça e a medida\""
    }
   },
   {

@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2985 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2993 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -419,6 +419,10 @@
 ## docs/modelar/banco-de-provas/componentes-eletronicos-2026-11-16/
 
 - `README.md` — Componentes eletrônicos (2026-11-16): provas do gate de saída e limitações conhecidas
+
+## docs/modelar/banco-de-provas/conferencias-de-cena-2026-12-24/
+
+- `README.md` — Conferências de cena — o formato e as medidas
 
 ## docs/modelar/banco-de-provas/conformacao-e-sobreposicao-3d-2026-11-20/
 
@@ -3597,6 +3601,14 @@
 - `visoes-da-captura.js` — visoes-da-captura.js — os ids das visões de inspeção da bancada e os controles que a captura por comando regula em cada uma. Mora fora de src/bancada/ porque…
 - `vistas-da-bancada.js` — vistas-da-bancada.js — as direções das vistas nomeadas da bancada, em dado puro, para quem roda sem navegador (o esboço 2.0) e para a própria bancada, que as…
 
+## src/autoria/conferencias-de-cena/
+
+- `caixa-do-gltf.js` — caixa-do-gltf.js — a caixa envolvente de um glTF já aberto (`{ json, bin }`, o que `lerGlb` do exportador devolve), lida dos vértices, com a transformação de…
+- `conferencias-de-cena.test.mjs` — As cinco conferências de cena: a cena certa passa nas cinco, e cada defeito plantado é acusado só pela conferência dele, com a peça e a medida. --- defeito: …
+- `conferir-cena.js` — conferir-cena.js — as cinco conferências de uma cena de peças postas: funções puras que recebem a cena lida por `lerCena` e devolvem os achados, cada um com …
+- `geometria.js` — geometria.js — a caixa de uma peça posta na cena, com giro qualquer em y, e as medidas entre duas delas. Núcleo puro: sem disco, sem relógio, sem acaso, e se…
+- `ler-cena.js` — ler-cena.js — lê e confere a cena declarada em JSON, e devolve as peças já postas no mundo e as regras com os nomes resolvidos.
+
 ## src/bancada/
 
 - `acervo-receitas.js` — acervo-receitas.js — lista as receitas do acervo para a bancada abrir.
@@ -4868,6 +4880,8 @@
 - `comparar-silhueta.mjs` — comparar-silhueta.mjs — compara a silhueta de uma receita do acervo com a de um modelo de referência medido por `modelo-de-referencia.mjs`.
 - `comparar-silhueta.test.mjs` — Cabine mais estreita que a da fonte (600 contra 900 de meia largura): o perfil lateral e a planta do corpo não mudam, só a seção da estufa.
 - `composicao-na-varredura.test.mjs` — A varredura de parâmetros e o `descrever` enxergam o registro de composições. (O Envelope do Condutor do esboço antigo também o recebia, e o teste dele saiu …
+- `conferir-cena.mjs` — conferir-cena.mjs — lê uma cena declarada em JSON (peças postas, câmera, faixas livres, apoios) e acusa a sobreposição na tela, os pisos no mesmo plano, a pe…
+- `conferir-cena.test.mjs` — O comando que confere a cena declarada: lê a caixa de cada GLB a partir da pasta da cena, diz a peça, a regra e a medida, e sai com o código certo. --- defei…
 - `conferir-contra-referencia.mjs` — conferir-contra-referencia.mjs — desvio em MILÍMETRO entre a silhueta lateral de partes de uma peça e a borda correspondente de uma foto de referência.
 - `conferir-contra-referencia.test.mjs` — A REFERÊNCIA É A SILHUETA DA PRÓPRIA PEÇA DE PROVA, desenhada a partir da malha dela e guardada ao lado da receita. Uma foto de conteúdo faria este teste dep…
 - `conferir-juntas.mjs` — conferir-juntas.mjs — ferramenta de medição e diagnóstico de interfaces de contato entre componentes de uma peça procedural.
