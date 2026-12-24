@@ -12,7 +12,7 @@ Sobre a simples: "boa, agora só a A que a coluna traseira agora não ta boa, aq
 
 A pessoa perguntou: "essas rodas é só uma face frontal? Isola as rodas para ver como tão atualmente" (por: brigsd, 2026-12-24). [Isoladas](rodas-de-hoje.png), são cilindros fechados, com o lado de fora plano e a calota quase no plano do pneu. Foi proposta a ela uma roda com profundidade, em conserto à parte.
 
-As [opções de roda](roda-opcoes.png): a de hoje, a calota afundada uns 34 mm com a quina de fora do pneu chanfrada, e a mesma com um miolo no centro. Falta a escolha da pessoa.
+As [opções de roda](roda-opcoes.png): a de hoje, a calota afundada uns 34 mm com a quina de fora do pneu chanfrada, e a mesma com um miolo no centro. A pessoa escolheu a terceira.
 
 ## As medidas dos desenhos
 
@@ -64,4 +64,8 @@ Os comprimentos dos desenhos B e C foram comprimidos na mesma proporção da sim
 
 Com o sulco, a estendida tem 1.748 triângulos e a dupla, 1.892. Com a linha das portas, que não é o padrão, vão a 1.940 e 2.184. Os oito perfis de antes e a receita do carro de base têm a mesma malha.
 
-As vistas: a estendida [de lado](estendida-lateral.png) e [de trás](estendida-tras.png), e a dupla [de lado](dupla-lateral.png) e [de trás](dupla-tras.png). Falta a pessoa aprovar a forma das duas.
+As vistas: a estendida [de lado](estendida-lateral.png) e [de trás](estendida-tras.png), e a dupla [de lado](dupla-lateral.png) e [de trás](dupla-tras.png).
+
+## O aceite
+
+Diante das três picapes com o piso escuro, dos sete carros antes e depois da roda e do limite de 2.000 triângulos no carro de base, a pessoa respondeu: "sim, aceito as três picapes, a roda nova e o limite" (por: brigsd, 2026-12-24).
