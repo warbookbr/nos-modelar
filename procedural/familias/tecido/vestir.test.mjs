@@ -8,37 +8,20 @@
  * origem: fatia 2 do plano de tecido, 2026-12-24
  * prova: procedural/familias/tecido/vestir.test.mjs
  * --- */
-import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { distanciaAoApoio, facesQueSeAtravessam, panoQueCai, prepararApoio } from './queda.js';
-import { NIVEIS, vestir } from './vestir.js';
+import { conferirForma } from './conferir-forma.js';
+import { vestir } from './vestir.js';
 
 const pronto = (nome) => JSON.parse(readFileSync(new URL(`../../../tools/fixtures/tecido/${nome}.json`, import.meta.url), 'utf8'));
 const mesa = pronto('mesa');
-
-/* cada aresta orientada tem a oposta: a malha é fechada e as faces olham para o mesmo lado */
-function fechada({ faces }) {
-  const arestas = new Map(); for (const f of faces) for (let i = 0; i < 3; i += 1) { const k = `${f[i]},${f[(i + 1) % 3]}`; arestas.set(k, (arestas.get(k) ?? 0) + 1); }
-  return [...arestas].every(([k, n]) => n === 1 && arestas.get(k.split(',').reverse().join(',')) === 1);
-}
-const volume = ({ vertices: V, faces }) => faces.reduce((s, [a, b, c]) => s + (V[a][0] * (V[b][1] * V[c][2] - V[b][2] * V[c][1]) - V[a][1] * (V[b][0] * V[c][2] - V[b][2] * V[c][0]) + V[a][2] * (V[b][0] * V[c][1] - V[b][1] * V[c][0])) / 6, 0);
+conferirForma('mesa', '128ca199de4fd4e9b755b373b97761595eacf798255851403eb1effc4bdbd381');
+conferirForma('banco');
 
 describe('vestir', () => {
-  for (const nome of ['mesa', 'banco', 'lencol-na-dobra', 'cobertor-do-leito']) it(`${nome}: fechado, para fora, sem cruzar e fora do móvel`, () => {
-    const pedido = pronto(nome); const r = vestir(pedido);
-    expect(fechada(r)).toBe(true); expect(volume(r)).toBeGreaterThan(0); expect(facesQueSeAtravessam(r)).toEqual([]);
-    expect(r.faces.length).toBeLessThanOrEqual(pedido.triangulos ?? NIVEIS.medio.triangulos); expect(r.medidas.dentroMm).toBeLessThanOrEqual(1);
-    if (pedido.movel.parede) expect(Math.max(...r.vertices.map((v) => Math.abs(v[0])))).toBeLessThanOrEqual(pedido.movel.parede + 0.5);
-  });
-
   it('a mesma entrada dá os mesmos bits, e o pano pende abaixo do tampo', () => {
     const [a, b] = [vestir(mesa), vestir(mesa)]; expect(JSON.stringify(a)).toBe(JSON.stringify(b)); expect(Math.min(...a.vertices.map((v) => v[1]))).toBeLessThan(600);
-  });
-
-  /* a impressão foi tirada no Windows e o CI a confere no Linux; muda só quando a queda muda de propósito */
-  for (const [nome, impressao] of [['mesa', '128ca199de4fd4e9b755b373b97761595eacf798255851403eb1effc4bdbd381'], ['cobertor-do-leito', '45629cd903c013ea88f8ef72a65e9d8216ccada33d7bf8730b57a37e8506a739']]) it(`${nome}: os mesmos bits em qualquer máquina`, () => {
-    const { vertices, faces } = vestir(pronto(nome)); expect(createHash('sha256').update(JSON.stringify({ vertices, faces })).digest('hex')).toBe(impressao);
   });
 
   it('o nível muda a quantidade de triângulos, e o número pedido manda no nível', () => {

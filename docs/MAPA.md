@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2986 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2988 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -1699,7 +1699,9 @@
 
 ## procedural/familias/tecido/
 
+- `conferir-forma.js` — conferir-forma.js — a conferência de um pano pronto, usada pelos testes da família: malha fechada, para fora, sem cruzar, fora do móvel, dentro do teto e, qu…
 - `queda.js` — queda.js — o pano que cai sobre um apoio, em milímetro: a grade alinhada às quinas do apoio, a queda por restrições de posição e a malha fechada com espessura.
+- `vestir-na-cama.test.mjs` — O pano sobre a cama, as duas quedas mais demoradas, conferido por fora. --- defeito: pano que entra no móvel ou cruza com ele mesmo sem recusa, malha aberta,…
 - `vestir.js` — vestir.js — o jeito simples de pôr um pano sobre um móvel, em milímetro: diz-se o móvel, quanto o pano passa de cada lado e o nível de realismo, e sai a malh…
 - `vestir.test.mjs` — O pano que cai: as formas certas passam nos limites medidos por fora, e cada limite recusa a forma errada dele. --- defeito: pano que entra no móvel ou cruza…
 

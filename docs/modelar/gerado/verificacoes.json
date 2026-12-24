@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 874,
+  "verificacoes": 875,
   "gates": 46,
-  "testes": 828,
-  "completas": 97,
+  "testes": 829,
+  "completas": 98,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -1263,6 +1263,24 @@
     "camada": "lento",
     "segundos": 35.7,
     "origem": "62b4e19ab 2026-10-12"
+   }
+  },
+  {
+   "id": "procedural/familias/tecido/vestir-na-cama.test",
+   "caminho": "procedural/familias/tecido/vestir-na-cama.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "pano que entra no móvel ou cruza com ele mesmo sem recusa, malha aberta, resultado que muda ao repetir, teto de triângulos",
+    "escopo": [
+     "procedural/familias/tecido/queda.js",
+     "procedural/familias/tecido/vestir.js"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "fatia 2 do plano de tecido, 2026-12-24",
+    "prova": "procedural/familias/tecido/vestir-na-cama.test.mjs"
    }
   },
   {
