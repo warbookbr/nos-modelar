@@ -23,3 +23,5 @@ Plano: [a ponta do para-choque longe do arco](../../planos/2026-12-24-para-choqu
 Em seis dos 292 extremos a ponta de trás é menor que a volta da lanterna, os mesmos seis de antes, agora por uma diferença maior: `compacto` com `folgaDoArco` 0,25 (23 mm, era 1), `base` com `balancoDianteiro` 0,26 (26, era 1), `grande` com `entreEixos` 0,72 (33, era 6), `baixo` com `entreEixos` 0,72 (39, era 16), `alto` com `balancoDianteiro` 0,26 (60, era 26) e `hatch` com `comprimento` 2.720 (72, era 48).
 
 Antes e depois, na mesma escala: [o hatch de 3.600 mm](prova-antes-e-depois.png), [o perfil `hatch`](hatch-antes-e-depois.png) e [o perfil `compacto`](compacto-antes-e-depois.png).
+
+A vista [de perto](de-perto.png) dos dois perfis aprovados que mudaram foi levada à pessoa em 2026-12-24.
