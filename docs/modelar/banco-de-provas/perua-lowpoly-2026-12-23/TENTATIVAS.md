@@ -34,3 +34,7 @@ Sobre a vista lateral da perua de ensaio de 4.900 mm, a pessoa marcou uma faixa 
 ## A prova da skill
 
 Dois agentes novos, com o contexto da sessão à vista, e por isso sem prova cega. O primeiro fez 4.900 por 1.820 por 1.440 mm com medida exata, 1.436 triângulos e malha fechada, e achou o buraco do gerador: o vidro de trás ia a 49 graus sem recusa. Entraram a recusa acima de 42 graus e o teto até 0,5. O segundo, já com elas, fez 5.050 por 1.840 por 1.430 mm: medida exata, 1.454 triângulos, malha fechada, duas recusas do gerador, com o valor que serve na mensagem, e um ajuste de olho no teto (0,471 para 0,484), que a skill passou a dizer.
+
+## A perua do gerador passa a ser a de 4.770 mm
+
+Entre as duas com o corte, a pessoa escolheu a 4 do [desenho](esbocos-corte-no-meio.png): "a 4 sim, aprovada" (por: brigsd, 2026-12-24). É a perua de 4.900 por 1.820 por 1.440 mm com 130 mm a menos na porta da frente: a frente, o para-brisa, a janela de trás, a coluna e a traseira ficam como estavam, e tudo o que vem atrás do corte anda 130 mm. Ela substitui o perfil de 4.200 mm.
