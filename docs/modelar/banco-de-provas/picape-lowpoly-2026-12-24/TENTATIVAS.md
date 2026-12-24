@@ -6,8 +6,14 @@ Plano: [o gerador de carro low poly faz picape](../../planos/2026-12-24-picape-n
 
 Três cabines sobre a mesma frente, de 4.900 por 1.800 por 1.600 mm: simples, estendida e dupla. A pessoa respondeu: "os tres ficaram interessante, só a inclinação da coluna frontal que não ta acompanhando a linha da porta" (por: brigsd, 2026-12-24). A coluna, a linha da porta e a borda do vidro passaram à [mesma inclinação](esbocos-lateral.png).
 
-Sobre a simples: "boa, agora só a A que a coluna traseira agora não ta boa, aque fica ao lado direito da porta, ela precisa ser reta nesse caso aonde ela só tem a porta" (por: brigsd, 2026-12-24). A coluna de trás da A passou a vertical, com largura constante, e a caçamba foi [desenhada de trás](esboco-a-cacamba.png): aberta, com piso, um volume sobre cada roda, tampa fixa e vidro na parede da cabine. Falta a resposta da pessoa a esse desenho e a fazer as três cabines, a A primeiro.
+Sobre a simples: "boa, agora só a A que a coluna traseira agora não ta boa, aque fica ao lado direito da porta, ela precisa ser reta nesse caso aonde ela só tem a porta" (por: brigsd, 2026-12-24). A coluna de trás da A passou a vertical, com largura constante, e a caçamba foi [desenhada de trás](esboco-a-cacamba.png): aberta, com piso, um volume sobre cada roda, tampa fixa e vidro na parede da cabine. Perguntada se aprovava a roda nova em desenho e, depois dela, a construção da A, seguida da B e da C, respondeu: "sim, desenha a roda nova e depois constrói a picape" (por: brigsd, 2026-12-24).
 
 ## As rodas
 
 A pessoa perguntou: "essas rodas é só uma face frontal? Isola as rodas para ver como tão atualmente" (por: brigsd, 2026-12-24). [Isoladas](rodas-de-hoje.png), são cilindros fechados, com o lado de fora plano e a calota quase no plano do pneu. Foi proposta a ela uma roda com profundidade, em conserto à parte.
+
+As [opções de roda](roda-opcoes.png): a de hoje, a calota afundada uns 34 mm com a quina de fora do pneu chanfrada, e a mesma com um miolo no centro. Falta a escolha da pessoa.
+
+## As medidas dos desenhos
+
+Em mm, z contado da ponta da frente da lataria, sem o para-choque, e altura do chão. Comuns às três: lataria de 4.900 no desenho, entre-eixos 2.960, eixo dianteiro em 860, pneu de 680, cintura 1.010, base do para-brisa em 1.420, começo do teto em 2.060, porta da frente a partir de 1.590, borda da caçamba na cintura. Cabine: A com a porta até 2.640 e a parede de trás vertical em 2.750; B com a porta até 2.640, a janela de trás de 2.690 a 2.985 no alto e 3.055 embaixo, e a parede de 3.030 no alto a 3.160 na cintura; C com as portas divididas em 2.560 e a parede de 3.330 no alto a 3.470. A caçamba começa 40 mm atrás da parede. Por dentro dela: piso a 600, parede de 70, volume da roda a 770 de altura com 230 de largura. As medidas pedidas ao gerador são as da caixa inteira, para-choques inclusos, como nos outros carros.
