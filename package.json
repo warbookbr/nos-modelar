@@ -79,6 +79,7 @@
     "forma:esboco": "node tools/modelar/forma-do-esboco.mjs",
     "parametros": "node tools/modelar/parametros-peca.mjs",
     "varrer": "node tools/modelar/varrer-peca.mjs",
+    "conferir:cena": "node tools/modelar/conferir-cena.mjs",
     "conferir:juntas": "node tools/modelar/conferir-juntas.mjs",
     "descrever:montagem": "node tools/modelar/descrever-montagem.mjs",
     "descrever:montagem:persistida": "node tools/modelar/descrever-montagem-persistida.mjs",
