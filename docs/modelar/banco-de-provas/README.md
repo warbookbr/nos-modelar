@@ -106,6 +106,7 @@ Evidência não governa trabalho novo. Cada linha do índice é o documento de e
   - [Tentativas das peças do jogo](pecas-do-jogo-2026-12-10/fatia3/TENTATIVAS.md) — `pecas-do-jogo-2026-12-10/fatia3`
 - [Perna estreita: as provas](perna-estreita-2026-11-27/README.md) — `perna-estreita-2026-11-27`
 - [Tentativas: a perua no gerador de carro low poly](perua-lowpoly-2026-12-23/TENTATIVAS.md) — `perua-lowpoly-2026-12-23`
+- [Tentativas: a picape low poly](picape-lowpoly-2026-12-24/TENTATIVAS.md) — `picape-lowpoly-2026-12-24`
 - [Ponte com a mecatrônica: a ficha do braço e o pedido de prova](ponte-mecatronica-2026-11-23/README.md) — `ponte-mecatronica-2026-11-23`
 - [Linha de base da porta de entrada dos agentes, 2026-11-05](porta-de-entrada-2026-11-05/README.md) — `porta-de-entrada-2026-11-05`
 - [Banco de provas — ferramentas de prancha para IA (2026-11-20)](prancha-apoio-ia-2026-11-20/README.md) — `prancha-apoio-ia-2026-11-20`

@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2977 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2979 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -731,6 +731,10 @@
 
 - `TENTATIVAS.md` — Tentativas: a perua no gerador de carro low poly
 
+## docs/modelar/banco-de-provas/picape-lowpoly-2026-12-24/
+
+- `TENTATIVAS.md` — Tentativas: a picape low poly
+
 ## docs/modelar/banco-de-provas/ponte-mecatronica-2026-11-23/
 
 - `README.md` — Ponte com a mecatrônica: a ficha do braço e o pedido de prova
@@ -1067,6 +1071,7 @@
 ## docs/modelar/planos/
 
 - `2026-12-21-exportar-receita-para-o-nos.md` — Exportar a receita para o nos, com a lista de pendências para a IA
+- `2026-12-24-picape-no-gerador-de-carro.md` — O gerador de carro low poly faz picape
 - `BACKLOG.md` — Backlog aberto
 - `MODELO.md` — [ID] — resultado curto
 - `README.md` — Planos do Modelar
