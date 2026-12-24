@@ -35,6 +35,20 @@ Quem escreveu a ficha a leu como crítico e a percorreu com um hatch de 3,85 m s
 | com rodada gravada e sem o aceite do alinhamento, o registro só avisaria fora do lugar, como na peça de antes do mapa | recusa, com teste noutra cópia |
 | o passo 6 dizia uma passagem pelo crítico, e as regras 8 a 10 pediam outra a cada defeito | a rodada com a medida aprovada e já julgada vai a `decidir` com a nota e os defeitos; a correção posterior pede só a medida, e a resposta diz de que rodada é a imagem julgada |
 
+Os dois agentes da fatia 3 leram as fichas sem conhecer a conversa e acharam o que segue.
+
+| Achado | O que se fez |
+| --- | --- |
+| a ficha geral deixava entender que uma picape no estilo dos outros carros se modela à mão; só a skill do carro mandava parar | as duas fichas e a recusa de `--familia` mandam parar, dizer o que falta e recomendar um plano; o objeto sem parentesco com gerador segue a geral |
+| a indicação do gerador vinha no meio de "Como fazer" | virou seção própria, antes dela |
+| "a parte feita à mão tira a peça deste caminho" se lia como licença para fazê-la | a frase saiu, e o passo 1 da curta diz para não completar à mão |
+| a parada sem a pessoa não dizia o que devolver | nada se cria, e o relato leva o pedido, o que falta e a recomendação |
+| a ficha de `criticar` mandava julgar a rodada seguinte inteira, contra a passagem única | a peça de gerador tem ficha própria em `criticar` e em `decidir` |
+| a ficha de `criticar` proibia mexer na receita e mandava corrigir o `PLANO` | o texto errado do `PLANO` se corrige; o `PLANO` não muda para caber no resultado |
+| a skill do carro mandava pôr o texto do pedido na chamada do crítico, e a ficha mandava só a mensagem dela | a skill aponta para a ficha |
+| a ficha pedia uma segunda técnica depois de `familia`, e o exemplo traz uma só | a parte que a família faz inteira leva só `familia` |
+| nenhuma ficha de peça dizia `npm run mapa` antes do commit | as de `alinhar`, `modelar-parte` de quem conduz e `fechada` dizem |
+
 Ficam em aberto, sem mudança:
 
 - Nada confere que a pessoa viu a imagem: o registro guarda as palavras dela, como em toda peça.

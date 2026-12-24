@@ -18,7 +18,7 @@ Você conduz e não julga a forma. Aqui a receita de hoje passa pela medida, o c
    - A pessoa já tinha deixado a peça sem rodada, e a receita mudou: pergunte se segue assim, e grave com `--sem-rodada`.
    - Passou: gere o pacote.
 2. Se a pessoa já aceitou uma diferença da referência, escreva-a antes na receita, no bloco abaixo. Gere o pacote e resolva os avisos dele antes de despachar. Ele mede de novo, recusa a receita reprovada e diz onde gravou o `pedido.md`, que é a ficha do crítico: a forma prometida de cada parte, os critérios e as imagens. Havendo prancha, foto, chapa de superfície livre ou montagem, abra antes `pacote-e-referencia`.
-3. Despache um `critico-visual` novo com a mensagem abaixo e nada mais. Não diga o que mudou, qual foi a nota anterior, o que a pessoa pediu nem o que você acha. Se o pedido traz algo errado, corrija o `PLANO` ou a ferramenta e gere outro pacote.
+3. Despache um `critico-visual` novo com a mensagem abaixo e nada mais. Não diga o que mudou, qual foi a nota anterior, o que a pessoa pediu nem o que você acha. Se o pedido descreve errado o que foi combinado, corrija o texto do `PLANO` ou a ferramenta e gere outro pacote.
 4. Guarde a resposta dele num arquivo fora do repositório, como veio.
 5. Antes de aceitar nota 8 ou mais, abra as imagens do pacote e confira cada critério de reprovação. O defeito que você vê e o crítico não citou vai para `--atrito`, e a pessoa o recebe em `decidir`.
 6. Diga de quem é cada defeito, com a evidência, em `--atrito="<defeito>: atribuído ao <quem>, <por quê>"`: ao modelador, quando o `PLANO` dizia e a entrega não cumpre; ao plano, quando ele e a referência discordam, e então a pessoa decide qual vale; à ferramenta, quando a imagem ou a medida não deixava ver; ao crítico, quando a medida o desmente.
@@ -51,7 +51,7 @@ O caminho é o que o comando do pacote imprime na linha `PEDIDO`, inteiro.
 
 ## O que se pode gravar
 
-A rodada, pelo comando de registro, a conferência e a declaração da pessoa. Não edite o veredito, nem para encurtar: se o registro recusar um campo, peça o bloco de novo ao crítico. Não reescreva rodada gravada, não corrija a receita, em que só `CRITICA` é sua, e não mude o `PLANO` para caber no que saiu.
+A rodada, pelo comando de registro, a conferência e a declaração da pessoa. Não edite o veredito, nem para encurtar: se o registro recusar um campo, peça o bloco de novo ao crítico. Não reescreva rodada gravada, e na receita só mexa em `CRITICA` e no texto errado do `PLANO`, que não muda para caber no que saiu.
 
 ## A saída
 

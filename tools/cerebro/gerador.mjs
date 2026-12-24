@@ -19,7 +19,7 @@ const TETO_DAS_DESCRICOES = 1100;
 export async function contratoDaFamilia(id) {
   const { FAMILIAS } = await import('../../procedural/familias/index.js');
   const achada = FAMILIAS.find((f) => f.contrato.id === id);
-  if (!achada) throw new Error(`--familia recebeu '${id}'; esperado um de: ${FAMILIAS.map((f) => f.contrato.id).join(', ')}. Se nenhum faz o objeto, peça a ficha sem --familia.`);
+  if (!achada) throw new Error(`--familia recebeu '${id}'; esperado um de: ${FAMILIAS.map((f) => f.contrato.id).join(', ')}. Se o objeto é da linha de um deles e falta a forma, não a modele à mão: diga à pessoa o que falta e recomende um plano que a acrescente (npm run lugar -- --trabalho=plano). Sem parentesco com nenhum, peça a ficha sem --familia.`);
   return achada.contrato;
 }
 

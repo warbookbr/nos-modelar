@@ -1,6 +1,6 @@
 # Alinhar: o que a peça vai ser
 
-Aqui a pessoa e quem conduz combinam o objeto, e o combinado fica escrito no `PLANO` da receita e no `ALINHAMENTO.md`. O lugar entrega esses dois arquivos e o aceite da pessoa. Nenhuma geometria nasce aqui.
+Aqui a pessoa e quem conduz combinam o objeto, e o combinado fica escrito no `PLANO` da receita e no `ALINHAMENTO.md`.
 
 ## O estado do foco
 
@@ -10,27 +10,31 @@ Aqui a pessoa e quem conduz combinam o objeto, e o combinado fica escrito no `PL
 
 {{decisoes-em-vigor}}
 
+## Um gerador faz este objeto?
+
+`npm run familia -- ver` lista os geradores. Se um faz o objeto, a ficha é outra: `npm run lugar -- {{peca}} --nova --familia=<id>`. Se o pedido é da linha do que um deles faz, como outro carro no mesmo estilo, e falta a forma, não a modele à mão nem crie nada: pare, diga à pessoa o que falta e recomende um plano que a acrescente (`npm run lugar -- --trabalho=plano`). Sem parentesco com gerador, siga abaixo.
+
+Sem a pessoa por perto, ponha as escolhas dela em `## Decisões que dependem da pessoa` e devolva; na parada, devolva só o pedido, o que falta e a recomendação.
+
 ## Como fazer
 
 Escreva cada resposta no arquivo na hora em que ela é dada. Faça uma pergunta por vez e, diante de resposta vaga, ofereça duas opções concretas. Pule o que o estado acima mostra pronto. Quando a pessoa pede só para conferir uma peça já feita, não alinhe: siga `npm run abrir -- auditar-peca`, ou `auditar-montagem` quando a pasta tem `montagem.json`, sem mudar nada.
 
-Se um gerador de `npm run familia -- ver` faz o objeto, a ficha é outra: `npm run lugar -- {{peca}} --nova --familia=<id>`. Sem a pessoa por perto, ponha as escolhas dela em `## Decisões que dependem da pessoa` e devolva.
-
-1. Crie a pasta com `npm run receita:esqueleto`, se ela falta. O `PLANO` nasce vazio e é recusado até estar completo.
+1. Crie a pasta com `npm run receita:esqueleto`, se ela falta.
 2. Pergunte onde o objeto termina, como funciona e em que ordem se monta. Para cada parte, pergunte em qual anterior ela encosta, por qual superfície e com que folga. Se algo se move, siga também `npm run abrir -- mecanismo`.
-3. Com os nomes das partes escritos no `PLANO`, rode as perguntas do alinhamento. A resposta de cada uma vai para o `PLANO`.
+3. Com os nomes das partes escritos no `PLANO`, rode as perguntas do alinhamento.
 4. Se há imagem, abra-a, diga o que vê corpo por corpo e peça a correção. Todo corpo que se distingue vira parte, e o que ficar de fora fica por decisão escrita da pessoa. Confira para onde aponta cada ponta e escreva a origem no `TOPO` com a convenção que a medida usa: na vista lateral a direita da imagem é +z, na frontal é +x, na superior é +x com o alto em -z. Imagem gerada por IA dá o caráter da forma e nunca a medida. Sem imagem, escreva em `referencias/alvo.md` a descrição que a pessoa deu, com o que o objeto faz e as medidas ditas, e cite esse arquivo em `referencias`.
 5. Para cada parte, diga à pessoa o que nenhuma vista mostra e pergunte: a espessura da parede, a largura do que fica atrás de outra parte, se um vão é aberto ou fechado e como é por dentro. A resposta vai para a `forma` da parte no `PLANO`, com o número, e para a tabela de medidas. Sem resposta, a sua suposição vai para `## Decisões que dependem da pessoa`, e o modelador não escolhe sozinho.
 6. Fixe a escala: uma medida real em milímetros, da qual as outras saem. Quando duas vistas divergem em mais de 5% na mesma proporção, leve a divergência à pessoa com a sua recomendação.
 7. Pergunte o grau de realismo em duas opções: silhueta com volumes simples, ou todos os corpos com a aresta trabalhada.
-8. Combine a forma de cada parte e escolha a técnica dela pela lista abaixo. A escolha que cabe em palavras se resolve aqui. A que a pessoa só decide vendo fica em aberto: grave `referencias/<nome>.esboco.json` com `{ "emAberto": true, "plano": "<o que está em disputa>", "opcoes": [] }`, diga na `forma` da parte o que falta escolher, e siga. O aceite vale com ela em aberto, e as opções são mostradas em `escolher-forma`, depois da referência e antes de modelar.
+8. Combine a forma de cada parte e escolha a técnica dela pela lista abaixo. A que a pessoa só decide vendo fica em aberto: grave `referencias/<nome>.esboco.json` com `{ "emAberto": true, "plano": "<o que está em disputa>", "opcoes": [] }`, diga na `forma` da parte o que falta escolher, e siga. O aceite vale com ela em aberto, e as opções são mostradas em `escolher-forma`, depois da referência e antes de modelar.
 9. Liste os pares que se tocam em `contatos`, os que não podem se tocar em `separados`, e o que faria a pessoa reprovar o objeto em `criteriosDeReprovacao`, cada critério numa frase que se possa verificar olhando ou medindo.
 10. Pergunte se a pessoa quer um arquivo da peça no fim, e para qual programa. Com a resposta, escreva `destino` no `PLANO`; sem arquivo, deixe o campo fora.
 11. Confira com a guarda do acervo, leia para a pessoa o que ficou escrito e pergunte se é isso. Grave a resposta que aprova com `npm run alinhamento`; a que pede mudança corrige o `PLANO`, e você pergunta de novo.
 
 ### A técnica de cada parte
 
-O campo `tecnicas` de cada parte recebe um ou mais destes nomes, a técnica principal primeiro. O campo `tecnica`, ao lado, diz em prosa curta como ela se aplica àquela parte. Outro nome é recusado; se nenhum serve, leve a falta à pessoa.
+O campo `tecnicas` de cada parte recebe um ou mais destes nomes, a técnica principal primeiro. O campo `tecnica`, ao lado, diz em prosa curta como ela se aplica àquela parte. Se nenhum serve, leve a falta à pessoa.
 
 - `primitivas`: caixa, cilindro e caixa chanfrada, encostadas por relação.
 - `extrusao`: um perfil 2D puxado ao longo de um eixo.
@@ -38,7 +42,7 @@ O campo `tecnicas` de cada parte recebe um ou mais destes nomes, a técnica prin
 - `intersecao-pelas-vistas`: o sólido comum às silhuetas de duas ou três vistas.
 - `perfil-varrido`: seções que variam ao longo de um trilho.
 - `chapa-de-lataria`: superfície livre de carroceria ou carenagem.
-- `familia`: a peça gerada por uma família de `procedural/familias/`. Ponha depois dela a técnica usada dentro da família. `npm run familia -- ver` lista as famílias, e com o nome e o perfil diz as partes que saem: o `PLANO` leva todas.
+- `familia`: a peça gerada por uma família de `procedural/familias/`. Vai sozinha quando a família faz a parte inteira; depois dela, só a técnica do que a receita acrescenta. `npm run familia -- ver <família> --perfil=<perfil>` diz as partes que saem: o `PLANO` leva todas.
 - `acabamento`: chanfro, furo, recorte e costura arredondada entre corpos, junto de outra técnica.
 - `embutido-rente`: a peça que enche um recorte e fica com a face de fora na face de quem foi recortado, como vidro e farol.
 - `arranjo`: a mesma parte repetida em volta de um eixo ou ao longo de uma linha, como raios e parafusos.
@@ -69,7 +73,6 @@ As ferramentas leem as seções pelo título:
 
 - `## Medidas`: a linha do grau de realismo e a tabela que diz a fonte de cada medida.
 - `## Partes`: na peça única, só a frase que o esqueleto escreve.
-- `## Aceite`: quem escreve é `npm run alinhamento`.
 
 {{varias-pecas}}
 
@@ -81,7 +84,7 @@ As ferramentas leem as seções pelo título:
 - Imprimir as perguntas do alinhamento: `node tools/modelar/perguntas-do-alinhamento.mjs {{foco}}`
 - Conferir o `PLANO`: `npm run guarda:acervo -- {{peca}}`. A peça ainda sem geometria passa como esperando a etapa.
 - Gravar o aceite: `npm run alinhamento -- {{peca}} --aceite "<quem>, <AAAA-MM-DD>: <palavras>"`, ou `--delegacao` quando a pessoa deixa a escolha com você.
-- Saber onde a peça está: `npm run lugar -- {{peca}}`
+- Refazer os índices, antes do commit da peça nova: `npm run mapa`
 
 ## O que se pode gravar
 
@@ -93,11 +96,11 @@ Tudo dentro de `procedural/pecas/{{peca}}/`:
 - `referencias/`: as imagens sem marca, logotipo ou nome de fabricante. A imagem com marca e a prancha de terceiro ficam em `referencias/locais/`, que não é versionada.
 - `referencias/papeis.json`, que o esqueleto cria vazio, com toda imagem, porque o aceite é recusado sem o papel de cada uma: `{ "imagens": { "lateral": { "papel": "principal" }, "frontal": { "papel": "apoio", "motivo": "mostra a largura da alça", "mede": ["largura da alça"] } } }`. O nome é o da imagem sem a extensão, e começa por `lateral`, `frontal` ou `superior`, porque a medida tira dele a vista. A principal é a que vai virar prancha, e só há duas quando cada uma mostra partes que a outra não cota. O apoio diz em `mede` as medidas que só ele mostra, e ganha contorno por isso; sem nenhuma, leva `[]`.
 
-Não grave rodada nem julgue resultado aqui. Quem conduziu o alinhamento não aprova o que sair dele.
+Quem conduziu o alinhamento não aprova o que sair dele.
 
 ## A saída
 
-A peça sai daqui quando o `PLANO` está completo e o aceite está gravado. O comando que grava o aceite já diz o lugar seguinte.
+O `PLANO` completo e o aceite gravado. O comando do aceite já diz o lugar seguinte.
 
 ## O que existe e não veio
 
@@ -112,4 +115,4 @@ Peça pelo nome, com `npm run abrir -- <nome>`:
 - `chassi-e-lataria`: quando o objeto é um veículo dividido em chassi e chapas.
 - `pasta-e-plano`: quando as peças dividem um módulo comum ou há medidas a ligar à `TABELA`.
 - `exemplo-de-alinhamento`: quando quiser ver os arquivos preenchidos de um objeto com junta.
-- `mapa`: quando a peça parecer estar no lugar errado e for preciso ler as regras.
+- `mapa`: quando a peça parecer estar no lugar errado.
