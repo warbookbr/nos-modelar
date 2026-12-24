@@ -1,6 +1,6 @@
 # A entrada do Cérebro para peça que sai de gerador
 
-**Estado:** ativo
+**Estado:** concluído
 
 **Núcleo:** não
 
@@ -55,4 +55,8 @@ O aceite depois da imagem só vale para peça de gerador: se a mudança soltar o
 
 ## Fechamento
 
-Preencher ao concluir ou cancelar.
+Concluído em 2026-12-24. A ficha de peça de gerador sai com até 3.647 bytes nas 26 famílias, e a geral com 10.783, 243 a mais que antes. A peça de gerador gera, mede e passa uma vez pelo crítico sem aceite, e não fecha sem a pessoa aceitar a forma; a peça feita do zero continua parada em alinhar até o aceite, com teste e defeito plantado para os dois lados. As 82 peças do acervo ficaram no mesmo lugar. A pessoa aprovou a ficha: "sim, aprovo a ficha curta e pode seguir".
+
+A prova levou três agentes, e não dois: o da picape parou certo, porque o gerador não a faz, mas não percorreu a ficha geral, e a prova se repetiu com um regador. A última rodada de texto, feita sobre o que eles acharam confuso, não foi relida por agente novo.
+
+Devolução ao Cérebro: `docs/modelar/cerebro/README.md`, `docs/modelar/cerebro/etapas/alinhar-gerador.md`, `docs/modelar/cerebro/etapas/criticar-gerador.md`, `docs/modelar/cerebro/etapas/decidir-gerador.md`, `.claude/skills/modelar-carro-low-poly/SKILL.md`.
