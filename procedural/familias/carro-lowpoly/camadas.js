@@ -73,13 +73,15 @@ export const folgaDaCaixa = (A) => A.raioDoArco - A.R;
    De lado a parede do fundo olha para o mesmo lado da lataria, e sem um material próprio o arco não se lê (rodada 2, 2026-12-19):
    a família diz que faces são, e a receita escolhe o material. */
 export const FOLGA_DO_BOLSAO = 1;
-/** Os bolsões das rodas, em mm: `[{ nome, por: [x, y, z], raio }]`, o eixo da roda em x pelo ponto `por` e a distância máxima. */
-export const bolsoesDasRodas = (A) => [
+/** Os bolsões das rodas, em mm: `[{ nome, por: [x, y, z], raio }]`, o eixo da roda em x pelo ponto `por` e a distância máxima. Na picape, o
+    piso da caçamba e a parede de dentro dos volumes das rodas ficam a essa distância, por cima da caixa: com a `cacamba` do esqueleto, o
+    bolsão de trás leva `menos: { x, y }`, e a face de |x| até `x` e altura de `y` para cima não é dele. */
+export const bolsoesDasRodas = (A, cacamba = null) => [
   { nome: 'bolsaoDianteiro', por: [0, A.R, A.zD], raio: A.raioDoArco + FOLGA_DO_BOLSAO },
-  { nome: 'bolsaoTraseiro', por: [0, A.R, A.zT], raio: A.raioDoArco + FOLGA_DO_BOLSAO },
+  { nome: 'bolsaoTraseiro', por: [0, A.R, A.zT], raio: A.raioDoArco + FOLGA_DO_BOLSAO, ...(cacamba ? { menos: { x: cacamba.volume.x + FOLGA_DO_BOLSAO, y: cacamba.piso - FOLGA_DO_BOLSAO } } : {}) },
 ];
 /** O ponto [x, y, z] (o centro de uma face) fica em algum bolsão? */
-export const noBolsao = ([, y, z], bolsoes) => bolsoes.some(({ por, raio }) => Math.hypot(y - por[1], z - por[2]) <= raio);
+export const noBolsao = ([x, y, z], bolsoes) => bolsoes.some(({ por, raio, menos }) => Math.hypot(y - por[1], z - por[2]) <= raio && !(menos && Math.abs(x) <= menos.x && y >= menos.y));
 
 /** As vistas das interseções de cada camada e das quatro rodas, com o esqueleto de onde saíram, e as camadas de dentro. */
 export function camadasDaFamilia(parametros) {

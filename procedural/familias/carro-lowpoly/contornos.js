@@ -30,8 +30,10 @@ export const PARAMETROS = Object.freeze([
    escolhas do carro de base desde 2026-12-22. As outras opções da ficha entram quando a pessoa as aprovar. */
 export const ESCOLHAS = Object.freeze({
   ombroDoArco: Object.freeze(['nenhum']),
-  /* o perfil da traseira (`TRASEIRA`): o três volumes, com porta-malas, ou o hatch e a perua, de dois volumes */
-  perfilDaTraseira: Object.freeze(['tres-volumes', 'hatch', 'perua']),
+  /* o perfil da traseira (`TRASEIRA`): o três volumes, com porta-malas, o hatch e a perua, de dois volumes, ou a picape, com caçamba */
+  perfilDaTraseira: Object.freeze(['tres-volumes', 'hatch', 'perua', 'picape']),
+  /* a cabine da picape (`CABINES`); nos outros perfis não muda o carro */
+  cabine: Object.freeze(['simples']),
   /* o ombro da cintura na seção de frente, entre a lateral reta e o pé da estufa (`SECAO.corpoDeBaixo`) */
   ombro: Object.freeze(['duplo', 'simples', 'reto']),
   /* o teto, no comprimento e no canto com o para-brisa e o vidro traseiro (`TETOS`) */
@@ -208,8 +210,37 @@ const DE_TRAS = Object.freeze({
     planta: { chanfroGraus: 45, face: ['zero', 'meiaLargura', 0.927273] },
   }),
 });
+/* A picape, a que a pessoa aprovou por desenho em 2026-12-24 (docs/modelar/banco-de-provas/picape-lowpoly-2026-12-24): a cabine acaba na
+   parede dela, e dali a lataria segue na altura do pé da estufa até a tampa, com a caçamba aberta por cima (`CACAMBA`). A tampa desce
+   inclinada da borda à linha do ombro e em pé dali ao para-choque.
+
+   O que muda de uma cabine para a outra fica em `CABINES`, uma entrada por opção da escolha `cabine`:
+   - `paredeEmPe`: a parede de trás é vertical, no fim do teto (`comprimentoDoTeto`), e `fimDaEstufa` não muda o carro. Sem ela, a parede
+     vai do fim do teto ao pé que o `fimDaEstufa` dá, deitada, como o vidro traseiro dos outros perfis.
+   - `lado`: o mesmo campo da perua. Sem a `janelaDeTras` o lado só tem a janela da porta; com ela, a janela fixa atrás da porta; sem o
+     `lado`, as duas portas do sedã.
+   A caçamba, a linha entre ela e a cabine e a tampa saem da parede, qualquer que seja a cabine. */
+const CABINES = Object.freeze({
+  simples: Object.freeze({ paredeEmPe: true, lado: Object.freeze({ colunaB: ['zBasePB', 'zBaseTampa', 0.918531], joelho: 0.1141 }) }),
+});
+/* A caçamba, em mm onde não diz: a `folga` da parede da cabine à linha que as separa, a espessura das paredes (`parede`) na borda, a altura
+   do piso, e a `capa`, a chapa entre o arco da roda e o volume que o cobre por dentro. O piso fica ao menos `sobreOParaChoque` acima do
+   para-choque de trás, que enche a lataria de lado a lado e apareceria dentro dela; o volume entra ao menos `volume` na caçamba. */
+export const CACAMBA = Object.freeze({ folga: 40, parede: 70, piso: ['ySoleira', 'yCintura', 0.462647], capa: 40, sobreOParaChoque: 20, volume: 100 });
+/* As linhas da picape, que a fresta desenha: a da cabine com a caçamba, da borda à quina da soleira, e as duas da tampa, a `daLanterna` mm da
+   borda de dentro de cada lanterna, da borda ao para-choque. */
+const LINHA_DA_TAMPA = Object.freeze({ daLanterna: 40 });
 const TRASEIRA = Object.freeze({
   ...DE_TRAS,
+  picape: Object.freeze({
+    ...DE_TRAS.hatch,
+    linha: Object.freeze([
+      { nome: 'bordaDaTampa', z: ['zT', 'zTras', 0.8845], y: 'yCintura' },
+      { nome: 'altoDaFaceTraseira', z: ['zT', 'zTras', 0.924706], y: ['ySoleira', 'yCintura', 0.839416] },
+      ...FACE_DE_TRAS.slice(1),
+    ]),
+    cabines: CABINES,
+  }),
   perua: Object.freeze({
     ...DE_TRAS.hatch,
     lado: Object.freeze({ colunaB: ['zBasePB', 'zBaseTampa', 0.445424], joelho: 0.07633, janelaDeTras: Object.freeze({ alto: 0.111221, cintura: 0.16128 }) }),
@@ -654,11 +685,35 @@ function chanfroNoCapo(opcao, { corpo, A, capo }) {
   return { ombro: [linha[0], linha[1]], estacoes };
 }
 
+/* A caçamba da picape, em mm: por dentro, o vão de `zTras` a `zFrente` e de -`x` a `x`, do `piso` à `borda`; o `volume` sobre cada roda, de
+   `zTras` a `zFrente`, de `x` à parede do lado e até `y`, que cobre o arco e a parede da caixa de roda com a `capa` de chapa; e as linhas
+   que a fresta desenha: a `linhaDaCabine`, em [z, y] no lado, e a `linhaDaTampa`, a `x` mm do centro, em [z, y] na face de trás. */
+function cacambaDaPicape(p, A, { corpo, baseTampa, deTras, paraChoque }) {
+  const { folga, parede, capa } = CACAMBA;
+  const [xPe, borda] = corpo.at(-1);
+  const zDaLinha = baseTampa[0] - folga;
+  const x = xPe - parede;
+  const xDaCaixaDeRoda = A.meiaLargura - p.recuoDaRoda - p.larguraPneu * 2 * A.R - (A.raioDoArco - A.R);
+  const [lanterna] = LUZES.lanternas['nos-cantos'];
+  return {
+    x,
+    zTras: deTras.bordaDaTampa[0] + parede,
+    zFrente: zDaLinha - parede,
+    piso: Math.max(coordenada(A, CACAMBA.piso), paraChoque.yAte + CACAMBA.sobreOParaChoque),
+    borda,
+    volume: { x: Math.min(xDaCaixaDeRoda - capa, x - CACAMBA.volume), y: A.R + A.raioDoArco + capa, zTras: A.zT - A.raioDoArco - capa, zFrente: A.zT + A.raioDoArco + capa },
+    linhaDaCabine: [[zDaLinha, corpo[1][1]], [zDaLinha, borda]],
+    linhaDaTampa: { x: lanterna.de * coordenada(A, AFUNILAMENTO_DOS_CANTOS.faceTraseira) - LINHA_DA_TAMPA.daLanterna, pts: [[deTras.altoDaFaceTraseira[0], paraChoque.yAte], deTras.altoDaFaceTraseira, deTras.bordaDaTampa] },
+  };
+}
+
 /* O esqueleto da família: as âncoras, os pontos do perfil de lado, a seção de frente e os cantos da planta, em mm, que
    os contornos das três vistas e as camadas do sólido (`camadas.js`) leem. */
 export function esqueletoDaFamilia(parametros) {
   const p = lerParametros(parametros);
-  const traseira = TRASEIRA[p.perfilDaTraseira ?? ESCOLHAS.perfilDaTraseira[0]];
+  const doPerfil = TRASEIRA[p.perfilDaTraseira ?? ESCOLHAS.perfilDaTraseira[0]];
+  /* na picape, o que é da cabine entra na forma da traseira */
+  const traseira = doPerfil.cabines ? { ...doPerfil, ...doPerfil.cabines[p.cabine ?? ESCOLHAS.cabine[0]] } : doPerfil;
   const A = ancorasDaFamilia(p);
   A.yBasePB = coordenada(A, FRENTE.basePB);
   A.yBaseTampa = coordenada(A, traseira.baseTampa);
@@ -666,6 +721,7 @@ export function esqueletoDaFamilia(parametros) {
   const zBordaD = A.zBasePB - (A.yBordaDoTeto - A.yBasePB) * tanPB;
   const vaoDoTeto = p.comprimentoDoTeto * p.comprimento;
   const zBordaT = zBordaD - vaoDoTeto;
+  if (traseira.paredeEmPe) A.zBaseTampa = zBordaT;
   const zPico = (zBordaD + zBordaT) / 2;
   const teto = p.teto ?? ESCOLHAS.teto[0];
   const plano = teto !== 'tres-faces';
@@ -734,7 +790,9 @@ export function esqueletoDaFamilia(parametros) {
   };
   const vaos = {
     dianteira: envoltoria([[joelho[0], A.yCintura], joelho, altoDaFrente, [zB, A.yAltoDaPorta], [zB, A.yCintura]]),
-    traseira: ladoProprio ? vaoDaJanelaFixa(ladoProprio.janelaDeTras) : envoltoria([[zB, A.yCintura], [zB, A.yAltoDaPorta], ...colunaDeTras]),
+    ...(ladoProprio
+      ? (ladoProprio.janelaDeTras ? { traseira: vaoDaJanelaFixa(ladoProprio.janelaDeTras) } : {})
+      : { traseira: envoltoria([[zB, A.yCintura], [zB, A.yAltoDaPorta], ...colunaDeTras]) }),
   };
   /* as portas inteiras, em [z, y]: a dianteira fechada, a traseira aberta na coluna B, que a dianteira desenha */
   const yFundoDaPorta = coordenada(A, PORTAS.fundo);
@@ -749,6 +807,8 @@ export function esqueletoDaFamilia(parametros) {
     ...(ladoProprio ? {} : { traseira: [[zB, A.yAltoDaPorta], ...colunaDeTras.slice(0, -1), ...peDaPortaTraseira([A.zT, A.R], raioDoRecorte, c1, peDaColuna, yFundoDaPorta, LADOS_DO_RECORTE), [zB, yFundoDaPorta]] }),
   };
   const janelas = Object.fromEntries(Object.entries(vaos).map(([nome, vao]) => [nome, janelaDoVao(vao, p.molduraDaJanela, A.yCintura)]));
+  const paraChoques = paraChoquesDoPerfil(A, raioDoOmbro, linhaFrente, linhaTraseira, nomeados(FRENTE, linhaFrente).nariz[0]);
+  const cacamba = traseira.cabines ? cacambaDaPicape(p, A, { corpo, baseTampa, deTras: nomeados(formaDaTraseira, linhaTraseira), paraChoque: paraChoques.traseiro }) : null;
   /* planta */
   const tanChanfro = (g) => Math.tan((g * Math.PI) / 180);
   const faceF = A.meiaLargura - (p.afunilamentoDaFrente * p.largura) / 2;
@@ -813,14 +873,16 @@ export function esqueletoDaFamilia(parametros) {
     portas,
     yFundoDaPorta,
     raioDoRecorte,
-    paraChoques: paraChoquesDoPerfil(A, raioDoOmbro, linhaFrente, linhaTraseira, nomeados(FRENTE, linhaFrente).nariz[0]),
+    paraChoques,
+    /* a caçamba da picape e as linhas dela (`cacambaDaPicape`); `null` nos outros perfis */
+    cacamba,
     fresta: p.fresta ?? ESCOLHAS.fresta[0],
     paraChoque: p.paraChoque ?? ESCOLHAS.paraChoque[0],
     /* as luzes de cada ponta (`luzesDaFamilia`) e o aro */
     farois: p.farois ?? ESCOLHAS.farois[0],
     lanternas: p.lanternas ?? ESCOLHAS.lanternas[0],
     cantos: p.cantos ?? ESCOLHAS.cantos[0],
-    luzes: luzesDaFamilia(p, A, { faceF, nariz: nomeados(FRENTE, linhaFrente).nariz, altoDeTras: nomeados(formaDaTraseira, linhaTraseira).altoDaFaceTraseira, paraChoques: paraChoquesDoPerfil(A, raioDoOmbro, linhaFrente, linhaTraseira, nomeados(FRENTE, linhaFrente).nariz[0]), yDoOmbro: Math.max(...corpo.filter(([x]) => Math.abs(x - A.meiaLargura) < 1e-6).map(([, y]) => y)) }),
+    luzes: luzesDaFamilia(p, A, { faceF, nariz: nomeados(FRENTE, linhaFrente).nariz, altoDeTras: nomeados(formaDaTraseira, linhaTraseira).altoDaFaceTraseira, paraChoques, yDoOmbro: Math.max(...corpo.filter(([x]) => Math.abs(x - A.meiaLargura) < 1e-6).map(([, y]) => y)) }),
     aro: p.aro ?? ESCOLHAS.aro[0],
     /* o chanfro do ombro no capô (`chanfroNoCapo`): `null` no `afinando` e onde nada muda */
     ombroNaFrente: p.ombroNaFrente ?? ESCOLHAS.ombroNaFrente[0],

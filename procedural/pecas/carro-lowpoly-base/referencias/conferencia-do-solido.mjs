@@ -36,7 +36,8 @@ import {
 } from '../../../../tools/modelar/prancha/prancha-contra-contornos.mjs';
 import { contornosDaFamilia } from '../../../familias/carro-lowpoly/contornos.js';
 import { bolsoesDasRodas, noBolsao } from '../../../familias/carro-lowpoly/camadas.js';
-import { CAMADAS_DAS_FRESTAS, LARGURA_DA_FRESTA } from '../../../familias/carro-lowpoly/detalhes.js';
+import { CAMADAS_DAS_FRESTAS, LARGURA_DA_FRESTA, LINHAS_DA_PICAPE, PROFUNDIDADE_DA_FRESTA } from '../../../familias/carro-lowpoly/detalhes.js';
+import { deslocar } from '../../../familias/carro-lowpoly/vidros.js';
 import { parametrosDoCarroDeBase } from './contornos-da-familia.mjs';
 import { ESPEC as LATERAL, especDaFolha as lateralDa } from './lateral.prancha.mjs';
 import { ESPEC as FRONTAL, especDaFolha as frontalDa } from './frontal.prancha.mjs';
@@ -225,7 +226,8 @@ export function bordaDoVidroDeRampa(s, nome) {
   const E = s.esqueleto;
   const [pe, alto] = nome === 'paraBrisa' ? [E.basePB, E.topoD] : [E.baseTampa, E.topoT];
   let n = unit3(cruz3([1, 0, 0], unit3([0, alto[1] - pe[1], alto[0] - pe[0]])));
-  if (n[1] < 0) n = n.map((c) => -c);
+  /* para cima, ou, na parede em pé da picape, para trás */
+  if (n[1] < -1e-9 || (Math.abs(n[1]) <= 1e-9 && n[2] > 0)) n = n.map((c) => -c);
   const d = esc3(n, [0, pe[1], pe[0]]);
   const conta = new Map();
   for (const t of v.triangulos) {
@@ -284,8 +286,9 @@ export function larguraDaLataria(s, nome, { semOPe = s.esqueleto.teto === 'tres-
    face da tampa) e estiver em cima dele na vista dela. A prateleira de 15 mm e a parede de 55 mm que a estufa de 760 deixava sobre o
    corpo de 775, e os degraus de 25 mm do corpo, eram da técnica e nenhuma folha os pedia (2026-12-19). */
 export const LARGURA_MINIMA_DA_FACE = 60;
-/* as camadas de painel da folha lateral que a camada de detalhes desenha: as portas (as frestas) */
-const CAMADAS_DOS_DETALHES = Object.freeze(Object.values(CAMADAS_DAS_FRESTAS));
+/* as camadas de painel da folha lateral que a camada de detalhes desenha: as portas (as frestas), e as linhas da picape, que só a referência
+   da família tem */
+const CAMADAS_DOS_DETALHES = Object.freeze([...Object.values(CAMADAS_DAS_FRESTAS), ...Object.values(LINHAS_DA_PICAPE)]);
 /* a folha de cada vista do nome da face, e a camada de folha de cada corte: o canto do teto é parte do chanfro na de cima */
 const FOLHA_DA_VISTA = Object.freeze({ lado: 'lateral', frente: 'frontal', planta: 'superior' });
 const CAMADA_DO_CORTE = (trecho) => {
@@ -316,11 +319,14 @@ export function referenciaDaFamilia(s) {
     : [[frenteDaFaceCentral[0], sx * alto[0]], [trasDaFaceCentral[0], sx * alto[0]]]);
   const chanfros = estufa.length > 2 ? { chanfroDoTetoEsq: chanfro(1), chanfroDoTetoDir: chanfro(-1) } : {};
   const portas = { [CAMADAS_DAS_FRESTAS.dianteira]: fechar(s.esqueleto.portas.dianteira), ...(s.esqueleto.portas.traseira ? { [CAMADAS_DAS_FRESTAS.traseira]: s.esqueleto.portas.traseira } : {}) };
+  /* as da picape: a da tampa corre na face de trás, e de lado o sulco dela é o anel entre a face e o fundo */
+  const { cacamba } = s.esqueleto;
+  const linhas = cacamba ? { [LINHAS_DA_PICAPE.linhaDaCabine]: cacamba.linhaDaCabine, [LINHAS_DA_PICAPE.linhaDaTampa]: fechar([...cacamba.linhaDaTampa.pts, ...deslocar(cacamba.linhaDaTampa.pts, PROFUNDIDADE_DA_FRESTA).reverse()]) } : {};
   /* o afunilamento de cada canto com luz, em [z, x], do flanco ao canto da face */
   const afunilamentos = Object.fromEntries(Object.entries(s.esqueleto.luzes ?? {}).filter(([, luz]) => luz?.afunilamento).flatMap(([ponta, luz]) => [['Esq', 1], ['Dir', -1]].map(([lado, sx]) => [
     `afunilamentoDa${ponta === 'frente' ? 'Frente' : 'Traseira'}${lado}`, luz.afunilamento.map(([z, x]) => [z, sx * x]),
   ])));
-  return { lateral: trechos(C.lateral), frontal: trechos(C.frontal), superior: { ...trechos(C.planta), ...chanfros, ...afunilamentos }, detalhes: portas };
+  return { lateral: trechos(C.lateral), frontal: trechos(C.frontal), superior: { ...trechos(C.planta), ...chanfros, ...afunilamentos }, detalhes: { ...portas, ...linhas } };
 }
 /* a camada da folha lateral de um trecho da camada de detalhes (`detalhes.js`): o sulco da fresta, em qualquer vista, tem o nome que começa
    pelo da porta da folha lateral, e a linha dela explica a face estreita do sulco (as paredes e o fundo ficam a meia largura de fresta da
@@ -496,7 +502,7 @@ const VOLTADA_PARA_A_FOLHA = -0.01;
     com `alto` o y mais alto do arco e `largura` a extensão em z, em mm; sem aresta, o arco não aparece de lado e reprova. */
 export function arcoNaVistaDeLado(s, { trechos = trechosDaFolha(LATERAL), limite = LIMITES.trecho } = {}) {
   const { vertices: V, triangulos: T } = s.carroceria;
-  const bolsoes = bolsoesDasRodas(s.esqueleto.A);
+  const bolsoes = bolsoesDasRodas(s.esqueleto.A, s.esqueleto.cacamba);
   const centro = (t) => [0, 1, 2].map((e) => (V[t[0]][e] + V[t[1]][e] + V[t[2]][e]) / 3);
   const normal = (t) => unitario(vetorial(menos(V[t[1]], V[t[0]]), menos(V[t[2]], V[t[0]])));
   const doBolsao = T.map((t) => bolsoes.findIndex((b) => noBolsao(centro(t), [b])));
@@ -541,11 +547,13 @@ export function bordaDasFrestas(carroceria, sx = 1) {
   const camadaDe = (t) => {
     const nome = faces[faceDoTriangulo[t]].nomes.find((n) => n.startsWith('recorte:'));
     const trecho = nome && /^[^:]+:[^.]+\.(.+)$/.exec(nome)[1];
-    return (trecho && DETALHE_DO_TRECHO(trecho)) ?? null;
+    const camada = trecho && DETALHE_DO_TRECHO(trecho);
+    /* só as das portas, que a folha lateral desenha; as linhas da picape têm a conferência delas em `picape.test.mjs` */
+    return Object.values(CAMADAS_DAS_FRESTAS).includes(camada) ? camada : null;
   };
   const vizinho = new Map();
   T.forEach((t, k) => t.forEach((a, i) => vizinho.set(`${a},${t[(i + 1) % 3]}`, k)));
-  const porCamada = Object.fromEntries(CAMADAS_DOS_DETALHES.map((c) => [c, []]));
+  const porCamada = Object.fromEntries(Object.values(CAMADAS_DAS_FRESTAS).map((c) => [c, []]));
   T.forEach((t, k) => {
     const camada = camadaDe(k);
     if (!camada) return;

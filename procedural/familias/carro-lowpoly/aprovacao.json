@@ -1,7 +1,7 @@
 {
   "formato": "mecanifica.aprovacao-da-familia@1",
   "familia": "carro-lowpoly",
-  "versao": "0.7.0",
+  "versao": "0.8.0",
   "mecanica": {
     "data": "2026-12-24",
     "pontos": {
@@ -19,6 +19,7 @@
           "aro": "calota",
           "balancoDianteiro": 0.177,
           "baseDoParaBrisa": 0.138,
+          "cabine": "simples",
           "cantos": "reto",
           "comprimento": 4120,
           "comprimentoDoTeto": 0.297,
@@ -54,7 +55,7 @@
       }
     },
     "varredura": {
-      "sondas": 90,
+      "sondas": 92,
       "recusasDeclaradas": [
         {
           "ponto": "afunilamentoDaEstufa=69",
@@ -79,6 +80,10 @@
         {
           "ponto": "comprimento=2720",
           "restricao": "porta-da-frente-atras-do-arco"
+        },
+        {
+          "ponto": "comprimentoDoTeto=0.13",
+          "restricao": "janela-traseira-entre-as-colunas"
         },
         {
           "ponto": "comprimentoDoTeto=0.5",
@@ -107,6 +112,10 @@
         {
           "ponto": "perfilDaTraseira=perua",
           "restricao": "vidro-perto-da-face-de-tras"
+        },
+        {
+          "ponto": "perfilDaTraseira=picape",
+          "restricao": "picape-cacamba-curta-demais"
         }
       ]
     },
@@ -126,6 +135,7 @@
           "aro": "calota",
           "balancoDianteiro": 0.177,
           "baseDoParaBrisa": 0.138,
+          "cabine": "simples",
           "cantos": "reto",
           "comprimento": 4600,
           "comprimentoDoTeto": 0.297,
@@ -173,6 +183,7 @@
           "aro": "calota",
           "balancoDianteiro": 0.177,
           "baseDoParaBrisa": 0.138,
+          "cabine": "simples",
           "cantos": "reto",
           "comprimento": 4400,
           "comprimentoDoTeto": 0.297,
@@ -220,6 +231,7 @@
           "aro": "calota",
           "balancoDianteiro": 0.177,
           "baseDoParaBrisa": 0.138,
+          "cabine": "simples",
           "cantos": "reto",
           "comprimento": 4120,
           "comprimentoDoTeto": 0.297,
@@ -267,6 +279,7 @@
           "aro": "calota",
           "balancoDianteiro": 0.19,
           "baseDoParaBrisa": 0.138,
+          "cabine": "simples",
           "cantos": "reto",
           "comprimento": 3400,
           "comprimentoDoTeto": 0.32,
@@ -314,6 +327,7 @@
           "aro": "calota",
           "balancoDianteiro": 0.18,
           "baseDoParaBrisa": 0.138,
+          "cabine": "simples",
           "cantos": "reto",
           "comprimento": 5200,
           "comprimentoDoTeto": 0.28,
@@ -361,6 +375,7 @@
           "aro": "calota",
           "balancoDianteiro": 0.19,
           "baseDoParaBrisa": 0.17,
+          "cabine": "simples",
           "cantos": "reto",
           "comprimento": 3750,
           "comprimentoDoTeto": 0.44,
@@ -408,6 +423,7 @@
           "aro": "calota",
           "balancoDianteiro": 0.1916,
           "baseDoParaBrisa": 0.192,
+          "cabine": "simples",
           "cantos": "reto",
           "comprimento": 4770,
           "comprimentoDoTeto": 0.4597,
@@ -440,10 +456,58 @@
         },
         "hash": "sha256:63876ddaf657919d52e89803d800c725ef41cdc146ca29899336620838372289",
         "medidas": []
+      },
+      "picape": {
+        "parametros": {
+          "afunilamentoDaEstufa": 200,
+          "afunilamentoDaFrente": 0.08,
+          "afunilamentoDaTraseira": 0.05,
+          "altura": 1600,
+          "alturaDaCauda": 0.93,
+          "alturaDaCintura": 0.631,
+          "alturaDaSoleira": 0.7,
+          "alturaDoNariz": 0.888,
+          "alturaDoOmbro": 0.333,
+          "aro": "calota",
+          "balancoDianteiro": 0.1866,
+          "baseDoParaBrisa": 0.188,
+          "cabine": "simples",
+          "cantos": "reto",
+          "comprimento": 4900,
+          "comprimentoDoTeto": 0.143,
+          "diametroPneu": 0.425,
+          "entreEixos": 0.5848,
+          "faceCentralDoTeto": 0.491,
+          "farois": "dois-retangulares",
+          "fimDaEstufa": -0.031,
+          "folgaDoArco": 0.15,
+          "fresta": "vinco",
+          "inclinacaoDoParaBrisa": 47.6,
+          "ladosDoArco": 12,
+          "ladosDoPneu": 12,
+          "lanternas": "nos-cantos",
+          "largura": 1800,
+          "larguraPneu": 0.331,
+          "molduraDaJanela": 40,
+          "ombro": "simples",
+          "ombroDoArco": "nenhum",
+          "ombroNaFrente": "afinando",
+          "paraChoque": "peca",
+          "perfilDaTraseira": "picape",
+          "picoDoTeto": 30,
+          "portaMalas": "tampa-no-pe",
+          "recuoDaRoda": 20,
+          "salienciaDoOmbro": 60,
+          "teto": "plano-sem-chanfro",
+          "topoDoParaBrisa": "no-corte-das-portas",
+          "topoDoVidroTraseiro": "no-corte-das-portas"
+        },
+        "hash": "sha256:a4dc8508526d0bfffd32c5635d8ae3fd36a2a9f1a79dbf77fcc2442b21f8f0be",
+        "medidas": []
       }
     },
     "escalasDosPerfis": {
-      "sondas": 378,
+      "sondas": 432,
       "recusasDeclaradas": [
         {
           "ponto": "alto: afunilamentoDaEstufa=69",
@@ -458,7 +522,7 @@
           "restricao": "arco-dianteiro-longe-da-frente"
         },
         {
-          "ponto": "alto: comprimentoDoTeto=0.15",
+          "ponto": "alto: comprimentoDoTeto=0.13",
           "restricao": "janela-traseira-entre-as-colunas"
         },
         {
@@ -504,6 +568,10 @@
         {
           "ponto": "baixo: comprimento=2720",
           "restricao": "porta-da-frente-atras-do-arco"
+        },
+        {
+          "ponto": "baixo: comprimentoDoTeto=0.13",
+          "restricao": "janela-traseira-entre-as-colunas"
         },
         {
           "ponto": "baixo: comprimentoDoTeto=0.5",
@@ -554,6 +622,10 @@
           "restricao": "porta-da-frente-atras-do-arco"
         },
         {
+          "ponto": "base: comprimentoDoTeto=0.13",
+          "restricao": "janela-traseira-entre-as-colunas"
+        },
+        {
           "ponto": "base: comprimentoDoTeto=0.5",
           "restricao": "teto-antes-do-vidro-traseiro"
         },
@@ -598,6 +670,10 @@
           "restricao": "arco-traseiro-longe-da-traseira"
         },
         {
+          "ponto": "compacto: comprimentoDoTeto=0.13",
+          "restricao": "janela-traseira-entre-as-colunas"
+        },
+        {
           "ponto": "compacto: comprimentoDoTeto=0.5",
           "restricao": "teto-antes-do-vidro-traseiro"
         },
@@ -638,7 +714,7 @@
           "restricao": "porta-da-frente-atras-do-arco"
         },
         {
-          "ponto": "grande: comprimentoDoTeto=0.15",
+          "ponto": "grande: comprimentoDoTeto=0.13",
           "restricao": "janela-traseira-entre-as-colunas"
         },
         {
@@ -690,7 +766,7 @@
           "restricao": "estufa-antes-da-face-de-tras"
         },
         {
-          "ponto": "hatch: comprimentoDoTeto=0.15",
+          "ponto": "hatch: comprimentoDoTeto=0.13",
           "restricao": "estufa-antes-da-face-de-tras"
         },
         {
@@ -758,7 +834,7 @@
           "restricao": "vidro-traseiro-ate-42-graus"
         },
         {
-          "ponto": "perua: comprimentoDoTeto=0.15",
+          "ponto": "perua: comprimentoDoTeto=0.13",
           "restricao": "estufa-antes-da-face-de-tras"
         },
         {
@@ -788,6 +864,42 @@
         {
           "ponto": "perua: picoDoTeto=60",
           "restricao": "vidro-traseiro-ate-42-graus"
+        },
+        {
+          "ponto": "picape: afunilamentoDaEstufa=69",
+          "restricao": "para-brisa-dentro-da-estufa"
+        },
+        {
+          "ponto": "picape: alturaDaCintura=0.5",
+          "restricao": "picape-volume-abaixo-da-borda"
+        },
+        {
+          "ponto": "picape: baseDoParaBrisa=0.35",
+          "restricao": "picape-cacamba-curta-demais"
+        },
+        {
+          "ponto": "picape: comprimento=2720",
+          "restricao": "picape-cacamba-curta-demais"
+        },
+        {
+          "ponto": "picape: comprimentoDoTeto=0.5",
+          "restricao": "picape-cacamba-curta-demais"
+        },
+        {
+          "ponto": "picape: diametroPneu=0.34",
+          "restricao": "picape-piso-contra-arco"
+        },
+        {
+          "ponto": "picape: diametroPneu=0.55",
+          "restricao": "picape-volume-abaixo-da-borda"
+        },
+        {
+          "ponto": "picape: entreEixos=0.72",
+          "restricao": "arco-traseiro-longe-da-traseira"
+        },
+        {
+          "ponto": "picape: inclinacaoDoParaBrisa=65",
+          "restricao": "picape-cacamba-curta-demais"
         }
       ]
     }

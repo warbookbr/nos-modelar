@@ -17,7 +17,7 @@ const DA_FICHA = { ladosDoArco: 12, ladosDoPneu: 12, afunilamentoDaFrente: 0.08,
 export function parametrosDoCarroDeBase() {
   const doMotor = parametrosDoMotor();
   const todos = { ...doMotor, ...DA_FICHA, picoDoTeto: M.picoDoTeto, molduraDaJanela: MOLDURA_DA_JANELA };
-  return { ...Object.fromEntries(PARAMETROS.map((nome) => [nome, todos[nome]])), ombroDoArco: 'nenhum', perfilDaTraseira: 'tres-volumes', ombro: 'duplo', teto: 'tres-faces', portaMalas: 'com-quebra', topoDoParaBrisa: 'no-teto', topoDoVidroTraseiro: 'no-teto', fresta: 'nenhuma', paraChoque: 'na-lataria', farois: 'nenhum', lanternas: 'nenhuma', aro: 'liso', cantos: 'chanfro-inteiro', ombroNaFrente: 'afinando' };
+  return { ...Object.fromEntries(PARAMETROS.map((nome) => [nome, todos[nome]])), ombroDoArco: 'nenhum', perfilDaTraseira: 'tres-volumes', cabine: 'simples', ombro: 'duplo', teto: 'tres-faces', portaMalas: 'com-quebra', topoDoParaBrisa: 'no-teto', topoDoVidroTraseiro: 'no-teto', fresta: 'nenhuma', paraChoque: 'na-lataria', farois: 'nenhum', lanternas: 'nenhuma', aro: 'liso', cantos: 'chanfro-inteiro', ombroNaFrente: 'afinando' };
 }
 
 export default function contornosDoCarroDeBase() {

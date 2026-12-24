@@ -29,11 +29,17 @@ export function carroLowpoly(parametros = {}) {
   return solidoDoCarro(parametrosDoCarro(parametros));
 }
 
+/* de onde sobe o raio que toca o fundo da caixa de roda, em metro */
+const ABAIXO = -10;
 /** A seleção das faces de cada bolsão de roda na carroceria (`bolsoesDasRodas`, em camadas.js), em metro, para a receita dar a elas
     um material: `[{ nome, sel }]`. Recebe os parâmetros da chamada (os argumentos de `derivar`, com as sementes, que ficam de fora). */
 export function bolsoesDaCarroceria(parametros = {}) {
   const daFamilia = Object.fromEntries(Object.entries(parametros).filter(([nome]) => nome === 'perfil' || Object.hasOwn(CONTRATO_LIDO.parametros, nome)));
-  const { A } = esqueletoDaFamilia(parametrosDoCarro(daFamilia));
+  const { A, cacamba } = esqueletoDaFamilia(parametrosDoCarro(daFamilia));
   const m = (mm) => mm / 1000;
-  return bolsoesDasRodas(A).map(({ nome, por, raio }) => ({ nome, sel: { grupo: 'carroceria', onde: { radial: { eixo: 'x', por: por.map(m), max: m(raio) } } } }));
+  /* na picape, a caçamba tem faces à mesma distância do eixo; o pedaço ligado ao fundo da caixa, que o raio de baixo toca, é o do bolsão */
+  return bolsoesDasRodas(A, cacamba).map(({ nome, por, raio, menos }) => ({
+    nome,
+    sel: { grupo: 'carroceria', onde: { radial: { eixo: 'x', por: por.map(m), max: m(raio) }, ...(menos ? { conexo: { de: [0, ABAIXO, m(por[2])], dir: [0, 1, 0] } } : {}) } },
+  }));
 }

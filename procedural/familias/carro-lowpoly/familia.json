@@ -1,7 +1,7 @@
 {
   "formato": "mecanifica.familia@1",
   "id": "carro-lowpoly",
-  "versao": "0.7.0",
+  "versao": "0.8.0",
   "nivel": "componente",
   "parametros": {
     "comprimento": {
@@ -160,7 +160,7 @@
       "tipo": "numero",
       "unidade": "razao",
       "padrao": 0.297,
-      "minimo": 0.15,
+      "minimo": 0.13,
       "maximo": 0.5,
       "medio": 0.297
     },
@@ -232,9 +232,17 @@
       "opcoes": [
         "tres-volumes",
         "hatch",
-        "perua"
+        "perua",
+        "picape"
       ],
       "padrao": "tres-volumes"
+    },
+    "cabine": {
+      "tipo": "escolha",
+      "opcoes": [
+        "simples"
+      ],
+      "padrao": "simples"
     },
     "ombro": {
       "tipo": "escolha",
@@ -453,6 +461,13 @@
     },
     {
       "id": "teto-antes-do-vidro-traseiro",
+      "quando": {
+        "perfilDaTraseira": [
+          "tres-volumes",
+          "hatch",
+          "perua"
+        ]
+      },
       "expressao": "comprimento * entreEixos * (1 - baseDoParaBrisa - fimDaEstufa) - (altura - picoDoTeto - alturaDaCintura * altura) * 0.958333 * tan(inclinacaoDoParaBrisa) - comprimentoDoTeto * comprimento > 0",
       "motivo": "a borda de trás do teto passa do pé do vidro traseiro, e a estufa sai fora de ordem; encurte o teto, ponha o para-brisa mais em pé ou mais à frente, ou leve o fim da estufa para trás",
       "ajustar": [
@@ -640,6 +655,11 @@
     {
       "id": "canto-traseiro-do-teto-mais-raso-que-o-vidro-traseiro",
       "quando": {
+        "perfilDaTraseira": [
+          "tres-volumes",
+          "hatch",
+          "perua"
+        ],
         "teto": [
           "tres-faces"
         ]
@@ -656,6 +676,11 @@
     {
       "id": "teto-plano-de-ao-menos-150",
       "quando": {
+        "perfilDaTraseira": [
+          "tres-volumes",
+          "hatch",
+          "perua"
+        ],
         "teto": [
           "plano",
           "plano-sem-chanfro"
@@ -700,6 +725,90 @@
         "inclinacaoDoParaBrisa",
         "comprimento",
         "molduraDaJanela"
+      ]
+    },
+    {
+      "id": "picape-cacamba-curta-demais",
+      "quando": {
+        "perfilDaTraseira": [
+          "picape"
+        ]
+      },
+      "expressao": "min(min(comprimento * entreEixos * (1 - baseDoParaBrisa) - 0.958333 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) - comprimentoDoTeto * comprimento - 190 - diametroPneu * altura / 2 * (1 + folgaDoArco), comprimento * entreEixos * (1 - baseDoParaBrisa) - 0.958333 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) - comprimentoDoTeto * comprimento - 180 + 0.8845 * (1 - entreEixos - balancoDianteiro) * comprimento - 1000), 0.8845 * (1 - entreEixos - balancoDianteiro) * comprimento - 150 - diametroPneu * altura / 2 * (1 + folgaDoArco)) >= 0",
+      "motivo": "na picape, a caçamba fica curta demais: por dentro, ela mede menos de 1.000 mm, ou o volume da roda chega a menos de 40 mm da parede da frente ou da tampa; encurte o teto, ponha o para-brisa mais em pé, alongue o carro, mude os eixos ou diminua o pneu",
+      "ajustar": [
+        "comprimentoDoTeto",
+        "inclinacaoDoParaBrisa",
+        "baseDoParaBrisa",
+        "comprimento",
+        "entreEixos",
+        "balancoDianteiro",
+        "diametroPneu"
+      ]
+    },
+    {
+      "id": "picape-volume-abaixo-da-borda",
+      "quando": {
+        "perfilDaTraseira": [
+          "picape"
+        ]
+      },
+      "expressao": "0.007299 * alturaDaSoleira * diametroPneu * altura / 2 + 0.992701 * alturaDaCintura * altura - (diametroPneu * altura / 2 * (2 + folgaDoArco) + 40) >= 40",
+      "motivo": "na picape, o arco de trás sobe tanto que o volume que o cobre chega a menos de 40 mm da borda da caçamba; suba a cintura, diminua o pneu ou a folga do arco",
+      "ajustar": [
+        "alturaDaCintura",
+        "diametroPneu",
+        "folgaDoArco"
+      ]
+    },
+    {
+      "id": "picape-piso-contra-arco",
+      "quando": {
+        "perfilDaTraseira": [
+          "picape"
+        ]
+      },
+      "expressao": "diametroPneu * altura / 2 * (2 + folgaDoArco) + 40 - max(0.537353 * alturaDaSoleira * diametroPneu * altura / 2 + 0.462647 * alturaDaCintura * altura, 0.618785 * alturaDaCauda * alturaDaCintura * altura + 20) >= 40",
+      "motivo": "na picape, o piso da caçamba fica na altura do alto do arco de trás, e o volume que o cobre sai dele menos de 40 mm, numa lasca; desça a cintura ou a cauda, ou aumente o pneu",
+      "ajustar": [
+        "alturaDaCintura",
+        "alturaDaCauda",
+        "diametroPneu"
+      ]
+    },
+    {
+      "id": "picape-porta-contra-arco-da-frente",
+      "quando": {
+        "perfilDaTraseira": [
+          "picape"
+        ],
+        "fresta": [
+          "vinco",
+          "linha"
+        ]
+      },
+      "expressao": "comprimento * entreEixos * baseDoParaBrisa + 0.0588423 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) + 0.104804 * (0.958333 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) + comprimentoDoTeto * comprimento) - diametroPneu * altura / 2 * (1 + folgaDoArco) >= 20",
+      "motivo": "na picape, a linha da porta fica a menos de 20 mm do arco da roda da frente; leve a base do para-brisa para trás, diminua o pneu ou a folga do arco, ou alongue o carro",
+      "ajustar": [
+        "baseDoParaBrisa",
+        "diametroPneu",
+        "folgaDoArco",
+        "comprimento"
+      ]
+    },
+    {
+      "id": "picape-janela-da-porta-estreita",
+      "quando": {
+        "perfilDaTraseira": [
+          "picape"
+        ]
+      },
+      "expressao": "0.918531 * (0.958333 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) + comprimentoDoTeto * comprimento) - (0.0588423 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) + 0.104804 * (0.958333 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) + comprimentoDoTeto * comprimento)) - 0.802451 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) >= 3 * molduraDaJanela",
+      "motivo": "na picape, a porta tem no alto menos de três molduras de largura, e a janela dela some; alongue o teto, estreite a moldura ou ponha o para-brisa mais em pé",
+      "ajustar": [
+        "comprimentoDoTeto",
+        "molduraDaJanela",
+        "inclinacaoDoParaBrisa"
       ]
     }
   ],
@@ -811,6 +920,28 @@
         "inclinacaoDoParaBrisa": 50,
         "comprimentoDoTeto": 0.4597,
         "fimDaEstufa": -0.296
+      }
+    },
+    "picape": {
+      "descricao": "uma picape de 4,90 m, de cabine simples, com duas portas e a caçamba longa",
+      "motivo": "o carro de carga que a pessoa aprovou por desenho, com a cabine curta de parede em pé e a caçamba aberta de mais de 1,8 m",
+      "parametros": {
+        "perfilDaTraseira": "picape",
+        "comprimento": 4900,
+        "largura": 1800,
+        "altura": 1600,
+        "entreEixos": 0.5848,
+        "balancoDianteiro": 0.1866,
+        "diametroPneu": 0.425,
+        "alturaDaCintura": 0.631,
+        "alturaDoNariz": 0.888,
+        "alturaDaCauda": 0.93,
+        "baseDoParaBrisa": 0.188,
+        "inclinacaoDoParaBrisa": 47.6,
+        "comprimentoDoTeto": 0.143,
+        "afunilamentoDaEstufa": 200,
+        "folgaDoArco": 0.15,
+        "alturaDaSoleira": 0.7
       }
     }
   },

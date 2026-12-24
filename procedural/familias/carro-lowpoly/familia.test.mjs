@@ -36,7 +36,7 @@ describe('a família carro-lowpoly no registro', () => {
   it('está em FAMILIAS, aprovada por perfis, e traz a operação carroLowpoly ao registro de operações', () => {
     expect(FAMILIAS).toContain(CARRO_LOWPOLY);
     expect(CONTRATO_LIDO.aprovacao).toBe('por-perfis');
-    expect(Object.keys(CONTRATO_LIDO.perfis)).toEqual(['alto', 'baixo', 'base', 'compacto', 'grande', 'hatch', 'perua']);
+    expect(Object.keys(CONTRATO_LIDO.perfis)).toEqual(['alto', 'baixo', 'base', 'compacto', 'grande', 'hatch', 'perua', 'picape']);
     for (const perfil of Object.values(CONTRATO_LIDO.perfis)) expect(perfil.motivo).toMatch(/\S/);
     expect(registro.registroOperacoes.resolver('carroLowpoly')).toBeTruthy();
   });
@@ -116,6 +116,11 @@ describe('a recusa de cada restrição diz o valor que serve', () => {
     'perua-porta-da-frente-atras-do-arco': { perfil: 'perua', fresta: 'vinco', comprimento: 3296, baseDoParaBrisa: 0.116 },
     'perua-porta-antes-do-arco-de-tras': { perfil: 'perua', fresta: 'vinco', comprimento: 3047, baseDoParaBrisa: 0.336, diametroPneu: 0.512 },
     'perua-coluna-de-tras-com-uma-moldura': { perfil: 'perua', comprimento: 2900, molduraDaJanela: 120 },
+    'picape-cacamba-curta-demais': { perfil: 'picape', comprimentoDoTeto: 0.27 },
+    'picape-volume-abaixo-da-borda': { perfil: 'picape', alturaDaCintura: 0.5 },
+    'picape-piso-contra-arco': { perfil: 'picape', diametroPneu: 0.34 },
+    'picape-porta-contra-arco-da-frente': { perfil: 'picape', fresta: 'vinco', baseDoParaBrisa: 0.09, diametroPneu: 0.45 },
+    'picape-janela-da-porta-estreita': { perfil: 'picape', comprimento: 3650, comprimentoDoTeto: 0.13, molduraDaJanela: 120 },
     'porta-da-frente-atras-do-arco': { fresta: 'vinco', baseDoParaBrisa: 0.09 },
     /* só num canto das faixas: o teto curto e o vidro traseiro deitado num carro curto e baixo */
     'teto-plano-de-ao-menos-150': { teto: 'plano', altura: 1100, alturaDaCintura: 0.72, balancoDianteiro: 0.26, baseDoParaBrisa: 0.09, comprimento: 2720, comprimentoDoTeto: 0.15, entreEixos: 0.5, fimDaEstufa: -0.225, inclinacaoDoParaBrisa: 65, picoDoTeto: 60 },

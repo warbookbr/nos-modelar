@@ -1,7 +1,7 @@
 /* composicoes.js — as composições da família `carro-lowpoly`: os passos da operação própria da família (`carroLowpoly`, em
    `extensao.js`), a carroceria, as quatro rodas e os seis vidros, e, conforme os detalhes (`detalhes.js`), os para-choques e as frestas,
    com as partes nomeadas pelo pedaço conexo que um raio toca. Há uma composição por combinação dos detalhes à parte, e o `derivar`
-   escolhe a da chamada: a parte sem pedaço não existe.
+   escolhe a da chamada: a parte sem pedaço não existe. A picape tem as suas (`CARROCERIAS`), com os vidros e as linhas dela.
 
    A carroceria é o pedaço tocado pelo raio que sobe na linha de centro, de 10 m abaixo do chão, no meio do entre-eixos: o fundo
    do corpo de baixo; nenhuma roda fica na linha de centro, e nenhum vidro embaixo (de cima, o raio achava o para-brisa quando ele
@@ -60,12 +60,30 @@ export const DETALHES_A_PARTE = Object.freeze([
   { chave: 'calotas', id: 'calotas', partes: ['calotas'] },
 ]);
 
+/** As carrocerias que mudam os pedaços da composição, cada uma com o sufixo do id, os vidros e os pedaços das frestas, com a direção do raio
+    de cada um: a de seis vidros, com as frestas das portas, e a `picape` de cabine simples, sem as janelas de trás e com as linhas da
+    caçamba. */
+export const CARROCERIAS = Object.freeze([
+  Object.freeze({ id: '', vidros: VIDROS, frestas: DIRECAO_DA_FRESTA }),
+  Object.freeze({
+    id: '-picape-simples',
+    paredeEmPe: true,
+    vidros: Object.freeze(VIDROS.filter((v) => !v.startsWith('janelaTraseira'))),
+    frestas: Object.freeze({ ...DIRECAO_DA_FRESTA, DaCabineEsq: [-1, 0, 0], DaCabineDir: [1, 0, 0], DaTampaEsq: [0, 0, 1], DaTampaDir: [0, 0, 1] }),
+  }),
+]);
+/** A carroceria do esqueleto. */
+export const carroceriaDoEsqueleto = (E) => CARROCERIAS[E.cacamba && !E.janelas.traseira ? 1 : 0];
+/** O raio do vidro traseiro na parede em pé vem de trás: de cima ele não o acha. */
+export const DIRECAO_DO_VIDRO_EM_PE = Object.freeze([0, 0, 1]);
+
 /** O id da composição de cada combinação dos detalhes à parte: os para-choques (o `paraChoque` no `peca`), as frestas (a `fresta` na
     `linha`), os faróis com a grade (os `farois`), as lanternas e as calotas (o `aro` na `calota`). Sem nenhum, a composição de antes da
     camada de detalhes; com algum, `-com-` e os pedaços, ligados por `-e-`. */
-export function idDaComposicao(detalhes = {}) {
+export function idDaComposicao(detalhes = {}, carroceria = CARROCERIAS[0]) {
   const com = DETALHES_A_PARTE.filter(({ chave }) => detalhes[chave]).map(({ id }) => id);
-  return com.length ? `${ID_DO_CARRO}-com-${com.join('-e-')}` : ID_DO_CARRO;
+  const id = `${ID_DO_CARRO}${carroceria.id}`;
+  return com.length ? `${id}-com-${com.join('-e-')}` : id;
 }
 
 /* os nós de uma parte de luz ou de calota: a operação que a emite, a parte de cada pedaço pelo raio dele e o sólido */
@@ -83,19 +101,20 @@ function nosDaLuz(parte) {
    `farois`, `grade`, `lanternas` e `calotas` quando a combinação as tem, cada uma pelo raio que vem de fora até ela (a ponta do para-choque,
    que só ele tem na altura dele; o meio do fundo da porta dianteira, onde a tira enche o sulco e a carroceria fica no fundo dele; o meio
    de cada luz, da ponta dela; o centro de cada roda, do lado). */
-function composicao(detalhes = {}) {
+function composicao(detalhes = {}, carroceria = CARROCERIAS[0]) {
   const { paraChoques = false, frestas = false } = detalhes;
+  const ladosDasFrestas = Object.keys(carroceria.frestas);
   const luzes = DETALHES_A_PARTE.filter(({ chave }) => detalhes[chave] && !['paraChoques', 'frestas'].includes(chave)).flatMap(({ partes }) => partes).map(nosDaLuz);
   return Object.freeze({
     formato: FORMATO_COMPOSICAO_PROCEDURAL,
-    id: idDaComposicao(detalhes),
+    id: idDaComposicao(detalhes, carroceria),
     versao: '1.0.0',
     parametros: {
       ...Object.fromEntries(PARAMETROS_DA_FAMILIA.map((nome) => [nome, { tipo: tipoNaComposicao(contrato.parametros[nome]) }])),
       ...Object.fromEntries(RODAS.map((roda) => [sementeDaRoda(roda), { tipo: 'vetor3' }])),
-      ...Object.fromEntries(VIDROS.map((vidro) => [sementeDoVidro(vidro), { tipo: 'vetor3' }])),
+      ...Object.fromEntries(carroceria.vidros.map((vidro) => [sementeDoVidro(vidro), { tipo: 'vetor3' }])),
       ...(paraChoques ? Object.fromEntries(PARA_CHOQUES_DA_COMPOSICAO.map((nome) => [sementeDoParaChoque(nome), { tipo: 'vetor3' }])) : {}),
-      ...(frestas ? Object.fromEntries(LADOS_DAS_FRESTAS.map((lado) => [sementeDaFresta(lado), { tipo: 'vetor3' }])) : {}),
+      ...(frestas ? Object.fromEntries(ladosDasFrestas.map((lado) => [sementeDaFresta(lado), { tipo: 'vetor3' }])) : {}),
       ...Object.fromEntries(luzes.flatMap((l) => l.sementes)),
     },
     artefatos: { entra: [], sai: ['mecanifica.malha-poligonal@1', 'mecanifica.parte@1'] },
@@ -108,9 +127,9 @@ function composicao(detalhes = {}) {
       ...luzes.flatMap((l) => l.operacao),
       { id: 'parte-carroceria', operacao: 'parte', argumentos: { nome: 'carroceria', sel: conexo([0, BAIXO, 0], [0, 1, 0]) } },
       ...RODAS.map((roda) => ({ id: `parte-${hifens(roda)}`, operacao: 'parte', argumentos: { nome: 'rodas', sel: conexo(p(sementeDaRoda(roda)), [0, 1, 0]) } })),
-      ...VIDROS.map((vidro) => ({ id: `parte-vidro-${hifens(vidro)}`, operacao: 'parte', argumentos: { nome: 'vidros', sel: conexo(p(sementeDoVidro(vidro)), DIRECAO_DO_VIDRO[vidro]) } })),
+      ...carroceria.vidros.map((vidro) => ({ id: `parte-vidro-${hifens(vidro)}`, operacao: 'parte', argumentos: { nome: 'vidros', sel: conexo(p(sementeDoVidro(vidro)), vidro === 'vidroTraseiro' && carroceria.paredeEmPe ? DIRECAO_DO_VIDRO_EM_PE : DIRECAO_DO_VIDRO[vidro]) } })),
       ...(paraChoques ? PARA_CHOQUES_DA_COMPOSICAO.map((nome) => ({ id: `parte-para-choque-${nome}`, operacao: 'parte', argumentos: { nome: 'paraChoques', sel: conexo(p(sementeDoParaChoque(nome)), DIRECAO_DO_PARA_CHOQUE[nome]) } })) : []),
-      ...(frestas ? LADOS_DAS_FRESTAS.map((lado) => ({ id: `parte-fresta-${lado.toLowerCase()}`, operacao: 'parte', argumentos: { nome: 'frestas', sel: conexo(p(sementeDaFresta(lado)), DIRECAO_DA_FRESTA[lado]) } })) : []),
+      ...(frestas ? ladosDasFrestas.map((lado) => ({ id: `parte-fresta-${hifens(lado).replace(/^-/, '')}`, operacao: 'parte', argumentos: { nome: 'frestas', sel: conexo(p(sementeDaFresta(lado)), carroceria.frestas[lado]) } })) : []),
       ...luzes.flatMap((l) => l.partes),
       { id: 'solido-carroceria', operacao: 'solido', argumentos: { sel: { grupo: 'carroceria' } } },
       { id: 'solido-rodas', operacao: 'solido', argumentos: { sel: { grupo: 'rodas' } } },
@@ -123,7 +142,7 @@ function composicao(detalhes = {}) {
 }
 
 export const COMPOSICAO_DO_CARRO = composicao();
-/* uma composição por combinação dos detalhes à parte, na ordem binária deles: a primeira é a de antes da camada */
-export const COMPOSICOES = Object.freeze(Array.from({ length: 2 ** DETALHES_A_PARTE.length }, (_, k) => (k === 0
+/* por carroceria, uma composição por combinação dos detalhes à parte, na ordem binária deles: a primeira é a de antes da camada */
+export const COMPOSICOES = Object.freeze(CARROCERIAS.flatMap((carroceria, c) => Array.from({ length: 2 ** DETALHES_A_PARTE.length }, (_, k) => (c === 0 && k === 0
   ? COMPOSICAO_DO_CARRO
-  : composicao(Object.fromEntries(DETALHES_A_PARTE.map(({ chave }, i) => [chave, Boolean(k & (1 << i))]))))));
+  : composicao(Object.fromEntries(DETALHES_A_PARTE.map(({ chave }, i) => [chave, Boolean(k & (1 << i))])), carroceria)))));

@@ -17,3 +17,18 @@ As [opções de roda](roda-opcoes.png): a de hoje, a calota afundada uns 34 mm c
 ## As medidas dos desenhos
 
 Em mm, z contado da ponta da frente da lataria, sem o para-choque, e altura do chão. Comuns às três: lataria de 4.900 no desenho, entre-eixos 2.960, eixo dianteiro em 860, pneu de 680, cintura 1.010, base do para-brisa em 1.420, começo do teto em 2.060, porta da frente a partir de 1.590, borda da caçamba na cintura. Cabine: A com a porta até 2.640 e a parede de trás vertical em 2.750; B com a porta até 2.640, a janela de trás de 2.690 a 2.985 no alto e 3.055 embaixo, e a parede de 3.030 no alto a 3.160 na cintura; C com as portas divididas em 2.560 e a parede de 3.330 no alto a 3.470. A caçamba começa 40 mm atrás da parede. Por dentro dela: piso a 600, parede de 70, volume da roda a 770 de altura com 230 de largura. As medidas pedidas ao gerador são as da caixa inteira, para-choques inclusos, como nos outros carros.
+
+## A cabine simples no gerador
+
+Os comprimentos do desenho foram comprimidos na proporção da caixa inteira, de 5.061 mm com os para-choques para 4.900; as alturas e a roda, de 680 mm, ficaram.
+
+| Hipótese | Ensaio | Resultado medido | Destino |
+|---|---|---|---|
+| A caçamba cabe nas operações que o núcleo tem | dois recortes por três vistas, subtraídos do corpo de baixo cheio: o vão entre os volumes das rodas e o vão na largura inteira, com o lado que contorna os volumes | malha fechada de 1.516 triângulos com o sulco e 1.708 com a linha das portas, 0 face fina, e as 400 verticais de uma grade de 20 por 20 abertas por cima, com piso | mantido, em `cacamba.js` |
+| O arco da roda fura o piso | volume de chapa de 40 mm sobre o arco e a parede da caixa de roda; o mesmo carro sem o volume | com ele, ao menos 34 mm de chapa em todo ponto fora do para-choque; sem ele, a grade acusa o furo | mantido |
+| O para-choque de trás aparece dentro da caçamba | o piso na fração do desenho, a 595 mm, contra o alto do para-choque, a 581 mm | sobravam 14 mm, e a cauda alta punha o para-choque acima do piso | o piso fica ao menos 20 mm acima dele, a 601 mm |
+| O bolsão da roda se acha só pela distância ao eixo | a picape com a receita do carro de base | o piso entre os volumes saiu pintado do escuro do bolsão | corrigido: na picape a seleção também pede o pedaço ligado ao fundo da caixa de roda |
+| A roda do desenho dá faces finas na soleira | `folgaDoArco` 0,161 e `alturaDaSoleira` 0,726, os padrões, e variações dos dois | 2 faces finas com os padrões, 0 com 0,15 e 0,7 | 0,15, que dá a altura do arco do desenho, e 0,7 no perfil |
+| O sulco da linha da cabine segue a dobra da soleira e a da cintura | a fresta sobre a seção inteira do corpo | o fundo saía com faces de 1,6 e 3,6 mm nas duas pontas | corrigido: a linha corre só no trecho dela, estendido reto além das pontas |
+
+As vistas do perfil: [lateral](simples-lateral.png), [frente](simples-frente.png), [de trás](simples-tras.png), [traseira](simples-traseira.png) e [de cima](simples-cima.png). A linha da tampa encosta no alto do para-choque de trás, com volume comum zero, e a medida de contatos acusa esse par.

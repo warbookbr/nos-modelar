@@ -14,6 +14,9 @@
      superfície do lado na seção (o corpo de baixo e a estufa), e a planta a cobre. No `vinco`, a carroceria perde o sulco; na `linha`,
      perde o mesmo sulco e a tira rente o enche (a parte `frestas`), com a face de fora no plano da lataria, como o vidro rente.
 
+   - linhas da picape, da mesma escolha `fresta`: a da cabine com a caçamba, vertical no lado, e as duas da tampa, na face de trás, por
+     dentro das lanternas (`E.cacamba`).
+
    Os trechos do lado de cada fresta levam o nome da camada da folha lateral (`portaDianteira`, `portaTraseira`), e os da frente e da
    planta começam por ele: a conferência acha a linha da folha pelo nome da face.
 
@@ -30,6 +33,8 @@ export const PROFUNDIDADE_DA_FRESTA = 10;
 export const FOLGA_DO_RECORTE = 30;
 
 export const LADOS = Object.freeze({ Esq: 1, Dir: -1 });
+/** As linhas da picape, que a fresta desenha e nenhuma folha tem: a da cabine com a caçamba e a da tampa. */
+export const LINHAS_DA_PICAPE = Object.freeze({ linhaDaCabine: 'linhaDaCabine', linhaDaTampa: 'linhaDaTampa' });
 /** As camadas da folha lateral que as frestas desenham. */
 export const CAMADAS_DAS_FRESTAS = Object.freeze({ dianteira: 'portaDianteira', traseira: 'portaTraseira' });
 export const PARA_CHOQUES = Object.freeze(['dianteiro', 'traseiro']);
@@ -71,12 +76,35 @@ export function cadeiasDasPortas(E) {
   ];
 }
 
+/* A linha entre a cabine e a caçamba da picape, como cadeia do lado, sobre a seção do corpo entre a quina da soleira e a borda, estendida
+   reta além das duas: com a dobra de cada ponta o fundo do sulco saía com faces de 1,6 e 3,6 mm. Ela acaba no alto da lataria, e o recorte passa dele
+   (`FOLGA_DO_RECORTE`), sem o fundo reto, cuja corda mudaria com a altura e não casaria com a da tira. */
+const cadeiaDaCabine = (E, recorte) => {
+  const [pe, alto] = E.cacamba.linhaDaCabine;
+  return { camada: LINHAS_DA_PICAPE.linhaDaCabine, nome: 'linhaDaCabine', secao: E.corpo.slice(1), pts: [pe, recorte ? [alto[0], alto[1] + FOLGA_DO_RECORTE] : alto] };
+};
+/* as vistas de uma linha da tampa, do lado `sx`: a tira de `de` a `ate` mm para fora da face de trás, na largura da fresta */
+function vistasDaLinhaDaTampa(E, sx, de, ate) {
+  const { x, pts } = E.cacamba.linhaDaTampa;
+  const [y0, y1] = [pts[0][1], pts.at(-1)[1] + (ate > 0 ? FOLGA_DO_RECORTE : 0)];
+  /* a linha passa das alturas nas duas pontas, e a frente a corta; subindo pela face de trás, a esquerda é para fora (-z) */
+  const passa = 2 * FOLGA_DO_RECORTE;
+  const lado = prefixar('linhaDaTampa', tira([alem(pts[1], pts[0], passa), ...pts.slice(1, -1), alem(pts.at(-2), pts.at(-1), passa)], -de, -ate));
+  const zs = Object.values(lado).flat().map(([z]) => z);
+  const xs = [sx * x - LARGURA_DA_FRESTA / 2, sx * x + LARGURA_DA_FRESTA / 2];
+  return {
+    lado: { trechos: lado },
+    frente: { trechos: retangulo('linhaDaTampaFrente', xs, [y0, y1]) },
+    planta: { trechos: retangulo('linhaDaTampaPlanta', xs, [Math.min(...zs) - 1, Math.max(...zs) + 1]) },
+  };
+}
+
 /* a superfície do lado da carroceria na seção, meio lado (x > 0), subindo de y0 a y1: o corpo de baixo e a estufa, que começa no último
    ponto dele, estendidos pelas retas das pontas */
-const superficieDoLado = (E, y0, y1) => menorXDasCadeias([[...E.corpo, ...E.estufa.slice(1)]], y0, y1);
+const superficieDoLado = (E, y0, y1, secao = [...E.corpo, ...E.estufa.slice(1)]) => menorXDasCadeias([secao], y0, y1);
 
 /* as vistas de uma cadeia do lado `sx`, com a tira de `de` a `ate` mm para fora da superfície */
-function vistasDaFresta(E, { camada, nome, pts }, sx, de, ate, { fundoReto = false } = {}) {
+function vistasDaFresta(E, { camada, nome, pts, secao }, sx, de, ate, { fundoReto = false } = {}) {
   const w = LARGURA_DA_FRESTA / 2;
   /* a faixa em volta da cadeia: o anel da linha deslocada para um lado e, de volta, para o outro */
   const faixa = [...deslocar(pts, w), ...deslocar(pts, -w).reverse()];
@@ -84,7 +112,7 @@ function vistasDaFresta(E, { camada, nome, pts }, sx, de, ate, { fundoReto = fal
   const [z0, z1] = caixa(faixa, 0);
   const alem = Math.max(Math.abs(de), Math.abs(ate)) + 1;
   /* subindo pela superfície do lado esquerdo, a direita é para fora */
-  const sup = superficieDoLado(E, y0 - alem, y1 + alem);
+  const sup = superficieDoLado(E, y0 - alem, y1 + alem, secao);
   /* com o fundo reto, o fundo da tira é a corda das pontas dele, que a seção convexa deixa por dentro */
   const t = tira(sup, de, ate);
   let frente = prefixar(nome, fundoReto ? { ...t, fundo: [t.fundo[0], t.fundo.at(-1)] } : t);
@@ -296,6 +324,14 @@ export function vistasDosDetalhes(E, camadas) {
       const fundoReto = E.fresta === 'linha';
       recortes[chave] = vistasDaFresta(E, cadeia, sx, -PROFUNDIDADE_DA_FRESTA, FOLGA_DO_RECORTE, { fundoReto });
       if (E.fresta === 'linha') frestas[chave] = vistasDaFresta(E, cadeia, sx, -PROFUNDIDADE_DA_FRESTA, 0, { fundoReto });
+    }
+    /* as da picape: a da cabine com a caçamba, no lado, e a da tampa, na face de trás */
+    if (E.cacamba) for (const [lado, sx] of Object.entries(LADOS)) {
+      recortes[`linhaDaCabine${lado}`] = vistasDaFresta(E, cadeiaDaCabine(E, true), sx, -PROFUNDIDADE_DA_FRESTA, FOLGA_DO_RECORTE);
+      recortes[`linhaDaTampa${lado}`] = vistasDaLinhaDaTampa(E, sx, -PROFUNDIDADE_DA_FRESTA, FOLGA_DO_RECORTE);
+      if (E.fresta !== 'linha') continue;
+      frestas[`linhaDaCabine${lado}`] = vistasDaFresta(E, cadeiaDaCabine(E, false), sx, -PROFUNDIDADE_DA_FRESTA, 0);
+      frestas[`linhaDaTampa${lado}`] = vistasDaLinhaDaTampa(E, sx, -PROFUNDIDADE_DA_FRESTA, 0);
     }
   }
   /* as luzes: o afunilamento dos cantos e o recorte de cada peça entram nos recortes da carroceria */

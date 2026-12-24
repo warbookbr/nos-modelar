@@ -46,7 +46,7 @@ export const FOLGA_DO_RECORTE = 30;
 export const JANELAS = Object.freeze(['dianteira', 'traseira']);
 export const LADOS = Object.freeze({ Esq: 1, Dir: -1 });
 const maiuscula = (s) => s[0].toUpperCase() + s.slice(1);
-/** Os nomes dos vidros, na ordem: as quatro janelas, o para-brisa e o vidro traseiro. */
+/** Os nomes dos vidros, na ordem: as quatro janelas, o para-brisa e o vidro traseiro. A picape de cabine simples não tem as janelas de trás. */
 export const VIDROS = Object.freeze([
   ...JANELAS.flatMap((j) => Object.keys(LADOS).map((l) => `janela${maiuscula(j)}${l}`)),
   'paraBrisa', 'vidroTraseiro',
@@ -200,7 +200,8 @@ export function vistasDosVidros(E, tecnica = TECNICA_DO_VIDRO, { recuo = RECUO }
   const { vidro, recorte } = tiras(tecnica, recuo);
   const vidros = {};
   const recortes = {};
-  for (const janela of JANELAS) for (const [lado, sx] of Object.entries(LADOS)) {
+  /* a picape de cabine simples não tem a janela de trás */
+  for (const janela of JANELAS.filter((j) => E.janelas[j])) for (const [lado, sx] of Object.entries(LADOS)) {
     const nome = `janela${maiuscula(janela)}${lado}`;
     vidros[nome] = vistasDaJanela(E, E.janelas[janela], sx, ...vidro, nome);
     if (recorte) recortes[nome] = vistasDaJanela(E, E.janelas[janela], sx, ...recorte, `recorte${maiuscula(nome)}`);
