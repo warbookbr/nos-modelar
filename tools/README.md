@@ -119,6 +119,7 @@ Quem trabalha chama, com `npm run <comando> -- <argumentos>`; a que não tem com
 | `vao:partes` | O vão e o degrau entre partes vizinhas, medidos sobre a malha, e a lista das partes soltas. |
 | `variantes` | Captura as variantes de uma receita lado a lado. |
 | `varrer` | Varre os parâmetros de uma receita e devolve os candidatos medidos, sem escrever nela. |
+| `vestir` | Solta um pano sobre um móvel e mostra o resultado. |
 | `vincos-das-linhas` | Casa as linhas 3D lidas do pacote cego com as colunas e as estações nomeadas da gaiola de uma receita. |
 | `vista:rapida` | A imagem sombreada de uma opção de esboço numa vista, tirada da malha em JavaScript, sem navegador. |
 | `vistas:superficie` | A luz rasante e a curvatura da lataria de uma peça, e a conferência de que o pacote do crítico as trouxe. |

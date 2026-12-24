@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 872,
+  "verificacoes": 874,
   "gates": 46,
-  "testes": 826,
-  "completas": 95,
+  "testes": 828,
+  "completas": 97,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -1263,6 +1263,24 @@
     "camada": "lento",
     "segundos": 35.7,
     "origem": "62b4e19ab 2026-10-12"
+   }
+  },
+  {
+   "id": "procedural/familias/tecido/vestir.test",
+   "caminho": "procedural/familias/tecido/vestir.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "pano que entra no móvel ou cruza com ele mesmo sem recusa, malha aberta, resultado que muda ao repetir, teto de triângulos",
+    "escopo": [
+     "procedural/familias/tecido/queda.js",
+     "procedural/familias/tecido/vestir.js"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "fatia 2 do plano de tecido, 2026-12-24",
+    "prova": "procedural/familias/tecido/vestir.test.mjs"
    }
   },
   {
@@ -11092,6 +11110,23 @@
     "gerada": true,
     "camada": "rapido",
     "origem": "b1f22c610 2026-10-28"
+   }
+  },
+  {
+   "id": "tools/modelar/vestir.test",
+   "caminho": "tools/modelar/vestir.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "imagem vazia ou ilegível, pedido recusado que sai como certo, ou móvel desenhado com face virada",
+    "escopo": [
+     "tools/modelar/vestir.mjs"
+    ],
+    "camada": "rapido",
+    "teto": "8",
+    "origem": "fatia 2 do plano de tecido, 2026-12-24",
+    "prova": "tools/modelar/vestir.test.mjs"
    }
   },
   {

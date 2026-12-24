@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2981 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2986 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -1696,6 +1696,12 @@
 - `index.js` — index.js — a família `superficie-aerodinamica` carregada: o contrato `familia.json`, as composições e o `derivar`. O registro do produto (`procedural/familia…
 - `superficie-aerodinamica.test.js` — superficie-aerodinamica.test.js — a família `superficie-aerodinamica` medida na malha e nos argumentos que o `derivar` entrega. O perfil NACA (o bordo de fug…
 - `superficie.js` — superficie.js — as seções do `loft` de uma superfície aerodinâmica: a parte fixa, o comando de cada lado e as portas, em metro.
+
+## procedural/familias/tecido/
+
+- `queda.js` — queda.js — o pano que cai sobre um apoio, em milímetro: a grade alinhada às quinas do apoio, a queda por restrições de posição e a malha fechada com espessura.
+- `vestir.js` — vestir.js — o jeito simples de pôr um pano sobre um móvel, em milímetro: diz-se o móvel, quanto o pano passa de cada lado e o nível de realismo, e sai a malh…
+- `vestir.test.mjs` — O pano que cai: as formas certas passam nos limites medidos por fora, e cada limite recusa a forma errada dele. --- defeito: pano que entra no móvel ou cruza…
 
 ## procedural/familias/tubulacao/
 
@@ -5163,6 +5169,8 @@
 - `variantes.mjs` — variantes.mjs — as variantes de uma receita lado a lado: a receita rodada com cada troca de valores da TABELA que ela declara em `VARIANTES`, capturada na ba…
 - `varrer-peca.mjs` — varrer-peca.mjs — CLI da varredura paramétrica.
 - `varrer-peca.test.mjs` — Prova de R01: a varredura reproduz, sem dica nenhuma, o achado que motivou o plano — e nunca aplica o vencedor que encontra.
+- `vestir.mjs` — vestir.mjs — solta um pano sobre um móvel e mostra o resultado: as medidas na tela e a imagem de duas vistas, em segundos.
+- `vestir.test.mjs` — O comando `vestir`: grava uma imagem PNG que mostra o pano, imprime as medidas e recusa com saída 1. --- defeito: imagem vazia ou ilegível, pedido recusado q…
 - `vinco-na-imagem.test.mjs` — vinco-na-imagem.test.mjs — a dobra viva chega à imagem como aresta, nos dois caminhos de imagem: a cena da bancada (`adaptarThree`, que põe a normal de cada …
 - `vinco-oculto-pecas.test.mjs` — vinco-oculto-pecas.test.mjs — a régua de vinco e chanfro não declarados (`vinco-oculto.mjs`) contra as peças que a calibram: pega a faixa da peça dos tubos f…
 - `vinco-oculto.mjs` — vinco-oculto.mjs — acha na superfície de subdivisão o vinco e o chanfro que a receita não declarou, e desenha onde estão.

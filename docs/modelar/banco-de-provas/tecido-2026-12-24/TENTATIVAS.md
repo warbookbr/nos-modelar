@@ -5,3 +5,8 @@
 | a régua acusa o pano que entra no apoio mesmo quando nenhum vértice entra | `node medir.mjs --controle`: caixa a 5 mm, caixa 20 mm para dentro e triângulo cortado por uma quina | folga de 5 mm; fundo de 20 mm; fundo de 50 mm com 0 mm nos vértices | ficou |
 | uma simulação por restrições de posição com passos fixos cabe na geração da peça | sonda descartável, pano de 1,8 m sobre caixa de 1 m, 512 a 4.608 triângulos, 3 s simulados | 0,1 a 1,4 s, esticamento médio de 0,27% a 0,64%, os mesmos bytes ao repetir na mesma máquina | ficou (parcial): falta o repouso e outra máquina |
 | basta afastar os pontos do pano para ele não entrar no apoio | a mesma sonda, contando as arestas que entram mais de 1 mm | 36 de 544 arestas entram com 512 triângulos | descartada: a colisão precisa valer na aresta e na face |
+| a grade com linhas nas quinas do apoio evita a face furada | `cair` sobre o leito e a mesa, amostras no vértice, na aresta e no meio da face | entrou de 0 a 5,5 mm conforme o caso; o pano escorrega e a linha sai da quina | ficou (parcial) |
+| um acerto final, que empurra cada face repartida em 64 para fora, tira o resto | o mesmo, com o fio refeito entre os empurrões | de 5,5 mm para no máximo 0,1 mm, com 1,0% de esticamento; sem refazer o fio o esticamento ia a 9,7% | ficou |
+| viés e dobra duros seguram a forma | maciez de 2e-8 e 4e-6 | o cobertor arqueia e sai da cama, porque o pano não cisalha | descartada: 4e-5 e 2e-4 |
+| mais sobra na barra dá dobras maiores | sobra de 20% no cobertor | as pontas da cabeceira levantam do colchão | descartada: a dobra se mede sem a sobra, e o fio encolhe com pouca força |
+| afinar o pano só onde a dobra aperta tira o cruzamento da espessura | toalha de mesa, 6 mm | de 4 a 16 pares cruzados para 0 | ficou |
