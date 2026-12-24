@@ -1,6 +1,6 @@
 # Encaixe com giro, normal suave na exportação e cinco conferências de cena
 
-**Estado:** ativo
+**Estado:** concluído
 
 **Núcleo:** não
 
@@ -66,4 +66,6 @@ As fatias 1, 2 e 3 foram feitas em 2026-12-24, com as medidas em [conferências 
 
 ## Fechamento
 
-A preencher.
+Concluído em 2026-12-24, com os seis itens do gate medidos no registro do banco de provas: 11 arquivos iguais byte a byte, 32 giros dentro de 0,001 grau, 33 testes das conferências e do comando, e a cena do ramo com 0 achados no caso certo e os mesmos achados nos 18 defeitos plantados. A comparação com o ramo usou um tradutor que ficou fora do repositório, e o CI não a refaz. A normal suave não foi vista num programa de destino.
+
+Devolução ao Cérebro: `.claude/skills/auditar-montagem/SKILL.md`, `.claude/skills/auditar-montagem/references/revalidar.md`, `docs/modelar/usar/EXPORTACAO.md`

@@ -44,4 +44,5 @@ Separe fatos estruturais, medidas, observações visuais e inferências. Informe
 
 ## Apoios
 
+- `references/revalidar.md`: também para peças soltas numa cena, por `npm run conferir:cena`.
 - `references/achados-e-mcp.md`: ao escrever um achado `achados-critica-visual` ou usar o perfil `autoria`.
