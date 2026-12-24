@@ -41,3 +41,5 @@ Dois agentes novos, com o contexto da sessão à vista, e por isso sem prova ceg
 ## A perua do gerador passa a ser a de 4.770 mm
 
 Entre as duas com o corte, a pessoa escolheu a 4 do [desenho](esbocos-corte-no-meio.png): "a 4 sim, aprovada" (por: brigsd, 2026-12-24). É a perua de 4.900 por 1.820 por 1.440 mm com 130 mm a menos na porta da frente: a frente, o para-brisa, a janela de trás, a coluna e a traseira ficam como estavam, e tudo o que vem atrás do corte anda 130 mm. Ela substitui o perfil de 4.200 mm.
+
+Sobre a perua de 4.770 mm feita pelo gerador, [de lado](nova-lateral.png), [da frente](nova-frente.png) e [de trás](nova-tras.png): "sim, aprovo a perua de 4,77 m e pode enviar" (por: brigsd, 2026-12-24).

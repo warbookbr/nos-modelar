@@ -1,6 +1,6 @@
 # O gerador de carro low poly faz perua
 
-**Estado:** ativo
+**Estado:** concluído
 
 **Núcleo:** não
 
@@ -55,4 +55,8 @@ A janela a mais muda a lista de vidros da família, que tem seis nomes fixos: se
 
 ## Fechamento
 
-Preencher ao concluir ou cancelar.
+Concluído em 2026-12-24. A perua aprovada tem 4.770 por 1.820 por 1.440 mm, duas portas e duas janelas por lado, 1.436 triângulos, malha fechada, sem aba e sem canto oblíquo; ela tomou o lugar da primeira, de 4.200 mm, que a pessoa aprovou e depois trocou. Os 6 perfis anteriores e o carro de base saíram com 0 mudança. A prova da skill foi feita por dois agentes, de 4.900 e de 5.050 mm, com medida exata, antes da troca do perfil, e não foi repetida depois dela.
+
+O que o objeto revelou e virou ferramenta: a recusa do vidro de trás deitado além de 42 graus, no hatch e na perua, e o teto até 0,5 do comprimento.
+
+Devolução ao Cérebro: `.claude/skills/modelar-carro-low-poly/SKILL.md`, `docs/modelar/contratos/CONTRATO-DA-FAMILIA.md`, `docs/modelar/banco-de-provas/perua-lowpoly-2026-12-23/TENTATIVAS.md`.
