@@ -14,4 +14,4 @@ As respostas vão para a tabela da seção `## Juntas` do `ALINHAMENTO.md`: a ju
 
 ## Sem a pessoa na rodada
 
-O agente despachado não faz perguntas nem escreve o aceite. Ele põe cada escolha que a referência não decide, e cada medida que nenhuma vista mostra, na seção `## Decisões que dependem da pessoa`, um parágrafo por escolha, com a recomendação dele, e devolve o trabalho a quem conduz.
+O agente despachado não faz perguntas nem escreve o aceite. Ele põe cada escolha que a referência não decide, e cada medida que nenhuma vista mostra, na seção `## Decisões que dependem da pessoa`, um parágrafo por escolha, com a recomendação dele, e devolve o trabalho a quem conduz. A forma que só se decide vendo fica só no `.esboco.json`: a pessoa escolhe vendo as opções, em `escolher-forma`, depois do aceite e antes de modelar.

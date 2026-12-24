@@ -14,9 +14,9 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
 import { FAMILIAS } from '../../procedural/familias/index.js';
-import { impressaoDasFontes } from '../modelar/rodada-de-modelagem.mjs';
+import { impressaoDasFontes, linhaDaAcao } from '../modelar/rodada-de-modelagem.mjs';
 import { rodar as rodarAlinhamento } from './alinhamento.mjs';
-import { lugarDaPeca, rodar } from './lugar.mjs';
+import { linhaDoLugar, lugarDaPeca, rodar } from './lugar.mjs';
 
 const REPO = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 const RAIZ = mkdtempSync(join(tmpdir(), 'gerador-'));
@@ -165,6 +165,36 @@ describe('as fichas de criticar e decidir', () => {
     }
     /* a ficha pedida de uma parte é a de modelar, e não a de criticar */
     expect((await fichaDe('f-criticar', { parte: 'esferas' })).arquivo).toMatch(/modelar-parte-conduzir\.md$/);
+  });
+
+  it('a de decidir só manda corrigir antes o que contraria o pedido, e nenhuma diz em que rodada o laço para', async () => {
+    const decidir = await fichaDe('f-decidir');
+    expect(decidir.texto).toContain('só o número da `TABELA` que contraria o pedido da pessoa');
+    expect(decidir.texto).toContain('tratá-lo no gerador');
+    const criticar = await fichaDe('f-corrigida');
+    expect(criticar.texto).toContain('de novo só na versão que a pessoa pedir');
+    expect(criticar.texto).toContain('registre-a antes de mexer na receita');
+    for (const { texto } of [decidir, criticar]) expect(texto).not.toContain('o laço para na');
+    expect((await fichaDe('f-criticar-zero')).texto).toContain('o laço para na');
+  });
+
+  it('depois do muda a peça de gerador se corrige pelos números, sem modelador, e a feita do zero continua a despachá-lo', async () => {
+    const muda = { rodadas: [COM_DEFEITO], decisoes: [[1, 'muda']] };
+    const { texto } = await fichaDe(peca('f-muda', muda));
+    expect(texto).toContain('peça de gerador: não despache modelador');
+    expect(texto).not.toContain('> Você é o modelador');
+    const zero = peca('f-muda-zero', { ...DO_ZERO, ...muda });
+    gravar(zero, 'ALINHAMENTO.md', ACEITO);
+    expect((await fichaDe(zero)).texto).toContain('> Você é o modelador');
+    expect((await fichaDe(zero)).texto).not.toContain('peça de gerador: não');
+  });
+
+  it('o registro não manda corrigir a peça que o lugar já manda à pessoa', async () => {
+    const acao = { acao: 'modelar', motivo: '1 defeito em aberto' };
+    const dita = async (nome) => linhaDaAcao(acao, { peca: nome, lugar: `\n${linhaDoLugar(await lugarDe(nome))}` });
+    expect(await dita('f-decidir')).toMatch(/^próxima ação: decidir — /);
+    expect(await dita('f-muda-zero')).toBe('próxima ação: modelar — 1 defeito em aberto');
+    expect(linhaDaAcao(acao, { peca: 'objeto/peca', lugar: '\nlugar: decidir (regra 9)' })).toContain('modelar');
   });
 
   it('a mensagem ao crítico é a mesma nas duas fichas de criticar', () => {

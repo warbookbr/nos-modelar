@@ -479,7 +479,7 @@ const cabecaDoEstado = (f, u) => [`peça: \`${f.peca}\`; foco: \`${u.ref}\`, a p
 function estadoDeCriticar(f, lugar) {
   const u = f.unidades.find((x) => x.ref === lugar.foco);
   const { limite } = u.paradas;
-  const linhas = [...cabecaDoEstado(f, u), `o que trouxe aqui: falta ${lugar.falta}`, `rodadas gravadas: ${u.rodadas.length}${Number.isFinite(limite) ? `; o laço para na ${limite}` : ', sem limite'}`];
+  const linhas = [...cabecaDoEstado(f, u), `o que trouxe aqui: falta ${lugar.falta}`, `rodadas gravadas: ${u.rodadas.length}${f.gerador ? '; o crítico passa uma vez, e de novo só na versão que a pessoa pedir com `muda`' : Number.isFinite(limite) ? `; o laço para na ${limite}` : ', sem limite'}`];
   if (u.ultima) {
     const { numero, medidas, veredito } = u.ultima;
     linhas.push(`rodada ${numero}, a última: ${!medidas.passou ? 'a medida reprovou' : veredito ? `nota ${veredito.nota}, ${veredito.defeitos.length} defeito(s)` : 'sem veredito'}`);
@@ -495,7 +495,7 @@ function casoDeDecidir(u, f) {
   if (decisao?.efeito === 'pausa') return `pausada: ${decisao.decisao}`;
   if (declarada(u)) return 'a receita ficou sem rodada, e falta a pessoa aceitar a forma vendo a imagem';
   if (fechou(u)) return 'a rodada fechou, sem defeito e com a nota mínima';
-  if (vaiComDefeito(u, f)) return `a peça de gerador passou pelo crítico, que é uma vez só, com ${notaDaJulgada(u)}. Mostre a peça, diga cada defeito e pergunte se a forma está aceita ou o que muda`;
+  if (vaiComDefeito(u, f)) return `a peça de gerador passou pelo crítico, que é uma vez só fora da versão que a pessoa pede, com ${notaDaJulgada(u)}. Mostre a peça, diga cada defeito e pergunte se a forma está aceita ou o que muda`;
   const { acao, motivo } = proximaAcao(u.rodadas, u.paradas);
   return `${acao === 'parar-limite' ? 'parada no limite' : 'parada sem convergência'}: ${motivo.replace(/\.$/, '')}`;
 }
@@ -551,6 +551,7 @@ function estadoDeModelar(f, lugar, papel) {
     `peça: \`${f.peca}\`; foco: \`${lugar.foco}\`, ${lugar.parte ? `parte \`${lugar.parte}\`` : 'a peça inteira'}`,
     `receita: \`${caminhoDaReceita(f, u)}\``,
     ...motivoDeModelar(f, lugar, u, papel),
+    ...(f.gerador && papel === 'quem-conduz' ? ['peça de gerador: não despache modelador; mude só os números que o pedido da pessoa ou a medida cobra, e o que nenhum número resolve falta ao gerador: pare, diga à pessoa e recomende um plano que o acrescente, por `npm run lugar -- --trabalho=plano`'] : []),
   ];
   const outras = outrasPartes(f, lugar, u);
   if (outras.length) linhas.push(`${lugar.parte ? 'outras partes citadas, a corrigir na mesma volta' : 'nenhuma parte foi citada; a ficha de cada uma'}: ${outras.map((o) => `\`${o.nome}\` (\`${o.comando}\`)`).join(', ')}`);
@@ -606,6 +607,7 @@ const caminhoDaReceita = (f, u) => relative(f.raiz, u.receita).split(sep).join('
 
 /* A mensagem que quem conduz manda ao modelador: só o comando da ficha de cada parte, porque o resto a ficha traz. */
 function despachoDoModelador(f, lugar) {
+  if (f.gerador) return 'Nenhuma: a peça de gerador se corrige pelos números, sem modelador.';
   const u = f.unidades.find((x) => x.ref === lugar.foco);
   const partes = [lugar.parte, ...outrasPartes(f, lugar, u).map((o) => o.nome)].filter(Boolean);
   const comandos = lugar.parte && partes.length === 1 && !lugar.pedida ? [comandoDaFicha(f, null)] : partes.map((nome) => comandoDaFicha(f, nome));

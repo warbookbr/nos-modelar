@@ -14,7 +14,7 @@ Aqui a pessoa e quem conduz combinam o objeto, e o combinado fica escrito no `PL
 
 `npm run familia -- ver` lista os geradores. Se um faz o objeto, a ficha é outra: `npm run lugar -- {{peca}} --nova --familia=<id>`. Se o pedido é da linha do que um deles faz, como outro carro no mesmo estilo, e falta a forma, não a modele à mão nem crie nada: pare, diga à pessoa o que falta e recomende um plano que a acrescente (`npm run lugar -- --trabalho=plano`). Sem parentesco com gerador, siga abaixo.
 
-Sem a pessoa por perto, ponha as escolhas dela em `## Decisões que dependem da pessoa` e devolva; na parada, devolva só o pedido, o que falta e a recomendação.
+Sem a pessoa por perto, ponha as escolhas dela em `## Decisões que dependem da pessoa`, menos a do passo 8, e devolva; na parada, devolva só o pedido, o que falta e a recomendação.
 
 ## Como fazer
 
@@ -24,12 +24,12 @@ Escreva cada resposta no arquivo na hora em que ela é dada. Faça uma pergunta 
 2. Pergunte onde o objeto termina, como funciona e em que ordem se monta. Para cada parte, pergunte em qual anterior ela encosta, por qual superfície e com que folga. Se algo se move, siga também `npm run abrir -- mecanismo`.
 3. Com os nomes das partes escritos no `PLANO`, rode as perguntas do alinhamento.
 4. Se há imagem, abra-a, diga o que vê corpo por corpo e peça a correção. Todo corpo que se distingue vira parte, e o que ficar de fora fica por decisão escrita da pessoa. Confira para onde aponta cada ponta e escreva a origem no `TOPO` com a convenção que a medida usa: na vista lateral a direita da imagem é +z, na frontal é +x, na superior é +x com o alto em -z. Imagem gerada por IA dá o caráter da forma e nunca a medida. Sem imagem, escreva em `referencias/alvo.md` a descrição que a pessoa deu, com o que o objeto faz e as medidas ditas, e cite esse arquivo em `referencias`.
-5. Para cada parte, diga à pessoa o que nenhuma vista mostra e pergunte: a espessura da parede, a largura do que fica atrás de outra parte, se um vão é aberto ou fechado e como é por dentro. A resposta vai para a `forma` da parte no `PLANO`, com o número, e para a tabela de medidas. Sem resposta, a sua suposição vai para `## Decisões que dependem da pessoa`, e o modelador não escolhe sozinho.
+5. Para cada parte, diga à pessoa o que nenhuma vista mostra e pergunte: a espessura da parede, a largura do que fica atrás de outra parte, se um vão é aberto ou fechado e como é por dentro. A resposta vai para a `forma` da parte no `PLANO`, com o número e o material que ela citar, e para a tabela de medidas. Sem resposta, a sua suposição vai para `## Decisões que dependem da pessoa`.
 6. Fixe a escala: uma medida real em milímetros, da qual as outras saem. Quando duas vistas divergem em mais de 5% na mesma proporção, leve a divergência à pessoa com a sua recomendação.
-7. Pergunte o grau de realismo em duas opções: silhueta com volumes simples, ou todos os corpos com a aresta trabalhada.
-8. Combine a forma de cada parte e escolha a técnica dela pela lista abaixo. A que a pessoa só decide vendo fica em aberto: grave `referencias/<nome>.esboco.json` com `{ "emAberto": true, "plano": "<o que está em disputa>", "opcoes": [] }`, diga na `forma` da parte o que falta escolher, e siga. O aceite vale com ela em aberto, e as opções são mostradas em `escolher-forma`, depois da referência e antes de modelar.
-9. Liste os pares que se tocam em `contatos`, os que não podem se tocar em `separados`, e o que faria a pessoa reprovar o objeto em `criteriosDeReprovacao`, cada critério numa frase que se possa verificar olhando ou medindo.
-10. Pergunte se a pessoa quer um arquivo da peça no fim, e para qual programa. Com a resposta, escreva `destino` no `PLANO`; sem arquivo, deixe o campo fora.
+7. Pergunte o realismo em duas opções: silhueta com volumes simples, ou todos os corpos com a aresta trabalhada. "Low poly" no pedido já responde a primeira.
+8. Combine a forma de cada parte e escolha a técnica dela pela lista abaixo. A que a pessoa só decide vendo fica em aberto só em `referencias/<nome>.esboco.json`, e não em `## Decisões que dependem da pessoa`. Grave `{ "emAberto": true, "plano": "<o que está em disputa>", "opcoes": [] }`, diga na `forma` da parte o que falta, e siga. A pessoa escolhe vendo as opções, em `escolher-forma`, depois do aceite e antes de modelar.
+9. Liste os pares que se tocam em `contatos`, os que não podem se tocar em `separados`, e o que faria a pessoa reprovar o objeto em `criteriosDeReprovacao`, cada um numa frase que se verifica olhando ou medindo.
+10. Pergunte se a pessoa quer um arquivo da peça no fim, e para qual programa. Com a resposta, escreva `destino` no `PLANO`.
 11. Confira com a guarda do acervo, leia para a pessoa o que ficou escrito e pergunte se é isso. Grave a resposta que aprova com `npm run alinhamento`; a que pede mudança corrige o `PLANO`, e você pergunta de novo.
 
 ### A técnica de cada parte
@@ -63,7 +63,7 @@ export const PLANO = {
 };
 ```
 
-O nome da parte é o que o passo da receita vai usar: letras e dígitos, sem espaço. Os caminhos de `referencias` são relativos à pasta da receita. `contatos` e `separados` ficam na receita, fora do `PLANO`: `contatos: [{ par: ['base', 'coluna'], motivo: 'a coluna assenta na face de cima da base' }]` e `separados: [{ par: ['roda', 'garfo'], folgaMinima: 0.003, motivo: 'a roda gira livre' }]`, com a folga em metros. Declare `familia` quando o objeto é assento, veículo ou móvel de caixa, `familiaProcedural` quando ele nasce de uma família, e `lataria` quando tem chapa de superfície livre. O campo opcional `medidas` liga uma medida combinada ao número da `TABELA` que a produz.
+O nome da parte é o que o passo da receita vai usar: letras e dígitos, sem espaço. Os caminhos de `referencias` são relativos à pasta da receita. `contatos` e `separados` ficam na receita, fora do `PLANO`: `contatos: [{ par: ['base', 'coluna'], motivo: 'a coluna assenta na face de cima da base' }]` e `separados: [{ par: ['roda', 'garfo'], folgaMinima: 0.003, motivo: 'a roda gira livre' }]`, com a folga em metros. Declare `familia` se o objeto é assento, veículo ou móvel de caixa, `familiaProcedural` quando ele nasce de uma família, e `lataria` quando tem chapa de superfície livre. O campo opcional `medidas` liga uma medida combinada ao número da `TABELA` que a produz.
 
 O `destino`, também opcional, é o arquivo a gerar no fim: `destino: { formato: 'step', caminho: 'exportacoes/garrafa.step' }`, com o caminho relativo à pasta da receita e dentro de `exportacoes/`. O `formato` é `step` para programa de CAD, `obj` para malha com as partes nomeadas, `glb` para visualizador ou motor de jogo, ou `ficha`, uma pasta, para a simulação mecatrônica. `step` e `obj` saem em milímetro, e `unidade` troca para `cm` ou `m`. No objeto de várias peças, cada `PLANO` declara o arquivo da peça dele, e `oQue: 'objeto'`, só em `glb` e `ficha`, pede o conjunto montado; escreva-o na primeira peça.
 
@@ -80,7 +80,7 @@ As ferramentas leem as seções pelo título:
 
 - Criar uma peça só: `npm run receita:esqueleto -- {{peca}} --escala="altura total:160" --partes=corpo,alca`
 - Criar um objeto de várias peças: `npm run receita:esqueleto -- {{peca}} --escala="altura total:450" --pecas=base,braco,cupula`
-- Saber que ferramentas de forma e que famílias servem ao tipo do objeto: `npm run capacidade -- --objeto=<tipo>`
+- Saber que ferramentas de forma e que famílias servem ao tipo do objeto: `npm run capacidade -- --objeto=<tipo>`. Se ele não conhece o tipo, siga sem.
 - Imprimir as perguntas do alinhamento: `node tools/modelar/perguntas-do-alinhamento.mjs {{foco}}`
 - Conferir o `PLANO`: `npm run guarda:acervo -- {{peca}}`. A peça ainda sem geometria passa como esperando a etapa.
 - Gravar o aceite: `npm run alinhamento -- {{peca}} --aceite "<quem>, <AAAA-MM-DD>: <palavras>"`, ou `--delegacao` quando a pessoa deixa a escolha com você.
@@ -92,7 +92,7 @@ Tudo dentro de `procedural/pecas/{{peca}}/`:
 
 - `receita.js`, ou `partes/<peça>/receita.js` e `montagem.json` no objeto de várias peças: o `PLANO`, `contatos`, `separados` e a origem em `TOPO`. Os `PASSOS` ficam vazios.
 - `ALINHAMENTO.md`.
-- `referencias/alvo.md`, e `referencias/<nome>.esboco.json` com a escolha de forma que ficou em aberto.
+- `referencias/alvo.md` e o `.esboco.json` da forma em aberto.
 - `referencias/`: as imagens sem marca, logotipo ou nome de fabricante. A imagem com marca e a prancha de terceiro ficam em `referencias/locais/`, que não é versionada.
 - `referencias/papeis.json`, que o esqueleto cria vazio, com toda imagem, porque o aceite é recusado sem o papel de cada uma: `{ "imagens": { "lateral": { "papel": "principal" }, "frontal": { "papel": "apoio", "motivo": "mostra a largura da alça", "mede": ["largura da alça"] } } }`. O nome é o da imagem sem a extensão, e começa por `lateral`, `frontal` ou `superior`, porque a medida tira dele a vista. A principal é a que vai virar prancha, e só há duas quando cada uma mostra partes que a outra não cota. O apoio diz em `mede` as medidas que só ele mostra, e ganha contorno por isso; sem nenhuma, leva `[]`.
 
