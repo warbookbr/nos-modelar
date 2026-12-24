@@ -1,6 +1,6 @@
 # Tentativas: a ponta do para-choque longe do arco da roda
 
-Plano: [a ponta do para-choque longe do arco](../../planos/2026-12-24-para-choque-perto-do-arco.md). A tira é a lataria entre o ponto mais largo do arco e a borda de dentro do para-choque, no comprimento, medida na malha.
+Plano: [a ponta do para-choque longe do arco](../../decisoes/PLANOS-ENCERRADOS.md). A tira é a lataria entre o ponto mais largo do arco e a borda de dentro do para-choque, no comprimento, medida na malha.
 
 | Carro | Tira de trás antes, em mm | Tira de trás depois | Tira da frente | Ponta de trás além da lanterna, depois |
 | --- | --- | --- | --- | --- |
