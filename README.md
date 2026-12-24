@@ -84,7 +84,7 @@ robótico, e `npm run lugar -- <peça>` diz em que etapa cada uma está. Os gate
 vez por `npm run gates`, e `reguas:check` reprova quando a lista local e a do CI
 divergem.
 
-Planos ativos: <!-- planos-ativos:inicio -->[Exportar a receita para o nos, com a lista de pendências para a IA](docs/modelar/planos/2026-12-21-exportar-receita-para-o-nos.md) e [O gerador de carro low poly faz picape](docs/modelar/planos/2026-12-24-picape-no-gerador-de-carro.md).<!-- planos-ativos:fim -->
+Planos ativos: <!-- planos-ativos:inicio -->[Exportar a receita para o nos, com a lista de pendências para a IA](docs/modelar/planos/2026-12-21-exportar-receita-para-o-nos.md), [O gerador de carro low poly faz picape](docs/modelar/planos/2026-12-24-picape-no-gerador-de-carro.md) e [Encaixe com giro, normal suave na exportação e cinco conferências de cena](docs/modelar/planos/2026-12-24-encaixe-com-giro-e-conferencias-de-cena.md).<!-- planos-ativos:fim -->
 
 Já fecharam [ajustes no núcleo dos veículos](./docs/modelar/decisoes/PLANOS-ENCERRADOS.md) em 2026-10-30;
 Já fecharam [veículos de referência livre](./docs/modelar/decisoes/PLANOS-ENCERRADOS.md) em 2026-10-20; [objetos externos
