@@ -8,6 +8,7 @@
  * origem: fatia 2 do plano de tecido, 2026-12-24
  * prova: procedural/familias/tecido/vestir.test.mjs
  * --- */
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { distanciaAoApoio, facesQueSeAtravessam, panoQueCai, prepararApoio } from './queda.js';
@@ -33,6 +34,11 @@ describe('vestir', () => {
 
   it('a mesma entrada dá os mesmos bits, e o pano pende abaixo do tampo', () => {
     const [a, b] = [vestir(mesa), vestir(mesa)]; expect(JSON.stringify(a)).toBe(JSON.stringify(b)); expect(Math.min(...a.vertices.map((v) => v[1]))).toBeLessThan(600);
+  });
+
+  /* a impressão foi tirada no Windows e o CI a confere no Linux; muda só quando a queda muda de propósito */
+  for (const [nome, impressao] of [['mesa', '128ca199de4fd4e9b755b373b97761595eacf798255851403eb1effc4bdbd381'], ['cobertor-do-leito', '45629cd903c013ea88f8ef72a65e9d8216ccada33d7bf8730b57a37e8506a739']]) it(`${nome}: os mesmos bits em qualquer máquina`, () => {
+    const { vertices, faces } = vestir(pronto(nome)); expect(createHash('sha256').update(JSON.stringify({ vertices, faces })).digest('hex')).toBe(impressao);
   });
 
   it('o nível muda a quantidade de triângulos, e o número pedido manda no nível', () => {
