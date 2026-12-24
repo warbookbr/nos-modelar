@@ -6,6 +6,7 @@
 > algum arquivo-fonte estiver sem cabeçalho.
 
 2993 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2984 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -141,7 +142,7 @@
 
 ## .claude/skills/modelar-carro-low-poly/
 
-- `SKILL.md` — Faz sedã, hatch ou perua low poly novos pelo gerador de carros, sem prancha nem receita à mão, com uma rodada de crítica. Use para esses carros no estilo do …
+- `SKILL.md` — Faz sedã, hatch, perua ou picape low poly novos pelo gerador de carros, sem prancha nem receita à mão, com uma rodada de crítica. Use para esses carros no es…
 
 ## .claude/skills/objeto-de-estudo/
 
@@ -1076,7 +1077,6 @@
 
 - `2026-12-21-exportar-receita-para-o-nos.md` — Exportar a receita para o nos, com a lista de pendências para a IA
 - `2026-12-24-encaixe-com-giro-e-conferencias-de-cena.md` — Encaixe com giro, normal suave na exportação e cinco conferências de cena
-- `2026-12-24-picape-no-gerador-de-carro.md` — O gerador de carro low poly faz picape
 - `BACKLOG.md` — Backlog aberto
 - `MODELO.md` — [ID] — resultado curto
 - `README.md` — Planos do Modelar

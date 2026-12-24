@@ -4,9 +4,8 @@
 
 **Planos ativos:**
 
-1. [Exportar a receita para o nos, com a lista de pendências para a IA](2026-12-21-exportar-receita-para-o-nos.md). Território: o módulo e a ferramenta do exportador de receita, a cópia assinada do contrato do `nos` e o banco de provas; a pasta do carro de base só na fatia 5, depois de o plano 2 fechar.
-2. [O gerador de carro low poly faz picape](2026-12-24-picape-no-gerador-de-carro.md). Território: `procedural/familias/carro-lowpoly/` e a skill do carro.
-3. [Encaixe com giro, normal suave na exportação e cinco conferências de cena](2026-12-24-encaixe-com-giro-e-conferencias-de-cena.md). Território: o exportador glTF, o comando de conferir a cena e o banco de provas.
+1. [Exportar a receita para o nos, com a lista de pendências para a IA](2026-12-21-exportar-receita-para-o-nos.md). Território: o módulo e a ferramenta do exportador de receita, a cópia assinada do contrato do `nos` e o banco de provas; a pasta do carro de base só na fatia 5.
+2. [Encaixe com giro, normal suave na exportação e cinco conferências de cena](2026-12-24-encaixe-com-giro-e-conferencias-de-cena.md). Território: o exportador glTF, o comando de conferir a cena e o banco de provas.
 
 A lista está em ordem de prioridade. A ordem desempata quando dois planos precisam do mesmo arquivo: o de menor prioridade espera ou pede à pessoa que mude o território.
 
