@@ -26,6 +26,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { lerHistorico } from './vitest-duracoes.mjs';
 
 export const TESTES_LENTOS = [
+  /* 2026-12-24: a família do carro low poly com dez perfis e a recusa de cada restrição construída até o carro; uns 16 s sozinha, contra menos de 10 antes das picapes (plano da picape no gerador de carro, fechamento) */
+  'procedural/familias/carro-lowpoly/familia.test.mjs',
   /* 2026-12-24: a picape de cabine estendida e a dupla em cada extremo de faixa, com a caçamba medida numa grade; uns 27 s sozinha (plano da picape no gerador de carro, fatia 4) */
   'procedural/familias/carro-lowpoly/picape-cabines.test.mjs',
   /* 2026-12-24: a picape do carro low poly em cada extremo de faixa, com a caçamba medida numa grade; uns 8 s sozinha (plano da picape no gerador de carro, fatia 2) */

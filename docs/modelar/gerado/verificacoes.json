@@ -630,8 +630,8 @@
      "procedural/familias/carro-lowpoly/index.js",
      "procedural/familias/index.js"
     ],
-    "camada": "rapido",
-    "teto": "10",
+    "camada": "lento",
+    "teto": "40",
     "origem": "fatia 3 do plano 2 do carro low poly, a família no registro, 2026-12-19",
     "prova": "procedural/familias/carro-lowpoly/familia.test.mjs"
    }

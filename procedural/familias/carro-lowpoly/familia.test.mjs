@@ -7,8 +7,8 @@
  *   se chama, recusa de restrição sem o valor que serve ou com um valor que não serve, restrição que deixa de ser inalcançável, ou
  *   face sem área, que o adaptador da bancada recusa e a guarda do acervo reprova
  * escopo: [procedural/familias/carro-lowpoly/composicoes.js, procedural/familias/carro-lowpoly/derivar.js, procedural/familias/carro-lowpoly/extensao.js, procedural/familias/carro-lowpoly/familia.json, procedural/familias/carro-lowpoly/index.js, procedural/familias/index.js]
- * camada: rapido
- * teto: 10
+ * camada: lento
+ * teto: 40
  * origem: fatia 3 do plano 2 do carro low poly, a família no registro, 2026-12-19
  * prova: procedural/familias/carro-lowpoly/familia.test.mjs
  * --- */

@@ -1132,7 +1132,7 @@
       }
     },
     "picape": {
-      "descricao": "uma picape de 4,90 m, de cabine simples, com duas portas e a caçamba longa",
+      "descricao": "uma picape de 4,90 m, cabine simples, duas portas",
       "motivo": "o carro de carga que a pessoa aprovou por desenho, com a cabine curta de parede em pé e a caçamba aberta de mais de 1,8 m",
       "parametros": {
         "perfilDaTraseira": "picape",
@@ -1154,7 +1154,7 @@
       }
     },
     "picape-estendida": {
-      "descricao": "uma picape de 4,90 m, de cabine estendida, com duas portas, uma janela fixa atrás de cada uma e a caçamba média",
+      "descricao": "uma picape de 4,90 m, cabine estendida, duas portas e janela fixa atrás",
       "motivo": "o carro de carga que leva mais que a cabine simples atrás dos bancos, com a parede de trás inclinada, do desenho aprovado",
       "parametros": {
         "perfilDaTraseira": "picape",
@@ -1178,7 +1178,7 @@
       }
     },
     "picape-dupla": {
-      "descricao": "uma picape de 4,90 m, de cabine dupla, com quatro portas e a caçamba curta",
+      "descricao": "uma picape de 4,90 m, cabine dupla, quatro portas",
       "motivo": "o carro de carga e de passageiros, com a porta de trás que contorna o arco e a roda embaixo da parede da caçamba, do desenho aprovado",
       "parametros": {
         "perfilDaTraseira": "picape",
