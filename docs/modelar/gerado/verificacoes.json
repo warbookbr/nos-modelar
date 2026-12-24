@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 874,
+  "verificacoes": 875,
   "gates": 46,
-  "testes": 828,
-  "completas": 97,
+  "testes": 829,
+  "completas": 98,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -760,6 +760,26 @@
     "teto": "40",
     "origem": "a pessoa redesenhou a janela de trás da perua por cima do esboço, 2026-12-23, e tirou 130 mm do meio da porta, 2026-12-24",
     "prova": "procedural/familias/carro-lowpoly/perua.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/picape-cabines.test",
+   "caminho": "procedural/familias/carro-lowpoly/picape-cabines.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "caçamba tampada, sem piso ou furada pelo arco da roda, volume que não chega à parede na dupla, parede em pé ou caída, posição",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/contornos.js",
+     "procedural/familias/carro-lowpoly/cacamba.js",
+     "procedural/familias/carro-lowpoly/detalhes.js",
+     "procedural/familias/carro-lowpoly/familia.json"
+    ],
+    "camada": "lento",
+    "teto": "60",
+    "origem": "as cabines B e C do desenho que a pessoa aprovou, 2026-12-24",
+    "prova": "procedural/familias/carro-lowpoly/picape-cabines.test.mjs"
    }
   },
   {

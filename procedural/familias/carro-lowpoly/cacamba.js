@@ -26,9 +26,13 @@ export function vistasDaCacamba(E) {
   });
   /* o volume que não passa do piso não aparece, e o vão é um só */
   if (volume.y <= piso) return { cacamba: recorte('cacamba', x, retangulo('cacamba', [zTras, zFrente], [piso, alto])) };
-  const contorno = [[zTras, piso], [volume.zTras, piso], [volume.zTras, volume.y], [volume.zFrente, volume.y], [volume.zFrente, piso], [zFrente, piso], [zFrente, alto], [zTras, alto]];
+  /* na cabine dupla a roda fica embaixo da parede da frente, e o volume vai até ela. O vão do meio para então logo acima dos volumes, dentro
+     do que tira a largura inteira: os dois até o alto dividiam aquela parede numa emenda, com uma face fina junto da borda */
+  const ateAParede = volume.zFrente >= zFrente;
+  const daFrente = ateAParede ? [[zFrente, volume.y]] : [[volume.zFrente, volume.y], [volume.zFrente, piso], [zFrente, piso]];
+  const contorno = [[zTras, piso], [volume.zTras, piso], [volume.zTras, volume.y], ...daFrente, [zFrente, alto], [zTras, alto]];
   return {
-    cacamba: recorte('cacamba', volume.x, retangulo('cacamba', [zTras, zFrente], [piso, alto])),
+    cacamba: recorte('cacamba', volume.x, retangulo('cacamba', [zTras, zFrente], [piso, ateAParede ? volume.y + ACIMA_DA_BORDA : alto])),
     cacambaNosLados: recorte('cacambaNosLados', x, { cacambaNosLados: [...contorno, contorno[0]] }),
   };
 }

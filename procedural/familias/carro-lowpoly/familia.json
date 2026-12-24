@@ -1,7 +1,7 @@
 {
   "formato": "mecanifica.familia@1",
   "id": "carro-lowpoly",
-  "versao": "0.9.0",
+  "versao": "0.10.0",
   "nivel": "componente",
   "parametros": {
     "comprimento": {
@@ -185,7 +185,7 @@
       "unidade": "razao",
       "padrao": -0.031,
       "minimo": -0.296,
-      "maximo": 0.21,
+      "maximo": 0.24,
       "medio": -0.031
     },
     "afunilamentoDaEstufa": {
@@ -240,7 +240,9 @@
     "cabine": {
       "tipo": "escolha",
       "opcoes": [
-        "simples"
+        "simples",
+        "estendida",
+        "dupla"
       ],
       "padrao": "simples"
     },
@@ -732,6 +734,9 @@
       "quando": {
         "perfilDaTraseira": [
           "picape"
+        ],
+        "cabine": [
+          "simples"
         ]
       },
       "expressao": "min(min(comprimento * entreEixos * (1 - baseDoParaBrisa) - 0.958333 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) - comprimentoDoTeto * comprimento - 190 - diametroPneu * altura / 2 * (1 + folgaDoArco), comprimento * entreEixos * (1 - baseDoParaBrisa) - 0.958333 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) - comprimentoDoTeto * comprimento - 180 + 0.8845 * (1 - entreEixos - balancoDianteiro) * comprimento - 1000), 0.8845 * (1 - entreEixos - balancoDianteiro) * comprimento - 150 - diametroPneu * altura / 2 * (1 + folgaDoArco)) >= 0",
@@ -782,6 +787,9 @@
         "perfilDaTraseira": [
           "picape"
         ],
+        "cabine": [
+          "simples"
+        ],
         "fresta": [
           "vinco",
           "linha"
@@ -801,6 +809,9 @@
       "quando": {
         "perfilDaTraseira": [
           "picape"
+        ],
+        "cabine": [
+          "simples"
         ]
       },
       "expressao": "0.918531 * (0.958333 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) + comprimentoDoTeto * comprimento) - (0.0588423 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) + 0.104804 * (0.958333 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) + comprimentoDoTeto * comprimento)) - 0.802451 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) >= 3 * molduraDaJanela",
@@ -809,6 +820,204 @@
         "comprimentoDoTeto",
         "molduraDaJanela",
         "inclinacaoDoParaBrisa"
+      ]
+    },
+    {
+      "id": "picape-estendida-cacamba-curta-demais",
+      "quando": {
+        "perfilDaTraseira": [
+          "picape"
+        ],
+        "cabine": [
+          "estendida"
+        ]
+      },
+      "expressao": "min(min((fimDaEstufa * entreEixos * comprimento - (0.166667 * (altura - picoDoTeto - alturaDaCintura * altura) + 0.007299 * (alturaDaCintura * altura - alturaDaSoleira * diametroPneu * altura / 2)) * (comprimento * entreEixos * (1 - baseDoParaBrisa - fimDaEstufa) - 0.958333 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) - comprimentoDoTeto * comprimento) / (0.833333 * (altura - picoDoTeto - alturaDaCintura * altura))) - 190 - diametroPneu * altura / 2 * (1 + folgaDoArco), (fimDaEstufa * entreEixos * comprimento - (0.166667 * (altura - picoDoTeto - alturaDaCintura * altura) + 0.007299 * (alturaDaCintura * altura - alturaDaSoleira * diametroPneu * altura / 2)) * (comprimento * entreEixos * (1 - baseDoParaBrisa - fimDaEstufa) - 0.958333 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) - comprimentoDoTeto * comprimento) / (0.833333 * (altura - picoDoTeto - alturaDaCintura * altura))) - 180 + 0.8845 * (1 - entreEixos - balancoDianteiro) * comprimento - 1000), 0.8845 * (1 - entreEixos - balancoDianteiro) * comprimento - 150 - diametroPneu * altura / 2 * (1 + folgaDoArco)) >= 0",
+      "motivo": "na picape de cabine estendida, a caçamba fica curta demais: por dentro, ela mede menos de 1.000 mm, ou o volume da roda chega a menos de 40 mm da parede da frente ou da tampa; leve a parede da cabine para a frente, alongue o carro, mude os eixos ou diminua o pneu",
+      "ajustar": [
+        "fimDaEstufa",
+        "comprimento",
+        "entreEixos",
+        "balancoDianteiro",
+        "diametroPneu"
+      ]
+    },
+    {
+      "id": "picape-dupla-cacamba-curta-demais",
+      "quando": {
+        "perfilDaTraseira": [
+          "picape"
+        ],
+        "cabine": [
+          "dupla"
+        ]
+      },
+      "expressao": "min((fimDaEstufa * entreEixos * comprimento - (0.166667 * (altura - picoDoTeto - alturaDaCintura * altura) + 0.007299 * (alturaDaCintura * altura - alturaDaSoleira * diametroPneu * altura / 2)) * (comprimento * entreEixos * (1 - baseDoParaBrisa - fimDaEstufa) - 0.958333 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) - comprimentoDoTeto * comprimento) / (0.833333 * (altura - picoDoTeto - alturaDaCintura * altura))) - 180 + 0.8845 * (1 - entreEixos - balancoDianteiro) * comprimento - 1000, 0.8845 * (1 - entreEixos - balancoDianteiro) * comprimento - 150 - diametroPneu * altura / 2 * (1 + folgaDoArco)) >= 0",
+      "motivo": "na picape de cabine dupla, a caçamba fica curta demais: por dentro, ela mede menos de 1.000 mm, ou o volume da roda chega a menos de 40 mm da tampa; leve a parede da cabine para a frente, alongue o carro, mude os eixos ou diminua o pneu",
+      "ajustar": [
+        "fimDaEstufa",
+        "comprimento",
+        "entreEixos",
+        "balancoDianteiro",
+        "diametroPneu"
+      ]
+    },
+    {
+      "id": "picape-dupla-volume-solto-da-parede",
+      "quando": {
+        "perfilDaTraseira": [
+          "picape"
+        ],
+        "cabine": [
+          "dupla"
+        ]
+      },
+      "expressao": "max(diametroPneu * altura / 2 * (1 + folgaDoArco) + 150 - (fimDaEstufa * entreEixos * comprimento - (0.166667 * (altura - picoDoTeto - alturaDaCintura * altura) + 0.007299 * (alturaDaCintura * altura - alturaDaSoleira * diametroPneu * altura / 2)) * (comprimento * entreEixos * (1 - baseDoParaBrisa - fimDaEstufa) - 0.958333 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) - comprimentoDoTeto * comprimento) / (0.833333 * (altura - picoDoTeto - alturaDaCintura * altura))), (fimDaEstufa * entreEixos * comprimento - (0.166667 * (altura - picoDoTeto - alturaDaCintura * altura) + 0.007299 * (alturaDaCintura * altura - alturaDaSoleira * diametroPneu * altura / 2)) * (comprimento * entreEixos * (1 - baseDoParaBrisa - fimDaEstufa) - 0.958333 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) - comprimentoDoTeto * comprimento) / (0.833333 * (altura - picoDoTeto - alturaDaCintura * altura))) - 190 - diametroPneu * altura / 2 * (1 + folgaDoArco)) >= 0",
+      "motivo": "na picape de cabine dupla, sobra entre o volume da roda e a parede da frente da caçamba um vão de menos de 40 mm; leve a parede da cabine para trás ou para a frente, ou mude o pneu",
+      "ajustar": [
+        "fimDaEstufa",
+        "diametroPneu",
+        "folgaDoArco"
+      ]
+    },
+    {
+      "id": "picape-estendida-porta-contra-arco-da-frente",
+      "quando": {
+        "perfilDaTraseira": [
+          "picape"
+        ],
+        "cabine": [
+          "estendida"
+        ],
+        "fresta": [
+          "vinco",
+          "linha"
+        ]
+      },
+      "expressao": "comprimento * entreEixos * baseDoParaBrisa + 0.059058 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) + 0.078721 * comprimento * entreEixos * (1 - baseDoParaBrisa - fimDaEstufa) - diametroPneu * altura / 2 * (1 + folgaDoArco) >= 20",
+      "motivo": "na picape de cabine estendida, a linha da porta fica a menos de 20 mm do arco da roda da frente; leve a base do para-brisa para trás, diminua o pneu ou a folga do arco, ou alongue o carro",
+      "ajustar": [
+        "baseDoParaBrisa",
+        "diametroPneu",
+        "folgaDoArco",
+        "comprimento"
+      ]
+    },
+    {
+      "id": "picape-estendida-janela-da-porta-estreita",
+      "quando": {
+        "perfilDaTraseira": [
+          "picape"
+        ],
+        "cabine": [
+          "estendida"
+        ]
+      },
+      "expressao": "0.710244 * comprimento * entreEixos * (1 - baseDoParaBrisa - fimDaEstufa) - (0.059058 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) + 0.078721 * comprimento * entreEixos * (1 - baseDoParaBrisa - fimDaEstufa)) - 0.802451 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) >= 3 * molduraDaJanela",
+      "motivo": "na picape de cabine estendida, a porta da frente tem no alto menos de três molduras de largura, e a janela dela some; leve a parede da cabine para trás, estreite a moldura ou ponha o para-brisa mais em pé",
+      "ajustar": [
+        "fimDaEstufa",
+        "molduraDaJanela",
+        "inclinacaoDoParaBrisa"
+      ]
+    },
+    {
+      "id": "picape-dupla-porta-contra-arco-da-frente",
+      "quando": {
+        "perfilDaTraseira": [
+          "picape"
+        ],
+        "cabine": [
+          "dupla"
+        ],
+        "fresta": [
+          "vinco",
+          "linha"
+        ]
+      },
+      "expressao": "comprimento * entreEixos * baseDoParaBrisa + 0.058524 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) + 0.066906 * comprimento * entreEixos * (1 - baseDoParaBrisa - fimDaEstufa) - diametroPneu * altura / 2 * (1 + folgaDoArco) >= 20",
+      "motivo": "na picape de cabine dupla, a linha da porta fica a menos de 20 mm do arco da roda da frente; leve a base do para-brisa para trás, diminua o pneu ou a folga do arco, ou alongue o carro",
+      "ajustar": [
+        "baseDoParaBrisa",
+        "diametroPneu",
+        "folgaDoArco",
+        "comprimento"
+      ]
+    },
+    {
+      "id": "picape-dupla-janela-da-porta-estreita",
+      "quando": {
+        "perfilDaTraseira": [
+          "picape"
+        ],
+        "cabine": [
+          "dupla"
+        ]
+      },
+      "expressao": "0.562795 * comprimento * entreEixos * (1 - baseDoParaBrisa - fimDaEstufa) - (0.058524 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) + 0.066906 * comprimento * entreEixos * (1 - baseDoParaBrisa - fimDaEstufa)) - 0.802451 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) >= 3 * molduraDaJanela",
+      "motivo": "na picape de cabine dupla, a porta da frente tem no alto menos de três molduras de largura, e a janela dela some; leve a parede da cabine para trás, estreite a moldura ou ponha o para-brisa mais em pé",
+      "ajustar": [
+        "fimDaEstufa",
+        "molduraDaJanela",
+        "inclinacaoDoParaBrisa"
+      ]
+    },
+    {
+      "id": "picape-estendida-janela-de-tras-estreita",
+      "quando": {
+        "perfilDaTraseira": [
+          "picape"
+        ],
+        "cabine": [
+          "estendida"
+        ]
+      },
+      "expressao": "min(0.828106 * (0.289756 * comprimento * entreEixos * (1 - baseDoParaBrisa - fimDaEstufa) - (comprimento * entreEixos * (1 - baseDoParaBrisa - fimDaEstufa) - 0.958333 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) - comprimentoDoTeto * comprimento) * (0.887448 - 1.2 * molduraDaJanela / (altura - picoDoTeto - alturaDaCintura * altura))) - 2 * molduraDaJanela, 0.171894 * (0.289756 * comprimento * entreEixos * (1 - baseDoParaBrisa - fimDaEstufa) - (comprimento * entreEixos * (1 - baseDoParaBrisa - fimDaEstufa) - 0.958333 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) - comprimentoDoTeto * comprimento) * (0.887448 - 1.2 * molduraDaJanela / (altura - picoDoTeto - alturaDaCintura * altura))) - molduraDaJanela) >= 0",
+      "motivo": "na picape de cabine estendida, a janela atrás da porta, ou a coluna atrás dela, tem no alto menos de uma moldura de largura; alongue o teto, leve a parede da cabine para trás ou estreite a moldura",
+      "ajustar": [
+        "comprimentoDoTeto",
+        "fimDaEstufa",
+        "molduraDaJanela",
+        "inclinacaoDoParaBrisa"
+      ]
+    },
+    {
+      "id": "picape-dupla-porta-de-tras-estreita",
+      "quando": {
+        "perfilDaTraseira": [
+          "picape"
+        ],
+        "cabine": [
+          "dupla"
+        ]
+      },
+      "expressao": "min(0.938642 * (0.437205 * comprimento * entreEixos * (1 - baseDoParaBrisa - fimDaEstufa) - 0.887448 * (comprimento * entreEixos * (1 - baseDoParaBrisa - fimDaEstufa) - 0.958333 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) - comprimentoDoTeto * comprimento)), comprimento * entreEixos * (1 - baseDoParaBrisa) - 0.562795 * comprimento * entreEixos * (1 - baseDoParaBrisa - fimDaEstufa) - 1.4118 * diametroPneu * altura / 2 * (1 + folgaDoArco)) >= 3 * molduraDaJanela",
+      "motivo": "na picape de cabine dupla, a porta de trás tem menos de três molduras de largura no alto ou embaixo, onde ela contorna o arco; alongue o teto, leve a parede da cabine para trás, estreite a moldura, alongue o entre-eixos ou diminua o pneu",
+      "ajustar": [
+        "comprimentoDoTeto",
+        "fimDaEstufa",
+        "molduraDaJanela",
+        "inclinacaoDoParaBrisa",
+        "entreEixos",
+        "diametroPneu"
+      ]
+    },
+    {
+      "id": "picape-parede-inclinada-ate-42-graus",
+      "quando": {
+        "perfilDaTraseira": [
+          "picape"
+        ],
+        "cabine": [
+          "estendida",
+          "dupla"
+        ]
+      },
+      "expressao": "min((comprimento * entreEixos * (1 - baseDoParaBrisa - fimDaEstufa) - 0.958333 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) - comprimentoDoTeto * comprimento), 0.750337 * (altura - picoDoTeto - alturaDaCintura * altura) - (comprimento * entreEixos * (1 - baseDoParaBrisa - fimDaEstufa) - 0.958333 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) - comprimentoDoTeto * comprimento)) >= 0",
+      "motivo": "na picape de cabine estendida ou dupla, a parede de trás da cabine cai para a frente ou se deita mais de 42 graus; mude o comprimento do teto ou o fim da estufa",
+      "ajustar": [
+        "comprimentoDoTeto",
+        "fimDaEstufa"
       ]
     }
   ],
@@ -939,6 +1148,54 @@
         "baseDoParaBrisa": 0.188,
         "inclinacaoDoParaBrisa": 47.6,
         "comprimentoDoTeto": 0.143,
+        "afunilamentoDaEstufa": 200,
+        "folgaDoArco": 0.15,
+        "alturaDaSoleira": 0.7
+      }
+    },
+    "picape-estendida": {
+      "descricao": "uma picape de 4,90 m, de cabine estendida, com duas portas, uma janela fixa atrás de cada uma e a caçamba média",
+      "motivo": "o carro de carga que leva mais que a cabine simples atrás dos bancos, com a parede de trás inclinada, do desenho aprovado",
+      "parametros": {
+        "perfilDaTraseira": "picape",
+        "cabine": "estendida",
+        "comprimento": 4900,
+        "largura": 1800,
+        "altura": 1600,
+        "entreEixos": 0.5848,
+        "balancoDianteiro": 0.1866,
+        "diametroPneu": 0.425,
+        "alturaDaCintura": 0.631,
+        "alturaDoNariz": 0.888,
+        "alturaDaCauda": 0.93,
+        "baseDoParaBrisa": 0.188,
+        "inclinacaoDoParaBrisa": 47.6,
+        "comprimentoDoTeto": 0.1996,
+        "fimDaEstufa": 0.231,
+        "afunilamentoDaEstufa": 200,
+        "folgaDoArco": 0.15,
+        "alturaDaSoleira": 0.7
+      }
+    },
+    "picape-dupla": {
+      "descricao": "uma picape de 4,90 m, de cabine dupla, com quatro portas e a caçamba curta",
+      "motivo": "o carro de carga e de passageiros, com a porta de trás que contorna o arco e a roda embaixo da parede da caçamba, do desenho aprovado",
+      "parametros": {
+        "perfilDaTraseira": "picape",
+        "cabine": "dupla",
+        "comprimento": 4900,
+        "largura": 1800,
+        "altura": 1600,
+        "entreEixos": 0.5848,
+        "balancoDianteiro": 0.1866,
+        "diametroPneu": 0.425,
+        "alturaDaCintura": 0.631,
+        "alturaDoNariz": 0.888,
+        "alturaDaCauda": 0.93,
+        "baseDoParaBrisa": 0.188,
+        "inclinacaoDoParaBrisa": 47.6,
+        "comprimentoDoTeto": 0.259,
+        "fimDaEstufa": 0.1268,
         "afunilamentoDaEstufa": 200,
         "folgaDoArco": 0.15,
         "alturaDaSoleira": 0.7

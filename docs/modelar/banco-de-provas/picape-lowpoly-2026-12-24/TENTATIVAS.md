@@ -49,3 +49,19 @@ Diante das três rodas e das imagens da simples feita pelo gerador, a pessoa res
 Fora da roda, os sete perfis, com o sulco e com a linha das portas, e a receita do carro de base têm a mesma malha de antes. Com a linha das portas, que não é o padrão, os cinco sedãs vão de 2.096 a 2.106 triângulos e o hatch a 2.064; com 24 lados no pneu, a picape vai a 2.364 com a linha. O piso da caçamba, só ele, tem o cinza escuro que a receita usa nos vidros: com o do pneu ou o do para-choque, a luz de cima o deixava num cinza médio, mais claro que as laterais.
 
 As imagens: [os sete carros antes e depois](roda-antes-e-depois.png), na mesma escala, e [a roda de perto](roda-nova.png). As vistas da simples acima já têm a roda e o piso.
+
+## As cabines estendida e dupla no gerador
+
+Os comprimentos dos desenhos B e C foram comprimidos na mesma proporção da simples. Toda posição de lado, com as janelas e a porta de trás, fica a até 12 mm deles.
+
+| Hipótese | Ensaio | Resultado medido | Destino |
+|---|---|---|---|
+| A parede inclinada sai do `fimDaEstufa`, como nos outros carros | o pé da parede nos desenhos, a 3.139 e 3.439 mm da ponta | a estendida pede 0,231, acima do máximo de 0,21; a parede fica a 11,9 graus nela e a 12,8 na dupla | o máximo subiu a 0,24, e o perfil novo o constrói |
+| O recorte da porta de trás do sedã serve à dupla | quatro lados num raio só, e um lado em raios de 1,4 a 1,55 vezes o do arco | a quina saía até 121 mm fora do desenho, ou o fundo até 53 | trocado: três pontos em raios do arco, que não chegam a menos de 1,1 raio do centro da roda |
+| O volume da roda com 40 mm de folga da parede da frente | a dupla, cuja roda fica embaixo da parede | o volume passa da parede | na dupla ele vai até ela; um vão de menos de 40 mm é recusado |
+| Os dois vãos da caçamba sobem até o alto | a dupla | 1 face fina na emenda deles na parede da frente | na dupla o vão do meio para 30 mm acima dos volumes, e as faces finas vão a 0 |
+| O sulco da linha da cabine para no arco | a dupla nos extremos das faixas | em quatro extremos a lataria não fechava: o sulco e o arco se tocavam numa aresta | corrigido: o sulco segue pelo vão do arco até a altura do eixo |
+
+Com o sulco, a estendida tem 1.748 triângulos e a dupla, 1.892. Com a linha das portas, que não é o padrão, vão a 1.940 e 2.184. Os oito perfis de antes e a receita do carro de base têm a mesma malha.
+
+As vistas: a estendida [de lado](estendida-lateral.png) e [de trás](estendida-tras.png), e a dupla [de lado](dupla-lateral.png) e [de trás](dupla-tras.png). Falta a pessoa aprovar a forma das duas.

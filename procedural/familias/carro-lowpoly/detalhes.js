@@ -22,11 +22,11 @@
 
    Referencial do ajudante: [x lateral, y altura, z comprimento]; lado em [z, y], frente em [x, y] e planta em [x, z]. x positivo é o
    lado esquerdo (`Esq`). Função pura e determinística. */
-import { menorXDasCadeias } from './contornos.js';
+import { LARGURA_DA_FRESTA, menorXDasCadeias } from './contornos.js';
 import { ESPESSURA, deslocar, tira } from './vidros.js';
 
 /* a largura do sulco da fresta, em mm: as paredes ficam a 4 mm da linha da folha na vista de lado, dentro dos 5 mm do gate do trecho */
-export const LARGURA_DA_FRESTA = 8;
+export { LARGURA_DA_FRESTA };
 /* a profundidade do sulco, em mm */
 export const PROFUNDIDADE_DA_FRESTA = 10;
 /* quanto o recorte passa da lataria para fora, em mm */
@@ -78,10 +78,11 @@ export function cadeiasDasPortas(E) {
 
 /* A linha entre a cabine e a caçamba da picape, como cadeia do lado, sobre a seção do corpo entre a quina da soleira e a borda, estendida
    reta além das duas: com a dobra de cada ponta o fundo do sulco saía com faces de 1,6 e 3,6 mm. Ela acaba no alto da lataria, e o recorte passa dele
-   (`FOLGA_DO_RECORTE`), sem o fundo reto, cuja corda mudaria com a altura e não casaria com a da tira. */
+   (`FOLGA_DO_RECORTE`), sem o fundo reto, cuja corda mudaria com a altura e não casaria com a da tira. Quando a linha acaba no arco da
+   roda, o recorte desce pelo vão dele até a altura do eixo: parando no arco, os dois se tocavam numa aresta só e a lataria não fechava. */
 const cadeiaDaCabine = (E, recorte) => {
-  const [pe, alto] = E.cacamba.linhaDaCabine;
-  return { camada: LINHAS_DA_PICAPE.linhaDaCabine, nome: 'linhaDaCabine', secao: E.corpo.slice(1), pts: [pe, recorte ? [alto[0], alto[1] + FOLGA_DO_RECORTE] : alto] };
+  const { linhaDaCabine: [pe, alto], linhaNoArco } = E.cacamba;
+  return { camada: LINHAS_DA_PICAPE.linhaDaCabine, nome: 'linhaDaCabine', secao: E.corpo.slice(1), pts: [recorte && linhaNoArco ? [pe[0], E.A.R] : pe, recorte ? [alto[0], alto[1] + FOLGA_DO_RECORTE] : alto] };
 };
 /* as vistas de uma linha da tampa, do lado `sx`: a tira de `de` a `ate` mm para fora da face de trás, na largura da fresta */
 function vistasDaLinhaDaTampa(E, sx, de, ate) {

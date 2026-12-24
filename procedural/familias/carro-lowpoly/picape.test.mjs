@@ -16,13 +16,13 @@ import { describe, expect, it } from 'vitest';
 import { ErroChamadaDeFamilia } from '../../../src/autoria/chamar-familia.js';
 import { executarReceita } from '../../../src/autoria/executar-receita.js';
 import { avaliarRestricao, escolhasDaFamilia } from '../../../src/autoria/familia.js';
-import { LIMITE_DE_FACE_FINA } from '../../nucleo/topologia.js';
 import { criarRegistroDeFamilias } from '../index.js';
 import { MATERIAIS, MATERIAL_DOS_BOLSOES, gerarPassos } from '../../pecas/carro-lowpoly-base/receita.js';
 import { vistasDaCacamba } from './cacamba.js';
 import { bolsoesDasRodas, camadasDaFamilia, noBolsao } from './camadas.js';
 import { CACAMBA, esqueletoDaFamilia } from './contornos.js';
 import { CONTRATO_LIDO, carroLowpoly, parametrosDoCarro } from './index.js';
+import { abaDaCabine, finas, foraDe, furados, inclinacoes, leque, naVertical, obliquas, porDentro, posicoes, semPiso, tampados } from './medir-picape.js';
 import { carroceriaDasVistas, solidoDoCarro } from './solido.js';
 
 const escolhas = escolhasDaFamilia(CONTRATO_LIDO);
@@ -32,91 +32,13 @@ const semContrato = (parametros) => solidoDoCarro({ ...parametrosDoCarro({ perfi
 const recusa = (pedido) => { try { parametrosDoCarro({ perfil: 'picape', ...pedido }); } catch (e) { return e; } return null; };
 const TETO_DA_PICAPE = 2000;
 
-/* as alturas em que a vertical por [x, z] cruza a carroceria, de cima para baixo */
-function naVertical(c, x, z) {
-  const ys = [];
-  for (const t of c.triangulos) {
-    const [a, b, d] = t.map((k) => c.vertices[k]);
-    const det = (b[0] - a[0]) * (d[2] - a[2]) - (d[0] - a[0]) * (b[2] - a[2]);
-    if (Math.abs(det) < 1e-9) continue;
-    const u = ((x - a[0]) * (d[2] - a[2]) - (d[0] - a[0]) * (z - a[2])) / det;
-    const v = ((b[0] - a[0]) * (z - a[2]) - (x - a[0]) * (b[2] - a[2])) / det;
-    if (u >= 0 && v >= 0 && u + v <= 1) ys.push(a[1] + u * (b[1] - a[1]) + v * (d[1] - a[1]));
-  }
-  return ys.sort((p, q) => q - p);
-}
-/* a caçamba por dentro, numa grade de verticais: a altura do que se vê de cima e a chapa entre isso e o que há embaixo */
-function porDentro(c, { cacamba }) {
-  const pontos = [];
-  for (let i = 0; i < 20; i += 1) for (let j = 0; j < 20; j += 1) {
-    const [x, z] = [-cacamba.x + (2 * cacamba.x * (i + 0.47)) / 20, cacamba.zTras + ((cacamba.zFrente - cacamba.zTras) * (j + 0.47)) / 20];
-    const [alto, fundo] = naVertical(c, x, z);
-    const sobreARoda = Math.abs(x) > cacamba.volume.x && z > cacamba.volume.zTras && z < cacamba.volume.zFrente;
-    pontos.push({ x, z, alto, chapa: alto - fundo, sobreARoda });
-  }
-  return pontos;
-}
-const tampados = (pontos, { cacamba }) => pontos.filter(({ alto }) => !(alto < cacamba.borda - 1));
-const semPiso = (pontos, { cacamba }) => pontos.filter(({ alto, sobreARoda }) => !(Math.abs(alto - (sobreARoda ? cacamba.volume.y : cacamba.piso)) < 0.1));
-/* sobre o para-choque de trás, que é peça à parte e enche o recorte dele, a chapa é a folga do piso a ele */
-const furados = (pontos, { paraChoques }) => pontos.filter(({ z, chapa }) => !(chapa >= (z < paraChoques.traseiro.zDe ? CACAMBA.sobreOParaChoque - 0.1 : CACAMBA.capa - 6)));
-
-const normal = (c, t) => {
-  const [a, b, d] = t.map((k) => c.vertices[k]);
-  const [u, w] = [b, d].map((q) => q.map((x, i) => x - a[i]));
-  return { n: [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], pts: [a, b, d], L: Math.max(Math.hypot(...u), Math.hypot(...w), Math.hypot(...b.map((x, i) => x - d[i]))) };
-};
-const finas = ({ carroceria: c }) => c.triangulos.filter((t) => { const { n, L } = normal(c, t); return Math.hypot(...n) / 2 / (L * L) < LIMITE_DE_FACE_FINA; }).length;
-/* as faces verticais oblíquas do canto, entre o para-choque e a linha do ombro */
-const obliquas = ({ carroceria: c, esqueleto: { corpo, A, paraChoques } }) => {
-  const yDoOmbro = Math.max(...corpo.filter(([x]) => Math.abs(x - A.meiaLargura) < 1e-6).map(([, y]) => y));
-  return c.triangulos.filter((t) => {
-    const { n, pts } = normal(c, t);
-    const angulo = (Math.atan2(Math.abs(n[0]), Math.abs(n[2])) * 180) / Math.PI;
-    const pc = pts[0][2] > 0 ? paraChoques.dianteiro : paraChoques.traseiro;
-    const ys = pts.map(([, y]) => y);
-    return Math.abs(n[1]) < 0.01 * Math.hypot(...n) && angulo > 5 && angulo < 85 && Math.max(...ys) > pc.yAte + 0.5 && Math.min(...ys) < yDoOmbro - 0.5;
-  }).length;
-};
-/* as faces da estufa atrás da linha da cabine com a caçamba: a cabine não passa por cima dela */
-const abaDaCabine = ({ carroceria: c, esqueleto }) => c.faces.filter((f) => f.intersecao === 'estufa' && f.triangulos.some((t) => c.triangulos[t].some((k) => c.vertices[k][2] < esqueleto.cacamba.zFrente - 0.01)));
-
-/* a inclinação, em graus da vertical, das bordas da cabine de lado: as do para-brisa, da janela e da porta na frente, e as de trás */
-const graus = ([z0, y0], [z1, y1]) => (Math.atan2(z0 - z1, y1 - y0) * 180) / Math.PI;
-function inclinacoes(s) {
-  /* a borda mais comprida de cada lado do anel, fora as deitadas */
-  const borda = (anel, frente) => {
-    const meio = (Math.min(...anel.map(([z]) => z)) + Math.max(...anel.map(([z]) => z))) / 2;
-    const lados = anel.map((q, i) => [q, anel[(i + 1) % anel.length]].sort((a, b) => a[1] - b[1])).filter(([a, b]) => b[1] - a[1] > 60 && ((a[0] + b[0]) / 2 > meio) === frente);
-    return graus(...lados.sort((p, q) => Math.hypot(q[1][0] - q[0][0], q[1][1] - q[0][1]) - Math.hypot(p[1][0] - p[0][0], p[1][1] - p[0][1]))[0]);
-  };
-  const janela = s.vidros.janelaDianteiraEsq.projecoes.lado[0];
-  const [, joelho, alto, altoDeTras, fundoDeTras] = s.esqueleto.portas.dianteira;
-  const parede = s.carroceria.faces.filter((f) => f.intersecao === 'estufa' && f.nomes.some((n) => /vidroTraseiro/.test(n))).flatMap((f) => f.triangulos.flatMap((t) => s.carroceria.triangulos[t].map((k) => s.carroceria.vertices[k])));
-  const pe = parede.reduce((m, q) => (q[1] < m[1] ? q : m));
-  const topo = parede.reduce((m, q) => (q[1] > m[1] ? q : m));
-  return {
-    frente: { paraBrisa: borda(s.vidros.paraBrisa.projecoes.lado[0], true), janela: borda(janela, true), porta: graus(joelho, alto) },
-    tras: { parede: graus([pe[2], pe[1]], [topo[2], topo[1]]), janela: borda(janela, false), porta: graus(fundoDeTras, altoDeTras) },
-  };
-}
-const leque = (angulos) => Math.max(...Object.values(angulos)) - Math.min(...Object.values(angulos));
-
 /* As posições de lado do desenho aprovado (esboco-a-cacamba.png), em mm atrás da ponta do para-choque da frente. O desenho tem 4.900 mm só de
    lataria e 5.061 com os para-choques; os comprimentos estão comprimidos na proporção, e as alturas não. */
 const DESENHO = {
   rodaDaFrente: 914, rodaDeTras: 3780, comecoDaPorta: 1620, fimDaPorta: 2637, peDoParaBrisa: 1453, altoDoParaBrisa: 2075, parede: 2742, linhaDaCabine: 2783, bordaDaTampa: 4780, faceDeTras: 4825,
   yBorda: 1008, yDoOmbro: 897, yDaPorta: 1510, yDoArco: 731, yDoCapoNaPonta: 897,
 };
-function posicoes({ esqueleto: E }) {
-  const z = (v) => E.A.zFrente - v;
-  return {
-    rodaDaFrente: z(E.A.zD), rodaDeTras: z(E.A.zT), comecoDaPorta: z(E.portas.dianteira[0][0]), fimDaPorta: z(E.portas.dianteira.at(-1)[0]), peDoParaBrisa: z(E.basePB[0]), altoDoParaBrisa: z(E.topoD[0]),
-    parede: z(E.baseTampa[0]), linhaDaCabine: z(E.cacamba?.linhaDaCabine[0][0] ?? 0), bordaDaTampa: z(E.deTras.bordaDaTampa?.[0] ?? 0), faceDeTras: z(E.deTras.altoDaFaceTraseira[0]),
-    yBorda: E.corpo.at(-1)[1], yDoOmbro: E.corpo.at(-2)[1], yDaPorta: E.yAltoDaPorta, yDoArco: E.A.R + E.A.raioDoArco, yDoCapoNaPonta: E.daFrente.nariz[1],
-  };
-}
-const foraDoDesenho = (s) => { const p = posicoes(s); return Object.keys(DESENHO).filter((nome) => Math.abs(p[nome] - DESENHO[nome]) > 12); };
+const foraDoDesenho = foraDe(DESENHO);
 
 describe('a picape de cabine simples da família carro-lowpoly', () => {
   it('fecha em até 2.000 triângulos, na medida do perfil, com cada peça fechada e sem aba, canto oblíquo nem face fina', () => {
@@ -221,7 +143,7 @@ describe('a picape de cabine simples da família carro-lowpoly', () => {
   it('cada extremo de faixa a partir do perfil fecha, com a caçamba aberta e sem furo, ou é recusado por restrição', () => {
     let construidos = 0;
     for (const [nome, p] of Object.entries(CONTRATO_LIDO.parametros)) for (const valor of p.tipo === 'escolha' ? p.opcoes : [p.minimo, p.maximo]) {
-      if (nome === 'perfilDaTraseira') continue;
+      if (nome === 'perfilDaTraseira' || nome === 'cabine') continue;
       const rotulo = `${nome}=${valor}`;
       const erro = recusa({ [nome]: valor });
       if (erro) { expect(erro, rotulo).toBeInstanceOf(ErroChamadaDeFamilia); expect(erro.restricao, rotulo).toBeTruthy(); continue; }

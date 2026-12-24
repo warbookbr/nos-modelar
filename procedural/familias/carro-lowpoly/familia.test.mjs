@@ -36,7 +36,7 @@ describe('a família carro-lowpoly no registro', () => {
   it('está em FAMILIAS, aprovada por perfis, e traz a operação carroLowpoly ao registro de operações', () => {
     expect(FAMILIAS).toContain(CARRO_LOWPOLY);
     expect(CONTRATO_LIDO.aprovacao).toBe('por-perfis');
-    expect(Object.keys(CONTRATO_LIDO.perfis)).toEqual(['alto', 'baixo', 'base', 'compacto', 'grande', 'hatch', 'perua', 'picape']);
+    expect(Object.keys(CONTRATO_LIDO.perfis)).toEqual(['alto', 'baixo', 'base', 'compacto', 'grande', 'hatch', 'perua', 'picape', 'picape-dupla', 'picape-estendida']);
     for (const perfil of Object.values(CONTRATO_LIDO.perfis)) expect(perfil.motivo).toMatch(/\S/);
     expect(registro.registroOperacoes.resolver('carroLowpoly')).toBeTruthy();
   });
@@ -121,6 +121,16 @@ describe('a recusa de cada restrição diz o valor que serve', () => {
     'picape-piso-contra-arco': { perfil: 'picape', diametroPneu: 0.34 },
     'picape-porta-contra-arco-da-frente': { perfil: 'picape', fresta: 'vinco', baseDoParaBrisa: 0.09, diametroPneu: 0.45 },
     'picape-janela-da-porta-estreita': { perfil: 'picape', comprimento: 3650, comprimentoDoTeto: 0.13, molduraDaJanela: 120 },
+    'picape-estendida-cacamba-curta-demais': { perfil: 'picape-estendida', fimDaEstufa: 0.1872 },
+    'picape-estendida-janela-da-porta-estreita': { perfil: 'picape-estendida', comprimento: 4648, inclinacaoDoParaBrisa: 63.3 },
+    'picape-estendida-janela-de-tras-estreita': { perfil: 'picape-estendida', molduraDaJanela: 77 },
+    'picape-estendida-porta-contra-arco-da-frente': { perfil: 'picape-estendida', fresta: 'vinco', comprimentoDoTeto: 0.25, diametroPneu: 0.5, fimDaEstufa: 0.24, baseDoParaBrisa: 0.09 },
+    'picape-dupla-cacamba-curta-demais': { perfil: 'picape-dupla', entreEixos: 0.6414 },
+    'picape-dupla-janela-da-porta-estreita': { perfil: 'picape-dupla', inclinacaoDoParaBrisa: 60.6 },
+    'picape-dupla-porta-contra-arco-da-frente': { perfil: 'picape-dupla', fresta: 'vinco', entreEixos: 0.5, baseDoParaBrisa: 0.1 },
+    'picape-dupla-porta-de-tras-estreita': { perfil: 'picape-dupla', inclinacaoDoParaBrisa: 16, balancoDianteiro: 0.12, comprimentoDoTeto: 0.19 },
+    'picape-dupla-volume-solto-da-parede': { perfil: 'picape-dupla', comprimento: 5600, fimDaEstufa: 0.17 },
+    'picape-parede-inclinada-ate-42-graus': { perfil: 'picape-estendida', baseDoParaBrisa: 0.294 },
     'porta-da-frente-atras-do-arco': { fresta: 'vinco', baseDoParaBrisa: 0.09 },
     /* só num canto das faixas: o teto curto e o vidro traseiro deitado num carro curto e baixo */
     'teto-plano-de-ao-menos-150': { teto: 'plano', altura: 1100, alturaDaCintura: 0.72, balancoDianteiro: 0.26, baseDoParaBrisa: 0.09, comprimento: 2720, comprimentoDoTeto: 0.15, entreEixos: 0.5, fimDaEstufa: -0.225, inclinacaoDoParaBrisa: 65, picoDoTeto: 60 },

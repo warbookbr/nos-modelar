@@ -20,7 +20,12 @@
    tem cinco, que leem a parede da cabine no fim do teto (0,958333 da altura do pé do para-brisa à borda do teto) e as medidas da caçamba (`CACAMBA`, `contornos.js`):
    o piso a 0,462647 da soleira à cintura, ou 20 mm acima do para-choque de trás (0,618785 da cauda), a capa de 40 mm sobre o arco, a
    borda de dentro da tampa a 0,8845 do balanço de trás mais a parede de 70, e a porta com o fim a 0,918531 da cabine e o joelho a 0,1141
-   do caminho até ele (0,0588423 e 0,104804). Elas valem na cabine `simples`; a opção nova da escolha `cabine` dá a cada uma o `quando` dela. A terceira escolha, `ombro`, é o ombro da cintura na seção de
+   do caminho até ele (0,0588423 e 0,104804). As da borda e do piso valem nas três cabines, e as outras três, na
+   `simples`. Na `estendida` e na `dupla`, a parede é a reta do fim do teto ao pé do `fimDaEstufa`, lida como o vidro do hatch, e cada uma tem as
+   frações dela: a porta acaba a 0,710244 e a 0,562795 da cabine, com o joelho a 0,110837 e a 0,118882 do caminho. A janela fixa deixa atrás dela
+   0,171894 do caminho da parede à porta; a porta de trás da dupla vai a 0,061358 dele no alto e, embaixo, a 1,4118 raio do arco à frente do
+   eixo. O teto plano curto demais e o canto do teto de três faces não têm versão na picape: as recusas da caçamba e da janela da porta chegam
+   antes, numa busca pelas faixas inteiras. A terceira escolha, `ombro`, é o ombro da cintura na seção de
    frente (os vincos no pé das janelas e nas bordas do capô e do porta-malas), com três formas construídas ('duplo', o da
    prancha, 'simples' e 'reto'), pedida pela pessoa em 2026-12-20 para escolher olhando as três. `teto` e `portaMalas` (a tampa com a
    quebra, sem ela ou no pé da estufa, da rodada 4 do carro de base) são escolhas do mesmo modo, e

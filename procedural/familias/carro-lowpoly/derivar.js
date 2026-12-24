@@ -34,8 +34,8 @@ export function derivar(parametros) {
       /* com o alto nas janelas ou no corte das portas, o meio vai do pé à reta do vidro na altura em que o vidro acaba */
       const yAlto = yDoAltoDoVidro(E, topo);
       const zAlto = yAlto === null ? alto[0] : pe[0] + ((alto[0] - pe[0]) * (yAlto - pe[1])) / (alto[1] - pe[1]);
-      /* na parede em pé o raio vem de trás, no meio da altura do vidro */
-      sementes[sementeDoVidro(vidro)] = vidro === 'vidroTraseiro' && carroceria.paredeEmPe
+      /* na picape o raio vem de trás, no meio da altura do vidro */
+      sementes[sementeDoVidro(vidro)] = vidro === 'vidroTraseiro' && carroceria.vidroPorTras
         ? [0, m((pe[1] + (yAlto ?? alto[1])) / 2), -DIRECAO_DO_VIDRO_EM_PE[2] * FORA]
         : [0, FORA, m((pe[0] + zAlto) / 2)];
     }
