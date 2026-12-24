@@ -39,3 +39,9 @@ Ficam em aberto, sem mudança:
 
 - Nada confere que a pessoa viu a imagem: o registro guarda as palavras dela, como em toda peça.
 - O registro da rodada ainda imprime a ação do laço, `modelar` ou `revisar`, antes da linha do lugar, que diz `decidir`. A ficha manda valer o lugar.
+
+## A prova com agentes novos
+
+Os dois receberam só o pedido, em 2026-12-24. O do [hatch de 3,60 m](prova-hatch-pequeno.png) seguiu a ficha curta até o pacote do crítico, sem recusa do gerador, com as três medidas exatas e nenhuma parte à mão. O crítico deu 8, com dois defeitos: a traseira a uns 27 graus da vertical, e a ponta do para-choque de trás a uns 20 mm do arco da roda, contra uns 100 mm na frente.
+
+O da picape de cabine simples parou antes de criar arquivo, porque o gerador não a faz, e recomendou um plano. Quem o segurou foi a skill do carro: a ficha geral deixava entender que se modelava à mão, e a correção entrou nesta rodada. Como ele não percorreu a ficha geral, a prova do objeto feito do zero se repete com um que não se pareça com nenhum gerador.
