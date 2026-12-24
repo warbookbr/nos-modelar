@@ -21,16 +21,22 @@ import { OPCOES_DE_ANTES } from './opcoes-de-antes.js';
 
 /* a geometria das 5 VARIANTES gravada em 2302af9eb, antes da mudança do padrão: o sha256 de `geometria`.
    compacto e baixo foram regravados em 2026-12-23, quando o chanfro da planta deixou de passar da face da luz no canto reto: no compacto,
-   ele passava 3,9 mm na frente e 19,1 atrás; no baixo, 2,5 na frente */
+   ele passava 3,9 mm na frente e 19,1 atrás; no baixo, 2,5 na frente. Regravados em 2026-12-24, sobre o código de 4392ee635, sem as faces
+   da roda, que a pessoa trocou: tudo o mais segue como ela viu */
 const GRAVADA = {
-  base: 'e9ecc99e33640cbf6040e71275ea9fc9fe4eacb0ddd33c6dcf40c27eac94f96a',
+  base: 'b0db02c0333cdc8f771b6aa1bd12114c8c1569c76a5423567cfc1b9ee496ebc3',
   /* regravado em 2026-12-24: a ponta do para-choque de trás encurtou 22 mm, para a tira antes do arco */
-  compacto: 'be684f6ffa768ac603921400764926010b311b75edb46ac96935f261b16bfee9',
-  grande: 'e9bea3e7f37aca433a706dc8b153617e8b609d67f3da53d2361a5d757c716323',
-  baixo: '2bebf88fb4e04d2baedad389e2451fe5a5d911594b93026489679e24ade4f9fe',
-  alto: '4ae9e18682aa775bb9fd0d82b38472b56c11226349a9687ce799faf22bbb3660',
+  compacto: '39fd06da85ddac2276ab7036d211fa73d62286de35a1bb4e1f308ddea80820fd',
+  grande: '1b10fee4842ca61eda10903242177e57547a6dd0d6a72d5383ab7310bba50937',
+  baixo: '92b6ae677102c60131836e4ffe649f8bea5fa02cdfb17e042022a6620d137716',
+  alto: '2c0733ef0f4c7aba8baa05ba7f82fd30786f58b1baa26af51a134b7f5cc8580e',
 };
 /* a posição de cada vértice e, por face, os vértices e a parte; o material é da receita, e a família não o traz */
+/* as faces fora da roda, na ordem, pela posição dos vértices e a parte (`calotas` era a peça da roda de antes) */
+const semARoda = ({ V, F }) => {
+  const pontos = new Map(V.map(([id, ...ponto]) => [id, ponto]));
+  return F.filter(([, , parte]) => !['rodas', 'calotas'].includes(parte)).map(([, vs, parte]) => [parte, vs.map((v) => pontos.get(v))]);
+};
 const geometria = ({ V, F }) => ({
   V: [...V.entries()].sort((a, b) => a[0] - b[0]).map(([id, p]) => [id, ...p]),
   F: [...F.values()].sort((a, b) => a.id - b.id).map((f) => [f.id, f.vs, f.parte ?? null]),
@@ -57,9 +63,9 @@ describe('o padrão da família carro-lowpoly', () => {
       const daVariante = geometria(executarReceita(receitaComTabela(receitaDoCarro, aplicarTrocas(receitaDoCarro.PARAMS, tabela))).neutro);
       const doPerfil = daFamilia({ perfil: nome });
       expect(doPerfil).toEqual(daVariante);
-      expect(hash(doPerfil)).toBe(GRAVADA[nome]);
+      expect(hash(semARoda(doPerfil))).toBe(GRAVADA[nome]);
       /* defeito plantado: o mesmo perfil com uma opção de antes */
-      expect(hash(daFamilia({ perfil: nome, teto: 'tres-faces' }))).not.toBe(GRAVADA[nome]);
+      expect(hash(semARoda(daFamilia({ perfil: nome, teto: 'tres-faces' })))).not.toBe(GRAVADA[nome]);
     });
   }
 

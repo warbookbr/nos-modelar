@@ -36,8 +36,8 @@ describe('o hatch da família carro-lowpoly', () => {
     const s = hatch();
     expect(s.carroceria.fechado).toBe(true);
     expect(s.numeroDeTriangulos).toBeLessThanOrEqual(2000);
-    const pecas = [s.vidros, s.rodas, s.paraChoques, s.farois, s.grade, s.lanternas, s.calotas].flatMap((c) => Object.values(c));
-    expect(pecas).toHaveLength(6 + 4 + 2 + 2 + 1 + 2 + 4);
+    const pecas = [s.vidros, s.rodas, s.paraChoques, s.farois, s.grade, s.lanternas].flatMap((c) => Object.values(c));
+    expect(pecas).toHaveLength(6 + 4 + 2 + 2 + 1 + 2);
     for (const peca of pecas) expect(peca.fechado).toBe(true);
     const todos = [s.carroceria, ...pecas].flatMap((c) => c.vertices);
     const vao = (e) => Math.max(...todos.map((v) => v[e])) - Math.min(...todos.map((v) => v[e]));

@@ -46,9 +46,10 @@ export const ESCOLHAS = Object.freeze({
   /* a camada de detalhes (`detalhes.js`): a fresta das portas e da soleira e o para-choque */
   fresta: Object.freeze(['nenhuma', 'vinco', 'linha']),
   paraChoque: Object.freeze(['na-lataria', 'peca']),
-  /* as luzes e o aro, da mesma camada (`LUZES` e `CALOTA`, abaixo) */
+  /* as luzes, da mesma camada (`LUZES`, abaixo) */
   farois: Object.freeze(['nenhum', 'dois-retangulares']),
   lanternas: Object.freeze(['nenhuma', 'nos-cantos']),
+  /* a roda: o pneu com o aro e a calota afundada (`roda.js`), ou só o pneu, um cilindro liso (`liso`) */
   aro: Object.freeze(['liso', 'calota']),
   /* os cantos da lataria acima do para-choque, onde há luz (`CANTOS`, abaixo) */
   cantos: Object.freeze(['chanfro-inteiro', 'chanfro-ate-o-ombro', 'reto', 'chanfro-nas-luzes']),
@@ -342,7 +343,7 @@ export const TIRA_ANTES_DO_ARCO = 0.145;
    menos `TIRA_ANTES_DO_ARCO` do raio do pneu além do raio do arco. A altura é a do bloco da frente e da traseira, que o perfil já tem. */
 const PARA_CHOQUE = Object.freeze({ fimTraseiro: ['zT', 'zTras', 0.635294] });
 
-/* As luzes, a escolha `farois` na face da frente e a `lanternas` na de trás, e o aro, a escolha `aro`, da camada de detalhes (`detalhes.js`),
+/* As luzes, a escolha `farois` na face da frente e a `lanternas` na de trás, da camada de detalhes (`detalhes.js`),
    colhidos das folhas da peça (procedural/pecas/carro-lowpoly-base/referencias/detalhes.mjs e lateral.prancha.mjs), em que a pessoa
    escolheu a frente `dois-retangulares` e a traseira `nos-cantos` (2026-12-20). Desde 2026-12-22 as três são o padrão da família.
 
@@ -373,10 +374,6 @@ export const LUZES = Object.freeze({
     ]),
   }),
 });
-/* A calota da folha lateral, a escolha `aro` na `calota`: o polígono de `lados` lados com um vértice embaixo, de raio `raio` do raio
-   do pneu, no centro da roda, na face de fora do pneu. O círculo pequeno no centro de cada roda da folha é a marca do ponto
-   `centroDaRoda`, e não forma. */
-export const CALOTA = Object.freeze({ raio: 0.564025, lados: 10 });
 
 /* ------------------------------------------------------------ conta */
 
@@ -887,7 +884,6 @@ export function esqueletoDaFamilia(parametros) {
     /* o chanfro do ombro no capô (`chanfroNoCapo`): `null` no `afinando` e onde nada muda */
     ombroNaFrente: p.ombroNaFrente ?? ESCOLHAS.ombroNaFrente[0],
     chanfroNoCapo: chanfroNoCapo(p.ombroNaFrente ?? ESCOLHAS.ombroNaFrente[0], { corpo, A, capo: [[A.zBasePB, A.yBasePB], ...linhaFrente.slice(FRENTE.linha.findIndex((q) => q.nome === 'nariz')).reverse()] }),
-    calota: { raio: CALOTA.raio * A.R, lados: CALOTA.lados },
     /* na planta, a meia largura das faces da frente e de trás e o z dos cantos dos chanfros no flanco */
     faceF: faceFDaPlanta,
     faceT: faceTDaPlanta,

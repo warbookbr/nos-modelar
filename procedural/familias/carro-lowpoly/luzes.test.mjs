@@ -1,6 +1,6 @@
 /* As luzes e o aro do carro low poly (`detalhes.js`, `contornos.js`), pedidos pelo crítico da rodada 6 do carro de base: as escolhas
    `farois`, `lanternas` e `aro` do contrato, com o padrão no carro de base. Com elas, a lataria acima do para-choque afunila no canto
-   como a folha de cima desenha, e cada farol, a grade, cada lanterna e cada calota enchem um recorte rente; cada peça fica a até 5 mm da
+   como a folha de cima desenha, e cada farol, a grade, cada lanterna enchem um recorte rente, e o aro de cada roda segue o perfil dela; cada peça fica a até 5 mm da
    camada de mesmo nome das folhas frontal, traseira, lateral e superior, e a medida acusa a camada deslocada. No carro de base e nos
    cinco perfis, com o para-choque como peça e o vinco, a carroceria e cada peça saem fechadas, sem volume comum entre elas nem com as
    rodas, sem degrau, abaixo do teto de triângulos, com a sombra da carroceria igual à do carro sem luzes e as faces finas sem subir. O
@@ -80,7 +80,7 @@ describe('as luzes e o aro do carro low poly', () => {
     }
     const hoje = carroDeAntes(DA_PECA);
     expect(carroLowpoly({ ...DA_PECA, ...LUZES }).impressao).toBe(carroLowpoly(DA_PECA).impressao);
-    for (const parte of ['farois', 'grade', 'lanternas', 'calotas']) expect(hoje[parte], parte).toEqual({});
+    for (const parte of ['farois', 'grade', 'lanternas']) expect(hoje[parte], parte).toEqual({});
     /* defeito plantado: cada opção com forma muda a malha */
     for (const tabela of [{ farois: 'dois-retangulares' }, { lanternas: 'nos-cantos' }, { aro: 'calota' }]) {
       expect(carroDeAntes({ ...DA_PECA, ...tabela }).impressao, JSON.stringify(tabela)).not.toBe(hoje.impressao);
@@ -124,7 +124,6 @@ describe('as luzes e o aro do carro low poly', () => {
       expect(Object.keys(s.farois).sort(), perfil).toEqual(['farolDir', 'farolEsq']);
       expect(Object.keys(s.grade), perfil).toEqual(['grade']);
       expect(Object.keys(s.lanternas).sort(), perfil).toEqual(['lanternaDir', 'lanternaEsq']);
-      expect(Object.keys(s.calotas).length, perfil).toBe(4);
       /* a sombra da carroceria com as luzes no lugar é a do carro sem elas, que as folhas já conferem */
       expect(s.carroceria.projecoes, perfil).toEqual(antes.carroceria.projecoes);
       const luzes = { ...s.farois, ...s.grade, ...s.lanternas };
@@ -136,7 +135,7 @@ describe('as luzes e o aro do carro low poly', () => {
       }
       const carroceria = manifold(s.carroceria);
       const rodas = Object.values(s.rodas).map(manifold);
-      for (const [nome, d] of Object.entries({ ...luzes, ...s.calotas })) {
+      for (const [nome, d] of Object.entries(luzes)) {
         expect(d.fechado, `${perfil} ${nome}`).toBe(true);
         const m = manifold(d);
         expect(comum(carroceria, m), `${perfil} ${nome}`).toBeLessThanOrEqual(RAZAO_DO_VOLUME_COMUM * volume(d));
@@ -145,7 +144,7 @@ describe('as luzes e o aro do carro low poly', () => {
       }
       for (const [nome, d] of Object.entries(s.paraChoques)) {
         const m = manifold(d);
-        for (const outro of Object.values({ ...luzes, ...s.calotas })) {
+        for (const outro of Object.values(luzes)) {
           const mo = manifold(outro);
           expect(comum(m, mo), `${perfil} ${nome}`).toBeLessThanOrEqual(RAZAO_DO_VOLUME_COMUM * volume(outro));
           mo.delete();

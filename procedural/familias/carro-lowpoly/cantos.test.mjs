@@ -33,7 +33,7 @@ import { carroDeAntes } from './opcoes-de-antes.js';
 const OPCOES = ['chanfro-inteiro', 'chanfro-ate-o-ombro', 'reto', 'chanfro-nas-luzes'];
 const { perfil: _perfil, ...DA_PECA } = TABELA;
 const PERFIS = Object.keys(CONTRATO_LIDO.perfis);
-const ALVO_DE_TRIANGULOS = 1700;
+const ALVO_DE_TRIANGULOS = 2000;
 /* as faces finas da carroceria da peça (procedural/pecas/carro-lowpoly-base/receita.test.mjs) */
 const FINAS_DA_PECA = 2;
 const RAZAO_DO_VOLUME_COMUM = 1e-5;

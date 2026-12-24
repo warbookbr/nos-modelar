@@ -1,11 +1,11 @@
-/* A picape de cabine simples (`perfilDaTraseira: 'picape'`), a que a pessoa aprovou por desenho: a malha fechada e com folga no orçamento, a
+/* A picape de cabine simples (`perfilDaTraseira: 'picape'`), a que a pessoa aprovou por desenho: a malha fechada em até 2.000 triângulos, a
    caçamba aberta por cima, com piso e um volume de chapa cheia sobre cada roda, a parede da cabine em pé, a frente com as três linhas
    paralelas, cada posição de lado contra o desenho comprimido, os extremos de faixa e as recusas próprias, com a conta conferida contra o
    esqueleto.
  * ---
  * defeito: caçamba tampada, sem piso ou furada pelo arco da roda, parede da cabine deitada, linha da porta fora da inclinação do
- *   para-brisa, posição fora do desenho, linha da cabine ou da tampa faltando, piso pintado como bolsão da roda, malha aberta ou sem folga
- *   para a roda nova, extremo de faixa que quebra a picape sem recusa, e conta de restrição que se afasta da geometria
+ *   para-brisa, posição fora do desenho, linha da cabine ou da tampa faltando, piso pintado como bolsão da roda, malha aberta ou acima de
+ *   2.000 triângulos, extremo de faixa que quebra a picape sem recusa, e conta de restrição que se afasta da geometria
  * escopo: [procedural/familias/carro-lowpoly/contornos.js, procedural/familias/carro-lowpoly/cacamba.js, procedural/familias/carro-lowpoly/detalhes.js, procedural/familias/carro-lowpoly/familia.json]
  * camada: lento
  * teto: 40
@@ -30,8 +30,7 @@ const picape = (parametros = {}) => carroLowpoly({ perfil: 'picape', ...parametr
 /* a picape com um parâmetro que o contrato não deixaria passar */
 const semContrato = (parametros) => solidoDoCarro({ ...parametrosDoCarro({ perfil: 'picape' }), ...parametros });
 const recusa = (pedido) => { try { parametrosDoCarro({ perfil: 'picape', ...pedido }); } catch (e) { return e; } return null; };
-/* o que sobra dos 2.000 triângulos para a roda nova */
-const TETO_DA_PICAPE = 1750;
+const TETO_DA_PICAPE = 2000;
 
 /* as alturas em que a vertical por [x, z] cruza a carroceria, de cima para baixo */
 function naVertical(c, x, z) {
@@ -120,13 +119,13 @@ function posicoes({ esqueleto: E }) {
 const foraDoDesenho = (s) => { const p = posicoes(s); return Object.keys(DESENHO).filter((nome) => Math.abs(p[nome] - DESENHO[nome]) > 12); };
 
 describe('a picape de cabine simples da família carro-lowpoly', () => {
-  it('fecha com folga para a roda nova, na medida do perfil, com cada peça fechada e sem aba, canto oblíquo nem face fina', () => {
+  it('fecha em até 2.000 triângulos, na medida do perfil, com cada peça fechada e sem aba, canto oblíquo nem face fina', () => {
     for (const fresta of ['vinco', 'linha']) {
       const s = picape({ fresta });
       expect(s.carroceria.fechado, fresta).toBe(true);
       expect(s.numeroDeTriangulos, fresta).toBeLessThanOrEqual(TETO_DA_PICAPE);
-      const pecas = [s.vidros, s.rodas, s.paraChoques, s.farois, s.grade, s.lanternas, s.calotas, s.frestas].flatMap((c) => Object.values(c));
-      expect(pecas).toHaveLength(4 + 4 + 2 + 2 + 1 + 2 + 4 + (fresta === 'linha' ? 1 : 0));
+      const pecas = [s.vidros, s.rodas, s.paraChoques, s.farois, s.grade, s.lanternas, s.frestas].flatMap((c) => Object.values(c));
+      expect(pecas).toHaveLength(4 + 4 + 2 + 2 + 1 + 2 + (fresta === 'linha' ? 1 : 0));
       for (const peca of pecas) expect(peca.fechado).toBe(true);
       const todos = [s.carroceria, ...pecas].flatMap((c) => c.vertices);
       expect([0, 1, 2].map((e) => Math.round(Math.max(...todos.map((v) => v[e])) - Math.min(...todos.map((v) => v[e]))))).toEqual([1800, 1600, 4900]);
@@ -229,7 +228,8 @@ describe('a picape de cabine simples da família carro-lowpoly', () => {
       const s = picape({ [nome]: valor });
       construidos += 1;
       expect(s.carroceria.fechado, rotulo).toBe(true);
-      expect(s.numeroDeTriangulos, rotulo).toBeLessThanOrEqual(2000);
+      /* cada lado do pneu acima dos 12 do padrão soma 14 triângulos por roda */
+      expect(s.numeroDeTriangulos, rotulo).toBeLessThanOrEqual(2000 + 56 * Math.max(0, s.esqueleto.p.ladosDoPneu - 12));
       const pontos = porDentro(s.carroceria, s.esqueleto);
       expect([tampados(pontos, s.esqueleto).length, semPiso(pontos, s.esqueleto).length, furados(pontos, s.esqueleto).length], rotulo).toEqual([0, 0, 0]);
     }

@@ -41,13 +41,11 @@ export const sementeDaFresta = (lado) => `sementeFresta${lado}`;
 export const DIRECAO_DO_PARA_CHOQUE = Object.freeze({ dianteiro: [0, 0, -1], traseiro: [0, 0, 1] });
 export const DIRECAO_DA_FRESTA = Object.freeze({ Esq: [-1, 0, 0], Dir: [1, 0, 0] });
 
-/** As luzes e as calotas: cada peça pelo raio que vem de fora até ela, o farol e a grade da frente para trás, a lanterna de trás para a
-    frente e a calota de cada roda do lado para dentro. `pedacos` dá o nome de cada pedaço da parte e a direção do raio dele. */
+/** As luzes: cada peça pelo raio que vem de fora até ela, o farol e a grade da frente para trás e a lanterna de trás para a frente. `pedacos` dá o nome de cada pedaço da parte e a direção do raio dele. */
 export const LUZES_DA_COMPOSICAO = Object.freeze({
   farois: Object.freeze({ farolEsq: [0, 0, -1], farolDir: [0, 0, -1] }),
   grade: Object.freeze({ grade: [0, 0, -1] }),
   lanternas: Object.freeze({ lanternaEsq: [0, 0, 1], lanternaDir: [0, 0, 1] }),
-  calotas: Object.freeze(Object.fromEntries(RODAS.map((roda) => [`calota${roda[0].toUpperCase()}${roda.slice(1)}`, roda.endsWith('Esq') ? [-1, 0, 0] : [1, 0, 0]]))),
 });
 export const sementeDaLuz = (pedaco) => `semente${pedaco[0].toUpperCase()}${pedaco.slice(1)}`;
 
@@ -57,7 +55,6 @@ export const DETALHES_A_PARTE = Object.freeze([
   { chave: 'frestas', id: 'frestas', partes: ['frestas'] },
   { chave: 'farois', id: 'farois', partes: ['farois', 'grade'] },
   { chave: 'lanternas', id: 'lanternas', partes: ['lanternas'] },
-  { chave: 'calotas', id: 'calotas', partes: ['calotas'] },
 ]);
 
 /** As carrocerias que mudam os pedaços da composição, cada uma com o sufixo do id, os vidros e os pedaços das frestas, com a direção do raio
@@ -78,7 +75,7 @@ export const carroceriaDoEsqueleto = (E) => CARROCERIAS[E.cacamba && !E.janelas.
 export const DIRECAO_DO_VIDRO_EM_PE = Object.freeze([0, 0, 1]);
 
 /** O id da composição de cada combinação dos detalhes à parte: os para-choques (o `paraChoque` no `peca`), as frestas (a `fresta` na
-    `linha`), os faróis com a grade (os `farois`), as lanternas e as calotas (o `aro` na `calota`). Sem nenhum, a composição de antes da
+    `linha`), os faróis com a grade (os `farois`), e as lanternas. Sem nenhum, a composição de antes da
     camada de detalhes; com algum, `-com-` e os pedaços, ligados por `-e-`. */
 export function idDaComposicao(detalhes = {}, carroceria = CARROCERIAS[0]) {
   const com = DETALHES_A_PARTE.filter(({ chave }) => detalhes[chave]).map(({ id }) => id);
@@ -86,7 +83,7 @@ export function idDaComposicao(detalhes = {}, carroceria = CARROCERIAS[0]) {
   return com.length ? `${id}-com-${com.join('-e-')}` : id;
 }
 
-/* os nós de uma parte de luz ou de calota: a operação que a emite, a parte de cada pedaço pelo raio dele e o sólido */
+/* os nós de uma parte de luz: a operação que a emite, a parte de cada pedaço pelo raio dele e o sólido */
 function nosDaLuz(parte) {
   const pedacos = LUZES_DA_COMPOSICAO[parte];
   return {
@@ -98,9 +95,9 @@ function nosDaLuz(parte) {
 }
 
 /* A composição de uma combinação dos detalhes: a carroceria, as rodas e os vidros, sempre, e as partes `paraChoques`, `frestas`,
-   `farois`, `grade`, `lanternas` e `calotas` quando a combinação as tem, cada uma pelo raio que vem de fora até ela (a ponta do para-choque,
+   `farois`, `grade` e `lanternas` quando a combinação as tem, cada uma pelo raio que vem de fora até ela (a ponta do para-choque,
    que só ele tem na altura dele; o meio do fundo da porta dianteira, onde a tira enche o sulco e a carroceria fica no fundo dele; o meio
-   de cada luz, da ponta dela; o centro de cada roda, do lado). */
+   de cada luz, da ponta dela). */
 function composicao(detalhes = {}, carroceria = CARROCERIAS[0]) {
   const { paraChoques = false, frestas = false } = detalhes;
   const ladosDasFrestas = Object.keys(carroceria.frestas);

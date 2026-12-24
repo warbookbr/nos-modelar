@@ -36,3 +36,16 @@ As vistas do perfil: [lateral](simples-lateral.png), [frente](simples-frente.png
 ## A escolha da roda e a forma da simples
 
 Diante das três rodas e das imagens da simples feita pelo gerador, a pessoa respondeu: "a roda pode ser a 3. E aprovo a forma da picape A" (por: brigsd, 2026-12-24). A pergunta trazia também o piso da caçamba mais escuro, que ela ainda não viu. A assinatura do perfil espera a roda nova e o piso, que mudam a malha.
+
+## A roda na família inteira e o piso
+
+| Hipótese | Ensaio | Resultado medido | Destino |
+|---|---|---|---|
+| O aro continua peça à parte, encaixada no pneu | a conta dos triângulos do pneu com o encaixe e do aro com o fundo | 232 por roda, e o carro de base iria a 2.114 | descartado |
+| Pneu e aro num sólido só, com o aro pintado por seleção de faces | os oito perfis, com a fresta do padrão | 164 por roda, contra 120 de antes; o maior carro tem 1.842 triângulos | mantido, em `roda.js` |
+| As faces do aro se escolhem pela direção para fora e pela distância ao eixo | a roda isolada na bancada | o lado de dentro da roda oposta, no mesmo eixo, saiu com a cor do aro | corrigido: a seleção pede também o pedaço que um raio de fora toca |
+| A borda inclinada e o miolo precisam de um tom a mais | a roda de perto | a luz os separa da calota, como no desenho | um tom só |
+
+Fora da roda, os sete perfis, com o sulco e com a linha das portas, e a receita do carro de base têm a mesma malha de antes. Com a linha das portas, que não é o padrão, os cinco sedãs vão de 2.096 a 2.106 triângulos e o hatch a 2.064; com 24 lados no pneu, a picape vai a 2.364 com a linha. O piso da caçamba, só ele, tem o cinza escuro que a receita usa nos vidros: com o do pneu ou o do para-choque, a luz de cima o deixava num cinza médio, mais claro que as laterais.
+
+As imagens: [os sete carros antes e depois](roda-antes-e-depois.png), na mesma escala, e [a roda de perto](roda-nova.png). As vistas da simples acima já têm a roda e o piso.

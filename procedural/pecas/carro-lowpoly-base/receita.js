@@ -2,7 +2,7 @@
  *
  * A forma é toda da família (`procedural/familias/carro-lowpoly/`): a carroceria em duas camadas, corpo de baixo e estufa, cada uma
  * uma interseção das vistas, as quatro rodas de `ladosDoPneu` lados, os seis vidros rentes à face da estufa e a camada de detalhes
- * (os dois para-choques, as frestas das portas e da soleira, os faróis com a grade, as lanternas e as calotas), pela operação própria
+ * (os dois para-choques, as frestas das portas e da soleira, os faróis com a grade e as lanternas), pela operação própria
  * da família, `carroLowpoly`. A receita só escolhe o perfil e as opções e dá material às partes que a família nomeia. O alvo, as medidas fixadas pela pessoa e as decisões estão
  * em `ALINHAMENTO.md`; as pranchas aprovadas estão em `referencias/`.
  *
@@ -15,7 +15,7 @@
  * A operação `carroLowpoly` vem da família e está também no registro de operações da receita comum (`REGISTRO_DA_RECEITA`), que
  * soma as operações das famílias: a bancada, as variantes, o `descrever` e a `guarda:acervo` executam a receita sem registro próprio. */
 import { chamar, criarRegistroDeFamilias } from '../../familias/index.js';
-import { bolsoesDaCarroceria } from '../../familias/carro-lowpoly/index.js';
+import { arosDasRodas, bolsoesDaCarroceria, pisoDaCacamba } from '../../familias/carro-lowpoly/index.js';
 import { expandirChamadasDeComposicao } from '../../nucleo/composicoes.js';
 
 /* `ombro` é a escolha do ombro da cintura da família. O padrão da família é o `duplo`; o carro de base é o `simples`, escolhido pela
@@ -33,8 +33,8 @@ import { expandirChamadasDeComposicao } from '../../nucleo/composicoes.js';
    `farois` e `lanternas` são as luzes da mesma camada. O padrão da família é o carro sem elas (`nenhum`, `nenhuma`); o carro de base tem os
    faróis `dois-retangulares`, dois faróis que dobram o canto com a grade entre eles, e as lanternas `nos-cantos`, uma em cada canto, que
    dobram para a lateral, escolhidos pela pessoa ao ver as versões na prancha (ALINHAMENTO.md, 2026-12-20); as folhas da peça trazem os
-   dois. `aro` é o aro das rodas: o padrão da família é a roda lisa (`liso`), e o carro de base tem a `calota` de 10 lados que a folha
-   lateral desenha em cada roda, apontada pelo crítico da rodada 6. `cantos` é o canto da lataria acima do para-choque, onde há luz: o
+   dois. `aro` é a roda: o `liso` é só o pneu, um cilindro, e a `calota`, a do carro de base, tem a quina de fora do pneu chanfrada, a borda
+   inclinada, a calota afundada e o miolo, escolhidos pela pessoa entre três desenhos (ALINHAMENTO.md, 2026-12-24). `cantos` é o canto da lataria acima do para-choque, onde há luz: o
    padrão da família é o `chanfro-inteiro`, com o corte do canto do para-choque até o alto, e o carro de base tem o canto `reto`, sem
    corte, escolhido pela pessoa entre as três opções do grupo `cantos` (ALINHAMENTO.md, 2026-12-21). `ombroNaFrente` é o chanfro do ombro
    no capô: o padrão da família, `afinando`, é o carro de hoje, com o chanfro afinando com a descida do capô até o nariz; o `constante`,
@@ -67,7 +67,12 @@ export const MATERIAIS = {
 
 /* Parte sem material é erro. O sulco do vinco é da carroceria e fica na lataria, sem cor própria. A parte `frestas` só existe com a
    fresta por linha, que o carro de base não usa e o grupo `frestas` mostra, e é o escuro do bolsão. */
-export const MATERIAL_DA_PARTE = { carroceria: 'lataria', rodas: 'pneu', vidros: 'vidro', paraChoques: 'paraChoque', frestas: 'bolsao', farois: 'farol', grade: 'grade', lanternas: 'lanterna', calotas: 'aro' };
+export const MATERIAL_DA_PARTE = { carroceria: 'lataria', rodas: 'pneu', vidros: 'vidro', paraChoques: 'paraChoque', frestas: 'bolsao', farois: 'farol', grade: 'grade', lanternas: 'lanterna' };
+
+/* O aro de cada roda (a borda, a calota e o miolo, que a família seleciona por `arosDasRodas`) sai do pneu e tem o cinza dele. O piso da
+   caçamba da picape (`pisoDaCacamba`) tem o cinza escuro da cor `vidro`, porque o do pneu, com a luz de cima, lia mais claro que as laterais, para se distinguir da lataria vista de cima. */
+export const MATERIAL_DOS_AROS = 'aro';
+export const MATERIAL_DO_PISO = 'vidro';
 
 /* O bolsão de cada roda (o teto, a parede do fundo e o fundo da caixa de roda, que a família seleciona por `bolsoesDaCarroceria`) sai
    da lataria e vai a um escuro próprio, mais escuro que o pneu (#141416, o mesmo de outras receitas do acervo): de lado, a parede do
@@ -79,12 +84,17 @@ export function gerarPassos(t = TABELA) {
   const chamada = derivar(t);
   const { passos: daFamilia } = expandirChamadasDeComposicao(familias().registroComposicoes, [chamada]);
   const bolsoes = bolsoesDaCarroceria(chamada.argumentos).map(({ sel }) => ['material', { usa: MATERIAL_DOS_BOLSOES, sel }]);
-  return daFamilia.flatMap((passo) => {
+  const aros = arosDasRodas(chamada.argumentos).map(({ sel }) => ['material', { usa: MATERIAL_DOS_AROS, sel }]);
+  const piso = pisoDaCacamba(chamada.argumentos);
+  const daCarroceria = [...bolsoes, ...(piso ? [['material', { usa: MATERIAL_DO_PISO, sel: piso }]] : [])];
+  /* as faces do aro são escolhidas no grupo das quatro rodas, que se completa na última parte delas */
+  const ultimaRoda = daFamilia.findLastIndex(([operacao, argumentos]) => operacao === 'parte' && argumentos.nome === 'rodas');
+  return daFamilia.flatMap((passo, k) => {
     const [operacao, argumentos] = passo;
     if (operacao !== 'parte') return [passo];
     const usa = MATERIAL_DA_PARTE[argumentos.nome];
     if (!usa) throw new Error(`carro-lowpoly-base: a parte '${argumentos.nome}' da família não tem material na receita`);
-    return [passo, ['material', { usa, sel: argumentos.sel }], ...(argumentos.nome === 'carroceria' ? bolsoes : [])];
+    return [passo, ['material', { usa, sel: argumentos.sel }], ...(argumentos.nome === 'carroceria' ? daCarroceria : []), ...(k === ultimaRoda ? aros : [])];
   });
 }
 
@@ -146,8 +156,8 @@ export const GRUPOS_DE_VARIANTES = {
   ],
   /* as duas opções do aro (a escolha `aro` da família), com o resto da TABELA */
   aro: [
-    { nome: 'liso', nota: 'o padrão da família: o pneu preto liso, sem calota', tabela: { aro: 'liso' } },
-    { nome: 'calota', nota: 'o carro de base: a calota de 10 lados e 175 mm de raio da folha lateral, cinza metálica, rente à face de fora do pneu', tabela: { aro: 'calota' } },
+    { nome: 'liso', nota: 'só o pneu, um cilindro preto liso, sem aro', tabela: { aro: 'liso' } },
+    { nome: 'calota', nota: 'o carro de base e o padrão da família: a quina de fora do pneu chanfrada, a borda do aro inclinada, a calota afundada e o miolo no centro', tabela: { aro: 'calota' } },
   ],
   /* as três opções novas dos cantos da lataria acima do para-choque (a escolha `cantos` da família), com o resto da TABELA, para a pessoa
      escolher por imagem; o carro de hoje é o `chanfro-inteiro`, da TABELA, cujo corte sobe até o alto e cruza a linha do ombro */
@@ -196,12 +206,11 @@ const receita = {
     familiaProcedural: 'carro-lowpoly',
     partes: [
       { nome: 'carroceria', forma: 'corpo de baixo com capô, tampa plana no pé da estufa e arcos sem lábio, unido à estufa reta com para-brisa a 38 graus, teto plano e vidro traseiro até o pé; sulco de 8 mm de largura e 10 de fundo nas portas e na soleira, pela folha lateral', tecnica: 'família carro-lowpoly, operação carroLowpoly: duas camadas, cada uma interseção das vistas lateral, superior e frontal, unidas; o sulco sai da lataria pela camada de detalhes (detalhes.js), sem peça que o encha' },
-      { nome: 'rodas', forma: 'quatro pneus poligonais de 12 lados, de 620 mm, iguais nos dois eixos, tocando o chão dentro dos arcos', tecnica: 'família carro-lowpoly, operação carroLowpoly: prisma de ladosDoPneu lados nos centros do esqueleto' },
+      { nome: 'rodas', forma: 'quatro rodas de 12 lados, de 620 mm, iguais nos dois eixos, tocando o chão dentro dos arcos: o pneu com a quina de fora chanfrada, a borda do aro inclinada, a calota afundada e o miolo no centro, cinza', tecnica: 'família carro-lowpoly, operação carroLowpoly, escolha aro: um sólido de revolução de ladosDoPneu lados por roda, com o aro pintado por seleção de faces' },
       { nome: 'vidros', forma: 'duas janelas laterais por lado, coluna B de 80 mm, moldura de 40 mm; para-brisa e vidro traseiro até o alto das portas, com lataria larga até o teto e moldura de 40 mm nos lados e no pé; azul claro, rentes à estufa', tecnica: 'família carro-lowpoly, técnica rebaixado rente: a carroceria perde o recorte de 10 mm de cada vidro, e o vidro o enche com a face de fora no plano da estufa; janelas pelo vão das portas menos molduraDaJanela' },
       { nome: 'farois', forma: 'dois faróis retangulares amarelos na face da frente, entre o para-choque e o capô, que dobram o canto reto em 90 graus para a lateral, como as folhas frontal, lateral e superior', tecnica: 'família carro-lowpoly, camada de detalhes (detalhes.js), escolha farois com cantos reto: a carroceria perde o recorte do farol na face da frente e na lateral, e a peça o enche, rente' },
       { nome: 'grade', forma: 'grade escura entre os faróis, na mesma faixa, na face da frente', tecnica: 'família carro-lowpoly, camada de detalhes, escolha farois: recorte rente na face da frente' },
       { nome: 'lanternas', forma: 'duas lanternas vermelhas escuras nos cantos da face de trás, que dobram o canto reto em 90 graus para a lateral', tecnica: 'família carro-lowpoly, camada de detalhes, escolha lanternas com cantos reto: recorte rente na face de trás e na lateral' },
-      { nome: 'calotas', forma: 'calota de 10 lados e 175 mm de raio no centro da face de fora de cada pneu, cinza metálica', tecnica: 'família carro-lowpoly, camada de detalhes, escolha aro: o pneu perde o recorte da calota e ela o enche, rente' },
       { nome: 'paraChoques', forma: 'dois para-choques cinza escuros, rentes à lataria, cada um do canto da frente ou da cauda até o retorno pelo flanco que a folha lateral desenha, entre as alturas do perfil na ponta', tecnica: 'família carro-lowpoly, camada de detalhes (detalhes.js): a carroceria perde o recorte do para-choque e a peça, interseção das vistas do corpo de baixo cortadas pelo retorno, o enche com a face de fora na da lataria' },
     ],
     criteriosDeReprovacao: [
@@ -220,7 +229,6 @@ const receita = {
     { par: ['farois', 'carroceria'], motivo: 'cada farol, de 10 mm, enche o recorte dele na face da frente e na lateral, com a face de fora na da lataria, sem volume comum com ela' },
     { par: ['grade', 'carroceria'], motivo: 'a grade, de 10 mm, enche o recorte dela na face da frente, com a face de fora na da lataria, sem volume comum com ela' },
     { par: ['lanternas', 'carroceria'], motivo: 'cada lanterna, de 10 mm, enche o recorte dela na face de trás e na lateral, com a face de fora na da lataria, sem volume comum com ela' },
-    { par: ['calotas', 'rodas'], motivo: 'cada calota, de 10 mm, enche o recorte dela na face de fora do pneu, rente a ela, sem volume comum com ele' },
     { par: ['vidros', 'carroceria'], motivo: 'cada vidro, de 10 mm, enche o recorte dele na estufa, com a face de fora no plano da face da estufa (o vidro lateral da seção, o para-brisa ou o vidro traseiro), encostado no fundo e nas paredes do recorte, sem volume comum com ela' },
   ],
   ilhas: [{
@@ -237,7 +245,6 @@ const receita = {
       ...(this.PARAMS.fresta === 'linha' ? { frestas: { furos: 4, corpos: 2 } } : {}),
       ...((this.PARAMS.farois ?? 'nenhum') !== 'nenhum' ? { farois: 'solido', grade: 'solido' } : {}),
       ...((this.PARAMS.lanternas ?? 'nenhuma') !== 'nenhuma' ? { lanternas: 'solido' } : {}),
-      ...(this.PARAMS.aro === 'calota' ? { calotas: 'solido' } : {}),
     };
   },
   get PASSOS() { return gerarPassos(this.PARAMS); },

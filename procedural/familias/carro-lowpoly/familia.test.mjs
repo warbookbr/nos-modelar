@@ -76,7 +76,7 @@ describe('a família carro-lowpoly no registro', () => {
     for (const perfil of Object.keys(CONTRATO_LIDO.perfis)) {
       const neutro = rodar({ perfil });
       expect(neutro.orfaos ?? [], perfil).toEqual([]);
-      expect([...new Set([...neutro.F.values()].map((f) => f.parte))].sort(), perfil).toEqual(['calotas', 'carroceria', 'farois', 'grade', 'lanternas', 'paraChoques', 'rodas', 'vidros']);
+      expect([...new Set([...neutro.F.values()].map((f) => f.parte))].sort(), perfil).toEqual(['carroceria', 'farois', 'grade', 'lanternas', 'paraChoques', 'rodas', 'vidros']);
       expect(medirFaceDegenerada(neutro).faces, perfil).toEqual([]);
     }
   });

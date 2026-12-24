@@ -1,7 +1,7 @@
 {
   "formato": "mecanifica.aprovacao-da-familia@1",
   "familia": "carro-lowpoly",
-  "versao": "0.8.0",
+  "versao": "0.9.0",
   "mecanica": {
     "data": "2026-12-24",
     "pontos": {
@@ -50,7 +50,7 @@
           "topoDoParaBrisa": "no-corte-das-portas",
           "topoDoVidroTraseiro": "no-corte-das-portas"
         },
-        "hash": "sha256:4ad7d63c6f5640a788c3fab439b429fec56e8c136c579dfe13b335b98f7628c1",
+        "hash": "sha256:140f20dfae27c40530a165008f63590103066b8df5bfd6a7b70b8e667b4220a4",
         "medidas": []
       }
     },
@@ -166,7 +166,7 @@
           "topoDoParaBrisa": "no-corte-das-portas",
           "topoDoVidroTraseiro": "no-corte-das-portas"
         },
-        "hash": "sha256:2cc5ee1285000b9d04e461e2bbf2c3dd845ea41b2e6fc6d1821a3d7123c2abfa",
+        "hash": "sha256:df79513ee47bb98459498a8c3d8b973950c0d9f2b646244241b1201c61d158c5",
         "medidas": []
       },
       "baixo": {
@@ -214,7 +214,7 @@
           "topoDoParaBrisa": "no-corte-das-portas",
           "topoDoVidroTraseiro": "no-corte-das-portas"
         },
-        "hash": "sha256:4faf279d4c237df7e8d8709879faae226cbf214923464b3972c48143b81393d5",
+        "hash": "sha256:0fbb37522ef62ccf22ab9c5fd59bf71367e74573d5214093748669d82e9fb611",
         "medidas": []
       },
       "base": {
@@ -262,7 +262,7 @@
           "topoDoParaBrisa": "no-corte-das-portas",
           "topoDoVidroTraseiro": "no-corte-das-portas"
         },
-        "hash": "sha256:4ad7d63c6f5640a788c3fab439b429fec56e8c136c579dfe13b335b98f7628c1",
+        "hash": "sha256:140f20dfae27c40530a165008f63590103066b8df5bfd6a7b70b8e667b4220a4",
         "medidas": []
       },
       "compacto": {
@@ -310,7 +310,7 @@
           "topoDoParaBrisa": "no-corte-das-portas",
           "topoDoVidroTraseiro": "no-corte-das-portas"
         },
-        "hash": "sha256:fd3cb26885e80f0ae515b182958c20fd7bf2dd21a717aaba2be46b62d5832d7b",
+        "hash": "sha256:f701ad5cbc5c497cb6a46bf0d4ab68ec7b41bee6ad084b38f728f4af6d186ae1",
         "medidas": []
       },
       "grande": {
@@ -358,7 +358,7 @@
           "topoDoParaBrisa": "no-corte-das-portas",
           "topoDoVidroTraseiro": "no-corte-das-portas"
         },
-        "hash": "sha256:d57aec34ac8e7c776f9bea13ca46231a6f1dab46cbef9dc976cf315b2ff0c222",
+        "hash": "sha256:46d960f30b1abcc8a2adaca50701f6e7774d5f8588dc18a1359338ee28bf9ba9",
         "medidas": []
       },
       "hatch": {
@@ -406,7 +406,7 @@
           "topoDoParaBrisa": "no-corte-das-portas",
           "topoDoVidroTraseiro": "no-corte-das-portas"
         },
-        "hash": "sha256:3a51e312bd642e053d6cfb5725506712eb5ae5c8c47ea9085ebadeaefc55d05e",
+        "hash": "sha256:3cba50536a606ef3a50410a3699b21b95ed8183176d174b1486adbe70bc20954",
         "medidas": []
       },
       "perua": {
@@ -454,7 +454,7 @@
           "topoDoParaBrisa": "no-corte-das-portas",
           "topoDoVidroTraseiro": "no-corte-das-portas"
         },
-        "hash": "sha256:63876ddaf657919d52e89803d800c725ef41cdc146ca29899336620838372289",
+        "hash": "sha256:6ba8672e3743e81e3b8f09d7253e20b5e8530ddd55107d90742171e6bc000855",
         "medidas": []
       },
       "picape": {
@@ -502,7 +502,7 @@
           "topoDoParaBrisa": "no-corte-das-portas",
           "topoDoVidroTraseiro": "no-corte-das-portas"
         },
-        "hash": "sha256:a4dc8508526d0bfffd32c5635d8ae3fd36a2a9f1a79dbf77fcc2442b21f8f0be",
+        "hash": "sha256:5912c61c44dd9e65da8faf0d5460c46ec4445e58d4d1d00b6840888b1b43fbe3",
         "medidas": []
       }
     },

@@ -16,7 +16,8 @@ import { sha256Hex } from '../../nucleo/sha256.js';
 import { camadasDaFamilia } from './camadas.js';
 import { vistasDaCacamba } from './cacamba.js';
 import { RECUO, TECNICA_DO_VIDRO, VIDROS, vistasDosVidros } from './vidros.js';
-import { vistasDasCalotas, vistasDosDetalhes } from './detalhes.js';
+import { rodaComAro } from './roda.js';
+import { vistasDosDetalhes } from './detalhes.js';
 
 const r4 = (v) => Math.round(v * 1e4) / 1e4;
 /* a distância, em mm, em cada eixo, abaixo da qual dois vértices da união são o mesmo */
@@ -433,17 +434,14 @@ export function solidoDoCarro(parametros, { vidro = TECNICA_DO_VIDRO, recuoDoVid
   /* as luzes, cada peça um sólido do ajudante, juntas pela parte da receita que as pinta (`farois`, `grade`, `lanternas`) */
   const luzes = {};
   for (const [nome, { parte, vistas: v }] of Object.entries(vistasDosDetalhe.luzes)) (luzes[parte] ??= {})[nome] = solidoPelasVistas(v);
-  /* a calota de cada roda, com o aro na `calota`: o pneu perde o recorte dela, e ela o enche, rente à face de fora do pneu */
-  const vistasDaCalota = vistasDasCalotas(esqueleto, vistasDasRodas, esqueleto.A.meiaLargura - esqueleto.p.recuoDaRoda);
-  const calotas = {};
+  /* as rodas: com o aro na `calota`, o pneu com o aro (`roda.js`); no `liso`, o prisma das vistas */
   const rodas = Object.fromEntries(Object.entries(vistasDasRodas).map(([nome, { centro, vistas: v }]) => {
-    const s = solidoPelasVistas(v);
-    const aro = vistasDaCalota[nome];
-    if (!aro) return [nome, { centro, ...s }];
-    calotas[aro.nome] = solidoPelasVistas(aro.calota);
-    return [nome, { centro, ...unir(wasm, [{ intersecao: 'roda', solido: s }], [{ nome: aro.nome, solido: solidoPelasVistas(aro.recorte) }]) }];
+    if (esqueleto.aro !== 'calota') return [nome, { centro, ...solidoPelasVistas(v) }];
+    const { A, p } = esqueleto;
+    const solido = rodaComAro({ centro, sx: Math.sign(centro[0]), raio: A.R, meiaLargura: A.meiaLargura - p.recuoDaRoda - Math.abs(centro[0]), lados: p.ladosDoPneu });
+    return [nome, { centro, ...unir(wasm, [{ intersecao: 'roda', solido }]) }];
   }));
-  const daCamada = { paraChoques, frestas, ...luzes, calotas };
+  const daCamada = { paraChoques, frestas, ...luzes };
   const numeroDeTriangulos = carroceria.numeroDeTriangulos + [...Object.values(rodas), ...Object.values(vidros), ...Object.values(daCamada).flatMap((corpos) => Object.values(corpos))].reduce((soma, r) => soma + r.numeroDeTriangulos, 0);
   /* os detalhes entram na impressão só quando existem: o carro sem eles tem a impressão de antes da camada */
   const doDetalhe = (nome, corpos) => (Object.keys(corpos).length ? { [nome]: Object.entries(corpos).map(([k, c]) => [k, c.vertices, c.triangulos]) } : {});
@@ -453,5 +451,5 @@ export function solidoDoCarro(parametros, { vidro = TECNICA_DO_VIDRO, recuoDoVid
     vidros: Object.entries(vidros).map(([nome, v]) => [nome, v.vertices, v.triangulos]),
     ...Object.assign({}, ...Object.entries(daCamada).map(([nome, corpos]) => doDetalhe(nome, corpos))),
   }));
-  return { esqueleto, vistas, camadas, carroceria, rodas, vistasDasRodas, vidros, vistasDosVidros: vistasDosVidro, tecnicaDoVidro: vidro, paraChoques, frestas, farois: luzes.farois ?? {}, grade: luzes.grade ?? {}, lanternas: luzes.lanternas ?? {}, calotas, vistasDosDetalhes: vistasDosDetalhe, numeroDeTriangulos, impressao };
+  return { esqueleto, vistas, camadas, carroceria, rodas, vistasDasRodas, vidros, vistasDosVidros: vistasDosVidro, tecnicaDoVidro: vidro, paraChoques, frestas, farois: luzes.farois ?? {}, grade: luzes.grade ?? {}, lanternas: luzes.lanternas ?? {}, vistasDosDetalhes: vistasDosDetalhe, numeroDeTriangulos, impressao };
 }

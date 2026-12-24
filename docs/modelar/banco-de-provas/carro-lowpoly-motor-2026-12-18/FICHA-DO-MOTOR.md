@@ -50,6 +50,7 @@ Em 2026-12-22 o padrão das escolhas da família passou ao do carro de base que 
 | --- | --- | --- |
 | ombroDoArco | nenhum, lábio, bolha, caixa | a pessoa, por folha lado a lado |
 | perfilDaTraseira | três volumes, dois volumes, fastback, perua, picape | a pessoa, por folha lado a lado |
+| aro | liso (só o pneu), calota (a roda com aro, calota afundada e miolo) | a pessoa, por desenho |
 | cabine | simples, estendida, dupla (construída: simples) | a pessoa, por desenho; só muda a picape |
 | perfilDaFrente | capô longo, cunha, frente curta | a pessoa, num plano seguinte |
 | formaDoArco | redondo, achatado, quadrado | a pessoa, num plano seguinte |

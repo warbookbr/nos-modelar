@@ -111,8 +111,8 @@ describe('a perua da família carro-lowpoly', () => {
     const s = perua();
     expect(s.carroceria.fechado).toBe(true);
     expect(s.numeroDeTriangulos).toBeLessThanOrEqual(2000);
-    const pecas = [s.vidros, s.rodas, s.paraChoques, s.farois, s.grade, s.lanternas, s.calotas].flatMap((c) => Object.values(c));
-    expect(pecas).toHaveLength(6 + 4 + 2 + 2 + 1 + 2 + 4);
+    const pecas = [s.vidros, s.rodas, s.paraChoques, s.farois, s.grade, s.lanternas].flatMap((c) => Object.values(c));
+    expect(pecas).toHaveLength(6 + 4 + 2 + 2 + 1 + 2);
     for (const peca of pecas) expect(peca.fechado).toBe(true);
     const todos = [s.carroceria, ...pecas].flatMap((c) => c.vertices);
     expect([0, 1, 2].map((e) => Math.round(Math.max(...todos.map((v) => v[e])) - Math.min(...todos.map((v) => v[e]))))).toEqual([1820, 1440, 4770]);

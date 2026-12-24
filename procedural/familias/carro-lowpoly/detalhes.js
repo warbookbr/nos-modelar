@@ -176,9 +176,9 @@ function vistasDoRecorteDoParaChoque(nome, pc, meiaLargura) {
   };
 }
 
-/* ------------------------------------------------------------ luzes e calotas */
+/* ------------------------------------------------------------ luzes */
 
-/* a espessura de cada luz e da calota, rentes como o vidro: a carroceria (ou o pneu) perde o recorte, e a peça o enche com a face de fora
+/* a espessura de cada luz, rente como o vidro: a carroceria perde o recorte, e a peça o enche com a face de fora
    no plano da face em que fica */
 export const ESPESSURA_DA_LUZ = ESPESSURA;
 const PONTAS = Object.freeze({ frente: 'Frente', traseira: 'Traseira' });
@@ -269,33 +269,6 @@ export function vistasDasLuzes(E) {
     }
   }
   return { pecas, recortes };
-}
-
-/** As vistas da calota de cada roda (a escolha `aro` na `calota`) e do recorte dela no pneu: `{ <roda>: { calota, recorte } }`, pelos
-    centros das rodas (`rodas`, de `camadasDaFamilia`) e pela face de fora do pneu, `xFora` mm do centro do carro. O lado é o polígono da
-    calota (`E.calota`), com um vértice embaixo; a frente e a planta, a espessura dela para dentro da face de fora (e, no recorte, até
-    `FOLGA_DO_RECORTE` para fora). */
-export function vistasDasCalotas(E, rodas, xFora) {
-  if (E.aro !== 'calota') return {};
-  const { raio, lados } = E.calota;
-  const d = ESPESSURA_DA_LUZ;
-  return Object.fromEntries(Object.entries(rodas).map(([roda, { centro: [xc, yc, zc] }]) => {
-    const sx = Math.sign(xc);
-    const poligono = Array.from({ length: lados }, (_, i) => {
-      const ang = -Math.PI / 2 + (2 * Math.PI * i) / lados;
-      return [zc + raio * Math.cos(ang), yc + raio * Math.sin(ang)];
-    });
-    const vistas = (prefixo, [de, ate]) => {
-      const xs = [sx * (xFora - de), sx * (xFora + ate)].sort((p, q) => p - q);
-      return {
-        lado: { trechos: { [`${prefixo}Contorno`]: [...poligono, poligono[0]] } },
-        frente: { trechos: retangulo(`${prefixo}Frente`, xs, [yc - raio - 1, yc + raio + 1]) },
-        planta: { trechos: retangulo(`${prefixo}Planta`, xs, [zc - raio - 1, zc + raio + 1]) },
-      };
-    };
-    const nome = `calota${maiuscula(roda)}`;
-    return [roda, { nome, calota: vistas(nome, [d, 0]), recorte: vistas(`recorte${maiuscula(nome)}`, [d, FOLGA_DO_RECORTE]) }];
-  }));
 }
 
 /* ------------------------------------------------------------ a camada */

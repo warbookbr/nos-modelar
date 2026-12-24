@@ -5,7 +5,7 @@
    `parametrosDoCarro` completa os parâmetros com os padrões e recusa o desconhecido, o que sai da faixa, a opção que o contrato não
    lista (só as que têm forma construída) e a restrição violada, com as mensagens de `conferirParametros`
    (src/autoria/chamar-familia.js), as mesmas do `chamar`. `carroLowpoly` devolve o sólido, fora de uma receita, e
-   `bolsoesDaCarroceria`, a seleção das faces dos bolsões das rodas, a que a receita dá material. */
+   `bolsoesDaCarroceria`, `arosDasRodas` e `pisoDaCacamba`, as seleções das faces a que a receita dá outro material. */
 import { conferirParametros, definirFamilia } from '../../../src/autoria/chamar-familia.js';
 import { CONTRATO } from './contrato.js';
 import { COMPOSICOES } from './composicoes.js';
@@ -14,6 +14,7 @@ import { EXTENSAO } from './extensao.js';
 import { solidoDoCarro } from './solido.js';
 import { bolsoesDasRodas } from './camadas.js';
 import { esqueletoDaFamilia } from './contornos.js';
+import { RAIO_DO_ARO } from './roda.js';
 
 export { CONTRATO };
 export const CARRO_LOWPOLY = definirFamilia({ contrato: CONTRATO, composicoes: COMPOSICOES, derivar, extensoes: [EXTENSAO] });
@@ -29,13 +30,41 @@ export function carroLowpoly(parametros = {}) {
   return solidoDoCarro(parametrosDoCarro(parametros));
 }
 
+/* os parâmetros da família numa chamada, sem as sementes */
+const daFamilia = (parametros) => Object.fromEntries(Object.entries(parametros).filter(([nome]) => nome === 'perfil' || Object.hasOwn(CONTRATO_LIDO.parametros, nome)));
+/* o ângulo, em graus, até onde uma face do aro se afasta do eixo da roda: a borda inclinada chega a 65 no pneu mais largo da faixa */
+const ATE_DO_ARO = 80;
+/* de onde vem o raio que toca o centro da roda, em metro */
+const DE_FORA = 10;
+/* de onde desce o raio que toca o piso da caçamba, em metro */
+const ACIMA = 10;
+/** A seleção das faces do aro de cada roda (`roda.js`), em metro, para a receita dar a elas um material: `[{ nome, sel }]`, vazia no aro
+    `liso`. São as faces que olham para fora a menos do raio do aro (o meio de uma face do flanco fica além dele, em qualquer número de
+    lados), ligadas à que o raio de fora toca no centro: sem ele, o lado de dentro da roda oposta, no mesmo eixo, entrava na seleção. Recebe os parâmetros da chamada, como `bolsoesDaCarroceria`. */
+export function arosDasRodas(parametros = {}) {
+  const { A, aro } = esqueletoDaFamilia(parametrosDoCarro(daFamilia(parametros)));
+  if (aro !== 'calota') return [];
+  const m = (mm) => mm / 1000;
+  return [['dianteira', A.zD], ['traseira', A.zT]].flatMap(([eixo, z]) => [['Esq', 1], ['Dir', -1]].map(([lado, sx]) => ({
+    nome: `aro${eixo[0].toUpperCase()}${eixo.slice(1)}${lado}`,
+    sel: { grupo: 'rodas', onde: { normal: { dir: [sx, 0, 0], ate: ATE_DO_ARO }, radial: { eixo: 'x', por: [0, m(A.R), m(z)], max: m(RAIO_DO_ARO * A.R) }, conexo: { de: [sx * DE_FORA, m(A.R), m(z)], dir: [-sx, 0, 0] } } },
+  })));
+}
+/** A seleção do piso da caçamba da picape, só o fundo, sem a borda nem as laterais: `null` nos outros perfis. */
+export function pisoDaCacamba(parametros = {}) {
+  const { cacamba } = esqueletoDaFamilia(parametrosDoCarro(daFamilia(parametros)));
+  if (!cacamba) return null;
+  /* o pedaço de faces deitadas que o raio de cima toca na linha de centro: o alto dos volumes e a borda se separam dele por paredes */
+  const meio = (cacamba.zTras + cacamba.zFrente) / 2000;
+  return { grupo: 'carroceria', onde: { normal: { dir: [0, 1, 0], ate: 1 }, conexo: { de: [0, ACIMA, meio], dir: [0, -1, 0] } } };
+}
+
 /* de onde sobe o raio que toca o fundo da caixa de roda, em metro */
 const ABAIXO = -10;
 /** A seleção das faces de cada bolsão de roda na carroceria (`bolsoesDasRodas`, em camadas.js), em metro, para a receita dar a elas
     um material: `[{ nome, sel }]`. Recebe os parâmetros da chamada (os argumentos de `derivar`, com as sementes, que ficam de fora). */
 export function bolsoesDaCarroceria(parametros = {}) {
-  const daFamilia = Object.fromEntries(Object.entries(parametros).filter(([nome]) => nome === 'perfil' || Object.hasOwn(CONTRATO_LIDO.parametros, nome)));
-  const { A, cacamba } = esqueletoDaFamilia(parametrosDoCarro(daFamilia));
+  const { A, cacamba } = esqueletoDaFamilia(parametrosDoCarro(daFamilia(parametros)));
   const m = (mm) => mm / 1000;
   /* na picape, a caçamba tem faces à mesma distância do eixo; o pedaço ligado ao fundo da caixa, que o raio de baixo toca, é o do bolsão */
   return bolsoesDasRodas(A, cacamba).map(({ nome, por, raio, menos }) => ({

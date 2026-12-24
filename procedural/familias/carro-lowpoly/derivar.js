@@ -4,7 +4,7 @@
    cada vidro, a do raio que vem de fora (`DIRECAO_DO_VIDRO`): a 10 m do lado, no meio da caixa da janela, ou a 10 m de
    altura, na linha de centro e no meio da reta do vidro (com o alto `nas-janelas`, no meio da parte dela que o vidro cobre). A composição
    é a da combinação dos detalhes à parte (`idDaComposicao`), com as sementes deles: cada luz pelo raio que vem da ponta, no meio da parte
-   dela na face, e cada calota pelo raio que vem do lado, no centro da roda. */
+   dela na face. */
 import { esqueletoDaFamilia, yDoAltoDoVidro } from './contornos.js';
 import { carroceriaDoEsqueleto, DIRECAO_DA_FRESTA, DIRECAO_DO_PARA_CHOQUE, DIRECAO_DO_VIDRO, DIRECAO_DO_VIDRO_EM_PE, LADOS_DAS_FRESTAS, PARA_CHOQUES_DA_COMPOSICAO, RODAS, idDaComposicao, sementeDaFresta, sementeDaLuz, sementeDaRoda, sementeDoParaChoque, sementeDoVidro } from './composicoes.js';
 import { LADOS } from './vidros.js';
@@ -73,12 +73,6 @@ export function derivar(parametros) {
       sementes[sementeDaLuz(`${peca.nome}Dir`)] = [m(-x), y, z];
     }
   }
-  /* as calotas, cada uma pelo raio que vem do lado da roda, no centro dela */
-  const calotas = E.aro === 'calota';
-  if (calotas) for (const roda of RODAS) {
-    const [x, z] = centros[roda];
-    sementes[sementeDaLuz(`calota${roda[0].toUpperCase()}${roda.slice(1)}`)] = [Math.sign(x) * FORA, m(A.R), m(z)];
-  }
-  const detalhes = { paraChoques, frestas, farois: Boolean(E.luzes.frente), lanternas: Boolean(E.luzes.traseira), calotas };
+  const detalhes = { paraChoques, frestas, farois: Boolean(E.luzes.frente), lanternas: Boolean(E.luzes.traseira) };
   return { composicao: idDaComposicao(detalhes, carroceria), argumentos: { ...parametros, ...sementes } };
 }
