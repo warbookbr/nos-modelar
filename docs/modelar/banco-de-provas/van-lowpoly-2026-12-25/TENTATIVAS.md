@@ -1,6 +1,6 @@
 # Tentativas: a van low poly
 
-Plano: [o gerador de carro low poly faz van](../../planos/2026-12-25-van-no-gerador-de-carro.md).
+Plano: [o gerador de carro low poly faz van](../../decisoes/PLANOS-ENCERRADOS.md).
 
 ## Os desenhos de lado
 
