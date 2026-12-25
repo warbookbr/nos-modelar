@@ -30,13 +30,15 @@ export const PARAMETROS = Object.freeze([
    escolhas do carro de base desde 2026-12-22. As outras opções da ficha entram quando a pessoa as aprovar. */
 export const ESCOLHAS = Object.freeze({
   ombroDoArco: Object.freeze(['nenhum']),
-  /* o perfil da traseira (`TRASEIRA`): o três volumes, com porta-malas, o hatch e a perua, de dois volumes, a picape, com caçamba, ou o SUV, com o
-     vidro traseiro até a face de trás */
-  perfilDaTraseira: Object.freeze(['tres-volumes', 'hatch', 'perua', 'picape', 'suv']),
+  /* o perfil da traseira (`TRASEIRA`): o três volumes, com porta-malas, o hatch e a perua, de dois volumes, a picape, com caçamba, ou o SUV e a van, com
+     o vidro traseiro até a face de trás */
+  perfilDaTraseira: Object.freeze(['tres-volumes', 'hatch', 'perua', 'picape', 'suv', 'van']),
   /* a cabine da picape (`CABINES`); nos outros perfis não muda o carro */
   cabine: Object.freeze(['simples', 'estendida', 'dupla']),
-  /* as portas do SUV (`PORTAS_DO_SUV`); nos outros perfis não muda o carro */
+  /* as portas do SUV e da van (`PORTAS_DO_SUV`, `PORTAS_DA_VAN`); nos outros perfis não muda o carro */
   portas: Object.freeze(['quatro', 'quatro-longo', 'duas']),
+  /* na van, as janelas do lado: todas, ou só a da porta da frente, o furgão; nos outros perfis não muda o carro */
+  janelasDoLado: Object.freeze(['todas', 'so-na-frente']),
   /* o ombro da cintura na seção de frente, entre a lateral reta e o pé da estufa (`SECAO.corpoDeBaixo`) */
   ombro: Object.freeze(['duplo', 'simples', 'reto']),
   /* o teto, no comprimento e no canto com o para-brisa e o vidro traseiro (`TETOS`) */
@@ -245,7 +247,7 @@ export const CACAMBA = Object.freeze({ folga: 40, parede: 70, piso: ['ySoleira',
 const LINHA_DA_TAMPA = Object.freeze({ daLanterna: 40 });
 /* O SUV, o que a pessoa aprovou por desenho em 2026-12-25 (docs/modelar/banco-de-provas/suv-lowpoly-2026-12-25), depois de corrigir três
    coisas, que aqui valem em qualquer tamanho por construção:
-   - a coluna da frente é fina (`COLUNA_DA_FRENTE_DO_SUV`, em mm na horizontal): a linha da porta fica a `porta` do para-brisa e a borda da
+   - a coluna da frente é fina (`COLUNA_DA_FRENTE_FINA`, em mm na horizontal): a linha da porta fica a `porta` do para-brisa e a borda da
      janela, a `janela` dela, as três paralelas da cintura ao alto;
    - a traseira não tem sobra: `peNaFace` põe o pé do vidro traseiro na face de trás, na altura do pé da estufa, e a face sobe em pé do
      para-choque a ele. O `fimDaEstufa` não muda o carro;
@@ -254,16 +256,29 @@ const LINHA_DA_TAMPA = Object.freeze({ daLanterna: 40 });
    O que muda de uma opção de `portas` para outra fica em `PORTAS_DO_SUV`: a linha entre as portas (`colunaB`) e o fim da de trás
    (`fim`), entre o pé do para-brisa e o eixo traseiro, e a borda de trás da janela fixa (`janelaFixa`), como na perua. A `duas` não tem a porta de
    trás. As da `quatro-longo` ficam mais à frente, com a terceira janela mais larga. O fim da porta de trás desce em pé até o círculo de
-   `RECORTE_DO_SUV.raio` vezes o raio do arco e segue por ele, em `lados` retas, até a altura do eixo; dali desce em pé. */
-const COLUNA_DA_FRENTE_DO_SUV = Object.freeze({ porta: 75, janela: 55 });
-const RECORTE_DO_SUV = Object.freeze({ raio: 1.15, lados: 3 });
+   `RECORTE_DAS_PORTAS.raio` vezes o raio do arco e segue por ele, em `lados` retas, até a altura do eixo; dali desce em pé. */
+const COLUNA_DA_FRENTE_FINA = Object.freeze({ porta: 75, janela: 55 });
+const RECORTE_DAS_PORTAS = Object.freeze({ raio: 1.15, lados: 3 });
 const PORTAS_DO_SUV = Object.freeze({
   quatro: Object.freeze({ colunaB: 0.489309, fim: 0.857895, janelaFixa: Object.freeze({ alto: 0.257643, cintura: 0.216667 }) }),
   'quatro-longo': Object.freeze({ colunaB: 0.477684, fim: 0.83004, janelaFixa: Object.freeze({ alto: 0.116329, cintura: 0.124138 }) }),
   duas: Object.freeze({ colunaB: 0.58923, janelaFixa: Object.freeze({ alto: 0.097994, cintura: 0.105263 }) }),
 });
 /* o fundo das portas do SUV, da soleira à cintura: mais perto da soleira, que é alta */
-const FUNDO_DAS_PORTAS_DO_SUV = ['ySoleira', 'yCintura', 0.026667];
+const FUNDO_DAS_PORTAS_ALTAS = ['ySoleira', 'yCintura', 0.026667];
+/* A van, a que a pessoa aprovou por desenho em 2026-12-25 (docs/modelar/banco-de-provas/van-lowpoly-2026-12-25): a traseira, a coluna da
+   frente e as portas do SUV, com as posições dela em `PORTAS_DA_VAN` (`quatro` é a minivan, `quatro-longo` a van e o furgão), e três coisas
+   dela:
+   - `portaSobreARoda`: o pé do para-brisa fica perto do eixo dianteiro ou antes dele, e a porta da frente contorna o arco (`emVoltaDoArco`), na mesma distância da
+     porta de trás; a que começa antes do eixo anda na horizontal até ele, por cima do arco;
+   - `ombroNaFrente`: do pé do para-brisa ao nariz a linha do ombro desce com o capô, até esta fração da altura do ombro abaixo do nariz
+     (`cortesDoOmbro`, `camadas.js`). Nivelada, como nos outros, ela passava por cima do nariz. A escolha `ombroNaFrente` não muda a van;
+   - `ladoFechavel`: a escolha `janelasDoLado` vale nela. */
+const PORTAS_DA_VAN = Object.freeze({
+  quatro: Object.freeze({ colunaB: 0.529352, fim: 0.888625, janelaFixa: Object.freeze({ alto: 0.162793, cintura: 0.133929 }) }),
+  'quatro-longo': Object.freeze({ colunaB: 0.430359, fim: 0.794296, janelaFixa: Object.freeze({ alto: 0.096998, cintura: 0.092593 }) }),
+  duas: Object.freeze({ colunaB: 0.430359, janelaFixa: Object.freeze({ alto: 0.055629, cintura: 0.054152 }) }),
+});
 const TRASEIRA = Object.freeze({
   ...DE_TRAS,
   suv: Object.freeze({
@@ -273,6 +288,16 @@ const TRASEIRA = Object.freeze({
     /* a face das lanternas sobe à linha do ombro, um ponto no meio da face em pé */
     altoDaFaceTraseira: Object.freeze({ z: FACE_DE_TRAS[0].z, y: Object.freeze(['ySoleira', 'yCintura', 0.839416]) }),
     portas: PORTAS_DO_SUV,
+  }),
+  van: Object.freeze({
+    ...DE_TRAS.hatch,
+    linha: Object.freeze(FACE_DE_TRAS.slice(1)),
+    peNaFace: FACE_DE_TRAS[0].z,
+    altoDaFaceTraseira: Object.freeze({ z: FACE_DE_TRAS[0].z, y: Object.freeze(['ySoleira', 'yCintura', 0.839416]) }),
+    portas: PORTAS_DA_VAN,
+    ombroNaFrente: 1 / 3,
+    ladoFechavel: true,
+    portaSobreARoda: true,
   }),
   picape: Object.freeze({
     ...DE_TRAS.hatch,
@@ -651,7 +676,7 @@ function paraChoquesDoPerfil(A, raioDoOmbro, linhaFrente, linhaTraseira, zNariz)
    `{ parte, nome, centro, x: [de, ate], y: [de, ate], dobra }`: `centro` diz a que cruza a linha de centro (x de -ate a ate), e `dobra`
    é o fim dela na face do afunilamento, `{ z, x }`, ou `null` na que fica só na face. `sentido` é +1 na frente, -1 atrás: o z cresce
    para fora da ponta com ele. */
-function luzesDaFamilia(p, A, { faceF, nariz, altoDeTras, paraChoques, yDoOmbro }) {
+function luzesDaFamilia(p, A, { faceF, nariz, altoDeTras, paraChoques, yDoOmbro, yDoOmbroNaFrente }) {
   const cantos = p.cantos ?? ESCOLHAS.cantos[0];
   const pontas = {
     frente: { escolha: 'farois', zFace: nariz[0], yAte: nariz[1], yDe: paraChoques.dianteiro.yAte, xFace: faceF, zInicio: paraChoques.dianteiro.zDe, sentido: 1 },
@@ -675,7 +700,7 @@ function luzesDaFamilia(p, A, { faceF, nariz, altoDeTras, paraChoques, yDoOmbro 
     /* o alto do corte do canto: acima do carro no inteiro, a linha do ombro, ou o alto da luz mais alta da ponta; o reto não tem corte, e
        a face da ponta vai até a meia largura */
     if (cantos === 'chanfro-ate-o-ombro' && !Number.isFinite(yDoOmbro)) throw new Error('carro-lowpoly: a seção não tem a lateral reta na meia largura, onde acaba o ombro');
-    const yCorte = { 'chanfro-inteiro': A.altura + 1, 'chanfro-ate-o-ombro': yDoOmbro, 'chanfro-nas-luzes': Math.max(...pecas.map((q) => q.y[1])) + MARGEM_DO_CORTE_NAS_LUZES, reto: null }[cantos];
+    const yCorte = { 'chanfro-inteiro': A.altura + 1, 'chanfro-ate-o-ombro': ponta === 'frente' ? yDoOmbroNaFrente : yDoOmbro, 'chanfro-nas-luzes': Math.max(...pecas.map((q) => q.y[1])) + MARGEM_DO_CORTE_NAS_LUZES, reto: null }[cantos];
     if (yCorte === undefined) throw new Error(`carro-lowpoly: cantos ${JSON.stringify(cantos)}; os que existem são ${CANTOS.join(', ')}`);
     if (reto) return [ponta, { escolha, opcao, ...face, xFace: A.meiaLargura, cantos, afunilamento: null, yCorte, pecas }];
     return [ponta, { escolha, opcao, ...face, cantos, afunilamento, yCorte, pecas }];
@@ -753,28 +778,44 @@ function cacambaDaPicape(p, A, { corpo, baseTampa, deTras, paraChoque, arcoT }) 
   };
 }
 
-/* O lado do SUV: os vãos de onde as janelas saem por deslocamento da moldura `m`, e as portas inteiras, em [z, y] */
-function ladoDoSuv({ A, m, zNoParaBrisa, tanPB, zB, doSuv, vaoDaJanelaFixa }) {
-  const { porta, janela } = COLUNA_DA_FRENTE_DO_SUV;
-  const [yC, yAlto, yFundo] = [A.yCintura, A.yAltoDaPorta, coordenada(A, FUNDO_DAS_PORTAS_DO_SUV)];
+/* A linha da porta em volta do arco da roda de centro em z `zC`, pelo círculo de `RECORTE_DAS_PORTAS.raio` raios do arco, do z `z` da linha até a
+   altura do eixo, em `lados` retas, em [z, y]; `sentido` é +1 na porta à frente da roda e -1 na de trás dela. A linha que passa ao largo do
+   círculo dá `null`, e a que fica além do centro anda na horizontal até ele. A que passa dele por menos de `TRECHO_MINIMO` vai direto ao
+   ponto seguinte, sem o trecho curto. Nenhum ponto passa de `yMaximo`. */
+const TRECHO_MINIMO = 40;
+function emVoltaDoArco(A, zC, z, sentido, yMaximo) {
+  const { raio: razao, lados } = RECORTE_DAS_PORTAS;
+  const raio = razao * A.raioDoArco;
+  const dz = sentido * (z - zC);
+  if (dz >= raio) return null;
+  const a0 = Math.acos(Math.max(0, dz / raio));
+  const pts = Array.from({ length: lados + 1 }, (_, i) => a0 * (1 - i / lados)).map((a) => [zC + sentido * raio * Math.cos(a), Math.min(A.R + raio * Math.sin(a), yMaximo)]);
+  if (dz >= 0) return pts;
+  return [[z, pts[0][1]], ...(-dz < TRECHO_MINIMO ? pts.slice(1) : pts)];
+}
+
+/* O lado do SUV e da van: os vãos de onde as janelas saem por deslocamento da moldura `m`, e as portas inteiras, em [z, y] */
+function ladoDeColunaFina({ A, m, zNoParaBrisa, tanPB, zB, doLado, vaoDaJanelaFixa, soNaFrente, contornaAFrente }) {
+  const { porta, janela } = COLUNA_DA_FRENTE_FINA;
+  const [yC, yAlto, yFundo] = [A.yCintura, A.yAltoDaPorta, coordenada(A, FUNDO_DAS_PORTAS_ALTAS)];
   const naPorta = (y) => [zNoParaBrisa(y) - porta, y];
   /* o vão da janela da frente fica a moldura para fora da borda dela, para a conta da janela a devolver onde a coluna a põe */
   const noVao = (y) => [zNoParaBrisa(y) - porta - janela + m * Math.hypot(1, tanPB), y];
-  const zFim = doSuv.fim ? coordenada(A, ['zBasePB', 'zT', doSuv.fim]) : null;
+  const zFim = doLado.fim ? coordenada(A, ['zBasePB', 'zT', doLado.fim]) : null;
   const vaos = {
     dianteira: [noVao(yC), noVao(yAlto), [zB, yAlto], [zB, yC]],
-    ...(zFim === null ? {} : { traseira: [[zB, yC], [zB, yAlto], [zFim, yAlto], [zFim, yC]] }),
-    fixa: vaoDaJanelaFixa(doSuv.janelaFixa, zFim ?? zB),
+    ...(zFim === null || soNaFrente ? {} : { traseira: [[zB, yC], [zB, yAlto], [zFim, yAlto], [zFim, yC]] }),
+    ...(soNaFrente ? {} : { fixa: vaoDaJanelaFixa(doLado.janelaFixa, zFim ?? zB) }),
   };
-  const dianteira = [[naPorta(yC)[0], yFundo], naPorta(yC), naPorta(yAlto), [zB, yAlto], [zB, yFundo]];
+  /* na van, a porta da frente que começa em cima da roda desce em volta do arco; no SUV ela desce reta, e a restrição a põe atrás dele */
+  const [zPorta] = naPorta(yC);
+  const daRoda = (contornaAFrente ? emVoltaDoArco(A, A.zD, zPorta, -1, yC)?.reverse() : null) ?? [[zPorta, yFundo]];
+  const dianteira = [...(daRoda.length > 1 ? [[daRoda[0][0], yFundo]] : []), ...daRoda, naPorta(yC), naPorta(yAlto), [zB, yAlto], [zB, yFundo]];
   if (zFim === null) return { vaos, portas: { dianteira } };
   /* do fim da porta ao eixo, pelo círculo em volta do arco; a porta que já acaba à frente dele desce reta */
-  const raio = RECORTE_DO_SUV.raio * A.raioDoArco;
-  const dz = zFim - A.zT;
-  const a0 = dz < raio ? Math.acos(Math.max(0, dz / raio)) : 0;
-  const noArco = a0 > 0 ? Array.from({ length: RECORTE_DO_SUV.lados + 1 }, (_, i) => a0 * (1 - i / RECORTE_DO_SUV.lados)).map((a) => [A.zT + raio * Math.cos(a), Math.min(A.R + raio * Math.sin(a), yC)]) : [[zFim, yFundo]];
-  const fundo = [noArco.at(-1)[0], yFundo];
-  return { vaos, portas: { dianteira, traseira: [[zB, yAlto], [zFim, yAlto], ...noArco, ...(a0 > 0 ? [fundo] : []), [zB, yFundo]] } };
+  const noArco = emVoltaDoArco(A, A.zT, zFim, 1, yC);
+  const pe = noArco ? [...noArco, [noArco.at(-1)[0], yFundo]] : [[zFim, yFundo]];
+  return { vaos, portas: { dianteira, traseira: [[zB, yAlto], [zFim, yAlto], ...pe, [zB, yFundo]] } };
 }
 
 /* O esqueleto da família: as âncoras, os pontos do perfil de lado, a seção de frente e os cantos da planta, em mm, que
@@ -830,8 +871,8 @@ export function esqueletoDaFamilia(parametros) {
   /* o vão das portas acima da cintura e as janelas laterais, em [z, y] */
   A.yAltoDaPorta = coordenada(A, VAO_DAS_PORTAS.altoDaPorta);
   const { lado: ladoProprio = null } = traseira;
-  const doSuv = traseira.portas?.[p.portas ?? ESCOLHAS.portas[0]];
-  const zB = coordenada(A, doSuv ? ['zBasePB', 'zT', doSuv.colunaB] : ladoProprio?.colunaB ?? VAO_DAS_PORTAS.colunaB);
+  const doLado = traseira.portas?.[p.portas ?? ESCOLHAS.portas[0]];
+  const zB = coordenada(A, doLado ? ['zBasePB', 'zT', doLado.colunaB] : ladoProprio?.colunaB ?? VAO_DAS_PORTAS.colunaB);
   /* a altura da borda lateral da estufa, que o vão das portas lê, em todo teto (sem o chanfro ela não é vértice da estufa) */
   const yBordaLateral = bordaLateral[1];
   /* a linha da coluna de referência do vão: do pé do vidro à borda do teto acima da borda lateral, e vertical abaixo do pé */
@@ -864,15 +905,16 @@ export function esqueletoDaFamilia(parametros) {
     const fora = (y) => [c[0] + porAltura * (y - c[1]) - m * Math.hypot(1, porAltura), y];
     return [[zDaPorta, A.yCintura], [zDaPorta, A.yAltoDaPorta], fora(A.yAltoDaPorta), fora(A.yCintura)];
   };
-  const suv = doSuv ? ladoDoSuv({ A, m: p.molduraDaJanela, zNoParaBrisa, tanPB, zB, doSuv, vaoDaJanelaFixa }) : null;
-  const vaos = suv?.vaos ?? {
+  const soNaFrente = Boolean(traseira.ladoFechavel) && p.janelasDoLado === 'so-na-frente';
+  const lado = doLado ? ladoDeColunaFina({ A, m: p.molduraDaJanela, zNoParaBrisa, tanPB, zB, doLado, vaoDaJanelaFixa, soNaFrente, contornaAFrente: Boolean(traseira.portaSobreARoda) }) : null;
+  const vaos = lado?.vaos ?? {
     dianteira: envoltoria([[joelho[0], A.yCintura], joelho, altoDaFrente, [zB, A.yAltoDaPorta], [zB, A.yCintura]]),
     ...(ladoProprio && !portaDeTras
       ? (ladoProprio.janelaDeTras ? { traseira: vaoDaJanelaFixa(ladoProprio.janelaDeTras) } : {})
       : { traseira: envoltoria([[zB, A.yCintura], [zB, A.yAltoDaPorta], ...colunaDeTras]) }),
   };
   /* as portas inteiras, em [z, y]: a dianteira fechada, a traseira aberta na coluna B, que a dianteira desenha */
-  const yFundoDaPorta = coordenada(A, doSuv ? FUNDO_DAS_PORTAS_DO_SUV : PORTAS.fundo);
+  const yFundoDaPorta = coordenada(A, doLado ? FUNDO_DAS_PORTAS_ALTAS : PORTAS.fundo);
   const raioDoOmbro = A.R + A.raioDoArco + p.alturaDoOmbro * (A.yCintura - A.R - A.raioDoArco) - A.R;
   const raioDoRecorte = raioDoOmbro + FOLGA_DO_OMBRO;
   /* o lado de trás da porta traseira, do alto ao fundo: no sedã, a reta da coluna e o recorte em volta do arco; na cabine dupla, o
@@ -892,7 +934,7 @@ export function esqueletoDaFamilia(parametros) {
     return [...colunaDeTras.slice(0, -1), ...peDaPortaTraseira([A.zT, A.R], raioDoRecorte, c1, peDaColuna, yFundoDaPorta, LADOS_DO_RECORTE)];
   };
   /* sem a porta de trás, a dianteira é a única do lado */
-  const portas = suv?.portas ?? {
+  const portas = lado?.portas ?? {
     dianteira: [[joelho[0], yFundoDaPorta], joelho, altoDaFrente, [zB, A.yAltoDaPorta], [zB, yFundoDaPorta]],
     ...(ladoProprio && !portaDeTras ? {} : { traseira: [[zB, A.yAltoDaPorta], ...ladoDeTras(), [zB, yFundoDaPorta]] }),
   };
@@ -900,6 +942,10 @@ export function esqueletoDaFamilia(parametros) {
   const paraChoques = paraChoquesDoPerfil(A, raioDoOmbro, linhaFrente, linhaTraseira, nomeados(FRENTE, linhaFrente).nariz[0]);
   const arcoTraseiro = arcoDaRoda(A.zT, A, peDeTras, A.ySoleira, p.ladosDoArco);
   const cacamba = traseira.cabines ? cacambaDaPicape(p, A, { corpo, baseTampa, deTras: nomeados(formaDaTraseira, linhaTraseira), paraChoque: paraChoques.traseiro, arcoT: arcoTraseiro }) : null;
+  /* a linha do ombro da van no nariz; sem ombro, ou com o nariz acima dela, a linha segue nivelada */
+  const yDoOmbro = Math.max(...corpo.filter(([x]) => Math.abs(x - A.meiaLargura) < 1e-6).map(([, y]) => y));
+  const yNoNariz = nomeados(FRENTE, linhaFrente).nariz[1] - (traseira.ombroNaFrente ?? 0) * (yPeDaEstufa - yDoOmbro);
+  const ombroDaVan = traseira.ombroNaFrente && ombro !== 'reto' && yNoNariz < yDoOmbro ? yNoNariz : null;
   /* planta */
   const tanChanfro = (g) => Math.tan((g * Math.PI) / 180);
   const faceF = A.meiaLargura - (p.afunilamentoDaFrente * p.largura) / 2;
@@ -959,6 +1005,8 @@ export function esqueletoDaFamilia(parametros) {
     /* na lateral, o vão das portas acima da cintura (a borda de fora delas) e as janelas, `molduraDaJanela` para dentro */
     vaos,
     janelas,
+    /* o furgão: só a porta da frente tem janela */
+    soJanelaDaFrente: soNaFrente,
     /* as portas inteiras, na lateral (a dianteira fechada, a traseira aberta na coluna B), com o fundo delas e o raio do recorte da
        traseira em volta do arco, e os dois para-choques, a caixa de cada um na lateral */
     portas,
@@ -973,11 +1021,13 @@ export function esqueletoDaFamilia(parametros) {
     farois: p.farois ?? ESCOLHAS.farois[0],
     lanternas: p.lanternas ?? ESCOLHAS.lanternas[0],
     cantos: p.cantos ?? ESCOLHAS.cantos[0],
-    luzes: luzesDaFamilia(p, A, { faceF, nariz: nomeados(FRENTE, linhaFrente).nariz, altoDeTras: nomeados(formaDaTraseira, linhaTraseira).altoDaFaceTraseira, paraChoques, yDoOmbro: Math.max(...corpo.filter(([x]) => Math.abs(x - A.meiaLargura) < 1e-6).map(([, y]) => y)) }),
+    luzes: luzesDaFamilia(p, A, { faceF, nariz: nomeados(FRENTE, linhaFrente).nariz, altoDeTras: nomeados(formaDaTraseira, linhaTraseira).altoDaFaceTraseira, paraChoques, yDoOmbro, yDoOmbroNaFrente: ombroDaVan ?? yDoOmbro }),
     aro: p.aro ?? ESCOLHAS.aro[0],
     /* o chanfro do ombro no capô (`chanfroNoCapo`): `null` no `afinando` e onde nada muda */
     ombroNaFrente: p.ombroNaFrente ?? ESCOLHAS.ombroNaFrente[0],
-    chanfroNoCapo: chanfroNoCapo(p.ombroNaFrente ?? ESCOLHAS.ombroNaFrente[0], { corpo, A, capo: [[A.zBasePB, A.yBasePB], ...linhaFrente.slice(FRENTE.linha.findIndex((q) => q.nome === 'nariz')).reverse()] }),
+    /* na van, a linha do ombro que desce com o capô: a altura dela no nariz */
+    ombroNoNariz: ombroDaVan,
+    chanfroNoCapo: ombroDaVan ? null : chanfroNoCapo(p.ombroNaFrente ?? ESCOLHAS.ombroNaFrente[0], { corpo, A, capo: [[A.zBasePB, A.yBasePB], ...linhaFrente.slice(FRENTE.linha.findIndex((q) => q.nome === 'nariz')).reverse()] }),
     /* na planta, a meia largura das faces da frente e de trás e o z dos cantos dos chanfros no flanco */
     faceF: faceFDaPlanta,
     faceT: faceTDaPlanta,

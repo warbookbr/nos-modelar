@@ -61,7 +61,7 @@ export const DETALHES_A_PARTE = Object.freeze([
     de cada um: a de seis vidros, com as frestas das portas; a picape de cabine simples, sem as janelas de trás e com as linhas da caçamba;
     e a picape com janela atrás da porta, a estendida e a dupla. Na picape, o raio do vidro traseiro vem de trás, por cima da caçamba
     (`vidroPorTras`): a parede da cabine é em pé ou quase, e de cima ele não o acha. O SUV tem a janela fixa atrás da última porta, e o
-    raio do vidro traseiro vem de trás pelo mesmo motivo. */
+    raio do vidro traseiro vem de trás pelo mesmo motivo. A van é como o SUV, e o furgão só tem a janela da porta da frente. */
 const DA_PICAPE = Object.freeze({ vidroPorTras: true, frestas: Object.freeze({ ...DIRECAO_DA_FRESTA, DaCabineEsq: [-1, 0, 0], DaCabineDir: [1, 0, 0], DaTampaEsq: [0, 0, 1], DaTampaDir: [0, 0, 1] }) });
 export const CARROCERIAS = Object.freeze([
   Object.freeze({ id: '', vidros: VIDROS, frestas: DIRECAO_DA_FRESTA }),
@@ -69,9 +69,10 @@ export const CARROCERIAS = Object.freeze([
   Object.freeze({ ...DA_PICAPE, id: '-picape-longa', vidros: VIDROS }),
   Object.freeze({ id: '-suv', vidroPorTras: true, vidros: TODOS_OS_VIDROS, frestas: DIRECAO_DA_FRESTA }),
   Object.freeze({ id: '-suv-duas', vidroPorTras: true, vidros: Object.freeze(TODOS_OS_VIDROS.filter((v) => !v.startsWith('janelaTraseira'))), frestas: DIRECAO_DA_FRESTA }),
+  Object.freeze({ id: '-furgao', vidroPorTras: true, vidros: Object.freeze(VIDROS.filter((v) => !v.startsWith('janelaTraseira'))), frestas: DIRECAO_DA_FRESTA }),
 ]);
 /** A carroceria do esqueleto. */
-export const carroceriaDoEsqueleto = (E) => CARROCERIAS[E.janelas.fixa ? (E.janelas.traseira ? 3 : 4) : !E.cacamba ? 0 : E.janelas.traseira ? 2 : 1];
+export const carroceriaDoEsqueleto = (E) => CARROCERIAS[E.janelas.fixa ? (E.janelas.traseira ? 3 : 4) : E.soJanelaDaFrente ? 5 : !E.cacamba ? 0 : E.janelas.traseira ? 2 : 1];
 export const DIRECAO_DO_VIDRO_EM_PE = Object.freeze([0, 0, 1]);
 
 /** O id da composição de cada combinação dos detalhes à parte: os para-choques (o `paraChoque` no `peca`), as frestas (a `fresta` na

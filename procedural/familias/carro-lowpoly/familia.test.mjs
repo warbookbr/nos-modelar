@@ -36,7 +36,7 @@ describe('a família carro-lowpoly no registro', () => {
   it('está em FAMILIAS, aprovada por perfis, e traz a operação carroLowpoly ao registro de operações', () => {
     expect(FAMILIAS).toContain(CARRO_LOWPOLY);
     expect(CONTRATO_LIDO.aprovacao).toBe('por-perfis');
-    expect(Object.keys(CONTRATO_LIDO.perfis)).toEqual(['alto', 'baixo', 'base', 'compacto', 'grande', 'hatch', 'perua', 'picape', 'picape-dupla', 'picape-estendida', 'suv', 'suv-curto', 'suv-longo']);
+    expect(Object.keys(CONTRATO_LIDO.perfis)).toEqual(['alto', 'baixo', 'base', 'compacto', 'grande', 'hatch', 'minivan', 'perua', 'picape', 'picape-dupla', 'picape-estendida', 'suv', 'suv-curto', 'suv-longo', 'van', 'van-furgao']);
     for (const perfil of Object.values(CONTRATO_LIDO.perfis)) expect(perfil.motivo).toMatch(/\S/);
     expect(registro.registroOperacoes.resolver('carroLowpoly')).toBeTruthy();
   });
@@ -140,6 +140,17 @@ describe('a recusa de cada restrição diz o valor que serve', () => {
     'suv-quatro-longo-porta-de-tras-estreita': { perfil: 'suv-longo', molduraDaJanela: 120, baseDoParaBrisa: 0.33, entreEixos: 0.5 },
     'suv-quatro-longo-janela-fixa-estreita': { perfil: 'suv-longo', comprimentoDoTeto: 0.13 },
     'suv-duas-janela-da-frente-estreita': { perfil: 'suv-curto', inclinacaoDoParaBrisa: 65 },
+    'capo-de-antes-fora-da-van': { baseDoParaBrisa: 0.05 },
+    'van-capo-curto-demais': { perfil: 'van', balancoDianteiro: 0.13 },
+    'van-porta-por-cima-do-arco': { perfil: 'van', diametroPneu: 0.47 },
+    'van-quatro-porta-da-frente-estreita': { perfil: 'minivan', alturaDaCintura: 0.5, altura: 2100, comprimentoDoTeto: 0.4, inclinacaoDoParaBrisa: 60 },
+    'van-quatro-porta-de-tras-estreita': { perfil: 'minivan', molduraDaJanela: 119, comprimento: 3487, inclinacaoDoParaBrisa: 31, comprimentoDoTeto: 0.5, baseDoParaBrisa: 0.25 },
+    'van-quatro-janela-fixa-estreita': { perfil: 'minivan', balancoDianteiro: 0.26, inclinacaoDoParaBrisa: 15, molduraDaJanela: 71 },
+    'van-quatro-longo-porta-da-frente-estreita': { perfil: 'van', inclinacaoDoParaBrisa: 17, comprimento: 2973, diametroPneu: 0.4 },
+    'van-quatro-longo-porta-de-tras-estreita': { perfil: 'van', comprimentoDoTeto: 0.5, inclinacaoDoParaBrisa: 15, comprimento: 2720, folgaDoArco: 0.25, baseDoParaBrisa: 0.2, entreEixos: 0.5 },
+    'van-quatro-longo-janela-fixa-estreita': { perfil: 'van', entreEixos: 0.7, molduraDaJanela: 111 },
+    'van-duas-porta-da-frente-estreita': { perfil: 'van', portas: 'duas', baseDoParaBrisa: -0.12, entreEixos: 0.5, comprimento: 3377, inclinacaoDoParaBrisa: 15 },
+    'van-duas-janela-fixa-estreita': { perfil: 'van', portas: 'duas', molduraDaJanela: 120, comprimento: 4160, comprimentoDoTeto: 0.6 },
     'suv-duas-janela-fixa-estreita': { perfil: 'suv-curto', comprimentoDoTeto: 0.13 },
     'porta-da-frente-atras-do-arco': { fresta: 'vinco', baseDoParaBrisa: 0.09 },
     /* só num canto das faixas: o teto curto e o vidro traseiro deitado num carro curto e baixo */

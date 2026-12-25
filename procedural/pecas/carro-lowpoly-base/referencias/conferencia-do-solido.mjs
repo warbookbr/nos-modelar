@@ -324,11 +324,15 @@ export function referenciaDaFamilia(s) {
   /* as da picape: a da tampa corre na face de trás, e de lado o sulco dela é o anel entre a face e o fundo */
   const { cacamba } = s.esqueleto;
   const linhas = cacamba ? { [LINHAS_DA_PICAPE.linhaDaCabine]: cacamba.linhaDaCabine, [LINHAS_DA_PICAPE.linhaDaTampa]: fechar([...cacamba.linhaDaTampa.pts, ...deslocar(cacamba.linhaDaTampa.pts, PROFUNDIDADE_DA_FRESTA).reverse()]) } : {};
+  /* o ombro que desce com o capô (`cortesDoOmbro`, na van): a borda de baixo de cada trecho dele, do pé do para-brisa ao nariz, de lado */
+  const { corpo, A, basePB, daFrente, ombroNoNariz } = s.esqueleto;
+  const doOmbro = ombroNoNariz === null ? [] : corpo.slice(corpo.findLastIndex(([x]) => Math.abs(x - A.meiaLargura) < 1e-6), -1);
+  const ombros = Object.fromEntries(doOmbro.map(([, y], i) => [`ombro${i}`, [[basePB[0], y], [daFrente.nariz[0], y + ombroNoNariz - doOmbro[0][1]]]]));
   /* o afunilamento de cada canto com luz, em [z, x], do flanco ao canto da face */
   const afunilamentos = Object.fromEntries(Object.entries(s.esqueleto.luzes ?? {}).filter(([, luz]) => luz?.afunilamento).flatMap(([ponta, luz]) => [['Esq', 1], ['Dir', -1]].map(([lado, sx]) => [
     `afunilamentoDa${ponta === 'frente' ? 'Frente' : 'Traseira'}${lado}`, luz.afunilamento.map(([z, x]) => [z, sx * x]),
   ])));
-  return { lateral: trechos(C.lateral), frontal: trechos(C.frontal), superior: { ...trechos(C.planta), ...chanfros, ...afunilamentos }, detalhes: { ...portas, ...linhas } };
+  return { lateral: trechos(C.lateral), frontal: trechos(C.frontal), superior: { ...trechos(C.planta), ...chanfros, ...afunilamentos }, detalhes: { ...portas, ...linhas, ...ombros } };
 }
 /* a camada da folha lateral de um trecho da camada de detalhes (`detalhes.js`): o sulco da fresta, em qualquer vista, tem o nome que começa
    pelo da porta da folha lateral, e a linha dela explica a face estreita do sulco (as paredes e o fundo ficam a meia largura de fresta da
@@ -339,8 +343,9 @@ function linhaDoNome(nome, referencia) {
   const [, vista, trecho] = /^[^:]+:([^.]+)\.(.+)$/.exec(nome) ?? [];
   const detalhe = trecho && DETALHE_DO_TRECHO(trecho);
   const afunilamento = trecho && AFUNILAMENTO_DO_TRECHO.exec(trecho)?.[0];
-  const [folha, camada] = detalhe ? ['lateral', detalhe] : afunilamento ? ['superior', afunilamento] : vista === 'corte' ? ['superior', CAMADA_DO_CORTE(trecho)] : [FOLHA_DA_VISTA[vista], trecho];
-  const linha = folha && camada && (detalhe ? referencia.detalhes?.[camada] : referencia[folha][camada]);
+  const ombro = vista === 'corte' && /^ombro\d/.exec(trecho)?.[0];
+  const [folha, camada] = detalhe || ombro ? ['lateral', detalhe || ombro] : afunilamento ? ['superior', afunilamento] : vista === 'corte' ? ['superior', CAMADA_DO_CORTE(trecho)] : [FOLHA_DA_VISTA[vista], trecho];
+  const linha = folha && camada && (detalhe || ombro ? referencia.detalhes?.[camada] : referencia[folha][camada]);
   /* o sulco tem as bordas a meia largura de fresta da linha da porta, e o canto delas a meia largura em cada eixo (4√2 mm com 8 de fresta):
      a distância que explica a face é a que sobra da meia largura */
   return linha ? { folha, camada, linha, afastamento: detalhe ? LARGURA_DA_FRESTA / 2 : 0 } : null;

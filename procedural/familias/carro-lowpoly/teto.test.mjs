@@ -127,8 +127,8 @@ describe('o teto do carro low poly', () => {
     const escolhas = escolhasDaFamilia(CONTRATO_LIDO);
     /* na picape as recusas da janela da porta e da caçamba chegam antes, e no SUV as da janela fixa e da traseira até 42 graus;
        a restrição é dispensada nos dois */
-    for (const perfil of PERFIS.filter((x) => /^(picape|suv)/.test(x))) expect(avaliarRestricao(restricao, parametrosDeAntes({ perfil, teto: 'plano' }), { escolhas }).dispensada, perfil).toBe(true);
-    for (const perfil of PERFIS.filter((x) => !/^(picape|suv)/.test(x))) {
+    for (const perfil of PERFIS.filter((x) => /^(picape|suv|van|minivan)/.test(x))) expect(avaliarRestricao(restricao, parametrosDeAntes({ perfil, teto: 'plano' }), { escolhas }).dispensada, perfil).toBe(true);
+    for (const perfil of PERFIS.filter((x) => !/^(picape|suv|van|minivan)/.test(x))) {
       const valores = parametrosDeAntes({ perfil, teto: 'plano' });
       const { A, topoD, topoT } = carroDeAntes({ perfil, teto: 'plano' }).esqueleto;
       const r = avaliarRestricao(restricao, valores, { escolhas });

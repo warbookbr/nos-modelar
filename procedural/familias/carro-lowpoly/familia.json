@@ -1,7 +1,7 @@
 {
   "formato": "mecanifica.familia@1",
   "id": "carro-lowpoly",
-  "versao": "0.11.0",
+  "versao": "0.12.0",
   "nivel": "componente",
   "parametros": {
     "comprimento": {
@@ -144,7 +144,7 @@
       "tipo": "numero",
       "unidade": "razao",
       "padrao": 0.138,
-      "minimo": 0.09,
+      "minimo": -0.12,
       "maximo": 0.35,
       "medio": 0.138
     },
@@ -161,7 +161,7 @@
       "unidade": "razao",
       "padrao": 0.297,
       "minimo": 0.13,
-      "maximo": 0.58,
+      "maximo": 0.72,
       "medio": 0.297
     },
     "faceCentralDoTeto": {
@@ -234,7 +234,8 @@
         "hatch",
         "perua",
         "picape",
-        "suv"
+        "suv",
+        "van"
       ],
       "padrao": "tres-volumes"
     },
@@ -255,6 +256,14 @@
         "duas"
       ],
       "padrao": "quatro"
+    },
+    "janelasDoLado": {
+      "tipo": "escolha",
+      "opcoes": [
+        "todas",
+        "so-na-frente"
+      ],
+      "padrao": "todas"
     },
     "ombro": {
       "tipo": "escolha",
@@ -1054,11 +1063,12 @@
       "id": "suv-traseira-ate-42-graus",
       "quando": {
         "perfilDaTraseira": [
-          "suv"
+          "suv",
+          "van"
         ]
       },
       "expressao": "min((comprimento * entreEixos * (1 - baseDoParaBrisa) + 0.924706 * (1 - entreEixos - balancoDianteiro) * comprimento - 0.958333 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) - comprimentoDoTeto * comprimento), 0.900404 * ((altura - picoDoTeto - alturaDaCintura * altura) + 0.007299 * (alturaDaCintura * altura - alturaDaSoleira * diametroPneu * altura / 2)) - (comprimento * entreEixos * (1 - baseDoParaBrisa) + 0.924706 * (1 - entreEixos - balancoDianteiro) * comprimento - 0.958333 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) - comprimentoDoTeto * comprimento)) >= 0",
-      "motivo": "no SUV, o vidro traseiro, que desce do fim do teto à face de trás, cai para a frente ou se deita mais de 42 graus; mude o comprimento do teto, a inclinação ou a base do para-brisa",
+      "motivo": "no SUV e na van, o vidro traseiro, que desce do fim do teto à face de trás, cai para a frente ou se deita mais de 42 graus; mude o comprimento do teto, a inclinação ou a base do para-brisa",
       "ajustar": [
         "comprimentoDoTeto",
         "inclinacaoDoParaBrisa",
@@ -1216,6 +1226,211 @@
         "balancoDianteiro",
         "comprimento"
       ]
+    },
+    {
+      "id": "capo-de-antes-fora-da-van",
+      "quando": {
+        "perfilDaTraseira": [
+          "tres-volumes",
+          "hatch",
+          "perua",
+          "picape",
+          "suv"
+        ]
+      },
+      "expressao": "baseDoParaBrisa >= 0.09",
+      "motivo": "só na van o pé do para-brisa chega a menos de 0,09 do entre-eixos atrás do eixo da frente; aumente baseDoParaBrisa ou peça a van",
+      "ajustar": [
+        "baseDoParaBrisa"
+      ]
+    },
+    {
+      "id": "van-capo-curto-demais",
+      "quando": {
+        "perfilDaTraseira": [
+          "van"
+        ]
+      },
+      "expressao": "comprimento * (0.908219 * balancoDianteiro + baseDoParaBrisa * entreEixos) >= 350",
+      "motivo": "na van, o capô, do nariz ao pé do para-brisa, tem menos de 350 mm; leve a base do para-brisa para trás ou aumente o balanço dianteiro",
+      "ajustar": [
+        "baseDoParaBrisa",
+        "balancoDianteiro"
+      ]
+    },
+    {
+      "id": "van-porta-por-cima-do-arco",
+      "quando": {
+        "perfilDaTraseira": [
+          "van"
+        ]
+      },
+      "expressao": "alturaDaCintura * altura - diametroPneu * altura / 2 - 1.15 * diametroPneu * altura / 2 * (1 + folgaDoArco) >= 60",
+      "motivo": "na van, a linha da porta da frente passa por cima da roda a menos de 60 mm da cintura; diminua o pneu ou a folga do arco, ou suba a cintura",
+      "ajustar": [
+        "diametroPneu",
+        "folgaDoArco",
+        "alturaDaCintura"
+      ]
+    },
+    {
+      "id": "van-quatro-porta-da-frente-estreita",
+      "quando": {
+        "perfilDaTraseira": [
+          "van"
+        ],
+        "portas": [
+          "quatro"
+        ]
+      },
+      "expressao": "min(0.529352 * comprimento * entreEixos * (1 - baseDoParaBrisa) - (0.86454 * (altura - picoDoTeto - alturaDaCintura * altura) - molduraDaJanela) * tan(inclinacaoDoParaBrisa) - 130 - 2 * molduraDaJanela, 0.529352 * comprimento * entreEixos * (1 - baseDoParaBrisa) + comprimento * entreEixos * baseDoParaBrisa - 1.15 * diametroPneu * altura / 2 * (1 + folgaDoArco) - 3 * molduraDaJanela) >= 0",
+      "motivo": "na van de portas `quatro`, a janela da frente tem no alto menos de uma moldura de largura, ou a porta tem embaixo, atrás do arco, menos de três; ponha o para-brisa mais em pé, estreite a moldura, alongue o carro ou diminua o pneu",
+      "ajustar": [
+        "inclinacaoDoParaBrisa",
+        "molduraDaJanela",
+        "comprimento",
+        "diametroPneu"
+      ]
+    },
+    {
+      "id": "van-quatro-porta-de-tras-estreita",
+      "quando": {
+        "perfilDaTraseira": [
+          "van"
+        ],
+        "portas": [
+          "quatro"
+        ]
+      },
+      "expressao": "min(0.359273 * comprimento * entreEixos * (1 - baseDoParaBrisa), 0.470648 * comprimento * entreEixos * (1 - baseDoParaBrisa) - 1.15 * diametroPneu * altura / 2 * (1 + folgaDoArco)) >= 3 * molduraDaJanela",
+      "motivo": "na van de portas `quatro`, a porta de trás tem menos de três molduras de largura no alto ou embaixo, onde ela contorna o arco; estreite a moldura, alongue o carro ou diminua o pneu",
+      "ajustar": [
+        "molduraDaJanela",
+        "comprimento",
+        "diametroPneu"
+      ]
+    },
+    {
+      "id": "van-quatro-janela-fixa-estreita",
+      "quando": {
+        "perfilDaTraseira": [
+          "van"
+        ],
+        "portas": [
+          "quatro"
+        ],
+        "janelasDoLado": [
+          "todas"
+        ]
+      },
+      "expressao": "min(0.837207 * (0.111375 * comprimento * entreEixos * (1 - baseDoParaBrisa) + 0.924706 * (1 - entreEixos - balancoDianteiro) * comprimento - (comprimento * entreEixos * (1 - baseDoParaBrisa) + 0.924706 * (1 - entreEixos - balancoDianteiro) * comprimento - 0.958333 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) - comprimentoDoTeto * comprimento) * (0.906207 * (altura - picoDoTeto - alturaDaCintura * altura) - molduraDaJanela + 0.007299 * (alturaDaCintura * altura - alturaDaSoleira * diametroPneu * altura / 2)) / ((altura - picoDoTeto - alturaDaCintura * altura) + 0.007299 * (alturaDaCintura * altura - alturaDaSoleira * diametroPneu * altura / 2))) - 2 * molduraDaJanela, 0.162793 * (0.111375 * comprimento * entreEixos * (1 - baseDoParaBrisa) + 0.924706 * (1 - entreEixos - balancoDianteiro) * comprimento - (comprimento * entreEixos * (1 - baseDoParaBrisa) + 0.924706 * (1 - entreEixos - balancoDianteiro) * comprimento - 0.958333 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) - comprimentoDoTeto * comprimento) * (0.906207 * (altura - picoDoTeto - alturaDaCintura * altura) - molduraDaJanela + 0.007299 * (alturaDaCintura * altura - alturaDaSoleira * diametroPneu * altura / 2)) / ((altura - picoDoTeto - alturaDaCintura * altura) + 0.007299 * (alturaDaCintura * altura - alturaDaSoleira * diametroPneu * altura / 2))) - molduraDaJanela) >= 0",
+      "motivo": "na van de portas `quatro`, a janela fixa, ou a coluna atrás dela, tem no alto menos de uma moldura de largura; alongue o teto ou a traseira, ou estreite a moldura",
+      "ajustar": [
+        "comprimentoDoTeto",
+        "molduraDaJanela",
+        "balancoDianteiro",
+        "comprimento"
+      ]
+    },
+    {
+      "id": "van-quatro-longo-porta-da-frente-estreita",
+      "quando": {
+        "perfilDaTraseira": [
+          "van"
+        ],
+        "portas": [
+          "quatro-longo"
+        ]
+      },
+      "expressao": "min(0.430359 * comprimento * entreEixos * (1 - baseDoParaBrisa) - (0.86454 * (altura - picoDoTeto - alturaDaCintura * altura) - molduraDaJanela) * tan(inclinacaoDoParaBrisa) - 130 - 2 * molduraDaJanela, 0.430359 * comprimento * entreEixos * (1 - baseDoParaBrisa) + comprimento * entreEixos * baseDoParaBrisa - 1.15 * diametroPneu * altura / 2 * (1 + folgaDoArco) - 3 * molduraDaJanela) >= 0",
+      "motivo": "na van de portas `quatro-longo`, a janela da frente tem no alto menos de uma moldura de largura, ou a porta tem embaixo, atrás do arco, menos de três; ponha o para-brisa mais em pé, estreite a moldura, alongue o carro ou diminua o pneu",
+      "ajustar": [
+        "inclinacaoDoParaBrisa",
+        "molduraDaJanela",
+        "comprimento",
+        "diametroPneu"
+      ]
+    },
+    {
+      "id": "van-quatro-longo-porta-de-tras-estreita",
+      "quando": {
+        "perfilDaTraseira": [
+          "van"
+        ],
+        "portas": [
+          "quatro-longo"
+        ]
+      },
+      "expressao": "min(0.363937 * comprimento * entreEixos * (1 - baseDoParaBrisa), 0.569641 * comprimento * entreEixos * (1 - baseDoParaBrisa) - 1.15 * diametroPneu * altura / 2 * (1 + folgaDoArco)) >= 3 * molduraDaJanela",
+      "motivo": "na van de portas `quatro-longo`, a porta de trás tem menos de três molduras de largura no alto ou embaixo, onde ela contorna o arco; estreite a moldura, alongue o carro ou diminua o pneu",
+      "ajustar": [
+        "molduraDaJanela",
+        "comprimento",
+        "diametroPneu"
+      ]
+    },
+    {
+      "id": "van-quatro-longo-janela-fixa-estreita",
+      "quando": {
+        "perfilDaTraseira": [
+          "van"
+        ],
+        "portas": [
+          "quatro-longo"
+        ],
+        "janelasDoLado": [
+          "todas"
+        ]
+      },
+      "expressao": "min(0.903002 * (0.205704 * comprimento * entreEixos * (1 - baseDoParaBrisa) + 0.924706 * (1 - entreEixos - balancoDianteiro) * comprimento - (comprimento * entreEixos * (1 - baseDoParaBrisa) + 0.924706 * (1 - entreEixos - balancoDianteiro) * comprimento - 0.958333 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) - comprimentoDoTeto * comprimento) * (0.906207 * (altura - picoDoTeto - alturaDaCintura * altura) - molduraDaJanela + 0.007299 * (alturaDaCintura * altura - alturaDaSoleira * diametroPneu * altura / 2)) / ((altura - picoDoTeto - alturaDaCintura * altura) + 0.007299 * (alturaDaCintura * altura - alturaDaSoleira * diametroPneu * altura / 2))) - 2 * molduraDaJanela, 0.096998 * (0.205704 * comprimento * entreEixos * (1 - baseDoParaBrisa) + 0.924706 * (1 - entreEixos - balancoDianteiro) * comprimento - (comprimento * entreEixos * (1 - baseDoParaBrisa) + 0.924706 * (1 - entreEixos - balancoDianteiro) * comprimento - 0.958333 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) - comprimentoDoTeto * comprimento) * (0.906207 * (altura - picoDoTeto - alturaDaCintura * altura) - molduraDaJanela + 0.007299 * (alturaDaCintura * altura - alturaDaSoleira * diametroPneu * altura / 2)) / ((altura - picoDoTeto - alturaDaCintura * altura) + 0.007299 * (alturaDaCintura * altura - alturaDaSoleira * diametroPneu * altura / 2))) - molduraDaJanela) >= 0",
+      "motivo": "na van de portas `quatro-longo`, a janela fixa, ou a coluna atrás dela, tem no alto menos de uma moldura de largura; alongue o teto ou a traseira, ou estreite a moldura",
+      "ajustar": [
+        "comprimentoDoTeto",
+        "molduraDaJanela",
+        "balancoDianteiro",
+        "comprimento"
+      ]
+    },
+    {
+      "id": "van-duas-porta-da-frente-estreita",
+      "quando": {
+        "perfilDaTraseira": [
+          "van"
+        ],
+        "portas": [
+          "duas"
+        ]
+      },
+      "expressao": "min(0.430359 * comprimento * entreEixos * (1 - baseDoParaBrisa) - (0.86454 * (altura - picoDoTeto - alturaDaCintura * altura) - molduraDaJanela) * tan(inclinacaoDoParaBrisa) - 130 - 2 * molduraDaJanela, 0.430359 * comprimento * entreEixos * (1 - baseDoParaBrisa) + comprimento * entreEixos * baseDoParaBrisa - 1.15 * diametroPneu * altura / 2 * (1 + folgaDoArco) - 3 * molduraDaJanela) >= 0",
+      "motivo": "na van de portas `duas`, a janela da frente tem no alto menos de uma moldura de largura, ou a porta tem embaixo, atrás do arco, menos de três; ponha o para-brisa mais em pé, estreite a moldura, alongue o carro ou diminua o pneu",
+      "ajustar": [
+        "inclinacaoDoParaBrisa",
+        "molduraDaJanela",
+        "comprimento",
+        "diametroPneu"
+      ]
+    },
+    {
+      "id": "van-duas-janela-fixa-estreita",
+      "quando": {
+        "perfilDaTraseira": [
+          "van"
+        ],
+        "portas": [
+          "duas"
+        ],
+        "janelasDoLado": [
+          "todas"
+        ]
+      },
+      "expressao": "min(0.944371 * (0.569641 * comprimento * entreEixos * (1 - baseDoParaBrisa) + 0.924706 * (1 - entreEixos - balancoDianteiro) * comprimento - (comprimento * entreEixos * (1 - baseDoParaBrisa) + 0.924706 * (1 - entreEixos - balancoDianteiro) * comprimento - 0.958333 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) - comprimentoDoTeto * comprimento) * (0.906207 * (altura - picoDoTeto - alturaDaCintura * altura) - molduraDaJanela + 0.007299 * (alturaDaCintura * altura - alturaDaSoleira * diametroPneu * altura / 2)) / ((altura - picoDoTeto - alturaDaCintura * altura) + 0.007299 * (alturaDaCintura * altura - alturaDaSoleira * diametroPneu * altura / 2))) - 2 * molduraDaJanela, 0.055629 * (0.569641 * comprimento * entreEixos * (1 - baseDoParaBrisa) + 0.924706 * (1 - entreEixos - balancoDianteiro) * comprimento - (comprimento * entreEixos * (1 - baseDoParaBrisa) + 0.924706 * (1 - entreEixos - balancoDianteiro) * comprimento - 0.958333 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) - comprimentoDoTeto * comprimento) * (0.906207 * (altura - picoDoTeto - alturaDaCintura * altura) - molduraDaJanela + 0.007299 * (alturaDaCintura * altura - alturaDaSoleira * diametroPneu * altura / 2)) / ((altura - picoDoTeto - alturaDaCintura * altura) + 0.007299 * (alturaDaCintura * altura - alturaDaSoleira * diametroPneu * altura / 2))) - molduraDaJanela) >= 0",
+      "motivo": "na van de portas `duas`, a janela fixa, ou a coluna atrás dela, tem no alto menos de uma moldura de largura; alongue o teto ou a traseira, ou estreite a moldura",
+      "ajustar": [
+        "comprimentoDoTeto",
+        "molduraDaJanela",
+        "balancoDianteiro",
+        "comprimento"
+      ]
     }
   ],
   "portas": [],
@@ -1226,7 +1441,7 @@
   ],
   "perguntas": {
     "carroceria": [
-      "A silhueta de lado lê como a forma pedida (sedã, hatch, perua, picape ou SUV), com a estufa mais estreita que a lataria, e na picape com a caçamba aberta, com piso, laterais e tampa?",
+      "A silhueta de lado lê como a forma pedida (sedã, hatch, perua, picape, SUV ou van), com a estufa mais estreita que a lataria, e na picape com a caçamba aberta, com piso, laterais e tampa?",
       "A coluna da frente acompanha a linha da porta, e o vidro ou a parede de trás tem a inclinação que a forma pede, ou alguma coluna parece torta ou sem função?",
       "Os arcos das rodas ficam redondos o bastante com 12 lados?"
     ],
@@ -1236,14 +1451,14 @@
   },
   "perfis": {
     "base": {
-      "descricao": "o carro de base, um três volumes de 4,12 m",
+      "descricao": "sedã de base, 4,12 m",
       "motivo": "é a predefinição da família e o carro que a prancha desenha; dele saem as variações do armário",
       "parametros": {
         "ombroDoArco": "nenhum"
       }
     },
     "compacto": {
-      "descricao": "um sedã curto, de 3,4 m",
+      "descricao": "sedã curto, 3,4 m",
       "motivo": "o menor carro de passeio que a família deve fazer, com o balanço traseiro curto que aperta o arco de trás",
       "parametros": {
         "comprimento": 3400,
@@ -1256,7 +1471,7 @@
       }
     },
     "grande": {
-      "descricao": "um sedã grande, de 5,2 m",
+      "descricao": "sedã grande, 5,2 m",
       "motivo": "o maior carro de passeio que a família deve fazer, com o comprimento e a largura perto do máximo da faixa",
       "parametros": {
         "comprimento": 5200,
@@ -1268,7 +1483,7 @@
       }
     },
     "baixo": {
-      "descricao": "um sedã baixo, de 1,15 m de altura",
+      "descricao": "sedã de 1,15 m de altura",
       "motivo": "a altura perto do mínimo, com o para-brisa deitado, aperta a estufa e o arco contra a cintura",
       "parametros": {
         "altura": 1150,
@@ -1281,7 +1496,7 @@
       }
     },
     "alto": {
-      "descricao": "um sedã alto, de 1,85 m de altura",
+      "descricao": "sedã de 1,85 m de altura",
       "motivo": "a altura perto do máximo, com a estufa alta e o para-brisa em pé",
       "parametros": {
         "altura": 1850,
@@ -1293,7 +1508,7 @@
       }
     },
     "hatch": {
-      "descricao": "um hatch de 3,75 m",
+      "descricao": "3,75 m",
       "motivo": "o carro de dois volumes que a pessoa escolheu por esboço, com o teto comprido e o vidro de trás até perto da face de trás",
       "parametros": {
         "perfilDaTraseira": "hatch",
@@ -1311,7 +1526,7 @@
       }
     },
     "perua": {
-      "descricao": "uma perua de 4,77 m, duas portas",
+      "descricao": "4,77 m, duas portas",
       "motivo": "o carro de dois volumes longo que a pessoa desenhou por cima do esboço, com a coluna de trás que alarga de cima para baixo",
       "parametros": {
         "perfilDaTraseira": "perua",
@@ -1329,7 +1544,7 @@
       }
     },
     "picape": {
-      "descricao": "uma picape de 4,90 m, cabine simples",
+      "descricao": "4,90 m, cabine simples",
       "motivo": "o carro de carga que a pessoa aprovou por desenho, com a cabine curta de parede em pé e a caçamba aberta de mais de 1,8 m",
       "parametros": {
         "perfilDaTraseira": "picape",
@@ -1351,7 +1566,7 @@
       }
     },
     "picape-estendida": {
-      "descricao": "a de cabine estendida, duas portas",
+      "descricao": "cabine estendida, duas portas",
       "motivo": "o carro de carga que leva mais que a cabine simples atrás dos bancos, com a parede de trás inclinada, do desenho aprovado",
       "parametros": {
         "perfilDaTraseira": "picape",
@@ -1375,7 +1590,7 @@
       }
     },
     "picape-dupla": {
-      "descricao": "a de cabine dupla, quatro portas",
+      "descricao": "cabine dupla, quatro portas",
       "motivo": "o carro de carga e de passageiros, com a porta de trás que contorna o arco e a roda embaixo da parede da caçamba, do desenho aprovado",
       "parametros": {
         "perfilDaTraseira": "picape",
@@ -1399,7 +1614,7 @@
       }
     },
     "suv": {
-      "descricao": "um SUV de 4,56 m, quatro portas e janela fixa",
+      "descricao": "4,56 m, quatro portas e janela fixa",
       "motivo": "o utilitário alto que a pessoa aprovou por desenho, com a traseira inclinada até a face de trás",
       "parametros": {
         "perfilDaTraseira": "suv",
@@ -1422,7 +1637,7 @@
       }
     },
     "suv-longo": {
-      "descricao": "um SUV de 4,92 m, janela fixa larga",
+      "descricao": "4,92 m, janela fixa larga",
       "motivo": "o utilitário de três fileiras do desenho aprovado, com a traseira quase em pé",
       "parametros": {
         "perfilDaTraseira": "suv",
@@ -1446,7 +1661,7 @@
       }
     },
     "suv-curto": {
-      "descricao": "um jipe de 3,99 m, duas portas",
+      "descricao": "jipe de 3,99 m, duas portas",
       "motivo": "o utilitário curto do desenho aprovado, com o para-brisa e a traseira em pé",
       "parametros": {
         "perfilDaTraseira": "suv",
@@ -1467,6 +1682,81 @@
         "comprimentoDoTeto": 0.5608,
         "afunilamentoDaEstufa": 165,
         "molduraDaJanela": 50
+      }
+    },
+    "van": {
+      "descricao": "4,92 m, de passageiros",
+      "motivo": "a van de passageiros do desenho aprovado, de capô curto, com a porta da frente em cima da roda",
+      "parametros": {
+        "perfilDaTraseira": "van",
+        "portas": "quatro-longo",
+        "comprimento": 4920,
+        "largura": 1896,
+        "altura": 2000,
+        "entreEixos": 0.5894,
+        "balancoDianteiro": 0.1971,
+        "diametroPneu": 0.345,
+        "alturaDaSoleira": 0.733,
+        "alturaDaCintura": 0.565,
+        "folgaDoArco": 0.174,
+        "alturaDoNariz": 0.85,
+        "alturaDaCauda": 0.88,
+        "baseDoParaBrisa": -0.0896,
+        "inclinacaoDoParaBrisa": 33.8,
+        "comprimentoDoTeto": 0.712,
+        "afunilamentoDaEstufa": 176,
+        "molduraDaJanela": 51,
+        "salienciaDoOmbro": 58
+      }
+    },
+    "van-furgao": {
+      "descricao": "a de carga, lado fechado",
+      "motivo": "o furgão do desenho aprovado: o corpo da van só com a janela da porta da frente",
+      "parametros": {
+        "perfilDaTraseira": "van",
+        "portas": "quatro-longo",
+        "janelasDoLado": "so-na-frente",
+        "comprimento": 4920,
+        "largura": 1896,
+        "altura": 2000,
+        "entreEixos": 0.5894,
+        "balancoDianteiro": 0.1971,
+        "diametroPneu": 0.345,
+        "alturaDaSoleira": 0.733,
+        "alturaDaCintura": 0.565,
+        "folgaDoArco": 0.174,
+        "alturaDoNariz": 0.85,
+        "alturaDaCauda": 0.88,
+        "baseDoParaBrisa": -0.0896,
+        "inclinacaoDoParaBrisa": 33.8,
+        "comprimentoDoTeto": 0.712,
+        "afunilamentoDaEstufa": 176,
+        "molduraDaJanela": 51,
+        "salienciaDoOmbro": 58
+      }
+    },
+    "minivan": {
+      "descricao": "4,60 m, baixa",
+      "motivo": "a van baixa do desenho aprovado, de frente em cunha e três janelas de cada lado",
+      "parametros": {
+        "perfilDaTraseira": "van",
+        "comprimento": 4600,
+        "largura": 1800,
+        "altura": 1720,
+        "entreEixos": 0.6041,
+        "balancoDianteiro": 0.2052,
+        "diametroPneu": 0.3862,
+        "alturaDaSoleira": 0.717,
+        "alturaDaCintura": 0.5988,
+        "folgaDoArco": 0.18,
+        "alturaDoNariz": 0.838,
+        "alturaDaCauda": 0.88,
+        "baseDoParaBrisa": -0.0012,
+        "inclinacaoDoParaBrisa": 49.8,
+        "comprimentoDoTeto": 0.5666,
+        "afunilamentoDaEstufa": 173,
+        "molduraDaJanela": 51,
+        "salienciaDoOmbro": 60
       }
     }
   },

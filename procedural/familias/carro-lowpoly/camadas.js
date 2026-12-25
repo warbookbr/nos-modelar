@@ -57,6 +57,24 @@ function cantosDoTeto(E, bordaLateral, alto) {
   }));
 }
 
+/* os cortes do ombro que desce com o capô (`E.ombroNoNariz`, na van), dois por trecho do ombro na seção: o plano que passa pelo trecho, no pé do
+   para-brisa, e segue a linha do ombro dali ao nariz. Atrás do pé do para-brisa o plano fica acima do ombro nivelado e não tira nada. O
+   último trecho vai até a borda do capô no pé do para-brisa, e não até o pé da estufa, abaixo dela: por ali o plano entrava na estufa. */
+function cortesDoOmbro(E) {
+  if (E.ombroNoNariz === null) return [];
+  const { corpo, estufa, basePB: [zPB, yPB], daFrente: { nariz: [zNariz] } } = E;
+  const doOmbro = corpo.slice(corpo.findLastIndex(([x]) => Math.abs(x - E.A.meiaLargura) < 1e-6));
+  const secao = [...doOmbro.slice(0, -1), naAltura(estufa[0], estufa[1], yPB)];
+  const desce = E.ombroNoNariz - secao[0][1];
+  return secao.slice(1).flatMap(([xb, yb], i) => {
+    const [xa, ya] = secao[i];
+    return Object.entries({ Esq: 1, Dir: -1 }).map(([lado, sx]) => {
+      const [de, ate, noNariz] = [['de', [sx * xa, ya, zPB]], ['ate', [sx * xb, yb, zPB]], ['noNariz', [sx * xa, ya + desce, zNariz]]];
+      return { nome: `ombro${i}${lado}`, pontos: sx > 0 ? [de, noNariz, ate].reverse() : [de, noNariz, ate] };
+    });
+  });
+}
+
 /* quanto o arco da caixa de roda entra na lataria, em mm, medido do centro da roda para fora */
 export const SOBREPOSICAO_DA_CAIXA = 5;
 /* as camadas de dentro: enchem o meio do carro e não entram na sombra, que é a da borda de fora */
@@ -128,6 +146,7 @@ export function camadasDaFamilia(parametros) {
         ladoDir: troca([[E.zCantoT, -ML], [E.zCantoD, -ML]]),
       },
     },
+    ...(E.ombroNoNariz === null ? {} : { cortes: cortesDoOmbro(E) }),
   };
 
   /* ---- estufa, numa interseção fechada embaixo na altura do chanfro de cima do corpo, por dentro dele, sobre a planta da
