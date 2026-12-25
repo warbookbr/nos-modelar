@@ -1,0 +1,461 @@
+{
+  "formato": "mecanifica.aprovacao-da-familia@1",
+  "familia": "tecido",
+  "versao": "1.0.0",
+  "mecanica": {
+    "data": "2026-12-25",
+    "pontos": {
+      "medio": {
+        "parametros": {
+          "altura": 600,
+          "alturaDaCortina": 1740,
+          "alturaDaFaixa": 0,
+          "alturaDobrada": 74,
+          "anguloDoEncosto": 0,
+          "argolas": 8,
+          "caimento": 45,
+          "chao": 0,
+          "comprimento": 1200,
+          "comprimentoDoEncosto": 0,
+          "comprimentoDoRolo": 318,
+          "diametroDoRolo": 118,
+          "dobras": 3,
+          "espessura": 6,
+          "franzido": 1.18,
+          "frente": 60,
+          "grosso": 100,
+          "lados": 150,
+          "largura": 900,
+          "larguraDobrada": 250,
+          "larguraEmCima": 1660,
+          "larguraEmbaixo": 1860,
+          "modo": "cair",
+          "profundidadeDobrada": 305,
+          "sobra": 0.08,
+          "tras": 60,
+          "triangulos": 600,
+          "vaoLateral": 0,
+          "vaoNaFrente": 0,
+          "vezesAoMeio": 2,
+          "voltas": 2
+        },
+        "hash": "sha256:35b3fc35c6dfcc6548f3adbb0f1197b9c47c72f010647d628980e55f1869fb82",
+        "medidas": []
+      }
+    },
+    "varredura": {
+      "sondas": 64,
+      "recusasDeclaradas": [
+        {
+          "ponto": "chao=470",
+          "restricao": "pano-nao-chega-ao-chao"
+        },
+        {
+          "ponto": "comprimentoDoEncosto=900",
+          "restricao": "encosto-cabe-no-movel"
+        },
+        {
+          "ponto": "frente=-1000",
+          "restricao": "pano-de-ao-menos-300"
+        },
+        {
+          "ponto": "tras=-1200",
+          "restricao": "pano-de-ao-menos-300"
+        },
+        {
+          "ponto": "triangulos=132",
+          "restricao": "queda-com-350-triangulos"
+        }
+      ]
+    },
+    "portas": [],
+    "perfis": {
+      "cobertor-do-leito": {
+        "parametros": {
+          "altura": 600,
+          "alturaDaCortina": 1740,
+          "alturaDaFaixa": 0,
+          "alturaDobrada": 74,
+          "anguloDoEncosto": 38,
+          "argolas": 8,
+          "caimento": 45,
+          "chao": 462,
+          "comprimento": 1900,
+          "comprimentoDoEncosto": 770,
+          "comprimentoDoRolo": 318,
+          "diametroDoRolo": 118,
+          "dobras": 4,
+          "espessura": 8,
+          "franzido": 1.18,
+          "frente": -12,
+          "grosso": 130,
+          "lados": 122,
+          "largura": 830,
+          "larguraDobrada": 250,
+          "larguraEmCima": 1660,
+          "larguraEmbaixo": 1860,
+          "modo": "cair",
+          "profundidadeDobrada": 305,
+          "sobra": 0.1,
+          "tras": -950,
+          "triangulos": 600,
+          "vaoLateral": 37,
+          "vaoNaFrente": 42,
+          "vezesAoMeio": 2,
+          "voltas": 2
+        },
+        "hash": "sha256:9f0e90f4b0b47e5d49a2e39c40c63c22539ba8f6894c9bc7b8177c12b85c03ed",
+        "medidas": []
+      },
+      "cortina-de-leito": {
+        "parametros": {
+          "altura": 750,
+          "alturaDaCortina": 1740,
+          "alturaDaFaixa": 340,
+          "alturaDobrada": 74,
+          "anguloDoEncosto": 0,
+          "argolas": 8,
+          "caimento": 45,
+          "chao": 0,
+          "comprimento": 800,
+          "comprimentoDoEncosto": 0,
+          "comprimentoDoRolo": 318,
+          "diametroDoRolo": 118,
+          "dobras": 3,
+          "espessura": 8,
+          "franzido": 1.18,
+          "frente": 250,
+          "grosso": 30,
+          "lados": 250,
+          "largura": 1000,
+          "larguraDobrada": 250,
+          "larguraEmCima": 1660,
+          "larguraEmbaixo": 1860,
+          "modo": "pender",
+          "profundidadeDobrada": 305,
+          "sobra": 0.1,
+          "tras": 250,
+          "triangulos": 600,
+          "vaoLateral": 0,
+          "vaoNaFrente": 0,
+          "vezesAoMeio": 2,
+          "voltas": 2
+        },
+        "hash": "sha256:8927fcf4bdee2d4606a33244bafa3fbf7bf0b6c759554020fe70f855ca51fd5d",
+        "medidas": []
+      },
+      "cortina-de-porta": {
+        "parametros": {
+          "altura": 750,
+          "alturaDaCortina": 1100,
+          "alturaDaFaixa": 0,
+          "alturaDobrada": 74,
+          "anguloDoEncosto": 0,
+          "argolas": 5,
+          "caimento": 25,
+          "chao": 0,
+          "comprimento": 800,
+          "comprimentoDoEncosto": 0,
+          "comprimentoDoRolo": 318,
+          "diametroDoRolo": 118,
+          "dobras": 3,
+          "espessura": 5,
+          "franzido": 1.18,
+          "frente": 250,
+          "grosso": 30,
+          "lados": 250,
+          "largura": 1000,
+          "larguraDobrada": 250,
+          "larguraEmCima": 800,
+          "larguraEmbaixo": 860,
+          "modo": "pender",
+          "profundidadeDobrada": 305,
+          "sobra": 0.1,
+          "tras": 250,
+          "triangulos": 400,
+          "vaoLateral": 0,
+          "vaoNaFrente": 0,
+          "vezesAoMeio": 2,
+          "voltas": 2
+        },
+        "hash": "sha256:de21bd19e1fdf550385a7bee99f7cabc883880666a84c8206f31c230b69e7de4",
+        "medidas": []
+      },
+      "lencol-na-dobra": {
+        "parametros": {
+          "altura": 600,
+          "alturaDaCortina": 1740,
+          "alturaDaFaixa": 0,
+          "alturaDobrada": 74,
+          "anguloDoEncosto": 38,
+          "argolas": 8,
+          "caimento": 45,
+          "chao": 462,
+          "comprimento": 1900,
+          "comprimentoDoEncosto": 770,
+          "comprimentoDoRolo": 318,
+          "diametroDoRolo": 118,
+          "dobras": 2,
+          "espessura": 4,
+          "franzido": 1.18,
+          "frente": -965,
+          "grosso": 130,
+          "lados": 110,
+          "largura": 830,
+          "larguraDobrada": 250,
+          "larguraEmCima": 1660,
+          "larguraEmbaixo": 1860,
+          "modo": "cair",
+          "profundidadeDobrada": 305,
+          "sobra": 0.05,
+          "tras": -560,
+          "triangulos": 400,
+          "vaoLateral": 37,
+          "vaoNaFrente": 42,
+          "vezesAoMeio": 2,
+          "voltas": 2
+        },
+        "hash": "sha256:6a0875a9dd247ed525bd7728f382b0954da7ad83d96edf8110e62702f46cd74f",
+        "medidas": []
+      },
+      "toalha-de-mesa": {
+        "parametros": {
+          "altura": 750,
+          "alturaDaCortina": 1740,
+          "alturaDaFaixa": 0,
+          "alturaDobrada": 74,
+          "anguloDoEncosto": 0,
+          "argolas": 8,
+          "caimento": 45,
+          "chao": 0,
+          "comprimento": 800,
+          "comprimentoDoEncosto": 0,
+          "comprimentoDoRolo": 318,
+          "diametroDoRolo": 118,
+          "dobras": 3,
+          "espessura": 6,
+          "franzido": 1.18,
+          "frente": 250,
+          "grosso": 30,
+          "lados": 250,
+          "largura": 1000,
+          "larguraDobrada": 250,
+          "larguraEmCima": 1660,
+          "larguraEmbaixo": 1860,
+          "modo": "cair",
+          "profundidadeDobrada": 305,
+          "sobra": 0.1,
+          "tras": 250,
+          "triangulos": 600,
+          "vaoLateral": 0,
+          "vaoNaFrente": 0,
+          "vezesAoMeio": 2,
+          "voltas": 2
+        },
+        "hash": "sha256:00b0006e7cbdb681caa8166f907d0593fb24ee407db7fe718adab5952a250b4c",
+        "medidas": []
+      },
+      "toalha-dobrada": {
+        "parametros": {
+          "altura": 750,
+          "alturaDaCortina": 1740,
+          "alturaDaFaixa": 0,
+          "alturaDobrada": 74,
+          "anguloDoEncosto": 0,
+          "argolas": 8,
+          "caimento": 45,
+          "chao": 0,
+          "comprimento": 800,
+          "comprimentoDoEncosto": 0,
+          "comprimentoDoRolo": 318,
+          "diametroDoRolo": 118,
+          "dobras": 3,
+          "espessura": 6,
+          "franzido": 1.18,
+          "frente": 250,
+          "grosso": 30,
+          "lados": 250,
+          "largura": 1000,
+          "larguraDobrada": 250,
+          "larguraEmCima": 1660,
+          "larguraEmbaixo": 1860,
+          "modo": "dobrar",
+          "profundidadeDobrada": 305,
+          "sobra": 0.1,
+          "tras": 250,
+          "triangulos": 150,
+          "vaoLateral": 0,
+          "vaoNaFrente": 0,
+          "vezesAoMeio": 2,
+          "voltas": 2
+        },
+        "hash": "sha256:ba8fc408014c2da22e4707ab2668741fa0e5fcd32b8d49601432c03eee4dba47",
+        "medidas": []
+      },
+      "toalha-enrolada": {
+        "parametros": {
+          "altura": 750,
+          "alturaDaCortina": 1740,
+          "alturaDaFaixa": 0,
+          "alturaDobrada": 74,
+          "anguloDoEncosto": 0,
+          "argolas": 8,
+          "caimento": 45,
+          "chao": 0,
+          "comprimento": 800,
+          "comprimentoDoEncosto": 0,
+          "comprimentoDoRolo": 318,
+          "diametroDoRolo": 118,
+          "dobras": 3,
+          "espessura": 6,
+          "franzido": 1.18,
+          "frente": 250,
+          "grosso": 30,
+          "lados": 250,
+          "largura": 1000,
+          "larguraDobrada": 250,
+          "larguraEmCima": 1660,
+          "larguraEmbaixo": 1860,
+          "modo": "enrolar",
+          "profundidadeDobrada": 305,
+          "sobra": 0.1,
+          "tras": 250,
+          "triangulos": 150,
+          "vaoLateral": 0,
+          "vaoNaFrente": 0,
+          "vezesAoMeio": 2,
+          "voltas": 2
+        },
+        "hash": "sha256:f9e33af93a868974fa5b0d10bbf717de4b40dbaeeb87f79a48d6c6cc3b019664",
+        "medidas": []
+      }
+    },
+    "escalasDosPerfis": {
+      "sondas": 420,
+      "recusasDeclaradas": [
+        {
+          "ponto": "cobertor-do-leito: altura=400",
+          "restricao": "chao-abaixo-do-movel"
+        },
+        {
+          "ponto": "cobertor-do-leito: comprimento=300",
+          "restricao": "encosto-cabe-no-movel"
+        },
+        {
+          "ponto": "cobertor-do-leito: frente=-1000",
+          "restricao": "pano-de-ao-menos-300"
+        },
+        {
+          "ponto": "cobertor-do-leito: frente=400",
+          "restricao": "pano-nao-chega-ao-chao"
+        },
+        {
+          "ponto": "cobertor-do-leito: grosso=250",
+          "restricao": "chao-abaixo-do-movel"
+        },
+        {
+          "ponto": "cobertor-do-leito: lados=400",
+          "restricao": "pano-nao-chega-ao-chao"
+        },
+        {
+          "ponto": "cobertor-do-leito: tras=400",
+          "restricao": "pano-nao-chega-ao-chao"
+        },
+        {
+          "ponto": "cobertor-do-leito: triangulos=132",
+          "restricao": "queda-com-350-triangulos"
+        },
+        {
+          "ponto": "cortina-de-leito: alturaDaCortina=300",
+          "restricao": "faixa-dentro-da-cortina"
+        },
+        {
+          "ponto": "cortina-de-leito: larguraEmCima=520",
+          "restricao": "cortina-com-espaco-em-cima"
+        },
+        {
+          "ponto": "cortina-de-leito: larguraEmbaixo=800",
+          "restricao": "cortina-junta-em-cima"
+        },
+        {
+          "ponto": "cortina-de-leito: triangulos=132",
+          "restricao": "triangulos-da-cortina"
+        },
+        {
+          "ponto": "cortina-de-porta: argolas=12",
+          "restricao": "triangulos-da-cortina"
+        },
+        {
+          "ponto": "cortina-de-porta: larguraEmCima=1860",
+          "restricao": "cortina-junta-em-cima"
+        },
+        {
+          "ponto": "cortina-de-porta: larguraEmbaixo=2500",
+          "restricao": "cortina-com-espaco-em-cima"
+        },
+        {
+          "ponto": "cortina-de-porta: triangulos=132",
+          "restricao": "triangulos-da-cortina"
+        },
+        {
+          "ponto": "lencol-na-dobra: altura=400",
+          "restricao": "chao-abaixo-do-movel"
+        },
+        {
+          "ponto": "lencol-na-dobra: comprimento=300",
+          "restricao": "encosto-cabe-no-movel"
+        },
+        {
+          "ponto": "lencol-na-dobra: frente=400",
+          "restricao": "pano-nao-chega-ao-chao"
+        },
+        {
+          "ponto": "lencol-na-dobra: grosso=250",
+          "restricao": "chao-abaixo-do-movel"
+        },
+        {
+          "ponto": "lencol-na-dobra: lados=400",
+          "restricao": "pano-nao-chega-ao-chao"
+        },
+        {
+          "ponto": "lencol-na-dobra: tras=-1200",
+          "restricao": "pano-de-ao-menos-300"
+        },
+        {
+          "ponto": "lencol-na-dobra: tras=400",
+          "restricao": "pano-nao-chega-ao-chao"
+        },
+        {
+          "ponto": "lencol-na-dobra: triangulos=132",
+          "restricao": "queda-com-350-triangulos"
+        },
+        {
+          "ponto": "toalha-de-mesa: chao=470",
+          "restricao": "pano-nao-chega-ao-chao"
+        },
+        {
+          "ponto": "toalha-de-mesa: comprimentoDoEncosto=900",
+          "restricao": "encosto-cabe-no-movel"
+        },
+        {
+          "ponto": "toalha-de-mesa: frente=-1000",
+          "restricao": "pano-de-ao-menos-300"
+        },
+        {
+          "ponto": "toalha-de-mesa: tras=-1200",
+          "restricao": "pano-de-ao-menos-300"
+        },
+        {
+          "ponto": "toalha-de-mesa: triangulos=132",
+          "restricao": "queda-com-350-triangulos"
+        },
+        {
+          "ponto": "toalha-enrolada: voltas=3",
+          "restricao": "triangulos-do-rolo"
+        }
+      ]
+    }
+  },
+  "critico": null,
+  "pessoa": null
+}

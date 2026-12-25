@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 878,
+  "verificacoes": 884,
   "gates": 46,
-  "testes": 832,
-  "completas": 101,
+  "testes": 838,
+  "completas": 107,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -1342,6 +1342,98 @@
     "camada": "lento",
     "segundos": 35.7,
     "origem": "62b4e19ab 2026-10-12"
+   }
+  },
+  {
+   "id": "procedural/familias/tecido/apoio.test",
+   "caminho": "procedural/familias/tecido/apoio.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "peça que não toca em nada embaixo, ou que toca de um lado só e tombaria, dada como apoiada",
+    "escopo": [
+     "procedural/familias/tecido/apoio.js"
+    ],
+    "camada": "rapido",
+    "teto": "8",
+    "origem": "a toalha azul sem apoio do lado esquerdo, vista pela pessoa em 2026-12-25",
+    "prova": "procedural/familias/tecido/apoio.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/tecido/formas.test",
+   "caminho": "procedural/familias/tecido/formas.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "pano pendurado ou dobrado com a malha aberta, virada para dentro ou cruzada, fora da medida pedida, com o tecido esticado entre",
+    "escopo": [
+     "procedural/familias/tecido/formas.js"
+    ],
+    "camada": "rapido",
+    "teto": "8",
+    "origem": "fatias 3 e 4 do plano de tecido, 2026-12-25",
+    "prova": "procedural/familias/tecido/formas.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/tecido/receita.test",
+   "caminho": "procedural/familias/tecido/receita.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "pano que não chega à receita, parte sem face ou trocada, unidade errada, panos do mesmo leito que se cruzam, pano facetado no .glb,",
+    "escopo": [
+     "procedural/familias/tecido/composicoes.js",
+     "procedural/familias/tecido/derivar.js",
+     "procedural/familias/tecido/extensao.js",
+     "procedural/familias/tecido/familia.json",
+     "procedural/familias/tecido/index.js",
+     "procedural/familias/tecido/pedido.js"
+    ],
+    "camada": "rapido",
+    "teto": "20",
+    "origem": "fatia 2 do plano de tecido, a família na receita, 2026-12-25",
+    "prova": "procedural/familias/tecido/receita.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/tecido/vestir-na-cama.test",
+   "caminho": "procedural/familias/tecido/vestir-na-cama.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "pano que entra no móvel ou cruza com ele mesmo sem recusa, malha aberta, resultado que muda ao repetir, teto de triângulos",
+    "escopo": [
+     "procedural/familias/tecido/queda.js",
+     "procedural/familias/tecido/vestir.js"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "fatia 2 do plano de tecido, 2026-12-24",
+    "prova": "procedural/familias/tecido/vestir-na-cama.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/tecido/vestir.test",
+   "caminho": "procedural/familias/tecido/vestir.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "pano que entra no móvel ou cruza com ele mesmo sem recusa, malha aberta, resultado que muda ao repetir, teto de triângulos",
+    "escopo": [
+     "procedural/familias/tecido/queda.js",
+     "procedural/familias/tecido/vestir.js"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "fatia 2 do plano de tecido, 2026-12-24",
+    "prova": "procedural/familias/tecido/vestir.test.mjs"
    }
   },
   {
@@ -11206,6 +11298,23 @@
     "gerada": true,
     "camada": "rapido",
     "origem": "b1f22c610 2026-10-28"
+   }
+  },
+  {
+   "id": "tools/modelar/vestir.test",
+   "caminho": "tools/modelar/vestir.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "imagem vazia ou ilegível, pedido recusado que sai como certo, móvel desenhado com face virada, ou parte sem apoio no .glb dada como apoiada",
+    "escopo": [
+     "tools/modelar/vestir.mjs"
+    ],
+    "camada": "rapido",
+    "teto": "8",
+    "origem": "fatia 2 do plano de tecido, 2026-12-24",
+    "prova": "tools/modelar/vestir.test.mjs"
    }
   },
   {

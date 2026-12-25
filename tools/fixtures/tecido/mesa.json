@@ -1,0 +1,14 @@
+{
+ "movel": {
+  "largura": 1000,
+  "comprimento": 800,
+  "altura": 750,
+  "grosso": 30,
+  "chao": 0
+ },
+ "pano": {
+  "lados": 250,
+  "tras": 250,
+  "frente": 250
+ }
+}

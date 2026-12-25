@@ -190,8 +190,8 @@
       "automatiza": "faz almofada inflada com costura, lona esticada, vela e rede a partir de contorno e pressão",
       "parametros": "contorno, espessura, pressão, costuras, pontos de amarra",
       "referencias": ["Blender: Cloth e pressão", "Marvelous Designer (conceito)"],
-      "aqui": "não",
-      "onde": "nem esboço nem núcleo"
+      "aqui": "parcial",
+      "onde": "`procedural/familias/tecido/` solta um pano sobre cama, mesa ou banco e faz cortina, toalha dobrada e enrolada, pela família na receita; `npm run vestir` mostra e confere o apoio; almofada, costura, pressão, vela e rede não"
     },
     "arquitetura": {
       "nome": "elementos de construção",

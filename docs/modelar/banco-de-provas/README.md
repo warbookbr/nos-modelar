@@ -139,6 +139,7 @@ Evidência não governa trabalho novo. Cada linha do índice é o documento de e
 - [Superfície de produção (G2): os instrumentos e a linha de base do quarto traseiro](superficie-g2-2026-11-22/README.md) — `superficie-g2-2026-11-22`
 - [Suporte de tubo sem identificador numérico](suporte-tubo-2026-10-10/README.md) — `suporte-tubo-2026-10-10`
 - [Tentativas: o SUV low poly](suv-lowpoly-2026-12-25/TENTATIVAS.md) — `suv-lowpoly-2026-12-25`
+- [Tecido: a linha de base dos panos feitos à mão](tecido-2026-12-24/README.md) — `tecido-2026-12-24`
 - [Madeira em Node ao lado da do Blender (2026-10-19)](textura-2026-10-19/README.md) — `textura-2026-10-19`
 - [Tolerância do STEP: o acervo exportado antes e depois da tolerância em milímetro](tolerancia-do-step-2026-11-22/README.md) — `tolerancia-do-step-2026-11-22`
 - [Topologia de vão: as tentativas no estudo dos arcos do carro quadrado](topologia-de-vao-2026-11-27/README.md) — `topologia-de-vao-2026-11-27`
