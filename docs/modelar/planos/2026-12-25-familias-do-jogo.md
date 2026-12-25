@@ -92,7 +92,7 @@ Parar e voltar à pessoa se a almofada feita aqui não ficar ao menos igual à d
 
 Ativado em 2026-12-25. Fatia 1 concluída no mesmo dia: 44 das 46 peças confirmadas, com tamanho, triângulos e partes na linha de base. 
 
-Fatia 2, `estofado`, em 2026-12-25: as 8 peças do jogo saem por 7 perfis (os sofás de couro e reto são o mesmo, com outras cores), com cada medida a menos de 3 mm da peça do jogo e no máximo 2,6% a mais de triângulos, e mais duas variantes, o sofá de três lugares e o banco de seis. A família tem 18 parâmetros e passou na aprovação mecânica. Os critérios de forma são os de `assento`, que já cobre sofá e poltrona, e por isso não há `estofado.json`. O sofá, a poltrona, o banco de espera e a almofada entraram na Unity numa cena de teste, sem aviso, com o estofado macio e as cores do jogo. Falta a pessoa aprovar a forma.
+Fatia 2, `estofado`, em 2026-12-25: as 8 peças do jogo saem por 7 perfis (os sofás de couro e reto são o mesmo, com outras cores), com cada medida a menos de 3 mm da peça do jogo e no máximo 2,6% a mais de triângulos, e mais duas variantes, o sofá de três lugares e o banco de seis. A família tem 18 parâmetros e passou na aprovação mecânica. Os critérios de forma são os de `assento`, que já cobre sofá e poltrona, e por isso não há `estofado.json`. O sofá, a poltrona, o banco de espera e a almofada entraram na Unity numa cena de teste, sem aviso, com o estofado macio e as cores do jogo. A forma foi aprovada pela pessoa pela [prancha lado a lado](../banco-de-provas/familias-do-jogo-2026-12-25/estofado-prancha.png): "Aprovo os estofados" (por: Tiago, 2026-12-25). A fatia 3 espera o pedido dela.
 
 ## Fechamento
 

@@ -569,5 +569,39 @@
     }
   },
   "critico": null,
-  "pessoa": null
+  "pessoa": {
+    "data": "2026-12-25",
+    "aprovou": true,
+    "prancha": "docs/modelar/banco-de-provas/familias-do-jogo-2026-12-25/estofado-prancha.png",
+    "perfis": {
+      "almofada-de-chao": {
+        "hash": "sha256:7b3af3a5ac277b65e44299d7957b8515b171a4d25db84a1dafe8f88bdc36f6b3"
+      },
+      "banco-de-espera": {
+        "hash": "sha256:f7e56f06b08e5654d3e4f5174cd968125d5282815c897bee87a7f335fdef33c2"
+      },
+      "banco-de-espera-moderno": {
+        "hash": "sha256:a51112cc6069922052211d2ac11eb5dd09d755a3fb51560d47bf9444d862e428"
+      },
+      "banco-de-seis-lugares": {
+        "hash": "sha256:97f05c9ce00eea2ca201a778e3fe031e43c9d60d966da2f055495a82e6f80dd8"
+      },
+      "poltrona": {
+        "hash": "sha256:2232b84f9aba4b2833a5f290878414a842dbf259a21ebf17af35ea2b688ed696"
+      },
+      "sofa": {
+        "hash": "sha256:c6277e106c33c7824c48e6df29abad4a84d949aba719f539b0e0598438cd6746"
+      },
+      "sofa-de-pe-fino": {
+        "hash": "sha256:9ed13d702af131edff8ca1f70d58c88f0e37f6a1c905ecb5376ae7af4af7c618"
+      },
+      "sofa-de-tres-lugares": {
+        "hash": "sha256:e2704bedfc6f61b42141cfc58917f0d9bdb64a0783954f49c180bb1bf0f77b97"
+      },
+      "sofa-pequeno": {
+        "hash": "sha256:973fece3e5f1fff98c79521c8d7d5746a6ba0e549fe645de7c633e898599b69d"
+      }
+    },
+    "observacao": "a pessoa viu a prancha, com cada peça do jogo ao lado da nova, e a captura do sofá, da poltrona, do banco de espera e da almofada na Unity: \"Aprovo os estofados\" (por: Tiago, 2026-12-25)."
+  }
 }
