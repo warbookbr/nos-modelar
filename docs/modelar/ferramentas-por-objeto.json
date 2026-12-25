@@ -191,7 +191,7 @@
       "parametros": "contorno, espessura, pressão, costuras, pontos de amarra",
       "referencias": ["Blender: Cloth e pressão", "Marvelous Designer (conceito)"],
       "aqui": "parcial",
-      "onde": "`procedural/familias/tecido/` solta um pano sobre cama, mesa ou banco e faz cortina, toalha dobrada e enrolada, pela família na receita; `npm run vestir` mostra e confere o apoio; almofada, costura, pressão, vela e rede não"
+      "onde": "`procedural/familias/tecido/` solta um pano sobre cama, mesa ou banco e faz cortina, toalha dobrada e enrolada, pela família na receita; `npm run vestir` mostra e confere o apoio; `procedural/familias/estofado/` faz sofá, poltrona, banco de espera e almofada, e a almofada e o gomo dela servem a outras famílias; lona, vela, rede e capitonê não"
     },
     "arquitetura": {
       "nome": "elementos de construção",
@@ -209,7 +209,7 @@
       "parametros": "dimensões, vãos, tipo de cada vão, espessura do painel",
       "referencias": ["Blender: Archimesh (armários)"],
       "aqui": "parcial",
-      "onde": "família `movel-de-caixa`, com nove perfis de roupeiro, guarda-roupa, armários, cômoda, criado-mudo, estante e gaveteiro, portas embutidas, sobrepostas e de correr e gavetas com curso conferido, e família `cadeira`, com cinco perfis; mesa e sofá não"
+      "onde": "família `movel-de-caixa`, com nove perfis de roupeiro, guarda-roupa, armários, cômoda, criado-mudo, estante e gaveteiro, portas embutidas, sobrepostas e de correr e gavetas com curso conferido, e família `cadeira`, com cinco perfis; mesa não, e o sofá está em tecido e estofado"
     },
     "gabinete": {
       "nome": "gabinete",

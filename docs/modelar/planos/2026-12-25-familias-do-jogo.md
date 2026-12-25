@@ -39,7 +39,7 @@ O que vai em cima do móvel (computador, louça, caixa registradora) não faz pa
 - Almofada e gomo: ENVOLVER, como operação própria da família `estofado`, do mesmo jeito que `tecido` traz `panoQueCai`. A `cama` importa a geometria dela, como `movel-de-caixa` já faz com `dobradica`.
 - Caixa, tubo, torno e extrusão: USAR DIRETO.
 - Coberta da cama: USAR DIRETO a família `tecido`.
-- Apoio de travesseiro e almofada solta: USAR DIRETO `assentar` e `npm run vestir -- <arquivo> --pousado=<partes>`.
+- Apoio de travesseiro e almofada solta: USAR DIRETO `assentar`. O `--pousado` do `vestir` serve ao travesseiro deitado; a almofada em pé, que se apoia também no encosto, é conferida pelo teste da família.
 - Rodízio com garfo, leito clínico, cadeira giratória, expositor, luminária e máquina de tambor: ADIAR.
 
 ## Incluído
@@ -90,7 +90,9 @@ Parar e voltar à pessoa se a almofada feita aqui não ficar ao menos igual à d
 
 ## Andamento
 
-Ativado em 2026-12-25. Fatia 1 concluída no mesmo dia: 44 das 46 peças confirmadas, com tamanho, triângulos e partes na linha de base. A seguinte é a fatia 2, `estofado`.
+Ativado em 2026-12-25. Fatia 1 concluída no mesmo dia: 44 das 46 peças confirmadas, com tamanho, triângulos e partes na linha de base. 
+
+Fatia 2, `estofado`, em 2026-12-25: as 8 peças do jogo saem por 7 perfis (os sofás de couro e reto são o mesmo, com outras cores), com cada medida a menos de 3 mm da peça do jogo e no máximo 2,6% a mais de triângulos, e mais duas variantes, o sofá de três lugares e o banco de seis. A família tem 18 parâmetros e passou na aprovação mecânica. Os critérios de forma são os de `assento`, que já cobre sofá e poltrona, e por isso não há `estofado.json`. O sofá, a poltrona, o banco de espera e a almofada entraram na Unity numa cena de teste, sem aviso, com o estofado macio e as cores do jogo. Falta a pessoa aprovar a forma.
 
 ## Fechamento
 

@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-3021 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+3039 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -1607,6 +1607,16 @@
 - `geometria.js` — geometria.js — a esteira de sapatas em volta da roda motriz e da roda guia, com os roletes por baixo, em milímetro.
 - `index.js` — index.js — a família `esteira`: a esteira de sapatas de aço em volta da roda motriz (com o dente da roda dentada da ISO 606) e da roda guia, com os roletes p…
 - `tabela.js` — tabela.js — a esteira de sapatas de aço, por passo, em milímetro. Não há norma pública de esteira de trator; os valores são regra da família, na proporção da…
+
+## procedural/familias/estofado/
+
+- `composicoes.js` — composicoes.js — as composições da família `estofado`, uma por conjunto de partes, porque a composição v1 só substitui valores. Cada uma chama a operação da …
+- `derivar.js` — derivar.js — a chamada da composição do estofado: os parâmetros vão em milímetro, como vieram, e a operação da família os converte. Cada parte leva o raio qu…
+- `estofado.js` — estofado.js — dos parâmetros da família às partes do móvel, em milímetro: x na largura, com o meio em zero, y para cima, com o chão em zero, e z da parede pa…
+- `estofado.test.mjs` — A família `estofado`: as peças do jogo refeitas por perfil, com medida, triângulos, malha, apoio da almofada e o .glb. --- defeito: peça fora da medida ou pe…
+- `extensao.js` — extensao.js — a operação `estofado`, que a família traz: emite o sofá, a poltrona, o banco ou a almofada, com cada parte numa malha fechada, em metro. A malh…
+- `formas.js` — formas.js — os corpos do estofado, em milímetro, com as faces em triângulos virados para fora: o gomo (estofado de borda redonda e face abaulada), a almofada…
+- `index.js` — index.js — a família `estofado`: sofá, poltrona, banco de espera e almofada de baixa contagem, com cada parte nomeada para a receita dar o material.
 
 ## procedural/familias/exemplo/
 
@@ -4437,6 +4447,20 @@
 
 - `familia.js` — Fixture de teste: a família `bucha-de-prova`, um anel de revolução que publica a porta `assento` (anel que ocupa) na parede externa. `criarBucha({ erroDoRaio…
 - `familias.mjs` — Fixture de teste: a lista de famílias que `npm run familia -- aprovar bucha-de-prova --familias=<este módulo>` lê.
+
+## tools/fixtures/familias-do-jogo/
+
+- `almofada-de-chao.receita.js` — almofada-de-chao.receita.js — a jp-almofada do jogo, pela família `estofado`.
+- `banco-de-espera-moderno.receita.js` — banco-de-espera-moderno.receita.js — o jp-espera-moderna do jogo, pela família `estofado`.
+- `banco-de-espera.receita.js` — banco-de-espera.receita.js — o jp-banco-espera do jogo, pela família `estofado`.
+- `banco-de-seis-lugares.receita.js` — banco-de-seis-lugares.receita.js — variante que o jogo não tem, pela família `estofado`.
+- `estofado-do-jogo.js` — estofado-do-jogo.js — as peças de estofado do jogo feitas pela família `estofado`: cada receita ao lado chama `receitaDoEstofado` com o perfil e as cores, co…
+- `poltrona.receita.js` — poltrona.receita.js — a jp-poltrona-moderna do jogo, pela família `estofado`.
+- `sofa-de-couro.receita.js` — sofa-de-couro.receita.js — o jp-sofa-couro do jogo, pela família `estofado`.
+- `sofa-de-tres-lugares.receita.js` — sofa-de-tres-lugares.receita.js — variante que o jogo não tem, pela família `estofado`.
+- `sofa-pequeno.receita.js` — sofa-pequeno.receita.js — o jp-sofa-dois do jogo, pela família `estofado`.
+- `sofa-reto.receita.js` — sofa-reto.receita.js — o jp-sofa-reto do jogo, pela família `estofado`.
+- `sofa.receita.js` — sofa.receita.js — o jp-sofa do jogo, pela família `estofado`.
 
 ## tools/fixtures/forma-do-esboco/
 
