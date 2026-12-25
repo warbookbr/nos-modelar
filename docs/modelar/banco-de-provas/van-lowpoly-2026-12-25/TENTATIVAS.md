@@ -57,3 +57,11 @@ A lição está na família: a linha da porta que passa por cima da roda se desc
 ## O aceite da pessoa
 
 Sobre os três modelos, com o vidro atrás no furgão, e sobre as faixas de `baseDoParaBrisa` até -0,12 na van e de `comprimentoDoTeto` até 0,72: "sim, aceito as três vans e os dois limites novos" (por: brigsd, 2026-12-25).
+
+## A prova com um agente novo
+
+Pedida uma van de passageiros de 4.600 por 1.850 por 1.950 mm, um agente novo, só com a ficha e a skill, [fez a peça](prova-van-media.png) com as três medidas exatas e 1.854 triângulos, na primeira tentativa e sem recusa. O crítico deu nota 8 numa rodada e leu a van de capô curto e teto plano. Apontou a tira estreita entre o sulco da porta e o arco da frente, que é o contorno desenhado e aprovado, a assimetria leve dos arcos e o desnível da borda de baixo atrás da roda traseira, que os irmãos também têm. A peça é prova e fica fora do acervo, no commit 2065a3858.
+
+Nesse tamanho sobram 4 faces finas na carroceria, avisadas pela medição da peça. O 0 do gate vale nos três perfis, e a família não o promete em medida intermediária; o caso está no backlog.
+
+O agente mostrou que o texto do para-choque copiado do carro de base diz que ele é rente à lataria, e na van ele sai uns 80 mm. A skill passou a mandar conferir cada texto copiado contra a imagem.

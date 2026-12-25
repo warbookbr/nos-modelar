@@ -1,6 +1,6 @@
 # O gerador de carro low poly faz van
 
-**Estado:** ativo
+**Estado:** concluído
 
 **Núcleo:** não
 
@@ -54,4 +54,12 @@ A ficha curta e a skill estão perto do teto, e as duas precisam encolher para r
 
 ## Fechamento
 
-Preencher ao concluir ou cancelar.
+Concluído em 2026-12-25. Os cinco itens do gate:
+
+1. a pessoa aceitou as três formas e as duas faixas: "sim, aceito as três vans e os dois limites novos" (por: brigsd, 2026-12-25);
+2. a malha fecha com 1.916, 1.736 e 1.848 triângulos, 0 face fina, sem aba nem canto oblíquo no padrão, e cada conferência tem defeito plantado;
+3. os 13 perfis anteriores e o carro de base têm a mesma malha;
+4. `familias:check` verde, 0 extremo sem perfil, e a ficha curta com 3.981 bytes;
+5. um agente novo fez uma van de 4.600 mm com as medidas exatas e nota 8; nesse tamanho sobram 4 faces finas, que foram para o backlog.
+
+Devolução ao Cérebro: a skill do carro, `.claude/skills/modelar-carro-low-poly/SKILL.md`, cobre a van; as formas e as recusas estão em `procedural/familias/carro-lowpoly/`; as provas, em `docs/modelar/banco-de-provas/van-lowpoly-2026-12-25/TENTATIVAS.md`.
