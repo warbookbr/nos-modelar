@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2992 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+2994 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -904,6 +904,10 @@
 - `alvo.md` — Alvo do suporte-tubo
 - `receita.js` — suporte-tubo — suporte em L de chapa grossa que prende um tubo de 30 mm a uma parede.
 
+## docs/modelar/banco-de-provas/suv-lowpoly-2026-12-25/
+
+- `TENTATIVAS.md` — Tentativas: o SUV low poly
+
 ## docs/modelar/banco-de-provas/textura-2026-10-19/
 
 - `README.md` — Madeira em Node ao lado da do Blender (2026-10-19)
@@ -1075,6 +1079,7 @@
 ## docs/modelar/planos/
 
 - `2026-12-21-exportar-receita-para-o-nos.md` — Exportar a receita para o nos, com a lista de pendências para a IA
+- `2026-12-25-suv-no-gerador-de-carro.md` — O gerador de carro low poly faz SUV
 - `BACKLOG.md` — Backlog aberto
 - `MODELO.md` — [ID] — resultado curto
 - `README.md` — Planos do Modelar
