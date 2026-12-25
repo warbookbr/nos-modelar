@@ -14,6 +14,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { deflateSync, crc32 } from 'node:zlib';
 import { lerGlb } from '../../modulos/exportador-gltf/src/index.js';
 import { apoio } from '../../procedural/familias/tecido/apoio.js';
+import { ANGULO_LISO } from '../../procedural/familias/tecido/composicoes.js';
 import { ErroDaQueda, prepararApoio } from '../../procedural/familias/tecido/queda.js';
 import { NIVEIS, vestir } from '../../procedural/familias/tecido/vestir.js';
 
@@ -101,12 +102,13 @@ export function malhaDoMovel(movel) {
   return { vertices, faces };
 }
 
-/* a luz de cada canto de face, com a normal somada às das vizinhas que dobram menos de 50 graus: o sombreado macio do jogo */
+/* a luz de cada canto de face, com a normal somada às das vizinhas que dobram até `ANGULO_LISO`: o sombreado que o .glb leva */
+const LIMITE_DO_LISO = Math.cos(ANGULO_LISO * Math.PI / 180);
 function luzDosCantos({ vertices: V, faces }) {
   const n = faces.map(([a, b, c]) => { const [p, q, r] = [V[a], V[b], V[c]]; const u = q.map((v, e) => v - p[e]); const w = r.map((v, e) => v - p[e]); return [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]; });
   const m = n.map((v) => Math.hypot(...v) || 1); const em = V.map(() => []); faces.forEach((f, i) => f.forEach((k) => em[k].push(i)));
   return faces.map((f, i) => f.map((k) => {
-    const s = [0, 0, 0]; for (const j of em[k]) if ((n[i][0] * n[j][0] + n[i][1] * n[j][1] + n[i][2] * n[j][2]) / m[i] / m[j] > 0.64) for (let e = 0; e < 3; e += 1) s[e] += n[j][e];
+    const s = [0, 0, 0]; for (const j of em[k]) if ((n[i][0] * n[j][0] + n[i][1] * n[j][1] + n[i][2] * n[j][2]) / m[i] / m[j] > LIMITE_DO_LISO) for (let e = 0; e < 3; e += 1) s[e] += n[j][e];
     return 0.6 + 0.44 * Math.max(0, (-0.39 * s[0] + 0.74 * s[1] + 0.54 * s[2]) / (Math.hypot(...s) || 1));
   }));
 }

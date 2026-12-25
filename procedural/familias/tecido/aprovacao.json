@@ -39,7 +39,7 @@
           "vezesAoMeio": 2,
           "voltas": 2
         },
-        "hash": "sha256:dd33db7a1e26e6a1bd0aae2af9e4bc2ff3ef57f7952a4324cfc0526ef3936cfc",
+        "hash": "sha256:35b3fc35c6dfcc6548f3adbb0f1197b9c47c72f010647d628980e55f1869fb82",
         "medidas": []
       }
     },
@@ -104,7 +104,7 @@
           "vezesAoMeio": 2,
           "voltas": 2
         },
-        "hash": "sha256:3b9dfe837989eed230f193eacfca6dca596917717063cd1694c9122c5e3a4d7f",
+        "hash": "sha256:9f0e90f4b0b47e5d49a2e39c40c63c22539ba8f6894c9bc7b8177c12b85c03ed",
         "medidas": []
       },
       "cortina-de-leito": {
@@ -141,7 +141,7 @@
           "vezesAoMeio": 2,
           "voltas": 2
         },
-        "hash": "sha256:bf1bb7a4bcb42b6e3f8dc07b858d69e7e0e3c99e903a8aee202016c49a3e2939",
+        "hash": "sha256:8927fcf4bdee2d4606a33244bafa3fbf7bf0b6c759554020fe70f855ca51fd5d",
         "medidas": []
       },
       "cortina-de-porta": {
@@ -178,7 +178,7 @@
           "vezesAoMeio": 2,
           "voltas": 2
         },
-        "hash": "sha256:37b2bf0771122526197f69d9193cb3d89f32e7cb00977477f46d1fd282ee96f3",
+        "hash": "sha256:de21bd19e1fdf550385a7bee99f7cabc883880666a84c8206f31c230b69e7de4",
         "medidas": []
       },
       "lencol-na-dobra": {
@@ -215,7 +215,7 @@
           "vezesAoMeio": 2,
           "voltas": 2
         },
-        "hash": "sha256:a9a566a03240c5f8ddaff9b77530b26b225206bc286be7d79ca133c3814d4ad0",
+        "hash": "sha256:6a0875a9dd247ed525bd7728f382b0954da7ad83d96edf8110e62702f46cd74f",
         "medidas": []
       },
       "toalha-de-mesa": {
@@ -252,7 +252,7 @@
           "vezesAoMeio": 2,
           "voltas": 2
         },
-        "hash": "sha256:889fcf7c825664977b79b3749cfae23b7773baa091219546b506fcaf8d2bdd7b",
+        "hash": "sha256:00b0006e7cbdb681caa8166f907d0593fb24ee407db7fe718adab5952a250b4c",
         "medidas": []
       },
       "toalha-dobrada": {
@@ -289,7 +289,7 @@
           "vezesAoMeio": 2,
           "voltas": 2
         },
-        "hash": "sha256:81a7295ef43e99d5e0173d6b73bb5025f4808a183155611dd4e0fb0922db656d",
+        "hash": "sha256:ba8fc408014c2da22e4707ab2668741fa0e5fcd32b8d49601432c03eee4dba47",
         "medidas": []
       },
       "toalha-enrolada": {
@@ -326,7 +326,7 @@
           "vezesAoMeio": 2,
           "voltas": 2
         },
-        "hash": "sha256:ce0d70195f879dd405bef69d9c8d7ec42c0e2c59ad7a5a89c8fefca66b9adb5b",
+        "hash": "sha256:f9e33af93a868974fa5b0d10bbf717de4b40dbaeeb87f79a48d6c6cc3b019664",
         "medidas": []
       }
     },

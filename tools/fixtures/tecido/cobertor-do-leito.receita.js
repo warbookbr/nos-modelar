@@ -13,7 +13,7 @@ export function derivar(T = TABELA) {
 export function gerarPassos(T = TABELA) {
   return derivar(T).flatMap((chamada) => {
     const { passos } = expandirChamadasDeComposicao(familias.registroComposicoes, [chamada]);
-    return [...passos.map(([op, a]) => (op === 'parte' ? [op, { ...a, nome: chamada.id }] : op === 'solido' ? [op, { sel: { grupo: chamada.id } }] : [op, a])),
+    return [...passos.map(([op, a]) => (op === 'parte' ? [op, { ...a, nome: chamada.id }] : a.sel?.grupo === 'pano' ? [op, { ...a, sel: { grupo: chamada.id } }] : [op, a])),
       ['material', { sel: { grupo: chamada.id }, usa: chamada.id === 'cobertor' ? 'mod-verde' : 'mod-branco' }]];
   });
 }

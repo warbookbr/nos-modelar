@@ -18,3 +18,5 @@
 | a toalha dobrada como uma fita só, com o lombo na frente | 140 triângulos | quatro camadas à vista e nenhum cruzamento | ficou |
 | a espiral do rolo com o raio de fora igual a meio diâmetro dá o diâmetro pedido | rolo de 118 mm, 2 voltas | saiu com 107 mm, visto pelo teste | corrigida: o corte cresce até a maior medida ser a pedida |
 | a cena sem atravessamento está certa | a pilha de rolos do armário | a pessoa viu o rolo de cima sem apoio de um lado; o rolo também se equilibrava numa quina | descartada: `apoio.js` confere os contatos e o centro de massa, e o rolo sai deitado num lado plano |
+| a imagem do vestir mostra o que o jogo mostra | as quatro peças na Unity | saíram facetadas: a imagem supunha um sombreado que o arquivo não levava | corrigida: um ângulo só para os dois, e o teste lê as normais do `.glb` |
+| o cobertor 40 mm mais longo cobre o canto do colchão nos pés | queda com `frente` de 0 a 90 mm | a borda cai torta | descartada: fica a forma aprovada |

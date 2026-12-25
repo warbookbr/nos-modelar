@@ -191,7 +191,7 @@
       "parametros": "contorno, espessura, pressão, costuras, pontos de amarra",
       "referencias": ["Blender: Cloth e pressão", "Marvelous Designer (conceito)"],
       "aqui": "parcial",
-      "onde": "`procedural/familias/tecido/` solta um pano sobre cama, mesa ou banco, pela família na receita ou pelo `npm run vestir`; almofada, costura, pressão, vela e rede não"
+      "onde": "`procedural/familias/tecido/` solta um pano sobre cama, mesa ou banco e faz cortina, toalha dobrada e enrolada, pela família na receita; `npm run vestir` mostra e confere o apoio; almofada, costura, pressão, vela e rede não"
     },
     "arquitetura": {
       "nome": "elementos de construção",
