@@ -43,6 +43,16 @@ O que difere do desenho vem das regras que os irmãos já seguem: as pontas dos 
 
 As três correções da pessoa são conferidas em `suv.test.mjs`, nos três perfis, em dez tamanhos e nos extremos de faixa, cada uma com defeito plantado: a coluna da frente de 75 mais 55 mm com lados paralelos, a traseira sem sobra e a linha da porta no centro da coluna. O hatch e a perua continuam com a sobra.
 
+| Hipótese | Ensaio | Resultado medido | Destino |
+|---|---|---|---|
+| A coluna da frente sai fina se a porta seguir o pé do para-brisa | a linha da porta a 190 e a 75 mm dele, e o vidro a 70 e a 55 mm dela | a chapa foi de 260 para 130 mm | ficou, por construção em todo tamanho |
+| Comprimir o comprimento do desenho, como na picape | manter a lataria do desenho e escolher o total | posições a até 4,6 mm do desenho | ficou sem comprimir |
+| O máximo de 0,5 em `comprimentoDoTeto` basta | o teto do `suv-longo` | pede mais que 0,5 | o máximo subiu a 0,58, e o perfil o constrói |
+| O afunilamento da estufa de 175 mm serve aos três | a contagem de faces finas em B e C | havia faces finas; com 165 mm, 0 | ficou 165, cobrado em `suv.test.mjs` |
+| A estufa cabe no corpo com o canto chanfrado | o `suv-curto` com ombro reto e canto chanfrado | passava 2 mm do corpo | corrigido: a estufa acompanha o chanfro |
+
+A lição está na família: a medida que a pessoa corrige no desenho vira relação entre linhas, e não número de um perfil, para valer em outro tamanho.
+
 ## O aceite da pessoa
 
 Sobre os três modelos e o máximo de `comprimentoDoTeto` em 0,58: "sim, aceito os três SUVs e o novo limite do teto" (por: brigsd, 2026-12-25).
