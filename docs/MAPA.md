@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-3044 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+3046 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -427,6 +427,10 @@
 ## docs/modelar/banco-de-provas/conformacao-e-sobreposicao-3d-2026-11-20/
 
 - `README.md` — Banco de provas — conformação na chapa e sobreposição 3D (2026-11-20)
+
+## docs/modelar/banco-de-provas/conversivel-lowpoly-2026-12-25/
+
+- `TENTATIVAS.md` — Tentativas: o conversível low poly
 
 ## docs/modelar/banco-de-provas/correcao-de-superficie-2026-11-16/
 
@@ -1095,6 +1099,7 @@
 ## docs/modelar/planos/
 
 - `2026-12-21-exportar-receita-para-o-nos.md` — Exportar a receita para o nos, com a lista de pendências para a IA
+- `2026-12-25-conversivel-no-gerador-de-carro.md` — O gerador de carro low poly faz conversível
 - `2026-12-25-familias-do-jogo.md` — Famílias de objetos do jogo: estofado, cama, mesa, balcão e porta
 - `BACKLOG.md` — Backlog aberto
 - `MODELO.md` — [ID] — resultado curto
