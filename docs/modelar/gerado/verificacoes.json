@@ -719,8 +719,8 @@
      "procedural/pecas/carro-lowpoly-base/referencias/traseira.prancha.mjs",
      "procedural/pecas/carro-lowpoly-base/referencias/superior.prancha.mjs"
     ],
-    "camada": "rapido",
-    "teto": "12",
+    "camada": "lento",
+    "teto": "40",
     "origem": "o ombro da cintura como escolha do contrato, pedido pela pessoa ao ver os vincos do carro de base, 2026-12-20",
     "prova": "procedural/familias/carro-lowpoly/ombro.test.mjs"
    }
@@ -737,8 +737,8 @@
      "procedural/familias/carro-lowpoly/familia.json",
      "procedural/pecas/carro-lowpoly-base/receita.js"
     ],
-    "camada": "rapido",
-    "teto": "12",
+    "camada": "lento",
+    "teto": "40",
     "origem": "o padrão do gerador de carro, 2026-12-22",
     "prova": "procedural/familias/carro-lowpoly/padrao.test.mjs"
    }
@@ -930,8 +930,8 @@
      "procedural/pecas/carro-lowpoly-base/referencias/traseira.prancha.mjs",
      "procedural/pecas/carro-lowpoly-base/referencias/superior.prancha.mjs"
     ],
-    "camada": "rapido",
-    "teto": "12",
+    "camada": "lento",
+    "teto": "40",
     "origem": "o teto como escolha do contrato, pedido pela pessoa ao marcar a lataria fina no canto de cima do para-brisa e a rampa do teto, 2026-12-20",
     "prova": "procedural/familias/carro-lowpoly/teto.test.mjs"
    }
@@ -1193,6 +1193,29 @@
     "gerada": true,
     "camada": "rapido",
     "origem": "6b5462457 2026-11-24"
+   }
+  },
+  {
+   "id": "procedural/familias/estofado/estofado.test",
+   "caminho": "procedural/familias/estofado/estofado.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "peça fora da medida ou pesada demais, corpo aberto ou que se atravessa, almofada flutuando ou de costas para o encosto, parte sem nome ou trocada,",
+    "escopo": [
+     "procedural/familias/estofado/formas.js",
+     "procedural/familias/estofado/estofado.js",
+     "procedural/familias/estofado/composicoes.js",
+     "procedural/familias/estofado/derivar.js",
+     "procedural/familias/estofado/extensao.js",
+     "procedural/familias/estofado/familia.json",
+     "procedural/familias/estofado/index.js"
+    ],
+    "camada": "rapido",
+    "teto": "20",
+    "origem": "fatia 2 do plano das famílias do jogo, 2026-12-25",
+    "prova": "procedural/familias/estofado/estofado.test.mjs"
    }
   },
   {

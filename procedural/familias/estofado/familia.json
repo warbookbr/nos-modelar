@@ -1,0 +1,61 @@
+{
+  "formato": "mecanifica.familia@1",
+  "id": "estofado",
+  "versao": "1.0.0",
+  "nivel": "componente",
+  "aprovacao": "por-perfis",
+  "parametros": {
+    "modelo": { "tipo": "escolha", "opcoes": [ "sofa", "banco", "almofada" ], "padrao": "sofa" },
+    "encosto": { "tipo": "escolha", "opcoes": [ "inteiro", "solto" ], "padrao": "solto" },
+    "largura": { "tipo": "numero", "unidade": "mm", "padrao": 1998, "minimo": 300, "maximo": 3200, "medio": 1800 },
+    "profundidade": { "tipo": "numero", "unidade": "mm", "padrao": 850, "minimo": 300, "maximo": 1100, "medio": 850 },
+    "altura": { "tipo": "numero", "unidade": "mm", "padrao": 791, "minimo": 50, "maximo": 1200, "medio": 800 },
+    "lugares": { "tipo": "inteiro", "unidade": "contagem", "padrao": 2, "minimo": 1, "maximo": 6, "medio": 2 },
+    "alturaDoAssento": { "tipo": "numero", "unidade": "mm", "padrao": 442, "minimo": 300, "maximo": 560, "medio": 440 },
+    "espessuraDoAssento": { "tipo": "numero", "unidade": "mm", "padrao": 198, "minimo": 60, "maximo": 240, "medio": 170 },
+    "espessuraDoEncosto": { "tipo": "numero", "unidade": "mm", "padrao": 190, "minimo": 60, "maximo": 260, "medio": 180 },
+    "larguraDoBraco": { "tipo": "numero", "unidade": "mm", "padrao": 178, "minimo": 90, "maximo": 300, "medio": 150 },
+    "alturaDoBraco": { "tipo": "numero", "unidade": "mm", "padrao": 580, "minimo": 420, "maximo": 750, "medio": 570 },
+    "alturaDoPe": { "tipo": "numero", "unidade": "mm", "padrao": 80, "minimo": 40, "maximo": 200, "medio": 110 },
+    "raioDoPe": { "tipo": "numero", "unidade": "mm", "padrao": 38, "minimo": 10, "maximo": 45, "medio": 25 },
+    "almofadas": { "tipo": "inteiro", "unidade": "contagem", "padrao": 1, "minimo": 0, "maximo": 2, "medio": 1 },
+    "tamanhoDaAlmofada": { "tipo": "numero", "unidade": "mm", "padrao": 366, "minimo": 280, "maximo": 480, "medio": 370 },
+    "vaoEntreLugares": { "tipo": "numero", "unidade": "mm", "padrao": 14, "minimo": 5, "maximo": 80, "medio": 14 },
+    "vies": { "tipo": "inteiro", "unidade": "contagem", "padrao": 1, "minimo": 0, "maximo": 1, "medio": 1 },
+    "botao": { "tipo": "inteiro", "unidade": "contagem", "padrao": 1, "minimo": 0, "maximo": 1, "medio": 1 }
+  },
+  "restricoes": [
+    { "id": "lugar-do-sofa", "expressao": "largura - 2 * larguraDoBraco >= 420 * lugares", "motivo": "cada lugar do sofá fica com menos de 420 mm entre os braços; alargue o sofá, afine os braços ou tire um lugar", "ajustar": [ "largura", "larguraDoBraco", "lugares" ], "quando": { "modelo": [ "sofa" ] } },
+    { "id": "fundo-do-sofa", "expressao": "profundidade - espessuraDoEncosto >= 480", "motivo": "o assento fica com menos de 480 mm de fundo; aumente a profundidade ou afine o encosto", "ajustar": [ "profundidade", "espessuraDoEncosto" ], "quando": { "modelo": [ "sofa" ] } },
+    { "id": "fundo-com-encosto-solto", "expressao": "profundidade - espessuraDoEncosto >= 600", "motivo": "o encosto solto tira 150 mm do assento, que fica com menos de 450 mm; aumente a profundidade, afine o encosto ou use o encosto inteiro", "ajustar": [ "profundidade", "espessuraDoEncosto" ], "quando": { "modelo": [ "sofa" ], "encosto": [ "solto" ] } },
+    { "id": "encosto-acima-do-assento", "expressao": "altura - alturaDoAssento >= 200", "motivo": "o encosto sobe menos de 200 mm acima do assento; aumente a altura ou baixe o assento", "ajustar": [ "altura", "alturaDoAssento" ], "quando": { "modelo": [ "sofa", "banco" ] } },
+    { "id": "braco-entre-assento-e-encosto", "expressao": "alturaDoBraco - alturaDoAssento >= 40", "motivo": "o braço fica a menos de 40 mm do assento; suba o braço ou baixe o assento", "ajustar": [ "alturaDoBraco", "alturaDoAssento" ], "quando": { "modelo": [ "sofa" ] } },
+    { "id": "braco-abaixo-do-encosto", "expressao": "altura - alturaDoBraco >= 0", "motivo": "o braço passa da altura do encosto; suba o encosto ou baixe o braço", "ajustar": [ "altura", "alturaDoBraco" ], "quando": { "modelo": [ "sofa" ] } },
+    { "id": "base-com-altura", "expressao": "alturaDoAssento - espessuraDoAssento - alturaDoPe >= 40", "motivo": "a base do sofá fica com menos de 46 mm entre o pé e o assento; baixe o pé, afine o assento ou suba o assento", "ajustar": [ "alturaDoPe", "espessuraDoAssento", "alturaDoAssento" ], "quando": { "modelo": [ "sofa" ] } },
+    { "id": "assento-de-sofa-grosso", "expressao": "espessuraDoAssento >= 100", "motivo": "o assento do sofá tem menos de 100 mm; engrosse-o", "ajustar": [ "espessuraDoAssento" ], "quando": { "modelo": [ "sofa" ] } },
+    { "id": "encosto-de-sofa-grosso", "expressao": "espessuraDoEncosto >= 100", "motivo": "o encosto do sofá tem menos de 100 mm; engrosse-o", "ajustar": [ "espessuraDoEncosto" ], "quando": { "modelo": [ "sofa" ] } },
+    { "id": "almofadas-cabem", "expressao": "largura - 2 * larguraDoBraco >= almofadas * (tamanhoDaAlmofada + 80)", "motivo": "as almofadas soltas não cabem lado a lado entre os braços; diminua o tamanho, tire uma ou alargue o sofá", "ajustar": [ "tamanhoDaAlmofada", "almofadas", "largura" ], "quando": { "modelo": [ "sofa" ] } },
+    { "id": "lugar-do-banco", "expressao": "largura - (lugares - 1) * vaoEntreLugares >= 400 * lugares", "motivo": "cada lugar do banco fica com menos de 400 mm; alargue o banco, diminua o vão ou tire um lugar", "ajustar": [ "largura", "vaoEntreLugares", "lugares" ], "quando": { "modelo": [ "banco" ] } },
+    { "id": "fundo-do-banco", "expressao": "profundidade - espessuraDoEncosto >= 350", "motivo": "o assento do banco fica com menos de 350 mm à frente do encosto; aumente a profundidade ou afine o encosto", "ajustar": [ "profundidade", "espessuraDoEncosto" ], "quando": { "modelo": [ "banco" ] } },
+    { "id": "poste-do-banco", "expressao": "alturaDoAssento - espessuraDoAssento >= 160", "motivo": "o banco fica com menos de 160 mm sob o assento, e o poste não cabe; suba ou afine o assento", "ajustar": [ "alturaDoAssento", "espessuraDoAssento" ], "quando": { "modelo": [ "banco" ] } },
+    { "id": "almofada-baixa", "expressao": "altura <= 0.4 * min(largura, profundidade)", "motivo": "a almofada fica mais alta que 40% do lado menor e vira um pufe; baixe a altura ou aumente os lados", "ajustar": [ "altura" ], "quando": { "modelo": [ "almofada" ] } }
+  ],
+  "portas": [],
+  "ferramentas": [ "tecido", "movel" ],
+  "perguntas": {
+    "assento": [ "O assento e o encosto parecem cheios e macios, com a borda redonda e o meio um pouco mais alto?", "Os lugares se leem separados, sem um entrar no outro?" ],
+    "almofada": [ "A almofada solta parece costurada na borda, cheia no meio e com as quinas em ponta?", "A almofada solta pousa no assento e se apoia no encosto, sem flutuar?" ],
+    "apoio": [ "O móvel tem peso e fica firme no chão, com os pés ou a trave ligados ao estofado?" ]
+  },
+  "perfis": {
+    "sofa": { "descricao": "sofá de dois lugares, de braços largos e encostos soltos", "motivo": "o jp-sofa do jogo", "parametros": { "encosto": "solto", "largura": 1998 } },
+    "sofa-pequeno": { "descricao": "sofá pequeno de dois lugares com encostos soltos", "motivo": "o jp-sofa-dois do jogo", "parametros": { "largura": 1599, "altura": 771, "alturaDoAssento": 432, "espessuraDoAssento": 178, "espessuraDoEncosto": 160, "larguraDoBraco": 123, "alturaDoBraco": 560, "alturaDoPe": 100, "raioDoPe": 32 } },
+    "sofa-de-pe-fino": { "descricao": "sofá de dois lugares, de encosto inteiro e pés finos", "motivo": "o jp-sofa-couro e o jp-sofa-reto do jogo, que só mudam de cor", "parametros": { "encosto": "inteiro", "largura": 1599, "altura": 757, "espessuraDoAssento": 168, "larguraDoBraco": 133, "alturaDoBraco": 560, "alturaDoPe": 140, "raioDoPe": 17 } },
+    "poltrona": { "descricao": "poltrona de encosto inteiro e pés finos", "motivo": "a jp-poltrona-moderna do jogo", "parametros": { "encosto": "inteiro", "lugares": 1, "largura": 778, "profundidade": 780, "altura": 757, "alturaDoAssento": 450, "espessuraDoAssento": 166, "espessuraDoEncosto": 180, "larguraDoBraco": 133, "alturaDoBraco": 560, "alturaDoPe": 150, "raioDoPe": 17, "tamanhoDaAlmofada": 352 } },
+    "banco-de-espera": { "descricao": "banco de espera de quatro lugares sobre trave", "motivo": "o jp-banco-espera do jogo", "parametros": { "modelo": "banco", "lugares": 4, "largura": 1982, "profundidade": 506, "altura": 800, "alturaDoAssento": 466, "espessuraDoAssento": 80, "espessuraDoEncosto": 78, "raioDoPe": 20 } },
+    "banco-de-espera-moderno": { "descricao": "banco de espera de quatro lugares, com vão entre eles", "motivo": "o jp-espera-moderna do jogo", "parametros": { "modelo": "banco", "lugares": 4, "largura": 1955, "profundidade": 490, "altura": 800, "alturaDoAssento": 462, "espessuraDoAssento": 88, "espessuraDoEncosto": 78, "raioDoPe": 30, "vaoEntreLugares": 24 } },
+    "almofada-de-chao": { "descricao": "almofada quadrada de chão, com viés e botão", "motivo": "a jp-almofada do jogo", "parametros": { "modelo": "almofada", "largura": 444, "profundidade": 444, "altura": 69 } },
+    "sofa-de-tres-lugares": { "descricao": "sofá de três lugares com duas almofadas soltas", "motivo": "variante que o jogo não tem", "parametros": { "lugares": 3, "largura": 2500, "almofadas": 2 } },
+    "banco-de-seis-lugares": { "descricao": "banco de espera comprido, de seis lugares", "motivo": "variante que o jogo não tem", "parametros": { "modelo": "banco", "lugares": 6, "largura": 2980, "profundidade": 500, "altura": 800, "alturaDoAssento": 464, "espessuraDoAssento": 84, "espessuraDoEncosto": 78, "raioDoPe": 25 } }
+  }
+}

@@ -1,0 +1,607 @@
+{
+  "formato": "mecanifica.aprovacao-da-familia@1",
+  "familia": "estofado",
+  "versao": "1.0.0",
+  "mecanica": {
+    "data": "2026-12-25",
+    "pontos": {
+      "medio": {
+        "parametros": {
+          "almofadas": 1,
+          "altura": 800,
+          "alturaDoAssento": 440,
+          "alturaDoBraco": 570,
+          "alturaDoPe": 110,
+          "botao": 1,
+          "encosto": "solto",
+          "espessuraDoAssento": 170,
+          "espessuraDoEncosto": 180,
+          "largura": 1800,
+          "larguraDoBraco": 150,
+          "lugares": 2,
+          "modelo": "sofa",
+          "profundidade": 850,
+          "raioDoPe": 25,
+          "tamanhoDaAlmofada": 370,
+          "vaoEntreLugares": 14,
+          "vies": 1
+        },
+        "hash": "sha256:be384907e3249689f8f6098a0dacf4954713f74d2e289a81cb16089a62eb98df",
+        "medidas": []
+      }
+    },
+    "varredura": {
+      "sondas": 37,
+      "recusasDeclaradas": [
+        {
+          "ponto": "altura=50",
+          "restricao": "braco-abaixo-do-encosto"
+        },
+        {
+          "ponto": "alturaDoAssento=300",
+          "restricao": "base-com-altura"
+        },
+        {
+          "ponto": "alturaDoAssento=560",
+          "restricao": "braco-entre-assento-e-encosto"
+        },
+        {
+          "ponto": "alturaDoBraco=420",
+          "restricao": "braco-entre-assento-e-encosto"
+        },
+        {
+          "ponto": "espessuraDoAssento=60",
+          "restricao": "assento-de-sofa-grosso"
+        },
+        {
+          "ponto": "espessuraDoEncosto=60",
+          "restricao": "encosto-de-sofa-grosso"
+        },
+        {
+          "ponto": "espessuraDoEncosto=260",
+          "restricao": "fundo-com-encosto-solto"
+        },
+        {
+          "ponto": "largura=300",
+          "restricao": "almofadas-cabem"
+        },
+        {
+          "ponto": "lugares=6",
+          "restricao": "lugar-do-sofa"
+        },
+        {
+          "ponto": "modelo=almofada",
+          "restricao": "almofada-baixa"
+        },
+        {
+          "ponto": "profundidade=300",
+          "restricao": "fundo-com-encosto-solto"
+        }
+      ]
+    },
+    "portas": [],
+    "perfis": {
+      "almofada-de-chao": {
+        "parametros": {
+          "almofadas": 1,
+          "altura": 69,
+          "alturaDoAssento": 442,
+          "alturaDoBraco": 580,
+          "alturaDoPe": 80,
+          "botao": 1,
+          "encosto": "solto",
+          "espessuraDoAssento": 198,
+          "espessuraDoEncosto": 190,
+          "largura": 444,
+          "larguraDoBraco": 178,
+          "lugares": 2,
+          "modelo": "almofada",
+          "profundidade": 444,
+          "raioDoPe": 38,
+          "tamanhoDaAlmofada": 366,
+          "vaoEntreLugares": 14,
+          "vies": 1
+        },
+        "hash": "sha256:7b3af3a5ac277b65e44299d7957b8515b171a4d25db84a1dafe8f88bdc36f6b3",
+        "medidas": []
+      },
+      "banco-de-espera": {
+        "parametros": {
+          "almofadas": 1,
+          "altura": 800,
+          "alturaDoAssento": 466,
+          "alturaDoBraco": 580,
+          "alturaDoPe": 80,
+          "botao": 1,
+          "encosto": "solto",
+          "espessuraDoAssento": 80,
+          "espessuraDoEncosto": 78,
+          "largura": 1982,
+          "larguraDoBraco": 178,
+          "lugares": 4,
+          "modelo": "banco",
+          "profundidade": 506,
+          "raioDoPe": 20,
+          "tamanhoDaAlmofada": 366,
+          "vaoEntreLugares": 14,
+          "vies": 1
+        },
+        "hash": "sha256:f7e56f06b08e5654d3e4f5174cd968125d5282815c897bee87a7f335fdef33c2",
+        "medidas": []
+      },
+      "banco-de-espera-moderno": {
+        "parametros": {
+          "almofadas": 1,
+          "altura": 800,
+          "alturaDoAssento": 462,
+          "alturaDoBraco": 580,
+          "alturaDoPe": 80,
+          "botao": 1,
+          "encosto": "solto",
+          "espessuraDoAssento": 88,
+          "espessuraDoEncosto": 78,
+          "largura": 1955,
+          "larguraDoBraco": 178,
+          "lugares": 4,
+          "modelo": "banco",
+          "profundidade": 490,
+          "raioDoPe": 30,
+          "tamanhoDaAlmofada": 366,
+          "vaoEntreLugares": 24,
+          "vies": 1
+        },
+        "hash": "sha256:a51112cc6069922052211d2ac11eb5dd09d755a3fb51560d47bf9444d862e428",
+        "medidas": []
+      },
+      "banco-de-seis-lugares": {
+        "parametros": {
+          "almofadas": 1,
+          "altura": 800,
+          "alturaDoAssento": 464,
+          "alturaDoBraco": 580,
+          "alturaDoPe": 80,
+          "botao": 1,
+          "encosto": "solto",
+          "espessuraDoAssento": 84,
+          "espessuraDoEncosto": 78,
+          "largura": 2980,
+          "larguraDoBraco": 178,
+          "lugares": 6,
+          "modelo": "banco",
+          "profundidade": 500,
+          "raioDoPe": 25,
+          "tamanhoDaAlmofada": 366,
+          "vaoEntreLugares": 14,
+          "vies": 1
+        },
+        "hash": "sha256:97f05c9ce00eea2ca201a778e3fe031e43c9d60d966da2f055495a82e6f80dd8",
+        "medidas": []
+      },
+      "poltrona": {
+        "parametros": {
+          "almofadas": 1,
+          "altura": 757,
+          "alturaDoAssento": 450,
+          "alturaDoBraco": 560,
+          "alturaDoPe": 150,
+          "botao": 1,
+          "encosto": "inteiro",
+          "espessuraDoAssento": 166,
+          "espessuraDoEncosto": 180,
+          "largura": 778,
+          "larguraDoBraco": 133,
+          "lugares": 1,
+          "modelo": "sofa",
+          "profundidade": 780,
+          "raioDoPe": 17,
+          "tamanhoDaAlmofada": 352,
+          "vaoEntreLugares": 14,
+          "vies": 1
+        },
+        "hash": "sha256:2232b84f9aba4b2833a5f290878414a842dbf259a21ebf17af35ea2b688ed696",
+        "medidas": []
+      },
+      "sofa": {
+        "parametros": {
+          "almofadas": 1,
+          "altura": 791,
+          "alturaDoAssento": 442,
+          "alturaDoBraco": 580,
+          "alturaDoPe": 80,
+          "botao": 1,
+          "encosto": "solto",
+          "espessuraDoAssento": 198,
+          "espessuraDoEncosto": 190,
+          "largura": 1998,
+          "larguraDoBraco": 178,
+          "lugares": 2,
+          "modelo": "sofa",
+          "profundidade": 850,
+          "raioDoPe": 38,
+          "tamanhoDaAlmofada": 366,
+          "vaoEntreLugares": 14,
+          "vies": 1
+        },
+        "hash": "sha256:c6277e106c33c7824c48e6df29abad4a84d949aba719f539b0e0598438cd6746",
+        "medidas": []
+      },
+      "sofa-de-pe-fino": {
+        "parametros": {
+          "almofadas": 1,
+          "altura": 757,
+          "alturaDoAssento": 442,
+          "alturaDoBraco": 560,
+          "alturaDoPe": 140,
+          "botao": 1,
+          "encosto": "inteiro",
+          "espessuraDoAssento": 168,
+          "espessuraDoEncosto": 190,
+          "largura": 1599,
+          "larguraDoBraco": 133,
+          "lugares": 2,
+          "modelo": "sofa",
+          "profundidade": 850,
+          "raioDoPe": 17,
+          "tamanhoDaAlmofada": 366,
+          "vaoEntreLugares": 14,
+          "vies": 1
+        },
+        "hash": "sha256:9ed13d702af131edff8ca1f70d58c88f0e37f6a1c905ecb5376ae7af4af7c618",
+        "medidas": []
+      },
+      "sofa-de-tres-lugares": {
+        "parametros": {
+          "almofadas": 2,
+          "altura": 791,
+          "alturaDoAssento": 442,
+          "alturaDoBraco": 580,
+          "alturaDoPe": 80,
+          "botao": 1,
+          "encosto": "solto",
+          "espessuraDoAssento": 198,
+          "espessuraDoEncosto": 190,
+          "largura": 2500,
+          "larguraDoBraco": 178,
+          "lugares": 3,
+          "modelo": "sofa",
+          "profundidade": 850,
+          "raioDoPe": 38,
+          "tamanhoDaAlmofada": 366,
+          "vaoEntreLugares": 14,
+          "vies": 1
+        },
+        "hash": "sha256:e2704bedfc6f61b42141cfc58917f0d9bdb64a0783954f49c180bb1bf0f77b97",
+        "medidas": []
+      },
+      "sofa-pequeno": {
+        "parametros": {
+          "almofadas": 1,
+          "altura": 771,
+          "alturaDoAssento": 432,
+          "alturaDoBraco": 560,
+          "alturaDoPe": 100,
+          "botao": 1,
+          "encosto": "solto",
+          "espessuraDoAssento": 178,
+          "espessuraDoEncosto": 160,
+          "largura": 1599,
+          "larguraDoBraco": 123,
+          "lugares": 2,
+          "modelo": "sofa",
+          "profundidade": 850,
+          "raioDoPe": 32,
+          "tamanhoDaAlmofada": 366,
+          "vaoEntreLugares": 14,
+          "vies": 1
+        },
+        "hash": "sha256:973fece3e5f1fff98c79521c8d7d5746a6ba0e549fe645de7c633e898599b69d",
+        "medidas": []
+      }
+    },
+    "escalasDosPerfis": {
+      "sondas": 288,
+      "recusasDeclaradas": [
+        {
+          "ponto": "almofada-de-chao: altura=1200",
+          "restricao": "almofada-baixa"
+        },
+        {
+          "ponto": "banco-de-espera: altura=50",
+          "restricao": "encosto-acima-do-assento"
+        },
+        {
+          "ponto": "banco-de-espera: espessuraDoEncosto=260",
+          "restricao": "fundo-do-banco"
+        },
+        {
+          "ponto": "banco-de-espera: largura=300",
+          "restricao": "lugar-do-banco"
+        },
+        {
+          "ponto": "banco-de-espera: lugares=6",
+          "restricao": "lugar-do-banco"
+        },
+        {
+          "ponto": "banco-de-espera: profundidade=300",
+          "restricao": "fundo-do-banco"
+        },
+        {
+          "ponto": "banco-de-espera-moderno: altura=50",
+          "restricao": "encosto-acima-do-assento"
+        },
+        {
+          "ponto": "banco-de-espera-moderno: espessuraDoEncosto=260",
+          "restricao": "fundo-do-banco"
+        },
+        {
+          "ponto": "banco-de-espera-moderno: largura=300",
+          "restricao": "lugar-do-banco"
+        },
+        {
+          "ponto": "banco-de-espera-moderno: lugares=6",
+          "restricao": "lugar-do-banco"
+        },
+        {
+          "ponto": "banco-de-espera-moderno: profundidade=300",
+          "restricao": "fundo-do-banco"
+        },
+        {
+          "ponto": "banco-de-seis-lugares: altura=50",
+          "restricao": "encosto-acima-do-assento"
+        },
+        {
+          "ponto": "banco-de-seis-lugares: espessuraDoEncosto=260",
+          "restricao": "fundo-do-banco"
+        },
+        {
+          "ponto": "banco-de-seis-lugares: largura=300",
+          "restricao": "lugar-do-banco"
+        },
+        {
+          "ponto": "banco-de-seis-lugares: profundidade=300",
+          "restricao": "fundo-do-banco"
+        },
+        {
+          "ponto": "poltrona: almofadas=2",
+          "restricao": "almofadas-cabem"
+        },
+        {
+          "ponto": "poltrona: altura=50",
+          "restricao": "braco-abaixo-do-encosto"
+        },
+        {
+          "ponto": "poltrona: alturaDoAssento=300",
+          "restricao": "base-com-altura"
+        },
+        {
+          "ponto": "poltrona: alturaDoAssento=560",
+          "restricao": "braco-entre-assento-e-encosto"
+        },
+        {
+          "ponto": "poltrona: alturaDoBraco=420",
+          "restricao": "braco-entre-assento-e-encosto"
+        },
+        {
+          "ponto": "poltrona: espessuraDoAssento=60",
+          "restricao": "assento-de-sofa-grosso"
+        },
+        {
+          "ponto": "poltrona: espessuraDoEncosto=60",
+          "restricao": "encosto-de-sofa-grosso"
+        },
+        {
+          "ponto": "poltrona: largura=300",
+          "restricao": "almofadas-cabem"
+        },
+        {
+          "ponto": "poltrona: larguraDoBraco=300",
+          "restricao": "almofadas-cabem"
+        },
+        {
+          "ponto": "poltrona: lugares=6",
+          "restricao": "lugar-do-sofa"
+        },
+        {
+          "ponto": "poltrona: profundidade=300",
+          "restricao": "fundo-do-sofa"
+        },
+        {
+          "ponto": "poltrona: tamanhoDaAlmofada=480",
+          "restricao": "almofadas-cabem"
+        },
+        {
+          "ponto": "sofa: altura=50",
+          "restricao": "braco-abaixo-do-encosto"
+        },
+        {
+          "ponto": "sofa: alturaDoAssento=300",
+          "restricao": "base-com-altura"
+        },
+        {
+          "ponto": "sofa: alturaDoAssento=560",
+          "restricao": "braco-entre-assento-e-encosto"
+        },
+        {
+          "ponto": "sofa: alturaDoBraco=420",
+          "restricao": "braco-entre-assento-e-encosto"
+        },
+        {
+          "ponto": "sofa: espessuraDoAssento=60",
+          "restricao": "assento-de-sofa-grosso"
+        },
+        {
+          "ponto": "sofa: espessuraDoEncosto=60",
+          "restricao": "encosto-de-sofa-grosso"
+        },
+        {
+          "ponto": "sofa: espessuraDoEncosto=260",
+          "restricao": "fundo-com-encosto-solto"
+        },
+        {
+          "ponto": "sofa: largura=300",
+          "restricao": "almofadas-cabem"
+        },
+        {
+          "ponto": "sofa: lugares=6",
+          "restricao": "lugar-do-sofa"
+        },
+        {
+          "ponto": "sofa: profundidade=300",
+          "restricao": "fundo-com-encosto-solto"
+        },
+        {
+          "ponto": "sofa-de-pe-fino: altura=50",
+          "restricao": "braco-abaixo-do-encosto"
+        },
+        {
+          "ponto": "sofa-de-pe-fino: alturaDoAssento=300",
+          "restricao": "base-com-altura"
+        },
+        {
+          "ponto": "sofa-de-pe-fino: alturaDoAssento=560",
+          "restricao": "braco-entre-assento-e-encosto"
+        },
+        {
+          "ponto": "sofa-de-pe-fino: alturaDoBraco=420",
+          "restricao": "braco-entre-assento-e-encosto"
+        },
+        {
+          "ponto": "sofa-de-pe-fino: espessuraDoAssento=60",
+          "restricao": "assento-de-sofa-grosso"
+        },
+        {
+          "ponto": "sofa-de-pe-fino: espessuraDoEncosto=60",
+          "restricao": "encosto-de-sofa-grosso"
+        },
+        {
+          "ponto": "sofa-de-pe-fino: largura=300",
+          "restricao": "almofadas-cabem"
+        },
+        {
+          "ponto": "sofa-de-pe-fino: lugares=6",
+          "restricao": "lugar-do-sofa"
+        },
+        {
+          "ponto": "sofa-de-pe-fino: profundidade=300",
+          "restricao": "fundo-do-sofa"
+        },
+        {
+          "ponto": "sofa-de-tres-lugares: altura=50",
+          "restricao": "braco-abaixo-do-encosto"
+        },
+        {
+          "ponto": "sofa-de-tres-lugares: alturaDoAssento=300",
+          "restricao": "base-com-altura"
+        },
+        {
+          "ponto": "sofa-de-tres-lugares: alturaDoAssento=560",
+          "restricao": "braco-entre-assento-e-encosto"
+        },
+        {
+          "ponto": "sofa-de-tres-lugares: alturaDoBraco=420",
+          "restricao": "braco-entre-assento-e-encosto"
+        },
+        {
+          "ponto": "sofa-de-tres-lugares: espessuraDoAssento=60",
+          "restricao": "assento-de-sofa-grosso"
+        },
+        {
+          "ponto": "sofa-de-tres-lugares: espessuraDoEncosto=60",
+          "restricao": "encosto-de-sofa-grosso"
+        },
+        {
+          "ponto": "sofa-de-tres-lugares: espessuraDoEncosto=260",
+          "restricao": "fundo-com-encosto-solto"
+        },
+        {
+          "ponto": "sofa-de-tres-lugares: largura=300",
+          "restricao": "almofadas-cabem"
+        },
+        {
+          "ponto": "sofa-de-tres-lugares: lugares=6",
+          "restricao": "lugar-do-sofa"
+        },
+        {
+          "ponto": "sofa-de-tres-lugares: profundidade=300",
+          "restricao": "fundo-com-encosto-solto"
+        },
+        {
+          "ponto": "sofa-pequeno: altura=50",
+          "restricao": "braco-abaixo-do-encosto"
+        },
+        {
+          "ponto": "sofa-pequeno: alturaDoAssento=300",
+          "restricao": "base-com-altura"
+        },
+        {
+          "ponto": "sofa-pequeno: alturaDoAssento=560",
+          "restricao": "braco-entre-assento-e-encosto"
+        },
+        {
+          "ponto": "sofa-pequeno: alturaDoBraco=420",
+          "restricao": "braco-entre-assento-e-encosto"
+        },
+        {
+          "ponto": "sofa-pequeno: espessuraDoAssento=60",
+          "restricao": "assento-de-sofa-grosso"
+        },
+        {
+          "ponto": "sofa-pequeno: espessuraDoEncosto=60",
+          "restricao": "encosto-de-sofa-grosso"
+        },
+        {
+          "ponto": "sofa-pequeno: espessuraDoEncosto=260",
+          "restricao": "fundo-com-encosto-solto"
+        },
+        {
+          "ponto": "sofa-pequeno: largura=300",
+          "restricao": "almofadas-cabem"
+        },
+        {
+          "ponto": "sofa-pequeno: lugares=6",
+          "restricao": "lugar-do-sofa"
+        },
+        {
+          "ponto": "sofa-pequeno: profundidade=300",
+          "restricao": "fundo-com-encosto-solto"
+        }
+      ]
+    }
+  },
+  "critico": null,
+  "pessoa": {
+    "data": "2026-12-25",
+    "aprovou": true,
+    "prancha": "docs/modelar/banco-de-provas/familias-do-jogo-2026-12-25/estofado-prancha.png",
+    "perfis": {
+      "almofada-de-chao": {
+        "hash": "sha256:7b3af3a5ac277b65e44299d7957b8515b171a4d25db84a1dafe8f88bdc36f6b3"
+      },
+      "banco-de-espera": {
+        "hash": "sha256:f7e56f06b08e5654d3e4f5174cd968125d5282815c897bee87a7f335fdef33c2"
+      },
+      "banco-de-espera-moderno": {
+        "hash": "sha256:a51112cc6069922052211d2ac11eb5dd09d755a3fb51560d47bf9444d862e428"
+      },
+      "banco-de-seis-lugares": {
+        "hash": "sha256:97f05c9ce00eea2ca201a778e3fe031e43c9d60d966da2f055495a82e6f80dd8"
+      },
+      "poltrona": {
+        "hash": "sha256:2232b84f9aba4b2833a5f290878414a842dbf259a21ebf17af35ea2b688ed696"
+      },
+      "sofa": {
+        "hash": "sha256:c6277e106c33c7824c48e6df29abad4a84d949aba719f539b0e0598438cd6746"
+      },
+      "sofa-de-pe-fino": {
+        "hash": "sha256:9ed13d702af131edff8ca1f70d58c88f0e37f6a1c905ecb5376ae7af4af7c618"
+      },
+      "sofa-de-tres-lugares": {
+        "hash": "sha256:e2704bedfc6f61b42141cfc58917f0d9bdb64a0783954f49c180bb1bf0f77b97"
+      },
+      "sofa-pequeno": {
+        "hash": "sha256:973fece3e5f1fff98c79521c8d7d5746a6ba0e549fe645de7c633e898599b69d"
+      }
+    },
+    "observacao": "a pessoa viu a prancha, com cada peça do jogo ao lado da nova, e a captura do sofá, da poltrona, do banco de espera e da almofada na Unity: \"Aprovo os estofados\" (por: Tiago, 2026-12-25)."
+  }
+}

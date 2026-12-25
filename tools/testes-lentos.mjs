@@ -26,6 +26,11 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { lerHistorico } from './vitest-duracoes.mjs';
 
 export const TESTES_LENTOS = [
+  /* 2026-12-25: cada opção de teto do carro low poly nos treze perfis; uns 6 s sozinho e de 14 a 17 s no CI, contra sete perfis antes das picapes e dos SUVs (plano das famílias do jogo, fatia 2) */
+  'procedural/familias/carro-lowpoly/teto.test.mjs',
+  /* 2026-12-25: o ombro e o padrão do carro low poly, pelo mesmo motivo do teto; 16 s e 11 s no CI, no limite de 12 s ou acima dele */
+  'procedural/familias/carro-lowpoly/ombro.test.mjs',
+  'procedural/familias/carro-lowpoly/padrao.test.mjs',
   /* 2026-12-24: a família do carro low poly com dez perfis e a recusa de cada restrição construída até o carro; uns 16 s sozinha, contra menos de 10 antes das picapes (plano da picape no gerador de carro, fechamento) */
   'procedural/familias/carro-lowpoly/familia.test.mjs',
   /* 2026-12-24: a picape de cabine estendida e a dupla em cada extremo de faixa, com a caçamba medida numa grade; uns 27 s sozinha (plano da picape no gerador de carro, fatia 4) */
