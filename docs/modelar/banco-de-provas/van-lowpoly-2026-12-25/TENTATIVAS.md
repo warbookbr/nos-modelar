@@ -51,3 +51,9 @@ A van repete as três correções que a pessoa fez no SUV. `van.test.mjs` confer
 | As medidas redondas do desenho servem à minivan | pneu de 670 e soleira de 230, com 6.019 combinações das outras medidas | nenhuma sem face fina: a quina da lataria acima da soleira cai a 3 mm da quina da linha da porta | pneu de 664 e soleira de 238; 563 de 3.404 combinações sem face fina |
 | O afunilamento da estufa da cabine alta precisa ser menor que o do SUV | vistas de frente e de trás com 173 e 176 mm | o teto fica com 79 e 80% da largura do carro, e o vidro de trás ocupa a cabine com a moldura de 51 mm em volta | ficou |
 | O mínimo de 0,09 em `baseDoParaBrisa` e o máximo de 0,58 em `comprimentoDoTeto` bastam | os perfis `van` e `van-furgao` | pedem −0,09 e 0,712 | a faixa vai a −0,12 e a 0,72; nas outras formas uma recusa mantém o 0,09 |
+
+A lição está na família: a linha da porta que passa por cima da roda se descreve pela distância ao arco, para valer em outro tamanho, e a regra nova entra como opção da forma quando muda a malha de um irmão já aceito.
+
+## O aceite da pessoa
+
+Sobre os três modelos, com o vidro atrás no furgão, e sobre as faixas de `baseDoParaBrisa` até -0,12 na van e de `comprimentoDoTeto` até 0,72: "sim, aceito as três vans e os dois limites novos" (por: brigsd, 2026-12-25).
