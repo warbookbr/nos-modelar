@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 878,
+  "verificacoes": 879,
   "gates": 46,
-  "testes": 832,
-  "completas": 101,
+  "testes": 833,
+  "completas": 102,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -1285,6 +1285,23 @@
     "camada": "lento",
     "segundos": 35.7,
     "origem": "62b4e19ab 2026-10-12"
+   }
+  },
+  {
+   "id": "procedural/familias/tecido/apoio.test",
+   "caminho": "procedural/familias/tecido/apoio.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "peça que não toca em nada embaixo, ou que toca de um lado só e tombaria, dada como apoiada",
+    "escopo": [
+     "procedural/familias/tecido/apoio.js"
+    ],
+    "camada": "rapido",
+    "teto": "8",
+    "origem": "a toalha azul sem apoio do lado esquerdo, vista pela pessoa em 2026-12-25",
+    "prova": "procedural/familias/tecido/apoio.test.mjs"
    }
   },
   {
@@ -11198,7 +11215,7 @@
    "nova": true,
    "completo": true,
    "cabecalho": {
-    "defeito": "imagem vazia ou ilegível, pedido recusado que sai como certo, ou móvel desenhado com face virada",
+    "defeito": "imagem vazia ou ilegível, pedido recusado que sai como certo, móvel desenhado com face virada, ou parte sem apoio no .glb dada como apoiada",
     "escopo": [
      "tools/modelar/vestir.mjs"
     ],

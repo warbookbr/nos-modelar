@@ -6,11 +6,14 @@
  * a bancada nem a aprovação da pessoa. O `--json` grava a malha, em milímetro, ao lado da imagem.
  *
  *   npm run vestir -- <pedido.json | nome do pronto> [--nivel=simples|medio|detalhado] [--triangulos=<teto>] [--saida=<imagem.png>] [--json]
+ *   npm run vestir -- <cena.glb> --pousado=<expressão>   acusa a parte com esse nome que está sem apoio embaixo
  *   npm run vestir -- --ajuda */
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { deflateSync, crc32 } from 'node:zlib';
+import { lerGlb } from '../../modulos/exportador-gltf/src/index.js';
+import { apoio } from '../../procedural/familias/tecido/apoio.js';
 import { ErroDaQueda, prepararApoio } from '../../procedural/familias/tecido/queda.js';
 import { NIVEIS, vestir } from '../../procedural/familias/tecido/vestir.js';
 
@@ -19,19 +22,73 @@ const nomesProntos = () => readdirSync(PRONTOS).filter((a) => a.endsWith('.json'
 const ajuda = () => `vestir: solta um pano sobre um móvel, confere e desenha.
 
   npm run vestir -- <pedido.json | pronto> [--nivel=${Object.keys(NIVEIS).join('|')}] [--triangulos=<teto>] [--saida=<imagem.png>] [--json]
+  npm run vestir -- <cena.glb> --pousado=<expressão com o nome das partes>
 
+A segunda forma diz se cada parte solta fica em pé onde está, e para que lado tomba a que não fica.
 Prontos: ${nomesProntos().join(', ')}. A imagem vai para tmp/vestir/ se --saida não vier. Sai com 1 quando o pano é recusado.`;
 
 export function lerArgumentos(args) {
   const o = { alvo: null, json: false, ajuda: false };
   for (const a of args) {
-    const m = a.match(/^--(nivel|triangulos|saida)=(.+)$/);
+    const m = a.match(/^--(nivel|triangulos|saida|pousado)=(.+)$/);
     if (m) o[m[1]] = m[1] === 'triangulos' ? Number(m[2]) : m[2];
     else if (a === '--json') o.json = true; else if (a === '--ajuda') o.ajuda = true;
     else if (a.startsWith('--') || o.alvo) throw new Error(`vestir: não entendi ${a}; veja npm run vestir -- --ajuda`);
     else o.alvo = a;
   }
   return o;
+}
+
+export function triangulosDoGlb(bytes) {
+  const { json, bin } = lerGlb(bytes);
+  const ler = (i) => {
+    const a = json.accessors[i], v = json.bufferViews[a.bufferView], n = { SCALAR: 1, VEC3: 3 }[a.type];
+    const dv = new DataView(bin.buffer, bin.byteOffset + (v.byteOffset ?? 0) + (a.byteOffset ?? 0));
+    const t = { 5126: ['getFloat32', 4], 5125: ['getUint32', 4], 5123: ['getUint16', 2] }[a.componentType];
+    if (v.byteStride && v.byteStride !== t[1] * n) throw new Error('acessor intercalado não é lido por esta medida');
+    return Array.from({ length: a.count }, (_, r) => Array.from({ length: n }, (_, c) => dv[t[0]]((r * n + c) * t[1], true)));
+  };
+  const saida = [];
+  const no = (i, base) => {
+    const x = json.nodes[i];
+    if (x.matrix || x.rotation || x.scale) throw new Error(`o nó ${x.name} tem giro, escala ou matriz, que esta medida não lê`);
+    const t = (x.translation ?? [0, 0, 0]).map((c, k) => c + base[k]);
+    if (x.mesh !== undefined) for (const p of json.meshes[x.mesh].primitives) {
+      const V = ler(p.attributes.POSITION).map((q) => q.map((c, k) => c + t[k])), I = ler(p.indices).flat();
+      const m = json.materials[p.material];
+      for (let k = 0; k < I.length; k += 3) saida.push({ p: [V[I[k]], V[I[k + 1]], V[I[k + 2]]], parte: x.name, material: m.name, cor: m.pbrMetallicRoughness?.baseColorFactor ?? [1, 1, 1, 1] });
+    }
+    for (const f of x.children ?? []) no(f, t);
+  };
+  for (const r of json.scenes[0].nodes) no(r, [0, 0, 0]);
+  return saida;
+}
+
+const chave = (p) => p.map((c) => Math.round(c * 1e5)).join(',');
+
+/* os corpos: triângulos da mesma parte ligados por vértice de mesma posição (0,01 mm) */
+export function corpos(tris) {
+  const pai = new Map(), raiz = (a) => { while (pai.get(a) !== a) a = pai.get(a); return a; };
+  const id = (t, p) => { const k = `${t.parte}|${chave(p)}`; if (!pai.has(k)) pai.set(k, k); return k; };
+  for (const t of tris) { const [a, b, c] = t.p.map((p) => raiz(id(t, p))); pai.set(b, a); pai.set(raiz(c), raiz(a)); }
+  const grupos = new Map();
+  for (const t of tris) { const r = raiz(id(t, t.p[0])); if (!grupos.has(r)) grupos.set(r, []); grupos.get(r).push(t); }
+  return [...grupos.values()];
+}
+
+/** Confere o apoio das partes soltas de um .glb: cada corpo cujo nome casa com `pousado`, contra todos os outros e o chão em y = 0. */
+export function conferirPousados(bytes, pousado) {
+  const malhas = corpos(triangulosDoGlb(bytes)).map((T) => ({ nome: T[0].parte, vertices: T.flatMap((t) => t.p.map((p) => p.map((c) => c * 1000))), faces: T.map((_, i) => [3 * i, 3 * i + 1, 3 * i + 2]) }));
+  const chao = { vertices: [[-1e5, 0, -1e5], [1e5, 0, -1e5], [1e5, 0, 1e5], [-1e5, 0, 1e5]], faces: [[0, 2, 1], [0, 3, 2]] }; const nome = new RegExp(pousado);
+  return malhas.filter((m) => nome.test(m.nome)).map((m) => ({ nome: m.nome, ...apoio(m, [...malhas.filter((o) => o !== m), chao]) }));
+}
+
+function dizerPousados(arquivo, pousado, dizer) {
+  if (!pousado) { dizer('vestir: diga quais partes estão pousadas, por exemplo --pousado=toalha'); return 1; }
+  const R = conferirPousados(readFileSync(arquivo), pousado); if (!R.length) { dizer(`vestir: nenhuma parte do arquivo casa com ${pousado}`); return 1; }
+  const lado = ([x, z]) => [Math.abs(x) > 0.38 && (x > 0 ? '+x' : '-x'), Math.abs(z) > 0.38 && (z > 0 ? '+z' : '-z')].filter(Boolean).join(' e ');
+  for (const r of R) dizer(r.emPe ? `${r.nome}: apoiada` : `SEM APOIO ${r.nome}: ${r.falta ? `tomba para ${lado(r.falta)}` : `não encosta em nada embaixo${Number.isFinite(r.folgaMm) ? `, está a ${r.folgaMm.toFixed(1)} mm` : ''}`}`);
+  return R.every((r) => r.emPe) ? 0 : 1;
 }
 
 /* o móvel como sólido: o contorno do apoio extrudado na largura */
@@ -89,6 +146,7 @@ export function principal(args, dizer = console.log) {
   const o = lerArgumentos(args); if (o.ajuda || !o.alvo) { dizer(ajuda()); return o.ajuda ? 0 : 1; }
   const pronto = join(PRONTOS, `${o.alvo}.json`); const arquivo = existsSync(pronto) ? pronto : o.alvo;
   if (!existsSync(arquivo)) { dizer(`vestir: não achei ${o.alvo}; passe um .json ou um dos prontos: ${nomesProntos().join(', ')}`); return 1; }
+  if (/\.glb$/i.test(arquivo)) return dizerPousados(arquivo, o.pousado, dizer);
   const pedido = JSON.parse(readFileSync(arquivo, 'utf8')); if (o.nivel) { pedido.nivel = o.nivel; delete pedido.triangulos; } if (o.triangulos !== undefined) pedido.triangulos = o.triangulos;
   let r; try { r = vestir(pedido); } catch (erro) { if (!(erro instanceof ErroDaQueda)) throw erro; dizer(`RECUSADO: ${erro.message}`); return 1; }
   const m = r.medidas; const saida = resolve(o.saida ?? join('tmp', 'vestir', `${arquivo.split(/[\\/]/).pop().replace(/\.json$/, '')}-${pedido.nivel ?? 'medio'}.png`));

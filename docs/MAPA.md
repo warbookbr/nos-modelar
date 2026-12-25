@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-2998 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+3004 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -1700,6 +1700,8 @@
 
 ## procedural/familias/tecido/
 
+- `apoio.js` — apoio.js — a peça pousada sobre outras: `apoio` diz se ela fica em pé onde está e `assentar` a pousa no lugar que a segura, em milímetro. As malhas são fecha…
+- `apoio.test.mjs` — O apoio da peça pousada: acusa a que fica no ar ou só de um lado, e pousa o rolo no vão entre os de baixo. --- defeito: peça que não toca em nada embaixo, ou…
 - `composicoes.js` — composicoes.js — a composição da família `tecido`: o pano pela operação da família, a parte `pano` e o sólido dela. A parte é achada por um raio que sai de m…
 - `conferir-forma.mjs` — conferir-forma.mjs — a conferência de um pano pronto, usada pelos testes da família: malha fechada, para fora, sem cruzar, fora do móvel, dentro do teto e, q…
 - `derivar.js` — derivar.js — a chamada da composição do pano: os parâmetros vão como vieram, em milímetro, e a operação da família os converte. A semente é o ponto a meio mi…
@@ -4643,6 +4645,10 @@
 ## tools/fixtures/tecido/
 
 - `cobertor-do-leito.receita.js` — cobertor-do-leito.receita.js — a prova da família `tecido` numa receita: o cobertor aprovado e a dobra do lençol sobre o leito de encosto erguido, sem o leit…
+- `cortina-de-leito.receita.js` — cortina-de-leito.receita.js — a cortina presa nas argolas, com a faixa clara no alto, pela família `tecido` (perfil `cortina-de-leito`), para exportar em `.g…
+- `panos-do-jogo.js` — panos-do-jogo.js — os panos que saem de conta, um por receita, como o jogo os importa: a cortina do biombo, a toalha dobrada e a enrolada. Cada receita ao la…
+- `toalha-dobrada.receita.js` — toalha-dobrada.receita.js — a toalha dobrada em quatro camadas, pela família `tecido` (perfil `toalha-dobrada`), para exportar em `.glb`.
+- `toalha-enrolada.receita.js` — toalha-enrolada.receita.js — a toalha enrolada em duas voltas, pela família `tecido` (perfil `toalha-enrolada`), para exportar em `.glb`.
 
 ## tools/fixtures/transmissao/
 

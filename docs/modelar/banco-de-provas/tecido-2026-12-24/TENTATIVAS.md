@@ -17,3 +17,4 @@
 | a mesma largura de tecido em toda altura dá a cortina junta em cima | fundura achada por busca em cada fileira | prega funda no alto e rasa na barra, sem esticar | ficou |
 | a toalha dobrada como uma fita só, com o lombo na frente | 140 triângulos | quatro camadas à vista e nenhum cruzamento | ficou |
 | a espiral do rolo com o raio de fora igual a meio diâmetro dá o diâmetro pedido | rolo de 118 mm, 2 voltas | saiu com 107 mm, visto pelo teste | corrigida: o corte cresce até a maior medida ser a pedida |
+| a cena sem atravessamento está certa | a pilha de rolos do armário | a pessoa viu o rolo de cima sem apoio de um lado; o rolo também se equilibrava numa quina | descartada: `apoio.js` confere os contatos e o centro de massa, e o rolo sai deitado num lado plano |

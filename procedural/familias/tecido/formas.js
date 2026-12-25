@@ -95,12 +95,26 @@ export function dobrar({ larguraDobrada: largura, profundidadeDobrada: fundo, al
   return pronto(malha, triangulos, { camadas, camadaMm: e });
 }
 
-/** A toalha enrolada, deitada de lado a lado, com a ponta por baixo. */
+/* o giro, em torno do rolo, que o deixa deitado num lado plano com o centro de massa em cima dele; entre os que servem, o menor */
+function deitar(P, linha) {
+  const trechos = linha.slice(1).map((b, i) => [linha[i], b, Math.hypot(b[0] - linha[i][0], b[1] - linha[i][1])]); const total = trechos.reduce((s, t) => s + t[2], 0);
+  const [cz, cy] = [0, 1].map((c) => trechos.reduce((s, [a, b, m]) => s + m * (a[c] + b[c]) / 2, 0) / total); const giros = [];
+  for (const a of P) for (const b of P) {
+    const m = Math.hypot(b[0] - a[0], b[1] - a[1]); if (m < 1e-6) continue; const [uz, uy] = [(b[0] - a[0]) / m, (b[1] - a[1]) / m];
+    if (P.some((p) => uz * (p[1] - a[1]) - uy * (p[0] - a[0]) < -1e-6)) continue;
+    const no = (cz - a[0]) * uz + (cy - a[1]) * uy; if (no > 0 && no < m) giros.push({ g: -Math.atan2(uy, uz), firme: no > 0.1 * m && no < 0.9 * m });
+  }
+  const firmes = giros.filter((o) => o.firme); return (firmes.length ? firmes : giros).reduce((m, { g }) => (Math.abs(g) < Math.abs(m) - 1e-9 ? g : m), Infinity);
+}
+
+/** A toalha enrolada, deitada de lado a lado num lado plano, com a ponta por baixo. */
 export function enrolar({ comprimentoDoRolo: comprimento, diametroDoRolo: diametro, voltas, triangulos }) {
   const vao = diametro * 0.03; const e = (diametro / 2 - vao * voltas) / (voltas + 1.5); const recua = e + vao; const R = diametro / 2 - e / 2;
   const n = Math.min(24 * voltas, Math.floor((triangulos - 4) / 8)); if (n < 8 * voltas) throw new ErroDaQueda(`o teto de ${triangulos} triângulos dá ${n} lados em ${voltas} voltas, e cada volta pede 8; aumente o teto ou use menos voltas`);
   const espiral = passo(0, voltas, n).map((v) => { const a = Math.PI * (2 * v - 0.5); const r = R - recua * v; return [r * Math.cos(a), r * Math.sin(a)]; });
-  const crua = fita([espiral, espiral], e, (j, [z, y]) => [(j ? 1 : -1) * comprimento / 2, y, z]);
+  const corte = espiral.flatMap((p, i, L) => { const q = normaisDaLinha(L)[i]; return [1, -1].map((l) => p.map((c, k) => c + l * q[k] * e / 2)); });
+  const giro = deitar(corte, espiral); const [co, se] = [Math.cos(giro), Math.sin(giro)]; const deitada = espiral.map(([z, y]) => [z * co - y * se, z * se + y * co]);
+  const crua = fita([deitada, deitada], e, (j, [z, y]) => [(j ? 1 : -1) * comprimento / 2, y, z]);
   /* a espiral encolhe para dentro e os lados são retos, por isso o corte cresce até a maior medida dele ser o diâmetro pedido */
   const faixa = (c) => { const V = crua.vertices.map((v) => v[c]); return [Math.min(...V), Math.max(...V)]; };
   const [[y0, y1], [z0, z1]] = [faixa(1), faixa(2)]; const cresce = diametro / Math.max(y1 - y0, z1 - z0);

@@ -5,49 +5,16 @@
         node medir.mjs --controle                          mede uma forma certa e duas erradas */
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { lerGlb } from '../../../../modulos/exportador-gltf/src/index.js';
+import { corpos, triangulosDoGlb } from '../../../../tools/modelar/vestir.mjs';
+
+export { corpos, triangulosDoGlb };
 
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const cruz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const mistura = (a, b, t) => a.map((v, k) => v + (b[k] - v) * t);
 
-export function triangulosDoGlb(bytes) {
-  const { json, bin } = lerGlb(bytes);
-  const ler = (i) => {
-    const a = json.accessors[i], v = json.bufferViews[a.bufferView], n = { SCALAR: 1, VEC3: 3 }[a.type];
-    const dv = new DataView(bin.buffer, bin.byteOffset + (v.byteOffset ?? 0) + (a.byteOffset ?? 0));
-    const t = { 5126: ['getFloat32', 4], 5125: ['getUint32', 4], 5123: ['getUint16', 2] }[a.componentType];
-    if (v.byteStride && v.byteStride !== t[1] * n) throw new Error('acessor intercalado não é lido por esta medida');
-    return Array.from({ length: a.count }, (_, r) => Array.from({ length: n }, (_, c) => dv[t[0]]((r * n + c) * t[1], true)));
-  };
-  const saida = [];
-  const no = (i, base) => {
-    const x = json.nodes[i];
-    if (x.matrix || x.rotation || x.scale) throw new Error(`o nó ${x.name} tem giro, escala ou matriz, que esta medida não lê`);
-    const t = (x.translation ?? [0, 0, 0]).map((c, k) => c + base[k]);
-    if (x.mesh !== undefined) for (const p of json.meshes[x.mesh].primitives) {
-      const V = ler(p.attributes.POSITION).map((q) => q.map((c, k) => c + t[k])), I = ler(p.indices).flat();
-      const m = json.materials[p.material];
-      for (let k = 0; k < I.length; k += 3) saida.push({ p: [V[I[k]], V[I[k + 1]], V[I[k + 2]]], parte: x.name, material: m.name, cor: m.pbrMetallicRoughness?.baseColorFactor ?? [1, 1, 1, 1] });
-    }
-    for (const f of x.children ?? []) no(f, t);
-  };
-  for (const r of json.scenes[0].nodes) no(r, [0, 0, 0]);
-  return saida;
-}
-
 const chave = (p) => p.map((c) => Math.round(c * 1e5)).join(',');
-
-/* os corpos: triângulos da mesma parte ligados por vértice de mesma posição (0,01 mm) */
-export function corpos(tris) {
-  const pai = new Map(), raiz = (a) => { while (pai.get(a) !== a) a = pai.get(a); return a; };
-  const id = (t, p) => { const k = `${t.parte}|${chave(p)}`; if (!pai.has(k)) pai.set(k, k); return k; };
-  for (const t of tris) { const [a, b, c] = t.p.map((p) => raiz(id(t, p))); pai.set(b, a); pai.set(raiz(c), raiz(a)); }
-  const grupos = new Map();
-  for (const t of tris) { const r = raiz(id(t, t.p[0])); if (!grupos.has(r)) grupos.set(r, []); grupos.get(r).push(t); }
-  return [...grupos.values()];
-}
 
 export function fechado(T) {
   const m = new Map();
