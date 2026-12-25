@@ -36,7 +36,7 @@ describe('a família carro-lowpoly no registro', () => {
   it('está em FAMILIAS, aprovada por perfis, e traz a operação carroLowpoly ao registro de operações', () => {
     expect(FAMILIAS).toContain(CARRO_LOWPOLY);
     expect(CONTRATO_LIDO.aprovacao).toBe('por-perfis');
-    expect(Object.keys(CONTRATO_LIDO.perfis)).toEqual(['alto', 'baixo', 'base', 'compacto', 'grande', 'hatch', 'perua', 'picape', 'picape-dupla', 'picape-estendida']);
+    expect(Object.keys(CONTRATO_LIDO.perfis)).toEqual(['alto', 'baixo', 'base', 'compacto', 'grande', 'hatch', 'perua', 'picape', 'picape-dupla', 'picape-estendida', 'suv', 'suv-curto', 'suv-longo']);
     for (const perfil of Object.values(CONTRATO_LIDO.perfis)) expect(perfil.motivo).toMatch(/\S/);
     expect(registro.registroOperacoes.resolver('carroLowpoly')).toBeTruthy();
   });
@@ -131,6 +131,16 @@ describe('a recusa de cada restrição diz o valor que serve', () => {
     'picape-dupla-porta-de-tras-estreita': { perfil: 'picape-dupla', inclinacaoDoParaBrisa: 16, balancoDianteiro: 0.12, comprimentoDoTeto: 0.19 },
     'picape-dupla-volume-solto-da-parede': { perfil: 'picape-dupla', comprimento: 5600, fimDaEstufa: 0.17 },
     'picape-parede-inclinada-ate-42-graus': { perfil: 'picape-estendida', baseDoParaBrisa: 0.294 },
+    'suv-porta-contra-arco-da-frente': { perfil: 'suv', fresta: 'vinco', diametroPneu: 0.5 },
+    'suv-traseira-ate-42-graus': { perfil: 'suv', altura: 1100 },
+    'suv-quatro-janela-da-frente-estreita': { perfil: 'suv', alturaDaCintura: 0.6, altura: 2077, inclinacaoDoParaBrisa: 52, baseDoParaBrisa: 0.203 },
+    'suv-quatro-porta-de-tras-estreita': { perfil: 'suv', comprimento: 2877, inclinacaoDoParaBrisa: 25, baseDoParaBrisa: 0.3 },
+    'suv-quatro-janela-fixa-estreita': { perfil: 'suv', comprimentoDoTeto: 0.13 },
+    'suv-quatro-longo-janela-da-frente-estreita': { perfil: 'suv-longo', altura: 1942, inclinacaoDoParaBrisa: 49, baseDoParaBrisa: 0.3, entreEixos: 0.5 },
+    'suv-quatro-longo-porta-de-tras-estreita': { perfil: 'suv-longo', molduraDaJanela: 120, baseDoParaBrisa: 0.33, entreEixos: 0.5 },
+    'suv-quatro-longo-janela-fixa-estreita': { perfil: 'suv-longo', comprimentoDoTeto: 0.13 },
+    'suv-duas-janela-da-frente-estreita': { perfil: 'suv-curto', inclinacaoDoParaBrisa: 65 },
+    'suv-duas-janela-fixa-estreita': { perfil: 'suv-curto', comprimentoDoTeto: 0.13 },
     'porta-da-frente-atras-do-arco': { fresta: 'vinco', baseDoParaBrisa: 0.09 },
     /* só num canto das faixas: o teto curto e o vidro traseiro deitado num carro curto e baixo */
     'teto-plano-de-ao-menos-150': { teto: 'plano', altura: 1100, alturaDaCintura: 0.72, balancoDianteiro: 0.26, baseDoParaBrisa: 0.09, comprimento: 2720, comprimentoDoTeto: 0.15, entreEixos: 0.5, fimDaEstufa: -0.225, inclinacaoDoParaBrisa: 65, picoDoTeto: 60 },

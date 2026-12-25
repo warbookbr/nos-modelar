@@ -1,7 +1,7 @@
 {
   "formato": "mecanifica.familia@1",
   "id": "carro-lowpoly",
-  "versao": "0.10.0",
+  "versao": "0.11.0",
   "nivel": "componente",
   "parametros": {
     "comprimento": {
@@ -161,7 +161,7 @@
       "unidade": "razao",
       "padrao": 0.297,
       "minimo": 0.13,
-      "maximo": 0.5,
+      "maximo": 0.58,
       "medio": 0.297
     },
     "faceCentralDoTeto": {
@@ -233,7 +233,8 @@
         "tres-volumes",
         "hatch",
         "perua",
-        "picape"
+        "picape",
+        "suv"
       ],
       "padrao": "tres-volumes"
     },
@@ -245,6 +246,15 @@
         "dupla"
       ],
       "padrao": "simples"
+    },
+    "portas": {
+      "tipo": "escolha",
+      "opcoes": [
+        "quatro",
+        "quatro-longo",
+        "duas"
+      ],
+      "padrao": "quatro"
     },
     "ombro": {
       "tipo": "escolha",
@@ -1019,6 +1029,193 @@
         "comprimentoDoTeto",
         "fimDaEstufa"
       ]
+    },
+    {
+      "id": "suv-porta-contra-arco-da-frente",
+      "quando": {
+        "perfilDaTraseira": [
+          "suv"
+        ],
+        "fresta": [
+          "vinco",
+          "linha"
+        ]
+      },
+      "expressao": "comprimento * entreEixos * baseDoParaBrisa - 0.041667 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) + 75 - diametroPneu * altura / 2 * (1 + folgaDoArco) >= 20",
+      "motivo": "no SUV, a linha da porta, 75 mm atrás do para-brisa, fica a menos de 20 mm do arco da roda da frente; leve a base do para-brisa para trás, diminua o pneu ou a folga do arco, ou alongue o carro",
+      "ajustar": [
+        "baseDoParaBrisa",
+        "diametroPneu",
+        "folgaDoArco",
+        "comprimento"
+      ]
+    },
+    {
+      "id": "suv-traseira-ate-42-graus",
+      "quando": {
+        "perfilDaTraseira": [
+          "suv"
+        ]
+      },
+      "expressao": "min((comprimento * entreEixos * (1 - baseDoParaBrisa) + 0.924706 * (1 - entreEixos - balancoDianteiro) * comprimento - 0.958333 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) - comprimentoDoTeto * comprimento), 0.900404 * ((altura - picoDoTeto - alturaDaCintura * altura) + 0.007299 * (alturaDaCintura * altura - alturaDaSoleira * diametroPneu * altura / 2)) - (comprimento * entreEixos * (1 - baseDoParaBrisa) + 0.924706 * (1 - entreEixos - balancoDianteiro) * comprimento - 0.958333 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) - comprimentoDoTeto * comprimento)) >= 0",
+      "motivo": "no SUV, o vidro traseiro, que desce do fim do teto à face de trás, cai para a frente ou se deita mais de 42 graus; mude o comprimento do teto, a inclinação ou a base do para-brisa",
+      "ajustar": [
+        "comprimentoDoTeto",
+        "inclinacaoDoParaBrisa",
+        "baseDoParaBrisa"
+      ]
+    },
+    {
+      "id": "suv-quatro-janela-da-frente-estreita",
+      "quando": {
+        "perfilDaTraseira": [
+          "suv"
+        ],
+        "portas": [
+          "quatro"
+        ]
+      },
+      "expressao": "0.489309 * comprimento * entreEixos * (1 - baseDoParaBrisa) - (0.86454 * (altura - picoDoTeto - alturaDaCintura * altura) - molduraDaJanela) * tan(inclinacaoDoParaBrisa) - 130 - 2 * molduraDaJanela >= 0",
+      "motivo": "no SUV de portas `quatro`, a janela da frente tem no alto menos de uma moldura de largura; ponha o para-brisa mais em pé, leve a base dele para a frente, estreite a moldura ou alongue o carro",
+      "ajustar": [
+        "inclinacaoDoParaBrisa",
+        "baseDoParaBrisa",
+        "molduraDaJanela",
+        "comprimento"
+      ]
+    },
+    {
+      "id": "suv-quatro-porta-de-tras-estreita",
+      "quando": {
+        "perfilDaTraseira": [
+          "suv"
+        ],
+        "portas": [
+          "quatro"
+        ]
+      },
+      "expressao": "min(0.368586 * comprimento * entreEixos * (1 - baseDoParaBrisa), 0.510691 * comprimento * entreEixos * (1 - baseDoParaBrisa) - 1.15 * diametroPneu * altura / 2 * (1 + folgaDoArco)) >= 3 * molduraDaJanela",
+      "motivo": "no SUV de portas `quatro`, a porta de trás tem menos de três molduras de largura no alto ou embaixo, onde ela contorna o arco; leve a base do para-brisa para a frente, estreite a moldura, alongue o carro ou diminua o pneu",
+      "ajustar": [
+        "baseDoParaBrisa",
+        "molduraDaJanela",
+        "comprimento",
+        "diametroPneu"
+      ]
+    },
+    {
+      "id": "suv-quatro-janela-fixa-estreita",
+      "quando": {
+        "perfilDaTraseira": [
+          "suv"
+        ],
+        "portas": [
+          "quatro"
+        ]
+      },
+      "expressao": "min(0.742357 * (0.142105 * comprimento * entreEixos * (1 - baseDoParaBrisa) + 0.924706 * (1 - entreEixos - balancoDianteiro) * comprimento - (comprimento * entreEixos * (1 - baseDoParaBrisa) + 0.924706 * (1 - entreEixos - balancoDianteiro) * comprimento - 0.958333 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) - comprimentoDoTeto * comprimento) * (0.906207 * (altura - picoDoTeto - alturaDaCintura * altura) - molduraDaJanela + 0.007299 * (alturaDaCintura * altura - alturaDaSoleira * diametroPneu * altura / 2)) / ((altura - picoDoTeto - alturaDaCintura * altura) + 0.007299 * (alturaDaCintura * altura - alturaDaSoleira * diametroPneu * altura / 2))) - 2 * molduraDaJanela, 0.257643 * (0.142105 * comprimento * entreEixos * (1 - baseDoParaBrisa) + 0.924706 * (1 - entreEixos - balancoDianteiro) * comprimento - (comprimento * entreEixos * (1 - baseDoParaBrisa) + 0.924706 * (1 - entreEixos - balancoDianteiro) * comprimento - 0.958333 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) - comprimentoDoTeto * comprimento) * (0.906207 * (altura - picoDoTeto - alturaDaCintura * altura) - molduraDaJanela + 0.007299 * (alturaDaCintura * altura - alturaDaSoleira * diametroPneu * altura / 2)) / ((altura - picoDoTeto - alturaDaCintura * altura) + 0.007299 * (alturaDaCintura * altura - alturaDaSoleira * diametroPneu * altura / 2))) - molduraDaJanela) >= 0",
+      "motivo": "no SUV de portas `quatro`, a janela fixa, ou a coluna atrás dela, tem no alto menos de uma moldura de largura; alongue o teto ou a traseira, ou estreite a moldura",
+      "ajustar": [
+        "comprimentoDoTeto",
+        "molduraDaJanela",
+        "balancoDianteiro",
+        "comprimento"
+      ]
+    },
+    {
+      "id": "suv-quatro-longo-janela-da-frente-estreita",
+      "quando": {
+        "perfilDaTraseira": [
+          "suv"
+        ],
+        "portas": [
+          "quatro-longo"
+        ]
+      },
+      "expressao": "0.477684 * comprimento * entreEixos * (1 - baseDoParaBrisa) - (0.86454 * (altura - picoDoTeto - alturaDaCintura * altura) - molduraDaJanela) * tan(inclinacaoDoParaBrisa) - 130 - 2 * molduraDaJanela >= 0",
+      "motivo": "no SUV de portas `quatro-longo`, a janela da frente tem no alto menos de uma moldura de largura; ponha o para-brisa mais em pé, leve a base dele para a frente, estreite a moldura ou alongue o carro",
+      "ajustar": [
+        "inclinacaoDoParaBrisa",
+        "baseDoParaBrisa",
+        "molduraDaJanela",
+        "comprimento"
+      ]
+    },
+    {
+      "id": "suv-quatro-longo-porta-de-tras-estreita",
+      "quando": {
+        "perfilDaTraseira": [
+          "suv"
+        ],
+        "portas": [
+          "quatro-longo"
+        ]
+      },
+      "expressao": "min(0.352356 * comprimento * entreEixos * (1 - baseDoParaBrisa), 0.522316 * comprimento * entreEixos * (1 - baseDoParaBrisa) - 1.15 * diametroPneu * altura / 2 * (1 + folgaDoArco)) >= 3 * molduraDaJanela",
+      "motivo": "no SUV de portas `quatro-longo`, a porta de trás tem menos de três molduras de largura no alto ou embaixo, onde ela contorna o arco; leve a base do para-brisa para a frente, estreite a moldura, alongue o carro ou diminua o pneu",
+      "ajustar": [
+        "baseDoParaBrisa",
+        "molduraDaJanela",
+        "comprimento",
+        "diametroPneu"
+      ]
+    },
+    {
+      "id": "suv-quatro-longo-janela-fixa-estreita",
+      "quando": {
+        "perfilDaTraseira": [
+          "suv"
+        ],
+        "portas": [
+          "quatro-longo"
+        ]
+      },
+      "expressao": "min(0.883671 * (0.16996 * comprimento * entreEixos * (1 - baseDoParaBrisa) + 0.924706 * (1 - entreEixos - balancoDianteiro) * comprimento - (comprimento * entreEixos * (1 - baseDoParaBrisa) + 0.924706 * (1 - entreEixos - balancoDianteiro) * comprimento - 0.958333 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) - comprimentoDoTeto * comprimento) * (0.906207 * (altura - picoDoTeto - alturaDaCintura * altura) - molduraDaJanela + 0.007299 * (alturaDaCintura * altura - alturaDaSoleira * diametroPneu * altura / 2)) / ((altura - picoDoTeto - alturaDaCintura * altura) + 0.007299 * (alturaDaCintura * altura - alturaDaSoleira * diametroPneu * altura / 2))) - 2 * molduraDaJanela, 0.116329 * (0.16996 * comprimento * entreEixos * (1 - baseDoParaBrisa) + 0.924706 * (1 - entreEixos - balancoDianteiro) * comprimento - (comprimento * entreEixos * (1 - baseDoParaBrisa) + 0.924706 * (1 - entreEixos - balancoDianteiro) * comprimento - 0.958333 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) - comprimentoDoTeto * comprimento) * (0.906207 * (altura - picoDoTeto - alturaDaCintura * altura) - molduraDaJanela + 0.007299 * (alturaDaCintura * altura - alturaDaSoleira * diametroPneu * altura / 2)) / ((altura - picoDoTeto - alturaDaCintura * altura) + 0.007299 * (alturaDaCintura * altura - alturaDaSoleira * diametroPneu * altura / 2))) - molduraDaJanela) >= 0",
+      "motivo": "no SUV de portas `quatro-longo`, a janela fixa, ou a coluna atrás dela, tem no alto menos de uma moldura de largura; alongue o teto ou a traseira, ou estreite a moldura",
+      "ajustar": [
+        "comprimentoDoTeto",
+        "molduraDaJanela",
+        "balancoDianteiro",
+        "comprimento"
+      ]
+    },
+    {
+      "id": "suv-duas-janela-da-frente-estreita",
+      "quando": {
+        "perfilDaTraseira": [
+          "suv"
+        ],
+        "portas": [
+          "duas"
+        ]
+      },
+      "expressao": "0.58923 * comprimento * entreEixos * (1 - baseDoParaBrisa) - (0.86454 * (altura - picoDoTeto - alturaDaCintura * altura) - molduraDaJanela) * tan(inclinacaoDoParaBrisa) - 130 - 2 * molduraDaJanela >= 0",
+      "motivo": "no SUV de portas `duas`, a janela da frente tem no alto menos de uma moldura de largura; ponha o para-brisa mais em pé, leve a base dele para a frente, estreite a moldura ou alongue o carro",
+      "ajustar": [
+        "inclinacaoDoParaBrisa",
+        "baseDoParaBrisa",
+        "molduraDaJanela",
+        "comprimento"
+      ]
+    },
+    {
+      "id": "suv-duas-janela-fixa-estreita",
+      "quando": {
+        "perfilDaTraseira": [
+          "suv"
+        ],
+        "portas": [
+          "duas"
+        ]
+      },
+      "expressao": "min(0.902006 * (0.41077 * comprimento * entreEixos * (1 - baseDoParaBrisa) + 0.924706 * (1 - entreEixos - balancoDianteiro) * comprimento - (comprimento * entreEixos * (1 - baseDoParaBrisa) + 0.924706 * (1 - entreEixos - balancoDianteiro) * comprimento - 0.958333 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) - comprimentoDoTeto * comprimento) * (0.906207 * (altura - picoDoTeto - alturaDaCintura * altura) - molduraDaJanela + 0.007299 * (alturaDaCintura * altura - alturaDaSoleira * diametroPneu * altura / 2)) / ((altura - picoDoTeto - alturaDaCintura * altura) + 0.007299 * (alturaDaCintura * altura - alturaDaSoleira * diametroPneu * altura / 2))) - 2 * molduraDaJanela, 0.097994 * (0.41077 * comprimento * entreEixos * (1 - baseDoParaBrisa) + 0.924706 * (1 - entreEixos - balancoDianteiro) * comprimento - (comprimento * entreEixos * (1 - baseDoParaBrisa) + 0.924706 * (1 - entreEixos - balancoDianteiro) * comprimento - 0.958333 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) - comprimentoDoTeto * comprimento) * (0.906207 * (altura - picoDoTeto - alturaDaCintura * altura) - molduraDaJanela + 0.007299 * (alturaDaCintura * altura - alturaDaSoleira * diametroPneu * altura / 2)) / ((altura - picoDoTeto - alturaDaCintura * altura) + 0.007299 * (alturaDaCintura * altura - alturaDaSoleira * diametroPneu * altura / 2))) - molduraDaJanela) >= 0",
+      "motivo": "no SUV de portas `duas`, a janela fixa, ou a coluna atrás dela, tem no alto menos de uma moldura de largura; alongue o teto ou a traseira, ou estreite a moldura",
+      "ajustar": [
+        "comprimentoDoTeto",
+        "molduraDaJanela",
+        "balancoDianteiro",
+        "comprimento"
+      ]
     }
   ],
   "portas": [],
@@ -1029,7 +1226,7 @@
   ],
   "perguntas": {
     "carroceria": [
-      "A silhueta de lado lê como a forma pedida (sedã, hatch, perua ou picape), com a estufa mais estreita que a lataria, e na picape com a caçamba aberta, com piso, laterais e tampa?",
+      "A silhueta de lado lê como a forma pedida (sedã, hatch, perua, picape ou SUV), com a estufa mais estreita que a lataria, e na picape com a caçamba aberta, com piso, laterais e tampa?",
       "A coluna da frente acompanha a linha da porta, e o vidro ou a parede de trás tem a inclinação que a forma pede, ou alguma coluna parece torta ou sem função?",
       "Os arcos das rodas ficam redondos o bastante com 12 lados?"
     ],
@@ -1039,7 +1236,7 @@
   },
   "perfis": {
     "base": {
-      "descricao": "o carro de base da prancha aprovada, um três volumes compacto de 4,12 m",
+      "descricao": "o carro de base, um três volumes de 4,12 m",
       "motivo": "é a predefinição da família e o carro que a prancha desenha; dele saem as variações do armário",
       "parametros": {
         "ombroDoArco": "nenhum"
@@ -1096,7 +1293,7 @@
       }
     },
     "hatch": {
-      "descricao": "um hatch de 3,75 m, com a traseira em pé",
+      "descricao": "um hatch de 3,75 m",
       "motivo": "o carro de dois volumes que a pessoa escolheu por esboço, com o teto comprido e o vidro de trás até perto da face de trás",
       "parametros": {
         "perfilDaTraseira": "hatch",
@@ -1114,7 +1311,7 @@
       }
     },
     "perua": {
-      "descricao": "uma perua de 4,77 m, com duas portas e o teto até perto da ponta",
+      "descricao": "uma perua de 4,77 m, duas portas",
       "motivo": "o carro de dois volumes longo que a pessoa desenhou por cima do esboço, com a coluna de trás que alarga de cima para baixo",
       "parametros": {
         "perfilDaTraseira": "perua",
@@ -1132,7 +1329,7 @@
       }
     },
     "picape": {
-      "descricao": "uma picape de 4,90 m, cabine simples, duas portas",
+      "descricao": "uma picape de 4,90 m, cabine simples",
       "motivo": "o carro de carga que a pessoa aprovou por desenho, com a cabine curta de parede em pé e a caçamba aberta de mais de 1,8 m",
       "parametros": {
         "perfilDaTraseira": "picape",
@@ -1154,7 +1351,7 @@
       }
     },
     "picape-estendida": {
-      "descricao": "uma picape de 4,90 m, cabine estendida, duas portas e janela fixa atrás",
+      "descricao": "a de cabine estendida, duas portas",
       "motivo": "o carro de carga que leva mais que a cabine simples atrás dos bancos, com a parede de trás inclinada, do desenho aprovado",
       "parametros": {
         "perfilDaTraseira": "picape",
@@ -1178,7 +1375,7 @@
       }
     },
     "picape-dupla": {
-      "descricao": "uma picape de 4,90 m, cabine dupla, quatro portas",
+      "descricao": "a de cabine dupla, quatro portas",
       "motivo": "o carro de carga e de passageiros, com a porta de trás que contorna o arco e a roda embaixo da parede da caçamba, do desenho aprovado",
       "parametros": {
         "perfilDaTraseira": "picape",
@@ -1199,6 +1396,77 @@
         "afunilamentoDaEstufa": 200,
         "folgaDoArco": 0.15,
         "alturaDaSoleira": 0.7
+      }
+    },
+    "suv": {
+      "descricao": "um SUV de 4,56 m, quatro portas e janela fixa",
+      "motivo": "o utilitário alto que a pessoa aprovou por desenho, com a traseira inclinada até a face de trás",
+      "parametros": {
+        "perfilDaTraseira": "suv",
+        "comprimento": 4560,
+        "largura": 1820,
+        "altura": 1700,
+        "entreEixos": 0.5877,
+        "balancoDianteiro": 0.2032,
+        "diametroPneu": 0.4353,
+        "alturaDaSoleira": 0.892,
+        "alturaDaCintura": 0.6353,
+        "folgaDoArco": 0.168,
+        "alturaDoNariz": 0.903,
+        "alturaDaCauda": 0.95,
+        "baseDoParaBrisa": 0.1598,
+        "inclinacaoDoParaBrisa": 42.8,
+        "comprimentoDoTeto": 0.4905,
+        "afunilamentoDaEstufa": 165,
+        "molduraDaJanela": 50
+      }
+    },
+    "suv-longo": {
+      "descricao": "um SUV de 4,92 m, janela fixa larga",
+      "motivo": "o utilitário de três fileiras do desenho aprovado, com a traseira quase em pé",
+      "parametros": {
+        "perfilDaTraseira": "suv",
+        "portas": "quatro-longo",
+        "comprimento": 4920,
+        "largura": 1880,
+        "altura": 1780,
+        "entreEixos": 0.5793,
+        "balancoDianteiro": 0.1923,
+        "diametroPneu": 0.427,
+        "alturaDaSoleira": 0.868,
+        "alturaDaCintura": 0.618,
+        "folgaDoArco": 0.163,
+        "alturaDoNariz": 0.909,
+        "alturaDaCauda": 0.95,
+        "baseDoParaBrisa": 0.1536,
+        "inclinacaoDoParaBrisa": 38.7,
+        "comprimentoDoTeto": 0.5693,
+        "afunilamentoDaEstufa": 165,
+        "molduraDaJanela": 50
+      }
+    },
+    "suv-curto": {
+      "descricao": "um jipe de 3,99 m, duas portas",
+      "motivo": "o utilitário curto do desenho aprovado, com o para-brisa e a traseira em pé",
+      "parametros": {
+        "perfilDaTraseira": "suv",
+        "portas": "duas",
+        "comprimento": 3990,
+        "largura": 1760,
+        "altura": 1780,
+        "entreEixos": 0.589,
+        "balancoDianteiro": 0.2046,
+        "diametroPneu": 0.427,
+        "alturaDaSoleira": 0.868,
+        "alturaDaCintura": 0.618,
+        "folgaDoArco": 0.163,
+        "alturaDoNariz": 0.918,
+        "alturaDaCauda": 0.95,
+        "baseDoParaBrisa": 0.2127,
+        "inclinacaoDoParaBrisa": 24.0,
+        "comprimentoDoTeto": 0.5608,
+        "afunilamentoDaEstufa": 165,
+        "molduraDaJanela": 50
       }
     }
   },

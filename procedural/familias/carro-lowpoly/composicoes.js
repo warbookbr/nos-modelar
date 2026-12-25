@@ -16,14 +16,14 @@
 import { FORMATO_COMPOSICAO_PROCEDURAL } from '../../nucleo/entrada.js';
 import contrato from './familia.json' with { type: 'json' };
 import { NOME_DA_OPERACAO } from './extensao.js';
-import { VIDROS } from './vidros.js';
+import { TODOS_OS_VIDROS, VIDROS } from './vidros.js';
 
 export const ID_DO_CARRO = 'carro-lowpoly.carro';
 export const RODAS = Object.freeze(['dianteiraEsq', 'dianteiraDir', 'traseiraEsq', 'traseiraDir']);
 export const sementeDaRoda = (roda) => `semente${roda[0].toUpperCase()}${roda.slice(1)}`;
 export const sementeDoVidro = (vidro) => `sementeVidro${vidro[0].toUpperCase()}${vidro.slice(1)}`;
 /** A direção do raio que acha cada vidro: de fora para dentro. */
-export const DIRECAO_DO_VIDRO = Object.freeze(Object.fromEntries(VIDROS.map((v) => [v, v.endsWith('Esq') ? [-1, 0, 0] : v.endsWith('Dir') ? [1, 0, 0] : [0, -1, 0]])));
+export const DIRECAO_DO_VIDRO = Object.freeze(Object.fromEntries(TODOS_OS_VIDROS.map((v) => [v, v.endsWith('Esq') ? [-1, 0, 0] : v.endsWith('Dir') ? [1, 0, 0] : [0, -1, 0]])));
 const hifens = (nome) => nome.replace(/[A-Z]/g, (l) => `-${l.toLowerCase()}`);
 const p = (nome) => ({ parametro: nome });
 const tipoNaComposicao = ({ tipo }) => (tipo === 'escolha' ? 'texto' : tipo);
@@ -60,15 +60,18 @@ export const DETALHES_A_PARTE = Object.freeze([
 /** As carrocerias que mudam os pedaços da composição, cada uma com o sufixo do id, os vidros e os pedaços das frestas, com a direção do raio
     de cada um: a de seis vidros, com as frestas das portas; a picape de cabine simples, sem as janelas de trás e com as linhas da caçamba;
     e a picape com janela atrás da porta, a estendida e a dupla. Na picape, o raio do vidro traseiro vem de trás, por cima da caçamba
-    (`vidroPorTras`): a parede da cabine é em pé ou quase, e de cima ele não o acha. */
+    (`vidroPorTras`): a parede da cabine é em pé ou quase, e de cima ele não o acha. O SUV tem a janela fixa atrás da última porta, e o
+    raio do vidro traseiro vem de trás pelo mesmo motivo. */
 const DA_PICAPE = Object.freeze({ vidroPorTras: true, frestas: Object.freeze({ ...DIRECAO_DA_FRESTA, DaCabineEsq: [-1, 0, 0], DaCabineDir: [1, 0, 0], DaTampaEsq: [0, 0, 1], DaTampaDir: [0, 0, 1] }) });
 export const CARROCERIAS = Object.freeze([
   Object.freeze({ id: '', vidros: VIDROS, frestas: DIRECAO_DA_FRESTA }),
   Object.freeze({ ...DA_PICAPE, id: '-picape-simples', vidros: Object.freeze(VIDROS.filter((v) => !v.startsWith('janelaTraseira'))) }),
   Object.freeze({ ...DA_PICAPE, id: '-picape-longa', vidros: VIDROS }),
+  Object.freeze({ id: '-suv', vidroPorTras: true, vidros: TODOS_OS_VIDROS, frestas: DIRECAO_DA_FRESTA }),
+  Object.freeze({ id: '-suv-duas', vidroPorTras: true, vidros: Object.freeze(TODOS_OS_VIDROS.filter((v) => !v.startsWith('janelaTraseira'))), frestas: DIRECAO_DA_FRESTA }),
 ]);
 /** A carroceria do esqueleto. */
-export const carroceriaDoEsqueleto = (E) => CARROCERIAS[!E.cacamba ? 0 : E.janelas.traseira ? 2 : 1];
+export const carroceriaDoEsqueleto = (E) => CARROCERIAS[E.janelas.fixa ? (E.janelas.traseira ? 3 : 4) : !E.cacamba ? 0 : E.janelas.traseira ? 2 : 1];
 export const DIRECAO_DO_VIDRO_EM_PE = Object.freeze([0, 0, 1]);
 
 /** O id da composição de cada combinação dos detalhes à parte: os para-choques (o `paraChoque` no `peca`), as frestas (a `fresta` na

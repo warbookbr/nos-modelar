@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 877,
+  "verificacoes": 878,
   "gates": 46,
-  "testes": 831,
-  "completas": 100,
+  "testes": 832,
+  "completas": 101,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -887,6 +887,26 @@
     "teto": "40",
     "origem": "os dois achados de extremo da camada de vidros do plano 2 do carro low poly, 2026-12-19",
     "prova": "procedural/familias/carro-lowpoly/sondas.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/suv.test",
+   "caminho": "procedural/familias/carro-lowpoly/suv.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "coluna da frente grossa ou torta, degrau entre o pé do vidro traseiro e a face de trás, linha da porta fora do centro da coluna",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/contornos.js",
+     "procedural/familias/carro-lowpoly/vidros.js",
+     "procedural/familias/carro-lowpoly/composicoes.js",
+     "procedural/familias/carro-lowpoly/familia.json"
+    ],
+    "camada": "lento",
+    "teto": "60",
+    "origem": "a pessoa corrigiu a coluna da frente, a sobra da traseira e a coluna entre as janelas nos desenhos do SUV, 2026-12-25",
+    "prova": "procedural/familias/carro-lowpoly/suv.test.mjs"
    }
   },
   {
