@@ -1,12 +1,12 @@
 # Famílias de objetos do jogo: estofado, cama, mesa, balcão e porta
 
-**Estado:** rascunho
+**Estado:** ativo
 
 **Núcleo:** não
 
-**Território:** a declarar ao ativar: `procedural/familias/estofado/`, `procedural/familias/cama/`, `procedural/familias/mesa/`, `procedural/familias/balcao/`, `procedural/familias/porta-e-vao/`, `procedural/criterios/` (só os arquivos dessas cinco), `tools/fixtures/familias-do-jogo/`, `docs/modelar/ferramentas-por-objeto.json`, `docs/modelar/pesquisas/FERRAMENTAS-POR-OBJETO.md` e `docs/modelar/banco-de-provas/familias-do-jogo/`, com a data da ativação.
+**Território:** `procedural/familias/estofado/`, `procedural/familias/cama/`, `procedural/familias/mesa/`, `procedural/familias/balcao/`, `procedural/familias/porta-e-vao/`, `procedural/criterios/estofado.json`, `procedural/criterios/cama.json`, `procedural/criterios/mesa.json`, `procedural/criterios/balcao.json`, `procedural/criterios/porta-e-vao.json`, `tools/fixtures/familias-do-jogo/`, `docs/modelar/ferramentas-por-objeto.json`, `docs/modelar/pesquisas/FERRAMENTAS-POR-OBJETO.md` e `docs/modelar/banco-de-provas/familias-do-jogo-2026-12-25/`.
 
-**Responsável:** a IA da sessão conduz e mede; a pessoa aprova o plano, a forma de cada família e a troca de qualquer peça do jogo.
+**Responsável:** a IA da sessão conduz e mede; a pessoa aprova o plano, a forma de cada família e a troca de qualquer peça do jogo. Aprovado e ativado pela pessoa em 2026-12-25: "Aprovo o plano" (por: Tiago, 2026-12-25).
 
 **Repositório e base:** este repositório, a partir do commit 3492aeee7. O consumidor é o jogo em Unity (`Jogo02`), lido no commit bea7db8 dele, de 2026-12-24.
 
@@ -14,21 +14,21 @@
 
 O jogo tem 301 arquivos `.glb`, e nenhuma das 258 peças feitas pelos dois geradores dele chama uma família daqui (varredura de 2026-12-25). Cada sofá, mesa ou porta é uma receita própria, com as medidas escritas à mão. Mudar a largura de um balcão ou fazer um sofá de três lugares pede editar ou copiar a receita.
 
-A almofada e o gomo de estofado são a única forma que falta aqui. As receitas do jogo os fazem com duas funções locais, `fofo` (17 receitas) e `gomo` (16), e nenhuma ferramenta do Modelar as substitui. O plano do [tecido](../../decisoes/PLANOS-ENCERRADOS.md) deixou almofada e estofado de fora, para plano próprio. As outras formas das cinco famílias já têm operação equivalente: caixa, tubo, torno e extrusão.
+A almofada e o gomo de estofado são a única forma que falta aqui. As receitas do jogo os fazem com duas funções locais, `fofo` (17 receitas) e `gomo` (16), e nenhuma ferramenta do Modelar as substitui. O plano do [tecido](../decisoes/PLANOS-ENCERRADOS.md) deixou almofada e estofado de fora, para plano próprio. As outras formas das cinco famílias já têm operação equivalente: caixa, tubo, torno e extrusão.
 
 ## Resultado
 
-Cinco famílias aprovadas refazem, por parâmetro e com a forma aceita pela pessoa, ao menos 35 das 46 peças da tabela, e fazem variantes que o jogo não tem sem receita nova.
+Cinco famílias aprovadas refazem, por parâmetro e com a forma aceita pela pessoa, ao menos 35 das 44 peças da tabela, e fazem variantes que o jogo não tem sem receita nova.
 
 ## As cinco famílias
 
-A lista vem dos nomes e das medidas dos `.glb`. A fatia 1 abre cada peça e confirma quais entram; a que não couber sai da tabela com o motivo.
+A fatia 1 abriu e desenhou cada peça e confirmou estas 44. Saíram `jp-mesa-de-aco` e `jp-mesa-vitrine`, com o motivo na [linha de base](../banco-de-provas/familias-do-jogo-2026-12-25/README.md).
 
 | Família | Peças do jogo que ela deve refazer | O que varia |
 | --- | --- | --- |
 | `estofado` | 8: `jp-sofa`, `jp-sofa-dois`, `jp-sofa-couro`, `jp-sofa-reto`, `jp-poltrona-moderna`, `jp-espera-moderna`, `jp-banco-espera`, `jp-almofada` | lugares, largura, altura, braço, encosto solto ou inteiro, pé ou trave, almofadas soltas |
 | `cama` | 5: `jp-cama-casal`, `jp-cama-solteiro`, `jp-cama-casal-moderna`, `jp-cama-moderna`, `jp-cama-de-cela` | largura, cabeceira (madeira, estofada, nenhuma), pés, alturas do estrado e do colchão, travesseiros, coberta |
-| `mesa` | 13: `jp-mesa-jantar`, `jp-mesa-jantar-moderna`, `jp-mesa-centro-moderna`, `jp-mesa-reuniao`, `jp-mesa-quadrada`, `mesa-quadrada-escura`, `jp-mesa-alta`, `jp-mesa-baixa`, `jp-mesa-de-aco`, `jp-mesa-vitrine`, `jp-mesa-trabalho`, `jp-escrivaninha`, `jp-escrivaninha-moderna` | tampo retangular ou redondo, pés ou coluna, saia, prateleira, gaveteiro |
+| `mesa` | 11: `jp-mesa-jantar`, `jp-mesa-jantar-moderna`, `jp-mesa-centro-moderna`, `jp-mesa-reuniao`, `jp-mesa-quadrada`, `mesa-quadrada-escura`, `jp-mesa-alta`, `jp-mesa-baixa`, `jp-mesa-trabalho`, `jp-escrivaninha`, `jp-escrivaninha-moderna` | tampo retangular ou redondo, pés ou coluna, saia, prateleira, gaveteiro |
 | `balcao` | 8: `jp-balcao-modulo`, `jp-balcao-cafe`, `jp-balcao-maid`, `jp-balcao-claro`, `jp-balcao-maquina`, `jp-balcao-vidro`, `jp-balcao-recepcao`, `jp-recepcao-moderna` | largura, altura, rodapé, frente (lisa, ripas, painel, vidro), tampo, degrau do atendimento |
 | `porta-e-vao` | 12: as folhas `jp-porta-moderna-folha`, `jp-porta-interna-folha`, `jp-porta-rua-folha`, `jp-porta-sacada-folha`, `jp-porta-vidro-folha` e `jp-porta-maca-folha`, e os marcos `jp-porta-interna-marco`, `jp-porta-rua-marco`, `jp-porta-sacada-marco`, `jp-porta-vidro-marco`, `jp-porta-maca-marco` e `jp-marco-largo` | vão, espessura da parede, quadro, vidro, ripas, visor, folha de abrir ou de correr |
 
@@ -64,7 +64,7 @@ O núcleo não ganha nada que fale de móvel. A mesma entrada dá os mesmos byte
 
 ## Gate de saída
 
-1. ao menos 35 das 46 peças refeitas por perfil, com cada medida externa a até 5 mm da peça do jogo;
+1. ao menos 35 das 44 peças refeitas por perfil, com cada medida externa a até 5 mm da peça do jogo;
 2. cada peça refeita com no máximo 110% dos triângulos das partes equivalentes da peça do jogo;
 3. nenhum par de faces da mesma parte se atravessando e 0 almofada ou travesseiro sem apoio;
 4. em cada família, ao menos 2 variantes que o jogo não tem, feitas só com parâmetros, aprovadas junto;
@@ -74,7 +74,7 @@ O núcleo não ganha nada que fale de móvel. A mesma entrada dá os mesmos byte
 
 ## Fatias
 
-1. Linha de base: abrir as 46 peças, confirmar a lista, medir tamanho, triângulos e partes, e mostrar à pessoa o que cada família vai cobrir.
+1. Linha de base: abrir as 46 peças da primeira lista, confirmar a lista, medir tamanho, triângulos e partes, e mostrar à pessoa o que cada família vai cobrir.
 2. `estofado`: a almofada e o gomo, depois os sofás, a poltrona e os bancos de espera.
 3. `cama`: a estrutura, com o colchão e o travesseiro da fatia 2 e a coberta da família `tecido`.
 4. `mesa`.
@@ -87,6 +87,10 @@ Cada família termina com a imagem para a pessoa aprovar e o teste na Unity ante
 ## Riscos e parada
 
 Parar e voltar à pessoa se a almofada feita aqui não ficar ao menos igual à do jogo dentro do mesmo número de triângulos, porque `estofado` e `cama` dependem dela. Se uma família precisar de mais de 25 parâmetros para cobrir as peças da tabela, ela é grande demais: dividir ou deixar peças de fora, com a decisão da pessoa. Se a fatia 1 confirmar menos de 35 peças, a meta se refaz com ela antes de qualquer família começar.
+
+## Andamento
+
+Ativado em 2026-12-25. Fatia 1 concluída no mesmo dia: 44 das 46 peças confirmadas, com tamanho, triângulos e partes na linha de base. A seguinte é a fatia 2, `estofado`.
 
 ## Fechamento
 
