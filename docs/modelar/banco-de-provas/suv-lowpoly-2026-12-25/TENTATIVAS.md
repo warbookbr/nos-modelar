@@ -1,6 +1,6 @@
 # Tentativas: o SUV low poly
 
-Plano: [o gerador de carro low poly faz SUV](../../planos/2026-12-25-suv-no-gerador-de-carro.md).
+Plano: [o gerador de carro low poly faz SUV](../../decisoes/PLANOS-ENCERRADOS.md).
 
 ## Os desenhos de lado
 
