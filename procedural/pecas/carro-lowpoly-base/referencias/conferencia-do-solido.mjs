@@ -169,6 +169,7 @@ export function linhasDeDentro(carroceria) {
 }
 
 /* a camada de vidro de cada vidro da família nas folhas, com a vista do ajudante e se a sombra precisa ser trocada */
+/* a janela fixa do SUV não está em folha nenhuma */
 const VIDROS_NAS_FOLHAS = Object.freeze({
   janelaDianteiraEsq: [['lateral', 'janelaDianteira']],
   janelaDianteiraDir: [['lateral', 'janelaDianteira']],
@@ -463,7 +464,7 @@ export function conferenciaDosVidros(s) {
     return Object.fromEntries(Object.entries(s.vidros).map(([nome, v]) => {
       const vistaDoTrecho = nome.startsWith('janela') ? 'frente' : 'lado';
       const naEstufa = v.faces.filter((f) => f.nomes.some((n) => n.startsWith(`${vistaDoTrecho}.`) && n.endsWith(FACE_NA_ESTUFA[s.tecnicaDoVidro])));
-      const contraAsFolhas = VIDROS_NAS_FOLHAS[nome].map(([folha, camada]) => {
+      const contraAsFolhas = (VIDROS_NAS_FOLHAS[nome] ?? []).map(([folha, camada]) => {
         const { espec, vista, trocar } = FOLHAS_DOS_VIDROS[folha];
         const sombra = v.projecoes[vista].map((anel) => (trocar ? troca(anel) : anel));
         const linha = linhaDaCamada(espec.camadas.find((c) => c.nome === camada));
@@ -476,7 +477,7 @@ export function conferenciaDosVidros(s) {
       const volumeComum = Number(comum.volume().toFixed(1));
       comum.delete();
       m.delete();
-      const janela = nome.startsWith('janela') ? (nome.includes('Dianteira') ? 'dianteira' : 'traseira') : null;
+      const janela = /^janela(.*)(?:Esq|Dir)$/.exec(nome)?.[1].toLowerCase() ?? null;
       const moldura = janela ? { esperada: p.molduraDaJanela, ...molduraEntre(v.projecoes.lado[0], vaos[janela], A.yCintura) } : null;
       if (moldura) moldura.ok = moldura.menor >= p.molduraDaJanela - TOLERANCIA_DA_MOLDURA && moldura.maior <= p.molduraDaJanela + TOLERANCIA_DA_MOLDURA;
       const doContorno = janela ? desvioEntreLinhas(fechar(janelas[janela]), fechar(v.projecoes.lado[0])).desvio : null;

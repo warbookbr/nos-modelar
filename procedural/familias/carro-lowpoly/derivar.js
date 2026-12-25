@@ -27,14 +27,14 @@ export function derivar(parametros) {
     const dir = DIRECAO_DO_VIDRO[vidro];
     const lado = Object.keys(LADOS).find((l) => vidro.endsWith(l));
     if (lado) {
-      const janela = E.janelas[vidro.includes('Dianteira') ? 'dianteira' : 'traseira'];
+      const janela = E.janelas[/^janela(.*)(Esq|Dir)$/.exec(vidro)[1].toLowerCase()];
       sementes[sementeDoVidro(vidro)] = [-dir[0] * FORA, m(meio(janela, 1)), m(meio(janela, 0))];
     } else {
       const [pe, alto, topo] = vidro === 'paraBrisa' ? [E.basePB, E.topoD, E.topoDoParaBrisa] : [E.baseTampa, E.topoT, E.topoDoVidroTraseiro];
       /* com o alto nas janelas ou no corte das portas, o meio vai do pé à reta do vidro na altura em que o vidro acaba */
       const yAlto = yDoAltoDoVidro(E, topo);
       const zAlto = yAlto === null ? alto[0] : pe[0] + ((alto[0] - pe[0]) * (yAlto - pe[1])) / (alto[1] - pe[1]);
-      /* na picape o raio vem de trás, no meio da altura do vidro */
+      /* na picape e no SUV o raio vem de trás, no meio da altura do vidro */
       sementes[sementeDoVidro(vidro)] = vidro === 'vidroTraseiro' && carroceria.vidroPorTras
         ? [0, m((pe[1] + (yAlto ?? alto[1])) / 2), -DIRECAO_DO_VIDRO_EM_PE[2] * FORA]
         : [0, FORA, m((pe[0] + zAlto) / 2)];

@@ -18,7 +18,7 @@ resumo() { echo "$1"; if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then echo "$1" >> "$
 
 # Os geradores conferidos pelo CI, mais o `dossie`, que executa as receitas e por isso pede as dependências que o passo do CI instala antes (o dossiê de cada objeto sai das
 # rodadas, dos planos e das receitas que a junção traz; a seção à mão é preservada); o mapa por último.
-GERADORES_DO_REPOSITORIO='node tools/mapa/planos.mjs --gerar && node tools/mapa/indice-do-banco.mjs --gerar && node tools/mapa/decisoes.mjs --gerar && node tools/mapa/toc.mjs && node tools/modelar/banco-de-provas.mjs --gerar && node tools/modelar/ferramentas-por-objeto.mjs && node tools/arquitetura/mapear-motor-procedural.mjs && node tools/mapa/registro-de-ferramentas.mjs --gerar && npm run dossie -- --todos && node tools/mapa/mapa.mjs'
+GERADORES_DO_REPOSITORIO='node tools/mapa/planos.mjs --gerar && node tools/mapa/indice-do-banco.mjs --gerar && node tools/mapa/decisoes.mjs --gerar && node tools/mapa/toc.mjs && node tools/modelar/banco-de-provas.mjs --gerar && node tools/modelar/ferramentas-por-objeto.mjs && node tools/arquitetura/mapear-motor-procedural.mjs && node tools/mapa/indice-das-verificacoes.mjs --gerar && node tools/mapa/registro-de-ferramentas.mjs --gerar && npm run dossie -- --todos && node tools/mapa/mapa.mjs'
 
 git fetch origin main
 if git merge-base --is-ancestor origin/main HEAD; then

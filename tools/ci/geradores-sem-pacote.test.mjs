@@ -54,6 +54,8 @@ describe('os geradores da junção do CI não pedem node_modules', () => {
     const lista = geradoresDaJuncao();
     expect(lista.length).toBeGreaterThan(8);
     expect(lista.map((g) => g.arquivo)).toContain('tools/modelar/dossie-do-objeto.mjs');
+    /* a junção de dois ramos com teste novo deixou este índice velho e o CI vermelho em 2026-12-25 */
+    expect(lista.map((g) => g.arquivo)).toContain('tools/mapa/indice-das-verificacoes.mjs');
   });
 
   it.each(geradoresDaJuncao().map((g) => [g.comando, g.arquivo]))('%s carrega só com node: e módulos do repositório', (_comando, arquivo) => {
