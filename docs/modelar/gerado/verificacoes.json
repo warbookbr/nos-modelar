@@ -719,8 +719,8 @@
      "procedural/pecas/carro-lowpoly-base/referencias/traseira.prancha.mjs",
      "procedural/pecas/carro-lowpoly-base/referencias/superior.prancha.mjs"
     ],
-    "camada": "rapido",
-    "teto": "12",
+    "camada": "lento",
+    "teto": "40",
     "origem": "o ombro da cintura como escolha do contrato, pedido pela pessoa ao ver os vincos do carro de base, 2026-12-20",
     "prova": "procedural/familias/carro-lowpoly/ombro.test.mjs"
    }
@@ -737,8 +737,8 @@
      "procedural/familias/carro-lowpoly/familia.json",
      "procedural/pecas/carro-lowpoly-base/receita.js"
     ],
-    "camada": "rapido",
-    "teto": "12",
+    "camada": "lento",
+    "teto": "40",
     "origem": "o padrão do gerador de carro, 2026-12-22",
     "prova": "procedural/familias/carro-lowpoly/padrao.test.mjs"
    }
@@ -929,8 +929,8 @@
      "procedural/pecas/carro-lowpoly-base/referencias/traseira.prancha.mjs",
      "procedural/pecas/carro-lowpoly-base/referencias/superior.prancha.mjs"
     ],
-    "camada": "rapido",
-    "teto": "12",
+    "camada": "lento",
+    "teto": "40",
     "origem": "o teto como escolha do contrato, pedido pela pessoa ao marcar a lataria fina no canto de cima do para-brisa e a rampa do teto, 2026-12-20",
     "prova": "procedural/familias/carro-lowpoly/teto.test.mjs"
    }

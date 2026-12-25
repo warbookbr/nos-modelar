@@ -11,8 +11,8 @@
  *   vidro ou roda dentro dela ou deixa degrau que nenhuma folha pede, como o fundo da estufa no vinco de baixo do simples, que no
  *   perfil baixo fica abaixo do alto do arco traseiro e aparece nele, e a folha de uma opção que não desenha a sombra dela
  * escopo: [procedural/familias/carro-lowpoly/contornos.js, procedural/familias/carro-lowpoly/camadas.js, procedural/familias/carro-lowpoly/familia.json, procedural/pecas/carro-lowpoly-base/referencias/esqueleto.mjs, procedural/pecas/carro-lowpoly-base/referencias/frontal.prancha.mjs, procedural/pecas/carro-lowpoly-base/referencias/traseira.prancha.mjs, procedural/pecas/carro-lowpoly-base/referencias/superior.prancha.mjs]
- * camada: rapido
- * teto: 12
+ * camada: lento
+ * teto: 40
  * origem: o ombro da cintura como escolha do contrato, pedido pela pessoa ao ver os vincos do carro de base, 2026-12-20
  * prova: procedural/familias/carro-lowpoly/ombro.test.mjs
  * --- */

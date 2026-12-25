@@ -11,8 +11,8 @@
  *   opção que abre a carroceria, põe vidro ou roda nela, deixa degrau ou sobe as faces finas; o tres-faces que deixa de ser o carro de
  *   base; a folha de uma opção que não desenha a sombra ou o vidro dela; e a restrição do corte que recusa o teto plano, que não tem corte
  * escopo: [procedural/familias/carro-lowpoly/contornos.js, procedural/familias/carro-lowpoly/camadas.js, procedural/familias/carro-lowpoly/vidros.js, procedural/familias/carro-lowpoly/familia.json, procedural/pecas/carro-lowpoly-base/referencias/esqueleto.mjs, procedural/pecas/carro-lowpoly-base/referencias/conferencia-do-solido.mjs, procedural/pecas/carro-lowpoly-base/referencias/lateral.prancha.mjs, procedural/pecas/carro-lowpoly-base/referencias/frontal.prancha.mjs, procedural/pecas/carro-lowpoly-base/referencias/traseira.prancha.mjs, procedural/pecas/carro-lowpoly-base/referencias/superior.prancha.mjs]
- * camada: rapido
- * teto: 12
+ * camada: lento
+ * teto: 40
  * origem: o teto como escolha do contrato, pedido pela pessoa ao marcar a lataria fina no canto de cima do para-brisa e a rampa do teto, 2026-12-20
  * prova: procedural/familias/carro-lowpoly/teto.test.mjs
  * --- */

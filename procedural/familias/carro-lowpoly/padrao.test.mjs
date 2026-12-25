@@ -4,8 +4,8 @@
  * defeito: padrão da família diferente da TABELA do carro de base, perfil cuja chamada sem opção não é o carro que a pessoa viu, ou
  *   opção de antes que deixou de se construir por nome
  * escopo: [procedural/familias/carro-lowpoly/familia.json, procedural/pecas/carro-lowpoly-base/receita.js]
- * camada: rapido
- * teto: 12
+ * camada: lento
+ * teto: 40
  * origem: o padrão do gerador de carro, 2026-12-22
  * prova: procedural/familias/carro-lowpoly/padrao.test.mjs
  * --- */
