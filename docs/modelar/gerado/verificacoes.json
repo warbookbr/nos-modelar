@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 886,
+  "verificacoes": 887,
   "gates": 46,
-  "testes": 840,
-  "completas": 109,
+  "testes": 841,
+  "completas": 110,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -569,6 +569,28 @@
     "teto": "5",
     "origem": "prova 2D do plano 2 do carro low poly, 2026-12-19",
     "prova": "procedural/familias/carro-lowpoly/contornos.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/conversivel.test",
+   "caminho": "procedural/familias/carro-lowpoly/conversivel.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "parte do interior, barra ou capota no ar ou atravessando a lataria, o vidro ou outra parte; volante do lado do passageiro, sem os",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/cabine-aberta.js",
+     "procedural/familias/carro-lowpoly/interior.js",
+     "procedural/familias/carro-lowpoly/medir-cabine.js",
+     "procedural/familias/carro-lowpoly/contornos.js",
+     "procedural/familias/carro-lowpoly/solido.js",
+     "procedural/familias/carro-lowpoly/familia.json"
+    ],
+    "camada": "lento",
+    "teto": "60",
+    "origem": "fatia 2 do plano do conversível no gerador de carro, a forma conversivel, 2026-12-25",
+    "prova": "procedural/familias/carro-lowpoly/conversivel.test.mjs"
    }
   },
   {

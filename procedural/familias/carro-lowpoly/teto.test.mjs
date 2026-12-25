@@ -33,7 +33,8 @@ import { avaliarRestricao, escolhasDaFamilia } from '../../../src/autoria/famili
 
 const TETOS = ['tres-faces', 'plano', 'plano-sem-chanfro'];
 const PLANOS = ['plano', 'plano-sem-chanfro'];
-const PERFIS = Object.keys(CONTRATO_LIDO.perfis);
+/* o conversível não tem teto nem vidro traseiro, e quem o mede é conversivel.test.mjs */
+const PERFIS = Object.keys(CONTRATO_LIDO.perfis).filter((perfil) => CONTRATO_LIDO.perfis[perfil].parametros.perfilDaTraseira !== 'conversivel');
 const RAZAO_DO_VOLUME_COMUM = 1e-5;
 /* as faces finas do carro de base de três faces, com o ombro simples (o da peça) */
 const FINAS_DO_BASE = 13;

@@ -33,6 +33,7 @@ import { ESCOLHAS, PARAMETROS } from './contornos.js';
 import { CONTRATO_LIDO, parametrosDoCarro } from './index.js';
 import { carroDeAntes, parametrosDeAntes } from './opcoes-de-antes.js';
 import { carroceriaDasVistas, solidoDoCarro, trocarDiagonais } from './solido.js';
+import { lacosDaFrente, triangulosDaCabine } from './medir-cabine.js';
 import { LIMITE_DE_FACE_FINA } from '../../nucleo/topologia.js';
 
 const FICHA = new URL('../../../docs/modelar/banco-de-provas/carro-lowpoly-motor-2026-12-18/FICHA-DO-MOTOR.md', import.meta.url);
@@ -77,15 +78,15 @@ describe('contrato da família carro-lowpoly', () => {
       for (const valor of p.tipo === 'escolha' ? p.opcoes : [p.minimo, p.maximo]) {
         let s;
         /* o hatch, a perua, a picape e o SUV partem do perfil deles: sobre o carro de base, a restrição do vidro longe da face de trás os recusa */
-        try { s = carroDeAntes({ ...(['hatch', 'perua', 'picape', 'suv', 'van'].includes(valor) ? { perfil: valor } : {}), [nome]: valor }); } catch (erro) {
+        try { s = carroDeAntes({ ...(['hatch', 'perua', 'picape', 'suv', 'van', 'conversivel'].includes(valor) ? { perfil: valor } : {}), [nome]: valor }); } catch (erro) {
           expect(erro, `${nome}=${valor}`).toBeInstanceOf(ErroChamadaDeFamilia);
           expect(CONTRATO_LIDO.restricoes.map((r) => r.id), `${nome}=${valor}`).toContain(erro.restricao);
           recusas.push(`${nome}=${valor}`);
           continue;
         }
         expect(s.carroceria.fechado, `${nome}=${valor}`).toBe(true);
-        for (const v of ['lado', 'frente', 'planta']) expect(s.carroceria.projecoes[v], `${nome}=${valor} ${v}`).toHaveLength(1);
-        maisTriangulos = Math.max(maisTriangulos, s.numeroDeTriangulos);
+        for (const v of ['lado', 'frente', 'planta']) expect(s.carroceria.projecoes[v], `${nome}=${valor} ${v}`).toHaveLength(v === 'frente' ? lacosDaFrente(s) : 1);
+        maisTriangulos = Math.max(maisTriangulos, triangulosDaCabine(s).carro);
       }
     }
     /* só os extremos que as restrições de construção recusam: as opções listadas têm forma */

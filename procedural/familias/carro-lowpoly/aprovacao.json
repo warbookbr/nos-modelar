@@ -1,7 +1,7 @@
 {
   "formato": "mecanifica.aprovacao-da-familia@1",
   "familia": "carro-lowpoly",
-  "versao": "0.12.0",
+  "versao": "0.13.0",
   "mecanica": {
     "data": "2026-12-25",
     "pontos": {
@@ -37,6 +37,7 @@
           "lanternas": "nos-cantos",
           "largura": 1650,
           "larguraPneu": 0.331,
+          "lugares": "quatro",
           "molduraDaJanela": 40,
           "ombro": "simples",
           "ombroDoArco": "nenhum",
@@ -57,7 +58,7 @@
       }
     },
     "varredura": {
-      "sondas": 101,
+      "sondas": 105,
       "recusasDeclaradas": [
         {
           "ponto": "afunilamentoDaEstufa=69",
@@ -163,6 +164,7 @@
           "lanternas": "nos-cantos",
           "largura": 1850,
           "larguraPneu": 0.331,
+          "lugares": "quatro",
           "molduraDaJanela": 40,
           "ombro": "simples",
           "ombroDoArco": "nenhum",
@@ -213,6 +215,7 @@
           "lanternas": "nos-cantos",
           "largura": 1850,
           "larguraPneu": 0.331,
+          "lugares": "quatro",
           "molduraDaJanela": 40,
           "ombro": "simples",
           "ombroDoArco": "nenhum",
@@ -263,6 +266,7 @@
           "lanternas": "nos-cantos",
           "largura": 1650,
           "larguraPneu": 0.331,
+          "lugares": "quatro",
           "molduraDaJanela": 40,
           "ombro": "simples",
           "ombroDoArco": "nenhum",
@@ -313,6 +317,7 @@
           "lanternas": "nos-cantos",
           "largura": 1580,
           "larguraPneu": 0.331,
+          "lugares": "quatro",
           "molduraDaJanela": 40,
           "ombro": "simples",
           "ombroDoArco": "nenhum",
@@ -329,6 +334,108 @@
           "topoDoVidroTraseiro": "no-corte-das-portas"
         },
         "hash": "sha256:f701ad5cbc5c497cb6a46bf0d4ab68ec7b41bee6ad084b38f728f4af6d186ae1",
+        "medidas": []
+      },
+      "conversivel": {
+        "parametros": {
+          "afunilamentoDaEstufa": 175,
+          "afunilamentoDaFrente": 0.08,
+          "afunilamentoDaTraseira": 0.05,
+          "altura": 1370,
+          "alturaDaCauda": 0.94,
+          "alturaDaCintura": 0.6745,
+          "alturaDaSoleira": 0.69,
+          "alturaDoNariz": 0.87,
+          "alturaDoOmbro": 0.333,
+          "aro": "calota",
+          "balancoDianteiro": 0.193,
+          "baseDoParaBrisa": 0.1923,
+          "cabine": "simples",
+          "cantos": "reto",
+          "comprimento": 4508,
+          "comprimentoDoTeto": 0.297,
+          "diametroPneu": 0.46,
+          "entreEixos": 0.5768,
+          "faceCentralDoTeto": 0.491,
+          "farois": "dois-retangulares",
+          "fimDaEstufa": -0.031,
+          "folgaDoArco": 0.185,
+          "fresta": "vinco",
+          "inclinacaoDoParaBrisa": 49.1,
+          "janelasDoLado": "todas",
+          "ladosDoArco": 12,
+          "ladosDoPneu": 12,
+          "lanternas": "nos-cantos",
+          "largura": 1740,
+          "larguraPneu": 0.331,
+          "lugares": "quatro",
+          "molduraDaJanela": 50,
+          "ombro": "simples",
+          "ombroDoArco": "nenhum",
+          "ombroNaFrente": "afinando",
+          "paraChoque": "peca",
+          "perfilDaTraseira": "conversivel",
+          "picoDoTeto": 30,
+          "portaMalas": "tampa-no-pe",
+          "portas": "quatro",
+          "recuoDaRoda": 20,
+          "salienciaDoOmbro": 60,
+          "teto": "plano-sem-chanfro",
+          "topoDoParaBrisa": "no-corte-das-portas",
+          "topoDoVidroTraseiro": "no-corte-das-portas"
+        },
+        "hash": "sha256:a9ca6c8191f520556edd801800c95e9f7de3c66257a0f868fcbcbba6be36cdd9",
+        "medidas": []
+      },
+      "conversivel-compacto": {
+        "parametros": {
+          "afunilamentoDaEstufa": 175,
+          "afunilamentoDaFrente": 0.08,
+          "afunilamentoDaTraseira": 0.05,
+          "altura": 1400,
+          "alturaDaCauda": 0.94,
+          "alturaDaCintura": 0.6643,
+          "alturaDaSoleira": 0.733,
+          "alturaDoNariz": 0.871,
+          "alturaDoOmbro": 0.333,
+          "aro": "calota",
+          "balancoDianteiro": 0.2019,
+          "baseDoParaBrisa": 0.1488,
+          "cabine": "simples",
+          "cantos": "reto",
+          "comprimento": 3981,
+          "comprimentoDoTeto": 0.297,
+          "diametroPneu": 0.4286,
+          "entreEixos": 0.6079,
+          "faceCentralDoTeto": 0.491,
+          "farois": "dois-retangulares",
+          "fimDaEstufa": -0.031,
+          "folgaDoArco": 0.183,
+          "fresta": "vinco",
+          "inclinacaoDoParaBrisa": 46.1,
+          "janelasDoLado": "todas",
+          "ladosDoArco": 12,
+          "ladosDoPneu": 12,
+          "lanternas": "nos-cantos",
+          "largura": 1650,
+          "larguraPneu": 0.331,
+          "lugares": "quatro-com-barra",
+          "molduraDaJanela": 50,
+          "ombro": "simples",
+          "ombroDoArco": "nenhum",
+          "ombroNaFrente": "afinando",
+          "paraChoque": "peca",
+          "perfilDaTraseira": "conversivel",
+          "picoDoTeto": 30,
+          "portaMalas": "tampa-no-pe",
+          "portas": "quatro",
+          "recuoDaRoda": 20,
+          "salienciaDoOmbro": 60,
+          "teto": "plano-sem-chanfro",
+          "topoDoParaBrisa": "no-corte-das-portas",
+          "topoDoVidroTraseiro": "no-corte-das-portas"
+        },
+        "hash": "sha256:91018fed2f2c8fc790fc2f76e9e676e31e8fa32885091d6fbeab0b7b3a29d9c3",
         "medidas": []
       },
       "grande": {
@@ -363,6 +470,7 @@
           "lanternas": "nos-cantos",
           "largura": 1950,
           "larguraPneu": 0.331,
+          "lugares": "quatro",
           "molduraDaJanela": 40,
           "ombro": "simples",
           "ombroDoArco": "nenhum",
@@ -413,6 +521,7 @@
           "lanternas": "nos-cantos",
           "largura": 1650,
           "larguraPneu": 0.331,
+          "lugares": "quatro",
           "molduraDaJanela": 40,
           "ombro": "simples",
           "ombroDoArco": "nenhum",
@@ -463,6 +572,7 @@
           "lanternas": "nos-cantos",
           "largura": 1800,
           "larguraPneu": 0.331,
+          "lugares": "quatro",
           "molduraDaJanela": 51,
           "ombro": "simples",
           "ombroDoArco": "nenhum",
@@ -513,6 +623,7 @@
           "lanternas": "nos-cantos",
           "largura": 1820,
           "larguraPneu": 0.331,
+          "lugares": "quatro",
           "molduraDaJanela": 40,
           "ombro": "simples",
           "ombroDoArco": "nenhum",
@@ -563,6 +674,7 @@
           "lanternas": "nos-cantos",
           "largura": 1800,
           "larguraPneu": 0.331,
+          "lugares": "quatro",
           "molduraDaJanela": 40,
           "ombro": "simples",
           "ombroDoArco": "nenhum",
@@ -613,6 +725,7 @@
           "lanternas": "nos-cantos",
           "largura": 1800,
           "larguraPneu": 0.331,
+          "lugares": "quatro",
           "molduraDaJanela": 40,
           "ombro": "simples",
           "ombroDoArco": "nenhum",
@@ -663,6 +776,7 @@
           "lanternas": "nos-cantos",
           "largura": 1800,
           "larguraPneu": 0.331,
+          "lugares": "quatro",
           "molduraDaJanela": 40,
           "ombro": "simples",
           "ombroDoArco": "nenhum",
@@ -679,6 +793,57 @@
           "topoDoVidroTraseiro": "no-corte-das-portas"
         },
         "hash": "sha256:4eb8761e66a0c9b6f7b12e7ce0e9f3fa395ee055ef80c0c1da0fc50c86140687",
+        "medidas": []
+      },
+      "roadster": {
+        "parametros": {
+          "afunilamentoDaEstufa": 175,
+          "afunilamentoDaFrente": 0.08,
+          "afunilamentoDaTraseira": 0.05,
+          "altura": 1230,
+          "alturaDaCauda": 0.94,
+          "alturaDaCintura": 0.691,
+          "alturaDaSoleira": 0.667,
+          "alturaDoNariz": 0.847,
+          "alturaDoOmbro": 0.333,
+          "aro": "calota",
+          "balancoDianteiro": 0.2099,
+          "baseDoParaBrisa": 0.2318,
+          "cabine": "simples",
+          "cantos": "reto",
+          "comprimento": 3935,
+          "comprimentoDoTeto": 0.297,
+          "diametroPneu": 0.488,
+          "entreEixos": 0.5922,
+          "faceCentralDoTeto": 0.491,
+          "farois": "dois-retangulares",
+          "fimDaEstufa": -0.031,
+          "folgaDoArco": 0.183,
+          "fresta": "vinco",
+          "inclinacaoDoParaBrisa": 49.7,
+          "janelasDoLado": "todas",
+          "ladosDoArco": 12,
+          "ladosDoPneu": 12,
+          "lanternas": "nos-cantos",
+          "largura": 1660,
+          "larguraPneu": 0.331,
+          "lugares": "dois",
+          "molduraDaJanela": 50,
+          "ombro": "simples",
+          "ombroDoArco": "nenhum",
+          "ombroNaFrente": "afinando",
+          "paraChoque": "peca",
+          "perfilDaTraseira": "conversivel",
+          "picoDoTeto": 30,
+          "portaMalas": "tampa-no-pe",
+          "portas": "quatro",
+          "recuoDaRoda": 20,
+          "salienciaDoOmbro": 60,
+          "teto": "plano-sem-chanfro",
+          "topoDoParaBrisa": "no-corte-das-portas",
+          "topoDoVidroTraseiro": "no-corte-das-portas"
+        },
+        "hash": "sha256:aa32c5d840f6c2f4ebc5755006d019993475744822e4731e399708139b4b2c60",
         "medidas": []
       },
       "suv": {
@@ -713,6 +878,7 @@
           "lanternas": "nos-cantos",
           "largura": 1820,
           "larguraPneu": 0.331,
+          "lugares": "quatro",
           "molduraDaJanela": 50,
           "ombro": "simples",
           "ombroDoArco": "nenhum",
@@ -763,6 +929,7 @@
           "lanternas": "nos-cantos",
           "largura": 1760,
           "larguraPneu": 0.331,
+          "lugares": "quatro",
           "molduraDaJanela": 50,
           "ombro": "simples",
           "ombroDoArco": "nenhum",
@@ -813,6 +980,7 @@
           "lanternas": "nos-cantos",
           "largura": 1880,
           "larguraPneu": 0.331,
+          "lugares": "quatro",
           "molduraDaJanela": 50,
           "ombro": "simples",
           "ombroDoArco": "nenhum",
@@ -863,6 +1031,7 @@
           "lanternas": "nos-cantos",
           "largura": 1896,
           "larguraPneu": 0.331,
+          "lugares": "quatro",
           "molduraDaJanela": 51,
           "ombro": "simples",
           "ombroDoArco": "nenhum",
@@ -913,6 +1082,7 @@
           "lanternas": "nos-cantos",
           "largura": 1896,
           "larguraPneu": 0.331,
+          "lugares": "quatro",
           "molduraDaJanela": 51,
           "ombro": "simples",
           "ombroDoArco": "nenhum",
@@ -933,7 +1103,7 @@
       }
     },
     "escalasDosPerfis": {
-      "sondas": 864,
+      "sondas": 1026,
       "recusasDeclaradas": [
         {
           "ponto": "alto: afunilamentoDaEstufa=69",
@@ -1134,6 +1304,126 @@
         {
           "ponto": "compacto: inclinacaoDoParaBrisa=65",
           "restricao": "teto-antes-do-vidro-traseiro"
+        },
+        {
+          "ponto": "conversivel: afunilamentoDaEstufa=69",
+          "restricao": "para-brisa-dentro-da-estufa"
+        },
+        {
+          "ponto": "conversivel: altura=1100",
+          "restricao": "conversivel-raso"
+        },
+        {
+          "ponto": "conversivel: altura=2100",
+          "restricao": "conversivel-para-brisa-sobre-o-banco"
+        },
+        {
+          "ponto": "conversivel: alturaDaCintura=0.5",
+          "restricao": "conversivel-arco-acima-da-prateleira"
+        },
+        {
+          "ponto": "conversivel: alturaDaSoleira=1.2",
+          "restricao": "conversivel-raso"
+        },
+        {
+          "ponto": "conversivel: baseDoParaBrisa=-0.12",
+          "restricao": "capo-de-antes-fora-da-van"
+        },
+        {
+          "ponto": "conversivel: baseDoParaBrisa=0.35",
+          "restricao": "conversivel-quatro-pernas"
+        },
+        {
+          "ponto": "conversivel: comprimento=2720",
+          "restricao": "conversivel-quatro-pernas"
+        },
+        {
+          "ponto": "conversivel: diametroPneu=0.34",
+          "restricao": "conversivel-quatro-capota-contra-o-banco"
+        },
+        {
+          "ponto": "conversivel: entreEixos=0.5",
+          "restricao": "conversivel-quatro-pernas"
+        },
+        {
+          "ponto": "conversivel: entreEixos=0.72",
+          "restricao": "arco-traseiro-longe-da-traseira"
+        },
+        {
+          "ponto": "conversivel: inclinacaoDoParaBrisa=65",
+          "restricao": "conversivel-para-brisa-sobre-o-banco"
+        },
+        {
+          "ponto": "conversivel: largura=1300",
+          "restricao": "conversivel-estreito"
+        },
+        {
+          "ponto": "conversivel-compacto: afunilamentoDaEstufa=69",
+          "restricao": "para-brisa-dentro-da-estufa"
+        },
+        {
+          "ponto": "conversivel-compacto: altura=1100",
+          "restricao": "conversivel-quatro-com-barra-capota-contra-o-banco"
+        },
+        {
+          "ponto": "conversivel-compacto: altura=2100",
+          "restricao": "conversivel-para-brisa-sobre-o-banco"
+        },
+        {
+          "ponto": "conversivel-compacto: alturaDaCintura=0.5",
+          "restricao": "conversivel-arco-acima-da-prateleira"
+        },
+        {
+          "ponto": "conversivel-compacto: alturaDaSoleira=0.5",
+          "restricao": "conversivel-quatro-com-barra-barra-contra-o-banco"
+        },
+        {
+          "ponto": "conversivel-compacto: alturaDaSoleira=1.2",
+          "restricao": "conversivel-raso"
+        },
+        {
+          "ponto": "conversivel-compacto: baseDoParaBrisa=-0.12",
+          "restricao": "capo-de-antes-fora-da-van"
+        },
+        {
+          "ponto": "conversivel-compacto: baseDoParaBrisa=0.35",
+          "restricao": "conversivel-quatro-com-barra-barra-contra-o-banco"
+        },
+        {
+          "ponto": "conversivel-compacto: comprimento=2720",
+          "restricao": "conversivel-quatro-com-barra-barra-contra-o-banco"
+        },
+        {
+          "ponto": "conversivel-compacto: comprimento=5600",
+          "restricao": "conversivel-quatro-com-barra-capota-contra-o-banco"
+        },
+        {
+          "ponto": "conversivel-compacto: diametroPneu=0.34",
+          "restricao": "conversivel-quatro-com-barra-capota-contra-o-banco"
+        },
+        {
+          "ponto": "conversivel-compacto: diametroPneu=0.55",
+          "restricao": "conversivel-arco-acima-da-prateleira"
+        },
+        {
+          "ponto": "conversivel-compacto: entreEixos=0.5",
+          "restricao": "conversivel-quatro-com-barra-barra-contra-o-banco"
+        },
+        {
+          "ponto": "conversivel-compacto: entreEixos=0.72",
+          "restricao": "arco-traseiro-longe-da-traseira"
+        },
+        {
+          "ponto": "conversivel-compacto: folgaDoArco=0.06",
+          "restricao": "conversivel-quatro-com-barra-capota-contra-o-banco"
+        },
+        {
+          "ponto": "conversivel-compacto: inclinacaoDoParaBrisa=65",
+          "restricao": "conversivel-para-brisa-sobre-o-banco"
+        },
+        {
+          "ponto": "conversivel-compacto: largura=1300",
+          "restricao": "conversivel-estreito"
         },
         {
           "ponto": "grande: afunilamentoDaEstufa=69",
@@ -1538,6 +1828,58 @@
         {
           "ponto": "picape-estendida: molduraDaJanela=120",
           "restricao": "picape-estendida-janela-de-tras-estreita"
+        },
+        {
+          "ponto": "roadster: afunilamentoDaEstufa=69",
+          "restricao": "para-brisa-dentro-da-estufa"
+        },
+        {
+          "ponto": "roadster: altura=1100",
+          "restricao": "conversivel-raso"
+        },
+        {
+          "ponto": "roadster: altura=2100",
+          "restricao": "conversivel-dois-barra-contra-o-banco"
+        },
+        {
+          "ponto": "roadster: alturaDaCintura=0.5",
+          "restricao": "conversivel-arco-acima-da-prateleira"
+        },
+        {
+          "ponto": "roadster: alturaDaSoleira=1.2",
+          "restricao": "conversivel-raso"
+        },
+        {
+          "ponto": "roadster: baseDoParaBrisa=-0.12",
+          "restricao": "capo-de-antes-fora-da-van"
+        },
+        {
+          "ponto": "roadster: baseDoParaBrisa=0.35",
+          "restricao": "conversivel-dois-barra-contra-o-banco"
+        },
+        {
+          "ponto": "roadster: comprimento=2720",
+          "restricao": "conversivel-dois-barra-contra-o-banco"
+        },
+        {
+          "ponto": "roadster: diametroPneu=0.55",
+          "restricao": "conversivel-raso"
+        },
+        {
+          "ponto": "roadster: entreEixos=0.5",
+          "restricao": "conversivel-dois-barra-contra-o-banco"
+        },
+        {
+          "ponto": "roadster: entreEixos=0.72",
+          "restricao": "arco-traseiro-longe-da-traseira"
+        },
+        {
+          "ponto": "roadster: inclinacaoDoParaBrisa=65",
+          "restricao": "conversivel-para-brisa-sobre-o-banco"
+        },
+        {
+          "ponto": "roadster: largura=1300",
+          "restricao": "conversivel-estreito"
         },
         {
           "ponto": "suv: afunilamentoDaEstufa=69",

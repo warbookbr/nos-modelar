@@ -27,6 +27,7 @@
    Referencial do ajudante: [x lateral, y altura, z comprimento]; lado em [z, y], frente em [x, y] e planta em [x, z]. A
    planta da família está em [z, x] (como a folha de cima) e aqui é trocada. Função pura e determinística. */
 import { esqueletoDaFamilia } from './contornos.js';
+import { ladoDaMoldura } from './cabine-aberta.js';
 
 const troca = (pts) => pts.map(([a, b]) => [b, a]);
 const espelhoInverso = (pts) => pts.map(([x, y]) => [-x, y]).reverse();
@@ -172,9 +173,10 @@ export function camadasDaFamilia(parametros) {
   const deTras = noChanfro < xC - 1e-6
     ? [[A.zTras + ((E.zCantoT - A.zTras) * (xC - E.faceT)) / (ML - E.faceT), xC], [baseTampa[0], noChanfro]]
     : [[baseTampa[0], xC]];
+  /* no conversível a camada é a moldura do para-brisa, com a seção da estufa e o lado dela (`cabine-aberta.js`) */
   const estufaDaCamada = {
     lado: {
-      trechos: {
+      trechos: E.cabineAberta ? ladoDaMoldura(E.cabineAberta, yFundo) : {
         paraBrisa: [basePB, E.topoD],
         teto: E.cortaCantos ? [bordaD, E.frenteDaFaceCentral, E.trasDaFaceCentral, bordaT] : [E.topoD, E.topoT],
         vidroTraseiro: [E.topoT, baseTampa],

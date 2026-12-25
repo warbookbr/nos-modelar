@@ -15,7 +15,7 @@
  * A operação `carroLowpoly` vem da família e está também no registro de operações da receita comum (`REGISTRO_DA_RECEITA`), que
  * soma as operações das famílias: a bancada, as variantes, o `descrever` e a `guarda:acervo` executam a receita sem registro próprio. */
 import { chamar, criarRegistroDeFamilias } from '../../familias/index.js';
-import { arosDasRodas, bolsoesDaCarroceria, pisoDaCacamba } from '../../familias/carro-lowpoly/index.js';
+import { arosDasRodas, bolsoesDaCarroceria, interiorDoVao, pisoDaCacamba } from '../../familias/carro-lowpoly/index.js';
 import { expandirChamadasDeComposicao } from '../../nucleo/composicoes.js';
 
 /* `ombro` é a escolha do ombro da cintura da família. O padrão da família é o `duplo`; o carro de base é o `simples`, escolhido pela
@@ -63,16 +63,27 @@ export const MATERIAIS = {
   grade: { tipo: 'liso', cor: '#363636' },
   lanterna: { tipo: 'liso', cor: '#9f2c22' },
   aro: { tipo: 'liso', cor: '#808183' },
+  couro: { tipo: 'liso', cor: '#8a6a45' },
+  plastico: { tipo: 'liso', cor: '#5b5c61' },
+  comando: { tipo: 'liso', cor: '#17171a' },
+  mostrador: { tipo: 'liso', cor: '#c9c6bb' },
+  forro: { tipo: 'liso', cor: '#5f4b35' },
+  carpete: { tipo: 'liso', cor: '#33302d' },
+  lona: { tipo: 'liso', cor: '#2b2c33' },
 };
 
 /* Parte sem material é erro. O sulco do vinco é da carroceria e fica na lataria, sem cor própria. A parte `frestas` só existe com a
    fresta por linha, que o carro de base não usa e o grupo `frestas` mostra, e é o escuro do bolsão. */
-export const MATERIAL_DA_PARTE = { carroceria: 'lataria', rodas: 'pneu', vidros: 'vidro', paraChoques: 'paraChoque', frestas: 'bolsao', farois: 'farol', grade: 'grade', lanternas: 'lanterna' };
+export const MATERIAL_DA_PARTE = { carroceria: 'lataria', rodas: 'pneu', vidros: 'vidro', paraChoques: 'paraChoque', frestas: 'bolsao', farois: 'farol', grade: 'grade', lanternas: 'lanterna',
+  bancos: 'couro', painel: 'plastico', comandos: 'comando', mostradores: 'mostrador', forro: 'forro', barra: 'paraChoque', capota: 'lona' };
 
 /* O aro de cada roda (a borda, a calota e o miolo, que a família seleciona por `arosDasRodas`) sai do pneu e tem o cinza dele. O piso da
    caçamba da picape (`pisoDaCacamba`) tem o cinza escuro da cor `vidro`, porque o do pneu, com a luz de cima, lia mais claro que as laterais, para se distinguir da lataria vista de cima. */
 export const MATERIAL_DOS_AROS = 'aro';
 export const MATERIAL_DO_PISO = 'vidro';
+/* O lado de dentro do vão do conversível (`interiorDoVao`): o piso no carpete, e a prateleira e as paredes no forro, para a cabine não ler como
+   um buraco da cor da lataria. */
+export const MATERIAL_DO_VAO = { piso: 'carpete', prateleira: 'carpete', padrao: 'forro' };
 
 /* O bolsão de cada roda (o teto, a parede do fundo e o fundo da caixa de roda, que a família seleciona por `bolsoesDaCarroceria`) sai
    da lataria e vai a um escuro próprio, mais escuro que o pneu (#141416, o mesmo de outras receitas do acervo): de lado, a parede do
@@ -86,7 +97,7 @@ export function gerarPassos(t = TABELA) {
   const bolsoes = bolsoesDaCarroceria(chamada.argumentos).map(({ sel }) => ['material', { usa: MATERIAL_DOS_BOLSOES, sel }]);
   const aros = arosDasRodas(chamada.argumentos).map(({ sel }) => ['material', { usa: MATERIAL_DOS_AROS, sel }]);
   const piso = pisoDaCacamba(chamada.argumentos);
-  const daCarroceria = [...bolsoes, ...(piso ? [['material', { usa: MATERIAL_DO_PISO, sel: piso }]] : [])];
+  const daCarroceria = [...bolsoes, ...(piso ? [['material', { usa: MATERIAL_DO_PISO, sel: piso }]] : []), ...interiorDoVao(chamada.argumentos).map(({ nome, sel }) => ['material', { usa: MATERIAL_DO_VAO[nome] ?? MATERIAL_DO_VAO.padrao, sel }])];
   /* as faces do aro são escolhidas no grupo das quatro rodas, que se completa na última parte delas */
   const ultimaRoda = daFamilia.findLastIndex(([operacao, argumentos]) => operacao === 'parte' && argumentos.nome === 'rodas');
   return daFamilia.flatMap((passo, k) => {

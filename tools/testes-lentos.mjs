@@ -180,6 +180,8 @@ export const TESTES_LENTOS = [
   'procedural/familias/carro-lowpoly/suv.test.mjs',
   /* 2026-12-25: a van nos três perfis, com os extremos de faixa de cada um; 32 s sozinho */
   'procedural/familias/carro-lowpoly/van.test.mjs',
+  /* 2026-12-25: o conversível nos três perfis, com a cabine pela Manifold em cada extremo de faixa; 41 s sozinho */
+  'procedural/familias/carro-lowpoly/conversivel.test.mjs',
   'procedural/pecas/carro-lowpoly-base/receita.test.mjs',
   'procedural/nucleo/friso-contato.test.mjs',
   'procedural/nucleo/paineis-por-vaos-grande.test.ts',

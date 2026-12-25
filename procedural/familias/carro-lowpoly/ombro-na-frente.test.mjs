@@ -29,6 +29,7 @@ import { LIMITE_DE_FACE_FINA } from '../../nucleo/topologia.js';
 import { ESCOLHAS } from './contornos.js';
 import { CONTRATO_LIDO, carroLowpoly, parametrosDoCarro } from './index.js';
 import { carroDeAntes } from './opcoes-de-antes.js';
+import { lacosDaFrente, triangulosDaCabine } from './medir-cabine.js';
 
 const OPCOES = ['afinando', 'constante'];
 const { perfil: _perfil, ...DA_PECA } = TABELA;
@@ -155,7 +156,7 @@ describe('o chanfro do ombro no capô do carro low poly', () => {
       const rotulo = `${perfil} ${ombroNaFrente}`;
       const s = carroLowpoly({ ...DA_PECA, perfil, ombroNaFrente });
       expect(s.carroceria.fechado, rotulo).toBe(true);
-      expect(s.carroceria.projecoes.frente, rotulo).toHaveLength(1);
+      expect(s.carroceria.projecoes.frente, rotulo).toHaveLength(lacosDaFrente(s));
       const outras = { ...s.vidros, ...s.paraChoques, ...s.frestas, ...s.farois, ...s.grade, ...s.lanternas };
       expect(degrausDe(facesEstreitas(s.carroceria, { referencia: referenciaDaFamilia(s), vidros: outras })), rotulo).toEqual([]);
       const carroceria = manifold(s.carroceria);
@@ -172,7 +173,7 @@ describe('o chanfro do ombro no capô do carro low poly', () => {
       const yFarol = Math.max(...Object.values(s.farois).flatMap((m) => m.vertices.map((v) => v[1])));
       expect(yO - yFarol, rotulo).toBeGreaterThanOrEqual(FOLGA_DO_FAROL);
       if (perfil === 'base') {
-        expect(s.numeroDeTriangulos, rotulo).toBeLessThanOrEqual(ALVO_DE_TRIANGULOS);
+        expect(triangulosDaCabine(s).carro, rotulo).toBeLessThanOrEqual(ALVO_DE_TRIANGULOS);
         expect(finos(s.carroceria), rotulo).toBeLessThanOrEqual(FINAS_DA_PECA);
         expect(conferenciaDasLuzes(s).ok, rotulo).toBe(true);
         expect(conferenciaDosDetalhes(s).ok, rotulo).toBe(true);

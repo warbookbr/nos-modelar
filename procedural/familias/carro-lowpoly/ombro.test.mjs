@@ -30,6 +30,7 @@ import { ESCOLHAS } from './contornos.js';
 import { CONTRATO_LIDO, carroLowpoly, parametrosDoCarro } from './index.js';
 import { carroDeAntes, parametrosDeAntes } from './opcoes-de-antes.js';
 import { carroceriaDasVistas } from './solido.js';
+import { lacosDaFrente, triangulosDaCabine } from './medir-cabine.js';
 
 const OMBROS = ['duplo', 'simples', 'reto'];
 const VINCOS = { duplo: 3, simples: 2, reto: 1 };
@@ -114,8 +115,8 @@ describe('o ombro da cintura do carro low poly', () => {
       const rotulo = `${perfil} ${ombro}`;
       const s = carroDeAntes({ perfil, ombro });
       expect(s.carroceria.fechado, rotulo).toBe(true);
-      expect(s.carroceria.projecoes.frente, rotulo).toHaveLength(1);
-      expect(s.numeroDeTriangulos, rotulo).toBeLessThanOrEqual(1500);
+      expect(s.carroceria.projecoes.frente, rotulo).toHaveLength(lacosDaFrente(s));
+      expect(triangulosDaCabine(s).carro, rotulo).toBeLessThanOrEqual(1500);
       expect(degrausDe(facesEstreitas(s.carroceria, { referencia: referenciaDaFamilia(s), vidros: s.vidros })), rotulo).toEqual([]);
       for (const [nome, v] of Object.entries(conferenciaDosVidros(s))) expect(v.volumeComum, `${rotulo} ${nome}`).toBeLessThanOrEqual(RAZAO_DO_VOLUME_COMUM * volume(s.vidros[nome]));
       const carroceria = manifold(s.carroceria);

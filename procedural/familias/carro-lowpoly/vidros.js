@@ -23,6 +23,7 @@
    Referencial do ajudante: [x lateral, y altura, z comprimento]; lado em [z, y], frente em [x, y] e planta em [x, z]. x
    positivo é o lado esquerdo (`Esq`). Função pura e determinística. */
 import { menorXDasCadeias, yDoAltoDoVidro } from './contornos.js';
+import { vistasDoParaBrisa } from './cabine-aberta.js';
 
 export const TECNICAS = Object.freeze(['placa', 'rebaixado']);
 /* a técnica escolhida por medida (docs/modelar/banco-de-provas/carro-lowpoly-motor-2026-12-18/TENTATIVAS.md): o rebaixado rente, que
@@ -201,6 +202,8 @@ function tiras(tecnica, recuo) {
  */
 export function vistasDosVidros(E, tecnica = TECNICA_DO_VIDRO, { recuo = RECUO } = {}) {
   const { vidro, recorte } = tiras(tecnica, recuo);
+  /* o conversível só tem o para-brisa, na moldura dele */
+  if (E.cabineAberta) { const v = vistasDoParaBrisa(E, ESPESSURA); return { vidros: { paraBrisa: v.vidro }, recortes: { paraBrisa: v.recorte } }; }
   const vidros = {};
   const recortes = {};
   /* a picape de cabine simples não tem a janela de trás, e só o SUV tem a fixa */

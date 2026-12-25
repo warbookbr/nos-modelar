@@ -49,11 +49,12 @@ Em 2026-12-22 o padrão das escolhas da família passou ao do carro de base que 
 | Eixo | Opções | Quem decide |
 | --- | --- | --- |
 | ombroDoArco | nenhum, lábio, bolha, caixa | a pessoa, por folha lado a lado |
-| perfilDaTraseira | três volumes, dois volumes, fastback, perua, picape, SUV, van | a pessoa, por folha lado a lado |
+| perfilDaTraseira | três volumes, dois volumes, fastback, perua, picape, SUV, van, conversível | a pessoa, por folha lado a lado |
 | aro | liso (só o pneu), calota (a roda com aro, calota afundada e miolo) | a pessoa, por desenho |
 | cabine | simples, estendida, dupla (construídas: as três) | a pessoa, por desenho; só muda a picape |
 | portas | quatro, quatro-longo, duas (construídas: as três) | a pessoa, por desenho; só muda o SUV e a van |
 | janelasDoLado | todas, so-na-frente (construídas: as duas) | a pessoa, por desenho; só muda a van |
+| lugares | quatro, dois, quatro-com-barra (construídas: as três) | a pessoa, por desenho; só muda o conversível |
 | perfilDaFrente | capô longo, cunha, frente curta | a pessoa, num plano seguinte |
 | formaDoArco | redondo, achatado, quadrado | a pessoa, num plano seguinte |
 | teto | meio plano, cumeeira | a pessoa, num plano seguinte |

@@ -30,7 +30,8 @@ import { CONTRATO_LIDO, carroLowpoly, parametrosDoCarro } from './index.js';
 import { carroDeAntes, parametrosDeAntes } from './opcoes-de-antes.js';
 
 const OPCOES = ['com-quebra', 'sem-quebra', 'tampa-no-pe'];
-const PERFIS = Object.keys(CONTRATO_LIDO.perfis);
+/* o conversível não tem teto nem vidro traseiro, e quem o mede é conversivel.test.mjs */
+const PERFIS = Object.keys(CONTRATO_LIDO.perfis).filter((perfil) => CONTRATO_LIDO.perfis[perfil].parametros.perfilDaTraseira !== 'conversivel');
 /* o ombro e o teto da peça (a TABELA do carro de base) */
 const DA_PECA = { ombro: 'simples', teto: 'plano-sem-chanfro' };
 /* as faces finas da peça com o porta-malas de hoje */

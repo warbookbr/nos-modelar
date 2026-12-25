@@ -15,6 +15,8 @@ import { manifoldCarregada, erroDaCargaDaManifold } from '../../nucleo/manifold.
 import { sha256Hex } from '../../nucleo/sha256.js';
 import { camadasDaFamilia } from './camadas.js';
 import { vistasDaCacamba } from './cacamba.js';
+import { vistasDaBarraEDaCapota, vistasDoVao } from './cabine-aberta.js';
+import { interiorDaCabine } from './interior.js';
 import { RECUO, TECNICA_DO_VIDRO, TODOS_OS_VIDROS, vistasDosVidros } from './vidros.js';
 import { rodaComAro } from './roda.js';
 import { vistasDosDetalhes } from './detalhes.js';
@@ -419,11 +421,14 @@ export function solidoDoCarro(parametros, { vidro = TECNICA_DO_VIDRO, recuoDoVid
       ...Object.entries(recortes).map(([nome, v]) => ({ nome, solido: solidoPelasVistas(v) })),
       /* a caçamba não muda a sombra: vazada só na casca sem as caixas de roda, ela abria um furo na planta */
       ...Object.entries(vistasDaCacamba(esqueleto)).map(([nome, v]) => ({ nome, solido: solidoPelasVistas(v), naSombra: false, limpar: true })),
+      /* o vão do conversível, do mesmo jeito */
+      ...Object.entries(vistasDoVao(esqueleto)).map(([nome, v]) => ({ nome, solido: solidoPelasVistas(v), naSombra: false, limpar: true })),
       /* os do chanfro do ombro no capô, na escolha `ombroNaFrente: 'constante'`, que também tiram os vértices colineares: o corte de
          través deixava três triângulos finos no capô, junto da quebra */
       ...recortesDoChanfroNoCapo(esqueleto).map(([nome, solido]) => ({ nome, solido, limpar: true })),
-      /* os das luzes (o afunilamento dos cantos e os recortes rentes) tiram os vértices colineares que o corte oblíquo deixa */
-      ...Object.entries(vistasDosDetalhe.recortes).map(([nome, v]) => ({ nome, solido: solidoPelasVistas(v), naSombra: false, limpar: Object.hasOwn(vistasDosDetalhe.recortesDasLuzes, nome) })),
+      /* os das luzes (o afunilamento dos cantos e os recortes rentes) tiram os vértices colineares que o corte oblíquo deixa, e no
+         conversível todos, porque a linha da porta e a que atravessa a borda do vão têm as paredes no mesmo plano */
+      ...Object.entries(vistasDosDetalhe.recortes).map(([nome, v]) => ({ nome, solido: solidoPelasVistas(v), naSombra: false, limpar: Boolean(esqueleto.cabineAberta) || Object.hasOwn(vistasDosDetalhe.recortesDasLuzes, nome) })),
     ],
   );
   /* os detalhes: cada para-choque um sólido do ajudante, e as frestas de cada lado unidas num sólido só (as cadeias se sobrepõem nas
@@ -441,7 +446,15 @@ export function solidoDoCarro(parametros, { vidro = TECNICA_DO_VIDRO, recuoDoVid
     const solido = rodaComAro({ centro, sx: Math.sign(centro[0]), raio: A.R, meiaLargura: A.meiaLargura - p.recuoDaRoda - Math.abs(centro[0]), lados: p.ladosDoPneu });
     return [nome, { centro, ...unir(wasm, [{ intersecao: 'roda', solido }]) }];
   }));
-  const daCamada = { paraChoques, frestas, ...luzes };
+  /* a cabine aberta: o interior, cada corpo a união dos sólidos dele, e a barra e a capota */
+  const cabine = {};
+  if (esqueleto.cabineAberta) {
+    for (const [parte, corpos] of Object.entries(interiorDaCabine(esqueleto.cabineAberta))) {
+      cabine[parte] = Object.fromEntries(Object.entries(corpos).map(([nome, solidos]) => [nome, unir(wasm, solidos.map((solido) => ({ intersecao: parte, solido })))]));
+    }
+    for (const [parte, corpos] of Object.entries(vistasDaBarraEDaCapota(esqueleto))) cabine[parte] = Object.fromEntries(Object.entries(corpos).map(([nome, v]) => [nome, solidoPelasVistas(v)]));
+  }
+  const daCamada = { paraChoques, frestas, ...luzes, ...cabine };
   const numeroDeTriangulos = carroceria.numeroDeTriangulos + [...Object.values(rodas), ...Object.values(vidros), ...Object.values(daCamada).flatMap((corpos) => Object.values(corpos))].reduce((soma, r) => soma + r.numeroDeTriangulos, 0);
   /* os detalhes entram na impressão só quando existem: o carro sem eles tem a impressão de antes da camada */
   const doDetalhe = (nome, corpos) => (Object.keys(corpos).length ? { [nome]: Object.entries(corpos).map(([k, c]) => [k, c.vertices, c.triangulos]) } : {});
@@ -451,5 +464,5 @@ export function solidoDoCarro(parametros, { vidro = TECNICA_DO_VIDRO, recuoDoVid
     vidros: Object.entries(vidros).map(([nome, v]) => [nome, v.vertices, v.triangulos]),
     ...Object.assign({}, ...Object.entries(daCamada).map(([nome, corpos]) => doDetalhe(nome, corpos))),
   }));
-  return { esqueleto, vistas, camadas, carroceria, rodas, vistasDasRodas, vidros, vistasDosVidros: vistasDosVidro, tecnicaDoVidro: vidro, paraChoques, frestas, farois: luzes.farois ?? {}, grade: luzes.grade ?? {}, lanternas: luzes.lanternas ?? {}, vistasDosDetalhes: vistasDosDetalhe, numeroDeTriangulos, impressao };
+  return { esqueleto, vistas, camadas, carroceria, rodas, vistasDasRodas, vidros, vistasDosVidros: vistasDosVidro, tecnicaDoVidro: vidro, paraChoques, frestas, farois: luzes.farois ?? {}, grade: luzes.grade ?? {}, lanternas: luzes.lanternas ?? {}, ...cabine, vistasDosDetalhes: vistasDosDetalhe, numeroDeTriangulos, impressao };
 }

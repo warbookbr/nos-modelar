@@ -31,7 +31,8 @@ import { carroDeAntes, parametrosDeAntes } from './opcoes-de-antes.js';
 const OPCOES = ['no-teto', 'nas-janelas', 'no-corte-das-portas'];
 /* a altura do esqueleto em que cada alto abaixo do teto põe a borda de cima do vidro */
 const ALTURA_DO_ALTO = { 'nas-janelas': 'yTopoDasJanelas', 'no-corte-das-portas': 'yAltoDaPorta' };
-const PERFIS = Object.keys(CONTRATO_LIDO.perfis);
+/* o conversível não tem teto nem vidro traseiro, e quem o mede é conversivel.test.mjs */
+const PERFIS = Object.keys(CONTRATO_LIDO.perfis).filter((perfil) => CONTRATO_LIDO.perfis[perfil].parametros.perfilDaTraseira !== 'conversivel');
 const TETOS = ['tres-faces', 'plano', 'plano-sem-chanfro'];
 /* o ombro e o teto da peça, e as combinações dos dois altos: o carro de hoje, o da peça e o do grupo vidroTraseiro */
 const DA_PECA = { ombro: 'simples', teto: 'plano-sem-chanfro' };
