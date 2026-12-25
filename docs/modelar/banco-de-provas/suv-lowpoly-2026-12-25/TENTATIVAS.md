@@ -46,3 +46,9 @@ As três correções da pessoa são conferidas em `suv.test.mjs`, nos três perf
 ## O aceite da pessoa
 
 Sobre os três modelos e o máximo de `comprimentoDoTeto` em 0,58: "sim, aceito os três SUVs e o novo limite do teto" (por: brigsd, 2026-12-25).
+
+## A prova com um agente novo
+
+Pedido um SUV de quatro portas de 4.350 por 1.780 por 1.750 mm, um agente novo, só com a ficha e a skill, [fez a peça](prova-suv-medio.png) com as três medidas exatas e 1.804 triângulos, em duas tentativas: o gerador recusou a primeira, com a porta perto demais do arco da frente, e o valor que a recusa deu serviu. O crítico deu nota 8 numa rodada. Ele leu a silhueta entre perua e SUV, pelo capô de 28% do comprimento e pela traseira a 27 graus da vertical, que são as proporções do desenho A aprovado pela pessoa; apontou também a tira estreita entre a porta de trás e o arco e o sulco fino das portas, que some de lado sem as linhas de aresta. A peça é prova e fica fora do acervo, no commit 666dbb7dc.
+
+O agente mostrou que a skill não dizia qual dos três perfis usar quando o pedido só traz medidas, nem que o pacote do crítico apaga as capturas anteriores da peça. As duas coisas entraram na skill.

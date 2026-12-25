@@ -1,6 +1,6 @@
 # O gerador de carro low poly faz SUV
 
-**Estado:** ativo
+**Estado:** concluído
 
 **Núcleo:** não
 
@@ -54,4 +54,12 @@ A ficha curta está a menos de 200 bytes do teto, e cada perfil novo a aumenta: 
 
 ## Fechamento
 
-Preencher ao concluir ou cancelar.
+Concluído em 2026-12-25. Os cinco itens do gate:
+
+1. a pessoa aceitou as três formas e o máximo de `comprimentoDoTeto` em 0,58: "sim, aceito os três SUVs e o novo limite do teto" (por: brigsd, 2026-12-25);
+2. a malha fecha com 1.808, 1.828 e 1.588 triângulos, 0 face fina e 0 canto oblíquo no padrão, e cada correção da pessoa tem conferência com defeito plantado, nos extremos das faixas; a aba não tem teste próprio, e a sobra da traseira se mede pela posição do pé do vidro;
+3. os 10 perfis anteriores e o carro de base têm a mesma malha;
+4. `familias:check` verde, 0 extremo sem perfil, e a ficha curta dentro de 4.000 bytes;
+5. um agente novo fez um SUV de 4.350 mm com as medidas exatas e nota 8.
+
+Devolução ao Cérebro: a skill do carro, `.claude/skills/modelar-carro-low-poly/SKILL.md`, cobre o SUV; as formas e as recusas estão em `procedural/familias/carro-lowpoly/`; as provas, em `docs/modelar/banco-de-provas/suv-lowpoly-2026-12-25/TENTATIVAS.md`.
