@@ -17,8 +17,10 @@ Em mm, com z contado da ponta da frente da lataria e sem os para-choques, que so
 | pneu | 740 | 760 | 760 |
 | cintura | 1.080 | 1.100 | 1.100 |
 | base do para-brisa e começo do teto | 1.250 e 1.820 | 1.280 e 1.820 | 1.230 e 1.530 |
-| fim do teto e pé da traseira | 3.900 e 4.290 | 4.520 e 4.680 | 3.690 e 3.790 |
+| fim do teto e pé da traseira | 4.010 e 4.400 | 4.590 e 4.750 | 3.750 e 3.850 |
 | divisa das portas e fim da de trás | 2.370 e 3.200 | 2.450 e 3.300 | 2.330, só uma |
-| janela fixa, no alto e embaixo | 3.300 a 3.750 e 4.020 | 3.400 a 4.400 e 4.490 | 2.430 a 3.570 e 3.640 |
+| janela fixa, no alto e embaixo | 3.300 a 3.870 e 4.140 | 3.400 a 4.470 e 4.570 | 2.430 a 3.630 e 3.690 |
 
-Falta a escolha da pessoa.
+Diante da primeira versão, a pessoa escreveu: "a coluna frontal esta muito grossa nas 3. E acho que não deveria ter essa sobra trazeira nos 3 carros, aonde a coluna trazeira não fica alinhada com a traseira do carro por ter uma sobrinha" (por: brigsd, 2026-12-25). A linha da porta passou de 190 para 75 mm atrás do pé do para-brisa e a borda da janela, de 70 para 55 mm atrás dela, medidos na horizontal; com isso a chapa entre o para-brisa e o vidro da porta foi de 260 para 130 mm. O pé da traseira passou a cair na face de trás do carro, que ficava 60 a 110 mm depois dele, e a quina de cima da cauda deixou de ser recuada. A tabela e a imagem já são as da segunda versão.
+
+Falta o aceite da pessoa.
