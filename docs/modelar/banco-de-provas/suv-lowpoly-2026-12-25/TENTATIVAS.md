@@ -25,4 +25,4 @@ Diante da primeira versão, a pessoa escreveu: "a coluna frontal esta muito gros
 
 Sobre a segunda versão: "a coluna entre janelas esta pendendo mais para a janela de traz (tem mais lataria/ esta desigual)" (por: brigsd, 2026-12-25). A linha da porta tinha 50 mm de chapa até o vidro da frente e 100 até a janela fixa. Passou a ter 50 de cada lado, como a coluna entre as duas portas já tinha. A tabela e a imagem são as da terceira versão.
 
-Falta o aceite da pessoa.
+Sobre a terceira: "sim, aprovo os três desenhos e pode construir" (por: brigsd, 2026-12-25).
