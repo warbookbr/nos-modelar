@@ -1,6 +1,6 @@
 # Tecido: a linha de base dos panos feitos à mão
 
-Provas do plano [tecido](../../planos/2026-12-24-tecido.md). As tentativas estão em [`TENTATIVAS.md`](TENTATIVAS.md).
+Provas do plano [tecido](../../decisoes/PLANOS-ENCERRADOS.md). As tentativas estão em [`TENTATIVAS.md`](TENTATIVAS.md).
 
 ## Decisão Agent-First
 
