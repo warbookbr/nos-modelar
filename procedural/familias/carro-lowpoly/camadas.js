@@ -148,6 +148,11 @@ export function camadasDaFamilia(parametros) {
   const ladoDir = bordaLateral
     ? { chanfroDoTetoDir: [[-alto[0], alto[1]], [-bordaLateral[0], bordaLateral[1]]], vidroLateralDir: [[-bordaLateral[0], bordaLateral[1]], [-pe[0], pe[1]]] }
     : { vidroLateralDir: [[-alto[0], alto[1]], [-pe[0], pe[1]]] };
+  /* o canto de trás da estufa na planta: onde o pé do vidro chega à face de trás, o canto acompanha o chanfro do corpo, para não passar dele */
+  const noChanfro = E.faceT + ((ML - E.faceT) * (baseTampa[0] - A.zTras)) / (E.zCantoT - A.zTras);
+  const deTras = noChanfro < xC - 1e-6
+    ? [[A.zTras + ((E.zCantoT - A.zTras) * (xC - E.faceT)) / (ML - E.faceT), xC], [baseTampa[0], noChanfro]]
+    : [[baseTampa[0], xC]];
   const estufaDaCamada = {
     lado: {
       trechos: {
@@ -168,9 +173,9 @@ export function camadasDaFamilia(parametros) {
     planta: {
       trechos: {
         frente: troca([[basePB[0], -xC], [basePB[0], xC]]),
-        ladoEsq: troca([[basePB[0], xC], [baseTampa[0], xC]]),
-        traseira: troca([[baseTampa[0], xC], [baseTampa[0], -xC]]),
-        ladoDir: troca([[baseTampa[0], -xC], [basePB[0], -xC]]),
+        ladoEsq: troca([[basePB[0], xC], deTras[0]]),
+        traseira: troca([...deTras, ...deTras.map(([z, x]) => [z, -x]).reverse()]),
+        ladoDir: troca([[deTras[0][0], -xC], [basePB[0], -xC]]),
       },
     },
     /* o canto do teto plano é o encontro do vidro, do chanfro e do teto, sem corte */
